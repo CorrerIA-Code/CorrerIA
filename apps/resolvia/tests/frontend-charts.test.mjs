@@ -217,10 +217,10 @@ describe("charts: the screen", () => {
   });
 
   it("the line of the menu says what is on", () => {
-    assert.equal(new Panel([], { rooms: ROOMS_STATE() })._chartsLine(), "Itens pendentes por lista, cômodo, equipamento e prazo.");
-    assert.equal(new Panel([], { rooms: ROOMS_STATE({ on: false }) })._chartsLine(), "Itens pendentes por lista, equipamento e prazo.");
-    assert.equal(new Panel([], { rooms: ROOMS_STATE({ equips_on: false }), due: false })._chartsLine(), "Itens pendentes por lista e cômodo.");
-    assert.equal(new Panel([], { due: false })._chartsLine(), "Itens pendentes por lista.");
+    assert.equal(new Panel([], { rooms: ROOMS_STATE() })._chartsLine(), "Pendentes por lista, cômodo, equipamento e prazo.");
+    assert.equal(new Panel([], { rooms: ROOMS_STATE({ on: false }) })._chartsLine(), "Pendentes por lista, equipamento e prazo.");
+    assert.equal(new Panel([], { rooms: ROOMS_STATE({ equips_on: false }), due: false })._chartsLine(), "Pendentes por lista e cômodo.");
+    assert.equal(new Panel([], { due: false })._chartsLine(), "Pendentes por lista.");
   });
 
   it("everything on: by list, room, equipment, deadline and who; the hidden list is not counted", () => {
@@ -259,13 +259,13 @@ describe("charts: the screen", () => {
     assert.deepEqual(sections(p), ["Resumo", "Por lista", "Por bens"]);
     assert.match(text(p._renderCharts()), /Por bens Geladeira 2 Ar-condicionado 1 Sem bem: 4$/);
     const q = new Panel([list("todo.casa", [item("a")])], { rooms: ROOMS_STATE({ on: false, equips_on: false, bens_on: true, emap: {} }), due: false });
-    assert.match(text(q._renderCharts()), /Por bens Nenhum item pendente com bem\.$/);
+    assert.match(text(q._renderCharts()), /Por bens Nenhuma tarefa pendente com bem\.$/);
   });
 
   it("a room on with nothing in it: a short line", () => {
     const p = new Panel([list("todo.casa", [item("a")])], { rooms: ROOMS_STATE({ map: {}, emap: {} }), due: false });
     const t = text(p._renderCharts());
-    assert.match(t, /Por cômodo Nenhum item pendente com cômodo\. Por equipamento Nenhum item pendente com equipamento\.$/);
+    assert.match(t, /Por cômodo Nenhuma tarefa pendente com cômodo\. Por equipamento Nenhuma tarefa pendente com equipamento\.$/);
     assert.deepEqual(sections(p), ["Resumo", "Por lista", "Por cômodo", "Por equipamento"]);
     assert.doesNotMatch(render(p._renderCharts()).html, /g-split/, "one list: no split bar");
   });
@@ -437,11 +437,11 @@ describe("charts: the history (2.159.0)", () => {
 
   it("the trend first, then where the pending are; who did it and the repeated ones after Por prazo", () => {
     const p = panel(hist(30), { rooms: ROOMS_STATE(), ext: { "todo.casa": { "chamar o eletricista": "Eletricista" } } });
-    assert.deepEqual(sections(p), ["Resumo", "Atrasados ao longo do tempo", "Criados × concluídos por semana", "Idade dos itens pendentes", "Por lista", "Por cômodo", "Por equipamento", "Por prazo", "Concluídos por pessoa", "Repetidos: em dia × atrasados", "Quem faz"]);
+    assert.deepEqual(sections(p), ["Resumo", "Atrasados ao longo do tempo", "Criados × concluídos por semana", "Há quanto tempo estão pendentes", "Por lista", "Por cômodo", "Por equipamento", "Por prazo", "Concluídos por pessoa", "Repetidos: em dia × atrasados", "Quem faz"]);
     const t = text(p._renderCharts());
     assert.match(t, /Atrasados ao longo do tempo Crescendo: 3 hoje, 1 há 7 dias 3 \d+\/\d+ Hoje Criados × concluídos/);
-    assert.match(t, /Criados × concluídos por semana A fila cresceu: \d+ a mais em 4 semanas( \d+\/\d+)+ Criados \d+ Concluídos \d+ Criados conta também os repetidos que voltaram\. Idade/);
-    assert.match(t, /Idade dos itens pendentes 2 parados há mais de 30 dias|Idade dos itens pendentes 1 parado há mais de 30 dias/);
+    assert.match(t, /Criados × concluídos por semana A fila cresceu: \d+ a mais em 4 semanas( \d+\/\d+)+ Criados \d+ Concluídos \d+ Criados conta também os repetidos que voltaram\. Há quanto tempo/);
+    assert.match(t, /Há quanto tempo estão pendentes 2 parados há mais de 30 dias|Há quanto tempo estão pendentes 1 parado há mais de 30 dias/);
     assert.match(t, /Até 7 dias 2 50% De 8 a 30 dias 1 25% Mais de 30 dias 1 25%/);
     assert.match(t, /Concluídos por pessoa Nas últimas 4 semanas\. Ana 2 Beto 1 Sem saber quem: 4/);
     assert.match(t, /Repetidos: em dia × atrasados 1 atrasado e 1 em dia Regar as plantas 1 em dia · 1 atrasado 2 Tirar o lixo 1 sem prazo 1 Nos últimos 90 dias\./);
@@ -485,13 +485,13 @@ describe("charts: the history (2.159.0)", () => {
     const t = text(p._renderCharts());
     assert.match(t, /Atrasados ao longo do tempo O gráfico aparece com 1 semana de histórico\./);
     assert.match(t, /Criados × concluídos por semana O gráfico aparece com 2 semanas de histórico\./);
-    assert.match(t, /Concluídos por pessoa O gráfico aparece quando o ResolvIA souber quem concluiu um item\./);
-    assert.match(t, /Repetidos: em dia × atrasados O gráfico aparece quando um item que se repete for concluído\./);
+    assert.match(t, /Concluídos por pessoa O gráfico aparece quando o ResolvIA souber quem concluiu uma tarefa\./);
+    assert.match(t, /Repetidos: em dia × atrasados O gráfico aparece quando uma tarefa que se repete for concluída\./);
     assert.doesNotMatch(render(p._renderCharts()).html, /g-traco|g-cols/);
     const off = panel(hist(30, {}, { repete: false }), { due: false });
-    assert.deepEqual(sections(off), ["Resumo", "Criados × concluídos por semana", "Idade dos itens pendentes", "Por lista", "Concluídos por pessoa"], "no deadlines: no line; Repetir off: no repeated");
+    assert.deepEqual(sections(off), ["Resumo", "Criados × concluídos por semana", "Há quanto tempo estão pendentes", "Por lista", "Concluídos por pessoa"], "no deadlines: no line; Repetir off: no repeated");
     const noAge = panel({ ...hist(30), idades: { ...hist(30).idades, faixas: hist(30).idades.faixas.map((f) => ({ ...f, n: 0 })), desde: null } });
-    assert.ok(!sections(noAge).includes("Idade dos itens pendentes"));
+    assert.ok(!sections(noAge).includes("Há quanto tempo estão pendentes"));
   });
 
   it("Por lista: the late ones and how much it changed in 7 days", () => {
@@ -536,7 +536,7 @@ describe("charts: the history (2.159.0)", () => {
     const p = panel(hist(30, { feitas: doneList }));
     const t = text(p._renderCharts());
     assert.match(t, /\+3 pessoas 3/);
-    assert.match(t, /\+3 itens 3/);
+    assert.match(t, /\+3 tarefas 3/);
   });
 
   it("the styles: green and red of the signals, the line, the columns", () => {

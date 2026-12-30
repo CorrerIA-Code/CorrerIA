@@ -169,7 +169,7 @@ export const EditEvent = (Base) => class extends Base {
   _eventFromForm(f, { keepRrule = true } = {}) {
     if (f.kind) return this._kindEvents(f, { keepRrule })[0];
     const title = (f.title || "").trim();
-    if (!title) throw Object.assign(new Error("Dê um nome ao evento"), { campo: "title" });
+    if (!title) throw Object.assign(new Error("Dê um nome ao compromisso"), { campo: "title" });
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date || "")) throw new Error("Escolha a data");
     if (keepRrule && f.cada && !eachValid(f.cada)) throw new Error(`Repete a cada: ${band(f.cada, EVERY_LIMIT).toLowerCase()}`);
     const ev = { summary: title };
@@ -237,10 +237,10 @@ export const EditEvent = (Base) => class extends Base {
       if (f.mode === "add") {
         await this.api.createEvent(f.cal, ev, { ...this._saveNumber(f), ...notify });
         if (other) this._openOther(() => this._openForm({ date: fromYmd(dayNoSentence(f)), cal: f.cal }), f.cal);
-        else this._done(`Evento criado ${this._onCal(cal)}`, f.cal, ev.start);
+        else this._done(`Compromisso criado ${this._onCal(cal)}`, f.cal, ev.start);
       } else {
         await this._changeEvent(f, ev, notify);
-        this._done(f.cal !== f.origCal ? `Evento movido ${this._onCal(cal, 24, "para")}` : f.rid && !cal.canUpdate ? "Evento salvo · a série recomeça neste dia" : "Evento salvo", f.cal, ev.start);
+        this._done(f.cal !== f.origCal ? `Compromisso movido ${this._onCal(cal, 24, "para")}` : f.rid && !cal.canUpdate ? "Compromisso salvo · a série recomeça neste dia" : "Compromisso salvo", f.cal, ev.start);
       }
     } catch (err) {
       if (this._sheet === "form") this._setForm({ saving: false });
@@ -310,10 +310,10 @@ export const EditEvent = (Base) => class extends Base {
         if (choice === "one") ev = this._eventFromForm(f, { keepRrule: false });
         await this.api.updateEvent(f.cal, f.uid, ev, { ...opts, ...f.avisarNovo, ...this._formSheet(f) });
         const failure = await this._saveStockFromForm(f, choice === "one" ? this._seriesStock(f) : {});
-        this._done(failure || (choice === "one" ? "Só este evento foi alterado" : "Este e os próximos foram alterados"), f.cal, ev.start);
+        this._done(failure || (choice === "one" ? "Só este compromisso foi alterado" : "Este e os próximos foram alterados"), f.cal, ev.start);
       } else {
         const r = await this.api.deleteEvent(f.cal, f.uid, { ...(choice === "all" ? {} : opts), antes: f.raw });
-        this._done(choice === "all" ? "A série toda foi apagada" : choice === "one" ? "Evento apagado" : "Este e os próximos foram apagados", f.cal, null, this._undoDelete([r && r.apagado]));
+        this._done(choice === "all" ? "A série toda foi apagada" : choice === "one" ? "Compromisso apagado" : "Este e os próximos foram apagados", f.cal, null, this._undoDelete([r && r.apagado]));
       }
     } catch (err) {
       if (this._sheet === "scope") this._setForm({ saving: false });
@@ -331,7 +331,7 @@ export const EditEvent = (Base) => class extends Base {
       prepN: this._openPreps(preparation),
       prepSai: true,
       title: `Apagar “${clip(e.summary, 28)}”?`,
-      text: `${cap(dayLabel(e.start, new Date(this._now)))} · ${timeRange(e)}. O evento sai do calendário ${clip((this._cal(e.cal) || {}).name || "", 30)}.${this._anxSt && this._anxSt.chave === `${e.cal}|${e.uid}` && (this._anxSt.lista || []).length ? ` ${this._anxSt.lista.length === 1 ? "O anexo sai junto" : `Os ${this._anxSt.lista.length} anexos saem junto`}.` : ""}`,
+      text: `${cap(dayLabel(e.start, new Date(this._now)))} · ${timeRange(e)}. O compromisso sai do calendário ${clip((this._cal(e.cal) || {}).name || "", 30)}.${this._anxSt && this._anxSt.chave === `${e.cal}|${e.uid}` && (this._anxSt.lista || []).length ? ` ${this._anxSt.lista.length === 1 ? "O anexo sai junto" : `Os ${this._anxSt.lista.length} anexos saem junto`}.` : ""}`,
       label: "Apagar",
       danger: true,
       run: async () => {
@@ -342,7 +342,7 @@ export const EditEvent = (Base) => class extends Base {
           this._haptic("medium");
           this._closeSheet();
           this._store.refresh(e.cal);
-          this._showToast("Evento apagado", this._undoDelete([r && r.apagado]));
+          this._showToast("Compromisso apagado", this._undoDelete([r && r.apagado]));
         } catch (err) {
           this._showToast(failedMsg("Não consegui apagar", err));
         }
@@ -401,7 +401,7 @@ export const EditEvent = (Base) => class extends Base {
     const part = f.endDate ? null : PERIODS.find((p) => f.start === p.span[0] && f.end === p.span[1]) || null;
     const overnight = !f.allDay && !f.endDate && toMin(f.end) <= toMin(f.start);
     return html`
-      ${this._sheetHead(f.mode === "add" ? "Adicionar" : "Editar evento")}
+      ${this._sheetHead(f.mode === "add" ? "Adicionar" : "Editar compromisso")}
       ${f.mode === "add" ? this._renderModelChips("") : nothing}
       ${/* O nome antes do Trazer de mensagem ou foto */ ""}
       ${this._titleField("Título", "Ex.: Dentista, Reunião, Aniversário", () => this._saveForm())}
@@ -484,10 +484,10 @@ export const EditEvent = (Base) => class extends Base {
       <span class="imp-tx"><b>${title}</b><small>${sub}</small></span>${icon("chevron-right")}
     </button>`;
     return html`
-      ${this._sheetHead(edit ? "Mudar evento que se repete" : "Apagar evento que se repete")}
+      ${this._sheetHead(edit ? "Mudar compromisso que se repete" : "Apagar compromisso que se repete")}
       <p class="sheet-note top">“${clip(f.title, 40)}” se repete. O que você quer ${edit ? "mudar" : "apagar"}?</p>
       <div class="imp-options">
-        ${opt("one", "Só este evento", edit ? "Os outros continuam como estão" : "Os outros continuam na agenda")}
+        ${opt("one", "Só este compromisso", edit ? "Os outros continuam como estão" : "Os outros continuam na agenda")}
         ${opt("future", "Este e os próximos", edit ? "Os anteriores ficam como estavam" : "Os anteriores continuam na agenda")}
         ${edit ? nothing : opt("all", "Toda a série", "Apaga todas as repetições", true)}
       </div>

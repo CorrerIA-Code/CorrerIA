@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.238.6
+
+- **Compromissos por e-mail**: o CorrerIA continua percebendo quando você já apagou no CronologIA um compromisso que veio de um e-mail. O CronologIA 1.282.5 mudou o texto dessa resposta.
+
 ## 1.238.5
 
 - **Serviços de fora**: se o Google, a Microsoft, o Claude, o ChatGPT, o OpenRouter, a Alexa ou a Open-Meteo mudarem só a versão do endereço deles, o CorrerIA segue sem esperar uma versão nova.

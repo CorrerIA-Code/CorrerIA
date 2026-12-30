@@ -94,7 +94,7 @@ async def main():
 
         # Alterar: every field on Manter; Aplicar off until something changes
         await a.locator(".sel-bar .btn.primary").click(); await pg.wait_for_timeout(400)
-        check((await sheet.locator("h3").inner_text()).strip() == "Alterar 4 itens", "the sheet: Alterar 4 itens")
+        check((await sheet.locator("h3").inner_text()).strip() == "Alterar 4 marcados", "the sheet: Alterar 4 marcados")
         fields = await sheet.locator(".field").evaluate_all("(els) => els.map((e) => e.dataset.f)")
         check(fields == ["prazo", "comodo", "equipamento", "quem-faz", "lista"], f"Prazo, Cômodo, Equipamento, Quem faz and Lista ({fields})")
         keeps = await sheet.locator(".pick.keep").evaluate_all("(els) => els.map((e) => e.classList.contains('on'))")
@@ -135,7 +135,7 @@ async def main():
         r = stored()["rooms"]
         check(r["todo.casa"].get("passar pano na casa") == "cozinha" and r["todo.google_tasks"].get("renovar passaporte") == "cozinha" and r["todo.shopping_list"].get("pao") == "cozinha", f"Cozinha on all four ({r})")
         toast = (await a.locator(".toast").inner_text()).strip()
-        check(toast.startswith("4 itens alterados"), f"all four took everything ({toast})")
+        check(toast.startswith("4 alterados"), f"all four took everything ({toast})")
         check(await a.locator(".item.selecting").count() == 0 and await a.locator(".res-head .text-btn", has_text="Selecionar").count() == 1, "the selection ends")
         tags = await a.locator(".item", has_text="Passar pano na casa").locator(".tag").all_inner_texts()
         check(any("Cozinha" in t for t in tags) and any("Eletricista" in t for t in tags), f"the tags show it ({tags})")
@@ -148,7 +148,7 @@ async def main():
         await sheet.locator("[data-f=lista] .pick", has_text="Google Tasks").click(); await pg.wait_for_timeout(150)
         await sheet.locator("[data-f=comodo] .pick", has_text="Banheiro").click()
         await sheet.locator(".btn.primary", has_text="Aplicar").click()
-        toast = (await a.locator(".toast", has_text="2 itens").inner_text()).strip()  # assim que aparece: ele some sozinho
+        toast = (await a.locator(".toast", has_text="2 alterados").inner_text()).strip()  # assim que aparece: ele some sozinho
         await pg.wait_for_timeout(2500)
         home, google = await items("todo.casa"), await items("todo.google_tasks")
         alexa = await items("todo.notas_da_assistente_shopping_list")
@@ -156,7 +156,7 @@ async def main():
         check(google["Pagar conta de luz"].get("due"), f"its deadline went along ({google['Pagar conta de luz'].get('due')})")
         r = stored()["rooms"]
         check(r.get("todo.google_tasks", {}).get("pagar conta de luz") == "banheiro" and "pagar conta de luz" not in r.get("todo.casa", {}), f"the room set and moved along ({r})")
-        check(toast == "2 itens alterados", f"2 itens alterados ({toast})")
+        check(toast == "2 alterados", f"de duas listas, uma de compras: 2 alterados ({toast})")
 
         # equipment: the room comes from it (locked)
         await a.locator(".res-head .text-btn", has_text="Selecionar").click(); await pg.wait_for_timeout(200)

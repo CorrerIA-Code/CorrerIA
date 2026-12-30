@@ -86,7 +86,7 @@ export function publishPresence() {
     const withDueDateApp = dueDates ? [...appDueIds].filter((id) => !(store.prefs.lists[id] || {}).dates_info) : [];
     // the start is the same in every app of the family (app, nome, versao, gravado_em); app is still the name here, for the CronologIA of before
     // The id ("resolvia") comes in a next version, the readers already take both tela: o endereço desta tela no navegador (o
-    // X-Ingress-Path, o mesmo do correria.json), para o InventarIA abrir a janela Novo item daqui (?novo=item&janela=1&equipamento=<id>) na ficha de
+    // X-Ingress-Path, o mesmo do correria.json), para o InventarIA abrir a janela Nova tarefa daqui (?novo=item&janela=1&equipamento=<id>) na ficha de
     // um item de lá
     const screen = storedScreen(SCREEN_PATH);
     fs.writeFileSync(tmp, JSON.stringify({ app: "ResolvIA", nome: "ResolvIA", versao: VERSION, gravado_em: new Date().toISOString(), ...(screen ? { tela: screen, janela_com: ["nome", "data", "hora"] } : {}), prazos: dueDates, sem_prazo: noDueDate, prazos_app: appDueDates, com_prazo_app: withDueDateApp, notas_app: notesApp, anexos: attachments, passos: steps, pontos: pointList, repete: repeats, volta: back, donos: owners, listas: allLists, inativas: inactiveList, ...(rooms ? { comodos: rooms } : {}), ...(equipmentList ? { equipamentos: equipmentList } : {}), ...(repairsAreOn() ? { consertos: toApps(store.consertos) } : {}) }, null, 1));

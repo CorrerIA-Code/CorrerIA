@@ -162,7 +162,7 @@ describe("process: following the items of a list", () => {
     const { rec, store, log } = setup({ rules: { r1: r } });
     rec.process("todo.casa", []);
     assert.deepEqual(store.rules, {});
-    assert.match(log.of("info")[0], /Repetição removida \(item apagado\): "Regar as plantas"/);
+    assert.match(log.of("info")[0], /Repetição removida \(tarefa apagada\): "Regar as plantas"/);
   });
 
   it("keeps the rule when the item is missing for a good reason", () => {

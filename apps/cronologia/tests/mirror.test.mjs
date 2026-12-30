@@ -595,10 +595,10 @@ describe("Mirror: concluded in the list", () => {
     await s.m.sync();
     await s.m.onPoints("somar", LIST, "t1", "Davi");
     s.home.maintUndo = async () => {
-      throw new Error("Esse calendário não deixa mudar eventos");
+      throw new Error("Esse calendário não deixa mudar compromissos");
     };
     await s.m.onPoints("desfazer", LIST, "t1", "");
-    assert.match(s.m.log.lines.at(-1)[1], /Desfazer pelo ResolvIA: Esse calendário não deixa mudar eventos/);
+    assert.match(s.m.log.lines.at(-1)[1], /Desfazer pelo ResolvIA: Esse calendário não deixa mudar compromissos/);
     assert.equal(s.store.data.mirror[src].lastDone, null, "forgotten: a second Desfazer does nothing");
     s.home.maintUndo = async () => assert.fail("not again");
     await s.m.onPoints("desfazer", LIST, "t1", "");

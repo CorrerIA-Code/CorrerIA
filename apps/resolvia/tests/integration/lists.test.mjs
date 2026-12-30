@@ -357,7 +357,7 @@ describe("repetitions", () => {
     const t1 = await byName(HOME, "Regar a horta");
     await c.call("resolvia/recurring/set", { entity_id: HOME, uid: t1.uid, summary: t1.summary, days: 3 });
     await c.call("call_service", svc("remove_item", { item: [t1.uid] }));
-    await stack.app.waitLine(/Repetição removida \(item apagado\): "Regar a horta"/);
+    await stack.app.waitLine(/Repetição removida \(tarefa apagada\): "Regar a horta"/);
     await c.call("resolvia/recurring/set", { entity_id: HOME, summary: "Pagar conta de luz", days: 30 });
     assert.deepEqual(await c.call("resolvia/recurring/clear"), { removed: 1 });
   });

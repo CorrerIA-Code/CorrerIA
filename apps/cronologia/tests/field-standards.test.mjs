@@ -71,7 +71,7 @@ test("1.146.0: os campos obrigatórios: a borda na cor do app; recusado, a verme
   assert.match(app, /if \(this\._missing && this\._missing in changes\) this\._missing = "";/, "escrever tira o vermelho");
   assert.match(app, /this\._missing = "";\s+this\._storeOpened\(\);/, "uma janela nova começa sem o vermelho");
   assert.match(app, /this\._showToast\(err\.message\);\s+this\._refuse\(err\.campo\);/);
-  assert.match(app, /throw Object\.assign\(new Error\("Dê um nome ao evento"\), \{ campo: "title" \}\)/);
+  assert.match(app, /throw Object\.assign\(new Error\("Dê um nome ao compromisso"\), \{ campo: "title" \}\)/);
   const css = read("frontend/src/styles/styles.js");
   assert.match(css, /\.money:has\(> input\[aria-required="true"\]\) \{\s*border-color: color-mix\(in srgb, var\(--rv-accent\) 55%, var\(--rv-field-line\)\);/);
   assert.match(css, /\.money:has\(> input\[aria-invalid="true"\]:focus\) \{\s*border-color: var\(--rv-late\);/);

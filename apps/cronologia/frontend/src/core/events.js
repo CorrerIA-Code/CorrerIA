@@ -178,7 +178,7 @@ export class EventStore {
         if (ev && Array.isArray(ev.events)) {
           c.events = ev.events.map((raw) => toEvent(id, raw));
           c.error = null;
-        } else c.error = "Não deu para ler os eventos agora";
+        } else c.error = "Não deu para ler os compromissos agora";
         c.loaded = true;
         this._changed();
       })

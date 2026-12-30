@@ -118,10 +118,10 @@ export function backupFiles(snap, version, photos = []) {
     name: "README.txt",
     data:
       `Backup do ResolvIA ${version} criado em ${dateTime(Date.now())}.\n` +
-      "resolvia.json tem tudo: as listas com os itens (prazo, notas, concluídos), os nomes, cores e ícones\n" +
+      "resolvia.json tem tudo: as listas com tudo o que há nelas (prazo, notas, concluídos), os nomes, cores e ícones\n" +
       "das listas, as repetições e o histórico dos Gráficos; resolvia.csv abre no Excel; a pasta listas tem um arquivo de texto por lista;\n" +
-      "a pasta fotos tem os anexos dos itens (as fotos e os PDFs).\n" +
-      "Para restaurar: Mais › Configurações › Dados › Importar, e escolha este .zip. Os itens que faltarem voltam para as listas.\n",
+      "a pasta fotos tem os anexos (as fotos e os PDFs).\n" +
+      "Para restaurar: Mais › Configurações › Dados › Importar, e escolha este .zip. O que faltar volta para as listas.\n",
   });
   return files;
 }

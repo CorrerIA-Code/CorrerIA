@@ -1,4 +1,4 @@
-// Lembrar alguém: no Editar item, o botão abre as pessoas da casa por cima da janela; o toque numa manda «Ana lembrou» ao celular dela, com Concluir
+// Lembrar alguém: no Editar tarefa, o botão abre as pessoas da casa por cima da janela; o toque numa manda «Ana lembrou» ao celular dela, com Concluir
 // e Mais tarde (o servidor: shared/remind.js). Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";

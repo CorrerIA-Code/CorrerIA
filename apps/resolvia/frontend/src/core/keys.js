@@ -31,5 +31,5 @@ export const GROUP_CLOSED_KEY = "resolvia-agrupar-fechado"; // O bloco Agrupar p
 export const quickIc = (label) => ({ Hoje: "sun", "Amanhã": "sunrise", Ontem: "undo-2" })[label] || "calendar-days";
 // the screens opened from the menu Mais: the bar keeps Mais lit, and "‹ Mais" goes back to the menu
 export const IN_MORE = ["listas", "graficos", "relatorio", "consertos", "config", "sobre"];
-// Novo/Editar item › Horário: Dia todo, this one or another
+// Nova/Editar tarefa › Horário: Dia todo, this one or another
 export const DEFAULT_TIME = "08:00";

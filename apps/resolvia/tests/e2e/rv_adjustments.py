@@ -1,4 +1,4 @@
-# What a window says when the name is missing, the new line of Revisar itens, each thing said only once, and the card of what did not come, with the
+# What a window says when the name is missing, the new line of Revisar a lista, each thing said only once, and the card of what did not come, with the
 # same space on the four sides. On the phone and on the computer.
 import os as _os
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
@@ -46,7 +46,7 @@ async def main():
         errs = []
         for name, w, h, tap in (("phone", 390, 844, True), ("computer", 1280, 860, False)):
             ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, color_scheme="light", has_touch=tap, is_mobile=tap, timezone_id=TZ)
-            await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+            await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
             ctx.set_default_timeout(9000)
             pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto(URL); await pg.locator("resolvia-panel .page-title").wait_for(); await pg.wait_for_timeout(600)
@@ -67,7 +67,7 @@ async def main():
 
             # ---- RE-T24: the name is missing: the window says it under the field, until the person writes
             await go("/")
-            for opens, field, sentence in (("_openAdd", "summary", "Escreva o nome do item."), ("_newList", "name", "Escreva o nome da lista.")):
+            for opens, field, sentence in (("_openAdd", "summary", "Escreva o nome da tarefa."), ("_newList", "name", "Escreva o nome da lista.")):
                 await a.evaluate("(el, m) => el[m]()", opens); await pg.wait_for_timeout(500)
                 hint = sheet.locator(f"#falta-{field}")
                 check(await hint.count() == 0, f"{name}, {opens}: no message when the window opens")
@@ -87,11 +87,11 @@ async def main():
             check(r == ["", "Lâmpada de 9 W"], f"{name}: what the person writes goes to the field she touched, not to the name ({r})")
             await a.evaluate("(el) => el._closeSheet()"); await pg.wait_for_timeout(300)
 
-            # ---- RE-T31: Adicionar linha in Revisar itens: the new line says what to write; the keyboard only on the computer
+            # ---- RE-T31: Adicionar linha in Revisar a lista: the new line says what to write; the keyboard only on the computer
             await a.evaluate("(el) => { el._openImport('todo.casa', 'text'); el._setForm({ step: 'review', items: [{ text: 'Trocar a lâmpada', on: true }] }); }"); await pg.wait_for_timeout(500)
             await sheet.get_by_role("button", name="Adicionar linha").click(); await pg.wait_for_timeout(500)
             r = await sheet.locator(".imp-row .imp-text").evaluate_all("(els) => els.map((e) => [e.value, e.placeholder, e.getRootNode().activeElement === e])")
-            check(r == [["Trocar a lâmpada", "Novo item", False], ["", "Novo item", not tap]], f"{name}: the new line, {'without opening the keyboard' if tap else 'with the cursor in it'} ({r})")
+            check(r == [["Trocar a lâmpada", "Nova tarefa", False], ["", "Nova tarefa", not tap]], f"{name}: the new line, {'without opening the keyboard' if tap else 'with the cursor in it'} ({r})")
             await photo("revisar")
             await a.evaluate("(el) => { el._setForm({ items: [] }); el._closeSheet(); }"); await pg.wait_for_timeout(400)
 
@@ -113,7 +113,7 @@ async def main():
 
         # ---- RE-T36: the page that opens the app, without an answer: the sentence in the middle, far from the edges, easy to read
         ctx = await b.new_context(viewport={"width": 320, "height": 700}, device_scale_factor=2, color_scheme="light")
-        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.add_init_script("window.WebSocket = class { constructor() { setTimeout(() => this.onclose && this.onclose({}), 30); } close() {} send() {} };")
         await pg.goto(URL); await pg.wait_for_timeout(900)

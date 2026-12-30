@@ -340,7 +340,7 @@ describe("Mais › Calendários: what each line says; the sidebar", () => {
     const r = t(app._renderCalendarsTab());
     assert.match(r, /a Google · não carregou/);
     assert.match(r, /b indisponível/);
-    assert.match(r, /x cria eventos/);
+    assert.match(r, /x cria compromissos/);
     assert.match(r, /d só leitura/);
   });
   it("the sidebar: the calendars (shown of all), and the version at the foot", async () => {

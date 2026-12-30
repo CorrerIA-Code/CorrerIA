@@ -128,7 +128,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
             const st = this._dayState(list, d, now);
             const away = this._awayDay(d);
             const colors = [...new Set(list.map((e) => this._colorOfEvent(e).fill))].slice(0, 3);
-            return html`<button tabindex=${sameDay(d, runs) ? "0" : "-1"} data-dia=${ymd(d)} class="sm-day ${d.getMonth() !== first.getMonth() ? "out" : ""} ${sameDay(d, now) ? "today" : ""} ${sel && sameDay(d, sel) ? "sel" : ""} ${away ? "away" : ""} ${st}" aria-label="${dayName(d, now)}${away ? " (férias)" : ""}: ${plural(list.length, "evento", "eventos")}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}" aria-pressed=${sel && sameDay(d, sel) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => {
+            return html`<button tabindex=${sameDay(d, runs) ? "0" : "-1"} data-dia=${ymd(d)} class="sm-day ${d.getMonth() !== first.getMonth() ? "out" : ""} ${sameDay(d, now) ? "today" : ""} ${sel && sameDay(d, sel) ? "sel" : ""} ${away ? "away" : ""} ${st}" aria-label="${dayName(d, now)}${away ? " (férias)" : ""}: ${plural(list.length, "compromisso", "compromissos")}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}" aria-pressed=${sel && sameDay(d, sel) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => {
               this._sideMonth = null;
               this._openDay(d);
             }}><span class="num">${d.getDate()}</span><span class="dots">${colors.map((c) => html`<i style="background:${c}"></i>`)}</span></button>`;

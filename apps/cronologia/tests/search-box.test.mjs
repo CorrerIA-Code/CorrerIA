@@ -9,8 +9,10 @@ newPage(); // o Lit procura o document quando carrega
 const { html } = await import("../frontend/vendor/lit-all.min.js");
 const { SearchMixin, fold, searchStyles, highlightSearch, HIGHLIGHT_MS } = await import("../frontend/src/shared/search.js");
 const { ICONS } = await import("../frontend/src/helpers/icons.js");
+const { SettingsScreen } = await import("../frontend/src/screens/settings/settings.js");
 
 const Panel = SearchMixin(class {});
+const Settings = SettingsScreen(Panel);
 const field = (p, k = "itens", ph = "Procurar item", ...rest) => p._searchField(k, ph, ...rest);
 const brands = (view) => draw(view).html;
 /** O handler de um evento do campo de busca. */
@@ -145,6 +147,20 @@ describe("busca: os cartões das Configurações", () => {
     assert.equal(p._searchCards(root, "config"), true, "sem busca, todos voltam");
     assert.deepEqual([outside("tema"), outside("dados")], [false, false]);
     assert.equal(p._searchCards(pg.html("<div></div>"), "config"), false, "sem cartões");
+  });
+
+  it("quem procura por «evento» acha o que a tela chama de compromisso, e o contrário não muda", () => {
+    const pg = newPage();
+    const root = pg.html(`<div><section class="panel" id="adicionar">Ao adicionar um compromisso, sugere três horários</section>
+      <section class="panel" id="sensores">Eventos para automações</section><section class="panel" id="tema">Tema</section></div>`);
+    const seen = () => [...root.querySelectorAll(".panel")].filter((c) => !c.hasAttribute("data-busca-fora")).map((c) => c.id);
+    const p = new Settings();
+    for (const [asked, ids] of [["evento", ["adicionar", "sensores"]], ["Eventos", ["adicionar", "sensores"]], ["um evento", ["adicionar"]], ["compromisso", ["adicionar"]], ["eventual", []]]) {
+      p._search = { config: asked };
+      assert.deepEqual([p._searchCards(root, "config"), seen()], [ids.length > 0, ids], asked);
+    }
+    p._search = {};
+    assert.deepEqual([p._searchCards(root, "config"), seen().length], [true, 3], "sem busca, todos");
   });
 
   it("o estilo esconde o que não casa e tira o X do próprio campo (o app desenha o dele)", () => {

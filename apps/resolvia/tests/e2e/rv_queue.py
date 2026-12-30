@@ -117,7 +117,7 @@ async def main():
         # ---- the server is back: it all goes by itself, once
         procs["app"] = start_app()
         check(await until(lambda: account(queue, 0), 30), "the connection is back: the card empties by itself")
-        check(await until(lambda: has(toast, "2 itens enviados"), 3), "one toast for the two")
+        check(await until(lambda: has(toast, "2 enviados"), 3), "one toast for the two")
         r = await on_server("Comprar lâmpadas")
         check(len(r) == 1 and r[0][1], f"the new one is there once, with the deadline ({r})")
         check((await on_server("Passar pano na casa"))[0][0] == "completed", "and the mark")

@@ -283,7 +283,7 @@ export class ExternalAccess {
     if (r.status === 403 && group === "desligada") throw refusal("fora_desligada", `Falta ativar isto no Google: no CorrerIA, em Configurações › Integrações › ${enter}.`);
     if (r.status === 403 && group === "permissao") throw refusal("fora_sem_acesso", `Falta permitir isto: no CorrerIA, em Configurações › Integrações › ${enter}.`);
     if (r.status === 403) throw refusal("fora_nao_pode", `${name} não deixa: só quem criou pode mudar.`);
-    if (r.status === 404 || r.status === 410) throw refusal(NOT_FOUND, x.tipo === "lista" ? "Este item não está mais na lista." : "Este compromisso não existe mais.", { status: r.status });
+    if (r.status === 404 || r.status === 410) throw refusal(NOT_FOUND, x.tipo === "lista" ? "Não está mais na lista." : "Este compromisso não existe mais.", { status: r.status });
     if (/CrossingBoundary/.test(ratio)) throw refusal(INVALID, "O Outlook não deixa um dia da repetição passar por cima de outro."); // ErrorOccurrenceCrossingBoundary
     throw refusal(INVALID, `${name} não aceitou esta mudança.`, { status: r.status, razao: ratio });
   }

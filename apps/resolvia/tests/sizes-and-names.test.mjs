@@ -1,5 +1,5 @@
 // ResolvIA: as medidas e os nomes, sem abrir a tela (com ela aberta, tests/e2e/rv_measures.py): nenhuma fileira de escolhas com vão, o que cabe em
-// 320 px, o contraste do texto pequeno, as letras e os ícones da tabela, as fotos do Novo item e um nome só para cada coisa.
+// 320 px, o contraste do texto pequeno, as letras e os ícones da tabela, as fotos da Nova tarefa e um nome só para cada coisa.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "./_source.mjs";
@@ -160,7 +160,7 @@ describe("RE-T28 e RE-T29: as fotos e os nomes", () => {
   it("os Gráficos: concluído, atrasado e pendente, sempre do item", () => {
     const names = CHART_CARDS.map((c) => c.name);
     assert.deepEqual(names.filter((n) => /Pendência|Atrasadas|Concluídas|Criadas|Repetidas|Resolvid/i.test(n)), []);
-    for (const n of ["Atrasados ao longo do tempo", "Criados × concluídos por semana", "Idade dos itens pendentes", "Concluídos por pessoa", "Repetidos: em dia × atrasados"]) assert.ok(names.includes(n), n);
+    for (const n of ["Atrasados ao longo do tempo", "Criados × concluídos por semana", "Há quanto tempo estão pendentes", "Concluídos por pessoa", "Repetidos: em dia × atrasados"]) assert.ok(names.includes(n), n);
   });
 
   it("nos textos da tela e do relatório não sobrou nome velho", () => {

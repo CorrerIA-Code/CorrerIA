@@ -69,7 +69,7 @@ export class OnArrival {
       const url = this.url();
       const more = missing.length - NAMES;
       return this.lembrar.envia(who.phones, {
-        title: appTitle("ResolvIA", `📍 ${place.nome}: ${missing.length} itens`),
+        title: appTitle("ResolvIA", `📍 ${place.nome}: faltam ${missing.length}`),
         message: [...missing.slice(0, NAMES).map((x) => `• ${x.nome}`), ...(more > 0 ? [`e mais ${more}`] : [])].join("\n"),
         data: { tag: "resolvia-chegar", group: "resolvia-lembretes", channel: "Lembretes", notification_icon: this.icone, importance: "high", priority: "high", ttl: 0, ...(url ? { url, clickAction: url } : {}) },
       });

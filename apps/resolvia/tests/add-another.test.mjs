@@ -116,14 +116,14 @@ describe("2.157.3: Adicionar e abrir outro também no que a IA leu", () => {
     const t = hasRead();
     t._closeSheet = () => assert.fail("fechou");
     await t._importAdd(true);
-    assert.deepEqual([t.feito, t.janela, t.toasts], [[["add_item", "Comprar pilhas"], ["add_item", "Trocar a lâmpada"], "solta"], ["adicionado: 2 itens"], ["Adicionado. Pode adicionar o próximo."]]);
+    assert.deepEqual([t.feito, t.janela, t.toasts], [[["add_item", "Comprar pilhas"], ["add_item", "Trocar a lâmpada"], "solta"], ["adicionado: 2 tarefas"], ["Adicionado. Pode adicionar o próximo."]]);
     assert.deepEqual([t._form.step, t._form.text, t._form.items, t._form.target], ["pick", "", [], "todo.casa"]);
   });
 
   it("aberta de dentro de outra janela, ou o Adicionar de sempre: fecha como antes", async () => {
     const t = hasRead({ sheet: "item" });
     await t._importAdd(true);
-    assert.deepEqual([t._sheet, t.janela, t.toasts], [null, ["salvando", "salvo: 2 itens"], ["2 itens adicionados em Casa"]]);
+    assert.deepEqual([t._sheet, t.janela, t.toasts], [null, ["salvando", "salvo: 2 tarefas"], ["2 tarefas adicionadas em Casa"]]);
   });
 
   it("o botão com contorno, antes do Adicionar, fora da janela aberta de dentro de outra", () => {

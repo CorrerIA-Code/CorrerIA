@@ -4,7 +4,7 @@ import { closedTop } from "../shared/search.js";
 import { label } from "../../../rootfs/app/services/repeat-types.js";
 import { stripMark } from "./points.js";
 import { DUE_GROUPS } from "./suggest.js";
-import { F, has, colorVars, fold, plural, clip, dueInfo, splitLinks, keyOf, isDone, hasOrder, brands, fromNet } from "../helpers/util.js";
+import { F, has, colorVars, fold, plural, clip, dueInfo, splitLinks, keyOf, isDone, hasOrder, brands, fromNet, taskOrItem, countOf } from "../helpers/util.js";
 import { hasHA } from "../shared/basics.js";
 import { icon, store } from "../core/keys.js";
 
@@ -73,7 +73,7 @@ export const ListScreen = (Base) => class extends Base {
   _confirmClearDone(list) {
     this._openSheet("confirm", {
       title: "Limpar concluídos?",
-      text: `${plural(list.done, "item concluído vai", "itens concluídos vão")} ser apagado${list.done === 1 ? "" : "s"} de “${list.name}”.`,
+      text: `${countOf(list, list.done, "concluído")} ${list.done === 1 ? "vai" : "vão"} ser ${taskOrItem(list, "apagada", "apagado")}${list.done === 1 ? "" : "s"} de “${list.name}”.`,
       label: "Limpar",
       run: async () => {
         this._closeSheet();
@@ -132,13 +132,13 @@ export const ListScreen = (Base) => class extends Base {
           </div>
         </div>
         ${/* Só a linha, que aqui é a barra do que já foi resolvido */ ""}
-        <div class="progress" role="img" style=${color} aria-label=${total ? `${l.done} de ${total} concluídos` : "Nenhum item"}>
+        <div class="progress" role="img" style=${color} aria-label=${total ? `${l.done} de ${total} concluídos` : taskOrItem(l, "Nenhuma tarefa", "Nenhum item")}>
           <span class="bar"><i style="width:${total ? Math.round((l.done / total) * 100) : 0}%"></i></span>
         </div>
         ${/* A busca embaixo do progresso; o item novo pelo Adicionar do meio, que nesta tela é desta lista */ ""}
         ${/* O Abrir tudo e o Fechar tudo dos grupos e dos concluídos saem da linha da busca e vão para a linha da contagem, como no Buscar; já com um grupo */ ""}
         ${/* Com a busca, o Abrir tudo e o Fechar tudo ficam à direita dela; sem a busca (um item só), na linha da contagem */ ""}
-        ${l.items && l.items.length > 1 ? this._searchField("itens", "Procurar item", !!items && !items.length, fold()) : nothing}
+        ${l.items && l.items.length > 1 ? this._searchField("itens", taskOrItem(l, "Procurar tarefa", "Procurar item"), !!items && !items.length, fold()) : nothing}
         ${queue}
         ${l.unavailable
           ? html`<div class="panel"><div class="empty"><div class="em-icon">${icon("circle-alert")}</div><h3>Lista indisponível</h3><p>O Home Assistant não está conseguindo falar com a integração desta lista agora. Confira a integração em Configurações › Dispositivos e serviços do Home Assistant.</p></div></div>`
@@ -172,7 +172,7 @@ export const ListScreen = (Base) => class extends Base {
                           <h3>Nada pendente</h3>`
                       : html`<div class="em-icon">${icon(l.icon)}</div>
                           <h3>Lista vazia</h3>
-                          <p>${canCreate ? "Toque em Adicionar para pôr o primeiro item." :"Esta lista não aceita itens novos por aqui."}</p>`}
+                          <p>${canCreate ? taskOrItem(l, "Toque em Adicionar para pôr a primeira tarefa.", "Toque em Adicionar para pôr o primeiro item.") : taskOrItem(l, "Esta lista não aceita tarefas novas por aqui.", "Esta lista não aceita itens novos por aqui.")}</p>`}
                   </div>
                 </div>`}
         ${/* Os Concluídos são o último grupo, com o Limpar no fim dele, aberto */ ""}
@@ -181,7 +181,7 @@ export const ListScreen = (Base) => class extends Base {
               <button type="button" class="grp-h" tabindex="-1" aria-expanded=${doneOpen ? "true" : "false"} @click=${() => {
                 this._haptic("light");
                 this._doneOpen = { ...this._doneOpen, [id]: !doneOpen };
-              }}><span class="tile">${icon("circle-check")}</span><span class="grp-t"><b>Concluídos</b><span class="grp-n">${plural(done.length, "item", "itens")}</span></span></button>
+              }}><span class="tile">${icon("circle-check")}</span><span class="grp-t"><b>Concluídos</b><span class="grp-n">${countOf(l, done.length)}</span></span></button>
               ${doneOpen
                 ? html`${repeat(done, keyOf, (i) => this._renderItem(l, i))}
                     ${canDelete ? html`<button class="btn outline danger limpar" @click=${() => this._confirmClearDone(l)}>${icon("trash")}Limpar</button>` : nothing}`
@@ -189,7 +189,7 @@ export const ListScreen = (Base) => class extends Base {
             </div>`
           : nothing}
         ${!canUpdate && items && items.length
-          ? html`<p class="foot">Esta lista é só leitura: o Home Assistant não deixa editar os itens dela.</p>`
+          ? html`<p class="foot">Esta lista é só leitura: o Home Assistant não deixa editar o que está nela.</p>`
           : nothing}
       </section>
     `;
@@ -288,7 +288,7 @@ export const ListScreen = (Base) => class extends Base {
           off ? shut.delete(id) : shut.add(id);
           store.set(LIST_GROUPS_KEY, [...shut]);
           this.requestUpdate();
-        }}><span class="tile" style=${g.tile || ""}>${icon(g.icon)}</span><span class="grp-t"><b>${g.name}</b><span class="grp-n">${plural(g.rows.length, "item", "itens")}</span></span></button>
+        }}><span class="tile" style=${g.tile || ""}>${icon(g.icon)}</span><span class="grp-t"><b>${g.name}</b><span class="grp-n">${countOf(l, g.rows.length)}</span></span></button>
         ${off ? nothing : repeat(g.rows, keyOf, (i) => row(i, inOrder))}
       </div>`;
     });

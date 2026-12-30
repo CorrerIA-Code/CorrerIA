@@ -13,6 +13,7 @@ const Panel = hostOf(PhotosMixin);
 const dashboard = (answers = {}) => {
   const p = new Panel(fakeHass(answers));
   p._photos = {};
+  p._list = () => ({ id: "todo.casa" });
   p.hass.resolvia = { photoUrl: (f) => `api/photo/${f}` };
   p._anexoInfo = { [P]: { nome: "conta-de-luz.pdf", tipo: "PDF", tam: 120 * 1024, em: AT }, [J]: { nome: "", tipo: "JPG", tam: 2.5 * 1024 * 1024, em: AT } };
   p._form = { summary: "Pagar a luz", photos: [P, J], photosOrig: [P], photosAt: { list: "todo.casa", summary: "Pagar a luz" } };
@@ -64,7 +65,9 @@ describe("anexos: Apagar, confirmed", () => {
     const p = dashboard({ "resolvia/photos/set": (m) => ({ photos: { [m.entity_id]: { "pagar a luz": m.photos } }, info: {}, notebook: { conectado: false, anexos: {} } }) });
     click(row(p, P), "Apagar o anexo 1");
     assert.equal(p._form.anexoApagar, P);
-    assert.match(text(row(p, P)), /Apagar conta-de-luz\.pdf\? O anexo sai do item agora\. Cancelar Apagar$/);
+    assert.match(text(row(p, P)), /Apagar conta-de-luz\.pdf\? O anexo sai da tarefa agora\. Cancelar Apagar$/);
+    p._list = () => ({ id: "todo.compras", shopping: true });
+    assert.match(text(row(p, P)), /O anexo sai do item agora\./, "na lista de compras");
     click(row(p, P), "Cancelar");
     assert.equal(p._form.anexoApagar, null);
     p._form.anexoApagar = P;
@@ -105,8 +108,8 @@ describe("anexos: Ler com a IA", () => {
     await p._readAttachment(J); // one at a time
     await isReading;
     assert.deepEqual(p.hass.calls.map((c) => c.type), ["resolvia/anexos/ler"]);
-    assert.match(text(row(p, P)), /Sugestões da IA Item: Pagar a conta de luz Usar Prazo: 10\/01\/2027 Usar Fechar$/);
-    click(row(p, P), "Usar o item sugerido");
+    assert.match(text(row(p, P)), /Sugestões da IA Tarefa: Pagar a conta de luz Usar Prazo: 10\/01\/2027 Usar Fechar$/);
+    click(row(p, P), "Usar o nome sugerido");
     assert.deepEqual([p._form.summary, p._form.anexoSug], ["Pagar a conta de luz", { file: P, prazo: "2027-01-10" }]);
     click(row(p, P), "Usar o prazo sugerido");
     assert.deepEqual([p._form.date, p._form.anexoSug], ["2027-01-10", null]);

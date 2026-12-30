@@ -111,7 +111,7 @@ describe("a tela", () => {
   it("a janela: cada toque risca na hora e grava; sem conexão, volta como estava, com o motivo", async () => {
     const t = screen();
     t._openTask(home(t), t.item(HOME, "Pintar o quarto"));
-    assert.match(text(t._renderSteps()), /Passos Pintar o quarto 1 de 3 Comprar a tinta Lixar Pintar Editar item Concluir/);
+    assert.match(text(t._renderSteps()), /Passos Pintar o quarto 1 de 3 Comprar a tinta Lixar Pintar Editar tarefa Concluir/);
     await t._markStep(home(t), "Pintar o quarto", t._stepsOf(HOME, "Pintar o quarto")[1]);
     assert.deepEqual(t.mandou.at(-1), { type: "resolvia/passos/marcar", entity_id: HOME, summary: "Pintar o quarto", passo: "Lixar", feito: true });
     assert.match(text(t._renderSteps()), /2 de 3/);
@@ -128,7 +128,7 @@ describe("a tela", () => {
     assert.doesNotMatch(text(t._renderSteps()), /Concluir/, "a tarefa saiu da lista");
   });
 
-  it("o Concluir da janela conclui a tarefa; o Editar item abre com os passos", async () => {
+  it("o Concluir da janela conclui a tarefa; o Editar tarefa abre com os passos", async () => {
     const t = screen();
     const item = t.item(HOME, "Pintar o quarto");
     const done = [];

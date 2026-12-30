@@ -35,7 +35,7 @@ export const CHART_CARDS = [
   { id: "resumo", ic: "chart-column", name: "Resumo" },
   { id: "atrasadas-tempo", ic: "activity", name: "Atrasados ao longo do tempo" },
   { id: "semanas", ic: "chart-column", name: "Criados × concluídos por semana" },
-  { id: "idades", ic: "hourglass", name: "Idade dos itens pendentes" },
+  { id: "idades", ic: "hourglass", name: "Há quanto tempo estão pendentes" },
   { id: "listas", ic: "list-checks", name: "Por lista" },
   { id: "rooms", ic: "door-open", name: "Por cômodo" },
   { id: "equips", ic: "package", name: "Por equipamento" },
@@ -177,7 +177,7 @@ export const ChartsMixin = (Base) =>
   class extends Base {
     /** What the charts are of (the line of the menu Mais, and what the Conversa is told). */
     _chartsLine() {
-      return `Itens pendentes por ${joinWords(["lista", this._roomsOn() && "cômodo", this._equipsOn() && "equipamento", this._dueOn() && "prazo"].filter(Boolean))}.`;
+      return `Pendentes por ${joinWords(["lista", this._roomsOn() && "cômodo", this._equipsOn() && "equipamento", this._dueOn() && "prazo"].filter(Boolean))}.`;
     }
 
     _chartsData(now = new Date()) {
@@ -515,7 +515,7 @@ export const ChartsMixin = (Base) =>
       );
     }
 
-    /** Idade dos itens pendentes: há quanto tempo cada um está na lista; Mais de 30 dias em vermelho. */
+    /** Há quanto tempo estão pendentes: há quanto tempo cada um está na lista; Mais de 30 dias em vermelho. */
     _gAges(h) {
       const d = h.idades;
       const parts = d.faixas.filter((f) => f.n);
@@ -525,7 +525,7 @@ export const ChartsMixin = (Base) =>
       return this._gPanel(
         "idades",
         "hourglass",
-        "Idade dos itens pendentes",
+        "Há quanto tempo estão pendentes",
         html`${d.frase ? this._gSignal(d.sinal, d.frase) : nothing}
           ${parts.map((f, i) => this._gRow({ name: f.nome, n: f.n, max, pct: pct[i], cls: `k-${f.key}` }))}
           ${d.desde ? html`<p class="g-foot">Desde ${short(d.desde.dia)}: <b>${d.desde.n}</b> já estavam nas listas quando o ResolvIA começou a contar.</p>` : nothing}`,
@@ -536,7 +536,7 @@ export const ChartsMixin = (Base) =>
     _gPeople(h) {
       const p = h.pessoas;
       const rows = p.linhas.map((x) => ({ name: x.nome, n: x.n, style: x.cor ? colorVars(colorById(x.cor), this._dark) : "" })); // Cada pessoa na cor dela
-      if (!rows.length) return this._gPanel("pessoas", "users", "Concluídos por pessoa", this._gStill("O gráfico aparece quando o ResolvIA souber quem concluiu um item."));
+      if (!rows.length) return this._gPanel("pessoas", "users", "Concluídos por pessoa", this._gStill("O gráfico aparece quando o ResolvIA souber quem concluiu uma tarefa."));
       const f = foldTop(rows);
       return this._gPanel(
         "pessoas",
@@ -552,7 +552,7 @@ export const ChartsMixin = (Base) =>
     /** Repetidos: em dia × atrasados, por item que se repete (90 dias); os que mais atrasam primeiro. */
     _gRepeated(h) {
       const r = h.repetidas;
-      if (!r.linhas.length) return this._gPanel("repetidas", "repeat", "Repetidos: em dia × atrasados", this._gStill("O gráfico aparece quando um item que se repete for concluído."));
+      if (!r.linhas.length) return this._gPanel("repetidas", "repeat", "Repetidos: em dia × atrasados", this._gStill("O gráfico aparece quando uma tarefa que se repete for concluída."));
       const rows = r.linhas.map((x) => ({ ...x, n: x.ok + x.late + x.sem }));
       const f = foldTop(rows);
       return this._gPanel(
@@ -567,7 +567,7 @@ export const ChartsMixin = (Base) =>
               <span class="g-bar"><i class="k-feitas" style="width:${share(x.ok, x.n)}%"></i><i class="k-late" style="width:${share(x.late, x.n)}%"></i></span>
             </div>`,
           )}
-          ${this._gMore(f, ["item", "itens"])}
+          ${this._gMore(f, ["tarefa", "tarefas"])}
           <p class="g-foot">Nos últimos 90 dias.</p>`,
       );
     }
@@ -587,12 +587,12 @@ export const ChartsMixin = (Base) =>
         semanas: () => (h ? this._gWeeks(h) : nothing),
         idades: () => (h && s.pending ? this._gAges(h) : nothing),
         listas: () => (s.pending ? this._gLists(s.lists) : nothing),
-        rooms: () => (s.pending && s.rooms ? this._gPlaces("rooms", "door-open", "Por cômodo", s.rooms, ["Sem cômodo", "Nenhum item pendente com cômodo.", ["cômodo", "cômodos"]]) : nothing),
+        rooms: () => (s.pending && s.rooms ? this._gPlaces("rooms", "door-open", "Por cômodo", s.rooms, ["Sem cômodo", "Nenhuma tarefa pendente com cômodo.", ["cômodo", "cômodos"]]) : nothing),
         equips: () =>
           s.pending && s.equips
             ? this._assetsOnly()
-              ? this._gPlaces("equips", "car", "Por bens", s.equips, ["Sem bem", "Nenhum item pendente com bem.", ["bem", "bens"]])
-              : this._gPlaces("equips", "package", "Por equipamento", s.equips, ["Sem equipamento", "Nenhum item pendente com equipamento.", ["equipamento", "equipamentos"]])
+              ? this._gPlaces("equips", "car", "Por bens", s.equips, ["Sem bem", "Nenhuma tarefa pendente com bem.", ["bem", "bens"]])
+              : this._gPlaces("equips", "package", "Por equipamento", s.equips, ["Sem equipamento", "Nenhuma tarefa pendente com equipamento.", ["equipamento", "equipamentos"]])
             : nothing,
         prazos: () => (s.pending && s.due ? this._gDue(s.due) : nothing),
         pessoas: () => (h ? this._gPeople(h) : nothing),

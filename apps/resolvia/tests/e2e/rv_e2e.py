@@ -43,7 +43,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width": 412, "height": 892}, device_scale_factor=2, color_scheme="dark", has_touch=True, timezone_id="America/Sao_Paulo")
-        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         ctx.set_default_timeout(8000)
         pg = await ctx.new_page()
         errs = []
@@ -112,7 +112,7 @@ async def main():
         # complete again, clear the completed (confirmed; The Limpar is inside the open group): it is gone, then created again
         await pg.locator(".items .item:not(.done)", has_text="Passar pano").locator(".check").click(); await pg.wait_for_timeout(1500)
         await pg.locator(".feitos .limpar").click(); await pg.wait_for_timeout(300)
-        check("Limpar concluídos?" in await pg.locator(".sheet h3").inner_text() and "1 item concluído vai ser apagado de “Casa”" in await pg.locator(".sheet .confirm-text").inner_text(), "Limpar asks first")
+        check("Limpar concluídos?" in await pg.locator(".sheet h3").inner_text() and "1 tarefa concluída vai ser apagada de “Casa”" in await pg.locator(".sheet .confirm-text").inner_text(), "Limpar asks first")
         await pg.locator(".sheet .btn.primary", has_text="Limpar").click(); await pg.wait_for_timeout(800)
         now = await home()
         check("Passar pano na casa" not in now, f"cleared in Home Assistant ({sorted(now)})")

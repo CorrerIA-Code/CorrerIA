@@ -126,9 +126,9 @@ describe("the sheets and steps the other screen tests do not open", () => {
     assert.doesNotMatch(text(app.render()), /Toda a série/, "editing: only this one or this and the next ones");
     app._ai = { ...app._ai, ready: true };
     await app._openImport("text", { text: "Dentista sexta às 15h" });
-    assert.match(text(app.render()), /Encontrar eventos/);
-    app._setForm({ step: "loading", loadingText: "Procurando eventos com IA…", prevStep: "text" });
-    assert.match(text(app.render()), /Procurando eventos com IA/);
+    assert.match(text(app.render()), /Encontrar compromissos/);
+    app._setForm({ step: "loading", loadingText: "Procurando compromissos com IA…", prevStep: "text" });
+    assert.match(text(app.render()), /Procurando compromissos com IA/);
     app._openSheet("nocal", {});
     assert.ok(text(app.render()).length > 0);
     app._openSheet("outlook", {});

@@ -392,8 +392,8 @@ describe("Gráficos do histórico no relatório (2.159.0)", () => {
     const g = charts(rep(3, { hist: { inicio: day(-2), dias: {}, feitas: [] } }));
     assert.equal(g.atrasadas.ainda, "O gráfico aparece com 1 semana de histórico.");
     assert.equal(g.semanas.ainda, "O gráfico aparece com 2 semanas de histórico.");
-    assert.equal(g.pessoas.ainda, "O gráfico aparece quando o ResolvIA souber quem concluiu um item.");
-    assert.equal(g.repetidas.ainda, "O gráfico aparece quando um item que se repete for concluído.");
+    assert.equal(g.pessoas.ainda, "O gráfico aparece quando o ResolvIA souber quem concluiu uma tarefa.");
+    assert.equal(g.repetidas.ainda, "O gráfico aparece quando uma tarefa que se repete for concluída.");
     const h = reportHtml(rep(3, { hist: { inicio: day(-2), dias: {}, feitas: [] } }), { itens: false });
     assert.match(h, /<h3><span class="hic"><svg[^>]*>.*?<\/svg><\/span>Atrasados ao longo do tempo<\/h3><p class="ainda">O gráfico aparece com 1 semana de histórico\.<\/p>/);
     assert.doesNotMatch(h, /<polyline/);
@@ -404,7 +404,7 @@ describe("Gráficos do histórico no relatório (2.159.0)", () => {
   it("the page: the line, the columns with their legend, the two bars, the order of Mais › Gráficos", () => {
     const h = reportHtml(rep(30), { itens: false });
     const titleList = [...h.matchAll(/<\/span>([^<]+)<\/h3>/g)].map((m) => m[1]);
-    assert.deepEqual(titleList, ["Atrasados ao longo do tempo", "Criados × concluídos por semana", "Idade dos itens pendentes", "Por lista", "Por prazo", "Concluídos por pessoa", "Repetidos: em dia × atrasados"]);
+    assert.deepEqual(titleList, ["Atrasados ao longo do tempo", "Criados × concluídos por semana", "Há quanto tempo estão pendentes", "Por lista", "Por prazo", "Concluídos por pessoa", "Repetidos: em dia × atrasados"]);
     assert.match(h, /<p class="sinal ruim">Crescendo: 3 hoje, 1 há 7 dias<\/p><div class="linha ruim" role="img" aria-label="Atrasados por dia: [^"]+"><span class="max">3<\/span><svg viewBox="0 0 300 90"/);
     assert.match(h, /<polyline class="traco" points="0\.0,[\d.]+ /);
     assert.match(h, /<div class="eixo"><span>\d+\/\d+<\/span><span>Hoje<\/span><\/div>/);
@@ -426,7 +426,7 @@ describe("Gráficos do histórico no relatório (2.159.0)", () => {
     has("(Crescendo: 3 hoje, 1 h\\341 7 dias) Tj");
     has("(Criados \\327 conclu\\355dos por semana) Tj");
     has("(Criados conta tamb\\351m os repetidos que voltaram.) Tj");
-    has("(Idade dos itens pendentes) Tj");
+    has("(H\\341 quanto tempo est\\343o pendentes) Tj");
     has("(Conclu\\355dos por pessoa) Tj");
     has("(Nas \\372ltimas 4 semanas.) Tj");
     has("(Repetidos: em dia \\327 atrasados) Tj");

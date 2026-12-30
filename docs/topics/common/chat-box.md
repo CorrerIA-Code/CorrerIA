@@ -18,7 +18,7 @@ O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem
 **Adicionar mais**, embaixo dos arquivos, abre o mesmo de novo. No app do Home Assistant no Android, a galeria entrega um arquivo por vez: escolha um e toque em **Adicionar mais**. No computador, o **Ctrl+V** com uma foto ou um PDF copiado também anexa; um texto colado vai para a caixa. Na conversa fica só o nome do arquivo.
 
 ###### Só: ResolvIA
-A IA olha o arquivo para responder e pode propor adicionar os itens que vê.
+A IA olha o arquivo para responder e pode propor adicionar às listas o que vê.
 ###### Só: CronologIA
 A IA olha o arquivo para responder e pode propor marcar o compromisso que vê, de um convite ou de um cartão de consulta.
 ###### Só: MemorIA

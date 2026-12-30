@@ -1,4 +1,4 @@
-# CronologIA: a repeating event edited and deleted with each choice (Só este evento, Este e os próximos, Toda a série); a plain one deleted, Cancelar and Desfazer.
+# CronologIA: a repeating event edited and deleted with each choice (Só este compromisso, Este e os próximos, Toda a série); a plain one deleted, Cancelar and Desfazer.
 import os, sys, asyncio, datetime, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
@@ -49,14 +49,14 @@ async def main():
         facts = await sheet.inner_text()
         check("Todo dia" in facts or "Diário" in facts or "dia" in facts.lower(), f"the sheet says it repeats ({facts[:80]!r})")
         await sheet.locator(".btn", has_text="Editar").click(); await A.wait_for_timeout(400)
-        check("Este evento se repete." not in await sheet.inner_text(), "1.185.3: no obvious line saying it repeats")
+        check("Este compromisso se repete." not in await sheet.inner_text(), "1.185.3: no obvious line saying it repeats")
         check(await sheet.locator(".flabel", has_text="Calendário").count() == 0, "a repeating event is not moved to another calendar (no Calendário choice)")
         await sheet.locator(".ev-title-input").fill("Aula de piano (turma nova)")
         await pick_time(field_of(sheet, "Começa"), "19:00")
         await sheet.locator(".btn.primary", has_text="Salvar").click(); await A.wait_for_timeout(500)
         head = await sheet.locator("h3").first.inner_text()
         opts = [t.split("\n")[0] for t in await sheet.locator(".imp-opt").all_inner_texts()]
-        check(head == "Mudar evento que se repete" and opts == ["Só este evento", "Este e os próximos"], f"Editar asks: only this one or this and the next ones ({head}: {opts})")
+        check(head == "Mudar compromisso que se repete" and opts == ["Só este compromisso", "Este e os próximos"], f"Editar asks: only this one or this and the next ones ({head}: {opts})")
         await A.screenshot(path=f"{SP}/shots/crrec-scope-edit.png")
         await sheet.locator(".imp-opt", has_text="Este e os próximos").click()
         await wait_for(lambda: re.search(r"event updated calendar\.pessoal \S+ \d{8}T180000 THISANDFUTURE", st.fake_log()), "sent with THISANDFUTURE and the day's recurrence id")
@@ -66,22 +66,22 @@ async def main():
         async def listed(): return await rows("turma nova").count() == 4 and await rows("Aula de piano").count() == 6
         await wait_for(listed, "Lista shows it")
 
-        # 2. Editar › Só este evento, on the 5th
+        # 2. Editar › Só este compromisso, on the 5th
         await open_row("Aula de piano", 4)
         await sheet.locator(".btn", has_text="Editar").click(); await A.wait_for_timeout(400)
         await sheet.locator(".ev-title-input").fill("Aula de piano (reposição)")
         await sheet.locator(".btn.primary", has_text="Salvar").click(); await A.wait_for_timeout(400)
-        await sheet.locator(".imp-opt", has_text="Só este evento").click()
+        await sheet.locator(".imp-opt", has_text="Só este compromisso").click()
         await wait_for(lambda: [e["summary"] for e in evs("Aula de piano")].count("Aula de piano (reposição)") == 1 and [e["summary"] for e in evs("Aula de piano")].count("Aula de piano (turma nova)") == 3, "only that day renamed")
-        t = await notice("Só este evento foi alterado")
-        check("Só este evento foi alterado" in t, f"toast ({t!r})")
+        t = await notice("Só este compromisso foi alterado")
+        check("Só este compromisso foi alterado" in t, f"toast ({t!r})")
 
-        # 3. Apagar › Só este evento (the 2nd swim)
+        # 3. Apagar › Só este compromisso (the 2nd swim)
         await open_row("Natação", 1)
         await sheet.locator(".btn.danger[aria-label='Apagar']").click(); await A.wait_for_timeout(400)
         head = await sheet.locator("h3").first.inner_text()
         opts = [t.split("\n")[0] for t in await sheet.locator(".imp-opt").all_inner_texts()]
-        check(head == "Apagar evento que se repete" and opts == ["Só este evento", "Este e os próximos", "Toda a série"], f"Apagar asks the three ({head}: {opts})")
+        check(head == "Apagar compromisso que se repete" and opts == ["Só este compromisso", "Este e os próximos", "Toda a série"], f"Apagar asks the three ({head}: {opts})")
         check(await sheet.locator(".imp-opt.danger", has_text="Toda a série").count() == 1, "Toda a série in red")
         await A.screenshot(path=f"{SP}/shots/crrec-scope-delete.png")
         # closing it deletes nothing
@@ -89,10 +89,10 @@ async def main():
         check(days("Natação") == [D(n) for n in range(1, 7)] and "event deleted" not in st.fake_log(), "Fechar: nothing deleted")
         await open_row("Natação", 1)
         await sheet.locator(".btn.danger[aria-label='Apagar']").click(); await A.wait_for_timeout(400)
-        await sheet.locator(".imp-opt", has_text="Só este evento").click()
+        await sheet.locator(".imp-opt", has_text="Só este compromisso").click()
         await wait_for(lambda: days("Natação") == [D(1), D(3), D(4), D(5), D(6)], "only that day left")
-        t = await notice("Evento apagado")
-        check("Evento apagado" in t, f"toast ({t!r})")
+        t = await notice("Compromisso apagado")
+        check("Compromisso apagado" in t, f"toast ({t!r})")
         async def five(): return await rows("Natação").count() == 5
         await wait_for(five, "and it leaves the Lista")
 
@@ -137,10 +137,10 @@ async def main():
         old = evs("Jantar com amigos")[0]
         await sheet.locator(".sheet-actions .btn.danger", has_text="Apagar").click()
         await wait_for(lambda: evs("Jantar com amigos") == [], "deleted")
-        # O evento sai do Home Assistant antes
+        # O compromisso sai do Home Assistant antes
         # de o app mostrar o aviso; o teste espera o aviso, até 5 s, em vez de ler uma vez só
         tt = await notice("Desfazer")
-        check("Evento apagado" in tt and await a.locator(".toast button", has_text="Desfazer").count() == 1, f"toast with Desfazer ({tt!r})")
+        check("Compromisso apagado" in tt and await a.locator(".toast button", has_text="Desfazer").count() == 1, f"toast with Desfazer ({tt!r})")
         await A.screenshot(path=f"{SP}/shots/crrec-undo.png")
         await a.locator(".toast button", has_text="Desfazer").click()
         await wait_for(lambda: len(evs("Jantar com amigos")) == 1, "Desfazer: back")

@@ -140,7 +140,7 @@ export const MEMORY_FILE = process.env.MEMORIA_IA_ARQ || path.join(SHARE_DIR, "f
 // CorrerIA abre <tela>/?novo=item&janela=1 (window-only.js).
 export const SCREEN_PATH = path.join(DATA_DIR, "tela.txt");
 // A Lista (a janela Nova lista), só com o acesso ao Home Assistant que a cria.
-const NEW_ONES = [{ tipo: "item", nome: "Item", ic: "list-checks" }, ...(TOKEN ? [{ tipo: "lista", nome: "Lista", ic: "list-plus" }] : [])];
+const NEW_ONES = [{ tipo: "item", nome: "Tarefa", ic: "list-checks" }, ...(TOKEN ? [{ tipo: "lista", nome: "Lista", ic: "list-plus" }] : [])];
 export const correria = new Correria({
   about: { app: "resolvia", nome: "ResolvIA", assunto: "listas de tarefas da casa: o que fazer, prazos, compras, repetição e pontos" },
   dir: path.join(SHARE_DIR, "resolvia"), dataDir: DATA_DIR, port: PORT, version: VERSION, log, enabled: correriaOn,

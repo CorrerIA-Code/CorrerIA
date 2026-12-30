@@ -42,7 +42,7 @@ async def speak(pg, a, sheet):
     await a.locator(".mic-top:not(.chat-top):visible").click(); await pg.wait_for_timeout(2200)
     await sheet.locator(".btn.primary", has_text="Pronto").click()
     for _ in range(40):
-        if "Revisar itens" in await sheet.inner_text(): return True
+        if "Revisar a lista" in await sheet.inner_text(): return True
         await asyncio.sleep(0.25)
     return False
 async def main():

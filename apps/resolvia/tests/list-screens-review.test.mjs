@@ -42,7 +42,7 @@ describe("2.177.0 (RE-T30): o ícone do lugar", () => {
     assert.deepEqual(names(p._byRoom([{ l, hits: l.items }])), [["Cozinha", "door-open"], ["Bens", "car"], ["Sem cômodo", "ban"]]);
   });
 
-  it("e na etiqueta do item; no Revisar itens, a casa em Todos os cômodos e a porta sem nenhum", () => {
+  it("e na etiqueta do item; no Revisar a lista, a casa em Todos os cômodos e a porta sem nenhum", () => {
     const p = new (hostOf(RoomsMixin))(fakeHass());
     p._rooms = { ...ALL_PLACES, map };
     const tag = (s) => drawings(p._renderRoomTag("todo.casa", { summary: s }));
@@ -77,8 +77,8 @@ describe("2.177.0: o mesmo nome para a mesma coisa", () => {
     const p = withScreens(["_renderOptionsTab", "_renderRulesPanels"]);
     for (const m of ["_renderDueAlert", "_renderExternalOption", "_renderAccess", "_renderShortcut", "_renderChartOrder"]) p[m] = () => nothing;
     const t = text(p._renderOptionsTab());
-    assert.match(t, /Observações ?Cada item ganha um campo para os detalhes\./);
-    assert.match(t, /Nenhum item se repete\. Abra um item e escolha em Repete\./);
+    assert.match(t, /Observações ?Cada tarefa ganha um campo para os detalhes\./);
+    assert.match(t, /Nenhuma tarefa se repete\. Abra uma tarefa e escolha em Repete\./);
     assert.doesNotMatch(t, /\bNotas\b|em Repetir\b/);
   });
 

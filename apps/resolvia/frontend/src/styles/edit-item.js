@@ -277,7 +277,7 @@ export const editItemStyles = css`
   .det-campos[hidden] + .sheet-actions {
     --pe-alto: -8px;
   }
-  /* Novo item › Mais detalhes, a linha que dobra (o mesmo .agrupar-l) entre os campos e os botões */
+  /* Nova tarefa › Mais detalhes, a linha que dobra (o mesmo .agrupar-l) entre os campos e os botões */
   .sheet > .det-linha {
     margin: -8px 0 8px;
     padding: 0; /* o ícone e a seta na linha dos outros campos */

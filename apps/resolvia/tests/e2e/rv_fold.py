@@ -1,6 +1,6 @@
 # ResolvIA 2.66.0: every section (card with a heading) closes and opens with a tap on the heading, the arrow at
 # the end; the device keeps the closed ones (they stay closed after opening the app again). And the icons: every
-# label of the Novo item window, the title of Personalizar and of a confirmation, and its buttons.
+# label of the Nova tarefa window, the title of Personalizar and of a confirmation, and its buttons.
 import os as _os
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 import asyncio, os, subprocess, time, shutil
@@ -34,7 +34,7 @@ async def main():
         errs = []
         for scheme in ("dark", "light"):
             ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, color_scheme=scheme, has_touch=True)
-            await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+            await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
             ctx.set_default_timeout(8000)
             pg = await ctx.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -81,7 +81,7 @@ async def main():
             await a.locator(".about-why > .mais-head").click(); await pg.wait_for_timeout(250)
             check(await a.locator(".about-why > p").is_visible(), f"{scheme}: and another opens it")
 
-            # ---- the icons of the Novo item window
+            # ---- the icons of the Nova tarefa window
             await go("/"); await pg.wait_for_timeout(300)  # Na tela Listas, o + cria uma lista (abre o Home Assistant)
             await a.locator("nav .tab.fab").click(); await pg.wait_for_timeout(600)
             labs = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.sheet .field > .flabel')].map((l) => [l.textContent.trim(), !!l.querySelector(':scope > svg.lbl-ic')])")
@@ -134,7 +134,7 @@ async def main():
             await lst.locator(".grp-h").click(); await pg.wait_for_timeout(250)
             n1 = await lst.locator(".item, .row").count()
             name = (await lst.locator(".grp-h .grp-n").inner_text()).strip()
-            check(n0 > 0 and n1 == 0 and await lst.locator(".grp-h").get_attribute("aria-expanded") == "false" and name == (f"{n0} itens" if n0 > 1 else "1 item"), f"{scheme}: a list of Buscar closes by its name, with how many ({name}, {n0} → {n1})")
+            check(n0 > 0 and n1 == 0 and await lst.locator(".grp-h").get_attribute("aria-expanded") == "false" and name in ((f"{n0} tarefas", f"{n0} itens") if n0 > 1 else ("1 tarefa", "1 item")), f"{scheme}: a list of Buscar closes by its name, with how many ({name}, {n0} → {n1})")
             await go("/listas"); await go("/buscar")
             check(await a.locator("#incluir").get_attribute("aria-expanded") == "false" and await a.locator(".filters .pick:visible").count() == 0
                   and await a.locator(".search-list .grp-h[aria-expanded=false]").count() == 0, f"{scheme}: back to Buscar, Incluir still closed (kept), the lists open again")

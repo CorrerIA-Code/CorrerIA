@@ -1,5 +1,5 @@
-// A casa nova, no Agora, tem só o «Vamos começar»: uma frase, a Nova rotina, o Novo evento e o
-// Importar backup de quem administra. Some com o primeiro cadastro ou o primeiro evento, e quem já usa o app não o vê num dia vazio.
+// A casa nova, no Agora, tem só o «Vamos começar»: uma frase, a Nova rotina, o Novo compromisso e o
+// Importar backup de quem administra. Some com o primeiro cadastro ou o primeiro compromisso, e quem já usa o app não o vê num dia vazio.
 import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -42,7 +42,7 @@ describe("1.224.0: o «Vamos começar»", () => {
     assert.equal(newOne({ naoAbriu: true }), false, "os dados que não abriram têm o cartão deles");
   });
 
-  it("no Agora: os três botões abrem a Nova rotina, o Novo evento e a aba Dados; quem não administra não importa", () => {
+  it("no Agora: os três botões abrem a Nova rotina, o Novo compromisso e a aba Dados; quem não administra não importa", () => {
     const didOpen = [];
     const screen = (manages) => Object.assign(Object.create(App.prototype), {
       _now: new Date(2026, 11, 25, 10).getTime(), _dataFailedToOpen: () => false, _manages: () => manages, _cals: () => [{ id: "calendar.casa" }], _visible: () => [],
@@ -50,8 +50,8 @@ describe("1.224.0: o «Vamos começar»", () => {
       _openKindForm: (x) => didOpen.push(x.kind), _openForm: (x) => didOpen.push(x.date.getDate()), _go: (x) => didOpen.push(x),
     });
     const v = screen(true)._renderNow();
-    assert.equal(text(v), "Agora Vamos começar Cadastre a primeira rotina da casa ou o primeiro evento. Nova rotina Novo evento Importar backup");
-    for (const b of ["Nova rotina", "Novo evento", "Importar backup"]) click(v, b);
+    assert.equal(text(v), "Agora Vamos começar Cadastre a primeira rotina da casa ou o primeiro compromisso. Nova rotina Novo compromisso Importar backup");
+    for (const b of ["Nova rotina", "Novo compromisso", "Importar backup"]) click(v, b);
     assert.deepEqual(didOpen, ["rotina", 25, "/config/dados"]);
     assert.doesNotMatch(text(screen(false)._renderNow()), /Importar/);
     const className = (t) => /<section class="([^"]*)"/.exec(render(t._renderNow()).html)[1].trim();

@@ -117,7 +117,7 @@ export class Recurring extends EventEmitter {
         if (rule.match || rule.completed_at || this._unavailable(entityId)) continue;
         // Deleted while still pending: the user doesn't want it anymore.
         delete this.rules[rule.id];
-        this.log.info(`Repetição removida (item apagado): "${rule.summary}"`);
+        this.log.info(`Repetição removida (tarefa apagada): "${rule.summary}"`);
         changed = true;
         continue;
       }

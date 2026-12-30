@@ -49,7 +49,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={"width": 412, "height": 892}, device_scale_factor=2, color_scheme="dark")
-        await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         pg.set_default_timeout(8000)
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -72,7 +72,7 @@ async def main():
         await pg.screenshot(path=f"{SP}/shots/rva-off.png")
         check(extract() == (409, "ai_off"), "off: the server refuses to read with AI")
         await pg.locator(".tab.fab").click(); await pg.wait_for_timeout(500)
-        check(await pg.locator(".sheet .imp-field").count() == 0 and await pg.locator(".sheet .ai-box").count() == 0 and await pg.locator(".sheet .photos-field .pick").count() == 2, "off: Novo item without the Fotos e mensagens; the Anexos stay")
+        check(await pg.locator(".sheet .imp-field").count() == 0 and await pg.locator(".sheet .ai-box").count() == 0 and await pg.locator(".sheet .photos-field .pick").count() == 2, "off: Nova tarefa without the Fotos e mensagens; the Anexos stay")
         await pg.locator(".sheet .icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(300)
         for _ in range(3):
             if await pg.locator(".list-card", has_text="Casa").count(): break

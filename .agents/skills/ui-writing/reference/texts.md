@@ -13,7 +13,7 @@ As regras de sempre dos textos da tela. O jeito de escrever, com exemplos, está
 - **Os mesmos nomes em todos os apps**: **Salvar**, **Cancelar**, **Apagar**, **Desfazer**, **Fechar**; **Nova <coisa>** (o + no fim da lista);
   **Criar backup**, **Ver backups**, **Ver versões**, **Restaurar**, **Escolher arquivo**, **Baixar CSV**, **Baixar JSON**,
   **Baixar ZIP**, **Baixar banco de dados**, **Apagar tudo**; **Selecionar**, **Alterar**, **Todos**; **Descartar** (sair sem salvar); **Adicionar na memória** (o botão da Memória da
-  IA, com o +); **Adicionar mais** (mais arquivos na Conversa); **Adicionar e abrir outro**; **Abrir tudo** e **Fechar tudo**; **Rotina** (o que se repete), **Começa** (o dia), **Repete** (Não,
+  IA, com o +); **Adicionar mais** (mais arquivos na Conversa); **Adicionar e abrir outro**; **Abrir tudo** e **Fechar tudo**; **Compromisso** (nunca evento), **Tarefa** (o que há para fazer; **item** é o da lista de compras e o do InventarIA), **Rotina** (o que se repete), **Começa** (o dia), **Repete** (Não,
   Todo dia, Toda semana…) e **Observações** (o texto livre; num campo de uma linha só, **Observação**); **Limites das integrações** (o cartão dos Gráficos) e «limite», nunca «cota». Uma palavra nova que vale em mais de um app entra nesta lista.
 - **Vazio, espera e erro com as mesmas frases**:
   - Sem conexão: «Sem conexão com o Home Assistant. Tente de novo.» Onde a tela não carregou, a primeira frase e, embaixo, o

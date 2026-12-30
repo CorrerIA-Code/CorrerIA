@@ -22,14 +22,14 @@ export class ItemList {
 
   _which(item) {
     const i = this.itens.findIndex((x) => x.uid === item), j = i < 0 ? this.itens.findIndex((x) => x.summary === item) : i;
-    if (j < 0) throw refusal(NOT_FOUND, "Este item não está mais na lista.");
+    if (j < 0) throw refusal(NOT_FOUND, "Não está mais na lista.");
     return j;
   }
 
   _doChange(x, d, name) {
     const due = dueDateOf(d), n = name === undefined ? x.summary : String(name ?? "").trim().slice(0, 500);
-    if (!n) throw refusal(INVALID, "Falta o nome do item.");
-    if (d.status !== undefined && ![OPEN_ONE, DONE_ONE].includes(d.status)) throw refusal(INVALID, "A situação do item não vale.");
+    if (!n) throw refusal(INVALID, "Falta o nome.");
+    if (d.status !== undefined && ![OPEN_ONE, DONE_ONE].includes(d.status)) throw refusal(INVALID, "A situação não vale.");
     x.summary = n;
     if (due !== undefined) x.due = due;
     if (d.description !== undefined) x.description = String(d.description ?? "").slice(0, 20000);

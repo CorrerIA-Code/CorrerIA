@@ -56,10 +56,10 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctxA = await b.new_context(viewport={"width": 412, "height": 892}, device_scale_factor=2, color_scheme="dark")
-        await ctxA.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await ctxA.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         ctxA.set_default_timeout(8000)
         ctxB = await b.new_context(viewport={"width": 412, "height": 892}, device_scale_factor=2, color_scheme="dark")
-        await ctxB.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await ctxB.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         ctxB.set_default_timeout(8000)
         A = await ctxA.new_page(); B = await ctxB.new_page()
         errs = []
@@ -72,7 +72,7 @@ async def main():
         check(tabs == ["Integrações", "Dados", "Aparência", "Opções"], f"Integrações tab in place of IA, in Configurações ({tabs})")
         await A.get_by_role("tab", name="Integrações", exact=True).click(); await A.wait_for_timeout(600)
         rp = await A.locator("#recompensas").inner_text()
-        check("Usar recompensas" in rp and "Conectado" not in rp and "Cada item pode valer pontos para quem concluir." in rp, "Recompensas starts off: only the switch (ResolvIA 2.13.0)")
+        check("Usar recompensas" in rp and "Conectado" not in rp and "Cada tarefa pode valer pontos para quem concluir." in rp, "Recompensas starts off: only the switch (ResolvIA 2.13.0)")
         check(await A.locator("#leitura-ia").count() == 1, "IA in the same tab")
         sw = A.locator("#recompensas .switch input")
         check(not await sw.is_checked(), "points start off")

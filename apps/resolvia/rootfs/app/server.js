@@ -9,7 +9,7 @@ import http from "node:http";
 import { withMemories } from "./ai/ai.js";
 import * as aiMemory from "./shared/ai-memory.js";
 import { ROUTE as ROTA_CORRERIA } from "./shared/correria.js";
-import { MANUAL } from "./ai/tools.js";
+import { MANUAL } from "./ai/manual.js";
 import { VERSION } from "./helpers/version.js"; // from config.yaml, by the build
 import { allowed, endsWithIt, log, parseUrl, SEC_HEADERS, noAddress } from "./shared/http.js";
 import { listenScreens } from "./shared/session.js";

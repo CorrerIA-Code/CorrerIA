@@ -271,18 +271,29 @@ describe("A janela do item e o Agora", () => {
     "todo.casa": { nome: "Casa", itens: [{ summary: "Pagar a luz", due: "2026-11-01" }, { summary: "Levar o carro", due: "2026-11-02T08:00:00" }] },
     "todo.mercado": { nome: "Mercado", itens: [] },
   });
-  const withScreen = (more = [], app = {}) => {
-    const p = screenOf(ALL_LISTS(), { app: { repeat_on: true, ...app }, mais: ["_notesOn", "_renderItemSheet", "_renderDetails", "_detailsSays", "_togglesDetails", "_setRepMode", "_setRepDate", "_repDate", "_renderSnoozeSheet", "_toggleCal", "_renderCal", ...more] });
+  const withScreen = (more = [], app = {}, prefs = {}) => {
+    const p = screenOf(ALL_LISTS(), { prefs, app: { repeat_on: true, ...app }, mais: ["_notesOn", "_renderItemSheet", "_renderDetails", "_detailsSays", "_togglesDetails", "_setRepMode", "_setRepDate", "_repDate", "_renderSnoozeSheet", "_toggleCal", "_renderCal", ...more] });
     return Object.assign(p, { _canImport: () => false, _whatIsMissing: () => null, _timeBox: () => null, _haptic() {}, _openSheet: (n, f) => { p._sheet = n; p._form = f; } });
   };
   const titleList = (h) => [...h.matchAll(/class="flabel"[^>]*>(?:<svg[^>]*><\/svg>)?([^<]+)</g)].map((m) => m[1].trim());
 
-  it("o Novo item: Item, Lista e Prazo; o resto em Mais detalhes, que o aparelho lembra e que fechado diz o que há", () => {
+  it("a lista de compras é a do carrinho, escolhido ou pelo nome (o dela aqui ou no Home Assistant); as outras têm tarefas", () => {
+    const shopping = (prefs) => Object.fromEntries(withScreen([], {}, prefs)._L.map((l) => [l.id, l.shopping]));
+    assert.deepEqual(shopping({}), { "todo.casa": false, "todo.mercado": true });
+    assert.deepEqual(shopping({ "todo.casa": { icon: "shopping-cart" }, "todo.mercado": { icon: "house" } }), { "todo.casa": true, "todo.mercado": false });
+    assert.deepEqual(shopping({ "todo.casa": { name: "Feira", icon: "sem" }, "todo.mercado": { name: "Da Ana" } }), { "todo.casa": true, "todo.mercado": true });
+  });
+
+  it("a Nova tarefa: a Tarefa, a Lista e o Prazo; o resto em Mais detalhes, que o aparelho lembra e que fechado diz o que há", () => {
     const p = withScreen();
     p._openAdd("todo.casa");
     let h = render(p._renderItemSheet()).html;
     const [outside, inside] = h.split("det-campos");
-    assert.deepEqual(titleList(outside), ["Item", "Lista", "Prazo"]);
+    assert.deepEqual(titleList(outside), ["Tarefa", "Lista", "Prazo"]);
+    assert.match(h, /<\/svg>Nova tarefa<\/h3>/);
+    p._setForm({ target: "todo.mercado" }); // a lista de compras, escolhida na mesma janela
+    assert.match(render(p._renderItemSheet()).html, /<\/svg>Novo item<\/h3>[\s\S]*<\/svg>Item<\/span>/);
+    p._setForm({ target: "todo.casa" });
     assert.ok(titleList(inside).includes("Repete") && titleList(inside).includes("Observações"), titleList(inside).join(", "));
     assert.match(h, /det-linha"[^>]*aria-expanded="?false/);
     p._setForm({ rmodo: "ano", rdia: 10, rmes: 1, description: "ver o boleto", points: 1 });
@@ -370,6 +381,6 @@ describe("A janela do item e o Agora", () => {
     const before = p.pedidos.length;
     await p._postpone("2026-11-09");
     assert.equal(p.pedidos.length, before);
-    assert.equal(p.toasts.at(-1), "Esse item não está mais na lista.");
+    assert.equal(p.toasts.at(-1), "Essa tarefa não está mais na lista.");
   });
 });

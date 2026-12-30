@@ -33,7 +33,7 @@ export const remember = new Remember({
   dir: DATA_DIR,
   icone: "mdi:checkbox-marked-circle-outline",
   log,
-  acabou: "Esse item já foi concluído ou saiu da lista.",
+  acabou: "Já foi concluído ou saiu da lista.",
   acha: (key) => {
     const i = itemByKey(key);
     return i && { nome: String(i.summary).trim(), mais: dueIn(i.due) };

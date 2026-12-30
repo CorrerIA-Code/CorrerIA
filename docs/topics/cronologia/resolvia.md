@@ -26,7 +26,7 @@ As **manutenções** e as **rotinas da casa** podem aparecer também como tarefa
 
 - Cada uma vira **uma** tarefa, com a próxima data, o horário e os pontos. A de só uma vez que ficou por fazer continua na lista, atrasada.
 - **Concluir no ResolvIA vale como Feito aqui**, e quem concluiu ganha os pontos. Logo depois, a tarefa volta com a data seguinte. **Foi Ana** passa os pontos; **Desfazer** desfaz aqui também. Concluída pela tela do Home Assistant ou pela Alexa, conta como feita, sem pontos.
-- O nome, a data, as observações e os pontos se mudam aqui, no evento, e a tarefa acompanha. Tocar nela no ResolvIA abre o Editar daqui.
+- O nome, a data, as observações e os pontos se mudam aqui, no compromisso, e a tarefa acompanha. Tocar nela no ResolvIA abre o Editar daqui.
 - **Apagar** a tarefa no ResolvIA tira da lista até a próxima data. Trocar de lista leva todas para a nova.
 - **Com um dos dois módulos fechado**, o que um manda ao outro (os pontos, o prazo, o cômodo e a repetição) espera por até 7 dias. O que espera não vai no backup, e o **Começar do zero** tira.
 

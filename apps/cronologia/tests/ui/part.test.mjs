@@ -103,10 +103,10 @@ describe("Feito em parte: the strip and the marking", () => {
     assert.equal(routineSub(cloth({ after: null, done: { by: "Ana", frac: 0.5 } }), NOW), "feito 50% por Ana");
   });
   it("a refusal says so", async () => {
-    const app = new App([cloth()], fakeApi({ checkPart: new Error("Esse calendário não deixa mudar eventos") }));
+    const app = new App([cloth()], fakeApi({ checkPart: new Error("Esse calendário não deixa mudar compromissos") }));
     app._part = 0.25;
     await app._markPart(cloth(), 0.25, "Ana");
-    assert.equal(app.toasts.at(-1), "Não consegui marcar: Esse calendário não deixa mudar eventos");
+    assert.equal(app.toasts.at(-1), "Não consegui marcar: Esse calendário não deixa mudar compromissos");
   });
 });
 

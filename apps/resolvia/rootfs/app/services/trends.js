@@ -180,7 +180,7 @@ export function trends({ hist, idades: ages = {}, idadesInicio: startAges = 0, i
     const by = new Map();
     for (const e of doneList) {
       if (!e.r || e.em < r90) continue;
-      const r = by.get(e.r) || { id: e.r, nome: e.n || "Item", ok: 0, late: 0, sem: 0 };
+      const r = by.get(e.r) || { id: e.r, nome: e.n || "Tarefa", ok: 0, late: 0, sem: 0 };
       r.nome = e.n || r.nome;
       if (e.ok === true) r.ok++;
       else if (e.ok === false) r.late++;
@@ -349,7 +349,7 @@ export function compactCharts(t, photos, due = true) {
     g.push({ id: "atrasadas_tempo", titulo: "Atrasados ao longo do tempo", pergunta: "As atrasadas estão crescendo?", sinal: t.atrasadas.sinal, serie: max24(t.atrasadas.serie), ...isReady(t.atrasadas.pronto, MIN_ROW) });
   }
   g.push({ id: "criadas_concluidas", titulo: "Criados × concluídos por semana", pergunta: "A fila está diminuindo?", sinal: t.semanas.sinal, serie: t.semanas.serie.map((s) => ({ ate: s.ate, criadas: s.criadas, concluidas: s.feitas })), ...isReady(t.semanas.pronto, MIN_WEEKS) });
-  g.push({ id: "idade_pendencias", titulo: "Idade dos itens pendentes", pergunta: "Tem coisa parada há muito tempo?", sinal: t.idades.sinal, serie: t.idades.faixas.map((f) => ({ faixa: f.nome, n: f.n })), ...(t.idades.desde ? { desde: t.idades.desde } : {}) });
+  g.push({ id: "idade_pendencias", titulo: "Há quanto tempo estão pendentes", pergunta: "Tem coisa parada há muito tempo?", sinal: t.idades.sinal, serie: t.idades.faixas.map((f) => ({ faixa: f.nome, n: f.n })), ...(t.idades.desde ? { desde: t.idades.desde } : {}) });
   g.push({ id: "concluidas_pessoa", titulo: "Concluídos por pessoa", pergunta: "Quem mais concluiu nas últimas 4 semanas?", sinal: "neutro", serie: max24(t.pessoas.linhas.map((p) => ({ nome: nm(p.nome), n: p.n }))), sem_quem: t.pessoas.sem });
   if (t.repetidas) {
     g.push({ id: "repetidas", titulo: "Repetidos: em dia × atrasados", pergunta: "As tarefas que se repetem são feitas no prazo?", sinal: t.repetidas.sinal, serie: t.repetidas.linhas.slice(0, 24).map((r) => ({ em_dia: r.ok, atrasadas: r.late })), em_dia: t.repetidas.ok, atrasadas: t.repetidas.late });

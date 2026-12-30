@@ -42,7 +42,7 @@ async def main():
         print("08:00:", txt.replace("\n", " / ")[:120])
         check("A SEGUIR" in txt.upper() and "hoje" in txt, "08:00: A seguir shows today's next")
         pill_el = a.locator(".panel.agenda .ev-row", has_text="Pilates").first
-        check(await pill_el.locator(".kind-ic").count() == 1, "a plain event has its icon too (Evento)")
+        check(await pill_el.locator(".kind-ic").count() == 1, "a plain event has its icon too (Compromisso)")
         await pg.screenshot(path=f"{SP}/shots/crn-morning.png")
         await pg.context.close()
         # late night: nothing more today, Daily do time tomorrow is in Próximos dias only

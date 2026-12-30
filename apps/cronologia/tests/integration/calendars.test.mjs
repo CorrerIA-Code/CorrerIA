@@ -27,7 +27,7 @@ describe("a repeating event: Editar and Apagar with each scope", () => {
   });
   const seriesList = async (name) => (await stack.events(P, 0, 12)).filter((e) => e.summary.startsWith(name));
 
-  it("Só este evento (edit): that day changes, the others stay; the changed one no longer repeats", async () => {
+  it("Só este compromisso (edit): that day changes, the others stay; the changed one no longer repeats", async () => {
     await c.call("calendar/event/create", { entity_id: P, event: { summary: "Inglês", start: isoAt(1, 18), end: isoAt(1, 19), rrule: "FREQ=DAILY;COUNT=5" } });
     const occ = await seriesList("Inglês");
     assert.equal(occ.length, 5);
@@ -70,7 +70,7 @@ describe("a repeating event: Editar and Apagar with each scope", () => {
     const last = (m) => `${year}-${String(m).padStart(2, "0")}-${new Date(year, m, 0).getDate()}`;
     assert.deepEqual(events.filter((e) => e.summary === "Aluguel").map((e) => e.start), [1, 2, 3, 4, 5, 6].map(last));
   });
-  it("Apagar › Só este evento: only that day leaves", async () => {
+  it("Apagar › Só este compromisso: only that day leaves", async () => {
     await c.call("calendar/event/create", { entity_id: P, event: { summary: "Violão", start: isoAt(1, 7), end: isoAt(1, 8), rrule: "FREQ=DAILY;COUNT=6" } });
     const occ = await seriesList("Violão");
     await c.call("calendar/event/delete", { entity_id: P, uid: occ[2].uid, recurrence_id: occ[2].recurrence_id });

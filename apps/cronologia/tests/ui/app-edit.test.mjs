@@ -1,8 +1,8 @@
 // tests/ui: editar e apagar um evento no app inteiro (com a MockApi da prévia, como o app-screens.test.mjs), conferindo o que
 // vai para o Home Assistant e o que a pessoa lê:
-// - mudar o calendário: cria no novo e apaga do antigo («Evento movido para …»);
+// - mudar o calendário: cria no novo e apaga do antigo («Compromisso movido para …»);
 // - um calendário que não muda eventos, só cria e apaga (o Google no Home Assistant): apaga e cria de novo; se criar falha,
-//   o de antes volta; um que nem isso: «Esse calendário não deixa mudar eventos»;
+//   o de antes volta; um que nem isso: «Esse calendário não deixa mudar compromissos»;
 // - um que se repete (o Pilates): a pergunta Só este, Este e os próximos ou Toda a série, ao salvar e ao apagar;
 // - um que não se repete: a confirmação, o Apagar e o Desfazer, que cria de novo.
 import { registerHooks } from "node:module";
@@ -86,7 +86,7 @@ describe("editing an event", () => {
     app._setForm({ cal: other.id, title: "Consulta" });
     await app._saveForm();
     assert.deepEqual(done.map((f) => [f[0], f[1], f[2], f[3].summary, f[4].para, f[4].antes.uid]), [["updateEvent", e.cal, e.uid, "Consulta", other.id, e.uid]]);
-    assert.match(notices.at(-1)[0], /^Evento movido para /);
+    assert.match(notices.at(-1)[0], /^Compromisso movido para /);
     assert.equal(app._sheet, null, "the sheet closes");
   });
 
@@ -121,7 +121,7 @@ describe("editing an event", () => {
     app._setForm({ title: "Consulta nova" });
     await app._saveForm();
     assert.deepEqual(done.map((f) => [f[0], f[4].para, f[4].antes.uid]), [["updateEvent", undefined, e.uid]]);
-    assert.equal(notices.at(-1)[0], "Evento salvo");
+    assert.equal(notices.at(-1)[0], "Compromisso salvo");
     done.length = 0;
     app._openForm({ ev: e2 });
     app._setForm({ title: "Outra" });
@@ -157,7 +157,7 @@ describe("editing an event", () => {
     assert.deepEqual([notices.at(-1)[0], app._sheet, app._form.title, app._form.uid], [sentence, "form", "Outra", e2.uid]);
     app._setForm({ notes: "Levar o exame" });
     await app._saveForm();
-    assert.deepEqual([app._sheet, notices.at(-1)[0]], [null, "Evento salvo"], "sem perguntar: quem mudou foi esta janela");
+    assert.deepEqual([app._sheet, notices.at(-1)[0]], [null, "Compromisso salvo"], "sem perguntar: quem mudou foi esta janela");
     const la = app.api.model.calendars[e2.cal].events.filter((x) => ["Outra", e2.summary].includes(x.summary) && !x.rrule);
     assert.deepEqual(la.map((x) => [x.summary, x.description]), [["Outra", "Levar o exame"]]);
   });
@@ -189,7 +189,7 @@ describe("editing an event", () => {
     app._setForm({ title: "Nada" });
     await app._saveForm();
     assert.equal(done.length, 1);
-    assert.equal(notices.at(-1)[0], "Não consegui salvar: Esse calendário não deixa mudar eventos");
+    assert.equal(notices.at(-1)[0], "Não consegui salvar: Esse calendário não deixa mudar compromissos");
   });
 
   it("one that repeats: Só este changes only this one; Este e os próximos, from here on", async () => {
@@ -205,7 +205,7 @@ describe("editing an event", () => {
     assert.equal(done[0][0], "updateEvent");
     assert.deepEqual(done[0][4], { recurrenceId: e.rid, range: undefined });
     assert.equal(done[0][3].rrule, undefined, "this one no longer repeats");
-    assert.equal(notices.at(-1)[0], "Só este evento foi alterado");
+    assert.equal(notices.at(-1)[0], "Só este compromisso foi alterado");
     app._openForm({ ev: after });
     app._setForm({ title: "Pilates novo" });
     await app._saveForm();
@@ -215,7 +215,7 @@ describe("editing an event", () => {
   });
 });
 
-describe("1.222.0: o X da pergunta «Mudar evento que se repete»", () => {
+describe("1.222.0: o X da pergunta «Mudar compromisso que se repete»", () => {
   const closes = (app) => {
     const before = history.state;
     history.state = { ...before, rvSheet: true, rvSub: true }; // a entrada da pergunta (o histórico de mentira não guarda)
@@ -274,7 +274,7 @@ describe("deleting an event", () => {
     };
     const one = await deletes("one", 0);
     assert.deepEqual(one.slice(0, 4), ["deleteEvent", e.cal, e.uid, { recurrenceId: e.rid, range: undefined, antes: e.raw }]);
-    assert.deepEqual([notices.at(-1)[0], notices.at(-1)[1].label], ["Evento apagado", "Desfazer"]);
+    assert.deepEqual([notices.at(-1)[0], notices.at(-1)[1].label], ["Compromisso apagado", "Desfazer"]);
     assert.deepEqual((await deletes("future", 2))[3], { recurrenceId: oc[2].rid, range: "THISANDFUTURE", antes: oc[2].raw });
     assert.equal(notices.at(-1)[0], "Este e os próximos foram apagados");
     // O Desfazer é o Trazer de volta dos Apagados
@@ -298,11 +298,11 @@ describe("deleting an event", () => {
     app._askDelete(e);
     assert.equal(app._sheet, "confirm");
     assert.match(app._form.title, /^Apagar “/);
-    assert.match(app._form.text, /O evento sai do calendário/);
+    assert.match(app._form.text, /O compromisso sai do calendário/);
     await app._form.run();
     assert.deepEqual(done.map((f) => f[0]), ["deleteEvent"]);
     const [t, undo] = notices.at(-1);
-    assert.equal(t, "Evento apagado");
+    assert.equal(t, "Compromisso apagado");
     assert.equal(undo.label, "Desfazer");
     await undo.run();
     assert.equal(done[1][0], "trazDeVolta");

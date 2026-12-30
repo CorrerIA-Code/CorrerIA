@@ -141,7 +141,7 @@ describe("tendencias: who did them and the repeated ones", () => {
     const so = trends({ hist: { feitas: doneList.filter((e) => e.r === "rg2") }, ids: IDS, now: NOW });
     assert.deepEqual([so.repetidas.sinal, so.repetidas.frase], ["bom", "Todos em dia: 2"]);
     const without = trends({ hist: { feitas: [{ em: NOW, l: "todo.casa", u: "t", r: "rg3" }] }, ids: IDS, now: NOW });
-    assert.deepEqual([without.repetidas.sinal, without.repetidas.frase, without.repetidas.linhas[0].nome], ["neutro", "Sem prazo para comparar", "Item"]);
+    assert.deepEqual([without.repetidas.sinal, without.repetidas.frase, without.repetidas.linhas[0].nome], ["neutro", "Sem prazo para comparar", "Tarefa"]);
     assert.equal(trends({ hist: { feitas: doneList }, ids: IDS, now: NOW, repete: false }).repetidas, null, "Repetir off: no chart");
     const tie = trends({ hist: { feitas: [{ em: NOW, l: "todo.casa", u: "1", r: "b", n: "B", ok: true }, { em: NOW, l: "todo.casa", u: "2", r: "a", n: "A", ok: true }] }, ids: IDS, now: NOW });
     assert.deepEqual(tie.repetidas.linhas.map((x) => x.nome), ["A", "B"]);
@@ -277,7 +277,7 @@ describe("tendencias: the signals and the indicadores tool", () => {
     const long = { ...t, atrasadas: { ...t.atrasadas, serie: Array.from({ length: 40 }, (_, k) => ({ dia: day(-k), n: k })) }, repetidas: { linhas: [{ nome: "Regar o jardim da Ana", ok: 2, late: 1 }], ok: 2, late: 1, sinal: "ruim" } };
     const g = compactCharts(long, photos, true);
     assert.deepEqual(g.map((x) => x.id), ["atrasadas_tempo", "criadas_concluidas", "idade_pendencias", "concluidas_pessoa", "repetidas", "por_lista", "por_prazo", "por_comodo", "por_equipamento"]);
-    assert.deepEqual(g.slice(0, 5).map((x) => x.titulo), ["Atrasados ao longo do tempo", "Criados × concluídos por semana", "Idade dos itens pendentes", "Concluídos por pessoa", "Repetidos: em dia × atrasados"], "os nomes dos Gráficos da tela");
+    assert.deepEqual(g.slice(0, 5).map((x) => x.titulo), ["Atrasados ao longo do tempo", "Criados × concluídos por semana", "Há quanto tempo estão pendentes", "Concluídos por pessoa", "Repetidos: em dia × atrasados"], "os nomes dos Gráficos da tela");
     assert.equal(g[0].serie.length, 24);
     assert.equal(g[0].ainda, undefined);
     assert.deepEqual(g[1].serie.at(-1), { ate: day(0), concluidas: 21, criadas: 14 });

@@ -1,9 +1,9 @@
-// Os passos dentro da tarefa. Em Editar item e no Novo item, o campo Passos: uma linha para cada um, ou a lista colada de uma vez. Na lista, a
+// Os passos dentro da tarefa. Em Editar tarefa e na Nova tarefa, o campo Passos: uma linha para cada um, ou a lista colada de uma vez. Na lista, a
 // tarefa diz «3 de 7», e o toque nela abre a janela Passos, para riscar um por um. O servidor guarda pelo nome da tarefa (data/store.js); o Home
 // Assistant e a Alexa mostram só a tarefa. A que se repete volta com eles por fazer. Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { isDone, keyOf, failedMsg } from "../helpers/util.js";
+import { isDone, keyOf, failedMsg, taskOrItem } from "../helpers/util.js";
 import { rejectedField } from "../shared/phone-keyboard.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
 import { loadInto, renamedFrom, saveTask } from "../core/load.js";
@@ -90,7 +90,7 @@ export const StepsMixin = (Base) =>
 
     // ------------------------------------------------------------ a janela Passos, no toque da tarefa
 
-    /** O toque numa tarefa com passos abre a janela deles; nas outras (e na concluída), o Editar item. */
+    /** O toque numa tarefa com passos abre a janela deles; nas outras (e na concluída), o Editar tarefa. */
     _openTask(l, item) {
       if (isDone(item) || this._mirrored(l.id, item.uid) || !this._stepsOf(l.id, item.summary).length) return this._openEdit(l, item);
       this._openSheet("passos", { listId: l.id, key: keyOf(item), nome: item.summary });
@@ -120,7 +120,7 @@ export const StepsMixin = (Base) =>
         </div>
         ${item
           ? html`<div class="sheet-actions">
-              <button type="button" class="btn outline" @click=${() => this._openEdit(l, item)}>${icon("pencil")}Editar item</button>
+              <button type="button" class="btn outline" @click=${() => this._openEdit(l, item)}>${icon("pencil")}${taskOrItem(l, "Editar tarefa", "Editar item")}</button>
               <button type="button" class="btn primary" @click=${() => this._completeFromSteps(l, item)}>${icon("check")}Concluir</button>
             </div>`
           : nothing}
@@ -153,7 +153,7 @@ export const StepsMixin = (Base) =>
       this._toggle(l, item);
     }
 
-    // ------------------------------------------------------------ o campo, no Editar item e no Novo item
+    // ------------------------------------------------------------ o campo, no Editar tarefa e na Nova tarefa
 
     _renderStepsField(f) {
       const ps = f.passos || [];

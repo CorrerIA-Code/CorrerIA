@@ -59,7 +59,7 @@ export const dataRoutes = {
     remember.zerar();
     suggestion.last = null;
     saveSuggest();
-    log.info(`Começar do zero: ${out.items} itens, ${out.rules} repetições, ${out.points} pontos, ${out.rooms} cômodos, ${out.equips} equipamentos e ${out.ext} serviços externos apagados`);
+    log.info(`Começar do zero: ${out.items} tarefas e itens, ${out.rules} repetições, ${out.points} pontos, ${out.rooms} cômodos, ${out.equips} equipamentos e ${out.ext} serviços externos apagados`);
     recurring.emit("change");
     publishPresence();
     return this.result(id, out);

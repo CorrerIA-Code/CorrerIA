@@ -25,7 +25,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={"width": 1200, "height": 800})
-        await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         pg.set_default_timeout(8000)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8099/?aba=listas"); await pg.wait_for_timeout(1800)
@@ -67,7 +67,7 @@ async def main():
         await side.locator(".side-link", has_text="Catálogo").click(); await pg.wait_for_timeout(600)
         # O Adicionar é o laranja (.btn.nova);
         await a.locator(".top-acts .btn.nova").click(); await pg.wait_for_timeout(600)
-        check("Novo item" in await a.locator(".sheet h3").first.inner_text(), "in Minhas listas, Adicionar opens the Novo item")
+        check("Nova tarefa" in await a.locator(".sheet h3").first.inner_text(), "in Minhas listas, Adicionar opens the Nova tarefa")
         sh = await a.locator(".sheet").bounding_box()
         check(sh and sh["y"] > 10 and abs((sh["x"] + sh["width"] / 2) - (272 + (1200 - 272) / 2)) < 4, f"Adicionar opens in the middle ({sh})")
         await a.locator(".sheet .icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)

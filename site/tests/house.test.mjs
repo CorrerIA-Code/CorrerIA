@@ -89,7 +89,7 @@ test("só o site: um app cria a lista, põe itens e vê cada mudança", async (t
   const items = (await a.pede("todo/item/list", { entity_id: id })).result.items;
   assert.equal((await a.pede("todo/item/move", { entity_id: id, uid: items[1].uid })).success, true);
   assert.deepEqual((await a.pede(...service("todo", "get_items", id))).result.response[id].items.map((x) => x.summary), ["Leite", "Pão"]);
-  assert.deepEqual((await a.pede(...service("todo", "remove_item", id, { item: ["Sal"] }))).error, { code: "not_found", message: "Este item não está mais na lista." });
+  assert.deepEqual((await a.pede(...service("todo", "remove_item", id, { item: ["Sal"] }))).error, { code: "not_found", message: "Não está mais na lista." });
   await a.pede(...service("todo", "update_item", id, { item: "Pão", status: "completed" }));
   await a.pede(...service("todo", "remove_completed_items", id));
   assert.equal((await askFor("POST", "/services/todo/some", { entity_id: id }))[0], 400);

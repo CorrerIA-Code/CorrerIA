@@ -32,7 +32,7 @@ const theySee = async (itemList, summary, isValid = () => true) => {
   await Promise.all([ana.leTudo(), beto.leTudo()]);
 };
 const some = (itemList, summary) => waitFor(() => !ana.item(itemList, summary) && !beto.item(itemList, summary), { what: `${summary} some` });
-/** Põe uma tarefa pela janela do Novo item. */
+/** Põe uma tarefa pela janela da Nova tarefa. */
 const newOne = async (c, itemList, summary, fields = {}) => {
   c._openAdd(itemList);
   c._setForm({ summary, ...fields });
@@ -143,7 +143,7 @@ describe("2.175.0: a mesma tarefa aberta em dois celulares (RE-F01)", () => {
     await theySee(HOME, `${t} toda`, (i) => !i.due);
     beto._setForm({ summary: `${t} e a sala`, date: data(2), rmodo: "depois", repeat: 7, points: 5, ext: "Ana", rooms: ["sala"] });
     await beto._saveItem();
-    assert.equal(beto.aviso, `Também mudou em outro aparelho. Item: “${t} toda”; Prazo: sem prazo; Repete: não; Pontos: nenhum; Equipamento: Pia; Quem faz: Nós mesmos. Para ficar com o seu, salve de novo.`);
+    assert.equal(beto.aviso, `Também mudou em outro aparelho. Tarefa: “${t} toda”; Prazo: sem prazo; Repete: não; Pontos: nenhum; Equipamento: Pia; Quem faz: Nós mesmos. Para ficar com o seu, salve de novo.`);
     // mudou de novo enquanto ele lia: é dito de novo
     ana.edits(HOME, `${t} toda`);
     ana._setForm({ points: 30 });
@@ -262,7 +262,7 @@ describe("2.175.0: o Desfazer do Apagar devolve tudo (RE-F04 e RE-F08)", () => {
     assert.deepEqual(kept(beto, HOME, t), everything);
     beto.edits(HOME, t);
     await beto._deleteItem();
-    assert.deepEqual([beto._sheet, beto.toasts.at(-1), beto.undos.at(-1).label], [null, "Item apagado", "Desfazer"]);
+    assert.deepEqual([beto._sheet, beto.toasts.at(-1), beto.undos.at(-1).label], [null, "Tarefa apagada", "Desfazer"]);
     await some(HOME, t);
     // no servidor não fica nada (a próxima com o mesmo nome nasce sem os pontos e a foto desta)
     await waitFor(async () => (await ana.leTudo(), !ana._photosOf(HOME, t).length), { what: "o que era dela sai" });
@@ -287,7 +287,7 @@ describe("2.175.0: o Desfazer do Apagar devolve tudo (RE-F04 e RE-F08)", () => {
     rows.push({ l: beto._list(HOME), i: beto._items.get(HOME).find((i) => i.uid === done.uid) });
     beto._bsel = { keys: new Set() };
     await beto._deleteSel(rows);
-    assert.deepEqual([beto.toasts.at(-1), beto._bsel], ["3 itens apagados", null]);
+    assert.deepEqual([beto.toasts.at(-1), beto._bsel], ["3 tarefas apagadas", null]);
     await some(HOME, a);
     await beto.undos.at(-1).run();
     await theySee(HOME, a);
@@ -373,7 +373,7 @@ describe("2.175.0: mover leva tudo", () => {
     await waitFor(() => beto.item(GOOGLE, b), { what: "o que entrou sem a resposta" });
     chooses();
     await beto._moveSelected(GOOGLE);
-    assert.equal(beto.toasts.at(-1), "2 itens movidos para Google Tasks");
+    assert.equal(beto.toasts.at(-1), "2 tarefas movidas para Google Tasks");
     for (const t of [a, b, c1]) await theySee(GOOGLE, t);
     await some(HOME, c1);
     for (const t of [a, b, c1]) {

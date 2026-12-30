@@ -4,7 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { newPage } from "./_page.mjs";
 import { AI } from "../rootfs/app/ai/ai.js";
-import { Tools, MANUAL } from "../rootfs/app/ai/tools.js";
+import { MANUAL } from "../rootfs/app/ai/manual.js";
+import { Tools } from "../rootfs/app/ai/tools.js";
 
 newPage();
 await import("../frontend/src/shared/open-path.js");
@@ -32,6 +33,13 @@ test("a pergunta de como usar leva o manual e o que está ligado; a resposta vol
   assert.match(without.pedido, /Manual do ResolvIA/);
   assert.ok(!without.pedido.includes("ligado agora"));
   assert.ok(!("caminhos" in without.out));
+});
+
+test("quem pergunta por «item» acha o que o manual diz da tarefa", () => {
+  const found = MANUAL.texto("como apago um item que se repete?");
+  assert.match(found, /tarefa/);
+  assert.equal(found, MANUAL.texto("como apago um item tarefa que se repete?"));
+  assert.ok(MANUAL.procurar("como seleciono vários itens?").some((t) => /Segure uma tarefa/.test(t.texto)), "o trecho do Selecionar");
 });
 
 test("a pergunta dos dados não leva o manual, nem vira botão", async () => {

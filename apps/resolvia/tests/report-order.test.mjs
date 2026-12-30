@@ -1,4 +1,4 @@
-// ResolvIA: a Ordem dos cartões do Relatório, a janela do Agora e dos Gráficos, com o Resumo, cada gráfico e, com o Mostrar itens, cada lista.
+// ResolvIA: a Ordem dos cartões do Relatório, a janela do Agora e dos Gráficos, com o Resumo, cada gráfico e, com o Mostrar o que falta, cada lista.
 // Guardada à parte (relatorio_ordem, relatorio_ocultos), para todos da casa; a tela e o PDF saem na mesma ordem, sem os escondidos.
 import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
@@ -75,7 +75,7 @@ describe("2.185.0 o servidor: a página e o PDF na ordem da casa", () => {
     assert.ok(!s.includes("(Pendentes) Tj") && !s.includes(`(${octal(NAME.semanas)}) Tj`) && !s.includes("(Trocar filtro) Tj"));
     assert.ok(s.includes("(Leite) Tj"));
   });
-  it("sem o Mostrar itens, a ordem vale para o resto; um id que não existe mais não atrapalha", () => {
+  it("sem o Mostrar o que falta, a ordem vale para o resto; um id que não existe mais não atrapalha", () => {
     assert.deepEqual(onPage(reportHtml(rep(), { itens: false, ordem: ["sumiu", "todo.casa", "quem"] })), ["Quem faz", ...IDS.filter((id) => id !== "quem").map((id) => NAME[id])]);
   });
   it("tudo escondido: a frase dos Gráficos no lugar dos cartões, com o cabeçalho e a marca", () => {
@@ -85,7 +85,7 @@ describe("2.185.0 o servidor: a página e o PDF na ordem da casa", () => {
     assert.equal(cardList(rep(), { ocultos: ALL }).escondidos, true);
     const s = reportPdf(rep(), { ocultos: ALL }).toString("latin1");
     assert.ok(s.includes(`(${octal(NO_CARDS)}) Tj`) && s.includes("(Relat\\363rio) Tj"));
-    // só as listas à vista, com o Mostrar itens desligado: também não sobra nenhum
+    // só as listas à vista, com o Mostrar o que falta desligado: também não sobra nenhum
     assert.match(reportHtml(rep(), { itens: false, ocultos: IDS }), /Todos os cartões estão escondidos/);
   });
   it("sem nada para mostrar (nenhuma lista, ou nada pendente e sem histórico), a frase dos escondidos não aparece", () => {
@@ -171,13 +171,13 @@ describe("2.185.0 Relatório › Ordem dos cartões: a janela", () => {
     assert.match(render(v).html, /<div class="sheet-actions"><button class="btn outline now-reset" disabled/, "na ordem de sempre, o Voltar desativado");
     assert.deepEqual(rows(dashboard({ due_off: true })._renderRestockSheet()), ALWAYS.filter((id) => !["atrasadas-tempo", "prazos"].includes(id)));
   });
-  it("com o Mostrar itens, uma linha por lista marcada, por nome, com o ícone de lista", () => {
+  it("com o Mostrar o que falta, uma linha por lista marcada, por nome, com o ícone de lista", () => {
     const v = dashboard({}, true)._renderRestockSheet();
     assert.deepEqual(rows(v), [...ALWAYS, "todo.casa", "todo.mercado"], "a desmarcada não está no Relatório");
     assert.match(render(v).html, /aria-label="Arrastar Mercado"/);
     assert.match(render(v).html, /aria-label="Mostrar Casa"/);
   });
-  it("soltar guarda a ordem inteira, com as listas (também sem o Mostrar itens), e o Voltar apaga só a ordem", async () => {
+  it("soltar guarda a ordem inteira, com as listas (também sem o Mostrar o que falta), e o Voltar apaga só a ordem", async () => {
     const p = dashboard({ relatorio_ocultos: ["quem"] });
     const dialog = p._renderOrderSheet;
     let drop;

@@ -1,7 +1,7 @@
 // tests/ui: a câmera do próprio app (o Tirar foto e o Digitalizar com IA), no app inteiro com a MockApi da prévia e uma
 // câmera de mentira: sem câmera no navegador (http ou não deixa), aberta (a lanterna quando há), recusada ou quebrada,
 // fechada enquanto abria; a lanterna liga e, recusada, some; fechar solta a câmera e as fotos; o Pronto leva as fotos para
-// a Conversa, para o Trazer eventos ou para a revisão; o Escolher foto da câmera volta à escolha de arquivos.
+// a Conversa, para o Trazer compromissos ou para a revisão; o Escolher foto da câmera volta à escolha de arquivos.
 import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -122,7 +122,7 @@ describe("the camera of the app", () => {
     await app._useShots();
   });
 
-  it("Pronto: the photos go to the Conversa, to the Trazer eventos (its step), or to the reading", async () => {
+  it("Pronto: the photos go to the Conversa, to the Trazer compromissos (its step), or to the reading", async () => {
     const app = await withCamera({});
     const wasDone = [];
     app._chatAddShots = (s) => wasDone.push(["conversa", s.length]);
@@ -143,7 +143,7 @@ describe("the camera of the app", () => {
     assert.deepEqual(wasDone, [["conversa", 1], ["passo"], ["ler", 2, false], ["importar", "pick"], ["ler", 1, undefined]]);
   });
 
-  it("Escolher foto from the camera: in the Conversa, its clip; in Trazer eventos, the entry stays for the choice; else back to review", async () => {
+  it("Escolher foto from the camera: in the Conversa, its clip; in Trazer compromissos, the entry stays for the choice; else back to review", async () => {
     const app = await withCamera({});
     const wasDone = [];
     app._chatAttach = (k) => wasDone.push(["clipe", k]);

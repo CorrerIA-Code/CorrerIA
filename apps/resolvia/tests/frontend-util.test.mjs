@@ -88,6 +88,19 @@ describe("text helpers", () => {
     assert.equal(U.plural(2, "dia", "dias"), "2 dias");
   });
 
+  it("«tarefa» nas listas de coisas a fazer, «item» na de compras; com as duas, nem uma nem outra", () => {
+    const [home, shop] = [{ id: "todo.casa" }, { id: "todo.compras", shopping: true }];
+    const says = (lists) => U.taskOrItem(lists, "Tarefa apagada", "Item apagado", "Apagado");
+    assert.deepEqual([home, shop, [home, home], [shop], [home, shop], [], null, undefined].map(says),
+      ["Tarefa apagada", "Item apagado", "Tarefa apagada", "Item apagado", "Apagado", "Apagado", "Apagado", "Apagado"]);
+    assert.equal(U.taskOrItem(null, "Nova tarefa", "Novo item"), "Nova tarefa", "sem saber a lista e sem outra frase");
+    assert.deepEqual([[home, 1], [home, 3], [shop, 1], [shop, 3], [[home, shop], 1], [[home, shop], 3]].map(([l, n]) => [U.countOf(l, n), U.countOf(l, n, "apagado")]), [
+      ["1 tarefa", "1 tarefa apagada"], ["3 tarefas", "3 tarefas apagadas"], ["1 item", "1 item apagado"], ["3 itens", "3 itens apagados"],
+      ["1 marcado", "1 apagado"], ["3 marcados", "3 apagados"],
+    ]);
+    assert.equal(U.countOf([home, shop], 3, "", ""), "3", "no título de um grupo, só o número");
+  });
+
   it("clip cuts with an ellipsis, never longer than n", () => {
     assert.equal(U.clip("curto"), "curto");
     assert.equal(U.clip("x".repeat(38)), "x".repeat(38));

@@ -1,4 +1,4 @@
-# ResolvIA 2.81.0: fotos numa tarefa. No Novo item e no Editar item, Tirar foto e Escolher fotos; a foto aparece no quadro, fica guardada com a
+# ResolvIA 2.81.0: fotos numa tarefa. Na Nova tarefa e no Editar tarefa, Tirar foto e Escolher fotos; a foto aparece no quadro, fica guardada com a
 # tarefa (pelo nome dela), a tarefa mostra quantas tem na lista, um toque abre a foto grande e tirar a foto apaga o arquivo. O campo é Anexos
 # (Escolher arquivo; Apagar pergunta antes).
 import os as _os
@@ -60,21 +60,21 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="dark")
-        await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         pg.set_default_timeout(8000)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8099/?aba=listas"); await pg.wait_for_timeout(1800)
         a = pg.locator("resolvia-panel"); sheet = a.locator(".sheet")
         await a.evaluate("(el) => el._openAdd('todo.casa')"); await pg.wait_for_timeout(500)
-        # No Novo item, um título por campo: Fotos e mensagens (o que a IA lê) e, embaixo, os Anexos, o mesmo campo do Editar item; logo abaixo do
+        # Na Nova tarefa, um título por campo: Fotos e mensagens (o que a IA lê) e, embaixo, os Anexos, o mesmo campo do Editar tarefa; logo abaixo do
         # Item
         read, field = sheet.locator(".field.imp-field"), sheet.locator(".field.photos-field")
-        check(await read.locator(".flabel").all_inner_texts() == ["Fotos e mensagens"] and await field.locator(".flabel").all_inner_texts() == ["Anexos"] and await sheet.locator(".imp-sub, .imp-tile").count() == 0, "Novo item: um título em cada campo, sem os quadros tracejados")
+        check(await read.locator(".flabel").all_inner_texts() == ["Fotos e mensagens"] and await field.locator(".flabel").all_inner_texts() == ["Anexos"] and await sheet.locator(".imp-sub, .imp-tile").count() == 0, "Nova tarefa: um título em cada campo, sem os quadros tracejados")
         # Cada um com o ícone e a medida do título de campo
         r = await pg.evaluate(RULER + "(%r, %r)" % (".field.photos-field > .flabel", ".field.imp-field > .flabel"))
         check(r == [], f"os Anexos: a régua contra o título do campo de cima ({r})")
         order = await sheet.evaluate("(s) => [...s.querySelectorAll(':scope .field > .flabel, :scope label.field > .flabel')].map((l) => l.textContent.trim())")
-        check(order[:5] == ["Item", "Lista", "Prazo", "Fotos e mensagens", "Anexos"], f"o Item, a Lista e o Prazo, e as fotos em Mais detalhes ({order[:6]})")
+        check(order[:5] == ["Tarefa", "Lista", "Prazo", "Fotos e mensagens", "Anexos"], f"a Tarefa, a Lista e o Prazo, e as fotos em Mais detalhes ({order[:6]})")
         bts = field.locator(".photo-acts .pick")
         check([t.strip() for t in await bts.all_inner_texts()] == ["Tirar foto", "Escolher arquivo"], "Tirar foto e Escolher arquivo")
         cx = await bts.evaluate_all("(bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.top), !!b.querySelector('svg'), b.scrollWidth > b.clientWidth + 1]; })")
@@ -115,9 +115,9 @@ async def main():
         await row.screenshot(path=f"{SP}/shots/rvf-linha.png")
         # ---- Editar: as fotos estão lá; um toque abre grande; tirar uma apaga o arquivo; renomear leva as fotos junto
         await row.locator(".it-text").click(); await pg.wait_for_timeout(600)
-        check(await sheet.locator(".photos-field .anexo img").count() == 2, "Editar item: as fotos da tarefa")
+        check(await sheet.locator(".photos-field .anexo img").count() == 2, "Editar tarefa: as fotos da tarefa")
         order = await sheet.evaluate("(s) => [...s.querySelectorAll(':scope .field > .flabel, :scope label.field > .flabel')].map((l) => l.textContent.trim().replace(/\\s*\\(.*/, ''))")
-        check(order[:2] == ["Item", "Anexos"] and await sheet.locator(".imp-field").count() == 0, f"Editar item: os Anexos logo abaixo do Item, em cima ({order[:3]})")
+        check(order[:2] == ["Tarefa", "Anexos"] and await sheet.locator(".imp-field").count() == 0, f"Editar tarefa: os Anexos logo abaixo da Tarefa, em cima ({order[:3]})")
         await sheet.locator(".photo-open").first.click(); await pg.wait_for_timeout(300)
         big = a.locator(".photo-view img")
         check(await big.count() == 1 and await big.evaluate("(i) => i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width <= innerWidth"), "um toque abre a foto grande, dentro da tela")

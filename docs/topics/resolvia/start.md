@@ -37,6 +37,6 @@ Tocar no título de um cartão fecha ou abre; o aparelho lembra. Nas janelas, o 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/computador.webp" width="520" alt="No computador"></p>
 
-Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra lateral**, com as telas e as **listas**, cada uma com o que falta, e o **Procurar** acima delas. No alto, à direita, ficam a **Conversa**, o **Falar** e o **Adicionar item**.
+Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra lateral**, com as telas e as **listas**, cada uma com o que falta, e o **Procurar** acima delas. No alto, à direita, ficam a **Conversa**, o **Falar** e o **Adicionar**.
 
-No **Agora**, os cartões do lado da folha do caderno levam ao que mostram: **Atrasados** e **Para hoje**, ao cartão deles; **Próximo prazo** e **Mais cheia**, à lista. Os itens e as listas ficam em duas colunas, e as janelas abrem no meio da tela.
+No **Agora**, os cartões do lado da folha do caderno levam ao que mostram: **Atrasados** e **Para hoje**, ao cartão deles; **Próximo prazo** e **Mais cheia**, à lista. As tarefas e as listas ficam em duas colunas, e as janelas abrem no meio da tela.

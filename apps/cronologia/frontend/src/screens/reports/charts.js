@@ -323,7 +323,7 @@ export function renderCronologiaCharts(host, icon) {
   } else if (!st.resumo.total && host._newHome && host._newHome(new Date(host._now || Date.now()))) {
     // Na casa nova, a frase e o botão que resolve, no lugar dos cartões zerados
     body = html`<div class="panel g-panel g-full" id="cg-vazio">
-      <div class="empty"><div class="em-icon">${icon("chart-column")}</div><h3>Nada para mostrar ainda</h3><p>Os gráficos aparecem com a primeira rotina ou o primeiro evento.</p></div>
+      <div class="empty"><div class="em-icon">${icon("chart-column")}</div><h3>Nada para mostrar ainda</h3><p>Os gráficos aparecem com a primeira rotina ou o primeiro compromisso.</p></div>
       <div class="comeco-acts"><button type="button" class="btn nova" @click=${() => host._openKindForm({ kind: "rotina" })}>${icon("plus")}Nova rotina</button></div>
     </div>`;
   } else {

@@ -26,9 +26,9 @@ export const CombineMixin = (Base) =>
         <div class="grow"><div class="label">${name}</div><div class="hint">${sentence}</div></div>
         <label class="switch"><input type="checkbox" switch role="switch" .checked=${this._app(id, false) === true} @change=${(e) => this._saveAppPrefs({ [id]: e.target.checked ? true : null })} aria-label=${name} /><span class="track"></span></label>
       </div>`;
-      return html`${key("horario_livre", "Achar um horário livre", "Ao adicionar um evento, sugere três horários em que ninguém tem nada.")}
-      ${key("mandar_on", "Mandar para quem é de fora", "No evento, o WhatsApp abre com o dia, o endereço e um link para a agenda.")}
-      ${key("contagem_on", "Contar os dias", "No evento, escolha uma figura: os dias que faltam aparecem no Agora e na Tela cheia.")}`;
+      return html`${key("horario_livre", "Achar um horário livre", "Ao adicionar um compromisso, sugere três horários em que ninguém tem nada.")}
+      ${key("mandar_on", "Mandar para quem é de fora", "No compromisso, o WhatsApp abre com o dia, o endereço e um link para a agenda.")}
+      ${key("contagem_on", "Contar os dias", "No compromisso, escolha uma figura: os dias que faltam aparecem no Agora e na Tela cheia.")}`;
     }
 
     // ---------------------------------------------------------------- Achar um horário livre
@@ -169,7 +169,7 @@ export const CombineMixin = (Base) =>
         <div class="field">
           <span class="flabel">Mensagem</span>
           <div class="mandar-texto">${splitLinks(text.replace(/^\*(.+)\*$/m, "$1")).map((p) => (p.url ? html`<a href=${p.url} target="_blank" rel="noopener noreferrer">${new URL(p.url).host}/…</a>` : p.text))}</div>
-          <div class="field-hint">${icon("info")}<span>Quem recebe toca no último link e põe na agenda. Se o evento mudar, mande de novo.</span></div>
+          <div class="field-hint">${icon("info")}<span>Quem recebe toca no último link e põe na agenda. Se o compromisso mudar, mande de novo.</span></div>
         </div>
         ${obs
           ? html`<div class="row switch-row"><div class="grow"><div class="label">Com as observações</div><div class="hint">${obs.length > 90 ? `${obs.slice(0, 90)}…` : obs}</div></div>

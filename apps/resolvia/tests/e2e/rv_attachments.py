@@ -1,4 +1,4 @@
-# ResolvIA: o campo Anexos do Editar item, a 390 px (escuro) e a 1280 px (claro): um PDF inventado (feito aqui) vai como está, com o nome, o tipo, o
+# ResolvIA: o campo Anexos do Editar tarefa, a 390 px (escuro) e a 1280 px (claro): um PDF inventado (feito aqui) vai como está, com o nome, o tipo, o
 # tamanho e a data; Baixar com o nome; Ler com a IA sugere o Item e o Prazo (sem o IMEI e o CPF que a IA de teste manda), e cada Usar põe no campo;
 # Mandar ao Gemini Notebook só com o estado.json do CorrerIA dizendo conectado, e a cópia na pasta de entrada; Apagar pergunta antes. Um texto com
 # nome de PDF é recusado.
@@ -110,7 +110,7 @@ async def main():
             # O Usar e o Fechar com o ícone
             without = await row.locator(".anexo-sug button").evaluate_all("(bs) => bs.filter(b => !b.querySelector('svg')).map(b => b.textContent.trim())")
             check(without == [], f"{tag}: os botões das sugestões com o ícone ({without})")
-            await row.locator("button[aria-label='Usar o item sugerido']").click(); await pg.wait_for_timeout(200)
+            await row.locator("button[aria-label='Usar o nome sugerido']").click(); await pg.wait_for_timeout(200)
             await row.locator("button[aria-label='Usar o prazo sugerido']").click(); await pg.wait_for_timeout(200)
             f = await a.evaluate("(el) => [el._form.summary, el._form.date, el._form.anexoSug]")
             check(f == ["Pagar a conta de luz do Banco Sol", "2027-01-10", None], f"{tag}: Usar põe o item e o prazo, e as sugestões fecham ({f})")
@@ -151,7 +151,7 @@ async def main():
             # Apagar: pergunta antes; Cancelar deixa; Apagar tira da tarefa e o arquivo sai
             await row.locator(".anexo-acts .perigo").click(); await pg.wait_for_timeout(200)
             conf = (await row.locator(".anexo-confirma").inner_text()).replace("\n", " ")
-            check(conf.startswith("Apagar conta-de-luz.pdf? O anexo sai do item agora."), f"{tag}: a pergunta ({conf})")
+            check(conf.startswith("Apagar conta-de-luz.pdf? O anexo sai da tarefa agora."), f"{tag}: a pergunta ({conf})")
             without = await row.locator(".anexo-confirma button").evaluate_all("(bs) => bs.filter(b => !b.querySelector('svg')).map(b => b.textContent.trim())")
             check(without == [], f"{tag}: o Cancelar e o Apagar com o ícone ({without})")
             cf = await row.locator(".anexo-confirma").evaluate("""(c) => { const s = c.querySelector('span'); const b = c.getBoundingClientRect();

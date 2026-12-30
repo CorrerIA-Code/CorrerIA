@@ -77,7 +77,7 @@ async def main():
         check(await card_list(a) == ALL and await a.locator("#dados .btn", has_text="Ver backups").count() == 1, f"without knowing who it is, everything ({await card_list(a)})")
         await a.locator("#zerar .btn").click(); await pg.wait_for_timeout(400)
         t = read_data(await a.locator(".sheet").inner_text())
-        check("Os itens de Avisos do condomínio e Chamados ficam: essas listas não deixam o ResolvIA apagar e devolver." in t, f"RE-F14: Começar do zero says which lists stay ({t})")
+        check("O que está em Avisos do condomínio e Chamados fica: essas listas não deixam o ResolvIA apagar e devolver." in t, f"RE-F14: Começar do zero says which lists stay ({t})")
         await a.locator(".sheet .btn", has_text="Cancelar").click(); await pg.wait_for_timeout(300)
         q = await beto(); await go(q, "/config/dados")
         check(await card_list(q) == ["Exportar", "Backup na pasta share", "Apagados", "Onde ficam os dados"], f"Beto: only what he can do ({await card_list(q)})")

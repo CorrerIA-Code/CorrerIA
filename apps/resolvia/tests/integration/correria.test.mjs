@@ -260,7 +260,7 @@ describe("2.126.0: o Adicionar do CorrerIA (a tela e os novos no correria.json)"
   const SCREEN = "/api/hassio_ingress/Tk3n-Ab_12345678";
   const ANOTHER = "/api/hassio_ingress/Zz9-novoToken_0001";
   // E a Lista (a janela Nova lista), com o acesso ao Home Assistant
-  const ITEM = [{ tipo: "item", nome: "Item", ic: "list-checks" }, { tipo: "lista", nome: "Lista", ic: "list-plus" }];
+  const ITEM = [{ tipo: "item", nome: "Tarefa", ic: "list-checks" }, { tipo: "lista", nome: "Lista", ic: "list-plus" }];
   const screenTxt = () => path.join(stack.dirs.data, "tela.txt");
   before(() => c.call("resolvia/prefs/set_app", { prefs: { correria_on: true } }));
 

@@ -3,7 +3,7 @@ import { html, nothing, repeat } from "../../vendor/lit-all.min.js";
 import { hasAll } from "../shared/search.js";
 import { stripMark } from "./points.js";
 import { DUE_GROUPS } from "./suggest.js";
-import { colorVars, fold, plural, whoseGroups, dueInfo, isDone } from "../helpers/util.js";
+import { colorVars, fold, plural, whoseGroups, dueInfo, isDone, countOf } from "../helpers/util.js";
 import { icon, store, INCLUDE_KEY, GROUP_CLOSED_KEY } from "../core/keys.js";
 
 const GROUP_KEY = "resolvia-buscar-agrupar"; // Buscar › Agrupar por (lista ou comodo), kept on the device
@@ -214,7 +214,7 @@ export const SearchScreen = (Base) => class extends Base {
     const head = selecting
       ? this._renderSelHead(this._bsel.keys, shown, (keys) => (this._bsel = { ...this._bsel, keys }), () => this._endBulk())
       : html`<div class="res-head">
-          <p class="page-sub">${needle ? plural(count, "resultado", "resultados") : this._searchDone ? plural(count, "item", "itens") : plural(count, "pendente", "pendentes")}</p>
+          <p class="page-sub">${needle || this._searchDone ? plural(count, "resultado", "resultados") : plural(count, "pendente", "pendentes")}</p>
           ${count ? html`<button class="text-btn" @click=${() => this._startBulk()}>${icon("list-checks")}Selecionar</button>` : nothing}
         </div>`;
     return html`
@@ -267,7 +267,7 @@ export const SearchScreen = (Base) => class extends Base {
                       if (shut) this._searchShut.delete(g.id);
                       else this._searchShut.add(g.id);
                       this.requestUpdate();
-                    }}><span class="tile" style=${g.tile || ""}>${icon(g.icon)}</span><span class="grp-t"><b>${g.name}</b><span class="grp-n">${plural(g.rows.length, "item", "itens")}</span></span></button>
+                    }}><span class="tile" style=${g.tile || ""}>${icon(g.icon)}</span><span class="grp-t"><b>${g.name}</b><span class="grp-n">${countOf(g.rows.map((r) => r.l), g.rows.length, "", "")}</span></span></button>
                     ${shut ? nothing : repeat(g.rows, ({ l, i }) => this._bkey(l, i), ({ l, i }) =>
                       selecting
                         ? this._renderItem(l, i, { showList, selecting: true, selected: this._bsel.keys.has(this._bkey(l, i)), locked: this._bulkLocked(l, i), onToggle: () => this._toggleBulk(l, i) })

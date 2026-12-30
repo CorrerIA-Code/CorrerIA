@@ -223,7 +223,7 @@ describe("events: EventStore", () => {
     s2.setCalendars(["calendar.a"]);
     s2.ensure(at(2026, 11, 2), at(2026, 11, 3));
     api2.subs[0].cb({ nope: 1 });
-    assert.equal(s2.errors().get("calendar.a"), "Não deu para ler os eventos agora");
+    assert.equal(s2.errors().get("calendar.a"), "Não deu para ler os compromissos agora");
   });
   it("older Home Assistant (unknown_command): reads every 5 minutes instead, also for new calendars", async () => {
     mock.timers.enable({ apis: ["setInterval", "Date"], now: at(2026, 11, 2, 14).getTime() });

@@ -122,7 +122,7 @@ describe("1.154.0: o calendário de uma pessoa", () => {
     assert.equal(app._onCal(app._cal("calendar.pessoal")), `para ${a}`);
     assert.equal(app._onCal(app._cal("calendar.casa")), `em ${app._cal("calendar.casa").name}`);
     assert.equal(app._onCal(app._cal("calendar.casa"), 24, "para"), `para ${app._cal("calendar.casa").name}`);
-    // o Novo evento: De quem, com a pessoa
+    // o Novo compromisso: De quem, com a pessoa
     app._openForm({});
     app._setForm({ cal: "calendar.pessoal" });
     const who = text(app._renderWhoseField(app._form, app._writable()));

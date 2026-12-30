@@ -29,7 +29,7 @@ async def main():
         check(all(g in heads for g in ["CalDAV", "Calendário local", "Calendário remoto (.ics)", "Feriados", "Google Agenda", "Outlook (Microsoft 365)"]), f"one group per integration ({heads[:7]})")
         hint = lambda name: a.locator(".cal-row", has_text=name).locator(".hint").inner_text()
         got = {n: await hint(n) for n in ["Pessoal", "Nextcloud", "Família", "Outlook da empresa", "Trabalho", "Feriados Brasil", "Giveaways"]}
-        check(got["Pessoal"] == "cria e edita" and got["Nextcloud"] == "cria eventos" and got["Família"] == "cria eventos" and got["Outlook da empresa"] == "só leitura" and got["Trabalho"].endswith("cria e edita") and got["Feriados Brasil"] == "só leitura" and got["Giveaways"] == "só leitura", f"what each allows ({got})")
+        check(got["Pessoal"] == "cria e edita" and got["Nextcloud"] == "cria compromissos" and got["Família"] == "cria compromissos" and got["Outlook da empresa"] == "só leitura" and got["Trabalho"].endswith("cria e edita") and got["Feriados Brasil"] == "só leitura" and got["Giveaways"] == "só leitura", f"what each allows ({got})")
         check("Davi (Outlook)" in got["Trabalho"], "the Outlook calendar says whose account it is")
         opts = [o.strip() for o in await a.locator("#novos-eventos select option").all_inner_texts()]
         check(sorted(opts) == sorted(["Nextcloud", "Casa", "Pessoal", "Remédios", "Família", "Trabalho"]), f"Calendário padrão: only those that create ({opts})")
@@ -93,7 +93,7 @@ async def main():
         check(log.index("event created calendar.trabalho") < log.index(f"event deleted calendar.pessoal {orig['uid']}"), "created first, then the original deleted")
         moved = evs("calendar.trabalho", "Almoço com a família")[0]
         check((moved["start"], moved["end"], moved.get("location")) == (orig["start"], orig["end"], "Casa da vó"), "same day, time and place")
-        check("Evento movido para Trabalho" in await toast(), f"toast ({await toast()!r})")
+        check("Compromisso movido para Trabalho" in await toast(), f"toast ({await toast()!r})")
         # from the Google calendar to the local one
         await open_ev("Consulta do Theo")
         await sheet.locator(".btn", has_text="Editar").click(); await A.wait_for_timeout(500)

@@ -143,13 +143,13 @@ describe("1.168.0: Trazer de mensagem ou foto em todos os tipos", () => {
     assert.equal(app._form.kind, "remedio", "a janela de baixo continua");
   });
 
-  it("o evento continua com o Trazer eventos (sem tipo)", async () => {
+  it("o evento continua com o Trazer compromissos (sem tipo)", async () => {
     const app = await open();
     app._ai = { ...app._ai, ready: true, images: true };
     app._openForm();
     assert.equal(app._importKind(), null);
     play(app, /^Colar mensagem$/);
     assert.equal(app._form.tipo, null);
-    assert.ok(controls(app.render()).some((c) => /^Encontrar eventos$/.test(c.text)));
+    assert.ok(controls(app.render()).some((c) => /^Encontrar compromissos$/.test(c.text)));
   });
 });

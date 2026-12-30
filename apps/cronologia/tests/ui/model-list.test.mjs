@@ -1171,16 +1171,16 @@ describe("models: the fields of the form", () => {
     const got = [];
     Object.assign(a, { _openTodoForm: (o) => got.push(["tarefa", o.date.getDate()]), _openKindForm: (o) => got.push([o.kind, o.date && o.date.getDate()]), _openForm: (o) => got.push(["evento", o.date.getDate()]) });
     const v = a._renderModelChips("remedio");
-    assert.equal(text(v), "Tipo · Remédio Evento Remédio Conta Rotina Manutenção");
+    assert.equal(text(v), "Tipo · Remédio Compromisso Remédio Conta Rotina Manutenção");
     click(v, "Remédio");
     click(v, "Conta");
-    click(v, "Evento");
+    click(v, "Compromisso");
     a._form.date = "";
     click(v, "Rotina");
     assert.deepEqual(got, [["conta", 20], ["evento", 20], ["rotina", null]], "the one already chosen does nothing");
     const lists = new App({ home: { todos: { lists: [{ id: "todo.casa", name: "Casa", features: 127 }], items: [] } }, form: { date: "2026-11-20" } });
     lists._openTodoForm = (o) => got.push(["tarefa", o.date.getDate()]);
-    assert.equal(text(lists._renderModelChips("x")), "Tipo · Evento Evento Tarefa Remédio Conta Rotina Manutenção");
+    assert.equal(text(lists._renderModelChips("x")), "Tipo · Compromisso Compromisso Tarefa Remédio Conta Rotina Manutenção");
     click(lists._renderModelChips(""), "Tarefa");
     assert.deepEqual(got.at(-1), ["tarefa", 20]);
   });
@@ -1188,7 +1188,7 @@ describe("models: the fields of the form", () => {
   it("a medicine: the dose, who takes it (pets too), the times, how often, until when, the calendar and the alert", () => {
     const a = open("remedio", {}, { home: { people: [ANA, DAVI, REX] } });
     const view = () => a._renderKindForm();
-    assert.equal(text(view()), "Adicionar Tipo · Remédio Evento Remédio Conta Rotina Manutenção Remédio Dose e horários · 08:00 1x ao dia 2x 3x De 8 em 8 h 08:00 Horário Quem toma A Ana D Davi Rex Repete Todo dia Dia sim, dia não Dias da semana A cada… Só uma vez Começa Por quanto tempo Uso contínuo Por alguns dias Até uma data Calendário Casa Saúde Observações Opções Tocar no silencioso Se ninguém marcar Tomei, o segundo aviso toca como um despertador. Tenho em casa O Agora avisa 5 dias antes de acabar. Cada dose tomada desconta daqui. Etiqueta de encostar Encoste o celular numa etiqueta NFC para marcar a dose. Ler agora Adicionar e abrir outro Adicionar");
+    assert.equal(text(view()), "Adicionar Tipo · Remédio Compromisso Remédio Conta Rotina Manutenção Remédio Dose e horários · 08:00 1x ao dia 2x 3x De 8 em 8 h 08:00 Horário Quem toma A Ana D Davi Rex Repete Todo dia Dia sim, dia não Dias da semana A cada… Só uma vez Começa Por quanto tempo Uso contínuo Por alguns dias Até uma data Calendário Casa Saúde Observações Opções Tocar no silencioso Se ninguém marcar Tomei, o segundo aviso toca como um despertador. Tenho em casa O Agora avisa 5 dias antes de acabar. Cada dose tomada desconta daqui. Etiqueta de encostar Encoste o celular numa etiqueta NFC para marcar a dose. Ler agora Adicionar e abrir outro Adicionar");
     // O Criar não espera o nome; o nome tem a borda do obrigatório e o Criar sem ele recusa e mostra o campo
     assert.doesNotMatch(render(view()).html, /<button class="btn primary" disabled /, "no name yet: Criar refuses and shows the field");
     assert.match(render(view()).html, /data-obrigatorio="title" aria-required="true"/);
@@ -1275,7 +1275,7 @@ describe("models: the fields of the form", () => {
   it("a bill: the value, when, whether it repeats; with the GerencIA, it goes there (1.117.2: no Onde guardar), the category in buttons", () => {
     const a = open("conta", {}, { home: { gerencia: { ligado: true, contas: [], categorias: [{ id: "c1", nome: "Casa", cor: "#62B5FF" }] } } });
     const view = () => a._renderKindForm();
-    assert.equal(text(view()), "Adicionar Tipo · Conta Evento Remédio Conta Rotina Manutenção Conta Valor R$ Primeiro vencimento Repete Não Todo mês Todo ano Categoria Sem categoria Casa Adicionar e abrir outro Adicionar no GerencIA");
+    assert.equal(text(view()), "Adicionar Tipo · Conta Compromisso Remédio Conta Rotina Manutenção Conta Valor R$ Primeiro vencimento Repete Não Todo mês Todo ano Categoria Sem categoria Casa Adicionar e abrir outro Adicionar no GerencIA");
     assert.equal(a._form.dest, "gerencia", "a conta vai para o GerencIA");
     controls(view()).find((c) => c.tag === "input").on.input({ target: { value: "180,50" } });
     click(view(), "Casa");
@@ -1324,7 +1324,7 @@ describe("models: the fields of the form", () => {
   it("a routine: who does it, any time, a part of the day or a time, the points and when it starts", () => {
     const a = open("rotina");
     const view = () => a._renderKindForm();
-    assert.equal(text(view()), "Adicionar Tipo · Rotina Evento Remédio Conta Rotina Manutenção Rotina Quem faz A Ana D Davi Revezar Horário Qualquer hora Num horário Manhã Tarde Noite Pontos para quem fizer Sem pontos +5 +10 +20 +30 +50 Outro Repete Todo dia Dia sim, dia não Dias da semana A cada… Todo mês Depois de feita Só uma vez Começa Até quando Sem data para acabar Até uma data Calendário Casa Saúde Observações Opções Pular feriados No feriado nacional, não fica pendente nem atrasada. Etiqueta de encostar Encoste o celular numa etiqueta NFC para marcar Feito. Ler agora Aparelho O robô ou a lavadora marca Feito, ou diz a hora de fazer. Escolher Adicionar e abrir outro Adicionar", "1.219.0: o Pular feriados em Opções, no fim");
+    assert.equal(text(view()), "Adicionar Tipo · Rotina Compromisso Remédio Conta Rotina Manutenção Rotina Quem faz A Ana D Davi Revezar Horário Qualquer hora Num horário Manhã Tarde Noite Pontos para quem fizer Sem pontos +5 +10 +20 +30 +50 Outro Repete Todo dia Dia sim, dia não Dias da semana A cada… Todo mês Depois de feita Só uma vez Começa Até quando Sem data para acabar Até uma data Calendário Casa Saúde Observações Opções Pular feriados No feriado nacional, não fica pendente nem atrasada. Etiqueta de encostar Encoste o celular numa etiqueta NFC para marcar Feito. Ler agora Aparelho O robô ou a lavadora marca Feito, ou diz a hora de fazer. Escolher Adicionar e abrir outro Adicionar", "1.219.0: o Pular feriados em Opções, no fim");
     click(view(), "Tarde");
     assert.deepEqual([a._form.allDay, a._form.period], [true, "tarde"]);
     click(view(), "Num horário");
@@ -1359,7 +1359,7 @@ describe("models: the fields of the form", () => {
   it("a maintenance: how often, the last time (or the next), the points and how long before it shows", () => {
     const a = open("manutencao");
     const view = () => a._renderKindForm();
-    assert.equal(text(view()), "Adicionar Tipo · Manutenção Evento Remédio Conta Rotina Manutenção O que fazer Quem faz A Ana D Davi A cada · 6 meses 1 mês 3 meses 6 meses 1 ano Outro Feito pela última vez Próxima: Terça, 18 de mai de 2027 · em 181 dias Pontos para quem fizer Sem pontos +5 +10 +20 +30 +50 Outro Mostrar na tela inicial, antes da data 1 dia 3 dias 7 dias 15 dias 30 dias Outro Calendário Casa Saúde Observações Adicionar e abrir outro Adicionar");
+    assert.equal(text(view()), "Adicionar Tipo · Manutenção Compromisso Remédio Conta Rotina Manutenção O que fazer Quem faz A Ana D Davi A cada · 6 meses 1 mês 3 meses 6 meses 1 ano Outro Feito pela última vez Próxima: Terça, 18 de mai de 2027 · em 181 dias Pontos para quem fizer Sem pontos +5 +10 +20 +30 +50 Outro Mostrar na tela inicial, antes da data 1 dia 3 dias 7 dias 15 dias 30 dias Outro Calendário Casa Saúde Observações Adicionar e abrir outro Adicionar");
     click(view(), "1 ano");
     assert.deepEqual([a._form.every, a._form.everyOutro], [{ n: 1, unit: "anos" }, false]);
     const other = (i) => controls(view()).filter((c) => c.text === "Outro").at(i).on.click();

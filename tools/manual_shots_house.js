@@ -165,7 +165,7 @@
       Object.assign(E.aprovar, { ligado: true });
       Object.assign(E.webhook, { https: true, certificado: "casa.exemplo.com", cert_nome: "casa.exemplo.com", cert_vence: ymd(70), cert_confere: true });
       const newOnes = {
-        cronologia: [["evento", "Compromisso", "calendar"], ["tarefa", "Tarefa", "list-checks"], ["remedio", "Remédio", "pill"], ["rotina", "Rotina", "repeat"]], resolvia: [["item", "Item", "list-checks"], ["lista", "Lista", "layers"]],
+        cronologia: [["evento", "Compromisso", "calendar"], ["tarefa", "Tarefa", "list-checks"], ["remedio", "Remédio", "pill"], ["rotina", "Rotina", "repeat"]], resolvia: [["item", "Tarefa", "list-checks"], ["lista", "Lista", "layers"]],
         gerencia: [["despesa", "Despesa", "wallet"], ["recebimento", "Recebimento", "wallet"]], inventario: [["item", "Item", "package"]], economia: [["item", "Item da lista", "cart"]], memoria: [["folha", "Folha", "book-open"]], odisseia: [["titulo", "Título", "clapperboard"]],
       };
       E.adicionar.forEach((a) => { a.tela = `/${a.app}`; a.novos = (newOnes[a.app] || []).map(([kind, name, ic]) => ({ tipo: kind, nome: name, ic })); });

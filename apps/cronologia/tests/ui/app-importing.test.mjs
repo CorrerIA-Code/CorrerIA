@@ -1,4 +1,4 @@
-// tests/ui: o Trazer eventos no app inteiro (com a MockApi da prévia): o arquivo .ics, o texto de espera da leitura e o Colar (o aparelho recusa: o
+// tests/ui: o Trazer compromissos no app inteiro (com a MockApi da prévia): o arquivo .ics, o texto de espera da leitura e o Colar (o aparelho recusa: o
 // aviso e o Colar some; nada copiado; o texto copiado vai para o campo).
 import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
@@ -35,7 +35,7 @@ async function open() {
 const ICS = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:1\r\nSUMMARY:Festa da Lia\r\nDTSTART:20261205T150000\r\nDTEND:20261205T180000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 const file = (text, name = "agenda.ics") => ({ target: { value: "x", files: text == null ? [] : [{ name, text: async () => text }] } });
 
-describe("Trazer eventos", () => {
+describe("Trazer compromissos", () => {
   it("an .ics file: none chosen, no events (a warning), or the review with each event on", async () => {
     const app = await open();
     const notices = [];
@@ -44,7 +44,7 @@ describe("Trazer eventos", () => {
     await app._onIcsFile(nothingVal);
     assert.equal(nothingVal.target.value, "", "the same file can be chosen again");
     await app._onIcsFile(file("isto não é um calendário"));
-    assert.deepEqual(notices, ["Não encontrei eventos nesse arquivo .ics"]);
+    assert.deepEqual(notices, ["Não encontrei compromissos nesse arquivo .ics"]);
     await app._onIcsFile(file(ICS));
     assert.equal(app._sheet, "import");
     assert.equal(app._form.step, "review");
@@ -76,7 +76,7 @@ describe("Trazer eventos", () => {
     const readItems = [];
     app._runExtract = (o) => readItems.push(o);
     app._readImages([{ url: "a" }]);
-    assert.equal(readItems.length, 0, "only in Trazer eventos");
+    assert.equal(readItems.length, 0, "only in Trazer compromissos");
     await app._openImport("pick");
     app._readImages([]);
     app._readImages([{ pdf: true }], false);
@@ -132,7 +132,7 @@ describe("1.221.0: trazer de novo o .ics de um calendário não dobra o que já 
     const f = app._form;
     assert.ok(f.items.length >= 8, `${f.items.length} cadastros, um por série`);
     assert.deepEqual([...new Set(f.items.map((i) => `${i.la} ${i.on}`))], ["true false"]);
-    assert.match(topEdge(app), /\d+ eventos encontrados · do arquivo casa\.ics\. Todos já estão no calendário Casa\./);
+    assert.match(topEdge(app), /\d+ compromissos encontrados · do arquivo casa\.ics\. Todos já estão no calendário Casa\./);
     assert.match(topEdge(app), / · já está no calendário /);
     assert.match(controls(app._renderImportSheet()).find((c) => c.text === "Nada marcado").attrs, /disabled/);
     app._setItem(0, { on: true, mexido: true });
@@ -146,6 +146,16 @@ describe("1.221.0: trazer de novo o .ics de um calendário não dobra o que já 
     assert.doesNotMatch(topEdge(app), /já está/);
   });
 
+  it("o que veio sem nome e entrou como «Evento», numa versão de antes, não entra de novo", async () => {
+    const app = await open();
+    await app._openImport("pick");
+    app._form.target = "calendar.pessoal";
+    const [there, isNew] = [day(4), day(9)];
+    await app.api.createEvent("calendar.pessoal", { summary: "Evento", start: there, end: day(5) });
+    await app._onIcsFile(file(ics(event("a", "", there), event("b", "", isNew))));
+    assert.deepEqual(app._form.items.map((i) => [i.title, i.date, !!i.la, i.on]), [["Compromisso", there, true, false], ["Compromisso", isNew, false, true]]);
+  });
+
   it("um de dois já está, um só que já está, e o aniversário de 1950 que se repete", async () => {
     const app = await open();
     await app._openImport("pick");
@@ -154,11 +164,11 @@ describe("1.221.0: trazer de novo o .ics de um calendário não dobra o que já 
     await app.api.createEvent("calendar.pessoal", { summary: "Remédio da vó", start: "1990-03-10", end: "1990-03-11", rrule: "FREQ=DAILY" });
     await app._onIcsFile(file(ics(event("a", "Aniversário da vó", "1950-03-10", "FREQ=YEARLY"), event("b", "Remédio da vó", "1990-03-10", "FREQ=DAILY"), event("c", "Festa da Lia", day(3)))));
     assert.deepEqual(app._form.items.map((i) => [i.title, !!i.la, i.on]), [["Festa da Lia", false, true], ["Aniversário da vó", true, false], ["Remédio da vó", true, false]].sort((x, y) => app._form.items.findIndex((i) => i.title === x[0]) - app._form.items.findIndex((i) => i.title === y[0])));
-    assert.match(topEdge(app), /3 eventos encontrados · do arquivo agenda\.ics\. 2 já estão no calendário/);
+    assert.match(topEdge(app), /3 compromissos encontrados · do arquivo agenda\.ics\. 2 já estão no calendário/);
     app._setForm({ items: app._form.items.filter((i) => i.title !== "Remédio da vó") });
-    assert.match(topEdge(app), /2 eventos encontrados · do arquivo agenda\.ics\. 1 já está no calendário/);
+    assert.match(topEdge(app), /2 compromissos encontrados · do arquivo agenda\.ics\. 1 já está no calendário/);
     app._setForm({ items: app._form.items.filter((i) => i.la) });
-    assert.match(topEdge(app), /1 evento encontrado · do arquivo agenda\.ics\. Já está no calendário/);
+    assert.match(topEdge(app), /1 compromisso encontrado · do arquivo agenda\.ics\. Já está no calendário/);
   });
 
   it("o calendário que não responde: tudo marcado, e a tela diz para conferir; enquanto lê, o Adicionar espera", async () => {
@@ -209,14 +219,14 @@ describe("1.221.0: trazer de novo o .ics de um calendário não dobra o que já 
       let why = refused;
       const { app, avisos: notices, mandados: sentItems, nomes: names } = await threeItems((n) => why(n));
       await app._importAdd();
-      assert.deepEqual(notices, ["2 de 3 eventos adicionados em Casa"]);
+      assert.deepEqual(notices, ["2 de 3 compromissos adicionados em Casa"]);
       assert.deepEqual([app._sheet, app._form.step, app._form.adding, names()], ["import", "review", false, ["Vacina do Téo"]]);
       const screen = text(app._renderImportSheet()).replace(/\s+/g, " ");
-      assert.match(screen, /1 evento não entrou\./);
+      assert.match(screen, /1 compromisso não entrou\./);
       assert.match(screen, /O calendário recusou/);
       why = () => null;
       await app._importAdd();
-      assert.deepEqual([app._sheet, notices.at(-1)], [null, "1 evento adicionado em Casa"]);
+      assert.deepEqual([app._sheet, notices.at(-1)], [null, "1 compromisso adicionado em Casa"]);
       assert.deepEqual(sentItems.map((m) => m[1]), ["Consulta", "Vacina do Téo", "Reunião", "Vacina do Téo"]);
       // o mesmo pedido de novo: se a resposta é que se perdeu, o servidor acha o que entrou em vez de criar outro
       const [, first, , monday] = sentItems.map((m) => m[2]);
@@ -225,9 +235,9 @@ describe("1.221.0: trazer de novo o .ics de um calendário não dobra o que já 
     });
 
     it("nenhum entra: a janela fica com todos e diz por quê; em outro calendário, o porquê de antes sai", async () => {
-      const { app, avisos: notices, nomes: names } = await threeItems(() => new Error("Esse calendário não deixa criar eventos"));
+      const { app, avisos: notices, nomes: names } = await threeItems(() => new Error("Esse calendário não deixa criar compromissos"));
       await app._importAdd(true);
-      assert.deepEqual([app._sheet, names(), notices], ["import", ["Consulta", "Vacina do Téo", "Reunião"], ["Não consegui adicionar: Esse calendário não deixa criar eventos"]]);
+      assert.deepEqual([app._sheet, names(), notices], ["import", ["Consulta", "Vacina do Téo", "Reunião"], ["Não consegui adicionar: Esse calendário não deixa criar compromissos"]]);
       const other = controls(app._renderImportSheet()).find((c) => c.on.click && /Pessoal/.test(c.text));
       other.on.click();
       assert.deepEqual(app._form.items.map((i) => i.erro), ["", "", ""]);
@@ -237,7 +247,7 @@ describe("1.221.0: trazer de novo o .ics de um calendário não dobra o que já 
       const fell = Object.assign(new Error("O Home Assistant não respondeu"), { code: "disconnected" });
       const { app, avisos: notices, mandados: sentItems, nomes: names } = await threeItems((_, n) => n === 2 && fell);
       await app._importAdd(true);
-      assert.deepEqual([app._sheet, names(), sentItems.length, notices], ["import", ["Vacina do Téo", "Reunião"], 2, ["1 de 3 eventos adicionados em Casa"]]);
+      assert.deepEqual([app._sheet, names(), sentItems.length, notices], ["import", ["Vacina do Téo", "Reunião"], 2, ["1 de 3 compromissos adicionados em Casa"]]);
       assert.match(text(app._renderImportSheet()), /Sem conexão com o Home Assistant\. Tente de novo\./);
       const { app: nothingVal, avisos: otherItems } = await threeItems(() => fell);
       await nothingVal._importAdd();
@@ -251,7 +261,7 @@ describe("1.221.0: trazer de novo o .ics de um calendário não dobra o que já 
         return refused(name);
       });
       await app._importAdd();
-      assert.deepEqual([app._sheet, notices], [null, ["2 de 3 eventos adicionados em Casa. Não entrou: Vacina do Téo"]]);
+      assert.deepEqual([app._sheet, notices], [null, ["2 de 3 compromissos adicionados em Casa. Não entrou: Vacina do Téo"]]);
     });
   });
 
@@ -314,7 +324,7 @@ describe("1.221.0: trazer de novo o .ics de um calendário não dobra o que já 
   });
 });
 
-describe("Apagar an event and the ways into Trazer eventos", () => {
+describe("Apagar an event and the ways into Trazer compromissos", () => {
   it("Apagar: a single event asks, then Desfazer brings it back (1.231.0: from the Apagados); one of a series asks which", async () => {
     const app = await open();
     const e = { summary: "Dentista", cal: "calendar.x", uid: "d1", start: new Date(2026, 10, 17, 15), end: new Date(2026, 10, 17, 16), location: "Clínica", description: "Levar o cartão", raw: { start: "2026-11-17T15:00:00-03:00", end: "2026-11-17T16:00:00-03:00" } };
@@ -326,9 +336,9 @@ describe("Apagar an event and the ways into Trazer eventos", () => {
     app.api.trazDeVolta = async (...a) => (requests.push(a), { voltaram: 1, haviam: 0, calendario: "X", cals: ["calendar.x"], falhas: [], faltou: [] });
     app._askDelete(e);
     assert.equal(app._sheet, "confirm");
-    assert.match(app._form.text, /O evento sai do calendário \./, "no calendar name: empty");
+    assert.match(app._form.text, /O compromisso sai do calendário \./, "no calendar name: empty");
     await app._form.run();
-    assert.equal(toast.t, "Evento apagado");
+    assert.equal(toast.t, "Compromisso apagado");
     await toast.a.run();
     assert.deepEqual(requests, [["calendar.x", "d1", { antes: e.raw }], [["x1"], ""]]);
     assert.equal(toast.t, "De volta no calendário X");
@@ -336,13 +346,13 @@ describe("Apagar an event and the ways into Trazer eventos", () => {
     app.api.deleteEvent = async () => null;
     app._askDelete(e);
     await app._form.run();
-    assert.deepEqual([toast.t, toast.a], ["Evento apagado", null]);
+    assert.deepEqual([toast.t, toast.a], ["Compromisso apagado", null]);
     app._sheet = null;
     app._askDelete({ ...e, rid: "20261117" });
     assert.equal(app._sheet, "scope");
     assert.equal(app._form.action, "delete");
   });
-  it("Trazer eventos: without a calendar to create, says so; by photos, the .ics or the text, opens on its step", async () => {
+  it("Trazer compromissos: without a calendar to create, says so; by photos, the .ics or the text, opens on its step", async () => {
     const app = await open();
     const done = [];
     app._pickFiles = (k) => done.push(k);

@@ -1,7 +1,7 @@
 // A moldura do app: a barra de baixo, a lateral, o alto da tela, a marca, o botão de adicionar e os avisos. Mixed into <resolvia-panel>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { SEARCH_NOTHING, hasAll } from "../shared/search.js";
-import { colorVars, fold, plural, greeting } from "../helpers/util.js";
+import { colorVars, fold, plural, greeting, taskOrItem } from "../helpers/util.js";
 import { VERSION, WIDE_DIALOGS } from "../core/labels.js";
 import { icon, IN_MORE, SHORT_SIDE, store } from "../core/keys.js";
 import { ShellBase } from "../shared/shell.js";
@@ -9,7 +9,7 @@ import { ShellBase } from "../shared/shell.js";
 // O título de cada tela com o ícone (o da aba de baixo ou o da linha do Mais), como as seções
 const PAGE_IC = { Agora: "clock", Tarefas: "square-check-big", Catálogo: "list-todo", Mais: "ellipsis", Listas: "list-checks", "Gráficos": "chart-column", "Configurações": "settings-2", Sobre: "info", "Relatório": "clipboard-list" };
 /** O que o número em vermelho do Agora diz a quem ouve a tela. */
-const theyNeed = (n) => `${plural(n, "item precisa", "itens precisam")} de atenção`;
+const theyNeed = (n) => `${plural(n, "precisa", "precisam")} de atenção`;
 
 export const ShellMixin = (Base) => class extends ShellBase(Base) {
   get _version() {
@@ -28,7 +28,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     this._toastTimer = setTimeout(() => (this._toast = null), action ? 4500 : Math.min(8000, Math.max(2600, text.length * 55)));
   }
 
-  /** O Adicionar do meio (e o da barra lateral): o app sabe onde está; em Mais › Listas, uma lista nova; no resto, um item. */
+  /** O Adicionar do meio (e o da barra lateral): o app sabe onde está; em Mais › Listas, uma lista nova; no resto, uma tarefa. */
   _addHere(view) {
     if (view.name === "consertos" && this._repairsOn()) return this._openRepair();
     if (this._addList(view)) return this._newList();
@@ -43,11 +43,11 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
   /** O que o _addHere cria na tela (o title do Adicionar do alto e do + da barra). */
   _addName(view) {
     if (view.name === "consertos" && this._repairsOn()) return "Novo conserto";
-    return this._addList(view) ? "Nova lista" : "Novo item";
+    return this._addList(view) ? "Nova lista" : taskOrItem(view.name === "list" && this._list(view.id), "Nova tarefa", "Novo item");
   }
 
   /**
-   * Na tela, sempre Adicionar; o nome do botão (o aria-label) começa por ele, como o addButton do CorrerIA: «Adicionar: novo item», «Adicionar:
+   * Na tela, sempre Adicionar; o nome do botão (o aria-label) começa por ele, como o addButton do CorrerIA: «Adicionar: nova tarefa», «Adicionar:
    * nova lista».
    */
   _addButtonLabel(view) {
@@ -118,7 +118,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
 
   // ---------- page header (same pattern as EconomIA / InventarIA)
 
-  /** Computador: the actions at the top right (Conversar, Falar, Adicionar). O Ler com IA está dentro do Novo item. */
+  /** Computador: the actions at the top right (Conversar, Falar, Adicionar). O Ler com IA está dentro da Nova tarefa. */
   _renderTopActs() {
     return html`<div class="top-acts">
       ${this._renderChatBtn()}${this._renderMicBtn()}

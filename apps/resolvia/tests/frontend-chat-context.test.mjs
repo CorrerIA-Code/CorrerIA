@@ -179,7 +179,7 @@ describe("chat: sending and the cards", () => {
     await p._chatDoAll(0);
     assert.deepEqual(done, [["add", "todo.mercado", "Café", "2026-11-20"], ["toggle", "todo.casa", "Pagar a luz"]]);
     assert.deepEqual(p._chatState().messages[0].actions.map((a) => [a.state, a.note || ""]), [
-      ["done", ""], ["done", ""], ["failed", "Esse item não está mais pendente."], ["failed", "Lista não encontrada."], ["done", ""]]);
+      ["done", ""], ["done", ""], ["failed", "Essa tarefa não está mais pendente."], ["failed", "Lista não encontrada."], ["done", ""]]);
     await p._chatDo(0, 0);
     assert.equal(done.length, 2, "a card done is not done twice");
     await p._chatDo(5, 0);

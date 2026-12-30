@@ -1,6 +1,6 @@
 // ResolvIA 2.124.1: na 2.124.0, o `_repLoad` (a tela do Relatório) guardava a chave da última busca em `this._repKey`,
 // o mesmo nome do método `_repKey(f)` (a repetição do item). No primeiro desenho, a chave tomava o lugar do método, e
-// abrir um item (o Novo item ou o Editar item) parava com «this._repKey is not a function». Este teste confere que
+// abrir um item (a Nova tarefa ou o Editar tarefa) parava com «this._repKey is not a function». Este teste confere que
 // nenhuma propriedade da tela tem o nome de um método (fora o `this.x = this.x.bind(this)`).
 import { test } from "node:test";
 import assert from "node:assert/strict";

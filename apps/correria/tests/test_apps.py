@@ -107,7 +107,7 @@ class TestAdd(unittest.TestCase):
 
     def test_os_novos_limpos(self):
         new_ones = [
-            {"tipo": "item", "nome": "Item", "ic": "list-checks"},
+            {"tipo": "item", "nome": "Tarefa", "ic": "list-checks"},
             {"tipo": "consumivel", "nome": "  Consumível \n de casa ", "ic": "package"},  # as quebras viram um espaço
             {"tipo": "item", "nome": "Repetido", "ic": "x"},  # o tipo repetido fica de fora
             {"tipo": "Bem", "nome": "Bem", "ic": "car"},  # maiúscula
@@ -125,7 +125,7 @@ class TestAdd(unittest.TestCase):
             {"tipo": "remedio", "nome": "Remédio"},
         ]
         self.assertEqual(A.new_of({"novos": new_ones}), [
-            {"tipo": "item", "nome": "Item", "ic": "list-checks"},
+            {"tipo": "item", "nome": "Tarefa", "ic": "list-checks"},
             {"tipo": "consumivel", "nome": "Consumível de casa", "ic": "package"},
             {"tipo": "bem", "nome": "Bem com um nome que passa de t", "ic": ""},
             {"tipo": "rotina", "nome": "Rotina", "ic": ""},

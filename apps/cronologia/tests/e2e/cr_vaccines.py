@@ -99,7 +99,7 @@ async def main():
         await wait_for(lambda: (person("Davi").get("vac") or {}).get("hbn:1") == day(-2) and [x["nome"] for x in person("Davi").get("vacx") or []] == ["VSR"], "só as marcadas, e a de fora da lista")
         check("penta:1" not in person("Davi")["vac"], "a desmarcada, não")
 
-        # Pôr na agenda: o Novo evento já preenchido
+        # Pôr na agenda: o Novo compromisso já preenchido
         await dialog.locator(".vac-dia button").first.click(); await A.wait_for_timeout(500)
         t = await a.evaluate("(e) => [e._sheet, e._form.title, e._form.date, e._form.notes]")
         check(t[0] == "form" and t[1] == "Vacina: Davi" and t[2] >= day(1) and "Penta" in t[3], f"o evento preenchido ({t})")

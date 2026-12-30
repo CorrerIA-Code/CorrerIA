@@ -2,6 +2,11 @@
 // calendar export…) so they can be reviewed and added to a calendar.
 import { ymd, hm, fromYmd } from "../../helpers/util.js";
 
+// O que veio sem nome no arquivo. Até a 1.282.1 ele entrava no calendário como «Evento»
+const NO_NAME = "Compromisso", NO_NAME_BEFORE = "Evento";
+/** Para comparar com o calendário: o sem nome de antes e o de hoje são o mesmo, e trazer o arquivo de novo não dobra. */
+export const withNameOfToday = (e) => (e.summary === NO_NAME_BEFORE ? { ...e, summary: NO_NAME } : e);
+
 // one pass: "\\n" is a backslash and an n (C:\\novos), "\n" a line break
 const unescape = (s) => s.replace(/\\([nN,;\\])/g, (m, c) => (c === "n" || c === "N" ? "\n" : c));
 
@@ -129,7 +134,7 @@ export function parseICS(text) {
     let end = e.dtend ? e.dtend.date : e.duration != null ? new Date(s.getTime() + e.duration) : null;
     const allDay = e.dtstart.allDay;
     const ev = {
-      title: (e.summary || "").trim() || "Evento",
+      title: (e.summary || "").trim() || NO_NAME,
       date: ymd(s),
       start: allDay ? "" : hm(s),
       end: "",

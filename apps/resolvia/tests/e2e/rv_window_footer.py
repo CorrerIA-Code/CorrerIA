@@ -12,14 +12,14 @@ ITEMS = "Array.from({ length: 8 }, (_, i) => ({ text: 'Item ' + (i + 1), on: tru
 HAS_SAVED = "el._setForm({ aviso: 'O item foi salvo, mas faltou salvar os pontos. Salve de novo.' })"
 NO_AI = "el._aiInfo = () => ({ ready: false })"
 revision = lambda more="{}": f"el._openImport(l.id, 'text'); el._setForm({{ step: 'review', items: {ITEMS}, ...{more} }})"
-DIALOGS = [("Novo item", opens("el._openAdd(l.id)")), ("Novo item, Mais detalhes", opens("el._openAdd(l.id); await el.updateComplete; el.renderRoot.querySelector('.det-linha').click()")),
-           ("Novo item, Mais detalhes fechado de novo", opens("el._openAdd(l.id); await el.updateComplete; el.renderRoot.querySelector('.det-linha').click()")), ("Novo item, com o aviso", opens(f"el._openAdd(l.id); {HAS_SAVED}")),
-           ("Editar item", opens("el._openEdit(l, its[0])")), ("Item do CronologIA", opens("el._openEdit(l, its[0]); el._setForm({ mirrored: { tipo: 'rotina' } })")),
+DIALOGS = [("Nova tarefa", opens("el._openAdd(l.id)")), ("Nova tarefa, Mais detalhes", opens("el._openAdd(l.id); await el.updateComplete; el.renderRoot.querySelector('.det-linha').click()")),
+           ("Nova tarefa, Mais detalhes fechado de novo", opens("el._openAdd(l.id); await el.updateComplete; el.renderRoot.querySelector('.det-linha').click()")), ("Nova tarefa, com o aviso", opens(f"el._openAdd(l.id); {HAS_SAVED}")),
+           ("Editar tarefa", opens("el._openEdit(l, its[0])")), ("Item do CronologIA", opens("el._openEdit(l, its[0]); el._setForm({ mirrored: { tipo: 'rotina' } })")),
            ("Nova lista", opens("el._openNewList()")), ("Personalizar lista", opens("el._openCustomize(l)")), ("Personalizar lista, com o aviso", opens(f"el._openCustomize(l); {HAS_SAVED}")),
            ("Alterar itens", opens("el._go('/lista/' + l.id); await el.updateComplete; el._startSelect(l); its.slice(0, 3).forEach((i) => el._toggleSel(i)); el._openBulk()")),
            ("Colar mensagem", opens("el._openImport(l.id, 'text')")), ("Colar mensagem, sem a IA", opens(f"{NO_AI}; el._openImport(l.id, 'text')")),
-           ("Lendo", opens("el._openImport(l.id, 'text'); el._setForm({ step: 'loading', loadingText: 'Separando os itens…' })")), ("Revisar itens", opens(revision())),
-           ("Revisar itens, sem a IA", opens(f"{NO_AI}; {revision()}")), ("Falar", opens("el._openImport(l.id, 'voice')")), ("Limpar concluídos", opens("el._confirmClearDone(l)")),
+           ("Lendo", opens("el._openImport(l.id, 'text'); el._setForm({ step: 'loading', loadingText: 'Separando os itens…' })")), ("Revisar a lista", opens(revision())),
+           ("Revisar a lista, sem a IA", opens(f"{NO_AI}; {revision()}")), ("Falar", opens("el._openImport(l.id, 'voice')")), ("Limpar concluídos", opens("el._confirmClearDone(l)")),
            ("Ordem dos cartões do Agora", opens("el._openSheet('cards')")), ("Ordem dos cartões dos Gráficos", opens("el._openSheet('graficos')")),
            ("Ordem dos cartões do Relatório, com as listas", opens("el._setRepItems(true); el._openSheet('relatorio')"))]
 URL = f"file:///{REPO.lstrip('/')}/preview/resolvia-preview.html"

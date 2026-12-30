@@ -9,7 +9,7 @@ import { stepsOk } from "../components/steps.js";
 import { timeTxt } from "./now-extras.js";
 import { renderCalendar, monthOf } from "../shared/calendar.js";
 import { findDate, markedBackground, scrollBackground } from "../shared/date-in-name.js";
-import { F, has, colorVars, plural, parseDue, dueInfo, quickDates, shortDate, timeSlots, ymd, numberOnly, keyOf, isDone } from "../helpers/util.js";
+import { F, has, colorVars, plural, parseDue, dueInfo, quickDates, shortDate, timeSlots, ymd, numberOnly, keyOf, isDone, taskOrItem } from "../helpers/util.js";
 import { icon, store, quickIc, DEFAULT_TIME } from "../core/keys.js";
 
 const REPEAT_PICKS = [
@@ -30,7 +30,7 @@ const REPEAT_MODES = [
   { id: "meses", label: "De meses em meses", ic: "clock-fading" }, // O filtro, a vacina
 ];
 const WEEK_LETTER = ["D", "S", "T", "Q", "Q", "S", "S"];
-const DETAILS_KEY = "resolvia-mais-detalhes"; // Novo item › Mais detalhes aberto, no aparelho
+const DETAILS_KEY = "resolvia-mais-detalhes"; // Nova tarefa › Mais detalhes aberto, no aparelho
 
 export const EditItem = (Base) => class extends Base {
   _openEdit(list, item, noCrono = false) {
@@ -121,7 +121,7 @@ export const EditItem = (Base) => class extends Base {
   }
 
   /**
-   * O que muda no Novo item com o nome que a pessoa escreve. A data escrita no nome vira o prazo; o prazo que ela já tinha escolhido fica como está,
+   * O que muda na Nova tarefa com o nome que a pessoa escreve. A data escrita no nome vira o prazo; o prazo que ela já tinha escolhido fica como está,
    * e apagada a data do nome, o prazo sai junto.
    */
   _dateFromName(summary) {
@@ -363,18 +363,18 @@ export const EditItem = (Base) => class extends Base {
           ? // A lista onde o item está vem sempre, marcada (mesmo uma que não aceita item novo, como a do Alexa)
             this._L.filter((l) => l.id === src.id || (has(l.features, F.CREATE) && !l.unavailable && !l.hidden))
           : [];
-    // Cada campo com o seu nome: o Novo item e o Editar item põem os mesmos campos, cada um na sua ordem
+    // Cada campo com o seu nome: a Nova tarefa e o Editar tarefa põem os mesmos campos, cada um na sua ordem
     const recurring = ((s) => s && ["ano", "meses"].includes(s.tipo) && { tipo: s.tipo, diz: label(s).replace(/^./, (c) => c.toUpperCase()) })(this._repSpec(f));
-    /* O Item é o primeiro campo da janela, e as fotos vêm logo abaixo dele, no Novo item e no Editar item */
+    /* O Item é o primeiro campo da janela, e as fotos vêm logo abaixo dele, na Nova tarefa e no Editar tarefa */
     const tiles = f.mode === "add" && this._canImport()
       ? this._renderImportTiles({
-          // As fotos e a câmera abrem daqui; o Ler com IA só abre por cima com a foto escolhida (desistiu: fica o Novo item, sem a tela do meio)
+          // As fotos e a câmera abrem daqui; o Ler com IA só abre por cima com a foto escolhida (desistiu: fica a Nova tarefa, sem a tela do meio)
           text: () => this._openImport(f.target, "text", true),
           photos: () => this._pickFiles("photos"),
           scan: () => this._openCamera(),
         })
       : nothing;
-    /* Os Anexos são o mesmo campo no Novo item, com e sem a IA, e no Editar item */
+    /* Os Anexos são o mesmo campo na Nova tarefa, com e sem a IA, e no Editar tarefa */
     const attachments = this._renderPhotosField(f);
     const where = this._renderWhere(f);
     const repeats = this._rulesOk && this._repeatOn() && !f.mirrored && (has(feat, F.UPDATE) || has(feat, F.CREATE))
@@ -494,16 +494,16 @@ export const EditItem = (Base) => class extends Base {
       : nothing;
     return html`
       <div class="sheet-head">
-        <h3 class="display">${icon(f.mode === "add" ? "plus" : "pencil", "sh-ic")}${f.mode === "add" ? "Novo item" : "Editar item"}</h3>
+        <h3 class="display">${icon(f.mode === "add" ? "plus" : "pencil", "sh-ic")}${f.mode === "add" ? taskOrItem(target, "Nova tarefa", "Novo item") : taskOrItem(target, "Editar tarefa", "Editar item")}</h3>
         <button class="icon-btn" tabindex="-1" @click=${() => this._requestClose()} aria-label="Fechar">${icon("x")}</button>
       </div>
       <label class="field">
-        <span class="flabel">${icon("pencil", "lbl-ic")}Item</span>
+        <span class="flabel">${icon("pencil", "lbl-ic")}${taskOrItem(target, "Tarefa", "Item")}</span>
         <span class="com-marca">${markedBackground(html, f.summary, sentence)}<textarea rows="2" data-obrigatorio="summary" aria-required="true" aria-invalid=${this._missing === "summary" ? "true" : "false"} aria-describedby="falta-summary" .value=${f.summary} @scroll=${scrollBackground} @input=${(e) => ((this._missing = ""), this._setForm(this._dateFromName(e.target.value)))} @keydown=${(e) => e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && (e.preventDefault(), this._saveItem())} placeholder="O que precisa ser resolvido?"></textarea></span>
         ${sentence
           ? html`<button type="button" class="pick marca-acao" aria-label="Prazo: ${sentence.diz}. Tirar o prazo e deixar “${sentence.trecho}” no nome" @click=${(e) => (e.preventDefault(), this._setForm({ frase: null, fraseNao: sentence.trecho, date: null, time: null, cal: null }))}>${icon("calendar")}<span>Prazo: ${sentence.diz}</span>${icon("x")}</button>`
           : nothing}
-        ${this._whatIsMissing("summary", "Escreva o nome do item.")}
+        ${this._whatIsMissing("summary", taskOrItem(target, "Escreva o nome da tarefa.", "Escreva o nome do item."))}
       </label>
       ${f.mode === "add"
         ? html`${itemList}${dueDate}${schedule}${this._renderDetails(f, [tiles, attachments, steps, sheet, where, repeats, duration, owner, arrive, ...place, notesList])}`
@@ -520,7 +520,7 @@ export const EditItem = (Base) => class extends Base {
   }
 
   /**
-   * 2.183.0 (a ideia «Adicionar uma tarefa numa linha só»): o Novo item abre com o Item, a Lista e o Prazo; os outros campos
+   * 2.183.0 (a ideia «Adicionar uma tarefa numa linha só»): a Nova tarefa abre com a Tarefa, a Lista e o Prazo; os outros campos
    * ficam em Mais detalhes, e o aparelho lembra se ele fica aberto. Fechado, a linha diz o que já está escolhido.
    */
   _renderDetails(f, fields) {

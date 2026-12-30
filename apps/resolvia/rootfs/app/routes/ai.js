@@ -83,7 +83,7 @@ export async function handleExtract(req, res) {
     const rooms = roomsOn() ? inventaria.state.comodos.map((c) => ({ id: c.id, name: c.nome })) : [];
     const equips = itemsOn() ? inventaria.state.itens.map((i) => ({ id: i.id, name: inventaria.itemLabel(i) })) : [];
     const out = await ai.extract({ text: body.text, images: body.images, listName: body.list_name, lists: body.lists, rooms, equips });
-    log.info(`Importação: ${out.items.length} itens via ${out.provider} em ${((Date.now() - started) / 1000).toFixed(1)}s`);
+    log.info(`Importação: ${out.items.length} encontrados via ${out.provider} em ${((Date.now() - started) / 1000).toFixed(1)}s`);
     sendJson(res, 200, out);
   } catch (err) {
     log.warn(`Importação falhou: ${err.message}`);

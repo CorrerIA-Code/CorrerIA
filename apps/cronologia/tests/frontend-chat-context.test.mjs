@@ -263,7 +263,7 @@ describe("chat: sending and the cards", () => {
     const p = new Panel({ cal: null, api: fakeApi({ createEvent: () => ({}) }) });
     p._setChat({ messages: [{ role: "ia", text: "", actions: [{ tipo: "evento", titulo: "X", data: "2026-11-20", state: "todo" }] }] });
     await p._chatDo(0, 0);
-    assert.deepEqual([p._chatState().messages[0].actions[0].state, p._chatState().messages[0].actions[0].note], ["failed", "Nenhum calendário para criar eventos."]);
+    assert.deepEqual([p._chatState().messages[0].actions[0].state, p._chatState().messages[0].actions[0].note], ["failed", "Nenhum calendário para criar compromissos."]);
   });
 });
 

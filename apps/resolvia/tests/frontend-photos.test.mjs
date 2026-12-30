@@ -11,6 +11,7 @@ const Panel = hostOf(PhotosMixin);
 const panel = (photos = { "todo.casa": { "trocar o chuveiro": [A, B] } }, answers = {}) => {
   const p = new Panel(fakeHass(answers));
   p._photos = photos;
+  p._list = () => ({ id: "todo.casa" });
   p.hass.resolvia = { photoUrl: (f) => `api/photo/${f}` };
   p._form = {};
   return p;
@@ -66,7 +67,7 @@ describe("photos: the field of the item sheet", () => {
     assert.match(text(p._renderPhotosField({})), /^Anexos Tirar foto Escolher arquivo$/);
     const full = controls(p._renderPhotosField({ photos: Array.from({ length: MAX_PHOTOS }, (_, i) => `${String(i).repeat(16)}.jpg`) })).filter((c) => /disabled/.test(c.attrs));
     assert.equal(full.length, 2, "with six, no more");
-    // Um campo só, o mesmo no Novo item e no Editar item, com os botões de sempre (da 2.83.0 até aqui, o Novo item com a IA punha os dois botões
+    // Um campo só, o mesmo na Nova tarefa e no Editar tarefa, com os botões de sempre (da 2.83.0 até aqui, a Nova tarefa com a IA punha os dois botões
     // como quadros tracejados, com outro nome, dentro do Fotos e mensagens)
     const add = p._renderPhotosField({ mode: "add", photos: [A] });
     assert.match(text(add), /^Anexos \(1\) Tirar foto Escolher arquivo Foto 1/);
@@ -99,7 +100,7 @@ describe("photos: the field of the item sheet", () => {
     assert.deepEqual(p._form.photos, []);
     p._form = { photos: Array.from({ length: MAX_PHOTOS }, (_, i) => `${String(i).repeat(16)}.jpg`) };
     await p._addPhotos({ target: { files: [{ type: "image/jpeg" }], value: "" } });
-    assert.deepEqual(p.toasts, [`No máximo ${MAX_PHOTOS} anexos por item`]);
+    assert.deepEqual(p.toasts, [`No máximo ${MAX_PHOTOS} anexos por tarefa`]);
     // outside a browser there is no URL.createObjectURL of a file: the error is said, and the form is left as it was
     p._form = { photos: [] };
     p.toasts.length = 0;
@@ -152,7 +153,7 @@ describe("photos: sending (the browser parts imitated)", () => {
       p.hass.resolvia.uploadPhoto = async () => B;
       await p._addPhotos({ target: { files: [{ type: "image/jpeg" }, { type: "image/jpeg" }], value: "" } });
       assert.equal(p._form.photos.length, MAX_PHOTOS);
-      assert.deepEqual(p.toasts, [`No máximo ${MAX_PHOTOS} anexos por item`]);
+      assert.deepEqual(p.toasts, [`No máximo ${MAX_PHOTOS} anexos por tarefa`]);
       // the preview (no server): the photo stays on the screen
       const q = panel();
       q.hass.resolvia = {};

@@ -6,10 +6,12 @@ import os
 import threading
 import time
 import unittest
+from unittest import mock
 
 from tests.test_email_events import CLINIC, SAYS, TEXT
 from tests.test_email_server import ANA, BETO, BETO_HDR, CARLA, Base as EBase, S
 from services import email_events
+from services import government_emails
 from services import notice_buttons
 from services import gov_rules
 from ai import provider_apis
@@ -201,6 +203,18 @@ class TheTools(Base):
         self.assertEqual(json.loads(self.use("emails_do_governo", {})[0])["emails"][0]["ja_esta"], ["na agenda"])
         self.assertEqual(self.use("tratar_email_do_governo", {"id": "a1", "acao": "tirar_da_agenda"}), ("Tirado da agenda.", False))
         self.assertTrue(self.use("tratar_email_do_governo", {"id": "a1", "acao": "por_na_agenda"}, CARLA)[1], "não está em Quem recebe")
+
+
+    def test_o_que_ja_apagaram_no_cronologia_sai_daqui_tambem(self):
+        """O CronologIA diz «Compromisso não encontrado»; até a 1.282.1, «Evento não encontrado». Os módulos não se atualizam juntos."""
+        self.is_enabled()
+        self.comes()
+        for said in ("Compromisso não encontrado: x. Busque de novo com cronologia_agenda.", "Evento não encontrado: x. Busque de novo com cronologia_agenda."):
+            self.assertEqual(self.use("tratar_email_do_governo", {"id": "a1", "acao": "por_na_agenda"}), ("Posto na agenda.", False))
+            with mock.patch.object(S.TOOL_DEF, "use", return_value=(said, True)):
+                sentence = government_emails.email_do("a1", "agenda", False, ANA)
+            self.assertIn("Se você mudou o compromisso, apague no CronologIA", sentence)
+        self.assertFalse(government_emails.GONE_RE.match("O CronologIA não respondeu."))
 
 
 class AIa(EBase):

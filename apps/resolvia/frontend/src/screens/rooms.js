@@ -258,7 +258,7 @@ export const RoomsMixin = (Base) =>
     }
 
     /**
-     * O ícone de um lugar, o mesmo no grupo, na etiqueta e no Revisar itens: o carro nos Bens, a casa em Todos os cômodos («*»), a porta num cômodo.
+     * O ícone de um lugar, o mesmo no grupo, na etiqueta e no Revisar a lista: o carro nos Bens, a casa em Todos os cômodos («*»), a porta num cômodo.
      */
     _roomIc(id) {
       return id === "*" ? "house" : id && id === this._assetsId() ? "car" : "door-open";
@@ -343,7 +343,7 @@ export const RoomsMixin = (Base) =>
       const readData = (on || eon || bon) && r.encontrado && !this._roomsBusy; // the InventarIA was read: r.bens says if it has the area
       const assets =
         !readData || r.bens
-          ? sw("Usar bens", bon, "Cada item pode ser de um bem, como a casa ou o carro.", (v) => this._toggleAssets(v))
+          ? sw("Usar bens", bon, "Cada tarefa pode ser de um bem, como a casa ou o carro.", (v) => this._toggleAssets(v))
           : sw("Usar bens", false, "", () => {}, "O InventarIA não usa bens.", true);
       const nb = bon ? (r.itens || []).filter((i) => i.comodo === this._assetsId()).length : 0;
       let state = nothing;
@@ -361,9 +361,9 @@ export const RoomsMixin = (Base) =>
       // "a IA sugere qual" only with Usar IA on (off, it suggests nothing)
       const ai = this._aiOn() ? ", e a IA sugere qual" : "";
       return html`<div class="panel" id="comodos">
-        ${this._secHead("package", "InventarIA", "Para ligar um item a um cômodo ou a um equipamento da casa.")}
-        ${sw("Usar cômodos", on, `Cada item pode ter um cômodo${ai}.`, (v) => this._toggleRooms(v))}
-        ${sw("Usar equipamentos", eon, `Cada item pode ser de um equipamento ou móvel${ai}.`, (v) => this._toggleEquips(v))}
+        ${this._secHead("package", "InventarIA", "Para ligar uma tarefa a um cômodo ou a um equipamento da casa.")}
+        ${sw("Usar cômodos", on, `Cada tarefa pode ter um cômodo${ai}.`, (v) => this._toggleRooms(v))}
+        ${sw("Usar equipamentos", eon, `Cada tarefa pode ser de um equipamento ou móvel${ai}.`, (v) => this._toggleEquips(v))}
         ${assets}
         ${state}
       </div>`;

@@ -424,7 +424,7 @@ def _stores(gas_stations, app):
         if gas_stations.pop(a["id"], None):
             return "Apagado: o que estava lá"
         return 400, (f"Não encontrei o lançamento {a['id']}. Busque o id com gerencia_lancamentos." if app == "gerencia" else
-                     f"Evento não encontrado: {a['id']}. Busque de novo com cronologia_agenda.")
+                     f"Compromisso não encontrado: {a['id']}. Busque de novo com cronologia_agenda.")
     return create, delete
 
 

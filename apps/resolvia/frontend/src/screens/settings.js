@@ -148,7 +148,7 @@ export const SettingsScreen = (Base) => class extends Base {
               <div class="row switch-row">
                 <div class="grow">
                   <div class="label">${icon("repeat", "lbl-ic")}Repetir tarefas</div>
-                  <div class="hint" style="white-space:normal">Depois de concluído, o item volta sozinho: alguns dias depois, em dias da semana, num dia do mês ou do ano.</div>
+                  <div class="hint" style="white-space:normal">Depois de concluída, a tarefa volta sozinha: alguns dias depois, em dias da semana, num dia do mês ou do ano.</div>
                 </div>
                 <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} @change=${(e) => this._toggleRepeat(e)} aria-label="Repetir tarefas" /><span class="track"></span></label>
               </div>
@@ -174,7 +174,7 @@ export const SettingsScreen = (Base) => class extends Base {
                             <button class="icon-btn" style="color:var(--rv-muted)" aria-label="Parar de repetir" @click=${() => this._setRule(r.entity_id, { uid: r.uid, summary: r.match || r.summary, days: null })}>${icon("x")}</button>
                           </div>`;
                         })}</div>`
-                      : html`<div class="row"><div class="hint" style="white-space:normal">Nenhum item se repete. Abra um item e escolha em Repete.</div></div>`}
+                      : html`<div class="row"><div class="hint" style="white-space:normal">Nenhuma tarefa se repete. Abra uma tarefa e escolha em Repete.</div></div>`}
                   </div></div>`}
             </div>`;
   }
@@ -191,7 +191,7 @@ export const SettingsScreen = (Base) => class extends Base {
     const n = this._rules.length;
     this._openSheet("confirm", {
       title: turnOff ? "Desligar a repetição?" : "Apagar as repetições?",
-      text: `${plural(n, "item se repete", "itens se repetem")}. ${turnOff ? "Ao desligar, o ResolvIA apaga as repetições" : "O ResolvIA apaga as repetições"}. Os itens continuam nas listas, mas não voltam mais sozinhos depois de concluídos.`,
+      text: `${plural(n, "tarefa se repete", "tarefas se repetem")}. ${turnOff ? "Ao desligar, o ResolvIA apaga as repetições" : "O ResolvIA apaga as repetições"}. As tarefas continuam nas listas, mas não voltam mais sozinhas depois de concluídas.`,
       label: turnOff ? `Apagar e desligar` : `Apagar ${plural(n, "repetição", "repetições")}`,
       run: async () => {
         this._closeSheet();
@@ -231,7 +231,7 @@ export const SettingsScreen = (Base) => class extends Base {
             ${sw(this._app("show_done", false), "Mostrar os concluídos", (e) => this._saveAppPrefs({ show_done: e.target.checked }))}
           </div>
           <div class="row">
-            <div class="grow"><div class="label">${icon("notebook-pen", "lbl-ic")}Observações</div><div class="hint" style="white-space:normal">Cada item ganha um campo para os detalhes.</div></div>
+            <div class="grow"><div class="label">${icon("notebook-pen", "lbl-ic")}Observações</div><div class="hint" style="white-space:normal">Cada tarefa ganha um campo para os detalhes.</div></div>
             ${sw(this._notesOn(), "Observações", (e) => this._saveAppPrefs({ notes_off: e.target.checked ? null : true }))}
           </div>
           <div class="row">
@@ -268,7 +268,7 @@ export const SettingsScreen = (Base) => class extends Base {
     const other = this._antesOutro || (before && before !== 1 && before !== 3);
     const why = !people ? "" : !me && hasHA() ? "Sua conta não está ligada a uma pessoa no Home Assistant." : !me || !me.phone ? window.appsDoSite.casa().semCelular : "";
     return html`<div class="row">
-        <div class="grow"><div class="label">${icon("bell", "lbl-ic")}Avisar o que vence hoje</div><div class="hint" style="white-space:normal">Cada pessoa recebe no celular os itens das listas dela e das listas de todos.</div></div>
+        <div class="grow"><div class="label">${icon("bell", "lbl-ic")}Avisar o que vence hoje</div><div class="hint" style="white-space:normal">Cada pessoa recebe no celular as tarefas das listas dela e das listas de todos.</div></div>
         ${sw(on, "Avisar o que vence hoje", (e) => this._saveAppPrefs({ due_alert: e.target.checked ? true : null }))}
       </div>
       ${on

@@ -61,7 +61,7 @@ async def main():
         await pg.wait_for_timeout(1200)
         await sheet.locator(".btn.primary", has_text="Pronto").click()
         await wait_for(lambda: re.search(r"stt stt\.home_assistant_cloud \d+ format=wav; codec=pcm; sample_rate=16000; bit_rate=16; channel=1; language=pt-BR", fake_log()), "the audio goes to the speech-to-text of Home Assistant")
-        async def review(): return "Revisar itens" in await sheet.inner_text()
+        async def review(): return "Revisar a lista" in await sheet.inner_text()
         await wait_for(review, "the items to check")
         st = await sheet.inner_text()
         check("“Comprar pilhas, trocar a lâmpada da sala e ligar para o encanador”" in st, "what was heard is shown")

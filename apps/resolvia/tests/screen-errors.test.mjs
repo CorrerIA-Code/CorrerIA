@@ -139,12 +139,12 @@ describe("cada coisa com o seu nome, uma vez só", () => {
   });
   it("2.176.0 (RE-T24): embaixo do campo recusado, o que falta, e só nele", () => {
     const t = { _missing: "summary", _whatIsMissing: method("_whatIsMissing", { html, nothing }) };
-    assert.equal(textOf(t._whatIsMissing("summary", "Escreva o nome do item.")), "Escreva o nome do item.");
+    assert.equal(textOf(t._whatIsMissing("summary", "Escreva o nome da tarefa.")), "Escreva o nome da tarefa.");
     assert.equal(t._whatIsMissing("name", "Escreva o nome da lista."), nothing);
     t._missing = "";
-    assert.equal(t._whatIsMissing("summary", "Escreva o nome do item."), nothing);
-    for (const [field, sentence] of [["summary", "Escreva o nome do item."], ["name", "Escreva o nome da lista."]]) {
-      assert.ok(src.includes(`aria-describedby="falta-${field}"`) && src.includes(`\${this._whatIsMissing("${field}", "${sentence}")}`), field);
+    assert.equal(t._whatIsMissing("summary", "Escreva o nome da tarefa."), nothing);
+    for (const [field, sentence] of [["summary", 'taskOrItem(target, "Escreva o nome da tarefa.", "Escreva o nome do item.")'], ["name", '"Escreva o nome da lista."']]) {
+      assert.ok(src.includes(`aria-describedby="falta-${field}"`) && src.includes(`\${this._whatIsMissing("${field}", ${sentence})}`), field);
     }
   });
 });

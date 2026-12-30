@@ -9,9 +9,11 @@ newPage(); // o Lit procura o document quando carrega
 const { html } = await import("../frontend/vendor/lit-all.min.js");
 const { SearchMixin, fold, searchStyles, highlightSearch, HIGHLIGHT_MS } = await import("../frontend/src/shared/search.js");
 const { ICONS } = await import("../frontend/src/helpers/icons.js");
+const { NavigationMixin } = await import("../frontend/src/core/navigation.js");
 
 const Panel = SearchMixin(class {});
-const field = (p, k = "itens", ph = "Procurar item", ...rest) => p._searchField(k, ph, ...rest);
+const Settings = NavigationMixin(Panel);
+const field = (p, k = "itens", ph = "Procurar tarefa", ...rest) => p._searchField(k, ph, ...rest);
 const brands = (view) => draw(view).html;
 /** O handler de um evento do campo de busca. */
 const ofField = (view, event) => buttonsOf(view, event).find((c) => c.tag === "input").fn;
@@ -46,7 +48,7 @@ describe("busca: o campo", () => {
   it("«Procurar» dentro, o nome no aria-label; o X só com algo escrito; escrever guarda na chave", () => {
     const p = new Panel();
     let h = brands(field(p));
-    assert.match(h, /placeholder="Procurar" aria-label="Procurar item"/);
+    assert.match(h, /placeholder="Procurar" aria-label="Procurar tarefa"/);
     assert.match(h, /id="busca-itens" type="search"/);
     assert.doesNotMatch(h, /busca-x/, "vazio: sem o X");
     assert.doesNotMatch(h, /busca-linha/, "sem o que vai ao lado, só o campo");
@@ -152,6 +154,20 @@ describe("busca: os cartões das Configurações", () => {
     assert.equal(p._searchCards(root, "config"), true, "sem busca, todos voltam");
     assert.deepEqual([outside("tema"), outside("dados")], [false, false]);
     assert.equal(p._searchCards(pg.html("<div></div>"), "config"), false, "sem cartões");
+  });
+
+  it("quem procura por «item» acha o que a tela chama de tarefa, e o contrário não muda", () => {
+    const pg = newPage();
+    const root = pg.html(`<div><section class="panel" id="pontos">Cada tarefa pode valer pontos</section>
+      <section class="panel" id="compras">Um item da lista de compras</section><section class="panel" id="tema">Tema</section></div>`);
+    const seen = () => [...root.querySelectorAll(".panel")].filter((c) => !c.hasAttribute("data-busca-fora")).map((c) => c.id);
+    const p = new Settings();
+    for (const [asked, ids] of [["item", ["pontos", "compras"]], ["Itens", ["pontos"]], ["cada item", ["pontos"]], ["tarefa", ["pontos"]], ["itemizar", []]]) {
+      p._search = { config: asked };
+      assert.deepEqual([p._searchCards(root, "config"), seen()], [ids.length > 0, ids], asked);
+    }
+    p._search = {};
+    assert.deepEqual([p._searchCards(root, "config"), seen().length], [true, 3], "sem busca, todos");
   });
 
   it("o estilo esconde o que não casa e tira o X do próprio campo (o app desenha o dele)", () => {

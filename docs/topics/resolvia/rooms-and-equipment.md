@@ -7,7 +7,7 @@ Com o **InventarIA**, cada tarefa pode dizer em que cômodo é e de que equipame
 **Usar cômodos**:
 
 - Cada tarefa pode ter um cômodo ou vários. **Todos** marca tudo, e **Nenhum** limpa. Eles aparecem como etiquetas, na cor escolhida no InventarIA; com todos marcados, uma só: **Todos os cômodos**.
-- Ao ler uma mensagem, uma foto ou o Falar, a IA sugere o cômodo de cada item, e dá para trocar. O **Sugerir com IA** junta o que dá para fazer no mesmo lugar.
+- Ao ler uma mensagem, uma foto ou o Falar, a IA sugere o cômodo de cada tarefa, e dá para trocar. O **Sugerir com IA** junta o que dá para fazer no mesmo lugar.
 - O **CronologIA** mostra o cômodo das tarefas e pede o cômodo em **Novo › Tarefa**.
 
 **Usar equipamentos**:
@@ -17,8 +17,8 @@ Com o **InventarIA**, cada tarefa pode dizer em que cômodo é e de que equipame
 - Na lista, com um equipamento aparecem o cômodo e o equipamento. Com vários, uma etiqueta só: **Vários equipamentos** ou **Vários cômodos**. Abra a tarefa para ver quais são.
 - A IA e o CronologIA também usam o equipamento.
 
-**Usar bens**: para o que fica fora de casa (casa, terreno, carro), se o InventarIA usa **Bens**. O item pergunta primeiro onde: **Nenhum**, o de início; **Casa**, com os cômodos e os equipamentos dela; ou **Bens**, com os bens, sem cômodo para escolher. O Bens não aparece como um cômodo da lista nem no **Todos**. Ele liga também sozinho, sem os cômodos e os equipamentos.
+**Usar bens**: para o que fica fora de casa (casa, terreno, carro), se o InventarIA usa **Bens**. A tarefa pergunta primeiro onde: **Nenhum**, o de início; **Casa**, com os cômodos e os equipamentos dela; ou **Bens**, com os bens, sem cômodo para escolher. O Bens não aparece como um cômodo da lista nem no **Todos**. Ele liga também sozinho, sem os cômodos e os equipamentos.
 
-**No InventarIA**, a ficha de cada item mostra as tarefas abertas ligadas a ele. **Nova tarefa** abre a janela **Novo item** daqui, já com o item escolhido; antes, abra o ResolvIA uma vez. Tocar numa tarefa abre o **Editar item** dela, e o ✓ ao lado conclui sem sair do InventarIA.
+**No InventarIA**, a ficha de cada item mostra as tarefas abertas ligadas a ele. **Nova tarefa** abre a janela **Nova tarefa** daqui, já com o item escolhido; antes, abra o ResolvIA uma vez. Tocar numa tarefa abre o **Editar tarefa** dela, e o ✓ ao lado conclui sem sair do InventarIA.
 
 O ResolvIA só lê os cômodos e os itens, sem mudar nada lá. Os de cada tarefa ficam guardados pelo nome dela e entram no exportar e no backup.

@@ -2,7 +2,7 @@
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
 import { POINT_PICKS } from "./points.js";
-import { F, has, colorVars, clip, quickDates, shortDate, numberOnly, keyOf, isDone } from "../helpers/util.js";
+import { F, has, colorVars, clip, quickDates, shortDate, numberOnly, keyOf, isDone, countOf } from "../helpers/util.js";
 import { icon, quickIc, DEFAULT_TIME } from "../core/keys.js";
 
 export const SelectionMixin = (Base) => class extends Base {
@@ -104,12 +104,12 @@ export const SelectionMixin = (Base) => class extends Base {
     const targets = this._L.filter((t) => t.id !== l.id && has(t.features, F.CREATE) && !t.unavailable && !t.hidden);
     return html`
       <div class="sheet-head">
-        <h3 class="display">${icon("arrow-right-left", "sh-ic")}Mover ${n} ${n === 1 ? "item" : "itens"} para</h3>
+        <h3 class="display">${icon("arrow-right-left", "sh-ic")}Mover ${countOf(l, n)} para</h3>
         <button class="icon-btn" tabindex="-1" @click=${() => this._requestClose()} aria-label="Fechar">${icon("x")}</button>
       </div>
       ${targets.length
         ? html`<div class="field"><div class="chip-row grid">${targets.map((t) => html`<button class="pick list" style=${colorVars(t.color, this._dark)} @click=${() => this._moveSelected(t.id)}><span class="dot"></span><span>${t.name}</span></button>`)}</div></div>`
-        : html`<p class="page-sub">Nenhuma outra lista aceita itens novos.</p>`}
+        : html`<p class="page-sub">Nenhuma outra lista deixa adicionar.</p>`}
     `;
   }
 
@@ -174,7 +174,7 @@ export const SelectionMixin = (Base) => class extends Base {
     if (!n) return;
     const allLists = new Set(rows.map(({ l }) => l.id)).size;
     this._openSheet("confirm", {
-      title: n === 1 ? `Apagar “${clip(rows[0].i.summary, 28)}”?` : `Apagar ${n} itens?`,
+      title: n === 1 ? `Apagar “${clip(rows[0].i.summary, 28)}”?` : `Apagar ${countOf(rows.map((r) => r.l), n)}?`,
       text: `${n === 1 ? "Sai" : "Saem"} da${allLists > 1 ? "s listas" : " lista"}, com a repetição. Depois, o Desfazer põe de volta.`,
       label: "Apagar",
       run: () => this._deleteSel(rows),
@@ -228,7 +228,7 @@ export const SelectionMixin = (Base) => class extends Base {
     const eqItems = assetsId ? this._equipItems().filter((i) => (i.roomId === assetsId) === (where === "bens")) : this._equipItems();
     return html`
       <div class="sheet-head">
-        <h3 class="display">${icon("pencil", "sh-ic")}Alterar ${n} ${n === 1 ? "item" : "itens"}</h3>
+        <h3 class="display">${icon("pencil", "sh-ic")}Alterar ${countOf(rows.map((r) => r.l), n)}</h3>
         <button class="icon-btn" tabindex="-1" @click=${() => this._requestClose()} aria-label="Fechar">${icon("x")}</button>
       </div>
       ${canDate

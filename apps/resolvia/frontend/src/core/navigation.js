@@ -3,6 +3,7 @@ import { swipeStart, swipeEnd, slideIn } from "../shared/swipe.js";
 import { chatFresh } from "../shared/chat.js";
 import { IN_MORE } from "./keys.js";
 import { NavigationBase } from "../shared/navigation.js";
+import { fold, hasAll } from "../shared/search.js";
 
 export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   /** No ResolvIA quem tira uma entrada não espera o Voltar chegar. */
@@ -131,6 +132,18 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     this._go(path, view !== "home" && view !== "list");
   }
 
+  /** Quem procura por «item» acha também os cartões que dizem «tarefa». */
+  _searchCards(root, k) {
+    let someOne = super._searchCards(root, k);
+    const asked = fold(this._search && this._search[k]).replace(/\bite(?:m|ns)\b/g, "tarefa");
+    for (const c of root.querySelectorAll(".panel[data-busca-fora]")) {
+      if (!hasAll(c.textContent, asked)) continue;
+      c.removeAttribute("data-busca-fora");
+      someOne = true;
+    }
+    return someOne;
+  }
+
   /** A busca nas Configurações esconde os cartões que não casam (e diz quando nenhum casou). */
   _searchConfig() {
     const root = this.renderRoot && this.renderRoot.querySelector(".config-page .config-tudo");
@@ -234,7 +247,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     }
   }
 
-  /** As fotos e a câmera do Novo item: o Ler com IA abre por cima dele (o Voltar volta); fora dele, o de sempre. */
+  /** As fotos e a câmera da Nova tarefa: o Ler com IA abre por cima dele (o Voltar volta); fora dele, o de sempre. */
   _importFromHere(swap = false) {
     const f = this._form;
     if (this._sheet === "item" && f && f.mode === "add") return this._openImport(f.target, "pick", true, swap);

@@ -37,7 +37,7 @@ async def main():
             await wait_for(has, f"o aviso: {text}")
         async def data(): await open_more(a, "Dados"); await A.wait_for_timeout(400)
 
-        # 1. Apagados: vazio; depois o evento apagado no Calendário, e o Trazer de volta
+        # 1. Apagados: vazio; depois o compromisso apagado no Calendário, e o Trazer de volta
         await data()
         await a.locator("#apagados .btn", has_text="Ver apagados").click(); await A.wait_for_timeout(500)
         check("Nada apagado nos últimos 30 dias." in await sheet.inner_text(), "Apagados, sem nenhum")
@@ -48,14 +48,14 @@ async def main():
         await sheet.locator(".btn.danger[aria-label='Apagar']").click(); await A.wait_for_timeout(300)
         await sheet.locator(".sheet-actions .btn.danger", has_text="Apagar").click()
         await wait_for(lambda: days(P, "Jantar") == [], "apagado no Home Assistant")
-        await notice("Evento apagado")
+        await notice("Compromisso apagado")
         check(await a.locator(".toast button", has_text="Desfazer").count() == 1, "o aviso com o Desfazer")
         await data()
         await a.locator("#apagados .btn", has_text="Ver apagados").click()
         async def one(): return await rows.count() == 1
         await wait_for(one, "Apagados: uma linha")
         t = " ".join((await rows.first.inner_text()).split())
-        check(t == f"Jantar com amigos Evento · {br(1)} às 20:00 · apagado em {br(0)} Trazer de volta", f"o nome, o que era e quando saiu ({t!r})")
+        check(t == f"Jantar com amigos Compromisso · {br(1)} às 20:00 · apagado em {br(0)} Trazer de volta", f"o nome, o que era e quando saiu ({t!r})")
         await A.screenshot(path=f"{SP}/shots/crapag-390.png")
         await rows.first.locator(".btn", has_text="Trazer de volta").click()
         await notice("De volta no calendário Pessoal")

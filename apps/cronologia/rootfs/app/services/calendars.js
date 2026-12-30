@@ -102,7 +102,7 @@ export async function fetchEvents(entityId, start, end) {
   const url = `${HA_REST}/calendars/${entityId}?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
   // away (it restarts, no answer in 30 s): the person reads it in plain words, and what happened goes to the log
   const outside = (reason) => {
-    log.warn(`Home Assistant: os eventos de ${entityId} não vieram (${reason})`);
+    log.warn(`Home Assistant: os compromissos de ${entityId} não vieram (${reason})`);
     return coded("ha_error", HA_DOWN);
   };
   let res;
@@ -154,7 +154,7 @@ export async function createEvent(entityId, ev, { pedido: request, de_novo: once
  */
 export async function changeEvent(type, entityId, uid, ev, { recurrence_id: recurrenceId, recurrence_range: recurrenceRange, para: to, outro: other, antes: before, avisar: notify, sair: leave, folha: sheet } = {}) {
   if (!isCal(entityId) || (to && !isCal(to))) throw coded("invalid_format", "Não é um calendário");
-  if (typeof uid !== "string" || !uid) throw coded("invalid_format", "Evento sem identificador");
+  if (typeof uid !== "string" || !uid) throw coded("invalid_format", "Compromisso sem identificador");
   const event = type === "calendar/event/update" ? cleanEvent(ev) : null;
   const raw = before && !Number.isNaN(Date.parse(before.start)) ? before : null;
   if (event && parseKind(event.description)) home.startedHere();

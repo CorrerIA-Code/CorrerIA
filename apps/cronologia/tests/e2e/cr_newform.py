@@ -1,4 +1,4 @@
-# CronologIA: Novo › Evento choices (calendário padrão, Hoje/Amanhã/Outra data, duration chips, ends after midnight, Dia todo until a date, Repete, Enter, Cancelar) and a Home Assistant without a calendar that takes events, or without any calendar.
+# CronologIA: Novo › Compromisso choices (calendário padrão, Hoje/Amanhã/Outra data, duration chips, ends after midnight, Dia todo until a date, Repete, Enter, Cancelar) and a Home Assistant without a calendar that takes events, or without any calendar.
 import os, sys, asyncio, datetime, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
@@ -55,7 +55,7 @@ async def main():
         check(await value(field_of(sheet, "Termina")) == "16:00", "a new start keeps the 2 hours")
         await sheet.locator(".btn.primary", has_text="Adicionar").click()
         await wait_for(lambda: [(e["start"], e["end"]) for e in evs("Reunião de alinhamento")] == [(T(1, 14), T(1, 16))], "created tomorrow 14:00–16:00 in Trabalho")
-        check("Evento criado em Trabalho" in await a.locator(".toast").inner_text() and await a.locator(".toast button", has_text="Ver").count() == 1, "toast with Ver")
+        check("Compromisso criado em Trabalho" in await a.locator(".toast").inner_text() and await a.locator(".toast button", has_text="Ver").count() == 1, "toast with Ver")
         # ends after midnight
         await a.locator(".tab.fab").click(); await A.wait_for_timeout(500)
         await sheet.locator(".ev-title-input").fill("Plantão")
@@ -137,7 +137,7 @@ async def main():
         sheet = a.locator(".sheet")
         await a.locator(".tab.fab").click(); await A.wait_for_timeout(500)
         st_ = await sheet.inner_text()
-        check(await sheet.locator("h3").first.inner_text() == "Nenhum calendário aceita eventos" and "Calendário local" in st_ and "Google Agenda" in st_ and "Feriados" in st_, "Novo: no calendar takes events, and the ones to add")
+        check(await sheet.locator("h3").first.inner_text() == "Nenhum calendário aceita compromissos" and "Calendário local" in st_ and "Google Agenda" in st_ and "Feriados" in st_, "Novo: no calendar takes events, and the ones to add")
         await A.screenshot(path=f"{SP}/shots/crnf-nocal.png")
         await sheet.locator(".row", has_text="Outlook / Microsoft 365").click(); await A.wait_for_timeout(400)
         check(await sheet.locator("h3").first.inner_text() == "Outlook no Home Assistant" and "MS365 Calendar (HACS)" in await sheet.inner_text(), "Outlook: how to bring it")

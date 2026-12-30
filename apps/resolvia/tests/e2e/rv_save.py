@@ -36,7 +36,7 @@ async def main():
         errs = []
         async def phone(w=390, h=844, color="dark"):
             ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, color_scheme=color, has_touch=w < 1000, timezone_id=TZ)
-            await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+            await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
             ctx.set_default_timeout(9000)
             pg = await ctx.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -107,7 +107,7 @@ async def main():
         await sheet.locator(".sheet-actions .btn.danger").click(); await ana.wait_for_timeout(800)
         check(not await has(names, ana, "Teste sem rede"), "Ana deletes it")
         await beto.locator(".sheet .sheet-actions .btn.primary").click(); await beto.wait_for_timeout(700)
-        check((await la.inner_text()).strip() == "Esse item foi apagado em outro aparelho. O que você escreveu está aqui.", f"Beto hears it was deleted ({await la.inner_text()})")
+        check((await la.inner_text()).strip() == "Essa tarefa foi apagada em outro aparelho. O que você escreveu está aqui.", f"Beto hears it was deleted ({await la.inner_text()})")
         buttons = await beto.locator(".sheet .sheet-actions .btn").all_inner_texts()
         check([x.strip() for x in buttons] == ["Adicionar de novo"], f"the button is Adicionar de novo ({buttons})")
         await beto.screenshot(path=f"{SP}/shots/rvs-apagado-390-claro.png")

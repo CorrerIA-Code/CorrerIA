@@ -17,7 +17,7 @@
 <td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/casa.png" alt="Rotinas"><br><sub>Rotinas</sub></td>
 <td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/mes.png" alt="Mês"><br><sub>Mês</sub></td>
 <td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/3dias.png" alt="3 dias"><br><sub>3 dias</sub></td>
-<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/importar.png" alt="Eventos por mensagem"><br><sub>Eventos por mensagem</sub></td>
+<td width="25%" align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/importar.png" alt="Compromissos por mensagem"><br><sub>Compromissos por mensagem</sub></td>
 </tr>
 </table>
 
@@ -33,7 +33,7 @@
 <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/star.svg" width="22" align="left" alt=""> <b>Recompensas</b><br>Pontos para quem faz, com prêmios e deméritos.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/scan-text.svg" width="22" align="left" alt=""> <b>Eventos sem digitar</b><br>De mensagens, fotos, fala e arquivos .ics.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/scan-text.svg" width="22" align="left" alt=""> <b>Compromissos sem digitar</b><br>De mensagens, fotos, fala e arquivos .ics.</td>
 <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/receipt.svg" width="22" align="left" alt=""> <b>Contas a pagar</b><br>As do GerencIA, com o <b>Paguei</b> na agenda.</td>
 </tr>
 <tr>

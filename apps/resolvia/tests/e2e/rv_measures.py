@@ -96,7 +96,7 @@ async def main():
         b = await p.chromium.launch()
         errs = []
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="light", has_touch=True, timezone_id=TZ)
-        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         ctx.set_default_timeout(9000)
         await ctx.add_init_script("try{for(const k of ['incluir','agrupar','lista-agrupar','listas-agrupar'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
         pg = await ctx.new_page()
@@ -143,7 +143,7 @@ async def main():
             await go("/lista/todo.casa"); await a.evaluate("(el) => el._startSelect(el._list('todo.casa'))"); await pg.wait_for_timeout(300)
             for k in range(2): await a.locator(".item.selecting:not(.locked)").nth(k).click(); await pg.wait_for_timeout(120)
             await a.locator(".sel-bar .btn", has_text=which).click()
-        DIALOGS = [("Novo item", new_item), ("Editar item", edit), ("Ler com IA", read), ("Personalizar", item_list), ("Alterar", lambda: brand("Alterar")), ("Mover", lambda: brand("Mover"))]
+        DIALOGS = [("Nova tarefa", new_item), ("Editar tarefa", edit), ("Ler com IA", read), ("Personalizar", item_list), ("Alterar", lambda: brand("Alterar")), ("Mover", lambda: brand("Mover"))]
         OPENS = "(el) => { for (const h of el.renderRoot.querySelectorAll('.sheet .field.dobravel > .flabel[aria-expanded=false]')) h.click(); }"
         for name, opens in DIALOGS:
             await size(390); await opens(); await pg.wait_for_timeout(500); await a.evaluate(OPENS); await pg.wait_for_timeout(250)
@@ -160,7 +160,7 @@ async def main():
         # ---- RE-T28: one title per field, the five buttons alike, the icon beside the text
         await new_item(); await pg.wait_for_timeout(500)
         tits = [" ".join(t.split()) for t in await sheet.locator(".field > .flabel").all_inner_texts()]
-        check(tits[:5] == ["Item", "Lista", "Prazo", "Fotos e mensagens", "Anexos"], f"Novo item: the Item, the Lista and the Prazo, then the fields of Mais detalhes ({tits[:4]})")
+        check(tits[:5] == ["Tarefa", "Lista", "Prazo", "Fotos e mensagens", "Anexos"], f"Nova tarefa: the Tarefa, the Lista and the Prazo, then the fields of Mais detalhes ({tits[:4]})")
         BUTTONS = "(s) => [...s.querySelectorAll('.imp-acts .pick, .photo-acts .pick')].map((b) => { const i = b.querySelector('svg').getBoundingClientRect(), t = b.querySelector('span').getBoundingClientRect(), c = getComputedStyle(b); return [b.innerText.replace(/\\s+/g, ' ').trim(), Math.round(b.getBoundingClientRect().height), c.borderTopStyle, i.right <= t.left && Math.abs(i.top + i.height / 2 - t.top - t.height / 2) < 2]; })"
         for w in (320, 390, 1000):
             await size(w); bs = await sheet.evaluate(BUTTONS)
@@ -168,7 +168,7 @@ async def main():
         await closes()
         await edit(); await pg.wait_for_timeout(500)
         tits = [" ".join(t.split()) for t in await sheet.locator(".field > .flabel").all_inner_texts()]
-        check(tits[:2] == ["Item", "Anexos"], f"Editar item: the same Anexos ({tits[:3]})"); await closes()
+        check(tits[:2] == ["Tarefa", "Anexos"], f"Editar tarefa: the same Anexos ({tits[:3]})"); await closes()
 
         # ---- RE-T19: the Resumo of the Gráficos and the Uso da IA, whole on a small phone
         await go("/graficos")
@@ -238,7 +238,7 @@ async def main():
         await go("/minhas-listas"); ops = [t.strip() for t in await a.locator(".agrupar-seg button").all_inner_texts()]
         check(ops == ["De onde vem", "Nenhum"], f"Catálogo: Agrupar por De onde vem ({ops})")
 
-        # ---- RE-T26: what a finger touches: 44 px. The circle and the handle of an item, and Revisar itens: 6 px above
+        # ---- RE-T26: what a finger touches: 44 px. The circle and the handle of an item, and Revisar a lista: 6 px above
         # or below a tag still opens its list, and the keyboard does not come (the text of the item is right above)
         TARGET = """async (el, s) => { const e = el.renderRoot.querySelector(s); e.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
           const anda = (dx, dy) => { let k = 0; for (; k < 60; k++) { const h = el.renderRoot.elementFromPoint(x + dx * (k + 1), y + dy * (k + 1)); if (h !== e && !e.contains(h)) break; } return k; };
@@ -253,12 +253,12 @@ async def main():
         for w in (320, 390, 1280):
             await size(w); await revise()
             for sel in (".imp-row .check", ".imp-row .icon-btn.mini"):
-                x = await a.evaluate(TARGET, sel); check(min(x) >= 43, f"Revisar itens {w} px, {sel}: 44 px for the finger ({x})")
+                x = await a.evaluate(TARGET, sel); check(min(x) >= 43, f"Revisar a lista {w} px, {sel}: 44 px for the finger ({x})")
             for sel, name in ((".imp-dest", "Lista de Comprar o presente da Ana"), (".imp-dest.imp-room", "Cômodo de Comprar o presente da Ana")):
                 bx = await sheet.locator(sel).first.bounding_box()
                 for where, y in (("above", bx["y"] - 6), ("below", bx["y"] + bx["height"] + 1)):
                     await pg.mouse.click(bx["x"] + bx["width"] / 2, y); await pg.wait_for_timeout(350); r = await a.evaluate(DID_OPEN)
-                    check(r == [name, False], f"Revisar itens {w} px: a touch just {where} the tag opens its list, without the keyboard ({r})")
+                    check(r == [name, False], f"Revisar a lista {w} px: a touch just {where} the tag opens its list, without the keyboard ({r})")
                     await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
             await closes()
 

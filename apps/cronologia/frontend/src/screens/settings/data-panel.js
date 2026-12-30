@@ -24,7 +24,7 @@ const REASON = {
   dia_a_mais: (x) => `${x.eventos === 1 ? "Ficou" : "Ficaram"} a mais: ${whichOnes(x)}. Apague no Calendário.`,
 };
 export const why = (x) => (REASON[x.motivo] || REASON.sem_resposta)(x);
-const howMany = (x) => (/^dia_/.test(x.motivo) ? plural(x.eventos, "dia", "dias") : plural(x.eventos, "evento", "eventos"));
+const howMany = (x) => (/^dia_/.test(x.motivo) ? plural(x.eventos, "dia", "dias") : plural(x.eventos, "compromisso", "compromissos"));
 const p2 = (n) => String(n).padStart(2, "0");
 export const day = (d) => `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}`;
 /** Quando é um evento: «todo dia às 08:00», «toda semana (ter) às 19:00 até 5/1/2027» ou «24/12/2026 às 15:00». */
@@ -53,26 +53,26 @@ export const DataMixin = (Base) =>
       if (this._noConnection && this._noConnection()) {
         ev.preventDefault();
         this._showToast(`Sem conexão com ${this._noConnection()}. Tente de novo.`);
-      } else this._showToast(fmt === "banco" ? "Preparando o banco…" : "Juntando os eventos de todos os calendários…");
+      } else this._showToast(fmt === "banco" ? "Preparando o banco…" : "Juntando os compromissos de todos os calendários…");
     }
 
     _dataTexts() {
       return {
         exportar: [
-          ["sheet", "Eventos (CSV)", "Abre no Excel e no Google Planilhas, com um evento por linha.", ["csv", "Baixar CSV"]],
-          ["calendar", "Agenda (.ics)", "Os eventos dos calendários que você escolher, para abrir no Google Agenda, no Outlook ou no iPhone.", ["", html`<button class="btn outline sm" @click=${() => this._openExport()}>${icon("calendar")}Escolher</button>`]],
+          ["sheet", "Compromissos (CSV)", "Abre no Excel e no Google Planilhas, com um compromisso por linha.", ["csv", "Baixar CSV"]],
+          ["calendar", "Agenda (.ics)", "Os compromissos dos calendários que você escolher, para abrir no Google Agenda, no Outlook ou no iPhone.", ["", html`<button class="btn outline sm" @click=${() => this._openExport()}>${icon("calendar")}Escolher</button>`]],
           ["braces", "Dados completos (JSON)", "As configurações, os remédios, rotinas, contas e manutenções, as marcações e os pontos, para backup ou para outro sistema.", ["json", "Baixar JSON"]],
-          ["archive", "Tudo (ZIP)", "Os dados do CronologIA, os eventos de cada calendário em .ics e as planilhas de eventos e pontos num arquivo só. As chaves das Integrações não vão junto.", ["zip", "Baixar ZIP"]],
+          ["archive", "Tudo (ZIP)", "Os dados do CronologIA, os compromissos de cada calendário em .ics e as planilhas de compromissos e pontos num arquivo só. As chaves das Integrações não vão junto.", ["zip", "Baixar ZIP"]],
         ],
         apagados: "Os itens apagados ficam aqui por 30 dias.",
         mais: html`${this._copiesCard()}${this._tablesCard()}`,
         importar: {
           id: "importar",
-          lead: "Um .zip ou .json exportado pelo CronologIA, ou um .ics com eventos, como um convite ou outra agenda.",
+          lead: "Um .zip ou .json exportado pelo CronologIA, ou um .ics com compromissos, como um convite ou outra agenda.",
           botoes: html`<button class="btn outline sm" @click=${() => this._pickDataImport()}>${icon("upload")}Escolher arquivo</button>
             <button class="btn outline sm" ?disabled=${!this._writable().length} @click=${() => this._openImport("ics")}>${icon("calendar-plus")}Escolher .ics</button>`,
         },
-        onde: { lead: "Os eventos ficam nos calendários. Os backups do Home Assistant guardam as configurações do CronologIA." },
+        onde: { lead: "Os compromissos ficam nos calendários. Os backups do Home Assistant guardam as configurações do CronologIA." },
         zerar: "Apaga os remédios, rotinas, contas e manutenções do CronologIA nos calendários ligados aqui, as marcações e o placar. As configurações ficam. Antes, o CronologIA guarda uma cópia em Versões anteriores.",
         arquivo: ".zip,.json,application/zip,application/json",
       };
@@ -103,7 +103,7 @@ export const DataMixin = (Base) =>
     }
 
     _whatItHas(v) {
-      return `${plural(v.calendars, "agenda", "agendas")} · ${plural(v.points, "ponto", "pontos")}${v.events ? ` · ${plural(v.events, "evento", "eventos")}` : ""} · ${WHY[v.reason] || "automática"}`;
+      return `${plural(v.calendars, "agenda", "agendas")} · ${plural(v.points, "ponto", "pontos")}${v.events ? ` · ${plural(v.events, "compromisso", "compromissos")}` : ""} · ${WHY[v.reason] || "automática"}`;
     }
 
     /** Marca a janela aberta e devolve se ela ainda é a que está aberta: a pessoa pode fechar e abrir outra enquanto o app espera. */
@@ -118,7 +118,7 @@ export const DataMixin = (Base) =>
      * se algo não voltou (ou não saiu), o que foi e o que fazer. conta: quantos eventos mudaram; onde: de onde vieram. Fechada no meio, o fim não
      * mexe na janela que a pessoa abriu: o que faltou espera ela fechar.
      */
-    async _swapData(calls, { andando: walking, pronto: isReady, titulo: title, falha: failure = "", arquivo: file = false, onde: where = "", conta: account = (n) => `${plural(n, "evento voltou", "eventos voltaram")} aos calendários` }) {
+    async _swapData(calls, { andando: walking, pronto: isReady, titulo: title, falha: failure = "", arquivo: file = false, onde: where = "", conta: account = (n) => `${plural(n, "compromisso voltou", "compromissos voltaram")} aos calendários` }) {
       const opened = this._ofThisWindow({ andando: walking });
       let n;
       try {
@@ -207,7 +207,7 @@ export const DataMixin = (Base) =>
       if (!file) return;
       this._openSheet("confirm", {
         title: "Importar arquivo?",
-        text: `As configurações, as pessoas, o placar e as marcações passam a ser os de “${clip(file.name, 40)}”. Os remédios, rotinas, contas e manutenções que faltarem voltam aos calendários. Os outros eventos não mudam. Antes, o CronologIA guarda uma cópia do que existe hoje em Versões anteriores.`,
+        text: `As configurações, as pessoas, o placar e as marcações passam a ser os de “${clip(file.name, 40)}”. Os remédios, rotinas, contas e manutenções que faltarem voltam aos calendários. Os outros compromissos não mudam. Antes, o CronologIA guarda uma cópia do que existe hoje em Versões anteriores.`,
         label: "Importar",
         run: () => this._swapData(() => this.api.importData(file), { andando: "Importando…", pronto: "Dados importados", titulo: "Nem tudo voltou", falha: "Não consegui importar.", arquivo: true, onde: "No arquivo" }),
       });
@@ -216,7 +216,7 @@ export const DataMixin = (Base) =>
     _confirmRestoreBackup(b) {
       this._openSheet("confirm", {
         title: "Restaurar este backup?",
-        text: `Os dados do CronologIA passam a ser os do backup de ${this._dateTime(b.date)}. Os remédios, rotinas, contas e manutenções que faltarem voltam aos calendários. Os outros eventos não mudam. Antes, o CronologIA guarda uma cópia do que existe hoje.`,
+        text: `Os dados do CronologIA passam a ser os do backup de ${this._dateTime(b.date)}. Os remédios, rotinas, contas e manutenções que faltarem voltam aos calendários. Os outros compromissos não mudam. Antes, o CronologIA guarda uma cópia do que existe hoje.`,
         label: "Restaurar",
         run: () => this._swapData(() => this.api.restoreBackup(b.name), { andando: "Restaurando…", pronto: "Backup restaurado", titulo: "Nem tudo voltou", arquivo: true, onde: "No backup" }),
       });
@@ -229,17 +229,17 @@ export const DataMixin = (Base) =>
     _confirmReset() {
       this._openSheet("confirm", {
         title: "Começar do zero?",
-        text: "Apaga tudo, menos as configurações: os remédios, rotinas, contas e manutenções do CronologIA nos calendários ligados aqui, as marcações e o placar. Os outros compromissos ficam. Antes, o CronologIA guarda uma cópia em Versões anteriores; restaurar traz os eventos de volta.",
+        text: "Apaga tudo, menos as configurações: os remédios, rotinas, contas e manutenções do CronologIA nos calendários ligados aqui, as marcações e o placar. Os outros compromissos ficam. Antes, o CronologIA guarda uma cópia em Versões anteriores; restaurar traz os compromissos de volta.",
         label: "Apagar tudo",
         danger: true,
-        run: () => this._swapData(() => this.api.resetData(), { andando: "Apagando…", pronto: "Pronto: começou do zero", titulo: "Nem tudo saiu", falha: "Não consegui apagar.", conta: (n) => `${plural(n, "evento saiu", "eventos saíram")} dos calendários` }),
+        run: () => this._swapData(() => this.api.resetData(), { andando: "Apagando…", pronto: "Pronto: começou do zero", titulo: "Nem tudo saiu", falha: "Não consegui apagar.", conta: (n) => `${plural(n, "compromisso saiu", "compromissos saíram")} dos calendários` }),
       });
     }
 
     _confirmRestoreVersion(v) {
       this._openSheet("confirm", {
         title: "Restaurar esta versão?",
-        text: `Os dados do CronologIA voltam a ser os de ${this._dateTime(v.when)}.${v.events ? ` ${plural(v.events, "evento volta", "eventos voltam")} aos calendários.` : ""} Antes, o CronologIA guarda uma cópia do que existe hoje.`,
+        text: `Os dados do CronologIA voltam a ser os de ${this._dateTime(v.when)}.${v.events ? ` ${plural(v.events, "compromisso volta", "compromissos voltam")} aos calendários.` : ""} Antes, o CronologIA guarda uma cópia do que existe hoje.`,
         label: "Restaurar",
         run: () => this._swapData(() => this.api.restoreVersion(v.name), { andando: "Restaurando…", pronto: "Versão restaurada", titulo: "Nem tudo voltou", onde: "Na versão" }),
       });

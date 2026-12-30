@@ -66,7 +66,7 @@ async def main():
         m = re.search(r"stt stt\.home_assistant_cloud (\d+)", fake_log())
         check(m and int(m.group(1)) > 16000 * 2 * 1.5, f"about the seconds recorded ({m and m.group(1)} bytes)")
         await wait_for(lambda: "fake AI call" in fake_log(), "the text goes to the AI")
-        async def review(): return "Revisar eventos" in await sheet.inner_text()
+        async def review(): return "Revisar compromissos" in await sheet.inner_text()
         await wait_for(review, "the events to check")
         st = await sheet.inner_text()
         check("“Dentista quinta às 15 horas na Clínica Sorriso”" in st, "what was heard is shown")
@@ -86,7 +86,7 @@ async def main():
         # Buscar on Agora
         await a.locator(".tab", has_text="Agora").click(); await A.wait_for_timeout(600)
         hs = a.locator("form.home-search input")
-        check(await hs.count() == 1 and await hs.get_attribute("placeholder") == "Procurar" and await hs.get_attribute("aria-label") == "Procurar nos eventos", "Agora: Procurar nos eventos (1.146.0: only Procurar inside)")
+        check(await hs.count() == 1 and await hs.get_attribute("placeholder") == "Procurar" and await hs.get_attribute("aria-label") == "Procurar nos compromissos", "Agora: Procurar nos compromissos (1.146.0: only Procurar inside)")
         await hs.click(); await A.keyboard.type("Pil"); await A.wait_for_timeout(700)
         check(await a.locator("input[data-q='buscar']").count() == 1, "typing opens the search of the Calendário (Lista)")
         await A.keyboard.type("ates"); await A.wait_for_timeout(500)

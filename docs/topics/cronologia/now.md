@@ -5,8 +5,8 @@
 A tela de hoje: os próximos dias ficam no **Calendário**. De cima para baixo:
 
 - **Remédios de hoje** e **Contas a pagar**, quando há.
-- O evento que está acontecendo, com quanto falta para terminar, ou o próximo de hoje (**A seguir**). Vários no mesmo horário aparecem todos.
-- Os eventos do dia todo e a lista de hoje.
+- O compromisso que está acontecendo, com quanto falta para terminar, ou o próximo de hoje (**A seguir**). Vários no mesmo horário aparecem todos.
+- Os compromissos do dia todo e a lista de hoje.
 - A folha do **MemorIA** que vale agora, com a integração ligada.
 - A **Rotina da casa**, com quantas já foram feitas num anel, e a **Manutenção** que está vencendo. As feitas ficam recolhidas em **Concluídas (n)**.
 - As **Tarefas** do ResolvIA.

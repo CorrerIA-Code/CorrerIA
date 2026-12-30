@@ -168,7 +168,7 @@ describe("2.165.2 Gráficos › Ordem dos cartões (o botão no fim da aba, a ja
   });
   it("a chave na janela chama o Mostrar do cartão", () => {
     const p = new Panel(LISTS());
-    fire(p._renderChartsSheet(), "Mostrar Idade dos itens pendentes", "change", { target: { checked: false } });
+    fire(p._renderChartsSheet(), "Mostrar Há quanto tempo estão pendentes", "change", { target: { checked: false } });
     assert.deepEqual(p.prefs.at(-1), { charts_hidden: ["idades"] });
   });
   it("soltar um cartão no lugar de outro guarda a ordem inteira", () => {

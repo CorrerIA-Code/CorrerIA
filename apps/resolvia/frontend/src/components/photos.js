@@ -1,4 +1,4 @@
-// Fotos numa tarefa. No Novo item e no Editar item, Tirar foto (a câmera do celular) e Escolher fotos (a galeria): até 6 por tarefa. A tela diminui
+// Fotos numa tarefa. Na Nova tarefa e no Editar tarefa, Tirar foto (a câmera do celular) e Escolher fotos (a galeria): até 6 por tarefa. A tela diminui
 // cada foto (1600 px, JPEG) antes de mandar; o servidor guarda o arquivo em /data/fotos e, como os pontos e o cômodo, lembra de qual tarefa é pelo
 // nome dela. Na lista, a tarefa mostra quantas fotos tem; um toque na foto abre ela grande. Mixed into <resolvia-panel>. O campo Fotos virou Anexos:
 // as fotos e os PDFs (um boleto, uma guia, um orçamento, um manual, uma nota fiscal), no mesmo lugar e no mesmo limite de 6. O PDF vai como está
@@ -6,7 +6,7 @@
 // nome e o prazo e a pessoa usa um por um; e Mandar ao Gemini Notebook (só com o CorrerIA conectado a ele), com como foi o envio.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { didNotSave, failedMsg, why } from "../helpers/util.js";
+import { didNotSave, failedMsg, why, taskOrItem } from "../helpers/util.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
 import { loadInto, renamedFrom, saveTask } from "../core/load.js";
 
@@ -124,7 +124,7 @@ export const PhotosMixin = (Base) =>
       const f = this._form;
       if (!f || !files.length) return;
       const room = MAX_PHOTOS - clean(f.photos).length;
-      if (room <= 0) return this._showToast(`No máximo ${MAX_PHOTOS} anexos por item`);
+      if (room <= 0) return this._showToast(taskOrItem(this._list(f.target), `No máximo ${MAX_PHOTOS} anexos por tarefa`, `No máximo ${MAX_PHOTOS} anexos por item`));
       const api = this.hass && this.hass.resolvia;
       // Só no formulário de onde partiram (também com outra janela por cima): com outro item aberto no meio do envio, a foto ia para ele
       const src = f.fotosDe || (this._fotosDe = (this._fotosDe || 0) + 1);
@@ -148,7 +148,7 @@ export const PhotosMixin = (Base) =>
         }
         change((x) => ({ photosBusy: Math.max(0, (x.photosBusy || 1) - 1) }));
       }
-      if (files.length > room) this._showToast(`No máximo ${MAX_PHOTOS} anexos por item`);
+      if (files.length > room) this._showToast(taskOrItem(this._list(f.target), `No máximo ${MAX_PHOTOS} anexos por tarefa`, `No máximo ${MAX_PHOTOS} anexos por item`));
     }
 
     /**
@@ -297,7 +297,7 @@ export const PhotosMixin = (Base) =>
         </div>
         ${f.anexoApagar === file
           ? html`<div class="anexo-confirma" role="alert">
-              <span>Apagar ${name}? ${saved ? "O anexo sai do item agora." : "O anexo ainda não foi salvo."}</span>
+              <span>Apagar ${name}? ${saved ? taskOrItem(this._list(f.target), "O anexo sai da tarefa agora.", "O anexo sai do item agora.") : "O anexo ainda não foi salvo."}</span>
               <button class="btn outline sm" @click=${() => this._setForm({ anexoApagar: null })}>${icon("x")}Cancelar</button>
               <button class="btn danger sm" @click=${() => this._deleteAttachment(file)}>${icon("trash")}Apagar</button>
             </div>`
@@ -305,7 +305,7 @@ export const PhotosMixin = (Base) =>
         ${sug
           ? html`<div class="anexo-sug">
               <span class="anexo-sug-t">${icon("sparkles")}Sugestões da IA</span>
-              ${sug.titulo ? html`<div class="anexo-sug-l"><span>Item: <b>${sug.titulo}</b></span><button class="btn outline sm" @click=${() => this._useSuggestion("titulo")} aria-label="Usar o item sugerido">${icon("check")}Usar</button></div>` : nothing}
+              ${sug.titulo ? html`<div class="anexo-sug-l"><span>${taskOrItem(this._list(f.target), "Tarefa", "Item")}: <b>${sug.titulo}</b></span><button class="btn outline sm" @click=${() => this._useSuggestion("titulo")} aria-label="Usar o nome sugerido">${icon("check")}Usar</button></div>` : nothing}
               ${sug.prazo ? html`<div class="anexo-sug-l"><span>Prazo: <b>${brDate(sug.prazo)}</b></span><button class="btn outline sm" @click=${() => this._useSuggestion("prazo")} aria-label="Usar o prazo sugerido">${icon("check")}Usar</button></div>` : nothing}
               <button class="text-btn" @click=${() => this._setForm({ anexoSug: null })}>${icon("x")}Fechar</button>
             </div>`
@@ -406,7 +406,7 @@ export const PhotosMixin = (Base) =>
         close();
       };
       return html`<div class="photo-view" role="dialog" aria-modal="true" aria-label="Foto" tabindex="-1" @click=${close} @keydown=${keyName}>
-        ${this._fotoNao ? html`<p class="photo-falta" role="status">${this._fotoNao}</p>` : html`<img src=${this._photoUrl(file)} alt="Foto do item" decoding="async" fetchpriority="high" @error=${() => this._photoDidNotOpen(file)} />`}
+        ${this._fotoNao ? html`<p class="photo-falta" role="status">${this._fotoNao}</p>` : html`<img src=${this._photoUrl(file)} alt="Foto anexada" decoding="async" fetchpriority="high" @error=${() => this._photoDidNotOpen(file)} />`}
         <button class="icon-btn photo-close" @click=${close} aria-label="Fechar">${icon("x")}</button>
       </div>`;
     }

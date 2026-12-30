@@ -13,12 +13,12 @@ Baixa um `.zip` com o que o CorrerIA guarda: as configurações, as suas chaves 
 
 Não vão a Memória da IA, que é de todos os módulos, nem a ronda que está no meio, nem o login do Gemini Notebook, da Conta do Google e da Conta do Outlook: entre de novo. Também não vão o token do Telegram e quem conversa por ele, nem a chave e o CPF do Rastreio de encomendas; a lista das encomendas vai.
 ###### Só: ResolvIA
-- **Planilha (CSV)**: uma linha por item, com lista, situação, prazo, notas, repetição e pontos. Abre direto no Excel.
+- **Planilha (CSV)**: uma linha para cada tarefa ou item, com lista, situação, prazo, notas, repetição e pontos. Abre direto no Excel.
 - **Dados completos (JSON)**: o mesmo conteúdo do `resolvia.json` do ZIP.
-- **Tudo (ZIP)**: `resolvia.json`, com todas as listas e itens (prazo, notas, concluídos), as configurações, desde quando cada item está na lista e o histórico dos **Gráficos**; `resolvia.csv`; uma pasta `listas`, com um arquivo de texto por lista (marcado `[x]` quando concluído); e um `README.txt`.
+- **Tudo (ZIP)**: `resolvia.json`, com todas as listas e o que há nelas (prazo, notas, concluídos), as configurações, desde quando cada coisa está na lista e o histórico dos **Gráficos**; `resolvia.csv`; uma pasta `listas`, com um arquivo de texto por lista (marcado `[x]` quando concluído); e um `README.txt`.
 ###### Só: CronologIA
-- **Tudo (ZIP)**: os dados do {{nome}} (`cronologia.json`), os eventos de cada calendário em .ics (do último ano aos próximos 13 meses) e, para o Excel, `eventos.csv` e `pontos.csv`.
-- **Eventos (CSV)** e **Dados completos (JSON)**.
+- **Tudo (ZIP)**: os dados do {{nome}} (`cronologia.json`), os compromissos de cada calendário em .ics (do último ano aos próximos 13 meses) e, para o Excel, `eventos.csv` e `pontos.csv`.
+- **Compromissos (CSV)** e **Dados completos (JSON)**.
 - **Agenda (.ics)**: escolha os calendários e o período. Em **Outro**, o **De** e o **Até**, até 2 anos por vez.
 
 O ZIP e o JSON levam também os remédios, as rotinas, as contas e as manutenções dos calendários, para voltarem num Restaurar ou num Importar. No .ics, o que se repete vai uma vez só, com a repetição, os dias apagados e os dias mudados.
@@ -93,11 +93,11 @@ Dá também para pedir na Conversa: «faz um backup do CorrerIA».
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/apagados.webp" width="260" alt="Os Apagados"></p>
 
 ###### Só: ResolvIA
-Os itens apagados pelo {{nome}} ficam guardados por 30 dias (os 300 mais novos). **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe o item na lista dele com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. O que foi apagado fora do {{nome}} e os concluídos que o **Limpar** tira não entram.
+O que você apaga pelo {{nome}} fica guardado por 30 dias (os 300 mais novos). **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe de novo na lista, com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. O que foi apagado fora do {{nome}} e os concluídos que o **Limpar** tira não entram.
 ###### Só: CronologIA
 Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo {{nome}} nos últimos 30 dias, na tela, no **Selecionar** ou pelo CorrerIA, com o nome, o que era e o dia. **Trazer de volta** cria de novo no mesmo calendário, com a repetição, a hora, quem faz, os pontos, as observações, os dias que tinham saído, os anexos e o que já estava marcado.
 
-- Uma série volta com o último ano e com o que vem pela frente. O dia que você apagou de uma série volta como um evento só daquele dia.
+- Uma série volta com o último ano e com o que vem pela frente. O dia que você apagou de uma série volta como um compromisso só daquele dia.
 - Se o calendário não existe mais, escolha outro.
 - O que foi apagado fora do {{nome}} (no Google, no próprio Home Assistant) não aparece.
 - A lista não vai no Exportar nem no backup.
@@ -119,19 +119,19 @@ Em **Mais › Configurações › Dados › Apagados**: os itens, os bens, os co
 Escolha um `.zip` ou `.json` exportado pelo ResolvIA, até 500 MB. O arquivo de outro programa é recusado, sem mudar nada.
 
 - As configurações do {{nome}} (nomes, cores, ícones, listas ocultas, repetições, pontos, cômodos, equipamentos e quem faz) passam a ser as do arquivo. O histórico dos **Gráficos** também, até o dia do arquivo; dali em diante, vale o que já estava aqui.
-- Os itens **pendentes** que não estiverem nas listas voltam, com prazo, observações e o tempo que já estavam na lista. O {{nome}} compara o nome e o prazo e conta quantos há de cada, para não duplicar. Os concluídos ficam só no arquivo.
+- O que está **pendente** no arquivo e não está nas listas volta, com prazo, observações e o tempo que já estava na lista. O {{nome}} compara o nome e o prazo e conta quantos há de cada, para não duplicar. O que já foi concluído fica só no arquivo.
 - As listas são encontradas pelo nome. A que não existir aparece no aviso («Lista não encontrada»): crie a lista e importe de novo.
-- A lista que não aceita itens novos, ou só aceita prazo sem horário, recebe o que for possível.
+- A lista que não deixa adicionar, ou só aceita prazo sem horário, recebe o que for possível.
 ###### Só: CronologIA
 **Escolher arquivo** traz os dados do {{nome}} de um `.zip` ou `.json` do CronologIA: nome e cor das agendas, preferências, pessoas e avisos, placar e marcações. Ele cria de novo, nos calendários, os remédios, as rotinas, as contas e as manutenções que faltarem. Um arquivo quebrado ou de outro módulo é recusado antes de mexer nos dados.
 
-- O que já está no calendário não se repete, e os outros eventos não mudam.
+- O que já está no calendário não se repete, e os outros compromissos não mudam.
 - O que mudou de dia ou de horário depois do backup fica como está. A tela mostra os dois horários, e o **Adicionar** põe também o do backup.
 - Num calendário do Google, o que mudou de nome há mais de 30 dias pode voltar também com o nome de antes.
 - Se algum não voltar, a tela diz qual e por quê. São até 2.000 de cada vez em cada calendário: fazer de novo traz o resto.
-- Um backup muito antigo pode trazer só os dados do {{nome}}, sem esses eventos.
+- Um backup muito antigo pode trazer só os dados do {{nome}}, sem esses compromissos.
 
-**Escolher .ics** traz os eventos de um .ics (um convite, outra agenda). O que já está no calendário vem desmarcado.
+**Escolher .ics** traz os compromissos de um .ics (um convite, outra agenda). O que já está no calendário vem desmarcado.
 ###### Só: MemorIA
 - Um `.zip` ou `.json` do MemorIA, até 500 MB, troca tudo o que existe hoje: os blocos (com de quem é cada um e os arquivados), as categorias, as folhas e os períodos do dia. A IA escolhida e o CorrerIA continuam os daqui. Um arquivo maior: copie o `.zip` para `share/memoria` e use **Ver backups**.
 - Arquivos `.txt` e `.md`, um ou vários de uma vez, entram ao lado do que já existe. Cada arquivo vira um bloco novo, com o nome do título `#` ou do arquivo, e cada título `##`, uma folha. A janela mostra os blocos e as folhas antes. O arquivo de texto que o {{nome}} exporta volta com a categoria, de quem é, os horários e a data de cada folha.
@@ -156,7 +156,7 @@ O {{nome}} guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de i
 Antes de limpar a lista, o {{nome}} também guarda uma cópia.
 ###### Só: ResolvIA
 
-Restaurar volta as configurações e as repetições; os itens das listas não mudam.
+Restaurar volta as configurações e as repetições; o que está nas listas não muda.
 ###### Só: CronologIA
 
 A cópia de antes guarda também os anexos. Sem espaço no disco para ela, o {{nome}} avisa e não muda nada.
@@ -198,13 +198,13 @@ As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.
 ###### Só: ResolvIA
 As tarefas continuam nas listas do Home Assistant. O que o {{nome}} guarda fica num banco SQLite, o `/data/resolvia.db`, que entra no backup do Home Assistant: o nome, a cor e o ícone de cada lista, as configurações, as repetições, o que o {{nome}} guarda de cada tarefa (os pontos, os cômodos, os equipamentos, quem faz e desde quando ela está na lista), os Apagados, o histórico dos Gráficos e o Uso da IA. Os anexos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
 ###### Só: CronologIA
-Os eventos ficam nos próprios calendários (no Home Assistant, no Google, no Outlook…). O que o {{nome}} guarda fica num banco SQLite, o `/data/cronologia.db`, que entra no backup do Home Assistant:
+Os compromissos ficam nos próprios calendários (no Home Assistant, no Google, no Outlook…). O que o {{nome}} guarda fica num banco SQLite, o `/data/cronologia.db`, que entra no backup do Home Assistant:
 
 - o nome, a cor e a visibilidade de cada calendário, e as preferências, com as pessoas e pets e quem recebe os avisos de cada um;
 - as marcações de **Tomei, Paguei e Feito** dos últimos 120 dias, os avisos já enviados, quanto resta de cada remédio e de quem é a vez nas rotinas de revezar;
 - o placar (os pontos do último ano, os prêmios e o histórico), os **Apagados**, o histórico dos **Gráficos**, os voos e o Uso da IA.
 
-O histórico das manutenções fica no próprio evento. O modo do calendário (mês, semana…) é de cada aparelho. Os anexos (`/data/anexos` e, os dos Apagados, `/data/apagados`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram no backup.
+O histórico das manutenções fica no próprio compromisso. O modo do calendário (mês, semana…) é de cada aparelho. Os anexos (`/data/anexos` e, os dos Apagados, `/data/apagados`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram no backup.
 ###### Só: MemorIA
 Os blocos, as folhas, as configurações, os apagados, as versões de cada folha, o histórico dos Gráficos e o Uso da IA ficam num banco SQLite, o `/data/memoria.db`, que entra no backup do Home Assistant. As fotos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
 
@@ -239,7 +239,7 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
   - O placar: `v_pontos`, `v_extrato` e `v_placares`.
   - A família e a saúde: `v_pessoas`, `v_vacinas`, `v_documentos`, `v_medidas`, `v_remedios_em_casa`, `v_sobre_os_remedios` e `v_malas`.
   - O resto: `v_carros`, `v_carros_km`, `v_contagens`, `v_preparativos`, `v_voos`, `v_uso_ia` e `v_uso_ia_pedidos`.
-  - Os eventos ficam nos calendários: para uma planilha deles, use **Eventos (CSV)**. Na `v_marcacoes`, o nome aparece quando o {{nome}} o guarda junto (o que valeu pontos, o que mudou de dia e o remédio com a conta de quantos restam).
+  - Os compromissos ficam nos calendários: para uma planilha deles, use **Compromissos (CSV)**. Na `v_marcacoes`, o nome aparece quando o {{nome}} o guarda junto (o que valeu pontos, o que mudou de dia e o remédio com a conta de quantos restam).
 ###### Só: MemorIA
   - As visões: `v_blocos`, `v_folhas`, `v_categorias`, `v_marcas_do_agora`, `v_apagados`, `v_folhas_apagadas`, `v_folhas_antes`, `v_escritas`, `v_usados_no_agora`, `v_itens_de_marcar`, `v_uso_ia` e `v_uso_ia_pedidos`. Os blocos **Só eu vejo** das outras pessoas e a senha do **Wi-Fi da visita** não vão.
 ###### Só: GerencIA
@@ -272,14 +272,14 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 - **Saem** as conversas, as rondas (as feitas, as que você pulou e as que você criou), as páginas vigiadas, os assuntos acompanhados, as rádios favoritas e o Uso da IA. A Conta do Google sai, com as listas escolhidas; as planilhas continuam no seu Drive. Os E-mails do governo desligam. O Rastreio de encomendas desliga e perde a lista, a chave e o CPF. No site, as agendas e as listas do Google e do Outlook saem daqui e continuam lá.
 - **Ficam** as configurações (o WhatsApp, os números, o Telegram, a aparência), as IAs conectadas e a Memória da IA.
 ###### Só: ResolvIA
-- **Saem** os itens das listas ligadas aqui, no Home Assistant, e o que o {{nome}} guarda deles (repetições, pontos, cômodos, equipamentos e quem faz), os **Apagados** e o histórico dos **Gráficos**.
-- **Ficam** os nomes, as cores, os ícones e as opções, as listas deixadas de fora, as rotinas que o CronologIA põe nas listas e os itens das listas que não deixam o {{nome}} apagar e devolver (a janela diz quais são).
+- **Sai** tudo o que está nas listas ligadas aqui, no Home Assistant, e o que o {{nome}} guarda (repetições, pontos, cômodos, equipamentos e quem faz), os **Apagados** e o histórico dos **Gráficos**.
+- **Ficam** os nomes, as cores, os ícones e as opções, as listas deixadas de fora, as rotinas que o CronologIA põe nas listas e o que está nas listas que não deixam o {{nome}} apagar e devolver (a janela diz quais são).
 - Restaurar a cópia põe de volta os pendentes.
 ###### Só: CronologIA
 - Precisa do Home Assistant no ar.
 - **Saem** o que o {{nome}} pôs nos calendários ligados aqui (as rotinas, os remédios, as contas e as manutenções, a série toda), as marcações de **Tomei, Paguei e Feito**, o placar (pontos, prêmios, histórico e extrato) e os **Apagados**.
 - **Ficam** os compromissos que você criou fora do {{nome}}, mesmo nesses calendários, os calendários escondidos e os que não deixam o {{nome}} apagar, as pessoas, os deméritos e as preferências.
-- Restaurar a cópia cria esses eventos de novo; os que já estão lá não se repetem. Se um calendário não deixar apagar algum, a tela diz qual ficou.
+- Restaurar a cópia cria esses compromissos de novo; os que já estão lá não se repetem. Se um calendário não deixar apagar algum, a tela diz qual ficou.
 ###### Só: MemorIA
 - **Saem** os blocos e as folhas. **Ficam** as categorias, os horários e as configurações.
 ###### Só: GerencIA

@@ -12,8 +12,8 @@ export const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 
 export const KIND_UI = {
-  "": { label: "Evento", icon: "calendar" },
-  evento: { label: "Evento", icon: "calendar", verb: "Feito", done: "feito" },
+  "": { label: "Compromisso", icon: "calendar" },
+  evento: { label: "Compromisso", icon: "calendar", verb: "Feito", done: "feito" },
   tarefa: { label: "Tarefa", icon: "list-checks", verb: "Concluir", done: "concluída" },
   remedio: { label: "Remédio", icon: "pill", verb: "Tomei", done: "tomado" },
   conta: { label: "Conta", icon: "receipt", verb: "Paguei", done: "paga" },

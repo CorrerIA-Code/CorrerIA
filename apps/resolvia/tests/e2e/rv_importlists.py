@@ -46,8 +46,8 @@ async def main():
         a = pg.locator("resolvia-panel"); sheet = a.locator(".sheet")
         await a.evaluate("(el) => el._openImport('todo.casa', 'text')"); await pg.wait_for_timeout(500)
         await sheet.locator("textarea").fill("Arrumar pia vazando, comprar leite e trocar a lâmpada da sala")
-        await sheet.locator(".btn.primary", has_text="Separar itens").click()
-        async def review(): return "Revisar itens" in await sheet.inner_text()
+        await sheet.locator(".btn.primary", has_text="Separar tarefas").click()
+        async def review(): return "Revisar a lista" in await sheet.inner_text()
         await wait_for(review, "the items to check")
         await pg.wait_for_timeout(300)
         async def rows():
@@ -69,7 +69,7 @@ async def main():
         r = await rows()
         check(all(d == "Casa" for _, d in r), f"Todos em Casa: all of them in Casa ({r})")
         # A lista já está marcada logo acima (Todos em): o botão diz só quantos
-        check((await btn.inner_text()).strip() == "Adicionar 3 itens", f"button: how many ({await btn.inner_text()!r})")
+        check((await btn.inner_text()).strip() == "Adicionar 3 tarefas", f"button: how many ({await btn.inner_text()!r})")
         check(await sheet.locator(".chip-row.grid .pick.on").count() == 1, "the Casa chip is on")
         # one by one
         sel = sheet.locator(".imp-row select")
@@ -94,7 +94,7 @@ async def main():
         await pg.screenshot(path=f"{SP}/shots/rvl-mixed.png")
         await btn.click(); await pg.wait_for_timeout(1500)
         toast = await a.locator(".toast").inner_text() if await a.locator(".toast").count() else ""
-        check("3 itens adicionados em 3 listas" in toast, f"toast ({toast!r})")
+        check("3 adicionados em 3 listas" in toast, f"toast ({toast!r})")
         items = await a.evaluate("(el) => Object.fromEntries(['todo.casa','todo.notas_da_assistente_shopping_list','todo.notas_da_assistente_to_do_list'].map((id) => [id, (el._items.get(id) || []).map((i) => i.summary)]))")
         print("ITEMS:", items)
         check(any("pia" in t for t in items["todo.casa"]), "Arrumar pia in Casa")
@@ -104,7 +104,7 @@ async def main():
         # a single writable list: no picker under the items
         await a.evaluate("(el) => el._openImport('todo.casa', 'text')"); await pg.wait_for_timeout(400)
         await sheet.locator("textarea").fill("ovos, pão")
-        await sheet.locator(".btn.primary", has_text="Separar itens").click()
+        await sheet.locator(".btn.primary", has_text="Separar tarefas").click()
         await wait_for(review, "review again")
         r = await rows(); print("ROWS:", r)
         check(any("Shopping" in d for t, d in r if "ovos" in t.lower()), "ovos to the shopping list")

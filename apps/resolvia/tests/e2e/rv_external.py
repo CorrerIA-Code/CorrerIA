@@ -40,7 +40,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="dark")
-        await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         # Na primeira vez, no celular, os Filtros e o Agrupar por começam fechados: aqui, abertos
         await pg.add_init_script("try{for(const k of ['incluir','agrupar','lista-agrupar','listas-agrupar'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
         pg.set_default_timeout(8000)
@@ -112,16 +112,16 @@ async def main():
             return before, after, heads
         before, after, heads = await ext_switch()
         check(heads[:4] == ["Prazos", "Exibição", "No Agora", "Quem faz"], f"Opções: Quem faz after No Agora ({heads})")
-        check(before == after == "Quem faz cada item: vocês ou alguém de fora.", f"Serviços externos: the same sentence on and off ({before} / {after})")
+        check(before == after == "Quem faz cada tarefa: vocês ou alguém de fora.", f"Serviços externos: the same sentence on and off ({before} / {after})")
         await wait_for(lambda: stored()["prefs"]["app"].get("ext_off") is True, "off: saved")
         await a.evaluate("(el) => el._go('/lista/todo.casa')"); await pg.wait_for_timeout(700)
         gate = lambda: a.locator(".page .item", has_text="Consertar o portão").first
         check(await gate().count() == 1 and await gate().locator(".tag.ext").count() == 0, "off: no tag on the task")
         await a.evaluate("(el) => el._openAdd('todo.casa')"); await pg.wait_for_timeout(400)
-        check(await sheet.locator(".flabel:text-is('Quem faz')").count() == 0, "off: no Quem faz in Novo item")
+        check(await sheet.locator(".flabel:text-is('Quem faz')").count() == 0, "off: no Quem faz in Nova tarefa")
         await sheet.locator(".icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(300)
         await gate().locator(".it-body").click(); await pg.wait_for_timeout(500)
-        check(await sheet.locator(".flabel:text-is('Quem faz')").count() == 0, "off: no Quem faz in Editar item")
+        check(await sheet.locator(".flabel:text-is('Quem faz')").count() == 0, "off: no Quem faz in Editar tarefa")
         await sheet.locator("textarea").first.fill("Consertar o portão da frente")
         await sheet.locator(".btn.primary").last.click(); await pg.wait_for_timeout(1200)
         await wait_for(lambda: stored().get("ext", {}).get("todo.casa", {}).get("consertar o portao da frente") is True and "consertar o portao" not in stored()["ext"]["todo.casa"], "off: renamed, the task keeps what was kept")
@@ -132,7 +132,7 @@ async def main():
         await a.evaluate("(el) => el._go('/graficos')"); await pg.wait_for_timeout(500)
         check(await a.locator("#g-quem").count() == 0 and await a.locator("#g-listas").count() == 1, "off: no Quem faz in Gráficos")
         before, after, heads = await ext_switch()
-        check(after == "Quem faz cada item: vocês ou alguém de fora.", "back on")
+        check(after == "Quem faz cada tarefa: vocês ou alguém de fora.", "back on")
         await wait_for(lambda: "ext_off" not in stored()["prefs"]["app"], "on: saved")
         await a.evaluate("(el) => el._go('/lista/todo.casa')"); await pg.wait_for_timeout(700)
         tag = a.locator(".page .item", has_text="Consertar o portão da frente").first.locator(".tag.ext")

@@ -120,7 +120,7 @@ async def main():
         check(await op.locator("input[type=checkbox]").first.is_checked() and await a.evaluate("(e) => e._form.alto === true"), "Tocar no silencioso turned on")
         await op.scroll_into_view_if_needed(); await A.screenshot(path=f"{SP}/shots/crav7-remedio.png")
         # narrow and wide
-        await sheet.locator(".model", has_text="Evento").click(); await A.wait_for_timeout(300)
+        await sheet.locator(".model", has_text="Compromisso").click(); await A.wait_for_timeout(300)
         for w in (320, 1280):
             await A.set_viewport_size({"width": w, "height": 844}); await A.wait_for_timeout(300)
             check(await a.evaluate("(e) => { const s = e.renderRoot.querySelector('.sheet'); return s.scrollWidth <= s.clientWidth + 1; }"), f"{w}px: nothing past the width")

@@ -8,7 +8,7 @@ livres (pode rodar junto com os testes visuais), e põe listas, prazos, repetiç
 equipamentos e serviços externos de exemplo. Celular 390x844 em 2x (PNG 780x1688), tema escuro, a cor
 vermelha fixa (sem a Cor do dia), usuária "Ana", relógio parado às 10h de hoje.
 
-Telas: inicio.png (Minhas listas), lista.png (a lista Casa), item.png (Editar item), importar.png
+Telas: inicio.png (Minhas listas), lista.png (a lista Casa), item.png (Editar tarefa), importar.png
 (a revisão de uma mensagem lida pela IA) e agora.png (o Agora). Com --todas, também graficos.png e conversa.png.
 """
 import json
@@ -295,7 +295,7 @@ def main():
             paste.click()
             pg.wait_for_timeout(500)
             sheet.locator("textarea").fill(MESSAGE)
-            sheet.locator(".btn.primary", has_text="Separar itens").click()
+            sheet.locator(".btn.primary", has_text="Separar tarefas").click()
             sheet.locator(".imp-row").first.wait_for()
             shot("importar.png", 900)
             close_sheet()

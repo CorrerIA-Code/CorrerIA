@@ -6,7 +6,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 
 const HOME = "calendar.casa";
-const FAMILY = "calendar.familia"; // sem mudar evento: o app cria o novo e apaga o de antes (outro uid)
+const FAMILY = "calendar.familia"; // sem mudar compromisso: o app cria o novo e apaga o de antes (outro uid)
 const ORDER = ["Davi", "Aurora"];
 describe("CR-R02: revezar", () => {
   let stack;

@@ -173,7 +173,7 @@ async def main():
         await pg.locator(".sheet .btn.primary", has_text="Importar").click()
         await pg.wait_for_timeout(1500)
         toast = await pg.locator(".toast span").inner_text()
-        check("2 itens voltaram para as listas" in toast and "1 repetição" in toast, f"import toast ({toast})")
+        check("2 voltaram para as listas" in toast and "1 repetição" in toast, f"import toast ({toast})")
         home = (await items("todo.casa"))["items"]
         summ = [i["summary"] for i in home]
         check(summ.count("Passar pano na casa") == 1 and summ.count("Pagar conta de luz") == 1, "missing items are back, once")

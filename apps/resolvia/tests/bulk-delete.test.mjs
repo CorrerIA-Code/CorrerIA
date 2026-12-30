@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 import "./_lit.mjs";
-import { F, has, plural, clip, parseDue } from "../frontend/src/helpers/util.js";
+import { F, has, plural, clip, parseDue, countOf } from "../frontend/src/helpers/util.js";
 import { SaveMixin } from "../frontend/src/core/save.js"; // O apagar e o Desfazer moram aqui
 
 const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
@@ -17,9 +17,9 @@ function method(subscription) {
   assert.ok(i > 0, subscription);
   const body = src.slice(src.indexOf("{", i) + 1, src.indexOf("\n  }\n", i));
   const args = subscription.slice(subscription.indexOf("(") + 1, subscription.lastIndexOf(")")).split(",").map((a) => a.trim()).filter(Boolean);
-  const f = new Function("F", "has", "plural", "clip", "parseDue", "keyOf", ...args, body);
+  const f = new Function("F", "has", "plural", "clip", "parseDue", "keyOf", "countOf", ...args, body);
   return function (...a) {
-    return f.call(this, F, has, plural, clip, parseDue, keyOf, ...a);
+    return f.call(this, F, has, plural, clip, parseDue, keyOf, countOf, ...a);
   };
 }
 
@@ -65,7 +65,7 @@ describe("2.154.0: o Apagar do Selecionar", () => {
     method("_confirmDeleteSel()").call(t);
     const [, name, f] = t.feito[0];
     assert.equal(name, "confirm");
-    assert.equal(f.title, "Apagar 2 itens?");
+    assert.equal(f.title, "Apagar 2 tarefas?");
     assert.equal(f.label, "Apagar");
     assert.equal(f.text, "Saem da lista, com a repetição. Depois, o Desfazer põe de volta.");
     // um só: o nome dele
@@ -87,7 +87,7 @@ describe("2.154.0: o Apagar do Selecionar", () => {
     assert.deepEqual(t.feito.filter((x) => x[0] === "remove_item"), [["remove_item", ["a", "b"], "todo.casa"], ["remove_item", ["d"], "todo.depois"]]);
     assert.deepEqual(t.listas, { "todo.casa": ["c"], "todo.depois": [] }, "somem da tela já");
     assert.deepEqual(t.feito.filter((x) => x[0] === "regra"), [["regra", "todo.casa", "a", null]]);
-    assert.equal(t.toast.texto, "3 itens apagados");
+    assert.equal(t.toast.texto, "3 tarefas apagadas");
     assert.equal(t.toast.acao.label, "Desfazer");
     await t.toast.acao.run();
     assert.deepEqual(t.feito.filter((x) => x[0] === "volta"), [["volta", "todo.casa", "Regar a horta", "2026-12-20"], ["volta", "todo.casa", "Lavar o carro", null]], "a lista Depois não aceita item novo");

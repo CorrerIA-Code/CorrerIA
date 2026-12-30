@@ -15,7 +15,7 @@ const in3Years = () => {
 };
 const extinguisher = (h) => (h.latest.maint || []).find((m) => m.summary === "Trocar extintor");
 
-for (const [name, fakeEnv] of [["um calendário que deixa mudar eventos", {}], ["um calendário como o do Google (apaga e cria)", { FAKE_NO_UPDATE: HOME }]]) {
+for (const [name, fakeEnv] of [["um calendário que deixa mudar compromissos", {}], ["um calendário como o do Google (apaga e cria)", { FAKE_NO_UPDATE: HOME }]]) {
   describe(`1.221.0: a manutenção de 3 em 3 anos, em ${name}`, () => {
     let stack;
     let c;

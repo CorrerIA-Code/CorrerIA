@@ -49,7 +49,7 @@ async def main():
         await A.goto("http://127.0.0.1:8099/"); await A.wait_for_timeout(1500)
         a = A.locator("cronologia-app")
         sheet = a.locator(".sheet")
-        # Novo › Evento, off by default
+        # Novo › Compromisso, off by default
         await a.locator(".tab.fab").click(); await A.wait_for_timeout(400)
         labels = [t.strip() for t in await sheet.locator(".flabel").all_inner_texts()]
         check("Local" not in labels and "Observações" not in labels, f"off by default: no Local or Observações ({labels})")

@@ -80,7 +80,7 @@ export const bringData = (raw, reason, what, readAttachment) =>
     const n = files.entrar();
     if (n) log.info(`Anexos: ${n} ${n === 1 ? "arquivo voltou" : "arquivos voltaram"} do backup`);
     cameBackList(v);
-    if (cals.length) log.info(`Dados do CronologIA trocados: ${v.voltaram} eventos de volta aos calendários, ${v.haviam} já estavam lá, ${v.parecidos.length} em outro dia ou horário`);
+    if (cals.length) log.info(`Dados do CronologIA trocados: ${v.voltaram} compromissos de volta aos calendários, ${v.haviam} já estavam lá, ${v.parecidos.length} em outro dia ou horário`);
     return { ...counts(), events: v.voltaram, haviam: v.haviam, faltou: v.faltou, parecidos: v.parecidos, traz_eventos: Array.isArray(raw.events) };
   });
 
@@ -88,7 +88,7 @@ export const bringData = (raw, reason, what, readAttachment) =>
 export const putAlso = (events) =>
   replaceData(async () => {
     const cals = fileEvents({ events });
-    if (!cals.length) throw coded("invalid_format", "Evento inválido");
+    if (!cals.length) throw coded("invalid_format", "Compromisso inválido");
     await isConnected();
     const v = await restoreEvents(cals, house(), { todos: true });
     store.seguir(v.trocas);
@@ -161,7 +161,7 @@ export const startFromScratch = () =>
     }
     historyLog.zerar(); // Os Gráficos também começam do zero
     home.trocas.apagados.zerar();
-    log.info(`Começar do zero: ${deleted} eventos apagados de ${cals.length} calendários`);
+    log.info(`Começar do zero: ${deleted} compromissos apagados de ${cals.length} calendários`);
     mirror.schedule(0);
     return { ...counts(), events: deleted, ficou: stayed };
   });

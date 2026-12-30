@@ -1,4 +1,4 @@
-// frontend/src/components/photos.js, as fotos na tarefa: os botões Tirar foto e Escolher fotos do campo (e da linha do Novo item),
+// frontend/src/components/photos.js, as fotos na tarefa: os botões Tirar foto e Escolher fotos do campo (e da linha da Nova tarefa),
 // as que estão sendo enviadas, o servidor que responde sem as fotos ou recusa sem motivo, o seletor sem nada escolhido e
 // a câmera sem fotos (fora o frontend-photos.test.mjs).
 import "./_lit.mjs";
@@ -18,7 +18,7 @@ const dashboard = (answers = {}) => {
 };
 
 describe("fotos: os botões do campo", () => {
-  it("Tirar foto abre a câmera do app; sem ela, o seletor com a câmera; Escolher arquivo, o seletor (no campo e na linha do Novo item)", () => {
+  it("Tirar foto abre a câmera do app; sem ela, o seletor com a câmera; Escolher arquivo, o seletor (no campo e na linha da Nova tarefa)", () => {
     for (const inline of [false, true]) {
       const p = dashboard();
       const done = [];

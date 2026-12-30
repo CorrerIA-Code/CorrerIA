@@ -230,7 +230,7 @@ describe("1.151.0: ?novo=<tipo>&janela=1, only the window of the type, inside th
     }
     let { app, cr } = await build({ tipo: "evento" });
     assert.equal(app._sheet, "form");
-    assert.equal(app._form.kind, undefined, "the Evento of the Tipo");
+    assert.equal(app._form.kind, undefined, "the Compromisso of the Tipo");
     app._setForm({ title: "Dentista da Ana" });
     await app._saveForm();
     assert.deepEqual(cr.novos().at(-1), { novo: "salvo", tipo: "evento", nome: "Dentista da Ana" });
@@ -292,7 +292,7 @@ describe("1.151.0: ?novo=<tipo>&janela=1, only the window of the type, inside th
     assert.equal(cr.novos().length, 1);
   });
 
-  it("a window opened from it (the Trazer eventos of the Compromisso) goes back to it by the X, with no entry; then «fechou»", async () => {
+  it("a window opened from it (the Trazer compromissos of the Compromisso) goes back to it by the X, with no entry; then «fechou»", async () => {
     const { app, hist, cr } = await build({ tipo: "evento" });
     await app._importFromHere();
     assert.equal(app._sheet, "import");

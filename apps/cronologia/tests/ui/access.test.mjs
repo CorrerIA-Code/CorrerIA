@@ -67,7 +67,7 @@ describe("um app que a pessoa não abre", () => {
 });
 
 describe("/evento/<id>", () => {
-  /** O primeiro evento da casa de mentira que passa em vale. */
+  /** O primeiro compromisso da casa de mentira que passa em vale. */
   const one = async (app, isValid) => {
     for (const cal of app._cals()) {
       const { events } = await app.api.listEvents(cal.id, new Date(Date.now() - 3 * 864e5).toISOString(), new Date(Date.now() + 20 * 864e5).toISOString());
@@ -107,6 +107,6 @@ describe("/evento/<id>", () => {
       throw new Error("sem resposta");
     };
     await app._eventOpens(`${cal}|u1|2026-12-30`);
-    assert.deepEqual(notices, ["Este evento não existe mais.", "Este evento não existe mais.", "Não consegui abrir o evento. Tente de novo."]);
+    assert.deepEqual(notices, ["Este compromisso não existe mais.", "Este compromisso não existe mais.", "Não consegui abrir o compromisso. Tente de novo."]);
   });
 });

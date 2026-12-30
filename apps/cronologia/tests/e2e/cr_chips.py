@@ -56,7 +56,7 @@ async def main():
         await pg.screenshot(path=f"{SP}/shots/crch-avisos.png")
         # Novo: an event, then each model
         await a.locator(".tab.fab").click(); await pg.wait_for_timeout(700)
-        await uniform(a, ".sheet", "Adicionar evento")
+        await uniform(a, ".sheet", "Adicionar compromisso")
         await pg.screenshot(path=f"{SP}/shots/crch-novo.png", full_page=True)
         for m in ("Remédio", "Rotina", "Manutenção", "Conta"):
             await sheet.locator(".model", has_text=m).click(); await pg.wait_for_timeout(500)
@@ -68,7 +68,7 @@ async def main():
         await open_more(a, "Dados"); await pg.wait_for_timeout(600)
         rows = a.locator("#dados .panel").first.locator(".opts > li")
         titles = [t.strip() for t in await rows.locator(".ot b").all_inner_texts()]
-        check(titles == ["Eventos (CSV)", "Agenda (.ics)", "Dados completos (JSON)", "Tudo (ZIP)", "Banco de dados (SQLite)"], f"Exportar: one line per file ({titles})")
+        check(titles == ["Compromissos (CSV)", "Agenda (.ics)", "Dados completos (JSON)", "Tudo (ZIP)", "Banco de dados (SQLite)"], f"Exportar: one line per file ({titles})")
         await a.locator("#dados .panel").first.screenshot(path=f"{SP}/shots/crch-export.png")
         await rows.nth(1).locator(".btn").click(); await pg.wait_for_timeout(500)
         check("Exportar agenda" in await sheet.inner_text(), "Agenda (.ics): Escolher opens the export")

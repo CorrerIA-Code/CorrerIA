@@ -127,7 +127,7 @@ async def main():
         titles = [t.strip() for t in await a.locator(".more-row b").all_inner_texts()]
         check(titles == ["Listas", "Gráficos", "Relatório", "Configurações", "Sobre"], f"the menu: Listas, Gráficos, Relatório, Configurações and, last, Sobre ({titles})")
         line = (await a.locator(".more-row", has_text="Gráficos").locator(".mb > span").inner_text()).strip()
-        check(line == "Itens pendentes por lista, cômodo, equipamento e prazo.", f"Gráficos: one line, with what is on ({line})")
+        check(line == "Pendentes por lista, cômodo, equipamento e prazo.", f"Gráficos: one line, with what is on ({line})")
         check(await a.locator(".more-row", has_text="Gráficos").locator(".mais-ic svg path").count() == 4, "Gráficos: the icon of bars")
 
         # ---- the screen
@@ -136,7 +136,7 @@ async def main():
         check((await a.locator(".page-title").inner_text()).strip() == "Gráficos" and (await a.locator(".brand-head .uplink").inner_text()).strip() == "Mais" and (await a.locator("nav .tab.on").inner_text()).strip() == "Mais", "title Gráficos, ‹ Mais at the top, Mais lit in the bar")
         check(await a.locator(".brand-head .status").count() == 0, "2.110.0: no line under the title")
         h = [x.strip() for x in await heads()]
-        check(h == ["Resumo", "Atrasados ao longo do tempo", "Criados × concluídos por semana", "Idade dos itens pendentes", "Por lista", "Por cômodo", "Por equipamento", "Por prazo", "Concluídos por pessoa", "Repetidos: em dia × atrasados", "Quem faz"], f"the charts: the trend first ({h})")
+        check(h == ["Resumo", "Atrasados ao longo do tempo", "Criados × concluídos por semana", "Há quanto tempo estão pendentes", "Por lista", "Por cômodo", "Por equipamento", "Por prazo", "Concluídos por pessoa", "Repetidos: em dia × atrasados", "Quem faz"], f"the charts: the trend first ({h})")
         await pg.screenshot(path=f"{SP}/shots/rvg-top-dark.png")
 
         # ---- The trend, from the history
@@ -153,7 +153,7 @@ async def main():
         pair = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('#g-semanas .g-col')].slice(-2, -1).map((c) => [...c.querySelectorAll('.g-col-bars i')].map((i) => getComputedStyle(i).backgroundColor))[0]")
         check(len(pair) == 2 and pair[0] != pair[1], f"created and done in two colors ({pair})")
         go_to = await rows("g-idades")
-        check(go_to and go_to[0][0] == "Até 7 dias", f"Idade dos itens pendentes: all new in the fake ({go_to})")
+        check(go_to and go_to[0][0] == "Até 7 dias", f"Há quanto tempo estão pendentes: all new in the fake ({go_to})")
         pr = await rows("g-pessoas")
         check([r[0] for r in pr] == ["Ana", "Beto", "Carla"] and pr[0][1] > pr[1][1], f"Concluídos por pessoa: the most first ({pr})")
         rp = await rows("g-repetidas")
@@ -225,7 +225,7 @@ async def main():
 
         # ---- the AI knows the screen
         screen = await a.evaluate("(el) => el._chatScreen()")
-        check(screen == "Mais › Gráficos (gráficos dos itens pendentes por lista, cômodo, equipamento e prazo)", f"the Conversa is told the screen ({screen})")
+        check(screen == "Mais › Gráficos (gráficos dos pendentes por lista, cômodo, equipamento e prazo)", f"the Conversa is told the screen ({screen})")
 
         # ---- completed out: the sink is fixed
         sink = next(i for i in (await ws({"type": "todo/item/list", "entity_id": HOME}))["items"] if i["summary"] == "Consertar a pia")
@@ -245,22 +245,22 @@ async def main():
         await a.locator("#comodos input[aria-label='Usar cômodos']").uncheck(); await pg.wait_for_timeout(1500)
         await charts()
         h = [x.strip() for x in await heads()]
-        check(h == ["Resumo", "Atrasados ao longo do tempo", "Criados × concluídos por semana", "Idade dos itens pendentes", "Por lista", "Por equipamento", "Por prazo", "Concluídos por pessoa", "Repetidos: em dia × atrasados", "Quem faz"], f"Usar cômodos off: no Por cômodo ({h})")
+        check(h == ["Resumo", "Atrasados ao longo do tempo", "Criados × concluídos por semana", "Há quanto tempo estão pendentes", "Por lista", "Por equipamento", "Por prazo", "Concluídos por pessoa", "Repetidos: em dia × atrasados", "Quem faz"], f"Usar cômodos off: no Por cômodo ({h})")
         er = await rows("g-equips")
         check([r[3] for r in er] == ["", "", "2 a menos em 7 dias"], f"... and no room beside the equipments (the change stays) ({er})")
         await menu()
         line = (await a.locator(".more-row", has_text="Gráficos").locator(".mb > span").inner_text()).strip()
-        check(line == "Itens pendentes por lista, equipamento e prazo.", f"the line of the menu too ({line})")
+        check(line == "Pendentes por lista, equipamento e prazo.", f"the line of the menu too ({line})")
         await a.evaluate("(el) => el._go('/config')"); await pg.wait_for_timeout(700)
         await a.locator("#comodos input[aria-label='Usar equipamentos']").uncheck(); await pg.wait_for_timeout(1500)
         await a.evaluate("(el) => el._go('/config/opcoes')"); await pg.wait_for_timeout(600)
         await a.locator("input[aria-label='Controlar prazos']").uncheck(); await pg.wait_for_timeout(800)
         await charts()
         h = [x.strip() for x in await heads()]
-        check(h == ["Resumo", "Criados × concluídos por semana", "Idade dos itens pendentes", "Por lista", "Concluídos por pessoa", "Repetidos: em dia × atrasados", "Quem faz"], f"Usar equipamentos and Controlar prazos off: no line of the late ones, no Por prazo ({h})")
+        check(h == ["Resumo", "Criados × concluídos por semana", "Há quanto tempo estão pendentes", "Por lista", "Concluídos por pessoa", "Repetidos: em dia × atrasados", "Quem faz"], f"Usar equipamentos and Controlar prazos off: no line of the late ones, no Por prazo ({h})")
         await menu()
         line = (await a.locator(".more-row", has_text="Gráficos").locator(".mb > span").inner_text()).strip()
-        check(line == "Itens pendentes por lista.", f"the menu: only by list ({line})")
+        check(line == "Pendentes por lista.", f"the menu: only by list ({line})")
         await charts()
         await shot(pg, a, "rvg-off-dark")
         # all on again for the sizes below
@@ -270,7 +270,7 @@ async def main():
 
         # ----: o botão Ordem dos cartões no fim dos
         # Gráficos abre a janela do Agora, cada cartão com a alça e a chave Mostrar; arrastar o Por lista para o alto e
-        # desligar a Idade dos itens pendentes; recarregada a página, os Gráficos seguem (o servidor guarda)
+        # desligar a Há quanto tempo estão pendentes; recarregada a página, os Gráficos seguem (o servidor guarda)
         await a.evaluate("(el) => el._go('/config/opcoes')"); await pg.wait_for_timeout(800)
         check(await a.locator("#graficos-ordem").count() == 0 and "Ordem dos cartões" not in await a.locator(".page").first.inner_text(), "Configurações › Opções: no Gráficos card any more")
         await a.evaluate("(el) => el._go('/graficos')"); await pg.wait_for_timeout(900)
@@ -292,7 +292,7 @@ async def main():
         await pg.mouse.move(grip["x"] + grip["width"] / 2, top["y"] + 4, steps=14); await pg.mouse.up(); await pg.wait_for_timeout(900)
         names = [" ".join(t.split()) for t in await box.locator(".nc-row .label").all_inner_texts()]
         check(names[:2] == ["Por lista", "Resumo"], f"dragged by the grip: Por lista on top ({names[:3]})")
-        await box.locator("input[aria-label='Mostrar Idade dos itens pendentes']").uncheck(); await pg.wait_for_timeout(900)
+        await box.locator("input[aria-label='Mostrar Há quanto tempo estão pendentes']").uncheck(); await pg.wait_for_timeout(900)
         check(await box.locator(".nc-row.off[data-card=idades]").count() == 1, "the hidden one dimmed")
         check(await box.locator(".now-reset:enabled").count() == 1, "an order of its own: Voltar à ordem de sempre can be pressed")
         await pg.screenshot(path=f"{SP}/shots/rvg-ordem-390.png")
@@ -304,7 +304,7 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(2000)
         await a.evaluate("(el) => el._go('/graficos')"); await pg.wait_for_timeout(1000)
         h = [x.strip() for x in await heads()]
-        check(h[:3] == ["Por lista", "Resumo", "Atrasados ao longo do tempo"] and "Idade dos itens pendentes" not in h and len(h) == 10, f"after a reload: Por lista first, no Idade dos itens pendentes ({h})")
+        check(h[:3] == ["Por lista", "Resumo", "Atrasados ao longo do tempo"] and "Há quanto tempo estão pendentes" not in h and len(h) == 10, f"after a reload: Por lista first, no Há quanto tempo estão pendentes ({h})")
         await a.evaluate("(el) => el._saveAppPrefs({ charts_order: null, charts_hidden: null })"); await pg.wait_for_timeout(600)
         await a.evaluate("(el) => el._go('/graficos')"); await pg.wait_for_timeout(700)
         h = [x.strip() for x in await heads()]

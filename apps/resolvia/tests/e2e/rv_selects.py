@@ -113,7 +113,7 @@ async def main():
             check(prefs().get("voice_engine") in (None, ""), f"{scheme}: automatic again")
             # ---- the report (a tela do app, com a lista na .rep-tools): the same sheet, no hidden lists
             await a.locator(".tab", has_text="Mais").click(); await pg.wait_for_timeout(400)
-            await pg.evaluate("localStorage.setItem('resolvia.relatorioItens', 'true')")  # O Mostrar itens começa desligado
+            await pg.evaluate("localStorage.setItem('resolvia.relatorioItens', 'true')")  # O Mostrar o que falta começa desligado
             await a.locator(".more-row", has_text="Relatório").click()
             await pg.locator("rel-corpo .relatorio > section").first.wait_for()
             if await a.locator(".rep-tools .filters-label").get_attribute("aria-expanded") == "false":  # O Filtros do Relatório começa fechado no celular

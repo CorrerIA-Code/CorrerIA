@@ -62,7 +62,7 @@ async def main():
             check(gs and all(n in DUE_DATES for n in names) and names == sorted(names, key=DUE_DATES.index), f"{w}: Prazo: na ordem do Agora ({names})")
             check(sum(g[1] for g in gs) == pend, f"{w}: os mesmos {pend} itens, nos grupos")
             nums = [t.strip() for t in await a.locator(".list-grp .grp-h .grp-n").all_inner_texts()]
-            check(nums == [f"{g[1]} itens" if g[1] != 1 else "1 item" for g in gs], f"{w}: quantos no título ({nums})")
+            check(nums == [f"{g[1]} tarefas" if g[1] != 1 else "1 tarefa" for g in gs], f"{w}: quantos no título ({nums})")
             check(not await pg.evaluate("() => document.documentElement.scrollWidth > innerWidth"), f"{w}: nada passa da largura")
             drags = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.list-grp')].map((g) => [g.dataset.group, g.querySelectorAll('.item[data-drag]').length])")
             check(all((n == 0) == (gid != "prazo:none") for gid, n in drags if gid), f"{w}: por Prazo, arrastar só no Sem prazo, que segue a ordem da lista ({drags})")

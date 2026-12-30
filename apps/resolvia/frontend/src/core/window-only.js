@@ -110,7 +110,7 @@ export const DialogMixin = (Base) =>
       await this._newReady();
       if (j.fase !== "abrindo") return; // a ordem de fechar chegou antes
       this._newOpen(j.tipo);
-      if (!this._sheet) j.fase = "vazia"; // o app não tem onde criar (nenhuma lista aceita itens novos)
+      if (!this._sheet) j.fase = "vazia"; // o app não tem onde criar (nenhuma lista deixa adicionar)
       this.requestUpdate();
     }
 

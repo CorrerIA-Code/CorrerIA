@@ -64,7 +64,7 @@ export const ExportScreen = (Base) => class extends Base {
       </div>
       <div class="help-card">
         <b>${icon("briefcase")}MS365 Calendar (HACS)</b>
-        <p>Cria calendários normais no Home Assistant e, com a opção de editar ligada, deixa <b>criar, mudar e apagar</b> eventos do Outlook por aqui. Precisa de um registro de app no Microsoft Entra (Azure), que é gratuito; desde 2024 isso pede uma conta de trabalho/escola ou um diretório do Entra.</p>
+        <p>Cria calendários normais no Home Assistant e, com a opção de editar ligada, deixa <b>criar, mudar e apagar</b> compromissos do Outlook por aqui. Precisa de um registro de app no Microsoft Entra (Azure), que é gratuito; desde 2024 isso pede uma conta de trabalho/escola ou um diretório do Entra.</p>
         ${steps ? html`<a class="text-btn" href=${steps} target="_blank" rel="noopener noreferrer">Ver o passo a passo ${icon("external-link", "sm")}</a>` : html`<p>Para o passo a passo, procure por <b>MS365 Calendar</b> no HACS.</p>`}
       </div>
       <div class="help-card">
@@ -77,7 +77,7 @@ export const ExportScreen = (Base) => class extends Base {
 
   _renderNoCalSheet() {
     return html`
-      ${this._sheetHead("Nenhum calendário aceita eventos")}
+      ${this._sheetHead("Nenhum calendário aceita compromissos")}
       <p class="sheet-note top">Os calendários daqui são só de leitura. Adicione um que aceite edição:</p>
       ${this._renderAddCalendars()}
     `;

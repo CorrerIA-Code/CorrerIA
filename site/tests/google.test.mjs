@@ -447,7 +447,7 @@ test("Google Tasks: mover com as de dentro, e a que não respondeu não é posta
   await c.parado();
   assert.deepEqual(names(await read(c)), ["leite", "festa", "bolo", "pão"]);
   g.falha((m) => m === "POST", { mudo: true, depois: true });
-  await assert.rejects(c.servico("add_item", ITEM_LIST, { item: "suco" }), { message: /Veja se o item entrou na lista/ });
+  await assert.rejects(c.servico("add_item", ITEM_LIST, { item: "suco" }), { message: /Veja se entrou na lista/ });
   await c.parado();
   assert.deepEqual([g.listas.L1.filter((x) => x.title === "suco").length, names(await read(c)).includes("suco")], [1, true]);
 });

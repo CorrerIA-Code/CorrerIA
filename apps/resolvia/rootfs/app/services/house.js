@@ -131,7 +131,7 @@ export async function eraseItems(lists) {
       await ha.send({ type: "call_service", domain: "todo", service: "remove_item", service_data: { item: uids }, target: { entity_id: l.entity_id } });
       n += uids.length;
     } catch (err) {
-      log.warn(`Começar do zero: não consegui apagar os itens de ${l.entity_id}: ${err.message}`);
+      log.warn(`Começar do zero: não consegui apagar o que está em ${l.entity_id}: ${err.message}`);
     }
   }
   return n;

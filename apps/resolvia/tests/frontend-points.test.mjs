@@ -215,7 +215,7 @@ describe("points: Mais › Configurações › Integrações › Recompensas", (
   it("off: what it does (2.107.0: never Desligado), and the switch turns it on", async () => {
     const p = panel(pts({ on: false }), { "resolvia/points/get": pts() });
     const v = p._renderRewardsPanel();
-    assert.match(text(v), /Usar recompensas Cada item pode valer pontos para quem concluir\./);
+    assert.match(text(v), /Usar recompensas Cada tarefa pode valer pontos para quem concluir\./);
     assert.doesNotMatch(text(v), /Conectado/);
     await fire(v, "Usar recompensas", "change", { target: { checked: true } });
     assert.deepEqual(p.prefs, [{ points_on: true }]);
@@ -235,9 +235,9 @@ describe("points: Mais › Configurações › Integrações › Recompensas", (
     assert.doesNotMatch(controls(panel(pts({ placar: { desligado: true } }))._renderRewardsPanel()).find((c) => /Usar recompensas/.test(c.attrs || "")).attrs, /disabled/);
   });
   it("on: how many tasks are worth points, and the state of the scoreboard", () => {
-    assert.match(text(panel()._renderRewardsPanel()), /2 itens valem pontos\. Conectado ao placar do CronologIA 1\.37\.2 Ana × Beto · fecha a cada 15 dias\. Para você, os pontos vão para Ana\./);
-    assert.match(text(panel(pts({ points: {} }))._renderRewardsPanel()), /Abra um item e escolha “Pontos para quem concluir”\./);
-    assert.match(text(panel(pts({ points: { a: { x: 1 } }, placar: { ...SCOREBOARD, eu: null, periodo: "?" } }))._renderRewardsPanel()), /1 item vale pontos\..*fecha toda semana\. Você não está no placar/);
+    assert.match(text(panel()._renderRewardsPanel()), /2 tarefas valem pontos\. Conectado ao placar do CronologIA 1\.37\.2 Ana × Beto · fecha a cada 15 dias\. Para você, os pontos vão para Ana\./);
+    assert.match(text(panel(pts({ points: {} }))._renderRewardsPanel()), /Abra uma tarefa e escolha “Pontos para quem concluir”\./);
+    assert.match(text(panel(pts({ points: { a: { x: 1 } }, placar: { ...SCOREBOARD, eu: null, periodo: "?" } }))._renderRewardsPanel()), /1 tarefa vale pontos\..*fecha toda semana\. Você não está no placar/);
     // O Outro do O placar fecha (o CronologIA 1.219.0)
     assert.match(text(panel(pts({ placar: { ...SCOREBOARD, periodo: "outro", cada: "10 dias" } }))._renderRewardsPanel()), /Ana × Beto · fecha a cada 10 dias\. Para você/);
     assert.match(text(panel(pts({ placar: null }))._renderRewardsPanel()), /CronologIA não encontrado/);

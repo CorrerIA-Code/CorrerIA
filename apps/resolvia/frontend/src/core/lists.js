@@ -124,6 +124,7 @@ export const ListsCore = (Base) => class extends Base {
         autoColor: autoColor(index),
         icon: p.icon === "sem" ? null : p.icon || guessIcon(`${meta.name} ${meta.group || ""} ${id}`),
         iconPref: p.icon || null,
+        shopping: (p.icon && p.icon !== "sem" ? p.icon : guessIcon(`${p.name || ""} ${meta.name} ${meta.group || ""} ${id}`)) === "shopping-cart", // a de compras tem itens; as outras, tarefas
         hidden: !!p.hidden,
         owner: (this._ownersOn() && p.owner) || null, // De quem é off, every list is everyone's
         features,

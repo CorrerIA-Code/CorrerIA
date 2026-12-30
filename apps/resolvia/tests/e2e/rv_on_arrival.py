@@ -1,4 +1,4 @@
-# Quando chegar em, com o navegador, no celular (390 e 320 px) e no computador: o campo no Novo item e no Editar item, a etiqueta da lista e o aviso
+# Quando chegar em, com o navegador, no celular (390 e 320 px) e no computador: o campo na Nova tarefa e no Editar tarefa, a etiqueta da lista e o aviso
 # de quem chega ao lugar. Casa inventada.
 import json, os, shutil, subprocess, time, urllib.request
 from datetime import datetime, timedelta
@@ -97,7 +97,7 @@ def screen(b, w, h, theme_name):
 
     a.evaluate("(el, n) => el._openEdit(el._list('todo.casa'), (el._items.get('todo.casa') || []).find((i) => i.summary === n))", name); pg.wait_for_timeout(500)
     field.scroll_into_view_if_needed()
-    check(sheet.locator("h3").inner_text() == "Editar item" and place("Mercado").get_attribute("aria-pressed") == "true", f"{tag}: o Editar item mostra o lugar marcado")
+    check(sheet.locator("h3").inner_text() == "Editar tarefa" and place("Mercado").get_attribute("aria-pressed") == "true", f"{tag}: o Editar tarefa mostra o lugar marcado")
     place("Trabalho").click(); pg.wait_for_timeout(200)
     photo("editar")
     sheet.locator(".btn.primary").click(); pg.wait_for_timeout(700)

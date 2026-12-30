@@ -12,6 +12,7 @@ const home = (features = 127, items = []) => ({ id: "todo.casa", name: "Casa", f
 
 describe("2.175.0: o aviso dentro da janela", () => {
   const p = dashboard();
+  p._list = (id) => ({ id, shopping: id === "todo.compras" });
   it("o que não deu certo, o que é bom saber antes, e o item que outro apagou; sem nada a dizer, nada", () => {
     const v = p._noticeSave({ erro: NO_CONNECTION, aviso: "outro" });
     assert.equal(text(v), NO_CONNECTION);
@@ -19,8 +20,9 @@ describe("2.175.0: o aviso dentro da janela", () => {
     const a = p._noticeSave({ aviso: "Também mudou em outro aparelho." });
     assert.equal(text(a), "Também mudou em outro aparelho.");
     assert.match(render(a).html, /class="imp-error salva-aviso soft"/);
-    assert.equal(text(p._noticeSave({ sumiu: "item" })), "Esse item foi apagado em outro aparelho. O que você escreveu está aqui.");
-    assert.equal(text(p._noticeSave({ sumiu: "lista" })), "A lista desse item não existe mais. O que você escreveu está aqui.");
+    assert.equal(text(p._noticeSave({ sumiu: "item" })), "Essa tarefa foi apagada em outro aparelho. O que você escreveu está aqui.");
+    assert.equal(text(p._noticeSave({ sumiu: "item", listId: "todo.compras" })), "Esse item foi apagado em outro aparelho. O que você escreveu está aqui.");
+    assert.equal(text(p._noticeSave({ sumiu: "lista" })), "Essa lista não existe mais. O que você escreveu está aqui.");
     assert.equal(text(p._noticeSave({})), "");
   });
   it("o ícone do botão tocado gira; o dos outros fica", () => {
@@ -42,7 +44,7 @@ describe("2.175.0: o aviso dentro da janela", () => {
     q._showNotice();
   });
   it("cada janela que salva tem o aviso em cima dos botões, e nenhum botão dela aceita outro toque enquanto salva", () => {
-    assert.equal(src.match(/\$\{this\._noticeSave\(f\)\}\n\s+<div class="sheet-actions/g).length, 5, "Item, Nova lista, Revisar itens, Alterar e Personalizar");
+    assert.equal(src.match(/\$\{this\._noticeSave\(f\)\}\n\s+<div class="sheet-actions/g).length, 5, "Item, Nova lista, Revisar a lista, Alterar e Personalizar");
     for (const fn of ["_saveItem()", "_saveItem(true)", "_deleteItem()", "_saveNewList()", "_saveNewList(true)", "_importAdd()", "_importAdd(true)", "_applyBulk()", "_saveCustomize()"]) {
       const button = src.split("\n").filter((l) => l.includes("<button") && l.includes(`this.${fn}`));
       // (o Apagar da tarefa que vem da CronologIA está numa janela só de ver, que não salva)

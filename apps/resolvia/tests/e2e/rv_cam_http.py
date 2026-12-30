@@ -51,7 +51,7 @@ async def main():
         async with pg.expect_file_chooser() as fc:
             await a.locator(".cam .cam-msg .btn", has_text="Escolher foto").click()
         check(await fc.value is not None, "Escolher foto opens the picker")
-        check(await a.locator(".cam").count() == 0 and "Importar itens" in await a.locator(".sheet").inner_text(), "and the camera screen closes")
+        check(await a.locator(".cam").count() == 0 and "Importar uma lista" in await a.locator(".sheet").inner_text(), "and the camera screen closes")
         # Falar over http: says it, too
         await a.evaluate("(el) => el._closeSheet()"); await pg.wait_for_timeout(300)
         await a.evaluate("(el) => el._openImport(null, 'voice')"); await pg.wait_for_timeout(1200)

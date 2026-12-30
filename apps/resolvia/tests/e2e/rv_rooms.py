@@ -52,7 +52,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="dark")
-        await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         # Na primeira vez, no celular, os Filtros e o Agrupar por começam fechados: aqui, abertos
         await pg.add_init_script("try{for(const k of ['incluir','agrupar','lista-agrupar','listas-agrupar'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
         pg.set_default_timeout(8000)
@@ -115,9 +115,9 @@ async def main():
         # reading with AI: the AI says the room of each item
         await a.evaluate("(el) => el._openImport('todo.casa', 'text')"); await pg.wait_for_timeout(400)
         await sheet.locator("textarea").fill("Trocar a lâmpada da sala, consertar a pia, comprar leite")
-        await sheet.locator(".btn.primary", has_text="Separar itens").click()
+        await sheet.locator(".btn.primary", has_text="Separar tarefas").click()
         for _ in range(40):
-            if "Revisar itens" in await sheet.inner_text(): break
+            if "Revisar a lista" in await sheet.inner_text(): break
             await asyncio.sleep(0.25)
         rr = await sheet.locator(".imp-row").evaluate_all("(els) => els.map((e) => [e.querySelector('.imp-text').value, (e.querySelector('.imp-room .dname') || {}).textContent || ''])")
         print("REVIEW:", rr)
@@ -207,9 +207,9 @@ async def main():
         # the AI picks the equipment too
         await a.evaluate("(el) => el._openImport('todo.casa', 'text')"); await pg.wait_for_timeout(400)
         await sheet.locator("textarea").fill("Trocar a resistência do chuveiro, limpar a geladeira, comprar pão")
-        await sheet.locator(".btn.primary", has_text="Separar itens").click()
+        await sheet.locator(".btn.primary", has_text="Separar tarefas").click()
         for _ in range(40):
-            if "Revisar itens" in await sheet.inner_text(): break
+            if "Revisar a lista" in await sheet.inner_text(): break
             await asyncio.sleep(0.25)
         rr = await sheet.locator(".imp-row").evaluate_all("(els) => els.map((e) => [e.querySelector('.imp-text').value, (e.querySelector('.imp-equip .dname') || {}).textContent || ''])")
         print("REVIEW2:", rr)
@@ -259,7 +259,7 @@ async def main():
         await a.locator(".agrupar-seg button", has_text="Lista").click(); await pg.wait_for_timeout(300)
         # The link of a round of the CorrerIA: ?aba=buscar&comodo=<name> opens the Buscar by room, only that room open
         pg2 = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="dark")
-        await pg2.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await pg2.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         await pg2.add_init_script("try{for(const k of ['incluir','agrupar','lista-agrupar','listas-agrupar'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
         pg2.set_default_timeout(8000)
         await pg2.goto("http://127.0.0.1:8099/?aba=buscar&comodo=cozinha"); await pg2.wait_for_timeout(2500)

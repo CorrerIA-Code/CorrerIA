@@ -677,7 +677,7 @@ describe("criar_compromisso", () => {
     let r = await s.call("criar_compromisso", { titulo: "Jantar", data: "2026-11-02", inicio: "21:10", quem: "ana" });
     assert.equal(s.calls[0][1], "calendar.pessoal", "Pessoal da Ana, by the name");
     assert.match(r.texto, /Pessoal da Ana/);
-    await assert.rejects(s.call("criar_compromisso", { titulo: "Jantar", inicio: "21:10", quem: "Beto" }), /Beto não tem calendário \(escolha em Mais › Família › Pessoas e pets\) ou mande calendario\. Os que aceitam eventos novos: .*Casa \(calendar\.casa\)/);
+    await assert.rejects(s.call("criar_compromisso", { titulo: "Jantar", inicio: "21:10", quem: "Beto" }), /Beto não tem calendário \(escolha em Mais › Família › Pessoas e pets\) ou mande calendario\. Os que aceitam compromissos novos: .*Casa \(calendar\.casa\)/);
     // chosen in Mais › Avisos (it wins over the name); calendario wins over quem; none: not by the name
     s = setup({ app: { people: { Beto: { cal: "calendar.familia" }, Ana: { cal: false } } } });
     await s.call("criar_compromisso", { titulo: "Futebol", data: "2026-11-02", inicio: "19:00", quem: "beto" });
@@ -793,7 +793,7 @@ describe("criar_compromisso", () => {
     assert.equal(await change("2026-11-30", DAY31, { data: "2026-12-29" }), "FREQ=MONTHLY;BYMONTHDAY=28,29;BYSETPOS=-1");
     assert.equal(await change("2026-10-31", "FREQ=MONTHLY", { valor: 120 }), DAY31, "a de antes da 1.221.0, que pulava os meses curtos");
     assert.equal(await change("2026-11-10", "FREQ=MONTHLY", { valor: 120 }), "FREQ=MONTHLY");
-    // uma série que o calendário dá sem as vezes: no mesmo dia, a regra dela; no Google (sem mudar evento), ela recomeça
+    // uma série que o calendário dá sem as vezes: no mesmo dia, a regra dela; no Google (sem mudar compromisso), ela recomeça
     evs["calendar.pessoal"] = [{ uid: "luz", summary: "Luz", start: "2026-10-31", end: "2026-11-01", description: "#conta\nValor: R$ 100,00", rrule: "FREQ=MONTHLY" }];
     await call("editar_compromisso", { id: "calendar.pessoal|luz|2026-10-31", valor: 120 });
     assert.equal(calls.at(-1)[3].rrule, "FREQ=MONTHLY", "as vezes que já foram não mudam");
@@ -915,8 +915,8 @@ describe("criar_compromisso", () => {
     await refused("criar_compromisso", { titulo: "x", repete: "sempre" }, /repete inválido: sempre/);
     await refused("criar_compromisso", { titulo: "x", repete_ate: "2026-12-01" }, /repete_ate sem repete/);
     await refused("criar_compromisso", { titulo: "x", repete: "diario", repete_ate: "2026-10-01" }, /repete_ate vem antes/);
-    await refused("criar_compromisso", { titulo: "x", calendario: "Feriados" }, /O calendário Feriados não aceita eventos novos\. Os que aceitam: Casa \(calendar\.casa\), Escondido/);
-    await refused("criar_compromisso", { titulo: "x", calendario: "Trabalho" }, /Calendário não encontrado: Trabalho\. Os que aceitam eventos novos: Casa/);
+    await refused("criar_compromisso", { titulo: "x", calendario: "Feriados" }, /O calendário Feriados não aceita compromissos novos\. Os que aceitam: Casa \(calendar\.casa\), Escondido/);
+    await refused("criar_compromisso", { titulo: "x", calendario: "Trabalho" }, /Calendário não encontrado: Trabalho\. Os que aceitam compromissos novos: Casa/);
     // no calendar takes new events
     f.calStates = () => new Map([["calendar.feriados", { state: "off", attributes: { supported_features: 0 } }]]);
     await refused("criar_compromisso", { titulo: "x" }, /Nenhum calendário/);
@@ -1036,8 +1036,8 @@ describe("editar_compromisso", () => {
     await call("editar_compromisso", { id: "calendar.casa|net|2026-11-04", valor: "R$ 89,90" });
     assert.equal(parseKind(calls[3][3].description).value, 89.9);
     await refused("editar_compromisso", { id: "calendar.casa|net|2026-11-04", valor: "grátis" }, /valor inválido/);
-    await refused("editar_compromisso", { id: "calendar.casa|net|2026-11-04", dose: "1" }, /dose só vale num evento de remédio; este é conta a pagar/);
-    await refused("editar_compromisso", { id: "calendar.pessoal|dent|2026-11-03T15:00:00-03:00", quem: "Ana" }, /quem só vale num evento de remédio ou rotina da casa ou manutenção\.$/);
+    await refused("editar_compromisso", { id: "calendar.casa|net|2026-11-04", dose: "1" }, /dose só vale em remédio; este é conta a pagar/);
+    await refused("editar_compromisso", { id: "calendar.pessoal|dent|2026-11-03T15:00:00-03:00", quem: "Ana" }, /quem só vale em remédio ou rotina da casa ou manutenção\.$/);
   });
   it("a calendar that can't change events (Google): created again, and only then the old one deleted; a repeating one starts again on that day", async () => {
     const s = setup();
@@ -1059,9 +1059,9 @@ describe("editar_compromisso", () => {
   it("refused: nothing to change, a read-only calendar, an event without uid, an id that isn't there or is wrong, a bill of the GerencIA", async () => {
     const { refused } = setup();
     await refused("editar_compromisso", { id: "calendar.pessoal|dent|2026-11-03T15:00:00-03:00" }, /Diga o que muda: titulo, data/);
-    await refused("editar_compromisso", { id: "calendar.feriados|fin|2026-11-02", titulo: "x" }, /O calendário Feriados não deixa mudar eventos/);
+    await refused("editar_compromisso", { id: "calendar.feriados|fin|2026-11-02", titulo: "x" }, /O calendário Feriados não deixa mudar compromissos/);
     await refused("editar_compromisso", { id: "calendar.feriados|Sem uid|2026-11-02T10:00:00-03:00", titulo: "x" }, /não dá um identificador/);
-    await refused("editar_compromisso", { id: "calendar.pessoal|outro|2026-11-03T15:00:00-03:00", titulo: "x" }, /Evento não encontrado/);
+    await refused("editar_compromisso", { id: "calendar.pessoal|outro|2026-11-03T15:00:00-03:00", titulo: "x" }, /Compromisso não encontrado/);
     await refused("editar_compromisso", { id: "Dentista", titulo: "x" }, /Id inválido: Dentista/);
     await refused("editar_compromisso", { id: "calendar.trabalho|x|2026-11-03", titulo: "x" }, /Calendário não encontrado: calendar\.trabalho/);
     await refused("editar_compromisso", { id: "calendar.pessoal|dent|amanhã", titulo: "x" }, /Id inválido/);
@@ -1599,7 +1599,7 @@ describe("lote: Mais › Rotinas › Selecionar (1.114.0)", () => {
     const { call, calls, refused } = setup();
     await call("editar_compromisso", { id: "calendar.casa|cama|2026-11-02", comodos: ["Quarto"] });
     assert.deepEqual(parseKind(calls[0][3].description).rooms, ["Quarto"]);
-    await refused("editar_compromisso", { id: "calendar.casa|net|2026-11-04", comodos: ["Sala"] }, /comodos só vale num evento de rotina da casa ou manutenção/);
+    await refused("editar_compromisso", { id: "calendar.casa|net|2026-11-04", comodos: ["Sala"] }, /comodos só vale em rotina da casa ou manutenção/);
   });
 });
 
@@ -1711,7 +1711,7 @@ describe("os calendários pelo CorrerIA (1.120.0)", () => {
     await s.refused("mudar_calendario", { calendario: "casa" }, /Diga o que muda/);
     await s.refused("mudar_calendario", { calendario: "casa", cor: "bege" }, /cor: vermelho/);
     await s.refused("mudar_calendario", { calendario: "casa", de_quem: "Carla" }, /Pessoa não encontrada/);
-    await s.refused("mudar_calendario", { calendario: "feriados", de_quem: "Ana" }, /não aceita eventos novos/);
+    await s.refused("mudar_calendario", { calendario: "feriados", de_quem: "Ana" }, /não aceita compromissos novos/);
     await s.refused("mudar_calendario", { calendario: "a", oculto: true }, /Mais de um calendário/);
   });
 });
@@ -1792,7 +1792,7 @@ describe("1.123.0: what only the screen did", () => {
     await s.refused("mudar_opcoes", { sensores: "sim" }, /sensores: true ou false/);
     await s.refused("mudar_opcoes", { listas_de_fora: ["Nada"] }, /lista não encontrada: Nada\. As listas do ResolvIA: Casa \(todo\.casa\), Mercado/);
     await s.refused("mudar_opcoes", { listas_de_fora: "Casa" }, /a lista dos nomes/);
-    await s.refused("mudar_opcoes", { calendario_padrao: "feriados" }, /não aceita eventos novos/);
+    await s.refused("mudar_opcoes", { calendario_padrao: "feriados" }, /não aceita compromissos novos/);
   });
   it("as opções gravam pelo caminho da tela (o setApp do servidor)", async () => {
     const s = setup();
@@ -1917,7 +1917,7 @@ describe("1.123.0: what only the screen did", () => {
     s.f.backup = async () => ({ folder: "share/cronologia", name: "cronologia-2026.zip" });
     assert.equal((await s.call("fazer_backup")).texto, "Backup salvo em share/cronologia/cronologia-2026.zip.");
     // O calendário que não respondeu
-    for (const [outside, end] of [[["Casa"], "Sem os eventos de Casa, que não respondeu: tente de novo mais tarde."], [["Casa", "Escola"], "Sem os eventos de Casa, Escola, que não responderam: tente de novo mais tarde."]]) {
+    for (const [outside, end] of [[["Casa"], "Sem os compromissos de Casa, que não respondeu: tente de novo mais tarde."], [["Casa", "Escola"], "Sem os compromissos de Casa, Escola, que não responderam: tente de novo mais tarde."]]) {
       s.f.backup = async () => ({ folder: "share/cronologia", name: "cronologia-2026.zip", fora: outside });
       assert.equal((await s.call("fazer_backup")).texto, `Backup salvo em share/cronologia/cronologia-2026.zip. ${end}`);
     }
@@ -2075,8 +2075,8 @@ describe("1.232.4: o id do compromisso", () => {
     assert.match((await s.call("apagar_compromisso", { id: skill })).texto, /^Apagado: Perícia/);
     assert.equal(s.evs["calendar.casa"].some((e) => ["Vistoria anual", "Perícia"].includes(e.summary)), false);
     // o que já saiu, e a vez de uma série que não está mais lá: nada é achado no lugar
-    await s.refused("apagar_compromisso", { id: inspection }, /Evento não encontrado/);
-    await s.refused("apagar_compromisso", { id: "calendar.pessoal|pil|20261109T180000" }, /Evento não encontrado/);
+    await s.refused("apagar_compromisso", { id: inspection }, /Compromisso não encontrado/);
+    await s.refused("apagar_compromisso", { id: "calendar.pessoal|pil|20261109T180000" }, /Compromisso não encontrado/);
     assert.equal(s.evs["calendar.pessoal"].some((e) => e.uid === "pil"), true);
   });
   it("num calendário que só cria e apaga (o do Google), a mudança dá outro uid, e o id de antes segue", async () => {
@@ -2455,7 +2455,7 @@ describe("evento, donos and calendario: the other inputs", () => {
     s.home.index = { ...s.home.index, people: [{ name: "Rex", pet: true }] };
     s.f.index = () => s.home.index;
     assert.equal(s.f.donos().size, 0);
-    assert.throws(() => s.f.calendario("Feriados", true), /O calendário Feriados não aceita eventos novos\. Os que aceitam: /);
+    assert.throws(() => s.f.calendario("Feriados", true), /O calendário Feriados não aceita compromissos novos\. Os que aceitam: /);
     assert.throws(() => s.f.calendario("Nada"), /Calendário não encontrado: Nada\. Os calendários: /);
   });
 });

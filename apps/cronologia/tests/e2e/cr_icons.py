@@ -75,9 +75,9 @@ async def main():
 
             await add()
             rep = a.locator(".sheet .seg.rep-seg button")
-            check([t.strip() for t in await rep.all_inner_texts()] == ["Não", "Todo dia", "Toda semana", "Todo mês", "Todo ano", "Outro"], f"{width} px › Evento: o Repete com os nomes da rotina, e o Outro")
-            check(await a.locator(".sheet .seg.rep-seg button > svg").count() == 6, f"{width} px › Evento: o Repete com os seis ícones")
-            await checks("Evento")
+            check([t.strip() for t in await rep.all_inner_texts()] == ["Não", "Todo dia", "Toda semana", "Todo mês", "Todo ano", "Outro"], f"{width} px › Compromisso: o Repete com os nomes da rotina, e o Outro")
+            check(await a.locator(".sheet .seg.rep-seg button > svg").count() == 6, f"{width} px › Compromisso: o Repete com os seis ícones")
+            await checks("Compromisso")
             await a.locator(".sheet .field", has=A.locator(".seg.rep-seg")).first.screenshot(path=f"{SP}/shots/cri-{width}-evento.png")
             await close()
             for kind, more in (("Rotina", "Até uma data"), ("Remédio", "Por alguns dias"), ("Manutenção", None), ("Conta", None)):

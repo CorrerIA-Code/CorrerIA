@@ -14,7 +14,7 @@ import * as aiMemory from "./shared/ai-memory.js";
 import { RouteList } from "./services/leave-notice.js";
 import { CleaningList } from "./services/cleaner.js";
 import { ROUTE as FERRAMENTAS_ROTA } from "./shared/correria.js";
-import { MANUAL } from "./ai/tools.js";
+import { MANUAL } from "./ai/manual.js";
 import { guideNumbers } from "./services/cleaner-rules.js";
 // the version is written only in config.yaml (copied into the image next to this file)
 import { VERSION } from "./helpers/version.js";

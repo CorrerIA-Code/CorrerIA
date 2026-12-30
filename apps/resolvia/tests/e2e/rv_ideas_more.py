@@ -122,14 +122,14 @@ def screen(b, w, h, theme_name):
     new_ones = notices()[before:]
     sd = new_ones[0] if new_ones else {}
     check(len(new_ones) == 1 and "celular_do_beto" in json.dumps(new_ones[0]) and sd.get("title") == "ResolvIA · 🔔 Ana lembrou" and sd.get("message") == f"{name}\nVence hoje", f"{tag}: só o celular do Beto recebe ({json.dumps(new_ones, ensure_ascii=False)[:400]})")
-    check(sheet.locator("h3").inner_text() == "Editar item", f"{tag}: depois, volta para o item")
+    check(sheet.locator("h3").inner_text() == "Editar tarefa", f"{tag}: depois, volta para o item")
     check("celular de Beto" in a.locator(".toast").inner_text(), f"{tag}: e o app confirma")
     bt.click(); pg.wait_for_timeout(500)
     sheet.locator(".who-btn", has_text="Ana").click(); pg.wait_for_timeout(500)
     check("Beto recebeu este lembrete às" in sheet.locator("[role=alert]").inner_text() and len(notices()) == before + 1, f"{tag}: outro na mesma hora não vai, e a janela diz quando ({sheet.locator('[role=alert]').inner_text()})")
     photo("lembrar-espera")
     pg.go_back(); pg.wait_for_timeout(400)
-    check(sheet.locator("h3").inner_text() == "Editar item", f"{tag}: o Voltar do celular volta para o item")
+    check(sheet.locator("h3").inner_text() == "Editar tarefa", f"{tag}: o Voltar do celular volta para o item")
     closes()
     plays(sd["data"]["actions"][0]["action"]); pg.wait_for_timeout(900)
     check(not finds(name) and notices()[-1].get("message") == "clear_notification", f"{tag}: o Concluir do celular conclui e tira o aviso")

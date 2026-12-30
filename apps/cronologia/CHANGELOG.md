@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.282.5
+
+- **Um nome só**: o que você marca na agenda se chama **compromisso** nos botões, nas janelas, nos avisos, nos erros e no manual. Antes, a mesma coisa aparecia também como «evento». Quem procura por «evento» nas Configurações ou pergunta por ele na Conversa continua achando.
+- **Arquivos .ics**: o que vem sem nome no arquivo entra como **Compromisso**. Trazer de novo um arquivo de antes não repete o que já está no calendário.
+
 ## 1.282.4
 
 - **Voos, jogos do time, avisos do tempo e feriados**: se o serviço de onde eles vêm mudar só a versão do endereço dele, o CronologIA segue sem esperar uma versão nova.

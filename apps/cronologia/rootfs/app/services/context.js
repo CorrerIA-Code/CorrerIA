@@ -100,7 +100,7 @@ export const NO_CONNECTION = "Sem conexão com o Home Assistant. Tente de novo."
 /** O que a pessoa lê do que falhou: sem a conexão, a frase da família (a demora tem a dela: HA_DOWN). */
 /** O que o Home Assistant diz em inglês; o que não está aqui vai para o Registro, com uma frase geral. */
 const OF_HA = [
-  [/event not found|no existing (event|item)|event.*does not exist/i, "Esse evento já não está no calendário. Feche e tente de novo."],
+  [/event not found|no existing (event|item)|event.*does not exist/i, "Esse compromisso já não está no calendário. Feche e tente de novo."],
   [/(calendar|entity).*not found/i, "O calendário não foi encontrado no Home Assistant. Recarregue e tente de novo."],
   [/minimum event duration|end.*(before|after).*start|must be after/i, "O fim precisa ser depois do começo. Acerte e tente de novo."],
 ];

@@ -90,7 +90,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="light")
-        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         ctx.set_default_timeout(8000)
         await ctx.route(f"{ORIGIN}/moldura*", frame)
         pg = await ctx.new_page()
@@ -101,7 +101,7 @@ async def main():
         msgs = await pg.evaluate("() => msgs")
         check([m for m in msgs if m["data"].get("novo")] == [{"data": {"novo": "pronto", "tipo": "item"}, "origin": ORIGIN, "doQuadro": True}], f"um pronto só, do quadro, com a origem da página ({msgs})")
         sheet = fr.locator(".sheet")
-        check(await sheet.count() == 1 and "Novo item" in await fr.locator(".sheet h3").first.inner_text(), "a janela do Novo item, a mesma do +")
+        check(await sheet.count() == 1 and "Nova tarefa" in await fr.locator(".sheet h3").first.inner_text(), "a janela da Nova tarefa, a mesma do +")
         leftover = await fr.evaluate("() => { const r = document.querySelector('resolvia-panel').shadowRoot; return ['nav', '.side', '.topbar', 'main', '.app'].filter((s) => r.querySelector(s)); }")
         check(leftover == [], f"sem a barra de baixo, a lateral, o alto e a tela do app atrás ({leftover})")
         check(not await fr.locator(".scrim").is_visible(), "sem a sombra escura da janela")
@@ -113,9 +113,9 @@ async def main():
         h_board, h_tall = await fr.evaluate(HIST), await pg.evaluate(HIST)
         # a janela de dentro (Colar mensagem) abre e volta pelo botão dela
         await fr.locator(".sheet .imp-acts .pick", has_text="Colar mensagem").click(); await pg.wait_for_timeout(400)
-        check("Colar mensagem" in await fr.locator(".sheet h3").first.inner_text(), "o Colar mensagem por cima do Novo item")
+        check("Colar mensagem" in await fr.locator(".sheet h3").first.inner_text(), "o Colar mensagem por cima da Nova tarefa")
         await fr.locator(".sheet .icon-btn.back").click(); await pg.wait_for_timeout(400)
-        check("Novo item" in await fr.locator(".sheet h3").first.inner_text(), "a seta volta para o Novo item")
+        check("Nova tarefa" in await fr.locator(".sheet h3").first.inner_text(), "a seta volta para a Nova tarefa")
         # a lista Casa, amanhã e o Outro horário (a caixa do select-sheet.js, que no app de sempre põe uma entrada)
         await fr.locator(".sheet .pick.list", has_text="Casa").click(); await pg.wait_for_timeout(200)
         await fr.locator(".sheet .pick", has_text="Amanhã").click(); await pg.wait_for_timeout(200)
@@ -214,7 +214,7 @@ async def main():
         await pg.set_viewport_size({"width": 390, "height": 844})
         await pg.emulate_media(color_scheme="light")
         fr = await open_(pg, "/", "/novo/item")
-        await wait_for(lambda: fr.locator(".sheet h3", has_text="Novo item").count(), "/novo/item: a janela aberta")
+        await wait_for(lambda: fr.locator(".sheet h3", has_text="Nova tarefa").count(), "/novo/item: a janela aberta")
         check(await fr.locator("nav .tab.fab").count() == 1, "o app normal atrás (a barra de baixo)")
         check(await fr.evaluate("() => !!(history.state && history.state.rvSheet)"), "com a entrada no histórico de sempre")
         check(await notices(pg) == [], "sem avisos (não é a janela sozinha)")

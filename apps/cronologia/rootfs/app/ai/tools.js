@@ -34,7 +34,7 @@ import { LABELS } from "../data/attached-files.js";
 import { medKey, PROFILES } from "./medicine-info.js";
 import { runsOutText, howMuchText, numberOf, HAS_MAX, LEAVE_MAX } from "../services/medicine-stock.js";
 import { payWith } from "../integrations/gerencia.js";
-import { Manual } from "../shared/manual.js";
+import { MANUAL } from "./manual.js";
 import { unknownArgument } from "../shared/correria.js";
 import { FOOTBALL_TOOL, QUOTAS_TOOL, footballText, quotasText } from "./outside-tools.js";
 import { IDS as ALLERGY_IDS, cleanAllergies, listNamesOf } from "../services/allergies.js";
@@ -83,7 +83,7 @@ const obj = (props, required = []) => ({ type: "object", properties: props, requ
 const DATA = { type: "string", description: "AAAA-MM-DD (ou hoje, amanhã)." };
 const HOUR = { type: "string", description: "HH:MM" };
 const ID = { type: "string", description: "O id (de cronologia_resumo ou cronologia_agenda)." };
-const SCOPE = (allItems) => ({ type: "string", enum: allItems ? ["este", "este_e_proximos", "todos"] : ["este", "este_e_proximos"], description: `Num evento que se repete: só este dia (padrão), este e os próximos${allItems ? " ou a série toda" : ""}.` });
+const SCOPE = (allItems) => ({ type: "string", enum: allItems ? ["este", "este_e_proximos", "todos"] : ["este", "este_e_proximos"], description: `Num compromisso que se repete: só este dia (padrão), este e os próximos${allItems ? " ou a série toda" : ""}.` });
 
 export const TOOLS = [
   {
@@ -99,7 +99,7 @@ export const TOOLS = [
     titulo: "Agenda",
     grava: false,
     descricao:
-      "Os eventos dos calendários num período (cada repetição no seu dia), com o calendário, o local, as observações e o modelo (remédio, rotina, conta, manutenção). Sem período, de hoje a 7 dias. O id serve para editar ou apagar.",
+      "Os compromissos (eventos) dos calendários num período (cada repetição no seu dia), com o calendário, o local, as observações e o modelo (remédio, rotina, conta, manutenção). Sem período, de hoje a 7 dias. O id serve para editar ou apagar.",
     entrada: obj({
       de: DATA,
       ate: DATA,
@@ -136,7 +136,7 @@ export const TOOLS = [
     titulo: "Criar compromisso",
     grava: true,
     descricao:
-      "Cria um evento num calendário: um compromisso ou lembrete (padrão) ou um modelo: remedio (precisa do horário; um horário por chamada), rotina da casa, conta a pagar (dia todo, com valor) ou manutencao (a cada X; a próxima vem da última vez). Sem inicio, fica no dia todo. O compromisso de uma pessoa: quem (vai para o calendário dela). Sem quem nem calendario, o padrão (ou um com o nome do modelo, como Remédios ou Casa).",
+      "Cria um compromisso (evento) num calendário: um compromisso ou lembrete (padrão) ou um modelo: remedio (precisa do horário; um horário por chamada), rotina da casa, conta a pagar (dia todo, com valor) ou manutencao (a cada X; a próxima vem da última vez). Sem inicio, fica no dia todo. O compromisso de uma pessoa: quem (vai para o calendário dela). Sem quem nem calendario, o padrão (ou um com o nome do modelo, como Remédios ou Casa).",
     entrada: obj(
       {
         titulo: { type: "string" },
@@ -144,7 +144,7 @@ export const TOOLS = [
         data: { type: "string", description: "AAAA-MM-DD (ou hoje, amanhã); sem data, hoje. manutencao: a próxima vez; sem data, a ultima_vez mais o a_cada." },
         inicio: HOUR,
         fim: { type: "string", description: "HH:MM; sem fim, 1 hora depois (remédio 15 min, rotina 30 min)." },
-        data_fim: { type: "string", description: "Último dia de um evento de dia todo com vários dias (AAAA-MM-DD)." },
+        data_fim: { type: "string", description: "Último dia de um compromisso de dia todo com vários dias (AAAA-MM-DD)." },
         repete: { type: "string", enum: Object.keys(REPEATS), description: "Padrão: nao; remédio e rotina: diario; conta: mensal." },
         no_mes: { type: "string", enum: Object.keys(IN_MONTH), description: "Na repetição de todo mês, onde cai: no dia da data (padrão), no último dia do mês ou no último dia útil (de segunda a sexta). A data vai para esse dia, no mês dela." },
         repete_ate: { type: "string", description: "Último dia da repetição (AAAA-MM-DD); sem, para sempre." },
@@ -176,7 +176,7 @@ export const TOOLS = [
     nome: "editar_compromisso",
     titulo: "Editar compromisso",
     grava: true,
-    descricao: "Muda um evento (só o que vier). Num modelo, muda também quem, dose, tocar_no_silencioso (remédio), pontos, comodos, pular_feriados (rotina) ou valor. Mudar a data ou o início mantém a duração. repete muda a repetição deste dia em diante (uma rotina, um remédio, uma conta que se repete; nao: este é o último).",
+    descricao: "Muda um compromisso (evento), só o que vier. Num modelo, muda também quem, dose, tocar_no_silencioso (remédio), pontos, comodos, pular_feriados (rotina) ou valor. Mudar a data ou o início mantém a duração. repete muda a repetição deste dia em diante (uma rotina, um remédio, uma conta que se repete; nao: este é o último).",
     entrada: obj(
       {
         id: ID,
@@ -216,7 +216,7 @@ export const TOOLS = [
     grava: true,
     apaga: true,
     descricao:
-      "Apaga um evento do calendário (num que se repete: só este dia, este e os próximos ou a série toda). A pessoa parou um remédio, uma rotina ou outro que se repete (não toma mais, não faz mais, acabou): escopo este_e_proximos, que tira de hoje em diante e guarda o que passou; nunca só este dia.",
+      "Apaga um compromisso (evento) do calendário (num que se repete: só este dia, este e os próximos ou a série toda). A pessoa parou um remédio, uma rotina ou outro que se repete (não toma mais, não faz mais, acabou): escopo este_e_proximos, que tira de hoje em diante e guarda o que passou; nunca só este dia.",
     entrada: obj({ id: ID, escopo: SCOPE(true) }, ["id"]),
   },
   // 1.231.0 (Mais › Configurações › Dados › Apagados)
@@ -385,7 +385,7 @@ export const TOOLS = [
     nome: "calendarios",
     titulo: "Calendários",
     grava: false,
-    descricao: "Os calendários do Home Assistant como o CronologIA os vê: o nome, a cor, se está oculto, se aceita eventos novos e de quem é (o calendário de cada pessoa).",
+    descricao: "Os calendários do Home Assistant como o CronologIA os vê: o nome, a cor, se está oculto, se aceita compromissos novos e de quem é (o calendário de cada pessoa).",
     entrada: obj({}),
   },
   {
@@ -424,9 +424,9 @@ export const TOOLS = [
     entrada: obj({
       semana_comeca: { type: "string", enum: ["domingo", "segunda"] },
       local_e_notas: { type: "boolean" },
-      achar_horario_livre: { type: "boolean", description: "O Achar um horário livre, ao adicionar um evento." },
-      mandar_para_fora: { type: "boolean", description: "O Mandar do evento: a mensagem do WhatsApp para quem não usa o CronologIA." },
-      contar_os_dias: { type: "boolean", description: "O Contar os dias do evento: «Faltam 12 dias» no Agora e na Tela cheia." },
+      achar_horario_livre: { type: "boolean", description: "O Achar um horário livre, ao adicionar um compromisso." },
+      mandar_para_fora: { type: "boolean", description: "O Mandar do compromisso: a mensagem do WhatsApp para quem não usa o CronologIA." },
+      contar_os_dias: { type: "boolean", description: "O Contar os dias do compromisso: «Faltam 12 dias» no Agora e na Tela cheia." },
       remedios_da_viagem: { type: "boolean", description: "Os Remédios da viagem: quantos levar de cada um, num compromisso de dois dias ou mais e nos Dias fora." },
       como_se_faz: { type: "boolean", description: "O Como se faz da rotina, da manutenção e do remédio: a folha do MemorIA com o passo a passo, a um toque." },
       carro_pelos_quilometros: { type: "boolean", description: "A manutenção do carro vence pelo tempo ou pelos quilômetros, o que vier primeiro." },
@@ -814,8 +814,7 @@ export const TOOLS = [
 // The lines of the tool agora (the Agora of the CorrerIA shows them). Com 8, os remédios e as rotinas deixavam a manutenção vencida de fora, e o
 // quadro de lá dizia que não havia nenhuma. São 40 de cada tipo
 const NOW_MAX = 40;
-export const MANUAL = new Manual("CronologIA"); // O DOCS.md, lido na primeira pergunta
-// O que o manual do app diz (shared/manual.js), sem IA
+// O que o manual do app diz (manual.js), sem IA
 TOOLS.push({ nome: "como_usar", titulo: "Como usar o CronologIA", grava: false, descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]) });
 const BY_NAME_MAP = new Map(TOOLS.map((f) => [f.nome, f]));
 
@@ -1573,7 +1572,7 @@ export class Tools {
       }
     }
     const defaultValue = this.store.data.app.default_calendar;
-    if (!row(a.calendario) && !defaultValue) throw error(`Diga o calendario onde criar as rotinas. Os que aceitam eventos novos: ${this.calendarios().filter((c) => c.cria && !c.fora).map((c) => c.nome).join(", ") || "nenhum"}.`);
+    if (!row(a.calendario) && !defaultValue) throw error(`Diga o calendario onde criar as rotinas. Os que aceitam compromissos novos: ${this.calendarios().filter((c) => c.cria && !c.fora).map((c) => c.nome).join(", ") || "nenhum"}.`);
     const cal = this.calendario(row(a.calendario) || defaultValue, true);
     const remove = a.tirar_da_lista !== false && prev.canDelete;
     const r = await this.home.bring({ entity_id: l.id, calendar: cal.id, uids: items.map((i) => i.uid), remove: remove });
@@ -1968,7 +1967,7 @@ export class Tools {
     if (!this.backup) throw error("O backup não está disponível agora.");
     const out = await this.backup();
     const outside = out.fora || []; // O calendário que não respondeu fica de fora do backup, e a resposta diz qual
-    return `Backup salvo em ${out.folder}/${out.name}.${outside.length ? ` Sem os eventos de ${outside.join(", ")}, que ${outside.length === 1 ? "não respondeu" : "não responderam"}: tente de novo mais tarde.` : ""}`;
+    return `Backup salvo em ${out.folder}/${out.name}.${outside.length ? ` Sem os compromissos de ${outside.join(", ")}, que ${outside.length === 1 ? "não respondeu" : "não responderam"}: tente de novo mais tarde.` : ""}`;
   }
 
   /** What the AI of this app reads in the file the person sent (the same reading of the screen). */
@@ -2089,7 +2088,7 @@ export class Tools {
   ofPerson(name) {
     const w = this.calendarios().filter((c) => c.cria && !c.fora);
     const pc = personCalendar(name, this.store.data.app.people || {}, w.map((c) => ({ id: c.id, name: c.nome })));
-    if (!pc) throw error(`${name} não tem calendário (escolha em Mais › Família › Pessoas e pets) ou mande calendario. Os que aceitam eventos novos: ${w.map((c) => `${c.nome} (${c.id})`).join(", ") || "nenhum"}.`);
+    if (!pc) throw error(`${name} não tem calendário (escolha em Mais › Família › Pessoas e pets) ou mande calendario. Os que aceitam compromissos novos: ${w.map((c) => `${c.nome} (${c.id})`).join(", ") || "nenhum"}.`);
     return w.find((c) => c.id === pc.id);
   }
 
@@ -2107,8 +2106,8 @@ export class Tools {
     const c = all.find((x) => x.id === String(v).trim()) || all.find((x) => foldText(x.nome) === n) || all.find((x) => n && foldText(x.nome).includes(n));
     const ok = all.filter((x) => x.cria);
     const names = (creates ? ok : all).map((x) => `${x.nome} (${x.id})`).join(", ") || "nenhum";
-    if (!c) throw error(`Calendário não encontrado: ${v}. ${creates ? "Os que aceitam eventos novos" : "Os calendários"}: ${names}.`);
-    if (creates && !c.cria) throw error(`O calendário ${c.nome} não aceita eventos novos. Os que aceitam: ${ok.map((x) => `${x.nome} (${x.id})`).join(", ") || "nenhum"}.`);
+    if (!c) throw error(`Calendário não encontrado: ${v}. ${creates ? "Os que aceitam compromissos novos" : "Os calendários"}: ${names}.`);
+    if (creates && !c.cria) throw error(`O calendário ${c.nome} não aceita compromissos novos. Os que aceitam: ${ok.map((x) => `${x.nome} (${x.id})`).join(", ") || "nenhum"}.`);
     return c;
   }
 
@@ -2216,7 +2215,7 @@ export class Tools {
     if (!p) throw error(`Id inválido: ${id || "(vazio)"}. Use o id de cronologia_agenda ou de cronologia_resumo.`);
     if (p.cal === "gerencia") throw error("Essa é uma conta do GerencIA: mude pelo GerencIA.");
     const cal = this.calendarios().find((c) => c.id === p.cal);
-    if (!cal) throw error(`Calendário não encontrado: ${p.cal}. Busque o evento de novo com cronologia_agenda.`);
+    if (!cal) throw error(`Calendário não encontrado: ${p.cal}. Busque o compromisso de novo com cronologia_agenda.`);
     const t = whenMs(p.quando);
     if (!Number.isFinite(t)) throw error(`Id inválido: ${id}. Use o id de cronologia_agenda.`);
     const d0 = startOfDay(new Date(t));
@@ -2228,7 +2227,7 @@ export class Tools {
       const dele = (await this.fetchEvents(cal.id, isoWithOffset(addDays(d0, -60)), isoWithOffset(addDays(d0, 400)))).filter((e) => e.uid && e.uid === p.uid);
       if (dele.length === 1 && !dele[0].recurrence_id && !dele[0].rrule) raw = dele[0];
     }
-    if (!raw) throw error(`Evento não encontrado: ${id}. Busque de novo com cronologia_agenda.`);
+    if (!raw) throw error(`Compromisso não encontrado: ${id}. Busque de novo com cronologia_agenda.`);
     return { cal, raw };
   }
 
@@ -2574,7 +2573,7 @@ export class Tools {
     if (a.data_fim && start) throw error("data_fim é só para o dia todo; com horário, use fim (passando da meia-noite, termina no dia seguinte).");
     // The appointment of a person goes to the calendar of the person
     const cal = a.calendario ? this.calendario(a.calendario, true) : kind === "compromisso" ? (row(a.quem) ? this.ofPerson(row(a.quem, 40)) : this.padrao()) : this.ofModel(kind);
-    if (!cal) throw error("Nenhum calendário do Home Assistant aceita eventos novos.");
+    if (!cal) throw error("Nenhum calendário do Home Assistant aceita compromissos novos.");
     let k = null;
     if (a.revezam != null && kind !== "rotina") throw error("revezam só vale para rotina.");
     if (kind !== "compromisso") {
@@ -2724,12 +2723,12 @@ export class Tools {
     const scope = a.escopo || "este";
     if (!["este", "este_e_proximos"].includes(scope)) throw error("escopo: este ou este_e_proximos.");
     const { cal, raw } = await this.findEvent(a.id);
-    if (!raw.uid) throw error("Esse evento não muda por aqui: o calendário não dá um identificador para ele.");
-    if (!(cal.edita || (cal.cria && cal.apaga))) throw error(`O calendário ${cal.nome} não deixa mudar eventos.`);
+    if (!raw.uid) throw error("Esse compromisso não muda por aqui: o calendário não dá um identificador para ele.");
+    if (!(cal.edita || (cal.cria && cal.apaga))) throw error(`O calendário ${cal.nome} não deixa mudar compromissos.`);
     const k = parseKind(raw.description);
     const kind = k ? k.kind : "compromisso";
     const so = { quem: ["remedio", "rotina", "manutencao"], dose: ["remedio"], pontos: ["rotina", "manutencao"], comodos: ["rotina", "manutencao"], como_se_faz: ["remedio", "rotina", "manutencao"], valor: ["conta"], revezam: ["rotina"] };
-    for (const [field, kinds] of Object.entries(so)) if (field in a && !kinds.includes(kind)) throw error(`${field} só vale num evento de ${kinds.map((t) => KINDS[t].label.toLowerCase()).join(" ou ")}${k ? `; este é ${KINDS[kind].label.toLowerCase()}` : ""}.`);
+    for (const [field, kinds] of Object.entries(so)) if (field in a && !kinds.includes(kind)) throw error(`${field} só vale em ${kinds.map((t) => KINDS[t].label.toLowerCase()).join(" ou ")}${k ? `; este é ${KINDS[kind].label.toLowerCase()}` : ""}.`);
     // Estas duas não têm regra na agenda: a manutenção se repete pelo a_cada (o A cada da janela), e a rotina que volta depois de feita, pelo
     // volta_dias (com uma regra junto, ela aparecia duas vezes)
     const maintenance = kind === "manutencao";
@@ -2755,7 +2754,7 @@ export class Tools {
     if (a.dia_todo === true && (a.inicio || a.fim)) throw error("dia_todo com inicio ou fim: escolha um.");
     const allDay = a.dia_todo === true || (!a.inicio && wasAllDay);
     if (allDay && a.dia_todo === false) throw error("Para tirar do dia todo, mande o inicio.");
-    if (allDay && a.fim) throw error("Para pôr horário num evento de dia todo, mande o inicio.");
+    if (allDay && a.fim) throw error("Para pôr horário num compromisso de dia todo, mande o inicio.");
     const ev = { summary: "titulo" in a ? row(a.titulo, 200) || raw.summary : raw.summary };
     if (allDay) {
       const len = wasAllDay ? Math.max(1, Math.round((startOfDay(e0) - startOfDay(s0)) / DAY)) : 1;
@@ -2840,7 +2839,7 @@ export class Tools {
       if (r === null) throw error("Diga a repetição: repete.");
       if (r !== "igual" && !(r in REPEATS)) throw error(`repete: ${Object.keys(REPEATS).join(", ")}.`);
       const end = r === "nao" ? (raw.rrule ? day : null) : a.repete_ate ? parseDay(a.repete_ate, today, "repete_ate", { desde: startOfDay(day) }) : null;
-      if (r === "nao" && !raw.rrule) throw error("Esse evento não se repete.");
+      if (r === "nao" && !raw.rrule) throw error("Esse compromisso não se repete.");
       if (end && end < day) throw error("repete_ate vem antes deste dia.");
       let base = r === "nao" ? freq : each ? rruleOf(each) : r === "igual" ? now : REPEATS[r];
       if (!base) throw error("Diga a repetição: repete.");
@@ -2911,8 +2910,8 @@ export class Tools {
     const scope = a.escopo || "este";
     if (!["este", "este_e_proximos", "todos"].includes(scope)) throw error("escopo: este, este_e_proximos ou todos.");
     const { cal, raw } = await this.findEvent(a.id);
-    if (!raw.uid) throw error("Esse evento não sai por aqui: o calendário não dá um identificador para ele.");
-    if (!cal.apaga) throw error(`O calendário ${cal.nome} não deixa apagar eventos.`);
+    if (!raw.uid) throw error("Esse compromisso não sai por aqui: o calendário não dá um identificador para ele.");
+    if (!cal.apaga) throw error(`O calendário ${cal.nome} não deixa apagar compromissos.`);
     const repeats = !!raw.recurrence_id;
     const opts = {};
     if (repeats && scope !== "todos") {
@@ -3268,7 +3267,7 @@ export class Tools {
       } else {
         const person = names.find((p) => foldText(p) === q) || names.find((p) => foldText(p).split(" ")[0] === q);
         if (!person) throw error(`Pessoa não encontrada: ${a.de_quem}. As pessoas: ${names.join(", ") || "nenhuma"}.`);
-        if (!c.cria) throw error(`${c.nome} não aceita eventos novos: não serve de calendário de uma pessoa.`);
+        if (!c.cria) throw error(`${c.nome} não aceita compromissos novos: não serve de calendário de uma pessoa.`);
         const k = Object.keys(people).find((x) => foldText(x) === foldText(person)) || person;
         people[k] = { ...(people[k] || {}), cal: c.id };
         changed.push(`é o calendário de ${person}`);

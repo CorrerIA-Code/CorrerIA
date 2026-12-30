@@ -266,7 +266,7 @@ export class Restore {
       missing,
       moved: [...map].filter(([a, b]) => a !== b).length,
     };
-    this.log.info(`Dados restaurados (${reason}): ${out.rules} repetições, ${added} itens repostos${missing.length ? `, listas não encontradas: ${missing.join(", ")}` : ""}`);
+    this.log.info(`Dados restaurados (${reason}): ${out.rules} repetições, ${added} de volta às listas${missing.length ? `, listas não encontradas: ${missing.join(", ")}` : ""}`);
     return out;
   }
 }

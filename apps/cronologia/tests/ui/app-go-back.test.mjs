@@ -1,5 +1,5 @@
 // tests/ui: o Voltar do celular (o popstate) no app inteiro, com a MockApi da prévia, em cada estado: a janela do
-// CorrerIA não mexe; o passo do Trazer eventos volta às opções; a janela aberta de dentro de outra volta para ela (não com
+// CorrerIA não mexe; o passo do Trazer compromissos volta às opções; a janela aberta de dentro de outra volta para ela (não com
 // a câmera); o microfone para sem fechar a janela; a Tela cheia sai (não dentro do CorrerIA); a seleção acaba; o caminho
 // vira o canônico. E o Fechar de uma janela conta as entradas dela (a de baixo, o passo, a que sobrou, o microfone).
 import { registerHooks } from "node:module";
@@ -38,7 +38,7 @@ const goBack = (app, state) => {
 };
 
 describe("the Back of the phone, each state", () => {
-  it("the window of the CorrerIA: nothing; the step of Trazer eventos: back to the choices", async () => {
+  it("the window of the CorrerIA: nothing; the step of Trazer compromissos: back to the choices", async () => {
     const app = await open();
     app._dialog = true;
     app._sheet = "form";

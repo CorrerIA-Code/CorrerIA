@@ -2,14 +2,14 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/outra-data.webp" width="260" alt="Outra data"></p>
 
-O que tem prazo aparece no **Agora**, junto por dia. Prazo é só o que você define. Algumas integrações preenchem sozinhas a data dos itens: a Problem List, por exemplo, põe ali desde quando o aparelho está fora do ar. Essa data aparece só como informação, em cinza: não atrasa, não entra no **Agora** nem no número da aba, e o CronologIA também não a trata como prazo.
+O que tem prazo aparece no **Agora**, junto por dia. Prazo é só o que você define. Algumas integrações preenchem sozinhas a data das tarefas: a Problem List, por exemplo, põe ali desde quando o aparelho está fora do ar. Essa data aparece só como informação, em cinza: não atrasa, não entra no **Agora** nem no número da aba, e o CronologIA também não a trata como prazo.
 
 As tarefas com prazo aparecem também no CronologIA, no **Agora** e no calendário, com a integração com o ResolvIA ligada lá. O aviso de prazos vem só daqui.
 
 **Desligar os prazos**:
 
 - Numa lista: em **Mais › Listas › (a lista) › Controlar prazos**.
-- Em tudo, deixando as datas para o CronologIA: em **Mais › Configurações › Opções › Prazos › Controlar prazos**. Somem o que vence do Agora, o campo Prazo do item e a opção de prazos em Personalizar. As datas que os itens já têm continuam guardadas e aparecem em cinza. No CronologIA, o **Novo › Tarefa** também deixa de oferecer prazo.
+- Em tudo, deixando as datas para o CronologIA: em **Mais › Configurações › Opções › Prazos › Controlar prazos**. Somem o que vence do Agora, o campo Prazo da tarefa e a opção de prazos em Personalizar. As datas que as tarefas já têm continuam guardadas e aparecem em cinza. No CronologIA, o **Novo › Tarefa** também deixa de oferecer prazo.
 
 ### Prazo nas listas sem data
 

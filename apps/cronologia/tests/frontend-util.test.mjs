@@ -48,7 +48,7 @@ describe("util: text", () => {
   it("1.221.0 naoDeu: o quê e o porquê; sem a conexão, só a frase da família", () => {
     const e = (message, code) => Object.assign(new Error(message), { code });
     const WITHOUT = "Sem conexão com o Home Assistant. Tente de novo.";
-    assert.equal(U.failedMsg("Não consegui salvar", e("Esse calendário não deixa mudar eventos")), "Não consegui salvar: Esse calendário não deixa mudar eventos");
+    assert.equal(U.failedMsg("Não consegui salvar", e("Esse calendário não deixa mudar compromissos")), "Não consegui salvar: Esse calendário não deixa mudar compromissos");
     for (const err of [e("O Home Assistant não respondeu.", "ha_fora"), e("caiu", "disconnected"), new TypeError("Failed to fetch")]) assert.equal(U.failedMsg("Não consegui salvar", err), WITHOUT);
     assert.equal(U.failedMsg("Não li", e("A IA não respondeu. Tente de novo.")), "A IA não respondeu. Tente de novo.");
   });

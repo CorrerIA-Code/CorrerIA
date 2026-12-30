@@ -156,7 +156,7 @@ describe("frontend/ics: parseICS", () => {
     );
     assert.deepEqual(
       events.map((e) => e.title),
-      ["Com alarme", "Evento", "Exceção"],
+      ["Com alarme", "Compromisso", "Exceção"],
     );
     assert.equal(events[0].notes, "", "the alarm's description is not the event's");
     assert.equal(events[0].location, "Depois do alarme");

@@ -191,7 +191,7 @@ describe("1.213.0: a cor das pessoas e dos pets", () => {
   });
 
   // O mesmo nome tinha uma cor na janela do compromisso e outra no remédio, no Trazer e no Exportar
-  it("1.221.0: o calendário da Ana na cor dela em toda escolha: o remédio, o Trazer eventos, o Trazer uma lista e o Exportar", async () => {
+  it("1.221.0: o calendário da Ana na cor dela em toda escolha: o remédio, o Trazer compromissos, o Trazer uma lista e o Exportar", async () => {
     const app = await newApp();
     const [personal, other] = app._writable();
     await app._saveAppPrefs({ people: { Ana: { cal: personal.id } } });

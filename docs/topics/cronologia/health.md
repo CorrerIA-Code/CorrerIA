@@ -10,7 +10,7 @@ A lista de vacinas de cada pessoa e de cada pet, com o que falta e as próximas.
 4. Marque as que ela já tomou: uma a uma, com **Já tomou todas** ou com **Ler a caderneta com IA**.
 
 - **Confira na caderneta** tem as que já passaram da idade e não estão marcadas. O toque na dose abre **Quando tomou**, com **Hoje**, **Ontem** e **Outra data**, e também **Tomou, sem o dia** e **Não precisa**.
-- **Próximas** tem as doses com a data. **Pôr na agenda** abre o evento já preenchido, e você escolhe a hora e o lugar.
+- **Próximas** tem as doses com a data. **Pôr na agenda** abre o compromisso já preenchido, e você escolhe a hora e o lugar.
 - **Tomadas** tem as marcadas. O toque troca o dia ou desmarca.
 - **Outra vacina** põe na lista uma que não está nela, como a V10 do cachorro ou a de herpes-zóster.
 - **Ler a caderneta com IA** precisa da IA ligada. A foto vai para a IA escolhida e não fica guardada. Confira cada dose antes de marcar: a IA pode errar uma data escrita à mão.

@@ -60,6 +60,24 @@ export function colorVars(color, dark, prefix = "c") {
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+// ---------- Tarefa ou item
+
+/** De que tipo são as listas (uma ou várias): "item", "tarefa" ou "", com os dois tipos ou sem saber. */
+const kindOf = (lists) => {
+  const kinds = new Set([].concat(lists || []).filter(Boolean).map((l) => (l.shopping ? "item" : "tarefa")));
+  return kinds.size === 1 ? [...kinds][0] : "";
+};
+
+/** A lista de compras tem itens; as outras, tarefas. Com listas dos dois tipos, a frase que serve para as duas (both). */
+export const taskOrItem = (lists, task, item, both = task) => ({ tarefa: task, item })[kindOf(lists)] || both;
+
+/** «3 tarefas» ou «3 itens»; did diz o que houve («3 tarefas apagadas», «3 itens apagados»). Com os dois tipos, «3 marcados» (both) ou «3 apagados». */
+export function countOf(lists, n, did = "", both = did || "marcado") {
+  const [one, many] = { tarefa: ["tarefa", "tarefas"], item: ["item", "itens"] }[kindOf(lists)] || ["", ""];
+  const verb = !one ? both : one === "tarefa" ? did.replace(/o$/, "a") : did;
+  return [n, n === 1 ? one : many, verb && `${verb}${n === 1 ? "" : "s"}`].filter((x) => x !== "").join(" ");
+}
+
 // ---------- Agrupar por De quem é
 
 /** The groups of Minhas listas: [{key, name, icon, lists, off}], in order. how: "quem" (each person A–Z, then De todos),

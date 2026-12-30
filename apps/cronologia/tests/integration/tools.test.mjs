@@ -167,7 +167,7 @@ describe("CorrerIA: the switch, the file and the key", () => {
   it("wrong arguments are 400 with what is valid; an unknown tool 404; a body that isn't JSON 400", async () => {
     let r = await tool("criar_compromisso", { titulo: "x", calendario: "Feriados Brasil" });
     assert.equal(r.status, 400);
-    assert.match(r.body.erro, /não aceita eventos novos\. Os que aceitam: /);
+    assert.match(r.body.erro, /não aceita compromissos novos\. Os que aceitam: /);
     r = await tool("marcar_feito", { id: "calendar.casa|nada|2026-01-01" });
     assert.equal(r.status, 400);
     r = await tool("voar");

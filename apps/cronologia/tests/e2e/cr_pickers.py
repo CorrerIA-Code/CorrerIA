@@ -41,9 +41,9 @@ async def main():
                 await pg.goto(URL); await pg.wait_for_timeout(1600)
                 a = pg.locator("cronologia-app"); sheet = a.locator(".sheet")
                 surface = "rgb(28, 28, 28)" if scheme == "dark" else "rgb(255, 255, 255)"  # The card of the Home Assistant theme (outside it, the default)
-                # Novo › Evento: Começa and Termina
+                # Novo › Compromisso: Começa and Termina
                 await a.locator(".tab.fab").click(); await pg.wait_for_timeout(500)
-                await no_native(a, f"{k} Novo › Evento")
+                await no_native(a, f"{k} Novo › Compromisso")
                 start, end = field_of(sheet, "Começa"), field_of(sheet, "Termina")
                 st0, en0 = await value(start), await value(end)
                 txt = (await start.inner_text()).strip()

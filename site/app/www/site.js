@@ -161,7 +161,7 @@ async function folks(open = "") {
 /** Administrar o site: as listas de tarefas e as agendas guardadas aqui. */
 async function collection() {
   const { itens: items, trazer: bring } = await askFor("acervo"), where = screen.querySelector("#acervo");
-  const account = (x) => (x.tipo === "lista" ? `Lista · ${x.quantos} ${x.quantos === 1 ? "item aberto" : "itens abertos"}` : `Agenda · ${x.quantos} ${x.quantos === 1 ? "compromisso" : "compromissos"}`);
+  const account = (x) => (x.tipo === "lista" ? `Lista · ${x.quantos} ${x.quantos === 1 ? "pendente" : "pendentes"}` : `Agenda · ${x.quantos} ${x.quantos === 1 ? "compromisso" : "compromissos"}`);
   where.innerHTML = `<h2>${ic("agenda")}Listas e agendas</h2><p class="lead">Ficam guardadas no site e aparecem nos módulos.</p>
     <ul class="linhas">${items.map((x) => `<li data-id="${esc(x.id)}"><span class="nome"><b>${esc(x.nome)}</b><small>${account(x)}</small></span><span class="lado"><button class="btn mini" data-editar aria-label="Editar ${esc(x.nome)}">${ic("lapis")}Editar</button></span></li>`).join("")}</ul>
     <button class="btn nova" data-nova>${ic("mais")}Nova lista ou agenda</button>${bring ? `<button class="btn" data-trazer>${ic("baixar")}Trazer do Home Assistant</button>` : ""}`;

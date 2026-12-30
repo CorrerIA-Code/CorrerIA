@@ -1,5 +1,5 @@
 // tests/ui: o Ler com IA › Colar mensagem do app inteiro (com a MockApi da prévia, como o app-screens.test.mjs): a mensagem
-// colada, o Encontrar eventos (a IA da MockApi acha os eventos), a revisão (desmarcar um, mudar o título de outro) e o
+// colada, o Encontrar compromissos (a IA da MockApi acha os eventos), a revisão (desmarcar um, mudar o título de outro) e o
 // Adicionar, que cria só os marcados no calendário escolhido; sem texto, sem IA, sem nada achado e com a IA falhando, o que
 // a pessoa lê.
 import { registerHooks } from "node:module";
@@ -49,9 +49,9 @@ describe("Ler com IA › Colar mensagem", () => {
     assert.equal(app._sheet, "import");
     assert.equal(app._form.step, "text");
     app._setForm({ text: "Dentista sexta às 15h e a reunião da escola segunda às 19h" });
-    play(app, /^Encontrar eventos$/);
+    play(app, /^Encontrar compromissos$/);
     assert.equal(app._form.step, "loading");
-    assert.match(text(app.render()), /Procurando eventos com IA/);
+    assert.match(text(app.render()), /Procurando compromissos com IA/);
     await until(() => app._form.step === "review");
     const items = app._form.items;
     assert.ok(items.length >= 2, `events found (${items.length})`);
@@ -77,7 +77,7 @@ describe("Ler com IA › Colar mensagem", () => {
     app._ai = { ...app._ai, ready: true };
     app._openImport("text");
     app._setForm({ text: "Dentista sexta às 15h e a reunião da escola segunda às 19h" });
-    play(app, /^Encontrar eventos$/);
+    play(app, /^Encontrar compromissos$/);
     await until(() => app._form.step === "review");
     const cal = app._form.target;
     const n = app._form.items.length;
@@ -85,7 +85,7 @@ describe("Ler com IA › Colar mensagem", () => {
     app._showToast = (t) => toasts.push(t);
     const buttons = controls(app.render()).map((c) => c.text.replace(/\s+/g, " ").trim());
     const k = buttons.indexOf("Adicionar e abrir outro");
-    assert.ok(k >= 0 && /^Adicionar \d+ eventos?/.test(buttons[k + 1]), `o outro logo antes do Adicionar (${buttons})`);
+    assert.ok(k >= 0 && /^Adicionar \d+ compromissos?/.test(buttons[k + 1]), `o outro logo antes do Adicionar (${buttons})`);
     const createdList = [];
     const create = app.api.createEvent.bind(app.api);
     app.api.createEvent = async (c, ev) => (createdList.push(ev.summary), create(c, ev));
@@ -112,7 +112,7 @@ describe("Ler com IA › Colar mensagem", () => {
     app.api.extract = async () => ({ events: [] });
     app._readText();
     await until(() => app._form.step === "text" && !!app._form.error);
-    assert.match(app._form.error, /Não encontrei eventos com data nessa mensagem/);
+    assert.match(app._form.error, /Não encontrei compromissos com data nessa mensagem/);
     assert.equal(app._form.text, "amanhã às 10h", "the text stays");
     app.api.extract = async () => {
       throw new Error("A IA não respondeu");

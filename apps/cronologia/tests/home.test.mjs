@@ -1042,7 +1042,7 @@ describe("Home: maintenance", () => {
     await assert.rejects(r.home.toTomorrow(CAL, "vaso", true, "20991231"), { code: "not_found" });
     await assert.rejects(r.home.toTomorrow("calendar.nada", "vaso", true, "20261103"), { code: "not_found" });
     const ro = setup({ events: { [CAL]: [occ] }, features: 1 });
-    await assert.rejects(ro.home.toTomorrow(CAL, "vaso", true, "20261103"), { code: "not_supported", message: "Esse calendário não deixa mudar eventos" });
+    await assert.rejects(ro.home.toTomorrow(CAL, "vaso", true, "20261103"), { code: "not_supported", message: "Esse calendário não deixa mudar compromissos" });
   });
   it("Amanhã: errors (not found, not a routine nor a maintenance, repeated by the calendar, read-only calendar)", async () => {
     const rep = bed({ uid: "lixo", rrule: "FREQ=DAILY", description: "#rotina\nPontos: 5" });

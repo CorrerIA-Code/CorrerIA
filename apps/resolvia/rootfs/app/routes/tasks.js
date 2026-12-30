@@ -199,7 +199,7 @@ export const taskRoutes = {
   "resolvia/notebook/mandar"(id, type, msg) {
     if (!nbOn()) return this.error(id, "notebook_off", "O Gemini Notebook não está conectado no CorrerIA.");
     const file = String(msg.file || "");
-    if (!PHOTO_RE.test(file) || !store.photosInUse().has(file)) return this.error(id, "not_found", "Salve o item com o anexo antes de mandar.");
+    if (!PHOTO_RE.test(file) || !store.photosInUse().has(file)) return this.error(id, "not_found", "Salve o anexo antes de mandar.");
     let data;
     try {
       data = fs.readFileSync(path.join(PHOTO_DIR, file));
@@ -243,7 +243,7 @@ export const taskRoutes = {
    * -> {points: 0} | {ask: true, points, participantes} | {key, who, points, participantes}
    */
   async "resolvia/points/done"(id, type, msg) {
-    if (!isTodo(msg.entity_id) || typeof msg.uid !== "string" || !msg.uid) return this.refuse(id, "invalid_format", "item inválido");
+    if (!isTodo(msg.entity_id) || typeof msg.uid !== "string" || !msg.uid) return this.refuse(id, "invalid_format", "tarefa inválida");
     return this.result(id, await pointsDone({ ...msg, userId: this.user.id }));
   },
 

@@ -100,14 +100,13 @@ export const ListsScreen = (Base) => class extends Base {
 
   /** The box of the home, like the InventarIA: the first letter already opens Buscar with it. */
   _renderHomeSearch() {
-    const n = this._visible().reduce((sum, l) => sum + ((l.items && l.items.length) || 0), 0);
     return html`<form class="search-box home-search" role="search" @submit=${(e) => {
       e.preventDefault();
       this._query = e.target.q.value.trim();
       this._toSearch();
     }}>
       ${icon("search")}
-      <input type="search" name="q" placeholder="Procurar" aria-label=${n ? `Procurar entre ${plural(n, "item", "itens")}` : "Procurar nas listas"} autocomplete="off" enterkeyhint="search" @input=${(e) => {
+      <input type="search" name="q" placeholder="Procurar" aria-label="Procurar nas listas" autocomplete="off" enterkeyhint="search" @input=${(e) => {
         if (!e.target.value.trim()) return;
         this._query = e.target.value;
         e.target.value = "";

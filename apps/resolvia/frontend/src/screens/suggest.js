@@ -7,7 +7,7 @@
 import { html, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 import { beginning } from "../shared/first-steps.js"; // o «Vamos começar» da casa nova
-import { F, has, plural, parseDue, dayDiff, dueInfo, why } from "../helpers/util.js";
+import { F, has, plural, parseDue, dayDiff, dueInfo, why, countOf } from "../helpers/util.js";
 import { interval } from "../../../rootfs/app/services/repeat-types.js";
 import { NowOrderBase } from "../shared/now-order.js";
 
@@ -370,7 +370,7 @@ export const SuggestMixin = (Base) =>
         fact("calendar-clock", "", "Próximo prazo", next ? next.i.summary : "Sem prazos marcados", next ? next.d.text : "", next ? () => this._go(`/lista/${next.l.id}`) : null);
       }
       fact("list-checks", "", "Mais cheia", full ? full.name : "Nada pendente", full ? plural(full.pending, "pendente", "pendentes") : "", full ? () => this._go(`/lista/${full.id}`) : null);
-      if (!this._dueOn()) fact("circle-check", "", "Concluídos", plural(done, "item", "itens"), "", null);
+      if (!this._dueOn()) fact("circle-check", "", "Concluídos", countOf(lists, done, "", ""), "", null);
       // Num cartão, o Resumo (o #home-resumo do InventarIA), que fecha pelo título como os outros e entra no Abrir tudo
       return html`<section class="panel home-resumo" id="home-resumo">
         <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("chart-pie")}</span><h2>Resumo</h2></div>

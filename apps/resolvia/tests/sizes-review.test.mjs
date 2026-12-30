@@ -26,7 +26,7 @@ describe("2.177.0: nenhuma letra clara demais", () => {
   const lightPower = (c) => c.map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
   const contrast = (a, b) => (Math.max(lightPower(a), lightPower(b)) + 0.05) / (Math.min(lightPower(a), lightPower(b)) + 0.05);
 
-  it("o cinza mais claro (--rv-faint, 2,6:1) fica só nos ícones: o Procurar e o Novo item vazios usam o que se lê", () => {
+  it("o cinza mais claro (--rv-faint, 2,6:1) fica só nos ícones: o Procurar e a Nova tarefa vazios usam o que se lê", () => {
     let iconList = 0;
     for (const f of SOURCES)
       for (const [sel, body] of ruleList(read(`frontend/src/${f}`)))
@@ -87,13 +87,13 @@ describe("2.177.0 (RE-T26): 44 px de toque", () => {
 
   it("o círculo de concluir, a alça de arrastar e os botões pequenos das linhas", () => {
     assert.ok(tap(".check", value(".check", "border")) >= 44, `${tap(".check", value(".check", "border"))}: eram 39,6`);
-    assert.equal(tap(".imp-row .check", value(".imp-row .check", "border-width")), 44, "o do Revisar itens");
+    assert.equal(tap(".imp-row .check", value(".imp-row .check", "border-width")), 44, "o do Revisar a lista");
     assert.equal(tap(".grip"), 44);
     assert.equal(tap(".icon-btn.mini"), 44);
     for (const s of [".grip", ".icon-btn.mini", ".check"]) assert.equal(value(s, "position"), "relative", `${s}: o ::after conta dele`);
   });
 
-  it("Revisar itens: o círculo do Selecionar, e as etiquetas com 8 px a mais em cima e embaixo", () => {
+  it("Revisar a lista: o círculo do Selecionar, e as etiquetas com 8 px a mais em cima e embaixo", () => {
     const brand = Object.fromEntries(ruleList(read("frontend/src/shared/search.js")).filter(([s]) => s === ".sel-mark").flatMap(([, c]) => c.split("; ").map((x) => x.replace(/;$/, "").split(": "))));
     assert.deepEqual([value(".imp-row .check", "width"), value(".imp-row .check", "border-radius")], [brand.width, brand["border-radius"]], "escolher é o mesmo desenho em toda tela");
     assert.equal(px(value(".imp-dest", "min-height")) + 16, 44);

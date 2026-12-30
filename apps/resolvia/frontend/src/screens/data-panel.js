@@ -43,18 +43,18 @@ export const DataMixin = (Base) =>
     _dataTexts() {
       return {
         exportar: [
-          ["sheet", "Planilha (CSV)", "Abre no Excel e no Google Planilhas, com um item por linha.", ["csv", "Baixar CSV"]],
+          ["sheet", "Planilha (CSV)", "Abre no Excel e no Google Planilhas, com o que há em cada lista.", ["csv", "Baixar CSV"]],
           ["braces", "Dados completos (JSON)", "Todos os campos, para backup ou para outro sistema.", ["json", "Baixar JSON"]],
-          ["archive", "Tudo (ZIP)", "As listas com todos os itens, até os concluídos, a planilha e as configurações do ResolvIA num arquivo só.", ["zip", "Baixar ZIP"]],
+          ["archive", "Tudo (ZIP)", "As listas inteiras, até o que já foi concluído, a planilha e as configurações do ResolvIA num arquivo só.", ["zip", "Baixar ZIP"]],
         ],
-        apagados: "Os itens apagados ficam aqui por 30 dias.",
+        apagados: "O que você apaga nas listas fica aqui por 30 dias.",
         mais: this._tablesCard(),
         importar: {
           lead: "Um .zip ou .json exportado pelo ResolvIA, sem duplicar.",
           botoes: html`<button class="btn outline sm" @click=${() => this._pickDataImport()}>${icon("upload")}Escolher arquivo</button>`,
         },
-        onde: { lead: "Os backups do Home Assistant guardam os itens e as configurações." },
-        zerar: "Apaga os itens das listas ligadas aqui, as repetições, os pontos, os cômodos, os equipamentos, quem faz, os consertos, os passos, os lugares e o histórico dos Gráficos. As configurações ficam. Antes, o ResolvIA guarda uma cópia em Versões anteriores.",
+        onde: { lead: "Os backups do Home Assistant guardam as listas e as configurações." },
+        zerar: "Apaga tudo o que está nas listas ligadas aqui, as repetições, os pontos, os cômodos, os equipamentos, quem faz, os consertos, os passos, os lugares e o histórico dos Gráficos. As configurações ficam. Antes, o ResolvIA guarda uma cópia em Versões anteriores.",
         arquivo: ".zip,.json,application/zip,application/json",
       };
     }
@@ -64,7 +64,7 @@ export const DataMixin = (Base) =>
 
     /** O que uma versão tem, sem o que é zero, e por que ela foi guardada. */
     _whatItHas(v) {
-      const t = [v.items && plural(v.items, "item", "itens"), v.lists && plural(v.lists, "lista personalizada", "listas personalizadas"), v.rules && plural(v.rules, "repetição", "repetições"), WHY[v.reason] || "automática"].filter(Boolean).join(" · ");
+      const t = [v.items && plural(v.items, "pendente", "pendentes"), v.lists && plural(v.lists, "lista personalizada", "listas personalizadas"), v.rules && plural(v.rules, "repetição", "repetições"), WHY[v.reason] || "automática"].filter(Boolean).join(" · ");
       return t.charAt(0).toUpperCase() + t.slice(1);
     }
 
@@ -105,11 +105,11 @@ export const DataMixin = (Base) =>
     _restoredText(n, what) {
       let t =
         n.added || n.added === 0
-          ? `${what}: ${n.added ? plural(n.added, "item voltou", "itens voltaram") + " para as listas" : "nenhum item faltava nas listas"}, ${plural(n.rules, "repetição", "repetições")}`
+          ? `${what}: ${n.added ? plural(n.added, "voltou", "voltaram") + " para as listas" : "nada faltava nas listas"}, ${plural(n.rules, "repetição", "repetições")}`
           : `${what}: ${plural(n.rules, "repetição", "repetições")}`;
       if (n.missing && n.missing.length) t += `. ${n.missing.length === 1 ? "Lista não encontrada" : "Listas não encontradas"}: ${n.missing.join(", ")}`;
-      if (n.unsupported) t += `. ${plural(n.unsupported, "item ficou", "itens ficaram")} de fora (a lista não aceita itens novos)`;
-      if (n.failed) t += `. ${plural(n.failed, "item falhou", "itens falharam")}`;
+      if (n.unsupported) t += `. ${plural(n.unsupported, "ficou", "ficaram")} de fora (a lista não deixa adicionar)`;
+      if (n.failed) t += `. ${plural(n.failed, "falhou", "falharam")}`;
       return t;
     }
 
@@ -120,7 +120,7 @@ export const DataMixin = (Base) =>
       if (file.size > MAX_IMPORT) return this._showToast(`O arquivo passa de 500 MB, o máximo para importar. Copie o .zip para a pasta share/resolvia do ${window.appsDoSite.casa().maquina} e use Ver backups.`);
       this._openSheet("confirm", {
         title: "Importar arquivo?",
-        text: `Os nomes, as cores e os ícones das listas e as repetições passam a ser os de “${clip(file.name, 40)}”. Os itens pendentes que faltarem voltam, sem duplicar. Antes, o ResolvIA guarda uma cópia de hoje em Versões anteriores.`,
+        text: `Os nomes, as cores e os ícones das listas e as repetições passam a ser os de “${clip(file.name, 40)}”. O que estava pendente e não está mais nas listas volta, sem duplicar. Antes, o ResolvIA guarda uma cópia de hoje em Versões anteriores.`,
         label: "Importar",
         run: async () => {
           this._closeSheet();
@@ -140,7 +140,7 @@ export const DataMixin = (Base) =>
     _confirmRestoreBackup(b) {
       this._openSheet("confirm", {
         title: "Restaurar este backup?",
-        text: `As configurações do ResolvIA voltam a ser as do backup de ${this._dateTime(b.date)}. Os itens pendentes que faltarem voltam, sem duplicar. Antes, o ResolvIA guarda uma cópia de hoje.`,
+        text: `As configurações do ResolvIA voltam a ser as do backup de ${this._dateTime(b.date)}. O que estava pendente e não está mais nas listas volta, sem duplicar. Antes, o ResolvIA guarda uma cópia de hoje.`,
         label: "Restaurar",
         run: async () => {
           this._closeSheet();
@@ -168,10 +168,10 @@ export const DataMixin = (Base) =>
     /** Começar do zero: asks first; then what the app keeps of the tasks goes (the lists and the settings stay). */
     _confirmErase() {
       const theyStay = this._stayOnReset();
-      const stays = theyStay.length ? ` Os itens de ${mergedList(theyStay)} ficam: ${theyStay.length > 1 ? "essas listas não deixam" : "essa lista não deixa"} o ResolvIA apagar e devolver.` : "";
+      const stays = theyStay.length ? ` O que está em ${mergedList(theyStay)} fica: ${theyStay.length > 1 ? "essas listas não deixam" : "essa lista não deixa"} o ResolvIA apagar e devolver.` : "";
       this._openSheet("confirm", {
         title: "Começar do zero?",
-        text: `Apaga os itens das listas ligadas aqui e o que o ResolvIA guarda deles: repetições, pontos, cômodos, equipamentos, quem faz, consertos, passos, lugares e o histórico dos Gráficos.${stays} As configurações continuam. Antes, o ResolvIA guarda uma cópia em Versões anteriores, e restaurar traz de volta os itens pendentes.`,
+        text: `Apaga tudo o que está nas listas ligadas aqui e o que o ResolvIA guarda: repetições, pontos, cômodos, equipamentos, quem faz, consertos, passos, lugares e o histórico dos Gráficos.${stays} As configurações continuam. Antes, o ResolvIA guarda uma cópia em Versões anteriores, e restaurar traz de volta o que estava pendente.`,
         label: "Apagar tudo",
         run: async () => {
           this._closeSheet();
@@ -191,8 +191,8 @@ export const DataMixin = (Base) =>
       this._openSheet("confirm", {
         title: "Restaurar esta versão?",
         text: v.items != null
-          ? `As configurações do ResolvIA e as repetições voltam a ser as de ${this._dateTime(v.when)}. Os itens pendentes que faltarem voltam, sem duplicar. Antes, o ResolvIA guarda uma cópia de hoje.`
-          : `As configurações do ResolvIA e as repetições voltam a ser as de ${this._dateTime(v.when)}. Os itens das listas não mudam. Antes, o ResolvIA guarda uma cópia de hoje.`,
+          ? `As configurações do ResolvIA e as repetições voltam a ser as de ${this._dateTime(v.when)}. O que estava pendente e não está mais nas listas volta, sem duplicar. Antes, o ResolvIA guarda uma cópia de hoje.`
+          : `As configurações do ResolvIA e as repetições voltam a ser as de ${this._dateTime(v.when)}. O que está nas listas não muda. Antes, o ResolvIA guarda uma cópia de hoje.`,
         label: "Restaurar",
         run: async () => {
           this._closeSheet();

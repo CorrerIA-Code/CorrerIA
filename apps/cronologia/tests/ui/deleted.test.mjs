@@ -62,7 +62,7 @@ describe("a janela dos Apagados", () => {
     assert.equal(was({ tipo: "conta", start: "2026-12-31", end: "2027-01-01", rrule: "FREQ=MONTHLY;BYMONTHDAY=-1" }), "Conta · todo mês, no último dia");
     assert.equal(was({ tipo: "remedio" }), "Remédio · todo dia às 20:00");
     assert.equal(was({ tipo: "manutencao", rrule: undefined, start: "2026-12-05", end: "2026-12-06" }), "Manutenção · 05/12/2026");
-    assert.equal(whatItWas(PARTY), "Evento · 10/01/2027 às 16:00");
+    assert.equal(whatItWas(PARTY), "Compromisso · 10/01/2027 às 16:00");
   });
 
   it("lendo, a lista (apagada, apagado), vazia e sem resposta", async () => {

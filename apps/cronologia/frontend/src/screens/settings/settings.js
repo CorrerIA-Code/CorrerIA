@@ -1,7 +1,7 @@
 // Mais e Configurações: o menu, a aparência, as opções e o atalho no celular. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { themePicker, colorPicker } from "../../shared/look.js";
-import { hasAll } from "../../shared/search.js";
+import { fold, hasAll } from "../../shared/search.js";
 import { aboutPage } from "../../shared/about.js";
 import { MENU, CONFIG_TABS, pathOf, moreTitle } from "../../core/routes.js";
 import { PALETTE, plural } from "../../helpers/util.js";
@@ -87,6 +87,18 @@ export const SettingsScreen = (Base) => class extends Base {
     </section>`;
   }
 
+  /** Quem procura por «evento», como no Google Agenda, acha também os cartões que dizem «compromisso». */
+  _searchCards(root, k) {
+    let someOne = super._searchCards(root, k);
+    const asked = fold(this._search && this._search[k]).replace(/\beventos?\b/g, "compromisso");
+    for (const c of root.querySelectorAll(".panel[data-busca-fora]")) {
+      if (!hasAll(c.textContent, asked)) continue;
+      c.removeAttribute("data-busca-fora");
+      someOne = true;
+    }
+    return someOne;
+  }
+
   /** A busca nas Configurações esconde os cartões que não casam (e diz quando nenhum casou). */
   _searchConfig() {
     const root = this.renderRoot && this.renderRoot.querySelector(".config-page .config-tudo");
@@ -133,7 +145,7 @@ export const SettingsScreen = (Base) => class extends Base {
       <div class="panel">
         ${this._secHead("calendar-plus", "Adicionar")}
         <div class="row switch-row">
-          <div class="grow"><div class="label">Local e observações</div><div class="hint" style="white-space:normal">Mostra os campos Local e Observações ao adicionar um evento.</div></div>
+          <div class="grow"><div class="label">Local e observações</div><div class="hint" style="white-space:normal">Mostra os campos Local e Observações ao adicionar um compromisso.</div></div>
           <label class="switch"><input type="checkbox" switch role="switch" .checked=${details} @change=${(e) => this._saveAppPrefs({ event_details: e.target.checked ? true : null })} aria-label="Local e observações" /><span class="track"></span></label>
         </div>
         ${this._renderAgreeOptions()}

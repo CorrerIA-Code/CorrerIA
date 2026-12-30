@@ -182,7 +182,7 @@ export const ChangedMixin = (Base) =>
       const parent = this._parentSheet.form;
       const oneDay = thisDayOnly(parent);
       this._backToParent(hasLeft ? { mode: "add", dup: true, deNovo: true, uid: null, rid: null, raw: null, ...oneDay } : { porCima: true, ...becomes(parent, now, cal), ...(continues && !now.rrule ? oneDay : {}) }, true);
-      await this._saveForm(); // (a da série, «Só este evento», abre no lugar desta)
+      await this._saveForm(); // (a da série, «Só este compromisso», abre no lugar desta)
       this._leftoverGoes();
     }
 

@@ -1,5 +1,5 @@
 // Os dois recursos de Mais › Configurações › Opções › No Agora, desligados de início: Tenho um tempinho: o cartão com 10 min, 20 min, 1 hora e
-// Outro, e até três tarefas que cabem. Cada tarefa tem quanto tempo leva: a pessoa diz no Editar item ou, com o Usar IA, a IA dá um palpite, uma
+// Outro, e até três tarefas que cabem. Cada tarefa tem quanto tempo leva: a pessoa diz no Editar tarefa ou, com o Usar IA, a IA dá um palpite, uma
 // vez. Rever as paradas: uma vez por mês, o Agora oferece rever o que está na lista há mais de 30 dias, uma por vez: Fazer nesta semana, Deixar para
 // depois ou Não preciso mais. O servidor guarda pelo nome da tarefa (services/per-task.js). Mixed into <resolvia-panel>.
 import { html, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
@@ -17,7 +17,7 @@ const icon = (name, cls = "") =>
 /** «20 min», «1 h», «1 h 30 min» */
 export const timeTxt = (m) => [m >= 60 ? `${Math.floor(m / 60)}\u00a0h` : "", m % 60 || m < 60 ? `${m % 60}\u00a0min` : ""].filter(Boolean).join(" ");
 const PRESETS = [10, 20, 60]; // os do cartão
-const BATCH_SIZE = [5, 10, 15, 20, 30, 45, 60, 120]; // os do Editar item
+const BATCH_SIZE = [5, 10, 15, 20, 30, 45, 60, 120]; // os do Editar tarefa
 const THEY_FIT = 3; // quantas o cartão mostra por vez
 const MONTH = 30; // dias até o Agora oferecer de novo
 const label = (m) => (m === 60 ? "1 hora" : m === 120 ? "2 horas" : timeTxt(m));
@@ -75,7 +75,7 @@ export const OnNowMixin = (Base) =>
       await this._storesInTasks("tempos", [{ entity_id: listId, summary, valor: now, ...(previous != null ? { previous_summary: previous } : {}) }], "o tempo");
     }
 
-    /** O campo do Editar item e do Novo item. */
+    /** O campo do Editar tarefa e da Nova tarefa. */
     _renderTimeField(f) {
       if (!this._timeOn() || f.mirrored) return nothing;
       const t = isTimeOk(f.tempo);

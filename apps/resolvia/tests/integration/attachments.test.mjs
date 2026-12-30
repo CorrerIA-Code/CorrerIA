@@ -150,7 +150,7 @@ describe("Anexos: Mandar ao Gemini Notebook and the CorrerIA", () => {
     state({ conectado: true });
     assert.equal((await c.call("resolvia/photos/get")).notebook.conectado, true);
     const [, loose] = await up(pdf(51));
-    await assert.rejects(c.call("resolvia/notebook/mandar", { file: loose.file }), { message: /Salve o item/ });
+    await assert.rejects(c.call("resolvia/notebook/mandar", { file: loose.file }), { message: /Salve o anexo/ });
     const r = await c.call("resolvia/notebook/mandar", { file: a.file, titulo: "Passar pano na casa" });
     const inputData = path.join(stack.dirs.share, "resolvia", "notebook", "entrada");
     const slug = fs.readdirSync(inputData).find((f) => f.endsWith(".json")).replace(/\.json$/, "");

@@ -8,7 +8,7 @@
 
 A agenda: compromissos, rotinas, remédios, contas e recompensas.
 
-- **No Home Assistant**, são os calendários de lá (`calendar.*`): calendário local, Google Agenda, Outlook, CalDAV, calendários remotos (.ics), feriados… Nada é copiado: o CronologIA mostra e edita os mesmos calendários. Se um evento muda no Google ou no Outlook, ele muda aqui assim que o Home Assistant fica sabendo.
+- **No Home Assistant**, são os calendários de lá (`calendar.*`): calendário local, Google Agenda, Outlook, CalDAV, calendários remotos (.ics), feriados… Nada é copiado: o CronologIA mostra e edita os mesmos calendários. Se um compromisso muda no Google ou no Outlook, ele muda aqui assim que o Home Assistant fica sabendo.
 - **Sem o Home Assistant**, os calendários ficam no próprio site, e os do Google e do Outlook podem aparecer ao lado. Veja **Sem o Home Assistant**.
 
 <p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="32" alt="CorrerIA" title="CorrerIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/resolvia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="32" alt="ResolvIA" title="ResolvIA"></a>&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="44" alt="CronologIA" title="CronologIA">&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/memoria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/icon.png" width="32" alt="MemorIA" title="MemorIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/icon.png" width="32" alt="GerencIA" title="GerencIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventaria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/icon.png" width="32" alt="InventarIA" title="InventarIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/economia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/icon.png" width="32" alt="EconomIA" title="EconomIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/icon.png" width="32" alt="OdisseIA" title="OdisseIA"></a></p>
@@ -25,7 +25,7 @@ No Home Assistant:
 2. Ative **Mostrar na barra lateral** (e, se quiser, **Watchdog**).
 3. Abra o **CronologIA** pela barra lateral.
 
-No começo, o **Agora** mostra **Vamos começar**: a primeira rotina, o primeiro evento ou um backup. Sem nenhum calendário no Home Assistant, a tela mostra como adicionar um. O mais simples é o **Calendário local**, que aceita tudo.
+No começo, o **Agora** mostra **Vamos começar**: a primeira rotina, o primeiro compromisso ou um backup. Sem nenhum calendário no Home Assistant, a tela mostra como adicionar um. O mais simples é o **Calendário local**, que aceita tudo.
 
 - Com **Mais › Rotinas** vazia, três exemplos abrem o **Adicionar** já preenchido, para você conferir e salvar: **Tirar o lixo**, **Trocar o filtro** e **Vitamina D**.
 - Numa instalação nova em que os calendários já têm rotinas do CronologIA, o **Agora** oferece **Restaurar um backup**, que traz de volta as marcações, os pontos e as configurações. **Agora não** tira o cartão para todos.
@@ -48,7 +48,7 @@ O que está oculto ou pausado de propósito fica no fim da lista, fechado, com q
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/computador.webp" width="520" alt="No computador"></p>
 
-Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra lateral**, com as telas e um **mês pequeno**. Ele tem os pontinhos dos eventos, o dia verde com tudo feito, o vermelho com algo que ficou para trás e a faixa das férias. Toque num dia para abri-lo no Calendário; o **Hoje** volta para a semana de hoje.
+Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra lateral**, com as telas e um **mês pequeno**. Ele tem os pontinhos dos compromissos, o dia verde com tudo feito, o vermelho com algo que ficou para trás e a faixa das férias. Toque num dia para abri-lo no Calendário; o **Hoje** volta para a semana de hoje.
 
 O **Agora** fica em duas colunas, com o **Procurar** no alto e o botão **Tela cheia** entre as ações. O Calendário não repete o mês grande, e as janelas abrem no meio da tela.
 
@@ -59,8 +59,8 @@ O **Agora** fica em duas colunas, com o **Procurar** no alto e o botão **Tela c
 A tela de hoje: os próximos dias ficam no **Calendário**. De cima para baixo:
 
 - **Remédios de hoje** e **Contas a pagar**, quando há.
-- O evento que está acontecendo, com quanto falta para terminar, ou o próximo de hoje (**A seguir**). Vários no mesmo horário aparecem todos.
-- Os eventos do dia todo e a lista de hoje.
+- O compromisso que está acontecendo, com quanto falta para terminar, ou o próximo de hoje (**A seguir**). Vários no mesmo horário aparecem todos.
+- Os compromissos do dia todo e a lista de hoje.
 - A folha do **MemorIA** que vale agora, com a integração ligada.
 - A **Rotina da casa**, com quantas já foram feitas num anel, e a **Manutenção** que está vencendo. As feitas ficam recolhidas em **Concluídas (n)**.
 - As **Tarefas** do ResolvIA.
@@ -113,20 +113,20 @@ O **Procurar**, no alto, acha pelo nome o que a tela mostra e o que vem pela fre
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/semana.webp" width="260" alt="A semana"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/mes.png" width="260" alt="O mês"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/3dias.png" width="260" alt="Os 3 dias"></p>
 
 - **Mês**: pontinhos na cor de cada calendário. Arraste para os lados para trocar. A lista do dia escolhido tem o **Procurar** em cima, pelo título, o local, quem faz e a lista do ResolvIA.
-- **Semana**, **3 dias** e **Dia**: com as horas do dia. No Dia, toque num horário vazio para criar um evento ali.
+- **Semana**, **3 dias** e **Dia**: com as horas do dia. No Dia, toque num horário vazio para criar um compromisso ali.
 - **Lista**: os próximos 30 dias, com busca dos últimos 14 dias aos próximos 90.
 
-O número de um dia que já passou fica **verde** quando tudo o que havia nele foi marcado **Feito**, também os compromissos, e **vermelho** quando algo ficou para trás. Hoje só fica verde. Um evento de vários dias aparece em cada dia («Dia 2/6»), e o **Feito** vale só para o dia marcado.
+O número de um dia que já passou fica **verde** quando tudo o que havia nele foi marcado **Feito**, também os compromissos, e **vermelho** quando algo ficou para trás. Hoje só fica verde. Um compromisso de vários dias aparece em cada dia («Dia 2/6»), e o **Feito** vale só para o dia marcado.
 
-- Em cada dia, primeiro vêm os **eventos** e os **remédios**, na ordem do horário. Embaixo, em **Rotinas, tarefas e lembretes**, o que pode ser feito a qualquer hora.
-- Na **Semana** e no **Dia**, os remédios têm pílula e listras. A faixa **dia todo** é só para eventos. O que não tem horário vira um contador por dia, **feitas/total**, embaixo da data (no Dia, a barra **Qualquer hora**). Tocar abre a lista para marcar ali mesmo.
+- Em cada dia, primeiro vêm os **compromissos** e os **remédios**, na ordem do horário. Embaixo, em **Rotinas, tarefas e lembretes**, o que pode ser feito a qualquer hora.
+- Na **Semana** e no **Dia**, os remédios têm pílula e listras. A faixa **dia todo** é só para compromissos. O que não tem horário vira um contador por dia, **feitas/total**, embaixo da data (no Dia, a barra **Qualquer hora**). Tocar abre a lista para marcar ali mesmo.
 - A rotina que **volta depois de feita** vai para a próxima data quando você marca, mas continua no dia em que foi feita, como concluída.
 
 ### Os calendários
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/calendarios.webp" width="260" alt="Os calendários"></p>
 
-**Mais › Calendários** traz os calendários por integração. Em cada um: o nome, a cor, **De quem** e mostrar ou esconder. Com uma pessoa em De quem, o CronologIA mostra o nome dela no lugar do calendário. Ali ficam também o calendário padrão para eventos novos e os atalhos para adicionar calendários.
+**Mais › Calendários** traz os calendários por integração. Em cada um: o nome, a cor, **De quem** e mostrar ou esconder. Com uma pessoa em De quem, o CronologIA mostra o nome dela no lugar do calendário. Ali ficam também o calendário padrão para compromissos novos e os atalhos para adicionar calendários.
 
 ### Jogos do time
 
@@ -146,44 +146,44 @@ Os jogos do seu time de futebol entram na agenda, só para ver, com o campeonato
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar-plus.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Criar, editar e apagar
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/novo-evento.webp" width="260" alt="Um evento novo"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/novo-evento.webp" width="260" alt="Um compromisso novo"></p>
 
-O **Adicionar** cria um evento, uma **tarefa do ResolvIA** ou um **modelo** (remédio, conta, rotina, manutenção), ou traz eventos de uma mensagem, de uma foto ou de um arquivo .ics. Num evento, **De quem** escolhe a pessoa, e ele vai para o calendário dela, ou um calendário que não é de ninguém, como Casa.
+O **Adicionar** cria um compromisso, uma **tarefa do ResolvIA** ou um **modelo** (remédio, conta, rotina, manutenção), ou traz compromissos de uma mensagem, de uma foto ou de um arquivo .ics. Num compromisso, **De quem** escolhe a pessoa, e ele vai para o calendário dela, ou um calendário que não é de ninguém, como Casa.
 
 O que dá para fazer depende do calendário, e o CronologIA só mostra os botões que cada um permite:
 
 | Calendário | Ler | Criar | Editar e apagar |
 |---|---|---|---|
 | Calendário local | sim | sim | sim |
-| Google Agenda | sim | sim | sim: o CronologIA cria o novo e só depois apaga o de antes, com os anexos e as marcações. Num evento que se repete, a série toda recomeça no dia editado. Se o Home Assistant cair no meio, o CronologIA termina quando ele voltar |
+| Google Agenda | sim | sim | sim: o CronologIA cria o novo e só depois apaga o de antes, com os anexos e as marcações. Num compromisso que se repete, a série toda recomeça no dia editado. Se o Home Assistant cair no meio, o CronologIA termina quando ele voltar |
 | Outlook pelo MS365 Calendar (HACS) | sim | sim, com a opção de editar ligada | sim, com a opção de editar ligada |
 | CalDAV | sim | sim | não |
 | Calendário remoto (.ics), feriados | sim | não | não |
 
-- **Num evento que se repete**, ao salvar ou apagar você escolhe **só este evento** ou **este e os próximos** (para apagar, também **toda a série**).
+- **Num compromisso que se repete**, ao salvar ou apagar você escolhe **só este compromisso** ou **este e os próximos** (para apagar, também **toda a série**).
 - **Apagar** tem o **Desfazer** no aviso. Depois, os **Apagados** trazem de volta por 30 dias (veja **Dados**).
-- **Se outra pessoa mudou o evento** enquanto a sua janela estava aberta, o **Salvar** diz o que mudou: **Ver o novo** abre como está agora, e **Salvar o meu** guarda o que está na sua janela. Se a outra pessoa apagou, **Adicionar de novo** cria com o que você escreveu; num evento que se repete, só o dia que estava aberto. Se houver um evento parecido, a janela diz qual, e **Ver o dia** abre o dia dele.
+- **Se outra pessoa mudou o compromisso** enquanto a sua janela estava aberta, o **Salvar** diz o que mudou: **Ver o novo** abre como está agora, e **Salvar o meu** guarda o que está na sua janela. Se a outra pessoa apagou, **Adicionar de novo** cria com o que você escreveu; num compromisso que se repete, só o dia que estava aberto. Se houver um compromisso parecido, a janela diz qual, e **Ver o dia** abre o dia dele.
 - **Sem conexão**, o **Salvar** avisa na hora, e o que você escreveu fica na janela.
 - **Mudar de calendário** cria uma cópia no novo e apaga a original.
 - **Adicionar e abrir outro** deixa a janela aberta, limpa, no mesmo calendário e no mesmo tipo, para o próximo. Vale também na janela que o CorrerIA abre; no Duplicar, não.
 
 ### Os campos
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/campos.webp" width="260" alt="Os campos de um evento"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/campos.webp" width="260" alt="Os campos de um compromisso"></p>
 
 O nome vem primeiro e fica sempre aberto. Os outros campos fecham num toque no título e mostram ao lado o escolhido (**Começa · Hoje**); o aparelho lembra. As chaves da janela, como o **Pular feriados**, ficam em **Opções**, no fim.
 
 - **Começa** é o dia: **Hoje**, **Amanhã**, **Sábado**, **Próx. semana** ou **Outra data**, que abre o mês. ‹ e › trocam o mês, e tocar no nome dele mostra os meses do ano. Numa data que já passou, os atalhos são **Hoje** e **Ontem**.
 - **Horário**: **Dia todo**; **Manhã**, **Tarde** e **Noite** põem a parte do dia inteira (das 8h ao meio-dia, das 13h às 17h e das 18h às 22h); **15 min**, **30 min** e **1 h** põem a duração. Embaixo ficam a hora de começar e a de terminar. O horário é sempre em 24 horas: toque na hora e depois nos minutos, de 5 em 5.
-- **Repete**: Não, Todo dia, Toda semana, Todo mês, Todo ano ou **Outro**: a cada quantos dias (até 365), semanas (até 52), meses (até 120) ou anos (até 10). Em **Toda semana**, marque um ou mais dias; o evento começa no primeiro deles a partir da data.
+- **Repete**: Não, Todo dia, Toda semana, Todo mês, Todo ano ou **Outro**: a cada quantos dias (até 365), semanas (até 52), meses (até 120) ou anos (até 10). Em **Toda semana**, marque um ou mais dias; o compromisso começa no primeiro deles a partir da data.
 - **No fim do mês**: o que se repete todo mês no dia 29, 30 ou 31 cai no último dia dos meses curtos. Na **Conta** e na **Rotina**, os botões embaixo do Repete dizem o dia: **No dia** da data, **Último dia do mês** ou **Último dia útil** (o último de segunda a sexta; um feriado não muda).
-- **Local** e **Observações** começam desligados: ligue em **Mais › Configurações › Opções › Adicionar**. Um evento que já tem um deles continua mostrando os dois.
+- **Local** e **Observações** começam desligados: ligue em **Mais › Configurações › Opções › Adicionar**. Um compromisso que já tem um deles continua mostrando os dois.
 
 ### A data escrita no nome
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/data-no-nome.webp" width="260" alt="A data escrita no nome"></p>
 
-No evento, na tarefa e na conta, «Dentista sexta às 15h» já marca o dia e a hora. O trecho fica pintado no campo e, ao adicionar, sai do nome. Um toque na data que aparece embaixo desfaz: ela fica no nome, e o dia volta ao de antes. O evento mantém a duração que tinha.
+No compromisso, na tarefa e na conta, «Dentista sexta às 15h» já marca o dia e a hora. O trecho fica pintado no campo e, ao adicionar, sai do nome. Um toque na data que aparece embaixo desfaz: ela fica no nome, e o dia volta ao de antes. O compromisso mantém a duração que tinha.
 
 - Valem hoje, amanhã, depois de amanhã, os dias da semana, «dia 15», «15/01», «15 de janeiro», «daqui a 3 dias», «semana que vem», «fim de semana», «mês que vem», «fim do mês» e a hora («às 10h», «às 3 da tarde», «ao meio-dia»); na conta, só o dia. Com a janela aberta num dia do calendário, «às 15h» vale nesse dia.
 - O que parece parte do nome fica nele, como «pão de segunda» e «toda sexta».
@@ -193,10 +193,10 @@ No evento, na tarefa e na conta, «Dentista sexta às 15h» já marca o dia e a 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/horario-livre.webp" width="260" alt="Achar um horário livre"></p>
 
-Ligue em **Mais › Configurações › Opções › Adicionar**. No **Horário** do evento aparece o botão **Achar um horário livre**. Escolha **Quem vai**, a **Duração**, a semana e a parte do dia: a janela mostra três horários em que ninguém tem nada, um por dia, e **Mostrar outros** traz os seguintes. Toque num deles, e o evento volta com o dia e a hora preenchidos.
+Ligue em **Mais › Configurações › Opções › Adicionar**. No **Horário** do compromisso aparece o botão **Achar um horário livre**. Escolha **Quem vai**, a **Duração**, a semana e a parte do dia: a janela mostra três horários em que ninguém tem nada, um por dia, e **Mostrar outros** traz os seguintes. Toque num deles, e o compromisso volta com o dia e a hora preenchidos.
 
-- Contam os eventos do calendário de cada pessoa (**Mais › Família**) e os dos calendários sem dono. Um calendário só de leitura, como o dos feriados, não conta. Os remédios, as rotinas, as contas e as tarefas também não.
-- Uma viagem de dois dias ou mais ocupa os dias dela, e nos dias de **Ninguém em casa** não aparece horário. Um evento de dia todo de um dia só, como um aniversário, não ocupa: aparece escrito ao lado do horário.
+- Contam os compromissos do calendário de cada pessoa (**Mais › Família**) e os dos calendários sem dono. Um calendário só de leitura, como o dos feriados, não conta. Os remédios, as rotinas, as contas e as tarefas também não.
+- Uma viagem de dois dias ou mais ocupa os dias dela, e nos dias de **Ninguém em casa** não aparece horário. Um compromisso de dia todo de um dia só, como um aniversário, não ocupa: aparece escrito ao lado do horário.
 - Os horários vão das 8h às 22h. Quem não anota os compromissos parece sempre livre.
 
 Com a chave ligada, a **Conversa** e o CorrerIA respondem a «quando dá para jantar todo mundo?» para as próximas duas semanas.
@@ -205,20 +205,20 @@ Com a chave ligada, a **Conversa** e o CorrerIA respondem a «quando dá para ja
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/mandar.webp" width="260" alt="Mandar"></p>
 
-Ligue em **Mais › Configurações › Opções › Adicionar**. Num evento que não acabou, **Mandar** mostra a mensagem pronta: o nome, o dia, a hora, o endereço, o mapa e um link que abre o Google Agenda de quem recebe com o evento preenchido. **WhatsApp** abre a lista de conversas para você escolher e enviar; **Copiar** serve para outro lugar, como o e-mail.
+Ligue em **Mais › Configurações › Opções › Adicionar**. Num compromisso que não acabou, **Mandar** mostra a mensagem pronta: o nome, o dia, a hora, o endereço, o mapa e um link que abre o Google Agenda de quem recebe com o compromisso preenchido. **WhatsApp** abre a lista de conversas para você escolher e enviar; **Copiar** serve para outro lugar, como o e-mail.
 
-As observações só vão com **Com as observações** marcado. Se o evento mudar depois, quem recebeu não fica sabendo: mande de novo.
+As observações só vão com **Com as observações** marcado. Se o compromisso mudar depois, quem recebeu não fica sabendo: mande de novo.
 
 ### Contar os dias
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/contar-dias.webp" width="260" alt="Contar os dias"></p>
 
-Ligue em **Mais › Configurações › Opções › Adicionar**. Num evento de hoje em diante, **Contar os dias** mostra 12 figuras, com a do nome do evento já escolhida. Daí em diante, o cartão **Contando os dias** aparece no Agora, e uma faixa, no alto da **Tela cheia**.
+Ligue em **Mais › Configurações › Opções › Adicionar**. Num compromisso de hoje em diante, **Contar os dias** mostra 12 figuras, com a do nome do compromisso já escolhida. Daí em diante, o cartão **Contando os dias** aparece no Agora, e uma faixa, no alto da **Tela cheia**.
 
 - São até três contagens ao mesmo tempo para todos. Quem esconde um calendário não vê as dele.
-- O evento mudou de dia ou de nome? A contagem muda junto. Num evento que se repete, conta só aquela vez.
+- O compromisso mudou de dia ou de nome? A contagem muda junto. Num compromisso que se repete, conta só aquela vez.
 - No dia, o cartão diz **É hoje!**. No dia seguinte, a contagem sai sozinha.
-- **Mudar a contagem**, no mesmo evento, troca a figura; a lixeira para de contar, com **Desfazer**.
+- **Mudar a contagem**, no mesmo compromisso, troca a figura; a lixeira para de contar, com **Desfazer**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/scan-text.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Trazer de mensagem ou foto
 
@@ -232,11 +232,11 @@ No **Adicionar**:
 - **Escolher fotos ou PDF**: prints ou fotos da galeria, ou um PDF. No app do Home Assistant no Android, vem uma foto por vez: use **Mais fotos** na revisão para juntar outras.
 - **Digitalizar com IA**: abre a câmera dentro do CronologIA para fotografar um papel, mesmo escrito à mão. Dá para tirar várias páginas e usar a lanterna. Na primeira vez, o celular pede permissão de câmera. Sem https, abre a câmera do próprio celular, uma foto por vez.
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/importar.png" width="260" alt="Eventos de uma mensagem"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/importar.png" width="260" alt="Compromissos de uma mensagem"></p>
 
 - **Arquivo .ics**: um convite de e-mail ou a exportação de outra agenda. Fica também em **Mais › Configurações › Dados**.
 
-Você revisa o título, a data e o horário de cada evento e escolhe o calendário. Se o calendário recusar algum, ele fica na janela, com o motivo.
+Você revisa o título, a data e o horário de cada compromisso e escolhe o calendário. Se o calendário recusar algum, ele fica na janela, com o motivo.
 
 No Novo de uma **Tarefa**, um **Remédio**, uma **Conta**, uma **Rotina** ou uma **Manutenção**, o **Trazer de mensagem ou foto** lê um item daquele tipo e preenche a janela: o prazo da tarefa; a dose, os horários e por quantos dias do remédio; o valor, o vencimento e a repetição da conta; o horário e os dias da rotina; o intervalo e a última vez da manutenção. O que a mensagem não diz fica como estava. Sem nada daquele tipo, o aviso diz, e o texto fica para você mudar.
 
@@ -254,11 +254,11 @@ Em **Adicionar**, escolha o modelo no alto, e o formulário muda:
 | **Manutenção** | o que fazer, a cada quanto tempo, quando foi feito pela última vez, quantos dias antes mostrar | **Manutenção da casa**, com o anel do prazo e **Feito** |
 
 - **Repete**, no remédio e na rotina: **todo dia**, **dia sim, dia não**, **dias da semana**, **a cada N** dias, semanas, meses ou anos, todo mês (rotina) ou **só uma vez**. Por quanto tempo: uso contínuo, **por N dias** ou até uma data.
-- Cada horário vira um evento que se repete no calendário escolhido. Prefira um calendário local, que aceita editar.
+- Cada horário vira um compromisso que se repete no calendário escolhido. Prefira um calendário local, que aceita editar.
 - A rotina que não foi feita no dia fica no Agora também no dia seguinte («ficou de ontem»). A de **só uma vez** continua lá, em vermelho, até você marcar, pular ou apagar, por até 62 dias (num calendário CalDAV, só até o dia seguinte).
 - No calendário, os modelos aparecem com o ícone deles e, quando feitos, com o círculo verde.
 
-O modelo fica escrito na descrição do evento. Por isso ele aparece no Google e no Outlook, e qualquer aparelho com o CronologIA reconhece. Dá para criar um à mão, com `#remédio`, `#conta`, `#rotina` ou `#manutenção` na primeira linha:
+O modelo fica escrito na descrição do compromisso. Por isso ele aparece no Google e no Outlook, e qualquer aparelho com o CronologIA reconhece. Dá para criar um à mão, com `#remédio`, `#conta`, `#rotina` ou `#manutenção` na primeira linha:
 
 ```
 #remédio
@@ -294,11 +294,11 @@ O **Depois de feita**, em **Repete**, serve para o que conta a partir da última
 - **Feito** leva a próxima vez para hoje mais os dias, guarda o dia em «Feito em» e dá os pontos. Ela fica marcada como feita na lista de hoje («feito por Beto · volta terça»). **Desmarcar** (ou **Desfazer**) volta tudo.
 - Já feita hoje, por outra pessoa ou em outro aparelho: o aviso diz quem fez, sem repetir os pontos.
 - Duas pessoas podem ter a mesma rotina, com o mesmo nome: cada uma tem o seu **Feito**.
-- Funciona em qualquer calendário que cria e apaga eventos. No Google, o CronologIA cria o evento na próxima data e apaga o antigo. Se uma cópia ficar lá, ele a esconde ou tira (veja **Limpeza do Google**, em **Dados**).
+- Funciona em qualquer calendário que cria e apaga compromissos. No Google, o CronologIA cria o compromisso na próxima data e apaga o antigo. Se uma cópia ficar lá, ele a esconde ou tira (veja **Limpeza do Google**, em **Dados**).
 - Ao editar, dá para mudar os dias e a próxima vez. Uma rotina que se repete por calendário não vira «Depois de feita» pela edição: crie uma nova.
 - Com **Levar para o ResolvIA** ligado, ela vai para a lista com a próxima data. Concluir lá vale como Feito aqui.
 
-No evento ficam `Volta: 2 dias depois de feita` e `Feito em: 25/10/2026`.
+No compromisso ficam `Volta: 2 dias depois de feita` e `Feito em: 25/10/2026`.
 
 ### Revezar
 
@@ -336,7 +336,7 @@ O que mais saber:
 
 - A que volta depois de feita só recomeça a contar quando termina. A de dia fixo fica como «ficou de ontem» por até uma semana.
 - **Pular** encerra assim mesmo, com os pontos da parte feita. Cada parte se desfaz pelo aviso, no círculo ou na janela.
-- Um calendário que não deixa mudar eventos não aceita a parte da rotina que volta depois de feita.
+- Um calendário que não deixa mudar compromissos não aceita a parte da rotina que volta depois de feita.
 - Uma parte que ninguém terminou em 30 dias é esquecida.
 
 ### Pular feriados
@@ -416,7 +416,7 @@ Os feriados pulados e os dias de férias não contam. Em cada linha, **Fazer hoj
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/manutencao.webp" width="260" alt="Uma manutenção nova"></p>
 
-Para o que se faz de tempos em tempos e conta **a partir da última vez**: trocar o filtro de água a cada 6 meses, limpar o ar-condicionado a cada 3. No calendário fica só a próxima data. **Feito** leva para hoje mais o intervalo e guarda o dia no histórico do evento; **Desfazer** volta.
+Para o que se faz de tempos em tempos e conta **a partir da última vez**: trocar o filtro de água a cada 6 meses, limpar o ar-condicionado a cada 3. No calendário fica só a próxima data. **Feito** leva para hoje mais o intervalo e guarda o dia no histórico do compromisso; **Desfazer** volta.
 
 O item aparece no Agora alguns dias antes de vencer (você escolhe quantos) e fica vermelho quando vence. **Todas as manutenções** mostra a lista inteira, com o anel de cada prazo.
 
@@ -542,7 +542,7 @@ Em **Mais › Família**, no cartão **Dias fora**, ligue **Ninguém em casa** e
 - O Agora mostra o cartão das férias: até quando, em que dia estão, o que fica pausado e **Encerrar férias**.
 - Na volta, nada aparece como atrasado por causa dos dias fora.
 
-**No Google** e em outros calendários de fora, que avisam sozinhos, as férias mudam os eventos de verdade. Cada rotina ou manutenção que se repete termina no dia antes e recomeça no primeiro dia dela depois da volta; o que vence nas férias vai para o dia da volta. Ao encerrar, cancelar ou mudar as datas, o CronologIA traz de volta os dias que deixaram de ser de férias. Fica de fora a rotina que se repete um número de vezes («10 vezes»), e o calendário local do Home Assistant não muda. A série nova é outro evento: uma mudança feita à mão num dia só da antiga não passa para ela.
+**No Google** e em outros calendários de fora, que avisam sozinhos, as férias mudam os compromissos de verdade. Cada rotina ou manutenção que se repete termina no dia antes e recomeça no primeiro dia dela depois da volta; o que vence nas férias vai para o dia da volta. Ao encerrar, cancelar ou mudar as datas, o CronologIA traz de volta os dias que deixaram de ser de férias. Fica de fora a rotina que se repete um número de vezes («10 vezes»), e o calendário local do Home Assistant não muda. A série nova é outro compromisso: uma mudança feita à mão num dia só da antiga não passa para ela.
 
 ### Voos nas férias
 
@@ -564,7 +564,7 @@ A lista de vacinas de cada pessoa e de cada pet, com o que falta e as próximas.
 4. Marque as que ela já tomou: uma a uma, com **Já tomou todas** ou com **Ler a caderneta com IA**.
 
 - **Confira na caderneta** tem as que já passaram da idade e não estão marcadas. O toque na dose abre **Quando tomou**, com **Hoje**, **Ontem** e **Outra data**, e também **Tomou, sem o dia** e **Não precisa**.
-- **Próximas** tem as doses com a data. **Pôr na agenda** abre o evento já preenchido, e você escolhe a hora e o lugar.
+- **Próximas** tem as doses com a data. **Pôr na agenda** abre o compromisso já preenchido, e você escolhe a hora e o lugar.
 - **Tomadas** tem as marcadas. O toque troca o dia ou desmarca.
 - **Outra vacina** põe na lista uma que não está nela, como a V10 do cachorro ou a de herpes-zóster.
 - **Ler a caderneta com IA** precisa da IA ligada. A foto vai para a IA escolhida e não fica guardada. Confira cada dose antes de marcar: a IA pode errar uma data escrita à mão.
@@ -838,7 +838,7 @@ As **manutenções** e as **rotinas da casa** podem aparecer também como tarefa
 
 - Cada uma vira **uma** tarefa, com a próxima data, o horário e os pontos. A de só uma vez que ficou por fazer continua na lista, atrasada.
 - **Concluir no ResolvIA vale como Feito aqui**, e quem concluiu ganha os pontos. Logo depois, a tarefa volta com a data seguinte. **Foi Ana** passa os pontos; **Desfazer** desfaz aqui também. Concluída pela tela do Home Assistant ou pela Alexa, conta como feita, sem pontos.
-- O nome, a data, as observações e os pontos se mudam aqui, no evento, e a tarefa acompanha. Tocar nela no ResolvIA abre o Editar daqui.
+- O nome, a data, as observações e os pontos se mudam aqui, no compromisso, e a tarefa acompanha. Tocar nela no ResolvIA abre o Editar daqui.
 - **Apagar** a tarefa no ResolvIA tira da lista até a próxima data. Trocar de lista leva todas para a nova.
 - **Com um dos dois módulos fechado**, o que um manda ao outro (os pontos, o prazo, o cômodo e a repetição) espera por até 7 dias. O que espera não vai no backup, e o **Começar do zero** tira.
 
@@ -920,9 +920,9 @@ Uma rotina, uma manutenção ou um remédio pode ter a folha do MemorIA que expl
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar-plus.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Outlook, Google e Alexa
 
-- **Outlook**: pelo **MS365 Calendar** (HACS), que cria calendários normais no Home Assistant e, com a opção de editar, deixa criar e mudar eventos por aqui. Precisa de um registro de app no Microsoft Entra (Azure), gratuito, que pede uma conta de trabalho ou escola ou um diretório do Entra. A outra forma é publicar o calendário no Outlook na web (Configurações > Calendário > Calendários compartilhados) e adicionar o link ICS como **Calendário remoto**: só leitura, atualizado uma vez por dia.
+- **Outlook**: pelo **MS365 Calendar** (HACS), que cria calendários normais no Home Assistant e, com a opção de editar, deixa criar e mudar compromissos por aqui. Precisa de um registro de app no Microsoft Entra (Azure), gratuito, que pede uma conta de trabalho ou escola ou um diretório do Entra. A outra forma é publicar o calendário no Outlook na web (Configurações > Calendário > Calendários compartilhados) e adicionar o link ICS como **Calendário remoto**: só leitura, atualizado uma vez por dia.
 - **Google Agenda**: a integração oficial do Home Assistant, atualizada a cada 15 minutos.
-- **Alexa**: ela grava eventos na agenda vinculada no app dela (Google, Outlook ou Apple). Se essa mesma agenda estiver no Home Assistant, o que você pedir por voz aparece aqui.
+- **Alexa**: ela grava compromissos na agenda vinculada no app dela (Google, Outlook ou Apple). Se essa mesma agenda estiver no Home Assistant, o que você pedir por voz aparece aqui.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/mic.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Falar
 
@@ -930,7 +930,7 @@ Uma rotina, uma manutenção ou um remédio pode ter a folha do MemorIA que expl
 
 O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
 
-Fale o compromisso: «dentista quinta às 15h na Clínica Sorriso», «aniversário da Ana sábado, o dia todo». A IA encontra os eventos, como numa mensagem colada.
+Fale o compromisso: «dentista quinta às 15h na Clínica Sorriso», «aniversário da Ana sábado, o dia todo». A IA encontra os compromissos, como numa mensagem colada.
 
 O X fecha sem mandar nada.
 
@@ -961,7 +961,7 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 
 **O que ela vê**: quem está usando o CronologIA e de quem é cada compromisso (a pessoa do calendário, em **Mais › Família › Pessoas e pets**; sem pessoa, é de todos). O próximo mês da agenda, com o local e as observações. As rotinas e os remédios de hoje, tudo o que está cadastrado, as contas, a manutenção, o placar (com o prêmio, o extrato e os deméritos) e as tarefas do ResolvIA. Pergunte «o que tenho hoje?», «estou livre amanhã à tarde?» ou «quem está ganhando?».
 
-**O que ela faz**: peça «marca dentista sexta às 15h», «fiz arrumar a cama» ou «tomei a cálcio». Ela mostra cada ação num cartão e só faz quando você toca em **Fazer** (ou **Fazer todas**). O evento vai para o calendário do **Adicionar**.
+**O que ela faz**: peça «marca dentista sexta às 15h», «fiz arrumar a cama» ou «tomei a cálcio». Ela mostra cada ação num cartão e só faz quando você toca em **Fazer** (ou **Fazer todas**). O compromisso vai para o calendário do **Adicionar**.
 
 **Nova conversa** começa outra.
 
@@ -1093,7 +1093,7 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 - O resumo de agora: os compromissos de hoje e de amanhã, os remédios, as rotinas, as contas perto do vencimento, a manutenção, o placar e as férias.
 - Buscar na agenda de um período e ver os calendários, o que está cadastrado, o placar com o extrato e os próximos **feriados**.
 - Criar um compromisso, um remédio, uma rotina (também a de **Revezar**), uma conta ou uma manutenção, com as mesmas regras do **Adicionar**.
-- Mudar e apagar um evento (só este dia, este e os próximos ou a série toda), mudar a **repetição** ou parar de repetir, e ligar ou desligar o **Pular feriados** de uma rotina.
+- Mudar e apagar um compromisso (só este dia, este e os próximos ou a série toda), mudar a **repetição** ou parar de repetir, e ligar ou desligar o **Pular feriados** de uma rotina.
 - Marcar um remédio como tomado, uma rotina ou manutenção como feita ou uma conta como paga, também num dia que já passou. Desfazer, pular e dizer em que dia você vai pagar uma conta do GerencIA.
 - Dizer quanto resta de um remédio, somar uma compra, pôr na lista do EconomIA e saber quantos levar numa viagem.
 - Dar pontos avulsos ou um demérito, pôr ou tirar o **prêmio**, marcar como **entregue**, tirar uma linha do **Extrato** ou passar os pontos para outra pessoa, e criar, mudar e apagar os deméritos.
@@ -1220,8 +1220,8 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/exportar.webp" width="260" alt="O cartão Exportar"></p>
 
-- **Tudo (ZIP)**: os dados do CronologIA (`cronologia.json`), os eventos de cada calendário em .ics (do último ano aos próximos 13 meses) e, para o Excel, `eventos.csv` e `pontos.csv`.
-- **Eventos (CSV)** e **Dados completos (JSON)**.
+- **Tudo (ZIP)**: os dados do CronologIA (`cronologia.json`), os compromissos de cada calendário em .ics (do último ano aos próximos 13 meses) e, para o Excel, `eventos.csv` e `pontos.csv`.
+- **Compromissos (CSV)** e **Dados completos (JSON)**.
 - **Agenda (.ics)**: escolha os calendários e o período. Em **Outro**, o **De** e o **Até**, até 2 anos por vez.
 
 O ZIP e o JSON levam também os remédios, as rotinas, as contas e as manutenções dos calendários, para voltarem num Restaurar ou num Importar. No .ics, o que se repete vai uma vez só, com a repetição, os dias apagados e os dias mudados.
@@ -1245,7 +1245,7 @@ O ZIP e o JSON levam também os remédios, as rotinas, as contas e as manutenç�
 
 Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo CronologIA nos últimos 30 dias, na tela, no **Selecionar** ou pelo CorrerIA, com o nome, o que era e o dia. **Trazer de volta** cria de novo no mesmo calendário, com a repetição, a hora, quem faz, os pontos, as observações, os dias que tinham saído, os anexos e o que já estava marcado.
 
-- Uma série volta com o último ano e com o que vem pela frente. O dia que você apagou de uma série volta como um evento só daquele dia.
+- Uma série volta com o último ano e com o que vem pela frente. O dia que você apagou de uma série volta como um compromisso só daquele dia.
 - Se o calendário não existe mais, escolha outro.
 - O que foi apagado fora do CronologIA (no Google, no próprio Home Assistant) não aparece.
 - A lista não vai no Exportar nem no backup.
@@ -1258,13 +1258,13 @@ Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo 
 
 **Escolher arquivo** traz os dados do CronologIA de um `.zip` ou `.json` do CronologIA: nome e cor das agendas, preferências, pessoas e avisos, placar e marcações. Ele cria de novo, nos calendários, os remédios, as rotinas, as contas e as manutenções que faltarem. Um arquivo quebrado ou de outro módulo é recusado antes de mexer nos dados.
 
-- O que já está no calendário não se repete, e os outros eventos não mudam.
+- O que já está no calendário não se repete, e os outros compromissos não mudam.
 - O que mudou de dia ou de horário depois do backup fica como está. A tela mostra os dois horários, e o **Adicionar** põe também o do backup.
 - Num calendário do Google, o que mudou de nome há mais de 30 dias pode voltar também com o nome de antes.
 - Se algum não voltar, a tela diz qual e por quê. São até 2.000 de cada vez em cada calendário: fazer de novo traz o resto.
-- Um backup muito antigo pode trazer só os dados do CronologIA, sem esses eventos.
+- Um backup muito antigo pode trazer só os dados do CronologIA, sem esses compromissos.
 
-**Escolher .ics** traz os eventos de um .ics (um convite, outra agenda). O que já está no calendário vem desmarcado.
+**Escolher .ics** traz os compromissos de um .ics (um convite, outra agenda). O que já está no calendário vem desmarcado.
 
 ### Versões anteriores
 
@@ -1288,13 +1288,13 @@ Um cartão onde o CronologIA começa diz **Os dados não abriram** e de quando �
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
 
-Os eventos ficam nos próprios calendários (no Home Assistant, no Google, no Outlook…). O que o CronologIA guarda fica num banco SQLite, o `/data/cronologia.db`, que entra no backup do Home Assistant:
+Os compromissos ficam nos próprios calendários (no Home Assistant, no Google, no Outlook…). O que o CronologIA guarda fica num banco SQLite, o `/data/cronologia.db`, que entra no backup do Home Assistant:
 
 - o nome, a cor e a visibilidade de cada calendário, e as preferências, com as pessoas e pets e quem recebe os avisos de cada um;
 - as marcações de **Tomei, Paguei e Feito** dos últimos 120 dias, os avisos já enviados, quanto resta de cada remédio e de quem é a vez nas rotinas de revezar;
 - o placar (os pontos do último ano, os prêmios e o histórico), os **Apagados**, o histórico dos **Gráficos**, os voos e o Uso da IA.
 
-O histórico das manutenções fica no próprio evento. O modo do calendário (mês, semana…) é de cada aparelho. Os anexos (`/data/anexos` e, os dos Apagados, `/data/apagados`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram no backup.
+O histórico das manutenções fica no próprio compromisso. O modo do calendário (mês, semana…) é de cada aparelho. Os anexos (`/data/anexos` e, os dos Apagados, `/data/apagados`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram no backup.
 
 - **A cópia do dia**: uma vez por dia, o CronologIA guarda uma cópia do banco ao lado (`/data/cronologia-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco de dados**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no CronologIA.
@@ -1302,7 +1302,7 @@ O histórico das manutenções fica no próprio evento. O modo do calendário (m
   - O placar: `v_pontos`, `v_extrato` e `v_placares`.
   - A família e a saúde: `v_pessoas`, `v_vacinas`, `v_documentos`, `v_medidas`, `v_remedios_em_casa`, `v_sobre_os_remedios` e `v_malas`.
   - O resto: `v_carros`, `v_carros_km`, `v_contagens`, `v_preparativos`, `v_voos`, `v_uso_ia` e `v_uso_ia_pedidos`.
-  - Os eventos ficam nos calendários: para uma planilha deles, use **Eventos (CSV)**. Na `v_marcacoes`, o nome aparece quando o CronologIA o guarda junto (o que valeu pontos, o que mudou de dia e o remédio com a conta de quantos restam).
+  - Os compromissos ficam nos calendários: para uma planilha deles, use **Compromissos (CSV)**. Na `v_marcacoes`, o nome aparece quando o CronologIA o guarda junto (o que valeu pontos, o que mudou de dia e o remédio com a conta de quantos restam).
 - **Os arquivos de antes do banco**: em quem já usava o CronologIA sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o CronologIA nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o CronologIA continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do CronologIA sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
   O **Baixar ZIP** com o **Importar** também serve.
@@ -1316,7 +1316,7 @@ O histórico das manutenções fica no próprio evento. O modo do calendário (m
 - Precisa do Home Assistant no ar.
 - **Saem** o que o CronologIA pôs nos calendários ligados aqui (as rotinas, os remédios, as contas e as manutenções, a série toda), as marcações de **Tomei, Paguei e Feito**, o placar (pontos, prêmios, histórico e extrato) e os **Apagados**.
 - **Ficam** os compromissos que você criou fora do CronologIA, mesmo nesses calendários, os calendários escondidos e os que não deixam o CronologIA apagar, as pessoas, os deméritos e as preferências.
-- Restaurar a cópia cria esses eventos de novo; os que já estão lá não se repetem. Se um calendário não deixar apagar algum, a tela diz qual ficou.
+- Restaurar a cópia cria esses compromissos de novo; os que já estão lá não se repetem. Se um calendário não deixar apagar algum, a tela diz qual ficou.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este módulo
 
@@ -1382,7 +1382,7 @@ As caixas de seleção (como **Calendário padrão** ou os horários) abrem uma 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/campo-obrigatorio.webp" width="260" alt="Um campo vazio com a borda vermelha, no CorrerIA"></p>
 
-O que não pode ficar vazio tem a borda na cor do módulo: o nome (de um evento, de um cadastro, de uma tarefa) e o valor de uma conta. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
+O que não pode ficar vazio tem a borda na cor do módulo: o nome (de um compromisso, de um cadastro, de uma tarefa) e o valor de uma conta. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
 
 ### Mudanças sem salvar
 
@@ -1454,7 +1454,7 @@ O que sai para cada serviço grátis, só com ele ligado:
 
 O CronologIA só faz isto no Home Assistant:
 
-- Lê, cria, edita e apaga eventos dos calendários. Lê as pessoas, os celulares e as listas de tarefas.
+- Lê, cria, edita e apaga compromissos dos calendários. Lê as pessoas, os celulares e as listas de tarefas.
 - Marca uma tarefa como feita quando você toca em Concluir. Cria, muda e tira as tarefas do **Levar para o ResolvIA**, só na lista escolhida, e apaga as que você trouxer em **Trazer uma lista**.
 - Manda os avisos no celular e escuta os botões deles, os eventos `cronologia_feito` e `cronologia_demerito` e os pontos do ResolvIA.
 - Cria os sensores, com **Criar sensores** ligado. Com o **Tempo** ligado, lê a previsão e a lista pública do INMET. Com a **Hora de sair**, manda ao EconomIA o **Local** dos compromissos em que você escolheu o aviso.

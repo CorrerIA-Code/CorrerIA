@@ -52,7 +52,7 @@ async def main():
         box = a.locator("form.home-search input")
         check(await box.count() == 1, "the home has the Buscar box")
         ph = await box.get_attribute("aria-label")
-        check(ph.startswith("Procurar entre ") and "itens" in ph and await box.get_attribute("placeholder") == "Procurar", f"2.123.0: Procurar inside, the number of items in the name ({ph})")
+        check(ph == "Procurar nas listas" and await box.get_attribute("placeholder") == "Procurar", f"2.123.0: Procurar inside, where it looks in the name ({ph})")
         # O fundo cinza, os cantos e a altura do Procurar das Configurações
         background = await a.locator("form.home-search").evaluate("f => [getComputedStyle(f).backgroundColor, getComputedStyle(f).borderRadius, f.offsetHeight]")
         check(background[0] not in ("rgb(255, 255, 255)", "rgba(0, 0, 0, 0)") and background[1] == "12px" and background[2] == 50, f"the gray, the corners and the height of the fields ({background})")

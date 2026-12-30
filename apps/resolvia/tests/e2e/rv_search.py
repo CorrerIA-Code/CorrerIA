@@ -101,7 +101,7 @@ async def main():
         # open an item from a result and edit it
         await search("filtro")
         await pg.locator(".page .item", has_text="Trocar filtro do ar").locator(".it-body").click(); await pg.wait_for_timeout(350)
-        check(await pg.locator(".sheet h3").inner_text() == "Editar item" and await pg.locator(".sheet textarea").first.input_value() == "Trocar filtro do ar", "a result opens the item")
+        check(await pg.locator(".sheet h3").inner_text() == "Editar tarefa" and await pg.locator(".sheet textarea").first.input_value() == "Trocar filtro do ar", "a result opens the item")
         await pg.locator(".sheet textarea").first.fill("Trocar filtro do ar-condicionado")
         await pg.locator(".sheet .btn.primary").click(); await pg.wait_for_timeout(700)
         check(await item(HOME, "Trocar filtro do ar-condicionado"), "edited in Home Assistant")

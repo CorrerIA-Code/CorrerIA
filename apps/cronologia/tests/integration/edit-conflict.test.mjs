@@ -1,4 +1,4 @@
-// Integração, 1.221.0: o Salvar de quem mexeu sozinho não pergunta «Este evento mudou». O mesmo evento chega à tela pelo aviso ao
+// Integração, 1.221.0: o Salvar de quem mexeu sozinho não pergunta «Este compromisso mudou». O mesmo evento chega à tela pelo aviso ao
 // vivo do calendário e pelo índice do servidor (as listas do Agora, das Rotinas e da manutenção), e o Salvar o lê de novo antes de
 // gravar: nos três ele tem de ser o mesmo, com hora, de dia inteiro, que se repete e de cada modelo.
 import { startStack, day } from "./harness.mjs";

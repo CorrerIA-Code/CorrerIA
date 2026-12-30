@@ -94,7 +94,7 @@ def main():
             el("el._openImport('text')")
             pg.wait_for_timeout(500)
             a.locator(".sheet textarea").fill("[18:02] Ana: Reunião de pais na escola\nSexta às 15h, sala 12. Não esquece de levar os documentos da matrícula!")
-            a.locator(".sheet button", has_text="Encontrar eventos").click()
+            a.locator(".sheet button", has_text="Encontrar compromissos").click()
             a.locator(".sheet .imp-loading").wait_for(state="detached", timeout=8000)
             shot("importar.png")
             b.close()

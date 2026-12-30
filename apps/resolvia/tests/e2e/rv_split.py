@@ -1,5 +1,5 @@
 # «Dividir as tarefas», com o navegador, no celular (390 e 320 px) e no computador: a chave em Opções, o Selecionar › Dividir, a parte de cada
-# pessoa, quem não faz, o aviso no celular de mentira, a etiqueta, os Filtros, o Editar item e o Desfazer. Pessoas e tarefas inventadas.
+# pessoa, quem não faz, o aviso no celular de mentira, a etiqueta, os Filtros, o Editar tarefa e o Desfazer. Pessoas e tarefas inventadas.
 import contextlib
 import json, os, shutil, subprocess, time, urllib.request
 from playwright.sync_api import sync_playwright
@@ -111,7 +111,7 @@ def screen(b, w, h, theme_name, n):
     pg.wait_for_timeout(300)
     check(a.locator(".tag.dono").count() == 6, f"{tag}: a etiqueta em cada tarefa ({a.locator('.tag.dono').count()})")
     photo("lista"); passes("a lista")
-    # os Filtros por pessoa, e o campo no Editar item
+    # os Filtros por pessoa, e o campo no Editar tarefa
     if a.locator("#incluir").get_attribute("aria-expanded") == "false": a.locator("#incluir").click()
     a.locator(".who-filter").get_by_role("radio", name="Ana").click(); pg.wait_for_timeout(300)
     check("Beto" not in a.locator(".grp-cols[data-resultados]").inner_text() and a.locator(".tag.dono").count() == owners().count("Ana"), f"{tag}: o filtro De quem é mostra as da Ana e as de todos")
@@ -119,7 +119,7 @@ def screen(b, w, h, theme_name, n):
     a.locator(".who-filter").get_by_role("radio", name="Todos").click(); pg.wait_for_timeout(300)
     a.locator(".item", has=pg.locator(".tag.dono")).first.locator("[data-abre]").click(); dialog.wait_for(); pg.wait_for_timeout(300)
     field = dialog.locator(".field", has=pg.locator(".flabel", has_text="De quem é"))
-    field.scroll_into_view_if_needed(); photo("editar"); passes("o Editar item")
+    field.scroll_into_view_if_needed(); photo("editar"); passes("o Editar tarefa")
     if "shut" in (field.get_attribute("class") or ""): field.locator(".flabel").click()
     field.get_by_role("radio", name="Todos").click()
     dialog.get_by_role("button", name="Salvar").click()

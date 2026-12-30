@@ -4,7 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { newPage } from "./_page.mjs";
 import { AI } from "../rootfs/app/ai/ai.js";
-import { Tools, MANUAL } from "../rootfs/app/ai/tools.js";
+import { MANUAL } from "../rootfs/app/ai/manual.js";
+import { Tools } from "../rootfs/app/ai/tools.js";
 import { guideNumbers } from "../rootfs/app/services/cleaner-rules.js";
 
 newPage();
@@ -41,6 +42,15 @@ test("o manual manda olhar em Tabelas, e a IA recebe o número de hoje", async (
   assert.ok(!MANUAL.resposta("contar os dias para a viagem", "", guideNumbers).includes("números de hoje"), "só quando o trecho fala de tabela");
   const { pedido: request } = await conversation(["Como faço para ver a guia do eSocial da diarista?"], "No Agora.", { numbers: guideNumbers });
   assert.match(request, /Os números de hoje, das tabelas que o manual cita: A guia do eSocial/);
+});
+
+test("quem pergunta por «evento» acha o que o manual diz do compromisso", () => {
+  for (const question of ["como apago um evento que se repete?", "onde escolho o calendário dos eventos novos?"]) {
+    const found = MANUAL.texto(question);
+    assert.match(found, /[Cc]ompromisso/, question);
+    assert.equal(found, MANUAL.texto(question.replace("evento", "compromisso")), question);
+  }
+  assert.match(MANUAL.texto("como apago um evento que se repete?"), /só este compromisso/);
 });
 
 test("a pergunta dos dados não leva o manual, nem vira botão", async () => {

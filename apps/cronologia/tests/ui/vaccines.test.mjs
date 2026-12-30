@@ -136,7 +136,7 @@ describe("a janela", () => {
     await app._vacWrite("Mimi", { vac: { raiva: ["sim"] } });
     assert.match(text(screen(app)), /Tomada\. Com o dia, a próxima aparece aqui/);
   });
-  it("Pôr na agenda: o Novo evento já com o nome, o dia e as doses", async () => {
+  it("Pôr na agenda: o Novo compromisso já com o nome, o dia e as doses", async () => {
     const app = await newApp({ Davi: {} });
     await app._vacWrite("Davi", { nasc: sumMonths(app.hoje, -1) });
     await opens(app, "Davi");

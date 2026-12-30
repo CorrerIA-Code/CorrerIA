@@ -353,7 +353,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
     const t = text(p._renderDataPanel());
     assert.match(t, /Planilha \(CSV\).*Baixar CSV.*Baixar JSON.*Baixar ZIP.*Banco de dados \(SQLite\) .*Baixar banco de dados/);
     // The backups in a window, Ver backups
-    assert.match(t, /Criar backup Ver backups Criar backup sozinho Um por semana\. Ficam os 10 últimos\. Apagados Os itens apagados ficam aqui por 30 dias\. Ver apagados Importar/);
+    assert.match(t, /Criar backup Ver backups Criar backup sozinho Um por semana\. Ficam os 10 últimos\. Apagados O que você apaga nas listas fica aqui por 30 dias\. Ver apagados Importar/);
     assert.doesNotMatch(t, /pequeno\.zip/);
     click(p._renderDataPanel(), /Ver backups/);
     assert.equal(p._sheet, "backups");
@@ -459,7 +459,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
     assert.equal(p._sheet, "confirm");
     assert.match(p._form.text, /passam a ser os de “resolvia-backup\.zip”/);
     await p._form.run();
-    assert.deepEqual(p.toasts, ["Importando…", "Importado: 2 itens voltaram para as listas, 1 repetição. Lista não encontrada: todo.velha. 1 item ficou de fora (a lista não aceita itens novos)"]);
+    assert.deepEqual(p.toasts, ["Importando…", "Importado: 2 voltaram para as listas, 1 repetição. Lista não encontrada: todo.velha. 1 ficou de fora (a lista não deixa adicionar)"]);
     assert.equal(p.loaded, 1);
     P()._onDataImport({ target: { files: [], value: "" } });
   });
@@ -471,17 +471,17 @@ describe("data panel: Mais › Configurações › Dados", () => {
   });
   it("the line of what came back covers every case", () => {
     const p = P();
-    assert.equal(p._restoredText({ added: 0, rules: 0 }, "Importado"), "Importado: nenhum item faltava nas listas, 0 repetições");
-    assert.equal(p._restoredText({ added: 1, rules: 2 }, "X"), "X: 1 item voltou para as listas, 2 repetições");
+    assert.equal(p._restoredText({ added: 0, rules: 0 }, "Importado"), "Importado: nada faltava nas listas, 0 repetições");
+    assert.equal(p._restoredText({ added: 1, rules: 2 }, "X"), "X: 1 voltou para as listas, 2 repetições");
     assert.equal(p._restoredText({ rules: 1 }, "X"), "X: 1 repetição");
-    assert.equal(p._restoredText({ rules: 0, missing: ["a", "b"], unsupported: 2, failed: 3 }, "X"), "X: 0 repetições. Listas não encontradas: a, b. 2 itens ficaram de fora (a lista não aceita itens novos). 3 itens falharam");
+    assert.equal(p._restoredText({ rules: 0, missing: ["a", "b"], unsupported: 2, failed: 3 }, "X"), "X: 0 repetições. Listas não encontradas: a, b. 2 ficaram de fora (a lista não deixa adicionar). 3 falharam");
   });
   it("restoring a backup asks first, then says what came back; an error shows", async () => {
     const p = P();
     p._confirmRestoreBackup({ name: "b.zip", date: local(2026, 11, 1, 9, 5).getTime() });
     assert.match(p._form.text, /as do backup de 01\/11\/2026 às 09:05/);
     await p._form.run();
-    assert.deepEqual(p.toasts, ["Restaurando…", "Backup restaurado: nenhum item faltava nas listas, 3 repetições"]);
+    assert.deepEqual(p.toasts, ["Restaurando…", "Backup restaurado: nada faltava nas listas, 3 repetições"]);
     const q = P(api({ restoreBackup: async () => Promise.reject(new Error("backup corrompido")) }));
     q._confirmRestoreBackup({ name: "b.zip", date: 0 });
     await q._form.run();
@@ -494,9 +494,9 @@ describe("data panel: Mais › Configurações › Dados", () => {
     await loading;
     const v = p._renderVersions();
     assert.match(text(v), /02\/11\/2026 às 08:00 2 listas personalizadas · 1 repetição · antes de importar Restaurar 01\/11\/2026 às 08:00 1 lista personalizada · automática Restaurar/); // Sem o que é zero
-    assert.deepEqual([{}, { items: 0, lists: 0, rules: 0, reason: "antes-de-apagar" }, { items: 1, rules: 2 }].map((x) => p._whatItHas(x)), ["Automática", "Antes de começar do zero", "1 item · 2 repetições · automática"]);
+    assert.deepEqual([{}, { items: 0, lists: 0, rules: 0, reason: "antes-de-apagar" }, { items: 1, rules: 2 }].map((x) => p._whatItHas(x)), ["Automática", "Antes de começar do zero", "1 pendente · 2 repetições · automática"]);
     p._confirmRestoreVersion({ name: "v1", when: local(2026, 11, 2, 8, 0).getTime() });
-    assert.match(p._form.text, /voltam a ser as de 02\/11\/2026 às 08:00\. Os itens das listas não mudam\./);
+    assert.match(p._form.text, /voltam a ser as de 02\/11\/2026 às 08:00\. O que está nas listas não muda\./);
     await p._form.run();
     assert.deepEqual([p.toasts.at(-1), p.loaded], ["Versão restaurada", 1]);
   });
@@ -516,11 +516,11 @@ describe("data panel: Mais › Configurações › Dados", () => {
     const t = text(P()._renderDataPanel());
     const at = ["Exportar", "Backup na pasta share", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"].map((h) => t.search(new RegExp(`${h} (?!não)`)));
     assert.ok(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), `in order (${at})`);
-    assert.match(t, /Começar do zero Apaga os itens das listas ligadas aqui, as repetições, os pontos, os cômodos, os equipamentos, quem faz, os consertos, os passos, os lugares e o histórico dos Gráficos\. As configurações ficam\. Antes, o ResolvIA guarda uma cópia em Versões anteriores\. Apagar tudo$/);
+    assert.match(t, /Começar do zero Apaga tudo o que está nas listas ligadas aqui, as repetições, os pontos, os cômodos, os equipamentos, quem faz, os consertos, os passos, os lugares e o histórico dos Gráficos\. As configurações ficam\. Antes, o ResolvIA guarda uma cópia em Versões anteriores\. Apagar tudo$/);
     // The common sentences like the other apps
     assert.match(t, /Backup na pasta share Uma cópia completa do ResolvIA, para restaurar quando precisar\./);
     assert.match(t, /Versões anteriores O ResolvIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero\. Ver versões/);
-    assert.match(t, /Onde ficam os dados Os backups do Home Assistant guardam os itens e as configurações\. Começar do zero/);
+    assert.match(t, /Onde ficam os dados Os backups do Home Assistant guardam as listas e as configurações\. Começar do zero/);
   });
   it("Começar do zero asks first, then erases and reloads; an error says it", async () => {
     let erased = 0;
@@ -528,7 +528,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
     click(p._renderDataPanel(), /Apagar tudo/);
     assert.equal(p._sheet, "confirm");
     assert.equal(p._form.title, "Começar do zero?");
-    assert.equal(p._form.text, "Apaga os itens das listas ligadas aqui e o que o ResolvIA guarda deles: repetições, pontos, cômodos, equipamentos, quem faz, consertos, passos, lugares e o histórico dos Gráficos. As configurações continuam. Antes, o ResolvIA guarda uma cópia em Versões anteriores, e restaurar traz de volta os itens pendentes.");
+    assert.equal(p._form.text, "Apaga tudo o que está nas listas ligadas aqui e o que o ResolvIA guarda: repetições, pontos, cômodos, equipamentos, quem faz, consertos, passos, lugares e o histórico dos Gráficos. As configurações continuam. Antes, o ResolvIA guarda uma cópia em Versões anteriores, e restaurar traz de volta o que estava pendente.");
     Object.assign(p, { _hist: { p: 1 }, _histAt: NOW });
     assert.equal(p._form.label, "Apagar tudo");
     assert.equal(erased, 0, "nothing before confirming");
@@ -554,10 +554,10 @@ describe("data panel: Mais › Configurações › Dados", () => {
       p._confirmErase();
       return p._form.text;
     };
-    assert.match(question(L("Casa"), L("Chamados", { features: 6 })), /o histórico dos Gráficos\. Os itens de Chamados ficam: essa lista não deixa o ResolvIA apagar e devolver\. As configurações continuam\./);
-    assert.match(question(L("Chamados", { features: 6 }), L("Avisos", { features: 0 })), / Os itens de Chamados e Avisos ficam: essas listas não deixam o ResolvIA apagar e devolver\. /);
-    assert.match(question(...["A", "B", "C"].map((n) => L(n, { features: 1 }))), / Os itens de A, B e C ficam: /);
-    assert.match(question(...["A", "B", "C", "D"].map((n) => L(n, { features: 1 }))), / Os itens de A, B e mais 2 listas ficam: /);
+    assert.match(question(L("Casa"), L("Chamados", { features: 6 })), /o histórico dos Gráficos\. O que está em Chamados fica: essa lista não deixa o ResolvIA apagar e devolver\. As configurações continuam\./);
+    assert.match(question(L("Chamados", { features: 6 }), L("Avisos", { features: 0 })), / O que está em Chamados e Avisos fica: essas listas não deixam o ResolvIA apagar e devolver\. /);
+    assert.match(question(...["A", "B", "C"].map((n) => L(n, { features: 1 }))), / O que está em A, B e C fica: /);
+    assert.match(question(...["A", "B", "C", "D"].map((n) => L(n, { features: 1 }))), / O que está em A, B e mais 2 listas fica: /);
     // fora da conta: a que não está ligada aqui, a que o Home Assistant perdeu e a que não tem nada
     const nothingVal = [L("Fora", { features: 0, hidden: true }), L("Sumida", { features: 0, unavailable: true }), L("Vazia", { features: 0, items: [] }), L("Ainda", { features: 0, items: null })];
     assert.doesNotMatch(question(L("Casa"), ...nothingVal), /ficam?:/);
@@ -607,9 +607,9 @@ describe("data panel: Mais › Configurações › Dados", () => {
   it("a version kept before erasing says so", async () => {
     const p = P(api({ versions: async () => [{ name: "v", when: local(2026, 11, 2, 8, 0).getTime(), lists: 1, rules: 0, items: 3, reason: "antes-de-apagar" }] }));
     await p._openVersions();
-    assert.match(text(p._renderVersions()), /3 itens · 1 lista personalizada · antes de começar do zero/);
+    assert.match(text(p._renderVersions()), /3 pendentes · 1 lista personalizada · antes de começar do zero/);
     click(p._renderVersions(), /Restaurar/);
-    assert.match(p._form.text, /Os itens pendentes que faltarem voltam, sem duplicar\./, "2.107.0: the copy brings the items back");
+    assert.match(p._form.text, /O que estava pendente e não está mais nas listas volta, sem duplicar\./, "2.107.0: the copy brings the items back");
   });
   it("the list of versions arriving after the sheet closed is dropped", async () => {
     let done;

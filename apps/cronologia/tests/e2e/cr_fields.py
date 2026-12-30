@@ -52,7 +52,7 @@ async def main():
         check(not await kind.locator(".fl-val").is_visible(), "Tipo open: the chosen one is not repeated in the title")
         await kind.locator(":scope > .flabel").click(); await A.wait_for_timeout(250)
         check(not await kind.locator(".model-strip").is_visible(), "Tipo closed: the choices are hidden")
-        check((await kind.locator(".fl-val").inner_text()).strip() == "· Evento", "Tipo closed: · Evento after the title")
+        check((await kind.locator(".fl-val").inner_text()).strip() == "· Compromisso", "Tipo closed: · Compromisso after the title")
         await A.screenshot(path=f"{SP}/shots/crcampos-tipo.png")
 
         # Horário › Manhã, Tarde, Noite: the whole part of the day, in one group with the lengths

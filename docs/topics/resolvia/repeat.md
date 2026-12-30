@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/repetir.webp" width="260" alt="O Repete"></p>
 
-Ligue **Mais › Configurações › Opções › Repetição › Repetir tarefas** (numa instalação nova, começa desligado). Depois, abra um item e escolha em **Repete**:
+Ligue **Mais › Configurações › Opções › Repetição › Repetir tarefas** (numa instalação nova, começa desligado). Depois, abra uma tarefa e escolha em **Repete**:
 
 - **Depois de concluir**: volta N dias depois de feita (todo dia, 2 ou 3 dias, 1 ou 2 semanas, 1 mês ou outro número de dias).
 - **Dias da semana**: volta no próximo dia marcado (D S T Q Q S S), como o lixo reciclável toda segunda.
@@ -21,15 +21,15 @@ Exemplo: «Passar pano» com **3 dias**. Você conclui no domingo, e ele volta c
 - Numa lista com prazos, ela volta no dia seguinte ao que foi feita, já com o próximo dia como prazo. Sem prazos, volta no próprio dia.
 - O próximo dia conta a partir do prazo: a conta de 10 de novembro, paga no dia 2, volta para 10 de dezembro.
 - Feita com semanas de atraso, ela vai para o próximo dia que ainda não passou.
-- Num item sem prazo, o prazo já vem preenchido com o primeiro dia.
+- Numa tarefa sem prazo, o prazo já vem preenchido com o primeiro dia.
 
 **O que mais saber**:
 
 - Funciona também se você concluir pela Alexa, pela tela do Home Assistant ou por automação.
-- Se os concluídos forem apagados antes da hora, o item é criado de novo. Desmarcar o item antes da hora cancela a volta daquela vez. Apagar um item pendente remove a repetição.
+- Se as concluídas forem apagadas antes da hora, a tarefa é criada de novo. Desmarcar a tarefa antes da hora cancela a volta daquela vez. Apagar uma tarefa pendente remove a repetição.
 - Todas as repetições aparecem embaixo da chave, com a lista e quando cada uma volta; o **X** para de repetir. As próximas voltas ficam em **Voltam sozinhas**, no Agora, com Controlar prazos ligado.
 - No CronologIA, as tarefas aparecem por frequência: as de todo dia primeiro, e as que não se repetem por último.
-- Desligar a chave apaga todas as repetições, depois de avisar quantas são. Os itens continuam nas listas.
+- Desligar a chave apaga todas as repetições, depois de avisar quantas são. As tarefas continuam nas listas.
 - Repetições pausadas que sobraram de antes aparecem no mesmo lugar, com o botão **Apagar**.
 
 Para uma rotina com horário na agenda, use a **Rotina da casa** do CronologIA.

@@ -287,7 +287,7 @@ export class Files {
         delete c.itens[h];
         withAttachments.add(newOne[0]);
         changed = true;
-        this.log.info(`Anexos: «${it.titulo}» seguiu o evento recriado`);
+        this.log.info(`Anexos: «${it.titulo}» seguiu o compromisso recriado`);
         continue;
       }
       if (!it.sumiu_em) {

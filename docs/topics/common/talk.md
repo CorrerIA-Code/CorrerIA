@@ -9,9 +9,9 @@
 O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
 
 ###### Só: ResolvIA
-Fale os itens: «comprar pilhas, trocar a lâmpada da sala e ligar para o encanador». A IA separa os itens e sugere a lista de cada um; dá para trocar um por um. Dentro de uma lista, na dúvida, o item fica nela. Sem IA, o {{nome}} separa pelas vírgulas e pelo «e».
+Fale o que precisa: «comprar pilhas, trocar a lâmpada da sala e ligar para o encanador». A IA separa cada coisa e sugere a lista dela; dá para trocar uma por uma. Dentro de uma lista, na dúvida, fica nela. Sem IA, o {{nome}} separa pelas vírgulas e pelo «e».
 ###### Só: CronologIA
-Fale o compromisso: «dentista quinta às 15h na Clínica Sorriso», «aniversário da Ana sábado, o dia todo». A IA encontra os eventos, como numa mensagem colada.
+Fale o compromisso: «dentista quinta às 15h na Clínica Sorriso», «aniversário da Ana sábado, o dia todo». A IA encontra os compromissos, como numa mensagem colada.
 ###### Só: MemorIA
 Fale a anotação: «reunião de sexta: levar o orçamento e confirmar o horário com a Ana». A IA organiza o texto, e você revisa antes de criar a folha. Fica também em **Adicionar › Falar**.
 ###### Só: GerencIA

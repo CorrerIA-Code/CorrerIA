@@ -1,4 +1,4 @@
-// O que é prazo, o que é do nome, e o Novo item que segue o que a pessoa escreve (frontend/src/shared/date-in-name.js, igual no CronologIA). O dia
+// O que é prazo, o que é do nome, e a Nova tarefa que segue o que a pessoa escreve (frontend/src/shared/date-in-name.js, igual no CronologIA). O dia
 // dos testes: sábado, 26/12/2026, 9h.
 import "./_lit.mjs";
 import { describe, it, mock } from "node:test";
@@ -136,7 +136,7 @@ describe("a data escrita no nome", () => {
   });
 });
 
-describe("o Novo item com a data no nome", () => {
+describe("a Nova tarefa com a data no nome", () => {
   const F = { CREATE: 1, UPDATE: 4, DATE: 16, TIME: 32 };
   const opens = (does = F.CREATE | F.UPDATE | F.DATE | F.TIME, app = {}) => {
     const p = dashboard();

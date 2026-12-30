@@ -53,7 +53,7 @@ async def main():
         errs = []
         async def opens(w=390, h=844, color="light"):
             ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, color_scheme=color, has_touch=w < 1000, timezone_id=TZ)
-            await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+            await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
             ctx.set_default_timeout(9000)
             # Na primeira vez, no celular, os Filtros e o Agrupar por começam fechados: aqui, abertos
             await ctx.add_init_script("try{for(const k of ['incluir','agrupar','lista-agrupar','listas-agrupar'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")

@@ -79,7 +79,7 @@ def screen(b, w, h, theme_name):
     check(sheet.count() == 1 and field.input_value() == "" and form("date") == day(0), f"{tag}: Adicionar e abrir outro volta ao dia de antes ({form('date')})")
     closes()
     log = Path(f"{data}/fake.log").read_text()
-    check(f"Dentista {w}" in log and f"Dentista {w} amanhã" not in log, f"{tag}: o evento salvo sem a data no nome")
+    check(f"Dentista {w}" in log and f"Dentista {w} amanhã" not in log, f"{tag}: o compromisso salvo sem a data no nome")
 
     # ---- Tarefa
     a.evaluate("(el) => el._openTodoForm()"); pg.wait_for_timeout(500)
@@ -98,7 +98,7 @@ def screen(b, w, h, theme_name):
     field.fill(f"Internet {w} amanhã"); pg.wait_for_timeout(200)
     check(" ".join(action.inner_text().split()) == "Vence: amanhã" and form("date") == day(1), f"{tag}: na conta, o vencimento")
     photo("conta")
-    sheet.locator(".model", has_text="Evento").click(); pg.wait_for_timeout(500)
+    sheet.locator(".model", has_text="Compromisso").click(); pg.wait_for_timeout(500)
     check(" ".join(action.inner_text().split()) == "Começa: amanhã" and form("date") == day(1), f"{tag}: trocado o Tipo, a data do nome continua")
     action.click(); pg.wait_for_timeout(200)
     check(action.count() == 0 and form("date") == day(0) and field.input_value().endswith("amanhã"), f"{tag}: um toque desfaz")

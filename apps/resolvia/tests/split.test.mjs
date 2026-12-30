@@ -413,7 +413,7 @@ describe("a janela Dividir", () => {
     assert.equal(t.mandou.length, n, "o segundo toque não manda de novo");
   });
 
-  it("o De quem é do Editar item: escolhe, tira e guarda com o nome novo", async () => {
+  it("o De quem é do Editar tarefa: escolhe, tira e guarda com o nome novo", async () => {
     const t = screen();
     t._form = { dono: "Carla", donoOrig: "Carla" };
     assert.match(text(t._renderOwnerField(t._form)), /Todos.*Ana.*Beto.*Carla/);

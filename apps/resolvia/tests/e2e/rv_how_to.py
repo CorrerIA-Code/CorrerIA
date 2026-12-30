@@ -88,7 +88,7 @@ def screen(b, w, h, theme_name, n):
         waits(lambda: kept()["prefs"]["app"].get("folhas_on") is True, "ligou e gravou")
     else: goes("/config")
     a.locator("#memoria-app").scroll_into_view_if_needed(); pg.wait_for_timeout(300); photo("integracoes"); passes("as Integrações")
-    # escolher a folha no Editar item
+    # escolher a folha no Editar tarefa
     goes("/lista/todo.casa")
     a.locator(".item [data-abre]").first.click(); dialog.wait_for(); pg.wait_for_timeout(500)
     field = dialog.locator(".folha-campo")

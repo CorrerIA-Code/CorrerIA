@@ -35,7 +35,7 @@ after(async () => {
 });
 
 describe("os passos dentro da tarefa", () => {
-  it("o Novo item os leva; o Beto risca um; a Ana, com a janela aberta, põe outro: os dois valem", async () => {
+  it("a Nova tarefa os leva; o Beto risca um; a Ana, com a janela aberta, põe outro: os dois valem", async () => {
     const notices = await c.subscribe("resolvia/data/subscribe");
     await put("Pintar o quarto", [p(" Comprar a tinta "), p(""), p("Lixar")]);
     assert.deepEqual(beto._stepsOf(HOME, "Pintar o quarto"), [p("Comprar a tinta"), p("Lixar")]);

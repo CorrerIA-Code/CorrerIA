@@ -117,7 +117,7 @@ async def screen(b, w, h, theme_name):
     await photo("evento")
     await q.locator(".sheet [aria-label='Fechar']").first.click(); await A.wait_for_timeout(500)
     await A.evaluate(PASSES, "/evento/" + quote(f"{HOME}|nao-existe|{day(3)}", safe=""))
-    await wait_for(lambda: q.locator(".toast", has_text="Este evento não existe mais.").count(), f"{tag}: o que não existe mais")
+    await wait_for(lambda: q.locator(".toast", has_text="Este compromisso não existe mais.").count(), f"{tag}: o que não existe mais")
     check(await q.locator(".sheet").count() == 0 and not errs, f"{tag}: sem janela e sem erro na página ({errs})")
     await ctx.close()
 

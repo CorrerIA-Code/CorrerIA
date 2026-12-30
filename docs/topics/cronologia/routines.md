@@ -12,11 +12,11 @@ Em **Adicionar**, escolha o modelo no alto, e o formulário muda:
 | **Manutenção** | o que fazer, a cada quanto tempo, quando foi feito pela última vez, quantos dias antes mostrar | **Manutenção da casa**, com o anel do prazo e **Feito** |
 
 - **Repete**, no remédio e na rotina: **todo dia**, **dia sim, dia não**, **dias da semana**, **a cada N** dias, semanas, meses ou anos, todo mês (rotina) ou **só uma vez**. Por quanto tempo: uso contínuo, **por N dias** ou até uma data.
-- Cada horário vira um evento que se repete no calendário escolhido. Prefira um calendário local, que aceita editar.
+- Cada horário vira um compromisso que se repete no calendário escolhido. Prefira um calendário local, que aceita editar.
 - A rotina que não foi feita no dia fica no Agora também no dia seguinte («ficou de ontem»). A de **só uma vez** continua lá, em vermelho, até você marcar, pular ou apagar, por até 62 dias (num calendário CalDAV, só até o dia seguinte).
 - No calendário, os modelos aparecem com o ícone deles e, quando feitos, com o círculo verde.
 
-O modelo fica escrito na descrição do evento. Por isso ele aparece no Google e no Outlook, e qualquer aparelho com o CronologIA reconhece. Dá para criar um à mão, com `#remédio`, `#conta`, `#rotina` ou `#manutenção` na primeira linha:
+O modelo fica escrito na descrição do compromisso. Por isso ele aparece no Google e no Outlook, e qualquer aparelho com o CronologIA reconhece. Dá para criar um à mão, com `#remédio`, `#conta`, `#rotina` ou `#manutenção` na primeira linha:
 
 ```
 #remédio
@@ -52,11 +52,11 @@ O **Depois de feita**, em **Repete**, serve para o que conta a partir da última
 - **Feito** leva a próxima vez para hoje mais os dias, guarda o dia em «Feito em» e dá os pontos. Ela fica marcada como feita na lista de hoje («feito por Beto · volta terça»). **Desmarcar** (ou **Desfazer**) volta tudo.
 - Já feita hoje, por outra pessoa ou em outro aparelho: o aviso diz quem fez, sem repetir os pontos.
 - Duas pessoas podem ter a mesma rotina, com o mesmo nome: cada uma tem o seu **Feito**.
-- Funciona em qualquer calendário que cria e apaga eventos. No Google, o CronologIA cria o evento na próxima data e apaga o antigo. Se uma cópia ficar lá, ele a esconde ou tira (veja **Limpeza do Google**, em **Dados**).
+- Funciona em qualquer calendário que cria e apaga compromissos. No Google, o CronologIA cria o compromisso na próxima data e apaga o antigo. Se uma cópia ficar lá, ele a esconde ou tira (veja **Limpeza do Google**, em **Dados**).
 - Ao editar, dá para mudar os dias e a próxima vez. Uma rotina que se repete por calendário não vira «Depois de feita» pela edição: crie uma nova.
 - Com **Levar para o ResolvIA** ligado, ela vai para a lista com a próxima data. Concluir lá vale como Feito aqui.
 
-No evento ficam `Volta: 2 dias depois de feita` e `Feito em: 25/10/2026`.
+No compromisso ficam `Volta: 2 dias depois de feita` e `Feito em: 25/10/2026`.
 
 ### Revezar
 
@@ -94,7 +94,7 @@ O que mais saber:
 
 - A que volta depois de feita só recomeça a contar quando termina. A de dia fixo fica como «ficou de ontem» por até uma semana.
 - **Pular** encerra assim mesmo, com os pontos da parte feita. Cada parte se desfaz pelo aviso, no círculo ou na janela.
-- Um calendário que não deixa mudar eventos não aceita a parte da rotina que volta depois de feita.
+- Um calendário que não deixa mudar compromissos não aceita a parte da rotina que volta depois de feita.
 - Uma parte que ninguém terminou em 30 dias é esquecida.
 
 ### Pular feriados
@@ -174,7 +174,7 @@ Os feriados pulados e os dias de férias não contam. Em cada linha, **Fazer hoj
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/manutencao.webp" width="260" alt="Uma manutenção nova"></p>
 
-Para o que se faz de tempos em tempos e conta **a partir da última vez**: trocar o filtro de água a cada 6 meses, limpar o ar-condicionado a cada 3. No calendário fica só a próxima data. **Feito** leva para hoje mais o intervalo e guarda o dia no histórico do evento; **Desfazer** volta.
+Para o que se faz de tempos em tempos e conta **a partir da última vez**: trocar o filtro de água a cada 6 meses, limpar o ar-condicionado a cada 3. No calendário fica só a próxima data. **Feito** leva para hoje mais o intervalo e guarda o dia no histórico do compromisso; **Desfazer** volta.
 
 O item aparece no Agora alguns dias antes de vencer (você escolhe quantos) e fica vermelho quando vence. **Todas as manutenções** mostra a lista inteira, com o anel de cada prazo.
 

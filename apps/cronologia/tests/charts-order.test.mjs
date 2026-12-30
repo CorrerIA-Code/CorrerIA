@@ -179,7 +179,7 @@ describe("1.224.0: os Gráficos da casa nova", () => {
   };
   it("a frase e o botão que resolve, no lugar dos cartões zerados", () => {
     const { v, abriu: didOpen } = empty(true);
-    assert.match(text(v), /Nada para mostrar ainda Os gráficos aparecem com a primeira rotina ou o primeiro evento\./);
+    assert.match(text(v), /Nada para mostrar ainda Os gráficos aparecem com a primeira rotina ou o primeiro compromisso\./);
     assert.doesNotMatch(render(v).html, /id="cg-resumo"/);
     click(v, /Nova rotina/);
     assert.deepEqual(didOpen, ["rotina"]);

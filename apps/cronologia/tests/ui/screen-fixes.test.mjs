@@ -322,7 +322,7 @@ describe("1.221.0: os consertos das telas", () => {
       assert.deepEqual([app._sheet, app._form.title, app._form.notes], ["form", "Aniversário do Beto", "levar o bolo"]);
     };
     await inTheMiddle({ events: 3, faltou: [] });
-    assert.deepEqual(notices, ["Backup restaurado. 3 eventos voltaram aos calendários"]);
+    assert.deepEqual(notices, ["Backup restaurado. 3 compromissos voltaram aos calendários"]);
     app._leaveDiscard();
     await waits(() => !app._sheet);
     await inTheMiddle({ events: 3, faltou: [{ nome: "Casa", eventos: 1, motivo: "recusou", quais: ["Pia"] }] });
@@ -334,7 +334,7 @@ describe("1.221.0: os consertos das telas", () => {
     await waits(() => !app._sheet);
     app.updated(new Map()); // a tela sem a janela
     await waits(() => app._sheet === "faltou");
-    assert.match(render(app._renderWasMissing()).html, /Casa · 1 evento/);
+    assert.match(render(app._renderWasMissing()).html, /Casa · 1 compromisso/);
   });
 
   it("o Placar compacto dos blocos do CorrerIA com o respiro de baixo igual ao de cima", () => {

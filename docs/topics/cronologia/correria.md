@@ -5,7 +5,7 @@
 - O resumo de agora: os compromissos de hoje e de amanhã, os remédios, as rotinas, as contas perto do vencimento, a manutenção, o placar e as férias.
 - Buscar na agenda de um período e ver os calendários, o que está cadastrado, o placar com o extrato e os próximos **feriados**.
 - Criar um compromisso, um remédio, uma rotina (também a de **Revezar**), uma conta ou uma manutenção, com as mesmas regras do **Adicionar**.
-- Mudar e apagar um evento (só este dia, este e os próximos ou a série toda), mudar a **repetição** ou parar de repetir, e ligar ou desligar o **Pular feriados** de uma rotina.
+- Mudar e apagar um compromisso (só este dia, este e os próximos ou a série toda), mudar a **repetição** ou parar de repetir, e ligar ou desligar o **Pular feriados** de uma rotina.
 - Marcar um remédio como tomado, uma rotina ou manutenção como feita ou uma conta como paga, também num dia que já passou. Desfazer, pular e dizer em que dia você vai pagar uma conta do GerencIA.
 - Dizer quanto resta de um remédio, somar uma compra, pôr na lista do EconomIA e saber quantos levar numa viagem.
 - Dar pontos avulsos ou um demérito, pôr ou tirar o **prêmio**, marcar como **entregue**, tirar uma linha do **Extrato** ou passar os pontos para outra pessoa, e criar, mudar e apagar os deméritos.

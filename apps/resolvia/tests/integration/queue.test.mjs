@@ -71,7 +71,7 @@ describe("2.184.0: sem conexão, guardar e mandar depois (RE-R03)", () => {
     await send();
     x = await stack.client();
     assert.deepEqual([(await onServer("Levar o lixo")).map((i) => i.due), (await onServer("Regar as plantas")).map((i) => i.status)], [["2027-01-04"], ["completed"]]);
-    assert.deepEqual([inLine(), c.toasts.at(-1)], [[], "2 itens enviados"]);
+    assert.deepEqual([inLine(), c.toasts.at(-1)], [[], "2 enviados"]);
     await send();
     assert.equal((await onServer("Levar o lixo")).length, 1);
   });

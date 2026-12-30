@@ -58,7 +58,7 @@ async def main():
                     if kind: await sheet.locator(".model", has_text=kind).click(); await pg.wait_for_timeout(500)
                     await sheet.locator(".ev-title-input").fill(name)
                     c = await a.evaluate(FIELDS)
-                    check(not c["seta"] and c["aberto"], f"{w} px › {kind or 'Evento'}: o nome fica sempre aberto, sem a seta")
+                    check(not c["seta"] and c["aberto"], f"{w} px › {kind or 'Compromisso'}: o nome fica sempre aberto, sem a seta")
                     return c["campos"]
 
                 async def stash(name, has, spoken):
@@ -106,12 +106,12 @@ async def main():
                 await add(None, name)
                 await sheet.locator(".rep-seg button", has_text="Outro").click(); await pg.wait_for_timeout(400)
                 num = sheet.locator(".outro-row .num-input")
-                await row(".sheet", "Evento", 3 if not wide else 1)
+                await row(".sheet", "Compromisso", 3 if not wide else 1)
                 await sheet.locator(".outro-row .seg button", has_text="dias").click()
                 await num.fill("999"); await pg.wait_for_timeout(300)
-                check("De 1 a 365 dias." in await sheet.inner_text() and await num.get_attribute("aria-invalid") == "true", f"{w} px › Evento: 999 dias, a faixa embaixo")
+                check("De 1 a 365 dias." in await sheet.inner_text() and await num.get_attribute("aria-invalid") == "true", f"{w} px › Compromisso: 999 dias, a faixa embaixo")
                 await sheet.locator(".btn.primary", has_text="Adicionar").click(); await pg.wait_for_timeout(700)
-                check(created(name) is None and await sheet.locator(".ev-title-input").count() == 1, f"{w} px › Evento: fora da faixa não salva, e a janela fica")
+                check(created(name) is None and await sheet.locator(".ev-title-input").count() == 1, f"{w} px › Compromisso: fora da faixa não salva, e a janela fica")
                 await num.fill("10")
                 await sheet.locator(".rep-seg").scroll_into_view_if_needed(); await pg.screenshot(path=f"{SP}/shots/croutro-{w}-evento.png")
                 await stash(name, lambda e: e.get("rrule") == "FREQ=DAILY;INTERVAL=10", "Evento a cada 10 dias")
@@ -119,7 +119,7 @@ async def main():
                 await a.evaluate("(el) => el._go('/')"); await pg.wait_for_timeout(700)
                 await a.locator(".ev-row", has_text=name).first.click(); await pg.wait_for_timeout(500)
                 await sheet.locator(".btn", has_text="Editar").click(); await pg.wait_for_timeout(500)
-                check(await sheet.locator(".rep-seg button.on").inner_text() == "Outro" and await sheet.locator(".outro-row .num-input").input_value() == "10", f"{w} px › Evento: ao editar, o Outro com os 10 dias")
+                check(await sheet.locator(".rep-seg button.on").inner_text() == "Outro" and await sheet.locator(".outro-row .num-input").input_value() == "10", f"{w} px › Compromisso: ao editar, o Outro com os 10 dias")
                 await sheet.locator('.sheet-head [aria-label="Fechar"]').click(); await pg.wait_for_timeout(500)
 
                 # ---- Conta

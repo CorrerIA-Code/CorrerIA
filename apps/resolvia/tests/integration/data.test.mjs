@@ -142,7 +142,7 @@ describe("backups in share/resolvia and restore", () => {
     await c.call("resolvia/rooms/set", { entity_id: HOME, summary: "Passar pano na casa", room: null });
     const task = (await items(c, HOME)).find((i) => i.summary === "Passar pano na casa");
     await c.call("call_service", svc("remove_item", { item: [task.uid] }));
-    await stack.app.waitLine(/Repetição removida \(item apagado\): "Passar pano na casa"/);
+    await stack.app.waitLine(/Repetição removida \(tarefa apagada\): "Passar pano na casa"/);
 
     const out = await c.call("resolvia/backups/restore", { name: backup.name });
     assert.deepEqual(out, { lists: 1, rules: 1, added: 1, unsupported: 0, failed: 0, missing: [], moved: 0 });
@@ -421,7 +421,7 @@ describe("Mais › Relatório (2.45.0)", () => {
     assert.match(html, /O que falta fazer na lista Minha Casa/);
     assert.equal((html.match(/<section>/g) || []).length, 1);
   });
-  it("2.149.0: ?itens=0 (the Mostrar itens off): the counts and the charts, without the tasks; the PDF the same", async () => {
+  it("2.149.0: ?itens=0 (the Mostrar o que falta off): the counts and the charts, without the tasks; the PDF the same", async () => {
     const html = await (await get(`/relatorio?lista=${HOME}&itens=0`)).text();
     assert.match(html, /<h1>Relatório<\/h1>/);
     assert.equal((html.match(/<section>/g) || []).length, 0);

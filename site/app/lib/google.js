@@ -314,11 +314,11 @@ export const googleTasks = {
 
   async por(c, d) {
     const l = c.dentro, uid = l.por(d), newItem = l.itens.pop();
-    if (uid !== newItem.uid) throw refusal(INVALID, "O item não vale.");
+    if (uid !== newItem.uid) throw refusal(INVALID, "A mudança não vale.");
     const before = l.itens.findLast((x) => !x.mae && x.status !== "completed");
     const thereBody = { title: newItem.summary, ...(newItem.description ? { notes: newItem.description } : {}), ...(newItem.due ? { due: dueDateThere(newItem.due) } : {}), ...(newItem.status === "completed" ? { status: "completed" } : {}) };
     const t = await c.pedir("POST", `${ofList(c)}${before ? `?previous=${encodeURIComponent(before.uid)}` : ""}`, thereBody).catch((e) => {
-      if (e.mudo) e.message = "O Google não respondeu. Veja se o item entrou na lista antes de pôr de novo.";
+      if (e.mudo) e.message = "O Google não respondeu. Veja se entrou na lista antes de pôr de novo.";
       throw e;
     });
     l.itens.push({ ...item(t), summary: t.title || newItem.summary });

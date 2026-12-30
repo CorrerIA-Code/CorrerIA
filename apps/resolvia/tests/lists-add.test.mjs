@@ -2,6 +2,7 @@
 // a janela Nova lista daqui (o Nome e a Cor); o Nova lista no fim só sem nenhuma lista. Listas inventadas.
 import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
+import { taskOrItem } from "../frontend/src/helpers/util.js";
 import { describe, it } from "node:test";
 
 const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
@@ -12,7 +13,10 @@ function method(subscription) {
   assert.ok(i > 0, subscription);
   const body = src.slice(src.indexOf("{", i) + 1, src.indexOf("\n  }\n", i));
   const args = subscription.slice(subscription.indexOf("(") + 1, subscription.lastIndexOf(")"));
-  return new Function(...args.split(",").map((a) => a.trim()).filter(Boolean), body);
+  const f = new Function("taskOrItem", ...args.split(",").map((a) => a.trim()).filter(Boolean), body);
+  return function (...a) {
+    return f.call(this, taskOrItem, ...a);
+  };
 }
 
 describe("2.149.0: Mais › Listas, o Adicionar do alto cria a lista", () => {
@@ -65,11 +69,12 @@ describe("2.149.0: Mais › Listas, o Adicionar do alto cria a lista", () => {
   it("o nome do botão começa por Adicionar e o title diz o que ele cria", () => {
     const addName = method("_addName(view)");
     const addLabel = method("_addButtonLabel(view)");
-    const t = (admin) => { const o = { ...fake(admin), _addName: (v) => addName.call(o, v) }; return o; };
+    const t = (admin) => { const o = { ...fake(admin), _addName: (v) => addName.call(o, v), _list: (id) => ({ id, shopping: id === "todo.compras" }) }; return o; };
     assert.equal(addName.call(t(true), { name: "listas" }), "Nova lista");
     assert.equal(addLabel.call(t(true), { name: "listas" }), "Adicionar: nova lista");
-    assert.equal(addLabel.call(t(false), { name: "listas" }), "Adicionar: novo item");
-    assert.equal(addLabel.call(t(true), { name: "list", id: "todo.compras" }), "Adicionar: novo item");
-    assert.equal(addName.call(t(true), { name: "home" }), "Novo item");
+    assert.equal(addLabel.call(t(false), { name: "listas" }), "Adicionar: nova tarefa");
+    assert.equal(addLabel.call(t(true), { name: "list", id: "todo.casa" }), "Adicionar: nova tarefa");
+    assert.equal(addLabel.call(t(true), { name: "list", id: "todo.compras" }), "Adicionar: novo item", "na lista de compras");
+    assert.equal(addName.call(t(true), { name: "home" }), "Nova tarefa");
   });
 });

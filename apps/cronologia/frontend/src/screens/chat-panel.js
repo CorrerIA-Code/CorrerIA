@@ -168,7 +168,7 @@ export const ChatMixin = (Base) =>
       try {
         if (a.tipo === "evento") {
           const target = this._defaultCal();
-          if (!target) throw new Error("Nenhum calendário para criar eventos.");
+          if (!target) throw new Error("Nenhum calendário para criar compromissos.");
           const ev = this._eventFromForm({ title: a.titulo, date: a.data, endDate: "", allDay: !a.inicio, start: a.inicio || "", end: a.inicio ? a.fim || plus1h(a.inicio) : "", repeat: "", rrule: "", location: "", notes: "" });
           await this.api.createEvent(target, ev);
           note = clip((this._cal(target) || {}).name || "", 30);

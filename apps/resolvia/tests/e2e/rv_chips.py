@@ -50,7 +50,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="dark")
-        await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         pg.set_default_timeout(8000)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8099/?aba=listas"); await pg.wait_for_timeout(1500)
@@ -64,7 +64,7 @@ async def main():
             check(equal(w) and max(len(l) for l in w) <= 3 and gaps == 0, f"row {i}: buttons of the same width in each line, up to the edge ({w}, {gaps})")
         await pg.screenshot(path=f"{SP}/shots/rvc-add.png", full_page=True)
         await sh.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)
-        # Editar item: Lista (sem o "(mover)")
+        # Editar tarefa: Lista (sem o "(mover)")
         await pg.locator(".list-card", has_text="Casa").click(); await pg.wait_for_timeout(600)
         await pg.locator(".item .it-body").first.click(); await pg.wait_for_timeout(700)
         lst = sh.locator(".chip-row.grid").last

@@ -77,13 +77,13 @@ export const EmbeddedMixin = (Base) => class extends Base {
   async _eventOpens(id) {
     try {
       const e = this._cal(id.split("|")[0]) && (await eventFromId(this.api, id));
-      if (!e) return void this._showToast("Este evento não existe mais.");
+      if (!e) return void this._showToast("Este compromisso não existe mais.");
       // a rotina por fazer que ficou no calendário no dia em que foi feita: no dia em que vence, como no Agora
       const onNow = (this._ix().routines || []).find((r) => r.key === e.key);
       if (onNow) this._openIndexItem(onNow);
       else this._openEvent(e);
     } catch {
-      this._showToast("Não consegui abrir o evento. Tente de novo.");
+      this._showToast("Não consegui abrir o compromisso. Tente de novo.");
     }
   }
 

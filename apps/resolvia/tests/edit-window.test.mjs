@@ -64,7 +64,7 @@ describe("2.140.0: a tarefa da janela", () => {
   });
   it("sem a tarefa, a janela vazia diz o porquê", () => {
     assert.match(src, /const edit = !!this\._dialog\.editar;/);
-    assert.match(src, /edit \? "Esse item não está mais aberto nessa lista\."/);
+    assert.match(src, /edit \? "Essa tarefa não está mais aberta nessa lista\."/);
   });
   // A janela não fecha antes de gravar; o que não foi fica nela, com o motivo (save.js)
   it("salvar e apagar: o salvo depois de gravar; sem dar certo, a janela com o que foi escrito", async () => {

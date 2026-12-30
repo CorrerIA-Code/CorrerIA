@@ -108,7 +108,7 @@ describe("RE-T13: um Selecionar só", () => {
     p._toggleSel(l.items[2]); // marcada antes de virar uma tarefa de lá: fica fora da conta, do Mover e do Alterar
     assert.match(text(p._renderList(l.id)), /3 selecionados/);
     p._form = { listId: l.id };
-    assert.match(text(p._renderMoveSheet()), /Mover 3 itens para/);
+    assert.match(text(p._renderMoveSheet()), /Mover 3 tarefas para/);
   });
   it("Tarefas e a lista com o mesmo alto; a lista que não apaga, só Mover e Alterar", () => {
     const p = opens();
@@ -171,7 +171,7 @@ describe("RE-T22: os Concluídos são o último grupo", () => {
     const p = home();
     const closed = group(html(p._renderList("todo.casa")), "feitos");
     assert.match(closed, /^<div class="panel items search-list list-grp feitos"[^>]*>\s*<button type="button" class="grp-h"[^>]*aria-expanded="false"/);
-    assert.match(text(closed), /Concluídos 2 itens/);
+    assert.match(text(closed), /Concluídos 2 tarefas/);
     assert.doesNotMatch(closed, /Limpar|class="item/);
     click(p._renderList("todo.casa"), /^Concluídos/);
     const isOpen = group(html(p._renderList("todo.casa")), "feitos");
@@ -206,7 +206,7 @@ describe("RE-T04: a casa sem nenhuma lista", () => {
     const p = newList(screenOf({}, { user: { name: "Beto", is_admin: false } }));
     assert.match(text(p._renderLists()), /^Catálogo Crie a primeira lista Quem administra pode criar\.$/);
     p._addHere({ name: "agora" });
-    assert.deepEqual([p.nova, p.toasts], [undefined, ["Nenhuma lista aceita itens novos"]]);
+    assert.deepEqual([p.nova, p.toasts], [undefined, ["Nenhuma lista deixa adicionar nada"]]);
   });
   it("2.179.0 (o começo igual nos 8 apps): no Agora, o «Vamos começar»; com listas e nenhuma tarefa até hoje, a primeira tarefa", () => {
     const data = { _dataFailedToOpen: () => false, _manages: () => true };
@@ -245,7 +245,7 @@ describe("RE-T04: a casa sem nenhuma lista", () => {
   it("com uma lista que não aceita itens, o + continua avisando", () => {
     const p = newList(screenOf({ "todo.a": { nome: "Avisos", faz: 0, itens: [] } }));
     p._addHere({ name: "agora" });
-    assert.deepEqual([p.nova, p.toasts], [undefined, ["Nenhuma lista aceita itens novos"]]);
+    assert.deepEqual([p.nova, p.toasts], [undefined, ["Nenhuma lista deixa adicionar nada"]]);
   });
 });
 

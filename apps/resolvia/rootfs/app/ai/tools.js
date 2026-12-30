@@ -5,7 +5,7 @@
 // functions of the server: the to-do actions of Home Assistant, the rules of Recurring and what the Store keeps by
 // the name of the task (points, rooms, equipment, Serviço externo). The tools follow what is on in the app: without
 // points, no points; without rooms, no rooms (the same as the screens).
-import { Manual } from "../shared/manual.js";
+import { MANUAL } from "./manual.js";
 import { MIMES, correriaFiles, inArchive } from "../shared/ai-attachments.js";
 import { externalValue, stepsList, MAX_PHOTOS } from "../data/store.js";
 import { dueText, pendingIssues, charts } from "../reports/report.js";
@@ -96,7 +96,6 @@ const obj = (props, required = []) => ({ type: "object", properties: props, requ
 const DATA = { type: "string", description: "AAAA-MM-DD, hoje ou amanhã." };
 const ID = { type: "string", description: "O id da tarefa (todo.lista:…, de resolvia_resumo ou resolvia_tarefas) ou o nome dela." };
 const ITEM_LIST = { type: "string", description: "O id da lista (todo.…) ou o nome dela." };
-export const MANUAL = new Manual("ResolvIA"); // o DOCS.md, lido na primeira pergunta
 const COLORS = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"];
 
 /** What can be set on a task, by what is on in the app (on: {due, repeat, points, rooms, equips, ext}). */
@@ -483,7 +482,7 @@ export function toolList(on) {
       grava: false,
     },
   );
-  // O que o manual do app diz (shared/manual.js), sem IA
+  // O que o manual do app diz (manual.js), sem IA
   tools.push({ nome: "como_usar", titulo: "Como usar o ResolvIA", descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]), grava: false });
   return tools.map((t) => ({ ...t, apaga: !!t.apaga }));
 }

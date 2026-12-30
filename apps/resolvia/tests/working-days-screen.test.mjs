@@ -75,18 +75,19 @@ describe("Somente dias úteis na janela do item", () => {
 });
 
 describe("a ordem na janela do item", () => {
-  // No Novo item, o Item, a Lista e o Prazo; o resto em Mais detalhes
-  it("Repete, depois Prazo, depois Horário, no Editar item", () => {
+  // Na Nova tarefa, o Item, a Lista e o Prazo; o resto em Mais detalhes
+  it("Repete, depois Prazo, depois Horário, no Editar tarefa", () => {
     const m = /\n  _renderItemSheet\(\) \{([\s\S]*?)\n  \}\n/.exec(src);
     assert.ok(m, "_renderItemSheet");
     assert.match(m[1], /\n {8}: html`\$\{attachments\}\$\{steps\}\$\{sheet\}\$\{where\}\$\{repeats\}\$\{dueDate\}\$\{schedule\}\$\{duration\}\$\{owner\}\$\{arrive\}\$\{place\}\$\{notesList\}\$\{itemList\}\$\{this\._rememberButton\(f\)\}`\}/);
     assert.match(m[1], /f\.mode === "add"\n {8}\? html`\$\{itemList\}\$\{dueDate\}\$\{schedule\}\$\{this\._renderDetails\(f, \[tiles, attachments, steps, sheet, where, repeats, duration, owner, arrive, \.\.\.place, notesList\]\)\}`/);
   });
-  it("o Item antes das fotos, no Novo item e no Editar item", () => {
+  it("o nome antes das fotos, na Nova tarefa e no Editar tarefa", () => {
     const m = /\n  _renderItemSheet\(\) \{([\s\S]*?)\n  \}\n/.exec(src)[1];
     const screen = m.slice(m.lastIndexOf("return html`"));
-    const [item, fields] = [`"lbl-ic")}Item</span>`, "this._renderDetails(f, [tiles, attachments,"].map((x) => screen.indexOf(x));
-    assert.ok(item > 0 && fields > item, `Item ${item}, os outros campos ${fields}`);
-    assert.equal(m.split(`"lbl-ic")}Item</span>`).length, 2, "um campo só");
+    const NAME = '"lbl-ic")}${taskOrItem(target, "Tarefa", "Item")}</span>';
+    const [item, fields] = [NAME, "this._renderDetails(f, [tiles, attachments,"].map((x) => screen.indexOf(x));
+    assert.ok(item > 0 && fields > item, `o nome ${item}, os outros campos ${fields}`);
+    assert.equal(m.split(NAME).length, 2, "um campo só");
   });
 });

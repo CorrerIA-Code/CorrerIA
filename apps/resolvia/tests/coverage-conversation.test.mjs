@@ -52,7 +52,7 @@ describe("Conversa: onde a pessoa está, dito para a IA", () => {
     assert.match(screen({ name: "more" }), /^Mais \(o menu: Listas, Gráficos, Relatório, Configurações e Sobre\)/);
     assert.match(screen({ name: "sobre" }), /^Mais › Sobre \(CorrerIA Code/);
     assert.match(screen({ name: "listas" }), /^Mais › Listas \(nome, cor, ícone/);
-    assert.equal(screen({ name: "graficos" }, { _chartsLine: () => "Itens pendentes por lista." }), "Mais › Gráficos (gráficos dos itens pendentes por lista)");
+    assert.equal(screen({ name: "graficos" }, { _chartsLine: () => "Pendentes por lista." }), "Mais › Gráficos (gráficos dos pendentes por lista)");
     assert.match(screen({ name: "relatorio" }), /^Mais › Relatório \(o que falta fazer nas listas/, "2.185.0: não é mais o Agora");
     assert.match(screen({ name: "config" }), /^Mais › Configurações \(integrações, dados, aparência/);
     assert.match(screen({ name: "home" }), /o que está atrasado, o que vence hoje/);
@@ -205,7 +205,7 @@ describe("Conversa: mandar, os cartões e o microfone, nos casos de borda", () =
     ] }], draft: "", busy: false, error: "", rec: null, files: [] };
     await p._chatDoAll(1);
     assert.deepEqual(adds, [["todo.casa", "Pão", null]], "sem prazo: sem data");
-    assert.deepEqual(p._chatState().messages[1].actions.map((a) => [a.state, a.note]), [["failed", "Não deu certo."], ["failed", "Esse item não está mais pendente."]]);
+    assert.deepEqual(p._chatState().messages[1].actions.map((a) => [a.state, a.note]), [["failed", "Não deu certo."], ["failed", "Essa tarefa não está mais pendente."]]);
     assert.deepEqual(p._chatState().messages[0], { role: "user", text: "oi" }, "as outras mensagens ficam como estavam");
     await p._chatDoAll(7);
     p._chat.messages[1].actions[0].state = "doing";

@@ -5,7 +5,7 @@ import { downloadAtTop, nameOfDay } from "../shared/report-screen.js";
 import { colorVars, noSentence } from "../helpers/util.js";
 import { icon, store } from "../core/keys.js";
 
-// O Mostrar itens do Relatório, no aparelho (como o do InventarIA), desligado de início
+// O Mostrar o que falta do Relatório, no aparelho (como o do InventarIA), desligado de início
 const REP_ITEMS_KEY = "resolvia.relatorioItens";
 const REP_FILTERS_KEY = "resolvia-relatorio-filtros-fechado"; // O Filtros do Relatório
 
@@ -27,7 +27,7 @@ export const ReportScreen = (Base) => class extends Base {
     return q.toString();
   }
 
-  /** O Mostrar itens do Relatório (guardado no aparelho; desligado de início). */
+  /** O Mostrar o que falta do Relatório (guardado no aparelho; desligado de início). */
   _repItems() {
     return store.get(REP_ITEMS_KEY, false) === true;
   }
@@ -127,7 +127,7 @@ export const ReportScreen = (Base) => class extends Base {
     const marked = this._L.filter((l) => !l.hidden);
     const pdf = r && r.report ? r.report(this._repQuery(false)).replace(/\/relatorio\?/, "/relatorio.pdf?") : "#";
     const shut = closedTop(store.get(REP_FILTERS_KEY));
-    const val = [(marked.find((l) => l.id === this._repLista) || {}).name || "Todas as listas marcadas", this._repItems() && "com os itens"].filter(Boolean).join(", ");
+    const val = [(marked.find((l) => l.id === this._repLista) || {}).name || "Todas as listas marcadas", this._repItems() && "com o que falta"].filter(Boolean).join(", ");
     // Um botão por lista, com a cor dela (era uma caixa fechada)
     const choice = (id, name, color = "") => {
       const on = (this._repLista || "") === id;
@@ -154,7 +154,7 @@ export const ReportScreen = (Base) => class extends Base {
         <div class="field"><span class="flabel" id="rep-lista">${icon("list-todo", "lbl-ic")}Lista</span>
           <div class="chip-row grid" role="radiogroup" aria-labelledby="rep-lista">${choice("", "Todas")}${marked.map((l) => choice(l.id, l.name, colorVars(l.color, this._dark)))}</div>
         </div>
-        <label class="btn outline rep-sw"><span class="rep-sw-l">${icon("list")}<span>Mostrar itens</span></span><span class="switch"><input type="checkbox" switch role="switch" .checked=${this._repItems()} @change=${(e) => this._setRepItems(e.target.checked)} aria-label="Mostrar itens" /><span class="track"></span></span></label>
+        <label class="btn outline rep-sw"><span class="rep-sw-l">${icon("list")}<span>Mostrar o que falta</span></span><span class="switch"><input type="checkbox" switch role="switch" .checked=${this._repItems()} @change=${(e) => this._setRepItems(e.target.checked)} aria-label="Mostrar o que falta" /><span class="track"></span></span></label>
         </div></div>
         </div>
         ${nothingVal

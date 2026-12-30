@@ -63,7 +63,7 @@ export async function handleExtract(req, res) {
   const started = Date.now();
   try {
     const out = await ai.extract({ text: body.text, images: body.images, tipo: body.tipo || undefined });
-    const didFind = out.events ? `${out.events.length} eventos` : `${out.item ? 1 : 0} ${body.tipo}`;
+    const didFind = out.events ? `${out.events.length} compromissos` : `${out.item ? 1 : 0} ${body.tipo}`;
     log.info(`Leitura por IA via ${out.provider}: ${didFind} em ${((Date.now() - started) / 1000).toFixed(1)}s`);
     sendJson(res, 200, out);
   } catch (err) {

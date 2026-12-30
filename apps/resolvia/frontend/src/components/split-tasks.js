@@ -56,7 +56,7 @@ export const SplitMixin = (Base) =>
       await this._storesInTasks("quem", [{ entity_id: listId, summary, valor: now, ...(previous != null ? { previous_summary: previous } : {}) }], "de quem é");
     }
 
-    /** O campo do Editar item e do Novo item. */
+    /** O campo do Editar tarefa e da Nova tarefa. */
     _renderOwnerField(f) {
       if (!this._splitOn() || f.mirrored) return nothing;
       if (this._people === undefined) this._loadPeople();

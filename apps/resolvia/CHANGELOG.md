@@ -1,5 +1,11 @@
 # Mudanças
 
+## 2.210.14
+
+- **Um nome só**: o que há para fazer se chama **tarefa** nos botões, nas janelas, nos avisos, nos gráficos e no manual. **Item** é o da lista de compras: nela, a janela se chama **Novo item**. Antes, a mesma coisa aparecia dos dois jeitos.
+- **Relatório e Gráficos**: a chave **Mostrar itens** agora se chama **Mostrar o que falta**, e o gráfico **Idade dos itens pendentes**, **Há quanto tempo estão pendentes**.
+- Quem procura por «item» nas Configurações, ou pergunta por ele na Conversa, acha também o que diz «tarefa».
+
 ## 2.210.13
 
 - **Somente dias úteis**: se o serviço dos feriados mudar só a versão do endereço dele, o ResolvIA segue sem esperar uma versão nova.

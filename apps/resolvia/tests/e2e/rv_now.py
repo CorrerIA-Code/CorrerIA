@@ -42,7 +42,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="dark", has_touch=True, timezone_id=TZ)
-        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         ctx.set_default_timeout(8000)
         pg = await ctx.new_page()
         errs = []
@@ -59,7 +59,7 @@ async def main():
         check(tabs == ["Agora", "Tarefas", "", "Catálogo", "Mais"], f"the first tab is Agora ({tabs})")
         # Adicionar only with the + (the name in the aria-label), in every app of the family
         fab = a.locator("nav .tab.fab")
-        check(await fab.get_attribute("aria-label") == "Adicionar: novo item" and await fab.get_attribute("title") == "Novo item" and await fab.locator("svg").count() == 1, "Adicionar: only the + (2.163.4: named Adicionar: novo item)")
+        check(await fab.get_attribute("aria-label") == "Adicionar: nova tarefa" and await fab.get_attribute("title") == "Nova tarefa" and await fab.locator("svg").count() == 1, "Adicionar: only the + (2.163.4: named Adicionar: nova tarefa)")
         fb, tb = await fab.locator(".pill").bounding_box(), await a.locator("nav .tab").first.bounding_box()
         check(abs((fb["y"] + fb["height"] / 2) - (tb["y"] + tb["height"] / 2)) <= 3, "the + in the middle of the bar")
         check(await a.locator(".page-title").inner_text() == "Agora", "the app opens on Agora")
@@ -160,7 +160,7 @@ async def main():
 
         # the computer: Verificar de novo with 280 px, Agora in the side bar
         ctx = await b.new_context(viewport={"width": 1280, "height": 900}, color_scheme="light", timezone_id=TZ)
-        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         ctx.set_default_timeout(8000)
         pg = await ctx.new_page()
         pg.on("pageerror", lambda e: errs.append(str(e)))

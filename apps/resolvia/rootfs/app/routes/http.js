@@ -23,7 +23,7 @@ export function fromScreen(req, res, url) {
   // A tela no navegador (o ingress diz a cada pedido); mudou, o correria.json é gravado de novo
   if (rememberScreen(req.headers, SCREEN_PATH).mudou) {
     correria.publish();
-    publishPresence(); // A tela também no integracao.json (o InventarIA abre a janela Novo item daqui)
+    publishPresence(); // A tela também no integracao.json (o InventarIA abre a janela Nova tarefa daqui)
   }
   if (url.pathname === "/api/extract" && req.method === "POST") return handleExtract(req, res);
   if (url.pathname === "/api/chat" && req.method === "POST") return handleChat(req, res);

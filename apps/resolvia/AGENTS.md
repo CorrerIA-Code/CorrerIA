@@ -31,13 +31,14 @@ Sem servidor: a prévia que o build faz em `preview/`. As capturas do README: `t
 
 ## O que mais escapa aqui
 
-- **Salvar espera o sim do servidor**: toda gravação passa pelo `frontend/src/core/save.js`. Sem conexão, o item novo e a marca vão para a fila
+- **Salvar espera o sim do servidor**: toda gravação passa pelo `frontend/src/core/save.js`. Sem conexão, a tarefa nova e a marca vão para a fila
   (`offline-queue.js`) e entram uma vez só.
-- **Apagado o item, sai tudo** o que o app guardava dele (`forgetTask…`), e o apagado fica em **Apagados** (`data/deleted.js`).
-- **O que a cópia guarda é o que o Restaurar devolve**: uma coisa nova por item ou por casa entra no `data/data.js`, no `data/restore.js` e no
+- **Apagada a tarefa, sai tudo** o que o app guardava dela (`forgetTask…`), e o apagado fica em **Apagados** (`data/deleted.js`).
+- **O que a cópia guarda é o que o Restaurar devolve**: uma coisa nova por tarefa ou por casa entra no `data/data.js`, no `data/restore.js` e no
   Começar do zero.
 - **Nenhuma mensagem crua na tela**: o erro do servidor passa pelo `toScreen` (`integrations/error-phrase.js`).
-- **Um nome para cada coisa**: é **item** na tela toda; só a aba continua **Tarefas**.
+- **Um nome para cada coisa**: é **tarefa**; **item**, só na lista de compras (o `shopping` da lista, no `core/lists.js`). A frase sai do `taskOrItem` e do `countOf` (`helpers/util.js`), que
+  com listas dos dois tipos usam uma que serve para as duas.
 - Os formatos com o CronologIA (`share/resolvia/integracao.json`, os eventos, os recados) mudam nos dois apps juntos.
 - Um unitário nunca depende do relógio de verdade: passe a data ou use `mock.timers`.
 

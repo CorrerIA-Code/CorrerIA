@@ -75,7 +75,7 @@ async def main():
             await fl.click(); await pg.wait_for_timeout(300)
             check(await fl.get_attribute("aria-expanded") == "true" and await pg.evaluate("localStorage.getItem('resolvia-relatorio-filtros-fechado')") == "false", f"{scheme}: open, and the device keeps it")
             sw = a.locator(".rep-tools .rep-sw input[role=switch]")
-            check(await sw.count() == 1 and not await sw.is_checked() and "Mostrar itens" in await a.locator(".rep-tools .rep-sw").inner_text(), f"{scheme}: Mostrar itens, off at first")
+            check(await sw.count() == 1 and not await sw.is_checked() and "Mostrar o que falta" in await a.locator(".rep-tools .rep-sw").inner_text(), f"{scheme}: Mostrar o que falta, off at first")
             check(await pg.locator("rel-corpo .relatorio > section").count() == 0 and await pg.locator("rel-corpo .graficos").count() == 1, f"{scheme}: off, the counts and the charts without the lists")
             check("itens=0" in (await a.locator(".rep-tools a.btn").get_attribute("href")), f"{scheme}: off, the PDF without the items")
             await a.locator(".rep-tools .rep-sw").click(); await pg.wait_for_timeout(1200)
@@ -93,7 +93,7 @@ async def main():
             check(all(x[0] == pk[0][0] and x[3] and x[4] for x in pk) and pk[0][0] >= 44 and all(abs(f) <= 1 for f in end), f"{scheme}: the lists in buttons of one height, whole names, each line up to the edge ({pk} {end})")
             card = await a.locator(".rep-tools > .panel").bounding_box()
             check(abs(bx[0]["width"] - bx[1]["width"]) < 1.5 and all(abs(x["height"] - 50) < 1.5 for x in bx[1:]) and bx[1]["y"] > bx[0]["y"] + bx[0]["height"]
-                  and abs(bx[2]["y"] - card["y"] - card["height"] - 18) < 1.5 and abs(bx[2]["width"] - card["width"]) < 1.5, f"{scheme}: on the phone, the list and Mostrar itens one under the other in the card; Baixar PDF 18 px below it, as wide ({bx} {card})")
+                  and abs(bx[2]["y"] - card["y"] - card["height"] - 18) < 1.5 and abs(bx[2]["width"] - card["width"]) < 1.5, f"{scheme}: on the phone, the list and Mostrar o que falta one under the other in the card; Baixar PDF 18 px below it, as wide ({bx} {card})")
             check((await a.locator(".rep-tools a.btn").inner_text()).strip() == "Baixar PDF", f"{scheme}: Baixar PDF above the report")
             async with pg.expect_download(timeout=30000) as dl:  # um download: o arquivo é feito no servidor e pode passar dos 8 s
                 await a.locator(".rep-tools a.btn").click()
@@ -103,7 +103,7 @@ async def main():
             check(d.suggested_filename.startswith("pendencias-") and d.suggested_filename.endswith(".pdf") and head.startswith(b"%PDF-"), f"{scheme}: the PDF downloads ({d.suggested_filename}, {head})")
             # The charts of Mais › Gráficos and, at the end, the mark of CorrerIA Code (as in Mais › Sobre)
             titles = [t.strip() for t in await pg.locator("rel-corpo .graficos .g h3").all_inner_texts()]
-            check(titles == ["Atrasados ao longo do tempo", "Criados × concluídos por semana", "Idade dos itens pendentes", "Por lista", "Por prazo", "Concluídos por pessoa", "Quem faz"][:len(titles)] and len(titles) >= 6, f"{scheme}: the trend first, then by list and by deadline, as in Gráficos ({titles})")
+            check(titles == ["Atrasados ao longo do tempo", "Criados × concluídos por semana", "Há quanto tempo estão pendentes", "Por lista", "Por prazo", "Concluídos por pessoa", "Quem faz"][:len(titles)] and len(titles) >= 6, f"{scheme}: the trend first, then by list and by deadline, as in Gráficos ({titles})")
             signal = pg.locator("rel-corpo .graficos .sinal").first
             check((await signal.inner_text()).strip() == "Diminuindo: 1 hoje, 2 há 7 dias" and "bom" in await signal.get_attribute("class"), f"{scheme}: the late ones going down, in green ({await signal.inner_text()!r})")
             check(await pg.locator("rel-corpo .graficos .linha polyline").count() == 1 and await pg.locator("rel-corpo .graficos .cols .col").count() >= 5, f"{scheme}: the line and the columns")
@@ -161,15 +161,15 @@ async def main():
         check(await a.locator(".more-menu").count() == 0 and await pg.locator("rel-corpo .graficos").count() == 1, "computer: the report on the screen")
         bx = [await a.locator(sel).bounding_box() for sel in (".rep-fil .chip-row", ".rep-tools .rep-sw", ".rep-tools a.btn")]
         card = await a.locator(".rep-tools > .panel").bounding_box()
-        check(abs(bx[0]["width"] - bx[1]["width"]) < 1.5 and abs(bx[1]["y"] - bx[0]["y"] - bx[0]["height"] - 18) < 1.5 and bx[0]["width"] > 280, f"computer: the lists and, 18 px below, Mostrar itens, the width of the card ({bx})")
+        check(abs(bx[0]["width"] - bx[1]["width"]) < 1.5 and abs(bx[1]["y"] - bx[0]["y"] - bx[0]["height"] - 18) < 1.5 and bx[0]["width"] > 280, f"computer: the lists and, 18 px below, Mostrar o que falta, the width of the card ({bx})")
         check(abs(bx[2]["width"] - 280) < 1.5 and abs(bx[2]["x"] + bx[2]["width"] - card["x"] - card["width"]) < 1.5 and abs(bx[2]["y"] - card["y"] - card["height"] - 18) < 1.5, f"computer: Baixar PDF below the card, on the right, 280 px ({bx[2]} {card})")
         # the focus: a click on Baixar PDF leaves no outline; the Tab draws it
         await pg.locator("rel-corpo header.cab").click(); await a.evaluate("(el) => el.renderRoot.querySelector('.rep-tools a.btn').focus()"); await pg.wait_for_timeout(300)
         focus = await pg.evaluate("(() => { let x = document.activeElement; while (x && x.shadowRoot && x.shadowRoot.activeElement) x = x.shadowRoot.activeElement; return [x && x.tagName, x && getComputedStyle(x).outlineStyle, document.querySelector('resolvia-panel').getAttribute('data-foco')]; })()")
         check(focus[1] == "none" and focus[2] == "ponteiro", f"computer: after a click, no outline ({focus})")
-        await pg.keyboard.press("Shift+Tab"); await pg.wait_for_timeout(300)  # O Mostrar itens, o contorno na chave
+        await pg.keyboard.press("Shift+Tab"); await pg.wait_for_timeout(300)  # O Mostrar o que falta, o contorno na chave
         focus = await pg.evaluate("(() => { let x = document.activeElement; while (x && x.shadowRoot && x.shadowRoot.activeElement) x = x.shadowRoot.activeElement; const t = x.nextElementSibling; return [x.tagName, x.getAttribute('aria-label'), t && getComputedStyle(t).outlineStyle]; })()")
-        check(focus == ["INPUT", "Mostrar itens", "solid"], f"computer: the Tab stops on Mostrar itens, with the outline ({focus})")
+        check(focus == ["INPUT", "Mostrar o que falta", "solid"], f"computer: the Tab stops on Mostrar o que falta, with the outline ({focus})")
         await pg.keyboard.press("Shift+Tab"); await pg.keyboard.press("Shift+Tab"); await pg.wait_for_timeout(500)  # as listas (uma parada só do Tab) e o de antes delas (sem o ‹ Mais no computador)
         focus = await pg.evaluate("(() => { let x = document.activeElement; while (x && x.shadowRoot && x.shadowRoot.activeElement) x = x.shadowRoot.activeElement; const s = getComputedStyle(x); return [s.outlineStyle, s.outlineWidth, document.querySelector('resolvia-panel').getAttribute('data-foco'), x.tagName + '.' + x.className]; })()")
         check(focus[:3] == ["solid", "2px", "teclado"] and "uplink" not in focus[3], f"computer: with the Tab, the outline ({focus})")
@@ -202,7 +202,7 @@ async def main():
         box = a.locator(".sheet")
         name_list = lambda: box.locator(".nc-row .label").evaluate_all("(xs) => xs.map((x) => x.textContent.trim())")
         check("A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa." in await box.inner_text() and (await name_list())[0] == "Resumo" and "Shopping list" not in await name_list()
-              and await box.locator(".now-reset:disabled").count() == 1, f"the sheet: the line, the cards of the report, no list with Mostrar itens off ({await name_list()})")
+              and await box.locator(".now-reset:disabled").count() == 1, f"the sheet: the line, the cards of the report, no list with Mostrar o que falta off ({await name_list()})")
         async def grab(src):
             await box.locator(f".nc-row[data-card='{src}']").evaluate("(r) => r.scrollIntoView({ block: 'center' })"); await pg.wait_for_timeout(250)
             g = await box.locator(f".nc-row[data-card='{src}'] .grip").bounding_box()
@@ -217,17 +217,17 @@ async def main():
                 y = max(target, top); await pg.mouse.move(x, y, steps=4); await pg.wait_for_timeout(60)
             await pg.mouse.up(); await pg.wait_for_timeout(900)
         await drags("listas", "resumo")
-        await box.locator("input[aria-label='Mostrar Idade dos itens pendentes']").uncheck(); await pg.wait_for_timeout(900)
+        await box.locator("input[aria-label='Mostrar Há quanto tempo estão pendentes']").uncheck(); await pg.wait_for_timeout(900)
         check((await name_list())[:2] == ["Por lista", "Resumo"] and await box.locator(".nc-row.off[data-card=idades]").count() == 1 and await box.locator(".now-reset:enabled").count() == 1, f"dragged to the top, and one hidden ({(await name_list())[:3]})")
         await pg.screenshot(path=f"{SP}/shots/rvrp-ordem-390.png")
         now = await view()
-        check(now[:2] == ["Por lista", "Resumo"] and "Idade dos itens pendentes" not in now and len(now) == len(always) - 1, f"the report behind already follows ({now})")
+        check(now[:2] == ["Por lista", "Resumo"] and "Há quanto tempo estão pendentes" not in now and len(now) == len(always) - 1, f"the report behind already follows ({now})")
         await box.locator(".icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(500)
         # with the items: one row per marked list; Shopping list above everything
         await a.evaluate("(el) => el._setRepItems(true)"); await pg.wait_for_timeout(1200)
         await a.locator(".page .now-order").click(); await pg.wait_for_timeout(700)
         ns = await name_list(); item_list = await a.evaluate("(el) => el._L.find((l) => l.name === 'Shopping list').id")
-        check("Shopping list" in ns and "Casa" in ns and min(ns.index("Shopping list"), ns.index("Casa")) > ns.index("Quem faz"), f"with Mostrar itens, a row per marked list, after the charts ({ns})")
+        check("Shopping list" in ns and "Casa" in ns and min(ns.index("Shopping list"), ns.index("Casa")) > ns.index("Quem faz"), f"with Mostrar o que falta, a row per marked list, after the charts ({ns})")
         await drags(item_list, "listas")
         await box.locator(".icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(500)
         with_ = await view()
@@ -237,7 +237,7 @@ async def main():
             await a.locator(".rep-tools a.btn").click()
         pdf = Path(await (await dl.value).path()).read_bytes()
         where = [pdf.find(b"(%s) Tj" % x) for x in (b"Shopping list", b"Por lista", b"Pendentes", b"Por prazo")]
-        check(all(i > 0 for i in where) and where == sorted(where) and b"(Idade dos itens pendentes) Tj" not in pdf, f"the PDF in the same order, without the hidden one ({where})")
+        check(all(i > 0 for i in where) and where == sorted(where) and b"(H\\341 quanto tempo est\\343o pendentes) Tj" not in pdf, f"the PDF in the same order, without the hidden one ({where})")
         # another device, opened before: the change of this one gets there by itself
         pg2 = await ctx.new_page(); await pg2.goto(URL); await pg2.wait_for_timeout(1500)
         b2 = pg2.locator("resolvia-panel")

@@ -47,9 +47,9 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     // A casa nova, só com o «Vamos começar»
     if (this._newHome(today)) {
       // na Tela cheia, o alto é o do painel: sem a classe dele, o Procurar e o Pedir algo ficavam sem o desenho
-      return html`<section class="page ${this._fullOn() ? "full-page painel" : ""}">${this._renderHead("Agora", { text: cap(dateLong(now)) }, nothing, false, false)}${beginning("Cadastre a primeira rotina da casa ou o primeiro evento.", [
+      return html`<section class="page ${this._fullOn() ? "full-page painel" : ""}">${this._renderHead("Agora", { text: cap(dateLong(now)) }, nothing, false, false)}${beginning("Cadastre a primeira rotina da casa ou o primeiro compromisso.", [
         ["plus", "Nova rotina", () => this._openKindForm({ kind: "rotina" }), "nova"],
-        ["calendar-plus", "Novo evento", () => this._openForm({ date: today })],
+        ["calendar-plus", "Novo compromisso", () => this._openForm({ date: today })],
         ...(this._manages() ? [["upload", "Importar backup", () => this._go("/config/dados")]] : []),
       ])}</section>`;
     }
@@ -58,7 +58,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     const openToday = todays.filter((e) => !this._checkOf(e) && !isShowOnly(e));
     const openTimed = timed.filter((e) => !this._checkOf(e) && !isShowOnly(e));
     const left = openTimed.filter((e) => e.end > now).length;
-    const dayText = this._awayNow() ? "de férias" : !todays.some((e) => !isShowOnly(e)) ? "nada hoje" : !openToday.length ? "tudo feito hoje" : `${plural(openToday.length, "evento", "eventos")} hoje${left && left < openTimed.length ? ` · ${left} pela frente` : ""}`;
+    const dayText = this._awayNow() ? "de férias" : !todays.some((e) => !isShowOnly(e)) ? "nada hoje" : !openToday.length ? "tudo feito hoje" : `${plural(openToday.length, "compromisso", "compromissos")} hoje${left && left < openTimed.length ? ` · ${left} pela frente` : ""}`;
     const status = lateMeds.length
       ? { text: `${cap(dateLong(now))} · ${lateMeds.length === 1 ? `${lateMeds[0].summary} atrasado` : `${lateMeds.length} remédios atrasados`}`, tone: "late" }
       : { text: `${cap(dateLong(now))} · ${dayText}` };
@@ -133,7 +133,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
                 })
               : html`<p class="empty-line">${loading ? "Carregando…" : "Nenhum horário marcado hoje."}</p>`}
             ${timed.length && !lineDone && timed[timed.length - 1].end <= now ? nowLine : nothing}`}
-        <button class="add-line" @click=${() => this._openForm({ date: today })}>${icon("plus")}Evento hoje</button>
+        <button class="add-line" @click=${() => this._openForm({ date: today })}>${icon("plus")}Compromisso hoje</button>
       </div>`}`;
     // the cards in the order of the person (Ordem dos cartões, at the end of Agora)
     const parts = {
@@ -257,7 +257,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
       this._toSearch(e.target.q.value.trim());
     }}>
       ${icon("search")}
-      <input type="search" name="q" placeholder="Procurar" aria-label="Procurar nos eventos" autocomplete="off" enterkeyhint="search" @input=${(e) => {
+      <input type="search" name="q" placeholder="Procurar" aria-label="Procurar nos compromissos" autocomplete="off" enterkeyhint="search" @input=${(e) => {
         if (!e.target.value.trim()) return;
         const v = e.target.value;
         e.target.value = "";

@@ -42,7 +42,7 @@ async def main():
         log = st.fake_log()[mark:]
         check("event updated" not in log and log.index("event created calendar.pessoal") < log.index("event deleted calendar.pessoal " + cinema["uid"]), "created first, then the old one deleted (never updated)")
         check(new["uid"] != cinema["uid"] and new["start"] == T(3, 21) and new.get("location") == "Cinema Exemplo", f"a new event at 21:00, the place kept ({new['start']}, {new.get('location')})")
-        check(await a.locator(".sheet .imp-opt").count() == 0 and "Evento salvo" in await toast(), f"no question asked; toast ({await toast()!r})")
+        check(await a.locator(".sheet .imp-opt").count() == 0 and "Compromisso salvo" in await toast(), f"no question asked; toast ({await toast()!r})")
 
         # a repeating one: the whole series starts again on the day edited
         before = evs("Corrida no parque")
@@ -50,7 +50,7 @@ async def main():
         await rows("Corrida no parque").first.click(); await A.wait_for_timeout(400)
         check(D(5)[8:].lstrip("0") in await sheet.inner_text(), "the next run (in 5 days)")
         await sheet.locator(".btn", has_text="Editar").click(); await A.wait_for_timeout(400)
-        check("Este evento se repete." not in await sheet.inner_text(), "1.185.3: no obvious line saying it repeats")
+        check("Este compromisso se repete." not in await sheet.inner_text(), "1.185.3: no obvious line saying it repeats")
         await sheet.locator(".ev-title-input").fill("Corrida no parque (5 km)")
         await sheet.locator(".btn.primary", has_text="Salvar").click(); await A.wait_for_timeout(600)
         check(await a.locator(".sheet .imp-opt").count() == 0, "no Só este / Este e os próximos: the calendar can't do it")
@@ -69,8 +69,8 @@ async def main():
         check("Hoje" in await sheet.inner_text(), "today's Pilates")
         await sheet.locator(".btn.danger[aria-label='Apagar']").click(); await A.wait_for_timeout(400)
         opts = [t.split("\n")[0] for t in await sheet.locator(".imp-opt").all_inner_texts()]
-        check(opts == ["Só este evento", "Este e os próximos", "Toda a série"], f"Apagar asks ({opts})")
-        await sheet.locator(".imp-opt", has_text="Só este evento").click()
+        check(opts == ["Só este compromisso", "Este e os próximos", "Toda a série"], f"Apagar asks ({opts})")
+        await sheet.locator(".imp-opt", has_text="Só este compromisso").click()
         await wait_for(lambda: [e["start"][:10] for e in evs("Pilates", -8, 8)] == [D(-7), D(7)], "only today's Pilates deleted")
         async def gone(): return await rows("Pilates").count() == n_pilates - 1
         await wait_for(gone, "and it leaves the Lista (the next ones stay)")

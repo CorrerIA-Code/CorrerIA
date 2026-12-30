@@ -17,7 +17,7 @@ export const SettingsAi = (Base) => class extends AiPanels(Base) {
    *  Mais › Configurações › Integrações › Usar IA off: no Falar. */
   _renderMicBtn(listId = null) {
     if (!this._aiOn() || !this._voice || !this._voice.ready) return nothing;
-    return html`<button class="mic-top" aria-label="Falar: adicionar itens falando" title="Falar" @click=${() => this._openImport(listId, "voice")}>${icon("mic")}<span class="top-lbl">Falar</span></button>`;
+    return html`<button class="mic-top" aria-label="Falar: adicionar falando" title="Falar" @click=${() => this._openImport(listId, "voice")}>${icon("mic")}<span class="top-lbl">Falar</span></button>`;
   }
 
   /** Mais › Configurações › Integrações › Sensores no Home Assistant: off unless turned on; off removes it. */
@@ -33,9 +33,9 @@ export const SettingsAi = (Base) => class extends AiPanels(Base) {
       ${on
         ? html`<div class="sub-op"><div class="sub-box sensor-list">
             ${[
-              ["sensor.resolvia_atrasados", "itens atrasados"],
+              ["sensor.resolvia_atrasados", "tarefas atrasadas"],
               ["sensor.resolvia_vence_hoje", "o que vence hoje"],
-              ["sensor.resolvia_paradas", "itens parados há mais de 30 dias"],
+              ["sensor.resolvia_paradas", "tarefas paradas há mais de 30 dias"],
               ["binary_sensor.resolvia_compras", "ligado com algo para comprar"],
               ...(this._aiOn() ? [["sensor.resolvia_ia_hoje", "pedidos à IA hoje"]] : []),
             ].map(([id, what]) => html`<div class="sensor-row"><code>${id.split(/(?<=_)/).map((part) => html`${part}<wbr>`)}</code><span>${what}</span></div>`)}
@@ -52,8 +52,8 @@ export const SettingsAi = (Base) => class extends AiPanels(Base) {
     // A Nova lista sem quem administra o Home Assistant
     const itemList = this._dialog.tipo === "lista";
     const edit = !!this._dialog.editar; // A tarefa que não está mais aberta
-    const title = edit ? "Editar item" : itemList ? "Nova lista" : "Novo item";
-    const why = edit ? "Esse item não está mais aberto nessa lista." : itemList ? "Só quem administra cria listas." : "Nenhuma lista aceita itens novos.";
+    const title = edit ? "Editar tarefa" : itemList ? "Nova lista" : "Nova tarefa";
+    const why = edit ? "Essa tarefa não está mais aberta nessa lista." : itemList ? "Só quem administra cria listas." : "Nenhuma lista deixa adicionar nada.";
     return html`<div class="janela-vazia">
       <div class="sheet-head"><h3 class="display">${icon(edit ? "pencil" : itemList ? "list-plus" : "plus", "sh-ic")}${title}</h3></div>
       <p class="sheet-note with-icon">${icon("circle-alert")}<span>${why}</span></p>

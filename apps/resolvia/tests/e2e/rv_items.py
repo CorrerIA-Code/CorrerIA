@@ -67,7 +67,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width": 412, "height": 892}, device_scale_factor=2, color_scheme="dark", has_touch=True, timezone_id=TZ)
-        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         ctx.set_default_timeout(8000)
         pg = await ctx.new_page()
         errs = []
@@ -136,10 +136,10 @@ async def main():
 
         # ---- edit: text, notes, date and time
         await open_edit("Comprar pilhas")
-        check(await sheet_title() == "Editar item", "tapping an item opens Editar item")
+        check(await sheet_title() == "Editar tarefa", "tapping an item opens Editar tarefa")
         labels = [t.strip() for t in await pg.locator(".sheet .flabel").all_inner_texts()]
         # Observações logo acima de Lista
-        check(labels[:4] == ["Item", "Anexos", "Passos", "Prazo"] and "Observações" in labels and labels.index("Observações") == labels.index("Lista") - 1, f"Casa: item, deadline, notes just above Lista ({labels})")
+        check(labels[:4] == ["Tarefa", "Anexos", "Passos", "Prazo"] and "Observações" in labels and labels.index("Observações") == labels.index("Lista") - 1, f"Casa: item, deadline, notes just above Lista ({labels})")
         tas = pg.locator(".sheet textarea")
         check(await tas.nth(0).input_value() == "Comprar pilhas", "the text is there")
         await tas.nth(0).fill("Comprar pilhas AA")
@@ -191,24 +191,24 @@ async def main():
             await pg.go_back(); await pg.wait_for_timeout(600)
             return on, hint, after
         on, hint, after = await notes_switch()
-        check(on and hint == after == "Cada item ganha um campo para os detalhes.", f"Opções › Exibição › Observações: on by default, then off, the same sentence ({hint} / {after})")
+        check(on and hint == after == "Cada tarefa ganha um campo para os detalhes.", f"Opções › Exibição › Observações: on by default, then off, the same sentence ({hint} / {after})")
         check(kept(DATA)["prefs"]["app"].get("notes_off") is True, "Observações off: saved")
         check(await pg.locator(".detail-head h1").inner_text() == "Casa", "back in Casa")
         await pg.locator(".tab.fab").click(); await pg.wait_for_timeout(400)
-        check("Observações" not in [t.strip() for t in await flabels()], f"Observações off: Novo item without Observações ({await flabels()})")
+        check("Observações" not in [t.strip() for t in await flabels()], f"Observações off: Nova tarefa without Observações ({await flabels()})")
         await pg.locator(".sheet .icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(300)
         await open_edit("Leite")
-        check("Observações" not in [t.strip() for t in await flabels()], f"Observações off: Editar item without notes, no Observações ({await flabels()})")
+        check("Observações" not in [t.strip() for t in await flabels()], f"Observações off: Editar tarefa without notes, no Observações ({await flabels()})")
         await pg.locator(".sheet .icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(300)
         await open_edit("Comprar pilhas AA")
         fl = [t.strip() for t in await flabels()]
-        check(fl[0] == "Item" and "Observações" in fl and await tas.nth(1).input_value() == "Duracell, 4 unidades", f"Observações off: an item with notes keeps its field (to see or clear them) ({fl})")
+        check(fl[0] == "Tarefa" and "Observações" in fl and await tas.nth(1).input_value() == "Duracell, 4 unidades", f"Observações off: an item with notes keeps its field (to see or clear them) ({fl})")
         await pg.locator(".sheet .icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(300)
         check(await row("Comprar pilhas AA").locator(".it-desc").inner_text() == "Duracell, 4 unidades", "Observações off: the notes still show in the list")
         on, hint, after = await notes_switch()
-        check(not on and after == "Cada item ganha um campo para os detalhes." and "notes_off" not in kept(DATA)["prefs"]["app"], "Observações on again: saved")
+        check(not on and after == "Cada tarefa ganha um campo para os detalhes." and "notes_off" not in kept(DATA)["prefs"]["app"], "Observações on again: saved")
         await pg.locator(".tab.fab").click(); await pg.wait_for_timeout(400)
-        check("Observações" in [t.strip() for t in await flabels()], f"Observações on: Novo item has Observações again ({await flabels()})")
+        check("Observações" in [t.strip() for t in await flabels()], f"Observações on: Nova tarefa has Observações again ({await flabels()})")
         await pg.locator(".sheet .icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(300)
         # Dia todo: only the date
         await open_edit("Comprar pilhas AA")
@@ -273,7 +273,7 @@ async def main():
         check(await pg.locator(".items .item.done").count() == 0 and await pg.locator(".feitos").count() == 0, "nothing in Concluídos")
         await row("Comprar pilhas AAA").locator(".check").click(); await pg.wait_for_timeout(1400)
         toggle = pg.locator(".feitos > .grp-h")
-        check(await toggle.count() == 1 and (await toggle.inner_text()).split() == ["Concluídos", "1", "item"] and await toggle.get_attribute("aria-expanded") == "false", "after a moment it goes to Concluídos (closed)")
+        check(await toggle.count() == 1 and (await toggle.inner_text()).split() == ["Concluídos", "1", "tarefa"] and await toggle.get_attribute("aria-expanded") == "false", "after a moment it goes to Concluídos (closed)")
         check("Comprar pilhas AAA" not in await pending_texts(), "and leaves the pending ones")
         await toggle.click(); await pg.wait_for_timeout(300)
         done_row = pg.locator(".item.done", has_text="Comprar pilhas AAA")
@@ -286,7 +286,7 @@ async def main():
 
         # ---- + inside the list: the sheet is for this list, with notes and a deadline
         await pg.locator(".tab.fab").click(); await pg.wait_for_timeout(400)
-        check(await sheet_title() == "Novo item" and await pg.locator(".sheet .pick.list.on").inner_text() == "Casa", "Adicionar inside Casa: for Casa")
+        check(await sheet_title() == "Nova tarefa" and await pg.locator(".sheet .pick.list.on").inner_text() == "Casa", "Adicionar inside Casa: for Casa")
         await pg.locator(".sheet textarea").nth(0).fill("Consertar a torneira")
         await pg.locator(".sheet textarea").nth(1).fill("Vazando na cozinha")
         await pg.locator(".sheet .pick", has_text="Amanhã").click()
@@ -300,7 +300,7 @@ async def main():
         await open_edit("Consertar a torneira")
         await pg.locator(".sheet .btn.danger[aria-label='Apagar']").click(); await pg.wait_for_timeout(500)
         check(await item("Consertar a torneira") is None and await row("Consertar a torneira").count() == 0, "deleted")
-        check(await pg.locator(".toast span").inner_text() == "Item apagado", "toast 'Item apagado'")
+        check(await pg.locator(".toast span").inner_text() == "Tarefa apagada", "toast 'Tarefa apagada'")
         await pg.locator(".toast button", has_text="Desfazer").click(); await pg.wait_for_timeout(800)
         it = await item("Consertar a torneira")
         check(it and it.get("description") == "Vazando na cozinha" and it.get("due") == ymd(tomorrow), f"Desfazer: back with notes and deadline ({it})")
@@ -312,7 +312,7 @@ async def main():
         menu = pg.locator(".feitos .limpar")
         check(await menu.count() == 1, "the done ones have Limpar")
         await menu.click(); await pg.wait_for_timeout(300)
-        check(await pg.locator(".sheet .confirm-text").inner_text() == "2 itens concluídos vão ser apagados de “Casa”.", "it asks first, saying how many")
+        check(await pg.locator(".sheet .confirm-text").inner_text() == "2 tarefas concluídas vão ser apagadas de “Casa”.", "it asks first, saying how many")
         await pg.locator(".sheet .btn", has_text="Cancelar").click(); await pg.wait_for_timeout(400)
         check(len([i for i in await items() if i["status"] == "completed"]) == 2, "Cancelar keeps them")
         await row("Ovos").locator(".check").click(); await pg.wait_for_timeout(1200)

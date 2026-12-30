@@ -1,6 +1,6 @@
 // Adicionar por mensagem, foto, voz ou arquivo .ics: o que se manda e o que a IA leu, para conferir. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { parseICS } from "./ics.js";
+import { parseICS, withNameOfToday } from "./ics.js";
 import { seriesOf, compare } from "../../../../rootfs/app/data/series.js";
 import { onRightDay, monthEnd, atMonthEnd } from "../../../../rootfs/app/helpers/recurrence.js";
 import { timeField, dateField } from "../../components/when-picker.js";
@@ -19,7 +19,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
 
   // ------------------------------------------------------------ import: message, photos, camera, .ics
 
-  /** sub: aberta de dentro do Novo › Evento (o Voltar, o X e a seta voltam para ele; 1.137.2). */
+  /** sub: aberta de dentro do Novo › Compromisso (o Voltar, o X e a seta voltam para ele; 1.137.2). */
   _openImport(start = "pick", extra = {}, sub = false, swap = false) {
     const target = this._defaultCal();
     if (!target && !extra.tipo) {
@@ -55,7 +55,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       items = [];
     }
     if (!items.length) {
-      this._showToast("Não encontrei eventos nesse arquivo .ics");
+      this._showToast("Não encontrei compromissos nesse arquivo .ics");
       return;
     }
     if (this._sheet !== "import") await this._openImport("pick");
@@ -73,7 +73,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     const occasion = (this._icsVez = {}); // outro calendário ou outro arquivo no meio: vale só a última leitura
     const evs = this._form.items.map((it) => {
       try {
-        return { uid: it.uid, ...this._itemEvent(it) };
+        return withNameOfToday({ uid: it.uid, ...this._itemEvent(it) });
       } catch {
         return null; // sem título ou sem data: não dá para comparar
       }
@@ -92,7 +92,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
         readSet.push(...(await this.api.listEvents(target, isoLocal(new Date(start)), isoLocal(new Date(end)))).events);
         end = start;
       }
-      current = seriesOf(readSet);
+      current = seriesOf(readSet.map(withNameOfToday));
     } catch {
       /* o calendário não respondeu: a tela diz */
     }
@@ -118,7 +118,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       if (kind) return this._fillRead(kind, res.item, !!text);
       const found = res.events || [];
       if (!found.length) {
-        const msg = text ? "Não encontrei eventos com data nessa mensagem." : "Não encontrei eventos com data nessa foto. Tente mais de perto e com boa luz.";
+        const msg = text ? "Não encontrei compromissos com data nessa mensagem." : "Não encontrei compromissos com data nessa foto. Tente mais de perto e com boa luz.";
         if (appending) this._setForm({ step: "review", note: msg });
         else this._setForm({ step: text ? "text" : "pick", error: msg });
         return;
@@ -140,7 +140,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       this._setForm({ error: "Para ler mensagens e fotos, escolha uma IA em Mais › Configurações › Integrações." });
       return;
     }
-    this._setForm({ step: "loading", error: null, note: null, prevStep: "text", loadingText: this._form.tipo ? "Lendo a mensagem com IA…" : "Procurando eventos com IA…" });
+    this._setForm({ step: "loading", error: null, note: null, prevStep: "text", loadingText: this._form.tipo ? "Lendo a mensagem com IA…" : "Procurando compromissos com IA…" });
     this._runExtract({ text });
   }
 
@@ -208,7 +208,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       if (ok && this._dialog) this._janelaSalvo = true;
       if (ok) this._store.refresh(f.target);
       const names = opened ? "" : `. Não ${theyStay.length === 1 ? "entrou" : "entraram"}: ${clip(theyStay.map((x) => x.title).join(", "), 60)}`;
-      return this._showToast(ok ? `${ok} de ${items.length} eventos adicionados ${this._onCal(cal, 20)}${names}` : fell || `Não consegui adicionar: ${theyStay[0].erro}`);
+      return this._showToast(ok ? `${ok} de ${items.length} compromissos adicionados ${this._onCal(cal, 20)}${names}` : fell || `Não consegui adicionar: ${theyStay[0].erro}`);
     }
     if (this._sheet === "import") this._setForm({ adding: false });
     // O Adicionar e abrir outro também nos eventos lidos: grava e volta para as opções, limpo, no mesmo calendário (pelo Voltar da entrada do passo,
@@ -222,7 +222,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
         if (this._step && history.state && history.state.rvStep) history.go(history.state.rvOver ? -2 : -1);
       }, f.target);
     }
-    if (ok) this._done(`${plural(ok, "evento adicionado", "eventos adicionados")} ${this._onCal(cal, 20)}`, f.target, first);
+    if (ok) this._done(`${plural(ok, "compromisso adicionado", "compromissos adicionados")} ${this._onCal(cal, 20)}`, f.target, first);
   }
 
   /** The pickers of the photos, of the camera of the phone and of the .ics (opened by the Trazer eventos). */
@@ -250,7 +250,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     this._showToast("Preenchido pela IA: confira e toque em Adicionar");
   }
 
-  /** Novo › Evento: Colar mensagem / Escolher fotos / Digitalizar com IA, dashed tiles like the InventarIA and the ResolvIA. */
+  /** Novo › Compromisso: Colar mensagem / Escolher fotos / Digitalizar com IA, dashed tiles like the InventarIA and the ResolvIA. */
   _renderImportTiles() {
     const ai = this._ai || {};
     const camOk = this._camOk();
@@ -274,7 +274,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     const target = this._cal(f.target);
     const toPick = () => {
       this._importToken = 0;
-      if (this._parentSheet) return this._requestClose(); // Aberta do Novo › Evento, volta para ele
+      if (this._parentSheet) return this._requestClose(); // Aberta do Novo › Compromisso, volta para ele
       if (this._step && history.state && history.state.rvStep) return history.go(history.state.rvOver ? -2 : -1);
       this._setForm({ step: "pick", error: null, note: null });
     };
@@ -294,7 +294,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
         ${error} ${!ai.ready ? aiHint : nothing}
         <div class="sheet-actions">
           ${this._clipOk() ? html`<button class="btn outline" @click=${() => this._pasteClipboard()}>${icon("clipboard-paste")}Colar</button>` : nothing}
-          <button class="btn primary" ?disabled=${!(f.text || "").trim() || !ai.ready} @click=${() => this._readText()}>${icon("sparkles")}${f.tipo ? "Ler a mensagem" : "Encontrar eventos"}</button>
+          <button class="btn primary" ?disabled=${!(f.text || "").trim() || !ai.ready} @click=${() => this._readText()}>${icon("sparkles")}${f.tipo ? "Ler a mensagem" : "Encontrar compromissos"}</button>
         </div>
         
       `;
@@ -314,10 +314,10 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       const remained = f.items.length > 0 && f.items.every((i) => i.pedido); // (o _importAdd: os que não entraram)
       const now = new Date();
       return html`
-        ${this._sheetHead("Revisar eventos", toPick)}
+        ${this._sheetHead("Revisar compromissos", toPick)}
         ${thumbs}
         ${f.heard ? html`<p class="heard">${icon("mic")}<span>“${f.heard}”</span></p>` : nothing}
-        <p class="sheet-note top">${remained ? plural(f.items.length, "evento não entrou", "eventos não entraram") : `${plural(f.items.length, "evento encontrado", "eventos encontrados")}${f.provider === "ics" && from ? ` · ${from}` : ""}`}.${la ? ` ${la === f.items.length ? (la === 1 ? "Já está" : "Todos já estão") : la === 1 ? "1 já está" : `${la} já estão`} ${inCal(this, target)}.` : ""}</p>
+        <p class="sheet-note top">${remained ? plural(f.items.length, "compromisso não entrou", "compromissos não entraram") : `${plural(f.items.length, "compromisso encontrado", "compromissos encontrados")}${f.provider === "ics" && from ? ` · ${from}` : ""}`}.${la ? ` ${la === f.items.length ? (la === 1 ? "Já está" : "Todos já estão") : la === 1 ? "1 já está" : `${la} já estão`} ${inCal(this, target)}.` : ""}</p>
         ${error}
         ${f.note ? html`<div class="imp-error soft">${icon(f.provider === "ics" ? "circle-alert" : "sparkles")}<span>${f.note}</span></div>` : nothing}
         <div class="rv-list">
@@ -356,13 +356,13 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
             ? nothing
             : html`<button class="btn outline outro" ?disabled=${!chosen || f.adding || f.conferindo} @click=${() => this._importAdd(true)}>${icon("plus")}Adicionar e abrir outro</button>`}
           <button class="btn primary" ?disabled=${!chosen || f.adding || f.conferindo} @click=${() => this._importAdd()}>
-            ${icon("plus")}${f.adding ? "Adicionando…" : f.conferindo ? "Conferindo o calendário…" : chosen ? `Adicionar ${plural(chosen, "evento", "eventos")}` : "Nada marcado"}
+            ${icon("plus")}${f.adding ? "Adicionando…" : f.conferindo ? "Conferindo o calendário…" : chosen ? `Adicionar ${plural(chosen, "compromisso", "compromissos")}` : "Nada marcado"}
           </button>
         </div>
       `;
     }
     return html`
-      ${this._sheetHead("Trazer eventos")}
+      ${this._sheetHead("Trazer compromissos")}
       <div class="imp-options">
         ${aiOn ? html`<button class="imp-opt" ?disabled=${!ai.ready} @click=${() => (this._stepEnter(), this._setForm({ step: "text", error: null }), this._focusSheetText())}>
           <span class="imp-ic">${icon("message-square-text")}</span><span class="imp-tx"><b>Colar mensagem</b><small>WhatsApp, e-mail, convite</small></span>${icon("chevron-right")}

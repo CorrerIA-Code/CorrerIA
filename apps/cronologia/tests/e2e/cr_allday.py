@@ -35,7 +35,7 @@ async def main():
             texts = [" ".join(t.split()) for t in await chips.all_inner_texts()]
             check(any(t.startswith("Rio de Pedra: o caminho do vale") and t.endswith(until) for t in texts), f"{scheme}: a stay of 3 days says until when ({texts})")
             check("Ilha dos Ventos Deluxe (Loja Sol) Giveaway" in texts and not any("o dia todo" in t for t in texts), f"{scheme}: +N o dia todo shows the others ({len(texts)})")
-            check(await card.locator(".add-line", has_text="Evento hoje").count() == 1, f"{scheme}: with Evento hoje")
+            check(await card.locator(".add-line", has_text="Compromisso hoje").count() == 1, f"{scheme}: with Compromisso hoje")
             await card.screenshot(path=f"{SP}/shots/crad-{scheme}.png")
             if scheme == "dark":
                 # marked Feito: it leaves Agora (the last round: the mark stays on the server)
@@ -73,7 +73,7 @@ async def main():
                 # An appointment not marked Feito leaves a day behind too
                 yl = await a.locator(".month .cell[aria-label^='Ontem']").first.get_attribute("aria-label") or ""
                 yc = ((await a.locator(".month .cell[aria-label^='Ontem']").first.get_attribute("class")) or "").split()
-                check(("left" in yc) == (": 0 " not in yl and "evento" in yl), f"Mês: yesterday, appointments not marked: red ({yl}: {yc})")
+                check(("left" in yc) == (": 0 " not in yl and "compromisso" in yl), f"Mês: yesterday, appointments not marked: red ({yl}: {yc})")
                 ac = ((await a.locator(".month .cell[aria-label^='Amanhã']").first.get_attribute("class")) or "").split()
                 check("all-done" not in ac and "left" not in ac, f"Mês: tomorrow as it is ({ac})")
             if scheme == "light":

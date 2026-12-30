@@ -30,7 +30,7 @@ export const CalendarsScreen = (Base) => class extends Base {
       <button class="tile" @click=${() => this._openCalSheet(c)} aria-label="Personalizar ${c.name}">${icon(c.icon)}</button>
       <button class="grow" data-abre style="text-align:left" @click=${() => this._openCalSheet(c)}>
         <div class="label">${c.name}</div>
-        <div class="hint">${[this._calOwners().get(c.id) ? `de ${this._calOwners().get(c.id)}` : "", c.device, errors.get(c.id) ? "não carregou" : c.unavailable ? "indisponível" : c.canCreate ? (c.canUpdate ? "cria e edita" : "cria eventos") : "só leitura"].filter(Boolean).join(" · ")}</div>
+        <div class="hint">${[this._calOwners().get(c.id) ? `de ${this._calOwners().get(c.id)}` : "", c.device, errors.get(c.id) ? "não carregou" : c.unavailable ? "indisponível" : c.canCreate ? (c.canUpdate ? "cria e edita" : "cria compromissos") : "só leitura"].filter(Boolean).join(" · ")}</div>
       </button>
       <span class="abre-sep" aria-hidden="true"></span><label class="switch"><input type="checkbox" switch role="switch" .checked=${live(!c.hidden)} @change=${(e) => this._saveCalPrefs(c.id, { hidden: e.target.checked ? null : true })} aria-label="Mostrar ${c.name}" /><span class="track"></span></label>
     </div>`;
@@ -44,7 +44,7 @@ export const CalendarsScreen = (Base) => class extends Base {
         </div>`,
       )}
       <div class="panel" id="novos-eventos">
-        ${this._secHead("calendar-plus", "Novos eventos")}
+        ${this._secHead("calendar-plus", "Novos compromissos")}
         ${writable.length
           ? html`<label class="field">
               <span class="flabel">Calendário padrão</span>
@@ -52,7 +52,7 @@ export const CalendarsScreen = (Base) => class extends Base {
                 ${writable.map((c) => html`<option value=${c.id} ?selected=${c.id === def}>${this._calLabel(c)}</option>`)}
               </select>
             </label>`
-          : html`<div class="row"><div class="hint" style="white-space:normal">Nenhum calendário aceita eventos novos.</div></div>`}
+          : html`<div class="row"><div class="hint" style="white-space:normal">Nenhum calendário aceita compromissos novos.</div></div>`}
       </div>
       ${this._renderAddCalendars()}
     `;
@@ -125,7 +125,7 @@ export const CalendarsScreen = (Base) => class extends Base {
         <span class="flabel">Opções</span>
         <div class="opt-rows">
           <div class="row">
-            <div class="grow"><div class="label">Mostrar na agenda</div><div class="hint">${c.canCreate ? (c.canUpdate ? "Cria e edita eventos" : "Cria eventos") : "Só leitura"} · <code>${c.id}</code></div></div>
+            <div class="grow"><div class="label">Mostrar na agenda</div><div class="hint">${c.canCreate ? (c.canUpdate ? "Cria e edita compromissos" : "Cria compromissos") : "Só leitura"} · <code>${c.id}</code></div></div>
             <label class="switch"><input type="checkbox" switch role="switch" .checked=${!f.hidden} @change=${(e) => this._setForm({ hidden: !e.target.checked })} aria-label="Mostrar na agenda" /><span class="track"></span></label>
           </div>
           <div class="row">

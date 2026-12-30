@@ -988,7 +988,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
       this._changed(id);
       return { entity_id: id, uid };
     }
-    if (!(this.model.calendars[where].features & 1 && this.model.calendars[id].features & 2)) throw Object.assign(new Error("Esse calendário não deixa mudar eventos"), { code: "not_supported" });
+    if (!(this.model.calendars[where].features & 1 && this.model.calendars[id].features & 2)) throw Object.assign(new Error("Esse calendário não deixa mudar compromissos"), { code: "not_supported" });
     this.model.create(where, event);
     const newItem = this.model.calendars[where].events.at(-1).uid;
     this.model.remove(id, dele);

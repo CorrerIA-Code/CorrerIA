@@ -524,10 +524,10 @@ describe("a troca: mudar de calendário", () => {
     home.criar(lightPower());
     const raw = home.vez("Luz");
     home.modelo.calendars["calendar.remedios"].features = 0;
-    await assert.rejects(home.home.trocas.mudar({ cal: HOME, uid: raw.uid, para: "calendar.remedios", raw, event: lightPower() }), { code: "not_supported", message: "Esse calendário não deixa mudar eventos" });
+    await assert.rejects(home.home.trocas.mudar({ cal: HOME, uid: raw.uid, para: "calendar.remedios", raw, event: lightPower() }), { code: "not_supported", message: "Esse calendário não deixa mudar compromissos" });
     await assert.rejects(home.home.trocas.trocar({ cal: HOME, uid: "", raw, event: lightPower() }), { code: "not_supported" });
     home.modelo.remove(HOME, { uid: raw.uid });
-    await assert.rejects(home.home.trocas.mudar({ cal: HOME, uid: raw.uid, raw, event: lightPower() }), { code: "not_found", message: "Esse evento não está mais no calendário." });
+    await assert.rejects(home.home.trocas.mudar({ cal: HOME, uid: raw.uid, raw, event: lightPower() }), { code: "not_found", message: "Esse compromisso não está mais no calendário." });
     assert.deepEqual([home.mandadas, home.store.data.trocas], [[], []]);
   });
 });

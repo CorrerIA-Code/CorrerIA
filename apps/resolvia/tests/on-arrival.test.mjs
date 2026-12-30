@@ -94,7 +94,7 @@ describe("as chegadas", () => {
     const m = home({ "zone.mercado": manyList(12) });
     assert.equal(await m.c.chegou("person.ana", "zone.mercado"), 1);
     const { title, message, data } = m.foi[0].service_data;
-    assert.equal(title, "ResolvIA · 📍 Mercado: 12 itens");
+    assert.equal(title, "ResolvIA · 📍 Mercado: faltam 12");
     assert.deepEqual([message.split("\n").length, message.split("\n")[0], message.split("\n").at(-1)], [11, "• Item 1", "e mais 2"]);
     assert.deepEqual([data.url, data.actions], ["/app/x", undefined]);
     const sixItems = home({ "zone.mercado": manyList(6) });

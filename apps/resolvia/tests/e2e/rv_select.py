@@ -75,11 +75,11 @@ async def main():
         await move.click(); await pg.wait_for_timeout(300)
         title = (await sheet.locator(".sheet-head h3").inner_text()).strip()
         names = [t.strip() for t in await sheet.locator(".pick.list").all_inner_texts()]
-        check(title == "Mover 2 itens para" and "Casa" not in names and "Google Tasks" in names and "Avisos do condomínio" not in names and "Chamados" not in names, f"Mover: the other lists that take items ({title}; {names})")
+        check(title == "Mover 2 tarefas para" and "Casa" not in names and "Google Tasks" in names and "Avisos do condomínio" not in names and "Chamados" not in names, f"Mover: the other lists that take items ({title}; {names})")
         await sheet.screenshot(path=f"{SP}/shots/rvs-move.png")
         await sheet.locator(".pick.list", has_text="Google Tasks").click(); await pg.wait_for_timeout(2500)
         toast = await a.locator(".toast").inner_text() if await a.locator(".toast").count() else ""
-        check("2 itens movidos para Google Tasks" in toast, f"toast ({toast!r})")
+        check("2 tarefas movidas para Google Tasks" in toast, f"toast ({toast!r})")
         left = [t.strip() for t in await a.locator(".item .it-text").all_inner_texts()]
         check("Pagar conta de luz" not in left and "Trocar filtro do ar" not in left and "Passar pano na casa" in left and await a.locator(".item.selecting").count() == 0, f"out of Casa, selection over ({left})")
         await a.evaluate("(el) => el._go('/lista/todo.google_tasks')"); await pg.wait_for_timeout(900)
@@ -92,7 +92,7 @@ async def main():
         # O Alterar na seleção de uma lista: prazo, quem faz, lista e pontos (cada um começa em Manter)
         await a.locator(".item", has_text="Pagar conta de luz").locator(".it-body").click(button="right"); await pg.wait_for_timeout(300)
         await update.click(); await pg.wait_for_timeout(400)
-        check((await sheet.locator(".sheet-head h3").inner_text()).strip() == "Alterar 1 item", "Alterar 1 item")
+        check((await sheet.locator(".sheet-head h3").inner_text()).strip() == "Alterar 1 tarefa", "Alterar 1 tarefa")
         fields = [await sheet.locator(f'.field[data-f="{k}"]').count() for k in ("pontos",)]
         check(fields == [1] and await sheet.locator('.field[data-f="pontos"] .pick.keep.on').count() == 1, "Pontos, starting on Manter")
         await sheet.screenshot(path=f"{SP}/shots/rvs-alterar.png")
@@ -109,12 +109,12 @@ async def main():
         n = await a.locator(".item.selecting.picked").count()
         await delete.click(); await pg.wait_for_timeout(400)
         heading = (await sheet.locator(".sheet-head h3").inner_text()).strip()
-        check(heading == f"Apagar {n} itens?" and await sheet.locator(".sheet-actions .btn.danger", has_text="Apagar").count() == 1, f"the question first ({heading})")
+        check(heading == f"Apagar {n} tarefas?" and await sheet.locator(".sheet-actions .btn.danger", has_text="Apagar").count() == 1, f"the question first ({heading})")
         await sheet.screenshot(path=f"{SP}/shots/rvs-apagar.png")
         await sheet.locator(".sheet-actions .btn.danger", has_text="Apagar").click(); await pg.wait_for_timeout(1500)
         toast = await a.locator(".toast").inner_text() if await a.locator(".toast").count() else ""
         leftover = [t.strip() for t in await name_list()]
-        check(f"{n} itens apagados" in toast and await a.locator(".item.selecting").count() == 0 and len(leftover) == len(before) - n, f"deleted, selection over ({toast!r}, {leftover})")
+        check(f"{n} tarefas apagadas" in toast and await a.locator(".item.selecting").count() == 0 and len(leftover) == len(before) - n, f"deleted, selection over ({toast!r}, {leftover})")
         await a.locator(".toast button", has_text="Desfazer").click(); await pg.wait_for_timeout(1800)
         back = sorted(t.strip() for t in await name_list())
         check(back == sorted(before), f"Desfazer: back again ({back})")

@@ -107,7 +107,7 @@ async def main():
         await a.locator(".sheet .btn", has_text="Editar").click(); await A.wait_for_timeout(300)
         await a.locator(".sheet .ev-title-input").fill("Pilates (reposição)")
         await a.locator(".sheet .btn.primary", has_text="Salvar").click(); await A.wait_for_timeout(300)
-        check("Só este evento" in await a.locator(".sheet").inner_text(), "repeating event asks the scope")
+        check("Só este compromisso" in await a.locator(".sheet").inner_text(), "repeating event asks the scope")
         await a.locator(".sheet .imp-opt").first.click()
         await wait_for(lambda: re.search(r"event updated calendar.pessoal fake-\d+ \d{8}T\d{6} $", fake_log(data), re.M), "only this occurrence updated (recurrence_id sent)")
         async def renamed():

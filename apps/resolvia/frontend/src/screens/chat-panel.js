@@ -1,7 +1,7 @@
 // Conversa in the ResolvIA: the button beside the microphone, the chat sheet, what goes to the AI
 // (the screen and the lists) and what its cards do (add or complete items, after a tap).
 // Mixed into <resolvia-panel>.
-import { F, has, fold, parseDue, dueInfo, clip } from "../helpers/util.js";
+import { F, has, fold, parseDue, dueInfo, clip, taskOrItem } from "../helpers/util.js";
 import { label } from "../../../rootfs/app/services/repeat-types.js";
 import { ConversationBase } from "../shared/conversation.js";
 
@@ -47,7 +47,7 @@ export const ChatMixin = (Base) =>
           ...q("Quais tarefas dão mais pontos?", on.points),
           ...q("Quais cômodos têm mais tarefas?", on.rooms),
           ...q("Quantas tarefas eu tenho?"),
-          ...q("Qual lista tem mais itens pendentes?"),
+          ...q("Qual lista tem mais coisa pendente?"),
           ...q("Resume as minhas listas"),
           ...q("O que eu concluí esta semana?"),
         ],
@@ -107,7 +107,7 @@ export const ChatMixin = (Base) =>
       if (v.name === "sobre") return "Mais › Sobre (CorrerIA Code, quem faz o ResolvIA, os outros módulos e o GitHub)";
       if (v.name === "listas") return "Mais › Listas (nome, cor, ícone e quais listas aparecem)";
       if (v.name === "graficos") return `Mais › Gráficos (gráficos dos ${this._chartsLine().replace(/\.$/, "").toLowerCase()})`;
-      if (v.name === "relatorio") return "Mais › Relatório (o que falta fazer nas listas: os números, os gráficos e os itens, para imprimir ou salvar em PDF)"; // Caía no Agora
+      if (v.name === "relatorio") return "Mais › Relatório (o que falta fazer nas listas: os números, os gráficos e o que falta em cada lista, para imprimir ou salvar em PDF)"; // Caía no Agora
       if (v.name === "config") return "Mais › Configurações (integrações, dados, aparência e opções do ResolvIA: prazos, exibição, quem faz e repetição)";
       return this._dueOn() ? "Agora, o início (o que está atrasado, o que vence hoje e nos próximos dias e por onde começar)" : "Agora, o início (por onde começar)";
     }
@@ -181,7 +181,7 @@ export const ChatMixin = (Base) =>
         ok = await this._addFull(l, { summary: a.item, description: "", date: a.prazo || null, time: null });
       } else {
         const item = (l.items || []).find((i) => !isDone(i) && fold(i.summary) === fold(a.item));
-        if (!item) note = "Esse item não está mais pendente.";
+        if (!item) note = taskOrItem(l, "Essa tarefa não está mais pendente.", "Esse item não está mais pendente.");
         else {
           await this._toggle(l, item);
           ok = true;

@@ -17,8 +17,8 @@ const GIVES_UP = 7 * DAY; // a troca parada há mais tempo não se refaz: o cale
 const LOOK = 2 * 60000; // de quanto em quanto tempo a que ficou no meio olha o calendário
 const [PATH_MAX, PATH_DAYS] = [500, 30];
 const REQUEST_VALID = 15 * 60000;
-const DOES_NOT_CHANGE = "Esse calendário não deixa mudar eventos";
-const LEFT = "Esse evento não está mais no calendário.";
+const DOES_NOT_CHANGE = "Esse calendário não deixa mudar compromissos";
+const LEFT = "Esse compromisso não está mais no calendário.";
 const ENDS = "O Home Assistant não respondeu. Quando ele voltar, o CronologIA termina a mudança.";
 
 const error = (code, message) => Object.assign(new Error(message), { code });

@@ -41,7 +41,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width": 412, "height": 892}, device_scale_factor=2, color_scheme="dark", has_touch=True, timezone_id=TZ)
-        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+        await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         ctx.set_default_timeout(8000)
         pg = await ctx.new_page()
         errs = []
@@ -97,7 +97,7 @@ async def main():
         f = await facts()
         check(f["quick"] == 1 and f["grips"] == 3 and f["disabled"] == 0, f"Casa: add, reorder, complete ({f})")
         s = await sheet_of("Pagar conta de luz")
-        check(s["labels"][:4] == ["Item", "Anexos", "Passos", "Prazo"] and "Observações" in s["labels"] and s["trash"] == 1, f"Casa: notes, deadline, delete ({s})")
+        check(s["labels"][:4] == ["Tarefa", "Anexos", "Passos", "Prazo"] and "Observações" in s["labels"] and s["trash"] == 1, f"Casa: notes, deadline, delete ({s})")
         # Observações right above Lista (the last two), and it folds by its title like the other fields
         check(s["labels"][-2:] == ["Observações", "Lista"], f"Casa: Observações right above Lista ({s['labels']})")
         nf = pg.locator(".sheet .field.notes-field")
@@ -156,7 +156,7 @@ async def main():
         await other("remove_item", [(await item(GOOGLE, "Pagar o seguro"))["uid"]]); await pg.wait_for_timeout(500); f = await facts()
         check(f["rows"] == 1 and f["grips"] == 0, f"Google Tasks: one again, no grip ({f})")
         s = await sheet_of("Renovar passaporte")
-        check(s["labels"][:4] == ["Item", "Anexos", "Passos", "Prazo"] and "Observações" in s["labels"], f"Google Tasks: notes and deadline ({s['labels']})")
+        check(s["labels"][:4] == ["Tarefa", "Anexos", "Passos", "Prazo"] and "Observações" in s["labels"], f"Google Tasks: notes and deadline ({s['labels']})")
         await pg.locator(".sheet .pick", has_text="Amanhã").click(); await pg.wait_for_timeout(150)
         check(await pg.locator(".sheet .field", has=pg.locator(".flabel", has_text="Horário")).count() == 0, "Google Tasks: no time for the deadline")
         await pg.locator(".sheet textarea").nth(1).fill("Levar foto 3x4")
@@ -193,7 +193,7 @@ async def main():
         await pg.locator(".items .item", has_text="Leite desnatado").locator(".it-body").click(); await pg.wait_for_timeout(300)
         await pg.locator(".sheet .btn.danger").click(); await pg.wait_for_timeout(600)
         check(await item(ALEXA, "Leite desnatado") is None, "Alexa: deleted")
-        check(await pg.locator(".toast span").inner_text() == "Item apagado" and await pg.locator(".toast button", has_text="Desfazer").count() == 1, "with Desfazer (the list takes it back)")
+        check(await pg.locator(".toast span").inner_text() == "Item apagado" and await pg.locator(".toast button", has_text="Desfazer").count() == 1, "a shopping list has items; with Desfazer (the list takes it back)")
         await pg.screenshot(path=f"{SP}/shots/rvf-alexa.png")
 
         # ---- read only
@@ -229,9 +229,9 @@ async def main():
         await pg.locator(".item.done", has_text="Ligar para o síndico").locator(".it-body").click(); await pg.wait_for_timeout(300)
         await pg.locator(".sheet .btn.danger").click(); await pg.wait_for_timeout(700)
         check(await item(TICKETS, "Ligar para o síndico") is None, "deleted in Home Assistant")
-        check(await pg.locator(".toast span").inner_text() == "Item apagado" and await pg.locator(".toast button").count() == 0, "no Desfazer: the list could not take it back")
+        check(await pg.locator(".toast span").inner_text() == "Tarefa apagada" and await pg.locator(".toast button").count() == 0, "no Desfazer: the list could not take it back")
         txt = await pg.locator(".page").inner_text()
-        check("Lista vazia" in txt and "Esta lista não aceita itens novos por aqui." in txt, "empty: it says it takes no new items here")
+        check("Lista vazia" in txt and "Esta lista não aceita tarefas novas por aqui." in txt, "empty: it says it takes no new items here")
         await pg.screenshot(path=f"{SP}/shots/rvf-sem-novos.png")
 
         # ---- not answering
@@ -245,7 +245,7 @@ async def main():
         # (a reload opens where it was, the CalDAV list: Without the entry, on Agora)
         await pg.evaluate("() => history.replaceState(null, '')"); await pg.reload(); await pg.wait_for_timeout(1300)
         await pg.locator(".tab.fab").click(); await pg.wait_for_timeout(400)
-        check(await pg.locator(".sheet").count() == 0 and await pg.locator(".toast span").inner_text() == "Nenhuma lista aceita itens novos", "+ with no list that takes items: a toast, no sheet")
+        check(await pg.locator(".sheet").count() == 0 and await pg.locator(".toast span").inner_text() == "Nenhuma lista deixa adicionar nada", "+ with no list that takes items: a toast, no sheet")
         for eid in creat: await ws({"type": "resolvia/prefs/set_list", "entity_id": eid, "prefs": {"hidden": None}})
 
         # ---- importing a backup from another Home Assistant into these lists
@@ -269,8 +269,8 @@ async def main():
         toast = await pg.locator(".toast span").inner_text()
         print("toast:", toast)
         check("Lista não encontrada: Mercado" in toast, "import: names the list that is not here")
-        check("1 item ficou de fora (a lista não aceita itens novos)" in toast, "import: says what a list could not take")
-        check("1 item voltou para as listas" in toast, "import: what came back")
+        check("1 ficou de fora (a lista não deixa adicionar)" in toast, "import: says what a list could not take")
+        check("1 voltou para as listas" in toast, "import: what came back")
         it = await item(GOOGLE, "Consulta no dentista")
         check(it and it.get("due") == tomorrow, f"a deadline with a time goes in as a date where the list takes no time ({it})")
         check(await item(NOTICES, "Pintar a garagem") is None, "nothing added to the read-only list")

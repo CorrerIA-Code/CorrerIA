@@ -351,7 +351,7 @@ describe("data panel: Mais › Dados", () => {
     const p = P();
     await p._loadBackups();
     const v = p._renderDataPanel();
-    assert.match(text(v), /Eventos \(CSV\).*Baixar CSV.*Agenda \(\.ics\).*Escolher.*Baixar JSON.*Baixar ZIP/);
+    assert.match(text(v), /Compromissos \(CSV\).*Baixar CSV.*Agenda \(\.ics\).*Escolher.*Baixar JSON.*Baixar ZIP/);
     // Criar backup and Ver backups side by side; the list in the window Backups
     assert.doesNotMatch(text(v), /cronologia-2026-11-01\.zip/);
     assert.match(text(v), /Criar backup Ver backups/);
@@ -367,13 +367,13 @@ describe("data panel: Mais › Dados", () => {
     assert.match(text(v), /Começar do zero Apaga os remédios, rotinas, contas e manutenções do CronologIA nos calendários ligados aqui, as marcações e o placar\. As configurações ficam\. Antes, o CronologIA guarda uma cópia em Versões anteriores\./);
     // The common sentences like the other apps
     assert.match(text(v), /Backup na pasta share Uma cópia completa do CronologIA, para restaurar quando precisar\./);
-    assert.match(text(v), /Onde ficam os dados Os eventos ficam nos calendários\. Os backups do Home Assistant guardam as configurações do CronologIA\./);
+    assert.match(text(v), /Onde ficam os dados Os compromissos ficam nos calendários\. Os backups do Home Assistant guardam as configurações do CronologIA\./);
     // The sections in the order of all the apps of the family
     const heads = [...render(v).html.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1]);
     assert.deepEqual(heads, ["Exportar", "Backup na pasta share", "Apagados", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"]);
     click(v, "Escolher");
     assert.deepEqual(p.opened, ["export"]);
-    assert.match(controls(v).find((c) => c.text === "Escolher .ics").attrs, /disabled/, "no calendar to write to: Importar eventos off");
+    assert.match(controls(v).find((c) => c.text === "Escolher .ics").attrs, /disabled/, "no calendar to write to: Importar compromissos off");
     p.writable = ["calendar.casa"];
     click(p._renderDataPanel(), "Escolher .ics");
     assert.deepEqual(p.opened, ["export", "ics"]);
@@ -391,7 +391,7 @@ describe("data panel: Mais › Dados", () => {
     const p = P();
     click(p._renderDataPanel(), "Baixar ZIP");
     click(p._renderDataPanel(), "Baixar JSON");
-    assert.deepEqual(p.toasts, ["Juntando os eventos de todos os calendários…", "Juntando os eventos de todos os calendários…"]);
+    assert.deepEqual(p.toasts, ["Juntando os compromissos de todos os calendários…", "Juntando os compromissos de todos os calendários…"]);
     const q = P({ dataUrl: () => "" });
     let prevented = false;
     click(q._renderDataPanel(), "Baixar CSV", { preventDefault: () => (prevented = true) });
@@ -444,10 +444,10 @@ describe("data panel: Mais › Dados", () => {
     click(p._renderDataPanel(), "Escolher arquivo");
     assert.deepEqual([p.input.value, p.input.clicks], ["", 1]);
     p._onDataImport({ target: { files: [{ name: "agenda.zip" }], value: "x" } });
-    assert.match(p._form.text, /passam a ser os de “agenda\.zip”\. Os remédios, rotinas, contas e manutenções que faltarem voltam aos calendários\. Os outros eventos não mudam\./);
+    assert.match(p._form.text, /passam a ser os de “agenda\.zip”\. Os remédios, rotinas, contas e manutenções que faltarem voltam aos calendários\. Os outros compromissos não mudam\./);
     await p._form.run();
     assert.deepEqual([p.toasts, p._sheet], [["Dados importados"], null]);
-    for (const [events, end] of [[1, "1 evento voltou"], [12, "12 eventos voltaram"]]) {
+    for (const [events, end] of [[1, "1 compromisso voltou"], [12, "12 compromissos voltaram"]]) {
       const v = P({ importData: { calendars: 2, points: 1, events, haviam: 3, faltou: [], traz_eventos: true } });
       v._onDataImport({ target: { files: [{ name: "agenda.zip" }] } });
       await v._form.run();
@@ -490,9 +490,9 @@ describe("data panel: Mais › Dados", () => {
     const newItem = () => ["form", { mode: "add", title: "Festa da Lia" }];
     it("nos quatro, o texto escrito fica, e o aviso diz o que voltou (ou o que falhou)", async () => {
       for (const [question, api, response, notice] of [
-        ["_confirmRestoreBackup", "restoreBackup", { events: 3, faltou: [] }, "Backup restaurado. 3 eventos voltaram aos calendários"],
+        ["_confirmRestoreBackup", "restoreBackup", { events: 3, faltou: [] }, "Backup restaurado. 3 compromissos voltaram aos calendários"],
         ["_confirmRestoreVersion", "restoreVersion", { events: 0, faltou: [] }, "Versão restaurada"],
-        ["_onDataImport", "importData", { events: 1, faltou: [] }, "Dados importados. 1 evento voltou aos calendários"],
+        ["_onDataImport", "importData", { events: 1, faltou: [] }, "Dados importados. 1 compromisso voltou aos calendários"],
         ["_confirmReset", "resetData", { events: 9, ficou: [] }, "Pronto: começou do zero"],
         ["_confirmRestoreBackup", "restoreBackup", new Error("caiu"), "caiu"],
       ]) {
@@ -522,7 +522,7 @@ describe("data panel: Mais › Dados", () => {
       p._missingOpens();
       mock.timers.tick(400);
       assert.equal(p._sheet, "faltou");
-      assert.match(text(p._renderWasMissing()), /^Nem tudo voltou 3 eventos voltaram aos calendários\. O resto, não: Casa · 1 evento O calendário não aceitou Pia\./);
+      assert.match(text(p._renderWasMissing()), /^Nem tudo voltou 3 compromissos voltaram aos calendários\. O resto, não: Casa · 1 compromisso O calendário não aceitou Pia\./);
       p._closeSheet();
       p._missingOpens();
       mock.timers.tick(400);
@@ -549,7 +549,7 @@ describe("data panel: Mais › Dados", () => {
     it("a janela diz quais, com os dois horários, de onde vieram e o que o Adicionar faz", async () => {
       const p = await restored({ restoreBackup: { events: 2, faltou: [], parecidos: [dose] } });
       assert.equal(p._sheet, "faltou");
-      assert.equal(text(p._renderWasMissing()), "Backup restaurado 2 eventos voltaram aos calendários. Este não voltou: já está no calendário em outro dia ou horário. Se você adicionar, ficam os dois. Vitamina C · Casa No backup: todo dia às 08:00. No calendário: todo dia às 09:00. Adicionar Entendi");
+      assert.equal(text(p._renderWasMissing()), "Backup restaurado 2 compromissos voltaram aos calendários. Este não voltou: já está no calendário em outro dia ou horário. Se você adicionar, ficam os dois. Vitamina C · Casa No backup: todo dia às 08:00. No calendário: todo dia às 09:00. Adicionar Entendi");
       const cases = [
         [e("2026-12-22T19:00:00", { rrule: "RRULE:FREQ=WEEKLY" }), e("2026-12-23T19:00:00", { rrule: "FREQ=WEEKLY;BYDAY=WE,FR" }), "toda semana (ter) às 19:00. No calendário: toda semana (qua, sex) às 19:00."],
         [e("2026-12-01T08:00:00", { rrule: "FREQ=DAILY;UNTIL=20261207T110000Z" }), e("2026-12-20T08:00:00", { rrule: "FREQ=DAILY;COUNT=10" }), "todo dia às 08:00 até 7/12/2026. No calendário: todo dia às 08:00, 10 vezes."],
@@ -609,20 +609,20 @@ describe("data panel: Mais › Dados", () => {
     await p._form.run();
     assert.deepEqual([p._sheet, p.toasts], ["faltou", []]);
     const t = text(p._renderWasMissing());
-    assert.match(t, /^Nem tudo voltou 3 eventos voltaram aos calendários\. O resto, não: Sítio · 2 eventos Este calendário não existe mais\. Crie um com esse nome no Home Assistant e tente de novo\. Escola · 1 evento O calendário não respondeu\. Tente de novo daqui a pouco\./);
-    assert.match(t, /Feriados · 1 evento O calendário só deixa ler\. Libere a edição no Home Assistant e tente de novo\./);
-    assert.match(t, /Casa · 5 eventos O calendário não aceitou Lavar a louça, Regar as plantas, Pia e outros\. Crie de novo no Adicionar\./);
-    assert.match(t, /Pets · 1 evento O calendário não respondeu\./, "um motivo que a tela não conhece");
+    assert.match(t, /^Nem tudo voltou 3 compromissos voltaram aos calendários\. O resto, não: Sítio · 2 compromissos Este calendário não existe mais\. Crie um com esse nome no Home Assistant e tente de novo\. Escola · 1 compromisso O calendário não respondeu\. Tente de novo daqui a pouco\./);
+    assert.match(t, /Feriados · 1 compromisso O calendário só deixa ler\. Libere a edição no Home Assistant e tente de novo\./);
+    assert.match(t, /Casa · 5 compromissos O calendário não aceitou Lavar a louça, Regar as plantas, Pia e outros\. Crie de novo no Adicionar\./);
+    assert.match(t, /Pets · 1 compromisso O calendário não respondeu\./, "um motivo que a tela não conhece");
     const many = P({ restoreBackup: { events: 2000, faltou: [x("Casa", 5, "limite", ["Pia"])] } });
     many._confirmRestoreBackup({ name: "b", date: 0 });
     await many._form.run();
-    assert.match(text(many._renderWasMissing()), /O resto, não: Casa · 5 eventos O CronologIA traz até 2\.000 de cada vez\. Faça de novo para trazer o resto\./, "1.222.0");
+    assert.match(text(many._renderWasMissing()), /O resto, não: Casa · 5 compromissos O CronologIA traz até 2\.000 de cada vez\. Faça de novo para trazer o resto\./, "1.222.0");
     click(p._renderWasMissing(), "Entendi");
     assert.equal(p._sheet, null);
     const z = P({ resetData: { events: 9, ficou: [x("Casa", 1, "ficou", ["Pia"]), x("Escola", 0, "sem_resposta"), x("Remédios", 4, "ficou", ["Vitamina D", "Dipirona"])] } });
     z._confirmReset();
     await z._form.run();
-    assert.match(text(z._renderWasMissing()), /^Nem tudo saiu 9 eventos saíram dos calendários\. O resto, não: Casa · 1 evento Continua no calendário: Pia\. Toque em Apagar tudo de novo\. Escola O calendário não respondeu\. .*Remédios · 4 eventos Continuam no calendário: Vitamina D, Dipirona e outros\./);
+    assert.match(text(z._renderWasMissing()), /^Nem tudo saiu 9 compromissos saíram dos calendários\. O resto, não: Casa · 1 compromisso Continua no calendário: Pia\. Toque em Apagar tudo de novo\. Escola O calendário não respondeu\. .*Remédios · 4 compromissos Continuam no calendário: Vitamina D, Dipirona e outros\./);
   });
   it("1.221.0: an old backup has no events: the window says so; a version from before too, without the window", async () => {
     const p = P({ restoreBackup: { calendars: 2, traz_eventos: false }, restoreVersion: { calendars: 2, traz_eventos: false } });
@@ -653,7 +653,7 @@ describe("data panel: Mais › Dados", () => {
     click(p._renderDataPanel(), "Apagar tudo");
     assert.equal(p._sheet, "confirm");
     assert.deepEqual([p._form.title, p._form.label, p._form.danger], ["Começar do zero?", "Apagar tudo", true]);
-    assert.match(p._form.text, /Apaga tudo, menos as configurações: os remédios, rotinas, contas e manutenções do CronologIA nos calendários ligados aqui, as marcações e o placar\. Os outros compromissos ficam\..*Versões anteriores; restaurar traz os eventos de volta\./);
+    assert.match(p._form.text, /Apaga tudo, menos as configurações: os remédios, rotinas, contas e manutenções do CronologIA nos calendários ligados aqui, as marcações e o placar\. Os outros compromissos ficam\..*Versões anteriores; restaurar traz os compromissos de volta\./);
     await p._form.run();
     assert.deepEqual([p.api.calls.map((c) => c[0]), p.toasts, p.haptics], [["resetData"], ["Pronto: começou do zero"], ["success"]]);
     const q = P({ resetData: new Error("sem disco") });
@@ -669,9 +669,9 @@ describe("data panel: Mais › Dados", () => {
     assert.match(text(p._renderVersions()), /02\/11\/2026 às 08:00 1 agenda · 3 pontos · antes de restaurar Restaurar/);
     // The copy of before Começar do zero says how many events it brings back
     p._form.list = [{ name: "v0", when: local(2026, 11, 2, 9, 0).getTime(), calendars: 2, points: 0, events: 12, reason: "antes-de-zerar" }];
-    assert.match(text(p._renderVersions()), /2 agendas · 0 pontos · 12 eventos · antes de começar do zero Restaurar/);
+    assert.match(text(p._renderVersions()), /2 agendas · 0 pontos · 12 compromissos · antes de começar do zero Restaurar/);
     p._confirmRestoreVersion(p._form.list[0]);
-    assert.match(p._form.text, /12 eventos voltam aos calendários\./);
+    assert.match(p._form.text, /12 compromissos voltam aos calendários\./);
     const none = P({ versions: [] });
     await none._openVersions();
     assert.match(text(none._renderVersions()), /Nenhuma versão anterior\./);

@@ -1808,7 +1808,7 @@ export class Home {
   async bring({ entity_id, calendar, uids, remove = true }) {
     const preview = this.bringPreview(entity_id);
     const feat = this.features(calendar);
-    if (!/^calendar\.[a-z0-9_]+$/.test(calendar || "") || !(feat & F.CREATE)) throw coded("not_supported", "Esse calendário não aceita eventos novos");
+    if (!/^calendar\.[a-z0-9_]+$/.test(calendar || "") || !(feat & F.CREATE)) throw coded("not_supported", "Esse calendário não aceita compromissos novos");
     const want = new Set(Array.isArray(uids) ? uids : []);
     const chosen = preview.items.filter((i) => want.has(i.uid));
     if (!chosen.length) throw coded("invalid_format", "Escolha ao menos uma tarefa");

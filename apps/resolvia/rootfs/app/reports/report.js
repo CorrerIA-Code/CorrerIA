@@ -227,8 +227,8 @@ export function charts(rep) {
 export const STILL = {
   linha: "O gráfico aparece com 1 semana de histórico.",
   semanas: "O gráfico aparece com 2 semanas de histórico.",
-  pessoas: "O gráfico aparece quando o ResolvIA souber quem concluiu um item.",
-  repetidas: "O gráfico aparece quando um item que se repete for concluído.",
+  pessoas: "O gráfico aparece quando o ResolvIA souber quem concluiu uma tarefa.",
+  repetidas: "O gráfico aparece quando uma tarefa que se repete for concluída.",
 };
 
 /**
@@ -245,7 +245,7 @@ function trend(rep) {
     atrasadas: rep.dueOn ? { kind: "linha", title: "Atrasados ao longo do tempo", sinal: a.sinal, frase: a.frase, serie: a.serie, ainda: a.pronto ? "" : STILL.linha } : null,
     semanas: { kind: "colunas", title: "Criados × concluídos por semana", sinal: w.sinal, frase: w.frase, serie: w.serie, ainda: w.pronto ? "" : STILL.semanas, foot: "Criados conta também os repetidos que voltaram." },
     idades: bands.length
-      ? { title: "Idade dos itens pendentes", rows: bands, max: Math.max(...bands.map((f) => f.n)), total: d.total, pct: true, split: false, unit: ["faixa", "faixas"], sinal: d.sinal, frase: d.frase, foot: d.desde ? `Desde ${short(d.desde.dia)}: ${d.desde.n} já estavam nas listas quando o ResolvIA começou a contar.` : "" }
+      ? { title: "Há quanto tempo estão pendentes", rows: bands, max: Math.max(...bands.map((f) => f.n)), total: d.total, pct: true, split: false, unit: ["faixa", "faixas"], sinal: d.sinal, frase: d.frase, foot: d.desde ? `Desde ${short(d.desde.dia)}: ${d.desde.n} já estavam nas listas quando o ResolvIA começou a contar.` : "" }
       : null,
     pessoas: p.linhas.length
       ? { title: "Concluídos por pessoa", rows: p.linhas.map((x) => ({ name: x.nome, n: x.n, color: PALETTE[x.cor] || "" })), max: p.linhas[0].n, total: 0, pct: false, split: false, unit: ["pessoa", "pessoas"], lead: "Nas últimas 4 semanas.", none: p.sem, noneLabel: "Sem saber quem" }
@@ -257,7 +257,7 @@ function trend(rep) {
             kind: "duo",
             title: "Repetidos: em dia × atrasados",
             rows: r.linhas.map((x) => ({ name: x.nome, n: x.ok + x.late + x.sem, ok: x.ok, late: x.late, sub: [x.ok ? `${x.ok} em dia` : "", x.late ? plural(x.late, "atrasado", "atrasados") : "", x.sem ? `${x.sem} sem prazo` : ""].filter(Boolean).join(" · ") })),
-            unit: ["item", "itens"],
+            unit: ["tarefa", "tarefas"],
             sinal: r.sinal,
             frase: r.frase,
             foot: "Nos últimos 90 dias.",
@@ -299,7 +299,7 @@ export const inkOf = (hex) => {
 const CHART_IC = {
   "Atrasados ao longo do tempo": "activity",
   "Criados × concluídos por semana": "chart-column",
-  "Idade dos itens pendentes": "hourglass",
+  "Há quanto tempo estão pendentes": "hourglass",
   "Concluídos por pessoa": "users",
   "Repetidos: em dia × atrasados": "repeat",
   "Por lista": "list-todo", "Por prazo": "calendar-clock", "Por cômodo": "door-open", "Por equipamento": "package", "Por bens": "car", "Quem faz": "hard-hat" };
@@ -515,7 +515,7 @@ h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
 /**
  * The page (HTML): a header with the app, what the report is, when and which lists; the choice of the lists and Baixar PDF (not on paper); the
  * counts, the charts and a section per list; at the end, the mark of CorrerIA Code. tema: "claro" | "escuro" (the one of the app; none: the one of
- * the device); cor: the color of the app (#rrggbb). On paper it is always light. itens: false leaves out the part of each list (the Mostrar itens of
+ * the device); cor: the color of the app (#rrggbb). On paper it is always light. itens: false leaves out the part of each list (the Mostrar o que falta of
  * the screen, off by default there): the header, the counts and the charts stay. ordem, ocultos: the Ordem dos cartões of the house (cartoes).
  */
 export function reportHtml(rep, { tema: themeName = null, cor: color = "#ff8a65", parte: part = false, itens: items = true, ordem: order = null, ocultos: hiddenItems = null } = {}) {

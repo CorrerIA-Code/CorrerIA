@@ -15,9 +15,9 @@ A aba **Tarefas** mostra os pendentes de todas as listas que aparecem; as oculta
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/selecionar.webp" width="260" alt="Selecionar"></p>
 
-Segure um item ou toque em **Selecionar**, ao lado da contagem. Toque nos outros que vão junto, ou em **Todos**, que pega os que estão à vista. O **×**, o Voltar do celular e sair da tela desfazem a seleção.
+Segure uma tarefa ou toque em **Selecionar**, ao lado da contagem. Toque nas outras que vão junto, ou em **Todos**, que pega as que estão à vista. O **×**, o Voltar do celular e sair da tela desfazem a seleção.
 
-- **Mover** (dentro de uma lista): cada item vai com o prazo, a repetição, os pontos, os cômodos, os equipamentos, quem faz e os anexos.
+- **Mover** (dentro de uma lista): cada tarefa vai com o prazo, a repetição, os pontos, os cômodos, os equipamentos, quem faz e os anexos.
 - **Alterar**: abre uma janela com **Prazo**, **Horário**, **Cômodo**, **Equipamento**, **Quem faz** e **Lista**, cada um começando em **Manter**. Só muda o que você escolher.
 - **Apagar**: apaga os marcados das listas que apagam, depois de perguntar. O **Desfazer** põe de volta cada um com tudo o que tinha.
 - **Dividir**: veja **Dividir as tarefas**.
@@ -35,6 +35,6 @@ Ligue **Dividir as tarefas** em **Mais › Configurações › Opções › Quem
 - **Toque numa tarefa** para passar para outra pessoa ou para dizer que alguém não faz aquilo, como o vidro para uma criança pequena. O ResolvIA lembra e não dá mais essa tarefa para ela. O mesmo botão tira.
 - **Avisar no celular**: cada pessoa recebe a sua parte, no celular ligado a ela no Home Assistant (**Configurações > Pessoas**).
 
-Nada vale antes do **Dividir**, e o **Desfazer** volta tudo. A tarefa ganha a etiqueta com o nome da pessoa, e o **De quem é** aparece no Editar item, nos **Filtros** e no **Agrupar por**. O aviso do que vence hoje dessa tarefa vai só para ela. A tarefa que se repete volta sem ninguém, pronta para outra divisão.
+Nada vale antes do **Dividir**, e o **Desfazer** volta tudo. A tarefa ganha a etiqueta com o nome da pessoa, e o **De quem é** aparece no Editar tarefa, nos **Filtros** e no **Agrupar por**. O aviso do que vence hoje dessa tarefa vai só para ela. A tarefa que se repete volta sem ninguém, pronta para outra divisão.
 
 Pelo CorrerIA, peça «divide a faxina entre a Ana e o Beto»: ele mostra a proposta antes de gravar.

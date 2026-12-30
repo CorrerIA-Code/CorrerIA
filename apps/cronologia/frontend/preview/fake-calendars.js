@@ -296,7 +296,7 @@ export function createCalendars() {
     aiEvents({ photos, text }) {
       const day = (n) => ymd(new Date(dayAt(n)));
       if (photos) return [{ title: "Oftalmologista", date: day(nextWeekday(2)), start: "14:30", end: "", end_date: "", location: "Clínica Visão, Av. Brasil 1200", notes: "Chegar 15 min antes", repeat: "" }];
-      const title = ((text || "").split("\n")[0] || "Evento").replace(/^\[[^\]]*\]\s*[^:]+:\s*/, "").slice(0, 60) || "Evento";
+      const title = ((text || "").split("\n")[0] || "Compromisso").replace(/^\[[^\]]*\]\s*[^:]+:\s*/, "").slice(0, 60) || "Compromisso";
       return [
         { title, date: day(nextWeekday(4)), start: "15:00", end: "16:00", end_date: "", location: "", notes: "", repeat: "" },
         { title: "Levar documentos", date: day(nextWeekday(4)), start: "", end: "", end_date: "", location: "", notes: "", repeat: "" },

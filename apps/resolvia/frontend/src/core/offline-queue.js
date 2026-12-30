@@ -11,7 +11,7 @@
 // Mixed into <resolvia-panel>.
 import { html, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { F, has, clip, plural, dueInfo, colorVars, keyOf, isDone, why, withWhy, fromNet, number, FAILED_MSG } from "../helpers/util.js";
+import { F, has, clip, dueInfo, colorVars, keyOf, isDone, why, withWhy, fromNet, number, FAILED_MSG, taskOrItem } from "../helpers/util.js";
 import { stepsOk } from "../components/steps.js";
 
 const icon = (name, cls = "") =>
@@ -305,7 +305,7 @@ export const QueueMixin = (Base) =>
       const s = { faltou: [] };
       const me = this._withAccount(s);
       if (!e.posto) {
-        if (!has(l.features, F.CREATE)) return this._refused(e, "Esta lista não aceita itens novos.");
+        if (!has(l.features, F.CREATE)) return this._refused(e, taskOrItem(l, "Esta lista não aceita tarefas novas.", "Esta lista não aceita itens novos."));
         const t = { tentou: e.tentou, pedido: e.pedido, guarda: () => this._changeInQueue(e.id, { tentou: t.tentou, pedido: t.pedido }) };
         if (!(await me._put(t, l, e.novo))) return this._didNotGo(e, s);
         this._changeInQueue(e.id, { posto: true }); // o item já está na lista: a próxima vez manda só o que faltar
@@ -381,8 +381,8 @@ export const QueueMixin = (Base) =>
 
     /** Um aviso só para tudo o que foi e o que não foi. */
     _queueSays(were, refusedItems) {
-      const wasDone = were.length > 1 ? `${plural(were.length, "item enviado", "itens enviados")}` : were[0] || "";
-      const no = !refusedItems.length ? "" : refusedItems.length > 1 ? `Não deu para mandar ${refusedItems.length} itens. O motivo está no Agora.` : `Não deu para mandar “${clip(refusedItems[0].nome, 28)}”. ${refusedItems[0].erro}`;
+      const wasDone = were.length > 1 ? `${were.length} enviados` : were[0] || "";
+      const no = !refusedItems.length ? "" : refusedItems.length > 1 ? `Não deu para mandar ${refusedItems.length}: o motivo está no Agora.` : `Não deu para mandar “${clip(refusedItems[0].nome, 28)}”. ${refusedItems[0].erro}`;
       const text = [wasDone && no ? `${wasDone}.` : wasDone, no].filter(Boolean).join(" ");
       if (text) this._showToast(text);
     }
@@ -420,7 +420,7 @@ export const QueueMixin = (Base) =>
       if (this._mandandoId === e.id) return;
       this._haptic("light");
       this._leaveQueue(e.id);
-      if (e.tipo === "novo") return this._showToast("Item apagado", { label: "Desfazer", run: () => this._enqueue(e) });
+      if (e.tipo === "novo") return this._showToast(taskOrItem(this._list(e.lista), "Tarefa apagada", "Item apagado"), { label: "Desfazer", run: () => this._enqueue(e) });
       if (!e.erro) this._patchItem(e.lista, e.key, { status: e.era });
     }
 

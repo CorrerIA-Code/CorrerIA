@@ -72,23 +72,23 @@ def screen(b, w, h, theme_name):
     ws({"type": "resolvia/prefs/set_app", "prefs": {"repeat_on": True, "points_on": True, "rooms_on": True}})
     pg.reload(); a.locator(".page-title").first.wait_for(); pg.wait_for_timeout(900)
 
-    # ---- Novo item: o Item, a Lista e o Prazo, sem rolar; o resto em Mais detalhes
+    # ---- Nova tarefa: a Tarefa, a Lista e o Prazo, sem rolar; o resto em Mais detalhes
     opens()
     fields = lambda: [t.split("\n")[0].strip() for t in sheet.locator(".flabel:visible").all_inner_texts()]
-    check(fields() == ["Item", "Lista", "Prazo"], f"{tag}: o Novo item abre com o Item, a Lista e o Prazo ({fields()})")
+    check(fields() == ["Tarefa", "Lista", "Prazo"], f"{tag}: a Nova tarefa abre com a Tarefa, a Lista e o Prazo ({fields()})")
     line = sheet.locator(".det-linha")
     check(line.count() == 1 and line.get_attribute("aria-expanded") == "false" and line.inner_text().strip() == "Mais detalhes", f"{tag}: Mais detalhes, fechado")
     sides = sheet.evaluate("(s) => ['.flabel[aria-expanded]', '.det-linha'].map((q) => { const r = s.querySelector(q).getBoundingClientRect(), i = s.querySelector(q + ' .lbl-ic').getBoundingClientRect(); return [Math.round(i.left), Math.round(r.right)]; })")
     check(sides[0] == sides[1], f"{tag}: Mais detalhes alinhado com os outros campos ({sides})")
     x = a.evaluate(PE)
-    check(correct_foot(x), f"{tag}: o pé do Novo item no fim da janela ({x})")
-    if h >= 700: check(x["rola"] <= 0, f"{tag}: o Novo item cabe na tela, sem rolar ({x['rola']})")
+    check(correct_foot(x), f"{tag}: o pé da Nova tarefa no fim da janela ({x})")
+    if h >= 700: check(x["rola"] <= 0, f"{tag}: a Nova tarefa cabe na tela, sem rolar ({x['rola']})")
     v = a.evaluate(GAP)
     check(v == 8, f"{tag}: fechado, 8 px da linha de 40 px até os botões, 19 do texto dela ({v})")
     photo("novo")
     line.click(); pg.wait_for_timeout(300)
     inside = fields()
-    check(inside[:3] == ["Item", "Lista", "Prazo"] and "Repete" in inside and "Observações" in inside and "Anexos" in inside, f"{tag}: aberto, os outros campos ({inside})")
+    check(inside[:3] == ["Tarefa", "Lista", "Prazo"] and "Repete" in inside and "Observações" in inside and "Anexos" in inside, f"{tag}: aberto, os outros campos ({inside})")
     pg.wait_for_timeout(200)
     x = a.evaluate(PE)
     check(correct_foot(x) and x["rola"] > 100, f"{tag}: com tudo aberto a janela rola e os botões continuam à vista ({x})")

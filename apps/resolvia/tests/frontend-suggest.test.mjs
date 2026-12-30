@@ -433,7 +433,7 @@ describe("suggest: the page", () => {
     fire(facts, "Para hoje Nada para hoje", "keydown", { key: "Enter" });
     assert.equal(p.went, undefined);
     p._app_.due_off = true;
-    assert.equal(text(p._renderHomeFacts(p._visible())), "Resumo Mais cheia casa 1 pendente Concluídos 2 itens");
+    assert.equal(text(p._renderHomeFacts(p._visible())), "Resumo Mais cheia casa 1 pendente Concluídos 2 tarefas");
   });
   it("2.60.0: nowOrder: every card, without repeats or unknowns; one missing goes after the one before it by default", () => {
     assert.deepEqual(nowOrder(null), NOW_CARDS);

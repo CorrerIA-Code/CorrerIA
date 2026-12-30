@@ -11,14 +11,14 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Only these event fields go to Home Assistant. */
 export function cleanEvent(ev) {
-  if (!ev || typeof ev !== "object") throw invalid("Evento inválido");
+  if (!ev || typeof ev !== "object") throw invalid("Compromisso inválido");
   const out = {};
   for (const k of EVENT_KEYS) {
     if (ev[k] == null || ev[k] === "") continue;
     if (typeof ev[k] !== "string") throw invalid(`${k} inválido`);
     out[k] = ev[k].slice(0, k === "description" ? 8000 : 500);
   }
-  if (!out.summary || !out.start || !out.end) throw invalid("O evento precisa de título, início e fim");
+  if (!out.summary || !out.start || !out.end) throw invalid("O compromisso precisa de título, início e fim");
   return out;
 }
 

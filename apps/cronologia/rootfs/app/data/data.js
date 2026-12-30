@@ -79,13 +79,13 @@ export function backupZip(data, calendars, version, range, attachments = [], out
       `Backup do CronologIA ${version} criado em ${dateTime(Date.now())}.\n` +
       "cronologia.json tem os dados do CronologIA: nome e cor das agendas, preferências, pessoas e avisos, o placar das\n" +
       "Recompensas, as marcações de Tomei, Paguei e Feito, e os remédios, rotinas, contas e manutenções.\n" +
-      `A pasta calendarios tem os eventos de cada calendário (${range}) em .ics, que abrem no Google Agenda,\n` +
+      `A pasta calendarios tem os compromissos de cada calendário (${range}) em .ics, que abrem no Google Agenda,\n` +
       "no Outlook e no iPhone; eventos.csv e pontos.csv abrem no Excel.\n" +
       (attachments.length ? "A pasta anexos tem os arquivos anexados às contas, às manutenções e aos remédios.\n" : "") +
       (outside.length ? `Sem resposta na hora do backup, e por isso fora dele: ${outside.join(", ")}.\n` : "") +
       "Para restaurar: em Mais › Configurações › Dados › Importar, toque em Escolher arquivo e abra este .zip. Os remédios,\n" +
       "rotinas, contas e manutenções que faltarem voltam aos calendários.\n" +
-      "Para trazer os outros eventos: no mesmo lugar, toque em Escolher .ics, um calendário de cada vez. O que já está no\n" +
+      "Para trazer os outros compromissos: no mesmo lugar, toque em Escolher .ics, um calendário de cada vez. O que já está no\n" +
       "calendário não entra de novo.\n",
   });
   // Os Anexos (anexos/indice.json e os arquivos), que voltam no Importar e no Restaurar

@@ -168,7 +168,7 @@ describe("o item novo, sem conexão", () => {
     p.rede = true;
     await p.manda();
     assert.deepEqual(names(p.casa, ALEXA), ["Pão", "Leite"]);
-    assert.equal(p.toasts.at(-1), "2 itens enviados");
+    assert.equal(p.toasts.at(-1), "2 enviados");
   });
 
   it("a conexão caiu no meio: a resposta que se perdeu não põe em dobro", async () => {
@@ -244,7 +244,7 @@ describe("o item novo, sem conexão", () => {
     p.rede = true;
     p.recusa = (t) => (t === "add_item" ? new Error("A lista está cheia.") : null);
     await p.manda();
-    assert.equal(p.toasts.at(-1), "Não deu para mandar 2 itens. O motivo está no Agora.");
+    assert.equal(p.toasts.at(-1), "Não deu para mandar 2: o motivo está no Agora.");
   });
 
   it("o X tira, com o Desfazer; o toque abre a janela com tudo, e o que foi mudado vai no lugar", async () => {
@@ -252,7 +252,7 @@ describe("o item novo, sem conexão", () => {
     p.rede = false;
     await p.notesDown("Comprar gás", { date: "2026-12-30", time: null, points: 10, rmodo: "ano", rdia: 30, rmes: 12 });
     click(p._renderQueue(), "Apagar Comprar gás");
-    assert.deepEqual([inLine(), p.toasts.at(-1)], [[], "Item apagado"]);
+    assert.deepEqual([inLine(), p.toasts.at(-1)], [[], "Tarefa apagada"]);
     p.undos.at(-1).run();
     assert.equal(inLine().length, 1);
     fire(p._renderQueue(), "Comprar gás");
@@ -324,7 +324,7 @@ describe("marcar, sem conexão", () => {
     p.recusa = null;
     await p.manda();
     assert.deepEqual(p.casa.itens[HOME].map((i) => i.status), ["completed", "completed"]);
-    assert.equal(p.toasts.at(-1), "2 itens enviados");
+    assert.equal(p.toasts.at(-1), "2 enviados");
     // caiu depois de mandar o da fila: a próxima vez dá os pontos, sem mandar a marca de novo
     p.rede = false;
     p.casa.itens[HOME][0].status = "needs_action";

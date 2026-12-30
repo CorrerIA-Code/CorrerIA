@@ -96,7 +96,7 @@ describe("1.221.0: outra pessoa mudou com a janela aberta", () => {
     const { app, avisos: notices, feito: done } = await open(QUERY);
     app._setForm({ title: "Consulta às 15h" });
     await app._saveForm();
-    assert.deepEqual([done.map((f) => f[0]), notices.at(-1), app._sheet], [["updateEvent"], "Evento salvo", null]);
+    assert.deepEqual([done.map((f) => f[0]), notices.at(-1), app._sheet], [["updateEvent"], "Compromisso salvo", null]);
   });
 
   it("mudou: diz o que, e nada é salvo; a seta volta com o que foi escrito; Salvar o meu salva por cima", async () => {
@@ -105,7 +105,7 @@ describe("1.221.0: outra pessoa mudou com a janela aberta", () => {
     another({ summary: "Consulta da Ana (Beto leva)", description: "Levar o exame e o cartão" });
     await app._saveForm();
     assert.deepEqual([app._sheet, done], ["mudou", []]);
-    assert.match(screen(), /Este evento mudou .*Outra pessoa mudou o nome e as observações com a sua janela aberta\. .*Ver o novo Abre como está agora\. O que você escreveu se perde\. .*Salvar o meu Vale o que está na sua janela\./);
+    assert.match(screen(), /Este compromisso mudou .*Outra pessoa mudou o nome e as observações com a sua janela aberta\. .*Ver o novo Abre como está agora\. O que você escreveu se perde\. .*Salvar o meu Vale o que está na sua janela\./);
     history.state = { ...history.state, rvSub: true };
     app._requestClose();
     assert.deepEqual([app._sheet, app._form.title, app._form.saving, app._hasChanged()], ["form", "Consulta às 15h", false, true]);
@@ -113,7 +113,7 @@ describe("1.221.0: outra pessoa mudou com a janela aberta", () => {
     assert.equal(app._sheet, "mudou", "e pergunta de novo");
     click(app._renderChanged(), /Salvar o meu/);
     for (let i = 0; i < 100 && app._sheet; i++) await waits(10);
-    assert.deepEqual([done.map((f) => [f[0], f[3].summary]), notices.at(-1)], [[["updateEvent", "Consulta às 15h"]], "Evento salvo"]);
+    assert.deepEqual([done.map((f) => [f[0], f[3].summary]), notices.at(-1)], [[["updateEvent", "Consulta às 15h"]], "Compromisso salvo"]);
     assert.ok((await now()).some((e) => e.summary === "Consulta às 15h"));
   });
 
@@ -153,10 +153,10 @@ describe("1.221.0: outra pessoa mudou com a janela aberta", () => {
     app._setForm({ title: "Consulta às 16h" });
     model.remove(HOME, { uid: raw.uid });
     await app._saveForm();
-    assert.match(screen(), /Este evento saiu do calendário .*Outra pessoa apagou ou mudou de calendário com a sua janela aberta\. .*Ver o dia .*Adicionar de novo Cria com o que está na sua janela\./);
+    assert.match(screen(), /Este compromisso saiu do calendário .*Outra pessoa apagou ou mudou de calendário com a sua janela aberta\. .*Ver o dia .*Adicionar de novo Cria com o que está na sua janela\./);
     click(app._renderChanged(), /Adicionar de novo/);
     for (let i = 0; i < 100 && app._sheet; i++) await waits(10);
-    assert.deepEqual([done.map((f) => [f[0], f[2].summary, f[2].start]), notices.at(-1)], [[["createEvent", "Consulta às 16h", day(3)]], "Evento criado em Casa"]);
+    assert.deepEqual([done.map((f) => [f[0], f[2].summary, f[2].start]), notices.at(-1)], [[["createEvent", "Consulta às 16h", day(3)]], "Compromisso criado em Casa"]);
     const other = await open(QUERY);
     other.model.remove(HOME, { uid: other.raw.uid });
     await other.app._saveForm();
@@ -191,7 +191,7 @@ describe("1.221.0: outra pessoa mudou com a janela aberta", () => {
     app.api.listEvents = async () => { throw new Error("O Home Assistant não respondeu."); };
     app._setForm({ title: "Consulta às 15h" });
     await app._saveForm();
-    assert.deepEqual([done.length, notices.at(-1)], [1, "Evento salvo"]);
+    assert.deepEqual([done.length, notices.at(-1)], [1, "Compromisso salvo"]);
     // um que nunca responde: não segura quem está salvando
     const slow = await open(QUERY);
     slow.app.api.listEvents = () => new Promise(() => {});
@@ -227,10 +227,10 @@ describe("1.221.0: o mesmo compromisso com outro uid (o Google não edita: cada 
     app._setForm({ title: "Consulta da Ana às 15h" });
     redoes({ summary: "Consulta da Ana (Beto leva)" });
     await app._saveForm();
-    assert.match(screen(), /Este evento mudou /);
+    assert.match(screen(), /Este compromisso mudou /);
     assert.ok(screen().includes(`Outra pessoa mudou o nome com a sua janela aberta. Agora é “Consulta da Ana (Beto leva)”, ${isShort(3)}.`));
     await chooses(/Salvar o meu/);
-    assert.deepEqual([await names(/Consulta/), notices.at(-1)], [[["Consulta da Ana às 15h", day(3)]], "Evento salvo"]);
+    assert.deepEqual([await names(/Consulta/), notices.at(-1)], [[["Consulta da Ana às 15h", day(3)]], "Compromisso salvo"]);
   });
 
   it("uma rotina feita pelo outro, que foi para daqui a 9 dias: mudou; Ver o novo abre a de agora; Salvar o meu deixa uma só", async () => {
@@ -270,7 +270,7 @@ describe("1.221.0: o mesmo compromisso com outro uid (o Google não edita: cada 
       assert.match(notices.at(-1), /Não consegui salvar/);
       await app._saveForm();
       assert.deepEqual([app._sheet, await names(name)], [null, [[change.title, day(3)]]]);
-      assert.match(notices.at(-1), /^(Evento salvo|Rotina salva)$/);
+      assert.match(notices.at(-1), /^(Compromisso salvo|Rotina salva)$/);
     });
 
   it("1.222.0: a mudança desta janela que ficou sem resposta: o Salvar de novo é por cima dela, sem perguntar", async () => {
@@ -284,7 +284,7 @@ describe("1.221.0: o mesmo compromisso com outro uid (o Google não edita: cada 
       app.api.updateEvent = updateEvent;
       app._setForm({ title: "Consulta às 15h30" });
       await app._saveForm();
-      assert.deepEqual([app._sheet, notices.at(-1)], [null, "Evento salvo"]);
+      assert.deepEqual([app._sheet, notices.at(-1)], [null, "Compromisso salvo"]);
       const la = [HOME, "calendar.pessoal"].flatMap((c) => model.calendars[c].events.filter((e) => /^Consulta (às|da Ana)/.test(e.summary)).map((e) => [c, e.summary]));
       assert.deepEqual(la, [[cal, "Consulta às 15h30"]]);
     }
@@ -318,7 +318,7 @@ describe("1.221.0: o mesmo compromisso com outro uid (o Google não edita: cada 
     app._setForm({ title: "Pilates da Ana" });
     model.update(HOME, { uid: raw.uid, recurrence_id: raw.recurrence_id, event: { summary: "Pilates (sala 2)", start: raw.start, end: raw.end } });
     await app._saveForm();
-    assert.match(screen(), /Este evento mudou Outra pessoa mudou o nome com a sua janela aberta\. Ver o novo/);
+    assert.match(screen(), /Este compromisso mudou Outra pessoa mudou o nome com a sua janela aberta\. Ver o novo/);
     await chooses(/Salvar o meu/);
     assert.equal(app._sheet, "scope");
     await app._applyScope("one");
@@ -334,13 +334,13 @@ describe("1.221.0: o mesmo compromisso com outro uid (o Google não edita: cada 
     model.update(HOME, { uid: raw.uid, recurrence_id: raw.recurrence_id, recurrence_range: "THISANDFUTURE", event: { summary: "Pilates", start: `${day(9)}T10:00:00`, end: `${day(9)}T11:00:00`, rrule: "FREQ=WEEKLY" } });
     model.calendars[HOME].events.at(-1).uid = series.uid;
     await app._saveForm();
-    assert.match(screen(), /Este evento mudou Outra pessoa mudou o horário com a sua janela aberta\. Ver o novo/);
+    assert.match(screen(), /Este compromisso mudou Outra pessoa mudou o horário com a sua janela aberta\. Ver o novo/);
     await chooses(/Salvar o meu/);
     assert.deepEqual([app._sheet, app._form.uid, app._form.rid === raw.recurrence_id, done], ["scope", raw.uid, false, []]);
   });
 
   for (const [que, ev, title, created] of [
-    ["um evento", PILATES, "Pilates da Ana", "Evento criado em Casa"],
+    ["um evento", PILATES, "Pilates da Ana", "Compromisso criado em Casa"],
     ["uma rotina", { ...PILATES, summary: "Varrer a varanda", description: "#rotina\nQuem faz: Ana" }, "Varrer a varanda e a área", "Rotina criada em Casa"],
     ["uma conta", { summary: "Mensalidade da natação", start: day(2), end: day(3), rrule: "FREQ=WEEKLY", description: "#conta\nValor: R$ 90,00" }, "Natação", "Conta criada em Casa"],
   ])

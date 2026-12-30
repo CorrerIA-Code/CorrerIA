@@ -1,4 +1,4 @@
-# Os passos dentro da tarefa, com o navegador, no celular (390 e 320 px) e no computador: o campo no Novo item e no Editar item, a etiqueta da lista
+# Os passos dentro da tarefa, com o navegador, no celular (390 e 320 px) e no computador: o campo na Nova tarefa e no Editar tarefa, a etiqueta da lista
 # e a janela Passos.
 import json, os, shutil, subprocess, time, urllib.request
 from datetime import datetime, timedelta
@@ -97,8 +97,8 @@ def screen(b, w, h, theme_name):
       return {baixo: Math.min(...p.map((x) => x.height)) >= 50, sai: p.some((x) => x.right > q.right), botoes: b.map((x) => Math.round(x.height)), junto: Math.round(b[0].top - b[1].top), vao: b[0].top - l.bottom >= 14, corta: [...s.querySelectorAll('.btn')].some((x) => x.scrollWidth > x.clientWidth)}; }""")
     check(r == {"baixo": True, "sai": False, "botoes": [50, 50], "junto": 0, "vao": True, "corta": False}, f"{tag}: linhas de 50 px ou mais, os dois botões lado a lado ({r})")
     photo("passos")
-    sheet.locator(".btn", has_text="Editar item").click(); pg.wait_for_timeout(500)
-    check(sheet.locator("h3").inner_text() == "Editar item" and rows.count() == 4 and field.locator(".check.on").count() == 2, f"{tag}: o Editar item mostra os mesmos passos, com as marcas")
+    sheet.locator(".btn", has_text="Editar tarefa").click(); pg.wait_for_timeout(500)
+    check(sheet.locator("h3").inner_text() == "Editar tarefa" and rows.count() == 4 and field.locator(".check.on").count() == 2, f"{tag}: o Editar tarefa mostra os mesmos passos, com as marcas")
     pies = field.evaluate("""(c) => [...c.querySelectorAll('.imp-row')].map((l) => { const m = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
       const v = [...l.children].map(m); return Math.max(...v) - Math.min(...v); }).filter((d) => d > 1)""")
     check(pies == [], f"{tag}: o círculo, o texto e o X na mesma altura ({pies})")

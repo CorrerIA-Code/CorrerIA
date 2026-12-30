@@ -132,7 +132,7 @@ export const CalendarScreen = (Base) => class extends Base {
             const colors = [...new Set(list.map((e) => this._colorOfEvent(e).fill))].slice(0, 4);
             const st = this._dayState(list, d, now);
             const hol = holiday(d);
-            return html`<button class="cell ${out ? "out" : ""} ${sameDay(d, now) ? "today" : ""} ${sameDay(d, cur) ? "sel" : ""} ${this._awayDay(d) ? "away" : ""} ${hol ? "fer" : ""} ${st}" title=${hol || nothing} aria-pressed=${sameDay(d, cur) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => (this._cursor = d)} aria-label="${dayName(d, now)}${hol ? `, feriado: ${hol}` : ""}${this._awayDay(d) ? " (férias)" : ""}: ${plural(list.length, "evento", "eventos")}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
+            return html`<button class="cell ${out ? "out" : ""} ${sameDay(d, now) ? "today" : ""} ${sameDay(d, cur) ? "sel" : ""} ${this._awayDay(d) ? "away" : ""} ${hol ? "fer" : ""} ${st}" title=${hol || nothing} aria-pressed=${sameDay(d, cur) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => (this._cursor = d)} aria-label="${dayName(d, now)}${hol ? `, feriado: ${hol}` : ""}${this._awayDay(d) ? " (férias)" : ""}: ${plural(list.length, "compromisso", "compromissos")}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
               <span class="num">${d.getDate()}</span>
               <span class="dots">${colors.map((c) => html`<i style="background:${c}"></i>`)}${list.length > 4 ? html`<b>+</b>` : nothing}</span>
             </button>`;
@@ -145,7 +145,7 @@ export const CalendarScreen = (Base) => class extends Base {
         <div class="day-title ${sameDay(cur, now) ? "today" : ""}">
           <span class="dh-cal" aria-hidden="true"><small>${WEEKDAYS_SHORT[cur.getDay()].slice(0, 3)}</small><b>${cur.getDate()}</b></span>
           <span class="dt-label">${dayLabel(cur, now)}</span>
-          <button class="text-btn" @click=${() => this._openForm({ date: cur })}>${icon("plus")}Evento</button>
+          <button class="text-btn" @click=${() => this._openForm({ date: cur })}>${icon("plus")}Compromisso</button>
         </div>
         ${this._holidayRow(cur)}
         ${dayEvents.length ? html`<div class="mes-linhas" data-resultados>${this._renderDayRows(dayEvents, cur, { grupos: true })}</div>` : dayAll.length ? nothing : html`<p class="empty-line">${this._store.loading(gridStart, gridEnd) ? "Carregando…" : "Nada marcado."}</p>`}
@@ -276,10 +276,10 @@ export const CalendarScreen = (Base) => class extends Base {
     return html`
       <label class="search-box">
         ${icon("search")}
-        <input type="search" data-q="buscar" placeholder="Procurar" .value=${this._query} @input=${(e) => (this._query = e.target.value)} enterkeyhint="search" aria-label="Procurar em todos os eventos" /><kbd aria-hidden="true">/</kbd>
+        <input type="search" data-q="buscar" placeholder="Procurar" .value=${this._query} @input=${(e) => (this._query = e.target.value)} enterkeyhint="search" aria-label="Procurar em todos os compromissos" /><kbd aria-hidden="true">/</kbd>
         ${this._query ? html`<button class="icon-btn" @click=${() => (this._query = "")} aria-label="Limpar a busca">${icon("x")}</button>` : nothing}
       </label>
-      ${needle ? html`<p class="page-sub" style="margin-top:0">${loading ? "Buscando…" : plural(events.length, "evento encontrado", "eventos encontrados")} · ${SEARCH_LIST}</p>` : nothing}
+      ${needle ? html`<p class="page-sub" style="margin-top:0">${loading ? "Buscando…" : plural(events.length, "compromisso encontrado", "compromissos encontrados")} · ${SEARCH_LIST}</p>` : nothing}
       ${byDay.length
         ? html`<div class="panel agenda lista" data-resultados>
             ${byDay.map(({ d, list }) => html`<div class="ag-dia">${this._dayHead(d, list.length, () => this._openDay(d, "dia"))}${this._renderDayRows(list, d)}</div>`)}
@@ -288,7 +288,7 @@ export const CalendarScreen = (Base) => class extends Base {
           ? loading
             ? nothing
             : this._searchNothing("", "", () => (this._query = ""))
-          : html`<div class="panel"><div class="empty"><div class="em-icon">${icon("calendar-check")}</div><h3>${loading ? "Carregando…" : "Nada marcado"}</h3><p>Nenhum evento nos próximos 30 dias.</p></div></div>`}
+          : html`<div class="panel"><div class="empty"><div class="em-icon">${icon("calendar-check")}</div><h3>${loading ? "Carregando…" : "Nada marcado"}</h3><p>Nenhum compromisso nos próximos 30 dias.</p></div></div>`}
     `;
   }
 };

@@ -1,5 +1,5 @@
 """One height, the same in every app of the family (50 px): the buttons, the fields, the boxes of choice and the choices
-in buttons (the tabs of Configurações, Tema, the Prazo) in the four tabs of Configurações and in the Novo item, on the
+in buttons (the tabs of Configurações, Tema, the Prazo) in the four tabs of Configurações and in the Nova tarefa, on the
 phone (390 and 320 px) and on the computer. Out of it: the buttons with only an icon, the rows of
 the lists, the switches and the colors. On the preview (no server), with its invented house."""
 import os as _os
@@ -41,7 +41,7 @@ async def main():
         b = await p.chromium.launch()
         for w, h in ((390, 844), (320, 700), (1280, 860)):
             pg = await b.new_page(viewport={"width": w, "height": h})
-            await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # O Novo item com o Mais detalhes aberto
+            await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
             pg.set_default_timeout(8000)
             await pg.goto(URL)
             await pg.wait_for_timeout(1200)
@@ -57,7 +57,7 @@ async def main():
             await pg.screenshot(path=f"{SP}/shots/rv_heights-{w}.png")
             await pg.locator(".tab.fab, .top-acts .btn.nova").locator("visible=true").first.click()  # o + ou, no computador, o Adicionar
             await pg.wait_for_timeout(600)
-            await off(pg, f"{w} px › Novo item")
+            await off(pg, f"{w} px › Nova tarefa")
             await pg.close()
         await b.close()
     print(f"\n{passed} passed, {len(failed)} failed")

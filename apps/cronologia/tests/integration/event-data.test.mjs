@@ -175,7 +175,7 @@ describe("um item mudado depois do backup, num calendário que não edita (o Goo
     assert.equal(outlet in checks, false);
     // dois toques: o segundo acha o primeiro
     assert.deepEqual([(await c.call("cronologia/data/bring", { events: [{ entity_id: p.entity_id, name: p.name, events: [p.serie] }] })).haviam, await hourList()], [1, ["08:00", "09:00"]]);
-    await assert.rejects(c.call("cronologia/data/bring", { events: [{ entity_id: "light.sala", events: [p.serie] }] }), { code: "invalid_format", message: "Evento inválido" });
+    await assert.rejects(c.call("cronologia/data/bring", { events: [{ entity_id: "light.sala", events: [p.serie] }] }), { code: "invalid_format", message: "Compromisso inválido" });
   });
   it("um backup de meses atrás, com o que já passou de um ano: nada volta em dobro", async () => {
     const loose = [["Conta de luz", -390, "#conta\nValor: R$ 210,00"], ["Conta de luz", -370, "#conta\nValor: R$ 198,40"], ["Limpar a caixa d'água", -1300, "#rotina\nQuem faz: Beto"]];

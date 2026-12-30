@@ -35,7 +35,7 @@ ONLY_THE_FIELDS = "\n\nResponda só com um objeto JSON com os campos {}, sem nad
 EMAILS_LOCK = threading.Lock()  # um Pôr ou um Tirar de cada vez
 WHERE_TO_PUT = {"contas": ("gerencia", "GerencIA", "nas contas", "das contas"), "calendario": ("cronologia", "CronologIA", "no calendário", "do calendário"),
             "agenda": ("cronologia", "CronologIA", "na agenda", "da agenda")}
-GONE_RE = re.compile(r"^(?:Não encontrei o lançamento|Evento não encontrado)\b")  # o que cada app diz do que já apagaram lá
+GONE_RE = re.compile(r"^(?:Não encontrei o lançamento|(?:Compromisso|Evento) não encontrado)\b")  # o que cada app diz do que já apagaram lá («Evento», o CronologIA até a 1.282.1)
 EMAIL_ACTIONS = {"por_nas_contas": ("contas", True), "tirar_das_contas": ("contas", False), "por_no_calendario": ("calendario", True),
                "tirar_do_calendario": ("calendario", False), "por_na_agenda": ("agenda", True), "tirar_da_agenda": ("agenda", False)}
 NO_EMAIL = "Esse e-mail não está mais guardado aqui. Ele continua no Gmail."

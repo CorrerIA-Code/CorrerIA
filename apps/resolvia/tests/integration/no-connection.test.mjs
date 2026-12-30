@@ -1,6 +1,6 @@
 // A janela só fecha depois do sim do servidor. Sem conexão (ou com o Home Assistant fora), ela fica aberta com tudo o que a pessoa escreveu e o
 // motivo; outro toque tenta de novo, sem pôr em dobro o que já entrou. Vale para o Adicionar, o Adicionar e abrir outro, o Salvar, o Mover, o
-// Revisar itens, o Alterar, a Nova lista e o Personalizar; e para o Apagar e o Desfazer. Com as funções de verdade da tela (save.js) e do
+// Revisar a lista, o Alterar, a Nova lista e o Personalizar; e para o Apagar e o Desfazer. Com as funções de verdade da tela (save.js) e do
 // servidor. Tarefas inventadas.
 import { describe, it, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -219,7 +219,7 @@ describe("2.175.0: o Adicionar espera o sim do servidor (RE-T01)", () => {
     assert.equal(c.recusado, "summary");
     c._setForm({ summary: "Assembleia", target: "todo.avisos" });
     await c._saveItem();
-    assert.equal(c.aviso, "Escolha uma lista que aceite itens novos.");
+    assert.equal(c.aviso, "Escolha uma lista que deixe adicionar.");
     assert.deepEqual(didSend("add_item"), []);
   });
 
@@ -294,7 +294,7 @@ describe("2.175.0: o Salvar, o Mover e o Apagar também", () => {
     c._setForm({ target: GOOGLE });
     c.recusa = falls("remove_item");
     await c._saveItem();
-    assert.equal(c.aviso, `O item já está em Google Tasks, mas não saiu daqui. ${NO_CONNECTION}`);
+    assert.equal(c.aviso, `Já está em Google Tasks, mas não saiu daqui. ${NO_CONNECTION}`);
     await comes(GOOGLE, t);
     c.recusa = null;
     c.pedidos.length = 0;
@@ -316,12 +316,12 @@ describe("2.175.0: o Salvar, o Mover e o Apagar também", () => {
     chooses(a);
     c.recusa = falls("remove_item");
     await c._moveSelected(GOOGLE);
-    assert.equal(c.toasts.at(-1), `O item já está em Google Tasks, mas não saiu daqui. ${NO_CONNECTION}`);
+    assert.equal(c.toasts.at(-1), `Já está em Google Tasks, mas não saiu daqui. ${NO_CONNECTION}`);
     await comes(GOOGLE, a);
     c.recusa = null;
     chooses(a, b);
     await c._moveSelected(GOOGLE);
-    assert.equal(c.toasts.at(-1), "2 itens movidos para Google Tasks");
+    assert.equal(c.toasts.at(-1), "2 tarefas movidas para Google Tasks");
     await comes(GOOGLE, b);
     assert.deepEqual([times(GOOGLE, a), times(GOOGLE, b)], [1, 1]);
     // a lista escolhida não existe mais: nada
@@ -353,7 +353,7 @@ describe("2.175.0: o Salvar, o Mover e o Apagar também", () => {
     const rows = [a, b].map((t) => ({ l: c._list(HOME), i: c.item(HOME, t) }));
     c._sel = { listId: HOME, keys: new Set(rows.map((x) => x.i.uid)) };
     await c._deleteSel(rows);
-    assert.deepEqual([c.toasts.at(-1), c._sel], ["2 itens apagados", null]);
+    assert.deepEqual([c.toasts.at(-1), c._sel], ["2 tarefas apagadas", null]);
     await waitFor(() => !c.item(HOME, a) && !c.item(HOME, b), { what: "saem" });
     c.recusa = falls("add_item", "perdeu", 2);
     await c.undos.at(-1).run();
@@ -379,7 +379,7 @@ describe("2.175.0: as outras janelas que salvam", () => {
     c._openSheet("import", { step: "review", target: HOME, text: "", images: [], items: texts.map((text) => ({ text, on: true })), ...extra });
   };
 
-  it("Revisar itens: os que já entraram saem da revisão, os outros ficam com o que foi escrito; de novo, só eles", async () => {
+  it("Revisar a lista: os que já entraram saem da revisão, os outros ficam com o que foi escrito; de novo, só eles", async () => {
     const ts = [name("Pilhas"), name("Lâmpada"), name("Fita")];
     revise([...ts, " "]);
     c._setForm({ items: c._form.items.map((i, k) => (k === 0 ? { ...i, room: "sala", equip: "tv_1" } : i)) });
@@ -391,13 +391,13 @@ describe("2.175.0: as outras janelas que salvam", () => {
     c.recusa = null;
     await c._importAdd();
     assert.equal(c._sheet, null, c.aviso);
-    assert.equal(c.toasts.at(-1), "2 itens adicionados em Casa");
+    assert.equal(c.toasts.at(-1), "2 tarefas adicionadas em Casa");
     for (const t of ts) await comes(HOME, t);
     assert.deepEqual(ts.map((t) => times(HOME, t)), [1, 1, 1]);
     assert.deepEqual(c._equipIdsOf(HOME, ts[0]), ["tv_1"]);
   });
 
-  it("Revisar itens: em duas listas, o cômodo que não foi é dito; o segundo toque não manda de novo", async () => {
+  it("Revisar a lista: em duas listas, o cômodo que não foi é dito; o segundo toque não manda de novo", async () => {
     const [a, b] = [name("Sabão"), name("Esponja")];
     revise([a, b]);
     c._setForm({ items: c._form.items.map((i, k) => (k ? { ...i, list: GOOGLE } : { ...i, room: "*" })) });
@@ -406,7 +406,7 @@ describe("2.175.0: as outras janelas que salvam", () => {
       return kind === "resolvia/rooms/set" ? refused() : null;
     };
     await c._importAdd();
-    assert.equal(c.toasts.at(-1), "2 itens adicionados, mas faltou salvar o cômodo. Abra o item e salve de novo.");
+    assert.equal(c.toasts.at(-1), "2 tarefas adicionadas, mas faltou salvar o cômodo. Abra e salve de novo.");
     await comes(HOME, a);
     await comes(GOOGLE, b);
     assert.deepEqual([times(HOME, a), times(GOOGLE, b)], [1, 1]);
@@ -414,10 +414,10 @@ describe("2.175.0: as outras janelas que salvam", () => {
     c._setForm({ items: c._form.items.map((i, k) => (k ? { ...i, list: GOOGLE } : i)) });
     c.recusa = null;
     await c._importAdd();
-    assert.equal(c.toasts.at(-1), "2 itens adicionados em 2 listas");
+    assert.equal(c.toasts.at(-1), "2 tarefas adicionadas em 2 listas");
   });
 
-  it("Revisar itens › Adicionar e abrir outro: a janela volta para o começo, limpa; aberta de outra janela, fecha", async () => {
+  it("Revisar a lista › Adicionar e abrir outro: a janela volta para o começo, limpa; aberta de outra janela, fecha", async () => {
     globalThis.history = { state: { rvStep: true, rvOver: true }, go: (k) => (c.voltou = k) };
     try {
       const t = name("Vela");
@@ -445,7 +445,7 @@ describe("2.175.0: as outras janelas que salvam", () => {
     assert.equal(c._form.busy, undefined);
     revise(["Algo"], { target: "todo.sumiu" });
     await c._importAdd();
-    assert.equal(c.aviso, "Escolha uma lista que aceite itens novos.");
+    assert.equal(c.aviso, "Escolha uma lista que deixe adicionar.");
   });
 
   it("Alterar N itens: sem conexão no meio, a janela fica com as escolhas; o outro Aplicar completa", async () => {
@@ -462,14 +462,14 @@ describe("2.175.0: as outras janelas que salvam", () => {
     assert.ok(c._bsel, "a seleção continua");
     c.recusa = null;
     await c._applyBulk();
-    assert.deepEqual([c._sheet, c._bsel, c.toasts.at(-1)], [null, null, "2 itens alterados"]);
+    assert.deepEqual([c._sheet, c._bsel, c.toasts.at(-1)], [null, null, "2 tarefas alteradas"]);
     await waitFor(() => c.item(HOME, b).due === data(2), { what: "o prazo" });
     for (const t of [a, b]) assert.deepEqual([c._rawPoints(HOME, t), c._externalRaw(HOME, t), c._roomIdsOf(HOME, t)], [20, "Beto", ["cozinha"]]);
     // para outra lista, com os pontos e o prazo escolhidos; o que tem equipamento de outro cômodo não muda de cômodo
     await c._setTaskEquip(HOME, a, ["tv_1"]);
     opens({ target: GOOGLE, setPts: true, pts: 5, setDue: true, date: null, setRooms: true, rooms: ["cozinha"] });
     await c._applyBulk();
-    assert.equal(c.toasts.at(-1), "1 de 2 itens alterados: o resto não aceita a mudança");
+    assert.equal(c.toasts.at(-1), "1 de 2 tarefas alteradas: o resto não aceita a mudança");
     for (const t of [a, b]) await comes(GOOGLE, t);
     assert.deepEqual([c._rawPoints(GOOGLE, a), c.item(GOOGLE, a).due], [5, undefined]);
     // o que não saiu daqui não conta; sem nada selecionado, fecha
@@ -480,7 +480,7 @@ describe("2.175.0: as outras janelas que salvam", () => {
     c._openSheet("bulk", { target: GOOGLE });
     c.recusa = falls("remove_item", refused);
     await c._applyBulk();
-    assert.deepEqual([c.toasts.at(-1), c._sel], ["0 de 1 itens alterados: o resto não aceita a mudança", null]);
+    assert.deepEqual([c.toasts.at(-1), c._sel], ["0 de 1 tarefa alterada: o resto não aceita a mudança", null]);
     c.recusa = null;
     c._openSheet("bulk", {});
     await c._applyBulk();
@@ -496,7 +496,7 @@ describe("2.175.0: as outras janelas que salvam", () => {
     try {
       c._openSheet("bulk", { setDue: true, date: data(1), setEquips: true, equips: ["tv_1"] });
       await c._applyBulk();
-      assert.equal(c.toasts.at(-1), "0 de 1 itens alterados: o resto não aceita a mudança");
+      assert.equal(c.toasts.at(-1), "0 de 1 tarefa alterada: o resto não aceita a mudança");
       assert.deepEqual([c._equipIdsOf(HOME, t), c._roomIdsOf(HOME, t)], [["tv_1"], ["sala"]]);
     } finally {
       delete c._bulkRows;
