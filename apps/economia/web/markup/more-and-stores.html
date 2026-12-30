@@ -129,6 +129,7 @@
       <section class="panel" id="lojasSec" aria-labelledby="h-lojas">
         <div class="sec-head"><h2 id="h-lojas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11v9h14v-9"/><path d="M10 20v-5h4v5"/></svg></span>Lojas perto de casa</h2></div>
         <p class="sec-meta">Desmarque as lojas que não quer ver.</p>
+        <p class="hint so-ia so-folhetos" id="flyersNone" hidden></p>
         <p class="hint" id="clubeSemIA" hidden>Ligue a IA para ver o preço de clube.</p>
         <div class="mais-abas lojas-abas" id="lojasAbas" role="tablist" aria-label="Tipo de loja"></div>
         <div id="lojasCats" class="group" data-resultados></div>
@@ -176,13 +177,13 @@
         <ol class="passos">
           <li><b>Lojas perto de casa.</b> Pelo mapa (<a class="site" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> e Google Maps). Sem IA.</li>
           <li><b>Site das lojas sem site.</b> Pela busca do Brave, com a chave em Mais fontes de preço, e, com a IA ligada, pela IA. Uma vez por mês.</li>
-          <li class="so-diretas"><b>Site da loja.</b> Preço direto, quando o site permite (Giassi, Angeloni…). Sem IA.</li>
-          <li class="so-diretas"><b>Busca do site.</b> A página de resultados da busca da loja, como a da Cobasi. Sem IA.</li>
-          <li class="so-diretas"><b>Páginas de produto.</b> Sites que só liberam a página do produto, como o do Bistek. Sem IA.</li>
+          <li class="so-diretas"><b>Site da loja.</b> Preço direto, quando o site permite. Sem IA.</li>
+          <li class="so-diretas"><b>Busca do site.</b> A página de resultados da busca da loja. Sem IA.</li>
+          <li class="so-diretas"><b>Páginas de produto.</b> Sites que só liberam a página do produto. Sem IA.</li>
           <li class="so-diretas"><b>Página de ofertas do site.</b> Lojas que mostram os preços na própria página. Sem IA.</li>
           <li><b>Amazon, Google Shopping e Mercado Livre.</b> Pelo SerpApi, com a chave em Mais fontes de preço. Sem IA.</li>
           <li><b>Shopee e AliExpress.</b> Pela API de afiliados de cada um, com a chave em Mais fontes de preço. Sem IA.</li>
-          <li class="so-ia so-folhetos"><b>Folheto da semana.</b> Kimbino, Portafolhetos, Seus Folhetos e Catálogos Ofertas. A IA lê cada folheto uma vez.</li>
+          <li class="so-ia so-folhetos"><b>Folheto da semana.</b> <span id="flyerNames"></span>. A IA lê cada folheto uma vez.</li>
           <li class="so-ia so-folhetos"><b>Instagram das lojas.</b> Posts de oferta, lidos uma vez pela IA.</li>
           <li class="so-semia so-folhetos"><b>Folhetos já lidos.</b> Até vencerem.</li>
           <li class="so-ia"><b>Busca na web com IA.</b> O que faltou: outras lojas, marketplaces e cupons.</li>

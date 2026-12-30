@@ -310,7 +310,7 @@ class Bordas(Base):
         S.gravar_json(S.LOJAS_SITE, {b + "/farmavida": {"nome": "Farmácia Vida", "paginas": True, "vtex": False, "em": "2099-01-01T00:00:00+00:00"}})
         S.regiao_direta = (lambda orig: (lambda k, cep: (_ for _ in ()).throw(OSError("x" * 200)) if k == "angeloni" else orig(k, cep)))(S.regiao_direta)
         st = {x["id"]: x for x in S.lojas_diretas_status({"cep": CEP})}
-        self.assertEqual((st["giassi"]["atende"], st["giassi"]["fixa"]), (True, True))
+        self.assertIs(st["giassi"]["atende"], True)
         self.assertEqual((st["angeloni"]["atende"], len(st["angeloni"]["erro"])), (None, 120), "o erro, curto")
         self.assertEqual(st["farmacia-vida"], {"id": "farmacia-vida", "nome": "Farmácia Vida", "atende": None, "paginas": True},
                          "site comum que deixa ler as páginas")

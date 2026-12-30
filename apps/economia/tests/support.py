@@ -318,7 +318,7 @@ SEM_INTERNET.update({"no_proxy": _enderecos_locais(), "NO_PROXY": _enderecos_loc
 # onde moram as funções do servidor: os testes usam tudo pelo nome S (o facade.py)
 SERVER_MODULES = """ai.conversation ai.meaning ai.memory ai.reading ai.requests_economia ai.search_prompts ai.speech ai.usage assistant.common assistant.definitions_economia
 assistant.files assistant.list_tools assistant.option_tools assistant.price_tools assistant.restock_tools assistant.run assistant.schema
-assistant.store_tools data.backup data.config data.documents data.export data.files data.journal data.versions flyers.aggregators
+assistant.store_tools data.backup data.config data.documents data.export data.files data.journal data.versions flyers.aggregators flyers.flyer_sites
 flyers.instagram flyers.store_site flyers.weekly helpers.dates helpers.money helpers.text_economia integrations.aliexpress integrations.correria_economia
 integrations.cronologia integrations.google_routes integrations.tomtom integrations.home_assistant integrations.inventory integrations.keys
 integrations.mercado_livre integrations.postal_code integrations.purchases integrations.quotas
@@ -328,8 +328,13 @@ search.focused search.merge search.queue search.results search.run search.silent
 services.ethanol services.fair_price services.fuel services.generics services.list_sync services.month_limit services.notices services.numbers
 services.offers services.options services.popular_pharmacy services.price_drop services.price_history services.receipt services.restock
 services.reviews services.shopping_list services.spending services.tastes settings state stores.benefits stores.cart stores.catalog
-stores.direct stores.find stores.map stores.names stores.offers_page stores.price_test stores.region stores.routine stores.site_age
+stores.direct stores.house_stores stores.find stores.map stores.names stores.offers_page stores.price_test stores.region stores.routine stores.site_age
 stores.sites stores.store_list shared.usage_days shared.app_link shared.http_app shared.internet services.official_tables services.farmacia_popular integrations.google_quota"""
+
+
+# A casa dos testes já tem duas lojas com preço direto (as redes falsas do LojasFalsas), com o site conferido há pouco: o módulo não traz nenhuma
+HOUSE_STORES = {site: {"nome": name, "categoria": "mercados", "vtex": True, "permite": True, "da_casa": True, "em": "2099-01-01T00:00:00+00:00"}
+                for name, site in (("Giassi", "https://www.giassi.com.br"), ("Angeloni", "https://super.angeloni.com.br"))}
 
 
 def servidor(env=None):
@@ -355,6 +360,9 @@ def servidor(env=None):
     sys.modules.pop("integrations.anp", None)
     sys.modules.pop("shared.ai_memory", None)  # de novo a cada servidor: sem a lista guardada de outro teste (e a cobertura vê o módulo inteiro)
     S = facade.install(importlib.import_module("server"), SERVER_MODULES)
+    if "OFERTAS_VTEX_TESTE" in (env or {}):
+        keep_used = S.house_stores.keep_used
+        S.house_stores.keep_used = lambda: {**{site: dict(row) for site, row in HOUSE_STORES.items()}, **keep_used()}
     msgs = []
     S.log = msgs.append
     return S, pasta, msgs

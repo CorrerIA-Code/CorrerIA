@@ -19,6 +19,7 @@ OVERPASS = os.environ.get("OFERTAS_OVERPASS", "https://overpass-api.de/api/inter
 GOOGLE_PLACES = os.environ.get("OFERTAS_GOOGLE_PLACES", "https://places.googleapis.com/v1/places:searchNearby")
 GOOGLE_TEXTO = os.environ.get("OFERTAS_GOOGLE_TEXTO", "https://places.googleapis.com/v1/places:searchText")
 CASA_TESTE = os.environ.get("OFERTAS_CASA")  # só para testes: "lat,lon" no lugar da zona Casa do HA
+MARKET_SEARCHES = ("supermercado", "atacarejo")
 GOOGLE_TIPOS = {"farmacias": ["pharmacy", "drugstore"], "mercados": ["supermarket", "grocery_store"], "petshops": ["pet_store"]}
 
 
@@ -130,6 +131,36 @@ def google_post(url, corpo, chave, campos, timeout=25):
         raise settings.ErroBusca(settings.com_motivo(GOOGLE_MUDO if e.code >= 500 else "O Google recusou o pedido. Veja o motivo no Registro do EconomIA.", f"{e.code}: {msg or ''}")) from e
 
 
+PLACE_FIELDS = ("places.id,places.displayName,places.shortFormattedAddress,places.formattedAddress,places.location,"
+                "places.businessStatus,places.websiteUri,places.types,places.primaryType")
+
+
+def _place_row(pl, cat, lat, lon, raio_m):
+    """A loja de um lugar do Google, ou None: sem nome, fechada, longe ou de outro tipo."""
+    loc, types = pl.get("location") or {}, set(pl.get("types") or [])
+    nome = names.nome_bonito((pl.get("displayName") or {}).get("text"))
+    if not nome or loc.get("latitude") is None or pl.get("businessStatus") == "CLOSED_PERMANENTLY":
+        return None
+    km, tipos = names.km_entre(lat, lon, loc["latitude"], loc["longitude"]), set(GOOGLE_TIPOS.get(cat, []))
+    agro = cat == "petshops" and AGRO.search(text.norm(nome))
+    atac = cat == "mercados" and ATACAREJO.search(text.norm(nome)) and not ATACADO_FORA.search(text.norm(nome)) and TIPOS_ATACADO & types
+    if km * 1000 > raio_m or (tipos and not tipos & types and not agro and not atac) or not names.da_categoria(cat, nome, pl.get("primaryType")):
+        return None
+    return {"nome": nome, "categoria": cat, "endereco": text.texto(pl.get("shortFormattedAddress") or pl.get("formattedAddress"), 90),
+            "distancia_km": km, "fonte": "Google", "lat": round(float(loc["latitude"]), 6), "lon": round(float(loc["longitude"]), 6),
+            "place_id": text.texto(pl.get("id"), 200), "site": names.site_loja(pl.get("websiteUri")), "social": names.social_loja(pl.get("websiteUri"))}
+
+
+def google_markets(lat, lon, raio_m, chave):
+    """Os mercados mais procurados até a distância, sem ser só os mais perto: um pedido por palavra."""
+    around = {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": float(min(raio_m, 50000))}}
+    found = []
+    for q in MARKET_SEARCHES:
+        d = google_post(GOOGLE_TEXTO, {"textQuery": q, "pageSize": 20, "languageCode": "pt-BR", "regionCode": "BR", "locationBias": around}, chave, PLACE_FIELDS)
+        found += [row for row in (_place_row(pl, "mercados", lat, lon, raio_m) for pl in d.get("places") or []) if row]
+    return found
+
+
 def google_varredura(lat, lon, raio_m, cats, chave, paginas=3):
     """Text Search por "farmácia", "supermercado"…: até 60 lugares por palavra, dentro do quadrado da casa.
     O Nearby para em 20; aqui a busca continua página a página enquanto vierem lojas dentro da distância."""
@@ -137,31 +168,19 @@ def google_varredura(lat, lon, raio_m, cats, chave, paginas=3):
     dla = raio_m / 111_000.0
     dlo = raio_m / (111_000.0 * max(0.2, math.cos(math.radians(lat))))
     caixa = {"rectangle": {"low": {"latitude": lat - dla, "longitude": lon - dlo}, "high": {"latitude": lat + dla, "longitude": lon + dlo}}}
-    campos = ("places.id,places.displayName,places.shortFormattedAddress,places.formattedAddress,places.location,"
-              "places.businessStatus,places.websiteUri,places.types,places.primaryType,nextPageToken")
+    campos = PLACE_FIELDS + ",nextPageToken"
     out = []
     for cat in cats:
-        tipos = set(GOOGLE_TIPOS.get(cat, []))
         for q in GOOGLE_BUSCA.get(cat, []):
             corpo = {"textQuery": q, "pageSize": 20, "languageCode": "pt-BR", "regionCode": "BR", "locationRestriction": caixa, "rankPreference": "DISTANCE"}
             for _ in range(paginas):
                 d = google_post(GOOGLE_TEXTO, corpo, chave, campos)
                 dentro = 0
                 for pl in d.get("places") or []:
-                    loc = pl.get("location") or {}
-                    nome = names.nome_bonito((pl.get("displayName") or {}).get("text"))
-                    if not nome or loc.get("latitude") is None or pl.get("businessStatus") == "CLOSED_PERMANENTLY":
-                        continue
-                    km = names.km_entre(lat, lon, loc["latitude"], loc["longitude"])
-                    agro = cat == "petshops" and AGRO.search(text.norm(nome))
-                    atac = (cat == "mercados" and ATACAREJO.search(text.norm(nome)) and not ATACADO_FORA.search(text.norm(nome))
-                            and TIPOS_ATACADO & set(pl.get("types") or []))
-                    if km * 1000 > raio_m or (tipos and not tipos & set(pl.get("types") or []) and not agro and not atac) or not names.da_categoria(cat, nome, pl.get("primaryType")):
-                        continue
-                    dentro += 1
-                    out.append({"nome": nome, "categoria": cat, "endereco": text.texto(pl.get("shortFormattedAddress") or pl.get("formattedAddress"), 90),
-                                "distancia_km": km, "fonte": "Google", "lat": round(float(loc["latitude"]), 6), "lon": round(float(loc["longitude"]), 6),
-                                "place_id": text.texto(pl.get("id"), 200), "site": names.site_loja(pl.get("websiteUri")), "social": names.social_loja(pl.get("websiteUri"))})
+                    row = _place_row(pl, cat, lat, lon, raio_m)
+                    if row:
+                        dentro += 1
+                        out.append(row)
                 if not d.get("nextPageToken") or not dentro:
                     break
                 corpo = dict(corpo, pageToken=d["nextPageToken"])

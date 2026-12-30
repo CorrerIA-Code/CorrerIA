@@ -334,7 +334,7 @@ O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar o
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/simular-carrinho.webp" width="260" alt="O carrinho no site da loja"></p>
 
-Numa parada no Giassi, no Angeloni ou em outra loja com o mesmo tipo de site: o EconomIA põe os itens no carrinho do site, sem comprar nada. A janela mostra o preço de agora, o total, o frete para entregar e para retirar, as promoções e o que está fora do estoque. O CEP precisa ser o da sua rua: com o geral da cidade (o que termina em 000), as lojas não atendem.
+Numa parada numa loja com busca direta no site: o EconomIA põe os itens no carrinho do site, sem comprar nada. A janela mostra o preço de agora, o total, o frete para entregar e para retirar, as promoções e o que está fora do estoque. O CEP precisa ser o da sua rua: com o geral da cidade (o que termina em 000), as lojas não atendem.
 
 ### A lista cabe no mês?
 
@@ -373,7 +373,7 @@ Muitos mercados do bairro publicam as ofertas como imagem. O EconomIA acha o enc
 
 - Loja **Sem preços**: toque em **Adicionar site** e cole o endereço da página do encarte, como `mercado-exemplo.com.br/ofertas`. Ele passa a ser lido sempre.
 - Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha até 8 fotos, diga de qual loja é e toque em **Ler com IA**. Os preços valem até a próxima busca.
-- **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho no Kimbino, no Portafolhetos, no Seus Folhetos e no Catálogos Ofertas, até 3 lojas novas por busca. A IA lê cada um uma vez, e as ofertas valem até ele vencer. Desligue em Mais › Configurações › Opções.
+- **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho nos sites que juntam folhetos, até 3 lojas novas por busca. Quais são, a opção **Folhetos dos sites de encartes** mostra, em **Mais › Configurações › Opções**: a lista vem da tabela **Sites de folhetos** e muda sem atualizar o módulo. A IA lê cada um uma vez, e as ofertas valem até ele vencer. Desligue em Mais › Configurações › Opções.
 
 ### Compras online
 
@@ -405,7 +405,7 @@ A busca só chama a IA para o que faltar. A ordem:
 
 1. As lojas perto de casa, pelo OpenStreetMap e, com a chave, pelo Google. Uma vez por semana.
 2. O site das lojas que vieram sem ele, pelo Brave Search ou pela IA. Uma vez por mês.
-3. O preço no site da loja, na busca dela, nas páginas de produto ou na página de ofertas. A página que só mostra o preço num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado.
+3. O preço no site da loja, na busca dela, nas páginas de produto ou na página de ofertas. Nenhuma loja vem pronta: o EconomIA testa o site das que o mapa mostra perto de casa e das que você cadastrou. A página que só mostra o preço num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado.
 4. A Amazon, o Google Shopping, o Mercado Livre, a Shopee e o AliExpress, com as chaves.
 5. O folheto da semana e o Instagram.
 6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta.

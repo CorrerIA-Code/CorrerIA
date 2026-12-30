@@ -9,31 +9,16 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from data import files as data_files
+from flyers.flyer_sites import image_pattern, is_image_host, same_site
 from helpers import dates, text_economia as text
 from integrations import web
 import settings
 from shared import robots
 
-# Os folhetos dos sites de encartes (Kimbino, Seus Folhetos). O da semana de cada loja escolhida é lido uma vez pela IA de fotos e guardado
+# Os folhetos dos sites de encartes, que vêm da tabela (flyer_sites.py). O da semana de cada loja escolhida é lido uma vez pela IA de fotos e guardado
 # até vencer. Nas buscas seguintes os preços vêm do guardado, e os itens novos da lista são casados com as ofertas dele pelo nome, sem IA.
-AGREGADORES = [
-    {"id": "kimbino", "nome": "Kimbino", "base": "https://www.kimbino.com.br", "loja": "/{}/",
-     "variantes": ["{}", "{}-atacadista", "{}-supermercados", "supermercados-{}", "{}-supermercado"]},
-    {"id": "seusfolhetos", "nome": "Seus Folhetos", "base": "https://seusfolhetos.com.br", "loja": "/{}-ofertas",
-     "variantes": ["{}", "{}-atacadista", "supermercados-{}"]},
-    # Portafolhetos: da mesma empresa do Kimbino, com o mesmo formato (imagens no leafletscdn)
-    {"id": "portafolhetos", "tipo": "kimbino", "nome": "Portafolhetos", "base": "https://www.portafolhetos.com.br", "loja": "/{}/",
-     "variantes": ["{}", "{}-atacadista", "{}-supermercados", "supermercados-{}"]},
-    # Catálogos Ofertas: o robots.txt libera /lojas/ e /vista/ofertas/ (sem parâmetros) e não define sinal de IA
-    {"id": "catalogosofertas", "nome": "Catálogos Ofertas", "base": "https://www.catalogosofertas.com.br", "loja": "/lojas/{}/ofertas-catalogos",
-     "variantes": ["{}", "{}-atacadista", "supermercados-{}"]},
-]
 PERIODO_MES = re.compile(r"(\d{1,2})\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\w*\.?\s*(?:-|–|a|até)\s*(\d{1,2})\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)", re.I)
 PERIODO_TRACO = re.compile(r"(\d{2})-(\d{2})-(\d{4})\D{1,12}?(\d{2})-(\d{2})-(\d{4})")
-CO_IMG = re.compile(r"(?:https?://[^\"'\s<>]*?)?/assets/uploads/flyers/(\d+)/([A-Za-z0-9_]+)/([a-z0-9-]+?)-(\d+)-(\d+)-([0-9a-f]+)\.(webp|jpe?g|png)", re.I)
-# tamanhos que a página do folheto não mostra (ela traz só miniaturas de 260 px): o add-on testa e guarda o que existir
-CO_TAMANHOS = ["1040x1080WebP", "780x810WebP", "1300x1350WebP", "1000x1000WebP", "1200x1200WebP", "1500x1500WebP", "800x800WebP",
-               "normalWebP", "normal", "largeWebP", "large", "bigWebP", "big", "zoomWebP", "zoom", "original", "520x540WebP"]
 CO_LARGURA_MIN = 700
 CO_TAMANHO_ARQ = os.path.join(settings.DATA, "catalogos_tamanho.json")
 _robots_agreg = {}
@@ -116,8 +101,6 @@ MAX_FOLHETOS_LOJA = 2
 MAX_PAGINAS = 12
 DATA_BR = re.compile(r"(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?")
 PERIODO = re.compile(r"(\d{1,2}/\d{1,2}(?:/\d{2,4})?)\s*(?:-|–|a|até)\s*(\d{1,2}/\d{1,2}/\d{2,4})", re.I)
-KIMBI_IMG = re.compile(r"https?://[^\"'\s<>]*(?:kimbicdn|leafletscdn)\.com/[^\"'\s<>]*?/data/(\d+/\d+)/(\d+)\.(?:jpe?g|png|webp)[^\"'\s<>,]*", re.I)
-SF_IMG = re.compile(r"(?:https?://[^\"'\s<>/]+)?/public/gimg/(?:\d+/)+(\d+)-(\d+)-(\d+)\.(?:jpe?g|png|webp)", re.I)
 folhetos_trava = threading.Lock()
 
 
@@ -140,7 +123,7 @@ def periodo_de(m):
 def folhetos_da_pagina(a, url_loja, html_txt):
     """Os folhetos listados na página da loja: [{url, id, de, ate}]."""
     caminho = urllib.parse.urlsplit(url_loja).path.rstrip("/")
-    if a["id"] == "catalogosofertas":
+    if a["leitor"] == "catalogosofertas":
         loja_slug = caminho.split("/lojas/", 1)[-1].split("/")[0]
         out, vistos = [], set()
         achados = list(re.finditer(r"((?:https?:)?(?:\\?/\\?/[^/\"'\s]+)?(?:\\?/[a-z0-9-]+)?\\?/vista\\?/ofertas\\?/([a-z0-9-]+)-(\d{5,}))(?![\d])", html_txt, re.I))
@@ -151,9 +134,11 @@ def folhetos_da_pagina(a, url_loja, html_txt):
             fim = next((x.start() for x in achados[i + 1:] if x.group(3) != m.group(3)), min(len(html_txt), m.end() + 3000))
             de, ate = periodo_mes(text.sem_tags(html_txt[m.start():min(fim, m.end() + 3000)]))
             caminho_f = m.group(1).replace("\\/", "/")
-            out.append({"url": urllib.parse.urljoin(url_loja, html_mod.unescape(caminho_f)), "id": a["id"] + ":" + m.group(3), "de": de, "ate": ate})
+            url = urllib.parse.urljoin(url_loja, html_mod.unescape(caminho_f))
+            if same_site(url, url_loja):
+                out.append({"url": url, "id": a["id"] + ":" + m.group(3), "de": de, "ate": ate})
         return out
-    if a.get("tipo", a["id"]) == "kimbino":
+    if a["leitor"] == "kimbino":
         padrao = re.compile(r"href=[\"']((?:https?://[^/\"']+)?" + re.escape(caminho) + r"/[a-z0-9-]+-(\d{6,})/?)[\"']", re.I)
     else:
         padrao = re.compile(r"href=[\"']((?:https?://[^/\"']+)?" + re.escape(caminho)
@@ -161,7 +146,7 @@ def folhetos_da_pagina(a, url_loja, html_txt):
     achados = [(urllib.parse.urljoin(url_loja, html_mod.unescape(m.group(1))), m) for m in padrao.finditer(html_txt)]
     vistos, out, lido = set(), [], 0
     for i, (u, m) in enumerate(achados):
-        if u in vistos:
+        if u in vistos or not same_site(u, url_loja):
             continue
         vistos.add(u)
         # O texto do folheto fica entre o link dele e o do próximo (ou, antes, desde o anterior). O que já foi lido como texto do anterior é
@@ -204,26 +189,26 @@ def paginas_folheto(a, f):
         m = (PERIODO.search(html_mod.unescape(desc.group(1))) if desc else None) or PERIODO.search(text.sem_tags(html_txt)[:20000])
         if m:
             f["de"], f["ate"] = periodo_de(m)
-    if not f.get("ate") and a["id"] == "catalogosofertas":
+    if not f.get("ate") and a["leitor"] == "catalogosofertas":
         m = PERIODO_TRACO.search(html_txt)
         if m:
             f["de"], f["ate"] = f"{m.group(3)}-{m.group(2)}-{m.group(1)}", f"{m.group(6)}-{m.group(5)}-{m.group(4)}"
         else:
             f["de"], f["ate"] = periodo_mes(text.sem_tags(html_txt)[:20000])
     paginas = {}
-    if a["id"] == "catalogosofertas":
+    if a["leitor"] == "catalogosofertas":
         fid = f["id"].split(":", 1)[-1]
-        for m in CO_IMG.finditer(html_txt):
+        for m in image_pattern(a).finditer(html_txt):
             n = int(m.group(4))
             # a mesma página pode vir em JPEG e em WebP: fica a WebP, que é o formato das pastas grandes
             if m.group(1) == fid and (n not in paginas or (m.group(7).lower() == "webp" and not paginas[n].lower().endswith(".webp"))):
                 paginas[n] = urllib.parse.urljoin(f["url"], m.group(0))
-        grandes = paginas_grandes([paginas[k] for k in sorted(paginas)][:MAX_PAGINAS])
+        grandes = paginas_grandes(a, [paginas[k] for k in sorted(paginas)][:MAX_PAGINAS])
         f["pequeno"] = bool(paginas) and not grandes
         f["paginas"] = grandes
         return grandes
-    if a.get("tipo", a["id"]) == "kimbino":
-        achados = [(m.group(1), int(m.group(2)), m.group(0).replace("&amp;", "&").rstrip(",")) for m in KIMBI_IMG.finditer(html_txt)]
+    if a["leitor"] == "kimbino":
+        achados = [(m.group(1), int(m.group(2)), m.group(0).replace("&amp;", "&").rstrip(",")) for m in image_pattern(a).finditer(html_txt)]
         # o folheto é a pasta que mais aparece (as outras são capas de folhetos sugeridos)
         conta = {}
         for pasta, _, _ in achados:
@@ -237,7 +222,7 @@ def paginas_folheto(a, f):
                 if atual is None or ("/0x0/" in u and "/0x0/" not in atual):
                     paginas[n] = u
     else:
-        achados = [(int(m.group(1)), int(m.group(2)), int(m.group(3)), urllib.parse.urljoin(f["url"], m.group(0))) for m in SF_IMG.finditer(html_txt)]
+        achados = [(int(m.group(1)), int(m.group(2)), int(m.group(3)), urllib.parse.urljoin(f["url"], m.group(0))) for m in image_pattern(a).finditer(html_txt)]
         # as páginas usam o mesmo tamanho, comprido; capas de outros folhetos e a imagem de compartilhar usam outros
         conta = {}
         for _, w, h, _ in achados:
@@ -249,25 +234,27 @@ def paginas_folheto(a, f):
                 if (w, h) == tam:
                     paginas.setdefault(i, u)
     f["paginas"] = [paginas[k] for k in sorted(paginas)][:MAX_PAGINAS]
+    if not settings.FOLHETOS_TESTE:
+        f["paginas"] = [u for u in f["paginas"] if is_image_host(u, a)]
     if f["paginas"] and not agreg_permite(f["paginas"][0]):  # o servidor de imagens também precisa deixar
         f["paginas"] = []
     return f["paginas"]
 
 
-def paginas_grandes(miniaturas):
+def paginas_grandes(a, miniaturas):
     """Troca a pasta de tamanho das miniaturas pela maior que o servidor de imagens tiver (o tamanho achado fica guardado)."""
     if not miniaturas:
         return []
     g = data_files.ler_json(CO_TAMANHO_ARQ, {}) or {}
     mes = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(timespec="seconds")
     semana = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(timespec="seconds")
-    troca = lambda u, t: re.sub(r"(/assets/uploads/flyers/\d+/)[A-Za-z0-9_]+/", r"\g<1>" + t + "/", u)  # noqa: E731
+    troca = lambda u, t: re.sub(rf"({re.escape(a['pasta'])}\d+/)[A-Za-z0-9_]+/", r"\g<1>" + t + "/", u)  # noqa: E731
     if g.get("pasta") and g.get("em", "") >= mes:
         return [troca(u, g["pasta"]) for u in miniaturas]
     if g.get("nenhum") and g.get("em", "") >= semana:
         return []
     melhor = None
-    for t in CO_TAMANHOS:
+    for t in a["tamanhos"]:  # a página do folheto só traz miniaturas de 260 px
         u = troca(miniaturas[0], t)
         if not agreg_permite(u):
             continue
@@ -281,5 +268,5 @@ def paginas_grandes(miniaturas):
             if wh[0] >= 1000:
                 break
     data_files.gravar_json(CO_TAMANHO_ARQ, {"pasta": melhor[0], "largura": melhor[1], "em": dates.agora()} if melhor else {"nenhum": True, "em": dates.agora()})
-    settings.log("Catálogos Ofertas: " + (f"páginas em {melhor[0]} ({melhor[1]} px)" if melhor else "só miniaturas, pequenas demais para ler"))
+    settings.log(f"{a['nome']}: " + (f"páginas em {melhor[0]} ({melhor[1]} px)" if melhor else "só miniaturas, pequenas demais para ler"))
     return [troca(u, melhor[0]) for u in miniaturas] if melhor else []

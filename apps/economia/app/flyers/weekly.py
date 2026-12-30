@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from ai import requests_economia as requests, usage
 from data import files as data_files
-from flyers import aggregators, store_site
+from flyers import aggregators, flyer_sites, store_site
 from helpers import dates, money, text_economia as text
 from integrations import postal_code, web
 from matching import item_name, size
@@ -13,6 +13,9 @@ from services import options, shopping_list
 import settings
 import state
 from stores import names
+
+
+ARRIVED, STALE_DAYS = "_chegou", 14
 
 
 def instrucoes_capas(loja, n, cidade, uf, cfg):
@@ -73,14 +76,14 @@ def bases_loja(nome, cache):
 
 
 def achar_folhetos(loja, cache):
-    """Acha a página da loja no Kimbino, no Seus Folhetos ou no Catálogos Ofertas e os folhetos válidos hoje: (agregador, url, folhetos)."""
+    """Acha a página da loja num dos sites de folhetos e os folhetos válidos hoje: (agregador, url, folhetos)."""
     alvo = text.slug(loja["nome"], 40)
     bases = bases_loja(loja["nome"], cache)
     memo = cache.setdefault("_lojas", {})
     hoje = dates.hoje_br()
     dias = lambda n: (datetime.now(timezone.utc) - timedelta(days=n)).isoformat(timespec="seconds")  # noqa: E731
     diag = loja.setdefault("_diag", {})
-    for a in aggregators.AGREGADORES:
+    for a in flyer_sites.AGREGADORES:
         chave = a["id"] + ":" + alvo
         m = memo.get(chave) or {}
         if m.get("motivo") and not m.get("url") and m.get("em", "") >= dias(7):
@@ -322,14 +325,31 @@ def busca_folhetos(cfg, lojas, so_guardados=False, max_novas=MAX_FOLHETOS_NOVOS)
                 st["erro"] = "Não consegui ler o folheto."
                 settings.log(f"folheto de {loja['nome']}: {e}")
             if st["erro"] and not st["fonte"] and not st["ofertas"]:
-                st["erro"] = None  # não está no Kimbino nem no Seus Folhetos: é o normal para muita loja
+                st["erro"] = None  # não está em nenhum dos sites: é o normal para muita loja
                 st["sem_folheto"] = True
             status[text.norm(loja["nome"])] = st
             settings.log(f"folheto de {loja['nome']}: " + ("não está nos sites de encartes" if st.get("sem_folheto") else st["erro"] or f"{st['fonte']}, {st['lidos']} lido(s) agora, {st['guardados']} guardado(s), {st['ofertas']} oferta(s)"))
         if status:
             cache["_status"] = dict(cache.get("_status") or {}, **status)
+            if any(st["lidos"] or st["guardados"] for st in status.values()):
+                cache[ARRIVED] = dates.agora()
+            else:  # antes deste campo, o dia do último lido; sem nenhum, a conta começa agora
+                cache.setdefault(ARRIVED, max((v.get("lido_em") or "" for v in itens.values()), default="") or dates.agora())
         data_files.gravar_json(settings.FOLHETOS, cache)
     return resultado, status
+
+
+def none_since(cfg):
+    """O dia (AAAA-MM-DD) do último folheto, quando faz STALE_DAYS dias que se procura e nenhum chega; vazio nos outros casos."""
+    cache = data_files.ler_json(settings.FOLHETOS, {}) or {}
+    if not cache.get(ARRIVED) or not options.opcao("folhetos", cfg) or not options.ia_ligada(cfg) or not lojas_folheto(cfg):
+        return ""
+    try:
+        looked = max(datetime.fromisoformat(st["em"]) for st in (cache.get("_status") or {}).values() if st.get("em"))
+        arrived = datetime.fromisoformat(cache[ARRIVED])
+    except (ValueError, TypeError, KeyError):
+        return ""
+    return arrived.date().isoformat() if looked - arrived >= timedelta(days=STALE_DAYS) else ""
 
 
 def folhetos_painel(cfg):

@@ -6,6 +6,7 @@ from integrations import anp
 from ai import search_prompts
 from assistant import common
 from data import export
+from flyers import weekly
 from helpers import money, text_economia as text
 from integrations import postal_code
 from services import ethanol, fuel, generics, offers, options, restock
@@ -23,7 +24,7 @@ def _ferr_opcoes(a, cfg, of):
         "casa": {"adultos": p.get("adultos", 0), "criancas": p.get("criancas", 0), "bebes": p.get("bebes", 0), "cachorros": pets.get("cachorro", 0), "gatos": pets.get("gato", 0)},
         "nunca_mostrar": p.get("nunca_produtos") or [], "clubes": [(info.get(c) or {}).get("nome") or c for c in cfg.get("clubes") or []],
         "listas_prontas": op.get("listas") is True, "itens_sem_preco": op.get("itens_sem_preco") is not False, "encartes": op.get("encartes_auto") is not False,
-        "folhetos": options.opcao("folhetos", cfg), "backup_sozinho": options.opcao("backup_auto", cfg),
+        "folhetos": options.opcao("folhetos", cfg), **({"nenhum_folheto_desde": since} if (since := weekly.none_since(cfg)) else {}), "backup_sozinho": options.opcao("backup_auto", cfg),
         "lojas_diretas": op.get("lojas_diretas") is not False, "remedios_do_cronologia": (cfg.get("repor") or {}).get("cronologia") is True,
         "consumiveis_do_inventario": (cfg.get("repor") or {}).get("inventario") is True,
         "receitas_do_memoria": (cfg.get("repor") or {}).get("memoria") is True, "limite_do_mercado": restock.repor_ligado(cfg, "limite"),

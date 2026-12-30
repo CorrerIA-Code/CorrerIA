@@ -41,15 +41,15 @@ def buscar():
             region.mercados_da_regiao(cfg)
         except Exception as e:  # noqa: BLE001
             settings.log(f"mercados da região: {e}")
-        state.BUSCA.update({"etapa": "sites das lojas", "total": 0})
-        scripts, rel_s, ja = without_ai.busca_scripts(cfg, cats, ler_folhetos=ia)
-        relatorio.update(rel_s)
-        state.BUSCA["etapa"] = "lojas no mapa"
+        state.BUSCA.update({"etapa": "lojas no mapa", "total": 0})  # antes dos sites: na primeira busca, é o mapa que diz de quais lojas
         try:
             mapa = map_mod.lojas_do_mapa(cfg, cats)
         except Exception as e:  # noqa: BLE001
             mapa = {}
             settings.log(f"mapa: {e}")
+        state.BUSCA.update({"etapa": "sites das lojas", "total": 0})
+        scripts, rel_s, ja = without_ai.busca_scripts(cfg, cats, ler_folhetos=ia)
+        relatorio.update(rel_s)
         if not ia:  # sem IA: junta o que veio dos sites e o mapa ao resultado anterior
             if silent_stores._ninguem_respondeu(scripts):  # Nada a trocar, e a data da última busca continua a de antes
                 raise settings.ErroBusca("As lojas não responderam. Os preços de antes continuam." if tinha else queue.NAO_RESPONDERAM)

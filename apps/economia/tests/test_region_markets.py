@@ -2,6 +2,7 @@
 site (a consulta da VTEX), em Online com a distância e o Como foi testado, a confirmação à mão (online.entrega_sim), o que não entrega fora das
 acompanhadas, a busca direta e o texto da IA."""
 import unittest
+import urllib.parse
 
 from support import Cenario, categoria
 
@@ -103,9 +104,9 @@ class Regiao(Cenario):
         cfg2 = self.cfg(online={"entrega_km": 15, "entrega_sim": ["Rede Longe"]})
         self.assertTrue(S.redes_acompanhadas(cfg2, S.ler_json(S.OFERTAS))[1](longe), "confirmada à mão: entra")
 
-    def test_pelo_google_as_redes_pelo_nome(self):
-        """O Nearby do Google traz só os 20 mais perto: as redes conhecidas vêm uma por uma, pelo nome; o mapa fora (o OpenStreetMap costuma não
-        responder) não impede."""
+    def test_the_markets_people_look_for_on_google(self):
+        """O Nearby do Google traz só os 20 mais perto: aqui vêm os mais procurados até a distância, sem o nome de nenhuma rede; o mapa fora (o
+        OpenStreetMap costuma não responder) não impede."""
         S, lj = self.S, self.lojas
         S.grava_segredos({"google": {"key": "chave-google"}})
         del lj.rotas["/overpass"]
@@ -114,18 +115,28 @@ class Regiao(Cenario):
         def texto(p):
             c = p.json()
             pedidos.append(c)
-            if c["textQuery"] == "Bistek":
-                return {"places": [{"id": "pl-b", "displayName": {"text": "BISTEK SUPERMERCADOS"}, "location": {"latitude": LAT - 8 * KM, "longitude": LON},
+            if c["textQuery"] == "supermercado":
+                return {"places": [{"id": "pl-b", "types": ["supermarket"], "displayName": {"text": "BISTEK SUPERMERCADOS"}, "location": {"latitude": LAT - 8 * KM, "longitude": LON},
                                     "shortFormattedAddress": "Rua B, 8"},
-                                   {"id": "pl-x", "displayName": {"text": "Outra Loja"}, "location": {"latitude": LAT - 6 * KM, "longitude": LON}},
+                                   {"id": "pl-x", "types": ["clothing_store"], "displayName": {"text": "Outra Loja"}, "location": {"latitude": LAT - 6 * KM, "longitude": LON}},
                                    {"id": "pl-f", "displayName": {"text": "Bistek Fechado"}, "location": {"latitude": LAT - 7 * KM, "longitude": LON}, "businessStatus": "CLOSED_PERMANENTLY"}]}
             return {"places": []}
         lj.rotas["/google/texto"] = texto
         lojas = S.mercados_da_regiao(self.cfg())
         self.assertEqual([(l["nome"], l["distancia_km"]) for l in lojas], [("Bistek Supermercados", 8.0)])
         self.assertEqual(lojas[0]["site"], "https://www.bistek.com.br", "o site da rede, quando o Google não traz")
-        self.assertEqual({p["textQuery"] for p in pedidos}, {"Bistek", "Fort Atacadista", "Atacadão", "Giassi", "Angeloni"})
+        self.assertEqual([p["textQuery"] for p in pedidos], ["supermercado", "atacarejo"], "nenhuma rede escolhida por nós")
         self.assertEqual(pedidos[0]["locationBias"]["circle"]["radius"], 10000.0)
+
+    def test_the_ones_with_a_site_come_first_in_a_big_city(self):
+        S, b = self.S, self.lojas.base
+        self.osm = [mercado(f"Vendinha {n}", 5.5 + i / 10) for i, n in enumerate("Azul Verde Amarela Branca Lilás Rosa Cinza Preta Prata Dourada Bege Marrom Roxa Laranja".split())] + [mercado("Rede Entrega", 9.8, b + "/entrega")]
+        asked = []
+        self.lojas.rotas["/overpass"] = lambda p: asked.append(urllib.parse.unquote_plus(p.corpo)) or {"elements": self.osm}
+        found = S.mercados_da_regiao(self.cfg())
+        self.assertEqual((len(found), found[-1]["nome"]), (S.MAX_REGIAO, "Rede Entrega"), "a mais longe, mas a única que dá para saber se entrega")
+        self.assertIn("brand", asked[0])
+        self.assertNotRegex("".join(asked).lower(), "giassi|angeloni|bistek|atacad")
 
     def test_encontrar_lojas_diz_os_da_regiao(self):
         S = self.S

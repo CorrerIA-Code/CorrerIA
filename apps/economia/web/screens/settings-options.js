@@ -22,7 +22,7 @@ import { pintaOfertasTela } from "./offers.js";
 import { pintaRepOpcoes } from "./restock.js";
 import { picks } from "./settings-look.js";
 import { CHAT, carregaVoz } from "./speak.js";
-import { pintaLojas } from "./stores.js";
+import { pintaLojas, renderFlyers } from "./stores.js";
 
 function quemRecebe(k, tipo){
   var P = AV_PESSOAS, para = arr(estado[k + '_para']), eu = P && P.pessoas ? P.pessoas.filter(function(p){ return p.eu; })[0] : null;
@@ -199,7 +199,7 @@ $('opListas').addEventListener('change', function(){
 $('opEncartes').addEventListener('change', function(){ estado.opcoes.encartes_auto = this.checked; salvar('Opção salva'); });
 $('bkAuto').addEventListener('change', function(){ estado.opcoes.backup_auto = this.checked ? undefined : false; pintaBackups(); salvar(this.checked ? 'Backup sozinho ligado' : 'Backup sozinho desligado'); });
 $('opDiretas').addEventListener('change', function(){ estado.opcoes.lojas_diretas = this.checked; salvar(this.checked ? 'Busca direta ligada' : 'Busca direta desligada'); pintaEtapas(); pintaLista(); });
-$('opFolhetos').addEventListener('change', function(){ estado.opcoes.folhetos = this.checked; salvar(this.checked ? 'Folhetos ligados' : 'Folhetos desligados'); pintaEtapas(); });
+$('opFolhetos').addEventListener('change', function(){ estado.opcoes.folhetos = this.checked; salvar(this.checked ? 'Folhetos ligados' : 'Folhetos desligados'); pintaEtapas(); renderFlyers(); });
 $('onEntrega').addEventListener('change', function(){
   estado.online.mercados_entrega = this.checked; salvar(this.checked ? 'Mercados que entregam: ligado' : 'Mercados que entregam: desligado');
   pintaEntregaKm(); if (this.checked) atualizaRegiao();

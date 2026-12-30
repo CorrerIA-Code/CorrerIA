@@ -21,6 +21,7 @@ import app_codes
 import central_bank
 import cvm_funds
 import fetch
+import flyer_sites
 import google_album
 import google_limits
 import holidays
@@ -40,7 +41,7 @@ import weekly_numbers
 
 BRASILIA = datetime.timezone(datetime.timedelta(hours=-3))
 PHARMACY, AIRPORTS, HOLIDAYS, ANDROID, TREASURY, BANKS, LINKS, FUNDS = "Farmácia Popular", "Aeroportos", "Feriados", "Android", "Tesouro Direto", "Bancos em funcionamento", "Endereços dos módulos", "Fundos da CVM"
-HOME_ASSISTANT, MCP = "Falhas do Home Assistant", "Versões do MCP"
+HOME_ASSISTANT, MCP, FLYERS = "Falhas do Home Assistant", "Versões do MCP", "Sites de folhetos"
 OLD_DAYS = 365
 
 
@@ -571,7 +572,7 @@ def sources(folder):
     return {**pages, PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)), AIRPORTS: (airports.SOURCE, ("airports",)), HOLIDAYS: (holidays.API.format(datetime.date.today().year), ("holidays",)), ANDROID: (android_levels.VERSIONS, ()),
             TREASURY: (treasury.SITE, ("service-addresses",)), receipt_portals.NAME: (receipt_portals.SOURCE, ("receipt-portals",)), openrouter_limits.NAME: (openrouter_limits.SOURCE, ("openrouter-limits",)), BANKS: (central_bank.SOURCE, ("banks",)), LINKS: (links.HOME, links.TABLES), FUNDS: (cvm_funds.SITE, ("service-addresses",)),
             HOME_ASSISTANT: ("https://alerts.home-assistant.io", ("service-addresses",)), MCP: (mcp_versions.SPEC, ()),
-            google_album.NAME: (google_album.SOURCE, ()), payment_codes.NAME: (payment_codes.SOURCE, (payment_codes.TABLE,))}
+            google_album.NAME: (google_album.SOURCE, ()), payment_codes.NAME: (payment_codes.SOURCE, (payment_codes.TABLE,)), FLYERS: (links.HOME, (flyer_sites.TABLE,))}
 
 
 def neglected(folder, pages):
@@ -639,7 +640,8 @@ WEEKLY = {CHROME: run_number("browser", CHROME, lambda today: {"chrome": weekly_
           HOME_ASSISTANT: run_review(HOME_ASSISTANT, "https://alerts.home-assistant.io e https://github.com/home-assistant/core/security/advisories",
                                      lambda folder, _today: home_assistant_alerts.review(load(folder, "service-addresses")["data"]), "home_assistant_alerts"),
           MCP: run_review(MCP, mcp_versions.SPEC, lambda _folder, _today: mcp_versions.review(), "mcp_versions"),
-          google_album.NAME: run_google_album, payment_codes.NAME: run_payment_codes}
+          google_album.NAME: run_google_album, payment_codes.NAME: run_payment_codes,
+          FLYERS: run_review(FLYERS, links.HOME, lambda folder, today: flyer_sites.review(load(folder, flyer_sites.TABLE), today), "flyer_sites")}
 
 
 def main(args=None):

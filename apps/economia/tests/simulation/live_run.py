@@ -2,7 +2,7 @@
 
     python tests/simulation/live_run.py --cep 01001-000 [--saida PASTA] [--itens 40] [--setor limpeza] [--vtex nome=https://site]
 
-Só as lojas com busca no site (sem IA): as fixas do app (LOJAS_DIRETAS), as redes conhecidas (SITES_REDES) que passam no
+Só as lojas com busca no site (sem IA): as redes conhecidas da tabela das lojas (store_list.CHAINS) que passam no
 mesmo teste do app (testa_site: o robots.txt deixa e o site é VTEX) e atendem o CEP, e as que vierem em --vtex. A Shopee e
 o AliExpress pedem as chaves de quem usa, que só ficam no servidor: aqui não são consultados (o relatório diz isso).
 
@@ -187,13 +187,12 @@ def por_medida(preco, tam):
 def lojas_da_rodada(S, rede, cep, extras):
     """{chave: loja} das lojas com busca no site que atendem o CEP e deixam consulta, e o que aconteceu com cada uma."""
     for k, url in extras:
-        S.VTEX_ACHADAS[k] = {"nome": k.title(), "site": url.rstrip("/"), "categoria": "mercados", "fixa": True}
-    fixas = {v["site"] for v in S.LOJAS_DIRETAS.values()}
-    for nome, site in S.SITES_REDES.items():
-        if site in fixas or any(v.get("site") == site for v in S.VTEX_ACHADAS.values()):
+        S.VTEX_ACHADAS[k] = {"nome": k.title(), "site": url.rstrip("/"), "categoria": "mercados", "da_casa": True}
+    for nome, (site, _) in S.CHAINS.items():
+        if any(v.get("site") == site for v in S.VTEX_ACHADAS.values()):
             continue
         k = nome.replace(" ", "-")
-        S.VTEX_ACHADAS[k] = {"nome": nome.title(), "site": site, "fixa": True,
+        S.VTEX_ACHADAS[k] = {"nome": nome.title(), "site": site, "da_casa": True,
                              "categoria": "farmacias" if nome in FARMACIAS else "petshops" if nome in PET else "mercados"}
     estado = {}
     for k, loja in list(S.todas_diretas().items()):
@@ -211,7 +210,6 @@ def lojas_da_rodada(S, rede, cep, extras):
                 e["estado"] = f"não respondeu ({type(ex).__name__})"
         if e["estado"] != "atende":
             S.VTEX_ACHADAS.pop(k, None)
-            S.LOJAS_DIRETAS.pop(k, None)
         estado[k] = e
     return estado
 
@@ -415,7 +413,7 @@ def main(argv=None):
     S = carregar_servidor(os.path.join(a.saida, "dados"))
     rede = Rede(S, os.path.join(a.saida, "cache"), a.conc, a.pausa)
     if a.sem_redes:
-        S.SITES_REDES = {}
+        S.CHAINS.clear()
     extras = [tuple(x.split("=", 1)) for x in a.vtex if "=" in x]
     t0 = time.time()
     estado = lojas_da_rodada(S, rede, cep, extras)

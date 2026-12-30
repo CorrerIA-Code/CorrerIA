@@ -1646,6 +1646,9 @@
    "subscriptions.json": [
     "gerencia"
    ],
+   "flyer-sites.json": [
+    "economia"
+   ],
    "stores.json": [
     "economia"
    ],

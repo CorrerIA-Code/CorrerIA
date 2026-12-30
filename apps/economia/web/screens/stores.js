@@ -9,7 +9,7 @@ import { JN, abreJanela, fechaJanela, fotoJn } from "../components/window.js";
 import { $, alterna, arr, tira } from "../core/boot.js";
 import { tudo } from "../core/navigation.js";
 import { acompanha, salvar } from "../core/save.js";
-import { ASS, D, G, MKT, MODO, estado, indexa, setD, setExemplo, ui } from "../core/state.js";
+import { ASS, D, FLYERS, G, MKT, MODO, estado, indexa, setD, setExemplo, ui } from "../core/state.js";
 import { salvarUI } from "../core/theme.js";
 import { corta, dataBR, km, norm } from "../helpers/format.js";
 import { marcaMkt, raioDe, setAcompanha } from "../helpers/offers.js";
@@ -140,7 +140,18 @@ function tiposDeLoja(){  // os tipos ligados em Configurações › Casa › Ond
     ativas.push({id:'online', nome:'Online', singular:'Online', redes:[], lojas:[], ofertas:[], cupons:[], lista:[]});
   return ativas;
 }
+const flyerNames = () => FLYERS.sites.map(s => s.nome).join(', ').replace(/, (?=[^,]*$)/, ' e ');
+// os sites de folhetos e, quando faz duas semanas que nenhum chega, o que a pessoa pode fazer (o none_since, no servidor)
+export function renderFlyers(){
+  desenhar(html`${pedacos(FLYERS.sites.map((s, i) => html`${i ? (i === FLYERS.sites.length - 1 ? ' e ' : ', ') : ''}<a class="site" href=${s.site} target="_blank" rel="noopener noreferrer">${s.nome}</a>`))}, lidos uma vez pela IA.`, $('flyerSites'));
+  $('flyerNames').textContent = flyerNames();
+  [['flyersNone', ''], ['opFlyersNone', ', em Mais › Lojas']].forEach(([id, where]) => {
+    $(id).hidden = !FLYERS.sem_desde || !estado.opcoes.folhetos;
+    $(id).textContent = FLYERS.sem_desde ? `Nenhum folheto chega desde ${FLYERS.sem_desde.split('-').reverse().join('/')}. Se a loja mostra o encarte no site dela, toque em Adicionar site, na loja${where}, e cole o endereço da página.` : '';
+  });
+}
 export function pintaLojas(){
+  renderFlyers();
   var ativas = tiposDeLoja();
   // abas por tipo de loja; procurando pelo nome, vale a lista inteira
   var aba = ativas.some(function(c){ return c.id === ui.lojasAba; }) ? ui.lojasAba : (ativas[0] || {}).id;

@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.193.0
+
+- **Lojas**: os mercados procurados são os do mapa perto da sua casa, em qualquer região do Brasil. Antes, quase todos eram do Sul. As lojas que você já usa continuam.
+- **Lojas**: um site fora do ar por um dia não tira mais a loja da lista.
+- **Folhetos**: o endereço de cada site de folhetos se atualiza sozinho. As imagens do Catálogos Ofertas voltaram.
+- **Folhetos**: depois de 2 semanas sem chegar nenhum, **Mais › Lojas** diz desde quando e mostra onde pôr a página do encarte da sua loja.
+
 ## 1.192.0
 
 - **Etanol ou gasolina**: o carro de cada casa tem o seu número, em **Mais › Configurações › Opções › Combustíveis**. Ele vale nos Gráficos, no Relatório, no sensor da gasolina e na resposta da IA. Sem um número, continuam os 70%.

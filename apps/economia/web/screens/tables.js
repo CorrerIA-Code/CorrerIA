@@ -1,4 +1,5 @@
 /* Configurações › Dados › Tabelas: o que muda por decisão de fora e vem sozinho (o official_tables.py), com o Atualizar agora. */
+import flyers from "../../app/tables/flyer-sites.json";
 import stores from "../../app/tables/stores.json";
 import { recarrega } from "../api/search.js";
 import { erroMsg, toast } from "../api/server.js";
@@ -13,6 +14,7 @@ var EXAMPLE = [{nome:'ICMS dos remédios por estado', conferida:'2026-12-29', fo
   {nome:'Alimentos das alergias', conferida:'2026-12-29', fonte:'https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/alimentos/perguntas-e-respostas-arquivos/rotulagem-de-alergenicos.pdf'},
   {nome:'Limites do Google', conferida:'2026-12-29', fonte:'https://developers.google.com/maps/billing-and-pricing/pricing'},
   {nome:'Lojas da internet', conferida:stores.updated, fonte:stores.source},
+  {nome:'Sites de folhetos', conferida:flyers.updated, fonte:flyers.source},
   {nome:'Limites do TomTom', conferida:'2026-12-29', fonte:'https://docs.tomtom.com/pricing'}];
 
 export function renderTables(tables){

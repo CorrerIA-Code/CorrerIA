@@ -6,21 +6,19 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from ai import search_prompts
-from data import files as data_files
+from data import config, files as data_files
+from flyers import flyer_sites
 from helpers import dates, money, text_economia as text
 from integrations import postal_code, web
 from matching import size, vocabulary
 import settings
-from stores import names, region
+from stores import house_stores, names, region, store_list
 from shared import robots
 
 # ---------- busca direta nas lojas: o próprio site responde com o preço da loja do CEP ----------
-# Giassi e Angeloni usam a VTEX: /api/checkout/pub/regions diz qual loja atende o CEP e a busca do site
-# (intelligent-search) devolve produto, preço e estoque dessa loja. Não precisa de login nem de IA.
-LOJAS_DIRETAS = {
-    "giassi": {"nome": "Giassi", "site": "https://www.giassi.com.br", "categoria": "mercados"},
-    "angeloni": {"nome": "Angeloni", "site": "https://super.angeloni.com.br", "categoria": "mercados"},
-}
+# Muita loja usa a VTEX: /api/checkout/pub/regions diz qual loja da rede atende o CEP, e a busca do site (intelligent-search) devolve produto, preço
+# e estoque dessa loja. Não precisa de login nem de IA. Nenhuma vem escrita aqui: o EconomIA testa o site das que o mapa mostra perto da casa e das
+# que a pessoa cadastrou, e guarda em lojas_site.json as que têm a busca e deixam usar.
 VTEX_TESTE = os.environ.get("OFERTAS_VTEX_TESTE")  # só para testes: um servidor falso no lugar dos sites
 _regioes = {}
 _vendedores = {}  # Id da região -> os vendedores (sellers) que atendem o CEP, na ordem do site: o primeiro é a loja
@@ -28,20 +26,34 @@ VAZIAS_BUSCA = {"de", "da", "do", "das", "dos", "para", "com", "em", "e", "a", "
 UNIDADE_NOME = re.compile(r"(\d+(?:[.,]\d+)?)\s*(ml|l|lt|litros?|kg|g|gr|un|und|unid|unidades?|m|metros?)\b", re.I)
 
 
-VTEX_ACHADAS = {}  # lojas cadastradas ou achadas pela busca com site VTEX que permite consulta automática
+VTEX_ACHADAS = {}  # lojas cadastradas ou achadas no mapa, com site VTEX que permite consulta automática
+_read = {"memo": False}
 LOJAS_SITE = os.path.join(settings.DATA, "lojas_site.json")
+FIRST_TIME = 15  # quantos sites se testam na primeira busca da casa, quando nenhum foi testado ainda
 CAMINHOS_VTEX = ("/api/checkout/pub/regions", "/api/io/_v/api/intelligent-search/product_search/")
 
 
 def todas_diretas():
-    out = {k: dict(v, fixa=True) for k, v in LOJAS_DIRETAS.items()}
-    for k, v in VTEX_ACHADAS.items():
-        out.setdefault(k, v)
+    """{chave: {nome, site, categoria, da_casa?}} das lojas com busca direta. Depois de abrir o módulo, vêm do que ficou guardado."""
+    if not _read["memo"]:
+        for k, v in _from_memo(house_stores.keep_used(), config.ler_config()).items():
+            VTEX_ACHADAS.setdefault(k, v)
+        _read["memo"] = True
+    return dict(VTEX_ACHADAS)
+
+
+def _from_memo(memo, cfg):
+    marked, out = search_prompts.mkts_marcados(cfg), {}
+    for o, m in memo.items():
+        if m.get("marketplace") and names.mkt_id(m.get("nome") or "") not in marked:
+            continue  # A loja online que o Testar agora achou, só com ela marcada
+        if m.get("vtex") and m.get("permite") and m.get("nome"):
+            out[text.slug(m["nome"], 30)] = {"nome": m["nome"], "site": o, "categoria": m.get("categoria") or "mercados", **({"da_casa": True} if m.get("da_casa") else {})}
     return out
 
 
 def nome_direta(nome):
-    """Nome de uma loja com busca direta escrito do jeito dela (Giassi Supermercados → Giassi)."""
+    """Nome de uma loja com busca direta escrito do jeito dela (Solaris Supermercados → Solaris)."""
     n = text.norm(nome).replace(" ", "")
     for k, loja in todas_diretas().items():
         if n.startswith(k.replace("-", "")):
@@ -106,25 +118,14 @@ def testa_site(origem, cep):
     return res
 
 
-SITES_REDES = {
-    "raia": "https://www.drogaraia.com.br", "drogasil": "https://www.drogasil.com.br", "pague menos": "https://www.paguemenos.com.br",
-    "nissei": "https://www.farmaciasnissei.com.br", "panvel": "https://www.panvel.com", "catarinense": "https://www.drogariacatarinense.com.br",
-    "sao joao": "https://www.saojoaofarmacias.com.br", "cobasi": "https://www.cobasi.com.br", "petz": "https://www.petz.com.br",
-    "bistek": "https://www.bistek.com.br", "fort": "https://www.fortatacadista.com.br", "atacadao": "https://www.atacadao.com.br",
-    "giassi": "https://www.giassi.com.br", "angeloni": "https://super.angeloni.com.br",
-    "farmasesi": "https://www.farmasesi.com.br", "sesi": "https://www.farmasesi.com.br",
-}
-# redes de farmácia cujo nome no mapa costuma vir com a filial depois ("FarmaSesi - Centro", "Droga Raia Centro")
-SITES_COM_FILIAL = {"raia", "drogasil", "pague menos", "nissei", "panvel", "catarinense", "sao joao", "farmasesi", "sesi"}
-
-
 def site_da_rede(nome, cidade=""):
-    """Site de rede conhecida pelo nome ("Atacadão Exemplópolis" → atacadao.com.br; "Atacadão Dia a Dia" não é a mesma rede)."""
+    """O site de uma rede conhecida, da tabela das lojas, para a loja que o mapa mostra sem site ("Atacadão Exemplópolis" → atacadao.com.br; "Atacadão Dia a
+    Dia" não é a mesma rede). O nome de farmácia costuma vir com a filial depois ("FarmaSesi - Centro", "Droga Raia Centro")."""
     tira = set(text.norm(cidade or "").split())
     k = " ".join(w for w in names.chave_loja(nome).split() if w not in tira)
-    if k in SITES_REDES:
-        return SITES_REDES[k]
-    return next((SITES_REDES[r] for r in SITES_COM_FILIAL if k.startswith(r + " ")), None)
+    if k in store_list.CHAINS:
+        return store_list.CHAINS[k][0]
+    return next((site for key, (site, branches) in store_list.CHAINS.items() if branches and k.startswith(key + " ")), None)
 
 
 def candidatos_site(cfg):
@@ -147,6 +148,11 @@ def candidatos_site(cfg):
             site = l.get("site") if text.url_ok(l.get("site")) else site_da_rede(nomes[l["rede"]], cidade)
             if site:
                 out.setdefault(origem_de(site), (nomes[l["rede"]], c["id"]))
+    for cat, stores in house_stores.on_the_map().items():  # na primeira busca, só o mapa sabe quais há perto
+        for l in stores:
+            site = l.get("site") if text.url_ok(l.get("site")) else site_da_rede(l["nome"], cidade)
+            if site:
+                out.setdefault(origem_de(site), (names.nome_bonito(l["nome"]) if l["nome"] == l["nome"].upper() else l["nome"], cat))
     of = data_files.ler_json(settings.OFERTAS, {}) or {}
     links = {}
     for i in of.get("lista") or []:
@@ -167,36 +173,44 @@ def candidatos_site(cfg):
     for m in region.regiao_guardada(cfg):
         if (m.get("entrega") or {}).get("atende") and text.url_ok(m.get("site")):
             out.setdefault(origem_de(m["site"]), (m["nome"], "online"))
-    fixas = {origem_de(v["site"]) for v in LOJAS_DIRETAS.values()} | {"https://www.kimbino.com.br", "https://seusfolhetos.com.br"}
-    return {o: v for o, v in out.items() if o not in fixas}
+    flyers = {a["base"] for a in flyer_sites.AGREGADORES}
+    return {o: v for o, v in out.items() if o not in flyers}
+
+
+def test_again(memo, o, cep, nome, categoria):
+    """Testa o site e guarda em memo. Fora do ar hoje, o que já se sabia dele continua: a loja não perde a busca por um dia ruim."""
+    before = memo.get(o) or {}
+    memo[o] = dict(testa_site(o, cep), nome=nome, categoria=categoria)
+    if before.get("da_casa"):
+        memo[o].update({k: before[k] for k in ("nome", "categoria", "da_casa")})
+    if memo[o].get("sem_resposta"):
+        memo[o].update({k: before[k] for k in ("vtex", "permite", "paginas", "regras", "sitemaps") if before.get(k)})
+    return memo[o]
 
 
 def atualiza_diretas(cfg, max_novas=6):
     """Testa o site das lojas (uma vez por semana cada) e liga a busca direta nas que são VTEX e permitem consulta."""
-    memo = data_files.ler_json(LOJAS_SITE, {}) or {}
+    memo = house_stores.keep_used()
     semana = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(timespec="seconds")
-    novas = 0
+    novas, max_novas = 0, max_novas if memo or not max_novas else max(max_novas, FIRST_TIME)
     for o, (nome, cat) in candidatos_site(cfg).items():
         m = memo.get(o)
         if m and m.get("em", "") >= semana:
-            m.update({"nome": nome, "categoria": cat})
+            if not m.get("da_casa"):  # a da casa fica com o nome de antes: é por ele que se acham o histórico e o que se aprendeu dela
+                m.update({"nome": nome, "categoria": cat})
             continue
         if novas >= max_novas:
             continue
         novas += 1
-        memo[o] = dict(testa_site(o, cfg.get("cep")), nome=nome, categoria=cat)
+        test_again(memo, o, cfg.get("cep"), nome, cat)
         settings.log(f"site de {nome}: " + (f"sem resposta ({memo[o].get('detalhe') or memo[o].get('erro')}), tento de novo amanhã" if memo[o].get("sem_resposta") else "busca direta ligada" if memo[o]["vtex"] else
                                    "não deixa programas usarem a busca do site" + (", mas deixa abrir as páginas de produto" if memo[o].get("paginas") else "")
                                    if not memo[o]["permite"] else "sem busca direta"))
     if novas:
         data_files.gravar_json(LOJAS_SITE, memo)
     VTEX_ACHADAS.clear()
-    mkts = search_prompts.mkts_marcados(cfg)
-    for o, m in memo.items():
-        if m.get("marketplace") and names.mkt_id(m.get("nome") or "") not in mkts:
-            continue  # A loja online que o Testar agora achou, só com ela marcada
-        if m.get("vtex") and m.get("permite") and m.get("nome"):
-            VTEX_ACHADAS[text.slug(m["nome"], 30)] = {"nome": m["nome"], "site": o, "categoria": m.get("categoria") or "mercados"}
+    VTEX_ACHADAS.update(_from_memo(memo, cfg))
+    _read["memo"] = True
     return memo
 
 
@@ -210,7 +224,7 @@ def regiao_direta(chave, cep):
     r = d[0] if isinstance(d, list) and d else {}
     vend = (r.get("sellers") or [{}])[0] if r.get("sellers") else {}
     nome = str(vend.get("name") or "").strip()
-    if re.fullmatch(r"[a-z]+\d*", nome):  # "giassi01": código, não nome de loja
+    if re.fullmatch(r"[a-z]+\d*", nome):  # "solaris01": código, não nome de loja
         nome = ""
     val = (r.get("id") if vend else None, nome)
     _regioes[k] = (*val, time.time())
@@ -300,7 +314,7 @@ def lojas_diretas_status(cfg):
     for k, loja in todas_diretas().items():
         try:
             reg, nome = regiao_direta(k, cfg.get("cep"))
-            out.append({"id": k, "nome": loja["nome"], "atende": bool(reg), "loja": nome, "fixa": bool(loja.get("fixa"))})
+            out.append({"id": k, "nome": loja["nome"], "atende": bool(reg), "loja": nome})
         except Exception as e:  # noqa: BLE001
             out.append({"id": k, "nome": loja["nome"], "atende": None, "erro": str(e)[:120]})
     pag = sorted(m["nome"] for m in memo.values() if m.get("nome") and m.get("paginas") and not (m.get("vtex") and m.get("permite")))

@@ -154,7 +154,7 @@ function pintaRotCtrl(){
   var sel = listaRoteiro();  // Uma lista ou Nenhuma, sem Todas
   desenhar(!ls.length ? '' : pedacos(idsRoteiro().map(function(id){ return html`<button type="button" data-rl="${id}" aria-pressed="${id === sel}">${icPick(icLista(id))}<span>${nomeLista(id)}</span></button>`; })), $('rotListas'));
 }
-// O carrinho de verdade no site da loja (Giassi, Angeloni e as do mesmo site), pelo CEP: em cada parada dessas lojas, o Simular carrinho põe os
+// O carrinho de verdade no site da loja (as com busca direta), pelo CEP: em cada parada dessas lojas, o Simular carrinho põe os
 // itens da parada no carrinho do site (sem comprar) e mostra o preço de agora, o que está fora do estoque, o frete de entregar e de retirar, o frete
 // grátis e as promoções
 var CARRINHO = {}, simulating = {};  // id da parada -> [{produto, quantidade}]; e as que esperam a resposta do site

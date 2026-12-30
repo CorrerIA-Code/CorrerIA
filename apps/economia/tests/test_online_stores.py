@@ -87,17 +87,17 @@ class TestaSite(Base):
         self.lojas.paginas["/regional/robots.txt"] = (200, "User-agent: *\nDisallow: /api/\n", "text/plain")
         cand = S.candidatos_site(cfg)
         self.assertEqual(cand, {b + "/super-vale": ("Super Vale", "mercados"), b + "/farmavida": ("Farmácia Vida", "farmacias"),
-                                b + "/regional": ("Mercado Regional", "online")}, "o site do Giassi (fixo) fica de fora")
+                                b + "/regional": ("Mercado Regional", "online"), "https://www.giassi.com.br": ("Giassi", "mercados")})
         memo = S.atualiza_diretas(cfg)
-        self.assertEqual(S.VTEX_ACHADAS, {"super-vale": {"nome": "Super Vale", "site": b + "/super-vale", "categoria": "mercados"}})
+        self.assertEqual({k: v for k, v in S.VTEX_ACHADAS.items() if not v.get("da_casa")}, {"super-vale": {"nome": "Super Vale", "site": b + "/super-vale", "categoria": "mercados"}})
         self.assertTrue(memo[b + "/farmavida"]["paginas"])
         n = len(self.lojas.pedidos)
         S.atualiza_diretas(cfg)
         self.assertEqual(len(self.lojas.pedidos), n, "cada site é testado uma vez por semana")
         self.assertEqual(S.chave_direta(b + "/super-vale"), "super-vale")
         st = {x["id"]: x for x in S.lojas_diretas_status(cfg)}
-        self.assertEqual((st["giassi"]["atende"], st["giassi"]["fixa"], st["giassi"]["loja"]), (True, True, ""), "giassi01 é código, não nome de loja")
-        self.assertEqual((st["super-vale"]["atende"], st["super-vale"]["fixa"]), (True, False))
+        self.assertEqual((st["giassi"]["atende"], st["giassi"]["loja"]), (True, ""), "giassi01 é código, não nome de loja")
+        self.assertIs(st["super-vale"]["atende"], True)
         self.assertTrue(st["farmacia-vida"]["paginas"])
         # a loja VTEX achada entra na busca direta
         self.ofertas({"categorias": [categoria("mercados", [("merc-super-vale", "Super Vale", 1.0)])]})
@@ -631,9 +631,9 @@ class CandidatosBordas(Base):
     def test_ate_tantos_sites_novos_por_vez(self):
         S, b = self.S, self.lojas.base
         cfg = self.config(lojas={"adicionar": [{"categoria": "mercados", "nome": f"Loja {i}", "site": f"{b}/loja{i}/"} for i in range(4)]})
-        memo = S.atualiza_diretas(cfg, max_novas=2)
-        self.assertEqual(sorted(memo), [b + "/loja0", b + "/loja1"], "os outros ficam para a próxima")
-        self.assertEqual(len(S.atualiza_diretas(cfg, max_novas=2)), 4)
+        tested = lambda: sorted(o for o in S.atualiza_diretas(cfg, max_novas=2) if o.startswith(b))  # noqa: E731
+        self.assertEqual(tested(), [b + "/loja0", b + "/loja1"], "os outros ficam para a próxima")
+        self.assertEqual(len(tested()), 4)
 
 
 class NenhumaMarcada(Base):
@@ -745,9 +745,10 @@ class NenhumaMarcada(Base):
         # a que tem busca direta (VTEX), igual
         S.gravar_json(S.LOJAS_SITE, {b + "/solaris-online": {"nome": "Sam's Club", "categoria": "online", "marketplace": True, "vtex": True, "permite": True, "em": "2099-01-01"}})
         S.atualiza_diretas(self.cfg())
-        self.assertEqual(S.VTEX_ACHADAS, {})
+        found = lambda: [v["nome"] for v in S.VTEX_ACHADAS.values() if not v.get("da_casa")]  # noqa: E731
+        self.assertEqual(found(), [])
         S.atualiza_diretas(self.cfg(mkts=["samsclub"]))
-        self.assertEqual([v["nome"] for v in S.VTEX_ACHADAS.values()], ["Sam's Club"])
+        self.assertEqual(found(), ["Sam's Club"])
 
     def test_o_google_shopping_so_com_loja_para_aproveitar(self):
         S = self.S

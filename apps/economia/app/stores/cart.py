@@ -15,7 +15,7 @@ CARRINHO_MAX = 40
 
 
 def loja_carrinho(rid):
-    """A loja com busca direta (VTEX) de um id de rede da busca ("giassi", "merc-giassi") ou do nome dela, ou None."""
+    """A loja com busca direta (VTEX) de um id de rede da busca ("solaris", "merc-solaris") ou do nome dela, ou None."""
     r = text.norm(str(rid or "")).replace(" ", "").replace("-", "")
     for k, loja in stores_direct.todas_diretas().items():
         if r and any(r == c or r.endswith(c) for c in (k, text.norm(loja["nome"]).replace(" ", ""))):
@@ -51,7 +51,7 @@ def simular_carrinho(cfg, rid, itens):
     parada no carrinho do site. ErroBusca com a frase para a pessoa; outro erro é o site que respondeu estranho."""
     k = loja_carrinho(rid)
     if not k:
-        raise settings.ErroBusca("Essa loja não deixa simular o carrinho no site. Dá certo no Giassi, no Angeloni e nas lojas com o mesmo site.")
+        raise settings.ErroBusca("Essa loja não deixa simular o carrinho no site. Dá certo nas que mostram «Site com busca direta» em Mais › Lojas, no Como foi testado.")
     nome = (stores_direct.todas_diretas().get(k) or {}).get("nome") or k
     cep = re.sub(r"\D", "", str(cfg.get("cep") or ""))
     if len(cep) != 8:
@@ -62,7 +62,7 @@ def simular_carrinho(cfg, rid, itens):
     if not vend:
         raise settings.ErroBusca(f"O {nome} não entrega no seu CEP.")
     of = data_files.ler_json(settings.OFERTAS, {}) or {}
-    # o link do produto desta loja em cada item da última busca (a chave do link é o id da rede: "giassi")
+    # o link do produto desta loja em cada item da última busca (a chave do link é o id da rede: "solaris")
     links = {text.norm(i.get("produto")): next((v for r, v in (i.get("links") or {}).items() if loja_carrinho(r) == k), None)
              for i in of.get("lista") or [] if isinstance(i, dict) and i.get("produto")}
     pedido, sem = [], []

@@ -15,7 +15,7 @@ from search import direct as search_direct, merge, queue, results, silent_stores
 from services import options, restock, tastes
 import settings
 import state
-from stores import direct as stores_direct
+from stores import direct as stores_direct, house_stores
 from shared import browser_agent
 from shared import safe_files
 import contextlib
@@ -95,10 +95,10 @@ def item_generico(nome, cfg=None):
 
 def _diretas_do_cep(cfg, cats, todas):
     """As lojas com busca direta do tipo pedido que atendem o CEP: (chave, loja, categoria, região, unidade)."""
-    perto = search_prompts.lojas_perto_cat(cfg)
+    perto = {**{text.norm(l["nome"]): c for c, ls in house_stores.on_the_map().items() for l in ls}, **search_prompts.lojas_perto_cat(cfg)}
     pode = set(cats) | ({"online"} if search_prompts.entrega_ligada(cfg) and "online" in (cfg.get("categorias") or list(settings.CATEGORIAS)) else set())
     for k, loja in todas.items():
-        cat_id = (loja.get("categoria") or "mercados") if loja.get("fixa") else search_prompts.categoria_da_loja(loja["nome"], perto)
+        cat_id = (loja.get("categoria") or "mercados") if loja.get("da_casa") else search_prompts.categoria_da_loja(loja["nome"], perto)
         if cat_id not in pode:
             continue
         try:
@@ -124,7 +124,7 @@ def marcas_nas_lojas(cfg, nome, cats):
     """Os produtos de cada loja com busca no site que casam com o item (o mesmo casamento do Buscar item; sem nenhum, a busca mais solta, e
     aí `parecido`): (linhas, parecido, lojas que responderam, fotos {id: endereço}, quantas lojas atendem o CEP). O pacote ("6x1L",
     "Kit") fica sem o preço por litro: o preço é dos 6."""
-    todas = {k: v for k, v in stores_direct.todas_diretas().items() if (v.get("categoria") or "mercados") in cats or not v.get("fixa")}
+    todas = {k: v for k, v in stores_direct.todas_diretas().items() if (v.get("categoria") or "mercados") in cats or not v.get("da_casa")}
     achados, parecido, lojas, tentadas = [], False, [], 0
     for k, loja, cat_id, reg, _ in _diretas_do_cep(cfg, cats, todas):
         tentadas += 1

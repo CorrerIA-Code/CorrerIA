@@ -3,7 +3,7 @@ import { pintaUso, setUSO } from "../components/ai-usage.js";
 import { BUSCANDO, BUSCA_IT, buscaT, itBusca, itBuscando, pintaLado, setBUSCANDO, setBUSCA_IT, setBuscaT, setPARECIDOS, setPROCURADOS } from "../components/nav.js";
 import { $, arr } from "../core/boot.js";
 import { abrirMais, tudo } from "../core/navigation.js";
-import { D, MODO, estado, indexa, setD, setExemplo, ui, useStores } from "../core/state.js";
+import { D, MODO, estado, indexa, setD, setExemplo, ui, useFlyers, useStores } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { erroVale } from "../helpers/offers.js";
 import { guardaGratis, setAMADOS, setBUSCAS_SITE, setCLUBES, setCLUBES_BEN, setSIM_SALVOS } from "../screens/benefits.js";
@@ -128,7 +128,7 @@ export function acompanhaBusca(inicial){
 export function recarrega(comp, calado){  // calado: só os amados e os odiados do InventarIA, que chegaram depois
   fetch('api/estado', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(api){
     if (api.uso_ia){ setUSO(api.uso_ia); pintaUso(); }
-    useStores(api.lojas_online);
+    useStores(api.lojas_online); useFlyers(api.folhetos);
     setCOMP(api.comparacoes || {}); setCLUBES_BEN(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setBUSCAS_SITE(api.buscas || {}); setSIM_SALVOS(api.similares || {}); setPARECIDOS(api.parecidos || {}); setPROCURADOS(api.procurados || {}); setPRECOS_DIA(api.precos_dia || {}); setBAIXAS(api.baixas || {}); setAMADOS(api.amados || {}); guardaGratis(api.farmacia_popular); setRECLAME_ON(!!api.reclame_aqui); setSEM_RESPOSTA(api.sem_resposta || {}); setPELA_API(arr(api.pela_api));
     if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setExemplo(false); indexa(); pintaSync(); tudo(); carregaRotas(); if (!comp && !calado && !arr((api.busca || {}).avisos).length) toastSozinho('Ofertas atualizadas'); }
     else if (comp) pintaDeals();

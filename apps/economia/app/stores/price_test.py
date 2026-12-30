@@ -5,7 +5,7 @@ import urllib.request
 from datetime import datetime
 
 from data import files as data_files
-from flyers import aggregators, instagram, weekly
+from flyers import aggregators, flyer_sites, instagram, weekly
 from helpers import dates, money, text_economia as text
 from integrations import aliexpress, page_browser, postal_code, serpapi, shopee
 from matching import item_name, vocabulary
@@ -82,11 +82,9 @@ def testa_preco_loja(cat_id, nome, l, memo, cidade, cache_f, cfg, buscas_folheto
         o = stores_direct.origem_de(site)
         st["site"] = o.split("://", 1)[-1].replace("www.", "")
         k0 = chave_direta(o)
-        m = {"vtex": True, "permite": True} if k0 and stores_direct.todas_diretas()[k0].get("fixa") else memo.get(o) or {}
-        if forcar and not (k0 and stores_direct.todas_diretas()[k0].get("fixa")):
-            m = {}
+        m = {} if forcar else memo.get(o) or {}
         if not m or m.get("sem_resposta"):  # no Encontrar lojas, site que falhou é testado de novo na hora
-            m = memo[o] = dict(stores_direct.testa_site(o, cfg.get("cep")), nome=nome, categoria=cat_id)
+            m = stores_direct.test_again(memo, o, cfg.get("cep"), nome, cat_id)
         barrado = bool(m.get("bloqueio")) or (not m.get("sem_resposta") and not (m.get("vtex") and m.get("permite")) and not m.get("paginas"))
         if m.get("sem_resposta"):  # tenta de novo amanhã; a proteção contra programas não costuma mudar, então nem promete
             st["passos"].append(f"✗ O site {st['site']} {m.get('erro') or 'não respondeu'}" + ("." if m.get("bloqueio") else ". Tento de novo amanhã."))
@@ -229,7 +227,7 @@ def testa_preco_loja(cat_id, nome, l, memo, cidade, cache_f, cfg, buscas_folheto
                 st["como"] = "folheto_novo"
                 st["passos"].append(f"✓ Tem folheto da semana no {a['nome']}" + quem_le(cfg, "o folheto"))
             else:
-                sem = [x["nome"] for x in aggregators.AGREGADORES if x["nome"] not in diag_f]
+                sem = [x["nome"] for x in flyer_sites.AGREGADORES if x["nome"] not in diag_f]
                 txt = ("✗ Sem folheto no " + ", ".join(sem[:-1]) + (" e " if len(sem) > 1 else "") + sem[-1]) if sem else "✗ Sem folheto"
                 txt += "".join(f"; {k}: {v}" for k, v in diag_f.items())
                 st["passos"].append(txt + ".")

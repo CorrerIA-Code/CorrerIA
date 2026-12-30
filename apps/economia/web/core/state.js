@@ -1,4 +1,5 @@
 /* O estado da tela e o que se guarda no aparelho. */
+import flyers from "../../app/tables/flyer-sites.json";
 import stores from "../../app/tables/stores.json";
 import { diasCada } from "../components/custom-field.js";
 import { pessoasDe } from "../components/icons.js";
@@ -31,6 +32,9 @@ export function descrevePets(p){
 }
 // As lojas da internet e as assinaturas com frete grátis, da tabela do servidor (stores/store_list.py); na prévia, a que veio com o módulo
 export var MKT = stores.data.lojas, ASS = stores.data.clubes;
+// Os sites de folhetos ({nome, site}, da tabela flyer-sites) e desde quando nenhum folheto chega (vazio: está chegando, ou ninguém procura)
+export var FLYERS = {sites:flyers.data.sites, sem_desde:''};
+export function useFlyers(data){ if (data) FLYERS = data; }
 export function useStores(data){ var t = data || stores.data; MKT = t.lojas; ASS = t.clubes; }
 export var DIAS = [{id:'dom', n:'Dom'}, {id:'seg', n:'Seg'}, {id:'ter', n:'Ter'}, {id:'qua', n:'Qua'}, {id:'qui', n:'Qui'}, {id:'sex', n:'Sex'}, {id:'sab', n:'Sáb'}];
 export function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }

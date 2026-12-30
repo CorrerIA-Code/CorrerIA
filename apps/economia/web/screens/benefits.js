@@ -25,7 +25,7 @@ export var SVG_CLUBE = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 export function clubeHtml(c, l){
   if (!/^(farmacias|mercados|petshops)$/.test(c.id)) return '';
   var k = clubeDe(c, l), socio = estado.clubes.indexOf(l.rede) >= 0, rb = CLUBES_BEN[chaveLoja(G[l.rede].nome)];
-  // Os benefícios que a IA achou valem sobre a lista do app (o Clube Angeloni, de pontos, ganha o botão depois deles)
+  // Os benefícios que a IA achou valem sobre a lista do app (o clube de pontos ganha o botão depois deles)
   var tem = rb ? !!(rb.clube || arr(rb.beneficios).length) : k !== null;
   if (!tem && !socio) return '';
   // Um botão do app com a caixinha de marcar, para ficar claro que o toque diz que você é do clube (o preço de sócio passa a valer); com o nome do

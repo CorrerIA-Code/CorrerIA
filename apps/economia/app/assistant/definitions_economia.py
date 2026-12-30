@@ -75,10 +75,10 @@ FERRAMENTAS_CORRERIA = [
                   "a média e os postos mais baratos. Com produto, só ele (com mais postos).",
      "entrada": schema._obj({"produto": {"type": "string", "description": "gasolina, gasolina aditivada, etanol, diesel, diesel s10 ou gnv. Vazio: todos."}})},
     {"nome": "carrinho", "titulo": "Simular o carrinho no site", "grava": False, "apaga": False,
-     "descricao": "Põe itens da lista no carrinho do site de uma loja (Giassi, Angeloni e outras com o mesmo site), pelo CEP da casa, "
+     "descricao": "Põe itens da lista no carrinho do site de uma loja que o economia_lojas mostra com preço direto, pelo CEP da casa, "
                   "sem comprar: o preço de agora, o que está fora do estoque, o frete de entregar e de retirar, o frete grátis e as "
                   "promoções do carrinho. Usa o produto que a última busca achou; sem produtos, a lista toda.",
-     "entrada": schema._obj({"loja": {"type": "string", "description": "A loja, como \"Giassi\" ou \"Angeloni\"."},
+     "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja, como em economia_lojas."},
                       "produtos": {"type": "array", "items": {"type": "string"}, "description": "Os itens, com os nomes da lista. Vazio: a lista toda."}}, ("loja",))},
     {"nome": "ofertas", "titulo": "Ofertas", "grava": False, "apaga": False,
      "descricao": "As ofertas válidas hoje das lojas acompanhadas, as de maior desconto primeiro (ou na ordem pedida), cada uma com o "

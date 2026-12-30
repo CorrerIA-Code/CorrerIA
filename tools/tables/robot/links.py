@@ -128,7 +128,7 @@ def addresses(tables):
     rows = [("receipt-portals", "Nota fiscal, consulta nacional", portals["nacional"])]
     rows += [("receipt-portals", f"Nota fiscal, {state} (o ENCAT diz {row['encat']})", row["consulta"]) for state, row in portals["estados"].items()]
     rows += [("banks", f"Ofertas do {bank['nome']}", bank["ofertas"]) for bank in banks["bancos"] if "ofertas" in bank]
-    rows += [("stores", store["nome"], store["site"]) for store in stores["lojas"]]
+    rows += [("stores", store["nome"], store["site"]) for store in [*stores["lojas"], *stores.get("redes", [])]]
     rows += [("stores", f"Busca em {store['nome']}", store["busca"].replace("{q}", SAMPLE).replace("{q-}", SAMPLE)) for store in stores["lojas"] if "busca" in store]
     rows += [("subscriptions", plan["nome"], plan["url"]) for kind in ("promocoes", "precos") for plan in plans[kind]]
     found = {}

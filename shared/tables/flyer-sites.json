@@ -1,0 +1,14 @@
+{
+"name": "flyer-sites",
+"updated": "2026-12-29",
+"source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/flyer-sites.json",
+"about": "Os sites que juntam os folhetos das lojas, na ordem em que o EconomIA procura. loja: o caminho da página de uma loja, com {} no lugar do nome; nomes: os jeitos de escrever o nome da loja nesse caminho; leitor: qual dos leitores do módulo entende o site (um que ele não conhece fica de fora); imagens: os domínios das páginas do folheto; pasta: o começo do caminho delas; tamanhos: as pastas de tamanho a experimentar, quando a página só mostra miniaturas; exemplo: uma loja que o site sempre tem, para o robô conferir toda semana se ele abre, deixa ler e mostra folheto. O robots.txt de cada um é conferido na hora, em cada casa.",
+"data": {
+"sites": [
+{"id": "kimbino", "nome": "Kimbino", "site": "https://www.kimbino.com.br", "loja": "/{}/", "nomes": ["{}", "{}-atacadista", "{}-supermercados", "supermercados-{}", "{}-supermercado"], "leitor": "kimbino", "imagens": ["leafletscdn.com", "kimbicdn.com"], "pasta": "/data/", "exemplo": "assai-atacadista"},
+{"id": "seusfolhetos", "nome": "Seus Folhetos", "site": "https://seusfolhetos.com.br", "loja": "/{}-ofertas", "nomes": ["{}", "{}-atacadista", "supermercados-{}"], "leitor": "seusfolhetos", "imagens": ["seusfolhetos.com.br"], "pasta": "/public/gimg/", "exemplo": "atacadao"},
+{"id": "portafolhetos", "nome": "Portafolhetos", "site": "https://www.portafolhetos.com.br", "loja": "/{}/", "nomes": ["{}", "{}-atacadista", "{}-supermercados", "supermercados-{}"], "leitor": "kimbino", "imagens": ["leafletscdn.com", "kimbicdn.com"], "pasta": "/data/", "exemplo": "atacadao"},
+{"id": "catalogosofertas", "nome": "Catálogos Ofertas", "site": "https://www.catalogosofertas.com.br", "loja": "/lojas/{}/ofertas-catalogos", "nomes": ["{}", "{}-atacadista", "supermercados-{}"], "leitor": "catalogosofertas", "imagens": ["offers-cdn.net", "catalogosofertas.com.br"], "pasta": "/assets/uploads/flyers/", "tamanhos": ["1040x1080WebP", "780x810WebP", "1300x1350WebP", "1000x1000WebP", "1200x1200WebP", "1500x1500WebP", "800x800WebP", "normalWebP", "normal", "largeWebP", "large", "bigWebP", "big", "zoomWebP", "zoom", "original", "520x540WebP"], "exemplo": "carrefour"}
+]
+}
+}

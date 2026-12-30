@@ -17,7 +17,7 @@ def busca_direta(cfg, itens=None, cats=("mercados",), relaxar=False):
     vet, rivais = meaning._sentido_de(cfg), shopping_list.nomes_da_lista(cfg)  # O sentido, só com ele ligado
     if not nomes or not cfg.get("cep"):
         return []
-    todas = {k: v for k, v in stores_direct.todas_diretas().items() if (v.get("categoria") or "mercados") in cats or not v.get("fixa")}
+    todas = {k: v for k, v in stores_direct.todas_diretas().items() if (v.get("categoria") or "mercados") in cats or not v.get("da_casa")}
     achados, lojas, sims = {}, {}, {}  # categoria -> item -> loja -> [candidatos]; categoria -> lojas; similares do mesmo jeito
     parecidos = {}  # Item -> loja -> achado pela busca solta
     com_sim = barcodes.quer_similares(cfg)

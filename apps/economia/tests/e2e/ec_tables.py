@@ -24,7 +24,7 @@ def day(name):
 async def main():
     today = date.today().isoformat()
     with FakeTables() as site, App({"cep": CEP, "categorias": ["farmacias"], "lista": [{"produto": "Losartana 50 mg"}]}, buscar=False, env={"TABELAS_URL": site.url}) as app:
-        expected = [[title, f"Conferida em {day(name)}. Ver a fonte", bundled(name)["source"]] for name, title in (("medicine-icms", "ICMS dos remédios por estado"), ("popular-pharmacy", "Lista da Farmácia Popular"), ("allergens", "Alimentos das alergias"), ("google-limits", "Limites do Google"), ("stores", "Lojas da internet"))]
+        expected = [[title, f"Conferida em {day(name)}. Ver a fonte", bundled(name)["source"]] for name, title in (("medicine-icms", "ICMS dos remédios por estado"), ("popular-pharmacy", "Lista da Farmácia Popular"), ("allergens", "Alimentos das alergias"), ("google-limits", "Limites do Google"), ("stores", "Lojas da internet"), ("flyer-sites", "Sites de folhetos"))]
         expected.append(["Limites do TomTom", expected[3][1], "https://docs.tomtom.com/pricing"])
         async with async_playwright() as p:
             for width, dark in ((320, True), (390, False), (1280, False)):
@@ -72,7 +72,7 @@ async def main():
             await pg.route("**/*", loose)
             await pg.goto("http://exemplo.test/")
             await abrir_mais(pg, "dados")
-            check([r[0] for r in await pg.evaluate(ROWS)] == ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Limites do TomTom"], "na página solta, as do exemplo")
+            check([r[0] for r in await pg.evaluate(ROWS)] == ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Limites do TomTom"], "na página solta, as do exemplo")
             await pg.click("#tablesRefresh")
             await pg.wait_for_function(TOAST, arg="No Home Assistant, este botão busca as tabelas na hora.")
             await b.close()

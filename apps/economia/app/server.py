@@ -79,7 +79,7 @@ from services import charts_economia as graficos
 from ai import conversation, meaning, memory, reading, requests_economia as requests, speech, usage
 from assistant import run as assistant_run
 from data import backup, config, documents, export, files as data_files, journal, versions
-from flyers import instagram, weekly
+from flyers import flyer_sites, instagram, weekly
 from helpers import dates, text_economia as text
 from integrations import (
     aliexpress, correria_economia as correria, google_quota, google_routes, home_assistant, inventory, keys, mercado_livre, postal_code,
@@ -285,7 +285,7 @@ class Painel(Pedido):
                 "ofertas": of_e,
                 "amados": tastes.amados_da_lista(cfg_e, of_e, gostos),
                 "comparacoes": compare.comparacoes_da_tela(),  # Com o dia nos preços de um site novo
-                "tabelas": official_tables.for_screen(), "nomes_dos_clubes": official_tables.club_names(), "lojas_online": official_tables.TABLES.data(official_tables.STORES),  # Dados › Tabelas, o Sou do clube e a aba Online
+                "tabelas": official_tables.for_screen(), "nomes_dos_clubes": official_tables.club_names(), "lojas_online": official_tables.TABLES.data(official_tables.STORES), "folhetos": {"sites": flyer_sites.for_screen(), "sem_desde": weekly.none_since(cfg_e or {})},  # Dados › Tabelas, o Sou do clube e a aba Online
                 "farmacia_popular": popular_pharmacy.de_graca_tela(cfg_e, of_e),  # O que sai de graça lá
                 "carrinho": sorted(v["nome"] for v in stores_direct.todas_diretas().values() if v.get("nome")),  # As lojas com o Simular carrinho
                 "usuario":self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name") or None,

@@ -117,7 +117,7 @@ def produto_por_ean(ean, cfg):
         return {"ok": False, "ean": ean, "msg": "É um código de balança ou da própria loja: só vale lá. Escreva o nome do produto."}
     na_lista = [config.nome_item(i) for i in (cfg.get("lista") or []) if isinstance(i, dict) and str(i.get("ean") or "") == ean]
     na_lista += [k for k, v in casados().items() if ean in (v.get("eans") or []) and k not in map(text.norm, na_lista)]
-    for k, loja in sorted(stores_direct.todas_diretas().items(), key=lambda kv: not kv[1].get("fixa")):
+    for k, loja in sorted(stores_direct.todas_diretas().items(), key=lambda kv: not kv[1].get("da_casa")):
         try:
             reg = stores_direct.regiao_direta(k, cfg.get("cep"))[0] if cfg.get("cep") else None
             achou = [c for c in stores_direct.busca_vtex(k, ean, reg, 5) if c.get("ean") == ean]

@@ -21,7 +21,7 @@ import zlib
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(AQUI))  # tests/, para o support.py
 
-from support import APP, CEP, LojasFalsas, categoria, ean13, porta_livre, prod, servidor  # noqa: E402
+from support import APP, CEP, HOUSE_STORES, LojasFalsas, categoria, ean13, porta_livre, prod, servidor  # noqa: E402
 
 _ = APP, CEP, LojasFalsas, categoria, ean13, porta_livre, prod, servidor  # os testes pegam daqui
 from fake_ha import Erro, HAFalso, estado  # noqa: E402,F401
@@ -79,6 +79,7 @@ class App:
         if self.buscar:  # a busca de verdade, contra as lojas falsas, grava o ofertas.json que a página mostra
             S.mesclar_resultado(S.busca_direta(S.ler_config()), S.ler_config(), completa=True)
             S.grava_vocab()
+        S.gravar_json(S.LOJAS_SITE, {**HOUSE_STORES, **(S.ler_json(S.LOJAS_SITE, {}) or {})})  # o servidor de verdade lê do arquivo
         self.porta = porta_livre()
         env = dict(os.environ, OFERTAS_DATA=self.pasta, OFERTAS_PORT=str(self.porta), OFERTAS_ALLOW_ALL="1",
                    OFERTAS_MEDIA=os.path.join(self.pasta, "media"), OFERTAS_SHARE=os.path.join(self.pasta, "share"), OFERTAS_HA_API="http://127.0.0.1:9/api",

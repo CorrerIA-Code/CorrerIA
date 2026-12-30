@@ -324,6 +324,7 @@
 /economia/app/tables/ai-models.json
 /economia/app/tables/allergens.json
 /economia/app/tables/browser.json
+/economia/app/tables/flyer-sites.json
 /economia/app/tables/google-limits.json
 /economia/app/tables/medicine-icms.json
 /economia/app/tables/popular-pharmacy.json

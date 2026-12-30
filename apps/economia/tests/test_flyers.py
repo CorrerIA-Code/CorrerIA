@@ -3,7 +3,7 @@ aqui e o OFERTAS_FOLHETOS_TESTE apontando para as lojas falsas: links e validade
 tamanho das imagens, robots.txt e Content-Signal (ai-input=no), verificação de robô (não contorna), redirecionamento,
 a IA escolhendo pelas capas, a leitura guardada até vencer, os preços casados sem IA e as lojas procuradas."""
 import struct
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from unittest import mock
 
 from support import Cenario, categoria
@@ -119,7 +119,7 @@ class PaginasDosSites(Base):
         self.assertEqual((f["de"], f["ate"]), ("2026-10-30", "2026-11-10"))
         self.assertEqual(S.ler_json(S.CO_TAMANHO_ARQ)["pasta"], "1300x1350WebP")
         n = len(lj.pedidos)
-        self.assertEqual(S.paginas_grandes([b + mini.format(3)]), [b + "/assets/uploads/flyers/123456/1300x1350WebP/solaris-semana-3-1-abc123.webp"])
+        self.assertEqual(S.paginas_grandes(S.AGREGADORES[3], [b + mini.format(3)]), [b + "/assets/uploads/flyers/123456/1300x1350WebP/solaris-semana-3-1-abc123.webp"])
         self.assertEqual(len(lj.pedidos), n, "o tamanho fica guardado")
         S.gravar_json(S.CO_TAMANHO_ARQ, {})
         lj.paginas = {k: v for k, v in lj.paginas.items() if "WebP/" not in k or "260x270" in k}
@@ -249,6 +249,42 @@ class LerFolhetos(Base):
         S.busca_folhetos(cfg, [loja], so_guardados=True)
         self.assertNotIn("kimbino:1234567", S.ler_json(S.FOLHETOS)["itens"])
 
+    def test_two_weeks_without_a_flyer(self):
+        S = self.S
+        cfg = self.config(lista=[{"produto": "Café"}])
+        self.ofertas({"categorias": [categoria("mercados", [("merc-solaris", "Solaris", 1.0)])]})
+        shop = [{"nome": "Solaris", "categoria": "mercados"}]
+        day = lambda n: (datetime.now(timezone.utc) + timedelta(days=n)).isoformat(timespec="seconds")  # noqa: E731
+        S.busca_folhetos(cfg, shop)
+        self.assertEqual(S.none_since(cfg), "", "a conta começa agora")
+        cache = S.ler_json(S.FOLHETOS)
+        S.gravar_json(S.FOLHETOS, {**cache, S.ARRIVED: day(-13)})
+        self.assertEqual(S.none_since(cfg), "")
+        S.gravar_json(S.FOLHETOS, {**cache, S.ARRIVED: day(-15)})
+        self.assertEqual(S.none_since(cfg), day(-15)[:10])
+        self.assertIn(f'"nenhum_folheto_desde": "{day(-15)[:10]}"', S._ferr_opcoes({}, cfg, {}), "a IA também diz")
+        for other in ({"usar_ia": False}, {"opcoes": {"folhetos": False}}, {"lojas": {"ignorar": ["merc-solaris"]}}):
+            with self.subTest(other):
+                self.assertEqual(S.none_since({**cfg, **other}), "", "ninguém procura")
+        S.gravar_json(S.FOLHETOS, {**cache, S.ARRIVED: day(-15), "_status": {"solaris": {"em": day(-14)}}})
+        self.assertEqual(S.none_since(cfg), "", "a última busca foi há duas semanas: não é o site que parou")
+        self.kimbino("solaris", [(1234567, -3, 4)])
+        S.gravar_json(S.FOLHETOS, {S.ARRIVED: day(-15), "itens": {"kimbino:1234567": {"loja": "Solaris", "url": "u", "ate": self.iso(4), "lido_em": day(-1), "r": {"ofertas": [], "lista": []}}}})
+        S.busca_folhetos(cfg, shop)
+        self.assertEqual(S.none_since(cfg), "", "o folheto que vale conta como chegado")
+
+    def test_the_page_the_person_gave_does_not_need_the_sites(self):
+        """Com a tabela sem nenhum site que o módulo entenda, o encarte do Adicionar site continua sendo lido."""
+        S = self.S
+        S.flyer_sites.use_table({"sites": [{**S.TABLES.data("flyer-sites")["sites"][0], "leitor": "outro"}]})
+        self.assertEqual((S.AGREGADORES, S.achar_folhetos({"nome": "Solaris"}, {})), ([], (None, None, [])))
+        self.lojas.paginas["/solaris/ofertas"] = (200, '<html><body><img src="/solaris/encarte-1.jpg"></body></html>', "text/html")
+        self.lojas.paginas["/solaris/encarte-1.jpg"] = (200, JPG + b"\0" * 50_000, "image/jpeg")
+        asked = []
+        S.chamar_ai_task = lambda task, text, **k: asked.append("encarte" in text) or {"ofertas": [{"produto": "Café Solar 500 g", "preco": 14.9}], "lista": []}
+        S.ler_encarte({"nome": "Solaris", "site": self.lojas.base + "/solaris/ofertas", "categoria": "mercados"}, self.config())
+        self.assertEqual(asked, [True])
+
     def test_sem_ia_e_desligado(self):
         S, ha = self.S, self.ha
         self.kimbino("solaris", [(1234567, -3, 4)])
@@ -371,10 +407,10 @@ class Bordas(Base):
 
     def test_tamanhos_guardados(self):
         S, b = self.S, self.lojas.base
-        self.assertEqual(S.paginas_grandes([]), [])
+        self.assertEqual(S.paginas_grandes(S.AGREGADORES[3], []), [])
         S.gravar_json(S.CO_TAMANHO_ARQ, {"nenhum": True, "em": S.agora()})
         n = len(self.lojas.pedidos)
-        self.assertEqual(S.paginas_grandes([b + "/assets/uploads/flyers/1/260x270WebP/a-1-1-abc.webp"]), [], "nenhum maior, guardado por uma semana")
+        self.assertEqual(S.paginas_grandes(S.AGREGADORES[3], [b + "/assets/uploads/flyers/1/260x270WebP/a-1-1-abc.webp"]), [], "nenhum maior, guardado por uma semana")
         self.assertEqual(len(self.lojas.pedidos), n)
 
     def test_capas_que_nao_baixam_e_ia_que_falha(self):
@@ -467,6 +503,6 @@ class Bordas(Base):
         lj.paginas["/assets/uploads/flyers/123456/1040x1080WebP/z-1-1-abc.webp"] = (200, webp_vp8x(1040, 1080), "image/webp")
         lj.paginas["/assets/uploads/flyers/123456/780x810WebP/z-1-1-abc.webp"] = (200, webp_vp8(780, 810), "image/webp")
         mini = b + "/assets/uploads/flyers/123456/260x270WebP/z-1-1-abc.webp"
-        self.assertEqual(S.paginas_grandes([mini]), [b + "/assets/uploads/flyers/123456/780x810WebP/z-1-1-abc.webp"],
+        self.assertEqual(S.paginas_grandes(S.AGREGADORES[3], [mini]), [b + "/assets/uploads/flyers/123456/780x810WebP/z-1-1-abc.webp"],
                          "a maior que o robots.txt deixa abrir")
         self.assertFalse(lj.pedidos_de("/1040x1080WebP/"), "a proibida nem é pedida")

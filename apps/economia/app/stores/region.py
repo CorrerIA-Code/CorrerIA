@@ -76,19 +76,18 @@ def mercados_da_regiao(cfg, forcar=False):
     if not forcar and memo.get("chave") == chave and memo.get("em", "") >= semana:
         return memo.get("lojas") or []
     todas, respondeu = [], False
-    # primeiro as redes conhecidas pelo nome (leve, mesmo com a distância grande); depois os supermercados e atacados
-    redes = "|".join(REDES_REGIAO.values())
-    for tipos in ([f'nwr["shop"~"^(supermarket|wholesale)$"]["name"~"{redes}",i]', f'nwr["shop"~"^(supermarket|wholesale)$"]["brand"~"{redes}",i]'],
-                  ['nwr["shop"~"^(supermarket|wholesale)$"]']):
+    # primeiro os que têm marca ou site no mapa (leve, mesmo com a distância grande); depois todos os supermercados e atacados
+    market = 'nwr["shop"~"^(supermarket|wholesale)$"]'
+    for tipos in ([f'{market}["brand"]', f'{market}["website"]', f'{market}["contact:website"]'], [market]):
         try:
             todas += map_mod.osm_lojas(lat, lon, int(km * 1000), ["mercados"], tipos=tipos)
             respondeu = True
         except Exception as e:  # noqa: BLE001
             settings.log(f"mercados da região: OpenStreetMap sem resposta ({e})")
     g = map_mod.google_chave()
-    if g:  # o Nearby traz só os 20 mais perto (todos no raio da casa): as redes conhecidas, uma por uma, pelo nome
+    if g:  # o Nearby traz só os 20 mais perto (todos no raio da casa): aqui, os mais procurados até a distância
         try:
-            todas += google_redes(lat, lon, int(km * 1000), g)
+            todas += map_mod.google_markets(lat, lon, int(km * 1000), g)
             respondeu = True
         except Exception as e:  # noqa: BLE001
             settings.log(f"mercados da região: {e}")
@@ -106,38 +105,12 @@ def mercados_da_regiao(cfg, forcar=False):
         site = l.get("site") if names.site_loja(l.get("site")) else stores_direct.site_da_rede(l["nome"], cidade or "")
         out.append({"nome": names.nome_bonito(l["nome"]) if l["nome"] == l["nome"].upper() else l["nome"], "distancia_km": round(l["distancia_km"], 1),
                     "endereco": l.get("endereco"), "site": site, "lat": l.get("lat"), "lon": l.get("lon")})
-        if len(out) >= MAX_REGIAO:
-            break
+    # sem o site não dá para saber se entrega: na cidade grande, os que têm entram antes
+    out = sorted(sorted(out, key=lambda x: not x["site"])[:MAX_REGIAO], key=lambda x: x["distancia_km"])
     for l in out:
         l["entrega"] = dict(testa_entrega(l["site"], cfg.get("cep")), em=dates.agora())
     data_files.gravar_json(REGIAO_FILE, {"chave": chave, "em": dates.agora(), "km": km, "lojas": out})
     settings.log(f"mercados da região até {km} km: " + (", ".join(f"{l['nome']} ({'entrega' if l['entrega']['atende'] else 'não entrega' if l['entrega']['atende'] is False else 'sem resposta'})" for l in out) or "nenhum"))
-    return out
-
-
-# as redes de mercado com loja online própria (o site delas em SITES_REDES): o nome como aparece no mapa
-REDES_REGIAO = {"bistek": "Bistek", "fort": "Fort Atacadista", "atacadao": "Atacad[aã]o", "giassi": "Giassi", "angeloni": "Angeloni"}
-
-
-def google_redes(lat, lon, raio_m, chave):
-    """Cada rede de REDES_REGIAO pelo nome no Google (Text Search perto da casa): as lojas dela até a distância."""
-    campos = "places.id,places.displayName,places.shortFormattedAddress,places.location,places.businessStatus,places.websiteUri"
-    out = []
-    for k, nome in REDES_REGIAO.items():
-        busca = nome.replace("[aã]", "ã")
-        corpo = {"textQuery": busca, "pageSize": 5, "languageCode": "pt-BR", "regionCode": "BR",
-                 "locationBias": {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": float(min(raio_m, 50000))}}}
-        d = map_mod.google_post(map_mod.GOOGLE_TEXTO, corpo, chave, campos)
-        for pl in d.get("places") or []:
-            loc = pl.get("location") or {}
-            n = names.nome_bonito((pl.get("displayName") or {}).get("text"))
-            if not n or loc.get("latitude") is None or pl.get("businessStatus") == "CLOSED_PERMANENTLY" or not names.mesma_loja(n, busca):
-                continue
-            km = names.km_entre(lat, lon, loc["latitude"], loc["longitude"])
-            if km * 1000 <= raio_m:
-                out.append({"nome": n, "categoria": "mercados", "endereco": text.texto(pl.get("shortFormattedAddress"), 90), "distancia_km": km,
-                            "fonte": "Google", "lat": round(float(loc["latitude"]), 6), "lon": round(float(loc["longitude"]), 6),
-                            "site": names.site_loja(pl.get("websiteUri")) or stores_direct.SITES_REDES.get(k)})
     return out
 
 

@@ -31,6 +31,7 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `receipt-portals.json` | na quarta, onde cada estado mostra a nota do consumidor pela chave, da lista do ENCAT: o endereço que mudou entra sozinho, se é do governo do próprio estado; vigia também a lista do QR Code, que diz antes quem vai mudar |
 | `openrouter-limits.json` | na quarta, os limites grátis do OpenRouter, da página dele, e se o modelo automático continua na lista |
 | `banks.json` | na quarta, vê se cada banco continua nos dados abertos do Banco Central: o que sumiu vira issue |
+| `flyer-sites.json` | na quarta, abre em cada site de folhetos a página de uma loja de exemplo e a de um folheto dela, se o `robots.txt` deixa. Abre uma issue quando o site proíbe, some, muda de forma ou passa as imagens para outro endereço |
 | `receipt-portals.json`, `banks.json`, `stores.json`, `subscriptions.json` | na quarta, abre cada endereço: os que morreram viram uma issue só, com a lista. Nenhum é trocado sozinho |
 | `mail-servers.json` | na quarta, compara cada provedor de e-mail com a lista aberta do Thunderbird e pergunta ao servidor dele, sem entrar em conta nenhuma, se ainda aceita senha. O que mudou vira uma issue por provedor |
 | `payment-codes.json` | na quarta, acha no Portal da NF-e a tabela mais nova dos meios de pagamento e a das bandeiras de cartão, e abre uma issue quando um código entra, sai ou muda de nome |

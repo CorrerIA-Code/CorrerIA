@@ -14,7 +14,7 @@ from matching import size, vocabulary
 from search import brands, compare, focused, queue, run as search_run
 from services import allergy, ethanol, fair_price, fuel, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending
 import settings
-from stores import cart, map as map_mod, names, sites
+from stores import cart, direct as stores_direct, map as map_mod, names, sites
 from assistant import schema
 
 
@@ -288,7 +288,8 @@ def _ferr_carrinho(a, cfg, of):
     """O simular_carrinho pela IA (a tela faz o mesmo no Roteiro)."""
     loja = " ".join(str(a.get("loja") or "").split())[:60]
     if not cart.loja_carrinho(loja):
-        raise schema.ErroFerramenta('loja: uma loja com o carrinho no site, como "Giassi" ou "Angeloni".')
+        with_cart = ", ".join(sorted(v["nome"] for v in stores_direct.todas_diretas().values()))
+        raise schema.ErroFerramenta(f"loja: uma loja com o carrinho no site. {f'As daqui: {with_cart}.' if with_cart else 'Nenhuma das lojas daqui tem.'}")
     lista = [i for i in cfg.get("lista") or [] if config.nome_item(i)]
     pedidos = [p for p in a.get("produtos") or [] if isinstance(p, str) and p.strip()] if isinstance(a.get("produtos"), list) else []
     prods = pedidos or [config.nome_item(i) for i in lista]
