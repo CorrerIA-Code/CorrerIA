@@ -4,7 +4,8 @@ import { renderChartsOrder, renderReportOrder } from "../screens/charts.js";
 import { SEARCH_NOTHING } from "../shared/search.js";
 import { didFind, noticeTime, inTime } from "../helpers/util.js";
 import { saidOfPhotos, linksToText } from "../../../rootfs/app/helpers/links.js";
-import { IN_MORE, icon, SHORT_SIDE } from "../core/keys.js";
+import { icon } from "../helpers/icon.js";
+import { IN_MORE, SHORT_SIDE } from "../core/keys.js";
 import { WIDE_DIALOGS, sheetIc } from "../core/labels.js";
 import { ShellBase } from "../shared/shell.js";
 

@@ -59,16 +59,13 @@
 /* o Filtros (e o Agrupar por) num cartão, com o que abre dentro dele */
 .card.upper-list { padding: 4px 16px; margin-bottom: 14px; }
 .card.upper-list > .grouping:last-child { margin-bottom: 4px; }
-.grouping.is-closed { gap: 0; }
 .grouping-l { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 2px; color: var(--text); font: 500 15px var(--font); text-align: left; -webkit-tap-highlight-color: transparent; }
-.grouping-l > .ic-s:first-child { width: 18px; height: 18px; color: var(--accent-text); }
 .grouping-l::after {
   content: ""; flex: none; width: 18px; height: 18px; margin-left: auto; background: var(--muted); transition: transform .2s;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat;
 }
 .grouping.is-closed > .grouping-l::after { transform: rotate(-90deg); }
-.grouping-l .grouping-val { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-weight: 500; }
 .seg.grouping-seg { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); margin: 0; }
 .seg.grouping-seg button { min-height: 42px; padding: 8px 6px; }
 .seg.grouping-seg button > span { min-width: 0; } /* Sem as reticências: por menos de 1 px, que o no-clipping.js não vê, o «Tipo e IA» virava «Tipo e …» a 390 px */
@@ -170,9 +167,6 @@
 .backdrop-op { text-align: left; padding: 11px 14px; color: var(--text); border-top: 1px solid var(--line); min-height: 44px; }
 .backdrop-op:first-child { border-top: 0; }
 
-/* o Apagar de uma frase da Memória da IA */
-.icbtn[data-a="mem-del"] { width: 44px; height: 44px; border-radius: var(--r-ctl); color: var(--danger); border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); }
-
 /* o Filtros, uma linha que fecha, como o Agrupar por, e logo acima dele */
 .grouping.filters { margin-bottom: 0; }
 .grouping.filters:not(.is-closed) { margin-bottom: 8px; }
@@ -189,50 +183,23 @@
 .leave-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .leave-box { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
 .leave-box h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font: 700 23px/1.15 var(--font-d); }
-.leave-box p { margin: 0 0 16px; color: var(--muted); }
 .leave-box .btns-2 { gap: 10px; }
 .leave-box .btns-2 .btn { min-height: 50px; }
 
-/* No computador, o foco do teclado aparece nas escolhas e nos botões das janelas; a janela com o foco, sem contorno */
-.page-sheet:focus { outline: none; }
-
 /* o Abrir tudo e o Fechar tudo (o fold-all.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
-/* sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
-.fold-all-line { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
-.fold-all-line::before { content: ""; flex: 1; height: 1px; background: var(--line); }
-.fold-all-line:has(> .fold-all-button[hidden]) { display: none; }
-/* Nas janelas, no alto (o fold-all.js põe) */
-.dialog-body > .fold-all-line.dt-window { margin: 0 0 8px; }
-/* o Abrir tudo e o Fechar tudo no cabeçalho da janela, antes do X, sem a linha fina; no celular, só o ícone */
-.dialog-header > .fold-all-button.dt-header { flex: none; margin-left: auto; }
 /* O Abrir tudo do que está dentro de um cartão, no título dele, antes da seta; com o cartão fechado, some; numa tela estreita, só o ícone */
 .rot > .fold-all-button.dt-rot, .more-head > .fold-all-button.dt-rot { flex: none; min-height: 36px; }
 .card.folded > .rot > .fold-all-button.dt-rot, .card.folded > .more-head > .fold-all-button.dt-rot { display: none; }
 @media (max-width: 600px) { .fold-all-button.dt-rot .dt-l { display: none; } }
-@media (max-width: 420px) { .dialog-header > .fold-all-button.dt-header .dt-l { display: none; } }
-.fold-all-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.fold-all-button[hidden] { display: none; }
-/* o Abrir tudo e o Fechar tudo na linha da busca, à direita */
-.search-line { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
-.search-line > .search-quick { flex: 1; min-width: 0; margin: 0; }
 .search-line > .fold-all-button { flex: none; }
 
 .search input::-webkit-search-cancel-button { display: none; }
-/* No computador (o mouse), toda rolagem fina, sem as setas, a barra na cor do texto bem clara e o fundo transparente; no celular, a do aparelho.
-   Nada de scrollbar-width fora do @supports: no Chrome, ele passa por cima destas e as setas voltam. O que rola sem barra de propósito continua sem
-   ela. */
-@media (hover: hover) and (pointer: fine) {
-  @supports not selector(::-webkit-scrollbar) {
-  }
-}
 
 /* O contorno só com o teclado (o data-focus="teclado" que o keyboard-keys.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
    linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela (o returnFocus), nada: o campo de
    texto fica só com a borda dele. */
 .menu-row:focus-visible, .side-link:focus-visible, .side-item:focus-visible, .op:focus-visible, .invest:focus-visible,
 .bank-row:focus-visible, .idx-row:focus-visible, .hl-row:focus-visible, .cash-group-h:focus-visible { outline-offset: -2px; }
-html:not([data-focus="teclado"]) :focus-visible,
-html:not([data-focus="teclado"]) :has(> input:focus-visible) { outline: none !important; }
 
 /* A tela do Relatório de patrimônio, como a do InventarIA: o Detalhar e o Baixar PDF em cima e, embaixo, o relatório (#report-body); no computador, o
    Relatório fica na barra lateral e sai do Mais */
@@ -242,8 +209,6 @@ html:not([data-focus="teclado"]) :has(> input:focus-visible) { outline: none !im
 .report-tools .seg { margin: 0; }
 .report-tools .report-detail { padding: 10px 0 2px; }
 .report-tools .btn { justify-content: center; text-decoration: none; }
-/* No computador, embaixo do cartão, à direita, com 280 px */
-@media (min-width: 1000px) { .report-tools > .btn { justify-self: end; width: 280px; } }
 .report-body { display: block; margin-top: 14px; }
 /* só a janela de cadastro, na página toda (a página é a janela; o CorrerIA põe a moldura): sem a barra de baixo, a barra lateral e o app
    atrás, sem a sombra escura, com o fundo do cartão */
@@ -332,9 +297,6 @@ header.header::after {
 .report-tools { gap: 18px; }
 .report-body { margin-top: 18px; }
 .sb-page > .about-top:first-child { margin-top: 0; }
-
-/* O ‹ Mais de uma tela que fica na barra lateral (o Relatório) só no celular */
-@media (min-width: 1000px) { .uplink.in-side { display: none; } }
 
 /* O mês fecha (Configurações › Opções › Fluxo de caixa) e de que dia a que dia vai o mês do caixa */
 .composition-field { margin-top: 14px; }

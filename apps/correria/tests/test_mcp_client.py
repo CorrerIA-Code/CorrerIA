@@ -283,7 +283,8 @@ class TheSignup(WithServer):
         self.refusal("Escreva o nome", M.build, {"url": "http://x/"}, [])
         self.refusal("incompleto", M.build, {"nome": "B", "url": "http://x/", "token": "a b"}, [])
         self.assertEqual([M.build({"nome": n, "url": "http://x/"}, [x])["id"] for n in ("Casa", "HomeAssistant!", "é", "!!")], ["casa2", "homeassistant2", "emcp", "mcp"])
-        self.refusal(f"até {M.HOW_MANY}", M.build, {"nome": "B", "url": "http://x/"}, [x] * M.HOW_MANY)
+        many = [{**x, "id": f"m{n}", "nome": f"MCP {n}"} for n in range(15)]
+        self.assertEqual((M.build({"nome": "B", "url": "http://x/"}, many)["nome"], len(M.clean(many))), ("B", 15), "quantos a casa quiser")
         self.assertEqual(M.clean([x, x, 3, {"id": "casa", "nome": "x", "url": "http://x"}, {"id": "bb", "nome": "x", "url": ""}, {"id": "cc", "nome": " ", "url": "http://x"}]), [x])
         self.assertEqual(M.clean("x"), [])
 

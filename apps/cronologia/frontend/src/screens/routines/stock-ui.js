@@ -1,15 +1,13 @@
 // «Quanto resta do remédio» (as contas estão no services/medicine-stock.js): o Tenho em casa nas Opções do cadastro, quanto resta e o Comprei mais na
 // ficha, e no cartão dos remédios do Agora o que acaba em 5 dias ou menos, com o Pôr na lista (a lista de compras do EconomIA; na lista, o mesmo
 // toque tira). Sem o número preenchido, nada disso aparece. Mixed into <cronologia-app>.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { clip, failedMsg } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { medInfoKey } from "./medicine-info-ui.js";
 import { parseKind } from "../../../../rootfs/app/services/kinds.js";
 import { runsOutText, howMuchText, howMuchGoes, numberOf, total, HAS_MAX, LEAVE_MAX } from "../../../../rootfs/app/services/medicine-stock.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.pill)}</svg>`;
 
 const lowercase = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 /** «12 comprimidos, acaba em 12 dias»; com doses que acabam antes da caixa, só o número. */

@@ -73,7 +73,7 @@ O contrário do conector: traz para a **Conversa**, o WhatsApp e o Telegram as f
 - Ler é na hora. O que muda espera o **Sim**. **Fazer sem pedir o Sim** libera as ferramentas que você escolher. Abrir, destrancar, apagar, reiniciar e o alarme sempre esperam; se a IA leu algo de fora naquele pedido, tudo espera.
 - De início, só quem administra usa. **Liberar para a casa toda** abre para os outros. As IAs conectadas e o assistente de voz não usam.
 - Não funciona o MCP que só entra com uma conta, sem token, o que roda como um programa no computador, sem endereço, nem um token num endereço de fora sem `https`.
-- São até 10 MCPs, com 200 ferramentas cada.
+- De cada MCP entram até 200 ferramentas.
 
 ### MCP Brasil
 

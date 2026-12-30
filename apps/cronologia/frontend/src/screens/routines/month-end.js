@@ -1,12 +1,10 @@
 // Embaixo do Todo mês (e do «A cada N meses») da conta e da rotina, em que dia do mês: no da data, no último dia do mês ou no último dia útil (de
 // segunda a sexta). O dia que a pessoa escolheu fica no f.date; o que a janela mostra e grava é o da dialogDate, já no dia certo daquele mês.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { ymd } from "../../helpers/util.js";
 import { withMonthEnd, atMonthEnd } from "../../../../rootfs/app/helpers/recurrence.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 /** Só a conta e a rotina que se repetem em meses. */
 const byMonth = (f) =>

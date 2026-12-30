@@ -6,7 +6,7 @@ import threading
 from datetime import date, datetime, timedelta
 
 from integrations import brasilapi
-from services import calc
+from services import month_dates
 from integrations import exchange_rates
 from integrations import stock_quotes
 from data import store
@@ -27,7 +27,7 @@ _quotes_lock = threading.Lock()
 
 # A PTAX de venda do dia fica em /data/cambio.json; é buscada só quando alguém pede (a tela, uma ferramenta), no máximo uma vez a cada EXCHANGE_HOURS
 EXCHANGE_FILE = os.path.join(settings.DATA_DIR, "cambio.json")
-# Os feriados nacionais (por ano) e a lista oficial dos bancos, da BrasilAPI; sem internet, o calc.py e a lista daqui
+# Os feriados nacionais (por ano) e a lista oficial dos bancos, da BrasilAPI; sem internet, o month_dates.py e a lista daqui
 HOLIDAYS_FILE = os.path.join(settings.DATA_DIR, "feriados.json")
 BR_BANKS_FILE = os.path.join(settings.DATA_DIR, "bancos_br.json")
 brasilapi.load_holidays(HOLIDAYS_FILE)
@@ -38,7 +38,7 @@ def brasilapi_refresh():
     """Na rotina: os feriados do ano (e, em dezembro, os do ano que vem) e, uma vez por mês, os bancos."""
     try:
         if brasilapi.refresh_holidays(HOLIDAYS_FILE):
-            settings.log("BrasilAPI: feriados", ", ".join(str(a) for a in calc.HOLIDAYS))
+            settings.log("BrasilAPI: feriados", ", ".join(str(a) for a in month_dates.HOLIDAYS))
         if brasilapi.refresh_banks(BR_BANKS_FILE):
             settings.log("BrasilAPI:", len(brasilapi.ITEM_LIST), "bancos")
     except OSError as e:

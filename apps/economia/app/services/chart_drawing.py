@@ -1,14 +1,14 @@
 """Os gráficos do EconomIA para quem vê e para quem ouve: as formas (charts_economia.py) em SVG, na página, e no PDF, com o nome e os números no
 texto que o leitor de tela lê."""
-import html
 import math
 
-from shared import pdf
+from shared import chart_svg, pdf
 
 FIXED_COLORS = {"l0": "#3B8FD9", "l1": "#E8892B", "l2": "#8E6FD8", "outras": "#9AA5B1", "etanol": "#E8892B"}
 # as cores do tema na página (as variáveis do CSS do app) e no papel (sempre claro)
 SVG_COLOR = {"a": "var(--accent)", "traco": "var(--accent-text)", "ruim": "var(--deal)", "bom": "var(--accent)", "mut": "var(--muted)",
            "linha": "var(--line)", "txt": "var(--ink)"}
+HALO = 'stroke="var(--surface)" stroke-width="4" paint-order="stroke"'
 PDF_COLOR = {"ruim": "#cf222e", "bom": "#1a7f37", "mut": "#5b6573", "linha": "#e3e7ec", "txt": "#141a22"}
 
 
@@ -17,37 +17,9 @@ def spoken(b):
     return f"{b['titulo']}: {b['numbers']}" if b["numbers"] else b["titulo"]
 
 
-def _svg_color(c):
-    return SVG_COLOR.get(c) or FIXED_COLORS.get(c) or c
-
-
 def svg(g, label=""):
     """As formas em SVG (a tela e o relatório da página)."""
-    e = html.escape
-    p = []
-    for s in g["formas"]:
-        k = s[0]
-        if k == "lin":
-            _, x1, y1, x2, y2, color, esp, trac = s
-            p.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{_svg_color(color)}" stroke-width="{esp}"'
-                     + (' stroke-dasharray="5 4"' if trac else "") + "/>")
-        elif k == "txt":
-            _, x, y, t, size, color, al, neg, *behind = s
-            anc = {"esquerda": "start", "centro": "middle", "direita": "end"}[al]
-            p.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{_svg_color(color)}" text-anchor="{anc}"'
-                     + (' font-weight="700"' if neg else "") + (' stroke="var(--surface)" stroke-width="4" paint-order="stroke"' if behind else "") + f">{e(str(t))}</text>")
-        elif k == "ret":
-            _, x, y, w, h, color, radius, op = s
-            p.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{radius}" fill="{_svg_color(color)}"'
-                     + (f' opacity="{op}"' if op != 1 else "") + "/>")
-        elif k == "cam":
-            _, pts, color, esp = s
-            p.append(f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}" fill="none" stroke="{_svg_color(color)}" '
-                     f'stroke-width="{esp}" stroke-linejoin="round" stroke-linecap="round"/>')
-        elif k == "cir":
-            _, cx, cy, r, color = s
-            p.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{_svg_color(color)}"/>')
-    return (f'<svg class="chart-figure" viewBox="0 0 {g["w"]} {g["h"]:.0f}" role="img" aria-label="{e(label)}">{"".join(p)}</svg>')
+    return chart_svg.svg(g, {**FIXED_COLORS, **SVG_COLOR}, label, HALO)
 
 
 def calc_rgb(hexa):

@@ -4,11 +4,9 @@ import { formatMoney, eachLabel, foldText, namesOf } from "../../../../rootfs/ap
 import { placeTags } from "../../components/place-tags.js";
 import { kmMissing } from "../family/car-ui.js";
 import { plural, hm, fromYmd, dayDiff, MONTHS_SHORT } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { personColor } from "../family/calendar-owners.js";
-import {
-  icon, KIND_UI, EXIT_UI, initial, lateLabel, dueLabel, payTxt, doseVerb, doseName, maintLabel, partLeft, donePoints, routineSub, routineLate,
-  byPeriod,
-} from "./labels.js";
+import { KIND_UI, EXIT_UI, initial, lateLabel, dueLabel, payTxt, doseVerb, doseName, maintLabel, partLeft, donePoints, routineSub, routineLate, byPeriod } from "./labels.js";
 
 export const RoutinePanels = (Base) =>
   class extends Base {

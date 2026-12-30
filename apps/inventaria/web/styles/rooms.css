@@ -22,11 +22,7 @@
 .rph [data-re="cover"] { grid-area: cov; justify-self: stretch; justify-content: center; } /* Capa e Usar como capa do mesmo tamanho: as legendas ficam alinhadas */
 .rph .grip, .rph .grip-empty { grid-area: up; }
 .rph [data-re="rm"] { grid-area: rm; }
-/* a alça (o .grip) e a linha que anda; as outras abrem espaço */
-.grip { cursor: grab; touch-action: none; color: var(--muted); }
-.grip:active { cursor: grabbing; }
 .drag-active { position: relative; z-index: 5; background: var(--surface); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .18); }
-.opening { transition: transform .16s ease; }
 @media (max-width: 480px) {
   /* No celular, a capa ocupa o que sobra da linha (o texto não passa do botão) e os três botões têm a mesma altura */
   .opts > li.rph { grid-template-columns: 64px minmax(0, 1fr) var(--height, 50px) var(--height, 50px); grid-template-areas: "img lbl lbl lbl" "cov cov up rm"; }
@@ -103,7 +99,6 @@ button.zone-h .arrow { color: var(--muted); flex: none; transition: transform .2
 .grouping-l { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .grouping-l > svg:first-child { color: var(--tag-text); }
 /* O Agrupar por fecha pelo título (fechado, o escolhido ao lado), com a seta no canto, como os grupos */
-.grouping-l > .arrow { margin-left: auto; color: var(--muted); transition: transform .2s; transform: rotate(90deg); }
 .grouping-l > .grouping-val { color: var(--muted); font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sbar .grouping { margin: 0; }
 /* o Filtros e o Agrupar por num cartão só, com o fundo, a borda e os cantos do `.sec` */
@@ -112,10 +107,8 @@ button.zone-h .arrow { color: var(--muted); flex: none; transition: transform .2
 .upper-list .grouping.is-closed .seg.grouping-seg, .upper-list .sfilters[hidden] { display: none; }
 .sbar .upper-list { margin: 0; }
 .grouping .seg.grouping-seg { margin-bottom: 8px; }
-.grouping.is-closed { gap: 0; }
 #results .search-g:first-child { margin-top: 18px; }
 /* A barra na largura do cartão */
-.seg.grouping-seg { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); width: 100%; }
 .seg.grouping-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 50px; min-height: 50px; padding: 0 6px; min-width: 0; font-size: 14px; cursor: pointer; }
 .seg.grouping-seg button > span { min-width: 0; white-space: nowrap; } /* Sem o corte (o «Vencimento» perdia um pedaço do «o»); quem ajusta a letra é o no-clipping.js */
 .seg.grouping-seg button[aria-pressed="true"] { font-weight: 600; }
@@ -131,12 +124,10 @@ button.zone-h .arrow { color: var(--muted); flex: none; transition: transform .2
 .sbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 14px 0 4px; } /* O Filtros e o Agrupar por um embaixo do outro, sem vão */
 /* Buscar › Filtros: o título dos filtros (como nos outros apps), que fecha e abre num toque */
 .filters-h { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; font-size: 15px; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.filters-h > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .filters-h .filters-val { color: var(--muted); }
 .filters-h > svg:first-child { color: var(--tag-text); }
 /* Aberto, a seta para baixo; fechado, para o lado (a "chev" aponta para o lado) */
 .filters-h .arrow { color: var(--muted); transition: transform .2s; transform: rotate(90deg); }
-.filters-h[aria-expanded="false"] .arrow { transform: none; }
 .filters-h:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 .sfilters[hidden] { display: none; }
 /* Os filtros em botões, um grupo embaixo do outro (o título pequeno, os botões em colunas que cabem). As duas, três e quatro colunas das caixas de

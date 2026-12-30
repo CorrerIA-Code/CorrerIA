@@ -1,12 +1,9 @@
 import { hasAll } from "../../shared/search.js";
-import { html, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html } from "../../../vendor/lit-all.min.js";
 import { PERIODS, periodInfo, periodOfHour, periodPassed, foldText } from "../../../../rootfs/app/services/kinds.js";
 import { atSameStart } from "../../core/events.js";
 import { plural, hm, ymd, fromYmd, startOfDay, addDays, dayDiff, dateShort, WEEKDAYS_SHORT } from "../../helpers/util.js";
 
-export const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 const LONG = 12 * 3600000;
 // The place of the Conversa of the CorrerIA (it draws it over this, in its own page; _tellChatSlot)
 export const CHAT_SLOT = html`<div class="wall-chat-slot" id="place-conversation" aria-hidden="true"></div>`;

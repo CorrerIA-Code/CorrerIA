@@ -84,9 +84,12 @@ def range_period(key="30d", now=None, src="", until=""):
     return ini, end, dates if key == "outro" else f"{DATE_RANGES.get(key, DATE_RANGES['30d'])} · {dates}"
 
 
-def report_data(history_log, devs_list, with_due_date, due_dates=None, rounds_names=None, date_range="30d", round_id="", now=None, src="", until=""):
+HISTORY_PAGE = 120  # as do histórico que vêm de início; o historico_total diz quantas há
+
+
+def report_data(history_log, devs_list, with_due_date, due_dates=None, rounds_names=None, date_range="30d", round_id="", now=None, src="", until="", how_many=0):
     """Os dados do relatório das rondas. com_prazo: as rondas e os cômodos que têm prazo, [{ronda, nome, onde, dias, prazo, atrasada}] (o
-    rounds_with_due_date). de e ate: as datas do período «outro»."""
+    rounds_with_due_date). de e ate: as datas do período «outro»; how_many: quantas do histórico vêm, além das HISTORY_PAGE."""
     now = now or datetime.now()
     ini, end, text = range_period(date_range, now, src, until)
     due_dates = due_dates or {}
@@ -183,7 +186,7 @@ def report_data(history_log, devs_list, with_due_date, due_dates=None, rounds_na
         "por_ronda": by_round,
         "por_comodo": by_room,
         "por_pessoa": by_person,
-        "historico": filtered_hist[:120],
+        "historico": filtered_hist[:max(HISTORY_PAGE, how_many)],
         "historico_total": len(filtered_hist),
     }
 
@@ -485,6 +488,11 @@ def generate_pdf(data, color="#FF5A4F", now=None, order=(), hidden_items=(), wit
             doc.end(2)
             y += 2
         doc.end()
+        left = data["historico_total"] - len(data["historico"])
+        if left > 0:
+            fits(17)
+            doc.text(M, y + 9, f"e mais {left}, de antes dessas", size=9.2, color=ink)
+            y += 15
 
     # Os cartões que têm o que mostrar, na ordem da tela e sem os escondidos. Os gráficos da casa que ficam juntos vão embaixo de um título só
     of_home = {f"casa:{g['id']}": g for g in data.get("casa") or []}

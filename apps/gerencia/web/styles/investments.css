@@ -37,7 +37,6 @@
 .search { display: flex; align-items: center; gap: 10px; min-height: 50px; background: var(--card-2); border: 1.5px solid var(--field-line); border-radius: var(--r-ctl); padding: 0 14px; margin-bottom: 14px; }
 .search > .ic-s { color: var(--muted); }
 .search input { flex: 1; min-width: 0; border: 0; background: none; padding: 11px 0; outline: none; font-size: 16px; color: var(--text); }
-.search:focus-within { border-color: var(--accent); }
 .search .icbtn.mini { width: 34px; height: 34px; margin-right: -8px; }
 
 /* ---------- janelas (folha de baixo) */
@@ -50,19 +49,11 @@
   max-width: 640px; margin: 0 auto;
 }
 .page-sheet.on { transform: none; }
-/* O Falar, passo da janela Ler com IA (o .speak do renderSheet), até 440 px, no meio; no celular, como antes. O microfone, os textos, o erro e o
-   Pronto cabem; o texto quebra */
-.page-sheet.speak { max-width: 440px; }
-.dialog-header {
-  display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line);
-  padding: 14px max(10px, env(safe-area-inset-right, 0px)) 12px max(20px, env(safe-area-inset-left, 0px));
-}
 .dialog-header h2 { flex: 1; margin: 0; font: 600 22px/1.15 var(--font-d); }
 /* O ‹ Voltar da janela do CorrerIA, antes do título, encostado na borda como o X do outro lado */
 .dialog-header > .dialog-back { flex: none; margin-left: -12px; }
 .dialog-header h2 { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .dialog-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--accent-text); }
-.dialog-ic .ic { width: 18px; height: 18px; }
 .dialog-body {
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-block: 18px 22px;
   padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
@@ -107,12 +98,10 @@
 /* Atalho no celular: os passos e o caminho com o Copiar ao lado */
 .instructions { margin: 0 0 14px; padding-left: 20px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
 .instructions li + li { margin-top: 4px; }
-.instructions b { color: var(--text); font-weight: 600; }
 /* Falar › Como configurar (sem fala para texto) e, no Uso da IA, onde ver o consumo de cada IA em uso */
 .instructions-box { margin-top: 14px; }
 .instructions-box > b { display: block; margin-bottom: 6px; }
 .instructions-box .instructions { margin-bottom: 0; }
-.usage-remark + .usage-remark { margin-top: 4px; }
 /* o caminho na largura toda (inteiro também em 320 px), o Copiar embaixo */
 .copy-button { display: grid; gap: 8px; }
 .copy-button .inp { min-width: 0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }

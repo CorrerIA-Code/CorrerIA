@@ -6,7 +6,7 @@
 import { parseKind, occurrenceKey, awayOn, afterStuck, thousands, waitDevice } from "../services/kinds.js";
 import { oneMany } from "../reports/report-texts.js";
 import { holiday } from "../shared/holidays.js";
-import { KEEP_CHECKS_DAYS } from "./store.js";
+import { KEEP_CHECKS_DAYS } from "./old-records.js";
 import { toIsoDay } from "../shared/dates.js";
 
 export const KEEP_DAYS = 400;

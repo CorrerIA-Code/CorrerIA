@@ -7,7 +7,6 @@
 .news-list p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.4; }
 .news-list a { display: inline-flex; align-items: center; gap: 5px; width: fit-content; max-width: 100%; color: var(--accent-text); font-size: 13.5px; overflow-wrap: anywhere; }
 .news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.news-date { color: var(--muted); font-size: 13px; }
 .tag.is-new { background: var(--accent); color: var(--on-accent); }
 .tag.large { color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
 .news-field .actions { margin-top: 10px; }
@@ -57,29 +56,16 @@
 /* As lojas num cartão só: o quadro de cada uma logo embaixo da chave dela */
 .store + .store { margin-top: 16px; }
 .actions + .line-sw { margin-top: 18px; }
-#backup .status { margin: 18px 0; }  /* O backup sozinho parado, sem espaço */
 .prices-promo { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-weight: 600; color: var(--good); }
 a.heading { color: inherit; text-decoration: none; }
 [id^=store-] .actions + .form-field, #kindle .actions + .form-field {margin-top:18px}
 
-/* A Ordem dos cartões no fim dos Gráficos, a linha do fim como a do Agora do ResolvIA (o .now-order); a janela com o ícone, o nome, a alça e a chave
-   de cada cartão (o desligado, apagado) e o Voltar à ordem de sempre no fim */
-.order-end { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 4px 0 0; padding: 10px 4px 14px;
-  border: 0; background: none; color: var(--muted); font: 600 14px/1.2 var(--font); cursor: pointer; }
-.order-end .ic { width: 18px; height: 18px; }
 .report-brand + .order-end { margin-top: 18px; }  /* No Relatório, solto da marca */
 .gr-all-off { margin: 18px 0 0; }
-.ord-note { margin: 0 0 6px; }
-.ord-list { list-style: none; margin: 0; padding: 0; }
-.ord-line { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
-.ord-line:first-child { border-top: 0; }
 .ord-ic { width: 38px; height: 38px; border-radius: 11px; flex: none; display: grid; place-items: center; background: var(--accent-soft, var(--line)); color: var(--accent-text, var(--accent)); }
 .ord-ic .ic { width: 20px; height: 20px; }
 .ord-line.off .ord-name, .ord-line.off .ord-ic { color: var(--muted); }
 .grip { color: var(--muted); cursor: grab; touch-action: none; }
-.grip:active { cursor: grabbing; }
-.ord-line.drag-active { position: relative; z-index: 5; background: var(--card); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .18); }
-.ord-line.opening { transition: transform .16s ease; }
 
 /* faixa colorida de uso da cota no padrão dos outros apps */
 .api-quota {
@@ -88,16 +74,6 @@ a.heading { color: inherit; text-decoration: none; }
   border: 1px solid color-mix(in srgb, var(--good) 32%, transparent);
   display: flex; flex-direction: column; gap: 7px;
 }
-.api-quota.notice {
-  background: color-mix(in srgb, var(--third) 12%, var(--card-2));
-  border-color: color-mix(in srgb, var(--third) 38%, transparent);
-}
-.api-quota.error {
-  background: color-mix(in srgb, var(--danger) 12%, var(--card-2));
-  border-color: color-mix(in srgb, var(--danger) 38%, transparent);
-}
-.api-quota-r { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--good); }
-.api-quota-bar i { display: block; height: 100%; border-radius: 999px; background: var(--good); }
 
 /* a dica da tecla «/» no Procurar: só no computador, com o campo vazio */
 .search, .search-quick { position: relative; }
@@ -114,8 +90,8 @@ a.heading { color: inherit; text-decoration: none; }
 
 /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
 @media (max-width: 999.98px), (pointer: coarse) {
-  :where(.brand.go-start, .fold-all-button, .sw, .btn.thin, .usage-last > summary, .usage-where > summary, .round-last > summary) { position: relative; }
-  :where(.brand.go-start, .fold-all-button, .sw, .btn.thin, .usage-last > summary, .usage-where > summary, .round-last > summary)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+  :where(.brand.go-start, .fold-all-button, .sw, .btn.thin, .usage-last > summary, .usage-where > summary) { position: relative; }
+  :where(.brand.go-start, .fold-all-button, .sw, .btn.thin, .usage-last > summary, .usage-where > summary)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
   :where(.card > .rot[role="button"], .gcard > .rot[role="button"]) { position: relative; z-index: 0; } /* têm botões dentro: a área fica atrás deles */
   :where(.card > .rot[role="button"], .gcard > .rot[role="button"])::before { content: ""; position: absolute; inset: -1px 0; z-index: -1; }
   .form-field > .fold-field { padding-block: 11px; margin-block: -11px -4px; }

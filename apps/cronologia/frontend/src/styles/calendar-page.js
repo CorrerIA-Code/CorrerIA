@@ -56,10 +56,6 @@ export const calendarPageStyles = css`
     padding-left: 4px;
     padding-right: 4px;
   }
-  .seg.compact .i {
-    width: 16px;
-    height: 16px;
-  }
   /* No celular, as cinco abas com o ícone em cima do nome (cabem as cinco na largura toda, agora que o Hoje subiu para a linha do mês) */
   .month {
     background: var(--rv-surface);

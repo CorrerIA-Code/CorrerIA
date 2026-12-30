@@ -57,7 +57,7 @@ async def main():
         await pg.locator(".tab", has_text="Mais").click(); await pg.wait_for_timeout(300)
         await pg.locator(".more-row", has_text="Configurações").click(); await pg.wait_for_timeout(300); await pg.get_by_role("tab", name="Opções", exact=True).click(); await pg.wait_for_timeout(500)
         txt = await pg.locator("main .page").inner_text()
-        check("Não voltam mais sozinhas" in txt and await pg.locator(".btn.danger", has_text="Apagar 2 repetições").count() == 1, "leftovers: a button to delete them")
+        check("Pausadas: voltam a repetir quando você ligar de novo" in txt and await pg.locator(".btn.danger", has_text="Apagar 2 repetições").count() == 1, "leftovers: a button to delete them")
         check(await pg.locator("#repeticao .sub-op #repeat.paused .row").count() == 2, "2.94.1: the leftovers in the box under the switch, dimmed")
         await pg.screenshot(path=f"{SP}/shots/rvl-leftover.png")
         await pg.locator(".btn.danger", has_text="Apagar 2 repetições").click(); await pg.wait_for_timeout(400)

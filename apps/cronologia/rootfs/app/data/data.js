@@ -23,7 +23,7 @@ const csv = (rows) => Buffer.from("﻿" + rows.map((r) => r.map(csvCell).join(";
  */
 export function appData(store, version, events = [], outside = []) {
   const { sent, mirror, longe: far, trocas: swaps, caminho: path, ...rest } = store.data;
-  return { app_name: "CronologIA", app_version: version, exported_at: new Date().toISOString(), ...rest, events, ...(outside.length ? { calendarios_fora: outside } : {}) };
+  return { app_name: "CronologIA", app_version: version, exported_at: new Date().toISOString(), ...rest, ...(store.antigas ? { antigas: store.antigas.all() } : {}), events, ...(outside.length ? { calendarios_fora: outside } : {}) };
 }
 
 /** O fim de um evento de dia inteiro é o dia seguinte (o padrão do calendário): na planilha, o último dia. */
@@ -55,7 +55,8 @@ export function eventsCSV(calendars) {
 export function pointsCSV(data) {
   const rows = [["Quando", "Quem", "Pontos", "O que", "Tipo"]];
   const kinds = { rotina: "rotina", manutencao: "manutenção", extra: "avulso", tarefa: "tarefa do ResolvIA", demerito: "demérito" };
-  for (const e of [...(data.score && data.score.entries) || []].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) rows.push([dateTime(Date.parse(e.at)), e.who, e.points, e.title, kinds[e.kind] || e.kind]);
+  const olds = Object.values((data.antigas && data.antigas.pontos) || {}).flat();
+  for (const e of [...olds, ...((data.score && data.score.entries) || [])].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) rows.push([dateTime(Date.parse(e.at)), e.who, e.points, e.title, kinds[e.kind] || e.kind]);
   return csv(rows);
 }
 

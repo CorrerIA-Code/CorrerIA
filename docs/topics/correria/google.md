@@ -44,7 +44,7 @@ O **Resumo do mês** (um por mês) e os **Blocos do MemorIA** que você escolher
 
 Chegam por e-mail o do pedágio eletrônico e os avisos de muitos órgãos. A multa e a Carteira de Trabalho avisam pelos aplicativos da CNH e da Carteira de Trabalho, e não aparecem aqui.
 
-- **De quem**: **Todo endereço .gov.br** já vem marcado. Em **Outro**, escreva um endereço ou só o que vem depois do @. São até 12.
+- **De quem**: **Todo endereço .gov.br** já vem marcado. Em **Outro**, escreva um endereço ou só o que vem depois do @.
 - **Conferir a cada**: **15 min**, **30 min**, **1 hora**, **6 horas**, **1 dia** ou **Outro** (de 1 a 168 horas). **Conferir agora** faz na hora.
 - **Quem recebe**: só quem está marcado. **Testar no meu celular** manda um exemplo.
 - Embaixo de cada mensagem: **Pôr nas contas** (no GerencIA), **Pôr no calendário** (no CronologIA) e **Dispensar**. Nada vai antes do seu **Sim**, e nada é pago sozinho.
@@ -57,7 +57,7 @@ Chegam por e-mail o do pedágio eletrônico e os avisos de muitos órgãos. A mu
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/compromissos-email.webp" width="260" alt="Os Compromissos por e-mail"></p>
 
-Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails da companhia aérea, da clínica ou da loja de ingressos, de quem você escrever, até 12. O celular pergunta «Pôr na agenda?», com o dia, a hora e o local.
+Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails da companhia aérea, da clínica ou da loja de ingressos, de quem você escrever. O celular pergunta «Pôr na agenda?», com o dia, a hora e o local.
 
 - **Sim** cria no CronologIA; **Não** dispensa. O botão vale uma vez, por até 7 dias e nunca depois da hora. A pergunta fica também na conversa **Compromissos por e-mail**.
 - O dia, a hora e o local só valem se estão escritos no e-mail. Sem o dia, nada é perguntado; sem a hora, fica no dia todo. Se há outro dia, como o da volta, a pergunta avisa.
@@ -68,7 +68,7 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/encomendas.webp" width="260" alt="As Encomendas"></p>
 
-Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails das lojas e das transportadoras que você escolher, até 12.
+Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails das lojas e das transportadoras que você escolher.
 
 - **Procurar lojas no meu e-mail** olha só o cabeçalho dos últimos 3 meses. A loja escolhida é lida desde 15 dias antes.
 - **Avisar o que chega hoje**: às 08:00 de início, ou **Não avisar**.

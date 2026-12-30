@@ -1,16 +1,14 @@
 // Agora › MemorIA: the sheet of the MemorIA (the notes app of the family) that holds now, of whoever is looking, at the clock of their phone, drawn
 // like a sheet of the MemorIA (the spiral, the paper of the block, its letters); nothing holds now, no card. And Mais › Configurações › Integrações
 // › MemorIA (Trechos no Agora, off by default). Mixed into <cronologia-app>.
-import { html, nothing, unsafeSVG, css, unsafeCSS } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing, css, unsafeCSS } from "../../../vendor/lit-all.min.js";
 import { SEARCH_NOTHING, hasAll } from "../../shared/search.js";
 import { colorById, colorVars } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { otherRightThen, otherCloses } from "./other-number.js";
 // the handwriting of the MemorIA (Caveat; the file is loaded by fonts.js, which the tests outside the browser can't import)
 const FONT_HAND = `"CR Caveat", "Segoe Print", "Bradley Hand", cursive`;
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 
 // the MemorIA palette has one color this app doesn't
 const EXTRA = { framboesa: { id: "framboesa", fill: "#E8508A", ink: "#A3124F" } };

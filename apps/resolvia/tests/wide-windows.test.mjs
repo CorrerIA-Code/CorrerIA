@@ -19,8 +19,7 @@ describe("2.151.0: as janelas largas", () => {
   });
   it("no computador, até 1280 px com 24 px de folga; no celular, como antes", () => {
     const st = read("styles.js");
-    const desk = st.slice(st.indexOf("the sheets become a window in the middle of the screen"));
-    assert.match(desk, /\.sheet\.is-wide \{ max-width: min\(1280px, calc\(100vw - var\(--rv-side-w\) - 48px\)\); \}/);
+    assert.match(st, /@media \(min-width: 1000px\) \{ (?:\/\*[^*]*\*\/ )?\.sheet\.is-wide \{ max-width: min\(1280px, calc\(100vw - var\(--rv-side-w\) - 48px\)\); \}/);
     assert.match(st, /\.sheet \{ position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-width: 640px;/);
   });
   it("o Falar (e o Transcrevendo… depois dele) numa janela pequena, até 440 px, sem o .larga; nos outros passos, a de sempre", () => {

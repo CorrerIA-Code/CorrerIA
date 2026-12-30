@@ -10,7 +10,6 @@ body.with-cam{overflow:hidden}
    peso 600) */
 @media (min-width:1000px){.top-acts .mic-top{height:var(--height);min-width:var(--height)}.top-acts .btn,.top-acts .ghost.big{font-size:14px;font-weight:600}}
 input.field,select.field{min-height:var(--height)}
-.seg{min-height:var(--height);align-items:stretch}
 /* O padrão da família: sem linha entre as opções; o que depende de uma chave num quadro embaixo dela; o ícone antes do título de cada opção e campo;
    a seta nas abas que não cabem; toda seção fecha e abre pelo cabeçalho */
 .panel.settings .set-row{border-top:0}
@@ -25,7 +24,6 @@ input.field,select.field{min-height:var(--height)}
 .sub-box > .set-row:has(.field-title):first-child{padding-top:0}
 @media (max-width:360px){.sub-op{padding-left:10px}.sub-box{padding:10px}}
 .sub-box.sensor-list{display:grid;padding:4px 14px}
-.sensor-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
 .sensor-row code,.sec-meta code{font-size:13px;padding:1px 6px;border-radius:6px;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
 .t-ic{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .set-t:has(> .t-ic){display:flex;align-items:center}
@@ -59,23 +57,13 @@ input.field,select.field{min-height:var(--height)}
 .api-quota{--c:var(--ok);display:grid;gap:8px;margin:0;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--c) 11%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 32%,var(--line))}
 .api-quota.notice{--c:var(--warn)}
 .api-quota.error{--c:var(--deal-ink)}
-.api-quota-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:14px}
 .api-quota-k{font-size:13px;font-weight:600;color:var(--c)}
 .api-quota-v{font:700 17px/1.15 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
-.api-quota-r{margin-left:auto;font-size:13px;font-weight:600;color:var(--c);font-variant-numeric:tabular-nums}
-.api-quota-bar{height:7px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--c) 18%,transparent)}
 :is(#gLimits,#tLimits):not([hidden]){display:grid;gap:10px}
 :is(#gLimits,#tLimits) .sh-row{margin-top:12px}
-.api-quota-bar i{display:block;height:100%;border-radius:999px;background:var(--c);min-width:0;transition:width .2s}
 .api-sub{margin:0}
 .api-sub-heading{margin:0 0 8px;font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)}
-.vis-bar{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:12px}
-.vis-bar li{display:grid;gap:4px;min-width:0}
-.vis-b-l{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0}
-.vis-b-l > span{overflow-wrap:anywhere;font-weight:500}
 .vis-b-l b{flex:none;font:700 16px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
-.vis-bar small{color:var(--muted);font-size:13.5px}
-.vis-b-t{position:relative;display:block;height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
 .vis-b-t i{display:block;height:100%;border-radius:5px;background:var(--accent)}
 .vis-bar li.atrasado .vis-b-l b{color:var(--deal)}
 .vis-bar li.atrasado .vis-b-t i{background:var(--deal)}
@@ -116,23 +104,14 @@ html:not([data-focus="teclado"]) :focus-visible,html:not([data-focus="teclado"])
 header.header::after{content:"";display:block;grid-column:1/-1;height:6px;margin-top:14px;border-radius:3px;background:var(--line)}
 html{accent-color:var(--accent)}
 :is(input,select,textarea):focus-visible{scroll-margin-top:20px}
-h1,h2,h3,.dlg-h h2{text-wrap:balance}
-p,.lead,.help,.hint{text-wrap:pretty}
-:is(.badge,.cnt){text-box:trim-both cap alphabetic}
-@supports (container-type:scroll-state){.tab-row-wrap{container-type:scroll-state;container-name:sticky-bar}@container sticky-bar scroll-state(stuck:top){.more-tab-row,.tab-row{box-shadow:0 6px 18px color-mix(in srgb,#000 18%,transparent)}}}
+p,.help,.hint{text-wrap:pretty}
+.badge{text-box:trim-both cap alphabetic}
+@supports (container-type:scroll-state){@container sticky-bar scroll-state(stuck:top){.more-tab-row,.tab-row{box-shadow:0 6px 18px color-mix(in srgb,#000 18%,transparent)}}}
 @media (prefers-reduced-motion:no-preference){:root{interpolate-size:allow-keywords}#toast{transition:opacity .16s ease-out,translate .16s ease-out}@starting-style{#toast{opacity:0;translate:0 8px}}}
-.sr-only{position:absolute !important;width:1px !important;height:1px !important;margin:-1px !important;overflow:hidden !important;clip-path:inset(50%) !important;white-space:nowrap !important;border:0 !important}
-.skeleton[aria-busy="true"]{--skeleton-tone:color-mix(in oklab,var(--surface) 86%,var(--ink));--skeleton-highlight:color-mix(in oklab,var(--surface) 74%,var(--ink))}
-.skeleton[aria-busy="true"] .skel-bar {border-radius:10px;background:linear-gradient(90deg,var(--skeleton-tone) 25%,var(--skeleton-highlight) 50%,var(--skeleton-tone) 75%);background-size:200% 100%;animation:skel-shimmer 1.4s ease-in-out infinite}
-.skeleton[aria-busy="true"] .skel-bar{height:14px;margin:10px 0}
-@keyframes skel-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){.skeleton[aria-busy="true"] .skel-bar {animation:none;background:var(--skeleton-tone)}}
-@media (forced-colors:active){:focus-visible{outline:2px solid Highlight !important;outline-offset:2px}.btn, .card, .chip, dialog {border:1px solid ButtonBorder}.tab.on,.chip.on,.btn.pri{border:2px solid Highlight}.skeleton[aria-busy="true"]{--skeleton-tone:GrayText;--skeleton-highlight:GrayText}.skeleton[aria-busy="true"] .skel-bar {forced-color-adjust:none}}
+@media (forced-colors:active){:focus-visible{outline:2px solid Highlight !important;outline-offset:2px}.btn, .card, .chip, dialog {border:1px solid ButtonBorder}}
 ::highlight(search-quick){background-color:color-mix(in srgb,var(--accent) 28%,var(--surface));color:var(--ink);text-decoration:underline 2px var(--accent-text);text-underline-offset:2px}
 input[type="checkbox"][switch]{accent-color:var(--accent)}
 input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text);outline-offset:3px}
-.g-svg,.chart-box svg{content-visibility:auto;contain-intrinsic-size:auto none auto 200px}
-[data-offscreen="true"],[data-offscreen="true"] *{animation-play-state:paused !important}
 /* Mais › Gráficos e Mais › Relatório. O PADROES.md: os Relatórios (o cartão do app, os números, os gráficos e a marca CorrerIA Code), O relatório
    é uma tela do app, Mostrar itens e Trocar o filtro não pisca (o de antes fica à vista, apagado depois de 150 ms) */
 .g-block .sec-head{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}  /* No Relatório também, o Atenção ao lado do título (caía sozinho para baixo) */
@@ -172,16 +151,11 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
 .order-end svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .order-empty{margin:6px 6px 0;text-align:center;font-size:14px}
 .window-body > .ord-note{margin-bottom:10px}
-.ord-list{list-style:none;margin:0;padding:0}
-.ord-line{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
-.ord-line:first-child{border-top:0}
 .ord-name{flex:1;min-width:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
 .ord-line.ord-off .ord-name{color:var(--muted)}  /* não o .off: é o selo do desconto */
 .grip{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;background:none;color:var(--muted);cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
-.grip:active{cursor:grabbing}
 .grip svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ord-line.drag-active{position:relative;z-index:5;background:var(--surface);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
-.ord-line.opening{transition:transform .16s ease}
 .ghost.big.ord-back{width:100%}
 .ghost.big.ord-back:disabled{opacity:.45;cursor:default;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.ord-line.opening{transition:none}}
@@ -214,7 +188,6 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
 .report-meta{margin:0;color:var(--muted);font-size:13px}
 .report-list{list-style:none;margin:0;padding:0}
 .report-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
-.report-list li:first-child{border-top:0}
 .report-list .m{color:var(--muted)}
 .report-brand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
 .report-brand b span{color:var(--accent-text)}
@@ -222,9 +195,7 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
 .report-bolt svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linejoin:round;display:block}
 /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
 @media (max-width: 999.98px), (pointer: coarse) {
-  :where(.brand.brand-mark, .fold-all-button, input.switch, .ml-how-to > summary, .usage-last > summary, .usage-where > summary, .round-last > summary) { position: relative; }
-  :where(.brand.brand-mark, .fold-all-button, input.switch, .ml-how-to > summary, .usage-last > summary, .usage-where > summary, .round-last > summary)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
-  :where(.fold-btn) { position: relative; z-index: 0; } /* a área fica atrás do que está escrito */
-  :where(.fold-btn)::before { content: ""; position: absolute; inset: -1px 0; z-index: -1; }
+  :where(.brand.brand-mark, .fold-all-button, input.switch, .ml-how-to > summary, .usage-last > summary, .usage-where > summary) { position: relative; }
+  :where(.brand.brand-mark, .fold-all-button, input.switch, .ml-how-to > summary, .usage-last > summary, .usage-where > summary)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
   :where(.ml-how-to > summary) { z-index: 1; }
 }

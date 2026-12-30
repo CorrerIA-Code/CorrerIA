@@ -6,16 +6,10 @@
 .chat-mic svg,.chat-env svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chat-open .toast{z-index:50;top:calc(14px + env(safe-area-inset-top,0px));bottom:auto}
 @media (max-width:999px){.chat-open body{overflow:hidden}}
-/* computador (1000 px ou mais): barra lateral no lugar das abas de baixo, ações no alto à direita,
-   seções na página (sem cartões) com título grande e ícone, e o cupom ao lado das oportunidades */
-#sidebar,.top-acts{display:none}
 /* Com a barra lateral à vista, a Reposição fica só nela; Os Gráficos e o Relatório também */
 @media (min-width:1000px){#more-menu li:has(> #menu-restock),#more-menu li:has(> #menu-charts),#more-menu li:has(> #menu-report){display:none}}
-.window:focus{outline:none}
 .window button:focus-visible,.window [role="radio"]:focus-visible,.chat button:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
 .side-brand{font-family:var(--font-display);font-weight:700;font-size:23px;line-height:1;padding:4px 10px 18px;color:var(--ink)}
-.side-brand span{color:var(--accent-text)}
-.side-nav,.side-items{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .side-link,.side-item{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:10px;background:none;text-align:left;color:var(--ink);font-weight:500;font-size:15px;cursor:pointer}
 .side-link svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .side-link:hover,.side-item:hover{background:var(--surface)}
@@ -24,33 +18,18 @@
 /* o número do Agora, na barra lateral e na de baixo: o .side-badge e o .badge do ResolvIA */
 .side-badge{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:11px;background:var(--deal);color:var(--surface);font-family:var(--font-display);font-size:13px;font-weight:600;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
 .tab .badge{position:absolute;top:0;left:calc(50% + 5px);display:flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:11px;background:var(--deal);color:var(--surface);font-family:var(--font-display);font-size:13px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--surface)}
-.side-h{display:flex;align-items:baseline;justify-content:space-between;padding:22px 10px 8px}
 .side-h span{font-family:var(--font-display);font-weight:600;font-size:16px;color:var(--ink)}
-.side-h small{font-size:13px;color:var(--muted)}
 .side-item{min-height:38px;padding:5px 10px;font-weight:400}
-.side-tile{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--accent-soft);color:var(--accent-text);font-family:var(--font-display);font-weight:700;font-size:14px}
 .sl-name{flex:1;min-width:0;overflow-wrap:break-word;line-height:1.25}
 .sl-num{margin-left:auto;font-family:var(--font-display);font-weight:500;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
-.side-foot{margin:auto 0 0;padding:18px 10px 0;font-size:13px;color:var(--muted)}
-/* O nome do app e o botão que recolhe a barra do lado. Recolhida (.side-short, só no computador), ficam os ícones, com o nome da tela na dica, e o
-   número no canto do ícone; as listas, o Procurar e a versão voltam com a barra aberta */
-.side-upper{display:flex;align-items:center;gap:4px;padding-bottom:8px}
-.side-upper > .side-brand{flex:1;min-width:0;padding:4px 10px}
 .side-fold{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;background:none;cursor:pointer;border-radius:10px;color:var(--muted)}
 .side-fold svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width: 1000px) {
-  .side-short #sidebar{padding-left:14px;padding-right:13px}
   .side-short #sidebar > :not(.side-upper,.side-nav){display:none}
-  .side-short .side-upper{flex-direction:column}
-  .side-short .side-link{position:relative;justify-content:center;padding:8px 0}
-  .side-short .side-link > span:not(.side-badge){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media (min-width:1000px){
   body{padding-left:var(--side-w)}
-  #sidebar{display:flex;flex-direction:column;gap:2px;position:fixed;inset:0 auto 0 0;z-index:30;width:var(--side-w);padding:22px 14px 18px;overflow-y:auto;border-right:1px solid var(--line);background:var(--bg)}
-  .tabbar{display:none}
   .wrap{max-width:none;padding:28px 40px 72px} /* A tela na largura toda, como a Conversa do CorrerIA */
-  .eyebrow .brand,.eyebrow .eb-sep{display:none}
   header.header{display:grid;grid-template-columns:minmax(0,max-content) minmax(330px,1fr);column-gap:20px;align-items:start}
   .header-top{grid-column:1;grid-row:1}
   .header h1{grid-column:1;grid-row:2}
@@ -61,7 +40,6 @@
   /* Os botões à direita quebram a linha e, sem espaço (a janela estreita, o zoom), ficam só com o ícone; a coluna deles tem o mínimo dos botões só
      com o ícone, e o título longo quebra em vez de ficar embaixo deles */
   .top-acts{display:flex;grid-column:2;grid-row:1 / span 3;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;align-items:center;gap:8px;min-width:0;container-type:inline-size}
-  .top-acts .mic-top{margin:0;width:40px;height:40px}
   /* O Conversar e o Falar com o nome */
   .top-acts .mic-top{display:inline-flex;align-items:center;gap:9px;width:auto;height:44px;padding:0 16px 0 12px;border-radius:12px;font-size:14px;font-weight:600}
   .top-acts .mic-top[hidden]{display:none}
@@ -93,7 +71,6 @@
   /* O Uso da IA na largura toda; dentro, o histórico à esquerda e os Últimos pedidos à direita, com o vão de 18 px das colunas */
   .more-panel.cfg-pairs > section:has(> #usage-body),.more-panel.cfg-pairs > #dadosNao{grid-column:1 / -1}
   .usage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
-  .usage-hist, .usage-cons{min-width:0}
   .usage-cons > .usage-last, .usage-hist:has(> .usage-where:not([hidden])) + .usage-cons > .usage-last{margin-top:-6px}
   /* no cartão de meia largura, o Criar backup e o Ver backups até 280 px cada, sem sair dele, e o Baixar à direita da linha */
   #mp-dados.cfg-pairs .row-form.two-cols{grid-template-columns:repeat(2,minmax(0,280px))}

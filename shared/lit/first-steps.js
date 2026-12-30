@@ -1,11 +1,9 @@
 // O «Vamos começar» da casa nova (igual no ResolvIA, no CronologIA e no MemorIA: tools/iguais.py; nos outros 5 apps, o mesmo
 // cartão no código de cada um): uma frase, o passo certo e até três opções embaixo. Some quando o primeiro item entra. O
 // <div> em volta do título deixa o cartão sem dobrar.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 /** botoes: [[ícone, nome, o que faz, classe do botão]]; o primeiro é o passo certo. */
 export const beginning = (text, buttons = []) => html`<div class="panel intro"><div>

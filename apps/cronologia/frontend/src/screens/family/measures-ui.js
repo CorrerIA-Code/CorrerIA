@@ -1,17 +1,15 @@
 // Peso, pressão e febre: a janela de cada pessoa e pet, com o gráfico e a lista, o Anotar medida, o cartão do Agora e as opções. As contas e a
 // escala ficam em services/measure-rules.js; o que se guarda, em services/measures.js. O app mostra o número e nunca diz se está bom ou ruim.
-import { html, keyed, nothing, svg, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, keyed, nothing, svg } from "../../../vendor/lit-all.min.js";
 import { WHICH_ONES, KINDS, checks, ofPeriod, chart, readNumber, number, when, text } from "../../../../rootfs/app/services/measure-rules.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
 import { personColor } from "./calendar-owners.js";
 import { datePickField } from "../../components/date-picker.js";
 import { otherButton, otherRow, isValid } from "../now/other-number.js";
 import { plural, ymd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { timeField } from "../../components/when-picker.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const initial = (n) => (n || "?").trim().charAt(0).toUpperCase();
 const READY_LIST = [[30, "30 dias"], [90, "3 meses"], [365, "1 ano"], [0, "Tudo"]];
 const MAX = { dias: 3650, semanas: 520, meses: 120, anos: 10 };

@@ -1,13 +1,11 @@
 // Mais › Configurações › Dados: exports (ZIP, CSV, JSON), backups in share/resolvia, imports
 // and automatic versions, like the other apps. Mixed into <resolvia-panel>.
 // Only in the app (hass.resolvia.data); the preview fakes it.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { plural, clip, failedMsg, has, F, FAILED_MSG } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { DataPanelBase } from "../shared/data-panel.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 /** The biggest file Importar takes (the server has the same one, and says the same). */
 export const MAX_IMPORT = 500 * 1024 * 1024;

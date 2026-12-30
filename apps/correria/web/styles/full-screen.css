@@ -1,15 +1,7 @@
 /* A Tela cheia. */
-/* Fechado, todo cartão com título tem a mesma altura nos 8 apps, 78 px por dentro, com o título no meio */
-.card.folded { padding-top: 0 !important; padding-bottom: 0 !important; }
-.card.folded > .rot { box-sizing: border-box; min-height: 78px; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 8px !important; padding-bottom: 8px !important; }
-.rot[data-fold]:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; border-radius: 12px; }
 .sub-box .changes { margin-top: 14px; }
 .msgs + .data-actions { margin-top: 10px; }
 #mcps .zips + .data-actions, #alexa-alarmes .zips + .data-actions, #arrival-notice .zips + .data-actions { margin-top: 18px; }  
-
-/* Sensores no Home Assistant (como no ResolvIA): uma chave, Criar sensores, e cada sensor numa linha no quadro embaixo */
-.sub-box.sensor-list { padding: 4px 14px; display: grid; }
-.sensor-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
 
 /* ---------- Tela cheia (telas de 1100 px ou mais): o painel da CronologIA à esquerda e a Conversa à direita */
 body.full-screen { --cw: clamp(400px, 28vw, 520px); }
@@ -66,13 +58,6 @@ body.full-screen.header-panel #toast.on { transform: translate(-50%, 0); }
 body.full-screen .header { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
 body.full-screen .header-bts { justify-content: flex-end; gap: 6px; }
 body.full-screen .bt-icon { width: 40px; height: 40px; }
-/* Barras de rolagem finas e arredondadas, sem as setas (como nos outros apps). A mesma regra de todos os apps: só no computador (o mouse; no
-   celular, a do aparelho), a barra na cor do texto bem clara (currentColor), sem mudar ao passar o mouse. Nada de scrollbar-width fora do @supports:
-   no Chrome, ele passa por cima destas e as setas voltam. O que rola sem barra de propósito (as abas) continua sem ela. */
-@media (hover: hover) and (pointer: fine) {
-  @supports not selector(::-webkit-scrollbar) {
-  }
-}
 /* Configurações › Opções › Tela cheia: o tempo para a Conversa recolher sozinha (quatro botões iguais, lado a lado) */
 .chips-time { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 /* O botão de escolha da família: 500 14px, borda 1.5px; marcado, 600 */

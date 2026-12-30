@@ -1,10 +1,4 @@
 /* As cores, as letras, o alto das telas e o que vale para tudo. */
-/* CorrerIA · a tipografia da família (Barlow + Barlow Condensed, embutidas) */
-@font-face { font-family: "Barlow"; src: url("fonts/barlow-400.woff2") format("woff2"), url("fonts/barlow-400.woff") format("woff"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Barlow"; src: url("fonts/barlow-500.woff2") format("woff2"), url("fonts/barlow-500.woff") format("woff"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Barlow"; src: url("fonts/barlow-600.woff2") format("woff2"), url("fonts/barlow-600.woff") format("woff"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlow-condensed-600.woff2") format("woff2"), url("fonts/barlow-condensed-600.woff") format("woff"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlow-condensed-700.woff2") format("woff2"), url("fonts/barlow-condensed-700.woff") format("woff"); font-weight: 700; font-display: swap; }
 
 /* OdisseIA · os filmes e as séries da casa. A tipografia, as cores e os componentes são os da família. */
 :root {
@@ -42,8 +36,6 @@
 body.with-dialog { overflow: hidden; }
 img { display: block; }
 :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.ic { width: 22px; height: 22px; flex: none; }
-.ic-s { width: 17px; height: 17px; flex: none; }
 .boot { color: var(--muted); text-align: center; margin-top: 30vh; }
 .boot .actions { max-width: 280px; margin: 0 auto; }
 
@@ -53,18 +45,14 @@ img { display: block; }
 }
 
 /* ---------- cabeçalho das telas */
-.header-screen h1 { display: flex; align-items: center; gap: 12px; margin: 0; font: 700 34px/1.02 var(--font-d); text-wrap: balance; } /* igual nos 8 apps */
-.eyebrow { margin: 0; font: 600 12px/1.3 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.brand { font: 600 21px/1 var(--font-d); letter-spacing: 0; text-transform: none; color: var(--text); }
+.header-screen h1 { display: flex; align-items: center; gap: 12px; margin: 0; font: 700 34px/1.02 var(--font-d); text-wrap: balance; }
 .brand span, .wm span { color: var(--accent-text); }
 /* O ícone e o nome do app, no alto e na barra lateral, são o botão que leva ao Agora */
 /* A marca do alto é o .go-start; o .brand-mark é a bolinha do Selecionar (24 px, redonda), e o ícone e o nome ficavam espremidos nela, um por cima do
    outro */
 button.side-brand.go-start { display: block; width: 100%; }
 .go-back { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin-left: -6px; padding: 6px 10px 6px 4px; color: var(--text-2); font: 500 16px var(--font); border-radius: 10px; }
-.go-back:active { background: var(--card-2); }
 .screen-ic { width: 42px; height: 42px; border-radius: 12px; }
-.screen-ic .ic { width: 23px; height: 23px; }
 
 /* ---------- abas (Configurações, Concluídos e Adicionar) */
 /* A barra do CorrerIA, presa no alto ao rolar, com a borda fina, os mesmos espaços e as abas sem encolher. Dentro do .tab-row-wrap (é ele que fica
@@ -72,13 +60,10 @@ button.side-brand.go-start { display: block; width: 100%; }
 .tab-row-wrap { position: sticky; top: 0; z-index: 15; margin: 0 0 18px; }
 .tab-row { display: flex; gap: 2px; padding: 4px; min-height: 50px; align-items: center; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); box-shadow: 0 0 0 8px var(--bg); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .tab-row button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 10px; color: var(--muted); font: 500 15px/1 var(--font); white-space: nowrap; }
-.tab-row button.on { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
 .tab-row-end { position: absolute; top: 1px; bottom: 1px; z-index: 1; width: 52px; display: none; align-items: center; pointer-events: none; color: var(--text); }
-.tab-row-end .ic-s { width: 18px; height: 18px; }
 /* No celular, as das Configurações só com o nome, em 13 px, para caberem todas */
 @media (max-width: 600px) { .tab-row-wrap.cfg .tab-row button { padding: 0 6px; font-size: 13px; } .tab-row-wrap.cfg .tab-row .ic-s { display: none; } }
-@media (max-width: 400px) { .tab-row button { padding: 0 6px; font-size: 14px; } }
-@media (max-width: 360px) { .tab-row { gap: 0; padding: 3px; } .tab-row button { padding: 0 4px; font-size: 13.5px; } .tab-row-wrap.cfg .tab-row button { padding: 0 4px; } }
+@media (max-width: 360px) { .tab-row-wrap.cfg .tab-row button { padding: 0 4px; } }
 /* As abas do Adicionar, dentro da janela: sem ficar presas no alto */
 .page-sheet .tab-row-wrap { position: relative; margin: 0 0 14px; }
 .page-sheet .tab-row { box-shadow: none; }
@@ -90,8 +75,6 @@ button.side-brand.go-start { display: block; width: 100%; }
    px */
 .upper-card { padding: 4px 14px; }
 .upper-card > :last-child:not(.is-closed):not(.filters-h) { margin-bottom: 11px; }
-.rot { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
-.rot h2 { flex: 1; min-width: 0; margin: 0; font: 700 23px/1.1 var(--font-d); } /* igual nos 8 apps */
 .rot .cont { color: var(--muted); font: 500 16px/1 var(--font-d); }
 /* O cartão de cada grupo do Agrupar por: o quadrado de 36 px, o nome em 20 px e quantos à direita, antes da seta, em 14 px */
 .gcard > .rot .rot-ic { width: 36px; height: 36px; }
@@ -99,17 +82,9 @@ button.side-brand.go-start { display: block; width: 100%; }
 .gcard > .rot .cont { flex: none; font: 400 14px/1.2 var(--font); }
 .gcard > .rot .cont + .fold-arrow { margin-left: 0; }
 .rot[data-fold] { cursor: pointer; user-select: none; }
-.rot .fold-arrow { margin-left: auto; flex: none; width: 20px; height: 20px; color: var(--muted); transform: rotate(90deg); transition: transform .15s; }
-.card.folded > :not(.rot) { display: none !important; }
-.card.folded > .rot { margin-bottom: 0; }
-/* Fechado, todo cartão com título tem a mesma altura nos 8 apps, 78 px por dentro, com o título no meio */
-.card.folded { padding-top: 0 !important; padding-bottom: 0 !important; }
-.card.folded > .rot { box-sizing: border-box; min-height: 78px; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 8px !important; padding-bottom: 8px !important; }
-.rot[data-fold]:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; border-radius: 12px; }
-.lead { color: var(--muted); margin: -4px 0 16px; font-size: 14px; }
 .lead:last-child { margin-bottom: 0; }
 /* o Adicionar: o aviso, a espera, o erro e os botões do código 14 px abaixo das abas; o Mostrar mais 16 px abaixo da grade */
-.add-msg, .actions.add-code, .actions.add-ai { margin-top: 14px; }
+.add-msg, .lead.add-msg, .actions.add-code, .actions.add-ai { margin-top: 14px; }
 .actions.more-footer { margin-top: 16px; }
 /* O Colar mensagem, o Ler com IA e o Escrever à mão: dois por linha no celular (o terceiro na linha toda), três no computador */
 .actions.add-ai.three-cols { grid-template-columns: 1fr 1fr; }
@@ -121,9 +96,5 @@ button.side-brand.go-start { display: block; width: 100%; }
 .synopsis + .col-items { margin-top: 18px; }  /* Os 18 px de entre dois blocos; sem a sinopse, o alto de toda janela */
 /* o CorrerIA: o último uso logo abaixo da chave */
 .lead.correria-usage { margin: 12px 0 0; }
-/* Onde ficam os dados, um arquivo por linha (como o do CorrerIA) */
-.empty-text { color: var(--muted); font-size: 15px; margin: 4px 0; }
 .empty-text.g-still { margin-bottom: 0; }
 .status { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; font-size: 14px; overflow-wrap: anywhere; }
-.status b { font-size: 16px; font-weight: 600; }  /* o estado de uma integração: o nome e a frase, como numa opção */
-.status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-top: 7px; flex: none; }

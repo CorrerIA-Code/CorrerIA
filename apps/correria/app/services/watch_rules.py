@@ -12,7 +12,6 @@ from shared.text import fold_keep_spaces
 
 TITLE = "Páginas vigiadas"
 WHERE = "Mais › Configurações › Integrações › Vigiar páginas"
-MAX_PAGES = 30
 MAX_NAME, MAX_LOOK, MAX_SHOWN = 60, 80, 240  # letras
 MAX_MARKS, MAX_KEPT = 3000, 6000  # linhas de uma página com marca; letras guardadas para dizer como era
 MAX_CHANGES = 10

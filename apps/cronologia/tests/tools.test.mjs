@@ -8,7 +8,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { Home } from "../rootfs/app/services/home.js";
 import { Store } from "../rootfs/app/data/store.js";
-import { Tools, TOOLS, INSTRUCTIONS, itemList, parseDay, parseTime, repeatText, partsId, whenMs } from "../rootfs/app/ai/tools.js";
+import { TOOLS, INSTRUCTIONS, itemList } from "../rootfs/app/ai/definitions.js";
+import { parseDay, parseTime, repeatText, partsId, whenMs } from "../rootfs/app/ai/tool-values.js";
+import { Tools } from "../rootfs/app/ai/tools.js";
 import { parseKind } from "../rootfs/app/services/kinds.js";
 import { TodoLists } from "../rootfs/app/integrations/todos.js";
 

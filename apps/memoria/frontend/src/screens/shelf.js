@@ -3,9 +3,10 @@ import { html, nothing, repeat } from "../../vendor/lit-all.min.js";
 import { closedTop } from "../shared/search.js";
 import { colorById, colorVars, local, plural, clip, firstLine } from "../helpers/util.js";
 import { linksToText } from "../../../rootfs/app/helpers/links.js";
+import { icon } from "../helpers/icon.js";
 import { colorOfPerson } from "../../../rootfs/app/shared/people-colors.js";
 import { PERIODS, timeline, fmtMin, periodAt, periodTimes, sameName, ownerName, toMin } from "../../../rootfs/app/services/schedule.js";
-import { SHELF_KEY, icon, BEGIN, periodOf } from "../core/keys.js";
+import { SHELF_KEY, BEGIN, periodOf } from "../core/keys.js";
 
 // Blocos em lista: "lista", or "" for the covers (kept on this device)
 const VIEW_KEY = "memoria.blocos.vista";

@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { Football, NAMES, cleanChoice, cleanLeagues, cleanMatch } from "../rootfs/app/integrations/football.js";
 import { footballText, matchText } from "../rootfs/app/ai/outside-tools.js";
-import { itemList } from "../rootfs/app/ai/tools.js";
+import { itemList } from "../rootfs/app/ai/definitions.js";
 
 const KEY = "0123456789abcdef0123456789abcdef";
 const HOUR = 3600000;

@@ -49,7 +49,7 @@ describe("1.179.0: os vãos", () => {
   it("o Relatório: o Período no cartão do Filtros e o Baixar PDF embaixo dele", () => {
     const g = read("charts-report.js");
     assert.match(g, /\.rep-tools \{ display: grid; grid-template-columns: minmax\(0, 1fr\); gap: 18px; margin: 0 0 18px; \}/);
-    assert.match(g, /@media \(min-width: 1000px\) \{ \.rep-tools > \.btn \{ justify-self: end; width: 280px; \} \}/, "1.222.2: o Baixar PDF com 280 px, à direita");
+    assert.match(read("styles.js"), /@media \(min-width: 1000px\) \{ \.rep-tools > \.btn \{ justify-self: end; width: 280px; \} \}/, "1.222.2: o Baixar PDF com 280 px, à direita");
     assert.doesNotMatch(g, /rep-sw|\.sw3|rep-pdf\.par/, "1.180.0: sem as chaves");
     assert.doesNotMatch(g, /minmax\(200px, 280px\)/, "sem o limite de 280 px");
   });

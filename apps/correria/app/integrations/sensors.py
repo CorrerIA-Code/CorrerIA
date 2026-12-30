@@ -255,6 +255,7 @@ def sensors_loop():
             threading.Thread(target=lambda: mcp_server._try(home_alerts.speak_on_speakers), daemon=True).start()
         if back % 60 == 0:  # De hora em hora (e ao começar), as conversas velhas saem
             try:
+                store.move_to_rows()  # os de uma versão anterior que voltou sozinha
                 screen_chat.clear_stale_conversations()
             except Exception as e:  # noqa: BLE001
                 settings.log("Conversas velhas:", e)

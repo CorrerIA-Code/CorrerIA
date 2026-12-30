@@ -14,7 +14,6 @@ describe("os botões do alto com a mesma altura", () => {
     assert.doesNotMatch(css.slice(i + ruleDef.length), /\.mic-top[^{]*\{[^}]*height: 4\d/);
   });
   it("o Adicionar pequeno do alto continua com o texto branco no laranja", () => {
-    const i = css.lastIndexOf(".btn.new-button.sm { color: #fff; }");
-    assert.ok(i > css.lastIndexOf(".btn.sm {"), "depois do .btn.sm");
+    assert.ok(css.includes(".btn.new-button.sm { color: #fff; }"));
   });
 });

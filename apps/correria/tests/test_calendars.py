@@ -108,9 +108,14 @@ class TestChoices(Base):
             self.assertRaisesRegex(ValueError, sentence, self.a.do_change, c)
         self.assertRaisesRegex(ValueError, "Ligue antes", self.a.refresh, "google_tarefas")
         self.assertRaisesRegex(ValueError, "Ligue antes", self.a.refresh, None)
-        with mock.patch.object(cloud_calendars, "MAX_ITEMS", 1):
-            self.choose("Família")
-            self.assertRaisesRegex(ValueError, "até 1", self.choose, "Feriados no Brasil")
+
+    def test_quantas_agendas_a_pessoa_quiser(self):
+        self.enable()
+        choices = self.a.choices()
+        choices["google_agenda"]["itens"] = [{**choices["google_agenda"]["itens"][0], "la": f"a{n}", "nome": f"Agenda {n}", "sim": n < 45} for n in range(46)]
+        self.a._write(choices)
+        self.choose("Agenda 45")
+        self.assertEqual(sum(i["sim"] for i in self.items()), 46)
 
     def test_cada_parte_pede_so_a_permissao_dela(self):
         self.enable("google_agenda")

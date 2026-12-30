@@ -665,10 +665,9 @@ class TheChoices(Base):
                             ({"minutos": True}, "15 minutos")):
             with self.assertRaisesRegex(ValueError, sentence):
                 self.e.do_change(bad)
-        for n in range(10):
+        for n in range(40):
             self.e.do_change({"remetente": f"a{n}@exemplo.com"})
-        with self.assertRaisesRegex(ValueError, "até 12"):
-            self.e.do_change({"remetente": "mais@exemplo.com"})
+        self.assertEqual(len(self.choices["remetentes"]), 42, "sem máximo de endereços")
         self.e.do_change({"recebe": "ana"})
         self.assertEqual(self.choices["recebe"], [])
 

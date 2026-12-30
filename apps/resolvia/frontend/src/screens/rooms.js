@@ -4,15 +4,13 @@
 // the server reads them and keeps the room and the item of each task (by its name,
 // like the points), and shares them with the CronologIA.
 // Mixed into <resolvia-panel>.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { plural, colorById, colorVars, didNotSave, failedMsg } from "../helpers/util.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { icon } from "../helpers/icon.js";
 import { loadInto, saveTask } from "../core/load.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 /** A link as the server keeps it: one id, or a list of ids (several items, several rooms). */
 const asIds = (v) => (Array.isArray(v) ? v : v ? [v] : []);

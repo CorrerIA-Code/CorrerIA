@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.155.2
+
+- **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.
+
 ## 1.155.1
 
 - **Itens do InventarIA**: numa casa com mais de 2.000 itens, todos aparecem. Precisa do InventarIA 1.264.13.

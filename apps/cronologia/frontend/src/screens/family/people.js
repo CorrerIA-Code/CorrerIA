@@ -6,9 +6,10 @@ import { leastUsedColor } from "../../../../rootfs/app/helpers/colors.js";
 import { datePickField } from "../../components/date-picker.js";
 import { colorPicker } from "../../shared/look.js";
 import { PALETTE, colorById, clip, ymd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { calColor, personColor } from "./calendar-owners.js";
 import { profileOpts, PROFILE_LABEL } from "../routines/medicine-info-ui.js";
-import { icon, initial } from "../routines/labels.js";
+import { initial } from "../routines/labels.js";
 
 export const PeopleMixin = (Base) =>
   class extends Base {

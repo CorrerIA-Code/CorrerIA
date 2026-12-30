@@ -8,9 +8,9 @@ from ai import ai_correria as ia
 from services import rounds
 from ai import answer, mcp_server, providers, screen_chat
 import context
-from data import store, tables
+from data import message_log, store, tables
 from integrations import alexa_devices, home_assistant, sensors
-from services import coding, config, from_phone, government_emails, home_alerts, house_search, messages, notices, outside_keys, page_watch, parcel_tracking, public_door, round_steps, telegram_inbox, topic_follow
+from services import coding, config, from_phone, government_emails, home_alerts, house_search, notices, outside_keys, page_watch, parcel_tracking, public_door, round_steps, telegram_inbox, topic_follow
 import settings
 from board import catalog
 from board import nasa
@@ -51,14 +51,18 @@ def dashboard():
     return view + "/?painel=1" + ("&conversa=1" if public_door.version_tuple(version) >= (1, 97, 0) else "")
 
 
-def app_state(key=None):
-    """O que a tela mostra. chave: o login de quem está na tela, para dizer o que ele não leu na Conversa."""
-    c, conversations = config.load_config(), messages.read_conversations()
+LOG_PAGE = 30  # as últimas mensagens de cada canal que vêm de início
+
+
+def app_state(key=None, log_size=0):
+    """O que a tela mostra. key: o login de quem está na tela, para dizer o que ele não leu na Conversa; log_size: quantas das últimas mensagens de cada
+    canal, quando a pessoa pediu mais que LOG_PAGE."""
+    log_size = max(LOG_PAGE, log_size)
+    c = config.load_config()
     nums = c["pessoas"]
     people_list = [{"id": p["id"], "nome": p["nome"], "numero": nums.get(p["id"], "")} for p in home_assistant.ha_people()]
     people_list += [{"id": k, "nome": k[7:].replace("_", " ").title(), "numero": v, "fora": True} for k, v in nums.items() if k not in {p["id"] for p in people_list}]
     cc = public_door.certificate()
-    reg = conversations["registro"]
     item_list = context.APPS.public_items()
     every_one = context.TOOL_DEF.every_one()
     for a in item_list:  # o que cada app faz pelo CorrerIA: quantas ferramentas (e quantas gravam)
@@ -95,7 +99,7 @@ def app_state(key=None):
         # O YouTube da Tela cheia (ligado) e a chave da busca (só o fim, ••••1234)
         "youtube": dict({"ligado": c["youtube_on"], "chave": config._end(c["youtube_chave"])},
                         **({"cota": context.YT.quota_today(settings.now_iso()[:10])} if c["youtube_chave"] else {})),
-        "telegram": telegram_inbox.on_screen(c, reg),
+        "telegram": telegram_inbox.on_screen(c, log_size),
         "radio": {"on": c["radio_on"], "site": tables.address("radio_browser_site")},
         "spotify": {"on": c["spotify_on"]}, "air": context.AIR.card(), "services": outside_keys.card(c, ["safe_browsing"] if context.SAFE_BROWSING.is_stopped else []), "tavily": context.TAVILY.card(),
         "leitor": context.CENTRAL.pages.card(c, [{"nome": u["nome"], "hoje": u["hoje"]} for u in context.CENTRAL.used() if u["servico"] == "pagina" and u["hoje"]]),
@@ -107,7 +111,7 @@ def app_state(key=None):
         "notebook": dict(context.NB.public_item(), ligado=c["notebook_on"]),
         # A conta do Google (o e-mail só pelo começo) e cada lista: a última vez, o link e o erro
         "google": dict(context.PLAN.public_item(every_one), ligado=c["planilhas_on"]),
-        "emails": government_emails.screen_emails(key, conversations),
+        "emails": government_emails.screen_emails(key),
         "rastreio": parcel_tracking.on_screen(), "paginas": page_watch.card(), "assuntos": topic_follow.card(),
         "agendas": context.CALENDARS.public_item(), "outlook": public_door.screen_outlook(),
         # As chaves do Gemini e do Claude (só o fim), a central dos apps e o custo das chamadas diretas
@@ -147,8 +151,9 @@ def app_state(key=None):
         "fala_tela": tables.with_speech_notices(context.SPEECH.status("wav", c["fala"])),
         "fala_escolha": c["fala"],
         "preco_whatsapp": tables.whatsapp_price(),
-        "registro": [r for r in reg if messages.channel_for(r) == "whatsapp"][:30],
-        "registro_mcp": [dict(r, texto=ia.without_ids(r.get("texto"))) for r in reg if messages.channel_for(r) == "mcp"][:30],  # Também nas gravadas antes
+        "registro": message_log.latest("whatsapp", log_size),
+        "registro_mcp": [dict(r, texto=ia.without_ids(r.get("texto"))) for r in message_log.latest("mcp", log_size)],  # Também nas gravadas antes
+        "registro_total": message_log.totals(),
         "dados": store.notice_data(),  # Um arquivo dos dados que estragou
         "sem_banco": bool(store.DATABASE.failed),
         "backup_auto": c["backup_auto"],
@@ -168,5 +173,5 @@ def app_state(key=None):
         "painel_cabecalho": bool(pn and pn.endswith("&conversa=1")),
         # O botão Visita é da CronologIA (pode: ela o tem)
         "visita": {"ligada": c["visita_on"], "agora": screen.visit_now(c), "pode": bool(pn) and panel_version() >= (1, 252, 0)},
-        **({"nao_lidas": screen_chat.unread(key, conversations)} if key else {}),
+        **({"nao_lidas": screen_chat.unread(key)} if key else {}),
     }

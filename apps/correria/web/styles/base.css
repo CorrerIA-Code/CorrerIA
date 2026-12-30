@@ -1,10 +1,4 @@
 /* As cores, as letras, o alto das telas e o que vale para tudo. */
-/* CorrerIA · a tipografia da família (Barlow + Barlow Condensed, embutidas) */
-@font-face { font-family: "Barlow"; src: url("fonts/barlow-400.woff2") format("woff2"), url("fonts/barlow-400.woff") format("woff"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Barlow"; src: url("fonts/barlow-500.woff2") format("woff2"), url("fonts/barlow-500.woff") format("woff"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Barlow"; src: url("fonts/barlow-600.woff2") format("woff2"), url("fonts/barlow-600.woff") format("woff"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlow-condensed-600.woff2") format("woff2"), url("fonts/barlow-condensed-600.woff") format("woff"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlow-condensed-700.woff2") format("woff2"), url("fonts/barlow-condensed-700.woff") format("woff"); font-weight: 700; font-display: swap; }
 
 :root {
   --accent: #FFB547;
@@ -37,8 +31,6 @@
 }
 
 :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.ic { width: 22px; height: 22px; flex: none; }
-.ic-s { width: 17px; height: 17px; flex: none; }
 
 #app {
   max-width: 640px; margin: 0 auto;
@@ -66,17 +58,13 @@ body[data-screen="conversa"] .header { margin-bottom: 18px; }
 body[data-screen="conversa"]:not(.full-screen) .header { position: sticky; top: 0; z-index: 15; background: var(--bg); margin: -22px -16px 18px; padding: 22px 16px 12px; }
 .sync { margin-bottom: 18px; }
 .header-screen h1 { margin: 0; font: 700 34px/1.05 var(--font-d); }
-.go-back { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; margin-left: -6px; padding: 6px 8px 6px 2px; color: var(--text-2); font: 600 15px var(--font); border-radius: 10px; }  /* Na cor do texto, como nos outros apps */
-.go-back:active { background: var(--card-2); }
-.eyebrow { margin: 0; font: 600 12px/1.3 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.go-back { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; margin-left: -6px; padding: 6px 8px 6px 2px; color: var(--text-2); font: 600 15px var(--font); border-radius: 10px; }
 /* O ícone, o nome do app e o «Olá» numa linha só; o que não cabe nela desce e não aparece (na Conversa do celular, com os cinco botões ao lado, sai
    o «Olá»; a 320 px, também o nome, e fica o ícone) */
 .eyebrow { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; row-gap: 40px; max-height: 26px; overflow: hidden; }
 .eyebrow .greeting-sep { white-space: pre; }
 .eyebrow .brand { max-height: 25px; overflow: hidden; }
 @media (max-width: 480px) { .header:has(.bt-icon:nth-child(3)) .eyebrow { box-sizing: border-box; height: 40px; max-height: none; padding-top: 8px; } }
-.brand { font: 600 21px/1 var(--font-d); letter-spacing: 0; text-transform: none; color: var(--text); }
-.brand span { color: var(--accent-text); }
 /* O ícone e o nome do app, no alto e na barra lateral, são o botão que leva ao início (a Conversa ou, sem a IA, os Gráficos) */
 button.side-brand.go-start { width: 100%; }
 .header h1 { margin: 6px 0 0; font: 700 34px/1.02 var(--font-d); } /* igual nos 8 apps */
@@ -89,9 +77,6 @@ button.side-brand.go-start { width: 100%; }
   overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
 .tab-row button { flex: 1 0 auto; height: 40px; padding: 0 10px; border-radius: 10px; color: var(--muted); font: 500 15px/1 var(--font); white-space: nowrap; }
-.tab-row button.on { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
-@media (max-width: 400px) { .tab-row button { padding: 0 6px; font-size: 14px; } }
-@media (max-width: 360px) { .tab-row { gap: 0; padding: 3px; } .tab-row button { padding: 0 4px; font-size: 13.5px; } }
 .header-screen + .sync { margin-top: -8px; }
 /* Toda tela com o alto do app (o ícone, o nome e o «Olá»), o ‹ de voltar e o título embaixo */
 .header-sub { margin-bottom: 18px; }
@@ -105,16 +90,9 @@ button.side-brand.go-start { width: 100%; }
 /* O último do cartão, sem a margem dele embaixo */
 .card > :last-child { margin-bottom: 0; }
 .card > .sub-op:last-child, .card > .app-l:last-child, .card > .person:last-child { padding-bottom: 0; }
-.rot { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
-.rot h2 { flex: 1; min-width: 0; margin: 0; font: 700 23px/1.1 var(--font-d); } /* igual nos 8 apps */
-.lead { color: var(--muted); margin: -4px 0 16px; font-size: 14px; }
 .status { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; font-size: 14px; overflow-wrap: anywhere; }
-.status b { font-size: 16px; font-weight: 600; }  /* o estado de uma integração: o nome e a frase, como numa opção */
-.status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-top: 7px; flex: none; }
 .sep { height: 1px; background: var(--line); margin: 18px 0; }
 
-/* ---------- campos e botões */
-.form-field { margin-bottom: 18px; }  /* 18 px entre um campo e outro */
 /* O título de todo campo, o label e o b, igual: 14 px, peso 500, na cor secundária, 7 px até o que vem embaixo */
 .form-field > label, .form-field > b { display: block; color: var(--text-2); font: 500 14px/1.3 var(--font); margin-bottom: 7px; }
 /* Na janela, cada campo fecha pelo título (como nos outros apps); fechado, o escolhido ao lado, numa linha só */
@@ -122,7 +100,6 @@ button.side-brand.go-start { width: 100%; }
 .fold-field > .arrow { margin-left: auto; flex: none; color: var(--text-2); transform: rotate(90deg); transition: transform .15s; }
 .form-field.is-closed > .fold-field > .arrow { transform: none; }
 .form-field.is-closed > .fold-field > .fl-val { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-weight: 500; }
-.form-field.is-closed > :not(.fold-field) { display: none !important; }
 .form-field.is-closed { margin-bottom: 10px; }
 /* Na janela, o título de cada campo como nos outros apps (14 px, peso 500, na cor secundária, o ícone de 18 px na cor do app) e as escolhas em 14 px */
 #window .form-field > label, #window .form-field > b { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font: 500 14px/1.5 var(--font); color: var(--text-2); }
@@ -130,14 +107,7 @@ button.side-brand.go-start { width: 100%; }
 #window .form-field > .fold-field > .arrow { width: 18px; height: 18px; color: var(--muted); }
 #window .form-field > .fold-field > .fl-val { margin-left: -2px; }
 @media (prefers-reduced-motion: reduce) { .fold-field > .arrow { transition: none; } }
-.help-text { color: var(--muted); font-size: 13px; margin-top: 7px; }
 .inp { width: 100%; min-width: 0; border: 1.5px solid var(--field-line); background: var(--bg); border-radius: var(--r-ctl); padding: 12px 14px; font: 400 16px/1.4 var(--font); outline: none; min-height: 50px; }
-.inp:focus { border-color: var(--accent); }
-/* O campo que o Salvar recusa vazio (o nome da ronda, o do quadro) tem a borda na cor do app, misturada com a de sempre, com a mesma espessura;
-   recusado (aria-invalid), a borda vermelha, a do Apagar, até a pessoa escrever */
-.inp[aria-required="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--field-line)); }
-.inp[aria-required="true"]:focus { border-color: var(--accent); }
-.inp[aria-invalid="true"], .inp[aria-invalid="true"]:focus { border-color: var(--danger); }
 .inp[readonly] { color: var(--text-2); font-size: 14px; }
 textarea.inp { display: block; resize: vertical; min-height: 84px; }
 .copy-button { display: flex; gap: 8px; }

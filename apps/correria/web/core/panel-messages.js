@@ -11,6 +11,7 @@ import { RADIO_PANEL, hasRadio, isRadioOpen, toggleRadio } from "../screens/radi
 import { iaOn } from "../screens/rounds-ask.js";
 import { SPOTIFY_PANEL, isSpotifyOpen, spotifyForPanel, toggleSpotify } from "../screens/spotify-place.js";
 import { ytToggle, ytNv, ytCan } from "../screens/youtube.js";
+import { showConversation } from "../screens/chat-pages.js";
 import { goInHA } from "../shared/go-to-panel.js";
 import { toast } from "../shared/toast.js";
 import { openScreen } from "./navigation.js";
@@ -98,8 +99,7 @@ async function requestFromPanel(text) {
   try {
     const r = await chSend('conversa', { texto: text });
     if (c.troca === swap) {
-      c.msgs = r.mensagens || [];
-      c.conversa = r.conversa || null;
+      showConversation(r);
       if (r.ronda) c.ronda = r.ronda.ativa || null;
     }
     c.lista = undefined;

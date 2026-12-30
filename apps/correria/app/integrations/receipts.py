@@ -68,7 +68,7 @@ def nfce_send(body, person=None):
     origin = " · ".join(x for x in (emitter, data_n) if x)
 
     cons_batch, batch_items = [], []
-    for raw in items_in[:120]:
+    for raw in items_in:
         if not isinstance(raw, dict):
             continue
         name = " ".join(str(raw.get("nome") or "").split())[:140]
@@ -111,14 +111,16 @@ def nfce_send(body, person=None):
     if batch_items and not room:
         raise ValueError("Escolha o cômodo para adicionar os itens da casa.")
 
-    messages = []
-    # envia em lotes de 25 (dentro do MAX_BATCH do InventarIA)
+    messages, sent, total = [], 0, len(cons_batch) + len(batch_items)
+    # em partes de 25: o InventarIA recebe até 30 de cada vez (o MAX_BATCH dele)
     for destination_room, batch in (("Consumíveis", cons_batch), (room, batch_items)):
         for i in range(0, len(batch), 25):
             chunk = batch[i:i + 25]
             txt, error = context.TOOL_DEF.use(f, {"comodo": destination_room, "itens": chunk}, person or {}, "tela")
             if error:
-                raise ValueError(answer.error_for_humans(txt) or "O InventarIA não aceitou os itens.")
+                why = answer.error_for_humans(txt) or "O InventarIA não aceitou os itens."
+                raise ValueError(f"Entraram {sent} de {total}; os outros, não. {why}" if sent else why)
+            sent += len(chunk)
             if txt:
                 messages.append(txt)
     return {"ok": True, "consumiveis": len(cons_batch), "itens": len(batch_items), "mensagens": messages}

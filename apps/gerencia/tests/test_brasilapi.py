@@ -10,7 +10,7 @@ from tests.base import Server, FakeServer, import_server, temp_folder
 from tests.fakes import closed_port
 S = import_server()
 from integrations import brasilapi as B  # noqa: E402
-from services import calc, holidays  # noqa: E402
+from services import holidays, month_dates  # noqa: E402
 from ai import tools_gerencia as F  # noqa: E402
 from assistant import definitions_gerencia as definitions  # noqa: E402
 
@@ -39,11 +39,11 @@ class Base(unittest.TestCase):
                                   "/banks/v1": lambda h, c: (500, {}) if self.outside else (200, BANKS)})
         self.dir = temp_folder()
         self.hol_file, self.ban_file = os.path.join(self.dir, "feriados.json"), os.path.join(self.dir, "bancos_br.json")
-        self.item_list, self.holidays = B.ITEM_LIST, calc.HOLIDAYS
+        self.item_list, self.holidays = B.ITEM_LIST, month_dates.HOLIDAYS
 
     def tearDown(self):
         self.api.close()
-        B.ITEM_LIST, calc.HOLIDAYS = self.item_list, self.holidays
+        B.ITEM_LIST, month_dates.HOLIDAYS = self.item_list, self.holidays
 
     def read(self, file):
         with open(file, encoding="utf-8") as f:
@@ -65,21 +65,21 @@ class TestHolidays(Base):
         self.assertEqual(B.years_needed(date(2026, 11, 30)), [2026])
         self.assertEqual(B.years_needed(date(2026, 12, 1)), [2026, 2027])
         self.assertEqual(B.refresh_holidays(self.hol_file, date(2026, 11, 5), base=self.api.url), [2026])
-        self.assertEqual(calc.HOLIDAYS[2026]["2026-04-21"], "Tiradentes")
+        self.assertEqual(month_dates.HOLIDAYS[2026]["2026-04-21"], "Tiradentes")
         self.assertEqual(B.refresh_holidays(self.hol_file, date(2026, 11, 6), base=self.api.url), [], "já tem o ano")
         self.assertEqual(len(self.api.requests), 1)
         self.assertEqual(B.refresh_holidays(self.hol_file, date(2026, 12, 2), base=self.api.url), [2027], "em dezembro, o ano que vem")
         self.assertEqual(sorted(self.read(self.hol_file)["anos"]), ["2026", "2027"])
-        self.assertEqual(B.screen_holidays(date(2026, 12, 2)), {"2026": calc.HOLIDAYS[2026], "2027": calc.HOLIDAYS[2027]})
-        calc.HOLIDAYS = {}
+        self.assertEqual(B.screen_holidays(date(2026, 12, 2)), {"2026": month_dates.HOLIDAYS[2026], "2027": month_dates.HOLIDAYS[2027]})
+        month_dates.HOLIDAYS = {}
         self.assertEqual(sorted(B.load_holidays(self.hol_file)), [2026, 2027], "o que ficou guardado volta ao abrir")
 
     def test_sem_internet_segue_pela_conta_e_espera_para_tentar_de_novo(self):
         self.outside = True
-        calc.HOLIDAYS = {}
+        month_dates.HOLIDAYS = {}
         self.assertEqual(B.refresh_holidays(self.hol_file, date(2026, 11, 5), base=self.api.url), [])
         self.assertIn("falhou_em", self.read(self.hol_file))
-        self.assertEqual(calc.holiday(date(2026, 4, 21)), "Tiradentes", "a conta do calc.py")
+        self.assertEqual(month_dates.holiday(date(2026, 4, 21)), "Tiradentes", "a conta do calc.py")
         self.outside = False
         self.assertEqual(B.refresh_holidays(self.hol_file, date(2026, 11, 5), base=self.api.url), [], "espera RETRY_HOURS")
         c = self.read(self.hol_file)
@@ -101,7 +101,7 @@ class TestHolidays(Base):
         with mock.patch.object(S, "HOLIDAYS_FILE", self.hol_file), mock.patch.object(S, "BR_BANKS_FILE", self.ban_file), \
                 mock.patch.object(B, "BASE", self.api.url):
             S.brasilapi_refresh()
-            self.assertIn(date.today().year, calc.HOLIDAYS)
+            self.assertIn(date.today().year, month_dates.HOLIDAYS)
             self.assertGreater(len(B.ITEM_LIST), 20)
             with mock.patch.object(B, "refresh_holidays", side_effect=OSError("disco cheio")):
                 S.brasilapi_refresh()  # só registra

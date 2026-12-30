@@ -1,7 +1,7 @@
 // O Falar: o microfone, a transcrição (o servidor manda para a fala para texto da casa) e o passo da janela.
 import { html, nothing } from "../../vendor/lit-all.min.js";
+import { icon } from "../helpers/icon.js";
 import { APP } from "../core/app.js";
-import { icon } from "../core/keys.js";
 import { ServerCalls } from "../core/server-calls.js";
 import { Recorder, micError, VOICE_MAX_S, VOICE_RATE } from "./voice.js";
 

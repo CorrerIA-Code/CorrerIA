@@ -14,7 +14,6 @@ from shared.text import fold_keep_spaces
 
 TITLE = "Assuntos acompanhados"
 WHERE = "Mais › Configurações › Integrações › Acompanhar assuntos"
-MAX_TOPICS = 30
 MAX_SUBJECT, MAX_WANT, MAX_SITE = 120, 400, 60
 MAX_NAME, MAX_WHY, MAX_LINK = 160, 400, 2000
 WEEK, MONTH, MAX_DAYS = 7, 30, 365  # 30 dias é «todo mês»: o mesmo dia do mês seguinte

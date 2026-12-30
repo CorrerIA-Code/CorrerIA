@@ -24,6 +24,7 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 import unittest.mock as mock
 
+from tests import base as T
 from tests.base import import_server, FakeApp, FakeGoal, FakeServer, certificate, says_who_manages, temp_folder, ANA, ANA_WA, BETO, delete_folder, via_panel, remove
 S = import_server()
 import settings  # noqa: E402
@@ -59,7 +60,7 @@ def request_url(url, method="GET", body=None, hdr=None, context=None):
 class Base(unittest.TestCase):
     def setUp(self):
         S.NO_STRUCTURE.clear()  # cada teste começa com a resposta estruturada ligada
-        for file in (S.CONFIG_FILE, S.CONVERSATIONS_FILE, S.MCP_FILE):
+        for file in (S.CONFIG_FILE, S.CONVERSATIONS_FILE, S.SCREEN_CHATS_FILE, S.LOG_FILE, S.MCP_FILE):
             remove(file)  # o servidor de um teste anterior ainda pode tê-lo aberto (WinError 32)
         S.AUT.requests.clear()
         S.AUT.codes.clear()
@@ -89,7 +90,7 @@ class Base(unittest.TestCase):
                            "url": self.gerencia.url, "chave": "chave-gerencia-" + "x" * 20, "anexos": list(attachments)}, f)
 
     def log(self):
-        return [(r["tipo"], r["quem"], r["texto"]) for r in S.read_conversations()["registro"]][::-1]
+        return [(r["tipo"], r["quem"], r["texto"]) for r in T.whole_log()][::-1]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -317,7 +318,7 @@ class TestReply(Base):
         _, _, _h, c = self.gerencia.requests[0]
         self.assertEqual((c["texto"], c["historico"], c["pessoa"]), ("Quanto gastei?", [], {"id": "person.ana", "nome": "Ana"}))
         self.assertEqual(self.log(), [("recebida", "Ana", "Quanto gastei?"), ("enviada", "Ana", "Resposta para *Ana*: Quanto gastei?")])
-        self.assertEqual(S.read_conversations()["registro"][0]["app"], "GerencIA")
+        self.assertEqual(T.whole_log()[0]["app"], "GerencIA")
 
     def test_ronda_pelo_whatsapp(self):
         """«ronda» é respondido pelas rondas (sem ir ao app); no meio de uma ronda, a resposta leva os botões Próxima e Sair."""
@@ -511,11 +512,26 @@ class TestReply(Base):
         S.save_config({"fala": ""})
         self.assertEqual(S.app_state()["fala_tela"]["nome"], "Fala simulada (teste)")
 
-    def test_registro_guarda_so_as_ultimas(self):
-        for n in range(S.MAX_LOG + 5):
-            S.record("recebida", "Ana", f"m{n}")
-        r = S.read_conversations()["registro"]
-        self.assertEqual((len(r), r[0]["texto"]), (S.MAX_LOG, f"m{S.MAX_LOG + 4}"))
+    def test_um_canal_nao_tira_as_mensagens_do_outro(self):
+        """Um dia de muito uso pelo Claude não apaga o WhatsApp; a tela traz as últimas de cada canal, diz quantas há e traz mais quando a pessoa pede."""
+        S.record("recebida", "Ana", "o recado da escola")
+        for n in range(130):
+            S.record("mcp", "Claude", f"m{n}", channel="mcp")
+        e = S.app_state()
+        self.assertEqual(([r["texto"] for r in e["registro"]], len(e["registro_mcp"]), e["registro_mcp"][0]["texto"]), (["o recado da escola"], S.LOG_PAGE, "m129"))
+        self.assertEqual(e["registro_total"], {"whatsapp": 1, "telegram": 0, "mcp": 130})
+        self.assertEqual(len(S.app_state(log_size=120)["registro_mcp"]), 120)
+
+    def test_as_ultimas_mensagens_saem_com_o_prazo_das_conversas(self):
+        """Passado o prazo escolhido em Conversas, saem; as 60 últimas de cada canal ficam mesmo velhas, para quem conversa pouco."""
+        stale = (datetime.now() - timedelta(days=40)).isoformat(timespec="seconds")
+        rows = {f"whatsapp/{stale}.{n:06d}": {"em": stale, "tipo": "recebida", "quem": "Ana", "texto": f"v{n}", "canal": "whatsapp"} for n in range(100)}
+        S.change_rows(S.LOG_FILE, {"linhas": rows})
+        S.record("mcp", "Claude", "nova", channel="mcp")
+        S.save_config({"apagar_dias": 0})
+        self.assertEqual((S.clear_stale_conversations(), S.totals()["whatsapp"]), (0, 100), "com Sempre, ficam todas")
+        S.save_config({"apagar_dias": 30})
+        self.assertEqual((S.totals(), T.whole_log()[-1]["texto"]), ({"whatsapp": 60, "telegram": 0, "mcp": 1}, "v40"))
 
     def test_mascarar(self):
         self.assertEqual(S.mask("5531999990000"), "+5531•••0000")
@@ -575,7 +591,7 @@ class TestConversationScreen(Base):
             return f
 
         def me(cid):
-            conv = {x["id"]: x for x in S._screen_from(S.read_json(S.CONVERSATIONS_FILE), key)["lista"]}
+            conv = {x["id"]: x for x in T.screen_chats(key)["lista"]}
             return [m["texto"] for m in conv[cid]["mensagens"] if m["papel"] == "eu"]
 
         with mock.patch.object(S.APPS, "ask", side_effect=in_middle(lambda: S.open_conversation(key, a))):
@@ -593,8 +609,8 @@ class TestConversationScreen(Base):
         with mock.patch.object(S.APPS, "ask", side_effect=in_middle(lambda: S.delete_conversation(key, b))):
             r = S.talk({"texto": "e agora?"}, person, key)
         self.assertIsNone(r["conversa"])
-        self.assertNotIn(b, [x["id"] for x in S.conversations_screen(key)], "a apagada no meio fica apagada")
-        self.assertEqual([x["id"] for x in S.conversations_screen(key)], [c, a])
+        self.assertNotIn(b, [x["id"] for x in S.conversations_screen(key)["conversas"]], "a apagada no meio fica apagada")
+        self.assertEqual([x["id"] for x in S.conversations_screen(key)["conversas"]], [c, a])
 
     def test_foto_ou_pdf(self):
         self.configure()
@@ -643,16 +659,17 @@ class TestConversationScreen(Base):
         self.gerencia.route_list["/api/integracao/conversa"] = (400, {"erro": "A IA está desligada."})
         self.assertEqual(S.talk({"texto": "oi"}, person, key)["mensagens"][-1]["texto"], "Não consegui falar com o GerencIA agora. A IA está desligada.")
 
-    def test_guarda_so_as_ultimas_e_nao_atrapalha_o_resto(self):
+    def test_guarda_todas_e_nao_atrapalha_o_resto(self):
         self.configure()
         S.record("recebida", "Ana", "do WhatsApp")
-        with mock.patch.object(S, "MAX_SCREEN", 4):
+        with mock.patch.object(S, "PAGE", 4):
             for n in range(3):
-                S.talk({"texto": f"pergunta {n}"}, {"id": "", "nome": "Ana"}, "u-ana")
-        self.assertEqual([m["texto"] for m in S.conversation_screen("u-ana") if m["papel"] == "eu"], ["pergunta 1", "pergunta 2"])
+                r = S.talk({"texto": f"pergunta {n}"}, {"id": "", "nome": "Ana"}, "u-ana")
+        self.assertEqual(([m["texto"] for m in r["mensagens"] if m["papel"] == "eu"], r["anteriores"]), (["pergunta 1", "pergunta 2"], 2), "a tela recebe o fim, e sabe quantas há antes")
+        self.assertEqual([m["texto"] for m in S.conversation_screen("u-ana") if m["papel"] == "eu"], ["pergunta 0", "pergunta 1", "pergunta 2"])
         S.record("recebida", "Ana", "outra")
-        self.assertEqual(len(S.conversation_screen("u-ana")), 4, "gravar o registro do WhatsApp não apaga a conversa da tela")
-        self.assertEqual(S.read_conversations()["registro"][1]["texto"], "do WhatsApp")
+        self.assertEqual(len(S.conversation_screen("u-ana")), 6, "gravar o registro do WhatsApp não apaga a conversa da tela")
+        self.assertEqual(T.whole_log()[1]["texto"], "do WhatsApp")
 
 
 class TestConversationList(Base):
@@ -661,7 +678,7 @@ class TestConversationList(Base):
 
     def setUp(self):
         super().setUp()
-        S._remove_datum(S.CONVERSATIONS_FILE)
+        T.clear_conversations(S)
 
     def speak(self, *texts):
         for t in texts:
@@ -670,26 +687,26 @@ class TestConversationList(Base):
 
     def test_nova_abrir_apagar(self):
         self.speak("Quanto gastei no mercado?\nem outubro", "e em setembro?")
-        self.assertEqual([(x["titulo"], x["mensagens"], x["aberta"]) for x in S.conversations_screen(self.ANA)], [("Quanto gastei no mercado?", 4, True)],
+        self.assertEqual([(x["titulo"], x["mensagens"], x["aberta"]) for x in S.conversations_screen(self.ANA)["conversas"]], [("Quanto gastei no mercado?", 4, True)],
                          "o nome é a primeira pergunta (a primeira linha)")
         S.store_pending("tela:" + self.ANA, [{"ferramenta": "gerencia_lancar", "argumentos": {}}])
         r = S.new_conversation(self.ANA)
         self.assertEqual((r["mensagens"], r["conversa"], S.conversation_screen(self.ANA)), ([], None, []))
         self.assertIsNone(S.grab_pending("tela:" + self.ANA), "a mudança esperando o sim sai")
-        self.assertEqual(len(S.conversations_screen(self.ANA)), 1, "a nova só entra na lista com a primeira mensagem")
+        self.assertEqual(len(S.conversations_screen(self.ANA)["conversas"]), 1, "a nova só entra na lista com a primeira mensagem")
         self.speak("Lança 20 de padaria")
-        item_list = S.conversations_screen(self.ANA)
+        item_list = S.conversations_screen(self.ANA)["conversas"]
         self.assertEqual([(x["titulo"], x["aberta"]) for x in item_list], [("Lança 20 de padaria", True), ("Quanto gastei no mercado?", False)])
         r = S.open_conversation(self.ANA, item_list[1]["id"])
         self.assertEqual((len(r["mensagens"]), r["conversa"]), (4, item_list[1]["id"]))
         self.speak("e em agosto?")
-        self.assertEqual(S.conversations_screen(self.ANA)[0]["titulo"], "Quanto gastei no mercado?", "a que recebeu mensagem sobe")
+        self.assertEqual(S.conversations_screen(self.ANA)["conversas"][0]["titulo"], "Quanto gastei no mercado?", "a que recebeu mensagem sobe")
         r = S.delete_conversation(self.ANA, item_list[1]["id"])
         self.assertEqual((r["mensagens"], r["conversa"], [x["titulo"] for x in r["conversas"]]), ([], None, ["Lança 20 de padaria"]),
                          "apagar a aberta: fica uma nova, vazia")
         with self.assertRaisesRegex(ValueError, "não existe mais"):
             S.open_conversation(self.ANA, item_list[1]["id"])
-        self.assertEqual(S.conversations_screen("_"), [], "cada login a sua")
+        self.assertEqual(S.conversations_screen("_")["conversas"], [], "cada login a sua")
 
     def test_apagar_e_desfazer(self):
         """A conversa apagada há pouco volta, com as mensagens, e a
@@ -699,7 +716,7 @@ class TestConversationList(Base):
         self.speak("Quanto gastei?")
         S.new_conversation(self.ANA)
         self.speak("Lança 20 de padaria")
-        opened, another = [x["id"] for x in S.conversations_screen(self.ANA)]
+        opened, another = [x["id"] for x in S.conversations_screen(self.ANA)["conversas"]]
         S.ACTIVE_ROUNDS[self.ANA] = {"id": "casa"}
         S.store_pending("tela:" + self.ANA, [{"ferramenta": "gerencia_lancar", "argumentos": {}}])
         r = S.delete_conversation(self.ANA, another)
@@ -730,40 +747,96 @@ class TestConversationList(Base):
         S.new_conversation(self.ANA)
         S._write_screen(self.ANA, [{"papel": "eu", "texto": "Tarefas da semana"},
                                   {"papel": "ia", "texto": "Você tem quatro tarefas para esta semana: trocar o filtro da geladeira da cozinha, pagar o condomínio do prédio e levar o cachorro ao veterinário na quinta."}])
-        self.assertEqual(len(S.conversations_screen(self.ANA, "")), 2, "sem a busca, todas")
-        found = S.conversations_screen(self.ANA, "  VETERINARIO ")
+        self.assertEqual(len(S.conversations_screen(self.ANA, "")["conversas"]), 2, "sem a busca, todas")
+        found = S.conversations_screen(self.ANA, "  VETERINARIO ")["conversas"]
         self.assertEqual([x["titulo"] for x in found], ["Tarefas da semana"])
         self.assertIn("veterinário", found[0]["trecho"])
         self.assertTrue(found[0]["trecho"].startswith("…") and found[0]["trecho"].endswith("quinta."), found[0]["trecho"])
-        by_name = S.conversations_screen(self.ANA, "mercado")
+        by_name = S.conversations_screen(self.ANA, "mercado")["conversas"]
         self.assertEqual([(x["titulo"], x.get("trecho")) for x in by_name], [("Quanto gastei no mercado?", "Quanto gastei no mercado?")])
-        self.assertEqual(S.conversations_screen(self.ANA, "padaria"), [])
+        self.assertEqual(S.conversations_screen(self.ANA, "padaria")["conversas"], [])
         self.assertEqual(S._excerpt("**Conta de luz**: R$ 230", "luz"), "Conta de luz: R$ 230", "sem as marcas")
         self.assertEqual(S._excerpt("nada aqui", "xyz"), "")
         # As palavras em qualquer ordem, na mesma mensagem ou no nome; o trecho em volta da primeira que aparece
         for q in ("filtro trocar", "cozinha  FILTRO", "condominio quinta"):
-            self.assertEqual([x["titulo"] for x in S.conversations_screen(self.ANA, q)], ["Tarefas da semana"], q)
-        self.assertIn("trocar o filtro", S.conversations_screen(self.ANA, "geladeira trocar")[0]["trecho"])
-        self.assertEqual([x["titulo"] for x in S.conversations_screen(self.ANA, "mercado gastei")], ["Quanto gastei no mercado?"])
-        self.assertEqual(S.conversations_screen(self.ANA, "filtro padaria"), [], "falta uma das palavras")
-        self.assertEqual(S.conversations_screen(self.ANA, "filtro mercado"), [], "cada uma numa conversa")
+            self.assertEqual([x["titulo"] for x in S.conversations_screen(self.ANA, q)["conversas"]], ["Tarefas da semana"], q)
+        self.assertIn("trocar o filtro", S.conversations_screen(self.ANA, "geladeira trocar")["conversas"][0]["trecho"])
+        self.assertEqual([x["titulo"] for x in S.conversations_screen(self.ANA, "mercado gastei")["conversas"]], ["Quanto gastei no mercado?"])
+        self.assertEqual(S.conversations_screen(self.ANA, "filtro padaria")["conversas"], [], "falta uma das palavras")
+        self.assertEqual(S.conversations_screen(self.ANA, "filtro mercado")["conversas"], [], "cada uma numa conversa")
         self.assertEqual(S._excerpt("a chave da casa", "casa chave"), "a chave da casa")
         self.assertEqual(S._excerpt("a chave da casa", ""), "a chave da casa")
-        S._change_screen(self.ANA, lambda t: t["lista"][0].update({"titulo": "Só no nome", "mensagens": [{"papel": "eu", "texto": "oi"}]}))
-        self.assertEqual([(x["titulo"], "trecho" in x) for x in S.conversations_screen(self.ANA, "nome")], [("Só no nome", False)], "achada pelo nome, sem trecho")
-        self.assertEqual([(x["titulo"], "trecho" in x) for x in S.conversations_screen(self.ANA, "nome so")], [("Só no nome", False)], "no nome, em qualquer ordem")
+        T.put_screen_chats(self.ANA, [{"id": "c1", "titulo": "Só no nome", "atualizada": S.now_iso(), "mensagens": [{"papel": "eu", "texto": "oi"}]}])
+        self.assertEqual([(x["titulo"], "trecho" in x) for x in S.conversations_screen(self.ANA, "nome")["conversas"]], [("Só no nome", False)], "achada pelo nome, sem trecho")
+        self.assertEqual([(x["titulo"], "trecho" in x) for x in S.conversations_screen(self.ANA, "nome so")["conversas"]], [("Só no nome", False)], "no nome, em qualquer ordem")
 
     def test_titulos(self):
-        self.assertEqual(S._title([{"papel": "eu", "texto": "x" * 80}]), "x" * 59 + "…")
-        self.assertEqual(S._title([{"papel": "eu", "texto": "", "anexo": "nota.jpg"}]), "nota.jpg")
-        self.assertEqual(S._title([{"papel": "ia", "texto": "oi"}]), "Conversa")
+        self.assertEqual(S.title_of([{"papel": "eu", "texto": "x" * 80}]), "x" * 59 + "…")
+        self.assertEqual(S.title_of([{"papel": "eu", "texto": "", "anexo": "nota.jpg"}]), "nota.jpg")
+        self.assertEqual(S.title_of([{"papel": "ia", "texto": "oi"}]), "Conversa")
 
-    def test_ate_30_conversas(self):
-        for n in range(32):
+    def test_todas_as_conversas_e_todas_as_mensagens_ficam(self):
+        """Com o prazo escolhido em Opções, nenhuma sai pelo número: a tela recebe as mais recentes, diz quantas há e pede o resto."""
+        for n in range(70):
             S.new_conversation(self.ANA)
             S._write_screen(self.ANA, [{"papel": "eu", "texto": f"pergunta {n}"}])
-        item_list = S.conversations_screen(self.ANA)
-        self.assertEqual((len(item_list), item_list[0]["titulo"], item_list[-1]["titulo"]), (30, "pergunta 31", "pergunta 2"), "as mais velhas saem")
+        page = S.conversations_screen(self.ANA)
+        self.assertEqual((page["total"], len(page["conversas"]), page["conversas"][0]["titulo"]), (70, S.LIST_PAGE, "pergunta 69"))
+        whole = S.conversations_screen(self.ANA, how_many=120)["conversas"]
+        self.assertEqual((len(whole), whole[-1]["titulo"]), (70, "pergunta 0"), "a mais velha continua lá")
+        cid = S.open_conversation(self.ANA, whole[-1]["id"])["conversa"]
+        for n in range(55):
+            page = S._append_screen(self.ANA, cid, [{"papel": "eu", "texto": f"p{n}"}, {"papel": "ia", "texto": f"r{n}"}])
+        self.assertEqual((len(page["mensagens"]), page["mensagens"][-1]["texto"], page["anteriores"]), (S.PAGE, "r54", 111 - S.PAGE))
+        before = S.earlier_messages(self.ANA, cid, page["anteriores"])
+        self.assertEqual((len(before["mensagens"]), before["anteriores"], before["mensagens"][-1]["texto"]), (S.PAGE, 31, "r34"))
+        first = S.earlier_messages(self.ANA, cid, before["anteriores"])
+        self.assertEqual((len(first["mensagens"]), first["anteriores"], first["mensagens"][0]["texto"]), (31, 0, "pergunta 0"), "a primeira mensagem também")
+        self.assertEqual(len(S.conversation_page(self.ANA, cid, 31)["mensagens"]), 80, "quem está lendo as antigas continua com elas")
+        with self.assertRaisesRegex(ValueError, "não existe mais"):
+            S.earlier_messages("u-beto", cid, 40)
+
+    def test_a_vizinha_na_lista(self):
+        for t in ("velha", "do meio", "nova"):
+            S.new_conversation(self.ANA)
+            S._write_screen(self.ANA, [{"papel": "eu", "texto": t}])
+        new, middle, stale = (x["id"] for x in S.conversations_screen(self.ANA)["conversas"])
+        self.assertEqual(S.open_conversation(self.ANA, "", 1)["conversa"], new, "a conversa nova vem antes de todas")
+        self.assertEqual(S.open_conversation(self.ANA, new, 1)["conversa"], middle)
+        self.assertEqual((S.open_conversation(self.ANA, new, -1), S.open_conversation(self.ANA, stale, 1)), ({"fim": True},) * 2)
+        self.assertEqual(S.opened_conversation(self.ANA), middle, "sem vizinha, fica onde estava")
+
+    def test_a_ronda_so_acaba_quando_a_conversa_troca(self):
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), S.Screen)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        for t in ("velha", "nova"):
+            S.new_conversation(self.ANA)
+            S._write_screen(self.ANA, [{"papel": "eu", "texto": t}])
+        cid = S.opened_conversation(self.ANA)
+        step = lambda d: json.loads(request_url(f"http://127.0.0.1:{srv.server_address[1]}/api/conversa/abrir", "POST", {"id": cid, "passo": d}, {"X-Remote-User-Id": self.ANA})[1])
+        with mock.patch.object(S, "leave_round") as leave:
+            self.assertEqual((step(-1), leave.called), ({"fim": True}, False), "arrastar no fim da lista não tira a pessoa da ronda")
+            self.assertEqual((step(1)["mensagens"][0]["texto"], leave.called), ("velha", True))
+
+    def test_a_busca_para_quando_enche_a_tela(self):
+        for n in range(4):
+            S.new_conversation(self.ANA)
+            S._write_screen(self.ANA, [{"papel": "eu", "texto": f"o café número {n}"}])
+        with mock.patch.object(S, "LIST_PAGE", 3):
+            r = S.conversations_screen(self.ANA, "CAFE", 0)
+            self.assertEqual(([x["titulo"][-1] for x in r["conversas"]], r["mais"]), (["3", "2", "1"], True))
+            self.assertEqual(S.conversations_screen(self.ANA, "cafe", 6)["mais"], False)
+
+    def test_apagar_todas_guarda_uma_versao_antes(self):
+        S.save_config({"cor": "verde"})
+        S._write_screen(self.ANA, [{"papel": "eu", "texto": "a receita da avó"}])
+        S.delete_all(self.ANA)
+        self.assertEqual(S.conversations_screen(self.ANA)["total"], 0)
+        kept = next(x for x in S.backups.list_items(S.VERSIONS_DIR) if x["motivo"] == "antes de apagar conversas")
+        S.restore_data("versao", kept["nome"])
+        self.assertEqual([x["titulo"] for x in S.conversations_screen(self.ANA)["conversas"]], ["a receita da avó"])
 
     def test_a_conversa_da_versao_anterior_vira_a_primeira_da_lista(self):
         # as datas relativas a hoje: uma data fixa passa dos 30 dias da limpeza das conversas velhas e o teste vence
@@ -771,7 +844,8 @@ class TestConversationList(Base):
         at1, at2 = before.isoformat(), (before + timedelta(seconds=5)).isoformat()
         S.write_file(S.CONVERSATIONS_FILE, json.dumps({"tela": {self.ANA: [{"papel": "eu", "texto": "Quanto gastei?", "em": at1},
                                                                          {"papel": "ia", "texto": "R$ 300", "em": at2}]}}))
-        item_list = S.conversations_screen(self.ANA)
+        S.move_to_rows()
+        item_list = S.conversations_screen(self.ANA)["conversas"]
         self.assertEqual([(x["titulo"], x["aberta"], x["atualizada"]) for x in item_list], [("Quanto gastei?", True, at2)])
         self.assertEqual(S.open_conversation(self.ANA, item_list[0]["id"])["conversa"], item_list[0]["id"], "o mesmo id até gravar")
         self.assertEqual(len(S.conversation_screen(self.ANA)), 2)
@@ -784,7 +858,7 @@ class TestUnread(Base):
 
     def setUp(self):
         super().setUp()
-        clear = lambda: S._remove_datum(S.CONVERSATIONS_FILE)
+        clear = lambda: T.clear_conversations(S)
         clear()
         self.addCleanup(clear)
 
@@ -810,18 +884,19 @@ class TestUnread(Base):
 
     def test_so_as_que_a_tela_mostrou(self):
         at = S.now_iso()  # todas no mesmo segundo: a marca é de cada mensagem, não a hora
-        cid, msgs = S._append_screen("u-ana", None, [{"papel": "eu", "texto": "Oi", "em": at}, self.ia("Um", at), self.ia("Dois", at), self.ia("Três", at)])
-        _, of_beto = S._append_screen("u-beto", None, [self.ia("Do Beto", at)])
+        page = S._append_screen("u-ana", None, [{"papel": "eu", "texto": "Oi", "em": at}, self.ia("Um", at), self.ia("Dois", at), self.ia("Três", at)])
+        cid, msgs = page["conversa"], page["mensagens"]
+        of_beto = S._append_screen("u-beto", None, [self.ia("Do Beto", at)])["mensagens"]
         brands = [m["nova"] for m in msgs[1:]]
         self.assertEqual(len(set(brands)), 3)
-        before = S.conversations_screen("u-ana")[0]["atualizada"]
+        before = S.conversations_screen("u-ana")["conversas"][0]["atualizada"]
         self.assertEqual(S.read_conversation("u-ana", cid, brands[:2]), {"nao_lidas": {cid: 1}}, "a que chegou depois continua não lida")
         self.assertEqual(["nova" in m for m in S.conversation_screen("u-ana")], [False, False, False, True])
-        with mock.patch.object(S, "_change_screen", side_effect=AssertionError("gravou à toa")):
+        with mock.patch.object(S, "change_rows", side_effect=AssertionError("gravou à toa")):
             for where, which_ones in (("nao-existe", brands), (cid, []), (cid, None), (cid, "tudo"), (cid, [None, 3])):
                 self.assertEqual(S.read_conversation("u-ana", where, which_ones), {"nao_lidas": {cid: 1}})
         self.assertEqual(S.read_conversation("u-ana", cid, brands), {"nao_lidas": {}}, "as já lidas junto não atrapalham")
-        self.assertEqual(S.conversations_screen("u-ana")[0]["atualizada"], before, "ler não põe a conversa na frente das outras")
+        self.assertEqual(S.conversations_screen("u-ana")["conversas"][0]["atualizada"], before, "ler não põe a conversa na frente das outras")
         S.read_conversation("u-ana", S.opened_conversation("u-beto"), [of_beto[0]["nova"]])
         self.assertEqual(len(S.unread("u-beto")), 1, "a Ana não lê pelo Beto")
 
@@ -830,6 +905,7 @@ class TestUnread(Base):
         S._write_screen("u-ana", [{"papel": "eu", "texto": "Oi", "em": S.now_iso()}, {"papel": "ia", "texto": "Olá", "em": S.now_iso()}])
         self.assertEqual(S.unread("u-ana"), {})
         S.write_file(S.CONVERSATIONS_FILE, json.dumps({"tela": {"u-ana": [{"papel": "ia", "texto": "Da 0.5.0", "em": S.now_iso()}]}}))
+        S.move_to_rows()
         self.assertEqual((S.unread("u-ana"), S.unread("u-x")), ({}, {}), "a lista de antes e quem nunca conversou")
 
     def test_o_resumo_do_dia_e_a_ronda(self):
@@ -900,7 +976,7 @@ class TestWithTools(Base):
         self.assertIn("Quem está conversando: Ana", self.fake.requests[0])
         self.assertEqual(self.app.done[0]["cliente"], "WhatsApp")
         self.assertEqual(self.log()[-1], ("enviada", "Ana", "Você tem *3 contas*."))
-        self.assertEqual(S.read_conversations()["registro"][0]["app"], "GerencIA")
+        self.assertEqual(T.whole_log()[0]["app"], "GerencIA")
 
     def test_1_126_a_continuacao_e_o_tamanho_do_pedido(self):
         """A resposta guarda as ferramentas que chamou (no WhatsApp e na tela), a pergunta seguinte as vê, e o tamanho de cada rodada vai para o
@@ -1607,23 +1683,26 @@ class TestWithTools(Base):
             "u-antigo": [{"papel": "eu", "texto": "de antes", "em": stale}]},
             "conversas": {"5511999990000": [{"papel": "eu", "texto": "velha", "em": stale}, {"papel": "eu", "texto": "nova", "em": new_one}],
                           "5511999990001": [{"papel": "eu", "texto": "velha", "em": stale}]}})
+        S.move_to_rows()
         self.assertEqual(S.load_config()["apagar_dias"], 30, "30 de início")
-        self.assertEqual([x["titulo"] for x in S.conversations_screen("u-ana")], ["Nova"], "a velha nem aparece")
+        self.assertEqual([x["titulo"] for x in S.conversations_screen("u-ana")["conversas"]], ["Nova"], "a velha nem aparece")
         S.save_config({"apagar_dias": 0})
-        self.assertEqual(len(S.conversations_screen("u-ana")), 2, "com Nunca, ficam")
+        self.assertEqual(len(S.conversations_screen("u-ana")["conversas"]), 2, "com Nunca, ficam")
         self.assertEqual(S.clear_stale_conversations(), 0)
         S.save_config({"apagar_dias": 30})  # salvar já limpa
         c = S.read_json(S.CONVERSATIONS_FILE)
-        self.assertEqual([x["id"] for x in c["tela"]["u-ana"]["lista"]], ["c-nova"])
-        self.assertEqual((c["tela"]["u-ana"]["atual"], "u-beto" in c["tela"], "u-antigo" in c["tela"]), (None, False, False))
+        self.assertEqual(([x["id"] for x in T.screen_chats("u-ana")["lista"]], S.opened_conversation("u-ana")), (["c-nova"], None))
+        S.write_config(dict(S.read_json(S.CONFIG_FILE), apagar_dias=0))
+        self.assertEqual((T.screen_chats("u-beto")["lista"], T.screen_chats("u-antigo")["lista"], len(T.screen_chats("u-ana")["lista"])), ([], [], 1), "saíram do banco, não só da vista")
+        S.write_config(dict(S.read_json(S.CONFIG_FILE), apagar_dias=30))
         self.assertEqual(c["conversas"], {"5511999990000": [{"papel": "eu", "texto": "nova", "em": new_one}]})
         self.assertEqual(S.clear_stale_conversations(), 0, "já limpo")
         for bad in (-1, 3651, "30", True, None, 4.5):
             with self.assertRaisesRegex(ValueError, r"^De 1 a 3650 dias, ou 0 para guardar sempre\.$"):
                 S.save_config({"apagar_dias": bad})
-        self.assertEqual((S.app_state()["apagar_dias"], [x["titulo"] for x in S.conversations_screen("u-ana")]), (30, ["Nova"]), "o que não vale não muda nem apaga nada")
+        self.assertEqual((S.app_state()["apagar_dias"], [x["titulo"] for x in S.conversations_screen("u-ana")["conversas"]]), (30, ["Nova"]), "o que não vale não muda nem apaga nada")
         S.save_config({"apagar_dias": 7})
-        self.assertEqual([x["titulo"] for x in S.conversations_screen("u-ana")], ["Nova"], "a de 2 dias fica com 7")
+        self.assertEqual([x["titulo"] for x in S.conversations_screen("u-ana")["conversas"]], ["Nova"], "a de 2 dias fica com 7")
         S.save_config({"apagar_dias": 30})
 
     def test_1_159_guardar_as_conversas_por_outro_tanto(self):
@@ -1636,13 +1715,13 @@ class TestWithTools(Base):
             return {"id": f"c-{days}", "titulo": f"De {days} dias", "criada": at, "atualizada": at, "mensagens": [{"papel": "eu", "texto": "oi", "em": at}]}
 
         def stayed_list():
-            return [x["id"] for x in (S.read_json(S.CONVERSATIONS_FILE)["tela"].get("u-ana") or {"lista": []})["lista"]]
+            return [x["id"] for x in T.screen_chats("u-ana")["lista"]]
 
-        S._write_conversations({"tela": {"u-ana": {"atual": "c-50", "lista": [conversation(50), conversation(44), conversation(2), conversation(0)]}}, "conversas": {}})
         S.save_config({"apagar_dias": 3650})
-        self.assertEqual(stayed_list(), ["c-50", "c-44", "c-2", "c-0"])
+        T.put_screen_chats("u-ana", [conversation(50), conversation(44), conversation(2), conversation(0)], "c-50")
+        self.assertEqual(stayed_list(), ["c-0", "c-2", "c-44", "c-50"])
         S.save_config({"apagar_dias": 45})
-        self.assertEqual((S.app_state()["apagar_dias"], stayed_list()), (45, ["c-44", "c-2", "c-0"]))
+        self.assertEqual((S.app_state()["apagar_dias"], stayed_list()), (45, ["c-0", "c-2", "c-44"]))
         S.save_config({"apagar_dias": 1})
         self.assertEqual(stayed_list(), ["c-0"])
         for kept in (99999, -5, "45", True, None):
@@ -2357,8 +2436,9 @@ class TestScreen(Base):
         S.record("erro", "GerencIA", "Não deu", channel="tela")
         with S.LOCK:  # uma linha de antes da 0.15.0, sem canal: pelo tipo
             cv = S.read_conversations()
-            cv["registro"].insert(0, {"em": S.now_iso(), "tipo": "mcp", "quem": "Gemini · Beto", "texto": "Feito. id: todo.casa:a1", "app": "ResolvIA"})
+            cv["registro"].insert(0, {"em": (datetime.now() + timedelta(seconds=2)).isoformat(timespec="seconds"), "tipo": "mcp", "quem": "Gemini · Beto", "texto": "Feito. id: todo.casa:a1", "app": "ResolvIA"})
             S._write_conversations(cv)
+        S.move_to_rows()
         e = S.app_state()
         self.assertEqual([r["texto"] for r in e["registro"]], ["oi"], "a aba WhatsApp só com o WhatsApp")
         self.assertEqual([r["texto"] for r in e["registro_mcp"]], ["Feito.", "Lançado: Feira"], "a aba MCP com o que as IAs mudaram; 1.170.1: sem o id, também na linha gravada antes")
@@ -2366,7 +2446,7 @@ class TestScreen(Base):
         self.assertEqual((e["registro_mcp"], [r["texto"] for r in e["registro"]]), ([], ["oi"]), "Limpar na aba MCP só apaga as mudanças")
         _st, e = self.json("/api/registro/limpar", {})
         self.assertEqual(e["registro"], [])
-        self.assertEqual([r["texto"] for r in S.read_conversations()["registro"]], ["Não deu"], "o da conversa da tela fica só no arquivo")
+        self.assertEqual([r["texto"] for r in T.whole_log()], ["Não deu"], "o da conversa da tela fica só no arquivo")
         self.assertEqual(self.json("/api/nada", {})[0], 404)
         self.assertEqual(self.json("/api/config", [1])[0], 400, "o corpo tem de ser um objeto")
 
@@ -2436,7 +2516,7 @@ class TestScreen(Base):
         hdr = {"X-Remote-User-Id": "u-beto", "X-Remote-User-Display-Name": "Beto"}
         self.addCleanup(S._write_screen, "u-beto", [])
         st, r = request_url(self.url + "/api/conversa", hdr=hdr)
-        self.assertEqual(json.loads(r), {"mensagens": [], "pessoa": "Beto", "ola": "Beto", "conversa": None, "ronda": {"ativa": None, "feitos": [], "ultimas": {}, "avisar_dias": 30, "ultimas_de": {}, "prazos": {"casa": 30}, "pulos": {}}})
+        self.assertEqual(json.loads(r), {"mensagens": [], "pessoa": "Beto", "ola": "Beto", "conversa": None, "anteriores": 0, "ronda": {"ativa": None, "feitos": [], "ultimas": {}, "avisar_dias": 30, "ultimas_de": {}, "prazos": {"casa": 30}, "pulos": {}}})
         st, r = request_url(self.url + "/api/conversa", "POST", {"texto": "Quanto gastei?"}, hdr)
         self.assertEqual((st, json.loads(r)["mensagens"][-1]["app"]), (200, "GerencIA"))
         st, r = request_url(self.url + "/api/conversa/limpar", "POST", {}, hdr)
@@ -2464,7 +2544,7 @@ class TestScreen(Base):
         self.assertEqual((st, json.loads(r)["mensagens"], json.loads(r)["conversa"], json.loads(r)["conversas"]), (200, [], None, []))
         st, r = request_url(self.url + "/api/conversas", hdr=hdr)
         self.assertEqual(json.loads(r)["conversas"], [], "nenhuma ficou")
-        self.addCleanup(lambda: S._remove_datum(S.CONVERSATIONS_FILE))
+        self.addCleanup(lambda: T.clear_conversations(S))
 
     def test_corpo_grande_so_na_conversa(self):
         big = b'{"texto": "' + b"x" * (1024 * 1024 + 10) + b'"}'
@@ -2614,11 +2694,11 @@ class TestRareCases(Base):
         c = S.load_config()
         self.assertFalse(S.wa_enabled(c))
         self.assertFalse(S.app_state()["config"]["whatsapp"])
-        before = len(S.read_conversations()["registro"])
+        before = len(T.whole_log())
         with mock.patch.object(S, "person_of_number", return_value={"id": "person.ana", "nome": "Ana"}), mock.patch.object(S, "account") as account:
             S.handle({"id": "wamid.teste-desligado", "from": "5511999990001", "type": "text", "text": {"body": "oi"}}, "Ana", c)
             account.assert_not_called()
-        self.assertEqual(len(S.read_conversations()["registro"]), before, "desligado: nada guardado nem respondido")
+        self.assertEqual(len(T.whole_log()), before, "desligado: nada guardado nem respondido")
         S.save_config({"whatsapp": True})
         self.assertTrue(S.wa_enabled(S.load_config()))
 
@@ -2704,7 +2784,7 @@ class TestRareCases(Base):
         # Registro
         sentence = {"erro": "Não consegui fazer isso agora. Tente de novo."}
         pane = RuntimeError("list index out of range")
-        with mock.patch.object(S, "read_conversations", side_effect=pane), mock.patch.object(S, "data_state", side_effect=pane), mock.patch.object(S, "log") as log:
+        with mock.patch.object(S, "change_rows", side_effect=pane), mock.patch.object(S, "data_state", side_effect=pane), mock.patch.object(S, "log") as log:
             st, r = request_url(self.url + "/api/registro/limpar", "POST", {})
             self.assertEqual((st, json.loads(r)), (500, sentence))
             st, r = request_url(self.url + "/api/dados")
@@ -2723,7 +2803,7 @@ class TestRareCases(Base):
             self.assertEqual((st, json.loads(r)["error"]), (400, "unsupported_grant_type"), body)
 
     def test_conversa_antiga_sem_mensagens(self):
-        self.assertEqual(S._screen_from({"tela": {"u-ana": ["texto solto", 3]}}, "u-ana"), {"atual": None, "lista": []})
+        self.assertEqual(S._from_before(["texto solto", 3]), ([], "c0"))
 
     def test_corpo_que_nao_chega_inteiro(self):
         port = self.screen.server_address[1]

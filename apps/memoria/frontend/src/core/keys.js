@@ -1,6 +1,5 @@
 // O que mais de uma tela do MemorIA usa: os ícones das telas e o que o aparelho guarda.
-import { html, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html } from "../../vendor/lit-all.min.js";
 import { PERIODS } from "../../../rootfs/app/services/schedule.js";
 
 export const THEME_KEY = "memoria.theme";
@@ -11,8 +10,6 @@ export const LEFT_ROWS = 200;
 export const IN_MORE = ["categorias", "graficos", "relatorio", "config", "sobre"];
 export const SHELF_KEY = "memoria.blocos.categoria";
 
-export const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.notebook)}</svg>`;
 // a casa sem nenhum bloco: o mesmo começo no Agora e em Blocos
 export const BEGIN_TXT = "Crie um bloco de anotações e escolha quando ele abre sozinho: de manhã, à tarde, à noite ou num horário exato.";
 export const BEGIN = html`<p>${BEGIN_TXT}</p>`;

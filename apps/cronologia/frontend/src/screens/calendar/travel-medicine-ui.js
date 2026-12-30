@@ -1,16 +1,14 @@
 // «Quantos remédios levar na viagem». O Remédios da viagem, na ficha de um compromisso de dois dias ou mais e nos Dias fora, abre a janela com quem
 // vai, os dias de reserva e, de cada um, quanto levar e se o que há em casa chega até a volta. O que se muda nela grava na hora, com a viagem. As
 // contas e o que fica guardado: services/travel-medicine.js.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { homeText, isTrip, missingTextList, takeText, buildPacking, dateRangeOf, BOOKING_MAX, BOOKINGS, packingText } from "../../../../rootfs/app/services/travel-medicine.js";
 import { personColor } from "../family/calendar-owners.js";
 import { otherCloses, otherRightThen, howMuch } from "../now/other-number.js";
 import { periodLabel } from "../../../../rootfs/app/services/score.js";
 import { addDays, clip, fromYmd, failedMsg, plural, startOfDay, ymd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const yes = (x) => (x ? "true" : "false");
 const whose = (n) => n || "Sem pessoa";
 const ofEvent = (e) => (e.allDay ? [ymd(e.start), ymd(e.end)] : [e.start.toISOString(), e.end.toISOString()]);

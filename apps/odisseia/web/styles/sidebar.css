@@ -1,17 +1,3 @@
-/* A barra lateral e o computador. */
-.side-foot { margin: auto 0 0; padding: 18px 10px 0; font-size: 13px; color: var(--muted); }
-/* O nome do app e o botão que recolhe a barra do lado. Recolhida (.side-short, só no computador), ficam os ícones, com o nome da tela na dica, e o
-   número no canto do ícone; as listas, o Procurar e a versão voltam com a barra aberta */
-.side-upper { display: flex; align-items: center; gap: 4px; padding-bottom: 8px; }
-.side-upper > .side-brand { flex: 1; min-width: 0; padding: 4px 10px; }
-.side-fold { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; color: var(--muted); }
-.side-fold .ic { width: 20px; height: 20px; }
-@media (min-width: 1000px) {
-  .side-short #sidebar { padding-left: 14px; padding-right: 13px; }
-  .side-short .side-upper { flex-direction: column; }
-  .side-short .side-link { position: relative; justify-content: center; padding: 8px 0; }
-  .side-short .side-link > span:not(.side-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
 @media (min-width: 1000px) {
   #sidebar { display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; width: var(--side-w); padding: 26px 16px 22px; border-right: 1px solid var(--line); background: var(--bg); overflow-y: auto; z-index: 20; }
   /* A tela na largura toda, como a Conversa do CorrerIA */
@@ -64,8 +50,6 @@ body.with-dialog #toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 :root[data-theme="light"] .cat-tile { color: var(--ci); }
 .cat-line .rot-ic { width: 40px; height: 40px; border-radius: 12px; }
 .cat-line.new-button b { color: var(--accent-text); }
-.seg.n4 button { padding: 8px 4px; }
-.seg.n5 button { padding: 8px 2px; font-size: 14px; min-width: 0; }
 @media (min-width: 1000px) { .selbar { bottom: 0; } }
 
 /* ---------- a categoria tocável na linha, Agrupar por, os grupos que fecham e os campos das janelas que fecham */
@@ -75,10 +59,7 @@ body.with-dialog #toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
    cada grupo com o ícone num quadrinho, o nome, quantos e a seta */
 .grouping { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; }  /* Um escolhido comprido termina em «…» na linha */
 .grouping:not(.is-closed) { margin-bottom: 8px; }
-.grouping.is-closed { gap: 0; }
-.grouping-l { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 2px; color: var(--text); font: 500 15px/1.2 var(--font); text-align: left; -webkit-tap-highlight-color: transparent; }
 .grouping-l > .arrow { margin-left: auto; color: var(--muted); transition: transform .2s; transform: rotate(90deg); }
-.grouping-l > span:not(.grouping-val) { flex: none; }  /* Quem encolhe com «…» é o escolhido, nunca o nome da linha */
 .grouping-l > .grouping-val { margin-left: -4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-weight: 500; }
 .mode.grouping-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
 .mode.grouping-seg[hidden] { display: none; }
@@ -101,7 +82,6 @@ body.with-dialog #toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .form-field.is-closed > .fold-field .arrow { transform: none; }
 /* Fechado, o escolhido ou o escrito ao lado do título, numa linha */
 .form-field.is-closed > .fold-field > .fl-val { display: block; flex: 0 1 auto; min-width: 0; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 500; }
-.form-field.is-closed > :not(.fold-field) { display: none !important; }
 /* linha fina separando campos fixos (como Nome/Título) dos campos dobráveis. Um:has dentro do outro não vale, e o risco de baixo do Nome
    não aparecia */
 .form-field:not(:has(> .fold-field)):has(+ .form-field > .fold-field) { border-bottom: 1px solid var(--line); padding-bottom: 16px; }

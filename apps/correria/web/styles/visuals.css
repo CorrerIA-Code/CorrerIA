@@ -5,12 +5,9 @@
    texto fica só com a borda dele. */
 .line:focus-visible, .conv:focus-visible, .conv-open:focus-visible, .side-link:focus-visible, .side-item:focus-visible,
 .side-conv:focus-visible, .side-new:focus-visible, .side-all:focus-visible { outline-offset: -2px; }
-html:not([data-focus="teclado"]) :focus-visible,
-html:not([data-focus="teclado"]) :has(> input:focus-visible) { outline: none !important; }
 
 /* Entre dois blocos de uma tela, 18 px; a linha sem cartão (a do Abrir tudo sozinha) com 8 px em cima e embaixo. */
 .search-line, .search-quick { margin-bottom: 18px; }
-.search-line > .search-quick { margin-bottom: 0; }
 .tab-row-wrap { margin: 0 0 18px; }
 #app > .fold-all-line, .ch-round-choice.screen > .fold-all-line { margin: -10px 0 8px; }
 .now-grid { margin-top: 0; }
@@ -59,8 +56,6 @@ body:not(.full-screen) .header-sub { margin-bottom: 18px; }
 .vis-n.atrasado .vis-n-g { color: var(--danger); }
 /* barras: o nome e o valor numa linha, a barra embaixo */
 .vis-bar { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.vis-bar li { display: grid; gap: 4px; min-width: 0; }
-.vis-b-l { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
 .vis-b-l > span { overflow-wrap: anywhere; }
 .vis-b-l b { flex: none; font: 700 18px/1.1 var(--font-d); font-variant-numeric: tabular-nums; }
 .vis-bar small { color: var(--text-2); font-size: 13.5px; }
@@ -68,7 +63,6 @@ body:not(.full-screen) .header-sub { margin-bottom: 18px; }
 .vis-b-t i { display: block; height: 100%; border-radius: 5px; background: var(--c, var(--accent)); }
 /* A marca de ontem (ref) */
 .vis-b-t u { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--text); opacity: .55; }
-.vis-bar li.atrasado .vis-b-l b { color: var(--danger); }
 /* estado: um ponto por aparelho, aceso na cor do app; em vermelho o que pede atenção */
 .vis-estimate { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .vis-estimate li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); }

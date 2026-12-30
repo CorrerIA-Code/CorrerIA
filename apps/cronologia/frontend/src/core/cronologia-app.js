@@ -58,7 +58,8 @@ import { canonPath, openTab, openRoom, watchHaPath, haLink, dialogOf, newFromPat
 import { renderCronologiaCharts } from "../screens/reports/charts.js";
 import { renderCronologiaReport, reportInitialFilter } from "../screens/reports/charts-report.js";
 import { hexToRgba, plural, startOfDay, sameDay } from "../helpers/util.js";
-import { enableHolidays, THEME_KEY, MODE_KEY, HOUR_H, EMBED, EMBED_CHAT, icon, SHORT_SIDE, local } from "./keys.js";
+import { icon } from "../helpers/icon.js";
+import { enableHolidays, THEME_KEY, MODE_KEY, HOUR_H, EMBED, EMBED_CHAT, SHORT_SIDE, local } from "./keys.js";
 import { FoldsMixin } from "../components/folds.js";
 import { MosaicMixin } from "../components/mosaic.js";
 import { BarcodeMixin } from "./barcode.js";

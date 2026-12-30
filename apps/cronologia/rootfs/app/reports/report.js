@@ -163,11 +163,12 @@ export function cronologiaReportData({
   ferias: vacation = null,
   feriados: holidays = true,
   espera: waits = () => null, // Os dias do aparelho que diz a hora de uma rotina (integrations/devices.js)
+  marcasDesde: marksSince = "", // o primeiro dia das checks, quando elas vão além dos MARK_DAYS (a folha do médico)
 }) {
   const scopedCals = calId ? calendars.filter((c) => c.entity_id === calId) : calendars;
   const readSet = scopedCals.filter((c) => !c.semResposta);
   const day0 = today || toIsoDay(new Date(now));
-  const cutoff = sumDays(day0, 1 - MARK_DAYS);
+  const cutoff = marksSince || sumDays(day0, 1 - MARK_DAYS);
   const inPeriod = (d) => isYmd(d) && (!startYmd || d >= startYmd) && (!endYmd || d <= endYmd);
 
   // Sem Por calendário, Por dia da semana e Por período do dia, que só contavam; os gráficos que dizem se vai bem ou mal vêm do histórico

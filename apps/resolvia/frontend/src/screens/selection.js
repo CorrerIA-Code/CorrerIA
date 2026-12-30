@@ -3,7 +3,8 @@ import { html, nothing } from "../../vendor/lit-all.min.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
 import { POINT_PICKS } from "./points.js";
 import { F, has, colorVars, clip, quickDates, shortDate, numberOnly, keyOf, isDone, countOf } from "../helpers/util.js";
-import { icon, quickIc, DEFAULT_TIME } from "../core/keys.js";
+import { icon } from "../helpers/icon.js";
+import { quickIc, DEFAULT_TIME } from "../core/keys.js";
 
 export const SelectionMixin = (Base) => class extends Base {
   // ---------- Selecionar: several items of a list, moved to another list at once

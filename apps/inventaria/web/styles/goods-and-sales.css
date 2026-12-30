@@ -139,14 +139,11 @@
 .new-end { display: flex; margin-top: 12px; }
 .new-end .btn { flex: 1; }
 /* O campo no alto da lista, com a lupa dentro e o X que limpa */
-.search-quick { position: relative; display: flex; align-items: center; margin: 0 0 14px; }
 .search-quick > .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search-quick .input { flex: 1; min-width: 0; padding-left: 42px; padding-right: 46px; }
 .search-quick .input::-webkit-search-cancel-button { display: none; }
 /* A dica da tecla «/» no Procurar: só no computador, com o campo vazio e sem o cursor nele */
 .search-quick kbd { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); border-radius: 5px; pointer-events: none; }
-.search-quick input:focus ~ kbd, .search-quick input:not(:placeholder-shown) ~ kbd { display: none; }
-.search-quick .search-x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .search-quick .search-x[hidden], .search-nothing[hidden], #mp section.panel[hidden], .mem-list > li[hidden] { display: none !important; }
 /* Nada com o que a pessoa procurou, ou o que não carregou: a frase e, embaixo, o botão de contorno, na largura toda (no computador, 280 px) */
 .search-nothing, .did-not-come { display: grid; gap: 8px; margin: 0 0 18px; }
@@ -174,9 +171,7 @@ dialog button:focus-visible, dialog [role="radio"]:focus-visible { outline: 2px 
 
 /* o Abrir tudo e o Fechar tudo (o fold-all.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
 /* sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
-.fold-all-line { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
 .fold-all-line::before { content: ""; flex: 1; height: 1px; background: var(--line); }
-.fold-all-line:has(> .fold-all-button[hidden]) { display: none; }
 /* Nas janelas, no alto (o fold-all.js põe), mantendo a linha fina à esquerda do botão */
 .dlg-b > .fold-all-line.dt-window { margin: -6px 0 10px; }
 /* O Abrir tudo e o Fechar tudo no cabeçalho, antes do X, sem a linha fina; numa tela estreita, só o ícone */
@@ -184,11 +179,8 @@ dialog button:focus-visible, dialog [role="radio"]:focus-visible { outline: 2px 
 @media (max-width: 420px) { .dlg-h > .fold-all-button.dt-header .dt-l { display: none; } }
 @media (max-width: 340px) { .dlg-h h2 { font-size: 20px; } } /* «Alterar 2 consumíveis» inteiro em 320 px */
 .fold-all-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--tag-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.fold-all-button[hidden] { display: none; }
 /* o Abrir tudo e o Fechar tudo na linha da busca, à direita */
-.search-line { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
 .search-line > .search-quick, .search-line > form { flex: 1; min-width: 0; }
-.search-line > .fold-all-button { flex: none; }
 
 /* O contorno só com o teclado (o data-focus="teclado" que o keyboard-keys.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
    linhas de uma lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela (o restoreFocus), nada: o campo

@@ -3,7 +3,8 @@ import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { partLeft, leaveName, footballInfo } from "../routines/labels.js";
 import { everyLabel, eachLabel, periodInfo } from "../../../../rootfs/app/services/kinds.js";
 import { colorVars, plural, WEEKDAYS_SHORT, hm, startOfDay, sameDay, dayDiff, dayLabel, rruleLabel } from "../../helpers/util.js";
-import { holiday, icon } from "../../core/keys.js";
+import { icon } from "../../helpers/icon.js";
+import { holiday } from "../../core/keys.js";
 
 export const DayRows = (Base) => class extends Base {
   /** The header of a day in a list: a little calendar leaf (weekday and day), the date and how many. */

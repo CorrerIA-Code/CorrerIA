@@ -10,7 +10,8 @@ import { remove } from "../shared/data-notice.js";
 import { appDatabase } from "./tables.js";
 import { cleanAway, mirrorLists, NOW_CARDS, nowOrder, fromAnother, foldText, ymdOf } from "../services/kinds.js";
 import { VERSION_RE } from "./data.js";
-import { dataFollows, msOfTurn } from "./series.js";
+import { dataFollows } from "./series.js";
+import { OldRecords } from "./old-records.js";
 import { PROFILES, KEY_RE, MAX_MED_INFO, cleanSaved } from "../ai/medicine-info.js";
 import { cleanStock, strip, total } from "../services/medicine-stock.js";
 import { cleanTurn } from "../services/take-turns.js";
@@ -45,11 +46,8 @@ const VIEWS = ["mes", "semana", "lista"];
 const NOTIFY_RE = /^mobile_app_[a-z0-9_]+$/;
 export const LATE_MAX = 720; // Avisar de novo se não tomar, em minutos: 0 (não) a 12 horas
 const MEMO_BACK_MAX = 120; // Voltar para a folha de agora, em minutos
-export const KEEP_CHECKS_DAYS = 120; // as marcações de Feito e de Pular; o Relatório conta por elas e, antes disso, pelo histórico
-const KEEP_POINTS_DAYS = 400;
 const MAX_TURN = 300; // de quantas rotinas que revezam o app guarda a vez (services/take-turns.js)
 const MAX_FOLKS = 100; // e quem já foi da casa, para saber quem saiu
-const MAX_LOG = 3000; // Extrato: every change to the points, newest last
 const LOG_TYPES = ["ganhou", "perdeu", "tirou", "desmarcou", "trocou", "voltou", "ajuste", "fechou"];
 const SCORE_PERIODS = ["semana", "quinzena", "mes"];
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -145,7 +143,7 @@ function cleanApp(raw) {
   if ("placar_cheia" in raw) out.placar_cheia = raw.placar_cheia === false ? false : null;
   // Configurações › Dados › Criar backup sozinho (ligado de início: só o desligado fica guardado)
   if ("backup_auto" in raw) out.backup_auto = raw.backup_auto === false ? false : null;
-  // A instalação nova e os calendários que já tinham eventos do app (home.js, fromEarlier)
+  // A instalação nova e os calendários que já tinham eventos do app (calendar-index.js, fromEarlier)
   if ("de_antes" in raw) out.de_antes = ["ver", "tinha"].includes(raw.de_antes) ? raw.de_antes : null;
   // Tarefas do ResolvIA: whose each list is ({"todo.tarefas_aurora": "Aurora"}); a list with an owner only shows to them
   if ("todo_owner" in raw) {
@@ -426,7 +424,7 @@ function normalize(raw, strict = false) {
     mesada_ate: YMD_RE.test(sc.mesada_ate || "") ? sc.mesada_ate : null,
   };
   if (Array.isArray(sc.log)) {
-    out.score.log = sc.log.filter((l) => l && Number.isInteger(l.id) && LOG_TYPES.includes(l.type) && Number.isFinite(Date.parse(l.at))).slice(-MAX_LOG);
+    out.score.log = sc.log.filter((l) => l && Number.isInteger(l.id) && LOG_TYPES.includes(l.type) && Number.isFinite(Date.parse(l.at)));
     out.score.log_seq = Math.max(Number(sc.log_seq) || 0, ...out.score.log.map((l) => l.id));
     // 1.19.0 lines had no key (the × of the Extrato needs it): the entry with the same person, title and time
     for (const l of out.score.log) {
@@ -464,6 +462,7 @@ export class Store extends StoreBase {
       this._checkDatabase();
     }
     this._once();
+    this.antigas = new OldRecords({ banco: this.banco, log });
     this.prune();
   }
 
@@ -543,6 +542,9 @@ export class Store extends StoreBase {
     this.previousBackup(reason, extra, backup);
     this.arquivo.swappedItems();
     this.data = dataFollows(next, swaps);
+    // A cópia que o app faz sozinho não leva as marcações antigas, e voltar a ela deixa as de agora; o que veio de um backup ou de fora traz as dele
+    if (raw.antigas || raw.app_name || reason === "antes-de-zerar") this.antigas.replace(raw.antigas);
+    this.antigas.follow(swaps);
     this._once();
     this.prune();
     this.flush({ version: false });
@@ -553,6 +555,7 @@ export class Store extends StoreBase {
   seguir(swaps, follows) {
     if (!swaps.size) return;
     dataFollows(this.data, swaps, follows);
+    this.antigas.follow(swaps, follows);
     this.save();
   }
 
@@ -592,7 +595,7 @@ export class Store extends StoreBase {
     if (!extra && this.arquivo.ruim) return null;
     let text = "";
     try {
-      text = JSON.stringify(extra ? { ...this.data, ...extra } : this.banco.ler("dados"));
+      text = JSON.stringify(extra ? { ...this.data, antigas: this.antigas.all(), ...extra } : this.banco.ler("dados"));
     } catch (err) {
       if (err.code !== "ENOENT") this.log.warn(`Não consegui guardar uma versão: ${err.message}`);
       return null;
@@ -713,7 +716,7 @@ export class Store extends StoreBase {
     this.save();
   }
 
-  /** A mark under another key, with its points and their lines in the Extrato (home.js, releaseMark). */
+  /** A mark under another key, with its points and their lines in the Extrato (mark-done.js, releaseMark). */
   mudaChave(src, to) {
     const c = this.data.checks[src];
     if (!c || to.length > 600) return;
@@ -903,7 +906,6 @@ export class Store extends StoreBase {
     const a = actor();
     sc.log_seq = (sc.log_seq || 0) + 1;
     sc.log.push({ id: sc.log_seq, at: new Date().toISOString(), ...rec, ...(a.by ? { by: a.by } : {}), ...(a.via ? { via: a.via } : {}) });
-    if (sc.log.length > MAX_LOG) sc.log = sc.log.slice(-MAX_LOG);
   }
 
   /**
@@ -920,7 +922,7 @@ export class Store extends StoreBase {
       if (l.type === "fechou" || t >= to || (beforeId && l.id >= beforeId)) continue;
       out.push(l);
     }
-    return out;
+    return [...out, ...this.antigas.lines(beforeId, limit - out.length, from, to)];
   }
 
   /** How many lines the Extrato of that period has. */
@@ -930,7 +932,7 @@ export class Store extends StoreBase {
       const t = Date.parse(l.at);
       if (l.type !== "fechou" && t >= from && t < to) n++;
     }
-    return n;
+    return n + this.antigas.countLines(from, to);
   }
 
   pointsByKey(key) {
@@ -1013,14 +1015,10 @@ export class Store extends StoreBase {
   prune() {
     const now = Date.now();
     const sc = this.data.score;
-    sc.entries = sc.entries.filter((e) => now - Date.parse(e.at) < KEEP_POINTS_DAYS * 86400000);
-    sc.log = sc.log.filter((l) => now - Date.parse(l.at) < KEEP_POINTS_DAYS * 86400000);
+    if (this.antigas.retire(this, now)) this.save();
     const oldest = new Date(now - 2 * 365 * 86400000).toISOString().slice(0, 10);
     for (const k of Object.keys(sc.rewards)) if (k < oldest) delete sc.rewards[k];
     for (const k of Object.keys(sc.prizes)) if (k < oldest) delete sc.prizes[k];
-    // Feita (ou paga) antes do dia, conta do dia dela, que está no fim da chave: sem a marca, ela voltava por fazer quando o dia chegava
-    const when = (k, v) => Math.max(Date.parse(v && v.at), msOfTurn(k.slice(k.lastIndexOf("|") + 1)) || 0);
-    for (const [k, v] of Object.entries(this.data.checks)) if (!(now - when(k, v) < KEEP_CHECKS_DAYS * 86400000)) delete this.data.checks[k];
     for (const [k, v] of Object.entries(this.data.sent)) {
       const last = Math.max(...["on", "late", "snoozed", "snooze_until", "mudou", "antes"].map((s) => Date.parse(v && v[s]) || 0));
       // A da vacina dura mais que a semana do aviso (com 3 dias, ele se repetia até a dose)

@@ -1,11 +1,9 @@
 // A busca rápida: o campo fica sempre no alto da lista, com a lupa dentro, e filtra enquanto se escreve, sem acento nem maiúscula; o X (só com algo
 // escrito) limpa, e a lista volta inteira. Arquivo igual nos três apps em Lit. Quem usa guarda a busca em this._busca ({chave:
 // texto}, uma propriedade reativa) e chama _searchLeft ao trocar de tela.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.star || "")}</svg>`;
 
 /** O texto para comparar: sem acento, minúsculo, os espaços juntos. */
 export const fold = (t) =>

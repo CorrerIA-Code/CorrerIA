@@ -28,7 +28,7 @@ from integrations import whatsapp
 from integrations import youtube
 from ai import home_ai, mcp_server, memory, providers, screen_chat
 import context
-from data import store
+from data import backup, store
 from integrations import alexa_devices, browser_bridge, sensors
 from services import from_phone, home_alerts, notices, public_door, round_steps, telegram_inbox
 import settings
@@ -81,7 +81,7 @@ def kwh_price(v, silenced=False):
 
 def _who_receives(v):
     """As pessoas (person.*) guardadas de um aviso no celular, até 30."""
-    return [p for p in v if isinstance(p, str) and settings.PERSON_RE.match(p)][:30] if isinstance(v, list) else []
+    return [p for p in v if isinstance(p, str) and settings.PERSON_RE.match(p)] if isinstance(v, list) else []
 
 
 def _leeway_valid(v):
@@ -164,7 +164,7 @@ def _config_of(c):
            "saiu_fora": [x for x in c["saiu_fora"] if isinstance(x, str) and catalog.ID_RE.match(x)][:100] if isinstance(c.get("saiu_fora"), list) else [],
            # Falar nas caixas da casa: desligado de início; em quais, o quê, com o sininho antes e o horário de silêncio
            "falar_on": c.get("falar_on") is True, "falar_sino": c.get("falar_sino") is True,
-           "falar_onde": [x for x in c["falar_onde"] if isinstance(x, str) and house_speakers.ID.fullmatch(x)][:30] if isinstance(c.get("falar_onde"), list) else [],
+           "falar_onde": [x for x in c["falar_onde"] if isinstance(x, str) and house_speakers.ID.fullmatch(x)] if isinstance(c.get("falar_onde"), list) else [],
            "falar_que": [t for t in house_speakers.KINDS if t in c["falar_que"]] if isinstance(c.get("falar_que"), list) else list(house_speakers.BASIC),
            **({"falar_de": c["falar_de"], "falar_ate": c["falar_ate"]} if all(isinstance(c.get(k), str) and (c[k] == "" or house_speakers.HOUR.fullmatch(c[k])) for k in ("falar_de", "falar_ate"))
               else {"falar_de": house_speakers.SRC, "falar_ate": house_speakers.UNTIL}),
@@ -245,7 +245,7 @@ def integer(v, src, until):
 CARD_RE = re.compile(r"^(hoje|cotas|uso_ia|q:[A-Za-z0-9_-]{1,80}|casa:[a-z0-9_]{1,60})$")  # o hoje, as cotas, o Uso da IA, um quadro ou um gráfico da casa
 # Os do Relatório: os números, as atrasadas, os gráficos (os das rondas e os da casa) e o histórico
 REPORT_RE = re.compile(r"^(resumo|atrasadas|rondas|comodos|pessoas|historico|casa:[a-z0-9_]{1,60})$")
-MAX_CARDS = 200
+MAX_CARDS = 5000  # só contra um pedido malfeito
 
 
 def card_list(v, rx=CARD_RE):
@@ -398,12 +398,12 @@ def save_config(body):
         for k, all_items in (("saiu_conta", last_one_out.KINDS), ("saiu_fora", None)):
             if k in body:
                 v = body[k]
-                if not isinstance(v, list) or len(v) > 100 or not all(isinstance(x, str) and (x in all_items if all_items else catalog.ID_RE.match(x)) for x in v):
+                if not isinstance(v, list) or not all(isinstance(x, str) and (x in all_items if all_items else catalog.ID_RE.match(x)) for x in v):
                     raise ValueError("O que conta: " + ", ".join(last_one_out.KINDS) + "." if all_items else "O que pode ficar ligado: os aparelhos do Home Assistant.")
                 c[k] = [x for x in all_items or dict.fromkeys(v) if x in v]
         if "falar_onde" in body:
             v = body["falar_onde"]
-            if not isinstance(v, list) or len(v) > 30 or not all(isinstance(x, str) and house_speakers.ID.fullmatch(x) for x in v):
+            if not isinstance(v, list) or not all(isinstance(x, str) and house_speakers.ID.fullmatch(x) for x in v):
                 raise ValueError("Escolha as caixas da lista.")
             c["falar_onde"] = list(dict.fromkeys(v))
         if "falar_que" in body:
@@ -541,7 +541,9 @@ def save_config(body):
             context.MODELS.delete(prov)
         elif f"{prov}_modelo" in body:
             context.MODELS.chose(prov)
-    if "apagar_dias" in body:  # As velhas saem na hora
+    if "apagar_dias" in body:  # As velhas saem na hora, com uma versão guardada antes
+        if screen_chat.count_stale():
+            backup.version_before("conversas")
         screen_chat.clear_stale_conversations()
     if "ronda_dias" in body or "ronda_prazo" in body:  # Confere na hora (a tela já recebe os atrasados do prazo novo)
         mcp_server._try(notices.check_rounds)

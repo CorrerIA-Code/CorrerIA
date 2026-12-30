@@ -2,7 +2,6 @@
 /* ---------- a IA. No alto de toda tela, a marca e o olá, a Conversa e o Falar (como nos outros apps) */
 .mh-row { display: flex; align-items: center; gap: 8px; min-height: 26px; align-self: stretch; } /* 8 px entre o Conversar e o Falar */
 .mh-row .eyebrow { flex: 1; min-width: 0; }
-.mh-row > .top-acts { display: contents; }
 @media (min-width: 1000px) { .eyebrow .brand, .eyebrow .sep { display: none; } }
 .chat-top, .mic-top { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px 0; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent-text); cursor: pointer; }  /* 15% (com 18%, o vermelho no claro ficava em 4,4 de contraste) */
 .chat-top .ic, .mic-top .ic { width: 22px; height: 22px; }
@@ -32,7 +31,6 @@
 .msg.ai-mark:has(.msg-screen) { width: 100%; max-width: 100%; }
 .msg-screen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 8px 8px 10px; border: 1.5px solid var(--line-2); border-radius: 12px; }
 .msg-screen .rot-ic { width: 30px; height: 30px; border-radius: 9px; }
-.msg-screen-t small { color: var(--muted); font-size: 13px; }
 .msg-screen .btn { flex: none; width: auto; margin-left: auto; min-height: 44px; padding: 8px 12px; }
 .msg.thinking { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .points { display: inline-flex; gap: 4px; }
@@ -63,10 +61,6 @@
 .conv-bt.pri { background: var(--accent); color: var(--on-accent); }
 .conv-bt:disabled { opacity: .45; cursor: default; }
 /* O Falar do alto no Adicionar: o Cancelar, o que está acontecendo e o ✓ */
-/* A janela Falar dos apps: o microfone grande com o nível em volta, o que está acontecendo, o tempo e só o Pronto, verde, na largura da janela */
-.speech { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 8px 6px; text-align: center; }
-.speech-mic { position: relative; width: 96px; height: 96px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 35%, transparent); cursor: pointer; }
-.speech-mic:disabled { opacity: .6; cursor: progress; }
 .speech-mic > .ic { position: relative; width: 40px; height: 40px; }
 .speech-ring { position: absolute; inset: -10px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 22%, transparent); transform: scale(calc(.85 + var(--level, 0) * .45)); transition: transform .12s ease-out; }
 .speech-state { margin: 6px 0 0; font: 600 21px/1.2 var(--font-d); }
@@ -77,12 +71,6 @@
 
 /* Configurações › Integrações: a IA, a Memória da IA, o Falar e o Uso da IA */
 .sub-box { margin: 14px 0 0 26px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); }
-/* O quadro recuado do PADROES.md («O que só vale com uma chave ligada… fica num quadro recuado logo abaixo dela»; «Itens dentro de um campo»), o do
-   CorrerIA: um tom acima do cartão, a borda fina, os cantos arredondados, recuado até depois do ícone do título. O de dentro de outro (o Quem recebe
-   do Avisar no celular) fica no tom do cartão, para se ver a diferença. */
-.sub-box > :first-child { margin-top: 0; }
-.sub-box > :last-child { margin-bottom: 0; }
-.sub-box .inp { background-color: var(--bg); }  /* Só a cor; o atalho «background» apagava a seta das caixas de seleção */
 .sub-box .sub-box { background: var(--card); }
 @media (max-width: 400px) { .sub-box { margin-left: 0; padding: 12px; } }
 .note-text.field-above { margin: 0 0 10px; }
@@ -101,13 +89,9 @@
 .watched-doubt > .lead { margin-bottom: 0; }
 .lead + .watched-all, .actions + .watched-all, .actions + .lead.watched-phrase, .actions + .watched-tabs, .watched-doubt { margin-top: 18px; }
 .watched-doubt + .watched-doubt { padding-top: 14px; border-top: 1px solid var(--line); }
-#memoria-ia .actions + .lead { margin-top: 18px; }  /* O Carregando… e a frase do que não veio, sem encostar no botão */
-.mem-list { list-style: none; margin: 14px 0 0; padding: 0; }
-.mem-list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+#memoria-ia .actions + .lead { margin-top: 18px; }
 .mem-list li:first-child { border-top: 0; }
 .mem-list span { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.mem-list b { font-weight: 600; overflow-wrap: anywhere; }
-.mem-list small { color: var(--muted); font-size: 13px; }
 .icbtn { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
 #mem-texto { field-sizing: content; max-height: 40vh; }
 .usage-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -121,35 +105,22 @@
    quadros e a lista do mês em linhas, as notas iguais e os Últimos pedidos por último */
 .usage-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; align-items: end; height: 118px; margin-top: 12px; padding-top: 6px; border-bottom: 1px solid var(--line); }
 .usage-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; padding: 0 4px; border: 0; border-radius: 4px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.usage-bar i { display: block; width: 100%; max-width: 26px; min-height: 2px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--card) 62%, var(--text)); transition: background .15s; }
-.usage-bar[aria-pressed="true"] i { background: var(--accent); }
 .usage-day-count { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding-top: 5px; text-align: center; color: var(--muted); font-size: 12px; }
-.usage-cap { margin: 0; padding: 8px 0 10px; min-height: 1.5em; font-size: 14px; color: var(--muted); }
-.usage-cap b { color: var(--text); font-weight: 600; }
-.usage-sec { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; font-weight: 600; }
-.usage-tile.money-tile .v { font-size: 20px; white-space: nowrap; }
 .usage-cost { list-style: none; margin: 12px 0 0; padding: 0; }
 .usage-cost li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-.usage-cost li .v { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
-.usage-cost li .t { grid-column: 1 / -1; font-size: 13px; }
 .note-text.usage-remark { margin: 10px 0 0; font-size: 13px; line-height: 1.45; }
 .usage-remark + .usage-remark { margin-top: 4px; }
 /* As notas numa dobra como a dos Últimos pedidos, logo em cima dela, uma embaixo da outra */
 .usage-hist:has(> .usage-where) + .usage-cons > .usage-last { margin-top: 0; }
 .usage-where .note-text.usage-remark:first-of-type { margin-top: 4px; }
-.usage-where[open] { padding-bottom: 6px; }
 @media (prefers-reduced-motion: reduce) { .usage-bar i { transition: none; } }
 /* Os Últimos pedidos no fim do cartão, iguais aos do CorrerIA (o .usage-last de lá): a seta (gira ao abrir) e o relógio na cor do app */
-.usage-last { margin: 10px 0 0; }
 .usage-last summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; color: var(--accent-text); font-weight: 600; cursor: pointer; list-style: none; }
 .usage-last summary::-webkit-details-marker { display: none; }
 .usage-last summary .ic-s { transition: transform .15s; }
 .usage-last[open] summary > .ic-s:first-child { transform: rotate(90deg); }
 .usage-last ul { list-style: none; margin: 4px 0 0; padding: 0; }
 .usage-last li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-.usage-last li .r-error { color: var(--danger); font-weight: 600; }
-.usage-last li .t { flex-basis: 100%; font-size: 13px; }
-.usage-last li .usage-reason { flex-basis: 100%; font-size: 13px; line-height: 1.35; color: var(--danger); overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .usage-last summary .ic-s { transition: none; } }
 
 /* Os sensores no Home Assistant (Integrações › Sensores) */
@@ -188,18 +159,11 @@
 .code-cam p { position: relative; margin: 0; color: #fff; font-size: 15px; text-align: center; }
 .code-cam .btn { position: relative; width: 100%; max-width: 280px; background: var(--card); }
 
-/* o Apagar de uma frase da Memória da IA */
-.icbtn[data-a="mem-del"] { width: 44px; height: 44px; border-radius: var(--r-ctl); color: var(--danger); border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); }
-
 /* A busca rápida no alto (Configurações, Memória da IA) */
 .search-quick { position: relative; margin: 0 0 14px; }
 .search-quick .inp { background: var(--card-2); padding-left: 40px; padding-right: 44px; }
 .search-quick .search-x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
-.search-quick .search-x[hidden] { display: none; }
 .card .search-quick { margin-top: 12px; }
-.bq-empty { margin: 0 0 18px; }
-.bq-empty .lead { margin: 0 0 12px; }
-.bq-empty .btn { width: 100%; max-width: 280px; }
 /* O Procurar das Categorias esconde as linhas que não casam; a linha fina só entre as que ficam */
 .cat-line[hidden] { display: none; }
 .line-heading[hidden], .news-outside[hidden], #app > section.card[hidden] { display: none; }  /* O Procurar das Pesquisas da IA */

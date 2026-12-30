@@ -1,9 +1,9 @@
 // Tarefas com prazo: the items with a due date in the Home Assistant to-do
 // lists (the ResolvIA lists). Agora card, calendar entries, the task sheet and
 // the settings in Mais. Mixed into <cronologia-app>.
-import { html, nothing, unsafeSVG, repeat, live } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing, repeat, live } from "../../../vendor/lit-all.min.js";
 import { colorById, colorVars, nearestColor, plural, clip, cap, hm, ymd, fromYmd, startOfDay, addDays, dayDiff, dayLabel, splitLinks, shortNames, visibleHeight, failedMsg } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { foldText, mirrorLists } from "../../../../rootfs/app/services/kinds.js";
 import { renderEquipPicker } from "../../shared/equip-picker.js";
 import { placeTags, roomsShown } from "../../components/place-tags.js";
@@ -16,8 +16,6 @@ import { onCal, calOptions, calColor, personColor } from "../family/calendar-own
 const TF = { CREATE: 1, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 export const LAST_LIST = "cronologia.todo_list";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 
 export const TODO_COLOR = "laranja";
 const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();

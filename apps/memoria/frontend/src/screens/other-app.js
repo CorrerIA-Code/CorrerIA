@@ -2,13 +2,11 @@
 // quadro da mesma origem (como a tarefa do ResolvIA dentro da CronologIA). Ela avisa {novo: "pronto"}, "adicionado" (gravou e continua aberta),
 // "salvo" e "fechou"; o X, o toque fora, o Esc e o Voltar daqui pedem o fechar a ela, que pergunta se há algo por salvar. No fim, volta a janela que
 // estava aberta aqui. Sem o pronto em 10 s, desiste.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
+import { icon } from "../helpers/icon.js";
 import { visibleHeight } from "../shared/frame-height.js";
 export { visibleHeight } from "../shared/frame-height.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 export const OtherAppMixin = (Base) =>
   class extends Base {

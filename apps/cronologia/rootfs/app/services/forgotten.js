@@ -1,5 +1,5 @@
 // Mais puladas e Esquecidas. Puro (sem módulos do Node): o servidor monta no índice da casa
-// (o home.js), a tela mostra os dois cartões no fim de Mais › Rotinas e o CorrerIA lê pela ferramenta rotinas_esquecidas.
+// (o calendar-index.js), a tela mostra os dois cartões no fim de Mais › Rotinas e o CorrerIA lê pela ferramenta rotinas_esquecidas.
 //
 // Vem do que o app já guarda: as marcas de Feito e de Pular (store.data.checks, 120 dias) e o histórico de feitas da
 // rotina que volta N dias depois de feita (as datas na descrição). O Amanhã só muda o dia do evento: não deixa marca.
@@ -20,7 +20,7 @@ export const DIALOG = 90;
 export const MIN_SKIPS = 2;
 export const MIN_RATE = 80;
 export const RATIO = 2;
-// as marcas ficam 120 dias (o KEEP_CHECKS_DAYS do store.js): antes disso, não se sabe se foi feita
+// as marcas ficam 120 dias (o KEEP_CHECKS_DAYS do data/old-records.js): antes disso, não se sabe se foi feita
 export const STORES = 120;
 
 const RE_DAY = /^\d{4}-\d{2}-\d{2}$/;

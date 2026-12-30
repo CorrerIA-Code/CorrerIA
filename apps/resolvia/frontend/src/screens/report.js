@@ -3,7 +3,8 @@ import { html, nothing } from "../../vendor/lit-all.min.js";
 import { closedTop, again, didNotCome } from "../shared/search.js";
 import { downloadAtTop, nameOfDay } from "../shared/report-screen.js";
 import { colorVars, noSentence } from "../helpers/util.js";
-import { icon, store } from "../core/keys.js";
+import { icon } from "../helpers/icon.js";
+import { store } from "../core/keys.js";
 
 // O Mostrar o que falta do Relatório, no aparelho (como o do InventarIA), desligado de início
 const REP_ITEMS_KEY = "resolvia.relatorioItens";

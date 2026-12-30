@@ -25,7 +25,7 @@ ARCHIVE_FILE = "correria.json"
 APP_RE = re.compile(r"^[a-z0-9]{1,20}$")
 RESERVED = {"casa", "correria", "internet"}  # os apps daqui (a casa, as ferramentas próprias e a pesquisa)
 NAME_RE = re.compile(r"^[a-z0-9_]{1,40}$")
-MAX_TOOLS = 100  # de cada app; o GerencIA tem mais de 60, e o que passa do limite se perde
+MAX_TOOLS = 300  # de cada app; o tools/tool_count.py reprova antes de um chegar perto
 # O que está ligado em cada app (o recursos do correria.json): {"<id>": true|false}; sem o mapa ou sem a chave, ligado
 FEATURE_RE = re.compile(r"^[a-z][a-z0-9_]{0,30}$")
 MAX_RESOURCES = 40
@@ -437,6 +437,8 @@ class Apps:
                           "anexo_opcional": f.get("anexo_opcional") is True and isinstance(f.get("anexo"), list) and bool(f["anexo"]),
                           # O recurso do app de que a ferramenta depende (o app pode dizer; senão, o ONLY_WITH do ferramentas.py)
                           "so_com": f["so_com"] if isinstance(f.get("so_com"), str) and FEATURE_RE.fullmatch(f["so_com"]) else ""})
+        if len(item_list) > MAX_TOOLS:
+            self.log(f"O {app['nome']} ofereceu {len(item_list)} ferramentas à IA, e só as {MAX_TOOLS} primeiras entraram.")
         v = {"instrucoes": str(r.get("instrucoes") or "")[:1500], "ferramentas": item_list[:MAX_TOOLS]}
         self._tool_def[app["app"]] = (time.time(), app["chave"], v)
         return v

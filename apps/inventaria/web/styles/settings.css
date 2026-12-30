@@ -52,7 +52,6 @@
 /* Um embaixo do outro, porque o A cada virou botões */
 .notice-when { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .notice-when > .field { margin: 0; min-width: 0; }
-.who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 /* A medida do botão de escolha dos 8 apps, como o A cada ao lado; a última pessoa, sozinha na linha, vai até a borda */
 .who:not(.choice-line) > .who-p:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .who-p { display: flex; justify-content: center; align-items: center; gap: 6px; min-width: 0; min-height: 50px; padding: 6px 10px; border-radius: 12px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink-2); font: 500 14px/1.2 var(--font); cursor: pointer; }
@@ -87,8 +86,6 @@ dialog.camera::backdrop { background: #000; }
 .cam-mid { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
 .cam-hint { margin: 0 24px 10px; text-align: center; font-size: 15px; font-weight: 500; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); min-height: 1.4em; }
 .cam-msg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 32px; text-align: center; font-size: 16px; line-height: 1.5; }
-.cam-msg p { margin: 0; }
-.cam-msg > .ic { width: 44px; height: 44px; opacity: 0.8; }
 .cam-bottom { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
   padding: 18px 20px calc(22px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(0, 0, 0, 0.6)); }
 .cam-shots { display: flex; align-items: center; min-width: 0; }
@@ -129,7 +126,6 @@ textarea.input.grow { height: auto; min-height: var(--height); max-height: 40vh;
 /* Digitalizar com IA na largura toda, embaixo do texto */
 .aibox .aih > .btn { flex: 1 1 100%; justify-content: center; }
 .chip, .who-p, .notice-test { min-height: var(--height); }
-.seg { min-height: var(--height); align-items: stretch; }
 .seg button { height: auto; }
 .seg.themes button, .seg.kind button { flex-direction: row; gap: 7px; min-height: 0; height: auto; padding: 0 6px; }
 .seg.kind button { justify-content: center; text-align: center; }
@@ -156,9 +152,6 @@ textarea.input.grow { height: auto; min-height: var(--height); max-height: 40vh;
 .toast button, .phs .ph .mkcover, .cam-done, button.chip, [data-ed="tipo"] { display: inline-flex; align-items: center; gap: 6px; }
 .phs .ph .mkcover .ic { width: 13px; height: 13px; }
 
-/* Sensores no Home Assistant (como no ResolvIA): Criar sensores e, num quadro embaixo, cada sensor numa linha */
-.sub-box.sensor-list { padding: 4px 14px; display: grid; }
-.sensor-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
 .sensor-row code { font-size: 13px; color: var(--ink); overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
 
 /* Numa janela, os campos de escolhas fecham e abrem pelo título (a seta no fim); fechado, só o título */

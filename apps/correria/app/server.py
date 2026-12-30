@@ -36,14 +36,14 @@ from ai import house_voice
 from integrations import whatsapp
 from integrations import youtube
 from ai import answer, mcp_server, memory, page_tool, providers, round_tools, screen_chat
-from data import backup, store, tables
+from data import backup, message_log, store, tables
 from integrations import (
     alexa_devices, browser_bridge, calendars, home_assistant, notebooks, outside_mcp, receipts, sensors,
     spotify_player, whatsapp_account, youtube_player,
 )
 from services import (
     access, arrivals, coding, config, from_phone, government_emails, home_alerts,
-    house_search, messages, notices, outside_keys, page_watch, parcel_tracking, parcels, public_door, radio, round_steps, state, telegram_inbox, topic_follow,
+    house_search, notices, outside_keys, page_watch, parcel_tracking, parcels, public_door, radio, round_steps, state, telegram_inbox, topic_follow,
 )
 from board import house
 from board import nasa
@@ -53,6 +53,15 @@ from board import states
 from board import now
 from board import preview
 from board import screen
+
+
+def whole(value):
+    """O número que a tela mandou, ou 0."""
+    return min(int(value), 10_000_000) if str(value).isdecimal() else 0
+
+
+def from_query(path, name):
+    return urllib.parse.parse_qs(path.partition("?")[2]).get(name, [""])[0]
 
 
 class Screen(Request):
@@ -297,7 +306,7 @@ class Screen(Request):
         if not self.is_allowed():
             return None
         if p == "/api/estado":
-            return self.submit(200, state.app_state(screen_chat.screen_person(self.headers)[1]))
+            return self.submit(200, state.app_state(screen_chat.screen_person(self.headers)[1], whole(from_query(self.path, "registro"))))
         if p == "/api/acesso":
             return self.about_access(lambda: access.ACCESS.state(self.headers.get("X-Remote-User-Id")))
         if p.startswith("/api/relogio/"):
@@ -309,8 +318,13 @@ class Screen(Request):
             return self.submit(200, {"versoes": settings.NEWS_ITEMS})
         if p == "/api/conversa":
             person, key = screen_chat.screen_person(self.headers)
-            return self.submit(200, {"mensagens": screen_chat.conversation_screen(key), "pessoa": person["nome"], "ola": screen_chat.screen_hello(self.headers),
-                                     "conversa": screen_chat.opened_conversation(key), "ronda": round_steps.rounds_state(key)})
+            return self.submit(200, {**screen_chat.conversation_page(key, from_query(self.path, "id"), whole(from_query(self.path, "desde"))), "pessoa": person["nome"], "ola": screen_chat.screen_hello(self.headers),
+                                     "ronda": round_steps.rounds_state(key)})
+        if p == "/api/conversa/anteriores":  # ?id=…&ate=…: as mensagens de antes das que a tela já tem
+            try:
+                return self.submit(200, screen_chat.earlier_messages(screen_chat.screen_person(self.headers)[1], from_query(self.path, "id"), whole(from_query(self.path, "ate"))))
+            except ValueError as e:
+                return self.submit(400, {"erro": str(e)})
         if p == "/api/dados":  # Os backups da pasta share e as versões anteriores
             return self.submit(200, backup.data_state())
         if p == "/api/dados/exportar":  # o .zip com tudo, para baixar
@@ -417,7 +431,8 @@ class Screen(Request):
             round_id = (qs.get("ronda") or [""])[0]
             person = screen_chat.screen_person(self.headers)[0]
             try:
-                data_r = round_steps.report_rounds_data(person, date_range=date_range, round_id=round_id, src=(qs.get("de") or [""])[0], until=(qs.get("ate") or [""])[0])
+                data_r = round_steps.report_rounds_data(person, date_range=date_range, round_id=round_id, src=(qs.get("de") or [""])[0], until=(qs.get("ate") or [""])[0],
+                                                        how_many=whole((qs.get("quantas") or [0])[0]))
             except ValueError as e:  # O Outro sem as duas datas, ou com o De depois do Até; Os dados sem abrir
                 return self.submit(400, {"erro": str(e)})
             # Com historico=0 (a chave Mostrar histórico desligada), sem o Histórico
@@ -477,8 +492,8 @@ class Screen(Request):
             except (ValueError, LookupError) as e:
                 return self.submit(400, {"erro": str(e)})
         if p == "/api/conversas":  # ?q= procura no nome e nas mensagens
-            q = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("q") or [""])[0]
-            return self.submit(200, {"conversas": screen_chat.conversations_screen(screen_chat.screen_person(self.headers)[1], q), "busca": q.strip()[:80]})
+            q = from_query(self.path, "q")
+            return self.submit(200, {**screen_chat.conversations_screen(screen_chat.screen_person(self.headers)[1], q, whole(from_query(self.path, "quantas"))), "busca": q.strip()[:80]})
         return self.file(settings.WWW, p)
 
     def speech(self):
@@ -661,7 +676,7 @@ class Screen(Request):
             if p == "/api/ronda":  # Começar, próxima etapa, voltar ou sair
                 person, key = screen_chat.screen_person(self.headers)
                 return self.submit(200, screen_chat.round_one_time(c, person, key))
-            if p in ("/api/conversa/limpar", "/api/conversa/nova", "/api/conversa/abrir", "/api/conversa/apagar-todas"):
+            if p in ("/api/conversa/limpar", "/api/conversa/nova", "/api/conversa/apagar-todas"):
                 round_steps.leave_round(screen_chat.screen_person(self.headers)[1])  # A ronda é da conversa em que começou
             if p == "/api/conversa/limpar":  # apaga a conversa aberta (o botão antigo; hoje a lista tem o Apagar de cada uma)
                 key = screen_chat.screen_person(self.headers)[1]
@@ -669,13 +684,17 @@ class Screen(Request):
                 answer.store_pending("tela:" + key, None)
                 return self.submit(200, {"mensagens": []})
             if p == "/api/conversa/nova":
-                return self.submit(200, screen_chat.new_conversation(screen_chat.screen_person(self.headers)[1]))
+                return self.submit(200, screen_chat.new_conversation(screen_chat.screen_person(self.headers)[1], whole(c.get("quantas"))))
             if p == "/api/conversa/abrir":
-                return self.submit(200, screen_chat.open_conversation(screen_chat.screen_person(self.headers)[1], str(c.get("id") or "")))
+                key = screen_chat.screen_person(self.headers)[1]
+                r = screen_chat.open_conversation(key, str(c.get("id") or ""), {1: 1, -1: -1}.get(c.get("passo"), 0), whole(c.get("quantas")))
+                if not r.get("fim"):  # sem vizinha, a pessoa continua na mesma conversa, e a ronda também
+                    round_steps.leave_round(key)
+                return self.submit(200, r)
             if p == "/api/conversa/apagar":
-                return self.submit(200, screen_chat.delete_conversation(screen_chat.screen_person(self.headers)[1], str(c.get("id") or "")))
+                return self.submit(200, screen_chat.delete_conversation(screen_chat.screen_person(self.headers)[1], str(c.get("id") or ""), whole(c.get("quantas"))))
             if p == "/api/conversa/desfazer-apagar":
-                return self.submit(200, screen_chat.undo_delete(screen_chat.screen_person(self.headers)[1], str(c.get("id") or "")))
+                return self.submit(200, screen_chat.undo_delete(screen_chat.screen_person(self.headers)[1], str(c.get("id") or ""), whole(c.get("quantas"))))
             if p == "/api/conversa/apagar-todas":
                 return self.submit(200, screen_chat.delete_all(screen_chat.screen_person(self.headers)[1]))
             if p == "/api/conversa/lida":  # {conversa, lidas}: a tela mostrou estas mensagens
@@ -714,11 +733,7 @@ class Screen(Request):
                 context.SPEECH.forget()
                 return self.submit(200, state.app_state())
             if p == "/api/registro/limpar":  # Só o do lugar em que a pessoa está (WhatsApp, Telegram ou MCP)
-                channel = c["canal"] if c.get("canal") in ("mcp", "telegram") else "whatsapp"
-                with settings.LOCK:
-                    cv = messages.read_conversations()
-                    cv["registro"] = [r for r in cv["registro"] if messages.channel_for(r) != channel]
-                    messages._write_conversations(cv)
+                message_log.clear(c["canal"] if c.get("canal") in ("mcp", "telegram") else "whatsapp")
                 return self.submit(200, state.app_state())
             if p == "/api/aprovar/testar":  # O Testar no meu celular do Aprovar no celular
                 return self.submit(200, mcp_server.testar_aprovar(self.headers.get("X-Remote-User-Id") or ""))

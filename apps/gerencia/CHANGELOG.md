@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.252.2
+
+- **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.
+
+## 1.252.1
+
+- **Por dentro**: o arquivo das contas foi dividido por assunto. Nada muda nos valores nem no que está guardado.
+
 ## 1.252.0
 
 - **Aviso do banco sem resposta**: todos esperam por você, e o prazo agora é seu, de 1 a 60 dias, em **Compras do cartão › Guardar o aviso sem resposta por**. Antes, ficavam 30, por 7 dias.

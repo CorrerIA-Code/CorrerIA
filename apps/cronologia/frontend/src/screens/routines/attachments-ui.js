@@ -3,14 +3,12 @@
 // por quem usa) e Mandar ao Gemini Notebook (só com o CorrerIA conectado; a receita e a bula, só com Opções › Anexos › Permitir mandar receitas ao
 // Gemini Notebook). Rotina, tarefa, placar, feriados e evento comum: sem anexos. O que está escrito nos arquivos nunca vai para as observações.
 // Mixed into <cronologia-app>.
-import { html, nothing, css, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing, css } from "../../../vendor/lit-all.min.js";
 import { ymd, fromYmd, addDays, clip, failedMsg } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { readFields } from "../calendar/read-items.js";
 import { everyLabel, addEvery } from "../../../../rootfs/app/services/kinds.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.circle)}</svg>`;
 
 /** O que cada tipo guarda, na ordem dos botões (o primeiro é o de início). */
 export const LABELS = {

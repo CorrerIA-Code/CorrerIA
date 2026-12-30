@@ -12,14 +12,6 @@ export const settingsStyles = css`
     padding: 6px 8px;
     border-radius: 8px;
   }
-  :host([dark]) .toast button {
-    color: var(--rv-accent-ink-light);
-  }
-  .toast button .i,
-  .cam-done .i {
-    width: 18px;
-    height: 18px;
-  }
   /* 2.126.0 (o Adicionar do CorrerIA, ?novo=item&janela=1): a página é a janela (o CorrerIA põe a moldura): na página toda,
      com o fundo do cartão, sem a sombra escura atrás */
   .root.window .scrim {
@@ -54,10 +46,6 @@ export const settingsStyles = css`
       margin-right: 10px;
     }
   }
-  .shortcut .steps b {
-    color: var(--rv-text);
-    font-weight: 600;
-  }
   .shortcut .field {
     margin-bottom: 12px; /* O Copiar a 18 px da borda, como no resto */
   }
@@ -65,30 +53,6 @@ export const settingsStyles = css`
     min-width: 0;
     font-family: ui-monospace, monospace;
     font-size: 14px;
-  }
-  .ai-state {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: var(--rv-surface-2);
-  }
-  .ai-state .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-top: 6px;
-    flex: none;
-    background: var(--rv-faint);
-  }
-  .ai-state.warn .dot {
-    background: #e8a317;
-    box-shadow: 0 0 0 3px rgba(232, 163, 23, 0.2);
-  }
-  .ai-state.bad .dot {
-    background: var(--rv-late);
-    box-shadow: 0 0 0 3px var(--rv-late-soft);
   }
   .ai-state span {
     display: block;
@@ -142,13 +106,6 @@ export const settingsStyles = css`
     gap: 6px;
     text-decoration: none;
     color: var(--rv-text);
-  }
-  .opts .ot span {
-    display: block;
-    margin-top: 2px;
-    font-size: 14px;
-    line-height: 1.4;
-    color: var(--rv-muted);
   }
   /* Onde na alteração em lote: Manter, Nenhum, Casa, Bens */
   .chip-row.where.four {
@@ -457,12 +414,6 @@ export const settingsStyles = css`
       width: 280px;
     }
   }
-  .data-item b {
-    display: block;
-    font-weight: 600;
-    font-size: 15px;
-    font-variant-numeric: tabular-nums;
-  }
   .data-item span {
     display: block;
     font-size: 13px;
@@ -504,11 +455,6 @@ export const settingsStyles = css`
     white-space: nowrap;
   }
   /* the icons only where there is room for them */
-  @media (max-width: 600px) {
-    .more-tabs .i {
-      display: none;
-    }
-  }
   /* phones: smaller so the four fit (below ~340 px the bar scrolls sideways) */
   @media (max-width: 440px) {    .more-tabs button {
       font-size: 13px;
@@ -527,27 +473,13 @@ export const settingsStyles = css`
   .side-brand span {
     color: var(--rv-accent-ink);
   }
-  .side-link .i {
-    width: 20px;
-    height: 20px;
-    flex: none;
-    color: var(--rv-muted);
-  }
   .side-link[aria-current="page"] .i {
     color: var(--rv-accent-ink);
-  }
-  .side-tile .i {
-    width: 15px;
-    height: 15px;
   }
   .sl-name {
     flex: 1;
     min-width: 0;
     line-height: 1.25;
     overflow-wrap: break-word;
-  }
-  .side-fold .i {
-    width: 20px;
-    height: 20px;
   }
 `;

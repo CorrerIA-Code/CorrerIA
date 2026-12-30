@@ -7,7 +7,7 @@ import threading
 from shared import usage_estimate
 
 from services import data_panel as backups
-from data import backup
+from data import backup, conversation_store, message_log, row_database
 import settings
 from shared import safe_files
 
@@ -34,6 +34,8 @@ def _of_data(full_path):
 # ler_json e o gravar_arquivo mandam para o banco os que estão aqui. As configurações e as IAs conectadas, com as chaves, ficam em arquivos
 DOCS = {
     "conversas": {"arquivo": "conversas.json", "mapas": {"tela": "conversas_da_tela", "conversas": "conversas_do_whatsapp", "telegram": "conversas_do_telegram"}, "listas": {"registro": "registro"}, "principal": True},
+    "conversas_da_tela": {"arquivo": "conversas_da_tela.json", "mapas": {"abertas": "conversas_abertas", "conversas": "conversas_guardadas", "mensagens": "conversas_mensagens"}},  # conversation_store.py
+    "registro": {"arquivo": "registro.json", "mapas": {"linhas": "registro_linhas"}},  # message_log.py
     "rondas": {"arquivo": "rondas.json", "listas": {"historico": "rondas_feitas"}},
     "rondas_minhas": {"arquivo": "rondas_minhas.json", "mapas": {"rondas": "rondas_minhas"}},
     "ronda_pulos": {"arquivo": "ronda_pulos.json"},
@@ -45,17 +47,18 @@ DOCS = {
     "assuntos": {"arquivo": "assuntos.json", "listas": {"assuntos": "assuntos_acompanhados", "novidades": "assuntos_novidades"}},
 }
 OF_BANK = {d["arquivo"]: n for n, d in DOCS.items()}
-_OF_LIST = "FROM conversas_da_tela t, json_each(t.dados, '$.lista') x"
+ROW_DOCS = {"conversas_da_tela", "registro"}  # os que crescem sem parar: lidos e gravados linha a linha (read_rows, change_rows)
 VIEW_MODES = {
-    "v_conversas": "SELECT t.id AS quem, json_extract(x.value, '$.id') AS conversa, json_extract(x.value, '$.titulo') AS titulo, json_extract(x.value, '$.criada') AS criada_em, "
-                   f"json_extract(x.value, '$.atualizada') AS mudou_em, json_array_length(x.value, '$.mensagens') AS mensagens {_OF_LIST} ORDER BY mudou_em DESC",
-    "v_mensagens": "SELECT t.id AS quem, json_extract(x.value, '$.id') AS conversa, json_extract(x.value, '$.titulo') AS titulo, json_extract(m.value, '$.papel') AS papel, "
-                   f"json_extract(m.value, '$.texto') AS texto, json_extract(m.value, '$.em') AS em {_OF_LIST}, json_each(x.value, '$.mensagens') m ORDER BY em",
+    "v_conversas": "SELECT json_extract(dados, '$.quem') AS quem, json_extract(dados, '$.id') AS conversa, json_extract(dados, '$.titulo') AS titulo, json_extract(dados, '$.criada') AS criada_em, "
+                   "json_extract(dados, '$.atualizada') AS mudou_em, json_extract(dados, '$.quantas') AS mensagens FROM conversas_guardadas ORDER BY mudou_em DESC",
+    "v_mensagens": "SELECT json_extract(c.dados, '$.quem') AS quem, json_extract(c.dados, '$.id') AS conversa, json_extract(c.dados, '$.titulo') AS titulo, json_extract(m.dados, '$.papel') AS papel, "
+                   "json_extract(m.dados, '$.texto') AS texto, json_extract(m.dados, '$.em') AS em FROM conversas_mensagens m "
+                   "JOIN conversas_guardadas c ON c.id = substr(m.id, 1, length(m.id) - 7) ORDER BY em",
     "v_mensagens_do_whatsapp": "SELECT c.id AS numero, json_extract(m.value, '$.papel') AS papel, json_extract(m.value, '$.texto') AS texto, json_extract(m.value, '$.em') AS em "
                                "FROM conversas_do_whatsapp c, json_each(c.dados) m ORDER BY em",
     "v_mensagens_do_telegram": "SELECT c.id AS conta, json_extract(m.value, '$.papel') AS papel, json_extract(m.value, '$.texto') AS texto, json_extract(m.value, '$.em') AS em "
                                "FROM conversas_do_telegram c, json_each(c.dados) m ORDER BY em",
-    "v_registro": database.columns("registro", [("em", "$.em"), ("tipo", "$.tipo"), ("quem", "$.quem"), ("texto", "$.texto"), ("app", "$.app"), ("canal", "$.canal")]),
+    "v_registro": database.columns("registro_linhas", [("em", "$.em"), ("tipo", "$.tipo"), ("quem", "$.quem"), ("texto", "$.texto"), ("app", "$.app"), ("canal", "$.canal")]),
     "v_rondas": database.columns("rondas_feitas", [("em", "$.em"), ("ronda", "$.ronda"), ("comodo", "$.onde"), ("pessoa", "$.pessoa"), ("perguntas", "$.perguntas")]),
     "v_uso_ia": database.columns("uso_ia_dias", [("dia", "id"), ("pedidos", "$.chamadas"), ("tokens", "$.tokens"), ("segundos", "$.segundos"), ("erros", "$.erros"), ("sem_limite", "$.cota")]),
     "v_encomendas": database.columns("encomendas_pelo_codigo", [("encomenda", "$.produto"), ("codigo", "$.codigo"), ("transportadora", "$.transportadora"), ("situacao", "$.situacao"),
@@ -80,7 +83,7 @@ def _left_out(text):
     backups.stash(backup.VERSIONS_DIR, z, backups.MAX_VERSIONS, reason="antiga")
 
 
-DATABASE = database.Database(settings.DATA_DIR, "correria", DOCS, VIEW_MODES, settings.VERSION, settings.log, _left_out)
+DATABASE = row_database.RowDatabase(settings.DATA_DIR, "correria", DOCS, VIEW_MODES, settings.VERSION, settings.log, _left_out)
 
 
 def _doc(full_path):
@@ -100,7 +103,7 @@ def _datum_text(full_path):
         with open(full_path, encoding="utf-8") as f:
             return f.read()
     try:
-        return DATABASE.text(doc)
+        return DATABASE.raw_text(doc) if doc in ROW_DOCS else DATABASE.text(doc)
     except ValueError as e:
         raise OSError(str(e)) from e
 
@@ -143,22 +146,66 @@ def write_file(full_path, content):
 def _write(full_path, content):
     doc = _doc(full_path)
     if doc:
-        _write_to_database(doc, full_path, json.loads(content) if isinstance(content, str) else content)
+        data = json.loads(content) if isinstance(content, str) else content
+        _write_to_database(full_path, lambda: (DATABASE.replace_all if doc in ROW_DOCS else DATABASE.write)(doc, data))
     else:
         safe_files.write(full_path, content, 0o600)
 
 
-def _write_to_database(doc, full_path, d):
+def _write_to_database(full_path, write):
     try:
         try:
-            DATABASE.write(doc, d)
+            write()
         except database.DatabaseDamaged as e:  # estragou desde a última leitura
             _redo_database(e)
             if did_not_open(full_path):
                 raise backups.DataError(DID_NOT_OPEN_TXT) from e
-            DATABASE.write(doc, d)
+            write()
     except database.DatabaseDamaged as e:  # para quem grava, é o disco com defeito
         raise OSError(str(e)) from e
+
+
+def read_rows(full_path, key, prefix, last=0, until="", path=""):
+    """Só as linhas de um documento de ROW_DOCS cujo id começa com prefix (row_database.py); [] sem elas. O banco que não abre: o _rollback_version."""
+    def read():
+        return DATABASE.rows(_doc(full_path), key, prefix, last, until, path)
+    try:
+        found = read()
+    except (OSError, ValueError):
+        _rollback_version(full_path)
+        if did_not_open(full_path):
+            return []
+        try:
+            return read()
+        except (OSError, ValueError) as e:
+            settings.log(f"Dados: não consegui ler o {os.path.basename(full_path)} ({e}).")
+            return []
+    if DID_NOT_OPEN_LIST:
+        DID_NOT_OPEN_LIST.discard(os.path.basename(full_path))
+    return found
+
+
+def read_fields(full_path, key, prefixes, path):
+    """Um campo das linhas de cada prefixo, um prefixo de cada vez (row_database.py)."""
+    try:
+        yield from DATABASE.fields(_doc(full_path), key, prefixes, path)
+    except (OSError, ValueError) as e:  # quem cuida do banco que não abre é o read_rows
+        settings.log(f"Dados: a busca parou no meio ({e}).")
+
+
+def count_rows(full_path, key, prefix, until=""):
+    try:
+        return DATABASE.count(_doc(full_path), key, prefix, until)
+    except (OSError, ValueError):  # quem cuida do banco que não abre é o read_rows
+        return 0
+
+
+def change_rows(full_path, put=None, drop=None):
+    """Grava e tira linhas de um documento de ROW_DOCS, numa transação só (row_database.py)."""
+    if did_not_open(full_path):
+        raise backups.DataError(DID_NOT_OPEN_TXT)
+    backup.automatic_version()
+    _write_to_database(full_path, lambda: DATABASE.change(_doc(full_path), put, drop))
 
 
 def _open_json(full_path):
@@ -193,8 +240,8 @@ CAME_BACK_PATH = os.path.join(settings.DATA_DIR, "voltou.json")
 DID_NOT_OPEN_LIST = set()
 DID_NOT_OPEN_TXT = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
 _BAD_ONES = {}  # o arquivo ruim que já foi copiado e procurado nas versões: {nome: (data, tamanho)}
-BILLS_ONLY = ("uso_ia.json", "custo_ia.json", "youtube.json", "ronda_pulos.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json", "paginas.json", "assuntos.json")  # sem versão boa, recomeçam (a cópia fica ao lado)
-OF_WHAT = {"config.json": "das configurações", "conversas.json": "das conversas", "rondas.json": "das rondas", "rondas_minhas.json": "das rondas", "ronda_pulos.json": "das rondas",
+BILLS_ONLY = ("registro.json", "uso_ia.json", "custo_ia.json", "youtube.json", "ronda_pulos.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json", "paginas.json", "assuntos.json")  # sem versão boa, recomeçam (a cópia fica ao lado)
+OF_WHAT = {"config.json": "das configurações", "conversas.json": "das conversas", "conversas_da_tela.json": "das conversas", "registro.json": "das últimas mensagens", "rondas.json": "das rondas", "rondas_minhas.json": "das rondas", "ronda_pulos.json": "das rondas",
           "mcp.json": "das IAs conectadas", "uso_ia.json": "do Uso da IA", "custo_ia.json": "do Uso da IA",
           "planilhas.json": "das planilhas do Google", "emails_gov.json": "dos e-mails do governo", "agendas.json": "das agendas do Google e do Outlook",
           "rastreio.json": "das encomendas acompanhadas pelo código", "paginas.json": "das páginas vigiadas", "assuntos.json": "dos assuntos acompanhados"}
@@ -322,18 +369,37 @@ def _whole_database():
         good_items, bad = {}, DATABASE.check()
         for n in DOCS if os.path.exists(DATABASE.file) else ():
             try:
-                good_items[n] = DATABASE.read(n)
+                good_items[n] = DATABASE.check_rows(n) if n in ROW_DOCS else DATABASE.read(n)
             except FileNotFoundError:
                 pass  # este nunca foi gravado
             except ValueError as e:
                 bad = bad or str(e) or "não abre"
         if bad and _store_bad(DATABASE.file, bad):
+            for n in ROW_DOCS & set(good_items):
+                try:
+                    good_items[n] = DATABASE.read(n)
+                except (FileNotFoundError, ValueError):
+                    del good_items[n]
             DATABASE.redo(good_items)
+
+
+def move_to_rows():
+    """As conversas da tela e as últimas mensagens que ainda estão no conversas.json passam para a linha de cada uma."""
+    try:
+        conversation_store.migrate()
+        message_log.migrate()
+    except (OSError, ValueError) as e:  # ficam onde estão, e a próxima hora tenta de novo
+        settings.log(f"Dados: as conversas não passaram para o lugar novo ({e}).")
 
 
 def open_datastore():
     """Ao ligar: os arquivos de antes passam para o banco (na primeira vez), e um banco com um defeito que ainda deixa ler é refeito."""
-    check_data()
+    _open_datastore()
+    move_to_rows()
+
+
+def _open_datastore():
+    check_data(outside={DOCS[n]["arquivo"] for n in ROW_DOCS})  # as linhas são conferidas ao ler e antes de cada backup
     try:
         bad = DATABASE.check()
     except OSError as e:  # não deu para olhar agora
@@ -341,14 +407,27 @@ def open_datastore():
         return
     if bad and not DID_NOT_OPEN_LIST:
         _redo_database(bad)
-    return None
 
 
-def check_data():
+def _check_rows(full_path):
+    try:
+        DATABASE.check_rows(_doc(full_path))
+        DID_NOT_OPEN_LIST.discard(os.path.basename(full_path))
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError):
+        _rollback_version(full_path)
+
+
+def check_data(outside=()):
     """Abre todos os arquivos dos dados: no começo, antes de qualquer gravação (os que outros módulos leem também), e antes de
-    cada cópia, que assim só leva o que abre."""
+    cada cópia, que assim só leva o que abre. outside: os que não vão nela."""
     for name in backups.FILES:
-        read_json(os.path.join(settings.DATA_DIR, name))
+        full_path = os.path.join(settings.DATA_DIR, name)
+        if _doc(full_path) not in ROW_DOCS:
+            read_json(full_path)
+        elif name not in outside:
+            _check_rows(full_path)
 
 
 def notice_data():

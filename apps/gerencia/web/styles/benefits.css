@@ -107,7 +107,6 @@
 .meta-already { display: inline-flex; align-items: center; gap: 4px; color: var(--good); }
 .bler-sec { margin: 14px 0 2px; }
 /* Os Benefícios de Cartões (o Identificar embaixo dos de cada cartão) e o Procurar de todos (os dois cartões) */
-.benefit-nothing { margin: 0; padding: 11px 0; color: var(--muted); font-size: 14px; }
 .benefit-id-footer { display: flex; justify-content: flex-end; padding: 4px 0 11px; }
 .benefit-box > .benefit-row:has(+ .benefit-id-footer) { border-bottom: 0; }  /* a linha fina só entre os benefícios */
 .benefit-batch { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
@@ -148,7 +147,6 @@
 /* Sugestões no visual do app (no lugar da lista do celular do <datalist>) */
 .sug-box { display: flex; flex-direction: column; margin: 6px 0 0; background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .sug-op { text-align: left; padding: 11px 14px; font-size: 15px; color: var(--text); border-top: 1px solid var(--line); min-height: 44px; }
-.sug-op:first-child { border-top: 0; }
 .sug-op:active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 /* Inativos no fim, recolhidos (padrão de todos os apps): o título com a contagem abre num toque */
 .collapsed { margin-top: 14px; }
@@ -185,17 +183,9 @@
 .date-choice .chips { margin: 0; }
 .date-choice .help-text { margin-top: 8px; }
 .date-choice-other .ic-s { width: 16px; height: 16px; flex: none; }
-.cal { margin-top: 10px; padding: 8px 8px 10px; border-radius: 18px; border: 1.5px solid var(--line-2); background: var(--bg); }
 .cal-header .cal-nav { width: 40px; height: 40px; flex: none; color: var(--text-2); }
 .cal-header .cal-nav:disabled { opacity: .3; }
-.cal-heading { flex: 1; min-width: 0; min-height: 40px; border-radius: var(--r-ctl); text-align: center; color: var(--text); font: 600 16px/1.2 var(--font); }
-.cal-heading:active { background: var(--card-2); }
-.cal-d { justify-self: center; width: min(100%, 42px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
-  color: var(--text); font: 400 15px/1 var(--font); font-variant-numeric: tabular-nums; }
-.cal-d:disabled, .cal-m:disabled { opacity: .3; }
-.cal-d.hoje, .cal-m.hoje { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent-text); font-weight: 600; }
-.cal-d.on, .cal-m.on { background: var(--accent); color: var(--on-accent); font-weight: 700; box-shadow: none; }
-.cal-m { min-height: 44px; border-radius: var(--r-ctl); color: var(--text); font: 500 15px/1 var(--font); }
+.cal-d.hoje:not(.on), .cal-m.hoje:not(.on) { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent-text); font-weight: 600; }
 
 /* ---------- uma altura só, a mesma em todos os apps da família (50 px): botões, campos, caixas de seleção, botões de
    escolha (as abas de Configurações, o Tema, Toda semana/Todo mês...) e as escolhas em botões. Ficam de fora os botões
@@ -208,7 +198,6 @@
 .inp, select.inp, .prefix, .prefix.mini { min-height: var(--height); }
 .prefix > .inp { min-height: 0; }  /* O Saldo das milhas ficava com 52 px, 2 px acima do Nível ao lado */
 select.inp { appearance: none; -webkit-appearance: none; padding-right: 42px; background: var(--bg) var(--sel-arrow) no-repeat right 14px center / 18px; text-overflow: ellipsis; }  /* A escolha que não cabe acaba em «…», e não no meio da letra */
-.seg { min-height: var(--height); align-items: stretch; }
 .more-tab-row { min-height: var(--height); }
 /* o Tema: os três do mesmo jeito dos outros botões de escolha, com o ícone ao lado. Nenhuma regra daqui esconde o ícone de um botão por falta de
    lugar (só o no-clipping.js, no fim, e as abas das Configurações, no celular); até 350 px, o nome encostava na borda: um embaixo do outro, como as
@@ -302,12 +291,8 @@ select.inp { appearance: none; -webkit-appearance: none; padding-right: 42px; ba
   .dialog-footer > .only-ic + .btn + .btn.pri { flex: 1 0 100%; }
 }
 /* os títulos das linhas com campo (IA usada pelo app, Horário, Quem recebe…) com o ícone antes */
-.form-field label:has(> .ic-s), .form-field .lbl:has(> .ic-s), .ctrl > .lbl:has(> .ic-s), label.lbl:has(> .ic-s) { display: flex; align-items: center; gap: 8px; }
-.form-field label > .ic-s, .form-field .lbl > .ic-s, .ctrl > .lbl > .ic-s, label.lbl > .ic-s, .benefit-batch > .lbl > .ic-s, .g-filter-g > .lbl > .ic-s, .ai-chart-b > .lbl > .ic-s { color: var(--accent-text); flex: none; }
-
-/* Sensores no Home Assistant (como no ResolvIA): Criar sensores e, num quadro embaixo, cada sensor numa linha */
-.sub-box.sensor-list { padding: 4px 14px; display: grid; }
-.sensor-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.form-field label:has(> .ic-s), .form-field .lbl:has(> .ic-s), label.lbl:has(> .ic-s) { display: flex; align-items: center; gap: 8px; }
+.form-field label > .ic-s, .form-field .lbl > .ic-s, label.lbl > .ic-s, .benefit-batch > .lbl > .ic-s, .g-filter-g > .lbl > .ic-s, .ai-chart-b > .lbl > .ic-s { color: var(--accent-text); flex: none; }
 
 /* toda seção fecha e abre num toque no cabeçalho, a seta no canto (o aparelho lembra) */
 .card.fold > .more-head, .card.fold > .rot { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }

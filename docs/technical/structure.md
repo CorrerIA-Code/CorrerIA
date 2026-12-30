@@ -46,6 +46,9 @@ Em Python, o `settings.py` tem as constantes e as variáveis de ambiente. As pe�
 Só de um app: `board` (CorrerIA: os quadros), `flyers`, `matching`, `search` e `stores` (EconomIA: os folhetos, o casamento do item com o produto, a
 busca e as lojas) e `chrome/`, ao lado do `app/` (CorrerIA: o Chrome virtual, com o `Dockerfile.amd64`).
 
+Uma classe grande do servidor em Node é montada de partes, um assunto por arquivo, como uma tela (`export const ScoreTools = (Base) => class extends Base { … }`):
+as ferramentas do CorrerIA no ResolvIA e no CronologIA (`ai/tools.js`, com a lista em `ai/definitions.js`) e a casa do CronologIA (`services/home.js`).
+
 Nos apps em Node, um pedido do WebSocket é um método com o nome dele (`"resolvia/versions/list"(id, type, msg)`, com a sessão no `this`), reunidos no
 `ROUTE_LIST` do `routes/session.js`; os endereços HTTP da tela estão no `fromScreen` do `routes/http.js`, depois da barreira de quem abre. O que vai para o
 banco está no `data/tables.js`.

@@ -120,9 +120,7 @@ ul.score-rank .score-pts { min-width: 40px; text-align: right; font: 700 22px/1 
 /* No computador, os cartões de cada aba das Configurações em duas colunas; um só usa a largura toda. No celular, um embaixo do outro. Em linhas de
    dois, como a .round-cols: os dois de uma linha com a altura do maior; um fechado fica só com o título */
 @media (min-width: 1000px) {
-  .cfg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
   .cfg-grid > .card { margin: 0; }
-  .cfg-grid > .card.folded { align-self: start; }
   .cfg-grid.mosaic-one > *, .now-grid.mosaic-one > * { grid-column: 1 / -1; }  /* Também um gráfico sozinho entre dois cartões do Relatório */
   /* O Uso da IA na largura toda; dentro, o histórico à esquerda e os Últimos pedidos à direita, com o vão de 18 px das colunas */
   .cfg-grid > #uso { grid-column: 1 / -1; }
@@ -134,7 +132,6 @@ ul.score-rank .score-pts { min-width: 40px; text-align: right; font: 700 22px/1 
   .cfg-grid .data-actions { grid-template-columns: minmax(0, 280px); }
   .cfg-grid .data-actions.two-cols { grid-template-columns: repeat(2, minmax(0, 280px)); }
   .cfg-grid .data-actions.footer-delete { grid-template-columns: 58px minmax(0, 280px); }
-  .cfg-grid .export-line .btn { margin-left: auto; max-width: 100%; }
 }
 .now-in { margin: 4px 0 8px; text-align: center; color: var(--muted); font-size: 13px; }
 .now-empty { padding-top: 40px; }

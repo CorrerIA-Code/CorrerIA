@@ -1,5 +1,5 @@
 // A tela aberta (o WebSocket): quem é, o que pode pedir e as rotas de cada pedido.
-import { ingressUrl } from "../services/home.js";
+import { ingressUrl } from "../services/app-address.js";
 import { VERSION } from "../helpers/version.js";
 import { read as lerNovidades } from "../shared/release-notes.js";
 import { opens } from "../shared/access.js";

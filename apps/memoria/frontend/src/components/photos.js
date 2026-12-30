@@ -1,13 +1,11 @@
 // A foto entra na folha onde está o cursor, tirada na hora ou escolhida, e um toque abre em tela cheia. No texto fica só a marca [Foto <id>]
 // (helpers/links.js); os arquivos ficam no servidor (data/photos.js).
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { newId, plural, prepareImage } from "../helpers/util.js";
 import { spokenOf, photosOf, photoMark } from "../../../rootfs/app/helpers/links.js";
 import { putPhotos, takePhoto } from "../../../rootfs/app/helpers/writing.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 /** O lado maior de uma foto guardada: a letra de uma receita à mão se lê, e cada uma fica com uns 500 KB. */
 export const PHOTO_SIDE = 1600;

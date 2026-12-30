@@ -479,7 +479,7 @@ Em **Rotinas › Remédios**, no fim da lista, **Levar para o médico** monta um
 - **Em uso**: cada remédio com a dose, os horários, a repetição, as observações e, quando o CronologIA viu começar, desde quando.
 - **Doses tomadas**: quantas das previstas foram marcadas no período. A que ninguém marcou conta como não tomada.
 - **Parou no período**: o que a pessoa tomava e não toma mais. Se a dose mudou, a de antes aparece aqui.
-- **Período**: 30 dias, 2, 3 ou 4 meses, ou **Outro**, até 4 meses.
+- **Período**: 30 dias, 3 meses, 6 meses, 1 ano ou **Outro**. As doses contam desde quando o CronologIA guarda as marcas, e a janela diz o dia.
 - **Receitas**: as dos **Anexos** dos remédios, cada uma no seu arquivo.
 
 A folha só sai quando alguém baixa: ela não vai para a IA nem para o CorrerIA. Se um calendário não responder, a janela e a folha dizem qual faltou.
@@ -752,7 +752,7 @@ Um placar para quem faz mais em casa, na aba **Recompensas**. Ligue **Configura�
 
 O período fecha **toda semana** (no dia em que a semana começa), **a cada 15 dias**, **todo mês** ou **Outro**: até 365 dias, 52 semanas, 24 meses ou 2 anos. O resultado vai para o **Histórico** e, com a opção ligada, para o celular de quem participa. Trocar o período recomeça a contagem no de agora, sem apagar os pontos.
 
-O **Histórico** traz os últimos 10 períodos, com quem venceu, o placar e o prêmio. O presente, à direita, marca o prêmio como entregue; de novo, desfaz. Toque num período para ver o extrato dele.
+O **Histórico** traz os últimos 10 períodos, com quem venceu, o placar e o prêmio. O presente, à direita, marca o prêmio como entregue; de novo, desfaz. Toque num período para ver o extrato dele, que fica guardado para sempre.
 
 ### Extrato
 
@@ -1291,7 +1291,7 @@ Um cartão onde o CronologIA começa diz **Os dados não abriram** e de quando �
 Os compromissos ficam nos próprios calendários (no Home Assistant, no Google, no Outlook…). O que o CronologIA guarda fica num banco SQLite, o `/data/cronologia.db`, que entra no backup do Home Assistant:
 
 - o nome, a cor e a visibilidade de cada calendário, e as preferências, com as pessoas e pets e quem recebe os avisos de cada um;
-- as marcações de **Tomei, Paguei e Feito** dos últimos 120 dias, os avisos já enviados, quanto resta de cada remédio e de quem é a vez nas rotinas de revezar;
+- as marcações de **Tomei, Paguei e Feito** e o extrato dos pontos, sem prazo, os avisos já enviados, quanto resta de cada remédio e de quem é a vez nas rotinas de revezar;
 - o placar (os pontos do último ano, os prêmios e o histórico), os **Apagados**, o histórico dos **Gráficos**, os voos e o Uso da IA.
 
 O histórico das manutenções fica no próprio compromisso. O modo do calendário (mês, semana…) é de cada aparelho. Os anexos (`/data/anexos` e, os dos Apagados, `/data/apagados`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram no backup.

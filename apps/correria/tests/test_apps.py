@@ -2,6 +2,7 @@
 import json
 import os
 import unittest
+import unittest.mock as mock
 
 from tests.base import FakeApp, FakeServer, temp_folder, free_port
 from integrations import apps as A
@@ -288,6 +289,17 @@ class TestTools(unittest.TestCase):
         self.app = FakeApp("CronologIA")
         self.addCleanup(self.app.close)
         self.app.publish(self.share, "cronologia")
+
+    def test_um_modulo_com_mais_de_100_ferramentas(self):
+        """O GerencIA já tem mais de 80: passando de 100, nenhuma some para a IA."""
+        many = [{"nome": f"f{n}", "titulo": f"F {n}", "entrada": {"type": "object", "properties": {}}, "grava": False, "apaga": False} for n in range(A.MAX_TOOLS + 1)]
+        said, app = [], {"app": "gerencia", "nome": "GerencIA", "chave": "x", "ferramentas": "/f", "url": "http://127.0.0.1:9"}
+        apps = A.Apps(temp_folder(), said.append)
+        with mock.patch.object(apps, "_ask_for", return_value={"ferramentas": many[:180]}):
+            self.assertEqual((len(apps._read_tools(app)["ferramentas"]), said), (180, []))
+        with mock.patch.object(apps, "_ask_for", return_value={"ferramentas": many}):
+            apps._read_tools(app)
+        self.assertIn("só as 300 primeiras entraram", said[-1])
 
     def test_so_ferramentas_nao_responde_perguntas(self):
         app = self.a.item_list()[0]

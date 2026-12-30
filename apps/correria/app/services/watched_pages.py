@@ -36,7 +36,7 @@ class WatchedPages(KeptList):
         return {**watch_rules.new_page("", "", "", "", 24, ""), **page} if str(page.get("link")).startswith(("http://", "https://")) else None
 
     def _saved_choices(self, d):
-        return {**super()._saved_choices(d), "recebe": [x for x in d.get("recebe") or [] if isinstance(x, str)][:30]}
+        return {**super()._saved_choices(d), "recebe": [x for x in d.get("recebe") or [] if isinstance(x, str)]}
 
     def change(self, on=None, receivers=None):
         self._choose(**({"ligado": on} if isinstance(on, bool) else {}), **({"recebe": receivers} if receivers is not None else {}))
@@ -54,7 +54,7 @@ class WatchedPages(KeptList):
         if every not in watch_rules.EVERY:
             raise ValueError("Escolha uma vez por dia ou de 6 em 6 horas.")
         look = " ".join(str(look or "").split())[:watch_rules.MAX_LOOK]
-        self._room_for(address, look)
+        self._data_without(address, look)
         name = " ".join(str(name or "").split())[:watch_rules.MAX_NAME]
         today = datetime.fromtimestamp(self.now()).date().isoformat()
         page = watch_rules.new_page("p" + secrets.token_hex(4), address, name, look, watch_rules.EVERY[every], today)
@@ -63,18 +63,16 @@ class WatchedPages(KeptList):
         else:
             self._first_time(page)
         with self.lock:
-            d = self._room_for(address, look)
+            d = self._data_without(address, look)
             d["paginas"].append(page)
             self._write(d)
         return page
 
-    def _room_for(self, address, look):
+    def _data_without(self, address, look):
         d = self._data()
         here = [p for p in d["paginas"] if not p["apagada"]]
         if any(p["link"] == address and p["olhar"] == look for p in here):
             raise ValueError("Essa página já está na lista.")
-        if len(here) >= watch_rules.MAX_PAGES:
-            raise ValueError(f"São até {watch_rules.MAX_PAGES} páginas de cada vez. Apague uma para pôr outra.")
         return d
 
     def _first_time(self, page):

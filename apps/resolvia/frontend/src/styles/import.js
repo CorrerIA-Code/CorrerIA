@@ -14,13 +14,6 @@ export const importStyles = css`
     font-weight: 500;
     color: var(--rv-late-ink);
   }
-  .ai-box .i {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    margin-top: 1px;
-    color: var(--rv-warn, #b45309);
-  }
   /* Parado, o texto no cinza do app (legível) e só o ícone apagado */
   .panel.paused .row:not(.switch-row) :is(.label, .hint),
   .sub-box.paused .row :is(.label, .hint) {
@@ -30,18 +23,8 @@ export const importStyles = css`
   .sub-box.paused .row .tile {
     opacity: 0.55;
   }
-  .imp-error .i {
-    width: 17px;
-    height: 17px;
-    margin-top: 1px;
-    flex: none;
-  }
   .imp-error.soft .i {
     color: var(--rv-accent-ink);
-  }
-  .spin .i {
-    width: 34px;
-    height: 34px;
   }
   .imp-list {
     border: 1px solid var(--rv-line);
@@ -207,10 +190,6 @@ export const importStyles = css`
     height: 36px;
     color: var(--rv-faint);
   }
-  .icon-btn.mini .i {
-    width: 18px;
-    height: 18px;
-  }
   .imp-list .add-row {
     width: 100%;
     justify-content: center;
@@ -257,21 +236,6 @@ export const importStyles = css`
     color: var(--rv-muted);
     white-space: pre-line;
     overflow-wrap: anywhere;
-  }
-  .sheet-head .back {
-    width: 40px;
-    height: 40px;
-    margin-left: -10px;
-    margin-right: -6px;
-    color: var(--rv-text);
-  }
-  .brand {
-    font-family: var(--rv-display);
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--rv-text);
   }
   .brand span {
     color: var(--rv-accent-ink);

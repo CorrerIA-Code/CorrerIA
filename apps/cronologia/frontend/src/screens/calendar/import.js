@@ -7,7 +7,7 @@ import { timeField, dateField } from "../../components/when-picker.js";
 import { inCal, calColor } from "../family/calendar-owners.js";
 import { READ_KINDS, readFields } from "./read-items.js";
 import { plural, clip, cap, fromYmd, startOfDay, addDays, isoLocal, dayLabel, dateShort, REPEATS, rruleLabel, freqOf, failedMsg, noResponse } from "../../helpers/util.js";
-import { icon } from "../../core/keys.js";
+import { icon } from "../../helpers/icon.js";
 import { SpeakBase } from "../../shared/speak.js";
 
 export const ImportScreen = (Base) => class extends SpeakBase(Base) {

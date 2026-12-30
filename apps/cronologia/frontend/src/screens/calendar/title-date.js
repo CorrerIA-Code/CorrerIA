@@ -1,13 +1,11 @@
 // A data escrita no nome, no Adicionar. «Dentista sexta às 10h» já marca o dia e a hora: o trecho fica pintado no campo, embaixo aparece o que o app
 // entendeu, e o nome salvo vai sem ele. Um toque desfaz. Vale no Evento, na Tarefa e na Conta a pagar, que têm um dia só; numa rotina, «sexta» é o
 // nome ou a repetição. O achar da data (date-in-name.js) é o arquivo igual do ResolvIA.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { findDate, markedBackground, scrollBackground } from "../../shared/date-in-name.js";
 import { dayLabel, fromYmd, ymd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 // os campos que a data do nome muda em cada janela, e o nome do campo de data dela
 const DIALOGS = {

@@ -1,7 +1,4 @@
 /* A Lista. */
-.tag-eyebrow{font-weight:600;font-size:14px;opacity:.85}
-.tag-value{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-stretch:70%;font-weight:800;font-size:clamp(2.7rem,11vw,4.4rem);line-height:.95;letter-spacing:.005em}
-.tag-sub{font-size:14px;opacity:.88;max-width:42ch}
 .opps{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
 .opps-h{padding:18px 18px 8px}  /* 18 px dos lados e em cima, como os outros cartões */
 .opp{display:grid;grid-template-columns:40px minmax(0,1fr) auto 14px;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 18px;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
@@ -23,7 +20,7 @@
 .opp.neutro .opp-val strong{color:var(--ink)}
 .opp-val small{font-size:12px;color:var(--muted);white-space:nowrap}
 .opp-arrow{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:640px){.tag{padding-left:80px;min-height:140px}.tag::before{left:66px}.tag-hole{left:24px}.tag-wrap::before{left:37px}.tag-wrap{transform-origin:38px -34px}}
+@media (max-width:640px){.tag{padding-left:80px;min-height:140px}.tag::before{left:66px}}
 
 /* minha lista */
 .wish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
@@ -68,7 +65,6 @@
 /* O erro da busca de um item, só no card dele; e o «parecido» (a loja escreve o item de outro jeito) */
 .i-wait.i-error,.i-error{color:var(--deal)}
 .i-error{grid-column:1/-1;margin:6px 0 0;font-size:13px}
-.i-similar{grid-column:1/-1;margin:2px 0 6px;font-size:13px;color:var(--muted)}
 .i-aside{grid-column:1/-1;margin:4px 0 0}
 .i-aside-why{font-style:italic}
 .i-watched{flex:none;font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}  /* O dia do preço que não veio na última busca */
@@ -195,7 +191,6 @@ a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
    escolhas numa barra só, do mesmo tamanho; cada grupo com o ícone, o nome e quantos */
 /* a linha igual nos apps: 40 px, o ícone de 18 px na cor do app, o nome em 15 px, peso 500, na cor do texto; fechado, o escolhido em
    cinza; a seta no fim */
-.grouping{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .grouping[hidden]{display:none}
 /* O Filtros e o Agrupar por (aqui só há o Agrupar por) num cartão só, o .upper-list, com o fundo, a borda e os cantos do .panel; o respiro de dentro
    é o do .panel (18 px; 15 px até 640 px), contado até o ícone da linha de 40 px; o que abre (as escolhas) fica dentro, com o mesmo respiro embaixo */
@@ -207,14 +202,10 @@ a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
    ao de cima do ícone; dos lados, o respiro do .panel (13 + 2 px). O cartão tem 18 px dos lados também no celular (16 + 2 px); os 4 px de cima e de
    baixo ficam, e o Filtros fechado continua com 50 px */
 @media (max-width:640px){.upper-list{padding:4px 16px}}
-.grouping.is-closed{gap:0}
 .grouping-l{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 2px;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .grouping-l svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .grouping-l::after,:is(.i-detail,.source-detail,.inactive) > summary::after,.opener-actions::after{content:"";flex:none;width:18px;height:18px;margin-left:auto;background:var(--muted);transition:transform .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/18px no-repeat}
 .grouping.is-closed > .grouping-l::after,:is(.i-detail,.source-detail,.inactive):not([open]) > summary::after,.opener-actions[aria-expanded="false"]::after{transform:rotate(-90deg)}
-.grouping-l .grouping-val{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted);font-weight:500}
-.grouping-l > span:not(.grouping-val){flex:none}  /* Em 320 px, o nome partia em duas linhas; quem encolhe é o escolhido */
-.seg.grouping-seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));width:100%}
 .seg.grouping-seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0 6px}
 .seg.grouping-seg button{min-height:var(--height)}
 .seg.grouping-seg button span{min-width:0;white-space:normal;text-align:center;line-height:1.15}

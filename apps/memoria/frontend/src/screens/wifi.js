@@ -1,14 +1,12 @@
 // O ⋯ da folha › Wi-Fi da visita. A folha ganha o cartão com o QR Code da rede, o Mostrar a senha e o Imprimir (um PDF, do servidor). O nome e a
 // senha ficam fora da folha (data.wifi, pelo id dela; o porquê está no services/wifi.js), então nada que lê o texto alcança a senha.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { downloadAtTop } from "../shared/report-screen.js";
 import { enterKey } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { MARGIN, bands } from "../../../rootfs/app/reports/qr.js";
 import { MAX_NETWORK, MAX_PASSWORD, wifiError, wifiQr, qrText } from "../../../rootfs/app/services/wifi.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 export const VISIT_WIFI = "Wi-Fi da visita";
 /** O que as confirmações de apagar dizem a mais: a senha não vai para Dados › Apagados. */

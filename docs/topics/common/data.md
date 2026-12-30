@@ -194,14 +194,14 @@ O Começar do zero funciona também com o arquivo estragado: o antigo fica numa 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
 
 ###### Só: CorrerIA
-As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.db`. As configurações ficam em `/data/config.json`. Tudo entra no backup do Home Assistant.
+As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.db`. Quando ele passa de 10 MB, a cópia de 10 em 10 minutos sai sem as conversas e as últimas mensagens, e voltar a ela deixa as duas como estão. O backup, o Exportar e a cópia de antes de apagar conversas levam tudo. As configurações ficam em `/data/config.json`. Tudo entra no backup do Home Assistant.
 ###### Só: ResolvIA
 As tarefas continuam nas listas do Home Assistant. O que o {{nome}} guarda fica num banco SQLite, o `/data/resolvia.db`, que entra no backup do Home Assistant: o nome, a cor e o ícone de cada lista, as configurações, as repetições, o que o {{nome}} guarda de cada tarefa (os pontos, os cômodos, os equipamentos, quem faz e desde quando ela está na lista), os Apagados, o histórico dos Gráficos e o Uso da IA. Os anexos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
 ###### Só: CronologIA
 Os compromissos ficam nos próprios calendários (no Home Assistant, no Google, no Outlook…). O que o {{nome}} guarda fica num banco SQLite, o `/data/cronologia.db`, que entra no backup do Home Assistant:
 
 - o nome, a cor e a visibilidade de cada calendário, e as preferências, com as pessoas e pets e quem recebe os avisos de cada um;
-- as marcações de **Tomei, Paguei e Feito** dos últimos 120 dias, os avisos já enviados, quanto resta de cada remédio e de quem é a vez nas rotinas de revezar;
+- as marcações de **Tomei, Paguei e Feito** e o extrato dos pontos, sem prazo, os avisos já enviados, quanto resta de cada remédio e de quem é a vez nas rotinas de revezar;
 - o placar (os pontos do último ano, os prêmios e o histórico), os **Apagados**, o histórico dos **Gráficos**, os voos e o Uso da IA.
 
 O histórico das manutenções fica no próprio compromisso. O modo do calendário (mês, semana…) é de cada aparelho. Os anexos (`/data/anexos` e, os dos Apagados, `/data/apagados`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram no backup.

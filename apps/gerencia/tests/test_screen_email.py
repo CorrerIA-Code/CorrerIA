@@ -535,7 +535,7 @@ class TestSender(EmailScreen):
         self.assertEqual(self.text('#sheets [data-a="ia-salvar"]'), "Adicionar 2 · −R$ 820")
 
     def test_pagamento_da_fatura_igual_ao_servidor(self):
-        from services import calc
+        from services import calc, statement_payment
         cases = [{"tipo": "receita", "descricao": "Pagamento online", "cartao": True}, {"tipo": "receita", "descricao": "PAGTO DEBITO AUTOMATICO", "cartao": False},
                  {"tipo": "receita", "descricao": "Pagamento recebido de Beto", "cartao": False}, {"tipo": "receita", "descricao": "Débito automático da fatura", "cartao": True},
                  {"tipo": "despesa", "descricao": "Pagamento online", "cartao": True}, {"tipo": "receita", "descricao": "Estorno", "pagamento_fatura": True},
@@ -543,7 +543,7 @@ class TestSender(EmailScreen):
         self.open_with([])
         for card in (False, True):
             with self.subTest(cartao=card):
-                self.assertEqual(self.js("a[0].map(x => T.isStatementPayment(x, a[1]))", [cases, card]), [calc.is_statement_payment(x, card) for x in cases])
+                self.assertEqual(self.js("a[0].map(x => T.isStatementPayment(x, a[1]))", [cases, card]), [statement_payment.is_statement_payment(x, card) for x in cases])
         rows = [entry("Mercado Bom", 10), entry("Farmácia", 5), {"tipo": "receita", "descricao": "Pagamento online", "valor": 99, "cartao": False}]
         self.assertEqual(self.js("T.withoutStatementPayments(a).map(x => x.descricao)", rows), [x["descricao"] for x in calc.without_statement_payments(rows)])
         self.assertEqual([x["descricao"] for x in calc.without_statement_payments(rows)], ["Mercado Bom", "Farmácia"])

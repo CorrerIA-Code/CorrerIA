@@ -13,10 +13,10 @@ Pergunte, peça uma mudança ou mande uma foto ou um PDF. Embaixo de cada respos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversas.webp" width="260" alt="As conversas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversas-ajustes.webp" width="260" alt="O cartão Conversas"></p>
 
-As conversas são de quem está usando a tela. **Nova conversa** começa outra. **Conversas** abre a lista, com a mais recente primeiro; a lixeira apaga, com **Desfazer**, e **Apagar todas** pergunta antes. Na conversa, arrastar o dedo para o lado passa para as outras. Ficam as últimas 30, cada uma com as últimas 40 mensagens.
+As conversas são de quem está usando a tela. **Nova conversa** começa outra. **Conversas** abre a lista, com a mais recente primeiro; a lixeira apaga, com **Desfazer**, e **Apagar todas** pergunta antes. Na conversa, arrastar o dedo para o lado passa para as outras. A lista e a conversa abrem com o mais recente: o resto da lista vem quando você chega ao fim dela, e **Ver as anteriores**, no alto da conversa, traz as mensagens de antes.
 
 - Um número em vermelho diz quantas respostas você não leu: o Resumo do dia ou uma que chegou com você em outra tela.
-- Em **Configurações › Opções › Conversas**, escolha por quanto tempo sem uso uma conversa fica: **7**, **30** (de início) ou **90 dias**, **Sempre** ou **Outro**, de 1 a 3650 dias. Vale também para as mensagens do WhatsApp e do Telegram guardadas aqui.
+- Em **Configurações › Opções › Conversas**, escolha por quanto tempo sem uso uma conversa fica: **7**, **30** (de início) ou **90 dias**, **Sempre** ou **Outro**, de 1 a 3650 dias. Vale também para as mensagens do WhatsApp e do Telegram guardadas aqui e para as **Últimas mensagens**. Antes de apagar todas, o CorrerIA guarda uma cópia em **Configurações › Dados › Versões anteriores**.
 
 ### A casa
 

@@ -4,7 +4,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { Tools, ToolError } from "../rootfs/app/ai/tools.js";
+import { ToolError } from "../rootfs/app/ai/tool-values.js";
+import { Tools } from "../rootfs/app/ai/tools.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { Recurring } from "../rootfs/app/services/recurring.js";
 import { Scoreboard } from "../rootfs/app/integrations/scoreboard.js";

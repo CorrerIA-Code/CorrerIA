@@ -40,7 +40,7 @@ class Focus(unittest.TestCase):
         css = read("styles.css")
         self.assertIn(":focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }", css)
         self.assertIn('html:not([data-focus="teclado"]) :focus-visible,\nhtml:not([data-focus="teclado"]) :has(> input:focus-visible) { outline: none !important; }', css)
-        self.assertIn(".line:focus-visible, .side-link:focus-visible, .menu-row:focus-visible, .line-heading > .heading:focus-visible { outline-offset: -2px; }", css)
+        self.assertIn(".line:focus-visible, .side-link:focus-visible, .line-heading > .heading:focus-visible { outline-offset: -2px; }", css)
         self.assertIn('html[data-focus="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', read("select-sheet.js"))
 
 

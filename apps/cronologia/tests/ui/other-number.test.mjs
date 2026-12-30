@@ -55,7 +55,7 @@ describe("o Outro: o número e a unidade", () => {
     assert.equal(didOpen, 1);
     const pick = render(otherButton({ on: false, dito: "10 dias", abre() {} })).html;
     assert.match(pick, /^<button type="button" class="pick " aria-pressed="false" data-valor=""/, "solto, sem o valor");
-    assert.match(pick, /<svg class="i"[\s\S]*<span>Outro<\/span>/);
+    assert.match(pick, /<svg class="i "[\s\S]*<span>Outro<\/span>/);
     assert.match(render(otherButton({ on: true, abre() {} })).html, /class="pick on" aria-pressed="true" data-valor=""/, "marcado, com o número pela metade");
   });
 

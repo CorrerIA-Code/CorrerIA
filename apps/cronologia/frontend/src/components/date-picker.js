@@ -11,16 +11,14 @@
  * bid: the id of the Outra data button, which keeps the date in data-value (the tests read it there).
  * It draws in the light DOM of the screen that has it, so the .chip-row, .pick and calendarStyles of the screen apply.
  */
-import { LitElement, html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { LitElement, html, nothing } from "../../vendor/lit-all.min.js";
 import { renderCalendar, quickPicks, monthOf } from "../shared/calendar.js";
 import { ymd, cap, dayLabel, fromYmd } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 
 /** The date chosen in Outra data, as in the rest of the app: "Quinta, 24 de dez". */
 export const otherLabel = (v, now = new Date()) => cap(dayLabel(fromYmd(v), now, { long: false }));
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
 // O ícone de cada atalho, o mesmo do Prazo do ResolvIA (quickIc)
 export const quickIc = (label) => ({ Hoje: "sun", "Amanhã": "sunrise", Ontem: "undo-2" })[label] || "calendar-days";

@@ -10,7 +10,7 @@ from collections import deque
 import context
 import settings
 from ai import answer
-from data import tables
+from data import message_log, tables
 from helpers import messengers
 from integrations import home_assistant, telegram, telegram_account
 from services import config, incoming, messages, round_steps, topic_follow
@@ -225,7 +225,7 @@ INBOX = Inbox()
 
 
 # ---- a tela
-def on_screen(c, log):
+def on_screen(c, log_size):
     """O cartão do Telegram: o fim do token, o bot, o que parou e as pessoas. O número da conta de cada um fica no servidor."""
     data = context.TELEGRAM.read()
     linked, chat = data["people"], tables.address("telegram_chat")
@@ -234,7 +234,7 @@ def on_screen(c, log):
     return {"on": c["telegram_on"], "token": config._end(data["token"]), "botfather": f"{chat}/BotFather", "problem": INBOX.problem,
             "bot": {"name": data["bot"].get("name"), "username": data["bot"].get("username"), "url": f"{chat}/{data['bot'].get('username')}"} if data["token"] else None,
             "people": [{"id": who, "name": name, "account": linked.get(who, {}).get("name") or "", "gone": who not in dict(house)} for who, name in house + gone],
-            "messages": [r for r in log if messages.channel_for(r) == "telegram"][:30]}
+            "messages": message_log.latest("telegram", log_size)}
 
 
 def answer_screen(path, body):

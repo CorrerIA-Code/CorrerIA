@@ -426,12 +426,6 @@ export const chartsStyles = css`
     min-width: 0;
     text-decoration: none;
   }
-  @media (min-width: 1000px) {
-    .rep-tools > .btn {
-      justify-self: end;
-      width: 280px;
-    }
-  }
   /* o cabeçalho dos apps: a faixa na cor do app, o ícone, Cronolog**IA** · o que é, o título, o período, a contagem e quando */
   .rep-header {
     display: flex;

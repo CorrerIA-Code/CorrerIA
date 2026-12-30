@@ -2,15 +2,13 @@
 // dia (o número grande e o dia da semana) e, ao lado, o olá e o que ainda falta hoje; sem nada, o carimbo EM DIA; embaixo, as folhas dos próximos
 // dias. No computador, ao lado dela, o cartão Resumo (o _renderHomeFacts do ResolvIA): uma linha por assunto, que leva ao cartão dele; os dois ficam
 // no alto da grade dos cartões (nowQueue). Na Tela cheia, nada disso. Mixed into <cronologia-app>.
-import { html, nothing, unsafeSVG, css } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing, css } from "../../../vendor/lit-all.min.js";
 import { greeting, plural, ymd, hm, startOfDay, fromYmd, dayLabel, MONTHS, WEEKDAYS, cap } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { formatMoney } from "../../../../rootfs/app/services/kinds.js";
 import { routineLate } from "../routines/labels.js";
 import { upcoming } from "../../../../rootfs/app/shared/holidays.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 
 /** Até 2 nomes, «e mais N» depois. */
 export const names = (itemList) => (itemList.length > 2 ? `${itemList.slice(0, 2).join(", ")} e mais ${itemList.length - 2}` : itemList.join(", "));
@@ -388,10 +386,6 @@ export const nowSummaryStyles = css`
       width: 32px;
       height: 32px;
       border-radius: 9px;
-    }
-    .fact-row .sec-ic .i {
-      width: 18px;
-      height: 18px;
     }
     .fact-row .fact-value {
       margin: 0;

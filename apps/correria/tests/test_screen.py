@@ -15,7 +15,7 @@ import unittest.mock as mock
 
 from playwright.sync_api import sync_playwright
 
-from tests.base import import_server, FakeApp, FakeGoal, FakeServer, ANA, delete_folder, remove, wait_board, without_comments
+from tests.base import import_server, put_screen_chats, FakeApp, FakeGoal, FakeServer, ANA, delete_folder, remove, wait_board, without_comments
 S = import_server()
 from integrations import apps  # noqa: E402
 
@@ -68,7 +68,7 @@ class Screen(unittest.TestCase):
         cls.addClassCleanup(cls.nav.close)
 
     def setUp(self):
-        for file in (S.CONFIG_FILE, S.CONVERSATIONS_FILE, S.MCP_FILE, S.USAGE.file, S.CENTRAL.file, S.COSTS.file, S.MODELS.file):  # A central e o custo
+        for file in (S.CONFIG_FILE, S.CONVERSATIONS_FILE, S.SCREEN_CHATS_FILE, S.LOG_FILE, S.MCP_FILE, S.USAGE.file, S.CENTRAL.file, S.COSTS.file, S.MODELS.file):  # A central e o custo
             remove(file)  # o servidor de um teste anterior ainda pode tê-lo aberto (WinError 32)
         S.AUT.requests.clear()
         S.AUT.codes.clear()
@@ -2259,11 +2259,11 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         """O campo no alto das Conversas procura no nome e dentro das mensagens, e mostra o trecho achado."""
         self.publish_app()
         at = S.now_iso()  # de hoje: a conversa parada há 30 dias sai sozinha
-        S._change_screen("_", lambda t: t.update({"atual": None, "lista": [
+        put_screen_chats("_", [
             {"id": "c1", "titulo": "Quanto gastei no mercado?", "criada": at, "atualizada": at,
              "mensagens": [{"papel": "eu", "texto": "Quanto gastei no mercado?"}, {"papel": "ia", "texto": "Foram R$ 812,40 neste mês."}]},
             {"id": "c2", "titulo": "Tarefas da semana", "criada": at, "atualizada": at,
-             "mensagens": [{"papel": "eu", "texto": "Tarefas da semana"}, {"papel": "ia", "texto": "Trocar o filtro da geladeira e lavar o carro."}]}]}))
+             "mensagens": [{"papel": "eu", "texto": "Tarefas da semana"}, {"papel": "ia", "texto": "Trocar o filtro da geladeira e lavar o carro."}]}])
         self.pg = self.nav.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark")
         self.pg.set_default_timeout(8000)
         self.addCleanup(self.pg.close)
@@ -3291,7 +3291,7 @@ parent.postMessage({painel: 'pronto'}, location.origin);
             self.assertEqual(self.question(), awaited)
         self.swipe(160)
         self.assertEqual(self.question(), "O que vence esta semana?", "dedo para a direita: a mais nova")
-        self.assertEqual(S.conversations_screen("_")[1]["aberta"], True, "fica aberta, como pela lista")
+        self.assertEqual(S.conversations_screen("_")["conversas"][1]["aberta"], True, "fica aberta, como pela lista")
         self.assertEqual(self.pg.evaluate("history.state"), None, "o Voltar do celular não passa pelas conversas")
         # o que não troca: começar na borda (o Voltar do celular), no campo, um arraste mais para baixo que para o lado, pouco
         self.swipe(-150, x=380)

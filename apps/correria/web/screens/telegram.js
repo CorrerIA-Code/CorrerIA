@@ -9,7 +9,7 @@ import { manages } from "../shared/home-assistant.js";
 import { asText, html, live, chunks, travar, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { confirms } from "./settings-data.js";
-import { msgList } from "./settings-mcp.js";
+import { logTotal, msgList } from "./settings-mcp.js";
 import { typed } from "./settings-messages.js";
 
 const TOKEN = 'f-telegram-token', FORGET = 'telegram-forget';
@@ -43,7 +43,7 @@ function codePart(T, C) {
       <div class="data-actions two-cols"><button class="btn out" data-a="telegram-close">${ic('x', 'ic-s')}Cancelar</button><a class="btn pri" href="${C.url}" target="_blank" rel="noopener noreferrer">${ic('external-link', 'ic-s')}Abrir o bot</a></div>`;
 }
 
-function peoplePart(T) {
+function peoplePart(e, T) {
   const isManager = manages(), C = waiting(T), log = T.messages;
   const row = p => html`<div class="connection"><span class="av">${(p.name || '?').slice(0, 1).toUpperCase()}</span>
         <div class="connection-t"><b>${p.name}</b>${p.gone ? html`<span class="departed">Não está mais na casa.</span>` : html`<span>${p.account ? `${asText(p.account)} no Telegram` : 'Não conversa'}</span>`}</div>
@@ -51,7 +51,7 @@ function peoplePart(T) {
     : html`<button class="btn small out" data-a="telegram-link" data-v="${p.id}" aria-label="Ligar ${p.name}" ?disabled=${!!C && C.person === p.id}>${ic('link', 'ic-s')}Ligar</button>`}</div>`;
   return html`<div class="lbl">${ic('users', 'ic-s')}Quem conversa</div>${chunks(T.people.map(row)) || html`<p class="empty-text">Nenhuma pessoa cadastrada na casa.</p>`}
       ${C && isManager ? codePart(T, C) : ''}
-      <details class="usage-last was-read" data-v="telegram" ?open=${live(!!((S.leuAberto || {}).telegram))}><summary>${ic('chev', 'ic-s')}${ic('inbox', 'ic-s')}Últimas mensagens (${log.length})</summary>${msgList(log, 'Nenhuma mensagem.', 'telegram')}</details>`;
+      <details class="usage-last was-read" data-v="telegram" ?open=${live(!!((S.leuAberto || {}).telegram))}><summary>${ic('chev', 'ic-s')}${ic('inbox', 'ic-s')}Últimas mensagens (${logTotal(e, 'telegram', log)})</summary>${msgList(log, 'Nenhuma mensagem.', 'telegram')}</details>`;
 }
 
 export function telegramCard(e) {
@@ -61,7 +61,7 @@ export function telegramCard(e) {
   return html`<section class="card" id="telegram">${hdr('send', 'Telegram')}
       <div class="line-sw"><div>${rowTitle('send', name)}<span>As pessoas da casa conversam com os módulos por um bot no Telegram.</span></div>
         <button class="sw${T.on ? ' on' : ''}" data-a="telegram-toggle" role="switch" aria-checked="${!!T.on}" aria-label="${name}"></button></div>
-      ${T.on ? html`<div class="sub-op"><div class="sub-box">${status}${audio}${ownerOnly(tokenPart(T))}${T.bot ? peoplePart(T) : ''}</div></div>` : ''}</section>`;
+      ${T.on ? html`<div class="sub-op"><div class="sub-box">${status}${audio}${ownerOnly(tokenPart(T))}${T.bot ? peoplePart(e, T) : ''}</div></div>` : ''}</section>`;
 }
 
 async function saveToken(el) {

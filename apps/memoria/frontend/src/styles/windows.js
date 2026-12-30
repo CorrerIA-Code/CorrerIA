@@ -77,47 +77,11 @@ export const windowsStyles = css`
     padding: 0 18px;
     transition: transform 0.12s;
   }
-  /* PADROES.md: a ação principal em verde, as escolhas na cor do app */
-  .btn.primary {
-    background: var(--action, #1a7f37);
-    color: #fff;
-    font-weight: 600;
-  }
   /* o Abrir tudo e o Fechar tudo da janela no cabeçalho, antes do X; numa tela estreita, só o ícone */
   .sheet-head > .fold-all-button.dt-header {
     position: relative;
     flex: none;
     margin-left: auto;
-  }
-  /* PADROES.md: o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
-  .btn.new-button {
-    background: var(--new, #c83c0a);
-    border-color: transparent;
-    color: #fff;
-    font-weight: 600;
-  }
-  .btn > .i {
-    width: 18px;
-    height: 18px;
-    flex: none;
-  }
-  .btn.outline {
-    border: 1.5px solid var(--rv-line-strong);
-  }
-  a.btn.outline {
-    color: var(--rv-text); /* O que abre outro app é um link: na cor dos outros botões */
-  }
-  /* PADROES.md: Apagar sempre em vermelho, o contorno e o texto */
-  .btn.danger {
-    flex: none;
-    color: var(--rv-late);
-    border: 1.5px solid color-mix(in srgb, var(--rv-late) 55%, transparent);
-  }
-  /* PADROES.md: botões lado a lado têm o mesmo tamanho; na confirmação, metade para cada um */
-  .confirm-text + .sheet-actions > .btn {
-    flex: 1 1 0;
-    min-width: 0;
-    padding-inline: 10px; /* em 320 px, mais lugar para o nome */
   }
   .menu-row {
     display: flex;
@@ -146,49 +110,6 @@ export const windowsStyles = css`
     font-weight: 400;
     font-size: 14px;
   }
-  .imp-ic .i {
-    width: 21px;
-    height: 21px;
-  }
-  .imp-tx b {
-    font-size: 16px;
-    font-weight: 600;
-  }
-  .imp-error .i {
-    width: 17px;
-    height: 17px;
-    margin-top: 1px;
-    flex: none;
-  }
-  .imp-error.soft .i {
-    color: var(--rv-accent-ink);
-  }
-  .spin .i {
-    width: 34px;
-    height: 34px;
-  }
-  .icon-btn.mini .i {
-    width: 18px;
-    height: 18px;
-  }
-  .sheet-head .back {
-    width: 40px;
-    height: 40px;
-    margin-left: -10px;
-    margin-right: -6px;
-    color: var(--rv-text);
-  }
-  .brand {
-    font-family: var(--rv-display);
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--rv-text);
-  }
-  .brand span {
-    color: var(--rv-accent-ink);
-  }
   .status {
     display: flex;
     flex-wrap: wrap;
@@ -213,10 +134,6 @@ export const windowsStyles = css`
   .more-row:active {
     opacity: 0.7;
   }
-  .seg.compact .i {
-    width: 16px;
-    height: 16px;
-  }
   .more-tabs {
     position: sticky;
     top: 0;
@@ -234,11 +151,6 @@ export const windowsStyles = css`
     white-space: nowrap;
   }
   /* the icons only where there is room for them */
-  @media (max-width: 600px) {
-    .more-tabs .i {
-      display: none;
-    }
-  }
   /* phones: smaller so the four fit (below ~340 px the bar scrolls sideways) */
   @media (max-width: 440px) {    .more-tabs button {
       font-size: 13px;
@@ -252,13 +164,6 @@ export const windowsStyles = css`
     align-items: center;
     gap: 10px 14px;
     padding: 10px 0;
-  }
-  .opts .ot span {
-    display: block;
-    margin-top: 2px;
-    font-size: 14px;
-    line-height: 1.4;
-    color: var(--rv-muted);
   }
   /* Dados: the buttons of the family (the GerencIA is the model): the width of the card on the phone (250 px from
      1000 px on), the same height, the icon beside the text; Criar backup full, the others with a border, Apagar tudo red */

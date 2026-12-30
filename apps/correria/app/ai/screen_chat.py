@@ -14,14 +14,16 @@ from services import rounds
 from integrations import whatsapp
 from ai import answer, app_tools
 import context
-from data import store
+from data import backup, conversation_store, message_log, store
 from integrations import home_assistant
 from services import config, messages, round_steps, scam_check
 import settings
 from shared.text import fold_keep_spaces
 
-# A Conversa da tela: a mesma ponte do WhatsApp, com a conversa de quem está logado. Ficam guardadas as últimas 40 mensagens.
-MAX_SCREEN = 40
+# A Conversa da tela: a mesma ponte do WhatsApp, com a conversa de quem está logado (data/conversation_store.py). Nada sai sozinho antes do prazo
+# escolhido em Opções; a tela recebe a lista e a conversa aos poucos
+PAGE = 40        # as mensagens que vêm de cada vez, do fim para o começo
+LIST_PAGE = 60   # e as conversas da lista
 MAX_ATTACHMENT = 15 * 1024 * 1024
 
 
@@ -40,17 +42,6 @@ def screen_hello(hdr):
     return (name.split() or [""])[0]
 
 
-MAX_CONVERSATIONS = 30  # as conversas guardadas de cada login (as mais velhas saem)
-
-
-def _title(msgs):
-    """O nome da conversa: a primeira pergunta (a primeira linha, até 60 letras), ou o arquivo mandado."""
-    m = next((x for x in msgs if x.get("papel") == "eu"), None) or {}
-    t = re.sub(r"\s+", " ", str(m.get("texto") or "").split("\n")[0]).strip()
-    t = t or str(m.get("anexo") or "").strip() or "Conversa"
-    return t if len(t) <= 60 else t[:59].rstrip() + "…"
-
-
 def _stale_limit():
     """Antes disso (ISO), a conversa está parada há mais dias que o escolhido; vazio: nunca apaga."""
     days = config.load_config()["apagar_dias"]
@@ -64,111 +55,96 @@ def clear_stale_conversations():
     if not lim:
         return 0
     with settings.LOCK:
-        c = store.read_json(settings.CONVERSATIONS_FILE)
         n = 0
-        screen = c.get("tela") if isinstance(c.get("tela"), dict) else {}
-        for k in list(screen):
-            v = screen[k]
-            if isinstance(v, dict) and isinstance(v.get("lista"), list):
-                stays = [x for x in v["lista"] if not isinstance(x, dict) or str(x.get("atualizada") or "") >= lim]
-                n += len(v["lista"]) - len(stays)
-                v["lista"] = stays
-                if v.get("atual") and not any(isinstance(x, dict) and x.get("id") == v["atual"] for x in stays):
-                    v["atual"] = None
-                if not stays:
-                    del screen[k]
-            elif isinstance(v, list) and not any(isinstance(m, dict) and str(m.get("em") or "") >= lim for m in v):
-                n += 1
-                del screen[k]
-        c["tela"] = screen
+        for key, ids in conversation_store.stale(lim).items():
+            conversation_store.remove(key, ids)
+            n += len(ids)
+        c, left = store.read_json(settings.CONVERSATIONS_FILE), 0
         for folder in ("conversas", "telegram"):
             c[folder] = zap = c.get(folder) if isinstance(c.get(folder), dict) else {}
             for k in list(zap):
                 msgs = zap[k] if isinstance(zap[k], list) else []
                 stays = [m for m in msgs if isinstance(m, dict) and str(m.get("em") or "") >= lim]
-                n += len(msgs) - len(stays)
+                left += len(msgs) - len(stays)
                 if stays:
                     zap[k] = stays
                 else:
                     del zap[k]
-        if n:
+        if left:
             messages._write_conversations(c)
+        n += left + message_log.remove_old(lim)
     if n:
         settings.log(f"Conversas velhas apagadas: {n}.")
     return n
 
 
-def _screen_from(c, key):
-    """As conversas da tela de um login: {"atual": id ou None, "lista": [{id, titulo, criada, atualizada, mensagens}]}. O formato antigo
-    (uma lista de mensagens, uma conversa só) vira a primeira da lista."""
-    v = (c.get("tela") or {}).get(key)
-    if isinstance(v, list):
-        msgs = [m for m in v if isinstance(m, dict)]
-        if not msgs:
-            return {"atual": None, "lista": []}
-        cid = "c0"  # fixo: a migração dá o mesmo id a cada leitura, até gravar
-        at = str(msgs[-1].get("em") or settings.now_iso())
-        return {"atual": cid, "lista": [{"id": cid, "titulo": _title(msgs), "criada": str(msgs[0].get("em") or at), "atualizada": at, "mensagens": msgs}]}
-    if not isinstance(v, dict):
-        return {"atual": None, "lista": []}
-    item_list = [x for x in v.get("lista") or [] if isinstance(x, dict) and x.get("id") and isinstance(x.get("mensagens"), list)]
-    lim = _stale_limit()  # As paradas há mais dias que o escolhido já não aparecem (e saem ao gravar)
-    if lim:
-        item_list = [x for x in item_list if str(x.get("atualizada") or "") >= lim]
-    current = v.get("atual") if any(x["id"] == v.get("atual") for x in item_list) else None
-    return {"atual": current, "lista": item_list}
+def count_stale():
+    """Quantas conversas da tela o prazo de agora apaga."""
+    lim = _stale_limit()
+    return sum(map(len, conversation_store.stale(lim).values())) if lim else 0
 
 
-def _change_screen(key, do_change):
-    """Lê as conversas do login, muda (mudar(t) recebe {"atual", "lista"}) e grava; devolve o que mudar devolveu."""
-    with settings.LOCK:
-        c = store.read_json(settings.CONVERSATIONS_FILE)
-        screen = c.get("tela") if isinstance(c.get("tela"), dict) else {}
-        t = _screen_from(c, key)
-        r = do_change(t)
-        t["lista"] = sorted(t["lista"], key=lambda x: str(x.get("atualizada") or ""), reverse=True)[:MAX_CONVERSATIONS]
-        if t["atual"] and not any(x["id"] == t["atual"] for x in t["lista"]):
-            t["atual"] = None
-        if t["lista"]:
-            screen[key] = t
-        else:
-            screen.pop(key, None)
-        c["tela"] = screen
-        messages._write_conversations(c)
-        return r
-
-
-def conversation_screen(key):
-    """A conversa aberta agora (as mensagens); nova, vazia."""
-    t = _screen_from(store.read_json(settings.CONVERSATIONS_FILE), key)
-    return next((x["mensagens"] for x in t["lista"] if x["id"] == t["atual"]), [])
+def _heads(key):
+    """Os cabeçalhos das conversas do login, a mais recente primeiro. As paradas há mais dias que o escolhido já não aparecem."""
+    return conversation_store.heads(key, _stale_limit())
 
 
 def opened_conversation(key):
-    t = _screen_from(store.read_json(settings.CONVERSATIONS_FILE), key)
-    return t["atual"]
+    cid = conversation_store.opened(key)
+    h = conversation_store.head(key, cid)
+    return cid if h and str(h.get("atualizada") or "") >= _stale_limit() else None
+
+
+def conversation_screen(key, last=PAGE):
+    """As últimas mensagens da conversa aberta agora; nova, nenhuma."""
+    return conversation_store.messages(key, opened_conversation(key), last)
+
+
+def conversation_page(key, seen="", start=0):
+    """A conversa aberta para a tela: {conversa, mensagens: as últimas, anteriores: quantas há antes delas}. seen e start: a conversa que a tela já mostra e
+    a posição da primeira mensagem dela, para quem está lendo as antigas continuar nelas."""
+    cid = opened_conversation(key)
+    if not cid:
+        return {"mensagens": [], "conversa": None, "anteriores": 0}
+    count = conversation_store.head(key, cid)["quantas"]
+    message_list = conversation_store.messages(key, cid, max(PAGE, count - start if cid == seen else 0))
+    return {"mensagens": message_list, "conversa": cid, "anteriores": count - len(message_list)}
+
+
+def earlier_messages(key, cid, until):
+    """As mensagens de antes das que a tela já tem: until é quantas faltavam."""
+    if not conversation_store.head(key, cid):
+        raise ValueError(GONE)
+    message_list = conversation_store.messages(key, cid, PAGE, max(0, until))
+    return {"mensagens": message_list, "anteriores": max(0, until - len(message_list))}
 
 
 # A mensagem da IA entra na conversa com a marca `nova` (o _append_screen), que sai quando a tela da pessoa diz que a mostrou (o read_conversation).
 # As de antes desta versão não têm a marca: contam como lidas
-def unread(key, c=None):
+def unread(key):
     """{o id da conversa: quantas mensagens a pessoa não leu}, só as conversas que têm alguma."""
-    item_list = _screen_from(store.read_json(settings.CONVERSATIONS_FILE) if c is None else c, key)["lista"]
-    return {x["id"]: n for x in item_list for n in [sum(1 for m in x["mensagens"] if isinstance(m, dict) and m.get("nova"))] if n}
+    return {h["id"]: len(h["novas"]) for h in _heads(key) if h.get("novas")}
 
 
 def read_conversation(key, cid, which_ones):
     """A tela mostrou estas mensagens da conversa (`quais`: a marca de cada uma); a que chegou depois continua não lida."""
     which_ones = {q for q in which_ones if isinstance(q, str)} if isinstance(which_ones, list) else set()
-
-    def do_change(t):
-        for x in t["lista"]:
-            for m in x["mensagens"] if x["id"] == cid else []:
-                if isinstance(m, dict) and m.get("nova") in which_ones:
-                    m.pop("nova")
-    if which_ones and cid in unread(key):  # sem nada novo nela, o arquivo não é gravado à toa
-        _change_screen(key, do_change)
+    if which_ones:
+        with settings.LOCK:
+            conversation_store.mark_read(key, cid, which_ones)
     return {"nao_lidas": unread(key)}
+
+
+# Cada letra sem acento acha as que têm: a peneira do banco, antes de dobrar o texto todo
+_ACCENTED = {}
+for _letter in map(chr, (*range(0xC0, 0x250), *range(0x1E00, 0x1F00))):
+    if len(_plain := fold_keep_spaces(_letter)) == 1:
+        _ACCENTED[_plain] = _ACCENTED.get(_plain, "") + _letter
+
+
+def _word_sieve(word):
+    """A expressão que acha a palavra (já sem acento nem maiúscula) no texto como foi escrito, também com o negrito do WhatsApp no meio."""
+    return re.compile(r"[*_`\u0300-\u036f]*".join(f"[{re.escape(ch)}{_ACCENTED.get(ch, '')}]" for ch in word), re.I)
 
 
 def _excerpt(text, q, before=40, after=80):
@@ -196,43 +172,40 @@ def _excerpt(text, q, before=40, after=80):
     return ("…" if a else "") + t[a:b].strip() + ("…" if b < len(t) else "")
 
 
-def conversations_screen(key, search=""):
-    """A lista para a tela: [{id, titulo, atualizada, mensagens: quantas, aberta}], a mais recente primeiro. Com a busca, só as conversas com o texto
-    no nome ou numa mensagem, sem acento nem maiúscula e com as palavras em qualquer ordem, e o `trecho` da mensagem achada (a mais recente)."""
-    t = _screen_from(store.read_json(settings.CONVERSATIONS_FILE), key)
-    item_list = sorted(t["lista"], key=lambda x: str(x.get("atualizada") or ""), reverse=True)
+def conversations_screen(key, search="", how_many=LIST_PAGE):
+    """A lista para a tela: {conversas: [{id, titulo, atualizada, mensagens: quantas, aberta}], total}, a mais recente primeiro. Com a busca, só as conversas com
+    o texto no nome ou numa mensagem, sem acento nem maiúscula e com as palavras em qualquer ordem, e o `trecho` da mensagem achada (a mais recente); no lugar
+    do total, mais: há outras depois destas."""
+    item_list, current, how_many = _heads(key), opened_conversation(key), max(LIST_PAGE, how_many)
     q = fold_keep_spaces(" ".join(str(search or "").split()))[:80]
-    exit_ = []
-    for x in item_list:
-        item = {"id": x["id"], "titulo": x.get("titulo") or "Conversa", "atualizada": x.get("atualizada"), "mensagens": len(x["mensagens"]),
-                "aberta": x["id"] == t["atual"]}
-        if q:
-            excerpt = next((tr for m in reversed(x["mensagens"]) if isinstance(m, dict) for tr in [_excerpt(m.get("texto"), q)] if tr), "")
-            name = fold_keep_spaces(item["titulo"])
-            if not excerpt and not all(p in name for p in q.split()):
-                continue
-            if excerpt:
-                item["trecho"] = excerpt
-        exit_.append(item)
-    return exit_
+    if not q:
+        return {"conversas": [_list_item(h, current) for h in item_list[:how_many]], "total": len(item_list)}
+    out, sieves = [], [_word_sieve(p) for p in q.split()]
+    for h, (_, found) in zip(item_list, conversation_store.texts(key, [h["id"] for h in item_list])):
+        item, name = _list_item(h, current), fold_keep_spaces(h.get("titulo") or "Conversa")
+        texts = (t for t in reversed(found) if isinstance(t, str) and all(s.search(t) for s in sieves))
+        excerpt = next((tr for t in texts for tr in [_excerpt(t, q)] if tr), "")
+        if not excerpt and not all(p in name for p in q.split()):
+            continue
+        if len(out) == how_many:
+            return {"conversas": out, "mais": True}
+        out.append({**item, **({"trecho": excerpt} if excerpt else {})})
+    return {"conversas": out, "mais": False}
+
+
+def _list_item(h, current):
+    return {"id": h["id"], "titulo": h.get("titulo") or "Conversa", "atualizada": h.get("atualizada"), "mensagens": h.get("quantas") or 0, "aberta": h["id"] == current}
 
 
 def _write_screen(key, item_list):
-    """Grava as mensagens da conversa aberta (a primeira mensagem de uma conversa nova cria a conversa na lista)."""
-    def do_change(t):
-        conv = next((x for x in t["lista"] if x["id"] == t["atual"]), None)
-        if not item_list:
-            if conv:
-                t["lista"].remove(conv)
-            t["atual"] = None
-            return
-        if not conv:
-            conv = {"id": secrets.token_hex(4), "criada": settings.now_iso()}
-            t["lista"].append(conv)
-            t["atual"] = conv["id"]
-        # atualizada com os microssegundos: duas conversas no mesmo segundo ficam na ordem certa
-        conv.update(mensagens=item_list[-MAX_SCREEN:], titulo=conv.get("titulo") or _title(item_list), atualizada=datetime.now().isoformat(timespec="microseconds"))
-    _change_screen(key, do_change)
+    """Troca as mensagens da conversa aberta por estas (sem nenhuma, a conversa sai)."""
+    with settings.LOCK:
+        cid = opened_conversation(key)
+        h = conversation_store.head(key, cid)
+        if cid:
+            conversation_store.remove(key, [cid])
+        if item_list:
+            conversation_store.add(key, {**(h or conversation_store.new_head(conversation_store.title_of(item_list))), "quantas": 0, "novas": []}, item_list, opens=True)
 
 
 _OPEN_ONE = object()  # _append_screen: a conversa aberta na hora de gravar
@@ -241,87 +214,89 @@ _OPEN_ONE = object()  # _append_screen: a conversa aberta na hora de gravar
 def _append_screen(key, cid, new_list):
     """As mensagens novas vão para o fim da conversa `cid` (a que estava aberta quando a pessoa mandou; `_OPEN_ONE`: a aberta agora), lida de
     novo sob a TRAVA: a pessoa pode trocar de conversa enquanto a IA pensa, por até 150 s. Sem `cid`, cria uma, que vira a aberta só se a
-    pessoa não abriu outra; a apagada no meio fica apagada. Devolve (o id, as mensagens), ou (None, novas) se ela foi apagada. A da IA
-    entra como não lida."""
+    pessoa não abriu outra; a apagada no meio fica apagada. Devolve {conversa, mensagens: as últimas, anteriores: quantas há antes}; a apagada, sem o id e só
+    com as novas. A da IA entra como não lida."""
     new_list = [{**m, "nova": secrets.token_hex(4)} if m.get("papel") == "ia" else m for m in new_list]
-
-    def do_change(t):
-        target = t["atual"] if cid is _OPEN_ONE else cid
-        conv = next((x for x in t["lista"] if x["id"] == target), None) if target else None
-        if target and not conv:
-            return None, list(new_list)
-        if not conv:
-            conv = {"id": secrets.token_hex(4), "criada": settings.now_iso(), "mensagens": []}
-            t["lista"].append(conv)
-            if not t["atual"]:
-                t["atual"] = conv["id"]
-        item_list = [m for m in conv.get("mensagens") or [] if isinstance(m, dict)] + list(new_list)
-        conv.update(mensagens=item_list[-MAX_SCREEN:], titulo=conv.get("titulo") or _title(item_list), atualizada=datetime.now().isoformat(timespec="microseconds"))
-        return conv["id"], item_list
-    return _change_screen(key, do_change)
+    with settings.LOCK:
+        current = opened_conversation(key)
+        target = current if cid is _OPEN_ONE else cid
+        h = conversation_store.head(key, target)
+        if target and not h:
+            return {"conversa": None, "mensagens": new_list, "anteriores": 0}
+        h = conversation_store.add(key, h or conversation_store.new_head(conversation_store.title_of(new_list)), new_list, opens=not target and not current)
+        message_list = conversation_store.messages(key, h["id"], PAGE)
+        return {"conversa": h["id"], "mensagens": message_list, "anteriores": h["quantas"] - len(message_list)}
 
 
-def new_conversation(key):
+GONE = "Essa conversa não existe mais."
+
+
+def _screen_now(key, how_many=LIST_PAGE):
+    """A conversa aberta e a lista, para a tela trocar as duas."""
+    return {**conversation_page(key), **conversations_screen(key, how_many=how_many)}
+
+
+def new_conversation(key, how_many=LIST_PAGE):
     """Nova conversa: a aberta fica na lista; a próxima mensagem começa outra. A mudança esperando o "sim" sai."""
-    _change_screen(key, lambda t: t.update(atual=None))
+    with settings.LOCK:
+        conversation_store.open_one(key, None)
     answer.store_pending("tela:" + key, None)
-    return {"mensagens": [], "conversa": None, "conversas": conversations_screen(key)}
+    return _screen_now(key, how_many)
 
 
-def open_conversation(key, cid):
-    def do_change(t):
-        if not any(x["id"] == cid for x in t["lista"]):
-            raise ValueError("Essa conversa não existe mais.")
-        t["atual"] = cid
-    _change_screen(key, do_change)
+def open_conversation(key, cid, step=0, how_many=LIST_PAGE):
+    """Abre a conversa cid. step: em vez dela, a vizinha na lista (1, a mais velha seguinte; -1, a mais nova); sem vizinha, {"fim": True}. A nova, sem id, vem
+    antes de todas."""
+    with settings.LOCK:
+        ids = [h["id"] for h in _heads(key)]
+        if step:
+            where = (ids.index(cid) if cid in ids else -1) + step
+            if not 0 <= where < len(ids):
+                return {"fim": True}
+            cid = ids[where]
+        if cid not in ids:
+            raise ValueError(GONE)
+        conversation_store.open_one(key, cid)
     answer.store_pending("tela:" + key, None)
-    return {"mensagens": conversation_screen(key), "conversa": cid, "conversas": conversations_screen(key)}
+    return _screen_now(key, how_many)
 
 
 _DELETED_ONES_F = {}  # {login: (quando, a conversa, se era a aberta)}: a última apagada, para o Desfazer do aviso
 UNDO_DELETE = 120  # os segundos que ela espera
 
 
-def delete_conversation(key, cid):
-    def do_change(t):
-        opened, conv = t["atual"] == cid, next((x for x in t["lista"] if x["id"] == cid), None)
-        t["lista"] = [x for x in t["lista"] if x["id"] != cid]
-        if opened:
-            t["atual"] = None
-        if conv:
-            _DELETED_ONES_F[key] = (time.time(), conv, opened)
-        return opened
-    if _change_screen(key, do_change):
+def delete_conversation(key, cid, how_many=LIST_PAGE):
+    with settings.LOCK:
+        h, opened = conversation_store.head(key, cid), opened_conversation(key) == cid
+        if h:
+            _DELETED_ONES_F[key] = (time.time(), {**h, "mensagens": conversation_store.messages(key, cid)}, opened)
+            conversation_store.remove(key, [cid])
+    if h and opened:
         answer.store_pending("tela:" + key, None)
         round_steps.leave_round(key)  # a ronda é da conversa em que começou: apagar outra não acaba com ela
-    return {"mensagens": conversation_screen(key), "conversa": opened_conversation(key), "conversas": conversations_screen(key)}
+    return _screen_now(key, how_many)
 
 
-def undo_delete(key, cid):
+def undo_delete(key, cid, how_many=LIST_PAGE):
     """O Desfazer do aviso: a conversa apagada há pouco volta para a lista e, se era a aberta e nenhuma outra abriu
     depois, para a tela."""
     when, conv, opened = _DELETED_ONES_F.get(key) or (0, {}, False)
     if conv.get("id") != cid or time.time() - when > UNDO_DELETE:
-        raise ValueError("Essa conversa não existe mais.")
-
-    def do_change(t):
-        if not any(x["id"] == cid for x in t["lista"]):
-            t["lista"].append(conv)
-        if opened and not t["atual"]:
-            t["atual"] = cid
-    _change_screen(key, do_change)
+        raise ValueError(GONE)
+    with settings.LOCK:
+        if not conversation_store.head(key, cid):
+            conversation_store.put(key, [conv], cid if opened and not opened_conversation(key) else None)
     _DELETED_ONES_F.pop(key, None)
-    return {"mensagens": conversation_screen(key), "conversa": opened_conversation(key), "conversas": conversations_screen(key)}
+    return _screen_now(key, how_many)
 
 
 def delete_all(key):
-    """Todas as conversas da tela desta pessoa saem; a próxima mensagem começa outra."""
-    def do_change(t):
-        t["lista"] = []
-        t["atual"] = None
-    _change_screen(key, do_change)
+    """Todas as conversas da tela desta pessoa saem, com uma versão guardada antes; a próxima mensagem começa outra."""
+    backup.version_before("conversas")
+    with settings.LOCK:
+        conversation_store.remove_all(key)
     answer.store_pending("tela:" + key, None)
-    return {"mensagens": [], "conversa": None, "conversas": conversations_screen(key)}
+    return _screen_now(key)
 
 
 def last_apps(item_list):
@@ -343,13 +318,12 @@ SCREEN_ONCE = only_once.Once()
 
 def talk_once(body, person, key):
     return SCREEN_ONCE.make(("conversa", key), body.get("pedido"), lambda: talk(body, person, key),
-                              lambda: {"mensagens": conversation_screen(key)[-MAX_SCREEN:], "conversa": opened_conversation(key)})
+                              lambda: conversation_page(key))
 
 
 def round_one_time(body, person, key):
     return SCREEN_ONCE.make(("ronda", key), body.get("pedido"), lambda: round_steps.round_step(body, person, key),
-                              lambda: {"mensagens": conversation_screen(key)[-MAX_SCREEN:], "conversa": opened_conversation(key),
-                                       "ronda": round_steps.rounds_state(key)})
+                              lambda: {**conversation_page(key), "ronda": round_steps.rounds_state(key)})
 
 
 def talk(body, person, key):
@@ -385,14 +359,14 @@ def _talk(body, person, key):
         raise ValueError("Escreva uma mensagem.")
     cid = opened_conversation(key)  # a resposta vai para esta conversa, mesmo que a pessoa abra outra no meio
     item_list = conversation_screen(key)
-    if store.did_not_open(settings.CONVERSATIONS_FILE):  # Sem onde guardar a resposta, nem pergunta à IA
+    if store.did_not_open(settings.CONVERSATIONS_FILE) or store.did_not_open(settings.SCREEN_CHATS_FILE):  # Sem onde guardar a resposta, nem pergunta à IA
         raise backups.DataError(store.DID_NOT_OPEN_TXT)
     change_info = str(body.get("mudanca") or "")[:20]  # O código da mudança que está na tela da pessoa
     if change_info and (app_tools.YES_RE.match(text) or app_tools.NO_RE.match(text)):
         now = answer.pending_id("tela:" + key)
         last = next((m for m in reversed(item_list) if not m.get("gov")), {})  # Um e-mail que chegou depois não conta
         if now != change_info and (now or last.get("mudanca") != change_info):
-            return {"mensagens": item_list, "conversa": cid, "aviso": answer.SWAPPED if now else answer.NO_WAIT}
+            return {**conversation_page(key), "aviso": answer.SWAPPED if now else answer.NO_WAIT}
     hist = [{"papel": m.get("papel"), "texto": _ai_text(m),
              **({"anexo": m["anexo"]} if m.get("anexo") and m.get("texto") else {}),
              **({"app": m["app"]} if m.get("papel") == "ia" and m.get("app") else {}),
@@ -539,5 +513,4 @@ def _talk(body, person, key):
         if other_items:
             answer.store_photo("tela:" + key, has_read)
             resp["outros"] = other_items
-    cid, item_list = _append_screen(key, cid, [me, resp])
-    return {"mensagens": item_list[-MAX_SCREEN:], "conversa": cid}
+    return _append_screen(key, cid, [me, resp])

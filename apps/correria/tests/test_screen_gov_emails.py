@@ -7,6 +7,7 @@ import unittest
 import urllib.parse
 import unittest.mock as mock
 
+from tests import base as T
 from tests.fake_google import CID, DISABLED_ONE, READ_GMAIL, SECRET, error
 from tests.screen_ruler import Ruler
 from tests.test_screen_google_account import FromScreen as Da169
@@ -32,7 +33,7 @@ class FromScreen(Da169):
             p = mock.patch.object(S, k, v)
             p.start()
             self.addCleanup(p.stop)
-        self.addCleanup(S._change_screen, "u-ana", lambda t: t.update(atual=None, lista=[]))
+        self.addCleanup(T.put_screen_chats, "u-ana")
 
     def open_(self, before=None, **kw):
         """Com o login de Ana, como o Home Assistant manda."""
@@ -494,7 +495,7 @@ class InConversation(FromScreen):
     def test_o_toque_no_aviso_do_celular(self):
         """Dentro do Home Assistant, com o app já aberto: cada aviso abre a conversa dos e-mails, da tela em que a pessoa estiver."""
         self.the_three()
-        cid = next(iter(x["id"] for x in S._screen_from(S.read_json(S.CONVERSATIONS_FILE), "u-ana")["lista"] if x.get("gov")))
+        cid = next(iter(x["id"] for x in T.screen_chats("u-ana")["lista"] if x.get("gov")))
         home = '<!doctype html><meta charset="utf-8"><body style="margin:0"><iframe id="ha" src="/" style="width:390px;height:844px;border:0"></iframe>'
         self.pg.route("**/casa-de-teste", lambda r: r.fulfill(body=home, content_type="text/html"))
         self.pg.goto(self.url + "casa-de-teste")
@@ -527,9 +528,10 @@ class InConversation(FromScreen):
         self.the_apps(S)
         self.with_emails()
         self.arrives("m1")
-        cid = S._screen_from(S.read_json(S.CONVERSATIONS_FILE), "u-ana")["lista"][0]["id"]
+        cid = T.screen_chats("u-ana")["lista"][0]["id"]
         request = {"papel": "ia", "texto": "Vou apagar a lista. Posso?", "em": "2026-12-25T15:00:00-03:00", "confirmar": True}
-        S._change_screen("u-ana", lambda t: (t.update(atual=cid), t["lista"][0]["mensagens"].append(request)))
+        S.open_one("u-ana", cid)
+        S.add("u-ana", S.head("u-ana", cid), [request])
         self.arrives("m2", DUE_DATE)
         self.open_()
         self.pg.wait_for_selector('.ch-msg[data-gov="m2"]')

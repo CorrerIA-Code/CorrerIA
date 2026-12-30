@@ -1,13 +1,11 @@
 // O último botão da fileira, com o lápis, e a linha que ele abre logo abaixo, com o número e a unidade em botões. O campo fechado diz o escolhido (o
 // data-valor, do field-value.js), nunca «Outro».
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { numberOnly, addDays, dateShort, fromYmd, ymd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { periodLabel } from "../../../../rootfs/app/services/score.js";
 import { datePickField } from "../../components/date-picker.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const yes = (x) => (x ? "true" : "false");
 
 /** As unidades: uma e várias. */

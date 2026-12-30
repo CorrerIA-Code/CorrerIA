@@ -4,6 +4,7 @@ import { WAS_MISSING, againNewsBadge, readNew, renderNewOnes, reenable, noScroll
 import { googleLine } from "../components/quota.js";
 import { render } from "../core/render.js";
 import { S, NO_NETWORK, fell, ok } from "../core/state.js";
+import { openPart } from "../screens/chat-pages.js";
 import { govItems } from "../screens/gov-emails.js";
 import { bottomNotices } from "../screens/settings.js";
 import { draw, html } from "../shared/lit.js";
@@ -12,13 +13,13 @@ import { toast } from "../shared/toast.js";
 
 export const askFor = (route, op = { cache: 'no-store' }) => fetch('api/' + route, op).catch(() => { throw fell(NO_NETWORK); }).then(ok);
 export const api = {
-  get: () => askFor('estado'),
+  get: () => askFor('estado' + (S.mensagens ? '?registro=' + S.mensagens : '')),  // as últimas mensagens que a pessoa pediu com o Ver mais
   post: (route, body) => askFor(route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }),
-  conversa: () => askFor('conversa'),
+  conversa: () => askFor('conversa' + openPart()),
   rondas: () => askFor('rondas'),
   relatorio: qs => askFor('relatorio' + (qs ? '?' + qs : '')),
   ano: qs => askFor('ano?' + qs),
-  conversas: () => askFor('conversas'),
+  conversas: ({ quantas } = {}) => askFor('conversas' + (quantas ? '?quantas=' + quantas : '')),
 };
 
 // na conversa, só redesenha quando muda o que ela mostra (um pedido para conectar, os apps): assim a lista não pula

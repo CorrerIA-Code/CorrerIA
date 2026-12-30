@@ -2,8 +2,9 @@
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { SEARCH_NOTHING, hasAll } from "../shared/search.js";
 import { colorVars, fold, plural, greeting, taskOrItem } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { VERSION, WIDE_DIALOGS } from "../core/labels.js";
-import { icon, IN_MORE, SHORT_SIDE, store } from "../core/keys.js";
+import { IN_MORE, SHORT_SIDE, store } from "../core/keys.js";
 import { ShellBase } from "../shared/shell.js";
 
 // O título de cada tela com o ícone (o da aba de baixo ou o da linha do Mais), como as seções

@@ -4,7 +4,8 @@ import { hasAll } from "../shared/search.js";
 import { stripMark } from "./points.js";
 import { DUE_GROUPS } from "./suggest.js";
 import { colorVars, fold, plural, whoseGroups, dueInfo, isDone, countOf } from "../helpers/util.js";
-import { icon, store, INCLUDE_KEY, GROUP_CLOSED_KEY } from "../core/keys.js";
+import { icon } from "../helpers/icon.js";
+import { store, INCLUDE_KEY, GROUP_CLOSED_KEY } from "../core/keys.js";
 
 const GROUP_KEY = "resolvia-buscar-agrupar"; // Buscar › Agrupar por (lista ou comodo), kept on the device
 

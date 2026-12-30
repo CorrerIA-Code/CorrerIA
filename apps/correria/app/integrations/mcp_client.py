@@ -24,7 +24,6 @@ from integrations import mcp_protocol as P
 from shared import internet
 from shared.text import fold_keep_spaces
 
-HOW_MANY = 10             # MCPs
 MAX_TOOLS = 200    # de cada um
 MAX_BYTES = 4 * 1024 * 1024
 MAX_DESCRIPTION, MAX_FIELD = 500, 200
@@ -136,7 +135,7 @@ def clean(v):
         if name:
             out.append({"id": x["id"], "nome": name, "url": url, "token": str(x.get("token") or "")[:4000], "assunto": re.sub(r"\s+", " ", str(x.get("assunto") or "")).strip()[:200],
                         "todos": x.get("todos") is True, "fora": _names(x.get("fora")), "direto": _names(x.get("direto"))})
-    return out[:HOW_MANY]
+    return out
 
 
 def build(body, item_list):
@@ -144,8 +143,6 @@ def build(body, item_list):
     before = next((x for x in item_list if x["id"] == body.get("id")), None)
     if body.get("id") and not before:
         raise ValueError("Esse MCP não está mais na lista.")
-    if not before and len(item_list) >= HOW_MANY:
-        raise ValueError(f"São até {HOW_MANY} MCPs. Apague um para pôr outro.")
     name = re.sub(r"\s+", " ", str(body.get("nome") or "")).strip()[:40]
     if not name:
         raise ValueError("Escreva o nome do MCP.")

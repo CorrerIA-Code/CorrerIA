@@ -1,14 +1,12 @@
 // A Etiqueta de encostar no Opções da rotina e do remédio: Ler agora, encostar o celular na etiqueta, e daí em diante cada toque marca Feito em nome
 // de quem encostou (integrations/touch-tags.js). No Editar ela vale na hora, como os Anexos; no Adicionar, vai junto ao salvar. Quem lê é o aplicativo
 // do Android (tagReader) ou, fora dele, o do Home Assistant.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { READ_MS, tagKey, tagOfThe } from "../../../../rootfs/app/services/touch-tag.js";
 import "../../shared/tag-reader.js"; // os passos do Ler agora no aplicativo do Android (o mesmo arquivo no InventarIA)
 import { failedMsg } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 export const TagMixin = (Base) =>
   class extends Base {

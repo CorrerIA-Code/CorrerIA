@@ -13,6 +13,7 @@ import { YT, speakButton2, fullScreen, mainAction } from "../screens/full-screen
 import { pickHour } from "../screens/followed-topics.js";
 import { whenSays } from "../screens/rounds.js";
 import { ytWide, ytIsLink, ytGo } from "../screens/youtube.js";
+import { inList, showConversation, showList } from "../screens/chat-pages.js";
 import { CAM } from "../shared/camera.js";
 import { dragScreens } from "../shared/swipe.js";
 import { toast } from "../shared/toast.js";
@@ -256,14 +257,14 @@ function swipe(d, end) {  // a conversa entra do lado para onde o dedo foi; no f
 async function switchConversation(d) {
   const c = S.ch;
   if (c.enviando || c.trocando || !c.msgs) return;
+  if (!c.conversa && d < 0) { swipe(d, true); return; }  // a nova vem antes de todas
   c.trocando = true;
   try {
-    if (c.lista === undefined) c.lista = (await api.conversas()).conversas || [];
-    const L = c.lista, i = L.findIndex(x => x.id === c.conversa), j = i + d;  // i = -1: a conversa nova, antes de todas
-    if (j < 0 || j >= L.length) { swipe(d, true); return; }
-    const r = await api.post('conversa/abrir', { id: L[j].id }); S.ch.ronda = null; S.ch.rondas = null;
+    const r = await api.post('conversa/abrir', { id: c.conversa || '', passo: d, ...inList() });  // o servidor sabe a vizinha, também a que a lista não mostrou
+    if (r.fim) { swipe(d, true); return; }
+    S.ch.ronda = null; S.ch.rondas = null;
     if (S.tela) return;
-    Object.assign(c, { msgs: r.mensagens || [], conversa: r.conversa || null, lista: r.conversas || L });
+    showConversation(r); showList(r);
     render();
     swipe(d);
   } catch (err) {

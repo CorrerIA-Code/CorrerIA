@@ -47,7 +47,7 @@ Em **Rotinas › Remédios**, no fim da lista, **Levar para o médico** monta um
 - **Em uso**: cada remédio com a dose, os horários, a repetição, as observações e, quando o CronologIA viu começar, desde quando.
 - **Doses tomadas**: quantas das previstas foram marcadas no período. A que ninguém marcou conta como não tomada.
 - **Parou no período**: o que a pessoa tomava e não toma mais. Se a dose mudou, a de antes aparece aqui.
-- **Período**: 30 dias, 2, 3 ou 4 meses, ou **Outro**, até 4 meses.
+- **Período**: 30 dias, 3 meses, 6 meses, 1 ano ou **Outro**. As doses contam desde quando o CronologIA guarda as marcas, e a janela diz o dia.
 - **Receitas**: as dos **Anexos** dos remédios, cada uma no seu arquivo.
 
 A folha só sai quando alguém baixa: ela não vai para a IA nem para o CorrerIA. Se um calendário não responder, a janela e a folha dizem qual faltou.

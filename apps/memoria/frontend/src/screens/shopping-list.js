@@ -1,14 +1,12 @@
 // O ⋯ da folha › Pôr na lista de compras. Os itens da folha (services/ingredients.js), cada um com o círculo e o nome para corrigir, vão para a
 // lista do EconomIA. O que já está nela ou foi comprado há poucos dias vem desmarcado.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { plural } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { again } from "../shared/search.js";
 import { weekItems } from "../../../rootfs/app/services/week-menu.js";
 import { withWhatHas, sheetItems } from "../../../rootfs/app/services/ingredients.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const capitalize = (s) => s && s[0].toUpperCase() + s.slice(1);
 
 export const ShoppingMixin = (Base) =>

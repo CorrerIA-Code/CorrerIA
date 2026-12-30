@@ -1,7 +1,7 @@
 // As ferramentas que o CorrerIA chama neste app.
 import { FAILED_MSG } from "../shared/failure-text.js";
 import { readRaw } from "../shared/voice.js";
-import { INSTRUCTIONS } from "../ai/tools.js";
+import { INSTRUCTIONS } from "../ai/definitions.js";
 import { VERSION } from "../helpers/version.js";
 import { log, sendJson } from "../shared/http.js";
 import { say } from "../services/context.js";

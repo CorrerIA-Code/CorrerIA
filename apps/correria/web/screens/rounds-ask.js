@@ -10,6 +10,7 @@ import { S, lateral } from "../core/state.js";
 import { hdr, foldAllB } from "../core/theme.js";
 import { attrs, asText, html, chunks, svg, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
+import { showConversation } from "./chat-pages.js";
 import { armCollapse } from "./full-screen.js";
 import { screenTop } from "./more.js";
 
@@ -53,8 +54,7 @@ export async function roundStep(body) {
   try {
     const r = await chSend('ronda', { acao: body.acao, ronda: body.ronda, onde: body.onde });
     if (c.troca === swap) {
-      c.msgs = r.mensagens || [];
-      c.conversa = r.conversa || null;
+      showConversation(r);
     }
     c.ronda = (r.ronda && r.ronda.ativa) || null;
     storeRounds(r.ronda);

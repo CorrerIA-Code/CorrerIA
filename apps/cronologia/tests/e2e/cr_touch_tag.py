@@ -110,8 +110,8 @@ async def main():
         await photo("medico")
         await sheet.locator(".pick", has_text="Outro").click(); await A.wait_for_timeout(200)
         field = sheet.locator("input").first
-        await field.fill("40"); await A.wait_for_timeout(200)
-        check(await sheet.locator(".btn.primary").is_disabled(), "40 semanas is past the 4 months")
+        await field.fill("999"); await A.wait_for_timeout(200)
+        check(await sheet.locator(".btn.primary").is_disabled(), "999 semanas is past the 10 years")
         await field.fill("3"); await A.wait_for_timeout(200)
         await photo("medico-outro")
         async with A.expect_download() as d:

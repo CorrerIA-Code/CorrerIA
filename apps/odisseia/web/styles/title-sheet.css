@@ -4,7 +4,6 @@
    campos e a lupa dentro, à esquerda */
 .search { display: flex; align-items: center; gap: 10px; box-sizing: border-box; background: var(--card-2); border: 1.5px solid var(--field-line); border-radius: var(--r-ctl); padding: 0 6px 0 14px; margin-bottom: 14px; min-height: var(--height); }
 .search input { flex: 1; min-width: 0; height: calc(var(--height) - 3px); border: 0; background: none; padding: 0; outline: none; font-size: 16px; color: var(--text); }
-.search:focus-within { border-color: var(--accent); }
 .search .ic { width: 18px; height: 18px; color: var(--muted); }
 .search .clear { flex: none; width: 44px; height: 44px; margin-right: -6px; display: grid; place-items: center; color: var(--muted); border-radius: 50%; }
 .filters .form-field { margin-bottom: 14px; }
@@ -14,10 +13,8 @@
 .page-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: 94vh; max-height: 94dvh; display: flex; flex-direction: column; background: var(--card); border-radius: 24px 24px 0 0; box-shadow: var(--shadow); max-width: 640px; margin: 0 auto; animation: rise .24s cubic-bezier(.2,.8,.2,1); }
 @keyframes rise { from { transform: translateY(100%); } }
 .page-sheet.high { height: 88vh; height: 88dvh; }
-.dialog-header { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding: 14px max(10px, env(safe-area-inset-right, 0px)) 12px max(20px, env(safe-area-inset-left, 0px)); }
 .dialog-header h2 { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; font: 600 22px/1.15 var(--font-d); }
 .dialog-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-text); }
-.dialog-ic .ic { width: 18px; height: 18px; }
 .close { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); flex: none; }
 .close:active { background: var(--card-2); }
 .page-sheet.fixed { animation: none; }
@@ -51,8 +48,6 @@
 @media (min-width: 1000px) { .page-sheet { top: 50%; bottom: auto; left: calc(50% + var(--side-w) / 2); right: auto; width: 600px; transform: translate(-50%, -50%); border-radius: 24px; max-height: 88vh; animation: none; } }
 /* No computador, a janela de adicionar ou de editar (o .is-wide do renderDialogWindow) até 1280 px, sem passar da tela ao lado da barra lateral */
 @media (min-width: 1000px) { .page-sheet.is-wide { width: min(1280px, calc(100vw - var(--side-w) - 48px)); max-width: none; } }
-/* A janela do Falar até 440 px, no meio (o .speak do renderDialogWindow); no celular, como antes. O microfone, os textos e o Pronto cabem; o texto quebra */
-.page-sheet.speak { max-width: 440px; }
 
 /* o título aberto */
 .top-heading { display: flex; gap: 16px; margin-bottom: 18px; }
@@ -70,11 +65,6 @@
 .together-others { margin: 0 0 18px; color: var(--text-2); font-size: 15px; }
 .together-tip { margin: 0 0 10px; }
 .top-heading .gens { display: flex; flex-wrap: wrap; gap: 6px; }
-.stars { display: flex; gap: 4px; }
-.stars button { width: 44px; height: 44px; display: grid; place-items: center; color: var(--line-2); border-radius: 10px; }
-.stars button.on { color: var(--third); }
-.stars button .ic { width: 28px; height: 28px; }
-.stars button.on svg { fill: currentColor; }
 .ep-box { display: grid; gap: 10px; }
 .ep-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 359px) { .ep-sel { grid-template-columns: 1fr; } }  /* Lado a lado, o número da temporada sumia */
@@ -157,12 +147,10 @@
 .search-line > .search { flex: 1; min-width: 0; margin: 0; }
 .sbar > .upper-card { margin-bottom: 0; }
 .filters-h { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 2px; color: var(--text); font: 500 15px/1.2 var(--font); text-align: left; -webkit-tap-highlight-color: transparent; }
-.filters-h > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .filters-h > svg:first-child, .grouping-l > svg:first-child { width: 18px; height: 18px; color: var(--accent-text); }
 .filters-val { color: var(--muted); }
 .sbar .upper-card > :last-child { margin-bottom: 0; }
 .filters-h .arrow { color: var(--muted); transform: rotate(90deg); transition: transform .2s; }
-.filters-h[aria-expanded="false"] .arrow { transform: none; }
 .sfiltros-chips[hidden] { display: none; }
 .sfiltros-chips { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 8px; }
 .fg { display: flex; flex-direction: column; gap: 8px; container-type: inline-size; }

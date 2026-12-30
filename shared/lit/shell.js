@@ -1,8 +1,8 @@
 // A moldura dos três apps em Lit: a marca, a barra lateral que recolhe, os títulos dos cartões e das janelas, os avisos (toast),
 // a confirmação e o Atalho no celular. Cada app põe no components/shell.js dele o que é só dele.
 import { html, nothing } from "../../vendor/lit-all.min.js";
+import { icon } from "../helpers/icon.js";
 import { appIcon } from "../components/app-icon.js";
-import { icon } from "../core/keys.js";
 import { inTime, noticeTime } from "./basics.js";
 import { APP } from "../core/app.js";
 

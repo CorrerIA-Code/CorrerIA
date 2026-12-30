@@ -67,10 +67,10 @@ Pergunte, peça uma mudança ou mande uma foto ou um PDF. Embaixo de cada respos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversas.webp" width="260" alt="As conversas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversas-ajustes.webp" width="260" alt="O cartão Conversas"></p>
 
-As conversas são de quem está usando a tela. **Nova conversa** começa outra. **Conversas** abre a lista, com a mais recente primeiro; a lixeira apaga, com **Desfazer**, e **Apagar todas** pergunta antes. Na conversa, arrastar o dedo para o lado passa para as outras. Ficam as últimas 30, cada uma com as últimas 40 mensagens.
+As conversas são de quem está usando a tela. **Nova conversa** começa outra. **Conversas** abre a lista, com a mais recente primeiro; a lixeira apaga, com **Desfazer**, e **Apagar todas** pergunta antes. Na conversa, arrastar o dedo para o lado passa para as outras. A lista e a conversa abrem com o mais recente: o resto da lista vem quando você chega ao fim dela, e **Ver as anteriores**, no alto da conversa, traz as mensagens de antes.
 
 - Um número em vermelho diz quantas respostas você não leu: o Resumo do dia ou uma que chegou com você em outra tela.
-- Em **Configurações › Opções › Conversas**, escolha por quanto tempo sem uso uma conversa fica: **7**, **30** (de início) ou **90 dias**, **Sempre** ou **Outro**, de 1 a 3650 dias. Vale também para as mensagens do WhatsApp e do Telegram guardadas aqui.
+- Em **Configurações › Opções › Conversas**, escolha por quanto tempo sem uso uma conversa fica: **7**, **30** (de início) ou **90 dias**, **Sempre** ou **Outro**, de 1 a 3650 dias. Vale também para as mensagens do WhatsApp e do Telegram guardadas aqui e para as **Últimas mensagens**. Antes de apagar todas, o CorrerIA guarda uma cópia em **Configurações › Dados › Versões anteriores**.
 
 ### A casa
 
@@ -461,7 +461,7 @@ Mande «oi» do seu WhatsApp para o número do CorrerIA.
 - **Áudio**: o CorrerIA ouve pela fala para texto escolhida no **Falar**. A linha «Áudios do WhatsApp viram texto pelo …» mostra qual. Se não der, a resposta pede para escrever.
 - **Fotos e PDFs**, até 6 juntos, com o pedido na legenda da primeira. Vídeo, figurinha e localização não são entendidos.
 - **Responder pelo WhatsApp** pausa as respostas sem desligar nada. Sem nenhuma IA no Home Assistant, quem responde é o GerencIA, com a IA dele.
-- **Últimas mensagens** mostra o que chegou, o que foi respondido e os erros. O WhatsApp só deixa responder até 24 horas depois da última mensagem da pessoa.
+- **Últimas mensagens** mostra o que chegou, o que foi respondido e os erros, com **Ver mais** no fim. Elas ficam o tempo escolhido em **Configurações › Opções › Conversas**. O WhatsApp só deixa responder até 24 horas depois da última mensagem da pessoa.
 
 ### Custo e privacidade
 
@@ -602,7 +602,7 @@ O contrário do conector: traz para a **Conversa**, o WhatsApp e o Telegram as f
 - Ler é na hora. O que muda espera o **Sim**. **Fazer sem pedir o Sim** libera as ferramentas que você escolher. Abrir, destrancar, apagar, reiniciar e o alarme sempre esperam; se a IA leu algo de fora naquele pedido, tudo espera.
 - De início, só quem administra usa. **Liberar para a casa toda** abre para os outros. As IAs conectadas e o assistente de voz não usam.
 - Não funciona o MCP que só entra com uma conta, sem token, o que roda como um programa no computador, sem endereço, nem um token num endereço de fora sem `https`.
-- São até 10 MCPs, com 200 ferramentas cada.
+- De cada MCP entram até 200 ferramentas.
 
 ### MCP Brasil
 
@@ -677,7 +677,7 @@ O **Resumo do mês** (um por mês) e os **Blocos do MemorIA** que você escolher
 
 Chegam por e-mail o do pedágio eletrônico e os avisos de muitos órgãos. A multa e a Carteira de Trabalho avisam pelos aplicativos da CNH e da Carteira de Trabalho, e não aparecem aqui.
 
-- **De quem**: **Todo endereço .gov.br** já vem marcado. Em **Outro**, escreva um endereço ou só o que vem depois do @. São até 12.
+- **De quem**: **Todo endereço .gov.br** já vem marcado. Em **Outro**, escreva um endereço ou só o que vem depois do @.
 - **Conferir a cada**: **15 min**, **30 min**, **1 hora**, **6 horas**, **1 dia** ou **Outro** (de 1 a 168 horas). **Conferir agora** faz na hora.
 - **Quem recebe**: só quem está marcado. **Testar no meu celular** manda um exemplo.
 - Embaixo de cada mensagem: **Pôr nas contas** (no GerencIA), **Pôr no calendário** (no CronologIA) e **Dispensar**. Nada vai antes do seu **Sim**, e nada é pago sozinho.
@@ -690,7 +690,7 @@ Chegam por e-mail o do pedágio eletrônico e os avisos de muitos órgãos. A mu
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/compromissos-email.webp" width="260" alt="Os Compromissos por e-mail"></p>
 
-Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails da companhia aérea, da clínica ou da loja de ingressos, de quem você escrever, até 12. O celular pergunta «Pôr na agenda?», com o dia, a hora e o local.
+Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails da companhia aérea, da clínica ou da loja de ingressos, de quem você escrever. O celular pergunta «Pôr na agenda?», com o dia, a hora e o local.
 
 - **Sim** cria no CronologIA; **Não** dispensa. O botão vale uma vez, por até 7 dias e nunca depois da hora. A pergunta fica também na conversa **Compromissos por e-mail**.
 - O dia, a hora e o local só valem se estão escritos no e-mail. Sem o dia, nada é perguntado; sem a hora, fica no dia todo. Se há outro dia, como o da volta, a pergunta avisa.
@@ -701,7 +701,7 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/encomendas.webp" width="260" alt="As Encomendas"></p>
 
-Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails das lojas e das transportadoras que você escolher, até 12.
+Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails das lojas e das transportadoras que você escolher.
 
 - **Procurar lojas no meu e-mail** olha só o cabeçalho dos últimos 3 meses. A loja escolhida é lida desde 15 dias antes.
 - **Avisar o que chega hoje**: às 08:00 de início, ou **Não avisar**.
@@ -754,7 +754,7 @@ Para acompanhar uma encomenda, abra **Mais › Encomendas**, toque em **Acompanh
 - **Chegou** marca e oferece guardar no InventarIA. O **X** tira da lista, com o **Desfazer**. A que a transportadora entregou vai para **Chegaram** sozinha depois de 3 dias.
 - O CorrerIA pergunta sozinho 4 vezes por dia, das 7h às 22h, e de hora em hora quando a encomenda sai para entrega. Com muitas encomendas, pergunta menos vezes, para as consultas durarem o mês.
 - Perto do fim das consultas, ele para e guarda as últimas para o **Atualizar agora**. A tela diz até quando.
-- Depois de 30 dias sem notícia, ele para de perguntar por aquela encomenda. São até 40 de cada vez.
+- Depois de 30 dias sem notícia, ele para de perguntar por aquela encomenda. Com muitas encomendas, ele pergunta menos vezes por dia por cada uma, para as consultas do mês durarem. O cartão mostra quantas já foram.
 - **CPF**: algumas transportadoras só respondem com o CPF de quem recebe. O cartão diz quais. Escreva em **CPF de quem recebe**: ele só vai na consulta das encomendas dessas transportadoras.
 - **Avisar no celular**: saiu para entrega, esperando você retirar, tem imposto a pagar, a entrega não deu certo e chegou. Um aviso para cada mudança, nunca de madrugada. O **Quem recebe** é o mesmo das [Encomendas por e-mail](#encomendas-por-e-mail).
 - Com as **Encomendas por e-mail** ligadas, a compra que traz um código dos Correios no e-mail passa a ser acompanhada sozinha, e as duas aparecem como uma só.
@@ -794,7 +794,7 @@ Pela Conversa, mande o link: «avisa quando o preço disto mudar», «me avisa q
 - **O site que só aparece num navegador** precisa do [Leitor de página](#leitor-de-página). Cada leitura dessas conta no limite por dia dele.
 - **O site que não deixa**: o CorrerIA respeita o `robots.txt`, não passa por verificação de robô e não entra em conta. A página que recusa diz isso na lista, e depois de 3 dias ele para de tentar. A que não abre, depois de 15. **Conferir agora** tenta outra vez.
 - **Uma IA conectada**, como o Claude, também pode pedir. A página entra em **Para conferir**, sem ser aberta. Veja se o link é o que você quer e toque em **Vigiar**.
-- São até 30 páginas. Da página fica guardado só o que serve para comparar. A lista vai no Exportar e no backup, e sai no **Começar do zero**.
+- Da página fica guardado só o que serve para comparar. A lista vai no Exportar e no backup, e sai no **Começar do zero**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/newspaper.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Assuntos acompanhados
 
@@ -843,7 +843,7 @@ Pela Conversa, peça: «a cada 15 dias, me conta os mods novos de Half-Life 2»,
 - **Buscar agora** busca na hora. **Pausar** para as buscas e guarda tudo. A lixeira apaga, com o **Desfazer**.
 - **Uma IA conectada**, como o Claude, também pode pedir. O assunto entra em **Para conferir**, e nada é pesquisado até você tocar em **Acompanhar**.
 - O aviso não chega pelo WhatsApp: a Meta só aceita mensagem até 24 horas depois da sua última.
-- São até 30 assuntos. A lista e as novidades vão no Exportar e no backup, e saem no **Começar do zero**. Desligar esconde tudo e não apaga nada.
+- A lista e as novidades vão no Exportar e no backup, e saem no **Começar do zero**. Desligar esconde tudo e não apaga nada.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/sun.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Resumo do dia e da semana
 
@@ -887,7 +887,7 @@ Desligado de início. Avisa quando a pessoa chega e, na hora marcada, se ela ain
 - **Até que horas** e **Dias**: a chegada conta a partir de 4 horas antes, uma vez por dia.
 - **Descansar nos feriados e nas férias** (com o CronologIA).
 - O aviso do atraso diz onde a pessoa está, há quanto tempo o celular está sem notícia e a bateria. Celular sem bateria parece atraso.
-- Quem é acompanhado recebe um aviso quando a chegada é criada ou muda, e a lista aparece para todos. Só quem administra cria e muda. São até 20. A localização chega com alguns minutos de diferença.
+- Quem é acompanhado recebe um aviso quando a chegada é criada ou muda, e a lista aparece para todos. Só quem administra cria e muda. A localização chega com alguns minutos de diferença.
 
 ### Despertador de amanhã
 
@@ -1413,7 +1413,7 @@ Um cartão onde o CorrerIA começa diz **Os dados não abriram** e de quando é 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
 
-As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.db`. As configurações ficam em `/data/config.json`. Tudo entra no backup do Home Assistant.
+As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.db`. Quando ele passa de 10 MB, a cópia de 10 em 10 minutos sai sem as conversas e as últimas mensagens, e voltar a ela deixa as duas como estão. O backup, o Exportar e a cópia de antes de apagar conversas levam tudo. As configurações ficam em `/data/config.json`. Tudo entra no backup do Home Assistant.
 
 - **A cópia do dia**: uma vez por dia, o CorrerIA guarda uma cópia do banco ao lado (`/data/correria-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco de dados**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no CorrerIA.

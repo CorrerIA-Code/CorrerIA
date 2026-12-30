@@ -494,7 +494,8 @@ describe("frontend/src/medinfo-ui: os casos de borda", () => {
 
 describe("Ferramentas do CorrerIA: informacoes_medicas, resumo e cadastros", () => {
   it("expõe informações médicas salvas com filtro por remédio/quem e enriquece resumo e cadastros", async () => {
-    const { Tools, TOOLS } = await import("../rootfs/app/ai/tools.js");
+    const { Tools } = await import("../rootfs/app/ai/tools.js");
+    const { TOOLS } = await import("../rootfs/app/ai/definitions.js");
     assert.ok(TOOLS.some((f) => f.nome === "informacoes_medicas" && !f.grava));
     const dir = tmp();
     const store = new Store(path.join(dir, "dados"), silent);

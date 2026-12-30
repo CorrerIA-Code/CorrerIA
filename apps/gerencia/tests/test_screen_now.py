@@ -14,7 +14,7 @@ assert tests.base
 from tests.screen_base import base, BANKS
 from tests.test_screen_more import MoreScreen, ENTRY_DATA, INVS
 from tests.test_screen_order import _Order
-from services import calc  # noqa: E402
+from services import calc, chosen_cards  # noqa: E402
 
 # a cor que uma variável do CSS dá ao texto, para comparar com a cor de um número
 COLOR = """(a) => { const e = document.createElement('i'); e.style.color = `var(${a[1]})`; document.querySelector('#app').append(e);
@@ -186,7 +186,7 @@ class TestNowOrder(_Order):
         self.assertEqual(self.js("T.NOW_IDS"), list(calc.NOW_CARDS))
         for aj in ({}, {"agora_ordem": ["avisos", "x", "avisos", "fim"], "agora_ocultos": ["caixa", "y"]}, {"agora_ordem": "fim", "agora_ocultos": None}):
             self.assertEqual(self.js("T.chartsToShow({graficos_ordem: a.agora_ordem, graficos_ocultos: a.agora_ocultos}, T.NOW_IDS)", aj),
-                             calc.charts_to_show({"graficos_ordem": aj.get("agora_ordem"), "graficos_ocultos": aj.get("agora_ocultos")}, calc.NOW_CARDS), aj)
+                             chosen_cards.charts_to_show({"graficos_ordem": aj.get("agora_ordem"), "graficos_ocultos": aj.get("agora_ocultos")}, calc.NOW_CARDS), aj)
 
     def test_o_botao_no_fim_do_agora_e_a_janela(self):
         self.now()

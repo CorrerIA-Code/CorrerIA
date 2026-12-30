@@ -2,14 +2,12 @@
 // Agora e a Tela cheia mostram o de hoje, e o Pôr tudo na lista leva os ingredientes da semana ao EconomIA (shopping-list.js). O Repetir uma semana
 // põe nos dias livres o que foi numa semana que já passou. As contas são do
 // services/week-menu.js, iguais no servidor.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { enterKey, fold, ymd } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { withMealPlan, todays, weekItems, MAX_TXT, sheetName, onDay, pastWeeks, week } from "../../../rootfs/app/services/week-menu.js";
 import { freeDay, when, useBefore } from "../../../rootfs/app/integrations/expiring.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 /** Com mais folhas que isto, a escolha do dia tem o Procurar. */
 const SEARCH = 12;
 

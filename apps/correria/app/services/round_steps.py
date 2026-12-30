@@ -134,7 +134,7 @@ def round_editor():
     return {"avancado": m["avancado"], "rondas": rounds.to_editor(ids, is_on), "comodos": home_rooms(inv=inv),
             "catalogo": [dict(c, ligada=all(f in ids for f in (c["precisa"], *c["tambem"])) and is_on(c["so_com"])) for c in rounds.catalog()],
             "leituras": [dict(v, id=k) for k, v in sorted(_readings().items(), key=lambda kv: (kv[1]["nome_app"], kv[1]["titulo"]))] if m["avancado"] else [],
-            "max": {"etapas": rounds.MAX_STAGES, "pergunta": rounds.MAX_QUESTION, "pedido": rounds.MAX_REQUEST, "quando": rounds.MAX_WHEN, "objetivo": rounds.MAX_GOAL}}
+            "max": {"pergunta": rounds.MAX_QUESTION, "pedido": rounds.MAX_REQUEST, "quando": rounds.MAX_WHEN, "objetivo": rounds.MAX_GOAL}}
 
 
 def edit_rounds(c):
@@ -155,8 +155,6 @@ def edit_rounds(c):
             if not rid:  # A resposta do Salvar se perdeu e a pessoa tocou de novo: é a mesma ronda, não outra igual
                 rid = next((k for k, v in m["rondas"].items() if k not in rounds.DEFAULT and v == new_one), "")
             if not rid:
-                if len([k for k in m["rondas"] if k not in rounds.DEFAULT]) >= rounds.MAX_ROUNDS:
-                    raise ValueError(f"Já são {rounds.MAX_ROUNDS} rondas suas. Apague alguma.")
                 rid = rounds.new_id(set(rounds.ROUNDS) | set(m["rondas"]))
             m["rondas"][rid] = new_one
             if rid in rounds.DEFAULT and m["rondas"][rid].get("resumo") == rounds.DEFAULT[rid]["resumo"]:
@@ -174,13 +172,25 @@ def edit_rounds(c):
         finish_rounds()
     return round_editor()
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):(00|30)$")
-MAX_ROUNDS = 500
 ROUNDS_LOCK = threading.Lock()
+_KEPT_ROUNDS = {}  # {o banco como estava: o histórico}: a tela pergunta por ele várias vezes por minuto, e com anos de rondas ler tudo pesa
+
+
+def _kept_history():
+    """Tudo o que está guardado, também das rondas que o módulo não conhece agora."""
+    stamp = store.DATABASE.stamp()
+    if stamp is None or stamp not in _KEPT_ROUNDS:
+        h = store.read_json(settings.ROUNDS_FILE).get("historico")
+        kept = [x for x in h if isinstance(x, dict) and x.get("em")] if isinstance(h, list) else []
+        _KEPT_ROUNDS.clear()
+        if stamp is None or store.did_not_open(settings.ROUNDS_FILE):
+            return kept
+        _KEPT_ROUNDS[stamp] = kept
+    return _KEPT_ROUNDS[stamp]
 
 
 def rounds_history():
-    h = store.read_json(settings.ROUNDS_FILE).get("historico")
-    return [x for x in h if isinstance(x, dict) and x.get("em") and x.get("ronda") in rounds.ROUNDS] if isinstance(h, list) else []
+    return [x for x in _kept_history() if x.get("ronda") in rounds.ROUNDS]
 
 
 def available_rounds(person=None):
@@ -194,11 +204,11 @@ def apps_without_answer():
 
 
 def note_round(rid, where, person, questions):
-    """Uma ronda concluída vai para o histórico (/data/rondas.json, as últimas 500)."""
+    """Uma ronda concluída vai para o histórico."""
     with ROUNDS_LOCK:
-        h = [*rounds_history(), {"ronda": rid, "onde": where, "em": settings.now_iso(), "pessoa": str((person or {}).get("nome") or ""), "perguntas": questions}]
+        h = [*_kept_history(), {"ronda": rid, "onde": where, "em": settings.now_iso(), "pessoa": str((person or {}).get("nome") or ""), "perguntas": questions}]
         notified = store.read_json(settings.ROUNDS_FILE).get("avisado")
-        store.write_file(settings.ROUNDS_FILE, {"historico": h[-MAX_ROUNDS:], **({"avisado": notified} if notified else {})})
+        store.write_file(settings.ROUNDS_FILE, {"historico": h, **({"avisado": notified} if notified else {})})
 
 
 def _days_since(iso, now=None):
@@ -308,9 +318,9 @@ def home_year(which="", money=False):
     return context.YEAR.all_items(n, money, from_here)
 
 
-def report_rounds_data(person, date_range="30d", round_id="", src="", until=""):
+def report_rounds_data(person, date_range="30d", round_id="", src="", until="", how_many=0):
     """Dados do relatório das rondas (histórico, atrasadas, por ronda, por cômodo e por pessoa). de e ate (AAAA-MM-DD):
-    as datas do período «outro»."""
+    as datas do período «outro»; how_many: quantas do histórico vêm, quando a pessoa pediu mais."""
     history_log = rounds_history()
     if store.did_not_open(settings.ROUNDS_FILE):  # Com o arquivo das rondas sem abrir, o relatório sairia de uma casa sem nenhuma feita
         raise backups.DataError(store.DID_NOT_OPEN_TXT)
@@ -319,7 +329,7 @@ def report_rounds_data(person, date_range="30d", round_id="", src="", until=""):
     names = round_names()
     return report.report_data(
         history_log, devs_list, rounds_with_due_date(devs_list), due_dates=c.get("ronda_prazos"), rounds_names=names,
-        date_range=date_range or "30d", round_id=round_id or "", src=src, until=until,
+        date_range=date_range or "30d", round_id=round_id or "", src=src, until=until, how_many=how_many,
     )
 
 
@@ -348,7 +358,7 @@ def round_step(body, person, key):
     r = ACTIVE_ROUNDS.get(key)
     if action == "sair":
         leave_round(key)
-        return {"mensagens": screen_chat.conversation_screen(key)[-screen_chat.MAX_SCREEN:], "conversa": screen_chat.opened_conversation(key), "ronda": rounds_state(key)}
+        return {**screen_chat.conversation_page(key), "ronda": rounds_state(key)}
     if action == "iniciar":
         if not config.enabled_rounds():
             raise ValueError("As rondas estão desligadas: ligue em Mais › Configurações › Opções.")
@@ -372,7 +382,7 @@ def round_step(body, person, key):
         if r["i"] + 1 >= len(r["etapas"]):  # a última etapa: o cômodo fica feito e a ronda espera o próximo
             leave_round(key)
             name = rounds.ROUNDS[r["id"]]["nome"]
-            cid, item_list = screen_chat._append_screen(key, screen_chat._OPEN_ONE, [
+            page = screen_chat._append_screen(key, screen_chat._OPEN_ONE, [
                 {"papel": "eu", "texto": f"{r['onde'] or name} · concluída", "em": settings.now_iso(), "ronda": True},
                 {"papel": "ia", "texto": "Ronda concluída. Quando quiser, escolha o próximo cômodo." if r["onde"] else f"{name} concluída.",
                  "em": settings.now_iso(), "app": "CorrerIA", "app_id": "_ia"}])
@@ -381,7 +391,7 @@ def round_step(body, person, key):
             est = rounds_state(key, person, list_items=True)
             if r["onde"]:
                 est["proximo"] = r["id"]  # a tela abre a escolha do próximo cômodo
-            return {"mensagens": item_list[-screen_chat.MAX_SCREEN:], "conversa": cid, "ronda": est}
+            return {**page, "ronda": est}
         r["i"] += 1
     elif action == "voltar":
         r["i"] = max(0, r["i"] - 1)
@@ -398,9 +408,9 @@ def round_step(body, person, key):
         ia_msg.update(confirmar=True, **screen_chat._change_entry())
     if link:
         ia_msg["abrir"] = link
-    cid, item_list = screen_chat._append_screen(key, cid, [me, ia_msg])
+    page = screen_chat._append_screen(key, cid, [me, ia_msg])
     store_round(key)
-    return {"mensagens": item_list[-screen_chat.MAX_SCREEN:], "conversa": cid, "ronda": rounds_state(key)}
+    return {**page, "ronda": rounds_state(key)}
 
 
 def _round_stage(r, ai_key, hist, person, channel, client):

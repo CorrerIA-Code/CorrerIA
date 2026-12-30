@@ -331,35 +331,6 @@ export const editStyles = css`
   .cats-panel .panel-lead + .row {
     border-top: 0;
   }
-  /* Falar and Conversar: the buttons at the top right of the screens (like the other apps) */
-  .head-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 26px;
-  }
-  .head-row .eyebrow {
-    flex: 1;
-    min-width: 0;
-  }
-  .mic-top {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    margin: -6px -2px -6px 0;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--rv-accent-soft);
-    color: var(--rv-accent-ink);
-  }
-  .mic-top .i {
-    width: 22px;
-    height: 22px;
-  }
-  .mic-top:active {
-    transform: scale(0.94);
-  }
   /* O Adicionar do alto, só no computador (fora da Tela cheia), à direita; com 50 px, como o Adicionar do alto do InventarIA (o Conversar e o Falar
      ficam com 44) */
   /* Os botões do alto juntos (no celular, como se não houvesse a caixa) */
@@ -456,11 +427,6 @@ export const editStyles = css`
   .ai-state.correria-usage {
     margin-top: 12px;
   }
-  .voice-mic .i {
-    position: relative;
-    width: 40px;
-    height: 40px;
-  }
   .voice.on .voice-ring {
     animation: mm-breathe 1.6s ease-in-out infinite;
   }
@@ -468,18 +434,6 @@ export const editStyles = css`
     50% {
       opacity: 0.6;
     }
-  }
-  /* a janela do Falar (o _passoFalar) até 440 px, no meio, também quando é um passo da janela larga de adicionar (lá, sem o .is-wide); no celular,
-     como antes */
-  .sheet.speak {
-    max-width: 440px;
-  }
-  .heard .i {
-    flex: none;
-    width: 17px;
-    height: 17px;
-    margin-top: 2px;
-    color: var(--rv-accent-ink);
   }
   .cam-done {
     justify-self: end;
@@ -495,8 +449,5 @@ export const editStyles = css`
     gap: 8px;
     flex-wrap: wrap;
     margin: 0 0 18px;
-  }
-  :host([dark]) .toast button {
-    color: var(--rv-accent-ink-light);
   }
 `;

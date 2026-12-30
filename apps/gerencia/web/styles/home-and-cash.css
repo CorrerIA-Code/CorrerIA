@@ -1,13 +1,7 @@
 /* O Início e o Caixa. */
 /* ---------- boas-vindas */
-/* num cartão; os botões, um por linha no celular e dois no computador, e o primeiro sozinho na linha quando sobra um. Os de uma tela
-   vazia, numa linha, 280 px cada */
-.intro-acts > .btn { width: 100%; min-width: 0; margin: 0; }
 .intro .rot h2 { margin: 0; font: inherit; }
 .intro .link { margin-top: 10px; }
-@media (min-width: 1000px) {
-  .intro-acts:not(.choice-line) > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
-}
 .empty-text .btns { display: grid; margin-top: 18px; }
 @media (min-width: 600px) {
   .empty-text .btns { grid-template-columns: repeat(auto-fit, 280px); justify-content: center; }
@@ -19,10 +13,8 @@
   padding-block: 8px calc(8px + env(safe-area-inset-bottom, 0px));
   padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px));
 }
-#nav .in { max-width: 600px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; }
 #nav .add { gap: 4px; }
 /* Adicionar só com o + (em todos os apps da família): o botão já se destaca, sem o texto embaixo */
-#nav .add { color: var(--text); align-self: stretch; justify-content: center; }
 #nav .add span.pill svg { width: 24px; height: 24px; }
 
 #toast {
@@ -31,7 +23,6 @@
   background: var(--text); color: var(--bg); padding: 11px 16px; border-radius: 12px; font-size: 15px; font-weight: 500;
   max-width: calc(100vw - 32px); width: max-content; box-shadow: var(--shadow);
 }
-#toast.on { opacity: 1; transform: translate(-50%, 0); }
 #toast.with-action { pointer-events: auto; display: flex; align-items: center; gap: 14px; }
 /* Com uma janela aberta, embaixo ficam os botões dela: o aviso vai para o alto (no computador, embaixo da janela) */
 #sheets:has(> .page-sheet.on) ~ #toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto; }

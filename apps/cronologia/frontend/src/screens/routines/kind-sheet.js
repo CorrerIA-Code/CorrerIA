@@ -7,7 +7,8 @@ import { roomsShown } from "../../components/place-tags.js";
 import { otherLabel } from "../../components/date-picker.js";
 import { renderCalendar, monthOf } from "../../shared/calendar.js";
 import { plural, cap, ymd, hm, fromYmd, startOfDay, addDays, dayDiff, dayLabel, dateShort } from "../../helpers/util.js";
-import { icon, KIND_UI, EXIT_UI, leaveName, partLeft } from "./labels.js";
+import { icon } from "../../helpers/icon.js";
+import { KIND_UI, EXIT_UI, leaveName, partLeft } from "./labels.js";
 
 export const KindSheet = (Base) =>
   class extends Base {

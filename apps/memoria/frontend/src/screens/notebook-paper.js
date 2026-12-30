@@ -6,8 +6,9 @@ import { colorVars, plural, clip, enterKey } from "../helpers/util.js";
 import { hasLinks } from "../../../rootfs/app/helpers/links.js";
 import { hasFormat } from "../../../rootfs/app/helpers/format.js";
 import { hasChecks } from "../../../rootfs/app/helpers/writing.js";
+import { icon } from "../helpers/icon.js";
 import { currentAt, openNow, nextAfter, ahead, minutesOf, fmtMin, periodAt, periodTimes } from "../../../rootfs/app/services/schedule.js";
-import { LEFT_ROWS, icon, BEGIN_TXT, BEGIN, periodOf } from "../core/keys.js";
+import { LEFT_ROWS, BEGIN_TXT, BEGIN, periodOf } from "../core/keys.js";
 
 const TURN_MS = 600;
 const NOW_CARDS = 4; // Os cartões da linha do alto do Agora (o de agora e os três seguintes; eram três)

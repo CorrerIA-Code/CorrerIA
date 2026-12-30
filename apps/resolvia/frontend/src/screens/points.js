@@ -2,15 +2,13 @@
 // Mais › Configurações › Integrações; each task's points are set in its sheet; completing a task
 // here gives them to whoever did it (asks when this user isn't in the scoreboard).
 // Mixed into <resolvia-panel>.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { plural, clip, numberOnly, colorById, colorVars, didNotSave, failedMsg, withWhy } from "../helpers/util.js";
 import { colorOfPerson } from "../../../rootfs/app/shared/people-colors.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { icon } from "../helpers/icon.js";
 import { loadInto } from "../core/load.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 export const POINT_PICKS = [5, 10, 20, 30, 50];
 // the CronologIA marks the tasks it keeps here with "[cr:<tag>]" in the notes

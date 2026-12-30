@@ -1,11 +1,8 @@
 /* O roteiro e o histórico. */
-.mem-list{list-style:none;margin:14px 0 0;padding:0}
 .mem-list:empty{display:none}
-.mem-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .mem-list li:first-child{border-top:0;padding-top:0}
 .mem-list li > span{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .mem-list b{font-weight:600}
-.mem-list small{color:var(--muted);font-size:13px}
 .mem-del{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1.5px solid color-mix(in srgb,var(--deal) 55%,transparent);color:var(--deal)}
 .mem-del svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .coupon-end{display:flex;align-items:center;gap:10px}

@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 from tests.base import INDICES
 from shared.live_tables import bundled
-from services import calc, holidays, savings_rule
+from services import account_spending, accounts, app_color, calc, holidays, month_dates, savings_rule
 
 
 class TestDates(unittest.TestCase):
@@ -16,14 +16,14 @@ class TestDates(unittest.TestCase):
 
     def test_dias_uteis(self):
         sec = date(2026, 11, 2)
-        self.assertEqual(calc.business_days(sec, date(2026, 11, 6)), 4, "ter a sex")
-        self.assertEqual(calc.business_days(sec, date(2026, 11, 9)), 5, "uma semana")
-        self.assertEqual(calc.business_days(date(2026, 11, 6), date(2026, 11, 9)), 1, "sex para seg: só a segunda")
-        self.assertEqual(calc.business_days(date(2026, 11, 7), date(2026, 11, 8)), 0, "sábado para domingo")
-        self.assertEqual(calc.business_days(sec, sec), 0)
-        self.assertEqual(calc.business_days(date(2026, 11, 9), sec), 0, "para trás")
-        self.assertEqual(calc.business_days(None, sec), 0)
-        self.assertEqual(calc.business_days(date(2025, 1, 6), date(2026, 1, 6)), 252, "um ano, sem os fins de semana e os feriados")
+        self.assertEqual(month_dates.business_days(sec, date(2026, 11, 6)), 4, "ter a sex")
+        self.assertEqual(month_dates.business_days(sec, date(2026, 11, 9)), 5, "uma semana")
+        self.assertEqual(month_dates.business_days(date(2026, 11, 6), date(2026, 11, 9)), 1, "sex para seg: só a segunda")
+        self.assertEqual(month_dates.business_days(date(2026, 11, 7), date(2026, 11, 8)), 0, "sábado para domingo")
+        self.assertEqual(month_dates.business_days(sec, sec), 0)
+        self.assertEqual(month_dates.business_days(date(2026, 11, 9), sec), 0, "para trás")
+        self.assertEqual(month_dates.business_days(None, sec), 0)
+        self.assertEqual(month_dates.business_days(date(2025, 1, 6), date(2026, 1, 6)), 252, "um ano, sem os fins de semana e os feriados")
 
     def test_data_mes(self):
         self.assertEqual(calc._month_date(2026, 13, 5), date(2027, 1, 5), "mês 13 é janeiro do ano seguinte")
@@ -284,7 +284,7 @@ class TestLinkedExpense(unittest.TestCase):
         self.assertEqual(self.dc(competencia="2026-11", data="2026-11-20", tipo="receita"), date(2026, 11, 20), "recebimento não segue vínculo")
         self.assertEqual(calc.cash_date({"vinculo": "r-sal", "data": "2026-11-20"}, {}), date(2026, 11, 20), "sem os dados: a própria data")
         self.assertEqual(self.dc(vinculo="nada", data="2026-11-20"), date(2026, 11, 20))
-        self.assertIsNone(calc.link_date({"vinculo": "r-sal", "data": ""}, self.DATA))
+        self.assertIsNone(accounts.link_date({"vinculo": "r-sal", "data": ""}, self.DATA))
 
 
 class TestDiscountsAndRecurrences(unittest.TestCase):
@@ -391,48 +391,48 @@ class TestDayColor(unittest.TestCase):
     """A Cor do dia: as cores do app em ordem, uma por dia, sem as neutras; o dia contado desde 01/01/1970."""
 
     def test_paleta_sem_as_neutras(self):
-        names = [c[0] for c in calc.DAY_COLORS]
+        names = [c[0] for c in app_color.DAY_COLORS]
         self.assertEqual(names, ["Vermelho", "Coral", "Laranja", "Ouro", "Verde", "Menta", "Turquesa", "Azul", "Índigo", "Lilás", "Rosa"],
                          "as do seletor, na mesma ordem, sem o Grafite")
         self.assertIn(("Grafite", "#B5B9C2", "#4E5560"), calc.APP_COLORS, "o Grafite continua para escolher à mão")
 
     def test_numero_do_dia(self):
-        self.assertEqual(calc.day_number(date(1970, 1, 1)), 0)
-        self.assertEqual(calc.day_number(date(2026, 11, 2)), 20759, "Math.floor(Date.UTC(2026, 10, 2) / 86400000)")
+        self.assertEqual(app_color.day_number(date(1970, 1, 1)), 0)
+        self.assertEqual(app_color.day_number(date(2026, 11, 2)), 20759, "Math.floor(Date.UTC(2026, 10, 2) / 86400000)")
 
     def test_datas_fixas(self):
-        self.assertEqual(calc.color_of_day(date(2026, 11, 2)), "#FFA23E", "20759 % 11 = 2: Laranja")
-        self.assertEqual(calc.color_of_day(date(2026, 11, 3)), "#F2C14E", "amanhã a próxima: Ouro")
-        self.assertEqual(calc.color_of_day(date(2026, 11, 4)), "#8BD45F", "Verde")
+        self.assertEqual(app_color.color_of_day(date(2026, 11, 2)), "#FFA23E", "20759 % 11 = 2: Laranja")
+        self.assertEqual(app_color.color_of_day(date(2026, 11, 3)), "#F2C14E", "amanhã a próxima: Ouro")
+        self.assertEqual(app_color.color_of_day(date(2026, 11, 4)), "#8BD45F", "Verde")
 
     def test_depois_da_ultima_volta_para_a_primeira(self):
-        self.assertEqual(calc.color_of_day(date(2026, 11, 10)), "#FF77A9", "Rosa, a última")
-        self.assertEqual(calc.color_of_day(date(2026, 11, 11)), "#FF5A4F", "Vermelho, a primeira")
-        self.assertEqual(calc.color_of_day(date(2026, 11, 22)), calc.color_of_day(date(2026, 11, 11)), "11 dias depois, a mesma")
+        self.assertEqual(app_color.color_of_day(date(2026, 11, 10)), "#FF77A9", "Rosa, a última")
+        self.assertEqual(app_color.color_of_day(date(2026, 11, 11)), "#FF5A4F", "Vermelho, a primeira")
+        self.assertEqual(app_color.color_of_day(date(2026, 11, 22)), app_color.color_of_day(date(2026, 11, 11)), "11 dias depois, a mesma")
 
     def test_um_ciclo_passa_por_todas_uma_vez(self):
-        cycle = [calc.color_of_day(date(2026, 11, 11) + timedelta(days=i)) for i in range(11)]
-        self.assertEqual(cycle, [c[1] for c in calc.DAY_COLORS])
-        self.assertNotIn("#B5B9C2", [calc.color_of_day(date(2026, 1, 1) + timedelta(days=i)) for i in range(400)], "nunca o Grafite")
+        cycle = [app_color.color_of_day(date(2026, 11, 11) + timedelta(days=i)) for i in range(11)]
+        self.assertEqual(cycle, [c[1] for c in app_color.DAY_COLORS])
+        self.assertNotIn("#B5B9C2", [app_color.color_of_day(date(2026, 1, 1) + timedelta(days=i)) for i in range(400)], "nunca o Grafite")
 
     def test_ligada_por_padrao(self):
         today = date(2026, 11, 2)
         for settings in ({}, None, {"cor": "#8BD45F"}, {"cor": "#8BD45F", "cor_dia": True}, {"cor_dia": None}):
             with self.subTest(ajustes=settings):
-                self.assertEqual(calc.app_color(settings, today), "#FFA23E", "só um False desliga, mesmo para quem já tinha escolhido uma cor")
+                self.assertEqual(app_color.app_color(settings, today), "#FFA23E", "só um False desliga, mesmo para quem já tinha escolhido uma cor")
 
     def test_desligada_fica_a_escolhida(self):
         today = date(2026, 11, 2)
-        self.assertEqual(calc.app_color({"cor": "#8BD45F", "cor_dia": False}, today), "#8BD45F")
-        self.assertEqual(calc.app_color({"cor_dia": False}, today), "#62B5FF", "sem cor escolhida, o azul da paleta da família")
-        self.assertEqual(calc.app_color({"cor": "#ff0000;background:url(x)", "cor_dia": False}, today), "#ff0000", "nada além de #rrggbb")
-        self.assertEqual(calc.app_color({"cor": "azul", "cor_dia": False}, today), "#62B5FF")
+        self.assertEqual(app_color.app_color({"cor": "#8BD45F", "cor_dia": False}, today), "#8BD45F")
+        self.assertEqual(app_color.app_color({"cor_dia": False}, today), "#62B5FF", "sem cor escolhida, o azul da paleta da família")
+        self.assertEqual(app_color.app_color({"cor": "#ff0000;background:url(x)", "cor_dia": False}, today), "#ff0000", "nada além de #rrggbb")
+        self.assertEqual(app_color.app_color({"cor": "azul", "cor_dia": False}, today), "#62B5FF")
 
     def test_o_azul_de_antes_vira_o_da_familia(self):
         today = date(2026, 11, 2)
         for old in ("#56AEFF", "#56aeff"):
             with self.subTest(antiga=old):
-                self.assertEqual(calc.app_color({"cor": old, "cor_dia": False}, today), "#62B5FF")
+                self.assertEqual(app_color.app_color({"cor": old, "cor_dia": False}, today), "#62B5FF")
         self.assertIn(("Azul", "#62B5FF", "#0B67A8"), calc.APP_COLORS)
 
 
@@ -445,11 +445,11 @@ class TestLetterColor(unittest.TestCase):
     def test_a_tabela_da_familia(self):
         self.assertEqual({n: (c, l) for n, c, l in calc.APP_COLORS}, self.FAMILY)
         for c, l in self.FAMILY.values():
-            self.assertEqual((calc.letter_color(c), calc.letter_color(c.lower())), (l, l))
+            self.assertEqual((app_color.letter_color(c), app_color.letter_color(c.lower())), (l, l))
 
     def test_uma_cor_de_antes_usa_a_da_mais_proxima(self):
-        self.assertEqual(calc.letter_color("#ff0000"), "#C42A1F", "o vermelho puro: a do Vermelho")
-        self.assertEqual(calc.letter_color("#56AEFF"), "#0B67A8", "o azul de antes: a do Azul")
+        self.assertEqual(app_color.letter_color("#ff0000"), "#C42A1F", "o vermelho puro: a do Vermelho")
+        self.assertEqual(app_color.letter_color("#56AEFF"), "#0B67A8", "o azul de antes: a do Azul")
         self.assertEqual(calc.colors({"cor": "#8BD45F", "cor_dia": False}), {"cor": "#8BD45F", "cor_letra": "#3F7A17"})
 
 
@@ -700,22 +700,22 @@ class TestInvestmentAccount(unittest.TestCase):
               {"id": "vd", "nome": "Banco Verde", "contas": [{"id": "kv", "pessoa": "Ana"}]}]
 
     def test_a_conta_escolhida(self):
-        self.assertEqual(calc.invest_account({"banco": "az", "conta": "kb"}, self.BANKS), "kb")
-        self.assertEqual(calc.invest_bank({"banco": "az", "conta": "kb"}, self.BANKS), "Banco Azul · Beto")
+        self.assertEqual(accounts.invest_account({"banco": "az", "conta": "kb"}, self.BANKS), "kb")
+        self.assertEqual(accounts.invest_bank({"banco": "az", "conta": "kb"}, self.BANKS), "Banco Azul · Beto")
 
     def test_os_de_antes_pelo_dono_ou_por_quem_usa(self):
-        self.assertEqual(calc.invest_account({"banco": "az", "titular": "terceiros", "terceiro": "BETO"}, self.BANKS), "kb", "o terceiro dono")
-        self.assertEqual(calc.invest_account({"banco": "az"}, self.BANKS, "Beto Souza"), "kb", "quem usa o app")
-        self.assertEqual(calc.invest_account({"banco": "az", "conta": "sumiu"}, self.BANKS), "ka", "a conta que saiu: a primeira")
-        self.assertEqual(calc.invest_bank({"banco": "az", "titular": "terceiros", "terceiro": "Carla"}, self.BANKS), "Banco Azul · Ana")
+        self.assertEqual(accounts.invest_account({"banco": "az", "titular": "terceiros", "terceiro": "BETO"}, self.BANKS), "kb", "o terceiro dono")
+        self.assertEqual(accounts.invest_account({"banco": "az"}, self.BANKS, "Beto Souza"), "kb", "quem usa o app")
+        self.assertEqual(accounts.invest_account({"banco": "az", "conta": "sumiu"}, self.BANKS), "ka", "a conta que saiu: a primeira")
+        self.assertEqual(accounts.invest_bank({"banco": "az", "titular": "terceiros", "terceiro": "Carla"}, self.BANKS), "Banco Azul · Ana")
 
     def test_com_uma_conta_so_o_banco(self):
-        self.assertEqual(calc.invest_bank({"banco": "vd", "conta": "kv"}, self.BANKS), "Banco Verde", "sem repetir a pessoa")
-        self.assertEqual(calc.invest_account({"banco": "vd"}, self.BANKS), "kv")
-        self.assertEqual(calc.invest_account({"banco": "x"}, [{"id": "x", "nome": "Sem contas"}]), "")
-        self.assertEqual(calc.invest_bank({"banco": "x"}, [{"id": "x", "nome": "Sem contas"}]), "Sem contas")
-        self.assertEqual(calc.invest_bank({"banco": "nao-tem"}, self.BANKS), "")
-        self.assertEqual(calc.invest_bank({"banco": "az", "conta": "kb"}, [{"id": "az", "nome": "Banco Azul", "contas": [{"id": "ka"}, {"id": "kb"}]}]),
+        self.assertEqual(accounts.invest_bank({"banco": "vd", "conta": "kv"}, self.BANKS), "Banco Verde", "sem repetir a pessoa")
+        self.assertEqual(accounts.invest_account({"banco": "vd"}, self.BANKS), "kv")
+        self.assertEqual(accounts.invest_account({"banco": "x"}, [{"id": "x", "nome": "Sem contas"}]), "")
+        self.assertEqual(accounts.invest_bank({"banco": "x"}, [{"id": "x", "nome": "Sem contas"}]), "Sem contas")
+        self.assertEqual(accounts.invest_bank({"banco": "nao-tem"}, self.BANKS), "")
+        self.assertEqual(accounts.invest_bank({"banco": "az", "conta": "kb"}, [{"id": "az", "nome": "Banco Azul", "contas": [{"id": "ka"}, {"id": "kb"}]}]),
                          "Banco Azul", "conta sem o nome da pessoa")
 
 
@@ -740,10 +740,10 @@ class TestBenefitOpportunities(unittest.TestCase):
                         self.purchase("2026-08-15", 100, tipo="receita", descricao="Estorno da loja"),  # desconta na de setembro
                         self.purchase("2026-08-20", 2500, tipo="receita", descricao="Pagamento recebido"),  # o pagamento da fatura não conta
                         self.purchase("2026-09-20", 300, pulado=True), self.purchase("2026-10-10", 9000)])  # pulado; a fatura deste mês
-        self.assertEqual(calc.card_expense(d, "k-ana", self.TODAY), round((2400 + 2400 + 2600) / 3, 2))
-        self.assertIsNone(calc.card_expense(d, "k-beto", self.TODAY), "sem faturas")
-        self.assertIsNone(calc.card_expense(d, "k-sem", self.TODAY), "sem cartão")
-        self.assertEqual(calc.card_expense(self.data([self.purchase("2026-09-10", 1000)]), "k-ana", self.TODAY), 1000, "só os meses com fatura")
+        self.assertEqual(account_spending.card_expense(d, "k-ana", self.TODAY), round((2400 + 2400 + 2600) / 3, 2))
+        self.assertIsNone(account_spending.card_expense(d, "k-beto", self.TODAY), "sem faturas")
+        self.assertIsNone(account_spending.card_expense(d, "k-sem", self.TODAY), "sem cartão")
+        self.assertEqual(account_spending.card_expense(self.data([self.purchase("2026-09-10", 1000)]), "k-ana", self.TODAY), 1000, "só os meses com fatura")
 
     def test_gasto_no_debito_e_no_credito(self):
         deb = lambda day, v, **x: dict({"id": f"d-{day}", "tipo": "despesa", "valor": v, "data": day, "conta": "k-ana", "descricao": "Padaria"}, **x)  # noqa: E731
@@ -752,24 +752,24 @@ class TestBenefitOpportunities(unittest.TestCase):
                         deb("2026-08-03", 300), deb("2026-10-05", 500),
                         deb("2026-10-06", 200, ajuste=True), deb("2026-10-07", 900, aporte=True), deb("2026-10-08", 400, descricao="Pagamento da fatura"),
                         deb("2026-10-09", 50, tipo="receita"), deb("2026-09-01", 100, conta="k-beto"), deb("2026-11-01", 999)], rec)
-        self.assertEqual(calc.account_expense(d, "k-ana", ["debito"], self.TODAY), 400.0, "agosto 300 e outubro 500, sem o fixo, o ajuste, o aporte e a fatura")
-        self.assertEqual(calc.account_expense(d, "k-ana", ["credito"], self.TODAY), 2600.0)
-        self.assertEqual(calc.account_expense(d, "k-ana", ["debito", "credito"], self.TODAY), round((300 + 3100) / 2, 2))
-        self.assertIsNone(calc.account_expense(d, "k-beto", ["credito"], self.TODAY))
+        self.assertEqual(account_spending.account_expense(d, "k-ana", ["debito"], self.TODAY), 400.0, "agosto 300 e outubro 500, sem o fixo, o ajuste, o aporte e a fatura")
+        self.assertEqual(account_spending.account_expense(d, "k-ana", ["credito"], self.TODAY), 2600.0)
+        self.assertEqual(account_spending.account_expense(d, "k-ana", ["debito", "credito"], self.TODAY), round((300 + 3100) / 2, 2))
+        self.assertIsNone(account_spending.account_expense(d, "k-beto", ["credito"], self.TODAY))
         P = lambda **m: calc.goal_progress(m, d, self.TODAY)  # noqa: E731
         self.assertEqual(P(tipo="gasto", origem="conta:k-ana", valor=1000, cartoes=["debito"])["tem"], 400)
         self.assertEqual(P(tipo="gasto", origem="conta:k-sem", valor=1000, cartoes=["debito"])["sem"], "faturas", "a conta sem cartão, no débito")
         self.assertEqual(calc.account_cards({"cartao": True}), ["debito", "credito"])
         self.assertEqual(calc.account_cards({"cartao": True, "debito": False}), ["credito"])
         self.assertEqual(calc.account_cards(None), [])
-        self.assertEqual(calc.goal_cards({}, {"cartao": False}), [], "sem nada, o crédito, que a conta não tem")
-        self.assertEqual(calc.goal_cards({"cartoes": ["credito", "debito"]}, {"cartao": True}), ["debito", "credito"])
+        self.assertEqual(account_spending.goal_cards({}, {"cartao": False}), [], "sem nada, o crédito, que a conta não tem")
+        self.assertEqual(account_spending.goal_cards({"cartoes": ["credito", "debito"]}, {"cartao": True}), ["debito", "credito"])
         self.assertEqual([calc.on_cards(q) for q in (None, ["debito"], ["debito", "credito"])], ["no crédito", "no débito", "no débito e no crédito"])
         # A lista vazia é o Nenhum
         self.assertEqual(calc.on_cards([]), "na conta")
         self.assertEqual([calc.card_names(q) for q in (None, ["debito"], ["credito"], ["debito", "credito"])],
                          ["", "cartão de débito", "cartão de crédito", "cartões de débito e crédito"])
-        self.assertEqual([calc.card_list(m) for m in ({"tipo": "gasto"}, {"tipo": "investido"}, {"tipo": "gasto", "cartoes": []})], [["credito"], [], []])
+        self.assertEqual([account_spending.card_list(m) for m in ({"tipo": "gasto"}, {"tipo": "investido"}, {"tipo": "gasto", "cartoes": []})], [["credito"], [], []])
         self.assertEqual(P(tipo="gasto", origem="conta:k-ana", valor=1000, cartoes=[])["tem"], P(tipo="gasto", origem="conta:k-ana", valor=1000, cartoes=["debito", "credito"])["tem"])
         self.assertEqual(P(tipo="gasto", origem="conta:k-sem", valor=1000, cartoes=[])["sem"], "faturas", "o Nenhum não pede cartão")
         self.assertEqual(P(tipo="gasto", origem="conta:k-sem", valor=1000)["sem"], "cartao", "a de antes, sem a lista: o crédito")
@@ -801,8 +801,8 @@ class TestBenefitOpportunities(unittest.TestCase):
         invs = [{"id": "i2", "banco": "b-azul", "titular": "meu", "valor": 1000, "data_valor": "2026-11-02", "indexador": "pre", "taxa": 10},
                 {"id": "i3", "banco": "b-azul", "titular": "terceiros", "terceiro": "Beto", "valor": 7000, "data_valor": "2026-11-02", "indexador": "pre", "taxa": 10}]
         d = self.data(invs=invs)
-        self.assertEqual(calc.invested_in_account(self.BANKS[0]["contas"][0], "b-azul", d, self.TODAY), 1000, "os seus, sem a conta")
-        self.assertEqual(calc.invested_in_account(self.BANKS[0]["contas"][1], "b-azul", d, self.TODAY), 7000, "os do terceiro com o nome da conta")
+        self.assertEqual(account_spending.invested_in_account(self.BANKS[0]["contas"][0], "b-azul", d, self.TODAY), 1000, "os seus, sem a conta")
+        self.assertEqual(account_spending.invested_in_account(self.BANKS[0]["contas"][1], "b-azul", d, self.TODAY), 7000, "os do terceiro com o nome da conta")
 
 
 class TestUntilSameDay(unittest.TestCase):
@@ -953,7 +953,7 @@ class TestWeekend1152(unittest.TestCase):
         self.assertEqual(calc.recurring_date_ym({"dia": 31}, "2026-01"), date(2026, 1, 31))
         self.assertEqual(calc.weekend_of(r), "seg")
         self.assertEqual(calc.weekend_of({"fds": "x"}), "")
-        self.assertEqual(calc.link_date({"vinculo": "r1", "competencia": "2027-01"}, {"recorrencias": [dict(r, inicio="2026-01")], "lancamentos": []}),
+        self.assertEqual(accounts.link_date({"vinculo": "r1", "competencia": "2027-01"}, {"recorrencias": [dict(r, inicio="2026-01")], "lancamentos": []}),
                          date(2027, 1, 11), "o plano de saúde descontado do salário vai junto")
 
     def data(self, *recurrings):
@@ -1004,13 +1004,13 @@ class TestHolidays1165(unittest.TestCase):
     fixo pulando o feriado. 21/04/2026 (Tiradentes) é uma terça; 03/04/2026, a Sexta-feira Santa."""
 
     def tearDown(self):
-        calc.HOLIDAYS = {}
+        month_dates.HOLIDAYS = {}
 
     def test_um_feriado_novo_vem_pela_tabela(self):
         table = holidays._rules
         self.addCleanup(holidays.use_table, table)
         holidays.use_table({**table, "fixos": [*table["fixos"], {"dia": "07-02", "nome": "Feriado novo", "desde": 2027}], "da_pascoa": table["da_pascoa"][:4]})
-        self.assertEqual([calc.holiday(d) for d in ("2026-07-02", "2027-07-02", "2027-05-27")], ["", "Feriado novo", ""])
+        self.assertEqual([month_dates.holiday(d) for d in ("2026-07-02", "2027-07-02", "2027-05-27")], ["", "Feriado novo", ""])
         self.assertFalse(calc.business_day(date(2027, 7, 2)))
 
     def test_a_tabela_que_nao_vale(self):
@@ -1038,11 +1038,11 @@ class TestHolidays1165(unittest.TestCase):
         self.assertEqual(holidays.calculated(2030)["2030-04-21"], "Tiradentes", "Tiradentes no domingo de Páscoa")
 
     def test_feriado_e_dia_util(self):
-        self.assertEqual(calc.holiday(date(2026, 4, 21)), "Tiradentes")
-        self.assertEqual(calc.holiday("2026-12-25T10:00"), "Natal")
-        self.assertEqual(calc.holiday(date(2026, 4, 22)), "")
+        self.assertEqual(month_dates.holiday(date(2026, 4, 21)), "Tiradentes")
+        self.assertEqual(month_dates.holiday("2026-12-25T10:00"), "Natal")
+        self.assertEqual(month_dates.holiday(date(2026, 4, 22)), "")
         for bad in (None, "", "ontem", "2026-4-21"):
-            self.assertEqual(calc.holiday(bad), "")
+            self.assertEqual(month_dates.holiday(bad), "")
         self.assertFalse(calc.business_day(date(2026, 4, 21)))
         self.assertFalse(calc.business_day(date(2026, 4, 25)), "sábado")
         self.assertTrue(calc.business_day(date(2026, 4, 22)))
@@ -1050,21 +1050,21 @@ class TestHolidays1165(unittest.TestCase):
     def test_os_dias_uteis_sem_os_feriados(self):
         """O feriado nacional em dia de semana não é
         dia útil; o do fim de semana não sai duas vezes."""
-        self.assertEqual(calc.business_days(date(2025, 1, 6), date(2025, 12, 24)), 245, "252 de segunda a sexta, menos 7 feriados")
-        self.assertEqual(calc.business_days(date(2026, 12, 24), date(2026, 12, 28)), 1, "o Natal (sexta): só a segunda")
-        self.assertEqual(calc.business_days(date(2026, 11, 13), date(2026, 11, 16)), 1, "15/11 é domingo: só a segunda")
-        self.assertEqual(calc.business_days(date(2026, 11, 2), date(2026, 11, 3)), 1, "o dia de partida (Finados) não entra")
-        self.assertEqual(calc.business_days(date(2026, 12, 31), date(2027, 1, 4)), 1, "na virada do ano: 1º de janeiro de 2027 é sexta")
-        self.assertEqual(calc.business_days(date(2026, 4, 20), date(2026, 4, 21)), 0, "só Tiradentes")
-        calc.HOLIDAYS = {2026: {"2026-12-24": "Feriado inventado"}}
-        self.assertEqual(calc.business_days(date(2026, 12, 23), date(2026, 12, 28)), 2, "os da BrasilAPI: o 24 sai, o 25 fica")
+        self.assertEqual(month_dates.business_days(date(2025, 1, 6), date(2025, 12, 24)), 245, "252 de segunda a sexta, menos 7 feriados")
+        self.assertEqual(month_dates.business_days(date(2026, 12, 24), date(2026, 12, 28)), 1, "o Natal (sexta): só a segunda")
+        self.assertEqual(month_dates.business_days(date(2026, 11, 13), date(2026, 11, 16)), 1, "15/11 é domingo: só a segunda")
+        self.assertEqual(month_dates.business_days(date(2026, 11, 2), date(2026, 11, 3)), 1, "o dia de partida (Finados) não entra")
+        self.assertEqual(month_dates.business_days(date(2026, 12, 31), date(2027, 1, 4)), 1, "na virada do ano: 1º de janeiro de 2027 é sexta")
+        self.assertEqual(month_dates.business_days(date(2026, 4, 20), date(2026, 4, 21)), 0, "só Tiradentes")
+        month_dates.HOLIDAYS = {2026: {"2026-12-24": "Feriado inventado"}}
+        self.assertEqual(month_dates.business_days(date(2026, 12, 23), date(2026, 12, 28)), 2, "os da BrasilAPI: o 24 sai, o 25 fica")
 
     def test_os_da_brasilapi_valem_no_lugar_da_conta(self):
-        calc.HOLIDAYS = {2026: {"2026-03-19": "Feriado inventado"}}
-        self.assertEqual(calc.holiday(date(2026, 3, 19)), "Feriado inventado")
-        self.assertEqual(calc.holiday(date(2026, 4, 21)), "", "o ano que veio da BrasilAPI vale inteiro")
-        self.assertEqual(calc.holiday(date(2027, 4, 21)), "Tiradentes", "o ano que não veio, pela conta")
-        self.assertEqual(calc.year_holidays(2027), holidays.calculated(2027))
+        month_dates.HOLIDAYS = {2026: {"2026-03-19": "Feriado inventado"}}
+        self.assertEqual(month_dates.holiday(date(2026, 3, 19)), "Feriado inventado")
+        self.assertEqual(month_dates.holiday(date(2026, 4, 21)), "", "o ano que veio da BrasilAPI vale inteiro")
+        self.assertEqual(month_dates.holiday(date(2027, 4, 21)), "Tiradentes", "o ano que não veio, pela conta")
+        self.assertEqual(month_dates.year_holidays(2027), holidays.calculated(2027))
 
     def test_o_fixo_pula_o_feriado(self):
         self.assertEqual(calc.adjust_weekend(date(2026, 4, 21), "seg"), date(2026, 4, 22), "Tiradentes: a quarta")

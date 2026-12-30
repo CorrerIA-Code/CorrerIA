@@ -22,7 +22,7 @@ from ai import provider_apis
 from integrations import whatsapp
 from ai import answer, app_tools, mcp_server, providers, round_tools, screen_chat
 import context
-from data import store
+from data import conversation_store
 from integrations import apps, browser_bridge, home_assistant
 from services import config, home_alerts, notices, parcels, state
 import settings
@@ -103,8 +103,9 @@ def _summarize_via_ha(request, entity, structure, task):
     return None, failure
 
 
-def _email_conversation(screen, it):
-    return next((x for x in screen["lista"] if x.get("gov") and bool(x.get("agenda")) == bool(it.get("agenda"))), None)
+def _email_conversation(key, it):
+    """O cabeçalho da conversa «E-mails do governo» (ou da dos compromissos) desse login."""
+    return next((h for h in screen_chat._heads(key) if h.get("gov") and bool(h.get("agenda")) == bool(it.get("agenda"))), None)
 
 
 def email_in_conversation(key, it):
@@ -113,17 +114,11 @@ def email_in_conversation(key, it):
     m = {"papel": "ia", "texto": whatsapp.to_whatsapp(gov_mailbox.message(it)), "em": settings.now_iso(), "app": "CorrerIA", "app_id": "_ia",
          "gov": it["id"], "nova": secrets.token_hex(4), **({"falso": True} if it["tipo"] == "falso" else {}), **({"agenda": True} if it.get("agenda") else {})}
 
-    def do_change(t):
-        conv = _email_conversation(t, it)
-        if not conv:
-            conv = {"id": secrets.token_hex(4), "titulo": email_events.TITLE if it.get("agenda") else EMAILS_TITLE, "gov": True, **({"agenda": True} if it.get("agenda") else {}),
-                    "criada": settings.now_iso(), "mensagens": []}
-            t["lista"].append(conv)
-        if any(isinstance(x, dict) and x.get("gov") == it["id"] for x in conv["mensagens"]):
-            return conv["id"]  # Já está lá: o CorrerIA fechou depois de escrever e antes de anotar que escreveu
-        conv.update(mensagens=(conv["mensagens"] + [m])[-screen_chat.MAX_SCREEN:], atualizada=datetime.now().isoformat(timespec="microseconds"))
-        return conv["id"]
-    return screen_chat._change_screen(key, do_change)
+    with settings.LOCK:
+        h = _email_conversation(key, it) or conversation_store.new_head(email_events.TITLE if it.get("agenda") else EMAILS_TITLE, gov=True, **({"agenda": True} if it.get("agenda") else {}))
+        if it["id"] not in conversation_store.field(key, h["id"], "gov"):  # Já está lá: o CorrerIA fechou depois de escrever e antes de anotar que escreveu
+            conversation_store.add(key, h, [m])
+        return h["id"]
 
 
 def email_arrived(it):
@@ -140,7 +135,7 @@ def email_arrived(it):
                 were.append(p["id"])
             except backups.DataError:  # as conversas não abrem: o celular recebe assim mesmo
                 missing = "a Conversa"
-        cid = (_email_conversation(screen_chat._screen_from(store.read_json(settings.CONVERSATIONS_FILE), p["usuario"]), it) or {}).get("id") if p["usuario"] and c["ia_on"] else ""
+        cid = (_email_conversation(p["usuario"], it) or {}).get("id") if p["usuario"] and c["ia_on"] else ""
         for cel in p["celulares"] if notice else []:
             if cel in were:
                 continue
@@ -208,10 +203,9 @@ def close_question(mid):
         mcp_server.send_for_approval(cel, approvals.remove(f"correria-gov-{mid}"), email_events.TITLE)
 
 
-def _login_emails(key, conversations=None):
+def _login_emails(key):
     """Os ids dos e-mails que estão nas conversas desse login."""
-    item_list = screen_chat._screen_from(store.read_json(settings.CONVERSATIONS_FILE) if conversations is None else conversations, key)["lista"]
-    return {m["gov"] for x in item_list for m in x["mensagens"] if isinstance(m, dict) and m.get("gov")}
+    return {i for h in screen_chat._heads(key) if h.get("gov") for i in conversation_store.field(key, h["id"], "gov") if i}
 
 
 def _email_buttons(it, enabled):
@@ -221,12 +215,12 @@ def _email_buttons(it, enabled):
     return [k for k, v in WHERE_TO_PUT.items() if v[0] in enabled and (k == where or k in it["feito"])]
 
 
-def screen_emails(key=None, conversations=None):
+def screen_emails(key=None):
     """As escolhas, para o cartão; e, com o login de quem está na tela, os e-mails que chegaram para ele, com os botões de cada um."""
     e = context.EMAILS.public_item(fakes=not config.load_config()["ia_on"])  # sem a Conversa, o alerta do que não passou também vem
     items = e.pop("itens")
     if key:
-        dele, enabled = _login_emails(key, conversations), {a["app"] for a in context.APPS.item_list()}
+        dele, enabled = _login_emails(key), {a["app"] for a in context.APPS.item_list()}
         e["itens"] = [dict(x, botoes=_email_buttons(x, enabled)) for x in items if x["id"] in dele]
     return e
 

@@ -13,6 +13,7 @@ import urllib.error
 import zipfile
 import unittest.mock as mock
 
+from tests import base as T
 from tests.fake_google import CID, READ_GMAIL, SECRET, InServer
 from tests.test_gov import PASSED
 from tests.test_rounds import Base as RBase, S
@@ -53,7 +54,7 @@ class Base(InServer, RBase):
                      ("emails_ai", ia), ("log", lambda *a: self.log.append(" ".join(map(str, a))))):
             self.swap(k, v)
         for u in ("u-ana", "u-beto"):
-            self.addCleanup(S._change_screen, u, lambda t: t.update(atual=None, lista=[]))
+            self.addCleanup(T.put_screen_chats, u)
 
     def swap(self, name, value):
         p = mock.patch.object(S, name, value)
@@ -97,7 +98,7 @@ class Base(InServer, RBase):
 
     def conversation(self, user_id="u-ana"):
         """As conversas dos e-mails desse login."""
-        return [x for x in S._screen_from(S.read_json(S.CONVERSATIONS_FILE), user_id)["lista"] if x.get("gov")]
+        return [x for x in T.screen_chats(user_id)["lista"] if x.get("gov")]
 
     def items(self):
         return self.correct("/api/estado")["emails"]["itens"]

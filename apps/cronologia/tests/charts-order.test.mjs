@@ -141,7 +141,8 @@ describe("1.199.2 Gráficos › Ordem dos cartões (o botão no fim da aba, a ja
     assert.doesNotMatch(["styles", "cal-styles", "charts", "panel", "panel-cards", "panel-lines", "panel-wide"].map((f) => readFileSync(new URL(`../frontend/src/styles/${f}.js`, import.meta.url), "utf8")).join("\n"), /g-ordem/);
     const app = readFileSync(new URL("../frontend/src/core/cronologia-app.js", import.meta.url), "utf8");
     assert.match(app, /_cardDragStart\(ev, drop = \(id, to\) => this\._dropNowCard\(id, to\)\) \{/);
-    assert.match(app, /if \(st\.target !== index\) drop\(row\.dataset\.card, rows\[st\.target\]\.dataset\.card\);/);
+    assert.match(app, /dragCard\(ev, drop\);/);
+    assert.match(readFileSync(new URL("../frontend/src/shared/card-order.js", import.meta.url), "utf8"), /if \(st\.target !== index\) drop\(row\.dataset\.card, rows\[st\.target\]\.dataset\.card\);/);
     assert.doesNotMatch(app, /\$\{renderChartsOrder\(this, icon\)\}/);
     assert.match(app, /this\._sheet === "graficos"\) body = renderChartsOrder\(this, icon\)/);
     assert.match(app, /return dialogOrder\(this, icon, \{\r?\n\s+note: "A ordem do Agora e quais cartões aparecem, só para você\."/);

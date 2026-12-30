@@ -6,8 +6,9 @@ import { colorById, local, writtenAt, enterKey } from "../helpers/util.js";
 import { parseLinks, hasLinks } from "../../../rootfs/app/helpers/links.js";
 import { hasFormat, parseFormat, formatText, formatAt, markRuns, cursorCodes, FORMAT_COLORS } from "../../../rootfs/app/helpers/format.js";
 import { checkOf, hasChecks, CHECK_TODO } from "../../../rootfs/app/helpers/writing.js";
+import { icon } from "../helpers/icon.js";
 import { occurrence } from "../../../rootfs/app/services/schedule.js";
-import { LEFT_ROWS, icon } from "../core/keys.js";
+import { LEFT_ROWS } from "../core/keys.js";
 
 // The emojis of the bar of the writing: the last ones used (on this device), then these
 const EMOJI_KEY = "memoria.emojis";

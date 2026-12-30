@@ -221,14 +221,11 @@ button { cursor: pointer; }
 .nav kbd { margin-left: auto; }
 /* O nome do app e o botão que recolhe a barra do lado. Recolhida (.side-short, só no computador), ficam os ícones, com o nome da tela na dica, e o
    número no canto do ícone; as listas, o Procurar e a versão voltam com a barra aberta */
-.side-upper { display: flex; align-items: center; gap: 4px; padding-bottom: 8px; }
 .side-upper > .brand { flex: 1; min-width: 0; padding: 4px 10px; }
 .side-fold { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r); color: var(--muted); }
-.side-fold .ic { width: 20px; height: 20px; }
 @media (min-width: 1000px) {
   .side-short .side { padding-left: 14px; padding-right: 13px; }
   .side-short .side > :not(.side-upper, .nav) { display: none; }
-  .side-short .side-upper { flex-direction: column; }
   .side-short .side-upper > .brand { flex: none; width: auto; padding: 4px 0; }
   .side-short .side .brand .app-ic { display: block; margin: 0; }
   .side-short .side .nav a { position: relative; justify-content: center; padding: 8px 0; }
@@ -243,7 +240,6 @@ button { cursor: pointer; }
 }
 .side-badge { margin-left: auto; }
 kbd { font: 500 12px/1 var(--font); color: var(--muted); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; background: var(--surface); }
-.side-h { display: flex; align-items: baseline; justify-content: space-between; padding: 22px 10px 8px; }
 .side-h h2 { margin: 0; font: 600 17px/1.2 var(--font-c); color: var(--ink); }
 .side-h span { font-size: 13px; color: var(--muted); }
 .side-rooms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; } /* Um cômodo de nome comprido não empurra os valores para fora */
@@ -271,7 +267,6 @@ button.side-room { width: 100%; border: 0; background: none; text-align: left; f
 /* No computador, a tela e o alto na largura toda, como a Conversa do CorrerIA */
 @media (min-width: 1000px) { .view, .topbar { max-width: none; } }
 .mh-row { display: flex; align-items: center; gap: 12px; min-height: 26px; }
-.mh-row > .top-acts { display: contents; }
 .eyebrow {
   flex: 1; min-width: 0; margin: 0; font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -289,7 +284,6 @@ a.brand-word { text-decoration: none; -webkit-tap-highlight-color: transparent; 
 .page-title:has(> .sec-ic) { display: flex; align-items: center; gap: 12px; }
 .page-title > .sec-ic { width: 42px; height: 42px; border-radius: 12px; }
 .page-title > .sec-ic .ic { width: 23px; height: 23px; }
-.page-sub { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
 .top-actions { display: none; gap: 8px; align-items: center; }
 @media (min-width: 700px) { .top-actions { display: flex; } }
 /* No computador, o alto é uma grade: à esquerda a saudação, o ‹ e o título; à direita os botões, que quebram a linha e, sem espaço (a janela
@@ -298,7 +292,7 @@ a.brand-word { text-decoration: none; -webkit-tap-highlight-color: transparent; 
 @media (min-width: 1000px) {
   .topbar { display: grid; grid-template-columns: minmax(0, max-content) minmax(300px, 1fr); column-gap: 20px; align-items: start; }
   .topbar > .mh-row { display: contents; }
-  .topbar .eyebrow, .topbar > .uplink, .topbar > .page-title, .topbar > .page-sub { grid-column: 1; }
+  .topbar .eyebrow, .topbar > .uplink, .topbar > .page-title { grid-column: 1; }
   .topbar .eyebrow { align-self: center; min-height: 26px; display: flex; align-items: center; }
   .topbar .mh-row > .top-acts {
     grid-column: 2; grid-row: 1 / span 3; display: flex; flex-wrap: wrap; justify-content: flex-end; align-content: flex-start;
@@ -313,7 +307,6 @@ a.brand-word { text-decoration: none; -webkit-tap-highlight-color: transparent; 
   background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px);
   padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
 }
-@media (min-width: 1000px) { .tabbar { display: none; } }
 /* tudo alinhado por baixo (rótulos na mesma linha); o botão + fica inteiro dentro da barra */
 .tabbar a, .tabbar button {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-height: 64px; min-width: 0;

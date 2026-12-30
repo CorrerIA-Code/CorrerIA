@@ -20,7 +20,6 @@ from shared import api_versions
 DAY, MINUTE = 86400, 60
 AGAIN = 600  # a procura que falhou por um tempo (a rede, o Google fora do ar) tenta de novo em 10 minutos
 NO_SITE = 3600  # no Home Assistant de verdade, pergunta de novo de hora em hora
-MAX_ITEMS = 40
 CALENDAR_LIST = "https://www.googleapis.com/calendar/{v}/users/me/calendarList"
 ALL_LISTS = "https://tasks.googleapis.com/tasks/{v}/users/@me/lists"
 OF_OUTLOOK = microsoft_account.GRAPH + "/me/calendars"
@@ -146,8 +145,6 @@ class Calendars:
                 i = next((i for i in e[k]["itens"] if self.code(k, i["la"]) == c.get("id")), None)
                 if not i:
                     raise ValueError("Não achei. Toque em Atualizar agora.")
-                if c["sim"] and sum(x["sim"] for x in e[k]["itens"]) >= MAX_ITEMS:
-                    raise ValueError(f"Dá para escolher até {MAX_ITEMS}.")
                 i["sim"] = c["sim"]
             self._write(e)
         if c.get("on") and self.can(k):

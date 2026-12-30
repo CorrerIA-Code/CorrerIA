@@ -3,7 +3,8 @@ import { html, svg, nothing } from "../../../vendor/lit-all.min.js";
 import { parentHass } from "../../api/api.js";
 import { WEATHER_IC } from "./panel-cards.js";
 import { hm } from "../../helpers/util.js";
-import { EMBED_CHAT, icon } from "../../core/keys.js";
+import { icon } from "../../helpers/icon.js";
+import { EMBED_CHAT } from "../../core/keys.js";
 
 const svgLine = (x1, y1, x2, y2, cls) => svg`<line class=${cls} x1=${x1} y1=${y1} x2=${x2} y2=${y2}></line>`;
 const svgPath = (d, cls) => svg`<path class=${cls} d=${d}></path>`;

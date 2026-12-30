@@ -190,7 +190,7 @@ describe("1.201.0: o ícone em todo botão e escolha", () => {
     const h = render(renderCronologiaCharts(host, ic)).html;
     const row = h.match(/<div class="field per-field"[\s\S]*?<\/div>/)[0];
     assert.deepEqual([...row.matchAll(/<button[^>]*>\s*<svg data-ic="([\w-]+)"><\/svg><span>([^<]+)<\/span>/g)].map((m) => `${m[1]} ${m[2]}`), ["Esta semana", "Últimos 7 dias", "Este mês", "Mês passado", "Últimos 30 dias", "Últimos 3 meses", "Último ano"].map((n) => `calendar-range ${n}`));
-    assert.match(row, /<button[^>]*>\s*<svg class="i"[^>]*>(?:(?!<\/button>)[\s\S])*<span>Outro<\/span><\/button>\s*<\/div>$/, "o Outro no fim, com o ícone");
+    assert.match(row, /<button[^>]*>\s*<svg class="i "[^>]*>(?:(?!<\/button>)[\s\S])*<span>Outro<\/span><\/button>\s*<\/div>$/, "o Outro no fim, com o ícone");
   });
 
   it("o +N o dia todo da Agora e o +N da manutenção no placar com o ícone", () => {

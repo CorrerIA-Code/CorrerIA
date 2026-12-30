@@ -1,12 +1,10 @@
 // Como se faz: a folha do MemorIA que explica uma tarefa ou uma rotina. Igual no ResolvIA e no CronologIA: a chave em Integrações › MemorIA, a
 // escolha da folha na janela de editar e o botão que a abre no MemorIA. Quem usa diz o tipo da mensagem (`<app>/folhas/get`) e abre o caminho pelo
 // _openHAPath(path).
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { fold } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || "")}</svg>`;
 const COMES = 6; // quantas antes do Ver mais
 
 export const HowToMixin = (Base) =>

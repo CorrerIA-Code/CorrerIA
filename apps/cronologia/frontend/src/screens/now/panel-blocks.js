@@ -1,7 +1,8 @@
 // A Tela cheia em blocos: o quadro, os divisores que se arrastam, o tempo, a foto e os cartões dos outros apps. Mixed into <cronologia-app>.
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { PALETTE } from "../../helpers/util.js";
-import { icon, CHAT_SLOT, pnBoardId, pnStore } from "./panel-rules.js";
+import { icon } from "../../helpers/icon.js";
+import { CHAT_SLOT, pnBoardId, pnStore } from "./panel-rules.js";
 import { PART_IC, CARD_IC, VIS_ALERT, VIS_OK, visSegs, VIS_COLORS, visColor, visInitials, visLarge, WEATHER_IC, BLOCKS9 } from "./panel-cards.js";
 
 export const PanelBlocks = (Base) =>

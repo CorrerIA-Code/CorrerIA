@@ -1,13 +1,11 @@
 // A agenda avisa no celular: o Avisar antes na janela de um compromisso (o aviso fica nos dados do app, não no evento: services/calendar-notices.js), a
 // linha dele na ficha, o «Bate com» de quem já tem outro na mesma hora e a chave das Opções.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { BEFORE_MAX, BEFORE_PRESETS, HOUR_OF_DAY, beforeOf, beforeMin, beforeOnDay, beforeText, jaAvisa, timeBefore } from "../../../../rootfs/app/services/notify-before.js";
 import { otherButton, otherRow, band } from "../now/other-number.js";
 import { addDays, fromYmd, hm } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 export const NotifyMixin = (Base) =>
   class extends Base {

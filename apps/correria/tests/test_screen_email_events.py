@@ -3,6 +3,7 @@ Pôr na agenda. Com o Google de mentira e a casa inventada; CORRERIA_PRINTS=<pas
 import unittest
 import unittest.mock as mock
 
+from tests import base as T
 from tests.test_email_events import CLINIC, SAYS, TEXT
 from tests.test_screen_gov_emails import FromScreen as Da170
 from tests.test_screen_last_backup import SCREEN_LIST, HomeUpToDate
@@ -123,8 +124,8 @@ class InConversation(FromScreen):
                 self.assertEqual(self.notices[-1][:2], ("mobile_app_celular_da_ana", "CorrerIA · 📅 Pôr na agenda?"))
                 self.open_(width=wid, height=alt)
                 self.pg.emulate_media(color_scheme=theme_name)
-                cid = next(x["id"] for x in S._screen_from(S.read_json(S.CONVERSATIONS_FILE), "u-ana")["lista"] if x.get("agenda"))
-                S._change_screen("u-ana", lambda t: t.update(atual=cid))
+                cid = next(x["id"] for x in T.screen_chats("u-ana")["lista"] if x.get("agenda"))
+                S.open_one("u-ana", cid)
                 self.reload()
                 m = f'[data-gov="a{n}"]'
                 self.pg.wait_for_selector(f'{m} [data-a="gov-pede"]')

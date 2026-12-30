@@ -4,9 +4,10 @@ import { PASSWORD_GOES, VISIT_WIFI } from "./wifi.js";
 import { plural, clip, firstLine, enterKey } from "../helpers/util.js";
 import { linksToText, normalizeUrl, noPhotos } from "../../../rootfs/app/helpers/links.js";
 import { appendLink, withoutMarked } from "../../../rootfs/app/helpers/writing.js";
+import { icon } from "../helpers/icon.js";
 import { doMerge } from "../../../rootfs/app/data/merge.js";
 import { DURATIONS, fmtDur, periodTimes, normTime } from "../../../rootfs/app/services/schedule.js";
-import { icon, periodOf } from "../core/keys.js";
+import { periodOf } from "../core/keys.js";
 
 export const EditPage = (Base) => class extends Base {
   _whenParts(b, withPages = true) {

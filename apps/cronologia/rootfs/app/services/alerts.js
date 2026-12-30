@@ -1,6 +1,6 @@
 // O que o app avisa: o Lembrar alguém, os recados dos outros apps e o próximo compromisso num sensor.
 import { NextSensor } from "../integrations/next-sensor.js";
-import { ingressUrl } from "./home.js";
+import { ingressUrl } from "./app-address.js";
 import { Remember } from "../shared/remind.js";
 import { AppMessages } from "../shared/app-messages.js";
 import { log } from "../shared/http.js";

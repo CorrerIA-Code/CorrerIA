@@ -1,5 +1,22 @@
 # Mudanças
 
+## 1.284.1
+
+- **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.
+
+## 1.284.0
+
+- **Tomei, Paguei e Feito ficam guardados para sempre**: antes, as marcações saíam depois de 120 dias. O Relatório e os Gráficos dão os mesmos números. O que já tinha saído não volta.
+- **Levar para o médico**: a folha vai além de 4 meses. O **Período** tem 30 dias, 3 meses, 6 meses, 1 ano e **Outro**, até 10 anos. Se você pede um tempo em que as marcações ainda não eram guardadas, a janela e a folha dizem desde quando as doses contam.
+- **Levar para o médico**: a janela mostra também quem parou de tomar remédio no último ano.
+- **Extrato dos pontos**: guarda tudo, também o de anos atrás. Antes, ficavam 400 dias ou 3.000 linhas.
+- **Placar de um ano ou mais**: os pontos do começo do período não somem mais antes de ele fechar.
+- As marcações e o extrato antigos vão no backup, no Exportar e no Importar.
+
+## 1.283.6
+
+- **Por dentro**: os arquivos das ferramentas do CorrerIA e das rotinas foram divididos por assunto. Nada muda no que eles fazem nem no que está guardado.
+
 ## 1.283.5
 
 - **Equipamentos do InventarIA**: numa casa com mais de 2.000 itens, todos aparecem. Precisa do InventarIA 1.264.13.

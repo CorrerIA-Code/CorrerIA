@@ -26,6 +26,7 @@ import { sheetsStyles } from "../shared/styles/sheets.js";
 import { cameraVoiceStyles } from "../shared/styles/camera-voice.js";
 import { tasksCalendarStyles } from "../shared/styles/tasks-calendar.js";
 import { calendarNotesStyles } from "../shared/styles/calendar-notes.js";
+import { partsStyles } from "../shared/styles/parts.js";
 import { themeStyles } from "./theme.js";
 import { windowsStyles } from "./windows.js";
 import { settingsStyles } from "./settings.js";
@@ -60,6 +61,7 @@ export const appStyles = [
   cameraVoiceStyles,
   tasksCalendarStyles,
   calendarNotesStyles,
+  partsStyles,
   themeStyles,
   windowsStyles,
   settingsStyles,

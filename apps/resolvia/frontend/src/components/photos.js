@@ -4,14 +4,12 @@
 // as fotos e os PDFs (um boleto, uma guia, um orçamento, um manual, uma nota fiscal), no mesmo lugar e no mesmo limite de 6. O PDF vai como está
 // (até 15 MB). Cada anexo tem o nome, o tipo, o tamanho e a data; Baixar; Apagar, com confirmação; Ler com a IA (com o Usar IA ligado), que sugere o
 // nome e o prazo e a pessoa usa um por um; e Mandar ao Gemini Notebook (só com o CorrerIA conectado a ele), com como foi o envio.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { didNotSave, failedMsg, why, taskOrItem } from "../helpers/util.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { icon } from "../helpers/icon.js";
 import { loadInto, renamedFrom, saveTask } from "../core/load.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["circle"])}</svg>`;
 
 export const MAX_PHOTOS = 6;
 export const MAX_ATTACHMENT = 15 * 1024 * 1024;

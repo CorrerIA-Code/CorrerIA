@@ -85,12 +85,10 @@ button{font:inherit;cursor:pointer}
 /* topo */
 .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .brand{font-family:var(--font-display);font-stretch:80%;font-weight:800;font-size:16px;letter-spacing:.01em;text-transform:none;color:var(--ink)}
-.brand span{color:var(--accent-text)}
 /* O ícone e o nome do app, no alto e na barra lateral, são o botão que leva ao Agora. Só na marca (.brand e .side-brand), para não tirar a borda do
    .store-btn.brand-mark (Entrega aqui) */
 button.brand.brand-mark,button.side-brand.brand-mark{background:none;border:0;margin:0;line-height:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.brand.brand-mark{padding:0}
-button.side-brand.brand-mark{display:block;width:100%}
 .app-ic{display:inline-block;width:1.15em;height:1.15em;margin-right:.28em;vertical-align:-.2em;overflow:visible;color:var(--ink)}
 h1{font-family:var(--font-display);font-stretch:72%;font-weight:800;font-size:34px;line-height:1;letter-spacing:.005em;margin-top:4px;text-wrap:balance}
 

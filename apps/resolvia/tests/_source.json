@@ -40,6 +40,7 @@
   "frontend/src/shared/styles/camera-voice.js",
   "frontend/src/shared/styles/tasks-calendar.js",
   "frontend/src/shared/styles/tasks-notes.js",
+  "frontend/src/shared/styles/parts.js",
   "frontend/src/styles/theme.js",
   "frontend/src/styles/lists.js",
   "frontend/src/styles/list-detail.js",

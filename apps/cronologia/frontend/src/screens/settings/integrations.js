@@ -3,8 +3,9 @@ import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
 import { otherRightThen, otherCloses } from "../now/other-number.js";
 import { plural, hm, dayDiff, dateShort } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { personColor } from "../family/calendar-owners.js";
-import { icon, initial, LATE_READY, LATE_MAX, inHours } from "../routines/labels.js";
+import { initial, LATE_READY, LATE_MAX, inHours } from "../routines/labels.js";
 
 export const IntegrationsPanels = (Base) =>
   class extends Base {

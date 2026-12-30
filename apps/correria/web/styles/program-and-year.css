@@ -6,7 +6,6 @@
    a chave, a linha fina entre um cartão e outro */
 .order-end { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 4px 0 0; padding: 10px 4px 14px;
   border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.order-end .ic { width: 18px; height: 18px; }
 .charts-note { margin: 0 0 6px; }
 .charts-order { list-style: none; margin: 0; padding: 0; }
 .charts-line { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -16,21 +15,14 @@
 .charts-name small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
 .charts-line.off .charts-name b { color: var(--muted); }
 .charts-back { width: 100%; justify-content: center; }
-/* a dobra Onde ver o consumo e o saldo, com o título como o dos Últimos pedidos */
-.usage-where { margin: 10px 0 0; }
-.usage-where .usage-remark:first-of-type { margin-top: 4px; }
 
 /* a dica da tecla «/» no Procurar: só no computador, com o campo vazio */
 .search-quick { position: relative; }
 .search-quick kbd { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); padding: 3px 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; background: var(--card); color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1; pointer-events: none; }
-.search-quick input:focus ~ kbd, .search-quick input:not(:placeholder-shown) ~ kbd { display: none; }
 
 /* o cartão «Vamos começar» da casa nova. No celular, um botão por linha, na largura toda; no computador, dois por linha, e o primeiro (o
    passo certo) sozinho na linha quando sobra um */
 .intro-acts > .btn { width: 100%; min-width: 0; margin: 0; }
-@media (min-width: 1000px) {
-  .intro-acts:not(.choice-line) > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
-}
 
 /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
 @media (max-width: 999.98px), (pointer: coarse) {

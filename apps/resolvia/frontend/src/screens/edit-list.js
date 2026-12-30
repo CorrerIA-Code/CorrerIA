@@ -2,7 +2,7 @@
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { colorPicker } from "../shared/look.js";
 import { PALETTE, colorById, colorVars, fold, guessIcon, LIST_ICONS, ICON_NAMES, NO_COLOR, keyOf } from "../helpers/util.js";
-import { icon } from "../core/keys.js";
+import { icon } from "../helpers/icon.js";
 
 export const EditList = (Base) => class extends Base {
   /**

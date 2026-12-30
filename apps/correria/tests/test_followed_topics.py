@@ -303,8 +303,9 @@ class TheSearch(Base):
                              ({"assunto": "x", "sites": [{"nome": "nexus", "endereco": ""}]}, "Falta o endereço de «nexus»."), ({"assunto": "x", "sites": ["x"]}, "não vale")):
             with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, said):
                 self.t.add(fields)
-        with mock.patch.object(W, "MAX_TOPICS", 1), self.assertRaisesRegex(ValueError, "São até 1 assuntos"):
-            self.t.add({"assunto": "x"})
+        for n in range(35):
+            self.t.add({"assunto": f"x{n}", "recebe": [f"person.p{i}" for i in range(40)]})
+        self.assertEqual((len(self.t.items()), len(self.t.items()[-1]["recebe"])), (36, 40), "quantos a pessoa quiser, para quem ela quiser")
         self.t.turn_on(False)
         with self.assertRaisesRegex(ValueError, "está desligado"):
             self.t.add({"assunto": "x"})

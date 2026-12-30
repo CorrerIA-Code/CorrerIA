@@ -20,7 +20,6 @@ from shared import internet
 from shared.text import fold_keep_spaces
 
 RadioError = radio_browser.RadioError
-MAX_FAVORITES = 60
 KNOWN = 300  # as estações das últimas buscas, para tocar e guardar sem perguntar de novo
 VOLUME, STOP, PAUSE = 4, 4096, 1  # MediaPlayerEntityFeature
 ON_AIR = ("playing", "buffering", "on", "paused")
@@ -50,15 +49,13 @@ class Radio:
 
     # ---- as favoritas da casa
     def favorites(self):
-        return [s for s in store.read_json(self.path).get("favoritas") or [] if isinstance(s, dict) and radio_browser.UUID_RE.fullmatch(str(s.get("id") or ""))][:MAX_FAVORITES]
+        return [s for s in store.read_json(self.path).get("favoritas") or [] if isinstance(s, dict) and radio_browser.UUID_RE.fullmatch(str(s.get("id") or ""))]
 
     def favorite(self, station_id, on):
         """Põe a estação nas favoritas da casa ou tira."""
         with self.lock:
             saved = [s for s in self.favorites() if s["id"] != station_id]
             if on:
-                if len(saved) >= MAX_FAVORITES:
-                    raise RadioError(f"As favoritas são até {MAX_FAVORITES}. Tire uma antes.")
                 saved.append(self.find(station_id))
             store.write_file(self.path, {"favoritas": sorted(saved, key=lambda s: fold_keep_spaces(s["name"]))})
 

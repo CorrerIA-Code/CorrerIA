@@ -234,6 +234,8 @@ class AddAndCharts(Screens):
         self.sees(".page-sheet .add-read", "Achei 1 título na mensagem.")
 
     def test_as_cotas_nos_graficos(self):
+        S.change_settings({"tipos": {"livro": True}})  # sem os Livros, a cota deles não aparece
+        self.addCleanup(S.change_settings, {"tipos": {"livro": False}})
         def quota(**c):
             return lambda j: j.update(gb={"chave": True, "fim": "••••gggg", "erro": "", "cota": dict({"limite": 1000}, **c)})
         for change, sel, sentence, remains in ((quota(usadas=100), ".api-quota:not(.notice):not(.error)", "Consumo das integrações com limite diário.", "restam 900"), (quota(usadas=700, restam=300), ".api-quota.notice", "Consumo das integrações com limite diário.", "restam 300"),

@@ -2,12 +2,10 @@
 // servidor é o shared/data-notice.js): o cartão no alto do Agora e da aba Dados quando os dados não abriram, e a faixa
 // vermelha em toda tela enquanto o que muda não fica guardado (o disco cheio). Na aba Dados, também o cartão de quando os dados
 // não passaram para o banco (shared/database.js).
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { APP } from "../core/app.js";
-import { ICONS } from "../helpers/icons.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const p2 = (n) => String(n).padStart(2, "0");
 /** 22/12/2026, 22:10 */
 export const dayAndTime = (iso) => {

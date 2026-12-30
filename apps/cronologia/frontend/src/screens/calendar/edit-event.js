@@ -11,7 +11,7 @@ import {
   plural, clip, cap, WEEKDAYS, WEEKDAYS_SHORT, weekDaysOf, withWeekDays, withEach, firstWeekDay, ymd, hm, fromYmd, startOfDay, addDays,
   sameDay, dayDiff, isoLocal, dayLabel, REPEATS, repeatsName, rruleLabel, freqOf, openedInTurn, seriesDay, failedMsg,
 } from "../../helpers/util.js";
-import { icon } from "../../core/keys.js";
+import { icon } from "../../helpers/icon.js";
 
 const timeRange = (e) => (e.allDay ? "Dia todo" : `${hm(e.start)} – ${hm(e.end)}`);
 

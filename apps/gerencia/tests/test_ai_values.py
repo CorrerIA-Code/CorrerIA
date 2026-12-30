@@ -17,7 +17,7 @@ from datetime import date
 
 from tests.base import import_server
 import_server()
-from services import calc  # noqa: E402
+from services import calc, month_dates  # noqa: E402
 from ai import chat  # noqa: E402
 from ai import tools_gerencia as F  # noqa: E402
 
@@ -72,7 +72,7 @@ class TodayValue(unittest.TestCase):
             self.assertGreater(vh[k], calc.num(next(i for i in d["investimentos"] if i["id"] == k)["valor"]), f"{k} rende")
         self.assertEqual((vh["e"], vh["f"]), (7000, 900), "a renda variável (estimado) e o parado ficam como informados")
         self.assertLess(vh["g"], 60000, "o carro perde valor")
-        days = calc.business_days(date(2025, 6, 2), TODAY) / 252
+        days = month_dates.business_days(date(2025, 6, 2), TODAY) / 252
         self.assertAlmostEqual(vh["h"], 300000 * 1.03 ** days + 20000 * 0.9 ** days, places=6, msg="cada parte na taxa dela")
         ia = ai_investments(d)
         self.assertEqual({i["id"]: i["valor_hoje"] for i in ia["investimentos"]}, {k: round(v, 2) for k, v in vh.items()})

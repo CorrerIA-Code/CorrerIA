@@ -6,7 +6,7 @@ import { NOW_CARDS, nowOrder } from "../../../../rootfs/app/services/kinds.js";
 import { nowQueue } from "./now-summary.js";
 import { dialogOrder, noCards } from "../../components/card-order-window.js";
 import { colorVars, plural, cap, hm, startOfDay, addDays, dayDiff, dateLong, dateShort, untilLabel, durationLabel } from "../../helpers/util.js";
-import { icon } from "../../core/keys.js";
+import { icon } from "../../helpers/icon.js";
 import { isShowOnly } from "../routines/labels.js";
 import { NowOrderBase } from "../../shared/now-order.js";
 
@@ -275,7 +275,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
   }
 
   /**
-   * App recém-instalado e os calendários já com rotinas dele (de_antes, do servidor: services/home.js): o backup traz de volta o resto. Some no
+   * App recém-instalado e os calendários já com rotinas dele (de_antes, do servidor: services/calendar-index.js): o backup traz de volta o resto. Some no
    * Restaurar, no Agora não (para a casa toda) e quando alguém marca o primeiro Feito.
    */
   _renderFromBefore() {

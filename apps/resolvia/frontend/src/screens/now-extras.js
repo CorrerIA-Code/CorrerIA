@@ -2,17 +2,15 @@
 // Outro, e até três tarefas que cabem. Cada tarefa tem quanto tempo leva: a pessoa diz no Editar tarefa ou, com o Usar IA, a IA dá um palpite, uma
 // vez. Rever as paradas: uma vez por mês, o Agora oferece rever o que está na lista há mais tempo que o Parada depois de, uma por vez: Fazer nesta semana, Deixar para
 // depois ou Não preciso mais. O servidor guarda pelo nome da tarefa (services/per-task.js). Mixed into <resolvia-panel>.
-import { html, live, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, live, nothing, repeat } from "../../vendor/lit-all.min.js";
 import { addDays, clip, dayDiff, dueInfo, F, fromYmd, has, isDone, keyOf, parseDue, plural, why, numberOnly, ymd } from "../helpers/util.js";
 import { stripMark } from "./points.js";
 import { ageText } from "../../../rootfs/app/services/start-here.js";
 import { alreadyAsks, staleAfter, STALE_DAYS, STALE_RANGE, TIME_BATCH, TIME_MAX, isTimeOk } from "../../../rootfs/app/services/per-task.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { icon } from "../helpers/icon.js";
 import { loadInto, saveTask } from "../core/load.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 /** «20 min», «1 h», «1 h 30 min» */
 export const timeTxt = (m) => [m >= 60 ? `${Math.floor(m / 60)}\u00a0h` : "", m % 60 || m < 60 ? `${m % 60}\u00a0min` : ""].filter(Boolean).join(" ");

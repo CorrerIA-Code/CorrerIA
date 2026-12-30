@@ -7,13 +7,8 @@
 .side-bolt { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
 .side-bolt .ic { width: 18px; height: 18px; }
 .side-nav, .side-items { display: grid; gap: 2px; }
-.side-link, .side-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 10px; text-align: left; color: var(--text); font-weight: 500; }
-.side-link .ic { width: 20px; height: 20px; color: var(--muted); }
-.side-link:hover, .side-item:hover { background: var(--card-2); }
 .side-link[aria-current="page"], .side-conv.on .side-item { background: var(--card); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
-.side-link[aria-current="page"] .ic { color: var(--accent-text); }
 .side-h { display: flex; align-items: center; justify-content: space-between; padding: 22px 10px 8px; }
-.side-h span { font: 600 17px/1.2 var(--font-d); color: var(--text); }
 .side-new { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--accent-text); }
 .side-new:hover { background: var(--card-2); }
 .side-conv { position: relative; }
@@ -26,18 +21,9 @@
 .side-all:hover { background: var(--card-2); }
 .side-conv:hover .side-x, .side-x:focus-visible, .side-conv.on .side-x { opacity: 1; }
 .side-empty { margin: 0; padding: 6px 10px; color: var(--muted); font-size: 14px; }
-.side-foot { margin: auto 0 0; padding: 18px 10px 0; font-size: 13px; color: var(--muted); }
-/* O nome do app e o botão que recolhe a barra do lado. Recolhida (.side-short, só no computador), ficam os ícones, com o nome da tela na dica, e o
-   número no canto do ícone; as listas, o Procurar e a versão voltam com a barra aberta */
-.side-upper { display: flex; align-items: center; gap: 4px; padding-bottom: 8px; }
-.side-upper > .side-brand { flex: 1; min-width: 0; padding: 4px 10px; }
-.side-fold { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; color: var(--muted); }
-.side-fold .ic { width: 20px; height: 20px; }
 @media (min-width: 1000px) {
   body.sidebar.side-short { --side-w: 72px; }
   body.sidebar.side-short #sidebar { padding-left: 14px; padding-right: 13px; }
-  .side-short .side-upper { flex-direction: column; }
-  .side-short .side-link { position: relative; justify-content: center; padding: 8px 0; }
   .side-short .side-link > span:not(.n-behind) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .side-short .side-link > .n-behind { position: absolute; top: 0; left: calc(50% + 2px); margin: 0; box-shadow: 0 0 0 2px var(--bg); }
 }
@@ -46,11 +32,7 @@
 .side-conv, .side-item, .side-search { min-width: 0; }
 .side-item .sl-excerpt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #sidebar { overflow-x: hidden; }
-/* a alça (o .grip) e a linha que anda; as outras abrem espaço */
-.grip { cursor: grab; touch-action: none; color: var(--muted); }
-.grip:active { cursor: grabbing; }
 .drag-active { position: relative; z-index: 5; background: var(--card); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .18); }
-.opening { transition: transform .16s ease; }
 @media (min-width: 1000px) {
   body.sidebar { --side-w: 272px; padding-left: var(--side-w); }
   body.sidebar #sidebar { display: flex; flex-direction: column; gap: 2px; position: fixed; inset: 0 auto 0 0; z-index: 30; width: var(--side-w);

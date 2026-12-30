@@ -52,6 +52,14 @@ class DatabaseBase(Base):
                 with open(self.full_path(name), "w", encoding="utf-8") as f:
                     json.dump(d, f)
 
+    def as_before(self):
+        """Tudo o que há no banco, com as conversas da tela e as últimas mensagens de volta no conversas.json, como antes de passarem para a linha de cada uma."""
+        out = {n: json.loads(S.DATABASE.text(S.OF_BANK[n])) for n in BEFORE}
+        store = S.conversation_store
+        chats = [{**{k: v for k, v in h.items() if k not in ("quem", "quantas")}, "mensagens": store.messages("u-ana", h["id"])} for h in store.heads("u-ana")]
+        out["conversas.json"] = {**out["conversas.json"], "tela": {"u-ana": {"atual": store.opened("u-ana"), "lista": chats}} if chats else {}, "registro": T.whole_log()}
+        return out
+
     def destroy(self):
         with open(S.DATABASE.file, "wb") as f:
             f.write(b"o cartao com defeito " * 40)
@@ -70,9 +78,9 @@ class TestTicket(DatabaseBase):
         self.old()
         S.open_datastore()
         for name, d in BEFORE.items():
-            self.assertEqual(json.loads(S.DATABASE.text(S.OF_BANK[name])), d, name)
+            self.assertEqual(self.as_before()[name], d, name)
             self.assertEqual((os.path.exists(self.full_path(name)), os.path.exists(os.path.join(S.DATABASE.before, name))), (False, True), name)
-        self.assertEqual((S.read_conversations()["registro"][0]["texto"], S.rounds_history()[0]["onde"], S.USAGE.read()["dias"]["2026-12-05"]["chamadas"], S.COSTS._read(S.COSTS.file)["dias"].keys()),
+        self.assertEqual((T.whole_log()[0]["texto"], S.rounds_history()[0]["onde"], S.USAGE.read()["dias"]["2026-12-05"]["chamadas"], S.COSTS._read(S.COSTS.file)["dias"].keys()),
                          ("oi", "Sala", 2, BEFORE["custo_ia.json"]["dias"].keys()))
         # as configurações, com as chaves, continuam no arquivo: o banco, que se baixa, não as tem
         self.assertTrue(os.path.exists(S.CONFIG_FILE))
@@ -85,10 +93,10 @@ class TestTicket(DatabaseBase):
             S.open_datastore()
             self.assertEqual(self.j("/api/estado")[1]["sem_banco"], True)
             S.record("recebida", "Ana", "nova")
-        self.assertEqual([x["texto"] for x in json.loads(T.read_data(S.CONVERSATIONS_FILE))["registro"]], ["nova", "oi"])
+            self.assertEqual([x["texto"] for x in T.whole_log()], ["nova", "oi"])
         S.DATABASE.forget()  # reiniciou, com espaço
         S.open_datastore()
-        self.assertEqual((self.j("/api/estado")[1]["sem_banco"], [x["texto"] for x in S.read_conversations()["registro"]], S.DID_NOT_OPEN_LIST), (False, ["nova", "oi"], set()))
+        self.assertEqual((self.j("/api/estado")[1]["sem_banco"], [x["texto"] for x in T.whole_log()], S.DID_NOT_OPEN_LIST), (False, ["nova", "oi"], set()))
 
     def test_as_visoes_abrem(self):
         self.old()
@@ -113,11 +121,12 @@ class TestTicket(DatabaseBase):
         os.utime(S.CONVERSATIONS_FILE, (time.time() + 60,) * 2)
         S.DATABASE.forget()
         S.open_datastore()
-        self.assertEqual([x["texto"] for x in S.read_conversations()["registro"]], ["na antiga", "oi"])
+        self.assertEqual([x["texto"] for x in T.whole_log()], ["na antiga", "oi"])
         v = S.backups.list_items(S.VERSIONS_DIR)
         self.assertEqual([x["motivo"] for x in v], ["de quando o CorrerIA estava numa versão antiga"])
         kept = S.backups.open_(S.VERSIONS_DIR, v[0]["nome"])
-        self.assertEqual(json.loads(S.backups.one_file(kept, "conversas.json")), BEFORE["conversas.json"])
+        self.assertEqual(json.loads(S.backups.one_file(kept, "conversas.json"))["conversas"], BEFORE["conversas.json"]["conversas"])
+        self.assertIn("Quanto gastei?", S.backups.one_file(kept, "conversas_da_tela.json"))
         self.assertEqual(json.loads(S.backups.one_file(kept, "rondas.json")), BEFORE["rondas.json"])
 
 
@@ -135,8 +144,8 @@ class TestBroke(DatabaseBase):
         self.version("2026-12-22-221000")
         S.record("recebida", "Ana", "depois")
         self.destroy()
-        self.assertEqual(S.read_conversations()["registro"][0]["texto"], "oi")
-        self.assertEqual({n: self.text(n) for n in BEFORE}, BEFORE, "todos voltam, não só o que foi pedido")
+        self.assertEqual(T.whole_log()[0]["texto"], "oi")
+        self.assertEqual(self.as_before(), BEFORE, "todos voltam, não só o que foi pedido")
         self.assertEqual((S.DID_NOT_OPEN_LIST, S.load_config()["cor"], len(T.bad(S, "conversas.json"))), (set(), "verde", 1))
         self.assertEqual(self.j("/api/estado")[1]["dados"], {"voltou": "2026-12-22T22:10:00", "de": "dos dados"})
 
@@ -145,7 +154,7 @@ class TestBroke(DatabaseBase):
         S.record("recebida", "Ana", "depois")
         self.assertTrue(S.DATABASE.daily_backup())
         self.destroy()
-        self.assertEqual([x["texto"] for x in S.read_conversations()["registro"]], ["depois", "oi"])
+        self.assertEqual([x["texto"] for x in T.whole_log()], ["depois", "oi"])
         self.assertEqual(S.notice_data()["voltou"][:13], S.datetime.fromtimestamp(os.path.getmtime(S.DATABASE.backup)).isoformat()[:13])
 
     def test_so_o_ruim_volta_e_os_outros_ficam_como_estao(self):
@@ -153,7 +162,7 @@ class TestBroke(DatabaseBase):
         S.record("recebida", "Ana", "depois")
         T.spoil(S, "rondas.json")
         self.assertEqual(S.rounds_history()[0]["onde"], "Sala")
-        self.assertEqual([x["texto"] for x in S.read_conversations()["registro"]], ["depois", "oi"])
+        self.assertEqual([x["texto"] for x in T.whole_log()], ["depois", "oi"])
         self.assertEqual(S.notice_data(), {"voltou": "2026-12-22T22:10:00", "de": S.OF_WHAT.get("rondas.json", "dos dados")})
 
     def test_sem_nada_bom_so_as_contas_recomecam(self):
@@ -172,12 +181,12 @@ class TestBroke(DatabaseBase):
         self.destroy()
         self.assertEqual((S.read_json(S.CONVERSATIONS_FILE), "conversas.json" in S.DID_NOT_OPEN_LIST), ({}, True))
         self.assertEqual(self.j("/api/dados/importar", {"zip": base64.b64encode(zip_).decode()})[0], 200)
-        self.assertEqual(({n: self.text(n) for n in BEFORE}, S.DID_NOT_OPEN_LIST), (BEFORE, set()))
+        self.assertEqual((self.as_before(), S.DID_NOT_OPEN_LIST), (BEFORE, set()))
         T.delete_folder(S.VERSIONS_DIR)
         self.destroy()
         S.read_conversations()
         self.assertEqual(self.j("/api/dados/zerar", {"confirmar": True})[0], 200)
-        self.assertEqual((S.read_conversations()["registro"], S.rounds_history(), S.DATABASE.check(), S.DID_NOT_OPEN_LIST, S.load_config()["cor"]), ([], [], "", set(), "verde"))
+        self.assertEqual((T.whole_log(), S.rounds_history(), S.DATABASE.check(), S.DID_NOT_OPEN_LIST, S.load_config()["cor"]), ([], [], "", set(), "verde"))
 
     def test_estragou_depois_da_ultima_leitura(self):
         """A gravação que acha o banco ruim: ele volta da versão, e a gravação entra."""
@@ -185,7 +194,7 @@ class TestBroke(DatabaseBase):
         S.DATABASE.read("rondas")
         self.destroy()
         S._write(S.JUMPS_FILE, {"casa": {"": "2026-12-07T10:00:00"}})
-        self.assertEqual((self.text("ronda_pulos.json"), self.text("conversas.json")), ({"casa": {"": "2026-12-07T10:00:00"}}, BEFORE["conversas.json"]))
+        self.assertEqual((self.text("ronda_pulos.json"), self.as_before()["conversas.json"]), ({"casa": {"": "2026-12-07T10:00:00"}}, BEFORE["conversas.json"]))
         T.delete_folder(S.VERSIONS_DIR)
         self.destroy()
         with self.assertRaises(S.backups.DataError):
@@ -197,7 +206,7 @@ class TestBroke(DatabaseBase):
     def test_ao_ligar_um_defeito_que_ainda_deixa_ler(self):
         with mock.patch.object(S.DATABASE, "check", side_effect=["página 9 com defeito", "", "", ""]):
             S.open_datastore()
-        self.assertEqual(({n: self.text(n) for n in BEFORE}, S.notice_data(), len(T.bad(S, "conversas.json"))), (BEFORE, {}, 1), "nada se perdeu")
+        self.assertEqual((self.as_before(), S.notice_data(), len(T.bad(S, "conversas.json"))), (BEFORE, {}, 1), "nada se perdeu")
         with mock.patch.object(S.DATABASE, "check", side_effect=OSError("ocupado")), mock.patch.object(S.DATABASE, "redo") as redo:
             S.open_datastore()
         self.assertFalse(redo.called, "não deu para olhar: nada é refeito")
@@ -212,7 +221,8 @@ class TestBroke(DatabaseBase):
     def test_o_cartao_que_nao_leu(self):
         with mock.patch.object(S.DATABASE, "_build", side_effect=OSError(5, "Input/output error")):
             self.assertEqual(S.read_json(S.CONVERSATIONS_FILE), {})
-        self.assertEqual((S.read_conversations()["registro"][0]["texto"], T.bad(S, "conversas.json"), S.DID_NOT_OPEN_LIST), ("oi", [], set()))
+        self.assertIn("conversas", S.read_json(S.CONVERSATIONS_FILE))
+        self.assertEqual((T.whole_log()[0]["texto"], T.bad(S, "conversas.json"), S.DID_NOT_OPEN_LIST), ("oi", [], set()))
 
 
 class TestDownload(DatabaseBase):

@@ -4,13 +4,14 @@ import { foldText, everyLabel, PERIODS as PERIODS_DAY, periodOfHour } from "../.
 import { PERIODS, SCORE_MAX } from "../../../../rootfs/app/services/score.js";
 import { saysWho } from "../../../../rootfs/app/services/take-turns.js";
 import { colorVars, ymd, withAnd, failedMsg } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { KIND_UI } from "../routines/labels.js";
 import { pathOf } from "../../core/routes.js";
 import { personColor } from "../family/calendar-owners.js";
 import { timeField } from "../../components/when-picker.js";
 import { whenSearch } from "../now/panel-rules.js";
 import { otherRightThen, otherCloses } from "../now/other-number.js";
-import { icon, initial } from "./terms.js";
+import { initial } from "./terms.js";
 
 // o Outro do O placar fecha abre com o de agora
 const EACH_OF = { semana: { n: 7, unit: "dias" }, quinzena: { n: 2, unit: "semanas" }, mes: { n: 1, unit: "meses" } };

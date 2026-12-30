@@ -8,7 +8,7 @@ from datetime import date, timedelta
 from tests.base import import_server
 
 S = import_server()
-from services import calc  # noqa: E402
+from services import calc, month_dates  # noqa: E402
 from ai import chat  # noqa: E402
 from ai import tools_gerencia as F  # noqa: E402
 from services import hourly_salary  # noqa: E402
@@ -152,8 +152,8 @@ class TestMonth(unittest.TestCase):
         self.assertEqual((e["horas"], e["uteis"], e["media"], e["previsao"]), (12, 1, 12, 228), "as do feriado entram na média do dia útil")
         self.assertEqual(hourly_salary.workdays(2026, 11, 30), 19)
         self.assertEqual(hourly_salary.workdays(2026, 12, 31), 22)
-        calc.HOLIDAYS = {2026: {"2026-11-03": "Feriado inventado"}}
-        self.addCleanup(setattr, calc, "HOLIDAYS", {})
+        month_dates.HOLIDAYS = {2026: {"2026-11-03": "Feriado inventado"}}
+        self.addCleanup(setattr, month_dates, "HOLIDAYS", {})
         self.assertEqual(hourly_salary.state(d, date(2026, 11, 3))["uteis"], 1, "os da BrasilAPI no lugar da conta: 02/11 conta e 03/11 não")
 
     def test_nao_pronto(self):

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.195.15
+
+- **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.
+
 ## 1.195.14
 
 - **Casa grande**: o EconomIA vê todos os itens e consumíveis do InventarIA. Antes, dizia que não tinha em casa o que passava dos primeiros 2.000 itens ou 500 consumíveis. Precisa do InventarIA 1.264.13.

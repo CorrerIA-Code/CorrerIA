@@ -8,7 +8,6 @@
 .notice-detail > summary { display: flex; align-items: center; gap: 8px; padding: 11px 13px; cursor: pointer; list-style: none; font: 650 14px/1.35 var(--font); color: var(--ink); -webkit-tap-highlight-color: transparent; }
 .notice-detail > summary .av-t { flex: 1 1 auto; min-width: 0; }
 .notice-detail > summary .av-n { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--ink); white-space: nowrap; }
-.notice-detail > summary .av-ch { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
 .notice-detail .nfce-pending-l { padding: 8px 10px 10px; border-top: 1px solid color-mix(in srgb, var(--warn) 18%, transparent); }
 .nfce-busy { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: var(--tag-text); }
 .nfce-bts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

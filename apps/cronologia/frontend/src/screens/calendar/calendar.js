@@ -6,7 +6,8 @@ import { SEARCH_LIST, searchDialog } from "./event-search.js";
 import {
   colorVars, fold, plural, cap, WEEKDAYS_SHORT, MONTHS, ymd, hm, startOfDay, addDays, addMonths, sameDay, startOfWeek, dayLabel, dayName,
 } from "../../helpers/util.js";
-import { holiday, MODE_KEY, HOUR_H, icon, local } from "../../core/keys.js";
+import { icon } from "../../helpers/icon.js";
+import { holiday, MODE_KEY, HOUR_H, local } from "../../core/keys.js";
 
 export const CalendarScreen = (Base) => class extends Base {
   _openDay(d, mode) {

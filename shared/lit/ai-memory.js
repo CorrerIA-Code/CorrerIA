@@ -4,11 +4,9 @@
 // Arquivo igual nos apps em Node. Quem usa oferece _aiMemoryCall(acao, payload) -> {lista, max}
 // (acao: get, add {texto}, del {frase: o id dela}), e tem o _secHead e o _showToast. A busca rápida (o campo no alto da
 // lista, com mais de uma frase) é a do search.js (o SearchMixin), que quem usa também tem.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.star || "")}</svg>`;
 
 export const AI_MEMORY_REREAD_MS = 30000;
 export const AI_MEMORY_LEAD = "O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.";

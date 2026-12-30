@@ -277,6 +277,24 @@ class TestChromeCdpEServer(unittest.TestCase):
             self.assertEqual(calls[1]["comodo"], "Cozinha")
             self.assertEqual(calls[1]["itens"][0]["valor"], 32.9)
 
+    def test_a_nota_comprida_entra_inteira(self):
+        """As 163 linhas de uma compra do mês vão em partes que o InventarIA aceita (até 30 de cada vez); se ele recusa no meio, a pessoa sabe quantas entraram."""
+        f, calls = {"id": "inventario_cadastrar_itens", "app": {"app": "inventario"}, "nome": "cadastrar_itens"}, []
+        items = [{"nome": f"Produto {n}", "destino": "consumivel" if n % 2 else "item"} for n in range(163)]
+
+        def use(_f, args, _person, _client):
+            calls.append(args["itens"])
+            return ("Cadastrados.", False) if len(calls) <= accepts else ("Sem espaço.", True)
+        with mock.patch.object(S.TOOL_DEF, "find", return_value=f), mock.patch.object(S.TOOL_DEF, "use", side_effect=use):
+            accepts = 99
+            r = S.nfce_send({"comodo": "Cozinha", "itens": items})
+            self.assertEqual((r["consumiveis"], r["itens"], sum(map(len, calls)), max(map(len, calls))), (81, 82, 163, 25))
+            self.assertEqual(len({x["nome"] for c in calls for x in c}), 163, "nenhuma ficou para trás")
+            calls.clear()
+            accepts = 2
+            with self.assertRaisesRegex(ValueError, "^Entraram 50 de 163; os outros, não. "):
+                S.nfce_send({"comodo": "Cozinha", "itens": items})
+
     def test_rotas_http_nfce(self):
         cdp = _FakeCdp()
         self.addCleanup(cdp.close)

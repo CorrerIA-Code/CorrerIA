@@ -1,12 +1,8 @@
 // O que mais de uma tela do ResolvIA usa: os ícones das telas, as opções da repetição e o que o aparelho guarda.
-import { html, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
 
 export const THEME_KEY = "resolvia.theme";
 export const LOCAL_PREFS_KEY = "resolvia.prefs";
 
-export const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 export const store = {
   get(key, fallback) {
     try {

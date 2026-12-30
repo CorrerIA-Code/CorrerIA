@@ -9,17 +9,15 @@
 // - o item apagado em outro aparelho deixa a janela aberta, com o Adicionar de novo (f.sumiu);
 // - quem apaga guarda tudo o que o item tinha, e o Desfazer põe de volta.
 // Mixed into <resolvia-panel>.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { F, has, clip, parseDue, dueInfo, why, didNotSave, keyOf, isDone, number, FAILED_MSG, NO_CONNECTION, taskOrItem, countOf } from "../helpers/util.js";
 import { stripMark, markOf } from "../screens/points.js";
 import { label } from "../../../rootfs/app/services/repeat-types.js";
 import { mergeSteps, stepsOk } from "../components/steps.js";
 import { timeTxt } from "../screens/now-extras.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 const isEqual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 /** «a, b e c» */

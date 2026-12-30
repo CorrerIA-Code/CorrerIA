@@ -39,7 +39,7 @@ PAGES = 5  # de 100 e-mails, no máximo, em cada procura
 MINUTES = (15, 10080)  # entre uma procura e outra: de 15 minutos a 7 dias
 WAITS = (5, 15, 60, 180)  # os minutos até tentar de novo com a rede, o limite ou o Google fora do ar
 AGAIN, AGAIN_UNTIL = 600, 7200  # o aviso que não saiu: de 10 em 10 minutos, por 2 horas; depois, junto com cada procura
-MAX_SENDERS = 12
+SENDERS_A_SEARCH = 25  # os de cada busca no Gmail: uma lista grande demais numa só não cabe no endereço
 ITS = {"SENT", "DRAFT", "CHAT"}  # o que a própria pessoa escreveu
 STORES_DAYS, STORES_READ, MAX_STORES = 90, 60, 12  # o Procurar lojas: os e-mails dos últimos dias, quantos lê (só o cabeçalho) e quantas mostra
 TIME_RE = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
@@ -152,9 +152,9 @@ class Emails:
                     item_list.append(r)
         minutes_count = int(_number(d.get("minutos"), 60))
         receives = d.get("recebe") if isinstance(d.get("recebe"), list) else []
-        return {"on": d.get("on") is True, "remetentes": rem[:MAX_SENDERS], "minutos": min(max(minutes_count, MINUTES[0]), MINUTES[1]),
-                "recebe": [r for r in receives if isinstance(r, str) and r][:20], "agenda_on": d.get("agenda_on") is True, "agenda": calendar[:MAX_SENDERS],
-                "entregas_on": d.get("entregas_on") is True, "entregas": deliveries[:MAX_SENDERS],
+        return {"on": d.get("on") is True, "remetentes": rem, "minutos": min(max(minutes_count, MINUTES[0]), MINUTES[1]),
+                "recebe": [r for r in receives if isinstance(r, str) and r], "agenda_on": d.get("agenda_on") is True, "agenda": calendar,
+                "entregas_on": d.get("entregas_on") is True, "entregas": deliveries,
                 "entregas_hora": d["entregas_hora"] if d.get("entregas_hora") == "" or TIME_RE.fullmatch(str(d.get("entregas_hora") or "")) else "08:00"}
 
     def whose(self, e=None):
@@ -199,8 +199,6 @@ class Emails:
                     e[item_list] = [x for x in e[item_list] if x != r]
                     st["desde"].pop(r, None)
                 elif r not in e[item_list]:
-                    if len(e[item_list]) >= MAX_SENDERS:
-                        raise ValueError(f"São até {MAX_SENDERS} remetentes. Tire um para pôr outro.")
                     if item_list != "remetentes" and r == gov_rules.GOV:  # levaria todos os avisos do governo
                         raise ValueError("Escreva o endereço inteiro do órgão.")
                     for another in ("remetentes", "agenda", "entregas"):
@@ -214,7 +212,7 @@ class Emails:
                     raise ValueError("Escolha de 15 minutos a 7 dias.")
                 e["minutos"] = n
             if "recebe" in c:
-                e["recebe"] = [r for r in c["recebe"] if isinstance(r, str) and r][:20] if isinstance(c["recebe"], list) else []
+                e["recebe"] = [r for r in c["recebe"] if isinstance(r, str) and r] if isinstance(c["recebe"], list) else []
             self._write(e)
             self._write_state(st)
             return e
@@ -498,7 +496,8 @@ class Emails:
             if not i.get("avisado"):  # o app parou, ou o Home Assistant não respondeu, na hora de avisar
                 self._notify(i)
         start = max(now - DAYS * DAY, min(st["desde"][r] for r in rem), min(st["ate"], now) - DAY)
-        new_ones = [i for i in reversed(self._ids(gov_rules.search(rem, start))) if i not in st["vistos"]]
+        found = [i for n in range(0, len(rem), SENDERS_A_SEARCH) for i in self._ids(gov_rules.search(rem[n:n + SENDERS_A_SEARCH], start))]
+        new_ones = [i for i in reversed(dict.fromkeys(found)) if i not in st["vistos"]]
         n = was_missing = followed = 0
         for i in new_ones[:PER_TIME]:
             try:

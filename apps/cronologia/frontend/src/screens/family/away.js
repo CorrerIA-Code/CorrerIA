@@ -3,7 +3,7 @@ import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { datePickField } from "../../components/date-picker.js";
 import { didNotCome } from "../../shared/search.js";
 import { plural, ymd, fromYmd, startOfDay, addDays, dayDiff, dayLabel, dateShort, failedMsg } from "../../helpers/util.js";
-import { icon } from "../../core/keys.js";
+import { icon } from "../../helpers/icon.js";
 
 export const AwayMixin = (Base) => class extends Base {
   /**

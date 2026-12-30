@@ -325,6 +325,11 @@
     "cronologia",
     "memoria"
    ],
+   "icon.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "icons.js": [
     "resolvia",
     "cronologia",
@@ -387,6 +392,11 @@
     "memoria"
    ],
    "styles/cards.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "styles/parts.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -963,6 +973,10 @@
     "inventaria",
     "economia",
     "odisseia"
+   ],
+   "chart_svg.py": [
+    "gerencia",
+    "economia"
    ],
    "ai_answer.py": [
     "correria",

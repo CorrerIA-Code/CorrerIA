@@ -14,6 +14,7 @@ from tests.base import FakeServer, empty_out, import_server, ROOT, read_pdf, pdf
 from tests.fakes import closed_port
 from tests.pdf_reader import problems, read
 S = import_server()
+from services import app_color  # noqa: E402
 from shared import safe_files  # noqa: E402
 
 SOURCES = os.path.join(ROOT, "tests", "e2e", "fixtures", "fonts")
@@ -773,7 +774,7 @@ class TestImagesBackupsVersions(unittest.TestCase):
                 return date(2026, 11, 11)
         d = data(investimentos=[{"id": "1", "nome": "CDB Azul", "valor": 1000, "indexador": "parado", "tipo": "cdb"}])
         d["ajustes"]["cor"] = "#8BD45F"  # escolhida antes: a Cor do dia vale mesmo assim
-        with mock.patch.object(S.calc, "date", Day):
+        with mock.patch.object(app_color, "date", Day):
             h = S.generate_report(d)
         h = h.decode() if isinstance(h, bytes) else h
         self.assertIn(":root{--a:#FF5A4F;", h, "11/11/2026: Vermelho")

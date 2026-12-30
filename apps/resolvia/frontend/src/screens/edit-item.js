@@ -10,7 +10,8 @@ import { timeTxt } from "./now-extras.js";
 import { renderCalendar, monthOf } from "../shared/calendar.js";
 import { findDate, markedBackground, scrollBackground } from "../shared/date-in-name.js";
 import { F, has, colorVars, plural, parseDue, dueInfo, quickDates, shortDate, timeSlots, ymd, numberOnly, keyOf, isDone, taskOrItem } from "../helpers/util.js";
-import { icon, store, quickIc, DEFAULT_TIME } from "../core/keys.js";
+import { icon } from "../helpers/icon.js";
+import { store, quickIc, DEFAULT_TIME } from "../core/keys.js";
 
 const REPEAT_PICKS = [
   { days: 1, label: "Todo dia" },

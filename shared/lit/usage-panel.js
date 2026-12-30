@@ -5,6 +5,7 @@
 // its own gap. With the Agrupar por of the CorrerIA, the «Em 7 dias» with the kinds left.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
+import { icon } from "../helpers/icon.js";
 import { fromYmd, pad, ymd } from "./basics.js";
 
 const WD = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
@@ -18,8 +19,6 @@ const iconS = (name) =>
 /** The arrow of a fold (turns when open), like the CorrerIA. */
 const chevron = html`<svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS["chevron-right"])}</svg>`;
 const n1 = (v) => String(Math.round(v * 10) / 10).replace(".", ",");
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || "")}</svg>`;
 /** The small title of a part of the card (Custo pelo CorrerIA), with its icon, like the Como configurar of the family. */
 const subTitle = (ic, text) => html`<div class="usage-sub">${icon(ic)}<span>${text}</span></div>`;
 /** US$ 0,09 in a cost tile; below one cent, US$ 0 and «menos de 1 centavo» under it (like the CorrerIA). */

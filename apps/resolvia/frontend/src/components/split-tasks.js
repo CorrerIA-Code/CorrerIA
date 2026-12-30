@@ -2,15 +2,13 @@
 // cada um antes de valer; o toque numa tarefa passa para outra pessoa ou diz que alguém não faz aquilo (o app lembra). Cada um recebe a sua parte no
 // celular. A conta é a do services/split-tasks.js, a mesma do CorrerIA, e o servidor guarda pelo nome da tarefa (services/per-task.js: quem e
 // nao_faz). Desligado de início (Opções › Quem faz). Mixed into <resolvia-panel>.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { fold, isDone, failedMsg, didNotSave, plural } from "../helpers/util.js";
 import { timeTxt } from "../screens/now-extras.js";
 import { loads, divide, passesOn } from "../../../rootfs/app/services/split-tasks.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 const E = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
 
 export const SplitMixin = (Base) =>

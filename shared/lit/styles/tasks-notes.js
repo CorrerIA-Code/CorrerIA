@@ -394,4 +394,110 @@ export const tasksNotesStyles = css`
   rel-corpo + .now-order {
     margin-top: 18px; /* A 18 px da marca do fim, como do último cartão no Agora e nos Gráficos */
   }
+  .tag .i {
+    width: 13px;
+    height: 13px;
+  }
+  .field-hint .i {
+    width: 17px;
+    height: 17px;
+    margin-top: 1px;
+    color: var(--rv-accent-ink);
+  }
+  .offline .i {
+    width: 17px;
+    height: 17px;
+  }
+  .quick {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin: 0 -18px 14px;
+    padding: 6px 18px 10px;
+    background: linear-gradient(var(--rv-bg) 78%, transparent);
+  }
+  .check .i {
+    width: 16px;
+    height: 16px;
+    stroke-width: 3.2;
+  }
+  .lnk .i {
+    width: 14px;
+    height: 14px;
+  }
+  .tab .i {
+    width: 23px;
+    height: 23px;
+  }
+  .side-tile .i {
+    width: 15px;
+    height: 15px;
+  }
+  .btn > .i {
+    width: 18px; /* Eram 22 px, o ícone solto */
+    height: 18px;
+    flex: none;
+  }
+  /* PADROES.md: botões lado a lado têm o mesmo tamanho; na confirmação, metade para cada um */
+  .confirm-text + .sheet-actions > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 10px; /* em 320 px, mais lugar para o nome */
+  }
+  .imp-error .i {
+    width: 17px;
+    height: 17px;
+    margin-top: 1px;
+    flex: none;
+  }
+  @media (max-width: 600px) {
+    .more-tabs .i {
+      display: none;
+    }
+  }
+  .ai-state {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--rv-surface-2);
+  }
+  /* every row with a title has its icon before it; no line between the options of a section (the icon marks where
+  each one starts); the lists of data (with the square of the icon) keep the line */
+  .label:has(> .lbl-ic), .flabel:has(> .lbl-ic) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .text-btn:has(> .i) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .spin .i {
+    width: 34px;
+    height: 34px;
+  }
+  .toast button .i,
+  .cam-done .i {
+    width: 18px;
+    height: 18px;
+  }
+  .mic-top .i {
+    width: 22px;
+    height: 22px;
+  }
+  .voice-mic .i {
+    position: relative;
+    width: 40px;
+    height: 40px;
+  }
+  .heard .i {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    color: var(--rv-accent-ink);
+  }
 `;

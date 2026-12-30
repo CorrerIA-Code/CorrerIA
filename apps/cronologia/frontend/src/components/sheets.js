@@ -1,8 +1,8 @@
 // Qual janela aparece agora, com o título e o X. Mixed into <cronologia-app>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
+import { icon } from "../helpers/icon.js";
 import { renderChartsOrder, renderReportOrder } from "../screens/reports/card-order.js";
 import { WIDE_DIALOGS } from "../core/labels.js";
-import { icon } from "../core/keys.js";
 
 export const SheetsMixin = (Base) => class extends Base {
   _renderSheet() {

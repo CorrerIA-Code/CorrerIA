@@ -37,7 +37,7 @@ Mande «oi» do seu WhatsApp para o número do CorrerIA.
 - **Áudio**: o CorrerIA ouve pela fala para texto escolhida no **Falar**. A linha «Áudios do WhatsApp viram texto pelo …» mostra qual. Se não der, a resposta pede para escrever.
 - **Fotos e PDFs**, até 6 juntos, com o pedido na legenda da primeira. Vídeo, figurinha e localização não são entendidos.
 - **Responder pelo WhatsApp** pausa as respostas sem desligar nada. Sem nenhuma IA no Home Assistant, quem responde é o GerencIA, com a IA dele.
-- **Últimas mensagens** mostra o que chegou, o que foi respondido e os erros. O WhatsApp só deixa responder até 24 horas depois da última mensagem da pessoa.
+- **Últimas mensagens** mostra o que chegou, o que foi respondido e os erros, com **Ver mais** no fim. Elas ficam o tempo escolhido em **Configurações › Opções › Conversas**. O WhatsApp só deixa responder até 24 horas depois da última mensagem da pessoa.
 
 ### Custo e privacidade
 

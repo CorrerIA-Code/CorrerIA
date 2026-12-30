@@ -35,8 +35,6 @@
 .k.transfer { border-top-style: dashed; }
 .leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 2px; font-size: 13px; color: var(--text-2); }
 .leg span { display: inline-flex; align-items: center; gap: 7px; }
-.ctrl { margin: 0 0 4px; }
-.ctrl .lbl { color: var(--text-2); font: 500 14px var(--font); margin: 16px 0 8px; }
 .note-text { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
 .table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
 .table th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 4px; border-bottom: 1px solid var(--line); }
@@ -110,16 +108,8 @@ details summary { cursor: pointer; font-weight: 600; }
 .idx-row span { color: var(--muted); font-size: 14px; }
 .idx-row .vl { font: 600 19px var(--font-d); color: var(--text); }
 .status { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; font-size: 14px; }
-.status b { font-size: 16px; font-weight: 600; }  /* o estado de uma integração: o nome e a frase, como numa opção */
-.status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-top: 7px; flex: none; }
 .status.error { color: var(--danger); }
-.fact-item { padding: 2px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
-.fact-item:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
-.fact-item h4 { margin: 0 0 3px; font-size: 16px; font-weight: 600; }
-.fact-item p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 code { background: var(--card-2); padding: 2px 6px; border-radius: 6px; font-size: 14px; }
-.about-app { color: var(--muted); font-size: 14px; margin: 0; }
-.about-app b { color: var(--text); font-weight: 600; }
 .version-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .version-row > div { flex: 1; min-width: 0; }
 .version-row b { display: block; font-weight: 600; }

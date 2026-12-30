@@ -14,22 +14,24 @@ import contextlib
 
 # O que entra, nesta ordem; o que não existe fica de fora. O lembrancas.json só vem de um backup antigo: ao voltar, o servidor leva as
 # frases para a memória de todos os apps
-FILES = ("config.json", "conversas.json", "mcp.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.json", "lembrancas.json", "uso_ia.json", "youtube.json", "custo_ia.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json", "paginas.json", "assuntos.json", "radio.json")
+FILES = ("config.json", "conversas.json", "conversas_da_tela.json", "registro.json", "mcp.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.json", "lembrancas.json", "uso_ia.json", "youtube.json", "custo_ia.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json", "paginas.json", "assuntos.json", "radio.json")
 # O que o Começar do zero apaga: as conversas, as rondas, o Uso da IA, as encomendas, as páginas vigiadas, os assuntos acompanhados, as rádios favoritas e as escolhas das planilhas, dos e-mails do governo e das agendas (o
 # login do Google, a chave do rastreio e o que chegou por e-mail saem junto, pelo servidor, e nunca entram no arquivo). Ficam as configurações e as IAs
 # conectadas. A Memória da IA não é daqui (é de todos os apps, na pasta share): não entra no arquivo nem é apagada.
-DO_ZERO = ("conversas.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.json", "uso_ia.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json", "paginas.json", "assuntos.json", "radio.json")
+DO_ZERO = ("conversas.json", "conversas_da_tela.json", "registro.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.json", "uso_ia.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json", "paginas.json", "assuntos.json", "radio.json")
 MISNAMED = {"emails_gov.json": "gov_mailbox.json"}  # o nome errado com que umas versões de 29/12/2026 puseram no backup
 MANIFESTO = "correria.json"
 MAX_ZIP = 30 * 1024 * 1024       # o arquivo que chega
-MAX_FILE = 25 * 1024 * 1024   # cada arquivo dentro dele, aberto
+MAX_OPEN = 300 * 1024 * 1024  # todos os arquivos dentro dele, abertos: anos de conversas cabem
+FAST_ZIP = 5 * 1024 * 1024    # um arquivo maior que isso é apertado menos, para a cópia não demorar
 # Os erros do Importar iguais nos 8 apps
 IS_NOT = "Este arquivo não é um backup do CorrerIA. Escolha o arquivo de um Exportar ou de um backup."
+TOO_BIG = "O arquivo passa de {} MB, o máximo para importar. Ponha o arquivo na pasta share/correria/backups e restaure por Backups."
 INCOMPLETE = "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez."
 MAX_BACKUPS, MAX_VERSIONS = 10, 3
 NAME_RE = re.compile(r"^correria-(\d{4}-\d{2}-\d{2})-(\d{6})(?:-([a-z]+))?\.zip$")
 REASONS = {"importar": "antes de importar", "restaurar": "antes de restaurar", "zero": "antes de começar do zero",
-           "antiga": "de quando o CorrerIA estava numa versão antiga"}
+           "conversas": "antes de apagar conversas", "antiga": "de quando o CorrerIA estava numa versão antiga"}
 
 
 class DataError(ValueError):
@@ -41,38 +43,35 @@ def _open_file(full_path):
         return f.read()
 
 
-def build_zip(data_dir, version, now_iso, outside=(), read=_open_file):
-    """O .zip com os arquivos que existem em data_dir (menos os de `fora`: os que não abriram). ler(caminho) dá o que há em cada um (alguns moram no
-    banco). Devolve os bytes."""
+def build_zip(data_dir, version, now_iso, outside=(), read=_open_file, stay=()):
+    """O .zip com os arquivos que existem em data_dir, menos os de outside (não abriram) e os de stay (não mudam ao voltar a este .zip, que diz quais são).
+    read(caminho) dá o que há em cada um (alguns moram no banco). Devolve os bytes."""
     exit_ = io.BytesIO()
     inside = []
     with zipfile.ZipFile(exit_, "w", zipfile.ZIP_DEFLATED) as z:
-        for name in (n for n in FILES if n not in outside):
+        for name in (n for n in FILES if n not in outside and n not in stay):
             with contextlib.suppress(OSError):
-                z.writestr(name, read(os.path.join(data_dir, name)))
+                content = read(os.path.join(data_dir, name))
+                z.writestr(name, content, compresslevel=1 if len(content) > FAST_ZIP else None)
                 inside.append(name)
-        z.writestr(MANIFESTO, json.dumps({"app": "correria", "nome": "CorrerIA", "versao": version, "gravado_em": now_iso, "arquivos": inside},
+        z.writestr(MANIFESTO, json.dumps({"app": "correria", "nome": "CorrerIA", "versao": version, "gravado_em": now_iso, "arquivos": inside, **({"ficam": list(stay)} if stay else {})},
                                          ensure_ascii=False))
     return exit_.getvalue()
 
 
-def _do_zip(z, name):
-    """O texto de um arquivo do .zip, com o tamanho conferido antes de ler: um .zip de poucos KB pode abrir em GB."""
-    if z.getinfo(name).file_size > MAX_FILE:
-        raise DataError(f"Um arquivo do backup passa de {MAX_FILE // 1048576} MB, o máximo para importar.")
-    return z.read(name).decode("utf-8")
-
-
-def read_zip(data):
-    """Confere um .zip do CorrerIA e devolve ({arquivo: texto}, manifesto). DataError diz o que há de errado."""
-    if not data or len(data) > MAX_ZIP:
-        raise DataError(f"O arquivo passa de {MAX_ZIP // 1048576} MB, o máximo para importar." if data else "Escolha o arquivo do backup.")
+def read_zip(data, ours=False):
+    """Confere um .zip do CorrerIA e devolve ({arquivo: texto}, manifesto). DataError diz o que há de errado. ours: um backup ou uma versão que o próprio
+    CorrerIA gravou, que pode ser bem maior. O tamanho é conferido antes de abrir, porque um .zip de poucos KB pode abrir em GB."""
+    if not data or (len(data) > MAX_ZIP and not ours):
+        raise DataError(TOO_BIG.format(MAX_ZIP // 1048576) if data else "Escolha o arquivo do backup.")
     try:
         z = zipfile.ZipFile(io.BytesIO(data))
         names = z.namelist()
+        if sum(x.file_size for x in z.infolist()) > MAX_OPEN * (10 if ours else 1):
+            raise DataError(TOO_BIG.format(MAX_OPEN // 1048576))
         if MANIFESTO not in names:
             raise DataError(IS_NOT)
-        man = json.loads(_do_zip(z, MANIFESTO))
+        man = json.loads(z.read(MANIFESTO).decode("utf-8"))
         if not isinstance(man, dict) or man.get("app") != "correria":
             raise DataError(IS_NOT)
         files = {}
@@ -80,7 +79,7 @@ def read_zip(data):
             no_zip = name if name in names else MISNAMED.get(name)
             if no_zip not in names:
                 continue
-            text = _do_zip(z, no_zip)
+            text = z.read(no_zip).decode("utf-8")
             if not isinstance(json.loads(text), dict):
                 raise DataError("O arquivo está danificado. Exporte de novo e tente outra vez.")
             files[name] = text
@@ -98,8 +97,6 @@ def one_file(data, name):
     no .zip ou também não abre."""
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
-            if z.getinfo(name).file_size > MAX_FILE:
-                return None
             text = z.read(name).decode("utf-8")
         return text if isinstance(json.loads(text), dict) else None
     except (zipfile.BadZipFile, zlib.error, ValueError, KeyError, OSError):

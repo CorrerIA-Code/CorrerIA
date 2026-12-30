@@ -88,17 +88,6 @@ export const editItemStyles = css`
     border-color: var(--c);
     background: var(--cs);
   }
-  .pick .i {
-    width: 17px;
-    height: 17px;
-  }
-  .pick.list .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--c);
-    flex: none;
-  }
   /* the choices of a form (Prazo, Repete, Lista): buttons of the same width, like the EconomIA */
   /* Cômodo locked by the equipment: the rooms of the items stay marked, the others fade */
   .pick:disabled {
@@ -137,14 +126,6 @@ export const editItemStyles = css`
   .panel > .row:first-child {
     border-top: 0;
   }
-  .row .hint {
-    font-size: 14px;
-    color: var(--rv-muted);
-    margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .icon-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
@@ -176,31 +157,6 @@ export const editItemStyles = css`
     color: var(--rv-muted);
     letter-spacing: 0.3px;
     font-weight: 600;
-  }
-  .tab .i {
-    width: 23px;
-    height: 23px;
-  }
-  .sheet {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 21;
-    max-width: 640px;
-    margin: 0 auto;
-    max-height: 90%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background: var(--rv-surface);
-    border-radius: 28px 28px 0 0;
-    /* A folga de baixo, uma só para a janela e para o pé preso */
-    --footer-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-    padding: 10px 20px var(--footer-bottom);
-    scroll-padding-top: 76px;
-    scroll-padding-bottom: 96px; /* o pé preso */
-    box-shadow: var(--rv-shadow);
-    animation: rv-up 0.3s cubic-bezier(0.2, 0.9, 0.25, 1) both;
   }
   .field textarea,
   .field input[type="text"] {
@@ -298,17 +254,6 @@ export const editItemStyles = css`
     padding: 0 18px;
     transition: transform 0.12s;
   }
-  .btn > .i {
-    width: 18px; /* Eram 22 px, o ícone solto */
-    height: 18px;
-    flex: none;
-  }
-  /* PADROES.md: a ação principal em verde, as escolhas na cor do app */
-  .btn.primary {
-    background: var(--action, #1a7f37);
-    color: #fff;
-    font-weight: 600;
-  }
   /* o Abrir tudo e o Fechar tudo da janela no cabeçalho, antes do X; numa tela estreita, só o ícone */
   .sheet-head > .fold-all-button.dt-header {
     flex: none;
@@ -319,30 +264,5 @@ export const editItemStyles = css`
   }
   .result-head .fold-all-button:not([hidden]) + .text-btn {
     margin-left: 18px;
-  }
-  /* PADROES.md: o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
-  .btn.new-button {
-    background: var(--new, #c83c0a);
-    border-color: transparent;
-    color: #fff;
-    font-weight: 600;
-  }
-  .btn.outline {
-    border: 1.5px solid var(--rv-line-strong);
-  }
-  a.btn.outline {
-    color: var(--rv-text); /* O que abre outro app é um link: na cor dos outros botões */
-  }
-  /* PADROES.md: Apagar sempre em vermelho, o contorno e o texto */
-  .btn.danger {
-    flex: none;
-    color: var(--rv-late);
-    border: 1.5px solid color-mix(in srgb, var(--rv-late) 55%, transparent);
-  }
-  /* PADROES.md: botões lado a lado têm o mesmo tamanho; na confirmação, metade para cada um */
-  .confirm-text + .sheet-actions > .btn {
-    flex: 1 1 0;
-    min-width: 0;
-    padding-inline: 10px; /* em 320 px, mais lugar para o nome */
   }
 `;

@@ -341,6 +341,24 @@ class TestHistory(unittest.TestCase):
         self.assertEqual(self.c.energy_day(datetime(2026, 11, 7, 23, 59, tzinfo=timezone(timedelta(hours=-3))), dc="water"), [], "1.79.0: sem medidor de água, nada")
         self.assertEqual(C.Home(lambda c: [{"entity_id": "light.x", "state": "on"}] if c == "/states" else [], lambda c, b: {}, print).energy_day(), [], "sem medidor, nada")
 
+    def test_a_casa_com_muitas_tomadas_que_medem(self):
+        """O 21º medidor em diante também conta: o que mais gasta pode ser o último da lista. O Home Assistant é perguntado aos poucos."""
+        from datetime import datetime, timedelta, timezone
+        tz, asked = timezone(timedelta(hours=-3)), []
+        states = [{"entity_id": f"sensor.t{n}", "state": "1", "attributes": {"device_class": "energy", "state_class": "total_increasing", "friendly_name": f"Tomada {n}", "unit_of_measurement": "kWh"}} for n in range(45)]
+
+        def get(path):
+            if path == "/states":
+                return states
+            ids = path.split("filter_entity_id=")[1].split("&")[0].split("%2C")
+            asked.append(len(ids))
+            return [[{"entity_id": i, "state": "0", "last_changed": "2026-11-07T01:00:00-03:00"}, {"state": i[8:], "last_changed": "2026-11-07T10:00:00-03:00"}] for i in ids]
+        home, now = C.Home(get, lambda c, b: {}, print), datetime(2026, 11, 7, 23, 59, tzinfo=tz)
+        day = home.energy_day(now)
+        self.assertEqual((len(day), day[0]["nome"], day[0]["hoje"], asked), (45, "Tomada 44", 44.0, [20, 20, 5]))
+        said = home.history_log(kind="energia", now=now)
+        self.assertEqual((said.count("\n- "), "Tomada 1:" in said), (45, True), "a IA também vê todos")
+
     def test_1_158_a_palavra_do_que_o_sensor_mede(self):
         """Um sensor de sim ou não fala com a palavra do que ele mede (a porta fechada saía «desligado»), o tempo sai em português (saía
         «partlycloudy»), e o sol, o robô e o alarme também; o histórico e a segurança usam a mesma palavra."""

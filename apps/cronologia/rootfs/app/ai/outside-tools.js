@@ -1,4 +1,6 @@
-// As ferramentas dos serviços de fora: os jogos do time (integrations/football.js) e a cota dos voos (integrations/flights.js), em texto.
+// As ferramentas dos serviços de fora: os voos e a cota deles (integrations/flights.js) e os jogos do time (integrations/football.js).
+import { error, json } from "./tool-values.js";
+
 const WEEK = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -42,3 +44,46 @@ export function quotasText(flights, now) {
   const { usadas: used = null, limite: limit = null, restam: remain = null } = flights.cota(now) || {};
   return JSON.stringify({ app: "CronologIA", apis: [{ nome: "AirLabs", periodo: "mes", usadas: used, limite: limit, restam: remain, real: false }] });
 }
+
+export const OutsideTools = (Base) => class extends Base {
+  async _voos(a, _ctx, now) {
+    if (!this.voos) return json({ tem_chave: false, voos: [] });
+    if (a.codigo) {
+      try {
+        const st = await this.voos.queryCode(a.codigo, { agora: now });
+        return json({ codigo: String(a.codigo).toUpperCase().replace(/[\s-]+/g, ""), encontrado: Boolean(st), status: st });
+      } catch (e) {
+        throw error(e.message);
+      }
+    }
+    if (a.atualizar === true) await this.voos.refreshAll({ forcar: true, agora: now });
+    return json(this.voos.estado(now));
+  }
+
+  async _gerenciar_voo(a, _ctx, now) {
+    if (!this.voos) throw error("O acompanhamento de voos não está disponível neste servidor.");
+    if (a.acao === "adicionar") {
+      try {
+        const v = this.voos.adicionar({ codigo: a.codigo, data: a.data, nota: a.nota });
+        if (this.voos.chave() && this.voos._activeInDialog(v, now)) await this.voos.refreshFlight(v.id, { forcar: true, agora: now }).catch(() => {});
+        return `Voo ${v.codigo} em ${v.data}${v.nota ? ` (${v.nota})` : ""} adicionado aos voos das férias.`;
+      } catch (e) {
+        throw error(e.message);
+      }
+    }
+    if (a.acao === "remover") {
+      const ok = this.voos.remover(a.id || a.codigo);
+      if (!ok) throw error("Voo não encontrado na lista das férias.");
+      return `Voo ${a.codigo || a.id} apagado das férias.`;
+    }
+    throw error("acao: adicionar ou remover.");
+  }
+
+  _jogos_do_time(a) {
+    return footballText(this.football && this.football.index(), a);
+  }
+
+  async _cotas(_a, _ctx, now) {
+    return quotasText(this.voos, now);
+  }
+};

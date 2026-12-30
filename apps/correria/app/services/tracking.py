@@ -10,7 +10,6 @@ from datetime import datetime, timedelta
 from services import parcel_rules
 from services import tracking_codes
 
-MAX_OPEN = 40  # ao mesmo tempo
 MAX_EVENTS = 60
 QUIET_DAYS = 30  # sem notícia por tantos dias, para de perguntar
 KEPT_DAYS = 90  # e a encomenda parada sai da lista

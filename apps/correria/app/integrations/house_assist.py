@@ -463,6 +463,8 @@ class Home:
         return v
 
     def _date_range(self, ini, end, ids):
+        if len(ids) > METERS_A_READ:  # a casa com muitas tomadas que medem: aos poucos, para a resposta não vir enorme
+            return {k: v for n in range(0, len(ids), METERS_A_READ) for k, v in self._date_range(ini, end, ids[n:n + METERS_A_READ]).items()}
         q = urllib.parse.urlencode({"end_time": end.isoformat(), "filter_entity_id": ",".join(ids)})
         try:
             v = self.get(f"/history/period/{urllib.parse.quote(ini.isoformat())}?{q}&minimal_response&no_attributes")
@@ -483,7 +485,7 @@ class Home:
         ini = datetime.combine(now.date(), hora_do_dia.min).replace(tzinfo=now.tzinfo)
         # Dc water, a Água de hoje (os medidores de água, em L ou m³)
         med = [s for s in self._states(all_items=True) if str(s.get("entity_id", "")).startswith("sensor.") and (s.get("attributes") or {}).get("device_class") == dc
-               and (s.get("attributes") or {}).get("state_class") in ("total_increasing", "total")][:20]
+               and (s.get("attributes") or {}).get("state_class") in ("total_increasing", "total")]
         if not med:
             return []
         h = self._date_range(ini - timedelta(days=1), now, [s["entity_id"] for s in med])
@@ -509,7 +511,7 @@ class Home:
         all_items = self._states()
         if kind == "energia":
             med = [s for s in all_items if str(s.get("entity_id", "")).startswith("sensor.") and (s.get("attributes") or {}).get("device_class") == "energy"
-                   and (s.get("attributes") or {}).get("state_class") in ("total_increasing", "total")][:20]
+                   and (s.get("attributes") or {}).get("state_class") in ("total_increasing", "total")]
             if not med:
                 return "Nenhum medidor de energia no Home Assistant (um sensor de energia que soma o consumo, em kWh)." + self._note()
             h = self._date_range(ini - timedelta(days=1), end, [s["entity_id"] for s in med])
@@ -528,7 +530,7 @@ class Home:
             if not rows:
                 return f"Os medidores de energia não têm histórico de {day_name}."
             rows.sort(key=lambda x: -x[0])
-            return (f"Consumo de energia de {day_name}, do maior para o menor:\n" + "\n".join(t for _, t in rows[:12])
+            return (f"Consumo de energia de {day_name}, do maior para o menor:\n" + "\n".join(t for _, t in rows)
                     + (f"\nEm reais pelo preço do kWh das Configurações (R$ {_br(price, 4).rstrip('0').rstrip(',')}): uma estimativa, sem a taxa de iluminação "
                        "e outras cobranças da conta; um medidor que soma os outros conta duas vezes." if price else ""))
         words = [p for p in re.findall(r"[a-z0-9]+", fold_keep_spaces(search)) if len(p) > 1 and p not in ("da", "do", "de", "das", "dos", "na", "no", "a", "o", "e")]
@@ -617,6 +619,7 @@ TIME = {"clear-night": "céu limpo", "cloudy": "nublado", "fog": "neblina", "hai
          "partlycloudy": "parcialmente nublado", "pouring": "chuva forte", "rainy": "chuva", "snowy": "neve", "snowy-rainy": "neve com chuva",
          "sunny": "sol", "windy": "vento", "windy-variant": "vento com nuvens", "exceptional": "tempo fora do comum"}
 KINDS = ("energia", "temperatura", "luzes", "seguranca", "baterias", "sem_resposta")
+METERS_A_READ = 20  # os medidores de cada pergunta ao histórico do Home Assistant
 LOW_BATTERY = 20
 # o nome da cor de uma luz pelo matiz (0 a 360) do hs_color; pouca saturação é branca
 HUES = ((15, "vermelha"), (40, "laranja"), (70, "amarela"), (160, "verde"), (200, "ciano"), (250, "azul"), (290, "roxa"),

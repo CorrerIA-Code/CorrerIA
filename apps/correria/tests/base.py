@@ -165,6 +165,8 @@ def spoil(s, name, cutoff=0.5):
     doc = s.OF_BANK.get(name)
     if doc:
         with _database(s) as c:
+            for table in s.DATABASE._tables(s.DOCS[doc]).values() if doc in s.ROW_DOCS else ():
+                c.execute(f"UPDATE {table} SET dados = '{{\"cortad' WHERE rowid = (SELECT max(rowid) FROM {table})")
             c.execute("INSERT OR REPLACE INTO geral VALUES (?, 'cortado', 99, '{\"tela')", (doc,))
     else:
         b = raw(s, name)
@@ -266,7 +268,34 @@ integrations.alexa_devices integrations.browser_bridge integrations.calendars in
 integrations.outside_mcp integrations.receipts integrations.sensors integrations.spotify_player integrations.whatsapp_account integrations.youtube_player
 services.access services.arrivals services.coding services.config services.from_phone services.government_emails
 services.home_alerts services.house_search services.incoming services.messages services.notices services.parcel_tracking services.parcels services.public_door
-services.round_steps services.scam_check services.state services.voice settings shared.app_link shared.http_app"""
+services.round_steps services.scam_check services.state services.voice settings shared.app_link shared.http_app data.conversation_store data.message_log"""
+
+
+def screen_chats(key):
+    """As conversas da tela de um login, inteiras: {atual, lista: [{id, titulo, …, mensagens}]}, a mais recente primeiro."""
+    from ai import screen_chat
+    from data import conversation_store
+    return {"atual": screen_chat.opened_conversation(key), "lista": [{**h, "mensagens": conversation_store.messages(key, h["id"])} for h in screen_chat._heads(key)]}
+
+
+def whole_log():
+    """As últimas mensagens e mudanças de todos os canais, a mais nova primeiro."""
+    from data import message_log
+    return sorted((r for c in message_log.CHANNELS for r in message_log.latest(c, 0)), key=lambda r: r["em"], reverse=True)
+
+
+def clear_conversations(server):
+    """Sem conversa nenhuma, no WhatsApp, no Telegram e na tela, e sem as últimas mensagens."""
+    for file in (server.CONVERSATIONS_FILE, server.SCREEN_CHATS_FILE, server.LOG_FILE):
+        server._remove_datum(file)
+
+
+def put_screen_chats(key, conversations=(), current=None):
+    """Só estas conversas, {id, titulo, criada, atualizada, mensagens}, ficam nesse login."""
+    from data import conversation_store
+    conversation_store.remove_all(key)
+    if conversations:
+        conversation_store.put(key, conversations, current)
 
 
 def import_server(**env):

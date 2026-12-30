@@ -1,15 +1,13 @@
 // Na Nova folha, o Gravar conversa. A gravação é do app, não da janela: fechada, ela continua, com a faixa no alto de todas as telas. O som vai para
 // o MemorIA aos poucos (recorder.js); o Pronto fecha, e o cartão do Agora diz quando a folha saiu (data/recordings.js). As linhas do O que fazer da
 // folha vão para a agenda, os remédios ou as tarefas pela janela de cadastro do outro app (other-app.js).
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { VoiceRecorder } from "../components/recorder.js";
 import { micError } from "../shared/voice.js";
 import { plural } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { makeFromSheet } from "../../../rootfs/app/ai/conversation-page.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const p2 = (n) => String(n).padStart(2, "0");
 const duration = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}:${p2(Math.floor(s / 60) % 60)}:${p2(Math.floor(s) % 60)}` : `${Math.floor(s / 60)}:${p2(Math.floor(s) % 60)}`);
 const lasted = (s) => (s < 60 ? plural(s, "segundo", "segundos") : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`);

@@ -1,13 +1,11 @@
 // Quando chegar em: no item, os lugares do mapa do Home Assistant; quem chega a um deles recebe a tarefa no celular, com Concluir e Mais tarde (o
 // servidor: services/on-arrival.js). Na lista, a etiqueta diz o lugar. Mixed into <resolvia-panel>.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { fold } from "../helpers/util.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { icon } from "../helpers/icon.js";
 import { loadInto, renamedFrom, saveTask } from "../core/load.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["map-pin"])}</svg>`;
 const merge = (xs, e = "e") => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${e} ${xs.at(-1)}`);
 
 export const ArriveMixin = (Base) =>

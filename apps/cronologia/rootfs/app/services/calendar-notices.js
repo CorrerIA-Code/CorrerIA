@@ -1,4 +1,4 @@
-// A agenda avisa no celular. O Avisar antes de um compromisso (sem tipo: o remédio tem o aviso dele, services/home.js) fica nos dados do app
+// A agenda avisa no celular. O Avisar antes de um compromisso (sem tipo: o remédio tem o aviso dele, services/phone-notices.js) fica nos dados do app
 // (store.data.avisar), e não no evento: a descrição é da pessoa. Quem recebe é a pessoa do calendário; no de ninguém, todos da casa que têm celular.
 // E, com a opção ligada, quando outra pessoa cria, muda ou apaga um compromisso no calendário de alguém, essa pessoa fica sabendo. O calendário
 // que já avisa por outro aplicativo (a pessoa diz qual, em Mais › Calendários) fica de fora.

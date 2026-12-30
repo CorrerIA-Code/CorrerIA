@@ -81,6 +81,7 @@
   "frontend/src/shared/styles/camera-voice.js",
   "frontend/src/shared/styles/tasks-calendar.js",
   "frontend/src/shared/styles/calendar-notes.js",
+  "frontend/src/shared/styles/parts.js",
   "frontend/src/styles/theme.js",
   "frontend/src/styles/windows.js",
   "frontend/src/styles/settings.js",
@@ -159,6 +160,22 @@
  "rootfs/app/ai/ai.js": [
   "rootfs/app/ai/ai.js",
   "rootfs/app/shared/ai-base.js"
+ ],
+ "rootfs/app/ai/tools.js": [
+  "rootfs/app/ai/tools.js",
+  "rootfs/app/ai/tool-values.js",
+  "rootfs/app/ai/definitions.js",
+  "rootfs/app/ai/appointment-tools.js",
+  "rootfs/app/ai/calendar-tools.js",
+  "rootfs/app/ai/overview-tools.js",
+  "rootfs/app/ai/routine-tools.js",
+  "rootfs/app/ai/score-tools.js",
+  "rootfs/app/ai/medicine-tools.js",
+  "rootfs/app/ai/vaccine-tools.js",
+  "rootfs/app/ai/document-tools.js",
+  "rootfs/app/ai/car-tools.js",
+  "rootfs/app/ai/resolvia-tools.js",
+  "rootfs/app/ai/option-tools.js"
  ],
  "rootfs/app/data/data.js": [
   "rootfs/app/data/data.js",

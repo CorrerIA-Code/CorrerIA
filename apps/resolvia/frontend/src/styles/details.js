@@ -2,111 +2,6 @@
 import { css } from "../../vendor/lit-all.min.js";
 
 export const detailsStyles = css`
-  .voice-mic .i {
-    position: relative;
-    width: 40px;
-    height: 40px;
-  }
-  /* a janela do Falar (o _passoFalar) até 440 px, no meio, também quando é um passo da janela larga de adicionar (lá, sem o .is-wide); no celular,
-     como antes */
-  .sheet.speak {
-    max-width: 440px;
-  }
-  .heard .i {
-    flex: none;
-    width: 17px;
-    height: 17px;
-    margin-top: 2px;
-    color: var(--rv-accent-ink);
-  }
-
-  /* Falar: the microphone at the top right of every screen */
-  .head-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 26px;
-  }
-  .head-row .eyebrow {
-    flex: 1;
-    min-width: 0;
-  }
-  .mic-top {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    margin: -6px -2px -6px 0;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--rv-accent-soft);
-    color: var(--rv-accent-ink);
-  }
-  .mic-top .i {
-    width: 22px;
-    height: 22px;
-  }
-  .mic-top:active {
-    transform: scale(0.94);
-  }
-
-  /* Falar: the microphone at the top right of every screen */
-  .head-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 26px;
-  }
-  .head-row .eyebrow {
-    flex: 1;
-    min-width: 0;
-  }
-  .mic-top {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    margin: -6px -2px -6px 0;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--rv-accent-soft);
-    color: var(--rv-accent-ink);
-  }
-  .mic-top .i {
-    width: 22px;
-    height: 22px;
-  }
-  .mic-top:active {
-    transform: scale(0.94);
-  }
-
-  /* the box of Agora: typing opens the search (Calendário › Lista) */
-  .home-search {
-    margin: 0 0 16px;
-  }
-  kbd {
-    flex: none;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1;
-    color: var(--rv-muted);
-    border: 1px solid var(--rv-line-strong);
-    border-bottom-width: 2px;
-    border-radius: 5px;
-    padding: 3px 6px;
-    background: var(--rv-surface);
-  }
-  .home-search kbd {
-    margin-right: 10px;
-  }
-  .side-link kbd {
-    margin-left: auto;
-  }
-  @media (pointer: coarse) {
-    kbd {
-      display: none;
-    }
-  }
   /* ---------- one height, the same in every app of the family (50 px): buttons, fields, boxes of choice and the
      choices in buttons (the tabs of Configurações, Tema, the Prazo and the filters). Out of it: the buttons with only
      an icon, the tiles of the AI, the rows of the lists, the switches and the colors. */
@@ -121,10 +16,6 @@ export const detailsStyles = css`
   .search-box {
     min-height: 50px;
   }
-  .seg button {
-    padding-top: 0;
-    padding-bottom: 0;
-  }
   .pick,
   .chip-row.grid .pick,
   .filters .pick {
@@ -138,11 +29,6 @@ export const detailsStyles = css`
 
   /* 2.65.0 (padrão da família): toda linha com título tem o ícone antes dele; entre as opções de uma seção não há linha
      (o ícone marca onde cada uma começa); as listas de dados (com o quadradinho do ícone) continuam com a linha */
-  .label:has(> .lbl-ic), .flabel:has(> .lbl-ic) {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
   .lbl-ic {
     flex: none;
     width: 18px;
@@ -194,21 +80,7 @@ export const detailsStyles = css`
     width: 23px;
     height: 23px;
   }
-  .sh-ic {
-    flex: none;
-    width: 32px;
-    height: 32px;
-    padding: 7px;
-    border-radius: 9px;
-    background: var(--rv-accent-soft);
-    color: var(--rv-accent-ink, var(--rv-accent));
-  }
   /* os botões de texto (Limpar, Todos, Nenhum, Ver IA…) com o ícone antes */
-  .text-btn:has(> .i) {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
   .text-btn > .i {
     width: 18px;
     height: 18px;
@@ -344,9 +216,6 @@ export const detailsStyles = css`
       line-height: 1;
     }
   }
-  .btn.new-button.sm {
-    color: #fff;
-  }
   /* Entre dois blocos de uma tela, 18 px (a busca, o cartão do Filtros e do Agrupar por, as abas, cada cartão); a linha sem cartão (a da contagem
      com o Selecionar, a do Abrir tudo sozinha), a 8 px do bloco de cima e do de baixo, porque os botões dela já têm o respiro */
   .panel.upper-list {
@@ -445,16 +314,10 @@ export const detailsStyles = css`
       .more-tabs { box-shadow: 0 6px 18px color-mix(in srgb, #000 20%, transparent); }
     }
   }
-  @media (forced-colors: active) {
-    :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
-    .btn, .panel, .chip, .tab { border: 1px solid ButtonBorder; }
-    .tab.on, .chip.on, .btn.pri { border: 2px solid Highlight; }
-  }
-  .g-svg, .g-bars { content-visibility: auto; contain-intrinsic-size: auto none auto 220px; }
   
   /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
   @media (max-width: 999.98px), (pointer: coarse) {
-    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .round-last > summary, .text-btn, .row > button.grow, .fold-all-button.dt-header) { position: relative; }
-    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .round-last > summary, .text-btn, .row > button.grow, .fold-all-button.dt-header)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .text-btn, .row > button.grow, .fold-all-button.dt-header) { position: relative; }
+    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .text-btn, .row > button.grow, .fold-all-button.dt-header)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
   }
 `;

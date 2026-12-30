@@ -5,9 +5,10 @@ import { everyLabel, parseMoney } from "../../../../rootfs/app/services/kinds.js
 import { periodLabel } from "../../../../rootfs/app/services/score.js";
 import { saysWho } from "../../../../rootfs/app/services/take-turns.js";
 import { colorVars, plural, cap, ymd, fromYmd, dayDiff, dayLabel, failedMsg } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { routineSub, routineLate, routineLateRank, byPeriod, partLeft } from "../routines/labels.js";
 import { fold, hasAll } from "../../shared/search.js";
-import { icon, oneLine, initial, THIS } from "./terms.js";
+import { oneLine, initial, THIS } from "./terms.js";
 import { WhoDid } from "./who-did.js";
 import { DemeritsMixin } from "./demerits.js";
 import { ScoreHistory } from "./history.js";

@@ -113,6 +113,20 @@ class TestGemini(Base):
         self.assertEqual([c["generationConfig"] for c in srv.bodies()], [awaited, awaited, {"maxOutputTokens": 16000}, {"maxOutputTokens": 16000}])
         self.assertEqual(len(self.records), 3, "a recusa que se resolveu não conta como um pedido com erro")
 
+    def test_o_pedido_leva_so_as_que_o_gemini_aceita(self):
+        """Passando do número da tabela, o núcleo e as mais perto da pergunta entram primeiro, e o pedido não é recusado."""
+        app = {"app": "gerencia", "nome": "GerencIA"}
+        items = [{"id": f"gerencia_f{i:02}", "nome": f"f{i:02}", "titulo": "T", "descricao": "x", "grava": False, "apaga": False, "app": app, "entrada": {"type": "object", "properties": {}}} for i in range(20)]
+        said = []
+        g = D.Gemini("k", "m", log=said.append)
+        g.near = {"gerencia_f19", "gerencia_f07"}
+        with mock.patch.object(D.tables, "service_limit", return_value=5):
+            g.refresh([*items, I.more_tools(["memoria"], {"memoria": "MemorIA"})])
+        self.assertEqual({d["name"] for d in g.decl}, {"gerencia__f19", "gerencia__f07", "correria__mais_ferramentas", "gerencia__f00", "gerencia__f01"})
+        self.assertIn("aceita 5 por pedido", said[0])
+        g.refresh(items)
+        self.assertEqual(len(g.decl), 20, "cabendo, vão todas")
+
     def test_chama_a_funcao_e_devolve_o_resultado(self):
         thought = {"text": "", "thought": True, "thoughtSignature": "assinatura-de-mentira"}
         srv = self.google(response(thought, call("gerencia__resumo", thoughtSignature="sig-2")), response({"text": "Hoje são 3 contas."}))

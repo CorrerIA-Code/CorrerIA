@@ -2,7 +2,7 @@
 // (the old /hassio/ingress/<slug> falls on the default dashboard); the slug comes from the hostname (a1b2c3d4-cronologia).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { ingressUrl } from "../rootfs/app/services/home.js";
+import { ingressUrl } from "../rootfs/app/services/app-address.js";
 
 describe("ingressUrl: the app's address in the alerts", () => {
   it("in Home Assistant: /app/<slug>", () => {

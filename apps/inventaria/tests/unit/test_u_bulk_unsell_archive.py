@@ -89,7 +89,7 @@ class Screen(UnitBase):
 
     def test_os_botoes_do_selecionar(self):
         # A barra é uma só (sel_bar): o botão da tela, o Juntar, quando dá, e o Alterar
-        self.assertIn('selBar(ns, plural(ns, "item", "itens"), "sel-tirar-venda", "close", "Tirar da venda")', self.js, "Vendas: o Tirar da venda ao lado do Alterar")
+        self.assertIn('selBar(ns, plural(ns, one, many), "sel-tirar-venda", "close", "Tirar da venda")', self.js, "Vendas: o Tirar da venda ao lado do Alterar")
         self.assertIn('selBar(n, plural(n, "consumível", "consumíveis"), "sel-arquivar", "archive", "Arquivar")', self.js, "Consumíveis: o Arquivar ao lado do Alterar")
         bar = self.js[self.js.index("function selBar("):][:900]
         self.assertLess(bar.index('data-act="${act}"'), bar.index('data-act="sel-juntar"'))

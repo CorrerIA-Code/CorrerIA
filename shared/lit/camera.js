@@ -5,8 +5,8 @@ import { html, nothing } from "../../vendor/lit-all.min.js";
 import { APP } from "../core/app.js";
 import { prepareImage } from "./basics.js";
 import { chatFiles } from "./chat.js";
-import { icon } from "../core/keys.js";
 import { plural } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 
 export const CameraBase = (Base) =>
   class extends Base {

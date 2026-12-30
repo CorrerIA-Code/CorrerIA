@@ -539,11 +539,14 @@ describe("Store: points and the Extrato", () => {
     assert.equal(s.logCount(from, to), 2);
     assert.equal(s.data.score.log.at(-1).type, "fechou");
   });
-  it("the Extrato keeps at most 3000 lines", () => {
+  it("o Extrato guarda todas as linhas: as de muito antes ficam à parte, e o período as acha", () => {
     const s = fresh();
     for (let i = 0; i < 3005; i++) s.logPoints({ type: "ganhou", points: 1 });
-    assert.equal(s.data.score.log.length, 3000);
-    assert.equal(s.data.score.log[0].id, 6);
+    s.flush();
+    const again = fresh();
+    assert.equal(again.data.score.log.length, 3000, "nos dados de todo dia, as últimas");
+    assert.equal(again.logCount(), 3005);
+    assert.deepEqual(again.logPage(8, 10).map((l) => l.id), [7, 6, 5, 4, 3, 2, 1], "o Ver mais chega à primeira");
   });
 });
 

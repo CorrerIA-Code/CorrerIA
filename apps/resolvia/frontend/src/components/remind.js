@@ -1,11 +1,9 @@
 // Lembrar alguém: no Editar tarefa, o botão abre as pessoas da casa por cima da janela; o toque numa manda «Ana lembrou» ao celular dela, com Concluir
 // e Mais tarde (o servidor: shared/remind.js). Mixed into <resolvia-panel>.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { isDone, keyOf, why } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 const merge = (names) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} e ${names.at(-1)}` : names[0]);
 
 export const RememberMixin = (Base) =>

@@ -2,12 +2,10 @@
 // Claude and the Gemini connected to it) reads and changes the lists through the tools of the server
 // (ai/tools.js). Off by default, and it does not need Usar IA (who thinks is the AI of the CorrerIA).
 // Mixed into <resolvia-panel>.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
+import { icon } from "../helpers/icon.js";
 import { loadInto } from "../core/load.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 const pad = (n) => String(n).padStart(2, "0");
 const day = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;

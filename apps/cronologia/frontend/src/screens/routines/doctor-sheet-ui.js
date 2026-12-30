@@ -1,19 +1,17 @@
-// Levar para o médico, em Rotinas › Remédios: a pessoa, o período (até 4 meses) e a folha em PDF, com as receitas dos Anexos à parte
+// Levar para o médico, em Rotinas › Remédios: a pessoa, o período e a folha em PDF, com as receitas dos Anexos à parte
 // (reports/doctor-sheet.js). Só sai pela mão de quem pede.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
 import { personColor } from "../family/calendar-owners.js";
 import { otherButton, otherRow, isValid } from "../now/other-number.js";
 import { ymd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { dayOf, textSize, formatOf } from "./attachments-ui.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 const initial = (n) => (n || "?").trim().charAt(0).toUpperCase();
-const READY_LIST = [[30, "30 dias"], [60, "2 meses"], [90, "3 meses"], [120, "4 meses"]];
-const MAX = { dias: 120, semanas: 17, meses: 4 };
+const READY_LIST = [[30, "30 dias"], [90, "3 meses"], [180, "6 meses"], [365, "1 ano"]];
+const MAX = { dias: 3650, semanas: 520, meses: 120 };
 const DAYS = { dias: 1, semanas: 7, meses: 30 };
 
 export const SheetMixin = (Base) =>
@@ -48,12 +46,14 @@ export const SheetMixin = (Base) =>
       const head = this._sheetHead("Levar para o médico", this._parentSheet ? () => this._backToParent() : null);
       if (!r) return html`${head}<p class="field-hint">Lendo…</p>`;
       if (r.erro) return html`${head}<p class="field-hint" role="alert">${icon("circle-alert")}<span>${r.erro}</span></p><div class="sheet-actions"><button type="button" class="btn outline" @click=${() => this._readSheet()}>${icon("rotate-cw")}Tentar de novo</button></div>`;
-      if (!r.pessoas.length) return html`${head}<p class="field-hint">${icon("info")}<span>${this._medOptions().on ? "Nenhum remédio nos últimos 4 meses nem medida anotada." : "Nenhum remédio nos últimos 4 meses."}</span></p>`;
+      if (!r.pessoas.length) return html`${head}<p class="field-hint">${icon("info")}<span>${this._medOptions().on ? "Nenhum remédio no último ano nem medida anotada." : "Nenhum remédio no último ano."}</span></p>`;
       const days = f.outro ? (isValid(f.outro, MAX) ? Number(f.outro.n) * DAYS[f.outro.unit] : 0) : f.dias;
       const p = r.pessoas.find((x) => x.nome === f.quem);
       const recipes = (p && p.receitas) || [];
       const acc = this._accent ? this._accent() : null;
       const isPet = (n) => (this._ix().people || []).some((x) => x.pet && foldText(x.name) === foldText(n));
+      const since = r.marcas_desde || "";
+      const before = days && since > ymd(new Date((this._now || Date.now()) - (days - 1) * 864e5));
       const file = `remedios-${foldText(f.quem).replace(/[^a-z0-9]+/g, "-") || "pessoa"}-${ymd(new Date(this._now || Date.now()))}.pdf`;
       return html`${head}
         ${f.fixo ? nothing : html`<div class="field">
@@ -75,6 +75,7 @@ export const SheetMixin = (Base) =>
             ${otherButton({ on: !!f.outro, abre: () => !f.outro && this._setForm({ outro: { n: 6, unit: "semanas" } }) })}
           </div>
           ${f.outro ? otherRow({ e: f.outro, max: MAX, antes: "Últimos", rotulo: "Quantos dias, semanas ou meses", muda: (e) => this._setForm({ outro: e }) }) : nothing}
+          ${before ? html`<p class="field-hint">${icon("info")}<span>As doses contam desde ${dayOf(since)}: antes disso, o CronologIA não tem as marcas.</span></p>` : nothing}
         </div>
         ${recipes.length
           ? html`<div class="field attachments">

@@ -1,6 +1,6 @@
 // Configurações › Integrações: Usar IA, Falar, Uso da IA e Memória da IA. Mixed into <memoria-app>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { icon } from "../core/keys.js";
+import { icon } from "../helpers/icon.js";
 import { AiPanels } from "../shared/ai-panels.js";
 
 export const SettingsAi = (Base) => class extends AiPanels(Base) {

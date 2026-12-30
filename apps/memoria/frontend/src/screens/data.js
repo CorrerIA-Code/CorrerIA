@@ -3,8 +3,8 @@ import { html } from "../../vendor/lit-all.min.js";
 import { again } from "../shared/search.js";
 import { plural, clip, firstLine } from "../helpers/util.js";
 import { linksToText } from "../../../rootfs/app/helpers/links.js";
+import { icon } from "../helpers/icon.js";
 import { readTexts, textOf } from "../../../rootfs/app/services/text-files.js";
-import { icon } from "../core/keys.js";
 import { didNotCome } from "../shared/search.js";
 import { DataPanelBase } from "../shared/data-panel.js";
 

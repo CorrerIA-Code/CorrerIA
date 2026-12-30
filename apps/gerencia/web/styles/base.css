@@ -102,9 +102,6 @@ body {
 
 /* ---------- cabeçalho (padrão EconomIA) */
 .header { display: flex; align-items: flex-end; gap: 4px; }
-.eyebrow { margin: 0; font: 600 12px/1.3 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.brand { font: 600 21px/1 var(--font-d); letter-spacing: 0; text-transform: none; color: var(--text); }
-.brand span { color: var(--accent-text); }
 /* o ícone do app antes do nome */
 .header h1 { margin: 6px 0 0; font: 700 34px/1.02 var(--font-d); text-wrap: balance; } /* o título da tela, igual nos 8 apps */
 .sync { display: flex; align-items: center; gap: 10px; margin: 12px 0 20px; color: var(--muted); font-size: 14px; }

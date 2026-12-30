@@ -32,10 +32,6 @@ export const settingsStyles = css`
     place-items: center;
     color: inherit;
   }
-  .time-chip .i {
-    width: 15px;
-    height: 15px;
-  }
   /* Mais › Configurações › Integrações: Usar a integração, then how it is going */
   .integ-switch + .ai-state {
     margin-top: 8px;
@@ -47,28 +43,6 @@ export const settingsStyles = css`
     padding: 12px 14px;
     border-radius: 14px;
     background: var(--rv-surface-2);
-  }
-  .ai-state .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-top: 6px;
-    flex: none;
-    background: var(--rv-faint);
-  }
-  .ai-state.warn .dot {
-    background: #e8a317;
-    box-shadow: 0 0 0 3px rgba(232, 163, 23, 0.2);
-  }
-  .ai-state.bad .dot {
-    background: var(--rv-late);
-    box-shadow: 0 0 0 3px var(--rv-late-soft);
-  }
-  .ai-state span {
-    display: block;
-    font-size: 14px;
-    color: var(--rv-muted);
-    line-height: 1.45;
   }
   /* a long choice ends in "…" before the arrow, never cut */
   .select {
@@ -136,7 +110,8 @@ export const settingsStyles = css`
     min-height: 50px;
   }
   /* No computador, 280 px, à direita */
-  @media (min-width: 1000px) {    .ai-actions .btn {
+  @media (min-width: 1000px) {
+    .ai-actions .btn {
       flex: none;
       width: 280px;
       max-width: 100%;
@@ -174,16 +149,6 @@ export const settingsStyles = css`
     text-decoration: none;
     color: var(--rv-text);
   }
-  .btn.danger.sm {
-    color: var(--rv-late);
-  }
-  .opts .ot span {
-    display: block;
-    margin-top: 2px;
-    font-size: 14px;
-    line-height: 1.4;
-    color: var(--rv-muted);
-  }
   /* Dados: the buttons of the family (the GerencIA is the model): the width of the card on the phone (250 px from
      1000 px on), the same height, the icon beside the text; Criar backup full, the others with a border, Apagar tudo red */
   .opts .btn,
@@ -212,20 +177,6 @@ export const settingsStyles = css`
       grid-column: 1 / -1;
     }
   }
-  .data-item b {
-    display: block;
-    font-weight: 600;
-    font-size: 15px;
-    font-variant-numeric: tabular-nums;
-  }
-  .data-item span {
-    display: block;
-    font-size: 13px;
-    color: var(--rv-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   /* O porquê inteiro, em quantas linhas precisar (o que não voltou de um backup) */
   .data-item p {
     margin: 2px 0 0;
@@ -235,17 +186,6 @@ export const settingsStyles = css`
   }
   .sheet .confirm-text + .data-list {
     margin-top: -14px;
-  }
-  .side-brand {
-    font-family: var(--rv-display);
-    font-size: 23px;
-    font-weight: 700;
-    line-height: 1;
-    padding: 4px 10px 18px;
-    color: var(--rv-text);
-  }
-  .side-brand span {
-    color: var(--rv-accent-ink);
   }
   .side-nav {
     display: grid;
@@ -263,12 +203,6 @@ export const settingsStyles = css`
     color: var(--rv-text);
     font-weight: 500;
   }
-  .side-link .i {
-    width: 20px;
-    height: 20px;
-    flex: none;
-    color: var(--rv-muted);
-  }
   .side-link:hover {
     background: var(--rv-surface-2);
   }
@@ -276,13 +210,6 @@ export const settingsStyles = css`
     background: var(--rv-surface);
     box-shadow: inset 3px 0 0 var(--rv-accent);
     font-weight: 600;
-  }
-  .side-link[aria-current="page"] .i {
-    color: var(--rv-accent-ink);
-  }
-  .side-fold .i {
-    width: 20px;
-    height: 20px;
   }
   @media (min-width: 1000px) {    /* the sheets become a window in the middle of the screen */
     .sheet {
@@ -295,10 +222,6 @@ export const settingsStyles = css`
       border-radius: 24px;
       --footer-bottom: 22px; /* no meio da tela, longe da borda do aparelho (o tablet deitado) */
       animation-name: rv-pop;
-    }
-    /* As janelas de adicionar e de editar com o dobro da largura (até 1280 px), 24 px de folga de cada lado */
-    .sheet.is-wide {
-      max-width: min(1280px, calc(100vw - var(--rv-side-w) - 48px));
     }
     /* a wide sheet: the import tiles stop being squares */
     .imp-tile {

@@ -86,7 +86,7 @@ class FollowedTopics(KeptList):
         if "recebe" in given:
             if not isinstance(given["recebe"], list) or not all(isinstance(x, str) and re.fullmatch(r"person\.[a-z0-9_]{1,120}", x) for x in given["recebe"]):
                 raise ValueError("Escolha quem recebe.")
-            out["recebe"] = given["recebe"][:30]
+            out["recebe"] = given["recebe"]
         if "onde" in given:
             if given["onde"] not in rules.CHANNELS:
                 raise ValueError("Escolha onde chega.")
@@ -104,12 +104,10 @@ class FollowedTopics(KeptList):
             out.setdefault(address, {"nome": name or address, "endereco": address, "calado": known.get(address, {}).get("calado", 0)})
         return list(out.values())
 
-    def _room_for(self, subject, but=""):
+    def _check_new(self, subject, but=""):
         here = [t for t in self.items() if t["id"] != but]
         if any(rules.name_key(t["assunto"]) == rules.name_key(subject) for t in here):
             raise ValueError("Esse assunto já está na lista.")
-        if not but and len(here) >= rules.MAX_TOPICS:
-            raise ValueError(f"São até {rules.MAX_TOPICS} assuntos de cada vez. Apague um para pôr outro.")
 
     def add(self, fields, asked_by=""):
         """Passa a acompanhar; a primeira busca é na hora. asked_by: a IA conectada que pediu, e aí espera a tela."""
@@ -119,7 +117,7 @@ class FollowedTopics(KeptList):
         topic = rules.new_topic("a" + secrets.token_hex(4), datetime.fromtimestamp(now).date().isoformat())
         topic.update(self._checked(fields, topic), proxima=now, espera=asked_by[:40])
         with self.lock:
-            self._room_for(topic["assunto"])
+            self._check_new(topic["assunto"])
             d = self._data()
             d["assuntos"].append(topic)
             self._write(d)
@@ -130,7 +128,7 @@ class FollowedTopics(KeptList):
         with self.lock:
             before = self.find(topic_id)
             after = self._checked(fields, before)
-            self._room_for(after["assunto"], topic_id)
+            self._check_new(after["assunto"], topic_id)
             if after["assunto"] != before["assunto"]:
                 after.update(desde=datetime.fromtimestamp(self.now()).date().isoformat(), buscado=0, devendo="", trouxe=0, proxima=self.now(), falta="", falhou_desde=0)
             elif any(after[k] != before[k] for k in ("cada", "dia", "hora")) and before["buscado"]:

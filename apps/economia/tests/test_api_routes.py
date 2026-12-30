@@ -362,7 +362,7 @@ class Config(RouteList):
         self.assertEqual(self.asks("PUT", "/api/config", raw=b""), (400, {"erro": "O pedido veio vazio."}))
         self.assertEqual(self.asks("PUT", "/api/config", raw=b"[1]"), (400, {"erro": "Conteúdo inválido."}))
         self.assertEqual(self.asks("PUT", "/api/config", raw="ç".encode("latin-1")), (400, {"erro": "Conteúdo inválido."}))
-        self.assertEqual(self.size_only("PUT", "/api/config", 2 * 1024 * 1024 + 1)[0], 413)
+        self.assertEqual(self.size_only("PUT", "/api/config", 8 * self.S.MAX_BODY + 1)[0], 413)
 
     def test_corpo_invalido_em_cada_rota(self):
         for method, route in (("PUT", "/api/integracoes"), ("PUT", "/api/ofertas"), ("POST", "/api/ler-encarte"), ("POST", "/api/ler-lista"),

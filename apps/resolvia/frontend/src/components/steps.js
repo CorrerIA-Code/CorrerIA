@@ -1,15 +1,13 @@
 // Os passos dentro da tarefa. Em Editar tarefa e na Nova tarefa, o campo Passos: uma linha para cada um, ou a lista colada de uma vez. Na lista, a
 // tarefa diz «3 de 7», e o toque nela abre a janela Passos, para riscar um por um. O servidor guarda pelo nome da tarefa (data/store.js); o Home
 // Assistant e a Alexa mostram só a tarefa. A que se repete volta com eles por fazer. Mixed into <resolvia-panel>.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { isDone, keyOf, failedMsg, taskOrItem } from "../helpers/util.js";
 import { rejectedField } from "../shared/rejected-field.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { icon } from "../helpers/icon.js";
 import { loadInto, renamedFrom, saveTask } from "../core/load.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 export const MAX_STEPS = 60; // os mesmos do servidor (data/store.js)
 const MAX_STEP = 200;

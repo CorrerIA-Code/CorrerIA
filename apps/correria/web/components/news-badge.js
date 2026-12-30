@@ -46,8 +46,9 @@ function updateBadge(el) {
   for (const [name, value] of Object.entries(rest)) if (value == null) el.removeAttribute(name); else el.setAttribute(name, value);
 }
 export function renderNewOnes() {  // só os números, sem desenhar a tela de novo (a conversa ficaria pulando)
-  const L = S.ch.lista;
-  if (L && !loadingList && Object.keys(S.ch.novas).some(id => !L.some(x => x.id === id))) loadList();  // o Resumo do dia abriu uma conversa
+  // O Resumo do dia abriu uma conversa. A não lida que está mais embaixo do que a lista mostra não faz a lista ser lida a cada vez
+  const c = S.ch, L = c.lista, unknown = L && !loadingList ? Object.keys(c.novas).filter(id => !L.some(x => x.id === id) && !(c.procuradas || []).includes(id)) : [];
+  if (unknown.length) { c.procuradas = [...(c.procuradas || []), ...unknown]; loadList(); }
   document.querySelectorAll('[data-novas]').forEach(updateBadge);
   document.querySelectorAll('[data-novas-nome]').forEach(b => b.setAttribute('aria-label', newOnesName(b.dataset.novasNome)));
   reportToPanel();

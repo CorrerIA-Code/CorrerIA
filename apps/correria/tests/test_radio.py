@@ -211,8 +211,11 @@ class PlayTest(WithRadio):
         self.assertEqual([s["name"] for s in self.radio.favorites()], ["Farol do Sul FM", "Rádio Farol"])
         self.radio.favorite(uuid(2), True)
         self.assertEqual(len(self.radio.favorites()), 2)
-        with mock.patch.object(radio, "MAX_FAVORITES", 2):
-            self.refused("As favoritas são até 2", self.radio.favorite, uuid(6), True)
+        kept = self.radio.favorites()
+        S.write_file(self.radio.path, {"favoritas": [{**kept[0], "id": uuid(100 + n)} for n in range(70)] + kept})
+        self.radio.favorite(uuid(6), True)
+        self.assertEqual(len(self.radio.favorites()), 73, "quantas a casa quiser")
+        S.write_file(self.radio.path, {"favoritas": kept})
         with zipfile.ZipFile(io.BytesIO(S.export_zip())) as z:
             self.assertIn("Farol do Sul FM", z.read("radio.json").decode())
         self.radio.favorite(uuid(2), False)

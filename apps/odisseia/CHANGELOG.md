@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.120.19
+
+- **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.
+
 ## 0.120.18
 
 - **Menor preço**: todos os jogos que a casa quer são conferidos. Antes, numa lista de desejos grande, os do fim nunca eram vistos, e a promoção passava sem aviso. Uma lista comprida é conferida em partes, sozinha, e a tela diz quantos faltam.

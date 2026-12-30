@@ -39,13 +39,6 @@ button.btn.new-button { background: var(--new, #c83c0a); border-color: transpare
 html { scrollbar-gutter: stable; }
 /* com uma janela aberta, a página não rola e a barra de rolagem sai: a ficha encosta na borda e o fundo escurece inteiro */
 html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
-/* No computador (o mouse), toda rolagem fina, sem as setas, a barra na cor do texto bem clara e o fundo transparente; no celular, a do aparelho.
-   Nada de scrollbar-width fora do @supports: no Chrome, ele passa por cima destas e as setas voltam. O que rola sem barra de propósito continua sem
-   ela. */
-@media (hover: hover) and (pointer: fine) {
-  @supports not selector(::-webkit-scrollbar) {
-  }
-}
 
 .field { display: grid; gap: 8px; min-width: 0; align-content: start; }
 .field > label, .field > .lbl { font-size: 14px; font-weight: 500; color: var(--ink-2); }
@@ -79,7 +72,6 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
 .sug-box { display: flex; flex-direction: column; min-width: 0; margin-top: -2px; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: 0 8px 22px -12px rgba(18, 21, 24, 0.35); overflow: hidden; }
 .frow2 + .sug-box { margin-top: 0; }
 .sug-op { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: 400 16px/1.3 var(--font); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
-.sug-op:first-child { border-top: 0; }
 .sug-op.on { background: var(--tag-soft); }
 .money { position: relative; }
 .money .input { padding-left: 40px; font-family: var(--font-c); font-size: 19px; font-weight: 600; }

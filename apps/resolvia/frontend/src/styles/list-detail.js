@@ -28,20 +28,7 @@ export const listDetailStyles = css`
     font-weight: 700;
     line-height: 1;
   }
-  .progress .bar {
-    flex: 1;
-    margin: 0;
-    height: 6px;
-  }
 
-  .quick {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    margin: 0 -18px 14px;
-    padding: 6px 18px 10px;
-    background: linear-gradient(var(--rv-bg) 78%, transparent);
-  }
   .quick input::placeholder {
     color: var(--rv-muted);
     opacity: 1;

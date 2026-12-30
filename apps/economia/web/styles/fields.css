@@ -34,7 +34,6 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:42px;text-ove
 /* sugestões no visual do app, logo abaixo do campo (no lugar do <datalist>) */
 .sug-box{display:flex;flex-direction:column;margin-top:-4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .sug-op{font:inherit;font-size:15px;text-align:left;color:var(--ink);background:transparent;border:0;border-top:1px solid var(--line);padding:11px 12px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.sug-op:first-child{border-top:0}
 .sug-op:active,.sug-op:focus-visible{background:var(--accent-soft);outline:none}
 .mono{font-family:var(--font-mono);letter-spacing:.04em}
 .row-form{display:flex;gap:8px;flex-wrap:wrap}.sub-box > .set-row + .row-form{margin-top:8px}
@@ -56,7 +55,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:42px;text-ove
 .btn{border-color:transparent;background:var(--action,#1a7f37);color:#fff;font-weight:600}
 /* o Abrir tudo e o Fechar tudo (o fold-all.js), na cor do app, sem caixa, à direita */
 /* sem a busca ao lado, no fim de uma linha fina; escondido o botão, a linha some junto */
-.fold-all-line{display:flex;align-items:center;gap:12px;margin:0 0 10px}.fold-all-line::before{content:"";flex:1;height:1px;background:var(--line)}.fold-all-line:has(> .fold-all-button[hidden]){display:none}
+.fold-all-line{display:flex;align-items:center;gap:12px;margin:0 0 10px}
 .fold-all-button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 2px;border:0;background:none;color:var(--accent-text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fold-all-button[hidden]{display:none}
 .fold-all-line[hidden]{display:none}
@@ -68,7 +67,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:42px;text-ove
 .window-header>.fold-all-button.dt-header{flex:none;margin-left:auto}
 @media (max-width:420px){.window-header>.fold-all-button.dt-header .dt-l{display:none}}
 /* na linha da busca, à direita */
-.search-line{display:flex;align-items:center;gap:12px;margin:0 0 14px}.search-line[hidden]{display:none}.search-line > .search-quick{flex:1;min-width:0;margin:0}.search-line > .fold-all-button{flex:none}/* o Nova <coisa> e o Adicionar <coisa> em laranja, #c83c0a, fora da paleta */
+.search-line[hidden]{display:none}
 button.btn.new-button{background:var(--new,#c83c0a)}
 /* sem o .big, os botões só com o ícone (o − e o +, a lixeira de uma linha, o X da seleção) */
 .ghost{background:transparent;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:var(--r-ctl);color:var(--ink)}

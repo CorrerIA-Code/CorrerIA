@@ -150,7 +150,7 @@ describe("os dados do CronologIA no banco", () => {
     opens(dir);
     const v = overviews(path.join(dir, "cronologia.db"));
     assert.deepEqual(Object.keys(v).sort(), [
-      "v_apagados", "v_calendarios", "v_carros", "v_carros_km", "v_contagens", "v_dias", "v_dias_das_pessoas", "v_documentos", "v_extrato", "v_feitas_em_parte", "v_levadas_ao_resolvia", "v_malas", "v_marcacoes", "v_medidas", "v_meses", "v_pessoas",
+      "v_apagados", "v_calendarios", "v_carros", "v_carros_km", "v_contagens", "v_dias", "v_dias_das_pessoas", "v_documentos", "v_extrato", "v_extrato_antigo", "v_feitas_em_parte", "v_levadas_ao_resolvia", "v_malas", "v_marcacoes", "v_marcacoes_antigas", "v_medidas", "v_meses", "v_pessoas",
       "v_placares", "v_pontos", "v_preparativos", "v_remedios_em_casa", "v_revezam", "v_sobre_os_remedios", "v_uso_ia", "v_uso_ia_pedidos", "v_vacinas", "v_voos",
     ]);
     assert.deepEqual(v.v_calendarios, [{ id: HOME, nome: "Casa da Ana", cor: "menta", escondido: 0 }, { id: "calendar.velho", nome: null, cor: null, escondido: 1 }]);

@@ -3,14 +3,12 @@
 // shown as a tag on the task, asked in the item sheet (Quem faz), found by Buscar, known by the AI.
 // Mais › Configurações › Opções › Quem faz › Serviços externos off: none of that (what is kept stays,
 // and moves along with its task). Mixed into <resolvia-panel>.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { clip, F } from "../helpers/util.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { icon } from "../helpers/icon.js";
 import { loadInto, renamedFrom, saveTask } from "../core/load.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 /** What the server keeps: true, the name of who does it, or nothing. */
 const clean = (v) => (v === true ? true : typeof v === "string" && v.trim() ? v.replace(/\s+/g, " ").trim().slice(0, 60) : null);

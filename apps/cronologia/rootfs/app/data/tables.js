@@ -32,6 +32,7 @@ const DOCS = {
   },
   apagados: { arquivo: "apagados.json", listas: { itens: "apagados" } },
   historico: { arquivo: "historico.json", mapas: { dias: "dias", meses: "meses" } },
+  antigas: { arquivo: "antigas.json", mapas: { marcas: "marcacoes_antigas", extrato: "extrato_antigo", pontos: "pontos_antigos" } }, // por mês: data/old-records.js
   voos: { arquivo: "voos.json", listas: { voos: "voos" } },
   uso_ia: { arquivo: "uso_ia.json", listas: { ultimas: "uso_ia_pedidos" }, mapas: { dias: "uso_ia_dias" } },
 };
@@ -84,6 +85,16 @@ const VIEW_MODES = {
     ["pulada", yes(field("$.skipped", "m.dados"))],
     ["quanto", `coalesce(${field("$.part.frac", "m.dados")}, ${field("$.frac", "m.dados")}, 1)`],
   ])} FROM marcacoes m LEFT JOIN nomes n ON n.chave = m.id ORDER BY m.ordem`,
+  // as de mais de uns 4 meses, que o app só abre quando alguém pede
+  v_marcacoes_antigas: `SELECT ${itemList([
+    ["marcado_em", onTheSpot(x("$.at"))],
+    ["o_que", `coalesce(${x("$.moved.summary")}, ${untilTheBar(x("$.tirou.chave"))})`],
+    ["calendario", nameOfCal(untilTheBar("x.key"))],
+    ["para_quando", dayTime(keyEnd("x.key"))],
+    ["tipo", x("$.kind")],
+    ["quem", x("$.by")],
+    ["pulada", yes(x("$.skipped"))],
+  ])} FROM marcacoes_antigas m JOIN json_each(m.dados) x ORDER BY m.id, marcado_em`,
   v_feitas_em_parte: `${NAMES} SELECT ${itemList([
     ["o_que", `(SELECT n.nome FROM nomes n WHERE n.chave = ${x("$.entry")})`],
     ["quanto", x("$.frac")],
@@ -94,6 +105,8 @@ const VIEW_MODES = {
   v_pontos: `SELECT ${itemList([["quando", onTheSpot(x("$.at"))], ["quem", x("$.who")], ["pontos", x("$.points")], ["o_que", x("$.title")], ["tipo", x("$.kind")]])} ${fromGeneral("score", "$.entries")} ORDER BY x.key`,
   v_extrato: `SELECT ${itemList([["quando", onTheSpot(x("$.at"))], ["o_que_houve", x("$.type")], ["quem", x("$.who")], ["pontos", x("$.points")], ["o_que", x("$.title")], ["de_quem_era", x("$.from")], ["anotado_por", x("$.by")], ["por_onde", x("$.via")]])}
     ${fromGeneral("score", "$.log")} ORDER BY x.key`,
+  v_extrato_antigo: `SELECT ${itemList([["quando", onTheSpot(x("$.at"))], ["o_que_houve", x("$.type")], ["quem", x("$.who")], ["pontos", x("$.points")], ["o_que", x("$.title")], ["de_quem_era", x("$.from")], ["anotado_por", x("$.by")], ["por_onde", x("$.via")]])}
+    FROM extrato_antigo m JOIN json_each(m.dados) x ORDER BY m.id, x.key`,
   v_placares: `SELECT ${itemList([["de", x("$.start")], ["ate", x("$.end")], ["pessoa", "p.key"], ["pontos", "p.value"], ["venceu", `p.key = coalesce(${x("$.winner")}, '')`], ["premio", x("$.reward")], ["entregue", yes(x("$.delivered"))]])}
     FROM geral JOIN json_each(geral.dados, '$.history') x JOIN json_each(x.value, '$.totals') p WHERE geral.doc = 'dados' AND geral.chave = 'score' ORDER BY x.key, p.value DESC`,
   v_remedios_em_casa: columns("remedios_em_casa", [["remedio", "$.nome"], ["pessoa", "$.quem"], ["tem", "$.tem"], ["sai_por_dose", "$.sai"], ["contado_em", onTheSpot(field("$.em"))]]),

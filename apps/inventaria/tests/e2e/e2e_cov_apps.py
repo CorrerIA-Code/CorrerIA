@@ -34,7 +34,7 @@ async def body(r, p):
         res.push(tudo(() => [!!document.querySelector('#p-aparelhos'), tx('#p-ai .lead'), !!document.querySelector('#p-sensors')])); T.newsPeople = [{ id: 'p1', name: 'Ana', eu: true }]; res.push(T.newsTestWhy()); T.newsPeople = []; res.push(/Nenhuma pessoa cadastrada no site/.test(toMarkup(T.whoGets('news')))); T.newsPeople = null;
         const sl = document.createElement('div'); T.renderAiPanel(sl, ia); res.push(T.aiReasonText(ia), txs('.ai-how-to li', sl).length, tx('#ai-chat option', sl), /Home Assistant/.test(sl.textContent)); T.S.voice = { ready: false, engines: [] }; T.renderVoicePanel(sl); res.push(/Veja abaixo como ligar/.test(sl.textContent), txs('.steps li', sl).length);
         window.parent = pai; res.push(tudo(() => !!document.querySelector('#p-aparelhos')), T.aiReasonText(ia)); return res"""),
-         [[False, "Usa o Claude, o Gemini, o ChatGPT e o OpenRouter pelo CorrerIA.", False], "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue.", True,
+         [[False, "A IA vem do CorrerIA. Ligue o Usar com o CorrerIA, aqui em Integrações.", False], "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue.", True,
           "Nenhuma IA escolhida.", 3, "Escolha uma", False, True, 3, True, "Nenhuma integração de IA encontrada no Home Assistant."],
          "no site, sem o Home Assistant: a IA e a fala dizem os passos de lá, e os aparelhos não aparecem")
 
@@ -69,10 +69,10 @@ async def body(r, p):
           "Sem rede.", True, "1 app adicionado"],
          "Encontrar com IA: os prints, o que não abre, o limite e os lidos")
     # -- o A cada de um número qualquer, e a busca com fonte que o servidor não grava
-    r.eq(await js("""const res = []; const BU = { modo: 'correria', central: true, recall_every: 15, recall_max: 10, recall_mes: 0, recall_para: [], recall_aviso: true }; T.S.busca = BU; F('GET', '^api/busca$', () => BU); T.CFG_ALL = true; T.renderView(false); const puts = []; F('PUT', '^api/settings$', (b) => { puts.push(b); Object.assign(BU, b); return {}; });
+    r.eq(await js("""const res = []; const BU = { modo: 'correria', central: true, recall_every: 15, recall_max: 10, recall_mes: 0, recall_para: [], recall_aviso: true }; T.S.busca = BU; const had = T.S.settings.correria; T.S.settings.correria = true; F('GET', '^api/busca$', () => BU); T.CFG_ALL = true; T.renderView(false); const puts = []; F('PUT', '^api/settings$', (b) => { puts.push(b); Object.assign(BU, b); return {}; });
         res.push(document.querySelector('#recall-hora').value); await toca('[data-act="cada"][data-k="recall-every"][data-v="outro"]'); const n = (v) => { const e = document.querySelector('#recall-every'); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }; n('15'); await dorme(60); res.push(puts.length, !!document.querySelector('#recall-every'));
         await toca('[data-act="cada"][data-k="recall-every"][data-v="outro"]'); limpaAviso(); n('1'); await aviso('Conferir'); res.push(ultimo(), puts, document.querySelector('#recall-every').value); limpaAviso();
-        F('PUT', '^api/settings$', { __erro: 'O cartão de memória está cheio.' }); T.newsPeople = null; await toca('[data-act="cada"][data-k="recall-every"][data-v="7"]', 0); await aviso('O cartão'); res.push(ultimo(), document.querySelector('#recall-every').value); limpaAviso(); T.CFG_ALL = false; return res"""),
+        F('PUT', '^api/settings$', { __erro: 'O cartão de memória está cheio.' }); T.newsPeople = null; await toca('[data-act="cada"][data-k="recall-every"][data-v="7"]', 0); await aviso('O cartão'); res.push(ultimo(), document.querySelector('#recall-every').value); limpaAviso(); T.CFG_ALL = false; T.S.settings.correria = had; return res"""),
          ["10:00", 0, False, "Conferir recalls todo dia", [{"recall_every": 1}], "1", "O cartão de memória está cheio.", "1"],
          "o A cada: o mesmo número não grava, o 1 diz todo dia, e o que o servidor recusa volta")
 

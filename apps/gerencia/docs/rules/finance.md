@@ -4,9 +4,9 @@ Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo no
 
 - Com a **Conta de luz** ligada, o valor do fixo da luz é travado em todo mês não pago, na tela (`lockedElectricity`) e no `editar_lancamento` (`_electricity_lock`), e mostra a projeção pelo consumo
 - **Salário por hora** (config em Integrações, não em Opções): ligado, o valor do fixo do salário vem das horas (mês recebido) e da previsão, travado como o da luz; `hourly_salary.py` e a tela (`salary-hours.js`) fazem a mesma conta; os dias úteis sem horas (`days_without_time`/`daysWithoutTime`) vão para os Avisos do Agora, e o **Não trabalhei** guarda a folga em `hora_folgas`, sem mudar a previsão nem o salário
-- O dia de um fixo sempre sai de `calc.data_fixo`/`recurringDate` (fim de semana ou feriado: mesmo dia, dia útil seguinte ou anterior, o `fds`), nunca do dia cru; mudar a regra realinha os meses não pagos
+- O dia de um fixo sempre sai de `calc.recurring_date`/`recurringDate` (fim de semana ou feriado: mesmo dia, dia útil seguinte ou anterior, o `fds`), nunca do dia cru; mudar a regra realinha os meses não pagos
 - O fixo de tantos em tantos meses guarda `freq: "meses"` e `cada` (2 a 120); de quanto em quanto tempo ele cai se pergunta ao `months_recurring`/`recurringMonths`, nunca ao `freq`
-- Caixa, previsão e fim do mês usam a competência configurada (`mes_fecha`, `end_comp`/`endComp`), igual no `calc.py` e no `cash-math.js`
+- Caixa, previsão e fim do mês usam a competência configurada (`mes_fecha`, `end_comp`/`endComp`), igual no `recurring.py` e no `cash-math.js`
 - O **Limite por mês** é da categoria de gasto (`limite`) e conta como o Gastos por categoria: o mês do caixa, pela data da compra (`month_limits`/`monthLimits`); o aviso do Agora só informa
 - **O que vence, no celular** (`due_notices.py`, `due_time`): uma mensagem por dia de cada assunto; a conta avisa uma vez antes de vencer e outra quando atrasa, e o que já foi fica em `/data/vence_aviso.json`
 - **Benefícios** são dois cartões: **Benefícios Gerais** (sem os de conta com cartão) e **Benefícios de Cartões**, cada um com Novo benefício e Procurar de todos; o achado vai para **Para conferir**
@@ -35,13 +35,13 @@ Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo no
   | `investment_tax.py`: `applied_on`, `tax_bands`, `tax_rate` | `investment-tax.js`: `appliedOn`, `taxBands`, `taxRate` |
   | `emergency_fund.py`: `month_expense`, `summary` | `investments.js`: `homeReserve` |
   | `payment_code.py`: `read`, `check` | `payment-code.js`: `readCode`, `codeNotice` |
-  | `calc.py`: `merge_purchase` | `cash-math.js`: `mergePurchase` |
+  | `purchase_parts.py`: `merge_purchase` | `cash-math.js`: `mergePurchase` |
 
 - **O limite da educação** no Imposto de renda sai só da tabela viva (`shared/tables/income-tax.json`), um por ano dos gastos; o ano que não está nela usa o do mais novo, e o cartão diz
 - **Os preços da luz** (`aneel.py`): a ficha de cada conjunto da ANEEL diz qual é o arquivo de hoje, e as colunas são achadas pelo sentido (`COLUMNS`). Nenhum código de arquivo aqui. A distribuidora que muda de nome é seguida pelo CNPJ
 - **A hora mais cara de cada distribuidora** vem da tabela viva `peak-hours.json`: uma pessoa confere no painel da ANEEL
 - **A chave Pix** de cada pessoa (`ajustes.pix`) só sai no QR Code: nunca vai para a IA nem para o CorrerIA
-- **A compra separada por categoria** são vários lançamentos com a mesma `compra`, e no banco ela é uma linha só: quem compara com o banco ou procura repetido passa antes pelo `calc.juntar_compra`; quem muda o dia, a conta ou o pago, depois pelo `calc.igualar_compra`
+- **A compra separada por categoria** são vários lançamentos com a mesma `compra`, e no banco ela é uma linha só: quem compara com o banco ou procura repetido passa antes pelo `calc.merge_purchase`; quem muda o dia, a conta ou o pago, depois pelo `calc.match_purchase`
 - **O cofrinho** de cada criança não entra no Caixa nem no patrimônio; a mesada do CronologIA vem com o `ref` do período, e a mesma de novo não soma
 - **O reembolso** é um campo do próprio lançamento; num mês do fixo, `None` é não pedir. Se o recebimento que o fechou some, ele reabre
 - **À vista ou parcelado?** só calcula: nada fica gravado

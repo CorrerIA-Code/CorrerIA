@@ -78,15 +78,19 @@ class TestZip(unittest.TestCase):
             self.assertIn(error, str(cm.exception))
         with mock.patch.object(D, "MAX_ZIP", 10), self.assertRaisesRegex(D.DataError, "passa de 0 MB, o máximo para importar"):
             D.read_zip(zip_up(correria_json=man, config_json="{}"))
-        with mock.patch.object(D, "MAX_FILE", 1), self.assertRaisesRegex(D.DataError, "Um arquivo do backup passa de"):
+        with mock.patch.object(D, "MAX_OPEN", 1), self.assertRaisesRegex(D.DataError, "passa de 0 MB, o máximo para importar"):
             D.read_zip(zip_up(correria_json=man, config_json="{}"))
         # Um .zip de poucos KB que abre em mais que isso, também no manifesto, é recusado sem abrir
-        fat = io.BytesIO()
+        fat, limit = io.BytesIO(), 25 * 1024 * 1024
         with zipfile.ZipFile(fat, "w", zipfile.ZIP_DEFLATED) as z:
-            z.writestr(D.MANIFESTO, b" " * (D.MAX_FILE + 1))
+            z.writestr(D.MANIFESTO, b" " * (limit + 1))
         self.assertLess(len(fat.getvalue()), 100_000)
-        with mock.patch.object(zipfile.ZipFile, "read", side_effect=AssertionError("abriu")), self.assertRaisesRegex(D.DataError, "Um arquivo do backup passa de"):
+        with mock.patch.object(D, "MAX_OPEN", limit), mock.patch.object(zipfile.ZipFile, "read", side_effect=AssertionError("abriu")), \
+                self.assertRaisesRegex(D.DataError, "passa de 25 MB, o máximo para importar"):
             D.read_zip(fat.getvalue())
+        # O backup que o próprio CorrerIA gravou volta de qualquer tamanho: anos de conversas passam do limite do que chega de fora
+        with mock.patch.object(D, "MAX_ZIP", 10):
+            self.assertEqual(list(D.read_zip(zip_up(correria_json=man, config_json="{}"), ours=True)[0]), ["config.json"])
         file_list, _ = D.read_zip(zip_up(correria_json=man, config_json="{}", intruso_json="{}"))
         self.assertEqual(list(file_list), ["config.json"], "um arquivo que não é do app fica de fora")
 
@@ -349,9 +353,9 @@ class TestCorruptFile(Base):
         name = self.version("2026-12-22-221000")
         with open(os.path.join(S.VERSIONS_DIR, name), "r+b") as f:
             f.truncate(60)
-        self.spoil("conversas.json", 0)  # vazio também é estragado
-        self.assertEqual([x["texto"] for x in S.read_conversations()["registro"]], ["de anteontem"])
-        self.assertEqual(self.j("/api/estado")[1]["dados"], {"voltou": "2026-12-21T20:00:00", "de": "das conversas"})
+        self.spoil("registro.json")
+        self.assertEqual([x["texto"] for x in T.whole_log()], ["de anteontem"])
+        self.assertEqual(self.j("/api/estado")[1]["dados"], {"voltou": "2026-12-21T20:00:00", "de": "das últimas mensagens"})
 
     def test_sem_versao_boa_nada_e_gravado_por_cima(self):
         S.save_config({"numero_id": "123456", "token": "token-inventado-1234", "gemini_modelo": S.model_list.default_model("gemini")})
@@ -391,18 +395,45 @@ class TestCorruptFile(Base):
 
     def test_as_conversas_sem_versao_boa(self):
         S.save_config({"cor": "verde"})
-        S.record("recebida", "Ana", "bom dia")
-        bad = self.spoil("conversas.json")
-        S.record("recebida", "Ana", "outra")  # o WhatsApp segue, sem guardar
+        S.store_conversation("5511999990000", "bom dia", "bom dia")
+        bad = self.spoil("conversas.json")  # o WhatsApp segue, sem guardar
         self.assertFalse(S.already_seen("wamid.1"))
         S.store_conversation("5511999990000", "oi", "olá")
         with self.assertRaisesRegex(ValueError, "Não consegui abrir os dados guardados"):
-            S._change_screen("ana", lambda t: t["lista"].append({"id": "c1", "mensagens": []}))
+            S.talk({"texto": "oi"}, {"id": "", "nome": "Ana"}, "ana")
         self.assertEqual((self.raw("conversas.json"), S.load_config()["cor"]), (bad, "verde"))
         # começar do zero também resolve, e as configurações ficam
         self.assertEqual(self.j("/api/dados/zerar", {"confirmar": True})[0], 200)
         S.record("recebida", "Ana", "de novo")
-        self.assertEqual(([x["texto"] for x in S.read_conversations()["registro"]], S.load_config()["cor"], self.j("/api/estado")[1]["dados"]), (["de novo"], "verde", {}))
+        self.assertEqual(([x["texto"] for x in T.whole_log()], S.load_config()["cor"], self.j("/api/estado")[1]["dados"]), (["de novo"], "verde", {}))
+
+    def test_a_conversa_da_tela_que_estragou_volta_da_versao(self):
+        """Uma linha com defeito: a conversa volta como estava na versão, e o backup nunca sai com o pedaço ruim nem sem as conversas."""
+        S._write_screen("ana", [{"papel": "eu", "texto": "a receita da avó"}])
+        self.version("2026-12-22-221000")
+        S._append_screen("ana", S.opened_conversation("ana"), [{"papel": "eu", "texto": "e o bolo?"}])
+        self.spoil("conversas_da_tela.json")
+        self.assertEqual([m["texto"] for m in S.conversation_screen("ana")], ["a receita da avó"])
+        self.assertEqual(self.j("/api/estado")[1]["dados"], {"voltou": "2026-12-22T22:10:00", "de": "das conversas"})
+        T.delete_folder(S.VERSIONS_DIR)
+        self.spoil("conversas_da_tela.json")
+        self.assertEqual(self.j("/api/dados/backup", {})[0], 400, "sem nenhuma boa, o backup espera")
+        with self.assertRaisesRegex(ValueError, "Não consegui abrir os dados guardados"):
+            S._write_screen("ana", [{"papel": "eu", "texto": "por cima"}])
+
+    def test_a_copia_automatica_de_uma_casa_com_anos_de_conversa(self):
+        """Com o banco grande, a cópia de 10 em 10 minutos sai sem as conversas, e voltar a ela deixa as conversas como estão."""
+        S._write_screen("ana", [{"papel": "eu", "texto": "a receita da avó"}])
+        S.save_config({"cor": "verde"})
+        with mock.patch.object(S, "BIG_DATABASE", 1):
+            S._auto_version["t"] = 0
+            S.save_config({"cor": "azul"})
+        kept = S.backups.list_items(S.VERSIONS_DIR)[0]["nome"]
+        self.assertNotIn("conversas_da_tela.json", D.read_zip(S.backups.open_(S.VERSIONS_DIR, kept))[0])
+        S._append_screen("ana", S.opened_conversation("ana"), [{"papel": "eu", "texto": "e o bolo?"}])
+        S.restore_data("versao", kept)
+        self.assertEqual((S.load_config()["cor"], [m["texto"] for m in S.conversation_screen("ana")]), ("verde", ["a receita da avó", "e o bolo?"]))
+        self.assertIn("e o bolo?", D.read_zip(S.export_zip())[0]["conversas_da_tela.json"], "o backup leva tudo")
 
     def test_comecar_do_zero_com_as_configuracoes_estragadas(self):
         S.save_config({"cor": "verde"})

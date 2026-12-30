@@ -1,18 +1,11 @@
 /* Os campos, os botões e as escolhas. */
 /* ---------- campos, botões, chaves */
-.form-field { margin-bottom: 18px; }
 .form-field:last-child { margin-bottom: 0; }
 .form-field > label, .form-field > .lbl { display: flex; align-items: center; gap: 8px; color: var(--text-2); font: 500 14px/1.3 var(--font); margin-bottom: 7px; }
 /* O ícone de 18 px, na cor do app */
 .form-field > label > .ic-s:first-child, .form-field > .lbl > .ic-s:first-child { width: 18px; height: 18px; color: var(--accent-text); }
 .help-text { color: var(--muted); font-size: 13px; margin-top: 7px; }
 .inp { width: 100%; min-width: 0; min-height: var(--height); border: 1.5px solid var(--field-line); background: var(--bg); border-radius: var(--r-ctl); padding: 12px 14px; font: 400 16px/1.4 var(--font); outline: none; color: var(--text); }
-.inp:focus { border-color: var(--accent); }
-/* O campo que o Salvar recusa vazio tem a borda na cor do app, misturada com a de sempre, com a mesma espessura; recusado (aria-invalid), a borda
-   vermelha, a do Apagar, até a pessoa escrever */
-.inp[aria-required="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--field-line)); }
-.inp[aria-required="true"]:focus { border-color: var(--accent); }
-.inp[aria-invalid="true"], .inp[aria-invalid="true"]:focus { border-color: var(--danger); }
 textarea.inp { resize: vertical; min-height: 96px; display: block; }
 .select { appearance: none; -webkit-appearance: none; padding-right: 42px; background-image: var(--sel-arrow); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; text-overflow: ellipsis; }
 :root { --sel-arrow: var(--dark-sel-arrow); }
@@ -20,15 +13,8 @@ textarea.inp { resize: vertical; min-height: 96px; display: block; }
 /* Em cima e embaixo, 6 px: o nome que vai para a linha de baixo cabe nos mesmos 50 px, com a letra e o ícone de sempre */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: var(--height); padding: 6px 18px; border-radius: var(--r-ctl); font: 500 15px/1.2 var(--font); border: 1.5px solid var(--line-2); background: var(--card-2); color: var(--text); text-decoration: none; white-space: nowrap; }
 /* a auditoria UX de 9/12: o nome numa linha só; sem lugar, o no-clipping.js tira o ícone da fileira e só depois quebra o nome */
-/* a ação principal em verde, as escolhas na cor do app */
-.btn.pri { background: var(--action, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
-/* o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
-button.btn.new-button { background: var(--new, #c83c0a); border-color: transparent; color: #fff; font-weight: 600; }
-/* Um botão cheio por cartão ou janela; os outros com contorno, o texto na cor do texto */
-.btn.out { background: transparent; border: 1.5px solid var(--line-2); color: var(--text); }
 /* Apagar sempre em vermelho: o contorno e o texto, com a lixeira (também na confirmação, onde é o único vermelho) */
 .btn.risk { background: transparent; border-color: color-mix(in srgb, var(--danger) 60%, transparent); color: var(--danger); }
-.btn:active:not(:disabled) { transform: translateY(1px); }
 /* O botão que espera a resposta (o Vi o episódio): apagado, sem tirar o foco do teclado */
 .btn[aria-disabled="true"], .plus-one[aria-disabled="true"] { opacity: .45; cursor: default; }
 .actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
@@ -43,17 +29,10 @@ button.btn.new-button { background: var(--new, #c83c0a); border-color: transpare
 @media (min-width: 1000px) { .card .actions.is-wide, .cfg-grid .card .actions.is-wide { grid-template-columns: 1fr; justify-content: stretch; } }
 /* O Mostrar mais das listas do TMDB também */
 @media (min-width: 1000px) { .actions.more-footer { grid-template-columns: 280px; justify-content: end; } }
-.sw { position: relative; width: 50px; height: 30px; border-radius: 999px; flex: none; background: var(--line-2); transition: background .15s; }
-.sw.on { background: var(--accent); }
-.sw.on::after { transform: translateX(20px); }
-.line-sw { display: flex; align-items: center; gap: 14px; }
 .line-sw + .line-sw { margin-top: 16px; }
-.choices + .line-sw { margin-top: 18px; }  /* A chave embaixo dos botões (os Streamings da casa) */
-.line-sw > div { flex: 1; min-width: 0; }
-.line-sw b { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+.choices + .line-sw { margin-top: 18px; }
 :is(.line-sw, .export-line) b > .ic-s { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
-:is(.line-sw, .export-line) b:has(> .ic-s) + span { display: block; padding-left: 26px; }  /* a frase alinhada ao nome */
-.line-sw span { color: var(--muted); font-size: 14px; }
+:is(.line-sw, .export-line) b:has(> .ic-s) + span { display: block; padding-left: 26px; }
 /* Exportar, uma linha por formato (o ícone pequeno, o nome, uma frase e o botão), como nos outros apps */
 .export-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; }
 .export-line > div { flex: 1 1 200px; min-width: 0; }
@@ -69,7 +48,6 @@ ul.zips b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .seg button { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1.5px solid var(--line-2); border-radius: 12px; color: var(--text-2); font: 500 15px/1.2 var(--font); white-space: nowrap; }
 .seg button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.choices.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .choices.c1 { grid-template-columns: minmax(0, 1fr); }  /* O Cada um no seu: uma linha por pessoa */
 /* A que sobra sozinha ocupa a linha toda. No Conferir a cada (.every), quem fica na linha toda é a primeira, o Só quando eu pedir, de nome comprido;
    e as sete das Novidades (.c4), com lugar, são quatro por linha, com a largura da última linha dividida entre as que sobraram */

@@ -270,4 +270,125 @@ export const calendarNotesStyles = css`
   .rep-tools > .panel.upper-list {
     margin: 0;
   }
+  .tag.list {
+    border-color: transparent;
+    background: var(--cs);
+    color: var(--ci);
+  }
+  .item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 0;
+    border-top: 1px solid var(--rv-line);
+  }
+  .grouping-l > .arrow {
+    width: 18px;
+    height: 18px;
+    margin-left: auto;
+    color: var(--rv-muted);
+    transition: transform 0.2s;
+  }
+  .foot b {
+    font-family: var(--rv-display);
+    font-size: 19px;
+    color: var(--rv-muted);
+    letter-spacing: 0.3px;
+    font-weight: 600;
+  }
+  /* o campo logo depois do estado da IA (Falar e IA): 14 px abaixo do estado, 18 px entre um campo e outro */
+  .ai-state ~ .field {
+    margin: 18px 0 0;
+  }
+  .imp-ic .i {
+    width: 21px;
+    height: 21px;
+  }
+  .imp-tx b {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .imp-error.soft .i {
+    color: var(--rv-accent-ink);
+  }
+  .brand span {
+    color: var(--rv-accent-ink);
+  }
+  .ai-state span {
+    display: block;
+    font-size: 14px;
+    color: var(--rv-muted);
+    line-height: 1.45;
+  }
+  .btn.danger.sm {
+    color: var(--rv-late);
+  }
+  .data-item span {
+    display: block;
+    font-size: 13px;
+    color: var(--rv-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .side-brand {
+    font-family: var(--rv-display);
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 4px 10px 18px;
+    color: var(--rv-text);
+  }
+  .side-brand span {
+    color: var(--rv-accent-ink);
+  }
+  .side-link[aria-current="page"] .i {
+    color: var(--rv-accent-ink);
+  }
+  .now-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0 4px;
+  }
+  .seg.compact .i {
+    width: 16px;
+    height: 16px;
+  }
+  .lbl-ic {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--rv-accent-ink, var(--rv-accent));
+  }
+  .sub-box {
+    padding: 12px 14px 14px;
+    border: 1px solid var(--rv-line);
+    border-radius: 14px;
+    background: var(--rv-surface-2);
+  }
+  @media (max-width: 360px) {
+    .sub-box {
+      padding: 10px;
+    }
+  }
+  .page-title > .page-ic .i {
+    width: 23px;
+    height: 23px;
+  }
+  @media (min-width: 1000px) {
+    .rep-tools > .btn {
+      justify-self: end;
+      width: 280px;
+    }
+  }
+  .time-chip .i {
+    width: 15px;
+    height: 15px;
+  }
+  .tabs-end .i {
+    width: 18px;
+    height: 18px;
+    display: block !important;
+  }
 `;

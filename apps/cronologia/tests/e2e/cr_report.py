@@ -265,8 +265,8 @@ async def main():
                 box = a.locator(".sheet")
                 check((await box.locator("h3").first.inner_text()).strip() == "Ordem dos cartões" and "A ordem dos Gráficos e quais cartões aparecem, para todos da casa." in await box.inner_text(), "390 px › a janela da Agora: Ordem dos cartões e a frase")
                 names = [" ".join(t.split()) for t in await box.locator(".nc-row .label").all_inner_texts()]
-                check(names == ["Resumo", "Quem faz o quê", "Doses de remédio", "Feito × esperado por mês", "Pontos por pessoa", "Rotinas atrasadas por cômodo", "Remédios", "Limites das integrações"]
-                      and await box.locator(".nc-row .grip").count() == 8 and await box.locator("input[aria-label='Mostrar Quem faz o quê']").count() == 1,
+                check(names == ["Resumo", "Quem faz o quê", "Doses de remédio", "Feito × esperado por mês", "Rotinas atrasadas por cômodo", "Remédios", "Limites das integrações"]
+                      and await box.locator(".nc-row .grip").count() == 7 and await box.locator("input[aria-label='Mostrar Quem faz o quê']").count() == 1,
                       f"390 px › Ordem dos cartões: cada cartão com a alça e a chave ({names})")
                 await box.locator(".nc-row").first.evaluate("(r) => r.scrollIntoView({ block: 'center' })"); await pg.wait_for_timeout(300)
                 handle = await box.locator(".nc-row[data-card=atrasadas] .grip").bounding_box()
@@ -300,7 +300,7 @@ async def main():
                 end = await a.evaluate("(el) => el.shadowRoot.querySelector('.page').lastElementChild.className")
                 check(always[:3] == ["resumo", "quem", "doses"] and always[-1] == "remedios" and "now-order" in end, f"390 px › Relatório: os cartões na ordem de sempre e o botão no fim ({always})")
                 await a.locator(".page button.now-order").click(); await pg.wait_for_timeout(700)
-                check("A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa." in await box.inner_text() and await box.locator(".nc-row").count() == 9, "390 px › Relatório › Ordem dos cartões: a frase e os nove")
+                check("A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa." in await box.inner_text() and await box.locator(".nc-row").count() == 8, "390 px › Relatório › Ordem dos cartões: a frase e os oito, sem os Pontos com as Recompensas desligadas")
                 check(await box.locator(".sheet-actions .btn:disabled", has_text="Voltar à ordem de sempre").count() == 1, "390 px › Relatório: na ordem de sempre, o Voltar apagado")
                 await box.locator(".nc-row").last.scroll_into_view_if_needed(); await pg.wait_for_timeout(300)
                 handle = await box.locator(".nc-row[data-card=remedios] .grip").bounding_box()

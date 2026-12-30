@@ -201,11 +201,6 @@ export const nowEventsStyles = css`
     padding: 14px 4px 18px;
     color: var(--rv-muted);
   }
-  .now-cards {
-    list-style: none;
-    margin: 0;
-    padding: 0 4px;
-  }
   /* Rotina da casa: the done ones folded */
   /* Pular: a routine skipped this time (not done): gray, the yellow skip mark in place of the check */
   .chore.done.skipped .chk.on {

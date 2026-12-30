@@ -109,22 +109,11 @@ export const listsStyles = css`
   .list-card.off .lc-num {
     color: var(--rv-muted);
   }
-  .tile .i {
-    width: 21px;
-    height: 21px;
-  }
   .lc-title {
     font-size: 16px;
     font-weight: 600;
     line-height: 1.25;
     overflow-wrap: anywhere;
-  }
-  .bar {
-    height: 5px;
-    border-radius: 3px;
-    background: var(--rv-surface-2);
-    overflow: hidden;
-    margin-top: 4px;
   }
   .lc-num {
     font-family: var(--rv-display);
@@ -143,10 +132,6 @@ export const listsStyles = css`
     height: 20px;
     margin-left: auto;
   }
-  .tag .i {
-    width: 13px;
-    height: 13px;
-  }
   /* Na linha de um item, as etiquetas numa grade de duas colunas iguais; a que não cabe corta no fim, com reticências */
   .item .it-body > .chips {
     display: grid;
@@ -164,16 +149,6 @@ export const listsStyles = css`
     display: inline-block;
     margin-right: 5px;
     vertical-align: -2px;
-  }
-  .tag.late {
-    border-color: transparent;
-    background: var(--rv-late-soft);
-    color: var(--rv-late-ink, var(--rv-late));
-  }
-  .tag.today {
-    border-color: transparent;
-    background: var(--rv-today-soft);
-    color: var(--rv-today);
   }
   .tag.pts {
     border-color: transparent;
@@ -249,9 +224,6 @@ export const listsStyles = css`
     margin-top: 18px;
   }
   /* o campo logo depois do estado da IA (Falar e IA): 14 px abaixo do estado, 18 px entre um campo e outro */
-  .ai-state + .field {
-    margin: 14px 0 0;
-  }
   .ai-state + .field + .field {
     margin: 18px 0 0;
   }
@@ -294,20 +266,6 @@ export const listsStyles = css`
     border-color: transparent;
     background: var(--rv-surface-2);
     color: var(--rv-muted);
-  }
-  .field-hint .i {
-    width: 17px;
-    height: 17px;
-    margin-top: 1px;
-    color: var(--rv-accent-ink);
-  }
-  .offline .i {
-    width: 17px;
-    height: 17px;
-  }
-  .tag.room {
-    background: color-mix(in srgb, var(--rv-muted) 14%, transparent);
-    color: var(--rv-text-2);
   }
   /* Serviço externo: someone from outside does it; its own color, so it stands out from the room and the items */
   .tag.ext {

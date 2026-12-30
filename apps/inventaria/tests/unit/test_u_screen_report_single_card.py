@@ -41,7 +41,7 @@ class ReportAtWidth(unittest.TestCase):
         self.assertNotIn('withItems || withCons ? swBtn("rep-fotos"', self.rep)
         self.assertIn(' ?disabled=${reading}', self.rep)
         self.assertIn("aria-disabled=${reading ? 'true' : nothing} title=${reading || nothing}", self.rep)
-        self.assertIn("const nTools = 3 + (nc ? 1 : 0);", self.rep)
+        self.assertIn("nTools = 2 + (house ? 1 : 0) + (nc ? 1 : 0);", self.rep)
         self.assertIn(".rep-sw.only-reading { opacity: .55; cursor: default; }", self.css)
 
 if __name__ == "__main__":

@@ -1,15 +1,13 @@
 // O Preparar de um compromisso: escolher o modelo (Festa, Viagem, Volta às aulas ou um da casa), acertar as tarefas e pôr todas numa lista do
 // ResolvIA, com o prazo contado para trás. No compromisso, os Preparativos com o que falta; no Agora, a pergunta quando ele sai da agenda. Os
 // modelos e as contas: services/preparation-rules.js; quem grava e acompanha: services/preparations.js.
-import { html, nothing, repeat, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { DAYS_LIMIT, daysBefore, inOrder, sameAsReady, MAX_TASKS, modelsOf, dueDateOf, PRESETS, suggestsModel } from "../../../../rootfs/app/services/preparation-rules.js";
 import { LAST_LIST } from "../routines/tasks.js";
 import { otherButton, otherRow, band, isValid } from "../now/other-number.js";
 import { cap, clip, colorVars, dateShort, dayLabel, fromYmd, failedMsg, plural, ymd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const [CREATE_FEATURE, DUE_DATE] = [1, 48]; // o que a lista aceita (supported_features): criar; prazo com dia ou com hora
 const BEFORE = [0, 1, 3, 7, 15, 30];
 const keyOf = (e) => `${e.cal}|${e.uid}${e.rid ? `|${e.rid}` : ""}`;

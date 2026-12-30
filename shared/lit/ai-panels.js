@@ -2,9 +2,9 @@
 // (screens/settings-ai.js): a frase do Usar IA, a IA de pesquisar do CronologIA, a chave de gravar do MemorIA.
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { APP } from "../core/app.js";
-import { icon } from "../core/keys.js";
 import { ServerCalls } from "../core/server-calls.js";
 import { USAGE_NAMES } from "../helpers/usage-names.js";
+import { icon } from "../helpers/icon.js";
 import { hasHA } from "./basics.js";
 import { didNotCome } from "./search.js";
 import { aiLabel, usagePanel } from "./usage-panel.js";

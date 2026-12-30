@@ -13,6 +13,7 @@ import { hdr, foldAllBt, setNoFold } from "../core/theme.js";
 import { site } from "../shared/ai-usage.js";
 import { html, intercalar, live, nothing, chunks, valorVivo } from "../shared/lit.js";
 import { addButton, findButton, panelHdr } from "./add-menu.js";
+import { earlierButton } from "./chat-pages.js";
 import { YT, speakButton2, priButton, noAnswerer } from "./full-screen.js";
 import { govButtons } from "./gov-emails.js";
 import { icApp } from "./home.js";
@@ -197,7 +198,7 @@ export function conversation(e) {
     };
     // As miniaturas de todas as fotos da mensagem
     const minis = m => chunks((m.minis || (m.mini ? [m.mini] : [])).map(x => html`<img class="ch-mini" src="${x}" alt="" width="40" height="40" loading="lazy" decoding="async">`));
-    body = chunks([M.map((m, k) => html`<div class="ch-msg ${m.papel === 'ia' ? 'ai-mark' : 'from-me'}${m.ronda ? ' round' : ''}" data-gov=${m.gov || nothing}><div class="ch-bubble${m.falso ? ' fake' : ''}">${m.falso ? ic('alert', 'ic-s') : ''}${m.anexo ? html`<span class="ch-attachment">${minis(m) || ic('clip', 'ic-s')}${m.anexo}</span>` : ''}${m.texto ? (m.papel === 'ia' ? formatIt(m.texto) : html`<p>${m.texto}</p>`) : ''}</div>${answerScreens(m)}${sources(m)}${m.gov ? govButtons(m.gov) : ''}${yes(k)}${undo(m, k)}${listen(m, k)}${otherApps(m, k)}${openApp(m)}${readAFile(m, k)}${m.app ? html`<small class="ch-app">${m.app}</small>` : ''}</div>`), c.enviando ? html`<div class="ch-msg ai-mark"><div class="ch-bubble ch-thinking" aria-label="Pensando"><span></span><span></span><span></span><em id="ch-passo" .textContent=${live(c.passo || '')}></em></div></div>` : '']);
+    body = chunks([earlierButton(), M.map((m, k) => html`<div class="ch-msg ${m.papel === 'ia' ? 'ai-mark' : 'from-me'}${m.ronda ? ' round' : ''}" data-gov=${m.gov || nothing}><div class="ch-bubble${m.falso ? ' fake' : ''}">${m.falso ? ic('alert', 'ic-s') : ''}${m.anexo ? html`<span class="ch-attachment">${minis(m) || ic('clip', 'ic-s')}${m.anexo}</span>` : ''}${m.texto ? (m.papel === 'ia' ? formatIt(m.texto) : html`<p>${m.texto}</p>`) : ''}</div>${answerScreens(m)}${sources(m)}${m.gov ? govButtons(m.gov) : ''}${yes(k)}${undo(m, k)}${listen(m, k)}${otherApps(m, k)}${openApp(m)}${readAFile(m, k)}${m.app ? html`<small class="ch-app">${m.app}</small>` : ''}</div>`), c.enviando ? html`<div class="ch-msg ai-mark"><div class="ch-bubble ch-thinking" aria-label="Pensando"><span></span><span></span><span></span><em id="ch-passo" .textContent=${live(c.passo || '')}></em></div></div>` : '']);
   }
   const le = e.apps.some(a => (a.anexos || []).length || (a.guarda || []).length), f = c.fala, isListening = f === 'ouvindo' || f === 'abrindo';
   const isMuted = noAnswerer(e), place = f === 'ouvindo' ? 'Ouvindo…' : f === 'abrindo' ? 'Abrindo o microfone…' : f === 'entendendo' ? 'Entendendo…' : isMuted ? 'Ligue um módulo para perguntar' : 'Sua pergunta';

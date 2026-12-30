@@ -89,7 +89,7 @@ def energy_board_month(est):
     if c["v"] is not None and time.time() - c["t"] < feeds.EXTRAS_BOARD_SEC:
         return c["v"]
     med = [s for s in est or [] if isinstance(s, dict) and str(s.get("entity_id", "")).startswith("sensor.")
-           and (s.get("attributes") or {}).get("device_class") == "energy" and (s.get("attributes") or {}).get("state_class") in ("total_increasing", "total")][:20]
+           and (s.get("attributes") or {}).get("device_class") == "energy" and (s.get("attributes") or {}).get("state_class") in ("total_increasing", "total")]
     out = []
     if med:
         now = datetime.now().astimezone()

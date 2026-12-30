@@ -1,17 +1,15 @@
 // Combinar um evento com os outros. O Achar um horário livre, no Horário do evento: as pessoas, a duração e a semana, e três horários em que ninguém
 // tem nada; o toque num deles volta para o evento com o dia e a hora. E o Mandar, na ficha: a mensagem do WhatsApp para quem não usa o app. As
 // contas: services/free-time.js e services/send-invite.js.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { DURATIONS, DUR_MAX, PARTS, schedules, dialogsText, freeList } from "../../../../rootfs/app/services/free-time.js";
 import { message } from "../../../../rootfs/app/services/send-invite.js";
 import { zapLink } from "../../../../rootfs/app/services/cleaner-rules.js";
 import { personColor } from "../family/calendar-owners.js";
 import { otherButton, otherRow, howMuch, isValid } from "../now/other-number.js";
 import { addDays, cap, dateShort, dayDiff, dayLabel, fromYmd, hm, splitLinks, startOfDay, ymd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const DUR = { 30: "30 min", 60: "1 hora", 120: "2 horas", 180: "3 horas" };
 const PER_TIME = 3;
 const durationLen = (f) => (f.outro ? (isValid(f.outro, DUR_MAX) ? Number(f.outro.n) * (f.outro.unit === "horas" ? 60 : 1) : 0) : f.minutos);

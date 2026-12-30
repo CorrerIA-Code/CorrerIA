@@ -3,7 +3,7 @@ import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { otherButton, datesLine, datesText } from "../now/other-number.js";
 import { calColor } from "../family/calendar-owners.js";
 import { ymd, fromYmd, startOfDay, addDays, addMonths, isoLocal } from "../../helpers/util.js";
-import { icon } from "../../core/keys.js";
+import { icon } from "../../helpers/icon.js";
 
 export const ExportScreen = (Base) => class extends Base {
   _openExport() {

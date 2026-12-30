@@ -47,12 +47,6 @@
   border: 1.5px solid var(--line-2); background: transparent; color: var(--text); text-decoration: none;
 }
 .btn > .ic { width: 18px; height: 18px; flex: none; }
-/* a ação principal em verde, as escolhas na cor do app */
-.btn.pri { background: var(--action, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
-/* o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
-button.btn.new-button { background: var(--new, #c83c0a); border-color: transparent; color: #fff; font-weight: 600; }
-/* um botão cheio na cor do app por cartão; os outros com o contorno na cor das linhas e o texto na cor do texto */
-.btn.out { background: transparent; border: 1.5px solid var(--line-2); color: var(--text); }
 .btn.risk { background: transparent; border-color: color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
 .btn.small { padding: 8px 13px; font-size: 14px; }
 .btn.is-wide { width: 100%; }
@@ -60,12 +54,5 @@ button.btn.new-button { background: var(--new, #c83c0a); border-color: transpare
 .btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .link { color: var(--accent-text); font: 500 15px var(--font); text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
 
-.sw { position: relative; width: 50px; height: 30px; border-radius: 999px; flex: none; background: var(--line-2); transition: background .15s; }
-.sw.on { background: var(--accent); }
-.sw.on::after { transform: translateX(20px); }
-.sw:disabled { opacity: .45; cursor: default; }  /* A que não dá para mudar agora (o Criar backup sozinho sem a pasta share) */
-.line-sw { display: flex; align-items: center; gap: 14px; }
-.line-sw > div { flex: 1; min-width: 0; }
-.line-sw b { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+.sw:disabled { opacity: .45; cursor: default; }
 .line-sw b > .ic-s { color: var(--accent-text); }
-.line-sw span { color: var(--muted); font-size: 14px; }

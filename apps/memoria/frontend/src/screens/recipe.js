@@ -1,13 +1,11 @@
 // Na Nova folha, a Receita da internet. A pessoa cola o link, o servidor abre a página (integrations/web-page.js, services/recipe.js), e a folha
 // chega à Revisar folha com os ingredientes e o modo de preparo. A foto fica ao lado e entra embaixo do nome ao adicionar.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { enterKey, prepareImage } from "../helpers/util.js";
 import { PHOTO_SIDE } from "../components/photos.js";
 import { putPhotos } from "../../../rootfs/app/helpers/writing.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 export const INTERNET_RECIPE = "Receita da internet";
 

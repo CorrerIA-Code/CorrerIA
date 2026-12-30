@@ -17,13 +17,6 @@ export const windowsStyles = css`
     height: 18px;
     color: var(--rv-accent-ink);
   }
-  .grouping-l > .arrow {
-    width: 18px;
-    height: 18px;
-    margin-left: auto;
-    color: var(--rv-muted);
-    transition: transform 0.2s;
-  }
   .grouping-l > .grouping-val {
     min-width: 0;
     overflow: hidden;
@@ -35,36 +28,9 @@ export const windowsStyles = css`
   .seg.grouping-seg button {
     min-width: 0;
   }
-  .foot b {
-    font-family: var(--rv-display);
-    font-size: 19px;
-    color: var(--rv-muted);
-    letter-spacing: 0.3px;
-    font-weight: 600;
-  }
   .tab .i {
     width: 23px;
     height: 23px;
-  }
-  .sheet {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 21;
-    max-width: 640px;
-    margin: 0 auto;
-    max-height: 90%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background: var(--rv-surface);
-    border-radius: 28px 28px 0 0;
-    --footer-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); /* O de baixo da janela, o mesmo no pé preso */
-    padding: 10px 20px var(--footer-bottom);
-    scroll-padding-top: 76px;
-    scroll-padding-bottom: 96px; /* o pé preso */
-    box-shadow: var(--rv-shadow);
-    animation: rv-up 0.3s cubic-bezier(0.2, 0.9, 0.25, 1) both;
   }
   .field textarea,
   .field input[type="text"],
@@ -78,13 +44,6 @@ export const windowsStyles = css`
     outline: 0;
     resize: none;
     line-height: 1.4;
-  }
-  /* o campo logo depois do estado da IA (Falar e IA): 14 px abaixo do estado, 18 px entre um campo e outro */
-  .ai-state ~ .field {
-    margin: 18px 0 0;
-  }
-  .ai-state + .field {
-    margin: 14px 0 0;
   }
   /* Os Avisos de tempestade embaixo da dica (sem a previsão no Home Assistant) */
   #tempo > .field-hint + .field {
@@ -181,12 +140,6 @@ export const windowsStyles = css`
     text-decoration: none; /* O que baixa um arquivo é um link (o Baixar .ics) */
     transition: transform 0.12s;
   }
-  /* PADROES.md: a ação principal em verde, as escolhas na cor do app */
-  .btn.primary {
-    background: var(--action, #1a7f37);
-    color: #fff;
-    font-weight: 600;
-  }
   /* o Abrir tudo e o Fechar tudo da janela no cabeçalho, antes do X; numa tela estreita, só o ícone */
   .sheet-head > .fold-all-button.dt-header,
   .ev-head > .fold-all-button.dt-header {
@@ -215,29 +168,10 @@ export const windowsStyles = css`
       inset: 0 0 0 -14px;
     }
   }
-  /* PADROES.md: o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
-  .btn.new-button {
-    background: var(--new, #c83c0a);
-    border-color: transparent;
-    color: #fff;
-    font-weight: 600;
-  }
   .btn > .i {
     width: 18px;
     height: 18px;
     flex: none;
-  }
-  .btn.outline {
-    border: 1.5px solid var(--rv-line-strong);
-  }
-  a.btn.outline {
-    color: var(--rv-text); /* O que abre outro app é um link: na cor dos outros botões */
-  }
-  /* PADROES.md: Apagar sempre em vermelho, o contorno e o texto */
-  .btn.danger {
-    flex: none;
-    color: var(--rv-late);
-    border: 1.5px solid color-mix(in srgb, var(--rv-late) 55%, transparent);
   }
   /* PADROES.md: botões lado a lado têm o mesmo tamanho; na confirmação, metade para cada um */
   .confirm-text + .sheet-actions > .btn {
@@ -393,13 +327,6 @@ export const windowsStyles = css`
   .imp-tile[disabled] {
     opacity: 0.45;
   }
-  .ai-box .i {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    margin-top: 1px;
-    color: var(--rv-warn, #b45309);
-  }
   .notice-detail {
     background: color-mix(in srgb, var(--rv-warn, #b45309) 12%, var(--rv-surface));
     border: 1px solid color-mix(in srgb, var(--rv-warn, #b45309) 32%, transparent);
@@ -446,14 +373,6 @@ export const windowsStyles = css`
   .time-notice.serious {
     --rv-warn: var(--rv-late);
   }
-  .imp-ic .i {
-    width: 21px;
-    height: 21px;
-  }
-  .imp-tx b {
-    font-size: 16px;
-    font-weight: 600;
-  }
   .imp-error {
     display: flex;
     gap: 9px;
@@ -472,34 +391,9 @@ export const windowsStyles = css`
     margin-top: 1px;
     flex: none;
   }
-  .imp-error.soft .i {
-    color: var(--rv-accent-ink);
-  }
   .spin .i {
     width: 34px;
     height: 34px;
-  }
-  .icon-btn.mini .i {
-    width: 18px;
-    height: 18px;
-  }
-  .sheet-head .back {
-    width: 40px;
-    height: 40px;
-    margin-left: -10px;
-    margin-right: -6px;
-    color: var(--rv-text);
-  }
-  .brand {
-    font-family: var(--rv-display);
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--rv-text);
-  }
-  .brand span {
-    color: var(--rv-accent-ink);
   }
   .cam-done {
     justify-self: end;
@@ -515,8 +409,5 @@ export const windowsStyles = css`
     gap: 8px;
     flex-wrap: wrap;
     margin: -6px 0 18px;
-  }
-  :host([dark]) .toast button {
-    color: var(--rv-accent-ink-light);
   }
 `;

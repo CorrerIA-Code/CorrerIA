@@ -1,15 +1,13 @@
 // Vacinas em dia: a lista de cada pessoa e pet (Mais › Família), a janela com o que falta marcar, as próximas e as tomadas, o cartão do Agora e as
 // opções. A tabela e as contas ficam em services/vaccine-rules.js; o que se marca, em people[nome].
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { calendarVersion, brDate, daysUntil, dosesOf, ageText, brand, nameOf, listNamesOf, pendingItems, whenText, repeats, summaryOf, sumMonths } from "../../../../rootfs/app/services/vaccine-rules.js";
 import { personColor } from "./calendar-owners.js";
 import { datePickField } from "../../components/date-picker.js";
 import { otherButton, otherRow, isValid } from "../now/other-number.js";
 import { fromYmd, plural, ymd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const initial = (n) => (n || "?").trim().charAt(0).toUpperCase();
 const EACH = { dias: 365, semanas: 104, meses: 120, anos: 30 };
 const READY_LIST = [["", "Não repete", null], ["ano", "Todo ano", { n: 1, unit: "anos" }], ["seis", "A cada 6 meses", { n: 6, unit: "meses" }]];

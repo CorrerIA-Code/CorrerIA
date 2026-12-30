@@ -238,8 +238,8 @@ class InServer(Base):
         self.assertEqual(self.j("/api/chegadas/apagar", {"id": x["id"]})[1]["lista"], [])
         self.assertEqual(self.j("/api/chegadas/nada", {})[0], 404)
         S.write_config(dict(S.load_config(), chegadas=[{**DAVI, "id": f"{n:08x}"} for n in range(25)]))
-        self.assertEqual(len(S.load_config()["chegadas"]), 20)
-        self.assertEqual(self.j("/api/chegadas/salvar", {**DAVI, "id": ""}), (400, {"erro": "São até 20 chegadas. Apague uma para pôr outra."}))
+        self.assertEqual(len(S.load_config()["chegadas"]), 25)
+        self.assertEqual(len(self.j("/api/chegadas/salvar", {**DAVI, "id": ""})[1]["lista"]), 26, "quantas a casa quiser")
 
     def test_so_quem_administra_muda(self):
         self.HDR = {"X-Remote-User-Id": "u-beto", "X-Remote-User-Display-Name": "Beto Exemplo"}

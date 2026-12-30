@@ -354,9 +354,18 @@ class OnTheServer(ServerBase):
             self.assertEqual(st, 400)
             self.assertIn(said, r["erro"])
         self.assertEqual(self.screen(), [])
-        with mock.patch.object(T, "MAX_OPEN", 1):
-            self.follow()
-            self.assertIn("São até 1 encomendas", self.j("/api/encomendas/acompanhar", {"codigo": LAMP})[1]["erro"])
+
+    def test_as_many_as_the_person_wants(self):
+        """Com muitas, a pergunta de cada uma espaça para as consultas do mês darem até o fim."""
+        self.on()
+        t = S.TRACKED
+        d = t._data()
+        d["encomendas"] = [T.new(f"r{n}", f"AA{n:09d}BR", f"Caixa {n}", self.today().isoformat() if hasattr(self, "today") else t.today().isoformat()) for n in range(60)]
+        t._write(d)
+        self.follow()
+        self.assertEqual(len(self.screen()), 61)
+        quota = {"limite": 1000, "usado": 0, "resta": 1000, "volta": int(t.now()) + 30 * 86400}
+        self.assertGreater(T.hours_between(61, quota, t.now()), T.hours_between(2, quota, t.now()))
 
     def test_the_courier_that_does_not_know_it_yet(self):
         self.on()
@@ -721,9 +730,6 @@ class WithTheEmails(ServerBase):
         self.assertEqual(self.api.asked, [])
         self.says = says(numero=LAMP, produto="Abajur")
         self.comes("e2", text=f"Abajur a caminho: {LAMP}")
-        with mock.patch.object(T, "MAX_OPEN", 0):
-            S.tick()
-        self.assertEqual(self.api.asked, [])
         S.tick()
         self.assertEqual(self.api.asked, [(LAMP, None)])
 

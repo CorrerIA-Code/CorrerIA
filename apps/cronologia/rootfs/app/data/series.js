@@ -216,7 +216,7 @@ export function dataFollows(data, swaps, follows = (k) => followKey(k, swaps)) {
   for (const c of Object.values(data.checks)) {
     const m = c.moved;
     const wasDone = m ? follows(`${m.cal}|${m.uid}`) : "";
-    // certo: o uid é o do evento novo (sem ele, o recriado se acha pelo nome: home.js, movedRaw)
+    // certo: o uid é o do evento novo (sem ele, o recriado se acha pelo nome: mark-done.js, movedRaw)
     if (m && wasDone !== `${m.cal}|${m.uid}`) Object.assign(m, { cal: wasDone.slice(0, wasDone.indexOf("|")), uid: wasDone.slice(wasDone.indexOf("|") + 1), ...(m.recreated ? { certo: true } : {}) });
     if (c.part) c.part = { ...c.part, entry: follows(c.part.entry), id: follows(c.part.id) };
     if (c.parts) c.parts = { ...parts(c.parts), id: follows(c.parts.id) };

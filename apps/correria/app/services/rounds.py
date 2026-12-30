@@ -25,7 +25,7 @@ AT_MOST, EVERY_ONE = "(no máximo 6)", "(todos, também quando passam de 6)"  # 
 # livre {id, ferramenta, app, nome_app, titulo, pergunta, pedido?}]}}}
 # Uma ronda com o id de uma pronta é a pronta mudada (Voltar ao original apaga a mudança); as novas têm o id "m" + 6 letras.
 ROUNDS = copy.deepcopy(DEFAULT)
-MAX_ROUNDS, MAX_STAGES, MAX_QUESTION, MAX_REQUEST, MAX_NAME, MAX_WHEN = 20, 30, 160, 600, 40, 160
+MAX_QUESTION, MAX_REQUEST, MAX_NAME, MAX_WHEN = 160, 600, 40, 160
 MAX_GOAL = 200  # O objetivo da ronda (o resumo), que a pessoa escreve
 
 
@@ -111,8 +111,6 @@ def check_round(data, before=None, advanced=False, readings=None, rooms=None):
     item_list = data.get("etapas")
     if not isinstance(item_list, list) or not item_list:
         raise ValueError("A ronda precisa de pelo menos uma etapa.")
-    if len(item_list) > MAX_STAGES:
-        raise ValueError(f"Uma ronda tem até {MAX_STAGES} etapas.")
     stale_items = {x["id"]: x for x in (before or {}).get("etapas", [])}
     stages, ids = [], set()
     for x in item_list:

@@ -5,7 +5,7 @@ from datetime import date
 
 from tests.base import import_server
 from shared.card_order import charts_order
-from services import calc
+from services import calc, chosen_cards
 
 S = import_server()
 IDS = list(calc.CARD_GRAPHS)
@@ -16,8 +16,8 @@ class TestCardOrder(unittest.TestCase):
         aj = S.empty()["ajustes"]
         self.assertEqual((aj["graficos_ordem"], aj["graficos_ocultos"]), ([], []))
         self.assertEqual(charts_order(aj["graficos_ordem"], calc.CARD_GRAPHS), IDS)
-        self.assertEqual(calc.charts_to_show(aj), IDS)
-        self.assertEqual(calc.charts_to_show(None), IDS, "sem ajustes, a ordem de sempre")
+        self.assertEqual(chosen_cards.charts_to_show(aj), IDS)
+        self.assertEqual(chosen_cards.charts_to_show(None), IDS, "sem ajustes, a ordem de sempre")
         self.assertEqual(IDS, ["resumo", "renda", "subiu", "subiu3", "sobra", "horas", "cartoes", "fluxo", "saldo", "evolucao", "cotas", "uso_ia"], "a ordem de hoje da aba (1.180.0: com o cotas; 1.185.0: com o uso_ia)")
         self.assertEqual(S.new_home()["ajustes"]["graficos_ordem"], [], "uma casa nova também")
 
@@ -27,7 +27,7 @@ class TestCardOrder(unittest.TestCase):
         S.save(S.normalize(d))
         aj = S.load()["ajustes"]
         self.assertEqual((aj["graficos_ordem"], aj["graficos_ocultos"]), (["fluxo", "resumo"], ["subiu"]))
-        self.assertEqual(calc.charts_to_show(aj), ["fluxo", "resumo", "renda", "subiu3", "sobra", "horas", "cartoes", "saldo", "evolucao", "cotas", "uso_ia"],
+        self.assertEqual(chosen_cards.charts_to_show(aj), ["fluxo", "resumo", "renda", "subiu3", "sobra", "horas", "cartoes", "saldo", "evolucao", "cotas", "uso_ia"],
                          "os guardados primeiro, os outros na ordem de sempre, sem o escondido")
 
     def test_ids_desconhecidos_e_repetidos_saem(self):
@@ -50,8 +50,8 @@ class TestCardOrder(unittest.TestCase):
         all_items = IDS + ["novo"]
         aj = {"graficos_ordem": ["saldo", "resumo"], "graficos_ocultos": ["renda"]}
         self.assertEqual(charts_order(aj["graficos_ordem"], all_items), ["saldo", "resumo", "renda", "subiu", "subiu3", "sobra", "horas", "cartoes", "fluxo", "evolucao", "cotas", "uso_ia", "novo"])
-        self.assertEqual(calc.charts_to_show(aj, all_items)[-1], "novo", "no fim e à vista")
-        self.assertNotIn("renda", calc.charts_to_show(aj, all_items))
+        self.assertEqual(chosen_cards.charts_to_show(aj, all_items)[-1], "novo", "no fim e à vista")
+        self.assertNotIn("renda", chosen_cards.charts_to_show(aj, all_items))
 
 
 class TestNowOrder(unittest.TestCase):
@@ -63,7 +63,7 @@ class TestNowOrder(unittest.TestCase):
         for d in (S.empty(), S.new_home()):
             aj = d["ajustes"]
             self.assertEqual((aj["agora_ordem"], aj["agora_ocultos"]), ([], []))
-            self.assertEqual(calc.charts_to_show({"graficos_ordem": aj["agora_ordem"], "graficos_ocultos": aj["agora_ocultos"]}, calc.NOW_CARDS), self.AG)
+            self.assertEqual(chosen_cards.charts_to_show({"graficos_ordem": aj["agora_ordem"], "graficos_ocultos": aj["agora_ocultos"]}, calc.NOW_CARDS), self.AG)
 
     def test_salva_limpa_e_nao_mexe_na_dos_graficos(self):
         d = S.empty()

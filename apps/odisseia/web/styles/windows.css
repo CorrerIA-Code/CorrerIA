@@ -35,45 +35,20 @@
 @media (min-width: 1000px) {
   .mh-row .top-acts > .add-top, .mh-row .top-acts > .chat-top, .mh-row .top-acts > .mic-top { height: 50px; min-height: 50px; min-width: 50px; }
 }
-/* o foco do teclado nas janelas */
-.page-sheet:focus { outline: none; }
 
 /* o Abrir tudo e o Fechar tudo (o fold-all.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
-/* sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
-.fold-all-line { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
-.fold-all-line::before { content: ""; flex: 1; height: 1px; background: var(--line); }
-.fold-all-line:has(> .fold-all-button[hidden]) { display: none; }
-/* Nas janelas, no alto (o fold-all.js põe) */
-.dialog-body > .fold-all-line.dt-window { margin: 0 0 8px; }
-/* o Abrir tudo e o Fechar tudo no cabeçalho da janela, antes do X, sem a linha fina; no celular, só o ícone */
-.dialog-header > .fold-all-button.dt-header { flex: none; margin-left: auto; }
-@media (max-width: 420px) { .dialog-header > .fold-all-button.dt-header .dt-l { display: none; } }
 .fold-all-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.fold-all-button[hidden] { display: none; }
-/* o Abrir tudo e o Fechar tudo na linha da busca, à direita */
-.search-line { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
-.search-line > .search-quick { flex: 1; min-width: 0; margin: 0; }
-.search-line > .fold-all-button { flex: none; }
 
 /* o Verificar de novo fora do quadro recuado */
 .sub-box + .actions { margin-top: 12px; }
 
 .search input::-webkit-search-cancel-button, .search-quick input::-webkit-search-cancel-button { display: none; }
-/* No computador (o mouse), toda rolagem fina, sem as setas, a barra na cor do texto bem clara e o fundo transparente; no celular, a do aparelho.
-   Nada de scrollbar-width fora do @supports: no Chrome, ele passa por cima destas e as setas voltam. O que rola sem barra de propósito continua sem
-   ela. */
-@media (hover: hover) and (pointer: fine) {
-  @supports not selector(::-webkit-scrollbar) {
-  }
-}
 
 /* O contorno só com o teclado (o data-focus="teclado" que o keyboard-keys.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
    linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela, nada: o campo de texto fica só com
    a borda dele. */
-.line:focus-visible, .side-link:focus-visible, .menu-row:focus-visible, .line-heading > .heading:focus-visible { outline-offset: -2px; }
+.line:focus-visible, .side-link:focus-visible, .line-heading > .heading:focus-visible { outline-offset: -2px; }
 .side-list:focus-visible { outline-offset: -2px; }
-html:not([data-focus="teclado"]) :focus-visible,
-html:not([data-focus="teclado"]) :has(> input:focus-visible) { outline: none !important; }
 
 /* com ?novo=<tipo>&janela=1, a página é a janela do + (o CorrerIA põe a moldura): sem a barra lateral, a tela de trás, a barra de baixo
    e o véu; o fundo é o do cartão, e a janela ocupa tudo */
@@ -84,7 +59,6 @@ html.window #toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: au
 
 /* Entre dois blocos de uma tela, 18 px; a linha sem cartão (a do Abrir tudo sozinha, a da contagem com o Selecionar) com 8 px em cima e embaixo. */
 .search-line, .search-quick, .sbar > .search-line { margin-bottom: 18px; }
-.search-line > .search-quick { margin-bottom: 0; }
 #app > .fold-all-line { margin: -10px 0 8px; }
 .ssum { min-height: 40px; margin: -6px 0 8px; }
 
@@ -104,38 +78,27 @@ html.window #toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: au
 html { accent-color: var(--accent, #B99BFF); }
 p, .lead { text-wrap: pretty; }
 @supports (container-type: scroll-state) {
-  .tabs-wrap { container-type: scroll-state; container-name: sticky-bar; }
   @container sticky-bar scroll-state(stuck: top) {
     .more-tabs, .tabs { box-shadow: 0 6px 18px color-mix(in srgb, #000 22%, transparent); }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .toast, #toast { transition: opacity 0.16s ease-out, translate 0.16s ease-out; }
-  @starting-style { .toast, #toast { opacity: 0; translate: 0 8px; } }
 }
-.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
-.skeleton[aria-busy="true"] .skel-bar { height: 14px; margin: 10px 0; }
-@keyframes skel-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (forced-colors: active) {
   .btn, .card, dialog { border: 1px solid ButtonBorder; }
   .tab.on, .btn.pri { border: 2px solid Highlight; }
-  .skeleton[aria-busy="true"] { --skeleton-tone: GrayText; --skeleton-highlight: GrayText; }
 }
-[data-offscreen="true"], [data-offscreen="true"] * { animation-play-state: paused !important; }
 /* No computador, os cartões de cada aba das Configurações em duas colunas; um só usa a largura toda (o .mosaic-one do app.js). Em linhas de dois, como
    as Rondas do CorrerIA: os dois de uma linha com a altura do maior; um fechado fica só com o título */
 @media (min-width: 1000px) {
-  .cfg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
   .cfg-grid > .card { margin: 0; }
-  .cfg-grid > .card.folded { align-self: start; }
   .cfg-grid.mosaic-one > *, .cfg-grid > .card.cfg-only { grid-column: 1 / -1; }  /* Também o que sobra sozinho na última linha */
   /* O Uso da IA na largura toda; dentro, o histórico à esquerda e os Últimos pedidos à direita, com o vão de 18 px das colunas */
   .cfg-grid > #uso-ia { grid-column: 1 / -1; }
-  .usage-hist, .usage-cons { min-width: 0; }
   .usage-cons > .usage-last, .usage-hist:has(> .usage-where) + .usage-cons > .usage-last { margin-top: 0; }
   .usage-cons > .usage-last > summary { padding-top: 0; }
   /* no cartão de meia largura, os botões de ação até 280 px cada, sem sair dele, e o Baixar à direita da linha */
   .cfg-grid .card .actions { grid-template-columns: minmax(0, 280px); }
   .cfg-grid .card .actions.two-cols { grid-template-columns: repeat(2, minmax(0, 280px)); }
-  .cfg-grid .export-line .btn { margin-left: auto; max-width: 100%; }
 }

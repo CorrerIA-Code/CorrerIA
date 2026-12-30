@@ -294,10 +294,6 @@ export const coversStyles = css`
     place-items: center;
     color: inherit;
   }
-  .time-chip .i {
-    width: 15px;
-    height: 15px;
-  }
   /* + Horário: the hour and the minutes in the sheets of select-sheet.js; their two boxes never show */
   .add-time-wrap {
     display: flex;

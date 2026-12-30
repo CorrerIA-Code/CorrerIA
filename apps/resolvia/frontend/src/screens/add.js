@@ -3,7 +3,8 @@ import { html, nothing } from "../../vendor/lit-all.min.js";
 import { rejectedField } from "../shared/rejected-field.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
 import { F, has, colorVars, parseListText, why, taskOrItem, countOf } from "../helpers/util.js";
-import { icon, store } from "../core/keys.js";
+import { icon } from "../helpers/icon.js";
+import { store } from "../core/keys.js";
 import { SpeakBase } from "../shared/speak.js";
 
 const LAST_LIST_KEY = "resolvia.lastList";

@@ -79,7 +79,7 @@ export function mcpCard(e) {
         <textarea id="f-tunnel" class="inp mono" rows="2" readonly data-size="off" .value=${valorVivo(yaml)}></textarea>
         <button class="btn small out" data-a="copiar" data-v="f-tunnel" aria-label="Copiar a configuração do túnel">${ic('copy', 'ic-s')}Copiar</button></div></div></div>` : ''}`;
   const R = e.registro_mcp || [];
-  const changes = html`<details class="usage-last changes" id="changes" ?open=${live(!!S.mudAberto)}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Últimas mudanças (${R.length})</summary>
+  const changes = html`<details class="usage-last changes" id="changes" ?open=${live(!!S.mudAberto)}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Últimas mudanças (${logTotal(e, 'mcp', R)})</summary>
       ${msgList(R, 'Nenhuma mudança.', 'mcp')}</details>`;
   return html`<section class="card" id="mcp">${hdr('plug', 'Conector MCP')}
       <p class="lead">${lead} O endereço, como o do ${DUCK()}, precisa abrir de fora, na porta 443. No roteador, mande a 443 para a ${w.porta}, ou ligue o túnel da ${CLOUD()}.</p>${sw}
@@ -90,6 +90,8 @@ export function mcpCard(e) {
 }
 
 const KIND = { recebida: ['entra', 'Recebida'], enviada: ['sai', 'Enviada'], bloqueada: ['ban', 'Número sem cadastro'], erro: ['alert', 'Erro'], mcp: ['plug', 'Conector MCP'] };
+/* Quantas há no canal; as que o servidor não contou (o de uma versão antiga), as que vieram */
+export const logTotal = (e, channel, R) => Math.max(((e || {}).registro_total || {})[channel] || 0, R.length);
 // limpar: o Limpar no fim da lista (no cabeçalho, o título passaria por baixo dele)
 export function msgList(R, empty, clear) {
   return R.length ? html`<div class="msgs">${R.map(r => {
@@ -98,7 +100,7 @@ export function msgList(R, empty, clear) {
         <div class="msg-t"><b>${r.quem}${r.tipo === 'bloqueada' ? (r.canal === 'telegram' ? ' · não conversa' : ' · sem cadastro') : ''}</b><time datetime="${r.em}">${shortTime(r.em)}</time></div>
         <p>${r.texto}${r.app && r.tipo === 'mcp' ? html` <small>· ${r.app}</small>` : ''}</p></div></div>`;
   })}</div>
-      <div class="data-actions"><button class="btn risk" data-a="limpar" data-v="${clear}">${ic('trash', 'ic-s')}Limpar</button></div>` : html`<p class="empty-text">${empty}</p>`;
+      <div class="data-actions">${(n => n > 0 ? html`<button class="btn out" data-a="log-mais" tabindex="-1">${ic('chev', 'ic-s')}Ver mais (${n})</button>` : '')(logTotal(S.e, clear, R) - R.length)}<button class="btn risk" data-a="limpar" data-v="${clear}">${ic('trash', 'ic-s')}Limpar</button></div>` : html`<p class="empty-text">${empty}</p>`;
 }
 // as últimas mensagens do WhatsApp (as do conector ficam no cartão dele)
 export function messagesCard(e) {

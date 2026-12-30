@@ -1,8 +1,8 @@
 // A Conversa dos três apps em Lit: o que foi dito, o microfone, o clipe e o pedido à IA. Cada app põe no screens/chat-panel.js dele o que
 // a IA sabe da tela (_chatContext), as perguntas prontas e o que cada ação faz (_chatDo).
 import { html, nothing } from "../../vendor/lit-all.min.js";
+import { icon } from "../helpers/icon.js";
 import { APP } from "../core/app.js";
-import { icon } from "../core/keys.js";
 import { ServerCalls } from "../core/server-calls.js";
 import { CHAT_MAX_FILES, chatPaths, pastedChat, chatFiles, chatFresh, renderChat } from "./chat.js";
 import { Recorder, VOICE_MAX_S, VOICE_RATE, micError } from "./voice.js";

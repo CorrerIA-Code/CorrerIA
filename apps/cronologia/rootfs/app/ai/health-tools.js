@@ -2,7 +2,8 @@
 // diz só o nome do sensor, nunca o número de alguém.
 import { GROUPS } from "../services/health-sensors.js";
 import { foldText } from "../services/kinds.js";
-import { WHICH_ONES as QUAIS_MED } from "../services/measure-rules.js";
+import { WHICH_ONES as QUAIS_MED, KINDS as TIPOS_MED, ofPeriod, when as quandoMediu, text as textoMedida } from "../services/measure-rules.js";
+import { error, json, row } from "./tool-values.js";
 
 const FIELDS = Object.values(GROUPS).flatMap((g) => Object.entries(g).map(([k, [name]]) => [k, name]));
 
@@ -40,7 +41,7 @@ export async function chooseSensor({ pessoa: member, campo: field, sensor }, cha
   return `${name} de ${who}: ${says}`;
 }
 
-/** As ferramentas medidas e anotar_medida; quem responde é o tools.js. */
+/** As ferramentas medidas e anotar_medida; quem responde é o MeasureTools, no fim. */
 export const measureTools = (obj) => [
   {
     nome: "medidas",
@@ -72,3 +73,38 @@ export const measureTools = (obj) => [
     ),
   },
 ];
+
+export const MeasureTools = (Base) => class extends Base {
+  _enabledMeasurements() {
+    const m = this.home.medidas;
+    if (!m.opcoes().on) throw error("Peso, pressão e febre está desligado no CronologIA (ligue com cronologia_mudar_opcoes, medidas true).");
+    return m;
+  }
+
+  /** As medidas de cada um (services/measures.js). */
+  async _medidas(a, ctx, now) {
+    const m = this._enabledMeasurements();
+    const days = a.dias === undefined ? 90 : a.dias;
+    if (!Number.isInteger(days) || days < 1 || days > 3650) throw error("dias: de 1 a 3650.");
+    if (a.tipo !== undefined && !TIPOS_MED[a.tipo]) throw error(`tipo: ${QUAIS_MED.join(", ")}.`);
+    const names = row(a.pessoa, 40) ? [this._fromHome(a.pessoa)] : this._pessoas(true);
+    const src = (name) => {
+      const l = (a.tipo ? [a.tipo] : QUAIS_MED).flatMap((t) => ofPeriod(m.de(name), t, days, +now)).sort((x, y) => y.em.localeCompare(x.em));
+      return { nome: name, medidas: l.slice(0, 60).map((x) => ({ id: x.id, tipo: x.t, medida: textoMedida(x), quando: quandoMediu(x.em, +now, true) })), ...(l.length > 60 ? { ha_mais: l.length - 60 } : {}) };
+    };
+    return json({ dias: days, pessoas: names.map(src) });
+  }
+
+  async _anotar_medida(a, ctx, now) {
+    const m = this._enabledMeasurements();
+    const name = this._fromHome(a.pessoa);
+    try {
+      if (a.apagar !== undefined) return `${name}: apagada a medida ${textoMedida(m.apaga(name, row(a.apagar, 20)))}.`;
+      if (a.quando !== undefined && !/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}$/.test(row(a.quando))) throw new Error("quando: AAAA-MM-DD HH:MM.");
+      const x = m.notesDown(name, { t: a.tipo, v: a.valor, w: a.minima, em: a.quando === undefined ? "" : row(a.quando).replace(" ", "T") }, +now);
+      return `${name}: ${TIPOS_MED[x.t].nome.toLowerCase()} ${textoMedida(x)}, ${quandoMediu(x.em, +now, true)}.`;
+    } catch (err) {
+      throw error(err.message);
+    }
+  }
+};

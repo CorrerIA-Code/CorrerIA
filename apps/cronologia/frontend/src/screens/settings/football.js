@@ -1,8 +1,9 @@
 // Futebol: o cartão das Integrações (a chave grátis da football-data.org, o campeonato e o time) e a ficha de um jogo, só para ver. Quem pergunta é o
 // servidor (integrations/football.js). Entra no <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { icon, footballInfo } from "../routines/labels.js";
+import { footballInfo } from "../routines/labels.js";
 import { cap, dayLabel, hm, failedMsg, plural } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
 const SITE = "https://www.football-data.org/client/register";
 

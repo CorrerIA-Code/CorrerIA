@@ -7,7 +7,8 @@ import { msFrom } from "../data/series.js";
 import { WHICH_ONES, KINDS, ofPeriod, chart, text } from "../services/measure-rules.js";
 import { IC, pdfHeader, pdfFooter, whenLeft, cronologiaReportData, mixWhite } from "./report.js";
 
-export const SHEET_DAYS = 120; // até onde o app guarda as marcas das doses
+export const SHEET_DAYS = 365; // até onde a janela procura quem toma remédio, e o que cada um começou
+export const MAX_SHEET_DAYS = 3650;
 const DAY = 86400000;
 const pad = (n) => String(n).padStart(2, "0");
 const br = (ymd) => `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}/${ymd.slice(0, 4)}`;
@@ -61,11 +62,11 @@ export function beginnings({ ocorrencias: instances, nomeDoCal: nameOfCal, quem:
 }
 
 /**
- * Os dados da folha: ocorrencias, as do dosesOf, de lido (ms) em diante; dias, até SHEET_DAYS; repete(rrule), a repetição em
+ * Os dados da folha: ocorrencias, as do dosesOf, de lido (ms) em diante; dias, até MAX_SHEET_DAYS; marcasDesde, o primeiro dia com todas as marcas guardadas; repete(rrule), a repetição em
  * palavras. O mesmo nome com outra dose é outra linha: a de antes fica nos que parou.
  */
-export function sheetData({ ocorrencias: instances, checks, nomeDoCal: nameOfCal, quem: who, dias: days = 30, late = 30, agora: now = Date.now(), lido: readData = now - SHEET_DAYS * DAY, repete: repeats = () => "", fora: outside = [], medidas: measurements = [] }) {
-  const n = Math.min(SHEET_DAYS, Math.max(1, Math.round(Number(days)) || 30));
+export function sheetData({ ocorrencias: instances, checks, nomeDoCal: nameOfCal, quem: who, dias: days = 30, late = 30, agora: now = Date.now(), lido: readData = now - SHEET_DAYS * DAY, repete: repeats = () => "", fora: outside = [], medidas: measurements = [], marcasDesde: marksSince = "" }) {
+  const n = Math.min(MAX_SHEET_DAYS, Math.max(1, Math.round(Number(days)) || 30));
   const today = ymdOf(new Date(now));
   const src = ymdOf(new Date(new Date(now).setDate(new Date(now).getDate() - n + 1)));
   const its = [...instances].filter((o) => foldText(whoseIs(o, nameOfCal)) === foldText(who));
@@ -74,7 +75,7 @@ export function sheetData({ ocorrencias: instances, checks, nomeDoCal: nameOfCal
     if (!cals.has(o.cal)) cals.set(o.cal, []);
     cals.get(o.cal).push(o.raw);
   }
-  const rep = cronologiaReportData({ calendars: [...cals].map(([id, events]) => ({ entity_id: id, name: nameOfCal(id), events })), checks, startYmd: src, endYmd: today, agora: now, late });
+  const rep = cronologiaReportData({ calendars: [...cals].map(([id, events]) => ({ entity_id: id, name: nameOfCal(id), events })), checks, startYmd: src < marksSince ? marksSince : src, endYmd: today, agora: now, late, marcasDesde: marksSince });
   const account = new Map();
   for (const m of rep.remedios) {
     const x = account.get(keyOf(m.nome, m.dose)) || { tomadas: 0, previstas: 0 };
@@ -100,11 +101,11 @@ export function sheetData({ ocorrencias: instances, checks, nomeDoCal: nameOfCal
   };
   const byName = (a, b) => a.nome.localeCompare(b.nome, "pt-BR") || a.dose.localeCompare(b.dose, "pt-BR");
   return {
-    quem: who, de: src, ate: today, dias: n, fora: outside,
+    quem: who, de: src, ate: today, dias: n, fora: outside, contaDesde: src < marksSince ? marksSince : "",
     medidas: WHICH_ONES.map((t) => ({ t, lista: ofPeriod(measurements, t, n, now) })).filter((m) => m.lista.length),
     comecos: beginnings({ ocorrencias: instances, nomeDoCal: nameOfCal, quem: who, lido: readData, hoje: today }),
     emUso: [...uses].filter(([, m]) => m.vem).map(row).sort(byName),
-    parou: [...uses].filter(([c, m]) => !m.vem && account.has(c)).map(row).sort(byName),
+    parou: [...uses].filter(([c, m]) => !m.vem && (account.has(c) || m.starts.some((s) => ymdOf(new Date(s)) >= src))).map(row).sort(byName),
   };
 }
 
@@ -154,6 +155,11 @@ export function pdfSheet(sheet, { accent = "#62B5FF", now = new Date() } = {}) {
   if (sheet.fora.length) {
     const rows = wrap(cleaned(`Falta o que está em ${sheet.fora.join(", ")}: o calendário não respondeu.`), W, 10, true);
     pdf.tag("P", () => rows.forEach((l, i) => pdf.text(M, y + 6 + i * 13, l, { size: 10, bold: true, color: "#C2410C" })));
+    y += rows.length * 13 + 8;
+  }
+  if (!so && sheet.contaDesde) {
+    const rows = wrap(`As doses contam desde ${br(sheet.contaDesde)}: antes disso, o CronologIA não tem as marcas.`, W, 9.5, false);
+    pdf.tag("P", () => rows.forEach((l, i) => pdf.text(M, y + 6 + i * 13, l, { size: 9.5, color: "#667085" })));
     y += rows.length * 13 + 8;
   }
   if (!so) {

@@ -1,15 +1,13 @@
 // Mais › Configurações › Dados › Apagados, com os nomes e o desenho do ResolvIA e do MemorIA: o que a pessoa apagou pelo app nos últimos 30 dias
 // (data/deleted.js, no servidor), e o Trazer de volta, que é também o Desfazer do aviso de quem apagou. O calendário que não existe mais: a pessoa
 // escolhe outro na própria janela.
-import { html, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html } from "../../../vendor/lit-all.min.js";
 import { plural, clip, failedMsg } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { calOptions, calColor, inCal } from "../family/calendar-owners.js";
 import { when, why, day } from "./data-panel.js";
 import { KIND_UI } from "../routines/labels.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 
 /** O que era: «Rotina · todo dia às 20:00», «Rotina · só 25/12/2026 às 20:00», «Conta · todo mês, desde 10/01/2027». */
 export const whatItWas = (x) => `${KIND_UI[x.tipo].label} · ${x.escopo === "vez" ? "só " : ""}${when(x, x.escopo === "proximos")}`;

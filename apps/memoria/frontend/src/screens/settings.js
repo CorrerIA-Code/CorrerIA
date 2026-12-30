@@ -3,9 +3,10 @@ import { html, nothing } from "../../vendor/lit-all.min.js";
 import { aboutPage } from "../shared/about.js";
 import { themePicker, colorPicker } from "../shared/look.js";
 import { PALETTE, colorVars, local, plural, hm } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { PERIODS, periodTimes } from "../../../rootfs/app/services/schedule.js";
 import { hasHA } from "../shared/basics.js";
-import { THEME_KEY, icon } from "../core/keys.js";
+import { THEME_KEY } from "../core/keys.js";
 
 export const SettingsScreen = (Base) => class extends Base {
   _setTheme(theme) {

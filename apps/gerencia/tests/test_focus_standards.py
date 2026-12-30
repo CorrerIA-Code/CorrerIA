@@ -118,7 +118,7 @@ class Report(unittest.TestCase):
         # Benefícios e oportunidades; E a Gráficos, no meio
         self.assertIn("return chunks([header(MORE_SCREENS.relatorio, '', false, 'lateral'), reportTabs(), relTab() === 'ob' ? reportScreenOB() : relTab() === 'graficos' ? reportChartScreen() : reportScreen()]);", app)
         self.assertIn("'Relatório': 'clipboard-list'", app)
-        self.assertIn("@media (min-width: 1000px) { .uplink.in-side { display: none; } }", read("styles.css"))
+        self.assertRegex(read("styles.css"), r"@media \(min-width: 1000px\) \{\s+\.uplink\.in-side \{ display: none; \}\s+\}")
         self.assertNotIn("location.href = ", app)
         self.assertIn("""<button class="side-link" data-a="mais-tela" data-v="relatorio" data-caminho="/relatorio\"""", app)
         self.assertIn("else if (r === '/relatorio') { if (TOP_SHEET) closeSheet(); S.ui.relAba = 'patrimonio'; goTo('mais', null, 'relatorio'); }", app)

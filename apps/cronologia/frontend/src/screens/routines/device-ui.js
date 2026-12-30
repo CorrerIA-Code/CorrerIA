@@ -2,15 +2,13 @@
 // celular (Lembrar depois). Os aparelhos vêm do Home Assistant (integrations/devices.js). No Editar, a escolha vale na hora, como a Etiqueta de
 // encostar; no Adicionar, vai junto ao salvar. A máquina que diz o estado com uma palavra que o CronologIA não conhece: a pessoa toca na que quer dizer
 // «terminou», entre as que ela já teve.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { tagOfThe } from "../../../../rootfs/app/services/touch-tag.js";
 import { VERB, sentenceFrom } from "../../../../rootfs/app/services/device-rules.js";
 import { again, didNotCome } from "../../shared/search.js";
 import { failedMsg } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 const capitalize = (t) => t[0].toUpperCase() + t.slice(1);
 

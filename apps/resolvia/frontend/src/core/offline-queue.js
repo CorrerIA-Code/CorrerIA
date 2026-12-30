@@ -9,13 +9,11 @@
 // Com o app aberto em duas telas do aparelho, uma só manda (resolvia-fila-vez). A janela aberta por outro app (window-only.js) não
 // usa a fila: quem a abriu espera a resposta. O Editar, o Apagar e o Mover continuam esperando com a janela aberta.
 // Mixed into <resolvia-panel>.
-import { html, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing, repeat } from "../../vendor/lit-all.min.js";
 import { F, has, clip, dueInfo, colorVars, keyOf, isDone, why, withWhy, fromNet, number, FAILED_MSG, taskOrItem } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { stepsOk } from "../components/steps.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 const QUEUE_KEY = "resolvia-fila";
 const TURN_KEY = "resolvia-fila-vez";

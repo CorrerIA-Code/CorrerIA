@@ -4,7 +4,8 @@ import { foldText } from "../../../../rootfs/app/services/kinds.js";
 import { colorById, colorVars, clip, fromYmd, dateShort, failedMsg } from "../../helpers/util.js";
 import { partLeft, ringOf } from "../routines/labels.js";
 import { personByName } from "../../../../rootfs/app/helpers/colors.js";
-import { icon, initial, ALL } from "./terms.js";
+import { icon } from "../../helpers/icon.js";
+import { initial, ALL } from "./terms.js";
 
 const P_COLORS = ["turquesa", "rosa", "laranja", "lilas", "verde", "azul", "ouro", "coral", "menta", "indigo"];
 const whoTxt = (who) => (who === ALL ? "todos" : who);

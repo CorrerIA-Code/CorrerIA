@@ -1,8 +1,9 @@
 // Deméritos e pontos extras: a lista, a janela e o que tira ou dá pontos. Mixed into <cronologia-app>.
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { plural, clip, numberOnly } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { personColor } from "../family/calendar-owners.js";
-import { icon, oneLine, initial, ALL, IN } from "./terms.js";
+import { oneLine, initial, ALL, IN } from "./terms.js";
 
 // Starting points for the list of deméritos (tap to add).
 const DEMERIT_IDEAS = [

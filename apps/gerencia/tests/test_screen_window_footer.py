@@ -75,6 +75,7 @@ DIALOGS = [
     ("Novo aporte", "T.newContribution()"),
     ("Despesa", "T.openEntry('l-1')"),
     ("Despesa fixa do mês", "T.openEntry('v:r-net:2026-11')"),
+    ("Contas atrasadas", "T.openLate()"),
     ("Confirmar pagamento", "T.openPay('l-1')"),
     ("Confirmar aporte", "T.openPay('l-ap')"),
     ("Pagar fatura", "T.payStatement('k-ana|2026-12-12')"),

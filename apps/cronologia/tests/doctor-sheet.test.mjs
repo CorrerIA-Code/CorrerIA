@@ -3,8 +3,8 @@ import { at, isoLocal, ymd } from "./helpers.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { buildDescription, occurrenceKey } from "../rootfs/app/services/kinds.js";
-import { repeatText } from "../rootfs/app/ai/tools.js";
-import { SHEET_DAYS, dosesOf, sheetPeople, sheetData, pdfSheet } from "../rootfs/app/reports/doctor-sheet.js";
+import { repeatText } from "../rootfs/app/ai/tool-values.js";
+import { MAX_SHEET_DAYS, dosesOf, sheetPeople, sheetData, pdfSheet } from "../rootfs/app/reports/doctor-sheet.js";
 import { problems } from "./_pdf.mjs";
 
 const NOW = at(2026, 11, 20, 14, 0).getTime(); // sexta
@@ -22,7 +22,7 @@ const series = (uid, summary, meta, h, n1, n2, extra = {}) => {
   }
   return out;
 };
-const WAS_READ = +day(-SHEET_DAYS - 1);
+const WAS_READ = +day(-121);
 const home = () => {
   const davi = [
     ...series("los8", "Lecitina 💊", { dose: "50 mg", who: "Davi", notes: "Em jejum" }, 8, -121, 30),
@@ -79,8 +79,21 @@ describe("os remédios da folha", () => {
     const f = sheet({ ocorrencias: instances, checks: {} });
     assert.deepEqual([f.emUso.map((m) => m.dose), f.parou.map((m) => m.dose)], [["50 mg"], ["25 mg"]]);
   });
-  it("o período: de 1 dia a 4 meses", () => {
-    assert.deepEqual([sheet({ dias: 999 }).dias, sheet({ dias: "x" }).dias, sheet({ dias: -3 }).dias, sheet({ dias: "60" }).dias], [SHEET_DAYS, 30, 1, 60]);
+  it("além de 4 meses: conta por todas as marcas guardadas e, antes delas, diz desde quando", () => {
+    const dose = (n1, n2, uid, name) => series(uid, name, { dose: "50 mg", who: "Davi" }, 8, n1, n2);
+    const evs = [...dose(-364, 5, "lec", "Lecitina"), ...dose(-300, -250, "amox", "Amoxicilina")];
+    const checks = Object.fromEntries(evs.filter((e) => Date.parse(e.start) < NOW).map((e) => [occurrenceKey(HOME, e), { at: e.start, by: "Ana" }]));
+    const year = (more) => sheet({ ocorrencias: dosesOf(HOME, evs), checks, dias: 365, lido: +day(-366), ...more });
+    const all = year({ marcasDesde: "2025-01-01" });
+    assert.deepEqual([row(all.emUso, "Lecitina").tomadas, row(all.emUso, "Lecitina").previstas, row(all.parou, "Amoxicilina").tomadas, all.contaDesde], [365, 365, 51, ""]);
+    const since = year({ marcasDesde: "2026-07-24" });
+    assert.deepEqual([row(since.emUso, "Lecitina").previstas, since.contaDesde], [120, "2026-07-24"], "sem as marcas, o dia não conta como dose esquecida");
+    assert.deepEqual([since.parou.map((m) => m.nome), since.parou[0].previstas], [["Amoxicilina"], 0], "o que parou antes delas aparece, sem a conta");
+    assert.ok(texts(pdfSheet(since)).some((t) => t.includes("As doses contam desde 24/07/2026")));
+    assert.ok(!texts(pdfSheet(all)).some((t) => t.includes("contam desde")));
+  });
+  it("o período: de 1 dia a 10 anos", () => {
+    assert.deepEqual([sheet({ dias: 9999 }).dias, sheet({ dias: "x" }).dias, sheet({ dias: -3 }).dias, sheet({ dias: "60" }).dias], [MAX_SHEET_DAYS, 30, 1, 60]);
     assert.equal(sheet({ dias: 1 }).de, "2026-11-20");
     const blank = sheet({ quem: "Ninguém" });
     assert.deepEqual([blank.emUso, blank.parou], [[], []]);

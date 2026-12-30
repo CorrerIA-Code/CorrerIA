@@ -4,11 +4,9 @@
 // ela com o history.forward, que não cria entrada nova (uma entrada posta sem um toque o Chrome pula, e o Voltar seguinte sairia do app). Arquivo
 // igual nos três apps em Lit. Quem usa tem o _sheet, o _form, o _closeSheet e diz, em _storeSave(sheet), o que salva cada
 // janela guardada (o nome do método), ou nada para as outras.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.star || "")}</svg>`;
 
 // o que é só da tela (uma busca dentro da janela, o mostrar mais, o carregando, o erro) não conta como mudança
 const SCREEN_ONLY = /(Q|More|Adding|Busy|Open|Shut)$|^(busy|err|erro|step|rec|shut|aberto|loading)$/;

@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 from helpers import messengers
 from integrations import whatsapp
-from data import store
+from data import message_log, store
 import settings
 
 
@@ -36,8 +36,8 @@ def read_conversations():
             "telegram": c.get("telegram") if isinstance(c.get("telegram"), dict) else {},
             "ultimo_app": c.get("ultimo_app") if isinstance(c.get("ultimo_app"), dict) else {},
             "vistos": [x for x in c.get("vistos") or [] if isinstance(x, str)][-500:],
-            "registro": [x for x in c.get("registro") or [] if isinstance(x, dict)][:settings.MAX_LOG],
-            "tela": c.get("tela") if isinstance(c.get("tela"), dict) else {},  # a conversa da tela, de cada login
+            "registro": c.get("registro") if isinstance(c.get("registro"), list) else [],  # este e a tela só têm algo antes de o migrate do message_log.py
+            "tela": c.get("tela") if isinstance(c.get("tela"), dict) else {},  # e o do conversation_store.py levarem para o lugar novo
             "pendentes": c.get("pendentes") if isinstance(c.get("pendentes"), dict) else {}}  # mudanças esperando o "sim"
 
 
@@ -67,15 +67,8 @@ def record(kind, who, text, app="", channel="whatsapp"):
     e em Últimas mudanças (aba MCP, canal "mcp": o que as IAs conectadas mudaram). O canal "telegram" aparece no cartão dele. O canal "tela" (os erros da conversa
     da tela, que ela mesma mostra) fica só no arquivo."""
     with settings.LOCK:
-        c = read_conversations()
-        c["registro"].insert(0, {"em": settings.now_iso(), "tipo": kind, "quem": str(who or "")[:60], "texto": str(text or "")[:300], "app": app, "canal": channel})
-        c["registro"] = c["registro"][:settings.MAX_LOG]
-        _write_if_opened(c)
-
-
-def channel_for(r):
-    """O canal de uma linha do registro; as de antes não têm: pelo tipo."""
-    return r.get("canal") or ("mcp" if r.get("tipo") == "mcp" else "whatsapp")
+        if not store.did_not_open(settings.LOG_FILE):
+            message_log.add({"em": settings.now_iso(), "tipo": kind, "quem": str(who or "")[:60], "texto": str(text or "")[:300], "app": app, "canal": channel})
 
 
 def history_log(number):

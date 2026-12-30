@@ -45,7 +45,7 @@ export const inTurn = (order, name) => ({ nome: name, i: Math.max(0, order.findI
 /**
  * A vez de cada rotina que reveza: Map("cal|uid" → {ordem, vez, de, ate, dias}). A vez é da que falta fazer: de `de` (a mais antiga
  * na tela) até `ate` (a de hoje, ou a próxima); `dias`: os das seguintes, em que a ordem continua. A que volta depois de feita só tem
- * a próxima na agenda: sem `dias`. ocorrencias: as do home.js (cal, raw, k, key, start); markOf(o): a marca dela; fora: quem saiu da casa.
+ * a próxima na agenda: sem `dias`. ocorrencias: as do calendar-index.js (cal, raw, k, key, start); markOf(o): a marca dela; fora: quem saiu da casa.
  */
 export function shiftsOf({ ocorrencias: instances, vezes: times = {}, fora: outside = [], marcaDe: markOf = () => null, now = Date.now(), away = null, feriados: holidays = true }) {
   const groups = new Map();

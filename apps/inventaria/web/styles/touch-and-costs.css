@@ -1,7 +1,6 @@
 /* O custo da IA e a área do toque. */
 /* a dobra Onde ver o consumo e o saldo, com o título como o dos Últimos pedidos */
 .usage-where { margin: 10px 0 0; }
-.usage-where .usage-remark:first-of-type { margin-top: 4px; }
 
 /* Os style="…px" da marcação viraram classes, com as medidas de antes; no fim do arquivo e com o body na frente, para ganhar das regras de contexto
    como o style ganhava */
@@ -36,10 +35,8 @@ body p.muted.env-tip { margin: 6px 0 0; font-size: 14px; }
 
 /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
 @media (max-width: 999.98px), (pointer: coarse) {
-  :where(.brand-word, .sec-h > .aside, .ai-b, .btn.icon, .usage-last > summary, .usage-where > summary, .round-last > summary) { position: relative; }
-  :where(.brand-word, .sec-h > .aside, .ai-b, .btn.icon, .usage-last > summary, .usage-where > summary, .round-last > summary)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
-  :where(.fold-btn) { position: relative; z-index: 0; } /* a área fica atrás do que está escrito */
-  :where(.fold-btn)::before { content: ""; position: absolute; inset: -1px 0; z-index: -1; }
+  :where(.brand-word, .sec-h > .aside, .ai-b, .btn.icon, .usage-last > summary, .usage-where > summary) { position: relative; }
+  :where(.brand-word, .sec-h > .aside, .ai-b, .btn.icon, .usage-last > summary, .usage-where > summary)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
   .field.foldable > .lbl { padding-block: 10px; margin-block: -10px; }
   .mh-row > .eyebrow { padding-block: 9px; margin-block: -9px; } /* a linha do nome do app esconde o que passa dela: o respiro deixa a área do toque inteira */
 }

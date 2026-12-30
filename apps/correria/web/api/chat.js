@@ -5,6 +5,7 @@ import { VOICE_PT, voiceKey, aloud } from "../components/voice.js";
 import { openNfceReceipt, isNfceCoupon } from "../core/panel-messages.js";
 import { render } from "../core/render.js";
 import { S, NO_SESSION } from "../core/state.js";
+import { showConversation } from "../screens/chat-pages.js";
 import { armCollapse, ytRequest } from "../screens/full-screen.js";
 import { toast } from "../shared/toast.js";
 import { api, askFor } from "./server.js";
@@ -124,8 +125,7 @@ export async function sendConversation(text, to, undo, voiced) {
     const r = await chSend('conversa', { texto: text, ...(attachments.length === 1 ? { anexo: attachments[0] } : attachments.length ? { anexos: attachments } : {}), ...(to ? { para: to } : {}), ...(undo ? { desfazer: true } : {}), ...(changeInfo ? { mudanca: changeInfo } : {}) });
     if (r.aviso) toast(r.aviso);
     if (c.troca === swap) {
-      c.msgs = r.mensagens || [];
-      c.conversa = r.conversa || null;
+      showConversation(r);
       if (r.ronda) c.ronda = r.ronda.ativa || null;
       const spoken = c.msgs.filter(m => !m.gov).pop();  // Quem perguntou falando ouve a resposta
       if (voiced && aloud() && VOICE_PT.tem() && spoken && spoken.papel === 'ia') VOICE_PT.falar(voiceKey(spoken), spoken.texto);

@@ -2,8 +2,8 @@
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { closedTop } from "../shared/search.js";
 import { local, plural } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { sameName } from "../../../rootfs/app/services/schedule.js";
-import { icon } from "../core/keys.js";
 
 export const SelectionMixin = (Base) => class extends Base {
   // ---------- Blocos › Lista › Selecionar (até a 1.120.0, em Folhas): marca vários blocos e muda a categoria e o De quem é de uma vez, como no

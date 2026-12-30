@@ -15,6 +15,7 @@ import { loadRounds } from "../screens/settings-messages.js";
 import { loadTopics } from "../screens/followed-topics.js";
 import { loadWatchedPages } from "../screens/watched-pages.js";
 import { ytWide } from "../screens/youtube.js";
+import { showConversation } from "../screens/chat-pages.js";
 import { CAM } from "../shared/camera.js";
 import { html } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
@@ -137,7 +138,7 @@ window.addEventListener('popstate', () => {
   if (!S.tela) S.rondaDaConversa = false;
 });
 export function loadConversation(how = f => f()) {  // como: o noScrollDown, na leitura que a tela faz sozinha
-  return api.conversa().then(r => { came('conversa'); S.ch.msgs = r.mensagens || []; S.ch.pessoa = r.pessoa || ''; S.ch.ola = r.ola || ''; S.ch.conversa = r.conversa || null; S.ch.ronda = (r.ronda && r.ronda.ativa) || null; S.ch.rondaFeitos = (r.ronda && r.ronda.feitos) || []; how(render); })
+  return api.conversa().then(r => { came('conversa'); showConversation(r); S.ch.pessoa = r.pessoa || ''; S.ch.ola = r.ola || ''; S.ch.ronda = (r.ronda && r.ronda.ativa) || null; S.ch.rondaFeitos = (r.ronda && r.ronda.feitos) || []; how(render); })
     .catch(err => { S.ch.msgs = S.ch.msgs || []; WAS_MISSING.conversa = err; if (S.ch.msgs.length) toast(err.message); how(render); });
 }
 /* As Rondas dentro da Conversa. O botão no alto abre a escolha (a ronda e o cômodo); em andamento, a faixa em cima da caixa diz a etapa

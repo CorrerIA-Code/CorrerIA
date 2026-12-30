@@ -88,10 +88,6 @@ export const detailsStyles = css`
   .search-box {
     min-height: 50px;
   }
-  .seg button {
-    padding-top: 0;
-    padding-bottom: 0;
-  }
   .pick,
   .chip-row.grid .pick,
   .chip-row.c3 > .pick,
@@ -172,10 +168,6 @@ export const detailsStyles = css`
     padding-left: 22px;
     font-size: 14px;
   }
-  .shortcut .steps b {
-    color: var(--rv-text);
-    font-weight: 600;
-  }
   /* Embaixo do Copiar, o respiro de todo cartão (16 + os 6 do .panel), e no computador o Copiar à direita com 280 px */
   .shortcut .field {
     margin-bottom: 16px;
@@ -190,11 +182,6 @@ export const detailsStyles = css`
     min-width: 0;
     font-family: ui-monospace, monospace;
     font-size: 14px;
-  }
-  .tabs-end .i {
-    width: 18px;
-    height: 18px;
-    display: block !important;
   }
   /* O Mês, a Semana, o Dia e a Lista do Calendário são abas, as mesmas das Configurações */
   .cal-tools > .seg.compact.cal-mode {
@@ -260,21 +247,9 @@ export const detailsStyles = css`
     align-items: center;
     gap: 8px;
   }
-  .lbl-ic {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    color: var(--rv-accent-ink, var(--rv-accent));
-  }
   .panel > .row:not(:has(> .tile)):not(:has(> .emoji-icon)),
   .sub-box > .row:not(:has(> .tile)):not(:has(> .emoji-icon)) {
     border-top: 0;
-  }
-  .sub-box {
-    padding: 12px 14px 14px;
-    border: 1px solid var(--rv-line);
-    border-radius: 14px;
-    background: var(--rv-surface-2);
   }
   .sub-box > .ai-state {
     padding: 0;
@@ -287,10 +262,6 @@ export const detailsStyles = css`
   .sub-box > .row:last-child {
     padding-bottom: 0;
   }
-  @media (max-width: 360px) {    .sub-box {
-      padding: 10px;
-    }
-  }
   .sub-box.sensor-list {
     display: grid;
     padding: 4px 14px;
@@ -302,19 +273,6 @@ export const detailsStyles = css`
     background: var(--rv-bg);
     color: var(--rv-text);
     overflow-wrap: anywhere;
-  }
-  .page-title > .page-ic .i {
-    width: 23px;
-    height: 23px;
-  }
-  .sh-ic {
-    flex: none;
-    width: 32px;
-    height: 32px;
-    padding: 7px;
-    border-radius: 9px;
-    background: var(--rv-accent-soft);
-    color: var(--rv-accent-ink, var(--rv-accent));
   }
   .text-btn:has(> .i) {
     display: inline-flex;
@@ -505,8 +463,8 @@ export const detailsStyles = css`
   }
   /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
   @media (max-width: 999.98px), (pointer: coarse) {
-    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .round-last > summary, .text-btn, .ad-chip, .btn-pts, .statement-day) { position: relative; }
-    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .round-last > summary, .text-btn, .ad-chip, .btn-pts, .statement-day)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .text-btn, .ad-chip, .btn-pts, .statement-day) { position: relative; }
+    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .text-btn, .ad-chip, .btn-pts, .statement-day)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
     .field.foldable > .flabel-row { padding-block: 5px; margin-block: -5px; }
   }
 `;

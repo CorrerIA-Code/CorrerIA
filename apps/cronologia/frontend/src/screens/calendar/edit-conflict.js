@@ -2,16 +2,14 @@
 // existe lê o de agora no calendário e compara com o que a janela abriu. Se mudou, ou se não está mais lá, pergunta por cima da janela: a seta e o X
 // voltam para ela, com o que a pessoa escreveu. O calendário do Google não edita: a mudança do outro cria e apaga, e o evento tem outro uid. O
 // servidor sabe de qual uid veio qual (data/swap-event.js); o que mudou por fora do app é achado pelo que é, entre os que não havia ao abrir a janela.
-import { html, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html } from "../../../vendor/lit-all.min.js";
 import { toEvent } from "../../core/events.js";
 import { KIND_UI, rruleToForm } from "../routines/labels.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
 import { similar } from "../../../../rootfs/app/data/series.js";
 import { addDays, startOfDay, dayDiff, dateShort, fromYmd, hm, ymd, clip, withAnd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 /** Quanto o Salvar espera pelo de agora: um calendário lento não segura quem está salvando. */
 export const WAIT_MS = 5000;

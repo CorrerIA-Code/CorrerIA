@@ -89,7 +89,7 @@ async def body(r, p):
     await ctx.close()
 
     # todo caminho do manual, com tudo ligado
-    r.api("PUT", "api/settings", {k: True for k in ("itens", "bens", "consumiveis", "zones", "news", "news_apps", "news_pc", "garantia", "anexos", "pecas")})
+    r.api("PUT", "api/settings", {k: True for k in ("itens", "bens", "consumiveis", "zones", "news", "news_apps", "news_pc", "garantia", "anexos", "pecas", "correria")})
     ctx, pg = await r.page(b, "cel", "light")
     await r.open(pg, "#/", ".tag")
     bad = []

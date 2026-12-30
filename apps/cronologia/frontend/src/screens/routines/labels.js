@@ -1,5 +1,4 @@
-import { html, svg, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, svg, nothing } from "../../../vendor/lit-all.min.js";
 import {
   everyLabel, foldText, namesOf, periodInfo, periodOfHour, periodRank, periodPassed, EVERY_LIMIT, ruleEach, rruleOf,
 } from "../../../../rootfs/app/services/kinds.js";
@@ -8,8 +7,6 @@ import { saysWho } from "../../../../rootfs/app/services/take-turns.js";
 import { band, isValid } from "../now/other-number.js";
 import { ymd, fromYmd, startOfDay, addDays, dayDiff, dayLabel, dateShort, freqOf } from "../../helpers/util.js";
 
-export const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 
 export const KIND_UI = {
   "": { label: "Compromisso", icon: "calendar" },

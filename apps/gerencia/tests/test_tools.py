@@ -7,7 +7,7 @@ from datetime import date
 
 from tests.base import import_server
 import_server()
-from services import calc  # noqa: E402
+from services import accounts, calc  # noqa: E402
 from ai import tools_gerencia as F  # noqa: E402
 from services import charts_gerencia as charts  # noqa: E402
 from assistant import analysis  # noqa: E402
@@ -1228,7 +1228,7 @@ class TestBatch2(unittest.TestCase):
         d["lancamentos"].append(x)
         now, before = call_fn("editar_lancamento", {"id": "c-paga", "data": "2026-09-10"}, d)[0].split(" Antes: ")
         self.assertIn("fatura de 10/12/2026", before)
-        self.assertIn(f"fatura de {calc.statement_of(calc.accounts_map(d)['cc'], date(2026, 9, 10)).strftime('%d/%m/%Y')}", now)
+        self.assertIn(f"fatura de {accounts.statement_of(calc.accounts_map(d)['cc'], date(2026, 9, 10)).strftime('%d/%m/%Y')}", now)
         x["fatura"] = "2026-12-10"
         self.assertIn("fatura de 10/12/2026", call_fn("editar_lancamento", {"id": "c-paga", "obs": "presente"}, d)[0].split(" Antes: ")[0], "sem mudar o dia, fica a fatura em que foi paga")
 

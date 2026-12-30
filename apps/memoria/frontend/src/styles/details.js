@@ -96,36 +96,6 @@ export const detailsStyles = css`
     background: var(--cs);
     color: var(--ci);
   }
-  .ai-state {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: var(--rv-surface-2);
-  }
-  .ai-state .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-top: 6px;
-    flex: none;
-    background: var(--rv-faint);
-  }
-  .ai-state.warn .dot {
-    background: #e8a317;
-    box-shadow: 0 0 0 3px rgba(232, 163, 23, 0.2);
-  }
-  .ai-state.bad .dot {
-    background: var(--rv-late);
-    box-shadow: 0 0 0 3px var(--rv-late-soft);
-  }
-  .ai-state span {
-    display: block;
-    font-size: 14px;
-    color: var(--rv-muted);
-    line-height: 1.45;
-  }
   /* the boxes open the sheet of select-sheet.js, never the window of the phone */
   select:not([multiple]) {
     pointer-events: none;
@@ -144,7 +114,8 @@ export const detailsStyles = css`
     min-height: 50px;
   }
   /* No computador, o botão numa linha embaixo do texto, à direita, com 280 px */
-  @media (min-width: 1000px) {    .ai-actions .btn {
+  @media (min-width: 1000px) {
+    .ai-actions .btn {
       flex: none;
       width: 280px;
       max-width: 100%;
@@ -176,23 +147,6 @@ export const detailsStyles = css`
     gap: 6px;
     text-decoration: none;
     color: var(--rv-text);
-  }
-  .btn.danger.sm {
-    color: var(--rv-late);
-  }
-  .data-item b {
-    display: block;
-    font-weight: 600;
-    font-size: 15px;
-    font-variant-numeric: tabular-nums;
-  }
-  .data-item span {
-    display: block;
-    font-size: 13px;
-    color: var(--rv-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   /* Versões desta folha: o texto de cada uma, inteiro, que rola dentro do quadro (a meia linha do fim mostra que há mais) */
   .version-txt {
@@ -242,10 +196,6 @@ export const detailsStyles = css`
     padding-top: 6px;
     padding-bottom: 6px;
   }
-  .shortcut .steps b {
-    color: var(--rv-text);
-    font-weight: 600;
-  }
   .shortcut .field {
     margin-bottom: 0;
   }
@@ -261,25 +211,6 @@ export const detailsStyles = css`
     z-index: 4;
     margin: 0 0 18px;
   }
-  .tabs-end .i {
-    width: 18px;
-    height: 18px;
-    display: block !important;
-  }
-  /* every row with a title has its icon before it; no line between the options of a section (the icon marks where
-     each one starts); the lists of data (with the square of the icon) keep the line */
-  .label:has(> .lbl-ic),
-  .flabel:has(> .lbl-ic) {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .lbl-ic {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    color: var(--rv-accent-ink, var(--rv-accent));
-  }
   .panel > .row:not(:has(> .tile)):not(:has(> .emoji-icon)),
   #periodos > .row {
     border-top: 0;
@@ -288,38 +219,10 @@ export const detailsStyles = css`
     padding-top: 9px;
     padding-bottom: 9px;
   }
-  .sub-box {
-    padding: 12px 14px 14px;
-    border: 1px solid var(--rv-line);
-    border-radius: 14px;
-    background: var(--rv-surface-2);
-  }
   .sub-box > .ai-state {
     padding: 0;
     margin: 0;
     background: none;
-  }
-  @media (max-width: 360px) {    .sub-box {
-      padding: 10px;
-    }
-  }
-  .page-title > .page-ic .i {
-    width: 23px;
-    height: 23px;
-  }
-  .sh-ic {
-    flex: none;
-    width: 32px;
-    height: 32px;
-    padding: 7px;
-    border-radius: 9px;
-    background: var(--rv-accent-soft);
-    color: var(--rv-accent-ink, var(--rv-accent));
-  }
-  .text-btn:has(> .i) {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
   }
   .text-btn > .i {
     width: 16px;
@@ -334,11 +237,6 @@ export const detailsStyles = css`
     display: inline-flex;
     align-items: center;
     gap: 6px;
-  }
-  .toast button .i,
-  .cam-done .i {
-    width: 18px;
-    height: 18px;
   }
   /* Sensores no Home Assistant: the entities, one per line, in the box under Criar sensores (like the ResolvIA) */
   .sensor-list {
@@ -400,12 +298,6 @@ export const detailsStyles = css`
   .rep-tools .filters > .field {
     margin: 0;
   }
-  @media (min-width: 1000px) {
-    .rep-tools > .btn {
-      justify-self: end;
-      width: 280px;
-    }
-  }
   .rep-tools .btn[aria-disabled="true"] {
     opacity: 0.6;
     pointer-events: none;
@@ -422,9 +314,6 @@ export const detailsStyles = css`
       font-weight: 600;
       line-height: 1;
     }
-  }
-  .btn.new-button.sm {
-    color: #fff;
   }
 
   /* Embaixo do título (e do nome do bloco), a linha de 6 px, com os cantos redondos, no cinza dos campos, na largura toda. Na Tela cheia, não. */
@@ -483,12 +372,11 @@ export const detailsStyles = css`
   @media (forced-colors: active) {
     :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
     .btn, .panel, .chip, .tab { border: 1px solid ButtonBorder; }
-    .tab.on, .chip.on, .btn.pri { border: 2px solid Highlight; }
   }
   
   /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
   @media (max-width: 999.98px), (pointer: coarse) {
-    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .round-last > summary, .text-btn) { position: relative; }
-    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .round-last > summary, .text-btn)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .text-btn) { position: relative; }
+    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .text-btn)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
   }
 `;

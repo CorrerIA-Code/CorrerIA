@@ -10,7 +10,8 @@ import { History, daysSummary, matched, sumOfDays, markDay, fromAnotherTime, cam
 import { accountOf, restOf, summaryCards, weekLetters, doseWeeks, topDates, dayState, dayText, forgottenDays } from "../rootfs/app/reports/report-texts.js";
 import { nameColors } from "../rootfs/app/helpers/colors.js";
 import { occurrenceKey } from "../rootfs/app/services/kinds.js";
-import { Store, KEEP_CHECKS_DAYS } from "../rootfs/app/data/store.js";
+import { Store } from "../rootfs/app/data/store.js";
+import { KEEP_CHECKS_DAYS } from "../rootfs/app/data/old-records.js";
 import { renderCronologiaCharts } from "../frontend/src/screens/reports/charts.js";
 import { renderCronologiaReport } from "../frontend/src/screens/reports/charts-report.js";
 import { readFileSync } from "./_source.mjs";

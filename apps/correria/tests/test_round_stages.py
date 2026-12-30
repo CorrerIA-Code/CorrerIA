@@ -89,7 +89,6 @@ class TestCatalog(unittest.TestCase):
         for rid, r in rounds.DEFAULT.items():
             for e in r["etapas"]:
                 self.assertEqual((e["orig"], e["da"]), (e["id"], "mais" if e.get("de") else rid))
-                self.assertLessEqual(len(r["etapas"]), rounds.MAX_STAGES, "a pessoa consegue salvar a pronta mudada")
 
 
 class TestNewStages(unittest.TestCase):

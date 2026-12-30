@@ -1,6 +1,6 @@
 """BrasilAPI: os feriados nacionais e a lista oficial dos bancos (código, ISPB e nome), guardados em /data. A lista serve para escolher o
 banco no cadastro e para reconhecê-lo num extrato ou num Pix. O app nunca depende da internet para isso: sem resposta, os feriados saem
-da conta do calc.py, e os bancos, da lista pequena do known_banks.py."""
+da conta do month_dates.py, e os bancos, da lista pequena do known_banks.py."""
 import http.client
 import json
 import os
@@ -10,7 +10,7 @@ import unicodedata
 import urllib.request
 from datetime import date, datetime, timedelta
 
-from services import calc, known_banks
+from services import known_banks, month_dates
 from shared import api_versions, safe_files
 
 BASE = os.environ.get("GERENCIA_BRASILAPI", "")  # só para testes, no lugar do da tabela
@@ -86,11 +86,11 @@ def years_needed(today):
 
 
 def load_holidays(file):
-    """Põe os anos guardados em calc.FERIADOS."""
+    """Põe os anos guardados em month_dates.HOLIDAYS."""
     years = _read(file).get("anos")
-    calc.HOLIDAYS = {int(a): l for a, l in (years.items() if isinstance(years, dict) else [])
+    month_dates.HOLIDAYS = {int(a): l for a, l in (years.items() if isinstance(years, dict) else [])
                      if re.fullmatch(r"\d{4}", str(a)) and isinstance(l, dict) and l}
-    return calc.HOLIDAYS
+    return month_dates.HOLIDAYS
 
 
 def refresh_holidays(file, today=None, base=None):
@@ -121,7 +121,7 @@ def refresh_holidays(file, today=None, base=None):
 def screen_holidays(today=None):
     """{ano: {data: nome}} do ano passado ao próximo, como a tela recebe (o que veio da BrasilAPI)."""
     today = today or date.today()
-    return {str(a): calc.HOLIDAYS[a] for a in range(today.year - 1, today.year + 2) if a in calc.HOLIDAYS}
+    return {str(a): month_dates.HOLIDAYS[a] for a in range(today.year - 1, today.year + 2) if a in month_dates.HOLIDAYS}
 
 
 # ---------------------------------------------------------------- bancos

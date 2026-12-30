@@ -45,7 +45,6 @@
 .consumable-period > .chips.columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); } /* a 320 px, o Até embaixo do De */
 .empty-line { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
 /* O Substituir de um consumível pela foto, pelo PDF ou pela mensagem colada (os quadrinhos dos outros apps) */
-.imp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .imp-tile {
   min-height: 100px; border-radius: var(--r); border: 1.5px dashed var(--line-2); background: transparent; color: var(--ink);
   display: grid; place-items: center; align-content: center; gap: 8px; padding: 8px; font: inherit; font-size: 14px; font-weight: 500;
@@ -66,11 +65,9 @@
 html { scroll-padding-top: 72px; accent-color: var(--tag, #0D7356); }
 @media (min-width: 720px) { html { scrollbar-gutter: stable; } }
 :is(section, .panel, [id], input, select, textarea) { scroll-margin-top: 76px; }
-h1, h2, h3, .dlg-h h2 { text-wrap: balance; }
 p, .lead, .help, .hint { text-wrap: pretty; }
 :is(.more-panel, .mscreen) > .panel, .mscreen .chart-pair > .panel { container-type: inline-size; container-name: card; }
 @supports (container-type: scroll-state) {
-  .tabs-wrap { container-type: scroll-state; container-name: sticky-bar; }
   @container sticky-bar scroll-state(stuck: top) {
     .more-tabs { box-shadow: 0 6px 18px color-mix(in srgb, #000 18%, transparent); }
   }
@@ -79,13 +76,10 @@ p, .lead, .help, .hint { text-wrap: pretty; }
   .toast { transition: opacity 0.16s ease-out, translate 0.16s ease-out; }
   @starting-style { .toast { opacity: 0; translate: 0 8px; } }
 }
-.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
 .skeleton[aria-busy="true"] {
   --skeleton-tone: color-mix(in oklab, var(--surface) 86%, var(--ink));
   --skeleton-highlight: color-mix(in oklab, var(--surface) 74%, var(--ink));
 }
-.skeleton[aria-busy="true"] .skel-bar { height: 14px; margin: 10px 0; }
-@keyframes skel-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (forced-colors: active) {
   .btn, .panel, .chip, dialog { border: 1px solid ButtonBorder; }
   .tab.active, .chip.on, .btn.primary { border: 2px solid Highlight; }
@@ -95,7 +89,6 @@ p, .lead, .help, .hint { text-wrap: pretty; }
 input[type="checkbox"][switch] { accent-color: var(--a, var(--tag)); }
 input[type="checkbox"][switch]:focus-visible { outline: 3px solid var(--focus, var(--a)); outline-offset: 3px; }
 .area svg { content-visibility: auto; contain-intrinsic-size: auto none auto 200px; }
-[data-offscreen="true"], [data-offscreen="true"] * { animation-play-state: paused !important; }
 /* A janela aberta não rola a tela de trás */
 dialog:modal { overscroll-behavior: contain; }
 @media (prefers-reduced-motion: no-preference) {
@@ -231,13 +224,8 @@ dialog:modal { overscroll-behavior: contain; }
    de cada cartão (o desligado, com o nome apagado) e, no pé, sempre à vista, o Voltar à ordem de sempre, de contorno e na largura toda */
 .order-end { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: var(--height, 50px); margin: 6px 0 0; padding: 10px 4px 14px;
   border: 0; background: none; color: var(--muted); font: 600 14px/1.2 var(--font); cursor: pointer; }
-.order-end .ic { width: 18px; height: 18px; }
 .order-empty { margin: 24px 6px 0; text-align: center; }
-.report > .rcab + .rep-room { padding-top: 0; border-top: 0; } /* Os cômodos em primeiro, sem a linha logo embaixo do cabeçalho */
-.ord-note { margin: 0 0 6px; }
-.ord-list { list-style: none; margin: 0; padding: 0; }
-.ord-line { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
-.ord-line:first-child { border-top: 0; }
+.report > .rcab + .rep-room { padding-top: 0; border-top: 0; }
 .ord-name { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 /* um gráfico que ficou sozinho entre dois da largura toda (pela Ordem dos cartões) usa a largura toda, como o .mosaic-one das
    Configurações */

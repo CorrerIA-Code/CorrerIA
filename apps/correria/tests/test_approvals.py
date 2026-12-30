@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 import os
+import sqlite3
 import socket
 import struct
 import threading
@@ -12,6 +13,7 @@ import time
 import unittest
 from datetime import datetime, timedelta
 import unittest.mock as mock
+from contextlib import closing
 
 from shared.text import fold_keep_spaces
 from tests import test_server as TS
@@ -644,7 +646,8 @@ class ViaDoor(TS.Base):
         self.assertTrue(TS.wait(lambda: not self.ws.signed), "a conexão fecha com o pedido")
         secret, stored = self.button()[-32:], [n for n in os.listdir(S.DATA_DIR) if n.endswith(".json")]
         self.assertIn("config.json", stored)
-        self.assertNotIn(secret, S.DATABASE.text("conversas"))
+        with closing(sqlite3.connect(S.DATABASE.file)) as base:
+            self.assertNotIn(secret, "\n".join(base.iterdump()), "em nenhuma tabela do banco")
         for n in stored:
             with open(os.path.join(S.DATA_DIR, n), encoding="utf-8") as f:
                 self.assertNotIn(secret, f.read(), n)

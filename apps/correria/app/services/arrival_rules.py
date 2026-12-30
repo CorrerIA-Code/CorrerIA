@@ -24,7 +24,6 @@ BEFORE, AFTER = timedelta(hours=4), timedelta(hours=6)
 TRY = timedelta(minutes=30)     # o aviso que o Home Assistant não aceitou tenta de novo por meia hora
 QUESTION = timedelta(minutes=5)   # de quanto em quanto pergunta de novo ao CronologIA que não respondeu
 MUTED = timedelta(minutes=30)      # daqui em diante, o celular está «sem notícia»
-HOW_MANY_LIST = 20
 ID, HOUR = re.compile(r"[0-9a-f]{8}"), re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 PERSON, PLACE = re.compile(r"person\.[a-z0-9_]{1,80}"), re.compile(r"zone\.[a-z0-9_]{1,80}")
 HOME = "zone.home"
@@ -54,7 +53,7 @@ def single(v):
     if not to:
         raise ValueError("Escolha quem recebe o aviso.")
     return {"id": v["id"] if ID.fullmatch(str(v.get("id") or "")) else secrets.token_hex(4), "pessoa": v["pessoa"], "lugar": v["lugar"], "ate": v["ate"],
-            "dias": days, "para": to[:30], "descansa": v.get("descansa") is not False}
+            "dias": days, "para": to, "descansa": v.get("descansa") is not False}
 
 
 def clean(v):
@@ -63,7 +62,7 @@ def clean(v):
     for x in v if isinstance(v, list) else []:
         with contextlib.suppress(ValueError):
             out.append(single(x))
-    return out[:HOW_MANY_LIST]
+    return out
 
 
 # ---------------------------------------------------------------- o que o Home Assistant diz

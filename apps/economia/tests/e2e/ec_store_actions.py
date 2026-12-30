@@ -49,7 +49,7 @@ async def main():
             await pg.click('#stores-tabs [data-loja-aba="farmacias"]')
             well = (await (await row(pg, "Farmácia Bem Estar")).inner_text()).upper()
             check("SEM FONTE DE PREÇO" in well and "ADICIONAR SITE" in well and "RUA DAS FLORES, 100" in well, "a farmácia sem site: sem fonte, com o botão do site")
-            check("LIGUE A IA PARA TER O PREÇO" in well, "sem IA: diz o que falta")
+            check("LIGUE A IA" not in well, "com a IA desligada, nada pede para ligar")
             # ----- site da loja: inválido e @ do Instagram -----
             await (await row(pg, "Farmácia Bem Estar")).locator("[data-site]").click()
             form = pg.locator("#stores-cats form[data-site-form]")

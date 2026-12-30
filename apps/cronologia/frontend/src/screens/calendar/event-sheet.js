@@ -7,7 +7,7 @@ import {
   colorVars, plural, cap, splitLinks, ymd, hm, fromYmd, startOfDay, addDays, sameDay, dayDiff, dayLabel, dateShort, untilLabel,
   durationLabel, rruleLabel,
 } from "../../helpers/util.js";
-import { icon } from "../../core/keys.js";
+import { icon } from "../../helpers/icon.js";
 
 const mapsUrl = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 

@@ -1,8 +1,8 @@
 // Configurações › Dados: exportar, backup, apagados, importar, versões anteriores e começar do zero, e as janelas com a lista de
 // cada um. O que cada app diz e o que a mais ele tem vem do _dataTexts dele; restaurar, importar e apagar tudo são de cada um.
 import { html, nothing } from "../../vendor/lit-all.min.js";
+import { icon } from "../helpers/icon.js";
 import { APP } from "../core/app.js";
-import { icon } from "../core/keys.js";
 import { ServerCalls } from "../core/server-calls.js";
 import { again, didNotCome } from "./search.js";
 

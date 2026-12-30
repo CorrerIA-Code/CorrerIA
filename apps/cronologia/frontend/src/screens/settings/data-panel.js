@@ -1,13 +1,11 @@
 // Mais › Configurações › Dados, in the order of all the apps of the family: Exportar (ZIP, CSV, JSON, .ics),
 // Backup na pasta share (share/cronologia), Importar (the app's data or the events of a .ics), Versões
 // anteriores, Onde ficam os dados and Começar do zero. Mixed into <cronologia-app>.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { plural, clip, hm, ymd, parseWhen, rruleLabel, freqOf, weekDaysOf, withWeekDays } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { DataPanelBase } from "../../shared/data-panel.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 
 const itemList = (names) => names.join(", ").replace(/, ([^,]*)$/, " e $1");
 const whichOnes = (x) => itemList(x.eventos > x.quais.length ? [...x.quais, "outros"] : x.quais);

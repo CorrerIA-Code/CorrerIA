@@ -6,8 +6,9 @@ import { renderEquipPicker } from "../shared/equip-picker.js";
 import { whereOf, whereGoes } from "../core/where.js";
 import { PALETTE, colorById, colorVars, local, plural, clip, enterKey, failedMsg } from "../helpers/util.js";
 import { freeColor } from "../../../rootfs/app/helpers/writing.js";
+import { icon } from "../helpers/icon.js";
 import { PERIODS, PAPERS, periodTimes, normTime, sameName, ownerName } from "../../../rootfs/app/services/schedule.js";
-import { SHELF_KEY, icon } from "../core/keys.js";
+import { SHELF_KEY } from "../core/keys.js";
 import { typedTime } from "../core/labels.js";
 
 const PAPER_LABEL = { pautado: "Pautado", quadriculado: "Quadriculado", pontilhado: "Pontilhado", liso: "Liso" };

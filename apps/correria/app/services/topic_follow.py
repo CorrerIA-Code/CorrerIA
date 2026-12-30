@@ -71,7 +71,7 @@ def on_screen():
               "so_sites": rules.only_sites(p["interessa"], p["sites"]), "grupo": rules.group(p, now), "frase": rules.phrase(p, now, p["id"] in asking), "buscando": p["id"] in asking,
               "quando": rules.every_says(p), "buscado": stamp(p["buscado"]), "proxima": stamp(p["proxima"]),
               "novidades": [{k: n[k] for k in ("id", "nome", "porque", "link", "quando", "em", "gosto")} for n in news if n["assunto"] == p["id"]]} for p in t.items()]
-    return {"itens": items, "maximo": rules.MAX_TOPICS, "quem": web_research.NAMES.get(who, ""), "falta": "" if who else web_research.NO_SEARCH,
+    return {"itens": items, "quem": web_research.NAMES.get(who, ""), "falta": "" if who else web_research.NO_SEARCH,
             "telegram": None if by_telegram is None else sorted(by_telegram)}
 
 

@@ -20,6 +20,7 @@ import time
 from helpers import messengers
 from integrations import apps as A
 from ai import tool_scope as E
+from data import tables
 from ai import ai_correria as ia
 from ai import private_numbers
 from ai import provider_apis as P
@@ -466,13 +467,15 @@ class Gemini(Claude):
 
     def __init__(self, key, model, direction=None, record=None, log=print, kind="conversa:gemini"):
         super().__init__(key, model, record=record, log=log, kind=kind)
-        self.direction, self.decl, self.calls = direction, [], []
+        self.direction, self.decl, self.calls, self.near = direction, [], [], set(E.CORE)
 
     def web_search(self, channel):
         return False
 
     def choose(self, every_one, history_log, attachment, focus):
-        return self.direction.choose(every_one, history_log, attachment, focus) if self.direction else None
+        chosen = self.direction.choose(every_one, history_log, attachment, focus) if self.direction else None
+        self.near = {*E.CORE, *(chosen or {}).get("ids", ())}
+        return chosen
 
     def do_research(self, question):
         """A internet_pesquisar: a busca com fonte do Google; as fontes viram os links embaixo da resposta."""
@@ -489,7 +492,12 @@ class Gemini(Claude):
         return r["texto"]
 
     def refresh(self, item_list):
-        """As ferramentas desta rodada (o correria_mais_ferramentas pode ter trazido as de outro app)."""
+        """As ferramentas desta rodada (o correria_mais_ferramentas pode ter trazido as de outro app). Passando do que o Gemini aceita, as mais perto da pergunta
+        entram primeiro."""
+        most = tables.service_limit("gemini", "ferramentas")
+        if len(item_list) > most:
+            self.log(f"IA: são {len(item_list)} ferramentas, e o Gemini aceita {most} por pedido: vão as mais perto da pergunta.")
+            item_list = sorted(item_list, key=lambda f: f["id"] not in self.near and f["id"] != ia.MORE_ID)[:most]
         self.of_name, self.to_name = names(item_list)
         self.decl = declarations(item_list, self.to_name)
 
@@ -571,7 +579,6 @@ class Gemini(Claude):
 
 
 # ---------------------------------------------------------------- O ChatGPT direto
-BY_GROUP = 10  # a OpenAI pede menos de 10 ferramentas por grupo; o último pode ficar menor
 CHATGPT_REFUSAL = P.CHATGPT_REFUSAL + " Tente perguntar de outro jeito."
 
 
@@ -589,11 +596,11 @@ def chatgpt_tools(item_list, web=False):
     for f in order:
         if f["id"] not in sight:
             by_app.setdefault(f["app"]["app"], []).append(f)
-    groups = []
+    groups, by_group = [], tables.service_limit("chatgpt", "ferramentas_por_grupo")
     for app, fs in by_app.items():
-        for n in range(0, len(fs), BY_GROUP):
-            batch = fs[n:n + BY_GROUP]
-            groups.append({"type": "namespace", "name": re.sub(r"[^a-zA-Z0-9_-]", "_", app)[:50] + (f"_{n // BY_GROUP + 1}" if n else ""),
+        for n in range(0, len(fs), by_group):
+            batch = fs[n:n + by_group]
+            groups.append({"type": "namespace", "name": re.sub(r"[^a-zA-Z0-9_-]", "_", app)[:50] + (f"_{n // by_group + 1}" if n else ""),
                            "description": f"{batch[0]['app']['nome']}: " + "; ".join(str(f.get("titulo") or f.get("nome") or f["id"])[:60] for f in batch) + ".",
                            "tools": defs(batch, True)})
     return [{"type": "tool_search"}] + ([dict(P.CHATGPT_WEB_SEARCH)] if web else []) + defs([f for f in order if f["id"] in sight], False) + groups, of_name, to_name

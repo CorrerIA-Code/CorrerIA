@@ -7,8 +7,9 @@ import { placeTags } from "../../components/place-tags.js";
 import { offFold } from "../../components/off-fold.js";
 import { closedTop, hasAll } from "../../shared/search.js";
 import { colorVars, plural, clip, cap, ymd, fromYmd, startOfDay, dayDiff, dayLabel, rruleLabel, failedMsg } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { personColor } from "../family/calendar-owners.js";
-import { icon, KIND_UI, KIND_PLURAL, initial, ringOf, SAMPLES } from "./labels.js";
+import { KIND_UI, KIND_PLURAL, initial, ringOf, SAMPLES } from "./labels.js";
 
 const CAT_GROUP = "cronologia-rotinas-agrupar"; // Mais › Rotinas › Agrupar por (o aparelho lembra)
 const CAT_GROUP_CLOSED = "cronologia-rotinas-agrupar-fechado";

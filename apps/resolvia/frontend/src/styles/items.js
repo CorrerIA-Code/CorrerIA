@@ -15,43 +15,11 @@ export const itemsStyles = css`
   .items > .item:first-child {
     border-top: 0;
   }
-  .item.dragging {
-    z-index: 2;
-    background: var(--rv-surface);
-    border-radius: 14px;
-    box-shadow: var(--rv-shadow), 0 0 0 10px var(--rv-surface);
-    border-top-color: transparent;
-    transition: none !important;
-  }
-  .check {
-    width: 24px;
-    height: 24px;
-    margin-top: -1px;
-    border-radius: 9px;
-    border: 2.2px solid var(--rv-line-strong);
-    display: grid;
-    place-items: center;
-    flex: none;
-    color: transparent;
-    position: relative;
-    transition: background 0.18s, border-color 0.18s, transform 0.12s;
-  }
   .check::after {
     /* bigger touch target: 44 px (the inset counts from inside the border) */
     content: "";
     position: absolute;
     inset: -12.2px;
-  }
-  .check .i {
-    width: 16px;
-    height: 16px;
-    stroke-width: 3.2;
-  }
-  .check.on {
-    background: var(--c, var(--rv-accent));
-    border-color: var(--c, var(--rv-accent));
-    color: var(--rv-on-accent);
-    animation: rv-pop 0.32s cubic-bezier(0.2, 1.8, 0.4, 1);
   }
   /* Selecionar (a marca e a barra: search.js): a linha marcada tem o fundo suave, de cantos redondos, 10 px além do texto;
      nas duas colunas do computador, ele para antes da linha em pé (--sel-e e --sel-d) */
@@ -188,10 +156,6 @@ export const itemsStyles = css`
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .lnk .i {
-    width: 14px;
-    height: 14px;
-  }
   .item.done .lnk {
     color: var(--rv-muted);
     background: var(--rv-surface-2);
@@ -242,33 +206,6 @@ export const itemsStyles = css`
     letter-spacing: 2px;
     margin-bottom: 16px;
     animation: rv-stamp2 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-  }
-  /* the box of the home (like the InventarIA): typing opens Buscar */
-  .home-search {
-    margin: 0 0 16px;
-  }
-  kbd {
-    flex: none;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1;
-    color: var(--rv-muted);
-    border: 1px solid var(--rv-line-strong);
-    border-bottom-width: 2px;
-    border-radius: 5px;
-    padding: 3px 6px;
-    background: var(--rv-surface);
-  }
-  .home-search kbd {
-    margin-right: 10px;
-  }
-  .side-link kbd {
-    margin-left: auto;
-  }
-  @media (pointer: coarse) {
-    kbd {
-      display: none;
-    }
   }
   /* Buscar › Incluir: buttons of the same width, two by row */
   /* 2.97.0 (PADROES.md, "O alto das listas"): o Filtros e o Agrupar por, uma linha cada, iguais nos apps: o ícone na cor do

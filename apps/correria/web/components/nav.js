@@ -2,7 +2,8 @@
 import { nBehind, nBehindB } from "../core/navigation.js";
 import { S, loadingList, lateral } from "../core/state.js";
 import { withSearch } from "../screens/add-menu.js";
-import { loadList, when } from "../screens/conversations.js";
+import { moreButton } from "../screens/chat-pages.js";
+import { howManyTalks, loadList, when } from "../screens/conversations.js";
 import { iaOn, roundsOn } from "../screens/rounds-ask.js";
 import { noAccent } from "../screens/rounds.js";
 import { draw, html, keyedRow, keyedRows, nothing, chunks, renderInto } from "../shared/lit.js";
@@ -46,10 +47,10 @@ export function listSide(inConversation) {
   const items = keyedRows(L.map(x => { const on = x.aberta && inConversation; return keyedRow(x.id, html`<div class="side-conv${on ? ' on' : ''}"><button class="side-item" data-resultado data-a="conv-abrir" data-v="${x.id}" data-caminho="/conversa/${encodeURIComponent(x.id)}" aria-current=${on ? 'page' : nothing}>
           <span class="sl-l"><span class="sl-name">${x.titulo}</span>${newB(x.id)}</span>${x.trecho ? html`<i class="sl-excerpt">${x.trecho}</i>` : ''}<small>${when(x.atualizada)}</small></button>
           <button class="side-x" data-a="conv-apagar" data-v="${x.id}" tabindex="-1" aria-label="Apagar ${x.titulo}" title="Apagar">${ic('trash', 'ic-s')}</button></div>`); }));
-  if (found) return items;
-  const n = L.length;
-  return chunks([items, S.ladoTodas
-    ? html`<div class="side-confirm"><p>Apagar ${n === 1 ? 'a conversa' : `as ${n} conversas`}?</p>
+  const more = moreButton(!!found);
+  if (found) return chunks([items, more]);
+  return chunks([items, more, S.ladoTodas
+    ? html`<div class="side-confirm"><p>Apagar ${howManyTalks()}?</p>
           <div class="side-confirm-bts"><button class="btn out" data-a="lado-todas-nao">${ic('x', 'ic-s')}Cancelar</button>
           <button class="btn risk" data-a="conv-apagar-todas">${ic('trash', 'ic-s')}Apagar</button></div></div>`
     : html`<button class="side-all" data-a="conv-todas-lado">${ic('trash', 'ic-s')}<span>Apagar todas</span></button>`]);

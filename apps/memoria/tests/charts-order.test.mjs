@@ -7,7 +7,8 @@ import os from "node:os";
 import path from "node:path";
 import { render, fire } from "./_lit.mjs"; // antes do lit: o _lit.mjs põe o HTMLElement de mentira
 import { html } from "../frontend/vendor/lit-all.min.js";
-import { CHART_CARDS, chartsSortOrder, renderChartsOrder, renderMemoryCharts, dragCard, chartsStyles } from "../frontend/src/screens/charts.js";
+import { CHART_CARDS, chartsSortOrder, renderChartsOrder, renderMemoryCharts, chartsStyles } from "../frontend/src/screens/charts.js";
+import { dragCard } from "../frontend/src/shared/card-order.js";
 import { Store, normalize, listIdList } from "../rootfs/app/data/store.js";
 import { ICONS } from "../frontend/src/helpers/icons.js";
 import { moveCard } from "../frontend/src/shared/card-order.js";
@@ -145,7 +146,7 @@ describe("1.110.2 Gráficos › Ordem dos cartões (o botão no fim da aba, a ja
     assert.deepEqual(h.saved.at(-1), { app: { charts_order: null } });
   });
   it("o estilo do botão, da lista e do arrastar (os nomes do ResolvIA e do CronologIA); saiu de Configurações › Opções", () => {
-    const css = chartsStyles.cssText.replace(/\s+/g, " ");
+    const css = `${fs.readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8")}${chartsStyles.cssText}`.replace(/\s+/g, " ");
     assert.match(css, /\.now-order \{[^}]*min-height: 50px;/);
     assert.doesNotMatch(css, /now-reset/, "1.129.1: o Voltar à ordem de sempre é um botão do pé, como o Salvar");
     assert.match(css, /\.now-cards \{ list-style: none;/);

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.264.14
+
+- **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.
+
 ## 1.264.13
 
 - **Vendidos**: ficam todos, com o valor, o dia e as fotos. Antes, na 501ª venda, a mais velha saía. Pela Conversa, a IA acha também uma venda antiga.

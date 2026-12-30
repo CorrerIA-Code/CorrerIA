@@ -4,8 +4,8 @@ import { reportCards } from "../../../rootfs/app/services/chart-data.js";
 import { downloadAtTop, partData, drawEmojis } from "../shared/report-screen.js";
 import { again, didNotCome } from "../shared/search.js";
 import { colorById, colorVars, local, hasSheet } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { noSentence } from "../api/api.js";
-import { icon } from "../core/keys.js";
 
 const REPORT_KEY = "memoria.relatorio";
 const REPORT_FOLD_KEY = "memoria.relatorio.filtros"; // o Filtros do Relatório, fechado ou aberto

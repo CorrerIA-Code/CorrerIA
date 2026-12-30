@@ -90,7 +90,7 @@ class AutoBackup(Base):
 
     def test_com_um_arquivo_que_nao_abre_nada(self):
         """Um backup de agora empurraria para fora um dos bons."""
-        S.record("recebida", "Ana", "bom dia")
+        S.store_conversation("5511999990000", "bom dia", "bom dia")
         spoil(S, "conversas.json")
         self.addCleanup(remove, S.CONVERSATIONS_FILE)
         self.addCleanup(S.DID_NOT_OPEN_LIST.clear)

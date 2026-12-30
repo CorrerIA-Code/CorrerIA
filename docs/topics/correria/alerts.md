@@ -40,7 +40,7 @@ Desligado de início. Avisa quando a pessoa chega e, na hora marcada, se ela ain
 - **Até que horas** e **Dias**: a chegada conta a partir de 4 horas antes, uma vez por dia.
 - **Descansar nos feriados e nas férias** (com o CronologIA).
 - O aviso do atraso diz onde a pessoa está, há quanto tempo o celular está sem notícia e a bateria. Celular sem bateria parece atraso.
-- Quem é acompanhado recebe um aviso quando a chegada é criada ou muda, e a lista aparece para todos. Só quem administra cria e muda. São até 20. A localização chega com alguns minutos de diferença.
+- Quem é acompanhado recebe um aviso quando a chegada é criada ou muda, e a lista aparece para todos. Só quem administra cria e muda. A localização chega com alguns minutos de diferença.
 
 ### Despertador de amanhã
 

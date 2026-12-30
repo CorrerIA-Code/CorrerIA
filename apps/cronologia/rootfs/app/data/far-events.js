@@ -1,5 +1,5 @@
 // A manutenção e a rotina que volta depois de feita são um evento só, sempre no dia da próxima vez. O app acompanha cada calendário de 200 dias
-// atrás a 800 à frente (services/home.js), e as de fora disso sumiam da lista: a de 3 em 3 anos, logo depois do Feito, e a que venceu há mais tempo
+// atrás a 800 à frente (services/calendar-index.js), e as de fora disso sumiam da lista: a de 3 em 3 anos, logo depois do Feito, e a que venceu há mais tempo
 // (e os anexos delas saíam 30 dias depois). Aqui ficam anotados os dias delas (store.data.longe: {calendário: {dias, varrido}}), lidos um a um, e a
 // procura das que já estavam longe, uma vez só.
 import { ymdOf } from "../services/kinds.js";

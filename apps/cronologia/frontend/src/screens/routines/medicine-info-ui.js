@@ -1,8 +1,8 @@
 // Seção retraível Informações médicas na ficha do remédio e no cadastro/edição, usando a IA configurada.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
 import { hm, dateShort, rruleLabel, failedMsg } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { howMuch } from "../now/other-number.js";
 
 export const PERSON_PROFILE = [
@@ -20,8 +20,6 @@ export const PROFILE_LABEL = Object.fromEntries([...PERSON_PROFILE, ...PET_PROFI
 export const profileOpts = (pet) => (pet ? PET_PROFILE : PERSON_PROFILE);
 export const medInfoKey = (name, who = "") => `${foldText(name).slice(0, 120)}|${foldText(who).slice(0, 40)}`;
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.info)}</svg>`;
 
 const FREQ_TEXT = { diario: "Todo dia", alternado: "Dia sim, dia não", semana: "Dias da semana", intervalo: "A cada alguns dias", uma: "Só uma vez" };
 

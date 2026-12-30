@@ -2,10 +2,11 @@
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { saysWho } from "../../../../rootfs/app/services/take-turns.js";
 import { colorById, colorVars, startOfDay, addDays } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { placeText } from "../routines/labels.js";
 import { memoKey } from "./memoria-card.js";
 import { calLabel } from "../family/calendar-owners.js";
-import { icon, KIND_IC, findsLeft, SEARCH_DAYS, searchPanel, whenPanel } from "./panel-rules.js";
+import { KIND_IC, findsLeft, SEARCH_DAYS, searchPanel, whenPanel } from "./panel-rules.js";
 
 export const PanelSearch = (Base) =>
   class extends Base {

@@ -4,16 +4,14 @@
 // back (repeats), what the CronologIA dated for today (without the ones already in a group of what is due). Shopping lists go apart (you resolve
 // them at the store). With Usar IA on, Sugerir com IA lets the AI pick the Comece por aqui instead, each with why (only when asked; kept until asked
 // again or Voltar ao automático). Ordem dos cartões (like the CronologIA): each person puts the cards in their order. Mixed into <resolvia-panel>.
-import { html, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing, repeat } from "../../vendor/lit-all.min.js";
 import { beginning } from "../shared/first-steps.js"; // o «Vamos começar» da casa nova
 import { F, has, plural, parseDue, dayDiff, dueInfo, why, countOf } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { interval } from "../../../rootfs/app/services/repeat-types.js";
 import { pickStart, startScore, strongestFirst } from "../../../rootfs/app/services/start-here.js";
 import { NowOrderBase } from "../shared/now-order.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 /** Com todos os cartões escondidos na Ordem dos cartões, a frase dos outros apps (no Relatório, a do reports/report.js). */
 export const noCards = () => html`<div class="panel"><div class="empty"><p>Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p></div></div>`;

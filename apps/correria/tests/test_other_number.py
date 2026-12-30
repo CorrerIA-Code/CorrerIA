@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 import unittest.mock as mock
 
 from tests import test_screen as T
+from tests.base import put_screen_chats, screen_chats
 from tests import test_screen_states as E
 
 S = T.S
@@ -57,12 +58,11 @@ class Another(E.Base):
         """Guardar as conversas por: o Outro (o último, com o lápis) abre o número embaixo; nenhuma conversa sai antes do Salvar,
         nem com um número que não vale; o guardado fora das prontas abre com ele marcado, e um das prontas o fecha."""
         stale = (datetime.now() - timedelta(days=20)).isoformat(timespec="seconds")
-        S._write_conversations({"tela": {"_": {"atual": "c-velha", "lista": [{"id": "c-velha", "titulo": "Velha", "criada": stale, "atualizada": stale,
-                                                                         "mensagens": [{"papel": "eu", "texto": "oi", "em": stale}]}]}}, "conversas": {}})
+        put_screen_chats("_", [{"id": "c-velha", "titulo": "Velha", "criada": stale, "atualizada": stale, "mensagens": [{"papel": "eu", "texto": "oi", "em": stale}]}], "c-velha")
         self.addCleanup(S.save_config, {"apagar_dias": 30})
 
         def how_it_is():
-            return S.load_config()["apagar_dias"], [x["id"] for x in (S.read_json(S.CONVERSATIONS_FILE)["tela"].get("_") or {}).get("lista", [])]
+            return S.load_config()["apagar_dias"], [x["id"] for x in screen_chats("_")["lista"]]
 
         card, field = "#conversas-velhas", "#time-apagar_dias"
         self.open_()

@@ -8,7 +8,6 @@
   .menu-list > li:not(.in-side) > .menu-row { border-top: 0; }
   .menu-list > li:not(.in-side) ~ li:not(.in-side) > .menu-row { border-top: 1px solid var(--line); }
 }
-.menu-row b { font-size: 17px; font-weight: 600; }
 .menu-row > .ic { color: var(--muted); flex: none; }
 /* Mais > Sobre: a mesma página dos outros apps da família, no jeito daqui (o cartão do alto, seções com o quadradinho, linhas com divisórias) */
 .about { max-width: 760px; }
@@ -35,8 +34,6 @@
 .news-v { margin: 0 0 8px; color: var(--muted); font: 500 14px/1.3 var(--font); }
 .news-l li::marker { color: var(--tag-text); }
 .about-news > .news-before { margin: 12px 0 0; }
-.news-old { padding-top: 8px; }
-.news-old > .news-l + .news-v { margin-top: 18px; }
 .about-apps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .ab-row { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 4px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
 .ab-row .mb { flex: 1; min-width: 0; display: grid; gap: 2px; }
@@ -55,7 +52,6 @@
 .panel > p.lead, .sec > p.lead { margin: 0 0 14px; color: var(--muted); font-size: 14px; max-width: 64ch; }
 /* dentro de uma seção, as linhas de opções não têm linha entre elas (o ícone de cada uma marca onde começa); as listas de dados
    (categorias, backups, versões, novidades) continuam com a linha fina entre as entradas, sem a do fim */
-.opts { list-style: none; margin: 0; padding: 0; }
 .opts > li { display: flex; align-items: center; gap: 16px; padding: 12px 4px; flex-wrap: wrap; }
 .opts.cats, .opts.bk-list, .opts.versions { border-top: 1px solid var(--line); }
 .opts.cats > li, .opts.bk-list > li, .opts.versions > li { border-bottom: 1px solid var(--line); }
@@ -66,7 +62,6 @@
 .opts .ot:has(> b > .ot-ic) > span { display: block; padding-left: 26px; }
 .field > label:has(> .ot-ic), .field > .lbl:has(> .ot-ic) { display: inline-flex; align-items: center; gap: 8px; }
 summary .ot-ic { margin-right: 2px; } /* os recolhidos também: a seta e o ícone antes do nome */
-.opts .ot { flex: 1; min-width: 220px; }
 .opts > li:has(> .oa > .switch) .ot { min-width: 0; } /* a chave fica à direita, mesmo no celular estreito */
 .opts .ot b { display: block; font-weight: 600; }
 .opts .ot > span { color: var(--muted); font-size: 14px; }

@@ -282,7 +282,7 @@ export class Swaps {
   /**
    * A ordem: o evento uid do calendário cal vira event (em para: noutro calendário). rid: só aquela vez da série, ou (proximos) ela e
    * as seguintes. raw: o evento como quem pediu o conhece. move: ele só muda de dia (o Feito, o Pular, o Amanhã, o Desfazer): as
-   * marcações ficam nos dias delas, e a cópia de uma tentativa de antes serve. fim: os passos do home.js, fecha. Devolve
+   * marcações ficam nos dias delas, e a cópia de uma tentativa de antes serve. fim: os passos do mark-done.js, fecha. Devolve
    * {entity_id, uid} do que ficou no lugar.
    */
   async trocar(o) {
@@ -333,7 +333,7 @@ export class Swaps {
     return { entity_id: t.para, uid: t.novo };
   }
 
-  /** Os passos do home.js (fecha) com as chaves de agora: a ordem pode ter esperado a vez. */
+  /** Os passos do mark-done.js (fecha) com as chaves de agora: a ordem pode ter esperado a vez. */
   fecha(steps) {
     this.home.fecha(JSON.parse(JSON.stringify(steps), (_, v) => (typeof v === "string" && v.includes("|") ? this.chave(v) : v)));
     this.store.seguir(this.mapa, (k) => this.chave(k));

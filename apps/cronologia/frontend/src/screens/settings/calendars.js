@@ -5,7 +5,7 @@ import { foldText } from "../../../../rootfs/app/services/kinds.js";
 import { offFold } from "../../components/off-fold.js";
 import { personColor } from "../family/calendar-owners.js";
 import { PALETTE, colorById, colorVars } from "../../helpers/util.js";
-import { icon } from "../../core/keys.js";
+import { icon } from "../../helpers/icon.js";
 
 export const CalendarsScreen = (Base) => class extends Base {
   // ---------- Agendas

@@ -2,11 +2,11 @@
 // one equipment, its name; more than one, a single tag, "Vários cômodos" or "Vários equipamentos" (which ones, opening the item); several
 // equipments, no rooms. All the rooms of the house: "Todos os cômodos". The tags are a grid of the same width: side by side and aligned, a long name
 // ends in "…" (the names in the title).
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
+import { makeIcon } from "../shared/icon.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["package"])}</svg>`;
+const icon = makeIcon(ICONS, "package");
 
 export const ALL_ROOMS = "Todos os cômodos";
 export const MANY_ROOMS = "Vários cômodos";

@@ -1,5 +1,13 @@
 # Mudanças
 
+## 2.211.3
+
+- **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.
+
+## 2.211.2
+
+- **Por dentro**: o arquivo das ferramentas do CorrerIA foi dividido por assunto. Nada muda no que elas fazem nem no que está guardado.
+
 ## 2.211.1
 
 - **Equipamentos do InventarIA**: numa casa com mais de 2.000 itens, todos aparecem. Precisa do InventarIA 1.264.13.

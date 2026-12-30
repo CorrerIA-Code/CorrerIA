@@ -2,7 +2,8 @@
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { eventsOfDay } from "../core/events.js";
 import { plural, cap, WEEKDAYS_SHORT, MONTHS, ymd, fromYmd, startOfDay, addDays, addMonths, sameDay, startOfWeek, dayName } from "../helpers/util.js";
-import { icon, SHORT_SIDE, local } from "../core/keys.js";
+import { icon } from "../helpers/icon.js";
+import { SHORT_SIDE, local } from "../core/keys.js";
 import { ShellBase } from "../shared/shell.js";
 import { sheetIc } from "../core/labels.js";
 

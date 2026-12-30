@@ -222,10 +222,6 @@ export const themeStyles = css`
     grid-template-columns: 1fr 1fr;
     margin: 2px 0 18px;
   }
-  .tile .i {
-    width: 21px;
-    height: 21px;
-  }
   .lc-title {
     font-size: 16px;
     font-weight: 600;
@@ -233,26 +229,9 @@ export const themeStyles = css`
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .bar {
-    height: 5px;
-    border-radius: 3px;
-    background: var(--rv-surface-2);
-    overflow: hidden;
-    margin-top: 4px;
-  }
   .tag .i {
     width: 13px;
     height: 13px;
-  }
-  .tag.late {
-    border-color: transparent;
-    background: var(--rv-late-soft);
-    color: var(--rv-late-ink, var(--rv-late));
-  }
-  .tag.today {
-    border-color: transparent;
-    background: var(--rv-today-soft);
-    color: var(--rv-today);
   }
   .field-hint .i {
     width: 17px;
@@ -276,16 +255,6 @@ export const themeStyles = css`
     width: 17px;
     height: 17px;
   }
-  .tag.list {
-    border-color: transparent;
-    background: var(--cs);
-    color: var(--ci);
-  }
-  .progress .bar {
-    flex: 1;
-    margin: 0;
-    height: 6px;
-  }
 
   .quick {
     position: sticky;
@@ -305,50 +274,10 @@ export const themeStyles = css`
     padding: 6px 6px 6px 16px;
     transition: border-color 0.15s;
   }
-  .item {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 13px 0;
-    border-top: 1px solid var(--rv-line);
-  }
-  .item.dragging {
-    z-index: 2;
-    background: var(--rv-surface);
-    border-radius: 14px;
-    box-shadow: var(--rv-shadow), 0 0 0 10px var(--rv-surface);
-    border-top-color: transparent;
-    transition: none !important;
-  }
-  .check {
-    width: 24px;
-    height: 24px;
-    margin-top: -1px;
-    border-radius: 9px;
-    border: 2.2px solid var(--rv-line-strong);
-    display: grid;
-    place-items: center;
-    flex: none;
-    color: transparent;
-    position: relative;
-    transition: background 0.18s, border-color 0.18s, transform 0.12s;
-  }
   .check .i {
     width: 16px;
     height: 16px;
     stroke-width: 3.2;
-  }
-  .check.on {
-    background: var(--c, var(--rv-accent));
-    border-color: var(--c, var(--rv-accent));
-    color: var(--rv-on-accent);
-    animation: rv-pop 0.32s cubic-bezier(0.2, 1.8, 0.4, 1);
-  }
-  /* the rooms and the equipments of a maintenance or a task, like the ResolvIA */
-  .tag.room {
-    background: color-mix(in srgb, var(--rv-muted) 14%, transparent);
-    color: var(--rv-text-2);
   }
   /* a grid of tags of the same width: side by side and aligned; a long name ends in "…" (7em, so two still fit beside the pencil of Mais › Rotinas
      on a phone) */
@@ -382,17 +311,6 @@ export const themeStyles = css`
     margin: 0;
     background: none;
     animation: none;
-  }
-  .pick .i {
-    width: 17px;
-    height: 17px;
-  }
-  .pick.list .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--c);
-    flex: none;
   }
   /* A lista de outra pessoa (Nova tarefa) leva o ícone dela no lugar do pontinho, na cor da lista */
   .pick.list .i.dot-ic {
@@ -460,14 +378,6 @@ export const themeStyles = css`
   .panel > .overline + .row,
   .panel > .row:first-child {
     border-top: 0;
-  }
-  .row .hint {
-    font-size: 14px;
-    color: var(--rv-muted);
-    margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   /* No celular, o botão encolhe com a fileira (min-width: 0); sem isso, em 320 px o O placar fecha passava da borda do cartão, e o no-clipping.js não
      via o nome cortado (o botão crescia em vez de cortar). Só no celular; no computador, cada um com a largura do nome, que cabe (o A cada da

@@ -1,13 +1,11 @@
 // O dia da diarista: o cartão do Agora (por onde começar, o que falta comprar, a mensagem e a guia do eSocial) e as opções dele. As contas ficam no
 // servidor (services/cleaner.js).
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { DIA_MAX, WORD, prettyPhone, cleanPhone } from "../../../../rootfs/app/services/cleaner-rules.js";
 import { parseMoney } from "../../../../rootfs/app/services/kinds.js";
 import { fromYmd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const WEEK = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
 /** «vence amanhã», «venceu sexta, 18/12». */

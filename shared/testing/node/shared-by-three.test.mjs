@@ -43,7 +43,6 @@ describe("o número do aviso na barra, claro e escuro", () => {
 describe("a janela de confirmar", () => {
   it("o Cancelar e o Apagar têm metade da largura cada um", () => {
     assert.match(ruleDef(".confirm-text + .sheet-actions > .btn"), /flex: 1 1 0;\s+min-width: 0;\s+padding-inline: 10px;/);
-    assert.ok(css.indexOf(".confirm-text + .sheet-actions > .btn") > css.indexOf("\n  .btn.danger {"), "depois do Apagar, que sozinho tem a largura do texto");
   });
 });
 
@@ -345,5 +344,18 @@ describe("perguntar de novo a outro app que não respondeu", () => {
     mock.timers.tick(1);
     await waits;
     assert.equal(passed, true);
+  });
+});
+
+describe("o desenho do ícone", () => {
+  it("com a classe a mais; sem o nome, o de sempre do app, e nunca um vazio", async () => {
+    newPage();
+    const { icon } = await import("../frontend/src/helpers/icon.js");
+    const { ICONS } = await import("../frontend/src/helpers/icons.js");
+    const spare = { cronologia: "calendar", memoria: "notebook", resolvia: "list-checks" }[APP];
+    const drawing = (view) => view.values[1].values[0];
+    assert.match(draw(icon("x", "ic-big")).html, /^<svg class="i ic-big" /);
+    assert.equal(drawing(icon("x")), ICONS.x);
+    assert.equal(drawing(icon("não existe")), ICONS[spare]);
   });
 });

@@ -9,6 +9,7 @@ import { S, lateral, setLoadingList } from "../core/state.js";
 import { draw, html, keyedRow, keyedRows, nothing, renderInto } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { searchHome } from "./find-things.js";
+import { inList, moreButton, showList, watchEnds } from "./chat-pages.js";
 import { screenTop } from "./more.js";
 import { noAccent } from "./rounds.js";
 import { confirms } from "./settings-data.js";
@@ -21,6 +22,7 @@ export function when(iso) {
   const day = x => x.toDateString();
   return day(d) === day(today) ? `hoje às ${hm}` : day(d) === day(yesterday) ? `ontem às ${hm}` : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ` às ${hm}`;
 }
+export const howManyTalks = () => (n => n === 1 ? 'a conversa' : `as ${n} conversas`)(Math.max(S.ch.total || 0, S.ch.lista.length));
 function conversationList() {
   // Com algo escrito, as que o servidor achou no nome ou nas mensagens, com o trecho da mensagem
   const q = noAccent(searchTxt('conv')), found = q && S.convAchadas && S.convAchadas.q === q ? S.convAchadas.lista : null;
@@ -33,7 +35,7 @@ function conversationList() {
     : html`<ul class="conv-list" data-results>${keyedRows(L.map(x => keyedRow(x.id, html`<li class="conv${x.aberta ? ' is-open' : ''}"><button class="conv-open" data-a="conv-abrir" data-v="${x.id}" aria-current=${x.aberta ? 'true' : nothing}>
           <b><i>${x.titulo}</i>${newB(x.id)}</b>${x.trecho ? html`<i class="conv-excerpt">${x.trecho}</i>` : ''}<span>${when(x.atualizada)} · ${x.mensagens} ${x.mensagens === 1 ? 'mensagem' : 'mensagens'}${x.aberta ? ' · aberta' : ''}</span></button>
           <button class="bt-icon small risk" data-a="conv-apagar" data-v="${x.id}" tabindex="-1" aria-label="Apagar ${x.titulo}" title="Apagar">${ic('trash', 'ic-s')}</button></li>`)))}</ul>
-        ${found ? '' : S.confirma === 'conv-todas' ? confirms('conv-apagar-todas', `Apagar ${L.length === 1 ? 'a conversa' : `as ${L.length} conversas`}?`, 'trash', 'Apagar todas')
+        ${(m => m ? html`<div class="data-actions conv-all">${m}</div>` : '')(moreButton(!!found))}${found ? '' : S.confirma === 'conv-todas' ? confirms('conv-apagar-todas', `Apagar ${howManyTalks()}?`, 'trash', 'Apagar todas')
         : html`<div class="data-actions conv-all"><button class="btn risk" data-a="dados-pedir" data-v="conv-todas">${ic('trash', 'ic-s')}Apagar todas</button></div>`}`;
 }
 // O Procurar das conversas fica à vista com qualquer número delas, aqui e na barra lateral
@@ -49,6 +51,7 @@ export function renderConversations() {
   if (c) draw(conversationList(), c);
   const l = document.getElementById('side-body');  // A lista da barra lateral também
   if (l && lateral()) draw(listSide(!S.tela || S.tela === 'conversas'), l);
+  watchEnds();
 }
 let convTimer = 0;
 function searchConversations() {
@@ -56,11 +59,13 @@ function searchConversations() {
   const q = noAccent(searchTxt('conv'));
   if (!q) { S.convAchadas = null; renderConversations(); return; }
   convTimer = setTimeout(() => {
-    askFor('conversas?q=' + encodeURIComponent(q))
-      .then(r => { if (noAccent(searchTxt('conv')) === q) { S.convAchadas = { q, lista: r.conversas || [] }; renderConversations(); } })
-      .catch(err => toast(err.message));
+    searchAgain(0).catch(err => toast(err.message));
   }, 250);
   renderConversations();
+}
+export async function searchAgain(howMany) {
+  const q = noAccent(searchTxt('conv')), r = await askFor(`conversas?q=${encodeURIComponent(q)}${howMany ? '&quantas=' + howMany : ''}`);
+  if (noAccent(searchTxt('conv')) === q) { S.convAchadas = { q, lista: r.conversas || [], mais: !!r.mais }; renderConversations(); }
 }
 // O que se escreve num campo de busca rápida. Nas Configurações, o primeiro caractere (e o campo vazio de novo) troca a aba pelos cartões de todas:
 // a tela é desenhada de novo e o campo volta com o cursor onde estava
@@ -81,6 +86,6 @@ export function searchChanged(el) {
 export function loadList() {
   setLoadingList(true);
   const paint = () => { setLoadingList(false); if (S.tela === 'conversas' || lateral()) render(); };
-  return api.conversas().then(r => { S.ch.lista = r.conversas || []; came('conversas'); paint(); })
+  return api.conversas(S.ch.quantas ? inList() : {}).then(r => { showList(r); came('conversas'); paint(); })
     .catch(err => { S.ch.lista = S.ch.lista || []; WAS_MISSING.conversas = err; if (S.ch.lista.length) toast(err.message); paint(); });
 }

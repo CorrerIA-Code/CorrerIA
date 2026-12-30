@@ -427,12 +427,15 @@ class TestConversation(WithOpenAI, TD.Base):
         self.assertEqual(self.oa.bodies()[1]["input"][-1], {"role": "user", "content": D.NO_TEXT})
         self.assertEqual(self.oa.bodies()[0]["tools"], [{"type": "tool_search"}, P.CHATGPT_WEB_SEARCH])
 
-    def test_os_grupos_de_ate_dez(self):
+    def test_os_grupos_do_tamanho_que_a_tabela_diz(self):
+        """A OpenAI recomenda menos de 10 ferramentas em cada grupo; o número vem da service-limits, e o novo vale na hora."""
         app = {"app": "gerencia", "nome": "GerencIA"}
         item_list = [{"id": f"gerencia_f{i:02}", "nome": f"f{i:02}", "titulo": f"Título {i}", "descricao": "x", "grava": False, "apaga": False, "app": app, "entrada": {"type": "object", "properties": {}}} for i in range(24)]
         t = D.chatgpt_tools(item_list)[0]
         groups = [x for x in t if x["type"] == "namespace"]
-        self.assertEqual([(g["name"], len(g["tools"])) for g in groups], [("gerencia", 10), ("gerencia_2", 10), ("gerencia_3", 3)])
+        self.assertEqual([(g["name"], len(g["tools"])) for g in groups], [("gerencia", 9), ("gerencia_2", 9), ("gerencia_3", 5)])
+        with mock.patch.object(D.tables, "service_limit", return_value=20):
+            self.assertEqual([len(g["tools"]) for g in D.chatgpt_tools(item_list)[0] if g["type"] == "namespace"], [20, 3])
         self.assertEqual(t, D.chatgpt_tools(list(reversed(item_list)))[0], "a mesma ordem sempre: o cache é pelo começo do pedido")
 
 

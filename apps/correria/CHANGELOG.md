@@ -1,5 +1,22 @@
 # Mudanças
 
+## 1.240.0
+
+- **As conversas ficam guardadas**: nenhuma conversa nem mensagem sai mais por causa do número. Antes, a 31ª conversa apagava a mais velha, e a mensagem 41 apagava a primeira, até para quem escolheu guardar **Sempre**. Agora só o prazo de **Configurações › Opções › Conversas** apaga. O que já tinha saído não volta.
+- **Conversa comprida**: ela abre no fim, e **Ver as anteriores**, no alto, traz as mensagens de antes. A lista abre com as mais recentes e mostra as outras quando você chega ao fim.
+- **Apagar todas**: o CorrerIA guarda antes uma cópia em **Dados › Versões anteriores**. O mesmo acontece quando você escolhe um prazo menor.
+- **Últimas mensagens**: um dia de muito uso pelo Claude não apaga mais as do WhatsApp e do Telegram. Cada lista tem o **Ver mais**, e elas ficam o tempo escolhido em **Conversas**.
+- **Encomendas**: a lista dos e-mails não perde mais a encomenda mais velha quando chega a 61ª.
+- **Medidores de energia, água e gás**: todos entram nas contas. Antes, só os 20 primeiros.
+- **Rondas**: o histórico guarda todas as rondas feitas, e o Relatório tem o **Ver mais**. O PDF diz quantas ficaram de fora.
+- **Quantos você quiser**: saiu o máximo de assuntos acompanhados, páginas vigiadas, encomendas pelo código, rádios favoritas, rondas e perguntas de cada uma, agendas, remetentes de e-mail, chegadas, MCPs, caixas de som e pessoas que recebem um aviso.
+- **Nota fiscal com mais de 120 linhas**: entra inteira no InventarIA. Se ele recusar no meio, o erro diz quantas entraram.
+- **Backup grande**: o backup guardado na pasta share volta de qualquer tamanho. Um arquivo escolhido no **Importar** continua com o máximo de 30 MB, e o erro diz o que fazer com um maior.
+
+## 1.239.5
+
+- **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.
+
 ## 1.239.4
 
 - Os **Gráficos** não se atualizam mais sozinhos. Os números são lidos quando a tela abre; para atualizar, toque de novo no ícone ou recarregue a página.

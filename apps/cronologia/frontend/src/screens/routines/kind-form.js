@@ -15,10 +15,9 @@ import {
   colorVars, nearestColor, colorById, plural, numberOnly, cap, ymd, hm, fromYmd, startOfDay, addDays, dayDiff, isoLocal, dayLabel, dateShort,
   openedInTurn, seriesDay, inShortMonth, failedMsg, WEEKDAYS, WEEKDAYS_SHORT,
 } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { onCal, calOptions, calColor, personColor } from "../family/calendar-owners.js";
-import {
-  icon, KIND_UI, initial, eachCorrect, unitFreq, ruleDays, fromRepeat, EACH_ACCOUNT, EVERY_MAX, WARN_READY, WARN_MAX, rruleToForm,
-} from "./labels.js";
+import { KIND_UI, initial, eachCorrect, unitFreq, ruleDays, fromRepeat, EACH_ACCOUNT, EVERY_MAX, WARN_READY, WARN_MAX, rruleToForm } from "./labels.js";
 
 const WD_LETTER = ["D", "S", "T", "Q", "Q", "S", "S"];
 // O ícone de cada frequência e de cada duração

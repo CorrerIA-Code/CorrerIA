@@ -2,12 +2,10 @@
 // e muda, e entra sempre. O servidor confere cada pedido (shared/access.js). Arquivo igual nos apps em Lit. Quem usa oferece
 // _accessCall(corpo) -> {administra, todos, logins: [{id, nome, admin, pode}]} (o requestAccess; sem corpo, só lê), e tem o _administra, o _secHead e
 // o _showToast.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { didNotCome } from "./search.js";
-import { ICONS } from "../helpers/icons.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 export const ACCESS_RELOAD_MS = 30000;
 

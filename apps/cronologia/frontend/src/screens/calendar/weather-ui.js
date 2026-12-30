@@ -1,15 +1,13 @@
 // O tempo na agenda: a chuva e a temperatura na hora de cada compromisso (a linha, o cartão do Agora e a ficha), a faixa do aviso de tempestade e do
 // alerta da Defesa Civil no alto do Agora e o cartão Tempo das Integrações. A conta é a do servidor (helpers/event-weather.js).
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { when } from "../../../../rootfs/app/services/measure-rules.js";
 import { REGIONS, noticeLink, noticeName, whenNotice, stateCodeOf } from "../../../../rootfs/app/integrations/inmet.js";
 import { viaInternet, eventTime, timeText } from "../../../../rootfs/app/helpers/event-weather.js";
 import { WEATHER_IC } from "../now/panel-cards.js";
 import { ymd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 export const WeatherMixin = (Base) =>
   class extends Base {

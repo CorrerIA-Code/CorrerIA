@@ -2,7 +2,8 @@
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { closedTop } from "../shared/search.js";
 import { colorVars, plural, groupLists } from "../helpers/util.js";
-import { icon, store } from "../core/keys.js";
+import { icon } from "../helpers/icon.js";
+import { store } from "../core/keys.js";
 
 // Minhas listas › Agrupar por (quem, dispositivo ou nenhum), o bloco fechado e os grupos fechados, no aparelho
 const LISTS_GROUP_KEY = "resolvia-listas-agrupar";

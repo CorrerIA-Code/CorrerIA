@@ -1,15 +1,13 @@
 // Os documentos que vencem: a lista de cada pessoa e pet (Mais › Família), a janela de um documento (a validade e, se quiser, a foto, nos Anexos), o
 // cartão do Agora, a linha vermelha do cartão das Férias e as opções. As contas ficam em services/document-rules.js; o que se guarda, em
 // people[nome].docs (nunca o número).
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { withName, ofTrip, inOrder, MAX_DOCS, docName, newIdFor, pendingItems, docsSummary, situation, KINDS, kindsOf } from "../../../../rootfs/app/services/document-rules.js";
 import { personColor } from "./calendar-owners.js";
 import { datePickField } from "../../components/date-picker.js";
 import { failedMsg } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const initial = (n) => (n || "?").trim().charAt(0).toUpperCase();
 const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 

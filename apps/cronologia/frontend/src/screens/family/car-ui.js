@@ -1,14 +1,12 @@
 // O carro pelos quilômetros: os carros em Mais › Família, a janela de cada um (anotar o painel, as manutenções e as leituras), o Quilômetros da
 // manutenção, a pergunta do Feito e a do Agora. As contas ficam em services/car-rules.js.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { findCar, EVERY_KM_MAX, EVERY_KM_MIN, withReading, KM_EVERY, kmOnDay, kmText, readKm, MAX_CARS, MONTH_MAX, PER_MONTH, nextTime } from "../../../../rootfs/app/services/car-rules.js";
 import { addEvery, thousands } from "../../../../rootfs/app/services/kinds.js";
 import { datePickField } from "../../components/date-picker.js";
 import { dateShort, fromYmd, failedMsg, ymd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const yes = (x) => (x ? "true" : "false");
 const READINGS = 6; // na janela do carro, de início
 

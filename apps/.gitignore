@@ -173,6 +173,7 @@
 /cronologia/frontend/src/shared/ha-theme.js
 /cronologia/frontend/src/shared/how-to.js
 /cronologia/frontend/src/shared/icon-set.js
+/cronologia/frontend/src/shared/icon.js
 /cronologia/frontend/src/shared/icons.js
 /cronologia/frontend/src/shared/keyboard-keys.js
 /cronologia/frontend/src/shared/look.js
@@ -196,6 +197,7 @@
 /cronologia/frontend/src/shared/styles/calendar-notes.js
 /cronologia/frontend/src/shared/styles/camera-voice.js
 /cronologia/frontend/src/shared/styles/cards.js
+/cronologia/frontend/src/shared/styles/parts.js
 /cronologia/frontend/src/shared/styles/sheets.js
 /cronologia/frontend/src/shared/styles/shell.js
 /cronologia/frontend/src/shared/styles/tasks-calendar.js
@@ -331,6 +333,7 @@
 /economia/app/shared/browser_agent.py
 /economia/app/shared/card_order.py
 /economia/app/shared/central_ai.py
+/economia/app/shared/chart_svg.py
 /economia/app/shared/database.py
 /economia/app/shared/dates.py
 /economia/app/shared/google_limits.py
@@ -450,6 +453,7 @@
 /gerencia/app/shared/browser_agent.py
 /gerencia/app/shared/card_order.py
 /gerencia/app/shared/central_ai.py
+/gerencia/app/shared/chart_svg.py
 /gerencia/app/shared/database.py
 /gerencia/app/shared/dates.py
 /gerencia/app/shared/house_numbers.py
@@ -711,6 +715,7 @@
 /memoria/frontend/src/shared/frame-height.js
 /memoria/frontend/src/shared/ha-theme.js
 /memoria/frontend/src/shared/icon-set.js
+/memoria/frontend/src/shared/icon.js
 /memoria/frontend/src/shared/icons.js
 /memoria/frontend/src/shared/keyboard-keys.js
 /memoria/frontend/src/shared/look.js
@@ -734,6 +739,7 @@
 /memoria/frontend/src/shared/styles/calendar-notes.js
 /memoria/frontend/src/shared/styles/camera-voice.js
 /memoria/frontend/src/shared/styles/cards.js
+/memoria/frontend/src/shared/styles/parts.js
 /memoria/frontend/src/shared/styles/sheets.js
 /memoria/frontend/src/shared/styles/shell.js
 /memoria/frontend/src/shared/styles/tasks-notes.js
@@ -987,6 +993,7 @@
 /resolvia/frontend/src/shared/ha-theme.js
 /resolvia/frontend/src/shared/how-to.js
 /resolvia/frontend/src/shared/icon-set.js
+/resolvia/frontend/src/shared/icon.js
 /resolvia/frontend/src/shared/icons.js
 /resolvia/frontend/src/shared/keyboard-keys.js
 /resolvia/frontend/src/shared/look.js
@@ -1011,6 +1018,7 @@
 /resolvia/frontend/src/shared/styles/base.js
 /resolvia/frontend/src/shared/styles/camera-voice.js
 /resolvia/frontend/src/shared/styles/cards.js
+/resolvia/frontend/src/shared/styles/parts.js
 /resolvia/frontend/src/shared/styles/sheets.js
 /resolvia/frontend/src/shared/styles/shell.js
 /resolvia/frontend/src/shared/styles/tasks-calendar.js

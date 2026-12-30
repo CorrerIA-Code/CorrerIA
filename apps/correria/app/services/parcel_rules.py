@@ -17,7 +17,6 @@ TITLE = "Encomendas"
 BEHIND = 15  # dias de e-mails de antes, ao escolher uma loja: o que já está a caminho também aparece
 STORES = 30  # dias: a que chegou, e a que ficou sem notícia
 ON_ITS_OWN = 3  # dias: a loja diz que entregou, e ninguém tocou em Chegou
-MAX = 60
 ON_SCREEN = 60  # letras do nome do produto
 STATUSES = ("comprada", "a_caminho", "retirar", "falhou", "saiu", "entregue", "cancelada")
 ORDER = {"comprada": 0, "a_caminho": 1, "retirar": 2, "falhou": 2, "saiu": 2, "entregue": 3, "cancelada": 3}
@@ -163,7 +162,6 @@ def do_merge(item_list, new_one, now):
         e = {"id": new_one["id"], "de": new_one["de"], "site": new_one["site"], "produto": "", "numero": "", "data": "", "ate": "", "hora": "", "situacao": "comprada",
              "saiu": "", "entregue": "", "chegou": "", "tirada": False, "avisou": "", "desde": new_one["dia"]}
         item_list.append(e)
-        del item_list[:-MAX]
     e.update(**({"rastreio": new_one["rastreio"]} if new_one.get("rastreio") else {}))
     if new_one["dia"] < e.get("dia", ""):  # um de antes, lido depois: só completa o que falta
         for k in ("produto", "numero"):

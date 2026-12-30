@@ -1,6 +1,6 @@
 /* Os toques que trocam de tela, os da Conversa, do Relatório e do Uso da IA. */
 import { sendConversation, replaced } from "../api/chat.js";
-import { action, api } from "../api/server.js";
+import { action, api, load } from "../api/server.js";
 import { openCamera, camPhoto, camReady, closeCamera } from "../components/camera.js";
 import { $, stored, stash } from "../components/icons.js";
 import { READ, came } from "../components/news-badge.js";
@@ -14,6 +14,7 @@ import { REL_CLOSED, loadReport, relClosed, replaceHist } from "../screens/repor
 import { openRounds, readRoundsChoice, toConversation, roundStep } from "../screens/rounds-ask.js";
 import { BRL_YEAR, brlYear } from "../screens/settings.js";
 import { currentYear, loadYear } from "../screens/year.js";
+import { earlierMessages, inList, moreConversations, showConversation, showList } from "../screens/chat-pages.js";
 import { keyboard } from "../shared/keep-focus.js";
 import { noSkip } from "../shared/keep-scroll.js";
 import { draw, nothing } from "../shared/lit.js";
@@ -142,24 +143,29 @@ export async function screensClick(a, el, ev) {
   } else if (a === 'ch-anexo-rm') {
     S.ch.anexos.splice(+el.dataset.i || 0, 1); render();
   } else if (a === 'ch-limpar') {
-    try { S.ch.msgs = (await api.post('conversa/limpar', {})).mensagens; replaced(); render(); toast('Conversa apagada'); } catch (err) { toast(err.message); }
+    try { showConversation(await api.post('conversa/limpar', {})); replaced(); render(); toast('Conversa apagada'); } catch (err) { toast(err.message); }
   } else if (a === 'conversas') {
-    S.ch.lista = undefined; openScreen('conversas'); loadList();
+    S.ch.lista = undefined; S.ch.quantas = 0; openScreen('conversas'); loadList();
   } else if (a === 'ch-nova' || a === 'conv-abrir') {
     stopSpeech();
     try {
-      const r = a === 'ch-nova' ? await api.post('conversa/nova', {}) : await api.post('conversa/abrir', { id: el.dataset.v }); S.ch.ronda = null; S.ch.rondas = null;
-      Object.assign(S.ch, { msgs: r.mensagens || [], conversa: r.conversa || null, lista: r.conversas, texto: a === 'ch-nova' ? '' : S.ch.texto, anexos: [], rapidas: false, menu: false });
+      const r = a === 'ch-nova' ? await api.post('conversa/nova', inList()) : await api.post('conversa/abrir', { id: el.dataset.v, ...inList() }); S.ch.ronda = null; S.ch.rondas = null;
+      showConversation(r); showList(r);
+      Object.assign(S.ch, { texto: a === 'ch-nova' ? '' : S.ch.texto, anexos: [], rapidas: false, menu: false });
       replaced();
       // Pela barra lateral, de outra tela, abre a Conversa. E pelo aviso de um e-mail, no celular, de qualquer tela
       if (S.tela === 'conversas') goBack(); else if (S.tela) openScreen(''); else render();
       // Só com teclado de verdade
       if (a === 'ch-nova' && !onCellphone()) setTimeout(() => { const t = $('#ch-txt'); if (t) t.focus(); }, 60);
     } catch (err) { toast(err.message); if (a === 'conv-abrir') loadList(); }
+  } else if (a === 'conv-mais') {
+    moreConversations();
+  } else if (a === 'ch-antes') {
+    earlierMessages();
   } else if (a === 'conv-apagar-todas') {
     try {
       const r = await api.post('conversa/apagar-todas', {}); S.ch.ronda = null; S.ch.rondas = null; S.confirma = ''; S.ladoTodas = false; S.ch.novas = {};
-      Object.assign(S.ch, { msgs: r.mensagens || [], conversa: null, lista: r.conversas || [] });
+      showConversation(r); showList(r);
       replaced();
       render(); toast('Conversas apagadas');
     } catch (err) { toast(err.message); }
@@ -195,6 +201,8 @@ export async function screensClick(a, el, ev) {
     R.cal = null;
     loadReport(true);
     const b = $('#rel-' + side); if (b) b.focus({ preventScroll: true });
+  } else if (a === 'rel-mais') {
+    S.rel.quantas = S.rel.dados.historico.length + 500; loadReport(true);
   } else if (a === 'rel-hist') {  // O Mostrar histórico do Relatório de rondas
     replaceHist();
   } else if (a === 'rondas-lado') {  // As Rondas da barra lateral, a escolha da ronda
@@ -203,8 +211,8 @@ export async function screensClick(a, el, ev) {
     try {
       // Apagar outra só mexe na lista: a aberta (com a ronda dela, ou esperando a resposta) fica como está
       const id = el.dataset.v, found = S.convAchadas && S.convAchadas.lista, opened = id === S.ch.conversa;
-      const put = (r, opens) => { S.ch.lista = r.conversas || []; if (opens) { Object.assign(S.ch, { msgs: r.mensagens || [], conversa: r.conversa || null }); replaced(); } };
-      const r = await api.post('conversa/apagar', { id });
+      const put = (r, opens) => { showList(r); if (opens) { showConversation(r); replaced(); } };
+      const r = await api.post('conversa/apagar', { id, ...inList() });
       delete S.ch.novas[id];
       if (opened) { S.ch.ronda = null; S.ch.rondas = null; }
       put(r, opened);
@@ -212,7 +220,7 @@ export async function screensClick(a, el, ev) {
       render();
       toast('Conversa apagada', { rotulo: 'Desfazer', fazer: async () => {
         try {
-          const v = await api.post('conversa/desfazer-apagar', { id });
+          const v = await api.post('conversa/desfazer-apagar', { id, ...inList() });
           put(v, v.conversa === id && !S.ch.enviando);
           if (S.convAchadas && found) S.convAchadas.lista = found;
           render();
@@ -238,7 +246,10 @@ export async function screensClick(a, el, ev) {
     stash(REL_CLOSED, relClosed() ? '0' : '1'); noSkip('.report-tools', render);
   } else if (a === 'uso-por-dobra') {  // o Agrupar por fecha e abre; o aparelho lembra
     stash('correria-uso-por-fechado', stored('correria-uso-por-fechado') === '1' ? '0' : '1'); noSkip('#uso .usage-grouping', render);
+  } else if (a === 'log-mais') {
+    S.mensagens = (S.mensagens || 30) + 90; load();
   } else if (a === 'limpar') {
+    S.mensagens = 0;
     await action('registro/limpar', { canal: el.dataset.v }, el.dataset.v === 'mcp' ? 'Mudanças apagadas' : 'Mensagens apagadas');
   }
 }

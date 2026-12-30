@@ -51,7 +51,7 @@ def on_screen():
     t = context.WATCHED
     now, stamp = t.now(), lambda s: datetime.fromtimestamp(s).isoformat(timespec="minutes") if s else ""
     return {"itens": [{"id": p["id"], "nome": p["nome"], "link": p["link"], "olhar": p["olhar"], "cada": p["cada"], "grupo": watch_rules.group(p, now), "frase": watch_rules.phrase(p, now),
-                       "conferida": stamp(p["lida"]), "parou": p["parou"], "mudancas": p["mudancas"][::-1]} for p in t.pages()], "maximo": watch_rules.MAX_PAGES}
+                       "conferida": stamp(p["lida"]), "parou": p["parou"], "mudancas": p["mudancas"][::-1]} for p in t.pages()]}
 
 
 def _test_notice(user_id):

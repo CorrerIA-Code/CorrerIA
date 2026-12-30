@@ -3,8 +3,9 @@ import { html, nothing, repeat, live } from "../../vendor/lit-all.min.js";
 import { label } from "../../../rootfs/app/services/repeat-types.js";
 import { themePicker, colorPicker } from "../shared/look.js";
 import { PALETTE, colorById, colorVars, plural, timeSlots, numberOnly, failedMsg } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { hasHA } from "../shared/basics.js";
-import { THEME_KEY, icon, store } from "../core/keys.js";
+import { THEME_KEY, store } from "../core/keys.js";
 
 // As linhas do Mais que são também uma linha da barra lateral; com ela à vista (o styles.js, 1000 px), ficam só lá
 const IN_SIDEBAR = ["/graficos", "/relatorio"];

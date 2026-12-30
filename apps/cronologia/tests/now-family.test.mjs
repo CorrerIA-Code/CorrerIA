@@ -2,7 +2,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { NOW_TOOL, lateFamilyRows } from "../rootfs/app/ai/now-tool.js";
-import { itemList } from "../rootfs/app/ai/tools.js";
+import { itemList } from "../rootfs/app/ai/definitions.js";
 import { CARD_IC } from "../frontend/src/screens/now/panel-cards.js";
 
 const TODAY = "2027-01-08";

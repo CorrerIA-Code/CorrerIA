@@ -10,7 +10,7 @@ from datetime import date
 
 from tests.base import INDICES
 from tests.screen_base import Screen, base, BANKS, TODAY
-from services import calc
+from services import account_spending, app_color, calc, month_dates
 from services import hourly_salary
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -52,18 +52,18 @@ class TestSameAsServer(Screen):
                  ("2026-02-13", "2026-02-18"), ("2029-12-31", "2031-01-02")]
         for a, b in pairs:
             with self.subTest(a=a, b=b):
-                self.assertEqual(self.js("T.businessDays(T.pData(a[0]), T.pData(a[1]))", [a, b]), calc.business_days(calc.parse_data(a), calc.parse_data(b)))
+                self.assertEqual(self.js("T.businessDays(T.pData(a[0]), T.pData(a[1]))", [a, b]), month_dates.business_days(calc.parse_data(a), calc.parse_data(b)))
 
     def test_dias_uteis_com_os_da_brasilapi(self):
         """O ano que veio da BrasilAPI vale inteiro nos dois lados (o 24/12 inventado sai, o Natal fica)."""
         f = {"2026-12-24": "Feriado inventado"}
         self.js("T.setHolidays({'2026': a})", f)
         self.addCleanup(self.js, "T.setHolidays(null)")
-        calc.HOLIDAYS = {2026: f}
-        self.addCleanup(setattr, calc, "HOLIDAYS", {})
+        month_dates.HOLIDAYS = {2026: f}
+        self.addCleanup(setattr, month_dates, "HOLIDAYS", {})
         for a, b, n in (("2026-12-23", "2026-12-28", 2), ("2026-11-01", "2026-11-30", 21), ("2026-12-30", "2027-01-04", 2)):
             with self.subTest(a=a, b=b):
-                self.assertEqual(calc.business_days(calc.parse_data(a), calc.parse_data(b)), n)
+                self.assertEqual(month_dates.business_days(calc.parse_data(a), calc.parse_data(b)), n)
                 self.assertEqual(self.js("T.businessDays(T.pData(a[0]), T.pData(a[1]))", [a, b]), n)
 
     def test_horas_do_mes(self):
@@ -186,7 +186,7 @@ class TestSameAsServer(Screen):
             self.use(d)
             for q in (["debito"], ["credito"], ["debito", "credito"]):
                 with self.subTest(aj=aj, q=q):
-                    py = calc.account_expense(d, "k-ana", q, TODAY)
+                    py = account_spending.account_expense(d, "k-ana", q, TODAY)
                     self.assertEqual(self.js("T.expenseInAccount('k-ana', a)", q), py)
                     if awaited and len(q) == 1:
                         self.assertEqual(py, awaited[q[0]])
@@ -303,16 +303,16 @@ class TestSameAsServer(Screen):
     def test_cor_do_dia(self):
         """A Cor do dia é a mesma na tela e no relatório do servidor, pela data daqui (não a de Greenwich)."""
         self.assertEqual(self.js("T.APP_COLORS.map(c => [c.nome, c.fill, c.ink])"), [list(c) for c in calc.APP_COLORS], "as mesmas cores")
-        self.assertEqual(self.js("T.APP_COLORS.filter(c => T.DAY_COLORS.includes(c.id)).map(c => [c.nome, c.fill, c.ink])"), [list(c) for c in calc.DAY_COLORS], "e as mesmas sem as neutras")
+        self.assertEqual(self.js("T.APP_COLORS.filter(c => T.DAY_COLORS.includes(c.id)).map(c => [c.nome, c.fill, c.ink])"), [list(c) for c in app_color.DAY_COLORS], "e as mesmas sem as neutras")
         for day in ("2026-11-02", "2026-11-03", "2026-11-10", "2026-11-11", "2027-02-28", "2028-02-29", "1970-01-01", "1969-12-31"):
             with self.subTest(dia=day):
                 d = date.fromisoformat(day)
-                self.assertEqual(self.js("T.numberOfDay(T.pData(a))", day), calc.day_number(d))
-                self.assertEqual(self.js("T.hexOfDay(T.pData(a))", day), calc.color_of_day(d))
+                self.assertEqual(self.js("T.numberOfDay(T.pData(a))", day), app_color.day_number(d))
+                self.assertEqual(self.js("T.hexOfDay(T.pData(a))", day), app_color.color_of_day(d))
         # 23:30 em São Paulo já é dia 3 em Greenwich: vale o dia 2 daqui; 00:10 do dia 3, a do dia 3
-        self.assertEqual(self.js("T.hexOfDay(new Date('2026-11-03T02:30:00Z'))"), calc.color_of_day(date(2026, 11, 2)))
-        self.assertEqual(self.js("T.hexOfDay(new Date('2026-11-03T03:10:00Z'))"), calc.color_of_day(date(2026, 11, 3)))
-        self.assertEqual(self.js("T.hexOfDay()"), calc.color_of_day(TODAY), "sem data: hoje")
+        self.assertEqual(self.js("T.hexOfDay(new Date('2026-11-03T02:30:00Z'))"), app_color.color_of_day(date(2026, 11, 2)))
+        self.assertEqual(self.js("T.hexOfDay(new Date('2026-11-03T03:10:00Z'))"), app_color.color_of_day(date(2026, 11, 3)))
+        self.assertEqual(self.js("T.hexOfDay()"), app_color.color_of_day(TODAY), "sem data: hoje")
 
 # ---------------------------------------------------------------------------------------------------------------
 class TestInvestments(Screen):
@@ -359,7 +359,7 @@ class TestInvestments(Screen):
         well = {"id": "c", "valor": 10000, "indexador": "deprecia", "taxa": 0, "data_valor": "2025-11-03", "tipo": "bens",
                "partes": [{"categoria": "moveis", "valor": 6000, "taxa": 10}, {"categoria": "imoveis", "valor": 4000, "taxa": 0}]}
         self.use(base(investimentos=[well]))
-        years = calc.business_days(date(2025, 11, 3), TODAY) / 252
+        years = month_dates.business_days(date(2025, 11, 3), TODAY) / 252
         parts = self.js("T.partsToday(a).map(p => [p.categoria, p.v, p.r])", well)
         self.assertEqual(parts[0][0], "moveis")
         self.assertAlmostEqual(parts[0][1], 6000 * 0.9 ** years, places=6)

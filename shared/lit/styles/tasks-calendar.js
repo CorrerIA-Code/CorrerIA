@@ -437,4 +437,112 @@ export const tasksCalendarStyles = css`
     .g-grid > .g-panel.folded { align-self: start; }
     .g-grid > .g-panel.g-full { grid-column: 1 / -1; }
   }
+  .bar {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--rv-surface-2);
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .tag.late {
+    border-color: transparent;
+    background: var(--rv-late-soft);
+    color: var(--rv-late-ink, var(--rv-late));
+  }
+  .progress .bar {
+    flex: 1;
+    margin: 0;
+    height: 6px;
+  }
+  /* the rooms and the equipments of a maintenance or a task, like the ResolvIA */
+  .tag.room {
+    background: color-mix(in srgb, var(--rv-muted) 14%, transparent);
+    color: var(--rv-text-2);
+  }
+  .pick .i {
+    width: 17px;
+    height: 17px;
+  }
+  .row .hint {
+    font-size: 14px;
+    color: var(--rv-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 21;
+    max-width: 640px;
+    margin: 0 auto;
+    max-height: 90%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--rv-surface);
+    border-radius: 28px 28px 0 0;
+    --footer-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); /* O de baixo da janela, o mesmo no pé preso */
+    padding: 10px 20px var(--footer-bottom);
+    scroll-padding-top: 76px;
+    scroll-padding-bottom: 96px; /* o pé preso */
+    box-shadow: var(--rv-shadow);
+    animation: rv-up 0.3s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+  .ai-box .i {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    color: var(--rv-warn, #b45309);
+  }
+  @media (min-width: 1000px) {
+    /* As janelas de adicionar e de editar com o dobro da largura (até 1280 px), 24 px de folga de cada lado */
+    .sheet.is-wide {
+      max-width: min(1280px, calc(100vw - var(--rv-side-w) - 48px));
+    }
+  }
+  /* the box of Agora: typing opens the search (Calendário › Lista) */
+  .home-search {
+    margin: 0 0 16px;
+  }
+  kbd {
+    flex: none;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--rv-muted);
+    border: 1px solid var(--rv-line-strong);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 3px 6px;
+    background: var(--rv-surface);
+  }
+  .home-search kbd {
+    margin-right: 10px;
+  }
+  .side-link kbd {
+    margin-left: auto;
+  }
+  @media (pointer: coarse) {
+    kbd {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
+    .btn, .panel, .chip, .tab { border: 1px solid ButtonBorder; }
+  }
+  .seg button {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  @media (min-width: 1000px) {
+    .fact-row .sec-ic .i {
+      width: 18px;
+      height: 18px;
+    }
+  }
 `;

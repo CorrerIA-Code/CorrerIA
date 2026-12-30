@@ -30,4 +30,4 @@ Pela Conversa, mande o link: «avisa quando o preço disto mudar», «me avisa q
 - **O site que só aparece num navegador** precisa do [Leitor de página](#leitor-de-página). Cada leitura dessas conta no limite por dia dele.
 - **O site que não deixa**: o CorrerIA respeita o `robots.txt`, não passa por verificação de robô e não entra em conta. A página que recusa diz isso na lista, e depois de 3 dias ele para de tentar. A que não abre, depois de 15. **Conferir agora** tenta outra vez.
 - **Uma IA conectada**, como o Claude, também pode pedir. A página entra em **Para conferir**, sem ser aberta. Veja se o link é o que você quer e toque em **Vigiar**.
-- São até 30 páginas. Da página fica guardado só o que serve para comparar. A lista vai no Exportar e no backup, e sai no **Começar do zero**.
+- Da página fica guardado só o que serve para comparar. A lista vai no Exportar e no backup, e sai no **Começar do zero**.

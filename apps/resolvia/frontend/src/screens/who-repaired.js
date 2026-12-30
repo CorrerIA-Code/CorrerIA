@@ -1,15 +1,13 @@
 // Quem consertou: ao concluir um Serviço externo, a janela pergunta quem fez, o telefone, o valor e a garantia do serviço. Quando o mesmo
 // equipamento quebra de novo, a tarefa mostra quem consertou da outra vez, com o WhatsApp a um toque. A tela é Mais › Consertos; o servidor é o
 // services/repairs.js. Mixed into <resolvia-panel>.
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { warrantyDays } from "../../../rootfs/app/services/consumer-law.js";
-import { ICONS } from "../helpers/icons.js";
 import { addDays, dayDiff, fold, fromYmd, failedMsg, number, plural, ymd } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
 import { loadInto } from "../core/load.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 const pad = (n) => String(n).padStart(2, "0");
 /** «26/03/2027», ou «26/03» quando é deste ano. */

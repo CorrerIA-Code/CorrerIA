@@ -3,7 +3,8 @@ import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
 import { periodLabel } from "../../../../rootfs/app/services/score.js";
 import { colorVars, plural, cap, ymd, hm, dayDiff, dateShort, WEEKDAYS } from "../../helpers/util.js";
-import { icon, initial, THIS, IN } from "./terms.js";
+import { icon } from "../../helpers/icon.js";
+import { initial, THIS, IN } from "./terms.js";
 
 export const ScoreHistory = (Base) =>
   class extends Base {

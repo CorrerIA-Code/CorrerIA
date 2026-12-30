@@ -1,14 +1,12 @@
 // Mais › Configurações › Dados: as cópias antigas de rotinas que ficaram no Google (data/old-copies.js, no servidor). O cartão só aparece quando há
 // alguma.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { plural, failedMsg } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 import { didNotCome, again } from "../../shared/search.js";
 import { calLabel } from "../family/calendar-owners.js";
 import { KIND_UI } from "../routines/labels.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 const calOf = (key) => key.split("|")[0];
 const br = (day) => day.split("-").reverse().join("/");
 

@@ -27,6 +27,7 @@ import { topicsScreen } from "../screens/followed-topics.js";
 import { watchedPagesScreen } from "../screens/watched-pages.js";
 import { yearScreen } from "../screens/year.js";
 import { ytDraw } from "../screens/youtube.js";
+import { watchEnds } from "../screens/chat-pages.js";
 import { focusOf, keyboard, returnFocus } from "../shared/keep-focus.js";
 import { draw, keyed } from "../shared/lit.js";
 import { markAllTabs } from "../shared/tab-edges.js";
@@ -123,4 +124,5 @@ export function render() {
   markAllTabs();
   closeCards($('#app'));
   mosaic();  // Os Gráficos no computador
+  watchEnds();
 }

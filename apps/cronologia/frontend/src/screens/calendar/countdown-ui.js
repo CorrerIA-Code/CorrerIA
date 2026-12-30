@@ -1,13 +1,11 @@
 // «Faltam 12 dias para a praia». O Contar os dias, na ficha de um compromisso, abre a janela das figuras; daí em diante, os dias que faltam aparecem
 // no Agora e na Tela cheia, até três contagens, e no dia o cartão faz festa. As contas e quem acompanha o compromisso: services/countdown.js.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { FIGURES, keyOf, missingText, figure, suggestsFigure } from "../../../../rootfs/app/services/countdown.js";
 import { betweenDays } from "../../../../rootfs/app/services/preparation-rules.js";
 import { addDays, clip, dayLabel, fromYmd, failedMsg, ymd } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 export const CountdownMixin = (Base) =>
   class extends Base {

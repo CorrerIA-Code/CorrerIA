@@ -5,7 +5,8 @@ import { fold, hasAll } from "../../shared/search.js";
 import { aboutPage } from "../../shared/about.js";
 import { menuRows, CONFIG_TABS, pathOf, moreTitle } from "../../core/routes.js";
 import { PALETTE, plural } from "../../helpers/util.js";
-import { THEME_KEY, icon, local } from "../../core/keys.js";
+import { icon } from "../../helpers/icon.js";
+import { THEME_KEY, local } from "../../core/keys.js";
 
 export const SettingsScreen = (Base) => class extends Base {
   _setTheme(theme) {

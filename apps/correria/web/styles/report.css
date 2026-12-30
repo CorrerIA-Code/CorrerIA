@@ -4,7 +4,6 @@
 /* O cartão do Filtros e, embaixo, o Baixar PDF: a largura toda no celular, 280 px à direita no computador */
 .report-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
 .report-tools > .upper-card { margin: 0; }
-@media (min-width: 1000px) { .report-tools > .btn { justify-self: end; width: 280px; } }
 .report-filter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 10px; align-items: end; container-type: inline-size; }
 .report-filter > .form-field { margin: 0; min-width: 0; }
 /* com lugar, os sete períodos em duas linhas cheias (quatro e três); o no-clipping.js põe numa só quando todos cabem */
@@ -28,7 +27,6 @@
 .report-dates .chip[aria-expanded="true"] { border-color: var(--accent); color: var(--text); }
 .tcal { grid-column: 1 / -1; padding: 8px 8px 10px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); }
 @container (min-width: 560px) { .tcal.de { grid-column: 1; } .tcal.ate { grid-column: 2; } }
-.tcal-h { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
 .tcal-t { flex: 1; min-width: 0; min-height: 40px; border-radius: 12px; font: 600 16px/1.2 var(--font); color: var(--text); }
 .tcal-w { padding: 4px 0; text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); }
 .tcal-d, .tcal-month { min-height: 40px; border-radius: 12px; font-size: 15px; color: var(--text); }
@@ -41,21 +39,8 @@
 /* Os números no cartão Resumo */
 #rel-resumo > .report-kpis { margin: 4px 0 0; }
 /* O cabeçalho dos relatórios dos apps */
-/* Ao filtrar, o relatório de antes fica à vista, apagado só se a resposta passa de 150 ms */
-#app > .reading { opacity: .55; transition: opacity .2s ease .15s; }
-@media (prefers-reduced-motion: reduce) { #app > .reading { transition: opacity 0s linear .15s; } }
 .report-header { display: flex; align-items: center; gap: 14px; background: var(--card-2); border-left: 6px solid var(--accent); padding: 16px 18px; }
-.report-app { margin: 0; font: 600 13.5px/1.2 var(--font); color: var(--text-2); }
-.report-app .sb-wm { font: 700 19px/1 var(--font-d); color: var(--text); letter-spacing: .01em; }
-.report-heading { margin: 4px 0; font: 700 34px/1.05 var(--font-d); }
-.report-meta { margin: 0; color: var(--text-2); font-size: 13.5px; }
 .report-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
-/* no fim, a marca CorrerIA Code como no Sobre */
-/* Os gráficos da casa no Relatório: o título do grupo, com o que eles são */
-.report-brand { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
-.report-bolt .ic { width: 19px; height: 19px; fill: currentColor; stroke-width: 1.4; }
-.report-brand .sb-wm { display: block; font: 700 20px/1 var(--font-d); color: var(--text); }
-.report-brand small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 @media (min-width: 640px) { .report-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .report-kpi { padding: 12px 14px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 4px 10px; }
 .report-kpi > b { grid-column: 1 / -1; margin-top: 4px; font: 700 26px/1.05 var(--font-d); font-variant-numeric: tabular-nums; }
@@ -74,13 +59,9 @@
 @media (max-width: 359px) { .report-kpi { padding: 12px 10px; grid-template-columns: 26px minmax(0, 1fr); column-gap: 8px; } .report-kpi.with-ring { grid-template-columns: 26px minmax(0, 1fr) auto; } .report-kpi-ic { width: 26px; height: 26px; } }
 .report-bars { display: grid; gap: 10px; margin-top: 8px; }
 .report-bar { display: grid; gap: 5px; }
-.report-bar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 15px; }
 .report-bar-top b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.report-bar-top span { flex: none; font-size: 13.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .report-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
 .report-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 2px; border-top: 1px solid var(--line); font-size: 15px; }
-.report-list li:first-child { border-top: 0; }
-.report-list li:last-child { padding-bottom: 0; }
 .report-list .report-m { display: grid; gap: 2px; min-width: 0; }
 .report-list .report-m b { font-weight: 600; }
 .report-list .report-m small { font-size: 13px; color: var(--text-2); }
@@ -90,26 +71,18 @@
 /* Padrões web modernos: a cor dos controles, os títulos sem quebra torta, o aviso que entra suave, os esqueletos e o alto contraste */
 html { accent-color: var(--accent, #FFB547); }
 p, .lead, .help { text-wrap: pretty; }
-:is(.badge, .cnt, .g-n) { text-box: trim-both cap alphabetic; }
 @supports (container-type: scroll-state) {
-  .tab-row-wrap { container-type: scroll-state; container-name: sticky-bar; }
   @container sticky-bar scroll-state(stuck: top) {
     .tab-row, .more-tab-row { box-shadow: 0 6px 18px color-mix(in srgb, #000 22%, transparent); }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .toast, #toast { transition: opacity 0.16s ease-out, translate 0.16s ease-out; }
-  @starting-style { .toast, #toast { opacity: 0; translate: 0 8px; } }
 }
-.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
-.skeleton[aria-busy="true"] .skel-bar { height: 14px; margin: 10px 0; }
-@keyframes skel-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (forced-colors: active) {
   .btn, .card, .chip, dialog { border: 1px solid ButtonBorder; }
   .tab.on, .chip.on, .btn.pri { border: 2px solid Highlight; }
-  .skeleton[aria-busy="true"] { --skeleton-tone: GrayText; --skeleton-highlight: GrayText; }
 }
-[data-offscreen="true"], [data-offscreen="true"] * { animation-play-state: paused !important; }
 
 /* ---------- o YouTube da Tela cheia, no lugar da Conversa (o que o painel diz: --lx, --ly, --lw, --lh), por cima do painel; com a
    Conversa aberta também, ele fica em cima (--yh) e ela embaixo. Ampliar: a tela toda, com o Voltar discreto */

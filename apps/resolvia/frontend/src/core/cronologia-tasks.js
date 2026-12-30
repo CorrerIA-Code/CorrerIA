@@ -4,12 +4,10 @@
 // pergunta se salva). Sem a tela da CronologIA, sem o cal e o ev (uma CronologIA de antes), ou sem o pronto em 10 s, a janela de só ver de sempre (o
 // _renderMirroredSheet). Quem usa tem o _mirrored, o _pts (o placar com a tela), o _openSheet, o _closeSheet, o _sheet, o _showToast e o
 // _openEdit(list, item, semCrono).
-import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { clip, visibleHeight } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.star || "")}</svg>`;
 
 /** O endereço do Editar de uma tarefa espelhada na CronologIA, ou "" sem como abrir. */
 export function chronoAddress(screen, m) {

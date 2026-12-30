@@ -241,9 +241,9 @@ class TheReading(Base):
         self.t.add(SHOP, look="preço")
         with self.assertRaisesRegex(ValueError, "já está na lista"):
             self.t.add(SHOP, look="preço")
-        self.swap(W, "MAX_PAGES", 1)
-        with self.assertRaisesRegex(ValueError, "São até 1 páginas"):
-            self.t.add(SHOP, look="estoque")
+        for n in range(35):
+            self.t.add(SHOP, look=f"palavra {n}")
+        self.assertEqual(len(self.t.pages()), 36, "quantas a pessoa quiser")
         self.t.change(False)
         with self.assertRaisesRegex(ValueError, "está desligado. Ligue em Mais"):
             self.t.add(SHOP)

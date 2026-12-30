@@ -45,7 +45,7 @@ class Base(unittest.TestCase):
     HDR = {"X-Remote-User-Id": "u-ana", "X-Remote-User-Display-Name": "Ana Exemplo"}
 
     def setUp(self):
-        for file in (S.CONFIG_FILE, S.CONVERSATIONS_FILE):
+        for file in (S.CONFIG_FILE, S.CONVERSATIONS_FILE, S.SCREEN_CHATS_FILE, S.LOG_FILE):
             remove(file)  # o servidor de um teste anterior ainda pode tê-lo aberto (WinError 32)
         delete_folder(S.SHARE_DIR)
         os.makedirs(S.SHARE_DIR)
@@ -398,7 +398,6 @@ class TestEditor(Base):
         # o que não vale
         for round_, error in (({"nome": "A", "etapas": [{"de": "casa.feita"}]}, "Dê um nome à ronda."),
                             ({"nome": "Vazia", "etapas": []}, "A ronda precisa de pelo menos uma etapa."),
-                            ({"nome": "Muitas", "etapas": [{"de": "casa.feita"}] * 31}, "Uma ronda tem até 30 etapas."),
                             ({"nome": "Duas", "etapas": [{"de": "casa.feita", "pergunta": "Fez? E guardou?"}]}, "Cada etapa é uma pergunta só, terminando com «?»."),
                             ({"nome": "Sem", "etapas": [{"de": "casa.feita", "pergunta": "Conte as tarefas."}]}, "Cada etapa é uma pergunta só, terminando com «?»."),
                             ({"nome": "Curta", "etapas": [{"de": "casa.feita", "pergunta": "Ok?"}]}, "Escreva a pergunta de cada etapa."),
@@ -416,8 +415,10 @@ class TestEditor(Base):
         self.assertEqual((ed["rondas"][0]["nome"], ed["rondas"][0]["mudada"], len(ed["rondas"][0]["etapas"]) > 5), ("Ronda da casa", False, True))
         st, ed = self.j("/api/rondas/editor", {"acao": "apagar", "id": my_own["id"]})
         self.assertEqual([r["id"] for r in ed["rondas"]], ["casa", "compras", "chegada", "mes", "patrimonio", "semana", "lazer", "dia", "noite", "financas", "anotacoes", "aparelhos", "viagem", "revisao"])
-        with mock.patch.object(rounds, "MAX_ROUNDS", 0):
-            self.assertEqual(self.j("/api/rondas/editor", {"acao": "salvar", "ronda": {"nome": "Mais uma", "etapas": [{"de": "casa.feita"}]}})[1]["erro"], "Já são 0 rondas suas. Apague alguma.")
+        for n in range(25):  # quantas rondas a pessoa quiser, com quantas perguntas quiser
+            st, ed = self.j("/api/rondas/editor", {"acao": "salvar", "ronda": {"nome": f"Mais uma {n}", "etapas": [{"de": "casa.feita", "pergunta": f"Pergunta {i}?"} for i in range(40)]}})
+            self.assertEqual(st, 200, ed)
+        self.assertEqual((sum(r["nome"].startswith("Mais uma") for r in ed["rondas"]), len(ed["rondas"][-1]["etapas"])), (25, 40))
 
     def test_modo_avancado_o_que_a_ia_le_e_a_etapa_livre(self):
         self.home()
@@ -1118,11 +1119,21 @@ class TestHistoryAndNotice(Base):
         e = self.j("/api/estado")[1]["rondas"]
         self.assertEqual((e["avisar_dias"], [(x["onde"], x["pessoa"]) for x in e["historico"]]), (30, [("Varanda", "Ana")]))
 
-    def test_so_as_ultimas_500_e_o_arquivo_com_defeito(self):
-        with mock.patch.object(S, "MAX_ROUNDS", 3):
-            for i in range(5):
-                S.note_round("casa", f"Cômodo {i}", None, 1)
-        self.assertEqual([x["onde"] for x in S.rounds_history()], ["Cômodo 2", "Cômodo 3", "Cômodo 4"])
+    def test_todas_as_rondas_feitas_ficam(self):
+        """Anos de rondas continuam guardadas, também as da ronda que o módulo não conhece agora; o Relatório traz as primeiras e diz quantas faltam."""
+        old = [{"ronda": "apagada" if i == 0 else "casa", "onde": "Sala", "em": f"2024-{1 + i // 60:02d}-01T10:00:00", "pessoa": "Ana", "perguntas": 1} for i in range(700)]
+        S.write_file(S.ROUNDS_FILE, json.dumps({"historico": old}))
+        S.note_round("casa", "Varanda", None, 1)
+        kept = S.read_json(S.ROUNDS_FILE)["historico"]
+        self.assertEqual((len(kept), kept[0]["ronda"], kept[-1]["onde"], len(S.rounds_history())), (701, "apagada", "Varanda", 700))
+        d = S.report_rounds_data(None, "tudo")
+        self.assertEqual((len(d["historico"]), d["historico_total"]), (120, 700))
+        self.assertEqual(len(S.report_rounds_data(None, "tudo", how_many=620)["historico"]), 620)
+        pdf = S.report.generate_pdf(d)
+        self.assertGreater(len(S.report.generate_pdf(dict(d, historico_total=120))), 0)
+        self.assertLess(len(S.report.generate_pdf(dict(d, historico_total=120))), len(pdf), "o PDF diz quantas ficaram de fora")
+
+    def test_o_arquivo_com_defeito(self):
         S.write_file(S.ROUNDS_FILE, json.dumps({"historico": [{"onde": "Sala", "em": "ontem", "ronda": "casa"}, "x", {"onde": "Sala"}]}))
         self.assertEqual(S.latest_rounds(), {}, "uma data que não é data não conta")
         S.write_file(S.ROUNDS_FILE, json.dumps({"historico": "x"}))

@@ -51,6 +51,7 @@ function reportQuery() {
   if (S.rel.periodo === 'outro') { q.set('de', S.rel.de); q.set('ate', S.rel.ate); }
   if (S.rel.ronda) q.set('ronda', S.rel.ronda);
   q.set('historico', relHist() ? '1' : '0');
+  if (relHist() && S.rel.quantas) q.set('quantas', S.rel.quantas);  // o Ver mais do Histórico, também no PDF
   const hex = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
   if (/^#[0-9a-f]{6}$/i.test(hex)) q.set('cor', hex);
   return q.toString();
@@ -95,7 +96,7 @@ export function cardsReport(e, d) {
     bars('comodos', 'door-open', 'Por cômodo', d.por_comodo),
     bars('pessoas', 'users', 'Por pessoa', d.por_pessoa.length > 1 ? d.por_pessoa : []),
     ...(S.casaG || []).map(g => card('casa:' + g.id, HOME_IC[g.id] || 'chart', g.titulo, true, () => homeCardG(g), { grafico: true })),
-    card('historico', 'history', 'Histórico', true, () => (d.historico.length ? html`<section class="card" id="rel-hist">${hdr('clock', `Histórico (${d.historico_total})`)}<ul class="report-list">${d.historico.map(h => html`<li><span class="report-m"><b>${h.nome}${h.onde ? ` · ${asText(h.onde)}` : ''}</b><small>${h.pessoa}${h.perguntas ? ` · ${h.perguntas} ${h.perguntas === 1 ? 'etapa' : 'etapas'}` : ''}</small></span><span class="report-r">${h.quando}</span></li>`)}</ul></section>` : html`<section class="card"><p class="empty-text">Nenhuma ronda concluída nesse período.</p></section>`), { off: !relHist(), nota: 'Só neste aparelho' }),
+    card('historico', 'history', 'Histórico', true, () => (d.historico.length ? html`<section class="card" id="rel-hist">${hdr('clock', `Histórico (${d.historico_total})`)}<ul class="report-list">${d.historico.map(h => html`<li><span class="report-m"><b>${h.nome}${h.onde ? ` · ${asText(h.onde)}` : ''}</b><small>${h.pessoa}${h.perguntas ? ` · ${h.perguntas} ${h.perguntas === 1 ? 'etapa' : 'etapas'}` : ''}</small></span><span class="report-r">${h.quando}</span></li>`)}</ul>${(n => n > 0 ? html`<div class="data-actions"><button class="btn out" data-a="rel-mais" tabindex="-1">${ic('chev', 'ic-s')}Ver mais (${n})</button></div>` : '')(d.historico_total - d.historico.length)}</section>` : html`<section class="card"><p class="empty-text">Nenhuma ronda concluída nesse período.</p></section>`), { off: !relHist(), nota: 'Só neste aparelho' }),
   ], G.ordem);
 }
 // Ao filtrar, cada bloco do relatório de antes (o cabeçalho, os cartões e a marca) fica apagado até o novo chegar; O ano da casa também

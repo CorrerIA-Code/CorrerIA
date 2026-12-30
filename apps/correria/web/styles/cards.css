@@ -1,27 +1,15 @@
 /* Os cartões e as linhas. */
-/* a ação principal em verde, as escolhas na cor do app */
-.btn.pri { background: var(--action, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
-/* o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
-button.btn.new-button { background: var(--new, #c83c0a); border-color: transparent; color: #fff; font-weight: 600; }
 /* O contorno na cor das linhas, o texto na cor do texto; só o .pri é cheio na cor do app. O que apaga, em vermelho */
-.btn.out { background: transparent; border: 1.5px solid var(--line-2); color: var(--text); }
 .btn.risk { background: transparent; border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
 .btn.small { padding: 8px 13px; font-size: 14px; min-height: 40px; }
 .btn.is-wide { width: 100%; margin-top: 14px; }
-.btn:active:not(:disabled) { transform: translateY(1px); }
 .btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; }
-.sw { position: relative; width: 50px; height: 30px; border-radius: 999px; flex: none; background: var(--line-2); transition: background .15s; }
-.sw.on { background: var(--accent); }
-.sw.on::after { transform: translateX(20px); }
 .line-sw { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-.line-sw > div { flex: 1; min-width: 0; }
 .line-sw b { display: block; font-size: 16px; font-weight: 600; }
-.line-sw span { color: var(--muted); font-size: 14px; }
 
 /* ---------- passos da Meta */
 .instructions { margin: 0 0 16px; padding-left: 22px; color: var(--text-2); font-size: 14px; }
 .instructions li { margin-bottom: 6px; }
-.instructions b { color: var(--text); font-weight: 600; }
 
 /* ---------- quem conversa */
 .person { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -98,8 +86,6 @@ button.btn.new-button { background: var(--new, #c83c0a); border-color: transpare
 .ss-opt .ss-seal { display: inline-block; margin-left: 4px; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--good) 14%, var(--ss-bg));
   color: color-mix(in srgb, var(--good) 60%, var(--ss-fg)); font: 600 12px/1.4 var(--font); white-space: nowrap; }
 .msg p small { color: var(--muted); font-size: 12px; }
-.bubble { margin-top: 12px; padding: 12px 14px; border-radius: 4px 16px 16px 16px; background: var(--bubble); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
-.bubble small { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; }
 
 /* ---------- últimas mensagens */
 .msgs { display: flex; flex-direction: column; }
@@ -114,24 +100,7 @@ button.btn.new-button { background: var(--new, #c83c0a); border-color: transpare
 .msg-t b { font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .msg-t time { color: var(--muted); font-size: 12px; flex: none; }
 .msg p { margin: 2px 0 0; color: var(--text-2); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.empty-text { color: var(--muted); font-size: 15px; margin: 4px 0; }
 .rot .btn.small { flex: none; }
 
-/* ---------- a linha do Sobre */
-.line { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 0; text-align: left; color: inherit; }
-.line .chev { color: var(--muted); }
-
-/* ---------- Sobre (o mesmo dos outros apps) */
-.sb-bolt { display: inline-grid; place-items: center; width: 58px; height: 58px; border-radius: 18px; transform: rotate(-8deg); background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 24px -12px var(--accent); }
-.sb-name { margin: 16px 0 4px; font: 700 34px/1.05 var(--font-d); }
-.sb-what { margin: 0; color: var(--muted); font: 600 13px/1.4 var(--font); letter-spacing: .14em; text-transform: uppercase; }
-@media (max-width: 360px) { .sb-what { font-size: 12px; letter-spacing: .06em; } }
-.sb-txt { margin: 0; font-size: 15px; line-height: 1.55; }
-.news-before { margin-top: 12px; }
-.sb-apps { list-style: none; margin: 0; padding: 0; }
-.sb-app { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 0; color: inherit; text-decoration: none; border-top: 1px solid var(--line); }
-.sb-apps > li:first-child > .sb-app { border-top: 0; }
-.sb-app .mb > span { color: var(--muted); font-size: 14px; line-height: 1.35; }
-.sb-ext { flex: none; width: 18px; height: 18px; color: var(--muted); }
 .sb-here { padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 600 12px/1.3 var(--font); }
 .sb-report, .sb-github { margin: 0 0 8px; text-decoration: none; }

@@ -1,13 +1,11 @@
 // «A noite»: quanto cada pessoa da casa dormiu (as contas estão no integrations/sleep.js). No Agora, um cartão com uma linha por pessoa; o toque
 // abre a ficha, com o que o aparelho mediu. Em Configurações › Integrações, o cartão Sono: a chave, desligada de início, e os sensores de cada
 // pessoa (sensors-ui.js). Só os números: nada de conselho. Mixed into <cronologia-app>.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { personColor } from "../family/calendar-owners.js";
 import { durationLabel } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.moon)}</svg>`;
 
 const lasts = (min) => durationLabel(min * 60000);
 const num = (n) => n.toLocaleString("pt-BR");

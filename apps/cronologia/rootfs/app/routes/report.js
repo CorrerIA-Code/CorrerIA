@@ -5,8 +5,8 @@ import { foldText } from "../services/kinds.js";
 import { rangeFromKey, cronologiaReportData, cronologiaReportPdf } from "../reports/report.js";
 import { reportCards } from "../reports/report-texts.js";
 import { keyOf } from "../services/measure-rules.js";
-import { SHEET_DAYS, beginnings, dosesOf, sheetPeople, sheetData, pdfSheet } from "../reports/doctor-sheet.js";
-import { repeatText } from "../ai/tools.js";
+import { MAX_SHEET_DAYS, SHEET_DAYS, beginnings, dosesOf, sheetPeople, sheetData, pdfSheet } from "../reports/doctor-sheet.js";
+import { repeatText } from "../ai/tool-values.js";
 import { download, log, sendJson } from "../shared/http.js";
 import { store, ha, say, calStates, files, historyLog, coded } from "../services/context.js";
 import { home } from "../services/wiring.js";
@@ -81,7 +81,8 @@ export async function handleReport(url, res, pdfMode) {
  */
 export async function handleSheet(url, res, pdf) {
   try {
-    const src = inTime(-SHEET_DAYS);
+    const days = Math.min(MAX_SHEET_DAYS, Math.round(Number(url.searchParams.get("dias"))) || 0);
+    const src = inTime(-Math.max(SHEET_DAYS, days));
     const cals = [...home.tracked.keys()].filter((id) => calStates.has(id));
     const readSet = await Promise.all(cals.map((id) => fetchEvents(id, src.toISOString(), inTime(400).toISOString()).then((evs) => dosesOf(id, evs), () => null)));
     // o que não respondeu só faz falta se tem remédio nele
@@ -93,11 +94,11 @@ export async function handleSheet(url, res, pdf) {
     if (!pdf) {
       const recipes = (items) => items.flatMap((c) => files.lista(c)).filter((a) => a.rotulo === "receita").sort((a, b) => b.em.localeCompare(a.em)).map(noPath);
       const peopleList = sheetPeople({ ocorrencias: instances, nomeDoCal: nameOfCal, medidas: measurements });
-      return sendJson(res, 200, { pessoas: peopleList.map((p) => ({ nome: p.nome, receitas: recipes(p.itens), remedios: beginnings({ ocorrencias: instances, nomeDoCal: nameOfCal, quem: p.nome, lido: +src }) })), fora: outside });
+      return sendJson(res, 200, { pessoas: peopleList.map((p) => ({ nome: p.nome, receitas: recipes(p.itens), remedios: beginnings({ ocorrencias: instances, nomeDoCal: nameOfCal, quem: p.nome, lido: +src }) })), fora: outside, marcas_desde: store.antigas.desde });
     }
     const q = url.searchParams;
     const who = String(q.get("quem") || "").slice(0, 60);
-    const sheet = sheetData({ ocorrencias: instances, checks: store.data.checks || {}, nomeDoCal: nameOfCal, quem: who, medidas: measurements[keyOf(measurements, who)] || [], dias: q.get("dias"), late: home.settings().atraso, lido: +src, repete: repeatText, fora: outside });
+    const sheet = sheetData({ ocorrencias: instances, checks: { ...store.antigas.marksFrom(+src), ...store.data.checks }, marcasDesde: store.antigas.desde, nomeDoCal: nameOfCal, quem: who, medidas: measurements[keyOf(measurements, who)] || [], dias: q.get("dias"), late: home.settings().atraso, lido: +src, repete: repeatText, fora: outside });
     if (!sheet.emUso.length && !sheet.parou.length && !sheet.medidas.length) return sendJson(res, 404, { error: "Nenhum remédio nem medida dessa pessoa no período." });
     download(res, pdfSheet(sheet, { accent: q.get("cor") || "" }), "application/pdf", `remedios-${foldText(sheet.quem).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "pessoa"}-${sheet.ate}.pdf`);
   } catch (err) {

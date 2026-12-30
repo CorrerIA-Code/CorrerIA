@@ -12,11 +12,6 @@ export const wideScreensStyles = css`
     width: 40px;
     height: 40px;
   }
-  /* a janela do Falar (o _passoFalar) até 440 px, no meio, também quando é um passo da janela larga de adicionar (lá, sem o .is-wide); no celular,
-     como antes */
-  .sheet.speak {
-    max-width: 440px;
-  }
   .heard .i {
     flex: none;
     width: 17px;
@@ -25,34 +20,9 @@ export const wideScreensStyles = css`
     color: var(--rv-accent-ink);
   }
 
-  /* Falar: the microphone at the top right of every screen */
-  .head-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 26px;
-  }
-  .head-row .eyebrow {
-    flex: 1;
-    min-width: 0;
-  }
-  .mic-top {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    margin: -6px -2px -6px 0;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--rv-accent-soft);
-    color: var(--rv-accent-ink);
-  }
   .mic-top .i {
     width: 22px;
     height: 22px;
-  }
-  .mic-top:active {
-    transform: scale(0.94);
   }
   /* ---------- Tela cheia: only the cards of Agora, for the tablet on the wall or the TV ---------- */
   :host([full]) .topbar,
@@ -221,34 +191,6 @@ export const wideScreensStyles = css`
     }
   }
 
-  /* the box of Agora: typing opens the search (Calendário › Lista) */
-  .home-search {
-    margin: 0 0 16px;
-  }
-  kbd {
-    flex: none;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1;
-    color: var(--rv-muted);
-    border: 1px solid var(--rv-line-strong);
-    border-bottom-width: 2px;
-    border-radius: 5px;
-    padding: 3px 6px;
-    background: var(--rv-surface);
-  }
-  .home-search kbd {
-    margin-right: 10px;
-  }
-  .side-link kbd {
-    margin-left: auto;
-  }
-  @media (pointer: coarse) {
-    kbd {
-      display: none;
-    }
-  }
-
   /* O contorno só com o teclado (o data-focus="teclado" que o keyboard-keys.js põe no host), na cor do app, 2 px, com os cantos do próprio elemento; nas
      linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela, nada (o campo de texto fica com a
      borda dele). */
@@ -312,9 +254,6 @@ export const wideScreensStyles = css`
       line-height: 1;
     }
   }
-  .btn.new-button.sm {
-    color: #fff;
-  }
 
   /* Embaixo do título, a linha de 6 px, com os cantos redondos, no cinza dos campos, na largura toda. Na Tela cheia, não. */
   .page:not(.full-page) > .brand-head::after {
@@ -350,9 +289,6 @@ export const wideScreensStyles = css`
     .reading { transition: opacity 0s linear 0.15s; }
   }
   @media (forced-colors: active) {
-    :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
-    .btn, .panel, .chip, .tab { border: 1px solid ButtonBorder; }
-    .tab.on, .chip.on, .btn.pri { border: 2px solid Highlight; }
     .skeleton[aria-busy="true"] :is(.skel-bar, .skel-kpi) { forced-color-adjust: none; }
   }
 `;

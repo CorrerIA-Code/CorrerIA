@@ -1,14 +1,12 @@
 // A Hora de sair: a escolha embaixo do Local na janela de um compromisso (fica nos dados do app, como o Avisar antes: services/leave-notice.js), o
 // lugar achado, a linha da ficha e o cartão das Integrações.
-import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
-import { ICONS } from "../../helpers/icons.js";
+import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { beforeOf, beforeMin, timeBefore } from "../../../../rootfs/app/services/notify-before.js";
 import { ARRIVE_MAX, ARRIVE_PRESETS, arriveText, cleanArrive, canLeave } from "../../../../rootfs/app/services/leave-time.js";
 import { otherButton, otherRow, band } from "../now/other-number.js";
 import { hm } from "../../helpers/util.js";
+import { icon } from "../../helpers/icon.js";
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const ofOther = (o) => cleanArrive(beforeMin(o));
 
 export const LeaveMixin = (Base) =>

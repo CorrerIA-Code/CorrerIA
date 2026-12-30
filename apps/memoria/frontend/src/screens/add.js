@@ -3,7 +3,7 @@ import { html, nothing } from "../../vendor/lit-all.min.js";
 import { nameOf } from "./pages.js";
 import { INTERNET_RECIPE } from "./recipe.js";
 import { ymd, newId } from "../helpers/util.js";
-import { icon } from "../core/keys.js";
+import { icon } from "../helpers/icon.js";
 import { SpeakBase } from "../shared/speak.js";
 
 export const AddScreen = (Base) => class extends SpeakBase(Base) {

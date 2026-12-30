@@ -4,16 +4,14 @@
 // (pure, tested); ChartsMixin draws it into <resolvia-panel>. A tap on a list opens it; on a room, an equipment or Serviço externo, Buscar with the
 // word; on a deadline, Prazos. And the ones of the history the server keeps (data/history.js, services/trends.js): the late ones over time,
 // created × done per week, the age of the pending ones, who did them and the repeated ones on time × late.
-import { html, svg, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, svg, nothing } from "../../vendor/lit-all.min.js";
 import { plural, colorVars, colorById, dueInfo, fold } from "../helpers/util.js";
+import { icon } from "../helpers/icon.js";
 import { again, didNotCome } from "../shared/search.js";
 import { noCards } from "./suggest.js";
 import { percents, subPlace, sumD7, signalPlaces, dueDateSignal, whoDoesSignal } from "../../../rootfs/app/services/chart-signal.js";
 import { moveCard } from "../shared/card-order.js";
 
-const icon = (name, cls = "") =>
-  html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 /** Rows shown before "+N"; it only folds when that hides two or more. */
 export const TOP = 6;

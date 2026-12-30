@@ -23,10 +23,6 @@ export const wideScreensStyles = css`
     .root:not(.window) .leave-backdrop {
       padding-left: calc(var(--rv-side-w) + 20px);
     }
-    /* As janelas de adicionar e de editar com o dobro da largura (até 1280 px), 24 px de folga de cada lado */
-    .sheet.is-wide {
-      max-width: min(1280px, calc(100vw - var(--rv-side-w) - 48px));
-    }
   }
   /*
    * Computador, like the InventarIA: wider, sections on the page instead of cards (a big title with
@@ -300,10 +296,6 @@ export const wideScreensStyles = css`
       width: 32px;
       height: 32px;
       border-radius: 9px;
-    }
-    .fact-row .sec-ic .i {
-      width: 18px;
-      height: 18px;
     }
     .fact-row .sec-ic.late {
       background: var(--rv-late-soft);

@@ -57,14 +57,6 @@ export const themeStyles = css`
     --wire: #8d9198;
     color-scheme: dark;
   }
-  /* O título pequeno, sem maiúsculas, com a medida do título de campo */
-  /* o campo logo depois do estado da IA (Falar e IA): 14 px abaixo do estado, 18 px entre um campo e outro */
-  .ai-state ~ .field {
-    margin: 18px 0 0;
-  }
-  .ai-state + .field {
-    margin: 14px 0 0;
-  }
   /* Modo de ver: os botões 8 px abaixo do título, e a frase 8 px abaixo deles */
   .seg.view-seg,
   .hint.view-hint {
@@ -72,25 +64,6 @@ export const themeStyles = css`
   }
   .hint.view-hint {
     white-space: normal;
-  }
-  .tile .i {
-    width: 21px;
-    height: 21px;
-  }
-  .tag .i {
-    width: 13px;
-    height: 13px;
-  }
-  .tag.today {
-    border-color: transparent;
-    background: var(--rv-today-soft);
-    color: var(--rv-today);
-  }
-  .field-hint .i {
-    width: 17px;
-    height: 17px;
-    margin-top: 1px;
-    color: var(--rv-accent-ink);
   }
   .field input.num {
     width: 84px;
@@ -104,15 +77,6 @@ export const themeStyles = css`
   }
   .field input.num:focus {
     border-color: var(--rv-accent);
-  }
-  .offline .i {
-    width: 17px;
-    height: 17px;
-  }
-  .tag.list {
-    border-color: transparent;
-    background: var(--cs);
-    color: var(--ci);
   }
 
   /* ---------- list detail ---------- */
@@ -179,67 +143,15 @@ export const themeStyles = css`
     margin-bottom: 6px;
   }
 
-  .quick {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    margin: 0 -18px 14px;
-    padding: 6px 18px 10px;
-    background: linear-gradient(var(--rv-bg) 78%, transparent);
-  }
-  .item {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 13px 0;
-    border-top: 1px solid var(--rv-line);
-  }
   .items > .item:not(.dragging):nth-child(n + 13),
   .shelf-list > .bl-line:nth-child(n + 13) {
     content-visibility: auto;
     contain-intrinsic-size: auto none auto 68px;
   }
-  .item.dragging {
-    z-index: 2;
-    background: var(--rv-surface);
-    border-radius: 14px;
-    box-shadow: var(--rv-shadow), 0 0 0 10px var(--rv-surface);
-    border-top-color: transparent;
-    transition: none !important;
-  }
-  .check {
-    width: 24px;
-    height: 24px;
-    margin-top: -1px;
-    border-radius: 9px;
-    border: 2.2px solid var(--rv-line-strong);
-    display: grid;
-    place-items: center;
-    flex: none;
-    color: transparent;
-    position: relative;
-    transition: background 0.18s, border-color 0.18s, transform 0.12s;
-  }
-  .check .i {
-    width: 16px;
-    height: 16px;
-    stroke-width: 3.2;
-  }
-  .check.on {
-    background: var(--c, var(--rv-accent));
-    border-color: var(--c, var(--rv-accent));
-    color: var(--rv-on-accent);
-    animation: rv-pop 0.32s cubic-bezier(0.2, 1.8, 0.4, 1);
-  }
   .lnk span {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .lnk .i {
-    width: 14px;
-    height: 14px;
   }
   .item.done .lnk {
     opacity: 0.6;
@@ -339,13 +251,6 @@ export const themeStyles = css`
     width: 16px;
     height: 16px;
   }
-  .pick.list .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--c);
-    flex: none;
-  }
   .panel > .overline + .row,
   .panel > .row:first-child,
   .panel > .bl-line:first-child > .row,
@@ -420,13 +325,6 @@ export const themeStyles = css`
     width: 18px;
     height: 18px;
     color: var(--rv-accent-ink);
-  }
-  .grouping-l > .arrow {
-    width: 18px;
-    height: 18px;
-    margin-left: auto;
-    color: var(--rv-muted);
-    transition: transform 0.2s;
   }
   .grouping-l > .grouping-val,
   .filters-label > .filters-val {

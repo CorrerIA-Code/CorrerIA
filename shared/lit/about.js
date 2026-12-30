@@ -1,7 +1,7 @@
 // Mais › Sobre: CorrerIA Code (who makes the apps), what is new in the version, the apps of the family with a line
 // each and the GitHub. The same page in each app of the family: only `app`, `version` and `novidades` change.
-import { html, css, unsafeSVG } from "../../vendor/lit-all.min.js";
-import { ICONS } from "../helpers/icons.js";
+import { html, css } from "../../vendor/lit-all.min.js";
+import { icon } from "../helpers/icon.js";
 
 export const GITHUB = "https://github.com/CorrerIA-Code";
 /** The page of each app, in the repository that has them all. */
@@ -25,8 +25,6 @@ export const problemUrl = (app, version) => {
   return `${GITHUB}/CorrerIA/issues/new?${new URLSearchParams({ template: "bug_report.yml", module: app, version, device: device(), environment: place() })}`;
 };
 
-const icon = (name) =>
-  html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.info)}</svg>`;
 
 /** "CronologIA" with the "IA" in the accent color (one piece: the name never breaks). */
 const wordmark = (name) => html`<span class="ab-wm">${name.slice(0, -2)}<span>${name.slice(-2)}</span></span>`;

@@ -80,8 +80,6 @@ def arrivals_post(p, c):
         elif p == "/api/chegadas/salvar":
             x = arrival_rules.single(c)
             i = next((n for n, y in enumerate(xs) if y["id"] == x["id"]), None)
-            if i is None and len(xs) >= arrival_rules.HOW_MANY_LIST:
-                raise ValueError(f"São até {arrival_rules.HOW_MANY_LIST} chegadas. Apague uma para pôr outra.")
             account = [x] if i is None or xs[i] != x else []
             cfg["chegadas"] = [*xs, x] if i is None else [*xs[:i], x, *xs[i + 1:]]
         elif p == "/api/chegadas/apagar":

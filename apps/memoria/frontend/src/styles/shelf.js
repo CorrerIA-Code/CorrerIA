@@ -132,13 +132,6 @@ export const shelfStyles = css`
     border: 0;
     border-radius: 0;
   }
-  .foot b {
-    font-family: var(--rv-display);
-    font-size: 19px;
-    color: var(--rv-muted);
-    letter-spacing: 0.3px;
-    font-weight: 600;
-  }
 
   /* ---------- bottom nav ---------- */
   nav {
@@ -147,27 +140,6 @@ export const shelfStyles = css`
     background: var(--rv-nav);
     border-top: 1px solid var(--rv-line);
     padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  .tab .i {
-    width: 23px;
-    height: 23px;
-  }
-  .side-brand {
-    font-family: var(--rv-display);
-    font-size: 23px;
-    font-weight: 700;
-    line-height: 1;
-    padding: 4px 10px 18px;
-    color: var(--rv-text);
-  }
-  .side-brand span {
-    color: var(--rv-accent-ink);
-  }
-  .side-link .i {
-    width: 20px;
-    height: 20px;
-    flex: none;
-    color: var(--rv-muted);
   }
   /* The notes open now, beside Agora, like the ResolvIA (the same red pill) */
   .side-badge {
@@ -186,21 +158,10 @@ export const shelfStyles = css`
     font-variant-numeric: tabular-nums;
     box-sizing: border-box;
   }
-  .side-link[aria-current="page"] .i {
-    color: var(--rv-accent-ink);
-  }
-  .side-tile .i {
-    width: 15px;
-    height: 15px;
-  }
   .sl-name {
     flex: 1;
     min-width: 0;
     overflow-wrap: break-word;
-  }
-  .side-fold .i {
-    width: 20px;
-    height: 20px;
   }
   @media (min-width: 1000px) {
     :host(:not([full])) .app {

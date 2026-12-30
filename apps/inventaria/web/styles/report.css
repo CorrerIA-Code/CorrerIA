@@ -145,7 +145,6 @@
 /* o «Vamos começar» num cartão, embaixo da etiqueta (no computador, ao lado). Um botão por linha: o cartão é estreito também no
    computador */
 .hero > .intro { margin: 0; padding: 20px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
-.intro-acts > .btn { width: 100%; min-width: 0; margin: 0; }
 .intro > .bk-tip { margin: 12px 0 0; }
 .welcome .tag-value { font-size: clamp(44px, 11vw, 68px); }
 .program { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }

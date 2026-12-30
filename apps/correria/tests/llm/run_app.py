@@ -37,8 +37,8 @@ PYTHON = {"gerencia": ("gerencia/app", "ferramentas", "item_list()", "INSTRUCOES
           "inventario": ("inventaria/app", "ferramentas", "item_list()", "INSTRUCOES"),
           "odisseia": ("odisseia/app", "ferramentas", "item_list()", "INSTRUCOES"),
           "economia": ("economia/app", "server", "FERRAMENTAS_CORRERIA", "INSTRUCOES_CORRERIA")}
-NODE = {"cronologia": ("cronologia/rootfs/app/ai/tools.js", "lista"),
-        "resolvia": ("resolvia/rootfs/app/ai/tools.js", "toolList"),
+NODE = {"cronologia": ("cronologia/rootfs/app/ai/definitions.js", "itemList"),
+        "resolvia": ("resolvia/rootfs/app/ai/definitions.js", "toolList"),
         "memoria": ("memoria/rootfs/app/ai/tools.js", "listTools")}
 # tudo ligado (o «on» de cada app: um objeto que diz sim a qualquer recurso); o MemorIA devolve {instrucoes, ferramentas}
 JS = ("const [, url, fn] = process.argv; const m = await import(url); "

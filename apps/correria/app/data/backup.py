@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from services import data_panel as backups
 from ai import answer, home_ai, mcp_server, providers
 import context
-from data import store, tables
+from data import conversation_store, message_log, store, tables
 from integrations import alexa_devices, browser_bridge, outside_mcp
 from services import config, from_phone, home_alerts, public_door, round_steps, telegram_inbox
 import settings
@@ -33,11 +33,24 @@ def automatic_version(now=None):
         return None
     _auto_version["t"] = now
     try:
-        z = export_zip()
+        z = export_zip(stay=too_heavy())
         return None if store.DID_NOT_OPEN_LIST else backups.stash(VERSIONS_DIR, z, backups.MAX_VERSIONS)  # Nunca a de uma casa vazia
     except OSError as e:
         settings.log(f"Dados: não consegui guardar a versão automática ({e}).")
         return None
+
+
+BIG_DATABASE = 10_000_000  # bytes: daí em diante, as conversas da tela e as últimas mensagens pesam na cópia de 10 em 10 minutos
+GROWING = tuple(os.path.basename(f) for f in (settings.SCREEN_CHATS_FILE, settings.LOG_FILE))
+
+
+def too_heavy():
+    """As conversas da tela e as últimas mensagens, quando já são muitas: a cópia automática sai sem elas, e voltar a ela deixa as duas como estão. O backup,
+    o Exportar, a cópia do dia do banco e a versão de antes de apagar conversas levam todas."""
+    try:
+        return GROWING if os.path.getsize(store.DATABASE.file) > BIG_DATABASE else ()
+    except OSError:
+        return ()
 
 
 def kept_ais():
@@ -51,9 +64,9 @@ def data_state():
             **({"sem_espaco": True} if without_space() else {})}  # O cartão diz que o backup sozinho parou
 
 
-def export_zip():
-    store.check_data()
-    return backups.build_zip(settings.DATA_DIR, settings.VERSION, settings.now_iso(), outside=store.DID_NOT_OPEN_LIST, read=store._datum_text)
+def export_zip(stay=()):
+    store.check_data(outside=stay)
+    return backups.build_zip(settings.DATA_DIR, settings.VERSION, settings.now_iso(), outside=store.DID_NOT_OPEN_LIST, read=store._datum_text, stay=stay)
 
 
 def export_or_error():
@@ -100,7 +113,8 @@ def empty_home():
     """Nada que valha um backup: as opções como vieram e nenhuma conversa, ronda, IA conectada ou uso."""
     c = store.read_json(settings.CONFIG_FILE)
     return dict(config._config_of(c), verificacao="") == dict(config._config_of({}), verificacao="") \
-        and not any(_has_something(store.read_json(os.path.join(settings.DATA_DIR, n))) for n in backups.FILES if n != "config.json")
+        and not conversation_store.has_any() and not any(message_log.totals().values()) \
+        and not any(_has_something(store.read_json(os.path.join(settings.DATA_DIR, n))) for n in backups.FILES if n not in ("config.json", *GROWING))
 
 
 def _accepted_folder(folder):
@@ -151,6 +165,7 @@ def _swapped_data():
     home_ai.NO_STRUCTURE.clear()
     store.forget_return()
     config.migrate_options()
+    store.move_to_rows()  # um backup de antes traz as conversas da tela e as últimas mensagens no conversas.json
     config.migrate_memories()  # um backup de antes traz as lembranças em /data
     round_steps.build_rounds()
     c = config.load_config()  # A porta do túnel e o que os outros apps leem seguem as configurações que voltaram, sem reiniciar
@@ -169,12 +184,20 @@ def _previous_version(reason):
     _auto_version["t"] = time.time()  # a versão de agora já foi; nenhuma automática no meio da troca
 
 
-def replace_data(zip_bytes, reason):
+def version_before(reason):
+    """Uma versão inteira antes de apagar muito, com a permissão de seguir mesmo sem ela: a pessoa pediu para apagar."""
+    try:
+        _previous_version(reason)
+    except OSError as e:
+        settings.log(f"Dados: não consegui guardar a versão de antes ({e}).")
+
+
+def replace_data(zip_bytes, reason, ours=False):
     """Importar ou restaurar: confere o .zip, guarda uma versão do que há agora e troca tudo pelo que veio."""
-    files, man = backups.read_zip(zip_bytes)
+    files, man = backups.read_zip(zip_bytes, ours)
     with settings.LOCK:
         _previous_version(reason)
-        they_stay = ("mcp.json",) if kept_ais() else ()
+        they_stay = (*(("mcp.json",) if kept_ais() else ()), *(n for n in GROWING if man.get("ficam") == list(GROWING) and not store.did_not_open(n)))
         store._whole_database()
         store.DID_NOT_OPEN_LIST.clear()  # o que não abriu dá lugar ao que veio
         backups.apply(settings.DATA_DIR, files, store.write_file, they_stay, store._remove_datum)
@@ -183,7 +206,7 @@ def replace_data(zip_bytes, reason):
 
 
 def restore_data(origin, name):
-    replace_data(backups.open_(BACKUPS_DIR if origin == "backup" else VERSIONS_DIR, name), "restaurar")
+    replace_data(backups.open_(BACKUPS_DIR if origin == "backup" else VERSIONS_DIR, name), "restaurar", ours=True)
 
 
 def start_from_scratch():

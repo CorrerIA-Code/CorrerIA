@@ -172,10 +172,9 @@ class TheReading(Base):
         for bad, sentence in (("gov.br", "endereço inteiro do órgão"), ("gmail.com", "Qualquer pessoa"), ("x", "Escreva um endereço")):
             with self.assertRaisesRegex(ValueError, sentence):
                 self.e.do_change({"agenda": bad, "marca": True})
-        for n in range(11):
+        for n in range(30):
             self.e.do_change({"agenda": f"loja{n}.exemplo.com", "marca": True})
-        with self.assertRaisesRegex(ValueError, "São até 12"):
-            self.e.do_change({"agenda": "mais.exemplo.com", "marca": True})
+        self.assertEqual(len(self.choices["agenda"]), 31, "quantos a pessoa quiser")
         self.e.do_change({"agenda": "clinica.exemplo.com.br", "marca": False})
         self.assertEqual(self.arrives("a1"), 0, "tirado")
         # um arquivo mexido à mão

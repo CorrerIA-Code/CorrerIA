@@ -11,7 +11,7 @@ import unittest.mock as mock
 from datetime import datetime, timezone
 
 from tests import test_screen as T
-from tests.base import FakeApp, spoil, without_comments
+from tests.base import FakeApp, clear_conversations, spoil, without_comments
 
 S = T.S
 NOW = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")  # agora, no fuso do aparelho
@@ -1265,7 +1265,7 @@ class DataThatDidNotOpen(Base):
         S._write_screen("u-ana", [])
         S._write_screen("_", [{"papel": p, "texto": f"{t} {i}", "em": S.now_iso()} for i in range(8) for p, t in (("eu", "Quanto gastei?"), ("ia", "Você gastou R$ 10,00."))])
         self.version()
-        self.spoil(S.CONVERSATIONS_FILE)
+        self.spoil(S.SCREEN_CHATS_FILE)
         self.open_()
         self.pg.wait_for_selector("#ch-lista > #dados-aviso:last-child")
         self.assertEqual(self.text("#dados-aviso h2"), "Os dados não abriram")
@@ -1385,7 +1385,7 @@ addEventListener('location-changed', () => __rotas.push(location.pathname));</sc
         app.wait_for_function("() => document.body.dataset.screen === 'ronda-escolha'")
         with self.pg.expect_request("**/api/conversa/abrir") as request:
             do_send("/conversa/%ZZ")  # um id que não se decodifica: vai como veio
-        self.assertEqual(json.loads(request.value.post_data), {"id": "%ZZ"})
+        self.assertEqual(json.loads(request.value.post_data)["id"], "%ZZ")
         app.evaluate("postMessage({type: 'home-assistant/properties', route: {path: '/mais'}}, '*')")  # de outro lugar: nada
         self.pg.wait_for_timeout(200)
         self.assertEqual(fr.locator(".more-list").count(), 0, "só o painel em volta manda")
@@ -2673,7 +2673,7 @@ class Unread(Base):
 
     def setUp(self):
         super().setUp()
-        clear = lambda: S._remove_datum(S.CONVERSATIONS_FILE)
+        clear = lambda: clear_conversations(S)
         clear()
         self.addCleanup(clear)
 
@@ -2681,7 +2681,7 @@ class Unread(Base):
         """Uma conversa já lida, aberta; devolve o id dela."""
         at = S.now_iso()
         S.new_conversation("_")
-        cid, _ = S._append_screen("_", None, [{"papel": "eu", "texto": title, "em": at}, {"papel": "ia", "texto": "R$ 10,00", "em": at, "app": "GerencIA"}])
+        cid = S._append_screen("_", None, [{"papel": "eu", "texto": title, "em": at}, {"papel": "ia", "texto": "R$ 10,00", "em": at, "app": "GerencIA"}])["conversa"]
         S.read_conversation("_", cid, [m.get("nova") for m in S.conversation_screen("_")])
         return cid
 

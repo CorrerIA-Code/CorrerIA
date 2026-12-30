@@ -8,7 +8,7 @@ assert tests.base
 from tests.screen_base import Screen, base, BANKS
 from tests.test_screen_charts import IDS, ENTRY_LIST
 from tests.test_screen_invest import INVS
-from services import calc  # noqa: E402
+from services import calc, chosen_cards  # noqa: E402
 from shared.card_order import charts_order  # noqa: E402
 
 NAMES = {"resumo": "Resumo", "renda": "Renda comprometida", "subiu": "O que mais subiu no mês", "subiu3": "O que mais subiu em 3 meses", "sobra": "Quanto sobrou",
@@ -238,10 +238,10 @@ class TestCardOrder(_Order):
         self.assertEqual(self.js("T.REL_IDS"), list(calc.REL_ALL))
         self.assertEqual(self.js("T.GRAPH_IDS"), list(calc.CARD_GRAPHS))
         for aj in cases:
-            self.assertEqual(self.js("T.chartsToShow(a)", aj), calc.charts_to_show(aj), aj)
+            self.assertEqual(self.js("T.chartsToShow(a)", aj), chosen_cards.charts_to_show(aj), aj)
             self.assertEqual(self.js("T.chartsSortOrder(a.graficos_ordem)", aj), charts_order(aj.get("graficos_ordem"), calc.CARD_GRAPHS), aj)
         all_items = list(calc.CARD_GRAPHS) + ["novo"]
-        self.assertEqual(self.js("T.chartsToShow(a[0], a[1])", [cases[1], all_items]), calc.charts_to_show(cases[1], all_items))
+        self.assertEqual(self.js("T.chartsToShow(a[0], a[1])", [cases[1], all_items]), chosen_cards.charts_to_show(cases[1], all_items))
         self.assertEqual(self.js("T.moveChart(['a', 'b', 'c'], 'a', 'x')"), ["a", "b", "c"], "um que não está, nada muda")
 
 

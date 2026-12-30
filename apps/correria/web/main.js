@@ -67,6 +67,7 @@ import "./screens/boards.js";
 import "./screens/photos-source.js";
 import "./screens/board-editor.js";
 import "./screens/chat.js";
+import "./screens/chat-pages.js";
 import "./screens/add-menu.js";
 import "./core/panel-messages.js";
 import "./screens/full-screen.js";
