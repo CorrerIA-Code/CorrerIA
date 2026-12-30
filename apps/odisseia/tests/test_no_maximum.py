@@ -198,6 +198,42 @@ class TableChecks(unittest.TestCase):
         ST.use_table(data)
         self.assertEqual(len(ST.histories()), 6, "a tabela de antes não tem: vale a que veio com o módulo")
 
+    def test_quantos_pedir_por_pagina_vem_da_tabela(self):
+        from integrations import igdb
+        smaller = copy.deepcopy(bundled("service-limits"))
+        smaller["por_pagina"].update(igdb=40, playstation_jogos=20, playstation_compras=10)
+        games, asked = {i: {"id": i, "name": f"Jogo {i}"} for i in range(1, 101)}, []
+
+        def igdb_answers(_self, route, query):
+            asked.append(query)
+            if "offset" in query:
+                size, at = int(query.split("limit ")[1].split(";")[0]), int(query.split("offset ")[1].split(";")[0])
+                return list(games.values())[at:at + size]
+            if route == "collections":
+                return [{"id": 9, "name": "Rio Lua"}]
+            return [games[int(i)] for i in query.split("(")[1].split(")")[0].split(",")]
+        source = igdb.IGDB.__new__(igdb.IGDB)
+        igdb.use_limits(smaller)
+        self.addCleanup(igdb.use_limits, bundled("service-limits"))
+        with mock.patch.object(tables.TABLES, "data", lambda name: smaller), mock.patch.object(igdb.IGDB, "_ask_for", igdb_answers), mock.patch.object(igdb, "valid", lambda *a: True), \
+                mock.patch.object(igdb, "summary", lambda x: {"data": "", "capa": "", "nome": x["name"]}):
+            self.assertEqual([x["id"] for x in source.by_ids(range(1, 101))], list(range(1, 101)))
+            self.assertEqual(len(asked), 3, "de 40 em 40")
+            self.assertEqual(len(source.collection(9)["itens"]), 100, "a coleção inteira")
+
+            def psn(access, url, *a, **k):
+                asked.append(url)
+                at = int(url.split("offset=")[1])
+                return {"titles": [{"n": i} for i in range(at, min(50, at + 20))], "totalItemCount": 50}
+            with mock.patch.object(LJ, "_psn_request", psn):
+                self.assertEqual(len(LJ._psn_pages("a", "x?", "titles")), 50)
+            self.assertIn("limit=20&offset=40", asked[-1])
+        for change in (lambda d: d.pop("por_pagina"), lambda d: d["por_pagina"].update(igdb=0), lambda d: d["por_pagina"].update(playstation_jogos="100"), lambda d: d["por_pagina"].pop("ea")):
+            data = copy.deepcopy(bundled("service-limits"))
+            change(data)
+            with self.subTest(data.get("por_pagina")), self.assertRaises(ValueError):
+                tables.check_limits(data)
+
     def test_os_limites_do_xbox(self):
         for change in (lambda d: d.pop("xbox"), lambda d: d["xbox"].update(jogos_por_pedido=0), lambda d: d["xbox"].update(horas_por_pedido="100"), lambda d: d["xbox"].update(jogos_por_pedido=True)):
             data = copy.deepcopy(bundled("service-limits"))

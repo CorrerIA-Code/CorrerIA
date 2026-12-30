@@ -25,7 +25,7 @@ from services import streaming
 from services import titles
 from services import watched
 import settings
-from shared import safe_files
+from shared import safe_files, upload_parts
 from shared.dates import day_or_none
 from shared.text import fold_symbols
 import contextlib
@@ -168,34 +168,59 @@ def backup_loop():
         time.sleep(BACKUP_TICK)
 
 
-def read_package(datum):
-    """O que vem num arquivo do Exportar (um .zip com o odisseia.json e as capas) ou só o odisseia.json: (dados, capas). Os erros são os da
-    família: sem o fim do .zip, INCOMPLETO; o que abre e não lê (o CRC, o deflate, o JSON), DANIFICADO; sem o odisseia.json ou sem os
-    títulos, NOT_A_BACKUP; a senha e a compressão que o zipfile não lê, os delas."""
-    cover_list, total = {}, 0
-    if datum[:2] == b"PK":
+class Covers:
+    """As capas de um .zip, lidas uma a uma na hora de gravar: as de uma casa grande não cabem juntas na memória."""
+
+    def __init__(self, package=None, names=()):
+        self.package, self.names = package, {os.path.basename(n): n for n in names}
+
+    def __contains__(self, name):
+        return name in self.names
+
+    def __iter__(self):
+        return iter(self.names)
+
+    def __getitem__(self, name):
+        return self.package.read(self.names[name])
+
+    def check(self):
+        """Lê cada uma até o fim, sem guardar: uma estragada é dita antes de trocar os dados da casa."""
+        for n in self.names.values():
+            with self.package.open(n) as f:
+                while f.read(1 << 20):
+                    pass
+
+
+def _grew_too_much(opened, size):
+    """Um .zip pequeno que abre em gigas enchia a memória ou o disco."""
+    if opened > max(settings.GROWS * size, settings.MAX_OPEN):
+        raise ValueError(settings.DAMAGED)
+    if shutil.disk_usage(settings.DATA_DIR).free < opened:
+        raise ValueError("Falta espaço livre para importar as capas. Libere espaço e tente de novo.")
+
+
+def read_package(source):
+    """O que vem num arquivo do Exportar (um .zip com o odisseia.json e as capas) ou só o odisseia.json: (dados, capas). source: os bytes ou o arquivo
+    aberto, que fica aberto até as capas serem gravadas. Os erros são os da família: sem o fim do .zip, INCOMPLETO; o que abre e não lê (o CRC, o deflate, o JSON),
+    DANIFICADO; sem o odisseia.json ou sem os títulos, NOT_A_BACKUP; a senha e a compressão que o zipfile não lê, os delas."""
+    f, cover_list = io.BytesIO(source) if isinstance(source, bytes) else source, Covers()
+    first, size = f.read(2), f.seek(0, os.SEEK_END)
+    f.seek(0)
+    if first == b"PK":
         try:
-            z = zipfile.ZipFile(io.BytesIO(datum))
+            z = zipfile.ZipFile(f)
         except (zipfile.BadZipFile, OSError) as e:
             raise ValueError(settings.INCOMPLETE) from e
         try:
-            with z:
-                names = set(z.namelist())
-                if "odisseia.json" not in names:
-                    raise ValueError(settings.NOT_A_BACKUP)
-                # um .zip pequeno que abre em gigas enchia a memória. Aberto, o odisseia.json e as capas somadas ficam cada um no tamanho de
-                # um arquivo que dá para importar (a capa que passa fica de fora: o laço baixa de novo); o zipfile nunca lê além do tamanho
-                # dito, e o que diz menos falha no CRC
-                if z.getinfo("odisseia.json").file_size > settings.MAX_IMPORT:
-                    raise ValueError(f"Um arquivo do backup passa de {settings.MAX_IMPORT // 1048576} MB, o máximo para importar.")
-                raw = json.loads(z.read("odisseia.json").decode("utf-8"))
-                for n in sorted(names):
-                    m = re.match(r"^capas/(t[0-9a-f]{8}\.(?:jpg|png))$", n)
-                    size = z.getinfo(n).file_size
-                    if m and size <= T.MAX_IMG and total + size <= settings.MAX_IMPORT:
-                        cover_list[m.group(1)] = z.read(n)
-                        total += size
-        except NotImplementedError as e:  # antes do RuntimeError, que é a classe dele
+            names = set(z.namelist())
+            if "odisseia.json" not in names:
+                raise ValueError(settings.NOT_A_BACKUP)
+            pictures = sorted(n for n in names if re.fullmatch(r"capas/t[0-9a-f]{8}\.(?:jpg|png)", n) and z.getinfo(n).file_size <= T.MAX_IMG)
+            _grew_too_much(sum(z.getinfo(n).file_size for n in ["odisseia.json", *pictures]), size)
+            raw = json.loads(z.read("odisseia.json").decode("utf-8"))
+            cover_list = Covers(z, pictures)
+            cover_list.check()
+        except NotImplementedError as e:
             raise ValueError(settings.COMPRESSED) from e
         except RuntimeError as e:  # o zipfile pede a senha
             raise ValueError(settings.WITH_PASSWORD) from e
@@ -203,7 +228,7 @@ def read_package(datum):
             raise ValueError(settings.DAMAGED) from e
     else:
         try:
-            raw = json.loads(datum.decode("utf-8"))
+            raw = json.loads(f.read().decode("utf-8"))
         except (UnicodeDecodeError, ValueError) as e:
             raise ValueError(settings.NOT_A_BACKUP) from e
     if not isinstance(raw, dict) or not isinstance(raw.get("titulos"), list):
@@ -250,12 +275,30 @@ def restore(origin, name):
     else:
         raise ValueError("Escolha um backup ou uma versão da lista.")
     try:
-        with open(file, "rb") as f:
-            datum = f.read()
+        f = open(file, "rb")
     except OSError as e:
         raise ValueError("Esse arquivo não existe mais.") from e
-    new_ones, cover_list = read_package(datum)
-    return replace_all(new_ones, cover_list, "antes de restaurar")
+    with f:
+        return replace_all(*read_package(f), "antes de restaurar")
+
+
+UPLOADS = upload_parts.Uploads(os.path.join(settings.DATA_DIR, "importando"), settings.INCOMPLETE)
+
+
+def in_parts(action, c, data=b""):
+    """O arquivo do Importar, em partes: comecar {tamanho}; parte {id, de} e os bytes; fim {id, tamanho}, que importa; desistir {id}."""
+    uid = str(c.get("id") or "")
+    if action == "comecar":
+        return UPLOADS.start(c.get("tamanho"))
+    if action == "parte":
+        return UPLOADS.add(uid, c["de"], data)
+    try:
+        if action == "desistir":
+            return {"ok": True}
+        with open(UPLOADS.finished(uid, c.get("tamanho")), "rb") as f:
+            return {"rev": replace_all(*read_package(f), "antes de importar")["rev"]}
+    finally:
+        UPLOADS.drop(uid)
 
 
 def reset():

@@ -669,7 +669,7 @@ EA_TOKEN_RE = re.compile(r'"access_token"\s*:\s*"([^"\s]{20,})"')
 EA_VALID_H = 4
 EA_ACCOUNT = "query { me { player { displayName } } }"
 EA_GAMES = ("query($n: String) { me { ownedGameProducts(locale: \"DEFAULT\", entitlementEnabled: true, storefronts: [EA], "
-            "type: [DIGITAL_FULL_GAME, PACKAGED_FULL_GAME], platforms: [PC], paging: {limit: 100, next: $n}) "
+            "type: [DIGITAL_FULL_GAME, PACKAGED_FULL_GAME], platforms: [PC], paging: {limit: PAGE, next: $n}) "
             "{ next items { originOfferId product { name gameSlug baseItem { title } } } } } }")
 EA_HOURS = "query($s: [String!]) { me { recentGames(gameSlugs: $s) { items { gameSlug lastSessionEndDate totalPlayTimeSeconds } } } }"
 
@@ -722,7 +722,7 @@ def ea_sync(session_, cache):
         raise StoreError("O acesso da EA vale poucas horas. Para ler de novo, toque em Pegar o acesso da EA. Os jogos lidos ficam.", "sessao")
     by, nxt = {}, None
     for _ in range(PAGES_STOP):
-        o = _ea(session_["acesso"], EA_GAMES, {"n": nxt}).get("ownedGameProducts")
+        o = _ea(session_["acesso"], EA_GAMES.replace("PAGE", str(tables.per_page("ea"))), {"n": nxt}).get("ownedGameProducts")
         if not isinstance(o, dict) or not isinstance(o.get("items"), list):
             raise changed("ea")
         for x in o["items"]:
@@ -944,7 +944,7 @@ def psn_sync(session_, cache):
 def _psn_pages(access, route, field):
     together_list = []
     for _ in range(PAGES_STOP):
-        r = dic(_psn_request(access, f"{PSN_API}/{route}limit=100&offset={len(together_list)}"), "psn")
+        r = dic(_psn_request(access, f"{PSN_API}/{route}limit={tables.per_page('playstation_jogos')}&offset={len(together_list)}"), "psn")
         if not isinstance(r.get(field), list):
             raise changed("psn")
         together_list += r[field]
@@ -955,11 +955,11 @@ def _psn_pages(access, route, field):
 
 def _psn_bought(access):
     """[[o conceito, o título, o nome]] do que a conta comprou ou resgatou (PS4 e PS5), pela página da biblioteca do site."""
-    together_list, start = [], 0
+    together_list, start, size = [], 0, tables.per_page("playstation_compras")
     for _ in range(PAGES_STOP):
         q = urllib.parse.urlencode({
             "operationName": "getPurchasedGameList",
-            "variables": json.dumps({"isActive": True, "platform": ["ps4", "ps5"], "size": 24, "start": start, "sortBy": "ACTIVE_DATE", "sortDirection": "desc"}, separators=(",", ":")),
+            "variables": json.dumps({"isActive": True, "platform": ["ps4", "ps5"], "size": size, "start": start, "sortBy": "ACTIVE_DATE", "sortDirection": "desc"}, separators=(",", ":")),
             "extensions": json.dumps({"persistedQuery": {"version": 1, "sha256Hash": tables.store("psn")["compras"]}}, separators=(",", ":"))})
         r = dic(_psn_request(access, f"{api_versions.address('psn_purchases', PSN_PURCHASES)}?{q}", {"Content-Type": "application/json", "apollo-require-preflight": "true"}, session_at=()), "psn")
         item_list = r.get("data")
@@ -969,7 +969,7 @@ def _psn_bought(access):
             raise changed("psn")
         together_list += [[str(_int(x.get("conceptId")) or ""), str(x.get("titleId") or ""), str(x.get("name") or "")] for x in item_list if isinstance(x, dict) and not x.get("isPreOrder")]
         start += len(item_list)
-        if len(item_list) < 24:
+        if len(item_list) < size:
             break
     return together_list
 

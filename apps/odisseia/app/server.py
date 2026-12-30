@@ -26,7 +26,7 @@ from shared import ai_memory
 from helpers import spreadsheet
 from services import title_rules as R
 from reports import report_odisseia as report
-from shared import security
+from shared import security, upload_parts
 from shared import ws_ha
 from ai import conversation
 from ai import requests_odisseia as requests
@@ -52,7 +52,7 @@ from services import together
 from services import watched
 
 
-ADMIN_ONLY = {"/api/dados/importar": "importar", "/api/dados/restaurar": "restaurar", "/api/dados/zerar": "zerar", "/api/dados/banco": "banco",
+ADMIN_ONLY = {**dict.fromkeys(("/api/dados/importar", *(f"/api/dados/importar/{x}" for x in ("comecar", "parte", "fim", "desistir"))), "importar"), "/api/dados/restaurar": "restaurar", "/api/dados/zerar": "zerar", "/api/dados/banco": "banco",
             # As chaves da casa (a dos preços vai pelo /api/lojas, com a acao itad); a conta de cada loja de jogos é de quem liga
             **dict.fromkeys(("/api/tmdb", "/api/igdb", "/api/googlebooks", "/api/saidas", "/api/omdb", "/api/lojas:itad"), "chaves")}
 
@@ -252,8 +252,15 @@ class Handler(Request):
                     datum = base64.b64decode(str(body.get("arquivo") or ""), validate=True)
                 except ValueError as e:
                     raise ValueError("Não consegui ler o arquivo.") from e
-                new_ones, cover_list = backup.read_package(datum)
-                return self.submit(200, {"rev": backup.replace_all(new_ones, cover_list, "antes de importar")["rev"]})
+                return self.submit(200, {"rev": backup.replace_all(*backup.read_package(datum), "antes de importar")["rev"]})
+            if c == "/api/dados/importar/parte":  # os bytes no corpo, e de quem são no endereço
+                q = parse_qs(urlparse(self.path).query)
+                where = {k: q.get(k, [""])[0] for k in ("id", "de")}
+                return self.submit(200, backup.in_parts("parte", {**where, "de": int(where["de"]) if re.fullmatch(r"\d{1,15}", where["de"]) else -1}, self.body(2 * upload_parts.PART)))
+            if c.startswith("/api/dados/importar/"):
+                action = c.rsplit("/", 1)[1]
+                if action in ("comecar", "fim", "desistir"):
+                    return self.submit(200, backup.in_parts(action, self.json_body()))
             body = self.json_body()
             if c == "/api/titulo":
                 if body.get("acao") == "adicionar":

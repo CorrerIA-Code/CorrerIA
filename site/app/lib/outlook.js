@@ -8,6 +8,7 @@ import { Calendar, INVALID, NOT_FOUND, keyOf, isDay, writeOut, cleaned, wall, re
 import { NO_NAME, difference, timezone, instant, nothingVal, insteadOf } from "./google.js";
 import { windowsZone } from "./outside-lists.js";
 import { readRule, times } from "./recurrence.js";
+import { perPage } from "./page-sizes.js";
 
 const DAY = 86400000, HOUR = 3600000, BEFORE = 730 * DAY, AFTER = 800 * DAY;
 const FAR_EVERY = 7 * DAY; // de quanto em quanto lê os de mais de BEFORE atrás e os de mais de AFTER à frente: quase nunca mudam, e podem ser muitos
@@ -117,7 +118,7 @@ async function everyOne(c, url, q) {
   }
   return l;
 }
-const instances = (c, uid, src, until) => everyOne(c, `${ofEvent(c, uid)}/instances`, { ...dialog(src, until), $top: 250, $select: FIELDS });
+const instances = (c, uid, src, until) => everyOne(c, `${ofEvent(c, uid)}/instances`, { ...dialog(src, until), $top: perPage("outlook_agenda"), $select: FIELDS });
 
 /** A vez de uma série, lá: o id dela. */
 async function finds(c, uid, e, k) {
@@ -150,7 +151,7 @@ async function by(c, o, more = {}) {
   } catch (e) {
     if (e.mudo) e.message = "O Outlook não respondeu. Veja se o compromisso entrou na agenda antes de criar de novo.";
     if (e.status !== 409) throw e;
-    const d = +instant(o.inicio), x = (await everyOne(c, `${fromCalendar(c)}/calendarView`, { ...dialog(d - DAY, d + 40 * DAY), $top: 250, $select: "id,seriesMasterId,transactionId" })).find((y) => y.transactionId === transactionId);
+    const d = +instant(o.inicio), x = (await everyOne(c, `${fromCalendar(c)}/calendarView`, { ...dialog(d - DAY, d + 40 * DAY), $top: perPage("outlook_agenda"), $select: "id,seriesMasterId,transactionId" })).find((y) => y.transactionId === transactionId);
     if (!x) throw e;
     return x.seriesMasterId || x.id; // o primeiro pedido tinha chegado
   }
@@ -162,11 +163,11 @@ const BATCH_SIZE = ["attendees", "categories", "importance", "isReminderOn", "re
 export const outlookCalendar = {
   /** null: nada mudou perto de hoje, e a leitura inteira é de menos de uma hora. */
   async ler(c) {
-    const today = Math.floor(c.agora / DAY) * DAY, near = await everyOne(c, `${fromCalendar(c)}/calendarView`, { ...dialog(today - 7 * DAY, today + 60 * DAY), $top: 500, $select: "id,changeKey,subject,start,end" });
+    const today = Math.floor(c.agora / DAY) * DAY, near = await everyOne(c, `${fromCalendar(c)}/calendarView`, { ...dialog(today - 7 * DAY, today + 60 * DAY), $top: perPage("outlook_agenda"), $select: "id,changeKey,subject,start,end" });
     const brand = crypto.createHash("sha256").update(JSON.stringify(near.map((e) => [e.id, e.changeKey, e.subject, e.start, e.end]))).digest("base64");
     if (!c.duvida && c.d.marca === brand && c.agora - c.d.inteira < HOUR) return null;
     const src = c.agora - BEFORE, until = c.agora + AFTER, events = {}, seriesList = new Map();
-    for (const x of await everyOne(c, `${fromCalendar(c)}/calendarView`, { ...dialog(src, until), $top: 250, $select: FIELDS })) {
+    for (const x of await everyOne(c, `${fromCalendar(c)}/calendarView`, { ...dialog(src, until), $top: perPage("outlook_agenda"), $select: FIELDS })) {
       if (!x.seriesMasterId) {
         if (!doesNotShow(x)) events[x.id] = kept(x);
       } else seriesList.set(x.seriesMasterId, [...(seriesList.get(x.seriesMasterId) || []), x]);
@@ -185,7 +186,7 @@ export const outlookCalendar = {
     if (before && !c.duvida && c.agora - before.em < FAR_EVERY) {
       return { em: before.em, eventos: Object.fromEntries(before.ids.filter((id) => Object.hasOwn(c.d.eventos, id)).map((id) => [id, c.d.eventos[id]])) };
     }
-    const events = {}, list = (which, limit) => everyOne(c, `${fromCalendar(c)}/events`, { $filter: `start/dateTime ${which} '${new Date(limit).toISOString().slice(0, 19)}'`, $top: 250, $select: `${FIELDS},recurrence` });
+    const events = {}, list = (which, limit) => everyOne(c, `${fromCalendar(c)}/events`, { $filter: `start/dateTime ${which} '${new Date(limit).toISOString().slice(0, 19)}'`, $top: perPage("outlook_agenda"), $select: `${FIELDS},recurrence` });
     const l = [...(await list("lt", src)), ...(await list("ge", until))].filter((m) => !doesNotShow(m) && !seriesList.has(m.id));
     await Promise.all(l.map(async (m) => {
       if (!m.recurrence) return void (events[m.id] = kept(m));

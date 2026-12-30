@@ -55,7 +55,9 @@ ALLOWED = {"172.30.32.2", "127.0.0.1", "::1"}  # o ingress do Home Assistant che
 INGRESS_RE = re.compile(r"^/api/hassio_ingress/[A-Za-z0-9_-]{8,128}$")
 SCREEN_PATH = os.path.join(DATA_DIR, "tela.txt")
 MAX_BODY = 1024 * 1024
-MAX_IMPORT = 120 * 1024 * 1024
+MAX_IMPORT = 120 * 1024 * 1024  # num pedido só; a tela manda em partes, de qualquer tamanho (shared/python/upload_parts.py)
+MAX_OPEN = 200 << 20  # até este tamanho, o .zip abre sem olhar quanto cresceu
+GROWS = 20  # um .zip malfeito cresce mil vezes ao abrir; o do Exportar, de texto e imagens, nem perto disso
 # Os erros do Importar e das pastas do Home Assistant, iguais nos 8 apps. O arquivo vem em base64 no pedido (4 letras a cada 3 bytes): o máximo do
 # arquivo é 3/4 do MAX_IMPORT
 BIG_IMPORT = f"O arquivo passa de {MAX_IMPORT * 3 // 4 // 1048576} MB, o máximo para importar."

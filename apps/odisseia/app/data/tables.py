@@ -4,7 +4,7 @@ classificação indicativa; e os streamings do Brasil."""
 import os
 
 import settings
-from integrations import gamerpower, store_codes, streaming_services
+from integrations import gamerpower, igdb, store_codes, streaming_services
 from services import age_rating
 from shared import ai_errors, amazon_app, api_versions, outside_pages, sensor_lists
 from shared.google_limits import TITLE as GOOGLE, OnlyTable
@@ -30,8 +30,16 @@ def check_services(data):
 XBOX_FITS = {"jogos_por_pedido": (50, 100_000), "horas_por_pedido": (10, 5_000)}
 
 
+# quantos itens pedir em cada página: a loja que baixa o teto dela recusa o pedido maior, e a leitura para
+PER_PAGE = {"igdb": (10, 5_000), "playstation_jogos": (10, 1_000), "playstation_compras": (5, 1_000), "ea": (10, 1_000)}
+
+
 def check_limits(data):
     sensor_lists.check_limits(data)
+    pages = data.get("por_pagina")
+    for name, (low, high) in PER_PAGE.items():
+        if not isinstance(pages, dict) or type(pages.get(name)) is not int or not low <= pages[name] <= high:
+            raise ValueError(f"o limite por_pagina.{name}")
     xbox = data.get("xbox")
     for name, (low, high) in XBOX_FITS.items():
         if not isinstance(xbox, dict) or type(xbox.get(name)) is not int or not low <= xbox[name] <= high:
@@ -41,7 +49,7 @@ def check_limits(data):
 LIMITS = OnlyTable(os.path.join(settings.HERE, "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, "livros", more={OMDB: ("omdb",)},
                    others={ADDRESSES: check_services, sensor_lists.TABLE: check_limits, gamerpower.TABLE: gamerpower.check_table, api_versions.TABLE: api_versions.check_table, AMAZON: amazon_app.check_table, STORES: store_codes.check_table, ai_errors.TABLE: ai_errors.check_table, age_rating.TABLE: age_rating.check_table,
                            streaming_services.TABLE: streaming_services.check_table}, titles=TITLES,
-                   uses={gamerpower.TABLE: gamerpower.use_table, api_versions.TABLE: api_versions.use_table, streaming_services.TABLE: streaming_services.use_table, ai_errors.TABLE: ai_errors.use_table})
+                   uses={gamerpower.TABLE: gamerpower.use_table, api_versions.TABLE: api_versions.use_table, streaming_services.TABLE: streaming_services.use_table, ai_errors.TABLE: ai_errors.use_table, sensor_lists.TABLE: igdb.use_limits})
 TABLES = LIMITS.tables
 
 
@@ -81,6 +89,11 @@ def amazon():
 def limit(service, name):
     """O que um serviço aceita num pedido (a service-limits)."""
     return TABLES.data(sensor_lists.TABLE)[service][name]
+
+
+def per_page(name):
+    """Quantos itens pedir em cada página de um serviço."""
+    return limit("por_pagina", name)
 
 
 def store(name):

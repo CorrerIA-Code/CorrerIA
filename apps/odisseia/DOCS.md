@@ -628,7 +628,7 @@ Se o OdisseIA não consegue gravar na pasta, o erro pede para conferir o espaço
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
 
-Escolha o arquivo de um Exportar ou de um backup, até 90 MB. Ele troca tudo o que há agora. Se o arquivo não serve, o erro diz o porquê e o próximo passo.
+Escolha o arquivo de um Exportar ou de um backup. Ele troca tudo o que há agora. Se o arquivo não serve, o erro diz o porquê e o próximo passo.
 
 Para trazer o que você já viu nos streamings, use **Importar o que já vi**.
 

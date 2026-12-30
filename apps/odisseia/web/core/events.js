@@ -186,9 +186,8 @@ function fieldChanged(ev) {
     ev.target.value = '';
   }
   if (id === 'data-file' && ev.target.files[0]) {
-    const f = ev.target.files[0], r = new FileReader();
-    r.onload = () => { S.importar = { nome: f.name, b64: String(r.result).split(',')[1] || '' }; render(); };
-    r.readAsDataURL(f);
+    S.importar = { nome: ev.target.files[0].name, file: ev.target.files[0], sending: '' };
     ev.target.value = '';
+    render();
   }
 }

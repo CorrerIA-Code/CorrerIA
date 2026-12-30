@@ -38,6 +38,7 @@ import { openSheet, closeSheet, photoStore, storeClose, goTo, handOf } from "./n
 import { render, savedInDialog } from "./render.js";
 import { DIALOG, S, api, readJSON, ref, statusN } from "./state.js";
 import { applyColor, applyTheme, freeColor } from "./theme.js";
+import { importFile } from "../api/import-file.js";
 
 function vCat(v) {
   S.vcat[S.hist] = v; const ab = WATCHED_ITEMS.find(([k]) => k === S.hist && enabled().includes(k)); if (!ab) S.vcat[(WATCHED_ITEMS.find(([k]) => enabled().includes(k)) || [''])[0]] = v; stash('odisseia-vistos-cat', JSON.stringify(S.vcat)); render();
@@ -717,7 +718,12 @@ export const ACTIONS = {
   },
   escolher: () => chooseFile($('#data-file')),
   importar: async () => {
-    try { await api.post('dados/importar', { arquivo: S.importar.b64 }); S.importar = null; S.dados = null; toast('Importado.'); await loadAll(); } catch (err) { toast(err.message); }
+    const it = S.importar, megabytes = n => Math.ceil(n / 1048576).toLocaleString('pt-BR');
+    if (it.sending) return; // já está indo
+    try {
+      await importFile(it.file, (sent, total) => { it.sending = sent < total ? `Enviando ${megabytes(sent)} de ${megabytes(total)} MB…` : 'Importando…'; render(); });
+      S.importar = null; S.dados = null; toast('Importado.'); await loadAll();
+    } catch (err) { it.sending = ''; render(); toast(err.message); }
   },
   // Importar o que já vi
   'ass-abrir': el => {

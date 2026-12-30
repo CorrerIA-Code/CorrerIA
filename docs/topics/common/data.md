@@ -142,7 +142,7 @@ Traz de volta um `.zip` de backup ou um `.json`, do computador ou do celular. O 
 ###### Só: EconomIA
 Escolha o `.json` ou a planilha (Excel) do Exportar. O `.json` traz tudo de volta: itens repetidos não duplicam, as datas de compra novas entram, e o perfil só entra para quem ainda não tem um. Para levar também as configurações e os preços, use o **Backup**.
 ###### Só: OdisseIA
-Escolha o arquivo de um Exportar ou de um backup, até 90 MB. Ele troca tudo o que há agora. Se o arquivo não serve, o erro diz o porquê e o próximo passo.
+Escolha o arquivo de um Exportar ou de um backup. Ele troca tudo o que há agora. Se o arquivo não serve, o erro diz o porquê e o próximo passo.
 
 Para trazer o que você já viu nos streamings, use **Importar o que já vi**.
 ###### Em todos

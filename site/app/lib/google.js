@@ -4,6 +4,7 @@
 import crypto from "node:crypto";
 import { Calendar, INVALID, NOT_FOUND, keyOf, withTimeZone, isDay, writeOut, cleaned, wall, parts, refusal } from "./calendar.js";
 import { readRule } from "./recurrence.js";
+import { perPage } from "./page-sizes.js";
 
 const DAY = 86400000;
 export const NO_NAME = "Sem título";
@@ -144,7 +145,7 @@ function doMerge(events, items, whole) {
 
 /** As vezes que o Google conta de uma série, de um ano atrás a dois à frente. */
 async function counted(c, uid, e) {
-  const { itens: items } = await pages(c, `${ofEvent(c, uid)}/instances`, { maxResults: 2500, maxAttendees: 1, timeMin: new Date(c.agora - 400 * DAY).toISOString(), timeMax: new Date(c.agora + 800 * DAY).toISOString() });
+  const { itens: items } = await pages(c, `${ofEvent(c, uid)}/instances`, { maxResults: perPage("google_agenda_inteira"), maxAttendees: 1, timeMin: new Date(c.agora - 400 * DAY).toISOString(), timeMax: new Date(c.agora + 800 * DAY).toISOString() });
   const ag = new Calendar({ [uid]: e });
   Object.assign(e, { so: [], fora: [], mudadas: {} });
   for (const x of items) {
@@ -159,7 +160,7 @@ async function counted(c, uid, e) {
 async function finds(c, uid, e, k) {
   if (e.mudadas && e.mudadas[k] && e.mudadas[k].la) return e.mudadas[k].la;
   const d = +instant(c.dentro.ofThisOne(e, k).inicio);
-  const { itens: items } = await pages(c, `${ofEvent(c, uid)}/instances`, { maxResults: 250, maxAttendees: 1, timeMin: new Date(d - DAY).toISOString(), timeMax: new Date(d + 2 * DAY).toISOString() });
+  const { itens: items } = await pages(c, `${ofEvent(c, uid)}/instances`, { maxResults: perPage("google_agenda"), maxAttendees: 1, timeMin: new Date(d - DAY).toISOString(), timeMax: new Date(d + 2 * DAY).toISOString() });
   const x = items.find((y) => y.status !== "cancelled" && keyOf(point(y.originalStartTime || y.start)) === k);
   if (!x) throw refusal(NOT_FOUND, "Esta vez do compromisso não existe mais.");
   return x.id;
@@ -176,7 +177,7 @@ const BATCH_SIZE = ["colorId", "reminders", "visibility", "transparency", "atten
 export const googleCalendar = {
   /** Só o que mudou desde a marca; inteira na primeira vez, uma vez por dia e quando o Google esquece a marca (410). null: nada mudou. */
   async ler(c) {
-    const q = { maxResults: 2500, maxAttendees: 1, fields: FIELDS };
+    const q = { maxResults: perPage("google_agenda_inteira"), maxAttendees: 1, fields: FIELDS };
     if (c.d.marca && c.agora - c.d.inteira < DAY) {
       try {
         const { itens: items, marca: brand } = await pages(c, fromCalendar(c), { ...q, syncToken: c.d.marca });
@@ -303,7 +304,7 @@ function inOrder(l) {
 
 export const googleTasks = {
   async ler(c) {
-    const q = { maxResults: 100, fields: "nextPageToken,items(id,title,notes,status,due,parent,position,deleted)" };
+    const q = { maxResults: perPage("google_tarefas"), fields: "nextPageToken,items(id,title,notes,status,due,parent,position,deleted)" };
     const since = new Date(c.agora - DONE_OF).toISOString(), before = c.d.velhas, again = !before || c.duvida || c.agora - before.em >= OLD_EVERY;
     const [openOnes, doneList, oldList] = await Promise.all([
       pages(c, ofList(c), { ...q, showCompleted: false }),

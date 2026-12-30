@@ -904,6 +904,7 @@
 /odisseia/app/shared/speech_text.py
 /odisseia/app/shared/text.py
 /odisseia/app/shared/text_sizes.py
+/odisseia/app/shared/upload_parts.py
 /odisseia/app/shared/usage_estimate.py
 /odisseia/app/shared/ws_ha.py
 /odisseia/app/tables/age-ratings.json

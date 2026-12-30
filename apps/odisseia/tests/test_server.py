@@ -1291,15 +1291,17 @@ class TestFullReview(unittest.TestCase):
         return buf.getvalue()
 
     def test_zip_que_abre_grande_demais(self):
-        """O Importar lia o odisseia.json do .zip inteiro na memória: um .zip pequeno que abre em gigas derrubava o app.
-        Agora o odisseia.json e as capas somadas ficam no tamanho de um arquivo que dá para importar."""
-        data = json.dumps({"titulos": [], "notas": "x" * 5000})
-        with mock.patch.object(S, "MAX_IMPORT", 4000):
-            with self.assertRaisesRegex(ValueError, "^Um arquivo do backup passa de 0 MB, o máximo para importar\\.$"):
+        """Um .zip pequeno que abre em gigas derrubava o app. O do Exportar, por maior que seja, entra inteiro."""
+        data = json.dumps({"titulos": [], "notas": "x" * 200000})
+        with mock.patch.object(S, "MAX_OPEN", 4000):
+            with self.assertRaisesRegex(ValueError, "^O arquivo está danificado"):
                 S.read_package(self.zip_({"odisseia.json": data}))
-            covers = {f"capas/t0000000{i}.jpg": b"\xff\xd8" + bytes(1500) for i in range(1, 4)}
+            covers = {f"capas/t0000000{i}.jpg": b"\xff\xd8" + os.urandom(3000) for i in range(1, 6)}
             _, read_items = S.read_package(self.zip_(dict(covers, **{"odisseia.json": '{"titulos": []}'})))
-        self.assertEqual(sorted(read_items), ["t00000001.jpg", "t00000002.jpg"], "a capa que passa da soma fica de fora")
+        self.assertEqual(sorted(read_items), [f"t0000000{i}.jpg" for i in range(1, 6)], "nenhuma capa fica de fora")
+        self.assertEqual(read_items["t00000005.jpg"], covers["capas/t00000005.jpg"])
+        with mock.patch.object(S.backup.shutil, "disk_usage", return_value=mock.Mock(free=10)), self.assertRaisesRegex(ValueError, "Falta espaço livre"):
+            S.read_package(self.zip_(dict(covers, **{"odisseia.json": '{"titulos": []}'})))
         # o .zip que diz um tamanho e abre maior: o zipfile para no tamanho dito e o CRC não bate
         z = bytearray(self.zip_({"odisseia.json": data}))
         struct.pack_into("<I", z, z.find(b"PK\x03\x04") + 22, 10)

@@ -49,6 +49,13 @@ _LOCK = threading.Lock()
 PIE = "O IGDB não respondeu direito. Tente de novo daqui a pouco."
 
 
+_limits = {"per_page": 100}  # quantos jogos pedir de uma vez: o da service-limits, que o data/tables.py traz
+
+
+def use_limits(data):
+    _limits["per_page"] = data["por_pagina"]["igdb"]
+
+
 class IgdbError(Exception):
     """Um erro para mostrar na tela, já em português."""
 
@@ -180,10 +187,11 @@ class IGDB:
 
     def by_ids(self, ids):
         """Os jogos destes números, na mesma ordem (os que o IGDB não tem ficam de fora)."""
-        ids = [int(i) for i in ids if isinstance(i, int) and not isinstance(i, bool)][:500]
-        if not ids:
-            return []
-        rs = {x["id"]: x for x in self._ask_for("games", f"{FIELDS} where id = ({','.join(map(str, ids))}); limit {len(ids)};") if isinstance(x.get("id"), int)}
+        ids, size = [int(i) for i in ids if isinstance(i, int) and not isinstance(i, bool)], _limits["per_page"]
+        rs = {}
+        for i in range(0, len(ids), size):
+            some = ids[i:i + size]
+            rs.update((x["id"], x) for x in self._ask_for("games", f"{FIELDS} where id = ({','.join(map(str, some))}); limit {len(some)};") if isinstance(x.get("id"), int))
         return [rs[i] for i in ids if i in rs]
 
     def _most_popular(self, name, limit, offset):
@@ -230,8 +238,13 @@ class IGDB:
         c = self._ask_for("collections", f"fields name; where id = {n};")
         if not c:
             raise IgdbError("O IGDB não achou essa coleção.")
-        rs = self._ask_for("games", f"{FIELDS} where collections = ({n}) & version_parent = null; limit 200;")
-        games = sorted((summary(x) for x in rs if valid(x, NOT_IN_COLLECTION)), key=lambda j: (not j["data"], j["data"]))[:100]
+        rs, size = [], _limits["per_page"]
+        while len(rs) % size == 0:  # a página cheia pode ter outra depois
+            more = self._ask_for("games", f"{FIELDS} where collections = ({n}) & version_parent = null; sort id asc; limit {size}; offset {len(rs)};")
+            if not more:
+                break
+            rs += more
+        games = sorted((summary(x) for x in rs if valid(x, NOT_IN_COLLECTION)), key=lambda j: (not j["data"], j["data"]))
         return {"igdb": n, "nome": _txt(c[0].get("name"), 160) or "Sem nome", "capa": next((j["capa"] for j in games if j["capa"]), ""),
                 "sinopse": "", "itens": games}
 
@@ -256,9 +269,9 @@ class IGDB:
 
     def durations(self, ids):
         """O tempo médio para terminar cada jogo, em minutos: {número: {h: só a história, n: com extras, c: com tudo}}."""
-        out = {}
-        for i in range(0, len(ids), 500):
-            which_ones = ids[i:i + 500]
+        out, size = {}, _limits["per_page"]
+        for i in range(0, len(ids), size):
+            which_ones = ids[i:i + size]
             for x in self._ask_for("game_time_to_beats", f"fields game_id,hastily,normally,completely; where game_id = ({','.join(map(str, which_ones))}); limit {len(which_ones)};"):
                 n = x.get("game_id")
                 if isinstance(n, int):

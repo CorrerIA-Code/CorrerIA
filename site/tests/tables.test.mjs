@@ -10,6 +10,7 @@ import { findCity, readWeather } from "../app/lib/weather.js";
 import { TABLE as ERRORS, checkServiceErrors, refusalGroup, useServiceErrors } from "../app/lib/service-errors.js";
 import { createTables, keepFresh } from "../app/lib/tables.js";
 import { WEATHER, ZONES, checkWeather, checkZones, fromWeatherApi, useWeather, useZones, windowsZone } from "../app/lib/outside-lists.js";
+import { TABLE as SIZES, checkPageSizes, perPage, usePageSizes } from "../app/lib/page-sizes.js";
 
 const read = (name) => fs.readFileSync(new URL(`../${name}`, import.meta.url), "utf8").replaceAll("\r", "");
 const BUNDLED = JSON.parse(read(`app/tables/${TABLE}.json`));
@@ -128,4 +129,17 @@ test("os fusos do Windows e os códigos do WeatherAPI: o que a tabela diz vale n
   const { "America/Sao_Paulo": sp, ...without } = zones.data.fusos;
   assert.equal(sp, windowsZone("America/Sao_Paulo"));
   for (const data of [null, {}, { fusos: without }, { fusos: { ...zones.data.fusos, "A B": "X Time" } }, { fusos: { ...zones.data.fusos, "Lugar/Novo": "<b>" } }, { fusos: { ...zones.data.fusos, "Lugar/Novo": 3 } }]) assert.throws(() => checkZones(data));
+});
+
+test("quantos itens pedir por página do Google e do Outlook: o que a tabela diz vale na hora, e a errada não entra", async (t) => {
+  const limits = JSON.parse(read(`app/tables/${SIZES}.json`));
+  t.after(() => usePageSizes(limits.data));
+  const newOne = structuredClone(limits);
+  Object.assign(newOne, { updated: "2027-01-02" }).data.por_pagina.google_agenda_inteira = 1000;
+  const { tables, clock } = open(t, () => reply(newOne), SIZES);
+  assert.equal(perPage("google_agenda_inteira"), 2500);
+  clock.now += 25 * 3600000;
+  await tables.refresh();
+  assert.equal(perPage("google_agenda_inteira"), 1000);
+  for (const data of [null, {}, { por_pagina: {} }, { por_pagina: { ...limits.data.por_pagina, outlook_agenda: 0 } }, { por_pagina: { ...limits.data.por_pagina, google_tarefas: "100" } }]) assert.throws(() => checkPageSizes(data));
 });

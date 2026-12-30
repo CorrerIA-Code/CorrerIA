@@ -1,5 +1,11 @@
 # Mudanças
 
+## 0.122.0
+
+- **Importar**: recebe um arquivo de qualquer tamanho, e a tela mostra quanto já foi. Antes, o máximo era 90 MB, e uma casa com muitas capas não trazia de volta o que ela mesma exportou. A capa que passava do limite ficava de fora sem dizer.
+- **Coleções de jogos**: aparecem todos os jogos. Antes, só os 100 primeiros.
+- **Por dentro**: quantos itens pedir de cada vez ao IGDB, à PlayStation e à EA vem de uma tabela, que muda sem atualizar o módulo.
+
 ## 0.121.2
 
 - **Por dentro**: o idioma com que o Kindle entra na Amazon vem de uma tabela, que muda sem atualizar o módulo. Nada muda na tela.

@@ -680,6 +680,9 @@
    ]
   },
   "python": {
+   "upload_parts.py": [
+    "odisseia"
+   ],
    "amazon_app.py": [
     "correria",
     "odisseia"
