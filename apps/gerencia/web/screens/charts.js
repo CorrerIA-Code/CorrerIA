@@ -12,7 +12,7 @@ import { render } from "../core/render.js";
 import { api, persist } from "../core/save.js";
 import { S } from "../core/state.js";
 import { LONG_MONTHS, addYm, activeIn, catOf, withDiscounts, compToday, compYm, accounts, cashDate, isContribution, isReversal, isRec, done, entriesBetween, capitalize, memo, accountName, monthName, instance, monthSummary, cashBalance, expectedBalance, noNegative, hasBox } from "../helpers/cash-math.js";
-import { MONTHS, NF0, brl, compact, colorOk, today, iso, pct, plural, wasLeft } from "../helpers/format.js";
+import { MONTHS, NF0, RS, brl, compact, colorOk, today, iso, pct, plural, wasLeft } from "../helpers/format.js";
 import { todayValue } from "../helpers/investments-math.js";
 import { cardsChart, moveChart, chartsSortOrder } from "../shared/card-order.js";
 import { attrs, html, intercalar, doMerge, keyed, nothing, chunks, svg } from "../shared/lit.js";
@@ -394,11 +394,11 @@ function sectionMovedUp(s, field) {
   let rank = s.itens.filter(x => Math.abs(diff(x)) >= 0.5).sort((a, b) => diff(b) - diff(a) || (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0));
   if (rank.length > GF.ranking) { const keep = new Set(rank.slice().sort((a, b) => Math.abs(diff(b)) - Math.abs(diff(a))).slice(0, GF.ranking)); rank = rank.filter(x => keep.has(x)); }
   const month = longMonth(s.mes), n = s.itens.filter(x => roseFrom(x, field)).length, signal = n ? 'ruim' : s.itens.length ? 'bom' : 'neutro';
-  const text = n ? `${plural(n, 'categoria subiu', 'categorias subiram')}${n > 3 ? '. As 3 maiores' : ''}: ${roseText(s, field)}` : 'Nenhuma categoria subiu mais de R$ 20 e 10%';
+  const text = n ? `${plural(n, 'categoria subiu', 'categorias subiram')}${n > 3 ? '. As 3 maiores' : ''}: ${roseText(s, field)}` : 'Nenhuma categoria subiu mais de R$\u00a020 e 10%';
   return cashSec(media ? 'subiu3' : 'subiu', 'trend', media ? 'O que mais subiu em 3 meses' : 'O que mais subiu no mês', bodyG(signal, text,
     rank.length ? chunks([svgG(divergingG(rank, field), 'Gastos por categoria contra ' + (media ? 'a média de 3 meses' : 'o mês anterior')), legendG([['ruim', 'Subiu'], ...(rank.some(x => diff(x) > 0 && !roseFrom(x, field)) ? [['mut', 'Subiu pouco']] : []), ['bom', 'Caiu']])])
       : emptyG(`Nenhuma mudança nos gastos de ${month} até o dia ${s.dia}.`),
-  `${capitalize(month)} até o dia ${s.dia}, contra ${media ? 'a média dos 3 meses antes' : 'o mês anterior'} até o mesmo dia. Pela data da compra. Vermelho: subiu pelo menos R$ 20 e 10%.`), signalTone(signal), false, 'g-');
+  `${capitalize(month)} até o dia ${s.dia}, contra ${media ? 'a média dos 3 meses antes' : 'o mês anterior'} até o mesmo dia. Pela data da compra. Vermelho: subiu pelo menos ${RS}20 e 10%.`), signalTone(signal), false, 'g-');
 }
 // o uso do limite mês a mês (o /data/cartoes_uso.json que o servidor guarda)
 export function loadCardUsage() {

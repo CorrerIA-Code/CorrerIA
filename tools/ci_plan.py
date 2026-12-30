@@ -74,10 +74,13 @@ def folder(name):
 
 
 def tests(apps, extras=()):
-    unit = [{"app": a, "name": NAMES[a] + (f", part {p}" if UNIT[a].get("parts", 1) > 1 else ""), "part": p, "parts": UNIT[a].get("parts", 1),
+    # com o relógio mais de um mês à frente (DAYS), o certificado do GitHub aparece vencido, e ele perde a máquina que demora (clock.sh): o dobro delas
+    twice = 2 if int(os.environ.get("DAYS") or 0) > 30 else 1
+    units = {a: UNIT[a].get("parts", 1) * (twice if "$PART/" in UNIT[a]["run"] else 1) for a in apps}  # o InventarIA tem uma pasta de testes em cada parte
+    unit = [{"app": a, "name": NAMES[a] + (f", part {p}" if units[a] > 1 else ""), "part": p, "parts": units[a],
              **{"browser": False, "apt": "", "pip": "", "screen": False, "language": "Python", **{k: v for k, v in UNIT[a].items() if k != "parts"}}}
-            for a in apps for p in range(1, UNIT[a].get("parts", 1) + 1)]
-    visual = [{"app": a, "name": f"{NAMES[a]}, part {p}", "part": p, "parts": VISUAL[a]} for a in apps for p in range(1, VISUAL.get(a, 0) + 1)]
+            for a in apps for p in range(1, units[a] + 1)]
+    visual = [{"app": a, "name": f"{NAMES[a]}, part {p}", "part": p, "parts": n} for a in apps for n in [VISUAL.get(a, 0) * twice] for p in range(1, n + 1)]
     browsers = [{"app": a, "name": f"{NAMES[a]} on {BROWSER_NAMES[b]}", "browser": b, "kind": BROWSERS[a][0], "files": BROWSERS[a][1]} for a in apps for b in BROWSER_NAMES]
     return {"extras": [{"name": EXTRAS[x], "folder": folder(x)} for x in extras], "unit": unit, "visual": visual, "browsers": browsers, "coverage": [{"app": a, "name": NAMES[a], "min": MINIMUM.get(a, 95)} for a in apps if UNIT[a].get("screen") or a in ("inventaria", "economia")]}
 

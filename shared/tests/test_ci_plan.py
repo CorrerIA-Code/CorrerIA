@@ -22,6 +22,17 @@ class Browsers(unittest.TestCase):
                 places = [f"tests/{name}"] if kind == "unit" else [f"tests/e2e/{name}.py", f"tests/{name}.py"]
                 self.assertTrue(any(os.path.isfile(os.path.join(ROOT, "apps", app, p)) for p in places), f"{app}: {name}")
 
+    def test_com_o_relogio_adiantado_as_partes_dobram(self):
+        def parts(days, app, kind):
+            with mock.patch.dict(os.environ, {"DAYS": days}):
+                return [(j["part"], j["parts"]) for j in ci_plan.tests([app])[kind]]
+        for app, kind, n, far in (("inventaria", "visual", ci_plan.VISUAL["inventaria"], 2), ("gerencia", "unit", ci_plan.UNIT["gerencia"]["parts"], 2),
+                                  ("inventaria", "unit", ci_plan.UNIT["inventaria"]["parts"], 1), ("resolvia", "unit", 1, 1)):
+            with self.subTest(app=app, kind=kind):
+                self.assertEqual(parts("", app, kind), [(p, n) for p in range(1, n + 1)])
+                self.assertEqual(parts("3", app, kind), parts("", app, kind))
+                self.assertEqual(parts("180", app, kind), [(p, far * n) for p in range(1, far * n + 1)])
+
     def test_sem_nada_mudado_sem_trabalho(self):
         self.assertEqual({k: v for k, v in ci_plan.tests([]).items() if v}, {})
 

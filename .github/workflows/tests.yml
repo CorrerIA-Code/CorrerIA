@@ -1,6 +1,8 @@
 # Os testes, só dos apps que mudaram (tools/ci_plan.py). Roda num pedido de mudança, num ramo test-*, à mão, e dentro da ação Publicar.
 name: CorrerIA - Tests
 
+run-name: ${{ inputs.days && format('CorrerIA - Tests, {0} days ahead', inputs.days) || '' }}
+
 on:
   pull_request:
   push:
@@ -10,6 +12,9 @@ on:
       apps:
         description: "Os apps, separados por espaço, ou all (vazio: os que mudaram)"
         default: ""
+      days:
+        description: "Quantos dias adiantar o relógio, como 31 (vazio: hoje)"
+        default: ""
   workflow_call:
     inputs:
       apps:
@@ -18,6 +23,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  DAYS: ${{ inputs.days }} # o relógio adiantado (.github/scripts/clock.sh): só enquanto os testes rodam
 
 jobs:
   plan:
@@ -50,8 +58,16 @@ jobs:
         with:
           pip: -r tools/requirements.txt
       - run: python tools/check.py
+      - name: Clock ahead
+        id: ahead
+        if: ${{ !cancelled() && inputs.days }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/clock.sh" "$DAYS"
       - name: Shared Python code
+        if: ${{ !cancelled() }} # uma conferência que reprovou não esconde o que estes dizem
         run: python shared/tests/run.py
+      - name: Clock back
+        if: always() && steps.ahead.outcome == 'success'
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/clock.sh" "-$DAYS"
 
   unit:
     name: ${{ matrix.name }}
@@ -77,6 +93,10 @@ jobs:
           browser: ${{ matrix.browser }}
           pip: ${{ matrix.pip }}
           apt: ${{ matrix.apt }}
+      - name: Clock ahead
+        id: ahead
+        if: inputs.days
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/clock.sh" "$DAYS"
       - name: Tests and coverage
         env:
           TZ: America/Sao_Paulo
@@ -88,6 +108,9 @@ jobs:
           ( ${{ matrix.run }} ) 2>&1 | tee output.txt
           # um teste pulado é um teste que não rodou
           ! tail -n 3 output.txt | grep -q "skipped"
+      - name: Clock back
+        if: always() && steps.ahead.outcome == 'success'
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/clock.sh" "-$DAYS"
       - name: Coverage summary
         if: always()
         run: |
@@ -134,7 +157,14 @@ jobs:
         with:
           python-version: "3.13"
       - run: "pip install -q --no-deps --require-hashes --only-binary :all: -r requirements.txt"
+      - name: Clock ahead
+        id: ahead
+        if: inputs.days
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/clock.sh" "$DAYS"
       - run: python -m unittest discover -s tests
+      - name: Clock back
+        if: always() && steps.ahead.outcome == 'success'
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/clock.sh" "-$DAYS"
 
   visual:
     name: ${{ matrix.name }}, screens
@@ -151,12 +181,19 @@ jobs:
       - uses: ./.github/actions/setup # os 8 montados: os visuais abrem um app dentro do outro
         with:
           browser: true
+      - name: Clock ahead
+        id: ahead
+        if: inputs.days
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/clock.sh" "$DAYS"
       - run: apps/${{ matrix.app }}/tests/e2e/run.sh
         env:
           E2E_TMP: ${{ runner.temp }}/e2e
           E2E_PARTE: ${{ matrix.part }}
           E2E_PARTES: ${{ matrix.parts }}
           COBERTURA_TELA: ${{ github.workspace }}/measures/tela
+      - name: Clock back
+        if: always() && steps.ahead.outcome == 'success'
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/clock.sh" "-$DAYS"
       - uses: actions/upload-artifact@v7
         with:
           name: measures-${{ matrix.app }}-visual-${{ matrix.part }}
@@ -185,10 +222,17 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           browser: ${{ matrix.browser }}
+      - name: Clock ahead
+        id: ahead
+        if: inputs.days
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/clock.sh" "$DAYS"
       - run: python tools/test.py ${{ matrix.app }} ${{ matrix.kind }} ${{ matrix.files }}
         env:
           BROWSER: ${{ matrix.browser }}
           E2E_TMP: ${{ runner.temp }}/e2e
+      - name: Clock back
+        if: always() && steps.ahead.outcome == 'success'
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/clock.sh" "-$DAYS"
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

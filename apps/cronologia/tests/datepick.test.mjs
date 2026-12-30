@@ -68,9 +68,10 @@ describe("<date-pick>: the shortcuts and Outra data", () => {
     assert.equal(dp._month, null, "a day picks it and closes");
   });
   it("Outra data with no date opens on the month of the min (a date that can not be before it)", () => {
-    const { dp, view } = field({ kind: "nenhum", min: "2027-03-10" });
+    const march = `${new Date().getFullYear() + 1}-03`;
+    const { dp, view } = field({ kind: "nenhum", min: `${march}-10` });
     click(view(), "Escolher a data");
-    assert.equal(dp._month, "2027-03");
+    assert.equal(dp._month, march);
     const days = controls(view()).filter((c) => /cal-day/.test(c.attrs));
     assert.equal(days.filter((c) => / disabled/.test(c.attrs)).length, 9, "1 to 9 March can not be picked");
     click(view(), "Escolher a data");

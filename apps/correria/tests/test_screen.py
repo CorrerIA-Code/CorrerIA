@@ -75,7 +75,7 @@ class Screen(unittest.TestCase):
         S.AI_REQUESTS.clear()  # O Tamanho do pedido do Uso da IA, como o arquivo do uso
         delete_folder(S.SHARE_DIR)
         os.makedirs(S.SHARE_DIR)
-        S.STATE.update(ultimo_webhook=None, assinatura_errada=None, verificado_em=None, conta=None, conta_em=None)
+        S.STATE.update(ultimo_webhook=None, assinatura_errada=None, verificado_em=None, conta=None, conta_em=None, ia=None)
         S.OUT_MARK.update(em=None, ok=None, erro="", via="")
         S.TUNNEL["em"] = None
         self.meta.requests.clear()

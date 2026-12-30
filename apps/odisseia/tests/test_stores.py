@@ -447,6 +447,21 @@ class TestPrices(Base):
         self.assertFalse(S.PRICES_JOB["ativo"])
         self.assertIn("Preços: quebrou", self.logs)
 
+    def test_a_conferencia_que_acaba_enquanto_a_tela_le(self):
+        """A tela pergunta de novo enquanto há conferência: com os preços de antes e «parada», o resultado não aparecia até abrir a tela outra vez."""
+        def ends(read, over):
+            def new_one(*a):
+                out = read(*a)
+                over()  # acabou logo depois desta leitura
+                return out
+            return new_one
+        for read, job, flag, ask in (("prices_read", S.PRICES_JOB, {"ativo": True}, lambda: self.ask_for("GET", "/api/precos")[1]["ativo"]),
+                                     ("library_read", S.STORES_JOB, {"steam": True}, lambda: any(x["atualizando"] for x in self.ask_for("GET", "/api/lojas")[1]["lojas"])),
+                                     ("news_read_state", S.NEWS_JOB, {"ativo": True}, lambda: S.news_state()["job"]["ativo"])):
+            with self.subTest(read), mock.patch.dict(job, flag), mock.patch.object(S, read, ends(getattr(S, read), lambda job=job, flag=flag: job.update(dict.fromkeys(flag, False)))):
+                self.assertTrue(ask(), "a tela ainda não viu o que esta conferência trouxe")
+                self.assertFalse(ask())
+
     def test_os_que_a_casa_tem_ou_joga_ficam_de_fora(self):
         S.add({"tipo": "jogo", "igdb": 709, "situacao": "quero"}, "person.ana")  # Rio de Pedra: já tem na Steam
         targets = [a["nome"] for a in S.target_prices(S.read())]

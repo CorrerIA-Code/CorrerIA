@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.120.13
+
+- **Menor preço, lojas e novidades dos jogos**: às vezes a conferência acabava e o resultado só aparecia ao sair da tela e voltar. Agora ele aparece sozinho.
+
 ## 0.120.12
 
 - **Google Livros**: o texto do limite de buscas ficou mais claro.

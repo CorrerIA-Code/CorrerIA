@@ -8,9 +8,10 @@ import unittest
 import unittest.mock as mock
 
 from tests import test_screen_states as TE
-from tests.base import says_who_manages
+from tests.base import HOME_ADM, says_who_manages
 from tests.fake_google import APPLICATION, CID, SECRET, InServer
 from tests.test_rounds import Base as RBase, S
+from integrations import outside_mcp  # noqa: E402
 
 HINT = "Só quem administra muda as chaves e as contas da casa."
 DONT_KNOW = "Não consegui conferir quem administra. Espere um pouco e tente de novo."
@@ -101,6 +102,25 @@ class OnHomeServer(InServer, RBase):
             for who, code in (("u-beto", ""), ("u-ana", "ABCD-1234")):
                 self.how(who)
                 self.assertEqual(self.j("/api/estado")[1]["outlook"]["codigo"], code, who)
+
+    def test_o_home_assistant_que_nao_respondeu_e_perguntado_de_novo_logo(self):
+        """O Home Assistant ligando: a Ana ficava um minuto sem ver o código, como quem não administra."""
+        self.all_enters()
+        self.how("u-ana")
+        S._admin_of.clear()
+        clock, is_up = [1000.0], []
+
+        def ask(*_, **__):
+            if not is_up:
+                raise OSError("ligando")
+            return HOME_ADM
+        with mock.patch.object(S.MICROSOFT, "request", {"codigo": "ABCD-1234", "pagina": "https://exemplo.com/entrar"}), \
+                mock.patch.object(S.ws_ha, "ask", ask), mock.patch.object(outside_mcp, "time", mock.Mock(monotonic=lambda: clock[0])):
+            seen = []
+            for clock[0], up in ((1000.0, False), (1004.9, True), (1005.0, True)):
+                is_up[:] = [up] * up
+                seen.append(self.j("/api/estado")[1]["outlook"]["codigo"])
+        self.assertEqual(seen, ["", "", "ABCD-1234"], "não pergunta a cada pedido, e em 5 segundos pergunta de novo")
 
     def test_o_resto_continua_de_todos(self):
         self.all_enters()

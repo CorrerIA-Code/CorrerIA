@@ -43,8 +43,9 @@ def nfe(key, store, items):
 
 
 KEYS = [f"4226121234567800019065002000012345{n}000123456" for n in (1, 2, 3)]
-RECALL = {"tipo": "recall", "titulo": "Recall da fonte de energia", "resumo": "O fabricante chamou de volta o lote: a fonte pode esquentar.", "data": "2026-03-01", "fonte": "https://fab.exemplo/r", "boato": False, "nova": True}
-NEW_ONE = {"tipo": "atualizacao", "titulo": "Atualização do sistema melhora o som", "resumo": "Corrige o som pela barra.", "data": "2026-10-20", "fonte": "https://fab.exemplo/a", "boato": False, "nova": True}
+ago = lambda days: (datetime.now() - timedelta(days=days)).date().isoformat()  # noqa: E731  as de mais de um ano saem da lista
+RECALL = {"tipo": "recall", "titulo": "Recall da fonte de energia", "resumo": "O fabricante chamou de volta o lote: a fonte pode esquentar.", "data": ago(300), "fonte": "https://fab.exemplo/r", "boato": False, "nova": True}
+NEW_ONE = {"tipo": "atualizacao", "titulo": "Atualização do sistema melhora o som", "resumo": "Corrige o som pela barra.", "data": ago(70), "fonte": "https://fab.exemplo/a", "boato": False, "nova": True}
 
 
 async def body(r, p):

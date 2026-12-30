@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.238.3
+
+- **Conta do Outlook**: com o Home Assistant ligando ou demorando a responder, quem administra tocava em **Entrar com o Outlook** e ficava até um minuto sem ver o código. Agora ele aparece em poucos segundos.
+- **Assuntos acompanhados**: às vezes a busca acabava e a novidade só aparecia ao sair da tela e voltar. Agora ela aparece sozinha.
+
 ## 1.238.2
 
 - **Textos mais claros**: a mesma pergunta nas rondas que põem algo na lista de compras, o preço de cada modelo de IA («para ler» e «para responder»), o limite de buscas do YouTube, a conta do Spotify e o login do Google que venceu.

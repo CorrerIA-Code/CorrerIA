@@ -283,7 +283,9 @@ class Rules(FromScreen):
     def test_a_regua(self):
         self.with_("google_agenda", "google_tarefas", yes=("Família",))
         self.with_outlook("Trabalho")
-        card = """m => { const S = window.CORRERIA_TESTE.S, A = S.e.agendas; S.tela = 'opcoes'; S.aba = 'apps'; Object.assign(A.google_agenda, m.a || {}); Object.assign(A.google_tarefas, m.t || {});
+        # com o código à vista, a tela pergunta ao servidor a cada 4 segundos: a resposta trocava o que se mede no meio da medida
+        card = """m => { const go = window.fetch; window.fetch = (u, o) => String(u).endsWith('api/estado') ? new Promise(() => {}) : go(u, o);
+            const S = window.CORRERIA_TESTE.S, A = S.e.agendas; S.tela = 'opcoes'; S.aba = 'apps'; Object.assign(A.google_agenda, m.a || {}); Object.assign(A.google_tarefas, m.t || {});
             if (m.fora) S.e.google.conta.conectado = S.e.outlook.conectado = false; if (m.o) Object.assign(S.e.outlook, { conectado: false }, m.o); window.CORRERIA_TESTE.render(); }"""
         self.open_()
         screen_list = [(name, lambda pg, m=m: (pg.evaluate(card, m), pg.wait_for_selector("#google .sub-op"))) for name, m in (

@@ -71,6 +71,7 @@ def itad_key():
 def stores_state(d=None):
     """O que a tela vê das lojas (sem chave nem sessão: o fim, a conta, quantos jogos, quando e o erro de cada uma)."""
     d = d or store.read()
+    busy = {k for k, v in list(STORES_JOB.items()) if v}  # antes da biblioteca, como no prices_state
     ss, b = store_sessions(), library_read()
     out = []
     for shop in R.STORES:
@@ -78,7 +79,7 @@ def stores_state(d=None):
         out.append({"id": shop, "nome": LJ.NAMES[shop], "ligada": R.is_store_enabled(d, shop), "conectada": s.get("ok") is True,
                     "conta": str(s.get("conta") or ""), "fim": str(s.get("fim") or ""), "jogos": len(x.get("jogos") or []),
                     "desejos": len(x.get("desejos") or []), "em": str(x.get("em") or ""), "erro": str(x.get("erro") or ""),
-                    "tipo": str(x.get("tipo") or ""), "atualizando": bool(STORES_JOB.get(shop))})
+                    "tipo": str(x.get("tipo") or ""), "atualizando": shop in busy})
     k = itad_key()
     return {"lojas": out, "itad": {"chave": bool(k), "fim": LJ.end(k)}}
 

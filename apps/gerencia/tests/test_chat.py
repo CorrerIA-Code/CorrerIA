@@ -424,6 +424,7 @@ class TestSendRealAI(unittest.TestCase):
         S.IA_MOCK, S.TOKEN, S.HA_API = False, "token-teste", self.ha.url
         d = data()
         d["ajustes"]["ia_entidade"] = "ai_task.minha"
+        next(x for x in d["lancamentos"] if x["id"] == "l-luz")["data"] = date.today().isoformat()  # a conta atrasada há mais de 2 meses sai da lista
         S.save(d, version=False)
         S.CHAT.clear()
 

@@ -4,6 +4,7 @@
 import asyncio
 import os
 import re
+from datetime import date
 
 from playwright.async_api import async_playwright
 
@@ -34,6 +35,7 @@ def before(S):
 
 async def main():
     with Anvisa() as anvisa, App({"cep": CEP, "raio_km": 5, "categorias": ["farmacias"], "lista": ITEM_LIST}, fetch=False, before=before, env={"OFERTAS_CMED": anvisa.page}) as app:
+        anvisa.version = f"{date.today():%Y%m%d}_112947124"  # com mais de 60 dias, a frase diz também o dia da tabela
         offers = app.saved_offers()
         async with async_playwright() as p:
             for w, dark_tone in ((390, False), (320, True), (1280, False), (390, True), (1280, True)):
@@ -52,7 +54,7 @@ async def main():
                 check(not await pg.is_checked("#opGenerico") and cleaned(await pg.text_content("#opGenericoSt")) == "Os genéricos do remédio da lista e o preço máximo por lei, pela tabela da Anvisa.", f"{label_text}: vem desligado")
                 check(await pg.evaluate("() => !!document.querySelector('label[for=opGenerico]').closest('.set-row').querySelector('svg')"), f"{label_text}: a chave com o ícone, como as outras")
                 await pg.click("#opGenerico")
-                await waits(pg, "() => /^Tabela da Anvisa de 24\\/12\\/2026, com o preço máximo de ES\\./.test(document.getElementById('opGenericoSt').textContent)", 60000)
+                await waits(pg, f"() => document.getElementById('opGenericoSt').textContent.startsWith('Tabela da Anvisa de {date.today():%d/%m/%Y}, com o preço máximo de ES.')", 60000)
                 check(await was_saved(app, lambda c: c["repor"].get("generico") is True), f"{label_text}: baixou a tabela e diz de quando ela é")
                 # ---- o ICMS do estado: o da tabela, ou um dos que a planilha tem
                 check(cleaned(await pg.text_content("#opIcmsSt")) == f"Muda o preço máximo por lei. Na tabela de {DAY}, é 17%." and await pg.input_value("#opIcms") == "", f"{label_text}: o ICMS da tabela, com o dia dela")

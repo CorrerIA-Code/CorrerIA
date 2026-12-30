@@ -64,13 +64,14 @@ def target_prices(d, b=None):
 
 def prices_state(d=None):
     d = d or store.read()
+    busy = stores.PRICES_JOB["ativo"]  # antes dos preços: a conferência que acabasse no meio saía como parada, com os de antes, e a tela não perguntava mais
     p = stores.prices_read()
     pre, gra = R.prices_enabled(d), R.free_enabled(d)
     names = {a["k"]: a["nome"] for a in target_prices(d)} if pre else {}
     games = {k: dict(v, promo=PR.on_promotion(v), nome=names[k]) for k, v in p["jogos"].items() if k in names}
     g = p["gratis"]
     return {"precos": pre, "gratis_ligado": gra, "jogos": games, "alvos": list(names), "ultima": p["ultima"] if pre else {}, "erro": str(p.get("erro") or "") if pre else "",
-            "ativo": stores.PRICES_JOB["ativo"], "fonte": "itad" if stores.itad_key() else "cheapshark",
+            "ativo": busy, "fonte": "itad" if stores.itad_key() else "cheapshark",
             "gratis": {"itens": g.get("itens") or [], "em": g.get("em", ""), "erro": g.get("erro", "")} if gra else {"itens": []}}
 
 

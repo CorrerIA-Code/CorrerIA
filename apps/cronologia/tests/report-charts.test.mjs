@@ -1,4 +1,4 @@
-import test from "node:test";
+import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import { rangeFromKey, cronologiaReportData, cronologiaReportPdf } from "../rootfs/app/reports/report.js";
 import { Pdf, wrap, textWidth, glyphChar, isGlyph } from "../rootfs/app/shared/pdf.js";
@@ -210,6 +210,9 @@ import { render, click, controls, text } from "./_lit.mjs";
 import { renderCronologiaCharts } from "../frontend/src/screens/reports/charts.js";
 import { renderCronologiaReport } from "../frontend/src/screens/reports/charts-report.js";
 import { PALETTE } from "../frontend/src/helpers/util.js";
+
+// o Relatório só conta as marcações dos últimos meses: sem o dia parado, as de dezembro saíam da conta com o tempo
+mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-30T12:00:00-03:00") });
 
 test("routes.js reconhece /graficos e /relatorio", () => {
   assert.deepEqual(viewOf("/graficos"), { name: "graficos" });

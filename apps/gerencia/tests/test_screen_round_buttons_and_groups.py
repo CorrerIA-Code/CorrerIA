@@ -62,10 +62,11 @@ class TestRoundButtons(BenScreen):
               return [b.getBoundingClientRect().right, l.getBoundingClientRect().right]; }})()""")
             self.assertAlmostEqual(r[0], r[1], delta=1, msg=b)
         # o Descartar do Para conferir
-        self.addCleanup(lambda: self.js("(T.S.loteBen = null, true)"))
-        # a leitura do servidor pode chegar depois e pôr a lista vazia: põe até a linha aparecer
-        self.pg.wait_for_function("""() => { const T = window.GERENCIA_TESTE; T.S.loteBen = { achados: { 'conta:k-beto': { beneficios: [{ nome: 'Sala VIP' }] } } }; T.render();
-          return !!document.querySelector('#ben-cartoes .achado-row [data-a="achado-tirar"]'); }""")
+        self.addCleanup(lambda: self.js("(Object.defineProperty(T.S, 'loteBen', { value: null, writable: true, configurable: true, enumerable: true }), true)"))
+        # a leitura do servidor pode chegar a qualquer momento e pôr a lista vazia: até o fim do teste, vale esta
+        self.js("""(() => { const mine = { achados: { 'conta:k-beto': { beneficios: [{ nome: 'Sala VIP' }] } } };
+          Object.defineProperty(T.S, 'loteBen', { get: () => mine, set() {}, configurable: true, enumerable: true }); T.render(); return true; })()""")
+        self.pg.wait_for_selector('#ben-cartoes .achado-row [data-a="achado-tirar"]')
         self.round_one('#ben-cartoes .achado-row [data-a="achado-tirar"]', "Descartar")
         self.assertFalse(self.js("document.querySelector('#ben-cartoes [data-a=\"achado-tirar\"] svg path').getAttribute('d')").startswith("M20 6"), "o X, não o check")
         r = self.js("""(() => { const b = document.querySelector('#ben-cartoes [data-a="achado-tirar"]'), l = b.closest('.ben-row');

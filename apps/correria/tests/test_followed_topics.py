@@ -309,6 +309,19 @@ class TheSearch(Base):
         with self.assertRaisesRegex(ValueError, "está desligado"):
             self.t.add({"assunto": "x"})
 
+    def test_the_search_that_ends_while_the_list_is_read(self):
+        """A tela pergunta de novo enquanto há busca: com a lista de antes e «parado», a novidade não aparecia até abrir a tela outra vez."""
+        topic, real = self.add(), self.t.news
+        self.t.asking.add(topic["id"])
+
+        def news(*a):
+            read = real(*a)
+            self.t.asking.clear()  # acabou logo depois desta leitura
+            return read
+        with mock.patch.object(self.t, "news", news):
+            self.assertTrue(self.only()["buscando"], "a tela ainda não viu o que esta busca trouxe")
+        self.assertFalse(self.only()["buscando"])
+
     def test_two_at_once_and_twice_in_a_minute(self):
         topic = self.add()
         self.assertFalse(self.t.claim(topic["id"], by_hand=True), "acabou de buscar")

@@ -4,12 +4,16 @@ um banco cadastrado (inventado, servida aqui mesmo) lida pela IA simulada, o equ
 destaque, o Conferir agora e, em
 Opções, o aviso no celular com o horário, o Testar e quem recebe. Bancos, taxas e pessoas inventados."""
 import json
+import os
 import sys
 import threading
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 from _checks import is_equal, has, yes, state, spaces, photo
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'app'))
+from services import calc  # noqa: E402
 
 SP = sys.argv[1]
 errors = []
@@ -87,7 +91,10 @@ with sync_playwright() as p:
     is_equal(state(pg)["bancos"][0].get("ofertas"), URL, "a página gravada no banco")
     pos = rows(pg, "pos")
     is_equal(pos[0][:2], ["CDB Banco Sol", "125% do CDI"], "a melhor do pós-fixado é a oferta da página")
-    yes(pos[1][0] == "LCA Banco Sol" and pos[1][3].startswith("como CDB de 11"), "a LCA com o equivalente em CDB", pos[1])
+    # o imposto muda com o dia da compra (a LCA de 2027 em diante paga 5%): a conta é a do servidor, com os índices que ele usa hoje
+    like = calc.equivalent({"produto": "lca", "indexador": "cdi_pct", "taxa": 96, "vencimento": "2029-12-10"}, state(pg)["indices"])["valor"]
+    is_equal([pos[1][0], pos[1][3]], ["LCA Banco Sol", f"como CDB de {like:.1f}%".replace(".0%", "%").replace(".", ",")], "a LCA com o equivalente em CDB")
+    yes(100 < like < 125, "e ele passa do que a LCA paga", like)
     yes(all("Fundo" not in x[0] for x in pos), "o fundo não entra (sem FGC)")
     g = pg.evaluate("""(() => { const r = document.querySelector('#oportunidades .op-row'), g = r.querySelector('.op-ganho'), b = g.querySelector('b');
         return [Math.round(g.getBoundingClientRect().width) === Math.round(r.getBoundingClientRect().width), b.textContent, getComputedStyle(b).color, getComputedStyle(g.querySelector('span')).color,

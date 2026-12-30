@@ -17,12 +17,13 @@ _mcp_deleted = {}
 
 
 def admin_request():
-    """Quem fez este pedido administra a casa? A resposta do Home Assistant vale um minuto; sem ela, não."""
+    """Quem fez este pedido administra a casa? A resposta do Home Assistant vale um minuto; sem ela, não, e a pergunta volta em 5 segundos."""
     login = apps.who_asks()
     until, yes = _admin_of.get(login, (0, False))
     if time.monotonic() >= until:
-        yes = bool(admin_only.manages(lambda cmd: ws_ha.ask(settings.HA_WS, settings.TOKEN, cmd), login, settings.DEV))
-        _admin_of[login] = (time.monotonic() + 60, yes)
+        answer = admin_only.manages(lambda cmd: ws_ha.ask(settings.HA_WS, settings.TOKEN, cmd), login, settings.DEV)
+        yes = bool(answer)
+        _admin_of[login] = (time.monotonic() + (5 if answer is None else 60), yes)
     return yes
 
 

@@ -46,7 +46,10 @@ class ScreenBase(HomeUpToDate):
         self.pg.evaluate("a => { const b = document.createElement('button'); b.dataset.a = a; document.body.appendChild(b); b.click(); b.remove(); }", action)
 
     def says(self, sel, *texts):
-        self.pg.wait_for_function("([s, t]) => { const x = document.querySelector(s); return x && t.every(y => x.innerText.replace(/\\s+/g, ' ').includes(y)); }", arg=[sel, list(texts)])
+        try:
+            self.pg.wait_for_function("([s, t]) => { const x = document.querySelector(s); return x && t.every(y => x.innerText.replace(/\\s+/g, ' ').includes(y)); }", arg=[sel, list(texts)])
+        except Exception as e:  # noqa: BLE001  o que a tela dizia no lugar
+            self.fail(f"{texts} não está em {sel}, que diz: {self.pg.evaluate('s => (document.querySelector(s) || document.body).innerText', sel)} ({type(e).__name__})")
 
     def toast(self, text):
         self.pg.wait_for_function("t => (document.querySelector('#toast') || {}).innerText?.includes(t)", arg=text)

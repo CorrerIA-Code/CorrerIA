@@ -198,6 +198,7 @@ class TestChartsThatLeadToAction(_Charts):
         self.assertEqual(self.js("['renda', 'subiu', 'sobra', 'horas', 'cartoes'].map(k => document.querySelector('#g-' + k + ' .rot-ic').className)"),
                          ["rot-ic ", "rot-ic bom", "rot-ic bom", "rot-ic ", "rot-ic falta"],
                          "em 02/11: nada subiu, sobrou 3 meses seguidos, as horas ainda pela estimativa, o cartão passou de 70%")
+        self.assertIn("pelo menos R$\u00a020 e 10%.", self._raw("document.querySelector('#g-subiu .nota').textContent"), "num mês de nome curto, o R$ ficava no fim da linha e o 20 na outra")
         self.assertIn("passou de 70%", self.text("#g-cartoes .g-txt.ruim"))
         self.assertEqual(self.account("#g-renda svg.g-svg"), 1)
         self.assertEqual(self.account("#g-cartoes svg.g-svg"), 2, "sem 2 meses de uso, só o anel e as faturas")

@@ -29,6 +29,8 @@ O `tools/test.py` põe em dia as cópias de `shared/` e as telas geradas e chama
    `run.sh` fecha os servidores que sobraram.
 4. Mudou um arquivo de `shared/`: rode os testes de todos os apps que o usam (o `shared/manifest.json` diz quais).
 5. Mudou o que um app grava ou lê de outro: rode os testes dos dois, e os visuais que abrem os dois juntos (abaixo).
+6. **Com o relógio adiantado**, no GitHub (`gh workflow run tests.yml --ref <ramo> -f apps=all -f days=31`): depois de mexer numa conta de data, e antes da virada do mês ou do ano. Falhou só
+   assim? Veja primeiro se o programa erra naquele dia; se é o teste, ele passa a fazer a conta a partir de hoje.
 
 ## Regras
 

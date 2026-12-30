@@ -71,7 +71,10 @@ def via_panel(server):
 
 
 def says_who_manages(teste, server, users=None):
-    """O Home Assistant de mentira responde quem administra a casa (HOME_ADM) ou, com um erro em usuarios, não responde."""
+    """O Home Assistant de mentira responde quem administra a casa (HOME_ADM) ou, com um erro em usuarios, não responde. A resposta
+    vale um minuto (admin_request): a que outro teste deixou não entra neste, nem a deste no próximo."""
+    server._admin_of.clear()
+    teste.addCleanup(server._admin_of.clear)
     def command(url, token, cmd, timeout=10):
         assert cmd == {"type": "config/auth/list"}, cmd
         if isinstance(users, Exception):

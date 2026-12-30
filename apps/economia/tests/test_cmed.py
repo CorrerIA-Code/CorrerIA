@@ -460,6 +460,7 @@ class InList(RouteList):
     def test_as_ferramentas(self):
         S = self.S
         coza = "Cozalume 50 mg 30 comprimidos"
+        self.a.version = S.today_br().replace("-", "") + "_112947124"  # com mais de 60 dias, a frase diz também a idade da tabela
         self.turns_on([{"produto": coza}, {"produto": "Arroz"}])
         self.lowers()
         self.price_values({coza: {"farm-sol": 81.9}})

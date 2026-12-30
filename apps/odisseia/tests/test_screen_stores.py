@@ -44,11 +44,12 @@ class Stores(unittest.TestCase):
             if cond():
                 return
             time.sleep(0.05)
-        self.fail(what)
+        self.fail(what() if callable(what) else what)
 
     def view(self, pg, sel, text):
         """Espera o texto aparecer (sem o wait_for_function: a página não deixa avaliar texto como código)."""
-        self.wait(lambda: pg.locator(sel).count() and text in pg.inner_text(sel).replace("\xa0", " "), f"{text} em {sel}")
+        seen = lambda: pg.inner_text(sel).replace("\xa0", " ") if pg.locator(sel).count() else "nada"  # noqa: E731
+        self.wait(lambda: text in seen(), lambda: f"{text} em {sel}, que diz: {seen()}")
 
     def seed(self, price_values=True, free_of_charge=True):
         S.change_settings({"loja_steam": True})

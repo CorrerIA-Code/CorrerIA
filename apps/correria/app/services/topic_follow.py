@@ -62,12 +62,13 @@ def _telegram():
 
 def on_screen():
     """Mais › Assuntos acompanhados: cada um com a frase, o grupo e as novidades, da mais nova para a mais antiga."""
-    t = context.TOPICS
+    # quem está sendo buscado, antes de ler as novidades: a busca que acabasse no meio saía como parada, com a lista de antes, e a tela não perguntava mais
+    t, asking = context.TOPICS, set(context.TOPICS.asking)
     now, stamp = t.now(), lambda s: datetime.fromtimestamp(s).isoformat(timespec="minutes") if s else ""
     who, by_telegram = web_research.who_searches(), _telegram()
     news = sorted(t.news(), key=lambda n: n["em"], reverse=True)  # na mesma busca, a ordem dela: os sites de preferência primeiro
     items = [{**{k: p[k] for k in ("id", *FIELDS, "pausado", "resto", "trouxe")}, "sites": [{"nome": s["nome"], "endereco": s["endereco"], "calado": s.get("calado", 0) >= rules.QUIET_SEARCHES} for s in p["sites"]],
-              "so_sites": rules.only_sites(p["interessa"], p["sites"]), "grupo": rules.group(p, now), "frase": rules.phrase(p, now, p["id"] in t.asking), "buscando": p["id"] in t.asking,
+              "so_sites": rules.only_sites(p["interessa"], p["sites"]), "grupo": rules.group(p, now), "frase": rules.phrase(p, now, p["id"] in asking), "buscando": p["id"] in asking,
               "quando": rules.every_says(p), "buscado": stamp(p["buscado"]), "proxima": stamp(p["proxima"]),
               "novidades": [{k: n[k] for k in ("id", "nome", "porque", "link", "quando", "em", "gosto")} for n in news if n["assunto"] == p["id"]]} for p in t.items()]
     return {"itens": items, "maximo": rules.MAX_TOPICS, "quem": web_research.NAMES.get(who, ""), "falta": "" if who else web_research.NO_SEARCH,

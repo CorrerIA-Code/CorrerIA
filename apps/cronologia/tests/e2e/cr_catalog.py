@@ -6,6 +6,7 @@ GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, os, subprocess, time, shutil
+from datetime import date, timedelta
 from playwright.async_api import async_playwright
 from more_lib import open_more
 SP = _os.environ["E2E_TMP"]; REPO = CRONOLOGIA
@@ -58,8 +59,10 @@ async def main():
         check("a cada 3 meses" in man and "venceu" in man, f"maintenance: every, and late ({man.splitlines()[-1]})")
         check(await a.locator("#cat-manutencao .cat-row", has_text="ar-condicionado").locator(".hint .late").count() == 1, "the late part in red")
         bat = await a.locator("#cat-manutencao .cat-row", has_text="bateria").inner_text()
-        # o ano só aparece quando não é o de hoje
-        check("próxima" in bat and ("de jul" in bat if time.strftime("%Y") == "2027" else "2027" in bat), f"a far one says when ({bat.splitlines()[-1]})")
+        # daqui a 200 dias (o fake-calendars.js); o ano só aparece quando não é o de hoje
+        far = date.today() + timedelta(days=200)
+        said = f"{far.day} de {'jan fev mar abr mai jun jul ago set out nov dez'.split()[far.month - 1]}"
+        check("próxima" in bat and said in bat and (str(far.year) in bat) == (far.year != date.today().year), f"a far one says when ({bat.splitlines()[-1]}; {far})")
         light_power = await a.locator("#cat-conta .cat-row", has_text="Conta de luz").inner_text()
         check("R$" in light_power and "todo mês" in light_power and "vence" in light_power, f"bills: value, how often, due ({light_power.splitlines()[-1]})")
         # The count is in the line above the list (.res-head), not under the title

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.249.10
+
+- **O que mais subiu no mês**: no celular, em alguns meses, o R$ ficava no fim de uma linha e o número na outra.
+
 ## 1.249.9
 
 - **Dicas de economia**: a conta do plano anual diz quanto você ganha de desconto e quanto deixa de ganhar de rendimento.

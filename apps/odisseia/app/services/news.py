@@ -133,13 +133,13 @@ def news_change(body):
 
 def news_state():
     """A tela (Pesquisas da IA › Novidades e a ficha do jogo): cada jogo à vista, se é acompanhado e o que foi achado."""
-    d = store.read()
+    d, job = store.read(), dict(NEWS_JOB)  # antes do que foi achado, como no prices_state
     data = news_read_state()
     stashes = R.store_completed(d)
     games = [{"id": t["id"], "acompanhado": NV.followed(t, data["acompanhar"].get(t["id"]), stashes),
               "escolha": data["acompanhar"].get(t["id"]), "res": data["jogos"].get(t["id"])}
              for t in R.visible(d) if t["tipo"] == "jogo"]
-    return {"ligada": R.is_news_enabled(d), "jogos": games, "novas": news_unread(d, data), "job": dict(NEWS_JOB), "ultima": data.get("ultima"),
+    return {"ligada": R.is_news_enabled(d), "jogos": games, "novas": news_unread(d, data), "job": job, "ultima": data.get("ultima"),
             "limite": NV.LIMIT, "cache_dias": NV.CACHE_DAYS}
 
 

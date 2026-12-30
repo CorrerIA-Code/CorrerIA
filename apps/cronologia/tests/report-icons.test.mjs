@@ -1,9 +1,12 @@
 // No PDF do Relatório da agenda, cada número do resumo e cada seção com o ícone num quadrado, como na tela, na cor do app, com o fundo da cor
 // clarinha.
-import test from "node:test";
+import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import { cronologiaReportData, cronologiaReportPdf, IC, mixWhite } from "../rootfs/app/reports/report.js";
 import { rgb } from "../rootfs/app/shared/pdf.js";
+
+// o Relatório só conta as marcações dos últimos meses: sem o dia parado, as de dezembro saíam da conta com o tempo
+mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-30T12:00:00-03:00") });
 
 const ICON_SET = /cm ([\d. ]+) RG \1 rg 2\.20 w 1 J 1 j/g;
 const colors = (pdf) => [...pdf.toString("latin1").matchAll(ICON_SET)].map((m) => m[1]);

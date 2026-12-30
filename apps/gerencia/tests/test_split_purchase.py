@@ -302,7 +302,7 @@ class ViaNetwork(unittest.TestCase):
 class ViaBank(unittest.TestCase):
     def test_o_numero_do_banco_vai_em_todas_as_partes(self):
         d = S.load()
-        d.update(bancos=json.loads(json.dumps(BANKS)), lancamentos=[])
+        d.update(bancos=json.loads(json.dumps(BANKS)), lancamentos=[], categorias=S.empty()["categorias"])  # outro teste pode ter deixado só as dele
         today = date.today()
         P.new_one(d, dict(NOTE, data=today.isoformat(), partes=[{"categoria": "c-mercado", "valor": 400}, {"categoria": "c-moradia", "valor": 12}]), today)
         S.save(d)

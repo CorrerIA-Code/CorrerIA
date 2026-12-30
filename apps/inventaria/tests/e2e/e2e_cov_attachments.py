@@ -95,7 +95,9 @@ async def body(r, p):
         F('DELETE', '/anexos/n1$', { rev: T.S.rev, item: { ...it, anexos: [] } }); await acao(0); await aviso('Desfeito'); res.push(IT('sal-007').anexos.length);
         F('PUT', '^api/items/sal-007', (b) => ({ rev: T.S.rev, item: { ...it, value: b.value, details: b.details } })); await clica('[data-ok]', 0); await aviso('Item atualizado'); res.push(IT('sal-007').value, IT('sal-007').details);
         // fechar enquanto procura: a resposta não faz nada
-        let solta; F('POST', '/nota$', () => new Promise((ok) => { solta = ok; })); T.openEmailInvoice('sal-007'); await dorme(50); await clica('[data-x]', 150); solta({ emails: [] }); await dorme(40); res.push(document.querySelectorAll('dialog[open]').length === n0); Flimpa(); return res"""),
+        let solta; F('POST', '/nota$', () => new Promise((ok) => { solta = ok; })); T.openEmailInvoice('sal-007'); await dorme(50); await clica('[data-x]', 150);
+        const abertas = () => document.querySelectorAll('dialog[open]').length; for (let k = 0; k < 50 && abertas() > n0; k++) await dorme(40);
+        solta({ emails: [] }); await dorme(40); res.push(abertas() === n0); Flimpa(); return res"""),
          ["Smart TV 55 polegadas Marca Exemplo", True, "Nada achado no seu e-mail. Procure pela loja ou pela marca.", 0, ["Seu pedido Loja Exemplo · 10/02/2026nota.pdf", "Sem assunto"], "O e-mail sumiu.", 2,
           "O e-mail não traz a nota em arquivo.", "Usar os marcados", True, 2, "Nota guardada nos anexos", "A IA não respondeu.", 1, "Sem rede.", 1, 2, 0, 2000, "TV 4K com controle remoto.\nLoja: Loja Exemplo", True], "a nota procurada no e-mail: achar, guardar, ler e o Desfazer")
     # -- os vendidos: o recibo fica no vendido certo

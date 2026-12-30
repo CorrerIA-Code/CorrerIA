@@ -77,7 +77,7 @@ describe("o dia fechado", () => {
     assert.deepEqual([days({}, undefined).e, days({}, ["calendar.casa|velha|2026-12-10"]).e], [2, 1]);
     const done = days({ "calendar.casa|velha|2026-12-10": { at: "2026-12-10T10:00:00-03:00", by: "Ana", kind: "rotina" } }, ["calendar.casa|velha|2026-12-10"]);
     assert.deepEqual([done.e, done.f], [2, 1]);
-    const rep = (ix) => cronologiaReportData({ calendars, checks: {}, startYmd: "2026-12-10", endYmd: "2026-12-10", ix }).resumo.rotinasTotal;
+    const rep = (ix) => cronologiaReportData({ calendars, checks: {}, startYmd: "2026-12-10", endYmd: "2026-12-10", hoje: TODAY, ix }).resumo.rotinasTotal;
     assert.deepEqual([rep(null), rep({ copias: ["calendar.casa|velha|2026-12-10"] })], [2, 1], "nem no Relatório");
   });
 

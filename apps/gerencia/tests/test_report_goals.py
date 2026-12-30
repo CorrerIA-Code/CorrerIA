@@ -41,7 +41,7 @@ def home(today=None):
            {"id": "p1", "nome": "CDB Banco Sol", "indexador": "cdi_pct", "taxa": 110, "origem": "pagina", "fonte": "Banco Sol", "liquidez": "diaria"},
            {"id": "p2", "nome": "LCI Banco Lua", "indexador": "cdi_pct", "taxa": 95, "origem": "pagina", "fonte": "Banco Lua", "produto": "lci",
             "vencimento": (today + timedelta(days=400)).isoformat()}]
-    ins = {"avaliadas": S.rate_opportunities.rate(ops, d), "tesouro_dia": today.isoformat(), "ia": True,
+    ins = {"avaliadas": S.rate_opportunities.rate(ops, d, today), "tesouro_dia": today.isoformat(), "ia": True,
            "promos": [{"nome": "Cine Mais", "plano": "Padrão", "preco": 9.9, "meses": 3, "normal": 29.9, "ate": (today + timedelta(days=9)).isoformat()},
                       {"nome": "Som Livre", "plano": "Individual", "preco": 11.9, "meses": 1, "normal": 21.9, "onde": "Loja Vento"}],
            "dicas": [{"nome": "Nuvem Casa", "valor": 32.5, "preco_anual": 325, "real": 41.2, "conferido": today.isoformat()}]}
