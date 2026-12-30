@@ -75,6 +75,7 @@ def prepare():
     with open(S.CONVERSATIONS_FILE, "w", encoding="utf-8") as f:
         json.dump({"tela": {"u-ana": {"atual": "c1", "lista": [{"id": "c1", "titulo": "Quanto gastei com mercado este mês?", "criada": iso(9),
                                                                 "atualizada": iso(2), "mensagens": CONVERSATION}]}}}, f)
+    S.move_to_rows()  # a conversa inventada no lugar em que o módulo a guarda hoje
     return fakes
 
 
