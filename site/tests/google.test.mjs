@@ -111,7 +111,8 @@ test("o que muda no Google chega aqui, só o que mudou, e quem acompanha recebe"
   c.hora += 1441 * 60000;
   await c.brings();
   await c.parado();
-  assert.ok(g.pedidos.some((p) => p.q.timeMin), "inteira");
+  assert.ok(g.pedidos.some((p) => p.caminho.includes("calendar") && !p.q.syncToken), "inteira");
+  assert.ok(!g.pedidos.some((p) => p.q.timeMin), "desde o começo: o compromisso de anos atrás também aparece na busca");
 });
 
 test("quem abre uma agenda parada há mais de um minuto faz ler de novo", async (t) => {
@@ -380,7 +381,7 @@ test("quem muda no meio de uma leitura: vale a mudança", async (t) => {
 const read = async (c) => (await c.faz("todo/item/list", { entity_id: ITEM_LIST })).items;
 const names = (l) => l.map((x) => x.summary ?? x.title);
 
-test("Google Tasks: a lista na ordem de lá, com as de dentro e as concluídas de pouco tempo", async (t) => {
+test("Google Tasks: a lista na ordem de lá, com as de dentro e todas as concluídas", async (t) => {
   const { c, g } = await open(t, (x) => {
     x.tarefa("L1", { title: "pão", notes: "integral", due: "2026-12-30T00:00:00.000Z" });
     const party = x.tarefa("L1", { title: "festa" });
@@ -391,13 +392,23 @@ test("Google Tasks: a lista na ordem de lá, com as de dentro e as concluídas d
     x.tarefa("L1", { title: "de 2020", status: "completed", completed: "2020-12-27T10:00:00.000Z", hidden: true });
   }, { google: { porPagina: 2 } });
   const l = await read(c);
-  assert.deepEqual(names(l), ["pão", "festa", "bolo", "leite", "ovos"]);
+  assert.deepEqual(names(l), ["pão", "festa", "bolo", "leite", "ovos", "de 2020"], "as concluídas antigas, no fim");
   assert.deepEqual(l[0], { summary: "pão", uid: l[0].uid, status: "needs_action", due: "2026-12-30", description: "integral" });
   assert.equal(l[4].status, "completed");
   assert.equal(c.casa.estado(ITEM_LIST).state, "4");
+  // as antigas são lidas uma vez por dia; entre uma leitura e outra, a que sai por aqui não volta
+  const old = () => g.pedidos.filter((p) => p.q.completedMax).length, first = old();
   g.tarefa("L1", { title: "café" });
   await c.passes();
-  assert.equal((await read(c)).length, 6);
+  assert.deepEqual([names(await read(c)).length, old()], [7, first]);
+  await c.servico("remove_item", ITEM_LIST, { item: "de 2020" });
+  await c.passes();
+  assert.deepEqual([names(await read(c)).includes("de 2020"), old()], [false, first]);
+  g.tarefa("L1", { title: "de 2019", status: "completed", completed: "2019-12-27T10:00:00.000Z", hidden: true });
+  c.hora += 1441 * 60000;
+  await c.brings();
+  await c.parado();
+  assert.ok(names(await read(c)).includes("de 2019"), "no dia seguinte, lê de novo");
 });
 
 test("Google Tasks: pôr, mudar, concluir, tirar e mover", async (t) => {
@@ -493,4 +504,15 @@ test("a descrição do Google vira só o texto", () => {
   assert.equal(stripHTML("sem marca nenhuma, 2 < 3"), "sem marca nenhuma, 2 < 3");
   assert.equal(stripHTML('<p>Trazer:</p><ul><li>pão</li><li>café &amp; leite</li></ul><a href="https://exemplo.com/a">https://exemplo.com/a</a><br><a href="https://exemplo.com/b">o mapa</a>'),
     "Trazer:\n• pão\n• café & leite\n\nhttps://exemplo.com/a\no mapa (https://exemplo.com/b)");
+});
+
+test("mais de 40 agendas e listas escolhidas aparecem todas", async (t) => {
+  const g = await connectGoogle();
+  t.after(() => g.fechar());
+  const many = Array.from({ length: 70 }, (_, i) => `c${i}@exemplo.com`);
+  for (const id of many) g.agendas[id] = structuredClone(Object.values(g.agendas)[0] || {});
+  const c = await openOutside(t, { enderecos: { google: { base: g.url, tarefas: g.url } }, contas: () => ({}) });
+  await c.brings({ google: { acesso: g.acesso, vale: c.hora + 3000000, itens: many.map((la, i) => ({ la, tipo: "agenda", nome: `Agenda ${"x".repeat(100)} ${i}`, grava: false })) } });
+  assert.equal(c.fora.itens.length, 70);
+  assert.ok(c.fora.itens.every((x, i) => x.nome.endsWith(` ${i}`)), "nem o fim do nome se perde");
 });

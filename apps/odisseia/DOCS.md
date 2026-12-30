@@ -87,7 +87,7 @@ No fim do cartão **Quero ver**, sorteia um filme ou uma série que ninguém com
 
 1. Em **O que ver hoje**, acerte o tempo e a idade e toque em **Escolher juntos**. O botão aparece quando pelo menos duas pessoas têm o seu próprio login no Home Assistant.
 2. Em **Com quem**, marque quem vai escolher com você e toque em **Começar**. Quem foi chamado recebe um aviso no celular, e o convite fica no **Agora**.
-3. Passam até 30 títulos do Quero ver, na mesma ordem para todos. **Mudar a última resposta** corrige um toque errado.
+3. Passam os títulos do Quero ver, um por vez, na mesma ordem para todos, até um servir para vocês. **Mudar a última resposta** corrige um toque errado.
 4. O primeiro que todos querem encerra a escolha. **Continuar** tira esse título e segue com os outros.
 
 Se ninguém concordar em nenhum, aparece o mais votado; **Ver o mais votado** mostra antes de todos terminarem. **Sair**, no cartão do Agora, tira só você. Vale uma escolha por vez, e ela acaba sozinha depois de 3 horas sem resposta. As respostas não ficam guardadas.
@@ -164,7 +164,7 @@ Cada campo da ficha fecha pelo título e mostra ao lado o escolhido (**Situaçã
 - **Menor preço** (num jogo em Quero jogar, com o Menor preço ligado): o melhor preço de agora, a loja, o desconto e o menor preço de todos.
 - **Quanto tempo leva** (num jogo): a média de horas de quem jogou, pelo IGDB: só a história, com extras e com tudo. Se o jogo está na **Biblioteca de jogos**, também quanto já se jogou e quanto falta. Jogo pouco conhecido pode vir sem o tempo.
 - **Notas do público e da crítica** (num filme ou numa série, com a OMDb ligada): as notas do IMDb, do Rotten Tomatoes e do Metacritic, com o link de cada um.
-- **Notas**: o que vocês acharam, quem indicou (até 2.000 letras). Sem conexão, o que você escreveu fica no aparelho e vai quando ela volta. Se duas pessoas escrevem na mesma nota, ficam os dois textos.
+- **Notas**: o que vocês acharam, quem indicou. Sem conexão, o que você escreveu fica no aparelho e vai quando ela volta. Se duas pessoas escrevem na mesma nota, ficam os dois textos.
 - **Atualizar** busca de novo os dados. O OdisseIA já faz isso sozinho: uma vez por dia nas séries da lista e nos jogos que vão sair; uma vez por semana no resto.
 - **Apagar** tira da lista. O **Desfazer** põe de volta, com as notas e o episódio.
 
@@ -238,7 +238,7 @@ Em **Configurações › Integrações › Kindle**: a página dos livros em **L
 2. No fim, copie o endereço da página e cole no **Endereço copiado**. O endereço vale poucos minutos.
 3. Toque em **Conectar**.
 
-- De meia em meia hora, o OdisseIA lê os 10 livros mais recentes do Kindle e procura cada um nos seus livros em **Quero ler** e em **Lendo**, pelo nome e pelo autor.
+- De meia em meia hora, o OdisseIA olha o que foi lido no Kindle e procura cada livro nos seus em **Quero ler** e em **Lendo**, pelo nome e pelo autor.
 - O Kindle diz a posição em porcentagem, e a página sai do total de páginas da ficha. Sem o total, a página não anda. A página que você marcou à mão só anda para a frente.
 - O livro que termina no Kindle fica na última página: quem marca **Lido** é você.
 - O OdisseIA só lê: não compra, não baixa livro e não muda nada lá. O código da conta fica só no OdisseIA, não aparece na tela e não vai no Exportar. Na sua conta da Amazon, o OdisseIA aparece na lista de aparelhos, e o **Desconectar** o tira de lá.
@@ -340,9 +340,9 @@ Em **Configurações › Integrações › Lojas de jogos**, com os **Jogos** li
 - **EA**: a biblioteca (os jogos completos de PC) e as horas. Entre primeiro no site da EA (**ea.com**), no mesmo navegador. Toque em **Pegar o acesso da EA**: a página mostra um texto com o `access_token`; copie tudo, cole aqui e toque em **Conectar**. O acesso vale poucas horas, e o OdisseIA lê a biblioteca logo ao conectar. Para ler de novo, repita; os jogos lidos ficam na Biblioteca.
 - **Ubisoft**: a biblioteca, sem as horas. O e-mail e a senha vão direto para a Ubisoft, só nesse pedido, e não ficam guardados. Com a verificação em 2 etapas, ponha o código e toque em **Conectar** de novo.
 - **Battle.net**: os jogos da conta, sem as horas. Entre primeiro na sua conta, em **account.battle.net**, no mesmo navegador. Toque em **Abrir a lista da Battle.net**: a página mostra um texto com os jogos; copie tudo, cole aqui e toque em **Conectar**. Comprou um jogo, toque em **Colar de novo** e repita. Diablo II e Warcraft III clássicos não vêm na lista.
-- **PlayStation**: os jogos de PS4 e PS5 comprados e jogados, as horas, quando jogou e os troféus. O de PS4 e o de PS5 do mesmo jogo aparecem como um só, com as horas somadas. Os de PS3 e PS Vita só entram quando têm troféu, sem as horas. Entre primeiro na sua conta, em **playstation.com**, no mesmo navegador. Toque em **Pegar o acesso da PlayStation**: a página mostra um texto com o `npsso`; copie tudo, cole aqui e toque em **Conectar**. Esse texto vale como a sua senha: não mande para ninguém. O OdisseIA usa uma vez e não guarda. Não saia da conta no site da PlayStation, porque sair cancela o acesso. O acesso dura uns 2 meses. Os troféus chegam aos poucos (60 jogos por leitura). A Sony não tem um acesso oficial para isto; se ela mudar o site, a leitura pode parar.
+- **PlayStation**: os jogos de PS4 e PS5 comprados e jogados, as horas, quando jogou e os troféus. O de PS4 e o de PS5 do mesmo jogo aparecem como um só, com as horas somadas. Os de PS3 e PS Vita só entram quando têm troféu, sem as horas. Entre primeiro na sua conta, em **playstation.com**, no mesmo navegador. Toque em **Pegar o acesso da PlayStation**: a página mostra um texto com o `npsso`; copie tudo, cole aqui e toque em **Conectar**. Esse texto vale como a sua senha: não mande para ninguém. O OdisseIA usa uma vez e não guarda. Não saia da conta no site da PlayStation, porque sair cancela o acesso. O acesso dura uns 2 meses. Os troféus chegam aos poucos. A Sony não tem um acesso oficial para isto; se ela mudar o site, a leitura pode parar.
 
-Conectada, a loja é lida uma vez por dia e no **Ler de novo**; a Battle.net, só quando você cola a lista. Se a chave ou a sessão acabar, o cartão pede para conectar de novo.
+Conectada, a loja é lida uma vez por dia e no **Ler de novo**; a Battle.net, só quando você cola a lista. Uma biblioteca grande da Epic ou da GOG entra em partes, e o cartão diz quantos jogos faltam. Se a chave ou a sessão acabar, o cartão pede para conectar de novo.
 Se uma loja mudar o acesso, aparece «A Steam mudou o acesso» só nela. Quando é só um código do programa da loja, o conserto chega sozinho: em **Mais › Configurações › Dados › Tabelas**, toque em **Atualizar agora**. **Desconectar** esquece a sessão e os jogos daquela loja; a lista não muda.
 
 ### Biblioteca de jogos
@@ -693,7 +693,7 @@ Depois de escolher o arquivo:
 - **O que entra**: o filme, como Visto, no dia em que foi visto. A série com todos os episódios, como Vista; pela metade, em Continuar vendo, no episódio em que parou. Sem o dia, o título fica sem a data.
 - **O que já está na lista** ganha só o dia, quem viu ou o episódio mais à frente. Nada volta para trás. O filme posto em Quero ver depois daquele dia continua lá, e o que é também de outra pessoa não muda.
 - **Desfazer** tira tudo o que a última importação pôs. O que a casa mudou depois fica como está.
-- O arquivo não fica guardado. Só os nomes dos títulos vão ao TMDB, para a procura. A lista vai até 3.000 títulos.
+- O arquivo não fica guardado. Só os nomes dos títulos vão ao TMDB, para a procura.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este módulo
 

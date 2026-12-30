@@ -1,5 +1,16 @@
 # Mudanças
 
+## 1.285.0
+
+- **Horário dos avisos**: escolha a hora do aviso da chuva, da diarista, das vacinas e dos documentos. Fica embaixo da chave de cada um, em **Mais › Configurações**. Sem mexer, sai na hora de antes.
+- **Quanto antes**: escolha com quantos dias o celular avisa da vacina e do documento. No documento, dá para marcar mais de um, como **6 meses** para o passaporte e **No dia**.
+- **Adiar por**: escolha em quanto tempo o aviso do remédio volta depois do **Adiar**, de 1 minuto a 12 horas.
+- **Partes do dia**: diga a hora em que a manhã, a tarde e a noite começam na sua casa. As rotinas sem horário, a Tela cheia, o lembrete do placar e os botões **Manhã**, **Tarde** e **Noite** seguem.
+- **Aparelho da rotina**: na tomada que mede, o campo **Ligado a partir de** diz com quantos watts o aparelho está trabalhando. Serve para a lavadora que gasta parada e nunca terminava.
+- **Horários do remédio**: entram todos os que você precisar. Antes, paravam em 8, e o colírio de hora em hora não cabia.
+- **Quem fez**: os botões mostram todos que participam do placar, e não só os 4 primeiros. O placar e o **Quem cuida** aceitam quantas pessoas a casa tiver.
+- Tudo isso também pela Conversa, com a IA ligada.
+
 ## 1.284.1
 
 - **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.

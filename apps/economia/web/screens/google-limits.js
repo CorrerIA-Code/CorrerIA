@@ -7,6 +7,12 @@ import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
 import { cotaBarra } from "./integrations.js";
 
+/* O passo de travar a cota dentro do Google: quantas buscas de lojas por dia não passam do grátis do mês (o da tabela). */
+export function renderDayCap(free){
+  var el = $('g-day-cap');
+  el.hidden = !free;
+  el.textContent = free ? 'Nas buscas de lojas, ' + count(Math.floor(free / 31)) + ' por dia não passam do grátis do mês. ' : '';
+}
 function count(n){ return Number(n).toLocaleString('pt-BR'); }
 /* card: {box, answer (o serviço na resposta do servidor), field (onde os limites da pessoa vão no pedido), shown (quais aparecem), over (além do grátis), help} */
 function limitsCard(card){

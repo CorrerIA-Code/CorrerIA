@@ -8,7 +8,7 @@ import { speakAdd, screenKind } from "../components/voice.js";
 import { openSheet } from "../core/navigation.js";
 import { render } from "../core/render.js";
 import { NAMES, S, KIND, api, isTV } from "../core/state.js";
-import { enabled, ofKinds, searchFor, hasSource, togetherList } from "../helpers/format.js";
+import { enabled, ofKinds, plural, searchFor, hasSource, togetherList } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
 import { html, doMerge, live, chunks, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
@@ -44,9 +44,10 @@ export function addSheet() {
     }
   } else if (withAI && (a.lendo || a.lidos)) {
     const L = a.lidos;
-    res = chunks([aiButtons, a.lendo ? html`<p class="empty-text add-msg">${a.lendo === 'foto' ? 'Lendo a foto…' : 'Lendo a mensagem…'}</p>`
+    res = chunks([aiButtons, a.lendo ? html`<p class="empty-text add-msg">${a.lendo === 'foto' ? 'Lendo a foto…' : 'Lendo a mensagem…'}${L ? ` ${plural(L.res.length, 'título', 'títulos')} até agora.` : ''}</p>${L && L.res.length ? grid(L.res, 'lidos') : ''}`
       : html`<p class="${L.res.length ? 'lead' : 'empty-text'} add-msg add-read">${L.res.length ? `Achei ${L.res.length === 1 ? '1 título' : L.res.length + ' títulos'}` : 'Nenhum título achado'} ${L.de === 'foto' ? 'na foto' : 'na mensagem'}.</p>${L.res.length ? grid(L.res, 'lidos') : ''}
           ${L.nao.length ? html`<p class="lead add-msg">Não achei: ${L.nao.join(', ')}. Procure pelo nome.</p>` : ''}
+          ${L.resto ? html`<p class="lead add-msg">A IA parou no meio da mensagem.</p><div class="actions"><button class="btn pri" data-a="add-resto">${ic('sparkles', 'ic-s')}Ler o resto</button></div>` : ''}
           <div class="actions more-footer"><button class="btn out" data-a="add-lidos-x">${ic('list', 'ic-s')}Ver as listas prontas</button></div>`]);
   } else if (bookOnly) {
     // os livros não têm listas prontas: o nome, o autor ou o código de barras (o ISBN). Sem https não há câmera ao vivo: a foto do código
@@ -77,14 +78,21 @@ export function pasteSheet() {
       <textarea id="add-colar-txt" class="inp" rows="7" placeholder="Cole aqui a mensagem" aria-label="Mensagem" .value=${valorVivo(S.add.colar || '')}></textarea>`,
     pe: html`<button class="btn pri" data-a="add-colar-ler">${ic('sparkles', 'ic-s')}Ler com IA</button>` };
 }
-export async function readWithAI(body, src) {
-  const a = S.add;
-  a.lendo = src; a.lidos = null; render();
+// Uma mensagem comprida é lida em pedaços, um pedido para cada, e o que já veio aparece. Se um pedaço falha, o Ler o resto segue de onde parou
+export async function readWithAI(body, src, L = { de: src, res: [], nao: [], resto: '' }) {
+  const a = S.add, sameOf = r => JSON.stringify([r.tipo, r.tmdb, r.igdb, r.ol, r.gb, r.nome]);
+  a.lendo = src; a.lidos = L.res.length ? L : null; render();
   try {
-    const r = await api.post('ia/ler', body);
-    if (S.add !== a) return;
-    a.lidos = { de: src, res: r.resultados || [], nao: r.nao_achei || [] };
-    if (src === 'mensagem' && a.lidos.res.length) a.colar = '';  // Sem achar nada, o texto fica para tentar de novo
+    for (let next = body; next;) {
+      const r = await api.post('ia/ler', next), has = new Set(L.res.map(sameOf));
+      if (S.add !== a) return;
+      L.res.push(...(r.resultados || []).filter(x => !has.has(sameOf(x))));
+      L.nao.push(...(r.nao_achei || []).filter(n => !L.nao.includes(n)));
+      L.resto = r.resto || '';
+      next = L.resto ? { texto: L.resto } : null;
+      a.lidos = L; render();
+    }
+    if (src === 'mensagem' && L.res.length) a.colar = '';  // Sem achar nada, o texto fica para tentar de novo
   } catch (err) { toast(err.message); }
   if (S.add === a) { a.lendo = ''; render(); }
 }

@@ -102,6 +102,7 @@ def store_value(cfg, network, v, partner=False, name=None):
 # O Buscar o preço a cada, o Encontrar lojas a cada e o Procurar os benefícios a cada (comb_cada, lojas_cada e ben_cada), em dias; 0 é
 # Nunca. Qualquer número até este; as opções prontas ficam na tela
 EVERY_LIMIT = 365
+COUNT_LIMIT = 200  # o maior número num campo de quantos por vez (services/options.py); mais que isso é Sem limite
 
 
 UNITS = {"l": ("L", 1), "lt": ("L", 1), "litro": ("L", 1), "litros": ("L", 1), "ml": ("L", 0.001),

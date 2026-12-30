@@ -4,6 +4,7 @@ import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { DIA_MAX, WORD, prettyPhone, cleanPhone } from "../../../../rootfs/app/services/cleaner-rules.js";
 import { parseMoney } from "../../../../rootfs/app/services/kinds.js";
 import { fromYmd } from "../../helpers/util.js";
+import { noticeHourField } from "../settings/house-hours-ui.js";
 import { icon } from "../../helpers/icon.js";
 
 const WEEK = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
@@ -93,7 +94,8 @@ export const CleanerMixin = (Base) =>
                 <div class="field-hint">${icon("info")}<span>O compromisso com este nome no título é o dia da limpeza.</span></div></div>
               <div class="field"><span class="flabel">WhatsApp da diarista</span><input type="text" id="cleaner-phone" aria-label="WhatsApp da diarista" inputmode="tel" maxlength="20" placeholder="(51) 99999-1234" .value=${prettyPhone(o.fone)} @change=${phoneNum} />
                 <div class="field-hint">${icon("info")}<span>Sem o número, o WhatsApp pergunta para quem mandar.</span></div></div>
-              ${key("avisar", "Avisar na véspera", "Às 18h, no celular de quem tem o compromisso na agenda.")}
+              ${key("avisar", "Avisar na véspera", "No celular de quem tem o compromisso na agenda.")}
+              ${o.avisar ? noticeHourField("diarista", o.hora, (hora) => change({ hora })) : nothing}
               ${key("conta", "Pôr o pagamento no GerencIA", noGerencia ? ((ix.gerencia || {}).fechado ? "Só para quem abre o GerencIA." : "Ligue antes o GerencIA em Integrações.") : "No dia, o valor entra em Contas a pagar.", noGerencia)}
               ${o.conta
                 ? html`<div class="field"><span class="flabel">Valor do dia</span><span class="money"><span>R$</span><input type="text" id="cleaner-value" aria-label="Valor do dia" inputmode="decimal" maxlength="10" placeholder="0,00" .value=${o.valor ? o.valor.toFixed(2).replace(".", ",") : ""} @change=${(e) => change({ valor: parseMoney(e.target.value) || 0 })} /></span></div>`

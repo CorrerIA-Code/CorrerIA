@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from data import tables
 from shared import amazon_app, internet
 from shared.text import fold_symbols_words
+from shared.text_sizes import NAME
 
 COUNTRIES = {"br": ("amazon.com.br", "ler.amazon.com.br", "pt_BR"), "us": ("amazon.com", "read.amazon.com", "en_US")}
 APP = "OdisseIA"  # o nome do aparelho na conta da Amazon
@@ -24,7 +25,8 @@ ACCOUNT = "https://api.amazon.com"
 TIME, MAX = 20, 8 * 1024 * 1024
 REQUEST_VALID = 3600
 COOKIES_VALID = 4 * 86400
-BOOKS = 10  # os mais recentes que a biblioteca devolve
+PER_PAGE, PAGES_STOP = 50, 500  # quantos livros por página da biblioteca; e a trava contra uma página que se repete para sempre
+WHOLE_EVERY = 86400  # a biblioteca inteira, uma vez por dia: o que foi lido agora está sempre na primeira página
 # onde fica o tamanho do livro (metadataUrl): sem cookie, e só nos endereços da Amazon
 FROM_AMAZON = ("amazon.com", "amazon.com.br", "amazonaws.com", "media-amazon.com", "ssl-images-amazon.com")
 CODE_RE = re.compile(r"[\x21-\x7e]{1,8000}")
@@ -262,13 +264,31 @@ def _authors(v):
     return out[:4]
 
 
-def _books(s):
-    st, text = _site(s, f"/kindle-library/search?query=&libraryType=BOOKS&sortType=recency&querySize={BOOKS}")
-    items = _json(text).get("itemsList")
+def _library_page(s, token=""):
+    """(os livros de uma página, os mais recentes primeiro; o que pede a seguinte, ou "" no fim)."""
+    st, text = _site(s, f"/kindle-library/search?query=&libraryType=BOOKS&sortType=recency&querySize={PER_PAGE}" + (f"&paginationToken={urllib.parse.quote(token, safe='')}" if token else ""))
+    answer = _json(text)
+    items = answer.get("itemsList")
     if st != 200 or not isinstance(items, list):
         raise KindleError(AGAIN, "sessao") if st == 403 else KindleError(CHANGED, "mudou")
-    return [{"asin": x["asin"], "nome": " ".join(str(x.get("title") or "").split())[:200], "autores": _authors(x.get("authors")), "pct": _num(x.get("percentageRead"))}
-            for x in items[:BOOKS] if isinstance(x, dict) and ASIN_RE.fullmatch(str(x.get("asin") or "")) and x.get("title")]
+    books = [{"asin": x["asin"], "nome": " ".join(str(x.get("title") or "").split())[:NAME], "autores": _authors(x.get("authors")), "pct": _num(x.get("percentageRead"))}
+             for x in items if isinstance(x, dict) and ASIN_RE.fullmatch(str(x.get("asin") or "")) and x.get("title")]
+    return books, str(answer.get("paginationToken") or "")
+
+
+def _rest(s, first, token):
+    """Os livros das outras páginas."""
+    out, seen = [], {x["asin"] for x in first}
+    for _ in range(PAGES_STOP):
+        if not token:
+            break
+        books, token = _library_page(s, token)
+        new = [x for x in books if x["asin"] not in seen]
+        if not new:
+            break
+        out += new
+        seen |= {x["asin"] for x in new}
+    return out
 
 
 def _release(text):
@@ -320,18 +340,25 @@ def _position(s, asin, token, sizes):
 
 
 def read(s, is_of_interest=lambda _: True, now=None):
-    """(os livros recentes do Kindle da pessoa, cada um com pct e em; a sessão para guardar). A posição só é pedida dos que
-    interessam (os que estão no OdisseIA). Os cookies que a Amazon recusou antes da hora são trocados uma vez."""
+    """(os livros do Kindle da pessoa, os que interessam com pct e em; a sessão para guardar). A posição só é pedida dos que
+    interessam (os que estão no OdisseIA), e a de um que não está na primeira página, uma vez: quem volta a ser lido volta para lá. Os cookies que a Amazon recusou antes da hora são trocados uma vez."""
     now = time.time() if now is None else now
     s = _with_cookies(dict(s), now)
     try:
-        books = _books(s)
+        books, more = _library_page(s)
     except KindleError as e:
         if e.kind != "sessao" or s["cookies_em"] == now:
             raise
         s = _with_cookies({**s, "cookies": {}}, now)
-        books = _books(s)
-    wants = [x for x in books if is_of_interest(x)]
+        books, more = _library_page(s)
+    old = s["antigos"] if isinstance(s.get("antigos"), dict) else {}
+    known = {x["asin"]: x for x in old.get("livros") or []}
+    if not more or now - (old.get("em") or 0) < WHOLE_EVERY:
+        rest = [x for x in known.values() if x["asin"] not in {b["asin"] for b in books}] if more else []
+    else:
+        rest, old = [{**x, **{k: known[x["asin"]][k] for k in ("pct", "em") if x["asin"] in known and k in known[x["asin"]]}} for x in _rest(s, books, more)], {"em": now}
+    rest = [x for x in rest if is_of_interest(x)]
+    wants = [x for x in books if is_of_interest(x)] + [x for x in rest if "em" not in x]
     sizes = dict(s.get("tamanhos") or {})
     if wants:
         m = TOKEN_RE.search(_site(s, f"/?asin={wants[0]['asin']}")[1])
@@ -343,7 +370,8 @@ def read(s, is_of_interest=lambda _: True, now=None):
             x["em"] = p["em"]
             x["pct"] = p["pct"] if p["pct"] is not None else (x["pct"] or None)
     s["tamanhos"] = {x["asin"]: sizes[x["asin"]] for x in wants if x["asin"] in sizes}
-    return books, s
+    s["antigos"] = {"em": old.get("em") or 0, "livros": rest}
+    return books + rest, s
 
 
 def _names(name):

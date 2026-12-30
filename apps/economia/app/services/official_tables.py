@@ -82,10 +82,42 @@ def check_address_table(data):
         raise ValueError("os servidores do mapa")
 
 
-TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy, "allergens": allergy_rules.check_table, google_limits.TABLE: google_limits.check_table,
+# quanto cabe num pedido só, e entre que valores o número faz sentido
+GOOGLE_FITS = {("lojas_perto", "por_pedido"): (5, 100), ("lojas_texto", "por_pedido"): (5, 100), ("lojas_texto", "paginas"): (1, 10), ("rotas", "por_pedido"): (5, 500), ("distancias", "por_pedido"): (25, 5_000)}
+BRAVE_PER_SECOND = (1, 1_000)
+
+
+def _is_between(value, low, high):
+    return type(value) is int and low <= value <= high
+
+
+def check_google_limits(data):
+    google_limits.check_table(data)
+    for (service, field), span in GOOGLE_FITS.items():
+        if not _is_between(data["servicos"][service].get(field), *span):
+            raise ValueError(f"limites do Google: {field} de {service}")
+
+
+def check_service_limits(data):
+    open_facts.check_limits(data)
+    if not isinstance(data.get("brave"), dict) or not _is_between(data["brave"].get("por_segundo"), *BRAVE_PER_SECOND):
+        raise ValueError("o limite brave.por_segundo")
+
+
+SERVICE_ERRORS = "service-errors"
+
+
+def check_service_errors(data):
+    for service in ("shopee", "aliexpress"):
+        rows = data.get(service) if isinstance(data, dict) else None
+        if not isinstance(rows, dict) or not 1 <= len(rows) <= 200 or not all(re.fullmatch(r"[A-Za-z0-9_-]{1,60}", code) and _text(said, 240) and len(said) >= 15 for code, said in rows.items()):
+            raise ValueError(f"os códigos de erro: {service}")
+
+
+TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy, "allergens": allergy_rules.check_table, google_limits.TABLE: check_google_limits, SERVICE_ERRORS: check_service_errors,
                                  robot_walls.TABLE: robot_walls.check_table, suggested_names.TABLE: suggested_names.check_table, model_lifecycle.TABLE: model_lifecycle.check_table,
                                  STORES: store_list.check_table, flyer_sites.TABLE: flyer_sites.check_table, browser_agent.TABLE: browser_agent.check_table, ai_errors.TABLE: ai_errors.check_table, api_versions.TABLE: api_versions.check_table,
-                                 ADDRESSES: check_address_table, open_facts.LIMITS: open_facts.check_limits},
+                                 ADDRESSES: check_address_table, open_facts.LIMITS: check_service_limits},
                                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables"), os.path.join(settings.DATA, "tabelas"),
                                 log=lambda *a: settings.log(" ".join(map(str, a))),
                                 changed=lambda name: USE.get(name, lambda data: None)(TABLES.data(name)))
@@ -93,13 +125,16 @@ USE = {api_versions.TABLE: api_versions.use_table, "allergens": allergy_rules.us
 for _name, _use in USE.items():
     _use(TABLES.data(_name))
 # Dados › Tabelas: o nome de cada uma para a pessoa; a dos modelos de IA aparece no CorrerIA, que é quem os usa
-TITLES = {"medicine-icms": "ICMS dos remédios por estado", "popular-pharmacy": "Lista da Farmácia Popular", "allergens": "Alimentos das alergias", google_limits.TABLE: google_limits.TITLE, STORES: "Lojas da internet", flyer_sites.TABLE: "Sites de folhetos", suggested_names.TABLE: "Clubes das lojas"}
+TITLES = {"medicine-icms": "ICMS dos remédios por estado", "popular-pharmacy": "Lista da Farmácia Popular", "allergens": "Alimentos das alergias", google_limits.TABLE: google_limits.TITLE, STORES: "Lojas da internet", flyer_sites.TABLE: "Sites de folhetos", suggested_names.TABLE: "Clubes das lojas", SERVICE_ERRORS: "Códigos de erro das lojas"}
 GOOGLE = ("lojas_perto", "lojas_texto", "lugares", "rotas", "distancias")  # os do cartão do Google Places
+# a tabela dos códigos de erro serve a vários módulos, e a página dela é a da Microsoft: os das lojas, a pessoa vê na própria tabela
+ERRORS_SOURCE = f"https://github.com/CorrerIA-Code/.github/blob/main/tables/{SERVICE_ERRORS}.json"
 TOMTOM, TOMTOM_TITLE = ("tomtom_rotas", "tomtom_lugares"), "Limites do TomTom"
 
 
 def for_screen():
     rows = [google_limits.row_for_screen(TABLES.table(name), *GOOGLE) if name == google_limits.TABLE else row for name, row in zip(TITLES, TABLES.list(TITLES), strict=True)]
+    rows = [dict(row, fonte=ERRORS_SOURCE) if row["nome"] == TITLES[SERVICE_ERRORS] else row for row in rows]
     return [*rows, google_limits.row_for_screen(TABLES.table(google_limits.TABLE), *TOMTOM, title=TOMTOM_TITLE)]
 
 
@@ -111,6 +146,21 @@ def address(name):
 def barcode_limit():
     """As leituras por minuto que as bases abertas de código de barras dão a cada casa."""
     return TABLES.data(open_facts.LIMITS)["open_facts"]["por_minuto"]
+
+
+def google_fits(service, field="por_pedido"):
+    """Quantos lugares, paradas ou lojas o Google aceita num pedido deste serviço (ou quantas páginas ele dá)."""
+    return TABLES.data(google_limits.TABLE)["servicos"][service][field]
+
+
+def brave_pause():
+    """Quantos segundos esperar entre duas buscas no Brave."""
+    return 1 / TABLES.data(open_facts.LIMITS)["brave"]["por_segundo"]
+
+
+def store_error(service, code):
+    """A frase para um código de erro da Shopee ou do AliExpress; "" no que a tabela não conhece."""
+    return TABLES.data(SERVICE_ERRORS)[service].get(str(code), "")
 
 
 def club_names():

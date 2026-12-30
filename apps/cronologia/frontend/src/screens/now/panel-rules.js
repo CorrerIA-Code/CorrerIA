@@ -1,6 +1,6 @@
 import { hasAll } from "../../shared/search.js";
 import { html } from "../../../vendor/lit-all.min.js";
-import { PERIODS, periodInfo, periodOfHour, periodPassed, foldText } from "../../../../rootfs/app/services/kinds.js";
+import { PERIODS, periodInfo, isSmallHours, periodAt, periodPassed, foldText } from "../../../../rootfs/app/services/kinds.js";
 import { atSameStart } from "../../core/events.js";
 import { plural, hm, ymd, fromYmd, startOfDay, addDays, dayDiff, dateShort, WEEKDAYS_SHORT } from "../../helpers/util.js";
 
@@ -187,7 +187,6 @@ export function whenPanel(x, now) {
 }
 const KIND_NAME = { evento: ["compromisso", "compromissos"], remedio: ["remédio", "remédios"], rotina: ["rotina", "rotinas"], tarefa: ["tarefa", "tarefas"], manutencao: ["manutenção", "manutenções"] };
 // where each part of the day ends (the night: midnight, or 05:00 in the small hours)
-const PERIOD_END = { manha: 12, tarde: 18, noite: 24 };
 
 const atTime = (day, hhmm) => {
   const [h, m] = String(hhmm).split(":").map(Number);
@@ -235,7 +234,7 @@ export function panelPlan({ events = [], meds = [], routines = [], maint = [], t
   }
   for (const r of routines) {
     if (r.done) continue;
-    const per = r.period || (r.time ? periodOfHour(Number(String(r.time).slice(0, 2))) : "");
+    const per = r.period || (r.time ? periodAt(r.time) : "");
     if (r.late > 0 || r.yesterday || (per && periodPassed(per, now))) {
       late.push({ kind: "rotina", at: null, ref: r });
       continue;
@@ -272,17 +271,16 @@ export function panelPlan({ events = [], meds = [], routines = [], maint = [], t
 
 /** How the parts of the day go on the panel: the one of now first (until when, and how long is left), then the next. */
 export function periodsAhead(now = new Date()) {
-  const h = now.getHours();
-  const cur = periodOfHour(h);
+  const cur = periodAt(now);
   const ids = PERIODS.map((p) => p.id);
-  const order = h < 5 ? ["noite"] : ids.slice(ids.indexOf(cur));
+  const stillNight = isSmallHours(now);
+  const order = stillNight ? ["noite"] : ids.slice(ids.indexOf(cur));
   return order.map((id) => {
     const p = periodInfo(id);
-    const end = h < 5 ? 5 : PERIOD_END[id];
+    const end = stillNight ? PERIODS[0].from : p.until;
     const endAt = new Date(now);
-    endAt.setHours(end, 0, 0, 0);
-    const pad = (n) => `${String(n).padStart(2, "0")}:00`;
-    return { id, label: p.label, icon: p.icon, now: id === cur, end: pad(end), left: id === cur ? endAt - now : 0, span: `${pad(p.from)} às ${pad(end)}` };
+    endAt.setHours(Number(end.slice(0, 2)), Number(end.slice(3)), 0, 0);
+    return { id, label: p.label, icon: p.icon, now: id === cur, end, left: id === cur ? endAt - now : 0, span: `${p.from} às ${end}` };
   });
 }
 

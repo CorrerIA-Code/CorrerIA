@@ -39,7 +39,7 @@ Em **Mais › Configurações › Integrações › Tempo**. Tudo começa deslig
 
 - **Mostrar o tempo nos compromissos**: a linha mostra a hora em que a chuva começa e a temperatura, como **Chuva às 16h · 27°**. Usa a previsão do tempo do Home Assistant, lida a cada 30 minutos. Sem a previsão da hora, vale a do dia: **Chuva no dia · 18° a 27°**. A ficha mostra também a chance de chuva. O compromisso de dia todo só tem o tempo na ficha.
 - Ficam sem o tempo as reuniões pela internet (um link no **Local**), os remédios, as rotinas, as contas e os **Dias fora**.
-- **Avisar na véspera se vai chover**: às 18h, cada pessoa recebe no celular os compromissos de amanhã com chuva, num aviso só. No calendário da casa, todos recebem. Conta como chuva a chance de 50% ou mais.
+- **Avisar na véspera se vai chover**: no **Horário** que você escolher, cada pessoa recebe no celular os compromissos de amanhã com chuva, num aviso só. No calendário da casa, todos recebem. Conta como chuva a chance de 50% ou mais.
 - **Avisos de tempestade**: escolha o estado e a região. O CronologIA lê os avisos do INMET a cada 30 minutos e manda **Perigo** e **Grande Perigo** para o celular de todos, uma vez cada um. O que começa em mais de 3 horas espera das 7h às 22h para tocar. No alto do **Agora**, o aviso fica até acabar, com o texto e o link do INMET. No CorrerIA, ele aparece no **Hoje nos módulos** e na **Ronda do dia**. O **Perigo Potencial** não aparece.
 - **Alertas da Defesa Civil**: aparece depois da região. Escolha a cidade, e os alertas altos e extremos dela chegam no celular de todos: tempestade, vendaval, inundação, deslizamento, onda de calor e outros. No alto do **Agora**, o alerta fica até acabar, com o que fazer. O que só prorroga um alerta que ainda vale não toca de novo.
 

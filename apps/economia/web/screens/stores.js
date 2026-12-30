@@ -201,7 +201,7 @@ export function renderStores(){
         class="r-links">${web ? '' : mapChip(l, G[l.rede].nome)}${siteChip(l)}${instaChip(l)}${arr(l.fontes).filter(function(f){ return f !== 'Mapa' && f !== 'Clube' && !(f === 'Site' && siteOf(l)) && !(f === 'Instagram' && instaOf(l)); }).map(function(f){ return html`<span class="src">${f}</span>`; })}${
         l.instagram ? html`<a class="linkbtn" href="${l.instagram}" target="_blank" rel="noopener">Encarte do Instagram${l.instagram_ate ? ' até ' + brDate(l.instagram_ate) : ''}</a>` : ''}</span>${
         c.id === 'online' && regional(l.rede) ? deliveryHtml(l) : ''}${
-        l.encarte_auto ? html`<span class="r-l">Encarte lido do site ${host(l.site)}</span>` : ''}${l.folheto ? html`<span class="r-l">Folheto da semana${l.folheto_ate ? ' até ' + brDate(l.folheto_ate) : ''}</span>` : ''}<span
+        l.encarte_auto ? html`<span class="r-l">Encarte lido do site ${host(l.site)}</span>` : ''}${l.folheto ? html`<span class="r-l">Folheto da semana${l.folheto_ate ? ' até ' + brDate(l.folheto_ate) : ''}${l.folheto_lidas ? ' · ' + l.folheto_lidas[0] + ' de ' + l.folheto_lidas[1] + ' páginas lidas' : ''}</span>` : ''}<span
         class="r-price">${on && changeChip(G[l.rede].nome) || (sourceMissing(l) ? sourceHtml(l, c.id, c, 'falta') : l.preco_fonte ? '' : web ? onlineSource(G[l.rede].nome) : noPriceNotice(c, l))}</span>${
         benefitsHtml(c, l)}${sourceDet(l, c.id, c)}${
         mi >= 0 ? html`<span class="r-l">Adicionada por você</span>` : ''}${storeButtons(c, l, c.id, mi)}</span>${

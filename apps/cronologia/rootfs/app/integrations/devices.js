@@ -12,7 +12,7 @@ const DAYS = 130; // os dias em que a hora chegou, para o histórico e o relató
 const HISTORIA = 30 * 24 * 3600000; // o Home Assistant guarda 10 dias, de início
 const IS_VALID = 24 * 3600000; // o app fechou com o aparelho trabalhando: na volta, ainda conta
 // quem segue o mesmo sensor pelo mesmo fim anda junto
-const groupOf = (v) => JSON.stringify([v.id, v.faz, v.estados || []]);
+const groupOf = (v) => JSON.stringify([v.id, v.faz, v.estados || [], v.ligado || 0]);
 const hashOf = (key) => crypto.createHash("sha1").update(`aparelho|${key}`).digest("hex").slice(0, 10);
 
 /** O que volta do disco, conferido: {chave do item: {id, faz, modo, aparelho, nome, dias, desde?}}. */
@@ -36,9 +36,9 @@ export class Devices {
     return this.store.data.aparelhos;
   }
 
-  /** Para a tela: {chave do item: {id, faz, modo, aparelho, estados?, dias (só no Lembrar depois)}}. */
+  /** Para a tela: {chave do item: {id, faz, modo, aparelho, estados?, ligado?, dias (só no Lembrar depois)}}. */
   indice() {
-    return Object.fromEntries(Object.entries(this.todos).map(([key, { id, faz: does, modo: mode, aparelho: device, estados: states, dias: days }]) => [key, { id, faz: does, modo: mode, aparelho: device, ...(states ? { estados: states } : {}), ...(mode === "lembra" ? { dias: days } : {}) }]));
+    return Object.fromEntries(Object.entries(this.todos).map(([key, { id, faz: does, modo: mode, aparelho: device, estados: states, ligado: onFrom, dias: days }]) => [key, { id, faz: does, modo: mode, aparelho: device, ...(states ? { estados: states } : {}), ...(onFrom ? { ligado: onFrom } : {}), ...(mode === "lembra" ? { dias: days } : {}) }]));
   }
 
   /** Lembrar depois: os dias em que a hora chegou; null na rotina que não espera nenhum aparelho. */
@@ -115,8 +115,8 @@ export class Devices {
     return groups.size > 0;
   }
 
-  advances(k, { faz: does, estados: states }, st, first, now) {
-    const point = pointOf(st, does, states);
+  advances(k, { faz: does, estados: states, ligado: onFrom }, st, first, now) {
+    const point = pointOf(st, does, states, onFrom);
     if (!point) return;
     const mineList = Object.values(this.todos).filter((v) => groupOf(v) === k);
     let a = this.andando.get(k);

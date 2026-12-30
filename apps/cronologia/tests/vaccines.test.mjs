@@ -221,6 +221,24 @@ describe("o aviso no celular", () => {
     c.home.carePhones = () => ["mobile_app_cel_beto"];
     assert.deepEqual(c.home.vacinas.celulares("Mimi"), ["mobile_app_cel_beto"]);
   });
+  it("na hora e com os dias que a casa escolheu, uma vez só até a dose", async () => {
+    const c = home({ people: { Ana: ANA }, opcoes: { on: true, avisar: true, hora: "20:30", antes: [30] } });
+    assert.deepEqual(c.store.data.app.vacinas, { on: true, avisar: true, hora: "20:30", antes: [30] });
+    mock.timers.setTime(at(2026, 12, 5, 20, 0).getTime());
+    await c.home.vacinas.tick();
+    assert.equal(c.avisos().length, 0, "antes da hora");
+    mock.timers.setTime(at(2026, 12, 5, 20, 40).getTime());
+    await c.home.vacinas.tick();
+    assert.equal(c.avisos()[0][2], "Difteria e tétano (dT): em 02/01/2027.");
+    for (const d of [10, 22, 31]) {
+      mock.timers.setTime(at(2026, 12, d, 20, 40).getTime());
+      c.store.prune();
+      await c.home.vacinas.tick();
+    }
+    assert.equal(c.avisos().length, 1, "a marca dura até a dose");
+    c.store.setApp({ vacinas: { on: true, avisar: true, hora: "25:00", antes: [7] } });
+    assert.deepEqual(c.store.data.app.vacinas, { on: true, avisar: true }, "o de início e o que não vale não ocupam lugar");
+  });
   it("duas vezes ao mesmo tempo: um aviso só", async () => {
     const c = home({ people: { Ana: ANA } });
     await Promise.all([c.home.vacinas.tick(), c.home.vacinas.tick()]);

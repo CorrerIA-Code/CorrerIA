@@ -10,14 +10,13 @@ import { Refusal } from "./people.js";
 const DAY = 24 * 60 * 60 * 1000;
 const STORES = 90 * DAY; // como uma sessão
 const HISTORY = 10 * DAY; // os apps usados: o que o Home Assistant também guarda
-const MAX_USE_COUNT = 600;
 export const SHARE = "mobile_app.share"; // o Compartilhar do celular, como o Home Assistant o conta
 const NOTHING = "unknown", WITHOUT = "unavailable";
 const CURRENCY = { unit_of_measurement: "%", device_class: "battery", state_class: "measurement" };
 
 const text = (v, n) => String(v ?? "").replace(/[\0-\x08\x0b-\x1f\x7f]/g, " ").trim().slice(0, n);
 const number = (v, src, until) => (typeof v === "number" && Number.isFinite(v) && v >= src && v <= until ? v : null);
-const itemList = (v, n) => (Array.isArray(v) ? v : []).filter((x) => x && typeof x === "object").slice(-n);
+const itemList = (v) => (Array.isArray(v) ? v : []).filter((x) => x && typeof x === "object");
 const object = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : null);
 
 /** O que se conta → os sensores: [o fim do nome, o fim do unique_id, o nome na tela, os atributos]. O unique_id é o do aplicativo do Home
@@ -151,8 +150,8 @@ export class Devices {
     this._battery(a, object(d.bateria));
     this._wakeAlarm(a, object(d.despertador));
     this._health(a, object(d.saude));
-    this._compras(a, itemList(d.avisos, 20));
-    this._apps(a, itemList(d.apps, 100));
+    this._compras(a, itemList(d.avisos));
+    this._apps(a, itemList(d.apps));
     this._persist();
     if (position && this.casa.lugar.vale()) this.casa.lugar.posicao({ id, login, ...position }); // com a base no Home Assistant, é ele que diz onde cada um está
     return { id, avisos: !!ofNotices };
@@ -246,7 +245,7 @@ export class Devices {
     const last = a.usos.length ? a.usos.at(-1)[2] : 0;
     const newOnes = usages.map((x) => [text(x.pacote, 120), text(x.nome, 80), number(x.em, 1, this.agora() + 5 * 60000)]).filter(([p, , at]) => PACKAGE.test(p) && at !== null && at > last).sort((x, y) => x[2] - y[2]);
     if (!newOnes.length) return;
-    a.usos = [...a.usos, ...newOnes].filter(([, , at]) => at > this.agora() - HISTORY).slice(-MAX_USE_COUNT);
+    a.usos = [...a.usos, ...newOnes].filter(([, , at]) => at > this.agora() - HISTORY);
     const [package_, name, at] = newOnes.at(-1);
     this._doChange(a, "last_used_app", package_, { Label: name }, at);
   }

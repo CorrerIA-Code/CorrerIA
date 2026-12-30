@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { toHere, toThere } from "../app/lib/outlook.js";
 import { times } from "../app/lib/recurrence.js";
 import { wall } from "../app/lib/calendar.js";
+import { windowsZone } from "../app/lib/outside-lists.js";
 import { openOutside } from "./_external.mjs";
 import { connectOutlook } from "./_outlook.mjs";
 
@@ -40,6 +41,31 @@ test("a agenda do Outlook ao lado das do site", async (t) => {
   const [a, b] = c.between(CAL, "2026-12-01", "2027-02-01");
   assert.deepEqual([a.description, a.location, b.start, b.end], ["Levar os exames\ne o cartão", "Centro", "2026-12-30", "2027-01-02"]);
   assert.ok(!c.registro.join().includes(g.acesso));
+});
+
+test("o que é de mais de dois anos atrás ou à frente também está na agenda", async (t) => {
+  const { c, g, r } = await open(t, (x) => {
+    const single = x.put(LA, ev("Mudança", "2021-03-10", "09:00", "10:00"));
+    const series = x.put(LA, ev("Natação", "2022-02-01", "18:00", "19:00", whole("2022-02-01", { type: "weekly", daysOfWeek: ["tuesday"], firstDayOfWeek: "sunday" }, { type: "endDate", endDate: "2022-03-01" })));
+    x.eventos.get(series).tirados.add("2022-02-15");
+    x.put(LA, ev("Cancelado", "2021-03-10", "10:00", "11:00", { mais: { isCancelled: true } }));
+    x.put(LA, ev("Consulta", "2026-12-29", "10:00", "11:00"));
+    x.put(LA, ev("Passaporte vence", "2031-05-20", "09:00", "10:00"));
+    return { single };
+  }, { outlook: { porPagina: 2 } });
+  const old = () => g.pedidos.filter((p) => p.q.$filter).length;
+  assert.deepEqual(c.view(CAL, "2021-01-01", "2023-01-01"), [["2021-03-10T09:00", "Mudança"], ["2022-02-01T18:00", "Natação"], ["2022-02-08T18:00", "Natação"], ["2022-02-22T18:00", "Natação"], ["2022-03-01T18:00", "Natação"]]);
+  assert.deepEqual([...c.view(CAL), ...c.view(CAL, "2031-01-01", "2032-01-01")], [["2026-12-29T10:00", "Consulta"], ["2031-05-20T09:00", "Passaporte vence"]]);
+  // são lidos uma vez por semana; entre uma leitura e outra, o que sai por aqui não volta
+  await c.deletes(CAL, r.single);
+  g.put(LA, ev("Outra consulta", "2026-12-30", "10:00", "11:00"));
+  await c.passes();
+  assert.deepEqual([c.view(CAL, "2021-01-01", "2021-12-31"), c.view(CAL).length, old()], [[], 2, 0]);
+  c.hora += 8 * 1440 * 60000;
+  await c.brings();
+  await c.parado();
+  assert.equal(old(), 2, "uma vez cada lado");
+  assert.equal(c.view(CAL, "2022-01-01", "2022-12-31").length, 4);
 });
 
 test("criar, mudar e apagar: só vai o que mudou, na hora da casa", async (t) => {
@@ -281,4 +307,11 @@ test("até 4 pedidos de uma vez, e o acesso só vai para o endereço do Outlook"
   await c.deletes(CAL, id, "20261228T210000");
   await c.deletes(CAL, id, "20261229T210000");
   assert.ok(!g.eventos.has(id));
+});
+
+test("todo fuso do Brasil tem o nome que o Outlook conhece, e os de fora também", () => {
+  const brazil = ["America/Sao_Paulo", "America/Bahia", "America/Araguaina", "America/Fortaleza", "America/Recife", "America/Maceio", "America/Belem", "America/Santarem", "America/Manaus", "America/Porto_Velho", "America/Boa_Vista", "America/Cuiaba",
+    "America/Campo_Grande", "America/Rio_Branco", "America/Eirunepe", "America/Noronha"];
+  assert.deepEqual(brazil.filter((z) => windowsZone(z) === z), []);
+  assert.deepEqual([windowsZone("America/Eirunepe"), windowsZone("Europe/Lisbon"), windowsZone("Lugar/Inventado"), windowsZone("constructor")], ["SA Pacific Standard Time", "GMT Standard Time", "Lugar/Inventado", "constructor"]);
 });

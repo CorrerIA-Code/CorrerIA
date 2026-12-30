@@ -68,7 +68,7 @@ function storeBlock(x) {
         <div class="actions two-cols"><button class="btn risk" data-a="loja-sair" data-v="${x.id}">${ic('unlink', 'ic-s')}Desconectar</button><button class="btn out" data-a="loja-colar" data-v="${x.id}">${ic('refresh', 'ic-s')}Colar de novo</button></div>`}</div>`);
   } else if (S.e.ajustes[k]) {
     const st = x.atualizando ? `Lendo a biblioteca da ${x.nome}…` : x.erro ? x.erro
-      : x.em ? `${plural(x.jogos, 'jogo', 'jogos')}${x.desejos ? ` e ${x.desejos} na lista de desejos` : ''}, lidos ${whenNews(x.em)}.` : 'Lendo a biblioteca…';
+      : x.em ? `${plural(x.jogos, 'jogo', 'jogos')}${x.desejos ? ` e ${x.desejos} na lista de desejos` : ''}, lidos ${whenNews(x.em)}.${x.faltam ? ` ${x.faltam === 1 ? 'Falta 1, que entra sozinho' : `Faltam ${x.faltam}, que entram sozinhos`} nos próximos minutos.` : ''}${x.so ? ` O ${x.nome} só dá os ${x.so.toLocaleString('pt-BR')} últimos.` : ''}` : 'Lendo a biblioteca…';
     h = doMerge(h, html`<div class="sub-box">${x.conectada ? html`<p class="lead">Conectada como <b>${x.conta}</b>${x.fim ? ` · ${asText(x.fim)}` : ''}</p>
         <p class="status${x.atualizando ? ' manual' : x.erro ? ' error' : ''}" role="status">${st}</p>
         <div class="actions two-cols"><button class="btn risk" data-a="loja-sair" data-v="${x.id}">${ic('unlink', 'ic-s')}Desconectar</button><button class="btn out" data-a="loja-atualizar" data-v="${x.id}" ?disabled=${x.atualizando}>${ic('refresh', 'ic-s')}Ler de novo</button></div>`

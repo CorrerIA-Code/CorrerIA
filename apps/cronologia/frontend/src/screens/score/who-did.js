@@ -134,7 +134,7 @@ export const WhoDid = (Base) =>
     /** Demerito, os mesmos botões para um demérito (quem foi, e Todos: cada um perde os pontos). */
     _renderQuickWho(title, points, go, demerit = false) {
       const s = this._score() || { participants: [] };
-      const people = s.participants.slice(0, 4);
+      const people = s.participants;
       const one = (p) => (demerit ? `${title}: descontar de ${p} (−${points})` : `${p} fez ${title}${points > 0 ? ` (+${points})` : ""}`);
       const hint = (p) => (demerit ? `Foi ${p} (−${points})` : `${p} fez${points > 0 ? ` (+${points})` : ""}`);
       const allItems = demerit ? `${title}: descontar de todos (−${points} cada)` : `Todos fizeram ${title}${points > 0 ? ` (+${points} cada)` : ""}`;

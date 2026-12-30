@@ -22,7 +22,6 @@ export const ScoreTools = (Base) => class extends Base {
       const names = [...new Set(a.participantes.map((v) => this._pessoa(v, "participantes")))];
       const pet = names.find((n) => people[n] && people[n].pet);
       if (pet) throw error(`${pet} é um pet: não entra no placar.`);
-      if (names.length > 10) throw error("participantes: até 10 pessoas.");
       newItem.participants = names;
       changed.push(names.length ? `participam ${names.join(", ")}` : "ninguém participa");
     }

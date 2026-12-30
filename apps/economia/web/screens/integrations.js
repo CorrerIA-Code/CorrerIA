@@ -13,7 +13,7 @@ import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
 import { renderSemantic } from "./ai-settings.js";
 import { GR, renderCharts } from "./charts.js";
 import { noResponseTxt, tryHere } from "./fuel.js";
-import { renderGoogleLimits, renderTomTomLimits } from "./google-limits.js";
+import { renderDayCap, renderGoogleLimits, renderTomTomLimits } from "./google-limits.js";
 import { joinWithAnd } from "./lists.js";
 import { renderDeals } from "./offers.js";
 import { loadsRoutes } from "./route.js";
@@ -164,7 +164,7 @@ export function loadsShopee(force){
     kept('i-key', ig.tem_chave);
     kept('g-key', g.tem_chave); $('g-how-to').open = !g.tem_chave;
     gSt(g.tem_chave ? 'Ligada: as lojas vêm do OpenStreetMap e do Google Maps.' : 'Desligada: as lojas vêm só do OpenStreetMap.', g.tem_chave ? true : null);
-    renderGoogleLimits(g.tem_chave ? g.limites : null);
+    renderDayCap(g.lojas_gratis);
     renderExit(g);
     $('sh-app').value = sh.app_id || '';
     kept('sh-password', sh.tem_senha);

@@ -600,7 +600,7 @@ export const KindForm = (Base) =>
           ${f.times.map(
             (t, i) => html`<span class="time-pill">${timeField(t, (v) => this._setForm({ times: f.times.map((x, j) => (j === i ? v : x)) }), { label: `Horário ${i + 1}` })}${f.times.length > 1 ? html`<button class="icon-btn mini" aria-label="Tirar horário" @click=${() => this._setForm({ times: f.times.filter((_, j) => j !== i) })}>${icon("x")}</button>` : nothing}</span>`,
           )}
-          ${timeEdit && f.times.length < 8 ? html`<button class="pick ghost" @click=${() => this._setForm({ times: [...f.times, "12:00"] })}>${icon("plus")}<span>Horário</span></button>` : nothing}
+          ${timeEdit ? html`<button class="pick ghost" @click=${() => this._setForm({ times: [...f.times, "12:00"] })}>${icon("plus")}<span>Horário</span></button>` : nothing}
         </div>`;
         body = html`
           <div class="field">

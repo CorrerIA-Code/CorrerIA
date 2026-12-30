@@ -262,8 +262,8 @@ class InRecord(Base):
         self.assertEqual(self.do_change(t["id"], notas="A Ana gostou.", notas_antes="")[1]["titulo"]["notas"], note, "o que já está lá não se repete")
         self.assertEqual(self.do_change(t["id"], notas="", notas_antes="outra")[1]["titulo"]["notas"], note, "apagar o que mudou no meio não apaga o da outra")
         self.assertEqual(self.do_change(t["id"], notas="", notas_antes=note)[1]["titulo"]["notas"], "")
-        st, r = self.do_change(t["id"], notas="a" * 2001)
-        self.assertEqual((st, r["erro"]), (400, "As notas vão até 2000 letras, e o texto tem 2001. Encurte um pouco."))
+        st, r = self.do_change(t["id"], notas="a" * 4001)
+        self.assertEqual((st, r["erro"]), (400, "As notas vão até 4000 letras, e o texto tem 4001. Encurte um pouco."))
         self.assertEqual(S.read()["titulos"][0]["notas"], "", "nada cortado calado")
 
     def test_o_total_de_paginas_da_casa(self):

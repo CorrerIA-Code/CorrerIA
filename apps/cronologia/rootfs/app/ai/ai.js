@@ -264,7 +264,7 @@ export function cleanItem(raw, kind) {
   const notes = stripNumbers(str(e.notes || e.description, 2000));
   if (kind === "tarefa") return { title, date: normDate(e.date), time: normTime(e.time), notes };
   if (kind === "remedio") {
-    const times = [...new Set((Array.isArray(e.times) ? e.times : []).map(normTime).filter(Boolean))].sort().slice(0, 8);
+    const times = [...new Set((Array.isArray(e.times) ? e.times : []).map(normTime).filter(Boolean))].sort();
     return { title, dose: stripNumbers(str(e.dose, 120)), times, date: normDate(e.date), days: integer(e.days, 365), valid_until: normDate(e.valid_until), notes };
   }
   if (kind === "conta") {

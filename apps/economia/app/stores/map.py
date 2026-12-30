@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from data import files as data_files
 from helpers import dates, text_economia as text
 from integrations import google_quota, home_assistant, keys, overpass, web
+from services import official_tables
 import settings
 from shared import api_versions
 from stores import direct as stores_direct, names, turns
@@ -69,7 +70,7 @@ GOOGLE_MUTED = "O Google não respondeu. Tente de novo."
 def google_stores(lat, lon, radius_m, cats, key):
     out = []
     for cat in cats:
-        body = {"includedTypes": GOOGLE_KINDS.get(cat, []), "maxResultCount": 20, "rankPreference": "DISTANCE", "languageCode": "pt-BR",
+        body = {"includedTypes": GOOGLE_KINDS.get(cat, []), "maxResultCount": official_tables.google_fits("lojas_perto"), "rankPreference": "DISTANCE", "languageCode": "pt-BR",
                  "locationRestriction": {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": float(radius_m)}}}
         if not body["includedTypes"]:
             continue
@@ -153,14 +154,14 @@ def google_markets(lat, lon, radius_m, key):
     around = {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": float(min(radius_m, 50000))}}
     found = []
     for q in MARKET_SEARCHES:
-        d = google_post(GOOGLE_TEXT, {"textQuery": q, "pageSize": 20, "languageCode": "pt-BR", "regionCode": "BR", "locationBias": around}, key, PLACE_FIELDS)
+        d = google_post(GOOGLE_TEXT, {"textQuery": q, "pageSize": official_tables.google_fits("lojas_texto"), "languageCode": "pt-BR", "regionCode": "BR", "locationBias": around}, key, PLACE_FIELDS)
         found += [row for row in (_place_row(pl, "mercados", lat, lon, radius_m) for pl in d.get("places") or []) if row]
     return found
 
 
-def google_scan(lat, lon, radius_m, cats, key, pages=3):
-    """Text Search por "farmácia", "supermercado"…: até 60 lugares por palavra, dentro do quadrado da casa.
-    O Nearby para em 20; aqui a busca continua página a página enquanto vierem lojas dentro da distância."""
+def google_scan(lat, lon, radius_m, cats, key):
+    """Text Search por "farmácia", "supermercado"…: todas as páginas que o Google dá por palavra, dentro do quadrado da casa.
+    O Nearby para na primeira; aqui a busca continua página a página enquanto vierem lojas dentro da distância."""
     import math
     dla = radius_m / 111_000.0
     dlo = radius_m / (111_000.0 * max(0.2, math.cos(math.radians(lat))))
@@ -169,8 +170,8 @@ def google_scan(lat, lon, radius_m, cats, key, pages=3):
     out = []
     for cat in cats:
         for q in GOOGLE_SEARCH.get(cat, []):
-            body = {"textQuery": q, "pageSize": 20, "languageCode": "pt-BR", "regionCode": "BR", "locationRestriction": box, "rankPreference": "DISTANCE"}
-            for _ in range(pages):
+            body = {"textQuery": q, "pageSize": official_tables.google_fits("lojas_texto"), "languageCode": "pt-BR", "regionCode": "BR", "locationRestriction": box, "rankPreference": "DISTANCE"}
+            for _ in range(official_tables.google_fits("lojas_texto", "paginas")):
                 d = google_post(GOOGLE_TEXT, body, key, fields)
                 inside = 0
                 for pl in d.get("places") or []:

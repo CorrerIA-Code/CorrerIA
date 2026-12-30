@@ -259,7 +259,7 @@ def sheet(columns):
 
 
 class WatchBase(unittest.TestCase):
-    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "service-limits": "https://developers.google.com/limites", "service-errors": "https://learn.microsoft.com/codigos", "known-networks": "https://platform.claude.com/enderecos", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECIPE + "/2026", "health-plan": "https://www.gov.br/ans/reembolso", "card-iof": "https://www2.camara.leg.br/decreto", "savings-rule": "https://www2.camara.leg.br/lei", "age-ratings": "https://www.gov.br/mj/legislacao", "robot-walls": "https://developers.cloudflare.com/x/", "speech-privacy": "https://ai.google.dev/gemini-api/terms", "medicine-icms": watch.CMED, "domestic-worker": "https://www.gov.br/esocial/noticia", "peak-hours": "https://www.gov.br/aneel",
+    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "service-limits": "https://developers.google.com/limites", "google-limits": "https://developers.google.com/maps/billing-and-pricing/pricing", "giveaway-stores": "https://www.gamerpower.com/api-read", "service-errors": "https://learn.microsoft.com/codigos", "known-networks": "https://platform.claude.com/enderecos", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECIPE + "/2026", "health-plan": "https://www.gov.br/ans/reembolso", "card-iof": "https://www2.camara.leg.br/decreto", "savings-rule": "https://www2.camara.leg.br/lei", "age-ratings": "https://www.gov.br/mj/legislacao", "robot-walls": "https://developers.cloudflare.com/x/", "speech-privacy": "https://ai.google.dev/gemini-api/terms", "medicine-icms": watch.CMED, "domestic-worker": "https://www.gov.br/esocial/noticia", "peak-hours": "https://www.gov.br/aneel",
                "allergens": "https://www.gov.br/anvisa/rotulagem", "consumer-law": "https://www2.camara.leg.br/consumidor", "receipt-portals": "https://nfce.encat.org/consulta/",
                "push-services": "https://chromium.googlesource.com/x", "service-addresses": "https://github.com/CorrerIA-Code/.github/x", "api-versions": "https://github.com/CorrerIA-Code/.github/y"}
     ANEEL = "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras"
@@ -282,6 +282,12 @@ class WatchBase(unittest.TestCase):
                                                       "When you use Paid Services, Google doesn't use your prompts to improve our products.</p>").encode(),
                      self.SOURCES["service-limits"]: ("<td>CreateSource</td><td>20 requests per minute (RPM) per user</td><p>Maximum inline text_content payload size 1,000,000 bytes (1 MB)</p>"
                                                       "<p>Maximum uploaded file size (<code>UploadSource</code>) 200 MiB (209,715,200 bytes)</p>").encode(),
+                     "https://developers.google.com/maps/documentation/places/web-service/text-search?hl=en": b"<p>If pageSize is greater than 20, the API returns at most <code>20</code> results on each page.</p><p>Text Search (New) returns a maximum of 60 results across all pages, although</p>",
+                     "https://developers.google.com/maps/documentation/places/web-service/nearby-search?hl=en": b"<p>Must be between 1 and 20 (default) inclusive.</p>",
+                     "https://developers.google.com/maps/documentation/routes/usage-and-billing?hl=en": b"<li>Maximum allowed number of intermediate waypoints per <code>ComputeRoutes</code> request is 25.</li><li>Maximum allowed total number of elements per <code>ComputeRouteMatrix</code> request otherwise is 625.</li>",
+                     "https://raw.githubusercontent.com/home-assistant/core/dev/homeassistant/components/recorder/db_schema.py": b"MAX_STATE_ATTRS_BYTES = 16384\nMAX_EVENT_DATA_BYTES = 32768",
+                     self.SOURCES["giveaway-stores"]: b"<h2>Platforms Available</h2> PC (pc) Steam (steam) Epic Games Store (epic-games-store) itch.io (itchio) Loja da Lua (loja-da-lua) <h2>Giveaway Types</h2>",
+                     "https://brave.com/search/api/": b"<p>Capacity</p> <b>50 queries per second</b><p>Capacity 2 queries per second</p>",
                      "https://docs.tavily.com/documentation/api-reference/endpoint/search.md": b"A list of domains to include. Maximum 300 domains. To exclude: Maximum 150 domains.",
                      "https://developers.openai.com/api/docs/guides/tools-web-search.md": b"Use up to 100 `allowed_domains` or up to 100 `blocked_domains`.",
                      "https://docs.tavily.com/documentation/api-reference/endpoint/usage.md": b"key: usage: limit: plan_usage: plan_limit: plan_usage:",
@@ -355,6 +361,9 @@ class WatchTest(WatchBase):
         self.assertEqual((texts["parcel-errors"], texts["parcel-plans"]), ("401 invalid_api_key\n403 account_suspended", "| Básico | R$ 0 | 500 | Não informado |"))
         self.assertTrue(texts["parcel-api"].startswith("prefixo de versão /v1\no primeiro item é a atribuição"), texts["parcel-api"])
         self.assertEqual(texts["tavily-usage"], "plan_usage\nplan_limit")
+        self.assertEqual([texts[k] for k in ("google-places-page", "google-places-nearby", "google-routes-size", "brave-rate", "sensor-attributes")],
+                         ["API returns at most 20 results on each page\nreturns a maximum of 60 results across all pages", "Must be between 1 and 20 (default) inclusive",
+                          "intermediate waypoints per ComputeRoutes request is 25\nelements per ComputeRouteMatrix request otherwise is 625", "Capacity 50 queries per second", "MAX_STATE_ATTRS_BYTES = 16384"])
         self.assertEqual((texts["tavily-sites"], texts["openai-sites"]), ("Maximum 300 domains\nMaximum 150 domains", "up to 100 `allowed_domains\nup to 100 `blocked_domains"))
         self.assertEqual(texts["claude-callback"], "https://claude.ai/api/mcp/auth_callback")
         self.assertNotIn("AADSTS700016", texts["microsoft-errors"].split("\n")[0], "cada código só com a explicação dele")

@@ -2,6 +2,7 @@
 
 from services import charts_economia as charts
 from data import config, journal
+from helpers import money
 from shared.card_order import chart_cards, order_to_store
 import state
 
@@ -16,6 +17,25 @@ def is_ai_enabled(cfg=None):
 def option(name, cfg=None):
     v = ((cfg if cfg is not None else config.load_config()).get("opcoes") or {}).get(name)
     return DEFAULT_OPTIONS.get(name, True) if v is None else v is True
+
+
+# quantos por vez, de início; 0 é sem limite. Cada um gasta a IA da casa, e por isso é ela quem escolhe
+READ_LIMITS = {"folheto_paginas": 12, "folhetos_busca": 3, "encartes_busca": 2}
+
+
+def read_limit_ok(v):
+    return isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= money.COUNT_LIMIT
+
+
+def read_limit(name, cfg=None):
+    """O número que a casa pôs numa opção, ou o de início."""
+    v = ((cfg if cfg is not None else config.load_config()).get("opcoes") or {}).get(name)
+    return v if read_limit_ok(v) else READ_LIMITS[name]
+
+
+def at_most(name, cfg=None):
+    """O mesmo número como limite: infinito com Sem limite."""
+    return read_limit(name, cfg) or float("inf")
 
 
 def enabled_sensors(cfg=None):

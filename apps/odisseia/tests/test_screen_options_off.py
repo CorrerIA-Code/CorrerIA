@@ -131,7 +131,7 @@ class OptionsOff(unittest.TestCase):
         pg.route("**/api/estado*", answer)
 
     def test_as_tabelas_e_a_memoria_em_dados(self):
-        names = {"livro": {"Entrada na Amazon, para o Kindle", "Limites do Google"}, "jogo": {"Entrada nas lojas de jogos"}, "tv": {"Limite da OMDb", "Classificação indicativa", "Streamings do Brasil"}}
+        names = {"livro": {"Entrada na Amazon, para o Kindle", "Limites do Google"}, "jogo": {"Entrada nas lojas de jogos", "Lojas dos jogos grátis"}, "tv": {"Limite da OMDb", "Classificação indicativa", "Streamings do Brasil"}}
         everything = set().union(*names.values())
         for off, gone in (((), set()), (("jogo",), names["jogo"]), (("livro",), names["livro"]), (("filme",), set()), (("filme", "serie"), names["tv"])):
             self.kinds(*off, ia=off != ("jogo",))

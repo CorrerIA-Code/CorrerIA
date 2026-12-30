@@ -166,30 +166,29 @@ def prices_by_offer(offers, name_list, already):
     return out
 
 
-def read_one_flyer(store, f, imgs, cfg):
-    """Baixa as páginas do folheto e manda para a IA de fotos, até 8 por chamada. Devolve a resposta juntada."""
+PAGES_A_REQUEST = 8  # a tela diz este número, para a pessoa saber o gasto
+
+
+def read_pages(store, f, imgs, cfg, part=0):
+    """Baixa estas páginas do folheto (até PAGES_A_REQUEST) e manda para a IA de fotos. part: qual pedaço do folheto é, no andamento da tela."""
     data = []
-    for u in imgs[:aggregators.MAX_PAGES]:
+    for u in imgs:
         try:
             data.append(web.download(u, 6_000_000))
         except Exception:  # noqa: BLE001
             continue
     if not data:
         raise settings.SearchError("não consegui baixar as páginas do folheto")
-    together = {"validade": f.get("ate"), "ofertas": [], "lista": []}
     name_list = shopping_list.list_names(cfg)
-    for i in range(0, len(data), 8):
-        part = data[i:i + 8]
-        state.SEARCH["etapa"] = f"folheto · {store['nome']}" + (f" ({i // 8 + 1}ª parte)" if len(data) > 8 else "")
-        r = requests.ai_with_files(usage.task_ai("encarte"), store_site.flyer_instructions(dict(store, site=f["url"]), "", len(part), cfg), part)
-        r = r if isinstance(r, dict) else {}
-        together["validade"] = together["validade"] or dates.data_ok(r.get("validade"))
-        together["ofertas"] += [o for o in r.get("ofertas") or [] if isinstance(o, dict)]
-        for it in r.get("lista") or []:
-            if isinstance(it, dict):
-                original = shopping_list.match_item(it, name_list)  # guarda pelo nome: a ordem da lista pode mudar
-                if original:
-                    together["lista"].append(dict({k: v for k, v in it.items() if k != "item"}, produto=original))
+    state.SEARCH["etapa"] = f"folheto · {store['nome']}" + (f" ({part}ª parte)" if part else "")
+    r = requests.ai_with_files(usage.task_ai("encarte"), store_site.flyer_instructions(dict(store, site=f["url"]), "", len(data), cfg), data)
+    r = r if isinstance(r, dict) else {}
+    together = {"validade": f.get("ate") or dates.data_ok(r.get("validade")), "ofertas": [o for o in r.get("ofertas") or [] if isinstance(o, dict)], "lista": []}
+    for it in r.get("lista") or []:
+        if isinstance(it, dict):
+            original = shopping_list.match_item(it, name_list)  # guarda pelo nome: a ordem da lista pode mudar
+            if original:
+                together["lista"].append(dict({k: v for k, v in it.items() if k != "item"}, produto=original))
     settings.log(f"folheto de {store['nome']}: {len(data)} página(s), {len(together['ofertas'])} oferta(s)")
     return together
 
@@ -205,12 +204,13 @@ def flyer_result(store, f, r, cfg):
         l["folheto"] = f["url"]
         if f.get("ate") or r.get("validade"):
             l["folheto_ate"] = f.get("ate") or r.get("validade")
+        if f.get("total") and f.get("lidas") and f["lidas"] < f["total"]:
+            l["folheto_lidas"] = [f["lidas"], f["total"]]
     return cat, partial
 
 
 STORE_GENERICS = {"supermercado", "supermercados", "mercado", "mercados", "hipermercado", "atacadista", "atacado", "atacarejo", "loja", "lojas",
              "unidade", "filial", "super", "comercial", "ltda", "de", "do", "da", "dos", "das", "e", "o", "a"}
-MAX_NEW_FLYERS = 3  # lojas com folheto novo lido pela IA em cada busca (as outras ficam para a próxima)
 
 
 def flyer_stores(cfg, cats=None, categories=None, already=None):
@@ -255,8 +255,23 @@ def flyer_stores(cfg, cats=None, categories=None, already=None):
     return out
 
 
-def search_flyers(cfg, stores, only_stored=False, max_novas=MAX_NEW_FLYERS):
-    """O folheto da semana das lojas. Devolve ([(categoria, parcial)], status por loja)."""
+def _joined(before, now):
+    """O que se leu das primeiras páginas com o que se leu das outras."""
+    if not before:
+        return now
+    return {"validade": before.get("validade") or now["validade"], "ofertas": [*(before.get("ofertas") or []), *now["ofertas"]], "lista": [*(before.get("lista") or []), *now["lista"]]}
+
+
+def _pages_left(kept, most):
+    """Se um folheto guardado ainda tem páginas para ler: a casa subiu o limite, ou a leitura parou no meio."""
+    read, total = kept.get("paginas") or 0, kept.get("total") or 0
+    return read < min(total, most)
+
+
+def search_flyers(cfg, stores, only_stored=False, max_novas=None):
+    """O folheto da semana das lojas. Devolve ([(categoria, parcial)], status por loja). max_novas: de quantas lojas a IA lê um folheto novo nesta busca (as
+    outras ficam para a próxima); sem dizer, o das Opções."""
+    most, max_novas = options.at_most("folheto_paginas", cfg), options.at_most("folhetos_busca", cfg) if max_novas is None else max_novas
     if not stores or not options.option("folhetos", cfg):
         return [], {}
     new_list = 0
@@ -273,7 +288,7 @@ def search_flyers(cfg, stores, only_stored=False, max_novas=MAX_NEW_FLYERS):
             is_valid.pop(k, None)
         discoveries = 0
         for store in stores:
-            stored = [dict(v, id=k) for k, v in items.items() if text.norm(v.get("loja", "")) == text.norm(store["nome"]) and v.get("r")]
+            stored = [dict(v, id=k, lidas=v.get("paginas")) for k, v in items.items() if text.norm(v.get("loja", "")) == text.norm(store["nome"]) and v.get("r")]
             known = any(k.endswith(":" + text.slug(store["nome"], 40)) for k in cache.get("_lojas") or {})
             if not only_stored and not known:
                 discoveries += 1
@@ -298,22 +313,35 @@ def search_flyers(cfg, stores, only_stored=False, max_novas=MAX_NEW_FLYERS):
                         st["erro"] = "Os folhetos desta semana não valem para a sua cidade."
                     for f in chosen:
                         kept = items.get(f["id"])
-                        if kept and kept.get("r"):
+                        if kept and kept.get("r") and not (options.is_ai_enabled(cfg) and _pages_left(kept, most)):
                             r = kept["r"]
+                            f = dict(f, lidas=kept.get("paginas"), total=kept.get("total"))
                             st["guardados"] += 1
                         elif not options.is_ai_enabled(cfg):
                             continue
                         else:
+                            before = kept if kept and kept.get("r") else {}
                             imgs = aggregators.flyer_pages(a, f)
-                            if not imgs:
+                            if not imgs and not before:
                                 st["erro"] = (f"Achei o folheto no {a['nome']}, mas só em miniatura, pequena demais para ler." if f.get("pequeno")
                                               else "Achei o folheto, mas não as páginas dele.")
                                 continue
-                            r = read_one_flyer(store, f, imgs, cfg)
+                            r, read, upto = before.get("r"), before.get("paginas") or 0, min(most, len(imgs))
+                            while read < upto:
+                                part = imgs[read:min(read + PAGES_A_REQUEST, int(upto))]
+                                try:
+                                    now_read = read_pages(store, f, part, cfg, read // PAGES_A_REQUEST + 1 if upto > PAGES_A_REQUEST else 0)
+                                except settings.SearchError as e:
+                                    if not r:
+                                        raise
+                                    st["erro"] = str(e)  # as páginas já lidas valem; as outras vão na próxima busca
+                                    break
+                                r, read = _joined(r, now_read), read + len(part)
+                                items[f["id"]] = {"loja": store["nome"], "url": f["url"], "de": f.get("de"), "ate": f.get("ate") or r.get("validade"),
+                                                  "paginas": read, "total": len(imgs), "lido_em": dates.now(), "r": r}
+                                data_files.write_json(settings.FLYERS, cache)
+                            f = dict(f, lidas=read, total=len(imgs) or before.get("total"))
                             new_list += st["lidos"] == 0
-                            items[f["id"]] = {"loja": store["nome"], "url": f["url"], "de": f.get("de"), "ate": f.get("ate") or r.get("validade"),
-                                              "paginas": len(imgs), "lido_em": dates.now(), "r": r}
-                            data_files.write_json(settings.FLYERS, cache)
                             st["lidos"] += 1
                         cat, partial = flyer_result(store, f, r, cfg)
                         result.append((cat, partial))

@@ -42,6 +42,43 @@ class TestReadWithAI(unittest.TestCase):
     def speakers(self, pg):
         return pg.evaluate("""[...document.querySelectorAll('.add-ai .btn')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height), b.textContent.trim()]; })""")
 
+    def test_a_mensagem_comprida_vem_em_partes(self):
+        """Os títulos aparecem conforme a IA lê; ela para no meio, e o Ler o resto continua de onde parou."""
+        pg, asked = self.open_(), []
+
+        def answer(route):
+            asked.append(route.request.post_data_json["texto"])
+            n = len(asked)
+            if n == 2:
+                return route.fulfill(status=400, json={"erro": "A IA não respondeu."})
+            return route.fulfill(json={"resultados": [{"tipo": "filme", "tmdb": n, "nome": f"Filme Inventado {n}", "ano": 2020, "capa": "", "ja": ""}], "nao_achei": [f"Sumido {n}"], **({"resto": "o resto"} if n == 1 else {})})
+        pg.route("**/api/ia/ler", answer)
+        pg.keyboard.press("F2")
+        pg.click('[data-a="add-colar"]')
+        pg.fill("#add-colar-txt", "uma mensagem comprida")
+        pg.click('[data-a="add-colar-ler"]')
+        pg.wait_for_selector('[data-a="add-resto"]')
+        self.assertIn("A IA parou no meio da mensagem.", pg.inner_text(".page-sheet"))
+        self.assertEqual(pg.locator(".page-sheet .poster-name").all_inner_texts(), ["Filme Inventado 1"], "o que já foi lido fica")
+        pg.click('[data-a="add-resto"]')
+        pg.wait_for_selector("text=Filme Inventado 3")
+        self.assertEqual(pg.inner_text(".add-read"), "Achei 2 títulos na mensagem.")
+        self.assertIn("Não achei: Sumido 1, Sumido 3.", pg.inner_text(".page-sheet"))
+        self.assertEqual((asked, pg.locator('[data-a="add-resto"]').count()), (["uma mensagem comprida", "o resto", "o resto"], 0))
+        self.assertEqual(self.errors, [])
+
+    def test_as_mensagens_anteriores(self):
+        S.DATABASE.write("conversa", {"mensagens": [{"papel": "eu", "texto": f"Mensagem {i}", "em": "2026-01-01T00:00:00"} for i in range(130)], "pendente": None})
+        pg = self.open_()
+        pg.evaluate("window.abreCaminho ? 0 : 0")
+        pg.click('[data-a="conversa"]')
+        for many in (60, 120, 130):
+            pg.wait_for_function("n => document.querySelectorAll('.page-sheet .msg').length === n", arg=many)
+            if many < 130:
+                pg.click('[data-a="conv-antes"]')
+        self.assertEqual((pg.locator(".page-sheet .msg").first.inner_text().strip(), pg.locator('[data-a="conv-antes"]').count()), ("Mensagem 0", 0))
+        self.assertEqual(self.errors, [])
+
     def test_colar_mensagem(self):
         for width in (390, 1280):
             with self.subTest(largura=width):

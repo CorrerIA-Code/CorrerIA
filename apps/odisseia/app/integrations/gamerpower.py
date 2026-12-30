@@ -7,13 +7,13 @@ import re
 import urllib.error
 import urllib.request
 
+from shared.live_tables import bundled
+
 MAX_BYTES = 2 * 1024 * 1024
-MAX_GAMES, MAX_OTHERS = 30, 12
 SILENT = "A GamerPower não respondeu. O OdisseIA tenta de novo mais tarde."
-# As lojas que a tela mostra sempre: o nome aqui e o que o platforms traz. Uma que não está aqui aparece com o nome que veio
-STORES = {"steam": ("Steam", "steam"), "epic": ("Epic", "epic games"), "gog": ("GOG", "gog"), "itchio": ("itch.io", "itch.io"), "playstation": ("PlayStation", "playstation"),
-          "xbox": ("Xbox", "xbox"), "switch": ("Switch", "switch"), "android": ("Android", "android"), "ios": ("iPhone", "ios")}
-NOT_STORES = {"pc", "drm-free", "vr"}  # o platforms também diz onde o jogo roda
+TABLE = "giveaway-stores"
+STORES, NOT_STORES = {}, set()  # {id: (o nome na tela, o que o platforms traz)}, da tabela; e o que o platforms diz e não é loja. Uma que não está aqui aparece com o nome que veio
+STORE_ID, NEEDLE = re.compile(r"[a-z0-9]{2,20}"), re.compile(r"[a-z0-9][a-z0-9 .&+/-]{1,38}")
 OTHER_RE = re.compile(r"[^\W_][\w .:&+|/'-]{1,29}")
 LINK_RE = re.compile(r"^https://www\.gamerpower\.com/[\w/-]{1,200}$")
 # «Jogo (Steam) Key Giveaway»: a loja já aparece ao lado
@@ -22,6 +22,28 @@ TAIL_RE = re.compile(r"\s*(?:\([^)]*\)\s*)*(?:Steam\s+)?(?:Key\s+)?Giveaway\s*$"
 
 class GamerPowerError(Exception):
     """Uma frase para a tela."""
+
+
+def check_table(data):
+    """Confere a tabela ({"lojas": [{id, nome, busca}], "nao_lojas": [...]}); levanta ValueError."""
+    rows, not_stores = (data.get("lojas"), data.get("nao_lojas")) if isinstance(data, dict) else (None, None)
+    if not isinstance(rows, list) or not 3 <= len(rows) <= 60 or not isinstance(not_stores, list) or not all(isinstance(n, str) and NEEDLE.fullmatch(n) for n in not_stores):
+        raise ValueError("as lojas dos jogos grátis: a forma")
+    for r in rows:
+        if not isinstance(r, dict) or not all(isinstance(r.get(k), str) for k in ("id", "nome", "busca")) or not STORE_ID.fullmatch(r["id"]) or not NEEDLE.fullmatch(r["busca"]) or not OTHER_RE.fullmatch(r["nome"]):
+            raise ValueError("as lojas dos jogos grátis: uma loja")
+    if len({r["id"] for r in rows}) != len(rows) or len({r["busca"] for r in rows}) != len(rows):
+        raise ValueError("as lojas dos jogos grátis: uma repetida")
+
+
+def use_table(data):
+    STORES.clear()
+    STORES.update({r["id"]: (r["nome"], r["busca"]) for r in data["lojas"]})
+    NOT_STORES.clear()
+    NOT_STORES.update(data["nao_lojas"])
+
+
+use_table(bundled(TABLE))
 
 
 def store_id(name):
@@ -36,7 +58,7 @@ def chosen_stores(v):
     if not isinstance(v, list):
         return []
     marked = list(dict.fromkeys(k if k in STORES else store_id(k) for k in v if isinstance(k, str)))
-    return [k for k in STORES if k in marked] + [k for k in marked if k and k not in STORES][:MAX_OTHERS]
+    return [k for k in STORES if k in marked] + [k for k in marked if k and k not in STORES]
 
 
 def store_name(k):
@@ -80,7 +102,7 @@ def fetch(stores, api, timeout=15):
         raise GamerPowerError(SILENT)
     found = {g["id"]: g for g in map(_game, answer) if g}.values()
     games = [g for g in found if set(g["lojas"]) & set(stores)]
-    return sorted(games, key=lambda g: (g["ate"] or "9999", g["nome"]))[:MAX_GAMES], sorted({k for g in found for k in g["lojas"]} - set(STORES))[:MAX_OTHERS]
+    return sorted(games, key=lambda g: (g["ate"] or "9999", g["nome"])), sorted({k for g in found for k in g["lojas"]} - set(STORES))
 
 
 def label(game, stores):

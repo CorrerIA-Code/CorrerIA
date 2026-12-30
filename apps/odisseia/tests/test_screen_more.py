@@ -463,7 +463,7 @@ class More(unittest.TestCase):
         self.assertEqual(body["anexos"][0]["tipo"], "image/jpeg", "a foto colada vai em JPEG")
 
     def test_varias_fotos_e_falar_junto(self):
-        """Escolher fotos pede várias; o Adicionar mais põe outras, até 6; com foto e a caixa vazia, o Falar ao lado do Enviar, e o que se fala vai
+        """Escolher fotos pede várias; o Adicionar mais põe outras, sem máximo; com foto e a caixa vazia, o Falar ao lado do Enviar, e o que se fala vai
         junto com as fotos."""
         pg = self.open_(before=lambda p: p.add_init_script(self.MIC))
         pg.click("#app .chat-top")
@@ -478,17 +478,16 @@ class More(unittest.TestCase):
         self.assertEqual(pg.locator(".page-sheet [data-a=conv-enviar]").count(), 1)
         self.assertEqual(pg.get_attribute(".page-sheet .conv-speak-2", "aria-label"), "Falar: junto com as fotos")
         self.assertEqual(pg.get_attribute(".page-sheet [data-a=conv-tirar-foto] >> nth=0", "tabindex"), "-1")
-        # o Adicionar mais escolhe outras; passando de 6, o aviso
+        # o Adicionar mais escolhe outras
         with pg.expect_file_chooser() as fc:
             pg.click(".page-sheet .conv-more")
         fc.value.set_files(files=[photo(f"{c}.jpg") for c in "cdefg"])
-        pg.wait_for_function("() => document.querySelectorAll('.page-sheet .conv-attachment').length === 6")
-        self.saw(pg, "Até 6 fotos por mensagem.")
-        self.assertEqual(pg.locator(".page-sheet .conv-more").count(), 0, "com 6, sem o Adicionar mais")
-        for _ in range(4):
+        pg.wait_for_function("() => document.querySelectorAll('.page-sheet .conv-attachment').length === 7")
+        self.assertEqual(pg.locator(".page-sheet .conv-more").count(), 1, "sempre cabe mais uma")
+        for _ in range(5):
             pg.click(".page-sheet [data-a=conv-tirar-foto] >> nth=1")
         pg.wait_for_function("() => document.querySelectorAll('.page-sheet .conv-attachment').length === 2")
-        self.assertEqual(pg.inner_text(".page-sheet .conv-attachment >> nth=1"), "f.jpg", "a g não coube")
+        self.assertEqual(pg.inner_text(".page-sheet .conv-attachment >> nth=1"), "g.jpg")
         # escrevendo, só o Enviar
         pg.fill("#conv-text", "o que é isto?")
         pg.wait_for_selector(".page-sheet .conv-speak-2", state="detached")

@@ -146,7 +146,7 @@ input.circle:focus-visible{outline:3px solid var(--accent-text);outline-offset:2
 .op-field > .sub-op,#option-access-c > .sub-op{padding-bottom:0}
 .op-field > .set-row{padding:0}
 .op-field > .notice-who{margin-top:18px}
-.notice-op{padding-bottom:0}
+.sub-op.notice-op{padding-bottom:0}
 .notice-op .sub-box{display:grid;gap:18px}
 .notice-op .sub-box > .set-row{padding:0}
 .notice-who{display:grid}

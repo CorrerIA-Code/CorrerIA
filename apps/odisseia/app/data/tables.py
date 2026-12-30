@@ -4,16 +4,16 @@ classificação indicativa; e os streamings do Brasil."""
 import os
 
 import settings
-from integrations import store_codes, streaming_services
+from integrations import gamerpower, store_codes, streaming_services
 from services import age_rating
-from shared import ai_errors, amazon_app, api_versions, outside_pages
+from shared import ai_errors, amazon_app, api_versions, outside_pages, sensor_lists
 from shared.google_limits import TITLE as GOOGLE, OnlyTable
 from shared.live_tables import check_addresses
 
 ADDRESSES, AMAZON, STORES = "service-addresses", "amazon-app", "store-codes"
-TITLES = {AMAZON: "Entrada na Amazon, para o Kindle", STORES: "Entrada nas lojas de jogos", age_rating.TABLE: age_rating.TITLE, streaming_services.TABLE: "Streamings do Brasil"}
+TITLES = {AMAZON: "Entrada na Amazon, para o Kindle", STORES: "Entrada nas lojas de jogos", age_rating.TABLE: age_rating.TITLE, streaming_services.TABLE: "Streamings do Brasil", gamerpower.TABLE: "Lojas dos jogos grátis"}
 OMDB = "Limite da OMDb"
-OF_KINDS = {TITLES[AMAZON]: ("livro",), GOOGLE: ("livro",), TITLES[STORES]: ("jogo",), OMDB: ("filme", "serie"), age_rating.TITLE: ("filme", "serie"),
+OF_KINDS = {TITLES[AMAZON]: ("livro",), GOOGLE: ("livro",), TITLES[STORES]: ("jogo",), TITLES[gamerpower.TABLE]: ("jogo",), OMDB: ("filme", "serie"), age_rating.TITLE: ("filme", "serie"),
             TITLES[streaming_services.TABLE]: ("filme", "serie")}  # de que tipo é cada linha do cartão
 # O da Steam leva a chave da pessoa junto: nunca pode ser outro
 DOMAINS = {"itad": "isthereanydeal.com", "cheapshark": "cheapshark.com", "epic_free_games": "epicgames.com", "steam": "steampowered.com", "gamerpower": "gamerpower.com",
@@ -26,10 +26,22 @@ def check_services(data):
     outside_pages.check_pages(data, PAGES)
 
 
+# o que o Xbox dá num pedido, e entre que valores o número faz sentido
+XBOX_FITS = {"jogos_por_pedido": (50, 100_000), "horas_por_pedido": (10, 5_000)}
+
+
+def check_limits(data):
+    sensor_lists.check_limits(data)
+    xbox = data.get("xbox")
+    for name, (low, high) in XBOX_FITS.items():
+        if not isinstance(xbox, dict) or type(xbox.get(name)) is not int or not low <= xbox[name] <= high:
+            raise ValueError(f"o limite xbox.{name}")
+
+
 LIMITS = OnlyTable(os.path.join(settings.HERE, "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, "livros", more={OMDB: ("omdb",)},
-                   others={ADDRESSES: check_services, api_versions.TABLE: api_versions.check_table, AMAZON: amazon_app.check_table, STORES: store_codes.check_table, ai_errors.TABLE: ai_errors.check_table, age_rating.TABLE: age_rating.check_table,
+                   others={ADDRESSES: check_services, sensor_lists.TABLE: check_limits, gamerpower.TABLE: gamerpower.check_table, api_versions.TABLE: api_versions.check_table, AMAZON: amazon_app.check_table, STORES: store_codes.check_table, ai_errors.TABLE: ai_errors.check_table, age_rating.TABLE: age_rating.check_table,
                            streaming_services.TABLE: streaming_services.check_table}, titles=TITLES,
-                   uses={api_versions.TABLE: api_versions.use_table, streaming_services.TABLE: streaming_services.use_table, ai_errors.TABLE: ai_errors.use_table})
+                   uses={gamerpower.TABLE: gamerpower.use_table, api_versions.TABLE: api_versions.use_table, streaming_services.TABLE: streaming_services.use_table, ai_errors.TABLE: ai_errors.use_table})
 TABLES = LIMITS.tables
 
 
@@ -64,6 +76,11 @@ def age_bands(titles):
 def amazon():
     """O código e as versões com que o Kindle entra na conta (shared/python/amazon_app.py)."""
     return TABLES.data(AMAZON)
+
+
+def limit(service, name):
+    """O que um serviço aceita num pedido (a service-limits)."""
+    return TABLES.data(sensor_lists.TABLE)[service][name]
 
 
 def store(name):

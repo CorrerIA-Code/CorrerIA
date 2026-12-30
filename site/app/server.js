@@ -14,6 +14,7 @@ import { People } from "./lib/people.js";
 import { Bridge } from "./lib/bridge.js";
 import { Gate } from "./lib/gate.js";
 import { createTables, keepFresh } from "./lib/tables.js";
+import { NAME } from "./lib/text-sizes.js";
 
 const log = (...t) => console.log(new Date().toLocaleString("sv-SE"), ...t);
 
@@ -31,7 +32,7 @@ export function createLogins(command, file, { vale: isValid = 60000, agora: now 
     const names = new Map([...((ps && ps.storage) || []), ...((ps && ps.config) || [])].filter((p) => p.user_id && p.name).map((p) => [p.user_id, p.name]));
     const newOne = us
       .filter((u) => u && u.id && u.is_active !== false && !u.system_generated)
-      .map((u) => ({ id: String(u.id), nome: String(names.get(u.id) || u.name || u.username || "Sem nome").slice(0, 60), admin: !!(u.is_owner || (u.group_ids || []).includes("system-admin")) }))
+      .map((u) => ({ id: String(u.id), nome: String(names.get(u.id) || u.name || u.username || "Sem nome").slice(0, NAME), admin: !!(u.is_owner || (u.group_ids || []).includes("system-admin")) }))
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
     if (JSON.stringify(newOne) !== JSON.stringify(itemList)) {
       fs.mkdirSync(path.dirname(file), { recursive: true });

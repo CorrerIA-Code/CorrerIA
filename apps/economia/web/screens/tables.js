@@ -4,6 +4,7 @@ import flyers from "../../app/tables/flyer-sites.json";
 import * as limits from "../../app/tables/google-limits.json";
 import * as icms from "../../app/tables/medicine-icms.json";
 import * as pharmacy from "../../app/tables/popular-pharmacy.json";
+import * as storeErrors from "../../app/tables/service-errors.json";
 import stores from "../../app/tables/stores.json";
 import * as suggestedNames from "../../app/tables/suggested-names.json";
 import { reloads } from "../api/search.js";
@@ -24,6 +25,7 @@ var EXAMPLE = [{nome:'ICMS dos remédios por estado', conferida:icms.updated, fo
   {nome:'Lojas da internet', conferida:stores.updated, fonte:stores.source},
   {nome:'Sites de folhetos', conferida:flyers.updated, fonte:flyers.source},
   {nome:'Clubes das lojas', conferida:suggestedNames.updated, fonte:suggestedNames.source},
+  {nome:'Códigos de erro das lojas', conferida:storeErrors.updated, fonte:'https://github.com/CorrerIA-Code/.github/blob/main/tables/' + storeErrors.name + '.json'},
   {nome:'Limites do TomTom', conferida:TOMTOM.lido, fonte:TOMTOM.fonte}];
 
 export function renderTables(tables){

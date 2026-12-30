@@ -1,7 +1,6 @@
 /* Escolher, encolher e mandar fotos. */
 import { render } from "../core/render.js";
 import { S } from "../core/state.js";
-import { MAX_PHOTO_COUNT } from "../screens/chat.js";
 import { toast } from "../shared/toast.js";
 import { $ } from "./icons.js";
 
@@ -13,11 +12,10 @@ export function shrink(img, max, q) {
   cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
   return cv.toDataURL('image/jpeg', q);
 }
-// Várias de uma vez, até MAX_PHOTO_COUNT, uma depois da outra
+// Várias de uma vez, uma depois da outra
 export function readPhotoList(files) {
   const file = files.shift();
   if (!file) return;
-  if (S.ch.anexos.length >= MAX_PHOTO_COUNT) { toast(`Até ${MAX_PHOTO_COUNT} fotos por mensagem.`); return render(); }
   if (!/^image\//.test(file.type)) { toast('Escolha uma foto.'); return readPhotoList(files); }
   const url = URL.createObjectURL(file), img = new Image();
   img.onload = () => {

@@ -638,7 +638,7 @@ class Panel(Request):
             self.submit(200, {"ok": True, "shopee": {"app_id": str(ch.get("app_id") or ""), "tem_senha": bool(ch.get("secret"))},
                              "aliexpress": {"app_key": str(al.get("app_key") or ""), "tem_senha": bool(al.get("secret"))},
                              "serpapi": serpapi.serpapi_status(),
-                             "google": {"tem_chave": bool((sec.get("google") or {}).get("key")), "limites": google_quota.for_screen()}, "tomtom": tomtom.status(),
+                             "google": google_quota.card(), "tomtom": tomtom.status(),
                              "sentido": meaning.semantic_status(config.load_config()), "preco_bom": fair_price.good_price_state(config.load_config())})
         elif route == "/api/ofertas":
             datum = self._body()

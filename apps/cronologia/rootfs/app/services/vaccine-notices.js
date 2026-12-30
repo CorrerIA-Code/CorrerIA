@@ -1,10 +1,8 @@
-// O aviso das vacinas no celular, uma semana antes de cada dose, de dia. As contas ficam no vaccine-rules.js.
+// O aviso das vacinas no celular, antes de cada dose: quantos dias e a que hora, a casa escolhe (uma semana e 10h, de início). As contas ficam no vaccine-rules.js.
 import { hashOf } from "./calendar-notices.js";
 import { ymdOf } from "./kinds.js";
 import { brDate, daysUntil, listNamesOf, pendingItems, whenText } from "./vaccine-rules.js";
-
-const HOURS = [10, 20];
-const BEFORE = 7;
+import { chosenDays, isNoticeTime } from "./house-hours.js";
 
 export class Vaccines {
   constructor({ store, log, home, agenda: calendar }) {
@@ -23,12 +21,11 @@ export class Vaccines {
   async tick(now = Date.now()) {
     const { vacinas: vaccines, people } = this.store.data.app;
     if (!vaccines || !vaccines.on || !vaccines.avisar || this.busy) return;
-    const h = new Date(now).getHours();
-    if (h < HOURS[0] || h >= HOURS[1]) return;
+    if (!isNoticeTime("vacinas", vaccines.hora, now)) return;
     this.busy = true;
     try {
       const today = ymdOf(new Date(now));
-      for (const { quem: who, doses } of pendingItems(people, today, BEFORE)) {
+      for (const { quem: who, doses } of pendingItems(people, today, chosenDays("vacinas", vaccines.antes)[0])) {
         // a que já tinha passado quando o aviso foi ligado fica só no Agora
         const newList = doses.filter((d) => daysUntil(d.quando, today) >= -3 && !this.store.data.sent[`vacina|${who}|${d.id}|${d.quando}`]);
         if (!newList.length) continue;

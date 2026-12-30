@@ -15,7 +15,9 @@
 {"id": "casasbahia", "nome": "Casas Bahia", "site": "https://www.casasbahia.com.br", "busca": "https://www.casasbahia.com.br/{q-}/b"},
 {"id": "aliexpress", "nome": "AliExpress", "site": "https://pt.aliexpress.com", "busca": "https://pt.aliexpress.com/wholesale?SearchText={q}", "no_meio": true},
 {"id": "carrefour", "nome": "Carrefour", "site": "https://mercado.carrefour.com.br", "busca": "https://mercado.carrefour.com.br/s?q={q}"},
-{"id": "samsclub", "nome": "Sam's Club", "site": "https://www.samsclub.com.br", "busca": "https://www.samsclub.com.br/s?q={q}", "apelidos": ["sams club", "sam club"]}
+{"id": "samsclub", "nome": "Sam's Club", "site": "https://www.samsclub.com.br", "busca": "https://www.samsclub.com.br/s?q={q}", "apelidos": ["sams club", "sam club"]},
+{"id": "temu", "nome": "Temu", "site": "https://www.temu.com/br", "busca": "https://www.temu.com/br/search_result.html?search_key={q}"},
+{"id": "shein", "nome": "Shein", "site": "https://br.shein.com", "busca": "https://br.shein.com/pdsearch/{q}/"}
 ],
 "redes": [
 {"nome": "Droga Raia", "tipo": "farmacias", "site": "https://www.drogaraia.com.br", "com_filial": true},

@@ -49,9 +49,11 @@ async def main():
                 check(not await pg.locator("#opLojas-notice-op").is_visible() and not await pg.locator("#opBen-notice-op").is_visible(), f"{w}: com Nunca, sem o aviso")
                 lbl = await pg.evaluate("(() => { const l = document.getElementById('lbl-stores-every'), s = getComputedStyle(l); return [l.textContent.trim(), s.fontSize, s.fontWeight, l.querySelectorAll('svg').length]; })()")
                 check(lbl == ["Encontrar lojas a cada", "14px", "500", 1], f"{w}: o título do campo, com o ícone ({lbl})")
-                g = await pg.evaluate("""() => { const c = document.getElementById('opBaixou-notice-op'), s = document.getElementById('opLojasSec').getBoundingClientRect(), r = c.getBoundingClientRect(), k = document.getElementById('opBaixou-notice'), e = getComputedStyle(document.getElementById('opLojasSec'));
+                # no computador, o cartão fica da altura do vizinho (cfg-pairs): solto, dá para medir o vão dele
+                g = await pg.evaluate("""() => { document.getElementById('opLojasSec').style.alignSelf = 'start'; const c = document.getElementById('opBaixou-notice-op'), s = document.getElementById('opLojasSec').getBoundingClientRect(), r = c.getBoundingClientRect(), k = document.getElementById('opBaixou-notice'), e = getComputedStyle(document.getElementById('opLojasSec'));
                   return {txt: c.innerText.replace(/\\s+/g, ' ').trim(), ligada: k.checked, quem: document.getElementById('opBaixou-who').hidden, antes: Math.round(r.top - c.previousElementSibling.getBoundingClientRect().bottom),
                     pe: Math.round(s.bottom - r.bottom - parseFloat(e.paddingBottom) - parseFloat(e.borderBottomWidth)), chave: Math.round(k.getBoundingClientRect().right - r.right)}; }""")
+                await pg.evaluate("() => { document.getElementById('opLojasSec').style.alignSelf = ''; }")
                 check(g == {"txt": "Item da lista baixou de preço Avisa no celular depois da busca, com até 3 itens abaixo da média.", "ligada": False, "quem": True, "antes": 18, "pe": 0, "chave": 0},
                       f"{w}: a chave Item da lista baixou de preço, desligada de início, nos vãos do cartão ({g})")
                 # Com a etiqueta do preço, como as outras opções com o ícone do assunto (era a chave, de quem não tem ícone)

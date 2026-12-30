@@ -3,6 +3,7 @@ import { NO_APP, toApp } from "./android-app.js";
 import { IS_BLOCKED, CAN, onOpen, isBlocked, disable, doubled, enable, testar } from "./receive-notices.js";
 
 const D = JSON.parse(document.getElementById("dados").textContent);
+const NAME = Number(D.nomes), LONG = Number(D.textos); // o tamanho de um nome e o de um texto: o text-sizes.js, do servidor
 const screen = document.getElementById("screen");
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ICO = {
@@ -112,7 +113,7 @@ async function folks(open = "") {
     <button class="btn new-button" data-nova>${ic("mais")}Adicionar pessoa</button>`;
   /** A janelinha de cadastrar ou de editar, embaixo da linha. */
   const infoCard = (li, p) => {
-    const d = opensBelow(li, `<form>${field("nome", "pessoa", "Nome", `type="text" autocomplete="off" autocapitalize="words" maxlength="60" required value="${esc(p.nome)}"`)}${keyOf("admin", "Administrar o site", "Convida pessoas, muda o que está nesta tela e administra os módulos.", p.admin)}
+    const d = opensBelow(li, `<form>${field("nome", "pessoa", "Nome", `type="text" autocomplete="off" autocapitalize="words" maxlength="${NAME}" required value="${esc(p.nome)}"`)}${keyOf("admin", "Administrar o site", "Convida pessoas, muda o que está nesta tela e administra os módulos.", p.admin)}
       <p class="error" role="alert"></p><div class="two-cols${p.login ? " deletes" : ""}">${p.login ? (p.eu ? "" : `<button type="button" class="btn risk" data-delete>${ic("tirar")}Apagar</button>`) : '<button type="button" class="btn" data-nao>Cancelar</button>'}<button class="btn pri" type="submit">${ic("certo")}Salvar</button></div></form>`);
     const newOne = where.querySelector("[data-nova]");
     newOne.hidden = !p.login; // cadastrando, a janelinha já tem o seu Salvar
@@ -167,7 +168,7 @@ async function collection() {
     <button class="btn new-button" data-nova>${ic("mais")}Nova lista ou agenda</button>${bring ? `<button class="btn" data-trazer>${ic("baixar")}Trazer do Home Assistant</button>` : ""}`;
   const newOne = where.querySelector("[data-nova]");
   const infoCard = (li, x) => {
-    const d = opensBelow(li, `<form>${field("titulo", x.tipo === "agenda" ? "agenda" : "lista", "Nome", `type="text" autocomplete="off" autocapitalize="sentences" maxlength="60" required value="${esc(x.nome)}"`)}
+    const d = opensBelow(li, `<form>${field("titulo", x.tipo === "agenda" ? "agenda" : "lista", "Nome", `type="text" autocomplete="off" autocapitalize="sentences" maxlength="${NAME}" required value="${esc(x.nome)}"`)}
       ${x.id ? "" : choice("tipo", "lista", "Tipo", [["lista", "Lista", "lista"], ["agenda", "Agenda", "agenda"]], "lista")}
       <p class="error" role="alert"></p><div class="two-cols${x.id ? " deletes" : ""}">${x.id ? `<button type="button" class="btn risk" data-delete>${ic("tirar")}Apagar</button>` : '<button type="button" class="btn" data-nao>Cancelar</button>'}<button class="btn pri" type="submit">${ic("certo")}Salvar</button></div></form>`);
     newOne.hidden = !x.id;
@@ -239,8 +240,8 @@ async function places() {
   const infoCard = (li, x) => {
     const ofHome = x.id === "zone.home", deletes = x.id && !ofHome;
     let point = x.lat === undefined ? null : { lat: x.lat, lon: x.lon, onde: x.onde };
-    const d = opensBelow(li, `<form>${ofHome ? "" : field("titulo", "lugar", "Nome", `type="text" autocomplete="off" autocapitalize="sentences" maxlength="60" required value="${esc(x.nome || "")}"`)}
-      ${field("cidade", "busca", "Cidade ou números do mapa", `type="text" autocomplete="off" maxlength="300" value="${esc(x.onde || "")}"`)}
+    const d = opensBelow(li, `<form>${ofHome ? "" : field("titulo", "lugar", "Nome", `type="text" autocomplete="off" autocapitalize="sentences" maxlength="${NAME}" required value="${esc(x.nome || "")}"`)}
+      ${field("cidade", "busca", "Cidade ou números do mapa", `type="text" autocomplete="off" maxlength="${LONG}" value="${esc(x.onde || "")}"`)}
       <div class="two-cols" data-find><button type="button" class="btn" data-aqui>${ic("mira")}Onde estou</button><button type="button" class="btn" data-procurar>${ic("busca")}Procurar</button></div>
       <div data-findings role="group" aria-label="Lugares encontrados"></div>
       ${ofHome && !phones ? "" : choice("raio", "raio", "Distância que conta como chegada", radii.map((m) => [String(m), near(m), "raio"]), String(x.raio || radii[0]))}
@@ -425,7 +426,7 @@ async function clock() {
 const SCREEN_LIST = {
   entrar() {
     screen.innerHTML = `<img class="brand-mark" src="${esc(D.raiz)}/icon.svg" alt="" width="64" height="64"><h1>CorrerIA</h1>
-      <form class="card">${field("nome", "pessoa", "Nome", 'type="text" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="60" required')}
+      <form class="card">${field("nome", "pessoa", "Nome", `type="text" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="${NAME}" required`)}
       ${field("senha", "chave", "Senha", 'type="password" autocomplete="current-password" maxlength="200" required')}
       <p class="error" role="alert"></p><button class="btn pri" type="submit">${ic("entrar")}Entrar</button></form>
       <p class="tip-text center">${D.comeco ? "É o primeiro acesso? Rode <b>docker compose logs site</b> no computador do site e abra o endereço que aparece." : "Esqueceu a senha? Peça um convite novo a quem administra o site."}</p>
@@ -438,7 +439,7 @@ const SCREEN_LIST = {
   convite() {
     screen.innerHTML = `<img class="brand-mark" src="${esc(D.raiz)}/icon.svg" alt="" width="64" height="64"><h1>${D.nome ? `Olá, ${esc(D.nome)}` : "O primeiro acesso"}</h1>
       <form class="card">${D.quem ? `<div class="form-field"><label for="login">${ic("pessoas")}Quem é você</label><select id="login" class="inp" required><option value="">Escolha</option>${D.quem.map((p) => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join("")}</select></div>` : ""}
-      ${field("nome", "pessoa", "Nome para entrar", `type="text" autocomplete="username" maxlength="60" required value="${esc(D.nome)}"`)}${newPassword("Crie a sua senha")}
+      ${field("nome", "pessoa", "Nome para entrar", `type="text" autocomplete="username" maxlength="${NAME}" required value="${esc(D.nome)}"`)}${newPassword("Crie a sua senha")}
       <p class="error" role="alert"></p><button class="btn pri" type="submit">${ic("certo")}Criar e entrar</button></form>`;
     const s = screen.querySelector("select");
     if (s) s.addEventListener("change", () => (screen.querySelector("#nome").value = s.value ? s.selectedOptions[0].textContent : ""));
@@ -454,7 +455,7 @@ const SCREEN_LIST = {
     const base = screen.querySelector("#base"), rest = screen.querySelector("#rest");
     const show = () => {
       rest.innerHTML = base.value === "site"
-        ? `<p class="lead">Você cadastra tudo aqui. As luzes, as portas e o medidor de luz do Home Assistant podem ser ligados depois.</p>${field("nome", "pessoa", "O seu nome", 'type="text" autocomplete="username" autocapitalize="words" maxlength="60" required')}${newPassword("Crie a sua senha")}
+        ? `<p class="lead">Você cadastra tudo aqui. As luzes, as portas e o medidor de luz do Home Assistant podem ser ligados depois.</p>${field("nome", "pessoa", "O seu nome", `type="text" autocomplete="username" autocapitalize="words" maxlength="${NAME}" required`)}${newPassword("Crie a sua senha")}
           <p class="error" role="alert"></p><button class="btn pri" type="submit">${ic("certo")}Criar e entrar</button>`
         : `${D.endereco ? '<p class="error">O Home Assistant não respondeu. Confira o endereço e o token.</p>' : '<p class="lead">As pessoas, as listas, as agendas, a localização e os avisos vêm do Home Assistant.</p>'}${connection(D.endereco || "")}<button class="btn pri" type="submit">${ic("certo")}Salvar e testar</button>`;
     };

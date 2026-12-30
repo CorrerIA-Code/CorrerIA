@@ -40,7 +40,11 @@ Tudo o que está cadastrado: rotinas, remédios, manutenções e contas. O **+**
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/periodo.webp" width="260" alt="O período"></p>
 
-Uma rotina sem horário pode ter um período: **Manhã** (das 5h ao meio-dia), **Tarde** (até as 18h) ou **Noite** (até as 5h). As listas de hoje seguem o dia: primeiro o período de agora, depois o que ficou de um que já passou, as de qualquer hora e, por fim, os que vão chegar. Uma rotina num horário entra no período dele.
+Uma rotina sem horário pode ter um período: **Manhã**, **Tarde** ou **Noite**. As listas de hoje seguem o dia: primeiro o período de agora, depois o que ficou de um que já passou, as de qualquer hora e, por fim, os que vão chegar. Uma rotina num horário entra no período dele.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/partes-do-dia.webp" width="260" alt="As partes do dia"></p>
+
+A hora em que cada parte começa fica em **Configurações › Opções › Partes do dia**, para a casa que acorda ou janta em outro horário. A noite vai até a manhã seguinte. A Tela cheia e os botões **Manhã**, **Tarde** e **Noite** seguem a mesma escolha.
 
 ### Rotina que volta depois de feita
 
@@ -157,7 +161,7 @@ Toque em **Outro aparelho**: a lista passa a ser a dos sensores que dizem o esta
 
 A mesma escolha aparece para a máquina que o CronologIA já conhece: em **Automático**, ele decide; a palavra que você marcar vale mais. As palavras conhecidas vêm da tabela **Estados dos aparelhos**, em **Mais › Configurações › Dados › Tabelas**.
 
-Na tomada que mede, o aparelho está trabalhando a partir de 10 W e terminou depois de 5 minutos abaixo disso. Menos de 3 minutos trabalhando é só um teste. No **Editar**, a escolha vale na hora; no **Adicionar**, ao salvar. A lixeira tira o aparelho.
+Na tomada que mede, o campo **Ligado a partir de** diz com quantos watts o aparelho está trabalhando, e mostra quanto ele gasta agora. Ele terminou depois de 5 minutos abaixo disso. Se a rotina nunca aparece feita, o aparelho gasta parado: ponha um número maior que o de agora. Menos de 3 minutos trabalhando é só um teste. No **Editar**, a escolha vale na hora; no **Adicionar**, ao salvar. A lixeira tira o aparelho.
 
 ### Mais puladas e Esquecidas
 

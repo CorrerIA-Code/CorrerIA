@@ -18,7 +18,7 @@ CACHE = os.path.join(settings.DATA_DIR, "ratings.json")  # {titles: {"filme:101"
 FRESH = timedelta(days=7)
 FRESH_EMPTY = timedelta(days=2)  # o que ainda não tem nota nenhuma
 RETRY = timedelta(minutes=15)
-MAX_TITLES = 3000
+FORGET = timedelta(days=365)  # um título de quem ninguém pergunta há um ano saiu da lista
 LOCK = threading.Lock()
 
 
@@ -38,9 +38,8 @@ def _load():
 
 def _save(d):
     titles = d["titles"]
-    for old in sorted(titles, key=lambda k: titles[k].get("at") or "")[:max(0, len(titles) - MAX_TITLES)]:
-        del titles[old]
-    stores._write_json(CACHE, d)
+    since = (_now() - FORGET).isoformat()
+    stores._write_json(CACHE, {**d, "titles": {k: x for k, x in titles.items() if (x.get("at") or since) >= since}})
 
 
 def quota(d=None):

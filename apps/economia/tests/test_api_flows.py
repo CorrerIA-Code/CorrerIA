@@ -408,7 +408,7 @@ class Integrations(Server):
             st, d = self.asks("PUT", "/api/integracoes", body)
             self.assertEqual(st, 200)
         st, d = self.asks("GET", "/api/integracoes")
-        self.assertEqual((d["google"], d["brave"], d["instagram"]), ({"tem_chave": True, "limites": self.S.google_quota.for_screen()}, {"tem_chave": True}, {"tem_chave": True, "usuario": None}))
+        self.assertEqual((d["google"], d["brave"], d["instagram"]), ({"tem_chave": True, "lojas_gratis": 1000, "limites": self.S.google_quota.for_screen()}, {"tem_chave": True}, {"tem_chave": True, "usuario": None}))
         for serv, msg in (("google", "Pronta: 1 farmácias a até 1 km, a mais perto é Farmácia Bem Estar (0,5 km)."),
                           ("brave", "Pronta: o EconomIA procura o site das lojas que o mapa não traz."),
                           ("instagram", "Pronta: conta @casa. Consigo ler os posts das contas comerciais das lojas. A chave não vence.")):
@@ -430,7 +430,7 @@ class Integrations(Server):
         for body in ({"google": None}, {"brave": None}, {"instagram": None}):
             self.asks("PUT", "/api/integracoes", body)
         st, d = self.asks("GET", "/api/integracoes")
-        self.assertEqual((d["google"], d["brave"], d["instagram"]["tem_chave"]), ({"tem_chave": False}, {"tem_chave": False}, False))
+        self.assertEqual((d["google"], d["brave"], d["instagram"]["tem_chave"]), ({"tem_chave": False, "lojas_gratis": 1000}, {"tem_chave": False}, False))
 
 
 class Speak(Server):

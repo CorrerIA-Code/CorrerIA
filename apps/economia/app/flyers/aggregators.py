@@ -98,7 +98,6 @@ def aggreg_allows(url):
     _robots_agreg["_ultimo"] = g[2] if len(g) > 2 else "o site não deixa o EconomIA ler os preços"
     return False
 MAX_STORE_FLYERS = 2
-MAX_PAGES = 12
 BR_DATE = re.compile(r"(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?")
 DATE_RANGE = re.compile(r"(\d{1,2}/\d{1,2}(?:/\d{2,4})?)\s*(?:-|–|a|até)\s*(\d{1,2}/\d{1,2}/\d{2,4})", re.I)
 flyers_lock = threading.Lock()
@@ -203,7 +202,7 @@ def flyer_pages(a, f):
             # a mesma página pode vir em JPEG e em WebP: fica a WebP, que é o formato das pastas grandes
             if m.group(1) == fid and (n not in pages or (m.group(7).lower() == "webp" and not pages[n].lower().endswith(".webp"))):
                 pages[n] = urllib.parse.urljoin(f["url"], m.group(0))
-        big = large_pages(a, [pages[k] for k in sorted(pages)][:MAX_PAGES])
+        big = large_pages(a, [pages[k] for k in sorted(pages)])
         f["pequeno"] = bool(pages) and not big
         f["paginas"] = big
         return big
@@ -233,7 +232,7 @@ def flyer_pages(a, f):
             for i, w, h, u in findings:
                 if (w, h) == size:
                     pages.setdefault(i, u)
-    f["paginas"] = [pages[k] for k in sorted(pages)][:MAX_PAGES]
+    f["paginas"] = [pages[k] for k in sorted(pages)]
     if not settings.TEST_FLYERS:
         f["paginas"] = [u for u in f["paginas"] if is_image_host(u, a)]
     if f["paginas"] and not aggreg_allows(f["paginas"][0]):  # o servidor de imagens também precisa deixar

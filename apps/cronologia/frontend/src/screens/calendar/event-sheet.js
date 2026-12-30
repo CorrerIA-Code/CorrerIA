@@ -2,7 +2,7 @@
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { eventsOfDay } from "../../core/events.js";
 import { KIND_UI, byPeriod, partLeft } from "../routines/labels.js";
-import { periodOfHour } from "../../../../rootfs/app/services/kinds.js";
+import { periodAt } from "../../../../rootfs/app/services/kinds.js";
 import {
   colorVars, plural, cap, splitLinks, ymd, hm, fromYmd, startOfDay, addDays, sameDay, dayDiff, dayLabel, dateShort, untilLabel,
   durationLabel, rruleLabel,
@@ -106,7 +106,7 @@ export const EventSheet = (Base) => class extends Base {
   _byPeriod(list, day) {
     const now = new Date(this._now);
     const at = sameDay(day, now) ? now : new Date(day.getFullYear(), day.getMonth(), day.getDate(), 6);
-    return byPeriod(list, at, (e) => (e.kind && e.kind.period) || (e.allDay ? "" : periodOfHour(e.start.getHours())));
+    return byPeriod(list, at, (e) => (e.kind && e.kind.period) || (e.allDay ? "" : periodAt(e.start)));
   }
 
   /** A routine, maintenance, dose or task without a time: done at any time of the day, not an all-day event. */

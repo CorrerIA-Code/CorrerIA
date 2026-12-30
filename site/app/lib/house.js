@@ -10,6 +10,7 @@ import { NO_DEVICE } from "./device.js";
 import { ExternalAccess } from "./external.js";
 import { write, read } from "./safe-write.js";
 import { withDevices, withPeople } from "./household.js";
+import { NAME } from "./text-sizes.js";
 import { ItemList } from "./todo-list.js";
 import { Place } from "./places.js";
 import { Refusal } from "./people.js";
@@ -18,7 +19,6 @@ export const KINDS = {
   lista: { dominio: "todo", bits: 127, de: "local_todo", campo: "todo_list_name" },
   agenda: { dominio: "calendar", bits: 7, de: "local_calendar", campo: "calendar_name" },
 };
-export const NAME_MAX = 60;
 /** Sem os avisos do site: ninguém recebe. */
 const NO_NOTICES = { tem: () => false, servicos: () => ({}), trackers: () => new Map() };
 export const SERVICE_LIST = { add_item: {}, update_item: {}, remove_item: {}, remove_completed_items: {}, get_items: {} };
@@ -117,7 +117,7 @@ export class Home {
   }
 
   _nome(name, kind, less) {
-    const n = String(name || "").trim().replace(/\s+/g, " ").slice(0, NAME_MAX);
+    const n = String(name || "").trim().replace(/\s+/g, " ").slice(0, NAME);
     if (!n) throw new Refusal("Escreva o nome.");
     if (this.lista.some((x) => x.tipo === kind && x.id !== less && x.nome.toLowerCase() === n.toLowerCase())) throw new Refusal(`Já existe uma ${kind} com este nome.`);
     return n;
@@ -135,7 +135,7 @@ export class Home {
   receber({ id, tipo: kind, nome: name }, inside) {
     if (!/^(?:todo|calendar)\.[a-z0-9_]{1,200}$/.test(id) || this.tem(id)) throw new Refusal("Esta já está no site.");
     let n = name;
-    for (let i = 2; this.lista.some((x) => x.tipo === kind && x.nome.toLowerCase() === n.toLowerCase()); i++) n = `${name.slice(0, NAME_MAX - 4)} ${i}`;
+    for (let i = 2; this.lista.some((x) => x.tipo === kind && x.nome.toLowerCase() === n.toLowerCase()); i++) n = `${name.slice(0, NAME - 4)} ${i}`;
     return this._enter({ id, tipo: kind, nome: this._nome(n, kind), arquivo: `${id}.json`, trazida: true }, inside);
   }
 

@@ -6,22 +6,16 @@
 import crypto from "node:crypto";
 import { Calendar, INVALID, NOT_FOUND, keyOf, isDay, writeOut, cleaned, wall, refusal } from "./calendar.js";
 import { NO_NAME, difference, timezone, instant, nothingVal, insteadOf } from "./google.js";
+import { windowsZone } from "./outside-lists.js";
 import { readRule, times } from "./recurrence.js";
 
 const DAY = 86400000, HOUR = 3600000, BEFORE = 730 * DAY, AFTER = 800 * DAY;
+const FAR_EVERY = 7 * DAY; // de quanto em quanto lê os de mais de BEFORE atrás e os de mais de AFTER à frente: quase nunca mudam, e podem ser muitos
 const THERE_ONLY = "Este compromisso repete de um jeito que só o Outlook muda: mude a hora e a repetição lá.";
 const FIELDS = "id,type,seriesMasterId,originalStart,subject,body,location,start,end,isAllDay,isCancelled,responseStatus";
 const TEXT = { prefer: 'outlook.body-content-type="text"' }; // sem isto, a descrição vem com as marcas de página
 const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], NOS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 const WHICH = { 1: "first", 2: "second", 3: "third", 4: "fourth", "-1": "last" };
-// os nomes do Windows, que o Exchange sempre conhece (a lista dele da IANA só tem São Paulo); um fuso de fora do Brasil vai com o nome da IANA
-const WINDOWS = {
-  "America/Sao_Paulo": "E. South America Standard Time", "America/Bahia": "Bahia Standard Time", "America/Araguaina": "Tocantins Standard Time",
-  "America/Fortaleza": "SA Eastern Standard Time", "America/Recife": "SA Eastern Standard Time", "America/Maceio": "SA Eastern Standard Time", "America/Belem": "SA Eastern Standard Time",
-  "America/Santarem": "SA Eastern Standard Time", "America/Manaus": "SA Western Standard Time", "America/Porto_Velho": "SA Western Standard Time", "America/Boa_Vista": "SA Western Standard Time",
-  "America/Cuiaba": "Central Brazilian Standard Time", "America/Campo_Grande": "Central Brazilian Standard Time", "America/Rio_Branco": "SA Pacific Standard Time",
-  "America/Noronha": "UTC-02",
-};
 
 // ---- a repetição: a regra daqui (RRULE) e a de lá (patternedRecurrence)
 const notAccepted = () => refusal(INVALID, "O Outlook não aceita esta repetição. Escolha outra.");
@@ -81,7 +75,7 @@ export function toHere({ pattern: p, range: r }, start) {
 }
 
 // ---- um compromisso
-const thereTimezone = () => WINDOWS[timezone()] || timezone();
+const thereTimezone = () => windowsZone(timezone());
 const stripSeconds = (p) => p.dateTime.slice(0, 19);
 /** A hora que veio (UTC) na da casa. O dia todo vem à meia-noite, sem fuso; com hora, é a meia-noite de quem criou. */
 const point = (p, day) => (day && stripSeconds(p).endsWith("T00:00:00") ? p.dateTime.slice(0, 10) : writeOut(wall(`${stripSeconds(p)}Z`), day));
@@ -181,7 +175,24 @@ export const outlookCalendar = {
       const m = await c.pedir("GET", `${ofEvent(c, uid)}?${new URLSearchParams({ $select: `${FIELDS},recurrence` })}`, undefined, { cab: TEXT }).catch(alreadyLeft);
       if (m && m.recurrence && !doesNotShow(m)) events[uid] = this._series(m, l, src, until);
     }));
-    return { eventos: events, marca: brand, inteira: c.agora, tudo: true };
+    const far = await this._far(c, src, until, seriesList);
+    return { eventos: { ...far.eventos, ...events }, marca: brand, inteira: c.agora, longe: { em: far.em, ids: Object.keys(far.eventos) }, tudo: true };
+  },
+
+  /** Os que acabaram antes da leitura de sempre e os que começam depois dela: {em, eventos}. Entre uma leitura e outra, valem os da cópia, que já tem o que mudou por aqui. */
+  async _far(c, src, until, seriesList) {
+    const before = c.d.longe;
+    if (before && !c.duvida && c.agora - before.em < FAR_EVERY) {
+      return { em: before.em, eventos: Object.fromEntries(before.ids.filter((id) => Object.hasOwn(c.d.eventos, id)).map((id) => [id, c.d.eventos[id]])) };
+    }
+    const events = {}, list = (which, limit) => everyOne(c, `${fromCalendar(c)}/events`, { $filter: `start/dateTime ${which} '${new Date(limit).toISOString().slice(0, 19)}'`, $top: 250, $select: `${FIELDS},recurrence` });
+    const l = [...(await list("lt", src)), ...(await list("ge", until))].filter((m) => !doesNotShow(m) && !seriesList.has(m.id));
+    await Promise.all(l.map(async (m) => {
+      if (!m.recurrence) return void (events[m.id] = kept(m));
+      const start = Date.parse(`${stripSeconds(m.start)}Z`) - DAY, end = start < src ? src : start + AFTER;
+      events[m.id] = this._series(m, await instances(c, m.id, start, end), start, end);
+    }));
+    return { em: c.agora, eventos: events };
   },
 
   /** A série como a calendar.js guarda: a regra, o que foi tirado e o que mudou. so: quando a regra, aqui, daria outros dias, valem os que vieram. */

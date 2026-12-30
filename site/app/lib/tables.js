@@ -5,6 +5,7 @@ import { TABLE as VERSIONS, checkApiVersions, useApiVersions } from "./api-versi
 import { LiveTables } from "./live-tables.js";
 import { TABLE as PUSH, checkPushServices, isPushService } from "./push-services.js";
 import { TABLE as ERRORS, checkServiceErrors, useServiceErrors } from "./service-errors.js";
+import { WEATHER, ZONES, checkWeather, checkZones, useWeather, useZones } from "./outside-lists.js";
 
 const HOUR = 3600000;
 const OWN_SERVICES = ["google_calendar", "google_tasks", "microsoft_graph", "open_meteo", "open_meteo_geocoding", "openweather", "weatherapi"]; // os que o site chama
@@ -12,9 +13,9 @@ const BUNDLED = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "t
 
 /** more: o get e a hora de mentira dos testes. */
 export function createTables(folder, log, more = {}) {
-  const uses = { [VERSIONS]: useApiVersions, [ERRORS]: useServiceErrors };
+  const uses = { [VERSIONS]: useApiVersions, [ERRORS]: useServiceErrors, [ZONES]: useZones, [WEATHER]: useWeather };
   const tables = new LiveTables({
-    valid: { [PUSH]: checkPushServices, [VERSIONS]: checkApiVersions(OWN_SERVICES), [ERRORS]: checkServiceErrors }, bundled: BUNDLED, saved: path.join(folder, "tabelas"), log: { info: log, warn: log },
+    valid: { [PUSH]: checkPushServices, [VERSIONS]: checkApiVersions(OWN_SERVICES), [ERRORS]: checkServiceErrors, [ZONES]: checkZones, [WEATHER]: checkWeather }, bundled: BUNDLED, saved: path.join(folder, "tabelas"), log: { info: log, warn: log },
     changed: (name) => uses[name] && uses[name](tables.data(name)), ...more,
   });
   for (const [name, use] of Object.entries(uses)) use(tables.data(name));

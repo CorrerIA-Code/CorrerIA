@@ -17,6 +17,7 @@ from shared import safe_files
 STATE_FILE = os.path.join(settings.DATA_DIR, "free_games.json")
 EVERY = timedelta(hours=6)
 AFTER_ERROR = timedelta(hours=1)
+KEEP_SEEN = 2_000  # os que já saíram e ainda se lembra, para não avisar de novo um que voltou; os de agora ficam todos
 _lock = threading.Lock()
 
 
@@ -31,9 +32,10 @@ def state(d):
     """Para a tela: os jogos de agora, com as lojas e o prazo, as lojas que a GamerPower trouxe além das de sempre e o erro da última olhada."""
     s = safe_files.read_dict(STATE_FILE)
     others = gamerpower.chosen_stores([*(s.get("outras") or []), *(k for k in d["ajustes"]["free_stores"] if k not in gamerpower.STORES)])
+    shown = [[k, name] for k, (name, _back) in gamerpower.STORES.items()]
     if not gamerpower.is_on(d["ajustes"]):
-        return {"itens": [], "erro": "", "outras": others}
-    return {"outras": others, "itens": [dict(g, onde=gamerpower.label(g, d["ajustes"]["free_stores"])) for g in _shown(d, s.get("itens") or [])], "erro": s.get("erro") or ""}
+        return {"itens": [], "erro": "", "lojas": shown, "outras": others}
+    return {"lojas": shown, "outras": others, "itens": [dict(g, onde=gamerpower.label(g, d["ajustes"]["free_stores"])) for g in _shown(d, s.get("itens") or [])], "erro": s.get("erro") or ""}
 
 
 def refresh():
@@ -52,7 +54,8 @@ def refresh():
             settings.log("Jogos grátis:", e)
             return
         seen, quiet = s.get("vistos") or [], s.get("lojas") != chosen  # outra escolha de lojas: tudo é novo, nada é novidade
-        s.update(itens=games, outras=others, lojas=chosen, erro="", em=s["tentou"], vistos=list(dict.fromkeys([*seen, *(g["id"] for g in games)]))[-300:])
+        now_ids = [g["id"] for g in games]
+        s.update(itens=games, outras=others, lojas=chosen, erro="", em=s["tentou"], vistos=[*[i for i in seen if i not in now_ids][-KEEP_SEEN:], *now_ids])
         stores._write_json(STATE_FILE, s)
     if not quiet and d["ajustes"]["novidades"]:
         new = [g for g in _shown(d, games) if g["id"] not in seen]

@@ -110,6 +110,14 @@ describe("services/document-notices.js", () => {
     await c.em(30, 11);
     assert.equal(c.avisos().length, 2, "não repete");
   });
+  it("seis meses antes, no fim da tarde: os dias e a hora que a casa escolheu", async () => {
+    const c = home([doc("dpass", "passaporte", "2027-06-24"), doc("dcnh1", "habilitacao", "2027-01-25")], { on: true, avisar: true, hora: "18:00", antes: [0, 180] });
+    assert.deepEqual(c.store.data.app.documentos.antes, [180, 0]);
+    await c.em(26, 11);
+    assert.deepEqual(c.avisos(), []);
+    await c.em(26, 18);
+    assert.deepEqual(c.avisos().map((a) => a[1]), ["CronologIA · 🪪 Passaporte de Ana"], "os 30 dias da habilitação não foram pedidos");
+  });
   it("sem a chave do aviso, ou desligado, nada no celular; renovado, o aviso é o da validade nova", async () => {
     const c = home([doc("dpass", "passaporte", "2027-01-25")], { on: true, avisar: false });
     await c.em(26, 11);

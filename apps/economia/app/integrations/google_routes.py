@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from data import export, files as data_files
 from helpers import dates, text_economia as text
 from integrations import google_quota, quotas, tomtom, web
-from services import restock
+from services import official_tables, restock
 import settings
 from shared import api_versions
 from stores import map as map_mod, names
@@ -122,7 +122,9 @@ def store_routes(cfg, of):
     except Exception:  # noqa: BLE001  (sem a zona Casa)
         return {}
     d = _routes_read(c)
-    still_missing = [r for r in places if not _fresh_routes(d["lojas"].get(r))][:50]
+    # o que não couber no pedido ou no limite do mês fica em linha reta, e vai no próximo
+    fits = min(official_tables.google_fits("distancias"), google_quota.state("distancias")["restam"])
+    still_missing = [r for r in places if not _fresh_routes(d["lojas"].get(r))][:fits]
     if still_missing:
         body = {"origins": [{"waypoint": _point(*c)}], "destinations": [{"waypoint": _point(*places[r])} for r in still_missing], "travelMode": "DRIVE"}
         try:
@@ -183,7 +185,7 @@ def itinerary_route(cfg, of, ids):
     optimizeWaypointOrder, guardado por 30 dias, ou o computeBestOrder do TomTom, sempre de agora); None sem dar (sem a chave, sem o lugar das lojas ou com
     a chave recusada)."""
     places = _stores_with_place(cfg, of) if tem_rotas() else {}
-    ids = [r for r in dict.fromkeys(ids or []) if r in places][:25]
+    ids = [r for r in dict.fromkeys(ids or []) if r in places][:official_tables.google_fits("rotas")]
     if not ids:
         return None
     try:

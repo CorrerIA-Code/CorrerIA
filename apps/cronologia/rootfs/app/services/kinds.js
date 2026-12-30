@@ -12,6 +12,7 @@
 import { holiday } from "../shared/holidays.js";
 import { foldTrim } from "../shared/text.js";
 import { fromIsoDay, toIsoDay } from "../shared/dates.js";
+import { DAY_PARTS, cleanDayParts } from "./house-hours.js";
 
 /** Os tipos com o Como se faz, a folha do MemorIA (integrations/how-to.js); o compromisso e a conta, não. */
 export const isPossible = (kind) => ["rotina", "manutencao", "remedio"].includes(kind);
@@ -121,19 +122,42 @@ export function nowOrder(saved) {
   return ids;
 }
 
+let dayParts = DAY_PARTS;
+/** Quando começa cada parte do dia nesta casa (Configurações › Opções › Partes do dia): o servidor e a tela dizem ao abrir e quando muda. */
+export function useDayParts(parts) {
+  dayParts = cleanDayParts(parts) || DAY_PARTS;
+}
+/** A hora de sempre, se ela cai nesta parte do dia; senão, a que começa a parte. */
+const within = (hm, from, until) => (hm >= from && hm < until ? hm : from);
+/** Uma parte do dia. at: the usual hour of it (the reminder of the placar); span: an event in it (Adicionar › Quando). from, until: quando começa e acaba. */
+const dayPart = (id, label, when, icon, next, usual, [start, end]) => ({
+  id, label, when, icon,
+  get from() { return dayParts[id]; },
+  get until() { return next ? dayParts[next] : "24:00"; },
+  get at() { return within(usual, this.from, this.until); },
+  get span() {
+    const src = within(start, this.from, this.until);
+    return [src, end > src && end <= this.until ? end : next ? this.until : "23:59"];
+  },
+});
 export const PERIODS = [
-  // at: the usual hour of each part (the reminder of the placar); span: an event in that part (Adicionar › Quando)
-  { id: "manha", label: "Manhã", when: "de manhã", icon: "sunrise", from: 5, at: "09:00", span: ["08:00", "12:00"] },
-  { id: "tarde", label: "Tarde", when: "à tarde", icon: "sun", from: 12, at: "14:00", span: ["13:00", "17:00"] },
-  { id: "noite", label: "Noite", when: "à noite", icon: "moon", from: 18, at: "20:00", span: ["18:00", "22:00"] },
+  dayPart("manha", "Manhã", "de manhã", "sunrise", "tarde", "09:00", ["08:00", "12:00"]),
+  dayPart("tarde", "Tarde", "à tarde", "sun", "noite", "14:00", ["13:00", "17:00"]),
+  dayPart("noite", "Noite", "à noite", "moon", "", "20:00", ["18:00", "22:00"]),
 ];
 export const periodInfo = (id) => PERIODS.find((p) => p.id === id) || null;
 const parsePeriod = (text) => {
   const s = foldText(text);
   return s.startsWith("manh") ? "manha" : s.startsWith("tard") ? "tarde" : s.startsWith("noit") ? "noite" : "";
 };
-/** The part of the day of an hour (the small hours are still the night). */
-export const periodOfHour = (h) => (h >= 18 || h < 5 ? "noite" : h >= 12 ? "tarde" : "manha");
+const clockOf = (at) => (at instanceof Date ? `${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}` : String(at).slice(0, 5));
+/** The part of the day of a time, «14:30» or a Date (the small hours are still the night). */
+export function periodAt(at) {
+  const hm = clockOf(at);
+  return hm >= dayParts.noite || hm < dayParts.manha ? "noite" : hm >= dayParts.tarde ? "tarde" : "manha";
+}
+/** Depois da meia-noite e antes da manhã: a noite de ontem continua. */
+export const isSmallHours = (at) => clockOf(at) < dayParts.manha;
 
 /**
  * Where something of today goes in a list: the part of the day we are in first, then the ones whose
@@ -141,11 +165,10 @@ export const periodOfHour = (h) => (h >= 18 || h < 5 ? "noite" : h >= 12 ? "tard
  */
 export function periodRank(period, now = new Date()) {
   if (!period) return 2;
-  const h = now.getHours();
-  const cur = periodOfHour(h);
+  const cur = periodAt(now);
   if (period === cur) return 0;
   const idx = (p) => PERIODS.findIndex((x) => x.id === p);
-  return h >= 5 && idx(period) < idx(cur) ? 1 + idx(period) / 10 : 3 + idx(period);
+  return !isSmallHours(now) && idx(period) < idx(cur) ? 1 + idx(period) / 10 : 3 + idx(period);
 }
 
 /** Whether the part of the day has already passed today (a routine of the morning, now in the afternoon). */

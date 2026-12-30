@@ -229,7 +229,7 @@ class Shopee(Base):
         S.write_secrets({"shopee": {"app_id": "18300000001", "secret": "segredo"}})
         self.assertEqual(S.testar_shopee(), {"ok": True, "msg": "Pronta. Exemplo: Ração Golden Adulto Frango 10kg por R$ 129,90."})
         self.stores.route_list["/shopee"] = lambda p: {"errors": [{"message": "x", "extensions": {"code": "10020"}}]}
-        self.assertEqual(S.testar_shopee()["msg"], S.SHOPEE_ERRORS[10020])
+        self.assertEqual(S.testar_shopee()["msg"], S.store_error("shopee", 10020))
         self.stores.route_list["/shopee"] = lambda p: {"data": {"productOfferV2": {"nodes": []}}}
         self.assertEqual(S.testar_shopee()["msg"], "A Shopee aceitou o App ID e a senha, mas não devolveu produtos no teste.")
         self.stores.route_list["/shopee"] = lambda p: (500, "<html>erro</html>", "text/html")
@@ -260,7 +260,7 @@ class Shopee(Base):
         cfg = self.config(categorias=["online"], lista=[{"produto": "Ração Golden 10 kg"}], online={"marketplaces": ["mercadolivre", "amazon", "shopee"]})
         self.stores.route_list["/shopee"] = lambda p: {"errors": [{"message": "x", "extensions": {"code": "10020"}}]}
         self.assertEqual(S.search_shopee(cfg), [])
-        self.assertEqual(S.key_refusal("shopee"), {"recusada": S.SHOPEE_ERRORS[10020]})
+        self.assertEqual(S.key_refusal("shopee"), {"recusada": S.store_error("shopee", 10020)})
         self.stores.route_list["/shopee"] = self.shopee
         self.assertEqual(len(S.search_shopee(cfg)), 1)
         self.assertEqual(S.key_refusal("shopee"), {}, "trouxe preço: a chave vale")
@@ -341,7 +341,7 @@ class AliExpress(Base):
         self.keys()
         self.assertEqual(S.testar_aliexpress(), {"ok": True, "msg": "Pronto. Exemplo: Garrafa Térmica Inox 1 L por R$ 39,90."})
         S.write_secrets({"aliexpress": {"app_key": "512345", "secret": "outro"}})
-        self.assertEqual(S.testar_aliexpress(), {"ok": False, "msg": S.ALIEXPRESS_ERRORS["IncompleteSignature"]})
+        self.assertEqual(S.testar_aliexpress(), {"ok": False, "msg": S.store_error("aliexpress", "IncompleteSignature")})
         self.keys()
         self.stores.route_list["/aliexpress"] = lambda p: ali_response([], 405, "The result is empty")
         self.assertEqual(S.testar_aliexpress()["msg"], "O AliExpress aceitou o App Key e o App Secret, mas não devolveu produtos no teste.")

@@ -9,7 +9,7 @@ from ai import requests_economia as requests, usage
 from data import files as data_files
 from helpers import dates, text_economia as text
 from integrations import keys, postal_code, quotas, web
-from services import options
+from services import official_tables, options
 import settings
 from shared import api_versions
 from stores import direct as stores_direct, names, price_test, turns
@@ -113,7 +113,7 @@ def sites_by_ai(cfg, stores, force=False):
             cache[text.norm(l["nome"])] = {"site": u, "em": dates.now(), "via": "brave"}
             changed = True
             settings.log(f"site de {l['nome']} pelo Brave: {u or 'não achei'}")
-            time.sleep(1.1)  # a chave do plano grátis de antes: uma busca por segundo
+            time.sleep(official_tables.brave_pause())
     # a IA tenta as que ninguém achou ainda (ou que só o Brave procurou)
     missing = turns.longest_waiting([l for l in stores if stale(l) or (not (cache.get(text.norm(l["nome"])) or {}).get("site")
                                                                        and (cache.get(text.norm(l["nome"])) or {}).get("via") != "ia")], waited)[:SITES_A_TURN]

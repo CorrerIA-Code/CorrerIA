@@ -1,5 +1,5 @@
 // Pelo CorrerIA: o aparelho que marca a rotina, ou que diz a hora de fazer (o mesmo que o Opções › Aparelho da rotina, screens/routines/device-ui.js).
-import { MODES, VERB, sentenceFrom } from "../services/device-rules.js";
+import { ENABLE_W, MAX_W, MODES, VERB, sentenceFrom } from "../services/device-rules.js";
 import { foldText, parseKind } from "../services/kinds.js";
 
 export const deviceTools = (obj) => [
@@ -16,6 +16,7 @@ export const deviceTools = (obj) => [
         quando: { type: "string", enum: Object.keys(VERB), description: "O que o aparelho faz. Sem isto, terminou." },
         modo: { type: "string", enum: MODES, description: "marca: a rotina aparece feita. lembra: a rotina só aparece no dia em que isso acontece. Sem isto, marca." },
         terminou: { type: "array", items: { type: "string" }, maxItems: 5, description: "Os estados do aparelho que querem dizer que terminou, quando o CronologIA não os conhece." },
+        ligado_a_partir_de: { type: "number", description: `Só na tomada que mede: a partir de quantos watts o aparelho está trabalhando. Sem isto, ${ENABLE_W}.` },
         tirar: { type: "boolean" },
       },
       ["rotina"],
@@ -48,7 +49,9 @@ export async function routineDevice(a, { devices, find, fail }) {
     states = (Array.isArray(a.terminou) ? a.terminou : []).map((x) => teve.find((y) => foldText(y) === foldText(x))).filter(Boolean);
     if (!states.length) throw fail(teve.length ? `terminou: diga qual destes estados de ${o.aparelho} quer dizer que acabou: ${teve.join(", ")}.` : `${o.aparelho}: nenhum estado encontrado. Use o aparelho uma vez antes.`);
   }
-  const choice = { id: o.id, faz: does, modo: a.modo || "marca", aparelho: o.aparelho, ...(states.length ? { estados: states } : {}) };
+  const watts = a.ligado_a_partir_de;
+  if (watts !== undefined && (!("watts" in o) || !(watts > 0 && watts <= MAX_W))) throw fail(`ligado_a_partir_de: os watts, até ${MAX_W}, e só na tomada que mede.`);
+  const choice = { id: o.id, faz: does, modo: a.modo || "marca", aparelho: o.aparelho, ...(states.length ? { estados: states } : {}), ...(watts ? { ligado: watts } : {}) };
   devices.guarda(raw, choice);
   return `«${raw.summary}»: ${sentenceFrom(choice)}${states.length ? ` Terminou é: ${states.join(", ")}.` : ""}`;
 }

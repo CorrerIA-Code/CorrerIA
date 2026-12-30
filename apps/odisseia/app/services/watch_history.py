@@ -20,12 +20,9 @@ from integrations import tmdb as T
 from shared.text import fold_symbols
 import contextlib
 
-SOURCES = {"netflix": "Netflix", "prime": "Prime Video", "disney": "Disney+", "hbo": "HBO Max", "globoplay": "Globoplay", "apple": "Apple TV", "outro": "Outro"}
+SOURCES = ("netflix", "prime", "disney", "hbo", "globoplay", "apple", "outro")  # o nome e a página de cada um vêm da tabela dos streamings
 MAX_FILE = 30 * 1024 * 1024  # o que se manda, e cada planilha de dentro de um .zip
 MAX_OPEN = 60 * 1024 * 1024  # as planilhas de um .zip somadas: um .zip pequeno que abre em gigas para aqui
-MAX_NO_ZIP = 3000
-MAX_SPREADSHEETS = 40
-MAX_LINES = 60000
 I_DID_NOT_READ = "Não achei títulos neste arquivo. Escolha a planilha do histórico (CSV, JSON ou o .zip)."
 SEVERAL_PROFILES = "Este arquivo mistura os perfis da casa. Baixe o de um perfil só."
 IS_HISTORY = re.compile(r"viewinghistory|viewingactivity|watchhistory|historico|assistid")
@@ -56,8 +53,8 @@ def texts(datum):
     out, total = [], 0
     try:
         with zipfile.ZipFile(io.BytesIO(datum)) as z:
-            all_items = [i for i in z.infolist()[:MAX_NO_ZIP] if re.search(r"\.(?:csv|json)$", i.filename, re.I)]
-            for i in ([i for i in all_items if IS_HISTORY.search(letters_only(i.filename))] or all_items)[:MAX_SPREADSHEETS]:
+            all_items = [i for i in z.infolist() if re.search(r"\.(?:csv|json)$", i.filename, re.I)]
+            for i in ([i for i in all_items if IS_HISTORY.search(letters_only(i.filename))] or all_items):
                 with z.open(i) as f:
                     b = f.read(MAX_FILE + 1)
                 total += len(b)
@@ -155,7 +152,7 @@ def _table(text):
     best = None
     for sep in ",;\t|":
         try:
-            ls = [x for x in csv.reader(io.StringIO(text.replace("\0", "")), delimiter=sep) if any(c.strip() for c in x)][:MAX_LINES + 10]
+            ls = [x for x in csv.reader(io.StringIO(text.replace("\0", "")), delimiter=sep) if any(c.strip() for c in x)]
         except csv.Error:
             continue
         if not ls:
@@ -220,10 +217,10 @@ def _tabela_do_json(j):
         if isinstance(x, list) and len(objects := [i for i in x if isinstance(i, dict)]) > len(best):
             best = objects
         if n < 6 and isinstance(x, (list, dict)):
-            queue += [(i, n + 1) for i in (x.values() if isinstance(x, dict) else x[:2000]) if isinstance(i, (list, dict))]
+            queue += [(i, n + 1) for i in (x.values() if isinstance(x, dict) else x) if isinstance(i, (list, dict))]
     simple = lambda v: isinstance(v, (str, int, float)) and not isinstance(v, bool)  # noqa: E731
     names = list(dict.fromkeys(k for i in best[:200] for k, v in i.items() if simple(v)))
-    return (names, [[i.get(k) if simple(i.get(k)) else "" for k in names] for i in best[:MAX_LINES]]) if len(names) > 1 else None
+    return (names, [[i.get(k) if simple(i.get(k)) else "" for k in names] for i in best]) if len(names) > 1 else None
 
 
 def _da_escolha(desconhecida, choice):
@@ -238,13 +235,13 @@ def _of_columns(ls, col):
     if "perfil" in col and len({x[col["perfil"]] for x in ls if len(x) > col["perfil"]}) > 1:
         raise ValueError(SEVERAL_PROFILES)
     grab = {k: i for k, i in col.items() if k not in ("utc", "perfil")}
-    return [dict({k: x[i] for k, i in grab.items() if len(x) > i}, utc=col["utc"]) for x in ls[:MAX_LINES]]
+    return [dict({k: x[i] for k, i in grab.items() if len(x) > i}, utc=col["utc"]) for x in ls]
 
 
 def _from_json(j):
     """As listas de objetos de um JSON, em qualquer altura: as que têm um título."""
     out, queue = [], [(j, 0)]
-    while queue and len(out) < MAX_LINES:
+    while queue:
         x, n = queue.pop(0)
         if isinstance(x, list) and any(isinstance(i, dict) for i in x):
             names = list(dict.fromkeys(k for i in x[:200] if isinstance(i, dict) for k in i))
@@ -253,8 +250,8 @@ def _from_json(j):
                 out += _of_columns([[i.get(k) if isinstance(i.get(k), (str, int, float)) else "" for k in names] for i in x if isinstance(i, dict)], col)
                 continue
         if n < 6 and isinstance(x, (list, dict)):
-            queue += [(i, n + 1) for i in (x.values() if isinstance(x, dict) else x[:2000]) if isinstance(i, (list, dict))]
-    return out[:MAX_LINES]
+            queue += [(i, n + 1) for i in (x.values() if isinstance(x, dict) else x) if isinstance(i, (list, dict))]
+    return out
 
 
 _LOOSE_DATE = r"\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.](?:\d{4}|\d{2})|\d{1,2}º? (?:de )?[^\W\d_]{3,9}\.?,? (?:de )?\d{4}|[^\W\d_]{3,9}\.? \d{1,2},? \d{4}"
@@ -266,7 +263,7 @@ def _loose(text):
     """Uma lista colada: um título por linha, com o dia na frente, no fim ou numa linha só dele, que vale para as de baixo (assim sai o
     texto copiado da página do Prime Video, com os episódios embaixo de cada série)."""
     out, day, series = [], "", None
-    for raw in text.splitlines()[:MAX_LINES]:
+    for raw in text.splitlines():
         ln = " ".join(raw.replace('""', '"').strip().strip('"').split())
         if not ln or NOISE.match(fold_symbols(ln)) or (not out and _header([ln])):
             continue
@@ -439,7 +436,6 @@ def read(datum, order, today, choice=None):
         if not choice:
             raise unknown[0]
         regs = [r for e in unknown if e.names == unknown[0].names for r in _da_escolha(e, choice)]
-    regs = regs[:MAX_LINES]
     regs = [r for r in regs if str(r.get("nome") or r.get("serie") or "").strip()]
     if not regs:
         raise ValueError(I_DID_NOT_READ)
@@ -611,8 +607,6 @@ def by(d, xs, who, now):
         for day in eps:
             x = days.setdefault(day, {})
             x[already["id"]] = x.get(already["id"], 0) + 1
-    if len(d["titulos"]) + len(new_ones) > R.MAX_TITLES:
-        raise ValueError(f"A lista vai até {R.MAX_TITLES} títulos: cabem mais {R.MAX_TITLES - len(d['titulos'])}, e você marcou {len(new_ones)} novos. Desmarque alguns.")
     d["titulos"] = list(new_ones.values()) + d["titulos"]
     return {"novos": list(new_ones), "mudados": list(changed_items.values()), "dias": days}
 
@@ -637,7 +631,6 @@ def remove(d, reg):
 
 GROUPS = ("certo", "duvida", "nada")
 PER_PAGE = 60
-MAX_ITEMS = R.MAX_TITLES
 
 
 class Search:
@@ -648,8 +641,7 @@ class Search:
     def __init__(self, items, source, who, kinds, has, search_for, season, details):
         self.id, self.source, self.who, self.has = secrets.token_hex(4), source, who, has
         self.outside = sum(1 for t in items if (t["serie"] is True and "serie" not in kinds) or (t["serie"] is False and "filme" not in kinds))
-        items = [t for t in items if t["serie"] is None or ("serie" if t["serie"] else "filme") in kinds]
-        self.passed, self.items = max(0, len(items) - MAX_ITEMS), items[:MAX_ITEMS]
+        self.items = [t for t in items if t["serie"] is None or ("serie" if t["serie"] else "filme") in kinds]
         for t in self.items:
             if t["serie"] is None and len(kinds) == 1:
                 t["serie"] = "serie" in kinds
@@ -742,7 +734,7 @@ class Search:
         equal = sum(1 for r in rs if r.get("muda") == "nada")
         account = {g: sum(1 for r in rs if r["g"] == g) for g in GROUPS}
         return {"id": self.id, "estado": self.state, "erro": self.error, "fonte": self.source, "quem": self.who, "total": len(self.items), "feitos": len(rs),
-                "certo": account["certo"] - equal, "duvida": account["duvida"], "nada": account["nada"], "iguais": equal, "fora": self.outside, "passou": self.passed,
+                "certo": account["certo"] - equal, "duvida": account["duvida"], "nada": account["nada"], "iguais": equal, "fora": self.outside,
                 "gravados": self.written, "gravar": self.write_n}
 
     def page(self, group, src):

@@ -37,9 +37,10 @@ def gerencia_opens(*logins):
     Path(f"{st.dir}/share/gerencia/acesso.json").write_text(json.dumps({"versao": 1, "todos": not logins, "quem": [hashlib.sha256(x.encode()).hexdigest()[:16] for x in logins]}))
 
 
+# pe: a folga embaixo; par: no computador, os dois cartões da linha têm a mesma altura (o cfg-pairs), e o mais baixo fica com sobra
 MEASURE_JS = """(el) => { const c = el.renderRoot.querySelector('#quem-abre'), r = (x) => x.getBoundingClientRect(), box = r(c), bs = [...c.querySelectorAll('.seg button, .pick')];
   const linhas = (x) => { const g = document.createRange(); g.selectNodeContents([...x.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).pop() || x.querySelector('span')); return g.getClientRects().length; };
-  return { h: bs.map((b) => Math.round(r(b).height)), y: [...c.querySelectorAll('.pick')].map((b) => Math.round(r(b).y)), pe: Math.round(box.bottom - r(c.lastElementChild).bottom), dentro: bs.every((b) => r(b).left >= box.left && r(b).right <= box.right + 0.5),
+  return { h: bs.map((b) => Math.round(r(b).height)), y: [...c.querySelectorAll('.pick')].map((b) => Math.round(r(b).y)), pe: Math.round(box.bottom - r(c.lastElementChild).bottom), par: [...c.parentElement.children].some((x) => x !== c && Math.abs(r(x).top - box.top) < 1 && Math.abs(r(x).height - box.height) < 1), dentro: bs.every((b) => r(b).left >= box.left && r(b).right <= box.right + 0.5),
     corta: [...c.querySelectorAll('.seg button, .pick span')].filter((x) => x.scrollWidth > x.clientWidth + 1).length, linhas: Math.max(...[...c.querySelectorAll('.seg button')].map(linhas)), sai: document.documentElement.scrollWidth > innerWidth }; }"""
 ORDER = "(el) => [...el.renderRoot.querySelectorAll('.more-head h2')].map((x) => x.textContent.trim())"
 # o Home Assistant em volta: o painel do app passa o resto do endereço por mensagem
@@ -89,7 +90,7 @@ async def screen(b, w, h, theme_name):
     await card.locator(".pick", has_text="Beto").click(); await A.wait_for_timeout(400)
     check(sorted(await marked_items()) == ["Ana", "Beto", "Davi", "Só alguns"] and await txt(toast) == "Beto abre o CronologIA Desfazer", f"{tag}: Beto marcado, com o aviso ({await txt(toast)})")
     m = await a.evaluate(MEASURE_JS)
-    check(min(m["h"]) >= 44 and 16 <= m["pe"] <= 20 and m["dentro"] and not m["corta"] and not m["sai"] and m["linhas"] == 1 and m["y"][0] == m["y"][1], f"{tag}: as medidas {m}")
+    check(min(m["h"]) >= 44 and m["pe"] >= 16 and (m["pe"] <= 20 or m["par"]) and m["dentro"] and not m["corta"] and not m["sai"] and m["linhas"] == 1 and m["y"][0] == m["y"][1], f"{tag}: as medidas {m}")
     await card.scroll_into_view_if_needed(); await A.wait_for_timeout(250); await photo("tela")
     await toast.locator("button", has_text="Desfazer").click(); await A.wait_for_timeout(400)
     check(await marked_items() == ["Só alguns", "Ana", "Davi"], f"{tag}: Desfazer {await marked_items()}")

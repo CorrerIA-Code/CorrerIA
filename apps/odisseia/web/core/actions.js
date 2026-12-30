@@ -71,6 +71,9 @@ export const ACTIONS = {
   'conv-falar-x': () => { stopSpeech(); render(); },
   'conv-foto': () => { const i = $('#conv-photo-file'); i.multiple = !haAndroid(); chooseFile(i); },
   'conv-tirar-foto': el => { S.ch.anexos.splice(+el.dataset.v || 0, 1); render(); },
+  'conv-antes': async () => {
+    try { const r = await api.get('conversa?ate=' + S.conv.antes); S.conv = Object.assign({}, S.conv, { mensagens: [...r.mensagens, ...S.conv.mensagens], antes: r.antes }); render(); } catch (err) { toast(err.message); }
+  },
   'conv-nova': async () => { try { S.conv = await api.post('conversa/nova', {}); S.ch.texto = ''; S.ch.anexos = []; render(); } catch (err) { toast(err.message); } },
   'conv-sim': async el => {
     const v = el.dataset.v;  // lido antes: depois da pintura, o botão tocado pode já ser outro
@@ -126,6 +129,7 @@ export const ACTIONS = {
     readWithAI({ texto: t }, 'mensagem');
   },
   'add-ler': () => chooseFile($('#add-read-photo')),
+  'add-resto': () => readWithAI({ texto: S.add.lidos.resto }, S.add.lidos.de, S.add.lidos),
   'add-lidos-x': () => { S.add.lidos = null; render(); },
   'cod-fechar': () => history.back(),
   'cz-abrir': async el => {

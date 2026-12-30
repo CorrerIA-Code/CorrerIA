@@ -11,6 +11,7 @@ import { colorStyle, pickCat } from "../core/theme.js";
 import { day, todayISO, enabled, pickPerson, plural, leavesIn } from "../helpers/format.js";
 import { attrs, html, doMerge, chunks, valorVivo } from "../shared/lit.js";
 import { PALETTE } from "../shared/palette.js";
+import { NAME, TEXT } from "../shared/text-sizes.js";
 import { toast } from "../shared/toast.js";
 import { again, seeMore } from "./home.js";
 import { LIBRARY_STATUS, STORE_NAME, untilTxt, loadLibrary, loadPre, cutoffTxt, prefilledCredit, money, hoursTxt, storesL, preOn, shortPrice, priceOf, priceHtml } from "./prices.js";
@@ -109,12 +110,12 @@ export const KIND_ICON = { serie: 'tv', filme: 'film', jogo: 'gamepad', livro: '
    guarda o que está escrito (o input do teclado põe pelo data-mao) */
 export function handSheet(f) {
   const m = S.mao, l = enabled();
-  const one = (k, i, n, ph = '', extra = null) => html`<div class="form-field">${lbl(i, n, 'mao-' + k)}<textarea class="inp one-line" rows="1" id="mao-${k}" data-mao="${k}" maxlength="160" placeholder="${ph}" ${attrs(extra)} .value=${valorVivo(m[k])}></textarea></div>`;
+  const one = (k, i, n, ph = '', extra = null) => html`<div class="form-field">${lbl(i, n, 'mao-' + k)}<textarea class="inp one-line" rows="1" id="mao-${k}" data-mao="${k}" maxlength="${NAME}" placeholder="${ph}" ${attrs(extra)} .value=${valorVivo(m[k])}></textarea></div>`;
   const num = (k, i, n, max) => html`<div class="form-field">${lbl(i, n, 'mao-' + k)}<input class="inp" id="mao-${k}" data-mao="${k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="${max}" autocomplete="off" .value=${valorVivo(m[k])}></div>`;
   const kind = !f.id && l.length > 1 ? html`<div class="form-field">${lbl('layers', 'Tipo')}<div class="choices">${l.map(k => html`<button class="choice${m.tipo === k ? ' on' : ''}" data-a="mao-tipo" data-v="${k}">${ic(KIND[k][1], 'ic-s')}${KIND[k][0]}</button>`)}</div></div>` : '';
   const dele = { filme: () => num('duracao', 'clock', 'Duração em minutos', 4), serie: () => chunks([num('temporadas', 'tv', 'Temporadas', 2), num('episodios', 'list', 'Episódios em cada temporada', 3)]),
     jogo: () => one('plataformas', 'gamepad', 'Plataformas', 'Ex.: PC, PlayStation 5'), livro: () => chunks([one('autores', 'user', 'Autor'), num('paginas', 'book-open', 'Páginas', 5)]) }[m.tipo]();
-  const body = html`${one('nome', 'pencil', 'Nome', '', { 'aria-required': 'true', enterkeyhint: 'done' })}${kind}${num('ano', 'calendar', 'Ano', 4)}${dele}${one('generos', 'tag', 'Gêneros', 'Ex.: Aventura, Comédia')}<div class="form-field">${lbl('texto', 'Sinopse', 'mao-sinopse')}<textarea class="inp" rows="3" id="mao-sinopse" data-mao="sinopse" maxlength="1200" .value=${valorVivo(m.sinopse)}></textarea></div>`;
+  const body = html`${one('nome', 'pencil', 'Nome', '', { 'aria-required': 'true', enterkeyhint: 'done' })}${kind}${num('ano', 'calendar', 'Ano', 4)}${dele}${one('generos', 'tag', 'Gêneros', 'Ex.: Aventura, Comédia')}<div class="form-field">${lbl('texto', 'Sinopse', 'mao-sinopse')}<textarea class="inp" rows="3" id="mao-sinopse" data-mao="sinopse" maxlength="${TEXT}" .value=${valorVivo(m.sinopse)}></textarea></div>`;
   // A foto da capa, que não é obrigatória
   const photo = m.foto ? 'data:image/jpeg;base64,' + m.foto : m.sem_foto ? '' : m.capa;
   const handCover = html`<div class="form-field" data-resumo="${photo ? 'com a foto' : 'sem a foto'}">${lbl('image', 'Foto da capa')}${photo ? html`<div class="manual-cover"><img class="front-cover g" src="${photo}" alt="A foto da capa" width="108" height="162"></div>` : ''}<div class="actions${photo ? ' two-cols' : ''}">${photo ? html`<button class="btn risk" data-a="mao-sem-foto">${ic('trash', 'ic-s')}Tirar a foto</button>` : ''}<button class="btn out" data-a="mao-foto">${ic('image', 'ic-s')}${photo ? 'Trocar a foto' : 'Escolher a foto'}</button></div></div>`;
@@ -127,7 +128,7 @@ export function categorySheet(f) {
   const kind = f.escolher ? html`<div class="form-field">${lbl('layers', 'Tipo')}<div class="choices">${enabled()
     .map(k => html`<button class="choice${F.k === k ? ' on' : ''}" data-a="cat-tipo" data-v="${k}">${ic(F.k === k ? 'check' : KIND_ICON[k], 'ic-s')}${NAMES[k]}</button>`)}</div></div>` : '';
   // O Nome é o primeiro campo e não fecha (o FIELD_NAME, no renderDialogWindow)
-  const body = html`<div class="form-field">${lbl('pencil', 'Nome', 'cat-nome')}<textarea class="inp one-line" rows="1" id="cat-nome" maxlength="40" aria-required="true" placeholder="${uniqueOnes() ? 'Ex.: Favoritos' : SAMPLE_CAT[F.k || f.k]}" enterkeyhint="done" .value=${valorVivo(F.nome)}></textarea></div>${kind}
+  const body = html`<div class="form-field">${lbl('pencil', 'Nome', 'cat-nome')}<textarea class="inp one-line" rows="1" id="cat-nome" maxlength="${NAME}" aria-required="true" placeholder="${uniqueOnes() ? 'Ex.: Favoritos' : SAMPLE_CAT[F.k || f.k]}" enterkeyhint="done" .value=${valorVivo(F.nome)}></textarea></div>${kind}
       <div class="form-field">${lbl('palette', 'Cor')}<div class="colors" role="radiogroup" aria-label="Cor da categoria">${PALETTE.map(x => html`<button class="tsw${x.id === F.cor ? ' on' : ''}" role="radio" aria-checked="${x.id === F.cor}" style="--a:${x.fill}" data-a="cat-cor" data-v="${x.id}">
         <svg viewBox="-5 -5 40 30" aria-hidden="true"><path class="sw-ring" d="${TAG}"/><path class="sw-gap" d="${TAG}"/><path class="sw-fill" d="${TAG + HOLE}"/><path class="sw-check" d="m14.6 10.3 3.2 3.2 6.5-6.9"/></svg><span>${x.nome}</span></button>`)}</div></div>`;
   const foot = c && S.conf === 'cat:' + c.id ? html`<p class="confirm">Apagar «${c.nome}»?${n ? ` ${n === 1 ? 'O título dela fica' : `Os ${n} títulos dela ficam`} sem categoria.` : ''}</p><button class="btn out" data-a="conf-nao">${ic('x', 'ic-s')}Cancelar</button><button class="btn risk" data-a="cat-apagar" data-id="${c.id}">${ic('trash', 'ic-s')}Apagar</button>`

@@ -6,6 +6,7 @@ import { REGIONS, noticeLink, noticeName, whenNotice, stateCodeOf } from "../../
 import { viaInternet, eventTime, timeText } from "../../../../rootfs/app/helpers/event-weather.js";
 import { WEATHER_IC } from "../now/panel-cards.js";
 import { ymd } from "../../helpers/util.js";
+import { noticeHourField } from "../settings/house-hours-ui.js";
 import { icon } from "../../helpers/icon.js";
 
 
@@ -119,7 +120,8 @@ export const WeatherMixin = (Base) =>
         ${this._secHead("cloud-rain", "Tempo", "A chuva na sua agenda e os avisos de tempestade.")}
         ${t.tem
           ? html`${key("tempo_on", "Mostrar o tempo nos compromissos", "A chuva e a temperatura na hora de cada um.")}
-              ${key("chuva_vespera", "Avisar na véspera se vai chover", "Às 18h, no celular de quem tem o compromisso.")}`
+              ${key("chuva_vespera", "Avisar na véspera se vai chover", "No celular de quem tem o compromisso.")}
+              ${this._app("chuva_vespera", false) === true ? noticeHourField("chuva", this._app("chuva_hora", null), (v) => this._saveAppPrefs({ chuva_hora: v })) : nothing}`
           : !window.appsDoSite.casa().ha ? nothing : html`<div class="field-hint">${icon("info")}<span>Para ver a chuva nos compromissos, adicione uma previsão do tempo no Home Assistant, em Configurações › Dispositivos e serviços.</span></div>`}
         <div class="field">
           <span class="flabel">Avisos de tempestade</span>

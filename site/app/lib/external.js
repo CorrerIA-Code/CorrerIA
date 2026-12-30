@@ -14,9 +14,9 @@ import { ItemList } from "./todo-list.js";
 import { outlookCalendar } from "./outlook.js";
 import { apiVersion } from "./api-versions.js";
 import { refusalGroup } from "./service-errors.js";
+import { NAME } from "./text-sizes.js";
 
 const MINUTE = 60000, WAITING = 10000, TOGETHER = 4; // JUNTOS: o Outlook só aceita 4 pedidos de uma vez por conta
-const MAX_ITEMS = 40;
 export const ACCOUNTS = {
   google: { nome: "O Google", base: "https://www.googleapis.com", tarefas: "https://tasks.googleapis.com", entrar: "Conta do Google" },
   outlook: { nome: "O Outlook", base: "https://graph.microsoft.com/{v}", entrar: "Conta do Outlook" },
@@ -91,9 +91,9 @@ export class ExternalAccess {
       const d = accounts[account] || {};
       if (d.acesso && d.acesso !== c.acesso) c.espera = 0;
       Object.assign(c, { acesso: String(d.acesso || ""), vale: Number(d.vale) || 0, parou: !!d.parou });
-      for (const i of [].concat(d.itens || []).slice(0, MAX_ITEMS)) {
+      for (const i of [].concat(d.itens || [])) {
         if (!i || !i.la || !WAYS[`${account} ${i.tipo}`] || newOne.some((x) => x.conta === account && x.tipo === i.tipo && x.la === i.la)) continue;
-        newOne.push({ conta: account, tipo: i.tipo, la: String(i.la), nome: String(i.nome || "").trim().slice(0, 60) || "Sem nome", grava: !!i.grava });
+        newOne.push({ conta: account, tipo: i.tipo, la: String(i.la), nome: String(i.nome || "").trim().slice(0, NAME) || "Sem nome", grava: !!i.grava });
       }
     }
     const identical = (a, b) => a.conta === b.conta && a.tipo === b.tipo && a.la === b.la, before = this.itens;
@@ -166,7 +166,7 @@ export class ExternalAccess {
       if (newItem.tudo && this._shrank(v, d, newItem)) return;
       delete newItem.tudo;
       const first = !v.lida, isEqual = !first && JSON.stringify(newItem.itens || newItem.eventos) === JSON.stringify(d.itens || d.eventos);
-      if (isEqual && newItem.marca === d.marca) return void (d.inteira = newItem.inteira);
+      if (isEqual && newItem.marca === d.marca) return void Object.assign(d, { inteira: newItem.inteira, longe: newItem.longe, velhas: newItem.velhas });
       write(this._arquivo(x), newItem);
       Object.assign(v, { d: newItem, dentro: null, lida: true });
       if (first) this.entrou(x.id);

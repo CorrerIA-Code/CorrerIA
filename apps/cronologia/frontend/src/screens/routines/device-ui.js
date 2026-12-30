@@ -4,7 +4,7 @@
 // «terminou», entre as que ela já teve.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { tagOfThe } from "../../../../rootfs/app/services/touch-tag.js";
-import { VERB, sentenceFrom } from "../../../../rootfs/app/services/device-rules.js";
+import { ENABLE_W, MAX_W, VERB, sentenceFrom } from "../../../../rootfs/app/services/device-rules.js";
 import { again, didNotCome } from "../../shared/search.js";
 import { failedMsg } from "../../helpers/util.js";
 import { icon } from "../../helpers/icon.js";
@@ -42,7 +42,7 @@ export const DeviceMixin = (Base) =>
     _openDevice(f) {
       const v = this._deviceFrom(f);
       if (this._search) this._searchClear("aparelho");
-      this._openSubSheet("aparelho", { modo: v ? v.modo : "marca", id: v ? v.id : "", faz: v ? v.faz : "", aparelho: v ? v.aparelho : "", estados: (v && v.estados) || [], outros: false, tinha: !!v });
+      this._openSubSheet("aparelho", { modo: v ? v.modo : "marca", id: v ? v.id : "", faz: v ? v.faz : "", aparelho: v ? v.aparelho : "", estados: (v && v.estados) || [], ligado: v && v.ligado ? String(v.ligado).replace(".", ",") : "", outros: false, tinha: !!v });
       this._readDevices();
     }
 
@@ -79,7 +79,7 @@ export const DeviceMixin = (Base) =>
     }
 
     _escolheAparelho(o) {
-      this._setForm({ id: o.id, faz: o.faz, aparelho: o.aparelho, estados: [] });
+      this._setForm({ id: o.id, faz: o.faz, aparelho: o.aparelho, estados: [], ligado: "" });
       if (o.palavras) this._leEstados(o.id);
     }
 
@@ -101,6 +101,17 @@ export const DeviceMixin = (Base) =>
                 ${itemList.map((x) => button(f.estados.includes(x.estado), x.estado, x.quer_dizer === "terminou" ? "Já reconhecido" : "", () => brand(x.estado)))}
               </div>
               <span class="field-hint">${icon("info")}<span>${itemList.length ? "São os estados que o aparelho já teve. Dá para marcar mais de um." : "Nenhum estado encontrado. Use o aparelho uma vez e volte aqui."}</span></span>`}
+      </div>`;
+    }
+
+    /** A tomada que mede: a partir de quantos watts o aparelho está trabalhando. */
+    _renderWatts(f) {
+      const o = this._opcaoDoAparelho();
+      if (!o || !("watts" in o)) return nothing;
+      const now = Number.isFinite(o.watts) ? `Agora ele gasta ${String(o.watts).replace(".", ",")} W. ` : "";
+      return html`<div class="field" data-obrigatorio="ligado"><span class="flabel">Ligado a partir de</span>
+        <span class="money"><input type="text" id="device-watts" aria-label="Ligado a partir de quantos watts" inputmode="decimal" maxlength="6" placeholder=${String(ENABLE_W)} .value=${f.ligado} @input=${(e) => this._setForm({ ligado: e.target.value.replace(/[^\d.,]/g, "") })} /><span>W</span></span>
+        <span class="field-hint">${icon("info")}<span>${now}Parado, ele precisa ficar abaixo deste número; trabalhando, acima.</span></span>
       </div>`;
     }
 
@@ -133,6 +144,7 @@ export const DeviceMixin = (Base) =>
           ${Array.isArray(itemList) ? html`<button type="button" class="btn outline appearance-others" @click=${() => (this._setForm({ id: "", faz: "", aparelho: "", estados: [] }), this._readDevices(!f.outros))}>${icon(f.outros ? "chevron-left" : "plus")}<span>${f.outros ? "Voltar aos conhecidos" : "Outro aparelho"}</span></button>` : nothing}
         </div>
         ${this._renderEstados(f)}
+        ${this._renderWatts(f)}
         <div class="sheet-actions">
           ${f.tinha ? html`<button type="button" class="btn danger trash" @click=${() => this._storesDevice(null)} aria-label="Tirar o aparelho">${icon("trash")}</button>` : nothing}
           <button type="button" class="btn primary" ?disabled=${f.saving} @click=${() => this._saveDevice()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button>
@@ -140,11 +152,13 @@ export const DeviceMixin = (Base) =>
     }
 
     async _saveDevice() {
-      const { id, faz: does, modo: mode, aparelho: device, estados: states, outros: otherItems, saving } = this._form;
+      const { id, faz: does, modo: mode, aparelho: device, estados: states, outros: otherItems, ligado: onFrom, saving } = this._form;
       if (saving) return;
       if (!id) return this._showToast("Escolha o aparelho"), this._refuse("aparelho");
       if (otherItems && !states.length) return this._showToast("Toque no estado que quer dizer que terminou"), this._refuse("estados");
-      await this._storesDevice({ id, faz: does, modo: mode, aparelho: device, ...(states.length ? { estados: states } : {}) });
+      const watts = Number(String(onFrom || "").replace(",", "."));
+      if (onFrom && !(watts > 0 && watts <= MAX_W)) return this._showToast(`Escreva os watts, até ${MAX_W}`), this._refuse("ligado");
+      await this._storesDevice({ id, faz: does, modo: mode, aparelho: device, ...(states.length ? { estados: states } : {}), ...(watts ? { ligado: watts } : {}) });
     }
 
     /** null tira. */

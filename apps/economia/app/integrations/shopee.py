@@ -9,21 +9,12 @@ from helpers import money, text_economia as text
 from integrations import keys, serpapi, web
 from matching import match, size
 from search import direct as search_direct, results, silent_stores
-from services import shopping_list
+from services import official_tables, shopping_list
 import settings
 import state
-import contextlib
 
 # ---------- Shopee Afiliados: a Open API devolve produto, preço e link, sem IA ----------
 # App ID e senha ficam em /data/segredos.json, que não vai para o painel, para o HA nem para as versões.
-SHOPEE_ERRORS = {
-    10020: "A Shopee recusou o App ID ou a senha. Confira em affiliate.shopee.com.br › Open API.",
-    10030: "A Shopee pediu para esperar: consultas demais em pouco tempo.",
-    10031: "A Shopee negou o acesso a essa consulta.",
-    10032: "A Shopee não reconheceu a conta de afiliado.",
-    10033: "A conta de afiliado está congelada na Shopee.",
-    10035: "A conta de afiliado não tem acesso à Open API. Peça o acesso em affiliate.shopee.com.br › Open API.",
-}
 
 
 SHOPEE_MUTED = "A Shopee não respondeu. Tente de novo."
@@ -75,9 +66,7 @@ def shopee_query(query):
     if errors:
         e0 = errors[0] if isinstance(errors[0], dict) else {}
         code_id = (e0.get("extensions") or {}).get("code")
-        with contextlib.suppress(TypeError, ValueError):
-            code_id = int(code_id)
-        raise ShopeeError(SHOPEE_ERRORS.get(code_id) or settings.with_reason("A Shopee recusou a consulta. Veja o motivo no Registro do EconomIA.", e0.get("message") or code_id))
+        raise ShopeeError(official_tables.store_error("shopee", code_id) or settings.with_reason("A Shopee recusou a consulta. Veja o motivo no Registro do EconomIA.", e0.get("message") or code_id))
     return (d.get("data") if isinstance(d, dict) else None) or {}
 
 

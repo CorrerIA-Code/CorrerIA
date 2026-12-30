@@ -44,9 +44,10 @@ export function zipsSheet(f) {
 /* Dados › Importar o que já vi. A janela tem os passos de cada serviço, a procura (no servidor, com a janela aberta ou não) e a conferência: Certos
    (marcados), Dúvidas (a pessoa escolhe) e Não achei. Nada entra antes de ela tocar em Importar */
 // Estes não têm arquivo para baixar. O nosso programa (o already-seen.js) é colado no Console do site deles, com a conta já aberta, e baixa a planilha
-const SITE_ASS = { disney: 'https://www.disneyplus.com/', hbo: 'https://play.hbomax.com/', globoplay: 'https://globoplay.globo.com/', apple: 'https://tv.apple.com/' };
-const SOURCES_ASS = { netflix: ['Netflix', 'Importar da Netflix'], prime: ['Prime Video', 'Importar do Prime Video'],
-  disney: ['Disney+', 'Importar do Disney+'], hbo: ['HBO Max', 'Importar da HBO Max'], globoplay: ['Globoplay', 'Importar do Globoplay'], apple: ['Apple TV', 'Importar da Apple TV'], outro: ['Outro', 'Importar uma lista'] };
+const BY_PROGRAM = ['disney', 'hbo', 'globoplay', 'apple'];
+// o nome e a página da pessoa em cada um vêm da tabela dos streamings; o Outro é nosso
+const sourcesAss = () => [...(S.e.historicos || []), { id: 'outro', nome: 'Outro' }];
+const sourceAss = id => sourcesAss().find(x => x.id === id) || { id, nome: '', de: 'de' };
 const canSignature = () => stashes() && enabled().some(isTV);
 const thousand = n => n.toLocaleString('pt-BR');
 export const titlesN = n => `${thousand(n)} ${n === 1 ? 'título' : 'títulos'}`;
@@ -84,14 +85,14 @@ function watchedCard() {
   const p = searchSignature(), u = S.ass.r && S.ass.r.ultima;
   const body = !S.e.tmdb.chave ? html`<p class="lead">Falta a chave do TMDB.</p><div class="actions"><button class="btn out" data-a="ir-config" data-v="integracoes">${ic('key', 'ic-s')}Pôr a chave</button></div>`
     : p ? html`${statusAss(p)}<div class="actions"><button class="btn pri" data-a="ass-abrir" data-v="${p.fonte}">${ic(advanceSubscription(p) ? 'search' : 'visto', 'ic-s')}${advanceSubscription(p) ? 'Ver o andamento' : 'Conferir'}</button></div>`
-      : html`<div class="choices c4">${Object.entries(SOURCES_ASS).map(([k, [n]]) => html`<button class="choice" data-a="ass-abrir" data-v="${k}">${ic(k === 'outro' ? 'list' : 'tv', 'ic-s')}${n}</button>`)}</div>`;
+      : html`<div class="choices c4">${sourcesAss().map(({ id: k, nome: n }) => html`<button class="choice" data-a="ass-abrir" data-v="${k}">${ic(k === 'outro' ? 'list' : 'tv', 'ic-s')}${n}</button>`)}</div>`;
   return card('assistidos', 'visto', 'Importar o que já vi', html`<p class="lead">Traz o que a casa viu nos streamings, com o dia de cada título.</p>${body}
       ${u && !p ? html`<div class="watched-last">${S.conf === 'ass-desfazer' ? confirms(`Desfazer a importação? ${u.novos ? `${titlesN(u.novos)} ${u.novos === 1 ? 'sai' : 'saem'} da lista.` : 'O que mudou volta ao que era.'}`, 'ass-desfazer', 'undo-2', 'Desfazer')
-  : html`<p class="lead">${SOURCES_ASS[u.fonte][0]}, ${brDate(u.em)}: ${doneAss(u)}.</p><div class="actions"><button class="btn out" data-a="conf" data-v="ass-desfazer">${ic('undo-2', 'ic-s')}Desfazer</button></div>`}</div>` : ''}`);
+  : html`<p class="lead">${sourceAss(u.fonte).nome}, ${brDate(u.em)}: ${doneAss(u)}.</p><div class="actions"><button class="btn out" data-a="conf" data-v="ass-desfazer">${ic('undo-2', 'ic-s')}Desfazer</button></div>`}</div>` : ''}`);
 }
 export function watchedSheet() {
   requestSignature();
-  const A = S.ass, p = searchSignature(), title = SOURCES_ASS[p ? p.fonte : A.fonte][1], j = (body, foot) => ({ titulo: title, icone: 'visto', corpo: body, pe: foot });
+  const A = S.ass, p = searchSignature(), from = sourceAss(p ? p.fonte : A.fonte), title = from.id === 'outro' ? 'Importar uma lista' : `Importar ${from.de} ${from.nome}`, j = (body, foot) => ({ titulo: title, icone: 'visto', corpo: body, pe: foot });
   if (!p && A.colunas) return j(colunasAss(A.colunas), peColunasAss(A.colunas));
   if (!p) return A.pergunta ? j(questionSignature(A.pergunta)) : j(stepsSignature(), footStepsSignature());
   if (advanceSubscription(p)) {
@@ -104,15 +105,15 @@ export function watchedSheet() {
 function stepsSignature() {
   const A = S.ass, f = A.fonte, exporter = (S.dados.pages || {}).prime_history, box = (t, ls) => html`<div class="instructions-box"><b>${t}</b><ol class="instructions">${ls.map(l => html`<li>${l}</li>`)}</ol></div>`;
   const paste = (name, ph, note = '') => html`<div class="form-field">${lbl('texto', name, 'ass-texto')}<textarea class="inp" id="ass-texto" rows="5" placeholder="${ph}" .value=${valorVivo(A.texto)}></textarea>${note}</div>`;
-  return chunks([A.lendo ? html`<p class="status manual" role="status">Lendo o histórico…</p>` : A.erro ? html`<p class="status error" role="status">${A.erro}</p>` : '', f === 'netflix' ? box('Como baixar o arquivo', [html`Abra o ${site('https://www.netflix.com/settings/viewed', 'Histórico de títulos assistidos')} no perfil certo.`, 'No fim da página, toque em Baixar tudo.', 'Escolha aqui o arquivo que baixou.'])
+  return chunks([A.lendo ? html`<p class="status manual" role="status">Lendo o histórico…</p>` : A.erro ? html`<p class="status error" role="status">${A.erro}</p>` : '', f === 'netflix' ? box('Como baixar o arquivo', [html`Abra o ${site(sourceAss(f).site, 'Histórico de títulos assistidos')} no perfil certo.`, 'No fim da página, toque em Baixar tudo.', 'Escolha aqui o arquivo que baixou.'])
       : f === 'prime' ? chunks([exporter ? box('Na hora, pelo computador', [html`Abra o ${site(exporter, 'exportador no GitHub')} e siga os passos de lá. É da comunidade, não da Amazon.`, 'Escolha aqui o arquivo que baixou.']) : '', box('Pela Amazon, de 1 a 3 dias', ['Na conta da Amazon, abra Dados e privacidade › Solicitar meus dados.', 'Peça os do Prime Video e espere o aviso.', 'Escolha aqui o .zip que baixou.'])])
-        : SITE_ASS[f] ? html`${box('Pelo computador', [html`Abra ${f === 'hbo' || f === 'apple' ? 'a' : 'o'} ${site(SITE_ASS[f], SOURCES_ASS[f][0])} no Chrome ou no Edge, no perfil certo.`, 'Toque em Copiar o programa, aqui embaixo.',
+        : BY_PROGRAM.includes(f) ? html`${box('Pelo computador', [html`Abra ${sourceAss(f).de === 'da' ? 'a' : 'o'} ${site(sourceAss(f).site, sourceAss(f).nome)} no Chrome ou no Edge, no perfil certo.`, 'Toque em Copiar o programa, aqui embaixo.',
           'No site, aperte F12 e escolha a aba Console.', 'Cole e aperte Enter. Se o navegador não deixar colar, escreva o que ele pede e cole de novo.',
           `Abra ${togetherList(['serie', 'filme'].filter(k => enabled().includes(k)).map(k => ({ serie: 'as séries', filme: 'os filmes' })[k]))} que já viu. O que não entrar sozinho, marque em Escolher uma fileira da página.`, 'Toque em Baixar a lista e escolha aqui o arquivo.'])}<div class="actions"><button class="btn out" data-a="ass-programa">${ic('copy', 'ic-s')}Copiar o programa</button></div><p class="note-text">O programa só lê o que o site mostra. Ele não vê a sua senha nem manda nada para fora.</p>`
-          : html`<p class="lead">Uma planilha CSV ou uma lista colada, com um título por linha. O dia é opcional.</p>`, S.e.ajustes.quem && S.e.pessoas.length ? html`<div class="form-field">${lbl('users', 'De quem é o histórico')}<div class="choices" role="group" aria-label="De quem é o histórico">${S.e.pessoas.map(x => pickPerson('ass-quem', x, A.quem.includes(x.id), { 'aria-pressed': A.quem.includes(x.id) }))}</div></div>` : '', f === 'netflix' || SITE_ASS[f] ? '' : f === 'prime' ? paste('Colar o histórico', 'Cole aqui', html`<p class="note-text">Copie a página ${site('https://www.primevideo.com/settings/watch-history', 'Histórico de exibição')} inteira.</p>`) : paste('Colar a lista', "25/12/2026 Cidade Azul\nVale Cinza T1E5")]);
+          : html`<p class="lead">Uma planilha CSV ou uma lista colada, com um título por linha. O dia é opcional.</p>`, S.e.ajustes.quem && S.e.pessoas.length ? html`<div class="form-field">${lbl('users', 'De quem é o histórico')}<div class="choices" role="group" aria-label="De quem é o histórico">${S.e.pessoas.map(x => pickPerson('ass-quem', x, A.quem.includes(x.id), { 'aria-pressed': A.quem.includes(x.id) }))}</div></div>` : '', f === 'netflix' || BY_PROGRAM.includes(f) ? '' : f === 'prime' ? paste('Colar o histórico', 'Cole aqui', html`<p class="note-text">Copie a página ${site(sourceAss(f).site, 'Histórico de exibição')} inteira.</p>`) : paste('Colar a lista', "25/12/2026 Cidade Azul\nVale Cinza T1E5")]);
 }
 const footStepsSignature = () => {
-  const A = S.ass, dis = A.lendo ? { disabled: true } : null, so = A.fonte === 'netflix' || !!SITE_ASS[A.fonte];
+  const A = S.ass, dis = A.lendo ? { disabled: true } : null, so = A.fonte === 'netflix' || BY_PROGRAM.includes(A.fonte);
   return html`<button class="btn ${so ? 'pri' : 'out'}" data-a="ass-arquivo" ${attrs(dis)}>${ic('subir', 'ic-s')}Escolher arquivo</button>${so ? '' : html`<button class="btn pri" data-a="ass-ler" ${attrs(dis)}>${ic('search', 'ic-s')}Ler o que colei</button>`}`;
 };
 const questionSignature = q => html`<p class="lead">No arquivo, «${q.nome}» foi visto em <b>${q.texto}</b>. Que dia é esse?</p>
@@ -159,7 +160,7 @@ function checkSubscriptions(p) {
     : k === 'duvida' ? chunks(g.itens.map(x => html`<div class="watched-doubt"><p class="lead"><b>${x.nome}</b> · ${day(x)}</p><ul class="headings">${x.ops.map((o, i) => subRow({ 'data-a': 'ass-opcao', 'data-k': x.k, 'data-i': i }, subBrand(x.k, k) === i, o, [p1(...found(o), o.original !== o.nome ? o.original : '')]))}</ul></div>`))
       : html`<ul class="mem-list">${g.itens.map(x => html`<li><span><b>${x.nome}</b><small>${day(x)}</small></span></li>`)}</ul>`;
   const stays = [p.iguais ? `${titlesN(p.iguais)} já ${p.iguais === 1 ? 'está' : 'estão'} na lista, sem nada a mudar.` : '',
-    p.fora ? `${titlesN(p.fora)} ${p.fora === 1 ? 'ficou' : 'ficaram'} de fora: o tipo está desligado em Opções.` : '', p.passou ? `O arquivo é grande: li os ${thousand(p.total)} títulos vistos por último.` : ''].filter(Boolean);
+    p.fora ? `${titlesN(p.fora)} ${p.fora === 1 ? 'ficou' : 'ficaram'} de fora: o tipo está desligado em Opções.` : ''].filter(Boolean);
   const tabs = SUBSCRIPTION_TABS.filter(([a]) => p[a]);
   return html`${p.erro || p.estado === 'parado' ? statusAss(p) : ''}${p.estado === 'parado' ? html`<div class="actions"><button class="btn out" data-a="ass-ir" data-v="continuar">${ic('play', 'ic-s')}Continuar a procura</button></div>` : ''}
       ${stays.length ? html`<p class="lead">${stays.join(' ')}</p>` : ''}

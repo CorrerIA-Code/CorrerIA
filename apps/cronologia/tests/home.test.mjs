@@ -1484,6 +1484,18 @@ describe("Home: index and phone alerts of doses", () => {
     assert.equal(log.lines.filter(([lv, m]) => lv === "warn" && /Aviso para mobile_app_celular_da_aurora falhou/.test(m)).length, 2);
     assert.ok(store.data.sent[keyOf(raw)].on && store.data.sent[keyOf(raw)].late);
   });
+  it("o Adiar pelo tempo que a casa escolheu: uma hora, sem o Avisar de novo no meio", async () => {
+    const raw = dose(14, 0);
+    const { home, store, ha } = setup({ events: { [CAL]: [raw] }, ...house, app: { alerts: { late: 30, caregivers: ["Davi"], snooze: 60 } } });
+    home.rebuild();
+    await home.sendAlerts();
+    const [{ service_data: d }] = notifications(ha);
+    assert.equal(d.data.actions[1].title, "Adiar 1 hora");
+    home.onAction({ action: d.data.actions[1].action });
+    assert.equal(Date.parse(store.data.sent[keyOf(raw)].snooze_until) - NOW, 3600000);
+    await home.onAction({ action: "CRONOLOGIA_TESTE_ADIAR_mobile_app_celular_da_aurora" });
+    assert.match(ha.sent.at(-1).service_data.message, /avisa de novo em 1 hora\./);
+  });
   it("the test alert's Adiar: the phone is told it works; a failed confirmation only warns", async () => {
     const { home, ha, log } = setup();
     await home.onAction({ action: "CRONOLOGIA_TESTE_ADIAR_mobile_app_celular_da_aurora" });

@@ -96,7 +96,7 @@ class TestList(Base):
         self.assertEqual((len(tmdb.checked), len(set(tmdb.checked))), (2 * L.MAX_CHECKS, 2 * L.MAX_CHECKS), "o resto não espera a semana")
         for hours in (12, 18, 24):
             self.refresh(tmdb, NOW + timedelta(hours=hours))
-        self.assertEqual((len(tmdb.checked), len(ST.known()), bool(L.read()["em"])), (40, ST.MAX_KNOWN, True))
+        self.assertEqual((len(tmdb.checked), len(ST.known()), bool(L.read()["em"])), (40, 45, True), "todos os que o TMDB tem")
 
 
 class TestTable(Base):

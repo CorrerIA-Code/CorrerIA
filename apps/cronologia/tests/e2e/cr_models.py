@@ -332,7 +332,7 @@ async def main():
         check("Mimi" in av and not re.search(r"Celular d[ao]|mobile_app|Automático", av), "the people, no devices (their phones are the ones tied to them in Home Assistant)")
         await open_more(a, "Opções"); await A.wait_for_timeout(400)  # The alert is in Configurações › Opções
         await a.locator("#avisos .pick", has_text="Davi").click(); await A.wait_for_timeout(600)
-        await a.locator("#avisos .pick", has_text="1 hora").click()
+        await a.locator("#avisos [aria-label='Avisar de novo se não tomar'] .pick", has_text="1 hora").click()
         # espera a gravação chegar ao arquivo (com 600 ms fixos, no GitHub às vezes ainda não tinha chegado)
         def app_prefs(): return kept(data)["app"]
         await wait_for(lambda: app_prefs().get("alerts") == {"meds": True, "late": 60, "caregivers": ["Davi"]}, "alerts saved, Quem cuida by person")

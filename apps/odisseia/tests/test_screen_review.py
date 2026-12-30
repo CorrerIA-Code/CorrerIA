@@ -178,9 +178,9 @@ class Revision(unittest.TestCase):
         self.saw(pg, "Outra pessoa também escreveu nesta nota. Ficaram os dois textos.")
         for part in ("com a Carla", "Levar pipoca"):
             self.assertIn(part, self.title()["notas"])
-        pg.fill("#f-notas", "a" * 1950)
+        pg.fill("#f-notas", "a" * 3950)
         self.assertEqual(pg.inner_text("#f-notes-account"), "Cabem mais 50 letras.")
-        pg.fill("#f-notas", "a" * 1999)
+        pg.fill("#f-notas", "a" * 3999)
         self.assertEqual(pg.inner_text("#f-notes-account"), "Cabe mais 1 letra.")
 
     def test_a_nota_espera_a_conexao(self):

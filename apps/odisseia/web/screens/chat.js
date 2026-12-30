@@ -9,6 +9,7 @@ import { render } from "../core/render.js";
 import { TABS, OFFLINE, S, api, readJSON } from "../core/state.js";
 import { enabled } from "../helpers/format.js";
 import { html, chunks, excerpts, valorVivo } from "../shared/lit.js";
+import { TEXT } from "../shared/text-sizes.js";
 import { toast } from "../shared/toast.js";
 import { MISSING, missingHtml, wasMissing } from "./home.js";
 import { MORE, newsActive } from "./more.js";
@@ -94,7 +95,6 @@ export function closeQuestions() {
   if (history.state && history.state.painel) history.back();
   else { S.ch.rapidas = false; S.ch.editando = null; renderDialogWindow(); }
 }
-export const MAX_PHOTO_COUNT = 6;
 // o app do Home Assistant no Android perde o que se escolhe com multiple: lá, uma de cada vez (o Adicionar mais põe a próxima)
 export const haAndroid = () => /Home Assistant\//.test(navigator.userAgent) && /Android/.test(navigator.userAgent);
 // As telas que a resposta diz, cada uma com o Abrir (o open-path.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
@@ -122,7 +122,7 @@ export function conversationSheet() {
   const body = !S.conv && MISSING.has('conversa') ? missingHtml('conversa') : !msgs.length && !ch.enviando
     ? html`<div class="conv-empty"><p class="lead">Pergunte sobre a lista da casa, peça para pôr ou marcar um título, ou mande a foto de um pôster.</p>
           ${questionsBlock()}</div>`
-    : html`<div class="conv-top"><button class="btn thin" data-a="conv-nova" ?disabled=${ch.enviando}>${ic('plus', 'ic-s')}Nova conversa</button></div>
+    : html`<div class="conv-top">${c.antes ? html`<button class="btn thin" data-a="conv-antes" ?disabled=${ch.enviando}>${ic('clock', 'ic-s')}Mensagens anteriores</button>` : ''}<button class="btn thin" data-a="conv-nova" ?disabled=${ch.enviando}>${ic('plus', 'ic-s')}Nova conversa</button></div>
         <div class="msgs" aria-live="polite">${msgs.map(bubble)}${ch.enviando ? html`<div class="msg ai-mark thinking"><span class="points"><i></i><i></i><i></i></span>Pensando…</div>` : ''}</div>`;
   const f = ch.fala, isListening = f === 'ouvindo' || f === 'abrindo';
   const empty = !ch.texto.trim() && !ch.anexos.length;
@@ -134,12 +134,11 @@ export function conversationSheet() {
     : empty && speechOn() ? html`<button class="conv-bt" id="conv-pri" data-a="conv-falar" aria-label="Falar" ?disabled=${ch.enviando}>${ic('mic')}<span class="cb-n">Falar</span></button>`
     : html`<button class="conv-bt pri" id="conv-pri" data-a="conv-enviar" aria-label="Enviar" ?disabled=${ch.enviando || empty}>${ic('send')}<span class="cb-n">Enviar</span></button>`;
   const rap = msgs.length && !ch.anexos.length && (ch.rapidas || ch.editando);
-  // Até 6 fotos; o Adicionar mais escolhe outras
-  const attachments = ch.anexos.length ? html`<div class="conv-attachments">${ch.anexos.map((a, i) => html`<div class="conv-attachment"><img src="${a.mini}" alt="" width="36" height="36" decoding="async"><span>${a.nome || 'Foto'}</span><button class="conv-bt" data-a="conv-tirar-foto" data-v="${i}" aria-label="Tirar ${a.nome || 'a foto'}" tabindex="-1">${ic('x')}</button></div>`)}${ch.anexos.length < MAX_PHOTO_COUNT && !isListening && !ch.enviando ? html`<button class="conv-more" data-a="conv-foto">${ic('plus', 'ic-s')}Adicionar mais</button>` : ''}</div>` : '';
+  const attachments = ch.anexos.length ? html`<div class="conv-attachments">${ch.anexos.map((a, i) => html`<div class="conv-attachment"><img src="${a.mini}" alt="" width="36" height="36" decoding="async"><span>${a.nome || 'Foto'}</span><button class="conv-bt" data-a="conv-tirar-foto" data-v="${i}" aria-label="Tirar ${a.nome || 'a foto'}" tabindex="-1">${ic('x')}</button></div>`)}${!isListening && !ch.enviando ? html`<button class="conv-more" data-a="conv-foto">${ic('plus', 'ic-s')}Adicionar mais</button>` : ''}</div>` : '';
   const foot = html`<div class="conv-footer">${rap ? html`<div class="conv-quick">${questionsBlock()}</div>` : ''}${attachments}
       <div class="conv-line">${isListening ? html`<button class="conv-bt" data-a="conv-falar-x" aria-label="Cancelar">${ic('x')}<span class="cb-n">Cancelar</span></button>`
       : html`<button class="conv-bt" data-a="conv-foto" aria-label="Escolher fotos" ?disabled=${ch.enviando}>${ic('image')}<span class="cb-n">Escolher fotos</span></button>`}
-        <textarea id="conv-text" class="inp" rows="1" data-size="off" maxlength="2000" enterkeyhint="${onCellphone() ? 'enter' : 'send'}" placeholder="${isListening ? 'Ouvindo… toque em ✓ quando terminar' : f === 'entendendo' ? 'Entendendo…' : 'Pergunte ou peça'}" aria-label="Mensagem" ?disabled=${isListening || f} .value=${valorVivo(ch.texto)}></textarea>${msgs.length && !isListening && !ch.anexos.length ? html`<button class="conv-bt${rap ? ' on' : ''}" data-a="perg-rapidas" aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="${rap ? 'true' : 'false'}">${ic('sparkles')}<span class="cb-n">Perguntas prontas</span></button>` : ''}${together}${pri}</div></div>`;
+        <textarea id="conv-text" class="inp" rows="1" data-size="off" maxlength="${TEXT}" enterkeyhint="${onCellphone() ? 'enter' : 'send'}" placeholder="${isListening ? 'Ouvindo… toque em ✓ quando terminar' : f === 'entendendo' ? 'Entendendo…' : 'Pergunte ou peça'}" aria-label="Mensagem" ?disabled=${isListening || f} .value=${valorVivo(ch.texto)}></textarea>${msgs.length && !isListening && !ch.anexos.length ? html`<button class="conv-bt${rap ? ' on' : ''}" data-a="perg-rapidas" aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="${rap ? 'true' : 'false'}">${ic('sparkles')}<span class="cb-n">Perguntas prontas</span></button>` : ''}${together}${pri}</div></div>`;
   return { titulo: 'Conversa', icone: 'chat', alta: true, corpo: body, pe: foot, conversa: true };
 }
 export function openConversation(speak) {

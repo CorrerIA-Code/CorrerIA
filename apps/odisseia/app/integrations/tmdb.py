@@ -205,7 +205,7 @@ class TMDB:
         movies = [dict(summary(p, "filme"), data=str(p.get("release_date") or "")[:10]) for p in x.get("parts") or [] if isinstance(p, dict) and isinstance(p.get("id"), int)]
         movies.sort(key=lambda f: (not f["data"], f["data"]))
         c = summary(dict(x, title=x.get("name"), original_title=x.get("original_name")), "filme")
-        return {"tmdb": x.get("id"), "nome": c["nome"], "capa": c["capa"], "sinopse": c["sinopse"], "itens": movies[:60]}
+        return {"tmdb": x.get("id"), "nome": c["nome"], "capa": c["capa"], "sinopse": c["sinopse"], "itens": movies}
 
     def details(self, kind, tmdb_id):
         """Os detalhes de um filme ou de uma série, já no formato do app (sem o que é da casa: situação, quem, categoria)."""
@@ -362,7 +362,7 @@ def details(x, kind):
             continue
         if n >= 1 and eps >= 1:  # a temporada 0 são os especiais: fora da conta
             temps.append({"n": n, "episodios": eps})
-    d["temporadas"] = sorted(temps, key=lambda t: t["n"])[:60]
+    d["temporadas"] = sorted(temps, key=lambda t: t["n"])
     d["fim"] = str(x.get("status") or "") in ("Ended", "Canceled")
     nxt = _ep(x.get("next_episode_to_air"))
     d["proximo"] = nxt if nxt and nxt["temp"] >= 1 and nxt["ep"] >= 1 and DATA_RE.match(nxt["data"]) else None

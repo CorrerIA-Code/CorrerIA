@@ -27,12 +27,12 @@ export class ItemList {
   }
 
   _doChange(x, d, name) {
-    const due = dueDateOf(d), n = name === undefined ? x.summary : String(name ?? "").trim().slice(0, 500);
+    const due = dueDateOf(d), n = name === undefined ? x.summary : String(name ?? "").trim();
     if (!n) throw refusal(INVALID, "Falta o nome.");
     if (d.status !== undefined && ![OPEN_ONE, DONE_ONE].includes(d.status)) throw refusal(INVALID, "A situação não vale.");
     x.summary = n;
     if (due !== undefined) x.due = due;
-    if (d.description !== undefined) x.description = String(d.description ?? "").slice(0, 20000);
+    if (d.description !== undefined) x.description = String(d.description ?? "");
     if (d.status !== undefined) x.status = d.status;
     return x;
   }

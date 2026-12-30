@@ -187,7 +187,7 @@ export const googleCalendar = {
         if (e.status !== 410) throw e;
       }
     }
-    const { itens: items, marca: brand } = await pages(c, fromCalendar(c), { ...q, timeMin: new Date(c.agora - 730 * DAY).toISOString() }), events = {};
+    const { itens: items, marca: brand } = await pages(c, fromCalendar(c), q), events = {};
     doMerge(events, items, true);
     for (const [uid, e] of Object.entries(events)) if (e.so) await counted(c, uid, e);
     return { eventos: events, marca: brand, inteira: c.agora, tudo: true };
@@ -288,7 +288,7 @@ export const googleCalendar = {
 };
 
 // ---- Google Tasks
-const DONE_OF = 60 * DAY; // das concluídas, só as dos últimos dois meses: uma lista antiga tem milhares
+const DONE_OF = 60 * DAY, OLD_EVERY = DAY; // as concluídas há mais de dois meses podem ser milhares: são lidas uma vez por dia
 const ofList = (c) => `${c.tarefas}/tasks/${c.version("google_tasks")}/lists/${encodeURIComponent(c.la)}/tasks`;
 const ofTask = (c, uid) => `${ofList(c)}/${encodeURIComponent(uid)}`;
 const dueDateThere = (due) => (due ? `${due.slice(0, 10)}T00:00:00.000Z` : null);
@@ -304,12 +304,17 @@ function inOrder(l) {
 export const googleTasks = {
   async ler(c) {
     const q = { maxResults: 100, fields: "nextPageToken,items(id,title,notes,status,due,parent,position,deleted)" };
-    const [openOnes, doneList] = await Promise.all([
+    const since = new Date(c.agora - DONE_OF).toISOString(), before = c.d.velhas, again = !before || c.duvida || c.agora - before.em >= OLD_EVERY;
+    const [openOnes, doneList, oldList] = await Promise.all([
       pages(c, ofList(c), { ...q, showCompleted: false }),
-      pages(c, ofList(c), { ...q, showCompleted: true, showHidden: true, completedMin: new Date(c.agora - DONE_OF).toISOString() }),
+      pages(c, ofList(c), { ...q, showCompleted: true, showHidden: true, completedMin: since }),
+      again ? pages(c, ofList(c), { ...q, showCompleted: true, showHidden: true, completedMax: since }) : { itens: [] },
     ]);
     const l = new Map([...openOnes.itens.filter((t) => t.status !== "completed"), ...doneList.itens.filter((t) => t.status === "completed")].map((t) => [t.id, t]));
-    return { itens: inOrder([...l.values()].filter((t) => !t.deleted && (t.title || "").trim())).map(item), tudo: true };
+    const good = (t) => !t.deleted && (t.title || "").trim(), now = inOrder([...l.values()].filter(good)).map(item);
+    // no fim da lista; entre uma leitura e outra, valem as da cópia, que já não tem as que saíram por aqui
+    const old = again ? inOrder(oldList.itens.filter((t) => good(t) && t.status === "completed" && !l.has(t.id))).map(item) : (c.d.itens || []).filter((x) => before.ids.includes(x.uid) && !l.has(x.uid));
+    return { itens: [...now, ...old], velhas: { em: again ? c.agora : before.em, ids: old.map((x) => x.uid) }, tudo: true };
   },
 
   async por(c, d) {

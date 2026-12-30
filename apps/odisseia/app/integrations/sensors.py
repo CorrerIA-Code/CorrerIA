@@ -10,11 +10,11 @@ from datetime import datetime, timedelta
 from integrations import notify_odisseia as notices
 from ai import ai_odisseia as IA
 from services import title_rules as R
-from data import store
+from data import store, tables
 from integrations import home_assistant
 from services import prices
 import settings
-from shared import safe_files
+from shared import safe_files, sensor_lists
 from shared.text import fold_symbols
 
 # ---------------------------------------------------------------- Sensores no Home Assistant: com Integrações › Sensores ligado, publicados pela API
@@ -26,7 +26,7 @@ ALL_SENSORS = ("sensor.odisseia_quero_ver", "sensor.odisseia_em_andamento", "sen
 _sensors = {"sig": None, "em": 0.0, "tirados": set(), "pub": set(), "visto": 0.0}
 SENSOR_OUT_TODAY = "sensor.odisseia_sai_hoje"
 SENSOR_PROMOTION = "binary_sensor.odisseia_promocao"
-SENSOR_ITEMS = 30  # até 30 em cada lista dos sensores novos, o formato da família
+LISTS = ("titulos", "series", "proximos", "itens")
 CHECK_SENSORS = 300  # 5 minutos
 _sensors_lock = threading.Lock()
 
@@ -56,36 +56,40 @@ def sensor_states(d, today=None):
     sens = {
         "sensor.odisseia_quero_ver": {"state": len(i_want), "attributes": {
             "friendly_name": "OdisseIA: quero ver", "icon": "mdi:playlist-play", "unit_of_measurement": "títulos", "state_class": "measurement",
-            **by_kind(i_want), "titulos": [t["nome"] for t in i_want[:20]]}},
+            **by_kind(i_want), "titulos": [t["nome"] for t in i_want]}},
         "sensor.odisseia_em_andamento": {"state": len(seeing), "attributes": {
             "friendly_name": "OdisseIA: séries em andamento", "icon": "mdi:television-play", "unit_of_measurement": "séries", "state_class": "measurement",
-            "series": [{"nome": t["nome"], "parou": R.ep_txt(t["temp"], t["ep"])} for t in seeing[:20]]}},
+            "series": [{"nome": t["nome"], "parou": R.ep_txt(t["temp"], t["ep"])} for t in seeing]}},
         "sensor.odisseia_proximo_episodio": {"state": e["proximo"]["data"] if e else "unknown", "attributes": {
             "friendly_name": "OdisseIA: próximo episódio", "icon": "mdi:calendar-star", "device_class": "date",
             "serie": e["nome"] if e else None, "episodio": R.ep_txt(e["proximo"]["temp"], e["proximo"]["ep"]) if e else None,
             "titulo": (e["proximo"].get("nome") or None) if e else None,
-            "proximos": [{"serie": t["nome"], "episodio": R.ep_txt(t["proximo"]["temp"], t["proximo"]["ep"]), "data": t["proximo"]["data"]} for t in eps[:10]]}},
+            "proximos": [{"serie": t["nome"], "episodio": R.ep_txt(t["proximo"]["temp"], t["proximo"]["ep"]), "data": t["proximo"]["data"]} for t in eps]}},
         "sensor.odisseia_proximo_jogo": {"state": j["data"] if j else "unknown", "attributes": {
             "friendly_name": "OdisseIA: próximo jogo", "icon": "mdi:gamepad-variant", "device_class": "date",
             "jogo": j["nome"] if j else None, "plataformas": (j.get("plataformas") or [])[:6] if j else [],
-            "proximos": [{"jogo": t["nome"], "data": t["data"]} for t in games[:10]]}},
+            "proximos": [{"jogo": t["nome"], "data": t["data"]} for t in games]}},
         "sensor.odisseia_concluidos_no_mes": {"state": len(month), "attributes": {
             "friendly_name": "OdisseIA: concluídos no mês", "icon": "mdi:check-decagram", "unit_of_measurement": "títulos", "state_class": "measurement",
-            **by_kind(month), "titulos": [t["nome"] for t in month[:20]]}},
+            **by_kind(month), "titulos": [t["nome"] for t in month]}},
     }
     # Os episódios (das mesmas séries do próximo episódio) e os jogos de Quero jogar que saem hoje, todos (o proximo_episodio só vê o primeiro); E os
     # filmes que estreiam hoje
     leaves = [{"titulo": t["nome"], "episodio": ep_of(t, today) or None, "tipo": t["tipo"]} for _, t in R.they_leave(d, today)]
     sens[SENSOR_OUT_TODAY] = {"state": len(leaves), "attributes": {
         "friendly_name": "OdisseIA: sai hoje", "icon": "mdi:calendar-star" if leaves else "mdi:calendar-blank", "unit_of_measurement": "itens",
-        "state_class": "measurement", "itens": leaves[:SENSOR_ITEMS]}}
+        "state_class": "measurement", "itens": leaves}}
     if R.prices_enabled(d):  # os jogos em promoção, com o Menor preço ligado
         promo = promotions(d)
         sens[SENSOR_PROMOTION] = {"state": "on" if promo else "off", "attributes": {
             "friendly_name": "OdisseIA: jogo em promoção", "icon": "mdi:sale" if promo else "mdi:tag-outline",
-            "quantidade": len(promo), "itens": promo[:SENSOR_ITEMS]}}
+            "quantidade": len(promo), "itens": promo}}
     for ent in outside_sensors(d):
         sens.pop(ent, None)
+    for x in sens.values():  # a lista vai inteira, até onde o Home Assistant guarda
+        key = next((k for k in LISTS if k in x["attributes"]), None)
+        if key:
+            x["attributes"] = sensor_lists.fit(x["attributes"], key, tables.TABLES.data(sensor_lists.TABLE))
     return sens
 
 

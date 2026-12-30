@@ -6,6 +6,9 @@ import { plural, hm, dayDiff, dateShort } from "../../helpers/util.js";
 import { icon } from "../../helpers/icon.js";
 import { personColor } from "../family/calendar-owners.js";
 import { initial, LATE_READY, LATE_MAX, inHours } from "../routines/labels.js";
+import { snoozeOf, snoozeSaid } from "../../../../rootfs/app/services/house-hours.js";
+
+const SNOOZE_READY = [[5, "5 min"], [15, "15 min"], [30, "30 min"], [60, "1 hora"]];
 
 export const IntegrationsPanels = (Base) =>
   class extends Base {
@@ -25,7 +28,8 @@ export const IntegrationsPanels = (Base) =>
       const people = ix.people || [];
       // who can get alerts: the people with a phone tied to them in Home Assistant
       const phoned = people.filter((p) => p.phone);
-      const setAlerts = (ch) => this._saveAppPrefs({ alerts: { meds: on, late, caregivers: care, ...ch } });
+      const snooze = snoozeOf(a.snooze);
+      const setAlerts = (ch) => this._saveAppPrefs({ alerts: { meds: on, late, caregivers: care, snooze, ...ch } });
       const redo = otherRightThen(this, "late", {
         pronta: LATE_READY.some(([n]) => n === late),
         atual: late ? inHours(late) : null,
@@ -34,6 +38,13 @@ export const IntegrationsPanels = (Base) =>
         antes: "Depois de",
         rotulo: "Tempo até avisar de novo",
         grava: (e) => setAlerts({ late: e.unit === "horas" ? 60 * e.n : e.n }),
+      });
+      const wait = otherRightThen(this, "snooze", {
+        pronta: SNOOZE_READY.some(([n]) => n === snooze),
+        atual: inHours(snooze),
+        max: LATE_MAX,
+        rotulo: "Adiar por quanto tempo",
+        grava: (e) => setAlerts({ snooze: e.unit === "horas" ? 60 * e.n : e.n }),
       });
       // at the bottom, the whole width, like the alerts of every app of the family
       const me = this._me ? this._me() : "";
@@ -45,7 +56,7 @@ export const IntegrationsPanels = (Base) =>
       // O aviso de remédio no celular fica em Configurações › Opções (parte "aviso"); as pessoas e os pets, com os dias fora, em Mais › Pessoas e
       // férias (parte "pessoas")
       if (part === "aviso") return html`<div class="panel" id="avisos">
-        ${this._secHead("bell-ring", "Avisos de remédio no celular", html`Na hora da dose, com <b>Tomei</b> e <b>Adiar 15 min</b>.`)}
+        ${this._secHead("bell-ring", "Avisos de remédio no celular", html`Na hora da dose, com <b>Tomei</b> e <b>Adiar ${snoozeSaid(snooze)}</b>.`)}
         <div class="row switch-row">
           <div class="grow"><div class="label">Avisar no celular</div><div class="hint">Dá para desligar em cada remédio.</div></div>
           <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} @change=${(e) => setAlerts({ meds: e.target.checked })} aria-label="Avisar no celular" /><span class="track"></span></label>
@@ -53,8 +64,13 @@ export const IntegrationsPanels = (Base) =>
         ${on
           ? html`<div class="sub-op"><div class="sub-box"><div class="field">
                 <span class="flabel">Avisar de novo se não tomar</span>
-                <div class="chip-row">${LATE_READY.map(([n, l]) => { const on = !redo.on && late === n; return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => { otherCloses(this, "late"); setAlerts({ late: n }); }}>${icon(n ? "hourglass" : "x")}<span>${l}</span></button>`; })}${redo.botao}</div>
+                <div class="chip-row" role="group" aria-label="Avisar de novo se não tomar">${LATE_READY.map(([n, l]) => { const on = !redo.on && late === n; return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => { otherCloses(this, "late"); setAlerts({ late: n }); }}>${icon(n ? "hourglass" : "x")}<span>${l}</span></button>`; })}${redo.botao}</div>
                 ${redo.linha}
+              </div>
+              <div class="field">
+                <span class="flabel">Adiar por</span>
+                <div class="chip-row" role="group" aria-label="Adiar por">${SNOOZE_READY.map(([n, l]) => { const on = !wait.on && snooze === n; return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => { otherCloses(this, "snooze"); setAlerts({ snooze: n }); }}>${icon("hourglass")}<span>${l}</span></button>`; })}${wait.botao}</div>
+                ${wait.linha}
               </div>
               ${phoned.length
                 ? html`<div class="field">

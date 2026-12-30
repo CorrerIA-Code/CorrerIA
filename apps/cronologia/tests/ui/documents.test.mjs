@@ -57,6 +57,24 @@ describe("as opções e a lista", () => {
     assert.equal(app._docOptions().avisar, true);
     assert.match(text(app._renderHealthOptions()), /^Família Vacinas/);
   });
+  it("Quanto antes e o Horário do aviso: só com ele ligado; os dias somam, e nunca fica nenhum", async () => {
+    const app = await newApp({ Ana: {} }, { on: true, avisar: true });
+    const saved = [];
+    app._saveAppPrefs = (p) => (saved.push(p), (app.api.prefs.app = { ...app.api.prefs.app, ...p }), (app._prefs = app.api.prefs), Promise.resolve(true));
+    const v = () => app._renderDocumentsOptions();
+    assert.match(text(v()), /Antes de cada um vencer\. Quanto antes 6 meses 3 meses 1 mês 1 semana No dia Outro Horário 10:00/);
+    click(v(), "6 meses");
+    assert.deepEqual(saved.at(-1).documentos.antes, [90, 30, 0, 180]);
+    app._app = (k, d) => (k === "documentos" ? { on: true, avisar: true, antes: [0], hora: "18:30" } : d);
+    const n = saved.length;
+    click(v(), "No dia");
+    assert.equal(saved.length, n, "o último não sai");
+    assert.match(text(v()), /Horário 18:30/);
+    click(v(), "Outro");
+    fire(v(), "Quanto antes avisar", "input", { target: { value: "45" } });
+    await waits(800);
+    assert.deepEqual(saved.at(-1).documentos.antes, [0, 45]);
+  });
   it("Mais › Família: uma linha por pessoa e pet, com o que vence primeiro", async () => {
     const app = await newApp({ Ana: { docs: [doc("da001", "habilitacao", "2020-01-01")] }, Mimi: { pet: true } });
     const v = app._renderDocumentsPanel();

@@ -171,7 +171,8 @@ class Handler(Request):
             if c == "/api/ia":
                 return self.submit(200, requests.ia_info((q.get("novo") or [""])[0] == "1"))
             if c == "/api/conversa":
-                return self.submit(200, conversation.read_conversation())
+                upto = (q.get("ate") or [""])[0]
+                return self.submit(200, conversation.for_screen(conversation.read_conversation(), int(upto) if upto.isascii() and upto.isdigit() else None))
             if c == "/api/uso":
                 return self.submit(200, requests.USAGE.summary())
             if c == "/api/memoria-ia":
@@ -240,7 +241,7 @@ class Handler(Request):
                 except FALA_M.SpeechError as e:
                     return self.submit(400, {"erro": str(e)})
             if c == "/api/conversa":
-                return self.submit(200, conversation.talk_once(self.json_body(requests.MAX_PHOTO * 3), self.user_id()))
+                return self.submit(200, conversation.for_screen(conversation.talk_once(self.json_body(requests.MAX_PHOTO * 3), self.user_id())))
             if c == "/api/ia/ler":  # O Colar mensagem e o Ler com IA do Adicionar
                 return self.submit(200, conversation.read_titles(self.json_body(requests.MAX_PHOTO * 3)))
             if c == "/api/assistidos":  # O arquivo do histórico; e as escolhas de até 3.000 títulos
@@ -287,9 +288,9 @@ class Handler(Request):
             if c == "/api/juntos":
                 return self.submit(200, together.together_act(body, self.user_id()))
             if c == "/api/conversa/sim":
-                return self.submit(200, conversation.confirm_once(body, self.user_id()))
+                return self.submit(200, conversation.for_screen(conversation.confirm_once(body, self.user_id())))
             if c == "/api/conversa/nova":
-                return self.submit(200, conversation.new_conversation())
+                return self.submit(200, conversation.for_screen(conversation.new_conversation()))
             if c == "/api/memoria-ia":
                 return self.submit(200, conversation.memory_change(body, self.user_id()))
             if c == "/api/novidades":  # Buscar um jogo, acompanhar, visto, conferir todos e testar o aviso

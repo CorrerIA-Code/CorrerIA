@@ -1,13 +1,13 @@
 {
 "name": "ai-models",
-"updated": "2026-12-29",
+"updated": "2026-12-30",
 "source": "https://ai.google.dev/gemini-api/docs/deprecations",
 "about": "O dia em que cada modelo de IA sai do ar e o que a empresa manda usar no lugar (trocas, na ordem dela), das páginas oficiais. O do Google é o mais cedo possível: ele confirma antes. usos: os modelos que os módulos usam por conta própria, para passar a fala para texto e para comparar palavras pelo sentido; quando um sai, entra o primeiro substituto que serve. medidas: a partir de que semelhança o EconomIA diz que é o mesmo produto, em cada modelo de sentido; muda com o modelo, e sem elas a comparação é pelas letras.",
 "data": {
 "empresas": {
-"claude": {"lido": "2026-12-29", "fonte": "https://platform.claude.com/docs/en/about-claude/model-deprecations"},
-"gemini": {"lido": "2026-12-29", "fonte": "https://ai.google.dev/gemini-api/docs/deprecations"},
-"chatgpt": {"lido": "2026-12-29", "fonte": "https://developers.openai.com/api/docs/deprecations"}
+"claude": {"lido": "2026-12-30", "fonte": "https://platform.claude.com/docs/en/about-claude/model-deprecations"},
+"gemini": {"lido": "2026-12-30", "fonte": "https://ai.google.dev/gemini-api/docs/deprecations"},
+"chatgpt": {"lido": "2026-12-30", "fonte": "https://developers.openai.com/api/docs/deprecations"}
 },
 "usos": {
 "gemini": {"fala": "gemini-transcribe-1", "sentido": "gemini-embedding-001"},

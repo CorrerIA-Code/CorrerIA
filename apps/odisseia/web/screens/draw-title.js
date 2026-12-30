@@ -69,13 +69,13 @@ export function drawingLotsSheet() {
    no servidor: fechar a janela não sai dela, e o cartão do Agora traz de volta. Só para quem tem login: cada um responde no seu */
 export const togetherOf = () => (S.e.juntos || {}).agora || null;
 export const togetherCan = () => { const p = (S.e.juntos || {}).pode || []; return p.length > 1 && p.includes(S.e.eu) ? p : []; };
-const TOGETHER_MAX = 30, togetherMissing = J => J.ids.filter(i => !(i in J.meus) && S.e.titulos.some(t => t.id === i));
+const togetherMissing = J => J.ids.filter(i => !(i in J.meus) && S.e.titulos.some(t => t.id === i));
 const first = i => nameOf(i).split(' ')[0], joinWithAnd = l => (l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}` : l[0] || '');
 // os títulos para esta gente, embaralhados com a mesma chance do sorteio
 export function togetherTitles() {
   const ts = drawableIn(Object.assign({}, S.sorte, { quem: S.e.ajustes.quem ? S.jq : [] })).filter(t => !hasStream() || usAtHome(t).length), leaves = [];
   const bag = ts.flatMap(t => t.plataforma || hasWhere(t).length ? [t.id, t.id, t.id] : [t.id]);
-  while (bag.length && leaves.length < TOGETHER_MAX) { const [id] = bag.splice(Math.floor(Math.random() * bag.length), 1); if (!leaves.includes(id)) leaves.push(id); }
+  while (bag.length) { const [id] = bag.splice(Math.floor(Math.random() * bag.length), 1); if (!leaves.includes(id)) leaves.push(id); }
   return leaves;
 }
 // byMerged: guarda o que o servidor disse; devolve se mudou

@@ -31,7 +31,7 @@ import settings
 def options_state(user_id=""):
     d = store.read()
     return {"versao": settings.VERSION, "rev": d["rev"], "atalho": notices.app_address(), "nao_abriu": isinstance(d, store._DidNotOpen), "voltou": store.went_back_to(), "sem_banco": bool(store.DATABASE.failed), "titulos": R.visible(d),
-            "streamings": ST.all_items(d["ajustes"], d["titulos"]), "idades": tables.age_bands(d["titulos"]),
+            "streamings": ST.all_items(d["ajustes"], d["titulos"]), "historicos": ST.histories(), "idades": tables.age_bands(d["titulos"]),
             "categorias": d["categorias"], "ajustes": d["ajustes"], "hoje": settings.now_iso()[:10],
             "pessoas": home_assistant.screen_people(), "eu": home_assistant.me(user_id), "tmdb": catalogs.tmdb_state(), "igdb": catalogs.igdb_state(), "gb": catalogs.gb_state(),
             "correria": {"ligado": d["ajustes"]["correria"], "ultimo": correria.CORRERIA.last}, "lojas": stores.stores_state(d), "novas": news.news_unread(d), "jogado": stores.library_played(d), "juntos": together.together_screen(d, user_id),

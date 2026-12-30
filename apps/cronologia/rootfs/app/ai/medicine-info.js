@@ -28,7 +28,7 @@ export function cleanMedCtx(raw = {}) {
   const r = raw && typeof raw === "object" ? raw : {};
   const name = str(r.nome, 120);
   if (!name) throw Object.assign(new Error("Escreva o nome do remédio."), { code: "invalid_format" });
-  const schedules = [...new Set((Array.isArray(r.horarios) ? r.horarios : []).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort().slice(0, 8);
+  const schedules = [...new Set((Array.isArray(r.horarios) ? r.horarios : []).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort();
   const profile = PROFILES[r.perfil] ? r.perfil : "";
   return {
     nome: name,

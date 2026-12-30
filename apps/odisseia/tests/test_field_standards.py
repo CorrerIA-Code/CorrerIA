@@ -41,8 +41,8 @@ class Search(unittest.TestCase):
     def test_o_nome_diz_o_que_acha(self):
         m = re.search(r"^function whatItIs\(kind\) \{.*?^\}", APP, re.M | re.S)
         p = re.search(r"^const searchFor = .*$", APP, re.M)
-        kinds = "\n".join(re.search(rf"^const {name} = .*$", APP, re.M).group(0) for name in ("togetherList", "OF_KIND", "ofKinds"))
-        js = "let LIG = ['filme', 'serie', 'jogo']; const enabled = () => LIG;\n" + kinds + "\n" + m.group(0) + "\n" + p.group(0) + """
+        used = "\n".join(re.search(rf"^const {name} = .*?;$", APP, re.M | re.S).group(0) for name in ("togetherList", "OF_KIND", "ofKinds"))
+        js = "let LIG = ['filme', 'serie', 'jogo']; const enabled = () => LIG;\n" + used + "\n" + m.group(0) + "\n" + p.group(0) + """
 const a = searchFor(), b = searchFor('jogo'); LIG = ['livro'];
 console.log(JSON.stringify([a, b, searchFor()]));
 """

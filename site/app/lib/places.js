@@ -8,12 +8,13 @@ import path from "node:path";
 import { personOf } from "./household.js";
 import { write, read } from "./safe-write.js";
 import { Refusal } from "./people.js";
+import { NAME, TEXT } from "./text-sizes.js";
 import { SOURCES, findCity, readWeather, readAddresses } from "./weather.js";
 
 const MINUTE = 60000, EACH = 30 * MINUTE, AGAIN = 5 * MINUTE, IS_VALID = 180 * MINUTE;
 export const RADII = [100, 200, 500, 1000];
 export const TIME = "weather.site_casa";
-const MAX_PLACES = 30, HOURS = 72;
+const HOURS = 72;
 const inUTC = (t) => new Date(t).toISOString().replace("Z", "+00:00");
 const noAccent = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 const context = () => ({ id: crypto.randomUUID().replaceAll("-", ""), parent_id: null, user_id: null });
@@ -77,17 +78,16 @@ export class Place {
     if (!p) throw new Refusal("Escolha onde fica.");
     if (id === "zone.home") {
       const changed = !this.d.casa || metersOf(this.d.casa, p) > 1000;
-      this.d.casa = { onde: String(where || "").trim().slice(0, 100), ...p, raio: r };
+      this.d.casa = { onde: String(where || "").trim().slice(0, TEXT), ...p, raio: r };
       this._persist();
       if (changed) this._otherTime();
       return "zone.home";
     }
-    const n = String(name || "").trim().replace(/\s+/g, " ").slice(0, 60), x = this.d.lugares.find((y) => y.id === id);
+    const n = String(name || "").trim().replace(/\s+/g, " ").slice(0, NAME), x = this.d.lugares.find((y) => y.id === id);
     if (!n) throw new Refusal("Escreva o nome.");
     if (["casa", "home", "not_home"].includes(n.toLowerCase()) || this.d.lugares.some((y) => y !== x && y.nome.toLowerCase() === n.toLowerCase())) throw new Refusal("Já existe um lugar com este nome.");
     if (id && !x) throw new Refusal("Este lugar não existe mais.", 404);
-    if (!x && this.d.lugares.length >= MAX_PLACES) throw new Refusal(`Dá para ter até ${MAX_PLACES} lugares.`);
-    const newItem = { id: x ? x.id : this._id(n), nome: n, onde: String(where || "").trim().slice(0, 100), ...p, raio: r };
+    const newItem = { id: x ? x.id : this._id(n), nome: n, onde: String(where || "").trim().slice(0, TEXT), ...p, raio: r };
     this.d.lugares = x ? this.d.lugares.map((y) => (y === x ? newItem : y)) : [...this.d.lugares, newItem];
     this._persist();
     return newItem.id;
@@ -108,7 +108,7 @@ export class Place {
 
   /** O que a pessoa escreveu no campo: os números do mapa ou o nome da cidade. */
   async procurar(text) {
-    const t = String(text || "").trim().slice(0, 300), p = ofText(t);
+    const t = String(text || "").trim().slice(0, TEXT), p = ofText(t);
     if (p) return [{ nome: `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`, ...p }];
     if (t.length < 2) throw new Refusal("Escreva a cidade ou os números do mapa.");
     await this._addresses();

@@ -2,6 +2,7 @@
 // nome e a validade, nunca o número; a foto fica nos Anexos (data/attached-files.js) e não sai da casa.
 import { brDate, daysUntil } from "./vaccine-rules.js";
 import { foldTrim } from "../shared/text.js";
+import { DAYS_BEFORE } from "./house-hours.js";
 
 export const KINDS = {
   habilitacao: { nome: "Habilitação", icone: "car" },
@@ -15,9 +16,8 @@ const OF_PET = ["passaporte", "seguro", "outro"];
 export const kindsOf = (pet) => (pet ? OF_PET : Object.keys(KINDS));
 /** Os que ganham um nome («Seguro do carro»); no Outro, ele é obrigatório. */
 export const withName = (t) => ["visto", "seguro", "outro"].includes(t);
-/** A tela pede para renovar com tantos dias; o celular avisa nestes. */
+/** A tela pede para renovar com tantos dias. */
 export const BEFORE = 30;
-export const MILESTONES = [90, 30, 0];
 export const MAX_DOCS = 30;
 export const KEY = "documento"; // a dos Anexos: «documento|<id>»
 const SLACK = 2; // o app desligado no dia do aviso: ele vale por mais dois (a marca de enviado dura 3 dias: store.js, prune)
@@ -69,14 +69,14 @@ export function pendingItems(people, today, before = BEFORE) {
     .sort((a, b) => a.docs[0].vence.localeCompare(b.docs[0].vence));
 }
 
-/** Os avisos do dia: [{quem, d, marco}], 90 e 30 dias antes e no dia. */
-export function noticesOf(people, today) {
+/** Os avisos do dia: [{quem, d, marco}]. milestones: quantos dias antes, do maior para o menor. */
+export function noticesOf(people, today, milestones = DAYS_BEFORE.documentos) {
   const out = [];
   for (const [who, p] of folks(people)) {
     for (const d of p.docs) {
       if (!d.vence) continue;
       const n = daysUntil(d.vence, today);
-      const milestone = MILESTONES.find((m) => n <= m && n >= m - SLACK);
+      const milestone = milestones.find((m) => n <= m && n >= m - SLACK);
       if (milestone !== undefined) out.push({ quem: who, d, marco: milestone });
     }
   }

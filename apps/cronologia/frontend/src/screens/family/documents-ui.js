@@ -6,6 +6,7 @@ import { withName, ofTrip, inOrder, MAX_DOCS, docName, newIdFor, pendingItems, d
 import { personColor } from "./calendar-owners.js";
 import { datePickField } from "../../components/date-picker.js";
 import { failedMsg } from "../../helpers/util.js";
+import { daysBeforeField, noticeHourField } from "../settings/house-hours-ui.js";
 import { icon } from "../../helpers/icon.js";
 
 const initial = (n) => (n || "?").trim().charAt(0).toUpperCase();
@@ -180,6 +181,7 @@ export const DocumentsMixin = (Base) =>
         <label class="switch"><input type="checkbox" switch role="switch" .checked=${o[id]} @change=${(e) => this._saveAppPrefs({ documentos: { ...o, [id]: e.target.checked } })} aria-label=${name} /><span class="track"></span></label>
       </div>`;
       return html`${key("on", "Documentos que vencem", "A validade da habilitação, do passaporte e do seguro de cada pessoa, em Mais › Família.")}
-        ${o.on ? html`<div class="sub-op"><div class="sub-box cleaner-op">${key("avisar", "Avisar dos documentos no celular", "90 e 30 dias antes de cada um vencer, e no dia.")}</div></div>` : nothing}`;
+        ${o.on ? html`<div class="sub-op"><div class="sub-box cleaner-op">${key("avisar", "Avisar dos documentos no celular", "Antes de cada um vencer.")}
+          ${o.avisar ? html`${daysBeforeField(this, "documentos", o.antes, (antes) => this._saveAppPrefs({ documentos: { ...o, antes } }))}${noticeHourField("documentos", o.hora, (hora) => this._saveAppPrefs({ documentos: { ...o, hora } }))}` : nothing}</div></div>` : nothing}`;
     }
   };

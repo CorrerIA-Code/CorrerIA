@@ -116,7 +116,7 @@ export async function connectGoogle({ porPagina: perPage = 1000 } = {}) {
     };
     if (!id && method === "GET") {
       const src = Number(q.get("pageToken") || 0), n = Math.min(100, g.porPagina, Number(q.get("maxResults") || 20));
-      const v = l.filter((t) => (q.get("showCompleted") === "false" ? t.status !== "completed" : true) && (q.get("showHidden") === "true" || !t.hidden) && (!q.has("completedMin") || (t.completed && t.completed >= q.get("completedMin"))));
+      const v = l.filter((t) => (q.get("showCompleted") === "false" ? t.status !== "completed" : true) && (q.get("showHidden") === "true" || !t.hidden) && (!q.has("completedMin") || (t.completed && t.completed >= q.get("completedMin"))) && (!q.has("completedMax") || (t.completed && t.completed < q.get("completedMax"))));
       return { items: v.slice(src, src + n), ...(src + n < v.length ? { nextPageToken: String(src + n) } : {}) };
     }
     const put = (t, previous) => {

@@ -87,7 +87,7 @@ async def main():
 
                 # ---- Avisos de remédio no celular: Avisar de novo se não tomar
                 av = a.locator("#avisos")
-                await av.locator(".pick", has_text="Outro").click(); await pg.wait_for_timeout(400)
+                await av.locator("[aria-label='Avisar de novo se não tomar'] .pick", has_text="Outro").click(); await pg.wait_for_timeout(400)
                 num = av.locator(".other-row .num-input")
                 check(await num.input_value() == "30", f"{w} px › Avisar de novo: o Outro abre com os 30 min que valiam")
                 await av.locator(".other-row .seg button", has_text="horas").click()
@@ -98,8 +98,17 @@ async def main():
                 await open_more(a, "Opções"); await pg.wait_for_timeout(500)
                 check((await av.locator(".pick.on").first.inner_text()).strip() == "Outro" and await num.input_value() == "2" and await av.locator(".other-row .seg button.on").inner_text() == "horas",
                       f"{w} px › recarregada, o Outro marcado, com as 2 horas")
-                await av.locator(".pick", has_text="30 min").click()
+                await av.locator("[aria-label='Avisar de novo se não tomar'] .pick", has_text="30 min").click()
                 await wait_for(lambda: app()["alerts"]["late"] == 30, f"{w} px › de volta aos 30 min")
+                # ---- o Adiar por, no mesmo cartão (1.285.0)
+                await av.locator("[aria-label='Adiar por'] .pick", has_text="Outro").click(); await pg.wait_for_timeout(400)
+                check(await num.input_value() == "15", f"{w} px › Adiar por: o Outro abre com os 15 min que valiam")
+                await av.locator(".other-row .seg button", has_text="horas").click()
+                await num.fill("2")
+                await wait_for(lambda: app()["alerts"].get("snooze") == 120, f"{w} px › Adiar por 2 horas, guardado (120 min)")
+                await row("#avisos", "Adiar por", 2)
+                await av.locator("[aria-label='Adiar por'] .pick", has_text="15 min").click()
+                await wait_for(lambda: "snooze" not in app()["alerts"], f"{w} px › de volta aos 15 min, o de início")
 
                 # ---- Evento: Repete
                 name = f"Encontro {w}"

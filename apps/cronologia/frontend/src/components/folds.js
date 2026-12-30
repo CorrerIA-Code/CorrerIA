@@ -8,6 +8,8 @@ import { foldKeyOf, fieldKeyOf } from "../core/labels.js";
 const LABEL_IC = [
   // O carro pelos quilômetros
   [/^Carro|^Novo carro$/, "car"], [/^Quilômetros|^Quantos quilômetros|^Quanto anda|^Leituras$|^[\d.]+\skm$/, "gauge"], [/^Dia da leitura$/, "calendar-days"], [/^Ligado ao Home Assistant$/, "house"],
+  // As horas da casa: o Adiar, o Quanto antes, as Partes do dia e a tomada que mede
+  [/^Adiar por$/, "hourglass"], [/^Quanto antes$/, "calendar-clock"], [/^Manhã$/, "sunrise"], [/^Tarde$/, "sun"], [/^Noite$/, "moon"], [/^Ligado a partir de$/, "zap"],
   // Os jogos do time
   [/^Mostrar os jogos na agenda$/, "calendar-check"], [/^Campeonato$/, "trophy"], [/^Time$/, "soccer-ball"],
   // Os Remédios da viagem

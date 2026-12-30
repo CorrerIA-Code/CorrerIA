@@ -77,7 +77,7 @@ class TestTablesCard(unittest.TestCase):
     def test_what_it_shows_and_update_now(self):
         self.home(I.movie(1, "Rio Lua"))
         shown = [[t["nome"], (f"Conferida em {'/'.join(reversed(t['conferida'].split('-')))}." if t["conferida"] else "O Google não publica este número.") + " Ver a fonte", t["fonte"]] for t in tables.LIMITS.for_screen()]
-        self.assertEqual([row[0] for row in shown], ["Entrada na Amazon, para o Kindle", "Entrada nas lojas de jogos", "Classificação indicativa", "Streamings do Brasil", "Limites do Google", "Limite da OMDb"])
+        self.assertEqual([row[0] for row in shown], ["Entrada na Amazon, para o Kindle", "Entrada nas lojas de jogos", "Classificação indicativa", "Streamings do Brasil", "Lojas dos jogos grátis", "Limites do Google", "Limite da OMDb"])
         for width, theme in ((390, "dark"), (320, "light"), (1280, "light")):
             with self.subTest(width=width):
                 pg = self.data(width, theme)

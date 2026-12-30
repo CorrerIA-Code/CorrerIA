@@ -80,6 +80,10 @@
         <div><h3 class="set-t"><label for="option-leaflets">Folhetos dos sites de encartes</label></h3><p class="sec-meta" id="flyerSites"></p><p class="hint" id="option-flyers-none" hidden></p></div>
         <input type="checkbox" class="switch" role="switch" id="option-leaflets">
       </div>
+      <div class="sub-op notice-op only-ai" id="leaflets-op" hidden><div class="sub-box">
+        <div class="group"><h3 id="lbl-option-flyer-pages">Páginas por folheto</h3><div class="deadline"><div class="picks" id="option-flyer-pages" role="group" aria-labelledby="lbl-option-flyer-pages"></div><div class="deadline-other" id="option-flyer-pages-other" hidden></div></div><p class="hint">Cada 8 páginas gastam um pedido à IA.</p></div>
+        <div class="group"><h3 id="lbl-option-flyers-each">Lojas com folheto novo por busca</h3><div class="deadline"><div class="picks" id="option-flyers-each" role="group" aria-labelledby="lbl-option-flyers-each"></div><div class="deadline-other" id="option-flyers-each-other" hidden></div></div></div>
+      </div></div>
       <div class="set-row">
         <div><h3 class="set-t"><label for="option-lists">Listas</label></h3><p class="sec-meta">Listas prontas, como Compra semanal e Compra mensal, no alto do Agora. O Roteiro escolhe quais entram.</p></div>
         <input type="checkbox" class="switch" role="switch" id="option-lists">
@@ -89,9 +93,12 @@
         <input type="checkbox" class="switch" role="switch" id="option-items">
       </div>
       <div class="set-row only-ai">
-        <div><h3 class="set-t"><label for="option-flyers">Ler o encarte das lojas sem preço</label></h3><p class="sec-meta">A IA lê o encarte do site das lojas sem preço, até 2 por busca.</p></div>
+        <div><h3 class="set-t"><label for="option-flyers">Ler o encarte das lojas sem preço</label></h3><p class="sec-meta">A IA lê o encarte do site das lojas sem preço.</p></div>
         <input type="checkbox" class="switch" role="switch" id="option-flyers">
       </div>
+      <div class="sub-op notice-op only-ai" id="flyers-op" hidden><div class="sub-box">
+        <div class="group"><h3 id="lbl-option-site-flyers">Encartes lidos por busca</h3><div class="deadline"><div class="picks" id="option-site-flyers" role="group" aria-labelledby="lbl-option-site-flyers"></div><div class="deadline-other" id="option-site-flyers-other" hidden></div></div><p class="hint">Cada encarte gasta um pedido à IA.</p></div>
+      </div></div>
     </section>
       <section class="panel settings fields" id="opLojasSec" aria-labelledby="h-oplojas">
       <div class="set-head"><h2 id="h-oplojas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon store}}</svg></span>Lojas</h2><p class="sec-meta">O EconomIA encontra as lojas perto de casa sozinho e avisa no celular o que é novo.</p></div>
@@ -136,7 +143,7 @@
         <div><h3 class="set-t"><label for="option-limit">Limite do mercado</label></h3><p class="ai-st" id="option-limit-st"></p></div>
         <input type="checkbox" class="switch" role="switch" id="option-limit">
       </div>
-      <div class="sub-op" id="option-limit-g" hidden><div class="sub-box"><div class="group"><h3 id="lbl-op-limit-cat">Categoria do GerencIA</h3>
+      <div class="sub-op notice-op" id="option-limit-g" hidden><div class="sub-box"><div class="group"><h3 id="lbl-op-limit-cat">Categoria do GerencIA</h3>
         <div class="picks" id="option-limit-cat" role="group" aria-labelledby="lbl-op-limit-cat"></div></div></div></div>
       <!-- O que da lista já existe no InventarIA -->
       <div class="set-row">

@@ -238,7 +238,7 @@ class Marketplace(Base):
         self.without_api("shopee-site")
         self.stores.route_list["/shopee"] = lambda p: {"errors": [{"extensions": {"code": 10030}}]}
         st = S.testa_marketplace(self.config(usar_ia=False), "shopee", "Shopee", {})
-        self.assertEqual(st["passos"][0], "✗ API de afiliados da Shopee: " + S.SHOPEE_ERRORS[10030])
+        self.assertEqual(st["passos"][0], "✗ API de afiliados da Shopee: " + S.store_error("shopee", 10030))
         self.stores.route_list["/shopee"] = lambda p: {"data": {"productOfferV2": {"nodes": [{"productName": "x"}]}}}
         st = S.testa_marketplace(self.config(), "shopee", "Shopee", {})
         self.assertEqual(st["passos"][0], "✗ A API de afiliados da Shopee não trouxe produtos no teste.")
@@ -259,7 +259,7 @@ class Marketplace(Base):
         self.assertEqual(st["passos"], ['✓ API de afiliados do AliExpress: "garrafa térmica", Garrafa Térmica Inox 1 L por R$ 39,90.'])
         self.stores.route_list["/aliexpress"] = lambda p: {"error_response": {"code": "ApiCallLimit"}}
         st = S.testa_marketplace(self.config(usar_ia=False), "aliexpress", "AliExpress", {})
-        self.assertEqual(st["passos"][0], "✗ API de afiliados do AliExpress: " + S.ALIEXPRESS_ERRORS["ApiCallLimit"])
+        self.assertEqual(st["passos"][0], "✗ API de afiliados do AliExpress: " + S.store_error("aliexpress", "ApiCallLimit"))
         self.stores.route_list["/aliexpress"] = lambda p: {"aliexpress_affiliate_product_query_response": {"resp_result": {"resp_code": 405}}}
         st = S.testa_marketplace(self.config(), "aliexpress", "AliExpress", {})
         self.assertEqual(st["passos"][0], "✗ A API de afiliados do AliExpress não trouxe produtos no teste.")

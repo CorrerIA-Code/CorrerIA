@@ -92,7 +92,7 @@ class TestService(Base):
             self.options(**{"free_games": False, "free_stores": [], **o})
             F.refresh()
             self.assertFalse(F.is_due(datetime(2026, 11, 24, 10), S.read()))
-        self.assertEqual((self.api.asked, F.state(S.read())), ([], {"itens": [], "erro": "", "outras": []}))
+        self.assertEqual((self.api.asked, F.state(S.read())), ([], {"itens": [], "erro": "", "lojas": [[k, name] for k, (name, _) in G.STORES.items()], "outras": []}))
 
     def test_every_six_hours_and_after_an_error(self):
         self.on("steam", "gog")

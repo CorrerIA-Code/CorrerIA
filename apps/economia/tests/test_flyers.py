@@ -6,7 +6,7 @@ import struct
 from datetime import datetime, timedelta, timezone
 from unittest import mock
 
-from support import Scenario, category
+from support import Scenario, category, read_screen
 
 JPG = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00" + b"\0" * 9 + b"\xff\xc0\x00\x11\x08\x09\x60\x03\x20" + b"\0" * 40  # 800 × 2400
 
@@ -249,6 +249,82 @@ class ReadFlyers(Base):
         S.search_flyers(cfg, [store], only_stored=True)
         self.assertNotIn("kimbino:1234567", S.read_json(S.FLYERS)["itens"])
 
+    def long_flyer(self, pages):
+        """Um folheto do Kimbino com muitas páginas, cada uma com uma oferta; devolve as páginas que a IA recebeu em cada pedido."""
+        b, asked, fid = self.stores.base, [], 1234567
+        self.kimbino("solaris", [(fid, -3, 4)])
+        self.stores.pages[f"/kimbino/solaris/ofertas-{fid}/"] = (200, "<html><body>" + "".join(f'<img src="{b}/kimbicdn.com/0x0/data/{fid}/9/{n}.jpg">' for n in range(1, pages + 1)) + "</body></html>", "text/html")
+        for n in range(1, pages + 1):
+            self.stores.pages[f"/kimbicdn.com/0x0/data/{fid}/9/{n}.jpg"] = (200, JPG, "image/jpeg")
+
+        def read(body):
+            asked.append(len(body["attachments"]))
+            return {"validade": None, "ofertas": [{"produto": f"Produto Lume {len(asked)}", "preco": 10 + len(asked)}], "lista": []}
+        self.ha.ai_answers(("Ler os encartes", "Supermercado Solaris", "Extraia as ofertas"), read)
+        return asked
+
+    def test_as_paginas_de_um_folheto_grande(self):
+        """As primeiras 12, como sempre; com o limite maior, a IA lê só as que faltavam, e a loja diz quantas foram lidas."""
+        S, asked = self.S, self.long_flyer(30)
+        shop = [{"nome": "Supermercado Solaris", "categoria": "mercados"}]
+        cfg = self.config(lista=[{"produto": "Café"}])
+        res, _st = S.search_flyers(cfg, shop)
+        self.assertEqual((asked, res[0][0]["lojas"][0]["folheto_lidas"]), ([8, 4], [12, 30]))
+        res, _st = S.search_flyers(cfg, shop)
+        self.assertEqual((asked, res[0][0]["lojas"][0]["folheto_lidas"]), ([8, 4], [12, 30]), "o que já foi lido não é lido de novo")
+        cfg = self.config(lista=[{"produto": "Café"}], opcoes={"folheto_paginas": 0})
+        res, _st = S.search_flyers(cfg, shop)
+        self.assertEqual((asked, "folheto_lidas" in res[0][0]["lojas"][0], len(res[0][0]["ofertas"])), ([8, 4, 8, 8, 2], False, 5), "Sem limite: só as 18 que faltavam, e as ofertas de todas")
+        self.assertEqual((S.read_json(S.FLYERS)["itens"]["kimbino:1234567"]["paginas"], S.read_json(S.FLYERS)["itens"]["kimbino:1234567"]["total"]), (30, 30))
+
+    def test_a_leitura_que_para_no_meio_continua_de_onde_parou(self):
+        S, asked = self.S, self.long_flyer(20)
+        shop = [{"nome": "Supermercado Solaris", "categoria": "mercados"}]
+        cfg = self.config(lista=[{"produto": "Café"}], opcoes={"folheto_paginas": 20})
+        real, n = S.read_pages, []
+
+        def fails(*a):
+            n.append(1)
+            if len(n) == 2:
+                raise S.SearchError("A IA não respondeu.")
+            return real(*a)
+        with mock.patch.object(S, "read_pages", fails):
+            res, st = S.search_flyers(cfg, shop)
+        self.assertEqual((asked, st["supermercado solaris"]["erro"], res[0][0]["lojas"][0]["folheto_lidas"]), ([8], "A IA não respondeu.", [8, 20]), "a parte lida vale, e a tela diz")
+        S.search_flyers(cfg, shop)
+        self.assertEqual(asked, [8, 8, 4])
+
+    def test_quantas_lojas_e_encartes_por_busca(self):
+        S = self.S
+        self.assertEqual([S.read_limit(k, {}) for k in S.READ_LIMITS], [12, 3, 2], "o de sempre, para quem não mexer")
+        for wrong in (None, "5", True, -1, 201, 1.5):
+            self.assertEqual(S.read_limit("folhetos_busca", {"opcoes": {"folhetos_busca": wrong}}), 3)
+        self.assertEqual((S.at_most("folhetos_busca", {"opcoes": {"folhetos_busca": 0}}), S.at_most("folhetos_busca", {"opcoes": {"folhetos_busca": 7}})), (float("inf"), 7))
+        names = ["Solaris", "Lunaris", "Estelar", "Cometa", "Galaxia"]
+        for i, name in enumerate(names):
+            self.kimbino(name.lower(), [(1234560 + i, -3, 4)])
+        self.ha.ai_answers(("Ler os encartes", "Extraia as ofertas"), {"ofertas": [{"produto": "Café Lume 500 g", "preco": 9.9}], "lista": []})
+        shops = [{"nome": name, "categoria": "mercados"} for name in names]
+        _res, st = S.search_flyers(self.config(lista=[{"produto": "Café"}]), shops)
+        self.assertEqual(sum(x["lidos"] for x in st.values()), 3, st)
+        _res, st = S.search_flyers(self.config(lista=[{"produto": "Café"}], opcoes={"folhetos_busca": 0}), shops)
+        self.assertEqual(sum(x["lidos"] for x in st.values()), 2, "Sem limite: as outras duas")
+
+    def test_a_ferramenta_e_a_tela_dizem_o_mesmo(self):
+        S = self.S
+        cfg = self.config(lista=[])
+        self.assertIn('"paginas_por_folheto": 12, "folhetos_por_busca": 3, "encartes_por_busca": 2', S._tool_options({}, cfg, {}))
+        said, _again = S._tool_change_options({"paginas_por_folheto": 0, "folhetos_por_busca": 6, "encartes_por_busca": 2}, cfg, {})
+        self.assertIn("paginas por folheto: sem limite; folhetos por busca: 6; encartes por busca: 2", said)
+        self.assertEqual(cfg["opcoes"], {"folheto_paginas": 0, "folhetos_busca": 6})
+        self.assertIn('"paginas_por_folheto": "sem limite"', S._tool_options({}, cfg, {}))
+        for wrong in (-1, 999, "todas", True):
+            with self.assertRaisesRegex(S.ToolError, "ou 0 para sem limite"):
+                S._tool_change_options({"paginas_por_folheto": wrong}, cfg, {})
+        page = read_screen()
+        self.assertIn(f"Cada {S.PAGES_A_REQUEST} páginas gastam um pedido à IA.", page)
+        self.assertIn("READ_LIMITS = {" + ", ".join(f"{k}:{v}" for k, v in S.READ_LIMITS.items()) + "}", page)
+
     def test_two_weeks_without_a_flyer(self):
         S = self.S
         cfg = self.config(lista=[{"produto": "Café"}])
@@ -261,8 +337,8 @@ class ReadFlyers(Base):
         S.write_json(S.FLYERS, {**cache, S.ARRIVED: day(-13)})
         self.assertEqual(S.none_since(cfg), "")
         S.write_json(S.FLYERS, {**cache, S.ARRIVED: day(-15)})
-        self.assertEqual(S.none_since(cfg), day(-15)[:10])
-        self.assertIn(f'"nenhum_folheto_desde": "{day(-15)[:10]}"', S._tool_options({}, cfg, {}), "a IA também diz")
+        self.assertEqual(S.none_since(cfg), S.dates.day_of(day(-15)))
+        self.assertIn(f'"nenhum_folheto_desde": "{S.dates.day_of(day(-15))}"', S._tool_options({}, cfg, {}), "a IA também diz")
         for other in ({"usar_ia": False}, {"opcoes": {"folhetos": False}}, {"lojas": {"ignorar": ["merc-solaris"]}}):
             with self.subTest(other):
                 self.assertEqual(S.none_since({**cfg, **other}), "", "ninguém procura")
@@ -431,7 +507,7 @@ class Edges(Base):
     def test_paginas_que_nao_baixam(self):
         S = self.S
         with self.assertRaisesRegex(S.SearchError, "não consegui baixar as páginas do folheto"):
-            S.read_one_flyer({"nome": "Zeta"}, {"ate": None}, [self.stores.base + "/nada.jpg"], self.config())
+            S.read_pages({"nome": "Zeta"}, {"ate": None}, [self.stores.base + "/nada.jpg"], self.config())
 
     def test_folheto_sem_paginas_e_erro_inesperado(self):
         S, lj = self.S, self.stores

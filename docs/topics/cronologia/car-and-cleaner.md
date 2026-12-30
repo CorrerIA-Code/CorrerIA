@@ -33,7 +33,7 @@ Na véspera e no dia em que a diarista vem, um cartão no **Agora** traz a mensa
 O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manutenção vencida) e o que falta comprar.
 
 - **Mandar no WhatsApp** abre a conversa com o texto escrito. O CronologIA não manda nada sozinho.
-- **Avisar na véspera** manda um aviso às 18h, com o mesmo botão, para o celular de quem tem o compromisso na agenda.
+- **Avisar na véspera** manda um aviso, com o mesmo botão, para o celular de quem tem o compromisso na agenda. Escolha a hora em **Horário**.
 - **Pôr o pagamento no GerencIA** cria a conta com o **Valor do dia**, no dia da visita. Precisa da integração com o GerencIA.
 - **O que falta comprar** vem do EconomIA. Ligue lá os **Remédios e limpeza do CronologIA**, nas Opções, em Reposição.
 

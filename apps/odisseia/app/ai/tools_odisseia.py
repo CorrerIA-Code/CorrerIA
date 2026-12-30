@@ -512,6 +512,11 @@ def services_text(ts, a, home=()):
     return "\n".join(out)
 
 
+def _some(rows, most=12):
+    """As primeiras linhas de uma lista e quantas ficaram de fora."""
+    return rows if len(rows) <= most else [*rows[:most], f"- e mais {len(rows) - most}"]
+
+
 def summary(d, people_list, today=None):
     today = today or date.today()
     ts = d["titulos"]
@@ -526,25 +531,25 @@ def summary(d, people_list, today=None):
     seeing = [t for t in ts if R.in_progress(t)]
     if seeing:
         out.append("Séries em andamento:")
-        out += ["- " + row(t, people_list, d) for t in seeing[:12]]
+        out += _some(["- " + row(t, people_list, d) for t in seeing])
     is_reading = [t for t in ts if R.is_reading(t)]
     if is_reading:
         out.append("Livros que a casa está lendo:")
-        out += ["- " + row(t, people_list, d) for t in is_reading[:12]]
+        out += _some(["- " + row(t, people_list, d) for t in is_reading])
     until = (today + timedelta(days=14)).isoformat()
     nxt = [R.episode_of(t, today.isoformat()) | {"serie": t["nome"]} for _, t in R.they_leave(d, today.isoformat(), until, ("serie",))]
     if nxt:
         out.append("Episódios que saem nos próximos 14 dias:")
-        out += [f"- {R.br_date(p['data'])}: {p['serie']} {R.ep_txt(p['temp'], p['ep'])}" for p in nxt[:12]]
+        out += _some([f"- {R.br_date(p['data'])}: {p['serie']} {R.ep_txt(p['temp'], p['ep'])}" for p in nxt])
     # Os jogos em Quero jogar que saem nos próximos 30 dias (a etapa Vão sair das rondas do CorrerIA)
     until_j = (today + timedelta(days=30)).isoformat()
     movies, games = ([t for _, t in R.they_leave(d, today.isoformat(), until_j, (k,))] for k in ("filme", "jogo"))
     if movies:
         out.append("Filmes que estreiam nos próximos 30 dias:")
-        out += [f"- {R.br_date(t['data'])}: {t['nome']}" for t in movies[:12]]
+        out += _some([f"- {R.br_date(t['data'])}: {t['nome']}" for t in movies])
     if games:
         out.append("Jogos que saem nos próximos 30 dias:")
-        out += [f"- {R.br_date(t['data'])}: {t['nome']}" + (f" ({', '.join(t['plataformas'][:3])})" if t.get("plataformas") else "") for t in games[:12]]
+        out += _some([f"- {R.br_date(t['data'])}: {t['nome']}" + (f" ({', '.join(t['plataformas'][:3])})" if t.get("plataformas") else "") for t in games])
     cats = [f"{R.PLURALS[k]}: {', '.join(c['nome'] for c in d['categorias'][k])}" for k in R.KINDS if d.get("categorias", {}).get(k)]
     if d.get("ajustes", {}).get("cat_unicas") is True and cats:  # uma lista só, de todos os tipos
         cats = ["de todos os tipos: " + cats[0].split(": ", 1)[1]]

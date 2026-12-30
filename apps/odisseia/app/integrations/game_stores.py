@@ -305,7 +305,7 @@ EPIC_LIBRARY = "https://library-service.live.use1a.on.epicgames.com/library/api/
 EPIC_CAT = "https://catalog-public-service-prod06.ol.epicgames.com/catalog/api/shared/namespace"
 EPIC_CODE_RE = re.compile(r'"authorizationCode"\s*:\s*"([0-9a-fA-F]{32})"')
 TITLES_PER_TIME = 60   # os nomes novos por volta (os outros na próxima)
-PAGES_MAX = 40       # as páginas da biblioteca da Epic (100 por página)
+PAGES_STOP = 500     # só contra uma loja que devolvesse a mesma página para sempre: na Epic, 50 mil jogos
 
 
 def epic_sign_in():
@@ -360,7 +360,7 @@ def epic_sync(session_, cache):
 
 def _epic_read(s, cache):
     items, cursor = [], None
-    for _ in range(PAGES_MAX):
+    for _ in range(PAGES_STOP):
         q = {"includeMetadata": "true", **({"cursor": cursor} if cursor else {})}
         r = dic(ask_for("epic", "GET", f"{EPIC_LIBRARY}/items?" + urllib.parse.urlencode(q), _bearer(s)), "epic")
         recs = r.get("records")
@@ -394,7 +394,7 @@ def _epic_read(s, cache):
         if names.get(cid) and cid not in seen_items:
             seen_items.add(cid)
             games.append(game(f"epic:{cid}", names[cid], hour_list.get(str(x.get("appName") or "")), ""))
-    return games, [], s, {"titulos": names}
+    return games, [], s, {"titulos": names, "faltam": len({str(x["catalogItemId"]) for x in items} - set(names))}
 
 
 # ---------------------------------------------------------------- a GOG: entrar no site da GOG e colar o endereço final
@@ -473,7 +473,7 @@ def _gog_read(s, cache):
             h = {}  # o jogo que nunca foi aberto pelo Galaxy não tem as sessões
         hour_list[i] = {"min": _int(h.get("time_sum")), "ult": iso_day(h.get("last_session_date")), "em": today}
     games = [game(f"gog:{i}", names[i], (hour_list.get(i) or {}).get("min"), (hour_list.get(i) or {}).get("ult") or "") for i in ids if names.get(i)]
-    return games, [], s, {"titulos": names, "horas": {i: v for i, v in hour_list.items() if i in names}}
+    return games, [], s, {"titulos": names, "horas": {i: v for i, v in hour_list.items() if i in names}, "faltam": len(set(ids) - set(names))}
 
 
 # ---------------------------------------------------------------- o Xbox: entrar na conta da Microsoft e colar o endereço final
@@ -481,8 +481,6 @@ def _gog_read(s, cache):
 # entra com o cliente público que o Playnite usa para o Xbox (só leitura do perfil); só a sessão da pessoa fica guardada
 XBOX_SCOPE = "Xboxlive.signin Xboxlive.offline_access"
 XBOX_RETURN = "https://login.live.com/oauth20_desktop.srf"
-XBOX_TITLES_MAX = 1000  # os jogos do histórico (o titlehub dá até esse tanto de uma vez)
-XBOX_HOURS_PER_TIME = 100  # os minutos de até 100 jogos por volta (os jogados por último)
 
 
 def xbox_sign_in():
@@ -550,13 +548,17 @@ def _xbox_read(s, cache, access):
     uhs, xsts, xid, gtg = xbox_xsts(access)
     s = dict(s, conta_id=xid, conta=gtg or s.get("conta") or "Xbox")
     auth = {"Authorization": f"XBL3.0 x={uhs};{xsts}", "x-xbl-contract-version": "2", "Accept-Language": "pt-BR"}
-    r = dic(ask_for("xbox", "GET", f"https://titlehub.xboxlive.com/users/xuid({xid})/titles/titlehistory/decoration/achievement?maxItems={XBOX_TITLES_MAX}", auth), "xbox")
+    most, of_hours = tables.limit("xbox", "jogos_por_pedido"), tables.limit("xbox", "horas_por_pedido")
+    r = dic(ask_for("xbox", "GET", f"https://titlehub.xboxlive.com/users/xuid({xid})/titles/titlehistory/decoration/achievement?maxItems={most}", auth), "xbox")
     if not isinstance(r.get("titles"), list):
         raise changed("xbox")
     ts = [x for x in r["titles"] if isinstance(x, dict) and x.get("titleId") and x.get("name") and x.get("type", "Game") == "Game"]
     ts.sort(key=lambda x: str((x.get("titleHistory") or {}).get("lastTimePlayed") or ""), reverse=True)
     minutes_count = dict(cache.get("min") or {})
-    ids = [str(x["titleId"]) for x in ts[:XBOX_HOURS_PER_TIME]]
+    # as horas de quem foi jogado depois da última leitura, e de quem nunca foi lido; os outros ficam com as de antes
+    last_of, asked = {str(x["titleId"]): str((x.get("titleHistory") or {}).get("lastTimePlayed") or "") for x in ts}, dict(cache.get("lidos") or {})
+    waiting = [i for i in last_of if asked.get(i) != last_of[i]]
+    ids = waiting[:of_hours]
     if ids:
         try:
             st = dic(ask_for("xbox", "POST", "https://userstats.xboxlive.com/batch", auth,
@@ -566,8 +568,9 @@ def _xbox_read(s, cache, access):
                 for v in vs if isinstance(vs, list) else []:
                     if isinstance(v, dict) and str(v.get("titleid")) in ids and _int(v.get("value")) is not None:
                         minutes_count[str(v["titleid"])] = _int(v["value"])
+            asked.update({i: last_of[i] for i in ids})
         except StoreError as e:
-            if e.kind != "mudou":  # os minutos que o Xbox não deu ficam sem (o resto vale)
+            if e.kind != "mudou":  # os minutos que o Xbox não deu ficam sem, e a próxima leitura pede de novo (o resto vale)
                 raise
     games, ids_j = [], {str(x["titleId"]) for x in ts}
     for x in ts:
@@ -575,13 +578,12 @@ def _xbox_read(s, cache, access):
         done_list, total = _int(a.get("currentAchievements")), _int(a.get("totalAchievements"))
         games.append(game(f"xbox:{x['titleId']}", x["name"], minutes_count.get(str(x["titleId"])),
                           iso_day((x.get("titleHistory") or {}).get("lastTimePlayed")), [done_list, total] if total else None))
-    return games, [], s, {"min": {k: v for k, v in minutes_count.items() if k in ids_j}}
+    return games, [], s, {"min": {k: v for k, v in minutes_count.items() if k in ids_j}, "lidos": {k: asked[k] for k in ids_j & set(asked)}, "faltam": len(waiting) - len(ids), "so": most if len(r["titles"]) >= most else 0}
 
 
 # ---------------------------------------------------------------- a Amazon Games: entrar na Amazon e colar o endereço final
 
 AMAZON_NOME = "AGSLauncher for Windows"  # entra como o Amazon Games para Windows, o mesmo do nile
-AMAZON_PAGES = 40
 
 
 def _b64url(b):
@@ -642,7 +644,7 @@ def amazon_sync(session_, cache):
            "x-amzn-token": str(r["access_token"]), "User-Agent": f"com.amazon.agslauncher.win/{codes['programa']}", "Content-Encoding": "amz-1.0"}
     hw = hashlib.sha256(session_["serial"].encode()).hexdigest().upper()
     names, nxt = {}, None
-    for _ in range(AMAZON_PAGES):
+    for _ in range(PAGES_STOP):
         e = dic(ask_for("amazon", "POST", "https://gaming.amazon.com/api/distribution/entitlements", hdr,
                       {"Operation": "GetEntitlements", "clientId": "Sonic", "syncPoint": None, "nextToken": nxt, "maxResults": 50,
                        "productIdFilter": None, "keyId": codes["chave"], "hardwareHash": hw}), "amazon")
@@ -719,7 +721,7 @@ def ea_sync(session_, cache):
     if str(session_.get("vale_ate") or "") < datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"):
         raise StoreError("O acesso da EA vale poucas horas. Para ler de novo, toque em Pegar o acesso da EA. Os jogos lidos ficam.", "sessao")
     by, nxt = {}, None
-    for _ in range(PAGES_MAX):
+    for _ in range(PAGES_STOP):
         o = _ea(session_["acesso"], EA_GAMES, {"n": nxt}).get("ownedGameProducts")
         if not isinstance(o, dict) or not isinstance(o.get("items"), list):
             raise changed("ea")
@@ -880,7 +882,6 @@ PSN_SCOPE = "psn:mobile.v2.core psn:clientapp"
 PSN_NPSSO_RE = re.compile(r'npsso"?\s*:?\s*"?([A-Za-z0-9_-]{64})(?![A-Za-z0-9_-])')
 PSN_TIME_RE = re.compile(r"^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:[\d.]+S)?)?$")
 PSN_NAME_END_RE = re.compile(r"[\s\-–(]*\bPS[45]\b(?:\s*(?:&|e|and|/|\|)\s*PS[45]\b)?\s*\)?$|\s+(?:Trophies|Trophy Set|Troféus)$", re.I)
-PSN_PAGES = 60          # cada lista: até 6.000 jogos jogados ou troféus, e 1.440 comprados
 PSN_TROPHIES_PER_TIME = 60  # de quais jogos descobrir o conjunto de troféus por volta (5 por pedido)
 
 
@@ -942,7 +943,7 @@ def psn_sync(session_, cache):
 
 def _psn_pages(access, route, field):
     together_list = []
-    for _ in range(PSN_PAGES):
+    for _ in range(PAGES_STOP):
         r = dic(_psn_request(access, f"{PSN_API}/{route}limit=100&offset={len(together_list)}"), "psn")
         if not isinstance(r.get(field), list):
             raise changed("psn")
@@ -955,7 +956,7 @@ def _psn_pages(access, route, field):
 def _psn_bought(access):
     """[[o conceito, o título, o nome]] do que a conta comprou ou resgatou (PS4 e PS5), pela página da biblioteca do site."""
     together_list, start = [], 0
-    for _ in range(PSN_PAGES):
+    for _ in range(PAGES_STOP):
         q = urllib.parse.urlencode({
             "operationName": "getPurchasedGameList",
             "variables": json.dumps({"isActive": True, "platform": ["ps4", "ps5"], "size": 24, "start": start, "sortBy": "ACTIVE_DATE", "sortDirection": "desc"}, separators=(",", ":")),

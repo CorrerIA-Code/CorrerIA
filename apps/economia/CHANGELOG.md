@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.196.0
+
+- **Folhetos**: você escolhe quantas **Páginas por folheto** a IA lê, em quantas **Lojas com folheto novo por busca**, e quantos **Encartes lidos por busca**, até **Sem limite**. Fica em Mais › Configurações › Opções. Se aumentar as páginas, a IA lê só as que faltavam. Em **Mais › Lojas**, um folheto lido pela metade diz quantas páginas foram lidas. Antes, da página 13 em diante ninguém lia, e nada avisava.
+- **Folheto que a IA não terminou de ler**: as páginas lidas valem, e a busca seguinte continua de onde parou.
+- **Temu e Shein** aparecem nas **Compras online**, para quem marcar, com o botão que procura o produto na loja.
+- **Shopee e AliExpress**: o que fazer em cada erro vem da tabela **Códigos de erro das lojas**, e chega sem atualizar o módulo.
+- **Google e Brave**: quantas lojas cabem em cada pedido e quanto esperar entre uma busca e outra também vêm de tabela. Os km e o tempo de carro de muitas lojas vêm num pedido só. Achar os sites das lojas pelo Brave ficou mais rápido.
+
 ## 1.195.15
 
 - **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.

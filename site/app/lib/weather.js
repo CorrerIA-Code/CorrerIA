@@ -3,6 +3,7 @@
 //   {agora: {cond, temp, sensacao, umidade, vento}, horas: [{datetime, condition, temperature, …}], dias: [{datetime, condition, temperature, templow, …}]}
 import { apiVersion } from "./api-versions.js";
 import { refusal } from "./calendar.js";
+import { fromWeatherApi } from "./outside-lists.js";
 
 const HOUR = 3600;
 export const SOURCES = {
@@ -113,21 +114,6 @@ async function openWeather({ base, lat, lon, chave: key, pedir: askFor }) {
       precipitation_probability: d.pop, precipitation: single(d.chuva),
     })),
   };
-}
-
-const [SNOW, SNOW_AND_RAIN, STORM] = [[1066, 1114, 1117, 1210, 1213, 1216, 1219, 1222, 1225, 1255, 1258, 1279, 1282], [1069, 1072, 1168, 1171, 1198, 1201, 1204, 1207, 1249, 1252], [1192, 1195, 1243, 1246]];
-/** O código do WeatherAPI.com. https://www.weatherapi.com/docs/weather_conditions.json */
-export function fromWeatherApi(c) {
-  if (c === 1000) return "sunny";
-  if (c === 1003) return "partlycloudy";
-  if (c === 1006 || c === 1009) return "cloudy";
-  if (c < 1063 || c === 1135 || c === 1147) return "fog";
-  if (c === 1087) return "lightning";
-  if (c === 1273 || c === 1276) return "lightning-rainy";
-  if ([1237, 1261, 1264].includes(c)) return "hail";
-  if (SNOW.includes(c)) return "snowy";
-  if (SNOW_AND_RAIN.includes(c)) return "snowy-rainy";
-  return STORM.includes(c) ? "pouring" : "rainy";
 }
 
 /** De hora em hora. Pede o máximo, e o plano da pessoa manda os dias que tem. */

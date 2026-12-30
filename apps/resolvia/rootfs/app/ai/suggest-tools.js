@@ -108,7 +108,7 @@ export const SuggestTools = (Base) => class extends Base {
       pend.flatMap(({ sent, since }, place) => (sent.prazo != null ? [] : { ...sent, list, place, ...startScore({ age: sent.dias, since, place, count: pend.length, points: sent.pontos, repeats: !!sent.repete }) })),
     );
     if (!rows.length) return "Nenhuma tarefa sem prazo pendente nas listas ativas.";
-    return ["Comece por aqui:", ...pickStart(strongestFirst(rows)).map((r) => `- ${r.texto} (${r.lista}; id ${r.key.replace("|", ":")}): ${r.why}`)].join("\n");
+    return ["Comece por aqui:", ...pickStart(strongestFirst(rows)).map((r) => `- ${r.texto} (${r.lista}; id ${r.key.replaceAll("|", ":")}): ${r.why}`)].join("\n");
   }
 
   /** As pendentes das listas ativas: {list: o id, since: a data diz desde quando, sent: o que vai para a IA}. */

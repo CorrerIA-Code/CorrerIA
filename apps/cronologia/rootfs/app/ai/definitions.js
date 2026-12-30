@@ -18,6 +18,8 @@ import { MANUAL } from "./manual.js";
 import { notesOfModels } from "./event-details.js";
 import { FOOTBALL_TOOL, QUOTAS_TOOL } from "./outside-tools.js";
 import { IDS as ALLERGY_IDS } from "../services/allergies.js";
+import { HOUR_FIELDS } from "./hour-options.js";
+import { SNOOZE } from "../services/house-hours.js";
 
 export const MAX_DAYS = 400; // a busca da agenda: até 400 dias
 export const MAX_LIST = 500;
@@ -284,7 +286,7 @@ export const TOOLS = [
     entrada: obj({
       periodo: { type: "string", enum: ["este", "proximo"] },
       premio: { type: "string", description: "O prêmio de quem vencer (ex.: escolher o filme de sábado)." },
-      por_pessoa: { type: "array", maxItems: 10, items: obj({ pessoa: { type: "string" }, premio: { type: "string" } }, ["pessoa", "premio"]) },
+      por_pessoa: { type: "array", items: obj({ pessoa: { type: "string" }, premio: { type: "string" } }, ["pessoa", "premio"]) },
       tirar: { type: "boolean" },
     }),
   },
@@ -410,18 +412,20 @@ export const TOOLS = [
       dia_da_diarista: { type: "boolean", description: "Na véspera do compromisso da diarista, a mensagem para o WhatsApp já sai pronta: por onde começar e o que falta comprar." },
       diarista_nome: { type: "string", description: `O nome que o compromisso dela tem na agenda. De início, ${WORD}.` },
       diarista_whatsapp: { type: "string", description: "O telefone com o DDD; vazio tira." },
-      diarista_avisar: { type: "boolean", description: "Avisa no celular às 18h da véspera." },
+      diarista_avisar: { type: "boolean", description: "Avisa no celular na véspera." },
+      diarista_hora: { type: "string", description: "A que horas o aviso da diarista sai na véspera, HH:MM." },
       diarista_valor: { type: "number", description: "O valor do dia, em reais: no dia, entra em Contas a pagar no GerencIA. 0 desliga." },
       diarista_dia_da_guia: { type: "integer", description: `O dia do mês em que a guia do eSocial vence, de 1 a ${DIA_MAX}; 0 volta ao da lei.` },
       diarista_guia_paga: { type: "boolean", description: "A guia do eSocial que aparece no Agora foi paga." },
       // Opções › Família
       vacinas: { type: "boolean", description: "A lista de vacinas de cada pessoa e pet, em Mais › Família, com as que faltam no Agora." },
-      vacinas_avisar: { type: "boolean", description: "Avisa no celular uma semana antes de cada dose." },
+      vacinas_avisar: { type: "boolean", description: "Avisa no celular antes de cada dose." },
       medidas: { type: "boolean", description: "Peso, pressão e febre: anotar a medida de cada pessoa e pet, com o gráfico." },
       medidas_do_celular: { type: "boolean", description: "O peso, a pressão e a temperatura entram sozinhos, dos sensores escolhidos (sensor_de_saude): o celular, a balança." },
       sensor_de_saude: SENSOR_FIELD,
       documentos: { type: "boolean", description: "Documentos que vencem: a habilitação, o passaporte e o seguro de cada pessoa e pet, com a validade." },
-      documentos_avisar: { type: "boolean", description: "Avisa no celular 90 e 30 dias antes de cada documento vencer, e no dia." },
+      documentos_avisar: { type: "boolean", description: "Avisa no celular antes de cada documento vencer." },
+      ...HOUR_FIELDS,
     }),
   },
   {
@@ -432,7 +436,7 @@ export const TOOLS = [
       "Os ajustes de Mais › Recompensas (só o que for mandado): ligar o placar, quem participa (a lista inteira), o período (semana, quinzena, mes ou outro, a cada N dias, semanas, meses ou anos), avisar o resultado no celular, pontuar à mão, o lembrete do placar (o horário HH:MM, ou nao; e quem recebe) e a mesada pelos pontos (um valor fixo e quanto vale cada ponto, por pessoa). Mudar quem participa ou o período recomeça a contagem do período de agora.",
     entrada: obj({
       ligado: { type: "boolean" },
-      participantes: { type: "array", items: { type: "string" }, maxItems: 10 },
+      participantes: { type: "array", items: { type: "string" } },
       periodo: { type: "string", enum: ["semana", "quinzena", "mes", "outro"], description: "outro: a cada N dias, semanas, meses ou anos (mande cada e unidade)." },
       cada: { type: "integer", minimum: 1, maximum: 365, description: "periodo outro: de quantos em quantos dias (ou a unidade) o placar fecha." },
       unidade: { type: "string", enum: ["dias", "semanas", "meses", "anos"], description: "A unidade de cada. Padrão: dias." },
@@ -441,7 +445,7 @@ export const TOOLS = [
       lembrete: { type: "string", description: "HH:MM, ou nao." },
       lembrete_para: { type: "array", items: { type: "string" }, description: "Quem recebe o lembrete; vazia: todos os que participam." },
       mesada: { type: "boolean", description: "Mesada pelos pontos: quando o placar fecha, o valor de cada pessoa vai para o cofrinho dela no GerencIA." },
-      valores: { type: "array", maxItems: 10, description: "Os valores da mesada, só de quem mudar.", items: obj({ pessoa: { type: "string" }, por_periodo: { type: "number", minimum: 0, description: "O valor fixo, em reais, cada vez que o placar fecha." }, por_ponto: { type: "number", minimum: 0, description: "Quanto vale cada ponto, em reais." } }, ["pessoa"]) },
+      valores: { type: "array", description: "Os valores da mesada, só de quem mudar.", items: obj({ pessoa: { type: "string" }, por_periodo: { type: "number", minimum: 0, description: "O valor fixo, em reais, cada vez que o placar fecha." }, por_ponto: { type: "number", minimum: 0, description: "Quanto vale cada ponto, em reais." } }, ["pessoa"]) },
     }),
   },
   {
@@ -449,7 +453,7 @@ export const TOOLS = [
     titulo: "Avisos dos remédios",
     grava: true,
     descricao: "Configurações › Opções › Avisos de remédio e Avisos da agenda no celular (só o que for mandado): avisar os remédios no celular, depois de quantos minutos de atraso avisar quem cuida (de 0 a 720; 0 não avisa) e quem cuida (a lista inteira das pessoas).",
-    entrada: obj({ remedios: { type: "boolean" }, atraso_minutos: { type: "integer", minimum: 0, maximum: LATE_MAX }, quem_cuida: { type: "array", items: { type: "string" }, maxItems: 10 }, agenda: { type: "boolean", description: "O Avisar quando outra pessoa mudar: cada pessoa recebe no celular o que os outros adicionam, mudam ou apagam no calendário dela." }, chuva: { type: "boolean", description: "Às 18h, a chuva prevista para os compromissos de amanhã." }, tempestade: { type: "string", description: "Os avisos de Perigo e Grande Perigo do INMET: a região (Norte Goiano, Vale do Paraíba Paulista…), ou nao." }, defesa_civil: { type: "string", description: "Os alertas altos e extremos da Defesa Civil: a cidade, dentro da região escolhida em tempestade, ou nao." } }),
+    entrada: obj({ remedios: { type: "boolean" }, atraso_minutos: { type: "integer", minimum: 0, maximum: LATE_MAX }, adiar_minutos: { type: "integer", minimum: SNOOZE.min, maximum: SNOOZE.max, description: "O botão Adiar do aviso do remédio: em quantos minutos ele avisa de novo." }, quem_cuida: { type: "array", items: { type: "string" } }, agenda: { type: "boolean", description: "O Avisar quando outra pessoa mudar: cada pessoa recebe no celular o que os outros adicionam, mudam ou apagam no calendário dela." }, chuva: { type: "boolean", description: "Na véspera, a chuva prevista para os compromissos de amanhã." }, chuva_hora: { type: "string", description: "A que horas o aviso da chuva sai, HH:MM." }, tempestade: { type: "string", description: "Os avisos de Perigo e Grande Perigo do INMET: a região (Norte Goiano, Vale do Paraíba Paulista…), ou nao." }, defesa_civil: { type: "string", description: "Os alertas altos e extremos da Defesa Civil: a cidade, dentro da região escolhida em tempestade, ou nao." } }),
   },
   {
     nome: "pessoas",

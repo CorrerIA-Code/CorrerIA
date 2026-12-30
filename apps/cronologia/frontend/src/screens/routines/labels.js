@@ -1,6 +1,6 @@
 import { html, svg, nothing } from "../../../vendor/lit-all.min.js";
 import {
-  everyLabel, foldText, namesOf, periodInfo, periodOfHour, periodRank, periodPassed, EVERY_LIMIT, ruleEach, rruleOf,
+  everyLabel, foldText, namesOf, periodInfo, periodAt, periodRank, periodPassed, EVERY_LIMIT, ruleEach, rruleOf,
 } from "../../../../rootfs/app/services/kinds.js";
 import { monthEnd } from "../../../../rootfs/app/helpers/recurrence.js";
 import { saysWho } from "../../../../rootfs/app/services/take-turns.js";
@@ -111,7 +111,7 @@ export function routineSub(r, now) {
 }
 
 /** The part of the day of a routine: the one chosen, or the one of its time. */
-export const periodOf = (r) => r.period || (r.time ? periodOfHour(Number(String(r.time).slice(0, 2))) : "");
+export const periodOf = (r) => r.period || (r.time ? periodAt(r.time) : "");
 
 /** Late: from an earlier day, or its part of the day has passed (the morning one, in the afternoon). */
 /** Progress ring (0..1): o anel dos Remédios de hoje; também no `_panelHead` com o `anel`. */

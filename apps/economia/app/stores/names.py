@@ -43,7 +43,7 @@ def store_site(name, url):
 
 def is_marketplace(name):
     n = text.norm(name)
-    return any(text.norm(m) in n for m in [*list(store_list.MARKETPLACES.values()), "magazine luiza", "aliexpress", "temu", "shein", "submarino"])
+    return any(text.norm(m) in n for m in [*store_list.MARKETPLACES.values(), "magazine luiza"])
 
 
 def mkt_id(name):

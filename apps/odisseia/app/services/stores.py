@@ -79,7 +79,7 @@ def stores_state(d=None):
         out.append({"id": shop, "nome": LJ.NAMES[shop], "ligada": R.is_store_enabled(d, shop), "conectada": s.get("ok") is True,
                     "conta": str(s.get("conta") or ""), "fim": str(s.get("fim") or ""), "jogos": len(x.get("jogos") or []),
                     "desejos": len(x.get("desejos") or []), "em": str(x.get("em") or ""), "erro": str(x.get("erro") or ""),
-                    "tipo": str(x.get("tipo") or ""), "atualizando": shop in busy})
+                    "tipo": str(x.get("tipo") or ""), "faltam": x.get("faltam") or 0, "so": x.get("so") or 0, "atualizando": shop in busy})
     k = itad_key()
     return {"lojas": out, "itad": {"chave": bool(k), "fim": LJ.end(k)}}
 
@@ -207,7 +207,8 @@ def store_sync(shop):
         ss[shop] = dict(s2, ok=True)
         _write_json(STORES_FILE, ss)
         b = library_read()
-        b["lojas"][shop] = {"jogos": games, "desejos": wishes, "cache": cache, "em": s2.get("em") or settings.now_iso(), "erro": "", "tipo": ""}
+        waiting, only = cache.pop("faltam", 0), cache.pop("so", 0)
+        b["lojas"][shop] = {"jogos": games, **({"faltam": waiting} if waiting else {}), **({"so": only} if only else {}), "desejos": wishes, "cache": cache, "em": s2.get("em") or settings.now_iso(), "erro": "", "tipo": ""}
         store.DATABASE.write("biblioteca", b)
     settings.log(f"{LJ.NAMES[shop]}: {len(games)} jogos.")
 
@@ -286,7 +287,8 @@ def stores_round(now=None):
         if x.get("em") and LJ.STORES[shop].get("colada"):  # A Battle.net só muda quando a pessoa cola a lista de novo
             continue
         last = max(str(x.get("em") or ""), str(x.get("tentativa") or ""))
-        if (ss.get(shop) or {}).get("ok") is True and (not last or now - (moment_or_none(last) or datetime.min) >= STORE_EVERY):
+        going_on = x.get("faltam") and not x.get("erro")  # uma biblioteca comprida: o resto, na volta seguinte do laço
+        if (ss.get(shop) or {}).get("ok") is True and (going_on or not last or now - (moment_or_none(last) or datetime.min) >= STORE_EVERY):
             store_refresh(shop)
     if R.free_enabled(d):
         g = prices_read()["gratis"]

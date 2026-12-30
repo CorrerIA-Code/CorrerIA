@@ -102,6 +102,9 @@ export var DEPARTMENTS = {mercados:'Mercado', farmacias:'Farmácia', petshops:'P
 export var ETHANOL_LIMIT = 70, ETHANOL_RANGE = [50, 100];
 export function ethanolLimit(v){ var n = Number(v); return Number.isInteger(n) && n >= ETHANOL_RANGE[0] && n <= ETHANOL_RANGE[1] ? n : null; }
 export var COMB_KINDS = [['gasolina', 'Gasolina'], ['gasolina aditivada', 'Gasolina aditivada'], ['etanol', 'Etanol'], ['diesel', 'Diesel'], ['diesel s10', 'Diesel S10'], ['gnv', 'GNV']];
+// quantos folhetos, páginas e encartes a IA lê, de início (0: sem limite); o services/options.py tem os mesmos
+export var READ_LIMITS = {folheto_paginas:12, folhetos_busca:3, encartes_busca:2};
+function readLimit(o, k){ var v = (o || {})[k]; return Number.isInteger(v) && v >= 0 && v <= 200 && v !== READ_LIMITS[k] ? v : undefined; }
 export function normalizes(c){
   c = c && typeof c === 'object' ? structuredClone(c) : {};
   var p = c.perfil || {}, r = c.cotidiano || {}, l = c.lojas || {}, sy = c.sync || {}, on = c.online || null, ro = c.roteiro || {};
@@ -171,6 +174,7 @@ export function normalizes(c){
     sensores: c.sensores === true,
     correria: c.correria === true,
     opcoes: {itens_sem_preco:(c.opcoes || {}).itens_sem_preco !== false, encartes_auto:(c.opcoes || {}).encartes_auto !== false, lojas_diretas:(c.opcoes || {}).lojas_diretas !== false, folhetos:(c.opcoes || {}).folhetos !== false,
+      folheto_paginas:readLimit(c.opcoes, 'folheto_paginas'), folhetos_busca:readLimit(c.opcoes, 'folhetos_busca'), encartes_busca:readLimit(c.opcoes, 'encartes_busca'),
       listas:(c.opcoes || {}).listas === true, backup_auto:(c.opcoes || {}).backup_auto === false ? false : undefined},  // O Criar backup sozinho: só o desligado fica guardado
     // Reposição: o que comprar de novo de tempos em tempos ({id, nome, cada, unidade: dia|semana|mes, desde: o dia em que o tempo começou a contar,
     // origem?: cronologia|inventario}) e as chaves de Opções (repor), desligadas de início

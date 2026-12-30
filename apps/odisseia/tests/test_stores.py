@@ -845,6 +845,10 @@ class TestXboxAmazon(Base):
         self.assertEqual((x["conectada"], x["jogos"], x["erro"]), (True, 2, ""))
         by = {j["nome"]: j for j in self.ask_for("GET", "/api/biblioteca")[1]["jogos"]}
         self.assertIsNone(by["Coral Runner"]["min"])
+        self.f.host_failure = {}
+        S.store_sync("xbox")
+        by = {j["nome"]: j for j in self.ask_for("GET", "/api/biblioteca")[1]["jogos"]}
+        self.assertEqual(by["Coral Runner"]["min"], 300, "quando o Xbox volta a dar, os minutos entram")
 
     def test_cada_pedaco_do_xbox_e_da_amazon_que_falha(self):
         """Cada pedido do Xbox e da Amazon que não responde ou mudou: o aviso certo, só naquela loja."""
@@ -862,6 +866,9 @@ class TestXboxAmazon(Base):
         self.connect_store("xbox", F.XBOX_CODE)
         for kind, host, msg in (("mudou", "titlehub.xboxlive.com", "O Xbox mudou o acesso"), ("falha", "userstats.xboxlive.com", "O Xbox não respondeu")):
             self.f.host_failure, self.f.changed_host = ({host: 503}, set()) if kind == "falha" else ({}, {host})
+            if host.startswith("userstats"):  # os minutos só são pedidos de quem jogou depois da última leitura
+                F.XBOX_TITLES[0]["titleHistory"]["lastTimePlayed"] = "2026-11-20T21:00:00.000Z"
+                self.addCleanup(F.XBOX_TITLES[0]["titleHistory"].update, lastTimePlayed="2026-11-10T21:00:00.000Z")
             S.store_sync("xbox")
             self.assertIn(msg, self.store("xbox")["erro"], host)
             self.assertTrue(self.store("xbox")["conectada"], "a sessão renovada fica")

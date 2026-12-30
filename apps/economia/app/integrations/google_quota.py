@@ -47,11 +47,12 @@ def for_screen(kinds=KINDS):
 
 
 def card():
-    """O cartão do Google Places: {tem_chave, cota?, recusada?, limites?}."""
+    """O cartão do Google Places: {tem_chave, lojas_gratis, cota?, recusada?, limites?}."""
+    free = {"lojas_gratis": google_limits.free_cap(_table(), *KINDS["lojas"][0])}  # para o passo de travar a cota no Google, também sem a chave
     if not (keys.secret_keys().get("google") or {}).get("key"):
-        return {"tem_chave": False, **keys.key_refusal("google")}
+        return {"tem_chave": False, **free, **keys.key_refusal("google")}
     total = quotas.read_quota("google")
-    return {"tem_chave": True, **({"cota": total} if total else {}), **keys.key_refusal("google"), "limites": for_screen()}
+    return {"tem_chave": True, **free, **({"cota": total} if total else {}), **keys.key_refusal("google"), "limites": for_screen()}
 
 
 def stopped(kind):

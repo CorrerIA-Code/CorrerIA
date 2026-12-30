@@ -25,7 +25,8 @@ class PageNames(unittest.TestCase):
         listed = re.findall(r'^import "\./([^"]+)";$', read("web", "main.js"), re.M)
         built = re.findall(r"^ *// apps/economia/web/(\S+\.js)$", read("page", "app.js"), re.M)
         self.assertGreater(len(listed), 70)
-        self.assertEqual([p for p in built if not p.startswith("vendor/") and p != "main.js"], listed)
+        numbers = {"shared/text-sizes.js"}  # só constantes: o esbuild põe o número no lugar do nome, e o arquivo some da página
+        self.assertEqual([p for p in built if not p.startswith("vendor/") and p != "main.js" and p not in numbers], [p for p in listed if p not in numbers])
 
 
 if __name__ == "__main__":

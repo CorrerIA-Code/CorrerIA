@@ -97,9 +97,9 @@ class TestConversation(Base):
             self.assertEqual(st, 400)
             self.assertIn(part, e["erro"])
         self.assertIn("Escreva", self.ask_for("POST", "/api/conversa", {"texto": "  "})[1]["erro"])
-        # Até 6, em anexos
+        # Quantas quiser, em anexos
         st, e = self.ask_for("POST", "/api/conversa", {"anexos": [{"tipo": "image/jpeg", "b64": photo}] * 7})
-        self.assertEqual((st, e["erro"]), (400, "No máximo 6 fotos por mensagem."))
+        self.assertEqual((st, e["mensagens"][-2]["fotos"]), (200, 7), "sem máximo de fotos")
         self.assertIn("numa lista", self.ask_for("POST", "/api/conversa", {"anexos": {"tipo": "image/jpeg"}})[1]["erro"])
         mini = "data:image/jpeg;base64,BBBB"
         r = self.speak("e estas?", anexos=[{"tipo": "image/jpeg", "b64": photo, "mini": mini}, {"tipo": "image/png", "b64": photo, "mini": mini}])
@@ -117,7 +117,7 @@ class TestConversation(Base):
 
     def test_nova_conversa_e_a_ia_desligada(self):
         self.speak("Oi")
-        self.assertEqual(self.ask_for("POST", "/api/conversa/nova", {})[1], {"mensagens": [], "pendente": None})
+        self.assertEqual(self.ask_for("POST", "/api/conversa/nova", {})[1], {"mensagens": [], "pendente": None, "antes": 0})
         self.ask_for("POST", "/api/ajustes", {"ia": False})
         st, e = self.ask_for("POST", "/api/conversa", {"texto": "Oi"})
         self.assertEqual((st, e["erro"]), (409, "A IA está desligada no OdisseIA (Configurações › Integrações › IA)."))
@@ -147,7 +147,7 @@ class TestReadWithAI(Base):
         self.assertIn("Mande uma foto", e["erro"])
         self.assertIn("numa lista", self.ask_for("POST", "/api/ia/ler", {"anexos": {"tipo": "image/jpeg"}})[1]["erro"])
         photo = base64.b64encode(support.COVERS["/viagem.jpg"]).decode()
-        self.assertEqual(self.ask_for("POST", "/api/ia/ler", {"anexos": [{"tipo": "image/jpeg", "b64": photo}] * 7})[1]["erro"], "No máximo 6 fotos de uma vez.")
+        self.assertEqual(self.ask_for("POST", "/api/ia/ler", {"anexos": [{"tipo": "image/jpeg", "b64": photo}] * 7})[0], 200)
         self.ask_for("POST", "/api/ajustes", {"ia": False})
         self.assertEqual(self.ask_for("POST", "/api/ia/ler", {"texto": "Farol Distante"})[0], 409)
 

@@ -1211,8 +1211,8 @@ describe("models: the fields of the form", () => {
     controls(view()).filter((c) => c.aria === "Tirar horário")[1].on.click();
     click(view(), "Horário");
     assert.deepEqual(a._form.times, ["08:00", "20:00", "12:00"]);
-    a._form.times = Array(8).fill("08:00");
-    assert.ok(!labels(view()).includes("Horário"), "8 times at most");
+    a._form.times = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, "0")}:00`);
+    assert.ok(labels(view()).includes("Horário"), "o colírio de hora em hora cabe");
     a._form.times = ["08:00"];
     assert.ok(!labels(view()).includes("Tirar horário"));
     click(view(), /Rex/);
@@ -1430,18 +1430,33 @@ describe("Mais › Avisos", () => {
   const UNCLE = { name: "Tio", pet: false, phone: false, reach: false };
   const house = (o = {}) => new App({ home: { people: [ANA, DAVI, REX, BIA, UNCLE], score: { ...SCORE, participants: ["Ana", "Davi", "Tio"] } }, app: { people: { Rex: { pet: true, care: "Ana" }, Tio: {} }, alerts: { caregivers: ["Bia"] } }, ...o });
 
+  const nth = (v, label, n = 0) => controls(v).filter((c) => c.on.click && (c.text || c.aria) === label)[n];
   it("the switch, Avisar de novo, Quem cuida (people with a phone), and each person with whose phone", () => {
     const a = house();
     // O aviso em Configurações › Opções (parte "aviso"); as pessoas em Mais › Família
     const v = a._renderAlertsPanel("aviso");
-    assert.equal(text(v), "Avisos de remédio no celular Na hora da dose, com Tomei e Adiar 15 min. Avisar no celular Dá para desligar em cada remédio. Avisar de novo se não tomar Não 15 min 30 min 1 hora Outro Quem cuida Ana Bia Testar no meu celular");
+    assert.equal(text(v), "Avisos de remédio no celular Na hora da dose, com Tomei e Adiar 15 min. Avisar no celular Dá para desligar em cada remédio. Avisar de novo se não tomar Não 15 min 30 min 1 hora Outro Adiar por 5 min 15 min 30 min 1 hora Outro Quem cuida Ana Bia Testar no meu celular");
     assert.equal(text(a._renderAlertsPanel()), "Pessoas e pets A Ana Avisa no próprio celular D Davi Avisa no celular de quem cuida Rex Pet · Avisa no celular de Ana B Bia Avisa no próprio celular T Tio Avisa no celular de quem cuida");
     fire(v, "Avisar no celular", "change", { target: { checked: false } });
-    click(v, "15 min");
+    nth(v, "15 min").on.click();
     click(v, "Ana");
     click(v, "Bia");
-    assert.deepEqual(a.prefs.map((p) => p.alerts), [{ meds: false, late: 30, caregivers: ["Bia"] }, { meds: true, late: 15, caregivers: ["Bia"] }, { meds: true, late: 30, caregivers: ["Bia", "Ana"] }, { meds: true, late: 30, caregivers: [] }]);
+    assert.deepEqual(a.prefs.map((p) => p.alerts), [{ meds: false, late: 30, caregivers: ["Bia"], snooze: 15 }, { meds: true, late: 15, caregivers: ["Bia"], snooze: 15 }, { meds: true, late: 30, caregivers: ["Bia", "Ana"], snooze: 15 }, { meds: true, late: 30, caregivers: [], snooze: 15 }]);
     assert.doesNotMatch(text(house({ app: { alerts: { late: 0 } } })._renderAlertsPanel("aviso")), /Recebe os/);
+  });
+
+  it("o Adiar por: uma das prontas, ou duas horas pelo Outro; a frase do cartão acompanha", () => {
+    mock.timers.reset();
+    mock.timers.enable({ apis: ["Date", "setTimeout"], now: NOW.getTime() });
+    const a = house();
+    const v = () => a._renderAlertsPanel("aviso");
+    nth(v(), "1 hora", 1).on.click();
+    assert.equal(a.prefs.at(-1).alerts.snooze, 60);
+    nth(v(), "Outro", 1).on.click();
+    fire(v(), "Adiar por quanto tempo", "input", { target: { value: "2" } });
+    mock.timers.tick(700);
+    assert.equal(a.prefs.at(-1).alerts.snooze, 120);
+    assert.match(text(house({ app: { alerts: { snooze: 120 } } })._renderAlertsPanel("aviso")), /com Tomei e Adiar 2 horas\./);
   });
 
   it("1.219.0: o Outro do Avisar de novo: em minutos ou horas; do Não, começa com 45 minutos", () => {
@@ -1453,8 +1468,8 @@ describe("Mais › Avisos", () => {
       fire(v(), "Tempo até avisar de novo", "input", { target: { value } });
       mock.timers.tick(700);
     };
-    click(v(), "Outro");
-    assert.deepEqual([a.prefs.length, /Outro Depois de minutos horas Quem cuida/.test(text(v()))], [0, true], "abre com os 30 minutos, e nada muda");
+    nth(v(), "Outro").on.click();
+    assert.deepEqual([a.prefs.length, /Outro Depois de minutos horas Adiar por/.test(text(v()))], [0, true], "abre com os 30 minutos, e nada muda");
     writesText("90");
     assert.equal(a.prefs.at(-1).alerts.late, 90);
     click(v(), "horas");
@@ -1462,10 +1477,10 @@ describe("Mais › Avisos", () => {
     writesText("2");
     assert.equal(a.prefs.at(-1).alerts.late, 120);
     assert.match(render(v()).html, /data-valor="2 horas"/);
-    click(v(), "30 min");
+    nth(v(), "30 min").on.click();
     assert.deepEqual([a.prefs.at(-1).alerts.late, /minutos horas/.test(text(v()))], [30, false], "uma das prontas fecha o Outro");
     const no = house({ app: { alerts: { late: 0 } } });
-    click(no._renderAlertsPanel("aviso"), "Outro");
+    nth(no._renderAlertsPanel("aviso"), "Outro").on.click();
     assert.equal(no.prefs.at(-1).alerts.late, 45);
     assert.match(render(house({ app: { alerts: { late: 360 } } })._renderAlertsPanel("aviso")).html, /data-valor="6 horas"/);
   });
@@ -1475,7 +1490,7 @@ describe("Mais › Avisos", () => {
     assert.equal(text(off._renderAlertsPanel("aviso")), "Avisos de remédio no celular Na hora da dose, com Tomei e Adiar 15 min. Avisar no celular Dá para desligar em cada remédio.");
     assert.equal(text(off._renderAlertsPanel()), "Pessoas e pets As pessoas do Home Assistant aparecem aqui. Adicionar pessoa ou pet");
     const none = new App({ home: { people: [DAVI] }, me: "Davi", cals: [] });
-    assert.match(text(none._renderAlertsPanel("aviso")), /Avisar de novo se não tomar Não 15 min 30 min 1 hora Outro Testar no meu celular Nenhum celular ligado a você no Home Assistant\.$/);
+    assert.match(text(none._renderAlertsPanel("aviso")), /Avisar de novo se não tomar Não 15 min 30 min 1 hora Outro Adiar por 5 min 15 min 30 min 1 hora Outro Testar no meu celular Nenhum celular ligado a você no Home Assistant\.$/);
     const t = text(none._renderAlertsPanel());
     assert.match(t, /^Pessoas e pets D Davi Pessoa do Home Assistant Ninguém tem celular ligado no Home Assistant\. Ligue por lá, em Configurações › Pessoas\.$/);
     assert.match(render(none._renderAlertsPanel("aviso")).html, /notice-test" disabled [\s\S]*class="field-hint test-why"[\s\S]*Nenhum celular ligado a você no Home Assistant\./);

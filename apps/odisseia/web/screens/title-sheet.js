@@ -10,6 +10,7 @@ import { pickCat } from "../core/theme.js";
 import { eachOne, day, durationLen, ep, stillMissing, todayISO, hasStopped, pickPerson, plural, canNext, leavesIn, playTime, timeTxt } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
 import { attrs, asText, html, live, nothing, chunks, valorVivo } from "../shared/lit.js";
+import { TEXT } from "../shared/text-sizes.js";
 import { toast } from "../shared/toast.js";
 import { whereChoices, grid } from "./add-title.js";
 import { KIND_ICON, KEEP, deleteFooter, sagasOn } from "./categories.js";
@@ -34,10 +35,9 @@ function pageField(t) {
 /* A nota só vale como salva depois da resposta do servidor. Até lá, o que se escreveu fica em NOTAS (e no aparelho): volta ao campo quando a ficha
    abre, e vai ao sair do campo, ao fechar a ficha e quando a conexão volta. antes: a nota como estava quando a pessoa começou (duas pessoas
    escrevendo ao mesmo tempo: o servidor fica com os dois textos) */
-const MAX_NOTE_COUNT = 2000;
 const NOTES = readJSON('odisseia-notas', {});
 const storeNotes = () => stash('odisseia-notas', JSON.stringify(Object.fromEntries(Object.entries(NOTES).map(([k, n]) => [k, { txt: n.txt, antes: n.antes, erro: n.erro }]))));
-const notesFit = n => { const r = MAX_NOTE_COUNT - n; return r > 200 ? '' : r > 0 ? `${r === 1 ? 'Cabe' : 'Cabem'} mais ${plural(r, 'letra', 'letras')}.` : 'A nota chegou ao limite de 2.000 letras.'; };
+const notesFit = n => { const r = TEXT - n; return r > 200 ? '' : r > 0 ? `${r === 1 ? 'Cabe' : 'Cabem'} mais ${plural(r, 'letra', 'letras')}.` : 'A nota chegou ao limite de ' + TEXT.toLocaleString('pt-BR') + ' letras.'; };
 export function writeNote(t, txt) {
   const n = NOTES[t.id] || (NOTES[t.id] = { txt: '', antes: t.notas, erro: '' });
   n.txt = txt;
@@ -70,7 +70,7 @@ export function saveNotes() {
 }
 function notesField(t) {
   const n = NOTES[t.id], txt = n ? n.txt : t.notas, account = notesFit(txt.length);
-  return html`<div class="form-field">${lbl('pencil', 'Notas', 'f-notas')}<textarea class="inp" id="f-notas" rows="3" maxlength="${MAX_NOTE_COUNT}" placeholder="${isTV(t.tipo) ? 'O que a casa achou, quem indicou…' : 'Onde parou, o que achou…'}" .value=${valorVivo(txt)}></textarea>
+  return html`<div class="form-field">${lbl('pencil', 'Notas', 'f-notas')}<textarea class="inp" id="f-notas" rows="3" maxlength="${TEXT}" placeholder="${isTV(t.tipo) ? 'O que a casa achou, quem indicou…' : 'Onde parou, o que achou…'}" .value=${valorVivo(txt)}></textarea>
       <p class="help-text" id="f-notes-account" aria-live="polite" ?hidden=${live(!account)} .textContent=${live(account)}></p>
       ${n && n.erro ? html`<div class="rating-missing" role="status"><p>A nota não foi salva. ${isShort(n.erro)}</p><button class="btn out" data-a="nota-salvar" data-id="${t.id}">${ic('refresh', 'ic-s')}Tentar de novo</button></div>` : ''}</div>`;
 }

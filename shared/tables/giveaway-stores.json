@@ -1,0 +1,20 @@
+{
+"name": "giveaway-stores",
+"updated": "2026-12-30",
+"source": "https://www.gamerpower.com/api-read",
+"about": "As lojas que o OdisseIA oferece nos Jogos grátis, na ordem da tela. busca: o que a GamerPower escreve no platforms quando o jogo é dessa loja, em minúsculas. nao_lojas: o que vem no mesmo campo e não é uma loja. Uma loja que não está aqui aparece na tela com o nome que a GamerPower dá, quando ela tem um jogo de graça.",
+"data": {
+"lojas": [
+{"id": "steam", "nome": "Steam", "busca": "steam"},
+{"id": "epic", "nome": "Epic", "busca": "epic games"},
+{"id": "gog", "nome": "GOG", "busca": "gog"},
+{"id": "itchio", "nome": "itch.io", "busca": "itch.io"},
+{"id": "playstation", "nome": "PlayStation", "busca": "playstation"},
+{"id": "xbox", "nome": "Xbox", "busca": "xbox"},
+{"id": "switch", "nome": "Switch", "busca": "switch"},
+{"id": "android", "nome": "Android", "busca": "android"},
+{"id": "ios", "nome": "iPhone", "busca": "ios"}
+],
+"nao_lojas": ["pc", "drm-free", "vr"]
+}
+}

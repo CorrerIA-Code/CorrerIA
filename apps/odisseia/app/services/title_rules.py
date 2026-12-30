@@ -10,13 +10,13 @@ from integrations import streaming_services as ST
 from services import age_rating
 from shared.dates import day_or_none
 from shared.text import fold_symbols
+from shared.text_sizes import NAME, TEXT
 
 # Duas situações; o Vendo e o Abandonado de antes viram Quero ver (a série continua com o episódio em que parou)
 STATUSES = {"quero": "Quero ver", "visto": "Visto"}
 # Num jogo, as mesmas duas situações com os nomes de jogo
 GAME_STATUS = {"quero": "Quero jogar", "visto": "Jogado"}
 BOOK_STATUS = {"quero": "Quero ler", "visto": "Lido"}
-MAX_CATEGORIES = 40
 CAT_RE = re.compile(r"^c[0-9a-f]{6}$")
 KINDS = {"filme": "Filme", "serie": "Série", "jogo": "Jogo", "livro": "Livro"}
 PLURALS = {"filme": "filmes", "serie": "séries", "jogo": "jogos", "livro": "livros"}
@@ -68,8 +68,6 @@ PT_PLATFORMS = {
     "xbox series s": "Xbox Series", "nintendo switch": "Switch", "nintendo switch 2": "Switch 2", "nintendo 3ds": "3DS",
     "nintendo ds": "DS", "macos": "Mac", "google stadia": "Stadia", "meta quest 2": "Meta Quest", "meta quest 3": "Meta Quest",
 }
-MAX_TITLES = 3000
-MAX_NOTE_COUNT = 2000
 # A Ordem dos cartões: os ids dos cartões (resumo, o k de cada gráfico e de cada alerta e, no Relatório, o itens_<tipo>)
 CARD_RE = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
 MAX_CARDS = 60
@@ -112,7 +110,7 @@ def _int(v, minimum=0, maximum=10 ** 6, default_value=0):
 
 
 def _names(v, n=12):
-    return [_txt(x, 60) for x in (v if isinstance(v, list) else []) if _txt(x, 60)][:n]
+    return [_txt(x, NAME) for x in (v if isinstance(v, list) else []) if _txt(x, NAME)][:n]
 
 
 def genre_name(n):
@@ -185,7 +183,7 @@ def where_to_watch(t):
 def _ep(v):
     if not isinstance(v, dict):
         return None
-    e = {"data": str(v.get("data") or "")[:10], "temp": _int(v.get("temp"), 0, 999), "ep": _int(v.get("ep"), 0, 9999), "nome": _txt(v.get("nome"), 120)}
+    e = {"data": str(v.get("data") or "")[:10], "temp": _int(v.get("temp"), 0, 999), "ep": _int(v.get("ep"), 0, 9999), "nome": _txt(v.get("nome"), NAME)}
     if _int(v.get("min"), 0, 600):  # Quanto dura, em minutos
         e["min"] = _int(v.get("min"), 0, 600)
     return e if e["temp"] >= 1 and e["ep"] >= 1 else None
@@ -195,15 +193,15 @@ def clean_title(t):
     """Um título como o app guarda (o que vem de um arquivo importado passa por aqui), ou None."""
     if not isinstance(t, dict) or not ID_RE.match(str(t.get("id") or "")) or t.get("tipo") not in KINDS:
         return None
-    name = _txt(t.get("nome"), 160)
+    name = _txt(t.get("nome"), NAME)
     if not name:
         return None
-    o = {"id": t["id"], "tipo": t["tipo"], "tmdb": _int(t.get("tmdb"), 0, 10 ** 9) or None if t["tipo"] in ("filme", "serie") else None, "nome": name, "original": _txt(t.get("original"), 160),
+    o = {"id": t["id"], "tipo": t["tipo"], "tmdb": _int(t.get("tmdb"), 0, 10 ** 9) or None if t["tipo"] in ("filme", "serie") else None, "nome": name, "original": _txt(t.get("original"), NAME),
          "ano": _int(t.get("ano"), 0, 3000) or None, "capa": str(t.get("capa") or "") if re.match(r"^t[0-9a-f]{8}\.(jpg|png)$", str(t.get("capa") or "")) else "",
-         "capa_tmdb": str(t.get("capa_tmdb") or "")[:90], "sinopse": _txt(t.get("sinopse"), 1200), "generos": genres_pt(_names(t.get("generos"), 12)),
+         "capa_tmdb": str(t.get("capa_tmdb") or "")[:90], "sinopse": _txt(t.get("sinopse"), TEXT), "generos": genres_pt(_names(t.get("generos"), 12)),
          "situacao": "visto" if t.get("situacao") == "visto" else "quero",
-         "quem": [p for p in (t.get("quem") if isinstance(t.get("quem"), list) else []) if isinstance(p, str) and PERSON_RE.match(p)][:12],
-         "categoria": str(t.get("categoria") or "") if CAT_RE.match(str(t.get("categoria") or "")) else "", "notas": str(t.get("notas") or "")[:MAX_NOTE_COUNT],
+         "quem": [p for p in (t.get("quem") if isinstance(t.get("quem"), list) else []) if isinstance(p, str) and PERSON_RE.match(p)],
+         "categoria": str(t.get("categoria") or "") if CAT_RE.match(str(t.get("categoria") or "")) else "", "notas": str(t.get("notas") or ""),
          "criado": str(t.get("criado") or "")[:25], "atualizado": str(t.get("atualizado") or "")[:25],
          "visto_em": str(t.get("visto_em") or "") if DATA_RE.match(str(t.get("visto_em") or "")) else None,
          "tmdb_em": str(t.get("tmdb_em") or "")[:25]}
@@ -215,7 +213,7 @@ def clean_title(t):
         o["trailer"] = t.get("trailer") if t.get("trailer") == "" or VIDEO_RE.match(str(t.get("trailer") or "")) else None
     if o["tipo"] in ("livro", "serie"):  # O dia em que a casa quer terminar
         o["terminar"] = str(t.get("terminar") or "") if o["situacao"] == "quero" and DATA_RE.match(str(t.get("terminar") or "")) and day_or_none(t["terminar"]) else ""
-    o["plataforma"] = platform_name(_txt(t.get("plataforma"), 60)) if o["tipo"] != "livro" else ""  # Onde a casa joga ou assiste
+    o["plataforma"] = platform_name(_txt(t.get("plataforma"), NAME)) if o["tipo"] != "livro" else ""  # Onde a casa joga ou assiste
     if o["tipo"] in ("filme", "serie") and ST.service_name(o["plataforma"]) in o["onde"]["assinatura"]:
         o["plataforma"] = ST.service_name(o["plataforma"])
     o["onde"]["link"] = str(w.get("link") or "")[:300] if str(w.get("link") or "").startswith("https://") else ""
@@ -223,7 +221,7 @@ def clean_title(t):
         o["ol"] = _int(t.get("ol"), 0, 10 ** 12) or None
         o["gb"] = str(t.get("gb") or "") if GB_RE.match(str(t.get("gb") or "")) else ""  # Ou do Google Books (ou só o ISBN)
         o["capa_ol"] = str(t.get("capa_ol") or "") if BOOK_COVER_RE.match(str(t.get("capa_ol") or "")) else ""
-        o["editora"] = _txt(t.get("editora"), 80)
+        o["editora"] = _txt(t.get("editora"), NAME)
         o["pagina"] = _int(t.get("pagina"), 0, 20000) if o["situacao"] == "quero" else 0  # Lendo, na página tal
         pm = t.get("paginas_mes") if isinstance(t.get("paginas_mes"), dict) else {}
         o["paginas_mes"] = dict(sorted((k, _int(v, 0, 10 ** 6)) for k, v in pm.items() if MONTH_RE.match(str(k)) and _int(v, 0, 10 ** 6))[-36:])
@@ -244,7 +242,7 @@ def clean_title(t):
         o["tempo"] = clean_time(t.get("tempo"))
         o["link"] = str(t.get("link") or "")[:300] if str(t.get("link") or "").startswith("https://") else ""
         c = t.get("colecao") if isinstance(t.get("colecao"), dict) else {}
-        o["colecao"] = {"id": _int(c.get("id"), 1, 10 ** 9), "nome": _txt(c.get("nome"), 160), "capa": str(c.get("capa") or "")[:40]} if _int(c.get("id"), 0, 10 ** 9) else None
+        o["colecao"] = {"id": _int(c.get("id"), 1, 10 ** 9), "nome": _txt(c.get("nome"), NAME), "capa": str(c.get("capa") or "")[:40]} if _int(c.get("id"), 0, 10 ** 9) else None
         o["jogando"] = t.get("jogando") is True and o["situacao"] == "quero"  # Jogando (um jogo em Quero jogar)
         o["acompanhando"] = t.get("acompanhando") is True and o["situacao"] == "quero" and not o["jogando"]  # Zerado, aguardando atualizações/expansões
         del o["onde"], o["capa_tmdb"], o["tmdb_em"]
@@ -252,18 +250,18 @@ def clean_title(t):
         o["duracao"] = _int(t.get("duracao"), 0, 2000) or None
         o["data"] = str(t.get("data") or "") if DATA_RE.match(str(t.get("data") or "")) else ""
         c = t.get("colecao") if isinstance(t.get("colecao"), dict) else {}
-        o["colecao"] = {"id": _int(c.get("id"), 1, 10 ** 9), "nome": _txt(c.get("nome"), 160), "capa": str(c.get("capa") or "")[:90]} if _int(c.get("id"), 0, 10 ** 9) else None
+        o["colecao"] = {"id": _int(c.get("id"), 1, 10 ** 9), "nome": _txt(c.get("nome"), NAME), "capa": str(c.get("capa") or "")[:90]} if _int(c.get("id"), 0, 10 ** 9) else None
     else:
         temps = []
         for s in t.get("temporadas") if isinstance(t.get("temporadas"), list) else []:
             if isinstance(s, dict) and _int(s.get("n"), 0, 999) >= 1 and _int(s.get("episodios"), 0, 9999) >= 1:
                 temps.append({"n": _int(s.get("n"), 1, 999), "episodios": _int(s.get("episodios"), 1, 9999)})
-        o["temporadas"] = sorted({s["n"]: s for s in temps}.values(), key=lambda s: s["n"])[:60]
+        o["temporadas"] = sorted({s["n"]: s for s in temps}.values(), key=lambda s: s["n"])
         o["temp"], o["ep"] = _int(t.get("temp"), 0, 999), _int(t.get("ep"), 0, 9999)
         if not o["temp"] or not o["ep"]:
             o["temp"] = o["ep"] = 0
         if isinstance(t.get("cada"), dict):  # O Cada um no seu (só com ele ligado): {pessoa: {temp, ep}}
-            o["cada"] = {p: _stop_point(e) for p, e in list(t["cada"].items())[:24] if isinstance(p, str) and PERSON_RE.match(p)}
+            o["cada"] = {p: _stop_point(e) for p, e in t["cada"].items() if isinstance(p, str) and PERSON_RE.match(p)}
         o["proximo"], o["ultimo"] = _ep(t.get("proximo")), _ep(t.get("ultimo"))
         o["fim"] = t.get("fim") is True
     return o
@@ -289,7 +287,6 @@ def _merge_categories(categories, title_list):
             else:
                 merged_list.append(c)
                 per_name[fold_symbols(c["nome"])] = c
-    merged_list = merged_list[:MAX_CATEGORIES]
     for t in title_list:
         if t.get("categoria") in swap:
             t["categoria"] = swap[t["categoria"]]
@@ -342,10 +339,10 @@ def clear_data(d):
     for k in KINDS:
         seen_items, item_list = set(), []
         for c in cats.get(k) if isinstance(cats.get(k), list) else []:
-            if isinstance(c, dict) and CAT_RE.match(str(c.get("id") or "")) and _txt(c.get("nome"), 40) and c["id"] not in seen_items:
+            if isinstance(c, dict) and CAT_RE.match(str(c.get("id") or "")) and _txt(c.get("nome"), NAME) and c["id"] not in seen_items:
                 seen_items.add(c["id"])
-                item_list.append({"id": c["id"], "nome": _txt(c.get("nome"), 40), "cor": c.get("cor") if c.get("cor") in COLORS else free_color(item_list)})
-        categories[k] = item_list[:MAX_CATEGORIES]
+                item_list.append({"id": c["id"], "nome": _txt(c.get("nome"), NAME), "cor": c.get("cor") if c.get("cor") in COLORS else free_color(item_list)})
+        categories[k] = item_list
     # Com as Categorias únicas, uma lista só vale para todos os tipos (a mesma em cada um)
     unique_ones = aj.get("cat_unicas") is True
     if unique_ones:
@@ -409,7 +406,7 @@ def clear_data(d):
                "ser_para": valid_people(aj.get("ser_para")),
                # A continuação de uma saga, desligada de início, e as que a casa parou de acompanhar
                "sagas": aj.get("sagas") is True, "sagas_fora": clear_excluded_sagas(aj.get("sagas_fora"))}
-    return {"versao": 1, "rev": _int(d.get("rev"), 0, 10 ** 12), "titulos": title_list[:MAX_TITLES], "categorias": categories, "ajustes": settings}
+    return {"versao": 1, "rev": _int(d.get("rev"), 0, 10 ** 12), "titulos": title_list, "categorias": categories, "ajustes": settings}
 
 
 def ep_txt(temp, ep):
@@ -453,8 +450,8 @@ def clear_excluded_sagas(v):
     out = {}
     for x in v if isinstance(v, list) else []:
         if isinstance(x, dict) and x.get("tipo") in ("filme", "jogo") and _int(x.get("id"), 0, 10 ** 9):
-            out[(x["tipo"], int(x["id"]))] = {"tipo": x["tipo"], "id": int(x["id"]), "nome": _txt(x.get("nome"), 160)}
-    return list(out.values())[-200:]
+            out[(x["tipo"], int(x["id"]))] = {"tipo": x["tipo"], "id": int(x["id"]), "nome": _txt(x.get("nome"), NAME)}
+    return list(out.values())
 
 
 def source(kind):
@@ -579,8 +576,6 @@ def create(d, det, situation="quero", who=(), now=None):
     already = find_book(d, det) if det["tipo"] == "livro" else of_source(d, det["tipo"], det.get(source(det["tipo"])))
     if already:
         return already, False
-    if len(d["titulos"]) >= MAX_TITLES:
-        raise RuleError(f"A lista chegou a {MAX_TITLES} títulos.")
     if situation not in STATUSES:
         raise RuleError("A situação vale quero ou visto.")
     t = {"id": new_item_id({x["id"] for x in d["titulos"]}), "tipo": det["tipo"], "tmdb": det.get("tmdb") if det["tipo"] in ("filme", "serie") else None, "nome": det.get("nome") or "Sem nome",
@@ -616,7 +611,7 @@ def write_out(d, c, who, now):
             raise RuleError("Escolha o tipo.")
         check_kind(d, kind)
     item_list = lambda k, n: _names([x.strip() for x in str(c.get(k) or "").split(",")], n)  # noqa: E731
-    name, year = _txt(c.get("nome"), 160), _int(c.get("ano"), 0, 3000) or None
+    name, year = _txt(c.get("nome"), NAME), _int(c.get("ano"), 0, 3000) or None
     if not name:
         raise RuleError("Escreva o nome.")
     if any(x is not t and x["tipo"] == kind and fold_symbols(x["nome"]) == fold_symbols(name) and (x.get("ano") or None) == year for x in visible(d)):
@@ -624,7 +619,7 @@ def write_out(d, c, who, now):
     new_item = not t
     if new_item:
         t, _ = create(d, {"tipo": kind, "nome": name}, "quero", who, now)
-    t.update(nome=name, ano=year, sinopse=_txt(c.get("sinopse"), 1200), generos=genres_pt(item_list("generos", 12)), atualizado=now)
+    t.update(nome=name, ano=year, sinopse=_txt(c.get("sinopse"), TEXT), generos=genres_pt(item_list("generos", 12)), atualizado=now)
     if kind == "livro":
         t.update(autores=item_list("autores", 4), paginas=_int(c.get("paginas"), 0, 20000) or None)
     elif kind == "jogo":
@@ -768,7 +763,7 @@ def do_change(t, fields, people_list, now=None, categories=None):
             outside = [p for p in q if p not in people_list]
             if outside:
                 raise RuleError("Pessoa que não está na casa: " + ", ".join(outside) + ".")
-        t["quem"] = list(dict.fromkeys(q))[:12]
+        t["quem"] = list(dict.fromkeys(q))
         if t.get("cada") is not None and t["quem"]:  # Quem sai e volta segue de onde parou
             if any(p in t["cada"] for p in t["quem"]):
                 _merge_each(t)
@@ -794,8 +789,8 @@ def do_change(t, fields, people_list, now=None, categories=None):
         if isinstance(was, str) and was != t["notas"] and note != t["notas"] and t["notas"].strip():
             # Outra pessoa escreveu no meio: ficam os dois textos (o dela em cima), nunca só o último
             note = t["notas"] if note.strip() in t["notas"] else t["notas"].rstrip() + "\n\n" + note.strip()
-        if len(note) > MAX_NOTE_COUNT:  # o que passa do limite é recusado, para não sumir calado
-            raise RuleError(f"As notas vão até {MAX_NOTE_COUNT} letras, e o texto tem {len(note)}. Encurte um pouco.")
+        if len(note) > TEXT:  # o que passa do limite é recusado, para não sumir calado
+            raise RuleError(f"As notas vão até {TEXT} letras, e o texto tem {len(note)}. Encurte um pouco.")
         t["notas"] = note
     if "plataforma" in fields:  # Onde a casa joga ou assiste (uma das do título; vazio tira)
         p = platform_name(fields["plataforma"]) if isinstance(fields["plataforma"], str) else None
@@ -910,7 +905,7 @@ def do_change(t, fields, people_list, now=None, categories=None):
 def batch(d, items, people_list, now=None):
     """Muda vários títulos de uma vez (o Alterar do Selecionar e o marcar_varios do CorrerIA): [{id, campos}], com as
     mesmas regras do mudar (a categoria é a do tipo de cada título). Tudo ou nada: um que não vale para tudo."""
-    if not isinstance(items, list) or not items or len(items) > MAX_TITLES:
+    if not isinstance(items, list) or not items:
         raise RuleError("Mande os títulos e o que mudar.")
     by_id = {t["id"]: t for t in d["titulos"]}
     changed_items = []
@@ -1000,7 +995,7 @@ def is_news_enabled(d):
 
 def valid_people(v):
     """Uma lista de pessoas do Home Assistant (person.*), sem repetir."""
-    return list(dict.fromkeys(p for p in v if isinstance(p, str) and PERSON_RE.match(p)))[:20] if isinstance(v, list) else []
+    return list(dict.fromkeys(p for p in v if isinstance(p, str) and PERSON_RE.match(p))) if isinstance(v, list) else []
 
 
 def visible(d):
@@ -1020,7 +1015,7 @@ def read_pages(t, n, month):
     if n:
         pm = dict(t.get("paginas_mes") or {})
         pm[month] = max(0, pm.get(month, 0) + n)
-        t["paginas_mes"] = dict(sorted((k, v) for k, v in pm.items() if v)[-36:])
+        t["paginas_mes"] = dict(sorted((k, v) for k, v in pm.items() if v))
 
 
 def is_reading(t):
@@ -1069,7 +1064,7 @@ def change_categories(d, body):
     """Mais › Categorias: {acao: nova, tipo, nome, cor?} | {acao: editar (ou renomear), id, nome?, cor?} | {acao: apagar,
     id}. Apagar tira a categoria dos títulos."""
     action = body.get("acao")
-    name = _txt(body.get("nome"), 40)
+    name = _txt(body.get("nome"), NAME)
     color = body.get("cor")
     if color is not None and color not in COLORS:
         raise RuleError("Cor desconhecida.")
@@ -1084,8 +1079,6 @@ def change_categories(d, body):
         item_list = d["categorias"][kind]
         if any(fold_symbols(c["nome"]) == fold_symbols(name) for c in item_list):
             raise RuleError("Essa categoria já existe.")
-        if len(item_list) >= MAX_CATEGORIES:
-            raise RuleError(f"Até {MAX_CATEGORIES} categorias por tipo.")
         used_items = {c["id"] for k in d["categorias"] for c in d["categorias"][k]}
         c = {"id": next(i for i in ("c" + secrets.token_hex(3) for _ in range(99)) if i not in used_items), "nome": name, "cor": color or free_color(item_list)}
         item_list.append(c)

@@ -31,7 +31,6 @@ SERPAPI_ACCOUNT = os.environ.get("OFERTAS_SERPAPI_CONTA", "https://serpapi.com/a
 TEST_FLYERS = os.environ.get("OFERTAS_FOLHETOS_TESTE")  # só para testes: um servidor falso no lugar dos sites de encartes
 SYNC_INTERVAL = int(os.environ.get("OFERTAS_SYNC_SEG", "60"))
 QUOTA_WAIT = int(os.environ.get("OFERTAS_ESPERA_COTA", "60"))
-AUTO_FLYERS = int(os.environ.get("OFERTAS_AUTO_ENCARTES", "2"))  # sites lidos sozinhos por busca
 HA_API = os.environ.get("OFERTAS_HA_API", "http://supervisor/core/api")
 HA_WS = os.environ.get("OFERTAS_HA_WS", "ws://supervisor/core/websocket")
 SIMULATED_VOICE = os.environ.get("OFERTAS_VOZ_SIMULADA") == "1"  # só para testes fora do HA

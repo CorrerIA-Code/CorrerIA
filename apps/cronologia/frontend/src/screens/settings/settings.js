@@ -7,6 +7,7 @@ import { menuRows, CONFIG_TABS, pathOf, moreTitle } from "../../core/routes.js";
 import { PALETTE, plural } from "../../helpers/util.js";
 import { icon } from "../../helpers/icon.js";
 import { THEME_KEY, local } from "../../core/keys.js";
+import { dayPartsPanel } from "./house-hours-ui.js";
 
 export const SettingsScreen = (Base) => class extends Base {
   _setTheme(theme) {
@@ -176,6 +177,7 @@ export const SettingsScreen = (Base) => class extends Base {
           ].map(([k, label]) => html`<button class=${ws === k ? "on" : ""} role="radio" aria-checked=${ws === k ? "true" : "false"} @click=${() => this._saveAppPrefs({ week_start: k })}>${icon("calendar-days")}<span>${label}</span></button>`)}
         </div>
       </div>
+      ${dayPartsPanel(this)}
       ${'' /* O Placar (Usar recompensas e os ajustes) nas Opções; o Mais › Recompensas fica com os deméritos e o que vale pontos */}
       ${'' /* O aviso de remédio no celular */}
       ${this._renderAlertsPanel("aviso")}

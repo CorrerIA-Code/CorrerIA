@@ -574,7 +574,7 @@ test("administrar o site: a ligação com o Home Assistant", async (t) => {
 test("administrar o site: quem não está no Home Assistant se cadastra aqui", async (t) => {
   const { cru: uncooked, api, ana, tela: screen, cookieDe: cookieOf, s } = await site(t);
   const does = async (route, d) => (await api(`pessoas/${route}`, d, { cookie: ana }));
-  for (const name of ["", " ", "x".repeat(61)]) assert.equal((await does("cadastrar", { nome: name })).status, 400);
+  for (const name of ["", " ", "x".repeat(201)]) assert.equal((await does("cadastrar", { nome: name })).status, 400);
   assert.match((await does("cadastrar", { nome: "béto" })).json().erro, /Já existe alguém/, "o Beto do Home Assistant");
   const { login } = (await does("cadastrar", { nome: " Davi " })).json();
   assert.match(login, /^[0-9a-f]{32}$/);

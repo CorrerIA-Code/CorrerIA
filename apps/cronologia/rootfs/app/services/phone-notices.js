@@ -1,4 +1,5 @@
 // Os avisos no celular: o remédio na hora e o que atrasou, o placar da semana, o voo e o de teste, com os botões deles.
+import { snoozeOf, snoozeSaid } from "./house-hours.js";
 import { awayOn } from "./kinds.js";
 import { scoreSettings } from "./score.js";
 import { appTitle } from "../shared/phones.js";
@@ -11,7 +12,6 @@ import { ingressUrl, rewardsUrl } from "./app-address.js";
 // Android). Clearing an alert (clear_notification) has no title.
 const APP_ICON = "mdi:calendar-clock";
 export const ofApp = (sd) => (sd.message === "clear_notification" ? sd : { ...sd, title: appTitle("CronologIA", sd.title), data: { notification_icon: APP_ICON, ...(sd.data || {}) } });
-export const SNOOZE_MIN = 15;
 /** «45 min», «1 h», «2 h 30 min»: há quanto tempo a dose espera. */
 const howLongAgo = (ms) => {
   const n = Math.max(1, Math.floor(ms / 60000));
@@ -19,6 +19,11 @@ const howLongAgo = (ms) => {
 };
 
 export const PhoneNotices = (Base) => class extends Base {
+  /** Os minutos do Adiar que a casa escolheu. */
+  snooze() {
+    return snoozeOf((this.store.data.app.alerts || {}).snooze);
+  }
+
   /**
    * Lembrete do placar: once a day at the chosen time (up to 2 h late, e.g. after a restart), the points
    * and who is ahead, to the phones of the players chosen in Quem recebe (all of them, unless chosen). Not on
@@ -149,7 +154,7 @@ export const PhoneNotices = (Base) => class extends Base {
       sticky: "true",
       actions: [
         { action: `CRONOLOGIA_TOMEI_${h}`, title: "Tomei" },
-        { action: `CRONOLOGIA_ADIAR_${h}`, title: `Adiar ${SNOOZE_MIN} min` },
+        { action: `CRONOLOGIA_ADIAR_${h}`, title: `Adiar ${snoozeSaid(this.snooze())}` },
       ],
       push: topEdge ? { "interruption-level": "critical", sound: { name: "default", critical: 1, volume: 1 } } : { "interruption-level": "time-sensitive" },
       ...(url ? { url, clickAction: url } : {}),
@@ -204,7 +209,7 @@ export const PhoneNotices = (Base) => class extends Base {
           ttl: 0,
           actions: [
             { action: `CRONOLOGIA_TESTE_TOMEI_${target}`, title: "Tomei" },
-            { action: `CRONOLOGIA_TESTE_ADIAR_${target}`, title: `Adiar ${SNOOZE_MIN} min` },
+            { action: `CRONOLOGIA_TESTE_ADIAR_${target}`, title: `Adiar ${snoozeSaid(this.snooze())}` },
           ],
           push: { "interruption-level": "time-sensitive" },
           ...(url ? { url, clickAction: url } : {}),
@@ -252,7 +257,7 @@ export const PhoneNotices = (Base) => class extends Base {
     const message =
       kind === "TOMEI"
         ? "O botão Tomei chegou ao CronologIA. Os avisos de remédio estão prontos neste celular."
-        : `O botão Adiar chegou ao CronologIA. Num aviso de verdade, ele avisa de novo em ${SNOOZE_MIN} minutos.`;
+        : `O botão Adiar chegou ao CronologIA. Num aviso de verdade, ele avisa de novo em ${snoozeSaid(this.snooze()).replace(/min$/, "minutos")}.`;
     await this.ha
       .send({ type: "call_service", domain: "notify", service: target, service_data: ofApp({ title: "✅ Funcionou", message, data: { tag: "cronologia-teste", channel: "Remédios", ttl: 0 } }) })
       .catch((err) => this.log.warn(`Confirmação do teste para ${target} falhou: ${err.message}`));

@@ -115,11 +115,12 @@ async def main():
                 check(rs == [0, "rgb(26, 127, 55)", 50], f"{w} px › o Relatório sem a seta de fechar; o Baixar PDF no verde, com 50 px ({rs})")
                 check(t["cartao"] and t["mesma"] and t["entre"] == 18 and t["pdf"] == "Baixar PDF" and t["fora"] and t["chave"] and t["vao"] == 18,
                       f"{w} px › o Mostrar itens no cartão do Filtros e o Baixar PDF embaixo, na mesma largura ({t})")
-            # ---- Configurações › Opções: 20 px entre uma opção e outra
+            # ---- Configurações › Opções: 20 px entre uma opção e outra; entre o quadro de uma opção e a seguinte, o mesmo vão
             await open_more(pg, "opcoes")
-            o = await pg.evaluate("""() => { const p = document.querySelector('#mp-opcoes .panel.settings'), rs = [...p.querySelectorAll(':scope > .set-row')].filter((e) => e.getClientRects().length);
-              return rs.slice(1).map((e, i) => Math.round(e.querySelector('.set-t').getBoundingClientRect().top - rs[i].getBoundingClientRect().bottom + parseFloat(getComputedStyle(rs[i]).paddingBottom))); }""")
-            check(o and all(x == 20 for x in o), f"Opções: 20 px do fim de uma opção ao título da seguinte ({o})")
+            o = await pg.evaluate("""() => { const p = document.querySelector('#mp-opcoes .panel.settings'), rs = [...p.querySelectorAll(':scope > .set-row, :scope > .sub-op')].filter((e) => e.getClientRects().length);
+              return rs.slice(1).map((e, i) => e.matches('.sub-op') ? ['quadro', Math.round(e.querySelector('.sub-box').getBoundingClientRect().top - rs[i].getBoundingClientRect().bottom)]
+                : [rs[i].matches('.sub-op') ? 'depois' : 'opcao', Math.round(e.querySelector('.set-t').getBoundingClientRect().top - (rs[i].querySelector(':scope > .sub-box') || rs[i]).getBoundingClientRect().bottom + (rs[i].matches('.sub-op') ? 0 : parseFloat(getComputedStyle(rs[i]).paddingBottom)))]); }""")
+            check(o and all(px == {"opcao": 20, "quadro": 18, "depois": 19}[kind] for kind, px in o) and {"quadro", "depois"} <= {kind for kind, _ in o}, f"Opções: 20 px do fim de uma opção ao título da seguinte, também depois de um quadro ({o})")
             # as escolhas em botões como as do CorrerIA: a borda, sem o fundo, o ícone, a marcada cheia e sem o ✓
             e = await pg.evaluate("""() => [...document.querySelectorAll('#option-fuel-every .pick, #option-fuel .pick')].map((b) => { const c = getComputedStyle(b);
               return [b.textContent.trim(), !!b.querySelector('svg.pick-ic'), c.borderTopLeftRadius, c.backgroundColor, getComputedStyle(b.querySelector('span'), '::before').content, Math.round(b.getBoundingClientRect().height)]; })""")

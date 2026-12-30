@@ -297,7 +297,7 @@ describe("Store: app settings", () => {
   it("score: participants, period, anchor, notify (on by default), manual", () => {
     const sc = set({ score: { enabled: 1, participants: [" Davi ", "Aurora", "Davi", "", ...Array.from({ length: 12 }, (_, i) => `P${i}`)], period: "quinzena", anchor: "2026-10-26", manual: 1 } }).score;
     assert.equal(sc.enabled, true);
-    assert.equal(sc.participants.length, 10);
+    assert.equal(sc.participants.length, 14, "quantas pessoas a casa tiver");
     assert.deepEqual(sc.participants.slice(0, 3), ["Davi", "Aurora", "P0"]);
     assert.equal(sc.period, "quinzena");
     assert.equal(sc.anchor, "2026-10-26");

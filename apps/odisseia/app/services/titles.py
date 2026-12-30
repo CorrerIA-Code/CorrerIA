@@ -189,7 +189,7 @@ def delete_many(body):
     """O Apagar do Selecionar: {ids} → {apagados (os títulos inteiros, para o Desfazer), rev}. As capas vão para a
     pasta lixo das capas (o Desfazer as traz de volta); as de mais de um dia saem de vez."""
     ids = body.get("ids")
-    if not isinstance(ids, list) or not ids or len(ids) > R.MAX_TITLES:
+    if not isinstance(ids, list) or not ids:
         raise ValueError("Mande os títulos para apagar.")
     os.makedirs(_garbage(), exist_ok=True)
     limit = time.time() - GARBAGE_DAYS * 86400
@@ -213,7 +213,7 @@ def delete_many(body):
 def restore_titles(body):
     """O Desfazer do Apagar do Selecionar: {titulos} voltam à lista (com as capas da pasta lixo) → {titulos, rev}."""
     item_list = body.get("titulos")
-    if not isinstance(item_list, list) or not item_list or len(item_list) > R.MAX_TITLES:
+    if not isinstance(item_list, list) or not item_list:
         raise ValueError("Mande os títulos para trazer de volta.")
     with settings.LOCK:
         d = store.read()
@@ -229,8 +229,6 @@ def restore_titles(body):
                 has.add(t["id"])
                 if k[1]:
                     of_source.add(k)
-        if len(d["titulos"]) + len(come_back) > R.MAX_TITLES:
-            raise ValueError("A lista está cheia.")
         for t in come_back:
             if t.get("capa") and not trash_cover(t["capa"]):
                 t["capa"] = ""  # sem a capa guardada: a do TMDB volta no laço

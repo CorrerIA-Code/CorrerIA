@@ -109,11 +109,11 @@ describe("Recompensas: who did it", () => {
     assert.equal(text(empty._renderWhoSheet()), "Quem fez? Ninguém do placar (sem pontos)");
   });
 
-  it("the initials beside a task (up to 4 people), and the buttons of the sheet of an event", () => {
+  it("the initials beside a task (everyone of the scoreboard), and the buttons of the sheet of an event", () => {
     const got = [];
     const a = new App({ score: SCORE({ participants: ["Ana", "Davi", "Caio", "Duda", "Edu"] }) });
     const q = a._renderQuickWho("Regar", 5, (p) => got.push(p));
-    assert.deepEqual(controls(q).map((c) => [c.text, c.aria]), [["A", "Ana fez Regar (+5)"], ["D", "Davi fez Regar (+5)"], ["C", "Caio fez Regar (+5)"], ["D", "Duda fez Regar (+5)"], ["Todos fizeram Regar (+5 cada)", "Todos fizeram Regar (+5 cada)"]], "the icon button says it in its name");
+    assert.deepEqual(controls(q).map((c) => [c.text, c.aria]), [["A", "Ana fez Regar (+5)"], ["D", "Davi fez Regar (+5)"], ["C", "Caio fez Regar (+5)"], ["D", "Duda fez Regar (+5)"], ["E", "Edu fez Regar (+5)"], ["Todos fizeram Regar (+5 cada)", "Todos fizeram Regar (+5 cada)"]], "the icon button says it in its name");
     click(q, "Caio fez Regar (+5)");
     assert.deepEqual(controls(a._renderQuickWho("Regar", 0, () => {})).map((c) => c.aria)[0], "Ana fez Regar", "no points: only who");
     const w = a._renderWhoButtons(8, (p) => got.push(p));

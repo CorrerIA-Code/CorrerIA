@@ -175,7 +175,7 @@ def fetch():
                 if (text.url_ok(l.get("site")) and rid not in offered and rid not in with_price and rid not in ignore
                         and (d is None or d <= radius) and text.norm(name_list.get(rid, "")) not in manuals):
                     auto.append((c, l, name_list.get(rid, rid)))
-        for c, l, name in auto[:settings.AUTO_FLYERS if options.option("encartes_auto", cfg) else 0]:
+        for c, l, name in auto[:options.read_limit("encartes_busca", cfg) or None if options.option("encartes_auto", cfg) else 0]:
             state.SEARCH.update({"etapa": "encarte de " + name})
             try:
                 cat_e, partial_e = store_site.read_flyer({"nome": name, "site": l["site"], "categoria": c["id"]}, cfg)

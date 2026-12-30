@@ -8,9 +8,8 @@ import { S } from "../core/state.js";
 import { html } from "../shared/lit.js";
 import { seeMore } from "./home.js";
 
-const STORES = [['steam', 'Steam'], ['epic', 'Epic'], ['gog', 'GOG'], ['itchio', 'itch.io'], ['playstation', 'PlayStation'], ['xbox', 'Xbox'], ['switch', 'Switch'], ['android', 'Android'], ['ios', 'iPhone']];
-/* As de sempre e, depois, as que a GamerPower trouxe, com o nome de lá. */
-const allStores = () => [...STORES, ...((S.e.free || {}).outras || []).map(name => [name, name])];
+/* As da tabela e, depois, as que a GamerPower trouxe, com o nome de lá. */
+const allStores = () => [...((S.e.free || {}).lojas || []), ...((S.e.free || {}).outras || []).map(name => [name, name])];
 const FIRST = 6;
 const ANSWER = 2500;  // quanto o servidor leva para olhar as lojas
 const credit = () => site('https://www.gamerpower.com', 'GamerPower.com');

@@ -237,10 +237,9 @@ class TestRules(unittest.TestCase):
             R.find_category(d, "serie", "Terror")
         R.change_categories(d, {"acao": "apagar", "id": a["id"]})
         self.assertEqual((f["categoria"], [c["nome"] for c in d["categorias"]["filme"]]), ("", ["Clássicos"]), "apagar tira dos títulos")
-        for i in range(R.MAX_CATEGORIES - 1):
+        for i in range(80):
             R.change_categories(d, {"acao": "nova", "tipo": "filme", "nome": f"C{i}"})
-        with self.assertRaisesRegex(R.RuleError, "Até 40"):
-            R.change_categories(d, {"acao": "nova", "tipo": "filme", "nome": "Mais uma"})
+        self.assertEqual(len(d["categorias"]["filme"]), 81, "sem máximo")
 
     def test_data_br(self):
         self.assertEqual(R.br_date("2026-11-27"), "27/11/2026")

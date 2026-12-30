@@ -10,22 +10,13 @@ from helpers import money, text_economia as text
 from integrations import keys, serpapi, web
 from matching import item_name, size
 from search import direct as search_direct, results, silent_stores
-from services import shopping_list
+from services import official_tables, shopping_list
 import settings
 import state
 
 # O AliExpress Afiliados: produto, preço em reais e link, sem IA. App Key e App Secret ficam em /data/segredos.json; o App Secret só entra
 # na assinatura. A chamada é a do SDK oficial (IOP): POST em /sync, os parâmetros do sistema no endereço e os da consulta no corpo,
 # assinados juntos (MD5 de secret + cada nome com o valor, em ordem, + secret, em maiúsculas).
-ALIEXPRESS_ERRORS = {
-    "InvalidAppKey": "O AliExpress não reconheceu o App Key. Confira em openservice.aliexpress.com › App Management.",
-    "IncompleteSignature": "O AliExpress recusou a assinatura: confira o App Secret.",
-    "InvalidSignature": "O AliExpress recusou a assinatura: confira o App Secret.",
-    "ApiCallLimit": "O AliExpress pediu para esperar: consultas demais em pouco tempo.",
-    "AppCallLimited": "O AliExpress pediu para esperar: consultas demais em pouco tempo.",
-    "InsufficientPermission": "O EconomIA não tem acesso à API de afiliados. Peça em openservice.aliexpress.com.",
-    "InvalidApi": "O EconomIA não tem acesso à API de afiliados. Peça em openservice.aliexpress.com.",
-}
 ALIEXPRESS_PRODUCTS = "aliexpress.affiliate.product.query"
 
 
@@ -74,7 +65,7 @@ def aliexpress_query(method, query):
     error = d.get("error_response")
     if isinstance(error, dict):
         code_id = str(error.get("code") or "")
-        raise AliExpressError(ALIEXPRESS_ERRORS.get(code_id) or settings.with_reason(ALIEXPRESS_REFUSAL, error.get("sub_msg") or error.get("msg") or code_id))
+        raise AliExpressError(official_tables.store_error("aliexpress", code_id) or settings.with_reason(ALIEXPRESS_REFUSAL, error.get("sub_msg") or error.get("msg") or code_id))
     rr = (d.get(method.replace(".", "_") + "_response") or {}).get("resp_result")
     if not isinstance(rr, dict):
         return {}

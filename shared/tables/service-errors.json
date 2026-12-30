@@ -2,7 +2,7 @@
  "name": "service-errors",
  "updated": "2026-12-30",
  "source": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes",
- "about": "Os códigos de erro de fora que pedem uma frase nossa, com o que fazer. whatsapp: os números da API da Meta, em developers.facebook.com, que não deixa robô ler. microsoft: os AADSTS do login. google: os motivos (reason) da API do Google, em grupos, porque a frase muda com o serviço. Um código que não está aqui aparece com a mensagem do próprio serviço e o número.",
+ "about": "Os códigos de erro de fora que pedem uma frase nossa, com o que fazer. whatsapp: os números da API da Meta, em developers.facebook.com, que não deixa robô ler. microsoft: os AADSTS do login. google: os motivos (reason) da API do Google, em grupos, porque a frase muda com o serviço. shopee: os números da Open API de afiliados, que só abre para quem tem a conta. aliexpress: os da API de afiliados, em openservice.aliexpress.com. Um código que não está aqui aparece com a mensagem do próprio serviço e o número.",
  "data": {
   "whatsapp": {
    "190": "O token do WhatsApp venceu ou está errado. Gere um token que não vence (Usuário do sistema) e cole de novo.",
@@ -27,6 +27,23 @@
    "desligada": ["accessNotConfigured", "SERVICE_DISABLED"],
    "permissao": ["insufficientPermissions", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"],
    "cheio": ["storageQuotaExceeded", "teamDriveFileLimitExceeded"]
+  },
+  "shopee": {
+   "10020": "A Shopee recusou o App ID ou a senha. Confira em affiliate.shopee.com.br › Open API.",
+   "10030": "A Shopee pediu para esperar: consultas demais em pouco tempo.",
+   "10031": "A Shopee negou o acesso a essa consulta.",
+   "10032": "A Shopee não reconheceu a conta de afiliado.",
+   "10033": "A conta de afiliado está congelada na Shopee.",
+   "10035": "A conta de afiliado não tem acesso à Open API. Peça o acesso em affiliate.shopee.com.br › Open API."
+  },
+  "aliexpress": {
+   "InvalidAppKey": "O AliExpress não reconheceu o App Key. Confira em openservice.aliexpress.com › App Management.",
+   "IncompleteSignature": "O AliExpress recusou a assinatura: confira o App Secret.",
+   "InvalidSignature": "O AliExpress recusou a assinatura: confira o App Secret.",
+   "ApiCallLimit": "O AliExpress pediu para esperar: consultas demais em pouco tempo.",
+   "AppCallLimited": "O AliExpress pediu para esperar: consultas demais em pouco tempo.",
+   "InsufficientPermission": "O EconomIA não tem acesso à API de afiliados. Peça em openservice.aliexpress.com.",
+   "InvalidApi": "O EconomIA não tem acesso à API de afiliados. Peça em openservice.aliexpress.com."
   }
  }
 }

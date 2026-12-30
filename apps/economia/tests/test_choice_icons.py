@@ -29,7 +29,7 @@ class ChoiceIcons(unittest.TestCase):
             # o Roteiro, a Reposição e o Desconto fixo
             "${m ? T_IC.pin : IC_PICK.online}</svg>${m ? stopsTxt(m) : 'Só online'}",
             # Todo prazo em botões (a enable_due_date): o calendário, o x do Nunca e o lápis do Outro; O lugar das distâncias
-            "ic:!x.n ? IC_PICK.nunca : x.un === 'km' ? T_IC.pin : IC_PICK.cal}; }).concat({id:'outro', nome:'Outro', ic:T_IC.edit})",
+            "ic:!x.n ? (c.zero ? IC_PICK.lista : IC_PICK.nunca) : c.ic ? c.ic() : x.un === 'km' ? T_IC.pin : IC_PICK.cal}; }).concat({id:'outro', nome:'Outro', ic:T_IC.edit})",
             # O Ordenar por e o Só o que está na lista das Ofertas
             "${icAg(x[2])}<span>${x[1]}</span></button>", "${icPick(IC_PICK.lista)}<span>Só o que está na lista</span></span>",
             "${icPick(T_IC.tag)}<span>${n}%</span></button>", "${icPick(T_IC.edit)}<span>Outro</span></button>",

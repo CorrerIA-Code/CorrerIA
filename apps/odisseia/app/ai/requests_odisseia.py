@@ -31,10 +31,8 @@ AI_TMP_REPORT = "odisseia/ia-temp"  # relativo a /media (a fonte de mídia "loca
 IA_MOCK = os.environ.get("ODISSEIA_IA_MOCK") == "1" or (settings.DEV and not settings.TOKEN)
 CONVERSATION_LOCK = threading.Lock()
 CONVERSATION_TURN = {"n": 0}  # cada Nova conversa soma 1: a resposta que a IA dá depois dela fica de fora da conversa nova
-MAX_MESSAGES = 60
 PHOTO_KINDS = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 MAX_PHOTO = 8 * 1024 * 1024
-MAX_CONVERSATION_PHOTOS = 6  # Até 6 numa mensagem
 
 
 class AiUsage(USO_M.Usage):

@@ -4,12 +4,14 @@ import { errorMsg, toast } from "../api/server.js";
 import { loadsAIs, loadsUsage, renderUsage, shortWhen } from "../components/ai-usage.js";
 import { DUE_DATES, enableDueDate, renderDueDate, dueDateTxt, presetDays, comma } from "../components/custom-field.js";
 import { IC_PICK } from "../components/icons.js";
+import { T_IC } from "../components/title-icons.js";
 import { renderSide } from "../components/nav.js";
 import { $, arr } from "../core/boot.js";
 import { save } from "../core/save.js";
-import { COMB_KINDS, ETHANOL_LIMIT, ETHANOL_RANGE, MODE, state, ethanolLimit } from "../core/state.js";
+import { COMB_KINDS, ETHANOL_LIMIT, ETHANOL_RANGE, MODE, READ_LIMITS, state, ethanolLimit } from "../core/state.js";
 import { ofHome, noSite } from "../shared/house.js";
-import { draw, html, doMerge, nothing, chunks, travar } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { draw, desenhoSvg, html, doMerge, nothing, chunks, travar } from "../shared/lit.js";
 import { PALETTE } from "../shared/palette.js";
 import { MEM, renderMemory, setMEM } from "./ai-memory.js";
 import { renderBackups } from "./backups.js";
@@ -62,6 +64,18 @@ export function renderStoresOp(){
   enableDueDate(x[0], {prontos:presetDays(x[3]), un:['dia'], rot:'A cada quantos dias', valor:function(){ return {n:state[x[1]] || 0, un:'dia'}; },
     guarda:function(p){ state[x[1]] = p.n; save(p.n ? x[2] + ' a cada ' + dueDateTxt(p.n, 'dia') : x[2] + ' só quando você pedir'); renderStoresOp(); }});
 });
+// quantos folhetos, páginas e encartes a IA lê: 0 é sem limite, e o de início não fica guardado
+var READ_FIELDS = [['option-flyer-pages', 'folheto_paginas', [12, 24], 'pagina', 'Quantas páginas'], ['option-flyers-each', 'folhetos_busca', [3, 6], 'loja', 'Quantas lojas'], ['option-site-flyers', 'encartes_busca', [2, 5], 'loja', 'Quantas lojas']];
+function readLimitOf(k){ var v = state.opcoes[k]; return v === undefined ? READ_LIMITS[k] : v; }
+READ_FIELDS.forEach(function(x){
+  enableDueDate(x[0], {prontos:x[2].concat(0).map(function(n){ return {id:String(n), n:n, un:x[3]}; }), un:[x[3]], rot:x[4], zero:'Sem limite', ic:function(){ return x[3] === 'loja' ? T_IC.store : desenhoSvg(icons.FILE_TEXT); },
+    valor:function(){ return {n:readLimitOf(x[1]), un:x[3]}; },
+    guarda:function(p){ state.opcoes[x[1]] = p.n === READ_LIMITS[x[1]] ? undefined : p.n; save(p.n ? 'Até ' + dueDateTxt(p.n, x[3]) : 'Sem limite'); renderReadLimits(); }});
+});
+function renderReadLimits(){
+  $('leaflets-op').hidden = !state.opcoes.folhetos; $('flyers-op').hidden = !state.opcoes.encartes_auto;
+  READ_FIELDS.forEach(function(x){ renderDueDate(x[0]); });
+}
 [['opLojas-notice', 'lojas'], ['opBen-notice', 'ben'], ['opBaixou-notice', 'baixou']].forEach(function(x){
   $(x[0]).addEventListener('change', function(){
     state[x[1] + '_aviso'] = this.checked;
@@ -130,6 +144,7 @@ $('sensors-txt').textContent = 'O que o EconomIA acompanha aparece no Home Assis
   $('sensors-list').hidden = !state.sensores;
   $('option-items').checked = state.opcoes.itens_sem_preco; $('option-flyers').checked = state.opcoes.encartes_auto; $('option-lists').checked = state.opcoes.listas;
   $('option-direct').checked = state.opcoes.lojas_diretas; $('option-leaflets').checked = state.opcoes.folhetos; $('backup-auto').checked = state.opcoes.backup_auto !== false;
+  renderReadLimits();
   renderRestockOptions();
   $('on-delivery').checked = state.online.mercados_entrega;
   renderDeliveryKm();
@@ -197,10 +212,10 @@ $('option-lists').addEventListener('change', function(){
   }
   save(this.checked ? 'Listas ligadas' : 'Listas desligadas'); renderList();
 });
-$('option-flyers').addEventListener('change', function(){ state.opcoes.encartes_auto = this.checked; save('Opção salva'); });
+$('option-flyers').addEventListener('change', function(){ state.opcoes.encartes_auto = this.checked; save('Opção salva'); renderReadLimits(); });
 $('backup-auto').addEventListener('change', function(){ state.opcoes.backup_auto = this.checked ? undefined : false; renderBackups(); save(this.checked ? 'Backup sozinho ligado' : 'Backup sozinho desligado'); });
 $('option-direct').addEventListener('change', function(){ state.opcoes.lojas_diretas = this.checked; save(this.checked ? 'Busca direta ligada' : 'Busca direta desligada'); renderStages(); renderList(); });
-$('option-leaflets').addEventListener('change', function(){ state.opcoes.folhetos = this.checked; save(this.checked ? 'Folhetos ligados' : 'Folhetos desligados'); renderStages(); renderFlyers(); });
+$('option-leaflets').addEventListener('change', function(){ state.opcoes.folhetos = this.checked; save(this.checked ? 'Folhetos ligados' : 'Folhetos desligados'); renderReadLimits(); renderStages(); renderFlyers(); });
 $('on-delivery').addEventListener('change', function(){
   state.online.mercados_entrega = this.checked; save(this.checked ? 'Mercados que entregam: ligado' : 'Mercados que entregam: desligado');
   renderDeliveryKm(); if (this.checked) refreshesRegion();

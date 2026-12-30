@@ -140,7 +140,7 @@ def merge_category(dest, cat):
         if l["rede"] in stores:
             target = stores[l["rede"]]
             target["fontes"] = sorted(set(target.get("fontes") or []) | set(l["fontes"]))
-            for k in ("folheto", "folheto_ate", "instagram", "instagram_ate"):
+            for k in ("folheto", "folheto_ate", "folheto_lidas", "instagram", "instagram_ate"):
                 if l.get(k):
                     target[k] = l[k]
         else:

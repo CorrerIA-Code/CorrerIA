@@ -58,8 +58,9 @@ A folha só sai quando alguém baixa: ela não vai para a IA nem para o CorrerIA
 
 Em **Configurações › Opções**, no cartão **Avisos de remédio no celular**, ligue **Avisar no celular** (numa instalação nova, começa desligado):
 
-- **Na hora** de cada dose, o celular de quem toma recebe um aviso com **Tomei** e **Adiar 15 min**. Quando a dose é marcada, o aviso some dos celulares.
+- **Na hora** de cada dose, o celular de quem toma recebe um aviso com **Tomei** e **Adiar**. Quando a dose é marcada, o aviso some dos celulares.
 - **Se não tomar** (15 min, 30 min, 1 hora ou, em **Outro**, até 12 horas depois), avisa de novo, também para **Quem cuida**.
+- **Adiar por**: em quanto tempo o aviso volta depois de um toque em **Adiar**.
 - Quem não tem celular, como uma criança ou o gato, avisa já na hora a pessoa escolhida nos **Avisos no celular** dele, em **Mais › Família**, ou **Quem cuida**.
 - **Tocar no silencioso**, em **Opções**, na janela do remédio, começa desligado. Se ninguém marcar **Tomei**, o aviso seguinte toca alto, como um despertador, também no celular de quem cuida: o do atraso, o do **Adiar** ou, com o atraso em **Não**, um 30 minutos depois da dose. No iPhone, ele toca também no Não Perturbe, com a permissão de **Avisos críticos**. No Android, toca pelo volume do despertador; para passar pelo Não Perturbe, libere o canal **alarm_stream** nas notificações do app Home Assistant.
 - **Testar no celular de Ana**, na janela da pessoa, e **Testar no meu celular**, no fim do cartão, mandam um aviso igual ao de verdade. Tocar num botão dele confirma que chegou ao CronologIA.

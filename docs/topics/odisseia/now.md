@@ -30,7 +30,7 @@ No fim do cartão **Quero ver**, sorteia um filme ou uma série que ninguém com
 
 1. Em **O que ver hoje**, acerte o tempo e a idade e toque em **Escolher juntos**. O botão aparece quando pelo menos duas pessoas têm o seu próprio login no Home Assistant.
 2. Em **Com quem**, marque quem vai escolher com você e toque em **Começar**. Quem foi chamado recebe um aviso no celular, e o convite fica no **Agora**.
-3. Passam até 30 títulos do Quero ver, na mesma ordem para todos. **Mudar a última resposta** corrige um toque errado.
+3. Passam os títulos do Quero ver, um por vez, na mesma ordem para todos, até um servir para vocês. **Mudar a última resposta** corrige um toque errado.
 4. O primeiro que todos querem encerra a escolha. **Continuar** tira esse título e segue com os outros.
 
 Se ninguém concordar em nenhum, aparece o mais votado; **Ver o mais votado** mostra antes de todos terminarem. **Sair**, no cartão do Agora, tira só você. Vale uma escolha por vez, e ela acaba sozinha depois de 3 horas sem resposta. As respostas não ficam guardadas.

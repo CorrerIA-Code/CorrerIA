@@ -8,7 +8,8 @@ import path from "node:path";
 import { actor } from "../helpers/actor.js";
 import { remove } from "../shared/data-notice.js";
 import { appDatabase } from "./tables.js";
-import { cleanAway, mirrorLists, NOW_CARDS, nowOrder, fromAnother, foldText, ymdOf } from "../services/kinds.js";
+import { cleanAway, mirrorLists, NOW_CARDS, nowOrder, fromAnother, foldText, ymdOf, useDayParts } from "../services/kinds.js";
+import { SNOOZE, cleanDayParts, cleanNotice, keptHour, snoozeOf } from "../services/house-hours.js";
 import { VERSION_RE } from "./data.js";
 import { dataFollows } from "./series.js";
 import { OldRecords } from "./old-records.js";
@@ -176,20 +177,16 @@ function cleanApp(raw) {
   // Opções › Dia da diarista
   if ("diarista" in raw) out.diarista = cleanCleaner(raw.diarista);
   // Opções › Saúde da família › Vacinas
-  if ("vacinas" in raw) {
-    const v = raw.vacinas && typeof raw.vacinas === "object" ? raw.vacinas : {};
-    out.vacinas = v.on || v.avisar ? { on: !!v.on, avisar: !!v.avisar } : null;
-  }
+  if ("vacinas" in raw) out.vacinas = cleanNotice("vacinas", raw.vacinas);
   // Opções › Saúde da família › Peso, pressão e febre
   if ("medidas" in raw) out.medidas = cleanOptions(raw.medidas);
   // Opções › Família › Documentos que vencem
-  if ("documentos" in raw) {
-    const v = raw.documentos && typeof raw.documentos === "object" ? raw.documentos : {};
-    out.documentos = v.on || v.avisar ? { on: !!v.on, avisar: !!v.avisar } : null;
-  }
+  if ("documentos" in raw) out.documentos = cleanNotice("documentos", raw.documentos);
   // Opções › Família › Carro pelos quilômetros
   if ("carros_on" in raw) out.carros_on = raw.carros_on === true ? true : null;
   if ("chuva_vespera" in raw) out.chuva_vespera = raw.chuva_vespera === true ? true : null;
+  if ("chuva_hora" in raw) out.chuva_hora = keptHour("chuva", raw.chuva_hora).hora || null;
+  if ("partes_do_dia" in raw) out.partes_do_dia = cleanDayParts(raw.partes_do_dia);
   if ("inmet" in raw) out.inmet = stateCodeOf(raw.inmet) ? raw.inmet : null;
   if ("defesa" in raw) out.defesa = cleanTown(raw.defesa);
   if ("notebook_receitas" in raw) out.notebook_receitas = raw.notebook_receitas === true ? true : null;
@@ -244,7 +241,7 @@ function cleanApp(raw) {
   if ("score" in raw) {
     // Recompensas: who competes, how long a period is, and whether the result goes to the phones
     const a = raw.score && typeof raw.score === "object" ? raw.score : {};
-    const participants = [...new Set((Array.isArray(a.participants) ? a.participants : []).map((n) => String(n).trim().slice(0, 40)).filter(Boolean))].slice(0, 10);
+    const participants = [...new Set((Array.isArray(a.participants) ? a.participants : []).map((n) => String(n).trim().slice(0, 40)).filter(Boolean))];
     const every = a.period === "outro" ? scoreEvery(a.every) : null; // O Outro do O placar fecha
     const allowance = cleanAllowance(a.mesada, participants);
     out.score = {
@@ -290,8 +287,9 @@ function cleanApp(raw) {
     out.alerts = {
       meds: a.meds !== false,
       late: Number.isInteger(late) && late >= 0 && late <= LATE_MAX ? late : 30,
+      ...(snoozeOf(a.snooze) === SNOOZE.base ? {} : { snooze: a.snooze }), // o Adiar do remédio, em minutos
       // Quem cuida: people (a phone of before 1.54.0 until Home Assistant says whose it is)
-      caregivers: [...new Set((Array.isArray(a.caregivers) ? a.caregivers : []).map((t) => (typeof t === "string" ? t.trim().slice(0, 60) : "")).filter(Boolean))].slice(0, 10),
+      caregivers: [...new Set((Array.isArray(a.caregivers) ? a.caregivers : []).map((t) => (typeof t === "string" ? t.trim().slice(0, 60) : "")).filter(Boolean))],
     };
   }
   return out;
@@ -462,6 +460,7 @@ export class Store extends StoreBase {
       this._checkDatabase();
     }
     this._once();
+    useDayParts(this.data.app.partes_do_dia);
     this.antigas = new OldRecords({ banco: this.banco, log });
     this.prune();
   }
@@ -542,6 +541,7 @@ export class Store extends StoreBase {
     this.previousBackup(reason, extra, backup);
     this.arquivo.swappedItems();
     this.data = dataFollows(next, swaps);
+    useDayParts(this.data.app.partes_do_dia);
     // A cópia que o app faz sozinho não leva as marcações antigas, e voltar a ela deixa as de agora; o que veio de um backup ou de fora traz as dele
     if (raw.antigas || raw.app_name || reason === "antes-de-zerar") this.antigas.replace(raw.antigas);
     this.antigas.follow(swaps);
@@ -633,6 +633,7 @@ export class Store extends StoreBase {
 
   setApp(changes) {
     this.data.app = merge(this.data.app, cleanApp(changes));
+    useDayParts(this.data.app.partes_do_dia);
     this.save();
     return this.prefs;
   }
@@ -951,7 +952,7 @@ export class Store extends StoreBase {
     if (t) sc.rewards[periodKey] = t;
     else delete sc.rewards[periodKey];
     const map = {};
-    for (const [name, text] of Object.entries(per && typeof per === "object" ? per : {}).slice(0, 10)) {
+    for (const [name, text] of Object.entries(per && typeof per === "object" ? per : {})) {
       const n = String(name).trim().slice(0, 40);
       const v = String(text || "").trim().slice(0, 200);
       if (n && v) map[n] = v;
@@ -1021,8 +1022,9 @@ export class Store extends StoreBase {
     for (const k of Object.keys(sc.prizes)) if (k < oldest) delete sc.prizes[k];
     for (const [k, v] of Object.entries(this.data.sent)) {
       const last = Math.max(...["on", "late", "snoozed", "snooze_until", "mudou", "antes"].map((s) => Date.parse(v && v[s]) || 0));
-      // A da vacina dura mais que a semana do aviso (com 3 dias, ele se repetia até a dose)
-      if (now - last > (k.startsWith("vacina|") ? 15 : 3) * 86400000) delete this.data.sent[k];
+      // A da vacina dura até a dose, que está no fim da chave: com 3 dias, o aviso se repetia até ela
+      const since = k.startsWith("vacina|") ? Math.max(last, Date.parse(k.slice(k.lastIndexOf("|") + 1)) || 0) : last;
+      if (now - since > (k.startsWith("vacina|") ? 15 : 3) * 86400000) delete this.data.sent[k];
     }
   }
 }

@@ -1,11 +1,10 @@
-// O aviso dos documentos que vencem no celular (90 e 30 dias antes e no dia) e a faxina das fotos do documento apagado. As contas ficam no
+// O aviso dos documentos que vencem no celular (90 e 30 dias antes e no dia, ou os dias e a hora que a casa escolhe) e a faxina das fotos do documento apagado. As contas ficam no
 // document-rules.js; a foto nunca vai para a IA, o Gemini Notebook nem os outros apps (server.js).
 import { hashOf } from "./calendar-notices.js";
 import { noticesOf, docName, situation } from "./document-rules.js";
 import { ymdOf } from "./kinds.js";
 import { brDate } from "./vaccine-rules.js";
-
-const HOURS = [10, 20];
+import { chosenDays, isNoticeTime } from "./house-hours.js";
 
 export class Documents {
   constructor({ store, log, home, agenda: calendar }) {
@@ -22,12 +21,11 @@ export class Documents {
     if (this.store.anexos) this.store.anexos.scanDocuments(this.ids(), now);
     const { documentos: documents, people } = this.store.data.app;
     if (!documents || !documents.on || !documents.avisar || this.busy) return;
-    const h = new Date(now).getHours();
-    if (h < HOURS[0] || h >= HOURS[1]) return;
+    if (!isNoticeTime("documentos", documents.hora, now)) return;
     this.busy = true;
     try {
       const today = ymdOf(new Date(now));
-      for (const { quem: who, d, marco: milestone } of noticesOf(people, today)) {
+      for (const { quem: who, d, marco: milestone } of noticesOf(people, today, chosenDays("documentos", documents.antes))) {
         const key = `documento|${d.id}|${milestone}|${d.vence}`;
         if (this.store.data.sent[key]) continue;
         const phones = this.home.vacinas.celulares(who);

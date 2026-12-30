@@ -24,4 +24,4 @@ Depois de escolher o arquivo:
 - **O que entra**: o filme, como Visto, no dia em que foi visto. A série com todos os episódios, como Vista; pela metade, em Continuar vendo, no episódio em que parou. Sem o dia, o título fica sem a data.
 - **O que já está na lista** ganha só o dia, quem viu ou o episódio mais à frente. Nada volta para trás. O filme posto em Quero ver depois daquele dia continua lá, e o que é também de outra pessoa não muda.
 - **Desfazer** tira tudo o que a última importação pôs. O que a casa mudou depois fica como está.
-- O arquivo não fica guardado. Só os nomes dos títulos vão ao TMDB, para a procura. A lista vai até 3.000 títulos.
+- O arquivo não fica guardado. Só os nomes dos títulos vão ao TMDB, para a procura.

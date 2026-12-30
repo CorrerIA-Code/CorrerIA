@@ -111,6 +111,11 @@ export async function connectOutlook({ porPagina: perPage = 1000 } = {}) {
       const a = g.agendas[parts[1]];
       if (!a) throw failure(404, "ErrorItemNotFound");
       if (parts[2] === "calendarView") return itemList(dialog((b) => g.vivos(parts[1]).flatMap((e) => (e.recurrence ? g.vezes(e, b) : [e]))));
+      if (parts[2] === "events" && method === "GET") { // os avulsos e as séries, sem as vezes
+        const before = /^start\/dateTime (lt|ge) '([\d:T-]{19})'$/.exec(q.get("$filter"));
+        if (!before) throw failure(400, "ErrorInvalidUrlQueryFilter");
+        return itemList(g.vivos(parts[1]).filter((e) => (e.ini < Date.parse(`${before[2]}Z`)) === (before[1] === "lt")));
+      }
       if (!a.pode) throw failure(403, "ErrorAccessDenied");
       if (g.transacoes.has(body.transactionId)) throw failure(409, "ErrorDuplicateTransactionId");
       g.transacoes.add(body.transactionId);

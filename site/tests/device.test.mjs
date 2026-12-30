@@ -221,6 +221,18 @@ test("os apps usados têm 10 dias de histórico, para o InventarIA", async (t) =
   assert.deepEqual(c.casa.aparelho.historico("sensor.outro", "", ""), []);
 });
 
+test("dias de muito uso e muitos avisos do banco chegam inteiros", async (t) => {
+  const c = await open(t), now = c.relogio.agora, first = now - 3 * 24 * 3600000;
+  const { id } = c.conta(ANA, { conta: ["apps", "compras"], apps: Array.from({ length: 2_500 }, (_, i) => ({ pacote: `com.exemplo.app${i % 7}`, nome: `App ${i % 7}`, em: first + i * 60000 })) });
+  const [, all] = await c.pedir(`/history/period/${encodeURIComponent(new Date(first - 1000).toISOString())}?filter_entity_id=sensor.site_${id}_last_used_app&minimal_response`);
+  assert.equal(all[0].length, 2_500, "o InventarIA conta todos os dias");
+  await c.pede("subscribe_events", { event_type: "state_changed" });
+  c.conta(ANA, { conta: ["apps", "compras"], avisos: Array.from({ length: 60 }, (_, i) => ({ pacote: "com.exemplo.banco", titulo: "Banco", texto: `Compra de R$ ${i + 1},00`, em: now - 60000 + i })) });
+  const banks = () => c.eventos().filter((e) => e.data.entity_id.endsWith("_last_notification") && e.data.new_state && e.data.new_state.state.startsWith("Compra"));
+  await until(() => banks().length >= 60);
+  assert.equal(banks()[0].data.new_state.state, "Compra de R$ 1,00", "a primeira compra também: antes, só as 20 últimas");
+});
+
 test("o GerencIA acompanha o aviso do banco sem o Home Assistant", async (t) => {
   const c = await open(t), { id } = c.conta(ANA, { conta: ["compras"] }), ent = `sensor.site_${id}_last_notification`;
   const trigger = (entity_id, platform = "state") => c.pede("subscribe_trigger", { trigger: { platform, entity_id } }), r = await trigger([ent]);

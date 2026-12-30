@@ -3,6 +3,7 @@
 import defaultValue from "../tables/domestic-worker.json" with { type: "json" };
 import { foldText, ymdOf } from "./kinds.js";
 import { businessDay } from "../shared/holidays.js";
+import { keptHour } from "./house-hours.js";
 
 export const WORD = "Diarista";
 const VALUE_MAX = 10000;
@@ -29,7 +30,8 @@ export function cleanCleaner(raw) {
   const value = Math.min(VALUE_MAX, Math.max(0, Math.round((Number(raw.valor) || 0) * 100) / 100));
   const day = Number.isInteger(raw.dia) && raw.dia >= 1 && raw.dia <= DIA_MAX ? raw.dia : 0;
   const out = { on: raw.on === true, palavra: /[a-z0-9]/.test(foldText(word)) ? word : WORD, fone: cleanPhone(raw.fone), avisar: raw.avisar === true, conta: raw.conta === true, valor: value, ...(day ? { dia: day } : {}) };
-  return out.on || out.palavra !== WORD || out.fone || out.avisar || out.conta || out.valor || day ? out : null;
+  Object.assign(out, keptHour("diarista", raw.hora));
+  return out.on || out.hora || out.palavra !== WORD || out.fone || out.avisar || out.conta || out.valor || day ? out : null;
 }
 
 /** O que já foi feito: guia, o último mês (AAAA-MM) da guia paga; contas, {compromisso: o dia} do que já foi para o GerencIA. */

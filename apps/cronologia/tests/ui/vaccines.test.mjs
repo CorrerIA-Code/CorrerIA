@@ -59,7 +59,7 @@ describe("as opções e a lista", () => {
   });
   it("ligado: o aviso, a linha de cada um e o toque que abre a janela", async () => {
     const app = await newApp({ Davi: {}, Mimi: { pet: true } });
-    assert.match(text(app._renderHealthOptions()), /Avisar das vacinas no celular Uma semana antes de cada dose\./);
+    assert.match(text(app._renderHealthOptions()), /Avisar das vacinas no celular Antes de cada dose\./);
     assert.match(text(app._renderVaccinesPanel()), /Davi Falta a data de nascimento.*Mimi 1 para marcar/);
     assert.match(text(app._renderNowCardsSheet()), /Vacinas Só quando falta alguma/);
     click(app._renderVaccinesPanel(), /Davi/);

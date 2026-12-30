@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { APPS, ROOT, shellUi, ofShell, ofPanel } from "./apps.js";
 import { DEMO_CSP, DEMO_DAYS } from "./demo.js";
 import { Refusal, PASSWORD_MIN, SESSION_DAYS } from "./people.js";
+import { NAME, TEXT } from "./text-sizes.js";
 import { fromWatch } from "./watch.js";
 import { tagTouch } from "./tag-touch.js";
 
@@ -338,7 +339,7 @@ ${body}</html>`, { "content-type": "text/html; charset=utf-8", ...extra });
   async daqui(req, res, p, q) {
     if (p.startsWith("/api/")) return this.api(req, res, p.slice(5));
     if (req.method !== "GET" && req.method !== "HEAD") return this._answer(res, 405, "");
-    const screen = (name, title, data) => this._page(res, 200, title, `<body><main id="screen" class="box"></main><script type="module" src="${HERE}/site.js?v=${html(this.versao)}"></script></body>`, { tela: name, raiz: HERE, senha: PASSWORD_MIN, ...data });
+    const screen = (name, title, data) => this._page(res, 200, title, `<body><main id="screen" class="box"></main><script type="module" src="${HERE}/site.js?v=${html(this.versao)}"></script></body>`, { tela: name, raiz: HERE, senha: PASSWORD_MIN, nomes: NAME, textos: TEXT, ...data });
     if (p === "/vivo") return this._answer(res, 200, "ok", { "content-type": "text/plain", "cache-control": "no-store" }); // para o Docker saber que abriu
     if (p === "/entrar") {
       const goBack = this._goBack(q.get("voltar"));

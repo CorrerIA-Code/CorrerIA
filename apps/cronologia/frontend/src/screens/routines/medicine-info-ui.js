@@ -51,7 +51,7 @@ export const MedInfoMixin = (Base) =>
       );
       const hs = cat.map((c) => c.time).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t || ""));
       if (!e.allDay && e.start) hs.push(hm(e.start));
-      return [...new Set(hs)].sort().slice(0, 8);
+      return [...new Set(hs)].sort();
     }
 
     async _savePersonProfile(who, profile) {

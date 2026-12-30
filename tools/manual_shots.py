@@ -172,6 +172,7 @@ SHOTS = {
         "modelos": "Adicionar › Rotina",
         "revezar": "Mais › Rotinas › Editar Lavar a louça › Revezar › Ana › Beto › ^Quem faz",
         "periodo": "Mais › Rotinas › Editar Lavar a louça › Manhã › ^Horário",
+        "partes-do-dia": f"{OPTIONS} › [Partes do dia]",
         "depois-de-feita": "Mais › Rotinas › Editar Lavar a louça › Depois de feita › ^Repete",
         "pular": "Lavar a louça",
         "rotinas-hoje": "[Rotina da casa]",

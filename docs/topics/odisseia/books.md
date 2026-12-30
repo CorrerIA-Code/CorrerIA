@@ -26,7 +26,7 @@ Em **Configurações › Integrações › Kindle**: a página dos livros em **L
 2. No fim, copie o endereço da página e cole no **Endereço copiado**. O endereço vale poucos minutos.
 3. Toque em **Conectar**.
 
-- De meia em meia hora, o OdisseIA lê os 10 livros mais recentes do Kindle e procura cada um nos seus livros em **Quero ler** e em **Lendo**, pelo nome e pelo autor.
+- De meia em meia hora, o OdisseIA olha o que foi lido no Kindle e procura cada livro nos seus em **Quero ler** e em **Lendo**, pelo nome e pelo autor.
 - O Kindle diz a posição em porcentagem, e a página sai do total de páginas da ficha. Sem o total, a página não anda. A página que você marcou à mão só anda para a frente.
 - O livro que termina no Kindle fica na última página: quem marca **Lido** é você.
 - O OdisseIA só lê: não compra, não baixa livro e não muda nada lá. O código da conta fica só no OdisseIA, não aparece na tela e não vai no Exportar. Na sua conta da Amazon, o OdisseIA aparece na lista de aparelhos, e o **Desconectar** o tira de lá.

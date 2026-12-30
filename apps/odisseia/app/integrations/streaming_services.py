@@ -8,14 +8,15 @@ import re
 import urllib.request
 
 from shared import safe_files
-from shared.live_tables import bundled
+from shared.live_tables import bundled, is_page
 from shared.text import fold_symbols_words
+from shared.text_sizes import NAME
 
 # o que sobra do nome depois delas: «Max anual» e «Plano Max» são a HBO Max; «Claude Max» não é
 GENERICS = {"a", "anual", "anuncios", "assinatura", "basico", "casa", "com", "da", "de", "do", "familia", "mensal", "o", "padrao", "plano", "platinum",
              "premium", "sem", "standard", "streaming", "tv", "ultimate"}
 TABLE = "streamings"
-MAX_SERVICES, MAX_KNOWN, FEWEST_KNOWN = 60, 24, 5
+MAX_KNOWN, FEWEST_KNOWN = 200, 5  # quantos a tabela pode ter
 WORD, LEAVING_ID = re.compile(r"[a-z0-9]+(?: [a-z0-9]+)*\*?"), re.compile(r"[a-z0-9]{2,30}")
 
 
@@ -43,6 +44,22 @@ def check_table(data):
         raise ValueError("os nomes iguais")
     if not isinstance(data.get("lojas", []), list) or not all(isinstance(w, str) and w in same for w in data.get("lojas", [])):
         raise ValueError("as lojas")
+    if "historicos" in data:  # a tabela de antes não tem
+        _check_history(data["historicos"])
+
+
+# de onde o Importar o que já vi lê, e o site de cada um: o programa sabe ler estes (nos quatro últimos, com o already-seen.js colado na página da pessoa). A tabela diz o
+# nome e a página de agora, sempre no site do próprio serviço
+HISTORY_SITES = {"netflix": "netflix.com", "prime": "primevideo.com", "disney": "disneyplus.com", "hbo": "hbomax.com", "globoplay": "globo.com", "apple": "tv.apple.com"}
+
+
+def _check_history(rows):
+    known_ones = [r for r in rows if isinstance(r, dict) and r.get("id") in HISTORY_SITES] if isinstance(rows, list) else []  # um que este módulo não sabe ler fica de fora
+    if sorted(r["id"] for r in known_ones) != sorted(HISTORY_SITES):
+        raise ValueError("os históricos: a lista")
+    for r in known_ones:
+        if not _is_name(r.get("nome")) or r.get("de") not in ("da", "do") or not is_page(r.get("site"), HISTORY_SITES[r["id"]]):
+            raise ValueError(f"os históricos: {r['id']}")
 
 
 _now = {"source": []}  # source: os que o TMDB tem no Brasil (services/streaming_list.py)
@@ -50,6 +67,7 @@ _now = {"source": []}  # source: os que o TMDB tem no Brasil (services/streaming
 
 def use_table(data):
     """Passa a valer esta tabela: a de app/tables ou a mais nova que o data/tables.py baixou."""
+    _now["history"] = [r for r in data.get("historicos") or bundled(TABLE)["historicos"] if r["id"] in HISTORY_SITES]
     _now.update(names=[r["nome"] for r in data["servicos"]], same=data["iguais"], rents=frozenset(data.get("lojas", ())), alone={w: r["nome"] for r in data["servicos"] for w in r.get("exatas", ())},
                 leaving={r["nome"]: r["saida"] for r in data["servicos"] if r.get("saida")},
                 patterns=[(r["nome"], re.compile("|".join(rf"\b{re.escape(w.rstrip('*'))}" + ("" if w.endswith("*") else r"\b") for w in r["palavras"]))) for r in data["servicos"]])
@@ -67,7 +85,12 @@ def use_source(names):
 def known():
     """Os streamings do Brasil que a tela oferece: os da tabela que o TMDB ainda tem e, depois, os que só ele conhece. Sem a lista dele, os da tabela."""
     source = _now["source"]
-    return ([n for n in _now["names"] if n in source] + [n for n in source if n not in _now["names"]])[:MAX_KNOWN] if source else list(_now["names"])
+    return ([n for n in _now["names"] if n in source] + [n for n in source if n not in _now["names"]]) if source else list(_now["names"])
+
+
+def histories():
+    """De onde o Importar o que já vi lê: [{id, nome, de ("da" ou "do"), site}]."""
+    return _now["history"]
 
 
 def table_names():
@@ -113,15 +136,15 @@ def clear_decisions(v):
     """{serviço: true (a pessoa marcou) ou false (desmarcou)}, só o que ela tocou."""
     out = {}
     for n, on in (v.items() if isinstance(v, dict) else ()):
-        n = service_name(" ".join(str(n).split())[:60])
+        n = service_name(" ".join(str(n).split())[:NAME])
         if n and isinstance(on, bool):
             out[n] = on
-    return dict(list(out.items())[:MAX_SERVICES])
+    return out
 
 
 def clean_names(v):
-    names = [service_name(" ".join(x.split())[:60]) for x in (v if isinstance(v, list) else []) if isinstance(x, str) and x.strip()]
-    return list(dict.fromkeys(names))[:MAX_SERVICES]
+    names = [service_name(" ".join(x.split())[:NAME]) for x in (v if isinstance(v, list) else []) if isinstance(x, str) and x.strip()]
+    return list(dict.fromkeys(names))
 
 
 def of_home(settings):
@@ -135,7 +158,7 @@ def all_items(settings, title_list):
     other_items = {n for t in title_list for k in ("assinatura", "gratis") for n in (t.get("onde") or {}).get(k) or []}
     other_items |= set(settings.get("servicos_gerencia") or []) | {n for n, on in (settings.get("servicos") or {}).items() if on}
     first = known()
-    return (first + sorted(other_items - set(first), key=words))[:MAX_SERVICES]
+    return (first + sorted(other_items - set(first), key=words))
 
 
 def connection(file):

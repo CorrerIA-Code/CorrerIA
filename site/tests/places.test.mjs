@@ -8,7 +8,8 @@ import { build } from "../app/lib/apps.js";
 import { Home } from "../app/lib/house.js";
 import { Place, TIME, ofText, metersOf, point } from "../app/lib/places.js";
 import { Bridge } from "../app/lib/bridge.js";
-import { fromWMO, fromOpenWeather, fromWeatherApi, readWeather, readAddresses } from "../app/lib/weather.js";
+import { fromWMO, fromOpenWeather, readWeather, readAddresses } from "../app/lib/weather.js";
+import { fromWeatherApi } from "../app/lib/outside-lists.js";
 import { KEY, enableWeather } from "./_weather.mjs";
 
 process.env.TZ = "America/Sao_Paulo";
@@ -203,8 +204,8 @@ test("os lugares: criar, mudar e apagar, sem dois com o mesmo nome", async (t) =
   l.apagar("zone.site_escola_do_davi_2");
   assert.deepEqual(l.publicItem().lugares.map((x) => [x.nome, x.onde, x.raio]), [["Escola do Davi", "Rua de cima", 500], ["Natação", "-22.9056, -47.0608", 100]]);
   assert.deepEqual(c.mudou.at(-1).map((e) => e && e.entity_id), [null, "zone.site_escola_do_davi_2"], "o apagado some dos apps");
-  for (let i = 0; i < 28; i++) l.salvar({ nome: `Lugar ${i}`, ...CAMPINAS });
-  assert.throws(() => l.salvar({ nome: "Mais um", ...CAMPINAS }), /até 30 lugares/);
+  for (let i = 0; i < 80; i++) l.salvar({ nome: `Lugar ${i}`, ...CAMPINAS });
+  assert.equal(l.publicItem().lugares.length, 82, "sem máximo");
 });
 
 test("onde cada um está: o lugar mais perto que alcança a posição", async (t) => {

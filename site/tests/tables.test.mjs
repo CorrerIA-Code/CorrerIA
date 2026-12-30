@@ -9,6 +9,7 @@ import { TABLE as VERSIONS, apiVersion, checkApiVersions, useApiVersions } from 
 import { findCity, readWeather } from "../app/lib/weather.js";
 import { TABLE as ERRORS, checkServiceErrors, refusalGroup, useServiceErrors } from "../app/lib/service-errors.js";
 import { createTables, keepFresh } from "../app/lib/tables.js";
+import { WEATHER, ZONES, checkWeather, checkZones, fromWeatherApi, useWeather, useZones, windowsZone } from "../app/lib/outside-lists.js";
 
 const read = (name) => fs.readFileSync(new URL(`../${name}`, import.meta.url), "utf8").replaceAll("\r", "");
 const BUNDLED = JSON.parse(read(`app/tables/${TABLE}.json`));
@@ -111,4 +112,20 @@ test("os motivos de recusa do Google vêm da tabela", async (t) => {
 
 test("as cópias do site são iguais às de shared/", () => {
   for (const [ours, theirs] of [["app/lib/live-tables.js", "../shared/node/live-tables.js"], ["app/lib/api-versions.js", "../shared/node/api-versions.js"], [`app/tables/${TABLE}.json`, `../shared/tables/${TABLE}.json`], [`app/tables/${VERSIONS}.json`, `../shared/tables/${VERSIONS}.json`], [`app/tables/${ERRORS}.json`, `../shared/tables/${ERRORS}.json`]]) assert.equal(read(ours), read(theirs), "rode o tools/sync_shared.py");
+});
+
+test("os fusos do Windows e os códigos do WeatherAPI: o que a tabela diz vale na hora, e a errada não entra", async (t) => {
+  const zones = JSON.parse(read(`app/tables/${ZONES}.json`)), weather = JSON.parse(read(`app/tables/${WEATHER}.json`));
+  t.after(() => (useZones(zones.data), useWeather(weather.data)));
+  assert.deepEqual([fromWeatherApi(1117), fromWeatherApi(1301), fromWeatherApi("constructor")], ["snowy", "cloudy", "cloudy"], "o que ninguém conhece não vira chuva");
+  const newOne = structuredClone(weather);
+  Object.assign(newOne, { updated: "2027-01-02" }).data.weatherapi["1301"] = "hail";
+  const { tables, clock } = open(t, () => reply(newOne), WEATHER);
+  clock.now += 25 * 3600000;
+  await tables.refresh();
+  assert.equal(fromWeatherApi(1301), "hail");
+  for (const data of [null, {}, { weatherapi: {} }, { weatherapi: { ...weather.data.weatherapi, 1000: "sol" } }, { weatherapi: { ...weather.data.weatherapi, x: "sunny" } }]) assert.throws(() => checkWeather(data), JSON.stringify(data).slice(0, 60));
+  const { "America/Sao_Paulo": sp, ...without } = zones.data.fusos;
+  assert.equal(sp, windowsZone("America/Sao_Paulo"));
+  for (const data of [null, {}, { fusos: without }, { fusos: { ...zones.data.fusos, "A B": "X Time" } }, { fusos: { ...zones.data.fusos, "Lugar/Novo": "<b>" } }, { fusos: { ...zones.data.fusos, "Lugar/Novo": 3 } }]) assert.throws(() => checkZones(data));
 });

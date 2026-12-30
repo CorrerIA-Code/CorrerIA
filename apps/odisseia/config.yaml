@@ -1,5 +1,5 @@
 name: OdisseIA
-version: "0.120.19"
+version: "0.121.0"
 image: ghcr.io/correria-code/odisseia
 slug: odisseia
 description: Os filmes, as séries, os jogos e os livros, com o que cada um quer ver ou já viu, o próximo episódio e onde assistir no Brasil.

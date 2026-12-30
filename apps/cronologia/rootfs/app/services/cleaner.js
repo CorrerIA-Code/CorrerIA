@@ -6,10 +6,10 @@ import { Shopping, IS_VALID } from "../integrations/shopping-list.js";
 import { awayOn, foldText, occurrenceKey, parseKind, ymdOf } from "./kinds.js";
 import { homeLate, roomsOfKind } from "../reports/report.js";
 import { dayOf, msFrom } from "../data/series.js";
+import { isNoticeTime } from "./house-hours.js";
 import { isHers, guideRule, zapLink, message, hasGuide, dueGuide } from "./cleaner-rules.js";
 
 const DAY = 86400000;
-const NOTICE = [18, 21]; // o aviso da véspera, na mesma hora do da chuva
 const ROOMS = 6;
 const ITEMS = 4;
 const PRODUCTS_LIST = 12;
@@ -136,8 +136,7 @@ export class Cleaner {
       const v = this.visita(o, now);
       if (v) await this.readAbsence(now);
       if (v && v.hoje && o.conta && o.valor) await this.conta(o, v, now);
-      const h = new Date(now).getHours();
-      if (o.avisar && h >= NOTICE[0] && h < NOTICE[1]) await this.avisa(o, v, now);
+      if (o.avisar && isNoticeTime("diarista", o.hora, now)) await this.avisa(o, v, now);
     } finally {
       this.busy = false;
     }

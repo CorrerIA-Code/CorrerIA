@@ -199,6 +199,7 @@ def instagram_result(store, p, r, cfg):
         l["fontes"] = ["Instagram"]
         l["instagram"] = l.pop("folheto", None) or p["url"]
         l["instagram_ate"] = l.pop("folheto_ate", None)
+        l.pop("folheto_lidas", None)
     return cat, partial
 
 

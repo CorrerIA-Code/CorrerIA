@@ -126,7 +126,7 @@ class Tables(unittest.TestCase):
         rows = lambda kinds: {row["nome"] for row in tables.for_screen(kinds)}  # noqa: E731
         self.assertEqual(rows(everything), {row["nome"] for row in tables.LIMITS.for_screen()})
         self.assertEqual(rows(everything), set(tables.OF_KINDS), "toda linha do cartão diz de que tipo é")
-        self.assertEqual(rows(everything) - rows({**everything, "jogo": False}), {"Entrada nas lojas de jogos"})
+        self.assertEqual(rows(everything) - rows({**everything, "jogo": False}), {"Entrada nas lojas de jogos", "Lojas dos jogos grátis"})
         done = {"changed": ["Entrada nas lojas de jogos", "Limite da OMDb"], "failed": 0, "tables": tables.LIMITS.for_screen()}
         with mock.patch.object(tables.LIMITS, "refresh_now", return_value=done):
             answer = tables.refresh_now({**everything, "jogo": False})

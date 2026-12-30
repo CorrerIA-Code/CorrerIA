@@ -46,16 +46,17 @@ const fields = (app) =>
     .filter((c) => /class="pickf (t|d)\b/.test(c.attrs) && c.on.click)
     .map((c) => ({ tipo: /class="pickf (t|d)\b/.exec(c.attrs)[1], aria: c.aria, valor: (/data-value="([^"]*)"/.exec(c.attrs) || [])[1] || "", abre: c.on.click }));
 
-/** Toca no campo i, escolhe na janela (a hora 07 e os 35 minutos; ou o dia 15 do mês que aparece) e devolve o escolhido. */
-async function chooses(app, i) {
+/** Toca no campo i, escolhe na janela (a hora hour e os 35 minutos; ou o dia 15 do mês que aparece) e devolve o escolhido. */
+async function chooses(app, i, hour = 7) {
   const f = fields(app)[i];
   const p = f.abre({ currentTarget: new El("button"), preventDefault() {}, stopPropagation() {} });
   assert.ok(window.__whenPick.isOpen(), `${f.aria}: the window of the app opened`);
   let chosen;
   if (f.tipo === "t") {
-    click(sight(), "07");
+    const hh = String(hour).padStart(2, "0");
+    click(sight(), hh);
     click(sight(), "35");
-    chosen = "07:35";
+    chosen = `${hh}:35`;
   } else {
     const day = controls(sight()).find((c) => /data-d="\d{4}-\d{2}-15"/.test(c.attrs) && !/\boff\b/.test(c.attrs));
     chosen = /data-d="([^"]+)"/.exec(day.attrs)[1];
@@ -76,7 +77,8 @@ async function eachField(app, where, opens) {
   for (let i = 0; i < n; i++) {
     app._sheet = null;
     await opens();
-    const { f, escolhido: chosen } = await chooses(app, i);
+    // as Partes do dia só valem em ordem: cada uma tem a sua hora
+    const { f, escolhido: chosen } = await chooses(app, i, { "Tarde começa": 13, "Noite começa": 19 }[fields(app)[i].aria.split(":")[0]]);
     // what is saved by the server (the reminder of the placar) comes back a moment later: on a busy machine, more
     const saw = () => (fields(app)[i] || {}).valor === chosen || render(app._renderSheet()).html.includes(chosen) || JSON.stringify(app._form).includes(chosen);
     for (let k = 0; k < 100 && !saw(); k++) await waits(10);

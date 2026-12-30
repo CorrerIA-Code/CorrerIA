@@ -17,6 +17,10 @@ from services import search
 import settings
 from shared.ai_answer import extract_json
 from shared.text import fold_symbols
+from shared.text_sizes import NAME, TEXT
+
+
+PER_SCREEN = 60  # as mensagens que vão de uma vez para a tela: as de antes, no Mensagens anteriores dela
 
 
 def read_conversation():
@@ -24,13 +28,19 @@ def read_conversation():
         c = store.DATABASE.read("conversa")
     except (OSError, ValueError):
         c = {}
-    msgs = [m for m in c.get("mensagens") or [] if isinstance(m, dict) and m.get("papel") in ("eu", "ia")][-requests.MAX_MESSAGES:]
+    msgs = [m for m in c.get("mensagens") or [] if isinstance(m, dict) and m.get("papel") in ("eu", "ia")]
     pend = c.get("pendente") if isinstance(c.get("pendente"), list) and c.get("pendente") else None
     return {"mensagens": msgs, "pendente": pend}
 
 
+def for_screen(c, upto=None):
+    """A Conversa como a tela pede: as últimas PER_SCREEN mensagens ou, com upto, as de antes daquela; em `antes`, quantas ficaram para trás."""
+    end = len(c["mensagens"]) if upto is None else max(0, min(upto, len(c["mensagens"])))
+    start = max(0, end - PER_SCREEN)
+    return {**c, "mensagens": c["mensagens"][start:end], "antes": start}
+
+
 def write_conversation(c):
-    c["mensagens"] = c["mensagens"][-requests.MAX_MESSAGES:]
     store.DATABASE.write("conversa", c)
     return c
 
@@ -69,16 +79,16 @@ def confirm_once(body, user_id):
 
 def talk(body, user_id):
     """Uma mensagem da Conversa (o texto e, se houver, as fotos) e a resposta da IA; uma mudança espera o Sim.
-    As fotos em anexos (até 6); o anexo de uma foto só continua valendo."""
+    As fotos em anexos; o anexo de uma foto só continua valendo."""
     requests.needs_ai()
-    text = str(body.get("texto") or "").strip()[:2000]
+    text = str(body.get("texto") or "").strip()
+    if len(text) > TEXT:
+        raise ValueError(f"A mensagem vai até {TEXT} letras, e a sua tem {len(text)}. Mande em duas.")
     item_list = body.get("anexos")
     if item_list is None:
         item_list = [body["anexo"]] if isinstance(body.get("anexo"), dict) else []
     if not isinstance(item_list, list):
         raise ValueError("Mande as fotos numa lista.")
-    if len(item_list) > requests.MAX_CONVERSATION_PHOTOS:
-        raise ValueError(f"No máximo {requests.MAX_CONVERSATION_PHOTOS} fotos por mensagem.")
     read_items = [_conversation_photo(an) for an in item_list]
     photos, minis = [f for f, _ in read_items], [m for _, m in read_items if m]
     if not text and not photos:
@@ -108,21 +118,33 @@ def talk(body, user_id):
         return write_conversation(c)
 
 
-MAX_READ = 12
+PART_LINES, PART_CHARS = 30, 4_000  # o pedaço de uma mensagem comprida que a IA lê por vez: cada nome ainda vai à busca
+
+
+def text_part(text):
+    """(o começo do texto, que cabe num pedido, o resto): em linhas inteiras; uma linha enorme, em palavras inteiras."""
+    lines, size, n = text.split("\n"), 0, 0
+    while n < len(lines) and n < PART_LINES and size + len(lines[n]) <= PART_CHARS:
+        size += len(lines[n]) + 1
+        n += 1
+    if n:
+        return "\n".join(lines[:n]).strip(), "\n".join(lines[n:]).strip()
+    at = lines[0].rfind(" ", 1, PART_CHARS)
+    at = at if at > 0 else PART_CHARS
+    return text[:at].strip(), text[at:].strip()
 
 
 def read_titles(body):
     """O Colar mensagem e o
     Ler com IA do Adicionar, como nos outros apps. A IA só diz os nomes (e o tipo e o ano, se der); cada um vai à busca de
     sempre (TMDB, IGDB, livros) e volta como um resultado dela, para a pessoa pôr na lista pelas capas. Nada grava aqui.
-    -> {resultados, nao_achei}"""
+    Uma mensagem comprida é lida em pedaços, um por pedido: a tela manda o resto.
+    -> {resultados, nao_achei, resto?}"""
     requests.needs_ai()
-    text = str(body.get("texto") or "").strip()[:6000]
+    text, rest = text_part(str(body.get("texto") or "").strip())
     item_list = body.get("anexos") or []
     if not isinstance(item_list, list):
         raise ValueError("Mande as fotos numa lista.")
-    if len(item_list) > requests.MAX_CONVERSATION_PHOTOS:
-        raise ValueError(f"No máximo {requests.MAX_CONVERSATION_PHOTOS} fotos de uma vez.")
     photos = [_conversation_photo(an)[0] for an in item_list]
     if not text and not photos:
         raise ValueError("Cole a mensagem ou escolha uma foto.")
@@ -131,7 +153,7 @@ def read_titles(body):
     instr = (f"Ache os títulos de {', '.join(names[t] for t in kinds if t in names)} "
              + ("citados na mensagem abaixo" if text else "que aparecem na foto (capas, pôsteres, caixas, lombadas, telas)")
              + ". Responda só com JSON: {\"titulos\": [{\"tipo\": \"" + "|".join(kinds) + "\", \"nome\": \"o nome do título\", "
-             f"\"ano\": o ano ou null}}]}}, no máximo {MAX_READ}, sem repetir. Nada inventado: sem título, a lista vazia."
+             "\"ano\": o ano ou null}]}, todos, sem repetir. Nada inventado: sem título, a lista vazia."
              + (f"\n\nMensagem:\n{text}" if text else ""))
     task = "foto_titulos" if photos else "mensagem"
     if requests.simulated(bool(photos)):  # a IA simulada: cada linha da mensagem é um nome; a foto, um jogo de exemplo
@@ -140,8 +162,8 @@ def read_titles(body):
     else:
         data = extract_json(requests.ai_call(task, instr, "fotos" if photos else "conversa", photos or None))
     request_list, seen_items = [], set()
-    for x in (data.get("titulos") if isinstance(data.get("titulos"), list) else [])[:MAX_READ]:
-        name = " ".join(str((x or {}).get("nome") or "").split())[:120] if isinstance(x, dict) else ""
+    for x in (data.get("titulos") if isinstance(data.get("titulos"), list) else []):
+        name = " ".join(str((x or {}).get("nome") or "").split())[:NAME] if isinstance(x, dict) else ""
         if len(name) < 2 or fold_symbols(name) in seen_items:
             continue
         seen_items.add(fold_symbols(name))
@@ -160,7 +182,7 @@ def read_titles(body):
         elif key not in refs:
             refs.add(key)
             results.append(did_find)
-    return {"resultados": results, "nao_achei": no}
+    return {"resultados": results, "nao_achei": no, **({"resto": rest} if rest else {})}
 
 
 def confirm(yes, user_id):

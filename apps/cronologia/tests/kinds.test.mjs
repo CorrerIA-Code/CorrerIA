@@ -21,7 +21,8 @@ import {
   sameDayAfter,
   PERIODS,
   periodInfo,
-  periodOfHour,
+  periodAt,
+  useDayParts,
   periodRank,
   periodPassed,
   parseKind,
@@ -239,18 +240,33 @@ describe("parts of the day", () => {
     assert.deepEqual(
       PERIODS.map((p) => [p.id, p.from]),
       [
-        ["manha", 5],
-        ["tarde", 12],
-        ["noite", 18],
+        ["manha", "05:00"],
+        ["tarde", "12:00"],
+        ["noite", "18:00"],
       ],
     );
     assert.equal(periodInfo("tarde").label, "Tarde");
     assert.equal(periodInfo("x"), null);
     assert.equal(periodInfo(""), null);
   });
-  it("periodOfHour: the small hours are still the night", () => {
+  it("periodAt: the small hours are still the night", () => {
     const want = { 0: "noite", 3: "noite", 4: "noite", 5: "manha", 11: "manha", 12: "tarde", 17: "tarde", 18: "noite", 23: "noite" };
-    for (const [h, p] of Object.entries(want)) assert.equal(periodOfHour(Number(h)), p, `${h}h`);
+    for (const [h, p] of Object.entries(want)) assert.equal(periodAt(`${h.padStart(2, "0")}:00`), p, `${h}h`);
+    assert.equal(periodAt(at(2026, 11, 2, 11, 59)), "manha");
+  });
+  it("as partes que a casa escolheu: quem acorda às 10h não vê a rotina da manhã atrasada", (t) => {
+    t.after(() => useDayParts(null));
+    const noon = at(2026, 11, 2, 12, 30);
+    assert.deepEqual([periodPassed("manha", noon), periodAt(noon)], [true, "tarde"]);
+    useDayParts({ manha: "10:00", tarde: "14:30", noite: "20:00" });
+    assert.deepEqual([periodPassed("manha", noon), periodAt(noon), periodAt("14:29"), periodAt("14:30"), periodAt("09:59")], [false, "manha", "manha", "tarde", "noite"]);
+    assert.deepEqual(PERIODS.map((p) => [p.from, p.until, p.at, ...p.span]), [
+      ["10:00", "14:30", "10:00", "10:00", "12:00"],
+      ["14:30", "20:00", "14:30", "14:30", "17:00"],
+      ["20:00", "24:00", "20:00", "20:00", "22:00"],
+    ]);
+    useDayParts({ manha: "13:00", tarde: "12:00", noite: "18:00" });
+    assert.equal(periodInfo("manha").from, "05:00", "fora de ordem, valem as de início");
   });
   it("periodRank at 8h: manhã, any time, tarde, noite", () => {
     const now = at(2026, 11, 2, 8);

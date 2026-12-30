@@ -1,6 +1,6 @@
 {
 "name": "airports",
-"updated": "2026-12-29",
+"updated": "2026-12-30",
 "source": "https://ourairports.com/data/",
 "about": "A cidade de cada aeroporto com voo comercial, pela sigla de três letras, em português quando há um nome. Da lista aberta do OurAirports, em domínio público.",
 "data": {
@@ -2017,6 +2017,7 @@
 "LSY": "Lismore",
 "LTD": "Ghadames",
 "LTI": "Altai",
+"LTJ": "Luntai",
 "LTM": "Lethem",
 "LTN": "Londres",
 "LTO": "Loreto",
@@ -3689,6 +3690,7 @@
 "WNZ": "Wenzhou",
 "WOS": "Wonsan",
 "WPL": "Powell River",
+"WPU": "Puerto Williams",
 "WRE": "Whangarei",
 "WRG": "Wrangell",
 "WRO": "Wrocław",

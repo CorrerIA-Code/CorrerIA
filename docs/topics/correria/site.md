@@ -179,7 +179,7 @@ Se a página do passo 2 pedir um diretório, crie antes a [conta gratuita do Azu
 
 - **Quando muda**: o que você faz nos módulos vai na hora. O que muda lá chega em até 3 minutos do Google Agenda e em até 5 do Google Tasks e do Outlook. **Atualizar agora** busca na hora.
 - **Só para ver**: as que têm o olho, como a de feriados, não aceitam mudança pelos módulos.
-- **O que aparece**: os compromissos dos últimos dois anos em diante; no Outlook, até dois anos à frente. Das tarefas concluídas, as dos últimos dois meses.
+- **O que aparece**: tudo, desde o primeiro compromisso, e também as tarefas concluídas. No Outlook, o que você muda lá num compromisso de mais de dois anos atrás ou à frente leva até uma semana para chegar aqui. No Google Tasks, uma concluída há mais de dois meses leva até um dia.
 - **Prazo no Google Tasks**: o Google guarda só o dia, sem a hora.
 - **Repetição**: a que só o Google ou o Outlook sabe fazer aparece certa, mas se muda lá.
 - **Convidados**: o Outlook avisa cada um da mudança. O Google não avisa.

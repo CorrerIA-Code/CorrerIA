@@ -6,6 +6,7 @@ import { personColor } from "./calendar-owners.js";
 import { datePickField } from "../../components/date-picker.js";
 import { otherButton, otherRow, isValid } from "../now/other-number.js";
 import { fromYmd, plural, ymd } from "../../helpers/util.js";
+import { daysBeforeField, noticeHourField } from "../settings/house-hours-ui.js";
 import { icon } from "../../helpers/icon.js";
 
 const initial = (n) => (n || "?").trim().charAt(0).toUpperCase();
@@ -301,7 +302,8 @@ export const VaccinesMixin = (Base) =>
       return html`<div class="panel" id="saude-familia">
         ${this._secHead("users", "Família")}
         ${key("on", "Vacinas", "A lista de cada pessoa e pet em Mais › Família. As que faltam aparecem no Agora.")}
-        ${o.on ? html`<div class="sub-op"><div class="sub-box cleaner-op">${key("avisar", "Avisar das vacinas no celular", "Uma semana antes de cada dose.")}</div></div>` : nothing}
+        ${o.on ? html`<div class="sub-op"><div class="sub-box cleaner-op">${key("avisar", "Avisar das vacinas no celular", "Antes de cada dose.")}
+          ${o.avisar ? html`${daysBeforeField(this, "vacinas", o.antes, (antes) => this._saveAppPrefs({ vacinas: { ...o, antes } }))}${noticeHourField("vacinas", o.hora, (hora) => this._saveAppPrefs({ vacinas: { ...o, hora } }))}` : nothing}</div></div>` : nothing}
         ${this._renderMeasuresOptions()}
         ${this._renderDocumentsOptions()}
         ${this._renderSuitcaseOption()}

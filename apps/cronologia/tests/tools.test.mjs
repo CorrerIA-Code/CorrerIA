@@ -13,6 +13,7 @@ import { parseDay, parseTime, repeatText, partsId, whenMs } from "../rootfs/app/
 import { Tools } from "../rootfs/app/ai/tools.js";
 import { parseKind } from "../rootfs/app/services/kinds.js";
 import { TodoLists } from "../rootfs/app/integrations/todos.js";
+import { useDayParts } from "../rootfs/app/services/kinds.js";
 
 const NOW = at(2026, 11, 2, 14, 0); // Monday
 let dir;
@@ -614,7 +615,7 @@ describe("1.235.0: o Avisar antes e o Tocar no silencioso", () => {
     await s.call("avisos", { agenda: false, atraso_minutos: 15 });
     assert.deepEqual([s.store.data.app.agenda_mudou, s.store.data.app.alerts.late], [undefined, 15]);
     await s.refused("avisos", { agenda: "sim" }, /agenda: true ou false/);
-    await s.refused("avisos", {}, /mande remedios, atraso_minutos, quem_cuida, agenda, chuva, tempestade ou defesa_civil/);
+    await s.refused("avisos", {}, /mande remedios, atraso_minutos, adiar_minutos, quem_cuida, agenda, chuva, tempestade ou defesa_civil/);
   });
   it("1.238.0 (CR-N02): chegar, a hora de sair do compromisso com local", async () => {
     const s = setup();
@@ -641,7 +642,7 @@ describe("1.235.0: o Avisar antes e o Tocar no silencioso", () => {
     const s = setup();
     const before = await s.read("opcoes");
     assert.deepEqual([before.integracoes.tempo, before.avisos.chuva, before.avisos.tempestade], [false, false, "nao"]);
-    assert.match((await s.call("avisos", { chuva: true, tempestade: "norte goiano" })).texto, /avisa às 18h.*Norte Goiano/);
+    assert.match((await s.call("avisos", { chuva: true, tempestade: "norte goiano" })).texto, /avisa na véspera.*Norte Goiano/);
     assert.deepEqual([s.store.data.app.chuva_vespera, s.store.data.app.inmet], [true, "Norte Goiano"]);
     assert.equal((await s.read("opcoes")).avisos.tempestade, "Norte Goiano");
     assert.match((await s.call("avisos", { chuva: false, tempestade: "não" })).texto, /não avisa na véspera.*INMET não chegam/);
@@ -1825,9 +1826,9 @@ describe("1.123.0: what only the screen did", () => {
     const s = setup();
     fakeAll(s);
     let r = await s.read("opcoes");
-    assert.deepEqual(r.opcoes, { semana_comeca: "segunda", local_e_notas: true, achar_horario_livre: false, mandar_para_fora: false, contar_os_dias: false, remedios_da_viagem: false, carro_pelos_quilometros: false, esconder_o_que_passou: false, tarefas_sem_prazo: false, tarefas_fora_do_calendario: false, listas_de_fora: [], esconder_contas: false, marcar_por_outros: false, placar_na_tela_cheia: true, calendario_padrao: null, sensores: false, sensores_de_saude: {}, feriados: true, backup_sozinho: true, dia_da_diarista: false, vacinas: false, medidas: false, documentos: false, preparar_compromissos: false, como_se_faz: false });
+    assert.deepEqual(r.opcoes, { semana_comeca: "segunda", local_e_notas: true, achar_horario_livre: false, mandar_para_fora: false, contar_os_dias: false, remedios_da_viagem: false, carro_pelos_quilometros: false, esconder_o_que_passou: false, tarefas_sem_prazo: false, tarefas_fora_do_calendario: false, listas_de_fora: [], esconder_contas: false, marcar_por_outros: false, placar_na_tela_cheia: true, calendario_padrao: null, sensores: false, sensores_de_saude: {}, feriados: true, backup_sozinho: true, dia_da_diarista: false, vacinas: false, medidas: false, partes_do_dia: { manha: "05:00", tarde: "12:00", noite: "18:00" }, documentos: false, preparar_compromissos: false, como_se_faz: false });
     assert.deepEqual(r.recompensas, { ligado: true, participantes: ["Ana", "Beto"], periodo: "semana", avisar_resultado: true, pontuar_a_mao: false, lembrete: "nao", lembrete_para: "todos", mesada: false });
-    assert.deepEqual(r.avisos, { remedios: true, atraso_minutos: 30, quem_cuida: [], agenda: false, chuva: false, tempestade: "nao", defesa_civil: "nao" });
+    assert.deepEqual(r.avisos, { remedios: true, atraso_minutos: 30, adiar_minutos: 15, quem_cuida: [], agenda: false, chuva: false, chuva_hora: "18:00", tempestade: "nao", defesa_civil: "nao" });
     assert.deepEqual(r.pessoas, [{ nome: "Ana" }]);
     const t = (await s.call("mudar_opcoes", { semana_comeca: "domingo", local_e_notas: true, placar_na_tela_cheia: false, listas_de_fora: ["mercado"], calendario_padrao: "casa", resolvia: true, marcar_por_outros: true })).texto;
     assert.equal(t, "Opções mudadas: a semana começa no domingo; Local e observações nos compromissos; o Feito pergunta quem fez; o placar sai da Tela cheia; integração com o ResolvIA ligada; de fora da agenda: Mercado; calendário padrão: Casa.");
@@ -2057,10 +2058,12 @@ describe("the edges of the tools of the options (what each one says)", () => {
     assert.equal(s.store.data.app.week_start, 0);
   });
 
-  it("recompensas: the people as a list, up to 10; the reminder for some of them or for all", async () => {
+  it("recompensas: the people as a list, as many as the house has; the reminder for some of them or for all", async () => {
     const s = setup({ app: { people: { ...folks(11), Beto: {}, Carla: {} } } });
     await s.refused("recompensas", { participantes: "Ana" }, /participantes: a lista das pessoas/);
-    await s.refused("recompensas", { participantes: [...Object.keys(folks(11))] }, /participantes: até 10 pessoas/);
+    await s.call("recompensas", { participantes: ["Beto", ...Object.keys(folks(11))] });
+    assert.equal(s.store.data.app.score.participants.length, 12);
+    await s.call("recompensas", { participantes: ["Ana", "Beto"] });
     await s.refused("recompensas", { lembrete_para: "Ana" }, /lembrete_para: a lista de quem recebe/);
     await s.refused("recompensas", { lembrete_para: ["Carla"] }, /Carla não participa do placar\. Participam: Ana, Beto\./);
     assert.equal((await s.call("recompensas", { lembrete_para: ["Ana"] })).texto, "Recompensas: o lembrete vai para Ana.");
@@ -2071,6 +2074,22 @@ describe("the edges of the tools of the options (what each one says)", () => {
     await s.call("recompensas", { lembrete_para: ["Beto"] });
     assert.equal((await s.call("recompensas", { participantes: ["Ana", "Carla"] })).texto, "Recompensas: participam Ana, Carla.");
     assert.deepEqual(s.store.data.app.score.remind_to, []);
+  });
+
+  it("as horas da casa: as partes do dia, a hora e os dias de cada aviso, e o Adiar", async (t) => {
+    t.after(() => useDayParts(null));
+    const s = setup();
+    const said = await s.call("mudar_opcoes", { partes_do_dia: { manha: "10:00", tarde: "14:00" }, vacinas: true, vacinas_hora: "20:00", vacinas_dias_antes: 30, documentos: true, documentos_dias_antes: [0, 180], documentos_hora: "19:00", diarista_hora: "20:30" });
+    assert.equal(said.texto, "Opções mudadas: o aviso da diarista sai às 20:30; vacinas: sim; documentos que vencem: sim; a manhã começa às 10:00, a tarde às 14:00 e a noite às 18:00; o aviso das vacinas sai às 20:00; o aviso das vacinas sai 30 dias antes; o aviso dos documentos sai às 19:00; o aviso dos documentos sai 180 dias antes, no dia.");
+    const { opcoes: o } = JSON.parse((await s.call("opcoes")).texto);
+    assert.deepEqual([o.partes_do_dia, o.vacinas_hora, o.vacinas_dias_antes, o.documentos_hora, o.documentos_dias_antes], [{ manha: "10:00", tarde: "14:00", noite: "18:00" }, "20:00", 30, "19:00", [180, 0]]);
+    assert.equal(s.store.data.app.diarista.hora, "20:30");
+    await s.refused("mudar_opcoes", { partes_do_dia: { manha: "19:00" } }, /nesta ordem/);
+    await s.refused("mudar_opcoes", { vacinas_hora: "8h" }, /vacinas_hora: o horário, HH:MM/);
+    await s.refused("mudar_opcoes", { documentos_dias_antes: [] }, /documentos_dias_antes: de 0 a 730/);
+    assert.equal((await s.call("avisos", { adiar_minutos: 60, chuva: true, chuva_hora: "20:00" })).texto, "Avisos: o Adiar avisa de novo em 1 hora; a chuva dos compromissos de amanhã avisa na véspera; o aviso da chuva sai às 20:00.");
+    assert.deepEqual([s.store.data.app.alerts.snooze, s.store.data.app.chuva_hora], [60, "20:00"]);
+    await s.refused("avisos", { adiar_minutos: 0 }, /adiar_minutos: de 1 a 720/);
   });
 
   it("avisos: the medicines stop warning on the phone", async () => {
@@ -2731,12 +2750,12 @@ describe("1.242.0 (FA-S02): o dia da diarista", () => {
     const t = (await call("mudar_opcoes", { dia_da_diarista: true, diarista_nome: "Faxina", diarista_whatsapp: "(51) 99999-1234", diarista_avisar: true, diarista_valor: 180 })).texto.replaceAll("\u00a0", " ");
     assert.match(t, /o dia da diarista ligado.*«Faxina».*\(51\) 99999-1234.*aviso na véspera da diarista.*Contas a pagar: R\$ 180,00/);
     assert.deepEqual(store.data.app.diarista, { on: true, palavra: "Faxina", fone: "5551999991234", avisar: true, conta: true, valor: 180 });
-    assert.deepEqual((await read("opcoes")).opcoes.diarista, { nome: "Faxina", whatsapp: "(51) 99999-1234", avisar: true, valor: 180, dia_da_guia: 20 });
+    assert.deepEqual((await read("opcoes")).opcoes.diarista, { nome: "Faxina", hora_do_aviso: "18:00", whatsapp: "(51) 99999-1234", avisar: true, valor: 180, dia_da_guia: 20 });
     assert.ok(f.listItems().some((x) => x.nome === "diarista"));
     home.index = { ...home.index, diarista: { tem: true } };
     assert.equal((await call("diarista")).texto, "Nenhum compromisso «Faxina» hoje nem amanhã.");
     await call("mudar_opcoes", { diarista_nome: " ", diarista_whatsapp: "", diarista_avisar: false, diarista_valor: 0 });
-    assert.deepEqual((await read("opcoes")).opcoes.diarista, { nome: "Diarista", whatsapp: "nao", avisar: false, valor: 0, dia_da_guia: 20 });
+    assert.deepEqual((await read("opcoes")).opcoes.diarista, { nome: "Diarista", hora_do_aviso: "18:00", whatsapp: "nao", avisar: false, valor: 0, dia_da_guia: 20 });
     assert.match((await call("mudar_opcoes", { diarista_dia_da_guia: 7 })).texto, /a guia do eSocial vence no dia 7/);
     assert.deepEqual([store.data.app.diarista.dia, (await read("opcoes")).opcoes.diarista.dia_da_guia], [7, 7]);
     assert.match((await call("mudar_opcoes", { diarista_dia_da_guia: 0 })).texto, /no dia da lei/);

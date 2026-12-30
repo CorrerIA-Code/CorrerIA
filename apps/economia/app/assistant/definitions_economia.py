@@ -233,12 +233,14 @@ CORRERIA_TOOLS = [
                   "quem foi escolhido na tela; mercados_que_entregam: liga ou desliga os mercados da região que entregam no CEP, e "
                   "distancia_entrega_km, até onde procurar por eles (mais que raio_km, até 50); avisar_item_que_baixou, o aviso no celular "
                   "(para quem foi escolhido na tela), depois da busca, dos itens da lista abaixo da média de preço. Mudar o CEP ou os "
-                  "tipos pede uma busca nova (economia_buscar_agora).",
+                  "tipos pede uma busca nova (economia_buscar_agora). paginas_por_folheto, folhetos_por_busca (de quantas lojas a IA lê um folheto novo) e "
+                  "encartes_por_busca: 0 é sem limite; mais páginas gastam mais pedidos à IA.",
      "entrada": schema._obj({"cep": {"type": "string"}, "raio_km": {"type": "number", "minimum": 1, "maximum": 30},
                       "tipos": {"type": "array", "items": {"type": "string", "enum": ["mercados", "farmacias", "petshops", "online"]}},
                       **{k: {"type": "integer", "minimum": 0, "maximum": 20} for k in ("adultos", "criancas", "bebes", "cachorros", "gatos")},
                       **{k: {"type": "boolean"} for k in ("listas_prontas", "itens_sem_preco", "encartes", "lojas_diretas", "folhetos", "remedios_do_cronologia",
                                                           "consumiveis_do_inventario", "receitas_do_memoria", "limite_do_mercado", "ja_tem_em_casa", "alergias_da_familia", "remedio_mais_barato", "foto_do_que_compram", "hora_de_sair_do_cronologia", "backup_sozinho", "sensores")},
+                      **{k: {"type": "integer", "minimum": 0, "maximum": money.COUNT_LIMIT} for k in ("paginas_por_folheto", "folhetos_por_busca", "encartes_por_busca")},
                       "combustiveis": {"type": "array", "items": {"type": "string"}},
                       "postos": {"type": "boolean"}, "buscar_preco_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
                       "etanol_compensa_ate_pct": {"type": "integer", "minimum": ethanol.ETHANOL_RANGE[0], "maximum": ethanol.ETHANOL_RANGE[1]},

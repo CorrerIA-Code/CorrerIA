@@ -1,6 +1,7 @@
 // O tempo pela IA: as opções (a chuva na véspera, a região do INMET e a cidade da Defesa Civil) e os avisos de perigo que valem.
 import { REGIONS, noticeName, whenNotice } from "../integrations/inmet.js";
 import { foldText } from "../services/kinds.js";
+import { askedHour } from "./hour-options.js";
 
 /** Para o resumo: {avisos_de_perigo: [{aviso, quando, texto, fonte}]}; sem nenhum, ou com os avisos desligados, {}. weather: o tempo do índice. */
 export function dangerSummary(weather, now) {
@@ -24,7 +25,11 @@ export async function weatherOptions(asked, { app, cities, fail }) {
   if (asked.chuva !== undefined) {
     if (typeof asked.chuva !== "boolean") throw fail("chuva: true ou false.");
     change.chuva_vespera = asked.chuva;
-    said.push(asked.chuva ? "a chuva dos compromissos de amanhã avisa às 18h" : "a chuva não avisa na véspera");
+    said.push(asked.chuva ? "a chuva dos compromissos de amanhã avisa na véspera" : "a chuva não avisa na véspera");
+  }
+  if (asked.chuva_hora !== undefined) {
+    change.chuva_hora = askedHour(asked, "chuva_hora", fail);
+    said.push(`o aviso da chuva sai às ${asked.chuva_hora}`);
   }
   if (asked.tempestade !== undefined) {
     const region = Object.values(REGIONS).flatMap((names) => names.slice(1)).find((name) => foldText(name) === wanted("tempestade")) || null;

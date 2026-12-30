@@ -8,7 +8,7 @@ import threading
 import time
 
 VALID_S = 3 * 3600  # 3 horas sem ninguém responder: acabou
-MIN_TITLES, MAX_TITLES = 2, 30
+MIN_TITLES = 2
 
 
 def check(s):
@@ -68,7 +68,7 @@ class TogetherSession:
         if len(who) < 2 or any(p not in they_can for p in who):
             raise ValueError("Escolha com quem você vai escolher.")
         ids = list(dict.fromkeys(ids)) if isinstance(ids, list) and all(isinstance(t, str) for t in ids) else []
-        if not MIN_TITLES <= len(ids) <= MAX_TITLES or any(t not in are_valid for t in ids):
+        if len(ids) < MIN_TITLES or any(t not in are_valid for t in ids):
             raise ValueError("Os títulos do Quero ver mudaram. Abra O que ver hoje de novo.")
         with self.lock:
             s = self._of_turn(are_valid)

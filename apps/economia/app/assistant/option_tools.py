@@ -14,6 +14,10 @@ from stores import benefits, names, region, routine
 from assistant import schema
 
 
+# quantos a IA lê: o nome na ferramenta e o da opção guardada
+READ_LIMIT_NAMES = (("paginas_por_folheto", "folheto_paginas"), ("folhetos_por_busca", "folhetos_busca"), ("encartes_por_busca", "encartes_busca"))
+
+
 def _tool_options(a, cfg, of):
     p = cfg.get("perfil") if isinstance(cfg.get("perfil"), dict) else {}
     pets = p.get("pets") if isinstance(p.get("pets"), dict) else {}
@@ -25,6 +29,7 @@ def _tool_options(a, cfg, of):
         "nunca_mostrar": p.get("nunca_produtos") or [], "clubes": [(info.get(c) or {}).get("nome") or c for c in cfg.get("clubes") or []],
         "listas_prontas": op.get("listas") is True, "itens_sem_preco": op.get("itens_sem_preco") is not False, "encartes": op.get("encartes_auto") is not False,
         "folhetos": options.option("folhetos", cfg), **({"nenhum_folheto_desde": since} if (since := weekly.none_since(cfg)) else {}), "backup_sozinho": options.option("backup_auto", cfg),
+        **{k: options.read_limit(key, cfg) or "sem limite" for k, key in READ_LIMIT_NAMES},
         "lojas_diretas": op.get("lojas_diretas") is not False, "remedios_do_cronologia": (cfg.get("repor") or {}).get("cronologia") is True,
         "consumiveis_do_inventario": (cfg.get("repor") or {}).get("inventario") is True,
         "receitas_do_memoria": (cfg.get("repor") or {}).get("memoria") is True, "limite_do_mercado": restock.restock_enabled(cfg, "limite"),
@@ -93,6 +98,15 @@ def _tool_change_options(a, cfg, of):
                 raise schema.ToolError(f"{k}: true ou false.")
             op[key] = a[k]
             mud.append(f"{k.replace('_', ' ')} {'ligado' if a[k] else 'desligado'}")
+    for k, key in READ_LIMIT_NAMES:
+        if a.get(k) is None:
+            continue
+        if not options.read_limit_ok(a[k]):
+            raise schema.ToolError(f"{k}: de 1 a {money.COUNT_LIMIT}, ou 0 para sem limite.")
+        op.pop(key, None)
+        if a[k] != options.READ_LIMITS[key]:  # O de início não fica guardado
+            op[key] = a[k]
+        mud.append(f"{k.replace('_', ' ')}: {a[k] or 'sem limite'}")
     if a.get("backup_sozinho") is not None:  # Ligado de início, só o desligado fica guardado
         if not isinstance(a["backup_sozinho"], bool):
             raise schema.ToolError("backup_sozinho: true ou false.")

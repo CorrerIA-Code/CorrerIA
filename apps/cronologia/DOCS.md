@@ -174,7 +174,7 @@ O que dá para fazer depende do calendário, e o CronologIA só mostra os botõe
 O nome vem primeiro e fica sempre aberto. Os outros campos fecham num toque no título e mostram ao lado o escolhido (**Começa · Hoje**); o aparelho lembra. As chaves da janela, como o **Pular feriados**, ficam em **Opções**, no fim.
 
 - **Começa** é o dia: **Hoje**, **Amanhã**, **Sábado**, **Próx. semana** ou **Outra data**, que abre o mês. ‹ e › trocam o mês, e tocar no nome dele mostra os meses do ano. Numa data que já passou, os atalhos são **Hoje** e **Ontem**.
-- **Horário**: **Dia todo**; **Manhã**, **Tarde** e **Noite** põem a parte do dia inteira (das 8h ao meio-dia, das 13h às 17h e das 18h às 22h); **15 min**, **30 min** e **1 h** põem a duração. Embaixo ficam a hora de começar e a de terminar. O horário é sempre em 24 horas: toque na hora e depois nos minutos, de 5 em 5.
+- **Horário**: **Dia todo**; **Manhã**, **Tarde** e **Noite** põem a parte do dia inteira, e as horas aparecem embaixo (a casa muda as partes em **Configurações › Opções › Partes do dia**); **15 min**, **30 min** e **1 h** põem a duração. Embaixo ficam a hora de começar e a de terminar. O horário é sempre em 24 horas: toque na hora e depois nos minutos, de 5 em 5.
 - **Repete**: Não, Todo dia, Toda semana, Todo mês, Todo ano ou **Outro**: a cada quantos dias (até 365), semanas (até 52), meses (até 120) ou anos (até 10). Em **Toda semana**, marque um ou mais dias; o compromisso começa no primeiro deles a partir da data.
 - **No fim do mês**: o que se repete todo mês no dia 29, 30 ou 31 cai no último dia dos meses curtos. Na **Conta** e na **Rotina**, os botões embaixo do Repete dizem o dia: **No dia** da data, **Último dia do mês** ou **Último dia útil** (o último de segunda a sexta; um feriado não muda).
 - **Local** e **Observações** começam desligados: ligue em **Mais › Configurações › Opções › Adicionar**. Um compromisso que já tem um deles continua mostrando os dois. Desligados, a IA também não escreve o local nem as observações de um compromisso pela Conversa. As de um remédio, uma rotina, uma conta ou uma manutenção ela escreve sempre.
@@ -282,7 +282,11 @@ Tudo o que está cadastrado: rotinas, remédios, manutenções e contas. O **+**
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/periodo.webp" width="260" alt="O período"></p>
 
-Uma rotina sem horário pode ter um período: **Manhã** (das 5h ao meio-dia), **Tarde** (até as 18h) ou **Noite** (até as 5h). As listas de hoje seguem o dia: primeiro o período de agora, depois o que ficou de um que já passou, as de qualquer hora e, por fim, os que vão chegar. Uma rotina num horário entra no período dele.
+Uma rotina sem horário pode ter um período: **Manhã**, **Tarde** ou **Noite**. As listas de hoje seguem o dia: primeiro o período de agora, depois o que ficou de um que já passou, as de qualquer hora e, por fim, os que vão chegar. Uma rotina num horário entra no período dele.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/partes-do-dia.webp" width="260" alt="As partes do dia"></p>
+
+A hora em que cada parte começa fica em **Configurações › Opções › Partes do dia**, para a casa que acorda ou janta em outro horário. A noite vai até a manhã seguinte. A Tela cheia e os botões **Manhã**, **Tarde** e **Noite** seguem a mesma escolha.
 
 ### Rotina que volta depois de feita
 
@@ -399,7 +403,7 @@ Toque em **Outro aparelho**: a lista passa a ser a dos sensores que dizem o esta
 
 A mesma escolha aparece para a máquina que o CronologIA já conhece: em **Automático**, ele decide; a palavra que você marcar vale mais. As palavras conhecidas vêm da tabela **Estados dos aparelhos**, em **Mais › Configurações › Dados › Tabelas**.
 
-Na tomada que mede, o aparelho está trabalhando a partir de 10 W e terminou depois de 5 minutos abaixo disso. Menos de 3 minutos trabalhando é só um teste. No **Editar**, a escolha vale na hora; no **Adicionar**, ao salvar. A lixeira tira o aparelho.
+Na tomada que mede, o campo **Ligado a partir de** diz com quantos watts o aparelho está trabalhando, e mostra quanto ele gasta agora. Ele terminou depois de 5 minutos abaixo disso. Se a rotina nunca aparece feita, o aparelho gasta parado: ponha um número maior que o de agora. Menos de 3 minutos trabalhando é só um teste. No **Editar**, a escolha vale na hora; no **Adicionar**, ao salvar. A lixeira tira o aparelho.
 
 ### Mais puladas e Esquecidas
 
@@ -490,8 +494,9 @@ A folha só sai quando alguém baixa: ela não vai para a IA nem para o CorrerIA
 
 Em **Configurações › Opções**, no cartão **Avisos de remédio no celular**, ligue **Avisar no celular** (numa instalação nova, começa desligado):
 
-- **Na hora** de cada dose, o celular de quem toma recebe um aviso com **Tomei** e **Adiar 15 min**. Quando a dose é marcada, o aviso some dos celulares.
+- **Na hora** de cada dose, o celular de quem toma recebe um aviso com **Tomei** e **Adiar**. Quando a dose é marcada, o aviso some dos celulares.
 - **Se não tomar** (15 min, 30 min, 1 hora ou, em **Outro**, até 12 horas depois), avisa de novo, também para **Quem cuida**.
+- **Adiar por**: em quanto tempo o aviso volta depois de um toque em **Adiar**.
 - Quem não tem celular, como uma criança ou o gato, avisa já na hora a pessoa escolhida nos **Avisos no celular** dele, em **Mais › Família**, ou **Quem cuida**.
 - **Tocar no silencioso**, em **Opções**, na janela do remédio, começa desligado. Se ninguém marcar **Tomei**, o aviso seguinte toca alto, como um despertador, também no celular de quem cuida: o do atraso, o do **Adiar** ou, com o atraso em **Não**, um 30 minutos depois da dose. No iPhone, ele toca também no Não Perturbe, com a permissão de **Avisos críticos**. No Android, toca pelo volume do despertador; para passar pelo Não Perturbe, libere o canal **alarm_stream** nas notificações do app Home Assistant.
 - **Testar no celular de Ana**, na janela da pessoa, e **Testar no meu celular**, no fim do cartão, mandam um aviso igual ao de verdade. Tocar num botão dele confirma que chegou ao CronologIA.
@@ -569,7 +574,7 @@ A lista de vacinas de cada pessoa e de cada pet, com o que falta e as próximas.
 - **Outra vacina** põe na lista uma que não está nela, como a V10 do cachorro ou a de herpes-zóster.
 - **Ler a caderneta com IA** precisa da IA ligada. A foto vai para a IA escolhida e não fica guardada. Confira cada dose antes de marcar: a IA pode errar uma data escrita à mão.
 - O **Agora** mostra quem tem vacina atrasada ou nas próximas duas semanas. Quem nunca marcou nenhuma dose não aparece ali. A atrasada aparece também no CorrerIA: no **Hoje nos módulos** e nos quadros **Agenda de hoje** e **Atenção agora**. Com a **Visita**, some.
-- **Avisar das vacinas no celular** manda um aviso uma semana antes, das 10h às 20h. Vai para o celular da pessoa ou, sem celular, para o de quem cuida.
+- **Avisar das vacinas no celular** manda um aviso antes de cada dose. Escolha em **Quanto antes** e em **Horário**. Vai para o celular da pessoa ou, sem celular, para o de quem cuida.
 
 As idades e os intervalos são os do [calendário nacional de vacinação](https://www.gov.br/saude/pt-br/vacinacao/publicacoes/instrucao-normativa-que-instrui-o-calendario-nacional-de-vacinacao-2026.pdf), do Ministério da Saúde. Quando ele muda, a tabela nova chega sozinha, uma vez por dia, sem atualizar o CronologIA. Em **Mais › Configurações › Dados › Tabelas**, você vê de quando ela é e busca na hora com **Atualizar agora**. A dose de daqui a mais de 12 anos não aparece. A lista não vale para gestante, povos indígenas, profissional de saúde nem quem tem doença crônica, que têm outras vacinas. A da raiva, para cão e gato, é uma por ano. O posto, o médico ou o veterinário decide a dose e a data.
 
@@ -633,7 +638,7 @@ A validade dos documentos de cada pessoa e de cada pet. Começa desligado.
 - **Não vence** serve para a identidade de quem não precisa renovar.
 - **Anexos** guarda a foto ou o PDF, até 6 arquivos por documento. Eles ficam no CronologIA e nos backups dele. Não vão para a IA, para o Gemini Notebook nem para os outros módulos.
 - O **Agora** mostra o que venceu ou vence em até 30 dias. A Tela cheia não tem esse cartão. O que já venceu aparece também no CorrerIA: no **Hoje nos módulos** e nos quadros **Agenda de hoje** e **Atenção agora**. Com a **Visita**, some.
-- **Avisar dos documentos no celular** manda um aviso 90 e 30 dias antes e no dia, das 10h às 20h. Vai para o celular da pessoa ou, sem celular, para o de quem cuida.
+- **Avisar dos documentos no celular** manda um aviso antes de cada documento vencer. Em **Quanto antes**, marque um ou mais, como **6 meses** para o passaporte e **No dia**; em **Horário**, a hora. Vai para o celular da pessoa ou, sem celular, para o de quem cuida.
 - **Nas Férias**: com um voo marcado, o cartão mostra em vermelho o passaporte ou o visto que vence antes do voo ou da volta. Alguns países pedem mais meses de validade: confira a regra do país.
 - Ao apagar um documento, as fotos dele saem um dia depois. Até lá, o **Desfazer** traz tudo de volta.
 
@@ -674,7 +679,7 @@ Na véspera e no dia em que a diarista vem, um cartão no **Agora** traz a mensa
 O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manutenção vencida) e o que falta comprar.
 
 - **Mandar no WhatsApp** abre a conversa com o texto escrito. O CronologIA não manda nada sozinho.
-- **Avisar na véspera** manda um aviso às 18h, com o mesmo botão, para o celular de quem tem o compromisso na agenda.
+- **Avisar na véspera** manda um aviso, com o mesmo botão, para o celular de quem tem o compromisso na agenda. Escolha a hora em **Horário**.
 - **Pôr o pagamento no GerencIA** cria a conta com o **Valor do dia**, no dia da visita. Precisa da integração com o GerencIA.
 - **O que falta comprar** vem do EconomIA. Ligue lá os **Remédios e limpeza do CronologIA**, nas Opções, em Reposição.
 
@@ -721,7 +726,7 @@ Em **Mais › Configurações › Integrações › Tempo**. Tudo começa deslig
 
 - **Mostrar o tempo nos compromissos**: a linha mostra a hora em que a chuva começa e a temperatura, como **Chuva às 16h · 27°**. Usa a previsão do tempo do Home Assistant, lida a cada 30 minutos. Sem a previsão da hora, vale a do dia: **Chuva no dia · 18° a 27°**. A ficha mostra também a chance de chuva. O compromisso de dia todo só tem o tempo na ficha.
 - Ficam sem o tempo as reuniões pela internet (um link no **Local**), os remédios, as rotinas, as contas e os **Dias fora**.
-- **Avisar na véspera se vai chover**: às 18h, cada pessoa recebe no celular os compromissos de amanhã com chuva, num aviso só. No calendário da casa, todos recebem. Conta como chuva a chance de 50% ou mais.
+- **Avisar na véspera se vai chover**: no **Horário** que você escolher, cada pessoa recebe no celular os compromissos de amanhã com chuva, num aviso só. No calendário da casa, todos recebem. Conta como chuva a chance de 50% ou mais.
 - **Avisos de tempestade**: escolha o estado e a região. O CronologIA lê os avisos do INMET a cada 30 minutos e manda **Perigo** e **Grande Perigo** para o celular de todos, uma vez cada um. O que começa em mais de 3 horas espera das 7h às 22h para tocar. No alto do **Agora**, o aviso fica até acabar, com o texto e o link do INMET. No CorrerIA, ele aparece no **Hoje nos módulos** e na **Ronda do dia**. O **Perigo Potencial** não aparece.
 - **Alertas da Defesa Civil**: aparece depois da região. Escolha a cidade, e os alertas altos e extremos dela chegam no celular de todos: tempestade, vendaval, inundação, deslizamento, onda de calor e outros. No alto do **Agora**, o alerta fica até acabar, com o que fazer. O que só prorroga um alerta que ainda vale não toca de novo.
 

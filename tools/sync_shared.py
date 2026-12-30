@@ -23,7 +23,8 @@ STATE = os.path.join(ROOT, ".sync-shared.json")  # o que foi entregue da última
 IGNORE = os.path.join(ROOT, "apps", ".gitignore")
 # o site se monta na máquina de cada casa, só com a pasta site/: estas cópias vão para o git, e o --check confere que são iguais
 SITE = {"shared/node/live-tables.js": "site/app/lib/live-tables.js", "shared/node/api-versions.js": "site/app/lib/api-versions.js", "shared/tables/push-services.json": "site/app/tables/push-services.json",
-        "shared/tables/api-versions.json": "site/app/tables/api-versions.json", "shared/tables/service-errors.json": "site/app/tables/service-errors.json"}
+        "shared/tables/api-versions.json": "site/app/tables/api-versions.json", "shared/tables/service-errors.json": "site/app/tables/service-errors.json",
+        "shared/tables/windows-zones.json": "site/app/tables/windows-zones.json", "shared/tables/weather-codes.json": "site/app/tables/weather-codes.json", "shared/node/text-sizes.js": "site/app/lib/text-sizes.js"}
 
 
 def load():

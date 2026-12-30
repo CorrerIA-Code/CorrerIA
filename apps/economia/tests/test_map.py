@@ -375,7 +375,7 @@ class Edges(MapBase):
         no_location = dict(place("Mercado Sem Local", 0.2, ("supermarket",)), location={})
         self.stores.route_list["/google/texto"] = lambda p: {"places": [no_name, no_location, place("Mercado Fechado", 0.2, ("supermarket",), status="CLOSED_PERMANENTLY"),
                                                                   place("Mercado Aberto", 0.2, ("supermarket",))]}
-        out = S.google_scan(LAT, LON, 1000, ["mercados"], "k", pages=1)
+        out = S.google_scan(LAT, LON, 1000, ["mercados"], "k")
         self.assertEqual({l["nome"] for l in out}, {"Mercado Aberto"})
 
     def test_site_pelo_google_so_bem_perto(self):

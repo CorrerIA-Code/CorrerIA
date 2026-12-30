@@ -118,7 +118,7 @@ describe("Configurações › Integrações › Tempo", () => {
   it("as duas chaves gravam a opção; desligar tira", async () => {
     const app = await newApp({}, {});
     const screen = dashboard(app);
-    assert.match(nothingVal(screen), /^Tempo A chuva na sua agenda e os avisos de tempestade\. Mostrar o tempo nos compromissos .* Avisar na véspera se vai chover Às 18h, no celular de quem tem o compromisso\. Avisos de tempestade Desligados/);
+    assert.match(nothingVal(screen), /^Tempo A chuva na sua agenda e os avisos de tempestade\. Mostrar o tempo nos compromissos .* Avisar na véspera se vai chover No celular de quem tem o compromisso\. Avisos de tempestade Desligados/);
     change(screen, "Mostrar o tempo nos compromissos", true);
     change(screen, "Avisar na véspera se vai chover", true);
     change(screen, "Mostrar o tempo nos compromissos", false);

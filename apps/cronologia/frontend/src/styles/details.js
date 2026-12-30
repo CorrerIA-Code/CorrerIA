@@ -19,6 +19,9 @@ export const detailsStyles = css`
     display: flex;
     gap: 6px;
     margin-left: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
   }
   .qw-btn {
     width: 38px;

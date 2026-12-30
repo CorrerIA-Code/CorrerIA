@@ -4,7 +4,9 @@
 import bundled from "../tables/appliance-states.json" with { type: "json" };
 
 const MIN = 60000;
-export const ENABLE_W = 10; // a tomada que mede: daqui para cima, está trabalhando
+export const ENABLE_W = 10; // a tomada que mede: daqui para cima, está trabalhando, se a rotina não diz outro número
+export const MAX_W = 5000;
+const wattsFrom = (v) => (Number.isFinite(v) && v > 0 && v <= MAX_W ? Math.round(v * 10) / 10 : 0);
 export const IS_QUIET = 5 * MIN; // parou de gastar ou de tremer por este tempo: terminou (a lavadora para entre uma etapa e outra)
 export const RAN = 3 * MIN; // menos que isto foi só um teste
 export const VERB = { terminou: "termina", abriu: "abre", desligou: "desliga" };
@@ -64,9 +66,9 @@ export function dizComPalavras(st) {
 
 /**
  * Em que ponto está: "vai" (trabalhando, fechado ou ligado), "fim" (já é o que se espera), "parou" (é o fim, se continuar assim) ou "". estados: os que
- * a pessoa disse que são o fim; com eles, o resto é trabalho, menos o que a tabela sabe que é parada ou espera.
+ * a pessoa disse que são o fim; com eles, o resto é trabalho, menos o que a tabela sabe que é parada ou espera. ligado: a partir de quantos watts ele trabalha.
  */
-export function pointOf(st, does, states = []) {
+export function pointOf(st, does, states = [], onFrom = 0) {
   const s = String((st && st.state) ?? "");
   const dom = String((st && st.entity_id) || "").split(".")[0];
   if (NOTHING.has(s)) return "";
@@ -74,17 +76,19 @@ export function pointOf(st, does, states = []) {
   if (does === "abriu") return ["closed", "off", "locked"].includes(s) ? "vai" : ["open", "opening", "on", "unlocked"].includes(s) ? "fim" : "";
   if (dom === "vacuum" || dom === "lawn_mower") return s === "cleaning" || s === "mowing" ? "vai" : s === "docked" ? "fim" : s === "idle" ? "parou" : "";
   if (dom === "binary_sensor") return s === "on" ? "vai" : "parou";
-  if ((st.attributes || {}).device_class === "power") return Number.isFinite(watts(st)) ? (watts(st) >= ENABLE_W ? "vai" : "parou") : "";
+  if ((st.attributes || {}).device_class === "power") return Number.isFinite(watts(st)) ? (watts(st) >= (onFrom || ENABLE_W) ? "vai" : "parou") : "";
   const eh = queEstado(s);
   if (states.length) return states.includes(s) ? "fim" : eh === "parado" || eh === "outros" ? "" : "vai";
   return { trabalhando: "vai", terminou: "fim", parado: "parou" }[eh] || "";
 }
 
-/** O que a pessoa escolheu, conferido: {id, faz, modo, aparelho, estados?}; null sem um deles. estados: as palavras que querem dizer «terminou». */
+/** O que a pessoa escolheu, conferido: {id, faz, modo, aparelho, estados?, ligado?}; null sem um deles. estados: as palavras que querem dizer «terminou»; ligado:
+    a partir de quantos watts a tomada diz que ele trabalha, quando não são os ENABLE_W. */
 export function cleanChoice(v) {
   if (!v || typeof v !== "object" || !/^[a-z_]+\.[a-z0-9_]+$/.test(v.id || "") || !VERB[v.faz] || !MODES.includes(v.modo)) return null;
   const states = v.faz === "terminou" && Array.isArray(v.estados) ? [...new Set(v.estados.filter((s) => typeof s === "string" && s.length <= 80 && !NOTHING.has(s)))].slice(0, MAX_ESTADOS) : [];
-  return { id: v.id, faz: v.faz, modo: v.modo, aparelho: String(v.aparelho || "").replace(/\s+/g, " ").trim().slice(0, 80) || v.id, ...(states.length ? { estados: states } : {}) };
+  const onFrom = v.faz === "terminou" ? wattsFrom(v.ligado) : 0;
+  return { id: v.id, faz: v.faz, modo: v.modo, aparelho: String(v.aparelho || "").replace(/\s+/g, " ").trim().slice(0, 80) || v.id, ...(states.length ? { estados: states } : {}), ...(onFrom && onFrom !== ENABLE_W ? { ligado: onFrom } : {}) };
 }
 
 /**
@@ -103,7 +107,7 @@ export const sentenceFrom = (v) => `Quando ${v.aparelho} ${VERB[v.faz]}, ${v.mod
 
 /**
  * Os aparelhos da casa que sabem dizer algo: [{nome, onde, opcoes: [{id, faz, nome}]}]; nome da opção: só quando há duas iguais (a
- * tomada de três saídas); palavras: true, no sensor que diz o estado com palavras. comPalavras: em vez deles, só os que a tabela não reconhece. ents: config/entity_registry/list_for_display; devs e areas: os registros; states: get_states.
+ * tomada de três saídas); palavras: true, no sensor que diz o estado com palavras; watts: quanto a tomada que mede diz que ele gasta agora. comPalavras: em vez deles, só os que a tabela não reconhece. ents: config/entity_registry/list_for_display; devs e areas: os registros; states: get_states.
  */
 export function homeDevices({ states = [], ents = null, devs = [], areas = [], comPalavras = false }) {
   const ofLog = new Map(((ents && ents.entities) || []).map((e) => [e.ei, e]));
@@ -119,7 +123,7 @@ export function homeDevices({ states = [], ents = null, devs = [], areas = [], c
     const name = String((st.attributes || {}).friendly_name || st.entity_id);
     const g = d ? d.id : st.entity_id;
     if (!out.has(g)) out.set(g, { nome: String((d && (d.name_by_user || d.name)) || name), onde: room.get(e.ai || (d && d.area_id)) || "", opcoes: [] });
-    out.get(g).opcoes.push({ id: st.entity_id, faz: does, nome: name, ...(does === "terminou" && dizComPalavras(st) ? { palavras: true } : {}) });
+    out.get(g).opcoes.push({ id: st.entity_id, faz: does, nome: name, ...(does === "terminou" && dizComPalavras(st) ? { palavras: true } : {}), ...((st.attributes || {}).device_class === "power" ? { watts: Number.isFinite(watts(st)) ? Math.round(watts(st) * 10) / 10 : null } : {}) });
   }
   for (const a of out.values()) {
     const equal = (o) => a.opcoes.filter((x) => x.faz === o.faz).length > 1;

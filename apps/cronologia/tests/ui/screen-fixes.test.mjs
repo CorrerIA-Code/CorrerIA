@@ -58,7 +58,7 @@ describe("1.221.0: os consertos das telas", () => {
     assert.match(CAL, /\.maint:has\(> \.qwho\) > \.maint-main \{ flex-basis: 196px; \}/);
     assert.match(CAL, /\.dm-top \{ display: flex; flex-wrap: wrap;/);
     assert.match(CAL, /\.dm-tx \{ flex: 1 1 140px;/);
-    assert.match(CAL, /\.qwho \{ flex: none; display: flex; gap: \d+px; margin-left: auto; \}/, "à direita, também quando descem");
+    assert.match(CAL, /\.qwho \{ flex: none; display: flex; gap: \d+px; margin-left: auto; flex-wrap: wrap;/, "à direita, também quando descem; muita gente passa para a linha de baixo");
   });
 
   it("CR-T06: os botões dos Voos, do tamanho dos outros cartões e dentro dele", async () => {

@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { build } from "../app/lib/apps.js";
 import { Home } from "../app/lib/house.js";
 import { Bridge } from "../app/lib/bridge.js";
+import { ItemList } from "../app/lib/todo-list.js";
 import { TOKEN, connectHA } from "./_ha.mjs";
 
 process.env.TZ = "America/Sao_Paulo";
@@ -296,4 +297,10 @@ test("os nomes das listas e das agendas", (t) => {
   const another = new Home(folder);
   t.after(() => another.fechar());
   assert.throws(() => another.dentro("todo.site_pao_cia"), SyntaxError, "um arquivo estragado não vira uma lista vazia");
+});
+
+test("um nome comprido e uma descrição enorme não perdem o fim", () => {
+  const list = new ItemList(), name = "comprar ".repeat(100).trim(), text = "linha ".repeat(5_000).trim();
+  const uid = list.por({ item: name, description: text });
+  assert.deepEqual([list.itens.find((x) => x.uid === uid).summary, list.itens.find((x) => x.uid === uid).description], [name, text]);
 });

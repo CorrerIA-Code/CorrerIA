@@ -1,5 +1,19 @@
 # Mudanças
 
+## 0.121.0
+
+- **Sem limite** de títulos, categorias, pessoas em cada título, sagas deixadas de lado e fotos por mensagem. Antes, a partir de certo número, uns o OdisseIA recusava e outros sumiam sem dizer.
+- **Colar mensagem**: a IA lê a mensagem inteira, em partes, e os títulos aparecem conforme ela lê. Se ela parar no meio, o **Ler o resto** continua. Antes, só entravam 12 títulos.
+- **Importar o que já vi**: o arquivo inteiro, por maior que seja.
+- **Bibliotecas da Epic, da GOG e da PlayStation**: vêm inteiras. Uma biblioteca grande entra em partes, de 10 em 10 minutos, e o cartão diz quantos jogos faltam. Antes, uma da Epic com 1.000 jogos levava mais de duas semanas.
+- **Xbox**: as horas de todos os jogos. Antes, só as dos 100 jogados por último.
+- **Kindle**: o OdisseIA acha o seu livro em qualquer lugar da biblioteca. Antes, só olhava os 10 mais recentes.
+- **Conversa**: as mensagens antigas ficam guardadas, no **Mensagens anteriores**. Antes, só as 60 últimas.
+- **Escolher juntos**: passam todos os títulos do Quero ver, até um servir. Antes, eram 30.
+- **Notas** e nomes: cabem mais letras.
+- **Jogos grátis** e **Importar**: as lojas e o nome e a página de cada streaming vêm das **Tabelas**, e mudam sem atualizar o módulo. Os jogos grátis aparecem todos.
+- **Sensores do Home Assistant**: as listas vão inteiras. Se uma passar do que o Home Assistant guarda, o atributo **mais** diz quantos ficaram de fora.
+
 ## 0.120.19
 
 - **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.

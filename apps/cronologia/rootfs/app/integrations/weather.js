@@ -10,6 +10,7 @@ import { viaInternet, eventTime } from "../helpers/event-weather.js";
 import { dayOf } from "../data/series.js";
 import { apiVersion } from "../shared/api-versions.js";
 import { toIsoDay } from "../shared/dates.js";
+import { isNoticeTime } from "../services/house-hours.js";
 
 const MIN = 60000;
 const HOUR = 60 * MIN;
@@ -17,7 +18,6 @@ const EACH = 30 * MIN; // de quanto em quanto pergunta; falhou, em 5 minutos
 const IS_VALID = 3 * HOUR; // a leitura de antes serve até aí
 const SILENCE = 6 * HOUR; // sem uma leitura boa por tanto tempo, o Agora também diz
 const SILENCE_CHANGED = HOUR; // a lista que mudou de formato não volta sozinha: diz antes
-const EVE = [18, 21]; // o aviso da véspera sai às 18h; o app desligado nessa hora ainda manda até as 21h
 const AWAKE = [7, 22]; // o aviso do INMET que ainda demora espera a manhã
 const [DAILY_FORECAST, PER_HOUR] = [1, 2]; // supported_features do weather
 export const DOMAINS = { [ADDRESS]: ALERTS_DOMAIN, inmet: "inmet.gov.br", ibge: "ibge.gov.br" }; // de quem é cada endereço da tabela service-addresses
@@ -206,10 +206,10 @@ export class Weather {
 
   // ------------------------------------------------------------------ os avisos no celular
 
-  /** Às 18h: a chuva dos compromissos de amanhã com hora, num aviso só para cada celular. */
+  /** Na hora escolhida (às 18h, de início): a chuva dos compromissos de amanhã com hora, num aviso só para cada celular. */
   async notifiesEve(now) {
     const today = new Date(now);
-    if (today.getHours() < EVE[0] || today.getHours() >= EVE[1] || !this.recent(now)) return;
+    if (!isNoticeTime("chuva", this.store.data.app.chuva_hora, now) || !this.recent(now)) return;
     const { agenda: calendar } = this.home;
     const tomorrow = toIsoDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
     const byPhone = new Map();

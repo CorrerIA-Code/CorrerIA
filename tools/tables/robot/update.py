@@ -36,6 +36,7 @@ import mail_servers
 import mcp_versions
 import ncm_codes
 import official_sites
+import outside_lists
 import open_sources
 import openrouter_limits
 import page_links
@@ -66,8 +67,8 @@ def is_last_quarter(updated, today):
 YEARLY = (is_year_old, "mais de um ano sem conferência", "Nenhum robô lê a fonte dela.")
 BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "ai-errors", "parcel-phrases", "suggested-names", "streamings"), YEARLY),
            "starting-models": (is_last_quarter, "começou um trimestre", "Os modelos mudam a cada poucos meses, e a nota e o preço de cada um dizem qual indicar."),
-           "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram, mas a Meta não deixa um robô ler a do WhatsApp, e a Amazon não publica o da Alexa. O Mercado Livre também não deixa: veja se ele passou a dizer o limite em https://developers.mercadolivre.com.br/pt-br/rate-limit-erro-429, para o EconomIA usar."),
-           "service-errors": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas da Microsoft e do Google, mas a Meta não deixa um robô ler a do WhatsApp."),
+           "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram, mas a Meta não deixa um robô ler a do WhatsApp, e a Amazon não publica o da Alexa, nem a Microsoft o do Xbox. O Mercado Livre também não deixa: veja se ele passou a dizer o limite em https://developers.mercadolivre.com.br/pt-br/rate-limit-erro-429, para o EconomIA usar."),
+           "service-errors": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas da Microsoft e do Google, mas a Meta não deixa um robô ler a do WhatsApp, e a da Shopee e a do AliExpress só abrem com a conta de afiliado."),
            "api-versions": (is_last_quarter, "começou um trimestre", "O robô confere as outras, mas duas só uma pessoa vê. A Meta não deixa um robô ler a página dela, "
                             "https://developers.facebook.com/docs/graph-api/changelog/versions: veja se saiu uma versão nova e até quando vale a nossa (`meta_graph`), porque cada uma vale uns 2 anos. A Amazon não documenta o "
                             "caminho dos alarmes da Alexa (`alexa_alarms`), e o projeto que o usa está no GitLab, que também não deixa: em https://gitlab.com/keatontaylor/alexapy/-/blob/dev/alexapy/alexaapi.py, procure "
@@ -241,19 +242,19 @@ def run_holidays(folder, today, save, download=fetch.download):
                      "dia de hoje em `updated`. Se o erro é da BrasilAPI, feche esta issue."}], [], ""
 
 
-def run_number(table, name, read):
-    """O leitor de uma tabela de número oficial (weekly_numbers.py): (as issues, o que não deu para ler, a frase do commit)."""
+def run_number(table, name, read, tell=lambda data: ", ".join(f"{k} {v}" for k, v in data.items()), reader="weekly_numbers"):
+    """O leitor de uma tabela que vem inteira de um endereço só (weekly_numbers.py e outside_lists.py): (as issues, o que não deu para ler, a frase do commit)."""
     def run(folder, today, save):
         try:
             now = weekly_numbers.newer(load(folder, table), read(today), today)
         except fetch.WrongPage as e:
             say(f"{name}: não entrou. {e}")
             return [{"mark": f"{table} {today[:7]} {watch.fingerprint(str(e))[:16]}", "title": f"{name}: não entendi a resposta",
-                     "body": f"Continua valendo o de antes.\n\n{quote(str(e))}\n\n**O que fazer:** abra o endereço do `robot/weekly_numbers.py`. Se ela mudou de forma, ele precisa aprender a nova."}], [], ""
+                     "body": f"Continua valendo o de antes.\n\n{quote(str(e))}\n\n**O que fazer:** abra o endereço do `robot/{reader}.py`. Se ela mudou de forma, ele precisa aprender a nova."}], [], ""
         except fetch.FetchError as e:
             say(f"{name}: não li. {e}")
             return [], [f"{name}: {e}"], ""
-        said = f"{name}: " + ", ".join(f"{k} {v}" for k, v in (now or load(folder, table))["data"].items())
+        said = f"{name}: " + tell((now or load(folder, table))["data"])
         say(said + ("" if now else ", sem mudança"))
         if now and save:
             write(os.path.join(folder, f"{table}.json"), json.dumps(now, ensure_ascii=False, indent=1) + "\n")
@@ -631,7 +632,8 @@ def sources(folder):
     addresses, versions = load(folder, "service-addresses")["data"], load(folder, api_versions.TABLE)["data"]
     pages |= {name: (open_sources.full_address(place, rest, addresses, versions), ()) for name, _, place, rest, _ in open_sources.OPEN}
     pages |= {HOME_NAMES: (open_sources.CORE, ())}
-    pages |= {CHROME: (weekly_numbers.CHROME, ("browser",)), RATES: (weekly_numbers.BANK.format(weekly_numbers.SERIES["cdi"]), ("starting-rates",))}
+    pages |= {CHROME: (weekly_numbers.CHROME, ("browser",)), RATES: (weekly_numbers.BANK.format(weekly_numbers.SERIES["cdi"]), ("starting-rates",)),
+              ZONES: (outside_lists.ZONES, ("windows-zones",)), WEATHER: (outside_lists.WEATHER, ("weather-codes",))}
     return {
         **pages,
         PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)),
@@ -718,10 +720,13 @@ def settle(pending, failed, today, pages):
 
 # {o que diz quando não consegue ler: como lê}, uma vez por semana. Os limites do Google, os sites oficiais, os códigos e a vigia têm várias páginas, e cada uma é tentada à parte
 CHROME, RATES = "Versão do Chrome", "Índices de partida"
+ZONES, WEATHER = "Fusos do Windows", "Códigos do WeatherAPI"
 HOME_NAMES = "Nomes do Home Assistant"
 WEEKLY = {
     CHROME: run_number("browser", CHROME, lambda today: {"chrome": weekly_numbers.chrome()}),
     RATES: run_number("starting-rates", RATES, weekly_numbers.rates),
+    ZONES: run_number("windows-zones", ZONES, outside_lists.zones, outside_lists.count, "outside_lists"),
+    WEATHER: run_number("weather-codes", WEATHER, outside_lists.weather, outside_lists.count, "outside_lists"),
     PHARMACY: run_popular_pharmacy,
     AIRPORTS: run_airports,
     HOLIDAYS: run_holidays,

@@ -18,7 +18,6 @@ from services import watch_history as AS
 from reports import report_odisseia as report
 from integrations import tmdb as T
 
-R = S.R
 TODAY, ANA, BETO = support.TODAY[:10], "person.ana", "person.beto"
 DAY = datetime.date.fromisoformat(TODAY)
 tit = SAEM.tit
@@ -184,7 +183,7 @@ class Base(SAEM.Base):
         self.assertEqual(r[0], 200, r)
         r = self.wait(None, "pronto", "parado")
         for t in threading.enumerate():  # as capas
-            if t.name.endswith("(gravar_procura)"):
+            if t.name.endswith("(write_search)"):
                 t.join(20)
         return r
 
@@ -339,13 +338,9 @@ class Import(Base):
         self.action("cancelar", id=p["id"])
         self.assertIn("só há séries", self.action("ler", fonte="netflix", texto='Title,Date\n"Torre: Temporada 1: Um",25/04/2024\n')[1]["erro"])
 
-    def test_a_lista_cheia_nao_grava_pela_metade(self):
+    def test_o_disco_que_nao_grava_nao_deixa_pela_metade(self):
         self.home()
         self.read(HISTORY)
-        with mock.patch.object(R, "MAX_TITLES", 2):
-            r = self.write()["procura"]
-        self.assertIn("cabem mais 2", r["erro"])
-        self.assertEqual((r["estado"], S.read()["titulos"]), ("pronto", []))
         with mock.patch.object(S, "store_version", side_effect=RuntimeError("disco")):
             self.assertIn("Não consegui guardar", self.write()["procura"]["erro"])
         self.assertEqual(S.read()["titulos"], [])
@@ -405,22 +400,21 @@ class Import(Base):
         with mock.patch.object(AS.Search, "WAITING", 0), mock.patch.object(T.TMDB, "search_for", side_effect=T.RateLimited("O TMDB pediu um tempo")):
             self.assertIn("pediu um tempo", self.read("Rio Lua", "outro")["erro"])
 
-    def test_tres_mil_titulos(self):
+    def test_tres_mil_e_duzentos_titulos(self):
         self.home(*[tit(i + 1, "filme", f"Da casa {i}", tmdb=900000 + i) for i in range(500)])
         det = {"tipo": "filme", "sinopse": "x" * 300, "generos": ["Drama"], "onde": {}, "capa": "", "duracao": 100}
         with mock.patch.object(T.TMDB, "search_for", lambda _s, name, kind="": [dict(found(int(name.split()[-1]) + 1, name), data="")]), \
                 mock.patch.object(S, "details", lambda kind, n: dict(det, tmdb=n, nome=f"Filme {n - 1}", original="", ano=2020, data="2020-01-01")):
             before = time.process_time()
             p = self.read("\n".join(f"Filme {i}" for i in range(3200)), "outro")
-            self.assertEqual((p["total"], p["passou"], p["certo"]), (3000, 200, 3000))
-            pg = self.group("certo", 2940)
-            self.assertEqual((len(pg["itens"]), pg["total"]), (60, 3000), "a tela recebe de 60 em 60")
-            self.assertIn("cabem mais 2500", self.write()["procura"]["erro"])
+            self.assertEqual((p["total"], p["certo"]), (3200, 3200), "o arquivo inteiro")
+            pg = self.group("certo", 3140)
+            self.assertEqual((len(pg["itens"]), pg["total"]), (60, 3200), "a tela recebe de 60 em 60")
             xs = self.group("certo")["itens"]
             r = self.write({str(k): -1 for k in range(500)})
-            self.assertEqual((len(xs), r["ultima"]["novos"], len(S.read()["titulos"])), (60, 2500, 3000))
+            self.assertEqual((len(xs), r["ultima"]["novos"], len(S.read()["titulos"])), (60, 2700, 3200))
             self.assertLess(time.process_time() - before, 90)
-        self.assertEqual(len({t["id"] for t in S.read()["titulos"]}), 3000)
+        self.assertEqual(len({t["id"] for t in S.read()["titulos"]}), 3200)
 
     def test_o_comecar_do_zero_e_o_importar_esquecem(self):
         self.home()

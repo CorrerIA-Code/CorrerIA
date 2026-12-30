@@ -7,7 +7,7 @@ from tests.support import S
 from tests.screen_states import Screens
 
 SEARCH = {"id": "p1", "estado": "pronto", "erro": "", "fonte": "netflix", "quem": [], "total": 5, "feitos": 5, "certo": 0, "duvida": 0, "nada": 0,
-           "iguais": 0, "fora": 0, "passou": False, "gravados": 0, "gravar": 0}
+           "iguais": 0, "fora": 0, "gravados": 0, "gravar": 0}
 LAST = {"id": "u1", "fonte": "netflix", "em": "2026-11-20T10:00:00", "novos": 0, "mudados": 0}
 
 
@@ -35,7 +35,7 @@ class ImportWhatIWatched(Screens):
     def test_a_conferencia(self):
         """O que a janela diz do que achou, com uma aba só, com nada, e quando a lista de um grupo não vem."""
         for change, said in (({"certo": 1, "iguais": 2, "fora": 1}, "2 títulos já estão na lista, sem nada a mudar. 1 título ficou de fora: o tipo está desligado em Opções."),
-                            ({"nada": 1, "iguais": 1, "fora": 2, "passou": True}, "1 título já está na lista, sem nada a mudar. 2 títulos ficaram de fora: o tipo está desligado em Opções. O arquivo é grande: li os 5 títulos vistos por último."),
+                            ({"nada": 1, "iguais": 1, "fora": 2}, "1 título já está na lista, sem nada a mudar. 2 títulos ficaram de fora: o tipo está desligado em Opções."),
                             ({}, "Nenhum título para importar."), ({"estado": "procurando", "total": 0, "feitos": 0}, "Procurando… 0 de 0")):
             with self.subTest(said):
                 pg = self.card(change)
@@ -189,10 +189,10 @@ class TheRecordOfEachKind(Screens):
     def test_a_nota_no_limite(self):
         game, = self.by(("jogo", 703, "quero"))
         pg = self.info_card(game)
-        pg.fill("#f-notas", "a" * 1999)
+        pg.fill("#f-notas", "a" * 3999)
         self.sees("#f-notes-account", "Cabe mais 1 letra.")
-        pg.fill("#f-notas", "a" * 2000)
-        self.sees("#f-notes-account", "A nota chegou ao limite de 2.000 letras.")
+        pg.fill("#f-notas", "a" * 4000)
+        self.sees("#f-notes-account", "A nota chegou ao limite de 4.000 letras.")
         self.swap["POST titulo"] = "O servidor está reiniciando. Tente de novo."
         pg.click(".dialog-tt")
         self.sees(".page-sheet .rating-missing", "A nota não foi salva. O servidor está reiniciando.")

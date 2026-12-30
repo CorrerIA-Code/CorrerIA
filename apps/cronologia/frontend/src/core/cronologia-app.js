@@ -84,6 +84,7 @@ import { SettingsAi } from "../screens/settings/settings-ai.js";
 import { appStyles } from "../styles/index.js";
 import { hasHA } from "../shared/basics.js";
 import { opening } from "../shared/opening.js";
+import { useDayParts } from "../../../rootfs/app/services/kinds.js";
 // The Tela cheia only from this width on (the same as the MemorIA, and where the sheet goes beside the cards)
 const FULL_MIN = 1100;
 // ?novo=<tipo>&janela=1 ({tipo}), a página só com a janela de cadastro do tipo, dentro de um quadro do CorrerIA: sem a barra de baixo, a lateral e o
@@ -557,6 +558,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
   render() {
     this._donosMemo = null;
     enableHolidays(this._app("feriados", true) !== false);
+    useDayParts(this._app("partes_do_dia", null));
     if (!this._ready) {
       return html`<div class="root"><div class="app"><main><div class="boot-msg">${this._haFora ? html`${icon("wifi-off")}<span>Sem conexão com o ${window.appsDoSite.casa().ha ? "Home Assistant" : "site"}. Reconectando…</span>` : this._bootError ? html`${icon("circle-alert")}<span>Não consegui abrir o CronologIA: ${this._bootError}. Tentando de novo…</span>` : nothing}</div></main></div></div>`;
     }

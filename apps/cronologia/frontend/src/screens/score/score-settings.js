@@ -1,6 +1,6 @@
 // Mais › Recompensas e as opções do placar: quem disputa, o que vale e o lembrete. Mixed into <cronologia-app>.
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
-import { foldText, everyLabel, PERIODS as PERIODS_DAY, periodOfHour } from "../../../../rootfs/app/services/kinds.js";
+import { foldText, everyLabel, PERIODS as PERIODS_DAY, periodAt } from "../../../../rootfs/app/services/kinds.js";
 import { PERIODS, SCORE_MAX } from "../../../../rootfs/app/services/score.js";
 import { saysWho } from "../../../../rootfs/app/services/take-turns.js";
 import { colorVars, ymd, withAnd, failedMsg } from "../../helpers/util.js";
@@ -166,7 +166,7 @@ export const ScoreSettings = (Base) =>
      */
     _renderScoreRemind(s) {
       const SLOTS = Object.fromEntries(PERIODS_DAY.map((p) => [p.id, p.at]));
-      const cur = periodOfHour(Number(s.remind.slice(0, 2)));
+      const cur = periodAt(s.remind);
       // the phones are the ones tied to each person in Home Assistant (a child without one: the person chosen in Avisos)
       const people = this._ix().people || [];
       const reach = (n) => !!(people.find((p) => foldText(p.name) === foldText(n)) || {}).reach;

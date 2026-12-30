@@ -82,11 +82,20 @@ describe("o que cada aparelho sabe dizer", () => {
     const l = homeDevices({ states, ents, devs: [{ id: "d1", name: "Robô X1", name_by_user: "Robô aspirador", area_id: "a1" }, { id: "d2", name: "Tomada dupla", area_id: "sumiu" }], areas: [{ area_id: "a1", name: "Sala" }, { area_id: "a2", name: "Garagem" }] });
     assert.deepEqual(l, [
       { nome: "Robô aspirador", onde: "Sala", opcoes: [{ id: "vacuum.robo", faz: "terminou", nome: "" }] },
-      { nome: "Tomada dupla", onde: "", opcoes: [{ id: "sensor.t_w", faz: "terminou", nome: "" }, { id: "switch.t1", faz: "desligou", nome: "Saída 1" }, { id: "switch.t2", faz: "desligou", nome: "Saída 2" }] },
+      { nome: "Tomada dupla", onde: "", opcoes: [{ id: "sensor.t_w", faz: "terminou", nome: "", watts: 0 }, { id: "switch.t1", faz: "desligou", nome: "Saída 1" }, { id: "switch.t2", faz: "desligou", nome: "Saída 2" }] },
       { nome: "cover.portao", onde: "Garagem", opcoes: [{ id: "cover.portao", faz: "abriu", nome: "" }] },
       { nome: "Luz da varanda", onde: "", opcoes: [{ id: "light.varanda", faz: "desligou", nome: "" }] },
     ]);
     assert.deepEqual(homeDevices({}), []);
+  });
+  it("a tomada que mede: a partir de quantos watts ele trabalha, a rotina diz", () => {
+    const plug = (w) => st("sensor.t_w", String(w), { device_class: "power", unit_of_measurement: "W" });
+    const at = (w, from) => pointOf(plug(w), "terminou", [], from);
+    assert.deepEqual([at(12), at(9)], ["vai", "parou"], "de início, 10 W");
+    assert.deepEqual([at(12, 20), at(25, 20), at(4, 3)], ["parou", "vai", "vai"], "a lavadora que gasta 12 W parada termina, e a luz fraca começa");
+    const v = { id: "sensor.t_w", faz: "terminou", modo: "marca", aparelho: "Lavadora" };
+    assert.deepEqual([20, 2.55, 10, 0, -3, 9000, "20"].map((ligado) => cleanChoice({ ...v, ligado }).ligado), [20, 2.6, undefined, undefined, undefined, undefined, undefined]);
+    assert.deepEqual(homeDevices({ states: [st("sensor.kw", "1.234", { device_class: "power", unit_of_measurement: "kW" }), st("sensor.x_w", "unavailable", { device_class: "power" })] }).map((a) => a.opcoes[0].watts), [1234, null]);
   });
   it("a escolha conferida e a frase dela", () => {
     const v = { id: "vacuum.robo", faz: "terminou", modo: "marca", aparelho: " Robô   aspirador ", mais: 1 };

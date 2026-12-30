@@ -837,6 +837,14 @@
     "correria",
     "inventaria"
    ],
+   "sensor_lists.py": [
+    "economia",
+    "odisseia"
+   ],
+   "text_sizes.py": [
+    "economia",
+    "odisseia"
+   ],
    "open_facts.py": [
     "economia",
     "inventaria"
@@ -1917,11 +1925,15 @@
    "known-networks.json": [
     "correria"
    ],
+   "giveaway-stores.json": [
+    "odisseia"
+   ],
    "service-limits.json": [
     "correria",
     "economia",
     "inventaria",
-    "memoria"
+    "memoria",
+    "odisseia"
    ],
    "ai-errors.json": [
     "resolvia",
@@ -1934,7 +1946,8 @@
     "odisseia"
    ],
    "service-errors.json": [
-    "correria"
+    "correria",
+    "economia"
    ]
   },
   "icons": {
@@ -1950,6 +1963,10 @@
    ]
   },
   "browser": {
+   "text-sizes.js": [
+    "economia",
+    "odisseia"
+   ],
    "phone-keyboard.js": [
     "correria",
     "gerencia",

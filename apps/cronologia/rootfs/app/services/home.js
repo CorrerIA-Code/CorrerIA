@@ -24,7 +24,7 @@ import { medKey } from "../ai/medicine-info.js";
 import { toIsoDay } from "../shared/dates.js";
 import { DAY, startOfDay, msOf, hm } from "./home-values.js";
 import { ingressUrl } from "./app-address.js";
-import { PhoneNotices, ofApp, SNOOZE_MIN } from "./phone-notices.js";
+import { PhoneNotices, ofApp } from "./phone-notices.js";
 import { People } from "./people.js";
 import { CalendarIndex } from "./calendar-index.js";
 import { MarkDone } from "./mark-done.js";
@@ -168,9 +168,9 @@ export class Home extends People(CalendarIndex(PhoneNotices(MarkDone(Maintenance
       this.check(occ.key, true, `${occ.k.who || "Celular"} (celular)`, "remedio");
     } else {
       const s = this.store.data.sent[occ.key] || (this.store.data.sent[occ.key] = { targets: [] });
-      s.snooze_until = new Date(Date.now() + SNOOZE_MIN * 60000).toISOString();
+      s.snooze_until = new Date(Date.now() + this.snooze() * 60000).toISOString();
       this.store.save();
-      this.log.info(`Adiado ${SNOOZE_MIN} min: ${occ.summary}`);
+      this.log.info(`Adiado ${this.snooze()} min: ${occ.summary}`);
     }
   }
 

@@ -6,6 +6,7 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { promisify } from "node:util";
+import { NAME } from "./text-sizes.js";
 
 const scrypt = promisify(crypto.scrypt);
 /** O custo de cada senha (o que a OWASP recomenda). O p vai junto com a senha guardada: uma de antes (p 1) é refeita quando a pessoa entra. */
@@ -81,7 +82,7 @@ export class People {
   /** Cadastra (sem o login) ou muda uma pessoa do site: {login, nome, admin}. outros: os nomes que já existem. Devolve o login. */
   cadastrar({ login = "", nome: name, admin = false }, otherItems = []) {
     const n = String(name || "").trim();
-    if (!n || n.length > 60) throw new Refusal("Escreva o nome da pessoa.");
+    if (!n || n.length > NAME) throw new Refusal("Escreva o nome da pessoa.");
     const before = this.d.daqui.find((p) => p.id === login);
     if (login && !before) throw new Refusal("Esta pessoa não está mais no site.");
     if ([...otherItems, ...this.d.daqui.filter((p) => p !== before).map((p) => p.nome)].some((x) => fold(x) === fold(n))) throw new Refusal("Já existe alguém com esse nome. Escolha outro.");
@@ -121,7 +122,7 @@ export class People {
     const owner = c.login || login;
     if (!owner) throw new Refusal("Escolha quem é você.");
     const inputData = String(name || "").trim();
-    if (!inputData || inputData.length > 60) throw new Refusal("Escreva o nome para entrar.");
+    if (!inputData || inputData.length > NAME) throw new Refusal("Escreva o nome para entrar.");
     if (this.d.pessoas.some((p) => p.login !== owner && fold(p.nome) === fold(inputData))) throw new Refusal("Já existe alguém com esse nome. Escolha outro.");
     const stored = await this._password(password);
     if (!this.convite(key)) throw new Refusal("Este convite não vale mais. Peça outro a quem administra o site.", 410); // usado enquanto a senha era feita
@@ -163,7 +164,7 @@ export class People {
 
   /** Confere o nome e a senha e devolve a sessão nova (o que vai no cookie). */
   async entrar({ nome: name, senha: password, ip, aparelho: device }) {
-    const who = `nome ${fold(name).slice(0, 60)}`, where = `rede ${network(ip)}`;
+    const who = `nome ${fold(name).slice(0, NAME)}`, where = `rede ${network(ip)}`;
     const limits = { [`${who} ${where}`]: ATTEMPTS, [where]: FROM_NETWORK, [who]: OF_NAME }, keys = Object.keys(limits);
     if (this._waits(limits)) throw new Refusal("Muitas tentativas. Espere 15 minutos e tente de novo.", 429);
     // conta antes de conferir: pedidos ao mesmo tempo não passam do limite

@@ -112,10 +112,14 @@ class Refresh(RouteList):
         self.addCleanup(patch.stop)
 
     def test_o_atualizar_agora(self):
-        S, day = self.S, self.S.today_br()
+        S = self.S
+        # o dia seguinte ao da tabela que veio: a do mesmo dia não é mais nova, e não entra
+        day = max(S.today_br(), *((date.fromisoformat(bundled(name)["updated"]) + timedelta(days=1)).isoformat() for name in ("google-limits", "popular-pharmacy")))
+        self.addCleanup(setattr, S.TABLES, "clock", S.TABLES.clock)
+        S.TABLES.clock = lambda real=S.TABLES.clock: real() + 5 * 86400  # as datas de daqui a uns dias não são do futuro
         shown = self.asks("GET", "/api/estado")[1]["tabelas"]
         self.assertIn({"redes": ["pague menos"], "nome": "Cliente Ouro"}, self.asks("GET", "/api/estado")[1]["nomes_dos_clubes"])
-        self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Clubes das lojas", "Limites do TomTom"])
+        self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Clubes das lojas", "Códigos de erro das lojas", "Limites do TomTom"])
         self.assertTrue(all(t["fonte"].startswith("https://www.gov.br/") for t in shown[:3]))
         self.assertEqual(self.asks("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": len(S.TABLES.valid), "tables": shown}), "sem internet, fica a que estava")
         self.assertTrue(S.checks("Losartana 50 mg"))
