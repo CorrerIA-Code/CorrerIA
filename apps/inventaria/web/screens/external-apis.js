@@ -100,7 +100,7 @@ export function renderExtApis(j) {
         ${vis.tem_chave && vc && vc.padrao && manages() ? html`<div class="field"><label for="vis-limit">${oti("gauge")}Limite de fotos por mês</label>
           <input id="vis-limit" class="input" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="${String(vc.padrao)}" .value=${vc.proprio ? String(vc.proprio) : ""}>
           <p class="help">Sem um número aqui, o InventarIA para antes de o Google cobrar. Depois de ${Number(vc.gratis).toLocaleString("pt-BR")} no mês, o Google cobra a diferença no seu cartão.</p>
-          <p class="help">Dentro do Google, nada trava o Vision no mês: a cota dele é por minuto, e o alerta de orçamento só avisa por e-mail.</p></div>` : ""}
+          <p class="help">O Google não para sozinho no mês. Quem segura o gasto é o limite daqui.</p></div>` : ""}
         ${keyButtons("vis", vis.tem_chave)}`, vslot);
   }
   const sslot = $('#view [data-slot="serpapi-panel"]');

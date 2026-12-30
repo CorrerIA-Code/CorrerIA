@@ -68,7 +68,7 @@ async def body(r, p):
     r.eq(await row.count(), 0, "sem o CorrerIA, a opção não aparece")
     r.api("PUT", "/api/settings", {"correria": True})
     await r.open(pg, "#/mais/integracoes", "#p-correria")
-    r.eq((await row.locator(".motivo").inner_text(), await row.locator("input").count()), ("Atualize o CorrerIA para a versão 1.185.0.", 0), "um CorrerIA de antes: o motivo")
+    r.eq((await row.locator(".motivo").inner_text(), await row.locator("input").count()), ("Atualize o CorrerIA.", 0), "um CorrerIA de antes: o motivo")
     publishes(venda=1)
 
     async def was_sold(pg, it):

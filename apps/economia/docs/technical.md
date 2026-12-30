@@ -603,7 +603,7 @@ O que se compra de tempos em tempos. Tudo na página (a configuração inteira v
   depois do `desde` do item e não passa de hoje. O consumível de um nome é o `consumable_of` (`consOf`): o igual, o `tambem`
   (o nome de antes e os dos juntados, do InventarIA 1.226.1) e, por fim, o parecido.
 - **Opções › Reposição** (`renderRestockOptions`): as duas chaves, cada uma com a linha do estado (quantos itens, o que falta no
-  outro app ou "não está neste Home Assistant"). No exemplo (fora do add-on), uma casa inventada (`RESTOCK_EX`).
+  outro app ou "não está nesta casa"). No exemplo (fora do add-on), uma casa inventada (`RESTOCK_EX`).
 - **CorrerIA**: as ferramentas `reposicao` (ler), `repor` (pôr ou mudar o intervalo: `item`, `a_cada`, `unidade` dias|semanas|meses) e `reposto` (a contagem recomeça hoje), com a mesma conta da página (`restock_next`). 1.108.0: `repor_dias` (`item`, `dias` de -365 a 365, sem o zero), o − e o + da linha: o intervalo de agora em dias (até a próxima vez) mais os dados, de 1 a 365, em `unidade: dia`, o `desde` igual. As de gravar entram no diário com `tipo: "repor"` e o item inteiro, e o `apply_daily` troca o item (pelo id ou pelo nome) na configuração que a página grava com a revisão velha. O **Começar do zero** apaga a `reposicao` e deixa o `repor` (`STAYS_ON_RESET`).
 - **Conversa**: o `chat_context` leva a Reposição (até `MAX_CHAT_RESTOCK` itens, o que está na hora primeiro), e as instruções levam a `AI_FAMILY` (os outros apps da casa: a IA só vê os dados daqui e diz em qual app está o resto; a mesma frase em todos os apps).
 - Testes: `tests/test_restocking.py`, `tests/test_correria.py` (as ferramentas) e `tests/e2e/ec_restocking.py`.

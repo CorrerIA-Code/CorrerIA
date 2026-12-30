@@ -189,8 +189,8 @@ class TestTheNewest(ItemList):
         self.le("claude")
         self.le("claude", SONNET_57)
         self.m.rose("claude", "claude-sonnet-5-6", "claude-sonnet-5-7")
-        self.assertEqual(self.entered((3.0, 15.0)), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço mudou: entrada de US$ 2 para US$ 3 e saída de US$ 10 para US$ 15, por milhão de tokens."])
-        self.assertEqual(self.entered((2.0, 12.5)), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço mudou: saída de US$ 10 para US$ 12,50, por milhão de tokens."])
+        self.assertEqual(self.entered((3.0, 15.0)), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço por milhão de tokens mudou: para ler, de US$ 2 para US$ 3 e para responder, de US$ 10 para US$ 15."])
+        self.assertEqual(self.entered((2.0, 12.5)), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço por milhão de tokens mudou: para responder, de US$ 10 para US$ 12,50."])
         self.assertEqual(self.entered((2.0, 10.0)), ["Saiu o Claude Sonnet 5.7, que já entrou no lugar do Sonnet 5.6."], "uma linha só com o que saiu")
         self.assertEqual(self.entered(), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. Confira o preço no site da Anthropic."])
         self.m.did_notify("claude")
@@ -208,7 +208,7 @@ class TestTheNewest(ItemList):
         with with_official_prices({"gemini-4-flash": (0.75, 3.75)}):
             self.assertEqual(self.sentences(current="gemini-4-flash", **day), [], "o mesmo preço: nada a dizer")
         with with_official_prices({"gemini-4-flash": (1.0, 5.0)}):
-            self.assertEqual(self.sentences(current="gemini-4-flash", **day), ["O Gemini 4 Flash entrou no lugar do 3.8 Flash. O preço mudou: entrada de US$ 0,75 para US$ 1 e saída de US$ 3,75 para US$ 5, por milhão de tokens."])
+            self.assertEqual(self.sentences(current="gemini-4-flash", **day), ["O Gemini 4 Flash entrou no lugar do 3.8 Flash. O preço por milhão de tokens mudou: para ler, de US$ 0,75 para US$ 1 e para responder, de US$ 3,75 para US$ 5."])
             self.assertEqual(self.sentences(current="gemini-helium", **day), [])
             self.m.saw("gemini")
             self.assertEqual(self.sentences(current="gemini-4-flash", **day), [], "visto de vez")
@@ -453,7 +453,7 @@ class TestAtHome(Home):
         self.home(modelo_aviso=True, modelo_para=["person.ana"], claude_novo=True)
         with with_official_prices({"claude-sonnet-5-7": (3.0, 15.0)}):
             self.leaves(SONNET_57)
-        self.assertEqual([x[2] for x in self.sent_posts], ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço mudou: entrada de US$ 2 para US$ 3 e saída de US$ 10 para US$ 15, por milhão de tokens."])
+        self.assertEqual([x[2] for x in self.sent_posts], ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço por milhão de tokens mudou: para ler, de US$ 2 para US$ 3 e para responder, de US$ 10 para US$ 15."])
         self.assertEqual(self.sent_posts[0][4], "/app/abc_correria/modelos/claude")
 
     def test_desligado_ou_sem_quem_recebe_conta_como_avisado(self):

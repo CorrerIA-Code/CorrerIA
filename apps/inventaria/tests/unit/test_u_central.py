@@ -125,7 +125,7 @@ class SpeakViaGemini(WithCorreria):
         self.addCleanup(S._voice_cache.update, at=0.0)
 
     def test_1_221_0_a_opcao_o_texto_e_os_erros(self):
-        """O Gemini do CorrerIA na Fala para texto: mais uma opção da lista, só para quem a escolhe; o áudio vai ao CorrerIA, e
+        """O Gemini do CorrerIA na fala para texto: mais uma opção da lista, só para quem a escolhe; o áudio vai ao CorrerIA, e
         os tokens e o custo ficam no Uso da IA."""
         pcm, home = b"\0\1" * 8000, ["stt.faster_whisper", "stt.home_assistant_cloud"]
         ids = lambda: [e["id"] for e in S.voice_status()["engines"]]  # noqa: E731
@@ -158,7 +158,7 @@ class SpeakViaGemini(WithCorreria):
                          "a que saiu: o automático, e a tela diz")
 
     def test_1_244_0_o_chatgpt(self):
-        """O ChatGPT do CorrerIA 1.195.0: nas caixas das IAs e na Fala para texto, com os tokens e o custo no Uso da IA."""
+        """O ChatGPT do CorrerIA 1.195.0: nas caixas das IAs e na fala para texto, com os tokens e o custo no Uso da IA."""
         central(self.file, self.cr.url, ia=("correria.claude", "correria.gemini", "correria.chatgpt"), do_research=True)
         with_speeches(self.file, "correria.gemini", "correria.chatgpt")
         self.assertEqual([e["name"] for e in S.ai_hubs()], ["Claude pelo CorrerIA", "Gemini pelo CorrerIA", "ChatGPT pelo CorrerIA"])

@@ -69,7 +69,7 @@ async def body(r, p):
     ctx, pg = await r.page(b, "c390", "dark", without_csp=True)
     row = pg.locator("#p-gerencia li", has=pg.locator("#sep-h"))
     await r.open(pg, "#/mais/integracoes", "#p-gerencia")
-    r.eq((await row.locator(".motivo").inner_text(), await row.locator("input").count()), ("Atualize o GerencIA para a versão 1.223.0.", 0), "um GerencIA de antes: o motivo")
+    r.eq((await row.locator(".motivo").inner_text(), await row.locator("input").count()), ("Atualize o GerencIA.", 0), "um GerencIA de antes: o motivo")
     publishes()
     await pg.reload()
     await row.locator(".motivo").wait_for()

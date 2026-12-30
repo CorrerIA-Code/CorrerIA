@@ -31,7 +31,7 @@ import { asksAllergy, asksHome, asksPhotos, asksGenerics, asksLimit, renderAller
 // de `desde`; na hora, o item aparece no cartão Hora de repor, no alto da Minha lista, com Pôr na lista e Já tenho (os dois recomeçam a contagem de
 // hoje). Com a chave ligada em Opções, o item pode ser escolhido entre os remédios do CronologIA e os consumíveis do InventarIA
 // (api/reposicao/fontes): fica guardado só o nome e de qual app veio.
-var RESTOCK_APP = {cronologia:'CronologIA', inventario:'InventarIA'}, RESTOCK_GROUP = {cronologia:'Remédios do CronologIA', inventario:'Consumíveis do InventarIA'};
+var RESTOCK_APP = {cronologia:'CronologIA', inventario:'InventarIA'}, RESTOCK_GROUP = {cronologia:'Remédios e limpeza do CronologIA', inventario:'Consumíveis do InventarIA'};
 var RESTOCK_EX = {cronologia:[{nome:'Vitamina C', detalhe:'1 comprimido'}, {nome:'Vitamina D', detalhe:'1 comprimido'}], inventario:[{nome:'Pilhas AA', detalhe:'Pilhas e eletrônicos', dias:180, dura_ate:'2020-01-01'}, {nome:'Filtro de café', detalhe:'Cozinha e despensa'}]};
 export var RESTOCK_F = null, RESTOCK_F_ASKING = false, RESTOCK_F_T = 0, RESTOCK_EDIT = null, RESTOCK_SOURCE = '';
 export function setREPSOURCE(v) { return (RESTOCK_SOURCE = v); }
@@ -122,8 +122,8 @@ export function renderRestockOptions(){
   $('opReceitas').checked = state.repor.memoria;
   renderLimitOp(); renderHomeOp(); renderAllergyOp(); renderGenericOp(); renderPhotosOp();
   var f = restockSources();
-  [['cronologia', 'opRepCron', 'remédio', 'remédios', 'O CronologIA não está neste Home Assistant.', 'Os remédios do CronologIA entram na escolha da Reposição.'],
-   ['inventario', 'opRepInv', 'consumível', 'consumíveis', 'O InventarIA não está compartilhando: ligue em InventarIA › Opções.', 'Os consumíveis do InventarIA entram na escolha da Reposição.']].forEach(function(x){
+  [['cronologia', 'opRepCron', 'remédio', 'remédios', 'O CronologIA não está nesta casa.', 'Os remédios do CronologIA entram na escolha da Reposição.'],
+   ['inventario', 'opRepInv', 'consumível', 'consumíveis', 'O InventarIA não está nesta casa.', 'Os consumíveis do InventarIA entram na escolha da Reposição.']].forEach(function(x){
     var on = state.repor[x[0]], a = f[x[0]], n = a.itens.length;
     $(x[1]).checked = on;
     $(x[1] + 'St').textContent = !a.lido ? '' : !a.tem ? x[4] : !on ? x[5] : a.aviso ? a.aviso : n ? n + ' ' + x[n > 1 ? 3 : 2] + '.' : 'Nenhum ' + x[2] + ' cadastrado.';

@@ -13,7 +13,7 @@ import settings
 # ---------- Falar: o áudio vai para a fala para texto do Home Assistant ----------
 def hub_speech(ia):
     """O nome do Gemini ou
-    do ChatGPT do CorrerIA na Fala para texto, ou "" sem ele (a opção CorrerIA desligada aqui, ou o CorrerIA sem a chave)."""
+    do ChatGPT do CorrerIA na fala para texto, ou "" sem ele (a opção CorrerIA desligada aqui, ou o CorrerIA sem a chave)."""
     return central_ai.AIS[ia] if requests.correria_ready() and central_ai.speech(meaning.HUB_FILE, ia) else ""
 
 

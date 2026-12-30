@@ -23,7 +23,7 @@ const done = (app, order) => parts(annotations(with_(app), { now: NOW, ordem: or
 describe("1.129.0 a ordem do Relatório", () => {
   it("os cartões: os dos Gráficos, com o nome e o ícone deles, e no fim os blocos", () => {
     assert.deepEqual(CARDS_OF_REPORT, ALL);
-    assert.deepEqual(REPORT_CARDS.map((c) => c.titulo), ["Resumo", "Blocos parados", "Hábito de escrita", "Listas por marcar há muito tempo", "Ritmo de escrita", "Quem escreve", "Blocos e folhas"]);
+    assert.deepEqual(REPORT_CARDS.map((c) => c.titulo), ["Resumo", "Blocos parados", "Hábito de escrita", "Itens sem marcar há muito tempo", "Ritmo de escrita", "Quem escreve", "Blocos e folhas"]);
     for (const c of REPORT_CARDS) assert.ok(ICONS[c.ic], `o ícone ${c.ic} existe`);
   });
   it("sem nada guardado, a de sempre; a guardada primeiro, um cartão novo no fim, e os escondidos fora", () => {
@@ -50,7 +50,7 @@ describe("1.129.0 a ordem do Relatório", () => {
     const onScreen = [...reportHtml(rep, { parte: true }).matchAll(/<section class="g" data-g="(\w+)"|<div class="(resumo)"|<section class="(bloco)"/g)].map((m) => m[1] || m[2] || m[3]);
     assert.deepEqual(onScreen, ["ritmo", "bloco", "bloco", "bloco", "bloco", "resumo", "checklists", "pessoas"]);
     const pdf = reportPdf(rep).toString("latin1");
-    const where = ["Ritmo de escrita", "Mercado", "Ideias soltas", "Parados", "Listas por marcar", "Quem escreve"].map((t) => pdf.indexOf(`(${t}`));
+    const where = ["Ritmo de escrita", "Mercado", "Ideias soltas", "Parados", "Itens sem marcar", "Quem escreve"].map((t) => pdf.indexOf(`(${t}`));
     assert.ok(where.every((n, i) => n > (i ? where[i - 1] : 0)), `o PDF na ordem (${where})`);
     assert.ok(!pdf.includes("bito de escrita)") && !pdf.includes("(Blocos parados)"), "sem os escondidos");
     assert.ok(reportPdf(annotations(home(NOW), { now: NOW, ordem: [] })).toString("latin1").includes("(Todos os cart\\365es est\\343o escondidos."), "tudo escondido: a frase também no PDF");

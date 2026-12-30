@@ -76,7 +76,7 @@ export const KindForm = (Base) =>
         allDay: kind !== "remedio",
         ...rruleToForm(kind === "conta" ? "" : "FREQ=DAILY", d),
         dose: "",
-        tem: null, // O Tenho em casa e o Sai a cada dose; null, a pessoa não mexeu (stock-ui.js)
+        tem: null, // O Tenho em casa e o Quantos vão em cada dose; null, a pessoa não mexeu (stock-ui.js)
         sai: null,
         who: "",
         reveza: null, // Quem se reveza, na ordem do toque; null, uma pessoa só ou ninguém

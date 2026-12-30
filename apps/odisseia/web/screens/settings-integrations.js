@@ -83,7 +83,7 @@ export function cardGB() {
       ${t.chave ? quotaBar(t.cota, 'buscas') : ''}
       ${ownerOnly(show ? html`<div class="campo">${lbl('key', 'Chave de API', 'f-gb')}<input class="inp" id="f-gb" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
         <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? html`<button class="btn out" data-a="gb-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="gb-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
-      : html`${limitField('f-gb-limit', 'googlebooks', 'gb', 'buscas', t.cota, html`Sem um número aqui, vale o limite da tabela do Google. O da sua chave aparece em ${site('https://console.cloud.google.com/apis/api/books.googleapis.com/quotas', 'Google Cloud › Cotas')}. Depois do limite, a busca para até o dia seguinte, sem cobrança.`)}
+      : html`${limitField('f-gb-limit', 'googlebooks', 'gb', 'buscas', t.cota, html`Vazio, vale o limite normal do Google. O da sua chave aparece em ${site('https://console.cloud.google.com/apis/api/books.googleapis.com/quotas', 'Google Cloud › Cotas')}. Depois do limite, a busca para até o dia seguinte, sem cobrança.`)}
         <div class="acoes dois"><button class="btn perigo" data-a="gb-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="gb-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
 }
 // Cada pessoa entra com a conta dela, e vê só a dela

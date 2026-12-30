@@ -54,7 +54,7 @@ class Speech:
 
     def engine(self, fmt_kind="ogg", choice=""):
         """{id, nome, idioma, taxa} do motor que aceita o áudio ("ogg": o do WhatsApp; "wav": o do microfone da tela), ou
-        {motivo} quando nenhum aceita. escolha (a Fala para texto de Integrações › Falar): esse motor, se ele está no Home
+        {motivo} quando nenhum aceita. escolha (a fala para texto de Integrações › Falar): esse motor, se ele está no Home
         Assistant e aceita o áudio; senão, o automático (o primeiro, começando pelo do Home Assistant Cloud)."""
         c = next((x for x in self._hubs() if x["id"] == choice), None) if choice in self.hubs else None
         if c:

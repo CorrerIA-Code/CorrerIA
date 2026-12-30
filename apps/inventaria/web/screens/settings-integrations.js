@@ -19,11 +19,11 @@ export function moreIntegrations() {
   const rates = !!(S.gerencia && S.gerencia.taxas), noGer = (S.motivos || {}).valor_hoje;
   // sem um cartão com garantia estendida lá, o que falta; um GerencIA de antes não diz nada
   const carOn = S.settings.garantia_cartao === true;
-  const noNote = !attOn() ? "Ligue antes Anexos, em Configurações › Opções." : (S.nota || {}).tem ? "" : "Ligue o Gmail no CorrerIA 1.186.0, em Integrações › Conta do Google.";
+  const noNote = !attOn() ? "Ligue antes Anexos, em Configurações › Opções." : (S.nota || {}).tem ? "" : "Atualize o CorrerIA e ligue nele o Gmail, em Integrações › Conta do Google.";
   const noCar = !warOn() ? "Ligue antes Controlar garantia, em Configurações › Opções." : carOn || (S.cartoes || []).length ? "" : "Cadastre no GerencIA o benefício Garantia estendida do cartão, em Mais › Benefícios.";
   // o GerencIA de antes não recebe a compra dividida; as contas e as categorias vêm pelo CorrerIA
   const sepOn = S.settings.nota_separada === true;
-  const noSep = sepOn ? "" : S.separa === false ? "Atualize o GerencIA para a versão 1.223.0." : !correriaOn() ? "Ligue antes Usar com o CorrerIA." : "";
+  const noSep = sepOn ? "" : S.separa === false ? "Atualize o GerencIA." : !correriaOn() ? "Ligue antes Usar com o CorrerIA." : "";
   const sensorList = [
     // O sensor de IA só com o Usar IA ligado
     ...(on ? [["sensor.inventaria_ia_hoje", "pedidos à IA hoje, com erros, limite e tokens estimados"]] : []),
@@ -51,7 +51,7 @@ export function moreIntegrations() {
       <h2>${sectionIcon("flash")}CorrerIA</h2>
       <ul class="opts"><li><div class="ot"><b id="correria-h">${oti("flash")}Usar com o CorrerIA</b><span>Veja e mude o inventário pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.</span></div>
         <div class="oa">${switchHtml("correria-on", correriaOn(), "correria-h")}</div></li>
-        ${correriaOn() ? html`<li><div class="ot"><b id="venda-h">${oti("tag")}Vendeu? O resto vai junto</b><span class=${S.venda ? nothing : 'motivo'}>${S.venda ? "Ao marcar um item como vendido, escolha o que parar nos outros módulos: a manutenção, o seguro, as tarefas." : "Atualize o CorrerIA para a versão 1.185.0."}</span></div>
+        ${correriaOn() ? html`<li><div class="ot"><b id="venda-h">${oti("tag")}Vendeu? O resto vai junto</b><span class=${S.venda ? nothing : 'motivo'}>${S.venda ? "Ao marcar um item como vendido, escolha o que parar nos outros módulos: a manutenção, o seguro, as tarefas." : "Atualize o CorrerIA."}</span></div>
         ${S.venda ? html`<div class="oa">${switchHtml("venda-on", S.settings.venda_apps === true, "venda-h")}</div>` : ""}</li>
         <li><div class="ot"><b id="nota-h">${oti("mail")}A nota no e-mail</b><span class=${noNote ? 'motivo' : nothing}>${noNote || `Num item sem nota, o botão Procurar no e-mail acha a da loja no seu Gmail.${S.nota.meu ? "" : " Ele aparece para quem está em Quem recebe, no CorrerIA."}`}</span></div>
         ${noNote ? "" : html`<div class="oa">${switchHtml("nota-on", S.settings.nota_email === true, "nota-h")}</div>`}</li>` : ""}</ul>

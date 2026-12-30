@@ -112,6 +112,6 @@ $('memLista').addEventListener('click', function(ev){
 });
 $('iaVoz').addEventListener('change', function(){
   state.ia.voz = this.value; setVOICEST(null); renderVoice();
-  save('Fala para texto: ' + this.options[this.selectedIndex].text);
+  save('Passar a fala para texto: ' + this.options[this.selectedIndex].text);
   setTimeout(loadsVoice, 800);
 });

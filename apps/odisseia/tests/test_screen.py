@@ -1111,7 +1111,7 @@ class TestScreen(unittest.TestCase):
         self.assertEqual(ids[ids.index("correria"):], ["correria", "ia", "memoria-ia", "falar", "uso-ia", *sources, *stores, "sensores"])
         self.assertIn("Pronta. Usando a padrão do Home Assistant.", pg.inner_text("#ia"))
         self.assertIn("Pronto para ouvir", pg.inner_text("#falar"))
-        # A Fala para texto
+        # A fala para texto
         self.assertEqual(pg.eval_on_selector_all("#fala-motor option", "os => os.map(o => o.textContent)"),
                          ["Automático: Fala simulada (teste)", "Fala simulada (teste)", "Outra fala simulada"])
         pg.select_option("#fala-motor", "stt.outra_simulada")

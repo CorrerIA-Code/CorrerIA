@@ -101,7 +101,7 @@ class CentralScreen(unittest.TestCase):
         self.default_value(pg, "pesquisar pelo CorrerIA")
 
     def test_falar_pelo_gemini(self):
-        """O Gemini do CorrerIA na Fala para texto; escolhido, a tela diz para onde o áudio vai."""
+        """O Gemini do CorrerIA na fala para texto; escolhido, a tela diz para onde o áudio vai."""
         with_speech(S.HUB_FILE)
         pg = self.open_(320, "light")
         self.assertNotIn("Gemini pelo CorrerIA", self.options(pg, "#fala-motor"), "sem o Usar com o CorrerIA")
@@ -117,7 +117,7 @@ class CentralScreen(unittest.TestCase):
         self.default_value(pg, "Falar pelo Gemini, 320 px")
 
     def test_0_104_0_o_chatgpt(self):
-        """O ChatGPT nas caixas das IAs e na Fala para texto; escolhido para ouvir, a tela diz que o áudio vai para a OpenAI."""
+        """O ChatGPT nas caixas das IAs e na fala para texto; escolhido para ouvir, a tela diz que o áudio vai para a OpenAI."""
         central(S.HUB_FILE, self.cr.url, ia=("correria.claude", "correria.gemini", "correria.chatgpt"), do_research=True)
         with_speeches(S.HUB_FILE, "correria.gemini", "correria.chatgpt")
         S.change_settings({"correria": True})

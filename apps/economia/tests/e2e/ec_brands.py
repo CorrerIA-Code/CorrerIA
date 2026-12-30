@@ -54,8 +54,8 @@ class Home:
 
     def brands(self, state):
         d = {"item": "Leite", "estado": state, "msg": "", "gostos": True}
-        if getattr(self, "sem_inventaria", False):  # Ligado no EconomIA, sem o InventarIA compartilhando
-            d.update(gostos=False, aviso_gostos="O InventarIA não está compartilhando: ligue em InventarIA › Opções.")
+        if getattr(self, "sem_inventaria", False):  # Ligado no EconomIA, sem o InventarIA na casa
+            d.update(gostos=False, aviso_gostos="O InventarIA não está nesta casa.")
         if state == "pronto":
             d.update(em="2026-12-13T10:00:00-03:00", parecido=self.similar, lojas=["Mercado Azul", "Mercado Verde"],
                      linhas=[] if self.empty else self.rows())
@@ -226,9 +226,9 @@ async def main():
         home.empty, home.similar, home.sem_inventaria = False, True, True
         await pg.click('#jnCorpo [data-marcas="de-novo"]')
         # O parecido sem a frase «Parecido: as lojas não têm com esse nome»; a lista vem como as outras
-        await waits(pg, "() => document.querySelectorAll('#jnCorpo .marca-l').length > 0 && /O InventarIA não está compartilhando/.test(document.getElementById('jnCorpo').textContent)", 6000)
+        await waits(pg, "() => document.querySelectorAll('#jnCorpo .marca-l').length > 0 && /O InventarIA não está nesta casa/.test(document.getElementById('jnCorpo').textContent)", 6000)
         check(await pg.locator("#jnCorpo .marca-l").count() > 0 and "Parecido:" not in await pg.text_content("#jnCorpo"), "o não achei e o parecido, sem a frase")
-        check("O InventarIA não está compartilhando: ligue em InventarIA › Opções." in await pg.text_content("#jnCorpo")
+        check("O InventarIA não está nesta casa." in await pg.text_content("#jnCorpo")
               and await pg.locator("#jnCorpo [data-gosto]").count() == 0, "sem o InventarIA: o porquê no lugar do amar e do odiar")
         home.sem_inventaria = False
         # O Buscar preço do cartão busca só o preço, sem a janela (o Buscar item abre sempre o Escolher a marca)

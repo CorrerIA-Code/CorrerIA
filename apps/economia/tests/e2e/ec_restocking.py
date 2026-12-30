@@ -1,6 +1,6 @@
 # EconomIA 1.46.0: Reposição. Mais › Reposição guarda o que se compra de tempos em tempos, cada item com o seu "A cada"
 # (dias, semanas ou meses). Na hora, o item aparece no cartão Hora de repor, no alto da Minha lista, com Pôr na lista e
-# Já tenho (os dois recomeçam a contagem). Em Opções › Reposição, as chaves Remédios do CronologIA e Consumíveis do
+# Já tenho (os dois recomeçam a contagem). Em Opções › Reposição, as chaves Remédios e limpeza do CronologIA e Consumíveis do
 # InventarIA (desligadas de início) deixam escolher o item desses apps. Casa inventada; 390 px escuro, 320 px claro e o
 # computador, sem nada passando da largura.
 import asyncio
@@ -265,14 +265,14 @@ async def everything(p, inv):
         sec = pg.locator('section[aria-labelledby="h-oprep"]')
         await sec.scroll_into_view_if_needed()
         tit = await sec.evaluate("(s) => [...s.querySelectorAll('.set-t')].map((t) => [t.textContent.trim(), !!t.querySelector('svg')])")
-        check(tit == [["Remédios do CronologIA", True], ["Consumíveis do InventarIA", True]] and (await pg.locator("#h-oprep").inner_text()).strip() == "Reposição",
+        check(tit == [["Remédios e limpeza do CronologIA", True], ["Consumíveis do InventarIA", True]] and (await pg.locator("#h-oprep").inner_text()).strip() == "Reposição",
               f"Opções › Reposição: as duas chaves, cada uma com o ícone ({tit})")
         check(not await pg.is_checked("#opRepCron") and not await pg.is_checked("#opRepInv")
               and [(await pg.locator(i).inner_text()).strip() for i in ("#opRepCronSt", "#opRepInvSt")] == ["Os remédios do CronologIA entram na escolha da Reposição.", "Os consumíveis do InventarIA entram na escolha da Reposição."], "desligadas de início: o que fazem")
         check(inv.requests == [], "desligado, o InventarIA nem é chamado")
         await pg.click("#opRepCron")
         await waits(pg, "() => document.getElementById('opRepCronSt').textContent === '2 remédios.'")
-        check(await pg.get_attribute("#opRepCronSt", "class") == "ia-st ok" and await pg.get_attribute("#opRepInvSt", "class") == "ia-st", "Remédios do CronologIA ligado: 2 remédios., com o ponto aceso")
+        check(await pg.get_attribute("#opRepCronSt", "class") == "ia-st ok" and await pg.get_attribute("#opRepInvSt", "class") == "ia-st", "Remédios e limpeza do CronologIA ligado: 2 remédios., com o ponto aceso")
         await pg.click("#opRepInv")
         await waits(pg, "() => document.getElementById('opRepInvSt').textContent === '2 consumíveis.'")
         check(inv.requests and inv.requests[-1][1] == "Bearer " + inv.key, "Consumíveis do InventarIA ligado: 2 consumíveis., pedidos com a chave")
@@ -296,7 +296,7 @@ async def everything(p, inv):
         sheet = pg.locator(".ss-wrap.in .ss-sheet")
         groups = [(t or "").strip() for t in await sheet.locator(".ss-group").all_text_contents()]
         ops = [t.strip() for t in await sheet.locator(".ss-opt").all_inner_texts()]
-        check(groups == ["Remédios do CronologIA", "Consumíveis do InventarIA"]
+        check(groups == ["Remédios e limpeza do CronologIA", "Consumíveis do InventarIA"]
               and ops == ["Escolher de outro módulo", "Vitamina D · 1 cápsula", "Antialérgico", "Pasta de polir · Manutenção", "Pilhas AA"], f"a janela do app, com os remédios e os consumíveis ({groups} {ops})")
         await pg.screenshot(path=f"{SHOTS}/ec-reposicao-escolher-390.png")
         await play(pg, ".ss-opt >> nth=1")
@@ -435,7 +435,7 @@ async def other_ones(p, inv):
             await open_more(pg, "opcoes", pc)
             await waits(pg, "() => document.getElementById('opRepCronSt').textContent !== ''")
             st = [(await pg.locator(i).inner_text()).strip() for i in ("#opRepCronSt", "#opRepInvSt")]
-            check(st == ["O CronologIA não está neste Home Assistant.", "O InventarIA não está compartilhando: ligue em InventarIA › Opções."], f"{tag}: sem os apps na casa, as chaves dizem ({st})")
+            check(st == ["O CronologIA não está nesta casa.", "O InventarIA não está nesta casa."], f"{tag}: sem os apps na casa, as chaves dizem ({st})")
             # o CronologIA de antes da 1.106.0 e o InventarIA que não liga os consumíveis
             home(app, inv)
             root = os.path.dirname(os.path.join(app.folder, "share"))

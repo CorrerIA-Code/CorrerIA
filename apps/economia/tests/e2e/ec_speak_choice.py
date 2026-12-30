@@ -1,6 +1,6 @@
 # EconomIA 1.46.0: o cartão Falar (Mais › Configurações › Integrações, depois do IA), com os textos dos outros apps.
 # EconomIA 1.10.0: Mais › Integrações › Para falar com o voice_input.py igual ao do GerencIA: uma linha por motor de fala para
-# texto (o nome do Home Assistant, sem "Assistente:" nem "Fala para texto:"); a escolha de antes (um assistente,
+# texto (o nome do Home Assistant, sem "Assistente:" nem "Passar a fala para texto:"); a escolha de antes (um assistente,
 # "pipeline:<id>") aparece como o motor dele; escolher outro grava o id do motor.
 import asyncio
 import json
@@ -34,8 +34,8 @@ async def main():
             check(await pg.locator('section[aria-labelledby="h-ia"] #iaVoz').count() == 0 and "Para falar" not in await pg.locator('section[aria-labelledby="h-ia"]').inner_text(), "o Para falar saiu do cartão IA")
             ops = await pg.eval_on_selector_all("#iaVoz option", "os => os.map(o => [o.value, o.textContent])")
             check(ops == [["", "Automático"], ["stt.home_assistant_cloud", "Home Assistant Cloud"], ["stt.faster_whisper", "Faster Whisper"]],
-                  f"Fala para texto: Automático e uma linha por motor, com o nome do Home Assistant ({ops})")
-            check((await sec.locator(".set-t").inner_text()).strip() == "Fala para texto" and await sec.locator(".set-t svg").count() == 1, "o campo Fala para texto, com o ícone")
+                  f"Passar a fala para texto: Automático e uma linha por motor, com o nome do Home Assistant ({ops})")
+            check((await sec.locator(".set-t").inner_text()).strip() == "Passar a fala para texto" and await sec.locator(".set-t svg").count() == 1, "o campo Passar a fala para texto, com o ícone")
             check(await pg.input_value("#iaVoz") == "stt.home_assistant_cloud", "a escolha de antes (o assistente Casa) aparece como o motor dele")
             check(" ".join((await pg.text_content("#vozSt")).split()) == "Pronto para ouvir · Transcreve com Home Assistant Cloud." and await pg.get_attribute("#vozSt", "class") == "ia-st ok", "Pronto para ouvir · Transcreve com…, sem aviso de que sumiu")
             check(await pg.locator("#vozComo").is_hidden(), "com fala para texto, sem o Como configurar")

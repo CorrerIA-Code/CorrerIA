@@ -34,7 +34,7 @@ O Usar IA, a Conversa, o Falar, a Memória da IA e o Uso da IA.
   cada versão, com cada caminho por inteiro, em negrito e com os nomes da tela (**Mais › Configurações › Opções › Avisos**): um
   teste de tela abre todos. O caminho que é de outro app diz de quem é antes dele («No EconomIA, em **Mais › Lojas**»).
 - **Falar**: o microfone grava em PCM de 16 kHz (como o Assist) e a fala para texto do Home Assistant transcreve. O
-  cartão: «Pronto para ouvir · Transcreve com …», a **Fala para texto** (com **Automático: nome**), **Verificar de novo**
+  cartão: «Pronto para ouvir · Transcreve com …», a **Passar a fala para texto** (com **Automático: nome**), **Verificar de novo**
   e, sem fala para texto, **Como configurar** (só quando o Home Assistant respondeu que não tem; se ele não respondeu, por
   exemplo reiniciando, o cartão diz «O Home Assistant não respondeu. Espere um pouco e tente de novo.», sem os passos).
   Com o CorrerIA ligado e a chave do Gemini ou do ChatGPT lá, o **Gemini** e o **ChatGPT** vêm no fim da lista, com o nome das

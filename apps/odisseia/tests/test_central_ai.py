@@ -125,7 +125,7 @@ class TestModule(unittest.TestCase):
         return e.exception.code, str(e.exception)
 
     def test_falar_pelo_gemini(self):
-        """CorrerIA 1.164.0: o Gemini de lá na Fala para texto: o nome dele, o áudio em base64, o texto e cada erro."""
+        """CorrerIA 1.164.0: o Gemini de lá na fala para texto: o nome dele, o áudio em base64, o texto e cada erro."""
         pcm = b"\0\1" * 8000
         self.assertEqual((C.speech(None), C.speech(self.file)), ("", ""), "a opção CorrerIA desligada; sem o arquivo")
         central(self.file, self.cr.url)
@@ -493,7 +493,7 @@ class TestOnServer(WithCorreria):
         self.assertEqual(self.ask_for("GET", "/api/ia")[1]["saiu"], C.has_left("correria.gemini"), "o cartão diz por quê")
 
     def test_0_82_0_falar_pelo_gemini(self):
-        """O Gemini do CorrerIA na Fala para texto: mais uma opção da lista, só para quem a escolhe; o áudio vai ao CorrerIA, e
+        """O Gemini do CorrerIA na fala para texto: mais uma opção da lista, só para quem a escolhe; o áudio vai ao CorrerIA, e
         os tokens e o custo ficam no Uso da IA."""
         pcm = b"\0\1" * 16000
         with_speech(S.HUB_FILE)
@@ -522,7 +522,7 @@ class TestOnServer(WithCorreria):
         self.assertEqual((speech()["escolha_sumiu"], [o["id"] for o in speech()["opcoes"]]), (True, before), "a que saiu: o automático, e a tela diz")
 
     def test_0_104_0_o_chatgpt(self):
-        """O ChatGPT do CorrerIA nas caixas das IAs e na Fala para texto, com o CorrerIA 1.195.0."""
+        """O ChatGPT do CorrerIA nas caixas das IAs e na fala para texto, com o CorrerIA 1.195.0."""
         central(S.HUB_FILE, self.cr.url, ia=("correria.claude", "correria.gemini", "correria.chatgpt"), do_research=True)
         with_speeches(S.HUB_FILE, "correria.gemini", "correria.chatgpt")
         self.adjust(correria=True, ia_conversa="correria.chatgpt", ia_fotos="correria.chatgpt", ia_pesquisa="correria.chatgpt", fala="correria.chatgpt")

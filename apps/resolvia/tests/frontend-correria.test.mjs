@@ -48,7 +48,7 @@ describe("CorrerIA: the card", () => {
     let refreshed = 0;
     p._refreshAi = async () => refreshed++; // The Claude and the Gemini of the CorrerIA come and go in the AI selects
     let speech = 0;
-    p._loadVoice = async () => speech++; // And the Gemini in Fala para texto
+    p._loadVoice = async () => speech++; // And the Gemini in Passar a fala para texto
     await fire(p._renderCorreriaPanel(), "Usar com o CorrerIA", "change", { target: { checked: true } });
     assert.deepEqual(p.prefs, [{ correria_on: true }]);
     assert.deepEqual([refreshed, speech], [1, 1]);

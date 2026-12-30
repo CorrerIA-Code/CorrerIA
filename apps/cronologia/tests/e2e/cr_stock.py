@@ -67,7 +67,7 @@ async def main():
             await a.locator("main .page").first.wait_for()
             await pg.wait_for_timeout(700)
             return pg, a
-        integration(["InventarIA"])  # o EconomIA sem a chave Remédios do CronologIA
+        integration(["InventarIA"])  # o EconomIA sem a chave Remédios e limpeza do CronologIA
         procs = turns_on()
         pg, a = await open_(390)
         sheet = a.locator(".sheet")
@@ -95,7 +95,7 @@ async def main():
             return field
         field = await edit("Ômega 3")
         has = field.get_by_label("Tenho em casa")
-        check(await has.input_value() == "" and await field.get_by_label("Sai a cada dose").count() == 0, "Opções › Tenho em casa vem vazio, e a dose já diz quanto sai")
+        check(await has.input_value() == "" and await field.get_by_label("Quantos vão em cada dose").count() == 0, "Opções › Tenho em casa vem vazio, e a dose já diz quanto sai")
         await has.fill("3x")
         check(await has.input_value() == "3", "no campo só entra número")
         await pg.wait_for_timeout(350)
@@ -174,9 +174,9 @@ async def main():
         op = sheet.locator('[data-f="opcoes"]')
         if not await op.locator(".opt-rows").is_visible(): await op.locator(".flabel").click()
         await op.get_by_label("Tenho em casa").fill("4")
-        leaves = op.get_by_label("Sai a cada dose")
+        leaves = op.get_by_label("Quantos vão em cada dose")
         await leaves.wait_for()
-        check(await leaves.input_value() == "1", "dose «20 mg»: aparece o Sai a cada dose, com 1")
+        check(await leaves.input_value() == "1", "dose «20 mg»: aparece o Quantos vão em cada dose, com 1")
         await leaves.fill("2")
         await op.locator(".opt-rows").scroll_into_view_if_needed()
         await pg.wait_for_timeout(300)
@@ -213,7 +213,7 @@ async def main():
 async def return_field(a, sheet, pg, edit):
     """Apagar o número para de contar."""
     field = await edit("Zinco")
-    check(await field.get_by_label("Tenho em casa").input_value() == "4" and await field.get_by_label("Sai a cada dose").input_value() == "2", "o Editar mostra o que foi gravado")
+    check(await field.get_by_label("Tenho em casa").input_value() == "4" and await field.get_by_label("Quantos vão em cada dose").input_value() == "2", "o Editar mostra o que foi gravado")
     await field.get_by_label("Tenho em casa").fill("0")
     await sheet.locator(".sheet-actions .btn.primary").click()
     z = a.locator(".acaba", has_text="Zinco")

@@ -56,7 +56,7 @@ def allergies(items=(), cfg=None, occasion=ALLERG_TIME):
     if not out["ligado"]:
         return out
     if not out["tem"]:
-        return dict(out, aviso="O CronologIA não está neste Home Assistant.")
+        return dict(out, aviso="O CronologIA não está nesta casa.")
     j = inventory._integration_of("cronologia")
     if not isinstance(j.get("alergias"), list):
         return dict(out, aviso="Atualize o CronologIA (1.247.0 ou mais novo).")

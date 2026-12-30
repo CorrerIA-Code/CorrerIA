@@ -65,7 +65,7 @@ class FromGerencia(Scenario):
         self.assertEqual(self.ge.requests, [])
 
     def test_o_mercado_e_a_escolhida(self):
-        self.assertEqual(self.sees(limite=True)["aviso"], "O GerencIA não está neste Home Assistant.")
+        self.assertEqual(self.sees(limite=True)["aviso"], "O GerencIA não está nesta casa.")
         self.writes()
         self.assertEqual(self.sees(limite=True), {"tem": True, "ligado": True, "aviso": "", "categorias": ["Mercado", "Restaurante"], "ate": "2026-11-30", "nome": "Mercado", "gasto": 420.5, "limite": 800.0})
         self.assertEqual(self.ge.requests, [("/api/integracao/limites", "Bearer chave-ge", "EconomIA")])

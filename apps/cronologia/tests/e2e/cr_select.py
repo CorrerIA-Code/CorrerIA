@@ -40,7 +40,7 @@ async def main():
         label_text = a.locator("#cat-rotina .cat-row")
         check(await a.locator(".sel-start").is_visible(), "o Selecionar acima das seções")
         await a.locator(".sel-start").click(); await A.wait_for_timeout(300)
-        check(await a.locator(".sel-head").count() == 1 and "Toque nos cadastros" in await a.locator(".sel-head").inner_text(), "selecionando: nada marcado ainda")
+        check(await a.locator(".sel-head").count() == 1 and "Toque no que quer selecionar" in await a.locator(".sel-head").inner_text(), "selecionando: nada marcado ainda")
         check(await A.evaluate("() => !!(history.state && history.state.rvSel)"), "a seleção é uma entrada do histórico")
         check(await a.locator(".cat-row .sel-mark").count() == await a.locator(".cat-row").count(), "a marca em cada linha")
         # A marca é o primeiro da linha

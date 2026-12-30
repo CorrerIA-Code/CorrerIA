@@ -1,4 +1,4 @@
-"""Em Configurações › Integrações, as IAs de cada uso (IA) e a Fala para texto (Falar) como no GerencIA e no OdisseIA: o nome com o ícone numa linha
+"""Em Configurações › Integrações, as IAs de cada uso (IA) e a fala para texto (Falar) como no GerencIA e no OdisseIA: o nome com o ícone numa linha
 e, embaixo, a caixa na largura do conteúdo do quadro; embaixo da de pesquisar, uma linha só. O Verificar de novo fica com a largura de botão de
 sempre. No celular, no estreito e no computador, claro e escuro, com um Home Assistant de mentira."""
 from e2e_lib import OVERFLOW, FakeHA, main
@@ -25,7 +25,7 @@ async def body(r, p):
         await pg.wait_for_selector('#p-voice [data-input="voice-stt"]', timeout=10000)
         k = f"{size} {scheme}"
         fields = [await pg.evaluate(GEO, f'[data-input="{x}"]') for x in ("ai-chat", "ai-entity", "ai-search", "voice-stt")]
-        r.eq([c["nome"] for c in fields], ["Para conversar", "Para ler fotos e PDFs", "Para pesquisar na internet", "Fala para texto"], f"{k}: os nomes, na ordem da família")
+        r.eq([c["nome"] for c in fields], ["Para conversar", "Para ler fotos e PDFs", "Para pesquisar na internet", "Passar a fala para texto"], f"{k}: os nomes, na ordem da família")
         for c in fields:
             r.check(c["acima"] and c["alinhado"] and c["ic"] and 0 <= c["perto"] <= 10, f"{k}: {c['nome']}: o nome com o ícone em cima, a caixa embaixo ({c})")
             r.check(c["esq"] and c["larg"] and c["h"] == 50, f"{k}: {c['nome']}: a caixa na largura do conteúdo ({c['w']} de {c['cw']} px), com 50 px")

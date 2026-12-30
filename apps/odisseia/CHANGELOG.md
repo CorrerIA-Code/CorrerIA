@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.120.12
+
+- **Google Livros**: o texto do limite de buscas ficou mais claro.
+- **Falar**: a escolha de quem escreve o que você fala agora se chama **Passar a fala para texto**.
+
 ## 0.120.11
 
 - **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só, e os **Gráficos** leem os seus dados uma vez só. Nada muda na tela nem no que está guardado.

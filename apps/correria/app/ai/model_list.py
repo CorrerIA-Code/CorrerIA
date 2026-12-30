@@ -395,9 +395,9 @@ class Models:
         entered = f"O {to} entrou no lugar do {src}."
         if not before or not after:
             return "" if t["visto"] else f"{entered} Confira o preço no site {OWNER[prov]}."
-        changed = [f"{the_what} de {dollar(a)} para {dollar(d)}" for the_what, a, d in zip(("entrada", "saída"), before, after) if a != d]
+        changed = [f"{the_what} de {dollar(a)} para {dollar(d)}" for the_what, a, d in zip(("para ler,", "para responder,"), before, after) if a != d]
         if changed:
-            return f"{entered} O preço mudou: {' e '.join(changed)}, por milhão de tokens."
+            return f"{entered} O preço por milhão de tokens mudou: {' e '.join(changed)}."
         return f"Saiu o {to}, que já entrou no lugar do {src}." if new_item else ""
 
     def rows(self, prov, current, to_be_notified=False, day=None):

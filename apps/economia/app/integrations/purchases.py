@@ -23,7 +23,7 @@ from shared import app_link
 # ingredientes de uma folha). O share/economia/integracao.json leva o endereço, uma chave própria e o `compras_de`, com quem pode pedir; a
 # rota /api/integracao/compras responde pelo nome: se está na lista, as datas de compra e a Reposição dele. Quem pede vem no X-App, e cada
 # um só vale com a chave dele ligada em Opções › Reposição (aqui, a chave do `repor` e onde ela fica nas Opções).
-SHOPPING_APPS = {"InventarIA": ("inventario", "Reposição › Consumíveis do InventarIA"), "CronologIA": ("cronologia", "Reposição › Remédios do CronologIA"),
+SHOPPING_APPS = {"InventarIA": ("inventario", "Reposição › Consumíveis do InventarIA"), "CronologIA": ("cronologia", "Reposição › Remédios e limpeza do CronologIA"),
                 "MemorIA": ("memoria", "Lista de compras › Receitas do MemorIA")}
 INTEGRATION_SEEN = {"de": None, "sair": False}  # quem o último integracao.json gravado deixa pedir
 

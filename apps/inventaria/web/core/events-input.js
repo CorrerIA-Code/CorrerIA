@@ -87,7 +87,7 @@ document.addEventListener("change", async (e) => {
       await loadVoice(true);
       const slot = $('#view [data-slot="voice-panel"]');
       if (slot) renderVoicePanel(slot);
-      toast(S.voice && S.voice.ready ? `Falar agora transcreve com ${S.voice.name || S.voice.engine}` : "Fala para texto atualizada");
+      toast(S.voice && S.voice.ready ? `Falar agora transcreve com ${S.voice.name || S.voice.engine}` : "Passar a fala para texto: atualizado");
     } catch (er) { fail(er); t.disabled = false; }
   }
   else if (k === "ai-search") {
@@ -135,7 +135,7 @@ document.addEventListener("change", async (e) => {
       S.settings[key] = on;
       aiCache.at = 0;
       if (key === "ai" || key === "correria") S.busca = await API.get("api/busca").catch(() => S.busca); // A busca com fonte depende das duas
-      if (key === "correria") loadVoice(true); // O Gemini do CorrerIA vem e vai na Fala para texto
+      if (key === "correria") loadVoice(true); // O Gemini do CorrerIA vem e vai na fala para texto
       if (key === "bens" || key === "deprec" || key === "itens" || key === "consumiveis") derive(); // os bens (ou o valor de hoje) entram ou saem de tudo (patrimônio, busca, gráficos, relatório)
       renderView(false);
       if (on && ["ai", "news", "itens", "bens"].includes(key)) checkRev(); // As novidades por ler do que voltou

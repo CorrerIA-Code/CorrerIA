@@ -78,7 +78,7 @@ async def body(r, p):
     r.eq((await pg.text_content("#p-usage > .lead")).strip(), "Quantas vezes o InventarIA usou a IA, dia a dia.", "Uso da IA: o mesmo texto dos outros apps")
     r.eq(await pg.locator("#p-voice .steps-box").count(), 0, "pronto: sem o Como configurar")
     engines = await pg.evaluate("[...document.querySelectorAll('[data-input=voice-stt] option')].map(o => o.textContent)")
-    r.eq(engines, ["Automático: Home Assistant Cloud", "faster-whisper", "Home Assistant Cloud"], "Fala para texto: o automático (com quem é) e as do Home Assistant, em ordem")
+    r.eq(engines, ["Automático: Home Assistant Cloud", "faster-whisper", "Home Assistant Cloud"], "Passar a fala para texto: o automático (com quem é) e as do Home Assistant, em ordem")
     await pg.select_option('[data-input="voice-stt"]', "stt.faster_whisper")
     await pg.locator(".toast", has_text="faster-whisper").wait_for(timeout=8000)
     r.eq(r.data()["settings"]["voice_stt"], "stt.faster_whisper", "a fala para texto escolhida fica gravada")

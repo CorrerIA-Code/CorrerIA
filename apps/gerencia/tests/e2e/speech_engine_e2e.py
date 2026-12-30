@@ -1,4 +1,4 @@
-"""Fala para texto à escolha (Mais › Configurações › Integrações › IA): a lista com Padrão do Home Assistant e as falas para
+"""Passar a fala para texto à escolha (Mais › Configurações › Integrações › IA): a lista com Padrão do Home Assistant e as falas para
 texto do HA, o status do Falar com o nome da escolhida, a transcrição usando a escolhida e a volta ao padrão."""
 import sys, json, urllib.request
 from playwright.sync_api import sync_playwright
@@ -18,7 +18,7 @@ with sync_playwright() as p:
     is_equal((v['nome'], [o['id'] for o in v['opcoes']], v['selecionada']), ('Fala simulada (teste)', ['stt.simulada', 'stt.outra_simulada'], ''), 'api: as falas para texto do HA, no padrão')
     pg.goto(B); pg.wait_for_timeout(800)
     go_to_more(pg, 'config', 'integracoes', 1500)
-    is_equal(pg.locator('#voz-motor option').all_inner_texts(), ['Automático: Fala simulada (teste)', 'Fala simulada (teste)', 'Outra fala simulada (teste)'], 'lista Fala para texto: o automático (com quem é) e cada uma pelo nome')
+    is_equal(pg.locator('#voz-motor option').all_inner_texts(), ['Automático: Fala simulada (teste)', 'Fala simulada (teste)', 'Outra fala simulada (teste)'], 'lista Passar a fala para texto: o automático (com quem é) e cada uma pelo nome')
     is_equal(speak(), [STATUS.format('Fala simulada (teste)')], 'status do Falar com a do padrão')
     pg.select_option('#voz-motor', 'stt.outra_simulada'); pg.wait_for_timeout(1500)
     v = get('api/voz/status')

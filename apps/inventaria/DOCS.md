@@ -550,7 +550,7 @@ Duas chaves opcionais, com cota grátis, em **Mais › Configurações › Integ
 
 **O limite do Vision.** O número vem da tabela **Limites do Google**, que o InventarIA busca todo dia. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Em **Limite de fotos por mês**, escreva o seu, menor ou maior. Sem um número, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
 
-Dentro do Google, nada trava o Vision no mês: a [cota dele](https://docs.cloud.google.com/vision/quotas) é por minuto, e o alerta de orçamento, em **Faturamento › Orçamentos e alertas**, só avisa por e-mail. Se outro programa usa a mesma chave, o que ele gasta não aparece no InventarIA.
+O Google não para sozinho no mês: a [cota dele](https://docs.cloud.google.com/vision/quotas) é por minuto, e o alerta de orçamento, em **Faturamento › Orçamentos e alertas**, só avisa por e-mail. Quem segura o gasto é o limite do InventarIA. Se outro programa usa a mesma chave, o que ele gasta não aparece no InventarIA.
 
 **Preço de mercado**: é o preço do meio dos anúncios usados. Com menos de 2 usados, é 70% do preço de um novo, e o texto diz que é uma estimativa. Com menos de 2 anúncios, o InventarIA olha também a Amazon. Ficam de fora os acessórios, os aparelhos com defeito, as peças soltas e o usado que custa menos de um quinto de um novo. Embaixo ficam os **Anúncios**. Cada item usa de 2 a 4 buscas. Uma vez por mês, mais uma pergunta ao Mercado Livre como separar os usados dos novos. Se ele não disser, os anúncios dele ficam de fora, e o texto do preço avisa. Vale na ficha, no **Pôr à venda** e em **Mais › Pesquisas da IA › Preços de mercado**.
 
@@ -651,7 +651,7 @@ O X fecha sem mandar nada.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/falar-ajustes.webp" width="260" alt="O cartão Falar"></p>
 
-São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
+São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Passar a fala para texto**, escolha:
 
 - **Automático**: a do assistente de voz preferido do Home Assistant (**Configurações > Assistentes de voz**). Com o Home Assistant Cloud ela já vem pronta, em português.
 - **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o InventarIA volta para a automática.

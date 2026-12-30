@@ -122,7 +122,7 @@ class Module(unittest.TestCase):
         return e.exception.code, str(e.exception)
 
     def test_falar_pelo_gemini(self):
-        """CorrerIA 1.164.0: o Gemini de lá na Fala para texto: o nome dele, o áudio em base64, o texto e cada erro."""
+        """CorrerIA 1.164.0: o Gemini de lá na fala para texto: o nome dele, o áudio em base64, o texto e cada erro."""
         pcm = b"\0\1" * 8000
         self.assertEqual((C.speech(None), C.speech(self.file)), ("", ""), "a opção CorrerIA desligada; sem o arquivo")
         central(self.file, self.cr.url)
@@ -612,7 +612,7 @@ class ViaCorreria(WithCorreria):
 
 class SpeakViaGemini(WithCorreria):
     def test_1_149_0_a_opcao_o_texto_e_os_erros(self):
-        """O Gemini do CorrerIA na Fala para texto: mais uma opção da lista, só para quem a escolhe; o áudio vai ao CorrerIA, e
+        """O Gemini do CorrerIA na fala para texto: mais uma opção da lista, só para quem a escolhe; o áudio vai ao CorrerIA, e
         os tokens e o custo ficam no Uso da IA."""
         S, pcm = self.S, b"\0\1" * 8000
         self.ha.states["stt.casa"] = state("stt.casa", "unknown", friendly_name="Voz da casa")
@@ -645,7 +645,7 @@ class SpeakViaGemini(WithCorreria):
             S.hub_text(S.central_ai.GEMINI, pcm)
 
     def test_1_172_0_o_chatgpt(self):
-        """O ChatGPT do CorrerIA 1.195.0 na Fala para texto e nas caixas das IAs, com os tokens e o custo no Uso da IA."""
+        """O ChatGPT do CorrerIA 1.195.0 na fala para texto e nas caixas das IAs, com os tokens e o custo no Uso da IA."""
         S = self.S
         self.ha.states["stt.casa"] = state("stt.casa", "unknown", friendly_name="Voz da casa")
         central(self.file, self.cr.url, ia=("correria.claude", "correria.gemini", "correria.chatgpt"))

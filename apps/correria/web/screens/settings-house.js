@@ -52,8 +52,8 @@ function speakerOptions(e, C) {
   const R = S.caixas, missing = txt => html`<p class="dica ronda-sem-aviso">${ic('alert', 'ic-s')}<span>${txt}</span></p>`;
   if (WAS_MISSING.caixas) return againNewsBadge('caixas');
   if (!R) return html`<p class="dica">Procurando as caixas da casa…</p>`;
-  const alexa = site('https://www.home-assistant.io/integrations/alexa_devices/', 'Alexa Devices'), speech = site('https://www.home-assistant.io/integrations/tts/', 'texto para fala');
-  if (!R.caixas.length) return missing(html`Nenhuma caixa no Home Assistant. Para um Echo, ligue a integração ${alexa}. Para outra caixa de som, ligue também uma de ${speech}.`);
+  const alexa = site('https://www.home-assistant.io/integrations/alexa_devices/', 'Alexa Devices'), speech = site('https://www.home-assistant.io/integrations/tts/', 'a voz que fala');
+  if (!R.caixas.length) return missing(html`Nenhuma caixa no Home Assistant. Para um Echo, ligue a integração ${alexa}. Para outra caixa de som, ligue também ${speech}.`);
   const myList = R.caixas.filter(x => C.onde.includes(x.id)), outside = myList.filter(x => x.fora).map(x => x.nome), que = SPEAKER_SPEECH.filter(([k]) => R.pode.includes(k));
   const chip = (a, v, on, iconName, name, role = { 'aria-pressed': on }) => html`<button class="chip${on ? ' on' : ''}" data-a="${a}" data-v="${v}" ${attrs(role)}>${ic(iconName, 'ic-s')}${name}</button>`;
   const one = on => ({ role: 'radio', 'aria-checked': on }), sil = SILENCES.findIndex(([src, until]) => src === C.de && until === C.ate), other = !!S.outro.caixas || sil < 0;

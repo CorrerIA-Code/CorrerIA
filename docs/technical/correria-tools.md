@@ -63,7 +63,7 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | EconomIA | `online` | **Online** (Configurações › Casa) |
 | | `shopee` | a Shopee em Mais › Lojas › Online, com as chaves |
 | | `postos` | **Postos de combustível**; sem ele, saem `economia_combustivel` e a `gasolina` dos indicadores |
-| | `repor` | **Remédios do CronologIA** ou **Consumíveis do InventarIA** (Opções › Reposição) |
+| | `repor` | **Remédios e limpeza do CronologIA** ou **Consumíveis do InventarIA** (Opções › Reposição) |
 | | `folhetos` | **Folhetos** (Opções) |
 | | `reclame_aqui` | a chave do SerpApi; sem ela, sai `economia_reclame_aqui` |
 | | `ia` | **Usar IA**; sem ela, saem `economia_ler_arquivo` e `economia_avaliar_produto` |

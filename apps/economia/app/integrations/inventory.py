@@ -15,7 +15,7 @@ from services import restock, spending, tastes
 import settings
 import contextlib
 
-INVENTARIA_NAO_COMPARTILHA = "O InventarIA não está compartilhando: ligue em InventarIA › Opções."
+INVENTARIA_NAO_COMPARTILHA = "O InventarIA não está nesta casa."
 
 
 # ---------- Reposição: o que os outros apps da casa têm para comprar de novo ----------

@@ -95,5 +95,5 @@ class Route(Server):
     def test_o_inventaria_que_nao_compartilha(self):
         S = self.S
         cfg = self.config(repor={"inventario": True}, lista=[{"produto": "Leite"}])
-        self.assertEqual(S.item_brands("Leite", cfg)["aviso_gostos"], "O InventarIA não está compartilhando: ligue em InventarIA › Opções.")
+        self.assertEqual(S.item_brands("Leite", cfg)["aviso_gostos"], "O InventarIA não está nesta casa.")
         self.assertNotIn("aviso_gostos", S.item_brands("Leite", self.config(lista=[{"produto": "Leite"}])), "desligado aqui: nada a dizer")

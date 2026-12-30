@@ -122,7 +122,7 @@ describe("as doses da viagem", () => {
     assert.deepEqual(carry(series("Sachê", { dose: "2" }), BEACH, 0), ["16 unidades em 8 doses"]);
     assert.deepEqual(carry(series("Sachê", { dose: "1" }), BEACH, 1), ["8 doses, e 1 de reserva"], "uma por dose: as doses já dizem");
   });
-  it("com o Sai a cada dose do estoque, a conta em unidades", () => {
+  it("com o Quantos vão em cada dose do estoque, a conta em unidades", () => {
     const stock = { [medKey("Vitamina", "Ana")]: { nome: "Vitamina", quem: "Ana", tem: 40, sai: 2 } };
     assert.deepEqual(carry(series("Vitamina", { dose: "50 mg" }), BEACH, 2, { estoque: stock }), ["16 unidades em 8 doses, e 4 de reserva"]);
     assert.deepEqual(carry(series("Vitamina", { dose: "50 mg" }), BEACH, 2, { estoque: { [medKey("Vitamina", "Ana")]: { tem: 40 } } }), ["8 doses, e 2 de reserva"]);

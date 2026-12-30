@@ -306,7 +306,7 @@ Em **Mais › Gráficos**: só os que dizem se algo vai bem ou mal. O que precis
 - Três números: **Parados** (blocos sem escrita há mais de 60 dias), **Sem escrever** (dias desde a última folha escrita ou mudada) e **Itens abertos** (caixas sem marcar há 30 dias ou mais).
 - **Blocos parados**: sem escrita há 30 dias ou mais; mais de 60, em vermelho.
 - **Hábito de escrita**: as últimas 16 semanas, cada quadrado um dia. Sem escrever há 14 dias, **Diário parado**.
-- **Listas por marcar há muito tempo**: os itens com caixa sem marcar há 7 dias ou mais; 30 ou mais, em vermelho.
+- **Itens sem marcar há muito tempo**: os itens com caixa sem marcar há 7 dias ou mais; 30 ou mais, em vermelho.
 - **Ritmo de escrita**: as folhas novas por mês nos últimos 6 meses; em vermelho quando o mês passado teve menos da metade da média dos 4 de antes.
 - **Quem escreve** (com o **Controle por pessoa**): as últimas 4 semanas e as 4 de antes. Em vermelho quando se escreveu menos da metade de antes ou quando só uma pessoa escreveu e há mais gente. Aparece com 2 semanas de histórico.
 
@@ -372,7 +372,7 @@ O X fecha sem mandar nada.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/falar-ajustes.webp" width="260" alt="O cartão Falar"></p>
 
-São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
+São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Passar a fala para texto**, escolha:
 
 - **Automático**: a do assistente de voz preferido do Home Assistant (**Configurações > Assistentes de voz**). Com o Home Assistant Cloud ela já vem pronta, em português.
 - **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o MemorIA volta para a automática.

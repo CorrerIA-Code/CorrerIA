@@ -18,13 +18,13 @@ export async function loadVoice(fresh = false) {
 export function renderVoicePanel(slot) {
   const v = S.voice, engines = (v && v.engines) || [], sel = (v && v.selected) || "";
   const { notice } = engines.find((e) => e.id === sel) || {}; // para onde o áudio vai, nas do CorrerIA
-  // Os mesmos textos dos outros apps da família: quem transcreve, a Fala para texto (com Automático, que diz qual é), Verificar de novo e, sem fala
+  // Os mesmos textos dos outros apps da família: quem transcreve, a fala para texto (com Automático, que diz qual é), Verificar de novo e, sem fala
   // para texto, Como configurar. Só aqui: sem uma IA que responda, o app separa os itens sozinho, e a linha diz
   const split = v && v.ready && aiCache.data && !aiCache.data.ready ? " Sem a IA, o InventarIA separa os itens pelas vírgulas." : "";
   const using = v && v.ready ? `Transcreve com ${asText(v.name || v.engine)}.${v.missing ? " O escolhido não foi encontrado: usando o automático." : ""}${split}` : "";
   draw(html`<ul class="opts"><li><div class="ot"><b><span class="status ${v && v.ready ? "ok" : "bad"}"><i></i>${v && v.ready ? "Pronto para ouvir" : v ? "Sem fala para texto" : "Verificando…"}</span></b>
         <span>${v && v.ready ? using : v && !ofHome().ha ? "Veja abaixo como ligar." : (v && v.reason) || ""}</span></div></li>
-      ${engines.length ? /* O nome em cima, a caixa embaixo */ html`<li class="campo-li"><div class="field"><label for="voice-stt" id="voice-stt-l">${oti("mic")}Fala para texto</label><select id="voice-stt" class="select" data-input="voice-stt">
+      ${engines.length ? /* O nome em cima, a caixa embaixo */ html`<li class="campo-li"><div class="field"><label for="voice-stt" id="voice-stt-l">${oti("mic")}Passar a fala para texto</label><select id="voice-stt" class="select" data-input="voice-stt">
           <option value="">Automático${!sel && v.ready && innerWidth >= 384 ? `: ${asText(v.name || v.engine)}` : "" /* num celular estreito o nome não cabe na caixa: a linha de cima já diz quem transcreve */}</option>
           ${engines.map((e) => html`<option value="${e.id}" .selected=${live(e.id === sel)}>${e.name}</option>`)}
         </select>${notice && !v.missing ? html`<p class="help">${notice}</p>` : ""}</div></li>` : ""}

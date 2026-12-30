@@ -46,9 +46,9 @@ async def the_keys():
         # as receitas e os dois da Reposição
         r = await pg.evaluate("async () => [await aviso(() => muda('#opReceitas', true)), await aviso(() => muda('#opReceitas', false)), T.state.repor.memoria]")
         check(r == ["Receitas do MemorIA: ligado", "Receitas do MemorIA: desligado", False], f"as receitas ({r})")
-        for response, sentences in (({"cronologia": {"tem": True, "itens": [{"nome": "Vitamina da Ana"}]}, "inventario": {"tem": False}}, ["1 remédio.", "O InventarIA não está compartilhando: ligue em InventarIA › Opções."]),
+        for response, sentences in (({"cronologia": {"tem": True, "itens": [{"nome": "Vitamina da Ana"}]}, "inventario": {"tem": False}}, ["1 remédio.", "O InventarIA não está nesta casa."]),
                                  ({"cronologia": {"tem": True, "aviso": "O CronologIA não respondeu."}, "inventario": {"tem": True, "itens": [{"nome": "Sabão"}, {"nome": "Pilhas"}]}}, ["O CronologIA não respondeu.", "2 consumíveis."]),
-                                 ("nada", ["O CronologIA não está neste Home Assistant.", "O InventarIA não está compartilhando: ligue em InventarIA › Opções."]), ({"cronologia": {"tem": True}, "inventario": {"tem": True}}, ["Nenhum remédio cadastrado.", "Nenhum consumível cadastrado."])):
+                                 ("nada", ["O CronologIA não está nesta casa.", "O InventarIA não está nesta casa."]), ({"cronologia": {"tem": True}, "inventario": {"tem": True}}, ["Nenhum remédio cadastrado.", "Nenhum consumível cadastrado."])):
             api.responses["GET api/reposicao/fontes"] = (200, response)
             r = await pg.evaluate("async () => { for (const i of ['opRepCron', 'opRepInv']){ muda('#' + i, true); await quieto(); } await dorme(150); return [txt('#opRepCronSt'), txt('#opRepInvSt')]; }")
             check(r == sentences, f"a Reposição lê os outros apps ({r})")

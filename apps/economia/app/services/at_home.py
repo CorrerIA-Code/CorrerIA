@@ -55,7 +55,7 @@ def at_home(names=(), cfg=None):
     if not out["ligado"]:
         return out
     if not out["tem"]:
-        return dict(out, aviso="O InventarIA não está neste Home Assistant.")
+        return dict(out, aviso="O InventarIA não está nesta casa.")
     d = _home_over_there()
     until = (datetime.strptime(dates.today_br(), "%Y-%m-%d") + timedelta(days=at_home_rules.SLACK + 1)).date().isoformat()
     cons = restock._stored_consumables()

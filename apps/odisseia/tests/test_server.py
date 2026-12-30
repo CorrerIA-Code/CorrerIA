@@ -945,7 +945,7 @@ class TestUniqueCategories(unittest.TestCase):
 
 
 class TestNews090(unittest.TestCase):
-    """A Fala para texto escolhida, os sensores no Home Assistant e os jogos que vão sair no resumo."""
+    """A fala para texto: escolhido, os sensores no Home Assistant e os jogos que vão sair no resumo."""
 
     def setUp(self):
         support.clear()

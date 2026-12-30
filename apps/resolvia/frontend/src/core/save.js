@@ -279,7 +279,7 @@ export const SaveMixin = (Base) =>
       const divide = !other ? [] : [list.appDue && (f.date || other.due) && "o prazo", list.appNotas && ((f.description || "").trim() || stripMark(other.description).trim()) && "as observações"].filter(Boolean);
       const signal = `${list.id}|${k}`;
       if (!divide.length || f.passouNome === signal) return false;
-      this._saveSays({ passouNome: signal, aviso: `Já há “${clip(other.summary, 40)}” em ${clip(list.name, 28)}, e dois com o mesmo nome dividem ${merge(divide)}. Mude o nome ou toque em ${button} de novo.` });
+      this._saveSays({ passouNome: signal, aviso: `Já há “${clip(other.summary, 40)}” em ${clip(list.name, 28)}. Com o mesmo nome, mudar ${merge(divide)} de um muda também o outro. Mude o nome ou toque em ${button} de novo.` });
       return true;
     }
 

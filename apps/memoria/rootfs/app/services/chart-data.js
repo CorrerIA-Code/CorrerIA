@@ -353,9 +353,9 @@ export function memoryCards(st, { ownersOn = true } = {}) {
     },
     {
       id: "checklists",
-      titulo: "Listas por marcar há muito tempo",
+      titulo: "Itens sem marcar há muito tempo",
       ic: "list-checks",
-      pergunta: "Que itens das listas por marcar estão abertos há mais tempo?",
+      pergunta: "Que itens estão sem marcar há mais tempo?",
       sinal: r.itensVelhos ? "ruim" : "bom",
       sub: r.itensVelhos ? `${plural(r.itensVelhos, "item aberto", "itens abertos")} há ${STALE_ITEM} dias ou mais` : st.abertos.length && st.abertos[0].dias >= LIST_ITEM ? `Há mais tempo: ${st.abertos[0].dias} dias` : `Nenhum item aberto há ${STALE_ITEM} dias`,
       linhas: itemList(
@@ -443,7 +443,7 @@ export function memoriaIndicators(data, hist, { now = Date.now(), graficos: char
     },
     {
       id: "checklists_abertos_30d",
-      titulo: `Itens das listas por marcar abertos há ${STALE_ITEM} dias ou mais`,
+      titulo: `Itens sem marcar há ${STALE_ITEM} dias ou mais`,
       valor: r.itensVelhos,
       unidade: "itens",
       sinal: r.itensVelhos ? "ruim" : "bom",

@@ -18,7 +18,7 @@ export const CHART_CARDS = [
   { id: "resumo", ic: "chart-column", titulo: "Resumo" },
   { id: "parados", ic: "archive", titulo: "Blocos parados" },
   { id: "habito", ic: "calendar-days", titulo: "Hábito de escrita" },
-  { id: "checklists", ic: "list-checks", titulo: "Listas por marcar há muito tempo" },
+  { id: "checklists", ic: "list-checks", titulo: "Itens sem marcar há muito tempo" },
   { id: "ritmo", ic: "calendar-clock", titulo: "Ritmo de escrita" },
   { id: "pessoas", ic: "users", titulo: "Quem escreve" },
 ];

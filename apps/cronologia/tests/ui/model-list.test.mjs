@@ -475,7 +475,7 @@ describe("models: Mais › Rotinas › Selecionar (1.114.0)", () => {
     click(a._renderCatalog(), "Selecionar");
     assert.ok(a._cselOn());
     let v = a._renderCatalog();
-    assert.match(text(v), /^Toque nos cadastros Rotina da casa 2 Regar/);
+    assert.match(text(v), /^Toque no que quer selecionar Rotina da casa 2 Regar/);
     assert.doesNotMatch(text(v), /Nova rotina/, "sem os Novo… enquanto seleciona");
     click(v, /^Lecitina/);
     v = a._renderCatalog();

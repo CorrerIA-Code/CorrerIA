@@ -51,7 +51,7 @@ def simulate_cart(cfg, rid, items):
     parada no carrinho do site. SearchError com a frase para a pessoa; outro erro é o site que respondeu estranho."""
     k = store_cart(rid)
     if not k:
-        raise settings.SearchError("Essa loja não deixa simular o carrinho no site. Dá certo nas que mostram «Site com busca direta» em Mais › Lojas, no Como foi testado.")
+        raise settings.SearchError("Essa loja não deixa simular o carrinho. Em Mais › Lojas, o Como foi testado mostra quais deixam.")
     name = (stores_direct.all_direct().get(k) or {}).get("nome") or k
     cep = re.sub(r"\D", "", str(cfg.get("cep") or ""))
     if len(cep) != 8:

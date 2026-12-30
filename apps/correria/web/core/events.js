@@ -190,9 +190,9 @@ document.addEventListener('change', async ev => {
     action('config', { ronda_hora: el.value }, `Aviso às ${el.value}`);
     return;
   }
-  if (el.matches('[data-fala]')) {  // A Fala para texto
+  if (el.matches('[data-fala]')) {  // A fala para texto
     const x = (((S.e.fala_tela || {}).opcoes) || []).find(o => o.id === el.value);
-    await action('config', { fala: el.value }, 'Fala para texto: ' + (x ? x.nome : 'automático'));
+    await action('config', { fala: el.value }, 'Passar a fala para texto: ' + (x ? x.nome : 'automático'));
     return;
   }
   if (el.matches('[data-ch-modelo]')) {  // O modelo de cada IA com chave; Depois de responder a um teste

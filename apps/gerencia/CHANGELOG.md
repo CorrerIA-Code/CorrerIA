@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.249.9
+
+- **Dicas de economia**: a conta do plano anual diz quanto você ganha de desconto e quanto deixa de ganhar de rendimento.
+- **Textos mais claros**: o valor de cada mês nos lançamentos fixos, a categoria dos Descontos na fonte, o prazo do reembolso, a frase dos avisos do banco e o cartão dos outros módulos.
+- **Falar**: a escolha de quem escreve o que você fala agora se chama **Passar a fala para texto**.
+
 ## 1.249.8
 
 - **Por dentro**: a tela aberta pergunta se algo mudou sem ler todos os lançamentos a cada vez, o que dá menos trabalho ao aparelho. O que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.

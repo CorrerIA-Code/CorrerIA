@@ -256,7 +256,7 @@ class ModelList(WithAIs):
                     o = self.pg.evaluate(self.OPTIONS)
                     self.assertEqual([x["nome"] for x in o], names)
                     self.assertEqual(o[0]["frase"], "Troca sozinho quando sai um novo do mesmo tipo.")
-                    self.assertTrue(all(x["frase"].startswith("Entrada US$") for x in o[1:]), "o preço de cada modelo")
+                    self.assertTrue(all(x["frase"].startswith("Preço por milhão de tokens: US$") for x in o[1:]), "o preço de cada modelo")
                     self.assertEqual([(x["nome"], x["selo"], x["linhas"], x["on"]) for x in o if x["selo"]], [(recommended, "Melhor custo-benefício", 1, True)])
                     self.assertTrue(all(x["cabe"] for x in o), "dentro da linha, sem encostar no ✓")
                     self.contrast(".ss-selo", ".ss-frase", ".ss-opt span")
@@ -286,7 +286,7 @@ class ModelList(WithAIs):
         field, hint = "#f-ch-claude-modelo", "#ch-claude .campo:has(select) .dica:not(.price)"
         closed = lambda: self.pg.eval_on_selector(field, "s => s.selectedOptions[0].textContent")
         self.assertEqual((closed(), self.pg.locator(hint).count()), ("Opus 5.5", 0))
-        self.assertEqual(self.text("#ch-claude .price"), "Entrada US$\u00a04,00 e saída US$\u00a020,00, por milhão de tokens.")
+        self.assertEqual(self.text("#ch-claude .price"), "Preço por milhão de tokens: US$\u00a04,00 para ler e US$\u00a020,00 para responder.")
         self.item_list("claude")
         self.pg.click(".ss-opt >> nth=0")
         self.saw("Modelo: Claude Opus 5.6, o mais novo")
@@ -455,7 +455,7 @@ class NewModel(WithAIs):
         with with_official_prices({"claude-sonnet-5-7": (3.0, 15.0)}):
             self.has_left(SONNET_57)
             self.open_(width=320, height=700)
-            self.assertEqual(self.pg.evaluate(self.ROWS), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço mudou: entrada de US$ 2 para US$ 3 e saída de US$ 10 para US$ 15, por milhão de tokens."])
+            self.assertEqual(self.pg.evaluate(self.ROWS), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço por milhão de tokens mudou: para ler, de US$ 2 para US$ 3 e para responder, de US$ 10 para US$ 15."])
             self.assertEqual(self.loose_values(), [])
             self.assertFalse(self.pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
 

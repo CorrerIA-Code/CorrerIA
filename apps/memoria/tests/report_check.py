@@ -140,7 +140,7 @@ try:
                   and (a.locator(".rep-tools a.btn").inner_text()).strip() == "Baixar PDF", f"{tag}: 1.121.1: the category and the block in the card, Baixar PDF 18 px below it, as wide ({[round(x['width']) for x in bx]} {card})")
             heads = [h.strip() for h in pg.locator("rel-corpo .g h3").all_inner_texts()]
             # The charts of Mais › Gráficos, the numbers above them: without Abrem sozinhos, sem escrita
-            check(heads == ["Blocos parados", "Hábito de escrita", "Listas por marcar há muito tempo", "Ritmo de escrita", "Quem escreve"], f"{tag}: 1.104.0: the charts of Gráficos ({heads})")
+            check(heads == ["Blocos parados", "Hábito de escrita", "Itens sem marcar há muito tempo", "Ritmo de escrita", "Quem escreve"], f"{tag}: 1.104.0: the charts of Gráficos ({heads})")
             nums = [" ".join(t.split()) for t in pg.locator("rel-corpo .resumo > div").all_inner_texts()]
             check(len(nums) == 3 and nums[0].startswith("Parados") and not any("Abrem" in n for n in nums), f"{tag}: 1.104.0: the 3 numbers ({nums})")
             check(a.evaluate(MATCHES) == [] and a.evaluate(ROWS) == [[2, 0], [1, 0]], f"{tag}: 1.119.0: no word cut in the numbers, no gap in the lines ({a.evaluate(MATCHES)} {a.evaluate(ROWS)})")
@@ -193,7 +193,7 @@ try:
             a.locator(".relatorio-tela .now-order").tap()
             pg.wait_for_timeout(500)
             rows = a.locator(".sheet .now-cards .row").all_inner_texts()
-            check([x.strip() for x in rows] == ["Resumo", "Blocos parados", "Hábito de escrita", "Listas por marcar há muito tempo", "Ritmo de escrita", "Quem escreve", "Blocos e folhas"], f"{tag}: 1.129.0: a line for each card ({rows})")
+            check([x.strip() for x in rows] == ["Resumo", "Blocos parados", "Hábito de escrita", "Itens sem marcar há muito tempo", "Ritmo de escrita", "Quem escreve", "Blocos e folhas"], f"{tag}: 1.129.0: a line for each card ({rows})")
             check(a.evaluate("(el) => { const s = el.renderRoot.querySelector('.sheet'); return [...s.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).length; }") == 0, f"{tag}: 1.129.0: the window, nothing past the edge")
             pg.screenshot(path=str(SHOTS / f"relatorio-ordem-{scheme}-{w}.png"))
             a.locator(".sheet .now-cards .row", has_text="Resumo").locator(".switch").tap()

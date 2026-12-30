@@ -58,7 +58,7 @@ class Which(unittest.TestCase):
         self.assertEqual(next(x for x in M.list_items(old, LOG, True, DEVICES) if x["nome"] == "Echo da cozinha")["sino"], "notify.echo_cozinha_announce", "num Home Assistant que não diz o que a entidade aceita")
         is_muted = [dict(s, state="unavailable") if s["entity_id"] == "notify.echo_cozinha_announce" else s for s in STATES]
         self.assertNotIn("sino", next(x for x in M.list_items(is_muted, LOG, True, DEVICES) if x["nome"] == "Echo da cozinha"), "com as comunicações desligadas na Alexa, só a voz")
-        self.assertEqual([x["nome"] for x in M.list_items(STATES, LOG, False, DEVICES)], ["Echo da cozinha", "Echo do quarto"], "sem a texto para fala, só os Echo")
+        self.assertEqual([x["nome"] for x in M.list_items(STATES, LOG, False, DEVICES)], ["Echo da cozinha", "Echo do quarto"], "sem a voz que fala, só os Echo")
 
     def test_o_nome_sem_o_da_voz(self):
         self.assertEqual(M._name({"attributes": {}}, {"entity_id": "notify.echo_sala"}), "echo sala")

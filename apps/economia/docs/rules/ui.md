@@ -16,7 +16,7 @@ Como cada padrão é feito aqui. As regras de todos estão na skill `ui-standard
 - **O site do CorrerIA**: o cartão ou a frase que só existe com o Home Assistant pergunta ao `appsDoSite.casa()` (`ha`, `aparelhos`) antes de
   aparecer. O resto: a skill `self-hosted`.
 - **Quem abre este módulo**: o `panel_admin` é `false`, e quem abre é conferido aqui, a cada pedido da tela (`liberado()`, do `shared/python/http_app.py`). Nasce só para quem administra. Uma rota nova da tela passa pelo `_is_allowed()`, sem exceção.
-- **Falar**: o cartão dele em Integrações, depois do IA, com os textos dos outros apps (Pronto para ouvir · Transcreve com…, **Fala para texto** com **Automático: nome**, **Verificar de novo**, que lê os motores na hora com `?novo=1`, e **Como configurar**); as perguntas prontas da Conversa no meio, uma por linha; um site citado na tela é um link que abre o site (`a.site`).
+- **Falar**: o cartão dele em Integrações, depois do IA, com os textos dos outros apps (Pronto para ouvir · Transcreve com…, **Passar a fala para texto** com **Automático: nome**, **Verificar de novo**, que lê os motores na hora com `?novo=1`, e **Como configurar**); as perguntas prontas da Conversa no meio, uma por linha; um site citado na tela é um link que abre o site (`a.site`).
 - **Sub-opções**: o que só vale com uma chave ligada fica num quadro recuado logo abaixo dela (`.sub-op > .sub-box`: a IA embaixo de Usar IA, a lista `#sensLista` embaixo de **Criar sensores**).
 - **Abas**: quando as abas não cabem na largura, a ponta de onde há mais some aos poucos, com uma seta (`markTabs`, `.abas-wrap`).
 - Contrair e expandir: `appliesFolds` e `togglesFold`; a chave é o id do cabeçalho, em `economia.fechadas` no localStorage. O `<h2>` continua título, e o

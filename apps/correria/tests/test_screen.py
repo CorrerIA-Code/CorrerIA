@@ -350,7 +350,7 @@ class Screen(unittest.TestCase):
         self.assertEqual(self.text("#apps .app-l .le"), "O CronologIA recusou a chave. Confira se a opção do CorrerIA está ligada nele.")
 
     def test_falar_em_integracoes(self):
-        """O cartão Falar depois da Memória da IA: Pronto para ouvir, a Fala para texto
+        """O cartão Falar depois da Memória da IA: Pronto para ouvir, a fala para texto
         (Automático: nome) e o Verificar de novo; a Casa, integração própria, depois do Uso da IA."""
         app = FakeApp("CronologIA")
         self.addCleanup(app.close)
@@ -374,7 +374,7 @@ class Screen(unittest.TestCase):
         S.save_config({"fala": ""})
 
     def test_falar_pelo_gemini(self):
-        """Com a chave do Gemini, ele entra na Fala para texto; escolhido, a tela diz para onde vai o áudio."""
+        """Com a chave do Gemini, ele entra na fala para texto; escolhido, a tela diz para onde vai o áudio."""
         app = FakeApp("CronologIA")
         self.addCleanup(app.close)
         app.publish(S.SHARE_DIR, "cronologia")
@@ -5472,7 +5472,7 @@ def _nb_card(self):
     tab.close()
     self.pg.fill("#f-nb-end", f"http://127.0.0.1:8765/?state={q['state'][0]}&code=codigo-ruim")
     self.pg.click('[data-a="nb-concluir"]')
-    self.notice("O login do Google venceu ou foi tirado. Entre com o Google de novo (com o app «Em produção», ele não vence em poucos dias).")
+    self.notice("O login do Google venceu ou foi tirado. Entre com o Google de novo.")
     self.pg.fill("#f-nb-end", f"http://127.0.0.1:8765/?state={q['state'][0]}&code=codigo-bom&scope=x")
     self.pg.click('[data-a="nb-concluir"]')
     self.notice("Gemini Notebook conectado")

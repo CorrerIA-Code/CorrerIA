@@ -187,7 +187,7 @@ export function openCategory(id, kind) {
     return {
       titulo: FC.id ? 'Editar categoria' : 'Nova categoria',
       corpo: html`${pinned ? html`<div class="campo"><label for="cat-nome">Nome</label><div class="pref travado"><input id="cat-nome" readonly aria-readonly="true" value="Salário">${ic('lock', 'ic-s')}</div>
-          <div class="ajuda com-ic">${ic('info', 'ic-s')}<span>Categoria fixa: os Descontos na fonte valem só nela. Muda só a cor.</span></div></div>`
+          <div class="ajuda com-ic">${ic('info', 'ic-s')}<span>Esta categoria é dos Descontos na fonte: só a cor muda.</span></div></div>`
         : html`<div class="campo"><label for="cat-nome">Nome</label><textarea id="cat-nome" rows="1" class="inp grow" ${classes({ erro: FC.erro })} data-fc="nome" aria-required="true" placeholder="${FC.tipo === 'despesa' ? 'Ex.: Farmácia, Viagens' : 'Ex.: Aluguel recebido'}" autocomplete="off" .value=${valorVivo(FC.nome)}></textarea>${FC.erro ? html`<div class="msg-erro">${FC.erro}</div>` : ''}</div>`}
         ${FC.id ? '' : html`<div class="campo"><div class="lbl">Tipo</div><div class="seg" style="margin:0"><button class="${FC.tipo === 'despesa' ? 'on' : ''}" data-a="cat-tipo" data-v="despesa">${ic('minus')}Gasto</button><button class="${FC.tipo === 'receita' ? 'on' : ''}" data-a="cat-tipo" data-v="receita">${ic('plus')}Recebimento</button></div></div>`}
         ${FC.tipo === 'despesa' ? html`<div class="campo"><label for="cat-limite">Limite por mês</label><div class="pref"><span>R$</span><input id="cat-limite" inputmode="decimal" autocomplete="off" data-fc="limite" .value=${valorVivo(typeof FC.limite === 'number' ? NF2.format(FC.limite).replace(/,00$/, '') : FC.limite || '')} placeholder="Sem limite"></div>

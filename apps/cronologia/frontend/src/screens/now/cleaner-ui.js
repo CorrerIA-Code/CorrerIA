@@ -102,7 +102,7 @@ export const CleanerMixin = (Base) =>
                 : nothing}
               <div class="field"><span class="flabel">Vencimento da guia do eSocial</span><input type="text" id="di-dia" aria-label="Vencimento da guia do eSocial" inputmode="numeric" maxlength="2" placeholder=${(ix.diarista || {}).diaDaTabela || ""} .value=${o.dia ? String(o.dia) : ""} @change=${day} />
                 <div class="field-hint">${icon("info")}<span>Sem um dia aqui, vale o da lei.${ix.diarista ? ` A guia aparece no Agora quando a diarista vem ${perWeek(ix.diarista.diasSemGuia)}.` : ""}</span></div></div>
-              ${ix.diarista && ix.diarista.tem === false ? html`<div class="field-hint" data-sem-economia>${icon("info")}<span>Para a mensagem dizer o que falta comprar, ligue no EconomIA: Mais › Configurações › Opções › Reposição › Remédios do CronologIA.</span></div>` : nothing}
+              ${ix.diarista && ix.diarista.tem === false ? html`<div class="field-hint" data-sem-economia>${icon("info")}<span>Para a mensagem dizer o que falta comprar, ligue no EconomIA: Mais › Configurações › Opções › Reposição › Remédios e limpeza do CronologIA.</span></div>` : nothing}
             </div></div>`
           : nothing}
       </div>`;

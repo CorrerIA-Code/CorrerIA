@@ -476,7 +476,7 @@ O X fecha sem mandar nada.
 
 ### Quem transforma a fala em texto
 
-São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
+São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Passar a fala para texto**, escolha:
 
 - **Automático**: a do assistente de voz preferido do Home Assistant (**Configurações > Assistentes de voz**). Com o Home Assistant Cloud ela já vem pronta, em português.
 - **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o ResolvIA volta para a automática.
@@ -832,7 +832,7 @@ Nos Gráficos e no Agora, ele fica no fim de uma linha fina (no Agora, já com u
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/lista-modelos.webp" width="260" alt="Uma caixa de seleção aberta, no CorrerIA"></p>
 
-As caixas de seleção (como **Fala para texto** ou o horário do aviso) abrem uma janela com as opções; a atual vem marcada. O Voltar do celular, o **X** ou tocar fora fecham sem mudar nada. No computador, dá para escolher com as setas e o Enter.
+As caixas de seleção (como **Passar a fala para texto** ou o horário do aviso) abrem uma janela com as opções; a atual vem marcada. O Voltar do celular, o **X** ou tocar fora fecham sem mudar nada. No computador, dá para escolher com as setas e o Enter.
 A data (**Outra data**) abre um mês no visual do ResolvIA, e os horários vêm de meia em meia hora, sem AM/PM.
 
 ### Campo obrigatório

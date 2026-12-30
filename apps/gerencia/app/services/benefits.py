@@ -68,7 +68,7 @@ def benefits_read(body):
     if not items and not goals and not nxt:
         if memoria:
             raise ValueError(f"A IA não sabe os benefícios de {src}. Mande um print ou a página deles.")
-        raise ValueError("A IA citou benefícios que não estão escritos " + ("na página" if url else "no texto") + ", então o GerencIA ignorou."
+        raise ValueError("A IA inventou benefícios que não estão " + ("na página" if url else "no texto") + ", e o GerencIA não aceitou."
                          if refused_items or refused else "A IA não achou benefícios nem oportunidades aqui.")
     if not settings.IA_MOCK:
         _check_sites(items)
@@ -394,7 +394,7 @@ def read_miles(body):
                 raise ValueError(str(e2)) from None
     read_data, refused_items = miles.clear(prompts.extract_json(data), check or None)
     if not read_data:
-        raise ValueError(("A IA citou coisas que não estão escritas " + ("na página" if url else "no texto") + ", então o GerencIA ignorou.")
+        raise ValueError(("A IA inventou o que não está " + ("na página" if url else "no texto") + ", e o GerencIA não aceitou.")
                          if refused_items else "A IA não achou milhas aqui.")
     if url:
         read_data["url"] = url

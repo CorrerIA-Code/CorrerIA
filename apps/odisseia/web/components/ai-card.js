@@ -57,7 +57,7 @@ export function memoryCard() {
         <button class="icbtn" data-a="mem-del" data-v="${x.id}" tabindex="-1" aria-label="Apagar">${ic('trash')}</button></li>`)}</ul>` : ''}`);
 }
 export function speakCard() {
-  // A Fala para texto, Automático ou um motor
+  // A fala para texto, Automático ou um motor
   const f = (S.ia && S.ia.fala) || null, choice = S.e.ajustes.fala || '', ops = (f && f.opcoes) || [];
   const st = !f ? ['manual', 'Verificando…', ''] : f.pronta && !S.ia.pronta ? ['manual', 'Sem fala para texto', 'Só com a IA pronta.']
     : f.pronta ? ['', 'Pronto para ouvir', `Transcreve com ${asText(f.nome || 'a fala para texto do Home Assistant')}.${f.escolha_sumiu ? ' O escolhido não foi encontrado: usando o automático.' : ''}`]
@@ -66,7 +66,7 @@ export function speakCard() {
   const auto = f && f.automatico ? `: ${asText(f.automatico)}` : '';
   return card('falar', 'mic', 'Falar', html`<p class="lead">Quem transforma a sua fala em texto, na Conversa.</p>
       <p class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? ` · ${st[2]}` : ''}</span></p>
-      ${ops.length ? html`<div class="campo">${lbl('mic', 'Fala para texto', 'fala-motor')}<select id="fala-motor" class="inp select" data-aj-sel="fala" aria-label="Fala para texto">
+      ${ops.length ? html`<div class="campo">${lbl('mic', 'Passar a fala para texto', 'fala-motor')}<select id="fala-motor" class="inp select" data-aj-sel="fala" aria-label="Passar a fala para texto">
         <option value="">Automático${auto}</option>${ops.map(o => html`<option value="${o.id}" .selected=${live(o.id === choice)}>${o.nome}</option>`)}</select>${notice && !f.escolha_sumiu ? html`<p class="ajuda">${notice}</p>` : ''}</div>` : ''}
       <div class="acoes"><button class="btn out" data-a="ia-verificar">${ic('refresh', 'ic-s')}Verificar de novo</button></div>
       ${f && !f.pronta && !f.fora ? html`<div class="passos-box"><b>Como configurar</b><ol class="passos">${!ofHome().ha ? stepsOf(ofHome().passosFala) : html`

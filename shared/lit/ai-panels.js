@@ -36,7 +36,7 @@ export const AiPanels = (Base) =>
     async _chooseVoice(id) {
       if ((await this._storesOptions({ voice_engine: id || null })) === false) return;
       await this._loadVoice(true);
-      this._showToast("Fala para texto atualizada");
+      this._showToast("Passar a fala para texto: atualizado");
     }
 
     _renderVoicePanel(lead = "Quem transforma a sua fala em texto, na Conversa.", end = nothing) {
@@ -67,8 +67,8 @@ export const AiPanels = (Base) =>
         <div class="ai-state ${tone}"><span class="dot"></span><div><b>${title}</b>${detail ? html`<span>${detail}</span>` : nothing}</div></div>
         ${opts.length || sel
           ? html`<label class="field">
-              <span class="flabel">${label("mic")}Fala para texto</span>
-              <select class="select" aria-label="Fala para texto" @change=${(e) => this._chooseVoice(e.target.value)}>
+              <span class="flabel">${label("mic")}Passar a fala para texto</span>
+              <select class="select" aria-label="Passar a fala para texto" @change=${(e) => this._chooseVoice(e.target.value)}>
                 <option value="" ?selected=${!sel}>Automático${v && v.auto ? `: ${v.auto.name}` : ""}</option>
                 ${opts.map((o) => html`<option value=${o.id} ?selected=${o.id === sel}>${o.name}</option>`)}
                 ${sel && !opts.some((o) => o.id === sel) ? html`<option value=${sel} selected>${CENTRAL_SPEECH[sel] || sel} (não encontrado)</option>` : nothing}

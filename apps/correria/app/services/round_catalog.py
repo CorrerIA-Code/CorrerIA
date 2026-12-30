@@ -62,7 +62,7 @@ DEFAULT = {
                   "Use inventario_buscar_itens com acaba_em_dias 15 e conte os consumíveis que acabam até lá (o nome e o dia; os que já acabaram também; se nenhum, diga que não há).",
                   so_com="consumiveis", se_tem=True),
             # Os amados do InventarIA, para repor o que a casa gosta, e os odiados, que nunca entram na lista
-            stage("amados", "Consumíveis", "Amados", "inventario", "InventarIA", "inventario_amados_e_odiados", "Quer pôr na lista algum dos amados?",
+            stage("amados", "Consumíveis", "Amados", "inventario", "InventarIA", "inventario_amados_e_odiados", "Quer pôr algum na lista de compras?",
                   "Use inventario_amados_e_odiados e conte os consumíveis amados (o nome e o porquê), sem os arquivados; diga também as marcas e os produtos odiados, que não entram na lista (se nenhum amado, diga que não há).",
                   so_com="consumiveis", se_tem=True),
             stage("ofertas", "Ofertas", "Ofertas", "economia", "EconomIA", "economia_ofertas", "Quer aproveitar alguma dessas ofertas?",
@@ -281,7 +281,7 @@ MORE = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
     stage("aniversarios", "Aniversários", "Próximos", "cronologia", "CronologIA", "cronologia_agenda", "Precisa comprar algum presente?",
           "Use cronologia_agenda de hoje a 30 dias com busca aniversário e conte os aniversários (de quem e o dia).", se_tem=True),
     # As duas do prêmio ficam em grupos diferentes: com o prêmio já definido (TOTAL 0), a do Entregue fica.
-    stage("consumiveis_semana", "Consumíveis", "Acabam esta semana", "inventario", "InventarIA", "inventario_buscar_itens", "Ponho na lista de compras algum desses?",
+    stage("consumiveis_semana", "Consumíveis", "Acabam esta semana", "inventario", "InventarIA", "inventario_buscar_itens", "Quer pôr algum na lista de compras?",
           "Use inventario_buscar_itens com acaba_em_dias 7 e conte os consumíveis que acabam até lá (o nome e o dia em que acaba; os que já acabaram também).",
           so_com="consumiveis", se_tem=True, tambem=("economia_por_na_lista",)),
     stage("assinaturas_uso", "Streaming", "Assinaturas em uso", "gerencia", "GerencIA", "gerencia_encerrar_fixo", "Alguma assinatura pode ser cancelada?",
@@ -481,7 +481,7 @@ MORE = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
           "Use economia_lista e conte os itens da lista sem marca no nome (como «leite» ou «sabão em pó»; até 6). O TOTAL é só o desses.",
           se_tem=True, tambem=("economia_lista",),
           depois="Para escolher, use economia_escolher_marca com o produto e diga a mais em conta; para trocar o nome na lista, economia_mudar_item."),
-    stage("repor_14", "Reposição 14 dias", "Acaba em 14 dias", "economia", "EconomIA", "economia_por_na_lista", "Ponho na lista algum desses?",
+    stage("repor_14", "Reposição 14 dias", "Acaba em 14 dias", "economia", "EconomIA", "economia_por_na_lista", "Quer pôr algum na lista de compras?",
           "Use economia_reposicao e conte o que está na hora de repor ou acaba nos próximos 14 dias e ainda não está na lista (o nome e o dia; até 8). "
           "O TOTAL é só o desses.", se_tem=True, tambem=("economia_reposicao",)),
     stage("novidades_jogos", "Novidades dos jogos", "Novidades dos jogos", "odisseia", "OdisseIA", "odisseia_marcar", "Quer voltar a jogar algum desses?",
@@ -531,7 +531,7 @@ MORE = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
           "Use memoria_cardapio e conte, dos próximos 7 dias, os que não têm nada escolhido e o que já está escolhido nos outros. Se vier "
           "usar_antes_de_vencer, diga as receitas que usam o que está para vencer. O TOTAL é só o dos dias sem nada escolhido.", se_tem=True,
           tambem=("memoria_cardapio",), so_com="memoria.cardapio"),
-    stage("cardapio_compras", "Cardápio", "Ingredientes", "memoria", "MemorIA", "memoria_por_na_lista", "Ponho na lista os ingredientes da semana?",
+    stage("cardapio_compras", "Cardápio", "Ingredientes", "memoria", "MemorIA", "memoria_por_na_lista", "Quer pôr os ingredientes da semana na lista de compras?",
           "Use memoria_cardapio e conte as receitas escolhidas para os próximos 7 dias (o dia e o nome; só as que têm folha, onde ficam os "
           "ingredientes). O TOTAL é o dessas receitas.", se_tem=True, tambem=("memoria_cardapio",), so_com="memoria.cardapio",
           depois="Para pôr, use memoria_por_na_lista com semana true; se houver mais de um bloco com cardápio, mande o bloco."),

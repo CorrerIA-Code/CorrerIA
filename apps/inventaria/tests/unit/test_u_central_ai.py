@@ -80,7 +80,7 @@ class Module(unittest.TestCase):
         return e.exception.code, str(e.exception)
 
     def test_falar_pelo_gemini(self):
-        """CorrerIA 1.164.0: o Gemini de lá na Fala para texto: o nome dele, o áudio em base64, o texto e cada erro."""
+        """CorrerIA 1.164.0: o Gemini de lá na fala para texto: o nome dele, o áudio em base64, o texto e cada erro."""
         pcm = b"\0\1" * 8000
         self.assertEqual((C.speech(None), C.speech(self.file)), ("", ""), "a opção CorrerIA desligada; sem o arquivo")
         central(self.file, self.cr.url)

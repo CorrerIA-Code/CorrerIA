@@ -280,7 +280,7 @@ class Notebook:
             finally:
                 e.close()
             if err == "invalid_grant":
-                raise NotebookError("O login do Google venceu ou foi tirado. Entre com o Google de novo (com o app «Em produção», ele não vence em poucos dias).") from e
+                raise NotebookError("O login do Google venceu ou foi tirado. Entre com o Google de novo.") from e
             if err == "invalid_client":
                 raise NotebookError("O Google não reconheceu o cliente: confira o ID e a chave secreta.") from e
             raise NotebookError(f"O Google recusou o login ({e.code}).") from e

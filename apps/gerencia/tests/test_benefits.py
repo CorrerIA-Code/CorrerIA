@@ -327,13 +327,13 @@ class TestReadOnServer(unittest.TestCase):
         r = S.benefits_read({"origem": "conta:k1", "texto": "Anuidade grátis com R$ 50 mil investidos"})
         self.assertEqual((r["beneficios"], [(m["tipo"], m["valor"], m["ganha"]) for m in r["oportunidades"]]), ([], [("investido", 50000, "Sem anuidade")]))
         with mock.patch.object(B, "mocked", return_value={"oportunidades": [{"tipo": "gasto", "valor": 5000, "ganha": "Milhas", "trecho": "milhas em dobro"}]}):
-            with self.assertRaisesRegex(ValueError, "não estão escritos no texto"):
+            with self.assertRaisesRegex(ValueError, "não estão no texto"):
                 S.benefits_read({"texto": "Anuidade grátis com R$ 50 mil investidos"})
 
     def test_o_que_a_pagina_nao_confirma(self):
         self.save()
         with mock.patch.object(B, "mocked", return_value={"beneficios": [{"nome": "Milhas", "tipo": "vantagem", "trecho": "milhas em dobro"}]}):
-            with self.assertRaisesRegex(ValueError, "A IA citou benefícios que não estão escritos na página"):
+            with self.assertRaisesRegex(ValueError, "A IA inventou benefícios que não estão na página"):
                 S.benefits_read({"texto": self.fake.url + "/black"})
 
     def test_texto_imagem_e_erros(self):

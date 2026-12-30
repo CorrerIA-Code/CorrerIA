@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.238.2
+
+- **Textos mais claros**: a mesma pergunta nas rondas que põem algo na lista de compras, o preço de cada modelo de IA («para ler» e «para responder»), o limite de buscas do YouTube, a conta do Spotify e o login do Google que venceu.
+- **Voos**: o quadro diz onde configurar a AirLabs no CronologIA.
+- **Falar**: a escolha de quem escreve o que você fala agora se chama **Passar a fala para texto**.
+
 ## 1.238.1
 
 - **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.

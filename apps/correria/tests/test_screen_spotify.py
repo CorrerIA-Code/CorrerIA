@@ -537,7 +537,7 @@ class Settings(Card):
         self.page_errors.clear()
         self.account = {**ACCOUNT, "client": "••••cdef"}
         self.pg.click("#spotify .btn.pri")
-        self.said("Falta entrar com o Spotify", "aceite", "As músicas não ficam guardadas nem vão para a IA", without=("Endereço copiado",))
+        self.said("Falta entrar com o Spotify", "aceite", "O CorrerIA guarda só o acesso à conta", without=("Endereço copiado",))
         self.assertEqual(self.posts[-1], ["client", {"client_id": CLIENT}])
         self.shot("settings-login")
         self.pg.route("https://accounts.spotify.com/**", lambda r: r.fulfill(body="<title>Spotify</title>", content_type="text/html"))

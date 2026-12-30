@@ -335,7 +335,7 @@ function refundRows(f) {
   if (who === 'plano') h = doMerge(h, html`<div class="campo ir-l">${fieldLabel('hourglass', 'Avisar se demorar mais de')}${sec('lf-reemb-prazo', [['ans', plural(planRefundDays(), 'dia', 'dias'), 'calendar']], f.rbPrazo === 'outro' ? '' : 'ans',
       btOther(f.rbPrazo === 'outro', { 'data-a': 'lf-reemb-prazo', 'data-v': 'outro', 'aria-pressed': f.rbPrazo === 'outro' }, dueDateForm(f) ? plural(dueDateForm(f), 'dia', 'dias') : ''))}
       ${f.rbPrazo === 'outro' ? numPrazo(f) : ''}
-      <div class="ajuda">Contados do dia do pedido. O prazo é o da ANS: se o seu contrato diz outro, toque em Outro.</div></div>`);
+      <div class="ajuda">Contados do dia do pedido. O prazo é o da lei dos planos de saúde. Se o seu contrato diz outro, toque em Outro.</div></div>`);
   else h = doMerge(h, html`<div class="campo ir-l">${fieldLabel('hourglass', 'Avisar se demorar mais de')}${sec('lf-reemb-prazo', [[15, '15 dias', 'calendar'], [30, '30 dias', 'calendar'], [60, '60 dias', 'calendar'], [0, 'Não avisar', 'x']], f.rbPrazo,
       btOther(f.rbPrazo === 'outro', { 'data-a': 'lf-reemb-prazo', 'data-v': 'outro', 'aria-pressed': f.rbPrazo === 'outro' }, dueDateForm(f) ? plural(dueDateForm(f), 'dia', 'dias') : ''))}
       ${f.rbPrazo === 'outro' ? numPrazo(f) : ''}

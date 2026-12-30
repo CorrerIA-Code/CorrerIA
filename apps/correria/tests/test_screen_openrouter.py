@@ -73,7 +73,7 @@ class TestScreen(WithOpenRouter, Base):
         box = field.bounding_box()
         self.pg.mouse.click(box["x"] + 60, box["y"] + box["height"] / 2)  # a folha de opções recebe o toque por cima do campo
         self.pg.wait_for_selector('.ss-wrap.in .ss-sheet[aria-label="Modelo do OpenRouter"]')
-        self.assertEqual(self.pg.locator(".ss-opt .ss-frase").all_text_contents(), ["Entrada US$\u00a02,00 e saída US$\u00a010,00, por milhão de tokens."], "o preço, só no pago")
+        self.assertEqual(self.pg.locator(".ss-opt .ss-frase").all_text_contents(), ["Preço por milhão de tokens: US$\u00a02,00 para ler e US$\u00a010,00 para responder."], "o preço, só no pago")
         self.photo(".ss-sheet", "openrouter-lista")
         self.pg.keyboard.press("Escape")
         self.pg.wait_for_selector(".ss-wrap", state="detached")

@@ -13,12 +13,12 @@ Fica no topo do Agora, por pessoa: o horário, o remédio, a dose e o botão **T
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/quanto-resta.webp" width="260" alt="Tenho em casa"></p>
 
-No remédio, em **Opções**, escreva em **Tenho em casa** quantos comprimidos, cápsulas, gotas ou ml há na caixa. Cada dose tomada desconta o que a **Dose** diz («2 cápsulas», «meio comprimido»). Se a dose só diz a força («50 mg»), preencha também **Sai a cada dose**.
+No remédio, em **Opções**, escreva em **Tenho em casa** quantos comprimidos, cápsulas, gotas ou ml há na caixa. Cada dose tomada desconta o que a **Dose** diz («2 cápsulas», «meio comprimido»). Se a dose só diz a força («50 mg»), preencha também **Quantos vão em cada dose**.
 
 - Com 5 dias ou menos, o remédio aparece em **Remédios acabando**: «Acaba em 5 dias», «Acaba amanhã», «Acabou».
 - **Comprei mais** soma o que você comprou. Desfazer o **Tomei** devolve a dose. O **Pular** não desconta.
 - Os horários do mesmo remédio, da mesma pessoa, descontam da mesma caixa. Para parar de contar, apague o número.
-- **Pôr na lista** põe o remédio na lista de compras do EconomIA, e o mesmo botão tira. Ligue lá os **Remédios do CronologIA**, nas Opções, em Reposição. Só o nome do remédio vai: quem toma, a dose e quanto resta ficam aqui.
+- **Pôr na lista** põe o remédio na lista de compras do EconomIA, e o mesmo botão tira. Ligue lá os **Remédios e limpeza do CronologIA**, nas Opções, em Reposição. Só o nome do remédio vai: quem toma, a dose e quanto resta ficam aqui.
 
 **Remédios no EconomIA**: com a mesma chave, o EconomIA escolhe um remédio daqui para a **Reposição** dele. Vão só o nome, a dose e quantas vezes ele aparece; quem toma, não.
 
@@ -30,7 +30,7 @@ Ligue em **Mais › Configurações › Opções › Família**. Num compromisso
 
 - **Quem vai**: as pessoas e os pets que tomam remédio. Começa com a pessoa do calendário; se ela não toma nada, ou o calendário não tem dono, com todos.
 - **Reserva**: os dias a mais, se a volta atrasar. Começa em 2 dias; **Outro** vai até 30.
-- A conta é a das doses da agenda, uma por uma, da saída até a volta. Se a dose não diz a quantidade («50 mg»), aparecem só as doses; com 2 ou mais em **Sai a cada dose**, também as unidades.
+- A conta é a das doses da agenda, uma por uma, da saída até a volta. Se a dose não diz a quantidade («50 mg»), aparecem só as doses; com 2 ou mais em **Quantos vão em cada dose**, também as unidades.
 - **Em casa na saída** é o que há no **Tenho em casa**, menos o que se toma até lá. Em vermelho, quantos faltam até a volta, com a reserva. **Pôr na lista** vale aqui também.
 - **De vez em quando: leve também**: o que alguém tomou uma vez ou outra nos últimos 90 dias. Não tem conta.
 - Toque no remédio que já foi para a mala. Se depois a viagem ou a reserva aumentar, ele volta a aparecer sem a marca.

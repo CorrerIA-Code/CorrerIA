@@ -434,7 +434,7 @@ class PurchasesViaAPI(Server):
         self.assertEqual(self.ask_for("POST", route, {"acao": "lista_varios", "nomes": []}, app="MemorIA")[0], 400)
 
     def test_cada_app_com_a_chave_dele(self):
-        """O CronologIA só com os Remédios do CronologIA ligados, e o InventarIA só com os Consumíveis do InventarIA. A recusa diz qual opção ligar,
+        """O CronologIA só com os Remédios e limpeza do CronologIA ligados, e o InventarIA só com os Consumíveis do InventarIA. A recusa diz qual opção ligar,
         e a tela ligando vale na hora."""
         def turns_on(**restock):
             cfg = self.asks("GET", "/api/estado")[1]["config"]
@@ -443,7 +443,7 @@ class PurchasesViaAPI(Server):
         route, body = "/api/integracao/compras", {"nome": "Dipirona", "acao": "lista"}
         self.addCleanup(turns_on, inventario=True)
         turns_on(inventario=True)
-        self.assertEqual(self.ask_for("POST", route, body, app="CronologIA"), no("Reposição › Remédios do CronologIA"))
+        self.assertEqual(self.ask_for("POST", route, body, app="CronologIA"), no("Reposição › Remédios e limpeza do CronologIA"))
         self.assertEqual(self.ask_for(app="InventarIA")[0], 200)
         turns_on(cronologia=True)
         self.assertEqual(json.loads(_read(self.S.INTEGRATION_FILE))["compras_de"], ["CronologIA"], "o arquivo muda na hora")
@@ -453,9 +453,9 @@ class PurchasesViaAPI(Server):
         self.assertEqual(self.ask_for(app="InventarIA"), no("Reposição › Consumíveis do InventarIA"))
         self.assertEqual(self.ask_for(), no("Reposição › Consumíveis do InventarIA"), "sem o X-App, quem pede é o InventarIA")
         self.assertEqual(self.ask_for(app="MemorIA"), no("Lista de compras › Receitas do MemorIA"))
-        self.assertEqual(self.ask_for(app="CronologIA", key="errada"), no("Reposição › Remédios do CronologIA"))
+        self.assertEqual(self.ask_for(app="CronologIA", key="errada"), no("Reposição › Remédios e limpeza do CronologIA"))
         turns_on()
-        self.assertEqual(self.ask_for("POST", route, body, app="CronologIA"), no("Reposição › Remédios do CronologIA"))
+        self.assertEqual(self.ask_for("POST", route, body, app="CronologIA"), no("Reposição › Remédios e limpeza do CronologIA"))
         self.assertFalse(os.path.exists(self.S.INTEGRATION_FILE))
 
 

@@ -367,7 +367,7 @@ def clear_data(d):
                **{k: aj[k] if isinstance(aj.get(k), str) and IA_CENTRAL_RE.match(aj[k]) else "" for k in ("ia_conversa", "ia_fotos")},
                # O Claude e o Gemini do CorrerIA para conversar e ler fotos; para pesquisar, não (não buscam na web)
                "ia_pesquisa": aj["ia_pesquisa"] if isinstance(aj.get("ia_pesquisa"), str) and IA_CENTRAL_RE.match(aj["ia_pesquisa"]) else "",
-               # A Fala para texto (Integrações › Falar; "": o automático) e os sensores no Home Assistant (desligados de início)
+               # A fala para texto (Integrações › Falar; "": o automático) e os sensores no Home Assistant (desligados de início)
                "fala": aj["fala"] if isinstance(aj.get("fala"), str) and STT_RE.match(aj["fala"]) else "",
                "sensores": aj.get("sensores") is True,
                # Opções › Guardar o que foi concluído (ligado de início; a casa que já usava fica como estava)

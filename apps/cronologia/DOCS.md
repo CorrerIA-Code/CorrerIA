@@ -445,12 +445,12 @@ Fica no topo do Agora, por pessoa: o horário, o remédio, a dose e o botão **T
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/quanto-resta.webp" width="260" alt="Tenho em casa"></p>
 
-No remédio, em **Opções**, escreva em **Tenho em casa** quantos comprimidos, cápsulas, gotas ou ml há na caixa. Cada dose tomada desconta o que a **Dose** diz («2 cápsulas», «meio comprimido»). Se a dose só diz a força («50 mg»), preencha também **Sai a cada dose**.
+No remédio, em **Opções**, escreva em **Tenho em casa** quantos comprimidos, cápsulas, gotas ou ml há na caixa. Cada dose tomada desconta o que a **Dose** diz («2 cápsulas», «meio comprimido»). Se a dose só diz a força («50 mg»), preencha também **Quantos vão em cada dose**.
 
 - Com 5 dias ou menos, o remédio aparece em **Remédios acabando**: «Acaba em 5 dias», «Acaba amanhã», «Acabou».
 - **Comprei mais** soma o que você comprou. Desfazer o **Tomei** devolve a dose. O **Pular** não desconta.
 - Os horários do mesmo remédio, da mesma pessoa, descontam da mesma caixa. Para parar de contar, apague o número.
-- **Pôr na lista** põe o remédio na lista de compras do EconomIA, e o mesmo botão tira. Ligue lá os **Remédios do CronologIA**, nas Opções, em Reposição. Só o nome do remédio vai: quem toma, a dose e quanto resta ficam aqui.
+- **Pôr na lista** põe o remédio na lista de compras do EconomIA, e o mesmo botão tira. Ligue lá os **Remédios e limpeza do CronologIA**, nas Opções, em Reposição. Só o nome do remédio vai: quem toma, a dose e quanto resta ficam aqui.
 
 **Remédios no EconomIA**: com a mesma chave, o EconomIA escolhe um remédio daqui para a **Reposição** dele. Vão só o nome, a dose e quantas vezes ele aparece; quem toma, não.
 
@@ -462,7 +462,7 @@ Ligue em **Mais › Configurações › Opções › Família**. Num compromisso
 
 - **Quem vai**: as pessoas e os pets que tomam remédio. Começa com a pessoa do calendário; se ela não toma nada, ou o calendário não tem dono, com todos.
 - **Reserva**: os dias a mais, se a volta atrasar. Começa em 2 dias; **Outro** vai até 30.
-- A conta é a das doses da agenda, uma por uma, da saída até a volta. Se a dose não diz a quantidade («50 mg»), aparecem só as doses; com 2 ou mais em **Sai a cada dose**, também as unidades.
+- A conta é a das doses da agenda, uma por uma, da saída até a volta. Se a dose não diz a quantidade («50 mg»), aparecem só as doses; com 2 ou mais em **Quantos vão em cada dose**, também as unidades.
 - **Em casa na saída** é o que há no **Tenho em casa**, menos o que se toma até lá. Em vermelho, quantos faltam até a volta, com a reserva. **Pôr na lista** vale aqui também.
 - **De vez em quando: leve também**: o que alguém tomou uma vez ou outra nos últimos 90 dias. Não tem conta.
 - Toque no remédio que já foi para a mala. Se depois a viagem ou a reserva aumentar, ele volta a aparecer sem a marca.
@@ -676,7 +676,7 @@ O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manuten�
 - **Mandar no WhatsApp** abre a conversa com o texto escrito. O CronologIA não manda nada sozinho.
 - **Avisar na véspera** manda um aviso às 18h, com o mesmo botão, para o celular de quem tem o compromisso na agenda.
 - **Pôr o pagamento no GerencIA** cria a conta com o **Valor do dia**, no dia da visita. Precisa da integração com o GerencIA.
-- **O que falta comprar** vem do EconomIA. Ligue lá os **Remédios do CronologIA**, nas Opções, em Reposição.
+- **O que falta comprar** vem do EconomIA. Ligue lá os **Remédios e limpeza do CronologIA**, nas Opções, em Reposição.
 
 **Guia do eSocial**: quem trabalha na mesma casa mais dias por semana do que a lei deixa para uma diarista é empregado doméstico. A guia do mês vence no mês seguinte, no dia que o cartão mostra. Quantos dias a lei deixa, o dia da guia e o que acontece quando ele não é útil vêm da tabela **Guia do eSocial**, que o CronologIA busca todo dia: veja o dia dela em **Mais › Configurações › Dados › Tabelas**, com o **Atualizar agora**. Paga em outro dia? Escreva em **Vencimento da guia do eSocial**. O CronologIA conta os dias na agenda. Quando passam do que a lei deixa, em pelo menos 2 semanas do mês, o cartão mostra a guia 7 dias antes de vencer. **Já paguei** tira o aviso.
 
@@ -938,7 +938,7 @@ O X fecha sem mandar nada.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/falar-ajustes.webp" width="260" alt="O cartão Falar"></p>
 
-São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
+São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Passar a fala para texto**, escolha:
 
 - **Automático**: a do assistente de voz preferido do Home Assistant (**Configurações > Assistentes de voz**). Com o Home Assistant Cloud ela já vem pronta, em português.
 - **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o CronologIA volta para a automática.

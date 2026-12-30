@@ -306,7 +306,7 @@ describe("2.175.0: dois com o mesmo nome numa lista sem data (RE-F09)", () => {
     beto._setForm({ summary: t.toUpperCase(), description: "dois", date: data(7) });
     clean(beto);
     await beto._saveItem();
-    assert.equal(beto.aviso, `Já há “${t}” em Lista de compras, e dois com o mesmo nome dividem o prazo e as observações. Mude o nome ou toque em Adicionar de novo.`);
+    assert.equal(beto.aviso, `Já há “${t}” em Lista de compras. Com o mesmo nome, mudar o prazo e as observações de um muda também o outro. Mude o nome ou toque em Adicionar de novo.`);
     assert.deepEqual([beto._sheet, didSend(beto)], ["item", []]);
     await beto._saveItem();
     assert.equal(beto._sheet, null, beto.aviso);
@@ -330,13 +330,13 @@ describe("2.175.0: dois com o mesmo nome numa lista sem data (RE-F09)", () => {
     beto.edits(SHOPPING, b);
     beto._setForm({ summary: a });
     await beto._saveItem();
-    assert.equal(beto.aviso, `Já há “${a}” em Lista de compras, e dois com o mesmo nome dividem o prazo. Mude o nome ou toque em Salvar de novo.`);
+    assert.equal(beto.aviso, `Já há “${a}” em Lista de compras. Com o mesmo nome, mudar o prazo de um muda também o outro. Mude o nome ou toque em Salvar de novo.`);
     beto._closeSheet();
     await newOne(ana, HOME, a, { description: "meia cura" });
     beto.edits(HOME, a);
     beto._setForm({ target: SHOPPING });
     await beto._saveItem();
-    assert.match(beto.aviso, /dividem o prazo e as observações\. Mude o nome ou toque em Mover de novo\.$/);
+    assert.match(beto.aviso, /mudar o prazo e as observações de um muda também o outro\. Mude o nome ou toque em Mover de novo\.$/);
     await beto._saveItem();
     assert.equal(beto._sheet, null, beto.aviso);
     assert.equal(beto.toasts.at(-1), "Movido para Lista de compras");

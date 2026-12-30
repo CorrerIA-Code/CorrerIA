@@ -118,7 +118,7 @@ class TestQuotasAndFlightBoard(unittest.TestCase):
         self.assertEqual(ls[2]["tom"], "atrasado")
 
         empty = board._flight(json.dumps({"tem_chave": False, "voos": []}), now=now)
-        self.assertEqual(empty, [board._nothing("Configure a AirLabs no CronologIA")])
+        self.assertEqual(empty, [board._nothing("Configure a AirLabs no CronologIA, em Integrações")])
 
     def test_paginas_renderiza_cotas_e_voo(self):
         q = {"ligado": True, "listas": [

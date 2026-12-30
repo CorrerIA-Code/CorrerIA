@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.264.7
+
+- **Google Vision**: o texto do limite diz que quem segura o gasto é o limite daqui.
+- **Integrações**: quando falta atualizar outro módulo, o aviso diz só qual, sem o número da versão.
+- **Falar**: a escolha de quem escreve o que você fala agora se chama **Passar a fala para texto**.
+
 ## 1.264.6
 
 - **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.

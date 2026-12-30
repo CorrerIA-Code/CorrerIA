@@ -12,7 +12,7 @@ CorrerIA antigo), só o Gemini, pelo "transcrever": {"rota", "nome"}.
 
 opcoes(arq): as entradas das caixas de seleção, [{id, nome, imagens, central, modelo, pesquisar?}]
 gerar(arq, ia, chave, app, pedido, arquivos, pesquisar=False): o pedido do ai_task.generate_data -> {data, ia, modelo, uso}
-fala(arq, ia): o nome do Gemini ou do ChatGPT na Fala para texto ("" sem ele)
+fala(arq, ia): o nome do Gemini ou do ChatGPT na fala para texto ("" sem ele)
 transcrever(arq, chave, app, pcm, ia): o áudio (PCM de 16 kHz, 16 bits, mono) -> {texto, modelo, uso}"""
 import base64
 import http.client
@@ -209,14 +209,14 @@ def generate(file, ia, key, app, request, files=(), timeout=TIME, log=None, do_r
 
 
 def speech(file, ia=GEMINI):
-    """O nome do Gemini ou do ChatGPT do CorrerIA para a lista da Fala para texto, ou "" sem ele. Quem chama confere antes a
+    """O nome do Gemini ou do ChatGPT do CorrerIA para a lista da fala para texto, ou "" sem ele. Quem chama confere antes a
     opção CorrerIA do app (desligada: arq None)."""
     c = read(file) if file else None
     return c["falas"][ia]["nome"] if c and ia in c["falas"] else ""
 
 
 def with_notice(file, options, field="aviso"):
-    """A lista da Fala para texto, com a frase de para onde o áudio vai nas que são do CorrerIA."""
+    """A lista da fala para texto, com a frase de para onde o áudio vai nas que são do CorrerIA."""
     speeches = (read(file) or {}).get("falas") or {}
     return [{**o, field: speeches[o["id"]]["aviso"]} if o["id"] in speeches else o for o in options]
 

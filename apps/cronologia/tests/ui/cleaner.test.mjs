@@ -135,6 +135,6 @@ describe("Opções › Dia da diarista", () => {
     const app = await newApp(IS_ENABLED, { semEconomia: true });
     app._home = { ...app._home, gerencia: { ligado: false } };
     assert.match(text(app._renderCleanerOptions()), /Ligue antes o GerencIA em Integrações\./);
-    assert.match(text(app._renderCleanerOptions()), /ligue no EconomIA: Mais › Configurações › Opções › Reposição › Remédios do CronologIA/);
+    assert.match(text(app._renderCleanerOptions()), /ligue no EconomIA: Mais › Configurações › Opções › Reposição › Remédios e limpeza do CronologIA/);
   });
 });

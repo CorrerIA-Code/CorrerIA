@@ -14,7 +14,7 @@ Em **Mais › Reposição** fica o que você compra de tempos em tempos: o filtr
 
 Em **Mais › Configurações › Opções › Reposição** (desligadas de início):
 
-- **Remédios do CronologIA**: os remédios de lá aparecem em **Escolher de outro módulo**. Vêm o nome e a dose, nunca quem toma. O CronologIA também pode pôr um remédio na lista e recebe os produtos de limpeza que faltam, para a mensagem da diarista (no máximo 12, só os nomes).
+- **Remédios e limpeza do CronologIA**: os remédios de lá aparecem em **Escolher de outro módulo**. Vêm o nome e a dose, nunca quem toma. O CronologIA também pode pôr um remédio na lista e recebe os produtos de limpeza que faltam, para a mensagem da diarista (no máximo 12, só os nomes).
 - **Consumíveis do InventarIA**: os consumíveis de lá aparecem no mesmo lugar, com a foto. Dá para escolher vários de uma vez.
 
 Com os **Consumíveis do InventarIA**:

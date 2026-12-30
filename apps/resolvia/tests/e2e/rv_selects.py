@@ -62,7 +62,7 @@ async def main():
             await tap(pg, sel)
             sheet = pg.locator(".ss-wrap.in .ss-sheet")
             check(await sheet.count() == 1, f"{scheme}: a tap opens the sheet")
-            check((await sheet.locator(".ss-head b").inner_text()).strip() == "Fala para texto", f"{scheme}: its title is the name of the box")
+            check((await sheet.locator(".ss-head b").inner_text()).strip() == "Passar a fala para texto", f"{scheme}: its title is the name of the box")
             rows = [t.strip() for t in await sheet.locator(".ss-opt").all_inner_texts()]
             check(rows == [o.strip() for o in opts], f"{scheme}: the options in rows ({rows})")
             on = sheet.locator(".ss-opt.on")

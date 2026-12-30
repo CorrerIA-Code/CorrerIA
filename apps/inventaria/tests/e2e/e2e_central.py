@@ -92,7 +92,7 @@ async def body(r, p):
     r.check("Usando Claude pelo CorrerIA." in txt(await pg.text_content("#p-ai .sub-box")), "o cartão diz qual")
     await pg.locator('[data-input="ai-chat"]').scroll_into_view_if_needed()
     await r.shot(pg, "central-caixas")
-    # -- 1.221.0: o Gemini do CorrerIA na Fala para texto; escolhido, a tela diz para onde o áudio vai
+    # -- 1.221.0: o Gemini do CorrerIA na fala para texto; escolhido, a tela diz para onde o áudio vai
     await pg.wait_for_selector('[data-input="voice-stt"] option[value="correria.gemini"]', state="attached", timeout=10000)
     r.eq((await options(pg, "voice-stt"))[-1], "Gemini pelo CorrerIA", "Falar: o Gemini no fim da lista")
     r.eq(await pg.locator('[data-slot="voice-panel"] .help').count(), 0, "sem a nota do áudio")
@@ -102,7 +102,7 @@ async def body(r, p):
     r.check(await pg.evaluate(OVERFLOW), "Falar pelo Gemini: nada passa da largura")
     await pg.locator('[data-input="voice-stt"]').scroll_into_view_if_needed()
     await r.shot(pg, "central-falar")
-    # -- 1.244.0: o ChatGPT, nas caixas das IAs e na Fala para texto
+    # -- 1.244.0: o ChatGPT, nas caixas das IAs e na fala para texto
     write(chatgpt=True)
     await r.open(pg, "#/", ".tag, .welcome, .rooms, .kpis")
     await r.open(pg, "#/config/integracoes", ".more-tabs")

@@ -53,7 +53,7 @@ export function youTubeCard(e) {
       ${ownerOnly(html`<div class="campo">${label('f-yt-chave', 'key', 'Chave da API do YouTube')}
         <input id="f-yt-chave" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="${y.chave ? asText(y.chave) + ' · cole outra para trocar' : 'Cole aqui'}" .value=${valorVivo('')}></div>
       ${c ? html`<div class="campo">${label('f-yt-limit', 'gauge', 'Limite de buscas por dia')}<input id="f-yt-limit" class="inp" type="text" inputmode="numeric" data-digitos maxlength="7" autocomplete="off" placeholder="${String(c.padrao)}" .value=${c.proprio ? String(c.proprio) : ''}>
-        <p class="dica">Sem um número aqui, vale o limite da tabela do Google. Mude só se o Google aumentou o da sua chave.</p></div>` : ''}
+        <p class="dica">Vazio, vale o limite normal do Google. Mude só se ele aumentou o da sua chave.</p></div>` : ''}
       ${y.chave ? html`<details class="uso-ult yt-como" ?open=${live(!!S.ytComoAberto)}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outra chave</summary>${LEARN.chave(true)}</details>` : LEARN.chave(true)}
       <div class="dados-acoes${y.chave ? ' dois' : ''}">${y.chave ? html`<button class="btn perigo" data-a="yt-chave-apagar">${ic('trash', 'ic-s')}Apagar</button>` : ''}<button class="btn pri" data-a="yt-chave-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`)}</section>`;
 }

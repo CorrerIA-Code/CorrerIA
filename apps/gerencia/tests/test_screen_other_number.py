@@ -162,7 +162,7 @@ class TestRepeat(_Other):
     def test_a_proxima_vez_editar_apagar_e_pagar(self):
         self.open_(base(bancos=BANKS, recorrencias=[THREE_ITEMS]), ui={"tab": "mais", "maisTela": "caixa"})
         self.click('#fixos-outros [data-id="r-3"]')
-        self.assertIn("Gasto fixo, a cada 3 meses, dia 10. Valor padrão R$ 300,00. Falta confirmar esta vez.", self.sheet_text())
+        self.assertIn("Gasto fixo, a cada 3 meses, dia 10. Valor de cada vez: R$ 300,00. Falta confirmar esta vez.", self.sheet_text())
         self.assertEqual(self.texts("#folhas .folha-pe .btn")[-2:], ["Salvar só esta vez", "Salvar todas as vezes"])
         self.fill_in("#lf-valor", "35000")
         self.click('#folhas .folha-pe .btn:has-text("Salvar todas as vezes")')

@@ -150,13 +150,13 @@ describe("o cartão Falar", () => {
     assert.match(t.fala, /Verificando…/);
     await t._loadVoice();
     assert.match(t.fala, /Pronto para ouvir Transcreve com Whisper\./);
-    assert.deepEqual(options(t._renderVoicePanel(), "Fala para texto")[0], ["", "Automático: Whisper", true]);
-    await choose(t._renderVoicePanel(), "Fala para texto", "correria.gemini");
+    assert.deepEqual(options(t._renderVoicePanel(), "Passar a fala para texto")[0], ["", "Automático: Whisper", true]);
+    await choose(t._renderVoicePanel(), "Passar a fala para texto", "correria.gemini");
     assert.deepEqual(t.prefs, [{ voice_engine: "correria.gemini" }]);
     assert.deepEqual(t.pedidos, [["voiceStatus", false], ["voiceStatus", true]]);
-    assert.deepEqual(t.toasts, ["Fala para texto atualizada"]);
+    assert.deepEqual(t.toasts, ["Passar a fala para texto: atualizado"]);
     assert.match(t.fala, /O áudio vai para o Google\./, "para onde vai o que se fala");
-    await choose(t._renderVoicePanel(), "Fala para texto", "");
+    await choose(t._renderVoicePanel(), "Passar a fala para texto", "");
     assert.deepEqual(t.prefs[1], { voice_engine: null });
   });
 
@@ -165,9 +165,9 @@ describe("o cartão Falar", () => {
     t._app_.voice_engine = "correria.chatgpt";
     t._voice = { ready: true, name: "Whisper", missing: true, options: [WHISPER] };
     assert.match(t.fala, /Transcreve com Whisper\. O escolhido não foi encontrado: usando o automático\./);
-    assert.deepEqual(options(t._renderVoicePanel(), "Fala para texto").at(-1), ["correria.chatgpt", "ChatGPT (pelo CorrerIA) (não encontrado)", true]);
+    assert.deepEqual(options(t._renderVoicePanel(), "Passar a fala para texto").at(-1), ["correria.chatgpt", "ChatGPT (pelo CorrerIA) (não encontrado)", true]);
     t._app_.voice_engine = "stt.velho";
-    assert.equal(options(t._renderVoicePanel(), "Fala para texto").at(-1)[1], "stt.velho (não encontrado)");
+    assert.equal(options(t._renderVoicePanel(), "Passar a fala para texto").at(-1)[1], "stt.velho (não encontrado)");
   });
 
   it("sem fala para texto: o motivo e os passos; o Home Assistant fora do ar: o que houve e o Tentar de novo", async () => {
@@ -218,7 +218,7 @@ describe("a escolha que o servidor não guardou", () => {
     const t = await withStore({ app: {} });
     await t._chooseAi("ai_task.gemini");
     await t._chooseVoice("stt.whisper");
-    assert.deepEqual(t.toasts, [`IA do ${APP.nome} atualizada`, "Fala para texto atualizada"]);
+    assert.deepEqual(t.toasts, [`IA do ${APP.nome} atualizada`, "Passar a fala para texto: atualizado"]);
   });
 });
 

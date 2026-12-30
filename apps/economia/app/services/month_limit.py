@@ -46,7 +46,7 @@ def grocery_limit(cfg=None):
     if not out["ligado"]:
         return out
     if not out["tem"]:
-        return dict(out, aviso="O GerencIA não está neste Home Assistant.")
+        return dict(out, aviso="O GerencIA não está nesta casa.")
     d = _limits_from_there()
     if d.get("aviso"):
         return dict(out, aviso=d["aviso"])

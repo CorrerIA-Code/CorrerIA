@@ -131,7 +131,6 @@ export function correriaCard(a) {
 export function otherAppsCard(a) {
   const lig = a.integracao !== false, when = whenUsed(S.integracaoUltimo);
   return html`<section class="card" id="outros-apps">${moreHeader('calendar', 'Integrações com outros módulos')}
-    ${moreLead('O CronologIA mostra as contas a pagar e as faturas na agenda e dá baixa com o Paguei. O InventarIA mostra o valor de hoje dos bens e lança aqui o que você vendeu. O OdisseIA vê só os nomes das assinaturas, para marcar os streamings da casa.')}
     ${keyRow('integracao', lig, 'Compartilhar com os outros módulos', 'O CronologIA, o InventarIA e o OdisseIA usam os dados daqui.')}
     ${lig ? html`<div class="status${when ? '' : ' manual'}">${when || 'Nenhum módulo conectou.'}</div>` : ''}</section>`;
 }

@@ -79,12 +79,12 @@ async def body(r, p):
     r.eq(await js("""const res = []; Object.assign(T.S.settings, { news: true, news_every: 0, news_para: [], news_hora: '' }); F('GET', '^api/news$', { items: [], apps: { lista: [], celulares: [] }, pc: { lista: [] } }); T.CFG_ALL = true; T.renderView(false); await dorme(60); PUTS.length = 0;
         for (const k of ['news-auto', 'news-aviso', 'news-aviso', 'news-apps', 'news-apps', 'news-pc', 'news-pc', 'news-auto']) res.push(await muda(k)); res.push(PUTS.filter((b) => 'news_aviso' in b));
         T.S.settings.garantia_para = []; for (const k of ['gar-aviso', 'dev-aviso', 'dev-aviso', 'gar-aviso']) res.push(await muda(k)); res.push(PUTS.filter((b) => 'garantia_aviso' in b));
-        // a Fala para texto: com o nome de quem transcreve, sem nome, e ainda sem ninguém
+        // a fala para texto: com o nome de quem transcreve, sem nome, e ainda sem ninguém
         const vz = (v) => { F('GET', '^api/voice/status', { engines: [{ id: 'stt.exemplo', name: 'Fala Exemplo' }], selected: '', ...v }); }; vz({ ready: true, name: 'Fala Exemplo' }); await T.loadVoice(true); T.renderView(false); await ate(() => document.querySelector('#view [data-input="voice-stt"]'));
         res.push(await muda('voice-stt', 'stt.exemplo')); vz({ ready: true, engine: 'stt.exemplo' }); res.push(await muda('voice-stt', 'stt.exemplo')); vz({ ready: false }); res.push(await muda('voice-stt', '')); T.CFG_ALL = false; T.renderView(false); return res"""),
          ["Conferir sozinho: a cada 7 dias, às 10:00", "Aviso no celular ligado", "Aviso no celular desligado", "Apps do celular ligados", "Apps do celular desligados", "Apps do computador ligados", "Apps do computador desligados",
           "Conferir sozinho desligado", [{"news_aviso": True, "news_para": ["p1"]}, {"news_aviso": False}], "Aviso da garantia ligado", "Aviso do prazo de devolver ligado", "Aviso do prazo de devolver desligado", "Aviso da garantia desligado",
-          [{"garantia_aviso": True, "garantia_para": ["p1"]}, {"garantia_aviso": False}], "Falar agora transcreve com Fala Exemplo", "Falar agora transcreve com stt.exemplo", "Fala para texto atualizada"], "as Novidades, os avisos da garantia e a Fala para texto")
+          [{"garantia_aviso": True, "garantia_para": ["p1"]}, {"garantia_aviso": False}], "Falar agora transcreve com Fala Exemplo", "Falar agora transcreve com stt.exemplo", "Passar a fala para texto: atualizado"], "as Novidades, os avisos da garantia e a fala para texto")
 
     # -- Quem abre este app: todos, só alguns, quem entra e quem sai, e o Desfazer
     r.eq(await js("""const res = []; let A = { administra: true, todos: true, logins: [{ id: 'l1', nome: 'Ana', admin: true, pode: true }, { id: 'l2', nome: 'Beto', admin: false, pode: false }] }; F('GET', '^api/acesso$', () => A);

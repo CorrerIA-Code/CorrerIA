@@ -35,6 +35,6 @@ O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manuten�
 - **Mandar no WhatsApp** abre a conversa com o texto escrito. O CronologIA não manda nada sozinho.
 - **Avisar na véspera** manda um aviso às 18h, com o mesmo botão, para o celular de quem tem o compromisso na agenda.
 - **Pôr o pagamento no GerencIA** cria a conta com o **Valor do dia**, no dia da visita. Precisa da integração com o GerencIA.
-- **O que falta comprar** vem do EconomIA. Ligue lá os **Remédios do CronologIA**, nas Opções, em Reposição.
+- **O que falta comprar** vem do EconomIA. Ligue lá os **Remédios e limpeza do CronologIA**, nas Opções, em Reposição.
 
 **Guia do eSocial**: quem trabalha na mesma casa mais dias por semana do que a lei deixa para uma diarista é empregado doméstico. A guia do mês vence no mês seguinte, no dia que o cartão mostra. Quantos dias a lei deixa, o dia da guia e o que acontece quando ele não é útil vêm da tabela **Guia do eSocial**, que o CronologIA busca todo dia: veja o dia dela em **Mais › Configurações › Dados › Tabelas**, com o **Atualizar agora**. Paga em outro dia? Escreva em **Vencimento da guia do eSocial**. O CronologIA conta os dias na agenda. Quando passam do que a lei deixa, em pelo menos 2 semanas do mês, o cartão mostra a guia 7 dias antes de vencer. **Já paguei** tira o aviso.

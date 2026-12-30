@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.195.7
+
+- **Reposição**: a chave agora se chama **Remédios e limpeza do CronologIA**, porque também leva ao CronologIA os produtos de limpeza que faltam no dia da diarista.
+- **InventarIA fora da casa**: o aviso mandava ligar uma opção que não existe. Agora diz que o InventarIA não está nesta casa.
+- **Simular o carrinho**: quando a loja não deixa, o aviso diz onde ver quais deixam.
+- **Falar**: a escolha de quem escreve o que você fala agora se chama **Passar a fala para texto**.
+
 ## 1.195.6
 
 - **Por dentro**: a tela aberta lê os seus dados menos vezes, o que dá menos trabalho ao aparelho. O que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.

@@ -14,7 +14,7 @@ import settings
 
 def hub_speech(ia):
     """O nome do Gemini ou
-    do ChatGPT do CorrerIA na Fala para texto, ou "" sem ele (a opção CorrerIA desligada aqui, ou o CorrerIA sem a chave)."""
+    do ChatGPT do CorrerIA na fala para texto, ou "" sem ele (a opção CorrerIA desligada aqui, ou o CorrerIA sem a chave)."""
     return central_ai.speech(requests.HUB_FILE if apps.correria_is_enabled() else None, ia)
 
 

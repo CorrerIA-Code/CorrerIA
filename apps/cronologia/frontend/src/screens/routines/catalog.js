@@ -174,7 +174,7 @@ export const CatalogScreen = (Base) =>
       const head = sel
         ? html`<div class="res-head sel-head">
             <button class="icon-btn" @click=${() => this._cselEnd()} aria-label="Cancelar seleção">${icon("x")}</button>
-            <b class="res-n">${n ? `${n} ${n === 1 ? "selecionado" : "selecionados"}` : "Toque nos cadastros"}</b>
+            <b class="res-n">${n ? `${n} ${n === 1 ? "selecionado" : "selecionados"}` : "Toque no que quer selecionar"}</b>
             ${this._csel.kind ? html`<button class="text-btn" @click=${() => this._cselAll(allItems ? [] : same)}>${icon(allItems ? "x" : "list-checks")}${allItems ? "Nenhum" : "Todos"}</button>` : nothing}
           </div>`
         : total && found.length

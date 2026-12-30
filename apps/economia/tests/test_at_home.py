@@ -90,7 +90,7 @@ class DoInventaria(RouteList):
         self.assertEqual(self.S.at_home(["Fita crepe"], {"repor": {}}), {"tem": True, "ligado": False, "aviso": "", "total": 0, "itens": {}})
         self.assertEqual(self.inv.requests, [])
         os.remove(os.path.join(self.S.SHARE_HOME, "inventario", "integracao.json"))
-        self.assertEqual(self.S.at_home(["Fita crepe"], self.IS_ENABLED)["aviso"], "O InventarIA não está neste Home Assistant.")
+        self.assertEqual(self.S.at_home(["Fita crepe"], self.IS_ENABLED)["aviso"], "O InventarIA não está nesta casa.")
 
     def test_o_que_tem(self):
         self.writes()

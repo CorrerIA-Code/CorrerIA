@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.282.2
+
+- **Outlook**: a janela do Exportar mostra primeiro o caminho mais fácil, pela Conta do Outlook do CorrerIA. Os dois caminhos pelo Home Assistant continuam lá.
+- **Remédio**: em Tenho em casa, o campo agora se chama **Quantos vão em cada dose**.
+- **Cadastros**: ao selecionar, o texto diz «Toque no que quer selecionar».
+- **Falar**: a escolha de quem escreve o que você fala agora se chama **Passar a fala para texto**.
+
 ## 1.282.1
 
 - **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.

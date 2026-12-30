@@ -109,7 +109,7 @@ class AiUsage(USO_M.Usage):
 USAGE = AiUsage(os.path.join(settings.DATA_DIR, "uso_ia.json"), in_db=True)
 def hub_speech(ia):
     """O nome do Gemini ou
-    do ChatGPT do CorrerIA na Fala para texto, ou "" sem ele (a opção CorrerIA desligada aqui, ou o CorrerIA sem a chave)."""
+    do ChatGPT do CorrerIA na fala para texto, ou "" sem ele (a opção CorrerIA desligada aqui, ou o CorrerIA sem a chave)."""
     return central_ai.AIS[ia] if store.read()["ajustes"]["correria"] and central_ai.speech(HUB_FILE, ia) else ""
 
 

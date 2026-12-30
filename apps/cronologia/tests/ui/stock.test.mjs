@@ -90,7 +90,7 @@ describe("o cadastro: Opções › Tenho em casa", () => {
     assert.equal(t(app._renderStockForm(f)), "Opções Tocar no silencioso Se ninguém marcar Tomei, o segundo aviso toca como um despertador. Tenho em casa O Agora avisa 5 dias antes de acabar. Cada dose tomada desconta daqui. Etiqueta de encostar Encoste o celular numa etiqueta NFC para marcar a dose. Ler agora");
     assert.equal(writesText(field(app._renderStockForm(f), "Tenho em casa"), "3x"), "3");
     assert.match(t(app._renderStockForm(app._form)), /^Opções · 3 cápsulas em casa Tocar no silencioso .* Tenho em casa/);
-    assert.equal(field(app._renderStockForm(app._form), "Sai a cada dose"), undefined);
+    assert.equal(field(app._renderStockForm(app._form), "Quantos vão em cada dose"), undefined);
     assert.match(t(app._renderStockForm({ ...app._form, dose: "15 gotas" })), /1 ml tem cerca de 20 gotas\./);
   });
   it("1.235.0: o Tocar no silencioso: grava no remédio, a linha fechada diz, e some com os avisos desligados", async () => {
@@ -106,11 +106,11 @@ describe("o cadastro: Opções › Tenho em casa", () => {
     assert.equal(app._stockOnly(app._form), false, "com a chave mudada, o remédio também muda na agenda");
     assert.doesNotMatch(t(app._renderStockForm({ ...app._form, alert: false })), /Tocar no silencioso/, "sem o aviso no celular, não há o que tocar");
   });
-  it("«50 mg» não diz quantos: aparece o Sai a cada dose, com 1, e só com o Tenho em casa preenchido", async () => {
+  it("«50 mg» não diz quantos: aparece o Quantos vão em cada dose, com 1, e só com o Tenho em casa preenchido", async () => {
     const app = await open();
     const f = { ...(await edit(app, OMEGA)), dose: "50 mg" };
-    assert.equal(field(app._renderStockForm(f), "Sai a cada dose"), undefined);
-    const c = field(app._renderStockForm({ ...f, tem: "4" }), "Sai a cada dose");
+    assert.equal(field(app._renderStockForm(f), "Quantos vão em cada dose"), undefined);
+    const c = field(app._renderStockForm({ ...f, tem: "4" }), "Quantos vão em cada dose");
     assert.match(c.attrs, / value="1"/);
     writesText(c, "2");
     assert.equal(app._form.sai, "2");
@@ -119,7 +119,7 @@ describe("o cadastro: Opções › Tenho em casa", () => {
     const app = await open([{ ...CALCIUM, tem: 7.5 }]);
     const f = await edit(app, CALCIUM);
     assert.match(field(app._renderStockForm(f), "Tenho em casa").attrs, / value="7,5"/);
-    for (const [change, re] of [[{ tem: "9999999" }, /^Tenho em casa: de 0 a 99\.999$/], [{ tem: "3", dose: "50 mg", sai: "0" }, /^Sai a cada dose: mais que 0, até 999$/]]) {
+    for (const [change, re] of [[{ tem: "9999999" }, /^Tenho em casa: de 0 a 99\.999$/], [{ tem: "3", dose: "50 mg", sai: "0" }, /^Quantos vão em cada dose: mais que 0, até 999$/]]) {
       app._setForm(change);
       assert.match(app._stockError(app._form), re);
       await app._saveKindForm();

@@ -128,7 +128,7 @@ class Speakers(HomeUpToDate):
         self.integrations()
         self.pg.wait_for_selector(f"{self.CARD} .ronda-sem-aviso")
         self.assertEqual(self.pg.inner_text(f"{self.CARD} .ronda-sem-aviso").strip(),
-                         "Nenhuma caixa no Home Assistant. Para um Echo, ligue a integração Alexa Devices. Para outra caixa de som, ligue também uma de texto para fala.")
+                         "Nenhuma caixa no Home Assistant. Para um Echo, ligue a integração Alexa Devices. Para outra caixa de som, ligue também a voz que fala.")
         self.assertEqual(self.pg.locator(f"{self.CARD} .chip").count(), 0)
         self.pg.wait_for_timeout(300)
         self.fits()

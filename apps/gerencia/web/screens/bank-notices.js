@@ -37,7 +37,7 @@ function buildSheet() {
   const list = unread(), base = { titulo: 'Avisos do banco', icone: 'smartphone' };
   if (!list.length) return { ...base, corpo: html`<p class="acerto-diz">Nenhum aviso espera a sua resposta.</p>` };
   return { ...base, corpo: html`<p class="acerto-diz">A sua resposta vale também para os próximos avisos iguais.</p><div class="reemb-lista">${list.map(row)}</div>
-      <p class="nota">A frase fica guardada só aqui, até você responder ou por 7 dias.</p>`,
+      <p class="nota">A frase fica só aqui e sai quando você responder, ou em 7 dias.</p>`,
     pe: html`<button class="btn" data-a="bank-notices-dismiss">${ic('x')}Dispensar todos</button>` };
 }
 

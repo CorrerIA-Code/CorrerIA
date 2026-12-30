@@ -71,7 +71,7 @@ async def body(r, p):
     r.api("PUT", "/api/settings", {"anexos": True})
     await pg.reload()
     await r.open(pg, "#/mais/integracoes", "#p-correria")
-    r.eq(await row.locator(".motivo").inner_text(), "Ligue o Gmail no CorrerIA 1.186.0, em Integrações › Conta do Google.", "sem o Gmail: o motivo")
+    r.eq(await row.locator(".motivo").inner_text(), "Atualize o CorrerIA e ligue nele o Gmail, em Integrações › Conta do Google.", "sem o Gmail: o motivo")
     publishes(nota=[hashlib.sha256(b"ana").hexdigest()[:16]])
     await pg.reload()
     await r.open(pg, "#/mais/integracoes", "#p-correria")

@@ -83,7 +83,7 @@ function subTipRow(x) {
       <div class="dica-t"><b>${x.nome} no plano anual</b>
         <span>${fmtPrice(x.anual, x.moeda)} por ano em vez de ${fmtPrice(x.mensal, x.moeda)} por mês, ${mg ? (mg === 1 ? '1 mês grátis' : mg + ' meses grátis') : pct(x.pct) + '% a menos'}.</span></div>
       <div class="dica-v">${x.estimado ? html`<i>cerca de</i>` : ''}${brl(actualOf(x).real, 0)}<small>por ano</small></div></div>
-    <div class="dica-calc">${ic('wallet', 'ic-s')}<span>Desconto de ${brl(actualOf(x).desconto, 0)} menos ${brl(actualOf(x).rende, 0)} que o dinheiro das mensalidades renderia ${actualOf(x).rs.onde}, já com IR.</span></div>
+    <div class="dica-calc">${ic('wallet', 'ic-s')}<span>Você ganha ${brl(actualOf(x).desconto, 0)} de desconto e deixa de ganhar ${brl(actualOf(x).rende, 0)} de rendimento ${actualOf(x).rs.onde}, já com o imposto.</span></div>
     <div class="dica-fonte">${ic('check', 'ic-s')}<span>Preço conferido em <a href="${x.fonte}" target="_blank" rel="noopener">${x.dominio}</a>${when ? ' em ' + when : ''}${x.origem === 'fixo' ? '' : ' · cobrança das suas faturas'}</span></div>
     <div class="dica-acoes"><button class="btn peq pri" data-a="dica-anual" data-v="${x.id}">${ic('calendar', 'ic-s')}Mudar para anual</button><button class="btn peq" data-a="dica-fora" data-v="${x.id}">${ic('x', 'ic-s')}Agora não</button></div>
   </div>`;

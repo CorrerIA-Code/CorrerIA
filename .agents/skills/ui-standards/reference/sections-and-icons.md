@@ -45,7 +45,7 @@ O cartão, o cabeçalho, os espaços, os ícones, as abas e os números do resum
   | Ver backups, Versões anteriores, Ver versões, Restaurar | a caixa com a seta (`archive-restore`) |
   | Exportar, Baixar · Importar, Escolher arquivo | a seta que desce na bandeja (`download`) · a que sobe (`upload`) |
   | IA, Usar IA, Memória da IA, Pesquisas da IA, Perguntas prontas, Ler com IA | os brilhos (`sparkles`) |
-  | Conversa, Para conversar · Falar, Fala para texto | o balão (`message-circle`) · o microfone (`mic`) |
+  | Conversa, Para conversar · Falar, Passar a fala para texto | o balão (`message-circle`) · o microfone (`mic`) |
   | Para ler fotos e PDFs · Para pesquisar na internet · Uso da IA | a folha na mira (`scan-text`) · a lupa (`search`) · as colunas (`chart-column`) |
   | Usar com o CorrerIA · Quem abre este módulo · Tabelas | o raio (`zap`) · o cadeado (`lock`) · a grade (`sheet`) |
   | Avisar no celular, Avisos · Enviar, Testar no meu celular · Atalho no celular, Caminho | o sino (`bell`) · o avião de papel (`send`) · o celular (`smartphone`) |

@@ -448,7 +448,7 @@ document.addEventListener('click', ev => {
         .then(r => { S.mem = r; const field = $('#mem-texto'); if (field && a === 'mem-add') field.value = ''; render(); toast(a === 'mem-add' ? 'A IA vai lembrar' : 'Apagado da memória'); }).catch(e => toast(e.message));
       break;
     case 'falta-de-novo': requestAgain(v); if (TOP_SHEET) renderSheet(); else render(); break;
-    case 'voz-verificar': S.voz = null; loadVoice(true).then(x => toast(x.pronta ? 'Fala para texto atualizada' : (x.motivo || 'Sem fala para texto'))); render(); break;
+    case 'voz-verificar': S.voz = null; loadVoice(true).then(x => toast(x.pronta ? 'Passar a fala para texto: atualizado' : (x.motivo || 'Sem fala para texto'))); render(); break;
     case 'ia-verificar': S.ia = null; loadVoice(); loadIA().then(st => toast(st.pronta ? 'IA pronta' : (st.motivo || 'IA não está pronta'))); render(); break;
     case 'f-foto-add':
       chooseFile('image/*').then(async file => {

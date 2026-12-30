@@ -123,7 +123,7 @@ class SpotifySettings extends HTMLElement {
       ${this.privacy()}${actions(button('perigo', 'unlink', 'Sair da conta', () => this.change('unlink', {}, 'Saiu do Spotify. O acesso foi apagado')), manages() && this.forgetButton())}`;
   }
 
-  privacy() { return hint('O CorrerIA guarda só o acesso à conta, neste servidor. As músicas não ficam guardadas nem vão para a IA. Sair da conta apaga o acesso na hora.'); }
+  privacy() { return hint('O CorrerIA guarda só o acesso à conta. Sair da conta apaga o acesso.'); }
 
   forgetButton() { return button('perigo', 'trash', 'Apagar o Client ID', () => this.change('forget', {}, 'Client ID apagado. Todos saíram do Spotify')); }
 

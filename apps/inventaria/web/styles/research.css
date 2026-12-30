@@ -104,7 +104,7 @@
 @media (min-width: 1000px) { .opts > li.oa-fim .oa { flex: none; } .opts > li.oa-fim .oa > .btn { width: 280px; } }
 .more-panel .sub-box .opts .oa > .select, .more-panel .sub-box .opts .oa > .btn:not(.icon) { flex: 1 1 100%; width: 100%; min-width: 0; max-width: 100%; }
 @media (min-width: 1000px) { .more-panel .sub-box .opts .oa > .select, .more-panel .sub-box .opts .oa > .btn:not(.icon) { flex: none; width: 280px; } .sub-box .opts .ot { flex-basis: auto; flex: 1; } .sub-box .opts .oa { flex: none; } }
-/* As IAs de cada uso e a Fala para texto como no GerencIA e no OdisseIA, o nome em cima e a caixa embaixo, na largura do quadro (o .field); o
+/* As IAs de cada uso e a fala para texto como no GerencIA e no OdisseIA, o nome em cima e a caixa embaixo, na largura do quadro (o .field); o
    Verificar de novo fica como estava */
 .ia-campos { display: grid; gap: 12px; margin-top: 12px; }
 .ia-campos + .opts { margin-top: 14px; }

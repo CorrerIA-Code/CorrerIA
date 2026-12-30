@@ -561,13 +561,13 @@ class TestScreenWithServer(ServerScreen):
         self.assertEqual(self.js("document.querySelector('#ia-ent').selectedOptions[0].textContent"), "IA da Casa", "1.76.0: para conversar, a de texto serve")
 
     def test_1_197_0_falar_pelo_gemini(self):
-        """O Gemini do CorrerIA na Fala para texto: escolhido, a tela diz para onde o áudio vai; o que saiu do CorrerIA, não."""
+        """O Gemini do CorrerIA na fala para texto: escolhido, a tela diz para onde o áudio vai; o que saiu do CorrerIA, não."""
         gemini = {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "aviso": "O áudio vai para o Google, na frase da tabela."}
         options = [{"id": "stt.casa", "nome": "Fala da Casa"}, gemini]
         self.open_(base(ajustes={"corrigir": True, "voz_motor": "correria.gemini"}), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
         self.answer("GET api/voz/status", 200, {"pronta": True, "nome": gemini["nome"], "selecionada": gemini["id"], "escolha_sumiu": False, "opcoes": options})
         self.click('#falar [data-a="voz-verificar"]')
-        self.wait_for_notice("Fala")
+        self.wait_for_notice("fala")
         self.assertEqual(self.js("[...document.querySelectorAll('#voz-motor option')].map(o => o.textContent)"), ["Automático", "Fala da Casa", "Gemini (pelo CorrerIA)"])
         self.assertEqual(self.cleaned("#falar .status"), "Pronto para ouvir · Transcreve com Gemini (pelo CorrerIA).")
         self.assertEqual(self.cleaned("#falar .campo .ajuda"), "O áudio vai para o Google, na frase da tabela.")
@@ -614,7 +614,7 @@ class TestScreenWithServer(ServerScreen):
                          [["Home Assistant Cloud", "https://www.nabucasa.com/", "_blank", "noopener noreferrer"]])
         self.answer("GET api/voz/status", 200, {"pronta": True, "nome": "Fala da Casa", "opcoes": [{"id": "stt.casa", "nome": "Fala da Casa"}]})
         self.click('#falar [data-a="voz-verificar"]')
-        self.assertEqual(self.wait_for_notice("Fala"), "Fala para texto atualizada")
+        self.assertEqual(self.wait_for_notice("fala"), "Passar a fala para texto: atualizado")
         self.assertEqual(self.js("[...document.querySelectorAll('#voz-motor option')].map(o => o.textContent)"), ["Automático: Fala da Casa", "Fala da Casa"])
         self.answer("GET api/voz/status", 500, {"erro": "fora do ar"})
         self.click('#falar [data-a="voz-verificar"]')

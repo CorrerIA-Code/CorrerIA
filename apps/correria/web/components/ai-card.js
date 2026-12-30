@@ -121,7 +121,7 @@ export const CH_SERV = { gerar: 'perguntas à IA', buscar: 'pesquisa na internet
 // No Modelo, a palavra que compara («o mais capaz», «o mais barato»), que vem do servidor. Sem o nome da IA, que é o do cartão: inteiro, a
 // caixa do celular cortaria a comparação
 const nameOnly = name => name.replace(/^(Claude|Gemini) /, '');
-const modelPrice = m => (m && m.preco ? `Entrada ${shortUsd(m.preco[0])} e saída ${shortUsd(m.preco[1])}, por milhão de tokens.` : '');
+const modelPrice = m => (m && m.preco ? `Preço por milhão de tokens: ${shortUsd(m.preco[0])} para ler e ${shortUsd(m.preco[1])} para responder.` : '');
 const modelOnly = m => [nameOnly(m.nome), m.compara].filter(Boolean).join(' · ');
 /* A lista de modelos é a folha de opções da família (o select-sheet.js, igual nos 8 apps, que só conhece o nome de cada opção). Assim que ela abre,
    entram a frase do O mais novo, o preço de cada um e a etiqueta Melhor custo-benefício, e o que saiu já foi visto: a linha do alto some */
@@ -150,7 +150,7 @@ new MutationObserver(ms => ms.forEach(m => {
 // O que saiu, no alto dos Gráficos e da Conversa, até alguém abrir a lista. Só conta uma novidade: não entra no número
 export const modelRows = e => chunks(Object.keys(CH).flatMap(p => (((e.central || {})[p] || {}).linhas || []).map(t => html`<button class="aviso-topo novo" data-a="ir-modelos" data-v="${p}">${ic('sparkles', 'ic-s')}<span>${t}</span>${ic('chev', 'ic-s')}</button>`)));
 
-/* o Falar, com os textos dos outros apps: Pronto para ouvir · Transcreve com…, a Fala para texto (Automático: nome, ou um motor do Home
+/* o Falar, com os textos dos outros apps: Pronto para ouvir · Transcreve com…, a fala para texto (Automático: nome, ou um motor do Home
    Assistant), Verificar de novo e, sem fala para texto, Como configurar. A escolhida vale para o microfone da Conversa e para os áudios
    do WhatsApp. */
 export function speakCard(e) {
@@ -165,7 +165,7 @@ export function speakCard(e) {
   return html`<section class="card" id="falar">${hdr('mic', 'Falar')}
       <p class="lead">Quem transforma a fala em texto, no microfone da Conversa e nos áudios do WhatsApp e do Telegram.</p>
       <div class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? ` · ${st[2]}` : ''}</span></div>${wa}
-      ${ops.length ? html`<div class="campo">${label('f-fala', 'mic', 'Fala para texto')}<select id="f-fala" class="inp" data-fala aria-label="Fala para texto">
+      ${ops.length ? html`<div class="campo">${label('f-fala', 'mic', 'Passar a fala para texto')}<select id="f-fala" class="inp" data-fala aria-label="Passar a fala para texto">
         <option value="" .selected=${live(!choice)}>Automático${auto}</option>${ops.map(o => html`<option value="${o.id}" .selected=${live(o.id === choice)}>${o.nome}</option>`)}</select>${notice && !f.escolha_sumiu ? html`<span class="dica">${notice}</span>` : ''}</div>` : ''}
       ${f.pronta && VOICE_PT.tem() ? html`<div class="linha-sw" id="voz-alta"><div>${rowTitle('speaker', 'Responder em voz alta')}<span>Quando você pergunta falando, este aparelho lê a resposta.</span></div>
         <button class="sw${aloud() ? ' on' : ''}" data-a="voz-alta" role="switch" aria-checked="${aloud()}" aria-label="Responder em voz alta"></button></div>` : ''}

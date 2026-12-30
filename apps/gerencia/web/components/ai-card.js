@@ -53,7 +53,7 @@ export function iaCard() {
     ic('refresh')}Verificar de novo</button></section>`;
 }
 
-/* --------- Falar: um cartão só dele, depois do IA, com os mesmos textos dos outros apps da família: quem transcreve, a Fala para texto
+/* --------- Falar: um cartão só dele, depois do IA, com os mesmos textos dos outros apps da família: quem transcreve, a fala para texto
    para escolher e o Verificar de novo */
 // A Memória da IA (Integrações, depois do IA): uma lista só, da casa, compartilhada por todos os apps (fica na pasta share); escrever uma frase, ver
 // a lista, apagar
@@ -86,7 +86,7 @@ export function speakCard() {
   return html`<section class="card" id="falar">${moreHeader('mic', 'Falar')}
     ${moreLead('Quem transforma a sua fala em texto, na Conversa.')}
     <div class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? ` · ${st[2]}` : ''}</span></div>
-    ${speeches.length ? html`<div class="campo"><label class="lbl" for="voz-motor">${ic('mic', 'ic-s')}Fala para texto</label><select id="voz-motor" class="inp" data-ajuste-sel="voz_motor" aria-label="Fala para texto">
+    ${speeches.length ? html`<div class="campo"><label class="lbl" for="voz-motor">${ic('mic', 'ic-s')}Passar a fala para texto</label><select id="voz-motor" class="inp" data-ajuste-sel="voz_motor" aria-label="Passar a fala para texto">
       <option value="">Automático${auto}</option>${speeches.map(o => html`<option value="${o.id}" .selected=${live(o.id === engine)}>${o.nome}</option>`)}</select>${notice && !v.escolha_sumiu ? html`<p class="ajuda">${notice}</p>` : ''}</div>` : ''}
     ${DEMO ? '' : html`<button class="btn out" data-a="voz-verificar">${ic('refresh')}Verificar de novo</button>`}
     ${v && !v.pronta && !v.fora && !DEMO ? html`<div class="passos-box"><b>Como configurar</b><ol class="passos">${!ofHome().ha ? stepsOf(ofHome().passosFala) : html`

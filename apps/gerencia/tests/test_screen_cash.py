@@ -755,7 +755,7 @@ class TestRecurrings(Box):
         self.open_recurring()
         self.assertEqual(self.sheet(), "Despesa")
         t = self.sheet_text()
-        self.assertIn("Gasto fixo, todo dia 10. Valor padrão R$ 150,00. Falta confirmar este mês.", t)
+        self.assertIn("Gasto fixo, todo dia 10. Valor de cada mês: R$ 150,00. Falta confirmar este mês.", t)
         self.assertEqual(self.text('.folha label[for="lf-valor"]'), "Valor deste mês")
         self.assertEqual(self.texts('.folha-pe .btn'), ["", "Salvar só este mês", "Salvar todos os meses"], "1.135.0: a lixeira na frente, só o ícone")
 

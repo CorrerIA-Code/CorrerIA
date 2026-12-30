@@ -105,11 +105,11 @@ describe("Falar", () => {
     const prefs = [];
     const write = app._saveAppPrefs.bind(app);
     app._saveAppPrefs = async (p) => (prefs.push(p), write(p));
-    const box = controls(app.render()).find((c) => c.aria === "Fala para texto" && c.on.change);
+    const box = controls(app.render()).find((c) => c.aria === "Passar a fala para texto" && c.on.change);
     assert.ok(box, "the list of the speech to text");
     await box.on.change({ target: { value: "stt.whisper" } });
     assert.deepEqual(prefs, [{ voice_engine: "stt.whisper" }]);
-    assert.equal(notices.at(-1), "Fala para texto atualizada");
+    assert.equal(notices.at(-1), "Passar a fala para texto: atualizado");
     await app._chooseVoice("");
     assert.deepEqual(prefs.at(-1), { voice_engine: null }, "Automático");
     let questions = 0;

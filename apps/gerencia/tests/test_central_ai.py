@@ -114,7 +114,7 @@ class TestModule(unittest.TestCase):
         return e.exception.code, str(e.exception)
 
     def test_falar_pelo_gemini(self):
-        """CorrerIA 1.164.0: o Gemini de lá na Fala para texto: o nome dele, o áudio em base64, o texto e cada erro."""
+        """CorrerIA 1.164.0: o Gemini de lá na fala para texto: o nome dele, o áudio em base64, o texto e cada erro."""
         pcm = b"\0\1" * 8000
         self.assertEqual((C.speech(None), C.speech(self.file)), ("", ""), "a opção CorrerIA desligada; sem o arquivo")
         central(self.file, self.cr.url)
@@ -658,7 +658,7 @@ class TestOnServer(WithCorreria):
         self.assertNotIn("custo_usd", S.usage_summary()["recent"][0])
 
     def test_1_227_0_o_chatgpt(self):
-        """O ChatGPT do CorrerIA nas caixas das IAs e na Fala para texto, com o custo dele no Uso da IA."""
+        """O ChatGPT do CorrerIA nas caixas das IAs e na fala para texto, com o custo dele no Uso da IA."""
         pcm, home = b"\0\1" * 8000, [{"id": "stt.casa", "nome": "Voz da casa", "idioma": "pt-BR", "assistentes": ["Casa"], "preferido": True}]
         central(self.file, self.cr.url, ia=("correria.claude", "correria.gemini", "correria.chatgpt"))
         with_speeches(self.file, "correria.gemini", "correria.chatgpt")
@@ -677,7 +677,7 @@ class TestOnServer(WithCorreria):
         self.assertIn("chatgpt", S.usage_summary()["month"]["custo_tipos"]["voz"]["ias"])
 
     def test_1_197_0_falar_pelo_gemini(self):
-        """O Gemini do CorrerIA na Fala para texto: mais uma opção da lista, só para quem a escolhe; o áudio vai ao CorrerIA, e
+        """O Gemini do CorrerIA na fala para texto: mais uma opção da lista, só para quem a escolhe; o áudio vai ao CorrerIA, e
         os tokens e o custo ficam no Uso da IA."""
         pcm, home = b"\0\1" * 8000, [{"id": "stt.casa", "nome": "Voz da casa", "idioma": "pt-BR", "assistentes": ["Casa"], "preferido": True}]
         with mock.patch.object(S.VOICE_PT, "options", lambda: list(home)):

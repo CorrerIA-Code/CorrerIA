@@ -52,7 +52,7 @@ class Route(PurchasesViaAPI):
 
     def test_so_o_cronologia_com_a_chave_ligada(self):
         route = "/api/integracao/limpeza"
-        no = (401, {"erro": "O EconomIA recusou. Lá, ligue Mais › Configurações › Opções › Reposição › Remédios do CronologIA."})
+        no = (401, {"erro": "O EconomIA recusou. Lá, ligue Mais › Configurações › Opções › Reposição › Remédios e limpeza do CronologIA."})
 
         def turns_on(**restock):
             cfg = self.asks("GET", "/api/estado")[1]["config"]

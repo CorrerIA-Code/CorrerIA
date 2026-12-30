@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.154.12
+
+- **Gráficos**: o cartão agora se chama **Itens sem marcar há muito tempo**.
+- **Falar**: a escolha de quem escreve o que você fala agora se chama **Passar a fala para texto**.
+
 ## 1.154.11
 
 - **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.

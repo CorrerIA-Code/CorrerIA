@@ -118,7 +118,7 @@ class TestReadOnServer(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "A IA não achou milhas aqui."):
             S.read_miles({"texto": "Nada que sirva"})
         with mock.patch.object(M, "mocked", return_value={"resgates": [{"nome": "Lua", "milhas": 999, "trecho": "Lua: 999 milhas"}]}), \
-                self.assertRaisesRegex(ValueError, "A IA citou coisas que não estão escritas na página"):
+                self.assertRaisesRegex(ValueError, "A IA inventou o que não está na página"):
             S.read_miles({"texto": self.fake.url + "/voa"})
         with self.assertRaisesRegex(ValueError, "Envie um print"):
             S.read_miles({})

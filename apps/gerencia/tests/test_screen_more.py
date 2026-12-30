@@ -949,7 +949,7 @@ class TestMoreCash(MoreScreen):
         self.assertEqual(self.sheet(), "Editar categoria")
         self.assertTrue(self.js("document.querySelector('#cat-nome').readOnly"))
         self.assertEqual(self.account('.folha [data-a="cat-excluir"]'), 0, "sem o Apagar")
-        self.assertIn("Categoria fixa", self.sheet_text())
+        self.assertIn("Esta categoria é dos Descontos na fonte", self.sheet_text())
         self.click('.folha [data-a="cat-cor"][data-v="#F2C14E"]')
         self.click('[data-a="cat-salvar"]:not([data-mais])')
         c = next(x for x in self.data()["categorias"] if x["id"] == "c-salario")
@@ -1103,7 +1103,7 @@ class TestMoreCash(MoreScreen):
         self.assertEqual(self.js("document.querySelector('#lf-valor').value"), "199,90", "a estimativa: o deste mês")
         self.assertIn("quando o mês começar", self.text(".folha .lf-luz .ajuda"))
         self.assertIn("O valor vem do consumo de energia.", self.text(".folha .aviso-fixo"))
-        self.assertNotIn("Valor padrão", self.text(".folha .aviso-fixo"))
+        self.assertNotIn("Valor de cada", self.text(".folha .aviso-fixo"))
         self.click('.folha [data-a="lf-pago"][data-v="1"]')
         self.assertFalse(lock(), "pago, abre")
         self.click('.folha [data-a="lf-pago"][data-v=""]')
@@ -1676,9 +1676,7 @@ class TestIntegrations(MoreScreen):
         t = self.text("#outros-apps")
         # O integracao.json serve também o InventarIA: o cartão diz os dois
         self.assertEqual(self.text("#outros-apps h2"), "Integrações com outros módulos")
-        self.assertIn("O InventarIA mostra o valor de hoje dos bens", t)
         self.assertIn("O CronologIA, o InventarIA e o OdisseIA usam os dados daqui.", t)
-        self.assertIn("O OdisseIA vê só os nomes das assinaturas", t)
         self.assertNotIn("Nenhum módulo conectou.", t)
 
     def test_bens_do_inventaria_ligado_mostra_o_total_e_a_perda_em_mais_invest(self):
@@ -1905,7 +1903,7 @@ class TestTips(MoreScreen):
         self.assertGreater(real["real"], 10)
         self.assertEqual(self.js("[...document.querySelector('.card.dicas .dica-v').childNodes].find(n => n.nodeType === 3 && n.data.trim()).textContent"), brl0(real["real"]),
                          "a economia real: o desconto menos o que o dinheiro renderia")
-        self.assertIn(f"Desconto de {brl0(real['desconto'])} menos {brl0(real['rende'])}", card)
+        self.assertIn(f"Você ganha {brl0(real['desconto'])} de desconto e deixa de ganhar {brl0(real['rende'])} de rendimento", card)
         self.assertIn("Preço conferido em spotify.com em 18/10/2026", card)
         # Mudar para anual e Agora não dividem a linha, do mesmo tamanho
         ws = self.js("[...document.querySelectorAll('.card.dicas .dica-acoes .btn')].map((b) => Math.round(b.getBoundingClientRect().width))")

@@ -413,7 +413,7 @@ document.addEventListener('change', ev => {
   if (el.matches('[data-ben-hora]')) { const v = el.value; if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) persist(d => { d.ajustes.ben_hora = v; }, 'Horário salvo'); return; }
   if (el.dataset.ajusteSel) {
     const k = el.dataset.ajusteSel, v = el.value, speech = k === 'voz_motor';
-    const msg = { voz_motor: 'Fala para texto escolhida', ia_entidade: 'IA para conversar escolhida', ia_fotos: 'IA para ler fotos e PDFs escolhida', ia_pesquisa: 'IA para pesquisar na internet escolhida' }[k] || 'IA escolhida';
+    const msg = { voz_motor: 'Passar a fala para texto: escolhido', ia_entidade: 'IA para conversar escolhida', ia_fotos: 'IA para ler fotos e PDFs escolhida', ia_pesquisa: 'IA para pesquisar na internet escolhida' }[k] || 'IA escolhida';
     persist(d => { d.ajustes[k] = v; }, msg).then(() => { if (speech) loadVoice(); else S.ia = null; render(); });
   }
 });

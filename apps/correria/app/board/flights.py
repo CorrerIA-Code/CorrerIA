@@ -111,7 +111,7 @@ def _flight(text, now=None):
             continue
         actives.append(v)
     if not actives:
-        return [lines._nothing("Nenhum voo acompanhado" if d.get("tem_chave") else "Configure a AirLabs no CronologIA")]
+        return [lines._nothing("Nenhum voo acompanhado" if d.get("tem_chave") else "Configure a AirLabs no CronologIA, em Integrações")]
     actives.sort(key=lambda v: (
         0 if (v.get("status") or {}).get("situacao") == "active" else 1,
         str(v.get("data") or ""),

@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.210.12
+
+- **Nome repetido**: o aviso explica que, com o mesmo nome, mudar o prazo de um muda também o outro.
+- **Falar**: a escolha de quem escreve o que você fala agora se chama **Passar a fala para texto**.
+
 ## 2.210.11
 
 - **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.

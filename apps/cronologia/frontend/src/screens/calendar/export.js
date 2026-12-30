@@ -57,7 +57,11 @@ export const ExportScreen = (Base) => class extends Base {
     const admin = this._isAdmin(), steps = (this._ix().pages || {}).ms365_calendar;
     return html`
       ${this._sheetHead("Outlook no Home Assistant")}
-      <p class="sheet-note top">O CronologIA mostra o Outlook quando ele está no Home Assistant. Há dois caminhos:</p>
+      <p class="sheet-note top">O mais fácil é pelo CorrerIA. Sem ele, há dois caminhos pelo Home Assistant.</p>
+      <div class="help-card">
+        <b>${icon("calendar")}Conta do Outlook no CorrerIA</b>
+        <p>No CorrerIA, abra Mais › Configurações › Integrações › Conta do Outlook, ligue <b>Agenda do Outlook</b> e entre com a sua conta. As agendas aparecem aqui.</p>
+      </div>
       <div class="help-card">
         <b>${icon("briefcase")}MS365 Calendar (HACS)</b>
         <p>Cria calendários normais no Home Assistant e, com a opção de editar ligada, deixa <b>criar, mudar e apagar</b> eventos do Outlook por aqui. Precisa de um registro de app no Microsoft Entra (Azure), que é gratuito; desde 2024 isso pede uma conta de trabalho/escola ou um diretório do Entra.</p>
@@ -68,7 +72,6 @@ export const ExportScreen = (Base) => class extends Base {
         <p>No Outlook na web: Configurações › Calendário › Calendários compartilhados › Publicar um calendário, e copie o link ICS. No Home Assistant, adicione um <b>Calendário remoto</b> com esse link. É só leitura e atualiza uma vez por dia.</p>
         ${admin ? html`<button class="text-btn" @click=${() => this._openInHA("/config/integrations/dashboard/add?domain=remote_calendar")}>Adicionar calendário remoto ${icon("chevron-right", "sm")}</button>` : nothing}
       </div>
-      <p class="sheet-note">Dica: vinculando a mesma agenda (Google ou Outlook) no app da Alexa, o que você pedir por voz também aparece aqui.</p>
     `;
   }
 

@@ -228,7 +228,7 @@ with sync_playwright() as p:
         check(box.locator("h3").first.inner_text().strip() == "Ordem dos cartões" and "A ordem dos Gráficos e quais cartões aparecem, para todos da casa." in box.inner_text(), "a janela: Ordem dos cartões e a frase")
         check(box.locator(".sheet-actions .btn:disabled").count() == 1, "na ordem de sempre: o Voltar à ordem de sempre apagado (1.110.3)")
         names = a.evaluate(Q, ".sheet .nc-row .label")
-        check(names == ["Resumo", "Blocos parados", "Hábito de escrita", "Listas por marcar há muito tempo", "Ritmo de escrita", "Quem escreve"] and box.locator(".nc-row .grip").count() == 6
+        check(names == ["Resumo", "Blocos parados", "Hábito de escrita", "Itens sem marcar há muito tempo", "Ritmo de escrita", "Quem escreve"] and box.locator(".nc-row .grip").count() == 6
               and box.locator("input[aria-label='Mostrar Ritmo de escrita']").count() == 1, f"Ordem dos cartões: cada cartão com a alça e a chave ({names})")
         handle = box.locator(".nc-row[data-card=ritmo] .grip").bounding_box()
         top = box.locator(".nc-row").first.bounding_box()

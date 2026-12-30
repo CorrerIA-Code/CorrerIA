@@ -24,7 +24,7 @@ export function svgT(n){ return html`<svg class="t-ic" viewBox="0 0 24 24" aria-
 T_IC.camera = desenhoSvg(icons.CAMERA);
 T_IC.percent = desenhoSvg(icons.PERCENT);
 T_IC.pill = desenhoSvg(icons.PILL); T_IC.box = desenhoSvg(icons.BOX);
-var T_PAL = [[/^O que lembrar/, 'edit'], [/^Remédios/, 'pill'], [/^Consumíveis/, 'box'], [/^Receitas/, 'list'], [/^Limite do mercado/, 'tag'], [/^Já tem em casa/, 'box'], [/^Alergias da família/, 'wheat'], [/^O mesmo remédio/, 'pill'], [/^ICMS/, 'percent'], [/^Foto do que/, 'camera'], [/^Hora de sair/, 'truck'], [/CorrerIA/, 'zap'], [/^Usar IA/, 'spark'], [/buscar ofertas|pesquisar na internet|^Buscar n[ao] /i, 'search'], [/ler fotos/i, 'scan'], [/falar|^Fala para texto/i, 'mic'], [/^Para conversar/, 'chat'],
+var T_PAL = [[/^O que lembrar/, 'edit'], [/^Remédios/, 'pill'], [/^Consumíveis/, 'box'], [/^Receitas/, 'list'], [/^Limite do mercado/, 'tag'], [/^Já tem em casa/, 'box'], [/^Alergias da família/, 'wheat'], [/^O mesmo remédio/, 'pill'], [/^ICMS/, 'percent'], [/^Foto do que/, 'camera'], [/^Hora de sair/, 'truck'], [/CorrerIA/, 'zap'], [/^Usar IA/, 'spark'], [/buscar ofertas|pesquisar na internet|^Buscar n[ao] /i, 'search'], [/ler fotos/i, 'scan'], [/falar|^Passar a fala para texto/i, 'mic'], [/^Para conversar/, 'chat'],
   [/^Sincronizar/, 'list'], [/novos/i, 'plus'], [/acabando/i, 'clock'], [/sensores/i, 'activity'], [/Cor do dia/, 'calendar'],
   [/lojas|Lojas|loja/, 'store'], [/folhetos|encartes|Encartes/i, 'file'], [/listas|Listas/, 'list'], [/itens|Itens|baixou de preço/, 'tag'], [/App ID|App Key|ID|Chave|Senha|Token|Secret/i, 'key'],
   [/CEP|endereço|Onde|km/i, 'pin'], [/entrega|frete|online/i, 'truck'], [/Nome|nome/, 'edit'], [/Telefone|WhatsApp|celular/i, 'phone'], [/Quem|pessoa/i, 'user']];

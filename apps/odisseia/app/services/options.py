@@ -88,7 +88,7 @@ def change_settings(body):
                     raise ValueError(f"{k}: uma tarefa de IA do Home Assistant (ai_task.…), ou o Claude, o Gemini ou o ChatGPT pelo CorrerIA "
                                      "(correria.claude, correria.gemini, correria.chatgpt), ou vazio.")
                 a[k] = body[k]
-        if "fala" in body:  # A Fala para texto
+        if "fala" in body:  # A fala para texto
             if not isinstance(body["fala"], str) or not R.STT_RE.match(body["fala"]):
                 raise ValueError("fala: uma fala para texto do Home Assistant (stt.…), o Gemini ou o ChatGPT pelo CorrerIA (correria.gemini, correria.chatgpt) ou vazio.")
             a["fala"] = body["fala"]

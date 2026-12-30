@@ -41,7 +41,7 @@ TITLES = {"feitas_30_dias": "Feitas em 30 dias", "pontos_30_dias": "Pontos em 30
            "parados": "Parados", "doses_no_horario": "Doses no horário", "doses_esquecidas": "Doses esquecidas",
            "doses_atrasadas": "Doses atrasadas", "feito_esperado": "Feito × esperado", "mercado": "Mercado", "farmacia": "Farmácia",
            "combustivel": "Combustível", "poupanca_pct": "Quanto sobrou", "renda_comprometida_pct": "Renda comprometida",
-           "cartao_uso_pct": "Uso do limite do cartão", "fila_mes": "A fila no mês", "consumiveis_acabaram": "Consumíveis que acabaram",
+           "cartao_uso_pct": "Uso do limite do cartão", "fila_mes": "Quanto a fila do OdisseIA cresceu no mês", "consumiveis_acabaram": "Consumíveis que acabaram",
            "pendentes": "Pendentes", "atrasados": "Atrasadas", "concluidas_semana": "Concluídas na semana", "edicoes": "Edições",
            "edicoes_semana": "Edições na semana", "edicoes_4_semanas": "Edições em 4 semanas", "checks_feitos": "Itens marcados",
            "abertas": "Abertas", "atrasadas": "Atrasadas",  # o ResolvIA manda abertas e atrasadas ou, sem elas, pendentes e atrasados

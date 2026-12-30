@@ -36,7 +36,7 @@ async def main():
     ha = FakeHA()
     ha.task_ai("ai_task.claude", "Claude")
     ha.ai_answers("Conversa", answers)
-    ha.states["stt.home_assistant_cloud"] = state("stt.home_assistant_cloud", "unknown", friendly_name="Home Assistant Cloud")  # a escolha da Fala para texto só aparece com uma
+    ha.states["stt.home_assistant_cloud"] = state("stt.home_assistant_cloud", "unknown", friendly_name="Home Assistant Cloud")  # a escolha da fala para texto só aparece com uma
     ha.pipelines = {"pipelines": [{"id": "p1", "name": "Casa", "stt_engine": "stt.home_assistant_cloud", "stt_language": "pt-BR"}], "preferred_pipeline": "p1"}
     with App(CONFIG, fetch=False, ha=ha, env={"OFERTAS_HOST": "a1b2c3d4-ofertas-do-bairro"}) as app:  # como na casa: o Atalho no celular aparece
         async with async_playwright() as p:

@@ -321,7 +321,7 @@ def save_config(body):
             c["sensores"] = body.get("sensores") is True
         if "casa" in body:
             c["casa"] = body.get("casa") is not False
-        if "fala" in body:  # A Fala para texto (vazio: a automática)
+        if "fala" in body:  # A fala para texto (vazio: a automática)
             if not isinstance(body.get("fala"), str) or not settings.STT_RE.match(body["fala"]):
                 raise ValueError("Essa fala para texto não existe.")
             c["fala"] = body["fala"]

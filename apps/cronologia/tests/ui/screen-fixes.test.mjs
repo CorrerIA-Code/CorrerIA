@@ -276,7 +276,7 @@ describe("1.221.0: os consertos das telas", () => {
     await no("Nova pessoa, abrir outra", () => app._openSheet("pessoa", { name: "Beto", mode: "add" }), () => app._savePerson(true), "pessoa");
     await no("Dias fora", () => app._openSheet("fora", { from: "2026-12-26", to: "2026-12-30" }), () => app._saveOutside({ from: "2026-12-26", to: "2026-12-30" }), "fora");
     await no("Calendário", () => app._openCalSheet(app._cals()[0]), () => app._saveCalSheet(), "calendar");
-    await no("Fala para texto", nothingVal, () => app._chooseVoice("stt.outra"));
+    await no("Passar a fala para texto", nothingVal, () => app._chooseVoice("stt.outra"));
     await no("IA do app", nothingVal, () => app._chooseAi("ai_task.outra"));
     await no("Pagar hoje", nothingVal, () => app._payWhen({ id: "b1", title: "Internet" }, "2026-12-08"));
     await no("Trechos do MemorIA", nothingVal, () => app._saveMemoryEntry(true));

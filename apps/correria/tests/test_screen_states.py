@@ -2560,7 +2560,7 @@ class Integrations(Base):
         self.pg.select_option("#f-ia-pesquisa", "")
         self.saw("IA para pesquisar na internet: igual à de conversar")
         self.pg.select_option("#f-fala", "")
-        self.saw("Fala para texto: automático")
+        self.saw("Passar a fala para texto: automático")
 
 
 class IncompleteState(Base):
@@ -4007,7 +4007,7 @@ class ButtonsWithEmptyState(Base):
         self.open_(before=self.store_configs)
         self.state("S.e.fala_tela = undefined; S.e.ias = undefined;")
         self.do_change("select", {"data-fala": "1"}, "stt.outra")
-        self.saw("Fala para texto: automático")
+        self.saw("Passar a fala para texto: automático")
         self.do_change("select", {"data-ia-conversa": "1"}, "ai_task.outra")
         self.saw("IA para conversar: a padrão do Home Assistant")
         self.do_change("select", {"data-ia-pesq": "1"}, "ai_task.outra")

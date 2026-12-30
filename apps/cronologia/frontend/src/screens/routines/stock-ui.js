@@ -41,7 +41,7 @@ export const StockMixin = (Base) =>
 
     // ---------------------------------------------------------------- o cadastro
 
-    /** Editar e Adicionar › Opções: o Tocar no silencioso, o Tenho em casa e, quando a dose não diz a quantidade («50 mg»), o Sai a cada dose. */
+    /** Editar e Adicionar › Opções: o Tocar no silencioso, o Tenho em casa e, quando a dose não diz a quantidade («50 mg»), o Quantos vão em cada dose. */
     _renderStockForm(f) {
       const current = this._stockFor(f.title, f.who);
       const has = f.tem != null ? f.tem : current ? inField(current.tem) : "";
@@ -66,8 +66,8 @@ export const StockMixin = (Base) =>
           </div>
           ${has !== "" && !readData
             ? html`<div class="row">
-                <div class="grow"><div class="label">Sai a cada dose</div><div class="hint">Quantos comprimidos, cápsulas ou gotas.</div></div>
-                ${field("Sai a cada dose", leaves, "sai")}
+                <div class="grow"><div class="label">Quantos vão em cada dose</div><div class="hint">Em comprimidos, cápsulas ou gotas.</div></div>
+                ${field("Quantos vão em cada dose", leaves, "sai")}
               </div>`
             : nothing}
           ${this._renderTag(f)}
@@ -75,11 +75,11 @@ export const StockMixin = (Base) =>
       </div>`;
     }
 
-    /** O que está errado no Tenho em casa e no Sai a cada dose, para o Salvar dizer; "" quando está certo. */
+    /** O que está errado no Tenho em casa e no Quantos vão em cada dose, para o Salvar dizer; "" quando está certo. */
     _stockError(f) {
       if (f.kind !== "remedio") return "";
       if (f.tem && numberOf(f.tem) == null) return `Tenho em casa: de 0 a ${howMuchText(HAS_MAX)}`;
-      if (f.sai != null && f.tem !== "" && !howMuchGoes(f.dose) && numberOf(f.sai, LEAVE_MAX, 0.01) == null) return `Sai a cada dose: mais que 0, até ${LEAVE_MAX}`;
+      if (f.sai != null && f.tem !== "" && !howMuchGoes(f.dose) && numberOf(f.sai, LEAVE_MAX, 0.01) == null) return `Quantos vão em cada dose: mais que 0, até ${LEAVE_MAX}`;
       return "";
     }
 

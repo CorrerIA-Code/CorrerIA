@@ -6,7 +6,7 @@ import { foldText } from "../services/kinds.js";
 import { readLink } from "../shared/app-link.js";
 
 const coded = (code, message, more) => Object.assign(new Error(message), { code }, more);
-export const DOES_NOT_SHARE = "O EconomIA não está compartilhando. Lá, ligue Mais › Configurações › Opções › Reposição › Remédios do CronologIA.";
+export const DOES_NOT_SHARE = "O EconomIA não está compartilhando. Lá, ligue Mais › Configurações › Opções › Reposição › Remédios e limpeza do CronologIA.";
 const SILENCED = "O EconomIA não respondeu.";
 export const IS_VALID = 10 * 60 * 1000;
 

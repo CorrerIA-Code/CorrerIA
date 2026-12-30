@@ -163,7 +163,7 @@ describe("the card Falar", () => {
     r = t(app._renderVoicePanel());
     assert.match(r, /Sem fala para texto/);
     assert.match(r, /Como configurar/);
-    assert.doesNotMatch(r, /Fala para texto Automático/, "no options and nothing chosen: no list");
+    assert.doesNotMatch(r, /Passar a fala para texto Automático/, "no options and nothing chosen: no list");
   });
   it("Verificar de novo reads again; a failure says why; no way to ask: nothing", async () => {
     const app = await open();

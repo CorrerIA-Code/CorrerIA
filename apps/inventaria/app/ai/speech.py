@@ -60,7 +60,7 @@ def stt_language(engine: str, fallback: str) -> str:
 
 def voice_centrals() -> list:
     """O Gemini e o ChatGPT
-    do CorrerIA na Fala para texto, os que dão para usar (nenhum com a opção CorrerIA desligada aqui; cada um, com a chave lá)."""
+    do CorrerIA na fala para texto, os que dão para usar (nenhum com a opção CorrerIA desligada aqui; cada um, com a chave lá)."""
     return [{"engine": ia, "language": "pt-BR", "name": central_ai.AIS[ia], "assistant": ""} for ia in central_ai.SPEECHES
             if integrations_apps.correria_enabled() and central_ai.speech(settings.HUB_FILE, ia)]
 
