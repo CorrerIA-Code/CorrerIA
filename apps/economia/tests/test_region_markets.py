@@ -3,6 +3,7 @@ site (a consulta da VTEX), em Online com a distância e o Como foi testado, a co
 acompanhadas, a busca direta e o texto da IA."""
 import unittest
 import urllib.parse
+from datetime import datetime, timedelta, timezone
 
 from support import Cenario, categoria
 
@@ -144,6 +145,22 @@ class Regiao(Cenario):
         r = S.atualizar_lojas_mapa({"categorias": ["mercados", "online"]})
         self.assertTrue(r["ok"], r)
         self.assertIn("Mercados que entregam, até 10 km: 4, 1 confirmado pelo site (veja em Online).", r["msg"])
+
+    def test_a_silent_map_says_so_and_keeps_the_markets(self):
+        S = self.S
+        self.cfg()
+        self.assertTrue(S.atualizar_regiao({})["ok"])
+        before = S.ler_json(S.REGIAO_FILE)
+        self.age(S.REGIAO_FILE)
+        del self.lojas.rotas["/overpass"]
+        self.assertEqual(S.atualizar_regiao({}), {"ok": False, "msg": "O mapa não respondeu agora. Os mercados de antes continuam. Tente de novo em alguns minutos."})
+        self.assertEqual(S.ler_json(S.REGIAO_FILE)["lojas"], before["lojas"])
+        S.gravar_json(S.REGIAO_FILE, {})
+        self.assertEqual(S.atualizar_regiao({})["msg"], "O mapa não respondeu agora. Tente de novo em alguns minutos.")
+
+    def age(self, path):
+        """A leitura guardada fica com um dia a mais."""
+        self.S.gravar_json(path, {**self.S.ler_json(path), "em": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(timespec="seconds")})
 
     def test_desligado_nao_le_nada(self):
         S = self.S

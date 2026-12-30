@@ -44,6 +44,15 @@ class FlyerSitesTest(unittest.TestCase):
         self.assertEqual(self.run_it(), ([], [], ""))
         self.assertEqual([u for u in self.asked if "robots" not in u], [f"{SITE}/solaris/", f"{SITE}/solaris/ofertas-1234567/"], "duas páginas por site")
 
+    def test_a_site_that_only_refuses_this_computer_is_not_a_change(self):
+        for page in (f"{SITE}/robots.txt", f"{SITE}/solaris/"):
+            for code in (202, 429, 503):
+                self.setUp()
+                self.pages[page] = code
+                with self.subTest(page, code=code):
+                    issues, failed, _ = self.run_it()
+                    self.assertEqual((issues, len(failed)), ([], 1))
+
     def test_what_changed_becomes_one_issue(self):
         flyer = f"{SITE}/solaris/ofertas-1234567/"
         for page, text, said in ((f"{SITE}/robots.txt", "User-agent: *\nDisallow: /solaris/\n", "não deixa um programa abrir"), (f"{SITE}/robots.txt", "Content-Signal: search=yes, ai-input=no\n", "ai-input=no"),

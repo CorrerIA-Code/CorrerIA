@@ -69,10 +69,21 @@ def check_popular_pharmacy(data):
 
 ADDRESSES = "service-addresses"
 DOMAINS = {"anp_prices": "www.gov.br", "rdap_list": "iana.org"}
+MAP_SERVERS = ("overpass", "overpass_spare")
+# quem pode receber a pergunta do mapa. O overpass-api.de pede para um aplicativo não usar: está aqui só para a tabela poder voltar a ele se isso mudar
+MAP_DOMAINS = ("dresel.systems", "private.coffee", "overpass-api.de")
+
+
+def check_address_table(data):
+    live_tables.check_addresses(data, DOMAINS)
+    if not all(any(live_tables.is_page(data.get(name), domain) for domain in MAP_DOMAINS) for name in MAP_SERVERS):
+        raise ValueError("os servidores do mapa")
+
+
 TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy, "allergens": allergy_rules.check_table, google_limits.TABLE: google_limits.check_table,
                                  robot_walls.TABLE: robot_walls.check_table, suggested_names.TABLE: suggested_names.check_table, model_lifecycle.TABLE: model_lifecycle.check_table,
                                  STORES: store_list.check_table, flyer_sites.TABLE: flyer_sites.check_table, browser_agent.TABLE: browser_agent.check_table, ai_errors.TABLE: ai_errors.check_table,
-                                 ADDRESSES: lambda data: live_tables.check_addresses(data, DOMAINS)},
+                                 ADDRESSES: check_address_table},
                                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables"), os.path.join(settings.DATA, "tabelas"),
                                 log=lambda *a: settings.log(" ".join(map(str, a))),
                                 changed=lambda name: USE.get(name, lambda data: None)(TABLES.data(name)))

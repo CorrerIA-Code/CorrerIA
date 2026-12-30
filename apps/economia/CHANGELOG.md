@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.194.0
+
+- **Lojas perto de casa**: quando o mapa aberto não responde, outro servidor dele entra sozinho. Se nenhum responder, as lojas que você já tem ficam, e o EconomIA avisa.
+- **Combustíveis**: com o mapa fora do ar, aparecem os postos da última leitura, em vez dos da cidade toda.
+- **Privacidade**: o mapa recebe só a região da casa, arredondada para uns 100 metros. Antes recebia o ponto exato.
+
 ## 1.193.0
 
 - **Lojas**: os mercados procurados são os do mapa perto da sua casa, em qualquer região do Brasil. Antes, quase todos eram do Sul. As lojas que você já usa continuam.

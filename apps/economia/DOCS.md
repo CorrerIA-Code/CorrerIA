@@ -403,7 +403,7 @@ Loja falsa costuma ter site novo. O EconomIA vê desde quando existe o site de c
 
 A busca só chama a IA para o que faltar. A ordem:
 
-1. As lojas perto de casa, pelo OpenStreetMap e, com a chave, pelo Google. Uma vez por semana.
+1. As lojas perto de casa, pelo OpenStreetMap e, com a chave, pelo Google. Uma vez por semana. Quando o mapa não responde, o EconomIA avisa, e as lojas que você já tem ficam.
 2. O site das lojas que vieram sem ele, pelo Brave Search ou pela IA. Uma vez por mês.
 3. O preço no site da loja, na busca dela, nas páginas de produto ou na página de ofertas. Nenhuma loja vem pronta: o EconomIA testa o site das que o mapa mostra perto de casa e das que você cadastrou. A página que só mostra o preço num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado.
 4. A Amazon, o Google Shopping, o Mercado Livre, a Shopee e o AliExpress, com as chaves.
@@ -525,7 +525,7 @@ Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadast
 - Os preços vêm da pesquisa semanal da ANP, que visita uma amostra: nem todo posto aparece, e o preço pode ter mudado. O cartão diz de quando é, e avisa quando a ANP para de mandar preço novo.
 - O EconomIA busca quando você toca em **Ver preços dos postos** ou pergunta pelo CorrerIA. **Buscar o preço a cada**, em **Mais › Configurações › Opções › Combustíveis**, faz sozinho: Nunca (de início), 7, 15, 30 dias ou **Outro**, até 365. Ali você escolhe também quais combustíveis aparecem.
 - **Etanol vale até quantos % da gasolina**, no mesmo cartão, é o número do seu carro: divida os km com um litro de etanol pelos km com um de gasolina. Um carro que faz 7,4 km no etanol e 10 km na gasolina põe 74. Sem um número, vale 70%, que serve para a maioria dos carros. Esse número decide o «abasteça com etanol» dos **Gráficos**, do **Relatório**, do sensor da gasolina e da resposta da IA.
-- Um posto que o mapa não tem fica de fora. Sem o mapa, aparecem os da cidade toda, com o aviso.
+- Um posto que o mapa não tem fica de fora. Quando o mapa não responde, aparecem os postos da última leitura, com o aviso. Sem nenhuma leitura, aparecem os da cidade toda.
 - **Postos de combustível**, em **Configurações › Casa › Onde** (ligados de início): desligados, o Combustíveis some.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos

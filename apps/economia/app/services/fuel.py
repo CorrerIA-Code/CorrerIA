@@ -1,18 +1,16 @@
 """O preço da gasolina na cidade."""
 import http.client
-import json
 import math
 import os
 import re
 import threading
-import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from integrations import anp
 from data import config, files as data_files
 from flyers import aggregators
 from helpers import dates, text_economia as text
-from integrations import postal_code, web
+from integrations import overpass, postal_code
 from services import numbers, official_tables
 import settings
 from stores import map as map_mod, names, routine
@@ -124,6 +122,8 @@ def combustivel_estado(buscar=False, esperar=False, mapa=True):
             t.join()
             return combustivel_estado()
     linhas, erro, aviso = c.get("linhas") or [], COMB["erro"], ""
+    if raio and m is None and COMB["erro_mapa"] and (m := _last_map(raio, cidade)):
+        aviso = "O mapa dos postos não respondeu: aparecem os da última leitura."
     if raio and m is not None:
         linhas = postos_no_raio(linhas, m["postos"], raio)
         if c.get("linhas") and not linhas and not erro:
@@ -258,13 +258,8 @@ def postos_no_raio(linhas, postos, raio):
 
 def osm_postos(lat, lon, raio_m):
     """Os postos de combustível do OpenStreetMap no raio: [{nome, operador, rua, numero, cidade, km}]."""
-    q = f'[out:json][timeout:25];(nwr["amenity"="fuel"](around:{raio_m},{lat},{lon}););out center tags;'
-    req = urllib.request.Request(map_mod.OVERPASS, data=urllib.parse.urlencode({"data": q}).encode(), method="POST",
-                                 headers={"User-Agent": "EconomIA (add-on do Home Assistant)", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        d = json.loads(web._le(r, 8_000_000).decode("utf-8") or "{}")
     out = []
-    for e in d.get("elements") or []:
+    for e in overpass.ask(f'[out:json][timeout:25];(nwr["amenity"="fuel"]{overpass.around(lat, lon, raio_m)};);out center tags;'):
         t = e.get("tags") or {}
         la, lo = e.get("lat") or (e.get("center") or {}).get("lat"), e.get("lon") or (e.get("center") or {}).get("lon")
         if la is None or lo is None:
@@ -273,6 +268,12 @@ def osm_postos(lat, lon, raio_m):
                     "rua": text.texto(t.get("addr:street"), 80), "numero": text.texto(t.get("addr:housenumber"), 12),
                     "cidade": text.texto(t.get("addr:city"), 60), "km": names.km_entre(lat, lon, float(la), float(lo))})
     return out
+
+
+def _last_map(raio, cidade):
+    """Os postos da última leitura desta distância e desta cidade, de qualquer dia: valem enquanto o mapa não responde."""
+    m = data_files.ler_json(POSTOS_MAPA, {}) or {}
+    return m if isinstance(m, dict) and m.get("raio_km") == raio and m.get("cidade") == cidade and isinstance(m.get("postos"), list) else None
 
 
 def postos_mapa_ler(raio):
@@ -287,16 +288,16 @@ def postos_mapa_ler(raio):
 
 def postos_mapa_buscar(raio, cidade):
     """Lê o mapa agora (a casa do Home Assistant) e guarda; as `cidades` são as outras que os postos dizem. Sem o mapa, o
-    erro fica em COMB["erro_mapa"] e a tela mostra a cidade toda."""
+    erro fica em COMB["erro_mapa"] e vale a última leitura; sem nenhuma, a tela mostra a cidade toda."""
     try:
         lat, lon = map_mod.casa()
         postos = osm_postos(lat, lon, raio * 1000)
     except Exception as e:  # noqa: BLE001
         settings.log(f"Mapa dos postos: {e}")
         COMB["erro_mapa"] = "Não consegui abrir o mapa dos postos: aparecem os da cidade toda."
-        return None
+        return _last_map(raio, cidade)
     COMB["erro_mapa"] = ""
     cidades = sorted({p["cidade"] for p in postos if p.get("cidade") and text.norm(p["cidade"]) != text.norm(cidade)}, key=text.norm)
-    m = {"em": dates.agora(), "raio_km": raio, "postos": postos, "cidades": cidades}
+    m = {"em": dates.agora(), "raio_km": raio, "cidade": cidade, "postos": postos, "cidades": cidades}
     data_files.gravar_json(POSTOS_MAPA, m)
     return m

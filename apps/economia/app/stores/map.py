@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 from data import files as data_files
 from helpers import dates, text_economia as text
-from integrations import google_quota, home_assistant, keys, web
+from integrations import google_quota, home_assistant, keys, overpass, web
 import settings
 from stores import direct as stores_direct, names
 
@@ -15,7 +15,6 @@ from stores import direct as stores_direct, names
 # que aparecem na busca e estima a distância. O mapa diz quais existem no raio, com endereço e distância de verdade (para rede, a filial
 # mais perto), e a IA só procura os preços.
 LOJAS_MAPA = os.path.join(settings.DATA, "lojas_mapa.json")
-OVERPASS = os.environ.get("OFERTAS_OVERPASS", "https://overpass-api.de/api/interpreter")
 GOOGLE_PLACES = os.environ.get("OFERTAS_GOOGLE_PLACES", "https://places.googleapis.com/v1/places:searchNearby")
 GOOGLE_TEXTO = os.environ.get("OFERTAS_GOOGLE_TEXTO", "https://places.googleapis.com/v1/places:searchText")
 CASA_TESTE = os.environ.get("OFERTAS_CASA")  # só para testes: "lat,lon" no lugar da zona Casa do HA
@@ -39,14 +38,10 @@ def google_chave():
 
 def osm_lojas(lat, lon, raio_m, cats, tipos=None):
     """As lojas do OpenStreetMap no raio; tipos: os filtros do Overpass no lugar dos de OSM_TIPOS (os mercados da região)."""
-    partes = "".join(f"{t}(around:{raio_m},{lat},{lon});" for t in (tipos or [t for c in cats for t in names.OSM_TIPOS.get(c, [])]))
-    q = f"[out:json][timeout:25];({partes});out center tags;"
-    req = urllib.request.Request(OVERPASS, data=urllib.parse.urlencode({"data": q}).encode(), method="POST",
-                                 headers={"User-Agent": "EconomIA (add-on do Home Assistant)", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        d = json.loads(web._le(r, 8_000_000).decode("utf-8") or "{}")
+    circle = overpass.around(lat, lon, raio_m)
+    partes = "".join(f"{t}{circle};" for t in (tipos or [t for c in cats for t in names.OSM_TIPOS.get(c, [])]))
     out = []
-    for e in d.get("elements") or []:
+    for e in overpass.ask(f"[out:json][timeout:25];({partes});out center tags;"):
         t = e.get("tags") or {}
         nome = text.texto(t.get("name") or t.get("brand"), 60)
         la, lo = e.get("lat") or (e.get("center") or {}).get("lat"), e.get("lon") or (e.get("center") or {}).get("lon")
@@ -54,12 +49,13 @@ def osm_lojas(lat, lon, raio_m, cats, tipos=None):
             continue
         cat = ("farmacias" if t.get("amenity") == "pharmacy" or t.get("shop") == "chemist"
                else "petshops" if t.get("shop") in ("pet", "agrarian") else "mercados")
-        if not names.da_categoria(cat, nome):
+        km = names.km_entre(lat, lon, float(la), float(lo))
+        if km * 1000 > raio_m or not names.da_categoria(cat, nome):
             continue
         rua = ", ".join(x for x in [t.get("addr:street"), t.get("addr:housenumber")] if x)
         bairro = t.get("addr:suburb") or t.get("addr:neighbourhood")
         out.append({"nome": nome, "categoria": cat, "endereco": ", ".join(x for x in [rua, bairro] if x) or None,
-                    "distancia_km": names.km_entre(lat, lon, float(la), float(lo)), "fonte": "OpenStreetMap",
+                    "distancia_km": km, "fonte": "OpenStreetMap",
                     "lat": round(float(la), 6), "lon": round(float(lo), 6),
                     "site": next((u for u in (t.get("website"), t.get("contact:website"), t.get("brand:website")) if names.site_loja(u)), None),
                     "social": next((u for u in (t.get("website"), t.get("contact:website"), t.get("contact:instagram")) if names.social_loja(u)), None)})
@@ -207,6 +203,24 @@ def google_site(nome, lat, lon, chave):
     return {}
 
 
+def answered(path, since):
+    """Quem respondeu na última leitura guardada em path, se ela é de since para cá; [] quando o mapa ficou mudo e valem as lojas de antes."""
+    memo = data_files.ler_json(path, {}) or {}
+    return (memo.get("fontes") or ["OpenStreetMap"]) if memo.get("em", "") >= since else []
+
+
+def silent_notice(cfg, cats, stores):
+    """[o aviso da busca] quando faz mais de uma semana que o mapa não responde: as lojas perto de casa são as de antes, ou faltam."""
+    week = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(timespec="seconds")
+    if not any(c in names.OSM_TIPOS for c in cats) or answered(LOJAS_MAPA, week):
+        return []
+    try:
+        casa(cfg)
+    except Exception:  # noqa: BLE001
+        return []  # sem saber onde é a casa, ninguém perguntou ao mapa
+    return ["O mapa não respondeu. As lojas perto de casa continuam as de antes." if any(stores.values()) else "O mapa não respondeu: faltam as lojas perto de casa. Busque de novo mais tarde."]
+
+
 def lojas_do_mapa(cfg, cats, forcar=False):
     """{categoria: [lojas]} do raio, da mais perto para a mais longe, uma por rede (a filial mais perto). Guardado por 7 dias."""
     cats = [c for c in cats if c in names.OSM_TIPOS]
@@ -233,6 +247,8 @@ def lojas_do_mapa(cfg, cats, forcar=False):
         fontes.append("OpenStreetMap")
     except Exception as e:  # noqa: BLE001
         settings.log(f"mapa: OpenStreetMap sem resposta ({e})")
+        if memo.get("chave") == chave:  # as que só ele tem continuam como estavam
+            todas += [l for rows in (memo.get("lojas") or {}).values() for l in rows if l.get("fonte") == "OpenStreetMap"]
     if g:
         try:
             todas += google_lojas(lat, lon, raio_m, cats, g)

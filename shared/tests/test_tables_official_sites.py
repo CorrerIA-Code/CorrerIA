@@ -80,12 +80,13 @@ class SitesTest(Base):
         self.assertEqual((added, doubts, failed), (["novobanco.com.br (do Banco Exemplo)", "app.bancodigital.com.br (do Banco Exemplo)"], [], {}))
 
     def test_one_source_is_only_a_doubt(self):
+        # naoexiste.com.br: ninguém é dono, e qualquer um pode registrar; não entra e não vira issue
         self.claims["Q1"] += [claim("https://bancofalso.com.br"), claim("https://semdono.com.br"), claim("https://naoexiste.com.br"), claim("https://bancoexemplo.com")]
         self.claims["Q2"].append(claim("https://lojaazul.net"))
         self.owners |= {"bancofalso.com.br": "44.555.666/0001-77", "semdono.com.br": "529.982.247-25"}
         table, added, doubts, _ = self.update()
         self.assertEqual((table, added), (None, []))
-        self.assertEqual(sorted(d["mark"].split()[-1] for d in doubts), ["bancoexemplo.com", "bancofalso.com.br", "lojaazul.net", "naoexiste.com.br", "semdono.com.br"])
+        self.assertEqual(sorted(d["mark"].split()[-1] for d in doubts), ["bancoexemplo.com", "bancofalso.com.br", "lojaazul.net", "semdono.com.br"])
         self.assertNotIn("529", json.dumps(doubts), "de quem é o domínio não vai para a issue")
 
     def test_what_is_left_out(self):

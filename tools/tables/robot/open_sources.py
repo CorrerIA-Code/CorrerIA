@@ -5,6 +5,7 @@ E o Home Assistant: os nomes das ações, dos pedidos e das partes da tela que o
 meses: dá tempo."""
 import json
 import re
+import urllib.parse
 
 import fetch
 
@@ -42,6 +43,7 @@ def fuel_files(data):
         raise LookupError("não há mais um arquivo CSV embaixo de «Quatro últimas semanas»")
 
 
+MAP_SAMPLE = "?data=" + urllib.parse.quote('[out:json][timeout:25];node(around:500,-23.550,-46.633)["amenity"="pharmacy"];out tags 1;')
 MCP_BRASIL = "o extra MCP Brasil (`outbound.py`)"
 # (o nome, quem lê, o endereço na tabela ou inteiro, o resto do pedido, o que tem de vir). None: pede a chave da pessoa, e a recusa sem ela prova que o pedido ainda existe
 OPEN = (
@@ -63,6 +65,8 @@ OPEN = (
     ("Foto do dia da NASA", "o CorrerIA (`nasa_photo.py`)", "nasa_photo", "?page=1&per_page=1", fields("0.date", "0.title")),
     ("Previsão da Open-Meteo", "o site do CorrerIA (`weather.js`)", "open_meteo", "/v1/forecast?latitude=-23.55&longitude=-46.63&daily=temperature_2m_max&timezone=auto", fields("daily.time", "daily.temperature_2m_max")),
     ("Registro dos sites, da IANA", "o CorrerIA e o EconomIA (`site_registry.py`)", "rdap_list", "", fields("services.0.0", "services.0.1")),
+    ("Mapa das lojas", "o EconomIA (`overpass.py`)", "overpass", MAP_SAMPLE, fields("elements.0.tags")),
+    ("Mapa das lojas, o segundo servidor", "o EconomIA (`overpass.py`)", "overpass_spare", MAP_SAMPLE, fields("elements.0.tags")),
     # o que o MCP Brasil lê: a lista fechada do outbound.py, um pedido por endereço. O do Diário Oficial fica fora: às vezes ele pede para provar que não é um robô
     ("Séries do Banco Central", MCP_BRASIL, "https://api.bcb.gov.br", "/dados/serie/bcdata.sgs.11/dados/ultimos/1?formato=json", fields("0.data", "0.valor")),
     ("Moedas do Banco Central", MCP_BRASIL, "https://olinda.bcb.gov.br", "/olinda/servico/PTAX/versao/v1/odata/Moedas?$top=1&$format=json", fields("value.0.simbolo")),

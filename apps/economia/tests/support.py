@@ -321,7 +321,7 @@ assistant.files assistant.list_tools assistant.option_tools assistant.price_tool
 assistant.store_tools data.backup data.config data.documents data.export data.files data.journal data.versions flyers.aggregators flyers.flyer_sites
 flyers.instagram flyers.store_site flyers.weekly helpers.dates helpers.money helpers.text_economia integrations.aliexpress integrations.correria_economia
 integrations.cronologia integrations.google_routes integrations.tomtom integrations.home_assistant integrations.inventory integrations.keys
-integrations.mercado_livre integrations.postal_code integrations.purchases integrations.quotas
+integrations.mercado_livre integrations.overpass integrations.postal_code integrations.purchases integrations.quotas
 integrations.sensors integrations.serpapi integrations.shopee integrations.store_rating integrations.web matching.barcodes matching.item_name matching.loose
 matching.match matching.sections matching.size matching.suggestions matching.vocabulary search.brands search.compare search.direct
 search.focused search.merge search.queue search.results search.run search.silent_stores search.without_ai services.allergy services.at_home

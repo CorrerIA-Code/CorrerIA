@@ -33,6 +33,12 @@ class Check(Cenario):
             first(icms=17), first(icms="17%"), first(icms="35.5"), first(icms="40"), first(icms="-1"), first(icms="17.0"), first(icms="nan"), first(icms="1e1"), first(icms=None),
             lambda d: d["geral"].append(dict(d["geral"][0])), lambda d: d["geral"].append("AC"), lambda d: d["geral"].extend(rates(S.STATES) * 20), lambda d: d["generico"][0].update(icms="x")])
 
+    def test_the_servers_of_the_map(self):
+        good = bundled("service-addresses")["data"]
+        self.refuses(self.S.official_tables.check_address_table, good, [lambda d: d.pop("overpass_spare"), lambda d: d.pop("anp_prices"), lambda d: d.update(overpass="https://mapa.exemplo.org/api/interpreter"),
+                                                                       lambda d: d.update(overpass="http://overpass.private.coffee/api/interpreter"), lambda d: d.update(overpass="https://private.coffee.exemplo.org/api")])
+        self.S.official_tables.check_address_table({**good, "overpass": good["overpass_spare"], "overpass_spare": good["overpass"]})  # a ordem pode mudar na tabela
+
     def test_a_lista_da_farmacia_popular(self):
         S = self.S
 

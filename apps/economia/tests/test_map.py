@@ -2,6 +2,8 @@
 e por lugar, a filial mais perto, o site pelo Google, cache de 7 dias, a casa do HA, aplica_mapa no resultado,
 o Encontrar lojas (atualizar_lojas_mapa), lojas sem localização (localiza_sem_local), a cidade do CEP e Testar o Google."""
 import json
+import unittest.mock as mock
+from datetime import datetime, timedelta, timezone
 
 from support import Cenario, categoria
 
@@ -98,9 +100,9 @@ class Mapa(BaseMapa):
         self.assertEqual(m["mercados"][0]["site"], "https://mercadinhoesquina.com.br", "site achado pelo Google, loja por loja")
         q = lj.pedidos_de("/overpass")[-1]
         dados = json.loads(json.dumps(__import__("urllib.parse").parse.parse_qs(q[3])))["data"][0]
-        self.assertIn('nwr["amenity"="pharmacy"](around:2000,-23.5,-46.65);', dados)
+        self.assertIn('nwr["amenity"="pharmacy"](around:2100,-23.500,-46.650);', dados)
         self.assertIn("supermarket|convenience|wholesale", dados)
-        self.assertEqual(q[2]["User-Agent"], "EconomIA (add-on do Home Assistant)")
+        self.assertEqual(q[2]["User-Agent"], "EconomIA (+https://github.com/CorrerIA-Code/CorrerIA)", "os servidores pedem o nome do aplicativo e a página dele, sem nada da casa")
         nb = lj.pedidos_de("/google/nearby")[0]
         self.assertIn("places.websiteUri", nb[2]["X-Goog-Fieldmask"])
         self.assertEqual(json.loads(nb[3])["rankPreference"], "DISTANCE")
@@ -222,10 +224,90 @@ class EncontrarLojas(BaseMapa):
         S = self.S
         self.config(categorias=["farmacias"])
         self.lojas.rotas["/overpass"] = lambda p: {"elements": []}
-        self.assertIn("não achou lojas nessa distância", S.atualizar_lojas_mapa({})["msg"])
+        self.assertEqual(S.atualizar_lojas_mapa({})["msg"], "O mapa não tem lojas nessa distância. Aumente a distância e tente de novo.")
         S.CASA_TESTE = None
         self.ha.estados.pop("zone.home")
         self.assertEqual(S.atualizar_lojas_mapa({})["msg"], "Não achei a localização da Casa no Home Assistant. Confira em Configurações › Sistema › Geral.")
+
+
+class SilentMap(BaseMapa):
+    """Os dois servidores do mapa: o segundo entra sozinho, e com os dois mudos valem as lojas de antes, com o aviso."""
+
+    def setUp(self):
+        super().setUp()
+        self.first, self.spare = self.lojas.base + "/primeiro", self.lojas.base + "/reserva"
+        self.lojas.rotas.update({"/primeiro": self.overpass, "/reserva": self.overpass})
+        self.S.overpass.TEST_SERVERS, self.S.overpass.REST = (self.first, self.spare), 0
+
+    def asked(self):
+        return [len(self.lojas.pedidos_de(x)) for x in ("/primeiro", "/reserva")]
+
+    def ask(self):
+        return len(self.S.overpass.ask('nwr["amenity"="pharmacy"]'))
+
+    def age(self, path, days):
+        self.S.gravar_json(path, {**self.S.ler_json(path), "em": (datetime.now(timezone.utc) - timedelta(days=days)).isoformat(timespec="seconds")})
+
+    def test_the_second_one_answers_for_the_first(self):
+        found = self.ask()
+        self.assertEqual((found > 0, self.asked()), (True, [1, 0]), "o primeiro respondeu: um pedido só")
+        for n, bad in enumerate(((429, "muitos pedidos", "text/plain"), (504, "<html>", "text/html"), {"elements": [], "remark": "runtime error: Query timed out"}, {"outra": 1}, {"elements": []}), 1):
+            with self.subTest(bad=bad):
+                self.lojas.rotas["/primeiro"] = lambda p, bad=bad: bad
+                self.assertEqual((self.ask(), self.asked()), (found, [1 + n, n]))
+        self.assertFalse(any("nwr" in str(x) or "-23" in str(x) for x in self.log), "o pedido e o lugar da casa não vão para o Registro")
+
+    def test_the_one_that_just_failed_goes_last(self):
+        self.S.overpass.REST = 600
+        self.lojas.rotas["/primeiro"] = lambda p: (429, "", "text/plain")
+        self.ask()
+        self.ask()
+        self.assertEqual(self.asked(), [1, 2], "quem recusou não é incomodado de novo")
+
+    def test_nothing_there_is_not_silence(self):
+        self.lojas.rotas["/primeiro"] = lambda p: {"elements": []}
+        for spare in (lambda p: {"elements": []}, lambda p: (504, "", "text/html")):
+            self.lojas.rotas["/reserva"] = spare
+            self.assertEqual(self.ask(), 0)
+        self.lojas.rotas["/primeiro"] = self.lojas.rotas["/reserva"]
+        with self.assertRaises(self.S.overpass.SilentMap):
+            self.ask()
+
+    def test_the_addresses_come_from_the_table(self):
+        S = self.S
+        S.overpass.TEST_SERVERS = ()
+        with mock.patch.object(S.official_tables, "address", {"overpass": self.first, "overpass_spare": self.spare}.__getitem__):
+            self.assertGreater(self.ask(), 0)
+
+    def test_with_both_silent_the_stores_stay_and_the_screen_says(self):
+        S = self.S
+        cfg = self.config(raio_km=2, categorias=["farmacias", "mercados"], usar_ia=False)
+        cats = ["farmacias", "mercados"]
+        self.assertEqual(S.silent_notice(cfg, ["online"], {}), [], "sem loja de perto, ninguém pergunta ao mapa")
+        self.assertEqual(S.silent_notice(cfg, cats, {}), ["O mapa não respondeu: faltam as lojas perto de casa. Busque de novo mais tarde."])
+        before = S.lojas_do_mapa(cfg, cats)
+        self.assertEqual(S.silent_notice(cfg, cats, before), [], "respondeu há pouco")
+        self.lojas.rotas["/primeiro"] = self.lojas.rotas["/reserva"] = lambda p: (504, "", "text/html")
+        self.age(S.LOJAS_MAPA, 8)
+        self.assertEqual(S.lojas_do_mapa(cfg, cats), before)
+        self.assertEqual(S.silent_notice(cfg, cats, before), ["O mapa não respondeu. As lojas perto de casa continuam as de antes."])
+        self.assertEqual(S.atualizar_lojas_mapa({}), {"ok": False, "msg": "O mapa não respondeu agora. As lojas que você já tem continuam. Tente de novo em alguns minutos."})
+        S.gravar_json(S.LOJAS_MAPA, {})
+        self.assertEqual(S.atualizar_lojas_mapa({})["msg"], "O mapa não respondeu agora. Tente de novo em alguns minutos.")
+        S.CASA_TESTE = None
+        self.ha.estados.pop("zone.home")
+        self.assertEqual(S.silent_notice(cfg, cats, {}), [], "sem saber onde é a casa, o que falta é outra coisa")
+
+    def test_with_google_the_stores_only_the_open_map_has_stay(self):
+        S = self.S
+        self.com_google()
+        cfg = self.config(raio_km=2, categorias=["farmacias", "mercados"], usar_ia=False)
+        S.lojas_do_mapa(cfg, ["farmacias", "mercados"])
+        self.lojas.rotas["/primeiro"] = self.lojas.rotas["/reserva"] = lambda p: (504, "", "text/html")
+        with mock.patch.object(S.price_test, "sonda_lojas"):
+            r = S.atualizar_lojas_mapa({})
+        self.assertEqual(r["msg"], "Achei 3 mercados e 2 farmácias até 2 km (Google). O OpenStreetMap não respondeu: as lojas que só ele mostra continuam como estavam.")
+        self.assertIn("Farmácia Bem Estar", [l["nome"] for l in S.ler_json(S.LOJAS_MAPA)["lojas"]["farmacias"]], "só o OpenStreetMap a tem")
 
 
 class SemLocalizacao(BaseMapa):

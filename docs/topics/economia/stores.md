@@ -57,7 +57,7 @@ Loja falsa costuma ter site novo. O EconomIA vê desde quando existe o site de c
 
 A busca só chama a IA para o que faltar. A ordem:
 
-1. As lojas perto de casa, pelo OpenStreetMap e, com a chave, pelo Google. Uma vez por semana.
+1. As lojas perto de casa, pelo OpenStreetMap e, com a chave, pelo Google. Uma vez por semana. Quando o mapa não responde, o EconomIA avisa, e as lojas que você já tem ficam.
 2. O site das lojas que vieram sem ele, pelo Brave Search ou pela IA. Uma vez por mês.
 3. O preço no site da loja, na busca dela, nas páginas de produto ou na página de ofertas. Nenhuma loja vem pronta: o EconomIA testa o site das que o mapa mostra perto de casa e das que você cadastrou. A página que só mostra o preço num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado.
 4. A Amazon, o Google Shopping, o Mercado Livre, a Shopee e o AliExpress, com as chaves.

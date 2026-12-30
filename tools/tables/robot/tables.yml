@@ -26,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.ref_name }} # a que esperou outra rodada acabar começa do que ela deixou, não do dia em que foi pedida
           persist-credentials: false
       # À mão, tudo
       - name: Choose what to read
@@ -57,7 +58,7 @@ jobs:
           for try in 1 2 3; do
             git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
             git fetch -q origin "$GITHUB_REF_NAME"
-            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" rebase -q FETCH_HEAD
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" rebase -q -X theirs FETCH_HEAD || git rebase --abort
           done
           exit 1
       - name: Close the issue of a robot that works again

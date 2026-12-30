@@ -67,6 +67,10 @@ NASA, a previsão e o registro dos sites. Na quarta, o `robot/open_sources.py` f
 forma ou some abre uma issue, com quem lê e o começo da resposta. Módulo novo que lê uma fonte sem tabela: ponha uma linha na lista `OPEN`. **Os serviços do MCP Brasil**
 estão na mesma lista: o endereço novo de um deles entra no `extras/mcp-brasil/outbound.py`, e só uma imagem nova leva a mudança às casas.
 
+**O mapa das lojas** do EconomIA (`overpass` e `overpass_spare`, na `service-addresses.json`) são dois servidores de voluntários do OpenStreetMap. Na quarta, o robô faz um pedido pequeno a
+cada um e vigia três páginas: a lista dos servidores na wiki do OpenStreetMap e as condições dos dois. Um servidor novo na lista ou uma condição diferente abre uma issue. Só serve quem aceita um
+aplicativo, sem chave: o `overpass-api.de` pede para um aplicativo não usar. O módulo só aceita os domínios do `MAP_DOMAINS`, no `official_tables.py`.
+
 **Os nomes do Home Assistant** que os módulos usam (as ações, os pedidos, os endereços e as partes da tela em volta do módulo) são conferidos na versão que ainda vai sair, o ramo `dev`: um que some ali some nas casas em um ou dois
 meses. A lista é a `HOME_ASSISTANT`, no mesmo arquivo. **A versão da API do Claude, as ferramentas de busca dele, o plano grátis da brapi e as novidades da Pluggy** ficam na vigia
 (`robot/watch.py`), sem tabela: a issue diz qual programa precisa aprender a novidade.

@@ -19,7 +19,7 @@ HOSTS = {"www.gov.br", "versionhistory.googleapis.com", "api.bcb.gov.br", "brasi
          "fipe.parallelum.com.br", "viacep.com.br", "science.nasa.gov", "api.open-meteo.com", "data.iana.org", "brapi.dev", "docs.pluggy.ai",
          "docs.tavily.com", "serpapi.com", "claude.com", "alerts.home-assistant.io", "api.github.com", "modelcontextprotocol.io",
          "olinda.bcb.gov.br", "apidadosabertos.saude.gov.br", "info.dengue.mat.br", "encontracep.com.br", "tabuamare.api.br", "agenciabrasil.ebc.com.br", "www.camara.leg.br",
-         "www12.senado.leg.br", "dataserver-coids.inpe.br"}
+         "www12.senado.leg.br", "dataserver-coids.inpe.br", "wiki.openstreetmap.org", "ovp.dresel.systems", "overpass.private.coffee"}
 SCHEMES = {"https"}
 AGENT = "CorrerIA-tables/1.0 (+https://github.com/CorrerIA-Code)"
 PAGE_BYTES, FILE_BYTES, TEXT_BYTES = 4 * 1024 * 1024, 60 * 1024 * 1024, 8 * 1024 * 1024

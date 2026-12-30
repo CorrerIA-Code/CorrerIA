@@ -50,7 +50,7 @@ class Quota(Cenario):
                 ask()
         self.assertEqual(self.lojas.pedidos_de("/google/nearby") + self.lojas.pedidos_de("/google/texto"), [], "nada foi pedido")
         self.assertEqual(next(x["parou"] for x in self.Q.for_screen() if x["id"] == "lojas"), self.Q.stopped("lojas"))
-        self.lojas.rotas["/overpass"] = lambda p: {"elements": [{"lat": -23.501, "lon": -46.601, "tags": {"name": "Farmácia Lua", "amenity": "pharmacy"}}]}
+        self.lojas.rotas["/overpass"] = lambda p: {"elements": [{"lat": -23.501, "lon": -46.651, "tags": {"name": "Farmácia Lua", "amenity": "pharmacy"}}]}
         cfg = self.config(categorias=["farmacias"])
         self.assertEqual([x["nome"] for x in S.lojas_do_mapa(cfg, ["farmacias"], forcar=True)["farmacias"]], ["Farmácia Lua"])
 

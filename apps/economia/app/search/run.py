@@ -47,6 +47,7 @@ def buscar():
         except Exception as e:  # noqa: BLE001
             mapa = {}
             settings.log(f"mapa: {e}")
+        map_notice = map_mod.silent_notice(cfg, cats, mapa)
         state.BUSCA.update({"etapa": "sites das lojas", "total": 0})
         scripts, rel_s, ja = without_ai.busca_scripts(cfg, cats, ler_folhetos=ia)
         relatorio.update(rel_s)
@@ -55,10 +56,10 @@ def buscar():
                 raise settings.ErroBusca("As lojas não responderam. Os preços de antes continuam." if tinha else queue.NAO_RESPONDERAM)
             merge.mesclar_resultado(scripts, cfg, relatorio, mapa, completa=True)
             state.BUSCA["chamadas_ia"] = 0
-            state.BUSCA["avisos"] = silent_stores._aviso_mudas(tinha)
+            state.BUSCA["avisos"] = silent_stores._aviso_mudas(tinha) + map_notice
             if not scripts:
-                state.BUSCA["avisos"] = ["Com a IA desligada, nenhum site trouxe preço agora" + ("; as lojas foram atualizadas pelo mapa." if mapa else ".")]
-            settings.log("busca sem IA: " + (", ".join(rel_s) or "nenhum site trouxe preço") + (", mapa atualizado" if mapa else ""))
+                state.BUSCA["avisos"] = ["Com a IA desligada, nenhum site trouxe preço agora" + ("; as lojas foram atualizadas pelo mapa." if mapa and not map_notice else "."), *map_notice]
+            settings.log("busca sem IA: " + (", ".join(rel_s) or "nenhum site trouxe preço") + (", mapa atualizado" if mapa and not map_notice else ""))
             certa = True
             return
         cfg_ia = dict(cfg, _ja_tenho=ja, _mapa=mapa)
@@ -225,7 +226,7 @@ def buscar():
                 "categorias": novas,
                 "relatorio": relatorio,
             })
-        state.BUSCA["avisos"] = (["Algumas buscas falharam e mantive o resultado anterior: " + " | ".join(falhas)] if falhas else []) + silent_stores._aviso_mudas(tinha)
+        state.BUSCA["avisos"] = (["Algumas buscas falharam e mantive o resultado anterior: " + " | ".join(falhas)] if falhas else []) + silent_stores._aviso_mudas(tinha) + map_notice
         settings.log(f"busca concluída com {usage._uso_local.chamadas} chamada(s) de IA" + (f"; sem preço: {', '.join(relatorio['sem_preco'])}" if relatorio["sem_preco"] else ""))
         certa = True
     except settings.ErroBusca as e:

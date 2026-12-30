@@ -103,6 +103,8 @@ def _check_brand(brand, suggested, owner):
         if site.endswith(".br") and site == registered(site) and (now := owner(site)) not in (*brand["cnpj"], ""):
             doubts.append(_doubt(f"owner {now}", site, brand, "A tabela diz que é oficial, mas " + ("o registro.br não conhece mais esse domínio." if now is None else "no registro.br o dono é outro CNPJ.")))
     for site, who in suggested.items():
+        if site.endswith(".br") and owner(site) is None:
+            continue  # o domínio não existe mais, e qualquer um pode registrar: nunca entra, e não há o que conferir
         if site.endswith(".br") and owner(site) in brand["cnpj"]:
             new.append(site)
         else:

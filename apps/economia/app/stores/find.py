@@ -97,14 +97,18 @@ def atualizar_lojas_mapa(dado):
         map_mod.casa(cfg)
     except Exception:  # noqa: BLE001
         return {"ok": False, "msg": "Não achei a localização da Casa no Home Assistant. Confira em Configurações › Sistema › Geral."}
+    start = dates.agora()
     mapa = map_mod.lojas_do_mapa(cfg, cats, forcar=True)
+    fontes = map_mod.answered(map_mod.LOJAS_MAPA, start)
+    if not fontes:
+        return {"ok": False, "msg": "O mapa não respondeu agora. " + ("As lojas que você já tem continuam. " if any(mapa.values()) else "") + "Tente de novo em alguns minutos."}
     regiao = []
     try:
         regiao = region.mercados_da_regiao(cfg, forcar=True)
     except Exception as e:  # noqa: BLE001
         settings.log(f"mercados da região: {e}")
     if not any(mapa.values()):
-        return {"ok": False, "msg": "O mapa não respondeu agora ou não achou lojas nessa distância. Tente de novo em alguns minutos ou aumente a distância."}
+        return {"ok": False, "msg": "O mapa não tem lojas nessa distância. Aumente a distância e tente de novo."}
     merge.mesclar_resultado([], cfg, mapa=mapa, novas_lojas=True)
     try:
         localiza_sem_local(cfg)
@@ -114,11 +118,14 @@ def atualizar_lojas_mapa(dado):
         threading.Thread(target=price_test.sonda_lojas, args=(cfg,), daemon=True).start()
     partes = [f"{len(v)} {settings.CATEGORIAS[c]['nome'].lower()}" for c, v in mapa.items() if v]
     txt = partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " e " + partes[-1]
-    fontes = (data_files.ler_json(map_mod.LOJAS_MAPA, {}) or {}).get("fontes") or []
     msg = f"Achei {txt} até {names._km_txt(cfg.get('raio_km') or 2)} km ({' e '.join(fontes)})."
+    if "OpenStreetMap" not in fontes:
+        msg += " O OpenStreetMap não respondeu: as lojas que só ele mostra continuam como estavam."
     if map_mod.google_chave() and google_quota.stopped("lojas"):
         msg += " " + google_quota.stopped("lojas")
-    if region.regiao_ligada(cfg):  # E os mercados da região que entregam, até a distância de entrega
+    if region.regiao_ligada(cfg) and not map_mod.answered(region.REGIAO_FILE, start):
+        msg += " O mapa não respondeu sobre os mercados que entregam: continuam os de antes."
+    elif region.regiao_ligada(cfg):  # E os mercados da região que entregam, até a distância de entrega
         sim = sum(1 for l in regiao if (l.get("entrega") or {}).get("atende"))
         msg += (f" Mercados que entregam, até {names._km_txt(region.entrega_km(cfg))} km: {len(regiao)}" + (f", {sim} confirmado{'s' if sim != 1 else ''} pelo site" if sim else "")
                 + " (veja em Online)." if regiao else f" Nenhum mercado com site até {names._km_txt(region.entrega_km(cfg))} km.")
@@ -140,7 +147,10 @@ def atualizar_regiao(dado):
         map_mod.casa(cfg)
     except Exception:  # noqa: BLE001
         return {"ok": False, "msg": "Não achei a localização da Casa no Home Assistant. Confira em Configurações › Sistema › Geral."}
+    start = dates.agora()
     lojas = region.mercados_da_regiao(cfg, forcar=True)
+    if not map_mod.answered(region.REGIAO_FILE, start):
+        return {"ok": False, "msg": "O mapa não respondeu agora. " + ("Os mercados de antes continuam. " if lojas else "") + "Tente de novo em alguns minutos."}
     merge.mesclar_resultado([], cfg)
     km = names._km_txt(region.entrega_km(cfg))
     if not lojas:

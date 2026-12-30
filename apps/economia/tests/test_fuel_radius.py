@@ -144,7 +144,7 @@ class Servidor(Base):
         self.assertEqual(self.postos(e), [("Comercio De Combustiveis Carla", 4.0), ("Posto Da Ana Ltda", 0.5), ("Auto Posto Beto Ltda", 3.0)],
                          "o mais barato primeiro; a vizinha entra, o de 22 km e o que o mapa não tem, não")
         self.assertEqual((e["raio_km"], e["aviso"], e["erro"]), (5, "", ""))
-        self.assertIn("around:5000,-10.0,-50.0", self.f.consultas[0])
+        self.assertIn("around:5100,-10.000,-50.000", self.f.consultas[0])
         m = S.ler_json(S.POSTOS_MAPA)
         self.assertEqual((m["raio_km"], m["cidades"], len(m["postos"])), (5, ["Vizinhópolis"], 4), "o elemento sem lugar fica de fora")
         self.assertEqual(S.ler_json(S.COMBUSTIVEL)["outras"], ["Vizinhópolis"])
@@ -157,7 +157,7 @@ class Servidor(Base):
         self.assertEqual(self.postos(e), [("Posto Da Ana Ltda", 0.5)])
         self.assertEqual(self.postos(e, "etanol"), [("Posto Da Ana Ltda", 0.5)])
         self.assertEqual(len(self.f.consultas), 2)
-        self.assertIn("around:2000,", self.f.consultas[1])
+        self.assertIn("around:2100,", self.f.consultas[1])
         # Os Postos de combustível desligados no Onde: nada
         self.cfg(2, postos=False)
         e = S.combustivel_estado(buscar=True)
@@ -187,6 +187,21 @@ class Servidor(Base):
         self.assertIsNone(S.postos_mapa_ler(5))
         S.gravar_json(S.POSTOS_MAPA, ["x"])
         self.assertIsNone(S.postos_mapa_ler(5))
+
+    def test_a_silent_map_keeps_the_last_reading_of_this_city(self):
+        S = self.S
+        self.cfg(5)
+        S.combustivel_estado(buscar=True, esperar=True)
+        m = S.ler_json(S.POSTOS_MAPA)
+        old = {**m, "em": (datetime.now(timezone.utc) - timedelta(days=S.COMB_MAPA_DIAS + 1)).isoformat(timespec="seconds")}
+        S.gravar_json(S.POSTOS_MAPA, old)
+        self.f.osm_status = 504
+        e = S.combustivel_estado(buscar=True, esperar=True)
+        self.assertEqual((e["raio_km"], e["aviso"], len(self.postos(e))), (5, "O mapa dos postos não respondeu: aparecem os da última leitura.", 3))
+        self.assertEqual(S.ler_json(S.POSTOS_MAPA), old, "o dia da leitura continua o dela: no próximo Atualizar, tenta de novo")
+        for other in ({**old, "cidade": "Vizinhópolis"}, {k: v for k, v in old.items() if k != "cidade"}, {**old, "raio_km": 9}):
+            S.gravar_json(S.POSTOS_MAPA, other)
+            self.assertEqual(S.combustivel_estado()["raio_km"], 0, "de outra cidade, de outra distância ou sem dizer de onde é: a cidade toda")
 
     def test_nenhum_posto_no_raio_e_a_cidade_vizinha_nova(self):
         S = self.S

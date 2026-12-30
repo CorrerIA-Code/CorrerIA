@@ -25,13 +25,15 @@ def open_page(url, visitor):
         code, _, body = visitor.request(f"{root}/robots.txt", links.ROBOTS_BYTES)
         if code == 200 and AI_REFUSED.search(body.decode("utf-8", "replace")):
             raise Closed(f"o robots.txt de {parts.netloc} diz que o conteúdo não pode ir para uma IA (ai-input=no)")
+        if 200 < code < 300 or code >= 500 or code == 429:  # às vezes ele só recusa o computador do GitHub: numa casa, abre
+            raise OSError(f"o robots.txt respondeu {code}")
         if not visitor.may_open(url):
             raise Closed(f"o robots.txt de {parts.netloc} não deixa um programa abrir {parts.path}")
         code, moved, body = visitor.request(url, PAGE_BYTES)
         if moved:
             url = urllib.parse.urljoin(url, moved)
             continue
-        if code >= 500 or code == 429:
+        if 200 < code < 300 or code >= 500 or code == 429:
             raise OSError(f"respondeu {code}")
         if code != 200 or len(body) < 2048:
             raise Closed(f"{url} respondeu {code}, com {len(body)} letras" + (": é a verificação de robô, ou a página saiu" if code != 404 else ""))

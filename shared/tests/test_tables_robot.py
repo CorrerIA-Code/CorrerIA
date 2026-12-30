@@ -24,6 +24,7 @@ import airports  # noqa: E402
 import fetch  # noqa: E402
 import holidays  # noqa: E402
 import issues  # noqa: E402
+import open_sources  # noqa: E402
 import popular_pharmacy as pharmacy  # noqa: E402
 import update  # noqa: E402
 import watch  # noqa: E402
@@ -32,6 +33,8 @@ FOOTER = "C:\\Casa\\Lista - EAN Novembro - 2026 Atualizada em 13/11/2026\n"
 TEXT = ("Página 1 de 2\nPRODUTO INDICAÇÃO\nCÓDIGO DE\nBARRAS\nLOSARTANA POTÁSSICA 50MG HIPERTENSÃO 7891317425869\n"
         "DAPAGLIFLOZINA 10 MG\nDIABETES MELLITUS + DOENÇA\nCARDIOVASCULAR\n7896004778846\nLista de Medicamentos\n" + FOOTER + "\f"
         "Página 2 de 2\nINSULINA HUMANA 100UI/ML DIABETES 7896382700583\nLOSARTANA POTÁSSICA 50MG HIPERTENSÃO 5000456095373\n" + FOOTER)
+with open(os.path.join(TABLES, "service-addresses.json"), encoding="utf-8") as _f:
+    ADDRESSES = json.load(_f)["data"]
 START, YEARS = pharmacy.START, pharmacy.START + "/codigos-de-barras"
 
 
@@ -256,7 +259,8 @@ def sheet(columns):
 
 class WatchBase(unittest.TestCase):
     SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "service-limits": "https://developers.google.com/limites", "service-errors": "https://learn.microsoft.com/codigos", "known-networks": "https://platform.claude.com/enderecos", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECEITA + "/2026", "health-plan": "https://www.gov.br/ans/reembolso", "card-iof": "https://www2.camara.leg.br/decreto", "savings-rule": "https://www2.camara.leg.br/lei", "age-ratings": "https://www.gov.br/mj/legislacao", "robot-walls": "https://developers.cloudflare.com/x/", "speech-privacy": "https://ai.google.dev/gemini-api/terms", "medicine-icms": watch.CMED, "domestic-worker": "https://www.gov.br/esocial/noticia", "peak-hours": "https://www.gov.br/aneel",
-               "allergens": "https://www.gov.br/anvisa/rotulagem", "consumer-law": "https://www2.camara.leg.br/consumidor", "receipt-portals": "https://nfce.encat.org/consulta/"}
+               "allergens": "https://www.gov.br/anvisa/rotulagem", "consumer-law": "https://www2.camara.leg.br/consumidor", "receipt-portals": "https://nfce.encat.org/consulta/",
+               "push-services": "https://chromium.googlesource.com/x", "service-addresses": "https://github.com/CorrerIA-Code/.github/x"}
     ANEEL = "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras"
     ENCAT = "https://nfce.encat.org/desenvolvedor/qrcode/"
     QUESTIONS = "Sumário\n17. Como foi definida a lista dos principais alimentos alergênicos? ... 19\n18. Como faço ... 20\n\f17. Como foi definida a lista dos principais alimentos\nalergênicos?\nSão estes: leite, ovo.\n\f18. Como faço para pedir\n"
@@ -289,6 +293,12 @@ class WatchBase(unittest.TestCase):
                      self.SOURCES["robot-walls"]: b"<p>The page will have the <code>cf-mitigated</code> header present and set to <code>challenge</code>. For the cf-mitigated header, challenge is the only valid value.</p>",
                      **{next(url for name, _, _, url, _ in watch.PAGES if name == page): text for page, text in (
                          ("push-chrome", b'const char kEndpoint[] = "https://fcm.googleapis.com/fcm/send/"; const char kWeb[] = "https://fcm.googleapis.com/wp/";'), ("push-firefox", b'pref("dom.push.serverURL", "wss://push.services.mozilla.com/");'),
+                         ("map-servers", b"<code>https://mapa.exemplo.org/api/interpreter</code> <code>https://outro.exemplo.org/api/interpreter</code> https://mapa.exemplo.org/api/interpreter"),
+                         ("map-terms", ("<h2>Darf ich den Dienst kommerziell nutzen?</h2><p>Ja. Mehr.</p><h2>Brauche ich einen API-Schlüssel?</h2><p>Nein. Ein User-Agent ist gern gesehen.</p><h2>Was gilt als faire Nutzung?</h2>"
+                                        "<p>Klein.</p><h2>Daten</h2><h3>Welcher Endpunkt?</h3><h3>Welche Limits gibt es?</h3><p>bis zu 4</p><p>Dein Kontingent</p>").encode()),
+                         ("map-terms-spare", b"<h2>4. User Obligations</h2><p>Be Kind.</p><h2>7. Reliability</h2>"),
+                         ("claude-version", b"anthropic-version: 2023-06-01"), ("claude-web-search", b"web_search_20260209"), ("claude-tool-search", b"tool_search_tool_bm25_20251119"),
+                         ("brapi-plan", "<p>Gratuito</p> · <p>R$ 0 /mês</p> <p>para testar, 1 ativo por requisição</p> · <p>15 mil por mês</p> ·".encode()), ("pluggy-news", "<b>v 2026.12</b> Publicado 1 de dezembro de 2026".encode()),
                          ("push-mozilla", b"POST https://updates.push.services.mozilla.com/wpush/v1/..."), ("push-windows", b'<DNS FQDN="*.notify.windows.com"/>'.replace(b"<", b"&lt;")), ("push-safari", b'{"code":"https:\\/\\/*.push.apple.com"}'))},
                      self.SOURCES["age-ratings"]: "<p>Atualizado em 19/01/2026</p><b>Portaria MJSP nº 1.048, de 2025</b>: baixar <b>Portaria MJ nº 502 de 2021</b> e a Portaria MJ nº 502 de 2021".encode(),
                      self.SOURCES["savings-rule"]: "<p>II - como remuneração adicional, por juros de:</p><p>a) 1% ao mês; ou</p><p>b) metade da Selic, nos demais casos. Outro artigo.</p>".encode(),
@@ -325,6 +335,8 @@ class WatchTest(WatchBase):
         self.assertEqual([len(texts[name].split("\n")) for name in ("notebook-limits", "telegram-limits", "microsoft-errors", "google-errors")], [3, 2, 4, 2])
         self.assertIn("1-4096 characters", texts["telegram-limits"])
         self.assertEqual(texts["mercado-livre-condition"], '"name": "Novo", "value": "ITEM_CONDITION:1"\n"name": "Usado", "value": "ITEM_CONDITION:2"')
+        self.assertEqual(texts["map-servers"], "https://mapa.exemplo.org/api/interpreter\nhttps://outro.exemplo.org/api/interpreter", "cada servidor uma vez: um novo na wiki vira issue")
+        self.assertEqual([len(texts[name].split("\n")) for name in ("map-terms", "map-terms-spare")], [4, 1])
         self.assertEqual(texts["tavily-usage"], "plan_usage\nplan_limit")
         self.assertEqual(texts["claude-callback"], "https://claude.ai/api/mcp/auth_callback")
         self.assertNotIn("AADSTS700016", texts["microsoft-errors"].split("\n")[0], "cada código só com a explicação dele")
@@ -349,7 +361,8 @@ class WatchTest(WatchBase):
         self.site[watch.CMED] = self.site[self.ENCAT] = b"<html>"
         self.site[self.SOURCES["consumer-law"]] = b"<p>Art. 26. Revogado.</p><p>Art. 27."
         texts, failed, wrong = self.read()
-        self.assertEqual((set(texts), failed, wrong["icms-states"]), ({"vaccines-instruction", "allergens-list", "health-plan", "card-iof", "savings-law", "age-ratings", "gemini-terms", "cloudflare-check", "claude-networks", "claude-callback", "cloudflare-ipv4", "cloudflare-ipv6", "notebook-limits", "telegram-limits", "tavily-usage", "mercado-livre-condition", "microsoft-errors", "google-errors"}, {"tax-years": "o site respondeu 404"}, "achei 1 dos 27 estados"))
+        broken = {"tax-years", "tax-investments", "tax-education", "domestic-worker", "peak-hours", "icms-states", "icms-columns", "vaccines-list", "receipt-portals-qr", "consumer-law"}
+        self.assertEqual((set(texts), failed, wrong["icms-states"]), ({name for name, *_ in watch.PAGES} - broken, {"tax-years": "o site respondeu 404"}, "achei 1 dos 27 estados"))
         self.assertIn("não achei «Art", wrong["consumer-law"])
         self.assertIn("não achei a planilha", wrong["icms-columns"])
         self.assertIn("não achei a tabela", wrong["receipt-portals-qr"])
@@ -377,7 +390,7 @@ class UpdateTest(WatchBase):
         self.addCleanup(folder.cleanup)
         self.tables, self.out = os.path.join(folder.name, "tables"), os.path.join(folder.name, "out")
         for name, source in self.SOURCES.items():
-            update.write(os.path.join(self.tables, f"{name}.json"), json.dumps({"name": name, "updated": "2026-12-01", "source": source}))
+            update.write(os.path.join(self.tables, f"{name}.json"), json.dumps({"name": name, "updated": "2026-12-01", "source": source, "data": ADDRESSES}))
         self.table = {"name": "popular-pharmacy", "updated": "2026-10-16", "source": START, "about": "Exemplo", "data": catalog()}
         update.write(os.path.join(self.tables, "popular-pharmacy.json"), pharmacy.dump(self.table))
         self.new = (None, "lista igual", "")
@@ -479,6 +492,7 @@ class UpdateTest(WatchBase):
             path = os.path.join(self.tables, "pending.json")
             return json.loads(pathlib.Path(path).read_text(encoding="utf-8")) if os.path.exists(path) else None
         with mock.patch.dict(update.WEEKLY, {update.PHARMACY: lambda *a: ([{"mark": "a"}], weekly, "")}, clear=True), mock.patch.object(update, "run_watch", watching), \
+             mock.patch.object(update, "run_open_sources", lambda *a: ([], [], "")), mock.patch.object(update, "run_mail_servers", lambda *a: ([], [], "")), mock.patch.object(update, "check_by_hand", lambda *a: []), \
              mock.patch.object(update, "run_official_sites", lambda *a: ([], [], "")), mock.patch.object(update, "run_app_codes", lambda *a: ([], [], "")), \
              mock.patch.object(update, "run_google_limits", lambda *a: google), mock.patch.object(update.datetime, "datetime", Today), \
              mock.patch.object(update, "run_ai_prices", lambda *a: daily), mock.patch.object(update, "run_ai_models", lambda *a: ([], [], "")), contextlib.redirect_stdout(io.StringIO()):
@@ -529,15 +543,15 @@ class EveryTableTest(unittest.TestCase):
         self.assertEqual(update.neglected(TABLES, update.sources(TABLES)), [], "ponha a página dela na vigia (o watch.py) ou o nome em BY_HAND (o update.py)")
 
     def test_toda_leitura_diz_a_pagina(self):
-        pages = update.sources(TABLES)
+        pages, read_by_a_module = update.sources(TABLES), {update.ANDROID, update.MCP, update.HOME_NAMES, update.google_album.NAME, *(name for name, *_ in open_sources.OPEN)}
         self.assertLessEqual({*update.WEEKLY, *(name for name, *_ in watch.PAGES)}, set(pages))
         for name, (url, tables) in pages.items():
-            self.assertTrue(url.startswith("https://") and (tables or name in (update.ANDROID, update.MCP, update.google_album.NAME) or any(p[0] == name and "`" in p[2] for p in watch.PAGES)), name)
+            self.assertTrue(url.startswith("https://") and (tables or name in read_by_a_module or any(p[0] == name and "`" in p[2] for p in watch.PAGES)), name)
 
     def test_a_tabela_sem_robo_e_a_que_ninguem_ligou(self):
         with tempfile.TemporaryDirectory() as folder:
             for name, updated in (("home-limits", "2026-01-10"), ("nova", "2027-01-01"), ("watch", ""), ("pending", ""), *((t, "2027-01-01") for t in WatchBase.SOURCES)):
-                update.write(os.path.join(folder, f"{name}.json"), json.dumps({"name": name, "updated": updated, "source": "https://exemplo.org/"}))
+                update.write(os.path.join(folder, f"{name}.json"), json.dumps({"name": name, "updated": updated, "source": "https://exemplo.org/", "data": ADDRESSES}))
             pages = update.sources(folder)
             self.assertEqual([x["title"] for x in update.check_by_hand(folder, pages, "2027-01-10")], ["A tabela nova não tem quem a confira"], "no dia em que faz um ano, nada")
             found = update.check_by_hand(folder, pages, "2027-01-11")
@@ -617,7 +631,8 @@ class WorkflowTest(unittest.TestCase):
         for used in re.findall(r"uses: (\S+)", text):
             self.assertRegex(used, r"@[0-9a-f]{40}$")
         self.assertNotIn("secrets.", text)
-        self.assertEqual(set(re.findall(r"\$\{\{(.+?)\}\}", text)), {" github.token ", " steps.late.outputs.late "}, "nada de fora entra no texto de um comando")
+        self.assertEqual(set(re.findall(r"\$\{\{(.+?)\}\}", text)), {" github.token ", " steps.late.outputs.late ", " github.ref_name "}, "nada de fora entra no texto de um comando")
+        self.assertEqual([x.strip().split(":")[0] for x in text.splitlines() if "github.ref_name" in x], ["ref"], "o nome do ramo só diz o que baixar")
         self.assertIn("if: always() && needs.update.result != 'success'", text, "o robô que quebrou também vira uma issue")
         for script in re.findall(r"python3 robot/(\S+)", text):
             self.assertTrue(os.path.exists(os.path.join(ROBOT, script)), script)
