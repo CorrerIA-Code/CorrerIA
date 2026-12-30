@@ -118,19 +118,23 @@ def r_nfce_read(h, query):
     h.send_json(items.with_removed({"nota": note, "pendentes": services_receipts._nfce_pending()}, i_removed))
 
 
+AI_ROWS = 60  # quantas linhas da nota vão em cada pergunta à IA
+
+
 def r_nfce_identify(h, query):
     """Completa nomes abreviados de cupom fiscal usando código de barras (SI5 Global + Open Facts) e, nos restantes, a IA."""
     body = h.read_body() or {}
     items_in = body.get("itens")
     if not isinstance(items_in, list) or not items_in:
         raise settings.ApiError(400, "Nenhum item para identificar.")
-    entries = [dict(x) for x in items_in[:100] if isinstance(x, dict)]
+    entries = [dict(x) for x in items_in if isinstance(x, dict)]
     faltaram = []
     found_eans = barcodes.enrich_by_ean(entries, settings.EAN_CACHE_FILE, si5_fn=image_search.si5_query if image_search.si5_key() else None, faltaram=faltaram)
     pending_items = [(i, it) for i, it in enumerate(entries) if not it.get("ean_achado") and str(it.get("nome_original") or it.get("nome") or "").strip()]
     ai_found = 0
-    if pending_items and requests.ai_enabled():
-        rows = "\n".join(f"{i}: {str(it.get('nome_original') or it.get('nome'))[:120]}" for i, it in pending_items[:60])
+    for part in range(0, len(pending_items), AI_ROWS) if requests.ai_enabled() else ():
+        chunk = pending_items[part:part + AI_ROWS]
+        rows = "\n".join(f"{i}: {str(it.get('nome_original') or it.get('nome'))[:120]}" for i, it in chunk)
         cats_cons = ", ".join(c["id"] for c in store.STORE.cons_cats())
         home_cats = ", ".join(c["id"] for c in store.STORE.cats())
         prompt = (
@@ -144,7 +148,7 @@ def r_nfce_identify(h, query):
         entity = requests.chat_entity()
         with usage.AiCall("cupom", "ai_task.simulado" if requests.mocked(entity) else entity, prompt) as call:
             if requests.mocked(entity):
-                parsed = {"itens": [{"i": i, "nome": nfce.sanitize_name(it.get("nome_original") or it.get("nome")), "destino": it.get("destino") or "consumivel", "cat": "c-despensa"} for i, it in pending_items]}
+                parsed = {"itens": [{"i": i, "nome": nfce.sanitize_name(it.get("nome_original") or it.get("nome")), "destino": it.get("destino") or "consumivel", "cat": "c-despensa"} for i, it in chunk]}
             else:
                 res = requests.ai_call_text("InventarIA: identificar itens de cupom fiscal", prompt, entity, timeout=120)
                 if not res:
@@ -255,7 +259,7 @@ def r_nfce_list(h, query):
     comprei: marca lá, com o preço, a loja e o dia da nota, e devolve o id do Desfazer; desfazer: volta. Vão só o nome, a quantidade e o
     valor de cada linha, a loja, o dia e o total."""
     body = h.read_body() or {}
-    action, entries = body.get("acao"), [x for x in (body.get("itens") if isinstance(body.get("itens"), list) else []) if isinstance(x, dict)][:200]
+    action, entries = body.get("acao"), [x for x in (body.get("itens") if isinstance(body.get("itens"), list) else []) if isinstance(x, dict)]
     message = lambda v, n: " ".join(str(v or "").split())[:n]  # noqa: E731
     if action not in ("ver", "comprei", "desfazer"):
         raise settings.ApiError(400, "acao vale ver, comprei ou desfazer.")
@@ -304,7 +308,7 @@ def r_nfce_save(h, query):
     on_card = {"id": ger["conta"], "em": min(clean.attachment_day(data_n[:10]), news.news_today().isoformat())} if expense and ger.get("cartao") and warranty.card_on() \
         and any(c["id"] == ger.get("conta") for c in gerencia.gerencia_cards() or []) else None
 
-    for raw in items_in[:120]:
+    for raw in items_in:
         if not isinstance(raw, dict):
             continue
         name = " ".join(str(raw.get("nome") or "").split())[:200]
@@ -378,7 +382,7 @@ def r_nfce_save(h, query):
         raise settings.ApiError(400, "Nenhum item válido para adicionar.")
     i_removed, created_list, renewed = text.remove_ids(bodies), [], {}
     key_n = nfce.access_key(body.get("chave"))
-    rows = [str(r.get("nome_original"))[:160] for r in items_in[:120] if isinstance(r, dict) and r.get("nome_original")]
+    rows = [str(r.get("nome_original"))[:160] for r in items_in if isinstance(r, dict) and r.get("nome_original")]
     # A nota já está nas Pendentes enquanto o gasto vai: o Lançar de outro celular espera por este
     with services_receipts.EXPENSE_LOCK if expense else contextlib.nullcontext():
         with settings.NFCE_SAVING:

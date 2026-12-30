@@ -92,6 +92,14 @@ class DoInventaria(RouteList):
         os.remove(os.path.join(self.S.SHARE_HOME, "inventario", "integracao.json"))
         self.assertEqual(self.S.at_home(["Fita crepe"], self.IS_ENABLED)["aviso"], "O InventarIA não está nesta casa.")
 
+    def test_a_casa_grande_vem_em_partes(self):
+        self.writes()
+        every = [{"id": str(k), "nome": f"Livro {k}", "comodo": "esc", "quantidade": 1} for k in range(4999)] + [{"id": "z", "nome": "Fita crepe Lume", "comodo": "esc", "quantidade": 3}]
+        part = lambda src: {"itens": every[src:src + 2000], "total": len(every)}  # noqa: E731
+        self.inv.route_list.update({"/api/integracao/itens": part(0), "/api/integracao/itens?de=2000": part(2000), "/api/integracao/itens?de=4000": part(4000)})
+        r = self.S.at_home(["Fita crepe"], self.IS_ENABLED)
+        self.assertEqual(r["itens"]["Fita crepe"]["txt"], "Tem 3, no Escritório", "o item 5.000 também está em casa")
+
     def test_o_que_tem(self):
         self.writes()
         r = self.S.at_home(["Fita crepe", "Café", "Tesoura"], self.IS_ENABLED)

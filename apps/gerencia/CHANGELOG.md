@@ -1,10 +1,18 @@
 # Mudanças
 
+## 1.252.0
+
+- **Aviso do banco sem resposta**: todos esperam por você, e o prazo agora é seu, de 1 a 60 dias, em **Compras do cartão › Guardar o aviso sem resposta por**. Antes, ficavam 30, por 7 dias.
+- **Fundos e ações**: todos atualizam o valor. Antes, do 41º em diante, ele ficava parado. Quando as consultas da brapi não dão para todas as ações, o GerencIA busca um tanto de cada vez, e o cartão mostra **O dia de cada valor**.
+- **Bens da casa**: um inventário com mais de 2.000 itens entra inteiro no patrimônio.
+- **Pela Conversa**: peça para mudar um número das Opções, como por quanto tempo guardar um aviso.
+
 ## 1.251.0
 
 - **Contas atrasadas**: a conta que ninguém pagou continua nos avisos, no Caixa, no CronologIA e no CorrerIA até você pagar ou apagar. Antes, depois de dois meses, ela sumia sozinha. As de mesmo nome contam juntas.
 - **Resolver várias atrasadas**: no Caixa › **Lançamentos**, com o filtro **A pagar e receber**, marque várias e toque em **Já paguei**, ou apague as que não existem mais. **Manter o saldo de hoje** serve para quem já acertou o saldo em caixa.
 - **Faturas por e-mail**: a que espera você conferir fica até ser lançada ou ignorada. Antes, a 31ª tirava a mais velha. Das resolvidas, você escolhe **Quantas resolvidas guardar**.
+- **Compras do cartão**: a compra nova entra sempre na conferência. Antes, com 300 esperando, ela ficava de fora.
 - **Financiamentos**: do 21º em diante, eles pareciam criados e sumiam ao gravar. Agora ficam guardados.
 
 ## 1.250.3

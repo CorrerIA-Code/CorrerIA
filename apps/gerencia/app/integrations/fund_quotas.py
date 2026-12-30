@@ -21,7 +21,6 @@ LIST_DAYS = 30
 FIRST_HOUR = 7  # a CVM refaz o arquivo de madrugada
 RETRY_HOURS = 3
 STOPPED_DAYS = 7  # dias úteis: em dezembro de 2026, 99 de cada 100 fundos tinham a cota dos últimos 7
-MAX_FUNDS = 40
 MAX_FOUND = 20
 OFF = "A cota dos fundos está desligada: ligue em Mais › Configurações › Integrações › Cota dos fundos."
 # Uma letra por uma letra: a posição no texto sem acento é a mesma do original
@@ -53,14 +52,13 @@ def quantity(v):
 
 
 def funds(d):
-    """Os investimentos que são um fundo com CNPJ e cotas: [(investimento, (cnpj, subclasse), cotas)], até MAX_FUNDS fundos diferentes."""
-    out, seen = [], set()
+    """Os investimentos que são um fundo com CNPJ e cotas: [(investimento, (cnpj, subclasse), cotas)]."""
+    out = []
     for i in d.get("investimentos", []):
         cnpj, n = cvm.clean_cnpj(i.get("cnpj")), quantity(i.get("qtd"))
         key = (cnpj, cvm.clean_subclass(i.get("subclasse")))
-        if i.get("tipo") != "fundo" or not cnpj or not n or (key not in seen and len(seen) >= MAX_FUNDS):
+        if i.get("tipo") != "fundo" or not cnpj or not n:
             continue
-        seen.add(key)
         out.append((i, key, n))
     return out
 

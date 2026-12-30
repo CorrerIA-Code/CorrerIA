@@ -105,7 +105,7 @@ O gasto que já foi lançado, ou que já veio pela fatura ou pelo extrato, não 
 
 Em **Mais › Configurações › Integrações › Compras do cartão**, abra **O que aprendi com os avisos** para ver ou apagar o que foi aprendido.
 
-**Quem vê a frase**: só quem abre o GerencIA. Ela fica guardada até você responder, por no máximo 7 dias, sem o número do cartão, da conta e o CPF. A frase não vai para a IA, o Exportar, o backup nem os outros módulos. O que foi aprendido não guarda o valor, a loja nem nomes.
+**Quem vê a frase**: só quem abre o GerencIA. Ela fica guardada até você responder, pelo tempo que você escolher em **Guardar o aviso sem resposta por**, no cartão **Compras do cartão**, sem o número do cartão, da conta e o CPF. A frase não vai para a IA, o Exportar, o backup nem os outros módulos. O que foi aprendido não guarda o valor, a loja nem nomes.
 
 ### Bancos pelo Open Finance
 

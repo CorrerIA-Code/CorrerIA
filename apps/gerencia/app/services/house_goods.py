@@ -66,6 +66,11 @@ class Assets:
                 raise AssetsError("O InventarIA não foi encontrado. Ele precisa estar instalado e aberto uma vez (versão 1.16.0 ou mais nova).")
             try:
                 items = self._get(c, "/api/integracao/itens")
+                while (part := items.get("itens")) and len(part) < (items.get("total") or 0):  # a casa grande vem em partes
+                    more = self._get(c, f"/api/integracao/itens?de={len(part)}").get("itens")
+                    if not more:
+                        break
+                    part += more
             except AssetsError as e:
                 before = self.cache[1] if self.cache else self._do_disco()
                 if not before:

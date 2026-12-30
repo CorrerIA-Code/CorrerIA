@@ -84,13 +84,31 @@ def _brapi_quota(b, now=None):
     return {"usadas": int(c.get("usadas") or 0), "limite": None, "restam": None, "renova": "", "real": False}
 
 
-def _pause(b, codes, now):
-    """De quanto em quanto tempo buscar: de 6 em 6 horas ou mais devagar, para as consultas que restam chegarem até a cota voltar."""
+def _pace(b, codes, now):
+    """(de quanto em quanto tempo buscar, quantos códigos de cada vez): todos, de 6 em 6 horas ou mais devagar, para as consultas que restam chegarem até
+    a cota voltar. Quando ela não dá nem para uma volta, um tanto por vez, em rodízio."""
     usual, quota = timedelta(hours=QUOTES_HOURS), _brapi_quota(b, now)
     if not quota["real"] or not quota["renova"]:
-        return usual
-    until, rounds = datetime.fromisoformat(quota["renova"]) - now, max(0, quota["restam"] - SPARE) // max(1, codes)
-    return max(usual, until / rounds) if rounds else max(usual, until)
+        return usual, codes
+    until, left = datetime.fromisoformat(quota["renova"]) - now, max(0, quota["restam"] - SPARE)
+    if not left:
+        return max(usual, until), codes
+    if left >= codes:
+        return max(usual, until / (left // max(1, codes))), codes
+    some = max(1, left // max(1, until // usual))
+    return max(usual, until / (left // some)), some
+
+
+def _in_turn(b, codes):
+    """Os códigos na vez de cada um: o que nunca foi buscado e, depois, o de preço mais velho."""
+    seen = b.get("vez") if isinstance(b.get("vez"), dict) else {}
+    return sorted(dict.fromkeys(codes), key=lambda t: str(seen.get(t) or ""))
+
+
+def _value_days(d):
+    """[{codigo, em}]: de que dia é o valor de cada código, o mais velho primeiro."""
+    days = {t: str(i.get("data_valor") or "")[:10] for i, t, _ in reversed(stock_quotes.papers(d))}
+    return [{"codigo": t, "em": days[t]} for t in sorted(days, key=lambda t: (days[t], t))]
 
 
 def _brapi_sum(b, n):
@@ -102,15 +120,15 @@ def _brapi_sum(b, n):
 
 def quotes_state(d=None):
     """Para a tela: se há chave (só o fim dela), quando foi a última atualização, o erro, a cota do mês e quantos investimentos têm código."""
-    b = _brapi_read()
+    b, d = _brapi_read(), d if d is not None else store.load()
     tok = str(b.get("token") or "")
     return dict({"tem": bool(tok), "fim": ("••••" + tok[-4:]) if len(tok) >= 8 else ("••••" if tok else ""),
-                 "atualizado_em": b.get("em") or "", "erro": b.get("erro") or "", "papeis": len(stock_quotes.papers(d if d is not None else store.load()))},
-                **({"cota": _brapi_quota(b)} if tok else {}))
+                 "atualizado_em": b.get("em") or "", "erro": b.get("erro") or "", "papeis": len(stock_quotes.papers(d))},
+                **({"cota": _brapi_quota(b), "dias": _value_days(d)} if tok else {}))
 
 
-def refresh_quotes():
-    """Busca o preço de cada código e põe o valor do dia nos investimentos. Devolve o estado (com o erro, se houve)."""
+def refresh_quotes(some=None):
+    """Busca o preço de cada código (ou de some códigos, na vez deles) e põe o valor do dia nos investimentos. Devolve o estado (com o erro, se houve)."""
     with _quotes_lock:
         b = _brapi_read()
         tok = str(b.get("token") or "")
@@ -119,7 +137,9 @@ def refresh_quotes():
         with store.LOCK:
             d = store.load()
         price_values, errors, done_list, plan = {}, [], 0, {}
-        for t in dict.fromkeys(t for _, t, _ in stock_quotes.papers(d)):
+        codes = _in_turn(b, [t for _, t, _ in stock_quotes.papers(d)])
+        turns = {t: x for t, x in (b.get("vez") or {}).items() if t in codes}
+        for t in codes[:some]:
             try:
                 price_values[t] = stock_quotes.quote(t, tok, quota=plan)
                 done_list += 1
@@ -128,6 +148,7 @@ def refresh_quotes():
                 settings.log("Cotações:", e)
                 if e.fatal:
                     break
+            turns[t] = settings.now_iso()
         if price_values:
             with store.LOCK:
                 d = store.load()
@@ -138,7 +159,7 @@ def refresh_quotes():
             _brapi_sum(b, done_list)
         if plan:
             b["plano"] = plan
-        b.update(em=settings.now_iso(), erro=errors[0] if errors else "")
+        b.update(em=settings.now_iso(), erro=errors[0] if errors else "", vez=turns)
         _brapi_write(b)
         return quotes_state(d)
 
@@ -169,22 +190,23 @@ def change_quotes(c):
     return refresh_quotes() if stock_quotes.papers(d) else quotes_state(d)
 
 
-def quotes_without_error():
+def quotes_without_error(some=None):
     try:
-        refresh_quotes()
+        refresh_quotes(some)
     except Exception as e:  # noqa: BLE001
         settings.log("Cotações:", e)
 
 
 def live_quotes(now=None):
-    """Está na hora de atualizar sozinho? Com chave e papéis, de 6 em 6 horas (ou mais devagar, com a cota curta); no fim de semana, só se nunca atualizou."""
+    """Quantos códigos buscar agora, sozinho (0: não está na hora)? Com chave e papéis, de 6 em 6 horas (ou mais devagar, com a cota curta); no fim de semana, só se nunca atualizou."""
     now = now or datetime.now()
     b = _brapi_read()
     codes = {t for _, t, _ in stock_quotes.papers(store.load())}
     if not b.get("token") or not codes:
-        return False
+        return 0
     try:
         last = datetime.fromisoformat(str(b.get("em") or "")).replace(tzinfo=None)
     except ValueError:
-        return True
-    return now.weekday() < 5 and now - last > _pause(b, len(codes), now)
+        return len(codes)
+    pause, some = _pace(b, len(codes), now)
+    return some if now.weekday() < 5 and now - last > pause else 0

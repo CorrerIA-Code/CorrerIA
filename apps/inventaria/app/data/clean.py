@@ -173,9 +173,6 @@ def disliked_at(text, disliked=None) -> dict | None:
     return None
 
 
-MAX_SOLD = 500  # Os Vendidos guardados (os mais antigos saem)
-
-
 def clean_sale(v, before=None):
     """O À venda de um item da casa ou de um bem:
     None, False ou "" tira; true ou {price?, note?} põe (o preço pedido é opcional; `at` é desde quando)."""
@@ -202,7 +199,7 @@ def clean_sold(item_list) -> list:
         if isinstance(i, dict) and i.get("id") and i.get("name") and i["id"] not in seen_items and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(i.get("soldAt") or "")):
             seen_items.add(i["id"])
             out.append(i)
-    return out[-MAX_SOLD:]
+    return out
 
 
 def clean_warranty(v) -> str:

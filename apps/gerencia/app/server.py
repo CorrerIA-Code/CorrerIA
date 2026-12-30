@@ -568,8 +568,8 @@ def routine():
                 d = store.load()
             if work_hours.hours_on_the_spot():  # O salário por hora acompanha o dia útil que passa e o mês que vira
                 d = store.load()
-            if quotes.live_quotes():
-                quotes.refresh_quotes()
+            if some := quotes.live_quotes():
+                quotes.refresh_quotes(some)
                 d = store.load()
             if fund_quotas.is_due():
                 fund_quotas.quietly()

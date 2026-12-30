@@ -93,7 +93,7 @@ class Consumables(ServerCase):
 
         self.app.ok("PUT", "api/settings", {"consumiveis": False})
         self.assertIn(it["id"], [i["id"] for i in self.app.data()["items"]], "desligado: continua guardado")
-        self.assertEqual(self.app.get("api/integracao/consumiveis", headers=self.key())[2], {"versao": self.app.get("api/health")[2]["version"], "ligado": False, "consumiveis": []}, "desligado: nenhum para os outros apps")
+        self.assertEqual(self.app.get("api/integracao/consumiveis", headers=self.key())[2], {"versao": self.app.get("api/health")[2]["version"], "ligado": False, "consumiveis": [], "total": 0}, "desligado: nenhum para os outros apps")
         self.assertEqual(self.app.post("api/rooms", {"kind": "consumiveis"})[0], 409)
 
     def test_a_compra_desfeita_no_economia(self):

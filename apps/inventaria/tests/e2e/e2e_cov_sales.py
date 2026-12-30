@@ -188,6 +188,21 @@ async def body(r, p):
           "De volta ao inventário", "Não lançou", "Recebimento lançado no GerencIA", True, "Não apagou", "Apagado dos vendidos", False],
          "o Vendido lançado, a Outra data de novo, o Desfazer, o Lançar e o Apagar")
 
+    # -- três mil vendidos: a tela abre logo, a lista cresce ao rolar, e o Procurar acha a mais velha
+    big = await js("""T.S.sold = Array.from({ length: 3000 }, (_, k) => ({ id: 'g' + k, name: 'Livro ' + k, soldValue: 10, soldAt: `20${10 + Math.floor(k / 300)}-05-10`, soldTs: String(k).padStart(5, '0') }));
+        const t = performance.now(); await tela(); const took = performance.now() - t - 110;
+        const rows = () => document.querySelectorAll('.sold-l > li').length, first = rows();
+        document.querySelector('.sold').open = true; await dorme(120);
+        window.scrollTo(0, document.documentElement.scrollHeight); await dorme(300); const more = rows();
+        const q = document.querySelector('#search-vendas'); q.value = 'Livro 7'; const t1 = performance.now(); q.dispatchEvent(new Event('input', { bubbles: true })); await dorme(400);
+        const found = [...document.querySelectorAll('.sold-l > li:not([hidden]) b')].map((b) => b.textContent);
+        q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); await dorme(100);
+        return { took, first, more, found: found.length, oldest: found.at(-1), title: document.querySelector('.sold > summary').textContent.trim() };""")
+    print("3.000 vendidos:", big)
+    r.eq((big["first"] < 400, big["more"] > big["first"], big["title"]), (True, True, "Vendidos (3.000)"), "as primeiras na hora, e o resto ao rolar")
+    r.eq((big["found"] > 1000, big["oldest"]), (True, "Livro 7"), "o Procurar acha também a venda mais velha")
+    r.check(big["took"] < 4000, f"a tela abre logo ({big['took']:.0f} ms)")
+
     # -- a duração na linha de um consumível: o − e o +, o ⋯ do celular estreito
     r.eq(await js("""Flimpa(); const res = [], it = () => T.D.itemById.get(V.cons);
         T.openDurationRow('nao-ha'); res.push(!topo());

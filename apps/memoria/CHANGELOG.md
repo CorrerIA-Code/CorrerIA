@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.155.1
+
+- **Itens do InventarIA**: numa casa com mais de 2.000 itens, todos aparecem. Precisa do InventarIA 1.264.13.
+
 ## 1.155.0
 
 - **Cardápio da semana**: o que foi em cada dia fica guardado. Antes, depois de duas semanas, era apagado. O botão **Repetir uma semana** mostra as que já passaram e põe a escolhida nos dias livres dos próximos 7, com **Desfazer**. O CorrerIA também repete e conta o que foi numa semana.

@@ -337,8 +337,9 @@ TOOLS = [
      "entrada": _obj({"id": _ITEM}, ["id"])},
     {"nome": "vendas", "titulo": "Vendas", "grava": False,
      "descricao": "O que está à venda (com o preço pedido e o valor gravado) e os últimos vendidos (com o valor, o dia e se o "
-                  "recebimento já foi para o GerencIA), como a tela Mais › Vendas.",
-     "entrada": _obj({})},
+                  "recebimento já foi para o GerencIA), como a tela Mais › Vendas. Vêm os 20 últimos vendidos; o total_vendidos diz quantos "
+                  "são, e o procurar acha um mais antigo.",
+     "entrada": _obj({"procurar": {"type": "string", "description": "Palavras do nome de um vendido."}})},
     {"nome": "apagados", "titulo": "Apagados", "grava": False,
      "descricao": "O que foi apagado nos últimos 30 dias (itens, bens, consumíveis, vendidos e cômodos), com o id, de onde saiu e o dia, "
                   "como a tela Mais › Configurações › Dados › Apagados. Para devolver um: inventario_trazer_de_volta.",

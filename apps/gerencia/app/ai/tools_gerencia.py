@@ -24,6 +24,8 @@ from assistant import fixed
 from assistant import hours
 from assistant import benefits
 from assistant import email_bills
+from services.number_options import NUMBERS
+from shared import house_numbers
 
 
 # ---------------------------------------------------------------- a lista
@@ -122,6 +124,8 @@ def call_fn(name, arguments, d, today=None, assets=None, extras="", currencies=N
         return email_bills._bank_notice_sensors(d, a, today), False  # só lista
     if name == "avisos_do_que_vence" and not analysis._change_notices(a):
         return analysis._due_notices(d, a), False  # só diz como está
+    if name == "numero_das_opcoes" and a.get("valor") is None:
+        return values._json(house_numbers.describe(NUMBERS, d.get("ajustes"))), False
     if name == "editar_lancamento" and light_power:
         entries._electricity_lock(d, a, light_power, today)
     if name == "editar_lancamento":
@@ -136,7 +140,7 @@ def call_fn(name, arguments, d, today=None, assets=None, extras="", currencies=N
            "atualizar_milhas": benefits._refresh_miles, "nova_categoria": registers._new_category, "novo_banco": registers._new_bank,
            "editar_categoria": registers._edit_category, "editar_banco": registers._edit_bank,
            "lancar_horas": hours._post_hours, "apagar_horas": hours._delete_hours, "nao_trabalhei": hours._did_not_work, "salario_por_hora": hours._salary_per_hour, "mes_fecha": analysis._month_close,
-           "beneficios_sozinho": benefits._auto_asset, "avisos_do_que_vence": analysis._due_notices,
+           "beneficios_sozinho": benefits._auto_asset, "avisos_do_que_vence": analysis._due_notices, "numero_das_opcoes": registers._number_option,
            "guardar_contas_do_ano": analysis._store_year, "meta_da_reserva": investments._reserve_goal, "acertar": entries._fix_up, "mudar_cofrinho": investments._change_piggy_bank, "mudar_financiamento": investments._change_fin,
            "mudar_reembolso": entries._change_refund}[name]
     text = does(d, a, today)

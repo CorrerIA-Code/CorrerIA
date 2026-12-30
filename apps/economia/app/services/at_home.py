@@ -1,14 +1,12 @@
 """O que já tem em casa."""
-import json
 import re
 import time
-import urllib.request
 from datetime import datetime, timedelta
 
 from services import at_home_rules
 from data import config
 from helpers import dates
-from integrations import inventory, web
+from integrations import inventory
 from services import restock
 
 # ---------- Os itens do InventarIA na lista de compras ----------
@@ -28,10 +26,7 @@ def _home_over_there():
         read_set = {}
         try:
             for route in ("comodos", "itens"):
-                req = urllib.request.Request(str(base).rstrip("/") + "/api/integracao/" + route,
-                                             headers={"Authorization": "Bearer " + str(j["chave"]), "X-App": "EconomIA", "Accept": "application/json"})
-                with inventory._NO_PROXY.open(req, timeout=6) as r:
-                    d = json.loads(web._read_it(r, 2_000_000).decode("utf-8") or "null")
+                d = inventory.read_parts(base, j["chave"], route)
                 read_set[route] = [x for x in d[route] if isinstance(x, dict)] if isinstance(d, dict) and isinstance(d.get(route), list) else None
         except (OSError, ValueError):
             continue
@@ -40,7 +35,7 @@ def _home_over_there():
         name = lambda x: " ".join(str(x.get("nome") or "").split())[:120]  # noqa: E731
         room = {str(c.get("id")): name(c)[:60] for c in read_set["comodos"] or []}
         items = [{"nome": name(x), "onde": room.get(str(x.get("comodo")), ""),
-                  **({"q": x["quantidade"]} if type(x.get("quantidade")) is int and 0 < x["quantidade"] <= 9999 else {})} for x in read_set["itens"][:2000] if name(x)]
+                  **({"q": x["quantidade"]} if type(x.get("quantidade")) is int and 0 < x["quantidade"] <= 9999 else {})} for x in read_set["itens"] if name(x)]
         _HOME.update(t=time.time(), d={"itens": items}, falhou=0.0)
         return {"itens": items, "aviso": ""}
     _HOME["falhou"] = time.time()

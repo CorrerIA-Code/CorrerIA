@@ -116,17 +116,32 @@ def _inv_note_down(body, until=None):
     return before, until
 
 
+def read_parts(base, key, what):
+    """GET /api/integracao/<what> do InventarIA, inteiro: a resposta diz o `total`, e o resto vem com ?de=. O InventarIA de antes manda uma parte só."""
+    out, src = None, 0
+    while True:
+        req = urllib.request.Request(f"{str(base).rstrip('/')}/api/integracao/{what}" + (f"?de={src}" if src else ""),
+                                     headers={"Authorization": "Bearer " + str(key), "X-App": "EconomIA", "Accept": "application/json"})
+        with _NO_PROXY.open(req, timeout=6) as r:
+            d = json.loads(web._read_it(r, 8_000_000).decode("utf-8") or "null")
+        part = d.get(what) if isinstance(d, dict) else None
+        if out is None:
+            out = d
+        elif isinstance(part, list):
+            out[what] += part
+        if not isinstance(part, list) or not part or not isinstance(d.get("total"), int) or len(out[what]) >= d["total"]:
+            return out
+        src = len(out[what])
+
+
 def _consumables_from_there():
     """GET /api/integracao/consumiveis do InventarIA, com a chave do integracao.json dele."""
     j = _integration_of("inventario") or {}
     for base in (j.get("url"), j.get("ip_url")):
         if not j.get("chave") or not re.match(r"https?://[^\s/]+", str(base or "")):
             continue
-        req = urllib.request.Request(str(base).rstrip("/") + "/api/integracao/consumiveis",
-                                     headers={"Authorization": "Bearer " + str(j["chave"]), "X-App": "EconomIA", "Accept": "application/json"})
         try:
-            with _NO_PROXY.open(req, timeout=6) as r:
-                d = json.loads(web._read_it(r, 1_000_000).decode("utf-8") or "null")
+            d = read_parts(base, j["chave"], "consumiveis")
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return {"itens": [], "aviso": "Atualize o InventarIA (1.81.0 ou mais novo)."}
@@ -153,7 +168,7 @@ def _consumables_from_there():
                   **({"foto": c["id"]} if c.get("foto") is True and RESTOCK_PHOTO_ID.fullmatch(str(c.get("id") or "")) else {}),
                   # O id, para o toque no Acabando no InventarIA abrir a ficha dele lá (/app/<slug>/i/<id>, o painel_inventaria)
                   **({"id": c["id"]} if RESTOCK_PHOTO_ID.fullmatch(str(c.get("id") or "")) else {})}
-                 for c in d["consumiveis"][:500] if isinstance(c, dict) and str(c.get("nome") or "").strip()]
+                 for c in d["consumiveis"] if isinstance(c, dict) and str(c.get("nome") or "").strip()]
         return {"itens": items, "aviso": "", "gostos": tastes._clean_tastes(d)}
     return {"itens": [], "aviso": INV_OUTSIDE}
 

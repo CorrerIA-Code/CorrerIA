@@ -135,7 +135,7 @@ class Merge:
             elif x["tipo"] == "vendido":
                 item_list, when = list(self.sold()), str(d.get("soldTs") or "")
                 item_list.insert(next((n for n, v in enumerate(item_list) if str(v.get("soldTs") or "") > when), len(item_list)), d)
-                self.data["sold"] = item_list[-clean.MAX_SOLD:]
+                self.data["sold"] = item_list
                 out = {"sold": d, "onde": "Vendidos"}
             else:
                 room = self._restore_item(d, x.get("area"))

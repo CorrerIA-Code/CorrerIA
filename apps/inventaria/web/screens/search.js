@@ -212,27 +212,45 @@ export function searchItems(q) {
    sem botão nenhum. A folga cobre até onde a tela está rolada (o Voltar, o marcar lá embaixo); um grupo fechado ganha as linhas ao abrir. */
 const EVERYTHING = 300, FIRST_ONES = 60, BATCH_SIZE = 40, NEAR = 2400; // PERTO: os px que faltam para o fim da lista, para pôr mais
 let REST = [], leeway = 0, restT = 0;
-function rowsHtml(its, row, closed = false) {
+function rowsHtml(its, row, closed = false, cls = "ilist") {
   const n = closed && leeway < Infinity ? 0 : Math.min(its.length, leeway), rows = its.slice(0, n).map(row), rest = n < its.length;
   leeway -= n;
   if (rest) REST.push({ its, row, linhas: rows, k: REST.length });
-  return html`<ul class="ilist" data-resto=${live(rest ? REST.length - 1 : nothing)} ${renderInto(rows)}></ul>`;
+  return html`<ul class="${cls}" data-resto=${live(rest ? REST.length - 1 : nothing)} ${renderInto(rows)}></ul>`;
 }
 export function moreRows() {
   restT = 0;
   for (const r of REST) {
-    const ul = $(`#results [data-resto="${r.k}"]`);
+    const ul = $(`#view [data-resto="${r.k}"]`);
     while (ul && ul.offsetParent && r.linhas.length < r.its.length && ul.getBoundingClientRect().bottom < window.innerHeight + NEAR) {
       r.linhas.push(...r.its.slice(r.linhas.length, r.linhas.length + BATCH_SIZE).map(r.row));
       draw(r.linhas, ul);
     }
     if (ul && r.linhas.length >= r.its.length) ul.removeAttribute("data-resto");
   }
-  REST = REST.filter((r) => $(`#results [data-resto="${r.k}"]`));
+  REST = REST.filter((r) => $(`#view [data-resto="${r.k}"]`));
 }
 const checkRest = () => { if (REST.length && !restT) restT = requestAnimationFrame(moreRows); };
 window.addEventListener("scroll", checkRest, { passive: true });
 window.addEventListener("resize", checkRest);
+document.addEventListener("toggle", checkRest, true); // a lista que estava num bloco fechado
+const roomFor = (its) => its.length > EVERYTHING ? FIRST_ONES + Math.ceil(Math.max(window.scrollY, scrollMemo.get(hashOf(base)) || 0) / 25) : Infinity;
+/** A lista comprida de outra tela (os Vendidos), que cresce do mesmo jeito. */
+export function longList(its, row, cls) {
+  REST = [];
+  leeway = roomFor(its);
+  setTimeout(checkRest, 0);
+  return rowsHtml(its, row, false, cls);
+}
+/** Todas as linhas já: o Procurar da tela olha as que estão nela. */
+export function everyRow() {
+  for (const r of REST) {
+    const ul = $(`#view [data-resto="${r.k}"]`);
+    if (!ul) continue;
+    r.linhas.push(...r.its.slice(r.linhas.length).map(r.row));
+    draw(r.linhas, ul);
+  }
+}
 // Na tela Itens (`itens`), as linhas com os botões da venda, como nos Bens e no cômodo (o `acoes` do itemRow); o Buscar continua só com os links
 export function resultsHtml(q, items = false) {
   const { list, toks } = searchItems(q);
@@ -243,7 +261,7 @@ export function resultsHtml(q, items = false) {
   }
   const shown = list; // Tudo, sem botão
   REST = [];
-  leeway = list.length > EVERYTHING ? FIRST_ONES + Math.ceil(Math.max(window.scrollY, scrollMemo.get(hashOf(base)) || 0) / 25) : Infinity;
+  leeway = roomFor(list);
   setTimeout(checkRest, 0);
   // os bens não têm cômodo: ficam de fora. Os consumíveis entram (a categoria e o cômodo onde são usados), mas uma seleção é de um lado só: marcado
   // um consumível, os itens da casa ficam de fora, e o contrário

@@ -210,6 +210,16 @@ class TestRead(Base):
         self.assertEqual([Q.quantity(x) for x in ("2,12345678", 3, True, "x", 0, None)], [2.12345678, 3.0, 0.0, 0.0, 0.0, 0.0])
 
 
+CNPJS = [f"{k:014d}" for k in range(1, 91)]
+
+
+class TestManyFunds(unittest.TestCase):
+    def test_the_41st_fund_also_changes(self):
+        d = {"investimentos": [{"id": f"f{k}", "tipo": "fundo", "cnpj": CNPJS[k], "qtd": 10, "valor": 1} for k in range(90)]}
+        self.assertEqual(len(Q.funds(d)), 90)
+        self.assertEqual(Q.apply(d, {c: {"preco": 2, "em": "2026-11-12"} for c in CNPJS}), 90)
+
+
 class TestUpdate(Base):
     def test_off_nothing_leaves(self):
         self.assertEqual(Q.state(), {"ligado": False, "fundos": 2, "sem_cota": [], "dia": "", "atualizado_em": "", "erro": "", "paradas": [], "consulta": Q.tables.address("cvm_fund_page")})

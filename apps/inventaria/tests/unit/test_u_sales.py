@@ -159,7 +159,18 @@ class Sell(Base):
         self.assertEqual(len(S.Store.check_inventory(d)["sold"]), 1, "só o que parece um vendido, sem repetir")
         d["sold"] = "x"
         self.assertNotIn("sold", S.Store.check_inventory(d))
-        self.assertEqual(len(S.clean_sold([{"id": f"v{i}", "name": "x", "soldAt": "2026-11-01"} for i in range(S.MAX_SOLD + 5)])), S.MAX_SOLD)
+        self.assertEqual(len(S.clean_sold([{"id": f"v{i}", "name": "x", "soldAt": "2026-11-01"} for i in range(2000)])), 2000, "nenhum sai")
+
+    def test_o_vendido_mais_velho_fica(self):
+        first = self.store.sell_item(self.it["id"], 99, "2020-03-01", "Ana")
+        self.store.data["sold"] += [{"id": f"v{i}", "name": f"Livro {i}", "soldValue": 5, "soldAt": "2025-01-01", "soldTs": "2025-01-01"} for i in range(1500)]
+        other = self.store.create_items([{"name": "Bicicleta azul", "room": self.it["room"]}], "Ana")[0]
+        self.store.sell_item(other["id"], 300, None, "Ana")
+        self.assertEqual((len(self.store.sold()), self.store.sold()[0]["id"], self.store.sold()[0]["soldValue"]), (1502, first["id"], 99.0), "o valor e o dia da venda antiga, para o imposto")
+        with mock.patch.object(S.store, "STORE", self.store):
+            self.assertEqual(len(json.loads(S.sales._sales())["vendidos"]), 20)
+            found = json.loads(S.sales._sales({"procurar": first["name"]}))
+        self.assertEqual((found["total_vendidos"], [v["id"] for v in found["vendidos"]]), (1502, [first["id"]]))
 
 
 class Receipt(Base):

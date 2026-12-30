@@ -11,6 +11,7 @@ import { fieldLabel } from "./search.js";
 /** key: {start, ready, low, high, unit: [um, vários], title, icon, unlimited, before, after, hint}. */
 export const NUMBERS = {
   email_guardar: { start: 30, ready: [30, 100, 0], low: 5, high: 1000, unit: ['fatura', 'faturas'], title: 'Quantas resolvidas guardar', icon: 'layers', unlimited: 'Sem limite', hint: 'As que esperam você ficam sempre.' },
+  banco_dias: { start: 7, ready: [7, 15, 30, 60], low: 1, high: 60, unit: ['dia', 'dias'], title: 'Guardar o aviso sem resposta por', icon: 'calendar' },
 };
 export const numberValue = key => S.d.ajustes[key] ?? NUMBERS[key].start;
 const withUnit = (n, [one, many]) => `${n}${one === '%' ? '' : ' '}${n === 1 ? one : many}`;

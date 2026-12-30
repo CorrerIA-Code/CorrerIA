@@ -134,6 +134,7 @@ def economia_consumable(iid: str) -> dict:
 LIST_VALID_FOR = 180  # por quanto tempo vale a resposta de um nome, em segundos
 LIST_DUE = 3  # o prazo de cada pergunta
 LIST_PAUSE = 60  # sem resposta, quanto esperar para perguntar de novo
+LIST_PART = 500  # quantos nomes vão em cada pergunta
 _item_list = {}  # id: (o nome perguntado, está na lista de compras, quando)
 _is_list_silent = [None]  # quando o EconomIA deixou de responder; None: respondeu da última vez
 _LIST_LOCK = threading.Lock()
@@ -214,18 +215,19 @@ def _list_ask(it: dict):
 
 
 def _list_ask_all(items: list) -> bool:
-    """Pergunta por todos de uma vez. False no EconomIA que só responde por um nome."""
-    since = time.monotonic()
-    try:
-        na = economia_request("POST", body={"acao": "na_lista", "nomes": [it["name"] for it in items[:500]]}, due_date=LIST_DUE).get("na_lista")
-    except settings.ApiError as e:
-        if e.status != 400:
-            raise
-        return False
-    if not isinstance(na, list):
-        return False
-    for it in items[:500]:
-        list_remember(it, " ".join(it["name"].split())[:120] in na, since)
+    """Pergunta por todos, de 500 em 500. False no EconomIA que só responde por um nome."""
+    for src in range(0, len(items), LIST_PART):
+        part, since = items[src:src + LIST_PART], time.monotonic()
+        try:
+            na = economia_request("POST", body={"acao": "na_lista", "nomes": [it["name"] for it in part]}, due_date=LIST_DUE).get("na_lista")
+        except settings.ApiError as e:
+            if e.status != 400:
+                raise
+            return False
+        if not isinstance(na, list):
+            return False
+        for it in part:
+            list_remember(it, " ".join(it["name"].split())[:120] in na, since)
     return True
 
 

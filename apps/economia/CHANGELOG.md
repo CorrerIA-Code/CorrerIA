@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.195.14
+
+- **Casa grande**: o EconomIA vê todos os itens e consumíveis do InventarIA. Antes, dizia que não tinha em casa o que passava dos primeiros 2.000 itens ou 500 consumíveis. Precisa do InventarIA 1.264.13.
+- **Nota fiscal do InventarIA**: uma nota com mais de 200 linhas também marca tudo o que estava na lista.
+
 ## 1.195.13
 
 - **O dia certo em toda casa**: o EconomIA usava sempre a hora de Brasília. Em Manaus, em Cuiabá, no Acre ou em Noronha, perto da meia-noite, a compra entrava com a data errada, a oferta vencia antes da hora e a **Reposição** pulava um dia. Agora vale a hora da casa.

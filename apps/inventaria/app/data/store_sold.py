@@ -1,7 +1,6 @@
 """Os vendidos: vender, receber e desfazer."""
 from datetime import date, timedelta
 
-from data import clean
 from helpers import dates, text_inventaria as text
 from services import attachments as services_attachments, news
 import settings
@@ -37,7 +36,7 @@ class SoldItems:
                 vend["soldBy"] = user
             self.data["items"].remove(it)
             self._retire_seq(it)
-            self.data["sold"] = ([*self.sold(), vend])[-clean.MAX_SOLD:]
+            self.data["sold"] = [*self.sold(), vend]
             self.save()
             return vend
 

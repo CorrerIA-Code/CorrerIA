@@ -19,7 +19,7 @@ Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora
 
 - Precisa do medidor geral, do preço do kWh e de pelo menos um mês inteiro guardado no Home Assistant.
 - É uma estimativa: o preço oficial vem sem os impostos. Com placa solar, olhe com cuidado: a compensação não entra na conta.
-- Para mudar de tarifa, peça à distribuidora, que tem até 30 dias. Dá para voltar. Quem tem a tarifa social não pode ter a branca.
+- Para mudar de tarifa, peça à distribuidora. O prazo quem diz é ela, e dá para voltar. Quem tem a tarifa social não pode ter a branca.
 - A hora de cada distribuidora vem da tabela **Hora mais cara da luz**, que o GerencIA busca todo dia. O cartão diz o dia em que a lista foi lida, e **Mais › Configurações › Dados › Tabelas** tem a fonte e o **Atualizar agora**.
 - A hora pode mudar junto com a tarifa. Quando a da sua distribuidora muda, um aviso no **Agora** leva ao cartão. Confira na conta de luz e toque em **Já conferi**, ou escolha a hora nova.
 - Se a sua distribuidora muda de nome, ela continua escolhida, com a mesma hora mais cara. Uma distribuidora nova entra na lista com o nome que a ANEEL usa.

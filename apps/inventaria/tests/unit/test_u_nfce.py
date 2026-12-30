@@ -228,6 +228,48 @@ class _H:
         pass
 
 
+def big_note(n):
+    return [{"nome": f"Produto {k}", "nome_original": f"PROD {k}", "qtd": 1, "un": "UN", "valor": 2.5, "destino": "consumivel", "cat": "c-despensa"} for k in range(n)]
+
+
+class TestBigNote(UnitBase):
+    """A compra do mês, com mais linhas do que cabiam: tudo entra, e os nomes vão à IA em partes."""
+
+    def test_as_163_linhas_entram(self):
+        self.store.settings.update(consumiveis=True)
+        h = _H({"emitente": "Mercado Exemplo", "data": "16/12/2026", "chave": "42261212345678000190650020000123451000123456", "itens": big_note(163)})
+        S._nfce_cache_write({"chave": h._c["chave"], "itens": h._c["itens"], "emitente": "Mercado Exemplo"})
+        S.r_nfce_save(h, {})
+        self.assertEqual((h.data["consumiveis"], len(h.data["items"])), (163, 163))
+        self.assertEqual(len(S._nfce_cache_read(h._c["chave"])["lancado_inventario"]["linhas"]), 163, "lida de novo, a nota diz que todas entraram")
+
+    def test_os_nomes_vao_a_ia_em_partes(self):
+        prompts = []
+
+        def answer(_title, prompt, _entity, timeout):
+            prompts.append(prompt)
+            rows = [ln.split(":")[0] for ln in prompt.split("Linhas do cupom:\n")[1].splitlines()]
+            return json.dumps({"itens": [{"i": int(i), "nome": f"Completo {i}"} for i in rows]})
+        h = _H({"itens": big_note(163)})
+        with mock.patch.object(S, "ai_enabled", return_value=True), mock.patch.object(S, "chat_entity", return_value="conversation.fake"), \
+             mock.patch.object(S, "ai_call_text", side_effect=answer):
+            S.r_nfce_identify(h, {})
+        self.assertEqual((len(prompts), h.data["ia_achados"], h.data["itens"][162]["nome"]), (3, 163, "Completo 162"))
+
+    def test_a_nota_que_falta_lancar_nunca_sai(self):
+        key = lambda k: f"4226121234567800019065002000012345{k:010d}"  # noqa: E731
+        keys = [k for k in map(key, range(100000)) if nfce.access_key(k)][:230] or [key(k) for k in range(230)]
+        for k in keys:
+            S._nfce_cache_write({"chave": k, "itens": big_note(1), "emitente": "Mercado Exemplo"})
+        for k in keys[120:]:
+            S._nfce_cache_refresh(k, {"dispensada": True})
+        S._nfce_cache_write({"chave": keys[0], "itens": big_note(1), "emitente": "Mercado Exemplo"})
+        with open(S.NFCE_CACHE_FILE, encoding="utf-8") as f:
+            kept = json.load(f)
+        self.assertTrue(set(keys[:120]) <= set(kept), "as 120 que esperam ficam")
+        self.assertEqual(len(kept), 220, "das resolvidas, as 100 mais novas")
+
+
 class TestNfceServer(UnitBase):
     def test_rotas_nfce_e_novos_no_servidor(self):
         self.store.settings.update(itens=True, consumiveis=True, ai=True)

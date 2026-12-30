@@ -91,11 +91,10 @@ export class InventoryLink {
           let error = null;
           if (this.items()) {
             try {
-              const got = await this.request("/api/integracao/itens");
+              const got = await this.whole("/api/integracao/itens", "itens");
               this.juntados = mergedOf(got.itens);
               items = (Array.isArray(got.itens) ? got.itens : [])
                 .filter((i) => i && typeof i.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(i.id) && i.nome)
-                .slice(0, 2000)
                 .map((i) => ({ id: i.id, nome: String(i.nome).slice(0, 120), comodo: typeof i.comodo === "string" ? i.comodo : "", zona: String(i.zona || "").slice(0, 60) }));
             } catch (err) {
               // an InventarIA 1.14.0 has the rooms but not the items
@@ -135,6 +134,18 @@ export class InventoryLink {
     return this.busy;
   }
 
+  /** A lista inteira: a resposta diz o `total`, e o resto vem com ?de=. O InventarIA de antes manda uma parte só. */
+  async whole(route, what) {
+    const out = await this.request(route);
+    const rows = Array.isArray(out[what]) ? out[what] : [];
+    while (rows.length && rows.length < (Number(out.total) || 0)) {
+      const more = (await this.request(`${route}?de=${rows.length}`))[what];
+      if (!Array.isArray(more) || !more.length) break;
+      rows.push(...more);
+    }
+    return { ...out, [what]: rows };
+  }
+
   /**
    * Os consumíveis de lá, com a validade (o Usar antes de vencer do Cardápio da semana), por um minuto. Só com Usar consumíveis ligado no
    * InventarIA; sem ele, ou sem resposta, nenhum.
@@ -143,7 +154,7 @@ export class InventoryLink {
     if (!this.info()) return [];
     if (this.lidos && Date.now() - this.lidos.at < 60000) return this.lidos.lista;
     try {
-      const out = await this.request("/api/integracao/consumiveis");
+      const out = await this.whole("/api/integracao/consumiveis", "consumiveis");
       this.lidos = { at: Date.now(), lista: Array.isArray(out.consumiveis) ? out.consumiveis : [] };
       return this.lidos.lista;
     } catch (err) {

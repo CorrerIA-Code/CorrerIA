@@ -11,6 +11,16 @@ from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import benefits
 from assistant import email_bills
+from services.number_options import NUMBERS
+from shared import house_numbers
+
+
+def _number_option(d, a, today):
+    """Muda um número das Opções, com a faixa que o campo da tela aceita."""
+    try:
+        return house_numbers.change(NUMBERS, d.setdefault("ajustes", {}), str(a.get("qual") or ""), a.get("valor"))
+    except ValueError as e:
+        raise definitions.ToolError(str(e)) from None
 
 
 def _registrations(d):

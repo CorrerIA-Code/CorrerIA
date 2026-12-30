@@ -47,6 +47,17 @@ def _nfce_missing(reg) -> dict:
     return {k: True for k in ("falta_gasto", "gasto_duvida") if reg.get(k) and not (k == "gasto_duvida" and reg.get("compra"))}
 
 
+SETTLED_KEPT = 100  # das notas já lançadas ou dispensadas, quantas ficam para o Ler de novo dizer o que já entrou
+
+
+def _is_waiting(reg) -> bool:
+    """A nota falta lançar aqui, ou o gasto dela no GerencIA?"""
+    note = reg.get("nota") if isinstance(reg, dict) else None
+    if not isinstance(note, dict) or not isinstance(note.get("itens"), list) or not note["itens"] or reg.get("dispensada"):
+        return False
+    return not reg.get("lancado_inventario") or bool(reg.get("falta_gasto"))
+
+
 def _nfce_cache_write(note) -> dict:
     """Guarda a nota lida e devolve as marcas de quando ela já tinha passado por aqui."""
     if not isinstance(note, dict):
@@ -72,9 +83,9 @@ def _nfce_cache_write(note) -> dict:
                 new_record["lancado_inventario"] = prev_inv
             new_record.update({k: prev_reg[k] for k in ("falta_gasto", "gasto_duvida", "compra") if prev_reg.get(k)})
             data[ch] = new_record
-            if len(data) > 100:
-                ord_k = sorted(data.items(), key=lambda kv: int((kv[1] or {}).get("em") or 0), reverse=True)
-                data = dict(ord_k[:100])
+            settled = sorted((k for k, v in data.items() if not _is_waiting(v)), key=lambda k: int((data[k] or {}).get("em") or 0), reverse=True)
+            for k in settled[SETTLED_KEPT:]:  # a que falta lançar nunca sai
+                del data[k]
             with contextlib.suppress(OSError):
                 os.makedirs(os.path.dirname(settings.NFCE_CACHE_FILE), exist_ok=True)
                 tmp = f"{settings.NFCE_CACHE_FILE}.{os.getpid()}.tmp"
@@ -148,7 +159,7 @@ def _nfce_cache_marcar_inventaria(key, n_cons, n_items, rows=(), expense=False):
     before = ((_nfce_cache_read(key) or {}).get("lancado_inventario") or {}).get("linhas") or []
     _nfce_cache_refresh(key, {"lancado_inventario": {
         "em": int(time.time()), "consumiveis": int(n_cons), "itens": int(n_items),
-        "linhas": list(dict.fromkeys([*before, *(str(x)[:160] for x in rows if x)]))[:240]}, "dispensada": False,
+        "linhas": list(dict.fromkeys([*before, *(str(x)[:160] for x in rows if x)]))}, "dispensada": False,
         **({"falta_gasto": True, "gasto_duvida": True} if expense else {})})
 
 
@@ -172,11 +183,9 @@ def _nfce_pending():
             return []
         out = []
         for ch, reg in data.items():
-            if not isinstance(reg, dict) or reg.get("dispensada") or (reg.get("lancado_inventario") and not reg.get("falta_gasto")):
+            if not _is_waiting(reg):
                 continue
-            note = reg.get("nota")
-            if not isinstance(note, dict) or not isinstance(note.get("itens"), list) or not note["itens"]:
-                continue
+            note = reg["nota"]
             out.append({
                 "chave": str(ch),
                 "emitente": str(note.get("emitente") or "Estabelecimento"),
@@ -218,7 +227,7 @@ def _nfce_separate_expense(ger, payload, total, installments, before, key_n) -> 
     info = gerencia.gerencia_receives()
     if not info:
         raise settings.ApiError(409, settings.GERENCIA_NOT_SHARED)
-    rows = [p for p in (ger.get("partes") if isinstance(ger.get("partes"), list) else [])[:500] if isinstance(p, dict)]
+    rows = [p for p in (ger.get("partes") if isinstance(ger.get("partes"), list) else []) if isinstance(p, dict)]
     parts = split_receipt.sum_([(str(p.get("categoria") or "")[:80], p.get("valor")) for p in rows], total) or [{"categoria": payload.get("categoria", ""), "valor": total}]
     purchase, did_remove = before or "nf-" + secrets.token_hex(8), not before
     is_muted = correria_browser.EXPENSE_AGAIN if _nfce_cache_read(key_n) else correria_browser.DOUBT_EXPENSE

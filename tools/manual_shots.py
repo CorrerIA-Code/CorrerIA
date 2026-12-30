@@ -79,7 +79,7 @@ UNREAD_NOTICES = """() => { const T = GERENCIA_TESTE, day = T.iso(new Date());
   T.S.ui.tab = 'inicio'; T.loadEmails(); return 0; }"""
 
 # dois celulares que contam o aviso do banco à casa
-NOTICE_SENSORS = """() => { GERENCIA_TESTE.api._sensores = [{ ent: 'sensor.celular_da_ana_aviso', nome: 'Celular da Ana Última notificação', agora: 'Compra de R$ 25,90 APROVADA em PADARIA EXEMPLO', pessoa: 'Ana', sugestao: true },
+NOTICE_SENSORS = """() => { GERENCIA_TESTE.api._sensors = [{ ent: 'sensor.celular_da_ana_aviso', nome: 'Celular da Ana Última notificação', agora: 'Compra de R$ 25,90 APROVADA em PADARIA EXEMPLO', pessoa: 'Ana', sugestao: true },
     { ent: 'sensor.celular_do_beto_aviso', nome: 'Celular do Beto Última notificação', agora: 'Compra de R$ 58,00 APROVADA em LOJA EXEMPLO', pessoa: 'Beto', sugestao: true },
     { ent: 'sensor.impressora_estado', nome: 'Impressora', agora: 'Pronta', pessoa: '', sugestao: false }]; return 0; }"""
 
@@ -220,7 +220,6 @@ SHOTS = {
     },
     "gerencia": {
         "cambio": "Mais › Bancos › Banco Lua › Global › css:[data-a=bc-global][data-k=debito_global] › ~500 › ^Quem tem conta neste banco",
-        "atrasadas": "js:__stage.late() › Caixa › Lançamentos › Resolver várias atrasadas › Aluguel › Internet",
         "cofrinhos": "Caixa › Fluxo › [Cofrinhos]",
         "mudancas": "Mais › Bancos › Banco Lua › Nome := Banco Lua Azul › =Escape",
         "nova-despesa": "Caixa › Adicionar › Ex.: Mercado := Mercado",
@@ -236,6 +235,7 @@ SHOTS = {
         "reembolsos": f"{OPTIONS} › +Reembolsos › Mais › Reembolsos",
         "imposto": "Caixa › Adicionar › Saúde › +Abate no imposto › ^Opções",
         "ajustar-saldo": "Caixa › Ajustar saldo",
+        "atrasadas": "js:__stage.late() › Caixa › Filtros › A pagar e receber › Resolver várias atrasadas › Academia › Dentista",
         "dia-a-dia": "Caixa › Fluxo › ^Saldo em caixa",
         "fluxo-ajustes": f"{OPTIONS} › Num dia fixo › [Fluxo de caixa]",
         "aviso-contas": f"{OPTIONS} › +Avisar no celular#2 › ^O mês fecha",

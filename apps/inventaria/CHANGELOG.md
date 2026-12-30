@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.264.13
+
+- **Vendidos**: ficam todos, com o valor, o dia e as fotos. Antes, na 501ª venda, a mais velha saía. Pela Conversa, a IA acha também uma venda antiga.
+- **Nota fiscal**: entram todas as linhas da nota. Antes, só as 120 primeiras. O **Completar nomes** também vai até o fim, em partes.
+- **Nota que falta lançar**: ela espera por você, mesmo com muitas outras lidas depois.
+- **Casa grande**: os outros módulos recebem todos os itens e todos os consumíveis. Antes, o EconomIA não via do 501º consumível em diante.
+
 ## 1.264.12
 
 - **Anotações no MemorIA**, na ficha de um item: com muitas, aparecem as 10 mais novas e o **Ver todas**. Antes, as que passavam de 30 não apareciam. Precisa do MemorIA 1.155.0.

@@ -21,6 +21,7 @@ import { attrs, classes, asText, html, doMerge, live, nothing, chunks, valorVivo
 import { toast } from "../shared/toast.js";
 import { openIA, aiRead, aiResult, withoutStatementPayments } from "./ai-reader.js";
 import { breakEnd, collapsed } from "./bank-form.js";
+import { numberChoice } from "../components/number-choice.js";
 import { learnedNotices, noticeText } from "./bank-notices.js";
 
 const RECEIVED_SHOWN = 5;  // antes do Ver mais
@@ -176,7 +177,7 @@ export function shoppingCard() {
       <li>Ligue <b>Última notificação</b> e deixe o app ler os avisos.</li>
       <li>Na lista de permissão desse sensor, marque só os aplicativos dos bancos.</li>
       <li>Depois do próximo aviso do banco, o celular aparece aqui como sugestão. Ligue a chave dele.</li></ol>`;
-  h = doMerge(h, (C && C.sensores) ? (L.length ? collapsed('compras-como', 'Outro celular', 1, steps, 'plus', false) : html`<div class="instructions-box"><b>Como configurar</b>${steps}</div>`) : '', learnedNotices());
+  h = doMerge(h, numberChoice('banco_dias'), (C && C.sensores) ? (L.length ? collapsed('compras-como', 'Outro celular', 1, steps, 'plus', false) : html`<div class="instructions-box"><b>Como configurar</b>${steps}</div>`) : '', learnedNotices());
   return html`<section class="card" id="compras">${h}</section>`;
 }
 /* O extrato que chega sozinho, pelo Open Finance. A pessoa liga os bancos no Meu Pluggy e cola aqui as chaves e o código de cada banco; o que é novo

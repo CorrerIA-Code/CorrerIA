@@ -1,18 +1,18 @@
 """Os avisos do banco que esperam a pessoa dizer se é compra, e as formas que a casa aprendeu com as respostas.
 
-Ficam fora do banco de dados de propósito: o Exportar, o backup da pasta share, as Versões e a cópia do dia levam o banco. O texto do aviso sai em
-7 dias, ou quando a pessoa responde, e fica fora também do backup do Home Assistant (o backup_exclude do config.yaml)."""
+Ficam fora do banco de dados de propósito: o Exportar, o backup da pasta share, as Versões e a cópia do dia levam o banco. O texto do aviso sai
+quando a pessoa responde, ou nos dias que a casa escolheu (7 de início), e fica fora também do backup do Home Assistant (o backup_exclude do config.yaml)."""
 import json
 import os
 from datetime import datetime, timedelta
 
+from data import store
+from services.number_options import NUMBERS
 import settings
-from shared import safe_files
+from shared import house_numbers, safe_files
 
 PENDING_FILE = os.path.join(settings.DATA_DIR, "avisos_banco.json")
 LEARNED_FILE = os.path.join(settings.DATA_DIR, "avisos_aprendidos.json")
-KEEP = timedelta(days=7)
-MAX_PENDING, MAX_LEARNED = 30, 60
 TEXTS = ("id", "app", "banco", "pessoa", "quando", "texto", "loja")
 FORM = ("id", "app", "banco", "forma")
 
@@ -47,22 +47,31 @@ def _is_form(item):
     return all(isinstance(item.get(k), str) for k in FORM) and bool(item["id"] and item["forma"]) and isinstance(item.get("compra"), bool)
 
 
+def keep_days():
+    """Por quantos dias o aviso sem resposta fica (Compras do cartão › Guardar o aviso sem resposta por). Com os dados que não abrem, não dá para saber o
+    que a casa escolheu: vale o prazo maior, para não apagar o que ainda espera."""
+    try:
+        return house_numbers.get(NUMBERS, store.read_correctly()["ajustes"], "banco_dias")
+    except (store.DataError, OSError, ValueError):
+        return NUMBERS["banco_dias"].high
+
+
 def pending(now=None):
-    """Os que ainda valem, do mais novo para o mais velho; os de mais de 7 dias não saem daqui nem para a tela."""
-    since = (now or datetime.now()) - KEEP
-    found = _items(PENDING_FILE, "avisos", _is_text, safe_files.delete)  # o arquivo estragado sai: o texto não pode passar dos 7 dias
+    """Os que ainda valem, do mais novo para o mais velho; os que passaram do prazo não saem daqui nem para a tela."""
+    since = (now or datetime.now()) - timedelta(days=keep_days())
+    found = _items(PENDING_FILE, "avisos", _is_text, safe_files.delete)  # o arquivo estragado sai: o texto não pode passar do prazo
     return sorted((x for x in found if datetime.fromisoformat(x["quando"]) > since), key=lambda x: x["quando"], reverse=True)
 
 
 def drop_expired(now=None):
-    """Tira do disco o que passou de 7 dias."""
+    """Tira do disco o que passou do prazo."""
     left = pending(now)
     if len(left) != len(_items(PENDING_FILE, "avisos", lambda x: True, safe_files.delete)):
         save_pending(left)
 
 
 def save_pending(items):
-    _save(PENDING_FILE, "avisos", sorted(items, key=lambda x: x["quando"], reverse=True)[:MAX_PENDING])
+    _save(PENDING_FILE, "avisos", sorted(items, key=lambda x: x["quando"], reverse=True))
 
 
 def has_pending_file():
@@ -75,7 +84,7 @@ def learned():
 
 
 def save_learned(items):
-    _save(LEARNED_FILE, "formas", items[:MAX_LEARNED])
+    _save(LEARNED_FILE, "formas", items)
 
 
 def forget_pending():

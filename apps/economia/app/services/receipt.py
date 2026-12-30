@@ -14,7 +14,7 @@ from assistant import schema
 # O InventarIA manda as linhas da Nota fiscal que ele leu. nota_ver só lê: diz o que da lista está na nota com certeza e o que a pessoa
 # precisa escolher. nota_comprei anota a compra, o preço de cada um e o total da nota, e recomeça a Reposição. nota_desfazer volta tudo.
 # Nada volta para o InventarIA: a nota já cuidou dos consumíveis de lá
-INVOICE_ITEMS = 200
+INVOICE_ITEMS = 990  # o máximo de linhas que uma nota fiscal aceita
 INVOICE_OPTIONS = 4  # os itens da lista oferecidos em cada linha em dúvida
 DONE_INVOICES = {}  # {id: o que cada nota mudou}, as 30 últimas, até o app reiniciar
 _invoice_lock = threading.Lock()
@@ -85,7 +85,7 @@ def invoice_view(datum, app="InventarIA"):
         names = [n for n in dict.fromkeys(" ".join(str(x.get(c) or "").split())[:200] for c in ("nome", "original")) if len(text.norm(n)) >= 2]
         rows.append((names, "kg" if text.norm(x.get("un")) == "kg" else ""))
     if not any(names for names, _ in rows):
-        raise schema.ToolError("Mande os itens da nota, de 1 a 200.")
+        raise schema.ToolError(f"Mande os itens da nota, de 1 a {INVOICE_ITEMS}.")
     by_row = [[] for _ in rows]  # [(nota, palavras do item, produto)]
     for i in cfg.get("lista") or []:
         n = config.name_of_item(i)

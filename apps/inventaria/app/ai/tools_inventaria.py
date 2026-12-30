@@ -160,7 +160,7 @@ def call_fn(name, arguments, person=None, client=None, attachment=None, attachme
             if name == "novidades":
                 return overview._news_items(a)
             if name == "vendas":
-                return sales._sales()
+                return sales._sales(a)
             if name == "amados_e_odiados":
                 return consumables._loved_and_disliked()
             if name == "pilhas":

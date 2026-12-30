@@ -98,7 +98,7 @@ def _clean_tastes(d):
      (os amados, com o tipo, desde o InventarIA)."""
     short = lambda v, n: " ".join(str(v or "").split())[:n]
     loved, disliked, seen_items = [], [], set()
-    for g in (d.get("gostos") if isinstance(d.get("gostos"), list) else [])[:500]:
+    for g in (d.get("gostos") if isinstance(d.get("gostos"), list) else []):
         name = short(g.get("nome"), 120) if isinstance(g, dict) else ""
         if not name or g.get("gosto") not in ("amei", "odiei") or (g["gosto"], text.norm(name)) in seen_items:
             continue

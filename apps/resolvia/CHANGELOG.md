@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.211.1
+
+- **Equipamentos do InventarIA**: numa casa com mais de 2.000 itens, todos aparecem. Precisa do InventarIA 1.264.13.
+
 ## 2.211.0
 
 - **Parada depois de**: em **Mais › Configurações › Opções › No Agora**, escolha com quantos dias na lista uma tarefa conta como parada. Vale para o **Ainda vale?**, os **Gráficos**, o **Relatório**, o sensor e o CorrerIA. Quem não mexer continua com 30 dias.

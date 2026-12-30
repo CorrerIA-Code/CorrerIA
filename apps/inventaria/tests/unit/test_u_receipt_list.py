@@ -61,7 +61,7 @@ class InvoiceInList(UnitBase):
         self.back = {"certos": None}
         self.assertEqual(self.asks({"acao": "ver", "itens": [{"nome": "Sal"}]}), {"certos": [], "duvidas": []})
         self.asks({"acao": "ver", "itens": [{"nome": "Sal"}] * 300})
-        self.assertEqual(len(self.was_done[-1]["itens"]), 200)
+        self.assertEqual(len(self.was_done[-1]["itens"]), 300, "a nota inteira")
 
     def test_comprei_e_desfazer(self):
         with S._LIST_LOCK:

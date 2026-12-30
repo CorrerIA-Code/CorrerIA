@@ -380,7 +380,7 @@ Ligue em **Mais › Configurações › Opções › Investimentos › Financiam
 
 Para ações, fundos imobiliários, ETFs e BDRs. No investimento do tipo **Ações** ou **Fundo imobiliário**, preencha o **Código na bolsa** (como PETR4) e a **Quantidade**: o valor passa a ser a quantidade vezes a cotação. Cada papel é um investimento.
 
-Crie uma conta grátis na [brapi](https://brapi.dev), copie a chave e cole em **Mais › Configurações › Integrações › Cotações da B3 › Salvar e testar**. O GerencIA busca de 6 em 6 horas nos dias de semana, até 40 códigos. Cada código gasta uma consulta, e o cartão mostra quantas o seu plano ainda tem. Se elas não derem até a cota voltar, ele busca mais devagar. **Atualizar agora** busca na hora. A chave fica só no seu Home Assistant. As cotações têm atraso: servem para acompanhar, não para negociar.
+Crie uma conta grátis na [brapi](https://brapi.dev), copie a chave e cole em **Mais › Configurações › Integrações › Cotações da B3 › Salvar e testar**. O GerencIA busca de 6 em 6 horas nos dias de semana. Cada código gasta uma consulta, e o cartão mostra quantas o seu plano ainda tem. Se elas não derem até a cota voltar, ele busca mais devagar, um tanto de cada vez, sempre os de valor mais antigo. **O dia de cada valor**, no cartão, diz de quando é cada um. **Atualizar agora** busca na hora. A chave fica só no seu Home Assistant. As cotações têm atraso: servem para acompanhar, não para negociar.
 
 ### Cota dos fundos
 
@@ -531,7 +531,7 @@ O gasto que já foi lançado, ou que já veio pela fatura ou pelo extrato, não 
 
 Em **Mais › Configurações › Integrações › Compras do cartão**, abra **O que aprendi com os avisos** para ver ou apagar o que foi aprendido.
 
-**Quem vê a frase**: só quem abre o GerencIA. Ela fica guardada até você responder, por no máximo 7 dias, sem o número do cartão, da conta e o CPF. A frase não vai para a IA, o Exportar, o backup nem os outros módulos. O que foi aprendido não guarda o valor, a loja nem nomes.
+**Quem vê a frase**: só quem abre o GerencIA. Ela fica guardada até você responder, pelo tempo que você escolher em **Guardar o aviso sem resposta por**, no cartão **Compras do cartão**, sem o número do cartão, da conta e o CPF. A frase não vai para a IA, o Exportar, o backup nem os outros módulos. O que foi aprendido não guarda o valor, a loja nem nomes.
 
 ### Bancos pelo Open Finance
 
@@ -662,7 +662,7 @@ Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora
 
 - Precisa do medidor geral, do preço do kWh e de pelo menos um mês inteiro guardado no Home Assistant.
 - É uma estimativa: o preço oficial vem sem os impostos. Com placa solar, olhe com cuidado: a compensação não entra na conta.
-- Para mudar de tarifa, peça à distribuidora, que tem até 30 dias. Dá para voltar. Quem tem a tarifa social não pode ter a branca.
+- Para mudar de tarifa, peça à distribuidora. O prazo quem diz é ela, e dá para voltar. Quem tem a tarifa social não pode ter a branca.
 - A hora de cada distribuidora vem da tabela **Hora mais cara da luz**, que o GerencIA busca todo dia. O cartão diz o dia em que a lista foi lida, e **Mais › Configurações › Dados › Tabelas** tem a fonte e o **Atualizar agora**.
 - A hora pode mudar junto com a tarifa. Quando a da sua distribuidora muda, um aviso no **Agora** leva ao cartão. Confira na conta de luz e toque em **Já conferi**, ou escolha a hora nova.
 - Se a sua distribuidora muda de nome, ela continua escolhida, com a mesma hora mais cara. Uma distribuidora nova entra na lista com o nome que a ANEEL usa.

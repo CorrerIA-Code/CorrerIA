@@ -7,6 +7,40 @@ import unittest
 from _boot import UnitBase, server as S
 
 
+class Asks:
+    def __init__(self):
+        self.data = None
+
+    def send_json(self, data, code=200):
+        self.data = data
+
+
+class Parts(UnitBase):
+    """A casa grande vai inteira para os outros apps, em partes: a resposta diz o total, e o ?de= traz o resto."""
+
+    def ask(self, route, src=None):
+        h = Asks()
+        route(h, {} if src is None else {"de": [str(src)]})
+        return h.data
+
+    def test_cinco_mil_itens(self):
+        room = next(r for r in self.store.data["rooms"] if not r.get("kind"))
+        self.store.data["items"] = [{"id": f"i{k}", "name": f"Livro {k}", "room": room["id"], "value": 10} for k in range(5000)]
+        first = self.ask(S.r_integration_items)
+        self.assertEqual((len(first["itens"]), first["total"]), (2000, 5000), "o app de antes recebe o que recebia")
+        rest = [x["id"] for src in (2000, 4000) for x in self.ask(S.r_integration_items, src)["itens"]]
+        self.assertEqual(sorted([x["id"] for x in first["itens"]] + rest), sorted(f"i{k}" for k in range(5000)))
+        self.assertEqual((self.ask(S.r_integration_items, 5000)["itens"], len(self.ask(S.r_integration_items, "x")["itens"])), ([], 2000))
+
+    def test_mil_e_duzentos_consumiveis(self):
+        self.store.settings.update(consumiveis=True)
+        room = self.store.create_room({"kind": "consumiveis"})
+        self.store.data["items"] = [{"id": f"c{k}", "name": f"Produto {k:04d}", "room": room["id"], "gosto": {"v": "amei"}} for k in range(1200)]
+        first = self.ask(S.r_integration_consumables)
+        self.assertEqual((len(first["consumiveis"]), first["total"], len(first["gostos"])), (500, 1200, 1200))
+        self.assertEqual(self.ask(S.r_integration_consumables, 1000)["consumiveis"][-1]["nome"], "Produto 1199")
+
+
 class Connection(UnitBase):
     def test_chave_criada_uma_vez_e_guardada(self):
         c = S.Connection()

@@ -11,7 +11,6 @@ from datetime import datetime, timedelta
 
 BASE = os.environ.get("GERENCIA_BRAPI", "https://brapi.dev/api")
 TICKER_RE = re.compile(r"^(?=.*[A-Z])[A-Z0-9]{4,8}$")
-MAX_TICKERS = 40
 SHORT_WINDOW = 3600  # segundos: uma janela curta é a trava por minuto de quem está sem chave, e não a cota do plano
 KINDS = ("acoes", "fii")  # Os tipos de investimento com código na bolsa
 
@@ -101,16 +100,12 @@ def quote(ticker, token, timeout=15, base=None, quota=None):
 
 
 def papers(d):
-    """Os investimentos com código e quantidade: [(investimento, código, quantidade)], até MAX_TICKERS códigos diferentes."""
-    out, seen_items = [], set()
+    """Os investimentos com código e quantidade: [(investimento, código, quantidade)]."""
+    out = []
     for i in d.get("investimentos", []):
         t, q = clean_ticker(i.get("ticker")), quantity(i.get("qtd"))
-        if not t or not q:
-            continue
-        if t not in seen_items and len(seen_items) >= MAX_TICKERS:
-            continue
-        seen_items.add(t)
-        out.append((i, t, q))
+        if t and q:
+            out.append((i, t, q))
     return out
 
 

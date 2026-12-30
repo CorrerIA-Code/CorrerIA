@@ -545,8 +545,13 @@ class TestElectricityReceiptAndPreview(Cases):
             ultimo: { dia: 10, atual: 50, kwh: 52.3, projetado: 150, kwh_projetado: 156, pago: true }, erro: 'O medidor sumiu.' },
             T.S.enRasc = { preco: '1,1', onde: 'Vila Azul' }, true)""")
         t = card()
-        for s in ("Nenhum medidor no Home Assistant", "Luz Sol · bandeira verde · com impostos", "já está pago", "O medidor sumiu.", "52,3 kWh", "Buscar o preço com IA"):
+        for s in ("Nenhum medidor no Home Assistant", "Luz Sol · bandeira verde · com impostos", "Buscar o preço com IA"):
             self.assertIn(s, t)
+        self.assertNotIn("52,3 kWh", t, "desligado: a conta parada no dia em que desligou não aparece")
+        self.js("(T.S.energia.ligado = true)")
+        for s in ("já está pago", "52,3 kWh", "O medidor sumiu."):
+            self.assertIn(s, card())
+        self.js("(T.S.energia.ligado = false, true)")
         self.assertNotIn("Atualizar agora", t, "desligado: sem o Atualizar")
         h = self.js("T.energyCard()")
         self.assertIn('value="1,1"', h, "o que está sendo escrito fica")

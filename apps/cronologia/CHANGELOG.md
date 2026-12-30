@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.283.5
+
+- **Equipamentos do InventarIA**: numa casa com mais de 2.000 itens, todos aparecem. Precisa do InventarIA 1.264.13.
+
 ## 1.283.4
 
 - **Contas a pagar**: a conta do GerencIA atrasada há mais de dois meses continua aqui até você pagar ou apagar. As de mesmo nome ficam numa linha, a mais velha, com quantas mais faltam. Precisa do GerencIA 1.251.0.

@@ -7,7 +7,7 @@ Na ficha ou na linha de um item da casa ou de um bem, **Pôr à venda** pede o *
 - O preço já vem com o valor do item. O **Percentual sobre o valor** (−30% a +30%, ou outro) calcula a partir dele. O **Preço de mercado**, com o **SerpApi** ou a **IA**, tem **Buscar preço de mercado** e **Usar este preço**.
 - Para vários de uma vez: **Selecionar**, em Buscar, num cômodo ou nas Vendas. **Alterar** muda o preço de todos pelo percentual, e **Como vão ficar** mostra cada um antes. **Tirar da venda** tira, com **Desfazer**.
 
-**Vendido** pede o valor e o dia. O item sai do inventário, do patrimônio e dos outros módulos e vai para **Vendidos**, no fim das Vendas. Ali, **Desfazer** traz de volta ao cômodo, e **Apagar** tira de vez. Com o GerencIA, a janela pergunta **Lançar o recebimento no GerencIA?**: o valor entra lá no dia da venda. Com **Não lançar**, o botão continua na linha. Desfazer a venda não apaga o recebimento.
+**Vendido** pede o valor e o dia. O item sai do inventário, do patrimônio e dos outros módulos e vai para **Vendidos**, no fim das Vendas, e fica lá até você apagar. Ali, **Desfazer** traz de volta ao cômodo, e **Apagar** tira de vez. Com o GerencIA, a janela pergunta **Lançar o recebimento no GerencIA?**: o valor entra lá no dia da venda. Com **Não lançar**, o botão continua na linha. Desfazer a venda não apaga o recebimento.
 
 ### Vendeu? O resto vai junto
 

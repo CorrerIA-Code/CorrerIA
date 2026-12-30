@@ -125,6 +125,14 @@ class TestReading(unittest.TestCase):
         with open(self.file, "w", encoding="utf-8") as f:
             f.write(c.pop("_texto", None) or json.dumps(c))
 
+    def test_o_patrimonio_conta_a_casa_grande_inteira(self):
+        every = [{"id": f"i{k}", "nome": f"Livro {k}", "comodo": "sala", "categoria": "livros", "valor": 10} for k in range(4500)]
+        s = self.server()
+        src = lambda h: int((h.path.split("?de=") + ["0"])[1])  # noqa: E731
+        s.route_list["/api/integracao/itens"] = lambda h, body: (200, {"itens": every[src(h):src(h) + 2000], "total": 4500, "versao": "1.17.0"})
+        self.connection(url=s.url, chave="k")
+        self.assertEqual(sum(i["valor"] for i in self.b.read()["itens"]), 45000)
+
     def test_sem_arquivo_ou_arquivo_ruim(self):
         self.assertIsNone(self.b.connection())
         self.connection(_texto="{não é json")

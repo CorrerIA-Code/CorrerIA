@@ -223,13 +223,13 @@
       T.render();
       return 0;
     },
-    /** Contas de meses atrás que ninguém marcou, no Caixa do GerencIA: a demonstração vem com tudo pago. */
+    /** Contas de meses atrás que ninguém marcou como pagas. */
     late() {
-      const T = window.GERENCIA_TESTE, old = [["Aluguel", 1500, 75], ["Aluguel", 1500, 45], ["Aluguel", 1500, 15], ["Internet", 120, 40], ["Internet", 120, 10], ["Condomínio", 480, 20]];
-      const bills = old.map(([description, value, days], n) => ({ id: `atrasada${n}`, conta: "k-lua-ana", cartao: false, recorrencia: null, competencia: null, parcela: null, grupo: null, tipo: "despesa",
-        descricao: description, valor: value, categoria: "c-contas", data: at(-days).slice(0, 10), pago: false }));
-      T.S.d = { ...T.S.d, lancamentos: [...T.S.d.lancamentos, ...bills] };
-      T.S.ui.cxFiltro = "pendentes";
+      const T = window.GERENCIA_TESTE, bill = (description, value, category, days) => ({ id: `late-${description}-${days}`, tipo: "despesa", descricao: description, valor: value,
+        categoria: category, conta: "k-lua-ana", cartao: false, data: at(-days).slice(0, 10), pago: false, obs: "" });
+      const old = [[430, "IPVA", 890], [240, "Dentista", 350]].map(([days, description, value]) => bill(description, value, "c-saude", days));
+      const gym = [310, 280, 250, 220, 190].map((days) => bill("Academia", 99, "c-saude", days));
+      T.S.d = { ...T.S.d, lancamentos: [...T.S.d.lancamentos, ...old, ...gym] };
       T.render();
       return 0;
     },

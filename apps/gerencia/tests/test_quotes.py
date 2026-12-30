@@ -79,8 +79,6 @@ class TestModule(Base):
     def test_papeis_e_aplicar(self):
         d = S.load()
         self.assertEqual([(i["id"], t, q) for i, t, q in C.papers(d)], [("i1", "BOLA3", 100.0), ("i2", "CASA11", 2.5), ("i3", "BOLA3", 1.0)])
-        with mock.patch.object(C, "MAX_TICKERS", 1):
-            self.assertEqual([i["id"] for i, _, _ in C.papers(d)], ["i1", "i3"], "passou do limite de códigos: o mesmo código ainda entra")
         self.assertEqual(C.apply(d, {"BOLA3": {"preco": 10.5, "em": "x"}}, "2026-11-15"), 2)
         i1, i2 = d["investimentos"][0], d["investimentos"][1]
         self.assertEqual((i1["valor"], i1["data_valor"], i1["cotacao"]), (1050.0, "2026-11-15", {"preco": 10.5, "em": "x"}))
@@ -126,6 +124,21 @@ class TestServer(Base):
         self.assertIn("limite de consultas", S.refresh_quotes()["erro"])
         self.assertEqual(S.load()["investimentos"][1]["valor"], 275.0, "parou no limite: o resto fica para a próxima")
         self.assertEqual(S.change_quotes({"apagar": True})["tem"], False)
+
+    def test_do_41o_codigo_em_diante_o_valor_tambem_muda(self):
+        codes = [f"AB{chr(65 + k // 26)}{chr(65 + k % 26)}3" for k in range(60)]
+        d = S.load()
+        d["investimentos"] = [role(f"p{k}", t, 10) for k, t in enumerate(codes)]
+        S.save(d, version=False)
+        with open(S.BRAPI_FILE, "w", encoding="utf-8") as f:
+            json.dump({"token": KEY}, f)
+        with mock.patch.object(C, "quote", side_effect=lambda t, tok, quota: {"preco": 5, "em": "x"}):
+            S.refresh_quotes(25)
+            first = S.quotes_state()["dias"]
+            self.assertEqual((first[0], first[-1]["em"]), ({"codigo": codes[25], "em": "2026-01-01"}, date.today().isoformat()), "a tela diz o dia de cada um, o mais velho primeiro")
+            S.refresh_quotes(25)
+            S.refresh_quotes(10)
+        self.assertEqual({i["valor"] for i in S.load()["investimentos"]}, {50}, "em três vezes, os 60")
 
     def test_na_hora_de_6_em_6_horas_nos_dias_de_semana(self):
         S._brapi_write({"token": KEY})
@@ -241,11 +254,19 @@ class TestQuota(unittest.TestCase):
             self.assertEqual(self.quota(**bad), {"usadas": 9, "limite": None, "restam": None, "renova": "", "real": False}, bad)
 
     def test_a_short_quota_slows_down(self):
-        pause = lambda codes, **plan: S._pause({"plano": {"limite": 1000, "restam": 1000, "renova": "2027-02-04T10:00:00", **plan}}, codes, self.NOW).total_seconds() / 3600  # noqa: E731
+        pause = lambda codes, **plan: S._pace({"plano": {"limite": 1000, "restam": 1000, "renova": "2027-02-04T10:00:00", **plan}}, codes, self.NOW)[0].total_seconds() / 3600  # noqa: E731
         self.assertEqual((pause(5), pause(0)), (6, 6))
         self.assertAlmostEqual(pause(20), 30 * 24 / 49, msg="30 dias para 49 voltas")
-        self.assertEqual(pause(20, restam=30), 720, "não dá nem uma volta: espera a cota")
-        self.assertEqual((pause(20, renova=""), S._pause({}, 40, self.NOW).total_seconds() / 3600), (6, 6))
+        self.assertEqual(pause(20, restam=20), 720, "nenhuma consulta: espera a cota")
+        self.assertEqual((pause(20, renova=""), S._pace({}, 40, self.NOW)[0].total_seconds() / 3600), (6, 6))
+
+    def test_more_codes_than_the_quota_take_turns(self):
+        plan = {"plano": {"limite": 1000, "restam": 50, "renova": "2027-01-15T10:00:00"}}
+        pause, some = S._pace(plan, 120, self.NOW)
+        self.assertEqual((pause.total_seconds() / 3600, some), (8, 1), "30 consultas em 10 dias: uma de 8 em 8 horas")
+        pause, some = S._pace({"plano": {**plan["plano"], "restam": 220}}, 300, self.NOW)
+        self.assertEqual((some, round(pause.total_seconds() / 3600, 1)), (5, 6), "200 consultas em 40 vezes: 5 de cada vez")
+        self.assertEqual(S._in_turn({"vez": {"A": "2027-01-02", "B": "2027-01-01"}}, ["A", "B", "C", "B"]), ["C", "B", "A"], "o que nunca foi buscado e, depois, o mais velho")
 
 
 if __name__ == "__main__":

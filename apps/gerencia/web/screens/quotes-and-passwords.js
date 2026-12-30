@@ -13,6 +13,7 @@ import { site } from "../shared/ai-usage.js";
 import { manages } from "../shared/home-assistant.js";
 import { classes, html, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
+import { collapsed } from "./bank-form.js";
 import { ADDED, otherButton, afterTheOther } from "./benefit-form.js";
 
 export function brapiQuotaHtml(quota) {
@@ -41,6 +42,7 @@ export function quotesCard() {
     const quotaHtml = brapiQuotaHtml(C.cota);
     body = html`<div class="status${C.erro ? ' manual' : ''}" id="quotes-status">Chave ${C.fim} · ${C.papeis ? (C.papeis === 1 ? '1 investimento com código' : C.papeis + ' investimentos com código') + ' · ' + when : 'nenhum investimento com código'}${C.erro ? html`<br>${C.erro}` : ''}</div>
       ${quotaHtml}
+      ${collapsed('quote-days', 'O dia de cada valor', (C.dias || []).length, () => html`<div class="emails">${C.dias.map(x => html`<div class="email-l"><span><b>${x.codigo}</b><small>${x.em ? fData(pData(x.em)) : 'Sem valor'}</small></span></div>`)}</div>`, 'calendar')}
       ${!owner ? html`<button class="btn out footer" data-a="cot-atualizar" ?disabled=${!C.papeis}>${ic('refresh')}Atualizar agora</button>${KEYS_SOLO}` : html`
       <div class="invest-actions footer"><button class="btn out" data-a="cot-atualizar" ?disabled=${!C.papeis}>${ic('refresh')}Atualizar agora</button>
         <button class="btn risk" data-a="cot-apagar">${ic('trash')}Tirar a chave</button></div>`}`;

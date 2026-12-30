@@ -66,6 +66,16 @@ def how_many(qty):
     return max(1, int(m.group(1))) if m else 1
 
 
+ITEMS_PART, CONSUMABLES_PART = 2000, 500  # quantos vão em cada resposta; o app que lê pede o resto com ?de=
+
+
+def _part(rows, query, size):
+    """A parte pedida, da posição ?de= em diante, e quantos são ao todo. O app de antes não sabe pedir: recebe a primeira."""
+    src = str((query.get("de") or ["0"])[0])
+    src = int(src) if src.isdigit() else 0
+    return rows[src:src + size], len(rows)
+
+
 def r_integration_items(h, query):
     """Os itens (equipamentos, móveis…), para os outros apps: o ResolvIA liga uma tarefa a um deles; o GerencIA soma os valores
     no patrimônio (com a data do valor, para depreciar)."""
@@ -81,7 +91,8 @@ def r_integration_items(h, query):
                 # Os ids de quem o Juntar pôs nele, para o MemorIA trocar nos blocos
                 **({"juntados": [j["id"] for j in merge_rules.clean_joined(it.get("joined"))]} if it.get("joined") else {})} for it in items if it.get("id")]
         cats = store.STORE.cat_map()  # as categorias da casa (editáveis em Mais > Categorias)
-    h.send_json({"versao": settings.VERSION, "itens": out[:2000], "categorias": cats})
+    part, total = _part(out, query, ITEMS_PART)
+    h.send_json({"versao": settings.VERSION, "itens": part, "total": total, "categorias": cats})
 
 
 def r_integration_consumables(h, query):
@@ -113,8 +124,9 @@ def r_integration_consumables(h, query):
         loved = [{"tipo": o["tipo"], "nome": o["nome"], **({"porque": o["por"]} if o.get("por") else {})}
                   for o in store.STORE.loved()] if enabled.consumables_enabled() else []
     # desligado, nada para os outros apps (nem os gostos)
-    h.send_json({"versao": settings.VERSION, "ligado": enabled.consumables_enabled(), "consumiveis": out[:500],
-                 **({"gostos": tastes[:500], "odiados": disliked, "amados": loved} if enabled.consumables_enabled() else {})})
+    part, total = _part(out, query, CONSUMABLES_PART)
+    h.send_json({"versao": settings.VERSION, "ligado": enabled.consumables_enabled(), "consumiveis": part, "total": total,
+                 **({"gostos": tastes, "odiados": disliked, "amados": loved} if enabled.consumables_enabled() else {})})
 
 
 def r_integration_tastes(h, query):

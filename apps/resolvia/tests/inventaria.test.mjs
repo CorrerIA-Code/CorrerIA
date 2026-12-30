@@ -116,6 +116,16 @@ describe("Inventaria.refresh", () => {
     assert.equal(req.method, "GET");
   });
 
+  it("the big house comes in parts: every item, also past the first 2,000", async () => {
+    const all = Array.from({ length: 4500 }, (_, k) => ({ id: `i${k}`, nome: `Item ${k}`, comodo: "cozinha" }));
+    const part = (src) => [200, { itens: all.slice(src, src + 2000), total: all.length }];
+    const { i } = inv({ items: true, r: { "/api/integracao/itens": part(0), "/api/integracao/itens?de=2000": part(2000), "/api/integracao/itens?de=4000": part(4000) } });
+    const st = await i.refresh();
+    assert.deepEqual([st.itens.length, st.itens.at(-1).nome], [4500, "Item 4499"]);
+    routes["/api/integracao/itens?de=2000"] = [200, { itens: [], total: all.length }];
+    assert.equal((await i.refresh()).itens.length, 2000, "the rest did not come: what came stays, without asking forever");
+  });
+
   it("with the equipment on, also reads the items (even with the rooms off)", async () => {
     reset();
     const { i } = inv({ rooms: false, items: true });

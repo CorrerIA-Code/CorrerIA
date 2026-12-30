@@ -54,7 +54,7 @@ class TestList(unittest.TestCase):
                                  "editar_lancamento", "alterar_lancamentos", "apagar_lancamento", "marcar_pago", "atualizar_investimento",
                                  "transferir_investimento", "apagar_investimento", "novo_investimento",
                                  "ajustar_saldo", "lancar_fatura_do_email", "ignorar_fatura_do_email", "editar_fixo", "encerrar_fixo", "reabrir_fixo",
-                                 "usar_beneficio", "novo_beneficio", "editar_beneficio", "nova_meta", "editar_meta", "novo_programa_milhas", "atualizar_milhas", "nova_categoria", "editar_categoria", "editar_banco", "depreciacao", "regra_remetente", "sensores_do_aviso_do_banco", "dispensar_dica", "lancar_horas", "apagar_horas", "nao_trabalhei", "salario_por_hora", "mes_fecha", "avisos_do_que_vence", "guardar_contas_do_ano", "meta_da_reserva", "acertar", "mudar_cofrinho", "mudar_financiamento", "mudar_reembolso", "novo_banco", "novo_fixo"])
+                                 "usar_beneficio", "novo_beneficio", "editar_beneficio", "nova_meta", "editar_meta", "novo_programa_milhas", "atualizar_milhas", "nova_categoria", "editar_categoria", "editar_banco", "depreciacao", "regra_remetente", "sensores_do_aviso_do_banco", "dispensar_dica", "lancar_horas", "apagar_horas", "nao_trabalhei", "salario_por_hora", "mes_fecha", "avisos_do_que_vence", "numero_das_opcoes", "guardar_contas_do_ano", "meta_da_reserva", "acertar", "mudar_cofrinho", "mudar_financiamento", "mudar_reembolso", "novo_banco", "novo_fixo"])
         for f in fs:
             self.assertRegex(f["nome"], r"^[a-z0-9_]{1,40}$")
             self.assertTrue(f["titulo"] and f["descricao"])
@@ -1489,6 +1489,20 @@ class TestNewOnes196(unittest.TestCase):
                            ({"banco": "b1", "conta": "k2", "limite": 10}, "não tem cartão")):
             with self.assertRaisesRegex(definitions.ToolError, error):
                 call_fn("editar_banco", args, self.d)
+
+
+class TestNumbers(unittest.TestCase):
+    """A IA muda os números das Opções com a mesma regra do campo."""
+
+    def test_ver_e_mudar(self):
+        d = data()
+        shown = {x["qual"]: x for x in json.loads(call_fn("numero_das_opcoes", {}, d)[0])}
+        self.assertEqual((shown["banco_dias"]["valor"], shown["email_guardar"]["aceita"]), ("7 dias", "De 5 a 1000 faturas, ou 0 para «Sem limite»."))
+        self.assertIn("Sem limite", call_fn("numero_das_opcoes", {"qual": "email_guardar", "valor": 0}, d)[0])
+        self.assertEqual(d["ajustes"]["email_guardar"], 0)
+        for bad in ({"qual": "banco_dias", "valor": 61}, {"qual": "banco_dias", "valor": 0}, {"qual": "outro", "valor": 1}):
+            with self.assertRaises(definitions.ToolError):
+                call_fn("numero_das_opcoes", bad, d)
 
 
 class TestNow1106(unittest.TestCase):

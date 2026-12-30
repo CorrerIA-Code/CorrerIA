@@ -17,7 +17,7 @@ import { $, $$, LS, ic, icTxt, int, money, moneyInput, numTxt, plural } from "..
 import { attrs, draw, asText, html, live, chunks, valorVivo } from "../shared/lit.js";
 import { onSale, groupByHtml, foldGroups, groupMarkup } from "./goods.js";
 import { emptyMark } from "./home.js";
-import { SEL, SEL_SCREEN } from "./search.js";
+import { SEL, SEL_SCREEN, longList } from "./search.js";
 
 export function saleHtml(it) {
   const s = it.sale, bt = (act, iconName, txt, cls = "") => html`<button type="button" class="btn${cls}" data-act="${act}" data-id="${it.id}">${ic(iconName)}${txt}</button>`;
@@ -62,7 +62,7 @@ export function viewSales() {
         ${sel ? selBar(ns, plural(ns, one, many), "sel-tirar-venda", "close", "Tirar da venda") : ""}`
       : html`<p class="muted sales-nothing">Nada à venda agora.</p>`}
       ${soldItems.length ? html`<details class="news-out sold" ?open=${live(!!(document.querySelector(".sold[open]")))}><summary>${ic("chev", "sm")}${oti("archive")}Vendidos (${int(soldItems.length)})</summary>
-        <p class="sold-sum">${money(soldItems.reduce((t, v) => t + (+v.soldValue || 0), 0))} no total</p><ul class="sold-l">${soldItems.map(rowV)}</ul></details>` : ""}
+        <p class="sold-sum">${money(soldItems.reduce((t, v) => t + (+v.soldValue || 0), 0))} no total</p>${longList(soldItems, rowV, "sold-l")}</details>` : ""}
     </div>`;
 }
 // Pôr à venda por Mais › Vendas (o + da barra e o botão da lista vazia): os itens da casa e os bens que não estão à venda, com a busca no alto; o

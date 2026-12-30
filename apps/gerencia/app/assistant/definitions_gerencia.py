@@ -9,6 +9,7 @@ from services import cash_or_installments
 from services import refund
 from services import emergency_fund
 from services import due_notices
+from services.number_options import NUMBERS
 
 
 MAX_PERIOD = 400   # dias de uma busca de lançamentos
@@ -558,6 +559,10 @@ TOOLS = [
      "entrada": _obj({"assunto": {"type": "string", "enum": ["contas", "investimentos"]}, "ligado": {"type": "boolean"},
                       "horario": {"type": "string", "description": "Só nas contas: HH:MM (09:00)."},
                       "dias_antes": {"type": "integer", "minimum": 0, "maximum": due_notices.DAYS_UNTIL, "description": "Só nas contas: quantos dias antes de vencer (0: no dia)."}})},
+    {"nome": "numero_das_opcoes", "titulo": "Números das opções", "grava": True,
+     "descricao": "Um número das Opções: por quanto tempo guardar, quantos guardar, quanto antes avisar. Sem nada, lista todos, com o valor de agora e o que "
+                  "cada um aceita. Com qual e valor, muda (0 é o Sem limite, onde ele vale).",
+     "entrada": _obj({"qual": {"type": "string", "enum": list(NUMBERS)}, "valor": {"type": "integer", "minimum": 0}})},
     {"nome": "guardar_contas_do_ano", "titulo": "Ajustar as contas do ano", "grava": True,
      "descricao": "Diz em qual investimento fica o dinheiro guardado para as contas do ano e quais entradas de uma vez por ano, como o 13º, "
                   "ajudam a pagar. Os ids estão em gerencia_contas_do_ano e gerencia_investimentos.",

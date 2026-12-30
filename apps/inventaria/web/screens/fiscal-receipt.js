@@ -266,19 +266,24 @@ export function openFiscalReceipt(opts = {}) {
     } catch (e) { st.ocupado = ""; st.erro = e.message || "Não consegui ler a nota aberta."; drawView(); }
   };
 
+  const NAMES_PART = 60;
   const completeNames = async () => {
     const idxs = st.itens.reduce((acc, it, i) => { if (it.ok && !it.ean_achado && !it.ia_achado) acc.push(i); return acc; }, []);
     if (!idxs.length) { st.erro = "Marque pelo menos um item pendente para completar."; drawView(); return; }
-    st.erro = ""; st.info = ""; st.ocupado = "Identificando nomes completos…"; drawView();
+    st.erro = ""; st.info = "";
+    const r = { ean_achados: 0, ia_achados: 0, ean_faltam: 0 };
     try {
-      const r = await API.post("api/nfce/identificar", {
-        chave: (st.nota && st.nota.chave) || st.chave || "",
-        indices: idxs,
-        itens: idxs.map((i) => st.itens[i]),
-      });
-      if (Array.isArray(r.itens)) {
-        idxs.forEach((origIdx, pos) => {
-          const ret = r.itens[pos], it = st.itens[origIdx];
+      for (let src = 0; src < idxs.length; src += NAMES_PART) { // a nota grande vai em partes, e o que já voltou fica
+        const part = idxs.slice(src, src + NAMES_PART);
+        st.ocupado = idxs.length > NAMES_PART ? `Identificando nomes completos… ${src} de ${idxs.length}` : "Identificando nomes completos…"; drawView();
+        const got = await API.post("api/nfce/identificar", {
+          chave: (st.nota && st.nota.chave) || st.chave || "",
+          indices: part,
+          itens: part.map((i) => st.itens[i]),
+        });
+        for (const k of Object.keys(r)) r[k] += +got[k] || 0;
+        if (Array.isArray(got.itens)) part.forEach((origIdx, pos) => {
+          const ret = got.itens[pos], it = st.itens[origIdx];
           if (!ret || !it) return;
           st.itens[origIdx] = {
             ...it,

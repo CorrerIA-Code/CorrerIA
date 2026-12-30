@@ -185,10 +185,25 @@ class House(WithServer):
         S.purchase_arrived(notice())
         self.assertEqual((self.waiting(), os.path.exists(S.PENDING_FILE)), ([], False))
 
-    def test_only_the_newest_stay(self):
+    def test_every_one_waits_for_the_person(self):
         for k in range(35):
             S.purchase_arrived(notice(NEW.replace("32,40", f"{k + 1},00"), s=-k * 400))
-        self.assertEqual((len(self.waiting()), self.waiting()[0]["valor"]), (30, 1))
+        self.assertEqual((len(self.waiting()), self.waiting()[0]["valor"], self.waiting()[-1]["valor"]), (35, 1, 35), "a compra mais antiga também espera")
+
+    def test_the_house_chooses_for_how_long(self):
+        S.purchase_arrived(notice())
+        x = self.waiting()[0]
+        month = lambda n: dict(x, id=f"d{n}", quando=(datetime.now() - timedelta(days=n)).isoformat(timespec="seconds"))  # noqa: E731
+        d = S.load()
+        d["ajustes"]["banco_dias"] = 30
+        S.save(d, version=False)
+        S.save_pending([x, month(20), month(29), month(31)])
+        S.tidy()
+        with open(S.PENDING_FILE, encoding="utf-8") as f:
+            self.assertEqual([n["id"] for n in json.load(f)["avisos"]], [x["id"], "d20", "d29"], "um mês de férias")
+        d["ajustes"]["banco_dias"] = 7
+        S.save(d, version=False)
+        self.assertEqual([n["id"] for n in S.pending()], [x["id"]])
 
     # ---- o mesmo gasto uma vez só
     def test_already_launched_by_hand(self):
@@ -283,7 +298,7 @@ class House(WithServer):
     def test_the_deadline_holds_when_the_data_does_not_open(self):
         S.purchase_arrived(notice())
         x = self.waiting()[0]
-        S.save_pending([x, dict(x, id="velho", quando=(datetime.now() - timedelta(days=8)).isoformat(timespec="seconds"))])
+        S.save_pending([x, dict(x, id="velho", quando=(datetime.now() - timedelta(days=61)).isoformat(timespec="seconds"))])
         with mock.patch.object(S.store, "read_correctly", side_effect=S.store.DataError()):
             S.tidy_quietly()
         with open(S.PENDING_FILE, encoding="utf-8") as f:

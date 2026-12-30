@@ -4,6 +4,7 @@ import { $, $$, LS, ic } from "../helpers/format.js";
 import { attrs, html, live, valorVivo } from "../shared/lit.js";
 import { foldKey } from "./folds.js";
 import { cfgPairs } from "./mosaic.js";
+import { everyRow } from "../screens/search.js";
 
 /* O campo fica sempre no alto da lista e filtra enquanto se escreve, sem acento nem maiúscula; o X limpa. BUSCA: o que está escrito em cada busca. */
 export const SEARCH = {};
@@ -61,6 +62,7 @@ export function applySearches() {
     }
     if (k === "bens" || k === "cons" || k === "vendas" || k === "amados" || k === "conf") {
       let someOne = false;
+      if (k === "vendas" && q) everyRow();
       for (const li of $$("#view .mscreen .ilist > li, #view .mscreen .sold-l > li")) { const v = !q || hasAll(fold(li.dataset.busca || li.textContent), q); li.hidden = !v; if (v) someOne = true; }
       for (const z of $$("#view .mscreen .zone.fold-z")) {
         const n = $$(".ilist > li:not([hidden])", z).length;
