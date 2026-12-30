@@ -105,6 +105,7 @@ def fuel_state(fetch=False, wait=False, map_data=True):
         return {"cidade": "", "produtos": [], "buscando": False,
                 "erro": "Não consegui achar a cidade do seu CEP. Tente de novo." if cfg.get("cep") else "Falta o CEP da casa, em Configurações › Casa."}
     radius = comb_radius(cfg)
+    busy = COMB["rodando"]  # antes do guardado: a busca que acabasse no meio saía como parada, com os preços de antes, e a tela não perguntava mais
     m = read_map_gas_stations(radius) if radius else None
     c = data_files.read_json(FUEL, {}) or {}
     c = c if isinstance(c, dict) and c.get("cidade") == city and c.get("uf") == uf else {}
@@ -121,6 +122,7 @@ def fuel_state(fetch=False, wait=False, map_data=True):
         if t and wait:
             t.join()
             return fuel_state()
+        busy = True
     rows, error, notice = c.get("linhas") or [], COMB["erro"], ""
     if radius and m is None and COMB["erro_mapa"] and (m := _last_map(radius, city)):
         notice = "O mapa dos postos não respondeu: aparecem os da última leitura."
@@ -128,7 +130,7 @@ def fuel_state(fetch=False, wait=False, map_data=True):
         rows = gas_stations_in_radius(rows, m["postos"], radius)
         if c.get("linhas") and not rows and not error:
             error = f"Nenhum posto da pesquisa da ANP a até {names._km_txt(radius)} km de casa. Aumente a Distância em Configurações › Casa › Onde."
-    elif radius and not COMB["rodando"] and c.get("linhas"):
+    elif radius and not busy and c.get("linhas"):
         notice = COMB["erro_mapa"] or f"Aparecem os postos da cidade toda. Toque em Atualizar para ver só os de até {names._km_txt(radius)} km."
     stale = _stale(rows)
     notice = " ".join(x for x in (notice, stale) if x)
@@ -136,7 +138,7 @@ def fuel_state(fetch=False, wait=False, map_data=True):
     order = [k for k, _ in anp.PRODUCTS_LIST]
     products = [{"produto": p, "nome": anp.product_name(p), "data": x["data"], "media": x["media"], "n": x["n"], "postos": x["postos"][:5]}
                 for p, x in sorted(r.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else 99)]
-    return {"cidade": city, "uf": uf, "buscado_em": c.get("buscado_em") or "", "buscando": COMB["rodando"], "erro": error, "produtos": products,
+    return {"cidade": city, "uf": uf, "buscado_em": c.get("buscado_em") or "", "buscando": busy, "erro": error, "produtos": products,
             "raio_km": radius if m is not None else 0, "aviso": notice, "velho": stale, "fonte": source_page()}
 
 

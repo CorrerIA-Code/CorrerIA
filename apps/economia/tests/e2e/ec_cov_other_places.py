@@ -34,8 +34,8 @@ async def in_sample():
         check("Os gráficos aparecem no EconomIA instalado" in r[0] and r[1] == "Rua das Flores, Centro, Exemplópolis - SP" and r[2] is None, f"os gráficos e o CEP ({r})")
     # falar, com o microfone recusado: o Exemplo simula
     async with screen(responses=RELEASE, init=CAMERA) as (pg, _api):
-        r = await pg.evaluate("""async () => { window.MIDIA_ERRO = 'NotAllowedError'; T.goTo('lista'); T.openSpeech(); await ate(() => T.voiceRec === 'on'); T.REC.segundos = () => 9999; await ate(() => T.voiceRec === 'off' && !el('fotoItens').hidden && el('fotoItens').children.length, 6000); const a = [...el('fotoItens').querySelectorAll('textarea')].map((x) => x.value).join(' '); if (T.DLG) T.closeDialog(); await dorme(80);
-          T.opensChat(); await dorme(80); el('chatMic').click(); await ate(() => T.CHAT.voz === 'on'); T.CHAT.grav.segundos = () => 9999; await ate(() => el('chatTxt').value, 4000); return [a, el('chatTxt').value]; }""")
+        r = await pg.evaluate("""async () => { window.MIDIA_ERRO = 'NotAllowedError'; T.goTo('lista'); T.openSpeech(); await ate(() => T.voiceRec === 'on'); T.REC.seconds = () => 9999; await ate(() => T.voiceRec === 'off' && !el('fotoItens').hidden && el('fotoItens').children.length, 6000); const a = [...el('fotoItens').querySelectorAll('textarea')].map((x) => x.value).join(' '); if (T.DLG) T.closeDialog(); await dorme(80);
+          T.opensChat(); await dorme(80); el('chatMic').click(); await ate(() => T.CHAT.voz === 'on'); T.CHAT.grav.seconds = () => 9999; await ate(() => el('chatTxt').value, 4000); return [a, el('chatTxt').value]; }""")
         check("Leite" in r[0] and r[1] == "Onde a compra fica mais barata?", f"falar, no Exemplo, até o tempo máximo ({r})")
     # num arquivo, aberto direto
     async with async_playwright() as p:

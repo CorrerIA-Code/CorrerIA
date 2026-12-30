@@ -205,6 +205,21 @@ class TheReading(Base):
             self.assertTrue(self.e.public_item()["lendo"])
         self.assertEqual(self.e.check(), 1)
 
+    def test_a_leitura_que_acaba_no_meio_ainda_aparece(self):
+        """A tela só pergunta de novo enquanto está lendo: sem isso, o e-mail achado só aparecia ao reabrir."""
+        self.enable()
+        state = self.e.state
+
+        def ends_now():
+            d = state()
+            if self.e.is_reading.locked():
+                self.e.is_reading.release()
+            return d
+        self.e.is_reading.acquire()
+        with mock.patch.object(self.e, "state", ends_now):
+            self.assertTrue(self.e.public_item()["lendo"], "o que foi lido é o de antes")
+        self.assertFalse(self.e.public_item()["lendo"])
+
     def test_a_tela_le_enquanto_o_app_grava(self):
         """O Windows nega a troca de um arquivo que outra parte do app está lendo: a leitura e a gravação esperam uma a outra."""
         self.enable()

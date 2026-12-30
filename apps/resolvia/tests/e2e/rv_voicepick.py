@@ -71,7 +71,7 @@ async def main():
         check(prefs().get("voice_engine") == "stt.faster_whisper", f"saved ({prefs().get('voice_engine')})")
         txt = await panel.inner_text()
         check("Transcreve com faster-whisper." in txt, f"says it ({txt[:200]!r})")
-        check("atualizada" in await a.locator(".toast").inner_text(), "toast")
+        check("Passar a fala para texto: atualizado" in await a.locator(".toast").inner_text(), "toast")
         # Falar now goes to Whisper, in Portuguese as Whisper names it
         check(await speak(pg, a, sheet), "Falar with Whisper: the items to check")
         log = fake_log()

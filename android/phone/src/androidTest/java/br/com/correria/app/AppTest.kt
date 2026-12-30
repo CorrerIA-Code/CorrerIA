@@ -49,7 +49,7 @@ class AppTest : PhoneTestBase() {
         typeAddress("localhost:8124")
         find(By.textStartsWith("Neste endereço não está o site do CorrerIA."))
         typeAddress("localhost:1")
-        find(By.textStartsWith("Não consegui abrir este endereço."))
+        findCannotOpen()
         shot("2-wrong-address")
         typeAddress("localhost:8123")
         typePassword()

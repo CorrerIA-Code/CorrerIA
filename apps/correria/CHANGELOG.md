@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.238.4
+
+- **E-mails do governo**: às vezes a leitura acabava e o e-mail achado só aparecia ao sair da tela e voltar. Agora ele aparece sozinho.
+
 ## 1.238.3
 
 - **Conta do Outlook**: com o Home Assistant ligando ou demorando a responder, quem administra tocava em **Entrar com o Outlook** e ficava até um minuto sem ver o código. Agora ele aparece em poucos segundos.

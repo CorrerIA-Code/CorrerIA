@@ -681,10 +681,11 @@ class Emails:
     # ---- a tela
     def public_item(self, fakes=False):
         """O que o cartão mostra: nada do corpo de um e-mail. falsos: também o alerta do que não passou (a tela sem a Conversa)."""
+        reading = self.is_reading.locked()  # antes do que foi achado, como no topic_follow.py
         e, st = self.choices(), self.state()
         return {**e, "agenda_falta": self.calendar_missing(), "lojas_mudas": self.silent_stores(), "le": bool(self.whose(e)), "permitido": self.account.allows(READ), "gov": gov_rules.GOV in e["remetentes"], "outros": [r for r in e["remetentes"] if r != gov_rules.GOV],
                 "ultima": datetime.fromtimestamp(st["ultima"]).isoformat(timespec="minutes") if st["ultima"] else "", "erro": st["erro"],
-                "novos": st["novos"], "lendo": self.is_reading.locked(), "itens": [{k: i.get(k) for k in ("id", "tipo", "titulo", "resumo", "de", "dia", "valor", "vencimento", "onde")}
+                "novos": st["novos"], "lendo": reading, "itens": [{k: i.get(k) for k in ("id", "tipo", "titulo", "resumo", "de", "dia", "valor", "vencimento", "onde")}
                                                        | {"feito": sorted(i.get("feito") or {})}
                                                        | ({k: i[k] for k in ("data", "hora", "local", "outra")} if i["tipo"] == "compromisso" else {})
                                                        | ({"titulo": "E-mail suspeito", "resumo": fake_sentence(i["de"]), "de": ""} if i["tipo"] == "falso" else {}) for i in self.items(fakes)]}

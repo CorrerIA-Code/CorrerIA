@@ -31,7 +31,7 @@ class HomeNetworkPermissionTest : PhoneTestBase() {
             assertTrue("antes do Android 17, nada barra", canReach() && HomeNetwork.isOpen(ctx) && !HomeNetwork.isBlocked(ctx, "https://$address"))
             openApp()
             typeAddress(address)
-            find(By.textStartsWith("Não consegui abrir este endereço.")) // sem perguntar nada: o computador do teste não tem https
+            findCannotOpen() // sem perguntar nada: o computador do teste não tem https
             return
         }
         assertFalse(HomeNetwork.isOpen(ctx))
@@ -64,7 +64,7 @@ class HomeNetworkPermissionTest : PhoneTestBase() {
         find(By.desc("Trocar o endereço")).click()
         typeAddress(address)
         button("allow").click()
-        find(By.textStartsWith("Não consegui abrir este endereço."))
+        findCannotOpen()
         assertTrue("com a permissão, a ligação passa", canReach())
         assertFalse(HomeNetwork.isBlocked(ctx, "https://$address"))
     }

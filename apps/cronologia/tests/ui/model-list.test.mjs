@@ -384,7 +384,7 @@ describe("models: Mais › Rotinas", () => {
     assert.equal(a._catalogCount(), 8);
     assert.equal(new App({ home: { catalog: undefined } })._catalogCount(), 0);
     const v = a._renderCatalog();
-    assert.equal(text(v), "Agrupar por Tipo Quem faz Cômodo Repete 8 cadastros Selecionar Rotina da casa 3 Regar Ana · todo dia · de manhã · +5 Varanda Varrer volta 3 dias depois de feita · 19:00 · atrasada há 2 dias Lavar o carro uma vez · próxima sexta, 20 de nov Remédios 2 Lecitina 1 cp · Ana · 06:00, 08:00, 20:00 · todo dia Vitamina Rex · toda semana (seg) Levar para o médico Manutenção da casa 1 Filtro a cada 6 meses · Davi · +15 · venceu ontem Purificador Contas a pagar 2 Condomínio R$ 450,00 · todo mês · vence amanhã Seguro uma vez · venceu há 8 dias", "1.180.0: sem os + Nova no fim de cada cartão");
+    assert.equal(text(v), "Agrupar por Tipo Quem faz Cômodo Repete 8 cadastros Selecionar Rotina da casa 3 Regar Ana · todo dia · de manhã · +5 Varanda Varrer volta 3 dias depois de feita · 19:00 · atrasada há 2 dias Lavar o carro uma vez · próxima vez: sexta, 20 de nov Remédios 2 Lecitina 1 cp · Ana · 06:00, 08:00, 20:00 · todo dia Vitamina Rex · toda semana (seg) Levar para o médico Manutenção da casa 1 Filtro a cada 6 meses · Davi · +15 · venceu ontem Purificador Contas a pagar 2 Condomínio R$ 450,00 · todo mês · vence amanhã Seguro uma vez · venceu há 8 dias", "1.180.0: sem os + Nova no fim de cada cartão");
     click(v, /^Varrer/);
     assert.equal(a.opened[0].summary, "Varrer");
     // O lápis no fim de cada linha abre o Editar direto (sem ele no Selecionar e num calendário que não muda)
@@ -417,7 +417,7 @@ describe("models: Mais › Rotinas", () => {
     globalThis.localStorage = { getItem: () => null, setItem() {} };
     const a = new App({ home: { catalog: [...catalog(), cat("rotina", "Depois das férias", { next: "2026-11-30" })], score: SCORE }, away: { from: "2026-11-17", to: "2026-11-22" } });
     const t = text(a._renderCatalog());
-    assert.match(t, /^Agrupar por Tipo Quem faz Cômodo Repete 9 cadastros Selecionar Rotina da casa 4 Depois das férias uma vez · próxima segunda, 30 de nov Pausadas \(3\) Remédios 2 Lecitina/);
+    assert.match(t, /^Agrupar por Tipo Quem faz Cômodo Repete 9 cadastros Selecionar Rotina da casa 4 Depois das férias uma vez · próxima vez: segunda, 30 de nov Pausadas \(3\) Remédios 2 Lecitina/);
     assert.match(t, /Manutenção da casa 1 Pausadas \(1\) Contas a pagar 2 Condomínio/);
   });
 

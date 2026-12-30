@@ -104,6 +104,9 @@ abstract class PhoneTestBase {
         }
     }
 
+    /** A frase de quando o site não abre: o aplicativo espera até 10 s para ligar e 20 s pela resposta (o Site.kt). */
+    protected fun findCannotOpen() = find(By.textStartsWith("Não consegui abrir este endereço."), 35_000)
+
     protected fun find(s: BySelector, ms: Long = 18_000): UiObject2 {
         val deadline = System.currentTimeMillis() + ms
         do {

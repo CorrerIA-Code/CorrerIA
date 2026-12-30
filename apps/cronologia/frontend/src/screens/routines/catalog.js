@@ -49,7 +49,7 @@ export const CatalogScreen = (Base) =>
           return { text: d === -1 ? `${verb} ontem` : `${verb} há ${-d} dias`, late: true };
         }
         if (daily(c) && d <= 1) return null;
-        const pre = c.kind === "conta" ? "vence" : c.kind === "manutencao" ? "próxima" : "próxima";
+        const pre = c.kind === "conta" ? "vence" : "próxima vez:";
         return { text: `${pre} ${dayLabel(fromYmd(c.next), now, { long: false, cap: false })}` };
       };
       // the points in the gold of everywhere else (Agora, Para pontuar hoje)

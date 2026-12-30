@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.282.3
+
+- **Rotinas**: a lista dizia «próxima domingo». Agora diz «próxima vez: domingo».
+
 ## 1.282.2
 
 - **Outlook**: a janela do Exportar mostra primeiro o caminho mais fácil, pela Conta do Outlook do CorrerIA. Os dois caminhos pelo Home Assistant continuam lá.

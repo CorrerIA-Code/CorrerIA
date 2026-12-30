@@ -137,6 +137,20 @@ class Rules(Base):
 
 
 class Server(Base):
+    def test_a_busca_que_acaba_no_meio_da_leitura_ainda_aparece(self):
+        """A tela só pergunta de novo enquanto está buscando: sem isso, os preços novos só apareciam ao reabrir."""
+        fuel, read = self.S.fuel, self.S.fuel.data_files.read_json
+
+        def ends_now(path, *default):
+            d = read(path, *default)
+            if path == fuel.FUEL:
+                fuel.COMB["rodando"] = False
+            return d
+        fuel.COMB["rodando"] = True
+        with unittest.mock.patch.object(fuel.data_files, "read_json", ends_now):
+            self.assertTrue(self.S.fuel_state()["buscando"], "o que foi lido é o de antes")
+        self.assertFalse(self.S.fuel_state()["buscando"])
+
     def test_so_os_postos_no_raio_com_a_distancia(self):
         S = self.S
         self.cfg(5)

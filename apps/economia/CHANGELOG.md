@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.195.8
+
+- **Postos de combustível**: às vezes a busca acabava e os preços novos só apareciam ao sair da tela e voltar. Agora eles aparecem sozinhos.
+
 ## 1.195.7
 
 - **Reposição**: a chave agora se chama **Remédios e limpeza do CronologIA**, porque também leva ao CronologIA os produtos de limpeza que faltam no dia da diarista.

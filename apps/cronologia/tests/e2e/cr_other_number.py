@@ -82,6 +82,7 @@ async def main():
                 await scoreboard.scroll_into_view_if_needed(); await pg.screenshot(path=f"{SP}/shots/croutro-{w}-placar.png")
                 await scoreboard.locator(".seg button", has_text="Semanal").click()
                 await wait_for(lambda: app()["score"]["period"] == "semana", f"{w} px › de volta ao Semanal")
+                await scoreboard.locator(".outro-row").first.wait_for(state="detached")  # o servidor guarda antes de a tela se redesenhar
                 check(await scoreboard.locator(".outro-row").count() == 0, f"{w} px › e a linha do Outro fecha")
 
                 # ---- Avisos de remédio no celular: Avisar de novo se não tomar
