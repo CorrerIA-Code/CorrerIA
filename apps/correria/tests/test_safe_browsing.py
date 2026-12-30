@@ -71,7 +71,10 @@ class Check(unittest.TestCase):
         self.assertEqual((len(bad), facts), (1, []))
         self.assertIn("entrega-lojaazul․com․br", bad[0])
         self.assertIn("suspeito de golpe", bad[0])
-        self.assertIn(B.ADVISORY, bad[0], "o crédito que os termos pedem")
+        self.assertTrue(bad[0].endswith("Aviso dado pelo Google: https://developers.google.com/safe-browsing/v4/advisory"), "o crédito que os termos pedem")
+        for page, end in (("https://developers.google.com/safe-browsing/v5/advisory", "pelo Google: https://developers.google.com/safe-browsing/v5/advisory"), ("", "Aviso dado pelo Google.")):
+            with mock.patch.object(B.tables, "address", {B.ADVISORY: page}.get):
+                self.assertTrue(checker.lines(f"Pague em {BAD}")[0][0].endswith(end), page or "a página saiu do ar")
         sent = self.google.requests[0][1]
         self.assertNotIn("lojaazul", sent)
         self.assertNotIn("pagar", sent)

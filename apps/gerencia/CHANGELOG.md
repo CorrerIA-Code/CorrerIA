@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.249.11
+
+- **Extrato do banco, feriados, preços da luz e taxas do Tesouro**: se o serviço de onde eles vêm mudar só a versão do endereço dele, o GerencIA segue sem esperar uma versão nova.
+- **A luz por horário**: quantas horas a mais cara dura também vem da tabela **Hora mais cara da luz**. Se a ANEEL mudar a regra, a conta acompanha.
+- **Milhas e níveis de conta**: a tabela dos nomes sugeridos aparece em **Mais › Configurações › Dados › Tabelas**, com o dia e a fonte.
+
 ## 1.249.10
 
 - **O que mais subiu no mês**: no celular, em alguns meses, o R$ ficava no fim de uma linha e o número na outra.

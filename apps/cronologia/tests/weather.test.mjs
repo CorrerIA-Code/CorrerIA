@@ -9,6 +9,8 @@ import { REGIONS, checkFeed, readNotices, noticeLink, noticeName, whenNotice, st
 import { viaInternet, eventTime, timeText } from "../rootfs/app/helpers/event-weather.js";
 import { Weather, useAddresses, findTime } from "../rootfs/app/integrations/weather.js";
 import addresses from "../rootfs/app/tables/service-addresses.json" with { type: "json" };
+import versions from "../rootfs/app/tables/api-versions.json" with { type: "json" };
+import { useApiVersions } from "../rootfs/app/shared/api-versions.js";
 import { CalendarNotifies } from "../rootfs/app/services/calendar-notices.js";
 import { buildDescription } from "../rootfs/app/services/kinds.js";
 import { Store } from "../rootfs/app/data/store.js";
@@ -289,6 +291,18 @@ describe("o app lê e avisa", () => {
       useAddresses(addresses.data);
     }
     assert.deepEqual(asked, ["https://novo.inmet.gov.br/rss", "https://novo.ibge.gov.br/api/v1/localidades/estados/GO/municipios?view=nivelado"]);
+  });
+
+  it("the version of the IBGE comes from the table too", async () => {
+    const asked = [], now = new Weather({ store: duration.store, log: duration.log, home, url: "", ibgeUrl: "http://ibge", buscar: async (url) => (asked.push(url), { ok: true, json: async () => [{ centroide: {} }] }) });
+    useApiVersions({ ibge_places: "v2", ibge_maps: "v4" });
+    try {
+      await now.cities("Norte Goiano");
+      await now.centroDe("5200050");
+    } finally {
+      useApiVersions(versions.data);
+    }
+    assert.deepEqual(asked, ["http://ibge/v2/localidades/estados/GO/municipios?view=nivelado", "http://ibge/v4/malhas/municipios/5200050/metadados"]);
   });
 
   it("as opções guardadas são conferidas", () => {

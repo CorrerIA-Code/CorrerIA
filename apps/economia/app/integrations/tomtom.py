@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 
 from integrations import google_quota, keys, web
 import settings
-from shared import internet
+from shared import api_versions, internet
 
 API = os.environ.get("OFERTAS_TOMTOM", "https://api.tomtom.com")
 PLACE, ROUTE = "tomtom_lugares", "tomtom_rotas"  # as duas contas do google_quota.py
@@ -81,7 +81,7 @@ def _ask(service, path, params):
 
 def find_place(text, near):
     """{nome, endereco, lat, lon} do endereço escrito, o mais perto da casa."""
-    answer = _ask(PLACE, f"/search/2/geocode/{urllib.parse.quote(text, safe='')}.json", {"countrySet": "BR", "language": "pt-BR", "limit": 1, "lat": round(near[0], 5), "lon": round(near[1], 5)})
+    answer = _ask(PLACE, f"/search/{api_versions.version('tomtom_search')}/geocode/{urllib.parse.quote(text, safe='')}.json", {"countrySet": "BR", "language": "pt-BR", "limit": 1, "lat": round(near[0], 5), "lon": round(near[1], 5)})
     place = next(iter(answer.get("results") or []), None) or {}
     position, address = place.get("position") or {}, place.get("address") or {}
     confidence = (place.get("matchConfidence") or {}).get("score")
@@ -103,7 +103,7 @@ def drive(points, leave_at=None, best_order=False):
         params["departAt"] = datetime.fromtimestamp(leave_at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     if best_order:
         params.update(computeBestOrder="true", routeRepresentation="none")
-    answer = _ask(ROUTE, f"/routing/1/calculateRoute/{_points(points)}/json", params)
+    answer = _ask(ROUTE, f"/routing/{api_versions.version('tomtom_routing')}/calculateRoute/{_points(points)}/json", params)
     summary = (next(iter(answer.get("routes") or []), None) or {}).get("summary") or {}
     if not isinstance(summary.get("travelTimeInSeconds"), (int, float)):
         raise NotFound(NO_ROAD)

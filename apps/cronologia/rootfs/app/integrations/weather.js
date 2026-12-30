@@ -8,6 +8,7 @@ import { ADDRESS, DOMAIN as ALERTS_DOMAIN, readAlerts } from "./civil-defense.js
 import { REGIONS, UnknownFormat, checkFeed, readNotices, noticeLink, noticeName, whenNotice, stateCodeOf } from "./inmet.js";
 import { viaInternet, eventTime } from "../helpers/event-weather.js";
 import { dayOf } from "../data/series.js";
+import { apiVersion } from "../shared/api-versions.js";
 import { toIsoDay } from "../shared/dates.js";
 
 const MIN = 60000;
@@ -186,7 +187,7 @@ export class Weather {
     const uf = stateCodeOf(region);
     if (!uf) return [];
     if (!this.municipios.has(uf)) {
-      const itemList = await this.ibge(`v1/localidades/estados/${uf}/municipios?view=nivelado`);
+      const itemList = await this.ibge(`${apiVersion("ibge_places")}/localidades/estados/${uf}/municipios?view=nivelado`);
       this.municipios.set(uf, itemList.map((m) => ({ ibge: String(m["municipio-id"]), nome: m["municipio-nome"], regiao: m["mesorregiao-nome"] })));
     }
     const soUma = REGIONS[uf].length === 2;
@@ -197,7 +198,7 @@ export class Weather {
   /** O meio da cidade, para os alertas do estado todo, que só trazem o desenho da área. */
   async centroDe(ibge) {
     if (!this.centros.has(ibge)) {
-      const [{ centroide }] = await this.ibge(`v3/malhas/municipios/${ibge}/metadados`);
+      const [{ centroide }] = await this.ibge(`${apiVersion("ibge_maps")}/malhas/municipios/${ibge}/metadados`);
       this.centros.set(ibge, { lat: centroide.latitude, lon: centroide.longitude });
     }
     return this.centros.get(ibge);

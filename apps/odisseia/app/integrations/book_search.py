@@ -295,7 +295,7 @@ class BrasilAPI:
     def isbn(self, isbn):
         """O livro desse ISBN-13, ou None (a BrasilAPI não conhece)."""
         try:
-            req = urllib.request.Request(f"{self.api}/isbn/v1/{isbn}", headers={"User-Agent": UA, "Accept": "application/json"})
+            req = urllib.request.Request(f"{self.api}/isbn/{api_versions.version('brasilapi_books')}/{isbn}", headers={"User-Agent": UA, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
                 d = json.loads(r.read(1024 * 1024).decode("utf-8", "replace"))
         except urllib.error.HTTPError as e:

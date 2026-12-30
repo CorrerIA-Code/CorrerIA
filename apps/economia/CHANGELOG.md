@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.195.9
+
+- **Caminho de carro, sites das lojas e CEP**: se o TomTom, o Brave ou a BrasilAPI mudarem só a versão do endereço deles, o EconomIA segue sem esperar uma versão nova.
+- **Clubes das lojas**: a tabela com o nome do clube de cada rede aparece em **Mais › Configurações › Dados › Tabelas**, com o dia e a fonte.
+
 ## 1.195.8
 
 - **Postos de combustível**: às vezes a busca acabava e os preços novos só apareciam ao sair da tela e voltar. Agora eles aparecem sozinhos.

@@ -4,7 +4,7 @@ daqui só se lê, com o Client ID, o Client Secret e o código de cada conexão 
 As chaves, as conexões e o que já veio ficam em /data/bancos.json (600), fora do banco de dados e das exportações. O que é novo vai para
 quem chama, que põe na fila do Para conferir. Documento de quem pagou ou recebeu não se guarda.
 
-O jeito da API: a apiKey vale 2 horas (o app troca antes); /v2/transactions, de 500 em 500; no cartão, o gasto vem positivo, e na conta o
+O jeito da API: a apiKey vale 2 horas (o app troca antes); /transactions, de 500 em 500; no cartão, o gasto vem positivo, e na conta o
 `type` diz (DEBIT ou CREDIT); a data é um instante, e meia-noite em ponto é o dia escrito."""
 import http.client
 import json
@@ -21,7 +21,7 @@ from datetime import datetime, timedelta, timezone
 from integrations import brasilapi
 from services import calc
 from services import bank_statement
-from shared import safe_files
+from shared import api_versions, safe_files
 
 API = os.environ.get("GERENCIA_PLUGGY") or "https://api.pluggy.ai"
 RE_CODE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
@@ -107,7 +107,7 @@ class Client:
         return [x for x in self.read("/accounts?itemId=" + item).get("results") or [] if isinstance(x, dict) and x.get("id")]
 
     def entries(self, account, src, until):
-        base = "/v2/transactions"
+        base = f"/{api_versions.version('pluggy_transactions')}/transactions"
         q, out = "?" + urllib.parse.urlencode({"accountId": account, "dateFrom": src, "dateTo": until}), []
         for _ in range(PAGES):
             r = self.read(base + q)

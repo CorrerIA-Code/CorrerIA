@@ -1023,7 +1023,7 @@ e as Oportunidades lado a lado), `ec_route_plan` (os dois cartões e os vãos) e
 
 ## O CEP pela BrasilAPI e o Roteiro sem o combustível
 
-- `cep_address(cep, rede=True)` (server.py): `GET {BRASILAPI}/cep/v2/{8 números}` (o `OFERTAS_BRASILAPI` aponta para a falsa
+- `cep_address(cep, rede=True)` (server.py): `GET {BRASILAPI}/cep/{versão}/{8 números}`, com a versão da tabela `api-versions` (o `OFERTAS_BRASILAPI` aponta para a falsa
   do `tests/support.py` nos testes), com o `User-Agent` do app. Devolve `{cep, rua, bairro, cidade, uf[, lat, lon]}`, ou
   `{cep, nada: True}` (404/400), guardado em `/data/cep.json` (180 dias; o que não existe, 1 dia); sem resposta (sem
   internet, 5xx), `None` e nada guardado. As coordenadas da BrasilAPI (open-cep) são as do centro da cidade: guardadas, mas a
@@ -1307,7 +1307,7 @@ São mais dados para o CorrerIA: o `mensal` do
 
 ## De carro pelo TomTom
 
-- `integrations/tomtom.py`: `find_place` (Geocoding, `/search/2/geocode/`) e `drive` (Routing, `/routing/1/calculateRoute/`, com `traffic`, `departAt` e, no Roteiro,
+- `integrations/tomtom.py`: `find_place` (Geocoding, `/search/{versão}/geocode/`) e `drive` (Routing, `/routing/{versão}/calculateRoute/`; as duas versões vêm da tabela `api-versions`; com `traffic`, `departAt` e, no Roteiro,
   `computeBestOrder`). `OFERTAS_TOMTOM` nos testes. Com a chave (`segredos.json`), a `hora_de_sair` e o `itinerary_route` são dele, sem nenhuma chave do Google; com as duas,
   o Google entra no erro. A `store_routes` é só do Google.
 - **Nada do que ele responde fica guardado**: a cláusula 11.4 dos termos (docs.tomtom.com/legal/terms-and-conditions) só deixa o que o cabeçalho de cache permitir. A 17 pede

@@ -5,6 +5,7 @@ import * as limits from "../../app/tables/google-limits.json";
 import * as icms from "../../app/tables/medicine-icms.json";
 import * as pharmacy from "../../app/tables/popular-pharmacy.json";
 import stores from "../../app/tables/stores.json";
+import * as suggestedNames from "../../app/tables/suggested-names.json";
 import { reloads } from "../api/search.js";
 import { errorMsg, toast } from "../api/server.js";
 import { svgT } from "../components/title-icons.js";
@@ -22,6 +23,7 @@ var EXAMPLE = [{nome:'ICMS dos remédios por estado', conferida:icms.updated, fo
   {nome:'Limites do Google', conferida:PLACES.lido, fonte:PLACES.fonte},
   {nome:'Lojas da internet', conferida:stores.updated, fonte:stores.source},
   {nome:'Sites de folhetos', conferida:flyers.updated, fonte:flyers.source},
+  {nome:'Clubes das lojas', conferida:suggestedNames.updated, fonte:suggestedNames.source},
   {nome:'Limites do TomTom', conferida:TOMTOM.lido, fonte:TOMTOM.fonte}];
 
 export function renderTables(tables){

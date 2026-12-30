@@ -6,7 +6,7 @@ from datetime import date
 import settings
 from integrations import brasilapi
 from services import calc, card_iof, holidays, income_tax, investment_tax, known_banks, mail_servers, peak_hours, purchase_notices, refund, savings_rule, starting_rates, subscription_list, unread_notices
-from shared import ai_errors, browser_agent, suggested_names
+from shared import ai_errors, api_versions, browser_agent, suggested_names
 from shared.live_tables import LiveTables, check_addresses
 from shared.outside_pages import check_pages
 
@@ -18,7 +18,7 @@ ADDRESSES, DOMAINS = "service-addresses", {"treasury_today": "tesourodireto.com.
 TITLES = {TAX: "Imposto dos investimentos", INCOME_TAX: "Limite da educação no Imposto de renda", NOTICES: "Avisos dos bancos", HOLIDAYS: "Feriados nacionais", PEAK_HOURS: "Hora mais cara da luz",
           HEALTH_PLAN: "Reembolso do plano de saúde", card_iof.TABLE: "IOF da compra no exterior",
           savings_rule.TABLE: "Regra da poupança", BANKS: "Bancos mais comuns", SUBSCRIPTIONS: "Assinaturas", starting_rates.TABLE: "Índices de partida",
-          mail_servers.TABLE: "Servidores de e-mail"}  # O nome de cada uma para a pessoa
+          mail_servers.TABLE: "Servidores de e-mail", suggested_names.TABLE: "Milhas e níveis de conta"}  # O nome de cada uma para a pessoa
 PAGES = {"health_expenses": "gov.br"}  # as que a tela só abre
 
 
@@ -27,10 +27,10 @@ def check_services(data):
     check_pages(data, PAGES)
 
 
-CHECK = {mail_servers.TABLE: mail_servers.check_table, TAX: investment_tax.check_table, INCOME_TAX: income_tax.check_table, NOTICES: unread_notices.check_table, HOLIDAYS: holidays.check_table, PEAK_HOURS: peak_hours.check_table,
+CHECK = {api_versions.TABLE: api_versions.check_table, mail_servers.TABLE: mail_servers.check_table, TAX: investment_tax.check_table, INCOME_TAX: income_tax.check_table, NOTICES: unread_notices.check_table, HOLIDAYS: holidays.check_table, PEAK_HOURS: peak_hours.check_table,
          HEALTH_PLAN: refund.check_table, card_iof.TABLE: card_iof.check_table, savings_rule.TABLE: savings_rule.check_table, suggested_names.TABLE: suggested_names.check_table,
          BANKS: known_banks.check_table, SUBSCRIPTIONS: subscription_list.check_table, starting_rates.TABLE: starting_rates.check_table, browser_agent.TABLE: browser_agent.check_table, ai_errors.TABLE: ai_errors.check_table, ADDRESSES: check_services}
-USE = {mail_servers.TABLE: mail_servers.use_table, TAX: investment_tax.use_table, INCOME_TAX: income_tax.use_table, NOTICES: purchase_notices.use_table, HOLIDAYS: holidays.use_table, PEAK_HOURS: peak_hours.use_table,
+USE = {api_versions.TABLE: api_versions.use_table, mail_servers.TABLE: mail_servers.use_table, TAX: investment_tax.use_table, INCOME_TAX: income_tax.use_table, NOTICES: purchase_notices.use_table, HOLIDAYS: holidays.use_table, PEAK_HOURS: peak_hours.use_table,
        HEALTH_PLAN: refund.use_table, card_iof.TABLE: card_iof.use_table, savings_rule.TABLE: savings_rule.use_table,
        BANKS: brasilapi.use_table, SUBSCRIPTIONS: subscription_list.use_table,
        starting_rates.TABLE: starting_rates.use_table, browser_agent.TABLE: browser_agent.use_table, ai_errors.TABLE: ai_errors.use_table}

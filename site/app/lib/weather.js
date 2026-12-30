@@ -1,6 +1,7 @@
 // A previsão do tempo sem o Home Assistant: três serviços, e a resposta de cada um nas palavras dele (sunny, rainy…), que os apps já leem.
 // Cada um recebe só a posição, arredondada para perto de 1 km, e devolve
 //   {agora: {cond, temp, sensacao, umidade, vento}, horas: [{datetime, condition, temperature, …}], dias: [{datetime, condition, temperature, templow, …}]}
+import { apiVersion } from "./api-versions.js";
 import { refusal } from "./calendar.js";
 
 const HOUR = 3600;
@@ -57,7 +58,7 @@ async function openMeteo({ base, lat, lon, pedir: askFor }) {
     hourly: "temperature_2m,precipitation_probability,precipitation,weather_code,is_day",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max",
   });
-  const d = await askFor(`${base}/v1/forecast?${q}`), a = d.current, h = d.hourly, s = d.daily;
+  const d = await askFor(`${base}/${apiVersion("open_meteo")}/forecast?${q}`), a = d.current, h = d.hourly, s = d.daily;
   return {
     agora: { cond: nightTime(fromWMO(a.weather_code), a.is_day), temp: single(a.temperature_2m), sensacao: single(a.apparent_temperature), umidade: num(a.relative_humidity_2m), vento: single(a.wind_speed_10m) },
     horas: h.time.map((t, i) => ({
@@ -90,7 +91,8 @@ export function fromOpenWeather(id) {
 /** O agora e os dias que o plano tem, de 3 em 3 horas: o dia sai da conta dos pedaços dele. */
 async function openWeather({ base, lat, lon, chave: key, pedir: askFor }) {
   const q = new URLSearchParams({ lat: near(lat), lon: near(lon), units: "metric", appid: key });
-  const [a, f] = await Promise.all([askFor(`${base}/data/2.5/weather?${q}`), askFor(`${base}/data/2.5/forecast?${q}`)]), timezone = num(f.city && f.city.timezone) || 0, days = new Map();
+  const data = `${base}/data/${apiVersion("openweather")}`;
+  const [a, f] = await Promise.all([askFor(`${data}/weather?${q}`), askFor(`${data}/forecast?${q}`)]), timezone = num(f.city && f.city.timezone) || 0, days = new Map();
   const hourList = f.list.map((x) => {
     const cond = fromOpenWeather(x.weather[0].id), rain = (num((x.rain || {})["3h"]) || 0) + (num((x.snow || {})["3h"]) || 0), day = dayOf(x.dt, timezone), pop = Math.round((num(x.pop) || 0) * 100);
     if (!days.has(day)) days.set(day, { max: -Infinity, min: Infinity, chuva: 0, pop: 0, partes: [] });
@@ -130,7 +132,7 @@ export function fromWeatherApi(c) {
 
 /** De hora em hora. Pede o máximo, e o plano da pessoa manda os dias que tem. */
 async function weatherApi({ base, lat, lon, chave: key, pedir: askFor }) {
-  const d = await askFor(`${base}/v1/forecast.json?${new URLSearchParams({ key: key, q: `${near(lat)},${near(lon)}`, days: "14", aqi: "no", alerts: "no" })}`), a = d.current;
+  const d = await askFor(`${base}/${apiVersion("weatherapi")}/forecast.json?${new URLSearchParams({ key: key, q: `${near(lat)},${near(lon)}`, days: "14", aqi: "no", alerts: "no" })}`), a = d.current;
   const larger = (x, y) => Math.max(num(x) || 0, num(y) || 0);
   return {
     agora: { cond: nightTime(fromWeatherApi(a.condition.code), a.is_day), temp: single(a.temp_c), sensacao: single(a.feelslike_c), umidade: num(a.humidity), vento: single(a.wind_kph) },
@@ -171,7 +173,7 @@ export async function readWeather(source, { lat, lon, chave: key = "", bases = {
 export async function findCity(text, { base = "https://geocoding-api.open-meteo.com", buscar: fetchData = fetch } = {}) {
   let d;
   try {
-    const r = await fetchData(`${base}/v1/search?${new URLSearchParams({ name: text, count: "8", language: "pt", format: "json" })}`, { signal: AbortSignal.timeout(15000), redirect: "error" });
+    const r = await fetchData(`${base}/${apiVersion("open_meteo_geocoding")}/search?${new URLSearchParams({ name: text, count: "8", language: "pt", format: "json" })}`, { signal: AbortSignal.timeout(15000), redirect: "error" });
     if (!r.ok) throw new Error(String(r.status));
     d = await r.json();
   } catch {

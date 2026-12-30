@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 
 from data import tables
 from integrations import store_codes
-from shared import internet
+from shared import api_versions, internet
 
 UA = "OdisseIA (Home Assistant)"
 TIME = 25
@@ -188,7 +188,7 @@ def steam_resolve(key, text):
     kind, v = steam_profile(text)
     if kind == "id":
         return v
-    r = dic(ask_for("steam", "GET", f"{tables.address('steam')}/ISteamUser/ResolveVanityURL/v1/?" + urllib.parse.urlencode({"key": key, "vanityurl": v})), "steam")
+    r = dic(ask_for("steam", "GET", f"{tables.address('steam')}/ISteamUser/ResolveVanityURL/{api_versions.version('steam_vanity')}/?" + urllib.parse.urlencode({"key": key, "vanityurl": v})), "steam")
     r = dic(r.get("response"), "steam")
     if r.get("success") == 1 and STEAM_ID_RE.match(str(r.get("steamid") or "")):
         return str(r["steamid"])
@@ -198,7 +198,7 @@ def steam_resolve(key, text):
 def steam_games(key, steamid):
     """A biblioteca: o nome, os minutos e o dia em que jogou por último (o perfil fechado não mostra)."""
     q = urllib.parse.urlencode({"key": key, "steamid": steamid, "include_appinfo": 1, "include_played_free_games": 1, "format": "json"})
-    r = dic(dic(ask_for("steam", "GET", f"{tables.address('steam')}/IPlayerService/GetOwnedGames/v1/?{q}"), "steam").get("response"), "steam")
+    r = dic(dic(ask_for("steam", "GET", f"{tables.address('steam')}/IPlayerService/GetOwnedGames/{api_versions.version('steam_owned_games')}/?{q}"), "steam").get("response"), "steam")
     if "games" not in r:
         if r.get("game_count") == 0:
             return []
@@ -217,7 +217,7 @@ def steam_achievements(key, steamid, appid):
     """[feitas, total] de um jogo; None sem conquistas (ou sem as estatísticas)."""
     q = urllib.parse.urlencode({"key": key, "steamid": steamid, "appid": appid})
     try:
-        r = ask_for("steam", "GET", f"{tables.address('steam')}/ISteamUserStats/GetPlayerAchievements/v1/?{q}", session_at=(401,))
+        r = ask_for("steam", "GET", f"{tables.address('steam')}/ISteamUserStats/GetPlayerAchievements/{api_versions.version('steam_achievements')}/?{q}", session_at=(401,))
     except StoreError as e:
         if e.kind == "mudou":  # o jogo sem estatísticas responde 400
             return None
@@ -236,7 +236,7 @@ def steam_items(appids):
         chunk = appids[i:i + 50]
         input_data = {"ids": [{"appid": a} for a in chunk], "context": {"language": "brazilian", "country_code": "BR"},
                    "data_request": {"include_basic_info": False}}
-        r = dic(ask_for("steam", "GET", f"{tables.address('steam')}/IStoreBrowseService/GetItems/v1/?" + urllib.parse.urlencode({"input_json": json.dumps(input_data)})), "steam")
+        r = dic(ask_for("steam", "GET", f"{tables.address('steam')}/IStoreBrowseService/GetItems/{api_versions.version('steam_store_items')}/?" + urllib.parse.urlencode({"input_json": json.dumps(input_data)})), "steam")
         for it in (dic(r.get("response") or {}, "steam").get("store_items") or []):
             if not isinstance(it, dict) or not _int(it.get("appid")):
                 continue
@@ -253,7 +253,7 @@ def steam_items(appids):
 
 def steam_wishlist(steamid):
     """A lista de desejos (sem a chave; a fechada volta vazia), com o nome e o preço da Steam."""
-    r = dic(ask_for("steam", "GET", f"{tables.address('steam')}/IWishlistService/GetWishlist/v1/?" + urllib.parse.urlencode({"steamid": steamid})), "steam")
+    r = dic(ask_for("steam", "GET", f"{tables.address('steam')}/IWishlistService/GetWishlist/{api_versions.version('steam_wishlist')}/?" + urllib.parse.urlencode({"steamid": steamid})), "steam")
     items = dic(r.get("response") or {}, "steam").get("items") or []
     appids = [int(x["appid"]) for x in items if isinstance(x, dict) and _int(x.get("appid"))][:300]
     info = steam_items(appids) if appids else {}
@@ -288,7 +288,7 @@ def steam_connect(fields):
         raise StoreError("A chave da Steam Web API tem 32 letras e números. Copie de novo.", "dados")
     sid = steam_resolve(key, fields.get("perfil"))
     steam_games(key, sid)
-    r = ask_for("steam", "GET", f"{tables.address('steam')}/ISteamUser/GetPlayerSummaries/v2/?" + urllib.parse.urlencode({"key": key, "steamids": sid}))
+    r = ask_for("steam", "GET", f"{tables.address('steam')}/ISteamUser/GetPlayerSummaries/{api_versions.version('steam_players')}/?" + urllib.parse.urlencode({"key": key, "steamids": sid}))
     ps = dic(dic(r, "steam").get("response") or {}, "steam").get("players") or [{}]
     name = str((ps[0] if isinstance(ps[0], dict) else {}).get("personaname") or "")[:60]
     return {"chave": key, "steamid": sid, "conta": name or sid, "fim": end(key)}
@@ -758,7 +758,7 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 def _ubi_session(authorization, extra=None, body=None):
     hdr = dict({"Authorization": authorization, "Ubi-AppId": tables.store("ubisoft")["aplicativo"]}, **(extra or {}))
-    r = dic(ask_for("ubisoft", "POST", f"{UBI_API}/v3/profiles/sessions", hdr, body or {"rememberMe": True}, session_at=(400, 401)), "ubisoft")
+    r = dic(ask_for("ubisoft", "POST", f"{UBI_API}/{api_versions.version('ubisoft_sessions')}/profiles/sessions", hdr, body or {"rememberMe": True}, session_at=(400, 401)), "ubisoft")
     return r
 
 
@@ -807,7 +807,7 @@ def ubisoft_sync(session_, cache):
 
 def _ubi_read(s, r):
     hdr = {"Authorization": "Ubi_v1 t=" + str(r["ticket"]), "Ubi-SessionId": str(r.get("sessionId") or ""), "Ubi-AppId": tables.store("ubisoft")["aplicativo"]}
-    g = dic(ask_for("ubisoft", "POST", f"{UBI_API}/v1/profiles/me/uplay/graphql", hdr, {"query": UBI_GAMES}), "ubisoft")
+    g = dic(ask_for("ubisoft", "POST", f"{UBI_API}/{api_versions.version('ubisoft_games')}/profiles/me/uplay/graphql", hdr, {"query": UBI_GAMES}), "ubisoft")
     v = ((g.get("data") or {}).get("viewer") or {}) if isinstance(g.get("data"), dict) else {}
     o = v.get("ownedGames") if isinstance(v, dict) else None
     if not isinstance(o, dict) or not isinstance(o.get("nodes"), list):
@@ -872,10 +872,10 @@ def battlenet_sync(session_, cache):
 # A Sony não tem acesso oficial para isto. É o caminho do app PlayStation do celular, o mesmo do psn-api, do psnawp e da integração do Home
 # Assistant: o texto que a pessoa copia (o npsso, que vale como a senha) vira a sessão na hora e não fica guardado. A sessão dura uns 2
 # meses; depois, a pessoa conecta de novo.
-PSN_SIGN_IN = "https://ca.account.sony.com/api/v1/ssocookie"
-PSN_ACCOUNT = "https://ca.account.sony.com/api/authz/v3/oauth"
+PSN_SIGN_IN = "https://ca.account.sony.com/api/{v}/ssocookie"  # a versão vem da tabela (shared/api_versions.py)
+PSN_ACCOUNT = "https://ca.account.sony.com/api/authz/{v}/oauth"
 PSN_API = "https://m.np.playstation.com/api"
-PSN_PURCHASES = "https://web.np.playstation.com/api/graphql/v1/op"
+PSN_PURCHASES = "https://web.np.playstation.com/api/graphql/{v}/op"
 PSN_RETURN = "com.scee.psxandroid.scecompcall://redirect"
 PSN_SCOPE = "psn:mobile.v2.core psn:clientapp"
 PSN_NPSSO_RE = re.compile(r'npsso"?\s*:?\s*"?([A-Za-z0-9_-]{64})(?![A-Za-z0-9_-])')
@@ -886,11 +886,11 @@ PSN_TROPHIES_PER_TIME = 60  # de quais jogos descobrir o conjunto de troféus po
 
 
 def psn_sign_in():
-    return PSN_SIGN_IN, None
+    return api_versions.address("psn_sign_in", PSN_SIGN_IN), None
 
 
 def psn_token(form):
-    r = dic(ask_for("psn", "POST", f"{PSN_ACCOUNT}/token", {"Authorization": "Basic " + tables.store("psn")["acesso"], "Content-Type": "application/x-www-form-urlencoded"},
+    r = dic(ask_for("psn", "POST", f"{api_versions.address('psn_login', PSN_ACCOUNT)}/token", {"Authorization": "Basic " + tables.store("psn")["acesso"], "Content-Type": "application/x-www-form-urlencoded"},
                   urllib.parse.urlencode(dict(form, token_format="jwt")), session_at=(400, 401)), "psn")
     if not r.get("access_token") or not r.get("refresh_token"):
         raise changed("psn")
@@ -901,7 +901,7 @@ def _psn_code(npsso):
     """O código de entrar, a partir do npsso: a Sony manda de volta para o app do celular, com o código no endereço."""
     q = urllib.parse.urlencode({"access_type": "offline", "client_id": store_codes.psn_client(tables.store("psn")["acesso"]), "redirect_uri": PSN_RETURN, "response_type": "code", "scope": PSN_SCOPE})
     try:
-        st, back = REDIRECT(f"{PSN_ACCOUNT}/authorize?{q}", {"User-Agent": UA, "Cookie": f"npsso={npsso}"}, TIME)
+        st, back = REDIRECT(f"{api_versions.address('psn_login', PSN_ACCOUNT)}/authorize?{q}", {"User-Agent": UA, "Cookie": f"npsso={npsso}"}, TIME)
     except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError):
         st, back = 503, ""
     if st == 429 or st >= 500:
@@ -925,8 +925,8 @@ def psn_connect(fields):
         raise
     s = {"renovar": renew, "fim": end(renew), "conta": "PlayStation"}
     with contextlib.suppress(StoreError):  # o nome da conta, só para a tela
-        me = dic(_psn_request(access, f"{PSN_API}/trophy/v1/users/me/trophySummary"), "psn")
-        p = dic(_psn_request(access, f"{PSN_API}/userProfile/v1/internal/users/{_int(me.get('accountId')) or 'me'}/profiles"), "psn")
+        me = dic(_psn_request(access, f"{PSN_API}/trophy/{api_versions.version('psn_trophies')}/users/me/trophySummary"), "psn")
+        p = dic(_psn_request(access, f"{PSN_API}/userProfile/{api_versions.version('psn_profile')}/internal/users/{_int(me.get('accountId')) or 'me'}/profiles"), "psn")
         s["conta"] = str(p.get("onlineId") or "")[:60] or s["conta"]
     return s
 
@@ -961,7 +961,7 @@ def _psn_bought(access):
             "operationName": "getPurchasedGameList",
             "variables": json.dumps({"isActive": True, "platform": ["ps4", "ps5"], "size": 24, "start": start, "sortBy": "ACTIVE_DATE", "sortDirection": "desc"}, separators=(",", ":")),
             "extensions": json.dumps({"persistedQuery": {"version": 1, "sha256Hash": tables.store("psn")["compras"]}}, separators=(",", ":"))})
-        r = dic(_psn_request(access, f"{PSN_PURCHASES}?{q}", {"Content-Type": "application/json", "apollo-require-preflight": "true"}, session_at=()), "psn")
+        r = dic(_psn_request(access, f"{api_versions.address('psn_purchases', PSN_PURCHASES)}?{q}", {"Content-Type": "application/json", "apollo-require-preflight": "true"}, session_at=()), "psn")
         item_list = r.get("data")
         for k in ("purchasedTitlesRetrieve", "games"):
             item_list = item_list.get(k) if isinstance(item_list, dict) else None
@@ -994,8 +994,8 @@ def _psn_conq(x):
 
 
 def _psn_read(s, cache, access):
-    played_list = _psn_pages(access, "gamelist/v2/users/me/titles?categories=ps4_game,ps5_native_game&", "titles")
-    sets_of = {str(x.get("npCommunicationId")): x for x in _psn_pages(access, "trophy/v1/users/me/trophyTitles?", "trophyTitles")}
+    played_list = _psn_pages(access, f"gamelist/{api_versions.version('psn_games')}/users/me/titles?categories=ps4_game,ps5_native_game&", "titles")
+    sets_of = {str(x.get("npCommunicationId")): x for x in _psn_pages(access, f"trophy/{api_versions.version('psn_trophies')}/users/me/trophyTitles?", "trophyTitles")}
     bought = cache.get("comprados") or []
     try:
         bought = _psn_bought(access)
@@ -1038,7 +1038,7 @@ def _psn_trophies(access, by, known):
     for i in range(0, len(still_missing), 5):
         group = dict((t, last) for last, t in still_missing[i:i + 5])
         try:
-            r = dic(_psn_request(access, f"{PSN_API}/trophy/v1/users/me/titles/trophyTitles?npTitleIds={urllib.parse.quote(','.join(group))}", session_at=()), "psn")
+            r = dic(_psn_request(access, f"{PSN_API}/trophy/{api_versions.version('psn_trophies')}/users/me/titles/trophyTitles?npTitleIds={urllib.parse.quote(','.join(group))}", session_at=()), "psn")
         except StoreError as e:
             if e.kind != "mudou":
                 raise

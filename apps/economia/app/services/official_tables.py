@@ -93,7 +93,7 @@ USE = {api_versions.TABLE: api_versions.use_table, "allergens": allergy_rules.us
 for _name, _use in USE.items():
     _use(TABLES.data(_name))
 # Dados › Tabelas: o nome de cada uma para a pessoa; a dos modelos de IA aparece no CorrerIA, que é quem os usa
-TITLES = {"medicine-icms": "ICMS dos remédios por estado", "popular-pharmacy": "Lista da Farmácia Popular", "allergens": "Alimentos das alergias", google_limits.TABLE: google_limits.TITLE, STORES: "Lojas da internet", flyer_sites.TABLE: "Sites de folhetos"}
+TITLES = {"medicine-icms": "ICMS dos remédios por estado", "popular-pharmacy": "Lista da Farmácia Popular", "allergens": "Alimentos das alergias", google_limits.TABLE: google_limits.TITLE, STORES: "Lojas da internet", flyer_sites.TABLE: "Sites de folhetos", suggested_names.TABLE: "Clubes das lojas"}
 GOOGLE = ("lojas_perto", "lojas_texto", "lugares", "rotas", "distancias")  # os do cartão do Google Places
 TOMTOM, TOMTOM_TITLE = ("tomtom_rotas", "tomtom_lugares"), "Limites do TomTom"
 

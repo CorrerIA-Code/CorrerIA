@@ -22,9 +22,10 @@ import urllib.request
 from datetime import date, datetime
 
 from ai import openrouter_limits, provider_apis as P
+from shared import api_versions
 from shared.live_tables import bundled
 
-API = os.environ.get("CORRERIA_OPENROUTER_API") or "https://openrouter.ai/api/v1"  # os testes trocam por um OpenRouter de mentira
+API = os.environ.get("CORRERIA_OPENROUTER_API") or "https://openrouter.ai/api/{v}"  # a versão vem da tabela (shared/api_versions.py); os testes trocam por um OpenRouter de mentira
 LIMITS = openrouter_limits.LIMITS
 FREE = ""  # o que escolhe um grátis para cada pedido, e só cai em outro grátis: vem da tabela (use_table)
 MODELS = []  # [(FREE, "Grátis automático")]
@@ -182,7 +183,7 @@ def request(key, method, path, body=None, timeout=20, model=""):
     if not key:
         raise OpenRouterError(503, f"Falta a chave do OpenRouter em {PLACE}.")
     data = json.dumps(body, ensure_ascii=False).encode() if body is not None else None
-    req = urllib.request.Request(API + path, data=data, method=method, headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+    req = urllib.request.Request(api_versions.address("openrouter", API) + path, data=data, method=method, headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             v = json.loads(r.read() or b"{}")

@@ -16,7 +16,7 @@ from data import store, tables
 from integrations import home_assistant, page_browser
 from services import benefits, due_dates, promotions, savings_tips, work_hours, working_days
 import settings
-from shared import safe_files
+from shared import api_versions, safe_files
 
 internet.LOCAL_TEST_NETWORK = settings.DEV  # nos testes, as páginas de mentira ficam em 127.0.0.1
 
@@ -70,7 +70,7 @@ def _open_treasury():
 def _open_data_address():
     """O endereço de hoje do arquivo dos dados abertos: a ficha do conjunto, no Tesouro Transparente, é quem diz."""
     base, _, dataset = tables.address("treasury_dataset").rpartition("/dataset/")
-    with _open_url(f"{base}/api/3/action/package_show?id={dataset}", "application/json") as r:
+    with _open_url(f"{base}/api/{api_versions.version('ckan')}/action/package_show?id={dataset}", "application/json") as r:
         return rate_opportunities.open_data_file(json.loads(r.read(1024 * 1024)), tables.DOMAINS["treasury_dataset"])
 
 

@@ -13,9 +13,10 @@ import urllib.request
 from datetime import datetime, timezone
 
 from integrations.igdb_popularity import QUERY, PopularityTypes
+from shared import api_versions
 from shared.text import fold_symbols
 
-API = "https://api.igdb.com/v4"
+API = "https://api.igdb.com/{v}"  # a versão vem da tabela (shared/api_versions.py)
 TOKEN = "https://id.twitch.tv/oauth2/token"
 IMG = "https://images.igdb.com/igdb/image/upload"
 CAPA_RE = re.compile(r"^[a-z0-9]{2,40}$")
@@ -99,7 +100,7 @@ class IGDB:
             raise IgdbError("Falta a conta do IGDB. Ponha a conta em Mais › Configurações › Integrações.")
         hdr = {"Client-ID": self.client, "Authorization": "Bearer " + self._token(), "Accept": "application/json",
                "Content-Type": "text/plain", "User-Agent": UA}
-        req = urllib.request.Request(f"{self.api}/{route}", data=query.encode("utf-8"), method="POST", headers=hdr)
+        req = urllib.request.Request(f"{api_versions.address('igdb', self.api)}/{route}", data=query.encode("utf-8"), method="POST", headers=hdr)
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
                 j = json.loads(r.read() or b"[]")

@@ -267,6 +267,27 @@ class TestAddress(unittest.TestCase):
                          ["https://nova.brasilapi.com.br/api/banks/v1", "https://nova.bcb.gov.br/serie/bcdata.sgs.432/dados/ultimos/1", "https://nova.bcb.gov.br/serie/bcdata.sgs.432/dados",
                           "https://nova.bcb.gov.br/ptax/CotacaoMoedaPeriodo"])
 
+    def test_the_version_comes_from_the_table(self):
+        """Os feriados, os bancos, o extrato, os preços da luz e os dados abertos pedem com a versão de agora, sem reiniciar."""
+        from integrations import pluggy
+        from services import aneel, investment_offers
+        from shared import api_versions
+        asked = []
+
+        def opens(req, *_more, **_options):
+            asked.append(getattr(req, "full_url", req))
+            raise OSError("sem rede")
+        client = pluggy.Client("id", "segredo")
+        client.read = lambda path: asked.append(path) or {}
+        now = dict(brasilapi_holidays="v2", brasilapi_banks="v3", pluggy_transactions="v4", ckan="5")
+        with mock.patch.dict(api_versions._now, now), mock.patch.object(B, "_get", opens), mock.patch("urllib.request.urlopen", opens), mock.patch.object(aneel, "TEST_SITE", ""), \
+                mock.patch.object(investment_offers, "_open_url", opens):
+            client.entries("conta", "2026-12-01", "2026-12-30")
+            for call in (lambda: B.api_holidays(2026), B.api_banks, lambda: aneel.ask_for("aneel_rates", "package_show", id="x"), investment_offers._open_data_address):
+                with self.assertRaises(Exception):
+                    call()
+        self.assertEqual([x.split("?")[0].split(".gov.br")[-1] for x in asked], ["/v4/transactions", "/feriados/v2/2026", "/banks/v3", "/api/5/action/package_show", "/ckan/api/5/action/package_show"])
+
     def test_only_from_their_sites(self):
         check, good = S.tables.TABLES.valid["service-addresses"], S.tables.TABLES.data("service-addresses")
         for name in ("brasilapi", "bcb_series", "bcb_ptax"):

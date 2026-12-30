@@ -12,7 +12,8 @@ import { googleCalendar, googleTasks } from "./google.js";
 import { write, read } from "./safe-write.js";
 import { ItemList } from "./todo-list.js";
 import { outlookCalendar } from "./outlook.js";
-import { bundledVersion } from "./api-versions.js";
+import { apiVersion } from "./api-versions.js";
+import { refusalGroup } from "./service-errors.js";
 
 const MINUTE = 60000, WAITING = 10000, TOGETHER = 4; // JUNTOS: o Outlook só aceita 4 pedidos de uma vez por conta
 const MAX_ITEMS = 40;
@@ -33,8 +34,8 @@ const manner = (x) => WAYS[`${x.conta} ${x.tipo}`];
 const howMany = (d) => (d.itens ? d.itens.length : Object.keys(d.eventos || {}).length);
 
 export class ExternalAccess {
-  /** version(serviço): a versão da API dele agora (tables.js). vale(): a base da casa é o site. mudou(id), entrou(id), saiu(id): avisam os apps. */
-  constructor(folder, { vale: isValid = () => true, mudou: changed = () => {}, entrou: entered = () => {}, saiu: hasLeft = () => {}, enderecos: addresses = {}, version = bundledVersion, agora: now = () => Date.now(), log = () => {} } = {}) {
+  /** version(serviço): a versão da API dele agora. vale(): a base da casa é o site. mudou(id), entrou(id), saiu(id): avisam os apps. */
+  constructor(folder, { vale: isValid = () => true, mudou: changed = () => {}, entrou: entered = () => {}, saiu: hasLeft = () => {}, enderecos: addresses = {}, version = apiVersion, agora: now = () => Date.now(), log = () => {} } = {}) {
     Object.assign(this, { pasta: folder, vale: isValid, mudou: changed, entrou: entered, saiu: hasLeft, enderecos: addresses, version, agora: now, log });
     this.arq = path.join(folder, "fora.json");
     this.itens = read(this.arq, []).filter(manner);
@@ -268,19 +269,19 @@ export class ExternalAccess {
       /* um DELETE volta sem nada */
     }
     if (r.ok) return d;
-    const e = (d && d.error) || {}, ratio = String((e.errors && e.errors[0] && e.errors[0].reason) || e.code || ""), reasons = JSON.stringify(e.details || "");
+    const e = (d && d.error) || {}, ratio = String((e.errors && e.errors[0] && e.errors[0].reason) || e.code || ""), group = refusalGroup(e);
     this.log(`Agendas de fora: ${method} em ${x.id} voltou ${r.status} (${ratio || e.status || "sem motivo"})`);
     if (r.status >= 500) throw refusal("fora_mudo", `${name} não respondeu. Tente de novo daqui a pouco.`, { mudo: true });
     if (r.status === 401) {
       if (this._access(x.conta) === access) c.vale = 0;
       throw noAccess();
     }
-    if (r.status === 429 || (r.status === 403 && /limit|quota/i.test(ratio))) {
+    if (r.status === 429 || (r.status === 403 && group === "limite")) {
       c.espera = this.agora() + Math.min(15 * MINUTE, Math.max(MINUTE, (Number(r.headers.get("retry-after")) || 0) * 1000));
       throw refusal("fora_espera", `${name} pediu para esperar. Tente de novo em um minuto.`);
     }
-    if (r.status === 403 && (/accessNotConfigured/.test(ratio) || /SERVICE_DISABLED/.test(reasons))) throw refusal("fora_desligada", `Falta ativar isto no Google: no CorrerIA, em Configurações › Integrações › ${enter}.`);
-    if (r.status === 403 && (/insufficientPermissions/.test(ratio) || /ACCESS_TOKEN_SCOPE_INSUFFICIENT/.test(reasons))) throw refusal("fora_sem_acesso", `Falta permitir isto: no CorrerIA, em Configurações › Integrações › ${enter}.`);
+    if (r.status === 403 && group === "desligada") throw refusal("fora_desligada", `Falta ativar isto no Google: no CorrerIA, em Configurações › Integrações › ${enter}.`);
+    if (r.status === 403 && group === "permissao") throw refusal("fora_sem_acesso", `Falta permitir isto: no CorrerIA, em Configurações › Integrações › ${enter}.`);
     if (r.status === 403) throw refusal("fora_nao_pode", `${name} não deixa: só quem criou pode mudar.`);
     if (r.status === 404 || r.status === 410) throw refusal(NOT_FOUND, x.tipo === "lista" ? "Este item não está mais na lista." : "Este compromisso não existe mais.", { status: r.status });
     if (/CrossingBoundary/.test(ratio)) throw refusal(INVALID, "O Outlook não deixa um dia da repetição passar por cima de outro."); // ErrorOccurrenceCrossingBoundary

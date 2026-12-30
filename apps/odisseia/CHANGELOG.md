@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.120.14
+
+- **Filmes, séries, jogos, preços e lojas**: se o TMDB, o IGDB, o Movie of the Night, o IsThereAnyDeal, a Steam, a PlayStation ou a Ubisoft mudarem só a versão do endereço deles, o OdisseIA segue sem esperar uma versão nova.
+- **Streamings do Brasil**: a tabela dos streamings aparece em **Mais › Configurações › Dados › Tabelas**, com o dia e a fonte.
+
 ## 0.120.13
 
 - **Menor preço, lojas e novidades dos jogos**: às vezes a conferência acabava e o resultado só aparecia ao sair da tela e voltar. Agora ele aparece sozinho.

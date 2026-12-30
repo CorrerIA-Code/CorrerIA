@@ -19,6 +19,10 @@ _VIDEO_DURATION_KEY = 76647426
 '''
 
 
+TABLES = os.path.join(ROOT, "shared", "tables")
+DATA = update.load(TABLES, google_album.TABLE)["data"]
+
+
 class GoogleAlbumTest(unittest.TestCase):
     def run_it(self, code):
         def get(url, limit):
@@ -27,7 +31,7 @@ class GoogleAlbumTest(unittest.TestCase):
                 raise code
             return code.encode()
         with contextlib.redirect_stdout(io.StringIO()):
-            return update.run_google_album("", "2026-12-30", True, lambda: google_album.review(get))[:2]
+            return update.run_google_album(TABLES, "2026-12-30", True, lambda data: google_album.review(data, get))[:2]
 
     def test_the_same_way(self):
         self.assertEqual(self.run_it(CODE), ([], []))
@@ -40,14 +44,22 @@ class GoogleAlbumTest(unittest.TestCase):
                 self.assertIn(said, found[0]["body"])
                 self.assertEqual(self.run_it(CODE.replace(old, new))[0][0]["mark"], found[0]["mark"], "o mesmo problema, a mesma issue")
 
+    def test_a_new_code_says_what_is_in_the_table(self):
+        """O código novo em todo o projeto: a issue diz os dois, e o resto continua igual."""
+        for old, new, said in (("snAcKc", "xYzAbC", "o nome do pedido (`rota`) agora é `xYzAbC`, e a tabela diz `snAcKc`"), ("76647426", "76640000", "a marca de um vídeo (`video`) agora é `76640000`, e a tabela diz `76647426`")):
+            body = self.run_it(CODE.replace(old, new))[0][0]["body"]
+            self.assertIn(f"o projeto não faz mais igual: {said}\n", body)
+            self.assertIn("troque em `tables/google-photos.json`", body)
+
     def test_a_site_that_did_not_answer(self):
         self.assertEqual(self.run_it(fetch.FetchError("sem resposta (TimeoutError)")), ([], ["Álbum do Google Fotos: sem resposta (TimeoutError)"]))
 
     def test_the_module_reads_the_album_the_same_way(self):
         with open(os.path.join(ROOT, "apps", "correria", "app", "integrations", "photo_album.py"), encoding="utf-8") as f:
             module = f.read()
-        for same in ("76647426", "snAcKc", "/u/0/_/PhotosUi/data/batchexecute", "json.dumps([album, nxt, None, key])"):
+        for same in ("/u/0/_/PhotosUi/data/batchexecute", "json.dumps([album, nxt, None, key])"):
             self.assertIn(same, module)
+        self.assertFalse([code for code in (DATA["rota"], DATA["video"]) if code in module], "os códigos são da tabela")
 
 
 if __name__ == "__main__":

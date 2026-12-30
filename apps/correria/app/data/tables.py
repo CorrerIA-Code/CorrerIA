@@ -9,15 +9,17 @@ import re
 import settings
 from ai import official_prices, openrouter, openrouter_limits, starting_models
 from board import catalog
+from integrations import photo_album
 from services import known_networks, parcel_phrases, scam_lists, scam_signs, service_errors, service_limits
 from shared import ai_errors, amazon_app, api_versions, browser_agent, google_limits, model_lifecycle, payment_codes, receipt_portals, robot_walls as walls, site_registry, speech_privacy
 from shared.live_tables import LiveTables, check_addresses
+from shared.outside_pages import check_pages
 
 AI_PRICES, AIRPORTS, LIMITS, ADDRESSES = "ai-prices", "airports", "home-limits", "service-addresses"
 SCAM, WHATSAPP, AMAZON = "scam-signs", "whatsapp-price", "amazon-app"
 NAMES = {"claude": "Preços do Claude", "gemini": "Preços do Gemini", "chatgpt": "Preços do ChatGPT"}  # O nome de cada uma para a pessoa
 OTHER_NAMES = {AIRPORTS: "Cidades dos aeroportos", LIMITS: "Limites do ar e da terra", SCAM: "Sites oficiais, para o É golpe?", WHATSAPP: "Preço do WhatsApp",
-               AMAZON: "Entrada na Amazon, para a Alexa", receipt_portals.TABLE: receipt_portals.TITLE, payment_codes.TABLE: payment_codes.TITLE, speech_privacy.TABLE: speech_privacy.TITLE,
+               AMAZON: "Entrada na Amazon, para a Alexa", photo_album.TABLE: photo_album.TITLE, receipt_portals.TABLE: receipt_portals.TITLE, payment_codes.TABLE: payment_codes.TITLE, speech_privacy.TABLE: speech_privacy.TITLE,
                openrouter_limits.TABLE: openrouter_limits.TITLE, parcel_phrases.TABLE: "Frases dos e-mails de encomenda",
                google_limits.TABLE: google_limits.TITLE}  # a do Google por último: o for_screen monta a linha dela. O fim dos modelos vai à parte: só conta como novo quando um dia muda
 CODE_RE = re.compile(r"[A-Z]{3}")
@@ -26,6 +28,7 @@ DOMAINS = {"nasa_photo": "nasa.gov", "telegram": "telegram.org", "telegram_chat"
            "radio_browser": "radio-browser.info", "radio_browser_site": "radio-browser.info", "cloudflare_ips": "cloudflare.com", "rdap_list": "iana.org",
            "ha_alerts": "home-assistant.io", "ha_advisories": "api.github.com", "pacotevicio": "pacotevicio.dev",
            "tavily": "tavily.com", "openai": "openai.com", "open_meteo_air": "open-meteo.com"}
+PAGES = {"safe_browsing_advisory": "developers.google.com"}  # as que a tela só abre
 ADVISORIES_URL = re.compile(r"https://api\.github\.com/repos/home-assistant/[\w.-]+/security-advisories")  # no GitHub, o dono é quem diz de quem é a lista
 OUTSIDE_IP = ("outside_ip", "outside_ip_spare")  # o que diz o IP da casa visto de fora, e o de reserva
 OUTSIDE_URL = re.compile(r"https://(?:[a-z0-9-]+\.)+[a-z0-9-]+(?:/[a-z0-9./-]*)?")
@@ -43,6 +46,7 @@ def check_services(data):
     """Os endereços usados aqui, cada um no domínio dele. Um que a tabela não tem não reprova os outros: vale o que veio com o módulo (o address). Os de OUTSIDE_IP não
     levam chave nem nada da casa, e podem ser de qualquer um que diga o IP de quem pede."""
     check_addresses(data, {name: domain for name, domain in DOMAINS.items() if not isinstance(data, dict) or name in data})
+    check_pages(data, {name: domain for name, domain in PAGES.items() if name in data})
     if not all(OUTSIDE_URL.fullmatch(str(data[name])) for name in OUTSIDE_IP if name in data):
         raise ValueError("o endereço que diz o IP de fora")
     if "ha_advisories" in data and not ADVISORIES_URL.fullmatch(data["ha_advisories"]):
@@ -65,10 +69,10 @@ def check_whatsapp_price(data):
 
 
 _BUNDLED, _SAVED = os.path.join(os.path.dirname(settings.WWW), "tables"), os.path.join(settings.DATA_DIR, "tabelas")
-_USES = {api_versions.TABLE: api_versions.use_table, browser_agent.TABLE: browser_agent.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table, ai_errors.TABLE: ai_errors.use_table, service_errors.TABLE: service_errors.use_table, starting_models.TABLE: starting_models.use_table,
+_USES = {photo_album.TABLE: photo_album.use_table, api_versions.TABLE: api_versions.use_table, browser_agent.TABLE: browser_agent.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table, ai_errors.TABLE: ai_errors.use_table, service_errors.TABLE: service_errors.use_table, starting_models.TABLE: starting_models.use_table,
          receipt_portals.TABLE: receipt_portals.use_table, payment_codes.TABLE: payment_codes.use_table, openrouter_limits.TABLE: openrouter.use_table, parcel_phrases.TABLE: parcel_phrases.use_table}  # quem guarda a tabela para usar
 TABLES = LiveTables({AI_PRICES: official_prices.check_table}, _BUNDLED, _SAVED, settings.log, changed=lambda name: official_prices.use_table(TABLES.data(name)))
-OTHERS = LiveTables({AIRPORTS: check_airports, LIMITS: check_limits, google_limits.TABLE: google_limits.check_table,
+OTHERS = LiveTables({photo_album.TABLE: photo_album.check_table, AIRPORTS: check_airports, LIMITS: check_limits, google_limits.TABLE: google_limits.check_table,
                      model_lifecycle.TABLE: model_lifecycle.check_table, ADDRESSES: check_services,
                      SCAM: scam_lists.check_table, WHATSAPP: check_whatsapp_price, AMAZON: amazon_app.check_table, receipt_portals.TABLE: receipt_portals.check_table, payment_codes.TABLE: payment_codes.check_table,
                      speech_privacy.TABLE: speech_privacy.check_table, starting_models.TABLE: starting_models.check_table, walls.TABLE: walls.check_table,

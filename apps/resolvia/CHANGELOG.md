@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.210.13
+
+- **Somente dias úteis**: se o serviço dos feriados mudar só a versão do endereço dele, o ResolvIA segue sem esperar uma versão nova.
+
 ## 2.210.12
 
 - **Nome repetido**: o aviso explica que, com o mesmo nome, mudar o prazo de um muda também o outro.

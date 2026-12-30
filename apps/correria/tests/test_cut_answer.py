@@ -58,7 +58,7 @@ class CutResponse(unittest.TestCase):
             provider_apis.gemini_request("chave", "GET", "models")
         self.assertEqual((e.exception.status, str(e.exception)), (503, "O Google não respondeu agora."))
         with mock.patch.object(provider_apis, "CLAUDE_API", self.url), self.assertRaises(provider_apis.ProviderError) as e:
-            provider_apis.claude_ask("chave", "POST", "/v1/messages", {})
+            provider_apis.claude_ask("chave", "POST", "/messages", {})
         self.assertEqual((e.exception.status, str(e.exception)), (503, "A Anthropic não respondeu agora."))
 
     def test_o_whatsapp(self):
@@ -86,7 +86,7 @@ class CutResponse(unittest.TestCase):
         with mock.patch.object(provider_apis, "GEMINI_API", url), self.assertRaises(provider_apis.ProviderError):
             provider_apis.gemini_request("chave", "GET", "models")
         with mock.patch.object(provider_apis, "CLAUDE_API", url), self.assertRaisesRegex(provider_apis.ProviderError, "A Anthropic recusou a chave do Claude"):
-            provider_apis.claude_ask("chave", "POST", "/v1/messages", {})
+            provider_apis.claude_ask("chave", "POST", "/messages", {})
         with self.assertRaisesRegex(whatsapp.WhatsAppError, whatsapp.NO_ANSWER):
             whatsapp.WhatsApp("123", "token", base=url).text(base.ANA, "Oi")
         with mock.patch.object(youtube, "API", url), self.assertRaisesRegex(youtube.YouTubeError, "A chave do YouTube não vale"):
@@ -94,7 +94,7 @@ class CutResponse(unittest.TestCase):
         srv.code = 529
         wait_list = []
         with mock.patch.object(provider_apis, "CLAUDE_API", url), mock.patch.object(provider_apis, "snooze", wait_list.append), self.assertRaises(provider_apis.ProviderError):
-            provider_apis.claude_ask("chave", "POST", "/v1/messages", {}, attempts=2)
+            provider_apis.claude_ask("chave", "POST", "/messages", {}, attempts=2)
         self.assertEqual(len(wait_list), 2, "o Claude ocupado ganha as novas tentativas")
 
 

@@ -114,7 +114,7 @@ class TestLogin(Base):
         self.nb.save_client(CID, SECRET)
         url = self.nb.login_address()
         q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
-        self.assertTrue(url.startswith(N.AUTHORIZE))
+        self.assertTrue(url.startswith("https://accounts.google.com/o/oauth2/v2/auth?"))
         self.assertEqual((q["access_type"], q["prompt"], q["redirect_uri"], q["scope"]), (["offline"], ["consent"], [N.RETURN_URL], [N.SCOPE]))
         with self.assertRaises(N.NotebookError) as e:
             self.nb.complete_login("http://127.0.0.1:8765/?state=outro&code=codigo-bom")

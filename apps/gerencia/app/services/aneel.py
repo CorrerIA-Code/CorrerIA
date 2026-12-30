@@ -19,7 +19,7 @@ from datetime import datetime, timedelta
 
 from data import tables
 from services import calc, peak_hours
-from shared import safe_files
+from shared import api_versions, safe_files
 
 TEST_SITE = os.environ.get("GERENCIA_ANEEL")  # só para testes
 RATES, FLAGS = "aneel_rates", "aneel_flags"  # os conjuntos, na service-addresses.json: …/dataset/<conjunto>
@@ -32,7 +32,6 @@ COLUMNS = {
 LOW_VOLTAGE, BY_HOUR, ONE_PRICE = "B1", "Branca", "convencional"
 HOME = {"kind": "residencial", "subkind": "residencial", "base": "tarifa de aplicacao", "detail": "nao se aplica"}
 PERIODS = {"ponta": "cara", "intermediario": "meio", "fora ponta": "barata"}
-PEAK_MIN = 180  # a hora mais cara dura sempre 3 horas seguidas
 MONTHS = 3
 ALMOST = 0.02  # até 2% de diferença, dá quase na mesma
 DAY_LIST, PRICE_HOURS, RETRY_HOURS = 7, 24, 3
@@ -67,7 +66,7 @@ def ask_for(dataset, action, **k):
     """O result de uma pergunta aos dados abertos (package_show ou datastore_search)."""
     base = TEST_SITE or tables.address(dataset).rpartition("/dataset/")[0]
     q = urllib.parse.urlencode({x: json.dumps(v) if isinstance(v, dict) else v for x, v in k.items()})
-    req = urllib.request.Request(f"{base}/api/3/action/{action}?{q}", headers={"Accept": "application/json", "User-Agent": "GerencIA (Home Assistant)"})
+    req = urllib.request.Request(f"{base}/api/{api_versions.version('ckan')}/action/{action}?{q}", headers={"Accept": "application/json", "User-Agent": "GerencIA (Home Assistant)"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             result = json.loads(r.read(2_000_000))["result"]
@@ -149,8 +148,9 @@ def parts(t, ini, before=peak_hours.BETWEEN, after=peak_hours.BETWEEN):
         return {"cara": 0.0, "meio": 0.0, "barata": 1.0}
     a = t.hour * 60 + t.minute
     inside = lambda x, y: max(0, min(a + 60, y) - max(a, x)) / 60  # noqa: E731
-    face = inside(ini, ini + PEAK_MIN)
-    sides = inside(ini - before, ini) + inside(ini + PEAK_MIN, ini + PEAK_MIN + after)
+    end = ini + peak_hours.length()
+    face = inside(ini, end)
+    sides = inside(ini - before, ini) + inside(end, end + after)
     return {"cara": face, "meio": sides, "barata": 1 - face - sides}
 
 

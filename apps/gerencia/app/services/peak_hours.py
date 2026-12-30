@@ -2,11 +2,13 @@
 nos dados abertos: uma pessoa confere, e o GerencIA diz o dia em que a lista foi lida."""
 import re
 
+from shared.live_tables import is_page
+
 BETWEEN = 60  # os minutos do preço do meio de quem não está na lista: uma hora antes e uma depois
 FIRST, LAST = 15 * 60, 21 * 60  # de quando a quando a hora mais cara pode começar
 CLOCK = re.compile(r"([01]\d|2[0-3]):(00|30)")
 MAX_NAME, MAX_ROWS = 60, 400
-_rows = {}
+_rows, _length = {}, 0
 
 
 def _start(text):
@@ -17,10 +19,12 @@ def _start(text):
 
 
 def check_table(data):
-    """Confere a tabela inteira ({"distribuidoras": {sigla: {nome?, cara?, antes, depois}}}); levanta ValueError no primeiro erro."""
+    """Confere a tabela inteira ({"horas_da_ponta", "horas_fonte", "distribuidoras": {sigla: {nome?, cara?, antes, depois}}}); levanta ValueError no primeiro erro."""
     rows = data.get("distribuidoras") if isinstance(data, dict) else None
     if not isinstance(rows, dict) or not 50 <= len(rows) <= MAX_ROWS:
         raise ValueError("a hora mais cara da luz: as distribuidoras")
+    if type(data.get("horas_da_ponta")) is not int or not 1 <= data["horas_da_ponta"] <= 6 or not is_page(data.get("horas_fonte"), "gov.br"):
+        raise ValueError("a hora mais cara da luz: quanto ela dura")
     for code, row in rows.items():
         if not isinstance(row, dict) or not 1 <= len(code) <= MAX_NAME or not isinstance(row.get("nome", ""), str) or len(row.get("nome", "")) > MAX_NAME:
             raise ValueError(f"a hora mais cara da luz: {code}")
@@ -29,8 +33,13 @@ def check_table(data):
 
 
 def use_table(data):
-    global _rows
-    _rows = data["distribuidoras"]
+    global _rows, _length
+    _rows, _length = data["distribuidoras"], data["horas_da_ponta"] * 60
+
+
+def length():
+    """Quantos minutos seguidos a hora mais cara dura."""
+    return _length
 
 
 def name(code):

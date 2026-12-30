@@ -523,7 +523,7 @@ def claude_ask(key, method, full_path, body=None, beta=None, timeout=120, attemp
         hdr["anthropic-beta"] = beta
     data = json.dumps(body, ensure_ascii=False).encode() if body is not None else None
     for occasion in range(attempts + 1):
-        req = urllib.request.Request(CLAUDE_API + full_path, data=data, method=method, headers=hdr)
+        req = urllib.request.Request(f"{CLAUDE_API}/{api_versions.version('anthropic')}{full_path}", data=data, method=method, headers=hdr)
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 v = json.loads(r.read() or b"{}")
@@ -552,7 +552,7 @@ def claude_ask(key, method, full_path, body=None, beta=None, timeout=120, attemp
             if e.code in (401, 403):
                 raise ProviderError(503, "A Anthropic recusou a chave do Claude: confira em Configurações › Integrações › Claude.", code=e.code) from None
             if 400 <= e.code < 500:
-                if e.code == 404 and full_path == "/v1/messages":  # O modelo saiu do ar
+                if e.code == 404 and full_path == "/messages":  # O modelo saiu do ar
                     on_disappear("claude")
                 raise ProviderError(502, account_errors.refused("A Anthropic", msg), technical=f"A Anthropic recusou o pedido ({e.code}): {msg}".rstrip(": "), code=e.code) from None
             raise ProviderError(503, "O Claude está fora do ar ou sobrecarregado agora.", technical=f"O Claude não respondeu direito ({e.code}): {msg}".rstrip(": "), code=e.code) from None
@@ -562,11 +562,11 @@ def claude_ask(key, method, full_path, body=None, beta=None, timeout=120, attemp
 
 
 def list_claude(key):
-    """Os modelos que a chave pode usar, como a Anthropic manda, do mais novo para o mais velho (GET /v1/models, todas as
+    """Os modelos que a chave pode usar, como a Anthropic manda, do mais novo para o mais velho (GET /models, todas as
     páginas). É também o teste da chave no Salvar e testar (não gasta tokens)."""
     out, after = [], ""
     for _ in range(PAGES):
-        r = claude_ask(key, "GET", "/v1/models?limit=1000" + (f"&after_id={urllib.parse.quote(after, safe='')}" if after else ""), attempts=1, timeout=20)
+        r = claude_ask(key, "GET", "/models?limit=1000" + (f"&after_id={urllib.parse.quote(after, safe='')}" if after else ""), attempts=1, timeout=20)
         out += _items(r.get("data"))
         after = str(r.get("last_id") or "") if r.get("has_more") else ""
         if not after:
@@ -581,8 +581,8 @@ def is_online(prov, key, model):
         return OTHERS[prov].is_up(key, model)
     m = urllib.parse.quote(model, safe="")
     try:
-        r = (claude_ask(key, "GET", "/v1/models/" + m, attempts=1, timeout=20) if prov == "claude"
-             else openai_request(key, "GET", "/v1/models/" + m, attempts=1, timeout=20) if prov == "chatgpt"
+        r = (claude_ask(key, "GET", "/models/" + m, attempts=1, timeout=20) if prov == "claude"
+             else openai_request(key, "GET", "/models/" + m, attempts=1, timeout=20) if prov == "chatgpt"
              else gemini_request(key, "GET", "models/" + m, timeout=20))
     except ProviderError as e:
         if e.code == 404:
@@ -611,7 +611,7 @@ def _sum_up(usage, r, model):
 
 
 def claude_body(model, messages, **extra):
-    """O corpo do /v1/messages, sem temperatura nem thinking, com o effort escrito e o fallback do servidor; e o beta dele."""
+    """O corpo do /messages, sem temperatura nem thinking, com o effort escrito e o fallback do servidor; e o beta dele."""
     body = {"model": model, "max_tokens": MAX_TOKENS, "messages": messages, "output_config": {"effort": EFFORT}, "fallbacks": "default"}
     for k, v in extra.items():
         if k == "formato" and v:
@@ -627,8 +627,8 @@ def without_test_parts(who, body, send, beta=None, keep_search=False):
 
 
 def claude_message(key, body, beta, timeout=120, retries=3, keep_search=False):
-    """Todo /v1/messages passa por aqui."""
-    return without_test_parts("claude", body, lambda now, header: claude_ask(key, "POST", "/v1/messages", now, beta=header, timeout=timeout, attempts=retries), beta, keep_search)
+    """Todo /messages passa por aqui."""
+    return without_test_parts("claude", body, lambda now, header: claude_ask(key, "POST", "/messages", now, beta=header, timeout=timeout, attempts=retries), beta, keep_search)
 
 
 def refusal(r):
@@ -785,7 +785,7 @@ def openai_error(code, body, waits, full_path):
     if code in (401, 403):
         return ProviderError(503, "A OpenAI recusou a chave do ChatGPT: confira em Configurações › Integrações › ChatGPT.", code=code)
     if 400 <= code < 500:
-        if code == 404 and full_path == "/v1/responses":  # o modelo saiu do ar
+        if code == 404 and full_path == "/responses":  # o modelo saiu do ar
             on_disappear("chatgpt")
         return ProviderError(502, account_errors.refused("A OpenAI", msg), technical=technical, code=code)
     return ProviderError(503, "O ChatGPT está fora do ar ou sobrecarregado agora.", technical=technical.replace("recusou o pedido", "não respondeu direito"), code=code)
@@ -798,7 +798,7 @@ def openai_request(key, method, full_path, body=None, timeout=120, attempts=3, k
     from data import tables  # aqui dentro: o tables lê o openrouter.py, que lê este arquivo
     data = body if body is None or isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
     for occasion in range(attempts + 1):
-        req = urllib.request.Request((OPENAI_API or tables.address("openai")) + full_path, data=data, method=method, headers={"Authorization": "Bearer " + key, "Content-Type": kind})
+        req = urllib.request.Request(f"{OPENAI_API or tables.address('openai')}/{api_versions.version('openai')}{full_path}", data=data, method=method, headers={"Authorization": "Bearer " + key, "Content-Type": kind})
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 v = json.loads(r.read() or b"{}")
@@ -826,11 +826,11 @@ def openai_request(key, method, full_path, body=None, timeout=120, attempts=3, k
 
 
 def list_chatgpt(key):
-    """Os modelos que a chave pode usar, como a OpenAI manda (GET /v1/models, todas as páginas). É também o teste da chave no
+    """Os modelos que a chave pode usar, como a OpenAI manda (GET /models, todas as páginas). É também o teste da chave no
     Salvar e testar (não gasta tokens)."""
     out, after = [], ""
     for _ in range(PAGES):
-        r = openai_request(key, "GET", "/v1/models" + (f"?after={urllib.parse.quote(after, safe='')}" if after else ""), attempts=1, timeout=20)
+        r = openai_request(key, "GET", "/models" + (f"?after={urllib.parse.quote(after, safe='')}" if after else ""), attempts=1, timeout=20)
         out += _items(r.get("data"))
         after = str(r.get("last_id") or "") if r.get("has_more") else ""
         if not after:
@@ -849,10 +849,10 @@ def usage_chatgpt(r):
 
 
 def openai_answer(key, body, timeout=150, attempts=3, keep_search=False):
-    """Todo /v1/responses passa por aqui (o gerar, a busca e a Conversa): sem guardar nada na OpenAI, com o esforço escrito. A
+    """Todo /responses passa por aqui (o gerar, a busca e a Conversa): sem guardar nada na OpenAI, com o esforço escrito. A
     resposta que falhou no caminho (status failed) vira ProviderError."""
     whole = dict({"store": False, "reasoning": {"effort": EFFORT}, "max_output_tokens": MAX_TOKENS}, **body)
-    r = without_test_parts("chatgpt", whole, lambda now, _: openai_request(key, "POST", "/v1/responses", now, timeout, attempts), None, keep_search)
+    r = without_test_parts("chatgpt", whole, lambda now, _: openai_request(key, "POST", "/responses", now, timeout, attempts), None, keep_search)
     if r.get("status") == "failed":
         e = r["error"] if isinstance(r.get("error"), dict) else {}
         raise ProviderError(503, "O ChatGPT não conseguiu responder agora.", technical=f"A resposta do ChatGPT falhou: {str(e.get('code') or '')} {str(e.get('message') or '')[:200]}".strip(),
@@ -989,7 +989,7 @@ def transcribe_chatgpt(key, audio, fmt_kind="wav", timeout=90):
     field = lambda n, v: f'--{brand}\r\nContent-Disposition: form-data; name="{n}"\r\n\r\n{v}\r\n'.encode()  # noqa: E731
     rest = field("languages[]", "pt") + field("response_format", "json") \
         + f'--{brand}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\nContent-Type: {kind}\r\n\r\n'.encode() + datum + f"\r\n--{brand}--\r\n".encode()
-    r = _with_current("chatgpt", "fala", lambda model: openai_request(key, "POST", "/v1/audio/transcriptions", field("model", model) + rest, timeout, kind=f"multipart/form-data; boundary={brand}"))
+    r = _with_current("chatgpt", "fala", lambda model: openai_request(key, "POST", "/audio/transcriptions", field("model", model) + rest, timeout, kind=f"multipart/form-data; boundary={brand}"))
     u = r.get("usage") if isinstance(r.get("usage"), dict) else {}
     try:
         seconds = float(u.get("seconds") or 0)

@@ -23,7 +23,7 @@ import urllib.request
 import contextlib
 
 from data import tables
-from shared import amazon_app, internet
+from shared import amazon_app, api_versions, internet
 
 APP = "CorrerIA"                 # o nome do aparelho na conta da Amazon e o título do anúncio na Echo Show
 INPUT, ACCOUNT = "https://www.amazon.com", "https://api.amazon.com"
@@ -677,7 +677,7 @@ class Alexa:
     # ---------- as listas
     def _list_api(self, name, method, full_path, body=None, was_missing=NO_LIST, read=True):
         self._ready("lista")
-        return self._api(name, method, f"https://www.{self._d.get('site')}/alexashoppinglists/api/v2/lists{full_path}", body, "lista", read, was_missing)
+        return self._api(name, method, f"https://www.{self._d.get('site')}/alexashoppinglists/api/{api_versions.version('alexa_lists')}/lists{full_path}", body, "lista", read, was_missing)
 
     def _list_id(self, item_list):
         """O id no endereço: «compras» e «tarefas» servem no lugar do id."""
@@ -833,7 +833,7 @@ class Alexa:
         if days:
             week = {"freq": "WEEKLY", "byDay": [DAYS[d] for d in days]}
             occasion["recurrence"] = {**({"freq": "DAILY"} if len(days) == 7 else week), "interval": 1}
-        self._api("criar o alarme", "POST", self._alarm_site() + "/v1/alerts/alarms",
+        self._api("criar o alarme", "POST", api_versions.address("alexa_alarms", self._alarm_site() + "/{v}/alerts/alarms"),
                   {"trigger": occasion, "extensions": [], "endpointId": f"{c['id']}@{c['modelo']}"}, "alarme", read=False)
 
     def delete_notice(self, notice):

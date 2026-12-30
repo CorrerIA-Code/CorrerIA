@@ -13,6 +13,7 @@ import { HolidaysApi } from "../shared/holidays-api.js";
 import { checkHolidays, useHolidays } from "../shared/holidays.js";
 import { homeAllergies, checkAllergens, useAllergens } from "./allergies.js";
 import { LiveTables } from "../shared/live-tables.js";
+import { TABLE as API_VERSIONS, checkApiVersions, useApiVersions } from "../shared/api-versions.js";
 import { checkAddresses } from "../shared/table-addresses.js";
 import { checkNames, useNames } from "../integrations/civil-defense.js";
 import { DOMAINS, useAddresses } from "../integrations/weather.js";
@@ -43,7 +44,7 @@ export const MAX_UPLOAD = 30 * 1024 * 1024;
 // As tabelas que mudam por fora (shared/live-tables.js): o calendário de vacinas, antes do Store, que confere por ele as doses guardadas, as datas
 // dos feriados, os alimentos das alergias, a regra da guia do eSocial e as palavras dos aparelhos
 export const tables = new LiveTables({
-  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens, "domestic-worker": checkGuide, "appliance-states": checkStates, "disaster-names": checkNames, [ADDRESSES]: (data) => (checkAddresses(data, { ...DOMAINS, brasilapi: "brasilapi.com.br" }), checkPages(data)), [AI_ERRORS]: checkAiErrors },
+  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens, "domestic-worker": checkGuide, "appliance-states": checkStates, "disaster-names": checkNames, [ADDRESSES]: (data) => (checkAddresses(data, { ...DOMAINS, brasilapi: "brasilapi.com.br" }), checkPages(data)), [AI_ERRORS]: checkAiErrors, [API_VERSIONS]: checkApiVersions(["airlabs", "football_data", "ibge_places", "ibge_maps", "brasilapi_holidays"]) },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
   saved: path.join(DATA_DIR, "tabelas"),
   log,
@@ -58,6 +59,7 @@ function useTables() {
   useNames(tables.data("disaster-names"));
   useAddresses(tables.data("service-addresses"));
   useAiErrors(tables.data(AI_ERRORS));
+  useApiVersions(tables.data(API_VERSIONS));
   usePages(tables.data(ADDRESSES));
 }
 useTables();

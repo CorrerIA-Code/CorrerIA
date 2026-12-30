@@ -2,7 +2,7 @@
  "name": "service-addresses",
  "updated": "2026-12-30",
  "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/service-addresses.json",
- "about": "O endereço de cada serviço de fora que os módulos usam sem a pessoa escolher. Cada módulo só aceita um endereço do domínio de sempre. outside_ip e outside_ip_spare dizem ao CorrerIA o IP da casa visto de fora, e o segundo só entra quando o primeiro não responde. overpass e overpass_spare são o mapa das lojas: servidores do OpenStreetMap que aceitam um aplicativo, na lista de https://wiki.openstreetmap.org/wiki/Overpass_API (o overpass-api.de pede para um aplicativo não usar); o api-sa é o da América do Sul. open_food_facts e si5: os produtos pelo código de barras; o primeiro responde pelas quatro bases abertas e traz a versão da API no fim (o limite por minuto está na service-limits.json). pacotevicio: o endereço traz a versão da API (o /v1); uma versão nova só entra depois de o módulo aprender a resposta dela. Do prime_history ao popular_pharmacy_search são páginas que a tela só abre: vazia (\"\") quer dizer que ela saiu do ar, e a tela tira o botão ou diz onde procurar. ha_advisories: o dono e o nome do repositório também dizem como o Core aparece na lista.",
+ "about": "O endereço de cada serviço de fora que os módulos usam sem a pessoa escolher. Cada módulo só aceita um endereço do domínio de sempre. outside_ip e outside_ip_spare dizem ao CorrerIA o IP da casa visto de fora, e o segundo só entra quando o primeiro não responde. overpass e overpass_spare são o mapa das lojas: servidores do OpenStreetMap que aceitam um aplicativo, na lista de https://wiki.openstreetmap.org/wiki/Overpass_API (o overpass-api.de pede para um aplicativo não usar); o api-sa é o da América do Sul. open_food_facts e si5: os produtos pelo código de barras; o primeiro responde pelas quatro bases abertas e traz a versão da API no fim (o limite por minuto está na service-limits.json). pacotevicio: o endereço traz a versão da API (o /v1); uma versão nova só entra depois de o módulo aprender a resposta dela. Do prime_history ao popular_pharmacy_search são páginas que a tela só abre: vazia (\"\") quer dizer que ela saiu do ar, e a tela tira o botão ou diz onde procurar. safe_browsing_advisory: a página do crédito que os termos do Safe Browsing pedem; o Google não fez uma da v5, e as regras da v5 mandam apontar para a da v4. ha_advisories: o dono e o nome do repositório também dizem como o Core aparece na lista.",
  "data": {
   "nasa_photo": "https://science.nasa.gov/wp-json/wp/v2/apod-basic",
   "itad": "https://api.isthereanydeal.com",
@@ -44,6 +44,7 @@
   "ms365_calendar": "https://rogerselwyn.github.io/MS365-Calendar/",
   "esocial": "https://www.gov.br/esocial/pt-br",
   "health_expenses": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/preenchimento/manual-mir/pagamentos-ou-doacoes/despesas-dedutiveis",
+  "safe_browsing_advisory": "https://developers.google.com/safe-browsing/v4/advisory",
   "popular_pharmacy_search": "https://infoms.saude.gov.br/extensions/SEIDIGI_DEMAS_PFPB_ENDERECOS/index.html",
   "tavily": "https://api.tavily.com",
   "openai": "https://api.openai.com",

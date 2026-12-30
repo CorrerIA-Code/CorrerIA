@@ -1,4 +1,4 @@
-// Acompanhamento de voos nas Férias pela AirLabs API v9 (https://airlabs.co/api/v9):
+// Acompanhamento de voos nas Férias pela AirLabs (https://airlabs.co/docs/):
 // - Chave em /data/segredos.json (600; nunca volta para a tela).
 // - Voos acompanhados e cota mensal no banco (o voos do data/tables.js): as consultas daqui e o limite que a AirLabs diz em cada resposta.
 // - Conferência automática só na janela do voo (véspera ao dia seguinte) para economizar cota e avisar atraso, portão e cancelamento.
@@ -6,9 +6,10 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { thousands } from "../services/kinds.js";
+import { apiAddress } from "../shared/api-versions.js";
 import { toIsoDay } from "../shared/dates.js";
 
-export const AIRLABS_BASE = process.env.AIRLABS_URL || "https://airlabs.co/api/v9";
+export const AIRLABS_BASE = process.env.AIRLABS_URL || "https://airlabs.co/api/{v}"; // a versão vem da tabela (shared/api-versions.js)
 export const CACHE_MIN = 10;
 export const MAX_FLIGHTS = 20;
 
@@ -243,7 +244,7 @@ export class Flights {
     const qs = new URLSearchParams({ ...params, api_key: key });
     let r;
     try {
-      r = await this.fetchFn(`${this.base}/${route}?${qs}`, {
+      r = await this.fetchFn(`${apiAddress("airlabs", this.base)}/${route}?${qs}`, {
         headers: { accept: "application/json", "user-agent": "CronologIA/1.0 (Home Assistant)" },
         signal: AbortSignal.timeout(15000),
       });

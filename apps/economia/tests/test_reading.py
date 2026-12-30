@@ -246,6 +246,8 @@ class SiteFlyer(Scenario):
         self.assertEqual(S.flyer_candidates(html_wix, lj.base + "/mb/ofertas"),
                          [wix + "/v1/fit/w_1600,h_3200,q_85/encarte.jpg", lj.base + "/mb/a.jpg", lj.base + "/mb/b.jpg"],
                          "o endereço do Wix com vírgulas não vira pedaços; srcset sem espaço depois da vírgula também separa")
+        self.assertEqual(S.flyer_candidates(html_wix.replace("/v1/", "/v2/"), lj.base)[0], wix + "/v2/fit/w_1600,h_3200,q_85/encarte.jpg", "a versão é a da própria página")
+        self.assertEqual(S.flyer_candidates(f'<img src="{wix}">', lj.base), [wix], "sem versão na página, a foto original")
         pag_text = S.page_text(lj.pages["/mb/ofertas"][1])
         self.assertTrue(pag_text.startswith("Ofertas & promoções Encarte em PDF"), pag_text)
         ha.ai_answers("Ler os encartes", {"validade": None, "ofertas": [{"produto": "Arroz Tio João 5 kg", "preco": 24.9, "preco_normal": 29.9}],

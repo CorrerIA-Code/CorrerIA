@@ -1,6 +1,6 @@
 {
  "name": "service-errors",
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "source": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes",
  "about": "Os códigos de erro de fora que pedem uma frase nossa, com o que fazer. whatsapp: os números da API da Meta, em developers.facebook.com, que não deixa robô ler. microsoft: os AADSTS do login. google: os motivos (reason) da API do Google, em grupos, porque a frase muda com o serviço. Um código que não está aqui aparece com a mensagem do próprio serviço e o número.",
  "data": {
@@ -23,7 +23,7 @@
    "AADSTS650059": "O registro só aceita as contas da organização dele. Nos tipos de conta, escolha a opção com as contas pessoais."
   },
   "google": {
-   "limite": ["rateLimitExceeded", "userRateLimitExceeded", "sharingRateLimitExceeded", "RATE_LIMIT_EXCEEDED", "RESOURCE_EXHAUSTED", "dailyLimitExceeded"],
+   "limite": ["rateLimitExceeded", "userRateLimitExceeded", "sharingRateLimitExceeded", "RATE_LIMIT_EXCEEDED", "RESOURCE_EXHAUSTED", "dailyLimitExceeded", "quotaExceeded"],
    "desligada": ["accessNotConfigured", "SERVICE_DISABLED"],
    "permissao": ["insufficientPermissions", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"],
    "cheio": ["storageQuotaExceeded", "teamDriveFileLimitExceeded"]

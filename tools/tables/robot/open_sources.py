@@ -53,33 +53,33 @@ def civil_defense_feed(data):
 
 
 MCP_BRASIL = "o extra MCP Brasil (`outbound.py`)"
-# (o nome, quem lê, o endereço na tabela ou inteiro, o resto do pedido, o que tem de vir). None: pede a chave da pessoa, e a recusa sem ela prova que o pedido ainda existe
+# (o nome, quem lê, o endereço na tabela ou inteiro, o resto do pedido, com {o nome na api-versions} no lugar da versão, o que tem de vir). None: pede a chave da pessoa, e a recusa sem ela prova que o pedido ainda existe
 OPEN = (
     ("Avisos do INMET", "o CronologIA (`weather.js`)", "inmet", "", phrases("<rss", "<channel>")),
     ("Alertas da Defesa Civil", "o CronologIA (`civil-defense.js`)", "civil_defense_alerts", "", civil_defense_feed),
-    ("Cidades do IBGE", "o CronologIA (`weather.js`)", "ibge", "/v1/localidades/estados/SP/municipios?view=nivelado",
+    ("Cidades do IBGE", "o CronologIA (`weather.js`)", "ibge", "/{ibge_places}/localidades/estados/SP/municipios?view=nivelado",
      fields("0.municipio-id", "0.municipio-nome", "0.mesorregiao-nome")),
-    ("Mapa do IBGE", "o CronologIA (`weather.js`)", "ibge", "/v3/malhas/municipios/3550308/metadados", fields("0.centroide.latitude", "0.centroide.longitude")),
+    ("Mapa do IBGE", "o CronologIA (`weather.js`)", "ibge", "/{ibge_maps}/malhas/municipios/3550308/metadados", fields("0.centroide.latitude", "0.centroide.longitude")),
     ("Preços da CheapShark", "o OdisseIA (`game_prices.py`)", "cheapshark", "/games?title=portal&limit=1", fields("0.gameID", "0.external")),
     ("Jogos grátis da Epic", "o OdisseIA (`game_prices.py`)", "epic_free_games", "?locale=pt-BR&country=BR&allowCountries=BR",
      fields("data.Catalog.searchStore.elements.0.title", "data.Catalog.searchStore.elements.0.promotions")),
     ("Jogos grátis da GamerPower", "o OdisseIA (`gamerpower.py`)", "gamerpower", "/giveaways?platform=steam", fields("0.id", "0.title", "0.platforms", "0.end_date", "0.open_giveaway_url")),
-    ("Steam", "o OdisseIA (`game_stores.py`)", "steam", "/ISteamUser/ResolveVanityURL/v1/", None),
+    ("Steam", "o OdisseIA (`game_stores.py`)", "steam", "/ISteamUser/ResolveVanityURL/{steam_vanity}/", None),
     ("Combustíveis da ANP", "o EconomIA (`anp.py`)", "anp_prices", "", fuel_files),
     ("Tabela FIPE", "o InventarIA (`fipe.py`)", "fipe", "/001004-9", fields("0.valor", "0.anoModelo", "0.modelo", "0.mesReferencia")),
     ("Tabela FIPE, a segunda fonte", "o InventarIA (`fipe.py`)", "fipe_spare", "/cars/001004-9/years", fields("0.code", "0.name")),
     ("CEP do ViaCEP", "o EconomIA (`postal_code.py`)", "viacep", "/01001000/json/", fields("localidade", "uf", "logradouro")),
-    ("CEP da BrasilAPI", "o EconomIA (`postal_code.py`)", "brasilapi", "/cep/v2/01001000", fields("city", "state", "street", "neighborhood")),
-    ("Livros da BrasilAPI", "o OdisseIA (`book_search.py`)", "brasilapi", "/isbn/v1/9788545702870", fields("title", "authors")),
-    ("Bancos da BrasilAPI", "o GerencIA (`brasilapi.py`)", "brasilapi", "/banks/v1", fields("0.ispb", "0.name", "0.code")),
+    ("CEP da BrasilAPI", "o EconomIA (`postal_code.py`)", "brasilapi", "/cep/{brasilapi_postal_code}/01001000", fields("city", "state", "street", "neighborhood")),
+    ("Livros da BrasilAPI", "o OdisseIA (`book_search.py`)", "brasilapi", "/isbn/{brasilapi_books}/9788545702870", fields("title", "authors")),
+    ("Bancos da BrasilAPI", "o GerencIA (`brasilapi.py`)", "brasilapi", "/banks/{brasilapi_banks}", fields("0.ispb", "0.name", "0.code")),
     ("Índices do Banco Central", "o GerencIA (`central_bank.py`)", "bcb_series", "/bcdata.sgs.432/dados/ultimos/1?formato=json", fields("0.data", "0.valor")),
     ("Câmbio do Banco Central", "o GerencIA (`exchange_rates.py`)", "bcb_ptax", "/Moedas?$top=1&$format=json", fields("value.0.simbolo")),
     ("Foto do dia da NASA", "o CorrerIA (`nasa_photo.py`)", "nasa_photo", "?page=1&per_page=1", fields("0.date", "0.title")),
-    ("Previsão da Open-Meteo", "o site do CorrerIA (`weather.js`)", "open_meteo", "/v1/forecast?latitude=-23.55&longitude=-46.63&daily=temperature_2m_max&timezone=auto", fields("daily.time", "daily.temperature_2m_max")),
-    ("Cidades da Open-Meteo", "o site do CorrerIA (`weather.js`)", "open_meteo_geocoding", "/v1/search?name=Campinas&count=1&language=pt&format=json", fields("results.0.name", "results.0.latitude", "results.0.longitude")),
-    ("Qualidade do ar da Open-Meteo", "o CorrerIA (`air_quality.py`)", "open_meteo_air", "/v1/air-quality?latitude=-23.55&longitude=-46.63&current=us_aqi", fields("current.us_aqi")),
+    ("Previsão da Open-Meteo", "o site do CorrerIA (`weather.js`)", "open_meteo", "/{open_meteo}/forecast?latitude=-23.55&longitude=-46.63&daily=temperature_2m_max&timezone=auto", fields("daily.time", "daily.temperature_2m_max")),
+    ("Cidades da Open-Meteo", "o site do CorrerIA (`weather.js`)", "open_meteo_geocoding", "/{open_meteo_geocoding}/search?name=Campinas&count=1&language=pt&format=json", fields("results.0.name", "results.0.latitude", "results.0.longitude")),
+    ("Qualidade do ar da Open-Meteo", "o CorrerIA (`air_quality.py`)", "open_meteo_air", "/{open_meteo_air}/air-quality?latitude=-23.55&longitude=-46.63&current=us_aqi", fields("current.us_aqi")),
     ("Tavily", "o CorrerIA (`tavily.py`)", "tavily", "/usage", None),
-    ("OpenAI", "o CorrerIA (`provider_apis.py`)", "openai", "/v1/models", None),
+    ("OpenAI", "o CorrerIA (`provider_apis.py`)", "openai", "/{openai}/models", None),
     ("Registro dos sites, da IANA", "o CorrerIA e o EconomIA (`site_registry.py`)", "rdap_list", "", fields("services.0.0", "services.0.1")),
     ("Mapa das lojas", "o EconomIA (`overpass.py`)", "overpass", MAP_SAMPLE, fields("elements.0.tags")),
     ("Mapa das lojas, o segundo servidor", "o EconomIA (`overpass.py`)", "overpass_spare", MAP_SAMPLE, fields("elements.0.tags")),
@@ -126,11 +126,16 @@ def ask(address, check, get):
         raise fetch.WrongPage(f"{type(e).__name__}: {e}. O começo da resposta: {data[:200].decode('utf-8', 'replace')}") from e
 
 
-def review(addresses, get=fetch.download, sources=OPEN):
+def full_address(place, rest, addresses, versions):
+    """O endereço do pedido, como o módulo o monta: o da service-addresses, ou o inteiro, com as versões de agora."""
+    return (place if place.startswith("https://") else addresses[place]) + re.sub(r"\{(\w+)\}", lambda m: versions[m[1]], rest)
+
+
+def review(addresses, versions, get=fetch.download, sources=OPEN):
     """({nome: (quem lê, o endereço, o que mudou)}, {nome: por que não deu para ler}, quantas estão certas)."""
     changed, unread, right = {}, {}, 0
     for name, reader, place, rest, check in sources:
-        address = (place if place.startswith("https://") else addresses[place]) + rest
+        address = full_address(place, rest, addresses, versions)
         try:
             ask(address, check, get)
             right += 1

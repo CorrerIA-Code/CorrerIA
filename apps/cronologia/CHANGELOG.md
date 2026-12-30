@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.282.4
+
+- **Voos, jogos do time, avisos do tempo e feriados**: se o serviço de onde eles vêm mudar só a versão do endereço dele, o CronologIA segue sem esperar uma versão nova.
+
 ## 1.282.3
 
 - **Rotinas**: a lista dizia «próxima domingo». Agora diz «próxima vez: domingo».

@@ -11,6 +11,7 @@ from helpers import dates, text_economia as text
 from integrations import keys, postal_code, quotas, web
 from services import options
 import settings
+from shared import api_versions
 from stores import direct as stores_direct, names, price_test
 
 AI_SITES = os.path.join(settings.DATA, "sites_ia.json")
@@ -24,7 +25,7 @@ Para cada uma, o endereço do site da própria loja, de preferência a página d
 Responda somente com um objeto JSON, sem texto antes ou depois: {{"lojas": [{{"n": 1, "site": "https://... ou null"}}]}}"""
 
 
-BRAVE = os.environ.get("OFERTAS_BRAVE", "https://api.search.brave.com/res/v1/web/search")
+BRAVE = os.environ.get("OFERTAS_BRAVE", "https://api.search.brave.com/res/{v}/web/search")  # a versão vem da tabela (shared/api_versions.py)
 # resultados que não são o site da própria loja
 NOT_A_SITE = ("google.", "facebook.", "instagram.", "linkedin.", "youtube.", "tiktok.", "twitter.", "x.com", "wa.me", "whatsapp.",
             "ifood.", "rappi.", "mercadolivre.", "olx.", "shopee.", "amazon.", "magazineluiza.", "americanas.", "aliexpress.",
@@ -39,7 +40,7 @@ def brave_key():
 
 
 def brave_search(q, key, n=10):
-    req = urllib.request.Request(BRAVE + "?" + urllib.parse.urlencode({"q": q, "country": "BR", "search_lang": "pt-br", "count": n}),
+    req = urllib.request.Request(api_versions.address("brave_search", BRAVE) + "?" + urllib.parse.urlencode({"q": q, "country": "BR", "search_lang": "pt-br", "count": n}),
                                  headers={"Accept": "application/json", "X-Subscription-Token": key})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:

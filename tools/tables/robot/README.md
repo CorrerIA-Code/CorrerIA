@@ -30,11 +30,12 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `holidays.json` | na quarta, compara com a BrasilAPI os feriados deste ano e dos dois que vêm, e abre uma issue quando uma data não bate |
 | `receipt-portals.json` | na quarta, onde cada estado mostra a nota do consumidor pela chave, da lista do ENCAT: o endereço que mudou entra sozinho, se é do governo do próprio estado; vigia também a lista do QR Code, que diz antes quem vai mudar |
 | `openrouter-limits.json` | na quarta, os limites grátis do OpenRouter, da página dele, e se o modelo automático continua na lista |
+| `google-photos.json` | na quarta, compara os dois códigos com que o CorrerIA lê um álbum do Google Fotos com os do projeto aberto de onde vieram, e confere se ele ainda lê do mesmo jeito. O que mudou vira uma issue: o Google não documenta nada disso |
 | `banks.json` | na quarta, vê se cada banco continua nos dados abertos do Banco Central: o que sumiu vira issue |
 | `flyer-sites.json` | na quarta, abre em cada site de folhetos a página de uma loja de exemplo e a de um folheto dela, se o `robots.txt` deixa. Abre uma issue quando o site proíbe, some, muda de forma ou passa as imagens para outro endereço |
 | `receipt-portals.json`, `banks.json`, `stores.json`, `subscriptions.json` | na quarta, abre cada endereço: os que morreram viram uma issue só, com a lista. Nenhum é trocado sozinho |
 | `mail-servers.json` | na quarta, compara cada provedor de e-mail com a lista aberta do Thunderbird e pergunta ao servidor dele, sem entrar em conta nenhuma, se ainda aceita senha. O que mudou vira uma issue por provedor |
-| `api-versions.json` | na quarta, vê no catálogo e nas descrições do Google, na página da Microsoft e no arquivo do Spotify a versão mais nova de cada API e se a nossa tem o fim marcado. A do Gemini é a de teste (`v1beta`): a `v1` não tem o que os módulos usam, e não conta como nova. Abre uma issue por versão. A da Meta não deixa um robô ler: no começo de cada trimestre, abre uma issue para uma pessoa conferir |
+| `api-versions.json` | na quarta, vê se cada serviço de fora tem uma versão nova da API, se a página dele marca o fim da nossa ou se ela já indica outra API. Lê o catálogo e as descrições do Google e, dos outros, a documentação ou a descrição pública (o `PAGES`, no `api_versions.py`). Abre uma issue por versão; nada é trocado sozinho |
 | `payment-codes.json` | na quarta, acha no Portal da NF-e a tabela mais nova dos meios de pagamento e a das bandeiras de cartão, e abre uma issue quando um código entra, sai ou muda de nome |
 | `disaster-names.json` | na quarta, lê a lista de alertas da Defesa Civil inteira e abre uma issue com o desastre que a tabela não reconhece |
 | `appliance-states.json` | na quarta, lê os textos das integrações de lavadoras, secadoras, lava-louças e fornos no Home Assistant, na versão que ainda vai sair, e abre uma issue por integração com um estado que a tabela não conhece. As integrações lidas estão em `fontes` |
@@ -52,6 +53,12 @@ está lá, com as colunas que o módulo lê e com menos de 10 dias. O site do Te
 
 **As falhas graves do Home Assistant** saem de duas listas oficiais, que o CorrerIA lê na casa, com os endereços da `service-addresses.json`. Na quarta, o robô confere os campos
 das duas e abre uma issue quando aparece um nome que ele não conhece ou uma correção sem a versão escrita: as duas coisas fariam o aviso ficar mudo.
+
+**De onde sai cada versão de API** (`robot/api_versions.py`): a página da empresa, quando ela deixa um robô ler. O IBGE confere se quem abre a documentação é um robô, e por isso o robô pergunta à própria API
+aberta se a versão seguinte já responde. A Steam proíbe no `robots.txt`, e a Sony, a Ubisoft e a Amazon não documentam o caminho: a versão sai dos projetos abertos que usam o mesmo. A da Meta e a dos alarmes da Alexa, só uma
+pessoa vê, a cada trimestre (`BY_HAND`). A do Gemini é a de teste (`v1beta`): a `v1` não tem o que os módulos usam, e não conta como nova. Três versões vão dentro do endereço, na `service-addresses.json`: o dólar do Banco
+Central e as duas da Tabela FIPE. Um serviço novo entra na `api-versions.json`, no `SHAPES` do `shared/python/api_versions.py` e no `PAGES`; o teste cobra os três. Cada serviço é tentado à parte: no dia seguinte, só volta o que
+não respondeu.
 
 **As versões do MCP** não têm tabela: uma versão nova pede código novo. Na quarta, o robô compara as que o CorrerIA fala, no repositório dele, com a da especificação e a da extensão
 das telas, e abre uma issue por versão nova, com o endereço do que mudou. Rascunho e candidata a lançamento não contam.

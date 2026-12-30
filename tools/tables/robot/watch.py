@@ -230,8 +230,13 @@ PAGES = [
      read_phrases(*(rf"{code} (?:(?!AADSTS).){{20,120}}" for code in ("AADSTS7000218", "AADSTS700016", "AADSTS50194", "AADSTS650059")))),
     ("google-errors", ("service-errors",), "Google Drive: os motivos de recusa por limite e por falta de espaço", "https://developers.google.com/workspace/drive/api/guides/handle-errors",
      read_matches(r"\b[a-zA-Z]+(?:LimitExceeded|QuotaExceeded)\b")),
+    ("calendar-errors", ("service-errors",), "Google Agenda: os motivos de recusa por limite (`google.limite`)", "https://developers.google.com/workspace/calendar/api/guides/errors?hl=en",
+     read_matches(r"\b[a-zA-Z]*(?:LimitExceeded|[qQ]uotaExceeded)\b")),
     ("gemini-terms", ("speech-privacy",), "Google: o que os termos da Gemini API dizem do que ele faz com o que recebe, no nível grátis e no pago", "https://ai.google.dev/gemini-api/terms",
      read_phrases(r"When you use Unpaid Services.{1,900}?consistent with our", r"human reviewers may.{1,200}?\.", r"When you use Paid Services.{1,500}?to improve our products")),
+    # as regras da v5 ainda mandam dar o crédito com a página da v4: quando a v5 ganhar a dela, o endereço da tabela muda
+    ("safe-browsing-credit", ("service-addresses",), "Google: a página do crédito que as regras do Safe Browsing pedem (`safe_browsing_advisory`)", "https://developers.google.com/safe-browsing/reference/Appropriate.Usage?hl=en",
+     read_link("Safe Browsing Advisory")),
     # quem entrega o aviso de cada navegador: o código dele ou a documentação da empresa
     ("push-chrome", ("push-services",), "Chromium: o servidor dos avisos do Chrome e do Edge no Android", f"{CODE}/chromium/chromium/main/components/push_messaging/push_messaging_constants.cc", read_matches(r"https://[\w.-]+(?=/)")),
     ("push-firefox", ("push-services",), "Firefox: o serviço de avisos que ele usa", f"{CODE}/mozilla-firefox/firefox/main/modules/libpref/init/all.js", read_phrases(r'dom\.push\.serverURL", "[^"]{1,200}"')),
@@ -242,6 +247,8 @@ PAGES = [
      read_matches(r"https:\\?/\\?/\*\.[\w.]{1,80}\w")),
     ("peak-hours", ("peak-hours",), "ANEEL: o painel dos postos tarifários das distribuidoras (só abre na tela: aqui, só se ele muda de endereço)",
      "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras", read_link("Postos Tarifários das Distribuidoras")),
+    ("peak-length", ("peak-hours",), "ANEEL: quantas horas seguidas dura a hora mais cara (`horas_da_ponta`)", "https://www.gov.br/aneel/pt-br/assuntos/tarifas/entenda-a-tarifa/postos-tarifarios",
+     read_phrases(r"período diário de \d{1,2} ?h(?:oras)? consecutivas")),
     ("map-servers", ("service-addresses",), "wiki do OpenStreetMap: os servidores públicos do mapa das lojas (Overpass). Quem usa é o `apps/economia/app/integrations/overpass.py`", "https://wiki.openstreetmap.org/wiki/Overpass_API",
      read_matches(r"https://[\w./-]+/interpreter\b")),
     ("map-terms", ("service-addresses",), "dresel.systems: o que o primeiro servidor do mapa das lojas aceita e o limite dele", "https://ovp.dresel.systems/faq.html",

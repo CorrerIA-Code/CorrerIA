@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 
 from data import tables
 from integrations import game_stores as LJ
+from shared import api_versions
 from shared.dates import moment_or_none
 
 EPIC_BRAZIL = "?locale=pt-BR&country=BR&allowCountries=BR"
@@ -61,13 +62,13 @@ def itad_ids(key, targets, cache):
     "n:<nome>": uuid ou ""}; só pede os que faltam."""
     appids = [a["appid"] for a in targets if a.get("appid") and f"a:{a['appid']}" not in cache]
     if appids:
-        r = LJ.dic(LJ.ask_for("itad", "POST", f"{tables.address('itad')}/lookup/id/shop/61/v1?{_q(key)}", body=[f"app/{a}" for a in appids]), "itad")
+        r = LJ.dic(LJ.ask_for("itad", "POST", f"{tables.address('itad')}/lookup/id/shop/61/{api_versions.version('itad_lookup')}?{_q(key)}", body=[f"app/{a}" for a in appids]), "itad")
         for a in appids:
             cache[f"a:{a}"] = str(r.get(f"app/{a}") or "")
     names = [a["nome"] for a in targets if not cache.get(f"a:{a.get('appid')}") and f"n:{norm(a['nome'])}" not in cache]
     names = list(dict.fromkeys(names))
     if names:
-        r = LJ.dic(LJ.ask_for("itad", "POST", f"{tables.address('itad')}/lookup/id/title/v1?{_q(key)}", body=names), "itad")
+        r = LJ.dic(LJ.ask_for("itad", "POST", f"{tables.address('itad')}/lookup/id/title/{api_versions.version('itad_lookup')}?{_q(key)}", body=names), "itad")
         for n in names:
             cache[f"n:{norm(n)}"] = str(r.get(n) or "")
     return {a["k"]: cache.get(f"a:{a.get('appid')}") or cache.get(f"n:{norm(a['nome'])}") or "" for a in targets}
@@ -92,7 +93,7 @@ def itad_prices(key, ids, now):
     uuids = sorted({u for u in ids.values() if u})
     by_uuid = {}
     for i in range(0, len(uuids), 200):
-        r = LJ.dic(LJ.ask_for("itad", "POST", f"{tables.address('itad')}/games/overview/v2?{_q(key, country='BR')}", body=uuids[i:i + 200]), "itad")
+        r = LJ.dic(LJ.ask_for("itad", "POST", f"{tables.address('itad')}/games/overview/{api_versions.version('itad_overview')}?{_q(key, country='BR')}", body=uuids[i:i + 200]), "itad")
         for p in r.get("prices") or []:
             if isinstance(p, dict) and p.get("id"):
                 urls = p.get("urls") if isinstance(p.get("urls"), dict) else {}

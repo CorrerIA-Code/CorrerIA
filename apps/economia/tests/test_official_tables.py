@@ -1,5 +1,6 @@
 """As tabelas de Dados › Tabelas (services/official_tables.py): o que confere cada uma, a nova que chega pela internet e vale na hora, e o Atualizar agora. O
 servidor das tabelas é de mentira."""
+import contextlib
 import copy
 import os
 from datetime import date, timedelta
@@ -44,21 +45,34 @@ class Check(Scenario):
         good = bundled("service-addresses")["data"]
         self.refuses(self.S.official_tables.check_address_table, good, [lambda d: d.update(viacep="https://viacep.com.br.exemplo.org/ws"), lambda d: d.update(brasilapi="http://brasilapi.com.br/api")])
 
-    def test_the_versions_of_google(self):
-        """O Places, o Routes e o Gemini levam a versão de agora, sem reiniciar."""
+    def test_the_versions_of_the_services(self):
+        """Cada pedido leva a versão de agora, sem reiniciar."""
         from ai import embeddings
+        from integrations import postal_code, tomtom
+        from stores import sites
         from shared import api_versions
         S, opened = self.S, []
 
         def opens(req, timeout=0):
             opened.append(req.full_url)
             raise OSError("sem rede")
-        with mock.patch.dict(api_versions._now, google_places="v3", google_routes="v4", gemini="v2beta"), mock.patch("urllib.request.urlopen", opens), mock.patch.dict(os.environ, SENTIDO_GEMINI=""):
+        now = dict(google_places="v3", google_routes="v4", gemini="v2beta", tomtom_search="3", tomtom_routing="2", brave_search="v2", brasilapi_postal_code="v3")
+        with mock.patch.dict(api_versions._now, now), mock.patch("urllib.request.urlopen", opens), mock.patch.dict(os.environ, SENTIDO_GEMINI=""):
             for call in (lambda: S.google_post("https://places.googleapis.com/{v}/places:searchText", {}, "k", "places.id"), lambda: S._routes_post("https://routes.googleapis.com/directions/{v}:computeRoutes", {}, "k", "x"),
                          lambda: embeddings.via_gemini(["leite"], "k", "gemini-embedding-001")):
                 with self.assertRaises(Exception):
                     call()
-        self.assertEqual([url.split("/")[3:5] for url in opened], [["v3", "places:searchText"], ["directions", "v4:computeRoutes"], ["v2beta", "models"]])
+            with mock.patch.object(sites, "BRAVE", "https://api.search.brave.com/res/{v}/web/search"), self.assertRaises(Exception):
+                sites.brave_search("mercado", "k")
+            with mock.patch.object(postal_code, "BRASILAPI", ""), mock.patch.object(postal_code.web, "_data_opener", mock.Mock(open=opens)):
+                postal_code.cep_address("01001000")
+        self.assertEqual([url.split("/")[3:5] for url in opened], [["v3", "places:searchText"], ["directions", "v4:computeRoutes"], ["v2beta", "models"], ["res", "v2"], ["api", "cep"]])
+        self.assertTrue(opened[-1].endswith("/cep/v3/01001000"))
+        with mock.patch.dict(api_versions._now, now), mock.patch.object(tomtom, "_ask", side_effect=lambda service, path, params: opened.append(path) or {}):
+            for call in (lambda: tomtom.find_place("Rua das Flores", (-23.5, -46.6)), lambda: tomtom.drive([(-23.5, -46.6), (-23.6, -46.7)])):
+                with contextlib.suppress(Exception):
+                    call()
+        self.assertEqual([path.split("/")[1:3] for path in opened[-2:]], [["search", "3"], ["routing", "2"]])
 
     def test_the_servers_of_the_map(self):
         good = bundled("service-addresses")["data"]
@@ -101,7 +115,7 @@ class Refresh(RouteList):
         S, day = self.S, self.S.today_br()
         shown = self.asks("GET", "/api/estado")[1]["tabelas"]
         self.assertIn({"redes": ["pague menos"], "nome": "Cliente Ouro"}, self.asks("GET", "/api/estado")[1]["nomes_dos_clubes"])
-        self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Limites do TomTom"])
+        self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Clubes das lojas", "Limites do TomTom"])
         self.assertTrue(all(t["fonte"].startswith("https://www.gov.br/") for t in shown[:3]))
         self.assertEqual(self.asks("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": len(S.TABLES.valid), "tables": shown}), "sem internet, fica a que estava")
         self.assertTrue(S.checks("Losartana 50 mg"))

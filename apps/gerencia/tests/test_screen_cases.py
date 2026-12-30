@@ -4,6 +4,7 @@ a tela faz nesse caso. Dados inventados (Ana, Beto, Banco Azul, Nuvem Sol)."""
 import unittest
 
 from tests.screen_base import Screen, base, BANKS
+from shared.live_tables import bundled
 import contextlib
 
 NO_ANIMATION = "*, *::before, *::after { transition: none !important; animation: none !important; }"
@@ -2521,6 +2522,10 @@ class TestPreviewApi(Cases):
         self.js("T.persist(d => { d.recorrencias.push({ id: 'r-sem', tipo: 'despesa', valor: 5, dia: 1, inicio: '2026-01' }); })")
         self.wait()
         self.assertIn("assinaturas", self.js("T.api.dicas()"))
+        pages = {x["id"]: x["url"] for x in bundled("subscriptions")["precos"]}
+        self.js("T.persist(d => { d.recorrencias.push({ id: 'r-nabu', tipo: 'despesa', descricao: 'Nabu Casa', valor: 33, dia: 1, inicio: '2026-01' }); })")
+        self.wait()
+        self.assertEqual(self.js("T.api.dicas().then(r => r.assinaturas.find(a => a.servico === 'nabucasa').fonte)"), pages["nabucasa"], "a página é a da tabela")
 
 
 class TestLastCases(Cases):

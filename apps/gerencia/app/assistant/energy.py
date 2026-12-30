@@ -1,7 +1,7 @@
 """A conta de luz pelo consumo e o câmbio do dia."""
 from datetime import date
 
-from services import aneel
+from services import aneel, peak_hours
 from services import card_iof
 from services import calc
 from integrations import exchange_rates
@@ -45,7 +45,7 @@ def _electricity_per_hour(h):
     months = "no último mês inteiro" if c["meses"] == 1 else f"nos últimos {c['meses']} meses"
     return (f"Luz por horário (tarifa branca) na {h['nome']}: {'compensa' if is_valid == 'sim' else 'não compensa' if is_valid == 'nao' else 'dá quase na mesma'}. "
             f"Sairia por {values._brl(c['hora'])} {months}, contra {values._brl(c['hoje'])} na tarifa de hoje: {values._brl(diff)} a {'menos' if c['hora'] < c['hoje'] else 'mais'}. A hora mais cara, das "
-            f"{aneel.clock(h['ini'])} às {aneel.clock(h['ini'] + aneel.PEAK_MIN)} nos dias úteis, fica com {c['cara']}% do consumo.")
+            f"{aneel.clock(h['ini'])} às {aneel.clock(h['ini'] + peak_hours.length())} nos dias úteis, fica com {c['cara']}% do consumo.")
 
 
 def _month_electricity(e, d):

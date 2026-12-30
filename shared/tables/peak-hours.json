@@ -1,9 +1,9 @@
 {
 "name": "peak-hours",
-"updated": "2026-12-29",
+"updated": "2026-12-30",
 "source": "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras",
-"about": "A hora mais cara da luz de cada distribuidora na tarifa branca, nos dias úteis: cara é quando ela começa (dura sempre 3 horas); antes e depois são os minutos do preço do meio em volta dela. Sai do painel «Postos tarifários das distribuidoras» da ANEEL, que só abre na tela, e muda na revisão de cada distribuidora, de anos em anos: um robô não lê, uma pessoa confere. A sigla é a dos dados abertos da ANEEL; nome, o que a conta de luz mostra. Sem cara (a EDP São Paulo, que lá aparece com 2 horas), a pessoa diz.",
-"data": {"distribuidoras": {
+"about": "A hora mais cara da luz de cada distribuidora na tarifa branca, nos dias úteis: horas_da_ponta é quantas horas seguidas ela dura em todas, e horas_fonte, a página da ANEEL que diz; cara é quando ela começa; antes e depois são os minutos do preço do meio em volta dela. Sai do painel «Postos tarifários das distribuidoras» da ANEEL, que só abre na tela, e muda na revisão de cada distribuidora, de anos em anos: um robô não lê, uma pessoa confere. A sigla é a dos dados abertos da ANEEL; nome, o que a conta de luz mostra. Sem cara (a EDP São Paulo, que lá aparece com 2 horas), a pessoa diz.",
+"data": {"horas_da_ponta": 3, "horas_fonte": "https://www.gov.br/aneel/pt-br/assuntos/tarifas/entenda-a-tarifa/postos-tarifarios", "distribuidoras": {
 "CASTRO-DIS": {"cara": "18:00", "antes": 60, "depois": 60},
 "CEA": {"nome": "CEA Equatorial (Amapá)", "cara": "19:00", "antes": 60, "depois": 60},
 "CEDRAP": {"cara": "17:30", "antes": 60, "depois": 60},

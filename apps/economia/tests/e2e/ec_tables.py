@@ -24,7 +24,7 @@ def day(name):
 async def main():
     today = date.today().isoformat()
     with FakeTables() as site, App({"cep": CEP, "categorias": ["farmacias"], "lista": [{"produto": "Losartana 50 mg"}]}, fetch=False, env={"TABELAS_URL": site.url}) as app:
-        expected = [[title, f"Conferida em {day(name)}. Ver a fonte", bundled(name)["source"]] for name, title in (("medicine-icms", "ICMS dos remédios por estado"), ("popular-pharmacy", "Lista da Farmácia Popular"), ("allergens", "Alimentos das alergias"), ("google-limits", "Limites do Google"), ("stores", "Lojas da internet"), ("flyer-sites", "Sites de folhetos"))]
+        expected = [[title, f"Conferida em {day(name)}. Ver a fonte", bundled(name)["source"]] for name, title in (("medicine-icms", "ICMS dos remédios por estado"), ("popular-pharmacy", "Lista da Farmácia Popular"), ("allergens", "Alimentos das alergias"), ("google-limits", "Limites do Google"), ("stores", "Lojas da internet"), ("flyer-sites", "Sites de folhetos"), ("suggested-names", "Clubes das lojas"))]
         expected.append(["Limites do TomTom", expected[3][1], "https://docs.tomtom.com/pricing"])
         async with async_playwright() as p:
             for width, dark in ((320, True), (390, False), (1280, False)):
@@ -72,9 +72,15 @@ async def main():
             await pg.route("**/*", loose)
             await pg.goto("http://exemplo.test/")
             await open_more(pg, "dados")
-            check([r[0] for r in await pg.evaluate(ROWS)] == ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Limites do TomTom"], "na página solta, as do exemplo")
+            check([r[0] for r in await pg.evaluate(ROWS)] == ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Clubes das lojas", "Limites do TomTom"], "na página solta, as do exemplo")
             await pg.click("#tablesRefresh")
             await pg.wait_for_function(TOAST, arg="No Home Assistant, este botão busca as tabelas na hora.")
+            await open_more(pg, "opcoes")
+            await pg.locator("#opGenerico").scroll_into_view_if_needed()
+            if not await pg.is_checked("#opGenerico"):
+                await pg.click("#opGenerico")
+            rate = [r for r in bundled("medicine-icms")["data"]["geral"] if r["uf"] == "ES" and r["desde"] <= today][-1]["icms"].replace(".", ",")
+            check(" ".join((await pg.text_content("#opIcmsSt")).split()) == f"Muda o preço máximo por lei. Na tabela de {day('medicine-icms')}, é {rate}%.", "na página solta, o ICMS e o dia são os da tabela")
             await b.close()
     summary()
 

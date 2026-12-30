@@ -11,7 +11,7 @@ from shared.google_limits import OnlyTable
 from shared.live_tables import check_addresses
 
 ADDRESSES, AMAZON, STORES = "service-addresses", "amazon-app", "store-codes"
-TITLES = {AMAZON: "Entrada na Amazon, para o Kindle", STORES: "Entrada nas lojas de jogos", age_rating.TABLE: age_rating.TITLE}
+TITLES = {AMAZON: "Entrada na Amazon, para o Kindle", STORES: "Entrada nas lojas de jogos", age_rating.TABLE: age_rating.TITLE, streaming_services.TABLE: "Streamings do Brasil"}
 # O da Steam leva a chave da pessoa junto: nunca pode ser outro
 DOMAINS = {"itad": "isthereanydeal.com", "cheapshark": "cheapshark.com", "epic_free_games": "epicgames.com", "steam": "steampowered.com", "gamerpower": "gamerpower.com",
            "brasilapi": "brasilapi.com.br"}

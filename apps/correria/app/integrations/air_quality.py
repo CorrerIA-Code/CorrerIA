@@ -9,6 +9,7 @@ import urllib.parse
 import urllib.request
 
 from data import tables
+from shared import api_versions
 
 API = os.environ.get("CORRERIA_AIR_API", "")  # só para testes, no lugar do da tabela
 EVERY = 3600  # os dados saem de hora em hora
@@ -51,7 +52,7 @@ def fetch(latitude, longitude, opener=urllib.request.urlopen):
     """O índice de agora neste lugar; AirError com a frase para a pessoa."""
     query = urllib.parse.urlencode({"latitude": round(latitude, 2), "longitude": round(longitude, 2), "current": "us_aqi", "timezone": "auto"})
     try:
-        with opener(urllib.request.Request(f"{API or tables.address('open_meteo_air')}/v1/air-quality?{query}", headers={"User-Agent": "CorrerIA"}), timeout=10) as r:
+        with opener(urllib.request.Request(f"{API or tables.address('open_meteo_air')}/{api_versions.version('open_meteo_air')}/air-quality?{query}", headers={"User-Agent": "CorrerIA"}), timeout=10) as r:
             index = json.loads(r.read(MAX_BYTES))["current"]["us_aqi"]
         return describe(float(index))
     except urllib.error.HTTPError as e:

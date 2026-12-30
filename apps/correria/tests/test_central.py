@@ -727,7 +727,7 @@ class TestErrors(Base):
         self.assertEqual((st, r.get("texto"), sorted(spoken)), (200, "Achei: R$ 10,00 na Loja Exemplo.", ["Central", "Uso da IA"]))
 
     def test_sem_chave_nos_provedores(self):
-        for f in (lambda: P.claude_ask("", "GET", "/v1/models"), lambda: P.gemini_request("", "GET", "models")):
+        for f in (lambda: P.claude_ask("", "GET", "/models"), lambda: P.gemini_request("", "GET", "models")):
             with self.assertRaises(P.ProviderError) as x:
                 f()
             self.assertEqual(x.exception.status, 503)

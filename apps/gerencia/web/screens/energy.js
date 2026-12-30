@@ -66,7 +66,7 @@ export function energyTariffAlerts() {
   return t ? [notice(1, { 'data-a': 'tab', 'data-v': 'mais', 'data-ancora': 'energia' }, 'terc', 'zap', `A tarifa da ${t.nome} mudou`, 'Confira a hora mais cara na conta de luz')] : [];
 }
 // A luz por horário (a tarifa branca) compensa? O servidor refaz os últimos meses com os preços da ANEEL (aneel.py); aqui, a chave, a distribuidora,
-// a hora mais cara (3 horas seguidas; vem com a distribuidora) e a conta
+// a hora mais cara (vem com a distribuidora, e quanto ela dura, da tabela) e a conta
 const PRICEY_HOURS = Array.from({ length: 13 }, (_, i) => 900 + i * 30);
 const clock = m => { const h = Math.floor(m / 60) % 24, x = m % 60; return `${h}h${x ? String(x).padStart(2, '0') : ''}`; };
 function electricityBySchedule(E, op) {
@@ -74,7 +74,7 @@ function electricityBySchedule(E, op) {
   let h = doMerge(html`<div class="linha-sw en-hora"><div>${rowTitle('clock', 'Comparar com a luz por horário')}<span>Diz se a casa pagaria menos na tarifa branca, que muda de preço conforme a hora.</span></div>
     <button class="sw${H.ligado ? ' on' : ''}" data-a="en-hora" role="switch" aria-checked="${!!H.ligado}" aria-label="Comparar com a luz por horário"></button></div>`);
   if (!H.ligado) return h;
-  const reads = m => `${clock(m)} às ${clock(m + 180)}`, listDay = (H.lida || '').split('-').reverse().join('/');
+  const reads = m => `${clock(m)} às ${clock(m + H.dura)}`, listDay = (H.lida || '').split('-').reverse().join('/');
   const hourList = PRICEY_HOURS.map(m => ({ id: String(m), nome: reads(m) }));
   h = doMerge(h, subOptions(html`<div class="campo">${fieldLabel('zap', 'Distribuidora', 'en-hora-de')}<select class="inp" id="en-hora-de" data-en="hora_de">${op(H.lista || [], H.de, 'Escolha')}</select></div>
     ${H.de ? html`<div class="campo">${fieldLabel('clock', 'Hora mais cara', 'en-hora-ini')}<select class="inp" id="en-hora-ini" data-en="hora_ini">${op(hourList, H.propria ? String(H.ini) : '', H.da_lista ? `${reads(H.da_lista)}, a da lista` : 'Escolha')}</select>

@@ -63,6 +63,30 @@ class OLink(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Cole o link de um álbum"):
                 F.clean_link(v)
 
+    def test_the_codes_come_from_the_table(self):
+        """Um código novo na tabela vale no pedido seguinte; um que não tem o formato não passa, e fica o de antes."""
+        new = {"rota": "xYzAbC1", "video": "76640000", "projeto": "https://github.com/ana/album"}
+        F.check_table(new)
+        for bad in ({"rota": 'xYz"&rpcids=outro'}, {"rota": "xYz AbC"}, {"rota": ""}, {"rota": None}, {"video": "7664.*"}, {"video": 76647426}, {"video": "٧٦٦٤٧٤"}, {"projeto": "https://exemplo.org/x"}):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                F.check_table({**new, **bad})
+        for bad in (None, [], {}, {"rota": "snAcKc"}):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                F.check_table(bad)
+        asked = []
+
+        def opens(req, _maximum):
+            asked.append(req.full_url)
+            if "batchexecute" not in req.full_url:
+                return "https://photos.google.com/share/A?key=C", b'xYzAbC1", request:["A",null,null,"C"]'
+            self.assertIn('[[["xYzAbC1",', F.urllib.parse.parse_qs(req.data.decode())["f.req"][0])
+            found = item("a"), item("b") + [{"76640000": [1]}]
+            return req.full_url, json.dumps([["wrb.fr", "xYzAbC1", json.dumps([None, found, ""])]]).encode()
+        with mock.patch.dict(F._codes):
+            F.use_table(new)
+            self.assertEqual(len(F.read_album(LINK, opens)), 1, "o vídeo, pela marca nova, fica de fora")
+        self.assertIn("rpcids=xYzAbC1&", asked[-1])
+
     def test_os_itens(self):
         r = json.dumps([["wrb.fr", "snAcKc", json.dumps([None, [item("a"), item("v", video=True), item("x", url="https://fora.example/x"), item("y", url="http://lh3.googleusercontent.com/y"),
                                                                  None, ["só a chave"], [7, ["https://lh3.googleusercontent.com/z"], 1]], None])]])

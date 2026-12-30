@@ -23,7 +23,7 @@ import urllib.request
 from integrations import notebook
 from services import service_errors
 from integrations.google_account import NO_ANSWER, GoogleError, _inner, mask
-from shared import safe_files
+from shared import api_versions, safe_files
 import contextlib
 
 LOGIN = "https://login.microsoftonline.com"
@@ -85,7 +85,7 @@ class Account:
 
     def _speak(self, where, full_path, fields):
         """(se deu certo, a resposta)."""
-        req = urllib.request.Request(f"{self.login}/{where}/oauth2/v2.0/{full_path}", data=urllib.parse.urlencode(fields).encode(), method="POST",
+        req = urllib.request.Request(f"{self.login}/{where}/oauth2/{api_versions.version('microsoft_login')}/{full_path}", data=urllib.parse.urlencode(fields).encode(), method="POST",
                                      headers={"Content-Type": "application/x-www-form-urlencoded"})
         try:
             with self.open_(req, timeout=20) as r:

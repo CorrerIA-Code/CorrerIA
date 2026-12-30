@@ -327,6 +327,9 @@ test("o acesso venceu, o Google pediu para esperar, a permissão falta", async (
     g.falha((m) => m === "PATCH", failure);
     await assert.rejects(c.muda(CAL, "a", { summary: "d" }), { message: sentence });
   }
+  g.falha((m) => m === "PATCH", { codigo: 403, razao: "quotaExceeded" });
+  await assert.rejects(c.muda(CAL, "a", { summary: "d" }), { codigo: "fora_espera" });
+  c.hora += 61000;
   g.falha((m) => m === "PATCH", { codigo: 429 });
   await assert.rejects(c.pedir("POST", "/services/todo/add_item", { entity_id: ITEM_LIST, item: "x" }).then(() => c.muda(CAL, "a", { summary: "d" })), { codigo: "fora_espera" });
   assert.deepEqual(await c.pedir("POST", "/services/todo/add_item", { entity_id: ITEM_LIST, item: "y" }), [503, { message: "O Google pediu para esperar. Tente de novo em um minuto." }]);

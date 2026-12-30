@@ -1,4 +1,5 @@
 /* O servidor de mentira da demonstração. */
+import pricePages from "../../app/tables/subscriptions.json";
 import { addDays } from "../components/date-field.js";
 import { noAccent } from "../components/photos.js";
 import { iaOn } from "../components/search.js";
@@ -36,7 +37,7 @@ export function apiDemo() {
       // a luz por horário: uma distribuidora e uma conta de exemplo (a de verdade é a do aneel.py)
       const H = e.hora = e.hora || { ligado: false, de: '', ini: 0 }, ready = H.ligado && H.de && H.ini && e.sensor && e.preco, kwh = 780, today = round2(kwh * e.preco), time = round2(today * (H.ini === 1110 ? 1.06 : 0.93));
       Object.assign(H, { nome: 'Distribuidora Exemplo', lista: H.ligado ? [{ id: 'EXEMPLO', nome: 'Distribuidora Exemplo' }, { id: 'OUTRA', nome: 'Luz da Serra' }] : [], erro: '',
-        da_lista: H.de === 'EXEMPLO' ? 1110 : 0, lida: '2026-12-26', fonte: 'https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras', mudou: H.mudou || '',
+        da_lista: H.de === 'EXEMPLO' ? 1110 : 0, dura: 180, lida: '2026-12-26', fonte: 'https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras', mudou: H.mudou || '',
         conta: ready ? { meses: 3, kwh, hoje: today, hora: time, cara: H.ini === 1110 ? 27 : 16, vale: time < today ? 'sim' : 'nao' } : null });
       return Object.assign({}, e, { fixos: (d ? d.recorrencias : []).filter(r => r.tipo !== 'receita' && !r.fim).map(r => ({ id: r.id, nome: r.descricao })),
         medidores: [{ id: 'sensor.energia_da_casa', nome: 'Energia da casa · Quadro de luz · Lavanderia' }, { id: 'sensor.consumo_geladeira', nome: 'Consumo total · Geladeira · Cozinha' }], disponivel: true, ia: !d || d.ajustes.ia !== false });
@@ -118,10 +119,11 @@ export function apiDemo() {
     async dicas() {
       // Na prévia: preços conferidos nas páginas oficiais em 18/10/2026 (no app, o servidor confere de novo a cada 30 dias)
       await waits(250);
+      const page = id => pricePages.data.precos.find(x => x.id === id).url;
       const F = [
-        { id: 'nabucasa', nome: 'Home Assistant Cloud', re: /nabu ?casa|home assistant cloud/i, fonte: 'https://www.nabucasa.com/pricing/', dominio: 'nabucasa.com', planos: [{ plano: 'Mensal', moeda: 'USD', mensal: 6.5, anual: 65 }] },
-        { id: 'spotify', nome: 'Spotify', re: /spotify/i, fonte: 'https://www.spotify.com/br-pt/premium/', dominio: 'spotify.com', planos: [{ plano: 'Premium Individual', moeda: 'BRL', mensal: 23.9, anual: 239 }, { plano: 'Premium Duo', moeda: 'BRL', mensal: 31.9, anual: 379 }, { plano: 'Premium Família', moeda: 'BRL', mensal: 40.9, anual: 490 }] },
-        { id: 'microsoft365', nome: 'Microsoft 365', re: /microsoft ?365|office ?365/i, fonte: 'https://www.microsoft.com/pt-br/microsoft-365/buy/compare-all-microsoft-365-products', dominio: 'microsoft.com', planos: [{ plano: 'Personal', moeda: 'BRL', mensal: 51, anual: 509 }, { plano: 'Family', moeda: 'BRL', mensal: 60, anual: 599 }] },
+        { id: 'nabucasa', nome: 'Home Assistant Cloud', re: /nabu ?casa|home assistant cloud/i, fonte: page('nabucasa'), dominio: 'nabucasa.com', planos: [{ plano: 'Mensal', moeda: 'USD', mensal: 6.5, anual: 65 }] },
+        { id: 'spotify', nome: 'Spotify', re: /spotify/i, fonte: page('spotify'), dominio: 'spotify.com', planos: [{ plano: 'Premium Individual', moeda: 'BRL', mensal: 23.9, anual: 239 }, { plano: 'Premium Duo', moeda: 'BRL', mensal: 31.9, anual: 379 }, { plano: 'Premium Família', moeda: 'BRL', mensal: 40.9, anual: 490 }] },
+        { id: 'microsoft365', nome: 'Microsoft 365', re: /microsoft ?365|office ?365/i, fonte: page('microsoft365'), dominio: 'microsoft.com', planos: [{ plano: 'Personal', moeda: 'BRL', mensal: 51, anual: 509 }, { plano: 'Family', moeda: 'BRL', mensal: 60, anual: 599 }] },
       ];
       const dollar = 5.04, subscriptions = [], tips = [];
       const yearly = new Set(d.recorrencias.filter(r => recurringMonths(r) >= 12 && !r.fim).map(r => (F.find(x => x.re.test(r.descricao || '')) || {}).id));

@@ -32,7 +32,7 @@ from shared import ai_errors, api_versions, safe_files
 API = "https://notebook.googleapis.com/{v}"
 UPLOAD = "https://notebook.googleapis.com/upload/{v}"
 DISCOVERY = "https://notebook.googleapis.com/$discovery/rest?version={v}"
-AUTHORIZE = "https://accounts.google.com/o/oauth2/v2/auth"
+AUTHORIZE = "https://accounts.google.com/o/oauth2/{v}/auth"
 TOKEN = "https://oauth2.googleapis.com/token"
 SCOPE = "https://www.googleapis.com/auth/notebook"
 RETURN_URL = "http://127.0.0.1:8765"  # o retorno no próprio aparelho (cliente «App para computador»): a página não abre, e tudo bem
@@ -222,7 +222,7 @@ class Notebook:
             raise NotebookError("Primeiro o ID e a chave secreta do cliente.")
         state = secrets.token_urlsafe(16)
         self.do_change(estado=state)
-        return AUTHORIZE + "?" + urllib.parse.urlencode({
+        return api_versions.address("google_login", AUTHORIZE) + "?" + urllib.parse.urlencode({
             "client_id": d["client_id"], "redirect_uri": RETURN_URL, "response_type": "code", "scope": SCOPE,
             "access_type": "offline", "prompt": "consent", "state": state})
 

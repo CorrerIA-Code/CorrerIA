@@ -4,7 +4,7 @@
 
 Em **Mais › Bancos**, diga quem tem conta em cada banco. No **Novo banco**, o nome sugere da lista oficial, com o código, que serve para a IA achar o banco num extrato ou num Pix. Os mais comuns vêm primeiro, da tabela **Bancos mais comuns**, em **Mais › Configurações › Dados › Tabelas**. Um banco com conta de mais de uma pessoa aparece uma vez para cada: **Banco Azul · Ana** e **Banco Azul · Beto**. Cada pessoa tem três abas:
 
-- **Conta**: o **Nível da conta** e o **Próximo nível**, com quanto ele pede investido. O GerencIA soma o que a pessoa tem investido ali e diz quanto falta: «Você tem R$ 60.000 aqui; o Black pede R$ 100.000.»
+- **Conta**: o **Nível da conta** e o **Próximo nível**, com quanto ele pede investido. O GerencIA soma o que a pessoa tem investido ali e diz quanto falta: «Você tem R$ 60.000 aqui; o Black pede R$ 100.000.» Os níveis sugeridos vêm da tabela **Milhas e níveis de conta**, em **Mais › Configurações › Dados › Tabelas**.
 - **Cartões**: **Tem cartão de débito?** (desligado, a despesa aparece como **Pix**), o crédito, com o dia em que **fecha** e **vence**, o **Nível do cartão**, o **Limite** e os adicionais, cada um com o limite dele ou **Mesmo limite do principal**. Aparece quanto do limite já foi usado: as compras ainda não pagas. **Outro adicional** acrescenta mais um.
 - **Global**: os cartões de débito e de crédito para gastar fora do país, na **Moeda** escolhida (Dólar, Euro ou Libra), com os adicionais deles.
 

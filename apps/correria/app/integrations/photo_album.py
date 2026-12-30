@@ -1,7 +1,7 @@
 """As fotos de um álbum compartilhado do Google Fotos. O link basta: sem login e sem chave. As fotos são copiadas para a pasta fotos dos
 dados, e a tela só lê as cópias. O Google é consultado quando o álbum muda e uma vez por dia; se ele não responde, as cópias ficam.
 
-O jeito de ler o álbum (a página do link e a rota snAcKc) é o do Album Slideshow (github.com/eyalgal/album_slideshow, MIT); não é um
+O jeito de ler o álbum (a página do link e a rota, com o código da tabela google-photos) é o do Album Slideshow (github.com/eyalgal/album_slideshow, MIT); não é um
 caminho oficial do Google: se um dia parar, há a pasta da casa (photo_folder.py). O link nunca vai para o registro nem para a IA."""
 import hashlib
 import http.client
@@ -16,6 +16,7 @@ import urllib.parse
 import urllib.request
 
 from shared import browser_agent, internet, safe_files
+from shared.live_tables import bundled, is_page
 import contextlib
 
 MAX_PHOTO_COUNT = 1000                 # as cópias guardadas de um álbum
@@ -31,8 +32,8 @@ HOUR = 3600
 READ_VALID_FOR = 10 * 60              # o que o Salvar acabou de ler serve para a cópia que vem logo depois
 FOLLOWED = 8                     # tantas fotos sem resposta em seguida: o Google parou, tenta de novo depois
 SITE = "https://photos.google.com"
-VIDEO = '"76647426":'            # a marca de um vídeo no item do álbum
-REQUEST_RE = re.compile(r'snAcKc[^}]*?request:\s*\[\s*"([A-Za-z0-9_-]+)"\s*,\s*null\s*,\s*null\s*,\s*"([A-Za-z0-9_-]+)"', re.S)
+TABLE, TITLE = "google-photos", "Álbum do Google Fotos"
+SHAPES = {"rota": r"[A-Za-z][A-Za-z0-9]{3,11}", "video": r"\d{5,12}"}  # os dois entram num endereço e numa busca: só letra e número
 SHORT_RE = re.compile(r"^/([A-Za-z0-9_-]{6,60})/?$")
 LONG_RE = re.compile(r"^(?:/u/\d+)?/share/([A-Za-z0-9_-]{20,300})/?$")
 KEY_RE = re.compile(r"^[A-Za-z0-9_-]{10,300}$")
@@ -48,6 +49,24 @@ NO_SPACE = "Falta espaço no servidor para copiar todas as fotos do álbum."
 
 class AlbumError(ValueError):
     pass
+
+
+def check_table(data):
+    """O nome do pedido e a marca de um vídeo, cada um no formato dele, e o projeto de onde vieram."""
+    if not isinstance(data, dict) or not all(isinstance(data.get(name), str) and re.fullmatch(shape, data[name], re.ASCII) for name, shape in SHAPES.items()) or not is_page(data.get("projeto"), "github.com"):
+        raise ValueError("os códigos do Google Fotos")
+
+
+_codes = bundled(TABLE)
+
+
+def use_table(data):
+    _codes.update(data)
+
+
+def _keys_in(page):
+    """O álbum e a chave que a página põe no pedido dela."""
+    return re.search(_codes["rota"] + r'[^}]*?request:\s*\[\s*"([A-Za-z0-9_-]+)"\s*,\s*null\s*,\s*null\s*,\s*"([A-Za-z0-9_-]+)"', page, re.S)
 
 
 def clean_link(v):
@@ -99,7 +118,7 @@ def items(text):
         try:
             key, url = i[0], i[1][0]
             host = urllib.parse.urlsplit(url).hostname or ""
-            if not isinstance(key, str) or not url.startswith("https://") or not host.endswith(".googleusercontent.com") or VIDEO in json.dumps(i, separators=(",", ":")):
+            if not isinstance(key, str) or not url.startswith("https://") or not host.endswith(".googleusercontent.com") or f'"{_codes["video"]}":' in json.dumps(i, separators=(",", ":")):
                 continue
             at = i[5] if len(i) > 5 and isinstance(i[5], (int, float)) else i[2] if isinstance(i[2], (int, float)) else 0
         except (TypeError, IndexError, AttributeError, ValueError):
@@ -111,15 +130,15 @@ def items(text):
 def read_album(link, open_=_open):
     """Todas as fotos do álbum: [{id, url, em (quando entrou)}]."""
     final, page = open_(urllib.request.Request(link, headers={"User-Agent": browser_agent.computer()}), MAX_PAGE)
-    m = REQUEST_RE.search(page.decode("utf-8", "replace"))
+    m = _keys_in(page.decode("utf-8", "replace"))
     if urllib.parse.urlsplit(final).hostname != "photos.google.com" or not m:
         raise AlbumError(DID_NOT_READ)
     album, key = m.groups()
-    photos, nxt = {}, None
+    photos, nxt, route = {}, None, _codes["rota"]
     for _ in range(MAX_PAGES):
-        request = json.dumps([[["snAcKc", json.dumps([album, nxt, None, key]), None, "generic"]]])
+        request = json.dumps([[[route, json.dumps([album, nxt, None, key]), None, "generic"]]])
         _, body = open_(urllib.request.Request(
-            f"{SITE}/u/0/_/PhotosUi/data/batchexecute?rpcids=snAcKc&source-path=/share/{album}", data=urllib.parse.urlencode({"f.req": request}).encode(),
+            f"{SITE}/u/0/_/PhotosUi/data/batchexecute?rpcids={route}&source-path=/share/{album}", data=urllib.parse.urlencode({"f.req": request}).encode(),
             headers={"User-Agent": browser_agent.computer(), "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Origin": SITE, "Referer": f"{SITE}/share/{album}?key={key}"}), MAX_PAGE)
         new_list, following = items(body.decode("utf-8", "replace"))
         photos.update((f["id"], f) for f in new_list)

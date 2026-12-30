@@ -135,7 +135,7 @@ def _state_time(c):
         item_list = [*item_list, h["de"]]
     table = tables.TABLES.table(tables.PEAK_HOURS)
     return {"ligado": is_enabled, "de": h.get("de") or "", "nome": peak_hours.name(h.get("de")), "ini": _peak_start(h), "lista": [{"id": x, "nome": peak_hours.name(x)} for x in item_list],
-            "da_lista": peak_hours.hours(h.get("de"))[1], "propria": _own_start(h), "lida": table["updated"], "fonte": table["source"], "mudou": new_tariff(c),
+            "da_lista": peak_hours.hours(h.get("de"))[1], "dura": peak_hours.length(), "propria": _own_start(h), "lida": table["updated"], "fonte": table["source"], "mudou": new_tariff(c),
             "conta": dict(h["conta"], vale=aneel.verdict(h["conta"])) if is_enabled and h.get("conta") else None, "erro": h.get("erro") or "" if is_enabled else ""}
 
 

@@ -79,7 +79,7 @@ class TestAddresses(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
         with mock.patch.object(tables, "address", new.get), mock.patch("urllib.request.urlopen", opens), mock.patch.object(provider_apis, "snooze", lambda s: None):
-            for call in (lambda: tavily._ask("k", "/usage"), lambda: provider_apis.openai_request("k", "GET", "/v1/models", attempts=0), lambda: air_quality.fetch(-23.5, -46.6, opens)):
+            for call in (lambda: tavily._ask("k", "/usage"), lambda: provider_apis.openai_request("k", "GET", "/models", attempts=0), lambda: air_quality.fetch(-23.5, -46.6, opens)):
                 with self.assertRaises(Exception):
                     call()
         self.assertEqual([url.split("?")[0] for url in opened], ["https://nova.tavily.com/usage", "https://nova.openai.com/v1/models", "https://ar.open-meteo.com/v1/air-quality"])

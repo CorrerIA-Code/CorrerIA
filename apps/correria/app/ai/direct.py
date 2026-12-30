@@ -600,7 +600,7 @@ def chatgpt_tools(item_list, web=False):
 
 
 class ChatGPT(Claude):
-    """O motor do ia.Agente para o ChatGPT direto (POST /v1/responses). A conversa vai inteira a cada pedido (store: false), e
+    """O motor do ia.Agente para o ChatGPT direto (POST /responses). A conversa vai inteira a cada pedido (store: false), e
     dentro de uma mensagem o que ele devolveu volta igual, com o raciocínio cifrado e as buscas."""
     name = "o ChatGPT API"
     reason = "todas (ChatGPT direto)"

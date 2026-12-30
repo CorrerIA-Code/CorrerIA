@@ -74,6 +74,8 @@ class Lists(unittest.TestCase):
                 S.tables.check_services({**data, "ha_advisories": bad})
         with self.assertRaises(ValueError):
             S.tables.check_services({**data, "ha_alerts": "https://alertas.exemplo.org/alerts.json"})
+        with self.assertRaises(ValueError):
+            S.tables.check_services({**data, "safe_browsing_advisory": "https://exemplo.org/safe-browsing"})
 
     def test_o_que_atinge_a_casa(self):
         items = A.of_alerts([alert()]) + A.of_failures([failure("2025.1.0 to 2025.10.1", "2025.10.2"), failure()])

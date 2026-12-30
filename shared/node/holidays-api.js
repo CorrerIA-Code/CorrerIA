@@ -1,15 +1,16 @@
-// Os feriados nacionais da BrasilAPI (GET /api/feriados/v1/{ano}), guardados por ano em /data/feriados.json: busca uma
+// Os feriados nacionais da BrasilAPI (GET /api/feriados/{versão}/{ano}), guardados por ano em /data/feriados.json: busca uma
 // vez cada ano (o de hoje e, em dezembro, o que vem); falhou, espera RETRY_HOURS e segue com a conta do shared/holidays.js.
 // Só o servidor usa (fs e fetch). O mesmo arquivo no CronologIA e no ResolvIA.
 import fs from "node:fs";
 import path from "node:path";
+import { apiVersion } from "./api-versions.js";
 import { assign, fromApiNow } from "./holidays.js";
 
 export const RETRY_HOURS = 6;
 
 /** {AAAA-MM-DD: nome} do ano, pela BrasilAPI (sem o nome do app no pedido, ela responde 403). */
 export async function fromApi(year, { base, app = "CronologIA", timeout = 15000 } = {}) {
-  const r = await fetch(`${base}/feriados/v1/${Number(year)}`, { headers: { accept: "application/json", "user-agent": `${app}/1.0 (Home Assistant)` }, signal: AbortSignal.timeout(timeout) });
+  const r = await fetch(`${base}/feriados/${apiVersion("brasilapi_holidays")}/${Number(year)}`, { headers: { accept: "application/json", "user-agent": `${app}/1.0 (Home Assistant)` }, signal: AbortSignal.timeout(timeout) });
   if (!r.ok) throw new Error(`BrasilAPI: ${r.status}`);
   const itemList = await r.json();
   const out = {};

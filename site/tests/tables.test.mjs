@@ -5,7 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { TABLE, checkPushServices } from "../app/lib/push-services.js";
-import { TABLE as VERSIONS, checkApiVersions } from "../app/lib/api-versions.js";
+import { TABLE as VERSIONS, apiVersion, checkApiVersions, useApiVersions } from "../app/lib/api-versions.js";
+import { findCity, readWeather } from "../app/lib/weather.js";
+import { TABLE as ERRORS, checkServiceErrors, refusalGroup, useServiceErrors } from "../app/lib/service-errors.js";
 import { createTables, keepFresh } from "../app/lib/tables.js";
 
 const read = (name) => fs.readFileSync(new URL(`../${name}`, import.meta.url), "utf8").replaceAll("\r", "");
@@ -69,16 +71,44 @@ test("o site confere a tabela ao ligar", async (t) => {
   assert.ok(c.asked[0].endsWith(`/${TABLE}.json`));
 });
 
-test("a versão da API de cada conta de fora vem da tabela", async (t) => {
-  const bundled = JSON.parse(read(`app/tables/${VERSIONS}.json`)), data = { ...bundled.data, google_calendar: "v4", microsoft_graph: "v2.0" };
+test("a versão da API de cada serviço de fora vem da tabela", async (t) => {
+  const bundled = JSON.parse(read(`app/tables/${VERSIONS}.json`));
+  const data = { ...bundled.data, google_calendar: "v4", microsoft_graph: "v2.0", open_meteo: "v2", open_meteo_geocoding: "v3", openweather: "3.0", weatherapi: "v5" };
   const c = open(t, () => reply({ ...bundled, updated: "2027-01-01", data }), VERSIONS);
-  assert.deepEqual([c.tables.apiVersion("google_calendar"), c.tables.apiVersion("google_tasks"), c.tables.apiVersion("microsoft_graph")], ["v3", "v1", "v1.0"]);
+  const versions = () => ["google_calendar", "google_tasks", "microsoft_graph"].map(apiVersion);
+  t.after(() => useApiVersions(bundled.data));
+  assert.deepEqual(versions(), ["v3", "v1", "v1.0"]);
   await c.tables.refresh();
-  assert.deepEqual([c.tables.apiVersion("google_calendar"), c.tables.apiVersion("microsoft_graph")], ["v4", "v2.0"], "sem reiniciar");
-  for (const bad of ["", "3", "v3beta", "v3/x", "v3\n", "https://exemplo.org", 3, null]) assert.throws(() => checkApiVersions({ ...bundled.data, google_tasks: bad }), String(bad));
-  for (const bad of [null, [], {}]) assert.throws(() => checkApiVersions(bad));
+  assert.deepEqual(versions(), ["v4", "v1", "v2.0"], "sem reiniciar");
+  const asked = [], buscar = async (url) => (asked.push(String(url).split("?")[0]), new Response("{}", { status: 503 }));
+  for (const source of ["open-meteo", "openweather", "weatherapi"]) await assert.rejects(readWeather(source, { lat: -23.5, lon: -46.6, chave: "k", buscar }));
+  await assert.rejects(findCity("Campinas", { buscar }));
+  assert.deepEqual(asked, ["https://api.open-meteo.com/v2/forecast", "https://api.openweathermap.org/data/3.0/weather", "https://api.openweathermap.org/data/3.0/forecast", "https://api.weatherapi.com/v5/forecast.json",
+    "https://geocoding-api.open-meteo.com/v3/search"]);
+});
+
+test("uma versão estranha na tabela não entra", async (t) => {
+  const bundled = JSON.parse(read(`app/tables/${VERSIONS}.json`)), check = checkApiVersions(["google_tasks", "openweather"]);
+  for (const bad of ["", "3", "v3beta", "v3/x", "v3\n", "https://exemplo.org", 3, null]) assert.throws(() => check({ ...bundled.data, google_tasks: bad }), String(bad));
+  for (const bad of ["v2.5", "2.5@exemplo.org", "", 2.5]) assert.throws(() => check({ ...bundled.data, openweather: bad }), String(bad));
+  for (const bad of [null, [], {}]) assert.throws(() => check(bad));
+  const c = open(t, () => reply({ ...bundled, updated: "2027-01-01", data: { ...bundled.data, weatherapi: "v1@exemplo.org/v1" } }), VERSIONS);
+  assert.deepEqual((await c.tables.refresh()).failed, [VERSIONS]);
+  assert.equal(apiVersion("weatherapi"), bundled.data.weatherapi, "fica a que veio com o site");
+});
+
+test("os motivos de recusa do Google vêm da tabela", async (t) => {
+  const bundled = JSON.parse(read(`app/tables/${ERRORS}.json`)), google = bundled.data.google;
+  const c = open(t, () => reply({ ...bundled, updated: "2027-01-01", data: { ...bundled.data, google: { ...google, limite: ["motivoNovo"] } } }), ERRORS);
+  t.after(() => useServiceErrors(bundled.data));
+  const groups = () => [{ errors: [{ reason: "quotaExceeded" }] }, { errors: [{ reason: "motivoNovo" }] }, { status: "SERVICE_DISABLED" }, { details: [null, { reason: "ACCESS_TOKEN_SCOPE_INSUFFICIENT" }] }, { code: 403 }, {}].map(refusalGroup);
+  assert.deepEqual(groups(), ["limite", "", "desligada", "permissao", "", ""]);
+  await c.tables.refresh();
+  assert.deepEqual(groups(), ["", "limite", "desligada", "permissao", "", ""], "sem reiniciar");
+  for (const bad of [[], "x", null, ["a b"], ["<b>"], [7]]) assert.throws(() => checkServiceErrors({ google: { ...google, permissao: bad } }), JSON.stringify(bad));
+  for (const bad of [null, {}, { google: null }]) assert.throws(() => checkServiceErrors(bad));
 });
 
 test("as cópias do site são iguais às de shared/", () => {
-  for (const [ours, theirs] of [["app/lib/live-tables.js", "../shared/node/live-tables.js"], [`app/tables/${TABLE}.json`, `../shared/tables/${TABLE}.json`], [`app/tables/${VERSIONS}.json`, `../shared/tables/${VERSIONS}.json`]]) assert.equal(read(ours), read(theirs), "rode o tools/sync_shared.py");
+  for (const [ours, theirs] of [["app/lib/live-tables.js", "../shared/node/live-tables.js"], ["app/lib/api-versions.js", "../shared/node/api-versions.js"], [`app/tables/${TABLE}.json`, `../shared/tables/${TABLE}.json`], [`app/tables/${VERSIONS}.json`, `../shared/tables/${VERSIONS}.json`], [`app/tables/${ERRORS}.json`, `../shared/tables/${ERRORS}.json`]]) assert.equal(read(ours), read(theirs), "rode o tools/sync_shared.py");
 });

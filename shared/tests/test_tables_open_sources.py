@@ -25,7 +25,7 @@ def answering(what):
 
 class OpenSources(unittest.TestCase):
     def ask(self, what, source=FIPE):
-        return O.review({"fipe": "https://fipe.exemplo.com"}, answering(what), (source,))
+        return O.review({"fipe": "https://fipe.exemplo.com"}, {"livros": "v2"}, answering(what), (source,))
 
     def test_the_answer_the_module_knows(self):
         self.assertEqual(self.ask(b'[{"valor": "R$ 1", "anoModelo": 2020}]'), ({}, {}, 1))
@@ -44,11 +44,15 @@ class OpenSources(unittest.TestCase):
         self.assertEqual(self.ask(fetch.FetchError("o site respondeu 403"), KEY), ({}, {}, 1))
         self.assertEqual(list(self.ask(fetch.FetchError("o site respondeu 404"), KEY)[0]), ["Loja"])
 
+    def test_the_version_comes_from_the_table(self):
+        changed, _, _ = self.ask(b"{}", ("Livros", "o OdisseIA", "fipe", "/isbn/{livros}/978", O.fields("title")))
+        self.assertEqual(changed["Livros"][1], "https://fipe.exemplo.com/isbn/v2/978")
+
     def test_the_addresses_are_allowed_and_exist(self):
-        with open(os.path.join(ROOT, "shared", "tables", "service-addresses.json"), encoding="utf-8") as f:
-            table = json.load(f)["data"]
+        table, versions = (json.loads(open(os.path.join(ROOT, "shared", "tables", f"{name}.json"), encoding="utf-8").read())["data"] for name in ("service-addresses", "api-versions"))
         for name, _, place, rest, _ in O.OPEN:
-            self.assertTrue(fetch.allowed((place if place.startswith("https://") else table[place]) + rest), name)
+            address = O.full_address(place, rest, table, versions)
+            self.assertTrue(fetch.allowed(address) and "{" not in address, name)
 
     def test_every_address_of_mcp_brasil_is_watched(self):
         with open(os.path.join(ROOT, "extras", "mcp-brasil", "outbound.py"), encoding="utf-8") as f:

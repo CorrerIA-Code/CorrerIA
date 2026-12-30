@@ -11,7 +11,7 @@ import urllib.request
 from datetime import date, datetime, timedelta
 
 from services import calc, known_banks
-from shared import safe_files
+from shared import api_versions, safe_files
 
 BASE = os.environ.get("GERENCIA_BRASILAPI", "")  # só para testes, no lugar do da tabela
 BANKS_DAYS = 30        # a lista dos bancos é buscada de novo uma vez por mês
@@ -69,7 +69,7 @@ def _early(iso, hour_list):
 
 def api_holidays(year, **kw):
     """{AAAA-MM-DD: nome} dos feriados nacionais do ano, pela BrasilAPI."""
-    d = _get(f"/feriados/v1/{int(year)}", **kw)
+    d = _get(f"/feriados/{api_versions.version('brasilapi_holidays')}/{int(year)}", **kw)
     out = {}
     for x in d if isinstance(d, list) else []:
         dt, name = str((x or {}).get("date") or "") if isinstance(x, dict) else "", str((x or {}).get("name") or "").strip() if isinstance(x, dict) else ""
@@ -142,7 +142,7 @@ def _tidy(name):
 
 def api_banks(**kw):
     """[{codigo, ispb, nome, oficial}] pela BrasilAPI (só os que têm código); o nome dos comuns é o amigável."""
-    d = _get("/banks/v1", timeout=kw.pop("timeout", 30), **kw)
+    d = _get("/banks/" + api_versions.version("brasilapi_banks"), timeout=kw.pop("timeout", 30), **kw)
     out, seen_items, friendly = [], set(), known_banks.friendly()
     for x in d[:MAX_BANKS] if isinstance(d, list) else []:
         if not isinstance(x, dict) or isinstance(x.get("code"), bool) or not isinstance(x.get("code"), int) or not 0 < x["code"] < 1000:

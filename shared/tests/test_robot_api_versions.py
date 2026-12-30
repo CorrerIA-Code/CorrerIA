@@ -1,4 +1,4 @@
-"""A conferência semanal das versões das APIs, com as páginas do Google, da Microsoft e do Spotify de mentira."""
+"""A conferência semanal das versões das APIs, com as páginas de cada serviço de mentira."""
 import contextlib
 import io
 import json
@@ -15,14 +15,39 @@ import update  # noqa: E402
 
 with open(os.path.join(ROOT, "shared", "tables", "api-versions.json"), encoding="utf-8") as _file:
     DATA = json.load(_file)["data"]
+with open(os.path.join(ROOT, "shared", "tables", "service-addresses.json"), encoding="utf-8") as _file:
+    ADDRESSES = json.load(_file)["data"]
+SHOWN = {  # como cada página escreve a versão de hoje, com {} no lugar dela
+    "google_login": '"authorization_endpoint": "https://accounts.google.com/o/oauth2/{}/auth",', "microsoft_login": "<code>POST https://login.microsoftonline.com/<b>{{tenant}}</b>/oauth2/{}/devicecode</code>",
+    "anthropic": "(`POST /{}/messages`)", "openai": 'curl "https://api.openai.com/{}/responses"', "openrouter": "fetch('https://openrouter.ai/api/{}/chat/completions'", "airlabs": "<p>Latest version of the API is <b>{}</b> . Please…",
+    "football_data": "http://api.football-data.org/{}/matches", "pluggy_transactions": "- [GET /transactions](x): List by Page (deprecated)\n- [GET /{}/transactions](y): List",
+    "tomtom_search": "<code>https://api.tomtom.com/search/{}/geocode/Rua</code>", "tomtom_routing": "https://api.tomtom.com/routing/{}/calculateRoute/1,2", "brave_search": "https://api.search.brave.com/res/{}/web/search",
+    "tmdb": "<h1>Getting Started</h1> Welcome to version {} of The Movie Database (TMDB) API.", "igdb": "The base URL is: <a>https://api.igdb.com/{}</a>", "movie_of_the_night": "servers:\n  - url: https://api.movieofthenight.com/{}\n",
+    "open_meteo": "paths:\n  /{}/forecast:\n", "open_meteo_air": "paths:\n  /{}/air-quality:\n", "open_meteo_geocoding": 'action="https://geocoding-api.open-meteo.com/{}/search"', "weatherapi": "https://api.weatherapi.com/{}/current.json",
+    "ckan": "http://demo.ckan.org/api/{}/action/package_list", "ubisoft_sessions": '"https://public-ubiservices.ubi.com/{}/profiles/sessions"', "ubisoft_games": '"https://public-ubiservices.ubi.com/{}/profiles/me/uplay/graphql"',
+    "psn_sign_in": "https://ca.account.sony.com/api/{}/ssocookie", "psn_login": "https://ca.account.sony.com/api/authz/{}/oauth", "psn_purchases": "https://web.np.playstation.com/api/graphql/{}/op",
+    "psn_trophies": '"/{}/users/:accountId/trophyTitles"', "psn_profile": '"https://m.np.playstation.com/api/userProfile/{}/internal/users"', "psn_games": '"https://m.np.playstation.com/api/gamelist/{}/users"',
+    "alexa_lists": 'URI_TODO_BASE = "alexashoppinglists/api/{}/lists"', "brasilapi_postal_code": '"/cep/v1/{{cep}}":{{}},"/cep/{}/{{cep}}":{{}}', "brasilapi_holidays": '"/feriados/{}/{{ano}}":{{}}', "brasilapi_banks": '"/banks/{}":{{}}',
+    "brasilapi_books": '"/isbn/{}/{{isbn}}":{{}}', "fipe": '"/fipe/preco/{}/{{fipeCode}}":{{}}', "fipe_spare": 'href="https://deividfortuna.github.io/fipe/{}"', "bcb_ptax": "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/{}/documentacao",
+    "itad_lookup": "/lookup/id/title/{0} /lookup/id/shop/{{shopId}}/{0}", "itad_overview": "/games/overview/{}", "openweather": "https://api.openweathermap.org/data/{0}/weather?lat https://api.openweathermap.org/data/{0}/forecast?lat"}
 
 
 class RobotApiVersionsTest(unittest.TestCase):
     def setUp(self):
+        self.asked = []
         self.pages = {robot.MICROSOFT: "<p>The <b>current version</b> of Microsoft Graph is v1.0. These APIs…</p>", robot.SPOTIFY: "servers:\n  - url: https://api.spotify.com/v1\npaths:\n",
                       robot.NOTEBOOK.format("v1"): '{"title": "API"}', robot.NOTEBOOK.format("v2"): fetch.FetchError("o site respondeu 404"),
                       robot.GEMINI.format("v1beta"): '{"title": "API"}', robot.GEMINI.format("v2"): fetch.FetchError("o site respondeu 404"), robot.GEMINI.format("v2beta"): fetch.FetchError("o site respondeu 404"),
                       robot.ROUTES.format("v2"): "<h1>computeRoutes</h1>", robot.ROUTES.format("v3"): fetch.FetchError("o site respondeu 404")}
+        for service in robot.PAGES:
+            self.shows(service, robot.ours_of(service, DATA, ADDRESSES)[0])
+        steam = {}
+        for service, (interface, method) in robot.STEAM_METHODS.items():
+            steam.setdefault(interface, {})[method] = {"version": int(DATA[service][1:])}
+        self.pages[robot.STEAM] = json.dumps(steam)
+        for service, sample in robot.IBGE_SAMPLES.items():
+            now = int(DATA[service][1:])
+            self.pages[robot.IBGE.format(f"v{now}") + sample], self.pages[robot.IBGE.format(f"v{now + 1}") + sample] = '[{"id": 1}]', fetch.FetchError("o site respondeu 404")
         for service, (api, _, notes) in robot.GOOGLE.items():
             self.catalog(api, DATA[service])
             self.pages[notes] = "<p>Nothing about versions.</p>"
@@ -30,16 +55,23 @@ class RobotApiVersionsTest(unittest.TestCase):
     def catalog(self, api, *versions):
         self.pages[robot.DIRECTORY.format(api)] = json.dumps({"items": [{"version": v} for v in versions]})
 
+    def shows(self, service, *versions):
+        """A página do serviço passa a mostrar estas versões. A da BrasilAPI e a do IsThereAnyDeal dizem a de vários."""
+        for url in {url for url, _ in robot.PAGES[service]}:
+            self.pages[url] = str(self.pages.get(url, "")) + "\n".join(SHOWN[service].format(v) for v in versions) + "\n"
+
     def get(self, url):
+        self.asked.append(url)
         page = self.pages[url]
         if isinstance(page, Exception):
             raise page
         return page
 
-    def run_it(self):
+    def run_it(self, due=lambda _name: True):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
             update.write(os.path.join(folder, "api-versions.json"), json.dumps({"data": DATA}))
-            return update.WEEKLY[robot.NAME](folder, "2026-12-30", True, review=lambda data: robot.review(data, self.get))
+            update.write(os.path.join(folder, "service-addresses.json"), json.dumps({"data": ADDRESSES}))
+            return update.run_api_versions(folder, "2026-12-30", True, due, review=lambda *now: robot.review(*now, get=self.get))
 
     def test_nothing_new(self):
         self.catalog("drive", "v2", "v3")
@@ -86,12 +118,70 @@ class RobotApiVersionsTest(unittest.TestCase):
         self.catalog("youtube", "v3", "v4")
         issues, failed, _ = self.run_it()
         self.assertEqual([x["title"] for x in issues], ["Versões das APIs: não entendi a página do Gmail", "YouTube: saiu a versão v4 da API", "Versões das APIs: não entendi a página do Microsoft Graph"])
-        self.assertEqual(failed, ["Versões das APIs: Spotify (o site respondeu 503)"])
+        self.assertEqual(failed, ["Versões das APIs, Spotify: o site respondeu 503"])
+
+    def test_a_new_version_of_each_service(self):
+        """A página que passa a mostrar a seguinte abre uma issue, com o nome da tabela onde a nossa está."""
+        for service in robot.PAGES:
+            ours, table = robot.ours_of(service, DATA, ADDRESSES)
+            newer = f"{'v' if ours[0] == 'v' else ''}{robot.number(ours)[0] + 1}" + (".0" if "." in ours else "")
+            with self.subTest(service):
+                self.setUp()
+                self.shows(service, newer)
+                issues, failed, _ = self.run_it(lambda name, service=service: name == robot.reading(service))
+                self.assertEqual(([x["mark"] for x in issues], failed), ([f"api-versions new {service} {newer}"], []))
+                self.assertIn(f"Os módulos usam a {ours} (`{service}` em `tables/{table}.json`)", issues[0]["body"])
+                self.assertIn(f"troque só o número em `tables/{table}.json`", issues[0]["body"])
+
+    def test_the_new_one_of_ibge_and_steam(self):
+        self.pages[robot.IBGE.format("v4") + robot.IBGE_SAMPLES["ibge_maps"]] = '[{"id": 1}]'
+        self.pages[robot.STEAM] = self.pages[robot.STEAM].replace('"GetWishlist": {"version": 1}', '"GetWishlist": {"version": 2}')
+        self.assertEqual([x["title"] for x in self.run_it()[0]], ["IBGE (o mapa): saiu a versão v4 da API", "Steam (a lista de desejos): saiu a versão v2 da API"])
+        self.pages[robot.STEAM] = "{}"
+        self.assertIn("Versões das APIs: não entendi a página do Steam (a loja)", [x["title"] for x in self.run_it()[0]])
+
+    def test_the_end_in_the_page_of_the_service(self):
+        for service, text in (("igdb", "Version v4 will be discontinued on June 1, 2030."), ("airlabs", "This API version is great. API v9 has been deprecated, please move."), ("openai", "This endpoint is deprecated.")):
+            with self.subTest(service):
+                self.setUp()
+                self.pages[robot.PAGES[service][0][0]] += text
+                self.assertEqual([x["mark"] for x in self.run_it()[0]], [f"api-versions end {service} {DATA[service]}"])
+        for text in ("The built-in geocoder has been deprecated.", "v40 is deprecated.", "v3 is deprecated. Use v4.", "The storeResult parameter has been deprecated.", "GET /v4/games/old is now deprecated", "v4 is now available"):
+            self.assertEqual(robot.the_page_says_the_end(text, "v4"), "GET /v4/games/old is now deprecated" if "old" in text else "", text)
+        self.assertEqual([bool(robot.the_page_says_the_end(text, "2")) for text in ("Windows 2 is deprecated.", "API version 2 is deprecated.", "/2/geocode has been deprecated.", "Version 20 is deprecated.")], [False, True, True, False], "só o número")
+        self.assertEqual(robot.the_page_says_the_end("While v4 will be shut down soon.", "v4"), "While v4 will be shut down soon")
+
+    def test_a_page_that_lost_our_version(self):
+        """A que só mostra a nova é o aviso da nova; a que voltou atrás ou não mostra nenhuma também não passa calada."""
+        place = robot.PAGES["tmdb"][0][0]
+        for text, marks in (("Welcome to version 4 of The Movie Database", ["api-versions new tmdb 4"]), ("Welcome to version 2 of The Movie Database", ["api-versions end tmdb 3"]), ("Outra página", ["api-versions page tmdb"])):
+            self.pages[place] = text
+            self.assertEqual([x["mark"] for x in self.run_it()[0]], marks, text)
+
+    def test_a_newer_api_at_another_address(self):
+        """A TomTom faz assim: a página diz que há outra, e o número da nossa não muda."""
+        self.pages[robot.PAGES["tomtom_search"][0][0]] += "<p>2026.09.01</p> A newer version of this API is available <a>here</a>. We recommend the latest one."
+        issue, = self.run_it()[0]
+        self.assertEqual((issue["mark"], issue["title"]), ("api-versions other tomtom_search", "TomTom (o endereço): a página indica uma API mais nova, em outro endereço"))
+        self.assertIn("```\nA newer version of this API is available here", issue["body"])
+
+    def test_only_what_did_not_answer_is_tried_again_and_each_page_once(self):
+        self.pages[robot.BRASILAPI] = fetch.FetchError("sem resposta (TimeoutError)")
+        failed = self.run_it()[1]
+        self.assertEqual(sorted(failed), sorted(f"{robot.reading(x)}: sem resposta (TimeoutError)" for x in robot.PAGES if x.startswith("brasilapi") or x == "fipe"))
+        self.assertEqual(len(self.asked), len(set(self.asked)))
+        self.asked = []
+        waiting = {x.partition(": ")[0] for x in failed}
+        self.run_it(waiting.__contains__)
+        self.assertEqual(self.asked, [robot.BRASILAPI])
+        self.assertEqual(self.run_it(lambda _name: False), ([], [], ""), "no dia a dia, só o que ficou para trás")
 
     def test_every_service_has_who_watches(self):
-        self.assertEqual({*robot.READ, "meta_graph"}, set(DATA))
-        self.assertIn(robot.TABLE, update.BY_HAND, "a da Meta, à mão")
-        self.assertTrue(all(fetch.allowed(url) for url in self.pages))
+        self.assertEqual({*robot.READ, *robot.BY_HAND} - set(robot.IN_ADDRESSES), set(DATA))
+        self.assertTrue(all(service in ADDRESSES for service in robot.IN_ADDRESSES))
+        self.assertEqual(set(robot.NAMES), set(robot.READ))
+        self.assertTrue(all(service in update.BY_HAND[robot.TABLE][2] for service in robot.BY_HAND), "as que só uma pessoa vê")
+        self.assertTrue(all(fetch.allowed(url) for url in [*self.pages, *map(robot.page_of, robot.READ)]))
 
 
 if __name__ == "__main__":

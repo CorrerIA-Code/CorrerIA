@@ -68,8 +68,10 @@ BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "servic
            "starting-models": (is_last_quarter, "começou um trimestre", "Os modelos mudam a cada poucos meses, e a nota e o preço de cada um dizem qual indicar."),
            "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram, mas a Meta não deixa um robô ler a do WhatsApp, e a Amazon não publica o da Alexa. O Mercado Livre também não deixa: veja se ele passou a dizer o limite em https://developers.mercadolivre.com.br/pt-br/rate-limit-erro-429, para o EconomIA usar."),
            "service-errors": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas da Microsoft e do Google, mas a Meta não deixa um robô ler a do WhatsApp."),
-           "api-versions": (is_last_quarter, "começou um trimestre", "O robô confere as do Google, da Microsoft e do Spotify, mas a Meta não deixa um robô ler a dela, em "
-                            "https://developers.facebook.com/docs/graph-api/changelog/versions. Veja se saiu uma nova e até quando vale a nossa (`meta_graph`): cada uma vale uns 2 anos."),
+           "api-versions": (is_last_quarter, "começou um trimestre", "O robô confere as outras, mas duas só uma pessoa vê. A Meta não deixa um robô ler a página dela, "
+                            "https://developers.facebook.com/docs/graph-api/changelog/versions: veja se saiu uma versão nova e até quando vale a nossa (`meta_graph`), porque cada uma vale uns 2 anos. A Amazon não documenta o "
+                            "caminho dos alarmes da Alexa (`alexa_alarms`), e o projeto que o usa está no GitLab, que também não deixa: em https://gitlab.com/keatontaylor/alexapy/-/blob/dev/alexapy/alexaapi.py, procure "
+                            "`alerts/alarms`."),
            "whatsapp-price": (is_last_quarter, "começou um trimestre", "A Meta só muda o preço no primeiro dia de um trimestre, e não deixa um robô ler a página dela.")}
 LATE_DAYS = 7  # há quantos dias uma página não responde para a rodada ficar vermelha e abrir uma issue
 ALIVE_DAYS = 28  # o GitHub desliga a ação agendada de um repositório parado há 60 dias: o dia da conferência é gravado antes disso
@@ -262,7 +264,7 @@ def run_number(table, name, read):
 def run_open_sources(folder, today, _save, due, review=open_sources.review, home=open_sources.review_home_assistant):
     """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque quem lê essas fontes é o módulo)."""
     asked = [source for source in open_sources.OPEN if due(source[0])]
-    changed, unread, right = review(load(folder, "service-addresses")["data"], sources=asked) if asked else ({}, {}, 0)
+    changed, unread, right = review(load(folder, "service-addresses")["data"], load(folder, api_versions.TABLE)["data"], sources=asked) if asked else ({}, {}, 0)
     issues = [{"mark": f"source {watch.fingerprint(name + why)[:16]}", "title": f"{name}: a resposta mudou",
                "body": f"**Quem lê:** {reader}\n\n**Onde:** {address}\n\n{quote(why)}\n\n**O que fazer:** abra o endereço. Se ele mudou, corrija onde ele mora (`tables/service-addresses.json` ou o módulo). Se a "
                        "resposta mudou de forma, o módulo e o `robot/open_sources.py` precisam aprender a nova."} for name, (reader, address, why) in changed.items()]
@@ -312,14 +314,17 @@ def run_review(name, where, review, program):
     return run
 
 
-def run_api_versions(folder, _today, _save, review=api_versions.review):
+def run_api_versions(folder, _today, _save, due, review=api_versions.review):
     """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque uma pessoa testa antes de trocar)."""
-    issues, read, silent = review(load(folder, api_versions.TABLE)["data"])
+    asked = [service for service in api_versions.READ if due(api_versions.reading(service))]
+    if not asked:
+        return [], [], ""
+    issues, read, silent = review(load(folder, api_versions.TABLE)["data"], load(folder, api_versions.ADDRESSES)["data"], asked)
     for line in read:
         say(f"{api_versions.NAME}: {line}")
     if silent:
-        say(f"{api_versions.NAME}: não conferi {', '.join(silent)}")
-    return issues, [f"{api_versions.NAME}: {', '.join(silent)}"] if silent else [], ""
+        say(f"{api_versions.NAME}: não conferi {', '.join(f'{api_versions.NAMES[service]} ({why})' for service, why in silent.items())}")
+    return issues, [f"{api_versions.reading(service)}: {why}" for service, why in silent.items()], ""
 
 
 def run_treasury(folder, today, _save, review=treasury.review):
@@ -356,15 +361,15 @@ def run_funds(folder, today, _save, review=cvm_funds.review):
     return [], [], ""
 
 
-def run_google_album(_folder, today, _save, review=google_album.review):
-    """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque não é tabela)."""
+def run_google_album(folder, today, _save, review=google_album.review):
+    """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque uma pessoa testa antes de trocar)."""
     try:
-        said = review()
+        said = review(load(folder, google_album.TABLE)["data"])
     except fetch.WrongPage as e:
         say(f"{google_album.NAME}: mudou. {e}")
         return [{"mark": f"google-album {today[:7]} {watch.fingerprint(str(e))[:16]}", "title": f"{google_album.NAME}: o jeito de ler mudou",
-                 "body": f"**Onde:** {google_album.FILE}\n\n{quote(str(e))}\n\n**O que fazer:** veja no projeto o que mudou e por quê. Se o Google mudou, o `photo_album.py` do CorrerIA precisa aprender o jeito novo, e as casas "
-                         "ficam com as fotos já copiadas até lá. Se foi só o código do projeto, ensine o `robot/google_album.py`."}], [], ""
+                 "body": f"**Onde:** {google_album.FILE}\n\n{quote(str(e))}\n\n**O que fazer:** veja no projeto o que mudou e por quê. Se foi só um código, e ele lê um álbum de verdade, troque em `tables/google-photos.json` e ponha o dia de hoje em `updated`. "
+                         "Se mudou o jeito, o `photo_album.py` do CorrerIA precisa aprender o novo, e as casas ficam com as fotos já copiadas até lá. Se foi só o código do projeto, ensine o `robot/google_album.py`."}], [], ""
     except fetch.FetchError as e:
         say(f"{google_album.NAME}: não conferi. {e}")
         return [], [f"{google_album.NAME}: {e}"], ""
@@ -623,8 +628,8 @@ def sources(folder):
     for table in app_codes.NAMES:
         pages |= {name: (url, (*pages.get(name, ("", ()))[1], table)) for name, url in app_codes.projects(table).items()}
     pages |= {name: (url or load(folder, tables[0])["source"], tables) for name, tables, _, url, _ in watch.PAGES}
-    addresses = load(folder, "service-addresses")["data"]
-    pages |= {name: ((place if place.startswith("https://") else addresses[place]) + rest, ()) for name, _, place, rest, _ in open_sources.OPEN}
+    addresses, versions = load(folder, "service-addresses")["data"], load(folder, api_versions.TABLE)["data"]
+    pages |= {name: (open_sources.full_address(place, rest, addresses, versions), ()) for name, _, place, rest, _ in open_sources.OPEN}
     pages |= {HOME_NAMES: (open_sources.CORE, ())}
     pages |= {CHROME: (weekly_numbers.CHROME, ("browser",)), RATES: (weekly_numbers.BANK.format(weekly_numbers.SERIES["cdi"]), ("starting-rates",))}
     return {
@@ -642,14 +647,14 @@ def sources(folder):
         HOME_ASSISTANT: ("https://alerts.home-assistant.io", ("service-addresses",)),
         MCP: (mcp_versions.SPEC, ()),
         CODING: (coding_programs.TOOLS, ()),
-        google_album.NAME: (google_album.SOURCE, ()),
+        google_album.NAME: (google_album.SOURCE, (google_album.TABLE,)),
         energy_rates.NAME: (energy_rates.SITE, ("service-addresses", energy_rates.HOURS)),
         appliance_states.NAME: (open_sources.CORE, (appliance_states.TABLE,)),
         civil_defense.NAME: (civil_defense.SITE, (civil_defense.TABLE,)),
         payment_codes.NAME: (payment_codes.SOURCE, (payment_codes.TABLE,)),
         ncm_codes.NAME: (ncm_codes.SOURCE, (ncm_codes.TABLE,)),
         FLYERS: (links.HOME, (flyer_sites.TABLE,)),
-        api_versions.NAME: (api_versions.DIRECTORY.format("calendar"), (api_versions.TABLE,)),
+        **{api_versions.reading(service): (api_versions.page_of(service), (api_versions.ADDRESSES if service in api_versions.IN_ADDRESSES else api_versions.TABLE,)) for service in api_versions.READ},
         page_links.NAME: (page_links.HOME, (page_links.TABLE,)),
     }
 
@@ -737,7 +742,6 @@ WEEKLY = {
     payment_codes.NAME: run_payment_codes,
     ncm_codes.NAME: run_review(ncm_codes.NAME, ncm_codes.SOURCE, ncm_codes.review, "ncm_codes"),
     FLYERS: run_review(FLYERS, links.HOME, lambda folder, today: flyer_sites.review(load(folder, flyer_sites.TABLE), today), "flyer_sites"),
-    api_versions.NAME: run_api_versions,
     page_links.NAME: run_page_links,
 }
 
@@ -757,7 +761,7 @@ def main(args=None):
     models = run_ai_models(options.tables, today, save)
     *done, summary = run_ai_prices(options.tables, today, save)
     rounds = [done, models, *(run(options.tables, today, save) for name, run in WEEKLY.items() if due(name)), run_google_limits(options.tables, today, save, due),
-              run_open_sources(options.tables, today, save, due), run_official_sites(options.tables, today, save, due), run_app_codes(options.tables, today, save, due), run_mail_servers(options.tables, today, save, due),
+              run_open_sources(options.tables, today, save, due), run_api_versions(options.tables, today, save, due), run_official_sites(options.tables, today, save, due), run_app_codes(options.tables, today, save, due), run_mail_servers(options.tables, today, save, due),
               (*run_watch(options.tables, today, save, due), "")]
     issues, failed = [x for r in rounds for x in r[0]], [x for r in rounds for x in r[1]]
     messages = sorted((r[2] for r in rounds if r[2]), key=lambda m: m.endswith("sem mudança"))  # a primeira é o título do commit

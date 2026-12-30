@@ -10,8 +10,9 @@ import urllib.parse
 import urllib.request
 
 from services import age_rating
+from shared import api_versions
 
-API = "https://api.themoviedb.org/3"
+API = "https://api.themoviedb.org/{v}"  # a versão vem da tabela (shared/api_versions.py)
 IMG = "https://image.tmdb.org/t/p"
 COUNTRY = "BR"
 LANGUAGE = "pt-BR"
@@ -59,7 +60,7 @@ class TMDB:
             hdr["Authorization"] = "Bearer " + self.key
         else:
             q["api_key"] = self.key
-        url = self.api + full_path + ("?" + urllib.parse.urlencode(q) if q else "")
+        url = api_versions.address("tmdb", self.api) + full_path + ("?" + urllib.parse.urlencode(q) if q else "")
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=self.timeout) as r:
                 j = json.loads(r.read() or b"null")

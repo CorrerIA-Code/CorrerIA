@@ -1,4 +1,5 @@
 """As tabelas que mudam por fora (data/tables.py) e o cartão Tabelas de Configurações › Dados: a nova chega sem versão nova, e a errada não entra."""
+import datetime
 import http.server
 import importlib
 import json
@@ -14,6 +15,7 @@ importlib.import_module("tests.support")  # põe as pastas de teste no lugar
 from data import tables
 from shared import internet
 
+TOMORROW = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()  # mais nova que a que vem com o módulo, seja de que dia for
 ROWS = "() => [...document.querySelectorAll('#tabelas .exp-linha')].map((l) => [l.querySelector('b').textContent.trim(), l.querySelector('span').textContent.trim(), l.querySelector('a').href])"
 
 
@@ -24,7 +26,7 @@ class Site(http.server.BaseHTTPRequestHandler):
         name = self.path.strip("/").removesuffix(".json")
         self.send_response(200 if name in self.tables else 404)
         self.end_headers()
-        self.wfile.write(json.dumps({"name": name, "updated": "2026-12-30", "source": "https://exemplo.test/", "data": self.tables.get(name)}).encode())
+        self.wfile.write(json.dumps({"name": name, "updated": TOMORROW, "source": "https://exemplo.test/", "data": self.tables.get(name)}).encode())
 
     def log_message(self, *a):
         pass
@@ -55,7 +57,7 @@ class TestTables(unittest.TestCase):
         before = tables.amazon()
         Site.tables = {"amazon-app": {**before, "versao": "9.9.9.0"}}
         done = tables.LIMITS.refresh_now()
-        self.assertEqual((done["changed"], done["tables"][0]["conferida"]), (["Entrada na Amazon, para o Kindle"], "2026-12-30"))
+        self.assertEqual((done["changed"], done["tables"][0]["conferida"]), (["Entrada na Amazon, para o Kindle"], TOMORROW))
         self.assertEqual(tables.amazon()["versao"], "9.9.9.0")
 
     def test_a_wrong_table_changes_nothing(self):
@@ -75,7 +77,7 @@ class TestTablesCard(unittest.TestCase):
     def test_what_it_shows_and_update_now(self):
         self.home(I.movie(1, "Rio Lua"))
         shown = [[t["nome"], (f"Conferida em {'/'.join(reversed(t['conferida'].split('-')))}." if t["conferida"] else "O Google não publica este número.") + " Ver a fonte", t["fonte"]] for t in tables.LIMITS.for_screen()]
-        self.assertEqual([row[0] for row in shown], ["Entrada na Amazon, para o Kindle", "Entrada nas lojas de jogos", "Classificação indicativa", "Limites do Google", "Limite da OMDb"])
+        self.assertEqual([row[0] for row in shown], ["Entrada na Amazon, para o Kindle", "Entrada nas lojas de jogos", "Classificação indicativa", "Streamings do Brasil", "Limites do Google", "Limite da OMDb"])
         for width, theme in ((390, "dark"), (320, "light"), (1280, "light")):
             with self.subTest(width=width):
                 pg = self.data(width, theme)

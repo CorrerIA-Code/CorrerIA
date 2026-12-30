@@ -35,6 +35,8 @@ TEXT = ("Página 1 de 2\nPRODUTO INDICAÇÃO\nCÓDIGO DE\nBARRAS\nLOSARTANA POT�
         "Página 2 de 2\nINSULINA HUMANA 100UI/ML DIABETES 7896382700583\nLOSARTANA POTÁSSICA 50MG HIPERTENSÃO 5000456095373\n" + FOOTER)
 with open(os.path.join(TABLES, "service-addresses.json"), encoding="utf-8") as _f:
     ADDRESSES = json.load(_f)["data"]
+with open(os.path.join(TABLES, "api-versions.json"), encoding="utf-8") as _f:
+    VERSIONS = json.load(_f)["data"]
 START, YEARS = pharmacy.START, pharmacy.START + "/codigos-de-barras"
 
 
@@ -260,7 +262,7 @@ def sheet(columns):
 class WatchBase(unittest.TestCase):
     SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "service-limits": "https://developers.google.com/limites", "service-errors": "https://learn.microsoft.com/codigos", "known-networks": "https://platform.claude.com/enderecos", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECIPE + "/2026", "health-plan": "https://www.gov.br/ans/reembolso", "card-iof": "https://www2.camara.leg.br/decreto", "savings-rule": "https://www2.camara.leg.br/lei", "age-ratings": "https://www.gov.br/mj/legislacao", "robot-walls": "https://developers.cloudflare.com/x/", "speech-privacy": "https://ai.google.dev/gemini-api/terms", "medicine-icms": watch.CMED, "domestic-worker": "https://www.gov.br/esocial/noticia", "peak-hours": "https://www.gov.br/aneel",
                "allergens": "https://www.gov.br/anvisa/rotulagem", "consumer-law": "https://www2.camara.leg.br/consumidor", "receipt-portals": "https://nfce.encat.org/consulta/",
-               "push-services": "https://chromium.googlesource.com/x", "service-addresses": "https://github.com/CorrerIA-Code/.github/x"}
+               "push-services": "https://chromium.googlesource.com/x", "service-addresses": "https://github.com/CorrerIA-Code/.github/x", "api-versions": "https://github.com/CorrerIA-Code/.github/y"}
     ANEEL = "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras"
     ENCAT = "https://nfce.encat.org/desenvolvedor/qrcode/"
     QUESTIONS = "Sumário\n17. Como foi definida a lista dos principais alimentos alergênicos? ... 19\n18. Como faço ... 20\n\f17. Como foi definida a lista dos principais alimentos\nalergênicos?\nSão estes: leite, ovo.\n\f18. Como faço para pedir\n"
@@ -294,6 +296,9 @@ class WatchBase(unittest.TestCase):
                      "https://www.cloudflare.com/ips-v4": b"173.245.48.0/20\n103.21.244.0/22\n", "https://www.cloudflare.com/ips-v6": b"2400:cb00::/32\n2a06:98c0::/29\n",
                      self.SOURCES["robot-walls"]: b"<p>The page will have the <code>cf-mitigated</code> header present and set to <code>challenge</code>. For the cf-mitigated header, challenge is the only valid value.</p>",
                      **{next(url for name, _, _, url, _ in watch.PAGES if name == page): text for page, text in (
+                         ("calendar-errors", b'"reason": "rateLimitExceeded" "reason": "quotaExceeded"'),
+                         ("peak-length", "<li>Horário (posto) de ponta: período diário de 3h consecutivas, com exceção</li>".encode()),
+                         ("safe-browsing-credit", b'<p>with a link to the <a href="/safe-browsing/v4/advisory">Safe Browsing Advisory</a>.</p>'),
                          ("push-chrome", b'const char kEndpoint[] = "https://fcm.googleapis.com/fcm/send/"; const char kWeb[] = "https://fcm.googleapis.com/wp/";'), ("push-firefox", b'pref("dom.push.serverURL", "wss://push.services.mozilla.com/");'),
                          ("map-servers", b"<code>https://mapa.exemplo.org/api/interpreter</code> <code>https://outro.exemplo.org/api/interpreter</code> https://mapa.exemplo.org/api/interpreter"),
                          ("map-terms", ("<h2>Darf ich den Dienst kommerziell nutzen?</h2><p>Ja. Mehr.</p><h2>Brauche ich einen API-Schlüssel?</h2><p>Nein. Ein User-Agent ist gern gesehen.</p><h2>Was gilt als faire Nutzung?</h2>"
@@ -409,7 +414,7 @@ class UpdateTest(WatchBase):
         self.addCleanup(folder.cleanup)
         self.tables, self.out = os.path.join(folder.name, "tables"), os.path.join(folder.name, "out")
         for name, source in self.SOURCES.items():
-            update.write(os.path.join(self.tables, f"{name}.json"), json.dumps({"name": name, "updated": "2026-12-01", "source": source, "data": ADDRESSES}))
+            update.write(os.path.join(self.tables, f"{name}.json"), json.dumps({"name": name, "updated": "2026-12-01", "source": source, "data": VERSIONS if name == "api-versions" else ADDRESSES}))
         self.table = {"name": "popular-pharmacy", "updated": "2026-10-16", "source": START, "about": "Exemplo", "data": catalog()}
         update.write(os.path.join(self.tables, "popular-pharmacy.json"), pharmacy.dump(self.table))
         self.new = (None, "lista igual", "")
@@ -511,7 +516,7 @@ class UpdateTest(WatchBase):
             path = os.path.join(self.tables, "pending.json")
             return json.loads(pathlib.Path(path).read_text(encoding="utf-8")) if os.path.exists(path) else None
         with mock.patch.dict(update.WEEKLY, {update.PHARMACY: lambda *a: ([{"mark": "a"}], weekly, "")}, clear=True), mock.patch.object(update, "run_watch", watching), \
-             mock.patch.object(update, "run_open_sources", lambda *a: ([], [], "")), mock.patch.object(update, "run_mail_servers", lambda *a: ([], [], "")), mock.patch.object(update, "check_by_hand", lambda *a: []), \
+             mock.patch.object(update, "run_open_sources", lambda *a: ([], [], "")), mock.patch.object(update, "run_api_versions", lambda *a: ([], [], "")), mock.patch.object(update, "run_mail_servers", lambda *a: ([], [], "")), mock.patch.object(update, "check_by_hand", lambda *a: []), \
              mock.patch.object(update, "run_official_sites", lambda *a: ([], [], "")), mock.patch.object(update, "run_app_codes", lambda *a: ([], [], "")), \
              mock.patch.object(update, "run_google_limits", lambda *a: google), mock.patch.object(update.datetime, "datetime", Today), \
              mock.patch.object(update, "run_ai_prices", lambda *a: daily), mock.patch.object(update, "run_ai_models", lambda *a: ([], [], "")), contextlib.redirect_stdout(io.StringIO()):
@@ -570,7 +575,7 @@ class EveryTableTest(unittest.TestCase):
     def test_a_tabela_sem_robo_e_a_que_ninguem_ligou(self):
         with tempfile.TemporaryDirectory() as folder:
             for name, updated in (("home-limits", "2026-01-10"), ("nova", "2027-01-01"), ("watch", ""), ("pending", ""), *((t, "2027-01-01") for t in WatchBase.SOURCES)):
-                update.write(os.path.join(folder, f"{name}.json"), json.dumps({"name": name, "updated": updated, "source": "https://exemplo.org/", "data": ADDRESSES}))
+                update.write(os.path.join(folder, f"{name}.json"), json.dumps({"name": name, "updated": updated, "source": "https://exemplo.org/", "data": VERSIONS if name == "api-versions" else ADDRESSES}))
             pages = update.sources(folder)
             self.assertEqual([x["title"] for x in update.check_by_hand(folder, pages, "2027-01-10")], ["A tabela nova não tem quem a confira"], "no dia em que faz um ano, nada")
             found = update.check_by_hand(folder, pages, "2027-01-11")

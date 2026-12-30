@@ -1,4 +1,5 @@
 /* Configurações › Opções: as receitas, o limite, as fotos, a alergia e os genéricos. */
+import * as icms from "../../app/tables/medicine-icms.json";
 import { searchPrice } from "../api/search.js";
 import { errorMsg, noHA, toast, toastAlone } from "../api/server.js";
 import { icPick } from "../components/icons.js";
@@ -294,8 +295,10 @@ $('opIcms').addEventListener('change', function(){
   var p = save('ICMS do remédio: ' + (this.value ? rateText(this.value) : 'o da tabela'));
   if (p && p.then) p.then(function(){ asksGenerics(true); });
 });
+// Na página solta, o ICMS de hoje do estado inventado, pela tabela que veio com o módulo
+function icmsOf(uf){ return icms.data.geral.filter(function(r){ return r.uf === uf && r.desde <= todaySP(); }).pop().icms; }
 export function renderGenericOp(){
-  var on = state.repor.generico, c = MODE !== 'addon' ? {tabela:'2026-12-24', uf:'ES', icms:{tabela:'17', conferida:'2026-12-29', opcoes:['12', '17', '17.5', '18', '19', '19.5', '20', '20.5', '21', '22', '22.5', '23']}} : GEN, st = $('opGenericoSt');
+  var on = state.repor.generico, c = MODE !== 'addon' ? {tabela:'2026-12-24', uf:'ES', icms:{tabela:icmsOf('ES'), conferida:icms.updated, opcoes:['12', '17', '17.5', '18', '19', '19.5', '20', '20.5', '21', '22', '22.5', '23']}} : GEN, st = $('opGenericoSt');
   renderRate(on && c && c.icms);
   $('opGenerico').checked = on;
   var old = on && c && c.tabela && c.velha;

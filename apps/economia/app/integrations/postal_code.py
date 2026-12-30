@@ -12,6 +12,7 @@ from helpers import dates, text_economia as text
 from integrations import web
 from services import official_tables
 import settings
+from shared import api_versions
 
 
 def _home_cep(cfg):
@@ -79,7 +80,7 @@ def cep_address(cep, network=True):
             return {k: v for k, v in g.items() if k != "em"}
     if not network:
         return None
-    req = urllib.request.Request(f"{BRASILAPI or official_tables.address('brasilapi')}/cep/v2/{d}", headers={"User-Agent": f"EconomIA/{settings.VERSION} (Home Assistant)", "Accept": "application/json"})
+    req = urllib.request.Request(f"{BRASILAPI or official_tables.address('brasilapi')}/cep/{api_versions.version('brasilapi_postal_code')}/{d}", headers={"User-Agent": f"EconomIA/{settings.VERSION} (Home Assistant)", "Accept": "application/json"})
     j = None
     try:
         with web._data_opener.open(req, timeout=10) as r:

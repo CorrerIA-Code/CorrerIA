@@ -14,6 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from data import tables
 from services import scam_signs
 from shared import api_versions
 
@@ -23,7 +24,7 @@ MAX_LINKS = 5
 MAX_BYTES = 512 * 1024
 MAX_KEPT = 5000
 PREFIX = 4
-ADVISORY = "https://developers.google.com/safe-browsing/v4/advisory"  # os termos pedem o crédito com este link, e «suspeito», nunca uma certeza
+ADVISORY = "safe_browsing_advisory"  # na service-addresses: os termos pedem o crédito com este link, e «suspeito», nunca uma certeza
 ANY_SITE = "example.com/"  # para testar a chave basta perguntar por um site qualquer: este é reservado para exemplos
 KINDS = {"SOCIAL_ENGINEERING": "suspeito de golpe, de imitar outro site para roubar dados", "MALWARE": "suspeito de ter vírus",
          "UNWANTED_SOFTWARE": "suspeito de instalar programa que ninguém pediu", "POTENTIALLY_HARMFUL_APPLICATION": "suspeito de ter um aplicativo perigoso"}
@@ -105,7 +106,7 @@ def _bytes(text):
 
 
 def _version():
-    return api_versions.address("safe_browsing", "{v}")
+    return api_versions.version("safe_browsing")
 
 
 def _ask(key, prefixes, timeout=8):
@@ -188,7 +189,9 @@ class Checker:
             return [], []
         if not found:
             return [], [f"{'O link não está' if len(links) == 1 else 'Os links não estão'} na lista de sites suspeitos do Google. Isso não prova que é seguro."]
-        return [f"O site **{scam_signs.shown_host(link)}** está na lista do Google como {KINDS[kind]}. Aviso dado pelo Google: {ADVISORY}" for link, kind in found.items()], []
+        page = tables.address(ADVISORY)
+        credit = f": {page}" if page else "."
+        return [f"O site **{scam_signs.shown_host(link)}** está na lista do Google como {KINDS[kind]}. Aviso dado pelo Google{credit}" for link, kind in found.items()], []
 
 
 def test_key(key):

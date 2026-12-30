@@ -525,6 +525,10 @@
     "resolvia",
     "cronologia"
    ],
+   "api-versions.js": [
+    "resolvia",
+    "cronologia"
+   ],
    "live-tables.js": [
     "resolvia",
     "cronologia",
@@ -771,9 +775,11 @@
     "correria",
     "economia",
     "inventaria",
-    "odisseia"
+    "odisseia",
+    "gerencia"
    ],
    "outside_pages.py": [
+    "correria",
     "economia",
     "gerencia",
     "odisseia"
@@ -1207,6 +1213,10 @@
     "resolvia",
     "cronologia",
     "memoria"
+   ],
+   "api-versions.test.mjs": [
+    "resolvia",
+    "cronologia"
    ],
    "dates.test.mjs": [
     "resolvia",
@@ -1790,7 +1800,10 @@
     "correria",
     "economia",
     "inventaria",
-    "odisseia"
+    "odisseia",
+    "gerencia",
+    "resolvia",
+    "cronologia"
    ],
    "payment-codes.json": [
     "correria",
@@ -1839,6 +1852,9 @@
     "correria",
     "economia",
     "odisseia"
+   ],
+   "google-photos.json": [
+    "correria"
    ],
    "browser.json": [
     "correria",

@@ -136,6 +136,16 @@ class Account(unittest.TestCase):
         self.assertEqual((PH.hours("EDP SP"), PH.hours("NAO EXISTE")), ((60, 0, 60), (60, 0, 60)), "quem não está na lista: a pessoa diz")
         self.assertEqual((PH.name("ELETROPAULO"), PH.name("Ceraçá"), PH.name(None)), ("Enel São Paulo", "Ceraçá", ""))
 
+    def test_how_long_the_dear_hours_last(self):
+        """Da tabela: se a ANEEL muda a duração, a conta acompanha sem reiniciar."""
+        with open(os.path.join(os.path.dirname(S.WWW), "tables", "peak-hours.json"), encoding="utf-8") as f:
+            data = json.load(f)["data"]
+        self.addCleanup(PH.use_table, data)
+        day = datetime(2026, 10, 1, 20)  # uma quinta-feira
+        self.assertEqual((PH.length(), A.parts(day, 1080, 60, 60)["cara"], A.parts(day.replace(hour=21), 1080, 60, 60)["meio"]), (data["horas_da_ponta"] * 60, 1.0, 1.0))
+        PH.use_table({**data, "horas_da_ponta": 2})
+        self.assertEqual((PH.length(), A.parts(day, 1080, 60, 60)["cara"], A.parts(day, 1080, 60, 60)["meio"]), (120, 0.0, 1.0))
+
     def test_a_tabela_que_nao_confere_nao_entra(self):
         with open(os.path.join(os.path.dirname(S.WWW), "tables", "peak-hours.json"), encoding="utf-8") as f:
             data = json.load(f)["data"]
@@ -145,7 +155,7 @@ class Account(unittest.TestCase):
             wrong["distribuidoras"]["CELESC"].update(change)
             with self.subTest(change), self.assertRaises(ValueError):
                 PH.check_table(wrong)
-        for wrong in (None, {}, {"distribuidoras": []}, {"distribuidoras": {"CELESC": {}}}, {"distribuidoras": {**data["distribuidoras"], "CELESC": []}}):
+        for wrong in (None, {}, {"distribuidoras": []}, {"distribuidoras": {"CELESC": {}}}, {"distribuidoras": {**data["distribuidoras"], "CELESC": []}}, *({**data, "horas_da_ponta": bad} for bad in (0, 7, "3", 2.5, True, None)), {**data, "horas_fonte": "https://exemplo.org/x"}):
             with self.assertRaises(ValueError):
                 PH.check_table(wrong)
         self.assertEqual((A.clock(1080), A.clock(1110), A.clock(1440)), ("18h", "18h30", "0h"))
@@ -299,7 +309,7 @@ class Server(unittest.TestCase):
         return S.change_energy({"hora": True, "sensor": "sensor.casa", "preco": "1,00", **more})["hora"]
 
     def test_liga_escolhe_e_compara(self):
-        self.assertEqual(S.energy_state()["hora"], {"ligado": False, "de": "", "nome": "", "ini": 0, "lista": [], "da_lista": 0, "propria": False, "lida": TABLE["updated"], "fonte": TABLE["source"], "mudou": "", "conta": None, "erro": ""})
+        self.assertEqual(S.energy_state()["hora"], {"ligado": False, "de": "", "nome": "", "ini": 0, "lista": [], "da_lista": 0, "dura": 180, "propria": False, "lida": TABLE["updated"], "fonte": TABLE["source"], "mudou": "", "conta": None, "erro": ""})
         h = self.enable()
         self.assertEqual([x["nome"] for x in h["lista"]], ["Celesc", "EDP São Paulo", "Light"])
         self.assertIsNone(h["conta"])

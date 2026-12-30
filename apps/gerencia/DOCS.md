@@ -243,7 +243,7 @@ Sem gastar a IA:
 
 Em **Mais › Bancos**, diga quem tem conta em cada banco. No **Novo banco**, o nome sugere da lista oficial, com o código, que serve para a IA achar o banco num extrato ou num Pix. Os mais comuns vêm primeiro, da tabela **Bancos mais comuns**, em **Mais › Configurações › Dados › Tabelas**. Um banco com conta de mais de uma pessoa aparece uma vez para cada: **Banco Azul · Ana** e **Banco Azul · Beto**. Cada pessoa tem três abas:
 
-- **Conta**: o **Nível da conta** e o **Próximo nível**, com quanto ele pede investido. O GerencIA soma o que a pessoa tem investido ali e diz quanto falta: «Você tem R$ 60.000 aqui; o Black pede R$ 100.000.»
+- **Conta**: o **Nível da conta** e o **Próximo nível**, com quanto ele pede investido. O GerencIA soma o que a pessoa tem investido ali e diz quanto falta: «Você tem R$ 60.000 aqui; o Black pede R$ 100.000.» Os níveis sugeridos vêm da tabela **Milhas e níveis de conta**, em **Mais › Configurações › Dados › Tabelas**.
 - **Cartões**: **Tem cartão de débito?** (desligado, a despesa aparece como **Pix**), o crédito, com o dia em que **fecha** e **vence**, o **Nível do cartão**, o **Limite** e os adicionais, cada um com o limite dele ou **Mesmo limite do principal**. Aparece quanto do limite já foi usado: as compras ainda não pagas. **Outro adicional** acrescenta mais um.
 - **Global**: os cartões de débito e de crédito para gastar fora do país, na **Moeda** escolhida (Dólar, Euro ou Libra), com os adicionais deles.
 
@@ -566,7 +566,7 @@ Em **Mais › Benefícios**, o que você ganha por pagar um plano ou ter um cart
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/milhas.webp" width="260" alt="Um programa de milhas"></p>
 
-No **Tipo**, **Milhas** é um programa de uma pessoa: o saldo, o nível, o **Próximo nível**, as **Milhas que vencem** e o **Cartão que acumula**.
+No **Tipo**, **Milhas** é um programa de uma pessoa: o saldo, o nível, o **Próximo nível**, as **Milhas que vencem** e o **Cartão que acumula**. Os nomes sugeridos vêm da tabela **Milhas e níveis de conta**, em **Mais › Configurações › Dados › Tabelas**.
 
 - **Ler com IA**: um print do programa traz o saldo, o nível e as que vencem. A página oficial traz as vantagens, o próximo nível e a tabela de troca.
 - **Para trocar** mostra as trocas, da mais barata para a mais cara, com «já dá» ou quanto falta. **Resgatei** desconta do saldo.
@@ -640,7 +640,7 @@ Em **Mais › Configurações › Integrações › Conta de luz**, o GerencIA l
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/luz-horario.webp" width="260" alt="A luz por horário"></p>
 
-Na **tarifa branca**, a luz custa mais em 3 horas seguidas dos dias úteis, no começo da noite, tem um preço do meio pouco antes e pouco depois, e é mais barata no resto, no fim de semana e no feriado.
+Na **tarifa branca**, a luz custa mais por algumas horas seguidas dos dias úteis, no começo da noite, tem um preço do meio pouco antes e pouco depois, e é mais barata no resto, no fim de semana e no feriado. De quando a quando, a **Hora mais cara** do cartão mostra.
 
 Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora**. A **Hora mais cara** já vem da lista da ANEEL: confira na sua conta e, se for outra, escolha a certa. A sua sempre vale por cima da lista. O GerencIA refaz os últimos 3 meses inteiros e mostra quanto você pagaria em cada tarifa. Até 2% de diferença, dá quase na mesma.
 

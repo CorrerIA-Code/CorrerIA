@@ -3,8 +3,9 @@
 // https://docs.football-data.org/general/v4/team.html
 import fs from "node:fs";
 import path from "node:path";
+import { apiAddress } from "../shared/api-versions.js";
 
-export const FOOTBALL_BASE = process.env.FOOTBALL_URL || "https://api.football-data.org/v4";
+export const FOOTBALL_BASE = process.env.FOOTBALL_URL || "https://api.football-data.org/{v}"; // a versão vem da tabela (shared/api-versions.js)
 const MIN = 60000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
@@ -183,7 +184,7 @@ export class Football {
   async ask(route, { key = this.key(), params = {}, heard = () => {} } = {}) {
     let r, said;
     try {
-      r = await this.fetchFn(`${this.base}${route}${Object.keys(params).length ? `?${new URLSearchParams(params)}` : ""}`, { headers: { "X-Auth-Token": key, accept: "application/json" }, signal: AbortSignal.timeout(15000), redirect: "error" });
+      r = await this.fetchFn(`${apiAddress("football_data", this.base)}${route}${Object.keys(params).length ? `?${new URLSearchParams(params)}` : ""}`, { headers: { "X-Auth-Token": key, accept: "application/json" }, signal: AbortSignal.timeout(15000), redirect: "error" });
       heard(r);
       if (r.ok) return await r.json();
       said = await r.text();

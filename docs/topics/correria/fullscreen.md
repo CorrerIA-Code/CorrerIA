@@ -58,7 +58,7 @@ O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta d
 
 - As fotos são copiadas para o servidor uma vez por dia, até 1.000; num álbum maior, as 300 mais recentes e um sorteio. Os vídeos ficam de fora. Apagar o quadro apaga as cópias. Elas não vão no backup.
 - **Quem tem o link do álbum vê as fotos dele.** Para cortar, desligue o link no próprio álbum.
-- Não é um caminho oficial do Google e pode parar. As fotos já copiadas continuam na Tela cheia, e a linha do quadro em **Mais › Quadros** avisa. O jeito de ler veio do projeto [Album Slideshow](https://github.com/eyalgal/album_slideshow), licença MIT.
+- Não é um caminho oficial do Google e pode parar. Quando muda só um código da página, o conserto chega sozinho, na tabela **Álbum do Google Fotos**, em **Mais › Configurações › Dados › Tabelas**. As fotos já copiadas continuam na Tela cheia, e a linha do quadro em **Mais › Quadros** avisa. O jeito de ler veio do projeto [Album Slideshow](https://github.com/eyalgal/album_slideshow), licença MIT.
 
 **Pasta da casa**:
 

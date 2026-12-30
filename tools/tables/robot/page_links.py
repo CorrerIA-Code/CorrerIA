@@ -11,7 +11,7 @@ import links
 NAME, HOME = "Links das telas e do manual", "https://github.com/CorrerIA-Code/CorrerIA/tree/main/docs/topics"
 LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "page-links.json")
 STATE = "page-links"  # na pasta das tabelas: {mark, dead, checked}
-TABLE, PAGES = "service-addresses", ("prime_history", "ms365_calendar", "inmet_page", "esocial", "health_expenses", "popular_pharmacy_search", "cvm_fund_page")
+TABLE, PAGES = "service-addresses", ("prime_history", "ms365_calendar", "inmet_page", "esocial", "health_expenses", "safe_browsing_advisory", "popular_pharmacy_search", "cvm_fund_page")
 # um endereço curto da própria empresa: mandar para o site do produto é o trabalho dele
 SHORT = ("https://go.microsoft.com/fwlink/",)
 MAX_PLACES = 4

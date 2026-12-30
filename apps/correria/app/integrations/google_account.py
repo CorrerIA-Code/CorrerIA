@@ -27,7 +27,7 @@ import urllib.request
 
 from integrations import notebook
 from services import service_errors
-from shared import ai_errors, safe_files
+from shared import ai_errors, api_versions, safe_files
 import contextlib
 
 DRIVE_FILE = "https://www.googleapis.com/auth/drive.file"
@@ -187,7 +187,7 @@ class Account:
             d["estado"], d["verificador"], d["pedido"] = secrets.token_urlsafe(24), secrets.token_urlsafe(64), scope
             self.write(d)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(d["verificador"].encode()).digest()).rstrip(b"=").decode()
-        return notebook.AUTHORIZE + "?" + urllib.parse.urlencode({
+        return api_versions.address("google_login", notebook.AUTHORIZE) + "?" + urllib.parse.urlencode({
             "client_id": cid, "redirect_uri": notebook.RETURN_URL, "response_type": "code", "scope": scope, "access_type": "offline",
             "prompt": "consent", "state": d["estado"], "code_challenge": challenge, "code_challenge_method": "S256"})
 

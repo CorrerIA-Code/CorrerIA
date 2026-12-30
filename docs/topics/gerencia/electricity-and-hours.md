@@ -13,7 +13,7 @@ Em **Mais › Configurações › Integrações › Conta de luz**, o GerencIA l
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/luz-horario.webp" width="260" alt="A luz por horário"></p>
 
-Na **tarifa branca**, a luz custa mais em 3 horas seguidas dos dias úteis, no começo da noite, tem um preço do meio pouco antes e pouco depois, e é mais barata no resto, no fim de semana e no feriado.
+Na **tarifa branca**, a luz custa mais por algumas horas seguidas dos dias úteis, no começo da noite, tem um preço do meio pouco antes e pouco depois, e é mais barata no resto, no fim de semana e no feriado. De quando a quando, a **Hora mais cara** do cartão mostra.
 
 Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora**. A **Hora mais cara** já vem da lista da ANEEL: confira na sua conta e, se for outra, escolha a certa. A sua sempre vale por cima da lista. O GerencIA refaz os últimos 3 meses inteiros e mostra quanto você pagaria em cada tarifa. Até 2% de diferença, dá quase na mesma.
 

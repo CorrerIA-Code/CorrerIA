@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.238.5
+
+- **Serviços de fora**: se o Google, a Microsoft, o Claude, o ChatGPT, o OpenRouter, a Alexa ou a Open-Meteo mudarem só a versão do endereço deles, o CorrerIA segue sem esperar uma versão nova.
+- **Quadro Fotos**: quando o Google muda só um código da página do álbum, o conserto chega sozinho, na tabela **Álbum do Google Fotos**, em **Mais › Configurações › Dados › Tabelas**.
+- **É golpe?**: se o Google mudar a página que o aviso do site suspeito indica, o link novo chega sozinho.
+
 ## 1.238.4
 
 - **E-mails do governo**: às vezes a leitura acabava e o e-mail achado só aparecia ao sair da tela e voltar. Agora ele aparece sozinho.

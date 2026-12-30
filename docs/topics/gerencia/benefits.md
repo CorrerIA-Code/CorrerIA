@@ -23,7 +23,7 @@ Em **Mais › Benefícios**, o que você ganha por pagar um plano ou ter um cart
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/milhas.webp" width="260" alt="Um programa de milhas"></p>
 
-No **Tipo**, **Milhas** é um programa de uma pessoa: o saldo, o nível, o **Próximo nível**, as **Milhas que vencem** e o **Cartão que acumula**.
+No **Tipo**, **Milhas** é um programa de uma pessoa: o saldo, o nível, o **Próximo nível**, as **Milhas que vencem** e o **Cartão que acumula**. Os nomes sugeridos vêm da tabela **Milhas e níveis de conta**, em **Mais › Configurações › Dados › Tabelas**.
 
 - **Ler com IA**: um print do programa traz o saldo, o nível e as que vencem. A página oficial traz as vantagens, o próximo nível e a tabela de troca.
 - **Para trocar** mostra as trocas, da mais barata para a mais cara, com «já dá» ou quanto falta. **Resgatei** desconta do saldo.

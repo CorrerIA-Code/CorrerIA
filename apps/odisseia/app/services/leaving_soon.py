@@ -11,9 +11,10 @@ from datetime import date, datetime
 
 from integrations import streaming_services as ST
 from services import title_rules as R
+from shared import api_versions
 from shared.text import fold_symbols
 
-API = "https://api.movieofthenight.com/v4"
+API = "https://api.movieofthenight.com/{v}"  # a versão vem da tabela (shared/api_versions.py)
 PAGES = 25  # no máximo, por leitura: o plano grátis conta as consultas do mês, e a resposta não diz quantas restam
 WEEK = 7
 KEY_RE = re.compile(r"^[A-Za-z0-9_.-]{16,120}$")
@@ -30,7 +31,7 @@ class LeavingTitles:
 
     def _ask_for(self, **q):
         base = {"country": "br", "change_type": "expiring", "item_type": "show", "order_direction": "asc"}
-        req = urllib.request.Request(f"{self.api}/changes?{urllib.parse.urlencode(dict(base, **q))}",
+        req = urllib.request.Request(f"{api_versions.address('movie_of_the_night', self.api)}/changes?{urllib.parse.urlencode(dict(base, **q))}",
                                      headers={"X-API-Key": self.key, "Accept": "application/json", "User-Agent": "OdisseIA (Home Assistant)"})
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:

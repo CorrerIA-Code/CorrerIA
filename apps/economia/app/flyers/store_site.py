@@ -17,8 +17,9 @@ IMG_NOISE = ("logo", "icon", "favicon", "sprite", "avatar", "whatsapp", "faceboo
 
 
 def flyer_candidates(page_html, base):
-    """Imagens e PDFs da página, na ordem em que aparecem (Wix: pede uma versão de até 1600 px)."""
+    """Imagens e PDFs da página, na ordem em que aparecem (Wix: pede uma cópia de até 1600 px, com a versão que a própria página usa; sem ela, a foto original)."""
     seen_items, out = set(), []
+    wix_version = re.search(r"static\.wixstatic\.com/media/[^/?#\s\"']+/(v\d{1,2})/", page_html)
     for value in URL_ATTR_RE.findall(page_html):
         # srcset: "a.jpg 1x, b.jpg 2x"; a vírgula sem espaço depois fica no endereço (o Wix usa: /v1/fill/w_400,h_600/)
         for part in re.split(r",\s+|(?<=\d[wx]),", value):
@@ -31,7 +32,7 @@ def flyer_candidates(page_html, base):
             low = u.lower()
             wix = re.match(r"(https?://static\.wixstatic\.com/media/[^/?#]+?\.(?:jpe?g|png|webp))", u, re.I)
             if wix:
-                key, u = wix.group(1).lower(), wix.group(1) + "/v1/fit/w_1600,h_3200,q_85/encarte.jpg"
+                key, u = wix.group(1).lower(), wix.group(1) + (f"/{wix_version[1]}/fit/w_1600,h_3200,q_85/encarte.jpg" if wix_version else "")
             elif re.search(r"\.(jpe?g|png|webp|pdf)([?#].*)?$", low):
                 key = low.split("?")[0].split("#")[0]
             else:

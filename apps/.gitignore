@@ -24,6 +24,7 @@
 /correria/app/shared/moved_app.py
 /correria/app/shared/nfce.py
 /correria/app/shared/only_once.py
+/correria/app/shared/outside_pages.py
 /correria/app/shared/payment_codes.py
 /correria/app/shared/pdf.py
 /correria/app/shared/pdf_parts.py
@@ -52,6 +53,7 @@
 /correria/app/tables/api-versions.json
 /correria/app/tables/browser.json
 /correria/app/tables/google-limits.json
+/correria/app/tables/google-photos.json
 /correria/app/tables/home-limits.json
 /correria/app/tables/known-networks.json
 /correria/app/tables/openrouter-limits.json
@@ -210,6 +212,7 @@
 /cronologia/rootfs/app/shared/ai-base.js
 /cronologia/rootfs/app/shared/ai-errors.js
 /cronologia/rootfs/app/shared/ai-memory.js
+/cronologia/rootfs/app/shared/api-versions.js
 /cronologia/rootfs/app/shared/app-link.js
 /cronologia/rootfs/app/shared/app-messages.js
 /cronologia/rootfs/app/shared/backup-files.js
@@ -247,6 +250,7 @@
 /cronologia/rootfs/app/shared/zip.js
 /cronologia/rootfs/app/tables/ai-errors.json
 /cronologia/rootfs/app/tables/allergens.json
+/cronologia/rootfs/app/tables/api-versions.json
 /cronologia/rootfs/app/tables/appliance-states.json
 /cronologia/rootfs/app/tables/disaster-names.json
 /cronologia/rootfs/app/tables/domestic-worker.json
@@ -266,6 +270,7 @@
 /cronologia/tests/admin-only.test.mjs
 /cronologia/tests/ai-cards.test.mjs
 /cronologia/tests/ai-memory-mixin.test.mjs
+/cronologia/tests/api-versions.test.mjs
 /cronologia/tests/app-link.test.mjs
 /cronologia/tests/camera.test.mjs
 /cronologia/tests/chat-paste.test.mjs
@@ -435,6 +440,7 @@
 /gerencia/app/shared/admin_only.py
 /gerencia/app/shared/ai_errors.py
 /gerencia/app/shared/ai_memory.py
+/gerencia/app/shared/api_versions.py
 /gerencia/app/shared/app_link.py
 /gerencia/app/shared/browser_agent.py
 /gerencia/app/shared/card_order.py
@@ -467,6 +473,7 @@
 /gerencia/app/shared/voice_input.py
 /gerencia/app/shared/ws_ha.py
 /gerencia/app/tables/ai-errors.json
+/gerencia/app/tables/api-versions.json
 /gerencia/app/tables/bank-notices.json
 /gerencia/app/tables/banks.json
 /gerencia/app/tables/browser.json
@@ -1008,6 +1015,7 @@
 /resolvia/rootfs/app/shared/ai-base.js
 /resolvia/rootfs/app/shared/ai-errors.js
 /resolvia/rootfs/app/shared/ai-memory.js
+/resolvia/rootfs/app/shared/api-versions.js
 /resolvia/rootfs/app/shared/app-link.js
 /resolvia/rootfs/app/shared/app-messages.js
 /resolvia/rootfs/app/shared/backup-files.js
@@ -1045,6 +1053,7 @@
 /resolvia/rootfs/app/shared/ws.js
 /resolvia/rootfs/app/shared/zip.js
 /resolvia/rootfs/app/tables/ai-errors.json
+/resolvia/rootfs/app/tables/api-versions.json
 /resolvia/rootfs/app/tables/consumer-law.json
 /resolvia/rootfs/app/tables/holidays.json
 /resolvia/rootfs/app/tables/service-addresses.json
@@ -1060,6 +1069,7 @@
 /resolvia/tests/admin-only.test.mjs
 /resolvia/tests/ai-cards.test.mjs
 /resolvia/tests/ai-memory-mixin.test.mjs
+/resolvia/tests/api-versions.test.mjs
 /resolvia/tests/app-link.test.mjs
 /resolvia/tests/attachments.test.mjs
 /resolvia/tests/camera.test.mjs

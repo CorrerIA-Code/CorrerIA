@@ -247,7 +247,7 @@ Em **Configurações › Integrações › Kindle**: a página dos livros em **L
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/streamings.webp" width="260" alt="Os Streamings da casa"></p>
 
-Em **Configurações › Opções › Streamings da casa**, marque os que você assina. A lista é a dos serviços do Brasil no TMDB, lida uma vez por semana: um streaming novo aparece sozinho. Com pelo menos um marcado:
+Em **Configurações › Opções › Streamings da casa**, marque os que você assina. A lista é a dos serviços do Brasil no TMDB, lida uma vez por semana: um streaming novo aparece sozinho. Sem a chave do TMDB, vale a tabela **Streamings do Brasil**, em **Mais › Configurações › Dados › Tabelas**. Com pelo menos um marcado:
 
 - **O que ver hoje** sorteia só o que está neles, por assinatura ou de graça. O que é só para alugar ou comprar fica de fora.
 - Em **Mídias**, o **Filtros** ganha **Dá para ver agora**. Jogos e livros ficam de fora.
@@ -270,7 +270,7 @@ O TMDB diz onde o título está, e não até quando. O dia de saída vem do [Mov
 2. Copie a chave de API.
 3. No OdisseIA, em **Mais › Configurações › Integrações › O que vai sair do streaming**, cole a chave e toque em **Salvar e testar**.
 
-O OdisseIA consulta o serviço a cada 2 dias, o que cabe no plano grátis. A sua lista não vai para lá. O serviço conhece Netflix, Prime Video, HBO Max, Disney+, Apple TV+, Globoplay, Paramount+, Crunchyroll e MUBI. Alguns streamings não dizem antes o que vai sair, e aí o aviso não aparece.
+O OdisseIA consulta o serviço a cada 2 dias, o que cabe no plano grátis. A sua lista não vai para lá. O aviso só aparece nos streamings que o serviço acompanha no Brasil e que dizem antes o que vai sair.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/bell.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O que sai: o aviso no celular
 

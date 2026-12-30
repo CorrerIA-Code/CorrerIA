@@ -1,0 +1,11 @@
+{
+ "name": "google-photos",
+ "updated": "2026-12-30",
+ "source": "https://github.com/eyalgal/album_slideshow",
+ "about": "Os dois códigos com que o CorrerIA lê um álbum compartilhado do Google Fotos: rota, o nome do pedido das fotos na página do álbum, e video, o número que marca um vídeo, que fica de fora. O Google não documenta nenhum dos dois: saem do projeto aberto de onde veio o jeito de ler. Toda quarta, o robô compara com o que o projeto usa e abre uma issue; nada é trocado sozinho.",
+ "data": {
+  "rota": "snAcKc",
+  "video": "76647426",
+  "projeto": "https://github.com/eyalgal/album_slideshow"
+ }
+}

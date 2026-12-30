@@ -73,7 +73,7 @@ export function open(env = process.env) {
   const peopleList = new People(data);
   const apps = build({ segredo: peopleList.segredo, enderecos: JSON.parse(env.SITE_APPS || "{}"), quais: env.SITE_QUAIS ? env.SITE_QUAIS.split(",").map((x) => x.trim()) : null });
   const tables = createTables(data, log);
-  const collection = new Home(data, { modo: () => bridge.modo(), gente: () => peopleList.d.daqui, site, fora: { log, version: tables.apiVersion }, lugar: { log } });
+  const collection = new Home(data, { modo: () => bridge.modo(), gente: () => peopleList.d.daqui, site, fora: { log }, lugar: { log } });
   const bridge = new Bridge({ chave: env.SITE_CHAVE, site, midia: env.SITE_MIDIA || "/media", apps, ip: env.SITE_IP || "", casa: collection, log });
   collection.doHA = new FromHomeAssistant({ ponte: bridge, casa: collection, log });
   const ofHA = createLogins((m) => bridge.command(m), path.join(data, "logins.json"));

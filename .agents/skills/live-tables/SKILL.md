@@ -11,7 +11,7 @@ Cada casa baixa as tabelas uma vez por dia do repositório `CorrerIA-Code/.githu
 endereço de cada casa: o endereço **do serviço** vai na tabela; a resposta, nunca.
 
 **Antes de criar uma, veja se precisa.** Alguém usa mesmo este número? Um prazo ou um limite escrito só para explicar sai do texto, e o módulo avisa na hora em que acontecer. Se a própria resposta do serviço diz o número, use o dela e guarde o último. Se a pessoa pode querer outro, é um campo na tela, por cima da
-tabela. Se já existe uma do mesmo assunto, entre nela: endereço vai na `service-addresses`; limite grátis, na de limites.
+tabela. Se já existe uma do mesmo assunto, entre nela: endereço vai na `service-addresses`; a versão da API no caminho (`/v2/`), na `api-versions`, só o número; limite grátis, na de limites.
 
 ## Os seis passos
 
