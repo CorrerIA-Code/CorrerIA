@@ -20,6 +20,7 @@ import android_levels
 import app_codes
 import central_bank
 import cvm_funds
+import energy_rates
 import fetch
 import flyer_sites
 import google_album
@@ -572,7 +573,7 @@ def sources(folder):
     return {**pages, PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)), AIRPORTS: (airports.SOURCE, ("airports",)), HOLIDAYS: (holidays.API.format(datetime.date.today().year), ("holidays",)), ANDROID: (android_levels.VERSIONS, ()),
             TREASURY: (treasury.SITE, ("service-addresses",)), receipt_portals.NAME: (receipt_portals.SOURCE, ("receipt-portals",)), openrouter_limits.NAME: (openrouter_limits.SOURCE, ("openrouter-limits",)), BANKS: (central_bank.SOURCE, ("banks",)), LINKS: (links.HOME, links.TABLES), FUNDS: (cvm_funds.SITE, ("service-addresses",)),
             HOME_ASSISTANT: ("https://alerts.home-assistant.io", ("service-addresses",)), MCP: (mcp_versions.SPEC, ()),
-            google_album.NAME: (google_album.SOURCE, ()), payment_codes.NAME: (payment_codes.SOURCE, (payment_codes.TABLE,)), FLYERS: (links.HOME, (flyer_sites.TABLE,))}
+            google_album.NAME: (google_album.SOURCE, ()), energy_rates.NAME: (energy_rates.SITE, ("service-addresses", energy_rates.HOURS)), payment_codes.NAME: (payment_codes.SOURCE, (payment_codes.TABLE,)), FLYERS: (links.HOME, (flyer_sites.TABLE,))}
 
 
 def neglected(folder, pages):
@@ -640,6 +641,7 @@ WEEKLY = {CHROME: run_number("browser", CHROME, lambda today: {"chrome": weekly_
           HOME_ASSISTANT: run_review(HOME_ASSISTANT, "https://alerts.home-assistant.io e https://github.com/home-assistant/core/security/advisories",
                                      lambda folder, _today: home_assistant_alerts.review(load(folder, "service-addresses")["data"]), "home_assistant_alerts"),
           MCP: run_review(MCP, mcp_versions.SPEC, lambda _folder, _today: mcp_versions.review(), "mcp_versions"),
+          energy_rates.NAME: run_review(energy_rates.NAME, energy_rates.SITE, lambda folder, today: energy_rates.review(load(folder, "service-addresses")["data"], load(folder, energy_rates.HOURS)["data"], today), "energy_rates"),
           google_album.NAME: run_google_album, payment_codes.NAME: run_payment_codes,
           FLYERS: run_review(FLYERS, links.HOME, lambda folder, today: flyer_sites.review(load(folder, flyer_sites.TABLE), today), "flyer_sites")}
 

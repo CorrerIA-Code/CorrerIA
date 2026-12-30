@@ -18,6 +18,8 @@
   "cvm_daily": "https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS",
   "cvm_registry": "https://dados.cvm.gov.br/dados/FI/CAD/DADOS",
   "cvm_fund_page": "https://www.gov.br/investidor/pt-br/ferramentas/consulta-a-fundos",
+  "aneel_rates": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
+  "aneel_flags": "https://dadosabertos.aneel.gov.br/dataset/bandeiras-tarifarias",
   "cloudflare_ips": "https://www.cloudflare.com",
   "telegram": "https://api.telegram.org",
   "telegram_chat": "https://t.me",

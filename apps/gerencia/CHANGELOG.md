@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.248.1
+
+- **Luz por horário**: quando a ANEEL troca o arquivo dos preços ou das bandeiras, o GerencIA acha o novo sozinho.
+- **Distribuidora que mudou de nome**: continua escolhida, com a mesma hora mais cara.
+
 ## 1.248.0
 
 - **Faturas por e-mail, sem o Home Assistant**: ao escrever o e-mail, o cartão mostra qual senha o provedor aceita e onde ela é criada. Se ele não deixa o GerencIA entrar com senha, como o Outlook, o cartão avisa antes.

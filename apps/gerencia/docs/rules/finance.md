@@ -38,7 +38,8 @@ Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo no
   | `calc.py`: `juntar_compra` | `cash-math.js`: `juntarCompra` |
 
 - **O limite da educação** no Imposto de renda sai só da tabela viva (`shared/tables/income-tax.json`), um por ano dos gastos; o ano que não está nela usa o do mais novo, e o cartão diz
-- **O que se confere todo ano**: as `HORAS` do `aneel.py` (a hora mais cara de cada distribuidora), no painel da ANEEL
+- **Os preços da luz** (`aneel.py`): a ficha de cada conjunto da ANEEL diz qual é o arquivo de hoje, e as colunas são achadas pelo sentido (`COLUMNS`). Nenhum código de arquivo aqui. A distribuidora que muda de nome é seguida pelo CNPJ
+- **A hora mais cara de cada distribuidora** vem da tabela viva `peak-hours.json`: uma pessoa confere no painel da ANEEL
 - **A chave Pix** de cada pessoa (`ajustes.pix`) só sai no QR Code: nunca vai para a IA nem para o CorrerIA
 - **A compra separada por categoria** são vários lançamentos com a mesma `compra`, e no banco ela é uma linha só: quem compara com o banco ou procura repetido passa antes pelo `calc.juntar_compra`; quem muda o dia, a conta ou o pago, depois pelo `calc.igualar_compra`
 - **O cofrinho** de cada criança não entra no Caixa nem no patrimônio; a mesada do CronologIA vem com o `ref` do período, e a mesma de novo não soma

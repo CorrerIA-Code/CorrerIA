@@ -136,6 +136,8 @@ def _hora_estado(c):
     h = c.get("hora") if isinstance(c.get("hora"), dict) else {}
     ligado = h.get("ligado") is True
     lista = ANEEL.ler().get("lista") or [] if ligado else []
+    if lista and h.get("de") and h["de"] not in lista:  # a que mudou de nome depois de a lista ser lida
+        lista = [*lista, h["de"]]
     table = tables.TABLES.table(tables.PEAK_HOURS)
     return {"ligado": ligado, "de": h.get("de") or "", "nome": peak_hours.name(h.get("de")), "ini": _peak_start(h), "lista": [{"id": x, "nome": peak_hours.name(x)} for x in lista],
             "da_lista": peak_hours.hours(h.get("de"))[1], "propria": _own_start(h), "lida": table["updated"], "fonte": table["source"], "mudou": new_tariff(c),
@@ -171,6 +173,16 @@ def _keep_start_date(h, since):
     h.setdefault("conferida", since)
 
 
+def _follow_new_name(h, code):
+    """A distribuidora mudou de nome nos dados da ANEEL: a escolha segue o nome novo, com a hora mais cara que já valia."""
+    if not code or code == h.get("de"):
+        return
+    start = _peak_start(h)
+    if start and (_own_start(h) or not peak_hours.hours(code)[1]):
+        h.update(ini=start, propria=True)
+    h["de"] = code
+
+
 def tariff_is_due():
     """Na rotina, uma vez por semana: a tarifa muda uma vez por ano, e o aviso não espera a conta do mês que vem."""
     h = _energia_ler().get("hora") or {}
@@ -178,9 +190,10 @@ def tariff_is_due():
 
 
 def check_tariff():
-    code, since = _energia_ler()["hora"]["de"], ""
+    code, since, name = _energia_ler()["hora"]["de"], "", ""
     try:
-        since = ANEEL.precos(code)["desde"]
+        found = ANEEL.precos(code)
+        since, name = found["desde"], found.get("sigla")
     except aneel.Erro as e:
         settings.log("Tarifa da distribuidora:", e)
     with _energia_trava:
@@ -189,6 +202,7 @@ def check_tariff():
             c["hora"]["tarifa_tentou"] = ANEEL.agora().isoformat(timespec="seconds")
             if since:
                 _keep_start_date(c["hora"], since)
+            _follow_new_name(c["hora"], name)
             _energia_gravar(c)
 
 
@@ -214,11 +228,11 @@ def energia_por_hora(agora=None):
     pedido = _hora_pedido(c, agora)
     if not pedido:
         return
-    h, conta, erro, since = c["hora"], None, "", ""
+    h, conta, erro, since, name = c["hora"], None, "", "", ""
     antes, _, depois = peak_hours.hours(h["de"])
     try:
         p = ANEEL.precos(h["de"])
-        since = p["desde"]
+        since, name = p["desde"], p.get("sigla")
         linhas = energia_horas(c["sensor"], agora)
         conta = aneel.comparar(linhas, float(c["preco"]), p, (ANEEL.bandeira() or {}).get("valor") or 0, (antes, pedido[3], depois), agora.date())
         erro = "" if conta else "O medidor não tem nenhum mês inteiro guardado por hora."
@@ -241,6 +255,7 @@ def energia_por_hora(agora=None):
             h.pop("conta", None)
         if since:
             _keep_start_date(h, since)
+        _follow_new_name(h, name)
         h.update(erro=erro, tentou=settings.agora_iso())
         _energia_gravar(atual)
 

@@ -1,8 +1,8 @@
 """A luz por horário compensa? Os últimos meses do medidor refeitos com os preços oficiais da distribuidora, na tarifa convencional (um
 preço só) e na branca (três preços, conforme a hora). E a bandeira do mês, sem IA.
 
-De onde vem: os dados abertos da ANEEL (dadosabertos.aneel.gov.br), sem chave; o pedido leva só o nome da distribuidora. As horas de cada
-uma não estão lá: vêm de uma tabela (peak_hours.py), e a pessoa pode mudar.
+De onde vem: os dados abertos da ANEEL, sem chave; o pedido leva só o nome da distribuidora. A ficha de cada conjunto diz qual é o arquivo de hoje, e as
+colunas são achadas pelo sentido do nome. As horas de cada uma não estão lá: vêm de uma tabela (peak_hours.py), e a pessoa pode mudar.
 
 A conta: o preço oficial vem sem os impostos. O preço do kWh que a casa paga dividido pelo oficial diz quanto somar, e a mesma proporção
 vale para os três da branca. Sábado, domingo e feriado nacional são sempre o mais barato. O A mais (%) da Conta de luz fica fora: a
@@ -10,23 +10,32 @@ iluminação pública não muda com a hora."""
 import http.client
 import json
 import os
+import re
 import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
 
+from data import tables
 from services import calc, peak_hours
 
-API = os.environ.get("GERENCIA_ANEEL", "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search")
-TARIFAS = "fcf2906c-7c32-4b9b-a637-054e7a5234f4"
-BANDEIRAS = "0591b8f6-fe54-437b-b72b-1aa2efd46e42"
+TEST_SITE = os.environ.get("GERENCIA_ANEEL")  # só para testes
+RATES, FLAGS = "aneel_rates", "aneel_flags"  # os conjuntos, na service-addresses.json: …/dataset/<conjunto>
+# {o que se lê: como a coluna se chama, em minúsculas, sem acento nem espaço}. O robot/energy_rates.py confere toda semana com os mesmos nomes
+COLUMNS = {
+    RATES: {"company": r"(sig|nom|dsc)?(agente|distribuidora)", "cnpj": r".*cnpj.*", "start": r".*inicio.*vigencia.*", "end": r".*fim.*vigencia.*", "base": r".*base.*tarif.*", "subgroup": r".*subgrupo.*",
+            "plan": r".*modalidade.*", "kind": r"(dsc|nom)?classe.*", "subkind": r".*subclasse.*", "detail": r".*detalhe.*", "period": r".*posto.*", "wires": r".*tusd.*", "energy": r"(vlr|valor)te"},
+    FLAGS: {"month": r".*competencia.*", "flag": r"(nom|dsc|sig).*bandeira.*", "extra": r"(vlr|valor).*adicional.*bandeira.*"}}
 # a casa comum (sem a tarifa social) em baixa tensão, no preço que vai para a conta
-CASA = {"DscSubGrupo": "B1", "DscClasse": "Residencial", "DscSubClasse": "Residencial", "DscBaseTarifaria": "Tarifa de Aplicação", "DscDetalhe": "Não se aplica"}
-POSTOS = {"Ponta": "cara", "Intermediário": "meio", "Fora ponta": "barata"}
+LOW_VOLTAGE, BY_HOUR, ONE_PRICE = "B1", "Branca", "convencional"
+HOME = {"kind": "residencial", "subkind": "residencial", "base": "tarifa de aplicacao", "detail": "nao se aplica"}
+PERIODS = {"ponta": "cara", "intermediario": "meio", "fora ponta": "barata"}
 PONTA_MIN = 180  # a hora mais cara dura sempre 3 horas seguidas
 MESES = 3
 QUASE = 0.02  # até 2% de diferença, dá quase na mesma
 LISTA_DIAS, PRECO_HORAS, TENTAR_HORAS = 7, 24, 3
+COMPANY_ROWS = 400  # os preços de uma distribuidora, de todas as casas em baixa tensão, nos últimos anos
 
 
 class Erro(Exception):
@@ -37,6 +46,14 @@ class SemPreco(Erro):
     pass
 
 
+class Refused(Erro):
+    """A ANEEL respondeu que não: o arquivo ou a coluna de antes não existe mais."""
+
+
+def _plain(v):
+    return " ".join(calc._sem_acento(str(v or "")).lower().split())
+
+
 def _num(v):
     """«1.049,04» e «,00» em número; None no que não é."""
     try:
@@ -45,40 +62,54 @@ def _num(v):
         return None
 
 
-def pedir(recurso, **k):
-    """As linhas de uma pergunta aos dados abertos."""
-    q = urllib.parse.urlencode({"resource_id": recurso, **{x: json.dumps(v) if isinstance(v, dict) else v for x, v in k.items()}})
-    req = urllib.request.Request(f"{API}?{q}", headers={"Accept": "application/json", "User-Agent": "GerencIA (Home Assistant)"})
+def pedir(dataset, action, **k):
+    """O result de uma pergunta aos dados abertos (package_show ou datastore_search)."""
+    base = TEST_SITE or tables.address(dataset).rpartition("/dataset/")[0]
+    q = urllib.parse.urlencode({x: json.dumps(v) if isinstance(v, dict) else v for x, v in k.items()})
+    req = urllib.request.Request(f"{base}/api/3/action/{action}?{q}", headers={"Accept": "application/json", "User-Agent": "GerencIA (Home Assistant)"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
-            return [x for x in json.loads(r.read(2_000_000))["result"]["records"] if isinstance(x, dict)]
+            result = json.loads(r.read(2_000_000))["result"]
+        if not isinstance(result, dict):
+            raise ValueError("a resposta veio de outro jeito")
+        return result
+    except urllib.error.HTTPError as e:
+        raise (Refused if 400 <= e.code < 500 and e.code != 429 else Erro)(f"A ANEEL respondeu {e.code}") from e
     except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException) as e:
         raise Erro(f"A ANEEL não respondeu: {e}") from e
 
 
+def find_columns(names, wanted):
+    """{o que se lê: o nome da coluna}, pelo sentido; None quando falta uma."""
+    plain = {name: re.sub(r"[^a-z0-9]", "", _plain(name)) for name in names}
+    found = {key: next((name for name, text in plain.items() if re.fullmatch(pattern, text)), None) for key, pattern in wanted.items()}
+    return None if None in found.values() else found
+
+
 def siglas(linhas, hoje):
     """As distribuidoras com a tarifa branca valendo hoje, pelo nome."""
-    vale = {str(x.get("SigAgente") or "") for x in linhas if str(x.get("DatFimVigencia") or "") >= hoje.isoformat()} - {"", "Não Informado"}
+    vale = {str(x.get("company") or "") for x in linhas if str(x.get("end") or "") >= hoje.isoformat() and _plain(x.get("company")) not in ("", "nao informado")}
     return sorted(vale, key=lambda s: calc._sem_acento(peak_hours.name(s)).lower())
 
 
 def precos(linhas, hoje):
-    """{comum, cara, meio, barata, desde}: os preços de hoje, em reais por kWh, sem os impostos. None se falta algum."""
-    out, desde = {}, ""
-    valem = [x for x in linhas if str(x.get("DatInicioVigencia") or "9") <= hoje.isoformat() <= str(x.get("DatFimVigencia") or "")]
-    for x in sorted(valem, key=lambda x: str(x["DatInicioVigencia"])):  # duas valendo no mesmo dia: a mais nova
-        qual = "comum" if x.get("DscModalidadeTarifaria") == "Convencional" else POSTOS.get(x.get("NomPostoTarifario")) if x.get("DscModalidadeTarifaria") == "Branca" else None
-        fio, energia = _num(x.get("VlrTUSD")), _num(x.get("VlrTE"))
+    """{comum, cara, meio, barata, desde, cnpj, sigla}: os preços de hoje, em reais por kWh, sem os impostos. None se falta algum."""
+    out, last = {}, {}
+    valem = [x for x in linhas if str(x.get("start") or "9") <= hoje.isoformat() <= str(x.get("end") or "") and all(_plain(x.get(k)) == v for k, v in HOME.items())]
+    for x in sorted(valem, key=lambda x: str(x["start"])):  # duas valendo no mesmo dia: a mais nova
+        plan = _plain(x.get("plan"))
+        qual = "comum" if plan == ONE_PRICE else PERIODS.get(_plain(x.get("period"))) if plan == BY_HOUR.lower() else None
+        fio, energia = _num(x.get("wires")), _num(x.get("energy"))
         if qual and fio is not None and energia is not None and fio + energia > 0:
-            out[qual], desde = round((fio + energia) / 1000, 6), str(x["DatInicioVigencia"])[:10]
-    return {**out, "desde": desde} if len(out) == 4 else None
+            out[qual], last = round((fio + energia) / 1000, 6), x
+    return {**out, "desde": str(last["start"])[:10], "cnpj": str(last.get("cnpj") or ""), "sigla": str(last.get("company") or "")} if len(out) == 4 else None
 
 
 def bandeira(linhas, hoje):
     """{mes, nome, valor}: a deste mês, com os reais a mais por kWh; None se a ANEEL ainda não a pôs nos dados."""
-    x = next((x for x in linhas if str(x.get("DatCompetencia") or "")[:7] == hoje.isoformat()[:7]), None)
-    v = _num(x.get("VlrAdicionalBandeira")) if x else None
-    cor = str(x.get("NomBandeiraAcionada") or "")[:20].lower().replace(" p1", ", patamar 1").replace(" p2", ", patamar 2") if x else ""
+    x = next((x for x in linhas if str(x.get("month") or "")[:7] == hoje.isoformat()[:7]), None)
+    v = _num(x.get("extra")) if x else None
+    cor = str(x.get("flag") or "")[:20].lower().replace(" p1", ", patamar 1").replace(" p2", ", patamar 2") if x else ""
     return {"mes": hoje.isoformat()[:7], "nome": cor, "valor": round(v / 1000, 6)} if v is not None else None
 
 
@@ -208,15 +239,62 @@ class Aneel:
         self._guardar(**{chave: v, chave + "_em": self.agora().isoformat(timespec="seconds"), **vem_com})
         return v
 
+    def _find_file(self, dataset):
+        """{"id", "colunas"}: o arquivo de hoje do conjunto, pela ficha dele. É o que tem todas as colunas que se lê; de dois assim, o que mudou por último."""
+        def changed(r):
+            return str(r.get("last_modified") or "")
+        card = self.pedir(dataset, "package_show", id=tables.address(dataset).rpartition("/")[2])
+        files = [r for r in card.get("resources") or [] if isinstance(r, dict) and r.get("id") and r.get("datastore_active") is True]
+        for r in sorted(files, key=changed, reverse=True):
+            names = [str(f.get("id")) for f in self.pedir(dataset, "datastore_search", resource_id=r["id"], limit=0).get("fields") or [] if isinstance(f, dict)]
+            columns = find_columns(names, COLUMNS[dataset])
+            if columns:
+                return {"id": str(r["id"]), "colunas": columns}
+        raise Erro("os dados abertos não têm mais as colunas de sempre")
+
+    def _file(self, dataset, again=False):
+        """O arquivo guardado, por uma semana; again: a ANEEL não o conhece mais."""
+        d = self.ler()
+        files = d["arquivos"] if isinstance(d.get("arquivos"), dict) else {}
+        old = files.get(dataset) if isinstance(files.get(dataset), dict) else None
+        serves = bool(old and isinstance(old.get("colunas"), dict) and set(old["colunas"]) == set(COLUMNS[dataset]))
+        if serves and not again and not self._velho(old.get("em"), LISTA_DIAS * 24):
+            return old
+        try:
+            new = {**self._find_file(dataset), "em": self.agora().isoformat(timespec="seconds")}
+        except Erro as e:
+            if not serves or again:
+                raise
+            self.log("Dados abertos da ANEEL:", e)
+            return old
+        self._guardar(arquivos={**files, dataset: new})
+        return new
+
+    def _rows(self, dataset, where=None, fields=(), sort="", **k):
+        """As linhas da pergunta, com os nomes de dentro (os do COLUMNS)."""
+        def ask(file):
+            names = file["colunas"]
+            more = {"filters": {names[x]: v for x, v in where.items()}} if where else {}
+            more |= {"fields": ",".join(names[x] for x in fields), "distinct": "true"} if fields else {}
+            found = self.pedir(dataset, "datastore_search", resource_id=file["id"], sort=f"{names[sort]} desc", **more, **k).get("records")
+            return [{x: r.get(name) for x, name in names.items()} for r in found or [] if isinstance(r, dict)]
+        try:
+            return ask(self._file(dataset))
+        except Refused:
+            return ask(self._file(dataset, again=True))
+
     def lista(self):
         hoje = self.agora().date()
-        return self._novo("lista", LISTA_DIAS * 24, lambda: siglas(self.pedir(
-            TARIFAS, filters={**CASA, "DscModalidadeTarifaria": "Branca", "NomPostoTarifario": "Ponta"}, fields="SigAgente,DatFimVigencia", distinct="true",
-            sort="DatFimVigencia desc", limit=300), hoje))
+        return self._novo("lista", LISTA_DIAS * 24, lambda: siglas(self._rows(RATES, {"subgroup": LOW_VOLTAGE, "plan": BY_HOUR}, ("company", "end"), "end", limit=300), hoje))
 
     def precos(self, sigla):
-        hoje = self.agora().date()
-        return self._novo("precos", PRECO_HORAS, lambda: precos(self.pedir(TARIFAS, filters={**CASA, "SigAgente": sigla}, sort="DatInicioVigencia desc", limit=40), hoje), de=sigla)
+        """Os preços de hoje. A distribuidora que mudou de nome é achada pelo CNPJ da última vez, e a sigla da resposta é a nova."""
+        hoje, before = self.agora().date(), self.ler()
+        cnpj = (before.get("precos") or {}).get("cnpj") if before.get("de") == sigla else None
+
+        def ask(**who):
+            return precos(self._rows(RATES, {"subgroup": LOW_VOLTAGE, **who}, sort="start", limit=COMPANY_ROWS), hoje)
+        return self._novo("precos", PRECO_HORAS, lambda: ask(company=sigla) or (ask(cnpj=cnpj) if cnpj else None), de=sigla)
 
     def bandeira(self, buscar=True):
         """A deste mês, ou None. A ANEEL publica no fim do mês de antes ou nos primeiros dias: até lá, tenta de novo a cada 3 horas."""
@@ -227,7 +305,7 @@ class Aneel:
         if buscar and self._velho(d.get("bandeira_em"), TENTAR_HORAS):
             b = None
             try:
-                b = bandeira(self.pedir(BANDEIRAS, sort="DatCompetencia desc", limit=3), self.agora().date())
+                b = bandeira(self._rows(FLAGS, sort="month", limit=3), self.agora().date())
             except Erro as e:
                 self.log("Bandeira da luz:", e)
             self._guardar(bandeira=b, bandeira_em=self.agora().isoformat(timespec="seconds"))

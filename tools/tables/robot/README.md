@@ -55,6 +55,10 @@ das telas, e abre uma issue por versão nova, com o endereço do que mudou. Rasc
 **A cota dos fundos** também não é tabela: o GerencIA acha os arquivos na lista das pastas da CVM e as colunas no cabeçalho. Na quarta, o robô confere as duas pastas e os nomes das colunas, com
 10 segundos entre um pedido e outro, como o `robots.txt` dela pede. A `/api/` dela não aceita robô: não use.
 
+**Os preços da luz** também não são tabela: o GerencIA acha o arquivo na ficha de cada conjunto da ANEEL e as colunas pelo sentido do nome. Na quarta, o `robot/energy_rates.py` confere as
+colunas, os quatro preços de uma distribuidora e a bandeira do mês, e abre uma issue por distribuidora que a `peak-hours.json` não conhece. A `/api/` da ANEEL não aceita robô: ele lê a página
+do conjunto e um pedaço do arquivo, com 10 segundos entre um pedido e outro.
+
 **Os sinais de que um site barrou** (`robot-walls.json`): só a Cloudflare escreve os dela numa página, que o robô vigia. Os dos outros uma pessoa confere uma vez por ano. Uma palavra nova
 entra só se nenhuma página comum a tem.
 

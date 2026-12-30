@@ -647,7 +647,8 @@ Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora
 - Para mudar de tarifa, peça à distribuidora, que tem até 30 dias. Dá para voltar. Quem tem a tarifa social não pode ter a branca.
 - A hora de cada distribuidora vem da tabela **Hora mais cara da luz**, que o GerencIA busca todo dia. O cartão diz o dia em que a lista foi lida, e **Mais › Configurações › Dados › Tabelas** tem a fonte e o **Atualizar agora**.
 - A hora pode mudar junto com a tarifa. Quando a da sua distribuidora muda, um aviso no **Agora** leva ao cartão. Confira na conta de luz e toque em **Já conferi**, ou escolha a hora nova.
-- O GerencIA pergunta à ANEEL só o nome da distribuidora.
+- Se a sua distribuidora muda de nome, ela continua escolhida, com a mesma hora mais cara. Uma distribuidora nova entra na lista com o nome que a ANEEL usa.
+- O GerencIA pergunta à ANEEL só o nome ou o CNPJ da distribuidora.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/hourglass.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Salário por hora
 

@@ -14,7 +14,7 @@ import urllib.request
 
 HOSTS = {"www.gov.br", "versionhistory.googleapis.com", "api.bcb.gov.br", "brasilindicadores.com.br", "platform.claude.com", "ai.google.dev", "aistudio.google.com", "developers.openai.com", "models.dev",
          "developers.google.com", "core.telegram.org", "learn.microsoft.com", "cloud.google.com", "davidmegginson.github.io", "brasilapi.com.br", "www2.camara.leg.br", "nfce.encat.org", "openrouter.ai", "docs.tomtom.com", "www.omdbapi.com", "www.wikidata.org", "olinda.bcb.gov.br", "rdap.registro.br",
-         "www.tesourotransparente.gov.br", "dados.cvm.gov.br", "developer.android.com", "developer.apple.com", "www.nfe.fazenda.gov.br", "developers.cloudflare.com", "www.cloudflare.com", "raw.githubusercontent.com",
+         "www.tesourotransparente.gov.br", "dados.cvm.gov.br", "dadosabertos.aneel.gov.br", "developer.android.com", "developer.apple.com", "www.nfe.fazenda.gov.br", "developers.cloudflare.com", "www.cloudflare.com", "raw.githubusercontent.com",
          "apiprevmet3.inmet.gov.br", "servicodados.ibge.gov.br", "www.cheapshark.com", "store-site-backend-static-ipv4.ak.epicgames.com", "www.gamerpower.com", "api.steampowered.com",
          "fipe.parallelum.com.br", "viacep.com.br", "science.nasa.gov", "api.open-meteo.com", "data.iana.org", "brapi.dev", "docs.pluggy.ai",
          "docs.tavily.com", "serpapi.com", "claude.com", "alerts.home-assistant.io", "api.github.com", "modelcontextprotocol.io",

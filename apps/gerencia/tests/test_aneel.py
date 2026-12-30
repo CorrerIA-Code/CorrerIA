@@ -23,14 +23,22 @@ HOJE = AGORA.date()
 TABLE = tables.TABLES.table(tables.PEAK_HOURS)
 
 
-def linha(modalidade, posto, fio, energia, ini="2026-08-22", fim="2027-08-21", quem="CELESC"):
-    return {"SigAgente": quem, "DatInicioVigencia": ini, "DatFimVigencia": fim, "DscModalidadeTarifaria": modalidade, "NomPostoTarifario": posto, "VlrTUSD": fio, "VlrTE": energia}
+def linha(modalidade, posto, fio, energia, ini="2026-08-22", fim="2027-08-21", quem="CELESC", **mais):
+    return {"SigAgente": quem, "NumCNPJDistribuidora": "11222333000181", "DscSubGrupo": "B1", "DscClasse": "Residencial", "DscSubClasse": "Residencial", "DscBaseTarifaria": "Tarifa de Aplicação",
+            "DscDetalhe": "Não se aplica", "DatInicioVigencia": ini, "DatFimVigencia": fim, "DscModalidadeTarifaria": modalidade, "NomPostoTarifario": posto, "VlrTUSD": fio, "VlrTE": energia, **mais}
+
+
+def lidas(dataset, linhas):
+    """As linhas como o módulo as recebe, com os nomes de dentro."""
+    nomes = A.find_columns(NOMES[dataset], A.COLUMNS[dataset])
+    return [{x: y.get(nome) for x, nome in nomes.items()} for y in linhas]
 
 
 PRECOS = [linha("Convencional", "Não se aplica", "400,00", "350,00"), linha("Convencional pré-pagamento", "Não se aplica", "1,00", "1,00"),
           linha("Branca", "Ponta", "1.000,00", "500,00"), linha("Branca", "Intermediário", "600,00", "300,00"), linha("Branca", "Fora ponta", "300,00", "300,00"),
-          linha("Branca", "Ponta", "1,00", "1,00", "2025-08-22", "2026-08-21"), linha("Branca", "Outro", "9,00", "9,00")]
-P = {"comum": 0.75, "cara": 1.5, "meio": 0.9, "barata": 0.6, "desde": "2026-08-22"}
+          linha("Branca", "Ponta", "1,00", "1,00", "2025-08-22", "2026-08-21"), linha("Branca", "Outro", "9,00", "9,00"),
+          linha("Convencional", "Não se aplica", "7,00", "7,00", DscSubClasse="Baixa Renda"), linha("Convencional", "Não se aplica", "8,00", "8,00", DscBaseTarifaria="Base Econômica")]
+P = {"comum": 0.75, "cara": 1.5, "meio": 0.9, "barata": 0.6, "desde": "2026-08-22", "cnpj": "11222333000181", "sigla": "CELESC"}
 BAND = [{"DatCompetencia": "2026-11-01", "NomBandeiraAcionada": "Vermelha P1", "VlrAdicionalBandeira": "44,63"}, {"DatCompetencia": "2026-10-01"}]
 
 
@@ -45,33 +53,48 @@ def consumo(por_hora, meses=("2026-08", "2026-09", "2026-10"), dias=31):
     return out
 
 
+NOMES = {A.RATES: ["_id", "DatGeracaoConjuntoDados", "SigAgenteAcessante", *PRECOS[0]], A.FLAGS: ["_id", "DatCompetencia", "NomBandeiraAcionada", "VlrAdicionalBandeira"]}
+OUTRAS = ["DatVigencia", "NomBandeiraAcionada", "VlrAdicionalBandeiraRSMWh"]  # a lista dos adicionais, no mesmo conjunto
+
+
 class Falsa:
-    """A ANEEL de mentira: conta os pedidos e pode ficar fora do ar."""
+    """A ANEEL de mentira: a ficha de cada conjunto e as linhas do arquivo de hoje. Conta os pedidos e pode ficar fora do ar."""
 
     def __init__(self):
-        self.fora, self.pedidos, self.precos, self.bandeiras = False, [], PRECOS, BAND
+        self.fora, self.pedidos, self.fichas, self.precos, self.bandeiras = False, [], 0, PRECOS, BAND
+        self.arquivos = {A.RATES: {"tarifas": NOMES[A.RATES]}, A.FLAGS: {"adicional": OUTRAS, "acionamento": NOMES[A.FLAGS]}}
 
-    def __call__(self, recurso, **k):
-        self.pedidos.append((recurso, k))
+    def __call__(self, dataset, action, **k):
         if self.fora:
+            self.pedidos.append(k)
             raise A.Erro("fora do ar")
-        if recurso == A.BANDEIRAS:
-            return self.bandeiras
-        return self.precos if "SigAgente" in k["filters"] else [{"SigAgente": x, "DatFimVigencia": "2027-08-21"} for x in ("LIGHT SESA", "CELESC", "Não Informado", "EDP SP")] + [
-            {"SigAgente": "ANTIGA", "DatFimVigencia": "2026-01-01"}]
+        if action == "package_show":
+            self.fichas += 1
+            pdf = {"id": "manual", "format": "PDF", "datastore_active": False}
+            return {"resources": [pdf, *({"id": x, "format": "CSV", "datastore_active": True, "last_modified": "2026-11-16"} for x in self.arquivos[dataset])]}
+        if k["resource_id"] not in self.arquivos[dataset]:
+            raise A.Refused("a ANEEL respondeu 404")
+        if k["limit"] == 0:
+            return {"fields": [{"id": x, "type": "text"} for x in self.arquivos[dataset][k["resource_id"]]], "records": []}
+        self.pedidos.append(k)
+        if dataset == A.FLAGS:
+            return {"records": self.bandeiras}
+        if "DscModalidadeTarifaria" in k["filters"]:
+            return {"records": [{"SigAgente": x, "DatFimVigencia": "2027-08-21"} for x in ("LIGHT SESA", "CELESC", "Não Informado", "EDP SP")] + [{"SigAgente": "ANTIGA", "DatFimVigencia": "2026-01-01"}]}
+        return {"records": [{**x, "SigAgente": k["filters"].get("SigAgente", x["SigAgente"])} for x in self.precos]}
 
 
 class Conta(unittest.TestCase):
     def test_os_precos_de_hoje(self):
-        self.assertEqual(A.precos(PRECOS, HOJE), P)
-        self.assertIsNone(A.precos(PRECOS[:3], HOJE), "falta um dos três")
-        self.assertIsNone(A.precos(PRECOS, date(2028, 1, 1)), "nenhum vale nesse dia")
+        self.assertEqual(A.precos(lidas(A.RATES, PRECOS), HOJE), P)
+        self.assertIsNone(A.precos(lidas(A.RATES, PRECOS[:3]), HOJE), "falta um dos três")
+        self.assertIsNone(A.precos(lidas(A.RATES, PRECOS), date(2028, 1, 1)), "nenhum vale nesse dia")
         self.assertEqual((A._num("1.049,04"), A._num(",00"), A._num("x")), (1049.04, 0.0, None))
 
     def test_a_bandeira_do_mes(self):
-        self.assertEqual(A.bandeira(BAND, HOJE), {"mes": "2026-11", "nome": "vermelha, patamar 1", "valor": 0.04463})
-        self.assertIsNone(A.bandeira(BAND, date(2026, 12, 1)), "a de dezembro ainda não saiu")
-        self.assertIsNone(A.bandeira(BAND, date(2026, 10, 1)), "sem o valor")
+        self.assertEqual(A.bandeira(lidas(A.FLAGS, BAND), HOJE), {"mes": "2026-11", "nome": "vermelha, patamar 1", "valor": 0.04463})
+        self.assertIsNone(A.bandeira(lidas(A.FLAGS, BAND), date(2026, 12, 1)), "a de dezembro ainda não saiu")
+        self.assertIsNone(A.bandeira(lidas(A.FLAGS, BAND), date(2026, 10, 1)), "sem o valor")
 
     def test_em_qual_preco_cai_cada_hora(self):
         q = lambda h, d=16, **k: A.partes(datetime(2026, 11, d, h), k.get("ini", 1080), k.get("antes", 60), k.get("depois", 60))  # noqa: E731
@@ -142,16 +165,62 @@ class Guardado(unittest.TestCase):
         self.a.precos("CELESC")
         self.assertEqual(len(self.falsa.pedidos), 2)
         self.a.precos("LIGHT SESA")
-        self.assertEqual(self.falsa.pedidos[-1][1]["filters"]["SigAgente"], "LIGHT SESA", "outra distribuidora: busca de novo")
+        self.assertEqual(self.falsa.pedidos[-1]["filters"]["SigAgente"], "LIGHT SESA", "outra distribuidora: busca de novo")
         # sem resposta, um dia depois, vale o de antes; de outra distribuidora, não
         self.quando[0], self.falsa.fora = AGORA + timedelta(days=2), True
-        self.assertEqual(self.a.precos("LIGHT SESA"), P)
+        self.assertEqual(self.a.precos("LIGHT SESA"), {**P, "sigla": "LIGHT SESA"})
         self.assertTrue(self.reg)
         with self.assertRaises(A.Erro):
             self.a.precos("CELESC")
         self.falsa.fora, self.falsa.precos = False, PRECOS[:2]
         with self.assertRaises(A.SemPreco):
             self.a.precos("CELESC")
+
+    def test_o_arquivo_de_hoje_vem_da_ficha_e_fica_uma_semana(self):
+        self.a.precos("CELESC")
+        self.a.lista()
+        self.assertEqual((self.falsa.fichas, self.a.ler()["arquivos"][A.RATES]["id"]), (1, "tarifas"))
+        self.a.bandeira()
+        self.assertEqual(self.a.ler()["arquivos"][A.FLAGS]["id"], "acionamento", "do conjunto das bandeiras, o que diz a de cada mês")
+        # a ANEEL pôs outro no lugar: a pergunta volta à ficha na hora, sem esperar a semana
+        self.falsa.arquivos[A.RATES] = {"novo": NOMES[A.RATES]}
+        self.assertEqual(self.a.precos("LIGHT SESA")["comum"], 0.75)
+        self.assertEqual(self.a.ler()["arquivos"][A.RATES]["id"], "novo")
+        # uma semana depois, sem resposta da ficha, vale o de antes
+        self.quando[0] += timedelta(days=8)
+        fichas, ask = self.falsa.fichas, self.falsa
+
+        def without_card(dataset, action, **k):
+            if action == "package_show":
+                raise A.Erro("fora do ar")
+            return ask(dataset, action, **k)
+        self.a.pedir = without_card
+        self.assertEqual((self.a.precos("CELESC")["comum"], self.falsa.fichas), (0.75, fichas))
+
+    def test_a_coluna_com_outro_nome_serve_e_a_que_falta_nao(self):
+        names = {"SigAgente": "NomDistribuidora", "DscModalidadeTarifaria": "Modalidade Tarifária", "VlrTE": "Valor TE", "DatFimVigencia": "DatFimDaVigência"}
+        self.falsa.arquivos[A.RATES] = {"tarifas": [names.get(x, x) for x in NOMES[A.RATES]]}
+        self.falsa.precos = [{names.get(x, x): v for x, v in row.items()} for row in PRECOS]
+        columns = self.a._file(A.RATES)["colunas"]
+        self.assertEqual([columns[x] for x in ("company", "plan", "energy", "end")], ["NomDistribuidora", "Modalidade Tarifária", "Valor TE", "DatFimDaVigência"])
+        self.falsa.arquivos[A.RATES] = {"tarifas": [x for x in NOMES[A.RATES] if x != "VlrTUSD"]}
+        with self.assertRaisesRegex(A.Erro, "não têm mais as colunas"):
+            self.a._file(A.RATES, again=True)
+
+    def test_a_distribuidora_que_mudou_de_nome_e_achada_pelo_cnpj(self):
+        self.a.precos("CELESC")
+        self.quando[0] += timedelta(days=2)
+        ask = self.falsa
+
+        def renamed(dataset, action, **k):
+            if "SigAgente" in k.get("filters", {}):
+                return {"records": []}
+            return ask(dataset, action, **k)
+        self.falsa.precos = [{**row, "SigAgente": "CELESC NOVA"} for row in PRECOS]
+        self.a.pedir = renamed
+        self.assertEqual(self.a.precos("CELESC"), {**P, "sigla": "CELESC NOVA"})
+        with self.assertRaises(A.SemPreco):
+            self.a.precos("LIGHT SESA")
 
     def test_a_bandeira_so_tenta_a_cada_tres_horas(self):
         self.assertIsNone(self.a.bandeira(buscar=False))
@@ -189,13 +258,18 @@ class Guardado(unittest.TestCase):
             def read(self, n):
                 return self.t
         with mock.patch.object(A.urllib.request, "urlopen", return_value=R(json.dumps({"result": {"records": [{"a": 1}, 2]}}).encode())) as u:
-            self.assertEqual(A.pedir("rid", filters={"SigAgente": "CELESC"}, limit=3), [{"a": 1}])
-        self.assertIn("resource_id=rid&filters=%7B%22SigAgente%22", u.call_args[0][0].full_url)
+            self.assertEqual(A.pedir(A.RATES, "datastore_search", resource_id="rid", filters={"SigAgente": "CELESC"}, limit=3), {"records": [{"a": 1}, 2]})
+        self.assertIn("/api/3/action/datastore_search?resource_id=rid&filters=%7B%22SigAgente%22", u.call_args[0][0].full_url)
         for ruim in (b"<html>", b'{"result": null}'):
             with mock.patch.object(A.urllib.request, "urlopen", return_value=R(ruim)), self.assertRaises(A.Erro):
-                A.pedir("rid")
-        with mock.patch.object(A.urllib.request, "urlopen", side_effect=OSError("sem rede")), self.assertRaises(A.Erro):
-            A.pedir("rid")
+                A.pedir(A.RATES, "package_show")
+        for error, kind in ((OSError("sem rede"), A.Erro), (A.urllib.error.HTTPError("u", 404, "", {}, None), A.Refused), (A.urllib.error.HTTPError("u", 500, "", {}, None), A.Erro)):
+            with mock.patch.object(A.urllib.request, "urlopen", side_effect=error), self.assertRaises(A.Erro) as e:
+                A.pedir(A.RATES, "package_show")
+            self.assertIs(type(e.exception), kind)
+        with mock.patch.object(A, "TEST_SITE", None), mock.patch.object(A.urllib.request, "urlopen", return_value=R(b'{"result": {}}')) as u:
+            A.pedir(A.FLAGS, "package_show", id="bandeiras-tarifarias")
+        self.assertEqual(u.call_args[0][0].full_url, "https://dadosabertos.aneel.gov.br/api/3/action/package_show?id=bandeiras-tarifarias")
 
 
 class Servidor(unittest.TestCase):
@@ -294,6 +368,16 @@ class Servidor(unittest.TestCase):
         self.quando[0] = (AGORA + timedelta(days=20)).astimezone()
         S.check_tariff()
         self.assertEqual((S.tariff_notice(), S.tariff_is_due()), (None, False), "sem a ANEEL, tenta de novo em 3 horas")
+
+    def test_a_escolha_segue_a_distribuidora_que_mudou_de_nome(self):
+        self.ligar()
+        S.energia_mudar({"hora_de": "CELESC"})
+        self.quando[0] = (AGORA + timedelta(days=8)).astimezone()
+        with mock.patch.object(S.ANEEL, "precos", return_value={**P, "sigla": "CELESC NOVA"}):
+            S.check_tariff()
+        h = S.energia_estado()["hora"]
+        self.assertEqual((h["de"], h["nome"], h["ini"], h["propria"]), ("CELESC NOVA", "CELESC NOVA", 1110, True), "a hora que já valia continua, e o nome novo aparece como veio")
+        self.assertIn("CELESC NOVA", [x["id"] for x in h["lista"]])
 
     def test_sem_a_aneel_nao_liga(self):
         self.falsa.fora = True

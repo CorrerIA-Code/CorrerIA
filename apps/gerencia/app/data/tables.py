@@ -1,5 +1,5 @@
 """As tabelas que mudam por fora (shared/live_tables.py): o imposto dos investimentos, o limite da educação no Imposto de renda, as frases dos avisos dos bancos, as datas dos feriados, a hora mais cara da luz,
-o prazo de reembolso do plano de saúde, o IOF da compra no exterior, a regra da poupança, os endereços das taxas do Tesouro Direto e das cotas da CVM, os bancos comuns, as assinaturas e os nomes sugeridos de milhas e de níveis de conta. O cartão Tabelas de Configurações › Dados mostra o dia das que estão em TITLES."""
+o prazo de reembolso do plano de saúde, o IOF da compra no exterior, a regra da poupança, os endereços das taxas do Tesouro Direto, das cotas da CVM e dos preços da luz, os bancos comuns, as assinaturas e os nomes sugeridos de milhas e de níveis de conta. O cartão Tabelas de Configurações › Dados mostra o dia das que estão em TITLES."""
 import os
 from datetime import date
 
@@ -11,7 +11,8 @@ from shared.live_tables import LiveTables, check_addresses
 
 TAX, INCOME_TAX, NOTICES, HOLIDAYS, PEAK_HOURS, HEALTH_PLAN, BANKS, SUBSCRIPTIONS = "investment-tax", "income-tax", "bank-notices", "holidays", "peak-hours", "health-plan", "banks", "subscriptions"
 ADDRESSES, DOMAINS = "service-addresses", {"treasury_today": "tesourodireto.com.br", "treasury_dataset": "tesourotransparente.gov.br",
-                                             "cvm_daily": "cvm.gov.br", "cvm_registry": "cvm.gov.br", "cvm_fund_page": "gov.br"}
+                                             "cvm_daily": "cvm.gov.br", "cvm_registry": "cvm.gov.br", "cvm_fund_page": "gov.br",
+                                             "aneel_rates": "aneel.gov.br", "aneel_flags": "aneel.gov.br"}
 TITLES = {TAX: "Imposto dos investimentos", INCOME_TAX: "Limite da educação no Imposto de renda", NOTICES: "Avisos dos bancos", HOLIDAYS: "Feriados nacionais", PEAK_HOURS: "Hora mais cara da luz",
           HEALTH_PLAN: "Reembolso do plano de saúde", card_iof.TABLE: "IOF da compra no exterior",
           savings_rule.TABLE: "Regra da poupança", BANKS: "Bancos mais comuns", SUBSCRIPTIONS: "Assinaturas", starting_rates.TABLE: "Índices de partida",
