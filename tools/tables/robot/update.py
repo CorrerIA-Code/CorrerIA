@@ -19,8 +19,9 @@ import airports
 import android_levels
 import app_codes
 import appliance_states
-import coding_programs
 import central_bank
+import civil_defense
+import coding_programs
 import cvm_funds
 import energy_rates
 import fetch
@@ -592,6 +593,7 @@ def sources(folder):
         google_album.NAME: (google_album.SOURCE, ()),
         energy_rates.NAME: (energy_rates.SITE, ("service-addresses", energy_rates.HOURS)),
         appliance_states.NAME: (open_sources.CORE, (appliance_states.TABLE,)),
+        civil_defense.NAME: (civil_defense.SITE, (civil_defense.TABLE,)),
         payment_codes.NAME: (payment_codes.SOURCE, (payment_codes.TABLE,)),
         ncm_codes.NAME: (ncm_codes.SOURCE, (ncm_codes.TABLE,)),
         FLYERS: (links.HOME, (flyer_sites.TABLE,)),
@@ -677,6 +679,7 @@ WEEKLY = {
     CODING: run_review(CODING, coding_programs.TOOLS, lambda _folder, _today: coding_programs.review(), "coding_programs"),
     energy_rates.NAME: run_review(energy_rates.NAME, energy_rates.SITE, lambda folder, today: energy_rates.review(load(folder, "service-addresses")["data"], load(folder, energy_rates.HOURS)["data"], today), "energy_rates"),
     google_album.NAME: run_google_album,
+    civil_defense.NAME: run_review(civil_defense.NAME, civil_defense.SITE, lambda folder, _today: civil_defense.review(load(folder, "service-addresses")["data"][civil_defense.ADDRESS], load(folder, civil_defense.TABLE)["data"]), "civil_defense"),
     payment_codes.NAME: run_payment_codes,
     ncm_codes.NAME: run_review(ncm_codes.NAME, ncm_codes.SOURCE, ncm_codes.review, "ncm_codes"),
     FLYERS: run_review(FLYERS, links.HOME, lambda folder, today: flyer_sites.review(load(folder, flyer_sites.TABLE), today), "flyer_sites"),

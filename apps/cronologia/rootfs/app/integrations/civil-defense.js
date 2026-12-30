@@ -1,37 +1,48 @@
 // Os alertas da Defesa Civil para a cidade da casa: a lista pública do IDAP, do governo federal. Ela passa de 15 MB, por causa do desenho das áreas:
-// é lida aos pedaços, um alerta por vez, e só fica o que vale para a casa. Puro: a tela importa o endereço do que fazer.
-import { semHtml } from "./inmet.js";
+// é lida aos pedaços, um alerta por vez, e só fica o que vale para a casa. O grau, o nome, o texto e o link saem do próprio alerta, no formato CAP 1.2.
+import bundled from "../tables/disaster-names.json" with { type: "json" };
+import { UnknownFormat, semHtml } from "./inmet.js";
 
+export const ADDRESS = "civil_defense_alerts"; // na service-addresses.json
+export const DOMAIN = "mdr.gov.br";
 const MAX_LIST = 150 * 1024 * 1024;
 const MAX_ALERT = 40 * 1024 * 1024;
 const END = "</entry>";
+// as gravidades do CAP; a que não está aqui (Unknown, ou uma nova) aparece como alta: melhor avisar do que calar
 const SEVERITY = { Minor: 1, Moderate: 1, Severe: 2, Extreme: 3 };
-export const ADVICE_URL = "https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/saiba-como-agir";
+const FIELDS = ["identifier", "event", "severity", "expires"];
 
-/** A Defesa Civil usa o nome técnico do desastre («CORRIDAS DE MASSA - SOLO/LAMA»); aqui, o de todo dia. */
-const EVENT_NAMES = [
-  [/granizo/i, "Granizo"],
-  [/tornado/i, "Tornado"],
-  [/vendaval/i, "Vendaval"],
-  [/chuvas? intensas?/i, "Chuva forte"],
-  [/raios/i, "Tempestade de raios"],
-  [/inunda/i, "Inundação"],
-  [/enxurrada/i, "Enxurrada"],
-  [/alagamento/i, "Alagamento"],
-  [/deslizamento|corridas? de massa|quedas?, tombamentos?/i, "Deslizamento de terra"],
-  [/barrage/i, "Risco em barragem"],
-  [/onda de calor/i, "Onda de calor"],
-  [/onda de frio|friagem|geada/i, "Onda de frio"],
-  [/inc[eê]ndio/i, "Incêndio florestal"],
-  [/umidade/i, "Ar muito seco"],
-  [/ressaca|mar[eé]s? de tempestade/i, "Ressaca do mar"],
-];
+const plain = (text) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 
+/** Confere a tabela dos nomes ({nomes: [[trecho, nome]]}); lança no primeiro erro. */
+export function checkNames(data) {
+  const rows = data && data.nomes;
+  if (!Array.isArray(rows) || !rows.length || rows.length > 200) throw new Error("os nomes dos desastres");
+  for (const row of rows) if (!Array.isArray(row) || row.length !== 2 || !row.every((x) => typeof x === "string" && x.length > 2 && x.length <= 60) || row[0] !== plain(row[0])) throw new Error(`os nomes dos desastres: ${row}`);
+}
+let names = [];
+export function useNames(data) {
+  names = data.nomes;
+}
+useNames(bundled.data);
+
+/** A Defesa Civil usa o nome técnico do desastre («CORRIDAS DE MASSA - SOLO/LAMA»); aqui, o de todo dia. Sem ele na tabela, o que veio. */
 export function eventName(raw) {
-  const known = EVENT_NAMES.find(([pattern]) => pattern.test(raw));
+  const text = plain(raw);
+  const known = names.find(([piece]) => text.includes(piece));
   if (known) return known[1];
   const last = raw.split(" - ").at(-1).trim().toLowerCase();
   return (last.charAt(0).toUpperCase() + last.slice(1)).slice(0, 60);
+}
+
+/** O link do alerta, só num site do governo. */
+function officialLink(address) {
+  const url = URL.canParse(address) ? new URL(address) : null;
+  return url && url.protocol === "https:" && url.hostname.endsWith(".gov.br") && !url.username ? url.href.slice(0, 300) : "";
 }
 
 /** O ponto está dentro do desenho? shape: «lat,lon lat,lon …». */
@@ -61,9 +72,10 @@ function parseAlert(entry, place) {
   if (!reaches(entry, place)) return null;
   const slim = entry.replace(/<polygon>[^<]*<\/polygon>/g, "");
   const field = (name) => semHtml((new RegExp(`<${name}>([^<]*)</${name}>`).exec(slim) || [])[1]);
-  const [id, event, grau] = [field("identifier"), field("event"), SEVERITY[field("severity")]];
+  const [id, event, grau] = [field("identifier"), field("event"), SEVERITY[field("severity")] || 2];
   const [inicio, fim] = [Date.parse(field("onset") || field("sent")), Date.parse(field("expires"))];
-  if (!id || !event || !grau || !(fim > inicio) || field("status") !== "Actual" || field("msgType") === "Cancel") return null;
+  if (!id || !event || !(fim > inicio) || field("status") !== "Actual" || field("msgType") === "Cancel") return null;
+  const link = officialLink(field("web"));
   const headline = field("headline").replace(/^Defesa Civil:\s*/i, "");
   return {
     id: id.replace(/\D+/g, "-"),
@@ -75,6 +87,7 @@ function parseAlert(entry, place) {
     texto: (field("description") || headline).slice(0, 400),
     fazer: field("instruction").slice(0, 400),
     quem: field("senderName").slice(0, 80) || "Defesa Civil",
+    ...(link ? { link } : {}),
   };
 }
 
@@ -82,14 +95,17 @@ function parseAlert(entry, place) {
 export async function readAlerts(chunks, place) {
   const decoder = new TextDecoder();
   const found = [];
-  let [pending, tail, total] = [[], "", 0];
+  let [pending, tail, total, all, known] = [[], "", 0, 0, 0];
   for await (const chunk of chunks) {
     total += chunk.length;
     let text = decoder.decode(chunk, { stream: true });
     // o fim de um alerta pode vir partido entre dois pedaços: a procura começa no finzinho do anterior
     for (let at; (at = (tail + text).indexOf(END)) >= 0; tail = "") {
       const cut = at + END.length - tail.length;
-      const alert = parseAlert(pending.join("") + text.slice(0, cut), place);
+      const entry = pending.join("") + text.slice(0, cut);
+      all += 1;
+      if (FIELDS.every((name) => entry.includes(`<${name}>`))) known += 1;
+      const alert = parseAlert(entry, place);
       if (alert) found.push(alert);
       pending = [];
       text = text.slice(cut);
@@ -98,6 +114,8 @@ export async function readAlerts(chunks, place) {
     tail = (tail + text).slice(1 - END.length);
     if (total > MAX_LIST || pending.reduce((sum, part) => sum + part.length, 0) > MAX_ALERT) throw new Error("a lista veio grande demais");
   }
-  if (!/<\/feed>\s*$/.test(pending.join("").slice(-40))) throw new Error("a lista veio pela metade");
+  const end = pending.join("");
+  if (!/<\/feed>\s*$/.test(end.slice(-40))) throw /<\/(?!html>)[\w:]+>\s*$/i.test(end.slice(-60)) ? new UnknownFormat("a lista veio em outro formato") : new Error("a lista veio pela metade");
+  if (known < all / 2) throw new UnknownFormat(`a lista mudou: ${all - known} de ${all} alertas sem ${FIELDS.join(", ")}`);
   return found;
 }

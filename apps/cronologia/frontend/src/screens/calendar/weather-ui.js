@@ -2,7 +2,7 @@
 // alerta da Defesa Civil no alto do Agora e o cartão Tempo das Integrações. A conta é a do servidor (helpers/event-weather.js).
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { ADVICE_URL } from "../../../../rootfs/app/integrations/civil-defense.js";
+import { quando } from "../../../../rootfs/app/services/measure-rules.js";
 import { REGIOES, linkDoAviso, nomeDoAviso, quandoAviso, ufDe } from "../../../../rootfs/app/integrations/inmet.js";
 import { pelaInternet, tempoDoEvento, tempoTexto } from "../../../../rootfs/app/helpers/event-weather.js";
 import { TEMPO_IC } from "../now/panel-cards.js";
@@ -47,18 +47,18 @@ export const TempoMixin = (Base) =>
       const { avisos: lista = [], silent = [] } = this._ix().tempo || {};
       const missing = silent.length
         ? [html`<details class="aviso-det tempo-aviso">
-            <summary>${icon("cloud-lightning")}<span class="av-t">Os avisos de tempo não estão chegando<small>${`Os ${silent.join(" e os ")}`}</small></span>${icon("chevron-down", "av-ch")}</summary>
-            <div class="av-corpo"><p>Faz mais de 6 horas que o CronologIA não consegue ler a lista. Ele tenta de novo sozinho. Até lá, acompanhe pela TV, pelo rádio ou pelo site.</p><a class="site" href="https://avisos.inmet.gov.br" target="_blank" rel="noopener noreferrer">Ver no INMET</a></div>
+            <summary>${icon("cloud-lightning")}<span class="av-t">Os avisos de tempo não estão chegando<small>${silent.map((x) => `Os ${x.fonte}, desde ${quando(x.desde, this._now)}`).join("; ")}</small></span>${icon("chevron-down", "av-ch")}</summary>
+            <div class="av-corpo"><p>${silent.some((x) => x.mudou) ? "A lista mudou de formato, e o CronologIA não consegue ler." : "O CronologIA não consegue ler a lista."} Ele tenta de novo sozinho, e a previsão continua. Até lá, acompanhe pela TV, pelo rádio ou pelo site.</p><a class="site" href="https://avisos.inmet.gov.br" target="_blank" rel="noopener noreferrer">Ver no INMET</a></div>
           </details>`]
         : [];
       const strips = lista
         .filter((a) => a.fim > this._now)
         .map(
           (a) => {
-            const [link, abre] = a.fonte === "defesa" ? [ADVICE_URL, "O que fazer em cada caso"] : [linkDoAviso(a), "Ver no INMET"];
+            const [link, abre] = a.fonte === "defesa" ? [a.link, "O que fazer em cada caso"] : [linkDoAviso(a), "Ver no INMET"];
             return html`<details class="aviso-det tempo-aviso ${a.grau > 2 ? "grave" : ""}">
             <summary>${icon("cloud-lightning")}<span class="av-t">${nomeDoAviso(a)}<small>${quandoAviso(a, this._now)}</small></span>${icon("chevron-down", "av-ch")}</summary>
-            <div class="av-corpo"><p>${a.texto}</p>${a.fazer ? html`<p>${a.fazer}</p>` : nothing}${a.quem ? html`<p>Fonte: ${a.quem}.</p>` : nothing}<a class="site" href=${link} target="_blank" rel="noopener noreferrer">${abre}</a></div>
+            <div class="av-corpo"><p>${a.texto}</p>${a.fazer ? html`<p>${a.fazer}</p>` : nothing}${a.quem ? html`<p>Fonte: ${a.quem}.</p>` : nothing}${link ? html`<a class="site" href=${link} target="_blank" rel="noopener noreferrer">${abre}</a>` : nothing}</div>
           </details>`;
           },
         );
@@ -91,7 +91,7 @@ export const TempoMixin = (Base) =>
           <option value="" ?selected=${!cidade}>${lista ? "Desligados" : "Buscando as cidades…"}</option>
           ${(lista || (cidade ? [cidade] : [])).map((c) => html`<option value=${c.ibge} ?selected=${!!cidade && c.ibge === cidade.ibge}>${c.nome}</option>`)}
         </select>
-        ${cidade ? html`<div class="field-hint">${icon("info")}<span>${muda ? "A Defesa Civil não está respondendo. O CronologIA tenta de novo sozinho." : "Os alertas altos e extremos chegam no celular de todos da casa."}</span></div>` : nothing}
+        ${cidade ? html`<div class="field-hint">${icon("info")}<span>${muda ? `${muda.mudou ? "A lista da Defesa Civil mudou de formato, e os alertas estão parados" : "A Defesa Civil não está respondendo"} desde ${quando(muda.desde, this._now)}. O CronologIA tenta de novo sozinho.` : "Os alertas altos e extremos chegam no celular de todos da casa."}</span></div>` : nothing}
       </div>`;
     }
 

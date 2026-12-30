@@ -504,6 +504,9 @@
     "resolvia",
     "cronologia"
    ],
+   "table-addresses.js": [
+    "cronologia"
+   ],
    "manual.js": [
     "resolvia",
     "cronologia",
@@ -1595,6 +1598,9 @@
    "appliance-states.json": [
     "cronologia"
    ],
+   "disaster-names.json": [
+    "cronologia"
+   ],
    "medicine-icms.json": [
     "economia"
    ],
@@ -1631,6 +1637,7 @@
     "economia"
    ],
    "service-addresses.json": [
+    "cronologia",
     "correria",
     "economia",
     "inventaria",

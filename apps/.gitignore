@@ -223,6 +223,7 @@
 /cronologia/rootfs/app/shared/session.js
 /cronologia/rootfs/app/shared/speech-privacy.js
 /cronologia/rootfs/app/shared/store-base.js
+/cronologia/rootfs/app/shared/table-addresses.js
 /cronologia/rootfs/app/shared/usage.js
 /cronologia/rootfs/app/shared/voice.js
 /cronologia/rootfs/app/shared/ws.js
@@ -230,8 +231,10 @@
 /cronologia/rootfs/app/tables/ai-errors.json
 /cronologia/rootfs/app/tables/allergens.json
 /cronologia/rootfs/app/tables/appliance-states.json
+/cronologia/rootfs/app/tables/disaster-names.json
 /cronologia/rootfs/app/tables/domestic-worker.json
 /cronologia/rootfs/app/tables/holidays.json
+/cronologia/rootfs/app/tables/service-addresses.json
 /cronologia/rootfs/app/tables/speech-privacy.json
 /cronologia/rootfs/app/tables/vaccines.json
 /cronologia/tests/_page.mjs

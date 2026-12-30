@@ -1,0 +1,31 @@
+{
+"name": "disaster-names",
+"updated": "2026-12-29",
+"source": "https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil",
+"about": "O nome de todo dia de cada desastre dos alertas da Defesa Civil, que usam o nome técnico («CORRIDAS DE MASSA - SOLO/LAMA»). Vale o primeiro cujo trecho, sem acento e em minúsculas, está no nome do alerta. Só serve para mostrar: o alerta que não está aqui aparece com o nome que veio. O robô abre uma issue quando a lista oficial traz um que ninguém daqui reconhece.",
+"data": {"nomes": [
+["granizo", "Granizo"],
+["tornado", "Tornado"],
+["vendaval", "Vendaval"],
+["chuva intensa", "Chuva forte"],
+["chuvas intensas", "Chuva forte"],
+["raios", "Tempestade de raios"],
+["inunda", "Inundação"],
+["enxurrada", "Enxurrada"],
+["alagamento", "Alagamento"],
+["deslizamento", "Deslizamento de terra"],
+["corrida de massa", "Deslizamento de terra"],
+["corridas de massa", "Deslizamento de terra"],
+["tombamentos", "Deslizamento de terra"],
+["barrage", "Risco em barragem"],
+["onda de calor", "Onda de calor"],
+["onda de frio", "Onda de frio"],
+["friagem", "Onda de frio"],
+["geada", "Onda de frio"],
+["incendio", "Incêndio florestal"],
+["umidade", "Ar muito seco"],
+["ressaca", "Ressaca do mar"],
+["mare de tempestade", "Ressaca do mar"],
+["mares de tempestade", "Ressaca do mar"]
+]}
+}

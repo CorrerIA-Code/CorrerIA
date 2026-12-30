@@ -6,7 +6,8 @@ import os from "node:os";
 import path from "node:path";
 import { REGIOES, checkFeed, lerAvisos, linkDoAviso, nomeDoAviso, quandoAviso, ufDe } from "../rootfs/app/integrations/inmet.js";
 import { pelaInternet, tempoDoEvento, tempoTexto } from "../rootfs/app/helpers/event-weather.js";
-import { Tempo, acharTempo } from "../rootfs/app/integrations/weather.js";
+import { Tempo, useAddresses, acharTempo } from "../rootfs/app/integrations/weather.js";
+import addresses from "../rootfs/app/tables/service-addresses.json" with { type: "json" };
 import { AgendaAvisa } from "../rootfs/app/services/calendar-notices.js";
 import { buildDescription } from "../rootfs/app/services/kinds.js";
 import { Store } from "../rootfs/app/data/store.js";
@@ -268,7 +269,7 @@ describe("o app lê e avisa", () => {
     await tempo.tick(no(28, 10));
     assert.match(avisos.join(), /Avisos do INMET: o INMET respondeu 503/);
     assert.equal(tempo.indice(no(28, 11)).mudo, false);
-    assert.equal(tempo.indice(no(28, 13)).mudo, true);
+    assert.ok(tempo.indice(no(28, 13)).mudo.desde);
     const m = mudou;
     await tempo.mudou();
     assert.ok(mudou > m);
@@ -352,13 +353,37 @@ describe("os alertas da Defesa Civil no app", () => {
     down = "alertas";
     await tick(at(10, 31));
     assert.equal(tempo.indice(at(15)).silent, undefined);
-    assert.deepEqual(tempo.indice(at(17)).silent, ["da Defesa Civil"]);
+    assert.deepEqual(tempo.indice(at(17)).silent, [{ fonte: "da Defesa Civil", desde: at(10) }]);
     down = "http";
     await tick(at(17));
-    assert.deepEqual(tempo.indice(at(17)).silent, ["do INMET", "da Defesa Civil"]);
+    assert.deepEqual(tempo.indice(at(17)).silent.map((x) => x.fonte), ["do INMET", "da Defesa Civil"]);
     down = "";
     await tick(at(17, 6));
     assert.equal(tempo.indice(at(17, 6)).silent, undefined, "voltou");
+  });
+  it("a lista que mudou de formato: a tela diz desde quando, em 1 hora, e a de antes e o INMET continuam", async () => {
+    alerts = [alert("1", at(9), at(20))];
+    await tick(at(10));
+    const { buscar } = tempo;
+    tempo.buscar = async (url) => (url === "http://alertas" ? { ok: true, body: [new TextEncoder().encode("<rss><item/></rss>")] } : buscar(url));
+    await tick(at(10, 31));
+    assert.deepEqual(tempo.indice(at(10, 40)).defesaMuda, { desde: at(10), mudou: true });
+    assert.equal(tempo.indice(at(10, 40)).silent, undefined);
+    const ix = tempo.indice(at(11, 10));
+    assert.deepEqual([ix.silent, ix.avisos.length, ix.mudo], [[{ fonte: "da Defesa Civil", desde: at(10), mudou: true }], 1, false]);
+    tempo.buscar = buscar;
+    await tick(at(11, 15));
+    assert.deepEqual([tempo.indice(at(11, 15)).defesaMuda, tempo.indice(at(11, 15)).silent], [false, undefined]);
+  });
+  it("o endereço vem da tabela", async () => {
+    try {
+      useAddresses({ civil_defense_alerts: "https://novo.mdr.gov.br/alertas" });
+      tempo.alertsUrl = "";
+      await tick(at(10));
+      assert.ok(asked.includes("https://novo.mdr.gov.br/alertas"));
+    } finally {
+      useAddresses(addresses.data);
+    }
   });
   it("fora do ar: o registro diz uma vez, a lista de antes vale e a tela avisa depois de 3 horas; trocar de cidade zera", async () => {
     alerts = [alert("1", at(9), at(20))];
@@ -368,7 +393,7 @@ describe("os alertas da Defesa Civil no app", () => {
     await tick(at(10, 37));
     assert.deepEqual(warnings, ["Alertas da Defesa Civil: a Defesa Civil respondeu 503"]);
     assert.equal(tempo.indice(at(11)).avisos.length, 1);
-    assert.deepEqual([tempo.indice(at(11)).defesaMuda, tempo.indice(at(14)).defesaMuda], [false, true]);
+    assert.deepEqual([tempo.indice(at(11)).defesaMuda, tempo.indice(at(14)).defesaMuda], [false, { desde: at(10) }]);
     app.defesa = { ibge: "5221601", nome: "Uruaçu" };
     assert.deepEqual(tempo.indice(at(11)).avisos, []);
     app.defesa = undefined;

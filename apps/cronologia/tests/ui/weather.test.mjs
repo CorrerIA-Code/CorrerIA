@@ -96,17 +96,19 @@ describe("os avisos do INMET", () => {
     assert.equal((await novoApp({ avisos: undefined }))._renderTempoAvisos().length, 0);
   });
   it("os avisos que não chegam há horas também aparecem no Agora", async () => {
-    const app = await novoApp({ silent: ["do INMET", "da Defesa Civil"] });
+    const app = await novoApp({ silent: [{ fonte: "do INMET", desde: Date.now() }, { fonte: "da Defesa Civil", desde: Date.now(), mudou: true }] });
     const [faixa, ...resto] = app._renderTempoAvisos();
     assert.deepEqual(resto, []);
-    assert.match(nada(faixa), /^Os avisos de tempo não estão chegando Os do INMET e os da Defesa Civil .*mais de 6 horas.* Ver no INMET$/);
+    assert.match(nada(faixa), /^Os avisos de tempo não estão chegando Os do INMET, desde hoje às \d\d:\d\d; Os da Defesa Civil, desde hoje às .*A lista mudou de formato, e o CronologIA não consegue ler\. .*a previsão continua.* Ver no INMET$/);
   });
   it("o da Defesa Civil diz o que fazer, quem mandou e leva à página do governo", async () => {
     const app = await novoApp();
-    app._home.tempo.avisos = [aviso(app, { fonte: "defesa", evento: "Vendaval", texto: "Ventos de 90 km/h.", fazer: "Ligue 199.", quem: "Defesa Civil de Goiás" })];
+    app._home.tempo.avisos = [aviso(app, { fonte: "defesa", evento: "Vendaval", texto: "Ventos de 90 km/h.", fazer: "Ligue 199.", quem: "Defesa Civil de Goiás", link: "https://www.gov.br/x/saiba-como-agir" })];
     const [faixa] = app._renderTempoAvisos();
     assert.match(nada(faixa), /Vendaval: alerta da Defesa Civil Até .* Ventos de 90 km\/h\. Ligue 199\. Fonte: Defesa Civil de Goiás\. O que fazer em cada caso$/);
     assert.ok(render(faixa).html.includes("saiba-como-agir"));
+    app._home.tempo.avisos = [aviso(app, { fonte: "defesa", evento: "Vendaval", texto: "Ventos.", quem: "Defesa Civil" })];
+    assert.doesNotMatch(nada(app._renderTempoAvisos()[0]), /O que fazer em cada caso/, "sem o link do alerta, nenhum link");
   });
 });
 
@@ -165,8 +167,10 @@ describe("Configurações › Integrações › Tempo", () => {
     muda(painel(app), "Cidade", "5208707");
     assert.deepEqual(app.salvou.at(-1), { defesa: { ibge: "5208707", nome: "Goiânia" } });
     assert.match(nada(painel(app)), /Os alertas altos e extremos chegam no celular de todos da casa\.$/);
-    app._home.tempo.defesaMuda = true;
-    assert.match(nada(painel(app)), /A Defesa Civil não está respondendo\. O CronologIA tenta de novo sozinho\.$/);
+    app._home.tempo.defesaMuda = { desde: Date.now() };
+    assert.match(nada(painel(app)), /A Defesa Civil não está respondendo desde hoje às \d\d:\d\d\. O CronologIA tenta de novo sozinho\.$/);
+    app._home.tempo.defesaMuda.mudou = true;
+    assert.match(nada(painel(app)), /A lista da Defesa Civil mudou de formato, e os alertas estão parados desde hoje às/);
     muda(painel(app), "Cidade", "");
     assert.deepEqual(app.salvou.at(-1), { defesa: null });
     muda(painel(app), "Cidade", "5200050");

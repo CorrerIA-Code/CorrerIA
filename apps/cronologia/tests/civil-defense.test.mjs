@@ -1,7 +1,9 @@
 // Os alertas da Defesa Civil: a lista lida aos pedaços, o que vale para a cidade, o nome de todo dia e o ponto dentro do desenho.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { eventName, isInside, readAlerts } from "../rootfs/app/integrations/civil-defense.js";
+import bundled from "../rootfs/app/tables/disaster-names.json" with { type: "json" };
+import { checkNames, eventName, isInside, readAlerts, useNames } from "../rootfs/app/integrations/civil-defense.js";
+import { UnknownFormat } from "../rootfs/app/integrations/inmet.js";
 import { feed } from "./_civil-defense.mjs";
 
 const TOWN = { ibge: "5200050", points: [{ lat: -16.7, lon: -49.4 }] };
@@ -18,7 +20,7 @@ describe("os alertas da Defesa Civil", () => {
     assert.deepEqual(rest, []);
     assert.deepEqual(alert, {
       id: "101-2026", fonte: "defesa", evento: "Chuva forte", grau: 2, inicio: Date.parse("2026-12-28T17:00:00Z"), fim: Date.parse("2026-12-29T02:00:00Z"),
-      texto: "Risco de alagamento & queda de árvores.", fazer: "Ligue 199.", quem: "Defesa Civil Estadual de Goiás",
+      texto: "Risco de alagamento & queda de árvores.", fazer: "Ligue 199.", quem: "Defesa Civil Estadual de Goiás", link: "https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/saiba-como-agir",
     });
   });
   it("o que traz o código de outra cidade não vale, mesmo com o desenho em cima da casa", async () => {
@@ -29,11 +31,23 @@ describe("os alertas da Defesa Civil", () => {
     assert.deepEqual((await read(alerts)).map((a) => a.id), ["1"]);
     assert.deepEqual(await readAlerts(bytes(feed(alerts)), { ibge: "5200050", points: [] }), []);
   });
-  it("de teste, cancelado, sem gravidade, sem nome ou sem hora: fora", async () => {
+  it("de teste, cancelado, sem nome ou sem hora: fora; a gravidade que o módulo não conhece aparece como alta", async () => {
     const codes = ["5200050"];
-    assert.deepEqual(await read([{ codes, status: "Test" }, { codes, type: "Cancel" }, { codes, severity: "Unknown" }, { codes, event: "" }, { codes, expires: "" }, { codes, expires: "2026-12-28T13:00:00-03:00" }]), []);
+    assert.deepEqual(await read([{ codes, status: "Test" }, { codes, type: "Cancel" }, { codes, event: "" }, { codes, expires: "" }, { codes, expires: "2026-12-28T13:00:00-03:00" }]), []);
+  });
+  it("o link do alerta só vale num site do governo", async () => {
+    const links = ["https://www.gov.br/x", "http://www.gov.br/x", "https://gov.br.exemplo.com/x", "javascript:alert(1)", ""];
+    const found = await read(links.map((web, i) => ({ id: String(i), codes: ["5200050"], web })));
+    assert.deepEqual(found.map((a) => a.link), ["https://www.gov.br/x", undefined, undefined, undefined, undefined]);
+  });
+  it("a lista em outro formato é dita, e não vira «nenhum alerta»", async () => {
+    const good = feed([{ codes: ["5200050"] }, { codes: ["1"] }]);
+    for (const changed of [good.replaceAll("event>", "evento>"), good.replaceAll("<expires>", "<ate>").replaceAll("</expires>", "</ate>"), good.replace("</feed>", "</rss>"), "<alerts></alerts>"]) await assert.rejects(readAlerts(bytes(changed), TOWN), UnknownFormat);
+    assert.deepEqual(await readAlerts(bytes(feed([])), TOWN), [], "sem nenhum alerta, a lista vazia vale");
+    await assert.rejects(readAlerts(bytes("<html>Fora do ar</html>"), TOWN), (e) => !(e instanceof UnknownFormat));
   });
   it("sem a descrição, vale o título, sem o «Defesa Civil:» do começo; sem quem mandou, Defesa Civil", async () => {
+    assert.deepEqual((await read([{ codes: ["5200050"], severity: "Unknown" }])).map((a) => a.grau), [2]);
     const [alert] = await read([{ codes: ["5200050"], description: "", sender: "" }]);
     assert.deepEqual([alert.texto, alert.quem], ["Chuva intensa. Cuidado.", "Defesa Civil"]);
   });
@@ -59,6 +73,16 @@ describe("os alertas da Defesa Civil", () => {
   it("o nome técnico vira o de todo dia; o que não está na lista fica só com o fim, em minúsculas", () => {
     for (const [raw, name] of [["TEMPESTADE LOCAL/CONVECTIVA - CHUVAS INTENSAS", "Chuva forte"], ["TEMPESTADE LOCAL/CONVECTIVA - GRANIZO", "Granizo"], ["CORRIDAS DE MASSA - SOLO/LAMA", "Deslizamento de terra"], ["INCÊNDIO FLORESTAL - INCÊNDIOS EM ÁREAS NÃO PROTEGIDAS", "Incêndio florestal"], ["ONDA DE CALOR", "Onda de calor"], ["DOENÇAS INFECCIOSAS - DENGUE", "Dengue"]])
       assert.equal(eventName(raw), name);
+  });
+  it("os nomes vêm da tabela: a boa entra na hora, e a ruim é recusada", () => {
+    checkNames(bundled.data);
+    for (const wrong of [null, {}, { nomes: [] }, { nomes: [["Granizo", "Granizo"]] }, { nomes: [["granizo"]] }, { nomes: [["granizo", 3]] }, { nomes: [["a", "Granizo"]] }]) assert.throws(() => checkNames(wrong), /nomes dos desastres/, JSON.stringify(wrong));
+    try {
+      useNames({ nomes: [["queda de meteoro", "Meteoro"]] });
+      assert.deepEqual([eventName("QUEDA DE METEORO"), eventName("GRANIZO")], ["Meteoro", "Granizo"]);
+    } finally {
+      useNames(bundled.data);
+    }
   });
   it("o ponto dentro e fora do desenho, também o que não fecha", () => {
     assert.equal(isInside(SQUARE, { lat: -16.5, lon: -49.5 }), true);

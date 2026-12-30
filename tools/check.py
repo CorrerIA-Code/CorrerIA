@@ -18,8 +18,9 @@ nomes        cada função pedida a um módulo do app existe (names.py)
 gravado      nenhum nome de arquivo ou de tabela que já está na casa das pessoas sumiu do código (stored_names.py)
 Python       ruff; JavaScript, eslint (npm ci na raiz)
 
-Só biblioteca padrão do Python; o ruff e o eslint, quando instalados."""
+Só biblioteca padrão do Python; o ruff e o eslint, quando instalados: sem um deles, a linha sai com «–», e nunca com ✓."""
 import glob
+import importlib.util
 import json
 import os
 import re
@@ -30,6 +31,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZES = os.path.join(ROOT, "tools", "baselines", "size.json")
 MAX_LINES = 900
+MISSING = {"Python": "pip install -r tools/requirements.txt", "JavaScript": "npm ci, na raiz"}
 MAX_INSTRUCTIONS = {"CLAUDE.md": 60, "AGENTS.md": 130, "apps/*/AGENTS.md": 110, ".agents/rules/*.md": 60, ".agents/skills/*/SKILL.md": 170}
 CODE = (".py", ".js", ".mjs", ".css", ".kt")
 
@@ -108,12 +110,14 @@ def instructions():
 
 
 def ruff():
-    return run("ruff", "check", "-q", ".") if shutil.which("ruff") else []
+    if not importlib.util.find_spec("ruff") and not shutil.which("ruff"):
+        return None
+    return run(*([sys.executable, "-m", "ruff"] if importlib.util.find_spec("ruff") else ["ruff"]), "check", "-q", ".")
 
 
 def eslint():
     bin_ = os.path.join(ROOT, "node_modules", "eslint", "bin", "eslint.js")
-    return run("node", bin_, "--quiet", ".") if os.path.exists(bin_) else []
+    return run("node", bin_, "--quiet", ".") if os.path.exists(bin_) else None
 
 
 def main(args):
@@ -127,6 +131,9 @@ def main(args):
     failed = 0
     for name, check in checks.items():
         bad = check()
+        if bad is None:  # nunca um ✓ do que não rodou
+            print(f"– {name}: não conferi, falta instalar ({MISSING[name]})")
+            continue
         failed += bool(bad)
         print(f"{'✗' if bad else '✓'} {name}" + "".join(f"\n    {x}" for x in bad))
     return 1 if failed else 0

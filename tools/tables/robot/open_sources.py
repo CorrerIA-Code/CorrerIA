@@ -44,10 +44,19 @@ def fuel_files(data):
 
 
 MAP_SAMPLE = "?data=" + urllib.parse.quote('[out:json][timeout:25];node(around:500,-23.550,-46.633)["amenity"="pharmacy"];out tags 1;')
+def civil_defense_feed(data):
+    """A lista da Defesa Civil: um feed com alertas no formato CAP 1.2. Sem alerta nenhum, basta o feed."""
+    text = data.decode("utf-8", "replace")
+    phrases("<feed")(data)
+    if "<entry>" in text:
+        phrases("urn:oasis:names:tc:emergency:cap:1.2", "<identifier>", "<event>", "<severity>", "<onset>", "<expires>", "<senderName>")(data)
+
+
 MCP_BRASIL = "o extra MCP Brasil (`outbound.py`)"
 # (o nome, quem lê, o endereço na tabela ou inteiro, o resto do pedido, o que tem de vir). None: pede a chave da pessoa, e a recusa sem ela prova que o pedido ainda existe
 OPEN = (
     ("Avisos do INMET", "o CronologIA (`weather.js`)", "https://apiprevmet3.inmet.gov.br/avisos/rss", "", phrases("<rss", "<channel>")),
+    ("Alertas da Defesa Civil", "o CronologIA (`civil-defense.js`)", "civil_defense_alerts", "", civil_defense_feed),
     ("Cidades do IBGE", "o CronologIA (`weather.js`)", "https://servicodados.ibge.gov.br/api", "/v1/localidades/estados/SP/municipios?view=nivelado",
      fields("0.municipio-id", "0.municipio-nome", "0.mesorregiao-nome")),
     ("Mapa do IBGE", "o CronologIA (`weather.js`)", "https://servicodados.ibge.gov.br/api", "/v3/malhas/municipios/3550308/metadados", fields("0.centroide.latitude", "0.centroide.longitude")),

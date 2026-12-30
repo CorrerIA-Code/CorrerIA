@@ -727,7 +727,9 @@ A região é a do IBGE (mesorregião). O CronologIA só baixa as listas pública
 
 > A lista da Defesa Civil é grande: uns 15 MB a cada leitura. Numa internet com limite de dados, deixe desligada.
 
-Se o INMET ou a Defesa Civil ficar mais de 6 horas sem responder, ou mudar o jeito da lista, o **Agora** avisa que os avisos não estão chegando.
+Se o INMET ou a Defesa Civil ficar mais de 6 horas sem responder, o **Agora** avisa que os avisos não estão chegando, e desde quando. Se a lista mudar de formato, o aviso sai em 1 hora. A previsão e a outra lista continuam. O cartão **Tempo** diz o mesmo embaixo da cidade.
+
+O nome de cada desastre vem do próprio alerta. O CronologIA troca o nome técnico pelo de todo dia; um tipo novo aparece com o nome que a Defesa Civil usou.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/trophy.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Recompensas
 

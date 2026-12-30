@@ -75,15 +75,18 @@ export function lerAvisos(xml) {
 }
 
 /** A lista tem a forma de sempre? Sem isto, um INMET que mudasse o formato viraria «nenhum aviso», calado. Vazia, vale: é um dia sem avisos. */
+/** A lista respondeu, mas não tem mais o formato que se sabe ler. */
+export class UnknownFormat extends Error {}
+
 export function checkFeed(xml) {
   const text = String(xml || "");
   if (!/<(?:rss|channel)\b/.test(text)) throw new Error("a lista de avisos não veio");
   const items = text.match(/<item>/g);
   if (!items) return;
   const known = new Set(Object.values(REGIOES).flatMap((names) => names.slice(1)));
-  if (!/<th[^>]*>\s*Evento\s*<\/th>/.test(text) || !/<th[^>]*>\s*Severidade\s*<\/th>/.test(text)) throw new Error("a lista de avisos mudou de formato");
+  if (!/<th[^>]*>\s*Evento\s*<\/th>/.test(text) || !/<th[^>]*>\s*Severidade\s*<\/th>/.test(text)) throw new UnknownFormat("a lista de avisos mudou de formato");
   const areas = lerAvisos(text).flatMap((a) => a.regioes);
-  if (areas.length && !areas.some((name) => known.has(name))) throw new Error("os nomes das regiões mudaram");
+  if (areas.length && !areas.some((name) => known.has(name))) throw new UnknownFormat("os nomes das regiões mudaram");
 }
 
 export const linkDoAviso = (a) => `https://avisos.inmet.gov.br/${a.id}`;

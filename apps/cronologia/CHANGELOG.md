@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.280.1
+
+- **Alertas da Defesa Civil**: se a lista muda de formato, a tela diz que os alertas estão parados e desde quando. Antes, parecia que não havia nenhum alerta.
+- **Tipo novo de desastre**: o alerta aparece com o nome que a Defesa Civil usou.
+- **Avisos de tempo que não chegam**: o **Agora** diz desde quando.
+
 ## 1.280.0
 
 - **Aparelho da rotina**: a lavadora, a secadora, a lava-louças ou o forno que não aparecia na lista agora dá para escolher em **Outro aparelho**. Você toca na palavra que quer dizer que terminou, entre as que a máquina já teve.

@@ -2,8 +2,9 @@
 // de tempestade, do INMET, para a região que a casa escolheu, e os alertas da Defesa Civil, para a cidade. Desligado de início: sem nada ligado, o app não pergunta nada a ninguém. O que a tela
 // mostra vai no índice da casa (home.index.tempo).
 import { parseKind, occurrenceKey, awayOn } from "../services/kinds.js";
-import { ADVICE_URL, readAlerts } from "./civil-defense.js";
-import { REGIOES, checkFeed, lerAvisos, linkDoAviso, nomeDoAviso, quandoAviso, ufDe } from "./inmet.js";
+import addresses from "../tables/service-addresses.json" with { type: "json" };
+import { ADDRESS, readAlerts } from "./civil-defense.js";
+import { REGIOES, UnknownFormat, checkFeed, lerAvisos, linkDoAviso, nomeDoAviso, quandoAviso, ufDe } from "./inmet.js";
 import { pelaInternet, tempoDoEvento } from "../helpers/event-weather.js";
 import { diaDe } from "../data/series.js";
 
@@ -12,11 +13,16 @@ const HORA = 60 * MIN;
 const CADA = 30 * MIN; // de quanto em quanto pergunta; falhou, em 5 minutos
 const VALE = 3 * HORA; // a leitura de antes serve até aí
 const SILENCE = 6 * HORA; // sem uma leitura boa por tanto tempo, o Agora também diz
+const SILENCE_CHANGED = HORA; // a lista que mudou de formato não volta sozinha: diz antes
 const VESPERA = [18, 21]; // o aviso da véspera sai às 18h; o app desligado nessa hora ainda manda até as 21h
 const ACORDADO = [7, 22]; // o aviso do INMET que ainda demora espera a manhã
 const [DIARIA, POR_HORA] = [1, 2]; // supported_features do weather
 export const INMET = process.env.INMET_URL || "https://apiprevmet3.inmet.gov.br/avisos/rss";
-const CIVIL_DEFENSE = process.env.CIVIL_DEFENSE_URL || "https://idapfile.mdr.gov.br/idap/api/rss/cap";
+let alertsAddress = addresses.data[ADDRESS];
+/** Os endereços da tabela, já conferidos. */
+export function useAddresses(data) {
+  alertsAddress = data[ADDRESS];
+}
 const IBGE = process.env.IBGE_URL || "https://servicodados.ibge.gov.br/api";
 const FONTES = { inmet: "do INMET", defesa: "da Defesa Civil" };
 const NOMES = { previsao: "Previsão do tempo", inmet: "Avisos do INMET", defesa: "Alertas da Defesa Civil" };
@@ -35,7 +41,7 @@ export function acharTempo(states) {
 }
 
 export class Tempo {
-  constructor({ store, log, home, url = INMET, alertsUrl = CIVIL_DEFENSE, ibgeUrl = IBGE, buscar = (...a) => fetch(...a) }) {
+  constructor({ store, log, home, url = INMET, alertsUrl = process.env.CIVIL_DEFENSE_URL || "", ibgeUrl = IBGE, buscar = (...a) => fetch(...a) }) {
     Object.assign(this, { store, log, home, url, alertsUrl, ibgeUrl, buscar });
     this.casa = null; // {id, faz}
     this.since = Date.now(); // desde quando o app está ligado, para a que nunca respondeu
@@ -47,6 +53,7 @@ export class Tempo {
     this.em = { previsao: 0, inmet: 0, defesa: 0 }; // a última leitura que deu certo
     this.de = { previsao: 0, inmet: 0, defesa: 0 }; // a última tentativa
     this.dito = {};
+    this.outroFormato = {}; // a que respondeu, mas de um jeito que não se sabe ler
   }
 
   opcoes() {
@@ -71,8 +78,10 @@ export class Tempo {
   /** Para a tela: se a casa tem previsão, ela (se ligada) e os avisos de perigo da região. */
   indice(agora = Date.now()) {
     const { mostrar, vespera, regiao, cidade } = this.opcoes();
-    const calada = (qual) => !!this.dito[qual] && agora - this.em[qual] > VALE;
-    const silent = [regiao && "inmet", cidade && "defesa"].filter((qual) => qual && this.dito[qual] && agora - (this.em[qual] || this.since) > SILENCE).map((qual) => FONTES[qual]);
+    const desde = (qual) => this.em[qual] || this.since;
+    const parada = (qual) => ({ desde: desde(qual), ...(this.outroFormato[qual] ? { mudou: true } : {}) });
+    const calada = (qual) => !!this.dito[qual] && (!!this.outroFormato[qual] || agora - this.em[qual] > VALE) && parada(qual);
+    const silent = [regiao && "inmet", cidade && "defesa"].filter((qual) => qual && this.dito[qual] && agora - desde(qual) > (this.outroFormato[qual] ? SILENCE_CHANGED : SILENCE)).map((qual) => ({ fonte: FONTES[qual], ...parada(qual) }));
     const avisos = [...this.daRegiao(regiao, agora), ...this.daCidade(cidade, agora)].filter((a) => a.grau > 1).sort((a, b) => b.grau - a.grau || a.inicio - b.inicio);
     return {
       tem: !!this.casa,
@@ -123,9 +132,11 @@ export class Tempo {
       await ler();
       this.em[qual] = agora;
       this.dito[qual] = "";
+      this.outroFormato[qual] = false;
     } catch (err) {
       if (this.dito[qual] !== err.message) this.log.warn(`${NOMES[qual]}: ${err.message}`);
       this.dito[qual] = err.message;
+      this.outroFormato[qual] = err instanceof UnknownFormat;
     }
     return true;
   }
@@ -157,7 +168,7 @@ export class Tempo {
 
   async leDefesa({ ibge }) {
     const centro = await this.centroDe(ibge).catch(() => null); // sem ele, valem os alertas que trazem o código da cidade
-    const r = await this.buscar(this.alertsUrl, { headers: { "user-agent": "CronologIA/1.0" }, signal: AbortSignal.timeout(120000) });
+    const r = await this.buscar(this.alertsUrl || alertsAddress, { headers: { "user-agent": "CronologIA/1.0" }, signal: AbortSignal.timeout(120000) });
     if (!r.ok) throw new Error(`a Defesa Civil respondeu ${r.status}`);
     this.alertas = { ibge, lista: await readAlerts(r.body, { ibge, points: [centro, this.home.posicao].filter(Boolean) }) };
   }
@@ -255,13 +266,13 @@ export class Tempo {
       if (!this.naHora(a, agora) || this.jaFoi(chaveDe(a), agora)) continue;
       const prorroga = lista.some((b) => b !== a && b.evento === a.evento && b.grau >= a.grau && b.fim >= a.inicio && this.store.data.sent[chaveDe(b)]);
       if (prorroga) this.store.markSent(chaveDe(a), "on", []);
-      else await this.toca(chaveDe(a), nomeDoAviso(a), `${quandoAviso(a, agora)}. ${a.texto} Fonte: ${a.quem}.`, `cronologia-defesa-${a.id}`, ADVICE_URL);
+      else await this.toca(chaveDe(a), nomeDoAviso(a), `${quandoAviso(a, agora)}. ${a.texto} Fonte: ${a.quem}.`, `cronologia-defesa-${a.id}`, a.link);
     }
   }
 
   async toca(chave, nome, texto, tag, link) {
     const celulares = this.home.agenda.todos();
     this.store.markSent(chave, "on", celulares);
-    await this.home.agenda.envia(celulares, `⚠️ ${nome}`, texto, tag, { url: link, clickAction: link, group: "cronologia-tempo", channel: "Tempestade" });
+    await this.home.agenda.envia(celulares, `⚠️ ${nome}`, texto, tag, { ...(link ? { url: link, clickAction: link } : {}), group: "cronologia-tempo", channel: "Tempestade" });
   }
 }

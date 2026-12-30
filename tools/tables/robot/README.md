@@ -35,6 +35,7 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `receipt-portals.json`, `banks.json`, `stores.json`, `subscriptions.json` | na quarta, abre cada endereço: os que morreram viram uma issue só, com a lista. Nenhum é trocado sozinho |
 | `mail-servers.json` | na quarta, compara cada provedor de e-mail com a lista aberta do Thunderbird e pergunta ao servidor dele, sem entrar em conta nenhuma, se ainda aceita senha. O que mudou vira uma issue por provedor |
 | `payment-codes.json` | na quarta, acha no Portal da NF-e a tabela mais nova dos meios de pagamento e a das bandeiras de cartão, e abre uma issue quando um código entra, sai ou muda de nome |
+| `disaster-names.json` | na quarta, lê a lista de alertas da Defesa Civil inteira e abre uma issue com o desastre que a tabela não reconhece |
 | `appliance-states.json` | na quarta, lê os textos das integrações de lavadoras, secadoras, lava-louças e fornos no Home Assistant, na versão que ainda vai sair, e abre uma issue por integração com um estado que a tabela não conhece. As integrações lidas estão em `fontes` |
 | `product-codes.json` | na quarta, confere na lista oficial do NCM, do Portal Único Siscomex, se cada código fiscal continua lá com o mesmo nome. Abre uma issue com o que saiu, o que mudou de nome e as posições novas. A lista da BrasilAPI não serve: com o Siscomex fora do ar, ela responde uma de 2022 sem avisar |
 | `popular-pharmacy.json` | acha o PDF mais novo do Ministério da Saúde, lê, confere e faz o commit sozinho |
