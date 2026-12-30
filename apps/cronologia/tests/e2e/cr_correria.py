@@ -62,7 +62,7 @@ async def main():
         # cotas; e a informacoes_medicas; Os apagados e o trazer_de_volta (a copias_antigas só aparece quando há alguma); O lembrar_alguem; O
         # como_usar
         nomes = [f["nome"] for f in lst["ferramentas"]] if s == 200 else []
-        check(s == 200 and len(nomes) == 36 and "lembrar_alguem" in nomes and "dar_pontos" not in nomes and "trazer_de_volta" in nomes and "remedio_em_casa" in nomes and "copias_antigas" not in nomes and "anexos" in nomes and "indicadores" in nomes and "voos" in nomes and "informacoes_medicas" in nomes, f"GET with the key: the tools ({s}, {len(nomes)})")
+        check(s == 200 and len(nomes) == 37 and "lembrar_alguem" in nomes and "dar_pontos" not in nomes and "trazer_de_volta" in nomes and "remedio_em_casa" in nomes and "copias_antigas" not in nomes and "anexos" in nomes and "indicadores" in nomes and "voos" in nomes and "informacoes_medicas" in nomes, f"GET with the key: the tools ({s}, {len(nomes)})")
         s, r = call(key, {"nome": "resumo", "argumentos": {}, "pessoa": {"id": "person.ana", "nome": "Ana"}, "cliente": "WhatsApp"})
         lixo = next((x for x in json.loads(r["texto"])["rotinas_hoje"] if x["nome"] == "Tirar o lixo" and x["situacao"] == "a fazer"), None)
         check(s == 200 and lixo is not None, "resumo: today's chore with its id")

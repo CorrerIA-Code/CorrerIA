@@ -229,6 +229,7 @@
 /cronologia/rootfs/app/shared/zip.js
 /cronologia/rootfs/app/tables/ai-errors.json
 /cronologia/rootfs/app/tables/allergens.json
+/cronologia/rootfs/app/tables/appliance-states.json
 /cronologia/rootfs/app/tables/domestic-worker.json
 /cronologia/rootfs/app/tables/holidays.json
 /cronologia/rootfs/app/tables/speech-privacy.json
@@ -553,6 +554,7 @@
 /inventaria/app/tables/consumer-law.json
 /inventaria/app/tables/google-limits.json
 /inventaria/app/tables/payment-codes.json
+/inventaria/app/tables/product-codes.json
 /inventaria/app/tables/receipt-portals.json
 /inventaria/app/tables/service-addresses.json
 /inventaria/app/tables/service-limits.json

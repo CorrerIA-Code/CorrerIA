@@ -15,6 +15,7 @@ import { NAO_SAIR } from "../services/leave-notice.js";
 import { DIA_MAX, foneBonito, foneLimpo, guideNumbers, guideRule, limpaDiarista, linkDoZap, PALAVRA } from "../services/cleaner-rules.js";
 import { acharCarro, CADA_KM_MAX, CADA_KM_MIN, comLeitura, kmNoDia, kmTexto, lerKm } from "../services/car-rules.js";
 import { SENSOR_FIELD, chooseSensor, measureTools } from "./health-tools.js";
+import { deviceTools, routineDevice } from "./device-tools.js";
 import { QUAIS as QUAIS_MED, TIPOS as TIPOS_MED, doPeriodo, quando as quandoMediu, texto as textoMedida } from "../services/measure-rules.js";
 import { acha, calendarVersion, dataBR, dosesDe, idadeTexto, marca, repete } from "../services/vaccine-rules.js";
 import { DIAS_MAX, MAX_TAREFAS as MAX_PREPAROS, diasAntes, modelosDe } from "../services/preparation-rules.js";
@@ -775,6 +776,7 @@ export const FERRAMENTAS = [
     ),
   },
   ...measureTools(obj),
+  ...deviceTools(obj),
   {
     nome: "informacoes_medicas",
     titulo: "Informações médicas dos remédios",
@@ -3321,6 +3323,10 @@ export class Ferramentas {
     const out = [`${plural(r.feitos, "cadastro mudado", "cadastros mudados")}.`];
     if (r.falhas.length) out.push(`Não deu em ${r.falhas.length}: ${r.falhas.map((f) => `${f.nome}: ${f.erro}`).join("; ")}`);
     return out.join(" ");
+  }
+
+  _aparelho_da_rotina(a) {
+    return routineDevice(a, { devices: this.home.aparelhos, find: (id) => this.acharEvento(id), fail: erro });
   }
 
   async _dar_pontos(a, ctx, now) {

@@ -165,9 +165,15 @@ export class Api extends ApiBase {
     return this.meu("preparos/modelo", { modelo, valor });
   }
 
-  /** Os aparelhos do Home Assistant que dizem quando terminam, abrem ou desligam: {aparelhos: [{nome, onde, opcoes}]}. */
-  aparelhosDaCasa() {
-    return this.meu("aparelho/lista", {});
+  /** Os aparelhos do Home Assistant que dizem quando terminam, abrem ou desligam: {aparelhos: [{nome, onde, opcoes}]}. palavras: os que dizem o estado com
+   *  palavras que o CronologIA não reconhece. */
+  aparelhosDaCasa(palavras = false) {
+    return this.meu("aparelho/lista", palavras ? { palavras } : {});
+  }
+
+  /** Os estados que um sensor já teve: {estados: [{estado, quer_dizer}]}. */
+  estadosDoAparelho(sensor) {
+    return this.meu("aparelho/estados", { sensor });
   }
 
   /** Os sensores que servem em cada campo («medidas» ou «sono»): {opcoes: {campo: [{id, nome, onde, agora}]}, sugestoes: {pessoa: {campo: id}}}. */

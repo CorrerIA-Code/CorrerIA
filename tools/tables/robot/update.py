@@ -18,6 +18,7 @@ import ai_prices
 import airports
 import android_levels
 import app_codes
+import appliance_states
 import coding_programs
 import central_bank
 import cvm_funds
@@ -31,6 +32,7 @@ import home_assistant_alerts
 import links
 import mail_servers
 import mcp_versions
+import ncm_codes
 import official_sites
 import open_sources
 import openrouter_limits
@@ -572,10 +574,28 @@ def sources(folder):
     pages |= {name: ((place if place.startswith("https://") else addresses[place]) + rest, ()) for name, _, place, rest, _ in open_sources.OPEN}
     pages |= {HOME_NAMES: (open_sources.CORE, ())}
     pages |= {CHROME: (weekly_numbers.CHROME, ("browser",)), RATES: (weekly_numbers.BANK.format(weekly_numbers.SERIES["cdi"]), ("starting-rates",))}
-    return {**pages, PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)), AIRPORTS: (airports.SOURCE, ("airports",)), HOLIDAYS: (holidays.API.format(datetime.date.today().year), ("holidays",)), ANDROID: (android_levels.VERSIONS, ()),
-            TREASURY: (treasury.SITE, ("service-addresses",)), receipt_portals.NAME: (receipt_portals.SOURCE, ("receipt-portals",)), openrouter_limits.NAME: (openrouter_limits.SOURCE, ("openrouter-limits",)), BANKS: (central_bank.SOURCE, ("banks",)), LINKS: (links.HOME, links.TABLES), FUNDS: (cvm_funds.SITE, ("service-addresses",)),
-            HOME_ASSISTANT: ("https://alerts.home-assistant.io", ("service-addresses",)), MCP: (mcp_versions.SPEC, ()), CODING: (coding_programs.TOOLS, ()),
-            google_album.NAME: (google_album.SOURCE, ()), energy_rates.NAME: (energy_rates.SITE, ("service-addresses", energy_rates.HOURS)), payment_codes.NAME: (payment_codes.SOURCE, (payment_codes.TABLE,)), FLYERS: (links.HOME, (flyer_sites.TABLE,))}
+    return {
+        **pages,
+        PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)),
+        AIRPORTS: (airports.SOURCE, ("airports",)),
+        HOLIDAYS: (holidays.API.format(datetime.date.today().year), ("holidays",)),
+        ANDROID: (android_levels.VERSIONS, ()),
+        TREASURY: (treasury.SITE, ("service-addresses",)),
+        receipt_portals.NAME: (receipt_portals.SOURCE, ("receipt-portals",)),
+        openrouter_limits.NAME: (openrouter_limits.SOURCE, ("openrouter-limits",)),
+        BANKS: (central_bank.SOURCE, ("banks",)),
+        LINKS: (links.HOME, links.TABLES),
+        FUNDS: (cvm_funds.SITE, ("service-addresses",)),
+        HOME_ASSISTANT: ("https://alerts.home-assistant.io", ("service-addresses",)),
+        MCP: (mcp_versions.SPEC, ()),
+        CODING: (coding_programs.TOOLS, ()),
+        google_album.NAME: (google_album.SOURCE, ()),
+        energy_rates.NAME: (energy_rates.SITE, ("service-addresses", energy_rates.HOURS)),
+        appliance_states.NAME: (open_sources.CORE, (appliance_states.TABLE,)),
+        payment_codes.NAME: (payment_codes.SOURCE, (payment_codes.TABLE,)),
+        ncm_codes.NAME: (ncm_codes.SOURCE, (ncm_codes.TABLE,)),
+        FLYERS: (links.HOME, (flyer_sites.TABLE,)),
+    }
 
 
 def neglected(folder, pages):
@@ -638,15 +658,29 @@ def settle(pending, failed, today, pages):
 # {o que diz quando não consegue ler: como lê}, uma vez por semana. Os limites do Google, os sites oficiais, os códigos e a vigia têm várias páginas, e cada uma é tentada à parte
 CHROME, RATES = "Versão do Chrome", "Índices de partida"
 HOME_NAMES = "Nomes do Home Assistant"
-WEEKLY = {CHROME: run_number("browser", CHROME, lambda today: {"chrome": weekly_numbers.chrome()}), RATES: run_number("starting-rates", RATES, weekly_numbers.rates), PHARMACY: run_popular_pharmacy, AIRPORTS: run_airports, HOLIDAYS: run_holidays, ANDROID: run_android, TREASURY: run_treasury,
-          receipt_portals.NAME: run_receipt_portals, openrouter_limits.NAME: run_openrouter, BANKS: run_banks, LINKS: run_links, FUNDS: run_funds,
-          HOME_ASSISTANT: run_review(HOME_ASSISTANT, "https://alerts.home-assistant.io e https://github.com/home-assistant/core/security/advisories",
-                                     lambda folder, _today: home_assistant_alerts.review(load(folder, "service-addresses")["data"]), "home_assistant_alerts"),
-          MCP: run_review(MCP, mcp_versions.SPEC, lambda _folder, _today: mcp_versions.review(), "mcp_versions"),
-          CODING: run_review(CODING, coding_programs.TOOLS, lambda _folder, _today: coding_programs.review(), "coding_programs"),
-          energy_rates.NAME: run_review(energy_rates.NAME, energy_rates.SITE, lambda folder, today: energy_rates.review(load(folder, "service-addresses")["data"], load(folder, energy_rates.HOURS)["data"], today), "energy_rates"),
-          google_album.NAME: run_google_album, payment_codes.NAME: run_payment_codes,
-          FLYERS: run_review(FLYERS, links.HOME, lambda folder, today: flyer_sites.review(load(folder, flyer_sites.TABLE), today), "flyer_sites")}
+WEEKLY = {
+    CHROME: run_number("browser", CHROME, lambda today: {"chrome": weekly_numbers.chrome()}),
+    RATES: run_number("starting-rates", RATES, weekly_numbers.rates),
+    PHARMACY: run_popular_pharmacy,
+    AIRPORTS: run_airports,
+    HOLIDAYS: run_holidays,
+    ANDROID: run_android,
+    TREASURY: run_treasury,
+    receipt_portals.NAME: run_receipt_portals,
+    openrouter_limits.NAME: run_openrouter,
+    BANKS: run_banks,
+    LINKS: run_links,
+    FUNDS: run_funds,
+    HOME_ASSISTANT: run_review(HOME_ASSISTANT, "https://alerts.home-assistant.io e https://github.com/home-assistant/core/security/advisories", lambda folder, _today: home_assistant_alerts.review(load(folder, "service-addresses")["data"]), "home_assistant_alerts"),
+    MCP: run_review(MCP, mcp_versions.SPEC, lambda _folder, _today: mcp_versions.review(), "mcp_versions"),
+    appliance_states.NAME: run_review(appliance_states.NAME, open_sources.CORE, lambda folder, _today: appliance_states.review(load(folder, appliance_states.TABLE)), "appliance_states"),
+    CODING: run_review(CODING, coding_programs.TOOLS, lambda _folder, _today: coding_programs.review(), "coding_programs"),
+    energy_rates.NAME: run_review(energy_rates.NAME, energy_rates.SITE, lambda folder, today: energy_rates.review(load(folder, "service-addresses")["data"], load(folder, energy_rates.HOURS)["data"], today), "energy_rates"),
+    google_album.NAME: run_google_album,
+    payment_codes.NAME: run_payment_codes,
+    ncm_codes.NAME: run_review(ncm_codes.NAME, ncm_codes.SOURCE, ncm_codes.review, "ncm_codes"),
+    FLYERS: run_review(FLYERS, links.HOME, lambda folder, today: flyer_sites.review(load(folder, flyer_sites.TABLE), today), "flyer_sites"),
+}
 
 
 def main(args=None):

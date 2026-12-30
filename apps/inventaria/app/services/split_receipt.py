@@ -1,31 +1,14 @@
 """Cada produto da nota numa categoria do GerencIA, e o total de cada uma. Só contas, sem rede e sem IA. A categoria sai, nesta ordem: do
-que a pessoa escolheu antes para o produto, do NCM (o código fiscal que vem na nota) e, no resto, da categoria padrão. A soma das partes
+que a pessoa escolheu antes para o produto, do NCM (o código fiscal que vem na nota, o product_codes.py) e, no resto, da categoria padrão. A soma das partes
 é sempre o total pago."""
 
 import math
 import re
 
+from services import product_codes
 from shared import nfce
 
 LEMBRA_MAX = 2000  # produtos com a categoria escolhida; passou disso, sai o mais antigo
-
-# o começo do NCM e o tipo do produto: vale o começo mais comprido. Comida, bebida comum e o que não está aqui: a categoria de sempre
-NCM = {k: tipo for tipo, codigos in {
-    "pets": "2309 4201",
-    "limpeza": "2828 3401 3402 3405 3808 330741 330749 4818 6307 6805 9603",
-    "higiene": "3303 3304 3305 3306 3307 340111 3401201 340130 8212 851010 960321 9615 9619",
-    "saude": "2936 3002 3003 3004 3005 3006 4014 9018 9019 902511 902519",
-    "casa": "3406 3605 3924 4419 4602 57 6301 6302 6303 6304 6911 6912 6913 7013 7321 7323 7418 7615 8211 8215 8506 8513 8539 91 94",
-    "eletro": "8414 8415 8418 8421 8422 8443 8450 8471 8508 8509 8510 8516 8517 8518 8519 8521 8523 8525 8527 8528 8544",
-    "obra": "2523 3208 3209 3210 3214 3506 3917 3925 68 69 7317 7318 7324 8201 8202 8203 8204 8205 8206 8207 8301 8302 8467 8481 8536",
-    "roupa": "4202 4203 61 62 64 65 6601 7117",
-    "escola": "3213 4820 8214 9608 9609 9610",
-    "livro": "4901 4902 4903 4904",
-    "brinquedo": "9503 9504 9505",
-    "carro": "2710 3403 3819 3820 4011 4013 8507 8511 8512 8708 8714",
-    "bebida": "2203 2204 2205 2206 2208",
-    "jardim": "0601 0602 1209 3101 3102 3103 3104 3105",
-}.items() for k in codigos.split()}
 
 # os nomes de categoria que servem para cada tipo, do melhor ao que ainda serve; nenhum: a categoria de sempre
 _CASA = r"\bcasa\b|\blar\b|utilidade|utensilio|moveis|decoracao"
@@ -47,12 +30,6 @@ NOMES = {
     "bebida": (r"bebida|\balcool",),
     "jardim": (r"\bjardi(m|nagem)\b|\bplantas?\b", _CASA),
 }
-
-
-def tipo(ncm) -> str:
-    """O tipo do produto pelo NCM; vazio: a categoria de sempre."""
-    so = re.sub(r"\D", "", str(ncm or ""))
-    return next((NCM[so[:n]] for n in range(min(8, len(so)), 1, -1) if so[:n] in NCM), "")
 
 
 def categoria_do_tipo(t: str, categorias) -> str:
@@ -78,7 +55,7 @@ def sugerir(itens, categorias, base: str, lembra) -> list:
     ids, do_tipo, out = {c["id"] for c in categorias}, {}, []
     for it in itens:
         antes = next((lembra[k] for k in chaves(it) if lembra.get(k) in ids), "")
-        t = "" if antes else tipo(it.get("ncm"))
+        t = "" if antes else product_codes.kind_of(it.get("ncm"))
         if t and t not in do_tipo:
             do_tipo[t] = categoria_do_tipo(t, categorias)
         out.append(antes or do_tipo.get(t) or base)

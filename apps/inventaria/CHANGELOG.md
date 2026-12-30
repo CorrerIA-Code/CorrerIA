@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.263.0
+
+- **Separar por categoria**: os códigos fiscais que dizem se um produto é de pets, limpeza ou casa vêm de uma tabela, que se atualiza sozinha. O que você já escolheu para um produto continua valendo mais.
+- **Tabelas**: a nova **Códigos fiscais dos produtos** aparece em **Mais › Configurações › Dados › Tabelas**, com o dia e a fonte.
+
 ## 1.262.4
 
 - **IA**: quando a IA recusa um pedido, por limite, falta de crédito ou queda, o aviso com o motivo volta a aparecer. Desde a 1.260.0, vinha só um erro.

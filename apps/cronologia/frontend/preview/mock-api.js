@@ -12,7 +12,7 @@ import { rotinasEsquecidas } from "../../rootfs/app/services/forgotten.js";
 import { scoreSettings, periodOf, tally, winnerOf } from "../../rootfs/app/services/score.js";
 import { Noites } from "../../rootfs/app/integrations/sleep.js";
 import { sensoresParaEscolher } from "../../rootfs/app/services/health-sensors.js";
-import { houseSensors } from "./mock-sensors.js";
+import { DEVICES, DEVICE_STATES, OTHER_DEVICES, houseSensors } from "./mock-sensors.js";
 import { medInfoKey as medKey } from "../src/screens/routines/medicine-info-ui.js";
 import { estoqueDaCasa, saiDaDose, tira, soma } from "../../rootfs/app/services/medicine-stock.js";
 import { etiquetaDo } from "../../rootfs/app/services/touch-tag.js";
@@ -831,10 +831,14 @@ export class MockApi extends withFootball(withVoice(Object)) {
     for (const cb of this.homeSubs) cb(clone(this._homeIndex()));
   }
 
-  async aparelhosDaCasa() {
+  async aparelhosDaCasa(palavras = false) {
     await wait(200);
-    const um = (nome, onde, ...faz) => ({ nome, onde, opcoes: faz.map((f, i) => ({ id: `${{ terminou: "sensor", abriu: "binary_sensor", desligou: "switch" }[f]}.${nome.toLowerCase().replace(/[^a-z]+/g, "_")}_${i}`, faz: f, nome: "" })) });
-    return { aparelhos: [um("Lava-louças", "Cozinha", "terminou"), um("Robô aspirador", "Sala", "terminou"), um("Tomada da lavadora", "Lavanderia", "terminou", "desligou"), um("Luz da varanda", "Varanda", "desligou"), um("Porta da lavanderia", "Lavanderia", "abriu"), um("Torneira do jardim", "Jardim", "desligou")] };
+    return { aparelhos: palavras ? OTHER_DEVICES : DEVICES };
+  }
+
+  async estadosDoAparelho() {
+    await wait(120);
+    return { estados: DEVICE_STATES };
   }
 
   async guardarAparelho(cal, uid, v) {

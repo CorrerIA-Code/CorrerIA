@@ -13,6 +13,8 @@ from _boot import UnitBase, server as S
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "integration"))
 from expense_house import CATEGORIAS, Casa, liga  # noqa: E402
 
+from data import tables  # noqa: E402
+from services import product_codes as C  # noqa: E402
 from services import split_receipt as P  # noqa: E402
 
 CHAVE = "42261212345678000190650020000123451000123456"
@@ -26,7 +28,24 @@ class Categoria(unittest.TestCase):
     def test_o_tipo_pelo_ncm(self):
         for ncm, tipo in (("23091000", "pets"), ("2309.10.00", "pets"), ("34022000", "limpeza"), ("34011190", "higiene"), ("73239300", "casa"), ("69111010", "casa"),
                           ("96032100", "higiene"), ("96031000", "limpeza"), ("39232190", ""), ("39241000", "casa"), ("04012010", ""), ("99", ""), ("2", ""), ("", ""), (None, "")):
-            self.assertEqual(P.tipo(ncm), tipo, ncm)
+            self.assertEqual(C.kind_of(ncm), tipo, ncm)
+
+    def test_the_table_of_now(self):
+        data = tables.LIMITS.tables.data(C.TABLE)
+        self.assertLessEqual(set(data["tipos"]), set(P.NOMES), "todo tipo da tabela tem uma categoria para onde ir")
+        self.addCleanup(C.use_table, data)
+        C.use_table({"tipos": {"casa": {"2309": "x"}, "novo": {"2203": "x"}}})
+        self.assertEqual([C.kind_of(n) for n in ("23091000", "22030000", "42010010")], ["casa", "novo", ""])
+        self.assertEqual(P.sugerir([{"nome": "Cerveja Lume", "ncm": "22030000"}], DO_GERENCIA, "c-mercado", {}), ["c-mercado"], "um tipo que o módulo não conhece fica na de sempre")
+
+    def test_a_bad_table_is_refused(self):
+        good = tables.LIMITS.tables.data(C.TABLE)
+        C.check_table(good)
+        kinds = good["tipos"]
+        for bad in (None, {}, {"tipos": []}, {"tipos": {}}, {"tipos": {"pets": kinds["pets"]}}, {"tipos": {**kinds, "Pets!": {"99": "x"}}}, {"tipos": {**kinds, "novo": {}}}, {"tipos": {**kinds, "novo": ["99"]}},
+                    {"tipos": {**kinds, "novo": {"2309": "repetido"}}}, *({"tipos": {**kinds, "novo": {code: name}}} for code, name in (("9", "x"), ("999999999", "x"), ("23.09", "x"), ("99", ""), ("99", 1), ("99", "x" * 5000)))):
+            with self.subTest(bad=str(bad)[-60:]), self.assertRaises(ValueError):
+                C.check_table(bad)
 
     def test_as_categorias_de_fabrica_do_gerencia(self):
         de = {t: P.categoria_do_tipo(t, DO_GERENCIA) for t in P.NOMES}

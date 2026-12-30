@@ -137,6 +137,44 @@ describe("o Aparelho no Opções da rotina", () => {
     await espera(5);
     assert.match(text(app._renderAparelhoSheet()), /Tomada 3/);
   });
+  it("a máquina que fala com outras palavras: os estados que ela já teve, e o Salvar pede um", async () => {
+    const app = await novoApp();
+    app._form = { mode: "add", kind: "rotina", aparelho: null };
+    click(app._renderAparelho(app._form), "Escolher");
+    await espera(230);
+    const janela = () => app._renderAparelhoSheet();
+    click(janela(), /^Lava-louças/); // a que o CronologIA conhece: Automático, e dá para dizer outro
+    await espera(150);
+    assert.match(text(janela()), /Terminou quando o estado é Automático Roupa seca Resfriando/);
+    click(janela(), "Outro aparelho");
+    await espera(230);
+    assert.match(text(janela()), /Forno Termina · Cozinha Secadora Termina · Lavanderia Voltar aos conhecidos/);
+    click(janela(), /^Secadora/);
+    assert.match(text(janela()), /Procurando os estados…/);
+    await espera(150);
+    assert.doesNotMatch(text(janela()), /Automático/);
+    await app._saveAparelho();
+    assert.deepEqual([app.recusou, app.avisos.at(-1)[0]], ["estados", "Toque no estado que quer dizer que terminou"]);
+    click(janela(), "Roupa seca");
+    click(janela(), "Resfriando");
+    click(janela(), "Resfriando");
+    await app._saveAparelho();
+    assert.deepEqual(app._form.aparelho, { id: "sensor.secadora_0", faz: "terminou", modo: "marca", aparelho: "Secadora", estados: ["Roupa seca"] });
+    click(app._renderAparelho(app._form), "Mudar"); // aberto de novo, cai na lista dela, com o estado marcado
+    await espera(600);
+    assert.equal(app._form.outros, true);
+    assert.match(text(janela()), /Terminou quando o estado é Roupa seca/);
+    app.api.estadosDoAparelho = () => Promise.reject(new Error("x"));
+    await app._leEstados("sensor.secadora_0");
+    assert.match(text(janela()), /O CronologIA não respondeu\./);
+    app.api.estadosDoAparelho = async () => ({ estados: [] });
+    app._form.estados = [];
+    await app._leEstados("sensor.secadora_0");
+    assert.match(text(janela()), /Nenhum estado encontrado\. Use o aparelho uma vez/);
+    click(janela(), "Voltar aos conhecidos");
+    await espera(230);
+    assert.match(text(janela()), /Robô aspirador/);
+  });
   it("no Mês, a que espera o aparelho não deixa o dia em vermelho até ele terminar", async () => {
     const app = await novoApp();
     const agora = new Date(2026, 10, 18, 10);

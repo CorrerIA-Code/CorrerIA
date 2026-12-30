@@ -60,7 +60,7 @@ class TestConsumerLaw(UnitBase):
 
     def test_the_law_of_today(self):
         self.assertEqual(tables.law(), LAW)
-        self.assertEqual([t["nome"] for t in tables.LIMITS.for_screen()], ["Prazos do Código do Consumidor", "Consulta da nota em cada estado", "Formas de pagamento da nota", "Limites do Google"])
+        self.assertEqual([t["nome"] for t in tables.LIMITS.for_screen()], ["Prazos do Código do Consumidor", "Consulta da nota em cada estado", "Formas de pagamento da nota", "Códigos fiscais dos produtos", "Limites do Google"])
 
     def test_a_state_that_moved_counts_at_once(self):
         key = "42" + "2612" + "12345678000190" + "65" + "002000012345" + "1000123456"

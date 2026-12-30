@@ -391,6 +391,14 @@ O robô passou o aspirador, e a rotina já aparece feita. A lavadora parou, e o 
 - **Lembrar depois**: a rotina só aparece no dia em que o aparelho termina, com um aviso no celular de quem faz (sem ninguém, no de todos). O **Feito** do aviso marca em nome de quem tocou. O dia em que o aparelho não trabalhou não conta como atrasado. Para uma lavadora sem dia certo, deixe a rotina em **Todo dia**.
 - **Quando**: a lista traz os aparelhos do Home Assistant que dizem quando terminam (robôs, cortadores de grama, lavadoras e tomadas que medem a energia), quando abrem (portas, portões e fechaduras) e quando desligam (interruptores, luzes, ventiladores, ar-condicionado e TV).
 
+#### A máquina que não aparece na lista
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/outro-aparelho.webp" width="260" alt="O estado que quer dizer que terminou"></p>
+
+Toque em **Outro aparelho**: a lista passa a ser a dos sensores que dizem o estado com uma palavra que o CronologIA não conhece. Escolha a sua e, em **Terminou quando o estado é**, toque na palavra que quer dizer que acabou. São as que o aparelho já teve; se não houver nenhuma, use o aparelho uma vez e volte.
+
+A mesma escolha aparece para a máquina que o CronologIA já conhece: em **Automático**, ele decide; a palavra que você marcar vale mais. As palavras conhecidas vêm da tabela **Estados dos aparelhos**, em **Mais › Configurações › Dados › Tabelas**.
+
 Na tomada que mede, o aparelho está trabalhando a partir de 10 W e terminou depois de 5 minutos abaixo disso. Menos de 3 minutos trabalhando é só um teste. No **Editar**, a escolha vale na hora; no **Adicionar**, ao salvar. A lixeira tira o aparelho.
 
 ### Mais puladas e Esquecidas

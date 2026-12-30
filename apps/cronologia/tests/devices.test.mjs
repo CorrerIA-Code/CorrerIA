@@ -7,7 +7,9 @@ import fs from "node:fs";
 import { Home } from "../rootfs/app/services/home.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { buildDescription, buildIndex, esperaAparelho, parseKind, umaVezPassadas } from "../rootfs/app/services/kinds.js";
-import { aparelhosDaCasa, fraseDo, limpaEscolha, pontoDe, sabeDizer } from "../rootfs/app/services/device-rules.js";
+import bundled from "../rootfs/app/tables/appliance-states.json" with { type: "json" };
+import { aparelhosDaCasa, checkStates, dizComPalavras, estadosQueTeve, fraseDo, limpaEscolha, pontoDe, queEstado, sabeDizer, useStates } from "../rootfs/app/services/device-rules.js";
+import { deviceTools, routineDevice } from "../rootfs/app/ai/device-tools.js";
 import { limpaAparelhos } from "../rootfs/app/integrations/devices.js";
 import { foraDoDia, resumoDosDias } from "../rootfs/app/data/history.js";
 import { turnosDe } from "../rootfs/app/services/take-turns.js";
@@ -38,6 +40,32 @@ describe("o que cada aparelho sabe dizer", () => {
     assert.deepEqual([W(9.9), W(10), W(1.2, "kW"), W("unknown"), W("x")].map((s) => pontoDe(s, "terminou")), ["parou", "vai", "vai", "", ""]);
     assert.equal(pontoDe(null, "terminou"), "");
   });
+  it("as palavras vêm da tabela: a boa entra na hora, e cada tipo de ruim é recusado", () => {
+    checkStates(bundled.data);
+    // o que valia antes da tabela continua valendo
+    for (const [quer, palavras] of [["trabalhando", "run running in_use washing rinsing spinning drying cooking cleaning heating running_maincycle running_qualquer"], ["terminou", "finish finished end ended complete completed cycle_complete program_ended done stop stopped end_of_cycle"], ["parado", "off power_off idle ready standby inactive none"], ["outros", "pause error"], ["", "xyz"]])
+      for (const p of palavras.split(" ")) assert.equal(queEstado(p), quer, p);
+    const base = { trabalhando: ["run"], terminou: ["fim_do_ciclo"], parado: ["off"], outros: [], fontes: {} };
+    for (const ruim of [null, { ...base, terminou: [] }, { ...base, parado: "off" }, { ...base, outros: ["run"] }, { ...base, terminou: ["Fim!"] }, { ...base, trabalhando: [3] }, { ...base, trabalhando: ["*"] }]) assert.throws(() => checkStates(ruim), /estados dos aparelhos/, JSON.stringify(ruim));
+    try {
+      useStates(base);
+      assert.deepEqual(["run", "fim_do_ciclo", "finished"].map((x) => pontoDe(st("sensor.lava", x), "terminou")), ["vai", "fim", ""], "vale sem reiniciar");
+    } finally {
+      useStates(bundled.data);
+    }
+  });
+  it("a máquina que fala com outras palavras: os estados que ela já teve, e o que a pessoa escolhe vale mais", () => {
+    const lava = st("sensor.lava_fase", "Secando", { friendly_name: "Secadora Fase" });
+    assert.equal(sabeDizer(lava), "");
+    assert.deepEqual([lava, st("sensor.x", "low", { device_class: "enum", options: ["low"] }), st("sensor.x", "12,5"), st("sensor.x", "2026-12-20T10:00:00Z"), st("sensor.x", "3", { unit_of_measurement: "W" }), st("sensor.x", "a", { state_class: "total" }), st("sensor.x", "a", { device_class: "timestamp" }), st("switch.x", "on"), null].map(dizComPalavras), [true, true, false, false, false, false, false, false, false]);
+    assert.deepEqual(aparelhosDaCasa({ states: [lava, st("vacuum.robo", "docked")], comPalavras: true }), [{ nome: "Secadora Fase", onde: "", opcoes: [{ id: "sensor.lava_fase", faz: "terminou", nome: "", palavras: true }] }], "só os que a tabela não reconhece");
+    assert.deepEqual(estadosQueTeve(lava, [{ s: "Aquecendo" }, { s: "unavailable" }, { state: "Roupa seca" }, { s: "Secando" }, { s: "finished" }]), [{ estado: "Secando", quer_dizer: "" }, { estado: "finished", quer_dizer: "terminou" }, { estado: "Roupa seca", quer_dizer: "" }, { estado: "Aquecendo", quer_dizer: "" }]);
+    assert.deepEqual(estadosQueTeve(st("sensor.x", "unknown", { options: ["a", "b"] }), null).map((x) => x.estado), ["a", "b"]);
+    assert.deepEqual(estadosQueTeve(null), []);
+    const p = (...s) => s.map((x) => pontoDe(st("sensor.lava_fase", x), "terminou", ["Roupa seca"]));
+    assert.deepEqual(p("Secando", "Roupa seca", "off", "pause", "unknown"), ["vai", "fim", "", "", ""]);
+    assert.equal(pontoDe(st("sensor.lava", "finished"), "terminou", ["pronto"]), "vai", "a escolha da pessoa vale mais que a tabela");
+  });
   it("a lista: um por aparelho, com o cômodo; os que terminam primeiro; a tomada de duas saídas diz qual", () => {
     const states = [
       st("light.varanda", "on", { friendly_name: "Luz da varanda" }),
@@ -65,6 +93,8 @@ describe("o que cada aparelho sabe dizer", () => {
     assert.deepEqual(limpaEscolha(v), { id: "vacuum.robo", faz: "terminou", modo: "marca", aparelho: "Robô aspirador" });
     for (const x of [null, "x", { ...v, id: "robo" }, { ...v, faz: "voou" }, { ...v, modo: "" }]) assert.equal(limpaEscolha(x), null);
     assert.equal(limpaEscolha({ ...v, aparelho: "" }).aparelho, "vacuum.robo");
+    assert.deepEqual(limpaEscolha({ ...v, estados: ["Fim", "Fim", "unknown", 3, "", "x".repeat(90)] }).estados, ["Fim"]);
+    assert.ok(!("estados" in limpaEscolha({ ...v, estados: [] })) && !("estados" in limpaEscolha({ ...v, faz: "abriu", estados: ["Fim"] })));
     assert.equal(fraseDo(limpaEscolha(v)), "Quando Robô aspirador termina, marca Feito.");
     assert.equal(fraseDo({ ...v, aparelho: "Lavadora", modo: "lembra" }), "Quando Lavadora termina, a rotina aparece.");
     const chave = "rotina|estender a roupa|ana";
@@ -274,5 +304,31 @@ describe("a que espera um aparelho não conta como atrasada", () => {
     assert.notDeepEqual(esq(null), esq([]));
     const vez = (espera) => turnosDe({ ocorrencias: [4, 5].map((n) => occ(rot(n, "Louça", "", {}, { reveza: ["Ana", "Davi"] }), espera)), marcaDe: () => null, now }).values().next().value;
     assert.deepEqual([vez(null).de, vez([dia(5)]).de], [dia(4), dia(5)]);
+  });
+});
+
+describe("pelo CorrerIA: aparelho_da_rotina", () => {
+  const rotina = { uid: "u1", summary: "Dobrar a roupa", description: buildDescription({ kind: "rotina", who: "Ana" }) };
+  const um = (nome, id, mais = {}) => ({ nome, onde: "", opcoes: [{ id, faz: "terminou", nome: "", ...mais }] });
+  const guardou = [];
+  const devices = {
+    lista: async (outros) => (outros ? [um("Secadora", "sensor.secadora", { palavras: true })] : [um("Robô", "vacuum.robo"), um("Lava-louças", "sensor.louca", { palavras: true })]),
+    estados: async (id) => (id === "sensor.secadora" ? [{ estado: "Roupa seca" }, { estado: "Secando" }] : []),
+    guarda: (raw, v) => guardou.push([raw.uid, v]),
+  };
+  const pede = (a) => routineDevice({ rotina: "c|u1", ...a }, { devices, find: async (id) => ({ raw: id === "c|u1" ? rotina : { summary: "Jantar" } }), fail: (m) => new Error(m) });
+  it("lista, liga, pede o estado que falta e tira", async () => {
+    assert.equal(deviceTools((p, r) => ({ p, r }))[0].entrada.r[0], "rotina");
+    assert.match(await pede({}), /Robô \(vacuum\.robo, terminou\).*não conhece \(mande terminou\): Secadora/);
+    assert.equal(await pede({ aparelho: "robô" }), "«Dobrar a roupa»: Quando Robô termina, marca Feito.");
+    assert.equal(await pede({ aparelho: "sensor.louca", modo: "lembra" }), "«Dobrar a roupa»: Quando Lava-louças termina, a rotina aparece.");
+    await assert.rejects(pede({ aparelho: "Secadora" }), /diga qual destes estados de Secadora quer dizer que acabou: Roupa seca, Secando/);
+    assert.match(await pede({ aparelho: "Secadora", terminou: ["roupa seca", "nada"] }), /Terminou é: Roupa seca\./);
+    assert.deepEqual(guardou.at(-1), ["u1", { id: "sensor.secadora", faz: "terminou", modo: "marca", aparelho: "Secadora", estados: ["Roupa seca"] }]);
+    await assert.rejects(pede({ aparelho: "sensor.louca", terminou: ["x"] }), /nenhum estado encontrado/);
+    await assert.rejects(pede({ aparelho: "Robô", quando: "abriu" }), /não diz quando abre/);
+    await assert.rejects(pede({ rotina: "outra" }), /o id de uma rotina/);
+    assert.equal(await pede({ tirar: true }), "«Dobrar a roupa»: sem aparelho.");
+    assert.deepEqual(guardou.at(-1), ["u1", null]);
   });
 });

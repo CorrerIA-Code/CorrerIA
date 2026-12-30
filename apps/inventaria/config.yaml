@@ -1,5 +1,5 @@
 name: InventarIA
-version: "1.262.4"
+version: "1.263.0"
 image: ghcr.io/correria-code/inventaria
 slug: inventario
 description: O que a casa tem, com fotos, valores, garantias, notas fiscais, manuais, consertos, consumíveis e leitura de fotos por IA.

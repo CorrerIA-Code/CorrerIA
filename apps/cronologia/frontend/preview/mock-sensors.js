@@ -23,3 +23,13 @@ export function houseSensors() {
   aparelho("balanca", "Balança do banheiro", [["peso", "Peso", 58.2, { unit_of_measurement: "kg", device_class: "weight" }]]);
   return { states, ents: { entities }, devs };
 }
+
+const device = (nome, onde, ...faz) => ({
+  nome,
+  onde,
+  opcoes: faz.map((f, i) => ({ id: `${{ terminou: "sensor", abriu: "binary_sensor", desligou: "switch" }[f]}.${nome.toLowerCase().replace(/[^a-z]+/g, "_")}_${i}`, faz: f, nome: "", ...(nome === "Lava-louças" || nome === "Secadora" || nome === "Forno" ? { palavras: true } : {}) })),
+});
+/** Os aparelhos da prévia que marcam a rotina e os que dizem o estado com palavras de fora da tabela. */
+export const DEVICES = [device("Lava-louças", "Cozinha", "terminou"), device("Robô aspirador", "Sala", "terminou"), device("Tomada da lavadora", "Lavanderia", "terminou", "desligou"), device("Luz da varanda", "Varanda", "desligou"), device("Porta da lavanderia", "Lavanderia", "abriu"), device("Torneira do jardim", "Jardim", "desligou")];
+export const OTHER_DEVICES = [device("Forno", "Cozinha", "terminou"), device("Secadora", "Lavanderia", "terminou")];
+export const DEVICE_STATES = ["Roupa seca", "Resfriando", "Secando", "Aquecendo"].map((estado) => ({ estado, quer_dizer: "" }));

@@ -246,7 +246,8 @@
     /** Os aparelhos do Home Assistant que marcam uma rotina do CronologIA. */
     devices: () => lit("cronologia-app", (el) => {
       const device = (nome, onde, faz) => ({ nome, onde, opcoes: [{ id: `x.${nome}`, nome: "", faz }] });
-      el.api.aparelhosDaCasa = async () => ({ aparelhos: [device("Robô aspirador", "Sala", "terminou"), device("Lavadora", "Lavanderia", "terminou"), device("Tomada da secadora", "Lavanderia", "terminou"), device("Porta da garagem", "Garagem", "abriu"), device("Luz da varanda", "Varanda", "desligou")] });
+      const others = el.api.aparelhosDaCasa.bind(el.api);
+      el.api.aparelhosDaCasa = async (words) => words ? others(true) : ({ aparelhos: [device("Robô aspirador", "Sala", "terminou"), device("Lavadora", "Lavanderia", "terminou"), device("Tomada da secadora", "Lavanderia", "terminou"), device("Porta da garagem", "Garagem", "abriu"), device("Luz da varanda", "Varanda", "desligou")] });
     }),
     /** Uma folha a mais no bloco Ideias do MemorIA, com o texto dado. */
     page: (text) => lit("memoria-app", (el) => {

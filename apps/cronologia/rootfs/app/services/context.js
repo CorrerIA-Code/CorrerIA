@@ -15,6 +15,7 @@ import { alergiasDaCasa, checkAllergens, useAllergens } from "./allergies.js";
 import { LiveTables } from "../shared/live-tables.js";
 import { TABLE as AI_ERRORS, checkTable as checkAiErrors, useTable as useAiErrors, isQuota, phrase } from "../shared/ai-errors.js";
 import { checkGuide, useGuide } from "./cleaner-rules.js";
+import { checkStates, useStates } from "./device-rules.js";
 import { checkCalendar, useCalendar } from "./vaccine-rules.js";
 import { Memoria } from "../integrations/memoria.js";
 import { Folhas } from "../shared/how-to-pages.js";
@@ -36,9 +37,9 @@ export const SHARE_DIR = process.env.SHARE_DIR || "/share";
 export const MAX_UPLOAD = 30 * 1024 * 1024;
 
 // As tabelas que mudam por fora (shared/live-tables.js): o calendário de vacinas, antes do Store, que confere por ele as doses guardadas, as datas
-// dos feriados, os alimentos das alergias e a regra da guia do eSocial
+// dos feriados, os alimentos das alergias, a regra da guia do eSocial e as palavras dos aparelhos
 export const tables = new LiveTables({
-  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens, "domestic-worker": checkGuide, [AI_ERRORS]: checkAiErrors },
+  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens, "domestic-worker": checkGuide, "appliance-states": checkStates, [AI_ERRORS]: checkAiErrors },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
   saved: path.join(DATA_DIR, "tabelas"),
   log,
@@ -49,12 +50,13 @@ function useTables() {
   useHolidays(tables.data("holidays"));
   useAllergens(tables.data("allergens").alergias);
   useGuide(tables.data("domestic-worker"));
+  useStates(tables.data("appliance-states"));
   useAiErrors(tables.data(AI_ERRORS));
 }
 useTables();
 const cleanerOn = () => !!(store.data.app.diarista && store.data.app.diarista.on);
 /** Dados › Tabelas: o nome de cada uma para a pessoa, só das que servem ao que está ligado. */
-export const tableTitles = () => ({ ...(vaccinesOn() ? { vaccines: "Calendário de vacinas do SUS" } : {}), ...(feriadosOn() ? { holidays: "Feriados nacionais" } : {}), ...(alergiasDaCasa(store.data.app.people).length ? { allergens: "Alimentos das alergias" } : {}), ...(cleanerOn() ? { "domestic-worker": "Guia do eSocial" } : {}) });
+export const tableTitles = () => ({ ...(Object.keys(store.data.aparelhos).length ? { "appliance-states": "Estados dos aparelhos" } : {}), ...(vaccinesOn() ? { vaccines: "Calendário de vacinas do SUS" } : {}), ...(feriadosOn() ? { holidays: "Feriados nacionais" } : {}), ...(alergiasDaCasa(store.data.app.people).length ? { allergens: "Alimentos das alergias" } : {}), ...(cleanerOn() ? { "domestic-worker": "Guia do eSocial" } : {}) });
 
 export const store = new Store(DATA_DIR, log);
 /** Opções › Família › Vacinas: desligada, nenhum pedido sai. */

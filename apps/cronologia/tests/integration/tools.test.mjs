@@ -81,6 +81,7 @@ describe("CorrerIA: the switch, the file and the key", () => {
       "voos",
       "gerenciar_voo",
       "cotas",
+      "aparelho_da_rotina",
       "informacoes_medicas",
       "remedio_em_casa",
       "como_usar"]);

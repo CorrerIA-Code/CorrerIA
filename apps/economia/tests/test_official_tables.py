@@ -37,11 +37,11 @@ class Check(Cenario):
         T = self.S.official_tables
         self.assertEqual((T.barcode_limit(), self.S.FACTS.per_minute), (bundled("service-limits")["data"]["open_facts"]["por_minuto"], T.barcode_limit() // 3))
         good = bundled("service-addresses")["data"]
-        self.refuses(T.check_address_table, good, [lambda d: d.pop("open_food_facts"), lambda d: d.update(open_food_facts="https://openfoodfacts.exemplo.org/api/v3.6")])
+        self.refuses(T.check_address_table, good, [lambda d: d.update(open_food_facts=None), lambda d: d.update(open_food_facts="https://openfoodfacts.exemplo.org/api/v3.6")])
 
     def test_the_servers_of_the_map(self):
         good = bundled("service-addresses")["data"]
-        self.refuses(self.S.official_tables.check_address_table, good, [lambda d: d.pop("overpass_spare"), lambda d: d.pop("anp_prices"), lambda d: d.update(overpass="https://mapa.exemplo.org/api/interpreter"),
+        self.refuses(self.S.official_tables.check_address_table, good, [lambda d: d.update(overpass_spare=None), lambda d: d.update(anp_prices=None), lambda d: d.update(overpass="https://mapa.exemplo.org/api/interpreter"),
                                                                        lambda d: d.update(overpass="http://overpass.private.coffee/api/interpreter"), lambda d: d.update(overpass="https://private.coffee.exemplo.org/api")])
         self.S.official_tables.check_address_table({**good, "overpass": good["overpass_spare"], "overpass_spare": good["overpass"]})  # a ordem pode mudar na tabela
 

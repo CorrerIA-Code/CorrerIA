@@ -4,12 +4,15 @@
 import crypto from "node:crypto";
 import { ymdOf } from "../services/kinds.js";
 import { etiquetaDo } from "../services/touch-tag.js";
-import { QUIETO, RODOU, aparelhosDaCasa, limpaEscolha, pontoDe } from "../services/device-rules.js";
+import { QUIETO, RODOU, aparelhosDaCasa, estadosQueTeve, limpaEscolha, pontoDe } from "../services/device-rules.js";
 import { asActor } from "../helpers/actor.js";
 
 const MAX = 200;
 const DIAS = 130; // os dias em que a hora chegou, para o histórico e o relatório
+const HISTORIA = 30 * 24 * 3600000; // o Home Assistant guarda 10 dias, de início
 const VALE = 24 * 3600000; // o app fechou com o aparelho trabalhando: na volta, ainda conta
+// quem segue o mesmo sensor pelo mesmo fim anda junto
+const grupoDe = (v) => JSON.stringify([v.id, v.faz, v.estados || []]);
 const hashDe = (chave) => crypto.createHash("sha1").update(`aparelho|${chave}`).digest("hex").slice(0, 10);
 
 /** O que volta do disco, conferido: {chave do item: {id, faz, modo, aparelho, nome, dias, desde?}}. */
@@ -26,16 +29,16 @@ export function limpaAparelhos(raw) {
 export class Aparelhos {
   constructor({ ha, store, log, home }) {
     Object.assign(this, { ha, store, log, home });
-    this.andando = new Map(); // "entidade|o que faz" -> {ponto, desde, ate, relogio}
+    this.andando = new Map(); // o grupoDe da escolha -> {ponto, desde, ate, relogio}
   }
 
   get todos() {
     return this.store.data.aparelhos;
   }
 
-  /** Para a tela: {chave do item: {id, faz, modo, aparelho, dias (só no Lembrar depois)}}. */
+  /** Para a tela: {chave do item: {id, faz, modo, aparelho, estados?, dias (só no Lembrar depois)}}. */
   indice() {
-    return Object.fromEntries(Object.entries(this.todos).map(([chave, { id, faz, modo, aparelho, dias }]) => [chave, { id, faz, modo, aparelho, ...(modo === "lembra" ? { dias } : {}) }]));
+    return Object.fromEntries(Object.entries(this.todos).map(([chave, { id, faz, modo, aparelho, estados, dias }]) => [chave, { id, faz, modo, aparelho, ...(estados ? { estados } : {}), ...(modo === "lembra" ? { dias } : {}) }]));
   }
 
   /** Lembrar depois: os dias em que a hora chegou; null na rotina que não espera nenhum aparelho. */
@@ -44,10 +47,20 @@ export class Aparelhos {
     return v && v.modo === "lembra" ? v.dias : null;
   }
 
-  /** Os aparelhos para escolher. */
-  async lista() {
+  /** Os aparelhos para escolher; comPalavras: os que dizem o estado com palavras que a tabela não reconhece. */
+  async lista(comPalavras = false) {
     const [states, ents, devs, areas] = await Promise.all(["get_states", "config/entity_registry/list_for_display", "config/device_registry/list", "config/area_registry/list"].map((type) => this.ha.send({ type }, 15000)));
-    return aparelhosDaCasa({ states: states || [], ents, devs: devs || [], areas: areas || [] });
+    return aparelhosDaCasa({ states: states || [], ents, devs: devs || [], areas: areas || [], comPalavras });
+  }
+
+  /** Os estados que um sensor já teve: o de agora, os do histórico e os que ele mesmo lista. */
+  async estados(id) {
+    if (!/^sensor\.[a-z0-9_]{1,200}$/.test(id)) return [];
+    const [states, historia] = await Promise.all([
+      this.ha.send({ type: "get_states" }, 15000),
+      this.ha.send({ type: "history/history_during_period", start_time: new Date(Date.now() - HISTORIA).toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true }, 15000).catch((err) => (this.log.warn(`Histórico do aparelho: ${err.message}`), null)),
+    ]);
+    return estadosQueTeve((states || []).find((s) => s.entity_id === id), (historia || {})[id]);
   }
 
   /** escolha: {id, faz, modo, aparelho}; null tira. */
@@ -89,7 +102,7 @@ export class Aparelhos {
   /** Os estados de agora: ao falar com o Home Assistant e numa escolha nova. */
   async ler() {
     const quero = new Set(Object.values(this.todos).map((v) => v.id));
-    for (const [k, a] of this.andando) if (!quero.has(k.split("|")[0])) clearTimeout(a.relogio), this.andando.delete(k);
+    for (const [k, a] of this.andando) if (!quero.has(JSON.parse(k)[0])) clearTimeout(a.relogio), this.andando.delete(k);
     if (!quero.size) return;
     const states = await this.ha.send({ type: "get_states" }, 15000).catch((err) => (this.log.warn(`Aparelhos: ${err.message}`), null));
     for (const st of states || []) if (quero.has(st.entity_id)) this.estado(st.entity_id, st, true);
@@ -97,16 +110,15 @@ export class Aparelhos {
 
   /** Um estado que mudou. primeira: o lido agora, sem saber o de antes. */
   estado(id, st, primeira = false, agora = Date.now()) {
-    const fazem = new Set(Object.values(this.todos).filter((v) => v.id === id).map((v) => v.faz));
-    for (const faz of fazem) this.anda(id, faz, st, primeira, agora);
-    return fazem.size > 0;
+    const grupos = new Map(Object.values(this.todos).filter((v) => v.id === id).map((v) => [grupoDe(v), v]));
+    for (const [k, v] of grupos) this.anda(k, v, st, primeira, agora);
+    return grupos.size > 0;
   }
 
-  anda(id, faz, st, primeira, agora) {
-    const k = `${id}|${faz}`;
-    const ponto = pontoDe(st, faz);
+  anda(k, { faz, estados }, st, primeira, agora) {
+    const ponto = pontoDe(st, faz, estados);
     if (!ponto) return;
-    const meus = Object.values(this.todos).filter((v) => v.id === id && v.faz === faz);
+    const meus = Object.values(this.todos).filter((v) => grupoDe(v) === k);
     let a = this.andando.get(k);
     if (!a) {
       // o app fechou com ele trabalhando: conta desde lá
@@ -144,11 +156,10 @@ export class Aparelhos {
   }
 
   fim(k, a, faz, agora) {
-    const [id] = k.split("|");
     const durou = a.ate - a.desde;
     clearTimeout(a.relogio);
     Object.assign(a, { desde: 0, ate: 0, relogio: null });
-    const meus = Object.entries(this.todos).filter(([, v]) => v.id === id && v.faz === faz);
+    const meus = Object.entries(this.todos).filter(([, v]) => grupoDe(v) === k);
     this.anota(meus.map(([, v]) => v), faz, 0);
     if (faz === "terminou" && durou < RODOU) return null;
     return Promise.all(meus.map(([chave, v]) => (v.modo === "marca" ? this.marca(chave, v) : this.lembra(chave, v, agora)).catch((err) => this.log.warn(`${v.aparelho}, «${v.nome}»: ${err.message}`))));

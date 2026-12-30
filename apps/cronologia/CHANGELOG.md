@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.280.0
+
+- **Aparelho da rotina**: a lavadora, a secadora, a lava-louças ou o forno que não aparecia na lista agora dá para escolher em **Outro aparelho**. Você toca na palavra que quer dizer que terminou, entre as que a máquina já teve.
+- **Mais máquinas reconhecidas**: a lista de palavras que querem dizer «terminou» se atualiza sozinha, sem esperar uma versão nova.
+- **Pelo CorrerIA**: «quando a secadora terminar, lembra de dobrar a roupa».
+
 ## 1.279.0
 
 - **Peso, pressão e febre**: você escolhe qual sensor da casa traz as medidas de cada pessoa e pet, com o valor de agora de cada um. Além do celular, serve uma balança ligada ao Home Assistant. A opção agora se chama **Trazer do celular ou da balança**.

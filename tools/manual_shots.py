@@ -213,6 +213,7 @@ SHOTS = {
         "comecar": "js:__stage.empty('cronologia') › [Vamos começar]",
         "amanha": "Limpar o ar-condicionado",
         "aparelho": "js:__stage.devices() › Mais › Rotinas › Editar Lavar a louça › css:[data-aparelho] button › Robô aspirador",
+        "outro-aparelho": "js:__stage.devices() › Mais › Rotinas › Editar Lavar a louça › css:[data-aparelho] button › Outro aparelho › ~400 › Secadora › ~300 › Roupa seca › ^Quando",
         "comodos": "js:__stage.rooms() › Adicionar › Manutenção › Ex.: Trocar o filtro de água := Limpar o filtro do ar › Quarto › ^Cômodo",
     },
     "gerencia": {

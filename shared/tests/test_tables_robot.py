@@ -554,7 +554,7 @@ class EveryTableTest(unittest.TestCase):
         self.assertEqual(update.neglected(TABLES, update.sources(TABLES)), [], "ponha a página dela na vigia (o watch.py) ou o nome em BY_HAND (o update.py)")
 
     def test_toda_leitura_diz_a_pagina(self):
-        pages, read_by_a_module = update.sources(TABLES), {update.ANDROID, update.MCP, update.HOME_NAMES, update.google_album.NAME, *(name for name, *_ in open_sources.OPEN)}
+        pages, read_by_a_module = update.sources(TABLES), {update.ANDROID, update.MCP, update.CODING, update.HOME_NAMES, update.google_album.NAME, *(name for name, *_ in open_sources.OPEN)}
         self.assertLessEqual({*update.WEEKLY, *(name for name, *_ in watch.PAGES)}, set(pages))
         for name, (url, tables) in pages.items():
             self.assertTrue(url.startswith("https://") and (tables or name in read_by_a_module or any(p[0] == name and "`" in p[2] for p in watch.PAGES)), name)

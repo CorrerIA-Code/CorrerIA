@@ -128,6 +128,7 @@ if (process.env.FAKE_APARELHOS === "1") {
   um("dev_lavadora", "Tomada da lavadora", "lavanderia", "switch.lavadora", "on");
   um("dev_portao", "Portão da garagem", "garagem", "cover.portao", "closed", { device_class: "garage" });
   um("dev_torneira", "Torneira do jardim", "jardim", "switch.torneira", "off");
+  um("dev_secadora", "Secadora", "lavanderia", "sensor.secadora_fase", "Secando"); // uma marca que fala com palavras de fora da tabela
 }
 // O carro ligado ao Home Assistant (FAKE_CARRO=1): o hodômetro e a autonomia, que não conta
 if (process.env.FAKE_CARRO === "1") {
@@ -310,6 +311,8 @@ class Conn {
             { id: "u-beto", name: "Beto", is_owner: false, group_ids: ["system-users"] },
             { id: "u-tablet", name: "Tablet da sala", is_owner: false, group_ids: ["system-users"] },
           ]);
+        case "history/history_during_period":
+          return ok(Object.fromEntries((msg.entity_ids || []).map((id) => [id, id === "sensor.secadora_fase" ? ["Aquecendo", "Secando", "Roupa seca", "unavailable", "Secando"].map((s, i) => ({ s, lu: Date.now() / 1000 - 9000 + i })) : []])));
         case "get_states":
           return ok([
             ...model.ids().map(model.stateOf),

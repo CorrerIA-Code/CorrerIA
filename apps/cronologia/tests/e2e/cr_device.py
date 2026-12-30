@@ -69,6 +69,25 @@ async def main():
         await wait_for(lambda: [c.get("by") for c in checks().values()] == ["Portão da garagem"], "the gate opened: done by it")
         check(not st.stored().get("score", {}).get("log"), "no points for anyone")
 
+        # a machine with words of its own: the states it has had, and the one that means it is over
+        await nova("Dobrar a roupa")
+        if not await apa.is_visible(): await dobra.click(); await A.wait_for_timeout(300)
+        await apa.locator(".btn").click()
+        await wait_for(lambda: _tem(sheet, "Portão da garagem"), "the devices again")
+        check("Secadora" not in await txt(sheet), "the dryer is not among the known ones")
+        await sheet.locator("button", has_text="Outro aparelho").click()
+        await sheet.locator(".pick", has_text="Secadora").click()
+        await sheet.locator(".pick", has_text="Roupa seca").click()
+        await foto("outro")
+        for w in (320, 1280):
+            await A.set_viewport_size({"width": w, "height": 844}); await A.wait_for_timeout(300)
+            check(await cabe(), f"{w}px, the states: nothing past the width")
+        await A.set_viewport_size({"width": 390, "height": 844}); await A.wait_for_timeout(300)
+        await sheet.locator(".btn.primary").click(); await A.wait_for_timeout(500)
+        await sheet.locator(".btn.primary", has_text="Adicionar").first.click()
+        await wait_for(fechou, "the routine of the dryer added")
+        await wait_for(lambda: [v.get("estados") for v in guardados().values() if v["nome"] == "Dobrar a roupa"] == [["Roupa seca"]], "the state is kept")
+
         # Lembrar depois, on a routine that exists: right away, with Desfazer
         await nova("Recolher a mangueira")
         await sheet.locator(".btn.primary", has_text="Adicionar").first.click()

@@ -1592,6 +1592,9 @@
    "domestic-worker.json": [
     "cronologia"
    ],
+   "appliance-states.json": [
+    "cronologia"
+   ],
    "medicine-icms.json": [
     "economia"
    ],
@@ -1661,6 +1664,9 @@
    ],
    "payment-codes.json": [
     "correria",
+    "inventaria"
+   ],
+   "product-codes.json": [
     "inventaria"
    ],
    "bank-notices.json": [

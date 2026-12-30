@@ -33,6 +33,7 @@ class Tables(ServerCase):
         self.assertEqual([(t["nome"], t["fonte"]) for t in shown], [("Prazos do Código do Consumidor", "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-normaatualizada-pl.html"),
                                                                          ("Consulta da nota em cada estado", "https://nfce.encat.org/consulte-sua-nota-qr-code-versao-2-0/"),
                                                                          ("Formas de pagamento da nota", "https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=/NJarYc9nus="),
+                                                                         ("Códigos fiscais dos produtos", "https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/classificacao-fiscal-de-mercadorias/download-ncm-nomenclatura-comum-do-mercosul"),
                                                                          ("Limites do Google", "https://cloud.google.com/vision/pricing")])
         for row in shown:
             self.assertRegex(row["conferida"], r"^\d{4}-\d{2}-\d{2}$")

@@ -27,7 +27,7 @@ Com o GerencIA ligado, a janela pede a forma de pagamento: **À vista / PIX / D�
 
 **Separar por categoria** (em **Mais › Configurações › Integrações › GerencIA**, vem desligada) troca a Categoria pelas **Categorias** da nota, com o total de cada uma:
 
-- A sugestão vem do que você escolheu antes para o produto ou do código fiscal da nota. Não usa IA.
+- A sugestão vem do que você escolheu antes para o produto ou do código fiscal da nota, pela tabela **Códigos fiscais dos produtos**. Não usa IA. O dia e a fonte da tabela ficam em **Mais › Configurações › Dados › Tabelas**.
 - **Trocar todos** muda a categoria inteira; tocar num produto muda só ele. O InventarIA guarda para a próxima nota.
 - Contam todos os produtos, também os desmarcados e os do Nunca controlar: eles foram pagos. O desconto, o acréscimo e os centavos ficam na maior categoria.
 - No GerencIA, cada categoria vira um lançamento da mesma compra. **Desfazer o gasto** tira todos. O GerencIA recebe só os totais; os nomes dos produtos ficam aqui.

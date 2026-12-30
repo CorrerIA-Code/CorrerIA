@@ -38,8 +38,13 @@ export const checkRoutes = {
   },
 
   // Os aparelhos da casa que sabem dizer quando terminam, abrem ou desligam; e o de uma rotina, na hora (null tira)
-  async "cronologia/aparelho/lista"(id) {
-    return this.result(id, { aparelhos: await home.aparelhos.lista() });
+  async "cronologia/aparelho/lista"(id, type, msg) {
+    return this.result(id, { aparelhos: await home.aparelhos.lista(msg.palavras === true) });
+  },
+
+  // Os estados que um deles já teve, para a pessoa dizer qual quer dizer «terminou»
+  async "cronologia/aparelho/estados"(id, type, msg) {
+    return this.result(id, { estados: await home.aparelhos.estados(String(msg.sensor || "")) });
   },
 
   "cronologia/aparelho/guardar"(id, type, msg) {
