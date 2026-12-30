@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "./_source.mjs";
 import { render } from "./_lit.mjs";
 import { SearchMixin, searchStyles } from "../frontend/src/shared/search.js";
-import { rejectedField } from "../frontend/src/shared/phone-keyboard.js";
+import { rejectedField } from "../frontend/src/shared/rejected-field.js";
 import { equipPickerStyles } from "../frontend/src/shared/equip-picker.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");

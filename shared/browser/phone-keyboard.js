@@ -1,8 +1,8 @@
 // O teclado do celular: ao abrir uma janela, o campo recebe o foco enquanto ela ainda sobe, e o navegador rola as páginas
 // em volta do app (a do Home Assistant) para "mostrar" o campo: a barra de cima some e a janela fica fora do lugar, até
 // um toque. Aqui, quando um campo de texto recebe o foco (e quando o teclado muda a altura da tela), as páginas em volta
-// voltam para o começo. A página do próprio app não é tocada. O mesmo código em todos os apps da família (phone-keyboard.js).
-(function (win) {
+// voltam para o começo. A página do próprio app não é tocada. Nos três em Lit, os campos estão dentro do Shadow DOM; nos cinco em Python, não.
+export function calmKeyboard(win = window) {
   if (!win || win.__tecladoCalmo) return;
   win.__tecladoCalmo = true;
   // Nada abre o teclado sozinho: no celular, o foco num campo de texto só vem do toque da pessoa nele. O foco que o app põe (ao abrir uma janela, a
@@ -25,7 +25,19 @@
       const r = tap.closest && tap.closest("label");
       return !!(r && (r.contains(t) || (r.htmlFor && r.htmlFor === t.id))) || !!(tap.closest && tap.closest("[data-escrever]"));
     };
-    win.addEventListener("pointerdown", (e) => { tap = target(e); tapOn = Date.now(); }, true);
+    const withFocus = () => {
+      let a = win.document && win.document.activeElement;
+      while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
+      return a;
+    };
+    // dentro da tela do app (o Shadow DOM), o foco que passa de uma coisa para outra não chega aqui em cima: do cartão da janela para o campo, do campo
+    // para o Adicionar. O que a pessoa escreve e o toque seguinte dizem que ela estava num campo
+    win.addEventListener("pointerdown", (e) => {
+      tap = target(e);
+      tapOn = Date.now();
+      if (text(withFocus())) hasLeft = tapOn;
+    }, true);
+    win.addEventListener("input", (e) => { const t = target(e); if (text(t) && t === withFocus()) isWriting = t; }, true);
     win.addEventListener("focusin", (e) => {
       const t = target(e);
       if (!text(t)) { isWriting = null; return; }
@@ -37,7 +49,7 @@
     win.addEventListener("focusout", (e) => { const t = target(e); if (text(t)) { if (t === isWriting) hasLeft = Date.now(); isWriting = null; } }, true);
     const focusOn = P.focus;
     P.focus = function () {
-      if (text(this) && !can() && !didPlay(this)) return;
+      if (text(this) && !can() && !text(withFocus()) && !didPlay(this)) return;
       return focusOn.apply(this, arguments);
     };
   }
@@ -47,17 +59,26 @@
         if (!w || w === win) continue;
         const el = w.document && w.document.scrollingElement;
         if (w.scrollY || (el && el.scrollTop)) w.scrollTo(0, 0);
-      } catch { /* outra origem: não dá para mexer */ }
+      } catch {
+        // outra origem: não dá para mexer
+      }
     }
   };
   let until = 0;
-  const cycle = () => { goBack(); if (Date.now() < until) win.setTimeout(cycle, 60); };
-  win.addEventListener("focusin", (e) => {
-    const t = (e.composedPath && e.composedPath()[0]) || e.target;
-    if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName || "")) return;
-    const stopped = Date.now() >= until;
-    until = Date.now() + 900; // a janela sobe em 0,3 s e o teclado, logo depois
-    if (stopped) cycle();
-  }, true);
+  const cycle = () => {
+    goBack();
+    if (Date.now() < until) win.setTimeout(cycle, 60);
+  };
+  win.addEventListener(
+    "focusin",
+    (e) => {
+      const t = (e.composedPath && e.composedPath()[0]) || e.target;
+      if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName || "")) return;
+      const stopped = Date.now() >= until;
+      until = Date.now() + 900; // a janela sobe em 0,3 s e o teclado, logo depois
+      if (stopped) cycle();
+    },
+    true,
+  );
   if (win.visualViewport) win.visualViewport.addEventListener("resize", goBack);
-})(window);
+}

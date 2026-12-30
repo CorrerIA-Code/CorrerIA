@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.210.15
+
+- **Por dentro**: o Voltar do celular, as abas, o arrastar para o lado e o teclado têm um código só com os outros módulos. Nada muda na tela nem no que está guardado.
+
 ## 2.210.14
 
 - **Um nome só**: o que há para fazer se chama **tarefa** nos botões, nas janelas, nos avisos, nos gráficos e no manual. **Item** é o da lista de compras: nela, a janela se chama **Novo item**. Antes, a mesma coisa aparecia dos dois jeitos.

@@ -7,6 +7,7 @@ import urllib.request
 
 from integrations import apps
 from integrations import house_assist
+from integrations import house_states
 from ai import ai_correria as ia
 from integrations import whatsapp
 from ai import home_ai
@@ -24,6 +25,9 @@ def ha_get(full_path, timeout=10):
     req = urllib.request.Request(settings.HA_API + full_path, headers={"Authorization": f"Bearer {settings.TOKEN}"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
+
+
+STATES = house_states.StateList(lambda timeout: ha_get("/states", timeout))
 
 
 # A tela do app que ainda não gravou a `tela` no correria.json (não foi aberto desde que atualizou): o Supervisor diz o endereço dela (o
@@ -70,14 +74,14 @@ def ha_people():
     if _cached_people["v"] is not None and time.time() - _cached_people["t"] < 60:
         return _cached_people["v"]
     try:
-        states = ha_get("/states")
+        states, at = STATES.read(60)
         v = sorted(({"id": s["entity_id"], "nome": (s.get("attributes") or {}).get("friendly_name") or s["entity_id"][7:],
                      "usuario": str((s.get("attributes") or {}).get("user_id") or "")}
                     for s in states if isinstance(s, dict) and str(s.get("entity_id", "")).startswith("person.")), key=lambda p: p["nome"].lower())
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
         settings.log("Não consegui ver as pessoas do Home Assistant:", e)
         return _cached_people["v"] or []
-    _cached_people.update(t=time.time(), v=v)
+    _cached_people.update(t=at, v=v)
     return v
 
 
@@ -91,16 +95,23 @@ def ha_ais():
     if _ais_cache["v"] is not None and time.time() - _ais_cache["t"] < 60:
         return _ais_cache["v"]
     try:
+        states, at = STATES.read(60)
         # Imagens, as que leem foto e PDF (o recurso de anexos da tarefa de IA, o 2 do supported_features)
         v = sorted(({"id": s["entity_id"], "nome": (s.get("attributes") or {}).get("friendly_name") or s["entity_id"][8:],
                      "imagens": bool(int((s.get("attributes") or {}).get("supported_features") or 0) & 2)}
-                    for s in ha_get("/states") if isinstance(s, dict) and str(s.get("entity_id", "")).startswith("ai_task.")),
+                    for s in states if isinstance(s, dict) and str(s.get("entity_id", "")).startswith("ai_task.")),
                    key=lambda x: x["nome"].lower())
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
         settings.log("Não consegui ver as IAs do Home Assistant:", e)
         return _ais_cache["v"] or []
-    _ais_cache.update(t=time.time(), v=v)
+    _ais_cache.update(t=at, v=v)
     return v
+
+
+def forget_ais():
+    """O Verificar de novo: as IAs do Home Assistant são pedidas agora."""
+    STATES.forget()
+    _ais_cache.update(t=0.0, v=None)
 
 
 def ai_name(c=None, ent=None):
@@ -129,11 +140,20 @@ def person_by_id(pid):
 
 # ---------------------------------------------------------------- a IA do Home Assistant com as ferramentas dos apps
 
+def _is_command(full_path):
+    """O pedido pode mudar um aparelho: um serviço (o que só devolve uma resposta, como a previsão do tempo, não) ou uma frase para o Assist."""
+    return full_path.startswith("/conversation/") or full_path.startswith("/services/") and "return_response" not in full_path
+
+
 def ha_post(full_path, body, timeout=20):
     req = urllib.request.Request(settings.HA_API + full_path, data=json.dumps(body).encode(), method="POST",
                                  headers={"Authorization": f"Bearer {settings.TOKEN}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read() or b"{}")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read() or b"{}")
+    finally:
+        if _is_command(full_path):  # também o que não respondeu: ele pode ter feito
+            STATES.forget()
 
 
 def count_usage(*a, **k):

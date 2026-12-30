@@ -1,6 +1,6 @@
 // A janela do item: o nome, o prazo, a repetição, o calendário, a hora e os detalhes. Mixed into <resolvia-panel>.
 import { html, nothing, live } from "../../vendor/lit-all.min.js";
-import { rejectedField } from "../shared/phone-keyboard.js";
+import { rejectedField } from "../shared/rejected-field.js";
 import {
   following, first, label, WEEKDAYS, MONTHS, comesBackLater, daysBetween, daysOfMonth, firstMonth,
 } from "../../../rootfs/app/services/repeat-types.js";

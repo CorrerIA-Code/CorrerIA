@@ -229,20 +229,11 @@ def open_database():
     return None
 
 
-def _file_brand():
-    try:
-        file = DATABASE.full_path()
-        st = os.stat(file)
-    except OSError:
-        return None
-    return file, st.st_ino, st.st_mtime_ns, st.st_size
-
-
 def revision():
     """A revisão de agora, que a tela aberta pergunta a cada 20 s. O banco que não mudou desde a última leitura não é lido de novo; o que mudou é lido
     inteiro, e é assim que a tela fica sabendo que ele não abriu."""
     with LOCK:
-        brand = _file_brand()
+        brand = DATABASE.stamp()
         if brand and brand == _READ_FILE["brand"] and not _BAD_FILE["erro"]:
             return _READ_FILE["rev"]
         return load()["rev"]
@@ -250,7 +241,7 @@ def revision():
 
 def load():
     with LOCK:
-        brand = _file_brand()  # antes de ler: o que mudar no meio é lido de novo
+        brand = DATABASE.stamp()  # antes de ler: o que mudar no meio é lido de novo
         _READ_FILE["brand"] = None
         try:
             raw = DATABASE.read("dados")
@@ -324,7 +315,6 @@ def save(d, version=True, reason="auto", on_top=False):
             calc.old_statements(d)
         else:
             calc.stamp_paid(d, _PAID_FILE)
-        _READ_FILE["brand"] = None  # duas gravações seguidas podem ficar com a mesma data e o mesmo tamanho
         if _BAD_FILE["erro"]:
             DATABASE.restock("dados", d)
         else:

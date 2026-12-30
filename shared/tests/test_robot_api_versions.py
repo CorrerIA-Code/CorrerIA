@@ -134,9 +134,10 @@ class RobotApiVersionsTest(unittest.TestCase):
                 self.assertIn(f"troque só o número em `tables/{table}.json`", issues[0]["body"])
 
     def test_the_new_one_of_ibge_and_steam(self):
-        self.pages[robot.IBGE.format("v4") + robot.IBGE_SAMPLES["ibge_maps"]] = '[{"id": 1}]'
+        newer = f"v{int(DATA['ibge_maps'][1:]) + 1}"
+        self.pages[robot.IBGE.format(newer) + robot.IBGE_SAMPLES["ibge_maps"]] = '[{"id": 1}]'
         self.pages[robot.STEAM] = self.pages[robot.STEAM].replace('"GetWishlist": {"version": 1}', '"GetWishlist": {"version": 2}')
-        self.assertEqual([x["title"] for x in self.run_it()[0]], ["IBGE (o mapa): saiu a versão v4 da API", "Steam (a lista de desejos): saiu a versão v2 da API"])
+        self.assertEqual([x["title"] for x in self.run_it()[0]], [f"IBGE (o mapa): saiu a versão {newer} da API", "Steam (a lista de desejos): saiu a versão v2 da API"])
         self.pages[robot.STEAM] = "{}"
         self.assertIn("Versões das APIs: não entendi a página do Steam (a loja)", [x["title"] for x in self.run_it()[0]])
 

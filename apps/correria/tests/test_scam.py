@@ -8,7 +8,7 @@ import unittest.mock as mock
 
 from tests import test_server as TS
 from services import scam_signs as G
-from shared import site_registry
+from shared import pix_payload, site_registry
 
 S = TS.S
 TODAY = date(2026, 12, 26)
@@ -36,7 +36,7 @@ def field(k, v):
 def pix(key=CPF, value="89.90", name="LOJA AZUL", url=""):
     account = field("00", "br.gov.bcb.pix") + (field("25", url) if url else field("01", re.sub(r"[.\-/]", "", key) if key in (CPF, CNPJ, CNPJ_LETTERS) else key))
     s = field("00", "01") + field("26", account) + field("52", "0000") + field("53", "986") + (field("54", value) if value else "") + field("58", "BR") + field("59", name) + field("60", "CIDADE") + field("62", field("05", "***")) + "6304"
-    return s + G._crc16(s)
+    return s + pix_payload.checksum(s)
 
 
 class Brands(unittest.TestCase):

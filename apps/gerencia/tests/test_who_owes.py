@@ -7,6 +7,7 @@ from tests.base import import_server
 S = import_server()
 from services import who_owes as A  # noqa: E402
 from services import payment_code  # noqa: E402
+from shared import pix_payload  # noqa: E402
 from ai import tools_gerencia as F  # noqa: E402
 from assistant import definitions_gerencia as definitions  # noqa: E402
 
@@ -93,12 +94,12 @@ class Pix(unittest.TestCase):
         r = A.charge("ana@exemplo.com", "Ana Conceição", 230.5)
         read_data = payment_code.read(r["codigo"])
         self.assertEqual((read_data["tipo"], read_data["valor"]), ("pix", 230.5))
-        fields = payment_code._tlv(r["codigo"])
+        fields = pix_payload.fields(r["codigo"])
         self.assertEqual((fields["59"], fields["60"], fields["58"], fields["53"]), ("Ana Conceicao", "BRASIL", "BR", "986"))
-        self.assertEqual(payment_code._tlv(fields["26"]), {"00": "br.gov.bcb.pix", "01": "ana@exemplo.com"})
+        self.assertEqual(pix_payload.fields(fields["26"]), {"00": "br.gov.bcb.pix", "01": "ana@exemplo.com"})
         self.assertRegex(r["desenho"], r"^(M\d+ \d+h\d+v1h-\d+z)+$")
-        self.assertEqual(payment_code._tlv(A.pix_code("x@y.com", "Ç" * 3 + "é, José da Silva Santos Oliveira", 1))["59"], "CCCe Jose da Silva Santos")
-        self.assertEqual(payment_code._tlv(A.pix_code("x@y.com", "🙂", 1))["59"], "PIX")
+        self.assertEqual(pix_payload.fields(A.pix_code("x@y.com", "Ç" * 3 + "é, José da Silva Santos Oliveira", 1))["59"], "CCCe Jose da Silva Santos")
+        self.assertEqual(pix_payload.fields(A.pix_code("x@y.com", "🙂", 1))["59"], "PIX")
 
     def test_o_que_nao_da(self):
         for key, value in (("Ana", 10), ("ana@exemplo.com", 0), ("ana@exemplo.com", "x"), ("ana@exemplo.com", 1e9)):

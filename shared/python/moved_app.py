@@ -1,42 +1,27 @@
 """A mudança de um app para o repositório novo. No Home Assistant, o app de outro repositório é outro app, com a pasta de dados vazia. O
-antigo guarda uma cópia completa da pasta dele (os dados, as fotos, as chaves, as senhas e as contas ligadas) na pasta share; o novo a
+antigo guardou uma cópia completa da pasta dele (os dados, as fotos, as chaves, as senhas e as contas ligadas) na pasta share; o novo a
 recebe ao ligar, confere cada arquivo e só então apaga a cópia. Nada do que já estava no app novo se perde: vai para uma pasta ao lado.
 
 share/<app>/mudanca/dados/…: os arquivos, como estavam na pasta de dados
 share/<app>/mudanca/mudanca.json: o app, a versão, quando e, de cada arquivo, o tamanho e o sha256
 
-O mesmo formato no shared/node/moved-app.js."""
+O mesmo formato no shared/node/moved-app.js. O lado do app antigo, que já não existe, fica só nos testes (shared/tests/old_app.py)."""
 import contextlib
 import hashlib
 import json
 import os
 import shutil
-import sqlite3
 import threading
 import urllib.request
 from datetime import datetime
 
 FOLDER = "mudanca"
-OUT_MARK = {"options.json", "mudanca-recebida.json"}  # o options.json é do Home Assistant: cada instalação tem o seu
-ENDS = ("-wal", "-shm", "-journal", ".tmp", ".parte")
 STORES = "antes-da-mudanca"
 SLACK = 200 * 1024 * 1024
 
 
 class ChangeError(Exception):
     """A frase para a tela."""
-
-
-def _files(root):
-    """Os arquivos da pasta de dados que vão, pelo caminho com barras. Nada de atalho (o Chrome virtual cria uns): poderia levar para fora dela."""
-    for folder, folders, names in os.walk(root):
-        rel = os.path.relpath(folder, root).replace(os.sep, "/")
-        folders[:] = sorted(p for p in folders if not os.path.islink(os.path.join(folder, p)) and not (rel == "." and (p.startswith(STORES) or p.startswith("."))))
-        for n in sorted(names):
-            c = os.path.join(folder, n)
-            if os.path.islink(c) or not os.path.isfile(c) or n.endswith(ENDS) or (rel == "." and n in OUT_MARK):
-                continue
-            yield n if rel == "." else f"{rel}/{n}"
 
 
 def _copy(src, to):
@@ -53,79 +38,10 @@ def _copy(src, to):
     return {"tamanho": size, "sha256": h.hexdigest()}
 
 
-def _database(full_path):
-    with open(full_path, "rb") as f:
-        return f.read(16) == b"SQLite format 3\0"
-
-
-def _copy_database(src, to):
-    """O banco em uso: a cópia do próprio SQLite, inteira mesmo com alguém gravando."""
-    middle = to + ".parte"
-    os.makedirs(os.path.dirname(to), mode=0o700, exist_ok=True)
-    try:
-        with contextlib.closing(sqlite3.connect(src, timeout=30)) as a, contextlib.closing(sqlite3.connect(middle)) as b:
-            a.backup(b)
-            b.execute("PRAGMA journal_mode=DELETE")
-        return _copy(middle, to)
-    finally:
-        with contextlib.suppress(OSError):
-            os.remove(middle)
-
-
 def _fits(folder, dimension):
     free = shutil.disk_usage(folder).free
     if free < dimension + SLACK:
         raise ChangeError(f"Falta espaço no Home Assistant: a cópia precisa de {round((dimension + SLACK) / 1048576)} MB, e há {round(free / 1048576)} MB livres.")
-
-
-def prepare(data, share, app, version):
-    """No app antigo: guarda a cópia completa na pasta share. Devolve {arquivos, tamanho}. ChangeError: a frase para a tela."""
-    try:
-        os.makedirs(share, exist_ok=True)
-    except OSError as e:
-        raise ChangeError(f"Não consegui abrir a pasta share do Home Assistant ({e}).") from e
-    names = list(_files(data))
-    if not names:
-        raise ChangeError("Este módulo ainda não tem dados para levar.")
-    _fits(share, sum(os.path.getsize(os.path.join(data, *n.split("/"))) for n in names))
-    part, ready = os.path.join(share, FOLDER + ".parte"), os.path.join(share, FOLDER)
-    shutil.rmtree(part, ignore_errors=True)
-    try:
-        os.makedirs(part, mode=0o700)
-        profiles = {}
-        for n in names:
-            src, to = os.path.join(data, *n.split("/")), os.path.join(part, "dados", *n.split("/"))
-            try:
-                profiles[n] = _copy_database(src, to) if _database(src) else _copy(src, to)
-            except FileNotFoundError:  # saiu no meio (uma cópia antiga apagada na hora)
-                continue
-        info_card = {"app": app, "versao": version, "em": datetime.now().astimezone().isoformat(timespec="seconds"), "arquivos": profiles}
-        with os.fdopen(os.open(os.path.join(part, "mudanca.json"), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
-            json.dump(info_card, f, ensure_ascii=False)
-            f.flush()
-            os.fsync(f.fileno())
-        shutil.rmtree(ready, ignore_errors=True)
-        os.rename(part, ready)
-    except (OSError, sqlite3.Error) as e:
-        shutil.rmtree(part, ignore_errors=True)
-        raise ChangeError(f"Não consegui guardar a cópia ({e}). Nada mudou neste módulo.") from e
-    return {"arquivos": len(profiles), "tamanho": sum(x["tamanho"] for x in profiles.values())}
-
-
-def give_up(share):
-    """Apaga a cópia guardada na pasta share, também a que ficou pela metade: ela tem as chaves e as senhas."""
-    for n in (FOLDER, FOLDER + ".parte"):
-        shutil.rmtree(os.path.join(share, n), ignore_errors=True)
-
-
-def stored(share):
-    """A cópia que espera o app novo: {versao, em, arquivos, tamanho}, ou None."""
-    try:
-        with open(os.path.join(share, FOLDER, "mudanca.json"), encoding="utf-8") as f:
-            d = json.load(f)
-        return {"versao": d["versao"], "em": d["em"], "arquivos": len(d["arquivos"]), "tamanho": sum(x["tamanho"] for x in d["arquivos"].values())}
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        return None
 
 
 def _right_name(n):

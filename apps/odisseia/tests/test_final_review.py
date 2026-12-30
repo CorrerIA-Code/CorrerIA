@@ -59,6 +59,15 @@ class DataThatCorrupts(Base):
         self.assertEqual(self.get("/api/estado")[1]["voltou"], "")
         self.assertEqual(self.post("/api/dados/entendi")[0], 200, "de novo, nada acontece")
 
+    def test_the_open_screen_learns_it_from_the_revision(self):
+        self.key()
+        self.version(("filme", 101))
+        self.add("serie", 202)
+        before = [self.get("/api/rev")[1]["rev"] for _ in range(2)]
+        self.break_text("{")
+        self.assertNotEqual(self.get("/api/rev")[1]["rev"], before[1], "a tela pede a casa de novo, e o aviso aparece")
+        self.assertTrue(self.get("/api/estado")[1]["voltou"])
+
     def test_pula_a_versao_que_tambem_estragou(self):
         self.key()
         good = self.version(("filme", 101))

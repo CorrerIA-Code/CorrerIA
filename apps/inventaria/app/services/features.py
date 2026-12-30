@@ -2,8 +2,8 @@
 import re
 import threading
 
-from ai import requests_inventaria as requests, web_photos
-from data import files, restore, store
+from ai import requests_inventaria as requests
+from data import files, store
 from helpers import dates, text_inventaria as text
 from integrations import web_pages
 from services import news
@@ -116,10 +116,7 @@ def rec_clear() -> dict:
     """Apaga os recursos de todos os
     eletrônicos e para as buscas de recursos em andamento (as que acharem depois não gravam)."""
     requests.need_ai_on()
-    for jid, job in web_pages.web_jobs():
-        if job.get("kind") == "recursos" or (job.get("kind") == "lote" and job.get("so") == "recursos"):
-            job.update(cancelled=True, cleared=True)
-            web_pages.WEB_JOBS.pop(jid, None)
+    jobs.stop(lambda job: job.get("kind") == "recursos" or (job.get("kind") == "lote" and job.get("so") == "recursos"))
     with REC_LOCK:
         files.write_json_atomic(settings.REC_FILE, {})
     return {}
@@ -127,14 +124,7 @@ def rec_clear() -> dict:
 
 def rec_job_start(body: dict) -> dict:
     requests.need_ai_on()
-    it = store.STORE.item(str(body.get("item") or ""))
-    if not it:
-        raise settings.ApiError(404, "Item não encontrado.")
-    if it.get("cat") not in settings.REC_CATS:
-        raise settings.ApiError(400, "Os recursos são dos eletrônicos, das utilidades e dos veículos.")
-    if not settings.SUPERVISOR_TOKEN and not settings.AI_MOCK:
-        raise settings.ApiError(503, restore.NO_API)
-    details, entity = " ".join(str(it.get("details") or "").split())[:300], web_photos.search_entity()
+    it, details, entity = news.item_to_search(body, settings.REC_CATS, "Os recursos são dos eletrônicos, das utilidades e dos veículos.")
 
     def make(job):
         found = ai_find_rec(it["name"], details, entity)

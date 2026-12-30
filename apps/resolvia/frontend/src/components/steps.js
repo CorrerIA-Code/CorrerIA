@@ -4,7 +4,7 @@
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 import { isDone, keyOf, failedMsg, taskOrItem } from "../helpers/util.js";
-import { rejectedField } from "../shared/phone-keyboard.js";
+import { rejectedField } from "../shared/rejected-field.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
 import { loadInto, renamedFrom, saveTask } from "../core/load.js";
 

@@ -136,10 +136,7 @@ def market_clear() -> dict:
     """Apaga os preços de mercado guardados e para as pesquisas em andamento."""
     if not image_search.serpapi_grocery_on():
         requests.need_ai_on()
-    for jid, job in web_pages.web_jobs():
-        if job.get("kind") in ("mercado", "merc-lote"):
-            job.update(cancelled=True, cleared=True)
-            web_pages.WEB_JOBS.pop(jid, None)
+    jobs.stop(lambda job: job.get("kind") in ("mercado", "merc-lote"))
     with MARKET_LOCK:
         files.write_json_atomic(settings.MARKET_FILE, {})
     return {}

@@ -116,10 +116,7 @@ def par_dismiss(iid: str) -> dict:
 def par_clear() -> dict:
     """Apaga os pareceres de todos os consumíveis e para as avaliações em andamento."""
     requests.need_ai_on()
-    for jid, job in web_pages.web_jobs():
-        if job.get("kind") in ("parecer", "par-lote"):
-            job.update(cancelled=True, cleared=True)
-            web_pages.WEB_JOBS.pop(jid, None)
+    jobs.stop(lambda job: job.get("kind") in ("parecer", "par-lote"))
     with PAR_LOCK:
         files.write_json_atomic(settings.PAR_FILE, {})
     return {}

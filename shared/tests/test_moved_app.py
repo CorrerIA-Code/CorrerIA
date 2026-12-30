@@ -12,14 +12,16 @@ import unittest
 from contextlib import closing, suppress
 import unittest.mock as mock
 
+import old_app as OLD
 from shared import moved_app as M
 
-NODE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "node", "moved-app.js")
+SHARED = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NODE, OLD_NODE = os.path.join(SHARED, "node", "moved-app.js"), os.path.join(SHARED, "testing", "node", "_old-app.mjs")
 
 
 def node(code, *args):
     """O mesmo módulo em Node (o ResolvIA, o CronologIA e o MemorIA). Devolve o que ele escreveu, em JSON."""
-    prog = "const M = await import(require('node:url').pathToFileURL(process.argv[1]));" + code
+    prog = f"const get = (p) => import(require('node:url').pathToFileURL(p)); const M = await get(process.argv[1]); const OLD = (await get({json.dumps(OLD_NODE)})).oldApp(M);" + code
     r = subprocess.run(["node", "--no-warnings", "-e", f"(async () => {{ {prog} }})()", NODE, *args], capture_output=True, text=True, encoding="utf-8", timeout=30)
     if r.returncode:
         raise AssertionError(r.stderr[-600:])
@@ -77,9 +79,9 @@ class TestChange(unittest.TestCase):
         return {k: v for k, v in everything(self.new_item).items() if k not in ("options.json", "mudanca-recebida.json") and not k.startswith(M.STORES)}
 
     def test_tudo_chega_igual_e_a_copia_sai(self):
-        r = M.prepare(self.old, self.share, "casa", "1.2.3")
+        r = OLD.prepare(self.old, self.share, "casa", "1.2.3")
         self.assertEqual(r["arquivos"], len(self.awaited))
-        self.assertEqual({k: v for k, v in M.stored(self.share).items() if k != "em"}, {"versao": "1.2.3", **r})
+        self.assertEqual({k: v for k, v in OLD.stored(self.share).items() if k != "em"}, {"versao": "1.2.3", **r})
         if os.name != "nt":
             for c in ("mudanca", "mudanca/mudanca.json", "mudanca/dados/segredos.json"):
                 self.assertEqual(stat.S_IMODE(os.stat(os.path.join(self.share, c)).st_mode) & 0o077, 0, f"só o app lê: {c}")
@@ -87,13 +89,13 @@ class TestChange(unittest.TestCase):
         self.assertEqual(self.in_new(), self.awaited, "os dados, as fotos e as chaves, iguais")
         with open(os.path.join(self.new_item, "options.json"), encoding="utf-8") as f:
             self.assertIn("novo", f.read(), "as opções do Home Assistant são as do app novo")
-        self.assertEqual((os.listdir(self.share), M.stored(self.share)), ([], None), "a cópia com as chaves não fica para trás")
+        self.assertEqual((os.listdir(self.share), OLD.stored(self.share)), ([], None), "a cópia com as chaves não fica para trás")
         self.assertIsNone(self.receive(), "de novo: nada a receber")
         self.assertEqual(everything(self.old)["segredos.json"], self.awaited["segredos.json"], "o antigo fica como estava")
 
     def test_o_que_o_novo_ja_tinha_fica_ao_lado(self):
         writes_text(self.new_item, "casa.json", "aberto antes da hora")
-        M.prepare(self.old, self.share, "casa", "1")
+        OLD.prepare(self.old, self.share, "casa", "1")
         self.assertTrue(self.receive())
         self.assertEqual(self.in_new(), self.awaited)
         side = [n for n in os.listdir(self.new_item) if n.startswith(M.STORES)]
@@ -116,7 +118,7 @@ class TestChange(unittest.TestCase):
         self.assertIn("Nada se perdeu", requests[0][1]["message"])
 
     def test_uma_copia_estragada_nao_entra_e_nao_some(self):
-        M.prepare(self.old, self.share, "casa", "1")
+        OLD.prepare(self.old, self.share, "casa", "1")
         c = os.path.join(self.share, "mudanca", "dados", "segredos.json")
         for text in (b'{"chave": "trocada!!!"}', b""):
             with self.subTest(text), open(c, "wb") as f:
@@ -124,13 +126,13 @@ class TestChange(unittest.TestCase):
             self.assertIsNone(self.receive())
             self.assertEqual(self.in_new(), {}, "nada pela metade")
             self.assertIn("segredos.json não confere", self.says[-1])
-            self.assertTrue(M.stored(self.share), "a cópia continua lá")
+            self.assertTrue(OLD.stored(self.share), "a cópia continua lá")
         os.remove(c)
         self.assertIsNone(self.receive())
         self.assertEqual(os.listdir(self.new_item), ["options.json"])
 
     def test_de_outro_app_ou_com_caminho_para_fora(self):
-        M.prepare(self.old, self.share, "casa", "1")
+        OLD.prepare(self.old, self.share, "casa", "1")
         self.assertIsNone(self.receive("outro"))
         self.assertIn("a cópia é do casa", self.says[-1])
         file = os.path.join(self.share, "mudanca", "mudanca.json")
@@ -156,7 +158,7 @@ class TestChange(unittest.TestCase):
                 shutil.rmtree(self.new_item)
                 os.makedirs(self.new_item)
                 writes_text(self.new_item, "velho.json", "do novo")
-                M.prepare(self.old, self.share, "casa", "1")
+                OLD.prepare(self.old, self.share, "casa", "1")
                 times = []
 
                 def falls(a, b):
@@ -175,14 +177,14 @@ class TestChange(unittest.TestCase):
 
     def test_sem_espaco_sem_dados_e_o_disco_que_falha(self):
         with mock.patch.object(M.shutil, "disk_usage", return_value=mock.Mock(free=1024)), self.assertRaisesRegex(M.ChangeError, r"^Falta espaço no Home Assistant: a cópia precisa de \d+ MB, e há 0 MB livres\.$"):
-            M.prepare(self.old, self.share, "casa", "1")
+            OLD.prepare(self.old, self.share, "casa", "1")
         with self.assertRaisesRegex(M.ChangeError, "ainda não tem dados"):
-            M.prepare(self.new_item, self.share, "casa", "1")
-        M.prepare(self.old, self.share, "casa", "1")
+            OLD.prepare(self.new_item, self.share, "casa", "1")
+        OLD.prepare(self.old, self.share, "casa", "1")
         with mock.patch.object(M, "_copy", side_effect=OSError("cheio")), self.assertRaisesRegex(M.ChangeError, "Nada mudou neste módulo"):
-            M.prepare(self.old, self.share, "casa", "2")
-        self.assertEqual((os.listdir(self.share), M.stored(self.share)["versao"]), (["mudanca"], "1"), "a de antes continua inteira")
-        M.give_up(self.share)
+            OLD.prepare(self.old, self.share, "casa", "2")
+        self.assertEqual((os.listdir(self.share), OLD.stored(self.share)["versao"]), (["mudanca"], "1"), "a de antes continua inteira")
+        OLD.give_up(self.share)
         self.assertEqual(os.listdir(self.share), [])
 
 
@@ -191,20 +193,20 @@ class TestNode(TestChange):
 
     def setUp(self):
         super().setUp()
-        t = mock.patch.multiple(M, prepare=self.store_in_node, receive=self.receive_on_node)
-        t.start()
-        self.addCleanup(t.stop)
+        for t in (mock.patch.object(OLD, "prepare", self.store_in_node), mock.patch.object(M, "receive", self.receive_on_node)):
+            t.start()
+            self.addCleanup(t.stop)
 
     @staticmethod
     def store_in_node(*args):
-        r = node("try { console.log(JSON.stringify(M.prepare(...process.argv.slice(2)))) } catch (e) { console.log(JSON.stringify({ erro: e.message })) }", *args)
+        r = node("try { console.log(JSON.stringify(OLD.prepare(...process.argv.slice(2)))) } catch (e) { console.log(JSON.stringify({ erro: e.message })) }", *args)
         if "erro" in r:
             raise M.ChangeError(r["erro"])
         return r
 
     @staticmethod
     def receive_on_node(data, share, app, log):
-        r = node("const diz = []; const r = M.receive(...process.argv.slice(2), (t) => diz.push(t)); console.log(JSON.stringify({ r, diz, guardada: M.stored(process.argv[3]) }))", data, share, app)
+        r = node("const diz = []; const r = M.receive(...process.argv.slice(2), (t) => diz.push(t)); console.log(JSON.stringify({ r, diz, guardada: OLD.stored(process.argv[3]) }))", data, share, app)
         for t in r["diz"]:
             log(t)
         return r["r"]
@@ -222,7 +224,7 @@ class TestNode(TestChange):
         """A troca que o Python começou, o Node termina (o formato do meio do caminho é o mesmo)."""
         real, times = os.rename, []
         writes_text(self.new_item, "velho.json", "do novo")
-        M.prepare(self.old, self.share, "casa", "1")
+        OLD.prepare(self.old, self.share, "casa", "1")
 
         def falls(a, b):
             times.append(a)
@@ -236,7 +238,7 @@ class TestNode(TestChange):
 
     def test_sem_espaco_sem_dados_e_o_disco_que_falha(self):
         with self.assertRaisesRegex(M.ChangeError, "ainda não tem dados"):
-            M.prepare(self.new_item, self.share, "casa", "1")
+            OLD.prepare(self.new_item, self.share, "casa", "1")
 
     def test_o_python_guarda_e_o_node_recebe(self):
         PY_PREPARE(self.old, self.share, "casa", "7")
@@ -244,7 +246,7 @@ class TestNode(TestChange):
         self.assertEqual(self.in_new(), self.awaited)
 
 
-PY_PREPARE, PY_RECEIVE = M.prepare, M.receive
+PY_PREPARE, PY_RECEIVE = OLD.prepare, M.receive
 
 
 if __name__ == "__main__":

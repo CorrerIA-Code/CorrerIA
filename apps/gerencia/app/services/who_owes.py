@@ -7,10 +7,9 @@ A chave Pix de cada pessoa fica nos ajustes (`pix`: {nome: chave}) e só sai no 
 import re
 import unicodedata
 
-from services import payment_code
 from services import calc
 from services import income_tax
-from shared import qr
+from shared import pix_payload, qr
 
 PIX_MAX = 20
 
@@ -140,7 +139,7 @@ def pix_code(key, name, value):
     cleaned = " ".join(re.sub(r"[^A-Za-z0-9 ]", " ", cleaned).split())[:25].strip() or "PIX"
     s = (field("00", "01") + field("26", field("00", "br.gov.bcb.pix") + field("01", key)) + field("52", "0000") + field("53", "986")
          + field("54", f"{value:.2f}") + field("58", "BR") + field("59", cleaned) + field("60", "BRASIL") + field("62", field("05", "***")) + "6304")
-    return s + payment_code._crc16(s)
+    return s + pix_payload.checksum(s)
 
 
 def charge(key, name, value):

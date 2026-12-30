@@ -125,6 +125,31 @@ class State(RouteList):
                 self.assertEqual(self.asks("GET", route)[0], 200)
             self.assertEqual((opened.call_count, asked.count(self.S.OFFERS)), (config_times, offer_times), route)
 
+    def test_the_open_screen_asks_if_anything_changed_without_reading_the_house(self):
+        S, read, seen = self.S, self.S.DATABASE.read, []
+        rev = lambda: self.asks("GET", "/api/rev")[1]  # noqa: E731
+        with mock.patch.object(S.DATABASE, "read", side_effect=lambda doc: seen.append(doc) or read(doc)):
+            first = rev()
+            self.assertEqual(sorted(first), ["correria", "dados", "rev", "sem_banco", "sync"])
+            seen.clear()
+            self.assertEqual([rev() for _ in range(3)], [first] * 3)
+            # a sincronização e o CorrerIA mudam sem mexer na revisão
+            with mock.patch.dict(S.SYNC, ultima="2026-12-30T10:00:00", erro="A lista saiu do Home Assistant."), mock.patch.dict(S.CORRERIA_USAGE, ultimo={"app": "Claude"}):
+                now = rev()
+            self.assertEqual((now["sync"]["ultima"], now["sync"]["erro"], now["correria"]), ("2026-12-30T10:00:00", "A lista saiu do Home Assistant.", {"ligada": False, "ultimo": {"app": "Claude"}}))
+            self.assertEqual((now["rev"], seen), (first["rev"], []), "nada mudou no banco: nada é lido")
+            S.write_config({**S.load_config(), "lista": [{"produto": "Arroz"}], "correria": True})
+            seen.clear()
+            after = rev()
+            self.assertEqual((after["rev"], after["correria"]["ligada"]), (S.load_config()["rev"], True))
+            self.assertGreater(after["rev"], first["rev"])
+            seen.clear()
+            self.assertEqual((rev(), seen), (after, []))
+            S.DATABASE.write("ofertas", {"lista": [], "categorias": []})  # outro documento no mesmo banco
+            self.assertEqual((rev(), seen), (after, ["config"]))
+        everything = self.asks("GET", "/api/estado")[1]
+        self.assertEqual({k: everything[k] for k in after if k != "rev"}, {k: v for k, v in after.items() if k != "rev"}, "o mesmo que o estado diz")
+
     def test_estado_com_o_usuario_do_ingress(self):
         _st, d = self.asks("GET", "/api/estado", hdr={"X-Remote-User-Display-Name": "Davi"})
         self.assertEqual(d["usuario"], "Davi")
@@ -671,6 +696,23 @@ class CorruptData(RouteList):
         self.assertEqual(self.asks("POST", "/api/dados/entendi"), (200, {"ok": True, "dados": {}}))
         self.assertEqual(self.asks("GET", "/api/estado")[1]["dados"], {})
         self.assertEqual(len(self.bad()), 1)
+
+    def test_the_open_screen_learns_that_the_data_did_not_open(self):
+        S = self.S
+        good, before = S.store_version("importar", force=True), self.asks("GET", "/api/rev")[1]
+        self.assertEqual(before["dados"], {})
+        self.cuts()
+        when = S.datetime.strptime(good[7:22], "%Y%m%d-%H%M%S").isoformat()
+        after = [self.asks("GET", "/api/rev")[1] for _ in range(2)]
+        self.assertEqual([a["dados"] for a in after], [{"voltou": when}] * 2)
+        self.assertGreater(after[0]["rev"], before["rev"], "a tela pede a casa de novo")
+        self.cuts()
+        for v in os.listdir(S.VERSIONS):
+            os.remove(os.path.join(S.VERSIONS, v))
+        S.safe_files.delete(S.DATABASE.backup)
+        for _ in range(2):
+            r = self.asks("GET", "/api/rev")[1]
+            self.assertEqual((r["rev"], r["dados"]), (0, {"nao_abriu": True}))
 
     def test_a_pagina_aberta_nao_grava_por_cima(self):
         S = self.S

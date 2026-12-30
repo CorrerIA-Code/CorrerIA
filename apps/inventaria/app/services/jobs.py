@@ -37,6 +37,14 @@ def _one(jid: str, make, failed: str):
         job.update(stage="error", msg=failed)
 
 
+def stop(wants) -> None:
+    """Para os trabalhos que combinam (wants(job)) e os esquece: o que ainda acharem não é gravado."""
+    for jid, job in web_pages.web_jobs():
+        if wants(job):
+            job.update(cancelled=True, cleared=True)
+            web_pages.WEB_JOBS.pop(jid, None)
+
+
 def walking(kind: str) -> dict | None:
     """O lote deste tipo que já está andando: a tela acompanha o mesmo."""
     with web_pages.WEB_LOCK:

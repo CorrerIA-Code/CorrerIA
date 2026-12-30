@@ -214,7 +214,7 @@ class InServer(Base):
             self.read_items.append(url)
             return [alert()] if "alerts" in url else [failure()]
 
-        def ha_get(full_path):
+        def ha_get(full_path, timeout=10):
             if isinstance(self.version, Exception):
                 raise self.version
             return {"version": self.version} if full_path == "/config" else []

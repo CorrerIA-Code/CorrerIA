@@ -5,6 +5,7 @@ import re
 from datetime import date, timedelta
 
 from services import calc
+from shared import pix_payload
 
 MAX = 700  # um Pix com o endereço do banco não passa disso
 
@@ -80,33 +81,12 @@ def _row(bars):
     return f"{c1}{_mod10(c1)}{c2}{_mod10(c2)}{c3}{_mod10(c3)}{bars[4]}{bars[5:19]}"
 
 
-def _crc16(s):
-    """O CRC do fim do Pix (CCITT, começa em FFFF)."""
-    r = 0xFFFF
-    for b in s.encode("utf-8"):
-        r ^= b << 8
-        for _ in range(8):
-            r = ((r << 1) ^ 0x1021 if r & 0x8000 else r << 1) & 0xFFFF
-    return f"{r:04X}"
-
-
-def _tlv(s):
-    """{campo: valor} do Pix: dois números do campo, dois do tamanho e o valor. Para no que não entende: o valor (54) vem antes do nome (59),
-    que alguns bancos contam em bytes, e o CRC já disse que o código está inteiro."""
-    out, i = {}, 0
-    while re.match(r"[0-9]{4}", s[i:i + 4]):
-        n = int(s[i + 2:i + 4])
-        out[s[i:i + 2]] = s[i + 4:i + 4 + n]
-        i += 4 + n
-    return out
-
-
 def _pix(s):
     if not re.search(r"6304[0-9A-Fa-f]{4}$", s):
         raise WrongCode(INCOMPLETE)
-    if _crc16(s[:-4]) != s[-4:].upper():
+    if pix_payload.checksum(s[:-4]) != s[-4:].upper():
         raise WrongCode(DOES_NOT_MATCH)
-    fields = _tlv(s)
+    fields = pix_payload.fields(s)
     v = fields.get("54", "")
     value = round(float(v), 2) if re.fullmatch(r"\d{1,10}(\.\d{1,2})?", v) else 0
     return {"tipo": "pix", "codigo": s, "valor": value or None, "vence": None}

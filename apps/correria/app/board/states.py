@@ -13,7 +13,7 @@ from board import house
 from board import energy
 
 
-# -- o Quadro da Tela cheia. Os estados do Home Assistant ficam guardados 10 s e as áreas, 5 minutos (o painel pede a cada 20 s). No
+# -- o Quadro da Tela cheia. Os estados do Home Assistant são os de até 10 s e as áreas, os de até 5 minutos (o painel pede a cada 20 s). No
 # computador, sem o Home Assistant, sensores de exemplo (inventados).
 BOARD_SAMPLE = [
     {"entity_id": "sensor.geladeira_potencia", "state": "92", "attributes": {"friendly_name": "Geladeira", "device_class": "power", "unit_of_measurement": "W"}},
@@ -28,7 +28,7 @@ BOARD_SAMPLE = [
     {"entity_id": "weather.casa", "state": "partlycloudy", "attributes": {"friendly_name": "Casa", "temperature": 23.4, "temperature_unit": "°C", "humidity": 61}},
 ]
 AREAS_BOARD_SAMPLE = {"sensor.geladeira_potencia": "Cozinha", "sensor.chuveiro_potencia": "Banheiro", "sensor.tv_potencia": "Sala", "sensor.sala_temperatura": "Sala"}
-_board_cache = {"t": 0.0, "estados": None, "ta": 0.0, "areas": None}
+_board_cache = {"estados": None, "ta": 0.0, "areas": None}  # os últimos estados que vieram, para quando ele não responde
 
 
 def board_states():
@@ -37,16 +37,11 @@ def board_states():
         return (BOARD_SAMPLE, AREAS_BOARD_SAMPLE) if settings.DEV else ([], {})
     now = time.time()
     with settings.LOCK:
-        stale = _board_cache["estados"] is None or now - _board_cache["t"] > 10
         no_areas = _board_cache["areas"] is None or now - _board_cache["ta"] > 300
-    if stale:
-        try:
-            est = [s for s in home_assistant.ha_get("/states") or [] if isinstance(s, dict)]
-        except Exception as e:  # noqa: BLE001
-            settings.log(f"Quadro: o Home Assistant não respondeu ({e})")
-            est = None
-        if est is not None:
-            _board_cache.update(t=now, estados=est)
+    try:
+        _board_cache["estados"] = [s for s in home_assistant.STATES.read(10)[0] or [] if isinstance(s, dict)]
+    except Exception as e:  # noqa: BLE001
+        settings.log(f"Quadro: o Home Assistant não respondeu ({e})")
     if no_areas:
         _board_cache.update(ta=now, areas=app_tools.HOME.areas() or _board_cache["areas"] or {})
     return _board_cache["estados"] or [], _board_cache["areas"] or {}

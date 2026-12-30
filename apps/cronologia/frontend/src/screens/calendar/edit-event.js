@@ -4,7 +4,7 @@ import { dayNoSentence, durationOf } from "./title-date.js";
 import { PERIODS, EVERY_LIMIT, eachValid, ruleEach, rruleOf } from "../../../../rootfs/app/services/kinds.js";
 import { onRightDay } from "../../../../rootfs/app/helpers/recurrence.js";
 import { timeField, dateText } from "../../components/when-picker.js";
-import { rejectedField } from "../../shared/phone-keyboard.js";
+import { rejectedField } from "../../shared/rejected-field.js";
 import { otherButton, otherRow, howMuch, band } from "../now/other-number.js";
 import { calColor } from "../family/calendar-owners.js";
 import {

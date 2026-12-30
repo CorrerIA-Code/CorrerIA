@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.195.10
+
+- **Por dentro**: a tela aberta pergunta se a lista mudou e só então pede o resto. Antes, pedia tudo de novo a cada 45 segundos. Gasta menos internet no celular e dá menos trabalho ao aparelho. Nada muda na tela nem no que está guardado.
+
 ## 1.195.9
 
 - **Caminho de carro, sites das lojas e CEP**: se o TomTom, o Brave ou a BrasilAPI mudarem só a versão do endereço deles, o EconomIA segue sem esperar uma versão nova.

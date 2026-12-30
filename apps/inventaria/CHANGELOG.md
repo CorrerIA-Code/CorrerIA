@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.264.9
+
+- **Por dentro**: o que este módulo fazia igual em mais de um lugar passou a ter um código só. Nada muda na tela nem no que está guardado.
+
 ## 1.264.8
 
 - **Por dentro**: a lista das versões dos serviços de fora, que o InventarIA divide com os outros módulos, cresceu. Nada muda na tela nem no que está guardado.

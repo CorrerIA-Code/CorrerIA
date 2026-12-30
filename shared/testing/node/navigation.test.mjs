@@ -182,7 +182,128 @@ describe("tirar uma entrada", () => {
   });
 });
 
+describe("o que o Voltar tirou", () => {
+  /** Uma tela com o que para e o que se espera anotados. */
+  const open = async (sheet, form = {}, o = {}) => {
+    const t = new Screen({ parou: [], _popWaiters: [], ...o });
+    for (const n of ["_stopVoice", "_chatStop", "_chatMicCancel"]) t[n] = () => t.parou.push(n);
+    t._setForm = (changes) => (t._form = { ...t._form, ...changes });
+    t._hasChanged = () => !!t.mudou;
+    await t._openSheet(sheet, form);
+    t._popWaiters = [() => t.parou.push("esperava")];
+    return t;
+  };
+
+  it("só o microfone, o menu do clipe ou as perguntas: a janela continua", async () => {
+    const t = await open("item", { step: "voice", rec: "on" }, { _rec: {} });
+    t._overSync();
+    assert.equal(t._overClosed(), false, "a entrada ainda está lá");
+    h.pilha.pop();
+    assert.deepEqual([t._overClosed(), t._sheet, t._form.rec, t.parou], [true, "item", "off", ["_stopVoice", "esperava"]]);
+    t._rec = null;
+    assert.equal(t._overClosed(), false, "nada aberto por cima");
+    const chat = await open("chat", null, { _chatRec: {} });
+    assert.deepEqual([chat._overClosed(), chat.parou], [true, ["_chatMicCancel", "esperava"]]);
+    chat._cam = {};
+    assert.equal(chat._overClosed(), false, "com a câmera aberta, é ela que fecha");
+  });
+
+  it("o passo do Ler com IA: volta para as opções, e a leitura que vinha não vale mais", async () => {
+    const t = await open(APP.janelaIa, { step: "text", error: "x" }, { _importToken: 7 });
+    assert.equal(t._stepLeft(), false, "sem passo nenhum");
+    t._stepEnter();
+    assert.equal(t._stepLeft(), false, "a entrada dele ainda está lá");
+    h.pilha.pop();
+    assert.deepEqual([t._stepLeft(), t._form, t._step, t._importToken, t.parou], [true, { step: "pick", error: null, note: null }, false, 0, ["_stopVoice", "esperava"]]);
+    t._stepEnter();
+    h.pilha.length = 1; // saiu a janela inteira
+    assert.deepEqual([t._stepLeft(), t._step], [false, false], "quem fecha é o resto do Voltar");
+  });
+
+  it("a janela aberta de dentro de outra: a de baixo volta com o que já estava escrito", async () => {
+    const t = await open("item", { nome: "Arroz" });
+    t._stores = "guardado";
+    await t._openSubSheet("lembrar", { b: 1 });
+    t._leaving = true;
+    assert.equal(t._subLeft(), false);
+    h.pilha.pop();
+    assert.deepEqual([t._subLeft(), t._sheet, t._form, t._stores, t._leaving, t._parentSheet], [true, "item", { nome: "Arroz" }, "guardado", false, null]);
+    assert.deepEqual(t.parou, ["_stopVoice", "esperava"]);
+    await t._openSubSheet("lembrar", {});
+    h.pilha.length = 1;
+    assert.deepEqual([t._subLeft(), t._sheet, t._parentSheet], [false, "lembrar", null], "saíram as duas entradas: fecham as duas");
+  });
+
+  it("o X da de cima volta para a de baixo; com mudança ou sem nenhuma embaixo, não é aqui", async () => {
+    const t = await open("item", { nome: "Arroz" });
+    assert.equal(t._closesSub(), false);
+    await t._openSubSheet("lembrar", {});
+    t.mudou = true;
+    assert.deepEqual([t._closesSub(), t._sheet], [false, "lembrar"], "a pergunta vem antes");
+    t.mudou = false;
+    assert.deepEqual([t._closesSub(), t._sheet, t._form, h.pilha.length, t._overPop], [true, "item", { nome: "Arroz" }, 2, undefined]);
+    assert.deepEqual(t.parou, ["_stopVoice", "_chatStop"]);
+    await t._openSubSheet("chat", {});
+    t._chatRec = {};
+    t._overSync();
+    assert.deepEqual([t._closesSub(), h.pilha.length, t._overPop], [true, 2, true], "a entrada do microfone sai junto");
+    historyLog();
+    const alone = await open("item", { a: 1 }, { _noInputs: () => true });
+    alone._openSubSheet("lembrar", {});
+    alone.updates = 0;
+    assert.deepEqual([alone._closesSub(), alone._sheet, h.pilha.length, alone.updates], [true, "item", 1, 1], "a janela de outro app não tem entradas");
+  });
+});
+
+describe("arrastar para o lado", () => {
+  const drags = (name, from, to, o = {}) => {
+    const t = new Screen({ abas: [], ...o });
+    t._view = () => ({ name });
+    t._goTab = (path) => t.abas.push(path);
+    t._tabOrder = () => [["agora", ""], ["meio", "/meio"], ["mais", "/mais"]];
+    t._swipeOut = (v) => (v.name === "dentro" ? (d) => t.abas.push(`volta ${d}`) : null);
+    t.renderRoot.querySelector = () => null;
+    t._sw = { x: from, y: 300, at: Date.now() };
+    t._onSwipeEnd({ changedTouches: [{ clientX: to, clientY: 300 }] });
+    assert.equal(t._sw, null);
+    return [t.abas, t.haptics.length];
+  };
+
+  it("vai à aba do lado, e não passa da primeira nem da última", () => {
+    assert.deepEqual(drags("agora", 300, 100), [["/meio"], 1]);
+    assert.deepEqual(drags("meio", 100, 300), [[""], 1]);
+    assert.deepEqual(drags("agora", 100, 300), [[], 0]);
+    assert.deepEqual(drags("mais", 300, 100), [[], 0]);
+    assert.deepEqual(drags("outra", 300, 100), [[], 0], "uma tela que não é aba");
+    assert.deepEqual(drags("agora", 300, 270), [[], 0], "um toque não é arrastar");
+  });
+
+  it("dentro de outra tela, só para a direita, que volta; com uma janela ou a câmera, nada", () => {
+    assert.deepEqual(drags("dentro", 100, 300), [["volta -1"], 1]);
+    assert.deepEqual(drags("dentro", 300, 100), [[], 0]);
+    assert.deepEqual(drags("agora", 300, 100, { _sheet: "item" }), [[], 0]);
+    assert.deepEqual(drags("agora", 300, 100, { _cam: {} }), [[], 0]);
+  });
+
+  it("a tela que toma o lugar de outra conta pela que está à vista", () => {
+    assert.deepEqual(drags("trocada", 300, 100, { _shownView: () => ({ name: "meio" }) }), [["/mais"], 1]);
+  });
+});
+
 describe("as telas", () => {
+  it("do Ler com IA para a escolha da IA, com ela à vista; a aba em que se estava dá o lugar, e o Agora fica no caminho", async () => {
+    for (const [name, replaces] of [["config", true], ["now", false]]) {
+      const t = new Screen({ fechou: 0 });
+      t._closeSheet = () => t.fechou++;
+      t._view = () => ({ name });
+      t._go = (...a) => (t.foi.push(a), Promise.resolve());
+      t.campos["#leitura-ia"] = { scrollIntoView: (o) => t.foi.push(o.block) };
+      t._goAiSettings();
+      await new Promise((r) => setImmediate(r));
+      assert.deepEqual([t.fechou, t.foi], [1, [["/config", replaces], "start"]]);
+    }
+  });
+
   it("‹ Mais volta ao menu de onde veio, ou vai a ele; o Voltar do alto, à tela de antes ou ao Agora", () => {
     const t = new Screen();
     t._toMenu();

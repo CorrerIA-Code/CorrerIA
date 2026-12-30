@@ -1,6 +1,5 @@
 // As telas, as abas, o Voltar do celular e as janelas que abrem e fecham. Mixed into <cronologia-app>.
-import { swipeStart, swipeEnd, slideIn } from "../shared/swipe.js";
-import { chatFresh } from "../shared/chat.js";
+import { swipeStart, slideIn } from "../shared/swipe.js";
 import { MENU, CONFIG_TABS, viewOf, pathOf, canonPath, underMore } from "./routes.js";
 import { otherExits } from "../screens/now/other-number.js";
 import { READ_KINDS } from "../screens/calendar/read-items.js";
@@ -88,23 +87,12 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     this._sw = this._sheet || this._cam || this._fullOn() ? null : swipeStart(e, ".month");
   }
 
-  _onSwipeEnd(e) {
-    const d = swipeEnd(e, this._sw);
-    this._sw = null;
-    if (!d || this._sheet) return;
-    if (underMore(this._view())) {
-      if (d > 0) return;
-      this._haptic("light");
-      this._goMenu().then(() => slideIn(this, "more", d));
-      return;
-    }
-    const order = [["now", ""], ["calendar", "/calendario"], this._fourthTab(), ["more", "/mais"]];
-    const i = order.findIndex(([n]) => n === this._shownView().name);
-    const j = i + d;
-    if (i < 0 || j < 0 || j >= order.length) return;
-    this._haptic("light");
-    this._goTab(order[j][1]);
-    slideIn(this, order[j][0], d);
+  _tabOrder() {
+    return [["now", ""], ["calendar", "/calendario"], this._fourthTab(), ["more", "/mais"]];
+  }
+
+  _swipeOut(view) {
+    return underMore(view) ? (d) => this._goMenu().then(() => slideIn(this, "more", d)) : null;
   }
 
   async _goTab(path) {
@@ -148,48 +136,13 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     // a gravação ou fecha o menu, e a janela continua aberta
     if (this._overPop) {
       this._overPop = false;
-      for (const done of [...(this._popWaiters || [])]) done();
+      this._popDone();
       return;
     }
-    // Saiu a entrada do passo do Trazer eventos (o Colar mensagem, as fotos): volta para as opções
-    if (this._step && !(history.state && history.state.rvStep)) {
-      this._step = false;
-      if (this._sheet === "import" && history.state && history.state.rvSheet && !this._cam) {
-        this._stopVoice();
-        this._importToken = 0;
-        this._setForm({ step: "pick", error: null, note: null });
-        for (const done of [...(this._popWaiters || [])]) done();
-        return;
-      }
-    }
-    // A janela aberta de dentro de outra (_openSubSheet) volta para ela
-    if (this._parentSheet && !(history.state && history.state.rvSub) && !this._cam) {
-      const parent = this._parentSheet;
-      this._parentSheet = null;
-      if (this._sheet && history.state && history.state.rvSheet) {
-        this._releaseImages();
-        this._stopVoice();
-        this._sheet = parent.sheet;
-        this._form = parent.form;
-        this._stores = parent.guarda;
-        this._leaving = false;
-        for (const done of [...(this._popWaiters || [])]) done();
-        return;
-      }
-    }
-    if (this._sheet && history.state && history.state.rvSheet && !history.state.rvOver && !this._cam && this._overWant()) {
-      const speechVoice = !!this._rec;
-      if (speechVoice) this._stopVoice();
-      if (this._chatRec) this._chatMicCancel();
-      chatFresh();
-      if (speechVoice && this._form && this._form.step === "voice") this._setForm({ rec: "off" });
-      this.requestUpdate();
-      for (const done of [...(this._popWaiters || [])]) done();
-      return;
-    }
+    if (this._stepLeft() || this._subLeft() || this._overClosed()) return;
     // O Voltar numa janela com mudança
     if (this._sheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._storesPop()) {
-      for (const done of [...(this._popWaiters || [])]) done();
+      this._popDone();
       return;
     }
     if (this._cam && !(history.state && history.state.rvCam)) this._closeCamera(true);
@@ -208,7 +161,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     const path = canonPath(raw);
     if (path !== raw) history.replaceState({ ...history.state, rvPath: path }, "");
     if (path !== this._path) this._path = path;
-    for (const done of [...(this._popWaiters || [])]) done();
+    this._popDone();
   }
 
   _closeSheet() {
@@ -294,35 +247,15 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     return super._storesPop();
   }
 
+  _subStops() {
+    this._releaseImages();
+    super._subStops();
+  }
+
   /** O X, o Cancelar, o toque fora e o Esc: numa janela aberta de dentro de outra, volta para ela; senão, o de sempre. */
   _requestClose() {
     if (this._sheet === "rvtodo") return this._rvClose(); // A janela do ResolvIA fecha por ela
-    if (this._parentSheet && (this._dialog || (history.state && history.state.rvSub)) && !this._hasChanged()) {
-      const parent = this._parentSheet;
-      const over = !this._dialog && !!history.state.rvOver;
-      this._releaseImages();
-      this._stopVoice();
-      this._chatStop();
-      this._parentSheet = null;
-      this._sheet = parent.sheet;
-      this._form = parent.form;
-      this._stores = parent.guarda;
-      if (this._dialog) return this.requestUpdate(); // No entries to go back by
-      if (over) this._overPop = true;
-      history.go(over ? -2 : -1);
-      return;
-    }
-    return super._requestClose();
-  }
-
-  _goAiSettings() {
-    this._closeSheet();
-    this._go("/config", this._view().name !== "now").then(() =>
-      this.updateComplete.then(() => {
-        const el = this.renderRoot.querySelector("#leitura-ia");
-        if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
-      }),
-    );
+    return this._closesSub() || super._requestClose();
   }
 
   /**

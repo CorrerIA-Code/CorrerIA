@@ -1,6 +1,6 @@
 // Adicionar: escrever, colar, falar, as fotos e a câmera, e o que a IA leu, para conferir. Mixed into <resolvia-panel>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { rejectedField } from "../shared/phone-keyboard.js";
+import { rejectedField } from "../shared/rejected-field.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
 import { F, has, colorVars, parseListText, why, taskOrItem, countOf } from "../helpers/util.js";
 import { icon, store } from "../core/keys.js";

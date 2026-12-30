@@ -107,10 +107,10 @@ class Handler(Request):
             if c == "/api/rev":
                 # o hoje também, para a tela aberta de um dia para o outro ver que o dia virou; e as novidades por ler, que não passam pela
                 # revisão: lidas em outro aparelho, ou achadas pela conferência sozinha
-                d = store.read()
+                d = store.glance()
                 return self.submit(200, {"rev": d["rev"], "hoje": settings.now_iso()[:10], "novas": news.news_unread(d), "juntos": together.together_screen(d, self.user_id())})
             if c == "/api/juntos":  # O Escolher juntos, de 2 em 2 segundos com a janela dele aberta
-                return self.submit(200, together.together_screen(store.read(), self.user_id()))
+                return self.submit(200, together.together_screen(store.glance(), self.user_id()))
             if c == "/api/busca":
                 return self.submit(200, search.search_screen((q.get("q") or [""])[0], (q.get("tipo") or [""])[0]))
             if c in ("/api/graficos", "/api/relatorio.pdf") and store.did_not_open_list(house := store.read()):

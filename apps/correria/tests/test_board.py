@@ -698,16 +698,18 @@ class TestOnServer(Base):
             if len(calls) > 1:
                 raise OSError("fora do ar")
             return STATES
-        S._board_cache.update(t=0.0, estados=None, ta=0.0, areas=None)
-        self.addCleanup(S._board_cache.update, t=0.0, estados=None, ta=0.0, areas=None)
+        S.STATES.forget()
+        S._board_cache.update(estados=None, ta=0.0, areas=None)
+        self.addCleanup(S._board_cache.update, estados=None, ta=0.0, areas=None)
+        self.addCleanup(S.STATES.forget)
         with mock.patch.object(S, "TOKEN", "t"), mock.patch.object(S, "ha_get", ha), mock.patch.object(S.HOME, "areas", lambda: AREAS):
             est, map_data = S.board_states()
             self.assertEqual((len(est), map_data), (9, AREAS))
             S.board_states()
             self.assertEqual(len(calls), 1, "guardado por uns segundos")
-            S._board_cache["t"] = 0.0
+            S.STATES.forget()
             self.assertEqual(len(S.board_states()[0]), 9, "sem resposta, o que havia")
-            S._board_cache.update(t=0.0, estados=None)
+            S._board_cache["estados"] = None
             self.assertEqual(S.board_states()[0], [])
         with mock.patch.object(S, "DEV", False):
             self.assertEqual(S.board_states(), ([], {}))

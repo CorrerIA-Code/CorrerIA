@@ -23,7 +23,7 @@ class Notebook extends with_(RecipeMixin, CameraMixin, AddScreen) {
     this._ai = ai;
     this.vista = { name: "shelf" };
     const notesDown = (name) => (...args) => void this.foi.push([name, ...args]);
-    for (const n of ["_openBlockSheet", "_openCategorySheet", "_openPage", "_queueSave", "_stepEnter", "_pickFiles", "_openAiSettings", "_openRecord", "_otherSheet", "_cursorNo", "_startVoice", "_openCamera", "_dialogCreateSheet", "_createsWithPhoto"]) this[n] = notesDown(n);
+    for (const n of ["_openBlockSheet", "_openCategorySheet", "_openPage", "_queueSave", "_stepEnter", "_pickFiles", "_goAiSettings", "_openRecord", "_otherSheet", "_cursorNo", "_startVoice", "_openCamera", "_dialogCreateSheet", "_createsWithPhoto"]) this[n] = notesDown(n);
   }
   _aiEff() {
     return this._ai;
@@ -145,7 +145,7 @@ describe("as opções", () => {
     assert.ok(disabled(c, "Digitalizar com IA"));
     assert.match(c.dialogTxt, /O Ollama não lê fotos\./);
     c.plays("Ver IA");
-    assert.equal(c.de("_openAiSettings").length, 1);
+    assert.equal(c.de("_goAiSettings").length, 1);
     const noReason = newOne(new Notebook({}, { ai: { ready: false, images: false } }));
     assert.match(noReason.dialogTxt, /Para ler fotos, escolha uma IA que entenda imagens em Mais › Configurações › Integrações\./);
     const off = newOne(new Notebook({}, { ai: { ready: false, images: false, off: true } }));

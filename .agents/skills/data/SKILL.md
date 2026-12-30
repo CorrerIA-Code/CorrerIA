@@ -31,7 +31,9 @@ o `arquivo` deles no `DOCS` (nos apps em Python, em `app/data/`; nos em Node, no
    senha nem coisa privada numa visão.
 5. **Exportar, Backup, Importar, Versões e Começar do zero** passam a cuidar do documento novo: confira os cinco.
 6. **Antes de apagar ou trocar muito**, o app guarda uma cópia em Versões anteriores.
-7. O banco abre e fecha a cada uso, sem WAL: o backup do Home Assistant e o do site copiam o arquivo com o app ligado.
+7. **O que a tela pergunta a cada poucos segundos** não lê a casa inteira: guarde o pedaço que ela usa enquanto o `stamp()` do banco for o mesmo (o
+   `glance` do EconomIA e do OdisseIA). Só para olhar: quem vai gravar lê de novo. O que não abriu nunca fica guardado.
+8. O banco abre e fecha a cada uso, sem WAL: o backup do Home Assistant e o do site copiam o arquivo com o app ligado.
 
 As regras de sempre dos dados (**O banco**, **O arquivo dos dados estragado**, **A mesma mudança vale uma
 vez só**, a ordem da aba Dados): `reference/rules.md`. O que é só de um app: `apps/<app>/docs/rules/data.md`. Como a aba Dados

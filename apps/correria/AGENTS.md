@@ -48,6 +48,8 @@ Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma 
   administra (`ADMIN_ONLY`).
 - **O número, o token e o valor nunca vão para o registro**, nem dentro de um erro.
 - **A central, o MCP e o webhook ficam fora do `permitido()`** e conferem cada um a sua chave: não ponha outra rota ali.
+- **A lista de todos os aparelhos do Home Assistant** é pesada e uma só para as partes que aceitam a de há pouco: `home_assistant.STATES.read(idade máxima)`, só para olhar.
+  Quem precisa do estado de agora pede direto (`ha_get`). Um comando pelo `ha_post` já faz a guardada não valer mais.
 - Nenhuma classe nem id do HTML começa por `ad-`: os bloqueadores de anúncio escondem.
 
 ## Vai mexer em quê → leia isto

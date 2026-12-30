@@ -15,7 +15,7 @@ import urllib.parse
 from datetime import date
 
 from services.scam_lists import SECOND_LEVEL, SITE_RE
-from shared import site_registry
+from shared import pix_payload, site_registry
 
 MAX_SITES = 3
 NEW_MONTHS = 6
@@ -232,25 +232,6 @@ def key_kind(t):
     return "celular" if re.fullmatch(r"(55)?[1-9]\d9\d{8}", s) else ""
 
 
-def _crc16(s):
-    r = 0xFFFF
-    for b in s.encode("utf-8"):
-        r ^= b << 8
-        for _ in range(8):
-            r = ((r << 1) ^ 0x1021 if r & 0x8000 else r << 1) & 0xFFFF
-    return f"{r:04X}"
-
-
-def _tlv(s):
-    """{campo: valor}: dois números do campo, dois do tamanho e o valor. Para no que não entende."""
-    out, i = {}, 0
-    while re.match(r"[0-9]{4}", s[i:i + 4]):
-        n = int(s[i + 2:i + 4])
-        out[s[i:i + 2]] = s[i + 4:i + 4 + n]
-        i += 4 + n
-    return out
-
-
 def pix_copy_paste(text):
     """None sem um código de Pix no texto; {inteiro: False} quando ele está cortado ou mexido; senão {inteiro, valor, nome, chave: o tipo}."""
     t = str(text or "")
@@ -261,10 +242,10 @@ def pix_copy_paste(text):
     for merge in (rest, rest.replace("\n", ""), " ".join(rest.split()), re.sub(r"\s", "", rest)):
         for m in re.finditer(r"6304([0-9A-Fa-f]{4})", merge):
             s = merge[:m.end()]
-            if _crc16(s[:-4]) != s[-4:].upper():
+            if pix_payload.checksum(s[:-4]) != s[-4:].upper():
                 continue
-            c = _tlv(s)
-            account = next((x for x in (_tlv(c[k]) for k in sorted(c) if "26" <= k <= "51") if x.get("00", "").lower() == "br.gov.bcb.pix"), {})
+            c = pix_payload.fields(s)
+            account = next((x for x in (pix_payload.fields(c[k]) for k in sorted(c) if "26" <= k <= "51") if x.get("00", "").lower() == "br.gov.bcb.pix"), {})
             v = c.get("54", "")
             return {"inteiro": True, "valor": round(float(v), 2) if re.fullmatch(r"\d{1,10}(\.\d{1,2})?", v) else 0, "nome": _cleaned(c.get("59"), 25), "chave": key_kind(account.get("01"))}
     return {"inteiro": False}

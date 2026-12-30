@@ -95,7 +95,8 @@ IND = indicators.Indicators(lambda: APPS, settings.log)  # Os números de todos 
 YEAR = year.YearInReview(IND, settings.log)  # O ano da casa, um cartão por app
 
 
-SPEECH = speech_text.Speech(settings.HA_API, settings.TOKEN, settings.log, simulated=settings.DEV and not settings.TOKEN, hubs={speech_text.GEMINI: voice.direct_speech("gemini"), speech_text.CHATGPT: voice.direct_speech("chatgpt")})
+SPEECH = speech_text.Speech(settings.HA_API, settings.TOKEN, settings.log, simulated=settings.DEV and not settings.TOKEN, hubs={speech_text.GEMINI: voice.direct_speech("gemini"), speech_text.CHATGPT: voice.direct_speech("chatgpt")},
+                            states=home_assistant.STATES)
 
 
 CENTRAL = central.Central(os.path.join(settings.DATA_DIR, "central.json"), settings.SHARE_DIR, settings.log, record=providers.record_direct,

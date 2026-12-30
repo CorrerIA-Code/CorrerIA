@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.250.1
+
+- **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.
+
 ## 1.250.0
 
 - **CorrerIA sem a IA**: com o **Usar IA** desligado aqui, o CorrerIA continua vendo o extrato do Open Finance e as compras do cartão que esperam a conferência. Antes, ele deixava de ver os dois.

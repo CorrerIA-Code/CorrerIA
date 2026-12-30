@@ -6,7 +6,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { prepare, giveUp, stored, receive, ChangeError, STORES } from "../rootfs/app/shared/moved-app.js";
+import * as moved from "../rootfs/app/shared/moved-app.js";
+import { oldApp } from "./_old-app.mjs";
+
+const { receive, ChangeError, STORES } = moved;
+const { prepare, giveUp, stored } = oldApp(moved);
 
 let base, old, newItem, share, says;
 const writesText = (root, name, text) => {

@@ -5,6 +5,7 @@ import re
 import shutil
 import time
 from datetime import datetime
+from types import MappingProxyType
 
 from shared import database
 from services import title_rules as R
@@ -102,6 +103,7 @@ def _go_back(e):
     """Os dados estragaram (o arquivo cortado, vazio, outra coisa). A cópia deles fica ao lado, o que há de mais novo que abre (uma versão
     anterior ou a cópia do dia do banco) vira os dados de agora, e a tela conta a que dia voltou. Sem nada disso (ou sem a cópia do
     ruim), a casa vazia que o salvar não grava por cima."""
+    _GLANCE["last"] = (None, None)
     with settings.LOCK:
         try:
             return _open_data()  # outro pedido, ao mesmo tempo, já voltou
@@ -157,6 +159,26 @@ def forget_return():
         os.remove(CAME_BACK_PATH)
 
 
+# O que a tela aberta pergunta sem parar, da última leitura boa: (o carimbo do banco, o pedaço da casa que ela usa)
+_GLANCE = {"last": (None, None)}
+
+
+def _locked(v):
+    """Uma cópia que ninguém consegue mudar."""
+    return MappingProxyType({k: _locked(x) for k, x in v.items()}) if isinstance(v, dict) else tuple(map(_locked, v)) if isinstance(v, list) else v
+
+
+def glance():
+    """A casa de agora só para olhar: a revisão, os ajustes e, de cada título, o id, o tipo e a situação. O /api/rev e o Escolher juntos perguntam a cada
+    poucos segundos, e o banco só é lido de novo quando mudou. É a mesma cópia para todos, e por isso não aceita mudança: quem vai gravar usa o read()."""
+    stamp, last = DATABASE.stamp(), _GLANCE["last"]  # antes de ler: o que mudar no meio é lido de novo
+    if stamp is None or stamp != last[0]:
+        d = read()
+        seen = _locked({"rev": d["rev"], "ajustes": d["ajustes"], "titulos": [{k: t[k] for k in ("id", "tipo", "situacao")} for t in d["titulos"]]})
+        last = _GLANCE["last"] = (None if isinstance(d, _DidNotOpen) else stamp, seen)
+    return last[1]
+
+
 def read():
     try:
         return _open_data()
@@ -167,6 +189,7 @@ def read():
         d["ajustes"]["quem"] = False
         return d
     except OSError as e:  # o cartão não leu desta vez: nada muda no arquivo
+        _GLANCE["last"] = (None, None)
         _store_bad(e)
         return _DidNotOpen(R.clear_data({}))
     except ValueError as e:

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.283.1
+
+- **Por dentro**: o Voltar do celular, as abas, o arrastar para o lado e o teclado têm um código só com os outros módulos. Nada muda na tela nem no que está guardado.
+
 ## 1.283.0
 
 - **No CorrerIA**: a vacina atrasada e o documento vencido aparecem também no **Hoje nos módulos** e na Tela cheia de lá, com as **Vacinas** e os **Documentos que vencem** ligados aqui. Com a **Visita**, somem. Precisa do CorrerIA 1.239.0.

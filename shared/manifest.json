@@ -419,7 +419,7 @@
     "cronologia",
     "memoria"
    ],
-   "phone-keyboard.js": [
+   "rejected-field.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -819,6 +819,10 @@
     "correria",
     "inventaria"
    ],
+   "pix_payload.py": [
+    "correria",
+    "gerencia"
+   ],
    "payment_codes.py": [
     "correria",
     "inventaria"
@@ -1124,6 +1128,11 @@
     "cronologia"
    ],
    "frame.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "_old-app.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -1665,7 +1674,7 @@
     "gerencia",
     "inventaria"
    ],
-   "phone-keyboard.js": [
+   "calm-keyboard.js": [
     "correria",
     "gerencia",
     "odisseia",
@@ -1922,6 +1931,16 @@
    ]
   },
   "browser": {
+   "phone-keyboard.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventaria",
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "voice-recorder.js": [
     "correria",
     "gerencia",

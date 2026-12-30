@@ -60,36 +60,31 @@ def anos_ok(v) -> bool:
     return type(v) is int and 1 <= v <= settings.ANOS_MAX
 
 
-def clean_cats(raw) -> list[dict] | None:
-    """Categorias da casa (editáveis em Mais > Categorias), na ordem; anos: quanto dura um item dela, se a casa mudou. "outros" sempre existe: é para onde vão os itens."""
+def _clean_categories(raw, others: str, fits=None, years: bool = False) -> list[dict] | None:
+    """As categorias que valem, na ordem, com a cor de cada uma. others sempre existe: é para onde vão os itens; fits(id): a que pode entrar; years: guarda
+    quanto dura um item dela."""
     out, seen = [], set()
     for c in raw if isinstance(raw, list) else []:
         if isinstance(c, dict):
             cid, name = str(c.get("id") or ""), " ".join(str(c.get("name") or "").split())[:60]
-            if settings.SAFE_CAT.fullmatch(cid) and name and cid not in seen:
-                out.append({"id": cid, "name": name, **({"cor": c["cor"]} if c.get("cor") in settings.COLORS else {}), **({"anos": c["anos"]} if anos_ok(c.get("anos")) else {})})
+            if settings.SAFE_CAT.fullmatch(cid) and (not fits or fits(cid)) and name and cid not in seen:
+                out.append({"id": cid, "name": name, **({"cor": c["cor"]} if c.get("cor") in settings.COLORS else {}), **({"anos": c["anos"]} if years and anos_ok(c.get("anos")) else {})})
                 seen.add(cid)
     if not out:
         return None
-    if "outros" not in seen:
-        out.append({"id": "outros", "name": "Outros"})
+    if others not in seen:
+        out.append({"id": others, "name": "Outros"})
     return with_colors(out)
+
+
+def clean_cats(raw) -> list[dict] | None:
+    """Categorias da casa (editáveis em Mais > Categorias); anos: quanto dura um item dela, se a casa mudou."""
+    return _clean_categories(raw, "outros", years=True)
 
 
 def clean_cons_cats(raw) -> list[dict] | None:
-    """As categorias dos consumíveis, na ordem; os ids começam por "c-" e "c-outros" sempre existe."""
-    out, seen = [], set()
-    for c in raw if isinstance(raw, list) else []:
-        if isinstance(c, dict):
-            cid, name = str(c.get("id") or ""), " ".join(str(c.get("name") or "").split())[:60]
-            if cid.startswith("c-") and settings.SAFE_CAT.fullmatch(cid) and name and cid not in seen:
-                out.append({"id": cid, "name": name, **({"cor": c["cor"]} if c.get("cor") in settings.COLORS else {})})
-                seen.add(cid)
-    if not out:
-        return None
-    if settings.CONS_OTHERS not in seen:
-        out.append({"id": settings.CONS_OTHERS, "name": "Outros"})
-    return with_colors(out)
+    """As categorias dos consumíveis; os ids começam por "c-"."""
+    return _clean_categories(raw, settings.CONS_OTHERS, lambda cid: cid.startswith("c-"))
 
 
 def clean_dur(v) -> int:
@@ -227,9 +222,8 @@ def clean_warranty(v) -> str:
     return d.isoformat()
 
 
-def clean_arrived(v) -> str:
-    """o dia em que chegou o que foi comprado pela internet: AAAA-MM-DD (aceita DD/MM/AAAA), até hoje (com um dia
-     de folga, como no emprestado); vazio tira."""
+def _day_until_today(v, bad: str, future: str, old: str) -> str:
+    """AAAA-MM-DD (aceita DD/MM/AAAA), de 2000 até hoje (com um dia de folga: o dia é o do relógio de quem escreve); vazio, "". As três frases são as recusas."""
     s = str(v or "").strip()
     m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})", s)
     if m:
@@ -237,12 +231,17 @@ def clean_arrived(v) -> str:
     try:
         day = date.fromisoformat(s).isoformat() if s else ""
     except ValueError:
-        raise settings.ApiError(400, "Comprei pela internet: o dia em que chegou, como 20/12/2026.") from None
+        raise settings.ApiError(400, bad) from None
     if day > (max(news.news_today(), date.today()) + timedelta(days=1)).isoformat():
-        raise settings.ApiError(400, "O dia em que chegou não pode ser no futuro.")
+        raise settings.ApiError(400, future)
     if day and day < "2000-01-01":
-        raise settings.ApiError(400, "Comprei pela internet: um ano a partir de 2000.")
+        raise settings.ApiError(400, old)
     return day
+
+
+def clean_arrived(v) -> str:
+    """O dia em que chegou o que foi comprado pela internet; vazio tira."""
+    return _day_until_today(v, "Comprei pela internet: o dia em que chegou, como 20/12/2026.", "O dia em que chegou não pode ser no futuro.", "Comprei pela internet: um ano a partir de 2000.")
 
 
 # ---- Emprestado para, de um item da casa ou de um bem: lentTo (com quem está) e lentAt (desde quando). O inventário lembra os últimos
@@ -255,20 +254,8 @@ def clean_lent(v) -> str:
 
 
 def clean_lent_at(v) -> str:
-    """AAAA-MM-DD (aceita DD/MM/AAAA), até hoje (com um dia de folga: o dia é o do relógio de quem empresta); vazio, ""."""
-    s = str(v or "").strip()
-    m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})", s)
-    if m:
-        s = f"{m[3]}-{int(m[2]):02d}-{int(m[1]):02d}"
-    try:
-        day = date.fromisoformat(s).isoformat() if s else ""
-    except ValueError:
-        raise settings.ApiError(400, "Emprestado desde: uma data, como 20/12/2026.") from None
-    if day > (max(news.news_today(), date.today()) + timedelta(days=1)).isoformat():
-        raise settings.ApiError(400, "O dia do empréstimo não pode ser no futuro.")
-    if day and day < "2000-01-01":
-        raise settings.ApiError(400, "Emprestado desde: um ano a partir de 2000.")
-    return day
+    """Desde quando está emprestado."""
+    return _day_until_today(v, "Emprestado desde: uma data, como 20/12/2026.", "O dia do empréstimo não pode ser no futuro.", "Emprestado desde: um ano a partir de 2000.")
 
 
 def clean_lent_names(v) -> list[str]:

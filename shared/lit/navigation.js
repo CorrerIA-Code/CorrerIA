@@ -1,7 +1,8 @@
 // O Voltar dos três apps em Lit: as entradas do histórico das janelas, dos passos e do que abre por cima delas (o microfone, o
-// menu do clipe). Cada app põe no core/navigation.js dele as telas e o que o Voltar faz em cada uma.
+// menu do clipe), e o arrastar para o lado entre as abas. Cada app põe no core/navigation.js dele as telas, as abas e o que o Voltar faz em cada uma.
 import { parentHass } from "./connection.js";
-import { chatOpen } from "./chat.js";
+import { chatFresh, chatOpen } from "./chat.js";
+import { slideIn, swipeEnd } from "./swipe.js";
 
 import { APP } from "../core/app.js";
 export const NavigationBase = (Base) =>
@@ -121,6 +122,122 @@ export const NavigationBase = (Base) =>
       }
       this._leftover = false;
       return Promise.resolve();
+    }
+
+    /** Quem tirou uma entrada do histórico e espera o Voltar chegar (_popEntry) segue. */
+    _popDone() {
+      for (const done of [...(this._popWaiters || [])]) done();
+    }
+
+    /** O Voltar tirou só a entrada da gravação, do menu do clipe ou das perguntas prontas: ela para ou fecha, e a janela continua aberta. */
+    _overClosed() {
+      const at = history.state || {};
+      if (!this._sheet || !at.rvSheet || at.rvOver || this._cam || !this._overWant()) return false;
+      const speechVoice = !!this._rec;
+      if (speechVoice) this._stopVoice();
+      if (this._chatRec) this._chatMicCancel();
+      chatFresh();
+      if (speechVoice && this._form && this._form.step === "voice") this._setForm({ rec: "off" });
+      this.requestUpdate();
+      this._popDone();
+      return true;
+    }
+
+    /** O Voltar tirou a entrada do passo do Ler com IA (o Colar mensagem, as fotos): a janela volta para as opções. */
+    _stepLeft() {
+      if (!this._step || (history.state && history.state.rvStep)) return false;
+      this._step = false;
+      if (this._sheet !== APP.janelaIa || !(history.state && history.state.rvSheet) || this._cam) return false;
+      this._stopVoice();
+      this._importToken = 0;
+      this._setForm({ step: "pick", error: null, note: null });
+      this._popDone();
+      return true;
+    }
+
+    /** O que para quando uma janela aberta de dentro de outra fecha. */
+    _subStops() {
+      this._stopVoice();
+    }
+
+    /** A janela de baixo (_openSubSheet) volta como estava, com o que já foi escrito nela. */
+    _showParent() {
+      const parent = this._parentSheet;
+      this._parentSheet = null;
+      this._sheet = parent.sheet;
+      this._form = parent.form;
+      this._stores = parent.guarda;
+    }
+
+    /** O Voltar tirou a janela aberta de dentro de outra: a de baixo volta. */
+    _subLeft() {
+      if (!this._parentSheet || (history.state && history.state.rvSub) || this._cam) return false;
+      if (!this._sheet || !(history.state && history.state.rvSheet)) {
+        this._parentSheet = null;
+        return false;
+      }
+      this._subStops();
+      this._showParent();
+      this._leaving = false;
+      this._popDone();
+      return true;
+    }
+
+    /** O X, o Cancelar, o toque fora e o Esc numa janela aberta de dentro de outra, sem mudança: a de baixo volta. Devolve se voltou. */
+    _closesSub() {
+      const at = history.state || {};
+      const alone = this._noInputs(); // sem entradas para voltar
+      if (!this._parentSheet || !(alone || at.rvSub) || this._hasChanged()) return false;
+      this._subStops();
+      this._chatStop();
+      this._showParent();
+      if (alone) {
+        this.requestUpdate();
+        return true;
+      }
+      if (at.rvOver) this._overPop = true; // o popstate do go(-2) não fecha mais nada
+      history.go(at.rvOver ? -2 : -1);
+      return true;
+    }
+
+    /** The screen to show: the one of the address, unless the app puts another in its place. */
+    _shownView() {
+      return this._view();
+    }
+
+    /**
+     * Arrastar para o lado: a aba ao lado, na ordem da barra de baixo (_tabOrder: [[tela, endereço]]). Numa tela que está dentro de outra, só para a
+     * direita, que volta: _swipeOut diz como, ou null numa aba.
+     */
+    _onSwipeEnd(e) {
+      const d = swipeEnd(e, this._sw);
+      this._sw = null;
+      if (!d || this._sheet || this._cam) return;
+      const goesOut = this._swipeOut(this._view());
+      if (goesOut) {
+        if (d > 0) return;
+        this._haptic("light");
+        goesOut(d);
+        return;
+      }
+      const tabs = this._tabOrder();
+      const i = tabs.findIndex(([name]) => name === this._shownView().name);
+      const to = tabs[i + d];
+      if (i < 0 || !to) return;
+      this._haptic("light");
+      this._goTab(to[1]);
+      slideIn(this, to[0], d);
+    }
+
+    /** Da janela do Ler com IA para a escolha da IA, nas Configurações: a aba em que se estava dá o lugar. */
+    _goAiSettings() {
+      this._closeSheet();
+      this._go("/config", this._view().name !== "now").then(() => this.updateComplete.then(() => this._showAiSettings()));
+    }
+
+    _showAiSettings() {
+      const el = this.renderRoot.querySelector("#leitura-ia");
+      if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
     }
 
     /** ‹ Mais, Mais in the bar and the swipe to the right on a screen of Mais: back to the menu. */

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.154.13
+
+- **Por dentro**: o Voltar do celular, as abas, o arrastar para o lado e o teclado têm um código só com os outros módulos. Nada muda na tela nem no que está guardado.
+
 ## 1.154.12
 
 - **Gráficos**: o cartão agora se chama **Itens sem marcar há muito tempo**.

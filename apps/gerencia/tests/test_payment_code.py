@@ -7,6 +7,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))
 from services import payment_code as B  # noqa: E402
 from assistant import analysis  # noqa: E402
+from shared import pix_payload  # noqa: E402
 
 
 def of_bank(value=12345, factor="1692", free="1" * 5 + "2" * 10 + "3" * 10, bank="0019"):
@@ -26,7 +27,7 @@ def pix(value="230.00", name="ANA EXEMPLO"):
         return f"{i}{len(v):02d}{v}"
     s = c("00", "01") + c("26", c("00", "br.gov.bcb.pix") + c("01", "ana@exemplo.com")) + c("52", "0000") + c("53", "986")
     s += (c("54", value) if value else "") + c("58", "BR") + c("59", name) + c("60", "SAO PAULO") + c("62", c("05", "***")) + "6304"
-    return s + B._crc16(s)
+    return s + pix_payload.checksum(s)
 
 
 class Boleto(unittest.TestCase):
@@ -80,10 +81,10 @@ class Boleto(unittest.TestCase):
         self.refusal(pix().replace("230.00", "930.00"), B.DOES_NOT_MATCH)
         # o nome contado em bytes: o valor, que vem antes, vale
         s = pix(name="JOSÉ")[:-4].replace("5904JOSÉ", "5905JOSÉ")
-        self.assertEqual(B.read(s + B._crc16(s))["valor"], 230)
+        self.assertEqual(B.read(s + pix_payload.checksum(s))["valor"], 230)
         for crooked in ("000201" + "26xx", "00020126", "0002015499123"):
             s = crooked + "6304"
-            self.assertIsNone(B.read(s + B._crc16(s))["valor"])
+            self.assertIsNone(B.read(s + pix_payload.checksum(s))["valor"])
 
     def test_um_numero_trocado_ou_faltando(self):
         row = B.read(of_bank())["codigo"]

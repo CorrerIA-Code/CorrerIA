@@ -1,6 +1,5 @@
 // As telas, as abas, o Voltar do celular e as janelas que abrem e fecham. Mixed into <resolvia-panel>.
-import { swipeStart, swipeEnd, slideIn } from "../shared/swipe.js";
-import { chatFresh } from "../shared/chat.js";
+import { swipeStart, slideIn } from "../shared/swipe.js";
 import { IN_MORE } from "./keys.js";
 import { NavigationBase } from "../shared/navigation.js";
 import { fold, hasAll } from "../shared/search.js";
@@ -69,37 +68,18 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     this._sw = this._sheet || this._cam ? null : swipeStart(e);
   }
 
-  _onSwipeEnd(e) {
-    const d = swipeEnd(e, this._sw);
-    this._sw = null;
-    if (!d || this._sheet) return;
-    const order = [
-      ["home", ""],
-      ["search", "/buscar"],
-      ["lists", "/minhas-listas"],
-      ["more", "/mais"],
-    ];
-    const name = this._view().name;
-    if (name === "list") {
-      if (d > 0) return;
-      this._haptic("light");
-      this._back();
-      slideIn(this, "lists", d);
-      return;
-    }
-    if (IN_MORE.includes(name)) {
-      if (d > 0) return;
-      this._haptic("light");
-      this._toMenu();
-      slideIn(this, "more", d);
-      return;
-    }
-    const i = order.findIndex(([n]) => n === name);
-    const j = i + d;
-    if (i < 0 || j < 0 || j >= order.length) return;
-    this._haptic("light");
-    this._goTab(order[j][1]);
-    slideIn(this, order[j][0], d);
+  _tabOrder() {
+    return [["home", ""], ["search", "/buscar"], ["lists", "/minhas-listas"], ["more", "/mais"]];
+  }
+
+  _swipeOut({ name }) {
+    const list = name === "list";
+    if (!list && !IN_MORE.includes(name)) return null;
+    return (d) => {
+      if (list) this._back();
+      else this._toMenu();
+      slideIn(this, list ? "lists" : "more", d);
+    };
   }
 
   _goTab(path) {
@@ -162,38 +142,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       this._overPop = false;
       return;
     }
-    // Saiu a entrada do passo do Ler com IA (o Colar mensagem, as fotos): volta para as opções
-    if (this._step && !(history.state && history.state.rvStep)) {
-      this._step = false;
-      if (this._sheet === "import" && history.state && history.state.rvSheet && !this._cam) {
-        this._stopVoice();
-        this._importToken = 0;
-        this._setForm({ step: "pick", error: null, note: null });
-        return;
-      }
-    }
-    if (this._sheet && history.state && history.state.rvSheet && !history.state.rvOver && !this._cam && this._overWant()) {
-      const speechVoice = !!this._rec;
-      if (speechVoice) this._stopVoice();
-      if (this._chatRec) this._chatMicCancel();
-      chatFresh();
-      if (speechVoice && this._form && this._form.step === "voice") this._setForm({ rec: "off" });
-      this.requestUpdate();
-      return;
-    }
-    // A janela aberta de dentro de outra (_openSubSheet) volta para ela
-    if (this._parentSheet && !(history.state && history.state.rvSub) && !this._cam) {
-      const parent = this._parentSheet;
-      this._parentSheet = null;
-      if (this._sheet && history.state && history.state.rvSheet) {
-        this._stopVoice();
-        this._sheet = parent.sheet;
-        this._form = parent.form;
-        this._stores = parent.guarda;
-        this._leaving = false;
-        return;
-      }
-    }
+    if (this._stepLeft() || this._overClosed() || this._subLeft()) return;
     // O Voltar numa janela com mudança
     if (this._sheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._storesPop()) return;
     if (this._selPopAfter && !(history.state && history.state.rvSheet)) {
@@ -257,29 +206,14 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   /** O X, o Cancelar, o toque fora e o Esc: numa janela aberta de dentro de outra, volta para ela; senão, o de sempre. */
   _requestClose() {
     if (this._sheet === "crono") return this._chronoClose(); // A janela da CronologIA fecha por ela
-    if (this._parentSheet && history.state && history.state.rvSub && !this._hasChanged()) {
-      const parent = this._parentSheet;
-      const over = !!history.state.rvOver;
-      this._stopVoice();
-      this._chatStop();
-      this._parentSheet = null;
-      this._sheet = parent.sheet;
-      this._form = parent.form;
-      this._stores = parent.guarda;
-      if (over) this._overPop = true; // o popstate do go(-2) não fecha mais nada
-      history.go(over ? -2 : -1);
-      return;
-    }
-    return super._requestClose();
+    return this._closesSub() || super._requestClose();
   }
 
+  /** Aqui a tela em que se estava fica no caminho do Voltar. */
   _goAiSettings() {
     this._closeSheet(true);
     this._go("/config");
-    this.updateComplete.then(() => {
-      const el = this.renderRoot.querySelector("#leitura-ia");
-      if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
-    });
+    this.updateComplete.then(() => this._showAiSettings());
   }
 
   _toggleMenu() {

@@ -15,6 +15,7 @@ PCM_MIN = PCM_RATE * 2 * 0.4    # menos de 0,4 s: nada foi dito
 PCM_MAX = PCM_RATE * 2 * 125    # um pouco mais de 2 minutos
 GEMINI = "correria.gemini"      # o Gemini e o ChatGPT na lista dos motores (os mesmos ids das caixas das IAs)
 CHATGPT = "correria.chatgpt"
+KEEP_S = 300  # os motores, pela idade da lista dos aparelhos em que eles estão
 
 
 class SpeechError(Exception):
@@ -25,13 +26,14 @@ class SpeechError(Exception):
 
 
 class Speech:
-    def __init__(self, rest, token, log, simulated=False, example=None, hubs=None):
+    def __init__(self, rest, token, log, simulated=False, example=None, hubs=None, states=None):
         """simulada: fora do Home Assistant (no computador e nos testes), com dois motores de mentira; exemplo: o texto que
         ela ouve (sem ele, uma pergunta do CorrerIA, uma para o WhatsApp e outra para o microfone); centrais: {GEMINI e
-        CHATGPT: (o nome na lista, ou "" sem a chave; o áudio em texto por ele, com o formato)}, duas funções do app para cada um."""
+        CHATGPT: (o nome na lista, ou "" sem a chave; o áudio em texto por ele, com o formato)}, duas funções do app para cada um;
+        states: a lista dos aparelhos que o app divide com as outras partes (read(idade máxima, espera) e forget()); sem ela, pedida aqui."""
         self.rest, self.token, self.log, self.simulated, self.example = rest.rstrip("/"), token, log, simulated, example
-        self.hubs = hubs or {}
-        self.cache = {}
+        self.hubs, self.states = hubs or {}, states
+        self.cache = {}  # {formato: (de quando são os aparelhos, os motores)}
 
     def _ask_for(self, method, full_path, body=None, hdr=None, timeout=15):
         u = urlparse(self.rest)
@@ -76,24 +78,42 @@ class Speech:
             return {"lista": [{"id": "stt.simulada", "nome": "Fala simulada (teste)", "idioma": "pt-BR", "taxa": 16000},
                               {"id": "stt.outra_simulada", "nome": "Outra fala simulada", "idioma": "pt-BR", "taxa": 16000}]}
         kept = self.cache.get(fmt_kind)
-        if kept and time.time() - kept[0] < (30 if kept[1].get("fora") else 300):
+        if kept and time.time() - kept[0] < (30 if kept[1].get("fora") else KEEP_S):
             return kept[1]
-        r = self._find(fmt_kind)
-        self.cache[fmt_kind] = (time.time(), r)
-        return r
-
-    def _find(self, fmt_kind):
-        if not self.token:
-            return {"lista": [], "motivo": "Fora do Home Assistant não há fala para texto."}
+        at, states = time.time(), None
         try:
-            st, body = self._ask_for("GET", "/states")
-            states = json.loads(body) if st == 200 else None
-            if not isinstance(states, list):  # um 502 do Supervisor não é um Home Assistant sem fala para texto
-                raise ValueError(f"resposta {st}")
+            if self.token:
+                states, at = self._house()
+            r = self._engines(states, fmt_kind)
         except (OSError, http.client.HTTPException, ValueError) as e:
             if self.log:  # O erro técnico no registro; a tela diz o que fazer
                 self.log(f"Fala para texto: não consegui falar com o Home Assistant ({e}).")
-            return {"lista": [], "fora": True, "motivo": "Não consegui falar com o Home Assistant. Toque em Verificar de novo."}
+            at, r = time.time(), {"lista": [], "fora": True, "motivo": "Não consegui falar com o Home Assistant. Toque em Verificar de novo."}
+        self.cache[fmt_kind] = (at, r)
+        return r
+
+    def forget(self, fmt_kind=""):
+        """O Verificar de novo e, só neste formato, o motor que falhou: os aparelhos e os motores são pedidos outra vez."""
+        for k in [k for k in self.cache if not fmt_kind or k == fmt_kind]:
+            del self.cache[k]
+        if self.states:
+            self.states.forget()
+
+    def _house(self):
+        """(os aparelhos do Home Assistant, de quando são)"""
+        if self.states:
+            states, at = self.states.read(KEEP_S, 15)
+        else:
+            at, (st, body) = time.time(), self._ask_for("GET", "/states")
+            states = json.loads(body) if st == 200 else f"resposta {st}"
+        if not isinstance(states, list):  # um 502 do Supervisor não é um Home Assistant sem fala para texto
+            raise ValueError(str(states)[:80])
+        return states, at
+
+    def _engines(self, states, fmt_kind):
+        """Os motores que estão nessa lista de aparelhos e aceitam o áudio."""
+        if not self.token:
+            return {"lista": [], "motivo": "Fora do Home Assistant não há fala para texto."}
         ents = [e for e in states if isinstance(e, dict) and str(e.get("entity_id", "")).startswith("stt.")]
         if not ents:
             return {"lista": [], "sem_motor": True, "motivo": "O Home Assistant não tem fala para texto (Configurações › Assistentes de voz)."}
@@ -159,7 +179,7 @@ class Speech:
             self.log(f"Fala para texto ({m['id']}): sem resposta ({e})")
             raise SpeechError("O Home Assistant não respondeu. Espere um pouco e tente de novo.", once_more=True) from None
         if not 200 <= st < 300:
-            self.cache.pop(fmt_kind, None)
+            self.forget(fmt_kind)
             self.log(f"Fala para texto ({m['id']}): {st} {body[:200]!r}")
             raise SpeechError("A fala para texto não aceitou o áudio. Tente de novo." if st in (400, 415)
                            else "A fala para texto do Home Assistant falhou. Tente de novo.", once_more=True)

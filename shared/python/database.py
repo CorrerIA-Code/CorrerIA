@@ -80,7 +80,7 @@ class Database:
         self.backup = os.path.join(folder, app + "-copia.db")
         self.before = os.path.join(folder, "antes-do-sqlite")
         self.main = next(n for n, d in docs.items() if d.get("principal"))
-        self.lock = threading.RLock()
+        self.lock, self._writes = threading.RLock(), 0
         tables = [t for d in docs.values() for t in self._tables(d).values()]
         if len(set(tables)) != len(tables) or any(not NAME.match(t) or t in THEIRS for t in tables) or any(not re.match(r"^v_[a-z0-9_]+$", v) for v in self.overviews):
             raise ValueError("banco: nome de tabela ou de visão repetido ou inválido")
@@ -94,6 +94,7 @@ class Database:
     def forget(self):
         """O que está só na memória: usado nos testes e quando o arquivo é trocado por outro."""
         self._marks, self._looked_once, self._gave_up, self.failed = {}, False, False, ""
+        self._writes += 1
 
     # ---------------------------------------------------------------- abrir
 
@@ -372,6 +373,15 @@ class Database:
         """O arquivo em que o documento principal está agora."""
         return self.file if os.path.exists(self.file) else self._old(self.main)
 
+    def stamp(self):
+        """O arquivo como está agora, sem abri-lo: o mesmo de antes quer dizer que nada foi gravado, por aqui nem por fora. None sem ele. Peça antes de ler."""
+        try:
+            file = self.full_path()
+            st = os.stat(file)
+        except OSError:
+            return None
+        return file, st.st_ino, st.st_mtime_ns, st.st_size, self._writes  # duas gravações seguidas podem ficar com a mesma data e o mesmo tamanho
+
     def occasion(self, doc):
         """Um número que muda a cada gravação do documento; 0 sem ele."""
         with self.lock:
@@ -489,6 +499,7 @@ class Database:
         """Guarda o documento. Devolve quantas linhas mudaram."""
         _without_cut(d)
         with self.lock:
+            self._writes += 1
             if not self._is_valid():
                 self._write_old(doc, d)
                 return 1
@@ -501,6 +512,7 @@ class Database:
     def delete(self, doc):
         """O documento sai: as linhas dele, não o arquivo."""
         with self.lock:
+            self._writes += 1
             if not self._is_valid():
                 with contextlib.suppress(FileNotFoundError):
                     os.remove(self._old(doc))

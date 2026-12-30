@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.120.15
+
+- **Por dentro**: o **Escolher juntos** e a tela aberta não leem mais a lista inteira a cada vez, o que pesava numa casa com muitos títulos. Nada muda na tela nem no que está guardado.
+
 ## 0.120.14
 
 - **Filmes, séries, jogos, preços e lojas**: se o TMDB, o IGDB, o Movie of the Night, o IsThereAnyDeal, a Steam, a PlayStation ou a Ubisoft mudarem só a versão do endereço deles, o OdisseIA segue sem esperar uma versão nova.

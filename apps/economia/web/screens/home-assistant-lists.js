@@ -38,18 +38,25 @@ export function renderSyncUI(){
   $('syncNovos').disabled = $('syncAcabando').disabled = !s.ativo;
   renderSyncInfo();
 }
+function asksFor(route){ return fetch(route, {cache:'no-store'}).then(function(r){ return r.json(); }); }
+// Com um Salvar a caminho, a resposta dele já traz (ou junta) o que chegou
+function isNewer(rev){ return !RECORDING && Number(rev) > state.rev; }
+/* A cada 45 segundos, com a tela à vista: pergunta só a revisão, e a casa inteira só quando ela é maior que a daqui. A sincronização, o CorrerIA e o
+   aviso dos dados mudam sem mexer na revisão: vêm na própria pergunta. O andamento da busca é do followSearch, de 3 em 3 segundos. */
 export function pullState(){
   if (MODE !== 'addon') return;
-  fetch('api/estado', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(api){
-    if (api.sync){ lastSync = api.sync; renderSyncInfo(); }
-    if (api.correria){ setCORRERIAST(api.correria); renderCorreria(); }
-    setNOBANK(!!api.sem_banco);
-    if (api.dados) renderData(api.dados);  // o Entendi de outro aparelho
-    // Com um Salvar a caminho, a resposta dele já traz (ou junta) o que chegou
-    if (RECORDING || !api.config || !(Number(api.config.rev) > state.rev)) return;
-    mergeWith(api.config); everything();
-    toastAlone('Sua lista foi atualizada ' + ({CorrerIA:'pelo CorrerIA', InventarIA:'pelo InventarIA', CronologIA:'pelo CronologIA', 'Home Assistant':'pelo Home Assistant'}[api.config.mudou_por] || 'em outro aparelho'));
+  asksFor('api/rev').then(function(now){
+    if (now.sync){ lastSync = now.sync; renderSyncInfo(); }
+    if (now.correria){ setCORRERIAST(now.correria); renderCorreria(); }
+    setNOBANK(!!now.sem_banco);
+    if (now.dados) renderData(now.dados);  // o Entendi de outro aparelho
+    return isNewer(now.rev) ? asksFor('api/estado').then(bringsList) : null;
   }).catch(function(){});
+}
+function bringsList(api){
+  if (!api.config || !isNewer(api.config.rev)) return;
+  mergeWith(api.config); everything();
+  toastAlone('Sua lista foi atualizada ' + ({CorrerIA:'pelo CorrerIA', InventarIA:'pelo InventarIA', CronologIA:'pelo CronologIA', 'Home Assistant':'pelo Home Assistant'}[api.config.mudou_por] || 'em outro aparelho'));
 }
 export function syncNow(){
   if (MODE !== 'addon') return;

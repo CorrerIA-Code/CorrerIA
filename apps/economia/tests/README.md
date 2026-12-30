@@ -142,6 +142,7 @@ o `tests/llm/test_questions.py` (no `tests/run.sh`) confere as perguntas sem a I
 - `e2e/ec_sources.py` (1.153.0): o Mais fontes de preço: fechado no começo, uma linha por serviço com o estado, as ligadas no alto, a
   busca das Configurações, o que resta do mês nos Gráficos e sem conexão, em 390, 320 e 1280 px.
 - `e2e/ec_undo_inventory.py` (1.153.0): o Desfazer do Comprei hoje chega ao InventarIA, depois do aviso da compra.
+- `e2e/ec_what_changed.py`: com a tela aberta, só a pergunta curta de 45 em 45 segundos; a lista que mudou, a sincronização e o andamento da busca chegam sozinhos.
 - `e2e/ec_seen.py` (1.153.0): o «visto em 21/12» em cada tela com preço e o «Sem resposta desde 20/12» nas Lojas.
 - `e2e/ec_reclame_aqui.py` (1.153.0): a janela da loja no Comparar preço, com a nota do Reclame Aqui, sem achar, com erro e sem a chave.
 - `e2e/ec_new_site.py` (1.156.0): o Site novo no Agora, nas Ofertas, no Comparar preço e na janela da loja, em 390, 320 e 1280 px.

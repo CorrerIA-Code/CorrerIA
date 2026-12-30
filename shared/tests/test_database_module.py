@@ -42,6 +42,36 @@ class Module(unittest.TestCase):
         p = os.path.join(self.folder, "antes-do-sqlite")
         return sorted(os.listdir(p)) if os.path.isdir(p) else []
 
+    # o carimbo: o mesmo quer dizer que nada foi gravado
+    def test_the_stamp_changes_with_every_write_and_only_then(self):
+        db = self.new_item()
+        self.assertIsNone(db.stamp(), "uma casa nova ainda não tem arquivo")
+        db.write("dados", {"itens": [], "rev": 1})
+        seen = [db.stamp()]
+        db.read("dados")
+        db.check()
+        db.daily_backup()
+        self.assertEqual(db.stamp(), seen[0], "ler, conferir e copiar não mudam nada")
+        same_moment = os.stat(db.file)
+        for change in (lambda: db.write("dados", {"itens": [], "rev": 2}), lambda: db.write("extra", {"linhas": []}), lambda: db.delete("extra")):
+            change()
+            os.utime(db.file, ns=(same_moment.st_atime_ns, same_moment.st_mtime_ns))  # o relógio do disco que não andou entre duas gravações
+            self.assertNotIn(db.stamp(), seen)
+            seen.append(db.stamp())
+        self.new_item().write("dados", {"itens": [{"id": "a"}], "rev": 3})  # outro programa com o mesmo arquivo
+        self.assertNotIn(db.stamp(), seen)
+        writes_text(self.folder, "casa.db", "isto não é um banco" * 200)
+        self.assertNotIn(db.stamp(), seen, "o que estragou também muda")
+
+    def test_the_stamp_before_the_database(self):
+        writes_text(self.folder, "casa.json", {"itens": [], "rev": 1})
+        db = self.new_item()
+        with mock.patch.object(db, "_is_valid", return_value=False):  # não passou para o banco: vale o arquivo de antes
+            first = db.stamp()
+            self.assertTrue(first[0].endswith("casa.json"))
+            db.write("dados", {"itens": [], "rev": 2})
+            self.assertNotEqual(db.stamp(), first)
+
     # a primeira abertura
     def test_passa_tudo_igual_e_guarda_os_de_antes(self):
         writes_text(self.folder, "casa.json", OF_EVERYTHING)

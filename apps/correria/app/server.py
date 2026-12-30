@@ -707,11 +707,11 @@ class Screen(Request):
                 config.save_config({f"voz_{k}": c[k] for k in ("on", "muda", "fora") if k in c})
                 return self.submit(200, state.app_state())
             if p == "/api/ia/verificar":  # As IAs do Home Assistant de novo; o erro da última chamada sai
-                home_assistant._ais_cache.update(t=0.0, v=None)
+                home_assistant.forget_ais()
                 settings.STATE["ia"] = None
                 return self.submit(200, state.app_state())
             if p == "/api/fala/verificar":  # O Verificar de novo do Falar: os motores de fala para texto de novo
-                context.SPEECH.cache.clear()
+                context.SPEECH.forget()
                 return self.submit(200, state.app_state())
             if p == "/api/registro/limpar":  # Só o do lugar em que a pessoa está (WhatsApp, Telegram ou MCP)
                 channel = c["canal"] if c.get("canal") in ("mcp", "telegram") else "whatsapp"

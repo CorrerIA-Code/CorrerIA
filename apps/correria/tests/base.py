@@ -222,6 +222,12 @@ class FakeServer(fakes.FakeServer):
     JSON = True
     NOTHING = {"error": {"message": "não achei"}}
 
+    def __init__(self, *args, **options):
+        super().__init__(*args, **options)
+        other_house = sys.modules.get("integrations.home_assistant")
+        if other_house:  # a lista dos aparelhos da casa do teste anterior não passa para esta
+            other_house.STATES.forget()
+
 
 class FakeGoal(FakeServer):
     """A Graph API da Meta: guarda o que o CorrerIA mandou (mensagens e "lida")."""
@@ -256,7 +262,7 @@ def certificate(folder):
 # onde moram as funções do servidor: os testes usam tudo pelo nome server (o facade.py)
 SERVER_MODULES = """ai.answer ai.app_tools ai.home_ai ai.mcp_server ai.memory ai.providers ai.round_tools ai.screen_chat board.apps board.catalog board.energy board.feeds board.flights board.leisure board.house board.lines board.now board.pages board.photos board.preview board.screen board.settings board.states
 context data.backup data.store
-integrations.alexa_devices integrations.browser_bridge integrations.calendars integrations.home_assistant integrations.notebooks
+integrations.alexa_devices integrations.browser_bridge integrations.calendars integrations.home_assistant integrations.house_states integrations.notebooks
 integrations.outside_mcp integrations.receipts integrations.sensors integrations.spotify_player integrations.whatsapp_account integrations.youtube_player
 services.access services.arrivals services.coding services.config services.from_phone services.government_emails
 services.home_alerts services.house_search services.incoming services.messages services.notices services.parcel_tracking services.parcels services.public_door

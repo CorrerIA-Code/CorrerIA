@@ -50,6 +50,7 @@ O botão **Buscar** chama `ai_task.generate_data` pela API do Home Assistant (`h
 | Método | Rota | O que faz |
 | --- | --- | --- |
 | GET | `/` | Página do painel. |
+| GET | `/api/rev` | `{rev, sync, correria, dados, sem_banco}` (`services/what_changed.py`), de 45 em 45 segundos com a tela à vista (o `pullState`): sem ler o banco quando ele não mudou (`config.glance`). A página só pede o `/api/estado` com a `rev` maior que a dela; o resto da resposta muda sem mexer na revisão. |
 | GET | `/api/estado` | `{config, ofertas, usuario}`. 1.157.0: `farmacia_popular`: `{lista: "outubro de 2026", farmacias: o link da busca oficial, itens: {nome normalizado: {nome, para, codigo}}, ofertas: {produto: {...}}}`. `usuario` vem do cabeçalho `X-Remote-User-Display-Name` do ingress. |
 | GET, POST | `/api/acesso` | 1.167.0: quem abre este app, só para quem administra: `{todos, administra, logins: [{id, nome, admin, pode}]}`. Mudar: `{todos}` ou `{quem: [ids]}` (veja 1.167.0). |
 | POST | `/api/genericos` | 1.165.0: `{itens: [{produto, ean, setor}], de_novo}` → os genéricos e o preço máximo por lei dos remédios (veja 1.165.0). |

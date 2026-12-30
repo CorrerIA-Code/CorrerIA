@@ -159,16 +159,22 @@ def ai_find_news(name: str, details: str, entity: str, prompt: str | None = None
     return news_clean(data)
 
 
-def news_job_start(body: dict) -> dict:
-    news_settings.need_news_on()
+def item_to_search(body: dict, cats, only: str) -> tuple[dict, str, str]:
+    """O item que a ficha mandou pesquisar, os detalhes dele e a IA que pesquisa. only: a recusa do que é de outra categoria."""
     it = store.STORE.item(str(body.get("item") or ""))
     if not it:
         raise settings.ApiError(404, "Item não encontrado.")
-    if it.get("cat") not in news_cats():
-        raise settings.ApiError(400, "As novidades são só dos eletrônicos.")
+    if it.get("cat") not in cats:
+        raise settings.ApiError(400, only)
     if not settings.SUPERVISOR_TOKEN and not settings.AI_MOCK:
         raise settings.ApiError(503, restore.NO_API)
-    details, entity, gen = " ".join(str(it.get("details") or "").split())[:300], web_photos.search_entity(), NEWS_GEN["itens"]
+    return it, " ".join(str(it.get("details") or "").split())[:300], web_photos.search_entity()
+
+
+def news_job_start(body: dict) -> dict:
+    news_settings.need_news_on()
+    it, details, entity = item_to_search(body, news_cats(), "As novidades são só dos eletrônicos.")
+    gen = NEWS_GEN["itens"]
 
     def make(job):
         found = ai_find_news(it["name"], details, entity)
@@ -262,10 +268,7 @@ def news_clear(so: str = "") -> dict:
     sozinho continua contando da última conferência (ultima_at), para não buscar tudo de novo logo depois."""
     if so not in ("", "itens", "apps"):
         raise settings.ApiError(400, "Escolha o que limpar: todas as novidades, só os equipamentos ou só os apps.")
-    for jid, job in web_pages.web_jobs():
-        if job.get("kind") == "lote" and (not so or (job.get("so") or "") in ("", so) or (so == "apps" and job.get("so") == "pc")):
-            job.update(cancelled=True, cleared=True)
-            web_pages.WEB_JOBS.pop(jid, None)
+    jobs.stop(lambda job: job.get("kind") == "lote" and (not so or (job.get("so") or "") in ("", so) or (so == "apps" and job.get("so") == "pc")))
     with NEWS_LOCK:
         d = news_read()
         for k in ("itens", "apps") if not so else (so,):
@@ -402,6 +405,15 @@ def app_news_excluded(pkg: str) -> set[str]:
     return {k for k in (news_read()["apps_apagadas"].get(pkg) or []) if isinstance(k, str)}
 
 
+def _dismiss(v: dict, dismissed: dict, key: str) -> None:
+    """Tira as novidades achadas de um equipamento ou de um app (v) e anota cada uma em dismissed[key], para não voltarem."""
+    found, ks = v["news"].get("novidades") or [], [k for k in (dismissed.get(key) or []) if isinstance(k, str)]
+    for n in found:
+        ks += [k for k in news_keys(n) if k not in ks]
+    dismissed[key] = ks[-DELETED_NEWS_MAX:]
+    v["news"] = {**v["news"], "novidades": [], "apagadas": len(found) + int(v["news"].get("apagadas") or 0)}
+
+
 def app_news_dismiss(pkg: str) -> dict:
     """Apaga as novidades achadas de um app (como as de um equipamento): não voltam nas próximas
      conferências; o que sair de novo aparece. Devolve o que a janela mostra ({at, news}, com novidades vazias)."""
@@ -412,11 +424,7 @@ def app_news_dismiss(pkg: str) -> dict:
         v = d["apps"].get(pkg)
         if not isinstance(v, dict) or not isinstance(v.get("news"), dict):
             raise settings.ApiError(404, "Este app não tem novidades.")
-        ks = [k for k in (d["apps_apagadas"].get(pkg) or []) if isinstance(k, str)]
-        for n in v["news"].get("novidades") or []:
-            ks += [k for k in news_keys(n) if k not in ks]
-        d["apps_apagadas"][pkg] = ks[-DELETED_NEWS_MAX:]
-        v["news"] = {**v["news"], "novidades": [], "apagadas": len(v["news"].get("novidades") or []) + int(v["news"].get("apagadas") or 0)}
+        _dismiss(v, d["apps_apagadas"], pkg)
         files.write_json_atomic(settings.NEWS_FILE, d)
     return {"at": v.get("at"), "news": v["news"]}
 
@@ -433,11 +441,7 @@ def news_dismiss(iid: str) -> dict:
             v = d["itens"].get(i)
             if not isinstance(v, dict) or not isinstance(v.get("news"), dict):
                 continue
-            ks = [k for k in (d["apagadas"].get(i) or []) if isinstance(k, str)]
-            for n in v["news"].get("novidades") or []:
-                ks += [k for k in news_keys(n) if k not in ks]
-            d["apagadas"][i] = ks[-DELETED_NEWS_MAX:]
-            v["news"] = {**v["news"], "novidades": [], "apagadas": len(v["news"].get("novidades") or []) + int(v["news"].get("apagadas") or 0)}
+            _dismiss(v, d["apagadas"], i)
         files.write_json_atomic(settings.NEWS_FILE, d)
     return news_of(iid)
 

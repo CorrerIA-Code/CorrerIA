@@ -1,9 +1,10 @@
-// phone-keyboard.js (o mesmo nos três apps em Lit): com o foco num campo de texto, as páginas em volta do app (a do Home Assistant) voltam para o começo;
+// phone-keyboard.js (o mesmo nas oito telas): com o foco num campo de texto, as páginas em volta do app (a do Home Assistant) voltam para o começo;
 // no celular, nada abre o teclado sozinho; o campo obrigatório recusado ganha o foco só no computador (rejectedField).
 import { afterEach, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { newPage, Element, Event } from "./_page.mjs";
-import { calmKeyboard, rejectedField } from "../frontend/src/shared/phone-keyboard.js";
+import { calmKeyboard } from "../frontend/src/shared/phone-keyboard.js";
+import { rejectedField } from "../frontend/src/shared/rejected-field.js";
 
 const page = (scrollY = 0) => ({ scrollY, document: { scrollingElement: { scrollTop: scrollY } }, voltou: 0, scrollTo(x, y) { this.scrollY = y; this.document.scrollingElement.scrollTop = y; this.voltou++; } });
 function dialog({ parent = null, top = null, vv = true } = {}) {

@@ -150,6 +150,48 @@ class Route(unittest.TestCase):
         self.assertEqual(self.asks(acao="dançar")[0], 400)
         self.assertEqual(self.asks("u-visita", acao="comecar", quem=[ANA], ids=[A, B])[0], 400)
 
+    def test_who_only_looks_does_not_read_the_house_again(self):
+        self.home()
+        read = S.DATABASE.read
+        with mock.patch.object(S, "together_call"), mock.patch.object(S.DATABASE, "read", side_effect=read) as reads:
+            self.asks(acao="comecar", quem=[BETO], ids=[A, B])
+            first = TS.ask_for(self.base, "GET", "/api/rev")[1]
+            reads.reset_mock()
+            self.assertEqual([TS.ask_for(self.base, "GET", "/api/rev")[1] for _ in range(3)], [first] * 3)
+            S.TOGETHER.vote(BETO, A, True, {A, B})  # a resposta do outro não passa pelo banco
+            self.assertEqual(self.sees()["agora"]["quem"], [{"id": ANA, "n": 0}, {"id": BETO, "n": 1}])
+            self.assertEqual(reads.call_count, 0, "o banco é o mesmo")
+            d = S.read()
+            d["titulos"][0]["situacao"] = "visto"  # quem lê para gravar mexe no que leu
+            self.assertEqual(self.sees()["agora"]["ids"], [A, B], "e isso não muda o que os outros veem")
+            S.save_titles(d)
+            reads.reset_mock()
+            self.assertEqual((self.sees()["agora"]["ids"], self.sees("u-beto")["agora"]["ids"], reads.call_count), ([B], [B], 1), "gravou: lê uma vez")
+            self.assertEqual(TS.ask_for(self.base, "GET", "/api/rev")[1]["rev"], first["rev"] + 1)
+
+    def test_nobody_changes_what_everyone_looks_at(self):
+        self.home()
+        seen = S.glance()
+        self.assertEqual((seen["rev"], [dict(t) for t in seen["titulos"]][0], sorted(seen)), (S.read()["rev"], {"id": A, "tipo": "filme", "situacao": "quero"}, ["ajustes", "rev", "titulos"]))
+        self.assertIs(S.glance(), seen)
+        for change in (lambda: seen.update(rev=1), lambda: seen["ajustes"].update(ia=False), lambda: seen["ajustes"]["tipos"].pop("jogo"), lambda: seen["titulos"].clear(),
+                       lambda: seen["titulos"][0].update(situacao="visto")):
+            with self.assertRaises(AttributeError):
+                change()
+
+    def test_the_file_that_did_not_open_is_told_every_time(self):
+        self.home()
+        self.addCleanup(S.save_titles, S.read(), on_top=True)
+        before = TS.ask_for(self.base, "GET", "/api/rev")[1]["rev"]
+        self.assertGreater(before, 0)
+        with mock.patch.object(S.DATABASE, "read", side_effect=OSError("o cartão não leu")) as reads:
+            self.assertEqual(TS.ask_for(self.base, "GET", "/api/rev")[1]["rev"], before, "o mesmo arquivo: nada foi lido")
+            self.assertTrue(TS.ask_for(self.base, "GET", "/api/estado")[1]["nao_abriu"])
+            tried = reads.call_count
+            self.assertEqual([TS.ask_for(self.base, "GET", "/api/rev")[1]["rev"] for _ in range(2)], [0, 0], "quem leu e não conseguiu avisa a tela dos outros")
+            self.assertEqual(reads.call_count, tried + 2)
+        self.assertEqual(TS.ask_for(self.base, "GET", "/api/rev")[1]["rev"], before)
+
     def test_o_aviso_no_celular(self):
         self.home()
         with mock.patch.object(S.NOTICES, "mocked", S.notices.SAMPLE), mock.patch.object(S.NOTICES, "sent", []), mock.patch.dict("os.environ", {"ODISSEIA_HOST": "a1b2c3d4-odisseia"}):

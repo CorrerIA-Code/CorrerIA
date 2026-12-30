@@ -336,7 +336,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
       </div>
       ${!ai.images && !ai.off
         ? html`<div class="imp-error soft">${icon("sparkles")}<span>${ai.reason || "Para ler fotos, escolha uma IA que entenda imagens em Mais › Configurações › Integrações."}
-            <button class="text-btn inline" @click=${() => this._openAiSettings()}>${icon("sparkles")}Ver IA</button></span></div>`
+            <button class="text-btn inline" @click=${() => this._goAiSettings()}>${icon("sparkles")}Ver IA</button></span></div>`
         : nothing}
       ${error}
     `;

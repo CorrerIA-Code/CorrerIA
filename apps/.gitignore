@@ -31,6 +31,7 @@
 /correria/app/shared/pdf_tags.py
 /correria/app/shared/people_colors.py
 /correria/app/shared/phone_notice.py
+/correria/app/shared/pix_payload.py
 /correria/app/shared/published_price.py
 /correria/app/shared/receipt_portals.py
 /correria/app/shared/release_notes.py
@@ -110,6 +111,7 @@
 /correria/web/shared/about.js
 /correria/web/shared/access.js
 /correria/web/shared/ai-usage.js
+/correria/web/shared/calm-keyboard.js
 /correria/web/shared/camera.js
 /correria/web/shared/common.css
 /correria/web/shared/dictation.js
@@ -184,6 +186,7 @@
 /cronologia/frontend/src/shared/opening.js
 /cronologia/frontend/src/shared/phone-keyboard.js
 /cronologia/frontend/src/shared/phrases.js
+/cronologia/frontend/src/shared/rejected-field.js
 /cronologia/frontend/src/shared/search.js
 /cronologia/frontend/src/shared/select-sheet.js
 /cronologia/frontend/src/shared/shell.js
@@ -259,6 +262,7 @@
 /cronologia/rootfs/app/tables/service-addresses.json
 /cronologia/rootfs/app/tables/speech-privacy.json
 /cronologia/rootfs/app/tables/vaccines.json
+/cronologia/tests/_old-app.mjs
 /cronologia/tests/_page.mjs
 /cronologia/tests/_pdf.mjs
 /cronologia/tests/_screen.mjs
@@ -414,6 +418,7 @@
 /economia/tests/window_footer.py
 /economia/web/shared/about.js
 /economia/web/shared/ai-usage.js
+/economia/web/shared/calm-keyboard.js
 /economia/web/shared/card-order.js
 /economia/web/shared/common.css
 /economia/web/shared/drag-rows.js
@@ -461,6 +466,7 @@
 /gerencia/app/shared/pdf_tags.py
 /gerencia/app/shared/people_colors.py
 /gerencia/app/shared/phone_notice.py
+/gerencia/app/shared/pix_payload.py
 /gerencia/app/shared/qr.py
 /gerencia/app/shared/release_notes.py
 /gerencia/app/shared/rendered_page.py
@@ -535,6 +541,7 @@
 /gerencia/web/shared/access.js
 /gerencia/web/shared/ai-usage-by-kind.js
 /gerencia/web/shared/ai-usage.js
+/gerencia/web/shared/calm-keyboard.js
 /gerencia/web/shared/camera.js
 /gerencia/web/shared/card-order.js
 /gerencia/web/shared/common.css
@@ -644,6 +651,7 @@
 /inventaria/web/shared/about.js
 /inventaria/web/shared/ai-usage-by-kind.js
 /inventaria/web/shared/ai-usage.js
+/inventaria/web/shared/calm-keyboard.js
 /inventaria/web/shared/card-order.js
 /inventaria/web/shared/common.css
 /inventaria/web/shared/copy-field.js
@@ -712,6 +720,7 @@
 /memoria/frontend/src/shared/opening.js
 /memoria/frontend/src/shared/phone-keyboard.js
 /memoria/frontend/src/shared/phrases.js
+/memoria/frontend/src/shared/rejected-field.js
 /memoria/frontend/src/shared/report-screen.js
 /memoria/frontend/src/shared/search.js
 /memoria/frontend/src/shared/select-sheet.js
@@ -773,6 +782,7 @@
 /memoria/rootfs/app/shared/zip.js
 /memoria/rootfs/app/tables/ai-errors.json
 /memoria/rootfs/app/tables/speech-privacy.json
+/memoria/tests/_old-app.mjs
 /memoria/tests/_page.mjs
 /memoria/tests/_pdf.mjs
 /memoria/tests/_screen.mjs
@@ -918,6 +928,7 @@
 /odisseia/web/shared/about.js
 /odisseia/web/shared/access.js
 /odisseia/web/shared/ai-usage.js
+/odisseia/web/shared/calm-keyboard.js
 /odisseia/web/shared/common.css
 /odisseia/web/shared/dictation.js
 /odisseia/web/shared/drag-rows.js
@@ -986,6 +997,7 @@
 /resolvia/frontend/src/shared/opening.js
 /resolvia/frontend/src/shared/phone-keyboard.js
 /resolvia/frontend/src/shared/phrases.js
+/resolvia/frontend/src/shared/rejected-field.js
 /resolvia/frontend/src/shared/report-screen.js
 /resolvia/frontend/src/shared/search.js
 /resolvia/frontend/src/shared/select-sheet.js
@@ -1058,6 +1070,7 @@
 /resolvia/rootfs/app/tables/holidays.json
 /resolvia/rootfs/app/tables/service-addresses.json
 /resolvia/rootfs/app/tables/speech-privacy.json
+/resolvia/tests/_old-app.mjs
 /resolvia/tests/_page.mjs
 /resolvia/tests/_pdf.mjs
 /resolvia/tests/_screen.mjs

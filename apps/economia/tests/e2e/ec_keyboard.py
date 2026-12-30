@@ -39,6 +39,22 @@ async def main():
             check(r == [80, 80], f"um botão não mexe na página de fora ({r})")
             r = await pg.evaluate(KEYBOARD_BOARD, "textarea")
             check(r == [80, 0], f"um campo de texto põe a página de fora no começo ({r})")
+
+            # No celular, num campo da própria página (sem Shadow DOM, como nos cinco em Python): o foco que o app põe não abre o teclado; o toque da
+            # pessoa abre, e dali o app leva ao campo seguinte
+            await pg.evaluate("""() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff';
+              d.innerHTML = '<input id="p1"><br><br><textarea id="p2"></textarea><br><br><button id="p3">Ok</button>'; document.body.append(d); }""")
+
+            async def app_focus(name):
+                return await pg.evaluate("(n) => { document.getElementById(n).focus(); return document.activeElement.id; }", name)
+            check([await app_focus("p1"), await app_focus("p3")] == ["", "p3"], "o app põe o foco num botão, e num campo não")
+            await pg.tap("#p1")
+            check([await pg.evaluate("document.activeElement.id"), await app_focus("p2")] == ["p1", "p2"], "o toque abre o teclado, e o app leva ao campo seguinte")
+            await pg.evaluate("document.activeElement.blur()")
+            check(await app_focus("p1") == "p1", "saiu do campo agora mesmo: ainda vale")
+            await pg.evaluate("document.activeElement.blur()")
+            await pg.wait_for_timeout(1700)
+            check(await app_focus("p1") == "", "depois de um tempo, não")
             await b.close()
 
 

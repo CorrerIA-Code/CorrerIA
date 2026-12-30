@@ -33,3 +33,4 @@ import "./core/events-input.js";
 import "./core/sync.js";
 import "./core/start.js";
 import "./shared/phone-keyboard.js";
+import "./shared/calm-keyboard.js";

@@ -1,7 +1,6 @@
 // As telas, as abas, o Voltar do celular e as janelas que abrem e fecham. Mixed into <memoria-app>.
-import { rejectedField } from "../shared/phone-keyboard.js";
-import { swipeStart, swipeEnd, slideIn } from "../shared/swipe.js";
-import { chatFresh } from "../shared/chat.js";
+import { rejectedField } from "../shared/rejected-field.js";
+import { swipeStart, slideIn } from "../shared/swipe.js";
 import { IN_MORE } from "./keys.js";
 import { NavigationBase } from "../shared/navigation.js";
 
@@ -69,36 +68,17 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     this._sw = this._sheet || this._cam || this._turn ? null : swipeStart(e, ".pad");
   }
 
-  _onSwipeEnd(e) {
-    const d = swipeEnd(e, this._sw);
-    this._sw = null;
-    if (!d || this._sheet || this._cam) return;
-    const order = [
-      ["now", ""],
-      ["shelf", "/blocos"],
-      ["search", "/buscar"],
-      ["more", "/mais"],
-    ];
-    const name = this._view().name;
-    if (name === "block") {
-      if (d > 0) return;
-      this._haptic("light");
-      this._back();
-      return;
-    }
-    if (IN_MORE.includes(name)) {
-      if (d > 0) return;
-      this._haptic("light");
+  _tabOrder() {
+    return [["now", ""], ["shelf", "/blocos"], ["search", "/buscar"], ["more", "/mais"]];
+  }
+
+  _swipeOut({ name }) {
+    if (name === "block") return () => this._back();
+    if (!IN_MORE.includes(name)) return null;
+    return (d) => {
       this._toMenu();
       slideIn(this, "more", d);
-      return;
-    }
-    const i = order.findIndex(([n]) => n === name);
-    const j = i + d;
-    if (i < 0 || j < 0 || j >= order.length) return;
-    this._haptic("light");
-    this._goTab(order[j][1]);
-    slideIn(this, order[j][0], d);
+    };
   }
 
   /** O cursor no Procurar da tela, se ela tem um. */
@@ -151,7 +131,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     // a gravação ou fecha o menu, e a janela continua aberta
     if (this._overPop) {
       this._overPop = false;
-      for (const done of [...(this._popWaiters || [])]) done();
+      this._popDone();
       return;
     }
     // Saiu a entrada do passo da Nova folha (o Colar mensagem, o Falar, as fotos): volta para as opções
@@ -162,23 +142,14 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
         this._stopVoice();
         this._importToken = 0;
         this._setForm({ step: "pick", error: null, note: null, rec: "off" });
-        for (const done of [...(this._popWaiters || [])]) done();
+        this._popDone();
         return;
       }
     }
-    if (this._sheet && history.state && history.state.rvSheet && !history.state.rvOver && !this._cam && this._overWant()) {
-      const speechVoice = !!this._rec;
-      if (speechVoice) this._stopVoice();
-      if (this._chatRec) this._chatMicCancel();
-      chatFresh();
-      if (speechVoice && this._form && this._form.step === "voice") this._setForm({ rec: "off" });
-      this.requestUpdate();
-      for (const done of [...(this._popWaiters || [])]) done();
-      return;
-    }
+    if (this._overClosed()) return;
     // O Voltar numa janela com mudança
     if (this._sheet && !this._parentSheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._storesPop()) {
-      for (const done of [...(this._popWaiters || [])]) done();
+      this._popDone();
       return;
     }
     if (this._cam && !(history.state && history.state.rvCam)) this._closeCamera(true);
@@ -210,7 +181,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       else this._enterView();
       if (v.name === "search") this._sheetsInPlace();
     }
-    for (const done of [...(this._popWaiters || [])]) done();
+    this._popDone();
     // a tab of the bar tapped on a screen of Mais: once back on the menu, the tab in its place
     const to = this._afterPop;
     this._afterPop = null;
@@ -291,16 +262,6 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     this._missing = field;
     await this.updateComplete;
     rejectedField(this.renderRoot && this.renderRoot.querySelector(`.sheet [data-obrigatorio="${field}"]`));
-  }
-
-  _openAiSettings() {
-    this._closeSheet();
-    this._go("/config", this._view().name !== "now").then(() =>
-      this.updateComplete.then(() => {
-        const el = this.renderRoot.querySelector("#leitura-ia");
-        if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
-      }),
-    );
   }
 
   // ---------- Mais

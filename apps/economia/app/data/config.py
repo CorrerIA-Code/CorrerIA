@@ -86,6 +86,20 @@ def raw_config():
     return v
 
 
+# O que a tela aberta pergunta de 45 em 45 segundos, do config da última leitura boa: (o carimbo do banco, a revisão, o CorrerIA ligado)
+_GLANCE = {"last": (None, 0, False)}
+
+
+def glance():
+    """(a revisão, o CorrerIA ligado), sem ler o config quando o banco é o mesmo da última vez. O que mudou é lido inteiro, e é assim que a tela fica
+    sabendo que ele não abriu."""
+    stamp, last = documents.DATABASE.stamp(), _GLANCE["last"]  # antes de ler: o que mudar no meio é lido de novo
+    if stamp is None or stamp != last[0] or DID_NOT_OPEN:
+        cfg = raw_config()
+        last = _GLANCE["last"] = (None if DID_NOT_OPEN else stamp, int(cfg.get("rev") or 0), cfg.get("correria") is True)
+    return last[1:]
+
+
 def data_did_not_open():
     raw_config()
     return bool(DID_NOT_OPEN)

@@ -159,36 +159,47 @@ def search_category(it: dict) -> str:
         return store.STORE.cat_map().get(it.get("cat")) or ""
 
 
-def search_manual(it: dict, once_more: bool = False, now: datetime | None = None) -> dict:
-    """O Manual e recall de um item: a resposta guardada (menos de 30 dias) ou uma busca nova. {em, r, fonte, cache}."""
+def _find_answer(it: dict, once_more: bool, now: datetime | None, shelf: str, use: str, incomplete: str, question, shape) -> dict:
+    """A resposta guardada da marca e do modelo do item (menos de 30 dias) ou uma busca nova: {em, r, cache, …}. shelf: a parte do busca.json em que ela fica
+    ("": no alto dele); use: o nome no Uso da IA; incomplete: a recusa sem marca ou modelo; question(marca, modelo, categoria, regra): o pedido e as
+    instruções; shape(o que a central trouxe): o que se guarda."""
     if search_mode() == "desligado":
         raise settings.ApiError(409, SEARCH_DISABLED)
     brand, model = web_search.cleaned(it.get("brand")), web_search.cleaned(it.get("model"))
     k = web_search.key_of(brand, model)
     if not brand or not k:
-        raise settings.ApiError(400, "Escreva a marca e o modelo do item (no Editar) para buscar o manual e os recalls.")
+        raise settings.ApiError(400, incomplete)
     now = now or datetime.now()
     if not once_more:
         with SEARCH_LOCK:
-            e = web_search.do_cache(search_state(), k, now)
+            est = search_state()
+            e = web_search.do_cache((est.get(shelf) or {}) if shelf else est, k, now)
         if e:
             return {**e, "cache": True}
-    qst, instr = web_search.question(brand, model, search_category(it), requests.AI_MATERIAL_ONLY)
+    qst, instr = question(brand, model, search_category(it), requests.AI_MATERIAL_ONLY)
     info = hub_search()
     ia, who = ai_search_request(info)  # O Claude ou o Gemini (a escolhida que saiu: 409, nada vai)
-    with usage.AiCall("manual", central_ai.AIS[who], qst + instr) as call:  # no Uso da IA, com o nome das caixas da IA
+    with usage.AiCall(use, central_ai.AIS[who], qst + instr) as call:  # no Uso da IA, com o nome das caixas da IA
         try:
             raw = web_search.via_central(info, integrations_apps.CORRERIA.key(), qst, instr, ia=ia)
         except web_search.Err as e:
             call.result = "cota" if e.status == 429 else "erro"
             raise settings.ApiError(e.status, e.msg) from None
         call.answer(raw["texto"])
-    r = web_search.response(raw["texto"], raw.get("dados"), raw.get("fontes"))
+    r = shape(raw)
     with SEARCH_LOCK:
         est = search_state()
-        e = web_search.stash(est, k, r, "correria", now, who)
+        if shelf and not isinstance(est.get(shelf), dict):
+            est[shelf] = {}
+        e = web_search.stash(est[shelf] if shelf else est, k, r, "correria", now, who)
         files.write_json_atomic(SEARCH_FILE, est)
     return {**e, "cache": False}
+
+
+def search_manual(it: dict, once_more: bool = False, now: datetime | None = None) -> dict:
+    """O Manual e recall de um item: {em, r, fonte, cache}."""
+    return _find_answer(it, once_more, now, "", "manual", "Escreva a marca e o modelo do item (no Editar) para buscar o manual e os recalls.", web_search.question,
+                        lambda raw: web_search.response(raw["texto"], raw.get("dados"), raw.get("fontes")))
 
 
 # ---- O que ele usa: a mesma busca com fonte acha as peças pela marca e pelo modelo. Nada fica no item sem o toque da pessoa em cada uma; a
@@ -236,37 +247,9 @@ def _open_sources(sources) -> list:
 
 
 def search_parts(it: dict, once_more: bool = False, now: datetime | None = None) -> dict:
-    """As peças da marca e do modelo de um item: a resposta guardada (menos de 30 dias) ou uma busca nova. {em, r: {achadas}, ia, cache}."""
-    if search_mode() == "desligado":
-        raise settings.ApiError(409, SEARCH_DISABLED)
-    brand, model = web_search.cleaned(it.get("brand")), web_search.cleaned(it.get("model"))
-    k = web_search.key_of(brand, model)
-    if not brand or not k:
-        raise settings.ApiError(400, PARTS_WITHOUT_MODEL)
-    now = now or datetime.now()
-    if not once_more:
-        with SEARCH_LOCK:
-            e = web_search.do_cache(search_state().get("pecas") or {}, k, now)
-        if e:
-            return {**e, "cache": True}
-    qst, instr = spare_parts.question(brand, model, search_category(it), requests.AI_MATERIAL_ONLY)
-    info = hub_search()
-    ia, who = ai_search_request(info)
-    with usage.AiCall("pecas", central_ai.AIS[who], qst + instr) as call:
-        try:
-            raw = web_search.via_central(info, integrations_apps.CORRERIA.key(), qst, instr, ia=ia)
-        except web_search.Err as e:
-            call.result = "cota" if e.status == 429 else "erro"
-            raise settings.ApiError(e.status, e.msg) from None
-        call.answer(raw["texto"])
-    r = {"achadas": spare_parts.found(raw["texto"], raw.get("dados"), _open_sources(raw.get("fontes")))}
-    with SEARCH_LOCK:
-        est = search_state()
-        if not isinstance(est.get("pecas"), dict):
-            est["pecas"] = {}
-        e = web_search.stash(est["pecas"], k, r, "correria", now, who)
-        files.write_json_atomic(SEARCH_FILE, est)
-    return {**e, "cache": False}
+    """As peças da marca e do modelo de um item: {em, r: {achadas}, ia, cache}."""
+    return _find_answer(it, once_more, now, "pecas", "pecas", PARTS_WITHOUT_MODEL, spare_parts.question,
+                        lambda raw: {"achadas": spare_parts.found(raw["texto"], raw.get("dados"), _open_sources(raw.get("fontes")))})
 
 
 def found_part(it: dict, pid) -> dict:
@@ -402,10 +385,7 @@ def manual_delete(iid) -> dict:
 def manual_clear(so: str = "") -> dict:
     """Apaga as respostas guardadas e para o lote. Os recalls já vistos e avisados ficam: nenhum aviso volta. So ("manual" ou "recall") apaga só essa
     parte de cada resposta (busca.limpar_parte); o item volta para os que faltam."""
-    for jid, job in web_pages.web_jobs():
-        if job.get("kind") == "manual-lote":
-            job.update(cancelled=True, cleared=True)
-            web_pages.WEB_JOBS.pop(jid, None)
+    jobs.stop(lambda job: job.get("kind") == "manual-lote")
     with SEARCH_LOCK:
         est = search_state()
         if est.get("cache"):

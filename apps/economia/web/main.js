@@ -17,6 +17,7 @@ import "./shared/hold-place.js";
 import "./shared/home-assistant.js";
 import "./shared/palette.js";
 import "./shared/phone-keyboard.js";
+import "./shared/calm-keyboard.js";
 import "./core/boot.js";
 import "./helpers/format.js";
 import "./core/state.js";

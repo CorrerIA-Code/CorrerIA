@@ -4,7 +4,7 @@
 (ai_task.generate_data) ou a do CorrerIA.
 
 A página, a configuração e os dados
-- GET / a página; GET /api/estado a configuração, as ofertas e quem abriu a página
+- GET / a página; GET /api/estado a configuração, as ofertas e quem abriu a página; GET /api/rev só a revisão e o que muda sem ela
 - PUT /api/config grava a configuração; PUT /api/ofertas grava um ofertas.json pronto
 - POST /api/cor {"cor", "cor_dia"}: a cor do app, da casa toda
 - GET /api/versoes, POST /api/versoes/guardar {"motivo"} e /api/versoes/restaurar {"nome"}: as versões anteriores
@@ -78,7 +78,7 @@ from services import purchase_photos
 from services import charts_economia as charts
 from ai import conversation, meaning, memory, reading, requests_economia as requests, speech, usage
 from assistant import run as assistant_run
-from data import backup, config, documents, export, files as data_files, journal, versions
+from data import backup, config, export, files as data_files, journal, versions
 from flyers import flyer_sites, instagram, weekly
 from helpers import dates, text_economia as text
 from integrations import (
@@ -90,7 +90,7 @@ from search import brands, compare, focused, queue, results, run as search_run, 
 from services import (
     allergy, at_home, fair_price, fuel, generics, list_sync, month_limit, notices,
     numbers, offers, official_tables, options, popular_pharmacy, price_history, restock, reviews, shopping_list,
-    spending, tastes,
+    spending, tastes, what_changed,
 )
 import state
 from stores import benefits, cart, direct as stores_direct, find, map as map_mod, offers_page, price_test, site_age, sites
@@ -272,6 +272,8 @@ class Panel(Request):
         route = urllib.parse.urlsplit(self.path).path
         if route in ("/", "/index.html") or route.startswith("/fonts/"):
             self.file(settings.WWW, route)
+        elif route == "/api/rev":
+            self.submit(200, what_changed.now())
         elif route == "/api/estado":
             cfg_e = config.raw_config()
             # Os amados e os odiados do InventarIA; Sem esperar por ele (None: a página pede de novo depois)
@@ -279,9 +281,7 @@ class Panel(Request):
             taste_list = tastes_already or tastes.NO_TASTES
             of_e = tastes.without_disliked(data_files.read_json(settings.OFFERS), cfg_e, taste_list)
             self.submit(200, {
-                "config": cfg_e or None,
-                "dados": config.notice_data(read=False),  # O arquivo dos dados que estragou
-                "sem_banco": bool(documents.DATABASE.failed),  # Os dados não passaram para o banco e seguem nos arquivos de antes
+                "config": cfg_e or None, **what_changed.beside(correria.correria_is_enabled(cfg_e)),
                 "ofertas": of_e,
                 "amados": tastes.list_loved(cfg_e, of_e, taste_list),
                 "comparacoes": compare.screen_comparisons(),  # Com o dia nos preços de um site novo
@@ -290,7 +290,6 @@ class Panel(Request):
                 "carrinho": sorted(v["nome"] for v in stores_direct.all_direct().values() if v.get("nome")),  # As lojas com o Simular carrinho
                 "usuario":self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name") or None,
                 "busca": state.SEARCH,
-                "sync": state.SYNC,
                 "uso_ia": usage.usage_summary(),
                 "clubes": data_files.read_json(benefits.CLUBS_FILE, {}) or {},
                 "buscas": offers_page.site_searches(),
@@ -299,7 +298,6 @@ class Panel(Request):
                 "procurados": data_files.read_json(silent_stores.SEARCHED_ONES, {}) or {},  # Onde o Buscar item procurou cada item
                 "precos_dia": price_history.screen_prices(cfg_e),
                 "baixas": price_history.home_write_offs(cfg_e or {}),
-                "correria": {"ligada": correria.correria_is_enabled(cfg_e), "ultimo": correria.CORRERIA_USAGE["ultimo"]},
                 "atalho": correria.shortcut(),
                 "reclame_aqui": bool(serpapi.serpapi_key()),  # A nota da loja da internet no Comparar preço
                 "sem_resposta": silent_stores.no_response(),  # As lojas que não respondem há duas buscas ou mais

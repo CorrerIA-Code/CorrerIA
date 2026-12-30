@@ -76,8 +76,9 @@ def people_with_phone(force=False):
         return []
     if not force and _phones_cache["v"] is not None and time.time() - _phones_cache["t"] < 60:
         return _phones_cache["v"]
-    v = notices.people_list(home_assistant.ha_get("/states"), home_assistant.ha_get("/services"), lambda m: home_assistant.ha_text("/template", {"template": m}))
-    _phones_cache.update(t=time.time(), v=v)
+    states, at = home_assistant.STATES.read(0 if force else 60)
+    v = notices.people_list(states, home_assistant.ha_get("/services"), lambda m: home_assistant.ha_text("/template", {"template": m}))
+    _phones_cache.update(t=at, v=v)
     return v
 
 

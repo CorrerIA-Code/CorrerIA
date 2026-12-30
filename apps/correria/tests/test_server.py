@@ -293,6 +293,7 @@ class TestConfig(Base):
             self.assertEqual(len(ha.requests), 1, "guardado por 1 minuto")
             self.assertEqual(ha.requests[0][2]["Authorization"], "Bearer t")
         S._cached_people.update(t=0, v=None)
+        S.STATES.forget()
         with mock.patch.object(S, "TOKEN", "t"), mock.patch.object(S, "HA_API", "http://127.0.0.1:9/api"):
             self.assertEqual(S.ha_people(), [], "sem o Home Assistant: ninguém")
         S._cached_people.update(t=0, v=None)
@@ -1737,8 +1738,8 @@ class TestWithTools(Base):
             return 200, {"service_response": {"data": " Uma lista de compras. "}}
         ha = FakeServer({"/api/states": (200, states), "/api/services/ai_task/generate_data": generate})
         self.addCleanup(ha.close)
-        S._ais_cache.update(t=0.0, v=None)
-        self.addCleanup(lambda: S._ais_cache.update(t=0.0, v=None))
+        S.forget_ais()
+        self.addCleanup(S.forget_ais)
         self.addCleanup(S.save_config, {"ia_fotos": ""})
         photo = {"nome": "lista.jpg", "tipo": "image/jpeg", "b64": "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff").decode()}
         pdf = {"nome": "conta.pdf", "tipo": "application/pdf", "b64": "data:application/pdf;base64," + base64.b64encode(b"%PDF-1.4").decode()}
@@ -1842,8 +1843,8 @@ class TestWithTools(Base):
         ha = FakeServer({"/api/states": (200, [{"entity_id": "ai_task.ia_azul", "attributes": {"friendly_name": "IA Azul"}}]),
                             "/api/services/ai_task/generate_data": lambda h, c: (200, {"service_response": {"data": "  Achei: R$ 10 no Site Fictício.  "}})})
         self.addCleanup(ha.close)
-        S._ais_cache.update(t=0.0, v=None)
-        self.addCleanup(lambda: S._ais_cache.update(t=0.0, v=None))
+        S.forget_ais()
+        self.addCleanup(S.forget_ais)
         with mock.patch.object(S, "TOKEN", "t"), mock.patch.object(S, "HA_API", ha.url + "/api"):
             self.assertEqual(S.research_internet("preço do X"), "Achei: R$ 10 no Site Fictício.")
             c = ha.requests[-1][3]
@@ -1905,12 +1906,12 @@ class TestWithTools(Base):
             # Sem nenhuma IA no Home Assistant, a frase diz o que fazer; o que ele respondeu fica no Uso da IA
             ha.route_list["/api/services/ai_task/generate_data"] = (400, {"message": "No default AI Task entity."})
             ha.route_list["/api/states"] = (200, [])
-            S._ais_cache.update(t=0.0, v=None)
-            self.addCleanup(lambda: S._ais_cache.update(t=0.0, v=None))
+            S.forget_ais()
+            self.addCleanup(S.forget_ais)
             with self.assertRaisesRegex(S.ia.AiError, "^O Home Assistant não tem nenhuma IA. Adicione uma nele ou cole a chave"):
                 S.call_ai("x")
             self.assertEqual((S.app_state()["ia"]["erro"], S.USAGE.summary()["ultimas"][0]["erro"]), (S.NO_AI, "No default AI Task entity."))
-            S._ais_cache.update(t=0.0, v=None)
+            S.forget_ais()
             ha.route_list["/api/states"] = (200, [{"entity_id": "ai_task.ia_azul", "attributes": {"friendly_name": "IA Azul"}}])
             ha.route_list["/api/services/ai_task/generate_data"] = (200, {"service_response": {}})
             with self.assertRaisesRegex(S.ia.AiError, "^A IA não respondeu. Tente de novo.$"):
@@ -2568,8 +2569,8 @@ class TestRareCases(Base):
                    {"entity_id": "ai_task.ia_azul", "attributes": {"friendly_name": "IA Azul"}}, {"entity_id": "person.ana", "attributes": {}}]
         ha = FakeServer({"/api/states": (200, states), "/api/services/ai_task/generate_data": lambda h, c: (200, {"service_response": {"data": {"resposta": "ok"}}})})
         self.addCleanup(ha.close)
-        S._ais_cache.update(t=0.0, v=None)
-        self.addCleanup(lambda: S._ais_cache.update(t=0.0, v=None))
+        S.forget_ais()
+        self.addCleanup(S.forget_ais)
         with mock.patch.object(S, "TOKEN", "t"), mock.patch.object(S, "HA_API", ha.url + "/api"):
             self.assertEqual(S.app_state()["ias"], {"lista": [{"id": "ai_task.ia_azul", "nome": "IA Azul", "imagens": False}, {"id": "ai_task.ia_verde", "nome": "IA Verde", "imagens": False}],
                                                 "escolhida": "", "pesquisa": "", "fotos": ""})
@@ -2597,7 +2598,7 @@ class TestRareCases(Base):
             ha.route_list["/api/services/ai_task/generate_data"] = (500, {"message": "quota exceeded"})
             with self.assertRaisesRegex(S.ia.AiError, "^A IA chegou ao limite de uso por agora"):
                 S.call_ai("x")
-            S._ais_cache.update(t=0.0, v=None)
+            S.forget_ais()
             ha.route_list["/api/states"] = (200, states[1:])
             self.assertEqual(S.ai_name(), "IA Azul", "a padrão, com uma só: é ela")
 
