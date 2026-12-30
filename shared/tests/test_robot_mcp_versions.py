@@ -12,7 +12,7 @@ import fetch  # noqa: E402
 import mcp_versions as mcp  # noqa: E402
 import update  # noqa: E402
 
-MINE = {"ai/mcp.py": 'X = 1\nVERSOES = ("2025-11-25", "2025-06-18")\n', "integrations/mcp_client.py": 'VERSAO_MCP = "2025-11-25"\n', "ai/chat_app.html": "protocolVersion: '2026-01-26' })"}
+MINE = {"integrations/mcp_protocol.py": 'X = 1\nMODERN = ("2025-11-25", "2025-06-18")\n', "ai/chat_app.html": "protocolVersion: '2026-01-26' })"}
 SPEC = "* **Draft**: in-progress.\n\nThe **current** protocol version is [**{}**](https://exemplo.org/{}.md).\n"
 
 
@@ -33,15 +33,14 @@ class McpVersionsTest(unittest.TestCase):
         found = self.run_it()[0]
         self.assertEqual([(x["mark"], x["title"]) for x in found], [("mcp spec 2026-07-28", "MCP: saiu a especificação de 2026-07-28")])
         self.assertIn("https://modelcontextprotocol.io/specification/2026-07-28/changelog", found[0]["body"])
-        self.assertIn("2025-11-25 em `apps/correria/app/integrations/mcp_client.py`", found[0]["body"])
+        self.assertIn("2025-11-25 em `apps/correria/app/integrations/mcp_protocol.py`", found[0]["body"])
         self.pages[mcp.SCREENS] = json.dumps([{"name": "2026-01-26"}, {"name": "2026-09-01"}])
         self.assertEqual([x["mark"] for x in self.run_it()[0]], ["mcp spec 2026-07-28", "mcp screens 2026-09-01"])
-        self.pages[mcp.CODE.format("ai/mcp.py")] = 'VERSOES = ("2026-07-28", "2025-11-25")\n'
-        self.pages[mcp.CODE.format("integrations/mcp_client.py")] = 'VERSAO_MCP = "2026-07-28"\n'
+        self.pages[mcp.CODE.format("integrations/mcp_protocol.py")] = 'MODERN = ("2026-07-28", "2025-11-25")\n'
         self.assertEqual([x["mark"] for x in self.run_it()[0]], ["mcp screens 2026-09-01"], "o código já fala a nova")
 
     def test_a_page_that_changed(self):
-        for page, text in ((mcp.SPEC, "Nada aqui"), (mcp.SPEC, SPEC.format("2026-07-28-RC", "x")), (mcp.SCREENS, "{}"), (mcp.SCREENS, "[]"), (mcp.SCREENS, "x"), (mcp.CODE.format("ai/mcp.py"), "x")):
+        for page, text in ((mcp.SPEC, "Nada aqui"), (mcp.SPEC, SPEC.format("2026-07-28-RC", "x")), (mcp.SCREENS, "{}"), (mcp.SCREENS, "[]"), (mcp.SCREENS, "x"), (mcp.CODE.format("integrations/mcp_protocol.py"), "x")):
             self.setUp()
             self.pages[page] = text
             with self.subTest(page=page, text=text):
@@ -53,7 +52,7 @@ class McpVersionsTest(unittest.TestCase):
         def here(url):
             with open(os.path.join(ROOT, "apps", "correria", "app", *url.removeprefix(mcp.CODE.format("")).split("/")), encoding="utf-8") as f:
                 return f.read()
-        self.assertEqual(set(mcp.ours(here)), {"spec", "client", "screens"})
+        self.assertEqual(set(mcp.ours(here)), {"spec", "screens"})
         self.assertTrue(all(fetch.allowed(url) for url in self.pages))
 
 

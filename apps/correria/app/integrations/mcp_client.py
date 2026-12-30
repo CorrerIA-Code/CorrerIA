@@ -21,13 +21,15 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 from integrations import house_assist
+from integrations import mcp_protocol as P
 
-VERSAO_MCP = "2025-11-25"
 QUANTOS = 10             # MCPs
 MAX_FERRAMENTAS = 200    # de cada um
 MAX_BYTES = 4 * 1024 * 1024
 MAX_DESCRICAO, MAX_CAMPO = 500, 200
 ESPERA_LISTA, ESPERA_USO = 20, 60
+PROBE = 10               # segundos: um MCP de antes pode deixar sem resposta a pergunta que não conhece
+MAX_ERROR = 64 * 1024
 DE_NOVO, DEPOIS_DO_ERRO = 1800, 120  # segundos entre uma leitura da lista e outra
 RESERVADOS = {"casa", "correria", "youtube", "internet", "arquivo", "cronologia", "economia", "gerencia", "inventario", "memoria", "odisseia", "resolvia"}
 LE_RE = re.compile(r"^(?:ha|hass|mcp)?_?(?:get|list|search|read|find|fetch|describe|show|query|count|status)(?:_|$)")
@@ -44,11 +46,25 @@ FALTA_TOKEN = "Este MCP pede um token. Cole o token e tente de novo."
 TOKEN_NAO = "O MCP não aceitou o token. Confira e cole de novo."
 DEU_ERRO = "O MCP deu erro agora. Tente de novo."
 DEMOROU = "O MCP não respondeu a tempo."
+TOO_NEW = "Este MCP só fala uma versão mais nova do que a do CorrerIA. Atualize o CorrerIA e tente de novo."
+ASKS_BACK = "O MCP pediu mais informações no meio da resposta, e o CorrerIA não tem como mandar."
 GRANDE = "A resposta do MCP é grande demais. Peça menos coisas de uma vez."
 
 
 class ErroMcp(Exception):
-    """A frase que a pessoa (ou a IA) lê."""
+    """A frase que a pessoa (ou a IA) lê. code e data: os do erro do JSON-RPC, quando foi o MCP que recusou."""
+
+    def __init__(self, text, code=0, data=None):
+        super().__init__(text)
+        self.code, self.data = code, data if isinstance(data, dict) else {}
+
+
+class _Http(Exception):
+    """O MCP respondeu com um erro do HTTP. error: o do JSON-RPC que veio no corpo, ou vazio."""
+
+    def __init__(self, status, error):
+        super().__init__(status)
+        self.status, self.error = status, error
 
 
 def _dobrar(t):
@@ -260,18 +276,23 @@ _abrir = urllib.request.build_opener(_SemDesvio).open
 
 
 class Cliente:
-    """Uma sessão com um MCP: abre com o initialize, guarda a versão e o Mcp-Session-Id, e abre outra quando ele esquece a sessão (404)."""
+    """A conversa com um MCP, nas duas eras (mcp_protocol.py). A primeira pergunta é o server/discover, da nova: quem responde a ela segue sem
+    sessão. Quem não conhece é de antes: abre com o initialize, guarda a versão e o Mcp-Session-Id, e abre outra quando ele esquece a sessão
+    (404). A era de cada um fica lembrada, e é conferida de novo quando ele para de responder como antes."""
 
     def __init__(self, url, token, versao, abrir=None):
         self.url, self.token, self.versao, self.abrir = url, token, versao, abrir or _abrir
         self.trava, self.sessao, self.fala, self.n = threading.RLock(), "", "", 0
+        self.old = False      # é de antes da era sem sessão
+        self.fields = {}      # {ferramenta: os campos que vão também num cabeçalho}
+        self.left_out = []    # [(ferramenta, por quê)]: as que a especificação manda deixar de fora
 
-    def _post(self, msg, espera):
-        cab = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "User-Agent": "CorrerIA"}
+    def _post(self, msg, espera, headers=None):
+        cab = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "User-Agent": "CorrerIA", **(headers or {})}
         if self.token:
             cab["Authorization"] = f"Bearer {self.token}"
         if self.fala:
-            cab["MCP-Protocol-Version"] = self.fala
+            cab[P.VERSION_HEADER] = self.fala
         if self.sessao:
             cab["Mcp-Session-Id"] = self.sessao
         ped, fim = urllib.request.Request(self.url, data=json.dumps(msg, ensure_ascii=False).encode(), headers=cab, method="POST"), time.monotonic() + espera
@@ -281,14 +302,22 @@ class Cliente:
                     self.sessao = str(r.headers.get("Mcp-Session-Id") or "")
                 return self._resposta(r, msg["id"], fim) if "id" in msg else None
         except urllib.error.HTTPError as e:
+            error = self._error_in(e) if self.fala in P.MODERN else {}
             e.close()
-            if e.code == 404 and self.sessao:
-                raise _Esqueceu() from None
-            raise ErroMcp((TOKEN_NAO if self.token else FALTA_TOKEN) if e.code in (401, 403) else DEU_ERRO if e.code >= 500 or e.code == 429 else NAO_E_MCP) from None
+            raise _Http(e.code, error) from None
         except TimeoutError:
             raise ErroMcp(DEMOROU) from None
         except (urllib.error.URLError, OSError, ValueError) as e:
             raise ErroMcp(DEMOROU if isinstance(getattr(e, "reason", None), TimeoutError) else SEM_CHEGAR) from None
+
+    @staticmethod
+    def _error_in(answer):
+        """O erro do JSON-RPC no corpo de um 400 ou 404: na era sem sessão, o porquê da recusa vem ali."""
+        try:
+            m = json.loads(answer.read(MAX_ERROR))
+        except (OSError, ValueError):
+            return {}
+        return m["error"] if isinstance(m, dict) and isinstance(m.get("error"), dict) else {}
 
     def _resposta(self, r, mid, fim):
         """A mensagem com o id do pedido, do JSON ou do SSE (os avisos e os pedidos dele no meio não interessam)."""
@@ -324,26 +353,66 @@ class Cliente:
             raise ErroMcp(NAO_E_MCP)
         return m
 
-    def _pedir(self, metodo, params, espera):
+    def _pedir(self, metodo, params, espera, extra=None):
         self.n += 1
-        m = self._post({"jsonrpc": "2.0", "id": self.n, "method": metodo, "params": params}, espera)
+        modern, headers = self.fala in P.MODERN, None
+        if modern:
+            headers = {P.METHOD_HEADER: metodo, **({P.NAME_HEADER: P.encode_header(params[P.NAMED_BY[metodo]])} if metodo in P.NAMED_BY else {}), **(extra or {})}
+            params = {**params, "_meta": {P.VERSION: self.fala, P.CLIENT: self._info(), P.CAPABILITIES: {}}}
+        try:
+            m = self._post({"jsonrpc": "2.0", "id": self.n, "method": metodo, "params": params}, espera, headers)
+        except _Http as e:
+            if e.status == 404 and self.sessao:
+                raise _Esqueceu() from None
+            if not e.error or e.status in (401, 403):
+                raise ErroMcp((TOKEN_NAO if self.token else FALTA_TOKEN) if e.status in (401, 403) else DEU_ERRO if e.status >= 500 or e.status == 429 else NAO_E_MCP) from None
+            m = {"error": e.error}
         if "error" in m:
             e = m["error"] if isinstance(m["error"], dict) else {}
-            raise ErroMcp("O MCP respondeu: " + (" ".join(str(e.get("message") or "erro").split())[:300]))
-        return m["result"] if isinstance(m["result"], dict) else {}
+            raise ErroMcp("O MCP respondeu: " + (" ".join(str(e.get("message") or "erro").split())[:300]), e.get("code"), e.get("data"))
+        r = m["result"] if isinstance(m["result"], dict) else {}
+        if modern and r.get("resultType", "complete") != "complete":
+            raise ErroMcp(ASKS_BACK)
+        return r
+
+    def _info(self):
+        return {"name": "correria", "title": "CorrerIA", "version": self.versao}
+
+    def _discover(self):
+        """Ele fala uma versão sem sessão? Só a resposta certa vale como sim; sem ela, vale o jeito de antes. ErroMcp: não chegou, ou não aceitou o token."""
+        self.fala = P.MODERN[0]
+        try:
+            theirs = self._pedir("server/discover", {}, PROBE).get("supportedVersions")
+        except ErroMcp as e:
+            self.fala = ""
+            if str(e) in (SEM_CHEGAR, TOKEN_NAO, FALTA_TOKEN):
+                raise
+            theirs = e.data.get("supported") if e.code == P.UNSUPPORTED_VERSION else None
+            if isinstance(theirs, list) and theirs and not set(map(str, theirs)) & {*P.MODERN, *P.LEGACY}:
+                raise ErroMcp(TOO_NEW) from None
+        theirs = theirs if isinstance(theirs, list) else []
+        self.fala = next((v for v in P.MODERN if v in theirs), "")
+        return bool(self.fala)
 
     def _entrar(self):
         self.sessao = self.fala = ""
-        r = self._pedir("initialize", {"protocolVersion": VERSAO_MCP, "capabilities": {}, "clientInfo": {"name": "correria", "title": "CorrerIA", "version": self.versao}}, ESPERA_LISTA)
-        self.fala = str(r.get("protocolVersion") or VERSAO_MCP)[:20]
-        self._post({"jsonrpc": "2.0", "method": "notifications/initialized"}, ESPERA_LISTA)
+        if not self.old and self._discover():
+            return
+        self.old = False  # se o initialize não der certo, a próxima vez pergunta de novo
+        r = self._pedir("initialize", {"protocolVersion": P.LEGACY[0], "capabilities": {}, "clientInfo": self._info()}, ESPERA_LISTA)
+        self.fala = str(r.get("protocolVersion") or P.LEGACY[0])[:20]
+        self.old = True
+        try:
+            self._post({"jsonrpc": "2.0", "method": "notifications/initialized"}, ESPERA_LISTA)
+        except _Http as e:
+            raise ErroMcp(DEU_ERRO if e.status >= 500 or e.status == 429 else NAO_E_MCP) from None
 
-    def pedir(self, metodo, params, espera):
+    def pedir(self, metodo, params, espera, extra=None):
         with self.trava:  # um pedido por vez em cada MCP
             if not self.fala:
                 self._entrar()
             try:
-                return self._pedir(metodo, params, espera)
+                return self._pedir(metodo, params, espera, extra)
             except _Esqueceu:
                 self._entrar()
                 try:
@@ -351,22 +420,41 @@ class Cliente:
                 except _Esqueceu:
                     self.fala = ""
                     raise ErroMcp(DEU_ERRO) from None
-            except ErroMcp:
-                self.fala = ""  # a próxima vez começa de novo
+            except ErroMcp as e:
+                if self.fala not in P.MODERN or not e.code or e.code == P.UNSUPPORTED_VERSION:  # a recusa de um pedido só não muda a era
+                    self.fala = ""  # a próxima vez começa de novo
                 raise
 
     def ferramentas(self):
-        out, usados, cursor = [], set(), None
+        out, usados, cursor, fields, left_out = [], set(), None, {}, []
         for _ in range(20):
-            r = self.pedir("tools/list", {"cursor": cursor} if cursor else {}, ESPERA_LISTA)
-            out += [f for t in (r.get("tools") if isinstance(r.get("tools"), list) else []) for f in [ferramenta(t, usados)] if f]
+            r = self.pedir("tools/list", {} if cursor is None else {"cursor": cursor}, ESPERA_LISTA)
+            for t in r.get("tools") if isinstance(r.get("tools"), list) else []:
+                f = ferramenta(t, usados)
+                if f and self.fala in P.MODERN:
+                    try:
+                        fields[f["original"]] = P.header_fields(t.get("inputSchema"))
+                    except ValueError as e:
+                        left_out.append((f["original"], str(e)))
+                        continue
+                out += [f] if f else []
             cursor = r.get("nextCursor")
-            if not cursor or len(out) >= MAX_FERRAMENTAS:
+            # na era sem sessão, um cursor vazio ainda é um cursor; nas de antes, há quem mande o vazio para dizer que acabou
+            if cursor is None or not (cursor or self.fala in P.MODERN) or len(out) >= MAX_FERRAMENTAS:
                 break
+        self.fields, self.left_out = fields, left_out
         return out[:MAX_FERRAMENTAS]
 
     def usar(self, original, args):
-        r = self.pedir("tools/call", {"name": original, "arguments": args}, ESPERA_USO)
+        def call():
+            return self.pedir("tools/call", {"name": original, "arguments": args}, ESPERA_USO, P.field_headers(self.fields.get(original) or {}, args))
+        try:
+            r = call()
+        except ErroMcp as e:
+            if e.code != P.HEADER_MISMATCH:
+                raise
+            self.ferramentas()  # os campos que vão no cabeçalho mudaram desde a última leitura
+            r = call()
         return texto_de(r), r.get("isError") is True
 
 
@@ -393,7 +481,11 @@ class Mcps:
         cli = antes["cliente"] if antes else Cliente(x["url"], x["token"], self.versao, self.abrir)
         novo = {"de": (x["url"], x["token"]), "cliente": cli, "ferramentas": antes["ferramentas"] if antes else [], "erro": "", "em": time.monotonic()}
         try:
+            before = list(cli.left_out)
             novo["ferramentas"] = cli.ferramentas()
+            for name, why in cli.left_out:
+                if (name, why) not in before:
+                    self.log(f"MCP {x['nome']}: deixei a ferramenta {name} de fora: {why}")
         except ErroMcp as e:
             novo["erro"] = str(e)
             raise

@@ -11,10 +11,11 @@ import time
 import urllib.error
 import urllib.request
 
+from data import tables
 from shared import open_facts
 from shared.nfce import ean_valido
 
-FACTS = open_facts.OpenFacts("InventarIA", per_minute=10)  # o EconomIA, na mesma casa, fica com as outras 5
+FACTS = open_facts.OpenFacts("InventarIA", lambda: tables.address(open_facts.ADDRESS), tables.barcode_limit)
 FIELDS = "product_name,product_name_pt,brands,quantity,categories_tags,image_front_url,image_url"
 # A NFC-e não traz foto; as bases abertas e a SI5 Global trazem o endereço de uma, pelo código de barras. Só https, até 400 letras.
 IMG_URL_RE = re.compile(r"^https://[^\s\"'<>]{8,392}$")
@@ -25,7 +26,7 @@ def imagem_url(v) -> str:
     return u if IMG_URL_RE.match(u) else ""
 
 
-SI5_API = os.environ.get("INV_SI5_API", "https://global.si5.com.br/api").rstrip("/")
+SI5_API = os.environ.get("INV_SI5_API", "")  # só para testes, no lugar do endereço da tabela
 # O achado fica 150 dias, e cada uso do mesmo EAN conta os 150 dias de novo (_renovar)
 EAN_CACHE_TTL = 150 * 86400
 EAN_CACHE_MISS_TTL = 86400  # 1 dia para não achados (evita travar por timeout pontual)
@@ -87,7 +88,7 @@ def consultar_si5(ean, token, abrir=None, timeout=5, base_url=None, quota=None):
     tok = str(token or "").strip()
     if not cod or not tok:
         return None
-    base = (base_url or SI5_API).rstrip("/")
+    base = (base_url or SI5_API or tables.address(open_facts.SI5)).rstrip("/")
     url = f"{base}/produtos/{cod}"
     req = urllib.request.Request(
         url,

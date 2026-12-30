@@ -36,7 +36,8 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 | `test_apps.py` | achar os apps (`share/*/correria.json`), escolher o app da pergunta, perguntar (chave, IP de reserva, erros), listar e chamar as ferramentas de um app |
 | `test_tools.py` | as ferramentas de todos os apps juntas (`<app>_<nome>`), o `<app>_perguntar` de quem só tem rota, erros e app fora do ar |
 | `test_ia.py` | a IA do WhatsApp e da tela com as ferramentas: ler e responder, propor mudanças, ferramenta errada, só texto, rodadas, a IA simulada |
-| `test_mcp.py` | o protocolo MCP: initialize, tools/list (com as dicas de leitura e de apagar), tools/call, notificações, listas, erros |
+| `test_mcp.py` | o protocolo MCP: initialize, tools/list (com as dicas de leitura e de apagar), tools/call, notificações, listas, erros; e a era sem sessão, com a versão e os cabeçalhos em cada pedido |
+| `test_mcp_protocol.py` | o que os dois lados do MCP dividem: as versões, os valores nos cabeçalhos e os campos que uma ferramenta manda também num cabeçalho |
 | `test_oauth.py` | o login do Claude e do Gemini: registro, pedido com PKCE, aprovar e recusar, token, renovar (gira), desconectar, prazos, erros, limites |
 | `test_server.py` | a configuração (o token nunca volta), quem conversa, responder (conversa, número sem cadastro, repetida, áudio, pausado, sem app, erros), com as ferramentas (ler, o sim, o não, o prazo, a IA do Home Assistant fora do ar), o webhook (token de verificação, assinatura, só /webhook, https com certificado e renovação), o Claude e o Gemini pela porta pública (do registro ao MCP, desligado, erros), a tela (rotas, só pelo painel) e os casos raros (respostas quebradas, o app que saiu antes do sim, o certificado estragado, o aviso no sino, o corpo que não chega inteiro, o `main()`) |
 | `test_version.py` | a versão num lugar só (o `config.yaml`; o servidor lê de lá, no contêiner e no computador; a tela não tem a versão escrita; a seção do CHANGELOG) |

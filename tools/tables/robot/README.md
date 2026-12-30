@@ -39,7 +39,7 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json`, `domestic-worker.json`, `allergens.json`, `consumer-law.json`, `health-plan.json`, `card-iof.json`, `savings-rule.json`, `age-ratings.json`, `speech-privacy.json`, `known-networks.json`, `push-services.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
 | `bank-notices.json`, `parcel-phrases.json`, `home-limits.json`, `service-addresses.json`, `peak-hours.json`, `suggested-names.json`, `streamings.json`, `ai-errors.json` | nada: nenhuma página traz isso de um jeito que o robô leia (a ANEEL só mostra as horas num painel; o robô avisa se ele muda de endereço). Com mais de 1 ano sem conferência, abre uma issue. Corrige-se à mão; as frases dos bancos, com um exemplo novo em `exemplos` |
 | `starting-models.json` | nada: a nota de cada modelo não tem uma fonte que o robô possa ler. No começo de cada trimestre, abre uma issue para uma pessoa conferir. O CorrerIA já escolhe sozinho o mais novo da mesma linha |
-| `service-limits.json` | vigia as páginas do Gemini Notebook, do Telegram e do Tavily (este diz os créditos na própria resposta, e a página diz se ela muda de forma). A da Meta e a do Mercado Livre não deixam um robô ler, e a Amazon não publica: no começo de cada trimestre, abre uma issue para uma pessoa conferir |
+| `service-limits.json` | vigia as páginas do Gemini Notebook, do Telegram, do Open Food Facts e do Tavily (este diz os créditos na própria resposta, e a página diz se ela muda de forma). A da Meta e a do Mercado Livre não deixam um robô ler, e a Amazon não publica: no começo de cada trimestre, abre uma issue para uma pessoa conferir |
 | `service-errors.json` | vigia os códigos da Microsoft e do Google. A página da Meta não deixa um robô ler: no começo de cada trimestre, abre uma issue para uma pessoa conferir |
 | `whatsapp-price.json` | nada: a Meta não deixa um robô ler as páginas dela. O preço só muda no primeiro dia de um trimestre, e é aí que abre uma issue para uma pessoa conferir |
 
@@ -62,6 +62,9 @@ do conjunto e um pedaço do arquivo, com 10 segundos entre um pedido e outro.
 **Os sinais de que um site barrou** (`robot-walls.json`): só a Cloudflare escreve os dela numa página, que o robô vigia. Os dos outros uma pessoa confere uma vez por ano. Uma palavra nova
 entra só se nenhuma página comum a tem.
 
+**Os programas do Programar** (Claude Code, Antigravity e Codex) também não têm tabela. Na quarta, o `robot/coding_programs.py` confere nas fontes oficiais de cada um, na versão de agora, se as
+opções e os campos que o ajudante usa continuam lá, e se o Claude Code ganhou uma ferramenta: o ajudante recusa a que não conhece, até alguém dizer o que fazer com ela.
+
 **As fontes abertas que um módulo lê direto** também não são tabela: os avisos do INMET, o IBGE, os combustíveis da ANP, a Tabela FIPE (as duas fontes), o CEP, os livros, os jogos grátis, a foto da
 NASA, a previsão e o registro dos sites. Na quarta, o `robot/open_sources.py` faz o mesmo pedido do módulo, com um exemplo, e confere que a resposta ainda traz o que ele procura. A que muda de
 forma ou some abre uma issue, com quem lê e o começo da resposta. Módulo novo que lê uma fonte sem tabela: ponha uma linha na lista `OPEN`. **Os serviços do MCP Brasil**
@@ -70,6 +73,10 @@ estão na mesma lista: o endereço novo de um deles entra no `extras/mcp-brasil/
 **O mapa das lojas** do EconomIA (`overpass` e `overpass_spare`, na `service-addresses.json`) são dois servidores de voluntários do OpenStreetMap. Na quarta, o robô faz um pedido pequeno a
 cada um e vigia três páginas: a lista dos servidores na wiki do OpenStreetMap e as condições dos dois. Um servidor novo na lista ou uma condição diferente abre uma issue. Só serve quem aceita um
 aplicativo, sem chave: o `overpass-api.de` pede para um aplicativo não usar. O módulo só aceita os domínios do `MAP_DOMAINS`, no `official_tables.py`.
+
+**As bases do código de barras**: o endereço do Open Food Facts, com a versão da API, e o da SI5 Global estão na `service-addresses.json`; as leituras por minuto, na `service-limits.json`. Na
+quarta, o robô lê um produto de exemplo no Open Food Facts, confere a descrição da API da SI5, que é aberta, e vigia a página das versões e do limite. Uma versão nova abre uma issue: antes de
+trocar o endereço na tabela, confira se os campos que os módulos leem continuam na resposta.
 
 **O PacoteVício**, do rastreio de encomendas, tem só o endereço na tabela, com a versão da API. As consultas do mês, as transportadoras e quem pede o CPF, o CorrerIA lê da resposta. Na quarta, o
 robô confere que o endereço existe (a recusa sem chave prova) e vigia quatro páginas da documentação: o catálogo, a versão com a regra do crédito, os códigos de erro e os planos.

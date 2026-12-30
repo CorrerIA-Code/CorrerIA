@@ -5,7 +5,7 @@ import urllib.request
 from datetime import datetime
 
 from data import files as data_files
-from flyers import aggregators, flyer_sites, instagram, weekly
+from flyers import flyer_sites, instagram, weekly
 from helpers import dates, money, text_economia as text
 from integrations import aliexpress, page_browser, postal_code, serpapi, shopee
 from matching import item_name, vocabulary
@@ -81,7 +81,6 @@ def testa_preco_loja(cat_id, nome, l, memo, cidade, cache_f, cfg, buscas_folheto
     if site:
         o = stores_direct.origem_de(site)
         st["site"] = o.split("://", 1)[-1].replace("www.", "")
-        k0 = chave_direta(o)
         m = {} if forcar else memo.get(o) or {}
         if not m or m.get("sem_resposta"):  # no Encontrar lojas, site que falhou é testado de novo na hora
             m = stores_direct.test_again(memo, o, cfg.get("cep"), nome, cat_id)

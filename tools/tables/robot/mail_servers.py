@@ -40,6 +40,7 @@ def takes_password(server, port, connect=None):
         except (OSError, imaplib.IMAP4.error) as e:
             if turn == TRIES - 1:
                 raise fetch.FetchError(f"o servidor não respondeu ({type(e).__name__})") from e
+    return None
 
 
 def compare(row, get=fetch.download, ask=takes_password):

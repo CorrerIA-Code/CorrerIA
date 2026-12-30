@@ -1,13 +1,15 @@
 """mcp.py: o protocolo MCP (JSON-RPC 2.0 pelo POST /mcp): initialize, ping, tools/list e tools/call com as ferramentas
-dos apps (de mentira: AppFalso), notificações, listas de pedidos e erros."""
+dos apps (de mentira: AppFalso), notificações, listas de pedidos e erros; e a era sem sessão, com a versão em cada pedido."""
 import json
 import unittest
+from email.message import Message
 from types import SimpleNamespace
 
 from tests.base import AppFalso, pasta_temp, porta_livre
 from integrations import apps as A
 from ai import tools_correria as F
 from ai import mcp as M
+from integrations import mcp_protocol as P
 
 QUEM = {"pessoa": {"id": "person.ana", "nome": "Ana"}, "cliente": "Claude"}
 
@@ -108,6 +110,65 @@ class TestMcp(unittest.TestCase):
         st, r = self.s.http(json.dumps([rpc("ping", mid=1), rpc("notifications/initialized", mid=None), rpc("tools/list", mid=2)]).encode(), QUEM)
         self.assertEqual((st, [x["id"] for x in r]), (200, [1, 2]))
         self.assertEqual(self.s.http(b"[]", QUEM)[0], 400)
+
+    # ---- a era sem sessão
+    def ask(self, method, params=None, mid=1, version=P.MODERN[0], who=None, abilities=None, **headers):
+        """Um pedido da era nova: headers troca um cabeçalho (None tira)."""
+        params = {**(params or {}), "_meta": {P.VERSION: version, P.CAPABILITIES: abilities or {}}}
+        name = params.get(P.NAMED_BY.get(method, ""))
+        sent = {P.VERSION_HEADER: version, P.METHOD_HEADER: method, **({P.NAME_HEADER: P.encode_header(name)} if name else {}), **{k.replace("_", "-"): v for k, v in headers.items()}}
+        return self.s.http(json.dumps(rpc(method, params, mid)).encode(), who or QUEM, {k: v for k, v in sent.items() if v is not None})
+
+    def test_each_request_says_its_version(self):
+        st, r = self.ask("server/discover")
+        found = r["result"]
+        self.assertEqual((st, r["id"], found["supportedVersions"], found["capabilities"], found["resultType"], found["cacheScope"]), (200, 1, [*P.MODERN, *P.LEGACY], {"tools": {"listChanged": False}}, "complete", "private"))
+        self.assertEqual((found["ttlMs"], found["_meta"][P.SERVER]["version"]), (M.FRESH_MS, "0.4.0"))
+        self.assertIn("Base.", found["instructions"])
+        old = self.s.tratar(rpc("tools/list"), QUEM)["result"]
+        self.assertEqual((self.ask("tools/list")[1]["result"]["tools"], sorted(old)), (old["tools"], ["tools"]), "as mesmas ferramentas, e a era antiga sem nada a mais")
+        st, r = self.ask("tools/call", {"name": "gerencia_resumo", "arguments": {}})
+        self.assertEqual((st, r["result"]["resultType"], r["result"]["isError"], "ttlMs" in r["result"]), (200, "complete", False, False))
+        self.assertEqual(self.ask("notifications/x", mid=None), (202, None))
+
+    def test_what_does_not_match_the_headers_is_refused(self):
+        call = {"name": "gerencia_resumo", "arguments": {}}
+        for why, (st, r), status, code in (
+                ("sem a versão", self.ask("tools/list", MCP_Protocol_Version=None), 400, P.HEADER_MISMATCH), ("outra versão", self.ask("tools/list", MCP_Protocol_Version=P.LEGACY[0]), 400, P.HEADER_MISMATCH),
+                ("outro método", self.ask("tools/list", Mcp_Method="tools/call"), 400, P.HEADER_MISMATCH), ("outro nome", self.ask("tools/call", call, Mcp_Name="gerencia_lancar"), 400, P.HEADER_MISMATCH),
+                ("sem o nome", self.ask("tools/call", call, Mcp_Name=None), 400, P.HEADER_MISMATCH), ("Base64 estragado", self.ask("tools/call", call, Mcp_Name="=?base64?%?="), 400, P.HEADER_MISMATCH),
+                ("versão do futuro", self.ask("tools/list", version="2099-01-01"), 400, P.UNSUPPORTED_VERSION), ("initialize", self.ask("initialize"), 404, -32601), ("ping", self.ask("ping"), 404, -32601),
+                ("ferramenta que não há", self.ask("tools/call", {"name": "não_há"}), 200, -32602), ("recurso que não há", self.ask("resources/read", {"uri": "ui://nada"}), 200, -32602),
+                ("sem dizer o nome", self.ask("tools/call", {"arguments": {}}), 400, -32602), ("id que não vale", self.ask("tools/list", mid=True), 400, -32600)):
+            with self.subTest(why):
+                self.assertEqual((st, r["error"]["code"]), (status, code))
+        self.assertEqual(self.ask("tools/list", version="2099-01-01")[1]["error"]["data"], {"supported": [*P.MODERN, *P.LEGACY], "requested": "2099-01-01"})
+        self.assertNotIn("id", self.ask("tools/list", mid=1.5)[1])
+        modern = {P.VERSION_HEADER: P.MODERN[0], P.METHOD_HEADER: "tools/list"}
+        self.assertEqual(self.s.http(json.dumps(rpc("tools/list")).encode(), QUEM, modern)[1]["error"]["code"], -32602, "o cabeçalho diz a versão nova, e o pedido não")
+        self.assertEqual(self.s.http(json.dumps(rpc("tools/list", {"_meta": {P.VERSION: P.MODERN[0]}})).encode(), QUEM, modern)[0], 400, "falta o que a IA sabe fazer")
+        self.assertEqual(self.s.http(json.dumps([rpc("tools/list")]).encode(), QUEM, modern)[0], 400, "a lista de pedidos é da era antiga")
+        self.assertEqual(self.s.http(json.dumps(rpc("initialize", {"protocolVersion": P.LEGACY[0]})).encode(), QUEM, modern)[1]["result"]["protocolVersion"], P.LEGACY[0], "o initialize abre a era antiga")
+        self.assertEqual(self.s.http(json.dumps(rpc("ping")).encode(), QUEM, {P.VERSION_HEADER: P.LEGACY[0]})[0], 200)
+        two = Message()
+        for value in ("tools/list", "tools/call"):
+            two[P.METHOD_HEADER] = value
+        two[P.VERSION_HEADER] = P.MODERN[0]
+        body = json.dumps(rpc("tools/list", {"_meta": {P.VERSION: P.MODERN[0], P.CAPABILITIES: {}}})).encode()
+        self.assertEqual(self.s.http(body, QUEM, two)[1]["error"]["code"], P.HEADER_MISMATCH, "o mesmo cabeçalho duas vezes")
+
+    def test_the_read_only_connection_and_the_screens(self):
+        only = {**QUEM, "so_ver": True}
+        self.assertNotIn("gerencia_lancar", [t["name"] for t in self.ask("tools/list", who=only)[1]["result"]["tools"]])
+        self.assertIn(M.SO_VER_INSTRUCOES, self.ask("server/discover", who=only)[1]["result"]["instructions"])
+        self.s.telas = SimpleNamespace(nomes=(), endereco="ui://x", shows=lambda abilities: bool(abilities.get("extensions")), vale=lambda quem: quem.get("shows"), lista=list, recursos=list)
+        self.assertEqual([self.ask("server/discover", abilities=a)[1]["result"]["capabilities"].get("resources") for a in ({"extensions": {"x": {}}}, {})], [{}, None], "vale o que este pedido disse, e não o de antes")
+
+    def test_who_asks_to_be_told_of_changes(self):
+        st, text = self.ask("subscriptions/listen", {"notifications": {"toolsListChanged": True}}, mid="a1")
+        said = [json.loads(line[6:]) for line in text.splitlines() if line.startswith("data: ")]
+        self.assertEqual((st, said[0]["method"], said[0]["params"]["notifications"], said[0]["params"]["_meta"][P.SUBSCRIPTION]), (200, "notifications/subscriptions/acknowledged", {}, "a1"))
+        self.assertEqual((said[1]["id"], said[1]["result"]["resultType"], said[1]["result"]["_meta"][P.SUBSCRIPTION]), ("a1", "complete", "a1"))
 
 
 CAMPOS = {"nome": {"type": "string"}, "valor": {"type": "number"}, "parcelas": {"type": "integer"}, "pago": {"type": "boolean"},

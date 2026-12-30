@@ -24,12 +24,12 @@ import run  # noqa: E402
 LOG = []
 
 
-def ask(app, method, params=None, client="127.0.0.1"):
+def ask(app, method, params=None, client="127.0.0.1", headers=None):
     """Um pedido MCP ao programa inteiro, sem abrir porta."""
     async def go():
         transport = httpx.ASGITransport(app=app, client=(client, 1))
         async with app.router.lifespan_context(app), PLAIN(transport=transport, base_url="http://mcp-brasil:8099") as http:
-            return await http.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}}, headers={"Accept": "application/json, text/event-stream", "MCP-Protocol-Version": "2025-11-25"})
+            return await http.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}}, headers={"Accept": "application/json, text/event-stream", "MCP-Protocol-Version": "2025-11-25", **(headers or {})})
     return asyncio.run(go())
 
 
@@ -55,6 +55,22 @@ class WithService(unittest.TestCase):
     def call(self, name, **arguments):
         result = ask(self.app, "tools/call", {"name": name, "arguments": arguments}).json()["result"]
         return "\n".join(c["text"] for c in result["content"]), bool(result.get("isError"))
+
+
+class TheTwoEras(WithService):
+    def test_the_same_tools_with_and_without_a_session(self):
+        """O CorrerIA pergunta primeiro na versão sem sessão do MCP (server/discover) e segue nela: o que ele lê e chama aqui tem de ser o mesmo."""
+        version = "2026-07-28"
+        meta = {"io.modelcontextprotocol/protocolVersion": version, "io.modelcontextprotocol/clientCapabilities": {}}
+
+        def modern(method, params=None, name=None):
+            headers = {"MCP-Protocol-Version": version, "Mcp-Method": method, **({"Mcp-Name": name} if name else {})}
+            return ask(self.app, method, {**(params or {}), "_meta": meta}, headers=headers).json()
+        self.assertIn(version, modern("server/discover")["result"]["supportedVersions"])
+        before = [t["name"] for t in ask(self.app, "tools/list").json()["result"]["tools"]]
+        self.assertEqual([t["name"] for t in modern("tools/list")["result"]["tools"]], before)
+        refused = modern("tools/call", {"name": "listar_features", "arguments": {}}, "listar_features")
+        self.assertTrue("error" in refused or refused["result"].get("isError"), "a que o catálogo não oferece continua recusada")
 
 
 class TheTools(WithService):

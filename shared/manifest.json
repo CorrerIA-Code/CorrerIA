@@ -1739,7 +1739,9 @@
     "correria"
    ],
    "service-limits.json": [
-    "correria"
+    "correria",
+    "economia",
+    "inventaria"
    ],
    "ai-errors.json": [
     "resolvia",

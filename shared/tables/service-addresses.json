@@ -2,7 +2,7 @@
  "name": "service-addresses",
  "updated": "2026-12-29",
  "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/service-addresses.json",
- "about": "O endereço de cada serviço de fora que os módulos usam sem a pessoa escolher. Cada módulo só aceita um endereço do domínio de sempre. outside_ip e outside_ip_spare dizem ao CorrerIA o IP da casa visto de fora, e o segundo só entra quando o primeiro não responde. overpass e overpass_spare são o mapa das lojas: servidores do OpenStreetMap que aceitam um aplicativo, na lista de https://wiki.openstreetmap.org/wiki/Overpass_API (o overpass-api.de pede para um aplicativo não usar); o api-sa é o da América do Sul. pacotevicio: o endereço traz a versão da API (o /v1); uma versão nova só entra depois de o módulo aprender a resposta dela. ha_advisories: o dono e o nome do repositório também dizem como o Core aparece na lista.",
+ "about": "O endereço de cada serviço de fora que os módulos usam sem a pessoa escolher. Cada módulo só aceita um endereço do domínio de sempre. outside_ip e outside_ip_spare dizem ao CorrerIA o IP da casa visto de fora, e o segundo só entra quando o primeiro não responde. overpass e overpass_spare são o mapa das lojas: servidores do OpenStreetMap que aceitam um aplicativo, na lista de https://wiki.openstreetmap.org/wiki/Overpass_API (o overpass-api.de pede para um aplicativo não usar); o api-sa é o da América do Sul. open_food_facts e si5: os produtos pelo código de barras; o primeiro responde pelas quatro bases abertas e traz a versão da API no fim (o limite por minuto está na service-limits.json). pacotevicio: o endereço traz a versão da API (o /v1); uma versão nova só entra depois de o módulo aprender a resposta dela. ha_advisories: o dono e o nome do repositório também dizem como o Core aparece na lista.",
  "data": {
   "nasa_photo": "https://science.nasa.gov/wp-json/wp/v2/apod-basic",
   "itad": "https://api.isthereanydeal.com",
@@ -33,6 +33,8 @@
   "ha_advisories": "https://api.github.com/repos/home-assistant/core/security-advisories",
   "outside_ip": "https://1.1.1.1/cdn-cgi/trace",
   "outside_ip_spare": "https://checkip.amazonaws.com",
+  "open_food_facts": "https://world.openfoodfacts.org/api/v3.6",
+  "si5": "https://global.si5.com.br/api",
   "pacotevicio": "https://api.pacotevicio.dev/v1",
   "overpass": "https://ovp.dresel.systems/api-sa/interpreter",
   "overpass_spare": "https://overpass.private.coffee/api/interpreter"

@@ -235,7 +235,7 @@ class LojasFalsas:
             out = [{"domain_id": d, "domain_name": n, "category_id": c, "category_name": n, "attributes": []}
                    for f, d, c, n in self.ml_classes if f(t)]
             return h._out(out[:lim])
-        if caminho.startswith("/off/api/v3.6/product/"):  # a v3: o que não existe vem com o 404
+        if caminho.startswith("/off/product/"):  # a v3: o que não existe vem com o 404
             p = self.off.get(caminho.rsplit("/", 1)[-1])
             if not p or (q.get("product_type") or [""])[0] != "all":
                 return h._out({"status": "failure", "result": {"id": "product_not_found"}}, 404)

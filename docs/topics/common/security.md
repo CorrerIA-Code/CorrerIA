@@ -23,6 +23,7 @@ O que sai para cada serviço grátis, só com ele ligado:
 - **OMDb** (`www.omdbapi.com`): a sua chave e o código do IMDb do título. O nome da casa, as pessoas e a lista não vão.
 - **GamerPower** (`www.gamerpower.com`), sem chave, com os Jogos grátis ligados: só as lojas marcadas.
 ###### Só: EconomIA
+- **OpenStreetMap**, sem chave, para achar as lojas e os postos de perto: a distância da busca e a posição da casa, arredondada para uns 100 metros. A lista, as pessoas e o CEP não vão.
 - **TomTom** (`api.tomtom.com`): a sua chave, o texto do **Local** de um compromisso com a Hora de sair, onde fica a casa e onde ficam as lojas do Roteiro. O nome do compromisso, as pessoas e a lista não vão.
 - **Open Food Facts** e as outras três bases abertas (`world.openfoodfacts.org`, `world.openbeautyfacts.org`, `world.openpetfoodfacts.org` e `world.openproductsfacts.org`), sem chave: só o código de barras.
 ###### Só: CronologIA

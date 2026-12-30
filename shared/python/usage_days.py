@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from shared import central_ai
+from shared import ai_errors, central_ai
 
 DIAS = 120
 ULTIMAS = 40

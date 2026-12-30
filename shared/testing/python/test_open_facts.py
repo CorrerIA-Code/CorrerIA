@@ -34,7 +34,8 @@ class Fake:
 class Read(unittest.TestCase):
     def setUp(self):
         self.now = 0
-        self.facts = F.OpenFacts("AppExemplo", per_minute=3, clock=lambda: self.now)
+        self.site, self.limit = "https://world.openfoodfacts.org/api/v3.6", 3
+        self.facts = F.OpenFacts("AppExemplo", lambda: self.site, lambda: self.limit, share=1, clock=lambda: self.now)
 
     def test_one_request_for_the_four(self):
         fake = Fake(answer({"product_type": "petfood", "product_name": "Ração Exemplo"}))
@@ -65,6 +66,26 @@ class Read(unittest.TestCase):
         self.assertEqual(self.facts.room(), 3)
         self.facts.read("1", "x", opener=fake)
         self.assertEqual(self.facts.room(), 2)
+
+    def test_the_table_of_now(self):
+        """O endereço, com a versão, e o limite são os da tabela de agora, sem abrir o app de novo."""
+        fake = Fake(404)
+        self.site, self.limit = "https://world.openfoodfacts.org/api/v4/", 30
+        self.facts.read("1", "x", opener=fake)
+        self.assertTrue(fake.asked[0][0].startswith("https://world.openfoodfacts.org/api/v4/product/1?"), fake.asked)
+        self.assertEqual(self.facts.room(), 29)
+
+    def test_each_app_has_a_share(self):
+        for limit in (3, 4, 10, 15, 100):
+            shares = [F.OpenFacts(app, lambda: "", lambda limit=limit: limit).per_minute for app in ("InventarIA", "EconomIA")]
+            self.assertTrue(min(shares) >= 1 and sum(shares) <= limit, (limit, shares))
+        self.assertEqual([F.OpenFacts(app, lambda: "", lambda: 15).per_minute for app in ("InventarIA", "EconomIA")], [10, 5])
+
+    def test_the_limits_table(self):
+        F.check_limits({"open_facts": {"por_minuto": 15}, "telegram": {}})
+        for bad in ({}, [], None, {"open_facts": 15}, *({"open_facts": {"por_minuto": n}} for n in (0, 2, -1, "15", 15.0, True, None, 10**6))):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                F.check_limits(bad)
 
 
 if __name__ == "__main__":

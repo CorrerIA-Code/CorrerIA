@@ -43,7 +43,7 @@ function progPrograma(p, x) {
   const [site, cmd] = PG_INSTALAR[p], L = (x || {}).limites || {};
   return html`<div class="campo prog-ia" data-sem-valor>${tituloLinha('code', PG[p])}${!x ? html`<p class="vazio">Lendo…</p>` : !x.tem ? html`<p class="vazio">Não instalado neste computador. <a href="${site}" target="_blank" rel="noopener noreferrer">Como instalar</a></p>`
     : !x.logado ? html`<p class="vazio">Sem conta. No computador, abra o terminal e rode <b>${cmd}</b></p>`
-    : pedacos([L['5h'] ? progFaixa('5 horas', L['5h']) : '', L.semana ? progFaixa('Semana', L.semana) : '', L['5h'] || L.semana ? '' : html`<p class="vazio">O limite aparece depois do primeiro pedido.</p>`])}</div>`;
+    : pedacos([L['5h'] ? progFaixa('5 horas', L['5h']) : '', L.semana ? progFaixa('Semana', L.semana) : '', L['5h'] || L.semana ? '' : html`<p class="vazio">${x.unread ? `Não consegui ler o limite. Atualize o ${PG[p]} neste computador. Os pedidos continuam funcionando.` : 'O limite aparece depois do primeiro pedido.'}</p>`])}</div>`;
 }
 const progLivres = () => { const P = S.prog; return P.maquinas.filter(m => m.ligado).flatMap(m => m.projetos.filter(x => !P.fora.includes(x.id)).map(x => ({ ...x, maq: m }))); };
 const progTempo = p => { const s = Math.max(0, (p.fim || Date.now() / 1000) - p.inicio); return s < 60 ? 'menos de 1 min' : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`; };

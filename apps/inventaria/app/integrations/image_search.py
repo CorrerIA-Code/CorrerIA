@@ -80,7 +80,7 @@ def si5_consultar(ean: str) -> dict | None:
         return None
     if _si5_ended():
         return None
-    return barcodes.consultar_si5(ean, chave, base_url=settings.SI5_API, quota=_si5_keep_quota)
+    return barcodes.consultar_si5(ean, chave, quota=_si5_keep_quota)
 
 
 def testar_si5() -> dict:
@@ -88,7 +88,7 @@ def testar_si5() -> dict:
     if not chave:
         return {"ok": False, "msg": "Falta a chave da SI5 Global."}
     try:
-        achado = barcodes.consultar_si5("7891000100103", chave, base_url=settings.SI5_API, timeout=10, quota=_si5_keep_quota)
+        achado = barcodes.consultar_si5("7891000100103", chave, timeout=10, quota=_si5_keep_quota)
     except barcodes.SI5Error as e:
         return {"ok": False, "msg": e.msg}
     c = si5_cota()

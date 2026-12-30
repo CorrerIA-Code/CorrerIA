@@ -49,14 +49,22 @@ def ean_valido(e):
     return (10 - soma % 10) % 10 == d[-1]
 
 
-OFF_API = os.environ.get("OFERTAS_OFF", "https://world.openfoodfacts.org")
-FACTS = open_facts.OpenFacts("EconomIA", per_minute=5)  # o InventarIA, na mesma casa, fica com as outras 10
+OFF_API = os.environ.get("OFERTAS_OFF", "")  # só para testes, no lugar do endereço da tabela
+
+
+def _tables():
+    """Na hora: o official_tables usa o ean_valido daqui para conferir a tabela dos remédios."""
+    from services import official_tables
+    return official_tables
+
+
+FACTS = open_facts.OpenFacts("EconomIA", lambda: OFF_API or _tables().address(open_facts.ADDRESS), lambda: _tables().barcode_limit())
 
 
 def _open_facts_le(ean, campos):
     """O produto de um código nas bases abertas, só com os campos pedidos: o dicionário, {} (o código não está lá) ou None (sem resposta)."""
     try:
-        return FACTS.read(ean, campos, api=str(OFF_API))
+        return FACTS.read(ean, campos)
     except open_facts.NoAnswer:
         return None
 

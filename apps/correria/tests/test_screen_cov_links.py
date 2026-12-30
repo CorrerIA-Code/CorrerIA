@@ -143,6 +143,7 @@ class EmCadaEstado(Desenhos):
             ("S.prog = null;", ["Abrindo…"]),
             ("P.maquinas = [];", ["Nenhum computador."]),
             ("", ["5 horas resta 5%", "Semana resta 25% volta", "O limite aparece depois do primeiro pedido.", "Sem conta. No computador, abra o terminal e rode codex login", "Com mais limite"], ["volta às", "Pedidos"]),
+            ("M.programas.claude = { tem: true, logado: true, limites: {}, unread: true };", ["Não consegui ler o limite. Atualize o Claude Code neste computador. Os pedidos continuam funcionando."], ["5 horas"]),
             ("M.programas.claude.limites = { '5h': { resta: 80, volta: dia(1, 8) } }; delete M.programas.agy; M.velho = true;", ["resta 80% volta amanhã, 08:30", "Lendo…", "O ajudante deste computador é de outra versão."], ["Quem faz"]),
             ("M.programas.claude.limites = { semana: { resta: 80, volta: agora + 1 } };", ["volta"]),
             ("M.programas.claude.logado = false; M.programas.agy = { tem: false }; P.ia = 'codex';", ["Não instalado neste computador.", "Nenhum programa pronto neste computador."]),

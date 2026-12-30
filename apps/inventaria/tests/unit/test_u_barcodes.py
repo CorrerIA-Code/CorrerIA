@@ -9,6 +9,7 @@ import urllib.error
 import unittest.mock as mock
 
 
+from data import tables
 from integrations import barcodes
 from shared import open_facts
 
@@ -113,9 +114,30 @@ class TestSi5(unittest.TestCase):
         self.assertIsNone(barcodes.consultar_si5(EAN13, "tok", abrir=_abrir_que(b"")), "a resposta vazia: nada")
 
 
+class TestTheTables(unittest.TestCase):
+    """Os endereços e o limite por minuto vêm das tabelas; o domínio, do código: a chave da SI5 nunca vai para outro site."""
+
+    def test_the_addresses_and_the_limit_of_now(self):
+        self.assertTrue(barcodes.FACTS.address().startswith("https://world.openfoodfacts.org/api/v"))
+        now = {"open_food_facts": "https://world.openfoodfacts.org/api/v9", "si5": "https://global.si5.com.br/api/v2"}
+        abrir = _abrir_que({"produto": "Leite Exemplo"})
+        with mock.patch.object(tables, "address", now.__getitem__):
+            barcodes.consultar_si5(EAN13, "tok", abrir=abrir)
+            self.assertEqual((abrir.chamadas, barcodes.FACTS.address()), ([f"https://global.si5.com.br/api/v2/produtos/{EAN13}"], now["open_food_facts"]))
+        with mock.patch.object(tables.LIMITS.tables, "data", lambda name: {"open_facts": {"por_minuto": 30}}):
+            self.assertEqual((tables.barcode_limit(), barcodes.FACTS.per_minute), (30, 20))
+
+    def test_another_site_is_refused(self):
+        good, check = tables.LIMITS.tables.data(tables.ADDRESSES), tables.LIMITS.tables.valid[tables.ADDRESSES]
+        check(good)
+        for name, wrong in (("si5", "https://si5.com.br.exemplo.org/api"), ("si5", "http://global.si5.com.br/api"), ("open_food_facts", "https://openfoodfacts.exemplo.org/api/v3.6"), ("open_food_facts", None)):
+            with self.subTest(name=name, wrong=wrong), self.assertRaises(ValueError):
+                check({**good, name: wrong})
+
+
 class TestBasesAbertas(unittest.TestCase):
     def setUp(self):
-        p = mock.patch.object(barcodes, "FACTS", open_facts.OpenFacts("InventarIA", per_minute=1000))
+        p = mock.patch.object(barcodes, "FACTS", open_facts.OpenFacts("InventarIA", barcodes.FACTS.address, lambda: 1500))
         p.start()
         self.addCleanup(p.stop)
 
@@ -155,7 +177,7 @@ class TestBasesAbertas(unittest.TestCase):
 
 class TestLimiteDoMinuto(unittest.TestCase):
     def test_o_que_nao_deu_para_perguntar_fica_para_a_proxima_vez(self):
-        with tempfile.TemporaryDirectory() as pasta, mock.patch.object(barcodes, "FACTS", open_facts.OpenFacts("InventarIA", per_minute=1)):
+        with tempfile.TemporaryDirectory() as pasta, mock.patch.object(barcodes, "FACTS", open_facts.OpenFacts("InventarIA", barcodes.FACTS.address, lambda: 1)):
             arq, itens, faltaram = os.path.join(pasta, "ean_cache.json"), [{"ean": EAN13}, {"ean": EAN13_B}], []
             abrir = _abrir_que({"status": "success", "product": {"product_type": "food", "product_name": "Café Exemplo"}})
             self.assertEqual(barcodes.enriquecer_por_ean(itens, arq, abrir=abrir, faltaram=faltaram), 1)

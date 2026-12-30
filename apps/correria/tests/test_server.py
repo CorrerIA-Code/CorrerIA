@@ -29,7 +29,7 @@ S = importar_servidor()
 import settings  # noqa: E402
 from data import tables  # noqa: E402
 from services import public_door  # noqa: E402
-from integrations import apps  # noqa: E402
+from integrations import apps, mcp_protocol  # noqa: E402
 from integrations import whatsapp as W  # noqa: E402
 from tests.test_whatsapp import entrega, texto  # noqa: E402
 
@@ -1973,6 +1973,20 @@ class TestMcpHttp(Base):
     def mcp(self, tok, metodo, params=None, mid=1):
         m = {"jsonrpc": "2.0", "method": metodo, **({"params": params} if params is not None else {}), **({"id": mid} if mid is not None else {})}
         return self.j(self.url + "/mcp", "POST", m, {"Authorization": f"Bearer {tok['access_token']}", "Accept": "application/json, text/event-stream"})
+
+    def test_a_era_sem_sessao(self):
+        """O mesmo endereço, com a versão em cada pedido (mcp_protocol.py): o site de onde veio, os cabeçalhos e a resposta em SSE."""
+        S.salvar_config({"mcp": True, "endereco_mcp": "casa-exemplo.duckdns.org:8443"})
+        tok, version = self.conectar(), mcp_protocol.MODERN[0]
+
+        def ask(method, **headers):
+            body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": {"_meta": {mcp_protocol.VERSION: version, mcp_protocol.CAPABILITIES: {}}}}
+            return pedir_url(self.url + "/mcp", "POST", body, {"Authorization": f"Bearer {tok['access_token']}", mcp_protocol.VERSION_HEADER: version, mcp_protocol.METHOD_HEADER: method, **headers})
+        for origin, status in (({}, 200), ({"Origin": "https://claude.ai"}, 200), ({"Origin": self.url}, 200), ({"Origin": "http://localhost:6274"}, 200), ({"Origin": "https://site.exemplo.net"}, 403), ({"Origin": "http://[x"}, 403)):
+            self.assertEqual(ask("server/discover", **origin)[0], status, origin)
+        self.assertEqual((ask("tools/list", **{mcp_protocol.METHOD_HEADER: "ping"})[0], ask("ping")[0]), (400, 404))
+        st, text = ask("subscriptions/listen")
+        self.assertEqual((st, text.count(b"data: ")), (200, 2))
 
     def test_desligado_nada_aparece(self):
         for c in ("/mcp", "/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server", "/autorizar"):

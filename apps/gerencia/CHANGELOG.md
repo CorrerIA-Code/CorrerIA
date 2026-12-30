@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.249.1
+
+- **IA**: quando a IA recusa um pedido, por limite, falta de crédito ou queda, o aviso com o motivo volta a aparecer. Desde a 1.247.0, vinha só um erro.
+
 ## 1.249.0
 
 - **Compras do cartão**: você escolhe qual sensor da casa traz o aviso do banco. O cartão mostra o nome e o texto de agora de cada um, e o celular que já recebeu um aviso vem como **Sugestão**. Quem já usava continua com os mesmos celulares.

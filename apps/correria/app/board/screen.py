@@ -1,6 +1,5 @@
 """O quadro como a tela pede: as páginas, os modelos, o álbum e as mudanças."""
 
-import os
 from datetime import datetime
 from integrations import apps
 from integrations import house_assist

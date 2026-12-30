@@ -10,7 +10,7 @@ from helpers import dates
 from matching import barcodes
 import settings
 from services import allergy_rules
-from shared import ai_errors, browser_agent, google_limits, live_tables, model_lifecycle, robot_walls, suggested_names
+from shared import ai_errors, browser_agent, google_limits, live_tables, model_lifecycle, open_facts, robot_walls, suggested_names
 from stores import store_list
 
 STATES = frozenset("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
@@ -68,7 +68,7 @@ def check_popular_pharmacy(data):
 
 
 ADDRESSES = "service-addresses"
-DOMAINS = {"anp_prices": "www.gov.br", "rdap_list": "iana.org"}
+DOMAINS = {"anp_prices": "www.gov.br", "rdap_list": "iana.org", open_facts.ADDRESS: open_facts.DOMAIN}
 MAP_SERVERS = ("overpass", "overpass_spare")
 # quem pode receber a pergunta do mapa. O overpass-api.de pede para um aplicativo não usar: está aqui só para a tabela poder voltar a ele se isso mudar
 MAP_DOMAINS = ("dresel.systems", "private.coffee", "overpass-api.de")
@@ -83,7 +83,7 @@ def check_address_table(data):
 TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy, "allergens": allergy_rules.check_table, google_limits.TABLE: google_limits.check_table,
                                  robot_walls.TABLE: robot_walls.check_table, suggested_names.TABLE: suggested_names.check_table, model_lifecycle.TABLE: model_lifecycle.check_table,
                                  STORES: store_list.check_table, flyer_sites.TABLE: flyer_sites.check_table, browser_agent.TABLE: browser_agent.check_table, ai_errors.TABLE: ai_errors.check_table,
-                                 ADDRESSES: check_address_table},
+                                 ADDRESSES: check_address_table, open_facts.LIMITS: open_facts.check_limits},
                                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables"), os.path.join(settings.DATA, "tabelas"),
                                 log=lambda *a: settings.log(" ".join(map(str, a))),
                                 changed=lambda name: USE.get(name, lambda data: None)(TABLES.data(name)))
@@ -104,6 +104,11 @@ def for_screen():
 def address(name):
     """O endereço de um serviço de fora que a pessoa não escolhe."""
     return TABLES.data(ADDRESSES)[name]
+
+
+def barcode_limit():
+    """As leituras por minuto que as bases abertas de código de barras dão a cada casa."""
+    return TABLES.data(open_facts.LIMITS)["open_facts"]["por_minuto"]
 
 
 def club_names():

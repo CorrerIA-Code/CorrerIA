@@ -1,5 +1,16 @@
 # Mudanças
 
+## 1.234.0
+
+- **MCP**: o conector fala a versão mais nova do MCP, a de julho de 2026. As IAs que você já conectou continuam funcionando, sem conectar de novo.
+- **MCPs de fora**: o CorrerIA também conversa com os que só falam a versão nova. Os que você já usa continuam como estão.
+- **MCP**: ao conectar, a IA pode conferir que a resposta do login veio mesmo do seu CorrerIA.
+- **Programar**: o limite do Claude Code aparece também em computadores com muitas conversas guardadas. Antes, a leitura demorava demais, e o limite ficava em branco.
+- **Programar**: se o programa mudar o jeito de dizer o limite, a tela avisa e diz o que fazer. Os pedidos continuam funcionando.
+- **Programar**: uma ação que o ajudante não conhece é recusada e aparece nos passos do pedido. Antes, ela passava sem perguntar.
+- **Programar**: o ajudante acha os programas em qualquer pasta que o computador conhece, mesmo instalados depois de ele abrir.
+- **Programar**: para receber tudo isso, baixe o ajudante de novo em **Configurações › Integrações › Programar**.
+
 ## 1.233.0
 
 - **Rastreio de encomendas**: as transportadoras são as que o PacoteVício acompanha hoje. Uma nova chega sem atualizar o módulo, e a janela **Acompanhar encomenda** mostra a lista.

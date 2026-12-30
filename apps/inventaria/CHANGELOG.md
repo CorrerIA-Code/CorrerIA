@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.262.4
+
+- **IA**: quando a IA recusa um pedido, por limite, falta de crédito ou queda, o aviso com o motivo volta a aparecer. Desde a 1.260.0, vinha só um erro.
+- **Código de barras**: quando o endereço ou o limite das bases de produtos muda, o InventarIA acompanha sozinho, sem esperar uma versão nova.
+
 ## 1.262.3
 
 - **Nota fiscal**: a janela mostra o nome de todas as formas de pagamento e de todas as bandeiras de cartão. Um código que o InventarIA não conhece aparece como **Outra forma**.

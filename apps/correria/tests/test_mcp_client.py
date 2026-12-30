@@ -14,6 +14,7 @@ from integrations import apps
 from ai import tools_correria as FE
 from ai import ai_correria as ia
 from integrations import mcp_client as M
+from integrations import mcp_protocol as P
 
 LUZ = {"name": "HassTurnOn", "title": "Ligar", "description": "Turns on a device", "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}}
 LISTA = {"name": "list_automations", "title": "Ver automações", "description": "Lists the automations", "inputSchema": {"type": "object", "properties": {"area": {"anyOf": [{"type": "string"}, {"type": "null"}]}}}}
@@ -85,6 +86,42 @@ class Servidor:
         return [p for m, _, p in self.pedidos if m == "tools/call"]
 
 
+class Sessionless(Servidor):
+    """Um MCP da era sem sessão: confere os cabeçalhos de cada pedido e não conhece o initialize. mark: o campo que ele quer também num cabeçalho."""
+    speaks, mark = [P.MODERN[0]], None
+
+    def responde(self, h, msg):
+        params = msg.get("params") or {}
+        meta, name = params.get("_meta") or {}, params.get(P.NAMED_BY.get(msg["method"], ""))
+        error = None
+        if P.VERSION not in meta or P.CAPABILITIES not in meta:
+            error = {"code": -32602, "message": "Missing _meta"}
+        elif meta[P.VERSION] not in self.speaks:
+            error = {"code": P.UNSUPPORTED_VERSION, "message": "Unsupported protocol version", "data": {"supported": self.speaks, "requested": meta[P.VERSION]}}
+        elif (h.headers.get(P.VERSION_HEADER), h.headers.get(P.METHOD_HEADER), P.decode_header(h.headers.get(P.NAME_HEADER))) != (meta[P.VERSION], msg["method"], name):
+            error = {"code": P.HEADER_MISMATCH, "message": "Header mismatch"}
+        elif self.mark and name and P.decode_header(h.headers.get(f"Mcp-Param-{self.mark}")) != params["arguments"].get("name"):
+            error = {"code": P.HEADER_MISMATCH, "message": "Header mismatch"}
+        answer = {"error": error} if error else self.resultado(msg)
+        body = json.dumps({"jsonrpc": "2.0", "id": msg["id"], **answer}).encode()
+        h.send_response(400 if error else self.status or 200)
+        h.send_header("Content-Type", "application/json")
+        h.send_header("Content-Length", str(len(body)))
+        h.end_headers()
+        h.wfile.write(body)
+
+    def resultado(self, msg):
+        if msg["method"] == "server/discover":
+            return {"result": {"resultType": "complete", "supportedVersions": self.speaks, "capabilities": {"tools": {}}, "ttlMs": 0, "cacheScope": "private"}}
+        r = super().resultado(msg)
+        if "result" in r and "resultType" not in r["result"]:
+            r["result"]["resultType"] = "complete"
+        return r
+
+    def asked(self):
+        return [m for m, _, _ in self.pedidos]
+
+
 class ComServidor(unittest.TestCase):
     def servidor(self, **k):
         s = Servidor(**k)
@@ -106,12 +143,13 @@ class OCliente(ComServidor):
             self.assertEqual([(f["nome"], f["original"], f["grava"], f["apaga"]) for f in fs],
                              [("hass_turn_on", "HassTurnOn", True, False), ("list_automations", "list_automations", False, False), ("delete_automation", "delete_automation", True, True)], modo)
             self.assertEqual(c.usar("HassTurnOn", {"name": "Luz da sala"}), ('{"ok": true, "name": "HassTurnOn", "arguments": {"name": "Luz da sala"}}', False))
-            self.assertEqual([m for m, _, _ in s.pedidos], ["initialize", "notifications/initialized", "tools/list", "tools/list", "tools/call"], "uma sessão só")
+            self.assertEqual([m for m, _, _ in s.pedidos], ["server/discover", "initialize", "notifications/initialized", "tools/list", "tools/list", "tools/call"], "uma sessão só")
             cab = {k.lower(): v for k, v in s.pedidos[-1][1].items()}
             self.assertEqual((cab["mcp-protocol-version"], cab["mcp-session-id"], cab["accept"], cab["authorization"]), ("2025-06-18", "s1", "application/json, text/event-stream", "Bearer tok-inventado-1"))
             s.sessao = "s2"  # o servidor reiniciou: abre outra sessão e faz
             self.assertFalse(c.usar("HassTurnOn", {"name": "Luz"})[1])
             self.assertEqual(len(s.usos()), 3, "o 404 e o de novo")
+            self.assertEqual([m for m, _, _ in s.pedidos].count("server/discover"), 1, "é de antes: não pergunta de novo")
 
     def test_o_que_da_errado_diz_o_que_fazer(self):
         s = self.servidor(token="certo-inventado")
@@ -136,6 +174,63 @@ class OCliente(ComServidor):
         self.recusa(M.SEM_CHEGAR, M.Cliente("http://127.0.0.1:1/mcp", "", "1").ferramentas)
         s.lento, s.resposta = 0, {"error": {"code": -32602, "message": "Unknown tool"}}
         self.recusa("O MCP respondeu: Unknown tool", M.Cliente(s.url, "", "1").usar, "x", {})
+
+    def sessionless(self, **k):
+        s = Sessionless(**k)
+        self.addCleanup(s.fechar)
+        return s
+
+    def test_an_mcp_without_a_session(self):
+        s = self.sessionless()
+        c = M.Cliente(s.url, "tok-inventado-1", "1.0")
+        self.assertEqual([f["original"] for f in c.ferramentas()], ["HassTurnOn", "list_automations", "delete_automation"])
+        self.assertFalse(c.usar("HassTurnOn", {"name": "Luz da sala"})[1])
+        self.assertEqual(s.asked(), ["server/discover", "tools/list", "tools/list", "tools/call"])
+        _, headers, params = s.pedidos[-1]
+        headers = {k.lower(): v for k, v in headers.items()}
+        self.assertEqual((headers["mcp-protocol-version"], headers["mcp-method"], headers["mcp-name"], "mcp-session-id" in headers), (P.MODERN[0], "tools/call", "HassTurnOn", False))
+        self.assertEqual((params["_meta"][P.VERSION], params["_meta"][P.CAPABILITIES], params["_meta"][P.CLIENT]["name"], params["arguments"]), (P.MODERN[0], {}, "correria", {"name": "Luz da sala"}))
+        s.resposta = {"error": {"code": -32602, "message": "Unknown tool"}}
+        self.recusa("O MCP respondeu: Unknown tool", c.usar, "ligação", {})
+        s.resposta = {"result": {"resultType": "input_required", "inputRequests": {}}}
+        self.recusa(M.ASKS_BACK, c.usar, "HassTurnOn", {})
+        s.resposta = {"result": {"resultType": "complete", "content": []}}
+        self.assertEqual(c.usar("HassTurnOn", {}), ("Feito, sem resposta.", False))
+        s.status = 404
+        self.recusa(M.NAO_E_MCP, c.ferramentas)
+        self.assertEqual(s.asked().count("server/discover"), 2, "depois de uma resposta que ele não devia dar, confere a era de novo; depois de uma recusa, não")
+
+    def test_the_fields_that_also_go_in_a_header(self):
+        def tool(name, mark):
+            return {**LUZ, "name": name, "inputSchema": {"type": "object", "properties": {"name": {"type": "string", "x-mcp-header": mark}}}}
+        s, said = self.sessionless(ferramentas=(tool("Ligar", "Name"), tool("Quebrada", "com espaço"))), []
+        s.mark = "Name"
+        x = M.montar({"nome": "Casa Nova", "url": s.url}, [])
+        m = M.Mcps(lambda: [x], lambda *a: said.append(" ".join(map(str, a))), "1")
+        self.assertEqual([f["original"] for f in m.ler(x)], ["Ligar"])
+        m.ler(x)
+        self.assertEqual(len(said), 1, "a ferramenta de fora, uma vez no registro")
+        self.assertIn("Quebrada", said[0])
+        c = m.lidos[x["id"]]["cliente"]
+        self.assertFalse(c.usar("Ligar", {"name": "Luz do sótão"})[1], "o valor com acento vai em Base64")
+        s.ferr[0], s.mark = tool("Ligar", "Room"), "Room"
+        self.assertFalse(c.usar("Ligar", {"name": "Luz"})[1], "o MCP trocou o cabeçalho: lê a lista e pede de novo")
+
+    def test_which_era_each_one_speaks(self):
+        s = self.sessionless()
+        s.speaks = ["2099-01-01"]
+        self.recusa(M.TOO_NEW, M.Cliente(s.url, "", "1").ferramentas)
+        self.assertEqual(s.asked(), ["server/discover"])
+        s.speaks = ["2099-01-01", P.LEGACY[0]]
+        with self.assertRaises(M.ErroMcp):  # fala uma de antes: tenta o initialize (este de mentira não o conhece)
+            M.Cliente(s.url, "", "1").ferramentas()
+        self.assertEqual(s.asked()[-1], "initialize")
+        old = self.servidor()
+        c, answer = M.Cliente(old.url, "", "1"), old.responde
+        old.responde = lambda h, msg: time.sleep(0.4) if msg["method"] == "server/discover" else answer(h, msg)
+        with mock.patch.object(M, "PROBE", 0.1):
+            self.assertEqual((len(c.ferramentas()), c.fala, c.old), (3, "2025-06-18", True), "deixou a pergunta nova sem resposta: é de antes")
+        self.recusa(M.SEM_CHEGAR, M.Cliente("http://127.0.0.1:1/mcp", "", "1").ferramentas)
 
     def test_o_que_volta(self):
         for r, txt in (({"content": [{"type": "text", "text": "a"}, {"type": "image", "data": "x"}, {"type": "resource", "resource": {"text": "b"}}, {"type": "resource_link", "name": "L", "uri": "u"}, 3]},

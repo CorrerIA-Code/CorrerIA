@@ -166,14 +166,22 @@ class Telas:
         self.ferr, self.ligado, self.muda, self.ao_ler, self.hoje = ferr, ligado, muda, ao_ler, hoje
         self.mostra = set()  # as conexões que disseram que mostram telas, no initialize; o app que reabriu esquece, e o Claude continua valendo
 
+    @staticmethod
+    def shows(abilities):
+        """Quem sabe fazer isto (as capabilities do MCP) mostra as telas?"""
+        extensions = abilities.get("extensions") if isinstance(abilities, dict) else None
+        ext = extensions.get(EXTENSAO) if isinstance(extensions, dict) else None
+        kinds = ext.get("mimeTypes") if isinstance(ext, dict) else None
+        return isinstance(ext, dict) and (not kinds or isinstance(kinds, (list, str)) and TIPO in kinds)
+
     def anunciou(self, params, quem):
-        ext = ((params.get("capabilities") or {}).get("extensions") or {}).get(EXTENSAO)
-        if isinstance(ext, dict) and TIPO in (ext.get("mimeTypes") or [TIPO]):
+        if self.shows(params.get("capabilities")):
             self.mostra.add(quem.get("id"))
 
     def vale(self, quem):
-        """Esta conexão recebe as telas? As que não mostram (o Claude Code, por exemplo) ficam só com as ferramentas."""
-        return bool(self.ligado()) and (quem.get("claude") is True or quem.get("id") in self.mostra)
+        """Esta conexão recebe as telas? As que não mostram (o Claude Code, por exemplo) ficam só com as ferramentas. shows: na era sem sessão, o
+        que este pedido disse; na outra, o que ela disse no initialize."""
+        return bool(self.ligado()) and (quem.get("claude") is True or (quem["shows"] if "shows" in quem else quem.get("id") in self.mostra))
 
     def lista(self):
         tem = {f["id"] for f in self.ferr.todas()}

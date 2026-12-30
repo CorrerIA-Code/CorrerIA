@@ -66,6 +66,7 @@ class TestOAuth(unittest.TestCase):
                          (BASE, BASE + "/autorizar", BASE + "/token", BASE + "/registrar"))
         self.assertEqual(s["code_challenge_methods_supported"], ["S256"])
         self.assertIn("none", s["token_endpoint_auth_methods_supported"])
+        self.assertTrue(s["authorization_response_iss_parameter_supported"])
 
     def test_caminho_todo(self):
         c = self.cliente()
@@ -82,11 +83,12 @@ class TestOAuth(unittest.TestCase):
         s = self.a.situacao(p["id"])
         u = urllib.parse.urlparse(s["ir"])
         q = urllib.parse.parse_qs(u.query)
-        self.assertEqual((s["estado"], f"{u.scheme}://{u.netloc}{u.path}", q["state"]), ("aprovado", VOLTA, ["xyz"]))
+        self.assertEqual((s["estado"], f"{u.scheme}://{u.netloc}{u.path}", q["state"], q["iss"]), ("aprovado", VOLTA, ["xyz"], [BASE]), "o iss diz quem aprovou: a IA confere")
         tok = self.a.trocar({"grant_type": "authorization_code", "code": q["code"][0], "redirect_uri": VOLTA, "client_id": c["client_id"], "code_verifier": v})
         self.assertEqual((tok["token_type"], tok["expires_in"], tok["scope"]), ("Bearer", 3600, "casa"))
         con = self.a.conexao(tok["access_token"])
         self.assertEqual((con["nome"], con["pessoa"]), ("Claude", ANA))
+        self.assertEqual((self.a.origins(con), self.a.origins({"cliente": "outro"})), ({"https://claude.ai"}, set()))
         self.assertEqual([(x["nome"], x["pessoa"]) for x in self.a.conexoes()], [("Claude", "Ana")])
         with open(self.arq) as f:
             self.assertNotIn(tok["access_token"], f.read(), "os tokens ficam só como hash")
@@ -138,7 +140,7 @@ class TestOAuth(unittest.TestCase):
         p = self.pedir(c["client_id"], d)
         self.a.decidir(p["id"], False, ANA)
         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.a.situacao(p["id"])["ir"]).query)
-        self.assertEqual((q["error"], q["state"]), (["access_denied"], ["xyz"]))
+        self.assertEqual((q["error"], q["state"], q["iss"]), (["access_denied"], ["xyz"], [BASE]))
         p = self.pedir(c["client_id"], d)
         self.rel.t += 601
         self.assertEqual(self.a.situacao(p["id"]), {"estado": "vencido"})

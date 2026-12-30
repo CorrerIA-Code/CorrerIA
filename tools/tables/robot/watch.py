@@ -223,6 +223,13 @@ PAGES = [
     ("parcel-errors", ("service-addresses",), "PacoteVício: os códigos de erro que o `tracking.py`, no CorrerIA, explica", "https://painel.pacotevicio.dev/docs/errors", read_matches(r"\b[45]\d\d [a-z]+(?:_[a-z]+)+\b")),
     ("parcel-plans", ("service-addresses",), "PacoteVício: o preço e as consultas de cada plano. O manual não diz número nenhum; confira se ainda há um plano grátis", "https://pacotevicio.dev/llms.txt",
      read_matches(r"\| [^|]{1,40} \| R\$ [\d.,]+ \| [\d.]+ \| [^|]{1,40} \|")),
+    # as bases do código de barras (o `shared/python/open_facts.py` e o `barcodes.py` do InventarIA)
+    ("open-facts-api", ("service-addresses", "service-limits"), "Open Food Facts: as versões da API, a que está valendo, e as leituras por minuto", f"{CODE}/openfoodfacts/openfoodfacts-server/main/docs/api/index.md",
+     read_matches(r"\| \**v\d[^|]{0,60}\| [^|]{3,90}\||\d+ req/min/IP address for all read product queries")),
+    ("open-facts-changes", ("service-addresses",), "Open Food Facts: o que mudou em cada versão da API", f"{CODE}/openfoodfacts/openfoodfacts-server/main/docs/api/ref-api-and-product-schema-change-log.md",
+     read_matches(r"### 20\d\d-\d\d\b[^#]{0,60}? API version [\d.]+")),
+    ("si5-api", ("service-addresses",), "SI5 Global: a versão da API e o que o plano grátis dá (o InventarIA lê o limite da resposta)", "https://global.si5.com.br/openapi.json",
+     read_phrases(r'"title": "SI5 Global API", "version": "[^"]{1,20}"', r"Free plan: [^.]{1,120}\.")),
     ("icms-columns", ("medicine-icms",), "Anvisa: as alíquotas que a planilha de preços tem", CMED, read_price_columns),
     ("mercado-livre-condition", (), "SerpApi: como a resposta do Mercado Livre separa os novos dos usados. Quem lê é o `shared/python/mercado_livre_condition.py`, no EconomIA e no InventarIA", "https://serpapi.com/mercado-libre-search-api",
      read_matches(r'"name": "(?:Novo|Usado)", "value": "[^"]{3,60}"')),

@@ -331,6 +331,7 @@
 /economia/app/tables/popular-pharmacy.json
 /economia/app/tables/robot-walls.json
 /economia/app/tables/service-addresses.json
+/economia/app/tables/service-limits.json
 /economia/app/tables/speech-privacy.json
 /economia/app/tables/stores.json
 /economia/app/tables/suggested-names.json
@@ -554,6 +555,7 @@
 /inventaria/app/tables/payment-codes.json
 /inventaria/app/tables/receipt-portals.json
 /inventaria/app/tables/service-addresses.json
+/inventaria/app/tables/service-limits.json
 /inventaria/app/tables/speech-privacy.json
 /inventaria/app/web/accessibility.js
 /inventaria/app/web/fold-all.js

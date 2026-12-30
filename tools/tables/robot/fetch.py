@@ -17,9 +17,9 @@ HOSTS = {"www.gov.br", "versionhistory.googleapis.com", "api.bcb.gov.br", "brasi
          "www.tesourotransparente.gov.br", "dados.cvm.gov.br", "dadosabertos.aneel.gov.br", "developer.android.com", "developer.apple.com", "www.nfe.fazenda.gov.br", "developers.cloudflare.com", "www.cloudflare.com", "raw.githubusercontent.com",
          "apiprevmet3.inmet.gov.br", "servicodados.ibge.gov.br", "www.cheapshark.com", "store-site-backend-static-ipv4.ak.epicgames.com", "www.gamerpower.com", "api.steampowered.com",
          "fipe.parallelum.com.br", "viacep.com.br", "science.nasa.gov", "api.open-meteo.com", "data.iana.org", "brapi.dev", "docs.pluggy.ai",
-         "docs.tavily.com", "serpapi.com", "claude.com", "alerts.home-assistant.io", "api.github.com", "modelcontextprotocol.io",
+         "docs.tavily.com", "serpapi.com", "claude.com", "alerts.home-assistant.io", "api.github.com", "modelcontextprotocol.io", "registry.npmjs.org", "cdn.jsdelivr.net", "code.claude.com", "antigravity.google",
          "olinda.bcb.gov.br", "apidadosabertos.saude.gov.br", "info.dengue.mat.br", "encontracep.com.br", "tabuamare.api.br", "agenciabrasil.ebc.com.br", "www.camara.leg.br",
-         "www12.senado.leg.br", "dataserver-coids.inpe.br", "wiki.openstreetmap.org", "ovp.dresel.systems", "overpass.private.coffee", "pacotevicio.dev", "painel.pacotevicio.dev", "api.pacotevicio.dev"}
+         "www12.senado.leg.br", "dataserver-coids.inpe.br", "wiki.openstreetmap.org", "ovp.dresel.systems", "overpass.private.coffee", "pacotevicio.dev", "painel.pacotevicio.dev", "api.pacotevicio.dev", "world.openfoodfacts.org", "global.si5.com.br"}
 SCHEMES = {"https"}
 AGENT = "CorrerIA-tables/1.0 (+https://github.com/CorrerIA-Code)"
 PAGE_BYTES, FILE_BYTES, TEXT_BYTES = 4 * 1024 * 1024, 60 * 1024 * 1024, 8 * 1024 * 1024

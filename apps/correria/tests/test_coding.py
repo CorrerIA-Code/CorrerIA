@@ -188,6 +188,8 @@ class AFila(unittest.TestCase):
         self.op["fora"] = []
         self.p.ler_limites()
         self.assertEqual((self.vez(), self.vez()), ({"limites": True}, {}))
+        self.vez(programas={"claude": dict(PRONTO, limites={}, unread=True), "agy": dict(PRONTO, limites={})})
+        self.assertIn("Claude Code: não consegui ler o limite\n- Antigravity: limite desconhecido", self.p.para_ia())
         self.vez(programas={"claude": dict(PRONTO, logado=False)})
         self.assertIn("claude auth login", self.erro(self.p.pedir, "x", "b" * 12, "claude", ANA))
         self.assertIn("Nenhum programa pronto", self.erro(self.p.pedir, "x", "b" * 12, "auto", ANA))

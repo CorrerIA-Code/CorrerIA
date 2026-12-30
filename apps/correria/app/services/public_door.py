@@ -20,7 +20,7 @@ from integrations import whatsapp
 from ai import mcp_server
 import context
 from data import store, tables
-from integrations import alexa_devices, outside_mcp, sensors
+from integrations import alexa_devices, mcp_protocol, outside_mcp, sensors
 from services import coding, config, incoming
 import settings
 
@@ -379,12 +379,25 @@ class Webhook(BaseHTTPRequestHandler):
             meta = f'{self.base()}/.well-known/oauth-protected-resource/mcp'
             aviso = f'Bearer resource_metadata="{meta}"' + (', error="invalid_token"' if token else "")
             return self.json(401, {"erro": "Conecte pelo CorrerIA (aprovado no Home Assistant)."}, {"WWW-Authenticate": aviso})
+        if mcp_protocol.is_modern(self.headers.get(mcp_protocol.VERSION_HEADER)) and not self.known_origin(con):
+            settings.log("Conector MCP:", con.get("nome") or "MCP", "recusado: o pedido veio de dentro de um site que não é o dele")
+            return self.json(403, {"jsonrpc": "2.0", "error": {"code": -32600, "message": "Pedido de um site que não é o da IA conectada."}})
         mcp_server.conferir_acesso(con, self.de_onde())
         status, resp = context.MCP.http(corpo, {"id": con["id"], "pessoa": con.get("pessoa") or {}, "cliente": con.get("nome") or "MCP", "so_ver": con.get("so_ver") is True,
-                                         "claude": mcp_server.AUT.do_claude(con)})
+                                         "claude": mcp_server.AUT.do_claude(con)}, self.headers)
         if resp is None:
             return self.responder(status)
+        if isinstance(resp, str):
+            return self.responder(status, resp, "text/event-stream", {"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
         return self.json(status, resp)
+
+    def known_origin(self, con):
+        """De dentro de um navegador, só o site da IA conectada, este endereço ou a própria máquina da pessoa. Quem não é navegador não diz a origem."""
+        origin = str(self.headers.get("Origin") or "").strip().lower()
+        try:
+            return not origin or origin == self.base().lower() or urllib.parse.urlsplit(origin).hostname in ("localhost", "127.0.0.1", "::1") or origin in mcp_server.AUT.origins(con)
+        except ValueError:  # não é um endereço
+            return False
 
     def post_webhook(self):
         n = self.tamanho()

@@ -16,8 +16,7 @@ DAY = r"20\d\d-[01]\d-[0-3]\d"
 def ours(get):
     """{o quê: (a versão mais nova que o código fala, o arquivo)}."""
     found = {}
-    for what, file, pattern in (("spec", "ai/mcp.py", rf'(?m)^VERSOES = \("({DAY})"'), ("client", "integrations/mcp_client.py", rf'(?m)^VERSAO_MCP = "({DAY})"'),
-                                ("screens", "ai/chat_app.html", rf"protocolVersion: '({DAY})'")):
+    for what, file, pattern in (("spec", "integrations/mcp_protocol.py", rf'(?m)^MODERN = \("({DAY})"'), ("screens", "ai/chat_app.html", rf"protocolVersion: '({DAY})'")):
         m = re.search(pattern, get(CODE.format(file)))
         if not m:
             raise fetch.WrongPage(f"não achei a versão do MCP em {file}")
@@ -47,7 +46,7 @@ def review(get=fetch.page):
     """(as issues, o resumo). Uma por versão nova: fechada, não volta."""
     mine, spec, screens = ours(get), newest_spec(get), newest_screens(get)
     issues = []
-    for what, title, newest, changes in ((("spec", "client"), "a especificação", spec, SPEC_CHANGES), (("screens",), "a extensão das telas", screens, SCREENS_CHANGES)):
+    for what, title, newest, changes in ((("spec",), "a especificação", spec, SPEC_CHANGES), (("screens",), "a extensão das telas", screens, SCREENS_CHANGES)):
         behind = [mine[w] for w in what if mine[w][0] < newest]
         if behind:
             issues.append({"mark": f"mcp {what[0]} {newest}", "title": f"MCP: saiu {title} de {newest}",

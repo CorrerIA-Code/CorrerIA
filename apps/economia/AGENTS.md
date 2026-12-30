@@ -51,7 +51,7 @@ python3 tools/build_page.py --conferir     # a página do add-on está em dia co
 python3 tools/readme_shots.py                # refaz as imagens do README, com o exemplo embutido
 ```
 
-Só para testes: `OFERTAS_VTEX_TESTE` (lojas VTEX falsas), `OFERTAS_ML_API`/`OFERTAS_ML_AUTH` (Mercado Livre), `OFERTAS_OFF` (Open Food Facts),
+Só para testes: `OFERTAS_VTEX_TESTE` (lojas VTEX falsas), `OFERTAS_ML_API`/`OFERTAS_ML_AUTH` (Mercado Livre), `OFERTAS_OFF` (Open Food Facts, o endereço até a versão),
 `OFERTAS_SHOPEE_API`, `OFERTAS_ALIEXPRESS_API`, `OFERTAS_OVERPASS`, `OFERTAS_GOOGLE_PLACES`, `OFERTAS_BRAVE`, `OFERTAS_GRAPH`,
 `OFERTAS_RDAP_BR`/`OFERTAS_RDAP_COM` (desde quando existe um site), `OFERTAS_CMED` (a página da Anvisa), `OFERTAS_HA_API`/`OFERTAS_HA_WS`, `OFERTAS_CASA`,
 `OFERTAS_VOZ_SIMULADA`. As lojas falsas (`LojasFalsas`) e o servidor numa pasta passageira (`servidor()`) estão no `tests/support.py`; o Home Assistant falso, no

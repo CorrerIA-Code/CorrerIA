@@ -200,7 +200,7 @@ class Autorizacao:
     def servidor(base):
         return {"issuer": base, "authorization_endpoint": base + "/autorizar", "token_endpoint": base + "/token",
                 "registration_endpoint": base + "/registrar", "scopes_supported": [ESCOPO], "response_types_supported": ["code"],
-                "response_modes_supported": ["query"], "grant_types_supported": ["authorization_code", "refresh_token"],
+                "response_modes_supported": ["query"], "authorization_response_iss_parameter_supported": True, "grant_types_supported": ["authorization_code", "refresh_token"],
                 "code_challenge_methods_supported": ["S256"], "client_id_metadata_document_supported": True,
                 "token_endpoint_auth_methods_supported": ["none", "client_secret_post", "client_secret_basic"]}
 
@@ -319,7 +319,7 @@ class Autorizacao:
         if not uri or not _mesmo_redirect(cli["redirect_uris"], uri):
             raise ErroOAuth("invalid_request", "Endereço de retorno diferente do registrado.")
         estado = g("state")
-        voltar = lambda e, d: ErroOAuth(e, d, ir=_com_params(uri, error=e, error_description=d, state=estado or None))  # noqa: E731
+        voltar = lambda e, d: ErroOAuth(e, d, ir=_com_params(uri, error=e, error_description=d, state=estado or None, iss=base))  # noqa: E731
         if g("response_type") != "code":
             raise voltar("unsupported_response_type", "Só response_type=code.")
         desafio, metodo = g("code_challenge"), g("code_challenge_method")
@@ -334,7 +334,7 @@ class Autorizacao:
             if len(esperando) >= MAX_PEDIDOS or (ip and sum(1 for p in esperando if p.get("ip") == ip) >= MAX_POR_IP):
                 raise voltar("temporarily_unavailable", "Muitos pedidos esperando aprovação. Tente daqui a pouco.")
             p = {"id": secrets.token_urlsafe(18), "cliente": cid, "nome": cli["nome"], "host": _host(uri),
-                 "redirect_uri": uri, "state": estado, "desafio": desafio, "codigo": str(1000 + secrets.randbelow(9000)),
+                 "redirect_uri": uri, "state": estado, "iss": base, "desafio": desafio, "codigo": str(1000 + secrets.randbelow(9000)),
                  "criado": self.agora(), "estado": "esperando", "ir": None, "ip": ip}
             self.pedidos[p["id"]] = p
         self.log("Conector MCP:", p["nome"], "pediu para conectar (código", p["codigo"] + ")")
@@ -364,10 +364,10 @@ class Autorizacao:
                 code = secrets.token_urlsafe(32)
                 self.codigos[_hash(code)] = {"cliente": p["cliente"], "nome": p["nome"], "redirect_uri": p["redirect_uri"], "desafio": p["desafio"],
                                              "pessoa": pessoa or {}, "so_ver": so_ver is True, "expira": self.agora() + CODIGO_VALE}
-                p.update(estado="aprovado", ir=_com_params(p["redirect_uri"], code=code, state=p["state"] or None))
+                p.update(estado="aprovado", ir=_com_params(p["redirect_uri"], code=code, state=p["state"] or None, iss=p["iss"]))
             else:
                 p.update(estado="recusado", ir=_com_params(p["redirect_uri"], error="access_denied", error_description="Recusado no CorrerIA.",
-                                                          state=p["state"] or None))
+                                                          state=p["state"] or None, iss=p["iss"]))
         self.log("Conector MCP:", p["nome"], "aprovado" if aprovar else "recusado", f"por {(pessoa or {}).get('nome') or 'alguém'}" + (", só ver" if aprovar and so_ver else ""))
         return p
 
@@ -475,6 +475,12 @@ class Autorizacao:
                 self._usado_gravado[cid] = agora
                 self._salvar(d)
             return dict(c, id=cid)
+
+    def origins(self, con):
+        """Os sites da IA conectada, pelos endereços de volta que ela registrou: só eles podem chamar o conector de dentro de um navegador."""
+        with self.trava:
+            uris = (self._ler()["clientes"].get(con.get("cliente")) or {}).get("redirect_uris") or []
+        return {f"{p.scheme}://{p.netloc}".lower() for p in map(urllib.parse.urlparse, uris)}
 
     def do_claude(self, con, d=None):
         """A conexão é a do Claude de fora (claude.ai, o do computador e o do celular), que entra pelos endereços da Anthropic?

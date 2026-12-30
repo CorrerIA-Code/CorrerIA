@@ -297,6 +297,8 @@ class WatchBase(unittest.TestCase):
                          ("map-terms", ("<h2>Darf ich den Dienst kommerziell nutzen?</h2><p>Ja. Mehr.</p><h2>Brauche ich einen API-Schlüssel?</h2><p>Nein. Ein User-Agent ist gern gesehen.</p><h2>Was gilt als faire Nutzung?</h2>"
                                         "<p>Klein.</p><h2>Daten</h2><h3>Welcher Endpunkt?</h3><h3>Welche Limits gibt es?</h3><p>bis zu 4</p><p>Dein Kontingent</p>").encode()),
                          ("map-terms-spare", b"<h2>4. User Obligations</h2><p>Be Kind.</p><h2>7. Reliability</h2>"),
+                         ("open-facts-api", b"| **v3** (latest: **v3.6**) | Current | see |\n| **v2** | Deprecated | x |\n- 15 req/min/IP address for all read product queries (`GET`)\n- 10 req/min/IP address for all search queries"),
+                         ("open-facts-changes", "### 2026-11 — Product version 1004 — API version 3.6 (no change)\n\nx\n\n### 2026-02 — API version 3.5".encode()), ("si5-api", b'{"title": "SI5 Global API",\n "version": "1.0.0", "d": "Free plan: 30 lookups per day with a free token. X"}'),
                          ("parcel-couriers", b'<pre>{ "id": "correios", "name": "Correios", "required_headers": [] }, { "id": "jtexpress", "name": "J&amp;T Express", "required_headers": ["X-Tracking-Document"] }</pre>'),
                          ("parcel-api", "<p>Todos ficam sob o prefixo de versão <code>/v1</code> .</p><p>No plano, o primeiro item é a atribuição ao site. Não esconda. A conta pode perder as chaves de API.</p>".encode()),
                          ("parcel-errors", b"<td>401</td><td>invalid_api_key</td><td>403</td><td>account_suspended</td>"), ("parcel-plans", "| Plano | Preço/mês | Requisições/mês | Limite |\n| Básico | R$ 0 | 500 | Não informado |".encode()),
@@ -340,6 +342,9 @@ class WatchTest(WatchBase):
         self.assertEqual(texts["mercado-livre-condition"], '"name": "Novo", "value": "ITEM_CONDITION:1"\n"name": "Usado", "value": "ITEM_CONDITION:2"')
         self.assertEqual(texts["map-servers"], "https://mapa.exemplo.org/api/interpreter\nhttps://outro.exemplo.org/api/interpreter", "cada servidor uma vez: um novo na wiki vira issue")
         self.assertEqual([len(texts[name].split("\n")) for name in ("map-terms", "map-terms-spare")], [4, 1])
+        self.assertEqual(texts["open-facts-api"], "| **v3** (latest: **v3.6**) | Current |\n| **v2** | Deprecated |\n15 req/min/IP address for all read product queries")
+        self.assertEqual(texts["open-facts-changes"], "### 2026-11 — Product version 1004 — API version 3.6\n### 2026-02 — API version 3.5")
+        self.assertEqual(texts["si5-api"].split("\n")[1], "Free plan: 30 lookups per day with a free token.")
         self.assertEqual(texts["parcel-couriers"].split("\n")[1], '"id": "jtexpress", "name": "J&T Express", "required_headers": ["X-Tracking-Document"]')
         self.assertEqual((texts["parcel-errors"], texts["parcel-plans"]), ("401 invalid_api_key\n403 account_suspended", "| Básico | R$ 0 | 500 | Não informado |"))
         self.assertTrue(texts["parcel-api"].startswith("prefixo de versão /v1\no primeiro item é a atribuição"), texts["parcel-api"])

@@ -1,12 +1,16 @@
-"""O servidor MCP (Model Context Protocol) do CorrerIA: as IAs chamam POST /mcp (Streamable HTTP, só com respostas JSON, sem sessão) com
-JSON-RPC 2.0. Aqui só o protocolo: initialize, ping, tools/list e tools/call, com as ferramentas de todos os apps, e resources/list e
-resources/read, com a página das telas (chat_apps.py). O login fica no oauth.py; o HTTP, no mcp_server.py."""
+"""O servidor MCP (Model Context Protocol) do CorrerIA: as IAs chamam POST /mcp (Streamable HTTP, sem sessão) com JSON-RPC 2.0. Aqui só o
+protocolo: tools/list e tools/call, com as ferramentas de todos os apps, e resources/list e resources/read, com a página das telas
+(chat_apps.py). Quem abre com o initialize é atendido pelo `tratar`; quem diz a versão em cada pedido (da 2026-07-28 em diante), pelo
+`modern` (as duas eras: integrations/mcp_protocol.py). O login fica no oauth.py; o HTTP, no public_door.py."""
 import json
 
 from ai import tools_correria as F
 from ai.tool_scope import FROM_MCP
+from integrations import mcp_protocol as P
 
-VERSOES = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+# Quanto tempo (em ms) a IA pode usar a lista que já leu, na era sem sessão. É de quem conectou: a de outra conexão pode ser outra (o Só ver)
+FRESH_MS = 300_000
+CACHED = {"server/discover", "tools/list", "resources/list", "resources/read", "resources/templates/list", "prompts/list"}
 # O que espera o Sim da pessoa (Servidor.espera_sim) não é feito por aqui: numa IA de fora não há onde tocar no Sim
 SO_NA_CONVERSA = "Não fiz: abrir, destrancar e mexer no alarme esperam o Sim da pessoa. Peça na Conversa do CorrerIA."
 # A conexão aprovada em Só ver lê e não muda nada: as ferramentas que mudam não vão na lista dela, e a chamada direta (de uma lista que a IA
@@ -27,6 +31,21 @@ class Erro(Exception):
 
 def _erro(mid, codigo, msg):
     return {"jsonrpc": "2.0", "id": mid, "error": {"code": codigo, "message": msg}}
+
+
+def _one(headers, name):
+    """O cabeçalho, quando veio uma vez só: com dois, cada um no caminho pode ler um."""
+    every = headers.get_all(name) or [] if hasattr(headers, "get_all") else [headers[name]] if name in headers else []
+    return every[0].strip() if len(every) == 1 else None
+
+
+def _says_version(message, headers):
+    """O pedido é da era sem sessão? É quando diz a versão no _meta ou, sem ela, no cabeçalho."""
+    params = message.get("params") if isinstance(message, dict) else None
+    meta = params.get("_meta") if isinstance(params, dict) else None
+    if isinstance(meta, dict) and P.VERSION in meta:
+        return True
+    return P.is_modern(headers.get(P.VERSION_HEADER)) and not (isinstance(message, dict) and message.get("method") == "initialize")
 
 
 def muda(f):
@@ -82,6 +101,12 @@ class Servidor:
             return None
         return {"jsonrpc": "2.0", "id": mid, "result": r}
 
+    def _info(self):
+        return {"name": "correria", "title": "CorrerIA", "version": self.versao}
+
+    def _capabilities(self, quem):
+        return {"tools": {"listChanged": False}, **({"resources": {}} if self._com_telas(quem) else {})}
+
     def _com_telas(self, quem):
         return bool(self.telas) and self.telas.vale(quem)
 
@@ -91,9 +116,9 @@ class Servidor:
             pedida = str(params.get("protocolVersion") or "")
             if self.telas:
                 self.telas.anunciou(params, quem)
-            return {"protocolVersion": pedida if pedida in VERSOES else VERSOES[1],
-                    "capabilities": {"tools": {"listChanged": False}, **({"resources": {}} if self._com_telas(quem) else {})},
-                    "serverInfo": {"name": "correria", "title": "CorrerIA", "version": self.versao},
+            return {"protocolVersion": pedida if pedida in P.LEGACY else P.LEGACY[1],
+                    "capabilities": self._capabilities(quem),
+                    "serverInfo": self._info(),
                     "instructions": self.instrucoes(so_ver)}
         if metodo == "ping":
             return {}
@@ -150,12 +175,70 @@ class Servidor:
             return {"prompts": []}
         raise Erro(-32601, f"Método desconhecido: {metodo}.")
 
-    def http(self, corpo, quem):
-        """O corpo de um POST /mcp → (status, corpo da resposta ou None). Aceita um pedido ou uma lista (2025-03-26)."""
+    # ---- a era sem sessão
+    def modern(self, msg, quem, headers):
+        """Um pedido que diz a própria versão → (status, resposta). O que não confere com os cabeçalhos é recusado: um porteiro no meio do
+        caminho pode ter decidido por eles."""
+        mid = msg.get("id") if isinstance(msg, dict) else None
+        named = isinstance(mid, (str, int)) and not isinstance(mid, bool)
+
+        def no(status, code, text, data=None):
+            return status, {"jsonrpc": "2.0", **({"id": mid} if named else {}), "error": {"code": code, "message": text, **({"data": data} if data else {})}}
+        method = msg.get("method") if isinstance(msg, dict) else None
+        if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or not isinstance(method, str) or ("id" in msg and not named):
+            return no(400, -32600, "Pedido inválido: mande um pedido só, com um id que seja texto ou número inteiro.")
+        params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
+        meta = params.get("_meta") if isinstance(params.get("_meta"), dict) else {}
+        version, abilities = meta.get(P.VERSION), meta.get(P.CAPABILITIES)
+        if not isinstance(version, str):
+            return no(400, -32602, f"Falta {P.VERSION} no _meta do pedido.")
+        if _one(headers, P.VERSION_HEADER) != version and "id" in msg:
+            return no(400, P.HEADER_MISMATCH, f"O cabeçalho {P.VERSION_HEADER} não confere com a versão do pedido.")
+        if version not in P.MODERN:
+            return no(400, P.UNSUPPORTED_VERSION, "O CorrerIA não fala essa versão do MCP.", {"supported": [*P.MODERN, *P.LEGACY], "requested": version})
+        if "id" not in msg:
+            return 202, None
+        if not isinstance(abilities, dict):
+            return no(400, -32602, f"Falta {P.CAPABILITIES} no _meta do pedido.")
+        if _one(headers, P.METHOD_HEADER) != method:
+            return no(400, P.HEADER_MISMATCH, f"O cabeçalho {P.METHOD_HEADER} não confere com o pedido.")
+        if method in P.NAMED_BY:
+            target = params.get(P.NAMED_BY[method])
+            if not isinstance(target, str):
+                return no(400, -32602, f"Falta {P.NAMED_BY[method]} no pedido.")
+            if P.decode_header(_one(headers, P.NAME_HEADER)) != target:
+                return no(400, P.HEADER_MISMATCH, f"O cabeçalho {P.NAME_HEADER} não confere com o pedido.")
+        quem = {**quem, "shows": bool(self.telas) and self.telas.shows(abilities)}
+        if method == "subscriptions/listen":
+            return 200, self._no_subscriptions(mid)
+        if method == "server/discover":
+            r = {"supportedVersions": [*P.MODERN, *P.LEGACY], "capabilities": self._capabilities(quem), "instructions": self.instrucoes(quem.get("so_ver") is True)}
+        elif method in CACHED or method == "tools/call":
+            try:
+                r = self._metodo(method, params, quem)
+            except Erro as e:
+                return no(200, -32602 if e.codigo == -32002 else e.codigo, str(e))
+        else:  # também os que saíram desta versão: initialize, ping, logging/setLevel…
+            return no(404, -32601, f"Método desconhecido: {method}.")
+        fresh = {"ttlMs": FRESH_MS, "cacheScope": "private"} if method in CACHED else {}
+        return 200, {"jsonrpc": "2.0", "id": mid, "result": {"resultType": "complete", **r, **fresh, "_meta": {**(r.get("_meta") or {}), P.SERVER: self._info()}}}
+
+    def _no_subscriptions(self, mid):
+        """Quem quer ser avisado de mudanças: o CorrerIA não avisa de nenhuma, e diz isso no começo e no fim da mesma resposta (em SSE)."""
+        meta = {P.SUBSCRIPTION: mid}
+        return "".join(f"event: message\ndata: {json.dumps(m, ensure_ascii=False)}\n\n" for m in (
+            {"jsonrpc": "2.0", "method": "notifications/subscriptions/acknowledged", "params": {"_meta": meta, "notifications": {}}},
+            {"jsonrpc": "2.0", "id": mid, "result": {"resultType": "complete", "_meta": {**meta, P.SERVER: self._info()}}}))
+
+    def http(self, corpo, quem, headers=None):
+        """O corpo de um POST /mcp → (status, a resposta: um objeto, um texto em SSE ou None). Aceita um pedido ou, na era do initialize, uma lista."""
+        headers = headers or {}
         try:
             dados = json.loads(corpo or b"null")
         except ValueError:
             return 400, _erro(None, -32700, "JSON inválido.")
+        if _says_version(dados, headers):
+            return self.modern(dados, quem, headers)
         if isinstance(dados, list):
             if not dados:
                 return 400, _erro(None, -32600, "Lista vazia.")

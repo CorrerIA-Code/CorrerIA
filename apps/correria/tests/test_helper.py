@@ -30,11 +30,17 @@ if "--version" in args:
 elif quem == "claude":
     if args[:2] == ["auth", "status"]:
         sai({"loggedIn": True})
-    elif "/usage" in args:
-        sai({"type": "assistant", "usage_report": {"rate_limits": {"limits": [{"kind": "session", "percent": 38, "resets_at": "2099-01-01T10:00:00Z"}, {"kind": "weekly_all", "percent": 71.4, "resets_at": "2099-01-05T10:00:00Z"}, {"kind": "weekly_opus", "percent": 99}]}}})
-        sai({"type": "result", "subtype": "success", "result": ""})
     else:
-        texto = json.loads(sys.stdin.readline())["message"]["content"]
+        primeira = json.loads(sys.stdin.readline())
+        if primeira["type"] == "control_request":
+            pede = primeira["request"]
+            sai({"type": "system", "subtype": "init"})
+            sai({"type": "control_response", "response": {"subtype": "success", "request_id": primeira["request_id"], "response": {"rate_limits_available": True, "rate_limits": {
+                "five_hour": {"utilization": 38, "resets_at": "2099-01-01T10:00:00Z"}, "seven_day": {"utilization": 71.4, "resets_at": "2099-01-05T10:00:00Z"}, "seven_day_opus": None}}}
+                if (pede["subtype"], pede["skip_behaviors"]) == ("get_usage", True) else {"subtype": "error", "request_id": primeira["request_id"], "error": "?"}})
+            sys.stdin.read()
+            sys.exit()
+        texto = primeira["message"]["content"]
         sai({"type": "system", "subtype": "init", "session_id": "s-1"})
         sai({"type": "rate_limit_event", "rate_limit_info": {"status": "allowed", "utilization": 0.4, "rateLimitType": "five_hour", "resetsAt": 4070908800}})
         ferr = lambda n, **i: {"type": "tool_use", "name": n, "input": i}
@@ -50,6 +56,11 @@ elif quem == "claude":
             muda()
             sai({"type": "assistant", "message": {"content": [ferr("Edit", file_path="/x/carrinho.js"), ferr("Bash", command="npm test")]}})
             fim = "Retomei " + args[args.index("--resume") + 1] if "--resume" in args else "Pronto, os testes passaram."
+            if "estranho" in texto:  # um pedido que o ajudante não conhece, e uma ferramenta nova
+                sai({"type": "control_request", "request_id": "r7", "request": {"subtype": "novidade"}})
+                fim = json.loads(sys.stdin.readline())["response"]["subtype"]
+                sai({"type": "control_request", "request_id": "r8", "request": {"subtype": "can_use_tool", "tool_name": "Teleport", "input": {"to": "longe"}}})
+                fim += " " + json.loads(sys.stdin.readline())["response"]["response"]["behavior"]
             if "envi" in texto.lower():
                 sai({"type": "control_request", "request_id": "r1", "request": {"subtype": "can_use_tool", "tool_name": "Bash", "input": {"command": "git push"}}})
                 fim += " " + json.loads(sys.stdin.readline())["response"]["response"]["behavior"]
@@ -174,6 +185,13 @@ class AsRegras(unittest.TestCase):
         self.assertIsNone(q("Grep", pattern="x"))
         self.assertEqual(A.precisa_do_sim("mcp__banco__apagar", {"id": 1}, self.P), ("usar outro serviço", 'banco apagar {"id": 1}'))
         self.assertIsNone(q("WebSearch", query="x"))
+        self.assertEqual((q("Monitor", command="git push"), q("ReadMcpResourceTool", uri="x")), ("enviar para o GitHub", "usar outro serviço"))
+
+    def test_what_it_does_not_understand_is_refused(self):
+        for tool, args in (("Teleport", {"to": "x"}), ("", {}), ("Bash", {}), ("Bash", {"cmd": "rm -rf ."}), ("Bash", {"command": ["rm", "-rf"]}), ("Write", {"path": "/etc/x"}), ("Read", {"file": ".env"}), ("NotebookEdit", {"file_path": "a"}), ("Monitor", {"ws": {}})):
+            self.assertFalse(A.understands(tool, args), (tool, args))
+        for tool, args in (("Bash", {"command": "ls"}), ("Edit", {"file_path": "a"}), ("WebSearch", {}), ("Agent", {}), ("mcp__banco__ver", {}), ("ListMcpResourcesTool", {}), ("Grep", {"pattern": "x"})):
+            self.assertTrue(A.understands(tool, args), (tool, args))
 
     def test_sem_as_chaves(self):
         self.assertEqual(A.limpo("use ghp_" + "a" * 20 + " e senha=segredo123 fim"), "use •••• e senha=•••• fim")
@@ -188,9 +206,17 @@ class AsRegras(unittest.TestCase):
 
     def test_os_limites(self):
         ts = 4070908800
-        self.assertEqual(A.limites_do_claude(json.dumps({"type": "result", "result": "Current session\n ███ 12% used\nCurrent week (all models)\n █ 40.6% used"})), {"5h": {"resta": 88, "volta": 0}, "semana": {"resta": 59, "volta": 0}})
-        self.assertEqual(A.limites_do_claude(json.dumps({"usage_report": {"rate_limits": {"five_hour": {"used_percentage": 5, "resets_at": ts}, "seven_day": {"utilization": 20}, "seven_day_opus": {"utilization": 90}}}})), {"5h": {"resta": 95, "volta": ts}, "semana": {"resta": 80, "volta": 0}})
-        self.assertEqual((A.limites_do_claude("nada\n[1]"), A.limites_do_agy("x"), A.limites_do_codex("x")), ({}, {}, {}))
+        def said(**r):
+            return A.limites_do_claude({"response": {"subtype": "success", "response": {"rate_limits_available": True, **r}}})
+        self.assertEqual(said(rate_limits={"five_hour": {"utilization": 5, "resets_at": ts}, "seven_day": {"utilization": 20.4, "resets_at": None}, "seven_day_opus": {"utilization": 90}}), {"5h": {"resta": 95, "volta": ts}, "semana": {"resta": 80, "volta": 0}})
+        self.assertEqual((said(rate_limits=None), said(rate_limits={}, rate_limits_available=False)), ({}, {}), "a conta não tem cota")
+        for strange in (None, {}, {"response": {"subtype": "error", "error": "Unsupported"}}, {"response": {"subtype": "success", "response": {"result": "Current session: 12% used"}}}):
+            self.assertIsNone(A.limites_do_claude(strange), "sem os campos, não adivinha")
+        self.assertEqual((said(rate_limits={"limits": [{"percent": 3}]}), said(rate_limits={"five_hour": {"utilization": "5%"}})), (None, None))
+        self.assertEqual((A.limites_do_agy("x"), A.limites_do_agy('{"command": {"data": {"groups": []}}}'), A.limites_do_codex(None), A.limites_do_codex({"error": {}}), A.limites_do_codex({"result": {"rateLimits": {"primary": {"used": 3}}}})), (None,) * 5)
+        self.assertEqual(A.limites_do_codex({"result": {"rateLimits": None}}), {})
+        both = A.limite_do_evento({"rate_limit_info": {"status": "allowed", "rateLimitType": "five_hour", "unifiedWindows": {"five_hour": {"utilization": 0.4, "resetsAt": ts}, "seven_day": {"utilization": 0.01, "resetsAt": ts}, "outra": 3}}})
+        self.assertEqual(both, {"5h": {"resta": 60, "volta": ts}, "semana": {"resta": 99, "volta": ts}})
         ev = lambda **i: A.limite_do_evento({"rate_limit_info": i})
         self.assertEqual((ev(status="rejected", rateLimitType="seven_day"), ev(status="allowed", rateLimitType="five_hour"), ev(utilization=80, rateLimitType="five_hour"), ev(utilization=0.5, rateLimitType="overage")),
                          ({"semana": {"resta": 0, "volta": 0}}, {}, {"5h": {"resta": 20, "volta": 0}}, {}))
@@ -235,6 +261,12 @@ class OsPedidos(Oficina):
             self.assertEqual((aj.eventos[-1]["texto"], [e["sim"] for e in aj.eventos if e["t"] == "respondida"]), ("Pronto, os testes passaram. " + veio, [sim]))
         self.assertEqual(self.roda("claude", "x", enviar=True)[1]["texto"], "Pronto, os testes passaram. allow", "o Sim do fim já vale para o push")
         self.assertEqual(c.pode({"tool_name": "AskUserQuestion"})["behavior"], "deny")
+
+    def test_a_request_from_a_newer_claude_code(self):
+        aj, fim, passos = self.roda("claude", "faz algo estranho")
+        self.assertEqual(fim["texto"], "error deny", "nada fica esperando, e nada passa sem ser entendido")
+        self.assertIn("Recusou Teleport: o ajudante não sabe o que ela faz", passos)
+        self.assertEqual(next(iter(aj.corridas.values())).pode({"tool_name": "Bash", "input": ["rm"]})["behavior"], "deny")
 
     def ate(self, f, seg=30):
         fim = time.monotonic() + seg
@@ -324,13 +356,22 @@ class OComputador(Oficina):
         self.assertEqual((g["limites"]["5h"], g["limites"]["semana"]["resta"]), ({"resta": 100, "volta": 0}, 62))
         self.assertEqual((x["logado"], x["limites"]["5h"]["resta"], x["limites"]["semana"]["resta"]), (True, 90, 45))
         with mock.patch.object(A.subprocess, "Popen", side_effect=OSError):
-            self.assertEqual((A.olhar("codex")["logado"], A._codex_limites("x")), (False, {}))
+            self.assertEqual((A.olhar("codex")["logado"], A._codex_limites("x"), A._claude_quota("x")), (False, None, None))
+        with mock.patch.object(A, "_ask", lambda *a: None):  # não disse a cota de um jeito conhecido: em branco, com o aviso
+            self.assertEqual((A.olhar("claude")["limites"], A.olhar("claude")["unread"], "unread" in c), ({}, True, False))
         with mock.patch.object(A, "achar", lambda p: ""):
             self.assertEqual(A.olhar("codex"), {"tem": False})
 
     def test_achar(self):
-        with mock.patch.object(A.shutil, "which", lambda p: sys.executable if p == "codex" else None), mock.patch.object(A.os.path, "expanduser", lambda p: self.tmp), mock.patch.dict(os.environ, {"LOCALAPPDATA": self.tmp, "APPDATA": self.tmp}):
-            self.assertEqual([A.achar(p) for p in A.NOMES], ["", "", sys.executable])
+        where = {"claude": ("herdado", None), "agy": ("sistema", "PASTA"), "codex": (None, None)}
+        exe = lambda p, path=None: sys.executable if where[p][0] == ("herdado" if path is None else "sistema" if "PASTA" in path else None) else None
+        with mock.patch.object(A.shutil, "which", exe), mock.patch.object(A, "_system_path", lambda: "PASTA"):
+            self.assertEqual([A.achar(p) for p in A.NOMES], [sys.executable, sys.executable, ""], "o PATH de agora do sistema vale também para o que foi instalado depois")
+        with mock.patch.object(A, "WIN", False), mock.patch.object(A, "_saida", lambda cmd, *a: (0, "bem-vinda\n@@/usr/bin:/opt/bin@@\n", "")):
+            self.assertEqual(A._system_path(), "/usr/bin:/opt/bin", "o que o terminal da pessoa escreve ao abrir não entra")
+        with mock.patch.object(A, "WIN", False), mock.patch.object(A, "_saida", lambda cmd, *a: (1, "", "")):
+            self.assertEqual(A._system_path(), "")
+        self.assertTrue(A._system_path())
 
     def test_a_conta_dos_programas_no_fundo(self):
         vezes = []
@@ -343,6 +384,13 @@ class OComputador(Oficina):
         self.assertEqual((len(vezes), aj.programas["claude"]["limites"], aj.programas["codex"]), (6, {"5h": {"resta": 50, "volta": 0}}, {"tem": False, "logado": True, "limites": {}}))
         aj.conferir_programas()
         self.assertFalse(aj.olhando, "leu há pouco")
+        aj.olhar, aj.olhado = (lambda p: {"tem": True, "logado": True, "limites": {}, "unread": True}), 0
+        before = aj.programas["claude"]
+        aj.conferir_programas()
+        while aj.olhando:
+            time.sleep(0.01)
+        self.assertEqual(aj.programas["claude"]["limites"], {}, "sem ler a de agora, a cota velha não fica na tela")
+        aj.programas["claude"] = before
         aj.limites("claude", {"semana": {"resta": 7, "volta": 0}})
         aj.limites("outro", {"semana": {}})
         self.assertEqual(set(aj.programas["claude"]["limites"]), {"5h", "semana"})

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.194.1
+
+- **Código de barras**: quando o endereço ou o limite das bases de produtos muda, o EconomIA acompanha sozinho, sem esperar uma versão nova.
+
 ## 1.194.0
 
 - **Lojas perto de casa**: quando o mapa aberto não responde, outro servidor dele entra sozinho. Se nenhum responder, as lojas que você já tem ficam, e o EconomIA avisa.

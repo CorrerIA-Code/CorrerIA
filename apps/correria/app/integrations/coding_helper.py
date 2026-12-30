@@ -17,7 +17,9 @@ import urllib.error
 import urllib.request
 import contextlib
 
-VERSAO = "2"
+from integrations.coding_permissions import precisa_do_sim, understands  # o arquivo que a pessoa baixa traz esta parte escrita aqui (coding_queue.py)
+
+VERSAO = "3"
 ENDERECO = ""  # o CorrerIA escreve estes dois ao baixar; o código vale uma vez, por 15 minutos
 CODIGO = ""
 CASA = os.path.join(os.path.expanduser("~"), ".correria-ajudante")
@@ -33,62 +35,10 @@ AVISO = ("A pessoa está longe do computador e fala com você pelo CorrerIA. Res
          "sem enviar: o CorrerIA pergunta à pessoa se pode enviar ao GitHub.")
 # no Claude Code, tudo que muda algo passa pelo precisa_do_sim, mesmo o que as configurações da pessoa já liberam: a regra «ask» vence a
 # «allow». O modo acceptEdits não serve: nele o rm e o Remove-Item dentro do projeto saem sem perguntar
-PERGUNTE = json.dumps({"permissions": {"ask": ["Bash", "PowerShell", "Edit", "Write", "NotebookEdit", "mcp__*"]}})
+PERGUNTE = json.dumps({"permissions": {"ask": ["Bash", "PowerShell", "Monitor", "Edit", "Write", "NotebookEdit", "mcp__*"]}})
 ENVIE = "A pessoa disse Sim. Envie para o GitHub agora, do jeito deste projeto, e diga em uma linha o que deu."
 FORA_DO_AMBIENTE = re.compile(r"CLAUDECODE|CLAUDE_CODE_\w+|CLAUDE_AGENT_\w+|ANTHROPIC_(API_KEY|AUTH_TOKEN)|OPENAI_API_KEY|CODEX_API_KEY|GEMINI_API_KEY|GOOGLE_API_KEY")
 SEGREDO = re.compile(r"\b(sk-[\w-]{12,}|gh[pousr]_\w{16,}|github_pat_\w{16,}|AI[z]a[\w-]{20,}|xox[abp]-[\w-]{10,}|eyJ[\w-]{16,}\.[\w.-]{10,})|((?:password|senha|token|secret|api_?key)[\"']?\s*[=:]\s*[\"']?)[^\s\"']{6,}", re.I)
-
-# ---------- o que espera o Sim
-_CMD = r"(?:^|[\s;&|(\"'`/\\])"
-ENVIA = re.compile(_CMD + r"git(?:\.exe)?(?:\s+-[cC]\s+(?:\"[^\"]*\"|'[^']*'|\S+)|\s+--?[\w-]+(?:=\S+)?)*\s+push\b|" + _CMD + r"gh(?:\.exe)?\s+(?!auth\s+status|search\b|[\w-]+\s+(?:list|view|status|diff|checks|watch|download)\b|api\b(?!.*\s(?:-X|--method|-f|-F|--field|--raw-field|--input)\b))|"
-                   r"\b(?:nuvem|pronto|publica\w*|deploy\w*|release)\.(?:py|sh|ps1|m?js)\b", re.I)
-APAGA = re.compile(_CMD + r"(?:rm|rmdir|del|erase|rd|ri|unlink|shred|Remove-Item|Clear-Content)(?=\s)|\s-delete\b|\.(?:unlink|rmtree|remove|rmdir|rmSync|unlinkSync|rmdirSync|rm)\(|"
-                   r"\bgit\b[^|;&\n]*\b(?:reset\s+--hard|clean\b|branch\s+(?:-D|--delete)|filter-(?:branch|repo)|stash\s+(?:drop|clear)|checkout\s+(?:--|\.)|restore\b)", re.I)
-PUBLICA = re.compile(r"\b(?:npm|pnpm|yarn|bun|cargo|poetry|twine|gem|nuget|vsce|docker|podman)\b[^|;&\n]*\b(?:publish|push|upload|deploy)\b|"
-                     + _CMD + r"(?:vercel|netlify|firebase|wrangler|fly|flyctl|heroku|az|aws|gcloud|kubectl|terraform|helm|ssh|scp|sftp|rsync|ftp)\s|"
-                     r"\b(?:curl|wget|Invoke-WebRequest|iwr|Invoke-RestMethod|irm)\b[^|;&\n]*\s(?:-X|--request|-d|--data[\w-]*|--json|-F|--form|-T|--upload-file|--post-\w+|-Method|-Body|-InFile)\b", re.I)
-SISTEMA = re.compile(_CMD + r"(?:shutdown|taskkill|Stop-Process|Stop-Computer|Restart-Computer|schtasks|diskpart|format|sudo|runas|Set-ExecutionPolicy|Set-ItemProperty|New-Service|sc)\s|\breg\s+(?:add|delete)|"
-                     r"\s-enc\w*\s|\b(?:iex|Invoke-Expression)\b|base64\s+(?:-d|--decode)|\|\s*(?:sh|bash|zsh|pwsh|powershell|python3?|node)\b", re.I)
-SENSIVEL = re.compile(r"[\\/](?:\.ssh|\.aws|\.gnupg|\.git[\\/]hooks|\.claude[\\/]settings[^\\/]*|\.correria-ajudante|\.git-credentials|\.netrc)(?:[\\/]|$)|[\\/]\.credentials|[\\/]\.env(?:\.\w+)?$", re.I)
-
-
-# os mesmos arquivos no meio de um comando (o .env.exemplo pode), e o que vai para fora por ele
-SENSIVEL_CMD = re.compile(r"(?:^|[\s\"'`=(<>@:,\\/])(?:\.env(?!\.(?:ex|sample|template))(?:\.\w+)?(?![\w-])|\.(?:ssh|aws|gnupg|netrc|git-credentials|correria-ajudante|credentials)(?![\w-])|id_(?:rsa|dsa|ecdsa|ed25519)\b)", re.I)
-PARA_FORA = re.compile(_CMD + r"(?:curl|wget|Invoke-WebRequest|iwr|Invoke-RestMethod|irm)(?:\.exe)?\s([^|;&\n]*)", re.I)
-DAQUI = re.compile(r"[\"']?https?://(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:/[^\s$`]*)?")
-
-
-def para_fora(c):
-    """Este comando fala com um endereço que não é o deste computador?"""
-    return any("$" in m.group(1) or "`" in m.group(1) or any("." in x or "://" in x for x in m.group(1).split() if not x.startswith("-") and not DAQUI.fullmatch(x)) or not DAQUI.search(m.group(1))
-               for m in PARA_FORA.finditer(c))
-
-
-def dentro(caminho, pasta):
-    """Este arquivo fica na pasta do projeto?"""
-    c, p = (os.path.normcase(os.path.realpath(x)) for x in (os.path.join(pasta, caminho), pasta))
-    return c == p or c.startswith(p.rstrip(os.sep) + os.sep)
-
-
-def precisa_do_sim(ferramenta, args, pasta, enviar=False):
-    """O que perguntar antes desta ação do Claude Code: (o motivo, o que vai rodar); None quando pode fazer. enviar: a pessoa já disse
-    que este pedido pode ir para o GitHub."""
-    if ferramenta in ("Bash", "PowerShell"):
-        c = str(args.get("command") or "")
-        for rx, motivo in ((APAGA, "apagar"), (PUBLICA, "publicar"), (SISTEMA, "mexer no computador"), (ENVIA, "enviar para o GitHub"),
-                           (SENSIVEL_CMD, "ler um arquivo protegido")):
-            if rx.search(c) and not (enviar and rx is ENVIA):
-                return motivo, c
-        return ("usar a internet", c) if para_fora(c) else None
-    alvo = str(args.get("file_path") or args.get("notebook_path") or args.get("path") or "")
-    if ferramenta in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
-        return ("mudar um arquivo fora do projeto", alvo) if not dentro(alvo, pasta) or SENSIVEL.search(os.path.join(pasta, alvo)) else None
-    if ferramenta in ("Read", "Grep", "Glob", "LS"):
-        return ("ler um arquivo protegido", alvo) if alvo and SENSIVEL.search(os.path.join(pasta, alvo)) else None
-    if ferramenta.startswith("mcp__"):
-        return "usar outro serviço", " ".join(ferramenta.split("__")[1:]) + " " + json.dumps(args, ensure_ascii=False)
-    return None
-
 
 def limpo(t, n=MAX_TEXTO):
     """O texto sem o que parece chave ou senha, e sem passar do tamanho."""
@@ -187,12 +137,23 @@ def ramo_de_envio(r):
 
 
 # ---------- os programas
+def _system_path():
+    """As pastas de programas que o sistema conhece agora: quem foi instalado com o ajudante já aberto não está no PATH que ele herdou."""
+    if WIN:
+        import winreg
+        found = []
+        for root, key in ((winreg.HKEY_CURRENT_USER, "Environment"), (winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment")):
+            with contextlib.suppress(OSError), winreg.OpenKey(root, key) as k:
+                found.append(os.path.expandvars(winreg.QueryValueEx(k, "Path")[0]))
+        return os.pathsep.join(found)
+    m = re.search(r"@@(.+)@@", _saida([os.environ.get("SHELL") or "/bin/sh", "-ilc", 'printf "\\n@@%s@@\\n" "$PATH"'], 10)[1])
+    return m.group(1) if m else ""
+
+
 def achar(p):
-    """O caminho do programa neste computador, ou ""."""
-    casa, local = os.path.expanduser("~"), os.environ.get("LOCALAPPDATA") or ""
-    fixos = {"claude": [os.path.join(casa, ".local", "bin", "claude.exe" if WIN else "claude")], "agy": [os.path.join(local, "agy", "bin", "agy.exe"), os.path.join(casa, ".local", "bin", "agy")],
-             "codex": [os.path.join(os.environ.get("APPDATA") or "", "npm", "codex.cmd"), os.path.join(casa, ".local", "bin", "codex")]}[p]
-    return next((c for c in [shutil.which(p) or "", *fixos] if c and os.path.isfile(c)), "")
+    """O caminho do programa neste computador, ou "". A ~/.local/bin é a pasta dos programas da própria pessoa, que nem todo sistema põe no PATH."""
+    c = shutil.which(p) or shutil.which(p, path=os.pathsep.join(x for x in (_system_path(), os.path.join(os.path.expanduser("~"), ".local", "bin")) if x)) or ""
+    return c if os.path.isfile(c) else ""
 
 
 def ambiente(trava=False):
@@ -256,35 +217,35 @@ def _limite(usado, volta):
     return {"resta": max(0, min(100, round(100 - usado))), "volta": volta}
 
 
-def limites_do_claude(texto):
-    """O que o /usage do Claude Code respondeu (stream-json): o usage_report dele ou, sem ele, as linhas de texto."""
-    out = {}
+def limites_do_claude(m):
+    """A cota do plano na resposta do Claude Code ao get_usage. Vazia: a conta não tem cota. None: ele não respondeu, ou de um jeito que o ajudante não conhece."""
+    said = (m or {}).get("response") or {}
+    said = said.get("response") if said.get("subtype") == "success" else None
+    if not isinstance(said, dict) or "rate_limits" not in said:
+        return None
+    windows = said["rate_limits"]
+    if said.get("rate_limits_available") is False or windows is None:
+        return {}
+    return _windows(windows, "resets_at") or None
 
-    def ver(v):
-        if isinstance(v, dict):
-            usado = next((v[k] for k in ("percent", "used_percentage", "utilization") if isinstance(v.get(k), (int, float)) and not isinstance(v.get(k), bool)), None)
-            if usado is not None:
-                volta = _hora(v.get("resets_at") or v.get("resetsAt"))
-                j = _janela(next((v[k] for k in ("kind", "type", "id", "name", "label", "title", "window") if isinstance(v.get(k), str)), v.get("_")), volta)
-                if j:
-                    out.setdefault(j, _limite(usado, volta))
-            for k, x in v.items():
-                ver(dict(x, _=k) if isinstance(x, dict) else x)
-        elif isinstance(v, list):
-            for x in v:
-                ver(x)
-    for linha in texto.splitlines():
-        m = _json(linha)
-        ver(m.get("usage_report") or {})
-        for t in ([m["result"]] if isinstance(m.get("result"), str) else []) if not out else []:
-            for nome, usado in re.findall(r"(Current session|Current week \(all models\))\D*?(\d+(?:\.\d+)?)\s*%\s*used", t, re.S):
-                out[_janela(nome, 0)] = _limite(float(usado), 0)
+
+def _windows(v, when):
+    """As duas janelas do Claude Code, pelo nome do campo de cada uma."""
+    out = {}
+    for j, k in (("5h", "five_hour"), ("semana", "seven_day")):
+        x = v.get(k) if isinstance(v, dict) else None
+        used = x.get("utilization") if isinstance(x, dict) else None
+        if isinstance(used, (int, float)) and not isinstance(used, bool):
+            out[j] = _limite(used, _hora(x.get(when)))
     return out
 
 
 def limite_do_evento(m):
-    """O rate_limit_event que vem no meio de uma conversa do Claude Code."""
+    """O rate_limit_event que vem no meio de uma conversa do Claude Code. Nele, o usado vai de 0 a 1."""
     i = m.get("rate_limit_info") or {}
+    both = i.get("unifiedWindows")
+    if isinstance(both, dict):
+        return _windows({k: dict(x, utilization=x["utilization"] * 100) for k, x in both.items() if isinstance(x, dict) and isinstance(x.get("utilization"), (int, float))}, "resetsAt")
     u, volta = i.get("utilization"), _hora(i.get("resetsAt"))
     if not isinstance(u, (int, float)) or isinstance(u, bool):
         u = 100 if i.get("status") == "rejected" else None
@@ -295,72 +256,90 @@ def limite_do_evento(m):
 
 
 def limites_do_agy(texto):
-    grupos = ((_json(texto).get("command") or {}).get("data") or {}).get("groups") or []
+    groups = ((_json(texto).get("command") or {}).get("data") or {}).get("groups")
     out = {}
-    for b in (grupos[0].get("buckets") or []) if grupos else []:
+    for b in (groups[0].get("buckets") or []) if isinstance(groups, list) and groups else []:
         j, f = _janela(b.get("window"), 0), b.get("remaining_fraction")
         if j and isinstance(f, (int, float)):
             out[j] = _limite(100 - f * 100, _hora(b.get("reset_time")))
-    return out
+    return out or None
 
 
-def limites_do_codex(texto):
-    out = {}
-    for linha in texto.splitlines():
-        r = (_json(linha).get("result") or {}).get("rateLimits") or {}
-        for k in ("primary", "secondary"):
-            x = r.get(k) or {}
-            if isinstance(x.get("usedPercent"), (int, float)):
-                out["5h" if (x.get("windowDurationMins") or 0) <= 600 else "semana"] = _limite(x["usedPercent"], _hora(x.get("resetsAt")))
-    return out
-
-
-def _codex_limites(exe):
-    """O codex app-server responde por linhas; ele não fecha sozinho."""
-    try:
-        p = subprocess.Popen([exe, "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=ambiente(), cwd=CASA_OU_TMP(), **SEM_JANELA)
-    except OSError:
+def limites_do_codex(m):
+    result = (m or {}).get("result")
+    if not isinstance(result, dict) or "rateLimits" not in result:
+        return None
+    if result["rateLimits"] is None:  # a conta não tem cota
         return {}
-    fim = threading.Timer(30, lambda: matar(p))
+    out = {}
+    for k in ("primary", "secondary"):
+        x = result["rateLimits"].get(k) or {}
+        if isinstance(x.get("usedPercent"), (int, float)):
+            out["5h" if (x.get("windowDurationMins") or 0) <= 600 else "semana"] = _limite(x["usedPercent"], _hora(x.get("resetsAt")))
+    return out or None
+
+
+def _ask(cmd, messages, is_answer, seconds=45):
+    """Abre o programa, manda as mensagens, uma por linha, e devolve a que responde; None sem resposta. Ele não fecha sozinho."""
+    try:
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=ambiente(), cwd=CASA_OU_TMP(), **SEM_JANELA)
+    except OSError:
+        return None
+    fim = threading.Timer(seconds, lambda: matar(p))
     fim.start()
     try:
-        for m in ({"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "correria", "title": "CorrerIA", "version": VERSAO}}}, {"method": "initialized"}, {"id": 2, "method": "account/rateLimits/read"}):
+        for m in messages:
             p.stdin.write((json.dumps(m) + "\n").encode())
         p.stdin.flush()
         for linha in p.stdout:
-            if _json(linha.decode("utf-8", "replace")).get("id") == 2:
-                return limites_do_codex(linha.decode("utf-8", "replace"))
+            m = _json(linha.decode("utf-8", "replace"))
+            if is_answer(m):
+                return m
     except OSError:
-        pass  # o programa não está instalado aqui
+        pass  # o programa fechou no meio
     finally:
         fim.cancel()
         matar(p)
-        p.stdin.close()
+        with contextlib.suppress(OSError):
+            p.stdin.close()
         p.stdout.close()
         p.wait(10)
-    return {}
+    return None
+
+
+def _claude_quota(exe):
+    """O get_usage é a pergunta que devolve a cota em campos, sem gastar o plano. O skip_behaviors deixa de fora a leitura das conversas do computador, que passa de um minuto."""
+    return limites_do_claude(_ask([exe, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--strict-mcp-config"],
+                                  [{"type": "control_request", "request_id": "cota", "request": {"subtype": "get_usage", "skip_behaviors": True}}],
+                                  lambda m: m.get("type") == "control_response" and (m.get("response") or {}).get("request_id") == "cota"))
+
+
+def _codex_limites(exe):
+    return limites_do_codex(_ask([exe, "app-server"], [{"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "correria", "title": "CorrerIA", "version": VERSAO}}}, {"method": "initialized"},
+                                                       {"id": 2, "method": "account/rateLimits/read"}], lambda m: m.get("id") == 2))
 
 
 def olhar(p):
-    """O programa neste computador: {tem, versao, logado, limites}. Nada disso gasta o plano."""
+    """O programa neste computador: {tem, versao, logado, limites} e unread, quando ele não disse a cota de um jeito conhecido. Nada disso gasta o plano."""
     exe = achar(p)
     if not exe:
         return {"tem": False}
     v = re.search(r"\d+\.\d+[\w.]*", _saida([exe, "--version"])[1])
-    out = {"tem": True, "versao": v.group() if v else "", "logado": True, "limites": {}}
+    out, quota = {"tem": True, "versao": v.group() if v else "", "logado": True, "limites": {}}, {}
     if p == "claude":
         out["logado"] = _json(_saida([exe, "auth", "status"])[1]).get("loggedIn") is not False
         if out["logado"]:
-            out["limites"] = limites_do_claude(_saida([exe, "-p", "/usage", "--output-format", "stream-json", "--verbose"])[1])
+            quota = _claude_quota(exe)
     elif p == "agy":
         c, o, e = _saida([exe, "-p", "/usage", "--output-format", "json"])
         out["logado"] = not re.search(r"authentication required|not (?:logged|signed) in", o + e, re.I)
-        out["limites"] = limites_do_agy(o)
+        if out["logado"]:
+            quota = limites_do_agy(o)
     else:
         out["logado"] = _saida([exe, "login", "status"])[0] == 0
         if out["logado"]:
-            out["limites"] = _codex_limites(exe)
-    return out
+            quota = _codex_limites(exe)
+    return dict(out, unread=True) if quota is None else dict(out, limites=quota)
 
 
 def matar(p):
@@ -512,7 +491,9 @@ class Corrida(threading.Thread):
             if m.get("session_id"):
                 self.aj.guardar_sessao(self.p, m["session_id"])
             if t == "control_request" and (m.get("request") or {}).get("subtype") == "can_use_tool":
-                threading.Thread(target=lambda m=m: dizer({"type": "control_response", "response": {"subtype": "success", "request_id": m["request_id"], "response": self.pode(m["request"])}}), daemon=True).start()
+                threading.Thread(target=lambda m=m: dizer({"type": "control_response", "response": {"subtype": "success", "request_id": m.get("request_id"), "response": self.pode(m["request"])}}), daemon=True).start()
+            elif t == "control_request":  # sem resposta, ele esperaria para sempre
+                dizer({"type": "control_response", "response": {"subtype": "error", "request_id": m.get("request_id"), "error": "O ajudante do CorrerIA não sabe responder a isso."}})
             elif t == "rate_limit_event":
                 self.aj.limites("claude", limite_do_evento(m))
             elif t == "assistant" and not m.get("parent_tool_use_id"):
@@ -529,10 +510,13 @@ class Corrida(threading.Thread):
         return (texto if not erro else ""), (erro if erro is not None else "" if self.parou else self._erro(""))
 
     def pode(self, r):
-        """A resposta a um pedido de permissão do Claude Code."""
-        n, a = str(r.get("tool_name") or ""), r.get("input") or {}
+        """A resposta a um pedido de permissão do Claude Code. O que o ajudante não entende é recusado."""
+        n, a = str(r.get("tool_name") or ""), r.get("input") if isinstance(r.get("input"), dict) else {}
         if n == "AskUserQuestion":
             return {"behavior": "deny", "message": "Ninguém está no computador. Siga pelo que for mais simples ou termine dizendo o que falta decidir."}
+        if not understands(n, a):
+            self.passo(f"Recusou {n or 'uma ação'}: o ajudante não sabe o que ela faz")
+            return {"behavior": "deny", "message": "O ajudante do CorrerIA não conhece esta ação e não tem como conferir o que ela faz. Siga sem ela ou termine dizendo o que falta."}
         q = precisa_do_sim(n, a, self.pasta, bool(self.p.get("enviar")))
         if not q or self.perguntar(*q):
             return {"behavior": "allow", "updatedInput": a}
@@ -675,7 +659,7 @@ class Ajudante:
                     x = self.olhar(p)
                     with self.trava:
                         antes = self.programas.get(p) or {}
-                        self.programas[p] = dict(x, limites=x.get("limites") or antes.get("limites") or {}) if x.get("tem") else x
+                        self.programas[p] = dict(x, limites=x.get("limites") or (not x.get("unread") and antes.get("limites")) or {}) if x.get("tem") else x
             finally:
                 self.olhado, self.olhando = time.time(), False
         self.olhando = True

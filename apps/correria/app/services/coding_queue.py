@@ -59,8 +59,11 @@ class Programar:
             codigo, agora = secrets.token_urlsafe(18), self.relogio()
             self.codigos = {c: q for c, q in self.codigos.items() if q > agora}
             self.codigos[codigo] = agora + VALE_CODIGO
-        with open(os.path.abspath(coding_helper.__file__), encoding="utf-8") as f:
-            t = f.read()
+        def read(name):
+            with open(os.path.join(os.path.dirname(os.path.abspath(coding_helper.__file__)), name + ".py"), encoding="utf-8") as f:
+                return f.read()
+        # um arquivo só: a parte que mora em outro entra no lugar da linha que a importa
+        t = re.sub(r"(?m)^from integrations\.(coding_\w+) import .*\n", lambda m: read(m[1]), read("coding_helper"))
         return t.replace('\nENDERECO = ""', f'\nENDERECO = "{endereco}"', 1).replace('\nCODIGO = ""', f'\nCODIGO = "{codigo}"', 1)
 
     def entrar(self, corpo):
@@ -164,7 +167,7 @@ class Programar:
             l = (x.get("limites") or {}).get(j)
             if isinstance(l, dict) and isinstance(l.get("resta"), (int, float)):
                 lim[j] = {"resta": max(0, min(100, int(l["resta"]))), "volta": int(l.get("volta") or 0)}
-        return {"tem": x.get("tem") is True, "versao": str(x.get("versao") or "")[:30], "logado": x.get("logado") is not False, "limites": lim}
+        return {"tem": x.get("tem") is True, "versao": str(x.get("versao") or "")[:30], "logado": x.get("logado") is not False, "limites": lim, "unread": x.get("unread") is True}
 
     def _evento(self, p, e):
         t, texto = e.get("t"), str(e.get("texto") or "")
@@ -378,7 +381,7 @@ class Programar:
             out.append(f"Computador {m['nome']}: {'ligado' if m['ligado'] else 'desligado'}.")
             for p, x in m["programas"].items():
                 lim = ", ".join(f"{'5 horas' if j == '5h' else 'semana'}: resta {l['resta']}%" for j, l in x["limites"].items())
-                out.append(f"- {NOMES[p]}: " + ("não instalado" if not x["tem"] else "sem conta" if not x["logado"] else lim or "limite desconhecido"))
+                out.append(f"- {NOMES[p]}: " + ("não instalado" if not x["tem"] else "sem conta" if not x["logado"] else lim or ("não consegui ler o limite" if x.get("unread") else "limite desconhecido")))
         out.append("Projetos liberados: " + (", ".join(x["nome"] for _, x in self._projetos()) or "nenhum com o computador ligado") + ".")
         for p in t["pedidos"][:8]:
             est = {"fila": "na fila", "fazendo": "fazendo", "pede": "esperando o Sim", "pronto": "pronto", "erro": "não deu", "parado": "parado"}[p["estado"]]
