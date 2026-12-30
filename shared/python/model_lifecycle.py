@@ -5,6 +5,8 @@ responde que ele não existe mais, entra o primeiro substituto que serve no mesm
 import datetime
 import re
 
+from shared.live_tables import is_day
+
 TABLE, TITLE = "ai-models", "Fim dos modelos de IA"
 USES = {"gemini": ("fala", "sentido"), "chatgpt": ("fala",)}
 # o que serve em cada uso: a fala e o sentido não aceitam qualquer substituto, e o que é ao vivo tem outro jeito de pedir
@@ -21,13 +23,6 @@ def _is_id(value):
     return isinstance(value, str) and MODEL_ID.fullmatch(value) is not None
 
 
-def _is_day(value):
-    try:
-        return isinstance(value, str) and datetime.date.fromisoformat(value).isoformat() == value
-    except ValueError:
-        return False
-
-
 def check_table(data):
     """Confere a tabela inteira; levanta ValueError no primeiro erro."""
     parts = [data.get(k) for k in ("empresas", "usos", "medidas", "saem")] if isinstance(data, dict) else [None]
@@ -36,7 +31,7 @@ def check_table(data):
     companies, uses, measures, leaving = parts
     for company in ("claude", "gemini", "chatgpt"):
         row = companies.get(company)
-        if not isinstance(row, dict) or not _is_day(row.get("lido")) or not isinstance(row.get("fonte"), str) or not row["fonte"].startswith("https://"):
+        if not isinstance(row, dict) or not is_day(row.get("lido")) or not isinstance(row.get("fonte"), str) or not row["fonte"].startswith("https://"):
             raise ValueError(f"os modelos de IA: a página de {company}")
     for company, names in USES.items():
         for use in names:
@@ -48,7 +43,7 @@ def check_table(data):
         if not _is_id(model) or not all(type(n) in (int, float) and 0 < n < 1 for n in numbers) or not numbers[1] < numbers[0]:
             raise ValueError(f"os modelos de IA: as medidas de {model}")
     for model, row in leaving.items():
-        if not _is_id(model) or not isinstance(row, dict) or not _is_day(row.get("dia")) or not isinstance(row.get("trocas"), list) or len(row["trocas"]) > 10 or not all(map(_is_id, row["trocas"])):
+        if not _is_id(model) or not isinstance(row, dict) or not is_day(row.get("dia")) or not isinstance(row.get("trocas"), list) or len(row["trocas"]) > 10 or not all(map(_is_id, row["trocas"])):
             raise ValueError(f"os modelos de IA: {model}")
 
 

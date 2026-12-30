@@ -10,6 +10,8 @@ from datetime import datetime, timedelta, time as hora_do_dia
 from integrations import air_quality
 from integrations import ha_alerts
 from integrations import backup_ha
+from shared.dates import moment_or_none
+from shared.text import fold_keep_spaces
 
 ID = "casa"
 APP = {"app": ID, "nome": "Casa", "assunto": "o Home Assistant: luzes, tomadas, cortinas, ar, cenas e o que mais estiver exposto ao Assist",
@@ -39,7 +41,7 @@ def needs_yes(request):
     """O pedido abre a casa (uma porta, o portão, a garagem, a fechadura) ou mexe no alarme: espera o sim."""
     # Uma letra invisível no meio de «abre» ou a mesma letra noutro desenho (ａ, ⓐ) não esconde o pedido, e o que vem em letra de outro alfabeto (o
     # «а» russo, igual ao nosso) também espera
-    t = fold(cash_price(unicodedata.normalize("NFKC", str(request or ""))))
+    t = fold_keep_spaces(cash_price(unicodedata.normalize("NFKC", str(request or ""))))
     if ALWAYS.search(t) or any(c.isalpha() and "LATIN" not in unicodedata.name(c, "") for c in t):
         return True
     if OPEN.search(t):
@@ -142,11 +144,6 @@ class HomeError(Exception):
 
 
 NO_ANSWER = "O Home Assistant não respondeu. Espere um pouco e tente de novo."  # A mesma nos 8 apps; o técnico, no registro
-
-
-def fold(s):
-    s = unicodedata.normalize("NFD", str(s or "")).lower()
-    return "".join(c for c in s if unicodedata.category(c) != "Mn")
 
 
 def cash_price(s):
@@ -354,9 +351,9 @@ class Home:
         all_items = self._states(all_items=True)
         ok = self._filter()
         name = lambda s: str((s.get("attributes") or {}).get("friendly_name") or s.get("entity_id"))  # noqa: E731
-        ups = sorted((s for s in all_items if str(s.get("entity_id", "")).startswith("update.") and s.get("state") == "on"), key=lambda s: fold(name(s)))
+        ups = sorted((s for s in all_items if str(s.get("entity_id", "")).startswith("update.") and s.get("state") == "on"), key=lambda s: fold_keep_spaces(name(s)))
         autos = sorted((name(s) for s in all_items if str(s.get("entity_id", "")).startswith("automation.") and s.get("state") == "off"
-                        and (ok is None or s.get("entity_id") in ok)), key=fold)
+                        and (ok is None or s.get("entity_id") in ok)), key=fold_keep_spaces)
         u = self.urgent() if self.urgent else None
         rows = [f"Atualize o Home Assistant hoje. {ha_alerts.sentence(u)}"] if u else []
         stale = self.urgent_stale()
@@ -399,12 +396,12 @@ class Home:
         map_data = self.areas() if map_data is False else map_data
         if not map_data:
             return None
-        target = fold(room).strip()
-        names = {fold(a).strip() for a in map_data.values()}
+        target = fold_keep_spaces(room).strip()
+        names = {fold_keep_spaces(a).strip() for a in map_data.values()}
         which_ones = {target} if target in names else {n for n in names if n.startswith(target) or target.startswith(n)}
         if not which_ones:
             return None
-        return {e: a for e, a in map_data.items() if fold(a).strip() in which_ones}
+        return {e: a for e, a in map_data.items() if fold_keep_spaces(a).strip() in which_ones}
 
     def state(self, search, enabled=False, room="", kind=""):
         all_items = self._states()
@@ -415,7 +412,7 @@ class Home:
         # sem a área no Home Assistant, o cômodo vai na busca (pelo nome de cada coisa: «Luz da sala»)
         if room and area is None:
             search = f"{search} {room}".strip()
-        words = [p for p in re.findall(r"[a-z0-9]+", fold(search)) if len(p) > 1 and p not in ("da", "do", "de", "das", "dos", "na", "no", "a", "o", "e")]
+        words = [p for p in re.findall(r"[a-z0-9]+", fold_keep_spaces(search)) if len(p) > 1 and p not in ("da", "do", "de", "das", "dos", "na", "no", "a", "o", "e")]
         findings = []
         for s in all_items if isinstance(all_items, list) else []:
             eid = str((s or {}).get("entity_id", ""))
@@ -425,7 +422,7 @@ class Home:
             if area is not None and eid not in area:
                 continue
             name = (s.get("attributes") or {}).get("friendly_name") or eid
-            toks = re.findall(r"[a-z0-9]+", fold(f"{name} {eid.replace('_', ' ')} {WORDS.get(dom, '')}"))
+            toks = re.findall(r"[a-z0-9]+", fold_keep_spaces(f"{name} {eid.replace('_', ' ')} {WORDS.get(dom, '')}"))
             if words:
                 # cada palavra no começo de uma palavra do nome (luzes: luz; persiana não é "ana")
                 if not all(any(t.startswith(x) for t in toks for x in (p, p[:-1] if p.endswith("s") else "", p[:-2] if p.endswith("es") else "") if x) for p in words):
@@ -449,7 +446,7 @@ class Home:
 
     # ---------- O histórico de um dia (GET /api/history/period)
     def _day(self, day, now):
-        d = fold(day)
+        d = fold_keep_spaces(day)
         today = now.date()
         if d in ("", "hoje"):
             return today
@@ -475,7 +472,7 @@ class Home:
         for row in v if isinstance(v, list) else []:
             eid = next((str(x.get("entity_id")) for x in row if isinstance(x, dict) and x.get("entity_id")), "") if isinstance(row, list) else ""
             if eid:
-                out[eid] = [(when(x.get("last_changed") or x.get("last_updated")), str(x.get("state", ""))) for x in row if isinstance(x, dict)]
+                out[eid] = [(moment_or_none(x.get("last_changed") or x.get("last_updated")), str(x.get("state", ""))) for x in row if isinstance(x, dict)]
                 out[eid] = [(t, st) for t, st in out[eid] if t is not None]
         return out
 
@@ -534,7 +531,7 @@ class Home:
             return (f"Consumo de energia de {day_name}, do maior para o menor:\n" + "\n".join(t for _, t in rows[:12])
                     + (f"\nEm reais pelo preço do kWh das Configurações (R$ {_br(price, 4).rstrip('0').rstrip(',')}): uma estimativa, sem a taxa de iluminação "
                        "e outras cobranças da conta; um medidor que soma os outros conta duas vezes." if price else ""))
-        words = [p for p in re.findall(r"[a-z0-9]+", fold(search)) if len(p) > 1 and p not in ("da", "do", "de", "das", "dos", "na", "no", "a", "o", "e")]
+        words = [p for p in re.findall(r"[a-z0-9]+", fold_keep_spaces(search)) if len(p) > 1 and p not in ("da", "do", "de", "das", "dos", "na", "no", "a", "o", "e")]
         if not words:
             raise HomeError("Diga a busca (palavras do nome da coisa) ou tipo energia.")
         findings = []
@@ -544,7 +541,7 @@ class Home:
             if dom not in DOMAINS:
                 continue
             name = (s.get("attributes") or {}).get("friendly_name") or eid
-            toks = re.findall(r"[a-z0-9]+", fold(f"{name} {eid.replace('_', ' ')} {WORDS.get(dom, '')}"))
+            toks = re.findall(r"[a-z0-9]+", fold_keep_spaces(f"{name} {eid.replace('_', ' ')} {WORDS.get(dom, '')}"))
             if all(any(t.startswith(x) for t in toks for x in (p, p[:-1] if p.endswith("s") else "") if x) for p in words):
                 findings.append(s)
         if not findings:
@@ -554,13 +551,6 @@ class Home:
                     + ("…" if len(findings) > 12 else "."))
         h = self._date_range(ini, end, [s["entity_id"] for s in findings])
         return "\n".join(day_row(s, h.get(s["entity_id"]) or [], ini, end, day_name, self._price()) for s in findings)
-
-
-def when(t):
-    try:
-        return datetime.fromisoformat(str(t).replace("Z", "+00:00"))
-    except ValueError:
-        return None
 
 
 def in_brl(n, unit, price):
@@ -677,7 +667,7 @@ def by_kind(kind, all_items, map_data, area, room, note=""):
             return eid in area
         if room:
             name = (s.get("attributes") or {}).get("friendly_name") or eid
-            return all(p in fold(f"{name} {eid.replace('_', ' ')}") for p in re.findall(r"[a-z0-9]{2,}", fold(room)))
+            return all(p in fold_keep_spaces(f"{name} {eid.replace('_', ' ')}") for p in re.findall(r"[a-z0-9]{2,}", fold_keep_spaces(room)))
         return True
     states = [s for s in all_items if isinstance(s, dict) and s.get("entity_id") and is_valid(s)]
     where = f" em «{room}»" if room else ""
@@ -716,7 +706,7 @@ def by_kind(kind, all_items, map_data, area, room, note=""):
             else:
                 loose.append(f"- {name(s)}: {txt if dom(s) != 'climate' else state_txt(s)} ({s['entity_id']})")
         order = {"temperature": 0, "humidity": 1, "climate": 2}
-        for air in sorted(groups, key=fold):
+        for air in sorted(groups, key=fold_keep_spaces):
             parts = [t for _c, t in sorted(groups[air], key=lambda x: order.get(x[0], 3))]
             rows.append(f"- {air}: {' · '.join(dict.fromkeys(parts))}")
         rows += loose

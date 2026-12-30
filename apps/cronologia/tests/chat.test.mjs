@@ -1,7 +1,8 @@
 // Conversa (the chat beside the microphone): what the screen sends, the instructions and the actions.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cleanChat, chatInstructions, parseChatActions, replyOf, CHAT_STRUCTURE, MAX_ACTIONS, FAMILY } from "../rootfs/app/ai/chat.js";
+import { cleanChat, chatInstructions, parseChatActions, CHAT_STRUCTURE, MAX_ACTIONS, FAMILY } from "../rootfs/app/ai/chat.js";
+import { replyOf } from "../rootfs/app/shared/chat-text.js";
 
 const NOW = new Date(2026, 10, 3, 8, 30);
 const ctx = () =>

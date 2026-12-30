@@ -1,19 +1,13 @@
 // Reparte tarefas entre as pessoas, por quantidade, pelos pontos ou pelo tempo, sem dar a ninguém o que essa pessoa não faz. A tela mostra antes de
 // valer, e a ferramenta do CorrerIA faz a mesma conta. Não usa nada do Node.
+import { foldTrim } from "../shared/text.js";
 
 export const BY = ["quantidade", "pontos", "tempo"];
 export const NO_TIME = 15; // minutos que conta uma tarefa sem o tempo dito
 
-export const sameName = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-
 /** Quanto pesa uma tarefa {pontos, m}. */
 export const weightOf = (t, by) => (by === "pontos" ? t.pontos || 1 : by === "tempo" ? t.m || NO_TIME : 1);
-const does = (t, name) => !(t.nao || []).some((n) => sameName(n) === sameName(name));
+const does = (t, name) => !(t.nao || []).some((n) => foldTrim(n) === foldTrim(name));
 
 /** Quem tem menos, entre as pessoas que fazem a tarefa: o nome, ou "" (ninguém faz). carga: Map nome → {peso, n}. */
 function leastFull(t, peopleList, workload) {

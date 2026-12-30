@@ -120,9 +120,9 @@ async def body(r, p):
     # -- os erros do microfone, o cartão do Falar, o separar o que foi falado
     r.eq(await js("""const res = [];
         for (const e of [{ name: 'SecurityError' }, { name: 'NotFoundError' }, { name: 'OverconstrainedError' }, { name: 'NotReadableError' }, { message: 'm' }, null, { name: 'Outro' }])
-          res.push(T.microphoneError(e).slice(0, 30));
+          res.push(T.micError(e).slice(0, 30));
         Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true });
-        try { await new T.VoiceRecorder(() => {}).start(); } catch (e) { res.push(e.name); } delete navigator.mediaDevices;
+        try { await new T.Recorder(() => {}).start(); } catch (e) { res.push(e.name); } delete navigator.mediaDevices;
         F('GET', '^api/voice/status', { __erro: 'Fora' }); await T.loadVoice(true); res.push(T.S.voice.ready);
         const sl = document.createElement('div');
         T.S.voice = { ready: true, engine: 'stt.exemplo', missing: true, engines: [{ id: 'stt.exemplo', name: 'Exemplo' }], selected: '' };

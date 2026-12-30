@@ -7,6 +7,7 @@ import { parseFormat, FORMAT_INK, FORMAT_INK_DARK } from "../helpers/format.js";
 import { Pdf, wrap, textWidth, glyphChar } from "../shared/pdf.js";
 import { parseLinks, linksToText, domainOf, photosOf, noPhotos } from "../helpers/links.js";
 import { memoriaChartStats, memoryCards, memoryNumbers, dayLevel, reportCards, ALL_HIDDEN } from "../services/chart-data.js";
+import { drawFooter } from "../shared/pdf-footer.js";
 
 // The colors of the app (frontend/src/helpers/util.js PALETTE)
 export const PALETTE = {
@@ -577,20 +578,6 @@ ${content}
 
 // ------------------------------------------------------------------ the PDF
 
-/** A square of side s with round corners (r), turned by deg around its center (cx, cy): points for Pdf.path. */
-function tiltedSquare(cx, cy, s, r, deg) {
-  const a = (deg * Math.PI) / 180;
-  const h = s / 2 - r;
-  const pts = [];
-  for (const [ox, oy, start] of [[h, h, 0], [-h, h, 90], [-h, -h, 180], [h, -h, 270]]) {
-    for (let k = 0; k <= 6; k++) {
-      const t = ((start + k * 15) * Math.PI) / 180;
-      pts.push([ox + r * Math.cos(t), oy + r * Math.sin(t)]);
-    }
-  }
-  return pts.map(([x, y]) => [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)]);
-}
-
 /** A circle as points (for Pdf.path). */
 const circle = (cx, cy, r, k = 20) => Array.from({ length: k }, (_, i) => [cx + r * Math.cos((i * 2 * Math.PI) / k), cy + r * Math.sin((i * 2 * Math.PI) / k)]);
 
@@ -841,29 +828,6 @@ export function reportPdf(rep, { cor: color = DEFAULT_COLOR, emojis = null, foto
     else pdf.text(M, y + 10, p.frase, { size: 11, color: C.mut });
   }
 
-  // the foot of each page: the mark of CorrerIA Code (as in Mais › Sobre) and, with more than one, the page
-  const total = pdf.pages.length;
-  const what = "DESENVOLVIMENTO DE SOFTWARES";
-  const nameW = textWidth("Correr", 10.5, true) + textWidth("IA", 10.5, true) + textWidth(" Code", 10.5, true);
-  const blockW = 16 + 8 + Math.max(nameW, textWidth(what, 6, true, 0.9));
-  pdf.pages.forEach((ops, i) => {
-    pdf.ops = ops;
-    pdf.begin(null); // o pé é enfeite: o leitor de tela pula
-    const fy = pdf.H - 34;
-    pdf.line(M, fy - 16, M + W, fy - 16, { color: C.line });
-    const bx = pdf.W / 2 - blockW / 2;
-    pdf.path(tiltedSquare(bx + 8, fy + 1, 16, 4, -8), { fill: A, close: true });
-    pdf.path(ZAP.map(([zx, zy]) => [(zx - 12) * 0.46, (zy - 12) * 0.46]).map(([zx, zy]) => {
-      const a = (-8 * Math.PI) / 180;
-      return [bx + 8 + zx * Math.cos(a) - zy * Math.sin(a), fy + 1 + zx * Math.sin(a) + zy * Math.cos(a)];
-    }), { fill: "#1a1210", close: true });
-    const x0 = bx + 24;
-    pdf.text(x0, fy, "Correr", { size: 10.5, bold: true, color: C.fg });
-    pdf.text(x0 + textWidth("Correr", 10.5, true), fy, "IA", { size: 10.5, bold: true, color: AT });
-    pdf.text(x0 + textWidth("CorrerIA", 10.5, true), fy, " Code", { size: 10.5, bold: true, color: C.fg });
-    pdf.text(x0, fy + 9, what, { size: 6, bold: true, color: C.mut, spacing: 0.9 });
-    if (total > 1) pdf.text(M + W, fy + 4, `página ${i + 1} de ${total}`, { size: 8, color: C.mut, align: "right" });
-    pdf.end();
-  });
+  drawFooter(pdf, { M, W, A, AT, C });
   return pdf.build();
 }

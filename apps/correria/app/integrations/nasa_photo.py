@@ -15,7 +15,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from shared import internet
+from shared import internet, safe_files
 
 LATEST = 5  # um vídeo por semana, mais ou menos: cinco dias sempre têm uma foto
 MAX_LIST, MAX_PHOTO = 2 * 1024 * 1024, 20 * 1024 * 1024
@@ -105,12 +105,7 @@ class NasaPhoto:
         return os.path.join(self.folder, name)
 
     def _read(self):
-        try:
-            with open(self._path("photo.json"), encoding="utf-8") as f:
-                s = json.load(f)
-            return s if isinstance(s, dict) else {}
-        except (OSError, ValueError):
-            return {}
+        return safe_files.read_dict(self._path("photo.json"))
 
     def _write(self, name, data):
         os.makedirs(self.folder, mode=0o700, exist_ok=True)

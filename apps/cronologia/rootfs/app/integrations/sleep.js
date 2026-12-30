@@ -2,6 +2,7 @@
 // sabe o nome de um sensor.
 import { IN_MINUTES, trocaSensor } from "../services/health-sensors.js";
 import { sonoDeAntes } from "../services/old-health-sensors.js";
+import { foldTrim } from "../shared/text.js";
 
 const DURATIONS = ["dormiu", "profundo", "leve", "rem", "acordado", "cama"];
 const BODY = ["batimentos", "variacao", "oxigenio", "respiracao"];
@@ -58,13 +59,6 @@ export function tonight(sensorList, state, now = new Date()) {
   }
   return out;
 }
-
-const isEqual = (t) =>
-  String(t || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .trim();
 
 /**
  * A noite de cada pessoa ao vivo. Desligada (de início), não guarda número de ninguém. O sono fica na casa: não vai à IA, ao CorrerIA nem ao
@@ -135,8 +129,8 @@ export class SleepNights {
   index(peopleList, now = new Date()) {
     if (!this.enabled()) return { ligado: false };
     this.trazDeAntes(peopleList);
-    const spoken = new Map(Object.entries(this.escolhas() || {}).map(([n, v]) => [isEqual(n), v]));
-    const theirOnes = peopleList.filter((p) => !p.pet).flatMap((p) => (spoken.has(isEqual(p.name)) ? [{ quem: p.name, sensores: spoken.get(isEqual(p.name)) }] : []));
+    const spoken = new Map(Object.entries(this.escolhas() || {}).map(([n, v]) => [foldTrim(n), v]));
+    const theirOnes = peopleList.filter((p) => !p.pet).flatMap((p) => (spoken.has(foldTrim(p.name)) ? [{ quem: p.name, sensores: spoken.get(foldTrim(p.name)) }] : []));
     return {
       ligado: true,
       noites: theirOnes.flatMap(({ quem: who, sensores: sensorList }) => {

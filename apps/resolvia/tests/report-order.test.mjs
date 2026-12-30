@@ -12,8 +12,9 @@ import { SuggestMixin } from "../frontend/src/screens/suggest.js";
 import { colorById } from "../frontend/src/helpers/util.js";
 import { pendingIssues, reportHtml, reportPdf, cardList, NO_CARDS } from "../rootfs/app/reports/report.js";
 import { trends } from "../rootfs/app/services/trends.js";
-import { ymd, DAY } from "../rootfs/app/data/history.js";
+import { DAY } from "../rootfs/app/data/history.js";
 import { Store } from "../rootfs/app/data/store.js";
+import { toIsoDay } from "../rootfs/app/shared/dates.js";
 
 const NOW = new Date(2026, 10, 7, 17, 0).getTime();
 const ALL_LISTS = [
@@ -26,10 +27,10 @@ const ITEMS = new Map([
 ]);
 /** O relatório com os onze cartões dos Gráficos e as duas listas. */
 function rep() {
-  const days = Object.fromEntries(Array.from({ length: 30 }, (_, k) => [ymd(NOW - k * DAY), { l: { "todo.casa": { p: 2, a: 1, c: 1, f: 1 }, "todo.mercado": { p: 1, a: 0 } }, q: {} }]));
+  const days = Object.fromEntries(Array.from({ length: 30 }, (_, k) => [toIsoDay(NOW - k * DAY), { l: { "todo.casa": { p: 2, a: 1, c: 1, f: 1 }, "todo.mercado": { p: 1, a: 0 } }, q: {} }]));
   const doneList = [{ em: NOW - DAY, l: "todo.casa", u: "1", q: "Ana" }, { em: NOW - 2 * DAY, l: "todo.casa", u: "r", r: "rg", n: "Regar as plantas", ok: true }];
   const r = pendingIssues({ lists: ALL_LISTS, items: ITEMS, now: NOW, extra: (l, i) => (i.uid === "a" ? { rooms: ["Cozinha"], roomIds: ["coz"], equips: ["Geladeira"], equipIds: ["gel"], external: "Encanador" } : {}) });
-  r.tend = trends({ hist: { inicio: ymd(NOW - 29 * DAY), dias: days, feitas: doneList }, idades: { "todo.casa": { a: NOW - DAY, b: NOW - 9 * DAY } }, idadesInicio: NOW - 40 * DAY, ids: ["todo.casa", "todo.mercado"], now: NOW });
+  r.tend = trends({ hist: { inicio: toIsoDay(NOW - 29 * DAY), dias: days, feitas: doneList }, idades: { "todo.casa": { a: NOW - DAY, b: NOW - 9 * DAY } }, idadesInicio: NOW - 40 * DAY, ids: ["todo.casa", "todo.mercado"], now: NOW });
   return r;
 }
 const IDS = CHART_CARDS.map((c) => c.id);

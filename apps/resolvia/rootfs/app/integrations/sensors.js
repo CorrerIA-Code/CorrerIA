@@ -11,9 +11,11 @@
 // minutes (the day turns); nothing is sent when nothing changed. 2.164.0: the counts with state_class measurement (the long history of Home Assistant); with De quem é on, quem in each
 // task and por_pessoa in the late ones (SE-RE1); every 5 minutes, one of them gone (Home Assistant restarted) sends them
 // all again (SE-VA2, check()).
-import { dueParts, ymd, fold } from "../services/due-alert.js";
+import { dueParts } from "../services/due-alert.js";
 import { datesInfo } from "../data/store.js";
 import { RANGES } from "../services/trends.js";
+import { foldTrim } from "../shared/text.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const MAX = 30;
 const DAY = 86400000;
@@ -25,7 +27,7 @@ const SHOP_RE = /shopping|compra|mercado|supermerc|feira/;
 export function isShopping(id, l) {
   const icon = l && l.prefs && l.prefs.icon;
   // Sem ícone ("sem", 2.70.0) goes by the name
-  return icon && icon !== "sem" ? icon === "shopping-cart" : SHOP_RE.test(fold(`${(l && l.name) || ""} ${id}`));
+  return icon && icon !== "sem" ? icon === "shopping-cart" : SHOP_RE.test(foldTrim(`${(l && l.name) || ""} ${id}`));
 }
 
 /**
@@ -34,7 +36,7 @@ export function isShopping(id, l) {
  * pending item was first seen ({todo.x: {uid: ms}}, data/ages.js), for the paradas (without it, no sensor of paradas).
  */
 export function sensorStates(lists, items, { now = new Date(), dueOn = true, ownersOn = false, idades: ages = null } = {}) {
-  const today = ymd(now);
+  const today = toIsoDay(now);
   const late = [];
   const due = [];
   const stale = [];
@@ -49,7 +51,7 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
     if (ages) {
       for (const i of pending) {
         const seen = i.uid && (ages[id] || {})[i.uid];
-        if (Number.isFinite(seen) && Math.floor((now.getTime() - seen) / DAY) > RANGES[1].ate) stale.push([seen, src({ tarefa: String(i.summary).trim(), lista: l.name, desde: ymd(new Date(seen)) })]);
+        if (Number.isFinite(seen) && Math.floor((now.getTime() - seen) / DAY) > RANGES[1].ate) stale.push([seen, src({ tarefa: String(i.summary).trim(), lista: l.name, desde: toIsoDay(new Date(seen)) })]);
       }
     }
     if (isShopping(id, l)) {

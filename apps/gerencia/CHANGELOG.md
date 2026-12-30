@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.249.8
+
+- **Por dentro**: a tela aberta pergunta se algo mudou sem ler todos os lançamentos a cada vez, o que dá menos trabalho ao aparelho. O que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.
+
 ## 1.249.7
 
 - **Evolução do dinheiro**: nos dias 29, 30 e 31, a projeção pulava fevereiro e mostrava março duas vezes. Agora cada mês aparece uma vez.

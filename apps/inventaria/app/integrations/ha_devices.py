@@ -6,6 +6,8 @@ O número de série, o MAC e os outros identificadores do registro nunca saem da
 aparelho (ha) e a pilha ({tipo, n})."""
 import re
 
+from shared.text import fold
+
 BY_ITEM = 8  # quantos aparelhos do Home Assistant cabem num item (a mesma TV aparece uma vez por integração)
 WEAK_ONE = 20  # a bateria fraca, em %: a mesma conta do quadro Baterias fracas do CorrerIA
 KIND_MAX, N_MAX = 20, 20
@@ -13,12 +15,6 @@ RECHARGEABLE = "Recarregável"
 ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 NO_STATE = ("", "unknown", "unavailable", "none")
 _TIMES = re.compile(r"^\s*(\d{1,2})\s*[x×]\s*(.+)$", re.I)
-
-
-def fold(s) -> str:
-    import unicodedata
-    t = unicodedata.normalize("NFD", str(s or ""))
-    return " ".join("".join(c for c in t if not unicodedata.combining(c)).lower().split())
 
 
 def clean_ha(v) -> list[str]:

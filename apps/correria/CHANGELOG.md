@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.238.1
+
+- **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.
+
 ## 1.238.0
 
 - **Avisos de perigo**: com os avisos do INMET ou da Defesa Civil ligados no CronologIA, o perigo aparece primeiro na **Ronda do dia** e no **Hoje nos módulos**. Precisa do CronologIA 1.282.0.

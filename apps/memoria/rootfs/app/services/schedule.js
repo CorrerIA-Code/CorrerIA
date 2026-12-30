@@ -5,6 +5,7 @@
 // midnight, until the next start or, with "Fica no Agora" (dur, 1.14.0), for
 // that long: then nothing holds until the next start. Shared by the server
 // (Home Assistant sensor) and the UI.
+import { fold } from "../shared/text.js";
 
 export const PERIODS = [
   { id: "manha", label: "Manhã", icon: "sunrise" },
@@ -17,7 +18,6 @@ export const PAPERS = ["pautado", "quadriculado", "pontilhado", "liso"];
 const pad = (n) => String(n).padStart(2, "0");
 const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 
-export const isTime = (t) => typeof t === "string" && TIME_RE.test(t);
 export const normTime = (t) => {
   const m = TIME_RE.exec(t || "");
   return m ? `${pad(Number(m[1]))}:${m[2]}` : null;
@@ -42,19 +42,12 @@ export function periodTimes(data) {
   return { ...DEFAULT_PERIODS, ...((data && data.periods) || {}) };
 }
 
-export const foldName = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-export const sameName = (a, b) => foldName(a) === foldName(b);
+export const sameName = (a, b) => fold(a) === fold(b);
 
 /** De quem é: the name of a person of the house, or "" (everyone's; "Todos" is everyone's too). */
 export const ownerName = (v) => {
   const s = typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, 80) : "";
-  return foldName(s) === "todos" ? "" : s;
+  return fold(s) === "todos" ? "" : s;
 };
 
 /**

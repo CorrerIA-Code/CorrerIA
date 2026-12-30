@@ -13,6 +13,7 @@ import re
 from integrations import apps as A
 from ai import tools_correria as F
 from shared import manual
+from shared.text import fold_keep_spaces
 
 CORE = ("correria_indicadores_da_casa", "correria_lembrar", "cronologia_agenda", "resolvia_tarefas")
 HOW_TO_USE = "como_usar"  # A ferramenta de cada app que responde pelo manual dele
@@ -67,7 +68,7 @@ def choose(every_one, history_log, attachment=None, focus=(), point_list=A.Apps.
     # a nota que cita uma ferramenta pelo nome (a etapa da ronda, o desfazer) diz os apps por ela; as palavras dela não contam
     now = " \n".join(x for x in of_this_one if not _ids_in_text(x, by_app))
     request = str(hist[-1].get("texto") or "") if hist else ""
-    t = A._strip_accent(now)
+    t = fold_keep_spaces(now)
     choices = [a for a in by_app if a not in CORE_APPS]
     notes_list = sorted(((point_list(info[a], now), -i, a) for i, a in enumerate(choices)), reverse=True)
     of_question = [a for p, _, a in notes_list if p > 0][:MAX_APPS]
@@ -76,7 +77,7 @@ def choose(every_one, history_log, attachment=None, focus=(), point_list=A.Apps.
     if cited_items:
         apps |= cited_items
         reason.append(f"citados: {', '.join(sorted(cited_items))}")
-    is_short = len(re.findall(r"\w+", request)) <= SHORT_WORDS or bool(CONTINUES_RE.match(A._strip_accent(request).strip()))
+    is_short = len(re.findall(r"\w+", request)) <= SHORT_WORDS or bool(CONTINUES_RE.match(fold_keep_spaces(request).strip()))
     if last_ai >= 0 and (is_short or not apps):
         before = _from_answer(hist[last_ai], by_app, names)
         apps |= before

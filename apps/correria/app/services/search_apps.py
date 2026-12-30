@@ -4,20 +4,14 @@ por vez (procura), e cada resposta vira linhas iguais: o nome, o que dizer dela 
 Todas as palavras têm de estar na linha: o InventarIA e o MemorIA já conferem uma por uma; os outros procuram a frase inteira, então
 recebem só a palavra maior, e as outras são conferidas aqui."""
 import re
-import unicodedata
 from datetime import date, timedelta
 from urllib.parse import quote
 
 from board import apps
+from shared.text import fold
 
 MINIMUM, MAX_TEXT, MAX_LINES = 2, 80, 40
 ONE_YEAR = 365
-
-
-def fold(t):
-    """Sem acento, em minúsculas, com um espaço só."""
-    t = unicodedata.normalize("NFD", str(t or "").lower())
-    return " ".join("".join(c for c in t if unicodedata.category(c) != "Mn").split())
 
 
 def clean(text):

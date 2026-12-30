@@ -173,16 +173,6 @@ export const MedInfoMixin = (Base) =>
       }
     }
 
-    _renderProfileChips(cur, { who = "", pet = false, onPick }) {
-      const opts = who ? profileOpts(pet) : [...PERSON_PROFILE, ...PET_PROFILE];
-      return html`<div class="med-perfil">
-        <span class="med-sub">Perfil de quem toma</span>
-        <div class="chip-row">${opts.map(
-          ([k, l, ic]) => html`<button type="button" class="pick ${cur === k ? "on" : ""}" aria-pressed=${cur === k ? "true" : "false"} @click=${() => onPick(cur === k ? "" : k)}>${icon(ic)}<span>${l}</span></button>`,
-        )}</div>
-      </div>`;
-    }
-
     _renderMedInfoBody(info, { pet = false, busy = false, onFetch = null, onDelete = null }) {
       const at = info.em && Number.isFinite(Date.parse(info.em)) ? ` em ${dateShort(new Date(info.em), new Date(this._now || Date.now()))}` : "";
       const list = (title, items) =>

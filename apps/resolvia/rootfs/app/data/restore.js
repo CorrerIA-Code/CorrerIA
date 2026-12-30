@@ -3,20 +3,15 @@
 // differ. The history of the charts comes back too (data/history.js), and an item that goes back to its list counts from the day it was first
 // there, not as a new one.
 import { FIELDS } from "../services/per-task.js";
-import { taskKey, LIST_IDS } from "./store.js";
+import { LIST_IDS } from "./store.js";
+import { fold } from "../shared/text.js";
+import { taskKey } from "../helpers/task-key.js";
 
 const RETURN_MS = 30 * 60000; // how long an item put back has to show up in its list
 const F = { CREATE: 1, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 const has = (features, flag) => ((features || 0) & flag) === flag;
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const pad = (n) => String(n).padStart(2, "0");
-const fold = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
 
 const friendly = (st, id) => (st && st.attributes && st.attributes.friendly_name) || id;
 

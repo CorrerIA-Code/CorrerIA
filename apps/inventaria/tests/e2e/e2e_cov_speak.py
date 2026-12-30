@@ -21,7 +21,7 @@ async def body(r, p):
       window.sai = async () => { for (let i = 0; i < 5 && topo(); i++) { const d = topo(), x = d.querySelector('[data-r="descartar"], [data-r="1"], [data-ed="cancel"], [data-ct="cancel"], [data-re="cancel"], [data-v="close"], [data-x]'); if (x) x.click(); await dorme(200); } };
       window.ct = (a, ms) => clica('[data-ct="' + a + '"]', ms); T.aiCache = { at: Date.now() + 1e9, data: { ready: true, entities: [] } };
       // o microfone inventado: a pessoa fala, e o tempo é o que o teste disser
-      window.MIC = { s: 1, n: 16000 * 2, abre: null, cancelou: 0 }; window.INV_RECORDER = class { constructor(cb) { this.cb = cb; } async start() { if (MIC.abre) await MIC.abre; this.cb(0.5); } stop() { return new Int16Array(MIC.n); } cancel() { MIC.cancelou++; } segundos() { return MIC.s; } };
+      window.MIC = { s: 1, n: 16000 * 2, abre: null, cancelou: 0 }; window.INV_RECORDER = class { constructor(cb) { this.cb = cb; } async start() { if (MIC.abre) await MIC.abre; this.cb(0.5); } stop() { return new Int16Array(MIC.n); } cancel() { MIC.cancelou++; } seconds() { return MIC.s; } };
       window.voz = null; T.API.raw = async () => { const v = window.voz ? await window.voz : { text: '' }; if (v.erro) throw new Error(v.erro); return v; }; return true""")
 
     # -- o Falar: o fim dos 2 minutos, nada achado, falar de novo, o Adicionar e abrir outro e a janela fechada no meio

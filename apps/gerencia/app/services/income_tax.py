@@ -6,12 +6,11 @@ tela.
 As regras são do Perguntas e Respostas do IRPF 2026 da Receita (perguntas 368, 389, 392 e 401): a saúde não tem limite, menos o que o
 plano devolveu no ano; a educação vai até o limite do ano por pessoa, e o que passa não serve para outra. O limite vem da tabela de app/tables ou da
 mais nova que o data/tables.py baixou."""
-import json
-import os
 import re
 
 from services import calc
 from services import refund
+from shared.live_tables import bundled
 
 MAX_LIMIT = 100_000
 HEALTH = re.compile(r"saude|\bmedic[oa]s?\b|dentista|psicolog|hospital")
@@ -34,12 +33,7 @@ def check_table(data):
         raise ValueError("imposto de renda: a ordem dos anos")
 
 
-def _bundled():
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "income-tax.json"), encoding="utf-8") as f:
-        return json.load(f)["data"]
-
-
-_table = _bundled()
+_table = bundled("income-tax")
 
 
 def use_table(data):

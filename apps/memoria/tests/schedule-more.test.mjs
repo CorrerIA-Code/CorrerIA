@@ -2,14 +2,11 @@
 // valem, uma casa sem nada, blocos e folhas sem a lista de horários e o mesmo horário duas vezes.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isTime, normTime, toMin, periodAt, buildSchedule } from "../rootfs/app/services/schedule.js";
+import { normTime, toMin, periodAt, buildSchedule } from "../rootfs/app/services/schedule.js";
 
 test("o que é um horário: HH:MM de 00:00 a 23:59 (a hora com um dígito também), só em texto", () => {
-  assert.equal(isTime("07:30"), true);
-  assert.equal(isTime("7:30"), true);
-  assert.equal(isTime("24:00"), false);
-  assert.equal(isTime("07:60"), false);
-  assert.equal(isTime(730), false);
+  assert.equal(normTime("07:30"), "07:30");
+  for (const bad of ["24:00", "07:60", 730]) assert.equal(normTime(bad), null, String(bad));
   assert.equal(normTime("7:05"), "07:05");
   assert.equal(normTime(null), null);
   assert.equal(toMin("23:59"), 1439);

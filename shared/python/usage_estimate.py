@@ -8,7 +8,7 @@ import re
 import threading
 from datetime import date, datetime, timedelta
 
-from shared import ai_errors
+from shared import ai_errors, safe_files
 
 DAYS = 120
 LATEST = 40
@@ -33,12 +33,7 @@ class Usage:
         self.lock = threading.Lock()
 
     def read(self):
-        try:
-            with open(self.file, encoding="utf-8") as f:
-                u = json.load(f)
-            return u if isinstance(u, dict) else {}
-        except (OSError, ValueError):
-            return {}
+        return safe_files.read_dict(self.file)
 
     def record(self, kind, input_data=0, exit_=0, seconds=0.0, error=None, now=None, ia=""):
         """Uma chamada: o tipo, os caracteres que foram e voltaram, quanto tempo levou, como terminou e qual IA."""

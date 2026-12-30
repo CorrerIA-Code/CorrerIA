@@ -17,6 +17,7 @@ from email.utils import parsedate_to_datetime
 from data import tables
 from helpers import messengers, telegram_text
 from integrations import whatsapp
+from shared import internet
 
 TOKEN_RE = re.compile(r"\d{5,16}:[A-Za-z0-9_-]{30,64}")
 MAX_ANSWER = 5 * 1024 * 1024
@@ -45,12 +46,7 @@ class TelegramError(messengers.MessengerError):
         return words in self.technical.lower()
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
-
-
-_open = urllib.request.build_opener(_NoRedirect).open
+_open = urllib.request.build_opener(internet.NoRedirect).open
 
 
 class Bot:

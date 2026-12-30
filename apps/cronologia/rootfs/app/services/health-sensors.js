@@ -1,6 +1,7 @@
 // Qual sensor da casa diz o peso, a pressão, a temperatura e o sono de cada pessoa. Quem escolhe é a pessoa, na tela; daqui saem a lista do que
 // serve em cada campo e a sugestão, pelo que o sensor é: a unidade, o device_class, os atributos e de quem é o aparelho. Puro: servidor e tela.
 import { KINDS, UNITS } from "./measure-rules.js";
+import { foldKeepSpaces } from "../shared/text.js";
 
 export const IN_MINUTES = { ms: 1 / 60000, s: 1 / 60, min: 1, h: 60, d: 1440 };
 
@@ -40,13 +41,7 @@ const FASE = {
 const SIGNAL = { batimentos: /\b(rest|resting|repouso)\b/, variacao: /\b(variability|variabilidade|variacao|hrv)\b/, oxigenio: /\b(oxygen|oxigenio|spo2|saturation|saturacao)\b/, respiracao: /\b(respiratory|respiration|respiracao|respiratoria|breathing)\b/ };
 const MEASURE_UNIT = { batimentos: /^(bpm|beats?(\/| per )min(ute)?|batimentos.*)$/i, variacao: /^ms$/, oxigenio: /^%$/, respiracao: /^(rpm|brpm|bpm|br\/min|breaths?.*|resp.*)$/i };
 
-const planData = (t) =>
-  String(t || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+const planData = (t) => foldKeepSpaces(t).replace(/[^a-z0-9]+/g, " ").trim();
 const attributes = (st) => (st && st.attributes) || {};
 const temValor = (st) => !!st && !SEM_VALOR.has(String(st.state ?? ""));
 const number = (st) => (temValor(st) && Number.isFinite(Number(st.state)) ? Number(st.state) : null);

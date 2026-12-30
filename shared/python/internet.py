@@ -92,6 +92,13 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)  # o IP do novo endereço é conferido ao abrir
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Não segue o desvio: quem pede recebe o 3xx. Para o pedido que leva uma chave, um código ou os cookies de uma conta, que não podem ir a outro endereço."""
+
+    def redirect_request(self, *a, **k):  # noqa: ARG002
+        return None
+
+
 class _SoWeb(urllib.request.BaseHandler):
     handler_order = 100  # antes dos de sempre: um endereço file, ftp ou data não abre
 

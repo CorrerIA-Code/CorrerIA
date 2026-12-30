@@ -16,16 +16,12 @@ import { checkOf } from "../helpers/writing.js";
 import { parseFormat, stripFormat } from "../helpers/format.js";
 import { noPhotos } from "../helpers/links.js";
 import { localIso } from "../shared/correria.js";
+import { NotebookInbox, dayInName, when } from "../shared/notebook-inbox.js";
 
 export const NB_MAX = 1000 * 1000; // bytes de uma fonte de texto (o limite do Google é 1 MB)
 export const NB_WEEK = 7 * 86400000;
-const FILE_PATH = "notebook.json";
 
 const pad = (n) => String(n).padStart(2, "0");
-const ymd = (ms) => {
-  const d = new Date(ms);
-  return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
-};
 /** 13/12/2026 */
 export const brDate = (ms) => {
   const d = new Date(ms);
@@ -103,16 +99,6 @@ export function partsOf(md, name, max = NB_MAX) {
   return parts;
 }
 
-/** O em do CorrerIA em ms: um número (ms ou segundos), uma data com hora (ISO) ou só o dia; o resto, null. */
-export function when(v) {
-  if (typeof v === "number" && Number.isFinite(v) && v > 0) return v < 1e11 ? v * 1000 : v;
-  if (typeof v !== "string") return null;
-  const day = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v.trim());
-  if (day) return new Date(+day[1], +day[2] - 1, +day[3]).getTime();
-  const t = Date.parse(v);
-  return Number.isFinite(t) ? t : null;
-}
-
 const STATUS_TEXT = {
   fila: () => "Na fila do CorrerIA",
   enviado: (s) => `Enviado ao Gemini Notebook em ${s.em ? brDate(s.em).slice(0, 5) : "—"}`,
@@ -120,51 +106,9 @@ const STATUS_TEXT = {
   erro: (s) => `Não foi enviado: ${s.motivo || "o CorrerIA não disse o motivo"}`,
 };
 
-export class Notebook {
-  /**
-   * shareRoot: a pasta share do Home Assistant (a do CorrerIA fica em correria/notebook); appDir: a do app
-   * (share/memoria); dataDir: /data. agora(): o relógio (os testes trocam).
-   */
-  constructor({ shareRoot, appDir, dataDir, log, agora: now = () => Date.now() }) {
-    this.estadoArq = path.join(shareRoot, "correria", "notebook", "estado.json");
-    this.entrada = path.join(appDir, "notebook", "entrada");
-    this.arq = path.join(dataDir, FILE_PATH);
-    this.log = log;
-    this.agora = now;
-    this._state = { mtime: -1, valor: {} };
-    this.reg = { versao: 1, blocos: {} };
-    try {
-      const raw = JSON.parse(fs.readFileSync(this.arq, "utf8"));
-      if (raw && typeof raw.blocos === "object" && raw.blocos) this.reg.blocos = raw.blocos;
-    } catch (err) {
-      if (err.code !== "ENOENT") this.log.warn(`Gemini Notebook: não consegui ler ${FILE_PATH}: ${err.message}`);
-    }
-  }
-
-  /** O estado.json do CorrerIA, lido de novo só quando muda; sem ele (ou estragado), {}. */
-  estado() {
-    let st;
-    try {
-      st = fs.statSync(this.estadoArq);
-    } catch {
-      this._state = { mtime: -1, valor: {} };
-      return this._state.valor;
-    }
-    if (st.mtimeMs !== this._state.mtime) {
-      let value = {};
-      try {
-        const raw = JSON.parse(fs.readFileSync(this.estadoArq, "utf8"));
-        if (raw && typeof raw === "object" && !Array.isArray(raw)) value = raw;
-      } catch {
-        /* meio escrito: da próxima vez */
-      }
-      this._state = { mtime: st.mtimeMs, valor: value };
-    }
-    return this._state.valor;
-  }
-
-  conectado() {
-    return this.estado().conectado === true;
+export class Notebook extends NotebookInbox {
+  constructor(options) {
+    super("blocos", options);
   }
 
   /**
@@ -175,7 +119,7 @@ export class Notebook {
     const now = this.agora();
     const md = blockMarkdown(data, block, { cats });
     const parts = partsOf(md, block.name);
-    const base = `${block.id}-${ymd(now)}`;
+    const base = `${block.id}-${dayInName(now)}`;
     const slugs = parts.map((_, i) => (i ? `${base}-parte-${i + 1}` : base));
     const before = this.reg.blocos[block.id];
     // o que o CorrerIA já dizia destes arquivos (um pedido de novo no mesmo dia tem o mesmo nome): só o que mudar depois vale
@@ -195,26 +139,6 @@ export class Notebook {
     this.reg.blocos[block.id] = { slugs, sha: sha256(md), em: now, ...(Object.keys(seen).length ? { visto: seen } : {}) };
     this._save();
     return { slugs, partes: parts.length, sha: sha256(md) };
-  }
-
-  _writes(name, text) {
-    const target = path.join(this.entrada, name);
-    fs.writeFileSync(`${target}.tmp`, text);
-    fs.renameSync(`${target}.tmp`, target);
-  }
-
-  _save() {
-    try {
-      fs.writeFileSync(`${this.arq}.tmp`, JSON.stringify(this.reg), { mode: 0o600 });
-      fs.renameSync(`${this.arq}.tmp`, this.arq);
-    } catch (err) {
-      this.log.warn(`Gemini Notebook: não consegui gravar ${FILE_PATH}: ${err.message}`);
-    }
-  }
-
-  _ultimo() {
-    const u = this.estado().ultimo;
-    return u && typeof u === "object" && !Array.isArray(u) ? u : {};
   }
 
   /**

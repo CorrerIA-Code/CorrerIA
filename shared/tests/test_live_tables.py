@@ -153,6 +153,17 @@ class BundledTest(unittest.TestCase):
                 self.assertRegex(t["source"], SOURCES[n] if n in SOURCES else r"^https://[^/]+\.gov\.br/")
                 self.assertTrue(t["about"])
 
+    def test_the_data_of_the_one_that_came_with_the_module(self):
+        with open(os.path.join(SHARED, "tables", "browser.json"), encoding="utf-8") as f:
+            self.assertEqual(live_tables.bundled("browser"), json.load(f)["data"])
+        with self.assertRaises(FileNotFoundError):
+            live_tables.bundled("no-such-table")
+
+    def test_what_is_a_day(self):
+        for value, good in (("2026-12-30", True), ("2024-02-29", True), ("2026-02-29", False), ("20261230", False), ("2026-12-30T10:00", False), ("", False), (None, False), (20261230, False)):
+            with self.subTest(value=value):
+                self.assertIs(live_tables.is_day(value), good)
+
 
 if __name__ == "__main__":
     unittest.main()

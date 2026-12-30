@@ -10,6 +10,7 @@ from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from services import holidays, investment_tax, savings_rule
+from shared.card_order import visible_cards
 
 INDEXERS = {
     "cdi_pct": "% do CDI",
@@ -1698,22 +1699,9 @@ REL_CARDS = {"patrimonio": ("p_resumo", "dinheiro", "bens", "terceiros", "bancos
 REL_ALL = tuple(x for tab in REL_CARDS.values() for x in tab)
 
 
-def chart_cards(item_list, all_items=CARD_GRAPHS):
-    """Os ids guardados que existem, sem repetir (um desconhecido sai)."""
-    return list(dict.fromkeys(x for x in item_list if isinstance(x, str) and x in all_items)) if isinstance(item_list, list) else []
-
-
-def charts_order(saves, all_items=CARD_GRAPHS):
-    """A ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim (o charts_sort_order do card-order.js)."""
-    stays = chart_cards(saves, all_items)
-    return stays + [x for x in all_items if x not in stays]
-
-
 def charts_to_show(settings, all_items=CARD_GRAPHS):
-    """Os cartões dos Gráficos na ordem da casa, sem os escondidos (um novo entra ligado)."""
-    aj = settings if isinstance(settings, dict) else {}
-    hidden_items = set(chart_cards(aj.get("graficos_ocultos"), all_items))
-    return [x for x in charts_order(aj.get("graficos_ordem"), all_items) if x not in hidden_items]
+    """Os cartões dos Gráficos na ordem da casa, sem os escondidos."""
+    return visible_cards(settings, all_items)
 
 
 def report_to_show(settings, tab):

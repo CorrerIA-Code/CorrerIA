@@ -12,6 +12,7 @@ from services import prices
 from services import title_rules as R
 from services import stores
 import settings
+from shared import safe_files
 
 STATE_FILE = os.path.join(settings.DATA_DIR, "free_games.json")
 EVERY = timedelta(hours=6)
@@ -28,7 +29,7 @@ def _shown(d, games):
 
 def state(d):
     """Para a tela: os jogos de agora, com as lojas e o prazo, as lojas que a GamerPower trouxe além das de sempre e o erro da última olhada."""
-    s = stores._read_json(STATE_FILE)
+    s = safe_files.read_dict(STATE_FILE)
     others = gamerpower.chosen_stores([*(s.get("outras") or []), *(k for k in d["ajustes"]["free_stores"] if k not in gamerpower.STORES)])
     if not gamerpower.is_on(d["ajustes"]):
         return {"itens": [], "erro": "", "outras": others}
@@ -41,7 +42,7 @@ def refresh():
         d = store.read()
         if not gamerpower.is_on(d["ajustes"]):
             return
-        chosen, s = d["ajustes"]["free_stores"], stores._read_json(STATE_FILE)
+        chosen, s = d["ajustes"]["free_stores"], safe_files.read_dict(STATE_FILE)
         s["tentou"] = settings.now_iso()
         try:
             games, others = gamerpower.fetch(chosen, settings.GAMERPOWER_API or tables.address("gamerpower"))
@@ -59,7 +60,7 @@ def refresh():
 
 
 def is_due(now, d):
-    s = stores._read_json(STATE_FILE)
+    s = safe_files.read_dict(STATE_FILE)
     try:
         tried = datetime.fromisoformat(str(s.get("tentou") or "")).replace(tzinfo=None)
     except ValueError:

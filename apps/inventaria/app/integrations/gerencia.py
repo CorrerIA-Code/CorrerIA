@@ -10,6 +10,7 @@ from data import store
 from integrations import correria_browser
 from services import sale
 import settings
+from shared.app_link import read_link
 
 # O Valor de hoje: a depreciação do GerencIA (Integrações > GerencIA, desligado de início). Ele publica em share/gerencia/integracao.json a
 # perda de valor por ano, em %, de cada categoria daqui ("depreciacao": {id: %}; negativa: valoriza). Ligado, a tela, o relatório e o PDF
@@ -58,13 +59,7 @@ def split_on() -> bool:
 def gerencia_receives() -> dict | None:
     """O GerencIA aceita o recebimento de uma venda? O arquivo dele diz onde (`recebimentos`), com o
     endereço e a chave."""
-    try:
-        with open(settings.GERENCIA_FILE, encoding="utf-8") as f:
-            info = json.load(f)
-    except (OSError, ValueError):
-        return None
-    ok = isinstance(info, dict) and info.get("chave") and (info.get("url") or info.get("ip_url")) and str(info.get("recebimentos") or "").startswith("/api/")
-    return info if ok else None
+    return read_link(settings.GERENCIA_FILE, "recebimentos")
 
 
 def gerencia_receive(vend: dict) -> str:

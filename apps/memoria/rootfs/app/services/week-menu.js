@@ -1,8 +1,10 @@
 // O Cardápio da semana de um bloco de receitas. O bloco com a opção ligada (`cardapio: true`) guarda no `menu` o que vai em cada dia: {"2026-12-28":
 // {page: "id da folha"} ou {txt: "Pizza"}}. Serve ao servidor e à tela.
-import { fold, sheetItems } from "./ingredients.js";
+import { sheetItems } from "./ingredients.js";
 import { linksToText } from "../helpers/links.js";
 import { firstLine } from "../helpers/writing.js";
+import { fold } from "../shared/text.js";
+import { toIsoDay } from "../shared/dates.js";
 
 /** Quantos dias a janela mostra, de hoje em diante. */
 export const MEAL_PLAN_DAYS = 7;
@@ -13,20 +15,19 @@ const MAX_IN_LIST = 100;
 const WEEK = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
 const p2 = (n) => String(n).padStart(2, "0");
-export const ymdFrom = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 const more = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
 
 /** O dia existe? ("2026-02-30", não.) */
 export function dayOk(day) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ""));
-  return !!m && ymdFrom(new Date(+m[1], +m[2] - 1, +m[3], 12)) === day;
+  return !!m && toIsoDay(new Date(+m[1], +m[2] - 1, +m[3], 12)) === day;
 }
 
 /** Os dias da janela, de hoje em diante: [{dia, nome: "Hoje", "Amanhã" ou "Segunda, 28/12"}]. */
 export function week(today) {
   return Array.from({ length: MEAL_PLAN_DAYS }, (_, i) => {
     const d = more(today, i);
-    return { dia: ymdFrom(d), nome: i === 0 ? "Hoje" : i === 1 ? "Amanhã" : `${WEEK[d.getDay()]}, ${p2(d.getDate())}/${p2(d.getMonth() + 1)}` };
+    return { dia: toIsoDay(d), nome: i === 0 ? "Hoje" : i === 1 ? "Amanhã" : `${WEEK[d.getDay()]}, ${p2(d.getDate())}/${p2(d.getMonth() + 1)}` };
   });
 }
 
@@ -49,7 +50,7 @@ export function menuIn(v) {
 
 /** O menu com a escolha de um dia (null: tira), sem os dias que já foram há tempo. */
 export function changeMenu(menu, day, x, today) {
-  const cutoff = ymdFrom(more(today, -STORE_DAYS));
+  const cutoff = toIsoDay(more(today, -STORE_DAYS));
   const out = Object.fromEntries(Object.entries(menu || {}).filter(([d]) => d >= cutoff && d !== day));
   const e = choice(x);
   if (e) out[day] = e;

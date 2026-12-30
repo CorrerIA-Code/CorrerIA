@@ -3,7 +3,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { render, fire, text, click } from "./_lit.mjs";
-import { CHART_CARDS, chartsSortOrder, moveChart, renderChartsOrder } from "../frontend/src/screens/reports/card-order.js";
+import { CHART_CARDS, chartsSortOrder, renderChartsOrder } from "../frontend/src/screens/reports/card-order.js";
 import { renderCronologiaCharts } from "../frontend/src/screens/reports/charts.js";
 import { renderCronologiaReport } from "../frontend/src/screens/reports/charts-report.js";
 import { readFileSync } from "./_source.mjs";
@@ -72,9 +72,9 @@ describe("1.199.0 Gráficos: a ordem dos cartões", () => {
     assert.deepEqual(chartsSortOrder(["b", "a"], ["a", "b", "novo"]), ["b", "a", "novo"]);
   });
   it("moverGrafico: o solto vai para o lugar do outro", () => {
-    assert.deepEqual(moveChart(["a", "b", "c"], "c", "a"), ["c", "a", "b"]);
-    assert.deepEqual(moveChart(["a", "b"], "a", "a"), ["a", "b"]);
-    assert.deepEqual(moveChart(["a", "b"], "x", "a"), ["a", "b"]);
+    assert.deepEqual(moveCard(["a", "b", "c"], "c", "a"), ["c", "a", "b"]);
+    assert.deepEqual(moveCard(["a", "b"], "a", "a"), ["a", "b"]);
+    assert.deepEqual(moveCard(["a", "b"], "x", "a"), ["a", "b"]);
   });
   it("os Gráficos na ordem guardada, sem os escondidos", () => {
     assert.deepEqual(panels(host({ charts_order: ["remedios", "pontos"], charts_hidden: ["resumo", "doses"] })), ["remedios", "pontos", "quem", "mensal", "atrasadas"]);
@@ -151,6 +151,7 @@ import fs from "./_source.mjs";
 import os from "node:os";
 import path from "node:path";
 import { Store } from "../rootfs/app/data/store.js";
+import { moveCard } from "../frontend/src/shared/card-order.js";
 
 describe("1.199.0 o servidor guarda a ordem e os escondidos", () => {
   it("só ids curtos, sem repetir; vazia ou inválida apaga; um backup importado leva junto", () => {

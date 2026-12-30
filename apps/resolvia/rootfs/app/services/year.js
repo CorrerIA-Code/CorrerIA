@@ -1,7 +1,7 @@
 // O que as listas fizeram num ano, para a página do CorrerIA. Tudo sai das conclusões que o histórico guarda (data/history.js: 400 dias), só das
 // listas que aparecem. O formato é o mesmo nos 8 apps: {app, ano, desde, ate, feito: {n, um, muitos}, pessoas: {nome: n}, meses: {"2026-07": n},
 // mais: [frase]}.
-import { ymd } from "../data/history.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const times = (n) => `${n} ${n === 1 ? "vez" : "vezes"}`;
 const tasks = (n) => `${n} ${n === 1 ? "tarefa" : "tarefas"}`;
@@ -12,7 +12,7 @@ const more1 = (m, k) => m.set(k, (m.get(k) || 0) + 1);
 /** hist: {inicio, feitas}; ids: as listas que aparecem; nomes: {todo.x: "Casa"}. */
 export function homeYear({ hist, ids = [], nomes: names = {}, ano: year, now = Date.now() }) {
   const so = new Set(ids);
-  const today = ymd(now);
+  const today = toIsoDay(now);
   const src = `${year}-01-01`;
   const start = (hist && hist.inicio) || today;
   const months = {};
@@ -21,7 +21,7 @@ export function homeYear({ hist, ids = [], nomes: names = {}, ano: year, now = D
   const repeated = new Map();
   let n = 0;
   for (const e of (hist && hist.feitas) || []) {
-    const day = ymd(e.em);
+    const day = toIsoDay(e.em);
     if (!so.has(e.l) || day.slice(0, 4) !== String(year)) continue;
     n++;
     months[day.slice(0, 7)] = (months[day.slice(0, 7)] || 0) + 1;

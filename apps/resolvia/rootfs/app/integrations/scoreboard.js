@@ -5,15 +5,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { peopleOfCronologia } from "../shared/people-colors.js";
+import { foldTrim } from "../shared/text.js";
 
 const HOUR = 3600 * 1000;
 export const LEFT_MS = 30 * 60 * 1000; // por quanto tempo a que saiu da lista continua sendo do CronologIA (o mesmo de lá: mirror.js)
-const fold = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .trim();
 
 export class Scoreboard {
   constructor({ shareDir }) {
@@ -105,7 +100,7 @@ export class Scoreboard {
   participant(name) {
     const p = this.read();
     if (!p || !p.ativo || !name) return null;
-    return p.participantes.find((x) => fold(x) === fold(name)) || null;
+    return p.participantes.find((x) => foldTrim(x) === foldTrim(name)) || null;
   }
 }
 

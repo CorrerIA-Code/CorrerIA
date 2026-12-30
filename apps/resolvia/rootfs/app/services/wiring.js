@@ -3,7 +3,6 @@
 import { default as fs } from "node:fs";
 import { default as crypto } from "node:crypto";
 import { default as path } from "node:path";
-import { taskKey } from "../data/store.js";
 import { TaskSensors } from "../integrations/sensors.js";
 import { Restore } from "../data/restore.js";
 import { Inventaria } from "../integrations/inventaria.js";
@@ -22,6 +21,7 @@ import {
   TOKEN, SHARE_DIR, store, PHOTO_DIR, stored, todoStates, notifyData, repeatOn, historyLog, scoreboard, roomsOn, equipsOn, assetsOn, itemsOn,
   ownersOn, isTimeOn, splitOnMark, sheetsOn, sheets, repairsAreOn, HA_REST, ai, userOf, ages,
 } from "./context.js";
+import { taskKey } from "../helpers/task-key.js";
 
 export const restore = new Restore({ ha: haApp, store, recurring, states: todoStates, log, historico: historyLog });
 export const inventaria = new Inventaria({ shareDir: SHARE_DIR, log, enabled: roomsOn, items: itemsOn, bens: assetsOn, soBens: () => assetsOn() && !equipsOn(), onChange: () => {

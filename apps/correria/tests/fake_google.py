@@ -13,6 +13,7 @@ import urllib.parse
 from datetime import date, datetime, timedelta
 from unittest import mock
 
+from shared.text import fold_keep_spaces
 from tests.base import FakeApp, FakeServer, says_who_manages, temp_folder, remove
 from tests.test_gov import msg
 
@@ -220,7 +221,7 @@ class FakeGoogle(FakeServer):
             pairs = [c["value"] for c in m["payload"]["headers"] if c["name"] in ("From", "Subject")]
             names = [p["filename"] for p in m["payload"].get("parts") or [] if p.get("filename")]
             body = " ".join(base64.urlsafe_b64decode(p["body"]["data"] + "==").decode() for p in m["payload"].get("parts") or [] if p["body"].get("data"))
-            everything, when = missing_receipt.plain(" ".join([*pairs, *names, body])), int(m["internalDate"]) / 1000
+            everything, when = fold_keep_spaces(" ".join([*pairs, *names, body])), int(m["internalDate"]) / 1000
             has = lambda x: any(n.lower().endswith("." + x[9:]) for n in names) if x.startswith("filename:") else bool(names) if x == "has:attachment" else x.strip('"') in everything  # noqa: E731
             if (all(has(x) for x in loose_items if not x.startswith(("-", "after:", "before:"))) and all(any(has(x) for x in g) for g in ou)
                     and dates.get("after", 0) <= when < dates.get("before", 9e12)):

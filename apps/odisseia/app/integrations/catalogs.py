@@ -18,12 +18,7 @@ from shared import google_limits, safe_files
 # ---------------------------------------------------------------- a chave do TMDB e a conta do IGDB (só em /data, nunca na tela)
 
 def secrets():
-    try:
-        with open(settings.SECRETS_PATH, encoding="utf-8") as f:
-            s = json.load(f)
-        return s if isinstance(s, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    return safe_files.read_dict(settings.SECRETS_PATH)
 
 
 def tmdb_key():
@@ -137,12 +132,8 @@ def _gb_quota_file():
 
 def gb_quota():
     day = settings.now_iso()[:10]
-    try:
-        with open(_gb_quota_file(), encoding="utf-8") as f:
-            d = json.load(f)
-    except (OSError, ValueError):
-        d = {}
-    used = int(d.get("usadas") or 0) if isinstance(d, dict) and d.get("dia") == day else 0
+    d = safe_files.read_dict(_gb_quota_file())
+    used = int(d.get("usadas") or 0) if d.get("dia") == day else 0
     return tables.LIMITS.quota(used, secrets().get("google_books_limite"))
 
 

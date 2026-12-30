@@ -99,6 +99,16 @@
    "resolvia": "frontend/src/shared",
    "cronologia": "frontend/src/shared",
    "memoria": "frontend/src/shared"
+  },
+  "browser": {
+   "correria": "web/shared",
+   "gerencia": "web/shared",
+   "odisseia": "web/shared",
+   "economia": "web/shared",
+   "inventaria": "web/shared",
+   "resolvia": "frontend/src/shared",
+   "cronologia": "frontend/src/shared",
+   "memoria": "frontend/src/shared"
   }
  },
  "files": {
@@ -423,6 +433,11 @@
     "resolvia",
     "cronologia",
     "memoria"
+   ],
+   "card-order.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
    ]
   },
   "node": {
@@ -598,6 +613,35 @@
     "memoria"
    ],
    "ai-errors.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "text.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "dates.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "app-link.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "chat-text.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "notebook-inbox.js": [
+    "resolvia",
+    "memoria"
+   ],
+   "pdf-footer.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -884,6 +928,31 @@
     "inventaria",
     "economia",
     "odisseia"
+   ],
+   "text.py": [
+    "correria",
+    "gerencia",
+    "inventaria",
+    "economia",
+    "odisseia"
+   ],
+   "dates.py": [
+    "correria",
+    "gerencia",
+    "inventaria",
+    "economia",
+    "odisseia"
+   ],
+   "card_order.py": [
+    "correria",
+    "gerencia",
+    "inventaria",
+    "economia",
+    "odisseia"
+   ],
+   "ai_answer.py": [
+    "correria",
+    "odisseia"
    ]
   },
   "testing/node": {
@@ -1132,6 +1201,36 @@
    ],
    "ws.test.mjs": [
     "resolvia",
+    "memoria"
+   ],
+   "text.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "dates.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "request-body.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "app-link.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "chat-text.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "pdf-footer.test.mjs": [
+    "resolvia",
+    "cronologia",
     "memoria"
    ]
   },
@@ -1577,13 +1676,6 @@
     "gerencia",
     "economia"
    ],
-   "voice-recorder.js": [
-    "correria",
-    "gerencia",
-    "odisseia",
-    "economia",
-    "inventaria"
-   ],
    "window-mode.js": [
     "gerencia",
     "inventaria"
@@ -1807,6 +1899,25 @@
     "gerencia",
     "odisseia",
     "economia",
+    "inventaria",
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ]
+  },
+  "browser": {
+   "voice-recorder.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventaria",
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "frame-height.js": [
+    "correria",
     "inventaria",
     "resolvia",
     "cronologia",

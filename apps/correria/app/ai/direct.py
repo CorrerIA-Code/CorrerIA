@@ -23,6 +23,7 @@ from ai import tool_scope as E
 from ai import ai_correria as ia
 from ai import private_numbers
 from ai import provider_apis as P
+from shared import safe_files
 
 TOOL_SEARCH = {"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"}
 WEB_SEARCH = P.WEB_SEARCH
@@ -337,12 +338,7 @@ class SemanticSearch:
         self.thread, self.sizes = None, None
 
     def _read(self):
-        try:
-            with open(self.file, encoding="utf-8") as f:
-                v = json.load(f)
-            return v if isinstance(v, dict) else {}
-        except (OSError, ValueError):
-            return {}
+        return safe_files.read_dict(self.file)
 
     def _vectors(self, texts, kind):
         beginning = time.time()

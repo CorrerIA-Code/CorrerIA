@@ -22,6 +22,7 @@ import urllib.request
 from datetime import date, datetime
 
 from ai import openrouter_limits, provider_apis as P
+from shared.live_tables import bundled
 
 API = os.environ.get("CORRERIA_OPENROUTER_API") or "https://openrouter.ai/api/v1"  # os testes trocam por um OpenRouter de mentira
 LIMITS = openrouter_limits.LIMITS
@@ -55,7 +56,7 @@ def use_table(data):
     MODELS[:] = [(FREE, "Grátis automático")]
 
 
-use_table(openrouter_limits.bundled())
+use_table(bundled(openrouter_limits.TABLE))
 
 
 def is_free(model):

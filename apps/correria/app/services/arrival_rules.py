@@ -15,8 +15,8 @@ from datetime import datetime, time, timedelta
 
 from services import alarm_clock
 from integrations import house_assist
-from integrations.house_assist import fold
 from board import catalog
+from shared.text import fold_keep_spaces
 import contextlib
 
 TAG, CHANNEL = "correria-chegada", "Chegou em casa"
@@ -162,8 +162,8 @@ def situation(x, g, now):
 
 def rest_break(events, name):
     """O dia todo de férias, de recesso ou sem aula, na agenda da pessoa ou da casa."""
-    return any(isinstance(e, dict) and e.get("dia_todo") and not e.get("modelo") and fold(e.get("de") or "casa") in ("casa", fold(name))
-               and REST_BREAK.search(fold(e.get("titulo") or "")) for e in events)
+    return any(isinstance(e, dict) and e.get("dia_todo") and not e.get("modelo") and fold_keep_spaces(e.get("de") or "casa") in ("casa", fold_keep_spaces(name))
+               and REST_BREAK.search(fold_keep_spaces(e.get("titulo") or "")) for e in events)
 
 
 class Arrivals:

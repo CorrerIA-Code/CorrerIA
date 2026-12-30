@@ -45,7 +45,6 @@ class InList(SAEM.Base):
         self.assertEqual(t["tempo"], {"h": 90}, "o IGDB não respondeu: fica o de antes")
         R.apply_details(t, {"tempo": {}}, support.TODAY)
         self.assertEqual(t["tempo"], {})
-        self.assertEqual([R.play_time({"tempo": v}) for v in (None, {}, {"c": 9}, {"n": 5, "c": 9}, {"h": 2, "n": 5})], [0, 0, 9, 5, 2])
         self.assertEqual([R.hours_txt(m) for m in (40, 60, 95, 720)], ["40 min", "1 hora", "2 horas", "12 horas"])
 
     def test_quem_ja_estava_ganha_na_volta(self):

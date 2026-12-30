@@ -11,6 +11,7 @@ import urllib.parse
 
 from integrations import apps as A
 from services.round_catalog import DEFAULT, EMPTY, MORE, stage
+from shared.text import fold
 
 END = ("Não mude nada agora: só leia e conte. Responda assim: primeiro uma linha só com «TOTAL: N» (N é o número do que você achou "
        "para esta etapa; 0 se não há nada); depois uma frase curta com o total; depois, se houver itens, um por linha, "
@@ -50,34 +51,29 @@ def _ready(src):
 NEGATE_RE = re.compile(r"(?<![a-z0-9])(nao|nunca|menos|exceto|sem|fora|pular|pule|tirar|tire)(?![a-z0-9])")
 
 
-def _norm(t):
-    import unicodedata
-    return " ".join("".join(c for c in unicodedata.normalize("NFD", str(t or "").lower()) if unicodedata.category(c) != "Mn").split())
-
-
 def rule_when(text, rooms):
     """{fora: [cômodos]} | {so: [cômodos]} | {} (nenhum cômodo reconhecido na frase)."""
-    t, findings = f" {_norm(text)} ", []
-    for c in sorted({str(c) for c in rooms or [] if _norm(c)}, key=lambda c: (-len(_norm(c)), c)):
-        target = re.compile(rf"(?<![a-z0-9]){re.escape(_norm(c))}(?![a-z0-9])")
+    t, findings = f" {fold(text)} ", []
+    for c in sorted({str(c) for c in rooms or [] if fold(c)}, key=lambda c: (-len(fold(c)), c)):
+        target = re.compile(rf"(?<![a-z0-9]){re.escape(fold(c))}(?![a-z0-9])")
         if target.search(t):
             findings.append(c)
             t = target.sub(" ", t)
     if not findings:
         return {}
     order = [c for c in rooms if c in findings]
-    return {"fora": order} if NEGATE_RE.search(_norm(text)) else {"so": order}
+    return {"fora": order} if NEGATE_RE.search(fold(text)) else {"so": order}
 
 
 def valid_at(e, where):
     """A etapa sai neste cômodo? (sem regra, ou numa ronda sem cômodo, sempre)"""
-    n = _norm(where)
+    n = fold(where)
     if not e or not n:
         return True
     if e.get("fora"):
-        return n not in {_norm(c) for c in e["fora"]}
+        return n not in {fold(c) for c in e["fora"]}
     if e.get("so"):
-        return n in {_norm(c) for c in e["so"]}
+        return n in {fold(c) for c in e["so"]}
     return True
 
 

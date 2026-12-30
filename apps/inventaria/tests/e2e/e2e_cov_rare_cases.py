@@ -19,7 +19,7 @@ async def body(r, p):
     # -- o Falar e o microfone: o pedaço sem número, as observações que se juntam, sem a API
     r.eq(await js("""
         const a = T.splitSpoken('mesa, 300 reais, cadeira, mil reais, reais, real; estante, 2.499,90');
-        return [a.map((x) => [x.name, x.value || 0, x.details || ''].join('|')).join(' / '), T.valueOf('reais'), T.microphoneError({ name: 'NoApi' }).slice(0, 30), T.microphoneError(null)]"""),
+        return [a.map((x) => [x.name, x.value || 0, x.details || ''].join('|')).join(' / '), T.valueOf('reais'), T.micError({ name: 'NoApi' }).slice(0, 30), T.micError(null)]"""),
          ["Mesa|300| / Cadeira|1000|reais; real / Estante|2499.9|", 0, "Este navegador não deixa usar ", "Não consegui abrir o microfone. Tente de novo."], "o Falar: o pedaço sem número e as observações que se juntam; o microfone sem a API")
 
     # -- a Conversa com a ficha aberta, com o item e o cômodo que sumiram; as ideias de um item

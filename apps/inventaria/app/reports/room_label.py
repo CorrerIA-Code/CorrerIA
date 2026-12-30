@@ -61,11 +61,6 @@ def link(base, full_path, room, zone=""):
     return f"{base}{full_path}/comodo/{room}" + (f"/zona/{urllib.parse.quote(zone, safe='')}" if zone else "")
 
 
-def per_sheet(dimension):
-    (_, _, cols, lins, _, _), _ = SIZES[dimension]
-    return cols * lins
-
-
 def fits(text, wid, alt, larger, smaller):
     """(tamanho, linhas) da maior letra em que o nome cabe sem partir palavra, em até 3 linhas enquanto a letra é grande; na menor,
     o que sobra sai com «…»."""

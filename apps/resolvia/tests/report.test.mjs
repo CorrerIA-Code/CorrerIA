@@ -5,9 +5,10 @@ import assert from "node:assert/strict";
 import { pendingIssues, reportHtml, dueText, reportPdf, pdfName, charts, listLooks, DOWNLOAD } from "../rootfs/app/reports/report.js";
 import { Pdf, winAnsi, textWidth, wrap, rgb, glyphChar, isGlyph } from "../rootfs/app/shared/pdf.js";
 import { trends, short } from "../rootfs/app/services/trends.js";
-import { ymd, DAY } from "../rootfs/app/data/history.js";
+import { DAY } from "../rootfs/app/data/history.js";
 import { drawing, problems, readTags } from "./_pdf.mjs";
 import { colorById } from "../frontend/src/helpers/util.js";
+import { toIsoDay } from "../rootfs/app/shared/dates.js";
 
 const NOW = new Date(2026, 10, 7, 17, 0).getTime();
 const LISTS = [
@@ -328,7 +329,7 @@ describe("Gráficos no relatório (2.47.0)", () => {
 // The PDF writer is the same file of the MemorIA, which draws a small picture in the place of a character (its emojis): here nothing uses it, but
 // the file is tested the same: the charts of the history, the same as in Mais › Gráficos, on the page and in the PDF
 describe("Gráficos do histórico no relatório (2.159.0)", () => {
-  const day = (n) => ymd(NOW + n * DAY);
+  const day = (n) => toIsoDay(NOW + n * DAY);
   const IDS = ["todo.casa", "todo.mercado"];
   const HIST = (n) => {
     const days = {};

@@ -14,11 +14,11 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
-from ai import central as C
 from data import tables
 from integrations import notebook
 from services import known_networks
 import settings
+from shared import safe_files
 
 HA_APPS = ipaddress.ip_network("172.30.32.0/23")  # a rede dos apps do Home Assistant: é de lá que o Cloudflared chama
 DAYS = 7
@@ -67,7 +67,7 @@ class AccessLog:
     def data(self):
         """Com a trava."""
         if self.d is None:
-            d = C._read_json(self.file)
+            d = safe_files.read_dict(self.file)
             dic = lambda v: v if isinstance(v, dict) else {}  # noqa: E731
             num = lambda v: {k: n for k, n in dic(v).items() if isinstance(n, (int, float)) and not isinstance(n, bool)}  # noqa: E731
             self.d = {"comecou": d["comecou"] if isinstance(d.get("comecou"), str) and _day(d["comecou"]) else self._today().isoformat(),

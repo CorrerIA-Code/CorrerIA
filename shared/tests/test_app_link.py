@@ -87,3 +87,14 @@ class TestConnection(unittest.TestCase):
         self.assertEqual(self.c.last["app"], ("CronologIA" + "x" * 50)[:40])
         self.assertTrue(self.c.authorized({"Authorization": f"Bearer {k}"}))
         self.assertEqual(self.c.last["app"], "outro módulo")
+
+    def test_the_file_of_another_app(self):
+        file = os.path.join(self.share, "outro.json")
+        self.assertIsNone(app_link.read_link(file), "sem o arquivo")
+        good = {"url": "http://exemplo:8099", "chave": "inventada", "compras": "/api/integracao/compras"}
+        for data, route, reads in ((good, None, True), (good, "compras", True), (good, "recebimentos", False), (dict(good, compras="http://fora"), "compras", False), (dict(good, chave=""), None, False),
+                                   ({"ip_url": "http://10.0.0.2:8099", "chave": "inventada"}, None, True), ({"chave": "inventada"}, None, False), ([good], None, False)):
+            with self.subTest(data=data, route=route):
+                with open(file, "w", encoding="utf-8") as f:
+                    json.dump(data, f)
+                self.assertEqual(app_link.read_link(file, route), data if reads else None)

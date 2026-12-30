@@ -19,6 +19,7 @@ import urllib.request
 from datetime import datetime
 
 from data import tables
+from shared import internet, safe_files
 
 SCOPE = "casa"
 MAX_CLIENTS = 50
@@ -87,22 +88,6 @@ def _host(u):
         return h.encode("ascii", "backslashreplace").decode()
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *a, **k):  # noqa: ARG002  (o documento vem do próprio endereço, sem desvio)
-        return None
-
-
-def _enable(ips, port, *r):
-    """Um endereço de cada vez, como o socket.create_connection faz com os de um nome: numa casa sem IPv6, o primeiro pode ser um IPv6 que
-    nunca liga."""
-    for ip in ips[:-1]:
-        try:
-            return socket.create_connection((ip, port), *r)
-        except OSError:
-            continue
-    return socket.create_connection((ips[-1], port), *r)
-
-
 class _PinnedAddressHandler(urllib.request.HTTPSHandler):
     """Conecta nos IPs que foram conferidos; o certificado continua sendo o do nome. Se o urllib resolvesse o nome de novo, um DNS que muda
     de resposta (DNS rebinding) levaria o pedido para a rede da casa."""
@@ -116,7 +101,7 @@ class _PinnedAddressHandler(urllib.request.HTTPSHandler):
 
         class Connection(http.client.HTTPSConnection):
             def connect(self):
-                sock = _enable(ips, self.port, self.timeout)
+                sock = internet._enable(ips, self.port, self.timeout)
                 self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
         return self.do_open(Connection, req, context=self._context)
 
@@ -135,7 +120,7 @@ def fetch_cimd(url):
         raise OAuthError("invalid_client", "O endereço do cliente não é da internet.")
     request = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "CorrerIA"})
     try:
-        with urllib.request.build_opener(_NoRedirect, _PinnedAddressHandler(ips)).open(request, timeout=5) as r:
+        with urllib.request.build_opener(internet.NoRedirect, _PinnedAddressHandler(ips)).open(request, timeout=5) as r:
             body = r.read(CIMD_MAX + 1)
     except (http.client.HTTPException, OSError, ValueError):
         raise OAuthError("invalid_client", "Não consegui ler o documento do cliente.") from None
@@ -179,11 +164,7 @@ class Authorization:
 
     # ---------------------------------------------------------------- arquivo
     def _read(self):
-        try:
-            with open(self.file, encoding="utf-8") as f:
-                d = json.load(f)
-        except (OSError, ValueError):
-            d = {}
+        d = safe_files.read_dict(self.file)
         return {"clientes": d.get("clientes") if isinstance(d.get("clientes"), dict) else {},
                 "conexoes": d.get("conexoes") if isinstance(d.get("conexoes"), dict) else {}}
 

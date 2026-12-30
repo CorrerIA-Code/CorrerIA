@@ -8,6 +8,7 @@ import unittest.mock as mock
 import zipfile
 from datetime import date, datetime, timedelta
 
+from shared.text import fold_keep_spaces
 from tests import test_central as TC
 from ai import ai_correria as I
 from ai import mcp
@@ -552,7 +553,7 @@ class TheTools(Base):
         for text, comes in (("a cada 15 dias, me conta os mods novos de Half-Life 2", True), ("para de acompanhar os mods", True), ("dá preferência ao moddb e ao nexus", True), ("me avisa quando sair livro novo da autora", True),
                             ("quanto gastei este mês?", False), ("o que tem na agenda de hoje?", False)):
             with self.subTest(text=text):
-                self.assertEqual(bool(apps.SENTENCES["correria"].search(apps._strip_accent(text))), comes)
+                self.assertEqual(bool(apps.SENTENCES["correria"].search(fold_keep_spaces(text))), comes)
 
     def test_off_and_without_ai(self):
         self.assertTrue(S.TOOL_DEF.find("correria_acompanhar_assunto"))

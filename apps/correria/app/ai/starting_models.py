@@ -1,9 +1,9 @@
 """O modelo com que uma chave nova começa e o da etiqueta Melhor custo-benefício, da tabela starting-models. O padrão é o de quem está sem a lista da empresa: com ela, o
 model_list.py escolhe o mais novo da mesma linha."""
-import json
-import os
 import re
 from datetime import date
+
+from shared.live_tables import bundled
 
 TABLE = "starting-models"
 STARTS = {"claude": "claude-", "gemini": "gemini-", "chatgpt": "gpt-"}
@@ -34,12 +34,7 @@ def use_table(data):
     RECOMMENDED.update({company: [(date.fromisoformat(r["desde"]), r["modelo"]) for r in data["indicados"][company]] for company in STARTS})
 
 
-def _bundled():
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", f"{TABLE}.json"), encoding="utf-8") as f:
-        return json.load(f)["data"]
-
-
-use_table(_bundled())
+use_table(bundled(TABLE))
 
 
 def recommended(company, day=None):

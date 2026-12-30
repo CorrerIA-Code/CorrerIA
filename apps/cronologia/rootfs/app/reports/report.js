@@ -5,6 +5,8 @@ import { accountOf, restOf, summaryCards, weekLetters, doseWeeks, topDates, dayS
 import { nameColors } from "../helpers/colors.js";
 import { saysWho, saysWhoDoes } from "../services/take-turns.js";
 import { Pdf, wrap, textWidth } from "../shared/pdf.js";
+import { toIsoDay } from "../shared/dates.js";
+import { drawFooter } from "../shared/pdf-footer.js";
 
 const DAY_MS = 86400000;
 const pad = (n) => String(n).padStart(2, "0");
@@ -16,7 +18,6 @@ export const PALETTE_HEX = {
   turquesa: "#3CCBDA", azul: "#62B5FF", indigo: "#8F9BFF", lilas: "#B99BFF", rosa: "#FF77A9", grafite: "#9CA3AF",
 };
 
-const ymdOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const brOf = (ymd) => (/^\d{4}-\d{2}-\d{2}$/.test(ymd || "") ? `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}/${ymd.slice(0, 4)}` : String(ymd || ""));
 const parseYmd = (s) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ""));
@@ -81,17 +82,17 @@ export function rangeFromKey(dateRange = "30d", now = new Date(), { inicio: star
       // a revisão: até um ano (como o «Último ano»); mais que isso, o ano que acaba no fim escolhido
       s = Math.round((src - ds) / DAY_MS) > 365 ? addDays(src, -365) : ds;
       e = src;
-      label = `${brOf(ymdOf(s))} a ${brOf(ymdOf(e))}`;
+      label = `${brOf(toIsoDay(s))} a ${brOf(toIsoDay(e))}`;
     }
   }
   const endExcl = addDays(e, 1);
   const days = Math.max(1, Math.round((endExcl - s) / DAY_MS));
   return {
     periodo: dateRange,
-    startYmd: ymdOf(s),
-    endYmd: ymdOf(e),
-    startIso: `${ymdOf(s)}T00:00:00`,
-    endIso: `${ymdOf(endExcl)}T00:00:00`,
+    startYmd: toIsoDay(s),
+    endYmd: toIsoDay(e),
+    startIso: `${toIsoDay(s)}T00:00:00`,
+    endIso: `${toIsoDay(endExcl)}T00:00:00`,
     dias: days,
     label,
   };
@@ -101,23 +102,6 @@ function timeLabel(ev) {
   if (ev.all_day || /^\d{4}-\d{2}-\d{2}$/.test(String(ev.start || ""))) return "Dia inteiro";
   const m = /T(\d{2}:\d{2})/.exec(String(ev.start || ""));
   return m ? m[1] : "";
-}
-
-/** O raio do CorrerIA (o do Sobre), num quadro de 24. */
-const RADIUS = [[13, 2], [3, 14], [12, 14], [11, 22], [21, 10], [12, 10]];
-
-/** O quadrado de cantos redondos inclinado (o fundo do raio), em pontos para o pdf.path. */
-function tiltedSquare(cx, cy, s, r, degrees) {
-  const a = (degrees * Math.PI) / 180;
-  const h = s / 2 - r;
-  const pts = [];
-  for (const [ox, oy, ini] of [[h, h, 0], [-h, h, 90], [-h, -h, 180], [h, -h, 270]]) {
-    for (let k = 0; k <= 6; k++) {
-      const t = ((ini + k * 15) * Math.PI) / 180;
-      pts.push([ox + r * Math.cos(t), oy + r * Math.sin(t)]);
-    }
-  }
-  return pts.map(([x, y]) => [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)]);
 }
 
 /** When an event ends, in ms (an all-day one: the midnight of its end day, local time). */
@@ -182,7 +166,7 @@ export function cronologiaReportData({
 }) {
   const scopedCals = calId ? calendars.filter((c) => c.entity_id === calId) : calendars;
   const readSet = scopedCals.filter((c) => !c.semResposta);
-  const day0 = today || ymdOf(new Date(now));
+  const day0 = today || toIsoDay(new Date(now));
   const cutoff = sumDays(day0, 1 - MARK_DAYS);
   const inPeriod = (d) => isYmd(d) && (!startYmd || d >= startYmd) && (!endYmd || d <= endYmd);
 
@@ -313,10 +297,10 @@ export function cronologiaReportData({
     const first = before.desde || cutoff;
     if (first > startYmd) since = first;
   }
-  const noBrands = !!since && since > endYmd; // nenhum dia do período tem marcação nem histórico
+  const noMarks = !!since && since > endYmd; // nenhum dia do período tem marcação nem histórico
   const mutedList = scopedCals.filter((c) => c.semResposta).map((c) => c.name || c.entity_id);
   const notesList = [
-    noBrands ? "O CronologIA não tem as marcas das rotinas e dos remédios desse período." : since ? `Rotinas e remédios contam desde ${brOf(since)}: antes disso, o CronologIA não tem as marcas.` : "",
+    noMarks ? "O CronologIA não tem as marcas das rotinas e dos remédios desse período." : since ? `Rotinas e remédios contam desde ${brOf(since)}: antes disso, o CronologIA não tem as marcas.` : "",
     mutedList.length ? `${mutedList.join(", ")}: ${mutedList.length === 1 ? "o calendário não respondeu e ficou de fora" : "os calendários não responderam e ficaram de fora"}.` : "",
   ].filter(Boolean);
   const allLists = isYmd(startYmd) && startYmd < cutoff && !(endYmd < cutoff) ? brOf(cutoff) : "";
@@ -371,7 +355,7 @@ export function cronologiaReportData({
   let demeritsTotal = 0;
   if (scoreOn && score && Array.isArray(score.entries)) {
     for (const e of score.entries) {
-      if (!inPeriod(ymdOf(new Date(e.at)))) continue;
+      if (!inPeriod(toIsoDay(new Date(e.at)))) continue;
       const pts = Number(e.points) || 0;
       const who = e.who || "Sem nome";
       pointsByPerson.set(who, (pointsByPerson.get(who) || 0) + pts);
@@ -418,7 +402,7 @@ export function cronologiaReportData({
       remediosTomados: med.feitos,
       remediosPorVir: med.porVir,
       remediosPct: pctOf(med.feitos, med.de),
-      semMarcas: noBrands,
+      semMarcas: noMarks,
       pontosTotal: pointsTotal,
       demeritosTotal: demeritsTotal,
     },
@@ -493,7 +477,7 @@ export function sentenceOfPoints(pointList) {
 }
 
 /** O dia e a hora em que o PDF saiu: «26/12/2026 às 15:04». */
-export const whenLeft = (now) => `${brOf(ymdOf(now))} às ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+export const whenLeft = (now) => `${brOf(toIsoDay(now))} às ${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
 /** O cabeçalho dos PDFs daqui (o Relatório e, 1.236.0, a folha do médico): 74 de altura, e o texto começa 90 abaixo do y. */
 export function pdfHeader(pdf, { M, W, y, cor: color, titulo: title, meta }) {
@@ -519,35 +503,8 @@ export function pdfHeader(pdf, { M, W, y, cor: color, titulo: title, meta }) {
   pdf.text(tx0, y + 60, cleanTxt(meta.join(" · ")), { size: 9.5, color: "#667085" });
 }
 
-/** O pé de cada página dos PDFs daqui. */
-export function pdfFooter(pdf, { M, W, cor: color }) {
-  // No pé de cada página, a marca CorrerIA Code como no Sobre (o raio no quadrado inclinado na cor do app, Correr**IA** Code, DESENVOLVIMENTO DE
-  // SOFTWARES), no meio, e o número da página à direita, com mais de uma; o mesmo pé do ResolvIA
-  const totalPags = pdf.pages.length;
-  const what = "DESENVOLVIMENTO DE SOFTWARES";
-  const nomeW = textWidth("CorrerIA Code", 10.5, true);
-  const blockW = 16 + 8 + Math.max(nomeW, textWidth(what, 6, true, 0.9));
-  pdf.pages.forEach((pg, idx) => {
-    pdf.ops = pg;
-    pdf.begin(null); // o pé é enfeite: o leitor de tela pula
-    const fy = pdf.H - 34;
-    pdf.line(M, fy - 16, M + W, fy - 16, { color: "#E2E6EC", width: 0.6 });
-    const bx = pdf.W / 2 - blockW / 2;
-    pdf.path(tiltedSquare(bx + 8, fy + 1, 16, 4, -8), { fill: color, close: true });
-    const ang = (-8 * Math.PI) / 180;
-    pdf.path(
-      RADIUS.map(([zx, zy]) => [(zx - 12) * 0.46, (zy - 12) * 0.46]).map(([zx, zy]) => [bx + 8 + zx * Math.cos(ang) - zy * Math.sin(ang), fy + 1 + zx * Math.sin(ang) + zy * Math.cos(ang)]),
-      { fill: "#1a1210", close: true },
-    );
-    const tx = bx + 24;
-    pdf.text(tx, fy, "Correr", { size: 10.5, bold: true, color: "#151922" });
-    pdf.text(tx + textWidth("Correr", 10.5, true), fy, "IA", { size: 10.5, bold: true, color: color });
-    pdf.text(tx + textWidth("CorrerIA", 10.5, true), fy, " Code", { size: 10.5, bold: true, color: "#151922" });
-    pdf.text(tx, fy + 9, what, { size: 6, bold: true, color: "#667085", spacing: 0.9 });
-    if (totalPags > 1) pdf.text(M + W, fy + 4, `página ${idx + 1} de ${totalPags}`, { size: 8, color: "#667085", align: "right" });
-    pdf.end();
-  });
-}
+/** O pé de cada página dos PDFs daqui, com as cores deles. */
+export const pdfFooter = (pdf, { M, W, cor: color }) => drawFooter(pdf, { M, W, A: color, AT: color, C: { line: "#E2E6EC", fg: "#151922", mut: "#667085" }, rule: 0.6 });
 
 /**
  * Gera o PDF A4 do relatório do CronologIA (zero dependências, usando pdf.js). cartoes: os ids dos que aparecem, na ordem da Ordem dos cartões da

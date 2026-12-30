@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.120.11
+
+- **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só, e os **Gráficos** leem os seus dados uma vez só. Nada muda na tela nem no que está guardado.
+
 ## 0.120.10
 
 - **Livros e jogos da Amazon**: se o Google Books mudar a versão, a BrasilAPI o endereço ou a Amazon pedir outra versão do Windows, o OdisseIA segue sem esperar uma versão nova.

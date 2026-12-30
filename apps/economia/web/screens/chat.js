@@ -12,7 +12,7 @@ import { cuts, yearDate, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, nothing, chunks, excerpts, valorVivo } from "../shared/lit.js";
 import { SimulatedRecorder } from "../shared/voice-demo.js";
-import { VoiceRecorder, VOICE_RATE_PT, microphoneError } from "../shared/voice-recorder.js";
+import { Recorder, VOICE_RATE, micError } from "../shared/voice-recorder.js";
 import { goesOnList, renderHist, goesToHistory } from "./history.js";
 import { shrinks } from "./list-photo.js";
 import { purchaseToday, renderList } from "./list.js";
@@ -434,7 +434,7 @@ function startsChatVoice(){
   if (CHAT.grav || REC) return;
   CHAT.voz = 'starting'; renderChatMic(); voiceChatMsg('Abrindo o microfone…');
   var simulate = MODE !== 'addon' && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-  var g = simulate ? new SimulatedRecorder() : new VoiceRecorder();
+  var g = simulate ? new SimulatedRecorder() : new Recorder();
   CHAT.grav = g; recInHistory();
   g.start().catch(function(err){
     g.cancel(); if (CHAT.grav === g) CHAT.grav = null;
@@ -444,8 +444,8 @@ function startsChatVoice(){
     if (!CHAT.grav || !CHAT.aberto){ toVoiceChat(); return; }
     CHAT.voz = 'on'; renderChatMic(); voiceChatMsg('Ouvindo… toque no microfone quando terminar.');
     clearInterval(CHAT.gravT);
-    CHAT.gravT = setInterval(function(){ if (!CHAT.grav) return clearInterval(CHAT.gravT); if (CHAT.grav.segundos() >= CHAT_VOICE_MAX_S) finishVoiceChat(); }, 250);
-  }, function(err){ CHAT.grav = null; CHAT.voz = 'off'; renderChatMic(); voiceChatMsg(microphoneError(err), true); });
+    CHAT.gravT = setInterval(function(){ if (!CHAT.grav) return clearInterval(CHAT.gravT); if (CHAT.grav.seconds() >= CHAT_VOICE_MAX_S) finishVoiceChat(); }, 250);
+  }, function(err){ CHAT.grav = null; CHAT.voz = 'off'; renderChatMic(); voiceChatMsg(micError(err), true); });
 }
 export function toVoiceChat(noHist){
   clearInterval(CHAT.gravT); if (CHAT.grav) CHAT.grav.cancel(); CHAT.grav = null;
@@ -456,7 +456,7 @@ function finishVoiceChat(){
   var g = CHAT.grav; if (!g) return;
   clearInterval(CHAT.gravT); CHAT.grav = null; recOutHistory();
   var pcm = g.stop();
-  if (pcm.length < VOICE_RATE_PT * 0.4){ CHAT.voz = 'off'; renderChatMic(); voiceChatMsg('Não ouvi nada. Toque no microfone e fale.', true); return; }
+  if (pcm.length < VOICE_RATE * 0.4){ CHAT.voz = 'off'; renderChatMic(); voiceChatMsg('Não ouvi nada. Toque no microfone e fale.', true); return; }
   CHAT.voz = 'enviando'; renderChatMic(); voiceChatMsg('Transcrevendo…');
   var tr = MODE !== 'addon' ? new Promise(function(ok){ setTimeout(function(){ ok({texto:'Onde a compra fica mais barata?'}); }, 700); })
     : fetch('api/voz', {method:'POST', headers:{'Content-Type':'application/octet-stream'}, body:pcm.buffer})

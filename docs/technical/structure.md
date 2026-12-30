@@ -63,7 +63,7 @@ Em Lit nos oito: em `web/` nos cinco apps em Python (o [screens-lit.md](screens-
 | `helpers` | formatar, somar, comparar |
 | `styles` | o CSS por assunto |
 | `markup` | os pedaços do HTML (só o EconomIA) |
-| `shared` | cópias de `shared/web`, `shared/web/parts` ou `shared/lit`: não se editam |
+| `shared` | cópias de `shared/web`, `shared/web/parts`, `shared/lit` ou `shared/browser` (o que é igual nas oito telas): não se editam |
 
 Em Lit, o componente do app está em `core/`, e cada tela é um mixin (`export const TodayScreen = (Base) => class extends Base { … }`). O que o
 `shared/lit` precisa saber do app está no `core/app.js` e no `core/server-calls.js`; a ordem do CSS, no `styles/index.js`.

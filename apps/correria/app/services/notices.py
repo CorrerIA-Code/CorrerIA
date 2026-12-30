@@ -13,7 +13,6 @@ from integrations import house_assist
 from services import data_panel as backups
 from ai import ai_correria as ia
 from ai import provider_apis
-from services import rounds
 from integrations import whatsapp
 from ai import answer, mcp_server, screen_chat
 import context
@@ -21,6 +20,7 @@ from data import store
 from integrations import home_assistant, sensors
 from services import config, round_steps, state
 import settings
+from shared.text import fold_keep_spaces
 
 
 def _overdue_for_screen(behind):
@@ -48,12 +48,6 @@ def notice_text(behind):
 
 def _notice_title(behind):
     return "Ronda da casa" if all(a.get("ronda", "casa") == "casa" for a in behind) else "Rondas"
-
-
-def late_rounds(rooms, now=None):
-    """Os cômodos sem ronda há mais de ronda_dias (com o aviso ligado). Um cômodo que nunca teve ronda só conta depois da
-    primeira ronda da casa: numa instalação nova não há do que avisar."""
-    return round_steps.all_late([{"id": "casa", "nome": rounds.ROUNDS["casa"]["nome"], "onde": list(rooms)}], now)
 
 
 def check_rounds():
@@ -259,13 +253,13 @@ def send_message_note(to, message, person=None):
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
         raise house_assist.HomeError("Não consegui ver as pessoas da casa no Home Assistant.") from e
     src = str((person or {}).get("nome") or "").strip()
-    target = house_assist.fold(to).strip()
+    target = fold_keep_spaces(to).strip()
     if ALL_RE.match(target):
         who = [p for p in folks if p["celulares"] and p["id"] != (person or {}).get("id")]
         if not who:
             raise house_assist.HomeError("Nenhuma outra pessoa da casa tem celular para receber avisos.")
     else:
-        who = [p for p in folks if house_assist.fold(p["nome"]).strip() == target] or [p for p in folks if house_assist.fold(p["nome"]).split()[:1] == [target]]
+        who = [p for p in folks if fold_keep_spaces(p["nome"]).strip() == target] or [p for p in folks if fold_keep_spaces(p["nome"]).split()[:1] == [target]]
         if not who:
             raise house_assist.HomeError(f"{to} não é uma pessoa da casa. As pessoas: {', '.join(p['nome'] for p in folks) or 'nenhuma'}.")
         if not who[0]["celulares"]:

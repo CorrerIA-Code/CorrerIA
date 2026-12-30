@@ -10,12 +10,12 @@ from integrations import backup_ha
 from integrations.house_assist import TIME
 from integrations.house_assist import _br
 from integrations.house_assist import _num
-from integrations.house_assist import fold
 from integrations.house_assist import state_txt
 from board import catalog
 from board import settings
 from board import lines
 from board import apps
+from shared.text import fold_keep_spaces
 
 
 def value(s):
@@ -177,7 +177,7 @@ def _weather(states, map_data):
         elif dc == "humidity" and unit == "%":
             humidity.setdefault(area, []).append(n)
     rows = []
-    for area in sorted(set(temp) | set(humidity), key=fold):
+    for area in sorted(set(temp) | set(humidity), key=fold_keep_spaces):
         # Cada parte com o ícone dela (PARTES); o valor em texto fica para quem ainda não desenha as partes
         parts = [{"ic": "temperatura", "texto": f"{_br(sum(x for x, _ in temp[area]) / len(temp[area]), 1)} {temp[area][0][1]}"}] if area in temp else []
         if area in humidity:
@@ -199,7 +199,7 @@ def _lights(states, map_data):
     lights = lights_of(states)
     if not lights:
         return []
-    lit = sorted((s for s in lights if s.get("state") == "on"), key=lambda s: (fold(map_data.get(s["entity_id"]) or "~"), fold(settings._name_of(s))))
+    lit = sorted((s for s in lights if s.get("state") == "on"), key=lambda s: (fold_keep_spaces(map_data.get(s["entity_id"]) or "~"), fold_keep_spaces(settings._name_of(s))))
     return [{"nome": "Acesas", "valor": f"{len(lit)} de {len(lights)}" if lit else "nenhuma", "destaque": True}] + \
         [{"nome": settings._name_of(s), "valor": map_data.get(s["entity_id"]) or "acesa"} for s in lit[:catalog.MAX_SENSORS - 1]]
 
@@ -290,7 +290,7 @@ def _playing(states, map_data):
     players = [s for s in states if str(s.get("entity_id") or "").startswith("media_player.") and _alive(s)]
     if not players:
         return []
-    playing = sorted((s for s in players if s.get("state") == "playing"), key=lambda s: (fold(map_data.get(s["entity_id"]) or "~"), fold(settings._name_of(s))))
+    playing = sorted((s for s in players if s.get("state") == "playing"), key=lambda s: (fold_keep_spaces(map_data.get(s["entity_id"]) or "~"), fold_keep_spaces(settings._name_of(s))))
 
     def what(s):
         a = s.get("attributes") or {}
@@ -309,7 +309,7 @@ def _air(states, map_data):
     airs = [s for s in states if str(s.get("entity_id") or "").startswith("climate.") and _alive(s)]
     if not airs:
         return []
-    enabled = sorted((s for s in airs if s.get("state") != "off"), key=lambda s: fold(settings._name_of(s)))
+    enabled = sorted((s for s in airs if s.get("state") != "off"), key=lambda s: fold_keep_spaces(settings._name_of(s)))
 
     def how(s):
         a = s.get("attributes") or {}
@@ -342,7 +342,7 @@ def _security(states, map_data):
     if locks:
         rows.append({"nome": "Fechaduras", "valor": (f"{len(open_ones)} destrancada" + ("s" if len(open_ones) > 1 else "")) if open_ones else "todas trancadas",
                        **({} if alarms else {"destaque": True})})
-    rows += [{"nome": settings._name_of(s), "valor": state_txt(s)} for s in sorted(locks, key=lambda s: (s.get("state") == "locked", fold(settings._name_of(s))))]
+    rows += [{"nome": settings._name_of(s), "valor": state_txt(s)} for s in sorted(locks, key=lambda s: (s.get("state") == "locked", fold_keep_spaces(settings._name_of(s))))]
     return rows[:catalog.MAX_SENSORS]
 
 
@@ -353,7 +353,7 @@ NO_EXTERNAL_RESPONSE = (*catalog.OFF_BOARD, "button", "event", "image", "camera"
 def _without_answer(states, map_data):
     """Sem resposta: quantos aparelhos o Home Assistant não alcança e quais, com o cômodo."""
     muted_list = sorted((s for s in states if s.get("state") == "unavailable" and str(s.get("entity_id") or "").split(".")[0] not in NO_EXTERNAL_RESPONSE),
-                   key=lambda s: (fold(map_data.get(s["entity_id"]) or "~"), fold(settings._name_of(s))))
+                   key=lambda s: (fold_keep_spaces(map_data.get(s["entity_id"]) or "~"), fold_keep_spaces(settings._name_of(s))))
     return [{"nome": "Sem resposta", "valor": str(len(muted_list)) if muted_list else "tudo respondendo", "destaque": True}] + \
         [{"nome": settings._name_of(s), "valor": map_data.get(s["entity_id"]) or "", "tom": "atrasado"} for s in muted_list[:catalog.MAX_SENSORS - 1]]  # Em vermelho
 
@@ -362,7 +362,7 @@ def _home_up_to_date(states, now=None, backup=None, urgent=None, stale_since="")
     """Casa em dia: as atualizações pendentes (update.* ligado), as automações desligadas e o último backup (a mesma regra do
     casa_manutencao, no backup_ha.py). backup: o que o Home Assistant diz de onde ele está. urgente: a correção grave que falta nesta
     versão ({corrigido, seguranca}), que vem primeiro. stale_since: o dia em que as listas das falhas pararam de abrir."""
-    ups = sorted((s for s in states if str(s.get("entity_id") or "").startswith("update.") and s.get("state") == "on"), key=lambda s: fold(settings._name_of(s)))
+    ups = sorted((s for s in states if str(s.get("entity_id") or "").startswith("update.") and s.get("state") == "on"), key=lambda s: fold_keep_spaces(settings._name_of(s)))
     autos = [s for s in states if str(s.get("entity_id") or "").startswith("automation.") and s.get("state") == "off"]
     ha = next((s for s in ups if (s.get("attributes") or {}).get("title") == "Home Assistant Core"), None) if urgent else None
     ups = [s for s in ups if s is not ha]
@@ -408,7 +408,7 @@ def _fuel(text):
     if rows:
         pick = re.search(r"abasteça com (\w+)", t)
         return rows[:catalog.MAX_SENSORS - 1] + ([{"nome": "Abasteça com", "valor": pick.group(1)}] if pick else [])
-    return [lines._nothing("Buscando os preços na ANP")] if "buscando" in fold(t) else []
+    return [lines._nothing("Buscando os preços na ANP")] if "buscando" in fold_keep_spaces(t) else []
 
 
 def _balance(summary, forecast):
@@ -438,7 +438,7 @@ def _movement(states, map_data, now=None):
     sens = [s for s in states if str(s.get("entity_id") or "").startswith("binary_sensor.") and (s.get("attributes") or {}).get("device_class") in MOVE]
     if not sens:
         return []
-    on = sorted((s for s in sens if s.get("state") == "on"), key=lambda s: (fold(map_data.get(s["entity_id"]) or "~"), fold(settings._name_of(s))))
+    on = sorted((s for s in sens if s.get("state") == "on"), key=lambda s: (fold_keep_spaces(map_data.get(s["entity_id"]) or "~"), fold_keep_spaces(settings._name_of(s))))
     return [{"nome": "Com movimento", "valor": f"{len(on)} de {len(sens)}" if on else "nenhum", "destaque": True}] + \
         [{"nome": map_data.get(s["entity_id"]) or settings._name_of(s), "valor": apps._since(s, now) or "agora"} for s in on[:catalog.MAX_SENSORS - 1]]
 
@@ -448,7 +448,7 @@ def _enabled_items(states, map_data):
     everything = [s for s in states if str(s.get("entity_id") or "").split(".")[0] in ("switch", "fan")]
     if not everything:
         return []
-    on = sorted((s for s in everything if s.get("state") == "on"), key=lambda s: (fold(map_data.get(s["entity_id"]) or "~"), fold(settings._name_of(s))))
+    on = sorted((s for s in everything if s.get("state") == "on"), key=lambda s: (fold_keep_spaces(map_data.get(s["entity_id"]) or "~"), fold_keep_spaces(settings._name_of(s))))
     return [{"nome": "Ligados", "valor": f"{len(on)} de {len(everything)}" if on else "nenhum", "destaque": True}] + \
         [{"nome": settings._name_of(s), "valor": map_data.get(s["entity_id"]) or "ligado"} for s in on[:catalog.MAX_SENSORS - 1]]
 
@@ -460,7 +460,7 @@ VACUUMS = {"cleaning": "limpando", "docked": "na base", "returning": "voltando p
 def _vacuum_cleaner(states, map_data):
     """Aspirador: o que cada robô (vacuum.*) está fazendo e a bateria."""
     out = []
-    for s in sorted((s for s in states if str(s.get("entity_id") or "").startswith("vacuum.")), key=lambda s: fold(settings._name_of(s))):
+    for s in sorted((s for s in states if str(s.get("entity_id") or "").startswith("vacuum.")), key=lambda s: fold_keep_spaces(settings._name_of(s))):
         b = _num((s.get("attributes") or {}).get("battery_level"))
         st = str(s.get("state") or "")
         out.append({"nome": settings._name_of(s), "valor": VACUUMS.get(st, st) + (f" · bateria {int(b)}%" if b is not None else ""),
@@ -548,7 +548,7 @@ def _home_air(states, map_data, limits=None):
             continue
         label_text, unit, k = AR_CASA[dc]
         level = "bom" if v < lim[f"{k}_bom"] else "médio" if v < lim[f"{k}_medio"] else "ruim"
-        out.append((level != "ruim", fold(map_data.get(s["entity_id"]) or settings._name_of(s)),
+        out.append((level != "ruim", fold_keep_spaces(map_data.get(s["entity_id"]) or settings._name_of(s)),
                     {"nome": map_data.get(s["entity_id"]) or settings._name_of(s), "valor": f"{label_text} {_br(v, 0)} {unit} · {level}", **({"tom": "atrasado"} if level == "ruim" else {})}))
     return [x[2] for x in sorted(out, key=lambda x: x[:2])][:catalog.MAX_SENSORS]
 
@@ -569,7 +569,7 @@ def _internet(states, map_data):
         for s in states:
             eid, a = str(s.get("entity_id") or ""), s.get("attributes") or {}
             unit = str(a.get("unit_of_measurement") or "")
-            if eid.startswith("sensor.") and word in fold(f"{eid} {a.get('friendly_name') or ''}") and _num(s.get("state")) is not None \
+            if eid.startswith("sensor.") and word in fold_keep_spaces(f"{eid} {a.get('friendly_name') or ''}") and _num(s.get("state")) is not None \
                     and ((unit == "ms") if ms else ("bit/s" in unit or unit.lower() in ("mbps", "kbps", "gbps"))):
                 return _num(s["state"]), unit
         return None
@@ -586,7 +586,7 @@ def _phones(states, map_data):
     rastreador dela, como os Despertadores); carregando, diz; com 20% ou menos e sem carregar, em vermelho."""
     by_id = {s.get("entity_id"): s for s in states}
     out = []
-    for p in sorted((s for s in states if str(s.get("entity_id") or "").startswith("person.")), key=lambda s: fold(settings._name_of(s))):
+    for p in sorted((s for s in states if str(s.get("entity_id") or "").startswith("person.")), key=lambda s: fold_keep_spaces(settings._name_of(s))):
         for t in (p.get("attributes") or {}).get("device_trackers") or []:
             slug = str(t).split(".", 1)[-1]
             b = _num((by_id.get(f"sensor.{slug}_battery_level") or {}).get("state"))
@@ -621,7 +621,7 @@ def _doorbell(states, map_data, now=None):
     out = []
     for s in states:
         eid, a = str(s.get("entity_id") or ""), s.get("attributes") or {}
-        name = fold(f"{eid} {a.get('friendly_name') or ''}")
+        name = fold_keep_spaces(f"{eid} {a.get('friendly_name') or ''}")
         if eid.startswith("event.") and (a.get("device_class") == "doorbell" or "campainha" in name or "doorbell" in name):
             when = _time_of(s.get("state"), now)
         elif eid.startswith("binary_sensor.") and ("campainha" in name or "doorbell" in name):

@@ -1,9 +1,9 @@
 // O Pôr na lista do remédio que está acabando: a lista de compras do EconomIA (o app de compras da mesma família, 1.151.0 ou mais novo). Ele deixa
 // em /share/economia/integracao.json o endereço, uma chave e de quais apps aceita pedidos (compras_de): só com o CronologIA ali (a chave Remédios do
 // CronologIA, na Reposição de lá) o botão aparece. Só o nome do remédio vai; quem toma, a dose e quanto resta ficam aqui.
-import fs from "node:fs";
 import path from "node:path";
 import { foldText } from "../services/kinds.js";
+import { readLink } from "../shared/app-link.js";
 
 const coded = (code, message, more) => Object.assign(new Error(message), { code }, more);
 export const DOES_NOT_SHARE = "O EconomIA não está compartilhando. Lá, ligue Mais › Configurações › Opções › Reposição › Remédios do CronologIA.";
@@ -33,12 +33,7 @@ export class Shopping {
 
   /** O endereço e a chave de lá; null sem o EconomIA ou quando ele não aceita pedidos daqui. */
   info() {
-    try {
-      const j = JSON.parse(fs.readFileSync(this.file, "utf8"));
-      return j && j.chave && (j.url || j.ip_url) && this.isAccepted(j) ? j : null;
-    } catch {
-      return null;
-    }
+    return readLink(this.file, (j) => j.chave && (j.url || j.ip_url) && this.isAccepted(j));
   }
 
   async pedir(method, query = "", body = null) {

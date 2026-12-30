@@ -1,9 +1,9 @@
 """Os feriados nacionais que o GerencIA calcula quando a BrasilAPI não respondeu: os de data fixa e os que dependem da Páscoa. As datas vêm da tabela de
 app/tables ou da mais nova que o data/tables.py baixou; a mesma conta da tela (web/helpers/cash-math.js) e do holidays.js."""
-import json
-import os
 import re
 from datetime import date, timedelta
+
+from shared.live_tables import bundled
 
 DAY = re.compile(r"(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])")
 
@@ -24,12 +24,7 @@ def check_table(data):
         raise ValueError("feriados: os que dependem da Páscoa")
 
 
-def _bundled():
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "holidays.json"), encoding="utf-8") as f:
-        return json.load(f)["data"]
-
-
-_rules = _bundled()
+_rules = bundled("holidays")
 _years = {}
 
 

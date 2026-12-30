@@ -3,9 +3,10 @@
 // Assistant e a Alexa mostram só a tarefa. A que se repete volta com eles por fazer. Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { isDone, keyOf, failedMsg, didNotSave } from "../helpers/util.js";
+import { isDone, keyOf, failedMsg } from "../helpers/util.js";
 import { rejectedField } from "../shared/phone-keyboard.js";
-import { taskKey } from "../screens/rooms.js";
+import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { loadInto, renamedFrom, saveTask } from "../core/load.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
@@ -61,14 +62,8 @@ export const howManySteps = (itemList) => `${itemList.filter((p) => p.f).length}
 
 export const StepsMixin = (Base) =>
   class extends Base {
-    async _loadSteps() {
-      if (!this.hass || !this.hass.resolvia) return;
-      try {
-        this._passos = (await this.hass.callWS({ type: "resolvia/passos/get" })).passos || {};
-      } catch {
-        this._passos = this._passos || {};
-      }
-      this.requestUpdate();
+    _loadSteps() {
+      return loadInto(this, "resolvia/passos/get", (r) => (this._passos = r.passos || {}), () => (this._passos = this._passos || {}));
     }
 
     _stepsOf(listId, summary) {
@@ -78,13 +73,7 @@ export const StepsMixin = (Base) =>
 
     /** Põe os passos de uma tarefa ([] tira); `previous`: o nome de antes. */
     async _setTaskSteps(listId, summary, steps, previous = null) {
-      if (!this.hass || !this.hass.resolvia) return;
-      try {
-        this._passos = (await this.hass.callWS({ type: "resolvia/passos/set", entity_id: listId, summary, passos: stepsOk(steps), ...(previous != null ? { previous_summary: previous } : {}) })).passos || {};
-        this.requestUpdate();
-      } catch (err) {
-        didNotSave(this, err, "os passos", failedMsg("Não consegui guardar os passos.", err));
-      }
+      await saveTask(this, { type: "resolvia/passos/set", entity_id: listId, summary, passos: stepsOk(steps), ...renamedFrom(previous) }, (r) => (this._passos = r.passos || {}), "os passos");
     }
 
     async _saveTaskSteps(listId, summary, g, previous = null) {

@@ -9,6 +9,7 @@
 // mudança. O que não deu para ler nunca é gravado por cima: lê e junta antes.
 // Os dias e as conclusões vão no Exportar e no backup (copia), saem no Começar do zero (zerar) e voltam no Importar
 // e no Restaurar (restaurar).
+import { toIsoDay } from "../shared/dates.js";
 const DOC = { dias: "historico_dias", itens: "historico_itens" };
 
 export const DAY = 86400000;
@@ -17,12 +18,6 @@ const UNDONE_MS = 30 * 60000; // concluída e reaberta antes disso: foi engano (
 const WHO_MS = 2 * 60000; // quem fez, dito antes de a conclusão chegar, vale por 2 minutos
 const PERSON_MS = 20000; // quem mexeu na lista (o contexto do Home Assistant) vale para a conclusão desses 20 s
 const SWAP_MS = 2 * DAY; // o Foi Beto e os pontos de depois acham a conclusão desses 2 dias
-const pad = (n) => String(n).padStart(2, "0");
-/** O dia local de um instante: "2026-12-13". */
-export const ymd = (ms) => {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
 const cuts = (s, n) => String(s || "").trim().slice(0, n);
 const obj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -66,7 +61,7 @@ const isDone = (e) => obj(e) && Number.isFinite(e.em) && typeof e.l === "string"
 /** Atrasada ao concluir? Pelo dia: no dia do prazo ou antes, em dia. null sem prazo. */
 export function wasDelayed(due, inMs) {
   const day = /^\d{4}-\d{2}-\d{2}/.exec(String(due || ""));
-  return day ? ymd(inMs) > day[0] : null;
+  return day ? toIsoDay(inMs) > day[0] : null;
 }
 /** O prazo a vem depois do b? Pelo dia, quando só um dos dois tem a hora. */
 const after = (a, b) => (a.length === b.length ? a > b : a.slice(0, 10) > b.slice(0, 10));
@@ -92,7 +87,7 @@ export class History {
     });
     this._readAll();
     if (!this.inicio) {
-      this.inicio = ymd(this.now());
+      this.inicio = toIsoDay(this.now());
       this.sujo.dias = true;
     }
   }
@@ -129,7 +124,7 @@ export class History {
   }
 
   _day(ms) {
-    const k = ymd(ms);
+    const k = toIsoDay(ms);
     if (!this.dias[k]) this.dias[k] = { l: {}, q: {} };
     return this.dias[k];
   }
@@ -365,7 +360,7 @@ export class History {
     this.faltaLer.clear(); // o que nem agora se leu também sai
     this.dias = {};
     this.feitas = [];
-    this.inicio = ymd(this.now());
+    this.inicio = toIsoDay(this.now());
     this.dicas.clear();
     this.mexeu.clear();
     this.recentes.clear();
@@ -381,7 +376,7 @@ export class History {
   restaurar(backup, to = (id) => id) {
     if (!obj(backup) || !Number.isFinite(backup.em) || !obj(backup.dias) || !Array.isArray(backup.feitas)) return false;
     this._readAll();
-    const day = ymd(backup.em);
+    const day = toIsoDay(backup.em);
     const days = {};
     for (const [k, v] of Object.entries(backup.dias)) if (DAY_RE.test(k) && k <= day && obj(v)) days[k] = backupDay(v, to);
     const was = this.dias;
@@ -396,7 +391,7 @@ export class History {
       for (const [q, v] of Object.entries(b.q)) d.q[q] = { ...a.q[q], ...v };
       for (const v of [...Object.values(d.l), ...Object.values(d.q)]) if (v.f) v.f = 0;
       for (const e of this.feitas) {
-        if (ymd(e.em) !== day) continue;
+        if (toIsoDay(e.em) !== day) continue;
         const l = (d.l[e.l] = d.l[e.l] || {});
         l.f = (l.f || 0) + 1;
         if (!e.q) continue;
@@ -436,7 +431,7 @@ export class History {
 
   _cuts() {
     const cms = this.now() - STORE_DAYS * DAY;
-    const cutoff = ymd(cms);
+    const cutoff = toIsoDay(cms);
     for (const k of Object.keys(this.dias)) if (k < cutoff) {
       delete this.dias[k];
       this.sujo.dias = true;

@@ -1,6 +1,8 @@
 // Recompensas: points for the chores (rotina) and maintenance done, a scoreboard
 // per period (week, two weeks, month or, 1.219.0, every N days, weeks, months or years) and the prize of each period.
 // Shared by the server (lib/) and the UI (bundled from frontend/src).
+import { foldTrim } from "../shared/text.js";
+import { fromIsoDay, toIsoDay } from "../shared/dates.js";
 
 export const PERIODS = {
   semana: { label: "Semanal", noun: "semana" },
@@ -20,12 +22,7 @@ export function scoreEvery(e) {
 const DAY = 86400000;
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const MONTHS_LONG = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const pad = (n) => String(n).padStart(2, "0");
-export const ymdOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const dateOf = (s) => {
-  const [y, m, d] = String(s).slice(0, 10).split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
+export const ymdOf = toIsoDay;
 const startOfWeek = (d, ws) => {
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   x.setDate(x.getDate() - ((x.getDay() - ws + 7) % 7));
@@ -64,7 +61,7 @@ export function periodOf(date, settings) {
     // Blocos de N dias, semanas ou meses inteiros (o ano são 12), contados do começo do período em que o Outro foi escolhido
     const { unit } = settings.every;
     const n = (unit === "anos" ? 12 : 1) * settings.every.n;
-    const ref = settings.anchor ? dateOf(settings.anchor) : new Date(2024, 0, 1);
+    const ref = settings.anchor ? fromIsoDay(settings.anchor) : new Date(2024, 0, 1);
     if (unit === "meses" || unit === "anos") {
       const i = Math.floor(((d.getFullYear() - ref.getFullYear()) * 12 + d.getMonth() - ref.getMonth()) / n);
       start = new Date(ref.getFullYear(), ref.getMonth() + i * n, 1);
@@ -80,7 +77,7 @@ export function periodOf(date, settings) {
     const week = startOfWeek(d, settings.weekStart);
     if (settings.period === "quinzena") {
       // two-week blocks counted from the anchor (the week the scoreboard started)
-      const anchor = startOfWeek(settings.anchor ? dateOf(settings.anchor) : new Date(2024, 0, 1), settings.weekStart);
+      const anchor = startOfWeek(settings.anchor ? fromIsoDay(settings.anchor) : new Date(2024, 0, 1), settings.weekStart);
       const n = Math.floor(Math.round((week - anchor) / DAY) / 14);
       start = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + n * 14);
       end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 14);
@@ -97,8 +94,8 @@ export function periodOf(date, settings) {
  * mês; um dia só, o dia; um ano ou mais diz o ano (o de janeiro a dezembro é só ele).
  */
 export function periodLabel(start, end) {
-  const a = typeof start === "string" ? dateOf(start) : start;
-  const e = typeof end === "string" ? dateOf(end) : end;
+  const a = typeof start === "string" ? fromIsoDay(start) : start;
+  const e = typeof end === "string" ? fromIsoDay(end) : end;
   const b = new Date(e.getFullYear(), e.getMonth(), e.getDate() - 1);
   const months = (e.getFullYear() - a.getFullYear()) * 12 + e.getMonth() - a.getMonth();
   if (months === 12 && ymdOf(a).endsWith("-01-01") && e.getDate() === 1) return String(a.getFullYear());
@@ -111,14 +108,13 @@ export function periodLabel(start, end) {
 
 /** Points of each participant in [start, end): [{name, points, count}], most points first. */
 export function tally(entries, participants, start, end) {
-  const t0 = dateOf(start).getTime();
-  const t1 = dateOf(end).getTime();
-  const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  const t0 = fromIsoDay(start).getTime();
+  const t1 = fromIsoDay(end).getTime();
   const rows = participants.map((name) => ({ name, points: 0, count: 0, demerits: 0 }));
   for (const e of entries) {
     const at = Date.parse(e.at);
     if (!(at >= t0 && at < t1)) continue;
-    const r = rows.find((x) => fold(x.name) === fold(e.who));
+    const r = rows.find((x) => foldTrim(x.name) === foldTrim(e.who));
     if (!r) continue;
     const n = Number(e.points) || 0;
     r.points += n;

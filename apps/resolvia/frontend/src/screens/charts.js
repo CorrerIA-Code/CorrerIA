@@ -10,6 +10,7 @@ import { plural, colorVars, colorById, dueInfo, fold } from "../helpers/util.js"
 import { again, didNotCome } from "../shared/search.js";
 import { noCards } from "./suggest.js";
 import { percents, subPlace, sumD7, signalPlaces, dueDateSignal, whoDoesSignal } from "../../../rootfs/app/services/chart-signal.js";
+import { moveCard } from "../shared/card-order.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
@@ -50,17 +51,6 @@ const OF_SERVER = ["atrasadas-tempo", "semanas", "idades", "pessoas", "repetidas
 export function chartOrder(saved, all = CHART_CARDS.map((c) => c.id)) {
   const keep = (Array.isArray(saved) ? saved : []).filter((id, i, a) => all.includes(id) && a.indexOf(id) === i);
   return [...keep, ...all.filter((id) => !keep.includes(id))];
-}
-
-/** O cartão solto no lugar de outro, na ordem inteira (os que estão fora da lista, sem o recurso ligado, não saem do lugar). */
-export function chartMove(order, id, to) {
-  const ids = [...order];
-  const i = ids.indexOf(id);
-  const j = ids.indexOf(to);
-  if (i < 0 || j < 0 || i === j) return ids;
-  ids.splice(i, 1);
-  ids.splice(j, 0, id);
-  return ids;
 }
 
 const isDone = (i) => i.status === "completed";
@@ -222,7 +212,7 @@ export const ChartsMixin = (Base) =>
       return true;
     }
     _dropChartCard(id, to) {
-      this._saveAppPrefs({ charts_order: chartMove(chartOrder(this._chartsPref("charts_order")), id, to) });
+      this._saveAppPrefs({ charts_order: moveCard(chartOrder(this._chartsPref("charts_order")), id, to) });
     }
     _showChartCard(id, on) {
       const h = [...this._chartsHidden()].filter((x) => x !== id);
@@ -271,7 +261,7 @@ export const ChartsMixin = (Base) =>
       return this._renderOrderSheet({
         note: "A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.",
         rows,
-        drop: (id, to) => this._saveRepeat({ relatorio_ordem: chartMove(order, id, to) }),
+        drop: (id, to) => this._saveRepeat({ relatorio_ordem: moveCard(order, id, to) }),
         reset: order.join() !== always.join() ? () => this._saveRepeat({ relatorio_ordem: null }) : null,
         show: (id, on) => {
           const h = hiddenItems.filter((x) => x !== id);

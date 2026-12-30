@@ -5,12 +5,12 @@ importa o arquivo baixado. Só biblioteca padrão."""
 from html.parser import HTMLParser
 import ipaddress
 import re
-import unicodedata
 import urllib.parse
 import xml.etree.ElementTree as ET
 
 from shared import payment_codes, receipt_portals
 from shared.strip_ids import without_ids
+from shared.text import fold_symbols
 
 ITEM_WORDS = (
     "pano copa", "pano de prato", "jarra", "pote", "potes", "conj.potes", "conjunto de potes",
@@ -47,11 +47,6 @@ PREPOSITIONS = {"de", "da", "do", "das", "dos", "e", "em", "com", "sem", "para",
 DISCRETE_UNITS = {"UN", "UND", "UNID", "CX", "PC", "PÇ", "PCT", "FR", "LT", "GF", "FD", "DZ", "PT", "EMB", "BD", "SC"}
 INVOICE_URL_RE = re.compile(r"(nfce|nfe|sefaz|sef\.|fazenda\.|sat\.sef|svrs|dfe\.|sefin|sefa\.|danfe)", re.I)
 
-def _sa(s) -> str:
-    s = unicodedata.normalize("NFKD", str(s or "").lower())
-    return " ".join("".join(c for c in s if not unicodedata.combining(c)).split())
-
-
 def ignore_rules(v) -> list:
     """A lista do Nunca controlar: um NCM (de 2 a 8 números: vale para os que começam com ele), um EAN (de 12 a 14 números, o código de barras
     inteiro) ou um pedaço do nome. Até 100, cada um com até 60 letras, sem repetir."""
@@ -60,8 +55,8 @@ def ignore_rules(v) -> list:
         t = " ".join(str(x or "").split())[:60]
         so = re.sub(r"[\s.]", "", t)
         t = so if so.isdigit() else t
-        if (t.isdigit() and (2 <= len(t) <= 8 or 12 <= len(t) <= 14)) or (not t.isdigit() and len(_sa(t)) >= 2):
-            if _sa(t) not in {_sa(y) for y in out}:
+        if (t.isdigit() and (2 <= len(t) <= 8 or 12 <= len(t) <= 14)) or (not t.isdigit() and len(fold_symbols(t)) >= 2):
+            if fold_symbols(t) not in {fold_symbols(y) for y in out}:
                 out.append(t)
     return out[:100]
 
@@ -70,7 +65,7 @@ def ignored(it, rule_list) -> str:
     """A regra do Nunca controlar que pega este item da nota ('' se nenhuma)."""
     ncm = re.sub(r"\D", "", str((it or {}).get("ncm") or ""))
     ean = re.sub(r"\D", "", str((it or {}).get("ean") or ""))
-    names = " | ".join(_sa((it or {}).get(k)) for k in ("nome", "nome_original"))
+    names = " | ".join(fold_symbols((it or {}).get(k)) for k in ("nome", "nome_original"))
     for r in rule_list or []:
         if r.isdigit() and len(r) >= 12:  # O EAN, o código inteiro
             if ean and ean.lstrip("0") == r.lstrip("0"):
@@ -78,7 +73,7 @@ def ignored(it, rule_list) -> str:
         elif r.isdigit():
             if ncm and ncm.startswith(r):
                 return r
-        elif re.search(r"(?<![a-z0-9])" + re.escape(_sa(r)), names):
+        elif re.search(r"(?<![a-z0-9])" + re.escape(fold_symbols(r)), names):
             return r
     return ""
 

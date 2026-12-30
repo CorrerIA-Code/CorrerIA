@@ -30,7 +30,7 @@ from data import tables
 from integrations import apps as A
 from integrations.page_reader import Refused
 from services.page_reading import ENGINES
-from shared import speech_text as F
+from shared import safe_files, speech_text as F
 from ai import openrouter
 from ai import private_numbers
 from ai import provider_apis as P
@@ -75,15 +75,6 @@ def _write_json(file, d, mode=0o600):
         with contextlib.suppress(OSError):  # A que falha não deixa o temporário na pasta
             os.remove(tmp)
         raise
-
-
-def _read_json(file):
-    try:
-        with open(file, encoding="utf-8") as f:
-            v = json.load(f)
-        return v if isinstance(v, dict) else {}
-    except (OSError, ValueError):
-        return {}
 
 
 class Refusal(Exception):
@@ -168,7 +159,7 @@ class Central:
 
     # ---------------------------------------------------------------- quem chama
     def app_key(self, app):
-        d = _read_json(os.path.join(self.share_dir, app, A.ARCHIVE_FILE))
+        d = safe_files.read_dict(os.path.join(self.share_dir, app, A.ARCHIVE_FILE))
         return str(d.get("chave") or "") if str(d.get("app") or app).lower() == app else ""
 
     def _who(self, hdr):
@@ -182,7 +173,7 @@ class Central:
 
     # ---------------------------------------------------------------- os limites
     def _state(self):
-        d = _read_json(self.file)
+        d = safe_files.read_dict(self.file)
         today = date.fromtimestamp(self.now()).isoformat()
         day = d.get("dia") if isinstance(d.get("dia"), dict) and d["dia"].get("data") == today else {"data": today, "contas": {}}
         return {"dia": day, "usado": d.get("usado") if isinstance(d.get("usado"), dict) else {}}
@@ -433,7 +424,7 @@ class Costs:
 
     def __init__(self, file, read=None, write=None):
         """ler(arq) e gravar(arq, dicionário): onde o app guarda (o banco)."""
-        self.file, self.lock, self._read, self._write = file, threading.Lock(), read or _read_json, write or _write_json
+        self.file, self.lock, self._read, self._write = file, threading.Lock(), read or safe_files.read_dict, write or _write_json
 
     def record(self, kind, model, usage, now=None):
         now = now or datetime.now()

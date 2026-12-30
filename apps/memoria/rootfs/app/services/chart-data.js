@@ -5,8 +5,10 @@
 // [[dia, bloco]], checks: {chave: [aberto_desde, feito_em?]}}; sem ele, as contas usam só as datas das folhas. O Quem escreve diz bom ou ruim
 // (whoSignal: a escrita caiu, ou uma pessoa só escreveu) e os indicadores levam o lembretes_7_dias (reminders7Days: o que abre sozinho no resto de
 // hoje e nos 6 dias seguintes).
-import { buildSchedule, dayReminders, foldName, fmtMin, minutesOf } from "./schedule.js";
+import { buildSchedule, dayReminders, fmtMin, minutesOf } from "./schedule.js";
 import { checkOf } from "../helpers/writing.js";
+import { fold } from "../shared/text.js";
+import { toIsoDay } from "../shared/dates.js";
 
 export const MS_PER_DAY = 86400000;
 export const STOPPED_DAYS = 30; // entra no ranking dos parados
@@ -24,11 +26,6 @@ const MAX_LINES = 8;
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const pad = (n) => String(n).padStart(2, "0");
 
-/** O dia (AAAA-MM-DD, no fuso daqui) de um instante. */
-export const dayOf = (ms) => {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
 const midnight = (day) => {
   const [y, m, d] = day.split("-").map(Number);
   return new Date(y, m - 1, d);
@@ -38,9 +35,9 @@ export const daysBetween = (a, b) => Math.round((midnight(b) - midnight(a)) / MS
 const sumDays = (day, n) => {
   const d = midnight(day);
   d.setDate(d.getDate() + n);
-  return dayOf(d.getTime());
+  return toIsoDay(d.getTime());
 };
-const ymOf = (ms) => dayOf(ms).slice(0, 7);
+const ymOf = (ms) => toIsoDay(ms).slice(0, 7);
 const byName = (a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR");
 
 /** Os itens das caixas de marcar de um texto: [{texto, feito}] (o texto sem a caixa, os espaços juntos). */
@@ -90,7 +87,7 @@ export function memoriaChartStats(data, { now = Date.now(), ownersOn = true, who
   const allBlocks = Array.isArray(data && data.blocks) ? data.blocks : [];
   const allPages = Array.isArray(data && data.pages) ? data.pages : [];
   const H = histOk(hist);
-  const today = dayOf(now);
+  const today = toIsoDay(now);
 
   const ofWho = (b) => {
     if (!ownersOn || !who || who === "*") return true;
@@ -123,7 +120,7 @@ export function memoriaChartStats(data, { now = Date.now(), ownersOn = true, who
   const ofLog = new Map();
   for (const b of blocks) {
     for (const p of pgsOf(b)) {
-      const done = new Set([p.created, p.updated].filter((t) => Number(t) > 0).map((t) => dayOf(Number(t))));
+      const done = new Set([p.created, p.updated].filter((t) => Number(t) > 0).map((t) => toIsoDay(Number(t))));
       for (const d of done) ofSheets.set(d, (ofSheets.get(d) || 0) + 1);
     }
   }
@@ -184,7 +181,7 @@ export function memoriaChartStats(data, { now = Date.now(), ownersOn = true, who
     if (!mins || !mins.size) continue;
     const since = Math.max(lastWrite(b, pgsOf(b)), Number(b.created) || 0, logUsage.get(b.id) || 0);
     let times = 0;
-    let day = dayOf(since || now);
+    let day = toIsoDay(since || now);
     for (let k = 0; k <= 400 && day <= today; k++, day = sumDays(day, 1)) {
       const base = midnight(day);
       for (const m of mins) {
@@ -205,7 +202,7 @@ export function memoriaChartStats(data, { now = Date.now(), ownersOn = true, who
         if (it.feito) continue;
         const key = itemKey(p.id, it.texto);
         const reg = H.checks[key];
-        const since = Array.isArray(reg) && typeof reg[0] === "string" ? reg[0] : dayOf(Number(p.updated) || Number(p.created) || now);
+        const since = Array.isArray(reg) && typeof reg[0] === "string" ? reg[0] : toIsoDay(Number(p.updated) || Number(p.created) || now);
         openItems.push({ chave: key, bloco: b.id, nome: b.name, cor: b.color || "lilas", folha: p.id, texto: it.texto, desde: since, dias: Math.max(0, daysBetween(since, today)) });
       }
     }
@@ -242,7 +239,7 @@ export function memoriaChartStats(data, { now = Date.now(), ownersOn = true, who
     .sort((a, b) => b.ultimas4 - a.ultimas4 || byName(a, b));
   const merging = !H.desde || daysBetween(H.desde, today) < MERGING;
   // Quantas pessoas o Quem escreve conhece: com uma só, «só ela escreveu» não diz nada
-  const home = new Set([...whoWrites.map((p) => p.nome), ...actives.map((b) => b.owner).filter(Boolean)].map(foldName));
+  const home = new Set([...whoWrites.map((p) => p.nome), ...actives.map((b) => b.owner).filter(Boolean)].map(fold));
 
   return {
     resumo: {
@@ -388,7 +385,7 @@ export function memoryCards(st, { ownersOn = true } = {}) {
 export function lastWrittenDay(data, hist) {
   let t = 0;
   for (const p of (data && data.pages) || []) t = Math.max(t, Number(p.updated) || 0, Number(p.created) || 0);
-  let d = t ? dayOf(t) : "";
+  let d = t ? toIsoDay(t) : "";
   for (const [day] of histOk(hist).edicoes) if (day > d) d = day;
   return d;
 }
@@ -426,7 +423,7 @@ export function memoriaIndicators(data, hist, { now = Date.now(), graficos: char
   const H = histOk(hist);
   const r = st.resumo;
   const h = st.habito;
-  const today = dayOf(now);
+  const today = toIsoDay(now);
   const items = [
     {
       id: "blocos_parados_60d",
@@ -486,7 +483,7 @@ export function memoriaIndicators(data, hist, { now = Date.now(), graficos: char
   for (const e of Object.values(H.checks)) if (Array.isArray(e) && typeof e[1] === "string") done[e[1].slice(0, 7)] = (done[e[1].slice(0, 7)] || 0) + 1;
   const newList = {};
   for (const p of (data && data.pages) || []) {
-    const ym = dayOf(Number(p.created) || Number(p.updated) || 0).slice(0, 7);
+    const ym = toIsoDay(Number(p.created) || Number(p.updated) || 0).slice(0, 7);
     newList[ym] = (newList[ym] || 0) + 1;
   }
   const monthly = [];

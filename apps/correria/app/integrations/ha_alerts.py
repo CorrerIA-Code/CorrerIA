@@ -18,6 +18,7 @@ from datetime import datetime
 
 from ai import central as C
 from data import tables
+from shared import safe_files
 
 ALL_LISTS = {"alertas": "ha_alerts", "falhas": "ha_advisories"}  # o nome de cada endereço na tabela service-addresses
 QUERY = {"falhas": "?state=published&per_page=100"}
@@ -129,7 +130,7 @@ class Alerts:
 
     def _read(self):
         """{alertas, falhas: [os itens], alertas_em, falhas_em, avisado}, só com o que vale (o arquivo pode ter estragado)."""
-        d = C._read_json(self.file)
+        d = safe_files.read_dict(self.file)
         serve = lambda x: isinstance(x, dict) and version(x.get("corrigido")) and (not x.get("de") or version(x["de"]))  # noqa: E731
         out = {"avisado": d["avisado"] if version(d.get("avisado")) else ""}
         for k in ALL_LISTS:

@@ -1,10 +1,10 @@
 // O que o app guarda de cada tarefa e o Home Assistant não tem, pelo nome dela, como os pontos: {todo.x: {task key: valor}}. tempos: quanto tempo
 // leva; depois: o dia em que alguém deixou a tarefa parada para depois. A tela confere pelas mesmas funções.
+import { cleanByTask, withTask } from "../data/by-task.js";
 
 export const TIME_MAX = 600; // minutos
 export const STOP_POINT = 30; // dias na lista: as mesmas paradas dos Gráficos
 export const AGAIN = 90; // dias até perguntar de novo pela que ficou para depois
-const ITEM_LIST = /^todo\.[a-z0-9_]+$/;
 
 /** "AAAA-MM-DD" que existe, ou null. */
 export const dayOk = (v) => {
@@ -32,32 +32,12 @@ export const FIELDS = { tempos: isTimeOk, depois: dayOk, quem: nameOk, nao_faz: 
 
 /** O mapa de um campo como veio do arquivo: só listas e valores que servem. */
 export function cleanField(field, raw) {
-  const out = {};
-  for (const [id, m] of Object.entries(raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {})) {
-    if (!ITEM_LIST.test(id) || !m || typeof m !== "object") continue;
-    const map = {};
-    for (const [k, v] of Object.entries(m).slice(0, 2000)) {
-      const val = FIELDS[field](v);
-      if (k && k.length <= 255 && val != null) map[k] = val;
-    }
-    if (Object.keys(map).length) out[id] = map;
-  }
-  return out;
+  return cleanByTask(raw, FIELDS[field], { max: 2000, keyOf: (k) => (k.length <= 255 ? k : "") });
 }
 
 /** O mapa com um valor a mais, trocado ou tirado (null); era: a chave do nome de antes. */
 export function withAmount(field, mapData, id, key, value, was = null) {
-  if (!ITEM_LIST.test(String(id))) throw new Error("Not a to-do entity");
-  if (!key) throw new Error("Task name required");
-  const val = FIELDS[field](value);
-  const all = { ...(mapData || {}) };
-  const map = { ...(all[id] || {}) };
-  if (was && was !== key) delete map[was];
-  if (val != null) map[key] = val;
-  else delete map[key];
-  if (Object.keys(map).length) all[id] = map;
-  else delete all[id];
-  return all;
+  return withTask(mapData, id, key, FIELDS[field](value), was || null);
 }
 
 const daysBetween = (a, b) => Math.round((Date.UTC(...b.split("-").map((n, i) => Number(n) - (i === 1))) - Date.UTC(...a.split("-").map((n, i) => Number(n) - (i === 1)))) / 86400000);

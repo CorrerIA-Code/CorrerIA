@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.264.6
+
+- **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.
+
 ## 1.264.5
 
 - **Identificar pela foto**: se o Google mudar a versão do Vision, o InventarIA segue sem esperar uma versão nova.

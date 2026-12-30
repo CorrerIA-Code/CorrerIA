@@ -4,30 +4,14 @@
 // and only does after a tap. The AI is the one Home Assistant gives the app (ai_task.generate_data),
 // so there is no memory on its side: the conversation and what the screen shows go in every call.
 
-import { fileNames, withFiles, filesNote } from "../shared/ai-attachments.js";
+import { withFiles, filesNote } from "../shared/ai-attachments.js";
+import { fold } from "../shared/text.js";
+import { toIsoDay } from "../shared/dates.js";
+import { cleanMessages, isDate, oneLine, whenText } from "../shared/chat-text.js";
 
-const WEEKDAY = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
-const MONTH = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const MAX_TURNS = 16;
 const MAX_ROWS = 120;
 export const MAX_ACTIONS = 10;
 
-const fold = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-const oneLine = (v, max) => String(v == null ? "" : v).replace(/[\r\n|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
-const text = (v, max) => String(v == null ? "" : v).replace(/\r/g, "").trim().slice(0, max);
-// a real day of the calendar (2026-02-30 is not)
-const isDate = (s) => {
-  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
-  const [y, m, d] = s.split("-").map(Number);
-  const t = new Date(y, m - 1, d);
-  return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;
-};
 const isTime = (s) => typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 const num = (v) => (Number.isFinite(v) ? v : null);
 // the key of a routine or a dose in the app ("calendar.casa|uid|2026-11-03"): given back as it came
@@ -58,14 +42,7 @@ const rows = (list, max, map) => (Array.isArray(list) ? list : []).filter((x) =>
  */
 export function cleanChat(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
-  // A message of the person can be only the files sent (their names; the files go only with the last one)
-  const messages = (Array.isArray(r.messages) ? r.messages : [])
-    .filter((m) => m && (m.role === "user" || m.role === "ia") && ((typeof m.text === "string" && m.text.trim()) || (m.role === "user" && fileNames(m.anexos).length)))
-    .slice(-MAX_TURNS)
-    .map((m) => {
-      const names = m.role === "user" ? fileNames(m.anexos) : [];
-      return names.length ? { role: m.role, text: text(m.text, 2000), anexos: names } : { role: m.role, text: text(m.text, 2000) };
-    });
+  const messages = cleanMessages(r.messages);
   const c = r.context && typeof r.context === "object" ? r.context : {};
   const context = {
     tela: oneLine(c.tela, 160),
@@ -98,9 +75,6 @@ export function cleanChat(raw) {
   return { messages, context };
 }
 
-const pad = (n) => String(n).padStart(2, "0");
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const whenText = (now) => `${WEEKDAY[now.getDay()]}, ${now.getDate()} de ${MONTH[now.getMonth()]} de ${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}`;
 const money = (v) => (v == null ? "" : `R$ ${v.toFixed(2).replace(".", ",")}`);
 const section = (title, list, line, total = 0) =>
   list.length ? [title, ...list.map((x) => `  - ${line(x)}`), ...(total > list.length ? [`  - … e mais ${total - list.length} que não couberam aqui (são ${total} ao todo).`] : [])].join("\n") : "";
@@ -133,7 +107,7 @@ export function chatInstructions({ messages, context: c, arquivos: files = 0, ma
     "Você é a IA do CronologIA, a agenda da família no Home Assistant (compromissos, rotinas da casa, remédios, contas, manutenção e recompensas). Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), de forma curta e direta, sem palavras em inglês e sem markdown.",
     "A pessoa pode perguntar sobre a agenda e a tela em que está, ou sobre qualquer outro assunto: responda das duas formas. Sobre a agenda, use só os dados abaixo; não invente compromissos.",
     FAMILY,
-    `Hoje é ${whenText(now)} (${ymd(now)}).`,
+    `Hoje é ${whenText(now)} (${toIsoDay(now)}).`,
     // Quem usa e de quem é cada coisa: "você" é só o que é dessa pessoa ou da casa
     c.eu ? `Quem está usando o CronologIA agora: ${c.eu}. "Você" é essa pessoa: o compromisso, a rotina ou o remédio de outra pessoa é dela (diga de quem é), não de quem pergunta.` : "",
     c.tela ? `A pessoa está na tela: ${c.tela}.` : "",
@@ -193,12 +167,4 @@ export function parseChatActions(raw, context) {
     }
   }
   return out;
-}
-
-/** The text of the answer (the AI sometimes sends the whole thing as one string). */
-export function replyOf(data) {
-  if (data == null) return "";
-  if (typeof data === "string") return text(data, 4000);
-  if (typeof data.resposta === "string") return text(data.resposta, 4000);
-  return "";
 }

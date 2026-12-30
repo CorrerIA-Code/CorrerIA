@@ -60,10 +60,9 @@ class TestModule(Base):
             C.ptax("USD", base="http://127.0.0.1:9/ptax", timeout=2)
         self.assertEqual(str(cm.exception), "Sem resposta do Banco Central.")
 
-    def test_moeda_pelo_nome_e_em_reais(self):
+    def test_moeda_pelo_nome(self):
         self.assertEqual([C.currency(x) for x in ("usd", "Dólar", "dolares", "EUR", "euros", "libra", "£", "reais", "iene", None)],
                          ["USD", "USD", "USD", "EUR", "EUR", "GBP", "GBP", "BRL", "", ""])
-        self.assertEqual((C.in_brl(10, "USD", CURRENCIES), C.in_brl(10, "USD", {}), C.in_brl(10, "EUR", None)), (54.32, None, None))
 
 
 class TestServer(Base):

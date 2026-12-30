@@ -4,8 +4,8 @@
 // estava aberta aqui. Sem o pronto em 10 s, desiste.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { visibleHeight } from "../shared/basics.js";
-export { visibleHeight } from "../shared/basics.js";
+import { visibleHeight } from "../shared/frame-height.js";
+export { visibleHeight } from "../shared/frame-height.js";
 
 const icon = (name) =>
   html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;

@@ -20,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 
 from data import tables
 from integrations import store_codes
+from shared import internet
 
 UA = "OdisseIA (Home Assistant)"
 TIME = 25
@@ -59,15 +60,10 @@ def _urllib(method, url, hdr, body, duration):
 ASK_FOR = _urllib
 
 
-class _NoRedirects(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *_a, **_k):
-        return None
-
-
 def _urllib_detour(url, hdr, duration):
     """(o status, o endereço para onde a página manda) de um GET, sem ir até lá."""
     try:
-        with urllib.request.build_opener(_NoRedirects).open(urllib.request.Request(url, headers=hdr), timeout=duration) as r:
+        with urllib.request.build_opener(internet.NoRedirect).open(urllib.request.Request(url, headers=hdr), timeout=duration) as r:
             return r.status, ""
     except urllib.error.HTTPError as e:
         return e.code, e.headers.get("Location") or ""

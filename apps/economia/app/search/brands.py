@@ -325,7 +325,6 @@ def choose_brand(item, key, cfg=None):
 
 BRAND_PHOTOS = {}  # (id, grande) -> (bytes, tipo): só na memória (o EconomIA não guarda foto de produto no disco)
 BRAND_PHOTOS_MAX, BRAND_PHOTO_BYTES = 120, 1_500_000
-PHOTO_KINDS = {"image/jpeg": b"\xff\xd8", "image/png": b"\x89PNG", "image/webp": b"RIFF", "image/gif": b"GIF8"}
 
 
 def _photo_bytes_type(d):

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.154.11
+
+- **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.
+
 ## 1.154.10
 
 - **IA que demora**: quando ela passa do tempo, a tela diz «A IA não respondeu. Tente de novo.» Antes, dizia que a IA tinha recusado o pedido.

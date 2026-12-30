@@ -21,6 +21,8 @@ from services import search
 from services import titles
 import settings
 from shared import safe_files
+from shared.ai_answer import extract_json
+from shared.dates import day_or_none
 import contextlib
 
 # ---------------------------------------------------------------- Importar o que já vi (o histórico dos streamings)
@@ -31,12 +33,8 @@ SEARCH_VALID = 24 * 3600  # sem ninguém olhar, um dia
 
 
 def imported():
-    try:
-        with open(IMPORTED_FILE, encoding="utf-8") as f:
-            r = json.load(f)
-        return r if isinstance(r, dict) and all(isinstance(r.get(k), t) for k, t in (("novos", list), ("mudados", list), ("dias", dict))) else None
-    except (OSError, ValueError):
-        return None
+    r = safe_files.read_dict(IMPORTED_FILE)
+    return r if all(isinstance(r.get(k), t) for k, t in (("novos", list), ("mudados", list), ("dias", dict))) else None
 
 
 def forget_import():
@@ -91,7 +89,7 @@ def pergunta_das_colunas(e, is_enabled):
     choice = {}
     if is_enabled:
         try:
-            choice = history_columns.suggest(names, rows, lambda instr: IA.extract_json(requests.ai_call("historico", instr)))
+            choice = history_columns.suggest(names, rows, lambda instr: extract_json(requests.ai_call("historico", instr)))
         except (IA.AiError, ValueError) as error:  # sem a IA, a pessoa escolhe
             settings.log("Histórico: a IA não ajudou com as colunas:", error)
     return {"nomes": names, "linhas": rows, "escolha": choice, "ia": bool(choice)}
@@ -121,7 +119,7 @@ def watched_read(body):
     if len(datum) > AS.MAX_FILE:
         raise ValueError("O arquivo é grande demais. Mande só a planilha do histórico.")
     try:
-        r = AS.read(datum, body.get("ordem"), R.day_of(settings.now_iso()), body.get("colunas"))
+        r = AS.read(datum, body.get("ordem"), day_or_none(settings.now_iso()), body.get("colunas"))
     except history_columns.Unknown as e:
         return {"colunas": pergunta_das_colunas(e, d["ajustes"]["ia"])}
     if "pergunta" in r:

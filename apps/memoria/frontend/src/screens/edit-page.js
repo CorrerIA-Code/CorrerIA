@@ -61,11 +61,6 @@ export const EditPage = (Base) => class extends Base {
     this._showToast("Folha salva");
   }
 
-  async _setPageDur(id, dur) {
-    await this._savePageMeta(id, { dur });
-    this._tick();
-  }
-
   /**
    * Fica no Agora: how long the block or the sheet holds after its time (Até o próximo: until the next one starts).
    * Past it, Agora has nothing until the next time.
@@ -102,12 +97,6 @@ export const EditPage = (Base) => class extends Base {
         if (d >= 5 && d <= 1440) onPick(d);
       }}><option value="" hidden selected></option>${(hour === 24 ? [0] : Array.from({ length: 12 }, (_, k) => k * 5)).filter((k) => hour || k).map((k) => html`<option value=${k}>${fmtDur(hour * 60 + k)}</option>`)}</select>
     </div>`;
-  }
-
-  async _setPageTimes(id, times) {
-    const clean = [...new Set(times.map(normTime).filter(Boolean))].sort();
-    await this._savePageMeta(id, { times: clean });
-    this._tick();
   }
 
   async _movePage(id, blockId) {

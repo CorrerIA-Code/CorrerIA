@@ -3,8 +3,9 @@ o que serve de cada e-mail e a ordem dos achados. Quem lê o Gmail é o gov_mail
 Nenhuma IA lê a lista: ela mostra só quem mandou, o assunto, o dia e os arquivos."""
 import base64
 import re
-import unicodedata
 from datetime import date, timedelta
+
+from shared.text import fold_keep_spaces
 
 MAX_FOUND = 12  # na lista
 MAX_READ = 24  # e-mails abertos em cada procura
@@ -19,13 +20,9 @@ NOTE_RE = re.compile(r"nota\s*fiscal|danfe|\bnf-?e?\b|cupom\s*fiscal|recibo|invo
 REQUEST_RE = re.compile(r"pedido|compra|order", re.I)
 
 
-def plain(t):
-    return "".join(c for c in unicodedata.normalize("NFD", str(t or "").lower()) if not unicodedata.combining(c))
-
-
 def words(name, maximum=5):
     """As do nome que servem para procurar: as de letras primeiro (a marca, o que é), sem repetir; as medidas ficam de fora."""
-    every_one = [p for p in re.findall(r"[a-z0-9][a-z0-9-]*[a-z0-9]", plain(name)) if p not in BLANKS]
+    every_one = [p for p in re.findall(r"[a-z0-9][a-z0-9-]*[a-z0-9]", fold_keep_spaces(name)) if p not in BLANKS]
     letters = [p for p in every_one if len(p) >= 3 and p.isalpha()]
     model_list = [p for p in every_one if len(p) >= 4 and not p.isalpha() and not re.fullmatch(r"\d+(?:[a-z]{1,3})?", p)]  # KD-55X80 sim, 375l não
     return list(dict.fromkeys(letters[:maximum - 1] + model_list[:1] + letters[maximum - 1:]))[:maximum]
@@ -90,7 +87,7 @@ def serve(kind, datum):
 
 def point_list(subject, text, attachments, ps, stores):
     """Quanto um e-mail parece ser o da nota deste item."""
-    a, t = plain(subject), plain(text)
+    a, t = fold_keep_spaces(subject), fold_keep_spaces(text)
     has = [p for p in ps if p in a or p in t]
     n = 3 * len(has) + 2 * sum(p in a for p in ps) + 2 * any(p in a or p in t for p in stores)
     if attachments:

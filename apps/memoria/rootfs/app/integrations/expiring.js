@@ -1,7 +1,9 @@
 // O que está para vencer nos consumíveis do InventarIA e as receitas do bloco que levam aquilo, para o Cardápio da semana. Sem IA: os nomes dos
 // ingredientes da folha (ingredients.js) contra os nomes de lá. Serve ao servidor e à tela.
-import { dayOk, onDay, sheetName, week, ymdFrom } from "../services/week-menu.js";
-import { fold, sheetItems } from "../services/ingredients.js";
+import { dayOk, onDay, sheetName, week } from "../services/week-menu.js";
+import { sheetItems } from "../services/ingredients.js";
+import { fold } from "../shared/text.js";
+import { toIsoDay } from "../shared/dates.js";
 
 /** Até quantos dias daqui a validade conta. */
 export const DUE_DAYS = 14;
@@ -31,8 +33,8 @@ export function isThisOne(ingredient, product) {
 
 /** O que o InventarIA contou, só com o que vence de hoje a 14 dias: [{nome, tambem, vence}], o que vence antes primeiro. */
 export function expiringIn(consumables, today) {
-  const src = ymdFrom(today);
-  const until = ymdFrom(new Date(today.getFullYear(), today.getMonth(), today.getDate() + DUE_DAYS, 12));
+  const src = toIsoDay(today);
+  const until = toIsoDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() + DUE_DAYS, 12));
   return (Array.isArray(consumables) ? consumables : [])
     .filter((x) => x && typeof x.nome === "string" && x.nome.trim() && dayOk(x.validade) && x.validade >= src && x.validade <= until)
     .map((x) => ({ nome: x.nome.trim().slice(0, 120), tambem: (Array.isArray(x.tambem) ? x.tambem : []).filter((n) => typeof n === "string").slice(0, 20), vence: x.validade }))
@@ -45,7 +47,7 @@ export function expiringIn(consumables, today) {
  */
 export function useBefore(data, block, sheets, expiring, today) {
   const recipes = sheets.map((p) => ({ page: p.id, nome: sheetName(p), itens: sheetItems(p.text), usa: [] })).filter((r) => r.nome && r.itens.length);
-  for (const x of expiring.filter((v) => v.vence >= ymdFrom(today))) {
+  for (const x of expiring.filter((v) => v.vence >= toIsoDay(today))) {
     const names = [x.nome, ...x.tambem];
     const fit = recipes.filter((r) => r.itens.some((i) => names.some((n) => isThisOne(i.nome, n))));
     const days = week(today).filter(({ dia: day }) => day <= x.vence);

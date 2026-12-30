@@ -17,6 +17,7 @@ from datetime import date, datetime, timezone
 from services import history_columns
 from services import title_rules as R
 from integrations import tmdb as T
+from shared.text import fold_symbols
 import contextlib
 
 SOURCES = {"netflix": "Netflix", "prime": "Prime Video", "disney": "Disney+", "hbo": "HBO Max", "globoplay": "Globoplay", "apple": "Apple TV", "outro": "Outro"}
@@ -43,7 +44,7 @@ NOISE = re.compile(r"^(?:episodios? assistidos?|episodes? watched|excluir .*hist
 
 def letters_only(s):
     """O nome para comparar: sem acento, maiúscula, pontuação nem espaço."""
-    return re.sub(r"[^a-z0-9]", "", R.strip_accent(str(s or "").replace("&", " e ")))
+    return re.sub(r"[^a-z0-9]", "", fold_symbols(str(s or "").replace("&", " e ")))
 
 
 # ---------------------------------------------------------------- o arquivo
@@ -125,7 +126,7 @@ def _header(cels):
     if "nome" not in did_find:
         return None
     col = {k: i for k, (_, i) in did_find.items()}
-    col["utc"] = "data" in col and bool(re.search(r"utc|gmt", R.strip_accent(cels[col["data"]])))
+    col["utc"] = "data" in col and bool(re.search(r"utc|gmt", fold_symbols(cels[col["data"]])))
     return col
 
 
@@ -138,7 +139,7 @@ def _guess(rows):
     day = max(range(n), key=lambda i: dates[i])
     if dates[day] < .6:
         day = None
-    ep = next((i for i, c in enumerate(cols) if c and sum(1 for v in c if EPISODE.match(R.strip_accent(v))) > len(c) * .6), None)
+    ep = next((i for i, c in enumerate(cols) if c and sum(1 for v in c if EPISODE.match(fold_symbols(v))) > len(c) * .6), None)
 
     def title_list(i):
         c = cols[i]
@@ -230,7 +231,7 @@ def _da_escolha(desconhecida, choice):
     col = history_columns.check(choice, len(desconhecida.names))
     if "ep" in col and all(re.fullmatch(r"\s*\d{0,3}\s*", str(x[col["ep"]])) for x in desconhecida.rows if len(x) > col["ep"]):
         col["nep"] = col.pop("ep")  # só o número do episódio, e não o nome dele
-    return _of_columns(desconhecida.rows, dict(col, utc="data" in col and bool(re.search(r"utc|gmt", R.strip_accent(desconhecida.names[col["data"]])))))
+    return _of_columns(desconhecida.rows, dict(col, utc="data" in col and bool(re.search(r"utc|gmt", fold_symbols(desconhecida.names[col["data"]])))))
 
 
 def _of_columns(ls, col):
@@ -267,7 +268,7 @@ def _loose(text):
     out, day, series = [], "", None
     for raw in text.splitlines()[:MAX_LINES]:
         ln = " ".join(raw.replace('""', '"').strip().strip('"').split())
-        if not ln or NOISE.match(R.strip_accent(ln)) or (not out and _header([ln])):
+        if not ln or NOISE.match(fold_symbols(ln)) or (not out and _header([ln])):
             continue
         name, data = ln, ""
         for m, g in ((_IN_FRONT.match(ln), (2, 1)), (_AT_END.match(ln), (1, 2))):
@@ -277,7 +278,7 @@ def _loose(text):
         if not name:
             day, series = data, None
             continue
-        if series and EPISODE.match(R.strip_accent(name)):
+        if series and EPISODE.match(fold_symbols(name)):
             if series.get("ep"):
                 series = dict(series)
                 out.append(series)
@@ -308,7 +309,7 @@ def _data(v, utc=False):
         if m:
             a, b, year = int(m[1]), int(m[2]), int(m[3]) + (2000 if len(m[3]) == 2 else 0)
             return (a, b, year) if 1 <= min(a, b) and min(a, b) <= 12 and max(a, b) <= 31 else None
-        t = R.strip_accent(s)
+        t = fold_symbols(s)
         m = re.match(r"^(?:[a-z-]+, )?(\d{1,2})o?(?: de |[ /.-])([a-z]{3,9})\.?,?(?: de |[ /.-]+)(\d{4}|\d{2})(?!\d)", t)
         day, month, year = (m[1], m[2], m[3]) if m else (None,) * 3
         if not m:
@@ -340,14 +341,14 @@ def dates_order(xs, today):
 # ---------------------------------------------------------------- os nomes
 
 def _number(s):
-    s = R.strip_accent(str(s if s is not None else "")).strip()
+    s = fold_symbols(str(s if s is not None else "")).strip()
     m = re.search(r"\d+", s)
     return int(m[0]) if m and int(m[0]) < 1000 else NUMBERS.get(s.split(" ")[-1] if s else "")
 
 
 def _season(s):
     """O número da temporada de «Temporada 2», «Parte 1», «Minissérie» (1) ou None quando o pedaço não é uma temporada."""
-    m = SEASON.match(R.strip_accent(s).strip())
+    m = SEASON.match(fold_symbols(s).strip())
     return (_number(m[1] or m[2]) if m[1] or m[2] else 1) if m else None
 
 
@@ -379,7 +380,7 @@ def split_at(r):
 
 
 def ep_number(name):
-    m = EPISODE.match(R.strip_accent(name))
+    m = EPISODE.match(fold_symbols(name))
     return _number(m[1]) if m else None
 
 

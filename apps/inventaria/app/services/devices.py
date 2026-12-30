@@ -1,5 +1,4 @@
 """Os aparelhos do Home Assistant, as pilhas, as peças e a luz de cada item."""
-import json
 import os
 import threading
 import time
@@ -15,7 +14,7 @@ from helpers import dates, text_inventaria as text
 from integrations import home_assistant
 from services import enabled
 import settings
-from shared import strip_ids
+from shared import safe_files, strip_ids
 
 # Os aparelhos do Home Assistant (ha_devices.py), só com a chave deles. A janela das Configurações lê de novo; o Agora e a ferramenta pilhas
 # usam o que foi lido há menos de DEVICES_VALID segundos. Cada comando do WebSocket é uma conexão: os três registros vão juntos, em linhas
@@ -116,11 +115,7 @@ def electricity_on() -> bool:
 def gerencia_kwh() -> float | None:
     """O preço do kWh da Conta de luz do GerencIA, do integracao.json ou, num que não o põe ali, do correria.json."""
     for file in (settings.GERENCIA_FILE, os.path.join(os.path.dirname(settings.GERENCIA_FILE), "correria.json")):
-        try:
-            with open(file, encoding="utf-8") as f:
-                v = (json.load(f) or {}).get("kwh_preco")
-        except (OSError, ValueError, AttributeError):
-            continue
+        v = safe_files.read_dict(file).get("kwh_preco")
         if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v <= 20:
             return float(v)
     return None

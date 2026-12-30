@@ -137,9 +137,9 @@ def open_database():
     return None
 
 
-def did_not_open_list():
-    """O arquivo existe e não abre, e nenhuma versão boa: quem pede os números recebe o porquê, e não uma casa vazia."""
-    return isinstance(read(), _DidNotOpen)
+def did_not_open_list(d=None):
+    """O arquivo existe e não abre, e nenhuma versão boa: quem pede os números recebe o porquê, e não uma casa vazia. d: a casa que já foi lida."""
+    return isinstance(read() if d is None else d, _DidNotOpen)
 
 
 def went_back_to():

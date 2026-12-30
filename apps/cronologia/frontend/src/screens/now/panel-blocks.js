@@ -166,14 +166,6 @@ export const PanelBlocks = (Base) =>
     }
 
     /**
-     * The Quadro de sensores of the CorrerIA (inside it, ?painel=1&conversa=1): a card at the bottom of the left column with the list of now (the
-     * CorrerIA sends it, and changes it from time to time). Nothing sent, no card.
-     */
-    _pnBoard() {
-      return this._pnBlock("esquerda", nothing);
-    }
-
-    /**
      * The block at the bottom of the left column and the one of the middle (where the Placar was), each
      * with what the CorrerIA sends now. Outside the CorrerIA, or a CorrerIA of before (no blocos), or the Quadro off there:
      * the panel of always (only the Placar, in the middle).

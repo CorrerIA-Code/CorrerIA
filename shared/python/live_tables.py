@@ -32,6 +32,20 @@ def _check(table, name, valid, today):
     return table
 
 
+def bundled(name):
+    """O data da tabela que veio com o módulo: a que vale até o LiveTables achar uma mais nova."""
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", f"{name}.json"), encoding="utf-8") as f:
+        return json.load(f)["data"]
+
+
+def is_day(value):
+    """AAAA-MM-DD de um dia que existe."""
+    try:
+        return isinstance(value, str) and date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
 def check_addresses(data, domains):
     """Os endereços que o módulo usa ({nome: domínio}): cada um tem de ser https e do domínio de sempre, para nenhuma tabela levar a chave da pessoa a outro site."""
     for name, domain in domains.items():

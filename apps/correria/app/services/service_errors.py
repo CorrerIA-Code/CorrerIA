@@ -2,11 +2,10 @@
 o número: nunca some.
 
 Não importa o data/tables.py: o settings lê o whatsapp.py, que usa este arquivo."""
-import json
-import os
 import re
 
 from shared import ai_errors
+from shared.live_tables import bundled
 
 TABLE = "service-errors"
 WHATSAPP, MICROSOFT, GOOGLE = {}, {}, {}  # mudam no lugar quando a tabela muda: {código: frase}, {código: frase} e {grupo: os motivos}
@@ -37,8 +36,7 @@ def use_table(data):
         mine.update(new)
 
 
-with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", f"{TABLE}.json"), encoding="utf-8") as _f:
-    use_table(json.load(_f)["data"])
+use_table(bundled(TABLE))
 
 
 def of_whatsapp(error):

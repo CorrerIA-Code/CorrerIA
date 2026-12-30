@@ -5,6 +5,7 @@ import urllib.request
 
 from data import store
 import settings
+from shared.app_link import read_link
 
 # -- Anotações no MemorIA: com Usar equipamentos ligado lá, o share/memoria/integracao.json leva a rota das anotações; aqui, com Integrações
 # › MemorIA › Anotações na ficha ligado, a ficha de um item da casa mostra os blocos do MemorIA ligados a ele. Daqui só vai o id do item;
@@ -15,13 +16,7 @@ MEMORIA_ROLES = ("pautado", "quadriculado", "pontilhado", "liso")
 
 
 def memoria_info() -> dict | None:
-    try:
-        with open(settings.MEMORIA_APP_FILE, encoding="utf-8") as f:
-            info = json.load(f)
-    except (OSError, ValueError):
-        return None
-    ok = isinstance(info, dict) and info.get("chave") and (info.get("url") or info.get("ip_url")) and str(info.get("anotacoes") or "").startswith("/api/")
-    return info if ok else None
+    return read_link(settings.MEMORIA_APP_FILE, "anotacoes")
 
 
 def memoria_on() -> bool:

@@ -4,7 +4,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { Notebook, when } from "../rootfs/app/integrations/notebook.js";
+import { Notebook } from "../rootfs/app/integrations/notebook.js";
+import { when } from "../rootfs/app/shared/notebook-inbox.js";
 import { tmpDir, fakeLog } from "./_helpers.mjs";
 
 const P = "0123456789abcdef.pdf";

@@ -57,7 +57,7 @@ async def no_site():
           T.IA_ST = {}; T.AIS = {tarefas: [], agentes: [], centrais: []}; T.renderAI(); r.push(el('iaConversa').options[0].textContent, el('iaComo').hidden, el('iaFotosSt').textContent); T.AIS = {falhou: true}; T.renderAI(); r.push(el('iaComo').hidden); return r; }""")
         check(r[:6] == [False, "Lista de tarefas", True, 3, "do site", True], f"as Configurações no site ({r})")
         check(r[6] == "Escolha uma" and r[8] == "Escolha a IA em Para conversar." and r[9] is True, f"a IA no site ({r})")
-        r = await pg.evaluate("() => { T.AV_PEOPLE = {pessoas: []}; const a = renderDetached(T.whoGets('lojas', 'lojas')).textContent; T.AV_PEOPLE = {pessoas: null}; return [a, renderDetached(T.whoGets('lojas', 'lojas')).textContent, T.microphoneError({name: 'NoApi'}), T.microphoneError({name: 'NotAllowedError'}), T.noHA()]; }")
+        r = await pg.evaluate("() => { T.AV_PEOPLE = {pessoas: []}; const a = renderDetached(T.whoGets('lojas', 'lojas')).textContent; T.AV_PEOPLE = {pessoas: null}; return [a, renderDetached(T.whoGets('lojas', 'lojas')).textContent, T.micError({name: 'NoApi'}), T.micError({name: 'NotAllowedError'}), T.noHA()]; }")
         check("Nenhuma pessoa cadastrada no site." in r[0] and "Não consegui ver as pessoas da casa." in r[1] and r[2] == "O microfone só funciona num endereço seguro (https)." and "bloqueado para o site" in r[3] and r[4].startswith("Sem conexão com o site."), f"as frases no site ({r})")
         await pg.click(".eyebrow .brand")
         check(await pg.evaluate("() => window.LISTA") == 1, "o nome do app no alto abre a lista de apps")

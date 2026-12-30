@@ -13,6 +13,7 @@ import urllib.error
 import urllib.request
 
 from integrations.page_reader import NOT_OPEN, SLOW, Refused
+from shared import internet
 
 CLOUD = os.environ.get("CORRERIA_CRAWL4AI", "https://api.crawl4ai.com")
 PLACES = ("home", "cloud")
@@ -33,12 +34,7 @@ REASONS = {"target_blocked": (WALL, "verificacao"), "target_captcha": (WALL, "ve
            "target_opted_out": (ROBOTS, "robots"), "target_timeout": (SLOW, "nao_abriu"), "timeout": (SLOW, "nao_abriu")}
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *a, **k):
-        return None  # a chave vai no cabeçalho: ela não segue para outro endereço
-
-
-_opener = urllib.request.build_opener(_NoRedirect(), urllib.request.ProxyHandler({}))
+_opener = urllib.request.build_opener(internet.NoRedirect(), urllib.request.ProxyHandler({}))
 
 
 def _ask(address, key, body, timeout):

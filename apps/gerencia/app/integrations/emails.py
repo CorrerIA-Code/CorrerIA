@@ -7,17 +7,13 @@ import quopri
 import re
 import threading
 import time
-import unicodedata
 from datetime import datetime
 
 from shared import voice_input
 from shared import ws_ha
+from shared.text import fold_keep_spaces
 
 EVENT = "imap_content"
-
-
-def _strip_accent(t):
-    return "".join(c for c in unicodedata.normalize("NFD", str(t or "")) if unicodedata.category(c) != "Mn").lower()
 
 
 def pdf_attachment(parts):
@@ -101,7 +97,7 @@ def is_statement(sender, subject, file, senders, rule_list=None):
     item_list = [clean_sender(r) for r in senders or [] if str(r or "").strip()]
     if item_list:
         return any(home(src, r) for r in item_list)
-    t = _strip_accent(f"{subject} {file}")
+    t = fold_keep_spaces(f"{subject} {file}")
     return any(p in t for p in WORDS)
 
 
@@ -131,7 +127,7 @@ def content_key(entry, sender, data, subject, file=""):
     um e-mail da pasta é apagado ou movido. Pela conta, o remetente, a data e o assunto (sem a data, o nome do anexo); vazio sem a conta."""
     if not entry:
         return ""
-    return "|".join(("c", str(entry), address(sender), _key_date(data) or "a:" + str(file or "")[:80], _strip_accent(subject)[:60]))
+    return "|".join(("c", str(entry), address(sender), _key_date(data) or "a:" + str(file or "")[:80], fold_keep_spaces(subject)[:60]))
 
 
 class Listener:

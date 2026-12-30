@@ -38,6 +38,7 @@ import { Manual } from "../shared/manual.js";
 import { unknownArgument } from "../shared/correria.js";
 import { FOOTBALL_TOOL, QUOTAS_TOOL, footballText, quotasText } from "./outside-tools.js";
 import { IDS as ALLERGY_IDS, cleanAllergies, listNamesOf } from "../services/allergies.js";
+import { fromIsoDay } from "../shared/dates.js";
 
 const DAY = 86400000;
 const MAX_DAYS = 400; // a busca da agenda: até 400 dias
@@ -849,12 +850,8 @@ const pad = (n) => String(n).padStart(2, "0");
 const ymd = ymdOf;
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const fromYmd = (s) => {
-  const [y, m, d] = String(s).slice(0, 10).split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
 const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
-const msOf = (s) => (isDay(s) ? fromYmd(s).getTime() : Date.parse(s));
+const msOf = (s) => (isDay(s) ? fromIsoDay(s).getTime() : Date.parse(s));
 const hm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const dm = (s) => (isDay(String(s).slice(0, 10)) ? `${String(s).slice(8, 10)}/${String(s).slice(5, 7)}/${String(s).slice(0, 4)}` : String(s || ""));
 const json = (v) => JSON.stringify(v);
@@ -2360,7 +2357,7 @@ export class Tools {
     });
     if (st) {
       const s = this.home.scoreIndex(now.getTime());
-      out.placar = { periodo: s.current.label, ate: ymd(addDays(fromYmd(s.current.end), -1)), pontos: Object.fromEntries(s.rows.map((r) => [r.name, r.points])), lider: s.leader || (s.rows.some((r) => r.points) ? "empate" : "ninguém pontuou") };
+      out.placar = { periodo: s.current.label, ate: ymd(addDays(fromIsoDay(s.current.end), -1)), pontos: Object.fromEntries(s.rows.map((r) => [r.name, r.points])), lider: s.leader || (s.rows.some((r) => r.points) ? "empate" : "ninguém pontuou") };
       const prize = s.current.reward || Object.entries(s.current.prizes || {}).map(([n, t]) => `${n}: ${t}`).join(" · ");
       if (prize) out.placar.premio = prize;
     }
@@ -2443,7 +2440,7 @@ export class Tools {
       itemList = feriadosEntre(ymd(src), ymd(until));
     } else itemList = proximosFeriados(today, Math.max(1, Math.min(50, Math.round(Number(a.quantos) || 5))));
     if (!itemList.length) return "Nenhum feriado nacional nesse período.";
-    return itemList.map((f) => `${f.data} (${WEEKDAY[fromYmd(f.data).getDay()]}): ${f.nome}`).join("\n");
+    return itemList.map((f) => `${f.data} (${WEEKDAY[fromIsoDay(f.data).getDay()]}): ${f.nome}`).join("\n");
   }
 
   async _cadastros(a, ctx, now) {
@@ -2504,7 +2501,7 @@ export class Tools {
     if (!st) return "O placar está desligado no CronologIA (Mais › Configurações › Placar).";
     const s = this.home.scoreIndex(now.getTime());
     const limit = Math.max(1, Math.min(100, Math.round(Number(a.limite) || 30)));
-    const last = (end) => ymd(addDays(fromYmd(end), -1));
+    const last = (end) => ymd(addDays(fromIsoDay(end), -1));
     const when = (iso) => {
       const d = new Date(iso);
       return `${dm(ymd(d))} ${hm(d)}`;
@@ -2570,7 +2567,7 @@ export class Tools {
     for (const [field, kinds] of Object.entries(so)) if (a[field] != null && a[field] !== "" && !kinds.includes(kind)) throw error(`${field} só vale para tipo ${kinds.join(" ou ")}.`);
     const today = startOfDay(now);
     const inMonth = inRequestedMonth(a.no_mes);
-    const day = fromYmd(atMonthEnd(ymd(parseDay(a.data, today, "data", { desde: addDays(today, -60) })), inMonth, ymd(today)));
+    const day = fromIsoDay(atMonthEnd(ymd(parseDay(a.data, today, "data", { desde: addDays(today, -60) })), inMonth, ymd(today)));
     const start = a.inicio ? parseTime(a.inicio, "inicio") : null;
     const end = a.fim ? parseTime(a.fim, "fim") : null;
     if (end && !start) throw error("fim sem inicio: mande o inicio também (ou nenhum dos dois, para o dia todo).");
@@ -2640,8 +2637,8 @@ export class Tools {
     let first = day;
     if (kind === "manutencao") {
       // the next one: the date asked or the last time plus the interval (as Nova manutenção does)
-      first = a.data ? day : addEvery(fromYmd(k.history[0]), k.every);
-      if (k.km) first = fromYmd(this.home.carros.proxima(k, ymd(first), +now));
+      first = a.data ? day : addEvery(fromIsoDay(k.history[0]), k.every);
+      if (k.km) first = fromIsoDay(this.home.carros.proxima(k, ymd(first), +now));
       ev.start = ymd(first);
       ev.end = ymd(addDays(first, 1));
       allDay = true;
@@ -2654,7 +2651,7 @@ export class Tools {
       let s = at(day, start);
       // a dose or chore starting today at a time already gone starts at the next one (no late dose this morning)
       if ((kind === "remedio" || kind === "rotina") && each && s < now && ymd(day) === ymd(today)) {
-        s = at(fromYmd(atMonthEnd(ymd(nextTurn(s, each)), inMonth)), start);
+        s = at(fromIsoDay(atMonthEnd(ymd(nextTurn(s, each)), inMonth)), start);
         first = startOfDay(s);
       }
       let e = end ? at(startOfDay(s), end) : new Date(s.getTime() + (kind === "remedio" ? 15 : kind === "rotina" ? 30 : 60) * 60000);
@@ -2754,7 +2751,7 @@ export class Tools {
     const inMonth = inRequestedMonth(a.no_mes);
     const ofSeries = "repete_ate" in a || scope === "este_e_proximos" || !raw.recurrence_id;
     const atEnd = inMonth || (a.repete === undefined && !a.a_cada && ofSeries ? monthEnd(raw.rrule) : "");
-    const day = fromYmd(atMonthEnd(ymd("data" in a ? parseDay(a.data, today, "data", { desde: addDays(today, -60) }) : s0), atEnd));
+    const day = fromIsoDay(atMonthEnd(ymd("data" in a ? parseDay(a.data, today, "data", { desde: addDays(today, -60) }) : s0), atEnd));
     if (a.dia_todo === true && (a.inicio || a.fim)) throw error("dia_todo com inicio ou fim: escolha um.");
     const allDay = a.dia_todo === true || (!a.inicio && wasAllDay);
     if (allDay && a.dia_todo === false) throw error("Para tirar do dia todo, mande o inicio.");
@@ -2815,7 +2812,7 @@ export class Tools {
         else Object.assign(nk, this._kmRequest(a, nk, (nk.history || [])[0] || ymd(today)));
         // sem uma data pedida, a próxima vai para o dia da conta nova
         if (!("data" in a) && was !== [nk.km, nk.carro, nk.kmFeita].join("|")) {
-          const day = fromYmd(this.home.carros.proxima(nk, nk.history && nk.history[0] ? ymd(addEvery(fromYmd(nk.history[0]), nk.every)) : ev.start.slice(0, 10), +now));
+          const day = fromIsoDay(this.home.carros.proxima(nk, nk.history && nk.history[0] ? ymd(addEvery(fromIsoDay(nk.history[0]), nk.every)) : ev.start.slice(0, 10), +now));
           Object.assign(ev, allDay ? { start: ymd(day), end: ymd(addDays(day, 1)) } : {});
         }
       }
@@ -3174,7 +3171,7 @@ export class Tools {
     const isDelivered = a.entregue !== false;
     this.store.setDelivered(h.key, isDelivered);
     this.home.changed();
-    return `${isDelivered ? "Entregue" : "Ainda não entregue"}: o prêmio de ${h.winner}${h.reward ? ` (${h.reward})` : ""}, do período de ${dm(h.start)} a ${dm(ymd(addDays(fromYmd(h.end), -1)))}.`;
+    return `${isDelivered ? "Entregue" : "Ainda não entregue"}: o prêmio de ${h.winner}${h.reward ? ` (${h.reward})` : ""}, do período de ${dm(h.start)} a ${dm(ymd(addDays(fromIsoDay(h.end), -1)))}.`;
   }
 
   /** O Tirar e o trocar de pessoa de uma linha do Extrato (home.removePoints e home.reassign, os da tela). */

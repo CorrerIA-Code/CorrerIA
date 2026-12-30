@@ -15,7 +15,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(ROOT, "tools", "baselines", "stored-names.json")
-CODE = re.compile(r"(?:apps/([^/]+)/(?:app|rootfs/app|web|frontend/src|page)|(shared)/(?:python|node|web|lit)|(site)/app)/.+\.(?:py|js|mjs)$")
+CODE = re.compile(r"(?:apps/([^/]+)/(?:app|rootfs/app|web|frontend/src|page)|(shared)/(?:python|node|web|lit|browser)|(site)/app)/.+\.(?:py|js|mjs)$")
 GENERATED = re.compile(r"/www/|/vendor/|/tests?/|\.test\.")
 FILE = re.compile(r"(?:^|/)([\w.-]+\.(?:json|jsonl|db|key|pem|enc))$")
 MENTIONS = re.compile(r"\.(?:json|jsonl|db|key|pem|enc)[\"'`]|\b(?:mapas|listas)\b|Storage\.")  # sem nada disto, o arquivo nem é lido por dentro

@@ -22,6 +22,7 @@ from datetime import datetime, timedelta
 
 from integrations import notify_correria as notices
 from integrations import house_assist
+from shared.text import fold_keep_spaces
 
 EVENT = "mobile_app_notification_action"  # o toque num botão de aviso, no Android e no iPhone
 IS_VALID = 300        # segundos: quanto um pedido vale; e a pausa depois de um Não
@@ -102,7 +103,7 @@ class Approvals:
             return f"Não fiz: para o aviso no celular, o pedido tem até {MAX_REQUEST} letras. Peça de novo, mais curto.", True, True
         with self.lock:
             p, now = self.requests.get(con), self.clock()
-            is_equal = bool(p) and house_assist.fold(p.text) == house_assist.fold(text)
+            is_equal = bool(p) and fold_keep_spaces(p.text) == fold_keep_spaces(text)
             if p and p.state == "acabou":  # a resposta veio sem ninguém esperando por ela
                 del self.requests[con]
                 if is_equal and now < p.due:

@@ -5,6 +5,7 @@ import unittest
 from _boot import UnitBase, server as S
 
 from services import charts_inventaria as G
+from shared.card_order import chart_cards, charts_order
 
 IDS = list(G.CARD_GRAPHS)
 
@@ -16,7 +17,7 @@ class CardsOrder(UnitBase):
         self.assertNotIn("graficos_ordem", S.STORE.settings, "uma casa nova não grava nada")
         for aj in ({}, None, {"graficos_ordem": [], "graficos_ocultos": []}, S.STORE.settings):
             self.assertEqual(G.charts_to_show(aj), IDS, aj)
-        self.assertEqual(G.charts_order([]), IDS)
+        self.assertEqual(charts_order([], G.CARD_GRAPHS), IDS)
 
     def test_a_ordem_e_os_escondidos_salvos(self):
         out = S.apply_settings({"graficos_ordem": ["valor", "kpis"], "graficos_ocultos": ["valiosos"]})
@@ -31,14 +32,14 @@ class CardsOrder(UnitBase):
     def test_esconder_nao_muda_a_ordem(self):
         S.apply_settings({"graficos_ocultos": ["acaba", "time"]})
         self.assertEqual(G.charts_to_show(S.STORE.settings), ["kpis", "garantias", "valiosos", "luz", "deprec", "valor", "cotas", "uso_ia"])
-        self.assertEqual(G.charts_order(S.STORE.settings.get("graficos_ordem")), IDS)
+        self.assertEqual(charts_order(S.STORE.settings.get("graficos_ordem"), G.CARD_GRAPHS), IDS)
 
     def test_ids_desconhecidos_e_repetidos_saem(self):
         out = S.apply_settings({"graficos_ordem": ["valor", "nao-existe", "valor", 3, None, "kpis"], "graficos_ocultos": ["x", "time", "time"]})
         self.assertEqual((out["graficos_ordem"], out["graficos_ocultos"]), (["valor", "kpis"], ["time"]))
         # o que ficou gravado de uma versão com outro cartão (o gostos, o Amados × odiados que saiu): a leitura também tira
         S.STORE.settings.update(graficos_ordem=["gostos", "deprec"], graficos_ocultos=["gostos", "acaba"])
-        self.assertEqual(G.chart_cards(S.STORE.settings["graficos_ordem"]), ["deprec"])
+        self.assertEqual(chart_cards(S.STORE.settings["graficos_ordem"], G.CARD_GRAPHS), ["deprec"])
         self.assertEqual(G.charts_to_show(S.STORE.settings), ["deprec", "kpis", "garantias", "valiosos", "luz", "time", "valor", "cotas", "uso_ia"])
         for bad in (None, "kpis", {"kpis": 1}, 5, ["kpis"] * 51):
             self.assertApiError(400, S.apply_settings, {"graficos_ordem": bad})
@@ -51,7 +52,7 @@ class CardsOrder(UnitBase):
     def test_um_cartao_novo_vai_para_o_fim_ligado(self):
         all_items = IDS + ["novo"]
         aj = {"graficos_ordem": ["valor", "kpis"], "graficos_ocultos": ["acaba"]}
-        self.assertEqual(G.charts_order(aj["graficos_ordem"], all_items), ["valor", "kpis", "acaba", "garantias", "valiosos", "luz", "deprec", "time", "cotas", "uso_ia", "novo"])
+        self.assertEqual(charts_order(aj["graficos_ordem"], all_items), ["valor", "kpis", "acaba", "garantias", "valiosos", "luz", "deprec", "time", "cotas", "uso_ia", "novo"])
         self.assertEqual(G.charts_to_show(aj, all_items)[-1], "novo", "no fim e à vista")
         self.assertNotIn("acaba", G.charts_to_show(aj, all_items))
         self.assertEqual(G.charts_to_show({}, all_items), all_items, "na ordem de sempre, o novo fica no lugar dele")

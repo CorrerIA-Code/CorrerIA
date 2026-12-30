@@ -1,6 +1,7 @@
 // A ordem dos cartões dos Gráficos e do Relatório, e a janela que a muda.
 import { REPORT_CARDS, orderOfCards } from "../../../../rootfs/app/reports/report-texts.js";
 import { dialogOrder } from "../../components/card-order-window.js";
+import { moveCard } from "../../shared/card-order.js";
 
 /**
  * Os cartões dos Gráficos, na ordem de sempre, com o ícone e o nome da linha da Ordem dos cartões (o botão no fim dos Gráficos). A ordem e os
@@ -19,17 +20,6 @@ export const CHART_CARDS = [
 
 /** A ordem guardada dos Gráficos (orderOfCards, a mesma do Relatório). */
 export const chartsSortOrder = (stored, allItems = CHART_CARDS.map((c) => c.id)) => orderOfCards(stored, allItems);
-
-/** O cartão solto no lugar de outro, na ordem inteira. */
-export function moveChart(order, id, to) {
-  const ids = [...order];
-  const i = ids.indexOf(id);
-  const j = ids.indexOf(to);
-  if (i < 0 || j < 0 || i === j) return ids;
-  ids.splice(i, 1);
-  ids.splice(j, 0, id);
-  return ids;
-}
 
 /**
  * Gráficos › Ordem dos cartões: a janela da Agora (card-order-window.js), com a chave Mostrar de cada cartão. A do Relatório, igual, com a ordem dele.
@@ -53,7 +43,7 @@ function orderDialog(host, icon, cardList, [kOrder, kHidden], note) {
       const c = cardList.find((x) => x.id === id);
       return { id, ic: c.ic, name: c.titulo, off: hiddenItems.has(id) };
     }),
-    drop: (id, to) => host._saveAppPrefs({ [kOrder]: moveChart(order, id, to) }),
+    drop: (id, to) => host._saveAppPrefs({ [kOrder]: moveCard(order, id, to) }),
     reset: order.join() !== always.join() ? () => host._saveAppPrefs({ [kOrder]: null }) : null,
     show: show,
   });

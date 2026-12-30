@@ -20,10 +20,11 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-from integrations import house_assist as C
 from ai import tools_correria as F
 from ai import mcp
 from integrations import notebook
+from shared import safe_files
+from shared.text import fold_keep_spaces
 
 PATH = "/voz/mcp"
 HA_MIN = (2026, 12)
@@ -100,7 +101,7 @@ def request(body):
 
 
 def _words(t):
-    return [p[:6] for p in re.findall(r"[a-z0-9]{3,}", C.fold(str(t or "")))]
+    return [p[:6] for p in re.findall(r"[a-z0-9]{3,}", fold_keep_spaces(str(t or "")))]
 
 
 class Tools:
@@ -202,12 +203,7 @@ class Connection:
     def data(self):
         with self.lock:
             if self.d is None:
-                try:
-                    with open(self.file, encoding="utf-8") as f:
-                        d = json.load(f)
-                except (OSError, ValueError):
-                    d = {}
-                self.d = d if isinstance(d, dict) else {}
+                self.d = safe_files.read_dict(self.file)
             return self.d
 
     def _store(self):

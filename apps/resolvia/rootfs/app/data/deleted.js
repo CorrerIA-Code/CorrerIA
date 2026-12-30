@@ -3,7 +3,7 @@
 // server.js), no banco (o apagados do data/tables.js). Não vão no Exportar nem no backup. Um erro ao ler ou gravar só vai para o log: nunca segura
 // nem derruba o pedido de apagar. O que não deu para ler nunca é gravado por cima.
 import crypto from "node:crypto";
-import { taskKey } from "./store.js";
+import { taskKey } from "../helpers/task-key.js";
 
 export const STORES = 30 * 86400000;
 export const MAX_ITEMS = 300;

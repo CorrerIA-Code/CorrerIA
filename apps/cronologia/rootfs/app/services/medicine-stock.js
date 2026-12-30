@@ -2,6 +2,7 @@
 // devolve, o Pular não mexe, e com 5 dias ou menos o Agora diz «Acaba em 5 dias». A chave é a das Informações médicas (o nome e quem toma,
 // ai/medicine-info.js): os horários do mesmo remédio dividem a mesma caixa. A tela usa este arquivo também: nada do Node aqui.
 import { thousands } from "./kinds.js";
+import { fold } from "../shared/text.js";
 
 export const RUNNING_OUT = 5; // dias
 export const HAS_MAX = 99999;
@@ -11,16 +12,7 @@ const DAY = 86400000;
 const EPS = 0.01; // 1/3 de comprimido: três doses acabam com um
 
 const thousand = (n) => Math.round(n * 1000) / 1000;
-const noAccent = (s) =>
-  String(s || "")
-    .replace(/½/g, " 1/2")
-    .replace(/¼/g, " 1/4")
-    .replace(/¾/g, " 3/4")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
+const noAccent = (s) => fold(String(s || "").replace(/½/g, " 1/2").replace(/¼/g, " 1/4").replace(/¾/g, " 3/4"));
 
 /** O número que a pessoa escreve («30», «7,5»), de min a max, com até 3 casas; null se não é um número. */
 export function numberOf(v, max = HAS_MAX, min = 0) {

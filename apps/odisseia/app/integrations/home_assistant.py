@@ -6,8 +6,8 @@ import urllib.request
 
 from ai import ai_odisseia as IA
 from shared import people_colors
-from services import title_rules as R
 import settings
+from shared.text import fold_symbols
 
 # ---------------------------------------------------------------- as pessoas da casa
 
@@ -32,7 +32,7 @@ def people_list():
     try:
         v = sorted(({"id": s["entity_id"], "nome": (s.get("attributes") or {}).get("friendly_name") or s["entity_id"][7:],
                      "usuario": str((s.get("attributes") or {}).get("user_id") or ""), "em_casa": s.get("state") == "home"}
-                    for s in ha_get("/states", PEOPLE_WAIT) if str(s.get("entity_id", "")).startswith("person.")), key=lambda p: R.strip_accent(p["nome"]))
+                    for s in ha_get("/states", PEOPLE_WAIT) if str(s.get("entity_id", "")).startswith("person.")), key=lambda p: fold_symbols(p["nome"]))
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError, TypeError, KeyError) as e:
         settings.log("Pessoas do Home Assistant:", e)
         _people["falhou"] = time.time()

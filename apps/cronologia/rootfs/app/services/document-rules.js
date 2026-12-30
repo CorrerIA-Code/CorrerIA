@@ -1,6 +1,7 @@
 // Os documentos de cada pessoa e pet que vencem. Puro: a tela, o aviso, o cartão das Férias e as ferramentas usam as mesmas contas. O app guarda o
 // nome e a validade, nunca o número; a foto fica nos Anexos (data/attached-files.js) e não sai da casa.
 import { brDate, daysUntil } from "./vaccine-rules.js";
+import { foldTrim } from "../shared/text.js";
 
 export const KINDS = {
   habilitacao: { nome: "Habilitação", icone: "car" },
@@ -103,18 +104,17 @@ export function ofTrip(people, flights, back, today) {
 
 /** O documento pelo id, pelo tipo ou pelo nome, para a Conversa. */
 export function findDoc(docs, spoken) {
-  const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const x = fold(spoken);
+  const x = foldTrim(spoken);
   const l = docs || [];
   if (!x) return null;
-  const equal = l.filter((d) => fold(docName(d)) === x || fold(KINDS[d.t].nome) === x || d.t === x);
-  const parts = l.filter((d) => fold(docName(d)).includes(x));
+  const equal = l.filter((d) => foldTrim(docName(d)) === x || foldTrim(KINDS[d.t].nome) === x || d.t === x);
+  const parts = l.filter((d) => foldTrim(docName(d)).includes(x));
   return l.find((d) => d.id === spoken) || (equal.length === 1 ? equal[0] : parts.length === 1 ? parts[0] : null);
 }
 
 /** O CNH de quem fala vira o tipo daqui. */
 export function saidKind(s) {
-  const x = String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const x = foldTrim(s);
   if (x in KINDS) return x;
   if (/^(cnh|carteira de motorista|carteira de habilitacao)$/.test(x)) return "habilitacao";
   if (/^(rg|cin|carteira de identidade)$/.test(x)) return "identidade";

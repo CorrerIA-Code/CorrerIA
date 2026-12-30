@@ -14,7 +14,7 @@ from integrations import correria_browser, economia, gerencia
 from services import enabled, news
 import settings
 from integrations import barcodes
-from shared import nfce
+from shared import nfce, safe_files
 
 
 def _nfce_cache_read(key):
@@ -22,14 +22,7 @@ def _nfce_cache_read(key):
     if not ch:
         return None
     with settings.NFCE_CACHE_LOCK:
-        try:
-            with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
-                data = json.load(f)
-        except (OSError, ValueError):
-            return None
-        if not isinstance(data, dict):
-            return None
-        reg = data.get(ch)
+        reg = safe_files.read_dict(settings.NFCE_CACHE_FILE).get(ch)
         note = reg.get("nota") if isinstance(reg, dict) else None
         if not isinstance(note, dict) or not isinstance(note.get("itens"), list) or not note["itens"]:
             return None
@@ -65,13 +58,7 @@ def _nfce_cache_write(note) -> dict:
     backup.pop("lancado_gerencia", None), backup.pop("lancado_inventario", None)
     new_eans = sum(1 for i in backup.get("itens") or [] if isinstance(i, dict) and i.get("ean"))
     with settings.NFCE_CACHE_LOCK:
-        try:
-            with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
-                data = json.load(f)
-            if not isinstance(data, dict):
-                data = {}
-        except (OSError, ValueError):
-            data = {}
+        data = safe_files.read_dict(settings.NFCE_CACHE_FILE)
         prev_reg = data.get(ch) if isinstance(data.get(ch), dict) else {}
         ant = prev_reg.get("nota") if isinstance(prev_reg.get("nota"), dict) else None
         prev_entry = prev_reg.get("lancado_gerencia") if isinstance(prev_reg.get("lancado_gerencia"), dict) else None
@@ -102,13 +89,7 @@ def _nfce_cache_refresh(key, fields):
     if not ch:
         return
     with settings.NFCE_CACHE_LOCK:
-        try:
-            with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
-                data = json.load(f)
-            if not isinstance(data, dict):
-                data = {}
-        except (OSError, ValueError):
-            data = {}
+        data = safe_files.read_dict(settings.NFCE_CACHE_FILE)
         reg = data.get(ch) if isinstance(data.get(ch), dict) else {"em": int(time.time()), "nota": {}}
         reg.update(fields)
         data[ch] = reg
@@ -126,12 +107,8 @@ def _nfce_cache_blend_items(key, indices, new_items):
     if not ch or not isinstance(new_items, list) or not new_items:
         return
     with settings.NFCE_CACHE_LOCK:
-        try:
-            with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
-                data = json.load(f)
-        except (OSError, ValueError):
-            return
-        if not isinstance(data, dict) or not isinstance(data.get(ch), dict):
+        data = safe_files.read_dict(settings.NFCE_CACHE_FILE)
+        if not isinstance(data.get(ch), dict):
             return
         note = data[ch].get("nota")
         item_list = note.get("itens") if isinstance(note, dict) and isinstance(note.get("itens"), list) else None

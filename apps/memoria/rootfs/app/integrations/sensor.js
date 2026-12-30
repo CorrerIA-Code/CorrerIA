@@ -4,7 +4,8 @@
 // restart) and sends them all again (SE-VA2).
 import { buildSchedule, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, PERIODS } from "../services/schedule.js";
 import { linksToText } from "../helpers/links.js";
-import { lastWrittenDay, dayOf, daysBetween } from "../services/chart-data.js";
+import { lastWrittenDay, daysBetween } from "../services/chart-data.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const ENTITY = "sensor.memoria_agora";
 const NEXT_ITEM = "sensor.memoria_proximo";
@@ -156,7 +157,7 @@ export class ExtraSensors {
       when = d.toISOString();
     }
     const last = lastWrittenDay(data, this.hist());
-    const days = last ? Math.max(0, daysBetween(last, dayOf(now.getTime()))) : null;
+    const days = last ? Math.max(0, daysBetween(last, toIsoDay(now.getTime()))) : null;
     return {
       [NEXT_ITEM]: {
         state: when || "unknown",

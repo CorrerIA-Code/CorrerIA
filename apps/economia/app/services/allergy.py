@@ -11,6 +11,7 @@ from integrations import inventory
 from matching import barcodes
 from services import restock
 import settings
+from shared.text import fold_words
 
 # ---------- O que a pessoa não pode comer (CronologIA) e o que o produto tem (Open Food Facts) ----------
 ALLERGENS_FILE = os.path.join(settings.DATA, "alergenos.json")  # {ean: {"em": dia, "p": a ficha do allergy_rules.py ou {} (o código não está na base)}}
@@ -63,7 +64,7 @@ def allergies(items=(), cfg=None, occasion=ALLERG_TIME):
     if not who:
         return dict(out, aviso="Marque as alergias no CronologIA: Mais › Família, na pessoa.")
     items = [x for x in items if x[2] not in ("farmacias", "petshops")]
-    profiles, out["falta"] = allergens([e for n, e, _ in items if e and not allergy_rules.OUT_MARK.search(allergy_rules.simple(n))], occasion)
+    profiles, out["falta"] = allergens([e for n, e, _ in items if e and not allergy_rules.OUT_MARK.search(fold_words(n))], occasion)
     for name, ean, _ in items:
         x = allergy_rules.notifies(name, profiles.get(ean) if ean else None, who)
         if x:

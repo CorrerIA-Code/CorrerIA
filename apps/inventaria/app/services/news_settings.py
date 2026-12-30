@@ -10,7 +10,6 @@ import settings
 # -- Novidades nas Configurações (Opções): ligar e desligar, conferir sozinho de tempos em tempos e avisar no celular: a tela mostra 7, 15 e 30 dias
 # e o Outro; vale todo número de 1 a EVERY_LIMIT (0 = só quando a pessoa pede)
 EVERY_LIMIT = 365
-NOTIFY_RE = re.compile(r"mobile_app_[a-z0-9_]+")  # o serviço de um celular (notify.mobile_app_*)
 WHO_RE = re.compile(r"todos|person\.[a-z0-9_]+")  # quem recebe o aviso: todos ou uma pessoa do Home Assistant
 
 

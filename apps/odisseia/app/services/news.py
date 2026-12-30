@@ -17,6 +17,7 @@ from services import covers
 from services import releases
 import settings
 from shared import safe_files
+from shared.ai_answer import extract_json
 
 # As Novidades dos jogos (as regras no game_news.py): o arquivo (/data/novidades.json, 600), a IA de pesquisar na internet, a
 # conferência de todos (numa thread, com o limite por vez), a sozinha (Conferir a cada) e o aviso no celular (phone_notices.py).
@@ -34,12 +35,7 @@ def news_now():
 
 
 def news_read_state():
-    try:
-        with open(NEWS_ITEMS_FILE, encoding="utf-8") as f:
-            d = json.load(f)
-    except (OSError, ValueError):
-        d = {}
-    d = d if isinstance(d, dict) else {}
+    d = safe_files.read_dict(NEWS_ITEMS_FILE)
     for k in ("jogos", "acompanhar"):
         if not isinstance(d.get(k), dict):
             d[k] = {}
@@ -86,7 +82,7 @@ def news_request(t):
         data = NV.mock(today)
         requests.USAGE.record("novidades", len(instr), len(json.dumps(data)), 0.0, None, ia="ai_task.simulada")
     else:
-        data = IA.extract_json(requests.ai_call("novidades", instr, "pesquisa"))
+        data = extract_json(requests.ai_call("novidades", instr, "pesquisa"))
     try:
         return NV.clear(data, today)
     except NV.NoSearch:

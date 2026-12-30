@@ -142,33 +142,5 @@ export async function prepareImage(file, max = 1800) {
   }
 }
 
-/**
- * 2.153.0 (o mesmo da CronologIA 1.183.0): a altura de dentro da janela de outro app num quadro da mesma origem: a última
- * .sheet (ou .janela-vazia) à vista, no Shadow DOM do app; se ela rola, o scrollHeight; senão, o fim do último filho mais o
- * padding e a borda de baixo. 0 sem como medir (outra origem, nada desenhado).
- */
-export function visibleHeight(board) {
-  let doc = null;
-  try {
-    doc = board && board.contentDocument;
-  } catch {
-    /* outra origem */
-  }
-  if (!doc || !doc.body) return 0;
-  const host = [...doc.body.children].find((x) => x.shadowRoot);
-  const sheets = [...(host ? host.shadowRoot : doc).querySelectorAll(".sheet, .janela-vazia")].filter((x) => x.getClientRects().length);
-  const s = sheets[sheets.length - 1];
-  if (!s) return 0;
-  if (s.scrollHeight > s.clientHeight + 1) return s.scrollHeight;
-  const r = s.getBoundingClientRect();
-  const cs = getComputedStyle(s);
-  let background = r.top;
-  for (const k of s.children) {
-    const b = k.getBoundingClientRect();
-    if (b.height) background = Math.max(background, b.bottom);
-  }
-  return Math.ceil(background - r.top + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0));
-}
-
 /** Sem o Home Assistant (no site, com tudo guardado nele), o que depende dele some das Configurações. */
 export const hasHA = () => window.appsDoSite.casa().ha;

@@ -12,7 +12,6 @@ from services import calc
 from services import income_tax
 from shared import qr
 
-HOW_MANY = ("metade", "tudo", "valor")
 PIX_MAX = 20
 
 

@@ -14,6 +14,7 @@ import support as helpers
 
 sys.path.insert(0, helpers.APP)
 from services import charts_inventaria as G  # noqa: E402
+from shared.card_order import charts_order  # noqa: E402
 
 IDS = list(G.CARD_GRAPHS)
 NAMES = {"kpis": "Resumo", "acaba": "O que acaba e quando", "garantias": "Garantias vencendo", "valiosos": "Valiosos sem foto",
@@ -202,7 +203,7 @@ async def body(r, p):
              {"graficos_ordem": "valor", "graficos_ocultos": None}, {"graficos_ordem": IDS[::-1]}]
     for aj in cases:
         r.eq(await pg.evaluate("a => window.INV_T.chartsToShow(a)", aj), G.charts_to_show(aj), f"graficosAMostrar = graficos_a_mostrar ({aj})")
-        r.eq(await pg.evaluate("a => window.INV_T.chartsSortOrder(a.graficos_ordem)", aj), G.charts_order(aj.get("graficos_ordem")), f"ordemGraficos = ordem_graficos ({aj})")
+        r.eq(await pg.evaluate("a => window.INV_T.chartsSortOrder(a.graficos_ordem)", aj), charts_order(aj.get("graficos_ordem"), G.CARD_GRAPHS), f"ordemGraficos = ordem_graficos ({aj})")
     all_items = IDS + ["novo"]
     r.eq(await pg.evaluate("a => window.INV_T.chartsToShow(a[0], a[1])", [cases[1], all_items]), G.charts_to_show(cases[1], all_items), "um cartão novo no fim, nos dois")
     r.eq(await pg.evaluate("window.INV_T.moveChart(['a', 'b', 'c'], 'a', 'x')"), ["a", "b", "c"], "soltar num que não está: nada muda")

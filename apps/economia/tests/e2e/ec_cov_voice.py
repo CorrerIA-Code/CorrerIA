@@ -30,7 +30,7 @@ FAKE = """() => {
     const r = window.VOZ_RESP[k] || {ok: true, j: {}}; if (r === 'cai') return Promise.reject(new TypeError('Failed to fetch'));
     return Promise.resolve({ok: r.ok, json: () => r.ruim ? Promise.reject(new Error('json')) : Promise.resolve(r.j)}); };
   // fala por s segundos no gravador g
-  window.fala = (g, s) => { const d = new Float32Array(4096).fill(0.2); for (let i = 0; i < Math.ceil(48000 * s / 4096); i++) g.no.onaudioprocess({inputBuffer: {getChannelData: () => d}}); };
+  window.fala = (g, s) => { const d = new Float32Array(4096).fill(0.2); for (let i = 0; i < Math.ceil(48000 * s / 4096); i++) g.node.onaudioprocess({inputBuffer: {getChannelData: () => d}}); };
   window.msg = () => document.getElementById('fotoMsg').textContent;
   window.ouvindo = () => document.getElementById('chatOuvindo').textContent;
   return true; }"""
@@ -47,9 +47,9 @@ async def main():
 
             # -- o que cada erro do microfone diz
             at = await pg.evaluate("""() => ['NotAllowedError', 'SecurityError', 'NotFoundError', 'OverconstrainedError', 'NotReadableError', 'NoApi', 'Outro'].map((n) =>
-              ECO_T.microphoneError({name: n, message: n === 'Outro' ? 'quebrou' : ''})).concat([ECO_T.microphoneError(null), ECO_T.microphoneError({name: 'X'})])""")
+              ECO_T.micError({name: n, message: n === 'Outro' ? 'quebrou' : ''})).concat([ECO_T.micError(null), ECO_T.micError({name: 'X'})])""")
             no_https = await pg.evaluate("""() => { const d = Object.getOwnPropertyDescriptor(window, 'isSecureContext'); Object.defineProperty(window, 'isSecureContext', {configurable: true, value: false});
-              try { return ECO_T.microphoneError({name: 'NoApi'}); } finally { Object.defineProperty(window, 'isSecureContext', d); } }""")
+              try { return ECO_T.micError({name: 'NoApi'}); } finally { Object.defineProperty(window, 'isSecureContext', d); } }""")
             check(at[0] == "O microfone está bloqueado para o Home Assistant. Libere no cadeado ao lado do endereço ou, no celular, nas permissões do app." and at[1] == at[0] and at[2] == at[3] == "Não achei um microfone neste aparelho.", f"os erros ({at[:4]})")
             check(at[4].startswith("O microfone está sendo usado") and at[5] == "Este navegador não deixa usar o microfone aqui." and at[6] == "Não consegui abrir o microfone. Tente de novo.",
                   f"os erros ({at[4:7]})")
@@ -57,18 +57,18 @@ async def main():
             check(at[7] == at[8] == "Não consegui abrir o microfone. Tente de novo.", f"sem o erro ({at[7:]})")
             sa = await pg.evaluate("""async () => { const d = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
               Object.defineProperty(navigator, 'mediaDevices', {configurable: true, value: undefined});
-              let r; try { await new ECO_T.VoiceRecorder().start(); r = 'abriu'; } catch (e) { r = e.name; }
+              let r; try { await new ECO_T.Recorder().start(); r = 'abriu'; } catch (e) { r = e.name; }
               Object.defineProperty(navigator, 'mediaDevices', d); return r; }""")
             check(sa == "NoApi", f"sem o getUserMedia ({sa})")
 
             # -- o Falar: a fala curta, a reamostragem, a transcrição recusada e a leitura que não começa
             r = await pg.evaluate("""async () => { const T = ECO_T; T.opensPhoto('voz'); T.startsSpeech(); await dorme(60);
-              const g = T.REC, r = [T.voiceRec, g.taxa]; fala(g, 0.1); T.finishSpeech(); r.push(msg(), T.voiceRec); return r; }""")
+              const g = T.REC, r = [T.voiceRec, g.rate]; fala(g, 0.1); T.finishSpeech(); r.push(msg(), T.voiceRec); return r; }""")
             check(r == ["on", 48000, "Não ouvi nada. Toque no microfone e fale.", "off"], f"a fala curta demais ({r})")
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [];
               for (const resp of [{ok: false, j: {erro: 'Sem fala para texto de exemplo.'}}, {ok: false, ruim: true}, 'cai']) {
                 VOZ_RESP = {'api/voz': resp}; T.opensPhoto('voz'); T.startsSpeech(); await dorme(60); const g = T.REC; fala(g, 1);
-                const pcm = g.stop(); g.pedacos = [new Float32Array(48000)]; g.total = 48000; g.stop = () => pcm; T.finishSpeech(); await dorme(80); r.push(msg(), pcm.length); }
+                const pcm = g.stop(); g.chunks = [new Float32Array(48000)]; g.length = 48000; g.stop = () => pcm; T.finishSpeech(); await dorme(80); r.push(msg(), pcm.length); }
               VOZ_RESP = {'api/voz': {ok: true, j: {texto: 'Leite de exemplo'}}, 'api/ler-lista': {ok: false, j: {}}};
               T.opensPhoto('voz'); T.startsSpeech(); await dorme(60); fala(T.REC, 1); T.finishSpeech(); await dorme(80);
               r.push(msg(), document.getElementById('vozOuvido').textContent);

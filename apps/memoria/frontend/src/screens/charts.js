@@ -5,6 +5,7 @@ import { html, nothing, css } from "../../vendor/lit-all.min.js";
 import { memoriaChartStats, memoryCards, memoryNumbers, dayLevel, orderOfCards, CARDS_OF_REPORT, ALL_HIDDEN } from "../../../rootfs/app/services/chart-data.js";
 import { sameName } from "../../../rootfs/app/services/schedule.js";
 import { colorById, plural, hasSheet } from "../helpers/util.js";
+import { moveCard } from "../shared/card-order.js";
 
 const FILTERS_KEY = "memoria.graficos.filtros"; // o Filtros fechado ou aberto, no aparelho
 const OF_HOME = "__casa__"; // no De quem é, os blocos sem dono (o who do services/chart-data.js)
@@ -27,17 +28,6 @@ export const REPORT_CARDS = CARDS_OF_REPORT.map((id) => CHART_CARDS.find((c) => 
 
 /** A ordem dos Gráficos: a guardada primeiro; um cartão novo, no fim. */
 export const chartsSortOrder = (stored, allItems = CHART_CARDS.map((c) => c.id)) => orderOfCards(stored, allItems);
-
-/** O cartão solto no lugar de outro, na ordem inteira (o Quem escreve, fora da lista sem o Controle por pessoa, fica no lugar). */
-export function moveChart(order, id, to) {
-  const ids = [...order];
-  const i = ids.indexOf(id);
-  const j = ids.indexOf(to);
-  if (i < 0 || j < 0 || i === j) return ids;
-  ids.splice(i, 1);
-  ids.splice(j, 0, id);
-  return ids;
-}
 
 /**
  * Arrastar pela alça (como a Ordem dos cartões do Agora do ResolvIA e do CronologIA): a linha segue o dedo, as outras abrem espaço; ao soltar noutro
@@ -142,7 +132,7 @@ function orderDialog(host, icon, { cartoes: cardList, k: [setting, concealedOnes
     if (!on) h.push(id);
     host._saveSettings({ app: { [concealedOnes]: h.length ? h : null } });
   };
-  const drop = (id, to) => host._saveSettings({ app: { [setting]: moveChart(order, id, to) } });
+  const drop = (id, to) => host._saveSettings({ app: { [setting]: moveCard(order, id, to) } });
   const own = order.join() !== always.join();
   return html`${host._sheetHead("Ordem dos cartões", null, "sliders-horizontal")}
     <p class="sheet-note top">${note}</p>

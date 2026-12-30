@@ -6,8 +6,9 @@
 // nome e o prazo e a pessoa usa um por um; e Mandar ao Gemini Notebook (só com o CorrerIA conectado a ele), com como foi o envio.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { taskKey } from "../screens/rooms.js";
 import { didNotSave, failedMsg, why } from "../helpers/util.js";
+import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { loadInto, renamedFrom, saveTask } from "../core/load.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["circle"])}</svg>`;
@@ -67,14 +68,8 @@ export const PhotosMixin = (Base) =>
       if (r && r.notebook) this._nb = r.notebook;
     }
 
-    async _loadPhotos() {
-      if (!this.hass || !this.hass.resolvia) return;
-      try {
-        this._takePhotos(await this.hass.callWS({ type: "resolvia/photos/get" }));
-      } catch {
-        this._photos = this._photos || {};
-      }
-      this.requestUpdate();
+    _loadPhotos() {
+      return loadInto(this, "resolvia/photos/get", (r) => this._takePhotos(r), () => (this._photos = this._photos || {}));
     }
 
     /** The photos of a task (file names). */
@@ -103,14 +98,8 @@ export const PhotosMixin = (Base) =>
     // false: não foi (e já foi dito)
     async _setTaskPhotos(listId, summary, files, previous = null, before = null) {
       if (!this.hass || !this.hass.resolvia) return true;
-      try {
-        this._takePhotos(await this.hass.callWS({ type: "resolvia/photos/set", entity_id: listId, summary, photos: clean(files), ...(previous != null ? { previous_summary: previous } : {}), ...(before ? { antes: clean(before) } : {}) }));
-        this.requestUpdate();
-        return true;
-      } catch (err) {
-        didNotSave(this, err, "os anexos", failedMsg("Não consegui guardar os anexos.", err));
-        return false;
-      }
+      const msg = { type: "resolvia/photos/set", entity_id: listId, summary, photos: clean(files), ...renamedFrom(previous), ...(before ? { antes: clean(before) } : {}) };
+      return saveTask(this, msg, (r) => this._takePhotos(r), "os anexos");
     }
 
     /** Saves them from the item sheet when they changed (or the task was renamed). */

@@ -9,7 +9,8 @@
 import math
 import os
 import re
-import unicodedata
+
+from shared.text import fold_keep_spaces
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # a pasta app
 ALL_PLACES = [os.path.join(HERE, "DOCS.md"), os.path.join(HERE, "..", "DOCS.md")]  # na imagem, ao lado do server.py; no repositório, do config.yaml
@@ -31,11 +32,6 @@ HOW = re.compile(r"(?:(?:^|\b(?:e|mas|saber|explica|explique|ensina|ensine|mostr
                   r"\bda (?:pra|para) \w+|\b(?:tem|existe|teria|ha) (?:jeito|um jeito|uma forma|uma opcao|a opcao|opcao)\b|\b(?:pra|para) que serve|\bo que (?:e|faz|significa) (?:o|a|os|as|esse|essa|este|esta) |\bcade (?:o|a) |"
                   r"\bnao (?:acho|encontro|consigo|sei) |\be possivel |\b(?:este|esse|o) (?:app|modulo) (?:faz|tem|consegue|avisa)|\bpasso a passo|\bmanual\b)")
 
-def fold(s):
-    s = unicodedata.normalize("NFD", str(s or "")).lower()
-    return "".join(c for c in s if unicodedata.category(c) != "Mn")
-
-
 def root(p):
     """A palavra sem o fim: «avisar», «aviso» e «avisos» são a mesma."""
     p = EQUALS.get(p, p)
@@ -49,11 +45,11 @@ def root(p):
 
 
 def words(s):
-    return [root(p) for p in re.findall(r"[a-z0-9]{2,}", fold(s)) if p not in BLANKS]
+    return [root(p) for p in re.findall(r"[a-z0-9]{2,}", fold_keep_spaces(s)) if p not in BLANKS]
 
 
 def how(text):
-    return bool(HOW.search(" ".join(re.sub(r"[^a-z0-9]+", " ", fold(text)).split()) + " "))
+    return bool(HOW.search(" ".join(re.sub(r"[^a-z0-9]+", " ", fold_keep_spaces(text)).split()) + " "))
 
 
 def _clean(t):
@@ -173,16 +169,16 @@ class Manual:
                 if not from_outside.search(t["texto"][max(0, c.start() - 80):c.start()]):
                     smaller = 3 if ps[1:2] == [BEGINNING[1]] else 4  # quem escreve até a chave diz também o cartão dela e, nas Configurações, a aba
                     for n in range(len(ps), min(len(ps), smaller) - 1, -1):
-                        seen_items.setdefault(fold("›".join(ps[:n])), ps[:n])
+                        seen_items.setdefault(fold_keep_spaces("›".join(ps[:n])), ps[:n])
         return sorted(seen_items.values(), key=lambda ps: (-len(ps), -len("".join(ps))))
 
     def paths(self, response, how_many=2):
         """Os caminhos da tela que a resposta diz e que estão no manual, na ordem da resposta: [[os nomes]]."""
-        r = " ".join(fold(re.sub(r"\s*[›>→]\s*", "›", str(response or "").replace("**", ""))).split())
+        r = " ".join(fold_keep_spaces(re.sub(r"\s*[›>→]\s*", "›", str(response or "").replace("**", ""))).split())
         did_find = []
         for ps in self.known_items():
             tab = len(ps) > 2 and ps[1] == BEGINNING[1]
-            target = fold("›".join(ps[1:] if tab else ps))
+            target = fold_keep_spaces("›".join(ps[1:] if tab else ps))
             where = r.find(target)
             if len(ps) == 3 and tab and r[where + len(target):][:1] == "›":  # vai além da aba, e o manual não conhece: pode ser de outro app
                 continue
@@ -202,7 +198,7 @@ class Manual:
 
     @staticmethod
     def _numbers(found, numbers):
-        return f"Os números de hoje, das tabelas que o manual cita: {numbers()}" if numbers and "tabela" in fold(found) else ""
+        return f"Os números de hoje, das tabelas que o manual cita: {numbers()}" if numbers and "tabela" in fold_keep_spaces(found) else ""
 
     def block(self, speeches, is_enabled="", numbers=None):
         """O que entra no pedido à IA quando a última fala da pessoa pergunta como usar o app; "" nas outras. falas: as da pessoa, em ordem."""

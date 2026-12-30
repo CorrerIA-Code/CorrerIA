@@ -23,7 +23,7 @@ from ai import central as C
 from ai import openrouter as O
 from ai import provider_apis as P
 from ai import starting_models
-from shared import model_lifecycle
+from shared import model_lifecycle, safe_files
 
 VALID_FOR = 12 * 3600
 AGAIN = 20 * 3600  # O modelo que não respondeu ao teste do O mais novo espera o dia seguinte
@@ -211,7 +211,7 @@ class Models:
 
     def _part(self, prov):
         """O que está guardado de um provedor, só com o que vale (o arquivo pode ter estragado)."""
-        d = C._read_json(self.file).get(prov)
+        d = safe_files.read_dict(self.file).get(prov)
         d = d if isinstance(d, dict) else {}
         item_list = [x for x in (d["lista"] if isinstance(d.get("lista"), list) else ()) if isinstance(x, dict) and is_valid(prov, x.get("id")) and isinstance(x.get("nome"), str) and x["nome"]]
         part = lambda k: d[k] if isinstance(d.get(k), dict) else {}  # noqa: E731
@@ -231,7 +231,7 @@ class Models:
         """A parte de um provedor de novo (mudar devolve ela, ou None para tirar); a do outro fica."""
         with self.lock:
             new_one = do_change(self._part(prov))
-            d = {k: v for k, v in C._read_json(self.file).items() if k in RECURRINGS and k != prov}
+            d = {k: v for k, v in safe_files.read_dict(self.file).items() if k in RECURRINGS and k != prov}
             try:
                 C._write_json(self.file, dict(d, **({prov: new_one} if new_one else {})))
             except OSError as e:
@@ -277,7 +277,7 @@ class Models:
 
     def delete(self, prov):
         """A chave saiu: a parte dela sai junto."""
-        if C._read_json(self.file).get(prov) is not None:
+        if safe_files.read_dict(self.file).get(prov) is not None:
             self._write(prov, lambda p: None)
 
     def item_list(self, prov, chosen="", paid_items=False):

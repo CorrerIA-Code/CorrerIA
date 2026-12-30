@@ -10,7 +10,8 @@ import { close, enable } from "./_server.mjs";
 import { home } from "./fixtures/home.mjs";
 import { Store } from "../rootfs/app/data/store.js";
 import { callTool, listTools, putOnList, featuresOf, ToolError } from "../rootfs/app/ai/tools.js";
-import { withMealPlan, todays, dayOk, weekItems, menuIn, changeMenu, sheetName, onDay, week, ymdFrom } from "../rootfs/app/services/week-menu.js";
+import { withMealPlan, todays, dayOk, weekItems, menuIn, changeMenu, sheetName, onDay, week } from "../rootfs/app/services/week-menu.js";
+import { toIsoDay } from "../rootfs/app/shared/dates.js";
 
 const { html } = await import("../frontend/vendor/lit-all.min.js");
 const { MealPlanMixin } = await import("../frontend/src/screens/week-menu.js");
@@ -27,7 +28,7 @@ const data = (menu, o = {}) => ({
 describe("as contas", () => {
   it("os 7 dias, de hoje em diante, com o nome de cada um, também na virada do ano", () => {
     assert.deepEqual(week(TODAY).map((d) => d.nome), ["Hoje", "Amanhã", "Segunda, 28/12", "Terça, 29/12", "Quarta, 30/12", "Quinta, 31/12", "Sexta, 01/01"]);
-    assert.deepEqual([week(TODAY)[0].dia, week(TODAY)[6].dia, ymdFrom(TODAY)], ["2026-12-26", "2027-01-01", "2026-12-26"]);
+    assert.deepEqual([week(TODAY)[0].dia, week(TODAY)[6].dia, toIsoDay(TODAY)], ["2026-12-26", "2027-01-01", "2026-12-26"]);
     assert.deepEqual(["2026-12-26", "2026-02-30", "26/12/2026", "", null].map(dayOk), [true, false, false, false, false]);
   });
   it("um dia por vez: põe, troca, tira, e os de mais de 14 dias saem", () => {

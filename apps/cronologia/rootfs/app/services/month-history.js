@@ -1,12 +1,13 @@
 // O histórico do mês, fechado de hora em hora, para os Gráficos e o Relatório.
 import { cronologiaReportData } from "../reports/report.js";
 import { homeYear } from "./year.js";
-import { daysSummary, sumDays, ymdFrom, indicators, MARK_DAYS } from "../data/history.js";
+import { daysSummary, sumDays, indicators, MARK_DAYS } from "../data/history.js";
 import { log } from "../shared/http.js";
 import { store, calStates, historyLog } from "./context.js";
 import { home } from "./wiring.js";
 import { fetchEvents } from "./calendars.js";
 import { howCounts } from "./swap-data.js";
+import { toIsoDay } from "../shared/dates.js";
 
 /**
  * Fecha no histórico os dias que faltam (ontem; na primeira vez, os 90 de antes), pelos eventos e as marcações. Roda sozinho (30 s depois de começar
@@ -18,7 +19,7 @@ export function closeHistory() {
   if (closing) return closing;
   closing = (async () => {
     try {
-      const today = ymdFrom(new Date());
+      const today = toIsoDay(new Date());
       const missing = historyLog.falta(today);
       const ids = [...calStates.keys()];
       if (!missing || !ids.length) return;
@@ -47,7 +48,7 @@ export function closeHistory() {
  */
 export function indicatorsNow({ graficos: charts = false, compromissos: appointments = null, semResposta: noResponse = [], ano: year = 0 } = {}) {
   if (year) return homeYear({ h: historyLog.ler(), fora: new Set(Object.entries(store.data.calendars || {}).filter(([, p]) => p && p.hidden).map(([id]) => id)), ano: year });
-  const today = ymdFrom(new Date());
+  const today = toIsoDay(new Date());
   const scoreOn = !!(store.data.app && store.data.app.score && store.data.app.score.enabled);
   const pointList = scoreOn ? cronologiaReportData({ score: store.data.score || null, scoreOn, startYmd: sumDays(today, -29), endYmd: today }) : null;
   return indicators({ hoje: today, h: historyLog.ler(), ix: home.index || {}, pontos: pointList, comGraficos: charts, compromissos: appointments, semResposta: noResponse });

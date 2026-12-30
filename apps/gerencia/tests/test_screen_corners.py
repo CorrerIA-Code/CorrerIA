@@ -465,7 +465,7 @@ class TestCorrectBills(Corners):
             self.assertEqual(r, o, x)
 
     def test_o_microfone_que_nao_abre(self):
-        sentences = {n: self.js("T.microphoneError(a && { name: a })", n) for n in ("NotAllowedError", "SecurityError", "NotFoundError", "OverconstrainedError", "NotReadableError", "NoApi", "Outro", None)}
+        sentences = {n: self.js("T.micError(a && { name: a })", n) for n in ("NotAllowedError", "SecurityError", "NotFoundError", "OverconstrainedError", "NotReadableError", "NoApi", "Outro", None)}
         self.assertEqual(sentences["NotAllowedError"], sentences["SecurityError"])
         self.assertIn("está bloqueado", sentences["SecurityError"])
         self.assertEqual(sentences["OverconstrainedError"], "Não achei um microfone neste aparelho.")

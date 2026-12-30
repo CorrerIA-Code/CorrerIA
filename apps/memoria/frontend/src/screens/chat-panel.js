@@ -9,12 +9,7 @@ import { periodAt, periodTimes, PERIODS } from "../../../rootfs/app/services/sch
 import { withPhones } from "../components/phone-number.js";
 import { hasPhone } from "../../../rootfs/app/helpers/phone-numbers.js";
 import { ConversationBase } from "../shared/conversation.js";
-
-const pad = (n) => String(n).padStart(2, "0");
-const ymd = (ms) => {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
+import { toIsoDay } from "../../../rootfs/app/shared/dates.js";
 
 export const ChatMixin = (Base) =>
   class extends ConversationBase(Base) {
@@ -152,7 +147,7 @@ export const ChatMixin = (Base) =>
               n: pages.indexOf(p) + 1,
               titulo: firstLine(linksToText(p.text)),
               texto: linksToText(p.text, { domain: true }),
-              escrita: ymd(p.created),
+              escrita: toIsoDay(p.created),
               horarios: (p.times || []).join(", "),
             })),
           };

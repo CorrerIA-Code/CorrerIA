@@ -1,5 +1,4 @@
 """O aviso no dia em que sai algo da lista."""
-import json
 import os
 
 from ai import ai_odisseia as IA
@@ -10,6 +9,7 @@ from services import covers
 from services import news
 from services import stores
 import settings
+from shared import safe_files
 
 # ---------------------------------------------------------------- O aviso no dia em que sai algo da lista
 EXITS_FILE = os.path.join(settings.DATA_DIR, "sai.json")  # o dia do último aviso: um por dia, também depois de reiniciar
@@ -50,11 +50,7 @@ def leave_return(now=None):
 
 
 def leaves_day():
-    try:
-        with open(EXITS_FILE, encoding="utf-8") as f:
-            return str(json.load(f).get("dia") or "")
-    except (OSError, ValueError, AttributeError):
-        return ""
+    return str(safe_files.read_dict(EXITS_FILE).get("dia") or "")
 
 
 def me_with_phone(user_id):

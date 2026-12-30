@@ -11,7 +11,6 @@ from datetime import datetime, timedelta
 
 from helpers import messengers
 from integrations import apps
-from integrations import house_assist
 from ai import direct
 from ai import ai_correria as ia
 from ai import openrouter
@@ -23,6 +22,7 @@ import context
 from integrations import home_assistant
 from services import config, messages, round_steps
 import settings
+from shared.text import fold_keep_spaces
 
 # O que a IA está fazendo agora em cada conversa da tela («Consultando o InventarIA…»), para a tela mostrar
 STEPS = {}
@@ -149,11 +149,11 @@ def photo_for_tool(text, kind, last=None, recents=(), read=False):
     if not owners and not (read and context.TOOL_DEF.has() and kind in ia.READING["anexo"]):
         return False
     # A nota de compra é dos dois (o gasto no GerencIA e os itens no EconomIA): com o EconomIA lendo a nota, vai para a IA
-    if "economia" in owners and NOTE_RE.search(house_assist.fold(text)) and any(f["id"] == "economia_comprei" for f in context.TOOL_DEF.every_one()):
+    if "economia" in owners and NOTE_RE.search(fold_keep_spaces(text)) and any(f["id"] == "economia_comprei" for f in context.TOOL_DEF.every_one()):
         return True
     # O pedido fala de um benefício (um saldo, um crédito, um vale) e o GerencIA sabe cadastrar e ler o arquivo: vai para a IA com as ferramentas
     # (gerencia_novo_beneficio), não para o leitor de gastos dele
-    if "gerencia" in owners and BENEF_RE.search(house_assist.fold(text)) and any(f["id"] == "gerencia_novo_beneficio" for f in context.TOOL_DEF.every_one()):
+    if "gerencia" in owners and BENEF_RE.search(fold_keep_spaces(text)) and any(f["id"] == "gerencia_novo_beneficio" for f in context.TOOL_DEF.every_one()):
         return True
     reader = context.APPS.choose(text, last, kind=kind)
     if not reader:

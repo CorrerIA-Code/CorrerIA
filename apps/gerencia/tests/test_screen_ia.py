@@ -84,7 +84,7 @@ _FAKES = r"""async () => {
   const fotos = window.__fotos = [];
   T.api.foto = async jpg => { fotos.push(jpg); return { arquivo: 'foto-' + fotos.length + '.jpg' }; };
   const grav = window.__grav = { seg: 3, n: 3 * 16000, iniciou: 0, parou: 0, cancelou: 0 };
-  T.VoiceRecorder = class { constructor(f) { this.f = f; } async start() { grav.iniciou++; } segundos() { return grav.seg; }
+  T.Recorder = class { constructor(f) { this.f = f; } async start() { grav.iniciou++; } seconds() { return grav.seg; }
     stop() { grav.parou++; return new Int16Array(grav.n); } cancel() { grav.cancelou++; } };
   const cam = window.__cam = { modo: 'ok', luz: false, luzes: [], pedidos: [], trilhas: [] };
   if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = async c => {
@@ -1316,7 +1316,7 @@ class TestSpeak(AIScreen):
 
     def test_mensagens_de_erro_do_microfone_explicam_o_que_fazer(self):
         self.open_(base())
-        m = self.js("['NotAllowedError', 'NotFoundError', 'NotReadableError', 'NoApi'].map(n => T.microphoneError({ name: n }))")
+        m = self.js("['NotAllowedError', 'NotFoundError', 'NotReadableError', 'NoApi'].map(n => T.micError({ name: n }))")
         self.assertEqual(m[0], "O microfone está bloqueado para o Home Assistant. Libere no cadeado ao lado do endereço ou, no celular, nas permissões do app.")
         self.assertEqual(m[1], "Não achei um microfone neste aparelho.")
         self.assertEqual(m[2], "O microfone está sendo usado por outro app. Feche o outro e tente de novo.")

@@ -9,7 +9,7 @@ import { openAddField } from "../core/new-from-correria.js";
 import { MODE, state } from "../core/state.js";
 import { draw, html } from "../shared/lit.js";
 import { SimulatedRecorder } from "../shared/voice-demo.js";
-import { VoiceRecorder, SPEECH_MAX_S, VOICE_RATE_PT, microphoneError } from "../shared/voice-recorder.js";
+import { Recorder, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
 import { SVG_DONE_BTN, opensChat, closeChatPanel, recOutHistory, recInHistory, histWrite, setRECBACK } from "./chat.js";
 import { putSectorAdd } from "./compare.js";
 import { ADD_LIST, renderListAdd, setADDSPEECH, setADDLIST } from "./item-window.js";
@@ -80,7 +80,7 @@ function startsSpeech(){
   if (REC) return;
   setVoiceRec('starting'); $('fotoMsg').textContent = ''; $('vozOuvido').hidden = true; renderRecording();
   var simulate = MODE !== 'addon' && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-  var g = simulate ? new SimulatedRecorder(function(l){ setRecLevel(l); }) : new VoiceRecorder(function(l){ setRecLevel(l); });
+  var g = simulate ? new SimulatedRecorder(function(l){ setRecLevel(l); }) : new Recorder(function(l){ setRecLevel(l); });
   setREC(g); recInHistory();
   g.start().catch(function(err){
     g.cancel(); if (REC === g) setREC(null);
@@ -92,15 +92,15 @@ function startsSpeech(){
     clearInterval(recT);
     setRecT(setInterval(function(){
       if (!REC) return clearInterval(recT);
-      var secs = REC.segundos(), t = $('vozTempo');
+      var secs = REC.seconds(), t = $('vozTempo');
       $('vozMic').style.setProperty('--lvl', recLevel.toFixed(2));
       if (t) t.textContent = Math.floor(secs / 60) + ':' + String(Math.floor(secs % 60)).padStart(2, '0');
-      if (secs >= SPEECH_MAX_S) finishSpeech();
+      if (secs >= VOICE_MAX_S) finishSpeech();
     }, 120));
   }, function(err){
     setVoiceRec('off'); renderRecording();
-    $('fotoMsg').className = 'hint err'; $('fotoMsg').textContent = microphoneError(err);
-    if (HOME_VOICE) $('vozDica').textContent = microphoneError(err);  // Na janela do Falar, o porquê fica à vista
+    $('fotoMsg').className = 'hint err'; $('fotoMsg').textContent = micError(err);
+    if (HOME_VOICE) $('vozDica').textContent = micError(err);  // Na janela do Falar, o porquê fica à vista
   });
 }
 export function stopSpeech(noHist){ clearInterval(recT); if (REC) REC.cancel(); setREC(null); if (voiceRec === 'on' || voiceRec === 'starting') setVoiceRec('off'); if (!noHist) recOutHistory(); }
@@ -109,7 +109,7 @@ function finishSpeech(noHist){
   clearInterval(recT); setREC(null); if (!noHist) recOutHistory();
   var pcm = g.stop(), msg = $('fotoMsg');
   $('vozMic').style.setProperty('--lvl', '0');
-  if (pcm.length < VOICE_RATE_PT * 0.4){ setVoiceRec('off'); renderRecording(); msg.className = 'hint err'; msg.textContent = 'Não ouvi nada. Toque no microfone e fale.'; return; }
+  if (pcm.length < VOICE_RATE * 0.4){ setVoiceRec('off'); renderRecording(); msg.className = 'hint err'; msg.textContent = 'Não ouvi nada. Toque no microfone e fale.'; return; }
   setVoiceRec('enviando'); renderRecording(); msg.textContent = '';
   var transcribes = MODE !== 'addon'
     ? new Promise(function(ok){ setTimeout(function(){ ok({texto:'Leite integral, 2 pacotes de café 500 g e detergente'}); }, 800); })

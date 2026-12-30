@@ -42,7 +42,7 @@ Nada supõe a casa de quem escreveu: a cidade, o fuso, os aparelhos, o número d
 apps/<app>/          o app: servidor, tela, testes, config.yaml, CHANGELOG, DOCS
   AGENTS.md            as regras só dele; docs/rules/, as longas, por assunto
 extras/<nome>/       um programa à parte, com código de terceiro, que o CorrerIA acha sozinho: hoje, o mcp-brasil (o README dele)
-shared/              o que é de mais de um app: python, node, web, lit, icons, vendor, fonts, testing
+shared/              o que é de mais de um app: python, node, web, lit, browser (igual nas oito telas), icons, vendor, fonts, testing
   manifest.json        quem usa cada arquivo
 site/                o CorrerIA sem o Home Assistant (o site) e a demonstração
 android/             os aplicativos do celular (phone) e do relógio (watch)

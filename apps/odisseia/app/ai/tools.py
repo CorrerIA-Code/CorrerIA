@@ -28,6 +28,7 @@ from services import stores
 from services import streaming
 from services import titles
 import settings
+from shared.text import fold_symbols
 
 # O que o + daqui cria, para o Adicionar do CorrerIA (os nomes do R.TIPOS e os ícones da tela, os da família)
 NEW_IC = {"filme": "film", "serie": "tv", "jogo": "gamepad", "livro": "book-open"}
@@ -129,8 +130,8 @@ def server_tool(name, args):
             if a.get(k):
                 d = store.read()
                 has = {(t["tipo"], t["colecao"]["id"]): t["colecao"]["nome"] for t in R.visible(d) if t.get("colecao")} if action == "parar" else {(x["tipo"], x["id"]): x["nome"] for x in d["ajustes"]["sagas_fora"]}
-                target = R.strip_accent(a[k])
-                r = next((q for is_equal in (True, False) for q, v in has.items() if (R.strip_accent(v) == target if is_equal else target and target in R.strip_accent(v))), None)
+                target = fold_symbols(a[k])
+                r = next((q for is_equal in (True, False) for q, v in has.items() if (fold_symbols(v) == target if is_equal else target and target in fold_symbols(v))), None)
                 if not r:
                     raise tools.ToolError(f"Não achei a saga «{a[k]}» {'nos títulos da lista' if action == 'parar' else 'entre as que a casa parou de acompanhar'}.")
                 streaming.sagas_change({"acao": action, "tipo": r[0], "id": r[1]})
@@ -200,7 +201,7 @@ def use_tool(body):
     p = body.get("pessoa") if isinstance(body.get("pessoa"), dict) else {}
     ps = [{"id": x["id"], "nome": x["nome"]} for x in home_assistant.people_list()]
     pid = str(p.get("id") or "") if str(p.get("id") or "").startswith("person.") else next(
-        (x["id"] for x in ps if R.strip_accent(x["nome"]) == R.strip_accent(p.get("nome"))), "")
+        (x["id"] for x in ps if fold_symbols(x["nome"]) == fold_symbols(p.get("nome"))), "")
     det, capa = None, None
     if name == "lista_pronta":
         a = tools.check(name, args)

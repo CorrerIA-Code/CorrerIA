@@ -14,47 +14,15 @@ importa o tests/screen_coverage.py, que liga a medida em cada página (aqui, pel
 
 O E2E_JOBS, o E2E_PARTE e o E2E_PARTES do ambiente valem como no tests/e2e/run.sh.
 """
-import argparse
 import os
-import shutil
-import subprocess
 import sys
-import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "app", "web")
 TARGETS = [(f"{n}.js", rf"/{n}\.js$", os.path.join(WEB, f"{n}.js"))
          for n in ("app", "select-sheet", "ha-theme", "text-areas", "keyboard-keys", "new-tab", "fold-all")]
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("nomes", nargs="*", help="só esses testes visuais (e2e_items, e2e_mais...)")
-    ap.add_argument("--linhas", action="store_true")
-    ap.add_argument("--funcoes", action="store_true")
-    ap.add_argument("--minimo", type=float, default=0)
-    ap.add_argument("--juntar", default="")
-    ap.add_argument("--resumo", default="")
-    a = ap.parse_args()
-
-    sys.path.insert(0, ROOT)
-    failed = False
-    folder = a.do_merge
-    if not folder:
-        folder = tempfile.mkdtemp(prefix="cobertura-tela-")
-        env = dict(os.environ, COBERTURA_TELA=folder, E2E_TMP=os.path.join(folder, "e2e"))
-        failed = subprocess.call(["bash", os.path.join(ROOT, "tests", "e2e", "run.sh"), *a.names], env=env) != 0
-        print()
-    from tests import screen_coverage
-    smaller = screen_coverage.print_page(screen_coverage.do_merge(folder, TARGETS), a.rows, a.functions, a.summary)
-    if not a.do_merge:
-        shutil.rmtree(folder, ignore_errors=True)
-    if failed:
-        sys.exit(1)
-    if smaller < a.minimum:
-        print(f"Cobertura da tela {smaller:.1f}% abaixo do mínimo de {a.minimum:g}%.")
-        sys.exit(1)
-
+sys.path.insert(0, ROOT)
+from tests import screen_coverage  # noqa: E402
 
 if __name__ == "__main__":
-    main()
+    screen_coverage.report(TARGETS, screen_coverage.run_visuals(ROOT))

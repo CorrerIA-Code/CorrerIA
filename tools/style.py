@@ -31,7 +31,7 @@ BASE = os.path.join(ROOT, "tools", "baselines", "style.json")
 # as pastas das telas: a de cada app e a parte comum
 SCREEN_LIST = ("apps/correria/web", "apps/odisseia/web", "apps/gerencia/web", "apps/inventaria/web", "apps/economia/web",
          "apps/correria/app/www", "apps/odisseia/app/www", "apps/gerencia/app/www", "apps/inventaria/app/web",
-         "apps/cronologia/frontend/src", "apps/memoria/frontend/src", "apps/resolvia/frontend/src", "shared/web", "shared/lit")
+         "apps/cronologia/frontend/src", "apps/memoria/frontend/src", "apps/resolvia/frontend/src", "shared/web", "shared/lit", "shared/browser")
 EXT = (".js", ".mjs", ".css", ".html")
 # o que desenha ícone e não importa o conjunto: os relatórios e os gráficos dos servidores e os arquivos soltos da shared/web. O desenho fica escrito, igual ao de lá
 LOOSE_ONES = re.compile(r"^(shared/web/[\w-]+\.js|apps/\w+/(rootfs/)?app/(reports|services)/.+\.(py|js))$")

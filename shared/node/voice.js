@@ -10,6 +10,7 @@
  */
 import http from "node:http";
 import https from "node:https";
+import { readBody } from "./http.js";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
 const NO_ANSWER = "O Home Assistant não respondeu. Espere um pouco e tente de novo.";
@@ -227,27 +228,5 @@ export class Voice {
   }
 }
 
-/** Reads a raw body up to `max` bytes. */
-export function readRaw(req, max) {
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    let size = 0;
-    let big = false;
-    req.on("data", (c) => {
-      size += c.length;
-      // too long: stop keeping it, but read to the end so the answer reaches the browser; far too long: close
-      if (big) {
-        if (size > max * 4) req.destroy();
-        return;
-      }
-      if (size > max) {
-        big = true;
-        chunks.length = 0;
-        return;
-      }
-      chunks.push(c);
-    });
-    req.on("end", () => (big ? reject(coded("too_big", "Fale até 2 minutos de cada vez.")) : resolve(Buffer.concat(chunks))));
-    req.on("error", reject);
-  });
-}
+/** O som mandado, até max bytes (readBody): o too_big diz o tempo, não o tamanho. */
+export const readRaw = (req, max) => readBody(req, max, "Fale até 2 minutos de cada vez.");

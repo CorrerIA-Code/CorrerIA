@@ -2,6 +2,7 @@
 
 from services import charts_economia as charts
 from data import config, journal
+from shared.card_order import chart_cards, order_to_store
 import state
 
 AI_DISABLED = "A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações › Usar IA."
@@ -45,7 +46,7 @@ def write_card_order(datum):
     também para o diário, para a página que gravar com a revisão anterior não perder."""
     new_item = {}
     for screen, all_items in charts.CARDS.items():
-        for k, clean in ((f"{screen}_ordem", charts.order_to_store), (f"{screen}_ocultos", charts.chart_cards)):
+        for k, clean in ((f"{screen}_ordem", order_to_store), (f"{screen}_ocultos", chart_cards)):
             if k not in datum:
                 continue
             if not isinstance(datum[k], list) or len(datum[k]) > 50:

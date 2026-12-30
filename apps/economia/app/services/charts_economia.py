@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from services import ethanol
 from services.chart_drawing import PDF_COLOR, no_pdf, rgb, spoken, svg
 from shared import pdf, pdf_parts
+from shared.card_order import visible_cards
 
 MONTHS = 12
 SHORT_MONTHS = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
@@ -702,30 +703,9 @@ REL_CARDS = ("numeros", *CARD_GRAPHS, "itens")
 CARDS = {"graficos": CARD_GRAPHS, "relatorio": REL_CARDS}
 
 
-def chart_cards(item_list, all_items=CARD_GRAPHS):
-    """Os ids guardados que existem, sem repetir (um desconhecido sai)."""
-    return list(dict.fromkeys(x for x in item_list if isinstance(x, str) and x in all_items)) if isinstance(item_list, list) else []
-
-
-def charts_order(saves, all_items=CARD_GRAPHS):
-    """A ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim. Igual ao cards_order da tela."""
-    stays = chart_cards(saves, all_items)
-    return stays + [x for x in all_items if x not in stays]
-
-
 def cards_to_show(cfg, screen="graficos", all_items=None):
-    """Os cartões dos Gráficos (ou do Relatório) na ordem da casa, sem os escondidos (um novo entra ligado; o cards_to_show do
-    painel)."""
-    c, all_items = cfg if isinstance(cfg, dict) else {}, all_items or CARDS[screen]
-    hidden_items = set(chart_cards(c.get(f"{screen}_ocultos"), all_items))
-    return [x for x in charts_order(c.get(f"{screen}_ordem"), all_items) if x not in hidden_items]
-
-
-def order_to_store(item_list, all_items=CARD_GRAPHS):
-    """O que vai para o graficos_ordem e o relatorio_ordem: só os que existem; a ordem de sempre fica vazia (assim um cartão novo
-    vai para o lugar dele na ordem de sempre, não para o fim)."""
-    order = chart_cards(item_list, all_items)
-    return [] if charts_order(order, all_items) == list(all_items) else order
+    """Os cartões dos Gráficos (ou do Relatório) na ordem da casa, sem os escondidos (o cards_to_show do painel)."""
+    return visible_cards(cfg, all_items or CARDS[screen], screen)
 
 
 # ---------------------------------------------------------------- o CorrerIA: a ferramenta indicadores

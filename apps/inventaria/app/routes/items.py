@@ -13,6 +13,7 @@ from services import (
     photos, receipts as services_receipts, repair_or_replace, sale, warranty,
 )
 import settings
+from shared.card_order import chart_cards
 
 
 def r_access(h, query):
@@ -47,14 +48,14 @@ def r_data(h, query):
                              "anexos": store.STORE.settings.get("anexos") is True,
                              "nfce_ignorar": nfce.ignore_rules(store.STORE.settings.get("nfce_ignorar")),
                              # Gráficos › Ordem dos cartões (só os que existem; um cartão novo entra no fim, ligado)
-                             "graficos_ordem": charts.chart_cards(store.STORE.settings.get("graficos_ordem")),
-                             "graficos_ocultos": charts.chart_cards(store.STORE.settings.get("graficos_ocultos")),
+                             "graficos_ordem": chart_cards(store.STORE.settings.get("graficos_ordem"), charts.CARD_GRAPHS),
+                             "graficos_ocultos": chart_cards(store.STORE.settings.get("graficos_ocultos"), charts.CARD_GRAPHS),
                              # Agora › Ordem dos cartões
                              "agora_ordem": charts.order_now(store.STORE.settings.get("agora_ordem")),
-                             "agora_ocultos": charts.chart_cards(store.STORE.settings.get("agora_ocultos"), charts.NOW_CARDS),
+                             "agora_ocultos": chart_cards(store.STORE.settings.get("agora_ocultos"), charts.NOW_CARDS),
                              # Relatório › Ordem dos cartões (o PDF segue a mesma)
-                             "relatorio_ordem": charts.chart_cards(store.STORE.settings.get("relatorio_ordem"), charts.REL_CARDS),
-                             "relatorio_ocultos": charts.chart_cards(store.STORE.settings.get("relatorio_ocultos"), charts.REL_CARDS),
+                             "relatorio_ordem": chart_cards(store.STORE.settings.get("relatorio_ordem"), charts.REL_CARDS),
+                             "relatorio_ocultos": chart_cards(store.STORE.settings.get("relatorio_ocultos"), charts.REL_CARDS),
                              "backup_auto": backup.backup_auto()},
                 "prazos": tables.law(),  # Os dias do Devolver, para a tela fazer a mesma conta
                 "vida": repair_or_replace.LIFE,  # quantos anos dura cada tipo, antes do que a casa mudou (o anos da categoria)

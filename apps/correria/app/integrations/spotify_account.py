@@ -25,7 +25,7 @@ import urllib.parse
 import urllib.request
 
 from integrations import notebook
-from shared import api_versions
+from shared import api_versions, safe_files
 
 LOGIN = os.environ.get("CORRERIA_SPOTIFY_LOGIN", "https://accounts.spotify.com")
 API = os.environ.get("CORRERIA_SPOTIFY_API", "https://api.spotify.com/{v}")
@@ -104,12 +104,7 @@ class SpotifyAccounts:
 
     # ---- o arquivo (só no /data, 600)
     def _read(self):
-        try:
-            with open(self.path, encoding="utf-8") as f:
-                data = json.load(f)
-        except (OSError, ValueError):
-            data = {}
-        data = data if isinstance(data, dict) else {}
+        data = safe_files.read_dict(self.path)
         accounts = data.get("accounts")
         return {"client_id": str(data.get("client_id") or ""), "house": str(data.get("house") or ""), "accounts": accounts if isinstance(accounts, dict) else {}}
 

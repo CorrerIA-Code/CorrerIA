@@ -17,6 +17,7 @@ from integrations.pacotevicio import TrackingError
 from services import parcel_rules
 from services import tracking
 from services import tracking_codes
+from shared import safe_files
 
 A_ROUND = 4  # por minuto; o resto do limite deles fica para quem toca em Atualizar agora
 WAITS = {**dict.fromkeys(tracking.ACCOUNT_ERRORS, 6 * 3600), "quota_exceeded": 86400, "rate_limit_exceeded": 60, "service_unavailable": 900, "internal_error": 900, "offline": 900}
@@ -34,12 +35,8 @@ class TrackedParcels:
 
     # ---- a conta
     def account(self):
-        try:
-            with self.lock, open(self.account_path, encoding="utf-8") as f:
-                d = json.load(f)
-        except (OSError, ValueError):
-            d = {}
-        d = d if isinstance(d, dict) else {}
+        with self.lock:
+            d = safe_files.read_dict(self.account_path)
         quota = d.get("cota") if isinstance(d.get("cota"), dict) and {"limite", "resta", "volta"} <= set(d["cota"]) else None
         return {"chave": str(d.get("chave") or ""), "documento": str(d.get("documento") or ""), "cota": quota, "espera": float(d.get("espera") or 0), "motivo": str(d.get("motivo") or ""), "todos": d.get("todos") is True,
                 "erro": str(d.get("erro") or ""), "nomes": d.get("nomes") if isinstance(d.get("nomes"), dict) else {}, "pedem_cpf": d.get("pedem_cpf") if isinstance(d.get("pedem_cpf"), list) else None,

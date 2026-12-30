@@ -7,18 +7,13 @@ from __future__ import annotations
 
 import json
 import os
-import unicodedata
+
+from shared.text import fold
 
 # a paleta da família, na ordem (igual em todos os apps)
 COLORS = ("vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite")
 
 _read_data = {"arq": None, "mtime": None, "pessoas": []}
-
-
-def fold(s) -> str:
-    """O nome sem acento, em minúsculas e com um espaço só entre as palavras."""
-    t = unicodedata.normalize("NFD", str(s or ""))
-    return " ".join("".join(c for c in t if not unicodedata.combining(c)).lower().split())
 
 
 def read(file: str) -> list[dict]:

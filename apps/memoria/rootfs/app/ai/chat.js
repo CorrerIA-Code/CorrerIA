@@ -3,25 +3,16 @@
 // add to a sheet), which the screen shows as cards and only does after a tap. The AI is the one Home Assistant gives
 // the app (ai_task.generate_data), so there is no memory on its side: the conversation goes in every call.
 
-import { fileNames, withFiles, filesNote } from "../shared/ai-attachments.js";
+import { withFiles, filesNote } from "../shared/ai-attachments.js";
+import { fold } from "../shared/text.js";
+import { toIsoDay } from "../shared/dates.js";
+import { cleanMessages, cleanText, oneLine, whenText } from "../shared/chat-text.js";
 
-const WEEKDAY = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
-const MONTH = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const MAX_TURNS = 16;
 const MAX_BLOCKS = 60;
 const MAX_SHEETS = 300;
 const MAX_CONTEXT = 40000; // characters of sheets in one call (more, with the archived blocks too)
 export const MAX_ACTIONS = 10;
 
-const fold = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-const oneLine = (v, max) => String(v == null ? "" : v).replace(/[\r\n|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
-const text = (v, max) => String(v == null ? "" : v).replace(/\r/g, "").trim().slice(0, max);
 const isDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const ID_RE = /^[a-z0-9]{6,32}$/i;
 
@@ -46,14 +37,7 @@ export const CHAT_STRUCTURE = {
  */
 export function cleanChat(raw, { categorias: categories = true } = {}) {
   const r = raw && typeof raw === "object" ? raw : {};
-  // A message of the person can be only the files sent (their names; the files go only with the last one)
-  const messages = (Array.isArray(r.messages) ? r.messages : [])
-    .filter((m) => m && (m.role === "user" || m.role === "ia") && ((typeof m.text === "string" && m.text.trim()) || (m.role === "user" && fileNames(m.anexos).length)))
-    .slice(-MAX_TURNS)
-    .map((m) => {
-      const names = m.role === "user" ? fileNames(m.anexos) : [];
-      return names.length ? { role: m.role, text: text(m.text, 2000), anexos: names } : { role: m.role, text: text(m.text, 2000) };
-    });
+  const messages = cleanMessages(r.messages);
   const c = r.context && typeof r.context === "object" ? r.context : {};
   let sheets = MAX_SHEETS;
   let chars = MAX_CONTEXT;
@@ -68,7 +52,7 @@ export function cleanChat(raw, { categorias: categories = true } = {}) {
     for (const f of Array.isArray(b.folhas) ? b.folhas : []) {
       if (sheets <= 0 || chars <= 0) break;
       const n = Number.isInteger(f && f.n) && f.n > 0 ? f.n : pages.length + 1;
-      const body = text(f && f.texto, Math.min(each, chars));
+      const body = cleanText(f && f.texto, Math.min(each, chars));
       const title = oneLine(f && f.titulo, 120) || oneLine(body.split("\n")[0], 120);
       if (!title && !body) continue;
       sheets--;
@@ -91,9 +75,6 @@ export function cleanChat(raw, { categorias: categories = true } = {}) {
   return { messages, context: { tela: oneLine(c.tela, 160), agora: oneLine(c.agora, 200), eu: oneLine(c.eu, 80), blocos: blocks, blocos_total: all.length } };
 }
 
-const pad = (n) => String(n).padStart(2, "0");
-const whenText = (now) => `${WEEKDAY[now.getDay()]}, ${now.getDate()} de ${MONTH[now.getMonth()]} de ${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /** The instructions for one turn: who the AI is, today, the screen, the notebooks and the conversation so far. */
 // The context of the family, the same in every app: the AI only sees the data of this app and says in which app the rest is
@@ -121,7 +102,7 @@ export function chatInstructions({ messages, context, arquivos: files = 0, manua
     "Você é a IA do MemorIA, o módulo de blocos de anotações (cadernos) da casa no Home Assistant. Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), de forma curta e direta, sem palavras em inglês e sem markdown.",
     "A pessoa pode perguntar sobre os blocos, as folhas e a tela em que está, ou sobre qualquer outro assunto: responda das duas formas. Sobre as anotações, use só os dados abaixo; não invente folhas.",
     FAMILY,
-    `Hoje é ${whenText(now)} (${ymd(now)}).`,
+    `Hoje é ${whenText(now)} (${toIsoDay(now)}).`,
     context.tela ? `A pessoa está na tela: ${context.tela}.` : "",
     context.agora ? `Agora: ${context.agora}.` : "",
     // Quem usa e de quem é cada bloco: "você" é só o que é dessa pessoa ou da casa
@@ -193,12 +174,4 @@ export function parseChatActions(raw, context) {
     }
   }
   return out;
-}
-
-/** The text of the answer (the AI sometimes sends the whole thing as one string). */
-export function replyOf(data) {
-  if (data == null) return "";
-  if (typeof data === "string") return text(data, 4000);
-  if (typeof data.resposta === "string") return text(data.resposta, 4000);
-  return "";
 }

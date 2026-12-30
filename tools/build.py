@@ -18,9 +18,9 @@ ROOT = sync_shared.ROOT
 # os apps em Python com a tela em Lit: o web/main.js, com o Lit, vira este arquivo (tools/build_web.mjs)
 LIT = {"economia": "page/app.js", "inventaria": "app/web/app.js", "gerencia": "app/www/app.js", "odisseia": "app/www/app.js", "correria": "app/www/app.js"}
 STEPS = {
-    "resolvia": [["node", "frontend/build.mjs"]],
-    "cronologia": [["node", "frontend/build.mjs"]],
-    "memoria": [["node", "frontend/build.mjs"]],
+    "resolvia": [["node", "../../tools/build_lit.mjs", "resolvia"]],
+    "cronologia": [["node", "../../tools/build_lit.mjs", "cronologia"]],
+    "memoria": [["node", "../../tools/build_lit.mjs", "memoria"]],
     "economia": [[sys.executable, "tools/build_page.py"]],
     "gerencia": [[sys.executable, "tools/build_preview.py"]],
     "inventaria": [],

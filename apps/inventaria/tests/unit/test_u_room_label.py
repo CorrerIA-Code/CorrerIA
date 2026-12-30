@@ -85,7 +85,6 @@ class Sheet(unittest.TestCase):
            {"nome": "Caixa de Natal", "comodo": "Depósito", "codigo": "DEP", "url": "https://casa.exemplo.com/app/a1b2c3d4_inventario/comodo/deposito/zona/Caixa%20de%20Natal"}]
 
     def test_quantas_por_folha(self):
-        self.assertEqual({t: E.per_sheet(t) for t in E.SIZES}, {"pequena": 21, "media": 8, "grande": 2})
         for size, how_many_of, sheets in (("pequena", 10, 1), ("pequena", 11, 2), ("media", 4, 1), ("media", 5, 2), ("grande", 1, 1), ("grande", 2, 2)):
             ps = drawing(E.generate_pdf(self.ETQ, size, how_many_of))
             self.assertEqual(len(ps), sheets, (size, how_many_of))

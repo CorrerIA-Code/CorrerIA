@@ -50,12 +50,7 @@ _exchange_lock = threading.Lock()
 def exchange_state(fetch=True):
     """{moedas: {USD: {valor, data},...}, buscado_em}: a PTAX guardada, buscada de novo quando ficou velha."""
     with _exchange_lock:
-        try:
-            with open(EXCHANGE_FILE, encoding="utf-8") as f:
-                c = json.load(f)
-        except (OSError, ValueError):
-            c = {}
-        c = c if isinstance(c, dict) else {}
+        c = safe_files.read_dict(EXCHANGE_FILE)
         currencies = {k: v for k, v in (c.get("moedas") or {}).items() if k in exchange_rates.CURRENCIES and isinstance(v, dict) and v.get("valor")}
         stale = True
         with contextlib.suppress(ValueError):
@@ -68,12 +63,7 @@ def exchange_state(fetch=True):
 
 
 def _brapi_read():
-    try:
-        with open(BRAPI_FILE, encoding="utf-8") as f:
-            d = json.load(f)
-        return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    return safe_files.read_dict(BRAPI_FILE)
 
 
 def _brapi_write(d):

@@ -10,11 +10,11 @@ Um app sem a ferramenta de voltar fica de fora: o que não dá para desfazer nã
 import json
 import re
 import time
-import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 from integrations import apps as A
+from shared.text import fold_words
 
 ROUTE_LIST = {"/api/central/venda/ver": "ver", "/api/central/venda/encerrar": "encerrar", "/api/central/venda/voltar": "voltar"}
 MAX = 40          # quantos se mostram, e quantos se param de uma vez
@@ -32,19 +32,15 @@ INSURANCE_OF = {"vida", "residencial", "casa", "saude", "viagem", "celular", "de
 RETURN = re.compile(r"Para desfazer: [a-z_]+, (?:id|carro) ([^\s,]{1,300}?)(?:, voltar_carro true)?\.(?:\s|$)")
 
 
-def fold(s):
-    return re.sub(r"[^a-z0-9]+", " ", "".join(c for c in unicodedata.normalize("NFD", str(s or "").lower()) if not unicodedata.combining(c))).strip()
-
-
 def words(s):
     """As que dizem que coisa é: três letras ou mais (ou um número junto de letras), fora as de ligação, os cômodos e as cores."""
-    return [p for p in fold(s).split() if p not in BLANKS and (len(p) > 2 or re.search(r"[a-z]\d|\d[a-z]", p))]
+    return [p for p in fold_words(s).split() if p not in BLANKS and (len(p) > 2 or re.search(r"[a-z]\d|\d[a-z]", p))]
 
 
 def similar(name, text, equipment_list=(), car=False):
     """O texto é deste item? O que já diz de que itens é vale por isso; sem dizer, o nome; do carro, também o seguro e os impostos."""
     if equipment_list:
-        return fold(name) in {fold(e) for e in equipment_list}
+        return fold_words(name) in {fold_words(e) for e in equipment_list}
     dele, la = words(name), set(words(text))
     if dele and (dele[0] in la and len(dele[0]) > 3 or len(la & set(dele)) >= min(2, len(set(dele)))):
         return True
@@ -96,9 +92,9 @@ class Sale:
     def _cronologia(self, a, p):
         d, out = self._json(a, "cadastros", {}), []
         for c in d.get("cadastrados") or []:
-            if not isinstance(c, dict) or not c.get("id") or fold(c.get("tipo")).split(" ")[:1] not in (["manutencao"], ["rotina"], ["conta"]):
+            if not isinstance(c, dict) or not c.get("id") or fold_words(c.get("tipo")).split(" ")[:1] not in (["manutencao"], ["rotina"], ["conta"]):
                 continue
-            of_car = p["carro"] and c.get("carro") and fold(c["carro"]) == fold(p["nome"])
+            of_car = p["carro"] and c.get("carro") and fold_words(c["carro"]) == fold_words(p["nome"])
             if of_car or not c.get("carro") and similar(p["nome"], c.get("nome"), c.get("equipamentos") or (), p["carro"]):
                 when = " · ".join(x for x in (_row(c.get("tipo"), 40), _row(c.get("repete"), 60), f"próxima em {_dm(c['proxima'])}" if _dm(c.get("proxima")) else "") if x)
                 out.append(self._item("cronologia", "evento", c["id"], c.get("nome"), when))

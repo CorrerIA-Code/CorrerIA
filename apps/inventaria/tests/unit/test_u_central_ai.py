@@ -2,13 +2,14 @@
 mentira em 127.0.0.1: o central.json, as opções, o corpo e os cabeçalhos, os anexos, o url e depois o ip_url, o tempo esgotado, cada erro e a
 escolhida que saiu. 1.188.0 (o do GerencIA 1.173.0): o pesquisar. Dados inventados."""
 import base64
+import importlib
 import json
 import os
 import tempfile
 import time
 import unittest
 
-import _boot  # noqa: F401 (põe o app no caminho, também com este arquivo sozinho)
+importlib.import_module("_boot")  # o caminho do app, também com este arquivo sozinho
 from shared import central_ai as C
 from test_u_central import FakeCorreria
 from support import free_port

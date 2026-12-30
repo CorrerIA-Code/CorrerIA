@@ -143,8 +143,8 @@
   window.INV_RECORDER = class {
     constructor(onLevel) { this.onLevel = onLevel; this.t0 = 0; this.timer = null; }
     async start() { await wait(250); this.t0 = Date.now(); this.timer = setInterval(() => { if (this.onLevel) this.onLevel(0.2 + Math.random() * 0.6); }, 120); }
-    segundos() { return this.t0 ? (Date.now() - this.t0) / 1000 : 0; }
-    stop() { const n = Math.max(16000, Math.round(this.segundos() * 16000)); this.cancel(); return new Int16Array(n); }
+    seconds() { return this.t0 ? (Date.now() - this.t0) / 1000 : 0; }
+    stop() { const n = Math.max(16000, Math.round(this.seconds() * 16000)); this.cancel(); return new Int16Array(n); }
     cancel() { clearInterval(this.timer); this.timer = null; }
   };
   const STT = [{ id: "stt.exemplo", name: "Fala simulada da prévia" }, { id: "stt.home_assistant_cloud", name: "Home Assistant Cloud" }];

@@ -3,11 +3,12 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { trends, monthly, signals, indicators, compactCharts, short, RANGES, MIN_ROW, MIN_WEEKS, stopsOf, nameColors } from "../rootfs/app/services/trends.js";
 import { PEOPLE_COLORS } from "../rootfs/app/shared/people-colors.js";
-import { ymd, DAY } from "../rootfs/app/data/history.js";
+import { DAY } from "../rootfs/app/data/history.js";
 import { local } from "./_helpers.mjs";
+import { toIsoDay } from "../rootfs/app/shared/dates.js";
 
 const NOW = local(2026, 12, 13, 15, 0).getTime(); // a Sunday afternoon
-const day = (n) => ymd(NOW + n * DAY); // n days from today
+const day = (n) => toIsoDay(NOW + n * DAY); // n days from today
 const IDS = ["todo.casa", "todo.mercado"];
 
 /** A history: each day back from today with the late ones of casa (and mercado), created and done. */
@@ -76,7 +77,7 @@ describe("tendencias: the age of the pending ones", () => {
     const t = trends({ hist: null, idades: ages, idadesInicio: ini, ids: IDS, now: NOW });
     assert.deepEqual(t.idades.faixas.map((x) => [x.key, x.nome, x.n]), [["novas", "Até 7 dias", 3], ["meio", "De 8 a 30 dias", 2], ["late", "Mais de 30 dias", 2]]);
     assert.deepEqual([t.idades.total, t.idades.paradas, t.idades.sinal, t.idades.frase], [7, 2, "ruim", "2 parados há mais de 30 dias"]);
-    assert.deepEqual(t.idades.desde, { dia: ymd(ini), n: 2 });
+    assert.deepEqual(t.idades.desde, { dia: toIsoDay(ini), n: 2 });
     assert.equal(RANGES.length, 3);
     const ok = trends({ hist: null, idades: { "todo.casa": { a: NOW } }, ids: IDS, now: NOW });
     assert.deepEqual([ok.idades.sinal, ok.idades.frase, ok.idades.desde], ["bom", "Nada parado há mais de 30 dias", null]);
@@ -88,7 +89,7 @@ describe("tendencias: the age of the pending ones", () => {
   it("2.177.0 (RE-T37): a contagem começou há menos de 30 dias e há itens de antes dela: ainda não dá para dizer que nada está parado", () => {
     const ini = NOW - 6 * DAY;
     const newOne = trends({ hist: null, idades: { "todo.casa": { a: ini, b: ini, c: NOW - DAY } }, idadesInicio: ini, ids: IDS, now: NOW });
-    assert.deepEqual([newOne.idades.sinal, newOne.idades.frase, newOne.idades.desde], ["neutro", "", { dia: ymd(ini), n: 2 }], "sem a faixa verde: só a linha do Desde");
+    assert.deepEqual([newOne.idades.sinal, newOne.idades.frase, newOne.idades.desde], ["neutro", "", { dia: toIsoDay(ini), n: 2 }], "sem a faixa verde: só a linha do Desde");
     const stops = (t) => indicators({ t, agora: { p: 3, a: 0, h: 0 } }).itens.find((i) => i.id === "paradas_30d").sinal;
     assert.equal(stops(newOne), "neutro", "e no resumo do CorrerIA também");
     const after = trends({ hist: null, idades: { "todo.casa": { c: NOW - DAY } }, idadesInicio: ini, ids: IDS, now: NOW });

@@ -2,9 +2,8 @@
 // diz embaixo o que entendeu; um toque desfaz, e o trecho fica no nome. Funções puras (achaData, nomeSem) e o que a tela desenha (campoMarcado,
 // brandStyles). O mesmo arquivo no ResolvIA e no CronologIA. Na dúvida, não marca: «pão de segunda», «segunda via», «reunião de
 // sexta», «toda sexta» e «1/2 xícara» não são prazos.
+import { pad, ymd } from "./basics.js";
 
-const pad = (n) => String(n).padStart(2, "0");
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const more = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 /** Sem acento e em minúsculas, com o mesmo tamanho: a posição no texto liso é a do texto da pessoa. */
 const plain = (s) => [...String(s || "")].map((c) => ((x) => (x.length === c.length ? x : c))(c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase())).join("");

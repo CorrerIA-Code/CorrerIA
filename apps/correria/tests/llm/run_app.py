@@ -133,8 +133,8 @@ def main():
         summary[which] = run_ai(which, a, so, cat, own, call_fn, S)
     for which, x in summary.items():
         print(f"{which}: {x['nota']} de {x['de']} · US$ {x['usd']:.4f}" + (" (a IA do Home Assistant não diz o custo)" if which == "ha" else ""))
-    if a.exit_:
-        Path(a.exit_).write_text(json.dumps({"origem": origin, "ias": summary}, ensure_ascii=False, indent=1), encoding="utf-8")
+    if a.saida:
+        Path(a.saida).write_text(json.dumps({"origem": origin, "ias": summary}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def run_ai(which, a, so, cat, own, call_fn, S):
@@ -163,7 +163,7 @@ def run_ai(which, a, so, cat, own, call_fn, S):
                                direction=direct.SemanticSearch(os.environ["GEMINI_API_KEY"], vectors, log=lambda *x: None,
                                                       record=lambda kind, m, u, s, error: expense.append(P.cost(m, u)))) if which == "gemini" else None)
         try:
-            r = ag.answer(hist, {"id": "person.ana", "nome": "Ana"}, a.channel, "CorrerIA", datetime.now(), attachment=attachment,
+            r = ag.answer(hist, {"id": "person.ana", "nome": "Ana"}, a.canal, "CorrerIA", datetime.now(), attachment=attachment,
                              photo="foto JPG" if attachment else "", focus=focus, info=info, engine=engine)
         except (family.ia.AiError, P.ProviderError) as e:
             r = {"resposta": f"ERRO: {e}", "pendente": []}

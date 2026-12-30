@@ -4,7 +4,7 @@ import { fixHistory } from "../core/navigation.js";
 import { render } from "../core/render.js";
 import { S, lateral } from "../core/state.js";
 import { brandName } from "../shared/about.js";
-import { visibleHeight } from "../shared/frame-size.js";
+import { visibleHeight } from "../shared/frame-height.js";
 import { goInHA } from "../shared/go-to-panel.js";
 import { keyboard } from "../shared/keep-focus.js";
 import { attrs, draw, html } from "../shared/lit.js";

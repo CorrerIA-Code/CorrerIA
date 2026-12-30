@@ -12,12 +12,12 @@ import settings
 
 # ---------------------------------------------------------------- a tela
 
-def charts(q):
+def charts(q, d=None):
     """Os números e os gráficos (q: o período, com de e ate no Outro, o tipo e, no Mostrar itens, itens=1), do jeito do
-    relatorio.py. Uma data que não vale: ValueError, com o que vale."""
+    relatorio.py. Uma data que não vale: ValueError, com o que vale. d: a casa que já foi lida."""
     one = lambda k: (q.get(k) or [""])[0]  # noqa: E731
     today = datetime.fromisoformat(settings.now_iso()).date()
-    return report.data(store.read(), one("periodo"), one("tipo"), home_assistant.screen_people(), today, one("itens") == "1", datetime.fromisoformat(settings.now_iso()), progress.progress_read(),
+    return report.data(store.read() if d is None else d, one("periodo"), one("tipo"), home_assistant.screen_people(), today, one("itens") == "1", datetime.fromisoformat(settings.now_iso()), progress.progress_read(),
                            one("de"), one("ate"))
 
 

@@ -4,9 +4,9 @@
 // them next to the app's own data (list names, colors, repeating tasks).
 import path from "node:path";
 import { source, openZip } from "../shared/zip.js";
-import { taskKey as taskKeyOf } from "./store.js";
 import { label } from "../services/repeat-types.js";
 import { BackupFolder, csvCell, dateTime, listVersions as versions, MAX_OPEN, MAX_DATA, notABackup, readVersion as version, safeName, versionRe } from "../shared/backup-files.js";
+import { taskKey } from "../helpers/task-key.js";
 
 export { diskError, fileStamp, MAX_BACKUPS, receiveFile } from "../shared/backup-files.js";
 
@@ -71,7 +71,7 @@ export function toCSV(snap) {
   const rows = [["Lista", "Item", "Situação", "Prazo", "Notas", "Repete", "Pontos"]];
   const pts = (id, summary) => {
     const map = (snap.points || {})[id] || {};
-    return map[taskKeyOf(summary)] || "";
+    return map[taskKey(summary)] || "";
   };
   for (const l of snap.lists) {
     for (const i of l.items) {

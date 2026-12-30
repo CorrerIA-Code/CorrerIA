@@ -18,6 +18,7 @@ from ai import openrouter_limits as L  # noqa: E402
 from ai import openrouter as O  # noqa: E402
 from ai import openrouter_chat as OC  # noqa: E402
 from ai import provider_apis as P  # noqa: E402
+from shared.live_tables import bundled  # noqa: E402
 
 KEY = "sk-or-v1-" + "0a" * 32
 GLM, NEMOTRON, PAID = "z-ai/glm-5.3:free", "nvidia/nemotron-3.5-super-vl:free", "openai/gpt-6.2-sol"
@@ -211,7 +212,7 @@ class TestRequests(WithOpenRouter, unittest.TestCase):
         self.assertEqual({k: O.DAY.show()[k] for k in ("usados", "limite")}, {"usados": 80, "limite": 80})
 
     def test_the_table(self):
-        good = L.bundled()
+        good = bundled(L.TABLE)
         self.addCleanup(O.use_table, good)
         L.check_table(good)
         for change in ({"por_minuto": 0}, {"por_dia": True}, {"por_dia": 2000}, {"creditos": "10"}, {"automatico": "gemini-helium"}, {"automatico": "openrouter/../x"}):

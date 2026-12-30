@@ -1,4 +1,5 @@
 """O barcodes.py: a categoria, a SI5, as bases abertas e a base local dos códigos de barras."""
+import importlib
 import io
 import json
 import os
@@ -9,7 +10,7 @@ import urllib.error
 import unittest.mock as mock
 
 
-import _boot  # noqa: F401 (põe o app no caminho, também com este arquivo sozinho)
+importlib.import_module("_boot")  # o caminho do app, também com este arquivo sozinho
 from data import tables
 from integrations import barcodes
 from shared import open_facts

@@ -4,11 +4,12 @@
 // depois ou Não preciso mais. O servidor guarda pelo nome da tarefa (services/per-task.js). Mixed into <resolvia-panel>.
 import { html, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { addDays, clip, dayDiff, dueInfo, F, fromYmd, has, isDone, keyOf, failedMsg, didNotSave, parseDue, plural, why, numberOnly, ymd } from "../helpers/util.js";
+import { addDays, clip, dayDiff, dueInfo, F, fromYmd, has, isDone, keyOf, parseDue, plural, why, numberOnly, ymd } from "../helpers/util.js";
 import { stripMark } from "./points.js";
-import { taskKey } from "./rooms.js";
 import { ageText } from "./suggest.js";
 import { alreadyAsks, STOP_POINT, TIME_BATCH, TIME_MAX, isTimeOk } from "../../../rootfs/app/services/per-task.js";
+import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { loadInto, saveTask } from "../core/load.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
@@ -26,14 +27,8 @@ export const thisWeek = (now = new Date()) => ymd(addDays(now, 6 - now.getDay() 
 
 export const OnNowMixin = (Base) =>
   class extends Base {
-    async _loadFromTask() {
-      if (!this.hass || !this.hass.resolvia) return;
-      try {
-        this._daTarefa = await this.hass.callWS({ type: "resolvia/tarefa/get" });
-      } catch {
-        this._daTarefa = this._daTarefa || {};
-      }
-      this.requestUpdate();
+    _loadFromTask() {
+      return loadInto(this, "resolvia/tarefa/get", (r) => (this._daTarefa = r), () => (this._daTarefa = this._daTarefa || {}));
     }
 
     _stored(field, listId, summary) {
@@ -42,16 +37,8 @@ export const OnNowMixin = (Base) =>
     }
 
     /** Guarda em várias ([{entity_id, summary, valor, previous_summary?}]); true quando foi. */
-    async _storesInTasks(field, items, what) {
-      if (!this.hass || !this.hass.resolvia) return false;
-      try {
-        this._daTarefa = await this.hass.callWS({ type: "resolvia/tarefa/set", campo: field, itens: items });
-        this.requestUpdate();
-        return true;
-      } catch (err) {
-        didNotSave(this, err, what, failedMsg(`Não consegui guardar ${what}.`, err));
-        return false;
-      }
+    _storesInTasks(field, items, what) {
+      return saveTask(this, { type: "resolvia/tarefa/set", campo: field, itens: items }, (r) => (this._daTarefa = r), what);
     }
 
     // ------------------------------------------------------------ Opções › No Agora

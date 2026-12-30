@@ -1,9 +1,9 @@
 """Consertar ou trocar? Só contas, sem rede e sem IA, do que o app sabe do item: quanto vale usado, quanto custa um novo, a idade, a
 garantia, o que já foi gasto. A tela e o CorrerIA mostram o mesmo palpite: um número contra o outro, com o motivo numa frase. O app não
 conhece o defeito, e a tela diz isso."""
-from datetime import date
 
 from reports.report_inventaria import brl
+from shared.dates import day_or_none
 
 # quantos anos dura o comum de cada categoria; a casa pode mudar (o anos da categoria). Uma sem número não tem: aí o palpite fica só com os preços
 LIFE = {"eletronicos": 5, "utilidades": 10, "cozinha": 10, "moveis": 10, "saude": 5, "veiculos": 15}
@@ -17,13 +17,6 @@ def lasts(cat, cats) -> int:
 
 def _anos(n) -> str:
     return "1 ano" if n == 1 else f"uns {n} anos"
-
-
-def _day(v):
-    try:
-        return date.fromisoformat(str(v or "")[:10])
-    except ValueError:
-        return None
 
 
 def months(src, until) -> int:
@@ -41,17 +34,17 @@ def duration(n: int) -> str:
 def age(bought, registered, today) -> dict | None:
     """{meses, certa, desde}. Com o dia da compra, certa; sem ele, o item tem pelo menos o tempo que está no app (menos de um mês
     não diz nada: None)."""
-    d = _day(bought)
+    d = day_or_none(bought)
     if d and d <= today:
         return {"meses": months(d, today), "certa": True, "desde": d.isoformat()}
-    d = _day(registered)
+    d = day_or_none(registered)
     if d and months(d, today) >= 1:
         return {"meses": months(d, today), "certa": False, "desde": d.isoformat()}
     return None
 
 
 def recent(at, today) -> bool:
-    d = _day(at)
+    d = day_or_none(at)
     return bool(d) and (today - d).days <= RECENT
 
 

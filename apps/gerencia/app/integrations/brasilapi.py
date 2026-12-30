@@ -11,6 +11,7 @@ import urllib.request
 from datetime import date, datetime, timedelta
 
 from services import calc, known_banks
+from shared import safe_files
 
 BASE = os.environ.get("GERENCIA_BRASILAPI", "")  # só para testes, no lugar do da tabela
 BANKS_DAYS = 30        # a lista dos bancos é buscada de novo uma vez por mês
@@ -46,12 +47,7 @@ def _norm(t):
 
 
 def _read(file):
-    try:
-        with open(file, encoding="utf-8") as f:
-            d = json.load(f)
-        return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    return safe_files.read_dict(file)
 
 
 def _write(file, d):
@@ -126,15 +122,6 @@ def screen_holidays(today=None):
     """{ano: {data: nome}} do ano passado ao próximo, como a tela recebe (o que veio da BrasilAPI)."""
     today = today or date.today()
     return {str(a): calc.HOLIDAYS[a] for a in range(today.year - 1, today.year + 2) if a in calc.HOLIDAYS}
-
-
-def next_holidays(today=None, n=5):
-    """[(data, nome)] dos próximos n feriados nacionais, a partir de hoje."""
-    today = today or date.today()
-    out = []
-    for a in (today.year, today.year + 1):
-        out += [(date.fromisoformat(k), v) for k, v in calc.year_holidays(a).items() if k >= today.isoformat()]
-    return out[:n]
 
 
 # ---------------------------------------------------------------- bancos

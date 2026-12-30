@@ -30,12 +30,7 @@ _promos_file_lock = threading.Lock()
 
 
 def promos_read():
-    try:
-        with open(PROMOS_FILE, encoding="utf-8") as f:
-            c = json.load(f)
-        return c if isinstance(c, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    return safe_files.read_dict(PROMOS_FILE)
 
 
 def promos_write(c):

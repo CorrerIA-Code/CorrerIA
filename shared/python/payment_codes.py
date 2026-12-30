@@ -1,7 +1,8 @@
 """Como a compra foi paga, pelo código da nota fiscal: a forma de pagamento (tPag) e a bandeira do cartão (tBand), da tabela que fica no GitHub
 (shared/tables/payment-codes.json), tirada das duas do Portal da NF-e. Um código que a tabela não tem nunca para a leitura: vira «Outra forma», e o código fica guardado."""
 import re
-import unicodedata
+
+from shared.text import fold_symbols_words
 
 TABLE, TITLE = "payment-codes", "Formas de pagamento da nota"
 # o que os módulos sabem fazer com cada forma: o Cartão de crédito escolhe a conta com cartão
@@ -12,11 +13,6 @@ CODE = re.compile(r"\d{2}")
 FIRST_CODE = re.compile(r"(\d{1,2})\b[\s.:-]*")
 MAX_ROWS, MAX_NAME, MAX_OFFICIAL = 100, 32, 120
 _now = {"formas": {}, "bandeiras": {}, "nomes": []}
-
-
-def _fold(text):
-    text = unicodedata.normalize("NFKD", str(text or "").lower())
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", "".join(c for c in text if not unicodedata.combining(c))).split())
 
 
 def _is_text(value, limit):
@@ -34,7 +30,7 @@ def check_table(data):
                 raise ValueError(f"os códigos da nota: {row}"[:120])
             if part == "formas" and row.get("meio") not in KINDS:
                 raise ValueError(f"os códigos da nota: o meio do {row['codigo']}")
-        if len({row["codigo"] for row in rows}) != len(rows) or len({_fold(row["nome"]) for row in rows}) != len(rows):
+        if len({row["codigo"] for row in rows}) != len(rows) or len({fold_symbols_words(row["nome"]) for row in rows}) != len(rows):
             raise ValueError(f"os códigos da nota: um repetido em {part}")
 
 
@@ -42,13 +38,13 @@ def use_table(data):
     global _now
     kinds = {row["codigo"]: row for row in data["formas"]}
     # o nome mais comprido primeiro: «Crédito em loja» não é o cartão de crédito
-    names = sorted(((_fold(name), row) for row in data["formas"] for name in {row["nome"], row.get("oficial", row["nome"])}), key=lambda x: -len(x[0]))
+    names = sorted(((fold_symbols_words(name), row) for row in data["formas"] for name in {row["nome"], row.get("oficial", row["nome"])}), key=lambda x: -len(x[0]))
     _now = {"formas": kinds, "bandeiras": {row["codigo"]: row["nome"] for row in data["bandeiras"]}, "nomes": names}
 
 
 def _by_words(text):
     """A página de cada estado escreve do jeito dela: pelo nome da tabela e, depois, pelas palavras de sempre."""
-    folded = f" {_fold(text)} "
+    folded = f" {fold_symbols_words(text)} "
     for name, row in _now["nomes"]:
         if f" {name} " in folded:
             return row

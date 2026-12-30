@@ -8,7 +8,7 @@ import { fail } from "../components/toast.js";
 import { CAT, DUE, finalDate, byExpiry, dueGroup } from "../core/constants.js";
 import { refreshAll, renderView } from "../core/render.js";
 import { base } from "../core/router.js";
-import { ASSETS_GROUPS, D, S, aiOn, attOn, assetsGroup, assetsOn, consOn, deprecOn, localDay, warOn, isAssets, electricityKwh, electricityOn, electricityBrl, todayValue, vl } from "../core/state.js";
+import { ASSETS_GROUPS, D, S, aiOn, attOn, assetsGroup, assetsOn, consOn, deprecOn, localDay, warOn, isAssets, electricityKwh, electricityOn, electricityBrl, todayValue, vl, isoDay } from "../core/state.js";
 import { catColor, roomColor } from "../helpers/colors.js";
 import { $, $$, PREVIEW, RS, ic, int, moneyR, nf1, pct, plural } from "../helpers/format.js";
 import { aiUsageChart } from "../shared/ai-usage-by-kind.js";
@@ -81,7 +81,6 @@ const seriesNumbers = (seriesList) => seriesList.map((x) => `${x.label}, ${money
 // e a ferramenta indicadores do CorrerIA; o e2e_action_charts confere as frases). O Categorias dos consumíveis saiu: só contava.
 const WAR_WINDOW = 90;
 const cmpTxt = (a, b) => (a < b ? -1 : a > b ? 1 : 0); // a ordem do Python (pelos códigos), não a do idioma
-const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const dm = (d) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
 // O que acaba e quando: os consumíveis pelo Dura até ou pela validade, o que vem antes, nos grupos do Vencimento
 function expiryDate() {

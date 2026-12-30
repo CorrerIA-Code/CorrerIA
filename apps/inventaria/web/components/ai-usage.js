@@ -1,5 +1,5 @@
 /* O cartão do Uso da IA. */
-import { S } from "../core/state.js";
+import { isoDay, S } from "../core/state.js";
 import { LS, ic, int, plural } from "../helpers/format.js";
 import { aiCache } from "../screens/settings.js";
 import { usageCostRows, thousandTokens, readUsage } from "../shared/ai-usage-by-kind.js";
@@ -13,7 +13,7 @@ import { draw, desenhoSvg, html } from "../shared/lit.js";
 export function correriaUsageTxt() {
   const u = S.correriaUso, d = u && u.em ? new Date(u.em) : null;
   if (!d || Number.isNaN(d.getTime())) return "Nenhum pedido. Faça um pedido na Conversa do CorrerIA.";  // O texto da família
-  const k = ymd(d), day = k === ymd(new Date()) ? "hoje" : k === ymd(new Date(Date.now() - 864e5)) ? "ontem" : `em ${ddmm(k)}`;
+  const k = isoDay(d), day = k === isoDay(new Date()) ? "hoje" : k === isoDay(new Date(Date.now() - 864e5)) ? "ontem" : `em ${ddmm(k)}`;
   return `${u.app || "CorrerIA"} usou ${day} às ${d.toLocaleTimeString("pt-BR", { hour: "numeric", minute: "2-digit" })}.`;
 }
 
@@ -28,13 +28,12 @@ const USAGE_KIND = { foto: "Digitalizar com IA", identificar: "Identificar item 
   recursos: "Recursos dos equipamentos", apps: "Encontrar apps", manual: "Manual e recall", anexo: "Anexos de itens", anexo_bem: "Anexos de bens", nota_email: "Ler a nota no e-mail", pecas: "Peças e refis do item",
   consumivel: "Ler foto do consumível", cupom: "Leitura de NFC-e/NF-e", voz: "Passar a fala para texto" };
 const USAGE_RES = { ok: "", cota: "recusado pelo limite", formato: "resposta que não deu para ler", sem_busca: "sem busca na web", erro: "erro" };
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const ddmm = (day) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
 export function whenShort(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   const hm = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  const k = ymd(d), today = ymd(new Date()), yest = ymd(new Date(Date.now() - 864e5));
+  const k = isoDay(d), today = isoDay(new Date()), yest = isoDay(new Date(Date.now() - 864e5));
   return k === today ? `hoje ${hm}` : k === yest ? `ontem ${hm}` : `${ddmm(k)} ${hm}`;
 }
 function aiName(id) {
@@ -45,7 +44,7 @@ function aiName(id) {
   return x ? x.name : id === "ai_task.simulado" ? "IA simulada (teste)" : id.replace(/^[a-z_]+\./, "").replace(/_/g, " ");
 }
 export function usageExample() {
-  const day = (i) => ymd(new Date(Date.now() - (6 - i) * 864e5));
+  const day = (i) => isoDay(new Date(Date.now() - (6 - i) * 864e5));
   const recent = [["catalogo", "ok", 8.4, 2100, 1], ["foto", "ok", 5.1, 1300, 1], ["busca", "ok", 31.0, 1900, 0], ["foto", "cota", 1.2, 900, 1]]
     .map(([kind, result, seconds, tokens, images], i) => ({ at: new Date(Date.now() - (i * 9 + 4) * 60000).toISOString(), kind, entity: "ai_task.google_ai_task", result, seconds, tokens, images }));
   return { today: { calls: 4, errors: 0, quota: 1, tokens: 6200, images: 3, kinds: { foto: 2, catalogo: 1, busca: 1 }, entities: {} },

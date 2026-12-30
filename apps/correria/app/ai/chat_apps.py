@@ -9,10 +9,10 @@ import os
 import time
 
 from integrations import house_assist
-from integrations.house_assist import fold
 from board import house
 from board import lines
 from board import apps
+from shared.text import fold_keep_spaces
 
 EXTENSION = "io.modelcontextprotocol/ui"
 KIND = "text/html;profile=mcp-app"
@@ -125,9 +125,9 @@ def accounts(ger, cron, today, days, can):
             v = datetime.date.fromisoformat(str(due)[:10])
         except ValueError:
             return
-        if (fold(name), v) in sights:
+        if (fold_keep_spaces(name), v) in sights:
             return
-        sights.add((fold(name), v))
+        sights.add((fold_keep_spaces(name), v))
         pays, late = situation == "paga", situation == "atrasada"
         if late or today <= v <= end or (pays and v <= end):
             q = lines._short_day(v.isoformat(), today)

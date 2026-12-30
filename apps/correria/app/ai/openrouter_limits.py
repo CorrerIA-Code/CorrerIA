@@ -1,6 +1,4 @@
 """Os limites grátis do OpenRouter, da tabela openrouter-limits: a reserva para antes de ele responder. Os da conta da pessoa vêm na resposta dele (openrouter.py)."""
-import json
-import os
 import re
 
 TABLE, TITLE = "openrouter-limits", "Limites do OpenRouter"
@@ -16,8 +14,3 @@ def check_table(data):
         raise ValueError("os limites do OpenRouter não valem")
     if not isinstance(data.get("automatico"), str) or not AUTOMATIC.fullmatch(data["automatico"]):
         raise ValueError("o automático do OpenRouter não vale")
-
-
-def bundled():
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", f"{TABLE}.json"), encoding="utf-8") as f:
-        return json.load(f)["data"]

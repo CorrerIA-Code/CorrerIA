@@ -22,6 +22,7 @@ from ai import central as C  # noqa: E402
 from ai import model_list as MD  # noqa: E402
 from ai import private_numbers  # noqa: E402
 from ai import provider_apis as P  # noqa: E402
+from shared import safe_files  # noqa: E402
 
 GEMINI = "teste-gemini-chave-de-mentira_" + "x" * 14
 CLAUDE = "sk-ant-api03-chave-de-teste-" + "y" * 30
@@ -287,7 +288,7 @@ class TestRecord(unittest.TestCase):
         with mock.patch.object(C.os, "replace", side_effect=OSError("cheio")), self.assertRaises(OSError):
             C._write_json(file, {"a": 2})
         self.assertEqual(os.listdir(folder), ["central.json"])
-        self.assertEqual(C._read_json(file), {"a": 1}, "o de antes continua")
+        self.assertEqual(safe_files.read_dict(file), {"a": 1}, "o de antes continua")
 
 
 class TestKeys(Base):

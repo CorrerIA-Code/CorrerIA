@@ -57,7 +57,7 @@ import { appStyles } from "../styles/index.js";
 import { VERSION } from "./labels.js";
 export { foldKeyOf } from "../shared/folds.js";
 
-// from config.yaml, put here by the build (frontend/build.mjs); the only place the version is written
+// from config.yaml, put here by the build (tools/build_lit.mjs); the only place the version is written
 // eslint-disable-next-line no-undef
 // As telas que o painel do Home Assistant pode abrir pelo resto do endereço (/app/<slug>/<caminho>)
 const HA_SCREENS = /^\/(minhas-listas|buscar|mais|listas|graficos|relatorio|consertos|sobre|config(\/(integracoes|dados|aparencia|opcoes))?|lista\/todo\.[^/]+)$/;

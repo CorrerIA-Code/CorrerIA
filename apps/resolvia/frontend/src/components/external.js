@@ -5,8 +5,9 @@
 // and moves along with its task). Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { clip, F, didNotSave, failedMsg } from "../helpers/util.js";
-import { taskKey } from "../screens/rooms.js";
+import { clip, F } from "../helpers/util.js";
+import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { loadInto, renamedFrom, saveTask } from "../core/load.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
@@ -16,14 +17,8 @@ const clean = (v) => (v === true ? true : typeof v === "string" && v.trim() ? v.
 
 export const ExternalMixin = (Base) =>
   class extends Base {
-    async _loadExternal() {
-      if (!this.hass || !this.hass.resolvia) return;
-      try {
-        this._ext = (await this.hass.callWS({ type: "resolvia/external/get" })).ext || {};
-      } catch {
-        this._ext = this._ext || {};
-      }
-      this.requestUpdate();
+    _loadExternal() {
+      return loadInto(this, "resolvia/external/get", (r) => (this._ext = r.ext || {}), () => (this._ext = this._ext || {}));
     }
 
     /** Mais › Configurações › Opções › Quem faz › Serviços externos: on unless turned off. */
@@ -50,13 +45,7 @@ export const ExternalMixin = (Base) =>
 
     /** Sets (true or "who") or clears (null) the Serviço externo of a task; `previous` is the old name after a rename. */
     async _setTaskExternal(listId, summary, value, previous = null) {
-      if (!this.hass || !this.hass.resolvia) return;
-      try {
-        this._ext = (await this.hass.callWS({ type: "resolvia/external/set", entity_id: listId, summary, value: clean(value), ...(previous != null ? { previous_summary: previous } : {}) })).ext || {};
-        this.requestUpdate();
-      } catch (err) {
-        didNotSave(this, err, "quem faz", failedMsg("Não consegui guardar quem faz.", err));
-      }
+      await saveTask(this, { type: "resolvia/external/set", entity_id: listId, summary, value: clean(value), ...renamedFrom(previous) }, (r) => (this._ext = r.ext || {}), "quem faz");
     }
 
     /** Saves it from the item sheet when it changed (or the task was renamed). */

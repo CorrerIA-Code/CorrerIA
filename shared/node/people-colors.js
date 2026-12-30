@@ -2,17 +2,10 @@
 // cor}], com a cor sempre preenchida (o id da paleta de 12, o mesmo em todos os apps). Este arquivo é igual na CronologIA, no ResolvIA e no MemorIA
 // e não usa nada do Node, porque a tela também o importa: o servidor limpa a lista (`peopleOfCronologia`) e a tela acha a pessoa
 // pelo nome (`personByName`).
+import { fold } from "./text.js";
 
 export const PEOPLE_COLORS = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"];
 const MAX = 80;
-
-const fold = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, " ");
 
 /** O `pessoas` de um integracao.json da CronologIA já lido (JSON.parse), limpo: [{nome, pet, cor}], até 80; sem ele, []. */
 export function peopleOfCronologia(j) {

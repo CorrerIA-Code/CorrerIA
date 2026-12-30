@@ -19,6 +19,7 @@ from datetime import datetime, timedelta
 
 from data import tables
 from services import calc, peak_hours
+from shared import safe_files
 
 TEST_SITE = os.environ.get("GERENCIA_ANEEL")  # só para testes
 RATES, FLAGS = "aneel_rates", "aneel_flags"  # os conjuntos, na service-addresses.json: …/dataset/<conjunto>
@@ -198,12 +199,7 @@ class Aneel:
         self.file, self.log, self.ask_for, self.now, self.lock = file, log, ask_for, now, threading.Lock()
 
     def read(self):
-        try:
-            with open(self.file, encoding="utf-8") as f:
-                d = json.load(f)
-            return d if isinstance(d, dict) else {}
-        except (OSError, ValueError):
-            return {}
+        return safe_files.read_dict(self.file)
 
     def _stale(self, at, hours_):
         try:

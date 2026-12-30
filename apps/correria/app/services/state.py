@@ -1,5 +1,4 @@
 """O que a tela recebe ao abrir."""
-import json
 import os
 import re
 import socket
@@ -17,6 +16,7 @@ from board import catalog
 from board import nasa
 from board import photos
 from board import screen
+from shared import safe_files
 
 # ---------------------------------------------------------------- a tela (porta 8099, pelo painel)
 
@@ -32,12 +32,8 @@ PANEL_RE = re.compile(r"^/api/hassio_ingress/[A-Za-z0-9_-]{8,128}$")
 
 
 def _from_cronologia():
-    try:
-        with open(os.path.join(settings.SHARE_DIR, "cronologia", "integracao.json"), encoding="utf-8") as f:
-            d = json.load(f)
-            return str(d.get("tela") or "").rstrip("/"), str(d.get("versao") or "")
-    except (OSError, ValueError, AttributeError):
-        return "", ""
+    d = safe_files.read_dict(os.path.join(settings.SHARE_DIR, "cronologia", "integracao.json"))
+    return str(d.get("tela") or "").rstrip("/"), str(d.get("versao") or "")
 
 
 def panel_version():

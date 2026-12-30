@@ -1,10 +1,8 @@
 """As lojas da internet e as assinaturas com frete grátis, da tabela que fica no GitHub (shared/tables/stores.json). Os dicionários mudam no lugar quando a tabela muda:
 quem os importou vê os de agora."""
-import json
-import os
 import re
 
-from shared.live_tables import is_page
+from shared.live_tables import bundled, is_page
 from stores import names
 
 MARKETPLACES, MKT_SITES, SUBSCRIPTIONS = {}, {}, {}  # {id da loja: o nome}, {id da loja: o site} e {id da assinatura: o nome}
@@ -54,11 +52,6 @@ def _check_chains(rows):
         seen |= keys
 
 
-def _bundled_chains():
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "stores.json"), encoding="utf-8") as f:
-        return json.load(f)["data"]["redes"]
-
-
 def _chains(rows):
     return {key: (row["site"], row.get("com_filial") is True) for row in rows for key in (names.store_key(row["nome"]), *row.get("apelidos", []))}
 
@@ -74,8 +67,9 @@ def chain_kind(name):
 
 
 def use_table(data):
+    ours = bundled("stores")["redes"]
     for current, new in ((MARKETPLACES, {s["id"]: s["nome"] for s in data["lojas"]}), (MKT_SITES, {s["id"]: s["site"] for s in data["lojas"]}), (SUBSCRIPTIONS, {c["id"]: c["nome"] for c in data["clubes"]}),
-                         (CHAINS, _chains(data["redes"] if "redes" in data else _bundled_chains())), (CHAIN_KINDS, {**_kinds(_bundled_chains()), **_kinds(data.get("redes", []))})):
+                         (CHAINS, _chains(data.get("redes", ours))), (CHAIN_KINDS, {**_kinds(ours), **_kinds(data.get("redes", []))})):
         current.update(new)
         for gone in current.keys() - new.keys():
             del current[gone]

@@ -3,10 +3,11 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { History, wasDelayed, ymd, DAY, STORE_DAYS } from "../rootfs/app/data/history.js";
+import { History, wasDelayed, DAY, STORE_DAYS } from "../rootfs/app/data/history.js";
 import { Ages } from "../rootfs/app/data/ages.js";
 import { appDatabase } from "../rootfs/app/data/tables.js";
 import { tmpDir, fakeLog, stashes, kept, local } from "./_helpers.mjs";
+import { toIsoDay } from "../rootfs/app/shared/dates.js";
 
 const T0 = local(2026, 12, 10, 10, 0).getTime(); // a Thursday morning
 const MIN = 60000;
@@ -28,7 +29,7 @@ function hist(t, { dias: days, itens: items } = {}) {
 
 describe("historico: the helpers", () => {
   it("ymd: the local day; atrasou: by the day, null without a deadline", () => {
-    assert.equal(ymd(local(2026, 1, 5, 23, 59).getTime()), "2026-01-05");
+    assert.equal(toIsoDay(local(2026, 1, 5, 23, 59).getTime()), "2026-01-05");
     assert.equal(wasDelayed("2026-12-10", T0), false, "on the day: on time");
     assert.equal(wasDelayed("2026-12-11", T0), false);
     assert.equal(wasDelayed("2026-12-09", T0), true);
@@ -283,7 +284,7 @@ describe("historico: the files", () => {
   });
 
   it("keeps 400 days: older days and completions go when it saves", (t) => {
-    const stale = ymd(T0 - (STORE_DAYS + 1) * DAY);
+    const stale = toIsoDay(T0 - (STORE_DAYS + 1) * DAY);
     const { h, disk } = hist(t, {
       dias: { versao: 1, inicio: stale, dias: { [stale]: { l: {}, q: {} }, "2026-12-01": { l: { "todo.casa": { p: 1 } } }, ruim: {}, "2026-12-02": 5 } },
       itens: { versao: 1, vistos: { "todo.casa": { a: 0 }, "light.x": {}, "todo.y": 3 }, feitas: [{ em: T0 - (STORE_DAYS + 2) * DAY, l: "todo.casa", u: "x" }, { em: T0 - DAY, l: "todo.casa", u: "y" }, { em: "ontem" }, null] },
@@ -401,7 +402,7 @@ describe("historico: uma lista com outro id no Home Assistant (2.175.0)", () => 
 // O Começar do zero deixava os Gráficos contando o que foi feito antes, e o histórico não ia no Exportar nem no backup. Agora ele sai, vai na cópia,
 // e o Restaurar devolve o que ela tem.
 describe("historico: o Começar do zero e as cópias (2.176.0)", () => {
-  const day = (n) => ymd(T0 - n * DAY);
+  const day = (n) => toIsoDay(T0 - n * DAY);
   /** Uma casa com 3 dias de histórico: uma feita anteontem pelo Beto, uma hoje pela Ana, uma criada hoje. */
   const home = (t) => {
     const x = hist(t, {

@@ -13,7 +13,7 @@ import { D, S, aiOn, derive, setRev, upsertItem, zonesOf, zonesOn } from "../cor
 import { roomPk } from "../helpers/colors.js";
 import { $, CAMERA, PREVIEW, ic, moneyInput, parseMoney, plural, src } from "../helpers/format.js";
 import { attrs, draw, html, live, markBusy, nothing, chunks, valorVivo } from "../shared/lit.js";
-import { VoiceRecorder, SPEECH_MAX_S, VOICE_RATE_PT, microphoneError } from "../shared/voice-recorder.js";
+import { Recorder, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
 import { openRoomNew } from "./room-forms.js";
 import { homeCats } from "./search.js";
 import { aiStatus } from "./settings.js";
@@ -154,20 +154,20 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
   async function startRec() {
     if (rec) return;
     C.error = null; C.rec = "starting"; C.secs = 0; C.level = 0; render();
-    const r = new (window.INV_RECORDER || VoiceRecorder)((lvl) => { C.level = lvl; });
+    const r = new (window.INV_RECORDER || Recorder)((lvl) => { C.level = lvl; });
     rec = r;
     try { await r.start(); }
-    catch (err) { r.cancel(); if (rec === r) rec = null; C.rec = "off"; C.error = microphoneError(err); if (document.contains(dlg)) render(); return; }
+    catch (err) { r.cancel(); if (rec === r) rec = null; C.rec = "off"; C.error = micError(err); if (document.contains(dlg)) render(); return; }
     if (rec !== r || !document.contains(dlg) || C.step !== "voice") { r.cancel(); return; }
     C.rec = "on"; render();
     clearInterval(recTimer);
     recTimer = setInterval(() => { // só o anel e o relógio mudam: a tela não é redesenhada a cada volta
       if (rec !== r) { clearInterval(recTimer); return; }
-      C.secs = r.segundos();
+      C.secs = r.seconds();
       $(".voice-mic", dlg)?.style.setProperty("--lvl", C.level.toFixed(2));
       const t = $(".voice-time", dlg);
       if (t) t.textContent = clock(C.secs);
-      if (C.secs >= SPEECH_MAX_S) finishRec();
+      if (C.secs >= VOICE_MAX_S) finishRec();
     }, 120);
   }
   async function finishRec() {
@@ -176,7 +176,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
     clearInterval(recTimer); rec = null;
     const pcm = r.stop();
     C.rec = "off";
-    if (pcm.length < VOICE_RATE_PT * 0.4) { C.error = "Não ouvi nada. Toque no microfone e fale."; render(); return; }
+    if (pcm.length < VOICE_RATE * 0.4) { C.error = "Não ouvi nada. Toque no microfone e fale."; render(); return; }
     const my = ++C.token;
     C.step = "transcribing"; C.error = null; render();
     try {

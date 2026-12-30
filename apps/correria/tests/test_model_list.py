@@ -18,6 +18,7 @@ S = import_server()
 from ai import central as C  # noqa: E402
 from ai import model_list as MD  # noqa: E402
 from ai import provider_apis as P  # noqa: E402
+from shared import safe_files  # noqa: E402
 
 ids = lambda item_list: [x["id"] for x in item_list]  # noqa: E731
 compares = lambda item_list: {x["id"]: x["compara"] for x in item_list if x.get("compara")}  # noqa: E731
@@ -636,7 +637,7 @@ class TestHome(Home):
             return r
         with mock.patch.object(P, "list_gemini", did_delete):
             S.renew_models("gemini")
-        self.assertNotIn("gemini", C._read_json(S.MODELS.file), "a lista não volta depois de a chave sair")
+        self.assertNotIn("gemini", safe_files.read_dict(S.MODELS.file), "a lista não volta depois de a chave sair")
 
     def test_uma_leitura_de_cada_vez(self):
         self.from_1_158()

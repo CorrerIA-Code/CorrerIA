@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { memoriaChartStats, memoryCards, memoryNumbers, memoriaIndicators, reminders7Days, itemsOf, itemKey, histOk, dayOf, daysBetween, dayLevel, lastWrittenDay, WEEKS } from "../rootfs/app/services/chart-data.js";
+import { memoriaChartStats, memoryCards, memoryNumbers, memoriaIndicators, reminders7Days, itemsOf, itemKey, histOk, daysBetween, dayLevel, lastWrittenDay, WEEKS } from "../rootfs/app/services/chart-data.js";
 import { clockOf, panelOf, cutMarked, nextOf } from "../rootfs/app/integrations/shared-now.js";
 import * as U from "../frontend/src/helpers/util.js";
+import { toIsoDay } from "../rootfs/app/shared/dates.js";
 
 test("util: cobre cores, texto, datas e imagem", async () => {
   const blue = U.colorById("azul");
@@ -132,7 +133,7 @@ test("1.104.0: os itens das caixas e a chave sem o texto", () => {
   assert.doesNotMatch(k, /adubo/);
   assert.equal(itemKey("p1", ""), `p1:${(0x811c9dc5).toString(36)}`);
   assert.equal(daysBetween("2026-03-07", "2026-03-09"), 2);
-  assert.equal(dayOf(NOW), "2026-12-08");
+  assert.equal(toIsoDay(NOW), "2026-12-08");
   assert.deepEqual(histOk({ edicoes: [["d"], "x"], marcas: "x", checks: [] }), { desde: "", edicoes: [["d"]], marcas: [], checks: [] });
   assert.deepEqual(histOk(null), { desde: "", edicoes: [], marcas: [], checks: {} });
 });
@@ -335,7 +336,7 @@ test("1.107.0: lembretes_7_dias: o resto de hoje e os 6 dias seguintes, e os pr�
 
 test("1.107.0: Quem escreve diz bom ou ruim: a escrita caiu, uma pessoa só escreveu, abaixo de antes", () => {
   const home = (owners = ["Ana", "Beto"]) => ({ blocks: owners.map((o, i) => ({ id: `q${i}`, name: `Q${i}`, owner: o, created: NOW - 90 * DAY })), pages: [] });
-  const day = (n) => dayOf(NOW - n * DAY);
+  const day = (n) => toIsoDay(NOW - n * DAY);
   // as 4 semanas de antes: de 28 a 55 dias atrás; as últimas 4: de 0 a 27
   const who = (editions, data = home(), opts = {}) => memoryCards(memoriaChartStats(data, { now: NOW, hist: { desde: day(70), edicoes: editions }, ...opts })).find((c) => c.id === "pessoas");
   const fell = who([[day(40), "q0", "Ana", 6], [day(35), "q1", "Beto", 4], [day(3), "q0", "Ana", 2], [day(2), "q1", "Beto", 2]]);

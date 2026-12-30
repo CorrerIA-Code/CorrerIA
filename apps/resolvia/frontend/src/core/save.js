@@ -11,11 +11,12 @@
 // Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { F, has, clip, plural, parseDue, dueInfo, why, didNotSave, taskKey, keyOf, isDone, number, FAILED_MSG, NO_CONNECTION } from "../helpers/util.js";
+import { F, has, clip, plural, parseDue, dueInfo, why, didNotSave, keyOf, isDone, number, FAILED_MSG, NO_CONNECTION } from "../helpers/util.js";
 import { stripMark, markOf } from "../screens/points.js";
 import { label } from "../../../rootfs/app/services/repeat-types.js";
 import { mergeSteps, stepsOk } from "../components/steps.js";
 import { timeTxt } from "../screens/now-extras.js";
+import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;

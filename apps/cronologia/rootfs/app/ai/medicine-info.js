@@ -1,6 +1,7 @@
 // O pedido à IA, a resposta conferida e a chave de cada remédio (o nome e quem toma). O nome da pessoa nunca vai à IA: só o perfil (mulher, homem,
 // criança, cachorro, gato, outro pet).
 import { extractJson, stripNumbers, PRIVACY } from "./ai.js";
+import { fold } from "../shared/text.js";
 
 /** Os perfis de quem toma (Família): os da pessoa e os do pet. */
 export const PROFILES = {
@@ -12,14 +13,6 @@ export const PROFILES = {
   outro: "outro animal de estimação",
 };
 export const PET_PROFILES = ["cachorro", "gato", "outro"];
-
-const fold = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
 
 /** A chave de um remédio: o nome e quem toma, sem acento nem maiúscula ("dipirona 500 mg|ana"). */
 export const medKey = (name, who = "") => `${fold(name).slice(0, 120)}|${fold(who).slice(0, 40)}`;

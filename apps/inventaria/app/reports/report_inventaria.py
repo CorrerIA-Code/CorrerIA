@@ -9,8 +9,6 @@ from datetime import datetime
 
 from shared import pdf
 
-ASSETS_GROUPS = [("imoveis", "Imóveis"), ("veiculos", "Veículos"), ("", "Outros")]
-MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
 TOP = 10  # os mais valiosos, como na tela Gráficos
 # o raio do CorrerIA (o zap do Lucide, numa caixa de 24), o mesmo do Mais > Sobre
 

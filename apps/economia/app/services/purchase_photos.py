@@ -11,6 +11,7 @@ import time
 from datetime import date, timedelta
 
 from services import at_home_rules
+from shared.text import fold_words
 
 ID = re.compile(r"[0-9a-f]{16}")
 MAX = 400_000       # a página manda com 900 px no lado maior: umas 100 mil letras
@@ -28,10 +29,10 @@ def _bought(c):
 
 def finds(request, consumables):
     """O consumível com foto que é o item da lista, ou None. Com vários (dois xampus), o de mesmo nome e, sem ele, o comprado por último."""
-    target = at_home_rules.simple(request)
+    target = fold_words(request)
     names = lambda c: [c.get("nome"), *(c.get("tambem") or [])]  # noqa: E731
     with_ = [c for c in consumables if c.get("foto")]
-    equal = [c for c in with_ if target and target in map(at_home_rules.simple, names(c))]
+    equal = [c for c in with_ if target and target in map(fold_words, names(c))]
     return max(equal or [c for c in with_ if any(at_home_rules.matches(request, n) for n in names(c))], key=_bought, default=None)
 
 

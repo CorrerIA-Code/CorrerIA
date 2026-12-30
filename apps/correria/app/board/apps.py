@@ -5,11 +5,11 @@ import re
 from services import indicators
 from integrations.house_assist import _br
 from integrations.house_assist import _num
-from integrations.house_assist import fold
 from board import catalog
 from board import settings
 from board import house
 from board import lines
+from shared.text import fold_keep_spaces
 
 
 def _do_app(app, apps, filter_sel=None, empty="Tudo em dia", by_total=False):
@@ -51,7 +51,7 @@ def _since(s, now=None):
 
 def _presence(states, map_data):
     """Quem está em casa: cada pessoa (person.*), em casa, fora ou o lugar (a zona) onde está."""
-    folks = sorted((s for s in states if str(s.get("entity_id") or "").startswith("person.")), key=lambda s: fold(settings._name_of(s)))
+    folks = sorted((s for s in states if str(s.get("entity_id") or "").startswith("person.")), key=lambda s: fold_keep_spaces(settings._name_of(s)))
     if not folks:
         return []
     where = lambda st: "em casa" if st == "home" else "fora" if st == "not_home" else "sem notícia" if st in ("unknown", "unavailable", "", None) else str(st)  # noqa: E731

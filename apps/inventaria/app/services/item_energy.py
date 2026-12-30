@@ -4,7 +4,8 @@ estatísticas dos últimos 30 dias inteiros e o gasto por mês."""
 import re
 from datetime import datetime, timedelta
 
-from integrations.ha_devices import fold
+from shared.text import fold
+
 
 DAYS = 30  # os dias inteiros que contam: até ontem
 MINIMUM = 7  # com menos dias do que isso, o mês seria um chute

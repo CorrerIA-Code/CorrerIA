@@ -13,7 +13,7 @@ import urllib.parse
 import urllib.request
 import contextlib
 from services import service_errors
-from shared import api_versions
+from shared import api_versions, safe_files
 
 API = os.environ.get("CORRERIA_YOUTUBE_API", "https://www.googleapis.com/youtube/{v}")
 OEMBED = os.environ.get("CORRERIA_YOUTUBE_OEMBED", "https://www.youtube.com/oembed")
@@ -195,12 +195,7 @@ class YouTube:
         self.screen_at = 0.0  # a última vez que uma Tela cheia perguntou pelo pedido
 
     def _read(self):
-        try:
-            with open(self.file, encoding="utf-8") as f:
-                d = json.load(f)
-            return d if isinstance(d, dict) else {}
-        except (OSError, ValueError):
-            return {}
+        return safe_files.read_dict(self.file)
 
     def recents(self):
         out = []

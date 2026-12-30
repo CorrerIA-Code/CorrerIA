@@ -1,9 +1,10 @@
 """A foto da pasta da casa sai sem o local, o aparelho e o dia gravados nela (helpers/photo_files.py), e virada para o lado certo. Fotos inventadas."""
+import importlib
 import random
 import unittest
 import unittest.mock as mock
 
-import tests.base  # noqa: F401  (põe a pasta do app no caminho)
+importlib.import_module("tests.base")  # o caminho do app
 from tests.photo_samples import PLACE, exif, jpeg, jpeg_part, png, webp
 from helpers import photo_files as P
 

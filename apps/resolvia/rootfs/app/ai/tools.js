@@ -7,15 +7,18 @@
 // points, no points; without rooms, no rooms (the same as the screens).
 import { Manual } from "../shared/manual.js";
 import { MIMES, correriaFiles, inArchive } from "../shared/ai-attachments.js";
-import { taskKey, externalValue, stepsList, MAX_PHOTOS } from "../data/store.js";
+import { externalValue, stepsList, MAX_PHOTOS } from "../data/store.js";
 import { dueText, pendingIssues, charts } from "../reports/report.js";
 import { label, pinned, first, following, interval, firstMonth } from "../services/repeat-types.js";
 import { holiday } from "../shared/holidays.js";
 import { repairOk, warrantyDays } from "../services/repairs.js";
 import { TIME_MAX } from "../services/per-task.js";
-import { loads, divide, sameName, BY } from "../services/split-tasks.js";
+import { loads, divide, BY } from "../services/split-tasks.js";
 import { unknownArgument } from "../shared/correria.js";
 import { readNow } from "../shared/retry.js";
+import { fold as foldText, foldTrim } from "../shared/text.js";
+import { taskKey } from "../helpers/task-key.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 const has = (features, flag) => ((features || 0) & flag) === flag;
@@ -23,19 +26,12 @@ const MAX_LIMIT = 500;
 const MAX_SHOW = 50; // in each part of the resumo
 const WEEKDAY = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 const pad = (n) => String(n).padStart(2, "0");
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const NO_REPAIRS = "Quem consertou está desligado no ResolvIA (Mais › Configurações › Opções › Quem faz).";
 const moreDays = (day, n) => {
   const d = new Date(`${day}T12:00:00Z`);
   return Number.isNaN(d.getTime()) ? "" : new Date(d.getTime() + n * 86400000).toISOString().slice(0, 10);
 };
-const fold = (s) =>
-  String(s ?? "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
+const fold = (s) => foldText(String(s ?? "")); // o 0 é um texto aqui: a hora «0»
 const line = (v, max = 255) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const json = (v) => JSON.stringify(v);
 const NOW_MAX = 40; // The lines of the tool agora. Com 8, as de hoje e o resto das atrasadas ficavam de fora
@@ -505,7 +501,7 @@ export function parseDate(v, now = new Date()) {
   const s = fold(v);
   const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const rel = { hoje: 0, amanha: 1, ontem: -1, "depois de amanha": 2 }[s];
-  if (rel !== undefined) return ymd(new Date(base.getFullYear(), base.getMonth(), base.getDate() + rel));
+  if (rel !== undefined) return toIsoDay(new Date(base.getFullYear(), base.getMonth(), base.getDate() + rel));
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
   let y, mo, d;
   if (m) [y, mo, d] = [+m[1], +m[2], +m[3]];
@@ -527,7 +523,7 @@ function dueParts(due) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(due)) return { date: due, time: null };
   const at = new Date(due);
   if (Number.isNaN(at.getTime())) return null;
-  return { date: ymd(at), time: `${pad(at.getHours())}:${pad(at.getMinutes())}` };
+  return { date: toIsoDay(at), time: `${pad(at.getHours())}:${pad(at.getMinutes())}` };
 }
 
 /** The fields of a to-do action for a deadline (the same as _dueFields on the screen). */
@@ -649,7 +645,7 @@ export class Tools {
     if (ids.length < 2) throw err("ids: duas tarefas ou mais (os ids de resolvia_tarefas).");
     const home = await this.c.divisao.pessoas();
     const finds = (n) => {
-      const p = home.find((x) => sameName(x.name) === sameName(n));
+      const p = home.find((x) => foldTrim(x.name) === foldTrim(n));
       if (!p) throw err(`Não achei ${line(n, 40)} na casa. As pessoas: ${home.map((x) => x.name).join(", ") || "nenhuma"}.`);
       return p.name;
     };
@@ -732,7 +728,7 @@ export class Tools {
       if (item) out.push(`- ${stripMark(item.summary)} (${list.name}; id ${list.id}:${item.uid})${p.motivo ? `: ${line(p.motivo, 200)}` : ""}`);
     }
     const when = new Date(s.at);
-    const day = ymd(when) === ymd(this.now()) ? `hoje às ${pad(when.getHours())}:${pad(when.getMinutes())}` : `em ${pad(when.getDate())}/${pad(when.getMonth() + 1)}`;
+    const day = toIsoDay(when) === toIsoDay(this.now()) ? `hoje às ${pad(when.getHours())}:${pad(when.getMinutes())}` : `em ${pad(when.getDate())}/${pad(when.getMonth() + 1)}`;
     if (!out.length) return `As tarefas que a IA escolheu (${day}) já foram feitas. Abra o Agora no ResolvIA para ela escolher de novo.`;
     return [`Comece por aqui (escolhidas pela IA ${day}):`, ...out].join("\n");
   }
@@ -891,10 +887,6 @@ export class Tools {
 
   /** Os nomes dos anexos de uma tarefa (o tipo, o tamanho e a data); o conteúdo, nunca. */
   async anexos(a) {
-    const ymdLocal = (ms) => {
-      const d = new Date(ms);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    };
     const lists = await this.lists();
     const { list, item } = await this.findTask(lists, a);
     const files = this.c.store.photosFor(list.id, item.summary);
@@ -906,7 +898,7 @@ export class Tools {
       anexos: files.map((f, k) => {
         const x = info(f);
         const kind = x.tipo || f.split(".").pop().toUpperCase();
-        return { numero: k + 1, nome: x.nome || (kind === "PDF" ? `PDF ${k + 1}` : `Foto ${k + 1}`), tipo: kind, tamanho: x.tam ? kb(x.tam) : "", em: x.em ? ymdLocal(x.em) : "" };
+        return { numero: k + 1, nome: x.nome || (kind === "PDF" ? `PDF ${k + 1}` : `Foto ${k + 1}`), tipo: kind, tamanho: x.tam ? kb(x.tam) : "", em: x.em ? toIsoDay(x.em) : "" };
       }),
     };
   }
@@ -1091,7 +1083,7 @@ export class Tools {
     const rule = on.repeat ? this.ruleOf(list.id, item) : null;
     if (rule) {
       out.repete = label(rule);
-      if (rule.reopen_at) out.volta_em = ymd(new Date(rule.reopen_at));
+      if (rule.reopen_at) out.volta_em = toIsoDay(new Date(rule.reopen_at));
       if (rule.reopen_at && rule.next_due) out.proximo_prazo = rule.next_due;
     }
     const pts = on.points ? (mirrored ? mirrored.pontos : st.pointsFor(list.id, item.summary)) : 0;
@@ -1255,7 +1247,7 @@ export class Tools {
       } else if (given[0] === "repetir_meses") {
         const n = Number(a.repetir_meses);
         if (!Number.isInteger(n) || n > 120 || (n < 2 && !(edit && n === 0))) throw err(`repetir_meses: ${edit ? "0 ou " : ""}de 2 a 120.`);
-        const today = ymd(this.now());
+        const today = toIsoDay(this.now());
         const dueDate = ("date" in f ? f.date : ((item && dueParts(item.due)) || {}).date) || null;
         const day = Number((dueDate || today).slice(8));
         f.repeat = n ? { tipo: "meses", cada: n, dia: day, desde: dueDate ? dueDate.slice(0, 7) : firstMonth(day, today) } : { days: 0 };
@@ -1269,7 +1261,7 @@ export class Tools {
       if (repeats(f.repeat) && !has(list.features, F.UPDATE) && !has(list.features, F.CREATE)) throw err(`A lista ${list.name} não deixa repetir.`);
       // a fixed one on a task without a deadline starts on its first day (as on the screen)
       const canDue = has(list.features, F.DUE_DATE) || has(list.features, F.DUE_DATETIME);
-      if (f.repeat && f.repeat.tipo && on.due && canDue && !("date" in f) && !(item && item.due)) f.date = first(f.repeat, ymd(this.now()));
+      if (f.repeat && f.repeat.tipo && on.due && canDue && !("date" in f) && !(item && item.due)) f.date = first(f.repeat, toIsoDay(this.now()));
     } else for (const k of ["repetir_dias", "repetir_semana", "repetir_dia_mes", "repetir_ano", "repetir_meses", "repetir_dias_uteis"]) off(k, "Repetir tarefas está");
     if (on.points) {
       if (a.pontos !== undefined && a.pontos !== null) {
@@ -1443,7 +1435,7 @@ export class Tools {
       }
       rows.push(row);
     }
-    const out = { hoje: ymd(now), dia_da_semana: WEEKDAY[now.getDay()], listas: rows };
+    const out = { hoje: toIsoDay(now), dia_da_semana: WEEKDAY[now.getDay()], listas: rows };
     if (on.due) {
       for (const [k, list] of Object.entries(parts)) {
         list.sort((a, b) => a.at - b.at);
@@ -1569,7 +1561,7 @@ export class Tools {
   /** Quem consertou, sem o telefone. */
   consertos(on, a) {
     if (!on.consertos) throw err(NO_REPAIRS);
-    const today = ymd(this.now());
+    const today = toIsoDay(this.now());
     const q = fold(line(a.texto, 80));
     const names = (c) => c.itens.map((id) => (this.c.inventaria.state.itens.find((i) => i.id === id) || {}).nome).filter(Boolean);
     const itemList = this.c.store.consertos
@@ -1580,7 +1572,7 @@ export class Tools {
 
   async storeFix(on, a) {
     if (!on.consertos) throw err(NO_REPAIRS);
-    const today = ymd(this.now());
+    const today = toIsoDay(this.now());
     const data = a.data === undefined ? today : line(a.data, 10);
     const warranty = a.garantia_ate === undefined ? moreDays(data, warrantyDays()) : line(a.garantia_ate, 10) || null;
     const c = repairOk({ nome: a.nome, oque: a.oque, data, valor: a.valor, garantia: warranty });
@@ -1607,7 +1599,7 @@ export class Tools {
         if (q && !fold(`${r.summary || r.match || ""} ${l.name}`).includes(q)) continue;
         const row = { lista: l.name, texto: r.summary, repete: label(r), ...(r.tipo ? {} : { dias: r.days }) };
         if (item) row.id = `${l.id}:${keyOf(item)}`;
-        row.situacao = r.reopen_at ? `concluída, volta em ${ymd(new Date(r.reopen_at))}${r.next_due ? ` com o prazo ${r.next_due}` : ""}` : "pendente";
+        row.situacao = r.reopen_at ? `concluída, volta em ${toIsoDay(new Date(r.reopen_at))}${r.next_due ? ` com o prazo ${r.next_due}` : ""}` : "pendente";
         out.push(row);
       }
     }
@@ -1854,9 +1846,9 @@ export class Tools {
         if (r.points) tail.push(`+${r.points} pontos para ${r.who}.`);
       }
       const rule = on.repeat ? this.ruleOf(list.id, item) : null;
-      if (rule && !rule.tipo) tail.push(`Repete ${label(rule)}: volta sozinha em ${ymd(new Date(this.c.recurring.reopenTime(this.c.now(), rule.days)))}.`);
+      if (rule && !rule.tipo) tail.push(`Repete ${label(rule)}: volta sozinha em ${toIsoDay(new Date(this.c.recurring.reopenTime(this.c.now(), rule.days)))}.`);
       // a fixed one: the next day of it after the deadline (or after today), as the Recurring does
-      if (rule && rule.tipo) tail.push(`Repete ${label(rule)}: volta sozinha para ${following(rule, (dueParts(item.due) || {}).date || null, ymd(new Date(this.c.now())))}.`);
+      if (rule && rule.tipo) tail.push(`Repete ${label(rule)}: volta sozinha para ${following(rule, (dueParts(item.due) || {}).date || null, toIsoDay(new Date(this.c.now())))}.`);
       if (mirrored) tail.push("Vem do CronologIA: fica feita lá também.");
       return `Concluída: ${item.summary} (${list.name}).${tail.length ? ` ${tail.join(" ")}` : ""}`;
     }
@@ -1942,7 +1934,7 @@ export class Tools {
   apagados() {
     const l = this.c.apagados();
     if (!l.length) return "Nenhuma tarefa apagada nos últimos 30 dias.";
-    return json({ apagados: l.map((x) => ({ id: x.id, tarefa: x.item.summary, lista: x.nome, apagada_em: ymd(new Date(x.em)), ...(x.item.due ? { prazo: x.item.due.slice(0, 10) } : {}) })) });
+    return json({ apagados: l.map((x) => ({ id: x.id, tarefa: x.item.summary, lista: x.nome, apagada_em: toIsoDay(new Date(x.em)), ...(x.item.due ? { prazo: x.item.due.slice(0, 10) } : {}) })) });
   }
 
   /** Como o Trazer de volta da tela: a tarefa, a repetição e tudo o que o app guardava dela. */

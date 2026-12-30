@@ -3,7 +3,6 @@ import json
 
 from integrations import cloud_calendars
 from integrations import house_speakers
-from integrations import house_assist
 from ai import central
 from ai import model_list
 from services import rounds
@@ -14,6 +13,7 @@ from integrations import home_assistant
 from services import config, home_alerts, incoming, round_steps
 import settings
 from board import screen
+from shared.text import fold_keep_spaces
 
 DISABLED_ROUNDS = "As Rondas estão desligadas (Configurações › Opções › Rondas; ou correria_mudar_opcoes com rondas true, se a pessoa pedir)."
 
@@ -60,13 +60,13 @@ def _people_by_names(item_list, field):
     ps = home_assistant.ha_people()
     if not isinstance(item_list, list) or not all(isinstance(x, str) for x in item_list):
         raise ValueError(f"{field}: uma lista com os nomes das pessoas da casa.")
-    if any(house_assist.fold(x) in ("todos", "todas", "todo mundo") for x in item_list):
+    if any(fold_keep_spaces(x) in ("todos", "todas", "todo mundo") for x in item_list):
         return [p["id"] for p in ps]
     ids = []
     for x in item_list:
-        target = house_assist.fold(x)
-        p = next((p for p in ps if target in (p["id"], house_assist.fold(p["nome"]))), None) or next(
-            (p for p in ps if house_assist.fold(p["nome"]).split()[:1] == target.split()[:1] and target), None)
+        target = fold_keep_spaces(x)
+        p = next((p for p in ps if target in (p["id"], fold_keep_spaces(p["nome"]))), None) or next(
+            (p for p in ps if fold_keep_spaces(p["nome"]).split()[:1] == target.split()[:1] and target), None)
         if not p:
             raise ValueError(f"{field}: não achei «{x}» entre as pessoas da casa ({', '.join(q['nome'] for q in ps) or 'nenhuma'}).")
         ids.append(p["id"])
@@ -90,7 +90,7 @@ def _speakers_by_names(names):
     every_one = home_alerts.speakers_screen()["caixas"] if names else []
     ids = []
     for n in names:
-        x = next((x for x in every_one if house_assist.fold(n) in (house_assist.fold(x["nome"]), x["id"])), None)
+        x = next((x for x in every_one if fold_keep_spaces(n) in (fold_keep_spaces(x["nome"]), x["id"])), None)
         if not x:
             raise ValueError(f"caixas: não achei «{n}» ({', '.join(q['nome'] for q in every_one) or 'nenhuma caixa para recado no Home Assistant'}).")
         ids.append(x["id"])
@@ -201,16 +201,16 @@ def _find_round(ref):
     ref = str(ref or "").strip()
     if ref in rounds.ROUNDS:
         return ref, rounds.ROUNDS[ref]
-    target = incoming._strip_article(house_assist.fold(ref).replace("ronda", "", 1).strip())
+    target = incoming._strip_article(fold_keep_spaces(ref).replace("ronda", "", 1).strip())
     for rid, r in rounds.ROUNDS.items():
-        if target and target == incoming._strip_article(house_assist.fold(r["nome"]).replace("ronda", "", 1).strip()):
+        if target and target == incoming._strip_article(fold_keep_spaces(r["nome"]).replace("ronda", "", 1).strip()):
             return rid, r
     raise ValueError(f"Não achei a ronda «{ref}». As rondas: " + ", ".join(r["nome"] for r in rounds.ROUNDS.values()) + ".")
 
 
 def _group_title(e):
     g, t = str(e.get("grupo") or ""), str(e.get("titulo") or "")
-    return f"{g} › {t}" if g and house_assist.fold(g) != house_assist.fold(t) else t
+    return f"{g} › {t}" if g and fold_keep_spaces(g) != fold_keep_spaces(t) else t
 
 
 def _stages(l, more=""):
@@ -222,12 +222,12 @@ def ready_steps_text(a):
     """Correria_etapas_prontas: o catálogo do Adicionar etapa."""
     _enabled_rounds()
     ids, is_on = {f["id"] for f in context.TOOL_DEF.every_one()}, round_steps.switched_on()
-    app, search, rows = house_assist.fold(a.get("app") or ""), house_assist.fold(a.get("busca") or ""), []
+    app, search, rows = fold_keep_spaces(a.get("app") or ""), fold_keep_spaces(a.get("busca") or ""), []
     for c in rounds.catalog():
         is_enabled = all(f in ids for f in (c["precisa"], *c["tambem"])) and is_on(c["so_com"])
-        if (not is_enabled and a.get("todas") is not True) or (app and app not in (c["app"], house_assist.fold(c["nome_app"]))):
+        if (not is_enabled and a.get("todas") is not True) or (app and app not in (c["app"], fold_keep_spaces(c["nome_app"]))):
             continue
-        if search and search not in house_assist.fold(f"{c['titulo']} {c['grupo']} {c['pergunta']}"):
+        if search and search not in fold_keep_spaces(f"{c['titulo']} {c['grupo']} {c['pergunta']}"):
             continue
         rows.append(f"- {c['de']} · {c['nome_app']} · {_group_title(c)}: «{c['pergunta']}»" + ("" if is_enabled else " (o módulo ou a opção dele está desligado)"))
     if not rows:
@@ -256,13 +256,13 @@ def _stage_of(x, current):
     """Uma etapa do correria_editar_ronda ({etapa, pergunta?, quando?}) no formato do editor da tela."""
     x = {"etapa": x} if isinstance(x, str) else x
     ref = str((x or {}).get("etapa") or "").strip()
-    target = house_assist.fold(ref)
-    e = next((dict(a) for a in current if a["id"] == ref or house_assist.fold(a["titulo"]) == target), None)
+    target = fold_keep_spaces(ref)
+    e = next((dict(a) for a in current if a["id"] == ref or fold_keep_spaces(a["titulo"]) == target), None)
     if not e:
         cat = rounds.catalog()
         c = next((c for c in cat if c["de"] == ref), None)
         if not c:
-            findings = [c for c in cat if house_assist.fold(c["titulo"]) == target]
+            findings = [c for c in cat if fold_keep_spaces(c["titulo"]) == target]
             if len(findings) > 1:
                 raise ValueError(f"Mais de uma etapa pronta se chama «{ref}» ({', '.join(c['de'] for c in findings)}): mande o código.")
             c = findings[0] if findings else None
@@ -307,8 +307,8 @@ def edit_round(a):
         if touches:
             stages = [_stage_of(x, current) for x in a["etapas"]] if "etapas" in a else [dict(e) for e in current]
             for t in a.get("tirar") or []:
-                target = house_assist.fold(t)
-                stays = [e for e in stages if not (e.get("id") == t or house_assist.fold(e.get("titulo")) == target)]
+                target = fold_keep_spaces(t)
+                stays = [e for e in stages if not (e.get("id") == t or fold_keep_spaces(e.get("titulo")) == target)]
                 if len(stays) == len(stages):
                     raise ValueError(f"A {r['nome']} não tem a etapa «{t}». As dela estão em correria_ver_ronda.")
                 stages = stays

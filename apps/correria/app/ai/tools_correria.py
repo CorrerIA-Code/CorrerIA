@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from integrations import apps as A
 from integrations import house_assist as C
 from integrations import youtube as Y
+from shared.text import fold_keep_spaces
 
 ASK = "__perguntar"
 
@@ -319,7 +320,7 @@ def check(f, args, change):
     bad, notices = [], []
 
     def fold(v):
-        return re.sub(r"[\s-]+", "_", C.fold(str(v)).strip())
+        return re.sub(r"[\s-]+", "_", fold_keep_spaces(str(v)).strip())
 
     def object_(input_data, v, where=""):
         fields, correct = input_data.get("properties"), {}

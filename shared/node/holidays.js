@@ -2,13 +2,8 @@
 // aqui, com as datas da tabela shared/tables/holidays.json: as fixas e as contadas da Páscoa. O app nunca depende da internet para isso. A mesma conta
 // do holidays.py do GerencIA. Puro (sem módulos do Node): o servidor e a tela usam. O mesmo arquivo no CronologIA e no ResolvIA.
 import bundled from "../tables/holidays.json" with { type: "json" };
+import { fromIsoDay, toIsoDay } from "./dates.js";
 
-const pad = (n) => String(n).padStart(2, "0");
-const ymdOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const dateOf = (s) => {
-  const [y, m, d] = String(s).slice(0, 10).split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
 const RE_DAY = /^\d{4}-\d{2}-\d{2}/;
 
 let rules = bundled.data;
@@ -39,16 +34,16 @@ export function easter(a) {
   const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
   const m = Math.floor((g + 11 * h + 22 * l) / 451);
   const n = h + l - 7 * m + 114;
-  return ymdOf(new Date(a, Math.floor(n / 31) - 1, (n % 31) + 1));
+  return toIsoDay(new Date(a, Math.floor(n / 31) - 1, (n % 31) + 1));
 }
 
 const calc = new Map();
 /** {AAAA-MM-DD: nome} dos feriados nacionais do ano, sem internet. */
 export function computed(a) {
   if (!calc.has(a)) {
-    const p = dateOf(easter(a));
+    const p = fromIsoDay(easter(a));
     const out = {};
-    for (const { dias: days, nome: name } of rules.da_pascoa) out[ymdOf(new Date(p.getFullYear(), p.getMonth(), p.getDate() + days))] = name;
+    for (const { dias: days, nome: name } of rules.da_pascoa) out[toIsoDay(new Date(p.getFullYear(), p.getMonth(), p.getDate() + days))] = name;
     for (const { dia: day, nome: name, desde: since = 0 } of rules.fixos) if (a >= since) out[`${a}-${day}`] = name; // Tiradentes na Páscoa
     calc.set(a, Object.fromEntries(Object.entries(out).sort(([x], [y]) => x.localeCompare(y))));
   }
@@ -74,13 +69,13 @@ export const ofYear = (a) => fromApi[a] || computed(a);
 
 /** O nome do feriado nacional no dia (Date ou AAAA-MM-DD); "" se não é feriado. */
 export function holiday(d) {
-  const s = d instanceof Date ? ymdOf(d) : String(d || "");
+  const s = d instanceof Date ? toIsoDay(d) : String(d || "");
   return RE_DAY.test(s) ? ofYear(Number(s.slice(0, 4)))[s.slice(0, 10)] || "" : "";
 }
 
 /** De segunda a sexta e sem feriado. */
 export function businessDay(d) {
-  const x = d instanceof Date ? d : dateOf(d);
+  const x = d instanceof Date ? d : fromIsoDay(d);
   return x.getDay() !== 0 && x.getDay() !== 6 && !holiday(x);
 }
 
@@ -96,7 +91,7 @@ export function between(src, until) {
 
 /** Os próximos n feriados a partir de `desde` (Date ou AAAA-MM-DD, inclusive). */
 export function upcoming(since = new Date(), n = 5) {
-  const d = since instanceof Date ? ymdOf(since) : String(since).slice(0, 10);
+  const d = since instanceof Date ? toIsoDay(since) : String(since).slice(0, 10);
   const a = Number(d.slice(0, 4));
   return between(d, `${a + 1}-12-31`).slice(0, Math.max(0, n));
 }

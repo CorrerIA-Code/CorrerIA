@@ -112,6 +112,10 @@ _BAD_FILE = {"erro": None, "copia": None, "procurado": None}
 _PAID_FILE = {}
 
 
+# O arquivo do banco como estava na última leitura boa (o nome, a data e o tamanho) e a revisão que veio nela
+_READ_FILE = {"brand": None, "rev": 0}
+
+
 def _remember_paid(d):
     _PAID_FILE.clear()
     _PAID_FILE.update(calc.paid_for(d))
@@ -225,8 +229,29 @@ def open_database():
     return None
 
 
+def _file_brand():
+    try:
+        file = DATABASE.full_path()
+        st = os.stat(file)
+    except OSError:
+        return None
+    return file, st.st_ino, st.st_mtime_ns, st.st_size
+
+
+def revision():
+    """A revisão de agora, que a tela aberta pergunta a cada 20 s. O banco que não mudou desde a última leitura não é lido de novo; o que mudou é lido
+    inteiro, e é assim que a tela fica sabendo que ele não abriu."""
+    with LOCK:
+        brand = _file_brand()
+        if brand and brand == _READ_FILE["brand"] and not _BAD_FILE["erro"]:
+            return _READ_FILE["rev"]
+        return load()["rev"]
+
+
 def load():
     with LOCK:
+        brand = _file_brand()  # antes de ler: o que mudar no meio é lido de novo
+        _READ_FILE["brand"] = None
         try:
             raw = DATABASE.read("dados")
         except FileNotFoundError:
@@ -244,6 +269,7 @@ def load():
         d = house.normalize(raw)
         calc.old_statements(d)
         _remember_paid(d)
+        _READ_FILE.update(brand=brand, rev=d["rev"])
         return d
 
 
@@ -298,6 +324,7 @@ def save(d, version=True, reason="auto", on_top=False):
             calc.old_statements(d)
         else:
             calc.stamp_paid(d, _PAID_FILE)
+        _READ_FILE["brand"] = None  # duas gravações seguidas podem ficar com a mesma data e o mesmo tamanho
         if _BAD_FILE["erro"]:
             DATABASE.restock("dados", d)
         else:

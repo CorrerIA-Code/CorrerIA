@@ -42,7 +42,7 @@ async def main():
             check(two == [], f"o roteiro com duas listas fica sem nenhuma ({two})")
             tag = await pg.evaluate("[ECO_T.mainTag({tags: ['alimentos', 'bebe']}), ECO_T.mainTag({tags: ['alimentos']}), ECO_T.mainTag({})]")
             check(tag[0] == "bebe" and tag[1] is None and tag[2] is None, f"tagPrincipal: a das que nunca aparecem primeiro ({tag})")
-            msgs = await pg.evaluate("""['NotAllowedError', 'NotFoundError', 'NotReadableError', 'NoApi', 'Outro'].map((n) => ECO_T.microphoneError({name: n}))""")
+            msgs = await pg.evaluate("""['NotAllowedError', 'NotFoundError', 'NotReadableError', 'NoApi', 'Outro'].map((n) => ECO_T.micError({name: n}))""")
             check(msgs[0].startswith("O microfone está bloqueado") and msgs[1] == "Não achei um microfone neste aparelho." and len(set(msgs)) == 5,
                   "erroMicrofone: uma frase para cada erro")
             target = await pg.evaluate("""(() => { const s = ECO_T.state, A = ECO_T.TARGET; s.perfil.interesses = ['pet']; s.perfil.restricoes = ['lactose'];

@@ -13,8 +13,8 @@ import secrets
 import threading
 import time
 
-from ai import central as C
 from integrations import notebook
+from shared import safe_files
 
 ACTION = re.compile(r"CORRERIA_BOTAO_([0-9a-f]{32})")
 
@@ -32,7 +32,7 @@ class Buttons:
         """Os que ainda valem."""
         with self.lock:
             if self.d is None:
-                self.d = C._read_json(self.file)
+                self.d = safe_files.read_dict(self.file)
             d, now = self.d, self.now()
         return {s: b for s, b in d.items() if isinstance(b, dict) and isinstance(b.get("ate"), (int, float)) and now < b["ate"]
                 and isinstance(b.get("logins"), dict) and b.get("assunto") in self.make}

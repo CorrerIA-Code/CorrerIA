@@ -12,7 +12,7 @@ export const instant = (text) => new Date(withTimeZone(text.length === 10 ? `${t
 
 // ---- o que é de qualquer agenda
 /** Sem as etiquetas, também as que só aparecem depois de tirar outra («<<b>script>»). */
-const noBrands = (t, re = /<[^>]*>/g) => {
+const noTags = (t, re = /<[^>]*>/g) => {
   for (let before; before !== t; ) [before, t] = [t, t.replace(re, "")];
   return t;
 };
@@ -21,10 +21,10 @@ export function stripHTML(t) {
   if (!/<\/?(br|p|b|i|u|a|ul|ol|li|span|div|strong|em|html-blob)\b[^>]*>|&(nbsp|amp|lt|gt|quot|#39);/i.test(t)) return t;
   const letters = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" };
   const s = t
-    .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, u, x) => (noBrands(x).trim() === u ? u : `${x} (${u})`))
+    .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, u, x) => (noTags(x).trim() === u ? u : `${x} (${u})`))
     .replace(/<br\s*\/?>|<\/(p|div|li|ul|ol)>/gi, "\n")
     .replace(/<li\b[^>]*>/gi, "• ");
-  return noBrands(s, /<\/?[a-z][^>]*>/gi)
+  return noTags(s, /<\/?[a-z][^>]*>/gi)
     .replace(/&(nbsp|amp|lt|gt|quot|#39);/gi, (_, x) => letters[x.toLowerCase()])
     .replace(/\n{3,}/g, "\n\n")
     .trim();

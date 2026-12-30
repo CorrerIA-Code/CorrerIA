@@ -8,9 +8,9 @@
 // `uteis` (Somente dias úteis) leva a volta que cai num
 // fim de semana ou num feriado nacional (shared/holidays.js) para o dia útil seguinte.
 import { businessDay } from "../shared/holidays.js";
+import { foldTrim } from "../shared/text.js";
+import { toIsoDay } from "../shared/dates.js";
 
-const pad = (n) => String(n).padStart(2, "0");
-export const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const parse = (s) => {
   const [y, m, d] = String(s).split("-").map(Number);
   return new Date(y, m - 1, d);
@@ -18,22 +18,16 @@ const parse = (s) => {
 
 export const daysOfMonth = (year, m) => new Date(year, m + 1, 0).getDate();
 /** O dia `dia` do mês `i` (contado desde o ano 0), ou o último dele num mês mais curto. */
-const inMonth = (i, day) => ymd(new Date(Math.floor(i / 12), i % 12, Math.min(day, daysOfMonth(Math.floor(i / 12), i % 12))));
+const inMonth = (i, day) => toIsoDay(new Date(Math.floor(i / 12), i % 12, Math.min(day, daysOfMonth(Math.floor(i / 12), i % 12))));
 
 export const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 export const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const NO_ACCENT = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"];
-const fold = (s) =>
-  String(s ?? "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .trim();
 
 /** A day of the week by number (0–6) or name ("segunda", "segunda-feira", "sáb"), or -1. */
 export function weekdayOf(v) {
   if (typeof v === "number") return Number.isInteger(v) && v >= 0 && v <= 6 ? v : -1;
-  const s = fold(v).replace(/-feira$/, "");
+  const s = foldTrim(v).replace(/-feira$/, "");
   if (/^[0-6]$/.test(s)) return Number(s);
   if (s.length < 3) return -1;
   return NO_ACCENT.findIndex((n) => n.startsWith(s));
@@ -77,13 +71,13 @@ export function pinned(kind, days, day, { mes: month, cada: each, desde: since }
 export function businessDaySince(d) {
   let t = parse(d);
   for (let i = 0; i < 30 && !businessDay(t); i++) t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1);
-  return ymd(t);
+  return toIsoDay(t);
 }
 
 /** The day a rule of N days after done comes back, done on `hoje` (AAAA-MM-DD); with `uteis`, a business day. */
 export function comesBackLater(rule, today) {
   const d = parse(today);
-  const t = ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + (Number(rule && rule.days) || 0)));
+  const t = toIsoDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + (Number(rule && rule.days) || 0)));
   return rule && rule.uteis ? businessDaySince(t) : t;
 }
 
@@ -98,13 +92,13 @@ function nextFixed(rule, afterOf) {
   if (rule && rule.tipo === "semana" && Array.isArray(rule.dias) && rule.dias.length) {
     for (let i = 1; i <= 7; i++) {
       const t = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
-      if (rule.dias.includes(t.getDay())) return ymd(t);
+      if (rule.dias.includes(t.getDay())) return toIsoDay(t);
     }
   }
   if (rule && rule.tipo === "mes" && rule.dia >= 1) {
     for (let k = 0; k <= 2; k++) {
       const last = new Date(base.getFullYear(), base.getMonth() + k + 1, 0).getDate();
-      const t = ymd(new Date(base.getFullYear(), base.getMonth() + k, Math.min(rule.dia, last)));
+      const t = toIsoDay(new Date(base.getFullYear(), base.getMonth() + k, Math.min(rule.dia, last)));
       if (t > afterOf) return t;
     }
   }
@@ -124,7 +118,7 @@ function nextFixed(rule, afterOf) {
 /** The first day of a fixed rule on or after `aPartirDe` (AAAA-MM-DD). */
 export function first(rule, startingFrom) {
   const d = parse(startingFrom);
-  return nextOne(rule, ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)));
+  return nextOne(rule, toIsoDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)));
 }
 
 /** O mês (AAAA-MM) da primeira vez de uma regra «a cada tantos meses» no dia `dia`, a partir de um dia. */

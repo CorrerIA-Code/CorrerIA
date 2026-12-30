@@ -8,9 +8,9 @@ a bateria."""
 from datetime import datetime, time, timedelta
 
 from integrations import house_assist
-from integrations.house_assist import fold
 from board import catalog
 from board import settings
+from shared.text import fold_keep_spaces
 
 TITLE, TAG, CHANNEL = "⏰ Amanhã de manhã", "correria-despertador", "Despertador de amanhã"
 NOON = "12:00"
@@ -52,7 +52,7 @@ def phones(states, now):
 def first(events, name, day):
     """O primeiro compromisso da manhã desse dia, da pessoa ou da casa: {titulo, inicio}, ou None."""
     mine_list = [e for e in events if isinstance(e, dict) and e.get("titulo") and str(e.get("data") or "") == day and not e.get("dia_todo") and not e.get("modelo")
-            and "" < str(e.get("inicio") or "") < NOON and fold(e.get("de") or "casa") in ("casa", fold(name))]
+            and "" < str(e.get("inicio") or "") < NOON and fold_keep_spaces(e.get("de") or "casa") in ("casa", fold_keep_spaces(name))]
     return min(mine_list, key=lambda e: str(e["inicio"]), default=None)
 
 

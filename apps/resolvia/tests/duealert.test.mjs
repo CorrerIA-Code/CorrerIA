@@ -1,10 +1,11 @@
 // Opções › Prazos › Avisar o que vence hoje: what is due today, the text, the settings, the daily tick.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { dueParts, dueToday, dueText, alertSettings, ingressUrl, DueAlert, ymd } from "../rootfs/app/services/due-alert.js";
+import { dueParts, dueToday, dueText, alertSettings, ingressUrl, DueAlert } from "../rootfs/app/services/due-alert.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";
 import fs from "node:fs";
 import { tmpDir } from "./_helpers.mjs";
+import { toIsoDay } from "../rootfs/app/shared/dates.js";
 
 const NOW = new Date(2026, 10, 6, 8, 30); // Fri 6/11/2026 08:30, local
 const F_DUE = 16;
@@ -167,7 +168,7 @@ describe("DueAlert", () => {
     assert.equal(notes()[0].service_data.data.notification_icon, "mdi:checkbox-marked-circle-outline", "the icon of the app");
     assert.equal(notes()[0].service_data.message, "• Trocar filtro");
     assert.equal(notes()[0].service_data.data.tag, "resolvia-prazos");
-    assert.equal(sent.prazos, ymd(at(8, 0)));
+    assert.equal(sent.prazos, toIsoDay(at(8, 0)));
     assert.equal(await ofIt.tick(at(8, 1)), false, "once a day");
     assert.equal(notes().length, 3);
   });

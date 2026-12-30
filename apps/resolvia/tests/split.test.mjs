@@ -14,8 +14,9 @@ import { OnNowMixin } from "../frontend/src/screens/now-extras.js";
 import { PointsMixin } from "../frontend/src/screens/points.js";
 import { RoomsMixin } from "../frontend/src/screens/rooms.js";
 import { ExternalMixin } from "../frontend/src/components/external.js";
-import { F, whoseGroups, taskKey } from "../frontend/src/helpers/util.js";
+import { F, whoseGroups } from "../frontend/src/helpers/util.js";
 import { fakeLog, local, tmpDir } from "./_helpers.mjs";
+import { taskKey } from "../rootfs/app/helpers/task-key.js";
 
 const HOME = "todo.casa";
 const GARDEN = "todo.jardim";

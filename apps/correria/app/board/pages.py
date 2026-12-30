@@ -2,7 +2,6 @@
 
 import re
 from integrations.house_assist import _num
-from integrations.house_assist import fold
 from integrations import nasa_photo
 from board import catalog
 from board import settings
@@ -10,6 +9,7 @@ from board import house
 from board import lines
 from board import flights
 from board import apps as board_apps
+from shared.text import fold_keep_spaces
 
 
 def model_rows(kind, states, map_data=None, apps=None, limits=None):
@@ -199,7 +199,7 @@ def _bars(rows, states):
 def sensor_list(states, search="", map_data=None, limit=40, power=False):
     """Os sensores para escolher: [{id, nome, valor, area}], pelo nome, o id ou a área (sem acento). potencia: só os de potência, para as listas
     prontas da energia."""
-    map_data, pal = map_data or {}, re.findall(r"[a-z0-9]{2,}", fold(search))
+    map_data, pal = map_data or {}, re.findall(r"[a-z0-9]{2,}", fold_keep_spaces(search))
     states = [s for s in states or [] if isinstance(s, dict)]
     out = []
     for s in states:
@@ -207,10 +207,10 @@ def sensor_list(states, search="", map_data=None, limit=40, power=False):
         if not catalog.ID_RE.match(eid) or eid.split(".")[0] in catalog.OFF_BOARD or (power and not house._is_power(s)):
             continue
         name, area = settings._name_of(s), map_data.get(eid) or ""
-        where = fold(f"{name} {eid.replace('_', ' ').replace('.', ' ')} {area}")
+        where = fold_keep_spaces(f"{name} {eid.replace('_', ' ').replace('.', ' ')} {area}")
         if all(p in where for p in pal):
             out.append({"id": eid, "nome": name, "valor": house.value(s), "area": area})
-    out.sort(key=lambda x: (x["id"].split(".")[0] != "sensor", fold(x["nome"])))
+    out.sort(key=lambda x: (x["id"].split(".")[0] != "sensor", fold_keep_spaces(x["nome"])))
     return out[:limit]
 
 
@@ -264,7 +264,7 @@ def find_sensor(v, states):
     if v in by_id:
         return v
     findings = sensor_list(states, v, limit=200)
-    exact = [a for a in findings if fold(a["nome"]) == fold(v)]
+    exact = [a for a in findings if fold_keep_spaces(a["nome"]) == fold_keep_spaces(v)]
     findings = exact or findings
     if len(findings) == 1:
         return findings[0]["id"]

@@ -2,8 +2,8 @@
 from shared import ai_memory
 import os
 
-from integrations import house_assist
 import settings
+from shared.text import fold_keep_spaces
 
 # As lembranças da casa são frases que valem em toda conversa da IA. A memória é uma só, de todos os apps, na pasta share
 # (share/familia/memoria_ia.json, pelo ai_memory.py); as deste arquivo antigo vão para lá, e ele sai
@@ -33,8 +33,8 @@ def memories_text(search=None):
     ls = memories()
     if not ls:
         return "A Memória da IA está vazia."
-    q = house_assist.fold(" ".join(str(search or "").split()))
-    found = [(i, l) for i, l in enumerate(ls, 1) if not q or q in house_assist.fold(str(l.get("texto") or ""))]
+    q = fold_keep_spaces(" ".join(str(search or "").split()))
+    found = [(i, l) for i, l in enumerate(ls, 1) if not q or q in fold_keep_spaces(str(l.get("texto") or ""))]
     if not found:
         return f"Nenhuma das {len(ls)} frases da Memória da IA tem «{search}»."
     n = len(found)
@@ -55,8 +55,8 @@ def forget_sentence(v):
     if t.isdigit():
         found = [ls[int(t) - 1]] if 1 <= int(t) <= len(ls) else []
     else:
-        n = house_assist.fold(t)
-        found = [l for l in ls if n in house_assist.fold(str(l.get("texto") or ""))]
+        n = fold_keep_spaces(t)
+        found = [l for l in ls if n in fold_keep_spaces(str(l.get("texto") or ""))]
     if not found:
         raise ValueError("Não achei essa frase na Memória da IA. Veja as de agora em correria_lembrancas.")
     if len(found) > 1:

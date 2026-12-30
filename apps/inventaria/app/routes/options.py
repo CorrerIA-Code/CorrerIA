@@ -10,6 +10,7 @@ from helpers import text_inventaria as text
 from integrations import apps as integrations_apps, sensors
 from services import app_sensors, enabled, manual_recall, news_settings, phone_apps
 import settings
+from shared.card_order import chart_cards, order_to_store
 
 
 def r_settings_get(h, query):
@@ -90,7 +91,7 @@ def apply_settings(body) -> dict:
     # Ordem dos cartões (a ordem e os escondidos, para todos da casa) dos Gráficos, do Agora e do Relatório: só os cartões que existem; a ordem de
     # sempre fica vazia
     for screen, all_items in charts.SORT_ORDERS.items():
-        for key, account in ((f"{screen}_ordem", charts.order_to_store), (f"{screen}_ocultos", charts.chart_cards)):
+        for key, account in ((f"{screen}_ordem", order_to_store), (f"{screen}_ocultos", chart_cards)):
             if key in body:
                 if not isinstance(body[key], list) or len(body[key]) > 50:
                     raise settings.ApiError(400, "Pedido inválido.")

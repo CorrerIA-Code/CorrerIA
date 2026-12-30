@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 
 from data import tables
-from shared import open_facts
+from shared import open_facts, safe_files
 from shared.nfce import valid_ean
 
 FACTS = open_facts.OpenFacts("InventarIA", lambda: tables.address(open_facts.ADDRESS), tables.barcode_limit)
@@ -194,12 +194,7 @@ def query_ean(ean, open_=None, timeout=6, si5_fn=None):
 def _read_cache(file):
     if not file:
         return {}
-    try:
-        with open(file, encoding="utf-8") as f:
-            d = json.load(f)
-        return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    return safe_files.read_dict(file)
 
 
 def _write_cache(file, d):

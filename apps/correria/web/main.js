@@ -4,6 +4,7 @@
 import "./shared/icon-set.js";
 import "./shared/opening.js";
 import "./shared/access.js";
+import "./shared/frame-height.js";
 import "./shared/frame-size.js";
 import "./shared/tab-edges.js";
 import "./shared/house.js";

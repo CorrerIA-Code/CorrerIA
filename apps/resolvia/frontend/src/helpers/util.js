@@ -2,7 +2,8 @@
 import { holiday } from "../../../rootfs/app/shared/holidays.js";
 import { FAILED_MSG, NO_CONNECTION } from "../shared/phrases.js";
 import { PALETTE, hexToRgba, fold, ymd, hm, fromYmd, inColumns } from "../shared/basics.js";
-export { PALETTE, hexToRgba, fold, foldKeepLength, brands, clip, ymd, hm, fromYmd, greeting, prepareImage, visibleHeight, inColumns } from "../shared/basics.js";
+export { PALETTE, hexToRgba, fold, foldKeepLength, brands, clip, ymd, hm, fromYmd, greeting, prepareImage, inColumns } from "../shared/basics.js";
+export { visibleHeight } from "../shared/frame-height.js";
 export { FAILED_MSG, NO_CONNECTION, NO_ANSWER, noSentence } from "../shared/phrases.js";
 
 export const F = {
@@ -109,16 +110,6 @@ export function whoseGroups(results, whose = (l) => l.owner || "") {
     ...(by.has("") ? [{ id: "quem:", name: "De todos", icon: "users", rows: by.get("") }] : []),
   ];
 }
-
-/** How a task is known for its points (same as the server and the CronologIA). */
-export const taskKey = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 255);
 
 /** O campo de número: um campo de texto com inputmode="numeric"; o que não é número sai ao digitar. e: o evento input; devolve só os dígitos. */
 export const numberOnly = (e) => {

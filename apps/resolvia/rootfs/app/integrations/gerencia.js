@@ -1,13 +1,13 @@
 // O gasto de um conserto no GerencIA. O GerencIA deixa em /share/gerencia/integracao.json o endereço dele na rede interna dos apps e uma chave; aqui
 // só lemos esse arquivo e chamamos /api/integracao/nova, quando a pessoa pede na janela.
-import fs from "node:fs";
 import path from "node:path";
+import { foldKeepSpaces } from "../shared/text.js";
+import { readLink } from "../shared/app-link.js";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
 const NO_ANSWER = "O GerencIA não respondeu.";
 // o pedido que nem chegou pode ir pelo outro endereço; o que chegou e demorou, não: seria outro gasto
 const NEVER_ARRIVED = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH"]);
-const noAccent = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export class Gerencia {
   constructor({ shareDir, log, pedir: askFor = fetch }) {
@@ -18,12 +18,7 @@ export class Gerencia {
 
   /** O arquivo da ligação, ou null: sem o GerencIA, ou com a ligação desligada lá. */
   info() {
-    try {
-      const j = JSON.parse(fs.readFileSync(this.file, "utf8"));
-      return j && j.url && j.chave && j.recebimentos ? j : null;
-    } catch {
-      return null;
-    }
+    return readLink(this.file, (j) => j.url && j.chave && j.recebimentos);
   }
 
   async request(method, route, body) {
@@ -55,7 +50,7 @@ export class Gerencia {
     let category = "";
     try {
       const { categorias: categories = [] } = await this.request("GET", `/api/integracao/contas?de=${c.data}&ate=${c.data}`);
-      category = (categories.find((x) => /manuten|consert|reparo/.test(noAccent(x.nome))) || {}).id || "";
+      category = (categories.find((x) => /manuten|consert|reparo/.test(foldKeepSpaces(x.nome))) || {}).id || "";
     } catch (err) {
       if (err.code === "sem_gerencia") throw err;
     }

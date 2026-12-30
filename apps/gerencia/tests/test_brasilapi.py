@@ -97,11 +97,6 @@ class TestHolidays(Base):
         B._write(self.hol_file, ["lista"])
         self.assertEqual(B.load_holidays(self.hol_file), {})
 
-    def test_proximos(self):
-        calc.HOLIDAYS = {}
-        self.assertEqual(B.next_holidays(date(2026, 12, 20), 3),
-                         [(date(2026, 12, 25), "Natal"), (date(2027, 1, 1), "Confraternização mundial"), (date(2027, 2, 8), "Carnaval")])
-
     def test_o_servidor_manda_os_feriados_para_a_tela_e_busca_na_rotina(self):
         with mock.patch.object(S, "HOLIDAYS_FILE", self.hol_file), mock.patch.object(S, "BR_BANKS_FILE", self.ban_file), \
                 mock.patch.object(B, "BASE", self.api.url):

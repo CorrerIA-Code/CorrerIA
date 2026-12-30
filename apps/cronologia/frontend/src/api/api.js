@@ -375,10 +375,6 @@ export class Api extends ApiBase {
   }
 
   // Informações médicas dos remédios
-  medInfoList() {
-    return this.meu("med_info/list");
-  }
-
   medInfoFetch(payload) {
     return this.meu("med_info/fetch", payload);
   }

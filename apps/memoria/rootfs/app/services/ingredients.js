@@ -3,13 +3,14 @@
 import { linksToText, noPhotos } from "../helpers/links.js";
 import { stripFormat } from "../helpers/format.js";
 import { checkOf } from "../helpers/writing.js";
+import { fold } from "../shared/text.js";
+import { toIsoDay } from "../shared/dates.js";
 
 export const MAX_ITEMS = 60;
 /** Comprado há até tantos dias, o item vem desmarcado. */
 export const BOUGHT_DAYS = 7;
 
 const clean = (s) => linksToText(stripFormat(String(s || ""))).replace(/\s+/g, " ").trim();
-export const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 
 const FRACTION = "½¼¾⅓⅔⅛⅜⅝⅞";
 const NUM = `(?:\\d+(?:[.,/]\\d+)?(?:\\s*[${FRACTION}])?|[${FRACTION}]|uma?s?|dois|duas|tr[eê]s|quatro|cinco|seis|meia|meio|alguns|algumas)`;
@@ -82,11 +83,10 @@ export function sheetItems(text) {
   return out;
 }
 
-const TODAY = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 /** Há quantos dias foi o dia `ymd` (0: hoje); null sem um dia, ou num dia que não chegou. */
 export function daysAgo(ymd, today = new Date()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ""))) return null;
-  const n = Math.round((Date.parse(`${TODAY(today)}T12:00:00Z`) - Date.parse(`${ymd}T12:00:00Z`)) / 86400000);
+  const n = Math.round((Date.parse(`${toIsoDay(today)}T12:00:00Z`) - Date.parse(`${ymd}T12:00:00Z`)) / 86400000);
   return n >= 0 ? n : null;
 }
 

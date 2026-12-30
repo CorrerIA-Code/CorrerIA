@@ -4,6 +4,7 @@ devolve as respostas da fila e guarda os pedidos."""
 import unittest
 from datetime import datetime
 
+from shared.ai_answer import arguments_of, extract_json
 from tests.base import FakeApp, temp_folder
 from integrations import apps as A
 from ai import tools_correria as F
@@ -102,7 +103,7 @@ class TestAgent(unittest.TestCase):
         self.assertEqual(r["pendente"][0]["argumentos"], {"descricao": "Feira", "valor": 32.5})
         for v, awaited in (('{"a": 1}', {"a": 1}), ('{"json": "{\\"a\\": 1}"}', {"a": 1}), ({"json": {"a": 1}}, {"a": 1}),
                             ({"a": 1, "json": "x"}, {"a": 1, "json": "x"}), ("não é json", {}), ([1], {}), (None, {}), ({"json": 3}, {"json": 3})):
-            self.assertEqual(I.arguments_of(v), awaited, v)
+            self.assertEqual(arguments_of(v), awaited, v)
 
     def test_mudar_fica_para_o_sim(self):
         ag = self.agent({"chamar": [{"ferramenta": "gerencia_lancar", "argumentos": {"descricao": "Feira", "valor": 32.5},
@@ -365,14 +366,14 @@ class TestAgent(unittest.TestCase):
         self.assertIn("- Lançar 7\n(Mais 2 ficam para depois: peça de novo depois do sim.)", r["resposta"])
 
     def test_extrair_json(self):
-        self.assertEqual(I.extract_json('Claro! {"resposta": "x"} tchau'), {"resposta": "x"})
-        self.assertEqual(I.extract_json("só texto"), {"resposta": "só texto"})
-        self.assertEqual(I.extract_json({"a": 1}), {"a": 1})
+        self.assertEqual(extract_json('Claro! {"resposta": "x"} tchau'), {"resposta": "x"})
+        self.assertEqual(extract_json("só texto"), {"resposta": "só texto"})
+        self.assertEqual(extract_json({"a": 1}), {"a": 1})
         # A IA quebrou a linha dentro do texto, ou não fechou as aspas: nunca o JSON cru na conversa
-        self.assertEqual(I.extract_json('{"chamar":[ ],"resposta":"Tem 1 tarefa:\n- Aplicar rejuntes"}'), {"chamar": [], "resposta": "Tem 1 tarefa:\n- Aplicar rejuntes"})
-        self.assertEqual(I.extract_json('{"chamar":[ ],"resposta":"Temos 8 itens.\n- Álcool\n- Leite}'), {"resposta": "Temos 8 itens.\n- Álcool\n- Leite"})
-        self.assertEqual(I.extract_json('{"resposta":"Disse \\"oi\\" e\\nfoi "embora" hoje", "chamar": []}'), {"resposta": 'Disse "oi" e\nfoi "embora" hoje'})
-        self.assertEqual(I.extract_json("[1, 2]"), {"resposta": "[1, 2]"})
+        self.assertEqual(extract_json('{"chamar":[ ],"resposta":"Tem 1 tarefa:\n- Aplicar rejuntes"}'), {"chamar": [], "resposta": "Tem 1 tarefa:\n- Aplicar rejuntes"})
+        self.assertEqual(extract_json('{"chamar":[ ],"resposta":"Temos 8 itens.\n- Álcool\n- Leite}'), {"resposta": "Temos 8 itens.\n- Álcool\n- Leite"})
+        self.assertEqual(extract_json('{"resposta":"Disse \\"oi\\" e\\nfoi "embora" hoje", "chamar": []}'), {"resposta": 'Disse "oi" e\nfoi "embora" hoje'})
+        self.assertEqual(extract_json("[1, 2]"), {"resposta": "[1, 2]"})
 
     def test_simulada(self):
         ag = I.Agent(self.tool_def, None, print, simulated=True)

@@ -5,7 +5,6 @@ import threading
 import urllib.request
 from datetime import datetime
 
-from integrations import house_assist
 from services import arrival_rules
 import context
 from data import store
@@ -13,6 +12,7 @@ from integrations import home_assistant
 from services import config, home_alerts, notices
 import settings
 from shared.late_call import after
+from shared.text import fold_keep_spaces
 
 
 def _send_arrival(ids, x, title, text):
@@ -50,8 +50,8 @@ def arrivals_screen(requires=True):
     name = lambda pid: (g["pessoas"].get(pid) or {}).get("nome") or pid.split(".", 1)[-1].replace("_", " ").capitalize()  # noqa: E731
     place = lambda z: "Em casa" if z == arrival_rules.HOME else (g["lugares"].get(z) or {}).get("nome") or z.split(".", 1)[-1].replace("_", " ").capitalize()  # noqa: E731
     return {"on": c["chegada_on"], "agenda": any(a["app"] == "cronologia" for a in context.APPS.item_list()),
-            "pessoas": [{"id": i, "nome": p["nome"], "tem": bool(p["celulares"])} for i, p in sorted(g["pessoas"].items(), key=lambda t: house_assist.fold(t[1]["nome"]))],
-            "lugares": [{"id": i, "nome": z["nome"]} for i, z in sorted(g["lugares"].items(), key=lambda t: (t[0] != arrival_rules.HOME, house_assist.fold(t[1]["nome"])))],
+            "pessoas": [{"id": i, "nome": p["nome"], "tem": bool(p["celulares"])} for i, p in sorted(g["pessoas"].items(), key=lambda t: fold_keep_spaces(t[1]["nome"]))],
+            "lugares": [{"id": i, "nome": z["nome"]} for i, z in sorted(g["lugares"].items(), key=lambda t: (t[0] != arrival_rules.HOME, fold_keep_spaces(t[1]["nome"])))],
             "lista": [{**x, "nome": name(x["pessoa"]), "onde": place(x["lugar"]), "quando": f"Até {x['ate']}, {arrival_rules.days(x['dias'])}", "recebe": [name(p) for p in x["para"]],
                        "agora": arrival_rules.situation(x, g, now)} for x in c["chegadas"]]}
 

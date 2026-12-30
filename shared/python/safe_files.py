@@ -64,6 +64,16 @@ def read_json(full_path, times=40, waits=0.05):
     return None
 
 
+def read_dict(full_path):
+    """O objeto json de um arquivo, ou {} quando ele não existe, não abre ou não é um objeto."""
+    try:
+        with open(full_path, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
 def write(full_path, content, mode=None):
     """conteudo: texto ou bytes. modo: 0o600 num arquivo com senha ou chave (nenhum outro programa do aparelho lê), desde o primeiro
     byte."""

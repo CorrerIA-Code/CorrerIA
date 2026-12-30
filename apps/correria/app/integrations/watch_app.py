@@ -11,8 +11,8 @@ import threading
 import time
 
 from ai import chat_apps as T
-from integrations.house_assist import fold
 from board import house
+from shared.text import fold_keep_spaces
 
 UNDO_SEC = 10 * 60  # a tarefa feita sai do resumo do ResolvIA: por esse tempo ela continua no relógio, com o Desfazer
 SHORT_WORDS = "(A pessoa perguntou pelo relógio e vai ouvir a resposta: diga em até duas frases curtas, sem lista, tabela nem link.)"
@@ -28,13 +28,13 @@ APPS = {"cronologia": "CronologIA", "resolvia": "ResolvIA", "economia": "EconomI
 
 
 def _names(v):
-    return [fold(n) for n in re.split(r"\s*,\s*|\s+e\s+", str(v or "")) if n.strip()]
+    return [fold_keep_spaces(n) for n in re.split(r"\s*,\s*|\s+e\s+", str(v or "")) if n.strip()]
 
 
 def of_other(src, me, other_items):
     """É só de outra pessoa que entra nos apps? O da casa, o de ninguém e o de quem não tem login (uma criança, o cachorro) ficam: alguém os vê."""
     n = _names(src)
-    return bool(n) and fold(src) != "casa" and fold(me) not in n and all(x in other_items for x in n)
+    return bool(n) and fold_keep_spaces(src) != "casa" and fold_keep_spaces(me) not in n and all(x in other_items for x in n)
 
 
 def its(cron, reso, me, other_items):
@@ -126,7 +126,7 @@ class Watch:
         for name in (c or {}).get("calendarios_sem_resposta") or []:
             notices.append(("cronologia", f"A agenda {name} não respondeu."))
         me = str(person.get("nome") or "")
-        other_items = {fold(p["nome"]) for p in self.folks() if p.get("usuario") and p["usuario"] != login}
+        other_items = {fold_keep_spaces(p["nome"]) for p in self.folks() if p.get("usuario") and p["usuario"] != login}
         t = T.day(*its(c, r, me, other_items), today, can)
         groups = self._groups(t)
         has = {i["id"] for g in groups for i in g["itens"]}

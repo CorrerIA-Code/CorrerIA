@@ -609,7 +609,7 @@ class TestModules(unittest.TestCase):
     def test_os_precos_nas_bordas(self):
         self.assertEqual((PR.money(None, "BRL"), PR.money(5, "EUR")), ("", "EUR 5,00"))
         self.assertIsNone(PR._itad_price({"price": {"amount": "x"}}))
-        self.assertIsNone(PR._when("ontem"))
+        self.assertIsNone(PR.moment_or_none("ontem"))
         self.assertEqual(PR.until_txt("ontem"), "")
         self.assertIsNone(PR.promotion_notice([]))
         self.assertIsNone(PR.free_notice([]))
@@ -1098,7 +1098,7 @@ class TestPlayStation(Base):
             opens.open.side_effect, opens.open.return_value = None, mock.MagicMock()
             opens.open.return_value.__enter__.return_value = mock.Mock(status=200)
             self.assertEqual(LJ._urllib_detour("https://exemplo.com/x", {}, 5), (200, ""))
-        self.assertIsNone(LJ._NoRedirects().redirect_request(None, None, 302, "", {}, "app://volta"))
+        self.assertIsNone(LJ.internet.NoRedirect().redirect_request(None, None, 302, "", {}, "app://volta"))
 
 
 class TestEaUbisoft(Base):

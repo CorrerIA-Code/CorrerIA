@@ -142,7 +142,7 @@ class Handler(Request):
                 d.update(tables.for_screen())  # O cartão Tabelas e o imposto dos investimentos
                 return self.submit(200, store.with_notice(d))
             if p == "/api/rev":
-                return self.submit(200, {"rev": store.load()["rev"], "dados": store.notice_data(), "integracao_ultimo": apps.CONNECTION.last, "correria_ultimo": apps.CORRERIA.last,
+                return self.submit(200, {"rev": store.revision(), "dados": store.notice_data(), "integracao_ultimo": apps.CONNECTION.last, "correria_ultimo": apps.CORRERIA.last,
                                          "correria_uso": apps.CORRERIA_USAGE["ultimo"], "emails": bill_emails.emails_stamp(),
                                          "energia_auto": energy.energy_auto(), "energy_tariff": energy.tariff_notice()})
             if p == "/api/integracao/ferramentas":

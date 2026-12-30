@@ -4,7 +4,8 @@ import re
 from datetime import date
 
 from services import notice_table, purchase_notices
-from services.purchase_notices import MONEY, VALUE, annoying
+from services.purchase_notices import MONEY, VALUE
+from shared.text import fold_keep_spaces
 
 MASK = "••••"
 GAP = "…"  # na forma aprendida, o lugar de um nome ou de um número
@@ -21,15 +22,15 @@ SAME_DAYS = 2  # a fatura e o extrato às vezes trazem o dia seguinte
 
 def _is_known_bank(package, bank, text, rules):
     """O aplicativo é de um banco conhecido? O de mensagens só vale quando o texto diz um banco da casa; outro qualquer, quando traz o final do cartão."""
-    return bool(bank) or (not any(x in annoying(package) for x in rules.messaging) and bool(CARD_END.search(text)))
+    return bool(bank) or (not any(x in fold_keep_spaces(package) for x in rules.messaging) and bool(CARD_END.search(text)))
 
 
 def read(title, text, package="", bank="", rules=None):
     """{loja, valor, total, vezes, cartao} do aviso que parece dinheiro que saiu, ou None: propaganda, dinheiro que entrou, boleto, código, conta que vence."""
     rules = rules or purchase_notices.rules()
     whole = purchase_notices.texto_inteiro(title, text)
-    flat = annoying(whole)
-    amounts = [m for m in purchase_notices.values(whole, rules) if not rules.not_the_spending.search(annoying(whole[:m.start()]))]
+    flat = fold_keep_spaces(whole)
+    amounts = [m for m in purchase_notices.values(whole, rules) if not rules.not_the_spending.search(fold_keep_spaces(whole[:m.start()]))]
     if not amounts or rules.says("nao_e", flat) or not _is_known_bank(package, bank, flat, rules):
         return None
     marked = re.sub(r"\s+", " ", MONEY.sub(" § ", flat))
@@ -44,9 +45,9 @@ def _store(whole, rules):
     clean = re.sub(r"(?<!final )0000", " ", readable(without_numbers("", whole)))  # o número da conta não é loja; o final do cartão ajuda a achar
     for found in purchase_notices.lojas_do_aviso(clean, rules):
         words = found.rpartition(": ")[2].strip("|/ ").split(" ")
-        while words and annoying(words[0]) in LINKS | LOOSE:
+        while words and fold_keep_spaces(words[0]) in LINKS | LOOSE:
             words.pop(0)
-        while words and annoying(words[-1]) in LINKS | LOOSE:
+        while words and fold_keep_spaces(words[-1]) in LINKS | LOOSE:
             words.pop()
         if any(not rules.words.fullmatch(w) for w in _words(" ".join(words))):
             return purchase_notices.name_of_store(" ".join(words))
@@ -76,7 +77,7 @@ def readable(kept):
 
 
 def _words(text):
-    return re.findall(r"[a-z0-9]+", annoying(text))
+    return re.findall(r"[a-z0-9]+", fold_keep_spaces(text))
 
 
 def shape(kept, names=()):
@@ -87,7 +88,7 @@ def shape(kept, names=()):
     text = re.sub(rf"\b(?:em\s+)?\d{{1,2}}\s?(?:{rules.times_words})\b(?:\s+de\b)?", " ", kept, flags=re.I)
     pieces = SHAPE_PIECE.findall(text)
     has_capitals = any(p[0].isupper() for p in pieces[1:] if not MONEY.match(p))
-    flats, out = [annoying(p) for p in pieces], []
+    flats, out = [fold_keep_spaces(p) for p in pieces], []
     for piece, flat in zip(pieces, flats):
         if re.match(r"r\$?s?\s*[\d•]", flat):
             out.append("R$")

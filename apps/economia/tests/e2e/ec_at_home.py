@@ -78,8 +78,9 @@ async def main():
             # ---- pôr um item que a casa já tem: o aviso na hora
             app.api("PUT", "/api/config", {**app.api("GET", "/api/estado")["config"], "lista": ITEM_LIST[1:2], "historico": [], "repor": {"casa": True}})
             b, pg = await page(p, 390, 844, tap=True)
-            await pg.goto(app.url)
-            await pg.wait_for_timeout(1500)
+            async with pg.expect_response("**/api/em-casa", timeout=30000):  # o que já estava na lista, antes do item novo
+                await pg.goto(app.url)
+            await pg.wait_for_timeout(500)
             await pg.evaluate("() => { document.getElementById('novoItem').value = 'Fita crepe'; document.getElementById('addForm').requestSubmit(); }")
             await waits(pg, "() => /Fita crepe: tem 2, no Escritório\\./.test(document.getElementById('toast').textContent)")
             check(True, "ao pôr na lista, o aviso de que a casa já tem")

@@ -11,7 +11,7 @@
 // Each tool: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. callTool() returns {texto, events}.
 import { PERIODS, PAPERS, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence } from "../services/schedule.js";
 import { saidOfPhotos, spokenOf, parseLinks, linksToText, normalizeUrl } from "../helpers/links.js";
-import { fold, firstLine, appendText, appendLink, freeColor, checkOf, didFind, whereFound, putPhotos, photoExcerpt } from "../helpers/writing.js";
+import { firstLine, appendText, appendLink, freeColor, checkOf, didFind, whereFound, putPhotos, photoExcerpt } from "../helpers/writing.js";
 import { withWhatHas, sheetItems } from "../services/ingredients.js";
 import { withMealPlan, weekItems, MAX_TXT, sheetName, onDay, week } from "../services/week-menu.js";
 import { useBefore } from "../integrations/expiring.js";
@@ -23,7 +23,9 @@ import { excerpts } from "../integrations/shared-now.js";
 import { Manual } from "../shared/manual.js";
 import { unknownArgument } from "../shared/correria.js";
 import { homeYear } from "../services/year.js";
-import { memoriaIndicators, lastWrittenDay, dayOf, daysBetween, NO_BAD_WRITING } from "../services/chart-data.js";
+import { memoriaIndicators, lastWrittenDay, daysBetween, NO_BAD_WRITING } from "../services/chart-data.js";
+import { foldKeepSpaces } from "../shared/text.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const MAX_LIST = 200; // sheets in one answer
 const SUMMARY_PER_BLOCK = 15; // the last sheets of each block in the summary
@@ -441,18 +443,14 @@ const CATS_OFF = "Usar categorias está desligado no MemorIA (Mais › Configura
 // ------------------------------------------------------------------ helpers
 
 const pad = (n) => String(n).padStart(2, "0");
-const ymd = (ms) => {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
 const ymdhm = (ms) => {
   const d = new Date(ms);
-  return `${ymd(ms)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${toIsoDay(ms)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 const json = (v) => JSON.stringify(v);
 const byCreated = (a, b) => a.created - b.created || (a.id < b.id ? -1 : 1);
 const oneLine = (v, max) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max);
-const key = (s) => fold(oneLine(s, 200));
+const key = (s) => foldKeepSpaces(oneLine(s, 200));
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 const has = (a, k) => a[k] !== undefined && a[k] !== null;
 
@@ -514,7 +512,7 @@ function writable(block) {
   return block;
 }
 
-const archivedDay = (b) => (b.archived ? ymd(b.archived) : undefined);
+const archivedDay = (b) => (b.archived ? toIsoDay(b.archived) : undefined);
 
 /**
  * De quem é (de): "" or Todos = everyone's; else a person of the house (people: [{id, name}], from Home Assistant), by
@@ -756,7 +754,7 @@ function summary(store, a, now, person, ctx = {}) {
     else if (opens(store, b)) out.abre = opens(store, b);
     out.folhas = list.length;
     if (idle != null) out.parado_ha_dias = idleDays(b);
-    out.ultimas = last.map((p) => ({ n: list.indexOf(p) + 1, id: p.id, titulo: clip(titleOf(p), 120), editada: ymd(p.updated), ...(p.times && p.times.length ? { horarios: p.times.join(", ") } : {}) }));
+    out.ultimas = last.map((p) => ({ n: list.indexOf(p) + 1, id: p.id, titulo: clip(titleOf(p), 120), editada: toIsoDay(p.updated), ...(p.times && p.times.length ? { horarios: p.times.join(", ") } : {}) }));
     return out;
   });
   const categories = catsOn(store) ? { categorias: catsOf(store).map((c) => ({ id: c.id, nome: c.name, blocos: listed.filter((b) => b.category === c.id).length, ...(c.inactive ? { inativa: true } : {}) })) } : {};
@@ -1216,7 +1214,7 @@ function mealPlan(store, a, now, person, { vencendo: expiring = [] } = {}) {
 
 function changeMealPlan(store, a, now) {
   const b = mealPlanBlock(store, a);
-  const when = ymd(day(a.dia, now, "dia").getTime());
+  const when = toIsoDay(day(a.dia, now, "dia").getTime());
   let choice = null;
   if (a.tirar !== true) {
     const v = oneLine(a.folha, 200);
@@ -1307,7 +1305,7 @@ function now(store, a, now, person, ctx = {}) {
   });
   // O diário parado (nada escrito na casa há 14 dias ou mais), em vermelho no Hoje nos apps do CorrerIA
   const last = lastWrittenDay(store.data, ctx.hist ? ctx.hist() : null);
-  const stopped = last ? daysBetween(last, dayOf(now.getTime())) : 0;
+  const stopped = last ? daysBetween(last, toIsoDay(now.getTime())) : 0;
   if (stopped >= NO_BAD_WRITING) rows.unshift({ texto: "Diário parado", detalhe: `nada escrito há ${stopped} dias`, tom: "atrasado", tipo: "bloco" });
   return json({ linhas: rows, total: rows.length });
 }

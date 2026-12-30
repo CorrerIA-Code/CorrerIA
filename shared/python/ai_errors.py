@@ -1,9 +1,9 @@
 """Por que uma IA recusou um pedido: o limite, o crédito, o gasto da conta, o tamanho do pedido ou da resposta, ou ela fora do ar. Primeiro o que ela diz em código (o status do
 HTTP, o error.code, o error.type e o status), que não muda com a frase; as palavras da tabela ai-errors só valem sem ele. O que ninguém reconhece aparece com a frase da IA. O
 mesmo que o shared/node/ai-errors.js."""
-import json
-import os
 import re
+
+from shared.live_tables import bundled
 
 TABLE = "ai-errors"
 LIMIT, CREDIT, SPEND, SIZE, ANSWER, DOWN = "limite", "credito", "gasto", "tamanho", "resposta", "fora"
@@ -33,11 +33,6 @@ PHRASES = {
     ANSWER: "A resposta passou do tamanho que a IA aceita. Peça menos de uma vez.",
     DOWN: "A IA está fora do ar ou sobrecarregada agora. Tente de novo daqui a pouco."}
 NO_ANSWER = "A IA não respondeu. Tente de novo."
-
-
-def _bundled():
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", f"{TABLE}.json"), encoding="utf-8") as f:
-        return json.load(f)["data"]
 
 
 def _compile(words):
@@ -83,7 +78,7 @@ def check_table(data):
             raise ValueError(f"o exemplo «{x['erro'][:60]}» deu {found or 'nada'}")
 
 
-_now = {"words": _compile(_bundled()["palavras"])}
+_now = {"words": _compile(bundled(TABLE)["palavras"])}
 
 
 def use_table(data):

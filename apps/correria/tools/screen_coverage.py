@@ -10,49 +10,13 @@ em Python da família).
     python3 tools/screen_coverage.py --minimo 95       falha (código 1) se linhas, caminhos ou funções ficarem abaixo de 95%
     python3 tools/screen_coverage.py --resumo ARQ      também escreve a tabela em Markdown no ARQ (no GitHub: $GITHUB_STEP_SUMMARY)
 """
-import argparse
 import os
-import shutil
 import sys
-import tempfile
-import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGETS = [("app.js", r"/app\.js$", os.path.join(ROOT, "app", "www", "app.js"))]
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--linhas", action="store_true")
-    ap.add_argument("--funcoes", action="store_true")
-    ap.add_argument("--minimo", type=float, default=0)
-    ap.add_argument("--padrao", default="test_screen*.py")
-    ap.add_argument("--juntar", default="")
-    ap.add_argument("--resumo", default="")
-    a = ap.parse_args()
-
-    sys.path.insert(0, ROOT)
-    failed = False
-    folder = a.do_merge
-    if not folder:
-        folder = tempfile.mkdtemp(prefix="cobertura-tela-")
-        os.environ["COBERTURA_TELA"] = folder
-        from tests import screen_coverage
-        screen_coverage.enable(folder)
-        suite = unittest.defaultTestLoader.discover(os.path.join(ROOT, "tests"), pattern=a.default_value, top_level_dir=ROOT)
-        r = unittest.TextTestRunner(stream=sys.stderr, verbosity=1).run(suite)
-        failed = bool(r.failures or r.errors)
-        print(f"{r.testsRun} testes, {len(r.failures) + len(r.errors)} com falha")
-    from tests import screen_coverage
-    smaller = screen_coverage.print_page(screen_coverage.do_merge(folder, TARGETS), a.rows, a.functions, a.summary)
-    if not a.do_merge:
-        shutil.rmtree(folder, ignore_errors=True)
-    if failed:
-        sys.exit(1)
-    if smaller < a.minimum:
-        print(f"Cobertura da tela {smaller:.1f}% abaixo do mínimo de {a.minimum:g}%.")
-        sys.exit(1)
-
+sys.path.insert(0, ROOT)
+from tests import screen_coverage  # noqa: E402
 
 if __name__ == "__main__":
-    main()
+    screen_coverage.report(TARGETS, screen_coverage.run_unittest(ROOT))

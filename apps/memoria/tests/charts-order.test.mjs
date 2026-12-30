@@ -7,9 +7,10 @@ import os from "node:os";
 import path from "node:path";
 import { render, fire } from "./_lit.mjs"; // antes do lit: o _lit.mjs põe o HTMLElement de mentira
 import { html } from "../frontend/vendor/lit-all.min.js";
-import { CHART_CARDS, chartsSortOrder, moveChart, renderChartsOrder, renderMemoryCharts, dragCard, chartsStyles } from "../frontend/src/screens/charts.js";
+import { CHART_CARDS, chartsSortOrder, renderChartsOrder, renderMemoryCharts, dragCard, chartsStyles } from "../frontend/src/screens/charts.js";
 import { Store, normalize, listIdList } from "../rootfs/app/data/store.js";
 import { ICONS } from "../frontend/src/helpers/icons.js";
+import { moveCard } from "../frontend/src/shared/card-order.js";
 
 const ALL = CHART_CARDS.map((c) => c.id);
 const icon = (n) => html`<i data-ic=${n}></i>`;
@@ -70,10 +71,10 @@ describe("1.110.0 Gráficos: a ordem dos cartões", () => {
     assert.deepEqual(chartsSortOrder(["b", "a"], ["a", "b", "novo"]), ["b", "a", "novo"]);
   });
   it("moverGrafico: o solto vai para o lugar do outro", () => {
-    assert.deepEqual(moveChart(["a", "b", "c"], "c", "a"), ["c", "a", "b"]);
-    assert.deepEqual(moveChart(["a", "b", "c"], "a", "b"), ["b", "a", "c"]);
-    assert.deepEqual(moveChart(["a", "b"], "a", "a"), ["a", "b"]);
-    assert.deepEqual(moveChart(["a", "b"], "x", "a"), ["a", "b"]);
+    assert.deepEqual(moveCard(["a", "b", "c"], "c", "a"), ["c", "a", "b"]);
+    assert.deepEqual(moveCard(["a", "b", "c"], "a", "b"), ["b", "a", "c"]);
+    assert.deepEqual(moveCard(["a", "b"], "a", "a"), ["a", "b"]);
+    assert.deepEqual(moveCard(["a", "b"], "x", "a"), ["a", "b"]);
   });
 });
 

@@ -38,13 +38,8 @@ class TrackingError(Exception):
         self.code, self.wait, self.quota, self.courier, self.shipments = code, wait, quota, courier, list(shipments)
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *a, **k):  # a chave não vai atrás de um desvio
-        return None
-
-
 # As peças do internet.abridor (nada da rede de casa, a conexão nos IPs conferidos), com o desvio recusado no lugar do conferido
-_open = urllib.request.build_opener(internet._SoWeb, internet._Http, internet._Https, _NoRedirect).open
+_open = urllib.request.build_opener(internet._SoWeb, internet._Http, internet._Https, internet.NoRedirect).open
 
 
 def _read(response):

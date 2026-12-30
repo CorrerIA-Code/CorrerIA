@@ -1,11 +1,11 @@
 """Os preços oficiais do Claude, do Gemini e do ChatGPT: a tabela que o robô lê das páginas deles todo dia (shared/tables/ai-prices.json), na cópia que veio com
 o módulo ou na mais nova que o data/tables.py baixou. O provider_apis.py faz a conta com ela; o prices.py, com o models.dev, cobre o que falta."""
-import json
 import math
-import os
 import re
 import urllib.parse
 from datetime import date, timedelta
+
+from shared.live_tables import bundled
 
 COMPANIES = {"claude": "claude-", "gemini": "gemini-", "chatgpt": "gpt-"}
 HOSTS = {"platform.claude.com", "claude.com", "ai.google.dev", "aistudio.google.com", "developers.openai.com", "openai.com"}
@@ -80,12 +80,7 @@ def check_table(data):
         _check_rows(rows, _check_model)
 
 
-def _bundled():
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "ai-prices.json"), encoding="utf-8") as f:
-        return json.load(f)["data"]
-
-
-_table = _bundled()
+_table = bundled("ai-prices")
 
 
 def use_table(data):

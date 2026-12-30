@@ -1,14 +1,15 @@
 // O que a casa fez num ano, para a página do CorrerIA. Sai do contador de cada mês do histórico (data/history.js: 36 meses), sem os calendários
 // ocultos. O formato é o mesmo nos 8 apps: {app, ano, desde, ate, feito: {n, um, muitos}, pessoas: {nome: n}, meses: {"2026-07": n}, mais: [frase]}.
-import { ofCalendar, ymdFrom } from "../data/history.js";
+import { ofCalendar } from "../data/history.js";
 import { thousands } from "./kinds.js";
 import { oneMany } from "../reports/report-texts.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const NO_NAME = new Set(["Todos", "Sem nome"]);
 
 /** h: o Historico.ler(); fora: os calendários ocultos (Set). */
 export function homeYear({ h, fora: outside = null, ano: year, now = new Date() }) {
-  const today = ymdFrom(now);
+  const today = toIsoDay(now);
   const src = `${year}-01-01`;
   const ofYear = Object.keys((h && h.meses) || {}).filter((m) => m.slice(0, 4) === String(year)).sort();
   // antes do primeiro mês guardado não há nada; o desde dos dias só serve no mês em que o histórico começou

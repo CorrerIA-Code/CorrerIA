@@ -1,5 +1,5 @@
 /* Os campos das janelas: fechar pelo título, dizer o escolhido e recusar o vazio. */
-import { D, S, attOn, correriaOn, warOn, isCons } from "../core/state.js";
+import { D, S, attOn, correriaOn, warOn, isCons, localDay } from "../core/state.js";
 import { $, LS, RS, ic } from "../helpers/format.js";
 import { rowsBetween } from "../shared/fixed-lines.js";
 import { attrs, buildElement, html, live } from "../shared/lit.js";
@@ -138,10 +138,9 @@ export const warTxt = (it) => { const n = warDays(it); return n == null ? "" : w
 // o prazo que vale agora no que veio pela internet (a conta do return_period.py, com os dias da mesma tabela): o para devolver, contado do dia em que
 // chegou; depois, o para reclamar de defeito, contado da chegada ou do fim da garantia. null sem prazo
 export function dueDateOf(it) {
-  const day = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || "")); return m && new Date(+m[1], +m[2] - 1, +m[3]); };
-  const c = warOn() && it ? day(it.arrived) : null;
+  const c = warOn() && it ? localDay(it.arrived) : null;
   if (!c) return null;
-  const g = day(it.warranty), h = new Date(), today = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+  const g = localDay(it.warranty), h = new Date(), today = new Date(h.getFullYear(), h.getMonth(), h.getDate());
   for (const [kind, src, days] of [["devolver", c, S.prazos.desistir], ["defeito", g && g > c ? g : c, S.prazos.reclamar_duravel]]) {
     const until = new Date(src.getFullYear(), src.getMonth(), src.getDate() + days), n = Math.round((until - today) / 864e5);
     if (n >= 0) return { tipo: kind, n, ate: `${until.getFullYear()}-${String(until.getMonth() + 1).padStart(2, "0")}-${String(until.getDate()).padStart(2, "0")}` };

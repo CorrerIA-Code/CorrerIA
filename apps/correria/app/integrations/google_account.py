@@ -27,7 +27,7 @@ import urllib.request
 
 from integrations import notebook
 from services import service_errors
-from shared import ai_errors
+from shared import ai_errors, safe_files
 import contextlib
 
 DRIVE_FILE = "https://www.googleapis.com/auth/drive.file"
@@ -113,12 +113,7 @@ class Account:
 
     # ---- o arquivo (só no /data, 600)
     def read(self):
-        try:
-            with open(self.file, encoding="utf-8") as f:
-                d = json.load(f)
-            return d if isinstance(d, dict) else {}
-        except (OSError, ValueError):
-            return {}
+        return safe_files.read_dict(self.file)
 
     def write(self, d):
         notebook.write_owner_only(self.file, json.dumps(d, ensure_ascii=False))

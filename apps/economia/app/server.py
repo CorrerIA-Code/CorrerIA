@@ -280,7 +280,7 @@ class Panel(Request):
             of_e = tastes.without_disliked(data_files.read_json(settings.OFFERS), cfg_e, taste_list)
             self.submit(200, {
                 "config": cfg_e or None,
-                "dados": config.notice_data(),  # O arquivo dos dados que estragou
+                "dados": config.notice_data(read=False),  # O arquivo dos dados que estragou
                 "sem_banco": bool(documents.DATABASE.failed),  # Os dados não passaram para o banco e seguem nos arquivos de antes
                 "ofertas": of_e,
                 "amados": tastes.list_loved(cfg_e, of_e, taste_list),
@@ -297,9 +297,9 @@ class Panel(Request):
                 "similares": results.saved_similar(cfg_e),
                 "parecidos": data_files.read_json(loose.SIMILAR, {}) or {},  # Item -> lojas onde veio pela busca solta
                 "procurados": data_files.read_json(silent_stores.SEARCHED_ONES, {}) or {},  # Onde o Buscar item procurou cada item
-                "precos_dia": price_history.screen_prices(),
+                "precos_dia": price_history.screen_prices(cfg_e),
                 "baixas": price_history.home_write_offs(cfg_e or {}),
-                "correria": {"ligada": correria.correria_is_enabled(), "ultimo": correria.CORRERIA_USAGE["ultimo"]},
+                "correria": {"ligada": correria.correria_is_enabled(cfg_e), "ultimo": correria.CORRERIA_USAGE["ultimo"]},
                 "atalho": correria.shortcut(),
                 "reclame_aqui": bool(serpapi.serpapi_key()),  # A nota da loja da internet no Comparar preço
                 "sem_resposta": silent_stores.no_response(),  # As lojas que não respondem há duas buscas ou mais

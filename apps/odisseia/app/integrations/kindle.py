@@ -9,14 +9,14 @@ import json
 import re
 import secrets
 import time
-import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
 from data import tables
-from shared import amazon_app
+from shared import amazon_app, internet
+from shared.text import fold_symbols_words
 
 COUNTRIES = {"br": ("amazon.com.br", "ler.amazon.com.br", "pt_BR"), "us": ("amazon.com", "read.amazon.com", "en_US")}
 APP = "OdisseIA"  # o nome do aparelho na conta da Amazon
@@ -50,12 +50,7 @@ class KindleError(ValueError):
         self.kind = kind
 
 
-class _NoRedirects(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *_a, **_k):  # os cookies da conta não vão atrás de um desvio
-        return None
-
-
-_opener = urllib.request.build_opener(_NoRedirects)
+_opener = urllib.request.build_opener(internet.NoRedirect)
 
 
 def _open(method, url, hdr, body):
@@ -351,16 +346,10 @@ def read(s, is_of_interest=lambda _: True, now=None):
     return books, s
 
 
-# ---------------------------------------------------------------- casar com os títulos da casa
-def _norm(t):
-    t = unicodedata.normalize("NFKD", str(t or "").lower())
-    return " ".join(re.findall(r"[a-z0-9]+", "".join(c for c in t if not unicodedata.combining(c))))
-
-
 def _names(name):
     """O nome inteiro e o curto (sem o que vem entre parênteses, depois de: ou de um traço)."""
     short = re.split(r"\s*[:(\[]|\s+[-–—]\s+", str(name or ""), maxsplit=1)[0]
-    return _norm(name), _norm(short)
+    return fold_symbols_words(name), fold_symbols_words(short)
 
 
 def same(book, title):
@@ -368,7 +357,7 @@ def same(book, title):
     (a, ac), (b, bc) = _names(book.get("nome")), _names(title.get("nome"))
     if not a or not b:
         return False
-    about = lambda v: {_norm(n).split()[-1] for n in v or [] if _norm(n)}
+    about = lambda v: {fold_symbols_words(n).split()[-1] for n in v or [] if fold_symbols_words(n)}
     x, y = about(book.get("autores")), about(title.get("autores"))
     if x and y and not x & y:
         return False

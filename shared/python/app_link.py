@@ -24,6 +24,13 @@ def key_of(file):
     return key
 
 
+def read_link(path, route=None):
+    """O arquivo em que outro app diz como se fala com ele, ou None: sem ele, sem a chave ou sem endereço. route: o campo com o caminho que ele tem de oferecer."""
+    info = safe_files.read_dict(path)
+    ok = info.get("chave") and (info.get("url") or info.get("ip_url")) and (not route or str(info.get(route) or "").startswith("/api/"))
+    return info if ok else None
+
+
 def own_address(variable, port):
     """O endereço deste app na rede interna do Home Assistant: o do nome do contêiner e o do IP, de reserva. variavel: a do ambiente que o
     troca, fora do Home Assistant."""

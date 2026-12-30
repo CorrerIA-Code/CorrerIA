@@ -4,6 +4,7 @@
 // Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
+import { loadInto } from "../core/load.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
@@ -23,14 +24,8 @@ export function lastUse(u, now = new Date()) {
 export const CorreriaMixin = (Base) =>
   class extends Base {
     /** {on, ultimo: {cliente, em, nome}} from the server. */
-    async _loadCorreria() {
-      if (!this.hass || !this.hass.resolvia) return;
-      try {
-        this._correria = await this.hass.callWS({ type: "resolvia/correria/get" });
-      } catch {
-        this._correria = null;
-      }
-      this.requestUpdate();
+    _loadCorreria() {
+      return loadInto(this, "resolvia/correria/get", (r) => (this._correria = r), () => (this._correria = null));
     }
 
     async _setCorreria(on) {

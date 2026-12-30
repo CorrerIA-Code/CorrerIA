@@ -44,7 +44,7 @@ KEEP = (
     ("news_batch.py", "nome — detalhes", "a lista que vai para a IA"),
     ("memoria/correria.md", "«Mercado — 13/12/2026»", "o título de uma nota, como ela fica"),
 )
-SCREEN = re.compile(r"^(?:apps/[^/]+/(?:web|frontend/src)|shared/(?:web|lit)|site/app)/.+\.(?:js|mjs)$|^apps/[^/]+/rootfs/app/.+\.js$")
+SCREEN = re.compile(r"^(?:apps/[^/]+/(?:web|frontend/src)|shared/(?:web|lit|browser)|site/app)/.+\.(?:js|mjs)$|^apps/[^/]+/rootfs/app/.+\.js$")
 SERVER = re.compile(r"^(?:apps/[^/]+/app|shared/python)/.+\.py$")
 PROSE = re.compile(r"^docs/topics/.+\.md$|^README\.md$|^apps/[^/]+/(?:README|CHANGELOG)\.md$")
 SKIP = re.compile(r"/www/|/tests?/|/vendor/|/ai/|/preview/|\.test\.|/node_modules/")

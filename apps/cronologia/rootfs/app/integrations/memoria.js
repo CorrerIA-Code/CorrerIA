@@ -4,8 +4,8 @@
 // Assistant (painel); aqui só lemos esse arquivo e chamamos GET /api/integracao/agora?usuario=&pessoa=&hora=&dia=
 // (o MemorIA acha a pessoa pelo usuário do Home Assistant; hora e dia são o relógio do celular de quem olha, 1.62.0,
 // para mostrar o mesmo que o Agora do MemorIA mesmo em outro fuso).
-import fs from "node:fs";
 import path from "node:path";
+import { readLink } from "../shared/app-link.js";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
 const str = (v, max) => (typeof v === "string" ? v : "").slice(0, max);
@@ -91,12 +91,7 @@ export class MemoriaLink {
 
   /** The connection file, or null when the MemorIA is not installed (or is older than 1.13.0). */
   info() {
-    try {
-      const j = JSON.parse(fs.readFileSync(this.file, "utf8"));
-      return j && j.url && j.chave ? j : null;
-    } catch {
-      return null;
-    }
+    return readLink(this.file);
   }
 
   async request(info, route) {

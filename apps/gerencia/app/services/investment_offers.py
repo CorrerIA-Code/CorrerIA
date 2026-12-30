@@ -37,12 +37,7 @@ _opportunity_file_lock = threading.Lock()
 
 
 def oport_read():
-    try:
-        with open(OPPORT_FILE, encoding="utf-8") as f:
-            c = json.load(f)
-        return c if isinstance(c, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    return safe_files.read_dict(OPPORT_FILE)
 
 
 def oport_write(c):

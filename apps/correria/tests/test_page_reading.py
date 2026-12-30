@@ -327,7 +327,7 @@ class TheOtherReader(Base):
         self.assertEqual(S.app_state()["leitor"]["crawl4ai"]["restam"], 912.4)
 
     def test_the_key_does_not_follow_a_redirect(self):
-        self.assertIsNone(A._NoRedirect().redirect_request(None, None, 302, "", {}, self.site))
+        self.assertIsNone(A.internet.NoRedirect().redirect_request(None, None, 302, "", {}, self.site))
         self.crawl.reply = (302, {})
         with self.assertRaises(R.Refused):
             A.read({"crawl4ai_place": "cloud", "crawl4ai_key": KEY}, SHOP)

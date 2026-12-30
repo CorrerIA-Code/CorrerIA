@@ -16,6 +16,7 @@ import { MAX_TEXT, folded, freeColor, setCheck } from "../helpers/writing.js";
 import { wifiError, cleanWifi, wifiOf } from "../services/wifi.js";
 import { cleanSpoken, spokenOf, photosOf } from "../helpers/links.js";
 import { StoreBase } from "../shared/store-base.js";
+import { fold } from "../shared/text.js";
 export { stamp } from "../shared/store-base.js";
 
 // The palette of the family: the same 12 colors, in this order, in every app (the CronologIA's)
@@ -88,14 +89,6 @@ function cleanMarks(raw, pageIds, now = Date.now()) {
   return out;
 }
 
-const catKey = (name) =>
-  name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-
 /** The categories of the blocks (Mais › Categorias): [{id, name, color, order, created, updated}], names unique. */
 function normCategories(list, now) {
   const out = [];
@@ -105,10 +98,10 @@ function normCategories(list, now) {
     if (out.length >= MAX_CATEGORIES) break;
     if (!c || typeof c !== "object") continue;
     const name = typeof c.name === "string" ? c.name.replace(/\s+/g, " ").trim().slice(0, 40) : "";
-    if (!name || names.has(catKey(name))) continue;
+    if (!name || names.has(fold(name))) continue;
     const id = typeof c.id === "string" && ID_RE.test(c.id) && !ids.has(c.id) ? c.id : newId();
     ids.add(id);
-    names.add(catKey(name));
+    names.add(fold(name));
     out.push({
       id,
       name,
@@ -449,7 +442,7 @@ export class Store extends StoreBase {
     if ("name" in input || !existing) {
       const name = str(input.name == null ? "" : input.name, 200, "nome").replace(/\s+/g, " ").trim().slice(0, 40);
       if (!name) fail("Dê um nome à categoria.");
-      if (this.data.categories.some((x) => x.id !== c.id && catKey(x.name) === catKey(name))) fail(`Já existe a categoria ${name}.`);
+      if (this.data.categories.some((x) => x.id !== c.id && fold(x.name) === fold(name))) fail(`Já existe a categoria ${name}.`);
       c.name = name;
     }
     if ("color" in input) c.color = paletteColor(input.color, c.color);

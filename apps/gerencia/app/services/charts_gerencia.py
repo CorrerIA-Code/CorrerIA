@@ -28,7 +28,6 @@ FIELDS = ("renda", "descontos", "aportes", "gastos", "fixos", "parcelas", "assin
 # `indicador`); sem escolha, o nome dela; se o nome não diz, a descrição do gasto.
 INDICATORS = ("mercado", "farmacia", "combustivel")
 MONTH_NUMBERS = INDICATORS + ("gasto_total", "receita_total")  # Os números de cada mês do mensal, pela data
-IND_NAME_LIST = {"mercado": "Mercado", "farmacia": "Farmácia", "combustivel": "Combustível"}
 IND_DEFAULTS = {
     "mercado": re.compile(r"\b(?:supermercados?|mercados?|hortifruti|sacolao|atacadao|atacadista|padaria|acougue|quitanda)\b"),
     "farmacia": re.compile(r"\b(?:farmacias?|drogarias?|remedios?)\b"),
@@ -807,10 +806,6 @@ def ring(pct, color, radius=26, esp=7):
 
 
 # ---------------------------------------------------------------- os gráficos do relatório (a mesma ordem da tela)
-
-def _latest(months, n=MONTHS):
-    return months[-n:]
-
 
 def blocks(d, g, today, usage=None, **size):
     """Os gráficos do Relatório › Gráficos, na ordem da tela: [{id, titulo, ic, sinal, texto, desenho, legenda, nota,

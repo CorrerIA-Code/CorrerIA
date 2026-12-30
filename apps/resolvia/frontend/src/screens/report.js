@@ -16,14 +16,6 @@ const REP_FILTERS_KEY = "resolvia-relatorio-filtros-fechado"; // O Filtros do Re
 const repNotice = (t) => `<style>p{margin:16px 0;color:var(--rv-text-2,#888)}</style><p>${t}</p>`;
 
 export const ReportScreen = (Base) => class extends Base {
-  /**
-   * Mais › Relatório: uma tela do app (/relatorio), com a barra lateral e o ‹ Mais; o relatório é a parte que o servidor faz (relatorio?parte=1), no
-   * <rel-corpo> (report-screen.js), e o Baixar PDF continua o do servidor.
-   */
-  _openReport() {
-    if (this._view().name !== "relatorio") this._go("/relatorio");
-  }
-
   /** As consultas do relatório: a parte da tela (com o tema) e o PDF (a lista escolhida, a cor do app e o Mostrar itens). */
   _repQuery(part) {
     const q = new URLSearchParams();

@@ -1,12 +1,13 @@
 // O que a casa escreveu num ano, para a página do CorrerIA. Só os nomes dos blocos e os números: nada do texto das folhas, e nada dos blocos Só eu
 // vejo (o CorrerIA recebe os dados já sem eles, pelo fromOutside). O formato é o mesmo nos 8 apps: {app, ano, desde, ate, feito: {n, um, muitos},
 // pessoas: {nome: n}, meses: {"2026-07": n}, mais: [frase]}.
-import { itemKey, dayOf, histOk, itemsOf } from "./chart-data.js";
+import { itemKey, histOk, itemsOf } from "./chart-data.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export function homeYear(data, hist, { ano: year, now = Date.now() }) {
-  const today = dayOf(now);
+  const today = toIsoDay(now);
   const src = `${year}-01-01`;
   const names = new Map(((data && data.blocks) || []).map((b) => [b.id, b.name]));
   const months = {};
@@ -14,7 +15,7 @@ export function homeYear(data, hist, { ano: year, now = Date.now() }) {
   let n = 0;
   let start = today;
   for (const p of (data && data.pages) || []) {
-    const day = dayOf(Number(p.created) || Number(p.updated) || now);
+    const day = toIsoDay(Number(p.created) || Number(p.updated) || now);
     if (day < start) start = day;
     if (day.slice(0, 4) !== String(year)) continue;
     n++;

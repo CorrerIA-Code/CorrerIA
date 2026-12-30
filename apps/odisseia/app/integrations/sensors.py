@@ -15,6 +15,7 @@ from integrations import home_assistant
 from services import prices
 import settings
 from shared import safe_files
+from shared.text import fold_symbols
 
 # ---------------------------------------------------------------- Sensores no Home Assistant: com Integrações › Sensores ligado, publicados pela API
 # REST a cada mudança (e a cada 15 minutos, para voltarem depois de o Home Assistant reiniciar); desligado, saem uma vez.
@@ -94,7 +95,7 @@ def promotions(d):
     est = prices.prices_state(d)
     item_list = [{"nome": v["nome"], "loja": a.get("loja") or "", "preco": a["valor"], "moeda": a.get("moeda") or "BRL", "desconto": a.get("corte") or 0}
              for v in est["jogos"].values() if v["promo"] for a in [v["atual"]]]
-    return sorted(item_list, key=lambda x: (-x["desconto"], R.strip_accent(x["nome"])))
+    return sorted(item_list, key=lambda x: (-x["desconto"], fold_symbols(x["nome"])))
 
 
 def outside_sensors(d):

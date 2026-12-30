@@ -1,7 +1,8 @@
 """O que a lista pede e a casa já tem, pelos itens do InventarIA; e o que a escola não pode pedir. finds(pedido, itens, consumiveis, hoje):
 {"txt", "quais"} ou None; escola(produto): material de uso coletivo, que a Lei 12.886/2013 deixa por conta da escola."""
 import re
-import unicodedata
+
+from shared.text import fold_words
 
 BLANKS = {"x", "n", "de", "da", "do", "das", "dos", "com", "para", "pra", "e", "em", "a", "o", "as", "os", "um", "uma", "no", "na"}
 MEASUREMENT = re.compile(r"\b\d+(?: \d+)?(?: ?(?:kg|g|mg|ml|l|lts?|litros?|cm|mm|m|metros?|un|unidades?|folhas?|pacotes?|caixas?|pares|par|w|v|x))?\b")
@@ -16,11 +17,6 @@ SCHOOL = re.compile(
 SCHOOL_LIST = re.compile(r"\bmateria(?:l|is) escolar|\blista (?:escolar|da escola|de materia(?:l|is))")
 
 
-def simple(s):
-    s = unicodedata.normalize("NFD", str(s or "").lower())
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", "".join(c for c in s if unicodedata.category(c) != "Mn")).split())
-
-
 def _one(p):
     """A palavra no singular, o bastante para comparar: «pincéis» e «pincel», «botões» e «botão», «tesouras» e «tesoura»."""
     for end, swap in (("oes", "ao"), ("aes", "ao"), ("eis", "el"), ("ais", "al"), ("ns", "m"), ("res", "r"), ("zes", "z")):
@@ -31,7 +27,7 @@ def _one(p):
 
 def words(name):
     """As palavras que dizem o que é, sem a medida nem a quantidade: «Fita crepe 18 mm × 50 m» é [fita, crepe]."""
-    return [_one(p) for p in MEASUREMENT.sub(" ", simple(name)).split() if p not in BLANKS]
+    return [_one(p) for p in MEASUREMENT.sub(" ", fold_words(name)).split() if p not in BLANKS]
 
 
 def matches(request, name):
@@ -45,7 +41,7 @@ def matches(request, name):
 
 def no(room):
     """«no Escritório», «na Sala», «em Bens»."""
-    p = (simple(room).split() or [""])[0]
+    p = (fold_words(room).split() or [""])[0]
     return ("em " if p == "bens" else "na " if p.endswith("a") or p in FEMININE else "no ") + room
 
 
@@ -68,13 +64,13 @@ def finds(request, items, consumables=(), from_here=""):
             return None
         where = _places([x.get("onde") for x in did_find])
         txt = (f"Tem {sum(x['q'] for x in did_find)}" if all(x.get("q") for x in did_find) else "Tem em casa") + (f", {where}" if where else "")
-    names = list(dict.fromkeys(x["nome"] for x in did_find if simple(x["nome"]) != simple(request)))
+    names = list(dict.fromkeys(x["nome"] for x in did_find if fold_words(x["nome"]) != fold_words(request)))
     return {"txt": txt, "quais": names[0] if len(names) == 1 else f"{names[0]} e {names[1]}" if len(names) == 2 else f"{names[0]}, {names[1]} e mais {len(names) - 2}" if names else ""}
 
 
 def school(product):
-    return bool(SCHOOL.search(simple(product)))
+    return bool(SCHOOL.search(fold_words(product)))
 
 
 def school_list(text):
-    return bool(SCHOOL_LIST.search(simple(text)))
+    return bool(SCHOOL_LIST.search(fold_words(text)))

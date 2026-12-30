@@ -11,7 +11,6 @@ import time
 
 from helpers import messengers
 from integrations import apps
-from integrations import house_assist
 from services import scam_signs
 from ai import ai_correria as ia
 from services import rounds
@@ -21,6 +20,7 @@ import context
 from integrations import home_assistant, whatsapp_account
 from services import config, home_alerts, messages, round_steps, scam_check
 import settings
+from shared.text import fold_keep_spaces
 
 
 def submit(wa, to, person, text, app=None, buttons=None):
@@ -168,7 +168,7 @@ def _round_by_name(devs_list, rest):
     """(a ronda, o que sobrou do texto) pelo nome sem «Ronda» e sem o artigo («da noite», «noite», «de compras»); (None, resto) sem achar."""
     target = _strip_article(rest)
     for d in sorted(devs_list, key=lambda x: -len(x["nome"])):
-        key = _strip_article(house_assist.fold(d["nome"]).replace("ronda", "", 1))
+        key = _strip_article(fold_keep_spaces(d["nome"]).replace("ronda", "", 1))
         if key and (target == key or target.startswith(key + " ")):
             return d, target[len(key):].strip()
     return None, rest
@@ -185,7 +185,7 @@ def whatsapp_round(src, person, text):
         round_steps.leave_round(k)
         WA_ROUNDS.pop(k, None)
         return None
-    t = re.sub(r"\s+", " ", house_assist.fold(text)).strip().rstrip(".!?").strip()
+    t = re.sub(r"\s+", " ", fold_keep_spaces(text)).strip().rstrip(".!?").strip()
     r = round_steps.ACTIVE_ROUNDS.get(k)
     if r and time.time() - r.get("em", 0) > WA_ROUND_HOURS * 3600:
         round_steps.leave_round(k)
@@ -242,7 +242,7 @@ def whatsapp_round(src, person, text):
         if target.isdigit() and 1 <= int(target) <= len(d["onde"]):
             where = d["onde"][int(target) - 1]
         elif target:
-            where = (next((c for c in d["onde"] if house_assist.fold(c) == target), None) or next((c for c in d["onde"] if house_assist.fold(c).startswith(target)), None)
+            where = (next((c for c in d["onde"] if fold_keep_spaces(c) == target), None) or next((c for c in d["onde"] if fold_keep_spaces(c).startswith(target)), None)
                     or (target.title()[:60] if d["livre"] else ""))
         if not where:
             if of_room and target:  # não é um cômodo: a mensagem é outra coisa

@@ -142,7 +142,7 @@ export function searchPanel(ix, q, now = new Date(), byGroup = SEARCH_BY_GROUP) 
   for (const t of (ix && ix.memo) || []) {
     if (!t || !hasAll(`${t.titulo || ""} ${t.bloco || ""} ${t.texto || ""}`, f)) continue;
     const name = String(t.titulo || t.bloco || "Folha");
-    const row = String(t.texto || "").split("\n").map(noBrands).find((l) => l && hasAll(l, f) && foldText(l) !== foldText(name)) || "";
+    const row = String(t.texto || "").split("\n").map(noMarks).find((l) => l && hasAll(l, f) && foldText(l) !== foldText(name)) || "";
     out.push({ kind: "anotacao", ref: { summary: name, key: `memo|${t.bloco_id}|${t.inicio}|${t.amanha ? 1 : 0}`, bloco: t.bloco || "", linha: row, cor: t.cor, trecho: t }, when: ymd(t.amanha ? addDays(today, 1) : today), time: String(t.inicio || ""), agora: !!t.agora });
   }
   for (const d of (ix && ix.demeritos) || []) {
@@ -158,7 +158,7 @@ export function searchPanel(ix, q, now = new Date(), byGroup = SEARCH_BY_GROUP) 
 }
 
 /** A line of a sheet of the MemorIA as it is read: without the box of the checklist and the marks of the format. */
-const noBrands = (l) =>
+const noMarks = (l) =>
   String(l || "")
     .replace(/^\s*(☐|☑|\[ \]|\[[xX]\])\s*/, "")
     .replace(/\*\*|\+\+/g, "")

@@ -14,7 +14,7 @@ import { D, aiOn, assetsOn, consOn, isSearch, itemsOn, newsOn, researchName, res
 import { ALL_TABS, moreTab } from "../core/theme.js";
 import { $, COARSE, MULTI_PICK, ic } from "../helpers/format.js";
 import { draw, asText, html, chunks, travar, excerpts, valorVivo } from "../shared/lit.js";
-import { VoiceRecorder, VOICE_RATE_PT, microphoneError } from "../shared/voice-recorder.js";
+import { Recorder, VOICE_RATE, micError } from "../shared/voice-recorder.js";
 import { shortagesOf, filtersOf, searchItems, searchKind, kinds } from "./search.js";
 import { setCFGALL } from "./settings-data.js";
 
@@ -286,15 +286,15 @@ export function openChat() {
       const r = rec; rec = null;
       const pcm = r.stop();
       pri();
-      if (pcm.length < VOICE_RATE_PT * 0.4) { toast("Não ouvi nada. Toque no microfone e fale."); return; }
+      if (pcm.length < VOICE_RATE * 0.4) { toast("Não ouvi nada. Toque no microfone e fale."); return; }
       const mic = $("[data-mic]", dlg); if (mic) travar(mic);
       try { const res = await API.raw("POST", "api/voice", pcm); send(res.text || ""); }
       catch (e) { fail(e); }
       finally { const m = $("[data-mic]", dlg); if (m) m.disabled = false; }
       return;
     }
-    const r = new (window.INV_RECORDER || VoiceRecorder)(() => {});
-    try { await r.start(); } catch (err) { r.cancel(); toast(microphoneError(err), { error: true }); return; }
+    const r = new (window.INV_RECORDER || Recorder)(() => {});
+    try { await r.start(); } catch (err) { r.cancel(); toast(micError(err), { error: true }); return; }
     rec = r;
     Object.assign(U, { menu: false, quick: false, ed: null });
     redraw();

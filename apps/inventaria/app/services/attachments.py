@@ -212,7 +212,6 @@ def attachment_delete(iid: str, file: str) -> dict:
 
 
 # -- Ler com a IA: sugestões (a data da compra, o valor, a loja e o fim da garantia) que a pessoa confere campo a campo
-ATTACHMENT_SUG = ("comprado_em", "valor", "loja", "garantia_ate")
 LONG_NUM = re.compile(r"\d(?:[\s.\-/]?\d){6,}")  # 7 dígitos ou mais (série, IMEI, telefone, CPF, CNPJ, conta, boleto): saem
 FORBIDDEN_WORD = re.compile(r"\b(?:imei|s[eé]rie|serial|sn|cpf|cnpj|tel(?:efone)?|fone|celular|cart[aã]o|conta|ag[eê]ncia|boleto)\b", re.I)
 MOCK_ATTACHMENT = {"comprado_em": "2026-03-14", "valor": "1.899,90", "loja": "Loja Exemplo CNPJ 12.345.678/0001-90",

@@ -39,7 +39,6 @@ SUPERVISORD = "/usr/bin/supervisord"
 CONF = "/etc/correria/chrome/supervisord.conf"
 CHROME_CONF = "/etc/neko/supervisord/google-chrome.conf"
 PAGE = "https://www.youtube.com/"
-MAX_HEAD = 64 * 1024
 IP_RE = re.compile(r"^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$")
 # os cabeçalhos de uma conexão só (o pedido vai ao neko com Connection: close, menos o WebSocket)
 SKIPPED_HEADERS = ("connection", "keep-alive", "proxy-connection", "transfer-encoding", "te", "trailer", "upgrade")

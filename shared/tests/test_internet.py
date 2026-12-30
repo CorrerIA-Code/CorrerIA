@@ -133,6 +133,14 @@ class TestOpen(unittest.TestCase):
                     internet.open_(base + c, timeout=5)
         self.assertEqual([x[0] for x in self.p.requests], ["/outra", "/oi", "/casa", "/arquivo", "/ftp"], "o /oi da casa não foi pedido")
 
+    def test_a_request_with_a_key_does_not_follow_the_redirect(self):
+        self.p.route_list["/outra"] = ("ir", self.inside + "/oi")
+        request = urllib.request.Request(self.inside + "/outra", headers={"Authorization": "Bearer chave-inventada"})
+        with self.assertRaises(urllib.error.HTTPError) as refused:
+            urllib.request.build_opener(internet.NoRedirect).open(request, timeout=5)
+        self.assertEqual((refused.exception.code, [x[0] for x in self.p.requests]), (302, ["/outra"]), "quem pede recebe o 302, e o outro endereço não recebe nada")
+        refused.exception.close()
+
     def test_endereco_torto_e_https_da_casa(self):
         with _names({"parece-banco.exemplo": ["192.168.0.1"], "site.exemplo": ["8.8.8.8"]}):
             for url in ("http://site.exemplo:99999/oi", "http://:80/oi", "https://parece-banco.exemplo/oi"):

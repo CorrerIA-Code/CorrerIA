@@ -15,11 +15,11 @@ import os
 import re
 import threading
 import time
-import unicodedata
 import urllib.error
 import urllib.request
 
 from shared import ai_errors
+from shared.text import fold_keep_spaces
 
 ARCHIVE_FILE = "correria.json"
 APP_RE = re.compile(r"^[a-z0-9]{1,20}$")
@@ -90,10 +90,6 @@ COMMON_ONES = frozenset("para pela pelo pelas pelos casa como cada mais menos on
                    "estes estas tudo todo toda todos todas outro outra outros outras entre sobre seus suas dele dela deles delas fica ficam "
                    "chegam chega pode podem cada".split())
 VALID_NAME = 3  # o nome do app na frase («põe no inventário») vale mais que uma palavra do assunto
-
-
-def _strip_accent(t):
-    return "".join(c for c in unicodedata.normalize("NFD", str(t or "")) if unicodedata.category(c) != "Mn").lower()
 
 
 # Os apps da família, na ordem da tela (a do nome): a tela mostra todos, e diz qual está com a integração desligada
@@ -336,15 +332,15 @@ class Apps:
     def point_list(app, text):
         """Quantas palavras do assunto do app há no texto. As palavras que qualquer frase tem («para», «casa») não contam, e o nome do app na frase
         vale VALID_NAME (também com a última letra trocada: «inventaria», «inventário»)."""
-        t = _strip_accent(text)
+        t = fold_keep_spaces(text)
         words = set(re.findall(r"[a-z]+", t))
         whole_list, beginnings = _vocab(app["app"])
-        whole_list = whole_list | (set(re.findall(r"[a-z]{4,}", _strip_accent(app.get("assunto")))) - COMMON_ONES)
-        names = {app["app"], _strip_accent(app.get("nome") or "")} - {""} - COMMON_ONES  # A «casa» de «em casa» não é o app Casa
+        whole_list = whole_list | (set(re.findall(r"[a-z]{4,}", fold_keep_spaces(app.get("assunto")))) - COMMON_ONES)
+        names = {app["app"], fold_keep_spaces(app.get("nome") or "")} - {""} - COMMON_ONES  # A «casa» de «em casa» não é o app Casa
         named = any(p in names or (len(p) >= 7 and any(len(n) == len(p) and p[:-1] == n[:-1] for n in names)) for p in words)
         account = sum(1 for p in words if p in whole_list or (beginnings and p.startswith(beginnings)))
         sentences = len(SENTENCES[app["app"]].findall(t)) if app["app"] in SENTENCES else 0
-        named = named or bool(app.get("mcp")) and bool(re.search(rf"\b{re.escape(_strip_accent(app['nome']))}\b", t))  # «Home Assistant», duas palavras
+        named = named or bool(app.get("mcp")) and bool(re.search(rf"\b{re.escape(fold_keep_spaces(app['nome']))}\b", t))  # «Home Assistant», duas palavras
         return account + VALID_SENTENCE * sentences + (VALID_NAME if named else 0)
 
     def _ask_for(self, app, route, body=None, timeout=60, tool=False):

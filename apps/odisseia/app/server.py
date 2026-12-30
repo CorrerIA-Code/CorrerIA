@@ -113,12 +113,12 @@ class Handler(Request):
                 return self.submit(200, together.together_screen(store.read(), self.user_id()))
             if c == "/api/busca":
                 return self.submit(200, search.search_screen((q.get("q") or [""])[0], (q.get("tipo") or [""])[0]))
-            if c in ("/api/graficos", "/api/relatorio.pdf") and store.did_not_open_list():
+            if c in ("/api/graficos", "/api/relatorio.pdf") and store.did_not_open_list(house := store.read()):
                 return self.submit(503, {"erro": store.DID_NOT_OPEN})
             if c == "/api/graficos":  # Os Gráficos e o Relatório (a mesma conta do PDF)
-                return self.submit(200, stats.charts(q))
+                return self.submit(200, stats.charts(q, house))
             if c == "/api/relatorio.pdf":  # O Baixar PDF do Relatório
-                r, aj = stats.charts(q), store.read()["ajustes"]
+                r, aj = stats.charts(q, house), store.read()["ajustes"]
                 return self.submit(200, report.generate_pdf(r, (q.get("cor") or [""])[0], (q.get("tinta") or [""])[0], aj["relatorio_ordem"], aj["relatorio_ocultos"]), "application/pdf",
                                    {"Content-Disposition": f'attachment; filename="{report.file_name(r)}"', "Cache-Control": "no-store"})
             if c == "/api/lista":

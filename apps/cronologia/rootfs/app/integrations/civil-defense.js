@@ -2,6 +2,7 @@
 // é lida aos pedaços, um alerta por vez, e só fica o que vale para a casa. O grau, o nome, o texto e o link saem do próprio alerta, no formato CAP 1.2.
 import bundled from "../tables/disaster-names.json" with { type: "json" };
 import { UnknownFormat, stripHtml } from "./inmet.js";
+import { foldKeepSpaces } from "../shared/text.js";
 
 export const ADDRESS = "civil_defense_alerts"; // na service-addresses.json
 export const DOMAIN = "mdr.gov.br";
@@ -12,17 +13,11 @@ const END = "</entry>";
 const SEVERITY = { Minor: 1, Moderate: 1, Severe: 2, Extreme: 3 };
 const FIELDS = ["identifier", "event", "severity", "expires"];
 
-const plain = (text) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-
 /** Confere a tabela dos nomes ({nomes: [[trecho, nome]]}); lança no primeiro erro. */
 export function checkNames(data) {
   const rows = data && data.nomes;
   if (!Array.isArray(rows) || !rows.length || rows.length > 200) throw new Error("os nomes dos desastres");
-  for (const row of rows) if (!Array.isArray(row) || row.length !== 2 || !row.every((x) => typeof x === "string" && x.length > 2 && x.length <= 60) || row[0] !== plain(row[0])) throw new Error(`os nomes dos desastres: ${row}`);
+  for (const row of rows) if (!Array.isArray(row) || row.length !== 2 || !row.every((x) => typeof x === "string" && x.length > 2 && x.length <= 60) || row[0] !== foldKeepSpaces(row[0])) throw new Error(`os nomes dos desastres: ${row}`);
 }
 let names = [];
 export function useNames(data) {
@@ -32,7 +27,7 @@ useNames(bundled.data);
 
 /** A Defesa Civil usa o nome técnico do desastre («CORRIDAS DE MASSA - SOLO/LAMA»); aqui, o de todo dia. Sem ele na tabela, o que veio. */
 export function eventName(raw) {
-  const text = plain(raw);
+  const text = foldKeepSpaces(raw);
   const known = names.find(([piece]) => text.includes(piece));
   if (known) return known[1];
   const last = raw.split(" - ").at(-1).trim().toLowerCase();

@@ -6,7 +6,8 @@ import os
 import re
 import socket
 import time
-import unicodedata
+
+from shared.text import fold_words
 
 PERSON_RE = re.compile(r"^person\.[a-z0-9_]+$")
 PHONE_RE = re.compile(r"^mobile_app_[a-z0-9_]+$")
@@ -15,9 +16,7 @@ CACHE_S = 60
 
 def slug(s):
     """Como o Home Assistant nomeia as coisas: "Relógio Davi" -> "relogio_davi"."""
-    s = unicodedata.normalize("NFD", str(s or ""))
-    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
-    return re.sub(r"[^a-z0-9]+", "_", s).strip("_")
+    return fold_words(s).replace(" ", "_")
 
 
 def devices(entities, device_list):

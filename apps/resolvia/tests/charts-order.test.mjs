@@ -5,7 +5,7 @@ import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import { html } from "../frontend/vendor/lit-all.min.js";
 import { render, fakeHass, hostOf, click, fire } from "./_lit.mjs";
-import { ChartsMixin, CHART_CARDS, chartOrder, chartMove, chartStyles } from "../frontend/src/screens/charts.js";
+import { ChartsMixin, CHART_CARDS, chartOrder, chartStyles } from "../frontend/src/screens/charts.js";
 import { RoomsMixin } from "../frontend/src/screens/rooms.js";
 import { ExternalMixin } from "../frontend/src/components/external.js";
 import { SuggestMixin } from "../frontend/src/screens/suggest.js";
@@ -13,6 +13,7 @@ import { colorById } from "../frontend/src/helpers/util.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { local, tmpDir } from "./_helpers.mjs";
 import fs from "./_source.mjs";
+import { moveCard } from "../frontend/src/shared/card-order.js";
 
 const NOW = local(2026, 11, 4, 15, 0);
 const ALL = CHART_CARDS.map((c) => c.id);
@@ -69,11 +70,11 @@ describe("2.165.0 Gráficos: a ordem dos cartões", () => {
   it("um cartão novo (que a ordem guardada não conhece) aparece no fim, à vista", () => {
     assert.deepEqual(chartOrder(["b", "a"], ["a", "b", "novo"]), ["b", "a", "novo"]);
   });
-  it("chartMove: o solto vai para o lugar do outro, na ordem inteira", () => {
-    assert.deepEqual(chartMove(["a", "b", "c", "d"], "d", "a"), ["d", "a", "b", "c"]);
-    assert.deepEqual(chartMove(["a", "b", "c", "d"], "a", "c"), ["b", "c", "a", "d"]);
-    assert.deepEqual(chartMove(["a", "b"], "a", "a"), ["a", "b"], "no mesmo lugar: nada muda");
-    assert.deepEqual(chartMove(["a", "b"], "x", "a"), ["a", "b"], "um que não está: nada muda");
+  it("moveCard: o solto vai para o lugar do outro, na ordem inteira", () => {
+    assert.deepEqual(moveCard(["a", "b", "c", "d"], "d", "a"), ["d", "a", "b", "c"]);
+    assert.deepEqual(moveCard(["a", "b", "c", "d"], "a", "c"), ["b", "c", "a", "d"]);
+    assert.deepEqual(moveCard(["a", "b"], "a", "a"), ["a", "b"], "no mesmo lugar: nada muda");
+    assert.deepEqual(moveCard(["a", "b"], "x", "a"), ["a", "b"], "um que não está: nada muda");
   });
 });
 

@@ -3,8 +3,7 @@ import "./_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, click, fire, labels, controls, fakeHass, hostOf } from "./_lit.mjs";
-import { RoomsMixin, taskKey } from "../frontend/src/screens/rooms.js";
-import { taskKey as serverKey } from "../rootfs/app/data/store.js";
+import { RoomsMixin } from "../frontend/src/screens/rooms.js";
 
 const Panel = hostOf(RoomsMixin);
 const ROOMS = () => ({
@@ -29,13 +28,6 @@ const panel = (r = ROOMS(), answers = {}) => {
   p.hass.resolvia = {};
   return p;
 };
-
-describe("rooms: the key of a task", () => {
-  it("is the same as the server's (accents, case, spaces, 255 chars)", () => {
-    for (const s of ["  Limpar   GELADEIRA ", "Ação", "", null, "x".repeat(300)]) assert.equal(taskKey(s), serverKey(s));
-    assert.equal(taskKey("  Limpar   GELADEIRA "), "limpar geladeira");
-  });
-});
 
 describe("rooms: what is on", () => {
   it("rooms on only with the switch on and rooms from the InventarIA", () => {

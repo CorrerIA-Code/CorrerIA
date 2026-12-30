@@ -7,6 +7,7 @@ import re
 
 from services import product_codes
 from shared import nfce
+from shared.text import fold_symbols
 
 REMEMBER_MAX = 2000  # produtos com a categoria escolhida; passou disso, sai o mais antigo
 
@@ -36,7 +37,7 @@ def kind_category(t: str, categories) -> str:
     """O id da categoria do GerencIA que serve para o tipo, pelo nome; vazio se nenhuma serve."""
     for rx in NAMES.get(t, ()):
         for c in categories:
-            n = nfce._sa(c.get("nome"))
+            n = fold_symbols(c.get("nome"))
             if re.search(rx, n) and not IS_NOT.match(n):
                 return c["id"]
     return ""
@@ -45,7 +46,7 @@ def kind_category(t: str, categories) -> str:
 def keys(it) -> list:
     """Por onde um produto é lembrado: o código de barras e o nome como está na nota."""
     ean = nfce.valid_ean(it.get("ean")).lstrip("0")
-    name = nfce._sa(it.get("nome_original") or it.get("nome"))[:80]
+    name = fold_symbols(it.get("nome_original") or it.get("nome"))[:80]
     return ([f"e:{ean}"] if ean else []) + ([f"n:{name}"] if name else [])
 
 

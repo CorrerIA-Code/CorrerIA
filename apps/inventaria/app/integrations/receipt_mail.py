@@ -4,17 +4,12 @@ padrão."""
 import base64
 import hashlib
 import re
-import unicodedata
 
 from shared import nfce
+from shared.text import fold_words
 
 MAX_EMAILS = 12
 IS_INVOICE = re.compile(r"\b(nota[a-z]*|nf[ce]{0,2}\d*|danfe\d*|cupo[mn]s?|recibos?|faturas?|comprovantes?|invoice)\b")  # igual ao da tela
-
-
-def _plain(t):
-    s = "".join(c for c in unicodedata.normalize("NFD", str(t or "").lower()) if not unicodedata.combining(c))
-    return " ".join(re.findall(r"[a-z0-9]+", s))
 
 
 def _row(v, n):
@@ -29,7 +24,7 @@ def login(who):
 def term_list(it):
     """O que se procura de início: o nome, com a marca se ela não está nele."""
     name, brand = _row(it.get("name"), 120), _row(it.get("brand"), 40)
-    return name if not brand or _plain(brand) in _plain(name) else f"{name} {brand}"
+    return name if not brand or fold_words(brand) in fold_words(name) else f"{name} {brand}"
 
 
 def item_list(r):
@@ -58,7 +53,7 @@ def files(r, kind):
 def pdf_name(name, store):
     """Com que nome o PDF fica nos Anexos: diz que é a nota (o filtro Sem nota olha o nome)."""
     name = name or "nota.pdf"
-    if IS_INVOICE.search(_plain(name)):
+    if IS_INVOICE.search(fold_words(name)):
         return name
     return f"Nota fiscal {store}.pdf"[:80] if store else f"Nota fiscal {name}"[:80]
 
@@ -76,8 +71,8 @@ def do_xml(datum, it):
         out["comprado_em"] = f"{m[3]}-{m[2]}-{m[1]}"
     if n.get("emitente") and n["emitente"] != "Estabelecimento":
         out["loja"] = n["emitente"]
-    dele = {p for p in _plain(f"{it.get('name') or ''} {it.get('brand') or ''} {it.get('model') or ''}").split() if len(p) > 2}
-    rows = [(len(dele & set(_plain(f"{x.get('nome') or ''} {x.get('nome_original') or ''}").split())), x) for x in n["itens"]]
+    dele = {p for p in fold_words(f"{it.get('name') or ''} {it.get('brand') or ''} {it.get('model') or ''}").split() if len(p) > 2}
+    rows = [(len(dele & set(fold_words(f"{x.get('nome') or ''} {x.get('nome_original') or ''}").split())), x) for x in n["itens"]]
     good = max(rows, key=lambda x: x[0])
     x = good[1] if good[0] or len(rows) == 1 else None
     if x:

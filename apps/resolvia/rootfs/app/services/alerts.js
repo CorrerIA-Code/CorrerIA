@@ -1,7 +1,6 @@
 // O que o app avisa: o que vence hoje, o Lembrar alguém, os lembretes de chegar num lugar e os recados do CorrerIA.
-import { taskKey } from "../data/store.js";
 import { AppMessages } from "../shared/app-messages.js";
-import { dueParts, ingressUrl, listFor, ymd as dayOf } from "./due-alert.js";
+import { dueParts, ingressUrl, listFor } from "./due-alert.js";
 import { Remember } from "../shared/remind.js";
 import { OnArrival, noPerson } from "./on-arrival.js";
 import { log } from "../shared/http.js";
@@ -9,6 +8,8 @@ import { DATA_DIR, SHARE_DIR, store, ha, rawItems, notifyData } from "./context.
 import { tools } from "./wiring.js";
 import { recurring, dueLists, dueAlert, isTodo, forgetTaken } from "./lists.js";
 import { externalRoom } from "./house.js";
+import { taskKey } from "../helpers/task-key.js";
+import { toIsoDay } from "../shared/dates.js";
 
 // Lembrar alguém: o aviso no celular da pessoa, com Concluir e Mais tarde (shared/remind.js). A chave de um item é a das ferramentas, <lista>:<uid>
 const itemByKey = (withPerson) => {
@@ -22,7 +23,7 @@ const itemByKey = (withPerson) => {
 const dueIn = (due) => {
   const p = store.prefs.app.due_off === true ? null : dueParts(due);
   if (!p) return "";
-  const day = (n) => ((d) => (d.setDate(d.getDate() + n), dayOf(d)))(new Date());
+  const day = (n) => ((d) => (d.setDate(d.getDate() + n), toIsoDay(d)))(new Date());
   const when = { [day(-1)]: "ontem", [day(0)]: "hoje", [day(1)]: "amanhã" }[p.day] || `${p.day.slice(8)}/${p.day.slice(5, 7)}`;
   return `${p.day < day(0) ? "Venceu" : "Vence"} ${when}${p.time ? ` às ${p.time}` : ""}`;
 };

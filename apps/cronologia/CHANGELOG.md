@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.282.1
+
+- **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.
+
 ## 1.282.0
 
 - **Avisos de perigo no CorrerIA**: os avisos do INMET e da Defesa Civil que você ligou aparecem primeiro no **Hoje nos módulos** e na **Ronda do dia**. Precisa do CorrerIA 1.238.0. «Tem algum aviso de tempestade?» também funciona pela Conversa.

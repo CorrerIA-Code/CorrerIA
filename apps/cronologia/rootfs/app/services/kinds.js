@@ -10,6 +10,8 @@
 //
 // Shared by the server (lib/) and the UI (bundled from frontend/src).
 import { holiday } from "../shared/holidays.js";
+import { foldTrim } from "../shared/text.js";
+import { fromIsoDay, toIsoDay } from "../shared/dates.js";
 
 /** Os tipos com o Como se faz, a folha do MemorIA (integrations/how-to.js); o compromisso e a conta, não. */
 export const isPossible = (kind) => ["rotina", "manutencao", "remedio"].includes(kind);
@@ -24,19 +26,10 @@ export const KINDS = {
 const TAGS = { remedio: "remedio", conta: "conta", rotina: "rotina", manutencao: "manutencao" };
 export const UNITS = { dias: [1, "dia", "dias"], semanas: [7, "semana", "semanas"], meses: [30, "mês", "meses"], anos: [365, "ano", "anos"] };
 
-export const foldText = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .trim();
+export const foldText = foldTrim;
 
 const pad = (n) => String(n).padStart(2, "0");
-export const ymdOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const dateOf = (s) => {
-  const [y, m, d] = String(s).slice(0, 10).split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
+export const ymdOf = toIsoDay;
 
 /** The same key for an occurrence everywhere: calendar, event and which repetition. */
 export const occurrenceKey = (cal, raw) => `${cal}|${raw.uid || raw.summary}|${raw.recurrence_id || raw.start}`;
@@ -352,9 +345,9 @@ const kmOf = (k) => (k.km ? { km: k.km, carro: k.carro || "", kmFeita: k.kmFeita
 
 /** Where a maintenance item is in its cycle: {due, start, progress 0..1+, days (until due, negative when late), state}. */
 export function maintStatus(k, dueYmd, today = new Date()) {
-  const due = dateOf(dueYmd);
+  const due = fromIsoDay(dueYmd);
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const start = k.history && k.history[0] && k.history[0] < dueYmd ? dateOf(k.history[0]) : addEvery(due, k.every, -1);
+  const start = k.history && k.history[0] && k.history[0] < dueYmd ? fromIsoDay(k.history[0]) : addEvery(due, k.every, -1);
   const total = Math.max(1, Math.round((due - start) / 86400000));
   const days = Math.round((due - t0) / 86400000);
   const progress = Math.max(0, (total - days) / total);
@@ -395,7 +388,7 @@ export function movedTo(raw, day, description) {
  */
 export function maintSkip(raw, k, today = new Date()) {
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const due = /^\d{4}-\d{2}-\d{2}$/.test(raw.start) ? dateOf(raw.start) : new Date(raw.start);
+  const due = /^\d{4}-\d{2}-\d{2}$/.test(raw.start) ? fromIsoDay(raw.start) : new Date(raw.start);
   let next = addEvery(new Date(due.getFullYear(), due.getMonth(), due.getDate()), k.every);
   if (next <= t0) next = addEvery(t0, k.every);
   return movedTo(raw, next, raw.description || "");
@@ -416,7 +409,7 @@ export function toTomorrow(raw, today = new Date(), days = 1) {
  */
 export function skipNext(raw, k, today = new Date()) {
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const due = /^\d{4}-\d{2}-\d{2}$/.test(raw.start) ? dateOf(raw.start) : new Date(raw.start);
+  const due = /^\d{4}-\d{2}-\d{2}$/.test(raw.start) ? fromIsoDay(raw.start) : new Date(raw.start);
   let next = addEvery(new Date(due.getFullYear(), due.getMonth(), due.getDate()), k.after);
   if (next < t0) next = t0;
   return movedTo(raw, next, raw.description || "");
@@ -431,7 +424,7 @@ export function isoWithOffset(d) {
 // ------------------------------------------------------------------ what the Agora screen shows
 
 const DAY = 86400000;
-const msOf = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? dateOf(s).getTime() : Date.parse(s));
+const msOf = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fromIsoDay(s).getTime() : Date.parse(s));
 const hmOf = (ms) => {
   const d = new Date(ms);
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -464,7 +457,7 @@ export function cleanAway(v) {
     return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;
   };
   if (!real(v.from) || !real(v.to) || v.to < v.from) return null;
-  if ((dateOf(v.to) - dateOf(v.from)) / 86400000 > 366) return null;
+  if ((fromIsoDay(v.to) - fromIsoDay(v.from)) / 86400000 > 366) return null;
   return v.ferias === true ? { from: v.from, to: v.to, ferias: true } : { from: v.from, to: v.to };
 }
 
@@ -549,7 +542,7 @@ export function oncePast({ occurrences, checks = {}, parts = {}, feriados: holid
     const { cal, raw } = o;
     if (raw.rrule || raw.recurrence_id || times.get(`${cal}|${raw.uid}`) !== 1) continue;
     const end = msOf(raw.end);
-    if (!((ongoing ? msOf(raw.start) < t0 : end <= t0) && end > t0 - UNTIL_DAYS * DAY) || (since && end <= dateOf(since).getTime())) continue;
+    if (!((ongoing ? msOf(raw.start) < t0 : end <= t0) && end > t0 - UNTIL_DAYS * DAY) || (since && end <= fromIsoDay(since).getTime())) continue;
     const k = o.k || parseKind(raw.description);
     if (!k || k.kind !== "rotina" || k.after) continue;
     const key = o.key || occurrenceKey(cal, raw);
@@ -652,7 +645,7 @@ export function buildIndex({ occurrences, checks = {}, parts = {}, turnos: shift
   const todayYmd = ymdOf(today);
   const pausedToday = awayOn(away, todayYmd);
   const yesterdayAway = awayOn(away, ymdOf(new Date(t0 - DAY)));
-  const backFrom = away && away.to < todayYmd ? dateOf(away.to).getTime() + DAY : null;
+  const backFrom = away && away.to < todayYmd ? fromIsoDay(away.to).getTime() + DAY : null;
   out.away = pausedToday ? away : null;
   // Mais › Rotinas: what is registered, one line per event or repeating series, at its next time
   const seriesList = new Map();
@@ -666,8 +659,8 @@ export function buildIndex({ occurrences, checks = {}, parts = {}, turnos: shift
   // how late, in days: due before or during the vacation, it counts from the day back; and a holiday does not make it late (due
   // on one: late from the next day that is not)
   const delayOf = (k, due) => {
-    let from = backFrom && due <= away.to ? Math.max(dateOf(due).getTime(), backFrom) : dateOf(due).getTime();
-    while (from < t0 && skipHoliday(k, new Date(from))) from = dateOf(ymdOf(new Date(from + DAY + 3600000))).getTime();
+    let from = backFrom && due <= away.to ? Math.max(fromIsoDay(due).getTime(), backFrom) : fromIsoDay(due).getTime();
+    while (from < t0 && skipHoliday(k, new Date(from))) from = fromIsoDay(ymdOf(new Date(from + DAY + 3600000))).getTime();
     return Math.max(0, Math.round((t0 - from) / DAY));
   };
   // (a marcação da manutenção também leva o moved; ela não é de uma rotina)
@@ -713,8 +706,8 @@ export function buildIndex({ occurrences, checks = {}, parts = {}, turnos: shift
       if (pausedToday) continue;
       // done on its own date or later and not moved by the calendar: the next time counts from that day
       const stuck = afterStuck(raw, k);
-      const due = stuck ? ymdOf(addEvery(dateOf(stuck), k.after)) : allDay ? raw.start : ymdOf(new Date(start));
-      const dueMs = stuck ? dateOf(due).getTime() : start;
+      const due = stuck ? ymdOf(addEvery(fromIsoDay(stuck), k.after)) : allDay ? raw.start : ymdOf(new Date(start));
+      const dueMs = stuck ? fromIsoDay(due).getTime() : start;
       let doneToday = movedToday.get(id) || recreated.find(([, v]) => recreatedFrom(v, cal, raw, k));
       if (!doneToday && stuck === todayYmd) doneToday = [key, { by: "", kind: "rotina", at: null }];
       // Pular feriados: on a national holiday it is not today's to do (done anyway, it shows as done)

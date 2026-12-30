@@ -4,6 +4,7 @@
 import { dayOf } from "../data/series.js";
 import { parseKind, ymdOf } from "./kinds.js";
 import { betweenDays } from "./preparation-rules.js";
+import { foldKeepSpaces } from "../shared/text.js";
 
 export const MAX_COUNTS = 3; // mais que isso, ninguém olha
 const GONE_MS = 10 * 60000; // fora do calendário por tanto tempo: saiu mesmo (o Google some por um instante ao abrir)
@@ -26,11 +27,10 @@ export const FIGURES = [
   { id: "bebe", nome: "Bebê", ic: "baby", re: /\bbebe|\bparto\b|nascimento/ },
   { id: "especial", nome: "Especial", ic: "heart", re: null },
 ];
-const noAccent = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** A figura que combina com o nome: Praia antes de Viagem («Viagem para a praia»); sem nenhuma, Especial. */
 export const suggestsFigure = (name) => {
-  const t = noAccent(name);
+  const t = foldKeepSpaces(name);
   return (FIGURES.find((f) => f.re && f.re.test(t)) || FIGURES[FIGURES.length - 1]).id;
 };
 export const figure = (id) => FIGURES.find((f) => f.id === id) || FIGURES[FIGURES.length - 1];

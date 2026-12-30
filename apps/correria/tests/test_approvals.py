@@ -13,6 +13,7 @@ import unittest
 from datetime import datetime, timedelta
 import unittest.mock as mock
 
+from shared.text import fold_keep_spaces
 from tests import test_server as TS
 from tests.base import FakeApp, FakeServer, says_who_manages
 from tests.test_board import FakeHAWS
@@ -138,7 +139,7 @@ class Module(unittest.TestCase):
         for f in threads:
             f.join(5)
         self.assertEqual(laps, [("Ana disse Sim no celular às 14:00. Abrindo o portão", False, False)] * 3)
-        self.assertEqual(([C.fold(x) for x in self.done], self.a.requests), (["abre o portao"], {}), "feito uma vez")
+        self.assertEqual(([fold_keep_spaces(x) for x in self.done], self.a.requests), (["abre o portao"], {}), "feito uma vez")
 
     def test_quem_insiste_com_muitas_chamadas_recebe_a_situacao(self):
         self.a = self.new_item(waits=30)

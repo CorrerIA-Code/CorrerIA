@@ -1,10 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fs from "./_source.mjs";
-import path from "node:path";
 import * as U from "../frontend/src/helpers/util.js";
-import { taskKey as serverTaskKey } from "../rootfs/app/data/store.js";
-import { FRONT, local } from "./_helpers.mjs";
+import { local } from "./_helpers.mjs";
 
 describe("features and colors", () => {
   it("has() needs every bit of the flag", () => {
@@ -98,22 +95,6 @@ describe("text helpers", () => {
     assert.equal(c, "Uma tarefa com um n…");
     assert.ok(c.length <= 20);
     assert.equal(U.clip("abcd efgh", 6), "abcd…", "no space before the ellipsis");
-  });
-});
-
-describe("taskKey: the same key in the server, the app and the rooms code", () => {
-  const src = fs.readFileSync(path.join(FRONT, "rooms.js"), "utf8");
-  const m = src.match(/export const taskKey = (\(s\) =>[\s\S]*?\.slice\(0, 255\));/);
-  const roomsTaskKey = m && new Function(`return ${m[1]}`)();
-  const samples = ["Lavar a Louça", "  PÃO   de\tqueijo ", "Ç", "é", "", null, undefined, 12, "x".repeat(300), "🛒 Compras do mês", "Ärger Über Öl"];
-
-  it("frontend util.taskKey equals the server's", () => {
-    for (const s of samples) assert.equal(U.taskKey(s), serverTaskKey(s), String(s));
-  });
-
-  it("rooms.js has its own copy, and it is the same (read from the source: rooms.js needs a browser to import)", () => {
-    assert.equal(typeof roomsTaskKey, "function", "taskKey not found in rooms.js");
-    for (const s of samples) assert.equal(roomsTaskKey(s), serverTaskKey(s), String(s));
   });
 });
 

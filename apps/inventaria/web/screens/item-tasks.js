@@ -8,7 +8,7 @@ import { finalizeThen } from "../components/viewer.js";
 import { sheet } from "../core/router.js";
 import { S, shortDate, localDay, isCons } from "../core/state.js";
 import { $, LS, cursorNo, ic, int } from "../helpers/format.js";
-import { visibleHeight } from "../shared/frame-size.js";
+import { visibleHeight } from "../shared/frame-height.js";
 import { draw, asText, html, live, nothing, chunks, travar } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { loadNotes } from "./item-notes.js";

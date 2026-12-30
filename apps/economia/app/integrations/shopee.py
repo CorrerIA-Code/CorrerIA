@@ -56,10 +56,10 @@ def shopee_query(query):
     app, password = key_list
     body = json.dumps({"query": query}, separators=(",", ":"), ensure_ascii=False)
     ts = str(int(time.time()))
-    subscription = hashlib.sha256((app + ts + body + password).encode("utf-8")).hexdigest()
+    signature = hashlib.sha256((app + ts + body + password).encode("utf-8")).hexdigest()
     req = urllib.request.Request(settings.SHOPEE_API, data=body.encode("utf-8"), method="POST", headers={
         "Content-Type": "application/json", "User-Agent": "EconomIA",
-        "Authorization": f"SHA256 Credential={app}, Timestamp={ts}, Signature={subscription}"})
+        "Authorization": f"SHA256 Credential={app}, Timestamp={ts}, Signature={signature}"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             d = json.loads(web._read_it(r, 4_000_000).decode("utf-8") or "{}")

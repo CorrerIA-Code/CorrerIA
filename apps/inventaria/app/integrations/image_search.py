@@ -14,6 +14,7 @@ from services import market_price, news
 import settings
 from integrations import barcodes
 from shared import api_versions, mercado_livre_condition
+from shared.text import fold_symbols_words
 import contextlib
 
 
@@ -382,15 +383,8 @@ _SERP_STOP = frozenset({
 })
 
 
-def _serp_norm(s: str) -> str:
-    import unicodedata
-    txt = unicodedata.normalize("NFKD", str(s or "").lower())
-    txt = "".join(c for c in txt if not unicodedata.combining(c))
-    return re.sub(r"[^a-z0-9]+", " ", txt).strip()
-
-
 def _serp_tokens(s: str) -> list[str]:
-    return [t for t in _serp_norm(s).split() if len(t) >= 2 and t not in _SERP_STOP]
+    return [t for t in fold_symbols_words(s).split() if len(t) >= 2 and t not in _SERP_STOP]
 
 
 # o Mercado Livre, pelo SerpApi. O anúncio não diz se é usado: cada condição é uma busca, e a etiqueta é a dela
@@ -418,7 +412,7 @@ def _serp_term(it: dict) -> str:
 def _serp_what(title: str) -> set[str]:
     """As palavras que dizem o que está à venda. O que vem depois do «com» ou do «+» vai junto com o aparelho («parafusadeira
     com carregador e bateria»), e o que vem depois do «sem» nem isso."""
-    return set(re.split(r" (?:com|c|sem|mais|inclui|acompanha) ", _serp_norm(str(title or "").replace(" + ", " com ")), maxsplit=1)[0].split())
+    return set(re.split(r" (?:com|c|sem|mais|inclui|acompanha) ", fold_symbols_words(str(title or "").replace(" + ", " com ")), maxsplit=1)[0].split())
 
 
 def _serp_ads(item_list, search_term: str, where: str, used=None, name: str = "") -> list[dict]:
@@ -438,7 +432,7 @@ def _serp_ads(item_list, search_term: str, where: str, used=None, name: str = ""
             price = price.get("extracted") if price.get("currency") in (None, "R$", "BRL") else None
         price = market_price._market_num(price)
         title = " ".join(str(x.get("title") or "").split())[:160]
-        norm = _serp_norm(title)
+        norm = fold_symbols_words(title)
         what = _serp_what(title) - my_one
         if not price or what & _SERP_ACCESSORIES or (set(norm.split()) - my_one) & _SERP_BROKEN:
             continue
@@ -512,8 +506,8 @@ def serpapi_find_grocery(it: dict) -> dict:
             if ads:  # o limite acabou ou a loja não respondeu: o preço sai do que já veio
                 break
             raise
-        seen_items = {(_serp_norm(a["titulo"]), a["preco"]) for a in ads}  # o mesmo anúncio nas duas buscas conta uma vez
-        ads += [a for a in _serp_ads(item_list, search_term, where, used, it.get("name")) if (_serp_norm(a["titulo"]), a["preco"]) not in seen_items]
+        seen_items = {(fold_symbols_words(a["titulo"]), a["preco"]) for a in ads}  # o mesmo anúncio nas duas buscas conta uma vez
+        ads += [a for a in _serp_ads(item_list, search_term, where, used, it.get("name")) if (fold_symbols_words(a["titulo"]), a["preco"]) not in seen_items]
     if not ads:
         raise settings.ApiError(404, "Não achei anúncios desse produto no SerpApi. Ponha a marca e o modelo e tente de novo." + (f" {ML_NOT_SEPARATED}" if mixed else ""))
 

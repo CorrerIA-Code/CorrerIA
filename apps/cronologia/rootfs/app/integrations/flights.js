@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { thousands } from "../services/kinds.js";
+import { toIsoDay } from "../shared/dates.js";
 
 export const AIRLABS_BASE = process.env.AIRLABS_URL || "https://airlabs.co/api/v9";
 export const CACHE_MIN = 10;
@@ -48,11 +49,6 @@ export function timeOf(s) {
 function monthOf(now = new Date()) {
   const d = now instanceof Date ? now : new Date(now);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
-function ymdFrom(now = new Date()) {
-  const d = now instanceof Date ? now : new Date(now);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function addDays(ymd, n) {
@@ -304,7 +300,7 @@ export class Flights {
   }
 
   _activeInDialog(v, now = new Date()) {
-    const today = ymdFrom(now);
+    const today = toIsoDay(now);
     const src = addDays(today, -1);
     const until = addDays(today, 1);
     if (v.data < src || v.data > until) return false;

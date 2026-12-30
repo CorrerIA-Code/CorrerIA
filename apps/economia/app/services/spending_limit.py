@@ -1,16 +1,12 @@
 """O Limite por mês da categoria do mercado, que o GerencIA responde: as categorias com limite, só com o nome, o gasto do mês e o limite; a
 que vale é a escolhida nas Opções ou, sem escolha, a que tem nome de mercado; e a frase do Roteiro pelo CorrerIA."""
 import re
-import unicodedata
+
+from shared.text import fold
 
 MORE = 60
 # sem escolha, a primeira que casar, nesta ordem: Mercado, Compras do mês, Feira, Alimentação
 GROCERY_ONES = tuple(re.compile(p) for p in (r"\b(?:super|hiper)?mercados?\b", r"\bcompras? (?:do mes|da casa)\b", r"\bfeira\b", r"\balimentacao\b"))
-
-
-def _plain(name):
-    s = unicodedata.normalize("NFD", str(name or "").lower())
-    return " ".join("".join(c for c in s if unicodedata.category(c) != "Mn").split())
 
 
 def _num(v):
@@ -26,15 +22,15 @@ def clean(response):
         name, expense, lim = " ".join(str(x.get("nome") or "").split())[:60], _num(x.get("gasto")), _num(x.get("limite"))
         if name and expense is not None and lim:
             out.append({"nome": name, "gasto": expense, "limite": lim})
-    return sorted(out, key=lambda x: _plain(x["nome"]))
+    return sorted(out, key=lambda x: fold(x["nome"]))
 
 
 def chooses(limits, name=""):
     """A categoria escolhida (pelo nome); sem escolha, ou com a escolhida fora da lista, a que tem nome de mercado; None se nenhuma."""
     for x in limits:
-        if name and _plain(x["nome"]) == _plain(name):
+        if name and fold(x["nome"]) == fold(name):
             return x
-    return next((x for p in GROCERY_ONES for x in limits if p.search(_plain(x["nome"]))), None)
+    return next((x for p in GROCERY_ONES for x in limits if p.search(fold(x["nome"]))), None)
 
 
 def text(lim, until, brl):

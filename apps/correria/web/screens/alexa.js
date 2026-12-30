@@ -9,7 +9,7 @@ import { manages } from "../shared/home-assistant.js";
 import { attrs, asText, html, nothing, chunks, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { toast } from "../shared/toast.js";
-import { VoiceRecorder, SPEECH_MAX_S, microphoneError } from "../shared/voice-recorder.js";
+import { Recorder, VOICE_MAX_S, micError } from "../shared/voice-recorder.js";
 import { joinAnd } from "./boards.js";
 import { screenTop } from "./more.js";
 import { DAYS_CHG } from "./program.js";
@@ -111,16 +111,16 @@ export async function writeAlexa() {
   }
   if (S.alFala) return;
   if (!alexaWhere().length) return toast('Escolha uma Alexa.');
-  const g = ALG = new VoiceRecorder();
+  const g = ALG = new Recorder();
   S.alFala = 'abrindo'; render();
   try {
     await g.start();
     if (ALG !== g) return g.cancel();
     S.alFala = 'ouvindo';
-    stopAlexa.t = setTimeout(() => { if (ALG === g) writeAlexa(); }, SPEECH_MAX_S * 1000);
+    stopAlexa.t = setTimeout(() => { if (ALG === g) writeAlexa(); }, VOICE_MAX_S * 1000);
   } catch (err) {
     g.cancel();
-    if (ALG === g) { ALG = null; S.alFala = ''; toast(microphoneError(err)); }
+    if (ALG === g) { ALG = null; S.alFala = ''; toast(micError(err)); }
   }
   render();
 }

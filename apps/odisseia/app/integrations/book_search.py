@@ -27,7 +27,6 @@ ISBN_RE = re.compile(r"^(?:\d{9}[\dXx]|\d{13})$")
 GB_API = "https://www.googleapis.com/books/{v}"  # a versão vem da tabela (shared/api_versions.py)
 GB_IMG = "https://books.google.com/books/content"
 GB_ID_RE = re.compile(r"^[A-Za-z0-9_-]{6,20}$")  # o id de um volume do Google Books
-CAPA_RE = re.compile(r"^(?:\d{1,12}|gb-[A-Za-z0-9_-]{6,20}|isbn-\d{13})$")  # a capa de um livro: Open Library, Google Books ou pelo ISBN
 _LOCK = threading.Lock()
 _FINAL_ONE = [0.0]
 

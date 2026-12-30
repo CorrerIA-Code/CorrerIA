@@ -4,7 +4,7 @@ import base64
 import json
 import os
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.base import FakeServer, import_server, temp_folder
 from tests.fakes import closed_port

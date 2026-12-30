@@ -1,10 +1,11 @@
 // Turns a pasted message or photos of handwritten/printed pages into the text of a notebook page. Like the other apps (InventarIA, GerencIA,
 // EconomIA), it only uses the AI configured in Home Assistant (ai_task.generate_data) and keeps no API key: the person picks which AI in Mais >
 // Configurações > Integrações. Or the Claude or the Gemini of the CorrerIA (the keys stay there; shared/correria.js), in the same selects.
-import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf } from "./chat.js";
+import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions } from "./chat.js";
 import { cleanFiles } from "../shared/ai-attachments.js";
 import { validDay, rightTime } from "./conversation-page.js";
 import { AiBase, coded, withMemories, MATERIAL_ONLY, materialOnly } from "../shared/ai-base.js";
+import { replyOf } from "../shared/chat-text.js";
 
 export { withMemories, MATERIAL_ONLY, materialOnly };
 
@@ -24,7 +25,6 @@ export const task = (kind) => `MemorIA: ${TASKS[kind] || TASKS.mensagem}`;
 
 // A mensagem que a IA lê de uma vez. Acima disto não vai: antes ia só o começo, e o fim da mensagem sumia da folha
 const MAX_MESSAGE = 20000;
-export const ENTITY_RE = /^ai_task\.[a-z0-9_]+$/;
 
 const STRUCTURE = {
   text: {
@@ -144,7 +144,7 @@ export function cleanText(raw) {
 
 export class AI extends AiBase {
   constructor(more) {
-    super({ ...more, app: { nome: "MemorIA", chave: "memoria" }, tarefa: task, conversa: { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf } });
+    super({ ...more, app: { nome: "MemorIA", chave: "memoria" }, tarefa: task, conversa: { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf: replyOf } });
   }
 
   /** O uso é contado no servidor (countAi). */

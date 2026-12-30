@@ -2,6 +2,7 @@
 /correria/app/shared/__init__.py
 /correria/app/shared/access_control.py
 /correria/app/shared/admin_only.py
+/correria/app/shared/ai_answer.py
 /correria/app/shared/ai_errors.py
 /correria/app/shared/ai_memory.py
 /correria/app/shared/amazon_app.py
@@ -9,7 +10,9 @@
 /correria/app/shared/app_link.py
 /correria/app/shared/app_version.py
 /correria/app/shared/browser_agent.py
+/correria/app/shared/card_order.py
 /correria/app/shared/database.py
+/correria/app/shared/dates.py
 /correria/app/shared/google_limits.py
 /correria/app/shared/http_app.py
 /correria/app/shared/internet.py
@@ -38,6 +41,7 @@
 /correria/app/shared/speech_privacy.py
 /correria/app/shared/speech_text.py
 /correria/app/shared/strip_ids.py
+/correria/app/shared/text.py
 /correria/app/shared/usage_estimate.py
 /correria/app/shared/ws_ha.py
 /correria/app/tables/ai-errors.json
@@ -108,6 +112,7 @@
 /correria/web/shared/common.css
 /correria/web/shared/dictation.js
 /correria/web/shared/drag-rows.js
+/correria/web/shared/frame-height.js
 /correria/web/shared/frame-size.js
 /correria/web/shared/go-to-panel.js
 /correria/web/shared/home-assistant.js
@@ -147,6 +152,7 @@
 /cronologia/frontend/src/shared/basics.js
 /cronologia/frontend/src/shared/calendar.js
 /cronologia/frontend/src/shared/camera.js
+/cronologia/frontend/src/shared/card-order.js
 /cronologia/frontend/src/shared/chat.js
 /cronologia/frontend/src/shared/connection.js
 /cronologia/frontend/src/shared/conversation.js
@@ -159,6 +165,7 @@
 /cronologia/frontend/src/shared/first-steps.js
 /cronologia/frontend/src/shared/fold-all.js
 /cronologia/frontend/src/shared/fonts.js
+/cronologia/frontend/src/shared/frame-height.js
 /cronologia/frontend/src/shared/ha-theme.js
 /cronologia/frontend/src/shared/how-to.js
 /cronologia/frontend/src/shared/icon-set.js
@@ -193,6 +200,7 @@
 /cronologia/frontend/src/shared/text-areas.js
 /cronologia/frontend/src/shared/unsaved-changes.js
 /cronologia/frontend/src/shared/usage-panel.js
+/cronologia/frontend/src/shared/voice-recorder.js
 /cronologia/frontend/src/shared/voice.js
 /cronologia/frontend/vendor/LUCIDE-LICENSE.txt
 /cronologia/frontend/vendor/lit-all.min.js
@@ -202,11 +210,14 @@
 /cronologia/rootfs/app/shared/ai-base.js
 /cronologia/rootfs/app/shared/ai-errors.js
 /cronologia/rootfs/app/shared/ai-memory.js
+/cronologia/rootfs/app/shared/app-link.js
 /cronologia/rootfs/app/shared/app-messages.js
 /cronologia/rootfs/app/shared/backup-files.js
+/cronologia/rootfs/app/shared/chat-text.js
 /cronologia/rootfs/app/shared/correria.js
 /cronologia/rootfs/app/shared/data-notice.js
 /cronologia/rootfs/app/shared/database.js
+/cronologia/rootfs/app/shared/dates.js
 /cronologia/rootfs/app/shared/failure-text.js
 /cronologia/rootfs/app/shared/ha.js
 /cronologia/rootfs/app/shared/holidays-api.js
@@ -216,6 +227,7 @@
 /cronologia/rootfs/app/shared/live-tables.js
 /cronologia/rootfs/app/shared/manual.js
 /cronologia/rootfs/app/shared/moved-app.js
+/cronologia/rootfs/app/shared/pdf-footer.js
 /cronologia/rootfs/app/shared/pdf-tags.js
 /cronologia/rootfs/app/shared/pdf.js
 /cronologia/rootfs/app/shared/people-colors.js
@@ -228,6 +240,7 @@
 /cronologia/rootfs/app/shared/speech-privacy.js
 /cronologia/rootfs/app/shared/store-base.js
 /cronologia/rootfs/app/shared/table-addresses.js
+/cronologia/rootfs/app/shared/text.js
 /cronologia/rootfs/app/shared/usage.js
 /cronologia/rootfs/app/shared/voice.js
 /cronologia/rootfs/app/shared/ws.js
@@ -253,14 +266,17 @@
 /cronologia/tests/admin-only.test.mjs
 /cronologia/tests/ai-cards.test.mjs
 /cronologia/tests/ai-memory-mixin.test.mjs
+/cronologia/tests/app-link.test.mjs
 /cronologia/tests/camera.test.mjs
 /cronologia/tests/chat-paste.test.mjs
+/cronologia/tests/chat-text.test.mjs
 /cronologia/tests/choice-keys.test.mjs
 /cronologia/tests/connection.test.mjs
 /cronologia/tests/copy-files.test.mjs
 /cronologia/tests/correria-extra.test.mjs
 /cronologia/tests/data-notice.test.mjs
 /cronologia/tests/database.test.mjs
+/cronologia/tests/dates.test.mjs
 /cronologia/tests/field-value.test.mjs
 /cronologia/tests/fold-all.test.mjs
 /cronologia/tests/frame.test.mjs
@@ -277,8 +293,10 @@
 /cronologia/tests/only-once.test.mjs
 /cronologia/tests/open-path.test.mjs
 /cronologia/tests/opening.py
+/cronologia/tests/pdf-footer.test.mjs
 /cronologia/tests/pdf-icons.test.mjs
 /cronologia/tests/pdf-tags.test.mjs
+/cronologia/tests/request-body.test.mjs
 /cronologia/tests/screen-data.test.mjs
 /cronologia/tests/screen_reader.py
 /cronologia/tests/screen_ruler.py
@@ -288,6 +306,7 @@
 /cronologia/tests/site-apps.test.mjs
 /cronologia/tests/speak.test.mjs
 /cronologia/tests/tag-reader.test.mjs
+/cronologia/tests/text.test.mjs
 /cronologia/tests/unsaved-changes.test.mjs
 /cronologia/tests/usage-prices.test.mjs
 /cronologia/tests/window_footer.py
@@ -301,8 +320,10 @@
 /economia/app/shared/app_link.py
 /economia/app/shared/app_version.py
 /economia/app/shared/browser_agent.py
+/economia/app/shared/card_order.py
 /economia/app/shared/central_ai.py
 /economia/app/shared/database.py
+/economia/app/shared/dates.py
 /economia/app/shared/google_limits.py
 /economia/app/shared/http_app.py
 /economia/app/shared/internet.py
@@ -329,6 +350,7 @@
 /economia/app/shared/site_registry.py
 /economia/app/shared/speech_privacy.py
 /economia/app/shared/suggested_names.py
+/economia/app/shared/text.py
 /economia/app/shared/usage_days.py
 /economia/app/shared/voice_input.py
 /economia/app/shared/ws_ha.py
@@ -415,8 +437,10 @@
 /gerencia/app/shared/ai_memory.py
 /gerencia/app/shared/app_link.py
 /gerencia/app/shared/browser_agent.py
+/gerencia/app/shared/card_order.py
 /gerencia/app/shared/central_ai.py
 /gerencia/app/shared/database.py
+/gerencia/app/shared/dates.py
 /gerencia/app/shared/http_app.py
 /gerencia/app/shared/internet.py
 /gerencia/app/shared/late_call.py
@@ -438,6 +462,7 @@
 /gerencia/app/shared/security.py
 /gerencia/app/shared/speech_privacy.py
 /gerencia/app/shared/suggested_names.py
+/gerencia/app/shared/text.py
 /gerencia/app/shared/usage_days.py
 /gerencia/app/shared/voice_input.py
 /gerencia/app/shared/ws_ha.py
@@ -537,8 +562,10 @@
 /inventaria/app/shared/api_versions.py
 /inventaria/app/shared/app_link.py
 /inventaria/app/shared/app_version.py
+/inventaria/app/shared/card_order.py
 /inventaria/app/shared/central_ai.py
 /inventaria/app/shared/database.py
+/inventaria/app/shared/dates.py
 /inventaria/app/shared/google_limits.py
 /inventaria/app/shared/http_app.py
 /inventaria/app/shared/internet.py
@@ -563,6 +590,7 @@
 /inventaria/app/shared/security.py
 /inventaria/app/shared/speech_privacy.py
 /inventaria/app/shared/strip_ids.py
+/inventaria/app/shared/text.py
 /inventaria/app/shared/usage_days.py
 /inventaria/app/shared/ws_ha.py
 /inventaria/app/tables/ai-errors.json
@@ -615,6 +643,7 @@
 /inventaria/web/shared/drag-rows.js
 /inventaria/web/shared/fixed-lines.js
 /inventaria/web/shared/fold-title.js
+/inventaria/web/shared/frame-height.js
 /inventaria/web/shared/frame-size.js
 /inventaria/web/shared/go-to-panel.js
 /inventaria/web/shared/home-assistant.js
@@ -650,6 +679,7 @@
 /memoria/frontend/src/shared/ai-panels.js
 /memoria/frontend/src/shared/basics.js
 /memoria/frontend/src/shared/camera.js
+/memoria/frontend/src/shared/card-order.js
 /memoria/frontend/src/shared/chat.js
 /memoria/frontend/src/shared/connection.js
 /memoria/frontend/src/shared/conversation.js
@@ -661,6 +691,7 @@
 /memoria/frontend/src/shared/fold-all.js
 /memoria/frontend/src/shared/folds.js
 /memoria/frontend/src/shared/fonts.js
+/memoria/frontend/src/shared/frame-height.js
 /memoria/frontend/src/shared/ha-theme.js
 /memoria/frontend/src/shared/icon-set.js
 /memoria/frontend/src/shared/icons.js
@@ -693,6 +724,7 @@
 /memoria/frontend/src/shared/text-areas.js
 /memoria/frontend/src/shared/unsaved-changes.js
 /memoria/frontend/src/shared/usage-panel.js
+/memoria/frontend/src/shared/voice-recorder.js
 /memoria/frontend/src/shared/voice.js
 /memoria/frontend/vendor/LUCIDE-LICENSE.txt
 /memoria/frontend/vendor/lit-all.min.js
@@ -702,10 +734,13 @@
 /memoria/rootfs/app/shared/ai-base.js
 /memoria/rootfs/app/shared/ai-errors.js
 /memoria/rootfs/app/shared/ai-memory.js
+/memoria/rootfs/app/shared/app-link.js
 /memoria/rootfs/app/shared/backup-files.js
+/memoria/rootfs/app/shared/chat-text.js
 /memoria/rootfs/app/shared/correria.js
 /memoria/rootfs/app/shared/data-notice.js
 /memoria/rootfs/app/shared/database.js
+/memoria/rootfs/app/shared/dates.js
 /memoria/rootfs/app/shared/failure-text.js
 /memoria/rootfs/app/shared/ha.js
 /memoria/rootfs/app/shared/http.js
@@ -713,6 +748,8 @@
 /memoria/rootfs/app/shared/live-tables.js
 /memoria/rootfs/app/shared/manual.js
 /memoria/rootfs/app/shared/moved-app.js
+/memoria/rootfs/app/shared/notebook-inbox.js
+/memoria/rootfs/app/shared/pdf-footer.js
 /memoria/rootfs/app/shared/pdf-tags.js
 /memoria/rootfs/app/shared/pdf.js
 /memoria/rootfs/app/shared/people-colors.js
@@ -722,6 +759,7 @@
 /memoria/rootfs/app/shared/session.js
 /memoria/rootfs/app/shared/speech-privacy.js
 /memoria/rootfs/app/shared/store-base.js
+/memoria/rootfs/app/shared/text.js
 /memoria/rootfs/app/shared/usage.js
 /memoria/rootfs/app/shared/voice.js
 /memoria/rootfs/app/shared/ws.js
@@ -738,15 +776,18 @@
 /memoria/tests/accessibility.test.mjs
 /memoria/tests/admin-only.test.mjs
 /memoria/tests/ai-cards.test.mjs
+/memoria/tests/app-link.test.mjs
 /memoria/tests/attachments.test.mjs
 /memoria/tests/camera.test.mjs
 /memoria/tests/chat-paste.test.mjs
+/memoria/tests/chat-text.test.mjs
 /memoria/tests/choice-keys.test.mjs
 /memoria/tests/connection.test.mjs
 /memoria/tests/copy-files.test.mjs
 /memoria/tests/correria-extra.test.mjs
 /memoria/tests/data-notice.test.mjs
 /memoria/tests/database.test.mjs
+/memoria/tests/dates.test.mjs
 /memoria/tests/field-value.test.mjs
 /memoria/tests/fold-all.test.mjs
 /memoria/tests/folds.test.mjs
@@ -765,8 +806,10 @@
 /memoria/tests/only-once.test.mjs
 /memoria/tests/open-path.test.mjs
 /memoria/tests/opening.py
+/memoria/tests/pdf-footer.test.mjs
 /memoria/tests/pdf-icons.test.mjs
 /memoria/tests/pdf-tags.test.mjs
+/memoria/tests/request-body.test.mjs
 /memoria/tests/screen-data.test.mjs
 /memoria/tests/screen_reader.py
 /memoria/tests/screen_ruler.py
@@ -776,6 +819,7 @@
 /memoria/tests/site-apps.test.mjs
 /memoria/tests/speak.test.mjs
 /memoria/tests/steady-title.test.mjs
+/memoria/tests/text.test.mjs
 /memoria/tests/unsaved-changes.test.mjs
 /memoria/tests/usage-prices.test.mjs
 /memoria/tests/window_footer.py
@@ -784,14 +828,17 @@
 /odisseia/app/shared/__init__.py
 /odisseia/app/shared/access_control.py
 /odisseia/app/shared/admin_only.py
+/odisseia/app/shared/ai_answer.py
 /odisseia/app/shared/ai_errors.py
 /odisseia/app/shared/ai_memory.py
 /odisseia/app/shared/amazon_app.py
 /odisseia/app/shared/api_versions.py
 /odisseia/app/shared/app_link.py
 /odisseia/app/shared/app_version.py
+/odisseia/app/shared/card_order.py
 /odisseia/app/shared/central_ai.py
 /odisseia/app/shared/database.py
+/odisseia/app/shared/dates.py
 /odisseia/app/shared/google_limits.py
 /odisseia/app/shared/http_app.py
 /odisseia/app/shared/internet.py
@@ -810,6 +857,7 @@
 /odisseia/app/shared/security.py
 /odisseia/app/shared/speech_privacy.py
 /odisseia/app/shared/speech_text.py
+/odisseia/app/shared/text.py
 /odisseia/app/shared/usage_estimate.py
 /odisseia/app/shared/ws_ha.py
 /odisseia/app/tables/age-ratings.json
@@ -900,6 +948,7 @@
 /resolvia/frontend/src/shared/basics.js
 /resolvia/frontend/src/shared/calendar.js
 /resolvia/frontend/src/shared/camera.js
+/resolvia/frontend/src/shared/card-order.js
 /resolvia/frontend/src/shared/chat.js
 /resolvia/frontend/src/shared/connection.js
 /resolvia/frontend/src/shared/conversation.js
@@ -913,6 +962,7 @@
 /resolvia/frontend/src/shared/fold-all.js
 /resolvia/frontend/src/shared/folds.js
 /resolvia/frontend/src/shared/fonts.js
+/resolvia/frontend/src/shared/frame-height.js
 /resolvia/frontend/src/shared/ha-theme.js
 /resolvia/frontend/src/shared/how-to.js
 /resolvia/frontend/src/shared/icon-set.js
@@ -948,6 +998,7 @@
 /resolvia/frontend/src/shared/text-areas.js
 /resolvia/frontend/src/shared/unsaved-changes.js
 /resolvia/frontend/src/shared/usage-panel.js
+/resolvia/frontend/src/shared/voice-recorder.js
 /resolvia/frontend/src/shared/voice.js
 /resolvia/frontend/vendor/LUCIDE-LICENSE.txt
 /resolvia/frontend/vendor/lit-all.min.js
@@ -957,11 +1008,14 @@
 /resolvia/rootfs/app/shared/ai-base.js
 /resolvia/rootfs/app/shared/ai-errors.js
 /resolvia/rootfs/app/shared/ai-memory.js
+/resolvia/rootfs/app/shared/app-link.js
 /resolvia/rootfs/app/shared/app-messages.js
 /resolvia/rootfs/app/shared/backup-files.js
+/resolvia/rootfs/app/shared/chat-text.js
 /resolvia/rootfs/app/shared/correria.js
 /resolvia/rootfs/app/shared/data-notice.js
 /resolvia/rootfs/app/shared/database.js
+/resolvia/rootfs/app/shared/dates.js
 /resolvia/rootfs/app/shared/ha.js
 /resolvia/rootfs/app/shared/holidays-api.js
 /resolvia/rootfs/app/shared/holidays.js
@@ -971,6 +1025,8 @@
 /resolvia/rootfs/app/shared/live-tables.js
 /resolvia/rootfs/app/shared/manual.js
 /resolvia/rootfs/app/shared/moved-app.js
+/resolvia/rootfs/app/shared/notebook-inbox.js
+/resolvia/rootfs/app/shared/pdf-footer.js
 /resolvia/rootfs/app/shared/pdf-tags.js
 /resolvia/rootfs/app/shared/pdf.js
 /resolvia/rootfs/app/shared/people-colors.js
@@ -983,6 +1039,7 @@
 /resolvia/rootfs/app/shared/speech-privacy.js
 /resolvia/rootfs/app/shared/store-base.js
 /resolvia/rootfs/app/shared/table-addresses.js
+/resolvia/rootfs/app/shared/text.js
 /resolvia/rootfs/app/shared/usage.js
 /resolvia/rootfs/app/shared/voice.js
 /resolvia/rootfs/app/shared/ws.js
@@ -1003,15 +1060,18 @@
 /resolvia/tests/admin-only.test.mjs
 /resolvia/tests/ai-cards.test.mjs
 /resolvia/tests/ai-memory-mixin.test.mjs
+/resolvia/tests/app-link.test.mjs
 /resolvia/tests/attachments.test.mjs
 /resolvia/tests/camera.test.mjs
 /resolvia/tests/chat-paste.test.mjs
+/resolvia/tests/chat-text.test.mjs
 /resolvia/tests/choice-keys.test.mjs
 /resolvia/tests/connection.test.mjs
 /resolvia/tests/copy-files.test.mjs
 /resolvia/tests/correria-extra.test.mjs
 /resolvia/tests/data-notice.test.mjs
 /resolvia/tests/database.test.mjs
+/resolvia/tests/dates.test.mjs
 /resolvia/tests/field-value.test.mjs
 /resolvia/tests/fold-all.test.mjs
 /resolvia/tests/folds.test.mjs
@@ -1030,8 +1090,10 @@
 /resolvia/tests/only-once.test.mjs
 /resolvia/tests/open-path.test.mjs
 /resolvia/tests/opening.py
+/resolvia/tests/pdf-footer.test.mjs
 /resolvia/tests/pdf-icons.test.mjs
 /resolvia/tests/pdf-tags.test.mjs
+/resolvia/tests/request-body.test.mjs
 /resolvia/tests/screen-data.test.mjs
 /resolvia/tests/screen_reader.py
 /resolvia/tests/screen_ruler.py
@@ -1041,6 +1103,7 @@
 /resolvia/tests/site-apps.test.mjs
 /resolvia/tests/speak.test.mjs
 /resolvia/tests/steady-title.test.mjs
+/resolvia/tests/text.test.mjs
 /resolvia/tests/unsaved-changes.test.mjs
 /resolvia/tests/usage-prices.test.mjs
 /resolvia/tests/window_footer.py

@@ -17,7 +17,8 @@ import wave
 
 from integrations import alexa
 from integrations.apps import ToolError
-from integrations.house_assist import fold
+from shared import safe_files
+from shared.text import fold_keep_spaces
 
 AlexaError = alexa.AlexaError
 RATE = 16000                  # a gravação da tela: 16 bits, mono
@@ -53,7 +54,7 @@ def as_mp3(pcm):
 
 
 def _k(text):
-    return " ".join(fold(text).split())
+    return " ".join(fold_keep_spaces(text).split())
 
 
 def compare(pairs, A, B):
@@ -181,11 +182,7 @@ class Home:
         self.options, self.use, self.public_item, self.read_shopping, self.log, self.converter, self.clock = options, use, public_item, read_shopping, log, converter, clock
         self.wakes = threading.Event()
         self._lock, self._audios, self._watched_items, self._errors, self._time = threading.Lock(), {}, {}, {}, 0
-        try:
-            with open(self.file, encoding="utf-8") as f:
-                self._est = json.load(f)
-        except (OSError, ValueError):
-            self._est = {}
+        self._est = safe_files.read_dict(self.file)
 
     def is_enabled(self):
         return self.account.state()["ligada"]

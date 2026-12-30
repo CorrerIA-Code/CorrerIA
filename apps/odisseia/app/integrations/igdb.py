@@ -7,13 +7,13 @@ import json
 import re
 import threading
 import time
-import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
 from integrations.igdb_popularity import QUERY, PopularityTypes
+from shared.text import fold_symbols
 
 API = "https://api.igdb.com/v4"
 TOKEN = "https://id.twitch.tv/oauth2/token"
@@ -137,8 +137,8 @@ class IGDB:
             return [summary(x) for x in rs if valid(x, NOT_BY_NAME)]
         rs = self._ask_for("games", f'search "{q}"; {FIELDS} where version_parent = null; limit 40;')
         games = [summary(x) for x in rs if valid(x, NOT_IN_SEARCH)]
-        target, cols, sights = _sa(text), [], set()
-        if len(text) >= 3 and not any(_sa(j["nome"]) == target for j in games):
+        target, cols, sights = fold_symbols(text), [], set()
+        if len(text) >= 3 and not any(fold_symbols(j["nome"]) == target for j in games):
             # O search do IGDB põe na frente os jogos mais conhecidos da série, e o do nome pedido pode ficar fora dos 40. O nome inteiro e o apelido
             # (o alternative_names, como «WoW») vêm na frente.
             try:
@@ -156,7 +156,7 @@ class IGDB:
                 pass
         for j in games:
             c = j.get("colecao")
-            if c and c["id"] not in sights and target in _sa(c["nome"]):
+            if c and c["id"] not in sights and target in fold_symbols(c["nome"]):
                 sights.add(c["id"])
                 cols.append(as_collection(c))
         return cols[:2] + games[:20]
@@ -290,11 +290,6 @@ class IGDB:
         if len(datum) > MAX_IMG or datum[:3] != b"\xff\xd8\xff":
             return None
         return datum
-
-
-def _sa(s):
-    s = unicodedata.normalize("NFKD", str(s or "").lower())
-    return " ".join("".join(c for c in s if not unicodedata.combining(c)).split())
 
 
 def _txt(v, n):

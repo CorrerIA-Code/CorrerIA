@@ -26,7 +26,6 @@ WEB_ALLOW_LOCAL = settings.DEV and os.environ.get("INV_WEB_ALLOW_LOCAL") == "1" 
 WEB_PAGE_MAX = 3 * 1024 * 1024
 WEB_IMG_MAX = 8 * 1024 * 1024
 WEB_JOB_TTL = 30 * 60
-WEB_JOB_ID = re.compile(r"[a-f0-9]{16}")
 WEB_JOBS: dict[str, dict] = {}
 WEB_LOCK = threading.Lock()
 

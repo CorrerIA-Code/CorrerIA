@@ -27,7 +27,7 @@ from datetime import datetime
 import contextlib
 
 from data import tables
-from shared import ai_errors, api_versions
+from shared import ai_errors, api_versions, safe_files
 
 API = "https://notebook.googleapis.com/{v}"
 UPLOAD = "https://notebook.googleapis.com/upload/{v}"
@@ -166,12 +166,7 @@ class Notebook:
 
     # ---- o arquivo (só no /data, 600)
     def read(self):
-        try:
-            with open(self.file, encoding="utf-8") as f:
-                d = json.load(f)
-            return d if isinstance(d, dict) else {}
-        except (OSError, ValueError):
-            return {}
+        return safe_files.read_dict(self.file)
 
     def write(self, d):
         d.pop("plano", None)  # O Plano do Google saiu; o de antes some na próxima gravação

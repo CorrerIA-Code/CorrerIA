@@ -21,6 +21,7 @@ from services import stores
 from services import streaming_list
 import settings
 from shared import safe_files
+from shared.dates import moment_or_none
 
 # ---------------------------------------------------------------- Os streamings da casa
 STREAMINGS_TICK = max(1, int(os.environ.get("ODISSEIA_STREAMINGS_TICK") or 600))
@@ -56,12 +57,7 @@ def gerencia_return():
 
 
 def entered_read():
-    try:
-        with open(ENTERED_FILE, encoding="utf-8") as f:
-            m = json.load(f)
-    except (OSError, ValueError):
-        m = {}
-    m = m if isinstance(m, dict) else {}
+    m = safe_files.read_dict(ENTERED_FILE)
     item_list = lambda v: {k: [n for n in x if isinstance(n, str)] for k, x in (v.items() if isinstance(v, dict) else ()) if isinstance(x, list)}  # noqa: E731
     return {"casa": [n for n in m.get("casa") or [] if isinstance(n, str)] if isinstance(m.get("casa"), list) else [], "vistos": item_list(m.get("vistos")),
             "fila": item_list(m.get("fila")), "dia": str(m.get("dia") or "")}
@@ -207,7 +203,7 @@ def exits_return(now=None):
     if isinstance(d, store._DidNotOpen) or not outflows_key():
         return 0
     m, home = exits_read(), SD.what_says(ST.of_home(d["ajustes"]))
-    ha = lambda q, how_much: not m[q] or now - (stores._when_iso(m[q]) or datetime.min) >= how_much  # noqa: E731
+    ha = lambda q, how_much: not m[q] or now - (moment_or_none(m[q]) or datetime.min) >= how_much  # noqa: E731
     other = home != m["casa"]
     if home and (other or ha("em", EXITS_EVERY)) and ha("tentativa", EXITS_CHANGED if other and not m["erro"] else EXITS_AGAIN):
         exits_refresh()
@@ -267,7 +263,7 @@ def sagas_return(now=None):
         m, follows = sagas_read(), SG.in_arow(R.visible(d), d["ajustes"]["sagas_fora"])
         before = new_sagas(d, m)
         m["colecoes"] = {k: c for k, c in m["colecoes"].items() if k in follows}
-        ha = lambda c, q, how_much: not c.get(q) or now - (stores._when_iso(c[q]) or datetime.min) >= how_much  # noqa: E731
+        ha = lambda c, q, how_much: not c.get(q) or now - (moment_or_none(c[q]) or datetime.min) >= how_much  # noqa: E731
         asks = [k for k in follows if ha(m["colecoes"].get(k, {}), "em", SG.EACH) and ha(m["colecoes"].get(k, {}), "tentativa", SG.AGAIN)]
         for k in sorted(asks, key=lambda k: m["colecoes"].get(k, {}).get("em", ""))[:SG.PER_TIME]:
             kind, n = k.split(":")

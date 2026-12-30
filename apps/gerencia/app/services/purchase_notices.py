@@ -2,21 +2,16 @@
 pessoa marcou, no notice_sensors.py), e a compra aprovada entra em Conferir lançamentos. Daqui sai só o que se lança (a loja, o valor,
 o banco, as parcelas), e nada passa pela IA. As frases de cada banco vêm da tabela viva (shared/tables/bank-notices.json, o notice_table.py); o aviso
 que ela não entende vai para o unread_notices.py."""
-import json
-import os
 import re
-import unicodedata
 from datetime import datetime
 
 from services import notice_table
+from shared.live_tables import bundled
+from shared.text import fold_keep_spaces
 
 VALUE = r"(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}"
 MONEY = re.compile(r"R\$?S?\s*(" + VALUE + ")", re.I)
 LOWERCASE_WORDS = {"de", "da", "do", "das", "dos", "e"}
-
-
-def annoying(t):
-    return "".join(c for c in unicodedata.normalize("NFD", str(t or "")) if unicodedata.category(c) != "Mn").lower()
 
 
 def _number(t):
@@ -33,10 +28,10 @@ def name_of_store(t):
 
 def notice_bank(package, text, banks=()):
     """O banco do aviso: um dos da casa que está no nome do aplicativo, um dos comuns, ou um dos da casa dito no texto (o SMS)."""
-    p, t = annoying(package), annoying(text)
-    my_one = [(str(b or ""), re.sub(r"[^a-z0-9]", "", annoying(b))) for b in banks]
+    p, t = fold_keep_spaces(package), fold_keep_spaces(text)
+    my_one = [(str(b or ""), re.sub(r"[^a-z0-9]", "", fold_keep_spaces(b))) for b in banks]
     return (next((b for b, c in my_one if len(c) > 3 and c in re.sub(r"[^a-z0-9]", "", p)), "") or next((n for k, n in _rules.banks if k in p), "")
-            or next((b for b, c in my_one if len(c) > 2 and re.search(r"\b" + re.escape(annoying(b).strip()) + r"\b", t)), ""))
+            or next((b for b, c in my_one if len(c) > 2 and re.search(r"\b" + re.escape(fold_keep_spaces(b).strip()) + r"\b", t)), ""))
 
 
 def texto_inteiro(title, text):
@@ -48,7 +43,7 @@ def read(title, text, rule_list=None):
     """{loja, valor, cartao, parcelas_total} de um aviso de compra aprovada, ou None (outro assunto, ou uma compra que não valeu)."""
     rule_list = rule_list or _rules
     everything = texto_inteiro(title, text)
-    c = annoying(everything)
+    c = fold_keep_spaces(everything)
     if not rule_list.says("compra", c) or not rule_list.says("feita", c) or rule_list.says("nao_e", c):
         return None
     read_data = ler_compra(everything, rule_list)
@@ -60,7 +55,7 @@ def read(title, text, rule_list=None):
 
 def values(everything, rule_list=None):
     """Os valores do aviso que não são o limite nem o saldo que sobrou, na ordem."""
-    return [m for m in MONEY.finditer(everything) if not (rule_list or _rules).not_the_price.search(annoying(everything[:m.start()]))]
+    return [m for m in MONEY.finditer(everything) if not (rule_list or _rules).not_the_price.search(fold_keep_spaces(everything[:m.start()]))]
 
 
 def ler_compra(everything, rule_list=None, amounts=None):
@@ -94,7 +89,7 @@ def lojas_do_aviso(everything, rule_list=None):
     t = re.sub(r"\s+", " ", t)
     for manner in rule_list.stores:
         for store in map(name_of_store, manner.findall(t)):
-            if len(store) > 1 and not set(re.split(r"[\s§]+", annoying(store))) <= rule_list.not_a_store:
+            if len(store) > 1 and not set(re.split(r"[\s§]+", fold_keep_spaces(store))) <= rule_list.not_a_store:
                 yield name_of_store(store.replace("§", " "))
 
 
@@ -138,12 +133,7 @@ def owners(log, states):
     return {ent: src[d] for ent, d in device.items() if ent.startswith("sensor.") and d in src}
 
 
-def _bundled():
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "bank-notices.json"), encoding="utf-8") as f:
-        return json.load(f)["data"]
-
-
-_rules = notice_table.Rules(_bundled())
+_rules = notice_table.Rules(bundled("bank-notices"))
 
 
 def use_table(data):

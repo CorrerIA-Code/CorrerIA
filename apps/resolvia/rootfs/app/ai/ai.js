@@ -2,9 +2,11 @@
 // only uses the AI configured in Home Assistant (ai_task.generate_data) and keeps no API key: the person picks which AI in Mais > Configurações >
 // Integrações > Leitura por IA. Or the Claude or the Gemini of the CorrerIA (the keys stay there; shared/correria.js), in the same selects.
 import { readTimes, durationInstructions, DURATION_STRUCTURE } from "../services/per-task.js";
-import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf } from "./chat.js";
+import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions } from "./chat.js";
 import { MIMES } from "../shared/ai-attachments.js";
 import { AiBase, coded, withMemories, MATERIAL_ONLY, materialOnly } from "../shared/ai-base.js";
+import { foldTrim } from "../shared/text.js";
+import { replyOf } from "../shared/chat-text.js";
 
 export { withMemories, MATERIAL_ONLY, materialOnly };
 
@@ -118,28 +120,21 @@ function structureFor(lists, listName, rooms = [], equips = []) {
   return out;
 }
 
-const fold = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-
 /** An equipment the AI wrote: the same label, or the same name without the room (no loose match: "Ar" is not "Armário"). */
 export function matchExact(name, list) {
-  const n = fold(name);
+  const n = foldTrim(name);
   if (!n || !list || !list.length) return null;
-  const hit = list.find((x) => fold(x.name) === n) || list.find((x) => fold(x.name).replace(/\s*\([^)]*\)$/, "") === n);
+  const hit = list.find((x) => foldTrim(x.name) === n) || list.find((x) => foldTrim(x.name).replace(/\s*\([^)]*\)$/, "") === n);
   return hit ? hit.id : null;
 }
 
 /** The list a name the AI wrote stands for: the same name, or one that contains the other. */
 export function matchList(name, lists) {
-  const n = fold(name);
+  const n = foldTrim(name);
   if (!n || !lists || !lists.length) return null;
-  const exact = lists.find((l) => fold(l.name) === n);
+  const exact = lists.find((l) => foldTrim(l.name) === n);
   if (exact) return exact.id;
-  const near = lists.find((l) => fold(l.name).includes(n) || n.includes(fold(l.name)));
+  const near = lists.find((l) => foldTrim(l.name).includes(n) || n.includes(foldTrim(l.name)));
   return near ? near.id : null;
 }
 
@@ -345,7 +340,7 @@ export function parseSuggestions(raw, count) {
 export class AI extends AiBase {
   /** external: Mais › Configurações › Opções › Serviços externos; off, the AI is not told who from outside does a task. */
   constructor({ external = null, ...more }) {
-    const conversation = { CHAT_STRUCTURE, chatInstructions, parseChatActions, replyOf, cleanChat: (raw) => this._noOutsiders(cleanChat(raw)) };
+    const conversation = { CHAT_STRUCTURE, chatInstructions, parseChatActions, replyOf: replyOf, cleanChat: (raw) => this._noOutsiders(cleanChat(raw)) };
     super({ ...more, app: { nome: "ResolvIA", chave: "resolvia" }, tarefa: task, conversa: conversation, semHa: NO_HA });
     this.external = external || (() => true);
   }

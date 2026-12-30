@@ -12,16 +12,15 @@ import threading
 import time
 from datetime import datetime, timedelta
 
+from shared.dates import moment_or_none
+
 VALID_SEC = 3600       # a leitura vale uma hora; um backup novo (os sensores mudam) lê de novo na hora
 RETRY_SEC = 600      # o Home Assistant não respondeu: a próxima tentativa
 
 
 def _data(x):
-    try:
-        d = datetime.fromisoformat(str(x).replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return d if d.tzinfo else d.astimezone()
+    d = moment_or_none(x)
+    return d if not d or d.tzinfo else d.astimezone()
 
 
 def _largest(*dates):

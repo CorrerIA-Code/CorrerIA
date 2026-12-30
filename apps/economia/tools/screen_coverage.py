@@ -17,13 +17,11 @@ iguais aos dos outros apps que o tools/build_page.py embute e o da página, o pa
 
 Os testes visuais usam portas fixas da família: nunca dois ao mesmo tempo (veja o tests/README.md).
 """
-import argparse
 import importlib
 import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -89,37 +87,7 @@ def _separate(folder):
     return destination
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("nomes", nargs="*", help="os scripts de tests/e2e (sem o .py); sem nenhum, todos")
-    ap.add_argument("--linhas", action="store_true")
-    ap.add_argument("--funcoes", action="store_true")
-    ap.add_argument("--minimo", type=float, default=0)
-    ap.add_argument("--juntar", default="")
-    ap.add_argument("--resumo", default="")
-    a = ap.parse_args()
-
-    sys.path.insert(0, os.path.join(ROOT, "tests"))
-    failed = False
-    folder = a.do_merge
-    if not folder:
-        folder = tempfile.mkdtemp(prefix="cobertura-tela-")
-        env = dict(os.environ, COBERTURA_TELA=folder)
-        r = subprocess.run(["bash", os.path.join("tests", "e2e", "run.sh"), *a.names], cwd=ROOT, env=env)
-        failed = r.returncode != 0
-    screen_coverage = importlib.import_module("screen_coverage")  # o da pasta tests; sem COBERTURA_TELA aqui (só nos testes), o ligar() não faz nada
-    sep = _separate(folder)
-    smaller = screen_coverage.print_page(screen_coverage.do_merge(sep, TARGETS), a.rows, a.functions, a.summary)
-    shutil.rmtree(sep, ignore_errors=True)
-    if not a.do_merge:
-        shutil.rmtree(folder, ignore_errors=True)
-    if failed:
-        print("Algum teste visual falhou (acima).")
-        sys.exit(1)
-    if smaller < a.minimum:
-        print(f"Cobertura da tela {smaller:.1f}% abaixo do mínimo de {a.minimum:g}%.")
-        sys.exit(1)
-
-
 if __name__ == "__main__":
-    main()
+    sys.path.insert(0, os.path.join(ROOT, "tests"))
+    screen_coverage = importlib.import_module("screen_coverage")  # o da pasta tests
+    screen_coverage.report(TARGETS, screen_coverage.run_visuals(ROOT), arrange=_separate)

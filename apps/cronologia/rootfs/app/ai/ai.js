@@ -2,12 +2,13 @@
 // other apps (InventarIA, GerencIA, EconomIA), it only uses the AI configured in Home Assistant (ai_task.generate_data) and keeps no API key: the
 // person picks which AI in Mais › Configurações › Integrações › Leitura por IA. Or the Claude, the Gemini or the ChatGPT of the CorrerIA (the keys
 // stay there; shared/correria.js), in the same selects.
-import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf } from "./chat.js";
+import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions } from "./chat.js";
 import { MIMES } from "../shared/ai-attachments.js";
 import { AiBase, coded, withMemories, MATERIAL_ONLY, materialOnly } from "../shared/ai-base.js";
 import { isCentral, hubLeft } from "../shared/correria.js";
 import { cleanMedCtx, medInfoInstructions, cleanMedInfo } from "./medicine-info.js";
 import { known, toRead } from "../services/vaccine-rules.js";
+import { replyOf } from "../shared/chat-text.js";
 
 export { withMemories, MATERIAL_ONLY, materialOnly };
 

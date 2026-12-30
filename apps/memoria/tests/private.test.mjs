@@ -122,8 +122,8 @@ describe("o armazém", () => {
     assert.deepEqual(s.data.blocks.map((b) => b.name), ["Novo"]);
     const d = normalize(withJournal());
     assert.equal(withOthers(d, d, "u-beto"), d, "o arquivo já tem o bloco: vale o do arquivo");
-    const noBrands = withOthers({ ...d, blocks: [], pages: [], marks: undefined }, { ...d, marks: undefined, blocks: d.blocks.map((b) => (b.id === IDEAS ? { ...b, category: "catcasa0001" } : b)) }, "u-beto");
-    assert.deepEqual([noBrands.blocks[0].category, noBrands.marks], ["catcasa0001", {}], "a categoria que o arquivo tem fica");
+    const noMarks = withOthers({ ...d, blocks: [], pages: [], marks: undefined }, { ...d, marks: undefined, blocks: d.blocks.map((b) => (b.id === IDEAS ? { ...b, category: "catcasa0001" } : b)) }, "u-beto");
+    assert.deepEqual([noMarks.blocks[0].category, noMarks.marks], ["catcasa0001", {}], "a categoria que o arquivo tem fica");
   });
 });
 

@@ -230,8 +230,8 @@ def main():
             print(f"{p['n']:>2}. {pts}/{mx} {p['pergunta']}" + (f"  ({'; '.join(reasons)})" if reasons else ""), flush=True)
     finally:
         clean(folder)
-    os.makedirs(a.exit_, exist_ok=True)
-    file = os.path.join(a.exit_, f"ia_{datetime.now():%Y%m%d-%H%M}.json")
+    os.makedirs(a.saida, exist_ok=True)
+    file = os.path.join(a.saida, f"ia_{datetime.now():%Y%m%d-%H%M}.json")
     with open(file, "w", encoding="utf-8") as f:
         json.dump({"em": datetime.now().isoformat(timespec="seconds"), "ia": a.ia or "padrão", "nota": [total, maximum], "perguntas": out},
                   f, ensure_ascii=False, indent=1)

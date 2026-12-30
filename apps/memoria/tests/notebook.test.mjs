@@ -5,7 +5,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { Notebook, blockMarkdown, partsOf, brDate, sha256, when, NB_WEEK } from "../rootfs/app/integrations/notebook.js";
+import { Notebook, blockMarkdown, partsOf, brDate, sha256, NB_WEEK } from "../rootfs/app/integrations/notebook.js";
+import { when } from "../rootfs/app/shared/notebook-inbox.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";
 import { kept, tmpDir } from "./_helpers.mjs";
 

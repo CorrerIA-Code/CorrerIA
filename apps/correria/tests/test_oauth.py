@@ -532,11 +532,11 @@ class TestFetchCIMD(unittest.TestCase):
             O.fetch_cimd(DOC)
         self.assertEqual(turned_on, [("2606:2800:220:1::1", 443), ("93.184.216.34", 443)])
         with mock.patch.object(O.socket, "create_connection", side_effect=[OSError("sem rota"), "ligado"]) as cc:
-            self.assertEqual(O._enable(["2606:2800:220:1::1", "93.184.216.34"], 443, 5), "ligado")
+            self.assertEqual(O.internet._enable(["2606:2800:220:1::1", "93.184.216.34"], 443, 5), "ligado")
         self.assertEqual(cc.call_args.args, (("93.184.216.34", 443), 5))
 
     def test_nao_redireciona(self):
-        self.assertIsNone(O._NoRedirect().redirect_request(None, None, 302, "Found", {}, "https://outro.com"))
+        self.assertIsNone(O.internet.NoRedirect().redirect_request(None, None, 302, "Found", {}, "https://outro.com"))
 
 
 if __name__ == "__main__":

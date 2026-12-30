@@ -10,16 +10,11 @@ import calendar
 import re
 from datetime import date, timedelta
 
+from shared.dates import day_or_none
+
 MONTHS = 12       # sem o dia da compra, a garantia do fabricante conta como a comum, de 1 ano
 MONTHS_MAX = 120
 ID = re.compile(r"[A-Za-z0-9_-]{1,60}")
-
-
-def _day(v):
-    try:
-        return date.fromisoformat(str(v or "")[:10])
-    except ValueError:
-        return None
 
 
 def add_months(d, n: int):
@@ -54,23 +49,23 @@ def clean(v, has=(), before=None, today=None) -> dict:
     out = {"id": cid, "nome": c["nome"], "meses": c["meses"]}
     at = v["em"] if "em" in v else same.get("em")
     if at:
-        d = _day(at)
+        d = day_or_none(at)
         if not d or not date(2000, 1, 1) <= d <= today + timedelta(days=1):
             raise ValueError("Comprei no cartão: o dia da compra, até hoje, como 20/12/2026.")
         out["em"] = d.isoformat()
     b = v["bilhete"] if "bilhete" in v else same.get("bilhete")
     if b:
-        out["bilhete"] = (_day(b) or today).isoformat() if b is not True else today.isoformat()
+        out["bilhete"] = (day_or_none(b) or today).isoformat() if b is not True else today.isoformat()
     return out
 
 
 def until(warranty, c, bought="") -> str:
     """Até quando vai a garantia com a do cartão (AAAA-MM-DD): a do fabricante mais outro tanto, até o limite do cartão. comprado: o dia
     da compra que o app sabe por outro caminho (a nota, o Comprei pela internet). Vazio sem a garantia do fabricante."""
-    g = _day(warranty)
+    g = day_or_none(warranty)
     if not g or not c:
         return ""
-    d = _day(c.get("em")) or _day(bought)
+    d = day_or_none(c.get("em")) or day_or_none(bought)
     original = round((g - d).days / 30.4375) if d else MONTHS
     n = min(c["meses"], original)
     return add_months(g, n).isoformat() if n > 0 else ""

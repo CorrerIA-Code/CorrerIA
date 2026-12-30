@@ -9,7 +9,8 @@ import urllib.parse
 from datetime import date, datetime, timedelta
 
 from ai.private_numbers import clean
-from services.watch_rules import plain, short
+from services.watch_rules import short
+from shared.text import fold_keep_spaces
 
 TITLE = "Assuntos acompanhados"
 WHERE = "Mais › Configurações › Integrações › Acompanhar assuntos"
@@ -68,8 +69,8 @@ def only_sites(want, sites):
     """«O que interessa» pede só os sites de preferência? («só nesses sites», «apenas no moddb»)"""
     if not sites:
         return False
-    names = "|".join(re.escape(plain(n)) for s in sites for n in (s["nome"], s["endereco"]) if n)
-    return bool(re.search(rf"\b(?:so|somente|apenas|unicamente)\b[^.;,\n]{{0,40}}(?:\b(?:[nd]?(?:ess|est)es|meus|[nd]os) sites\b|\bsites (?:de preferencia|da lista)\b|{names})", plain(want)))
+    names = "|".join(re.escape(fold_keep_spaces(n)) for s in sites for n in (s["nome"], s["endereco"]) if n)
+    return bool(re.search(rf"\b(?:so|somente|apenas|unicamente)\b[^.;,\n]{{0,40}}(?:\b(?:[nd]?(?:ess|est)es|meus|[nd]os) sites\b|\bsites (?:de preferencia|da lista)\b|{names})", fold_keep_spaces(want)))
 
 
 # ------------------------------------------------------------ cada assunto
@@ -196,7 +197,7 @@ def link_key(link):
 
 
 def name_key(name):
-    return re.sub(r"[^a-z0-9]+", "", plain(name))
+    return re.sub(r"[^a-z0-9]+", "", fold_keep_spaces(name))
 
 
 def _line(text, size):

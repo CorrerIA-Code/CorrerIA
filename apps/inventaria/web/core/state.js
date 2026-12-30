@@ -122,6 +122,7 @@ export const electricityTxt = (g) => (g.kwh == null ? `Medindo há ${plural(g.di
 export const pillTxt = (p) => (!p || !p.tipo ? "" : p.n > 1 ? `${p.n} ${p.tipo}` : p.tipo);
 export const memoriaOn = () => S.settings.memoria === true && S.memoria === true;
 export const rateOf = (it) => { const t = (S.gerencia && S.gerencia.taxas) || {}, c = it.cat || "outros"; return c in t ? +t[c] : 10; };
+export const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const localDay = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
 export function todayValue(it, today = new Date()) {
   const v = +it.value || 0, d0 = localDay(it.valueAt || it.createdAt);

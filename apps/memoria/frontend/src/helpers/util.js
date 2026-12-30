@@ -27,7 +27,8 @@ export const CHOICES_CSS = [
 // ---------- text ----------
 
 // fold (accents and case ignored), firstLine (the title of a sheet) and achou (the search by words) are shared with the server
-export { fold, firstLine, didFind, whereFound } from "../../../rootfs/app/helpers/writing.js";
+export { firstLine, didFind, whereFound } from "../../../rootfs/app/helpers/writing.js";
+export { foldKeepSpaces as fold } from "../../../rootfs/app/shared/text.js";
 
 /** Alguma folha escrita na casa: sem nenhuma, os Gráficos e o Relatório não têm o que mostrar. */
 export const hasSheet = (data) => ((data && data.pages) || []).some((p) => String(p.text || "").trim());

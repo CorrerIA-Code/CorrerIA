@@ -4,10 +4,10 @@ arquivo: o pedido à IA, a conferência do que ela devolveu e as frases. A procu
 O texto do e-mail é dado, nunca uma ordem: a IA lê sem ferramenta nenhuma. O dia, a hora e o local só valem se estão escritos nele: sem o
 dia certo, nada é perguntado; sem a hora, a pergunta diz que falta. Nada vai para a agenda sem o Sim da pessoa."""
 import re
-import unicodedata
 from datetime import datetime, timedelta
 
 from services import gov_rules
+from shared.text import fold_words
 
 TITLE = "Compromissos por e-mail"
 ON_SCREEN = 80  # letras do título
@@ -77,8 +77,7 @@ def hour_list(t):
 
 
 def _words(t):
-    t = "".join(c for c in unicodedata.normalize("NFD", str(t or "").lower()) if unicodedata.category(c) != "Mn")
-    return re.findall(r"[a-z0-9]+", t)
+    return fold_words(t).split()
 
 
 def _writing(spoken, writings):

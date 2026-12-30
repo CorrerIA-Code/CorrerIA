@@ -2,16 +2,16 @@
 import { screenRequest } from "../shared/ha.js";
 import { toICS } from "../helpers/events.js";
 import { seriesOf, ownerOf, msFrom } from "../data/series.js";
-import { ymdFrom } from "../data/history.js";
 import { appData, eventsCSV, backupZip, parseImport, listVersions, readVersion, fileStamp } from "../data/data.js";
 import { oldBackups } from "../data/old-copies.js";
 import { VERSION } from "../helpers/version.js";
-import { download, log, sendJson } from "../shared/http.js";
+import { download, log, readBody, sendJson } from "../shared/http.js";
 import { MAX_UPLOAD, store, accountOf, say, backups, files, coded, adminsOnly, tables, tableTitles } from "../services/context.js";
 import { home, deleted } from "../services/wiring.js";
 import { isCal, fetchEvents, checkRange, isConnected, inTime, nameOfCal, allEvents, appEvents } from "../services/calendars.js";
 import { zipAttachments, versionAttachments, bringData, putAlso, bringBack, noCopies, startFromScratch } from "../services/swap-data.js";
 import { makeBackup } from "../services/copies.js";
+import { toIsoDay } from "../shared/dates.js";
 
 /** Os dados: versões, backups, apagados, cópias e começar do zero. */
 export const dataRoutes = {
@@ -123,41 +123,26 @@ export async function handleImport(req, res) {
     req.resume();
     return sendJson(res, no.status, { error: no.message, code: no.code });
   }
-  const chunks = [];
-  let size = 0;
-  let aborted = false;
-  req.on("data", (c) => {
-    size += c.length;
-    // too big: stop keeping it, but read to the end so the answer (413) reaches the browser
-    // (closing mid-upload made it see a broken connection); far too big: close
-    if (aborted) {
-      if (size > MAX_UPLOAD * 4) req.destroy();
-      return;
-    }
-    if (size > MAX_UPLOAD) {
-      aborted = true;
-      chunks.length = 0;
-      return;
-    }
-    chunks.push(c);
-  });
-  req.on("end", async () => {
-    if (aborted) return sendJson(res, 413, { error: "O arquivo passa de 30 MB, o máximo para importar." });
-    let name = "";
-    try {
-      name = decodeURIComponent(req.headers["x-file-name"] || "");
-    } catch {
-      /* keep empty */
-    }
-    try {
-      const buf = Buffer.concat(chunks);
-      const raw = parseImport(buf, name);
-      sendJson(res, 200, await screenRequest(() => bringData(raw, "antes-de-importar", `importado de ${name || "arquivo"}`, zipAttachments(buf))));
-    } catch (err) {
-      log.warn(`Importação falhou: ${err.message}`);
-      sendJson(res, 400, { error: say(err), code: err.code || "failed" });
-    }
-  });
+  let buf;
+  try {
+    buf = await readBody(req, MAX_UPLOAD);
+  } catch (err) {
+    if (err.code === "too_big") sendJson(res, 413, { error: "O arquivo passa de 30 MB, o máximo para importar." });
+    return; // sem o too_big, quem mandava foi embora
+  }
+  let name = "";
+  try {
+    name = decodeURIComponent(req.headers["x-file-name"] || "");
+  } catch {
+    /* keep empty */
+  }
+  try {
+    const raw = parseImport(buf, name);
+    sendJson(res, 200, await screenRequest(() => bringData(raw, "antes-de-importar", `importado de ${name || "arquivo"}`, zipAttachments(buf))));
+  } catch (err) {
+    log.warn(`Importação falhou: ${err.message}`);
+    sendJson(res, 400, { error: say(err), code: err.code || "failed" });
+  }
 }
 
 export async function handleExport(url, res) {
@@ -175,7 +160,7 @@ export async function handleExport(url, res) {
     for (const id of ids) {
       const events = await fetchEvents(id, src.toISOString(), finish.toISOString());
       const gap = new Set(events.filter(inIt).map(ownerOf));
-      cals.push({ entity_id: id, name: nameOfCal(id), series: seriesOf(events, { ate: ymdFrom(new Date(finish - 1)) }).filter((e) => (e.rrule ? gap.has(ownerOf(e)) : inIt(e))) });
+      cals.push({ entity_id: id, name: nameOfCal(id), series: seriesOf(events, { ate: toIsoDay(new Date(finish - 1)) }).filter((e) => (e.rrule ? gap.has(ownerOf(e)) : inIt(e))) });
     }
     const body = Buffer.from(toICS(cals), "utf8");
     const t = new Date();

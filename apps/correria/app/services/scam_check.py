@@ -2,7 +2,6 @@
 import re
 import time
 
-from integrations import house_assist
 from services import scam_signs
 from ai import ai_correria as ia
 from ai import provider_apis
@@ -10,6 +9,7 @@ from ai import answer, home_ai
 from services import config, government_emails
 import context
 import settings
+from shared.text import fold_keep_spaces
 
 # ----------------------------------------------------------------
 # A resposta é montada pelo scam_signs.py, com os fatos conferidos daqui, e não pela IA: ela só lê o print e acha trechos. A mensagem suspeita é
@@ -74,7 +74,7 @@ def _screenshot_scam(key, photos, msg):
     except (ia.AiError, provider_apis.ProviderError) as e:
         SCAM_ASKS[key] = time.time()  # o texto que vier depois é o da mensagem
         return f"Não consegui ler o print. {e} Cole o texto da mensagem aqui."
-    if len(read_data) < 8 or re.match(r"sem texto\b", house_assist.fold(read_data)):
+    if len(read_data) < 8 or re.match(r"sem texto\b", fold_keep_spaces(read_data)):
         SCAM_ASKS[key] = time.time()
         return "Não achei texto no print. Cole a mensagem aqui."
     answer.STEPS[key] = "Conferindo a mensagem…"

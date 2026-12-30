@@ -3,7 +3,7 @@
 # own (light and then dark, changed while the app is open) the app paints that background and publishes that card;
 # opened on its own (no Home Assistant), the default theme of Home Assistant (#fafafa and #111111).
 #
-# Uses the preview (no server): cd frontend && node build.mjs, then tests/e2e/run.sh tema_ha
+# Uses the preview (no server): python3 tools/build.py memoria, at the root, then tests/e2e/run.sh tema_ha
 import os as _os
 import sys
 from pathlib import Path

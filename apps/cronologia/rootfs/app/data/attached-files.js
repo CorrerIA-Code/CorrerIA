@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { foldTrim } from "../shared/text.js";
 
 export const MAX_BYTES = 15 * 1024 * 1024;
 export const MAX_PER_ITEM = 6;
@@ -264,7 +265,6 @@ export class Files {
         changed = true;
       } else if (!broke) fs.rmSync(path.join(this.dir, d), { recursive: true, force: true });
     }
-    const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     const withAttachments = new Set(Object.values(c.itens).map((it) => it.chave));
     for (const [h, it] of Object.entries(c.itens)) {
       const v = sights[it.chave];
@@ -277,7 +277,7 @@ export class Files {
       }
       const cal = it.chave.split("|")[0];
       if (!readSet(cal) || (it.ultimo_dia && since && it.ultimo_dia < since)) continue;
-      const newOne = it.titulo && Object.entries(sights).find(([k, x]) => k.split("|")[0] === cal && !withAttachments.has(k) && x.tipo === it.tipo && fold(x.titulo) === fold(it.titulo));
+      const newOne = it.titulo && Object.entries(sights).find(([k, x]) => k.split("|")[0] === cal && !withAttachments.has(k) && x.tipo === it.tipo && foldTrim(x.titulo) === foldTrim(it.titulo));
       if (newOne) {
         const hp = hashOf(newOne[0]);
         fs.rmSync(path.join(this.dir, hp), { recursive: true, force: true }); // uma pasta sem índice (lixo)

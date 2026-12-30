@@ -15,6 +15,7 @@ import threading
 import contextlib
 
 from services import mail_servers
+from shared import safe_files
 
 WAITING = 300           # de quanto em quanto tempo olha a caixa (s)
 MAX_ACCOUNTS = 5
@@ -153,12 +154,7 @@ class Mailboxes:
 
     # ---- o arquivo
     def accounts(self):
-        try:
-            with open(self.file, encoding="utf-8") as f:
-                b = json.load(f)
-        except (OSError, ValueError):
-            return []
-        return [c for c in (b.get("contas") if isinstance(b, dict) else None) or [] if isinstance(c, dict) and c.get("id") and c.get("senha")]
+        return [c for c in safe_files.read_dict(self.file).get("contas") or [] if isinstance(c, dict) and c.get("id") and c.get("senha")]
 
     def _store(self, accounts):
         self.write(json.dumps({"contas": accounts}, ensure_ascii=False))

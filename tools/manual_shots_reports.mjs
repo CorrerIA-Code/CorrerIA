@@ -1,6 +1,7 @@
 // Os números dos Gráficos e do Relatório dos três apps em Node, que na demonstração não têm servidor: as contas de verdade de cada app, com uma casa
 // inventada. Quem chama é o tools/manual_shots.py; a saída é um JSON: o que cada tela pediria ao servidor.
-import { daysSummary, sumDays, ymdFrom } from "../apps/cronologia/rootfs/app/data/history.js";
+import { daysSummary, sumDays } from "../apps/cronologia/rootfs/app/data/history.js";
+import { toIsoDay } from "../apps/cronologia/rootfs/app/shared/dates.js";
 import { cronologiaReportData, rangeFromKey } from "../apps/cronologia/rootfs/app/reports/report.js";
 import { occurrenceKey } from "../apps/cronologia/rootfs/app/services/kinds.js";
 import { pendingIssues, reportHtml as resolviaHtml } from "../apps/resolvia/rootfs/app/reports/report.js";
@@ -9,7 +10,7 @@ import { annotations, reportHtml as memoriaHtml } from "../apps/memoria/rootfs/a
 
 const DAY = 86400000;
 const now = Date.now();
-const today = ymdFrom(new Date(now));
+const today = toIsoDay(new Date(now));
 const no = (day, time) => new Date(`${day}T${time}:00`).toISOString();
 
 function cronologia() {

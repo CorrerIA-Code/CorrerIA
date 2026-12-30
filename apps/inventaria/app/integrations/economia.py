@@ -13,23 +13,19 @@ from helpers import dates, text_inventaria as text
 from integrations import apps as integrations_apps, gerencia, memoria
 from services import devices, enabled, news
 import settings
+from shared.app_link import read_link
 
 # As compras no EconomIA: na ficha de um consumível, o que ele sabe dele (se está na lista de compras, as últimas compras e a Reposição) e
 # os botões Pôr na lista e Repor. O EconomIA grava share/economia/integracao.json (url, ip_url, chave, compras) só com Consumíveis do
 # InventarIA ligado lá, e responde pelo nome. Daqui só vai o nome (e, no Repor, a duração); nada fica guardado.
 
 def economia_info() -> dict | None:
-    try:
-        with open(settings.ECONOMIA_FILE, encoding="utf-8") as f:
-            info = json.load(f)
-    except (OSError, ValueError):
-        return None
-    ok = isinstance(info, dict) and info.get("chave") and (info.get("url") or info.get("ip_url")) and str(info.get("compras") or "").startswith("/api/")
+    info = read_link(settings.ECONOMIA_FILE, "compras")
     # O EconomIA diz de quais apps aceita compras (compras_de); o que não diz só grava o arquivo com a chave dos consumíveis ligada
-    src = info.get("compras_de") if ok else None
+    src = info.get("compras_de") if info else None
     if src is not None and not (isinstance(src, list) and "InventarIA" in src):
         return None
-    return info if ok else None
+    return info
 
 
 def economia_on() -> bool:

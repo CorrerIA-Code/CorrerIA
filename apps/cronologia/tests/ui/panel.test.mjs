@@ -785,8 +785,6 @@ describe("the panel on the screen", () => {
     assert.doesNotMatch(h, /pn-qd-t/);
     assert.equal(app._pnList(null, "esquerda"), nothing);
     assert.equal(app._pnList({ placar: true }, "esquerda"), nothing);
-    app._blocos = { esquerda: null, meio: null };
-    assert.equal(app._pnBoard(), nothing, "the left block with nothing now");
   });
   it("1.145.0: the nine blocks of the CorrerIA 1.76.0: the fixed cards where it says, the Placar compact, the empty right column away", () => {
     const app = new App();

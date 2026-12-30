@@ -115,6 +115,16 @@ class Page(RouteList):
 
 
 class State(RouteList):
+    def test_does_not_read_the_same_thing_again(self):
+        """A página pede o estado a cada 45 s: o config e as ofertas passam adiante, em vez de serem lidos de novo."""
+        self.config(lista=[{"produto": "Café"}])
+        for route, config_times, offer_times in (("/api/estado", 2, 2), ("/api/graficos", 2, 1)):  # a outra é a de quem confere as lojas e a de quem vê se os dados abriram
+            read, asked = self.S.read_json, []
+            with mock.patch.object(self.S, "_open_config", side_effect=self.S._open_config) as opened, \
+                    mock.patch.object(self.S, "read_json", side_effect=lambda path, *a: asked.append(path) or read(path, *a)):
+                self.assertEqual(self.asks("GET", route)[0], 200)
+            self.assertEqual((opened.call_count, asked.count(self.S.OFFERS)), (config_times, offer_times), route)
+
     def test_estado_com_o_usuario_do_ingress(self):
         _st, d = self.asks("GET", "/api/estado", hdr={"X-Remote-User-Display-Name": "Davi"})
         self.assertEqual(d["usuario"], "Davi")

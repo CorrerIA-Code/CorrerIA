@@ -1,14 +1,15 @@
 // Os gráficos de tendência, do histórico (data/history.js) e das idades (data/ages.js), os mesmos nos Gráficos (resolvia/historico/get), no
 // Relatório (a página e o PDF) e na ferramenta indicadores do CorrerIA. Só conta: nada aqui lê arquivo nem relógio (o agora vem de fora).
-import { DAY, ymd } from "../data/history.js";
+import { DAY } from "../data/history.js";
 import { PEOPLE_COLORS, colorOfPerson } from "../shared/people-colors.js";
+import { toIsoDay } from "../shared/dates.js";
 
 /** O dia de "2026-12-13" ao meio-dia (sem pular nem repetir dia no horário de verão). */
 const noon = (day) => {
   const [y, m, d] = day.split("-").map(Number);
   return new Date(y, m - 1, d, 12).getTime();
 };
-const sumDays = (day, n) => ymd(noon(day) + n * DAY);
+const sumDays = (day, n) => toIsoDay(noon(day) + n * DAY);
 const mapData = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : null);
 const between = (a, b) => Math.round((noon(b) - noon(a)) / DAY);
 /** "13/12". */
@@ -70,7 +71,7 @@ function ofDay(d, ids) {
  * [{nome, cor}]. Devolve {hoje, inicio, historico (os dias de histórico), atrasadas, semanas, idades, pessoas, repetidas, listas, feitas7, criadas7}.
  */
 export function trends({ hist, idades: ages = {}, idadesInicio: startAges = 0, ids = [], now = Date.now(), repete: repeats = true, pessoas: ofHome = [] }) {
-  const today = ymd(now);
+  const today = toIsoDay(now);
   const days = (hist && hist.dias) || {};
   const start = (hist && hist.inicio) || today;
   const historyLog = Math.max(1, between(start, today) + 1);
@@ -140,7 +141,7 @@ export function trends({ hist, idades: ages = {}, idadesInicio: startAges = 0, i
     faixas: bands,
     total: bands.reduce((n, f) => n + f.n, 0),
     paradas: staleItems,
-    desde: since && startAges ? { dia: ymd(startAges), n: since } : null,
+    desde: since && startAges ? { dia: toIsoDay(startAges), n: since } : null,
     sinal: staleItems ? "ruim" : dontKnow || !(bands[0].n + bands[1].n) ? "neutro" : "bom",
     frase: staleItems ? `${oneTwo(staleItems, "parado", "parados")} há mais de 30 dias` : dontKnow ? "" : "Nada parado há mais de 30 dias",
   };
@@ -149,7 +150,7 @@ export function trends({ hist, idades: ages = {}, idadesInicio: startAges = 0, i
   const doneList = ((hist && hist.feitas) || []).filter((e) => so.has(e.l));
   const p28 = now - PEOPLE_DAYS * DAY;
   const p30 = now - DONE_DAYS * DAY;
-  const p7 = ymd(now - 6 * DAY);
+  const p7 = toIsoDay(now - 6 * DAY);
   const who = new Map();
   const done30 = {};
   let noWho = 0;
@@ -162,7 +163,7 @@ export function trends({ hist, idades: ages = {}, idadesInicio: startAges = 0, i
     }
     const p = who.get(e.q) || { nome: e.q, n: 0, semana: 0 };
     p.n++;
-    if (ymd(e.em) >= p7) p.semana++;
+    if (toIsoDay(e.em) >= p7) p.semana++;
     who.set(e.q, p);
   }
   const colors = nameColors([...who.keys()], ofHome);
@@ -264,7 +265,7 @@ export function monthly(hist, ids, now = Date.now()) {
     if (x.retrato) m.ret = x;
     months.set(month, m);
   }
-  const today = ymd(now).slice(0, 7);
+  const today = toIsoDay(now).slice(0, 7);
   const by = (n, d) => Math.round(((n * 7) / d) * 10) / 10;
   return [...months.values()]
     .filter((m) => m.mes <= today)

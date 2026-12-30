@@ -9,12 +9,11 @@ contas da tela (refund_of, reembolsos, entradasReembolso e refund_notices).
 
 O prazo do plano de saúde é o da ANS, contado do pedido: vem da tabela de app/tables ou da mais nova que o data/tables.py baixou, e a pessoa pode pôr o do
 contrato dela."""
-import json
 import math
-import os
 import re
 
 from services import calc
+from shared.live_tables import bundled
 
 TO_WHOM = {"plano": "Plano de saúde", "empresa": "Empresa", "pessoa": "Uma pessoa", "outro": "Outro"}
 DUE_DATE = 30  # o que a tela propõe para quem não é o plano
@@ -32,12 +31,7 @@ def check_table(data):
         raise ValueError("plano de saúde: o prazo do reembolso")
 
 
-def _bundled():
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "health-plan.json"), encoding="utf-8") as f:
-        return json.load(f)["data"]
-
-
-_table = _bundled()
+_table = bundled("health-plan")
 
 
 def use_table(data):

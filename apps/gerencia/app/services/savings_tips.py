@@ -50,12 +50,7 @@ SIMULATED_TIPS = {
 
 
 def read_tips():
-    try:
-        with open(TIPS_FILE, encoding="utf-8") as f:
-            c = json.load(f)
-        return c if isinstance(c, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    return safe_files.read_dict(TIPS_FILE)
 
 
 def fetch_page(serv):

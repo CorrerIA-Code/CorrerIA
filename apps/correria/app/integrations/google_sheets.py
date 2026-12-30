@@ -18,7 +18,6 @@ import re
 import secrets
 import threading
 import time
-import unicodedata
 import urllib.parse
 from datetime import date, datetime, timedelta
 
@@ -29,7 +28,8 @@ from integrations import sheet_rows as L
 from integrations.google_account import GoogleError
 from integrations.sheet_rows import ListError
 import contextlib
-from shared import api_versions
+from shared import api_versions, safe_files
+from shared.text import fold
 
 SHEETS = "https://sheets.googleapis.com/{v}/spreadsheets"
 DRIVE = "https://www.googleapis.com/drive/{v}/files"
@@ -47,11 +47,6 @@ MAX_BLOCKS = 50
 MAX_BYTES = 5_000_000  # o envio de um documento vai até 5 MB
 NEW_NOTICE_F = 7 * 86400  # por quantos dias a tela diz que criou outra no lugar da apagada
 OF_MEMORIA = ("resumo", "ler_bloco", "ler_folha")
-
-
-def _norm(s):
-    s = unicodedata.normalize("NFD", str(s or "").lower())
-    return " ".join("".join(c for c in s if unicodedata.category(c) != "Mn").split())
 
 
 # ---------------------------------------------------------------- os pedidos da planilha
@@ -202,13 +197,9 @@ class Spreadsheets:
     def state(self):
         """O de agora. O de outra conta do Google, ou de outra casa (um backup importado), não vale: recomeça, e os arquivos são achados
         pela marca."""
-        try:
-            with open(self.state_file, encoding="utf-8") as f:
-                d = json.load(f)
-        except (OSError, ValueError):
-            d = {}
+        d = safe_files.read_dict(self.state_file)
         account, home = self.account.who(), self.choices()["casa"]
-        if not isinstance(d, dict) or d.get("conta") != account or d.get("casa") != home or not isinstance(d.get("itens"), dict):
+        if d.get("conta") != account or d.get("casa") != home or not isinstance(d.get("itens"), dict):
             d = {"conta": account, "casa": home, "itens": {}}
         return d
 
@@ -492,11 +483,11 @@ class Spreadsheets:
         """correria_atualizar_planilha: atualiza uma das escolhidas agora e devolve o link."""
         if not self.account.is_connected():
             raise ValueError(self.account.public_item()["vencido"] or "O CorrerIA não está na conta do Google. A pessoa entra em Mais › Configurações › Integrações › Conta do Google.")
-        e, n = self.choices(), _norm(which)
+        e, n = self.choices(), fold(which)
         keys = self.keys(e)
         if not keys:
             raise ValueError("Nenhuma lista foi escolhida. A pessoa escolhe em Mais › Configurações › Integrações › Conta do Google.")
-        names = {k: _norm(self.name(k, e)) for k in keys}
+        names = {k: fold(self.name(k, e)) for k in keys}
         # um bloco do MemorIA pode ter o nome de uma lista: vale a lista, que vem antes. A chave de dentro (compras), só sem nome igual
         found = [k for k in keys if names[k] == n][:1] or [k for k in keys if k == which] or [k for k in keys if n and n in names[k]]
         if len(found) != 1:

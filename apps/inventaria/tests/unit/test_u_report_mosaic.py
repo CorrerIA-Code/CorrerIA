@@ -6,11 +6,12 @@
   vai para a página seguinte, e um mais alto que uma página vai em partes); no fim de cada página, o último de cada coluna
   estica até o fim do mais comprido.
 A casa de teste e gráficos inventados."""
+import importlib
 import re
 import unittest
 import zlib
 
-import _boot  # noqa: F401 (põe o app no caminho, também com este arquivo sozinho)
+importlib.import_module("_boot")  # o caminho do app, também com este arquivo sozinho
 from shared import pdf
 from reports import report_inventaria as report
 from test_u_report import NOW, HOME, CATS, texts, thumb

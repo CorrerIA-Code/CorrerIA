@@ -7,6 +7,7 @@ import { parseKind, occurrenceKey, awayOn, afterStuck, thousands, waitDevice } f
 import { oneMany } from "../reports/report-texts.js";
 import { holiday } from "../shared/holidays.js";
 import { KEEP_CHECKS_DAYS } from "./store.js";
+import { toIsoDay } from "../shared/dates.js";
 
 export const KEEP_DAYS = 400;
 export const MONTHS_KEPT = 36;
@@ -18,9 +19,8 @@ const DAY = 86400000;
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const LONG_MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const pad = (n) => String(n).padStart(2, "0");
-export const ymdFrom = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const noon = (ymd) => new Date(`${ymd}T12:00:00`);
-export const sumDays = (ymd, n) => ymdFrom(new Date(noon(ymd).getTime() + n * DAY));
+export const sumDays = (ymd, n) => toIsoDay(new Date(noon(ymd).getTime() + n * DAY));
 const between = (a, b) => Math.round((noon(b) - noon(a)) / DAY);
 const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
 const isMonth = (s) => /^\d{4}-\d{2}$/.test(String(s || ""));
@@ -347,7 +347,7 @@ function buckets(start, end) {
     let m = end.slice(0, 7);
     while (`${m}-31` >= start && out.length < 13) {
       const src = `${m}-01` < start ? start : `${m}-01`;
-      const last = ymdFrom(new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0));
+      const last = toIsoDay(new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0));
       out.unshift({ de: src, ate: last > end ? end : last, rotulo: MONTHS[Number(m.slice(5, 7)) - 1] });
       const y = Number(m.slice(0, 4));
       const mm = Number(m.slice(5, 7));

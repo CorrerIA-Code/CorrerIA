@@ -17,6 +17,7 @@ from services import notice_sensors
 from services import due_notices
 import settings
 from shared import phone_notice
+from shared.card_order import chart_cards, charts_order
 
 # ---------------------------------------------------------------- dados
 
@@ -149,20 +150,20 @@ def normalize(d):
     aj["mes_dia"] = int(md) if isinstance(md, (int, float)) and not isinstance(md, bool) and 1 <= md <= 28 and md == int(md) else calc.DEFAULT_CLOSING_DAY
     aj["mes_fixo"] = aj["mes_fixo"][:40] if isinstance(aj.get("mes_fixo"), str) else ""
     # Gráficos › Ordem dos cartões (só os cartões que existem; a ordem vazia é a de sempre)
-    aj["graficos_ordem"] = calc.chart_cards(aj.get("graficos_ordem"))
-    if calc.charts_order(aj["graficos_ordem"]) == list(calc.CARD_GRAPHS):
+    aj["graficos_ordem"] = chart_cards(aj.get("graficos_ordem"), calc.CARD_GRAPHS)
+    if charts_order(aj["graficos_ordem"], calc.CARD_GRAPHS) == list(calc.CARD_GRAPHS):
         aj["graficos_ordem"] = []
-    aj["graficos_ocultos"] = calc.chart_cards(aj.get("graficos_ocultos"))
+    aj["graficos_ocultos"] = chart_cards(aj.get("graficos_ocultos"), calc.CARD_GRAPHS)
     # Agora › Ordem dos cartões, do mesmo jeito
-    aj["agora_ordem"] = calc.chart_cards(aj.get("agora_ordem"), calc.NOW_CARDS)
-    if calc.charts_order(aj["agora_ordem"], calc.NOW_CARDS) == list(calc.NOW_CARDS):
+    aj["agora_ordem"] = chart_cards(aj.get("agora_ordem"), calc.NOW_CARDS)
+    if charts_order(aj["agora_ordem"], calc.NOW_CARDS) == list(calc.NOW_CARDS):
         aj["agora_ordem"] = []
-    aj["agora_ocultos"] = calc.chart_cards(aj.get("agora_ocultos"), calc.NOW_CARDS)
+    aj["agora_ocultos"] = chart_cards(aj.get("agora_ocultos"), calc.NOW_CARDS)
     # Relatório › Ordem dos cartões (com cada aba na ordem de sempre, vazia)
-    aj["relatorio_ordem"] = calc.chart_cards(aj.get("relatorio_ordem"), calc.REL_ALL)
-    if all(calc.charts_order(aj["relatorio_ordem"], ids) == list(ids) for ids in calc.REL_CARDS.values()):
+    aj["relatorio_ordem"] = chart_cards(aj.get("relatorio_ordem"), calc.REL_ALL)
+    if all(charts_order(aj["relatorio_ordem"], ids) == list(ids) for ids in calc.REL_CARDS.values()):
         aj["relatorio_ordem"] = []
-    aj["relatorio_ocultos"] = calc.chart_cards(aj.get("relatorio_ocultos"), calc.REL_ALL)
+    aj["relatorio_ocultos"] = chart_cards(aj.get("relatorio_ocultos"), calc.REL_ALL)
     seen_items = aj.get("avisos_vistos") if isinstance(aj.get("avisos_vistos"), list) else []  # O número do Agora
     aj["avisos_vistos"] = list(dict.fromkeys(x for x in seen_items if isinstance(x, str) and 0 < len(x) <= 160))[-settings.SEEN_NOTICES_MAX:]
     hourly_salary.clean_settings(aj)

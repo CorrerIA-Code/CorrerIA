@@ -5,7 +5,7 @@
 // Mais › Sobre; the header without the name of the house. The charts of the history too (services/trends.js, rep.tend): the late ones over time
 // (a line), created × done per week (columns), the age of the pending ones, who did them and the repeated ones on time × late. The cards in the
 // order of the house and without the hidden ones (Ordem dos cartões), on the page and in the PDF.
-import { drawFooter } from "./pdf-footer.js";
+import { drawFooter } from "../shared/pdf-footer.js";
 import { Pdf, wrap, textWidth } from "../shared/pdf.js";
 import { short } from "../services/trends.js";
 import { percents, subPlace, sumD7, signalPlaces, dueDateSignal, whoDoesSignal } from "../services/chart-signal.js";

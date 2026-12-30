@@ -1,4 +1,4 @@
-// The version is written in one place only: config.yaml (version:). The build (frontend/build.mjs) takes it
+// The version is written in one place only: config.yaml (version:). The build (tools/build_lit.mjs) takes it
 // to the server (rootfs/app/helpers/version.js) and to the screen (__APP_VERSION__ in the bundle and the preview).
 // This test fails when someone bumped config.yaml and forgot `npm run build`, or wrote a version by hand somewhere.
 import { describe, it } from "node:test";

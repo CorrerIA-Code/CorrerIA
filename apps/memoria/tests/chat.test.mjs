@@ -1,7 +1,8 @@
 // Conversa com a IA (rootfs/app/ai/chat.js): what goes to the AI and what its actions may do.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanChat, chatInstructions, parseChatActions, replyOf, MAX_ACTIONS, CHAT_STRUCTURE, FAMILY } from "../rootfs/app/ai/chat.js";
+import { cleanChat, chatInstructions, parseChatActions, MAX_ACTIONS, CHAT_STRUCTURE, FAMILY } from "../rootfs/app/ai/chat.js";
+import { replyOf } from "../rootfs/app/shared/chat-text.js";
 
 const ctx = () => ({
   tela: 'o bloco "Mercado", na folha 2 de 2',

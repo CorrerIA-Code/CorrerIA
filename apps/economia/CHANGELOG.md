@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.195.6
+
+- **Por dentro**: a tela aberta lê os seus dados menos vezes, o que dá menos trabalho ao aparelho. O que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.
+
 ## 1.195.5
 
 - **Brave**: o cartão não diz mais um valor de crédito, que muda. Quanto é e quanto resta, o site do Brave mostra.

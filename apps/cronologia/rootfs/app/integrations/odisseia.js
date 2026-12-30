@@ -1,8 +1,8 @@
 // O que sai no OdisseIA (o app de filmes, séries, jogos e livros da mesma família) nos próximos 30 dias, na agenda, só para ler. O OdisseIA (0.86.0
 // ou mais novo) grava share/odisseia/integracao.json: {app, nome, versao, gravado_em, painel, saem: [{id, tipo, titulo, episodio, dia, quem}]}; aqui
 // só lemos esse arquivo.
-import fs from "node:fs";
 import path from "node:path";
+import { readLink } from "../shared/app-link.js";
 
 const str = (v, max) => (typeof v === "string" ? v : "").trim().slice(0, max);
 const KINDS = new Set(["serie", "filme", "jogo"]);
@@ -35,12 +35,7 @@ export class Odisseia {
 
   /** The file, or null when the OdisseIA is not installed (or is older than 0.86.0). */
   info() {
-    try {
-      const j = JSON.parse(fs.readFileSync(this.file, "utf8"));
-      return j && j.app === "odisseia" && Array.isArray(j.saem) ? j : null;
-    } catch {
-      return null;
-    }
+    return readLink(this.file, (j) => j.app === "odisseia" && Array.isArray(j.saem));
   }
 
   /** Reads the file again; the screens are told only when something changed. */

@@ -1997,7 +1997,7 @@ class TestDialogsWithLittle(Cases):
         self.js("(T.CHG = null, T.finishDictation(), true)")  # sem gravar: nada
         self.js("T.openChat()")
         self.wait()
-        rec = "T.CHG = { stop: () => new Int16Array(T.VOICE_RATE_PT) }"
+        rec = "T.CHG = { stop: () => new Int16Array(T.VOICE_RATE) }"
         self.js(f"(T.CH.rec = 'on', {rec}, T.api.spokenText = async () => ({{}}), T.finishDictation(), true)")
         self.pg.wait_for_function("() => window.GERENCIA_TESTE.CH.rec === 'off'")
         self.assertEqual(self.js("T.CH.erro"), "Não ouvi nada. Toque no microfone e fale.")
@@ -2787,7 +2787,7 @@ class TestSlack(Cases):
 
     def test_fala_que_volta_tarde(self):
         self.js("(T.REC = null, T.finishSpeaking(), true)")  # sem gravar: nada
-        rec = "T.REC = { stop: () => new Int16Array(T.VOICE_RATE_PT) }"
+        rec = "T.REC = { stop: () => new Int16Array(T.VOICE_RATE) }"
         self.js("T.openIA('caixa')")
         self.wait()
         self.js(f"({rec}, T.api.spokenText = async () => {{ throw {{}}; }}, T.finishSpeaking(), true)")

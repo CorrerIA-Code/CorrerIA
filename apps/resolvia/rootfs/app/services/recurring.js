@@ -5,12 +5,12 @@
 import crypto from "node:crypto";
 import { EventEmitter } from "node:events";
 import { pinned, following, daysBetween, comesBackLater } from "./repeat-types.js";
-import { taskKey } from "../data/store.js";
+import { taskKey } from "../helpers/task-key.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 const has = (features, flag) => ((features || 0) & flag) === flag;
 const pad = (n) => String(n).padStart(2, "0");
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const RETRY_MS = 5 * 60 * 1000;
 
 /** The kind of a rule: N days after done (days, no tipo) or a fixed one (tipo with dias or dia, days null). */
@@ -71,12 +71,12 @@ export class Recurring extends EventEmitter {
   _schedule(rule, at, dueDate) {
     if (!rule.tipo) {
       // Somente dias úteis: N days later, or the business day after it
-      const today = ymd(new Date(at));
+      const today = toIsoDay(new Date(at));
       rule.reopen_at = this.reopenTime(at, rule.uteis ? daysBetween(today, comesBackLater(rule, today)) : rule.days);
       delete rule.next_due;
       return;
     }
-    const today = ymd(new Date(at));
+    const today = toIsoDay(new Date(at));
     const due = typeof dueDate === "string" && /^\d{4}-\d{2}-\d{2}/.test(dueDate) ? dueDate.slice(0, 10) : null;
     rule.next_due = following(rule, due, today);
     const days = this.prazos(rule.entity_id) ? 1 : Math.max(1, daysBetween(today, rule.next_due));
@@ -238,7 +238,7 @@ export class Recurring extends EventEmitter {
 
   _dueFields(features, item, rule) {
     // a fixed rule comes back with its next day as the deadline
-    const today = (rule.tipo && rule.next_due) || ymd(new Date(this.now()));
+    const today = (rule.tipo && rule.next_due) || toIsoDay(new Date(this.now()));
     const timed = (item && item.due && item.due.length > 10 && item.due) || rule.due_time;
     if (timed && has(features, F.DUE_DATETIME)) {
       const t = new Date(timed);

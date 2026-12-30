@@ -4,10 +4,10 @@ import re
 import secrets
 from data import tables
 from integrations import photo_album
-from integrations.house_assist import fold
 from board import catalog
 from board import house
 from board import pages
+from shared.text import fold_keep_spaces
 
 
 def clear(q):
@@ -105,9 +105,9 @@ def check(q):
                     raise ValueError("Numa lista pronta, só sensores de potência do Home Assistant.")
             continue
         name = catalog._name(l.get("nome"), "Dê um nome ao quadro.")
-        if fold(name) in names:
+        if fold_keep_spaces(name) in names:
             raise ValueError(f"Já há uma lista «{name}».")
-        names.add(fold(name))
+        names.add(fold_keep_spaces(name))
         sens = l.get("sensores")
         if not isinstance(sens, list) or not sens:
             raise ValueError(f"Escolha pelo menos um sensor para «{name}».")
@@ -175,7 +175,7 @@ def do_change(q, args, states):
             done.append(f"o bloco «{catalog.BLOCK_NAME[b]}» troca a cada {catalog.time_txt(args[k])}")
     name = " ".join(str(args.get("lista") or "").split())
     if name:
-        current = next((l for l in q["listas"] if fold(l["nome"]) == fold(name) or l["id"] == name), None)
+        current = next((l for l in q["listas"] if fold_keep_spaces(l["nome"]) == fold_keep_spaces(name) or l["id"] == name), None)
         if args.get("apagar") is True:
             if not current:
                 raise ValueError(f"Não há a lista «{name}».")
@@ -185,7 +185,7 @@ def do_change(q, args, states):
             done.append(f"lista «{current['nome']}» apagada")
         else:
             # Um quadro pronto (MODELOS) se adiciona pelo nome dele, sem sensores
-            m = None if current else next((m for m in catalog.BOARD_MODELS if fold(m[1]) == fold(name) or m[0] == fold(name)), None)
+            m = None if current else next((m for m in catalog.BOARD_MODELS if fold_keep_spaces(m[1]) == fold_keep_spaces(name) or m[0] == fold_keep_spaces(name)), None)
             if m:
                 if len(q["listas"]) >= catalog.MAX_LIST_COUNT:
                     raise ValueError(f"Já há {catalog.MAX_LIST_COUNT} listas.")
@@ -225,7 +225,7 @@ def do_change(q, args, states):
                 if current.get("pronta"):
                     raise ValueError("Uma lista pronta não muda de nome.")
                 new_item = catalog._name(args["novo_nome"], "novo_nome vazio.")
-                if any(l is not current and fold(l["nome"]) == fold(new_item) for l in q["listas"]):
+                if any(l is not current and fold_keep_spaces(l["nome"]) == fold_keep_spaces(new_item) for l in q["listas"]):
                     raise ValueError(f"Já há uma lista «{new_item}».")
                 current["nome"] = new_item
                 done.append(f"agora se chama «{new_item}»")

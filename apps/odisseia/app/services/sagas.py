@@ -3,6 +3,7 @@ coleções do que a casa já viu; a parte que sai depois da última vista, e que
 from datetime import date, timedelta
 
 from services import title_rules as R
+from shared.text import fold_symbols
 
 EACH = timedelta(days=7)
 AGAIN = timedelta(hours=6)  # depois de uma leitura que falhou
@@ -68,7 +69,7 @@ def new_list(title_list, outside, collections, today):
             if last and i["data"] > last and i["data"] >= since and key(kind, i["id"]) not in in_list:
                 who = [] if any(not t["quem"] for t in seen_items) else sorted({p for t in seen_items for p in t["quem"]})
                 out[key(kind, i["id"])] = dict(i, tipo=kind, saga=c["nome"], col=int(k.split(":")[1]), viu=who)
-    return sorted(out.values(), key=lambda x: (x["data"], R.strip_accent(x["nome"])))
+    return sorted(out.values(), key=lambda x: (x["data"], fold_symbols(x["nome"])))
 
 
 def row(x, today):

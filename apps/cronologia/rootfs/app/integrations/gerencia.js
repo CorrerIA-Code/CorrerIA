@@ -2,12 +2,11 @@
 // está instalado no mesmo Home Assistant. O GerencIA deixa em
 // /share/gerencia/integracao.json o endereço dele na rede interna dos apps e
 // uma chave; aqui só lemos esse arquivo e chamamos /api/integracao/*.
-import fs from "node:fs";
 import path from "node:path";
 import { again } from "../shared/retry.js";
+import { toIsoDay } from "../shared/dates.js";
+import { readLink } from "../shared/app-link.js";
 
-const pad = (n) => String(n).padStart(2, "0");
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
 const coded = (code, message, more) => Object.assign(new Error(message), { code }, more);
@@ -22,8 +21,8 @@ export function payWith(state, { id, valor: value, data }, now = new Date()) {
   const body = { id };
   if (Number(value) > 0) body.valor = Number(value);
   if (!data) return body;
-  const today = ymd(now);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || data > today || data < ymd(addDays(now, -60))) throw coded("invalid_format", "O dia do pagamento vai de hoje até 60 dias atrás.");
+  const today = toIsoDay(now);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || data > today || data < toIsoDay(addDays(now, -60))) throw coded("invalid_format", "O dia do pagamento vai de hoje até 60 dias atrás.");
   if (state.paga_com_data) body.data = data;
   else if (data !== today) throw coded("gerencia_error", "Este GerencIA não guarda o dia do pagamento. Atualize o GerencIA.");
   return body;
@@ -45,12 +44,7 @@ export class Gerencia {
 
   /** The connection file, or null when the GerencIA is not installed (or turned the connection off). */
   info() {
-    try {
-      const j = JSON.parse(fs.readFileSync(this.file, "utf8"));
-      return j && j.url && j.chave ? j : null;
-    } catch {
-      return null;
-    }
+    return readLink(this.file);
   }
 
   async request(method, route, body) {
@@ -95,7 +89,7 @@ export class Gerencia {
       } else {
         try {
           const t = new Date();
-          const out = await this.request("GET", `/api/integracao/contas?de=${ymd(addDays(t, -62))}&ate=${ymd(addDays(t, 124))}`);
+          const out = await this.request("GET", `/api/integracao/contas?de=${toIsoDay(addDays(t, -62))}&ate=${toIsoDay(addDays(t, 124))}`);
           // avisos (GerencIA 1.61.0): os do Início de lá, sem as contas (já estão aqui); painel: /app/<slug> de lá paga_com_data (GerencIA 1.199.0):
           // lá, uma conta pode ser paga num dia que já passou cofrinhos (GerencIA 1.209.0): o dinheiro de cada criança, para a mesada pelos pontos
           // (services/allowance.js) no_mes: ela pode cair no último dia do mês ou no último dia útil, se ele diz que sabe (como o repete)

@@ -17,6 +17,8 @@ import calendar
 from datetime import date, timedelta
 
 from reports.report_inventaria import CARDS as REL_CARDS, brl, plural
+from shared.card_order import chart_cards, charts_order, order_to_store, visible_cards
+from shared.dates import day_or_none
 
 WAR_WINDOW = 90  # as garantias que acabam nos próximos 90 dias
 WAR_LOGO = 30  # As que acabam nos próximos 30 dias (o garantias_30_dias)
@@ -30,13 +32,6 @@ VALUABLE = 1000  # Um item valioso, de R$ 1 mil ou mais (o valor de hoje)
 CONSUMPTION_MONTHS = 3  # A média do consumo_mes, dos 3 meses fechados de antes (como o Orçamento × realizado do CorrerIA)
 # Os números do mensal que saem das datas dos itens, nos 12 meses (o log só começa na instalação)
 DATED_METRICS = frozenset({"garantias_30_dias", "garantias_90_dias", "bens_valor_hoje", "bens_12_meses"})
-
-
-def _day(s):
-    try:
-        return date.fromisoformat(str(s or "")[:10])
-    except ValueError:
-        return None
 
 
 def dm(d) -> str:
@@ -85,7 +80,7 @@ def runs_out(cons, today, dur_until_at, due=lambda it: False):
     elif week:
         sentence, signal = plural(week, f"consumível acaba{' ou vence' if arrives else ''}", f"consumíveis acabam{' ou vencem' if arrives else ''}") + " esta semana.", "ruim"
     elif nxt:
-        sentence, signal = f"Nada acaba esta semana: o próximo, {nxt[0].get('name') or ''}, {'vence em' if due(nxt[0]) else 'dura até'} {dm(_day(nxt[1]))}.", "bom"
+        sentence, signal = f"Nada acaba esta semana: o próximo, {nxt[0].get('name') or ''}, {'vence em' if due(nxt[0]) else 'dura até'} {dm(day_or_none(nxt[1]))}.", "bom"
     else:
         sentence, signal = "Nada acaba esta semana.", "bom"
     return {"grupos": groups, "acabou": ran_out, "semana": week, "em14": in14, "total": len(with_), "sem": len(cons) - len(with_),
@@ -103,7 +98,7 @@ def warranties(items, today, days_of, attachment_of=lambda it: None, until_of=la
                **({"anexo": a} if (a := attachment_of(it)) else {})} for it, n in nxt]
     if rows:
         p = rows[0]
-        when = "hoje" if p["dias"] == 0 else f"em {dm(_day(p['ate']))}"
+        when = "hoje" if p["dias"] == 0 else f"em {dm(day_or_none(p['ate']))}"
         one = len(rows) == 1
         sentence = (f"{plural(len(rows), 'garantia acaba', 'garantias acabam')} nos próximos {WAR_WINDOW} dias"
                  f"{': ' if one else '; a primeira, '}{p['nome']}, {when}.")
@@ -182,7 +177,7 @@ def depreciation(assets, rate_of, today, today_value):
     """bens: os bens (com valor e data); rate_of(it): a perda por ano em %; valor_hoje(valor, valor_em, taxa, dia): a conta
     do server.py. A série vai de 11 meses atrás a daqui a 12 (24 pontos; o 12º é hoje); um bem conta do dia do valor dele.
     None sem nenhum bem com valor."""
-    with_ = [(it, d0) for it in assets for d0 in [_day(it.get("valueAt") or it.get("createdAt"))] if d0 and float(it.get("value") or 0) > 0]
+    with_ = [(it, d0) for it in assets for d0 in [day_or_none(it.get("valueAt") or it.get("createdAt"))] if d0 and float(it.get("value") or 0) > 0]
     if not with_:
         return None
     series = []
@@ -212,7 +207,7 @@ def depreciation(assets, rate_of, today, today_value):
 def bought_at(it):
     """O dia da última compra de um consumível: o dia de onde o Dura até conta (o cadastro, o Comprei, o Comprei hoje
     do EconomIA, o Substituir) ou, sem ele, o do cadastro. None sem data."""
-    return _day(it.get("durAt") or it.get("createdAt"))
+    return day_or_none(it.get("durAt") or it.get("createdAt"))
 
 
 def consumption(cons, today, bought=bought_at):
@@ -239,7 +234,7 @@ def to_pdf(ctx) -> list:
     g = ctx.get("garantias")
     if g:
         out.append({"id": "garantias", "titulo": "Garantias vencendo", "frase": g["frase"], "sinal": g["sinal"], "total": WAR_WINDOW, "mx": WAR_WINDOW,
-                    "linhas": [{"nome": x["nome"], "sub": "com anexo" if "anexo" in x else "", "v": x["dias"], "txt": dm(_day(x["ate"])),
+                    "linhas": [{"nome": x["nome"], "sub": "com anexo" if "anexo" in x else "", "v": x["dias"], "txt": dm(day_or_none(x["ate"])),
                                 "pv": "hoje" if x["dias"] == 0 else plural(x["dias"], "dia", "dias")} for x in g["linhas"][:10]]})
     v = ctx.get("valiosos")
     if v:
@@ -259,7 +254,7 @@ def _names(item_list, n=3) -> str:
 
 
 def _war_names(rows) -> str:
-    return "; ".join(f"{x['nome'][:40]} em {dm(_day(x['ate']))}" for x in rows[:3]) or "nenhuma"
+    return "; ".join(f"{x['nome'][:40]} em {dm(day_or_none(x['ate']))}" for x in rows[:3]) or "nenhuma"
 
 
 def _one(v) -> str:
@@ -435,27 +430,7 @@ def order_now(saves) -> list:
     return order_to_store(order, NOW_CARDS)
 
 
-def chart_cards(item_list, all_items=CARD_GRAPHS) -> list:
-    """Os ids guardados que existem, sem repetir (um desconhecido sai)."""
-    return list(dict.fromkeys(x for x in item_list if isinstance(x, str) and x in all_items)) if isinstance(item_list, list) else []
-
-
-def charts_order(saves, all_items=CARD_GRAPHS) -> list:
-    """A ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim (o charts_sort_order do card-order.js)."""
-    stays = chart_cards(saves, all_items)
-    return stays + [x for x in all_items if x not in stays]
-
-
 def charts_to_show(settings, all_items=CARD_GRAPHS, screen="graficos") -> list:
-    """Os cartões da tela (Gráficos ou Relatório) na ordem da casa, sem os escondidos (um novo entra ligado; o charts_to_show
-    da tela)."""
-    aj = settings if isinstance(settings, dict) else {}
-    hidden_items = set(chart_cards(aj.get(f"{screen}_ocultos"), all_items))
-    return [x for x in charts_order(aj.get(f"{screen}_ordem"), all_items) if x not in hidden_items]
+    """Os cartões da tela (Gráficos ou Relatório) na ordem da casa, sem os escondidos (o charts_to_show da tela)."""
+    return visible_cards(settings, all_items, screen)
 
-
-def order_to_store(item_list, all_items=CARD_GRAPHS) -> list:
-    """O que vai para o graficos_ordem: só os que existem; a ordem de sempre fica vazia (assim um cartão novo vai para o lugar
-    dele na ordem de sempre, não para o fim)."""
-    order = chart_cards(item_list, all_items)
-    return [] if charts_order(order, all_items) == list(all_items) else order

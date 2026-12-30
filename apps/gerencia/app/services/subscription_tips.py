@@ -17,7 +17,6 @@ from services import subscription_list
 CATALOG, BY_ID = subscription_list.PRICES, subscription_list.PRICE
 
 CURRENCIES = ("BRL", "USD", "EUR", "GBP")
-SYMBOL = {"BRL": "R$", "USD": "US$", "EUR": "€", "GBP": "£"}
 
 # Quanto o valor pago pode diferir do preço do plano para dizer que é aquele plano.
 # Em reais: arredondamento. Em dólar, já com o IOF: o câmbio do cartão e o spread em cima do dólar do Banco Central.

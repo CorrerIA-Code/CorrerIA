@@ -8,19 +8,11 @@ import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 import { plural, colorById, colorVars, didNotSave, failedMsg } from "../helpers/util.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
+import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { loadInto, saveTask } from "../core/load.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
-
-/** How a task is known for its room: the name, folded (same as the server and the CronologIA). */
-export const taskKey = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 255);
 
 /** A link as the server keeps it: one id, or a list of ids (several items, several rooms). */
 const asIds = (v) => (Array.isArray(v) ? v : v ? [v] : []);
@@ -28,14 +20,8 @@ const sameIds = (a, b) => asIds(a).join("|") === asIds(b).join("|");
 
 export const RoomsMixin = (Base) =>
   class extends Base {
-    async _loadRooms(type = "resolvia/rooms/get") {
-      if (!this.hass || !this.hass.resolvia) return;
-      try {
-        this._rooms = await this.hass.callWS({ type });
-      } catch {
-        this._rooms = this._rooms || null;
-      }
-      this.requestUpdate();
+    _loadRooms(type = "resolvia/rooms/get") {
+      return loadInto(this, type, (r) => (this._rooms = r), () => (this._rooms = this._rooms || null));
     }
 
     /** On, and the InventarIA gave the rooms: tasks show and take a room. */
@@ -144,12 +130,7 @@ export const RoomsMixin = (Base) =>
     /** Sets the items of a task (an id, a list of ids; null or [] removes); its room comes from them. */
     async _setTaskEquip(listId, summary, equips) {
       if (!this._equipsOn()) return;
-      try {
-        this._rooms = await this.hass.callWS({ type: "resolvia/equips/set", entity_id: listId, summary, equips: asIds(equips) });
-        this.requestUpdate();
-      } catch (err) {
-        didNotSave(this, err, "o equipamento", failedMsg("Não consegui guardar o equipamento.", err));
-      }
+      await saveTask(this, { type: "resolvia/equips/set", entity_id: listId, summary, equips: asIds(equips) }, (r) => (this._rooms = r), "o equipamento");
     }
 
     /** The items of a task as a tag: one, its name; several, "Vários equipamentos" (which ones: opening the item). */
@@ -298,12 +279,7 @@ export const RoomsMixin = (Base) =>
     /** Sets the room(s) of a task (an id or a list; null or [] removes it). */
     async _setTaskRoom(listId, summary, room) {
       if (!this._roomsOn()) return;
-      try {
-        this._rooms = await this.hass.callWS({ type: "resolvia/rooms/set", entity_id: listId, summary, rooms: asIds(room) });
-        this.requestUpdate();
-      } catch (err) {
-        didNotSave(this, err, "o cômodo", failedMsg("Não consegui guardar o cômodo.", err));
-      }
+      await saveTask(this, { type: "resolvia/rooms/set", entity_id: listId, summary, rooms: asIds(room) }, (r) => (this._rooms = r), "o cômodo");
     }
 
     _renderRoomTag(listId, item) {

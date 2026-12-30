@@ -30,12 +30,7 @@ _lock, _list_lock = threading.Lock(), threading.Lock()
 
 
 def _read():
-    try:
-        with open(STATE_FILE, encoding="utf-8") as f:
-            s = json.load(f)
-        return s if isinstance(s, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    return safe_files.read_dict(STATE_FILE)
 
 
 def _write(s):

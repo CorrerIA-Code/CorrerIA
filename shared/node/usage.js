@@ -7,11 +7,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isQuota } from "./ai-errors.js";
+import { toIsoDay } from "./dates.js";
 
 const DAYS = 120;
 const LAST = 40;
 const pad = (n) => String(n).padStart(2, "0");
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const COUNTS = ["chamadas", "erros", "cota", "tokens", "imagens", "segundos"];
 /** Dollars kept to the millionth (a call of the CorrerIA costs fractions of a cent). */
 const usd = (v) => Math.round(v * 1e6) / 1e6;
@@ -64,7 +64,7 @@ export class AiUsage {
     }
     if (keep) {
       const d = new Date();
-      fs.renameSync(this.file, `${this.file}.ilegivel-${ymd(d)}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`);
+      fs.renameSync(this.file, `${this.file}.ilegivel-${toIsoDay(d)}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`);
     }
     return {};
   }
@@ -77,7 +77,7 @@ export class AiUsage {
     try {
       const u = this.read(true);
       const days = (u.dias = u.dias && typeof u.dias === "object" ? u.dias : {});
-      const day = ymd(new Date());
+      const day = toIsoDay(new Date());
       const d = (days[day] = days[day] || {});
       const real = usage && typeof usage === "object" ? (Number(usage.entrada) || 0) + (Number(usage.saida) || 0) : 0;
       const tokens = Math.round(real || (Number(input) + Number(output)) / 4);
@@ -115,9 +115,9 @@ export class AiUsage {
   summary(now = new Date()) {
     const u = this.read();
     const days = u.dias || {};
-    const today = ymd(now);
+    const today = toIsoDay(now);
     const week = [];
-    for (let i = 6; i >= 0; i--) week.push(ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
+    for (let i = 6; i >= 0; i--) week.push(toIsoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
     const sum = (keys) => {
       const t = { chamadas: 0, erros: 0, cota: 0, tokens: 0, imagens: 0, segundos: 0, custo_usd: 0, tipos: {}, ias: {} };
       for (const k of keys) {
@@ -186,7 +186,7 @@ export class AiUsage {
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
     } catch (err) {
-      const day = ymd(new Date());
+      const day = toIsoDay(new Date());
       if (this.warnedDay !== day) this.log.warn(`Sensor ${this.sensor}: ${err.message}`);
       this.warnedDay = day;
     }

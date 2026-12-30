@@ -20,10 +20,10 @@ from datetime import datetime, timedelta
 from integrations import notify_correria as notices
 from ai import central as C
 from integrations import house_assist
-from integrations.house_assist import fold
 from board import settings
 from board import house
-from shared import phone_notice
+from shared import phone_notice, safe_files
+from shared.text import fold_keep_spaces
 
 KINDS = ("luzes", "ar", "aberturas", "tv", "chuva")
 IN_WORDS = {"luzes": "as luzes", "ar": "o ar e o ventilador", "aberturas": "as portas e janelas", "tv": "a TV e o som", "chuva": "a chuva com janela aberta"}
@@ -90,7 +90,7 @@ def things(states, account, outside=()):
         for s in states:
             if dom(s) == "media_player" and (s.get("state") in PLAYING or dc(s) == "tv" and s.get("state") in ("on", "paused")):
                 by("tv", s, "ligada")
-    order = lambda x: (KINDS.index(x["tipo"]), fold(x["nome"]))  # noqa: E731
+    order = lambda x: (KINDS.index(x["tipo"]), fold_keep_spaces(x["nome"]))  # noqa: E731
     return sorted((x for x in out if x["id"] not in outside), key=order)
 
 
@@ -139,7 +139,7 @@ def sentence(x):
     """«a luz da sala acesa», «os spots da cozinha acesos», «a janela Sala aberta» (o nome que não diz o que é leva o tipo)."""
     name = " ".join(x["nome"].split())
     word = name.split(" ", 1)[0]
-    w, plural = fold(word), False
+    w, plural = fold_keep_spaces(word), False
     if w not in GENRE:
         one = next((c for c in (w[:-1], w[:-2]) if w.endswith("s") and c in GENRE), None)
         w, plural = one or w, bool(one)
@@ -199,7 +199,7 @@ class LastOneOut:
     def data(self):
         with self.lock:
             if self.d is None:
-                self.d = self._valid(C._read_json(self.file))
+                self.d = self._valid(safe_files.read_dict(self.file))
             return self.d
 
     @staticmethod

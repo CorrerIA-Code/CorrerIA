@@ -7,7 +7,7 @@ import { S } from "../core/state.js";
 import { aiRead } from "../screens/ai-reader.js";
 import { html, live } from "../shared/lit.js";
 import { SimulatedRecorder } from "../shared/voice-demo.js";
-import { VoiceRecorder, SPEECH_MAX_S, VOICE_RATE_PT, microphoneError } from "../shared/voice-recorder.js";
+import { Recorder, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
 import { usageChartData } from "./ai-usage.js";
 import { ic } from "./date-field.js";
 import { iaOn, moreSection } from "./search.js";
@@ -51,7 +51,7 @@ export async function startSpeech() {
   if (REC || !AIS) return;
   Object.assign(AIS, { etapa: 'voz', rec: 'starting', secs: 0, erro: '' });
   renderSheet();
-  const g = DEMO && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? new SimulatedRecorder(l => (recLevel = l)) : new VoiceRecorder(l => (recLevel = l));
+  const g = DEMO && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? new SimulatedRecorder(l => (recLevel = l)) : new Recorder(l => (recLevel = l));
   REC = g;
   try { await g.start(); }
   catch (err) {
@@ -59,18 +59,18 @@ export async function startSpeech() {
     if (REC === g) REC = null;
     if (DEMO) { // na prévia, sem permissão de microfone: segue simulado
       const yes = new SimulatedRecorder(l => (recLevel = l)); REC = yes; await yes.start();
-    } else { if (AIS && AIS.etapa === 'voz') { AIS.rec = 'off'; AIS.erro = microphoneError(err); renderSheet(); } return; }
+    } else { if (AIS && AIS.etapa === 'voz') { AIS.rec = 'off'; AIS.erro = micError(err); renderSheet(); } return; }
   }
   if (!AIS || AIS.etapa !== 'voz') { if (REC) REC.cancel(); REC = null; return; }
   AIS.rec = 'on'; renderSheet();
   clearInterval(recTimer);
   recTimer = setInterval(() => {
     if (!REC) return clearInterval(recTimer);
-    const secs = REC.segundos();
+    const secs = REC.seconds();
     const m = $('.voz-mic'), t = $('.voz-tempo');
     if (m) m.style.setProperty('--lvl', recLevel.toFixed(2));
     if (t) t.textContent = `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')}`;
-    if (secs >= SPEECH_MAX_S) finishSpeaking();
+    if (secs >= VOICE_MAX_S) finishSpeaking();
   }, 120);
 }
 export function stopSpeech() { clearInterval(recTimer); if (REC) REC.cancel(); REC = null; }
@@ -79,7 +79,7 @@ export async function finishSpeaking() {
   if (!g || !AIS) return;
   clearInterval(recTimer); REC = null;
   const pcm = g.stop();
-  if (pcm.length < VOICE_RATE_PT * 0.4) { AIS.rec = 'off'; AIS.erro = 'Não ouvi nada. Toque no microfone e fale.'; renderSheet(); return; }
+  if (pcm.length < VOICE_RATE * 0.4) { AIS.rec = 'off'; AIS.erro = 'Não ouvi nada. Toque no microfone e fale.'; renderSheet(); return; }
   AIS.etapa = 'transcrevendo'; AIS.erro = ''; renderSheet();
   try {
     const r = await api.spokenText(pcm);

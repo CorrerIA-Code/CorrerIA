@@ -1169,17 +1169,17 @@ class TestRecorder(SystemScreen):
           let pedido = null;
           md.getUserMedia = c => { pedido = c; return gum.call(md, c); };
           try {
-            const niveis = [], g = new T.VoiceRecorder(l => niveis.push(l));
+            const niveis = [], g = new T.Recorder(l => niveis.push(l));
             await g.start();
             const stream = g.stream, ctx = g.ctx;
             // pelo menos 3 pedaços de 4096 amostras e o bipe do microfone falso (até uns 4 s)
-            for (let k = 0; k < 40 && (g.total < 3 * 4096 || !niveis.some(l => l > 0.05)); k++) await new Promise(r => setTimeout(r, 100));
-            const total = g.total, seg = g.segundos(), taxa = g.taxa;
+            for (let k = 0; k < 40 && (g.length < 3 * 4096 || !niveis.some(l => l > 0.05)); k++) await new Promise(r => setTimeout(r, 100));
+            const total = g.length, seg = g.seconds(), taxa = g.rate;
             const out = g.stop();
             await new Promise(r => setTimeout(r, 50));
             let mx = 0; for (const v of out) mx = Math.max(mx, Math.abs(v));
             return { pedido, taxa, total, seg, n: out.length, tipo: out.constructor.name, mx, niveis: niveis.length, min: Math.min(...niveis), max: Math.max(...niveis),
-              trilhas: stream.getTracks().map(t => t.readyState), ctx: ctx.state, depois: [g.stream, g.no, g.src, g.pedacos.length] };
+              trilhas: stream.getTracks().map(t => t.readyState), ctx: ctx.state, depois: [g.stream, g.node, g.src, g.chunks.length] };
           } finally { delete md.getUserMedia; }
         })()""")
         self.assertEqual(r["pedido"], {"audio": {"channelCount": 1, "echoCancellation": True, "noiseSuppression": True, "autoGainControl": True}})
@@ -1200,10 +1200,10 @@ class TestRecorder(SystemScreen):
           const AC0 = window.AudioContext;
           window.AudioContext = class extends AC0 { constructor(o) { if (o) throw new Error('taxa não suportada'); super({ sampleRate: 48000 }); } };
           try {
-            const g = new T.VoiceRecorder();
+            const g = new T.Recorder();
             await g.start();
-            for (let k = 0; k < 40 && g.total < 3 * 4096; k++) await new Promise(r => setTimeout(r, 100));
-            const total = g.total, taxa = g.taxa, seg = g.segundos();
+            for (let k = 0; k < 40 && g.length < 3 * 4096; k++) await new Promise(r => setTimeout(r, 100));
+            const total = g.length, taxa = g.rate, seg = g.seconds();
             return { total, taxa, seg, n: g.stop().length };
           } finally { window.AudioContext = AC0; }
         })()""")
@@ -1214,8 +1214,8 @@ class TestRecorder(SystemScreen):
     def test_reamostrar_tira_a_media_de_cada_janela(self):
         self.open_(base())
         r = self.js("""(() => {
-          const reamostrar = (taxa, pedacos) => { const g = new T.VoiceRecorder(); g.taxa = taxa; g.pedacos = pedacos.map(p => new Float32Array(p));
-            g.total = pedacos.reduce((s, p) => s + p.length, 0); return Array.from(g.stop()); };
+          const reamostrar = (taxa, pedacos) => { const g = new T.Recorder(); g.rate = taxa; g.chunks = pedacos.map(p => new Float32Array(p));
+            g.length = pedacos.reduce((s, p) => s + p.length, 0); return Array.from(g.stop()); };
           return {
             k3: reamostrar(48000, [[0.5, 0.5, 0.5, 1, 0], [-1, 2, 2, 2, -0.5, -0.5, -0.5]]),
             k1: reamostrar(16000, [[0.1, -0.1, -2]]),
@@ -1231,13 +1231,13 @@ class TestRecorder(SystemScreen):
     def test_cancelar_desliga_o_microfone_e_joga_fora(self):
         self.open_(base())
         r = self.js("""(async () => {
-          const g = new T.VoiceRecorder();
+          const g = new T.Recorder();
           await g.start();
           const stream = g.stream;
-          for (let k = 0; k < 40 && !g.total; k++) await new Promise(r => setTimeout(r, 100));
-          const antes = g.total;
+          for (let k = 0; k < 40 && !g.length; k++) await new Promise(r => setTimeout(r, 100));
+          const antes = g.length;
           g.cancel();
-          return { antes, total: g.total, pedacos: g.pedacos.length, seg: g.segundos(), trilhas: stream.getTracks().map(t => t.readyState), stream: g.stream };
+          return { antes, total: g.length, pedacos: g.chunks.length, seg: g.seconds(), trilhas: stream.getTracks().map(t => t.readyState), stream: g.stream };
         })()""")
         self.assertGreater(r["antes"], 0)
         self.assertEqual((r["total"], r["pedacos"], r["seg"], r["trilhas"], r["stream"]), (0, 0, 0, ["ended"], None))
@@ -1245,7 +1245,7 @@ class TestRecorder(SystemScreen):
     def test_sem_microfone_ou_bloqueado_o_erro_diz_o_motivo(self):
         self.open_(base())
         r = self.js("""(async () => {
-          const nome = async () => { const g = new T.VoiceRecorder(); try { await g.start(); return 'gravou'; } catch (e) { g.cancel(); return e.name; } };
+          const nome = async () => { const g = new T.Recorder(); try { await g.start(); return 'gravou'; } catch (e) { g.cancel(); return e.name; } };
           const md = navigator.mediaDevices;
           md.getUserMedia = async () => { throw Object.assign(new Error('Permission denied'), { name: 'NotAllowedError' }); };
           const bloqueado = await nome();
@@ -1342,9 +1342,9 @@ class TestSpeechInPreview(SpeechScreen):
         self.open_(base(bancos=BANKS))
         self.js("(T.CHAT_DEMO.length = 0, true)")
         self.speech_fakes()
-        self.js("(window.__G = T.VoiceRecorder, window.__seg = 0, T.VoiceRecorder = class { async start() {} segundos() { return window.__seg; } "
+        self.js("(window.__G = T.Recorder, window.__seg = 0, T.Recorder = class { async start() {} seconds() { return window.__seg; } "
                 "stop() { return new Int16Array(16000 * 3); } cancel() {} }, true)")
-        self.addCleanup(lambda: self.js("(T.VoiceRecorder = window.__G, true)"))
+        self.addCleanup(lambda: self.js("(T.Recorder = window.__G, true)"))
         self.open_chat()
         self.dictate_text()
         self.js("(window.__seg = 65, true)")
@@ -1370,8 +1370,8 @@ class TestSpeechWithServer(SpeechScreen, ServerScreen):
         self.open_(base(bancos=BANKS))
         self.answer("POST api/ia/ler", 200, {"lancamentos": [GROCERY_ENTRY], "investimentos": [], "entidade": "ai_task.ia_da_casa"})
         self.speak()
-        self.assertTrue(self.js("T.REC instanceof T.VoiceRecorder"), "o gravador de verdade")
-        self.pg.wait_for_function("window.GERENCIA_TESTE.REC.segundos() >= 0.7")
+        self.assertTrue(self.js("T.REC instanceof T.Recorder"), "o gravador de verdade")
+        self.pg.wait_for_function("window.GERENCIA_TESTE.REC.seconds() >= 0.7")
         self.pg.wait_for_function("getComputedStyle(document.querySelector('.voz-mic')).getPropertyValue('--lvl').trim() !== '0'")
         self.assertRegex(self.text("#folhas .voz-tempo"), r"^0:0\d$")
         self.click('#folhas [data-a="fala-ok"]')
@@ -1421,9 +1421,9 @@ class TestSpeechWithServer(SpeechScreen, ServerScreen):
         self.open_(base(bancos=BANKS))
         self.open_chat()
         self.dictate_text()
-        self.assertTrue(self.js("T.CHG instanceof T.VoiceRecorder"))
+        self.assertTrue(self.js("T.CHG instanceof T.Recorder"))
         self.pg.wait_for_function("document.querySelector('#ch-txt').placeholder.startsWith('Ouvindo… 0:0')")
-        self.pg.wait_for_function("window.GERENCIA_TESTE.CHG.segundos() >= 0.6")
+        self.pg.wait_for_function("window.GERENCIA_TESTE.CHG.seconds() >= 0.6")
         self.click('#folhas [data-a="ch-mic"]')
         self.pg.wait_for_function("window.__srv.pedidos.some(p => p.rota === 'api/chat' && p.metodo === 'POST')")
         self.pg.wait_for_function("!window.GERENCIA_TESTE.CH.enviando")
@@ -1437,8 +1437,8 @@ class TestSpeechWithServer(SpeechScreen, ServerScreen):
     def test_ditado_com_erro_ao_transcrever_mostra_o_erro(self):
         self.open_(base(bancos=BANKS))
         self.answer("POST api/voz", 502, {"erro": "A fala para texto do Home Assistant não respondeu."})
-        self.js("(window.__G = T.VoiceRecorder, T.VoiceRecorder = class { async start() {} segundos() { return 2; } stop() { return new Int16Array(32000); } cancel() {} }, true)")
-        self.addCleanup(lambda: self.js("(T.VoiceRecorder = window.__G, true)"))
+        self.js("(window.__G = T.Recorder, T.Recorder = class { async start() {} seconds() { return 2; } stop() { return new Int16Array(32000); } cancel() {} }, true)")
+        self.addCleanup(lambda: self.js("(T.Recorder = window.__G, true)"))
         self.open_chat()
         self.dictate_text()
         self.click('#folhas [data-a="ch-mic"]')

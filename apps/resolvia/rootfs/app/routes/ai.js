@@ -2,7 +2,7 @@
 import { toScreen, FAILED_MSG } from "../integrations/error-phrase.js";
 import * as aiMemory from "../shared/ai-memory.js";
 import { readRaw, MAX_VOICE_BYTES } from "../shared/voice.js";
-import { log, sendJson } from "../shared/http.js";
+import { log, readJson, sendJson } from "../shared/http.js";
 import { store, roomsOn, itemsOn, voice, usage, ai, correriaOn, MEMORY_FILE, correria, ages } from "../services/context.js";
 import { inventaria } from "../services/wiring.js";
 import { runSuggest, suggestion, saveSuggest, suggestRun } from "../services/suggest-run.js";
@@ -74,48 +74,23 @@ export const aiRoutes = {
 
 const TOO_LARGE = "Os arquivos são grandes demais. Mande menos de cada vez.";
 /** POST /api/extract {text?, images?: [{data(base64), mime}], list_name?} -> {items, provider} */
-export function handleExtract(req, res) {
-  const chunks = [];
-  let size = 0;
-  let aborted = false;
-  req.on("data", (c) => {
-    size += c.length;
-    // too big: stop keeping it, but read to the end so the answer (413) reaches the browser
-    // (closing mid-upload made it see a broken connection); far too big: close
-    if (aborted) {
-      if (size > MAX_UPLOAD * 4) req.destroy();
-      return;
-    }
-    if (size > MAX_UPLOAD) {
-      aborted = true;
-      chunks.length = 0;
-      return;
-    }
-    chunks.push(c);
-  });
-  req.on("end", async () => {
-    if (aborted) return sendJson(res, 413, { error: TOO_LARGE, code: "too_big" });
-    let body;
-    try {
-      body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    } catch {
-      return sendJson(res, 400, { error: FAILED_MSG, code: "invalid_format" });
-    }
-    if (store.prefs.app.ai_off) return sendJson(res, 409, { error: "A IA está desligada. Ligue em Mais › Configurações › Integrações › Usar IA.", code: "ai_off" });
-    const started = Date.now();
-    try {
-      const rooms = roomsOn() ? inventaria.state.comodos.map((c) => ({ id: c.id, name: c.nome })) : [];
-      const equips = itemsOn() ? inventaria.state.itens.map((i) => ({ id: i.id, name: inventaria.itemLabel(i) })) : [];
-      const out = await ai.extract({ text: body.text, images: body.images, listName: body.list_name, lists: body.lists, rooms, equips });
-      log.info(`Importação: ${out.items.length} itens via ${out.provider} em ${((Date.now() - started) / 1000).toFixed(1)}s`);
-      sendJson(res, 200, out);
-    } catch (err) {
-      log.warn(`Importação falhou: ${err.message}`);
-      const { code, message } = toScreen(err);
-      const setup = ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(code);
-      sendJson(res, setup ? 409 : 502, { error: message, code });
-    }
-  });
+export async function handleExtract(req, res) {
+  const body = await readJson(req, res, MAX_UPLOAD, { error: TOO_LARGE, code: "too_big" }, { error: FAILED_MSG, code: "invalid_format" });
+  if (body === undefined) return;
+  if (store.prefs.app.ai_off) return sendJson(res, 409, { error: "A IA está desligada. Ligue em Mais › Configurações › Integrações › Usar IA.", code: "ai_off" });
+  const started = Date.now();
+  try {
+    const rooms = roomsOn() ? inventaria.state.comodos.map((c) => ({ id: c.id, name: c.nome })) : [];
+    const equips = itemsOn() ? inventaria.state.itens.map((i) => ({ id: i.id, name: inventaria.itemLabel(i) })) : [];
+    const out = await ai.extract({ text: body.text, images: body.images, listName: body.list_name, lists: body.lists, rooms, equips });
+    log.info(`Importação: ${out.items.length} itens via ${out.provider} em ${((Date.now() - started) / 1000).toFixed(1)}s`);
+    sendJson(res, 200, out);
+  } catch (err) {
+    log.warn(`Importação falhou: ${err.message}`);
+    const { code, message } = toScreen(err);
+    const setup = ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(code);
+    sendJson(res, setup ? 409 : 502, { error: message, code });
+  }
 }
 
 /**
@@ -124,40 +99,17 @@ export function handleExtract(req, res) {
  * the clip (Tirar foto, Escolher fotos, Escolher arquivo). Without files, the screen uses resolvia/ai/chat.
  *
  */
-export function handleChat(req, res) {
-  const chunks = [];
-  let size = 0;
-  let aborted = false;
-  req.on("data", (c) => {
-    size += c.length;
-    if (aborted) {
-      if (size > MAX_UPLOAD * 4) req.destroy();
-      return;
-    }
-    if (size > MAX_UPLOAD) {
-      aborted = true;
-      chunks.length = 0;
-      return;
-    }
-    chunks.push(c);
-  });
-  req.on("end", async () => {
-    if (aborted) return sendJson(res, 413, { error: TOO_LARGE, code: "too_big" });
-    let body;
-    try {
-      body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    } catch {
-      return sendJson(res, 400, { error: FAILED_MSG, code: "invalid_format" });
-    }
-    if (store.prefs.app.ai_off) return sendJson(res, 409, { error: "A IA está desligada. Ligue em Mais › Configurações › Integrações › Usar IA.", code: "ai_off" });
-    try {
-      sendJson(res, 200, await ai.chat({ messages: body.messages, context: body.context }, new Date(), body.files));
-    } catch (err) {
-      log.warn(`Conversa com arquivo falhou: ${err.message}`);
-      const { code, message } = toScreen(err);
-      sendJson(res, code === "invalid_format" ? 400 : ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(code) ? 409 : 502, { error: message, code });
-    }
-  });
+export async function handleChat(req, res) {
+  const body = await readJson(req, res, MAX_UPLOAD, { error: TOO_LARGE, code: "too_big" }, { error: FAILED_MSG, code: "invalid_format" });
+  if (body === undefined) return;
+  if (store.prefs.app.ai_off) return sendJson(res, 409, { error: "A IA está desligada. Ligue em Mais › Configurações › Integrações › Usar IA.", code: "ai_off" });
+  try {
+    sendJson(res, 200, await ai.chat({ messages: body.messages, context: body.context }, new Date(), body.files));
+  } catch (err) {
+    log.warn(`Conversa com arquivo falhou: ${err.message}`);
+    const { code, message } = toScreen(err);
+    sendJson(res, code === "invalid_format" ? 400 : ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(code) ? 409 : 502, { error: message, code });
+  }
 }
 
 export async function handleVoice(req, res) {

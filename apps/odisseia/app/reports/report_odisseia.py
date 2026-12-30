@@ -8,6 +8,8 @@ from itertools import groupby
 
 from shared import pdf
 from services import title_rules as R
+from shared.card_order import in_saved_order
+from shared.text import fold_symbols
 
 # o período: um título entra pela data dele, a de quando foi concluído (visto) ou, no Quero ver, a de quando entrou na lista: as opções do Período da
 # família, na ordem de todos os apps, e o Outro, com as duas datas escolhidas (de e ate)
@@ -94,7 +96,7 @@ def _count(pairs):
     c = {}
     for name in pairs:
         c[name] = c.get(name, 0) + 1
-    return [{"nome": k, "n": v} for k, v in sorted(c.items(), key=lambda kv: (-kv[1], R.strip_accent(kv[0])))]
+    return [{"nome": k, "n": v} for k, v in sorted(c.items(), key=lambda kv: (-kv[1], fold_symbols(kv[0])))]
 
 
 def _months(ini, until):
@@ -255,7 +257,7 @@ def idle(base, prog, today):
         if n >= STOPPED:
             xs.append({"id": t["id"], "nome": t["nome"], "tipo": t["tipo"], "icone": KIND_IC[t["tipo"]], "dias": n, "ha": time_txt(n),
                        "onde": R.ep_txt(t["temp"], t["ep"]) if t["tipo"] == "serie" else f"p. {t['pagina']}"})
-    xs.sort(key=lambda x: (-x["dias"], R.strip_accent(x["nome"])))
+    xs.sort(key=lambda x: (-x["dias"], fold_symbols(x["nome"])))
     return xs, len(walking)
 
 
@@ -371,7 +373,7 @@ def data(d, date_range="tudo", kind="", people_list=(), today=None, items=False,
     cats = {c["id"]: c for k in d["categorias"] for c in d["categorias"][k]}
     if cats:
         with_ = _count(t["categoria"] for t in ts if t.get("categoria") in cats)
-        rows = sorted(({"nome": cats[x["nome"]]["nome"], "n": x["n"], "cor": cats[x["nome"]]["cor"]} for x in with_), key=lambda l: (-l["n"], R.strip_accent(l["nome"])))
+        rows = sorted(({"nome": cats[x["nome"]]["nome"], "n": x["n"], "cor": cats[x["nome"]]["cor"]} for x in with_), key=lambda l: (-l["n"], fold_symbols(l["nome"])))
         without = sum(1 for t in ts if t.get("categoria") not in cats)
         if rows:
             chart("categorias", "tag", "Categorias", rows + ([{"nome": "Sem categoria", "n": without, "cor": ""}] if without else []))
@@ -389,7 +391,7 @@ def data(d, date_range="tudo", kind="", people_list=(), today=None, items=False,
         for x in g.get("linhas", []):
             x["parte"] = pdf_parts.part(x["n"], g["total"])
     alerts = []  # Os jogos sem plataforma (com mais de uma para escolher): a ficha diz onde a casa joga
-    without = sorted((t for t in base if t["tipo"] == "jogo" and not R.where_to_watch(t) and len(R.where_options(t)) > 1), key=lambda t: R.strip_accent(t["nome"]))
+    without = sorted((t for t in base if t["tipo"] == "jogo" and not R.where_to_watch(t) and len(R.where_options(t)) > 1), key=lambda t: fold_symbols(t["nome"]))
     if without:
         alerts.append({"k": "sem_plataforma", "icone": "gamepad", "titulo": "Jogos sem plataforma", "n": len(without),
                         "texto": f"{plural(len(without), 'jogo sem plataforma', 'jogos sem plataforma')}: diga na ficha onde a casa joga.",
@@ -405,7 +407,7 @@ def data(d, date_range="tudo", kind="", people_list=(), today=None, items=False,
         cat_name = {c["id"]: (c["nome"], c["cor"]) for c in cats.values()}
         out["itens"] = []
         for k in lig:
-            xs = sorted((t for t in ts if t["tipo"] == k), key=lambda t: (t["situacao"] != "quero", R.strip_accent(t["nome"])))
+            xs = sorted((t for t in ts if t["tipo"] == k), key=lambda t: (t["situacao"] != "quero", fold_symbols(t["nome"])))
             if xs:
                 out["itens"].append({"tipo": k, "nome": NAMES[k], "icone": KIND_IC[k], "titulos": [{
                     "id": t["id"], "nome": t["nome"], "ano": t.get("ano") or "", "situacao": "Lendo" if R.is_reading(t) else R.status_name(k, t["situacao"]),
@@ -599,16 +601,6 @@ def height(g, iw=203.5):
     if "parados" in g:
         return 34 + f + len(g["parados"]) * LIN_G + (14 if g["n"] > len(g["parados"]) else 0) + 4
     return 34 + f + len(g["linhas"]) * LIN_G + 4
-
-
-def sort_cards(ids, was_saved):
-    """Os cartões na ordem guardada, como o sort_cards da tela: um que ela não tem entra no lugar de sempre."""
-    pos = {k: i for i, k in enumerate(was_saved)}
-    out = sorted((k for k in ids if k in pos), key=pos.get)
-    for i, k in enumerate(ids):
-        if k not in pos:
-            out.insert(min(i, len(out)), k)
-    return out
 
 
 def generate_pdf(r, color="#B99BFF", ink=None, order=(), hidden_items=()):
@@ -855,7 +847,7 @@ def generate_pdf(r, color="#B99BFF", ink=None, order=(), hidden_items=()):
     # Os cartões na ordem da casa, sem os escondidos, como na tela; os gráficos seguidos ficam juntos no mosaico
     card_list = {"resumo": (numbers, r["numeros"]), **{a["k"]: (alert, a) for a in r.get("alertas") or []}, **{g["k"]: (charts, g) for g in r["graficos"]},
                **{"itens_" + s["tipo"]: (item_list, s) for s in r.get("itens") or []}}
-    ids = [k for k in sort_cards(list(card_list), order) if k not in hidden_items]
+    ids = [k for k in in_saved_order(list(card_list), order) if k not in hidden_items]
     for draws, group in groupby((card_list[k] for k in ids), key=lambda c: c[0]):
         xs = [x for _f, x in group]
         if draws is charts:

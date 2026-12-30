@@ -5,6 +5,7 @@
 
 import { foldText } from "../services/kinds.js";
 import { COLORS } from "../helpers/colors.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const DAY = 86400000;
 /** How the ResolvIA keys its points: the task name, folded. */
@@ -71,8 +72,6 @@ const everyOf = (app, list, uid) => {
   const n = Number(app && app.repete && app.repete[list] && app.repete[list][uid]);
   return Number.isFinite(n) && n > 0 ? Math.min(3650, Math.round(n)) : null;
 };
-const pad = (n) => String(n).padStart(2, "0");
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const coded = (code, message) => Object.assign(new Error(message), { code });
 
 /** The listas of the ResolvIA ([{id, nome, cor}]) as {todo.x: {nome, cor}}; anything else is left out. */
@@ -318,7 +317,7 @@ export class TodoLists {
       else k++;
     }
     lists.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-    return { lists, items, today: ymd(today), app: app ? { versao: app.versao, prazos: app.prazos, comodos: app.comodos ? app.comodos.lista : [], equipamentos: app.equipamentos ? app.equipamentos.lista : [], donos: app.donos, tela: app.tela } : null };
+    return { lists, items, today: toIsoDay(today), app: app ? { versao: app.versao, prazos: app.prazos, comodos: app.comodos ? app.comodos.lista : [], equipamentos: app.equipamentos ? app.equipamentos.lista : [], donos: app.donos, tela: app.tela } : null };
   }
 
   /** The rooms of a task in the ResolvIA ([{id, nome}]; several when its items are in several rooms). */

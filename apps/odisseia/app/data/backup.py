@@ -26,6 +26,8 @@ from services import titles
 from services import watched
 import settings
 from shared import safe_files
+from shared.dates import day_or_none
+from shared.text import fold_symbols
 import contextlib
 
 # ---------------------------------------------------------------- Dados: exportar, backup, importar, versões, começar do zero
@@ -55,8 +57,8 @@ def export_spreadsheet():
     columns = [("Nome", 44, lambda t: t["nome"]), ("Tipo", 10, lambda t: R.KINDS[t["tipo"]]), ("Situação", 16, R.situation_name),
                *([("Quem", 26, lambda t: ", ".join(names.get(p, p[7:]) for p in t["quem"]))] if d["ajustes"]["quem"] else []),
                ("Categoria", 20, lambda t: R.category_name(d, t)),
-               *([("Concluído em", 14, lambda t: R.day_of(t.get("visto_em")))] if R.store_completed(d) else [])]
-    ts = sorted(R.visible(d), key=lambda t: (order.index(t["tipo"]), R.strip_accent(t["nome"])))
+               *([("Concluído em", 14, lambda t: day_or_none(t.get("visto_em")))] if R.store_completed(d) else [])]
+    ts = sorted(R.visible(d), key=lambda t: (order.index(t["tipo"]), fold_symbols(t["nome"])))
     return spreadsheet.xlsx("Lista", [c[0] for c in columns], [[c[2](t) for c in columns] for t in ts], [c[1] for c in columns])
 
 

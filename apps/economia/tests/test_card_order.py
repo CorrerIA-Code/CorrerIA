@@ -17,6 +17,9 @@ if APP not in sys.path:
     sys.path.insert(0, APP)
 from services import charts_economia as G  # noqa: E402
 from test_charts import read_pdf  # noqa: E402
+from shared.card_order import chart_cards  # noqa: E402
+from shared.card_order import charts_order  # noqa: E402
+from shared.card_order import order_to_store  # noqa: E402
 
 ALWAYS = ["pago_acima", "economia", "gasto", "inflacao", "reposicao", "combustivel"]
 # Três itens com preço em dois meses, o mínimo para o cartão da inflação da casa
@@ -29,10 +32,10 @@ class Accounts(unittest.TestCase):
         self.assertEqual([b["id"] for b in G.blocks(G.data({}, PRICES, {}, [], {}, "2026-12-14", comb={}))], ALWAYS, "a mesma da tela")
         for empty in (None, {}, {"graficos_ordem": [], "graficos_ocultos": []}, "x", {"graficos_ordem": "gasto", "graficos_ocultos": 3}):
             self.assertEqual(G.cards_to_show(empty), ALWAYS, empty)
-            self.assertEqual(G.charts_order((empty or {}).get("graficos_ordem") if isinstance(empty, dict) else empty), ALWAYS)
+            self.assertEqual(charts_order((empty or {}).get("graficos_ordem") if isinstance(empty, dict) else empty, G.CARD_GRAPHS), ALWAYS)
 
     def test_a_ordem_salva(self):
-        self.assertEqual(G.charts_order(["gasto", "reposicao"]), ["gasto", "reposicao", "pago_acima", "economia", "inflacao", "combustivel"],
+        self.assertEqual(charts_order(["gasto", "reposicao"], G.CARD_GRAPHS), ["gasto", "reposicao", "pago_acima", "economia", "inflacao", "combustivel"],
                          "a guardada primeiro; os que ela não tem, na ordem de sempre")
         self.assertEqual(G.cards_to_show({"graficos_ordem": ["combustivel", "economia", "pago_acima", "gasto", "reposicao"]}),
                          ["combustivel", "economia", "pago_acima", "gasto", "reposicao", "inflacao"], "a casa com a ordem guardada antes da 1.164.0: o novo entra no fim, ligado")
@@ -40,7 +43,7 @@ class Accounts(unittest.TestCase):
     def test_os_escondidos(self):
         cfg = {"graficos_ordem": ["gasto", "pago_acima"], "graficos_ocultos": ["pago_acima", "combustivel"]}
         self.assertEqual(G.cards_to_show(cfg), ["gasto", "economia", "inflacao", "reposicao"], "sem os escondidos, na ordem da casa")
-        self.assertEqual(G.charts_order(cfg["graficos_ordem"]), ["gasto", "pago_acima", "economia", "inflacao", "reposicao", "combustivel"],
+        self.assertEqual(charts_order(cfg["graficos_ordem"], G.CARD_GRAPHS), ["gasto", "pago_acima", "economia", "inflacao", "reposicao", "combustivel"],
                          "o escondido continua com o lugar dele na ordem")
         self.assertEqual(G.cards_to_show({"graficos_ocultos": ALWAYS}), [], "todos escondidos")
 
@@ -48,20 +51,20 @@ class Accounts(unittest.TestCase):
         all_items = G.CARD_GRAPHS + ("novo",)
         cfg = {"graficos_ordem": ["gasto", "economia", "pago_acima", "inflacao", "reposicao", "combustivel"], "graficos_ocultos": ["economia"]}
         self.assertEqual(G.cards_to_show(cfg, all_items=all_items), ["gasto", "pago_acima", "inflacao", "reposicao", "combustivel", "novo"])
-        self.assertEqual(G.charts_order([], all_items), ALWAYS + ["novo"], "a ordem de sempre (vazia) o põe no lugar dele")
-        self.assertEqual(G.order_to_store(ALWAYS, all_items), [], "a ordem de sempre fica vazia")
+        self.assertEqual(charts_order([], all_items), ALWAYS + ["novo"], "a ordem de sempre (vazia) o põe no lugar dele")
+        self.assertEqual(order_to_store(ALWAYS, all_items), [], "a ordem de sempre fica vazia")
 
     def test_os_desconhecidos_e_os_repetidos_saem(self):
-        self.assertEqual(G.chart_cards(["gasto", "velho", 3, None, "gasto", {"id": "economia"}, "economia"]), ["gasto", "economia"])
-        self.assertEqual(G.chart_cards("gasto"), [])
+        self.assertEqual(chart_cards(["gasto", "velho", 3, None, "gasto", {"id": "economia"}, "economia"], G.CARD_GRAPHS), ["gasto", "economia"])
+        self.assertEqual(chart_cards("gasto", G.CARD_GRAPHS), [])
         cfg = {"graficos_ordem": ["velho", "reposicao", "reposicao"], "graficos_ocultos": ["velho", "gasto", "gasto"]}
         self.assertEqual(G.cards_to_show(cfg), ["reposicao", "pago_acima", "economia", "inflacao", "combustivel"])
 
     def test_o_que_vai_para_o_config(self):
-        self.assertEqual(G.order_to_store(ALWAYS), [], "a ordem de sempre fica vazia")
-        self.assertEqual(G.order_to_store(["pago_acima", "economia"]), [], "o começo da ordem de sempre também")
-        self.assertEqual(G.order_to_store(["economia", "x", "pago_acima"]), ["economia", "pago_acima"])
-        self.assertEqual(G.order_to_store(None), [])
+        self.assertEqual(order_to_store(ALWAYS, G.CARD_GRAPHS), [], "a ordem de sempre fica vazia")
+        self.assertEqual(order_to_store(["pago_acima", "economia"], G.CARD_GRAPHS), [], "o começo da ordem de sempre também")
+        self.assertEqual(order_to_store(["economia", "x", "pago_acima"], G.CARD_GRAPHS), ["economia", "pago_acima"])
+        self.assertEqual(order_to_store(None, G.CARD_GRAPHS), [])
 
     def test_o_relatorio_tem_a_ordem_dele(self):
         """Os números, os gráficos e os itens; a dos Gráficos não muda o Relatório, e a dele não muda os Gráficos."""
@@ -71,8 +74,8 @@ class Accounts(unittest.TestCase):
         cfg = {"graficos_ordem": ["gasto"], "graficos_ocultos": ["economia"], "relatorio_ordem": ["itens", "gasto", "numeros"], "relatorio_ocultos": ["gasto"]}
         self.assertEqual(G.cards_to_show(cfg, "relatorio"), ["itens", "numeros", "pago_acima", "economia", "inflacao", "reposicao", "combustivel"])
         self.assertEqual(G.cards_to_show(cfg), ["gasto", "pago_acima", "inflacao", "reposicao", "combustivel"])
-        self.assertEqual(G.order_to_store(rel, G.REL_CARDS), [])
-        self.assertEqual(G.chart_cards(["numeros", "itens", "gasto"]), ["gasto"], "os números e os itens são só do Relatório")
+        self.assertEqual(order_to_store(rel, G.REL_CARDS), [])
+        self.assertEqual(chart_cards(["numeros", "itens", "gasto"], G.CARD_GRAPHS), ["gasto"], "os números e os itens são só do Relatório")
 
     def test_o_pdf_sai_na_ordem_e_sem_os_escondidos(self):
         d = G.data({}, PRICES, {}, [], {}, "2026-12-14", comb={})

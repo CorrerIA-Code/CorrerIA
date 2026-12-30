@@ -1,5 +1,5 @@
 // O pé de cada página do PDF: a marca CorrerIA Code, como no Mais › Sobre, e o número da página.
-import { textWidth } from "../shared/pdf.js";
+import { textWidth } from "./pdf.js";
 
 /** The lightning of CorrerIA Code (Lucide zap), in a box of 24. */
 const ZAP = [[13, 2], [3, 14], [12, 14], [11, 22], [21, 10], [12, 10]];
@@ -18,8 +18,8 @@ function tiltedSquare(cx, cy, s, r, deg) {
   return pts.map(([x, y]) => [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)]);
 }
 
-/** M: a margem; W: a largura; A e AT: a cor do app e a da letra nela; C: as cores do papel. O leitor de tela pula o pé. */
-export function drawFooter(pdf, { M, W, A, AT, C }) {
+/** M: a margem; W: a largura; A e AT: a cor do app e a da letra nela; C: as cores do papel; rule: a grossura da linha de cima. O leitor de tela pula o pé. */
+export function drawFooter(pdf, { M, W, A, AT, C, rule = 0.8 }) {
   // the foot of each page: the mark of CorrerIA Code (as in Mais › Sobre) and, with more than one, the page
   const total = pdf.pages.length;
   const what = "DESENVOLVIMENTO DE SOFTWARES";
@@ -29,7 +29,7 @@ export function drawFooter(pdf, { M, W, A, AT, C }) {
     pdf.ops = ops;
     pdf.begin(null); // o pé é enfeite: o leitor de tela pula
     const fy = pdf.H - 34;
-    pdf.line(M, fy - 16, M + W, fy - 16, { color: C.line });
+    pdf.line(M, fy - 16, M + W, fy - 16, { color: C.line, width: rule });
     const bx = pdf.W / 2 - blockW / 2;
     pdf.path(tiltedSquare(bx + 8, fy + 1, 16, 4, -8), { fill: A, close: true });
     pdf.path(ZAP.map(([zx, zy]) => [(zx - 12) * 0.46, (zy - 12) * 0.46]).map(([zx, zy]) => {

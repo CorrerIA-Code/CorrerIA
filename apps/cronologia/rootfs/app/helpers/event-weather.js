@@ -1,11 +1,11 @@
 // O tempo na hora de um compromisso, pela previsão do Home Assistant. Puro: o servidor (a véspera, a ferramenta da agenda) e a tela (a linha e a
 // ficha) fazem a mesma conta. A previsão é a de casa: {horas: [[instante, graus, chance, mm, como]], dias: [[AAAA-MM-DD, máxima, mínima, chance, mm,
 // como]]}; o que o serviço de tempo não diz vem null.
+import { toIsoDay } from "../shared/dates.js";
+
 const HOUR = 3600000;
 const CHANCE = 50; // por cento: daí para cima, chove
 const MM = 0.2; // sem a chance, a chuva da hora
-const pad = (n) => String(n).padStart(2, "0");
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const dayOnly = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const rains = (chance, mm, how) => (chance != null ? chance >= CHANCE : mm != null ? mm >= MM : /rain|pouring|hail/.test(how || ""));
 
@@ -31,7 +31,7 @@ export function eventTime(prev, { start, end }, now = Date.now()) {
       return { hora: Math.max(t, Math.floor(+src / HOUR) * HOUR), chove: !!getsWet, chance, como: how, graus: hourList[0][1] };
     }
   }
-  const d = (prev.dias || []).find(([x]) => x === ymd(new Date(Math.max(+src, now))));
+  const d = (prev.dias || []).find(([x]) => x === toIsoDay(new Date(Math.max(+src, now))));
   return d ? { dia: true, chove: rains(d[3], d[4], d[5]), chance: d[3], como: d[5], max: d[1], min: d[2] } : null;
 }
 

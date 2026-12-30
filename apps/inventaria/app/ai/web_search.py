@@ -16,6 +16,9 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
 
+from shared import safe_files
+from shared.dates import moment_or_none
+
 CACHE_DAYS = 30
 CACHE_MAX = 400
 ROUTE_RE = re.compile(r"/api/[A-Za-z0-9/_-]{1,80}")
@@ -147,12 +150,8 @@ def links(r: dict) -> set[str]:
 def central(file: str) -> dict | None:
     """O central.json do CorrerIA, quando ele oferece a busca ({urls, rota, modelo, ia?}); senão None. ia: as IAs que podem buscar (só os
     ids de IAS, sem repetir); sem ela, só o Gemini."""
-    try:
-        with open(file, encoding="utf-8") as f:
-            info = json.load(f)
-    except (OSError, ValueError):
-        return None
-    b = info.get("buscar") if isinstance(info, dict) else None
+    info = safe_files.read_dict(file)
+    b = info.get("buscar")
     if not isinstance(b, dict):
         return None
     route = str(b.get("rota") or "")
@@ -222,11 +221,8 @@ def via_central(info: dict, key: str, qst: str, instr: str, timeout: float = 90,
 
 # ---------------------------------------------------------------- o cache e as conferências do mês
 def _when(v) -> datetime | None:
-    try:
-        d = datetime.fromisoformat(str(v))
-    except (TypeError, ValueError):
-        return None
-    return d.replace(tzinfo=None)
+    d = moment_or_none(v)
+    return d and d.replace(tzinfo=None)
 
 
 def do_cache(state: dict, key: str, now: datetime, days: float = CACHE_DAYS) -> dict | None:

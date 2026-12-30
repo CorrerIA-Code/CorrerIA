@@ -36,12 +36,7 @@ RETRY_HOUR = 3  # sem a resposta da ANEEL ou do medidor, tenta de novo depois de
 
 
 def _energy_read():
-    try:
-        with open(ENERGY_FILE, encoding="utf-8") as f:
-            d = json.load(f)
-        return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    return safe_files.read_dict(ENERGY_FILE)
 
 
 def _kwh_price():

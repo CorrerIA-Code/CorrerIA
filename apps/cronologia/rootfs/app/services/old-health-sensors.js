@@ -1,5 +1,7 @@
 // Só a mudança: até a 1.278, o peso, a pressão, a temperatura e o sono eram achados pelo nome que o aplicativo do Home Assistant e o Google Health
 // dão ao sensor. O que era achado assim fica escolhido na primeira abertura; daí em diante, quem escolhe é a pessoa (health-sensors.js).
+import { foldKeepSpaces } from "../shared/text.js";
+
 
 // o fim do unique_id do sensor: o do Android (health_connect_…) e o do iPhone (health_…)
 const MEASUREMENT = {
@@ -38,13 +40,7 @@ export function medidasDeAntes(ents) {
   return out;
 }
 
-const primeiroNome = (t) =>
-  String(t || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean);
+const primeiroNome = (t) => foldKeepSpaces(t).split(/[^a-z0-9]+/).filter(Boolean);
 
 /**
  * O sono de cada pessoa: {pessoa: {campo: entity_id}}. ditos: {pessoa: o id do aparelho, ou false: não mostrar}, a escolha da versão de antes; sem

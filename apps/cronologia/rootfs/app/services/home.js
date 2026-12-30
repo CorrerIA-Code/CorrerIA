@@ -37,6 +37,7 @@ import { homeStock, leavesDose } from "./medicine-stock.js";
 import { dayOf } from "../data/series.js";
 import { taskKey } from "../integrations/todos.js";
 import { theyTakeTurns, shiftsOf, currentId, afterOf, inTurn, timeOfDay, saysWho, saysWhoDoes } from "./take-turns.js";
+import { toIsoDay } from "../shared/dates.js";
 
 // Every alert says which app sent it (on the phone they all arrive as Home Assistant), as in every app of the family:
 // the name of the app in front of the title ("CronologIA · 💊 Cálcio") and the icon of the app (the small one, on
@@ -56,7 +57,6 @@ const HOUR = 3600000;
 const MIRROR = /^espelho\|(todo\.[a-z0-9_]+)\|([^|]{1,300})$/; // os pontos de uma tarefa levada para a lista do ResolvIA
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4 };
 const pad = (n) => String(n).padStart(2, "0");
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const msOf = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(...s.split("-").map((x, i) => Number(x) - (i === 1 ? 1 : 0))).getTime() : Date.parse(s));
@@ -94,7 +94,6 @@ const isAllOfThem = (who) => who === ALL || foldText(who || "") === "todos";
 
 /** Concluir com uma parte: that part of the points of a routine. */
 const fracPoints = (points, frac) => (points > 0 ? Math.round(points * frac) : 0);
-
 
 export class Home {
   constructor({ ha, store, log, rest, token, calState, calReg, gerencia, odisseia, todos: allItems, onChange, pausaLonge: awayPause }) {
@@ -280,7 +279,7 @@ export class Home {
     if (old && old.poll) clearInterval(old.poll);
     const today = startOfDay(new Date());
     // lido: o calendário já veio do Home Assistant (a faxina dos anexos só olha os lidos)
-    const t = { sub: null, poll: null, events: (old && old.events) || [], day: ymd(today), lido: !!(old && old.lido) };
+    const t = { sub: null, poll: null, events: (old && old.events) || [], day: toIsoDay(today), lido: !!(old && old.lido) };
     this.tracked.set(id, t);
     const start = addDays(today, -BACK_DAYS).toISOString();
     const end = addDays(today, AHEAD_DAYS).toISOString();
@@ -308,7 +307,7 @@ export class Home {
     t.events = events;
     if (this.store.data.trocas.length && this.ha.ready) this.trocas.finish(true); // o evento novo que faltava aparecer
     const today = new Date(msOf(t.day));
-    const far = this.longe.chegou(id, { de: ymd(addDays(today, -BACK_DAYS)), ate: ymd(addDays(today, AHEAD_DAYS)), antes: before, eventos: events });
+    const far = this.longe.chegou(id, { de: toIsoDay(addDays(today, -BACK_DAYS)), ate: toIsoDay(addDays(today, AHEAD_DAYS)), antes: before, eventos: events });
     if (t.lido) return this.changed();
     let clock;
     const tookLong = new Promise((r) => (clock = setTimeout(r, 8000)));
@@ -535,7 +534,7 @@ export class Home {
   async healAfter(occs) {
     if (this.quieto || this.trocas.pendente || this.healing || Date.now() - (this.lastMove || 0) < 30000) return;
     const today = new Date();
-    const recent = [ymd(today), ymd(addDays(today, -1))];
+    const recent = [toIsoDay(today), toIsoDay(addDays(today, -1))];
     const done = Object.values(this.store.data.checks).filter((v) => v && v.moved && v.kind !== "manutencao" && !v.skipped && recent.includes(v.moved.day));
     if (!done.length) return;
     const copies = afterCopies(occs);
@@ -578,7 +577,7 @@ export class Home {
 
   tick() {
     // A new day: move the followed window.
-    const day = ymd(new Date());
+    const day = toIsoDay(new Date());
     for (const [id, t] of this.tracked) if (t.day !== day) this.track(id);
     // O Restaurar está pondo os eventos nos calendários: sem as marcações deles, uma dose tomada avisaria de novo
     if (this.quieto) return;
@@ -606,7 +605,7 @@ export class Home {
   async scoreReminder(now = new Date()) {
     const st = scoreSettings(this.store.data.app);
     if (!st.enabled || !st.remind || !st.participants.length || !this.ha.ready) return;
-    const day = ymd(now);
+    const day = toIsoDay(now);
     if (awayOn(this.store.data.app.away, day)) return;
     const [h, m] = st.remind.split(":").map(Number);
     const at = new Date(now);
@@ -634,7 +633,7 @@ export class Home {
     const rows = [...s.rows].sort((a, b) => b.points - a.points || order(a.name) - order(b.name));
     const score = rows.map((r) => `${r.name} ${r.points}`).join(" × ");
     const pts = (n) => (n === 1 ? "1 ponto" : `${n} pontos`);
-    const left = Math.round((new Date(`${s.current.end}T00:00:00`).getTime() - new Date(ymd(now) + "T00:00:00").getTime()) / 86400000);
+    const left = Math.round((new Date(`${s.current.end}T00:00:00`).getTime() - new Date(toIsoDay(now) + "T00:00:00").getTime()) / 86400000);
     const closes = left <= 1 ? "Fecha hoje à meia-noite." : `Fecha em ${left} dias.`;
     let lead;
     if (!rows.some((r) => r.points)) lead = "Ninguém pontuou.";
@@ -895,7 +894,7 @@ export class Home {
    * reabrir tira, se a de hoje não deu nada.
    */
   givenKey(key, at = Date.now()) {
-    const before = key.replace(/\d{4}-\d{2}-\d{2}$/, ymd(new Date(at - HOUR)));
+    const before = key.replace(/\d{4}-\d{2}-\d{2}$/, toIsoDay(new Date(at - HOUR)));
     const e = !this.store.pointsByKey(key) && this.store.pointsByKey(before);
     return e && at - Date.parse(e.at) < HOUR ? before : key;
   }
@@ -946,13 +945,13 @@ export class Home {
   /** A hora dos pontos do que esperou este app abrir (em): a em que foi feito ou, com o período daquele dia já fechado, a de agora. */
   onItsDay(at) {
     const p = this.store.data.score.current;
-    const day = at ? ymd(new Date(at)) : "";
+    const day = at ? toIsoDay(new Date(at)) : "";
     return p && day >= p.start && day < p.end ? { at: new Date(at).toISOString() } : {};
   }
 
   /** A to-do task marked here (Tarefas com prazo): its ResolvIA points, same key as there. */
   todoPoints(list, uid, summary, points, done, who) {
-    const key = `resolvia|${list}|${uid}|${ymd(new Date())}`;
+    const key = `resolvia|${list}|${uid}|${toIsoDay(new Date())}`;
     if (!done) {
       if (this.store.removePoints(this.givenKey(key))) this.changed();
       return null;
@@ -1004,7 +1003,7 @@ export class Home {
    * it: this time is still to do.
    */
   doneToday({ cal, raw, k }, day = new Date()) {
-    const today = ymd(day);
+    const today = toIsoDay(day);
     return Object.values(this.store.data.checks).find((v) => v && v.moved && v.kind !== "manutencao" && !v.skipped && !v.part && v.moved.day === today && v.moved.cal === cal && (v.moved.uid === raw.uid || recreatedFrom(v, cal, raw, k)));
   }
 
@@ -1280,7 +1279,7 @@ export class Home {
 
   /** Where a routine that comes back N days after done (or a maintenance) was before it moved to `event`, for its mark. */
   movedMark({ cal, raw, k }, event, recreated = !(this.features(cal) & F.UPDATE), done = new Date()) {
-    return { cal, uid: raw.uid, start: raw.start, end: raw.end, day: ymd(done), summary: raw.summary || "", ...(recreated ? { recreated: true, next: event.start.slice(0, 10), who: k.who || "", onde: whereOf(k) } : {}) };
+    return { cal, uid: raw.uid, start: raw.start, end: raw.end, day: toIsoDay(done), summary: raw.summary || "", ...(recreated ? { recreated: true, next: event.start.slice(0, 10), who: k.who || "", onde: whereOf(k) } : {}) };
   }
 
   findOccurrence(key) {
@@ -1486,7 +1485,7 @@ export class Home {
    */
   yetToArrive(end) {
     const messagesLeft = this.recados && Date.now() - this.abriu < 10 * 60000 ? this.recados.esperando() : [];
-    return messagesLeft.some((r) => ymd(new Date(r.em)) < end) || !!(this.mirror && this.mirror.chegando && this.mirror.chegando(end));
+    return messagesLeft.some((r) => toIsoDay(new Date(r.em)) < end) || !!(this.mirror && this.mirror.chegando && this.mirror.chegando(end));
   }
 
   /** A new period started: the last one goes to the history and the result to the phones. */
@@ -1554,7 +1553,7 @@ export class Home {
     // points: one entry per maintenance done (the event moves, so the key carries the day)
     const person = this.quemFez(who);
     // the local day (after 21:00 here the UTC date is already tomorrow)
-    const day = ymd(done);
+    const day = toIsoDay(done);
     const key = `maint|${cal}|${raw.uid}|${day}`;
     const at = done.toISOString();
     const gave = k.points > 0 && this.whoWins(who).length > 0;
@@ -1619,7 +1618,7 @@ export class Home {
     // Hoje: a late one comes to today, to be done today (not done, no points, as Amanhã); a future one too (Fazer hoje); only one of today stays
     // where it is
     const now = new Date();
-    if (today && String(raw.start).slice(0, 10) === ymd(now)) throw coded("not_supported", "Já é para hoje");
+    if (today && String(raw.start).slice(0, 10) === toIsoDay(now)) throw coded("not_supported", "Já é para hoje");
     const event = toTomorrow(raw, now, today ? 0 : 1);
     const undo = rid ? await this.moveOccurrence(cal, raw, event, rid) : await this.moveEvent(cal, raw, event);
     this.log.info(`Para ${today ? "hoje" : "amanhã"}: ${raw.summary}`);
@@ -1671,7 +1670,7 @@ export class Home {
     const pc = this.store.data.parts[pid];
     // left by the calendar on the day it was done: this time was due N days after that day
     const stopPoint = afterStuck(raw, k);
-    const due = stopPoint ? ymd(addEvery(new Date(`${stopPoint}T00:00:00`), k.after)) : "";
+    const due = stopPoint ? toIsoDay(addEvery(new Date(`${stopPoint}T00:00:00`), k.after)) : "";
     const points = frac ? fracPoints(k.points, frac) : partsRest(k.points, pc);
     const at = today.toISOString();
     const moved = { ...this.movedMark(o, event, backup ? false : undefined, today), ...(due ? { due } : {}), ...(backup ? { copy: true } : {}) };
@@ -1762,7 +1761,7 @@ export class Home {
       return Number.isFinite(n) && n > 0 ? Math.min(365, Math.round(n)) : null;
     };
     const today = new Date();
-    const t0 = ymd(today);
+    const t0 = toIsoDay(today);
     const existing = new Set([...this.occurrences()].filter((o) => o.k.kind === "rotina").map((o) => foldText(o.raw.summary)));
     const datesAreDeadlines = !!(f & (16 | 32)) && !(app && (app.semPrazo || []).includes(entityId));
     // Numa lista que não aceita data, o prazo é o que o ResolvIA guarda, o mesmo do cartão das tarefas; e a já concluída volta no dia que ele diz (o
@@ -1785,7 +1784,7 @@ export class Home {
       let date = t0;
       let time = null;
       if (done) {
-        const day = (comeBack[i.uid] || "").slice(0, 10) || ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n));
+        const day = (comeBack[i.uid] || "").slice(0, 10) || toIsoDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n));
         date = day > t0 ? day : t0;
       } else if (due) {
         const day = due.slice(0, 10);
@@ -1825,7 +1824,7 @@ export class Home {
         event.end = isoWithOffset(new Date(s.getTime() + 30 * 60000));
       } else {
         event.start = it.date;
-        event.end = ymd(new Date(y, m - 1, d + 1));
+        event.end = toIsoDay(new Date(y, m - 1, d + 1));
       }
       await this.ha.send({ type: "calendar/event/create", entity_id: calendar, event: toHAEvent(event) });
       created.push(it);

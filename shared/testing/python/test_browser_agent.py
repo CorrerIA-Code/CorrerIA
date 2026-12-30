@@ -12,7 +12,7 @@ from shared import browser_agent as B  # noqa: E402
 
 class BrowserAgent(unittest.TestCase):
     def test_the_table_decides_the_version(self):
-        self.addCleanup(B.use_table, dict(B._bundled()))
+        self.addCleanup(B.use_table, dict(B.bundled(B.TABLE)))
         B.use_table({"chrome": "171"})
         self.assertIn(" Chrome/171.0.0.0 Safari/", B.computer())
         self.assertIn(" Chrome/171.0.0.0 Mobile Safari/", B.phone())

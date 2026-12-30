@@ -2,8 +2,9 @@
 // servidor: services/on-arrival.js). Na lista, a etiqueta diz o lugar. Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { fold, failedMsg, didNotSave } from "../helpers/util.js";
-import { taskKey } from "../screens/rooms.js";
+import { fold } from "../helpers/util.js";
+import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { loadInto, renamedFrom, saveTask } from "../core/load.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["map-pin"])}</svg>`;
@@ -11,14 +12,8 @@ const merge = (xs, e = "e") => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1)
 
 export const ArriveMixin = (Base) =>
   class extends Base {
-    async _loadArrive() {
-      if (!this.hass || !this.hass.resolvia) return;
-      try {
-        this._receivesArrive(await this.hass.callWS({ type: "resolvia/chegar/get" }));
-      } catch {
-        this._chegar = this._chegar || {};
-      }
-      this.requestUpdate();
+    _loadArrive() {
+      return loadInto(this, "resolvia/chegar/get", (r) => this._receivesArrive(r), () => (this._chegar = this._chegar || {}));
     }
 
     _receivesArrive(r) {
@@ -56,13 +51,7 @@ export const ArriveMixin = (Base) =>
 
     /** Põe os lugares de uma tarefa ([] tira); `previous`: o nome de antes. */
     async _setTaskArrive(listId, summary, places, previous = null) {
-      if (!this.hass || !this.hass.resolvia) return;
-      try {
-        this._receivesArrive(await this.hass.callWS({ type: "resolvia/chegar/set", entity_id: listId, summary, lugares: places, ...(previous != null ? { previous_summary: previous } : {}) }));
-        this.requestUpdate();
-      } catch (err) {
-        didNotSave(this, err, "o lugar", failedMsg("Não consegui guardar o lugar.", err));
-      }
+      await saveTask(this, { type: "resolvia/chegar/set", entity_id: listId, summary, lugares: places, ...renamedFrom(previous) }, (r) => this._receivesArrive(r), "o lugar");
     }
 
     async _saveTaskArrive(listId, summary, g, previous = null) {

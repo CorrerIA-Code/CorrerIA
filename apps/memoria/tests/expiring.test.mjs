@@ -10,10 +10,11 @@ import { click, text } from "./_lit.mjs";
 import { until, close, enable } from "./_server.mjs";
 import { tmpDir } from "./_helpers.mjs";
 import { home } from "./fixtures/home.mjs";
-import { changeMenu, ymdFrom } from "../rootfs/app/services/week-menu.js";
+import { changeMenu } from "../rootfs/app/services/week-menu.js";
 import { callTool } from "../rootfs/app/ai/tools.js";
 import { Inventaria } from "../rootfs/app/integrations/inventaria.js";
 import { freeDay, isThisOne, when, useBefore, expiringIn } from "../rootfs/app/integrations/expiring.js";
+import { toIsoDay } from "../rootfs/app/shared/dates.js";
 
 const { html } = await import("../frontend/vendor/lit-all.min.js");
 const { MealPlanMixin } = await import("../frontend/src/screens/week-menu.js");
@@ -156,7 +157,7 @@ it("a ferramenta cardapio traz o usar_antes_de_vencer, só quando há", () => {
 
 it("no servidor de verdade: a tela e o CorrerIA recebem o que vence", async () => {
   const dir = tmpDir("memoria-serv-");
-  const day = ymdFrom(new Date(Date.now() + 2 * 86400000));
+  const day = toIsoDay(new Date(Date.now() + 2 * 86400000));
   const inv = http.createServer((req, res) => res.end(JSON.stringify({ consumiveis: [{ nome: "Creme de leite Lume", validade: day }] })));
   await new Promise((ok) => inv.listen(0, "127.0.0.1", ok));
   try {

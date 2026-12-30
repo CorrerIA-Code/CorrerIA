@@ -13,11 +13,17 @@ juntar junta as páginas de todos os testes e conta, em cada arquivo da tela, co
   coberto se alguma página passou por ele;
 - linhas: as linhas com código (sem as vazias e as só de comentário); coberta se alguma página passou por ela.
 """
+import argparse
 import bisect
 import json
 import os
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
 import threading
+import unittest
 
 _FOLDER = None
 _OPEN_ONES = {}  # id(página) -> [página, sessão CDP, {scriptId: script}] (a API síncrona)
@@ -417,6 +423,56 @@ def print_page(res, rows=False, functions=False, summary=""):
         if functions and r["faltam_funcoes"]:
             print(f"\n{name}, funções sem teste: " + ", ".join(f"{fn}:{n}" for n, fn in sorted(r["faltam_funcoes"])))
     return smaller
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# o comando (o tools/screen_coverage.py de cada app)
+
+def run_unittest(root):
+    """Para quem tem os testes da tela no unittest: roda os que casam com o padrão, neste processo."""
+    def run(folder, asked):
+        os.environ["COBERTURA_TELA"] = folder
+        enable(folder)
+        suite = unittest.defaultTestLoader.discover(os.path.join(root, "tests"), pattern=asked.pattern, top_level_dir=root)
+        r = unittest.TextTestRunner(stream=sys.stderr, verbosity=1).run(suite)
+        print(f"{r.testsRun} testes, {len(r.failures) + len(r.errors)} com falha")
+        return bool(r.failures or r.errors)
+    return run
+
+
+def run_visuals(root):
+    """Para quem tem a tela nos visuais: roda o tests/e2e/run.sh, com todos ou só os nomes pedidos."""
+    def run(folder, asked):
+        env = dict(os.environ, COBERTURA_TELA=folder, E2E_TMP=os.path.join(folder, "e2e"))
+        return subprocess.call(["bash", "tests/e2e/run.sh", *asked.names], cwd=root, env=env) != 0
+    return run
+
+
+def report(targets, run, arrange=None):
+    """Mede (ou, com o --juntar, só junta o que os testes já mediram), mostra a tabela e sai com 1 quando um teste falha ou fica abaixo do mínimo. targets: os do
+    do_merge; run(pasta, o que se pediu): roda os testes e diz se algum falhou; arrange(pasta): uma cópia do que foi medido, arrumada para os targets."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("names", metavar="nomes", nargs="*", help="só esses visuais, onde a tela é medida por eles")
+    ap.add_argument("--padrao", dest="pattern", default="test_screen*.py")
+    ap.add_argument("--linhas", dest="rows", action="store_true")
+    ap.add_argument("--funcoes", dest="functions", action="store_true")
+    ap.add_argument("--minimo", dest="minimum", type=float, default=0)
+    ap.add_argument("--juntar", dest="measured", default="")
+    ap.add_argument("--resumo", dest="summary", default="")
+    asked = ap.parse_args()
+    folder = asked.measured or tempfile.mkdtemp(prefix="cobertura-tela-")
+    arranged = folder
+    try:
+        failed = not asked.measured and run(folder, asked)
+        arranged = arrange(folder) if arrange else folder
+        smaller = print_page(do_merge(arranged, targets), asked.rows, asked.functions, asked.summary)
+    finally:  # também quando algo quebra no meio: nada fica na pasta temporária
+        for used in {folder, arranged} - {asked.measured}:
+            shutil.rmtree(used, ignore_errors=True)
+    if failed:
+        sys.exit("Algum teste da tela falhou (acima).")
+    if smaller < asked.minimum:
+        sys.exit(f"Cobertura da tela {smaller:.1f}% abaixo do mínimo de {asked.minimum:g}%.")
 
 
 enable()

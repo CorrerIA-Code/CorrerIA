@@ -190,7 +190,7 @@ class TestNames(_Screens):
 
     def test_as_frases_da_familia(self):
         sentences = self.js("""(() => { const guarda = console.warn, no_registro = []; console.warn = (...x) => no_registro.push(x.map(String).join(' '));
-          try { return [T.microphoneError(Object.assign(new Error('Could not start audio source'), { name: 'AbortError' })), no_registro]; } finally { console.warn = guarda; } })()""")
+          try { return [T.micError(Object.assign(new Error('Could not start audio source'), { name: 'AbortError' })), no_registro]; } finally { console.warn = guarda; } })()""")
         self.assertEqual(sentences[0], "Não consegui abrir o microfone. Tente de novo.")
         self.assertEqual(len(sentences[1]), 1)
         self.assertIn("Could not start audio source", sentences[1][0], "o que o navegador disse, em inglês, fica no registro da tela")

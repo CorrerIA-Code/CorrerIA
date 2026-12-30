@@ -4,13 +4,13 @@ junto para a IA ver: um pôster, a capa de um jogo, uma lista escrita.
 
 O pedido vai em texto, e ela devolve JSON: {"chamar": [{"ferramenta", "argumentos", "resumo"}], "resposta": ""}, em até RODADAS idas e
 voltas por mensagem."""
-import contextlib
 import json
 import re
 from datetime import datetime
 
 from ai import tools_odisseia as F
 from shared import manual as M
+from shared.ai_answer import arguments_of, extract_json
 
 ITERATIONS = 4
 MAX_CALLS = 4          # de leitura, por rodada
@@ -80,42 +80,6 @@ def catalog(item_list):
         rows.append(f"{f['nome']} | {'grava' if f['grava'] else 'lê'} | {f['descricao']} | entrada: {ent}"
                       + (f" | obrigatórios: {', '.join(required)}" if required else ""))
     return "\n".join(rows)
-
-
-def extract_json(t):
-    """O JSON da resposta da IA (às vezes vem com ```json ou texto em volta); com defeito, pelo menos a resposta, limpa."""
-    if isinstance(t, dict):
-        return t
-    s = re.sub(r"^```(?:json)?\s*|\s*```$", "", str(t or "").strip())
-    with contextlib.suppress(ValueError):
-        v = json.loads(s, strict=False)
-        return v if isinstance(v, dict) else {"resposta": s}
-    i, j = s.find("{"), s.rfind("}")
-    if 0 <= i < j:
-        with contextlib.suppress(ValueError):
-            v = json.loads(s[i:j + 1], strict=False)
-            if isinstance(v, dict):
-                return v
-    m = re.search(r'"resposta"\s*:\s*"(.*)', s, re.S) if s.startswith("{") else None
-    if m:
-        r = re.sub(r'"?\s*,?\s*("chamar"\s*:\s*\[.*?\]\s*)?\}?\s*$', "", m.group(1), flags=re.S)
-        return {"resposta": r.replace("\\n", "\n").replace('\\"', '"').strip()}
-    return {"resposta": s}
-
-
-def arguments_of(v):
-    """Os argumentos de uma chamada como objeto: às vezes vêm como texto (JSON) ou, no Gemini do Home Assistant, dentro de
-    {"json": "<texto>"}."""
-    if isinstance(v, dict) and set(v) == {"json"} and isinstance(v["json"], (str, dict)):
-        v = v["json"]
-    if isinstance(v, str):
-        try:
-            v = json.loads(v or "{}", strict=False)
-        except ValueError:
-            return {}
-        if isinstance(v, dict) and set(v) == {"json"}:
-            return arguments_of(v)
-    return v if isinstance(v, dict) else {}
 
 
 KINDS = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}

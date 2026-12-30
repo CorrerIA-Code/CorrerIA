@@ -4,23 +4,19 @@
 // It goes to the user, never to a device picked here: each person of Home Assistant gets it on the phones tied
 // to them there (Configurações › Pessoas, the devices of the person). Tapping the alert opens the app on Prazos.
 import os from "node:os";
-import { datesInfo, taskKey } from "../data/store.js";
+import { datesInfo } from "../data/store.js";
 import { appTitle, trackerDevices, trackerPhones } from "../shared/phones.js";
+import { foldTrim } from "../shared/text.js";
+import { taskKey } from "../helpers/task-key.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const pad = (n) => String(n).padStart(2, "0");
-export const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const PHONE_RE = /^mobile_app_[a-z0-9_]+$/;
 export const DEFAULT_TIME = "08:00";
 const WINDOW_MS = 2 * 3600 * 1000; // sent up to 2 h after the time (the app was off at the time)
 const MAX_LINES = 5;
 const coded = (code, message) => Object.assign(new Error(message), { code });
-export const fold = (s) =>
-  String(s || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
 
 /**
  * The list goes to whom? whom: a name or several (people sharing a phone); no owner: everyone's;
@@ -29,9 +25,8 @@ export const fold = (s) =>
 export function listFor(prefs, whom) {
   if (whom === undefined || !(prefs && prefs.owner)) return true;
   const names = (Array.isArray(whom) ? whom : [whom]).filter(Boolean);
-  return names.some((n) => fold(n) === fold(prefs.owner));
+  return names.some((n) => foldTrim(n) === foldTrim(prefs.owner));
 }
-
 
 /** Address of this app in Home Assistant, for the alert's "open" and Opções › Atalho no celular: /app/<slug> since HA
  * 2026.2 (the old /hassio/ingress/<slug> now opens the default dashboard). Hostname a1b2c3d4-resolvia ->
@@ -46,7 +41,7 @@ export function dueParts(due) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(due)) return { day: due, time: null };
   const d = new Date(due);
   if (!Number.isFinite(d.getTime())) return null;
-  return { day: ymd(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
+  return { day: toIsoDay(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
 }
 
 /**
@@ -56,8 +51,8 @@ export function dueParts(due) {
  * or null for a phone of nobody), the lists of other people too.
  */
 export function dueToday(lists, items, now = new Date(), whom = undefined, days = 0) {
-  const today = ymd(now);
-  const before = days ? ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days)) : "";
+  const today = toIsoDay(now);
+  const before = days ? toIsoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days)) : "";
   const out = [];
   const soon = []; // What is due exactly that many days from now
   let late = 0;
@@ -175,7 +170,7 @@ export class DueAlert {
     const at = new Date(now);
     at.setHours(h, m, 0, 0);
     if (now < at || now - at > WINDOW_MS) return false;
-    const day = ymd(now);
+    const day = toIsoDay(now);
     if (this.store.alertSent("prazos") === day) return false;
     // just started: the items of the lists aren't here yet (tried again in a minute)
     if (!this.items.size) return false;

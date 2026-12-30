@@ -3,12 +3,13 @@ import { HA_DOWN, SCREEN_WAIT } from "../shared/ha.js";
 import { normalizeApiEvent, cleanEvent } from "../helpers/events.js";
 import { seriesOf, doApp } from "../data/series.js";
 import { parseKind, isPossible } from "./kinds.js";
-import { sumDays, ymdFrom } from "../data/history.js";
+import { sumDays } from "../data/history.js";
 import { log } from "../shared/http.js";
 import { HA_REST, TOKEN, store, ha, NO_CONNECTION, calStates, calWatchers, coded } from "./context.js";
 import { nights, allItems, home } from "./wiring.js";
 import { bringOldAnswers } from "../data/calendar-prefs.js";
 import { pushPrefs } from "./options.js";
+import { toIsoDay } from "../shared/dates.js";
 
 // The search of the Calendário (a year back and one ahead) with the 62 days each window holds before it (BACK_DAYS in events.js) and the week after:
 // 801 days, and the 800 of before left it empty
@@ -236,7 +237,7 @@ export async function readNearby(id, days, series) {
  * fora: os nomes dos que não responderam, range}. Um escondido e sem resposta só conta quando tem eventos do app.
  */
 export async function allEvents() {
-  const until = ymdFrom(inTime(399));
+  const until = toIsoDay(inTime(399));
   const cals = [];
   const outside = [];
   for (const [id, st] of calStates) {

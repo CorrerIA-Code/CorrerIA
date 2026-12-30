@@ -4,11 +4,10 @@ nome do item vale sozinho só para o que ele já diz («Leite», «Pão»).
 
 Nunca se diz que um produto está liberado: a base é feita por voluntários, e sem a informação o aviso é «Leia o rótulo». Os ids são os do
 allergies.js do CronologIA, que lê a mesma tabela."""
-import json
-import os
 import re
 
-from services.at_home_rules import simple
+from shared.live_tables import bundled
+from shared.text import fold_words
 
 # {id: (como se diz, as etiquetas da base, o que o nome já diz, o que costuma ter)} e {id: o que o nome diz que não tem} (o que a base diz continua valendo). Vêm da
 # tabela de app/tables ou da mais nova que o official_tables.py baixou
@@ -46,8 +45,7 @@ def use_table(data):
         FOODS[x["id"]], WITHOUT[x["id"]] = (x["frase"], set(x["etiquetas"]), x["tem"], x["costuma"]), x["sem"]
 
 
-with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "allergens.json"), encoding="utf-8") as _f:
-    use_table(json.load(_f)["data"])
+use_table(bundled("allergens"))
 BUNDLED_IDS = tuple(FOODS)
 
 # não é de comer: a ração, a higiene, a limpeza e o papel. As palavras que também são de comida só valem no começo do nome («Prato
@@ -65,7 +63,7 @@ def _has(rx, text):
 
 def of_name(name):
     """O que o nome já diz: ({ids que tem}, {ids que costuma ter}). O que não é de comer: (vazio, vazio)."""
-    t = simple(name)
+    t = fold_words(name)
     if not t or OUT_MARK.search(t):
         return set(), set()
     free = {k for k, rx in WITHOUT.items() if _has(rx, t)}
@@ -79,7 +77,7 @@ def info_card(p):
     tags = lambda k: sorted({str(x)[:40] for x in p.get(k) or [] if isinstance(x, str)})[:20] if isinstance(p.get(k), list) else []  # noqa: E731
     labels = tags("labels_tags")
     return {"tem": tags("allergens_tags"), "tracos": tags("traces_tags"),
-            "txt": simple(p.get("ingredients_text_pt") or p.get("ingredients_text"))[:1500],
+            "txt": fold_words(p.get("ingredients_text_pt") or p.get("ingredients_text"))[:1500],
             "sem": [k for k, label_text in (("gluten", "en:no-gluten"), ("lactose", "en:no-lactose")) if label_text in labels],
             "comida": str(p.get("product_type") or "food") == "food"}
 
@@ -95,7 +93,7 @@ def _who(names):
 
 def of_person(name, product, avoids, other_ones=()):
     """O que o item tem do que uma pessoa não pode: {tipo: [como se diz]}. produto: a ficha, {} (o código sem ficha) ou None (sem código)."""
-    if OUT_MARK.search(simple(name)) or (product and not product.get("comida", True)):
+    if OUT_MARK.search(fold_words(name)) or (product and not product.get("comida", True)):
         return {}
     correct, usually = of_name(name)
     p = product or {}
@@ -105,7 +103,7 @@ def of_person(name, product, avoids, other_ones=()):
         if k not in FOODS or (k == "lactose" and "leite" in avoids):  # quem não pode leite já não pode a lactose
             continue
         spoken, tags, rx, _ = FOODS[k]
-        free = k in (p.get("sem") or []) or _has(WITHOUT[k], simple(name))
+        free = k in (p.get("sem") or []) or _has(WITHOUT[k], fold_words(name))
         if k in correct or tags & set(p.get("tem") or []) and not (k == "lactose" and free) or p.get("txt") and not free and _has(rx, p["txt"]):
             kind = "tem"
         elif tags & set(p.get("tracos") or []) and not (k == "lactose" and free):
@@ -118,8 +116,8 @@ def of_person(name, product, avoids, other_ones=()):
             continue
         out.setdefault(kind, []).append(spoken)
     for o in other_ones:
-        s = simple(o)
-        if s and (_has(re.escape(s) + "s?", simple(name)) or _has(re.escape(s) + "s?", p.get("txt") or "")):
+        s = fold_words(o)
+        if s and (_has(re.escape(s) + "s?", fold_words(name)) or _has(re.escape(s) + "s?", p.get("txt") or "")):
             out.setdefault("tem", []).append(o)
         elif s and product is not None and not p.get("txt"):
             out.setdefault("rotulo", []).append(o)

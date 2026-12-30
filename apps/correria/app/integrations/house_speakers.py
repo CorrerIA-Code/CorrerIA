@@ -17,7 +17,8 @@ import time
 from datetime import datetime, timedelta
 
 from ai import central as C
-from integrations.house_assist import fold
+from shared import safe_files
+from shared.text import fold_keep_spaces
 
 KINDS = ("remedio", "ronda", "ronda_atrasada")
 BASIC = ("remedio", "ronda")
@@ -45,7 +46,7 @@ def _name(state, r):
     """O nome da caixa: o da entidade sem o «Speak» do fim, que é o nome que o Home Assistant dá à voz."""
     name = " ".join(str((state.get("attributes") or {}).get("friendly_name") or r["entity_id"].split(".")[1].replace("_", " ")).split())
     for end in (r.get("name"), r.get("original_name"), "Speak", "Falar"):
-        if end and fold(name).endswith(" " + fold(end)):
+        if end and fold_keep_spaces(name).endswith(" " + fold_keep_spaces(end)):
             return name[:-len(end)].strip(" -·")
     return name
 
@@ -87,7 +88,7 @@ def list_items(states, registry, with_voice, devices=(), chosen_list=()):
         if with_voice and i.startswith("media_player.") and (serve or i in chosen_list):
             box = i in chosen_list or a.get("device_class") == "speaker" or plays & ANUNCIA
             out.append({"id": i, "nome": _name(s, {"entity_id": i}), "tipo": "voz", **({"fora": True} if outside(i) else {}), **({} if box else {"outra": True})})
-    return sorted(out, key=lambda x: (fold(x["nome"]), x["id"]))
+    return sorted(out, key=lambda x: (fold_keep_spaces(x["nome"]), x["id"]))
 
 
 def speech_voice(engines):
@@ -121,7 +122,7 @@ def overdue(rows, now):
         minutes_count = int(m.group(1)) * (60 if m.group(2) == "h" else 1) if m else None
         if m and minutes_count < STALE_MIN:
             src = cleaned(m.group(3))
-            src = "" if fold(src) in ("todos", "casa", "a casa") else src
+            src = "" if fold_keep_spaces(src) in ("todos", "casa", "a casa") else src
             out.append({"chave": hashlib.sha256(f"{l.get('texto')}|{src}".encode()).hexdigest()[:16], "de": src, "periodo": date_range(now - timedelta(minutes=minutes_count))})
     return out
 
@@ -225,7 +226,7 @@ class Speakers:
         """Uma vez por dia, a partir do horário do aviso das rondas. texto: a frase, só pedida na hora; vazia, nada atrasado hoje."""
         now_ = self.now()
         today = now_.strftime("%Y-%m-%d")
-        if not self.speech("ronda_atrasada") or now_.strftime("%H:%M") < hour or (C._read_json(self.file) or {}).get("ronda") == today:
+        if not self.speech("ronda_atrasada") or now_.strftime("%H:%M") < hour or (safe_files.read_dict(self.file) or {}).get("ronda") == today:
             return []
         if not self.trying or self.trying[0] != today:
             self.trying = (today, self.clock())

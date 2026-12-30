@@ -23,7 +23,7 @@ import urllib.request
 import contextlib
 
 from data import tables
-from shared import amazon_app
+from shared import amazon_app, internet
 
 APP = "CorrerIA"                 # o nome do aparelho na conta da Amazon e o título do anúncio na Echo Show
 INPUT, ACCOUNT = "https://www.amazon.com", "https://api.amazon.com"
@@ -95,12 +95,7 @@ class NeedsSignIn(AlexaError):
     """Só entrando de novo na conta da Amazon."""
 
 
-class _NeverRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *a, **k):  # os códigos da conta não vão atrás de um redirecionamento
-        return None
-
-
-_opener = urllib.request.build_opener(_NeverRedirect)
+_opener = urllib.request.build_opener(internet.NoRedirect)
 
 
 def _open(req, maximum):

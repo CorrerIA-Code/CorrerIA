@@ -3,7 +3,7 @@ import pathlib
 import re
 import unittest
 
-from support import APP, CEP, Scenario, HOUSE_STORES, category, prod, server
+from support import APP, Scenario, HOUSE_STORES, category, prod, server
 
 SITE = "https://www.solaris.exemplo"
 

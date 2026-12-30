@@ -5,7 +5,7 @@ import { personCalendar, whereOf, waitDevice } from "../../../rootfs/app/service
 import { platform, calendarOrder } from "../../../rootfs/app/helpers/colors.js";
 import { TODO_COLOR } from "../screens/routines/tasks.js";
 import { isShowOnly } from "../screens/routines/labels.js";
-import { calLabel, onCal, calOptions } from "../screens/family/calendar-owners.js";
+import { calLabel, onCal } from "../screens/family/calendar-owners.js";
 import { PALETTE, colorById, nearestColor, autoColor, ymd, startOfDay, failedMsg } from "../helpers/util.js";
 import { holiday } from "./keys.js";
 
@@ -136,10 +136,6 @@ export const CalendarsCore = (Base) => class extends Base {
 
   _onCal(cal, n = 24, prep = "em") {
     return onCal(this, cal, n, prep);
-  }
-
-  _calOptions(cals) {
-    return calOptions(this, cals);
   }
 
   _defaultCal() {

@@ -4,8 +4,10 @@
 // Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { plural, clip, taskKey, numberOnly, colorById, colorVars, didNotSave, failedMsg, withWhy } from "../helpers/util.js";
+import { plural, clip, numberOnly, colorById, colorVars, didNotSave, failedMsg, withWhy } from "../helpers/util.js";
 import { colorOfPerson } from "../../../rootfs/app/shared/people-colors.js";
+import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { loadInto } from "../core/load.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
@@ -21,14 +23,8 @@ const PERIOD = { semana: "toda semana", quinzena: "a cada 15 dias", mes: "todo m
 
 export const PointsMixin = (Base) =>
   class extends Base {
-    async _loadPoints() {
-      if (!this.hass || !this.hass.resolvia) return;
-      try {
-        this._pts = await this.hass.callWS({ type: "resolvia/points/get" });
-      } catch {
-        this._pts = null;
-      }
-      this.requestUpdate();
+    _loadPoints() {
+      return loadInto(this, "resolvia/points/get", (r) => (this._pts = r), () => (this._pts = null));
     }
 
     /**

@@ -271,14 +271,6 @@ export const ListsCore = (Base) => class extends Base {
     );
   }
 
-  _everyLabel(days) {
-    if (days === 1) return "todo dia";
-    if (days === 7) return "toda semana";
-    if (days === 14) return "a cada 2 semanas";
-    if (days === 30) return "todo mês";
-    return `a cada ${days} dias`;
-  }
-
   _returnLabel(ms) {
     const d = new Date(ms);
     const info = dueInfo(ymd(d));

@@ -55,6 +55,48 @@ export function sendJson(res, status, obj) {
   gzipAsync(body, { level: 1 }).then((gz) => submit(gz, { "Content-Encoding": "gzip" }), () => submit(body));
 }
 
+/** O corpo do pedido, até max bytes. Maior, levanta too_big: não guarda o resto, mas lê até o fim, para a resposta chegar ao navegador (fechar no meio parecia
+ *  uma conexão quebrada); quatro vezes maior, fecha. */
+export function readBody(req, max, tooBig = "Arquivo grande demais") {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    let big = false;
+    req.on("data", (c) => {
+      size += c.length;
+      if (big) {
+        if (size > max * 4) req.destroy();
+        return;
+      }
+      if (size > max) {
+        big = true;
+        chunks.length = 0;
+        return;
+      }
+      chunks.push(c);
+    });
+    req.on("end", () => (big ? reject(Object.assign(new Error(tooBig), { code: "too_big" })) : resolve(Buffer.concat(chunks))));
+    req.on("error", reject);
+  });
+}
+
+/** O JSON do pedido; undefined quando não deu: a resposta já foi (tooBig com o 413, notJson com o 400) ou quem mandava foi embora. */
+export async function readJson(req, res, max, tooBig, notJson) {
+  let raw;
+  try {
+    raw = await readBody(req, max);
+  } catch (err) {
+    if (err.code === "too_big") sendJson(res, 413, tooBig);
+    return undefined;
+  }
+  try {
+    return JSON.parse(raw.toString("utf8"));
+  } catch {
+    sendJson(res, 400, notJson);
+    return undefined;
+  }
+}
+
 export function download(res, body, type, name) {
   res.writeHead(200, { "Content-Type": type, "Content-Length": body.length, "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store", ...SEC_HEADERS });
   res.end(body);

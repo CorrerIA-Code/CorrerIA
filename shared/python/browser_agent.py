@@ -1,6 +1,6 @@
 """Como os módulos se apresentam a um site que recusa navegador velho: um Chrome da versão de hoje, da tabela de app/tables ou da mais nova que o módulo baixou."""
-import json
-import os
+
+from shared.live_tables import bundled
 
 TABLE, TITLE = "browser", "Versão do Chrome"
 
@@ -12,11 +12,6 @@ def check_table(data):
         raise ValueError("a versão do Chrome não vale")
 
 
-def _bundled():
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", f"{TABLE}.json"), encoding="utf-8") as f:
-        return json.load(f)["data"]
-
-
 _now = {}
 
 
@@ -26,7 +21,7 @@ def use_table(data):
 
 def _agent(system, kind=""):
     if not _now:
-        _now.update(_bundled())
+        _now.update(bundled(TABLE))
     return f"Mozilla/5.0 ({system}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{_now['chrome']}.0.0.0 {kind}Safari/537.36"
 
 

@@ -11,7 +11,7 @@ APP = os.path.join(os.path.dirname(__file__), "..", "..", "app")
 if APP not in sys.path:
     sys.path.insert(0, APP)
 
-import _boot  # noqa: E402, F401 (carrega o app inteiro na ordem certa, também com este arquivo sozinho)
+from _boot import UnitBase, server as S  # noqa: E402 (carrega o app inteiro na ordem certa, também com este arquivo sozinho)
 from integrations import barcodes, image_search  # noqa: E402
 from shared import nfce  # noqa: E402
 from assistant import research  # noqa: E402
@@ -207,8 +207,6 @@ class TestNfceEan(unittest.TestCase):
             n2 = barcodes.enrich_by_ean(note2["itens"], cache_file=cache, open_=open_fake)
             self.assertEqual((n2, len(calls)), (1, 1))
             self.assertEqual(note2["itens"][0]["nome"], "Café Torrado e Moído Tradicional Marca Exemplo 500 g")
-
-from _boot import UnitBase, server as S  # noqa: E402
 
 
 class _H:

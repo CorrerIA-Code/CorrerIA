@@ -46,9 +46,6 @@ def section_icon(title):
     return "bank" if title == "Por banco" else "car" if title.startswith("Bens") else "user" if title.startswith("De ") else "trend"
 
 
-FOOTER = "CorrerIA Code · desenvolvimento de softwares"  # quem faz o app (o mesmo do Mais › Sobre)
-
-
 def value_together(page):
     """O «R$» de uma página do Relatório preso ao número (o espaço que não quebra), como no brl da tela: ele não fica
     sozinho no fim da linha. O PDF e os textos das ferramentas seguem com o espaço comum."""

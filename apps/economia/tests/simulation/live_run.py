@@ -409,9 +409,9 @@ def main(argv=None):
     if len(cep) != 8:
         ap.error("CEP com 8 números")
     a.conc = max(1, min(a.conc, 4))
-    os.makedirs(a.exit_, exist_ok=True)
-    S = load_server(os.path.join(a.exit_, "dados"))
-    network = Network(S, os.path.join(a.exit_, "cache"), a.conc, a.pause)
+    os.makedirs(a.saida, exist_ok=True)
+    S = load_server(os.path.join(a.saida, "dados"))
+    network = Network(S, os.path.join(a.saida, "cache"), a.conc, a.pausa)
     if a.sem_redes:
         S.CHAINS.clear()
     extras = [tuple(x.split("=", 1)) for x in a.vtex if "=" in x]
@@ -419,8 +419,8 @@ def main(argv=None):
     state = run_stores(S, network, cep, extras)
     stores = {k: e for k, e in state.items() if e["estado"] == "atende"}
     print("lojas:", {e["nome"]: e["estado"] for e in state.values()}, flush=True)
-    items = [it for it in G.catalog() if not a.department or it["setor"] in a.department]
-    items = items[:a.items] if a.items else items
+    items = [it for it in G.catalog() if not a.setor or it["setor"] in a.setor]
+    items = items[:a.itens] if a.itens else items
     if not stores:
         print("nenhuma loja com busca no site atende o CEP")
         return 1
@@ -458,7 +458,7 @@ def main(argv=None):
                                      for s in sorted({r["setor"] for r in rel})}},
             "padroes": defaults(rel), "itens": rel}
     data = datetime.now().strftime("%Y-%m-%d_%H%M")
-    file = os.path.join(a.exit_, f"relatorio_{data}.json")
+    file = os.path.join(a.saida, f"relatorio_{data}.json")
     with open(file, "w", encoding="utf-8") as f:
         json.dump(datum, f, ensure_ascii=False, indent=1)
     with open(file[:-5] + ".md", "w", encoding="utf-8") as f:

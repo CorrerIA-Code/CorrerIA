@@ -1,9 +1,10 @@
 """Os ícones da tela no PDF: o pdf.py desenha um ícone de traço de 24 x 24 (path com os arcos, circle, ellipse, rect, line, polyline, polygon) em
 curvas do PDF. O mesmo teste nos apps em Python que fazem PDF (o CorrerIA, o GerencIA e o InventarIA)."""
+import importlib
 import math
 import unittest
 
-import _boot  # noqa: F401 (põe o app no caminho, também com este arquivo sozinho)
+importlib.import_module("_boot")  # o caminho do app, também com este arquivo sozinho
 from shared import pdf
 
 

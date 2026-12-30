@@ -122,9 +122,6 @@ describe("1.154.0: o calendário de uma pessoa", () => {
     assert.equal(app._onCal(app._cal("calendar.pessoal")), `para ${a}`);
     assert.equal(app._onCal(app._cal("calendar.casa")), `em ${app._cal("calendar.casa").name}`);
     assert.equal(app._onCal(app._cal("calendar.casa"), 24, "para"), `para ${app._cal("calendar.casa").name}`);
-    const op = app._calOptions(app._writable());
-    assert.equal(op.pessoas, true);
-    assert.deepEqual(op.lista[0], { c: app._cal("calendar.pessoal"), label: a }, "the people first");
     // o Novo evento: De quem, com a pessoa
     app._openForm({});
     app._setForm({ cal: "calendar.pessoal" });
@@ -141,7 +138,6 @@ describe("1.154.0: o calendário de uma pessoa", () => {
     await saveOwner(app, "calendar.pessoal", "");
     assert.equal(app._app("people", null)[b].cal, false);
     assert.equal(app._calLabel("calendar.pessoal"), app._cal("calendar.pessoal").name);
-    assert.equal(app._calOptions(app._writable()).pessoas, false);
   });
 
   it("the calendar named after the person is theirs without choosing (Pessoal (Nome)), and the window says so", async () => {

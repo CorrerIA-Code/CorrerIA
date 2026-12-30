@@ -11,9 +11,9 @@ from datetime import date, datetime
 
 from integrations import streaming_services as ST
 from services import title_rules as R
+from shared.text import fold_symbols
 
 API = "https://api.movieofthenight.com/v4"
-SITE = "https://developers.movieofthenight.com"
 PAGES = 25  # no máximo, por leitura: o plano grátis conta as consultas do mês, e a resposta não diz quantas restam
 WEEK = 7
 KEY_RE = re.compile(r"^[A-Za-z0-9_.-]{16,120}$")
@@ -127,7 +127,7 @@ def sentence(s, today):
 def of_week(title_list, they_leave, today):
     """[(título, {"dia", "onde"})] do que sai em até uma semana, o mais perto primeiro."""
     near = [(t, they_leave[t["id"]]) for t in title_list if t["id"] in they_leave and (date.fromisoformat(they_leave[t["id"]]["dia"]) - date.fromisoformat(today)).days <= WEEK]
-    return sorted(near, key=lambda x: (x[1]["dia"], R.strip_accent(x[0]["nome"])))
+    return sorted(near, key=lambda x: (x[1]["dia"], fold_symbols(x[0]["nome"])))
 
 
 def text(items):

@@ -21,6 +21,7 @@ from services import search
 from services import titles
 import settings
 from shared import safe_files
+from shared.dates import moment_or_none
 
 # As bibliotecas das lojas, o menor preço e o Grátis na Epic. Cada loja tem a sua chave em Integrações, desligada de início: desligada, nada
 # dela sai daqui. A senha nunca fica: só a sessão (ou a chave), em /data/lojas.json (600), e a tela só vê o fim (••••1234). Os jogos ficam
@@ -36,22 +37,13 @@ FREE_EVERY = timedelta(hours=6)   # o Grátis na Epic, de 6 em 6 horas
 PRICES_MAX = 200                   # jogos por conferência de preços
 
 
-def _read_json(file):
-    try:
-        with open(file, encoding="utf-8") as f:
-            d = json.load(f)
-    except (OSError, ValueError):
-        d = {}
-    return d if isinstance(d, dict) else {}
-
-
 def _write_json(file, d):
     safe_files.write(file, json.dumps(d, ensure_ascii=False, separators=(",", ":")), 0o600)
 
 
 def store_sessions():
     """{loja: sessão} e {"itad": {"chave"}}: só aqui, nunca na tela nem no Registro."""
-    return _read_json(STORES_FILE)
+    return safe_files.read_dict(STORES_FILE)
 
 
 def library_read():
@@ -65,18 +57,11 @@ def library_read():
 
 
 def prices_read():
-    p = _read_json(PRICES_FILE)
+    p = safe_files.read_dict(PRICES_FILE)
     for k in ("jogos", "itad", "cs", "avisados", "gratis", "ultima"):
         if not isinstance(p.get(k), dict):
             p[k] = {}
     return p
-
-
-def _when_iso(v):
-    try:
-        return datetime.fromisoformat(str(v))
-    except ValueError:
-        return None
 
 
 def itad_key():
@@ -300,12 +285,12 @@ def stores_round(now=None):
         if x.get("em") and LJ.STORES[shop].get("colada"):  # A Battle.net só muda quando a pessoa cola a lista de novo
             continue
         last = max(str(x.get("em") or ""), str(x.get("tentativa") or ""))
-        if (ss.get(shop) or {}).get("ok") is True and (not last or now - (_when_iso(last) or datetime.min) >= STORE_EVERY):
+        if (ss.get(shop) or {}).get("ok") is True and (not last or now - (moment_or_none(last) or datetime.min) >= STORE_EVERY):
             store_refresh(shop)
     if R.free_enabled(d):
         g = prices_read()["gratis"]
         last = max(str(g.get("em") or ""), str(g.get("tentativa") or ""))
-        if not last or now - (_when_iso(last) or datetime.min) >= FREE_EVERY:
+        if not last or now - (moment_or_none(last) or datetime.min) >= FREE_EVERY:
             prices.free_refresh()
     if free_games.is_due(now, d):
         free_games.refresh()

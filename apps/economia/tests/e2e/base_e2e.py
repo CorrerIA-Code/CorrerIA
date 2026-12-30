@@ -23,8 +23,9 @@ sys.path.insert(0, os.path.dirname(HERE))  # tests/, para o support.py
 
 from support import APP, CEP, HOUSE_STORES, FakeStores, category, ean13, free_port, prod, server  # noqa: E402
 
-_ = APP, CEP, FakeStores, category, ean13, free_port, prod, server  # os testes pegam daqui
-from fake_ha import Err, FakeHA, state  # noqa: E402,F401
+from fake_ha import Err, FakeHA, state  # noqa: E402
+
+_ = APP, CEP, Err, FakeHA, FakeStores, category, ean13, free_port, prod, server, state  # os testes pegam daqui
 
 # a cobertura da tela (tools/screen_coverage.py): com COBERTURA_TELA=<pasta>, o tests/screen_coverage.py (igual nos apps em
 # Python da família) liga a medida do V8 em cada página que o teste abre (a API assíncrona do Playwright também).

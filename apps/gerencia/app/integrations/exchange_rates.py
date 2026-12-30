@@ -73,8 +73,3 @@ def every_one(today=None, base=None):
             out[code_id] = {"valor": v, "data": dt}
     return out
 
-
-def in_brl(value, code_id, currencies):
-    """O valor em reais pela PTAX guardada, ou None sem a cotação."""
-    c = (currencies or {}).get(code_id) or {}
-    return round(float(value) * c["valor"], 2) if c.get("valor") else None

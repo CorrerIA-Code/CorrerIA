@@ -9,6 +9,9 @@ import urllib.request
 from datetime import date
 import contextlib
 
+from shared import safe_files
+from shared.app_link import read_link
+
 FILE_PATH = os.environ.get("GERENCIA_INVENTARIO", "/share/inventario/integracao.json")
 CACHE_S = 10 * 60
 
@@ -37,12 +40,7 @@ class Assets:
         self.lock = threading.Lock()
 
     def connection(self):
-        try:
-            with open(FILE_PATH, encoding="utf-8") as f:
-                c = json.load(f)
-        except (OSError, ValueError):
-            return None
-        return c if isinstance(c, dict) and c.get("chave") and (c.get("url") or c.get("ip_url")) else None
+        return read_link(FILE_PATH)
 
     def _get(self, c, full_path):
         error = None
@@ -92,12 +90,8 @@ class Assets:
             return data
 
     def _do_disco(self):
-        try:
-            with open(self.kept, encoding="utf-8") as f:
-                d = json.load(f)
-        except (OSError, ValueError):
-            return None
-        correct = isinstance(d, dict) and isinstance(d.get("itens"), list) and all(isinstance(d.get(k), dict) for k in ("comodos", "categorias"))
+        d = safe_files.read_dict(self.kept)
+        correct = isinstance(d.get("itens"), list) and all(isinstance(d.get(k), dict) for k in ("comodos", "categorias"))
         return d if correct else None
 
     def _to_disk(self, data):

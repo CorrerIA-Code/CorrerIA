@@ -1,9 +1,9 @@
 """O imposto de renda dos investimentos: a alíquota pelo tipo, pela data da aplicação e pelos dias. A tabela é a de app/tables, ou a mais nova que o
 data/tables.py baixou. A tela faz a mesma conta (web/helpers/investment-tax.js)."""
-import json
-import os
 import re
 from datetime import date
+
+from shared.live_tables import bundled
 
 REGRESSIVE = "regressiva"
 # A linha da tabela de cada tipo (ou do produto de uma oferta); os outros seguem a regressiva
@@ -60,12 +60,7 @@ def check_table(data):
         _check_rules(rules, "aliquota", _check_rate)
 
 
-def _bundled():
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "investment-tax.json"), encoding="utf-8") as f:
-        return json.load(f)["data"]
-
-
-_table = _bundled()
+_table = bundled("investment-tax")
 
 
 def use_table(data):

@@ -1,7 +1,7 @@
 // A IA pela tela: a leitura de mensagens e fotos, a Conversa, o Falar e os pedidos do WebSocket.
 import * as aiMemory from "../shared/ai-memory.js";
 import { readRaw, MAX_VOICE_BYTES } from "../shared/voice.js";
-import { log, sendJson } from "../shared/http.js";
+import { log, readJson, sendJson } from "../shared/http.js";
 import { MAX_UPLOAD, store, MEMORY_FILE, say, voice, usage, ai } from "../services/context.js";
 
 /** A IA: o que há, o uso, a Conversa e a Memória da IA. */
@@ -42,83 +42,35 @@ export const aiRoutes = {
  * the clip (Tirar foto, Escolher fotos, Escolher arquivo). Without files, the screen uses cronologia/ai/chat.
  *
  */
-export function handleChat(req, res) {
-  const chunks = [];
-  let size = 0;
-  let aborted = false;
-  req.on("data", (c) => {
-    size += c.length;
-    if (aborted) {
-      if (size > MAX_UPLOAD * 4) req.destroy();
-      return;
-    }
-    if (size > MAX_UPLOAD) {
-      aborted = true;
-      chunks.length = 0;
-      return;
-    }
-    chunks.push(c);
-  });
-  req.on("end", async () => {
-    if (aborted) return sendJson(res, 413, { error: "Arquivo grande demais" });
-    let body;
-    try {
-      body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    } catch {
-      return sendJson(res, 400, { error: "JSON inválido" });
-    }
-    if (store.data.app.ai_off) return sendJson(res, 409, { error: "A IA está desligada em Mais › Configurações › Integrações", code: "ai_off" });
-    try {
-      sendJson(res, 200, await ai.chat({ messages: body.messages, context: body.context }, new Date(), body.files));
-    } catch (err) {
-      log.warn(`Conversa com arquivo falhou: ${err.message}`);
-      const code = err.code || "failed";
-      sendJson(res, code === "invalid_format" ? 400 : ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(code) ? 409 : 502, { error: say(err), code });
-    }
-  });
+export async function handleChat(req, res) {
+  const body = await readJson(req, res, MAX_UPLOAD, { error: "Arquivo grande demais" }, { error: "JSON inválido" });
+  if (body === undefined) return;
+  if (store.data.app.ai_off) return sendJson(res, 409, { error: "A IA está desligada em Mais › Configurações › Integrações", code: "ai_off" });
+  try {
+    sendJson(res, 200, await ai.chat({ messages: body.messages, context: body.context }, new Date(), body.files));
+  } catch (err) {
+    log.warn(`Conversa com arquivo falhou: ${err.message}`);
+    const code = err.code || "failed";
+    sendJson(res, code === "invalid_format" ? 400 : ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(code) ? 409 : 502, { error: say(err), code });
+  }
 }
 
 /** POST /api/extract {text?, images?: [{data(base64), mime}]} -> {events, provider} */
-export function handleExtract(req, res) {
-  const chunks = [];
-  let size = 0;
-  let aborted = false;
-  req.on("data", (c) => {
-    size += c.length;
-    // too big: stop keeping it, but read to the end so the answer (413) reaches the browser
-    // (closing mid-upload made it see a broken connection); far too big: close
-    if (aborted) {
-      if (size > MAX_UPLOAD * 4) req.destroy();
-      return;
-    }
-    if (size > MAX_UPLOAD) {
-      aborted = true;
-      chunks.length = 0;
-      return;
-    }
-    chunks.push(c);
-  });
-  req.on("end", async () => {
-    if (aborted) return sendJson(res, 413, { error: "Arquivo grande demais" });
-    let body;
-    try {
-      body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    } catch {
-      return sendJson(res, 400, { error: "JSON inválido" });
-    }
-    if (store.data.app.ai_off) return sendJson(res, 409, { error: "A IA está desligada em Mais › Configurações › Integrações", code: "ai_off" });
-    const started = Date.now();
-    try {
-      const out = await ai.extract({ text: body.text, images: body.images, tipo: body.tipo || undefined });
-      const didFind = out.events ? `${out.events.length} eventos` : `${out.item ? 1 : 0} ${body.tipo}`;
-      log.info(`Leitura por IA via ${out.provider}: ${didFind} em ${((Date.now() - started) / 1000).toFixed(1)}s`);
-      sendJson(res, 200, out);
-    } catch (err) {
-      log.warn(`Leitura por IA falhou: ${err.message}`);
-      const setup = ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(err.code);
-      sendJson(res, err.code === "bad_kind" ? 400 : setup ? 409 : 502, { error: say(err), code: err.code || "failed" });
-    }
-  });
+export async function handleExtract(req, res) {
+  const body = await readJson(req, res, MAX_UPLOAD, { error: "Arquivo grande demais" }, { error: "JSON inválido" });
+  if (body === undefined) return;
+  if (store.data.app.ai_off) return sendJson(res, 409, { error: "A IA está desligada em Mais › Configurações › Integrações", code: "ai_off" });
+  const started = Date.now();
+  try {
+    const out = await ai.extract({ text: body.text, images: body.images, tipo: body.tipo || undefined });
+    const didFind = out.events ? `${out.events.length} eventos` : `${out.item ? 1 : 0} ${body.tipo}`;
+    log.info(`Leitura por IA via ${out.provider}: ${didFind} em ${((Date.now() - started) / 1000).toFixed(1)}s`);
+    sendJson(res, 200, out);
+  } catch (err) {
+    log.warn(`Leitura por IA falhou: ${err.message}`);
+    const setup = ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(err.code);
+    sendJson(res, err.code === "bad_kind" ? 400 : setup ? 409 : 502, { error: say(err), code: err.code || "failed" });
+  }
 }
 
 /** POST /api/voice (raw PCM, 16 kHz, 16-bit, mono) -> {text, engine}: Falar, through the speech-to-text of Home Assistant */

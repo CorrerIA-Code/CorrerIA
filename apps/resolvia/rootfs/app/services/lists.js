@@ -2,11 +2,10 @@
 // ou foi apagada, e as listas que entram e saem.
 import { default as fs } from "node:fs";
 import { default as path } from "node:path";
-import { datesInfo, taskKey } from "../data/store.js";
+import { datesInfo } from "../data/store.js";
 import { listLooks } from "../reports/report.js";
 import { Recurring } from "./recurring.js";
 import { interval } from "./repeat-types.js";
-import { ymd } from "../data/history.js";
 import { DueAlert } from "./due-alert.js";
 import { log } from "../shared/http.js";
 import {
@@ -19,6 +18,8 @@ import { dueDateIn, ruleOf, comesBackAlone, rememberPerson, snapshotAfter } from
 import { suggestion, saveSuggest } from "./suggest-run.js";
 import { doneInAgenda } from "./points.js";
 import { lastLists, publishedLists, publishPresence } from "../integrations/presence.js";
+import { taskKey } from "../helpers/task-key.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const DAY_MS = DEV ? Number(process.env.RESOLVIA_DAY_MS || 0) : 0;
 
@@ -527,7 +528,7 @@ export function repeatMap() {
 /** volta: the day each done one comes back ({list: {uid: "AAAA-MM-DD"}}), where the CronologIA starts the routine that takes its place. */
 export function returnMap() {
   const out = {};
-  if (repeatOn()) for (const r of Object.values(store.rules || {})) if (r.uid && r.reopen_at) (out[r.entity_id] ||= {})[r.uid] = r.next_due || ymd(r.reopen_at);
+  if (repeatOn()) for (const r of Object.values(store.rules || {})) if (r.uid && r.reopen_at) (out[r.entity_id] ||= {})[r.uid] = r.next_due || toIsoDay(r.reopen_at);
   return out;
 }
 

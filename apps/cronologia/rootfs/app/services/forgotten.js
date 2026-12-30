@@ -14,6 +14,7 @@
 import { parseKind, occurrenceKey, foldText, ymdOf, UNITS, cleanAway, awayOn, whereOf, afterCopies } from "./kinds.js";
 import { holiday } from "../shared/holidays.js";
 import { monthEndText } from "../helpers/recurrence.js";
+import { fromIsoDay } from "../shared/dates.js";
 
 export const DIALOG = 90;
 export const MIN_SKIPS = 2;
@@ -23,16 +24,12 @@ export const RATIO = 2;
 export const STORES = 120;
 
 const RE_DAY = /^\d{4}-\d{2}-\d{2}$/;
-const dateOf = (s) => {
-  const [y, m, d] = String(s).slice(0, 10).split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
 const dayOf = (s) => (RE_DAY.test(String(s || "")) ? String(s) : ymdOf(new Date(s)));
 const more = (ymd, n) => {
-  const d = dateOf(ymd);
+  const d = fromIsoDay(ymd);
   return ymdOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
 };
-const between = (src, until) => Math.round((dateOf(until) - dateOf(src)) / 86400000);
+const between = (src, until) => Math.round((fromIsoDay(until) - fromIsoDay(src)) / 86400000);
 const ruleDef = (rrule) => Object.fromEntries(String(rrule || "").replace(/^RRULE:/, "").split(";").filter(Boolean).map((x) => x.split("=")));
 const RR = { DAILY: "dias", WEEKLY: "semanas", MONTHLY: "meses", YEARLY: "anos" };
 const ONE = { dias: "Todo dia", semanas: "Toda semana", meses: "Todo mês", anos: "Todo ano" };

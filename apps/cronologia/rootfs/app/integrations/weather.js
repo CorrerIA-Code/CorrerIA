@@ -8,6 +8,7 @@ import { ADDRESS, DOMAIN as ALERTS_DOMAIN, readAlerts } from "./civil-defense.js
 import { REGIONS, UnknownFormat, checkFeed, readNotices, noticeLink, noticeName, whenNotice, stateCodeOf } from "./inmet.js";
 import { viaInternet, eventTime } from "../helpers/event-weather.js";
 import { dayOf } from "../data/series.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const MIN = 60000;
 const HOUR = 60 * MIN;
@@ -28,7 +29,6 @@ const SOURCES = { inmet: "do INMET", defesa: "da Defesa Civil" };
 const NAMES = { previsao: "Previsão do tempo", inmet: "Avisos do INMET", defesa: "Alertas da Defesa Civil" };
 
 const pad = (n) => String(n).padStart(2, "0");
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const num = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 const dayOnly = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 
@@ -154,7 +154,7 @@ export class Weather {
     const how = (x) => String(x.condition || "").slice(0, 30);
     this.prev = {
       horas: hourList.slice(0, 96).map((x) => [Math.floor(Date.parse(x.datetime) / HOUR) * HOUR, num(x.temperature), num(x.precipitation_probability), num(x.precipitation), how(x)]),
-      dias: days.slice(0, 10).map((x) => [ymd(new Date(x.datetime)), num(x.temperature), num(x.templow), num(x.precipitation_probability), num(x.precipitation), how(x)]),
+      dias: days.slice(0, 10).map((x) => [toIsoDay(new Date(x.datetime)), num(x.temperature), num(x.templow), num(x.precipitation_probability), num(x.precipitation), how(x)]),
     };
   }
 
@@ -210,7 +210,7 @@ export class Weather {
     const today = new Date(now);
     if (today.getHours() < EVE[0] || today.getHours() >= EVE[1] || !this.recent(now)) return;
     const { agenda: calendar } = this.home;
-    const tomorrow = ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
+    const tomorrow = toIsoDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
     const byPhone = new Map();
     for (const cal of this.home.calState().keys()) {
       calendar.segue(cal);
@@ -252,7 +252,7 @@ export class Weather {
   /** O Perigo e o Grande Perigo da região, uma vez cada um, nos celulares de todos. */
   async notifiesDanger(region, now) {
     for (const a of this.ofRegion(region, now)) {
-      const key = `inmet|${a.evento}|${a.grau}|${ymd(new Date(a.fim))}`; // o INMET republica o mesmo aviso com outro número
+      const key = `inmet|${a.evento}|${a.grau}|${toIsoDay(new Date(a.fim))}`; // o INMET republica o mesmo aviso com outro número
       if (!this.naHora(a, now) || this.jaFoi(key, now)) continue;
       await this.plays(key, noticeName(a), `${whenNotice(a, now)}. ${a.texto} Fonte: INMET, ${region}.`, `cronologia-inmet-${a.id}`, noticeLink(a, outsidePage("inmet_page")));
     }

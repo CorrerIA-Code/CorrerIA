@@ -1,8 +1,8 @@
 // A lista de compras do EconomIA (o app de compras da mesma família, 1.154.0 ou mais novo). Ele deixa em /share/economia/integracao.json o endereço,
 // uma chave e de quais apps aceita pedidos (compras_de): só com o MemorIA ali (a chave Receitas do MemorIA, nas Opções de lá) o Pôr na lista de
 // compras aparece. Só os nomes dos produtos vão; a folha fica aqui.
-import fs from "node:fs";
 import path from "node:path";
+import { readLink } from "../shared/app-link.js";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
 export const NOT_ACCEPTED = "O EconomIA não está aceitando os itens do MemorIA. Lá, ligue Mais › Configurações › Opções › Lista de compras › Receitas do MemorIA.";
@@ -18,12 +18,7 @@ export class Shopping {
 
   /** O endereço e a chave de lá; null sem o EconomIA ou quando ele não aceita pedidos daqui. */
   info() {
-    try {
-      const j = JSON.parse(fs.readFileSync(this.file, "utf8"));
-      return j && j.chave && (j.url || j.ip_url) && String(j.compras || "").startsWith("/api/") && Array.isArray(j.compras_de) && j.compras_de.includes("MemorIA") ? j : null;
-    } catch {
-      return null;
-    }
+    return readLink(this.file, (j) => j.chave && (j.url || j.ip_url) && String(j.compras || "").startsWith("/api/") && Array.isArray(j.compras_de) && j.compras_de.includes("MemorIA"));
   }
 
   async pedir(body) {

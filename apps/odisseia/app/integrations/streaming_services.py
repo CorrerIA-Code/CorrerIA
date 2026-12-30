@@ -4,10 +4,12 @@ veio de lá: os ajustes guardam a decisão dela (`servicos`) e, à parte, a últ
 entra marcada sozinha."""
 import http.client
 import json
-import os
 import re
-import unicodedata
 import urllib.request
+
+from shared import safe_files
+from shared.live_tables import bundled
+from shared.text import fold_symbols_words
 
 # o que sobra do nome depois delas: «Max anual» e «Plano Max» são a HBO Max; «Claude Max» não é
 GENERICS = {"a", "anual", "anuncios", "assinatura", "basico", "casa", "com", "da", "de", "do", "familia", "mensal", "o", "padrao", "plano", "platinum",
@@ -19,8 +21,7 @@ WORD, LEAVING_ID = re.compile(r"[a-z0-9]+(?: [a-z0-9]+)*\*?"), re.compile(r"[a-z
 
 def words(n):
     """Minúsculas, sem acento, só letras e números; o + vira plus («Disney+» e «Disney Plus» ficam iguais)."""
-    s = unicodedata.normalize("NFKD", str(n or "").lower().replace("+", " plus "))
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", "".join(c for c in s if not unicodedata.combining(c))).split())
+    return fold_symbols_words(str(n or "").replace("+", " plus "))
 
 
 def _is_name(v):
@@ -44,11 +45,6 @@ def check_table(data):
         raise ValueError("as lojas")
 
 
-def _bundled():
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", f"{TABLE}.json"), encoding="utf-8") as f:
-        return json.load(f)["data"]
-
-
 _now = {"source": []}  # source: os que o TMDB tem no Brasil (services/streaming_list.py)
 
 
@@ -59,7 +55,7 @@ def use_table(data):
                 patterns=[(r["nome"], re.compile("|".join(rf"\b{re.escape(w.rstrip('*'))}" + ("" if w.endswith("*") else r"\b") for w in r["palavras"]))) for r in data["servicos"]])
 
 
-use_table(_bundled())
+use_table(bundled(TABLE))
 
 
 def use_source(names):
@@ -144,12 +140,8 @@ def all_items(settings, title_list):
 
 def connection(file):
     """O integracao.json do GerencIA, ou None: sem ele, sem a chave ou de uma versão que não diz as assinaturas (antes)."""
-    try:
-        with open(file, encoding="utf-8") as f:
-            c = json.load(f)
-    except (OSError, ValueError):
-        return None
-    correct = isinstance(c, dict) and c.get("chave") and str(c.get("assinaturas") or "").startswith("/api/integracao/") and (c.get("url") or c.get("ip_url"))
+    c = safe_files.read_dict(file)
+    correct = c.get("chave") and str(c.get("assinaturas") or "").startswith("/api/integracao/") and (c.get("url") or c.get("ip_url"))
     return c if correct else None
 
 

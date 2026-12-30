@@ -3,9 +3,9 @@
 import datetime
 import re
 from data import tables
-from integrations.house_assist import fold
 from board import house
 from board import lines
+from shared.text import fold_keep_spaces
 
 
 def _quotas(items):
@@ -60,7 +60,7 @@ def _quotas(items):
                 }))
     if not rows:
         return [lines._nothing("Nenhuma integração com chave configurada")]
-    rows.sort(key=lambda x: (-x[0], fold(x[1]["nome"])))
+    rows.sort(key=lambda x: (-x[0], fold_keep_spaces(x[1]["nome"])))
     n_apis, n_apps = len(rows), len(apps_with)
     n = near or n_apis
     summary = f"{n} {'integração' if n == 1 else 'integrações'}" + (" perto do limite" if near else f" em {n_apps} {'módulo' if n_apps == 1 else 'módulos'}" if n_apps else "")

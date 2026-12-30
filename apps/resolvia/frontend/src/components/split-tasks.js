@@ -5,9 +5,9 @@
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 import { fold, isDone, failedMsg, didNotSave, plural } from "../helpers/util.js";
-import { taskKey } from "../screens/rooms.js";
 import { timeTxt } from "../screens/now-extras.js";
 import { loads, divide, passesOn } from "../../../rootfs/app/services/split-tasks.js";
+import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;

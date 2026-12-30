@@ -1,19 +1,13 @@
 // The small rules of writing in the notebooks, shared by the screen (frontend) and the tools of the CorrerIA
 // (ai/tools.js), so a sheet changed from the WhatsApp, the Claude or the Gemini comes out as if written here.
 import { spokenOf, photosOf, markdownLink, photoMark, noPhotos } from "./links.js";
+import { fold, foldKeepSpaces } from "../shared/text.js";
 
 /** O máximo de letras de uma folha: o servidor recusa mais, e a tela reparte (splitText). */
 export const MAX_TEXT = 50000;
 
-/** Without accents and in lower case: Buscar finds "café" with "cafe". */
-export const fold = (s) =>
-  (s || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
-
 /** O texto como a busca o vê: sem acento nem maiúscula, com os espaços e as linhas juntos. */
-export const folded = (s) => fold(s).replace(/\s+/g, " ").trim();
+export const folded = fold;
 
 /**
  * O texto tem o que se procura? 2: a frase como foi escrita; 1: todas as palavras, em qualquer lugar e ordem («ração rex»
@@ -30,9 +24,9 @@ export function foundIn(text, sentence) {
 /** Onde o resto da folha tem o que se procura, para mostrar o trecho: a frase ou, sem ela, a palavra mais comprida das que o
  *  título não tem; -1: nenhuma. */
 export function whereFound(rest, q, title = "") {
-  const sentence = fold(q).replace(/\s+/g, " ").trim();
-  const hay = fold(rest);
-  const inTitle = fold(title);
+  const sentence = fold(q);
+  const hay = foldKeepSpaces(rest);
+  const inTitle = foldKeepSpaces(title);
   const words = sentence.split(" ").sort((a, b) => inTitle.includes(a) - inTitle.includes(b) || b.length - a.length);
   for (const t of [sentence, ...words]) if (t && hay.includes(t)) return hay.indexOf(t);
   return -1;

@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta
 from functools import partial
 
 from shared import pdf
+from shared.card_order import in_saved_order
 
 WHAT_IT_IS = "os módulos na Conversa, no WhatsApp e em outras IAs"
 # O raio da marca, num quadrado de 24, e os ícones da tela do relatório (os mesmos da tela), para o PDF ficar igual à tela
@@ -190,17 +191,6 @@ def report_data(history_log, devs_list, with_due_date, due_dates=None, rounds_na
 # A Ordem dos cartões do Relatório. Os cartões na ordem de sempre; os gráficos da casa (casa:<id>) entram antes do Histórico
 CARDS = ("resumo", "atrasadas", "rondas", "comodos", "pessoas", "historico")
 NO_CARDS = "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões."  # a mesma frase da tela, e a dos outros apps
-
-
-def in_order(ids, order):
-    """Os cartões (na ordem de sempre) na ordem guardada; o que não está nela fica no lugar de sempre: a conta do
-    sort_cards da tela, para o PDF sair igual."""
-    pos = {x: i for i, x in enumerate(order or ())}
-    out = sorted((x for x in ids if x in pos), key=pos.get)
-    for i, x in enumerate(ids):
-        if x not in pos:
-            out.insert(min(i, len(out)), x)
-    return out
 
 
 def pdf_color(color):
@@ -507,7 +497,7 @@ def generate_pdf(data, color="#FF5A4F", now=None, order=(), hidden_items=()):
             sections[card] = partial(bars, title, item_list, icon_name)
     if data["historico"]:
         sections["historico"] = history_log
-    gap = [x for x in in_order([*CARDS[:-1], *of_home, CARDS[-1]], order) if x not in hidden_items and (x in sections or x in of_home)]
+    gap = [x for x in in_saved_order([*CARDS[:-1], *of_home, CARDS[-1]], order) if x not in hidden_items and (x in sections or x in of_home)]
     for before, x in zip(["", *gap], gap):
         if x in sections:
             sections[x]()

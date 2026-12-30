@@ -237,9 +237,9 @@ def _current_rev():
     return _new_rev() if DID_NOT_OPEN else int(cfg.get("rev") or 0)
 
 
-def notice_data():
-    """O que a tela conta do arquivo dos dados que estragou: {nao_abriu}, {voltou: de quando é a versão} ou {}."""
-    if data_did_not_open():
+def notice_data(read=True):
+    """O que a tela conta do arquivo dos dados que estragou: {nao_abriu}, {voltou: de quando é a versão} ou {}. read=False: quem chama acabou de ler o config."""
+    if data_did_not_open() if read else DID_NOT_OPEN:
         return {"nao_abriu": True}
     v = data_files.read_json(CAME_BACK_PATH)
     return {"voltou": str(v["em"])} if isinstance(v, dict) and v.get("em") else {}

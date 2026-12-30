@@ -2,8 +2,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { Store, normalize, taskKey, datesInfo, photoList, attachmentName } from "../rootfs/app/data/store.js";
+import { Store, normalize, datesInfo, photoList, attachmentName } from "../rootfs/app/data/store.js";
 import { tmpDir, fakeLog, kept, local } from "./_helpers.mjs";
+import { taskKey } from "../rootfs/app/helpers/task-key.js";
 
 const EMPTY = { version: 1, prefs: { lists: {}, app: {} }, rules: {}, points: {}, rooms: {}, equips: {}, ext: {}, photos: {}, anexos: {}, dues: {}, notas: {}, passos: {}, chegar: {}, consertos: [], tempos: {}, depois: {}, quem: {}, nao_faz: {}, folhas: {} };
 

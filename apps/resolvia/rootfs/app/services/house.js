@@ -1,8 +1,6 @@
 // O que o app sabe da casa além das listas: os cômodos e os equipamentos do InventarIA, os consertos do GerencIA, quem faz e quem
 // divide, e o que muda quando uma opção muda.
-import { taskKey } from "../data/store.js";
 import { cleanItemTimes } from "./per-task.js";
-import { sameName } from "./split-tasks.js";
 import { appTitle } from "../shared/phones.js";
 import { snapshot } from "../data/data.js";
 import { ingressUrl } from "./due-alert.js";
@@ -17,6 +15,8 @@ import { putPhotos, autoBackup } from "./copies.js";
 import { pushDues, holdPhoto, recurring, dueAlert, isTodo } from "./lists.js";
 import { remember } from "./alerts.js";
 import { publishPresence } from "../integrations/presence.js";
+import { foldTrim } from "../shared/text.js";
+import { taskKey } from "../helpers/task-key.js";
 
 /** O palpite da IA, uma vez por tarefa: o que a pessoa escreveu enquanto ela pensava fica. */
 export async function guessTimes(raw) {
@@ -142,9 +142,8 @@ export async function peopleNames() {
   const states = await ha.send({ type: "get_states" });
   const names = (states || []).filter((st) => /^person\.[a-z0-9_]+$/.test(st.entity_id || "")).map((st) => (st.attributes && st.attributes.friendly_name) || st.entity_id.slice(7));
   const p = scoreboard.read();
-  const fold = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const out = [];
-  for (const n of [...names, ...((p && p.participantes) || [])]) if (n && !out.some((x) => fold(x) === fold(n))) out.push(n);
+  for (const n of [...names, ...((p && p.participantes) || [])]) if (n && !out.some((x) => foldTrim(x) === foldTrim(n))) out.push(n);
   return out.sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
 
@@ -153,7 +152,7 @@ export async function peopleNames() {
 export async function splitPeople() {
   const [names, rec, states] = await Promise.all([peopleNames(), dueAlert.recipients(), ha.send({ type: "get_states" })]);
   return names.map((name) => {
-    const r = rec.find((x) => sameName(x.name) === sameName(name));
+    const r = rec.find((x) => foldTrim(x.name) === foldTrim(name));
     const s = r && (states || []).find((x) => x.entity_id === r.id);
     return { name, phone: !!(r && r.phones.length), home: s && !["unknown", "unavailable"].includes(s.state) ? s.state === "home" : null };
   });
@@ -175,7 +174,7 @@ export async function writeSplit(items, notify) {
   const base = ingressUrl();
   const failed = [];
   for (const [name, tasks] of parts) {
-    const r = rec.find((x) => sameName(x.name) === sameName(name));
+    const r = rec.find((x) => foldTrim(x.name) === foldTrim(name));
     if (!r || !r.phones.length) continue; // a tela já disse quem não tem celular
     const url = base ? `${base}?aba=buscar` : null;
     const wasDone = await remember.envia(r.phones, {

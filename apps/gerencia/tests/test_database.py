@@ -69,6 +69,30 @@ class Home(unittest.TestCase):
     def bad(self):
         return [n for n in os.listdir(S.DATA_DIR) if n.startswith("gerencia.db.ruim-")]
 
+    def test_the_revision_reads_the_home_only_when_the_file_changed(self):
+        self.old()
+        with mock.patch.object(S.house, "normalize", side_effect=S.house.normalize) as reads:
+            self.assertEqual([S.revision() for _ in range(3)], [41] * 3)
+            self.assertLessEqual(reads.call_count, 1, "o arquivo é o mesmo")
+            d = S.load()
+            d["rev"] += 1
+            S.save(d)
+            self.assertEqual(S.revision(), 42, "gravou: lê de novo, também com a mesma data e o mesmo tamanho")
+            before = reads.call_count
+            self.assertEqual((S.revision(), reads.call_count), (42, before))
+            S.DATABASE.write("dados", dict(S.load(), rev=50))
+            self.assertEqual(S.revision(), 50, "mudou por fora")
+
+    def test_the_revision_tells_about_the_file_that_did_not_open(self):
+        self.old()
+        self.assertEqual((S.revision(), S.notice_data()), (41, {}))
+        shutil.rmtree(os.path.join(S.DATA_DIR, "versoes"), ignore_errors=True)
+        safe_files.delete(S.DATABASE.backup)
+        writes_text(S.DATA_DIR, "gerencia.db", "isto não é um banco" * 200)
+        for _ in range(2):
+            self.assertEqual((S.revision(), S.notice_data()), (0, {"nao_abriu": True}))
+        self.assertEqual(len(self.bad()), 1)
+
     def test_a_primeira_abertura(self):
         self.old()
         d = S.load()

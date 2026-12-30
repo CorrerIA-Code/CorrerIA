@@ -12,6 +12,8 @@ import re
 import threading
 import time
 
+from shared import safe_files
+
 SO = "Só quem administra escolhe quem abre o módulo."
 DONT_KNOW = "Não consegui conferir quem administra. Espere um pouco e tente de novo."
 CANNOT = "Este módulo não está liberado para você."
@@ -62,12 +64,7 @@ class Access:
         self.slug = (machine or os.environ.get("HOSTNAME") or "").replace("-", "_")
         self.lock = threading.RLock()
         self._item_list, self._at, self._did_check = None, 0.0, 0.0
-        try:
-            with open(self.file, encoding="utf-8") as f:
-                d = json.load(f)
-        except (OSError, ValueError):
-            d = None
-        d = d if isinstance(d, dict) else {}
+        d = safe_files.read_dict(self.file)
         self.touched = isinstance(d.get("todos"), bool)  # alguém já escolheu
         self.all_items = d["todos"] if self.touched else bool(all_items or dev)
         self.who = [str(x) for x in d["quem"]] if isinstance(d.get("quem"), list) else []

@@ -4,6 +4,7 @@ import unittest
 from datetime import date
 
 from tests.base import import_server
+from shared.card_order import charts_order
 from services import calc
 
 S = import_server()
@@ -14,7 +15,7 @@ class TestCardOrder(unittest.TestCase):
     def test_o_padrao_e_a_ordem_de_sempre_com_todos_a_vista(self):
         aj = S.empty()["ajustes"]
         self.assertEqual((aj["graficos_ordem"], aj["graficos_ocultos"]), ([], []))
-        self.assertEqual(calc.charts_order(aj["graficos_ordem"]), IDS)
+        self.assertEqual(charts_order(aj["graficos_ordem"], calc.CARD_GRAPHS), IDS)
         self.assertEqual(calc.charts_to_show(aj), IDS)
         self.assertEqual(calc.charts_to_show(None), IDS, "sem ajustes, a ordem de sempre")
         self.assertEqual(IDS, ["resumo", "renda", "subiu", "subiu3", "sobra", "horas", "cartoes", "fluxo", "saldo", "evolucao", "cotas", "uso_ia"], "a ordem de hoje da aba (1.180.0: com o cotas; 1.185.0: com o uso_ia)")
@@ -48,7 +49,7 @@ class TestCardOrder(unittest.TestCase):
     def test_um_cartao_novo_vai_para_o_fim_ligado(self):
         all_items = IDS + ["novo"]
         aj = {"graficos_ordem": ["saldo", "resumo"], "graficos_ocultos": ["renda"]}
-        self.assertEqual(calc.charts_order(aj["graficos_ordem"], all_items), ["saldo", "resumo", "renda", "subiu", "subiu3", "sobra", "horas", "cartoes", "fluxo", "evolucao", "cotas", "uso_ia", "novo"])
+        self.assertEqual(charts_order(aj["graficos_ordem"], all_items), ["saldo", "resumo", "renda", "subiu", "subiu3", "sobra", "horas", "cartoes", "fluxo", "evolucao", "cotas", "uso_ia", "novo"])
         self.assertEqual(calc.charts_to_show(aj, all_items)[-1], "novo", "no fim e à vista")
         self.assertNotIn("renda", calc.charts_to_show(aj, all_items))
 

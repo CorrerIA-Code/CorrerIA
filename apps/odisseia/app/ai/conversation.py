@@ -15,6 +15,8 @@ from integrations import home_assistant
 from services import covers
 from services import search
 import settings
+from shared.ai_answer import extract_json
+from shared.text import fold_symbols
 
 
 def read_conversation():
@@ -136,13 +138,13 @@ def read_titles(body):
         data = {"titulos": [{"nome": x.strip(" -•*")} for x in text.splitlines() if x.strip(" -•*")] if text else [{"tipo": "jogo", "nome": "Ilha dos Ventos"}]}
         requests.USAGE.record(task, len(instr), len(json.dumps(data)), 0.0, None, ia="ai_task.simulada")
     else:
-        data = IA.extract_json(requests.ai_call(task, instr, "fotos" if photos else "conversa", photos or None))
+        data = extract_json(requests.ai_call(task, instr, "fotos" if photos else "conversa", photos or None))
     request_list, seen_items = [], set()
     for x in (data.get("titulos") if isinstance(data.get("titulos"), list) else [])[:MAX_READ]:
         name = " ".join(str((x or {}).get("nome") or "").split())[:120] if isinstance(x, dict) else ""
-        if len(name) < 2 or R.strip_accent(name) in seen_items:
+        if len(name) < 2 or fold_symbols(name) in seen_items:
             continue
-        seen_items.add(R.strip_accent(name))
+        seen_items.add(fold_symbols(name))
         kind = x.get("tipo") if x.get("tipo") in kinds else ""
         year = x.get("ano") if isinstance(x.get("ano"), int) and not isinstance(x.get("ano"), bool) else None
         request_list.append((name, kind, year))

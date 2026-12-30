@@ -41,6 +41,7 @@ def charts_data(cfg=None, of=None, today=None):
     """Tudo dos Gráficos, do Relatório e dos indicadores (graficos.dados), do que está em /data: os preços pagos, o histórico de
     preços, os gastos, a Reposição com as compras da lista e do histórico e, com os Postos ligados, o combustível do mês."""
     cfg = config.load_config() if cfg is None else cfg
+    of = (data_files.read_json(settings.OFFERS, {}) or {}) if of is None else of
     today = today or dates.today_br()
     purchases = {}
     for i in list(cfg.get("lista") or []) + list(cfg.get("historico") or []):

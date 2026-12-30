@@ -1,13 +1,12 @@
 // A repetição da agenda (a RRULE da RFC 5545) em dias, contada como o Home Assistant conta. O servidor, a tela, o .ics, o backup e a casa de mentira
 // dos testes leem a regra por aqui. Puro (nada do Node): a tela também importa.
+import { toIsoDay } from "../shared/dates.js";
 
 const DAYS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 const FREQS = ["DAILY", "WEEKLY", "MONTHLY", "YEARLY"];
 const PARTS = new Set(["FREQ", "INTERVAL", "COUNT", "UNTIL", "BYDAY", "BYMONTHDAY", "BYMONTH", "BYSETPOS", "WKST"]);
 export const MAX_TIMES = 5000;
 
-const pad = (n) => String(n).padStart(2, "0");
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const dayOnly = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
 const dateOf = (s) => (dayOnly(s) ? new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) : new Date(s));
 
@@ -70,7 +69,7 @@ function dateRange(t, r, k) {
   let days;
   if (r.freq === "DAILY") {
     src = new Date(a, m, d + k * r.cada);
-    days = monthCounts(src) && (r.diasDoMes.length || r.dias.length ? inMonth(src.getFullYear(), src.getMonth(), r, 0).some((x) => ymd(x) === ymd(src)) : true) ? [src] : [];
+    days = monthCounts(src) && (r.diasDoMes.length || r.dias.length ? inMonth(src.getFullYear(), src.getMonth(), r, 0).some((x) => toIsoDay(x) === toIsoDay(src)) : true) ? [src] : [];
   } else if (r.freq === "WEEKLY") {
     src = new Date(a, m, d - ((t.getDay() - r.semana + 7) % 7) + 7 * k * r.cada);
     const correct = r.dias.length ? r.dias.map((x) => x.dia) : [t.getDay()];
@@ -97,17 +96,17 @@ export function seriesDays(start, rrule, { de: src = "", ate: until = "9999-12-3
   const r = readRule(rrule);
   if (!r) return null;
   const t = dateOf(start);
-  const first = ymd(t);
+  const first = toIsoDay(t);
   const onTheSpot = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), t.getHours(), t.getMinutes(), t.getSeconds()).getTime();
   const ranOut = (d, s) => !!r.fim && (dayOnly(start) ? s > r.fim.dia : onTheSpot(d) > r.fim.ms);
   const out = [];
   let counted = 0;
   for (let k = 0, empties = 0; empties < 1500; k++) {
     const p = dateRange(t, r, k);
-    if (ymd(p.de) > until) break;
+    if (toIsoDay(p.de) > until) break;
     empties = p.dias.length ? 0 : empties + 1; // uma regra que nunca acontece (31 de fevereiro)
     for (const d of p.dias) {
-      const s = ymd(d);
+      const s = toIsoDay(d);
       if (s < first) continue;
       if (s > until || ranOut(d, s) || out.length >= max || (r.vezes && counted >= r.vezes)) return out;
       counted++;
@@ -175,7 +174,7 @@ export function atMonthEnd(data, which, today = "") {
   const end = (month) => {
     const d = new Date(+data.slice(0, 4), month, 0);
     if (which === "util") while (d.getDay() % 6 === 0) d.setDate(d.getDate() - 1);
-    return ymd(d);
+    return toIsoDay(d);
   };
   const ofThis = end(+data.slice(5, 7));
   return ofThis < today && data >= today ? end(+data.slice(5, 7) + 1) : ofThis;

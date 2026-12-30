@@ -4,7 +4,6 @@ import { default as path } from "node:path";
 import { seriesOf, doApp, timesOf } from "../data/series.js";
 import { fileEvents, restoreEvents, NO_ANSWER } from "../data/bring-back.js";
 import { cleanAway } from "./kinds.js";
-import { ymdFrom } from "../data/history.js";
 import { zipEntries } from "../data/data.js";
 import { removeCopies } from "../data/old-copies.js";
 import { log } from "../shared/http.js";
@@ -14,6 +13,7 @@ import { messagesLeft, remember } from "./alerts.js";
 import { publishCorreria } from "../integrations/correria-file.js";
 import { isConnected, inTime, nameOfCal, readCalendar, fromAfar } from "./calendars.js";
 import { pushPrefs } from "./options.js";
+import { toIsoDay } from "../shared/dates.js";
 
 /** Os calendários daqui, para o data/bring-back.js criar o que falta. */
 export const house = () => ({
@@ -26,7 +26,7 @@ export const house = () => ({
     const times = timesOf(home.eventosDe(wasDone.cal), wasDone.uid);
     return (wasDone.cal !== id || wasDone.uid !== uid) && times.size ? { cal: wasDone.cal, uid: wasDone.uid, vezes: times } : null;
   },
-  ate: ymdFrom(inTime(399)),
+  ate: toIsoDay(inTime(399)),
   log,
 });
 
@@ -120,7 +120,7 @@ export const noCopies = (keys) =>
 export const startFromScratch = () =>
   replaceData(async () => {
     await isConnected();
-    const until = ymdFrom(inTime(399));
+    const until = toIsoDay(inTime(399));
     const cals = [];
     const stayed = [];
     for (const [id, st] of calStates) {

@@ -3,6 +3,7 @@ import unittest
 from datetime import date, timedelta
 
 from tests.base import INDICES
+from shared.live_tables import bundled
 from services import calc, holidays, savings_rule
 
 
@@ -97,7 +98,7 @@ class TestRates(unittest.TestCase):
         self.assertAlmostEqual(self.rate("poupanca", ind=published), 1.008 ** 12 - 1, msg="o rendimento que o Banco Central publicou")
         self.assertAlmostEqual(self.rate("poupanca", ind=dict(published, fonte="manual")), (1.005 * 1.001) ** 12 - 1, msg="digitou a Selic ou a TR: a conta é a da lei")
         self.assertAlmostEqual(self.rate("poupanca", ind=dict(published, poupanca=float("nan"))), (1.005 * 1.001) ** 12 - 1)
-        self.addCleanup(savings_rule.use_table, savings_rule._bundled())
+        self.addCleanup(savings_rule.use_table, bundled(savings_rule.TABLE))
         savings_rule.use_table({"regras": [{"desde": "2012-05-04", "selic_acima_de": 12, "mensal": 0.5, "parte_da_selic": 50}]})
         self.assertAlmostEqual(self.rate("poupanca", ind=dict(published, fonte="manual", tr=0)), 0.05, places=10, msg="a regra nova chega pela tabela")
         for bad in ({}, [], {"regras": []}, {"regras": [{"desde": "2012-05-04", "selic_acima_de": 12, "mensal": 0.5}]}, {"regras": [{"desde": "ontem", "selic_acima_de": 12, "mensal": 0.5, "parte_da_selic": 50}]},

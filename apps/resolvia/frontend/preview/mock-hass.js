@@ -3,7 +3,8 @@
 import LAW from "../../../../shared/tables/consumer-law.json" with { type: "json" };
 import HOLIDAYS from "../../../../shared/tables/holidays.json" with { type: "json" };
 import { useConsumerLaw } from "../../rootfs/app/services/consumer-law.js";
-import { F, has, ymd, addDays, parseListText, taskKey } from "../src/helpers/util.js";
+import { F, has, ymd, addDays, parseListText } from "../src/helpers/util.js";
+import { taskKey } from "../../rootfs/app/helpers/task-key.js";
 
 useConsumerLaw(LAW.data);
 let uidSeq = 1000;

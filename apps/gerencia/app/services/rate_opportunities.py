@@ -9,7 +9,7 @@ com o nome e a condição que a página escreve, e cada taxa só vale se o trech
 import hashlib
 import re
 import unicodedata
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from urllib.parse import urlparse, urlsplit
 
 from services import subscription_tips
@@ -507,6 +507,3 @@ def notice_row(x):
         t += f" (o seu melhor: {value_txt(x['eq']['grupo'], m['melhor']['valor'])})"
     return t
 
-
-def now_text(dt=None):
-    return (dt or datetime.now()).strftime("%d/%m às %H:%M")

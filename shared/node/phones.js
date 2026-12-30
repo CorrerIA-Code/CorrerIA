@@ -1,13 +1,12 @@
 // The phones of the people of Home Assistant (identical in the CronologIA and in the ResolvIA).
 // The apps look at the person, never at a device: the phones of a person are the mobile apps (the app Home
 // Assistant on a phone or a watch) among the devices tracked by their person (Configurações › Pessoas).
+import { foldKeepSpaces } from "./text.js";
+
 
 /** As Home Assistant names things: "Relógio Davi" → "relogio_davi". */
 export function slug(s) {
-  return String(s || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
+  return foldKeepSpaces(s)
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
 }

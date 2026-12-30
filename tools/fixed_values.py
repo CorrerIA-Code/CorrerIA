@@ -14,7 +14,7 @@ import sys
 import warnings
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CODE = re.compile(r"^(?:apps/([^/]+)/(?:app|rootfs/app|web|frontend/src)|(shared)/(?:python|node|lit|web)|(site)/app|(android)/\w+/src/main)/.+\.(?:py|js|mjs|kt)$")
+CODE = re.compile(r"^(?:apps/([^/]+)/(?:app|rootfs/app|web|frontend/src)|(shared)/(?:python|node|lit|web|browser)|(site)/app|(android)/\w+/src/main)/.+\.(?:py|js|mjs|kt)$")
 TEXT = re.compile(r"^docs/topics/.+\.md$")
 INSTALL = re.compile(r"^(?:apps|extras)/[^/]+/(?:config\.yaml|Dockerfile[\w.]*|apparmor\.txt)$|^site/(?:Dockerfile|compose\.yml)$|^android/.+\.gradle(?:\.kts)?$|^\.github/workflows/.+\.yml$")
 SKIP = re.compile(r"/www/|/tests?/|/vendor/|/styles?/|/icons?(?:/|\.js$)|\.test\.|/preview/")

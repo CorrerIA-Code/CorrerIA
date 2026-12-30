@@ -2,6 +2,7 @@
 // tela (car-ui.js) e das ferramentas: quanto o carro anda por mês, quantos quilômetros ele tem hoje e em que dia chega ao limite. Os carros ficam
 // em store.data.carros: {id, nome, sensor, por_mes, leituras: [{em: "AAAA-MM-DD", km, de}]}.
 import { addEvery, foldText, thousands, ymdOf } from "./kinds.js";
+import { fromIsoDay } from "../shared/dates.js";
 
 export const MAX_CARS = 8;
 export const RETURN_DAYS = 30; // o carro que saiu da lista ainda volta, com as leituras
@@ -20,16 +21,12 @@ const SHORT = 14; // com menos dias entre a primeira e a última leitura, vale o
 export const STALE_ITEM = 30; // depois de tantos dias, a leitura pede outra
 const SLACK = 3; // a data só muda com três dias ou mais de diferença
 
-const day = (s) => {
-  const [y, m, d] = String(s).slice(0, 10).split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
-const between = (a, b) => Math.round((day(b) - day(a)) / DAY);
+const between = (a, b) => Math.round((fromIsoDay(b) - fromIsoDay(a)) / DAY);
 const more = (s, n) => {
-  const d = day(s);
+  const d = fromIsoDay(s);
   return ymdOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
 };
-const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "") && ymdOf(day(s)) === s;
+const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "") && ymdOf(fromIsoDay(s)) === s;
 
 /** «45.230», "45230 km", 45230.4 -> 45230; o que não é um número de quilômetros, null. */
 export function readKm(v, max = KM_MAX) {
@@ -162,7 +159,7 @@ export function nextTime(k, cars, { tempo: duration, hoje: today }) {
 export function byTime(k, starts, gasStation = "") {
   const skipped = gasStation.split("@")[1] || "";
   const last = k.history && k.history[0];
-  const d = last ? ymdOf(addEvery(day(last), k.every)) : String(starts).slice(0, 10);
+  const d = last ? ymdOf(addEvery(fromIsoDay(last), k.every)) : String(starts).slice(0, 10);
   return skipped > d ? skipped : d;
 }
 

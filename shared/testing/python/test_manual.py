@@ -12,6 +12,7 @@ NAME = {"gerencia": "GerencIA", "inventaria": "InventarIA", "economia": "EconomI
 if str(APP) not in sys.path:
     sys.path.insert(0, str(APP))
 from shared import manual  # noqa: E402
+from shared.text import fold_keep_spaces
 
 DOC = """# O app
 
@@ -66,7 +67,7 @@ class TheManual(unittest.TestCase):
         self.assertEqual(manual.root("mercado"), manual.root("mercados"))
         self.assertEqual(manual.root("por"), manual.root("adicionar"))
         self.assertEqual(manual.root("luz"), "luz")
-        self.assertEqual(manual.fold("Configurações"), "configuracoes")
+        self.assertEqual(fold_keep_spaces("Configurações"), "configuracoes")
 
     def test_os_trechos(self):
         ts = manual.separate(DOC)

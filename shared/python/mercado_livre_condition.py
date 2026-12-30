@@ -35,12 +35,7 @@ class Conditions:
         self.path, self.search, self.clock = path, search, clock
 
     def _load(self):
-        try:
-            with open(self.path, encoding="utf-8") as f:
-                saved = json.load(f)
-        except (OSError, ValueError):
-            return {}
-        return saved if isinstance(saved, dict) else {}
+        return safe_files.read_dict(self.path)
 
     def _save(self, codes):
         safe_files.write(self.path, json.dumps({**codes, "em": self.clock()}))

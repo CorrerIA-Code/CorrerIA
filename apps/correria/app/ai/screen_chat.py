@@ -7,7 +7,6 @@ from shared import only_once
 from datetime import datetime, timedelta
 
 from integrations import apps
-from integrations import house_assist
 from services import data_panel as backups
 from services import scam_signs
 from integrations import watch_app
@@ -19,6 +18,7 @@ from data import store
 from integrations import home_assistant
 from services import config, messages, round_steps, scam_check
 import settings
+from shared.text import fold_keep_spaces
 
 # A Conversa da tela: a mesma ponte do WhatsApp, com a conversa de quem está logado. Ficam guardadas as últimas 40 mensagens.
 MAX_SCREEN = 40
@@ -176,7 +176,7 @@ def _excerpt(text, q, before=40, after=80):
     sozinha, para o lugar achado valer no texto com acentos. Sem o texto inteiro, vale em volta da primeira palavra, se todas estão lá
     («chave casa» acha «a chave da casa»)."""
     t = " ".join(re.sub(r"[*_`]", "", str(text or "")).split())
-    folded = [house_assist.fold(ch) for ch in t]
+    folded = [fold_keep_spaces(ch) for ch in t]
     together, where = "", []
     for i, d in enumerate(folded):
         together += d
@@ -201,14 +201,14 @@ def conversations_screen(key, search=""):
     no nome ou numa mensagem, sem acento nem maiúscula e com as palavras em qualquer ordem, e o `trecho` da mensagem achada (a mais recente)."""
     t = _screen_from(store.read_json(settings.CONVERSATIONS_FILE), key)
     item_list = sorted(t["lista"], key=lambda x: str(x.get("atualizada") or ""), reverse=True)
-    q = house_assist.fold(" ".join(str(search or "").split()))[:80]
+    q = fold_keep_spaces(" ".join(str(search or "").split()))[:80]
     exit_ = []
     for x in item_list:
         item = {"id": x["id"], "titulo": x.get("titulo") or "Conversa", "atualizada": x.get("atualizada"), "mensagens": len(x["mensagens"]),
                 "aberta": x["id"] == t["atual"]}
         if q:
             excerpt = next((tr for m in reversed(x["mensagens"]) if isinstance(m, dict) for tr in [_excerpt(m.get("texto"), q)] if tr), "")
-            name = house_assist.fold(item["titulo"])
+            name = fold_keep_spaces(item["titulo"])
             if not excerpt and not all(p in name for p in q.split()):
                 continue
             if excerpt:

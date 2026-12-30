@@ -260,7 +260,7 @@ class TestPdf(unittest.TestCase):
 
     def test_ordenar_cartoes(self):
         """A mesma regra da tela (o sort_cards do app.js)."""
-        o = REL.sort_cards
+        o = REL.in_saved_order
         self.assertEqual(o(["a", "b", "c"], []), ["a", "b", "c"], "sem nada guardado, a ordem de sempre")
         self.assertEqual(o(["a", "b", "c"], ["c", "a", "b"]), ["c", "a", "b"])
         self.assertEqual(o(["a", "b", "c"], ["c", "x"]), ["a", "b", "c"], "o que não está guardado fica no lugar de sempre; o que não há, de fora")
@@ -293,6 +293,12 @@ class TestRoutes(unittest.TestCase):
         self.assertEqual(S.read()["titulos"][0]["plataforma"], "PC")
         self.assertIn("Plataformas dos jogos: PC 1", use("graficos", {"tipo": "jogo"})["texto"])
         self.assertIn("Gêneros dos jogos: Aventura 1, Quebra-cabeça 1", use("graficos", {})["texto"])
+
+    def test_the_charts_read_the_home_once(self):
+        S.add({"tipo": "filme", "tmdb": 101, "situacao": "quero"}, "person.ana")
+        with mock.patch.object(S, "read", side_effect=S.read) as reads:
+            self.assertEqual(ask_for(self.base, "GET", "/api/graficos?periodo=tudo")[1]["contagem"], "1 título")
+        self.assertEqual(reads.call_count, 1)
 
     def test_rotas_e_ferramentas(self):
         S.add({"tipo": "filme", "tmdb": 101, "situacao": "quero"}, "person.ana")

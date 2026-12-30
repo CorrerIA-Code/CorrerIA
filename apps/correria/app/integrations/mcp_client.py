@@ -14,7 +14,6 @@ import json
 import re
 import threading
 import time
-import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,6 +21,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 from integrations import house_assist
 from integrations import mcp_protocol as P
+from shared import internet
+from shared.text import fold_keep_spaces
 
 HOW_MANY = 10             # MCPs
 MAX_TOOLS = 200    # de cada um
@@ -67,14 +68,10 @@ class _Http(Exception):
         self.status, self.error = status, error
 
 
-def _fold(t):
-    return "".join(c for c in unicodedata.normalize("NFD", str(t or "")) if unicodedata.category(c) != "Mn").lower()
-
-
 def _short_name(t, maximum, merge="_"):
     """O nome no formato dos ids: entityRegistry.Get → entity_registry_get."""
     t = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", str(t or ""))
-    return re.sub(r"[^a-z0-9]+", merge, _fold(t)).strip("_")[:maximum].strip("_")
+    return re.sub(r"[^a-z0-9]+", merge, fold_keep_spaces(t)).strip("_")[:maximum].strip("_")
 
 
 # ---------------------------------------------------------------- o cadastro
@@ -152,7 +149,7 @@ def build(body, item_list):
     name = re.sub(r"\s+", " ", str(body.get("nome") or "")).strip()[:40]
     if not name:
         raise ValueError("Escreva o nome do MCP.")
-    if any(_fold(x["nome"]) == _fold(name) for x in item_list if x is not before):
+    if any(fold_keep_spaces(x["nome"]) == fold_keep_spaces(name) for x in item_list if x is not before):
         raise ValueError(f"Já existe um MCP chamado {name}.")
     url = before["url"] if before and not str(body.get("url") or "").strip() else clean_url(body.get("url"))
     token = re.sub(r"(?i)^bearer\s+", "", str(body.get("token") or "").strip())
@@ -219,7 +216,7 @@ def clean_input(schema):
 
 def dangerous(f, args=None):
     """Abrir, destrancar, o alarme, apagar e reiniciar: sempre com o Sim, mesmo na que quem administra liberou."""
-    t = _fold(re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", f"{f['original']} " + (json.dumps(args, ensure_ascii=False) if args else "")))
+    t = fold_keep_spaces(re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", f"{f['original']} " + (json.dumps(args, ensure_ascii=False) if args else "")))
     t = re.sub(r"[^a-z0-9]+", " ", t)
     return bool(f.get("apaga")) or bool(DANGER_RE.search(t)) or house_assist.needs_yes(t)
 
@@ -267,12 +264,7 @@ def text_of(r):
 
 # ---------------------------------------------------------------- a conversa com o servidor dele
 
-class _NoRedirects(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *a, **k):
-        return None
-
-
-_open = urllib.request.build_opener(_NoRedirects).open
+_open = urllib.request.build_opener(internet.NoRedirect).open
 
 
 class Client:

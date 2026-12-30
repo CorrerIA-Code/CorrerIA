@@ -7,7 +7,6 @@ a IA traz outro app com correria_mais_ferramentas ou chamando uma ferramenta del
 em tool use de verdade; as guardas e o «sim» continuam aqui."""
 import json
 import re
-import unicodedata
 from datetime import datetime
 
 from helpers import messengers
@@ -17,6 +16,8 @@ from ai import tool_scope as E
 from ai import tools_correria as F
 from shared import manual
 from integrations import mcp_client
+from shared.ai_answer import arguments_of, extract_json
+from shared.text import fold_keep_spaces
 import contextlib
 
 ITERATIONS = 4
@@ -84,10 +85,10 @@ def more_tools(still_missing, names):
 
 def app_request(args, still_missing, names):
     """O app que a IA pediu ao correria_mais_ferramentas (o id, o nome, sem acento ou pela metade), entre os que faltam; None se nenhum."""
-    p = re.sub(r"[^a-z]", "", _folds(args.get("app") if isinstance(args, dict) and isinstance(args.get("app"), str) else ""))
+    p = re.sub(r"[^a-z]", "", fold_keep_spaces(args.get("app") if isinstance(args, dict) and isinstance(args.get("app"), str) else ""))
     if len(p) < 3:
         return None
-    return next((a for a in still_missing if p in (a, re.sub(r"[^a-z]", "", _folds(names.get(a, "")))) or (len(p) >= 5 and (a.startswith(p[:6]) or p.startswith(a[:6])))), None)
+    return next((a for a in still_missing if p in (a, re.sub(r"[^a-z]", "", fold_keep_spaces(names.get(a, "")))) or (len(p) >= 5 and (a.startswith(p[:6]) or p.startswith(a[:6])))), None)
 
 
 def used_txt(u):
@@ -207,12 +208,12 @@ def _texts(v, key=""):
     elif isinstance(v, list):
         for x in v:
             yield from _texts(x, key)
-    elif isinstance(v, str) and _folds(key) in CONTENT and v.strip():
+    elif isinstance(v, str) and fold_keep_spaces(key) in CONTENT and v.strip():
         yield v
 
 
 def _words(t):
-    every_one = re.findall(r"[a-z0-9]+", _folds(t))
+    every_one = re.findall(r"[a-z0-9]+", fold_keep_spaces(t))
     long_list = [w for w in every_one if (len(w) >= 4 and w not in DOES_NOT_COUNT) or w.isdigit()]
     return long_list or [w for w in every_one if len(w) >= 2]
 
@@ -241,7 +242,7 @@ def _money(v, key=""):
     elif isinstance(v, list):
         for x in v:
             yield from _money(x, key)
-    elif MONEY_RE.search(_folds(key)) and not isinstance(v, bool) and (isinstance(v, (int, float)) or _numbers(v)):
+    elif MONEY_RE.search(fold_keep_spaces(key)) and not isinstance(v, bool) and (isinstance(v, (int, float)) or _numbers(v)):
         yield float(v) if isinstance(v, (int, float)) else _numbers(v)[0]
 
 
@@ -255,7 +256,7 @@ def creates_instantly(f, args, request):
     if not p or p.startswith("(") or "(Não fiz a mudança" in p or not ASKS_CREATE_RE.search(p) or DOUBT_RE.search(p):
         return False
     texts = list(_texts(args))
-    its = set(re.findall(r"[a-z0-9]+", _folds(p)))
+    its = set(re.findall(r"[a-z0-9]+", fold_keep_spaces(p)))
     if not texts or not all(_of_person(t, its) for t in texts):
         return False
     nums = _numbers(p)
@@ -309,52 +310,12 @@ def catalog(item_list):
     return "\n".join(rows)
 
 
-def extract_json(t):
-    """O JSON da resposta da IA (às vezes vem com ```json ou texto em volta)."""
-    if isinstance(t, dict):
-        return t
-    s = str(t or "").strip()
-    s = re.sub(r"^```(?:json)?\s*|\s*```$", "", s)
-    with contextlib.suppress(ValueError):
-        v = json.loads(s, strict=False)  # strict=False: a IA às vezes quebra a linha dentro do texto
-        return v if isinstance(v, dict) else {"resposta": s}
-    i, j = s.find("{"), s.rfind("}")
-    if 0 <= i < j:
-        with contextlib.suppress(ValueError):
-            v = json.loads(s[i:j + 1], strict=False)
-            if isinstance(v, dict):
-                return v
-    # Um JSON com defeito (faltou fechar as aspas, uma aspa solta no meio): pelo menos a resposta sai limpa, nunca o JSON cru na conversa; as
-    # chamadas de um JSON assim não dá para confiar, ficam de fora
-    m = re.search(r'"resposta"\s*:\s*"(.*)', s, re.S) if s.startswith("{") else None
-    if m:
-        r = re.sub(r'"?\s*,?\s*("chamar"\s*:\s*\[.*?\]\s*)?\}?\s*$', "", m.group(1), flags=re.S)
-        return {"resposta": r.replace("\\n", "\n").replace('\\"', '"').strip()}
-    return {"resposta": s}
-
-
 # o que o Agente responde quando a IA não chega a uma resposta (depois das rodadas e das voltas das guardas). Numa etapa de ronda o servidor tira: a
 # etapa segue só com a pergunta dela
 NO_CHANGE = "Não consegui preparar essa mudança agora. Pode pedir de novo?"
 NO_PHOTO = "Não consegui ler a foto agora. Pode mandar de novo?"
 NO_ANSWER = "Não consegui responder agora. Pode perguntar de outro jeito?"
 FAILED_MSG = (NO_CHANGE, NO_PHOTO, NO_ANSWER)
-
-
-def arguments_of(v):
-    """Os argumentos de uma chamada como objeto. Com a saída estruturada eles podem vir como texto (JSON) e, no Gemini do Home Assistant,
-    dentro de {"json": "<texto>"}: o Gemini não aceita um objeto sem campos, e o Home Assistant troca por esse campo, que os apps
-    recusam."""
-    if isinstance(v, dict) and set(v) == {"json"} and isinstance(v["json"], (str, dict)):
-        v = v["json"]
-    if isinstance(v, str):
-        try:
-            v = json.loads(v or "{}", strict=False)
-        except ValueError:
-            return {}
-        if isinstance(v, dict) and set(v) == {"json"}:
-            return arguments_of(v)
-    return v if isinstance(v, dict) else {}
 
 
 class _ReadSet(manual.Manual):
@@ -836,12 +797,8 @@ def without_names(args):
 def external_name(args, request):
     """O nome numa gravação que não saiu da mensagem da pessoa (nenhuma palavra dele está no que ela escreveu);
     Também o de um dos itens."""
-    its = set(re.findall(r"[a-z0-9]{3,}", _folds(request)))
-    return any(not (set(re.findall(r"[a-z0-9]{3,}", _folds(name))) & its) for name in names_of(args))
-
-
-def _folds(t):
-    return "".join(c for c in unicodedata.normalize("NFD", str(t or "")) if unicodedata.category(c) != "Mn").lower()
+    its = set(re.findall(r"[a-z0-9]{3,}", fold_keep_spaces(request)))
+    return any(not (set(re.findall(r"[a-z0-9]{3,}", fold_keep_spaces(name))) & its) for name in names_of(args))
 
 
 # O pedido do sim é do app, nunca da IA. No histórico que vai para a IA, o bloco que o app escreveu vira uma nota (para ela não imitar); uma resposta

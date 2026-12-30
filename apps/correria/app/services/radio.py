@@ -15,9 +15,9 @@ import context
 import settings
 from data import store, tables
 from integrations import house_speakers, radio_browser
-from integrations.house_assist import fold as fold
 from services import config, home_alerts
 from shared import internet
+from shared.text import fold_keep_spaces
 
 RadioError = radio_browser.RadioError
 MAX_FAVORITES = 60
@@ -60,7 +60,7 @@ class Radio:
                 if len(saved) >= MAX_FAVORITES:
                     raise RadioError(f"As favoritas são até {MAX_FAVORITES}. Tire uma antes.")
                 saved.append(self.find(station_id))
-            store.write_file(self.path, {"favoritas": sorted(saved, key=lambda s: fold(s["name"]))})
+            store.write_file(self.path, {"favoritas": sorted(saved, key=lambda s: fold_keep_spaces(s["name"]))})
 
     # ---- achar
     def remember(self, stations):
@@ -91,14 +91,14 @@ class Radio:
     def by_name(self, name):
         """A estação que a pessoa disse pelo nome: uma favorita com esse nome ou a mais ouvida da busca."""
         name = re.sub(r"^\s*(?:a\s+)?(?:r[aá]dio|esta[cç][aã]o)\s+(?=\S{3})", "", str(name or ""), flags=re.I)  # «a rádio Exemplo» pode estar na lista só como «Exemplo»
-        said = fold(name).strip()
-        saved = [s for s in self.favorites() if said and (said in fold(s["name"]) or fold(s["name"]) in said)]
+        said = fold_keep_spaces(name).strip()
+        saved = [s for s in self.favorites() if said and (said in fold_keep_spaces(s["name"]) or fold_keep_spaces(s["name"]) in said)]
         if saved:
-            return min(saved, key=lambda s: abs(len(fold(s["name"])) - len(said)))
+            return min(saved, key=lambda s: abs(len(fold_keep_spaces(s["name"])) - len(said)))
         found = self.search(name)
         if not found:
             raise RadioError(f"Não achei nenhuma rádio com «{name[:60]}».")
-        return next((s for s in found if said in fold(s["name"])), found[0])
+        return next((s for s in found if said in fold_keep_spaces(s["name"])), found[0])
 
     def check(self, station):
         """A estação responde agora? Abre o endereço, vê o começo da resposta e fecha. Devolve se um navegador consegue tocar."""

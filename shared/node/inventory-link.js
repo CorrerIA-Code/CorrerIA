@@ -1,11 +1,11 @@
 // Cômodos e equipamentos do InventarIA (o app de inventário da mesma família), no ResolvIA e no MemorIA. O InventarIA deixa em
 // /share/inventario/integracao.json o endereço dele na rede interna dos apps e uma chave; aqui só lemos esse arquivo e
 // chamamos /api/integracao/comodos e /api/integracao/itens.
-import fs from "node:fs";
 import path from "node:path";
 import { PEOPLE_COLORS as COLORS } from "./people-colors.js"; // the palette of 12 (the same in every app)
 
 import { again } from "./retry.js";
+import { readLink } from "./app-link.js";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
 /** O que a tela e a IA leem: o que o InventarIA disse ou, sem resposta dele, a frase da família (era «fetch failed»). */
@@ -46,12 +46,7 @@ export class InventoryLink {
 
   /** The connection file, or null when the InventarIA is not installed (or is older than 1.14.0). */
   info() {
-    try {
-      const j = JSON.parse(fs.readFileSync(this.file, "utf8"));
-      return j && j.url && j.chave ? j : null;
-    } catch {
-      return null;
-    }
+    return readLink(this.file);
   }
 
   async request(route) {

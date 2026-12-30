@@ -1,5 +1,5 @@
 // The version of the app, written in one place: config.yaml (the Dockerfile copies it next to server.js,
-// as /app/config.yaml). The screen gets it from the server (bootstrap); the preview, from the build (build.mjs).
+// as /app/config.yaml). The screen gets it from the server (bootstrap); the preview, from the build (tools/build_lit.mjs).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -31,7 +31,7 @@ def key():
 
 
 def _load():
-    d = stores._read_json(CACHE)
+    d = safe_files.read_dict(CACHE)
     d = d if isinstance(d, dict) else {}
     return dict(d, titles=d["titles"] if isinstance(d.get("titles"), dict) else {})
 

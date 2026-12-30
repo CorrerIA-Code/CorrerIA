@@ -15,7 +15,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from shared import browser_agent, internet
+from shared import browser_agent, internet, safe_files
 import contextlib
 
 MAX_PHOTO_COUNT = 1000                 # as cópias guardadas de um álbum
@@ -154,12 +154,7 @@ class Photos:
         return os.path.join(self.folder, i + ".jpg")
 
     def _state(self):
-        try:
-            with open(os.path.join(self.folder, "album.json"), encoding="utf-8") as f:
-                e = json.load(f)
-            return e if isinstance(e, dict) else {}
-        except (OSError, ValueError):
-            return {}
+        return safe_files.read_dict(os.path.join(self.folder, "album.json"))
 
     def _write(self, full_path, data):
         os.makedirs(self.folder, mode=0o700, exist_ok=True)

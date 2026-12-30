@@ -14,6 +14,7 @@ from services import leaving_soon as SD
 from services import sagas as SG
 from integrations import streaming_services as ST
 from integrations import tmdb as T
+from shared.text import fold_symbols
 
 INSTRUCTIONS = ("OdisseIA: os filmes, as séries, os jogos e os livros da casa: o que cada pessoa quer ver ou já viu (as duas situações, "
               "quero e visto; num jogo, quero é Quero jogar e visto é Jogado; num livro, Quero ler e Lido), o episódio em que parou numa série (em "
@@ -332,12 +333,12 @@ def check(name, args):
 
 def ids_of(names, people_list):
     """Os ids das pessoas pelos nomes (o primeiro nome basta, sem acento nem maiúsculas); «todos» é a casa toda."""
-    if any(R.strip_accent(n) in ("todos", "todas", "a casa toda") for n in names):
+    if any(fold_symbols(n) in ("todos", "todas", "a casa toda") for n in names):
         return [p["id"] for p in people_list]
     out = []
     for n in names:
-        target = R.strip_accent(n)
-        p = next((p for p in people_list if target in (R.strip_accent(p["nome"]), R.strip_accent(p["nome"]).split(" ")[0], p["id"])), None)
+        target = fold_symbols(n)
+        p = next((p for p in people_list if target in (fold_symbols(p["nome"]), fold_symbols(p["nome"]).split(" ")[0], p["id"])), None)
         if not p:
             raise ToolError(f"«{n}» não é uma pessoa da casa. Valem: {', '.join(x['nome'] for x in people_list) or 'nenhuma'}.")
         out.append(p["id"])
@@ -424,11 +425,11 @@ def suggestions_text(d, a, people_list, now, they_leave=None):
     if a.get("quem"):
         who = set(ids_of(a["quem"], people_list))
         ts = [t for t in ts if not t["quem"] or who & set(t["quem"])]
-    serv = R.strip_accent(a.get("servico") or "")
+    serv = fold_symbols(a.get("servico") or "")
 
     def where(t):
         o = t.get("onde") or {}
-        return [n for n in list(o.get("assinatura") or []) + list(o.get("gratis") or []) if not serv or serv in R.strip_accent(n)]
+        return [n for n in list(o.get("assinatura") or []) + list(o.get("gratis") or []) if not serv or serv in fold_symbols(n)]
     home = [] if serv else home_of(d)
     if serv:
         ts = [t for t in ts if where(t)]
@@ -450,7 +451,7 @@ def suggestions_text(d, a, people_list, now, they_leave=None):
 
     def note(t):
         seeing = already_seeing(t) or R.is_reading(t)
-        return (0 if seeing else 1, logo[t["id"]]["dia"] if t["id"] in logo else "9", 0 if (where(t) or t["tipo"] in ("jogo", "livro")) else 1, -sum(taste.get(g, 0) for g in t.get("generos") or []), R.strip_accent(t["nome"]))
+        return (0 if seeing else 1, logo[t["id"]]["dia"] if t["id"] in logo else "9", 0 if (where(t) or t["tipo"] in ("jogo", "livro")) else 1, -sum(taste.get(g, 0) for g in t.get("generos") or []), fold_symbols(t["nome"]))
     ts.sort(key=note)
     if not ts:
         return "Nada na lista para sugerir com esses filtros" + (f", só nos streamings da casa ({', '.join(home)})." if home else ".")
@@ -492,7 +493,7 @@ def services_text(ts, a, home=()):
     out = [f"{len(ts)} títulos" + (f" ({filter_sel})" if filter_sel else "") + ", por assinatura (pelo que a JustWatch sabe):"]
     for n in home:
         account.setdefault(n, 0)
-    for n, k in sorted(account.items(), key=lambda x: (-x[1], R.strip_accent(x[0]))):
+    for n, k in sorted(account.items(), key=lambda x: (-x[1], fold_symbols(x[0]))):
         out.append(f"- {n}{' (a casa assina)' if n in home else ''}: " + (f"{k} " + ("título" if k == 1 else "títulos") + " (" + ", ".join(samples[n][:4]) + (", …" if k > 4 else "") + ")" if k else "nada da lista"))
     if outside:
         out.append(f"- Em nenhuma assinatura: {outside}")
@@ -594,8 +595,8 @@ def call_fn(name, args, d, people_list, person=None, det=None, now=None, new_lis
         if name == "buscar":
             ts = d["titulos"]
             if a.get("texto"):
-                target = R.strip_accent(a["texto"])
-                ts = [t for t in ts if target in R.strip_accent(t["nome"]) or target in R.strip_accent(t["original"])]
+                target = fold_symbols(a["texto"])
+                ts = [t for t in ts if target in fold_symbols(t["nome"]) or target in fold_symbols(t["original"])]
             if a.get("tipo"):
                 ts = [t for t in ts if t["tipo"] == a["tipo"]]
             if a.get("situacao"):
@@ -604,11 +605,11 @@ def call_fn(name, args, d, people_list, person=None, det=None, now=None, new_lis
                 pid = ids_of([a["pessoa"]], people_list)[0]
                 ts = [t for t in ts if pid in t["quem"]]
             if a.get("categoria"):
-                target = R.strip_accent(a["categoria"])
-                ts = [t for t in ts if R.strip_accent(R.category_name(d, t)) == target]
+                target = fold_symbols(a["categoria"])
+                ts = [t for t in ts if fold_symbols(R.category_name(d, t)) == target]
             if a.get("onde"):  # Por assinatura ou de graça, num serviço
-                target = R.strip_accent(a["onde"])
-                ts = [t for t in ts if any(target in R.strip_accent(n) for k in ("assinatura", "gratis") for n in (t.get("onde") or {}).get(k) or [])]
+                target = fold_symbols(a["onde"])
+                ts = [t for t in ts if any(target in fold_symbols(n) for k in ("assinatura", "gratis") for n in (t.get("onde") or {}).get(k) or [])]
             if a.get("da_para_ver_agora") is True:
                 if not home_of(d):
                     raise ToolError("Nenhum streaming da casa marcado: marque em Configurações › Opções ou com odisseia_mudar_opcoes (marcar_streamings).")
@@ -814,8 +815,8 @@ def best(results, name, kind=None, year=None):
     rs = [r for r in results if not kind or r["tipo"] == kind]
     if year:
         rs = [r for r in rs if r.get("ano") in (year, year - 1, year + 1)] or rs
-    target = R.strip_accent(name)
-    equal = [r for r in rs if target in (R.strip_accent(r["nome"]), R.strip_accent(r["original"]))]
+    target = fold_symbols(name)
+    equal = [r for r in rs if target in (fold_symbols(r["nome"]), fold_symbols(r["original"]))]
     return (equal or rs or [None])[0]
 
 

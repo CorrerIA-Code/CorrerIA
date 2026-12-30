@@ -6,6 +6,7 @@ import { warrantyDays } from "../../../rootfs/app/services/consumer-law.js";
 import { ICONS } from "../helpers/icons.js";
 import { addDays, dayDiff, fold, fromYmd, failedMsg, number, plural, ymd } from "../helpers/util.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
+import { loadInto } from "../core/load.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
@@ -44,14 +45,8 @@ const phoneWorks = (txt) => { const n = String(txt || "").replace(/\D/g, "").len
 
 export const RepairsMixin = (Base) =>
   class extends Base {
-    async _loadRepairs() {
-      if (!this.hass || !this.hass.resolvia) return;
-      try {
-        this._consertos = await this.hass.callWS({ type: "resolvia/consertos/get" });
-      } catch {
-        this._consertos = this._consertos || null;
-      }
-      this.requestUpdate();
+    _loadRepairs() {
+      return loadInto(this, "resolvia/consertos/get", (r) => (this._consertos = r), () => (this._consertos = this._consertos || null));
     }
 
     /** Mais › Configurações › Opções › Quem faz › Quem consertou: desligado de início, e só com os Serviços externos. */

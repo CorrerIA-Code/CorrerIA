@@ -8,11 +8,10 @@
 // restart.
 import crypto from "node:crypto";
 import { foldText, mirrorLists, partIdOf, partsRest, oncePast, waitDevice, ymdOf } from "../services/kinds.js";
+import { toIsoDay } from "../shared/dates.js";
 
 /** Quando foi feito, só do que esperou este app abrir (mais de um minuto entre o aviso e a chegada dele); senão, 0. */
 const waited = (at, arrived = Date.now()) => (arrived - at > 60000 ? at : 0);
-/** Today as YYYY-MM-DD in the local time (the key of a maintenance done today, as in home.js). */
-const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const TF = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 const DAY = 86400000;
@@ -20,7 +19,6 @@ const WAIT_WHO_MS = 3000; // after a completion is seen, wait this long for the 
 const LEFT_MS = 30 * 60000; // e por quanto tempo o que o ResolvIA diz de uma feita que já saiu da lista ainda vale
 const AHEAD_DAYS = 60;
 const pad = (n) => String(n).padStart(2, "0");
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const hmOf = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const tagOf = (src) => crypto.createHash("sha1").update(src).digest("hex").slice(0, 8);
 const MARK_RE = /\[cr:([0-9a-f]{8})\]/;
@@ -34,7 +32,7 @@ function dueKeyOfItem(due) {
   if (!due) return "";
   if (/^\d{4}-\d{2}-\d{2}$/.test(due)) return due;
   const t = new Date(due);
-  return Number.isNaN(t.getTime()) ? "" : `${ymd(t)} ${hmOf(t)}`;
+  return Number.isNaN(t.getTime()) ? "" : `${toIsoDay(t)} ${hmOf(t)}`;
 }
 
 export class Mirror {
@@ -61,7 +59,7 @@ export class Mirror {
 
   /** Algo feito antes desse dia, com este app fechado, ainda a caminho? O placar espera por ele para fechar o período. */
   chegando(end) {
-    const before = (at) => localDay(new Date(at)) < end;
+    const before = (at) => toIsoDay(new Date(at)) < end;
     return [...this.atrasados.values()].some(before) || [...this.hints.keys()].some((key) => {
       const h = this.hint(key);
       return !!h && !!waited(h.em, h.at) && before(h.em);
@@ -160,7 +158,7 @@ export class Mirror {
         const d = new Date(o.start);
         // Feito em parte: na lista, os pontos que faltam, os que o resto dá aqui
         const pc = parts[partIdOf(o.cal, o.raw, o.k, o.key, parts)];
-        out.set(src, { src, list: st.routine_list, type: "rotina", cal: o.cal, evUid: o.raw.uid, summary: o.raw.summary || "Rotina", dueKey: o.allDay ? ymd(d) : `${ymd(d)} ${hmOf(d)}`, allDay: o.allDay, points: scored ? partsRest(o.k.points, pc) : 0, notes: o.k.notes || "", occKey: o.key, room: o.k.room || "", equip: o.k.equip || "", rooms: o.k.rooms || [], equips: o.k.equips || [] });
+        out.set(src, { src, list: st.routine_list, type: "rotina", cal: o.cal, evUid: o.raw.uid, summary: o.raw.summary || "Rotina", dueKey: o.allDay ? toIsoDay(d) : `${toIsoDay(d)} ${hmOf(d)}`, allDay: o.allDay, points: scored ? partsRest(o.k.points, pc) : 0, notes: o.k.notes || "", occKey: o.key, room: o.k.room || "", equip: o.k.equip || "", rooms: o.k.rooms || [], equips: o.k.equips || [] });
       }
     }
     return out;
@@ -437,7 +435,7 @@ export class Mirror {
         pointsKey = occKey;
       } else {
         const out = await this.home.maintDone(r.cal, r.evUid, "ResolvIA", who || "", at);
-        pointsKey = out.moved ? `maint|${r.cal}|${r.evUid}|${localDay(at ? new Date(at) : new Date())}` : out.key;
+        pointsKey = out.moved ? `maint|${r.cal}|${r.evUid}|${toIsoDay(at ? new Date(at) : new Date())}` : out.key;
       }
       r.lastDone = { occKey, at: Date.now(), pointsKey, who: who || null };
       this.log.info(`Feito pelo ResolvIA: ${r.written.summary}${who ? ` (${who})` : ""}`);

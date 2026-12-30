@@ -1,7 +1,6 @@
 """Os streamings que existem no Brasil, da própria fonte: a lista de serviços do TMDB, uma vez por semana, com a chave da casa. A lista de lá mistura as lojas que só alugam e
 vendem e os canais vendidos dentro de outro serviço: o serviço que o OdisseIA não conhece só entra quando o TMDB tem um título dele por assinatura. Sem a chave, ou enquanto o
 TMDB não responde, vale a tabela (integrations/streaming_services.py)."""
-import json
 import os
 import re
 from datetime import datetime, timedelta
@@ -11,6 +10,8 @@ from integrations import streaming_services as ST
 from integrations import tmdb as T
 from services import stores
 import settings
+from shared import safe_files
+from shared.dates import moment_or_none
 
 FILE = os.path.join(settings.DATA_DIR, "streamings_brasil.json")
 EVERY, AGAIN, CHECK_LASTS = timedelta(days=7), timedelta(hours=6), timedelta(days=60)
@@ -20,12 +21,7 @@ CHANNEL = re.compile(r"\bchannel\b", re.I)
 
 def read():
     """{em, tentou, nomes, conferidos: {id: [se é por assinatura, o dia]}}"""
-    try:
-        with open(FILE, encoding="utf-8") as f:
-            saved = json.load(f)
-    except (OSError, ValueError):
-        saved = {}
-    saved = saved if isinstance(saved, dict) else {}
+    saved = safe_files.read_dict(FILE)
     names = [n for n in saved.get("nomes") if isinstance(n, str) and 0 < len(n) <= 60] if isinstance(saved.get("nomes"), list) else []
     checked = {k: v for k, v in saved["conferidos"].items() if isinstance(v, list) and len(v) == 2 and isinstance(v[0], bool)} if isinstance(saved.get("conferidos"), dict) else {}
     return {"em": str(saved.get("em") or ""), "tentou": str(saved.get("tentou") or ""), "nomes": names, "conferidos": checked}
@@ -33,7 +29,7 @@ def read():
 
 def _is_due(saved, now):
     def older(key, span):
-        when = stores._when_iso(saved[key])
+        when = moment_or_none(saved[key])
         return not when or now - when >= span
     return older("em", EVERY) and older("tentou", AGAIN)
 
@@ -46,7 +42,7 @@ def refresh(now=None):
         return False
     if not _is_due(saved, now):
         return False
-    client, checked = catalogs.client(), {k: v for k, v in saved["conferidos"].items() if (stores._when_iso(v[1]) or datetime.min) >= now - CHECK_LASTS}
+    client, checked = catalogs.client(), {k: v for k, v in saved["conferidos"].items() if (moment_or_none(v[1]) or datetime.min) >= now - CHECK_LASTS}
     saved["tentou"] = now.isoformat(timespec="seconds")
     try:
         services, asked, unread = client.provedores(), 0, False

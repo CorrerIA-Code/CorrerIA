@@ -4,7 +4,8 @@ import { rruleOf } from "../../../rootfs/app/services/kinds.js";
 import { onRightDay, endDay, monthEndText } from "../../../rootfs/app/helpers/recurrence.js";
 import { NO_CONNECTION } from "../shared/phrases.js";
 import { PALETTE, hexToRgba, pad, ymd, hm, fromYmd } from "../shared/basics.js";
-export { noticeTime, inTime, PALETTE, hexToRgba, fold, foldKeepLength, visibleHeight, clip, ymd, hm, fromYmd, greeting, prepareImage } from "../shared/basics.js";
+export { noticeTime, inTime, PALETTE, hexToRgba, fold, foldKeepLength, clip, ymd, hm, fromYmd, greeting, prepareImage } from "../shared/basics.js";
+export { visibleHeight } from "../shared/frame-height.js";
 export { NO_CONNECTION } from "../shared/phrases.js";
 /** Ninguém respondeu (a conexão, a demora): não foi uma recusa, e pode ter entrado. */
 export const noResponse = (err) => err instanceof TypeError || ["ha_fora", "disconnected", "timeout", "ha_error"].includes(err.code);

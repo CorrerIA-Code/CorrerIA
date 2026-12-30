@@ -9,7 +9,7 @@ import { fail, toast } from "../components/toast.js";
 import { finalizeThen } from "../components/viewer.js";
 import { DURS, durUntil, durNum, durParts, durText } from "../core/constants.js";
 import { refreshAll } from "../core/render.js";
-import { D, derive, localDay, setRev, upsertItem } from "../core/state.js";
+import { D, derive, isoDay, localDay, setRev, upsertItem } from "../core/state.js";
 import { $, $$, ic, icTxt } from "../helpers/format.js";
 import { draw, html, live, chunks, travar, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
@@ -24,8 +24,7 @@ export function openDurationRow(id) {
   const baseD = localDay(it0.durAt || it0.createdAt) || (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
   const today0 = new Date(); today0.setHours(0, 0, 0, 0);
   const elapsed = Math.max(0, Math.round((today0 - baseD) / 864e5));
-  const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  const endDateOf = (days) => { const d = new Date(baseD.getFullYear(), baseD.getMonth(), baseD.getDate() + days); return isoOf(d); };
+  const endDateOf = (days) => { const d = new Date(baseD.getFullYear(), baseD.getMonth(), baseD.getDate() + days); return isoDay(d); };
   let draft = orig, mode = "total", remainingPart = Math.max(1, orig - elapsed), saving = false;
   const step = (go, txt, iconName) => html`<button type="button" class="ia-b so-ic" data-dur="${go}" aria-label="${txt}" title="${txt}">${ic(iconName)}</button>`;
   const [q0, u0] = durParts(orig);

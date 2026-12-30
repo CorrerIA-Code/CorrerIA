@@ -16,7 +16,7 @@ import { rateLabel, todayValue } from "../helpers/investments-math.js";
 import { asText, html, live, nothing, chunks, excerpts, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { SimulatedRecorder } from "../shared/voice-demo.js";
-import { VoiceRecorder, SPEECH_MAX_S, VOICE_RATE_PT, microphoneError } from "../shared/voice-recorder.js";
+import { Recorder, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
 import { fileAI, checkRepeated, ownerOf, aiSeen, buildAI, prepareCashReview } from "./ai-reader.js";
 import { applyCashAI, applyInvestAI } from "./ai-review.js";
 import { contributionInvs } from "./entry-form-parts.js";
@@ -314,12 +314,12 @@ export async function startDictation() {
   Object.assign(CH, { rec: 'starting', erro: '' });
   renderSheet();
   const s = CH;
-  let g = DEMO && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? new SimulatedRecorder() : new VoiceRecorder();
+  let g = DEMO && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? new SimulatedRecorder() : new Recorder();
   CHG = g;
   try { await g.start(); }
   catch (err) {
     g.cancel(); CHG = null;
-    if (!DEMO) { if (CH === s) { s.rec = 'off'; s.erro = microphoneError(err); renderSheet(); } return; }
+    if (!DEMO) { if (CH === s) { s.rec = 'off'; s.erro = micError(err); renderSheet(); } return; }
     g = new SimulatedRecorder(); CHG = g; await g.start(); // na prévia, sem microfone: segue simulado
   }
   if (CH !== s || CHG !== g) { g.cancel(); if (CHG === g) CHG = null; return; }
@@ -327,9 +327,9 @@ export async function startDictation() {
   clearInterval(chTimer);
   chTimer = setInterval(() => {
     if (!CHG) return clearInterval(chTimer);
-    const sec = CHG.segundos(), t = $('#ch-txt');
+    const sec = CHG.seconds(), t = $('#ch-txt');
     if (t) t.placeholder = `Ouvindo… ${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')} · toque no visto quando terminar`;
-    if (sec >= SPEECH_MAX_S) finishDictation();
+    if (sec >= VOICE_MAX_S) finishDictation();
   }, 250);
 }
 export function stopDictation() { clearInterval(chTimer); if (CHG) CHG.cancel(); CHG = null; }
@@ -338,7 +338,7 @@ export async function finishDictation() {
   if (!g || !s) return;
   clearInterval(chTimer); CHG = null;
   const pcm = g.stop();
-  if (pcm.length < VOICE_RATE_PT * 0.4) { s.rec = 'off'; s.erro = 'Não ouvi nada. Toque no microfone e fale.'; renderSheet(); return; }
+  if (pcm.length < VOICE_RATE * 0.4) { s.rec = 'off'; s.erro = 'Não ouvi nada. Toque no microfone e fale.'; renderSheet(); return; }
   s.rec = 'transcrevendo'; renderSheet();
   try {
     const r = await api.spokenText(pcm);

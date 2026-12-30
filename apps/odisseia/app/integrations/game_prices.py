@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 
 from data import tables
 from integrations import game_stores as LJ
+from shared.dates import moment_or_none
 
 EPIC_BRAZIL = "?locale=pt-BR&country=BR&allowCountries=BR"
 EPIC_STORE = "https://store.epicgames.com/pt-BR/p/"
@@ -163,13 +164,6 @@ def _slug(e):
     return s or str(e.get("urlSlug") or "")
 
 
-def _when(v):
-    try:
-        return datetime.fromisoformat(str(v).replace("Z", "+00:00"))
-    except ValueError:
-        return None
-
-
 def epic_free(now=None):
     """Os jogos grátis agora na Epic: [{"id", "nome", "ate" (AAAA-MM-DDTHH:MM, UTC), "link"}], pelo fim."""
     now = now or datetime.now(timezone.utc)
@@ -185,7 +179,7 @@ def epic_free(now=None):
         promos = (e.get("promotions") or {}).get("promotionalOffers") if isinstance(e.get("promotions"), dict) else None
         for group in promos if isinstance(promos, list) else []:
             for o in (group or {}).get("promotionalOffers") or [] if isinstance(group, dict) else []:
-                ini, end_ = _when((o or {}).get("startDate")), _when((o or {}).get("endDate"))
+                ini, end_ = moment_or_none((o or {}).get("startDate")), moment_or_none((o or {}).get("endDate"))
                 pct = ((o or {}).get("discountSetting") or {}).get("discountPercentage")
                 if ini and end_ and ini <= now <= end_ and pct == 0:
                     slug = _slug(e)

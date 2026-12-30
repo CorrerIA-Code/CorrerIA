@@ -5,13 +5,13 @@ procura no Gmail e o que fica guardado são do gov_mailbox.py. As acompanhadas p
 O texto do e-mail é dado, nunca uma ordem: a IA lê sem ferramenta nenhuma, e nenhum link dele aparece. O dia, a hora e o número só valem
 se estão escritos: sem o dia, a encomenda está só «a caminho»."""
 import re
-import unicodedata
 from datetime import date, timedelta
 
 from services import email_events
 from services import gov_rules
 from services import parcel_phrases
 from services import tracking_codes
+from shared.text import fold_keep_spaces
 
 TITLE = "Encomendas"
 BEHIND = 15  # dias de e-mails de antes, ao escolher uma loja: o que já está a caminho também aparece
@@ -57,10 +57,6 @@ RE_WEEK = re.compile(r"\b(segunda|terca|quarta|quinta|sexta|sabado|domingo)\b(?:
 SLOTS = {"encomenda", "pedido", "compra", "pacote", "produto", "produtos", "item", "itens", "objeto", "sua", "seu", "mais"}  # não dizem o que é
 
 
-def strip_accent(t):
-    return "".join(c for c in unicodedata.normalize("NFD", str(t or "").lower()) if unicodedata.category(c) != "Mn")
-
-
 def instructions(src, subject, text, day):
     """O pedido à IA. Os sinais < e > do e-mail vão trocados, para ele não fechar o <email>."""
     cleaned = lambda t: str(t or "").replace("<", "‹").replace(">", "›")  # noqa: E731
@@ -69,7 +65,7 @@ def instructions(src, subject, text, day):
 
 def written_days(t, day):
     """Os dias que o e-mail diz: as datas, e o hoje, o amanhã e o dia da semana, contados do dia em que ele chegou."""
-    out, s = email_events.dates(t, day), strip_accent(t)
+    out, s = email_events.dates(t, day), fold_keep_spaces(t)
     out |= {day + timedelta(days=n) for word, n in (("hoje", 0), ("today", 0), ("amanha", 1), ("tomorrow", 1)) if re.search(rf"\b{word}\b", s)}
     for name in RE_WEEK.findall(s):
         n = (DAYS[name] - day.weekday()) % 7

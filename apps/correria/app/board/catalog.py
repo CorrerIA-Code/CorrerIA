@@ -45,7 +45,6 @@ DAYS = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
 WEATHER_DAYS = 3  # a previsão em texto: hoje e os próximos dois dias
 FORECAST_DAYS = 5  # A previsão desenhada (o Agora e a Tela cheia): hoje e os próximos quatro
 SHORT_DAYS = ("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
-RAINS = ("rainy", "pouring", "lightning-rainy", "snowy-rainy")
 # Os quadros prontos que se adicionam (no Novo quadro, uma vez cada) e se apagam como os da pessoa. Os da casa vêm do Home Assistant (os estados e as
 # áreas); os dos apps, da ferramenta agora de cada um (a mesma do Hoje nos apps dos Gráficos). (tipo, nome, o que mostra, app)
 BOARD_MODELS = (

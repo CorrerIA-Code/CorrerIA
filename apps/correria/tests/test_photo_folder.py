@@ -1,10 +1,11 @@
 """A pasta de fotos da casa (integrations/photo_folder.py): o que conta, o que fica de fora, o atalho que não vale, a foto que chega depois. Fotos inventadas."""
+import importlib
 import os
 import tempfile
 import unittest
 import unittest.mock as mock
 
-import tests.base  # noqa: F401  (põe a pasta do app no caminho)
+importlib.import_module("tests.base")  # o caminho do app
 from tests.photo_samples import PLACE, jpeg, png, webp
 from integrations import photo_album, photo_folder
 

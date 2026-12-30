@@ -55,6 +55,16 @@ class TestFiles(unittest.TestCase):
         with mock.patch("builtins.open", side_effect=denied), mock.patch.object(A.time, "sleep"), self.assertRaises(PermissionError):
             A.read_json(self.file)
 
+    def test_reads_an_object_or_nothing(self):
+        self.assertEqual(A.read_dict(self.file), {}, "sem o arquivo")
+        for text, expected in (('{"a": 1}', {"a": 1}), ("[1]", {}), ("null", {}), ("{clipped", {})):
+            with self.subTest(text=text):
+                A.write(self.file, text)
+                self.assertEqual(A.read_dict(self.file), expected)
+        with open(self.file, "wb") as f:
+            f.write(b'{"a": "\xe7"}')
+        self.assertEqual(A.read_dict(self.file), {}, "não é UTF-8")
+
     def test_uma_trava_por_arquivo(self):
         a = A.lock(self.file)
         self.assertIs(a, A.lock(os.path.join(self.folder, ".", "x.json")))

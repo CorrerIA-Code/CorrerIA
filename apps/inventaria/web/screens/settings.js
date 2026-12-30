@@ -125,12 +125,12 @@ export async function loadExtApis() {
   catch (e) { didNotLoad(e, "vision-panel", "serpapi-panel", "si5-panel"); }
 }
 // o começo do id e do data-api-act de cada chave: [o nome no servidor, com quem testa, de quem é]
-const API_KEYS = { vis: ["vision", "o Google Cloud Vision", "do Google Cloud Vision"], serp: ["serpapi", "o SerpApi", "do SerpApi"], si5: ["si5", "a SI5 Global", "da SI5 Global"] };
+const API_SERVICES = { vis: ["vision", "o Google Cloud Vision", "do Google Cloud Vision"], serp: ["serpapi", "o SerpApi", "do SerpApi"], si5: ["si5", "a SI5 Global", "da SI5 Global"] };
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest && e.target.closest("[data-api-act]");
   if (!btn) return;
   if (PREVIEW) { toast("Só no Home Assistant."); return; }
-  const [ini, does] = btn.dataset.apiAct.split("-"), [service, who, src] = API_KEYS[ini] || [];
+  const [ini, does] = btn.dataset.apiAct.split("-"), [service, who, src] = API_SERVICES[ini] || [];
   if (!service) return;
   const st = (msg, ok) => { const el = $(`#${ini}-st`); if (!el) return; el.className = "api-st" + (ok === true ? " ok" : ok === false ? " bad" : ""); el.textContent = msg; };
   if (does === "del") {

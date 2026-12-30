@@ -20,7 +20,7 @@ from ai import central
 from ai import official_prices
 from ai import provider_apis as P
 from ai.official_prices import price_number
-from shared import internet
+from shared import internet, safe_files
 
 URL = os.environ.get("CORRERIA_MODELS_DEV") or "https://models.dev/api.json"  # os testes trocam por um de mentira
 SOURCES = {"anthropic": ("claude", "claude-"), "google": ("gemini", "gemini-"), "openai": ("chatgpt", "gpt-")}
@@ -117,7 +117,7 @@ class Prices:
     def __init__(self, path, log=print, now=time.time):
         self.path, self.log, self.now = path, log, now
         self.lock, self.read_at, self.asked_at = threading.Lock(), None, None
-        self._use(central._read_json(path))
+        self._use(safe_files.read_dict(path))
 
     def _use(self, saved):
         """Os preços guardados passam a valer; o que estragou no arquivo fica de fora."""

@@ -9,6 +9,7 @@ import time
 from datetime import datetime
 
 from ai import central as C
+from shared import safe_files
 
 STOPPED_SEC = 30 * 60
 
@@ -26,7 +27,7 @@ class AppWatcher:
 
     def _read(self):
         """{ligados: quem já respondeu, avisados: {app: desde}}, só com o que vale (o arquivo pode ter estragado)."""
-        d = C._read_json(self.file)
+        d = safe_files.read_dict(self.file)
         lig, av = d.get("ligados"), d.get("avisados")
         return {"ligados": sorted({x for x in lig if isinstance(x, str)}) if isinstance(lig, list) else [],
                 "avisados": {str(k): str(v) for k, v in av.items()} if isinstance(av, dict) else {}}

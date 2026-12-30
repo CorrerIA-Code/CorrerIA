@@ -21,6 +21,7 @@ from datetime import datetime, timedelta, timezone
 from integrations import brasilapi
 from services import calc
 from services import bank_statement
+from shared import safe_files
 
 API = os.environ.get("GERENCIA_PLUGGY") or "https://api.pluggy.ai"
 RE_CODE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
@@ -223,12 +224,7 @@ class Banks:
         self.lock, self._cli = threading.RLock(), None
 
     def read(self):
-        try:
-            with open(self.file, encoding="utf-8") as f:
-                b = json.load(f)
-            return b if isinstance(b, dict) else {}
-        except (OSError, ValueError):
-            return {}
+        return safe_files.read_dict(self.file)
 
     def _store(self, b):
         self.write(json.dumps(b, ensure_ascii=False))

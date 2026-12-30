@@ -82,7 +82,7 @@ async def body(r, p):
     # -- o Falar: sem microfone, sem ouvir nada, o que foi falado com a IA e sem ela, o erro, o Voltar
     r.eq(await js("""const res = [];
         let pcm = new Int16Array(10), falha = null;
-        window.INV_RECORDER = class { constructor(cb) { this.cb = cb; } async start() { if (falha) throw falha; this.cb(0.5); } stop() { return pcm; } cancel() {} segundos() { return 1; } };
+        window.INV_RECORDER = class { constructor(cb) { this.cb = cb; } async start() { if (falha) throw falha; this.cb(0.5); } stop() { return pcm; } cancel() {} seconds() { return 1; } };
         falha = Object.assign(new Error('x'), { name: 'NotFoundError' });
         T.openCatalog({ voice: true }); await dorme(200); res.push(corpo().includes('Não achei um microfone')); falha = null;
         await ct('mic', 200); await ct('mic', 150); res.push(corpo().includes('Não ouvi nada'));

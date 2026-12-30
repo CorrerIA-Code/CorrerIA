@@ -1,9 +1,9 @@
 """As frases dos e-mails de encomenda, da tabela parcel-phrases: as que dizem que o e-mail fala de uma compra da pessoa, as de cada situação e as palavras com que se procuram as lojas
 no Gmail. São frases simples, nunca expressões regulares: {n} é um número, e … são até 60 letras da mesma frase. Sem a IA, elas bastam para saber que há uma encomenda e em que pé está."""
-import json
-import os
 import re
 import unicodedata
+
+from shared.live_tables import bundled
 
 TABLE = "parcel-phrases"
 SITUATIONS = ("comprada", "a_caminho", "saiu", "entregue", "retirar", "falhou", "cancelada")
@@ -69,8 +69,7 @@ def use_table(data):
     _now.update(purchase=_compile(data["compra"]), maybe=_compile(data["talvez"]), situations={s: _compile(data["situacoes"][s]) for s in SITUATIONS}, arrival=_compile(data["chegada"]), search=list(data["procura"]))
 
 
-with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", f"{TABLE}.json"), encoding="utf-8") as _file:
-    use_table(json.load(_file)["data"])
+use_table(bundled(TABLE))
 
 
 def gmail_query():

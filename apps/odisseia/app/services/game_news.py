@@ -2,9 +2,11 @@
 ela achou fica guardado, e a tela, a ficha e o CorrerIA leem dali, sem chamar a IA. Aqui, só as regras: o pedido à IA, a conferência do
 que ela devolve, o «novo» de cada novidade, quem é acompanhado, a hora de conferir sozinho e o texto do aviso."""
 import re
-import unicodedata
 from datetime import date, datetime, timedelta
 from urllib.parse import urlparse
+
+from shared.dates import moment_or_none
+from shared.text import fold_words
 
 KINDS = {"atualizacao": "Atualização", "temporada": "Temporada", "expansao": "Expansão", "evento": "Evento",
          "servidores": "Fim dos servidores", "anuncio": "Anúncio", "outro": "Novidade"}
@@ -135,14 +137,9 @@ def clear(data, today):
     return {"jogo": _txt(data.get("jogo"), 160), "novidades": out[:MAX]}
 
 
-def _norm(s):
-    s = unicodedata.normalize("NFD", str(s or "").lower())
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", "".join(c for c in s if not unicodedata.combining(c))).split())
-
-
 def identical(a, b):
     """A mesma novidade, escrita de outro jeito ou não: o mesmo título, ou a mesma página com o mesmo tipo e a mesma data."""
-    return _norm(a.get("titulo")) == _norm(b.get("titulo")) or (
+    return fold_words(a.get("titulo")) == fold_words(b.get("titulo")) or (
         a.get("fonte_url") == b.get("fonte_url") and a.get("tipo") == b.get("tipo") and a.get("data") == b.get("data"))
 
 
@@ -174,26 +171,19 @@ def seen(g):
     return g
 
 
-def _dt(v):
-    try:
-        return datetime.fromisoformat(str(v)) if v else None
-    except ValueError:
-        return None
-
-
 def reread(games, now):
     """No arquivo antigo, abrir a ficha do jogo dava as novidades como lidas também com a seção fechada: as achadas nos últimos 30 dias
     voltam a contar como por ler, uma vez (o news_read_state)."""
     for g in games.values():
         for n in (g or {}).get("novidades") or []:
-            since = _dt(n.get("desde")) if isinstance(n, dict) else None
+            since = moment_or_none(n.get("desde")) if isinstance(n, dict) else None
             if since and now - since < timedelta(days=30):
                 n["nova"] = True
 
 
 def recent_item(g, now):
     """Conferido há menos de 3 dias: vale o guardado."""
-    at = _dt((g or {}).get("at"))
+    at = moment_or_none((g or {}).get("at"))
     return bool(at) and now - at < timedelta(days=CACHE_DAYS)
 
 
@@ -226,11 +216,11 @@ def is_due(aj, data, now):
     each = aj.get("nov_cada") or 0
     if not each:
         return False
-    tent = _dt(data.get("tentativa"))
+    tent = moment_or_none(data.get("tentativa"))
     if tent and now - tent < ERROR_WAIT:
         return False
     h, m = (int(x) for x in str(aj.get("nov_hora") or "10:00").split(":"))
-    last = _dt((data.get("ultima") or {}).get("at"))
+    last = moment_or_none((data.get("ultima") or {}).get("at"))
     day = last.date() + timedelta(days=each) if last else now.date()
     return now >= datetime(day.year, day.month, day.day, h, m)
 
@@ -284,5 +274,5 @@ def text(games, aj, who):
 
 def when(v):
     """«12/12/2026» (a data de uma conferência, para o CorrerIA)."""
-    d = _dt(v)
+    d = moment_or_none(v)
     return d.strftime("%d/%m/%Y") if d else ""

@@ -480,15 +480,6 @@ describe("frontend/src/medinfo-ui: os casos de borda", () => {
     assert.equal(calls.filter(([k]) => k === "save").at(-1)[1].info.perfil, "");
     await app._saveMedInfoFromForm({ kind: "remedio", title: "Melatonina", who: "Rex", perfil: "cachorro" });
 
-    // os perfis: sem quem toma, todos; com, só os de pessoa ou de pet; o toque escolhe e o toque de novo tira
-    const picks = [];
-    const allItems = app._renderProfileChips("", { onPick: (k) => picks.push(k) });
-    assert.match(text(allItems), /Mulher.*Cachorro/s);
-    assert.doesNotMatch(text(app._renderProfileChips("gato", { who: "Mia", pet: true, onPick: (k) => picks.push(k) })), /Mulher/);
-    click(app._renderProfileChips("gato", { who: "Mia", pet: true, onPick: (k) => picks.push(k) }), "Gato");
-    click(app._renderProfileChips("gato", { who: "Mia", pet: true, onPick: (k) => picks.push(k) }), "Cachorro");
-    assert.deepEqual(picks, ["", "cachorro"]);
-
     // o corpo: data que não é data, listas vazias, sem o aviso de dose
     const body = text(app._renderMedInfoBody({ resumo: "Ajuda no sono.", em: "ontem", como_tomar: [], confere: true, aviso_dose: "x" }, {}));
     assert.match(body, /Gerado pela IA\. Não substitui o médico/);

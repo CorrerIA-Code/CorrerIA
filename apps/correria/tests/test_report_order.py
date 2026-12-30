@@ -5,6 +5,7 @@ import unittest
 from datetime import datetime
 import unittest.mock as mock
 
+from shared.card_order import in_saved_order
 from tests.test_rounds import Base, S
 from tests.test_server import request_url
 from reports import report_correria as report
@@ -37,7 +38,7 @@ class NoPdf(unittest.TestCase):
         ids = ["a", "b", "c", "d"]
         for order, leaves in (([], ids), (["d", "a"], ["d", "b", "c", "a"]), (["c"], ["a", "b", "c", "d"]), (["d", "c", "b", "a"], ["d", "c", "b", "a"]),
                            (["x", "b"], ["a", "b", "c", "d"]), (["b", "a"], ["b", "a", "c", "d"]), (None, ids)):
-            self.assertEqual(report.in_order(ids, order), leaves, order)
+            self.assertEqual(in_saved_order(ids, order), leaves, order)
 
     def test_a_ordem_de_sempre(self):
         self.assertEqual(title_list(data())[0], ALWAYS)

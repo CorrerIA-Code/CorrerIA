@@ -11,14 +11,6 @@ const REPORT_KEY = "memoria.relatorio";
 const REPORT_FOLD_KEY = "memoria.relatorio.filtros"; // o Filtros do Relatório, fechado ou aberto
 
 export const ReportScreen = (Base) => class extends Base {
-  /**
-   * Mais › Relatório: uma tela do app (/relatorio), com a barra lateral e o ‹ Mais; o relatório é a parte que o servidor faz (relatorio?parte=1), no
-   * <rel-corpo> (report-screen.js); a categoria e o bloco escolhidos ficam para a próxima vez (memoria.relatorio).
-   */
-  _openReport() {
-    if (this._view().name !== "relatorio") this._go("/relatorio");
-  }
-
   /** As consultas do relatório: a parte da tela (com o tema) e o PDF (a categoria, o bloco, os cartões da Ordem dos cartões e a cor do app). */
   _repQuery(part) {
     const last = local.get(REPORT_KEY, {}) || {};

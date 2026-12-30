@@ -5,10 +5,10 @@ de visitas, o menu, o rodapé e o anúncio. Do texto fica guardado só o que ser
 como era."""
 import hashlib
 import re
-import unicodedata
 from datetime import datetime, timedelta
 
 from helpers import page_text
+from shared.text import fold_keep_spaces
 
 TITLE = "Páginas vigiadas"
 WHERE = "Mais › Configurações › Integrações › Vigiar páginas"
@@ -57,11 +57,6 @@ Não invente: só o que está escrito aqui. Sem link, sem telefone e sem conselh
 </agora>"""
 
 
-def plain(text):
-    """Sem acento e em minúsculas."""
-    return "".join(c for c in unicodedata.normalize("NFD", str(text or "")) if not unicodedata.combining(c)).lower()
-
-
 def short(text, size=MAX_SHOWN):
     """Um pedaço da página para mostrar: numa linha, sem link e no tamanho."""
     text = " ".join(LINK.sub("", str(text or "")).split())
@@ -70,7 +65,7 @@ def short(text, size=MAX_SHOWN):
 
 # ------------------------------------------------------------ o que olhar
 def words_of(look):
-    return [w for w in re.findall(r"[a-z0-9]+", plain(look)) if w not in FILLER and (len(w) > 1 or w.isdigit())]
+    return [w for w in re.findall(r"[a-z0-9]+", fold_keep_spaces(look)) if w not in FILLER and (len(w) > 1 or w.isdigit())]
 
 
 def kinds_of(look):
@@ -78,7 +73,7 @@ def kinds_of(look):
     words = words_of(look)
     price, stock = [w for w in words if w.startswith(PRICE)], [w for w in words if w.startswith(STOCK)]
     others = [w for w in words if w not in price and w not in stock]
-    if not price and "r$" in plain(look):
+    if not price and "r$" in fold_keep_spaces(look):
         price = ["preco"]
     if others and stock and not price and not any(w.startswith(("estoque", "esgota", "stock")) for w in stock):
         return False, False, words
@@ -96,7 +91,7 @@ def _same(word, other):
 
 
 def _said(line, words):
-    found = re.findall(r"[a-z0-9]+", plain(line))
+    found = re.findall(r"[a-z0-9]+", fold_keep_spaces(line))
     return sum(any(_same(w, x) for x in found) for w in words)
 
 
@@ -111,7 +106,7 @@ def _best(lines, words):
 def _prices(line):
     """Os preços de uma linha, sem a parcela. «De R$ 299,90 por R$ 199,90»: só o de agora."""
     found = page_text.money_in(PARTS.sub(" ", line))
-    return found[1:] if len(found) > 1 and re.search(r"\bpor\b", plain(line)) and OLD_PRICE.search(plain(line)) else found
+    return found[1:] if len(found) > 1 and re.search(r"\bpor\b", fold_keep_spaces(line)) and OLD_PRICE.search(fold_keep_spaces(line)) else found
 
 
 def _price(page, words):
@@ -125,7 +120,7 @@ def _price(page, words):
     if page.price:
         return page.price
     found = [(i, p[0]) for i, x in enumerate(lines) if not x.side and (p := _prices(x.text))]
-    if len(found) > 1 and OLD_PRICE.search(plain(lines[found[0][0]].text)) and found[1][0] - found[0][0] <= NEAR:
+    if len(found) > 1 and OLD_PRICE.search(fold_keep_spaces(lines[found[0][0]].text)) and found[1][0] - found[0][0] <= NEAR:
         found = found[1:]
     return found[0][1] if found else ""
 
@@ -133,7 +128,7 @@ def _price(page, words):
 def _stock(page):
     if page.stock is not None:
         return AVAILABLE if page.stock else GONE
-    text = " \n ".join(plain(x.text) for x in page.lines if not x.side)
+    text = " \n ".join(fold_keep_spaces(x.text) for x in page.lines if not x.side)
     return GONE if SOLD_OUT.search(text) else AVAILABLE if ON_SALE.search(text) else ""
 
 
@@ -150,7 +145,7 @@ def pick(page, look):
 # ------------------------------------------------------------ o que mudou
 def _key(line, looking):
     """A linha sem o que muda sozinho. A data que a pessoa mandou olhar («inscrições até 10/01») conta; a de «atualizado em», nunca."""
-    text = ALONE.sub(" ", " ".join(plain(line).split()))
+    text = ALONE.sub(" ", " ".join(fold_keep_spaces(line).split()))
     text = UPDATED.sub(" ", text) if looking else MOMENT.sub(" ", text)
     return " ".join(re.findall(r"[a-z0-9]+|[^\w\s]", text))
 

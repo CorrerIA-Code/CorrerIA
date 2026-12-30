@@ -7,7 +7,8 @@
 //   item que já estava aberto antes do registro conta da primeira vez em que se vê (a última mudança da folha).
 // Os dois no banco (data/tables.js), gravados meio segundo depois da última mudança. Um erro ao ler ou gravar só vai para o log:
 // o histórico nunca segura nem derruba um pedido. O que não deu para ler nunca é gravado por cima.
-import { dayOf, daysBetween, itemsOf, itemKey } from "../services/chart-data.js";
+import { daysBetween, itemsOf, itemKey } from "../services/chart-data.js";
+import { toIsoDay } from "../shared/dates.js";
 
 export const EDITIONS = "historico_edicoes";
 export const CHECKS = "historico_checks";
@@ -62,7 +63,7 @@ export class History {
   }
 
   _today() {
-    return dayOf(this.agora());
+    return toIsoDay(this.agora());
   }
 
   /**
@@ -111,7 +112,7 @@ export class History {
     const openItems = new Set(to.filter((x) => !x.feito).map((x) => x.texto));
     const done = new Set(to.filter((x) => x.feito).map((x) => x.texto));
     // o item que já estava aberto antes de haver registro: desde a última mudança da folha
-    const seen = before && Number(before.updated) > 0 ? dayOf(Number(before.updated)) : today;
+    const seen = before && Number(before.updated) > 0 ? toIsoDay(Number(before.updated)) : today;
     let changed = false;
     for (const t of openItems) {
       const k = itemKey(page.id, t);
@@ -166,7 +167,7 @@ export class History {
         const k = itemKey(p.id, it.texto);
         aliveItems.add(k);
         if (!items[k]) {
-          items[k] = { b: p.block, d: dayOf(Number(p.updated) || Number(p.created) || this.agora()) };
+          items[k] = { b: p.block, d: toIsoDay(Number(p.updated) || Number(p.created) || this.agora()) };
           changed = true;
         }
       }

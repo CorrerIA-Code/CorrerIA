@@ -3,12 +3,13 @@ detalhes do TMDB ou do IGDB, mudar a situação, quem, a categoria e o episódio
 nada aqui grava."""
 import re
 import secrets
-import unicodedata
 from datetime import date, datetime
 
 from integrations import gamerpower
 from integrations import streaming_services as ST
 from services import age_rating
+from shared.dates import day_or_none
+from shared.text import fold_symbols
 
 # Duas situações; o Vendo e o Abandonado de antes viram Quero ver (a série continua com o episódio em que parou)
 STATUSES = {"quero": "Quero ver", "visto": "Visto"}
@@ -21,7 +22,6 @@ KINDS = {"filme": "Filme", "serie": "Série", "jogo": "Jogo", "livro": "Livro"}
 PLURALS = {"filme": "filmes", "serie": "séries", "jogo": "jogos", "livro": "livros"}
 NEW_KINDS = ("livro",)  # um tipo que chegou depois começa desligado (Opções › O que controlar)
 SOURCES = {"filme": "tmdb", "serie": "tmdb", "jogo": "igdb", "livro": "ol"}
-SOURCE_NAME = {"tmdb": "TMDB", "igdb": "IGDB", "ol": "Open Library", "gb": "Google Books"}
 # Cada categoria tem uma cor da paleta da família
 COLORS = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"]
 
@@ -99,11 +99,6 @@ def new_item_id(used_items=()):
             return i
 
 
-def strip_accent(s):
-    s = unicodedata.normalize("NFKD", str(s or "").lower())
-    return " ".join("".join(c for c in s if not unicodedata.combining(c)).split())
-
-
 def _txt(v, n):
     return " ".join(str(v or "").split())[:n]
 
@@ -159,12 +154,6 @@ def age_txt(i):
 def clean_time(v):
     """O tempo de um jogo, em minutos: {h: só a história, n: com extras, c: com tudo}. None: falta perguntar ao IGDB; {}: ele não diz."""
     return {k: n for k in ("h", "n", "c") if (n := _int(v.get(k), 0, 60000))} if isinstance(v, dict) else None
-
-
-def play_time(t):
-    """Os minutos até o fim de um jogo: só a história ou, sem ela, o que houver; 0 sem o tempo."""
-    v = t.get("tempo") or {}
-    return v.get("h") or v.get("n") or v.get("c") or 0
 
 
 def hours_txt(m):
@@ -225,7 +214,7 @@ def clean_title(t):
     if o["tipo"] != "livro":  # O número do trailer no YouTube; None, falta perguntar; "", a fonte não tem
         o["trailer"] = t.get("trailer") if t.get("trailer") == "" or VIDEO_RE.match(str(t.get("trailer") or "")) else None
     if o["tipo"] in ("livro", "serie"):  # O dia em que a casa quer terminar
-        o["terminar"] = str(t.get("terminar") or "") if o["situacao"] == "quero" and DATA_RE.match(str(t.get("terminar") or "")) and day_of(t["terminar"]) else ""
+        o["terminar"] = str(t.get("terminar") or "") if o["situacao"] == "quero" and DATA_RE.match(str(t.get("terminar") or "")) and day_or_none(t["terminar"]) else ""
     o["plataforma"] = platform_name(_txt(t.get("plataforma"), 60)) if o["tipo"] != "livro" else ""  # Onde a casa joga ou assiste
     if o["tipo"] in ("filme", "serie") and ST.service_name(o["plataforma"]) in o["onde"]["assinatura"]:
         o["plataforma"] = ST.service_name(o["plataforma"])
@@ -294,12 +283,12 @@ def _merge_categories(categories, title_list):
         for c in categories.get(k) or []:
             if any(x["id"] == c["id"] for x in merged_list):
                 continue
-            identical = per_name.get(strip_accent(c["nome"]))
+            identical = per_name.get(fold_symbols(c["nome"]))
             if identical:
                 swap[c["id"]] = identical["id"]
             else:
                 merged_list.append(c)
-                per_name[strip_accent(c["nome"])] = c
+                per_name[fold_symbols(c["nome"])] = c
     merged_list = merged_list[:MAX_CATEGORIES]
     for t in title_list:
         if t.get("categoria") in swap:
@@ -447,11 +436,11 @@ def find(d, ref):
     for t in d["titulos"]:
         if t["id"] == ref:
             return t
-    target = strip_accent(ref)
-    equal = [t for t in d["titulos"] if target in (strip_accent(t["nome"]), strip_accent(t["original"]))]
+    target = fold_symbols(ref)
+    equal = [t for t in d["titulos"] if target in (fold_symbols(t["nome"]), fold_symbols(t["original"]))]
     if len(equal) == 1:
         return equal[0]
-    similars = equal or [t for t in d["titulos"] if target in strip_accent(t["nome"]) or target in strip_accent(t["original"])]
+    similars = equal or [t for t in d["titulos"] if target in fold_symbols(t["nome"]) or target in fold_symbols(t["original"])]
     if len(similars) == 1:
         return similars[0]
     if not similars:
@@ -517,9 +506,6 @@ def already_in_list(d, r):
 def find_book(d, r):
     """O livro da lista que é o mesmo deste resultado (por qualquer número ou pelo ISBN), ou None."""
     return next((t for t in d["titulos"] if t["tipo"] == "livro" and same_book(t, r)), None)
-
-
-from_tmdb = of_source
 
 
 def status_name(kind, s):
@@ -633,7 +619,7 @@ def write_out(d, c, who, now):
     name, year = _txt(c.get("nome"), 160), _int(c.get("ano"), 0, 3000) or None
     if not name:
         raise RuleError("Escreva o nome.")
-    if any(x is not t and x["tipo"] == kind and strip_accent(x["nome"]) == strip_accent(name) and (x.get("ano") or None) == year for x in visible(d)):
+    if any(x is not t and x["tipo"] == kind and fold_symbols(x["nome"]) == fold_symbols(name) and (x.get("ano") or None) == year for x in visible(d)):
         raise RuleError(f"{name} já está na lista.")
     new_item = not t
     if new_item:
@@ -742,7 +728,7 @@ def leaves_on(t, today):
 def they_leave(d, today, until=None, kinds=("serie", "filme", "jogo")):
     """O que sai da lista da casa, de hoje até um dia (sem ele, só hoje): [(o dia, o título)], na ordem."""
     return sorted(((x, t) for t in visible(d) if t["tipo"] in kinds for x in [leaves_on(t, today)] if x and x <= (until or today)),
-                  key=lambda p: (p[0], kinds.index(p[1]["tipo"]), strip_accent(p[1]["nome"])))
+                  key=lambda p: (p[0], kinds.index(p[1]["tipo"]), fold_symbols(p[1]["nome"])))
 
 
 def fits(t, minutes_count):
@@ -866,7 +852,7 @@ def do_change(t, fields, people_list, now=None, categories=None):
         end = fields["terminar"] or ""
         if t["tipo"] not in ("livro", "serie"):
             raise RuleError("O dia para terminar é só num livro ou numa série.")
-        if end and (not isinstance(end, str) or not DATA_RE.match(end) or not day_of(end)):
+        if end and (not isinstance(end, str) or not DATA_RE.match(end) or not day_or_none(end)):
             raise RuleError("O dia para terminar é uma data, como 2027-01-31.")
         if end and end < today:
             raise RuleError("Escolha um dia de hoje em diante.")
@@ -952,14 +938,6 @@ def next_ep(t, now=None, person=None):
     if t.get("fim") and all(not following(v) or u and (v["temp"], v["ep"]) >= (u["temp"], u["ep"]) for v in (sight(t, p) for p in each_one(t) or [None])):
         do_change(t, {"situacao": "visto"}, None, now)
     return t
-
-
-def day_of(iso):
-    """A data de um texto AAAA-MM-DD, ou None."""
-    try:
-        return date.fromisoformat(str(iso or "")[:10])
-    except ValueError:
-        return None
 
 
 def br_date(iso):
@@ -1078,8 +1056,8 @@ def find_category(d, kind, name):
     """O id da categoria do tipo pelo nome (sem acento nem maiúsculas); "" tira."""
     if not str(name or "").strip():
         return ""
-    target = strip_accent(name)
-    c = next((c for c in d["categorias"][kind] if strip_accent(c["nome"]) == target), None)
+    target = fold_symbols(name)
+    c = next((c for c in d["categorias"][kind] if fold_symbols(c["nome"]) == target), None)
     if not c:
         are_valid = ", ".join(x["nome"] for x in d["categorias"][kind])
         src = "da casa" if d.get("ajustes", {}).get("cat_unicas") is True else f"de {PLURALS[kind]}"
@@ -1104,7 +1082,7 @@ def change_categories(d, body):
         if not name:
             raise RuleError("Escreva o nome da categoria.")
         item_list = d["categorias"][kind]
-        if any(strip_accent(c["nome"]) == strip_accent(name) for c in item_list):
+        if any(fold_symbols(c["nome"]) == fold_symbols(name) for c in item_list):
             raise RuleError("Essa categoria já existe.")
         if len(item_list) >= MAX_CATEGORIES:
             raise RuleError(f"Até {MAX_CATEGORIES} categorias por tipo.")
@@ -1120,7 +1098,7 @@ def change_categories(d, body):
         if "nome" in body or action == "renomear":
             if not name:
                 raise RuleError("Escreva o nome da categoria.")
-            if any(strip_accent(x["nome"]) == strip_accent(name) and x is not c for x in d["categorias"][kind]):
+            if any(fold_symbols(x["nome"]) == fold_symbols(name) and x is not c for x in d["categorias"][kind]):
                 raise RuleError("Essa categoria já existe.")
             c["nome"] = name
         if color:

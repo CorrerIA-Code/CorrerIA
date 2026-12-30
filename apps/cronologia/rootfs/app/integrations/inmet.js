@@ -46,11 +46,11 @@ export const DEGREE_NAME = ["", "Perigo potencial", "Perigo", "Grande perigo"];
 const WEEK = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const pad = (n) => String(n).padStart(2, "0");
 const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const noBrands = (s) => {
+const noTags = (s) => {
   for (let before; before !== s; ) [before, s] = [s, s.replace(/<[^>]*>/g, "")]; // também as que só aparecem depois de tirar outra
   return s;
 };
-export const stripHtml = (s) => noBrands(String(s || "")).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+export const stripHtml = (s) => noTags(String(s || "")).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 /** «2026-12-30 14:00:00.0», no horário de Brasília. */
 const instant = (s) => {
   const m = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d)/.exec(s || "");
