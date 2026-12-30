@@ -54,6 +54,9 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 | `test_screen_tracking.py` | o cartão do Rastreio de encomendas, a janela Acompanhar encomenda, o histórico com o crédito e o que a tela diz quando parou, em 390, 320 e 1280 px |
 | `test_watch_rules.py` | as páginas vigiadas: o miolo da página, o preço e o estoque, o que muda sozinho, a frase do que mudou, o que vai para a IA e as páginas feitas para prender o programa |
 | `test_page_watch.py` | as páginas vigiadas no servidor, com um site de mentira que muda: a hora de cada uma, o navegador só quando precisa, fora do ar, recusado, um aviso por dia, as ferramentas, o link montado, o que uma IA conectada pede e os dados |
+| `test_followed_topics.py` | os assuntos acompanhados no servidor, com a IA de mentira: a segunda busca sem repetir, só o que tem fonte, os sites de preferência, a resposta cortada, o limite do dia, a casa desligada, os avisos no celular e no Telegram, as ferramentas e os dados |
+| `test_web_research.py` | a pesquisa deles em cada serviço (Claude, ChatGPT, Gemini, Tavily e a IA do Home Assistant), com respostas na forma da documentação |
+| `test_screen_followed_topics.py` | o cartão Acompanhar assuntos, a janela com os sites de preferência, a lista com as novidades e o que cada botão faz |
 | `test_screen_watched_pages.py` | o cartão Vigiar páginas, a janela, a lista com o de antes e o de agora, o Vigiar do que uma IA pediu e o Apagar com o Desfazer, em 390, 320 e 1280 px |
 | `test_screen_parcels.py` | as lojas, a hora do aviso, Mais › Encomendas, o Chegou com o Desfazer e a janela Guardar no InventarIA, em 390, 320 e 1280 px (1.186.0) |
 | `test_access.py` | quem abre cada app: a escolha, os administradores, o Home Assistant fora do ar, o menu e o que os outros apps leem (igual nos cinco apps em Python; 1.187.0) |

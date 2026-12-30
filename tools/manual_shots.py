@@ -470,6 +470,8 @@ SHOTS = {
         "encomendas": "Mais › Encomendas",
         "rastreio": f"{INTEG} › [Rastreio de encomendas]",
         "watched-pages": "Mais › Páginas vigiadas › css:#pw-mudou summary",
+        "followed-topics": "Mais › Assuntos acompanhados",
+        "follow-topic": "Mais › Assuntos acompanhados › css:[data-a=tp-edit]",
         "notebook": f"{INTEG} › [Gemini Notebook]",
         "resumo": f"{OPCOES} › [Resumo]",
         "avisos": f"{OPCOES} › ^Avisos",

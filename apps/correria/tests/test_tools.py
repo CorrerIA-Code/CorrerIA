@@ -132,6 +132,7 @@ class TestFerramentas(unittest.TestCase):
 
     def test_resumo_args(self):
         self.assertEqual(F.resumo_args({"valor": 10, "pago": True, "cartao": False, "obs": "", "x": None}), "valor: 10, pago, sem cartao")
+        self.assertEqual(F.resumo_args({"sites": ["moddb.com", "nexusmods.com"]}), "sites: moddb.com, nexusmods.com")
 
 
 class OsNomesDosApps(unittest.TestCase):

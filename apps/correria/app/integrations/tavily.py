@@ -13,6 +13,8 @@ API = os.environ.get("CORRERIA_TAVILY", "https://api.tavily.com")
 KEY_RE = re.compile(r"^tvly-[A-Za-z0-9_-]{16,80}$")
 MAX_BYTES = 2 * 1024 * 1024
 MAX_RESULTS = 6
+MAX_PAGES = 20  # o máximo de uma busca deles
+MAX_SITES = 300  # os sites de uma busca, no include_domains
 MAX_TEXT = 6000
 SYNC = 6 * 3600  # de quanto em quanto pergunta a conta do mês (o /usage aceita 10 pedidos a cada 10 minutos)
 PAUSE = 300
@@ -131,9 +133,18 @@ class Tavily:
 
     def search(self, question):
         """O texto com o que achou e as fontes; None: quem pesquisa é a IA de sempre."""
+        answer = self._find({"query": question[:400], "search_depth": "basic", "max_results": MAX_RESULTS, "country": "brazil", "include_usage": True})
+        return answer and as_text(answer) or None
+
+    def pages(self, question, since, sites=()):
+        """As páginas de `since` para cá, só destes sites quando há: [{title, url, content, published_date}]; None: quem pesquisa é a IA de sempre."""
+        answer = self._find({"query": question[:400], "search_depth": "basic", "max_results": MAX_PAGES, "start_date": since.isoformat(), "include_published_date": True, "include_usage": True,
+                             **({"include_domains": list(sites)} if sites else {})})
+        return None if answer is None else [x for x in answer.get("results") or [] if isinstance(x, dict) and str(x.get("url") or "").startswith(("https://", "http://"))]
+
+    def _find(self, body):
         if not self.ready():
             return None
-        body = {"query": question[:400], "search_depth": "basic", "max_results": MAX_RESULTS, "country": "brazil", "include_usage": True}
         try:
             answer = _ask(self.config()["tavily_key"], "/search", body)
         except TavilyError as e:
@@ -142,7 +153,7 @@ class Tavily:
             return None
         state, spent = self._state(), _count((answer.get("usage") or {}).get("credits"))
         self._save(used=(state.get("used") or 0) + (1 if spent is None else spent), error="", wait_until=0)
-        return as_text(answer) or None
+        return answer
 
     def quota(self):
         """{usadas, limite, restam}, ou None enquanto o Tavily não disse o limite."""

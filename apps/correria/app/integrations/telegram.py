@@ -130,16 +130,16 @@ class Bot:
     def send_text(self, to, text):
         self._send(to, text)
 
-    def send_buttons(self, to, text, buttons):
-        """O texto com os botões embaixo, um ao lado do outro: [(id, título)]."""
-        self._send(to, text, {"inline_keyboard": [[{"text": title, "callback_data": key} for key, title in buttons]]})
+    def send_buttons(self, to, text, buttons, silent=False):
+        """O texto com os botões embaixo, um ao lado do outro: [(id, título)]. silent: sem tocar, para a que vem logo depois de outra."""
+        self._send(to, text, {"inline_keyboard": [[{"text": title, "callback_data": key} for key, title in buttons]]}, silent)
 
-    def _send(self, to, text, keyboard=None):
+    def _send(self, to, text, keyboard=None, silent=False):
         pending = telegram_text.cut(*telegram_text.parse(whatsapp.para_whatsapp(text)), self.max_text) or [("…", [])]
         while pending:
             part, spans = pending.pop(0)
             body = {"chat_id": messengers.telegram_account(to), "text": part, "entities": telegram_text.entities(part, spans), "link_preview_options": {"is_disabled": True},
-                    **({"reply_markup": keyboard} if keyboard and not pending else {})}
+                    **({"disable_notification": True} if silent else {}), **({"reply_markup": keyboard} if keyboard and not pending else {})}
             try:
                 self._send_one(body)
             except TelegramError as e:
@@ -173,9 +173,10 @@ class Bot:
         finally:
             done.set()
 
-    def answer_tap(self, tap, to, message):
-        """O toque num botão: o relógio dele para, e os botões saem da mensagem, que já teve a resposta. Um toque antigo o Telegram recusa, e tudo bem."""
-        for method, body in (("answerCallbackQuery", {"callback_query_id": tap}), ("editMessageReplyMarkup", {"chat_id": messengers.telegram_account(to), "message_id": message})):
+    def answer_tap(self, tap, to, message, said=""):
+        """O toque num botão: o relógio dele para, e os botões saem da mensagem, que já teve a resposta. Um toque antigo o Telegram recusa, e tudo bem. said: a frase
+        que aparece por um instante."""
+        for method, body in (("answerCallbackQuery", {"callback_query_id": tap, **({"text": said} if said else {})}), ("editMessageReplyMarkup", {"chat_id": messengers.telegram_account(to), "message_id": message})):
             if all(body.values()):
                 with contextlib.suppress(TelegramError):
                     self.call(method, body)

@@ -18,3 +18,8 @@ Backup, correção urgente, saiu e esqueceu ligado, despertador, chegada e golpe
   no limite. Do texto fica só a marca de cada linha e as primeiras linhas, nunca o HTML. A IA só escreve a frase, sem ferramenta, e o `checked` joga fora a que tem um número ou um
   endereço que não está na página. Na Conversa, o link tem de estar escrito nela (`tool_scope.is_built_link`); o que uma IA conectada pede espera uma pessoa na tela (`espera`), e até lá
   nada é aberto, nem perguntado ao DNS. Uma expressão nova nessas regras roda em texto de fora: teste com uma linha feita para prender
+- **Assuntos acompanhados** (`followed_topics.py`, o que fica guardado e a busca; `topic_rules.py`, o pedido e o que vale da resposta; `ai/web_research.py`, cada serviço; `topic_follow.py`,
+  a tela e os avisos; a base da lista, com o Desfazer, é o `kept_list.py`, a mesma das Páginas vigiadas): **nenhum limite de quantas novidades**, nem no pedido, nem no código; quem limita é a pessoa,
+  em O que interessa. Só entra a novidade cujo link está entre as páginas que a busca devolveu (`accept`), sem abrir o link, e o repetido sai aqui, pelo nome e pela página. A IA que
+  pesquisa não tem outra ferramenta, e a busca nunca sai do pedido dela (`keep_search`): sem buscar, ela responderia de memória. Cada busca passa pelo `CENTRAL.count_here`. O que uma IA
+  conectada cria ou muda espera uma pessoa na tela (`espera`); a ferramenta leva `internet: "pesquisa"`, porque procura e não abre link. Nenhum endereço de site escrito no código

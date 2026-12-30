@@ -292,6 +292,7 @@ def resumo_args(args):
     for k, v in (args or {}).items():
         if v in (None, "", [], {}):
             continue
+        v = ", ".join(map(str, v)) if isinstance(v, list) and all(isinstance(x, (str, int)) for x in v) else v
         partes.append(f"{k}: {v}" if not isinstance(v, bool) else (k if v else f"sem {k}"))
     return re.sub(r"\s+", " ", ", ".join(partes))[:200]
 

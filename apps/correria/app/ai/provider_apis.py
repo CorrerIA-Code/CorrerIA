@@ -621,14 +621,14 @@ def claude_corpo(modelo, mensagens, **extra):
     return corpo, FALLBACK_BETA
 
 
-def without_test_parts(who, body, send, beta=None):
-    """Manda o pedido ao Claude ou ao ChatGPT e, recusado, vai de novo sem as partes de teste (optional_parts.py)."""
-    return optional_parts.send_without_test_parts(who, body, send, beta, lambda e: isinstance(e, ErroProvedor) and e.codigo == 400, SO_O_BASICO)
+def without_test_parts(who, body, send, beta=None, keep_search=False):
+    """Manda o pedido ao Claude ou ao ChatGPT e, recusado, vai de novo sem as partes de teste (optional_parts.py). keep_search: sem a busca, a resposta não serve."""
+    return optional_parts.send_without_test_parts(who, body, send, beta, lambda e: isinstance(e, ErroProvedor) and e.codigo == 400, SO_O_BASICO, keep_search)
 
 
-def claude_message(key, body, beta, timeout=120, retries=3):
+def claude_message(key, body, beta, timeout=120, retries=3, keep_search=False):
     """Todo /v1/messages passa por aqui."""
-    return without_test_parts("claude", body, lambda now, header: claude_pedir(key, "POST", "/v1/messages", now, beta=header, timeout=timeout, tentativas=retries), beta)
+    return without_test_parts("claude", body, lambda now, header: claude_pedir(key, "POST", "/v1/messages", now, beta=header, timeout=timeout, tentativas=retries), beta, keep_search)
 
 
 def recusa(r):
@@ -660,14 +660,14 @@ def _texto_final(conteudo):
 FORA_DO_FORMATO = "O Claude respondeu fora do formato pedido."
 
 
-def _claude_pausas(chave, corpo, msgs, beta, timeout, tentativas=3):
+def _claude_pausas(chave, corpo, msgs, beta, timeout, tentativas=3, as_is=False):
     """O pedido ao Claude com as voltas do pause_turn (uma busca longa): (o conteúdo de todas as voltas, o uso somado, a última resposta). A
     recusa, a resposta cortada e a que não seguiu o formato (depois de uma nova tentativa) viram ErroProvedor 502, com o que já foi
-    cobrado."""
+    cobrado. as_is: a cortada volta como veio, e a busca nunca sai do pedido."""
     conteudo, uso, pausas, falhou = [], {}, 0, False
     while True:
         try:
-            r = claude_message(chave, corpo, beta, timeout, tentativas)
+            r = claude_message(chave, corpo, beta, timeout, tentativas, as_is)
         except ErroProvedor as e:
             e.uso = uso
             raise
@@ -685,7 +685,7 @@ def _claude_pausas(chave, corpo, msgs, beta, timeout, tentativas=3):
         msgs.append({"role": "assistant", "content": blocos})  # o servidor parou no meio da busca: volta igual
     if recusa(r):
         raise ErroProvedor(502, recusa(r), uso=uso)
-    if parada == "max_tokens":
+    if parada == "max_tokens" and not as_is:
         raise ErroProvedor(502, "A resposta do Claude ficou grande demais e foi cortada.", uso=uso)
     return conteudo, uso, r
 
@@ -848,11 +848,11 @@ def uso_chatgpt(r):
             "cache_lida": lida, "cache_gravada": gravada, "buscas": len(buscas)}
 
 
-def openai_responder(chave, corpo, timeout=150, tentativas=3):
+def openai_responder(chave, corpo, timeout=150, tentativas=3, keep_search=False):
     """Todo /v1/responses passa por aqui (o gerar, a busca e a Conversa): sem guardar nada na OpenAI, com o esforço escrito. A
     resposta que falhou no caminho (status failed) vira ErroProvedor."""
     whole = dict({"store": False, "reasoning": {"effort": ESFORCO}, "max_output_tokens": MAX_TOKENS}, **corpo)
-    r = without_test_parts("chatgpt", whole, lambda now, _: openai_pedir(chave, "POST", "/v1/responses", now, timeout, tentativas))
+    r = without_test_parts("chatgpt", whole, lambda now, _: openai_pedir(chave, "POST", "/v1/responses", now, timeout, tentativas), None, keep_search)
     if r.get("status") == "failed":
         e = r["error"] if isinstance(r.get("error"), dict) else {}
         raise ErroProvedor(503, "O ChatGPT não conseguiu responder agora.", tecnico=f"A resposta do ChatGPT falhou: {str(e.get('code') or '')} {str(e.get('message') or '')[:200]}".strip(),

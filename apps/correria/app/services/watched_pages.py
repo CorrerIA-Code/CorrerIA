@@ -4,7 +4,6 @@ Primeiro o pedido simples, que não precisa de navegador. O navegador escondido 
 no limite do dia do Leitor. O link que uma IA conectada pediu espera uma pessoa conferir na tela: até lá, nada é aberto, nem perguntado ao DNS."""
 import re
 import secrets
-import threading
 import time
 import urllib.parse
 from datetime import datetime
@@ -12,70 +11,40 @@ from datetime import datetime
 from helpers import page_text
 from integrations.page_reader import Refused, check_form
 from services import page_reading, watch_rules
+from services.kept_list import KeptList
 
 A_ROUND = 3  # páginas por minuto
 MANUAL_GAP = 60  # segundos entre duas conferências pedidas na mão
 READING = ("navegador", "vazia", "visto", "lida", "proxima", "falta", "motivo", "falhou_desde", "parou", "mudancas")  # o que uma leitura muda
-UNDO_DAY = 86400  # a página apagada ainda volta pelo Desfazer
 NEEDS_READER = f"Essa página só aparece num navegador. Ligue {page_reading.WHERE}."
 LATER = ("ocupado", "limite")  # o leitor está com outra página, ou o limite do dia acabou: a página entra na lista e espera
 NOT_THERE = "Essa página não está mais na lista."
 
 
-class WatchedPages:
-    """read, write e keep: o documento com as escolhas e as páginas (keep: o que muda sozinho, sem uma versão anterior a cada vez). simple(link) → {url, html}
-    e browser(link) → {html}: as duas leituras, que levantam Refused; has_browser(): há quem leia num navegador; explain(página, saiu, entrou): a frase da IA."""
+class WatchedPages(KeptList):
+    """simple(link) → {url, html} e browser(link) → {html}: as duas leituras, que levantam Refused; has_browser(): há quem leia num navegador;
+    explain(página, saiu, entrou): a frase da IA. O resto é do KeptList."""
+
+    LIST, NOT_THERE = "paginas", NOT_THERE
 
     def __init__(self, read, write, keep, simple, browser, has_browser, explain, log=print, now=time.time):
-        self._read, self._write, self._keep, self.log, self.now = read, write, keep, log, now
+        super().__init__(read, write, keep, log, now)
         self.simple, self.browser, self.has_browser, self.explain = simple, browser, has_browser, explain
-        self.lock, self.asking = threading.RLock(), set()
 
     # ---- as escolhas e a lista
-    def _data(self):
-        d = self._read()
-        d = d if isinstance(d, dict) else {}
-        blank = watch_rules.new_page("", "", "", "", 24, "")
-        pages = [{**blank, **p} for p in d.get("paginas") or [] if isinstance(p, dict) and p.get("id") and str(p.get("link")).startswith(("http://", "https://"))]
-        return {"ligado": d.get("ligado") is True, "recebe": [x for x in d.get("recebe") or [] if isinstance(x, str)][:30],
-                "paginas": [p for p in pages if not p["apagada"] or self.now() - p["apagada"] < UNDO_DAY]}
+    def _clean(self, page):
+        return {**watch_rules.new_page("", "", "", "", 24, ""), **page} if str(page.get("link")).startswith(("http://", "https://")) else None
 
-    def choices(self):
-        d = self._data()
-        return {"ligado": d["ligado"], "recebe": d["recebe"]}
+    def _saved_choices(self, d):
+        return {**super()._saved_choices(d), "recebe": [x for x in d.get("recebe") or [] if isinstance(x, str)][:30]}
 
     def change(self, on=None, receivers=None):
-        with self.lock:
-            d = self._data()
-            self._write({**d, **({"ligado": on} if isinstance(on, bool) else {}), **({"recebe": receivers} if receivers is not None else {})})
-
-    def is_on(self):
-        return self._data()["ligado"]
+        self._choose(**({"ligado": on} if isinstance(on, bool) else {}), **({"recebe": receivers} if receivers is not None else {}))
 
     def pages(self):
-        return [p for p in self._data()["paginas"] if not p["apagada"]]
+        return self.items()
 
-    def find(self, page_id):
-        page = next((p for p in self.pages() if p["id"] == page_id), None)
-        if not page:
-            raise ValueError(NOT_THERE)
-        return page
-
-    def _update(self, page_id, save, fields):
-        with self.lock:
-            d = self._data()
-            found = [p for p in d["paginas"] if p["id"] == page_id]
-            for p in found:
-                p.update(fields)
-            if found:
-                save(d)
-        return bool(found)
-
-    def mark(self, page_id, **fields):
-        """O que o próprio CorrerIA anota numa página, como o aviso que já foi."""
-        self._update(page_id, self._keep, fields)
-
-    # ---- adicionar e apagar
+    # ---- adicionar
     def add(self, link, name="", look="", every="dia", asked_by=""):
         """Passa a vigiar uma página, já com a primeira leitura. ValueError: o porquê de não dar. asked_by: a IA conectada que pediu; a página espera a tela."""
         if not self.is_on():
@@ -124,15 +93,6 @@ class WatchedPages:
             self._first_time(page)
             self._update(page_id, self._write, {**page, "espera": ""})
         return self.find(page_id)
-
-    def erase(self, page_id):
-        self.find(page_id)
-        self._update(page_id, self._write, {"apagada": self.now()})
-
-    def bring_back(self, page_id):
-        """O Desfazer do apagar, por um dia."""
-        if not self._update(page_id, self._write, {"apagada": 0}):
-            raise ValueError(NOT_THERE)
 
     # ---- a leitura
     def _read_page(self, page):

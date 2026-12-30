@@ -60,6 +60,7 @@ import "./screens/gov-emails.js";
 import "./screens/find-things.js";
 import "./screens/parcel-tracking.js";
 import "./screens/watched-pages.js";
+import "./screens/followed-topics.js";
 import "./screens/boards.js";
 import "./screens/photos-source.js";
 import "./screens/board-editor.js";

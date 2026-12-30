@@ -29,14 +29,15 @@ from integrations import tavily
 from integrations import tracked_parcels
 from ai import chat_apps
 from services import page_reading
+from services import followed_topics
 from services import watched_pages
 from services import sold_item
 from ai import house_voice
 from integrations import youtube
-from ai import answer, app_tools, home_ai, mcp_server, memory, page_tool, page_watch_tool, providers, radio_tools, round_tools, screen_chat
+from ai import answer, app_tools, home_ai, mcp_server, memory, page_tool, page_watch_tool, providers, radio_tools, round_tools, screen_chat, topic_tools
 from data import backup, store, tables
 from integrations import alexa_devices, calendars, home_assistant, notebooks, outside_mcp, spotify_account, spotify_player, telegram_account, youtube_player
-from services import coding, config, from_phone, government_emails, home_alerts, page_watch, parcel_tracking, parcels, radio, round_steps, scam_check, voice
+from services import coding, config, from_phone, government_emails, home_alerts, page_watch, parcel_tracking, parcels, radio, round_steps, scam_check, topic_follow, voice
 import settings
 from board import screen
 
@@ -81,6 +82,10 @@ TRACKED = tracked_parcels.TrackedParcels(os.path.join(settings.DATA_DIR, "rastre
 PAGES_FILE = os.path.join(settings.DATA_DIR, "paginas.json")
 WATCHED = watched_pages.WatchedPages(lambda: store.ler_json(PAGES_FILE), lambda d: store.gravar_arquivo(PAGES_FILE, d), lambda d: store._guardar_conta(PAGES_FILE, d),
                                      depois(page_watch, "read_simple"), depois(page_watch, "read_in_browser"), depois(page_watch, "has_browser"), depois(page_watch, "explain"), settings.log)
+# Os assuntos que alguém da casa acompanha: a lista, as escolhas e o que já foi contado
+TOPICS_FILE = os.path.join(settings.DATA_DIR, "assuntos.json")
+TOPICS = followed_topics.FollowedTopics(lambda: store.ler_json(TOPICS_FILE), lambda d: store.gravar_arquivo(TOPICS_FILE, d), lambda d: store._guardar_conta(TOPICS_FILE, d),
+                                        depois(topic_follow, "research"), settings.log)
 # As agendas do Google e do Outlook e as listas do Google Tasks, só no site do CorrerIA com a base nele (site/app/lib/external.js)
 AGENDAS_ARQ = os.path.join(settings.DATA_DIR, "agendas.json")
 MICROSOFT = microsoft_account.Conta(os.path.join(settings.DATA_DIR, "microsoft.json"), settings.log)
@@ -136,7 +141,7 @@ FERR = ferramentas.Ferramentas(lambda: APPS, settings.log, casa=lambda: app_tool
                                          (app_tools.E_GOLPE_F, lambda args, pessoa: scam_check.texto_e_golpe(args)),
                                          *[(tool, lambda args, pessoa, do=do: do(args), lambda: config.ler_config()["radio_on"]) for tool, do in radio_tools.TOOLS],
                                          (page_tool.READ_PAGE, lambda args, pessoa: page_tool.read_page(args), lambda: CENTRAL.pages.is_on()),
-                                         *page_watch_tool.TOOLS])  # o APPS de agora (os testes trocam)
+                                         *page_watch_tool.TOOLS, *topic_tools.TOOLS])  # o APPS de agora (os testes trocam)
 
 
 AGENTE = ia.Agente(FERR, home_ai.chamar_ia, settings.log, simulada=settings.DEV and not settings.TOKEN, pesquisar=home_ai.pesquisar_internet, ler=home_ai.ler_arquivo_ia, lembrancas=lambda: [x["texto"] for x in memory.lembrancas()])
@@ -164,5 +169,6 @@ home_alerts.BOTOES.fazer["agenda"] = government_emails.responder_agenda
 round_steps.montar_rondas()
 
 
+home_alerts.BOTOES.fazer[topic_follow.BUTTON] = topic_follow.answer_button
 home_alerts.BOTOES.fazer["celular"] = from_phone.responder_do_celular
 home_alerts.BOTOES.fazer["celular-desfazer"] = from_phone.desfazer_do_celular

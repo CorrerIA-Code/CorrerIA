@@ -15,7 +15,8 @@
   "styles/youtube.css",
   "styles/spotify.css",
   "styles/program-and-year.css",
-  "styles/parcel-tracking.css"
+  "styles/parcel-tracking.css",
+  "styles/followed-topics.css"
  ],
  "app/www/index.html": {
   "template": "page.html"

@@ -117,9 +117,9 @@ NOT_SAID = ("ERRO: não abri. Só abro um link que a pessoa mandou ou que aparec
 
 
 def is_built_link(tool, call, history, results):
-    """A mudança que abre um link só vale com um que está escrito na conversa."""
+    """A mudança que abre um link só vale com um que está escrito na conversa. A que só pesquisa (internet «pesquisa») não tem link."""
     args = call.get("argumentos")
-    return bool(tool.get("internet") and tool.get("grava")) and not said_link(args.get("link") if isinstance(args, dict) else "", history, results)
+    return bool(tool.get("internet") is True and tool.get("grava")) and not said_link(args.get("link") if isinstance(args, dict) else "", history, results)
 
 
 def said_link(link, history, results):

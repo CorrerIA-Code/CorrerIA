@@ -145,11 +145,19 @@ def watch_page(pg):
     pg.wait_for_selector('#janela [data-a="pw-add"]')
 
 
+def follow_topic(pg):
+    """Acompanhar um assunto, com um site de preferência."""
+    pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.topics = { itens: [], quem: 'o Claude', telegram: ['person.ana'] }; render(); }")
+    pg.evaluate("() => { const b = document.createElement('button'); b.dataset.a = 'tp-new'; document.body.appendChild(b); b.click(); b.remove(); }")
+    pg.wait_for_selector('#janela [data-a="tp-save"]')
+    pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.topic.sites = [{ nome: 'moddb', endereco: 'moddb.com' }]; render(); }")
+
+
 JANELAS = [("Nova ronda", nova_ronda), ("Editar ronda", editar("GARAGEM")), ("Apagar a ronda", pedir_fim("GARAGEM")), ("Ronda pronta mudada", editar("casa")),
            ("Voltar ao original", pedir_fim("casa")), ("Ronda recusada", recusada), ("Novo quadro", novo_quadro), ("Editar quadro", quadro),
            ("Apagar o quadro", apagar_quadro), ("Ordem dos Gráficos", ordem("agora")), ("Ordem do Relatório", ordem("relatorio")),
            ("Backup fora de casa", backup_fora), ("Encomenda que chegou", encomenda), ("Chegada", chegada),
-           ("MCP de fora", mcp_fora), ("Alarme da Alexa", alarme_da_alexa), ("Continuar o pedido", continuar_pedido), ("Acompanhar encomenda", acompanhar), ("Vigiar página", watch_page)]
+           ("MCP de fora", mcp_fora), ("Alarme da Alexa", alarme_da_alexa), ("Continuar o pedido", continuar_pedido), ("Acompanhar encomenda", acompanhar), ("Vigiar página", watch_page), ("Acompanhar assunto", follow_topic)]
 
 
 class PeDasJanelas(Base):

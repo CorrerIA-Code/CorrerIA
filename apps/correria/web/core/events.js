@@ -10,6 +10,7 @@ import { agendarPrevia, buscarSensores, pintarPrevia, setBoardLimit } from "../s
 import { perguntaNova } from "../screens/chat.js";
 import { buscaMudou } from "../screens/conversations.js";
 import { YT, botaoFalar2, cheia, mainAction } from "../screens/full-screen.js";
+import { pickHour } from "../screens/followed-topics.js";
 import { quandoDiz } from "../screens/rounds.js";
 import { ytAmplo, ytEhLink, ytIr } from "../screens/youtube.js";
 import { CAM } from "../shared/camera.js";
@@ -112,6 +113,7 @@ document.addEventListener('keydown', ev => {
   // com teclado, Enter envia (Shift+Enter quebra a linha); no celular, o botão Enviar
   if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.target.id === 'ch-txt' && comTeclado()) { ev.preventDefault(); enviarConversa(); }
   if (ev.key === 'Enter' && !ev.isComposing && ev.target.id === 'ch-ed-txt') { ev.preventDefault(); perguntaNova(); }
+  if (ev.key === 'Enter' && !ev.isComposing && ev.target.id === 'tp-site') { ev.preventDefault(); $('[data-a="tp-site-add"]').click(); }  // põe o site, e não salva a janela
   if (ev.key === 'Enter' && !ev.isComposing && ev.target.dataset && ev.target.dataset.edI != null) { ev.preventDefault(); ev.target.blur(); }
   // num campo de uma linha de um cartão, o Enter faz o botão verde de baixo dele (Salvar, Concluir)
   if (ev.key === 'Enter' && !ev.isComposing && !ev.defaultPrevented && ev.target.matches && ev.target.matches('.card input.inp:not([readonly]):not([type="search"])') && !document.getElementById('janela')) {
@@ -162,6 +164,10 @@ document.addEventListener('change', async ev => {
   if (el.type === 'file') { await arquivoEscolhido(el); return; }
   if (el.matches('[data-resumo-hora]')) {
     acao('config', { resumo_hora: el.value }, `Resumo às ${el.value}`);
+    return;
+  }
+  if (el.matches('[data-tp-hour]')) {
+    pickHour(el.value);
     return;
   }
   if (el.matches('[data-desp-hora]')) {

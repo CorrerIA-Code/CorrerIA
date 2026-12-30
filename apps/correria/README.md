@@ -33,7 +33,7 @@
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/package.svg" width="22" align="left" alt=""> <b>Encomendas, Google e Outlook</b><br>Onde está cada compra, pelo código ou pelos e-mails das lojas, as listas em planilhas e as agendas.</td>
-<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/bell.svg" width="22" align="left" alt=""> <b>Avisos no celular</b><br>Saiu e esqueceu ligado, chegou em casa, o resumo do dia e a página da internet que mudou.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/bell.svg" width="22" align="left" alt=""> <b>Avisos no celular</b><br>Saiu e esqueceu ligado, chegou em casa, o resumo do dia, a página da internet que mudou e o que saiu de novo num assunto.</td>
 </tr>
 </table>
 

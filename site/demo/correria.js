@@ -107,6 +107,26 @@
   Object.assign(E.telegram, { token: "••••mplo", bot: { name: "Casa de Exemplo", username: "casa_exemplo_bot", url: "https://t.me/BotFather" } });
   E.telegram.people.forEach((p) => (p.account = p.name === "Ana" ? "Ana Exemplo" : ""));
   D.grava["api/telegram/link"] = ({ person }) => ({ person, code: "KXMP-47RT", url: "https://t.me/casa_exemplo_bot?start=KXMP47RT", seconds: 600 });
+  // os assuntos acompanhados: nada é pesquisado; o que a pessoa muda vale até recarregar
+  const topics = D.guardado("api/assuntos"), gone = {}, topic = (id) => topics.itens.find((t) => t.id === id);
+  const onTopics = (change) => (c) => (change(c, topic(c.id)), topics);
+  Object.assign(D.grava, {
+    "api/assuntos/mudar": ({ ligado }) => ((E.assuntos.ligado = ligado), E),
+    "api/assuntos/site": ({ nome }) => ({ nome, endereco: /^[\w-]+(\.[\w-]+)+$/.test(nome) ? nome : { moddb: "moddb.com", nexus: "nexusmods.com", steam: "steampowered.com" }[nome.toLowerCase()] || "" }),
+    "api/assuntos/pausar": onTopics((c, t) => (t.grupo = "pausado")),
+    "api/assuntos/voltar": onTopics((c, t) => (t.grupo = t.trouxe ? "novas" : "nada")),
+    "api/assuntos/gosto": onTopics((c) => topics.itens.forEach((t) => t.novidades.filter((n) => n.id === c.id).forEach((n) => (n.gosto = c.gosto)))),
+    "api/assuntos/apagar": onTopics((c, t) => ((gone[c.id] = t), (topics.itens = topics.itens.filter((x) => x !== t)))),
+    "api/assuntos/trazer-de-volta": onTopics((c) => topics.itens.push(gone[c.id])),
+    "api/assuntos/salvar": onTopics((c, t) => {
+      const sites = c.sites.map((s) => ({ ...s, calado: false })), often = { 7: "toda semana", 30: "todo mês" }[c.cada] || `a cada ${c.cada} dias`;
+      const day = c.dia == null ? "" : ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"][c.dia] + " ", now = new Date(), next = new Date(now.getTime() + c.cada * 864e5);
+      const iso = (d) => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+      const saved = { ...c, sites, quando: `${often}, ${day}às ${c.hora}`, proxima: `${iso(next).slice(0, 10)}T${c.hora}` };
+      if (t) Object.assign(t, saved);
+      else topics.itens.push({ ...saved, id: "a" + Date.now(), pausado: false, grupo: "nada", frase: "Na demonstração, nada é pesquisado.", buscando: false, buscado: iso(now), resto: "", trouxe: 0, so_sites: false, novidades: [] });
+    }),
+  });
   D.grava["api/fotos/pasta"] = () => ({ n: 38, fora: { formato: 2, tamanho: 0, estragadas: 0 } });
   D.grava["api/config"] = (c) => {
     const nomes = Object.keys(c);

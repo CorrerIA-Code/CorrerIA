@@ -13,7 +13,7 @@ from ai import answer
 from data import tables
 from helpers import messengers
 from integrations import home_assistant, telegram, telegram_account
-from services import config, incoming, messages, round_steps
+from services import config, incoming, messages, round_steps, topic_follow
 
 NOT_LINKED = "Este bot só conversa com quem a casa ligou: peça o código a quem administra o CorrerIA."
 WRONG_CODE = "Esse código não vale mais. Peça outro a quem administra o CorrerIA."
@@ -131,6 +131,10 @@ class Inbox:
                 self._stranger(message, sender, address, seen, bot)
             return
         if messages.ja_vista(seen):  # o app reiniciou antes de dizer ao Telegram que recebeu, e ela veio de novo
+            return
+        taste, _, item = str(tap.get("data") or "").partition(":")
+        if tap and taste in topic_follow.BUTTONS:  # o Gostei de uma novidade: não é conversa, e a IA não entra
+            self._queue(address, lambda: bot.answer_tap(str(tap.get("id")), address, _dict(tap.get("message")).get("message_id"), topic_follow.tapped(taste, item)))
             return
         m = from_tap(tap, address) if tap else from_message(message, address)
         if not m:

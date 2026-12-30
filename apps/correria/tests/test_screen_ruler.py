@@ -9,7 +9,7 @@ from tests import test_screen as T
 from tests.base import pasta_temp, remover
 from tests.fake_telegram import TOKEN
 from integrations import telegram_account
-from services import telegram_inbox
+from services import telegram_inbox, topic_rules
 from services import watch_rules as W
 
 S = T.S
@@ -22,7 +22,7 @@ def vai(tela, aba=""):
 
 # o botão chega com os dados do Relatório; quando a régua derruba o servidor, ele não vem, e fica a tela do erro
 ORDEM = """async () => { for (let n = 0; n < 60; n++) { const b = document.querySelector('#app .ordem-fim'); if (b) { b.click(); return; } await new Promise((r) => setTimeout(r, 50)); } }"""
-TELAS = [("Conversa", vai("conversa")), ("Agora", vai("agora")), ("Conversas", vai("conversas")), ("Rondas", vai("rondas")), ("Escolher a ronda", vai("ronda-escolha")), ("Quadros", vai("quadros")), ("Páginas vigiadas", lambda pg: (pg.evaluate(vai("paginas")), pg.evaluate("() => fetch('api/paginas').then(r => r.json()).then(r => { const C = window.CORRERIA_TESTE; C.S.pages = r; C.render(); }).catch(() => 0)"))), ("Relatório", vai("relatorio")), ("Mais", vai("mais")), ("Rádio", vai("radio")),
+TELAS = [("Conversa", vai("conversa")), ("Agora", vai("agora")), ("Conversas", vai("conversas")), ("Rondas", vai("rondas")), ("Escolher a ronda", vai("ronda-escolha")), ("Quadros", vai("quadros")), ("Páginas vigiadas", lambda pg: (pg.evaluate(vai("paginas")), pg.evaluate("() => fetch('api/paginas').then(r => r.json()).then(r => { const C = window.CORRERIA_TESTE; C.S.pages = r; C.render(); }).catch(() => 0)"))), ("Assuntos acompanhados", lambda pg: (pg.evaluate(vai("assuntos")), pg.evaluate("() => fetch('api/assuntos').then(r => r.json()).then(r => { const C = window.CORRERIA_TESTE; C.S.topics = r; C.render(); }).catch(() => 0)"))), ("Relatório", vai("relatorio")), ("Mais", vai("mais")), ("Rádio", vai("radio")),
          ("Integrações", vai("opcoes", "apps")), ("WhatsApp", vai("opcoes", "whatsapp")), ("MCP", vai("opcoes", "mcp")), ("Dados", vai("opcoes", "dados")), ("Aparência", vai("opcoes", "aparencia")), ("Opções", vai("opcoes", "opcoes")), ("Sobre", vai("sobre")),
          ("Adicionar", lambda pg: (pg.evaluate(vai("agora")), pg.wait_for_timeout(300), pg.evaluate("() => document.querySelector('#app [data-a=\"adicionar\"]').click()"))),
          ("Ordem do Relatório", lambda pg: (pg.evaluate(vai("relatorio")), pg.evaluate(ORDEM)))]
@@ -43,6 +43,16 @@ class ReguaDaFamilia(Base):
         S.gravar_arquivo(S.PAGES_FILE, {"ligado": True, "recebe": [], "paginas": pages})
         self.addCleanup(S._tirar_dado, S.PAGES_FILE)
 
+    def topics(self):
+        """Um assunto de cada jeito: com novidade, o que a IA conectada pediu, o que não deu certo e o pausado."""
+        subject = "concursos públicos abertos na região metropolitana de Exemplo"
+        base = {**topic_rules.new_topic("", "2026-12-01"), "buscado": time.time(), "proxima": time.time() + 86400, "contou_desde": "2026-12-01", "sites": [{"nome": "prefeitura", "endereco": "prefeitura-de-exemplo.exemplo.com.br", "calado": 3}]}
+        S.gravar_arquivo(S.TOPICS_FILE, {"ligado": True, "assuntos": [{**base, "id": f"a{i}", "assunto": f"{subject} {i}", **more} for i, more in enumerate(
+            ({"trouxe": 1}, {"espera": "Claude"}, {"falta": "A IA está fora do ar.", "na_mao": True}, {"pausado": True}))],
+            "novidades": [{"id": "0000000a", "assunto": "a0", "nome": "Concurso da Prefeitura de Exemplo com oitenta e cinco vagas", "porque": "Abre vaga para quem terminou o ensino médio, com prova na cidade.",
+                           "link": "https://prefeitura-de-exemplo.exemplo.com.br/concursos", "quando": "2026-12-20", "em": "2026-12-29T10:00:00", "gosto": "gostei"}]})
+        self.addCleanup(S._tirar_dado, S.TOPICS_FILE)
+
     def radio(self):
         """Duas favoritas de nome comprido, uma tocando na caixa de exemplo."""
         stations = [{"id": f"00000000-0000-4000-8000-00000000000{n}", "name": name, "url": "https://som.exemplo.com/ao-vivo", "country": "BR", "state": "São Paulo", "tags": ["jazz", "bossa nova"], "codec": "MP3", "bitrate": 128, "hls": False}
@@ -61,6 +71,7 @@ class ReguaDaFamilia(Base):
         self.watched([W.new_page(f"p{i}", shop, "Prateleira de madeira clara para o quarto do menino da casa", "o preço", 24, em[:10]) | more for i, more in enumerate(
             ({"espera": "Claude"}, {"falta": "O site não deixa programas lerem essa página.", "motivo": "robots", "parou": True}, {"visto": {"marcas": ["a"], "linhas": ["R$ 1.299,90"]}, "lida": time.time()},
              {"mudancas": [{"em": em[:16], "frase": "O preço baixou de R$ 1.299,90 para R$ 1.199,90.", "antes": "R$ 1.299,90", "agora": "R$ 1.199,90"}], "lida": time.time()}))])
+        self.topics()
         # A Tela cheia, o Spotify e o Leitor de página ligados: as chaves dela em Opções e os cartões deles, com os passos, em Integrações
         S.salvar_config({"mcp": True, "cheia": True, "spotify_on": True, "reader_on": True, "radio_on": True})
         self.addCleanup(S.salvar_config, {"cheia": False, "spotify_on": False, "reader_on": False, "telegram_on": False, "radio_on": False})

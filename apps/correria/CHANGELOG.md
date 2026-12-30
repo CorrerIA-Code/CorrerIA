@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.235.0
+
+- **Assuntos acompanhados**: escolha um assunto, como os mods de um jogo ou um autor, e a IA pesquisa na internet de tempos em tempos e conta só o que saiu de novo. Cada novidade vem com o nome, uma frase e o link, no celular, no Telegram ou nos dois. Ligue em **Mais › Configurações › Integrações › Acompanhar assuntos**, e a lista fica em **Mais › Assuntos acompanhados**.
+- **O que interessa** e **Sites de preferência**: diga o que você quer, até quantas novidades, e em que sites a busca olha primeiro. **Gostei** e **Não me interessa** ajustam a busca seguinte.
+- **Pela Conversa**: «a cada 15 dias, me conta os mods novos de Half-Life 2», «o que saiu de novo nos assuntos?», «para de acompanhar os mods».
+
 ## 1.234.0
 
 - **MCP**: o conector fala a versão mais nova do MCP, a de julho de 2026. As IAs que você já conectou continuam funcionando, sem conectar de novo.

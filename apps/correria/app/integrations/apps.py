@@ -66,7 +66,9 @@ PALAVRAS = {
 }
 # O jeito de perguntar que diz o app sem uma palavra dele («onde está a furadeira?», «tenho leite em casa?»)
 FRASES = {
-    "correria": re.compile(r"\bvigi(?:a|e|ar|ando|ada|adas)\b|\b(?:avis\w{1,4}|fica\w{0,3} de olho)\b[^\n]{0,120}\b(?:mudar|mudarem|baixar|voltar|abrir|abrirem|aparecer|sair)\b[^\n]{0,200}(?:https?://|\bpagina|\bsite|\blink)"),
+    "correria": re.compile(r"\bvigi(?:a|e|ar|ando|ada|adas)\b|\b(?:avis\w{1,4}|fica\w{0,3} de olho)\b[^\n]{0,120}\b(?:mudar|mudarem|baixar|voltar|abrir|abrirem|aparecer|sair)\b[^\n]{0,200}(?:https?://|\bpagina|\bsite|\blink)"
+                           r"|\bassuntos?\b|\bacompanh\w{1,5}\b|\bnovidades?\b|\b(?:a cada|tod[oa]s?|de \w{1,12} em) [^\n]{1,30}\b(?:me (?:conta|conte|manda|mande|avisa|avise|diz|diga|fala)|pesquis\w{1,4})\b"
+                           r"|\bme (?:conta|conte|manda|mande|avisa|avise|diz|diga|fala)\b[^\n]{0,120}\b(?:lancament\w{1,3}|lanc\w{1,4}|sair|saiu|sairem|nov[oa]s?)\b|\bprefer\w{2,7}\b[^\n]{0,60}\bsites?\b|\bda preferencia\b"),
     "inventario": re.compile(r"\bonde (?:esta|estao|fica|ficam|guardei|guardamos|deixei|coloquei|botei)\b|"
                              r"\b(?:tenho|temos) (?:um|uma|algum|alguma|alguns|algumas)\b|\bem casa\b"),
     "economia": re.compile(r"\blistas? de compras?\b|\bnota fiscal\b|\bcupom fiscal\b|\bnotinha\b|\bmais barat"),

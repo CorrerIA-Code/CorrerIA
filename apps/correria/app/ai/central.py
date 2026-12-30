@@ -53,7 +53,7 @@ NOME_IA = {"claude": "Claude", "gemini": "Gemini", "chatgpt": "ChatGPT", "openro
 # As que pesquisam na internet (o OpenRouter, não). Sem a ia no pedido (o contrato de antes), a busca vai pela primeira destas que tem a chave
 ORDEM_BUSCA = ("gemini", "claude", "chatgpt")
 DIAS_CUSTO = 120
-HERE = "correria"  # a Conversa, as IAs conectadas e o Testar também contam no limite do Leitor de página
+HERE = "correria"  # a Conversa, as IAs conectadas e o Testar contam no limite do Leitor de página; os assuntos acompanhados, no de pesquisas
 PAGE_STATUS = {"link": 400, "desligado": 403, "sem_leitor": 503, "ocupado": 503}  # o resto é do site: 502
 
 
@@ -207,6 +207,10 @@ class Central:
                 _gravar_json(self.arq, e)
             except OSError as erro:
                 self.log("Central: não consegui guardar as contas:", erro)
+
+    def count_here(self, service, cfg):
+        """Mais um pedido do próprio CorrerIA no limite do dia. Recusa no fim do limite."""
+        self._reservar(HERE, service, 1, limites(cfg.get("central_limites")))
 
     def usado(self):
         """Quem usou a central e quando: [{app, nome, servico, quando, hoje}], o mais recente primeiro."""

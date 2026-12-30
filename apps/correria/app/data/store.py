@@ -42,6 +42,7 @@ DOCS = {
     "radio": {"arquivo": "radio.json", "listas": {"favoritas": "radios_favoritas"}},
     "rastreio": {"arquivo": "rastreio.json", "listas": {"encomendas": "encomendas_pelo_codigo"}},
     "paginas": {"arquivo": "paginas.json", "listas": {"paginas": "paginas_vigiadas"}},
+    "assuntos": {"arquivo": "assuntos.json", "listas": {"assuntos": "assuntos_acompanhados", "novidades": "assuntos_novidades"}},
 }
 DO_BANCO = {d["arquivo"]: n for n, d in DOCS.items()}
 _DA_LISTA = "FROM conversas_da_tela t, json_each(t.dados, '$.lista') x"
@@ -62,6 +63,11 @@ VISOES = {
     "v_paginas": database.colunas("paginas_vigiadas", [("pagina", "$.nome"), ("link", "$.link"), ("olha", "$.olhar"), ("desde", "$.desde"), ("mudou_em", "$.mudancas[#-1].em"),
                                                     ("mudanca", "$.mudancas[#-1].frase"), ("antes", "$.mudancas[#-1].antes"), ("agora", "$.mudancas[#-1].agora")],
                                   "WHERE json_extract(dados, '$.apagada') IS 0"),
+    "v_assuntos": database.colunas("assuntos_acompanhados", [("assunto", "$.assunto"), ("interessa", "$.interessa"), ("a_cada_dias", "$.cada"), ("hora", "$.hora"), ("desde", "$.desde"),
+                                                             ("pausado", "$.pausado")], "WHERE json_extract(dados, '$.apagada') IS 0"),
+    "v_novidades": "SELECT a.assunto, json_extract(n.dados, '$.nome') AS novidade, json_extract(n.dados, '$.porque') AS porque, json_extract(n.dados, '$.link') AS link, "
+                   "json_extract(n.dados, '$.em') AS contada_em, json_extract(n.dados, '$.gosto') AS gosto FROM assuntos_novidades n "
+                   "JOIN (SELECT id, json_extract(dados, '$.assunto') AS assunto FROM assuntos_acompanhados) a ON a.id = json_extract(n.dados, '$.assunto') ORDER BY contada_em",
     "v_radios": database.colunas("radios_favoritas", [("radio", "$.name"), ("pais", "$.country"), ("lugar", "$.state"), ("endereco", "$.url")]),
     "v_custo_ia": "SELECT d.id AS dia, t.key AS tipo, json_extract(t.value, '$.ia') AS ia, json_extract(t.value, '$.chamadas') AS pedidos, json_extract(t.value, '$.entrada') AS tokens_de_ida, "
                   "json_extract(t.value, '$.saida') AS tokens_de_volta, json_extract(t.value, '$.usd') AS custo_dolar FROM custo_ia_dias d, json_each(d.dados) t ORDER BY dia, tipo",
@@ -187,11 +193,11 @@ VOLTOU_ARQ = os.path.join(settings.DATA_DIR, "voltou.json")
 NAO_ABRIRAM = set()
 NAO_ABRIU_TXT = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
 _RUINS = {}  # o arquivo ruim que já foi copiado e procurado nas versões: {nome: (data, tamanho)}
-SO_CONTAS = ("uso_ia.json", "custo_ia.json", "youtube.json", "ronda_pulos.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json", "paginas.json")  # sem versão boa, recomeçam (a cópia fica ao lado)
+SO_CONTAS = ("uso_ia.json", "custo_ia.json", "youtube.json", "ronda_pulos.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json", "paginas.json", "assuntos.json")  # sem versão boa, recomeçam (a cópia fica ao lado)
 DE_QUE = {"config.json": "das configurações", "conversas.json": "das conversas", "rondas.json": "das rondas", "rondas_minhas.json": "das rondas", "ronda_pulos.json": "das rondas",
           "mcp.json": "das IAs conectadas", "uso_ia.json": "do Uso da IA", "custo_ia.json": "do Uso da IA",
           "planilhas.json": "das planilhas do Google", "emails_gov.json": "dos e-mails do governo", "agendas.json": "das agendas do Google e do Outlook",
-          "rastreio.json": "das encomendas acompanhadas pelo código", "paginas.json": "das páginas vigiadas"}
+          "rastreio.json": "das encomendas acompanhadas pelo código", "paginas.json": "das páginas vigiadas", "assuntos.json": "dos assuntos acompanhados"}
 
 
 def nao_abriu(caminho):

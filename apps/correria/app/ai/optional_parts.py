@@ -12,22 +12,22 @@ def _without_tools(body):
     return {**{k: v for k, v in body.items() if k != "tools"}, **({"tools": [{k: v for k, v in f.items() if k != "defer_loading"} for f in flat]} if flat else {})}
 
 
-def _simpler(who, body, beta):
-    """[(a marca do que saiu, o corpo, o beta)], do pedido inteiro ao mais simples."""
+def _simpler(who, body, beta, keep_search=False):
+    """[(a marca do que saiu, o corpo, o beta)], do pedido inteiro ao mais simples. keep_search: a busca nunca sai."""
     plain = {k: v for k, v in body.items() if k not in ("fallbacks", "reasoning")}
     if who == "claude":
         plain["output_config"] = {k: v for k, v in (body.get("output_config") or {}).items() if k != "effort"}
         if not plain["output_config"]:
             del plain["output_config"]
     out = [("", body, beta), ("esforço", plain, None)]
-    if any(SERVER_TOOLS.match(str(t.get("type") or "")) for t in body.get("tools") or []):
+    if not keep_search and any(SERVER_TOOLS.match(str(t.get("type") or "")) for t in body.get("tools") or []):
         out.append(("ferramentas do servidor", _without_tools(plain), None))
     return out
 
 
-def send_without_test_parts(who, body, send, beta, refused, known):
+def send_without_test_parts(who, body, send, beta, refused, known, keep_search=False):
     """Manda o pedido; a parte que a empresa tirou do ar não para a Conversa: vai de novo sem ela. refused(erro): a empresa não aceitou o pedido? known: {(modelo, o que saiu)}."""
-    model, steps = body["model"], _simpler(who, body, beta)
+    model, steps = body["model"], _simpler(who, body, beta, keep_search)
     first = next((i for i, (mark, _, _) in enumerate(steps) if mark and (model, mark) in known), 0)
     for i, (mark, now, header) in enumerate(steps[first:], first):
         try:

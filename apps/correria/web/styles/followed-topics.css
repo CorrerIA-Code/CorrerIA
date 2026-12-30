@@ -1,0 +1,14 @@
+/* Os assuntos acompanhados: cada novidade com o link, a frase e os dois botões, e os sites de preferência na janela. */
+.tp-news > a { flex-basis: 100%; display: inline-flex; align-items: center; gap: 6px; color: var(--accent-text); font-size: 15px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.tp-news > small { flex-basis: 100%; }
+.tp-taste { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.tp-taste .btn.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.tp-taste .btn.on > .ic-s { color: inherit; }
+.trk-hist .trk-hist:not([open]) > summary > .ic-s:first-child { transform: none; }  /* fechada dentro de uma aberta */
+.tp-do { margin-top: 12px; }
+.tp-approve { flex-basis: 100%; }
+.tp-site { align-items: center; margin-top: 8px; }
+ul.zips li.tp-news { gap: 2px 10px; }
+#tp-where { margin-top: 18px; }
+.tp-days { margin-top: 8px; }
+#tp-notice .status { margin: 0; }

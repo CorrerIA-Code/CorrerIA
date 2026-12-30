@@ -557,7 +557,7 @@ class Agente:
         que foi para a IA: letras, ferramentas, todas, apps, motivo e usou."""
         agora = agora or datetime.now()
         por_mensagem = canal in messengers.NAMES  # no WhatsApp e no Telegram a IA fica nos módulos: não abre página nem pesquisa
-        todas = [f for f in self.ferr.todas() if not (por_mensagem and f.get("internet"))]
+        todas = [f for f in self.ferr.todas() if not (por_mensagem and f.get("internet") is True)]
         nativo = motor is not None
         simulada = self.simulada and not nativo
         pesq = getattr(motor, "pesquisar", None) if nativo else None  # O Gemini direto pesquisa pelo buscar do Google

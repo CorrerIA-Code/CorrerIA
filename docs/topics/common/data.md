@@ -9,7 +9,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/exportar.webp" width="260" alt="O cartão Exportar"></p>
 
 ###### Só: CorrerIA
-Baixa um `.zip` com o que o CorrerIA guarda: as configurações, as suas chaves (as do WhatsApp, do Gemini, do Claude e do YouTube), as IAs conectadas, as conversas, as rondas (as feitas, as que você pulou e as que você criou), as páginas vigiadas, as rádios favoritas e o Uso da IA. **Quem tem esse arquivo usa as suas contas: guarde como uma senha.**
+Baixa um `.zip` com o que o CorrerIA guarda: as configurações, as suas chaves (as do WhatsApp, do Gemini, do Claude e do YouTube), as IAs conectadas, as conversas, as rondas (as feitas, as que você pulou e as que você criou), as páginas vigiadas, os assuntos acompanhados, as rádios favoritas e o Uso da IA. **Quem tem esse arquivo usa as suas contas: guarde como uma senha.**
 
 Não vão a Memória da IA, que é de todos os módulos, nem a ronda que está no meio, nem o login do Gemini Notebook, da Conta do Google e da Conta do Outlook: entre de novo. Também não vão o token do Telegram e quem conversa por ele, nem a chave e o CPF do Rastreio de encomendas; a lista das encomendas vai.
 ###### Só: ResolvIA
@@ -269,7 +269,7 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
 ###### Só: CorrerIA
-- **Saem** as conversas, as rondas (as feitas, as que você pulou e as que você criou), as páginas vigiadas, as rádios favoritas e o Uso da IA. A Conta do Google sai, com as listas escolhidas; as planilhas continuam no seu Drive. Os E-mails do governo desligam. O Rastreio de encomendas desliga e perde a lista, a chave e o CPF. No site, as agendas e as listas do Google e do Outlook saem daqui e continuam lá.
+- **Saem** as conversas, as rondas (as feitas, as que você pulou e as que você criou), as páginas vigiadas, os assuntos acompanhados, as rádios favoritas e o Uso da IA. A Conta do Google sai, com as listas escolhidas; as planilhas continuam no seu Drive. Os E-mails do governo desligam. O Rastreio de encomendas desliga e perde a lista, a chave e o CPF. No site, as agendas e as listas do Google e do Outlook saem daqui e continuam lá.
 - **Ficam** as configurações (o WhatsApp, os números, o Telegram, a aparência), as IAs conectadas e a Memória da IA.
 ###### Só: ResolvIA
 - **Saem** os itens das listas ligadas aqui, no Home Assistant, e o que o {{nome}} guarda deles (repetições, pontos, cômodos, equipamentos e quem faz), os **Apagados** e o histórico dos **Gráficos**.

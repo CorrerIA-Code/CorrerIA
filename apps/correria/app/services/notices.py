@@ -87,13 +87,16 @@ def pessoas_com_celular(forcar=False):
     return v
 
 
-def mandar_aviso(alvos, titulo, mensagem, tag, grupo="correria-rondas", canal="Rondas", abrir="", tela=""):
+def mandar_aviso(alvos, titulo, mensagem, tag, grupo="correria-rondas", canal="Rondas", abrir="", tela="", botoes=()):
     """Manda para estes celulares; devolve quantos o Home Assistant aceitou. O toque abre o app (/app/<slug>) ou, com abrir, uma tela dele
-    (como /rondas); tela: uma tela do Home Assistant."""
+    (como /rondas); tela: uma tela do Home Assistant; botoes: os do BOTOES.novos."""
     n, url = 0, state.atalho()
     for alvo in alvos:
         try:
-            home_assistant.ha_post(f"/services/notify/{alvo}", avisos.corpo(titulo, mensagem, tag, tela or url and url + abrir, grupo=grupo, canal=canal))
+            corpo = avisos.corpo(titulo, mensagem, tag, tela or url and url + abrir, grupo=grupo, canal=canal)
+            if botoes:
+                corpo["data"]["actions"] = list(botoes)
+            home_assistant.ha_post(f"/services/notify/{alvo}", corpo)
             n += 1
             settings.log(f"Aviso ({canal}) para {alvo}")
         except Exception as e:  # noqa: BLE001

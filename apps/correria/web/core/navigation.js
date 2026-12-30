@@ -12,6 +12,7 @@ import { carregarEncomendas } from "../screens/gov-emails.js";
 import { carregarProg } from "../screens/program.js";
 import { carregarCelular } from "../screens/settings-house.js";
 import { carregarRondas } from "../screens/settings-messages.js";
+import { loadTopics } from "../screens/followed-topics.js";
 import { loadWatchedPages } from "../screens/watched-pages.js";
 import { ytAmplo } from "../screens/youtube.js";
 import { CAM } from "../shared/camera.js";
@@ -127,6 +128,7 @@ window.addEventListener('popstate', () => {
   if (S.tela === 'rondas' && !S.rondas) carregarRondas();
   if (S.tela === 'encomendas' && !S.enc) carregarEncomendas();
   if (S.tela === 'paginas' && !S.pages) loadWatchedPages();
+  if (S.tela === 'assuntos' && !S.topics) loadTopics();
   if (S.tela === 'alexa' && !S.alexa) carregarAlexa();
   if (S.tela === 'programar') carregarProg();
   if (S.tela === 'celular' && !S.cel && !FALTOU.celular) carregarCelular();

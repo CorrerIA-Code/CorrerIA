@@ -126,7 +126,7 @@ export const tocar = (a, v) => {
   if (v != null) b.dataset.v = v;
   document.body.appendChild(b); b.click(); b.remove();
 };
-const TELAS_ABRE = [['tela-agora', 'Gráficos'], ['tela-rondas', 'Rondas'], ['tela-encomendas', 'Encomendas'], ['pw-open', 'Páginas vigiadas'], ['tela-alexa', 'Alexa'], ['tela-radio', 'Rádio'], ['tela-programar', 'Programar'], ['tela-celular', 'Do celular'], ['tela-relatorio', 'Relatório'],
+const TELAS_ABRE = [['tela-agora', 'Gráficos'], ['tela-rondas', 'Rondas'], ['tela-encomendas', 'Encomendas'], ['pw-open', 'Páginas vigiadas'], ['tp-open', 'Assuntos acompanhados'], ['tela-alexa', 'Alexa'], ['tela-radio', 'Rádio'], ['tela-programar', 'Programar'], ['tela-celular', 'Do celular'], ['tela-relatorio', 'Relatório'],
   ['tela-ano', 'O ano da casa'], ['tela-quadros', 'Quadros'], ['opcoes', 'Configurações'], ['sobre', 'Sobre']];
 export const mapaTelas = () => ({
   telas: TELAS_ABRE, abas: ABAS.map(([k, n]) => [k, n]), config: 'opcoes',
