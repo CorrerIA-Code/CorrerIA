@@ -5,7 +5,7 @@ import "./_lit.mjs";
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { render, text, click, fire, labels, controls } from "./_lit.mjs";
-import { renderChat, chatFiles, pastedChat, chatQuestions, CHAT_MAX_FILES } from "../frontend/src/shared/chat.js";
+import { renderChat, chatFiles, pastedChat, chatQuestions, keepChat, readChat, CHAT_MAX_FILES } from "../frontend/src/shared/chat.js";
 
 const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");
 /** The aria-labels of the controls that answer to a click (labels() gives the visible text first). */
@@ -380,5 +380,38 @@ describe("chatFiles: what goes to the AI", () => {
     assert.equal(d.files.length, CHAT_MAX_FILES);
     const e = await chatFiles([file("mais.pdf", "application/pdf")], full);
     assert.equal(e.error, `Até ${CHAT_MAX_FILES} arquivos por mensagem.`, "a PDF counts too");
+  });
+});
+
+describe("the conversation kept in the tab", () => {
+  const tab = (room) => {
+    const kept = new Map();
+    return { room, getItem: (k) => kept.get(k) ?? null, removeItem: (k) => kept.delete(k), setItem(k, v) { if (v.length > this.room) throw new Error("QuotaExceededError"); kept.set(k, v); } };
+  };
+  const said = (n) => Array.from({ length: n }, (_, i) => ({ role: "user", text: `Recado ${i}` }));
+  const PHRASE = "As mensagens mais antigas saíram: acabou o espaço deste aparelho.";
+
+  it("the whole of it, with no phrase", () => {
+    const t = tab(1e6);
+    keepChat(t, "c", said(200));
+    assert.deepEqual(readChat(t, "c"), { messages: said(200), left: false });
+    assert.ok(!text(chat({ messages: said(2) }).draw()).includes(PHRASE));
+  });
+  it("out of room, the oldest leave and the chat says so until Nova conversa", () => {
+    const t = tab(900);
+    keepChat(t, "c", said(60));
+    const { messages, left } = readChat(t, "c");
+    assert.ok(messages.length > 5 && messages.length < 60 && left);
+    assert.deepEqual(messages.at(-1), { role: "user", text: "Recado 59" });
+    assert.ok(text(chat({ messages, left }).draw()).includes(PHRASE));
+    keepChat(t, "c", messages);
+    assert.equal(readChat(t, "c").left, true, "the next message does not hide it");
+    keepChat(t, "c", []);
+    assert.deepEqual(readChat(t, "c"), { messages: [], left: false });
+  });
+  it("in the private mode nothing is kept, and nothing breaks", () => {
+    const never = { getItem() { throw new Error("SecurityError"); }, setItem() { throw new Error("SecurityError"); }, removeItem() { throw new Error("SecurityError"); } };
+    keepChat(never, "c", said(5));
+    assert.deepEqual(readChat(never, "c"), { messages: [], left: false });
   });
 });

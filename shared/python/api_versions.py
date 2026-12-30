@@ -13,7 +13,7 @@ SHAPES = {**dict.fromkeys((
     "igdb", "movie_of_the_night", "open_meteo", "open_meteo_air", "open_meteo_geocoding", "weatherapi", "ibge_places", "ibge_maps", "brasilapi_postal_code", "brasilapi_holidays",
     "brasilapi_banks", "brasilapi_books", "itad_lookup", "itad_overview", "steam_vanity", "steam_players", "steam_owned_games", "steam_achievements", "steam_store_items", "steam_wishlist",
     "ubisoft_sessions", "ubisoft_games", "psn_sign_in", "psn_login", "psn_purchases", "psn_trophies", "psn_profile", "psn_games", "alexa_lists", "alexa_alarms"), STABLE),
-    **dict.fromkeys(("tomtom_search", "tomtom_routing", "tmdb", "openweather", "ckan"), NUMBER),
+    **dict.fromkeys(("tomtom_search", "tomtom_routing", "tomtom_orbis_geocode", "tomtom_orbis_routing", "tmdb", "openweather", "ckan"), NUMBER),
     "gemini": r"v\d{1,3}(?:beta\d{0,2})?"}  # o que os módulos usam só existe na de teste
 _now = {}
 

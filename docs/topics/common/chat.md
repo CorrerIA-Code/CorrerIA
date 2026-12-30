@@ -11,19 +11,19 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 
 **O que ela faz**: peça «adiciona pilhas e lâmpada na lista Casa» ou «conclui passar pano». Ela mostra cada ação num cartão e só faz quando você toca em **Fazer** (ou **Fazer todas**).
 
-A conversa fica no aparelho enquanto o {{nome}} está aberto, também se você fechar a janela. **Nova conversa** começa outra.
+A conversa fica no aparelho enquanto o {{nome}} está aberto, também se você fechar a janela. **Nova conversa** começa outra. Se o espaço do aparelho acabar, as mensagens mais antigas saem, e a tela diz.
 ###### Só: CronologIA
 **O que ela vê**: quem está usando o {{nome}} e de quem é cada compromisso (a pessoa do calendário, em **Mais › Família › Pessoas e pets**; sem pessoa, é de todos). O próximo mês da agenda, com o local e as observações. As rotinas e os remédios de hoje, tudo o que está cadastrado, as contas, a manutenção, o placar (com o prêmio, o extrato e os deméritos) e as tarefas do ResolvIA. Pergunte «o que tenho hoje?», «estou livre amanhã à tarde?» ou «quem está ganhando?».
 
 **O que ela faz**: peça «marca dentista sexta às 15h», «fiz arrumar a cama» ou «tomei a cálcio». Ela mostra cada ação num cartão e só faz quando você toca em **Fazer** (ou **Fazer todas**). O compromisso vai para o calendário do **Adicionar**.
 
-**Nova conversa** começa outra.
+**Nova conversa** começa outra. Se o espaço do aparelho acabar, as mensagens mais antigas saem, e a tela diz.
 ###### Só: MemorIA
 **O que ela vê**: quem está usando o {{nome}}, os blocos e de quem é cada um, as folhas e o que abre agora. Ela lê também os blocos arquivados, mas não escreve neles.
 
 **O que ela faz**: peça «crie uma folha no Diário com…» ou «acrescente … na folha 2 do Trabalho». Ela mostra um cartão com o que vai fazer e só faz quando você toca em **Fazer** (ou **Fazer todas**).
 
-A conversa fica guardada enquanto o {{nome}} está aberto. **Nova conversa** começa outra.
+A conversa fica guardada enquanto o {{nome}} está aberto. **Nova conversa** começa outra. Se o espaço do aparelho acabar, as mensagens mais antigas saem, e a tela diz.
 ###### Só: GerencIA
 **O que ela vê**: os mesmos números da tela. O caixa, os gastos até hoje contra os do mês passado, as contas a pagar, os fixos, os lançamentos recentes, os últimos 12 meses, o patrimônio e o valor de hoje de cada investimento. Vê também a Evolução sem aportes, os benefícios, as dicas de economia, as oportunidades de investimento e as assinaturas em promoção. Pergunte «quanto gastei com mercado este mês?», «o que vence esta semana?» ou «quanto rende a minha carteira?».
 
@@ -47,7 +47,7 @@ Ela responde, mas não muda o inventário. A conversa fica até fechar o {{nome}
 
 **Vale a pena?**, em cada oferta, abre a Conversa e pede uma avaliação do produto. A IA de pesquisar procura a nota, as avaliações de quem comprou, as reclamações e o preço de costume. A resposta começa pelo veredito: Vale a pena, Depende ou Não vale.
 
-A Conversa usa sempre uma tarefa de IA, nunca um assistente de conversa, que poderia mexer na casa. Ela fica guardada neste aparelho até você tocar em **Nova conversa**.
+A Conversa usa sempre uma tarefa de IA, nunca um assistente de conversa, que poderia mexer na casa. Ela fica guardada neste aparelho até você tocar em **Nova conversa**. Se o espaço do aparelho acabar, as mensagens mais antigas saem, e a tela diz.
 ###### Só: OdisseIA
 **O que ela vê**: a lista. Pergunte o que ver ou jogar, em que episódio vocês pararam, o que vai sair ou onde assistir. Ela pesquisa na internet o que a lista não tem: críticas, se vale a pena, quando sai a próxima temporada.
 

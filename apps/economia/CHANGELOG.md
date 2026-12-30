@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.198.0
+
+- **TomTom**: a **Hora de sair** e o caminho usam a versão nova dele. Você não precisa mudar nada: se a sua chave ainda não vale nela, ou se ela não responder, a versão de antes responde na mesma hora. A melhor ordem das paradas do **Roteiro** continua vindo da versão de antes.
+- **Conversa**: quando o espaço do aparelho acaba e as mensagens mais antigas saem, uma frase fica no lugar delas.
+- **Hora de sair**: o endereço achado só vale quando a rua e o bairro ou a cidade são os que você escreveu.
+
 ## 1.197.0
 
 - **Digitalizar com IA e Colar mensagem**: a IA lê todas as fotos e a mensagem inteira, em partes. Se ela parar no meio, o que leu fica na tela e o **Ler o resto** continua. Antes, uma lista com mais de 40 itens perdia o fim sem dizer, e cabiam 8 fotos. Os **cupons** e o **encarte por foto** também.

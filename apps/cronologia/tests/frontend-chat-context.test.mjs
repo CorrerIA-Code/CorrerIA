@@ -335,15 +335,15 @@ describe("chat: the button, the window and what is kept", () => {
   };
   const ready = (o = {}) => Object.assign(new Panel(o), { _aiOn: () => true, _ai: { ready: true }, _voice: { ready: true }, _isHaAndroid: () => false, renderRoot: { querySelector: () => null }, updateComplete: Promise.resolve() });
 
-  it("the conversation is kept in this tab (the last 30 messages) and comes back; private mode does not break", () => {
+  it("the conversation is kept in this tab (every message) and comes back; private mode does not break", () => {
     const kept = store();
     const p = new Panel();
     p._setChat({ messages: Array.from({ length: 34 }, (_, i) => ({ role: "user", text: `m${i}` })) });
     const saved = JSON.parse(kept["cronologia-conversa"]);
-    assert.deepEqual([saved.length, saved[0].text, saved[29].text], [30, "m4", "m33"]);
+    assert.deepEqual([saved.length, saved[0].text, saved[33].text], [34, "m0", "m33"]);
     p._setChat({ draft: "oi" });
-    assert.equal(JSON.parse(kept["cronologia-conversa"]).length, 30, "only the messages are kept, when they change");
-    assert.deepEqual(new Panel()._chatState().messages.map((m) => m.text).slice(0, 2), ["m4", "m5"], "another opening of the app in this tab: the same conversation");
+    assert.equal(JSON.parse(kept["cronologia-conversa"]).length, 34, "only the messages are kept, when they change");
+    assert.deepEqual(new Panel()._chatState().messages.map((m) => m.text).slice(0, 2), ["m0", "m1"], "another opening of the app in this tab: the same conversation");
     kept["cronologia-conversa"] = '{"não":"lista"}';
     assert.deepEqual(new Panel()._chatState().messages, [], "something else kept there: an empty conversation");
     globalThis.sessionStorage = { getItem() { throw new Error("private"); }, setItem() { throw new Error("private"); } };

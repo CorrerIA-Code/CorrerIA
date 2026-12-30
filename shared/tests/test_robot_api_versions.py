@@ -21,7 +21,7 @@ SHOWN = {  # como cada página escreve a versão de hoje, com {} no lugar dela
     "google_login": '"authorization_endpoint": "https://accounts.google.com/o/oauth2/{}/auth",', "microsoft_login": "<code>POST https://login.microsoftonline.com/<b>{{tenant}}</b>/oauth2/{}/devicecode</code>",
     "anthropic": "(`POST /{}/messages`)", "openai": 'curl "https://api.openai.com/{}/responses"', "openrouter": "fetch('https://openrouter.ai/api/{}/chat/completions'", "airlabs": "<p>Latest version of the API is <b>{}</b> . Please…",
     "football_data": "http://api.football-data.org/{}/matches", "pluggy_transactions": "- [GET /transactions](x): List by Page (deprecated)\n- [GET /{}/transactions](y): List",
-    "tomtom_search": "<code>https://api.tomtom.com/search/{}/geocode/Rua</code>", "tomtom_routing": "https://api.tomtom.com/routing/{}/calculateRoute/1,2", "brave_search": "https://api.search.brave.com/res/{}/web/search",
+    "tomtom_search": "<code>https://api.tomtom.com/search/{}/geocode/Rua</code>", "tomtom_routing": "https://api.tomtom.com/routing/{}/calculateRoute/1,2", "tomtom_orbis_geocode": 'curl "x" -H "TomTom-Api-Version:{}"', "tomtom_orbis_routing": "https://api.tomtom.com/maps/orbis/routing/routes/calculate?apiVersion={}", "brave_search": "https://api.search.brave.com/res/{}/web/search",
     "tmdb": "<h1>Getting Started</h1> Welcome to version {} of The Movie Database (TMDB) API.", "igdb": "The base URL is: <a>https://api.igdb.com/{}</a>", "movie_of_the_night": "servers:\n  - url: https://api.movieofthenight.com/{}\n",
     "open_meteo": "paths:\n  /{}/forecast:\n", "open_meteo_air": "paths:\n  /{}/air-quality:\n", "open_meteo_geocoding": 'action="https://geocoding-api.open-meteo.com/{}/search"', "weatherapi": "https://api.weatherapi.com/{}/current.json",
     "ckan": "http://demo.ckan.org/api/{}/action/package_list", "ubisoft_sessions": '"https://public-ubiservices.ubi.com/{}/profiles/sessions"', "ubisoft_games": '"https://public-ubiservices.ubi.com/{}/profiles/me/uplay/graphql"',
@@ -184,9 +184,12 @@ class RobotApiVersionsTest(unittest.TestCase):
 
     def test_a_newer_api_at_another_address(self):
         """A TomTom faz assim: a página diz que há outra, e o número da nossa não muda."""
-        self.pages[robot.PAGES["tomtom_search"][0][0]] += "<p>2026.09.01</p> A newer version of this API is available <a>here</a>. We recommend the latest one."
+        notice = "<p>2026.09.01</p> A newer version of this API is available <a>here</a>. We recommend the latest one."
+        self.pages[robot.PAGES["tomtom_search"][0][0]] += notice
+        self.assertEqual(self.run_it()[0], [], "a que já é só a reserva não avisa")
+        self.pages[robot.PAGES["tomtom_orbis_geocode"][0][0]] += notice
         issue, = self.run_it()[0]
-        self.assertEqual((issue["mark"], issue["title"]), ("api-versions other tomtom_search", "TomTom (o endereço): a página indica uma API mais nova, em outro endereço"))
+        self.assertEqual((issue["mark"], issue["title"]), ("api-versions other tomtom_orbis_geocode", "TomTom Orbis (o endereço): a página indica uma API mais nova, em outro endereço"))
         self.assertIn("```\nA newer version of this API is available here", issue["body"])
 
     def test_only_what_did_not_answer_is_tried_again_and_each_page_once(self):

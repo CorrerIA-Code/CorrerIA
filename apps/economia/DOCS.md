@@ -605,7 +605,7 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 
 **Vale a pena?**, em cada oferta, abre a Conversa e pede uma avaliação do produto. A IA de pesquisar procura a nota, as avaliações de quem comprou, as reclamações e o preço de costume. A resposta começa pelo veredito: Vale a pena, Depende ou Não vale.
 
-A Conversa usa sempre uma tarefa de IA, nunca um assistente de conversa, que poderia mexer na casa. Ela fica guardada neste aparelho até você tocar em **Nova conversa**.
+A Conversa usa sempre uma tarefa de IA, nunca um assistente de conversa, que poderia mexer na casa. Ela fica guardada neste aparelho até você tocar em **Nova conversa**. Se o espaço do aparelho acabar, as mensagens mais antigas saem, e a tela diz.
 
 ### Mandar fotos e arquivos na Conversa
 

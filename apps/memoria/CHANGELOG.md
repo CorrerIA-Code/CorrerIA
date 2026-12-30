@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.156.1
+
+- **Conversa**: ao recarregar a tela, voltam todas as mensagens, e não só as 30 últimas. Se o espaço do aparelho acabar, as mais antigas saem, e uma frase diz isso no lugar delas.
+
 ## 1.156.0
 
 - **Digitalizar com IA e Colar mensagem**: muitas fotos ou uma mensagem comprida são lidas em partes, até o fim. Se a IA parar no meio, o **Ler o resto** continua. Antes, a 7ª foto ficava de fora sem dizer, e a mensagem com mais de 20 mil letras não ia para a IA.

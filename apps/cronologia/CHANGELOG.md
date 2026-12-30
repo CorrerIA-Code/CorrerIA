@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.286.1
+
+- **Conversa**: ao recarregar a tela, voltam todas as mensagens, e não só as 30 últimas. Se o espaço do aparelho acabar, as mais antigas saem, e uma frase diz isso no lugar delas.
+
 ## 1.286.0
 
 - **Não avisar entre**: diga as horas em que a casa dorme, em **Configurações › Integrações › Tempo**. O aviso de tempestade que pode esperar sai depois; o que está perto passa sempre. Com o CorrerIA 1.242.0, vale o de lá.

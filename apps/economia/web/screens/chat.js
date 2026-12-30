@@ -61,15 +61,18 @@ export var SVG_DONE_BTN = html`<svg viewBox="0 0 24 24" aria-hidden="true">${des
 function actionOk(a){ return !!(a && CHAT_ACTION[a.tipo] && (a.tipo === 'abrir' ? TITLES[a.tela] : typeof a.produto === 'string' && a.produto.trim().length > 1)); }
 (function(){
   var c = readLocal(KEY_CHAT);
+  CHAT.sairam = !!(c && c.sairam);
   CHAT.msgs = arr(c && c.msgs).filter(function(m){ return m && (m.de === 'eu' || m.de === 'ia') && typeof m.texto === 'string'; })
     .map(function(m){ var an = m.de === 'eu' ? arr(m.anexos).filter(function(x){ return typeof x === 'string' && x; }) : [];
       return {de:m.de, texto:String(m.texto || ''), acoes:m.de === 'ia' ? arr(m.acoes).filter(actionOk).slice(0, 6) : undefined, caminhos:m.de === 'ia' && arr(m.caminhos).length ? arr(m.caminhos).slice(0, 2) : undefined, web:m.web === true || undefined, anexos:an.length ? an : undefined}; });
 })();
-// A Conversa inteira fica no aparelho. Se o espaço dele acabar, saem as mais antigas, e a tela diz
+// A Conversa inteira fica no aparelho. Se o espaço dele acabar, saem as mais antigas: um aviso na hora e, no lugar delas, uma frase que fica (CHAT.sairam)
 function storeChat(){
   var kept = CHAT.msgs.filter(function(m){ return m.de !== 'erro'; }), left = kept.length;
-  while (kept.length && !writeLocal(KEY_CHAT, {msgs:kept})) kept = kept.slice(Math.ceil(kept.length / 4));
-  if (kept.length < left && kept.length) toast('O espaço deste aparelho acabou: as mensagens mais antigas saíram da Conversa.');
+  while (kept.length && !writeLocal(KEY_CHAT, {msgs:kept, sairam:CHAT.sairam || kept.length < left})) kept = kept.slice(Math.ceil(kept.length / 4));
+  if (kept.length === left || !kept.length) return;
+  CHAT.sairam = true; CHAT.msgs = CHAT.msgs.filter(function(m){ return m.de === 'erro' || kept.indexOf(m) >= 0; });
+  toast('O espaço deste aparelho acabou: as mensagens mais antigas saíram da Conversa.');
 }
 function actionText(a, done){ return CHAT_ACTION[a.tipo][done ? 'feito' : 'faz'] + (a.tipo === 'abrir' ? TITLES[a.tela] : a.produto); }
 function fmtChat(t){ return excerpts(String(t || '').replace(/^#+\s*/gm, ''), /\*\*([^*\n]+)\*\*|\n/g, function(m){ return m[1] ? html`<b>${m[1]}</b>` : html`<br>`; }); }
@@ -94,6 +97,7 @@ function renderChat(){
   var h = doMerge(!CHAT.msgs.length && !CHAT.esperando ? html`<p class="chat-blank">Pergunte sobre a lista, as ofertas ou o que quiser. A IA sugere; você confirma.</p>` : '');
   var hidden = Math.max(0, CHAT.msgs.length - (CHAT.vistas || CHAT_SHOWN));
   if (hidden) h = doMerge(h, html`<button type="button" class="ghost" data-chat-antes>Mensagens anteriores</button>`);
+  else if (CHAT.sairam && CHAT.msgs.length) h = doMerge(h, html`<p class="chat-blank" id="chat-left">As mensagens mais antigas saíram: acabou o espaço deste aparelho.</p>`);
   CHAT.msgs.forEach(function(m, i){
     if (i < hidden) return;
     if (m.de === 'eu'){ h = doMerge(h, html`<div class="chat-msg-body from-me">${arr(m.anexos).map(function(n){ return html`<p class="chat-msg-file">${SVG_CLIP}${n}</p>`; })}${m.texto ? html`<p>${m.texto}</p>` : ''}</div>`); return; }
@@ -245,7 +249,7 @@ document.addEventListener('keydown', function(e){
   e.preventDefault();
   closeChatPanel();
 });
-$('chat-new').addEventListener('click', function(){ if (CHAT.esperando) return; CHAT.msgs = []; CHAT.rapidas = false; CHAT.menu = false; storeChat(); renderChat(); });
+$('chat-new').addEventListener('click', function(){ if (CHAT.esperando) return; CHAT.msgs = []; CHAT.sairam = false; CHAT.rapidas = false; CHAT.menu = false; storeChat(); renderChat(); });
 // "Vale a pena?" numa oferta: a conversa abre e a IA avalia o produto com a busca na web (avaliações, reclamações, preço de costume)
 export function ratesOffer(o){
   if (!iaOn()) return;

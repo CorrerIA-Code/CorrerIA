@@ -4,10 +4,11 @@ import { html, nothing } from "../../vendor/lit-all.min.js";
 import { icon } from "../helpers/icon.js";
 import { APP } from "../core/app.js";
 import { ServerCalls } from "../core/server-calls.js";
-import { CHAT_MAX_FILES, chatPaths, pastedChat, chatFiles, chatFresh, renderChat } from "./chat.js";
+import { CHAT_MAX_FILES, chatPaths, pastedChat, chatFiles, chatFresh, keepChat, readChat, renderChat } from "./chat.js";
 import { Recorder, VOICE_MAX_S, VOICE_RATE, micError } from "./voice.js";
 
 const SAVE_KEY = `${APP.chave}-conversa`;
+const tab = { getItem: (k) => sessionStorage.getItem(k), setItem: (k, v) => sessionStorage.setItem(k, v), removeItem: (k) => sessionStorage.removeItem(k) }; // read late: in the private mode of some browsers, the name alone throws
 
 export const ConversationBase = (Base) =>
   class extends ServerCalls(Base) {
@@ -66,6 +67,7 @@ export const ConversationBase = (Base) =>
         app: APP.chave, // as perguntas prontas, guardadas no aparelho
         onRedraw: () => this.requestUpdate(),
         messages: this._chatShows(c.messages),
+        left: c.left,
         draft: c.draft,
         busy: c.busy,
         error: c.error,
@@ -78,7 +80,7 @@ export const ConversationBase = (Base) =>
         onMicCancel: () => this._chatMicCancel(),
         onAction: (k, j) => this._chatDo(k, j),
         onAll: (k) => this._chatDoAll(k),
-        onClear: () => this._setChat({ messages: [], error: "" }),
+        onClear: () => this._setChat({ messages: [], left: false, error: "" }),
         onClose: () => this._closeSheet(),
         // the clip (Tirar foto, Escolher fotos, Escolher arquivo)
         files: c.files || [],
@@ -150,29 +152,17 @@ export const ConversationBase = (Base) =>
       this._chatRecTimer = setTimeout(() => this._chatState().rec === "on" && this._chatMic(), VOICE_MAX_S * 1000);
     }
 
-    /** {messages, draft, busy, error}: kept while the app is open (and in this tab, across reloads). */
+    /** {messages, left, draft, busy, error}: kept while the app is open (and in this tab, across reloads). */
     _chatState() {
       if (!this._chat) {
-        let messages = [];
-        try {
-          messages = JSON.parse(sessionStorage.getItem(SAVE_KEY) || "[]");
-        } catch {
-          /* private mode */
-        }
-        this._chat = { messages: Array.isArray(messages) ? messages : [], draft: "", busy: false, error: "", rec: null, files: [] };
+        this._chat = { ...readChat(tab, SAVE_KEY), draft: "", busy: false, error: "", rec: null, files: [] };
       }
       return this._chat;
     }
 
     _setChat(changes) {
       this._chat = { ...this._chatState(), ...changes };
-      if ("messages" in changes) {
-        try {
-          sessionStorage.setItem(SAVE_KEY, JSON.stringify(this._chat.messages.slice(-30)));
-        } catch {
-          /* private mode */
-        }
-      }
+      if ("messages" in changes) keepChat(tab, SAVE_KEY, this._chat.messages);
       this.requestUpdate();
     }
 

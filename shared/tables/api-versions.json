@@ -2,7 +2,7 @@
  "name": "api-versions",
  "updated": "2026-12-30",
  "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/api-versions.json",
- "about": "A versão da API de cada serviço de fora que os módulos usam. Só o número, como o serviço o escreve no endereço: o domínio, o caminho e as permissões ficam no código. Antes de trocar, leia o que mudou na versão nova e teste com o módulo ligado ao serviço: se a resposta mudou de forma, o código muda primeiro. Toda quarta, o robô lê na documentação ou na descrição pública de cada serviço qual é a versão de hoje. A do Gemini é a de teste (beta), que tem o que os módulos usam. steam_, psn_, ubisoft_ e alexa_lists não têm uma página da empresa que o robô possa ler: ele lê os projetos abertos que usam o mesmo caminho. A Meta não deixa um robô ler a página dela (https://developers.facebook.com/docs/graph-api/changelog/versions), e o caminho dos alarmes da Alexa (alexa_alarms) só está num projeto do GitLab, que também não deixa: uma pessoa confere os dois a cada trimestre.",
+ "about": "A versão da API de cada serviço de fora que os módulos usam. Só o número, como o serviço o escreve no endereço: o domínio, o caminho e as permissões ficam no código. Antes de trocar, leia o que mudou na versão nova e teste com o módulo ligado ao serviço: se a resposta mudou de forma, o código muda primeiro. Toda quarta, o robô lê na documentação ou na descrição pública de cada serviço qual é a versão de hoje. A do Gemini é a de teste (beta), que tem o que os módulos usam. tomtom_orbis_geocode e tomtom_orbis_routing são as que o EconomIA usa; tomtom_search e tomtom_routing são a reserva, e a segunda ainda dá a melhor ordem das paradas, que a nova não tem. steam_, psn_, ubisoft_ e alexa_lists não têm uma página da empresa que o robô possa ler: ele lê os projetos abertos que usam o mesmo caminho. A Meta não deixa um robô ler a página dela (https://developers.facebook.com/docs/graph-api/changelog/versions), e o caminho dos alarmes da Alexa (alexa_alarms) só está num projeto do GitLab, que também não deixa: uma pessoa confere os dois a cada trimestre.",
  "data": {
   "google_calendar": "v3",
   "google_tasks": "v1",
@@ -30,6 +30,8 @@
   "pluggy_transactions": "v2",
   "tomtom_search": "2",
   "tomtom_routing": "1",
+  "tomtom_orbis_geocode": "2",
+  "tomtom_orbis_routing": "3",
   "brave_search": "v1",
   "tmdb": "3",
   "igdb": "v4",

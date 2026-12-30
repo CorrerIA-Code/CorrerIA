@@ -970,7 +970,7 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 
 **O que ela faz**: peça «marca dentista sexta às 15h», «fiz arrumar a cama» ou «tomei a cálcio». Ela mostra cada ação num cartão e só faz quando você toca em **Fazer** (ou **Fazer todas**). O compromisso vai para o calendário do **Adicionar**.
 
-**Nova conversa** começa outra.
+**Nova conversa** começa outra. Se o espaço do aparelho acabar, as mensagens mais antigas saem, e a tela diz.
 
 ### Mandar fotos e arquivos na Conversa
 

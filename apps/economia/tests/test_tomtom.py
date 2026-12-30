@@ -16,12 +16,13 @@ KEY = "chaveTomTomInventada1234"
 
 
 class TomTomFalso(dict):
-    """O Geocoding e o Routing, em /tomtom/ do servidor das lojas falsas: o que chegou e o que responder."""
+    """As duas APIs do TomTom, em /tomtom/ do servidor das lojas falsas: o que chegou e o que responder. state vale para as duas; new_state, só para a nova (a Orbis)."""
 
     def __init__(self, stores):
         super().__init__(stores.route_list)
         stores.route_list = self
-        self.requests, self.state, self.certeza, self.results = [], None, 0.98, True
+        self.requests, self.state, self.new_state, self.certeza, self.results = [], None, None, 0.98, True
+        self.address = {"street": "Rua das Flores", "houseNumber": "100", "municipality": "Exemplópolis", "neighborhood": "Centro", "countrySubdivision": "Santa Catarina"}
 
     def __eq__(self, other):
         return self is other
@@ -33,10 +34,24 @@ class TomTomFalso(dict):
 
     def answers(self, p):
         q, full_path = {k: v[0] for k, v in p.query.items()}, urllib.parse.unquote(p.full_path.removeprefix("/tomtom"))
-        self.requests.append((full_path, q))
+        new = full_path.startswith("/maps/orbis/")
+        self.requests.append((full_path, {**q, **({"body": p.json()} if p.body else {}), "headers": {k.lower(): v for k, v in p.header_map.items()}} if new else q))
+        if new and self.new_state:
+            return self.new_state if isinstance(self.new_state, tuple) else (self.new_state, {"detailedError": {"code": "x", "message": "x"}})
+        if new and not self.state:
+            return self.new_place() if full_path.endswith("/geocode") else self.new_route(p.json())
         if self.state:
             return (self.state, {"formatVersion": "0.0.12", "detailedError": {"code": "x", "message": "x"}})
         return self.place() if "/geocode/" in full_path else self.route(full_path, q)
+
+    def new_place(self):
+        found = {"type": "address" if self.address.get("street") else "area", "id": "x", "title": "Rua das Flores 100, Centro, Exemplópolis", "position": {"type": "Point", "coordinates": [-46.7, -23.55]}, "address": self.address}
+        return {"results": [found] if self.results else []}
+
+    def new_route(self, body):
+        end = tuple(round(x, 3) for x in reversed(body["routePlanningLocations"]["destination"]["coordinates"]))
+        m, s = PLACE.get(end, (12340, 2041))
+        return {"routes": [{"summary": {"lengthInMeters": m, "travelDurationInSeconds": s, "trafficDelayDurationInSeconds": 541, "trafficLengthInMeters": 100}}]}
 
     def place(self):
         found = {"type": "Point Address", "id": "BR/PAD/p0/1", "score": 9.1, "matchConfidence": {"score": self.certeza},
@@ -53,7 +68,7 @@ class TomTomFalso(dict):
                                                                        "arrivalTime": "2026-11-02T10:34:01-03:00", "noTrafficTravelTimeInSeconds": 1500}}]}, **order)
 
     def route_list(self):
-        return [p for p in self.requests if "/calculateRoute/" in p[0]]
+        return [p for p in self.requests if "/calculateRoute/" in p[0] or p[0].endswith("/routes/calculate")]
 
 
 class Base(Scenario):
@@ -79,24 +94,28 @@ class TimeToLeave(Base):
     def test_o_lugar_e_o_tempo_com_o_transito(self):
         at = time.time() + 7200
         r = self.S.time_to_leave({"local": "Rua das Flores, 100", "sair_em": at})
-        self.assertEqual(r, {"lugar": "Rua das Flores 100", "endereco": "Rua das Flores, 100, Centro, Exemplópolis", "lat": -23.55, "lon": -46.7, "minutos": 35, "sem_transito": 25, "km": 12.3, "credito": "© TomTom"})
+        self.assertEqual(r, {"lugar": "Rua das Flores 100", "endereco": "Rua das Flores 100, Centro, Exemplópolis", "lat": -23.55, "lon": -46.7, "minutos": 35, "sem_transito": 25, "km": 12.3, "credito": "© TomTom"})
         (where, q), (full_path, p) = self.fake.requests
-        self.assertEqual((where, q["countrySet"], q["key"]), ("/search/2/geocode/Rua das Flores, 100.json", "BR", KEY))
-        self.assertTrue(full_path.startswith("/routing/1/calculateRoute/") and full_path.endswith(":-23.550000,-46.700000/json"), full_path)
-        self.assertEqual((p["traffic"], p["travelMode"], p["departAt"]), ("true", "car", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at))))
+        self.assertEqual((where, q["query"], q["countryCodesIso2"], q["maxResults"]), ("/maps/orbis/places/geocode", "Rua das Flores, 100", "BR", "1"))
+        self.assertEqual((q["headers"]["tomtom-api-key"], q["headers"]["tomtom-api-version"], "key" in q), (KEY, "2", False), "a chave vai no cabeçalho, e não no endereço")
+        self.assertLess(float(q["position"].split(",")[0]), -40, "a longitude vem primeiro")
+        self.assertEqual((full_path, p["headers"]["tomtom-api-version"], p["headers"]["attributes"]), ("/maps/orbis/routing/routes/calculate", "3", "routes(summary)"))
+        self.assertEqual(p["body"]["routePlanningLocations"]["destination"], {"type": "Point", "coordinates": [-46.7, -23.55]})
+        self.assertNotIn("waypoints", p["body"]["routePlanningLocations"])
+        self.assertEqual((p["body"]["traffic"], p["body"]["travelMode"], p["body"]["departureDateTime"]), ("live", "car", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at))))
         self.S.time_to_leave({"local": "rua das flores,  100"})
-        self.assertEqual([len(self.fake.requests), "departAt" in self.fake.requests[-1][1]], [4, False])
+        self.assertEqual([len(self.fake.requests), "departureDateTime" in self.fake.requests[-1][1]["body"]], [4, False])
         self.assertFalse(os.path.exists(self.S.PLACES_FILE), "os termos do TomTom não deixam guardar o que ele responde")
         self.assertEqual(self.S.google_quota.state("tomtom_rotas"), {"usadas": 2, "limite": 18000, "restam": 17998, "padrao": 18000, "gratis": 20000})
 
     def test_o_que_nao_da_certo_diz_o_que_fazer(self):
-        self.fake.certeza = 0.3
         self.error({"local": "Clínica Aurora"}, "não achou este endereço. Escreva o Local com a rua")
-        self.fake.certeza, self.fake.results = 1, False
+        self.fake.results = False
         self.error({"local": "Clínica Aurora"}, "não achou este endereço")
         self.fake.results = True
-        for state, says in ((400, "não achou"), (429, "pediu um tempo"), (503, "não respondeu")):
+        for state, says in ((429, "pediu um tempo"), (503, "não respondeu")):
             self.fake.state = state
+            self.T.forget_refusal()
             with self.subTest(estado=state):
                 self.error({"local": f"Rua {state}"}, says)
         with unittest.mock.patch.object(self.T, "API", "http://127.0.0.1:9"):
@@ -107,6 +126,57 @@ class TimeToLeave(Base):
         self.error({"local": "Rua Nova, 1"}, "recusou a chave")
         self.assertEqual(len(self.fake.requests), n, "recusada, uma hora sem pedir")
         self.assertIn("recusou a chave", self.S.erro_das_rotas())
+
+    def test_o_endereco_achado_tem_de_ser_o_escrito(self):
+        """A API nova não diz a certeza: quem confere é o EconomIA."""
+        found = lambda street="Rua das Flores", city="Exemplópolis", **more: {"street": street, "municipality": city, "neighborhood": "Centro", "countrySubdivision": "Santa Catarina", **more}  # noqa: E731
+        for asked, address, ok in (
+                ("Rua das Flores, 100", found(), True), ("rua das flores 100 exemplopolis", found(), True), ("R. das Flores, 100 - Centro, Exemplópolis - SC", found(), True), ("Av. Brasil, 20, apto 3, Exemplópolis", found("Avenida Brasil"), True),
+                ("Rua das Flores, 100, Vila Nova", found(), False), ("Rua das Flores, 100, Outra Cidade", found(), False), ("Rua dos Ipês, 100, Exemplópolis", found(), False),
+                ("Rua dos Ipês, 100, Exemplópolis", found(""), False), ("Centro, Exemplópolis", found(""), True), ("Clínica Aurora", found(), False), ("Exemplópolis", found(""), True), ("Centro, Campo Largo", found("", "Campo Largo"), True), ("Centro, Exemplópolis - AL", found("", countrySubdivision="Alagoas"), True),
+                ("Mercado Cedro - Largo da Ordem, 5, Exemplópolis", found(""), False), ("Al. dos Ipês, 5, Exemplópolis", found(""), False), ("Praça da Matriz, Exemplópolis", found(""), False), ("Lua Azul", found(""), False),
+                ("Rua Marechal Deodoro da Fonseca, 5", found("Rua Marechal Deodoro"), True), ("Rua XV de Novembro, 100, Exemplópolis", found("Rua Quinze de Novembro"), True)):
+            with self.subTest(asked=asked, street=address["street"]):
+                self.assertEqual(self.T._is_the_one(asked, address), ok)
+
+    def test_sem_a_nova_a_de_antes_responde_por_um_dia(self):
+        place = {"local": "Rua das Flores, 100"}
+        old = ["/search/2/geocode/", "/routing/1/calculateRoute/"]
+        for state in (403, 401, 429, 503, 400):
+            self.fake.new_state = state
+            self.fake.requests.clear()
+            self.T.forget_refusal()
+            with self.subTest(state=state):
+                self.assertEqual(self.S.time_to_leave(place)["minutos"], 35)
+                self.assertEqual([p[0].startswith("/maps/orbis/") for p in self.fake.requests], [True, False, True, False], "a nova e, na mesma hora, a de antes")
+                self.assertIsNone(self.S.erro_das_rotas(), "a chave valeu na de antes: nada a dizer")
+                self.fake.requests.clear()
+                self.assertEqual(self.S.time_to_leave(place)["endereco"], "Rua das Flores, 100, Centro, Exemplópolis")
+                self.assertTrue(all(p[0].startswith(o) for p, o in zip(self.fake.requests, old, strict=True)), "por um dia, direto na de antes")
+        self.assertEqual(self.S.google_quota.state("tomtom_rotas")["usadas"], 10, "cada caminho conta uma vez, na conta dos caminhos")
+        self.assertFalse(any(KEY in m for m in self.log), "a chave nunca vai para o registro")
+        self.fake.new_state = None
+        now = time.time()
+        with unittest.mock.patch.object(self.T.time, "time", lambda: now + 24 * 3600 + 5):
+            self.fake.requests.clear()
+            self.S.time_to_leave(place)
+        self.assertTrue(all(p[0].startswith("/maps/orbis/") for p in self.fake.requests), "no dia seguinte, a nova outra vez")
+
+    def test_a_chave_nao_segue_um_desvio(self):
+        self.stores.route_list["/outro-lugar"] = lambda p: self.fail("a chave foi a outro endereço")
+        self.fake.new_state = (302, {}, "application/json", {"Location": f"{self.stores.base}/outro-lugar"})
+        self.assertEqual(self.S.time_to_leave({"local": "Rua das Flores, 100"})["minutos"], 35)
+        self.assertEqual([p[0].startswith("/maps/orbis/") for p in self.fake.requests], [True, False, True, False])
+
+    def test_a_de_antes_ainda_confere_a_certeza(self):
+        self.fake.new_state, self.fake.certeza = 403, 0.3
+        self.error({"local": "Rua das Flores, 100"}, "não achou este endereço")
+
+    def test_sem_caminho_de_carro_nao_pergunta_de_novo(self):
+        with self.assertRaisesRegex(self.T.NotFound, "não achou um caminho de carro"):
+            self.fake.new_state = (400, {"detailedError": {"code": "NO_ROUTE_FOUND", "message": "x"}})
+            self.T.drive([(-23.5, -46.6), (-23.6, -46.7)])
+        self.assertEqual(len(self.fake.requests), 1, "«não achei» é uma resposta: a de antes não é chamada")
 
     def test_para_antes_do_limite_gratis(self):
         self.S.write_json(self.S.API_QUOTAS, {"tomtom_rota": {"mes": self.S._month_br(), "usadas": 18000, "limite": 18000, "restam": 0}})
@@ -140,9 +210,17 @@ class Roteiro(Base):
         self.assertEqual(S.store_routes(cfg, OFFERS), {}, "a distância até cada loja fica 30 dias guardada: é só do Google")
         for _ in range(2):
             self.assertEqual(S.itinerary_route(cfg, OFFERS, ["aurora", "brisa", "duna"]), {"ordem": ["brisa", "aurora"], "km": 12.3, "min": 34, "credito": "© TomTom"})
-        self.assertEqual([q["computeBestOrder"] for _, q in self.fake.requests], ["true"] * 2)
+        self.assertEqual([(p.split("/")[1], q["computeBestOrder"]) for p, q in self.fake.requests], [("routing", "true")] * 2, "a melhor ordem só a API de antes sabe")
         self.assertFalse(os.path.exists(S.ROUTES_FILE))
         self.assertIn("a melhor ordem: Mercado Cedro › Mercado Brisa › Mercado Aurora, 12,3 km e 34 min, ida e volta, de carro (© TomTom).", S.use_tool("roteiro", {}, "CorrerIA"))
+
+    def test_a_chave_que_so_abre_a_nova(self):
+        """A API de antes recusa: o caminho sai pela nova, na ordem da lista, e a chave não é dada como recusada."""
+        self.fake.get = lambda path, default=None, get=self.fake.get: (lambda p: (403, {})) if path.startswith("/tomtom/routing/") else get(path, default)
+        r = self.S.itinerary_route(self.S.load_config(), OFFERS, ["aurora", "brisa"])
+        self.assertEqual((r["ordem"], r["credito"]), (["aurora", "brisa"], "© TomTom"))
+        self.assertEqual(len(self.fake.requests[-1][1]["body"]["routePlanningLocations"]["waypoints"]["coordinates"]), 2)
+        self.assertIsNone(self.S.erro_das_rotas())
 
     def test_sem_resposta_fica_a_linha_reta(self):
         self.fake.state = 503

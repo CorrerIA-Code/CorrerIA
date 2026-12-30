@@ -6,6 +6,7 @@ import os
 from datetime import date, timedelta
 import unittest
 import unittest.mock as mock
+from urllib.parse import urlsplit
 
 from support import Scenario
 from fake_tables import FakeTables, bundled
@@ -56,7 +57,7 @@ class Check(Scenario):
         def opens(req, timeout=0):
             opened.append(req.full_url)
             raise OSError("sem rede")
-        now = dict(google_places="v3", google_routes="v4", gemini="v2beta", tomtom_search="3", tomtom_routing="2", brave_search="v2", brasilapi_postal_code="v3")
+        now = dict(google_places="v3", google_routes="v4", gemini="v2beta", tomtom_search="3", tomtom_routing="2", tomtom_orbis_geocode="7", tomtom_orbis_routing="8", brave_search="v2", brasilapi_postal_code="v3")
         with mock.patch.dict(api_versions._now, now), mock.patch("urllib.request.urlopen", opens), mock.patch.dict(os.environ, SENTIDO_GEMINI=""):
             for call in (lambda: S.google_post("https://places.googleapis.com/{v}/places:searchText", {}, "k", "places.id"), lambda: S._routes_post("https://routes.googleapis.com/directions/{v}:computeRoutes", {}, "k", "x"),
                          lambda: embeddings.via_gemini(["leite"], "k", "gemini-embedding-001")):
@@ -68,11 +69,17 @@ class Check(Scenario):
                 postal_code.cep_address("01001000")
         self.assertEqual([url.split("/")[3:5] for url in opened], [["v3", "places:searchText"], ["directions", "v4:computeRoutes"], ["v2beta", "models"], ["res", "v2"], ["api", "cep"]])
         self.assertTrue(opened[-1].endswith("/cep/v3/01001000"))
-        with mock.patch.dict(api_versions._now, now), mock.patch.object(tomtom, "_ask", side_effect=lambda service, path, params: opened.append(path) or {}):
+        def refuses(_service, request, new=False):
+            opened.append(request.headers["Tomtom-api-version"] if new else urlsplit(request.full_url).path.split("/")[-4:-1] if "geocode" in request.full_url else request.full_url.split("/calculateRoute")[0][-1])
+            raise S.SearchError("fora do ar")
+        S.write_secrets({"tomtom": {"key": "chave-inventada"}})
+        tomtom.forget_refusal()
+        self.addCleanup(tomtom.forget_refusal)
+        with mock.patch.dict(api_versions._now, now), mock.patch.object(tomtom, "_send", refuses):
             for call in (lambda: tomtom.find_place("Rua das Flores", (-23.5, -46.6)), lambda: tomtom.drive([(-23.5, -46.6), (-23.6, -46.7)])):
-                with contextlib.suppress(Exception):
+                with self.assertRaises(S.SearchError):
                     call()
-        self.assertEqual([path.split("/")[1:3] for path in opened[-2:]], [["search", "3"], ["routing", "2"]])
+        self.assertEqual(opened[-4:], ["7", ["search", "3", "geocode"], "8", "2"], "a nova e, sem ela, a de antes, cada uma na versão da tabela")
 
     def test_the_servers_of_the_map(self):
         good = bundled("service-addresses")["data"]

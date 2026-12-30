@@ -1309,12 +1309,16 @@ São mais dados para o CorrerIA: o `mensal` do
 
 ## <img src="icons/route.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;De carro pelo TomTom
 
-- `integrations/tomtom.py`: `find_place` (Geocoding, `/search/{versão}/geocode/`) e `drive` (Routing, `/routing/{versão}/calculateRoute/`; as duas versões vêm da tabela `api-versions`; com `traffic`, `departAt` e, no Roteiro,
-  `computeBestOrder`). `OFERTAS_TOMTOM` nos testes. Com a chave (`segredos.json`), a `hora_de_sair` e o `itinerary_route` são dele, sem nenhuma chave do Google; com as duas,
-  o Google entra no erro. A `store_routes` é só do Google.
+- `integrations/tomtom.py`: `find_place` e `drive` pedem à API nova, a Orbis (`/maps/orbis/places/geocode` e `POST /maps/orbis/routing/routes/calculate`; a chave, a versão e os campos
+  nos cabeçalhos; a longitude vem primeiro). As versões vêm da `api-versions` (`tomtom_orbis_*` e, da reserva, `tomtom_search` e `tomtom_routing`). `OFERTAS_TOMTOM` nos testes.
+- **A reserva** (`_either`): a nova que não aceita a chave ou não responde passa a vez à de antes na mesma hora, e só é tentada de novo em 24 h, sem erro na tela. «Não achei» é resposta: não
+  pergunta à outra. A chave só é dada como recusada quando as duas recusam (uma hora sem pedir, até outra chave). O `computeBestOrder` do Roteiro só existe na de antes, que ali vai
+  na frente; sem ela, o caminho sai pela nova, na ordem da lista.
+- Com a chave (`segredos.json`), a `hora_de_sair` e o `itinerary_route` são dele, sem nenhuma chave do Google; com as duas, o Google entra no erro. A `store_routes` é só do Google.
 - **Nada do que ele responde fica guardado**: a cláusula 11.4 dos termos (docs.tomtom.com/legal/terms-and-conditions) só deixa o que o cabeçalho de cache permitir. A 17 pede
   o crédito: o `credito` da resposta vai até a tela e o aviso do CronologIA. A 14.2 suspende quem passa do limite: a conta (`tomtom_lugar` e `tomtom_rota`) para nas 18.000.
-- O endereço achado com menos de 0,6 de `matchConfidence` não vale: melhor não avisar do que avisar errado. 401 e 403: uma hora sem pedir, até outra chave.
+- O endereço que não é o pedido não vale: melhor não avisar do que avisar errado. A nova não dá nota: o `_is_the_one` confere se a rua achada é a escrita e se um dos lugares escritos depois dela
+  (o bairro, a cidade) também é. Na de antes, menos de 0,6 de `matchConfidence` fica de fora. O `sem_transito` da nova é o tempo menos o atraso do trânsito.
   Testes: `test_tomtom.py` e `e2e/ec_tomtom.py`.
 
 ## <img src="icons/route.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;De carro pelo Routes do Google

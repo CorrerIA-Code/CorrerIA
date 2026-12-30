@@ -416,7 +416,7 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 
 **O que ela faz**: peça «crie uma folha no Diário com…» ou «acrescente … na folha 2 do Trabalho». Ela mostra um cartão com o que vai fazer e só faz quando você toca em **Fazer** (ou **Fazer todas**).
 
-A conversa fica guardada enquanto o MemorIA está aberto. **Nova conversa** começa outra.
+A conversa fica guardada enquanto o MemorIA está aberto. **Nova conversa** começa outra. Se o espaço do aparelho acabar, as mensagens mais antigas saem, e a tela diz.
 
 ### Mandar fotos e arquivos na Conversa
 

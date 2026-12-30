@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.212.1
+
+- **Conversa**: ao recarregar a tela, voltam todas as mensagens, e não só as 30 últimas. Se o espaço do aparelho acabar, as mais antigas saem, e uma frase diz isso no lugar delas.
+
 ## 2.212.0
 
 - **Sem limite** de anexos e passos em cada tarefa, de equipamentos, cômodos e lugares, e de quem não faz uma tarefa. Os anexos dizem quanto ocupam quando passam de 10 MB.

@@ -63,6 +63,27 @@ async def the_chat(p):
     await more.click()
     await pg.wait_for_timeout(200)
     check(await more.count() == 0 and "Mensagem 0" in await pg.inner_text("#chatMsgs"), "até a primeira, e o botão sai")
+    check(await pg.locator("#chat-left").count() == 0, "nada saiu: nenhuma frase")
+    # o espaço do aparelho acaba: as mais antigas saem, com um aviso na hora e uma frase que fica no lugar delas
+    api.responses["POST api/chat"] = (200, {"resposta": "Certo.", "acoes": []})
+    await pg.evaluate("""() => { const put = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'ofertas-bairro:chat' && v.length > 6000) throw new DOMException('cheio', 'QuotaExceededError'); return put.call(this, k, v); }; }""")
+    await pg.fill("#chatTxt", "Mais uma")
+    await pg.click("#chatEnv")
+    await waits(pg, "() => /O espaço deste aparelho acabou/.test(document.getElementById('toast').textContent)", 8000)
+    await waits(pg, "() => document.getElementById('chatMsgs').textContent.includes('Certo.')", 8000)
+    await pg.reload()
+    await pg.wait_for_timeout(800)
+    await pg.evaluate("() => document.querySelector('[data-chat], #chatBtn, .chat-fab, [aria-label^=\"Conversar\"]').click()")
+    await pg.wait_for_timeout(400)
+    while await more.count():
+        await more.click()
+        await pg.wait_for_timeout(150)
+    said = await pg.inner_text("#chatMsgs")
+    check(said.startswith("As mensagens mais antigas saíram: acabou o espaço deste aparelho.") and "Mais uma" in said and "Mensagem 0\n" not in said, f"a frase fica no lugar das que saíram ({said[:90]})")
+    check(await pg.evaluate(WIDE) <= 0, "a frase cabe na tela")
+    await pg.click("#chat-new")
+    await pg.wait_for_timeout(200)
+    check(await pg.locator("#chat-left").count() == 0, "a Nova conversa começa sem a frase")
     await b.close()
 
 

@@ -32,6 +32,8 @@ PAGES = {
     "pluggy_transactions": [("https://docs.pluggy.ai/llms.txt", r"\[GET /(v\d+)/transactions\]")],
     "tomtom_search": [(f"{TOMTOM}geocoding-api/documentation/tomtom-maps/v1/geocode", r"api\.tomtom\.com/search/(\d+)/geocode/")],
     "tomtom_routing": [(f"{TOMTOM}routing-api/documentation/tomtom-maps/v1/calculate-route", r"api\.tomtom\.com/routing/(\d+)/calculateRoute/")],
+    "tomtom_orbis_geocode": [(f"{TOMTOM}geocoding-api/documentation/tomtom-orbis-maps/v2/geocode.md", r"TomTom-Api-Version: ?(\d+)\b")],
+    "tomtom_orbis_routing": [(f"{TOMTOM}routing-api/documentation/tomtom-orbis-maps/v3/calculate-route.md", r"/maps/orbis/routing/routes/calculate\?apiVersion=(\d+)\b")],
     "brave_search": [("https://api-dashboard.search.brave.com/documentation/services/web-search", r"api\.search\.brave\.com/res/(v\d+)/web/search\b")],
     "tmdb": [("https://developer.themoviedb.org/docs/getting-started", r"Welcome to version (\d+) of The Movie Database\b")],
     "igdb": [("https://api-docs.igdb.com/", r"base URL is: https://api\.igdb\.com/(v\d+)\b")],
@@ -64,6 +66,7 @@ PAGES = {
 STEAM_METHODS = {"steam_vanity": ("ISteamUser", "ResolveVanityURL"), "steam_players": ("ISteamUser", "GetPlayerSummaries"), "steam_owned_games": ("IPlayerService", "GetOwnedGames"),
                  "steam_achievements": ("ISteamUserStats", "GetPlayerAchievements"), "steam_store_items": ("IStoreBrowseService", "GetItems"), "steam_wishlist": ("IWishlistService", "GetWishlist")}
 IBGE_SAMPLES = {"ibge_places": "/localidades/estados/33", "ibge_maps": "/malhas/municipios/3550308/metadados"}
+REPLACED = ("tomtom_search", "tomtom_routing")  # a página diz que há uma mais nova, e o módulo já usa: estas são a reserva
 IN_ADDRESSES = ("bcb_ptax", "fipe", "fipe_spare")  # a versão vai dentro do endereço, na service-addresses
 BY_HAND = ("meta_graph", "alexa_alarms")
 # As que dá para provar sem chave: {serviço: (o endereço com a versão e a amostra, as amostras, o que a resposta tem de trazer)}. A versão nova só vira issue quando responde a todas:
@@ -81,7 +84,7 @@ NAMES = {"google_calendar": "Google Agenda", "google_tasks": "Google Tasks", "go
          "safe_browsing": "Google Safe Browsing", "gemini_notebook": "Gemini Notebook", "microsoft_graph": "Microsoft Graph", "spotify": "Spotify",
          "google_places": "Google Places", "google_books": "Google Books", "vision": "Google Cloud Vision", "gemini": "Gemini", "google_routes": "Google Routes",
          "google_login": "Login do Google", "microsoft_login": "Login da Microsoft", "anthropic": "Claude", "openai": "OpenAI", "openrouter": "OpenRouter", "airlabs": "AirLabs",
-         "football_data": "football-data", "pluggy_transactions": "Pluggy (o extrato)", "tomtom_search": "TomTom (o endereço)", "tomtom_routing": "TomTom (o caminho)", "brave_search": "Brave",
+         "football_data": "football-data", "pluggy_transactions": "Pluggy (o extrato)", "tomtom_search": "TomTom (o endereço)", "tomtom_routing": "TomTom (o caminho)", "tomtom_orbis_geocode": "TomTom Orbis (o endereço)", "tomtom_orbis_routing": "TomTom Orbis (o caminho)", "brave_search": "Brave",
          "tmdb": "TMDB", "igdb": "IGDB", "movie_of_the_night": "Movie of the Night", "open_meteo": "Open-Meteo (a previsão)", "open_meteo_air": "Open-Meteo (o ar)",
          "open_meteo_geocoding": "Open-Meteo (as cidades)", "openweather": "OpenWeather", "weatherapi": "WeatherAPI", "ibge_places": "IBGE (as cidades)", "ibge_maps": "IBGE (o mapa)",
          "brasilapi_postal_code": "BrasilAPI (o CEP)", "brasilapi_holidays": "BrasilAPI (os feriados)", "brasilapi_banks": "BrasilAPI (os bancos)", "brasilapi_books": "BrasilAPI (os livros)",
@@ -193,7 +196,7 @@ def of_pages(service, ours, get):
 
 def successor(service, get):
     """O que a página diz de uma versão nova em outro endereço, quando o número do nosso não muda: a TomTom faz assim."""
-    m = next((m for url, _ in PAGES.get(service, ()) if (m := re.search(NEWER, plain(get(url)), re.I))), None)
+    m = None if service in REPLACED else next((m for url, _ in PAGES.get(service, ()) if (m := re.search(NEWER, plain(get(url)), re.I))), None)
     return m[0].strip() if m else ""
 
 

@@ -505,7 +505,7 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 
 **O que ela faz**: peça «adiciona pilhas e lâmpada na lista Casa» ou «conclui passar pano». Ela mostra cada ação num cartão e só faz quando você toca em **Fazer** (ou **Fazer todas**).
 
-A conversa fica no aparelho enquanto o ResolvIA está aberto, também se você fechar a janela. **Nova conversa** começa outra.
+A conversa fica no aparelho enquanto o ResolvIA está aberto, também se você fechar a janela. **Nova conversa** começa outra. Se o espaço do aparelho acabar, as mensagens mais antigas saem, e a tela diz.
 
 ### Mandar fotos e arquivos na Conversa
 

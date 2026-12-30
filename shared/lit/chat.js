@@ -138,8 +138,40 @@ export const chatPaths = (paths, mapData) =>
     .filter((c) => Array.isArray(c) && window.abreCaminho.sabe(c, mapData))
     .map((c) => ({ tipo: "abrir", caminho: c, label: c[c.length - 1], note: c.slice(0, -1).join(" › "), icon: "map-pin", state: "todo" }));
 
+const LEFT = (key) => `${key}-sairam`;
+
+/** The whole conversation goes to the storage of the tab. Out of room, the oldest stay out of it: on this page they are still there, and after a reload the chat says so. */
+export function keepChat(storage, key, messages) {
+  let kept = messages;
+  for (;;) {
+    try {
+      storage.setItem(key, JSON.stringify(kept));
+      break;
+    } catch {
+      if (kept.length < 2) return; // private mode: nothing is kept
+      kept = kept.slice(Math.ceil(kept.length / 4));
+    }
+  }
+  try {
+    if (!messages.length) storage.removeItem(LEFT(key));
+    else if (kept.length < messages.length) storage.setItem(LEFT(key), "1");
+  } catch {
+    /* without the phrase */
+  }
+}
+
+/** {messages, left} of a tab that was reloaded. */
+export function readChat(storage, key) {
+  try {
+    const messages = JSON.parse(storage.getItem(key) || "[]");
+    return { messages: Array.isArray(messages) ? messages : [], left: !!storage.getItem(LEFT(key)) };
+  } catch {
+    return { messages: [], left: false }; // private mode
+  }
+}
+
 /** The chat. lit: {html, nothing}; icon(name). */
-export function renderChat({ lit, icon, app = "", messages = [], draft = "", busy = false, error = "", voice = null, examples = [], models = [], files = [], onDraft, onSend, onMic, onMicCancel, onAction, onAll, onClear, onClose, onAttach = null, onFileRemove = () => {}, onRedraw = () => {} }) {
+export function renderChat({ lit, icon, app = "", messages = [], left = false, draft = "", busy = false, error = "", voice = null, examples = [], models = [], files = [], onDraft, onSend, onMic, onMicCancel, onAction, onAll, onClear, onClose, onAttach = null, onFileRemove = () => {}, onRedraw = () => {} }) {
   const { html, nothing } = lit;
   const send = () => {
     const t = (draft || "").trim();
@@ -229,6 +261,7 @@ export function renderChat({ lit, icon, app = "", messages = [], draft = "", bus
       <button type="button" class="icon-btn" tabindex="-1" aria-label="Fechar" @click=${() => onClose()}>${icon("x")}</button>
     </div>
     <div class="chat-log">
+      ${messages.length && left ? html`<p class="chat-left">As mensagens mais antigas saíram: acabou o espaço deste aparelho.</p>` : nothing}
       ${messages.length
         ? messages.map(bubble)
         : qs.length || app
@@ -297,6 +330,7 @@ export const chatStyles = `
   /* as perguntas prontas no meio da largura, uma por linha, como no CorrerIA (igual em todos os apps) */
   .chat-empty { margin: auto 0 0; color: var(--rv-muted); font-size: 15px; line-height: 1.45; text-align: center; }
   .chat-empty p { margin: 0 0 12px; }
+  .chat-left { margin: 0; color: var(--rv-muted); font-size: 15px; line-height: 1.45; text-align: center; }
   .chat-ex { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .chat-ex .pick { min-height: 50px; padding: 6px 14px; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; text-align: left; }
   .chat-msg { display: flex; flex-direction: column; gap: 6px; max-width: 88%; }
