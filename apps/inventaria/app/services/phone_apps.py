@@ -13,15 +13,14 @@ from ai import requests_inventaria as requests, usage, web_photos
 from data import clean, files, restore, store
 from helpers import dates, text_inventaria as text
 from integrations import home_assistant, notify, web_pages
-from services import computer_apps, news, news_batch, news_settings
+from services import app_sensors, computer_apps, news, news_batch, news_settings
 import settings
 
-# Os apps do celular nas Novidades, pelo sensor Último app usado do app Home Assistant no Android (o pacote do app aberto). O app junta,
+# Os apps do celular nas Novidades, pelo sensor que diz o app aberto (o que a pessoa escolheu, no app_sensors.py). O app junta,
 # pelo histórico do Home Assistant, os que apareceram em cada celular; a IA escolhe os que vale acompanhar (fora a tela inicial, as
 # configurações, o teclado…), e as Novidades conferem como os eletrônicos.
 APPS_LOCK = threading.Lock()
-PKG_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")  # com.amazon.dee.app
-APPS_SENSOR_RE = re.compile(r"sensor\.[a-z0-9_]+_(last_used_app|ultimo_app_usado|ultimo_aplicativo_usado)")
+PKG_RE = app_sensors.PKG_RE
 APPS_HIST_DAYS = 10  # o Home Assistant guarda 10 dias de histórico (o padrão)
 APPS_READ_EVERY = 600  # de quanto em quanto tempo (s), no máximo, a tela das Novidades lê o histórico de novo
 APPS_MAX = 300
@@ -58,51 +57,6 @@ def _ts(v) -> float:
         return 0.0
 
 
-def apps_sensors() -> tuple[list[dict], dict]:
-    """Os sensores Último app usado dos celulares e as pessoas de cada um, [{entity, pessoas}], e os estados de agora ({entity_id: estado}).
-    Pelo registro do Home Assistant (o unique_id terminado em last_used_app: o nome da entidade muda com a língua do celular) e, sem o
-    registro, pelo nome. A pessoa é a dona do rastreador do mesmo aparelho."""
-    states = home_assistant.ha_request("GET", "/states", timeout=15) or []
-    states = [s for s in states if isinstance(s, dict)] if isinstance(states, list) else []
-    try:
-        reg = home_assistant.ha_ws({"type": "config/entity_registry/list"}, timeout=15)
-    except (settings.ApiError, OSError, ValueError):
-        reg = None
-    reg = [e for e in reg if isinstance(e, dict)] if isinstance(reg, list) else None
-    found = {}  # entidade -> aparelho (o id no registro, ou o nome do aparelho tirado da entidade)
-    if reg is not None:
-        for e in reg:
-            eid = str(e.get("entity_id") or "")
-            if (e.get("platform") == "mobile_app" and str(e.get("unique_id") or "").endswith("last_used_app")
-                    and eid.startswith("sensor.") and not e.get("disabled_by")):
-                found[eid] = e.get("device_id") or eid
-    for st in states:
-        m = APPS_SENSOR_RE.fullmatch(str(st.get("entity_id") or ""))
-        if m and st["entity_id"] not in found:
-            found[st["entity_id"]] = st["entity_id"][7:m.start(1) - 1]  # sensor.celular_da_ana_last_used_app -> celular_da_ana
-    dev_of = {str(e.get("entity_id") or ""): e.get("device_id") for e in reg or []}
-    out = []
-    for eid, dev in found.items():
-        pessoas = []
-        for st in states:
-            if re.fullmatch(r"person\.[a-z0-9_]+", str(st.get("entity_id") or "")):
-                a = st.get("attributes") or {}
-                trackers = a.get("device_trackers") if isinstance(a.get("device_trackers"), list) else []
-                if any(dev_of.get(t) == dev or str(t) == f"device_tracker.{dev}" for t in trackers):
-                    pessoas.append(str(a.get("friendly_name") or st["entity_id"][7:]))
-        out.append({"entity": eid, "pessoas": pessoas})
-    return out, {s.get("entity_id"): s for s in states}
-
-
-def _app_label(attrs) -> str:
-    """O nome do app que o sensor manda junto (Label), quando vem."""
-    if isinstance(attrs, dict):
-        for k in ("Label", "label", "app_label", "App label"):
-            if isinstance(attrs.get(k), str) and attrs[k].strip():
-                return " ".join(attrs[k].split())[:80]
-    return ""
-
-
 def _app_seen(apps: dict, pkg: str, when: str, label: str, pessoas: list[str]):
     """Mais um uso do app: quantas vezes apareceu, em quantos dias, o último, de quem."""
     a = apps.setdefault(pkg, {"nome": "", "vezes": 0, "dias": 0, "dia": "", "primeiro": when, "ultimo": when, "pessoas": []})
@@ -134,10 +88,11 @@ def apps_collect(force: bool = False) -> dict:
                 for pkg, nome in MOCK_APPS:
                     _app_seen(d["apps"], pkg, agora.isoformat(timespec="seconds"), nome, ["Pessoa de Teste"])
             d.update(lido_em=agora.isoformat(timespec="seconds"), sensores=1,
-                     celulares=[{"entity": "sensor.celular_de_teste_last_used_app", "pessoas": ["Pessoa de Teste"]}])
+                     celulares=[{"entity": "sensor.celular_de_teste", "nome": "Celular de teste", "agora": "Música Já", "pessoas": ["Pessoa de Teste"], "on": True, "sugestao": True}])
             files.write_json_atomic(settings.APPS_FILE, d)
             return d
-        sensors, states = apps_sensors()
+        house, states = app_sensors.read_house()
+        sensors = [s for s in house if s["on"]]
         for s in sensors:
             eid = s["entity"]
             desde = d["lido"].get(eid) or (agora - timedelta(days=APPS_HIST_DAYS)).isoformat(timespec="seconds")
@@ -160,12 +115,12 @@ def apps_collect(force: bool = False) -> dict:
                     if _ts(when) <= _ts(d["apagados"][pkg]):
                         continue
                     del d["apagados"][pkg]
-                _app_seen(d["apps"], pkg, when, _app_label(st.get("attributes")), s["pessoas"])
+                _app_seen(d["apps"], pkg, when, app_sensors.app_label(st.get("attributes")), s["pessoas"])
             d["lido"][eid] = agora.isoformat(timespec="seconds")
         if len(d["apps"]) > APPS_MAX:  # os usados há mais tempo saem primeiro
             for k in sorted(d["apps"], key=lambda k: _ts(d["apps"][k].get("ultimo") or d["apps"][k].get("adicionado")))[:len(d["apps"]) - APPS_MAX]:
                 del d["apps"][k]
-        d.update(lido_em=agora.isoformat(timespec="seconds"), sensores=len(sensors), celulares=sensors)
+        d.update(lido_em=agora.isoformat(timespec="seconds"), sensores=len(sensors), celulares=house)
         files.write_json_atomic(settings.APPS_FILE, d)
         return d
 
@@ -256,13 +211,20 @@ def ai_find_app_news(nome: str, pacote: str, entity: str) -> dict:
     return news.ai_find_news(nome, "", entity, prompt=app_news_prompt(nome, pacote), task="InventarIA: novidades de app", kind="novidades_app")
 
 
+def read_again():
+    """A escolha dos sensores mudou: a próxima tela lê a casa na hora."""
+    with APPS_LOCK:
+        d = apps_read()
+        d["lido_em"] = ""
+        files.write_json_atomic(settings.APPS_FILE, d)
+
+
 def celular_nome(s: dict) -> str:
     """Um celular com o sensor, para a tela: as pessoas dele ("Ana e Beto") ou, sem pessoa, o nome do aparelho."""
     p = [str(x) for x in s.get("pessoas") or [] if x] if isinstance(s, dict) else []
     if p:
         return p[0] if len(p) == 1 else f"{', '.join(p[:-1])} e {p[-1]}"
-    e = str((s or {}).get("entity") or "") if isinstance(s, dict) else ""
-    return re.sub(r"_(last_used_app|ultimo_app_usado|ultimo_aplicativo_usado)$", "", e[7:]).replace("_", " ") or "um celular"
+    return str((s or {}).get("nome") or "").strip() or "um celular" if isinstance(s, dict) else "um celular"
 
 
 def app_name(pkg: str, apps: dict | None = None, tri: dict | None = None, nomes: dict | None = None) -> str:
@@ -389,7 +351,8 @@ def apps_overview(collect: bool = True) -> dict:
                       "conferir": t.get("conferir") if "conferir" in t and not t.get("faltou") else None, "manual": bool(t.get("manual")),
                       "res": {"at": r.get("at"), "news": r.get("news")} if r else None})
     return {"sensores": a.get("sensores"), "lido_em": a.get("lido_em"), "lista": lista,
-            "celulares": [celular_nome(c) for c in a.get("celulares") or [] if isinstance(c, dict)]}
+            "celulares": [celular_nome(c) for c in a.get("celulares") or [] if isinstance(c, dict) and c.get("on") is not False],
+            "da_casa": [c for c in a.get("celulares") or [] if isinstance(c, dict) and "on" in c]}
 
 
 def apps_selected(d: dict, apps: dict) -> list[str]:

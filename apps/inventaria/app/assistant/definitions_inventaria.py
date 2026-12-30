@@ -352,7 +352,7 @@ FERRAMENTAS = [
     # também o quadro Baterias fracas do CorrerIA lê daqui o tipo da pilha, pelo sensor
     {"nome": "pilhas", "titulo": "Pilhas dos aparelhos", "grava": False,
      "descricao": "A pilha de cada aparelho do Home Assistant (o tipo e quantas), quanto a bateria tem e se está fraca. Vem do campo Pilha "
-                  "do item associado ao aparelho ou, sem ele, do complemento Battery Notes. Use para dizer qual pilha comprar.",
+                  "do item associado ao aparelho ou, sem ele, de um sensor do Home Assistant que a diga, como os do Battery Notes. Use para dizer qual pilha comprar.",
      "entrada": _obj({}, [])},
     {"nome": "gasto_de_luz", "titulo": "Gasto de luz dos aparelhos", "grava": False,
      "descricao": "Quanto cada item com medidor gasta de luz por mês, do que mais gasta para o que menos: os kWh e os reais, pela média dos "
@@ -622,8 +622,8 @@ FERRAMENTAS = [
                      "garantia_horario": {"type": "string", "description": "HH:MM"},
                      "garantia_para": {"type": "array", "items": {"type": "string"}, "description": "Os nomes das pessoas da casa."}})},
     {"nome": "apps_novidades", "titulo": "Apps do celular nas novidades", "grava": True, "apaga": True,
-     "descricao": "Os apps do celular que as Novidades acompanham (Apps detectados): listar, renomear (o nome na tela e nos avisos; vazio volta ao de antes) ou apagar da lista.",
-     "entrada": _obj({"acao": {"type": "string", "enum": ["listar", "renomear", "apagar"]}, "app": {"type": "string", "description": "O nome ou o pacote do app."},
+     "descricao": "Os apps do celular que as Novidades acompanham (Apps detectados): listar, renomear (o nome na tela e nos avisos; vazio volta ao de antes) ou apagar da lista. E de quais celulares eles vêm: sensores lista, usar_sensor e tirar_sensor mudam.",
+     "entrada": _obj({"acao": {"type": "string", "enum": ["listar", "renomear", "apagar", "sensores", "usar_sensor", "tirar_sensor"]}, "sensor": {"type": "string", "description": "O id (sensor.…) ou o nome do sensor."}, "app": {"type": "string", "description": "O nome ou o pacote do app."},
                       "novo_nome": {"type": "string"}}, ["acao"])},
     # A lista dos apps do computador nas Novidades (Pesquisas da IA › Novidades › Apps do computador)
     {"nome": "apps_computador", "titulo": "Apps do computador nas novidades", "grava": True, "apaga": True,

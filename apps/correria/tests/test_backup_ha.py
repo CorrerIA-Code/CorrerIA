@@ -11,6 +11,7 @@ S = importar_servidor()
 B, Q, Casa = S.backup_ha, S, S.house_assist.Casa
 AGORA = datetime(2026, 12, 26, 12, tzinfo=timezone.utc)
 CASA, DRIVE, ONE = "hassio.local", "google_drive.conta_da_ana", "onedrive.x1"
+NAMES = {"google_drive": "Google Drive", "onedrive": "OneDrive", "onedrive_for_business": "OneDrive for Business", "cloud": "Home Assistant Cloud"}  # como o Home Assistant chama cada uma
 SEGREDO = "chave-inventada-que-nao-sai-daqui"
 
 
@@ -30,7 +31,7 @@ def info(*copias, erros=None, chaves=None, **mais):
 
 
 def linha(i, escolhidos=(CASA,), conhecidos=(CASA, DRIVE, ONE), estados=()):
-    return B.linha(list(estados), B.resumo(i, lambda: None if escolhidos is None else list(escolhidos), lambda: list(conhecidos)), AGORA)
+    return B.linha(list(estados), B.resumo(i, lambda: None if escolhidos is None else list(escolhidos), lambda: list(conhecidos), lambda quais: {k: v for k, v in NAMES.items() if k in quais}), AGORA)
 
 
 def sensor(horas, sufixo="automatic_backup"):
@@ -44,9 +45,9 @@ class Onde(unittest.TestCase):
 
     def test_os_lugares(self):
         for lugares, frase in (((CASA, DRIVE), "em casa e no Google Drive"), ((DRIVE,), "no Google Drive"),
-                               ((CASA, ONE, DRIVE), "em casa, no Google Drive e no OneDrive"), ((CASA, "cloud.cloud"), "em casa e na nuvem do Home Assistant"),
+                               ((CASA, ONE, DRIVE), "em casa, no Google Drive e no OneDrive"), ((CASA, "cloud.cloud"), "em casa e no Home Assistant Cloud"),
                                ((CASA, "hassio.copia_da_sala"), "em casa e na pasta de rede copia da sala"),
-                               ((CASA, ONE, "onedrive_for_business.y"), "em casa e no OneDrive"), ((CASA, "nuvem_exemplo.z"), "em casa e no Nuvem Exemplo")):
+                               ((CASA, ONE, "onedrive_for_business.y"), "em casa, no OneDrive e no OneDrive for Business"), ((CASA, "nuvem_exemplo.z"), "em casa e no Nuvem Exemplo")):
             with self.subTest(lugares=lugares):
                 r = linha(info(copia(lugares=lugares)))
                 self.assertEqual((r["onde"], r["tom"], r["tipo"]), (frase, "hoje", ""))
@@ -96,8 +97,8 @@ class Falhou(unittest.TestCase):
 
     def test_um_chegou_e_o_outro_nao(self):
         r = linha(info(copia(lugares=(CASA, ONE), falhou=(DRIVE, "cloud.cloud", CASA, ONE))), conhecidos=(CASA, ONE, DRIVE))
-        self.assertEqual((r["onde"], r["falhou"]), ("em casa e no OneDrive", "o Google Drive e a nuvem do Home Assistant"))
-        self.assertEqual(r["motivos"], ["O envio para o Google Drive falhou", "A nuvem do Home Assistant está desconectada"])
+        self.assertEqual((r["onde"], r["falhou"]), ("em casa e no OneDrive", "o Google Drive e o Home Assistant Cloud"))
+        self.assertEqual(r["motivos"], ["O envio para o Google Drive falhou", "O Home Assistant Cloud está desconectado"])
 
     def test_o_de_hoje_nem_comecou(self):
         antes = copia(30, (CASA, DRIVE))
@@ -112,7 +113,7 @@ class Falhou(unittest.TestCase):
 class Leitura(unittest.TestCase):
     def setUp(self):
         self.pedidos, self.log, self.agora = [], [], 100.0
-        self.resposta = {"backup/info": info(copia()), "backup/agents/info": {"agents": [{"agent_id": CASA, "name": "x"}]},
+        self.resposta = {"backup/info": info(copia()), "backup/agents/info": {"agents": [{"agent_id": CASA, "name": "x"}]}, "manifest/list": [{"domain": k, "name": v} for k, v in NAMES.items()],
                          "backup/config/info": {"config": {"create_backup": {"agent_ids": [CASA], "password": SEGREDO}}}}
 
         def comando(cmd):
@@ -132,7 +133,7 @@ class Leitura(unittest.TestCase):
         self.assertEqual(self.b.ver([sensor(3)], esperar=5)["fora"], [DRIVE], "o sensor mudou")
         self.agora += B.VALE_SEG
         self.b.ver([sensor(3)], esperar=5)
-        self.assertEqual(self.pedidos[2:], ["backup/info", "backup/info"], "a hora passou")
+        self.assertEqual(self.pedidos[2:], ["backup/info", "manifest/list"] * 2, "a hora passou")
 
     def test_a_chave_que_abre_as_copias_nao_passa(self):
         self.b.ver([], esperar=5)
@@ -176,6 +177,27 @@ class Leitura(unittest.TestCase):
         self.assertEqual(self.b.ver([], esperar=5)["falhou"], [{"lugar": ("o", "Google Drive"), "motivo": "O Google Drive está desconectado"}])
 
 
+class Names(unittest.TestCase):
+    def test_o_nome_vem_do_home_assistant(self):
+        asked = []
+
+        def command(cmd):
+            asked.append(cmd)
+            if cmd["type"] == "manifest/list":
+                if isinstance(self.manifests, Exception):
+                    raise self.manifests
+                return self.manifests
+            return info(copia(lugares=(CASA, "servico_novo.conta_da_ana", "hassio.sala")))
+        self.manifests = [{"domain": "servico_novo", "name": "  Serviço   Novo "}, {"domain": "outra", "name": "Outra"}, "lixo"]
+        b = B.Backup(command, lambda *a: None)
+        b.ler(())
+        self.assertEqual(asked[-1], {"type": "manifest/list", "integrations": ["servico_novo"]}, "só as integrações dos lugares, sem a conta")
+        self.assertEqual(B.linha([], b.v, AGORA)["onde"], "em casa, no Serviço Novo e na pasta de rede sala")
+        self.manifests = OSError("fora do ar")
+        b.ler(())
+        self.assertEqual(B.linha([], b.v, AGORA)["onde"], "em casa, no Servico Novo e na pasta de rede sala", "sem o nome, o código dela em palavras")
+
+
 class NasTelas(unittest.TestCase):
     def test_o_casa_em_dia(self):
         L = lambda i, **kw: Q._casa_em_dia([], AGORA, B.resumo(i, lambda: [CASA], lambda: [CASA, DRIVE], **kw))[-1]  # noqa: E731
@@ -211,7 +233,7 @@ class NasTelas(unittest.TestCase):
             S.BACKUP.fio.join(5)
             self.assertEqual(S.quadro_backup(), lido)
             self.assertEqual(S.CASA.backup([sensor(3)]), lido)
-        self.assertEqual(ws.call_count, 1)
+        self.assertEqual(ws.call_count, 2, "as cópias e os nomes dos lugares")
         self.assertEqual(ws.call_args.kwargs, {"timeout": S.BACKUP_WS_SEG})
 
 

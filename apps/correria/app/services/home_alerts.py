@@ -135,12 +135,14 @@ SAIDA = last_one_out.Saida(os.path.join(settings.DATA_DIR, "saiu.json"), opcoes=
 # As caixas e o que elas falam, em house_speakers.py
 CAIXAS = house_speakers.Caixas(os.path.join(settings.DATA_DIR, "caixas.json"), opcoes=depois(config, "ler_config"), estados=lambda: home_assistant.ha_get("/states") or [],
                        registro=lambda: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, {"type": "config/entity_registry/list"}) or [],
+                       aparelhos=lambda: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, {"type": "config/device_registry/list"}) or [],
                        motores=lambda: (ws_ha.perguntar(settings.HA_WS, settings.TOKEN, {"type": "tts/engine/list", "language": "pt-BR", "country": "BR"}) or {}).get("providers") or [],
                        chamar=lambda servico, corpo: home_assistant.ha_post("/services/" + servico, corpo, timeout=30), log=settings.log)
 # Os botões dos avisos que esperam a resposta por dias (notice_buttons.py); cada assunto registra o dele no BOTOES.fazer
 BOTOES = notice_buttons.Botoes(os.path.join(settings.DATA_DIR, "botoes.json"), ouvir=lambda *a: ws_ha.ouvir(settings.HA_WS, settings.TOKEN, approvals.EVENTO, *a), log=settings.log)
 CAIXAS_EXEMPLO = {"caixas": [{"id": "notify.echo_da_cozinha_speak", "nome": "Echo da cozinha", "tipo": "alexa", "sino": "notify.echo_da_cozinha_announce"},
-                             {"id": "media_player.caixa_da_sala", "nome": "Caixa da sala", "tipo": "voz"}], "voz": ("tts.exemplo", "pt-BR")}
+                             {"id": "media_player.caixa_da_sala", "nome": "Caixa da sala", "tipo": "voz"},
+                             {"id": "media_player.som_do_quintal", "nome": "Som do quintal", "tipo": "voz", "outra": True}], "voz": ("tts.exemplo", "pt-BR")}
 
 
 def cronologia_agora():
@@ -184,7 +186,7 @@ def caixas_tela():
         raise ValueError("O Home Assistant não respondeu. Espere um pouco e tente de novo.") from e
     c = config.ler_config()
     pode = [t for t, da in (("remedio", any(a["app"] == "cronologia" for a in context.APPS.lista())), ("ronda", config.rondas_ligadas(c)), ("ronda_atrasada", config.rondas_ligadas(c) and any(c["ronda_prazos"].values()))) if da]
-    return {"caixas": [{"id": x["id"], "nome": x["nome"], "tipo": x["tipo"], "sino": bool(x.get("sino")), "fora": bool(x.get("fora"))} for x in v["caixas"]], "voz": bool(v["voz"]), "pode": pode}
+    return {"caixas": [{"id": x["id"], "nome": x["nome"], "tipo": x["tipo"], "sino": bool(x.get("sino")), "fora": bool(x.get("fora")), "outra": bool(x.get("outra"))} for x in v["caixas"]], "voz": bool(v["voz"]), "pode": pode}
 
 
 # O Despertador de amanhã; as regras em alarm_clock.py

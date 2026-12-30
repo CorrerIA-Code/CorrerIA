@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.264.0
+
+- **Apps do celular**: você escolhe de quais celulares vêm os apps, em **Configurações › Opções › Apps do celular**. O celular que diz qual app está aberto aparece como sugestão.
+- **Quem já usava**: os seus celulares já vêm ligados.
+- **Pilha dos aparelhos**: o tipo da pilha vem de qualquer sensor que o diga, e não só do Battery Notes.
+- **Pelo CorrerIA**: «usa também o celular do Beto nas novidades dos apps».
+
 ## 1.263.0
 
 - **Separar por categoria**: os códigos fiscais que dizem se um produto é de pets, limpeza ou casa vêm de uma tabela, que se atualiza sozinha. O que você já escolheu para um produto continua valendo mais.

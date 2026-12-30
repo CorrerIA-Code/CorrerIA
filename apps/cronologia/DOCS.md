@@ -690,7 +690,9 @@ O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manuten�
 - Um aviso escolhido depois da hora dele não toca ao salvar.
 - **Avisar quando outra pessoa mudar**: em **Configurações › Opções › Avisos da agenda no celular**, começa desligado. Quando alguém adiciona, muda ou apaga pelo CronologIA, ou pelo CorrerIA, um compromisso no calendário de outra pessoa, ela recebe «Ana mudou Dentista», com o horário de antes e o novo. Várias mudanças seguidas chegam num aviso só.
 - **Bate com**: no Adicionar e no Editar, embaixo do horário, aparece o outro compromisso do mesmo calendário na mesma hora.
-- Os calendários do Google e do Outlook já avisam sozinhos: neles, o **Avisar antes** não aparece.
+- O calendário do Google ou do Outlook pode já avisar no celular pelo aplicativo dele. Na primeira vez que você escolhe um aviso num calendário, o CronologIA pergunta: em **Já avisa**, o **Avisar antes** some daquele calendário, e o aviso não chega em dobro. A resposta fica em **Mais › Calendários › Personalizar › Já avisa no celular**.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/ja-avisa.webp" width="260" alt="A chave Já avisa no celular"></p>
 
 ### A hora de sair
 

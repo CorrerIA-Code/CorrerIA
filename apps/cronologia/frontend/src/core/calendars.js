@@ -83,6 +83,7 @@ export const CalendarsCore = (Base) => class extends Base {
         color: nearestColor(p.color) || autoColor(i),
         colorId: p.color || null,
         hidden: !!p.hidden,
+        avisa: p.avisa, // já avisa no celular por outro aplicativo; undefined: ninguém respondeu
         features,
         canCreate: has(features, F.CREATE),
         canUpdate: has(features, F.UPDATE),

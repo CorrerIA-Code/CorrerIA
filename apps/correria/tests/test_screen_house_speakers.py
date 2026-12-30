@@ -102,6 +102,25 @@ class Caixas(CasaEmDia):
         self.viu("Falar nas caixas da casa desligado")
         self.assertEqual(self.pg.locator(f"{self.CARD} .sub-box").count(), 0)
 
+    def test_as_outras_que_tocam_som(self):
+        S.salvar_config({"falar_on": True, "falar_onde": [], "falar_que": ["remedio"]})
+        other = {"id": "media_player.som_do_quintal", "nome": "Som do quintal", "tipo": "voz", "sino": False, "fora": False, "outra": True}
+        self.casa = {**self.CASA, "caixas": [other]}
+        self.abrir(largura=360, altura=780)
+        self.integracoes()
+        self.pg.wait_for_selector("#caixas-outras")
+        self.assertEqual(self.pg.locator("#caixas-onde").count(), 0, "sem uma caixa certa, sem o título vazio")
+        self.ve("#caixas-outras", "Nem todas falam um recado. Escolha uma e toque em Testar.")
+        self.casa = self.CASA | {"caixas": [*self.CASA["caixas"], other]}
+        self.integracoes()
+        self.pg.wait_for_selector("#caixas-onde")
+        self.assertEqual(self.pg.locator("#caixas-onde .chip").count(), 3)
+        self.pg.click("#caixas-outras .chip")
+        self.espera_config(falar_onde=["media_player.som_do_quintal"])
+        self.pg.wait_for_selector("#caixas-outras", state="detached")
+        self.assertEqual(self.pg.locator("#caixas-onde .chip").count(), 4, "a escolhida passa para cima")
+        self.assertFalse(self.pg.is_disabled(f'{self.CARD} [data-a="caixas-testar"]'))
+
     def test_o_que_falta(self):
         S.salvar_config({"falar_on": True, "falar_onde": ["notify.que_saiu"], "falar_que": ["remedio"]})
         self.casa = {"caixas": [], "voz": False, "pode": []}

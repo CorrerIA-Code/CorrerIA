@@ -9,7 +9,7 @@ import { dizQuem } from "../services/take-turns.js";
 import { noDiaCerto, diaDoFim, fimDoMes, comFimDoMes, noFimDoMes, fimDoMesTexto } from "../helpers/recurrence.js";
 import { scoreSettings, scoreEvery } from "../services/score.js";
 import { asActor } from "../helpers/actor.js";
-import { antesPedido, antesTexto, avisaSozinho } from "../services/notify-before.js";
+import { antesPedido, antesTexto, jaAvisa } from "../services/notify-before.js";
 import { chegarPedido, chegarTexto, podeSair } from "../services/leave-time.js";
 import { NAO_SAIR } from "../services/leave-notice.js";
 import { DIA_MAX, foneBonito, foneLimpo, guideNumbers, guideRule, limpaDiarista, linkDoZap, PALAVRA } from "../services/cleaner-rules.js";
@@ -400,6 +400,7 @@ export const FERRAMENTAS = [
         nome: { type: "string", description: "O nome novo no CronologIA (vazio: o do Home Assistant)." },
         cor: { type: "string", enum: COLORS },
         de_quem: { type: "string", description: "O nome da pessoa, ou «ninguém»." },
+        ja_avisa_no_celular: { type: "boolean", description: "Este calendário já avisa por outro aplicativo (o do Google, o do Outlook): o Avisar antes some dele." },
       },
       ["calendario"],
     ),
@@ -2686,7 +2687,7 @@ export class Ferramentas {
     const min = antesPedido(a.avisar_antes);
     if (min === undefined) throw erro(`avisar_antes inválido: ${a.avisar_antes}. Exemplos: 10 minutos, 1 hora, 2 dias, no dia, nao.`);
     if (min == null) return null;
-    if (avisaSozinho((((this.home.calReg && this.home.calReg()) || {})[cal.id] || {}).platform)) throw erro(`O calendário ${cal.nome} já avisa no celular sozinho: mande sem avisar_antes.`);
+    if (jaAvisa(this.store.data.calendars, cal.id) === true) throw erro(`O calendário ${cal.nome} já avisa no celular por outro aplicativo: mande sem avisar_antes (muda em cronologia_mudar_calendario).`);
     if (allDay ? min % 1440 : !min) throw erro(allDay ? "Num compromisso de dia todo, avisar_antes é em dias, ou no dia." : "avisar_antes no dia só vale num compromisso de dia todo.");
     return min;
   }
@@ -3221,7 +3222,7 @@ export class Ferramentas {
     if (!cals.length) return "Nenhum calendário no Home Assistant.";
     return JSON.stringify({
       calendarios: cals.map((c) => ({
-        id: c.id, nome: c.nome, ...((prefs[c.id] || {}).color ? { cor: prefs[c.id].color } : {}), ...(c.oculto ? { oculto: true } : {}),
+        id: c.id, nome: c.nome, ...((prefs[c.id] || {}).color ? { cor: prefs[c.id].color } : {}), ...(c.oculto ? { oculto: true } : {}), ...(typeof jaAvisa(prefs, c.id) === "boolean" ? { ja_avisa_no_celular: jaAvisa(prefs, c.id) } : {}),
         ...(c.fora ? { fora_do_ar: true } : {}), aceita_novos: c.cria, ...(dono.has(c.id) ? { de_quem: dono.get(c.id) } : {}),
       })),
       padrao: (this.padrao() || {}).id || null,
@@ -3252,6 +3253,10 @@ export class Ferramentas {
       if (!COLORS.includes(a.cor)) throw erro(`cor: ${COLORS.join(", ")}.`);
       prefs.color = a.cor;
       mudou.push(`cor ${a.cor}`);
+    }
+    if (typeof a.ja_avisa_no_celular === "boolean") {
+      prefs.avisa = a.ja_avisa_no_celular;
+      mudou.push(`${prefs.avisa ? "já" : "não"} avisa no celular por outro aplicativo`);
     }
     let people = null;
     if (a.de_quem != null) {

@@ -691,8 +691,8 @@
       });
       return { ...found, novidades, novas_agora: agora };
     };
-    // Renomear (apps_nomes); 1.68.0: Apagar (apps_fora)
-    const appsList = () => ({ sensores: 2, celulares: ["Ana", "Beto"], lista: APPS.filter(([pacote]) => !(ST.news.apps_fora || []).includes(pacote)).map(([pacote, nome, pessoas]) => {
+    const PHONES = [["sensor.celular_da_ana_app", "Celular da Ana Último app usado", "Ana", "Música Já"], ["sensor.celular_do_beto_app", "Celular do Beto Último app usado", "Beto", "Mercadinho"]], phonesOn = () => ST.settings.news_sensores || [];
+    const appsList = () => ({ sensores: phonesOn().length, da_casa: PHONES.map(([entity, nome, quem, agora]) => ({ entity, nome, agora, pessoas: [quem], on: phonesOn().includes(entity), sugestao: true })), celulares: PHONES.filter(([entity]) => phonesOn().includes(entity)).map(([, , quem]) => quem), lista: APPS.map(([pacote, nome, donos]) => [pacote, nome, donos.filter((quem) => PHONES.some(([entity, , dono]) => dono === quem && phonesOn().includes(entity)))]).filter(([pacote, , donos]) => donos.length && !(ST.news.apps_fora || []).includes(pacote)).map(([pacote, nome, pessoas]) => {
       const t = ST.news.apps_triagem[pacote], novo = (ST.news.apps_nomes || {})[pacote];
       return { pacote, nome: novo || nome, ...(novo ? { renomeado: true } : {}), pessoas, ultimo: new Date().toISOString(), conferir: t ? t.conferir : null, manual: !!(t && t.manual), res: ST.news.apps[pacote] || null };
     }) });

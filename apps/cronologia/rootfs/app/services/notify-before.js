@@ -11,9 +11,10 @@ export const ANTES_PRONTAS = [
   [[10, "10 minutos"], [60, "1 hora"], [DIA, "1 dia"]],
   [[0, "No dia"], [DIA, "1 dia"]],
 ];
-/** Quem avisa no celular por conta própria: a agenda do Google e a do Outlook. */
-const AVISAM = new Set(["google", "ms365_calendar", "office365"]);
-export const avisaSozinho = (platform) => AVISAM.has(platform || "");
+/** O calendário já avisa no celular por outro aplicativo (o do Google, o do Outlook…)? true, false ou undefined: ninguém respondeu. prefs: os calendars do store. */
+export const jaAvisa = (prefs, cal) => ((prefs || {})[cal] || {}).avisa;
+/** Só até a 1.280: os que contavam como avisando sozinhos, pela integração. O data/calendar-prefs.js põe a resposta deles, uma vez. */
+export const AVISAVAM = new Set(["google", "ms365_calendar", "office365"]);
 
 /** O que serve de aviso: um número inteiro de minutos, de 0 a 30 dias; senão, null. */
 export const cleanAntes = (v) => (Number.isInteger(v) && v >= 0 && v <= ANTES_MAX.dias * DIA ? v : null);

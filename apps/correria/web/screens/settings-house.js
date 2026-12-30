@@ -37,8 +37,8 @@ export function cardCasa(e) {
       ${on ? html`<div class="sub-op"><div class="sub-box"><p class="lead">Só o que está exposto ao Assist (no Home Assistant, <b>Configurações › Assistentes de voz › Expor</b>). Trancas, alarme e portões esperam o seu <b>sim</b>.</p></div></div>` : ''}</section>`;
 }
 
-/* ----------: Falar nas caixas da casa: em quais, o quê e o horário de silêncio. A lista é a do Home Assistant (os Echo do Alexa Devices e as outras
-   caixas); sem nenhuma, o que falta */
+/* ----------: Falar nas caixas da casa: em quais, o quê e o horário de silêncio. A lista é a do Home Assistant: as que dizem que são
+   caixas de som e, em Outras, as que só tocam um arquivo; sem nenhuma, o que falta */
 const CAIXA_FALA = [['remedio', 'Remédio atrasado', 'pill'], ['ronda', 'Ronda concluída', 'ronda'], ['ronda_atrasada', 'Ronda atrasada', 'hourglass']];
 export const SILENCIOS = [['22:00', '07:00'], ['23:00', '08:00'], ['', '']];
 export function carregarCaixas() {
@@ -58,9 +58,13 @@ function caixasOpcoes(e, C) {
   const chip = (a, v, on, icone, nome, papel = { 'aria-pressed': on }) => html`<button class="chip${on ? ' on' : ''}" data-a="${a}" data-v="${v}" ${attrs(papel)}>${ic(icone, 'ic-s')}${nome}</button>`;
   const um = on => ({ role: 'radio', 'aria-checked': on }), sil = SILENCIOS.findIndex(([de, ate]) => de === C.de && ate === C.ate), outro = !!S.outro.caixas || sil < 0;
   const hora = (id, icone, nome, v) => html`<div class="campo">${rotulo(id, icone, nome)}<input id="${id}" class="inp" type="text" inputmode="numeric" data-hora maxlength="5" autocomplete="off" placeholder="${nome === 'De' ? '22:00' : '07:00'}" .value=${valorVivo(digitado(id, v))}></div>`;
-  return html`<div class="campo" id="caixas-onde">${tituloLinha('speaker', 'Onde falar')}
-        <div class="chips-tempo" role="group" aria-label="Onde falar">${R.caixas.map(x => chip('caixa-onde', x.id, C.onde.includes(x.id), 'speaker', x.nome))}</div>
-        ${fora.length ? html`<span class="dica">Sem resposta agora: ${juntarE(fora)}.</span>` : ''}${minhas.length < C.onde.length ? html`<span class="dica">Uma caixa escolhida saiu do Home Assistant.</span>` : ''}</div>
+  const outras = R.caixas.filter(x => x.outra && !C.onde.includes(x.id)), certas = R.caixas.filter(x => !outras.includes(x)), chips = l => l.map(x => chip('caixa-onde', x.id, C.onde.includes(x.id), 'speaker', x.nome));
+  return html`${certas.length || C.onde.length ? html`<div class="campo" id="caixas-onde">${tituloLinha('speaker', 'Onde falar')}
+        ${certas.length ? html`<div class="chips-tempo" role="group" aria-label="Onde falar">${chips(certas)}</div>` : ''}
+        ${fora.length ? html`<span class="dica">Sem resposta agora: ${juntarE(fora)}.</span>` : ''}${minhas.length < C.onde.length ? html`<span class="dica">Uma caixa escolhida saiu do Home Assistant.</span>` : ''}</div>` : ''}
+      ${outras.length ? html`<div class="campo" id="caixas-outras">${tituloLinha('music', 'Outras que tocam som')}
+        <div class="chips-tempo" role="group" aria-label="Outras que tocam som">${chips(outras)}</div>
+        <span class="dica">Nem todas falam um recado. Escolha uma e toque em Testar.</span></div>` : ''}
       ${minhas.some(x => x.sino) ? html`<div class="campo" id="caixas-como">${tituloLinha('bell', 'Como a Alexa avisa')}
         <div class="chips-tempo" role="radiogroup" aria-label="Como a Alexa avisa">${chip('caixa-como', '', !C.sino, 'speaker', 'Só a voz', um(!C.sino))}${chip('caixa-como', '1', C.sino, 'bell', 'Sininho antes', um(C.sino))}</div></div>` : ''}
       <div class="campo" id="caixas-que">${tituloLinha('list-checks', 'O que falar')}

@@ -55,11 +55,12 @@ describe("Mais › Calendários › Personalizar", () => {
     assert.match(controle(app, (x) => x.text === "Verde" && x.on.click, "Verde").attrs, /class="tsw on" role="radio" aria-checked="true"/, "the green, marked");
     controle(app, (x) => x.aria === "Mostrar na agenda" && x.on.change, "Mostrar na agenda").on.change(ev({ target: { checked: false } }));
     assert.equal(app._form.hidden, true);
+    controle(app, (x) => x.aria === "Já avisa no celular" && x.on.change, "Já avisa no celular").on.change(ev({ target: { checked: true } }));
     const prefs = [];
     const gravar = app.api.setCalendarPrefs.bind(app.api);
     app.api.setCalendarPrefs = async (id, mud) => (prefs.push([id, mud]), gravar(id, mud));
     await controle(app, (x) => x.text === "Salvar" && x.on.click, "Salvar").on.click(ev());
-    assert.deepEqual(prefs, [[c.id, { name: "Agenda da Ana", color: "verde", hidden: true }]]);
+    assert.deepEqual(prefs, [[c.id, { name: "Agenda da Ana", color: "verde", hidden: true, avisa: true }]]);
     assert.equal(app._sheet, null);
     assert.equal(avisos.at(-1), "Calendário salvo");
     await espera(30);

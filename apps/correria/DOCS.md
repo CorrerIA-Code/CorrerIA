@@ -917,7 +917,8 @@ Em **Mais › Configurações › Integrações › Perguntar por voz** (desliga
 
 Em **Mais › Configurações › Integrações › Caixas de som › Falar nas caixas da casa** (desligado de início), a caixa do cômodo fala o recado. Precisa do Home Assistant.
 
-- **Onde falar**: os **Echo** vêm da integração [Alexa Devices](https://www.home-assistant.io/integrations/alexa_devices/). As outras caixas precisam também de uma de [texto para fala](https://www.home-assistant.io/integrations/tts/) em português. A TV e os grupos da Alexa não entram.
+- **Onde falar**: as caixas de som que há no Home Assistant. Os **Echo** vêm da integração [Alexa Devices](https://www.home-assistant.io/integrations/alexa_devices/). As de outras marcas precisam também de uma de [texto para fala](https://www.home-assistant.io/integrations/tts/) em português.
+- **Outras que tocam som**: o que toca um arquivo, mas não diz que é uma caixa, e o grupo da Alexa, que fala em todas as caixas dele. Escolha uma e toque em **Testar**. A TV não entra.
 - **Como a Alexa avisa**: só a voz, ou o sininho antes, com as comunicações ligadas no aparelho.
 - **O que falar**: **Remédio atrasado** (o nome do remédio nunca é dito; uma dose atrasada há mais de 2 horas já não é falada), **Ronda concluída** e **Ronda atrasada**, uma vez por dia.
 - **Horário de silêncio**: das 22:00 às 07:00 de início. **Testar na caixa** fala na hora.

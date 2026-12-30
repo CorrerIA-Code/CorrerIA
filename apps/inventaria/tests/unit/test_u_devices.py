@@ -43,7 +43,7 @@ ENTS = [
     ent("sensor.cel_battery_level", "d-cel", "mobile_app"), ent("binary_sensor.cel_fraca", "d-cel", "mobile_app"),
 ]
 ESTADOS = [
-    bat("sensor.porta_bateria", 12), {"entity_id": "sensor.porta_battery_type", "state": "2x CR2032", "attributes": {}},
+    bat("sensor.porta_bateria", 12), {"entity_id": "sensor.porta_battery_type", "state": "2x CR2032", "attributes": {"battery_type": "CR2032", "battery_quantity": 2}},
     {"entity_id": "media_player.tv", "state": "on", "attributes": {}}, bat("sensor.cel_battery_level", 80),
     {"entity_id": "binary_sensor.cel_fraca", "state": "on", "attributes": {"device_class": "battery"}},
 ]
@@ -65,6 +65,10 @@ class AsContas(UnitBase):
         self.assertEqual(A.compra_de({"tipo": "Pilha chata (média)", "n": 1})["id"], "pilha:pilha-chata-media")
         self.assertIsNone(A.compra_de(A.clean_pilha("Recarregável")), "não há o que comprar")
         self.assertIsNone(A.compra_de(None))
+
+    def test_quem_diz_a_pilha_pelo_que_o_sensor_traz(self):
+        says = lambda **a: A._diz_a_pilha({"state": "CR2032", "attributes": a})  # noqa: E731
+        self.assertEqual((says(battery_type="CR2032"), says(battery_type="CR2032", device_class="battery"), says(), A._diz_a_pilha({})), (True, False, False, False), "o da carga também traz o tipo, e continua sendo a carga")
 
     def test_o_battery_notes(self):
         notas = lambda st, **a: A._das_notas({"state": st, "attributes": a})  # noqa: E731

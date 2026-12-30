@@ -66,11 +66,31 @@ describe("o Avisar antes na janela", () => {
     assert.match(dito(app), /^Avisar antes · 1 hora/);
   });
 
-  it("num calendário do Google, que já avisa, o campo não aparece", async () => {
+  it("um calendário novo: a pergunta vem embaixo do primeiro aviso, uma vez só; Já avisa tira o campo", async () => {
     const app = await novoApp();
     app._openForm({ date: new Date(2026, 11, 20) });
     await espera(0);
-    app._entities = { ...app._entities, [app._form.cal]: { ...(app._entities || {})[app._form.cal], platform: "google" } };
+    const id = app._form.cal;
+    await app._saveCalPrefs(id, { avisa: null });
+    assert.doesNotMatch(dito(app), /já avisa no celular/, "sem aviso escolhido, sem a pergunta");
+    click(campo(app), "1 hora");
+    assert.match(dito(app), /já avisa no celular por outro aplicativo.* Já avisa Não avisa$/);
+    click(campo(app), "Não avisa");
+    await espera(30);
+    assert.equal(app._cal(id).avisa, false);
+    assert.doesNotMatch(dito(app), /por outro aplicativo/);
+    await app._saveCalPrefs(id, { avisa: null });
+    click(campo(app), "Já avisa");
+    await espera(30);
+    assert.equal(render(campo(app)).html, "");
+    assert.deepEqual(app._avisarDoForm(app._form), {});
+  });
+
+  it("num calendário que já avisa por outro aplicativo, o campo não aparece", async () => {
+    const app = await novoApp();
+    app._openForm({ date: new Date(2026, 11, 20) });
+    await espera(0);
+    await app._saveCalPrefs(app._form.cal, { avisa: true });
     assert.equal(render(campo(app)).html, "");
     assert.deepEqual(app._avisarDoForm({ ...app._form, avisar: 60 }), {});
     assert.equal(app._avisarDe({ uid: "x", cal: app._form.cal, key: "k" }), null);

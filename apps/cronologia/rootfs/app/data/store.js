@@ -15,6 +15,7 @@ import { PERFIS, KEY_RE, MAX_MED_INFO, cleanSaved } from "../ai/medicine-info.js
 import { cleanEstoque, tira, soma } from "../services/medicine-stock.js";
 import { limpaVez } from "../services/take-turns.js";
 import { limpaAvisar } from "../services/calendar-notices.js";
+import { cleanCalendar } from "./calendar-prefs.js";
 import { cleanChegar } from "../services/leave-time.js";
 import { cleanShowOnly } from "../integrations/football.js";
 import { limpaDiarista, limpaFaxina } from "../services/cleaner-rules.js";
@@ -59,20 +60,11 @@ const fail = (message) => {
   throw err;
 };
 
-/** Validated changes for one calendar ({name, color, hidden}); null clears a field. */
-function cleanCalendar(raw) {
-  if (!raw || typeof raw !== "object") fail("ajustes inválidos");
-  const out = {};
-  if ("name" in raw) out.name = raw.name == null ? null : String(raw.name).trim().slice(0, 60) || null;
-  if ("color" in raw) out.color = COLORS.includes(raw.color) ? raw.color : null;
-  if ("hidden" in raw) out.hidden = raw.hidden ? true : null;
-  return out;
-}
-
 function cleanApp(raw) {
   if (!raw || typeof raw !== "object") fail("ajustes inválidos");
   const out = {};
   if ("accent" in raw) out.accent = COLORS.includes(raw.accent) ? raw.accent : null;
+  if ("cal_perguntado" in raw) out.cal_perguntado = raw.cal_perguntado ? true : null; // as respostas da versão de antes já vieram (data/calendar-prefs.js)
   // Mais › Configurações › Aparência › Cor do dia: on unless turned off (false); null = back to on
   if ("accent_daily" in raw) out.accent_daily = raw.accent_daily === false ? false : null;
   if ("week_start" in raw) out.week_start = raw.week_start === 1 ? 1 : raw.week_start === 0 ? 0 : null;

@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.237.0
+
+- **Falar nas caixas da casa**: a lista mostra as caixas de som de qualquer marca. As que você já escolheu continuam.
+- **Outras que tocam som**: o que toca um arquivo, mas não diz que é uma caixa, aparece à parte, com o grupo da Alexa. Escolha uma e toque em **Testar**.
+- **Último backup**: o lugar aparece com o nome que o Home Assistant dá ao serviço, mesmo que ele seja novo.
+
 ## 1.236.0
 
 - **Google, Microsoft, Spotify e WhatsApp**: a versão que o CorrerIA usa para falar com cada um vem de uma tabela. Quando uma delas muda, a nova chega sem atualizar o módulo.

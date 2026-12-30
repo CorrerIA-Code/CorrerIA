@@ -7,6 +7,7 @@ import { somaDias, ymdDe } from "../data/history.js";
 import { log } from "../shared/http.js";
 import { HA_REST, TOKEN, store, ha, SEM_CONEXAO, calStates, calWatchers, coded } from "./context.js";
 import { noites, todos, home } from "./wiring.js";
+import { bringOldAnswers } from "../data/calendar-prefs.js";
 import { pushPrefs } from "./options.js";
 
 // The search of the Calendário (a year back and one ahead) with the 62 days each window holds before it (BACK_DAYS in events.js) and the week after:
@@ -86,6 +87,7 @@ export async function registry() {
     const antes = JSON.stringify(regKnown);
     regKnown = entities;
     noites.registro(ents, devs);
+    if (bringOldAnswers(store, entities) && home.onPrefs) home.onPrefs();
     if (JSON.stringify(entities) !== antes) home.changed();
   } catch (err) {
     log.warn(`Registro de entidades indisponível: ${err.message}`);

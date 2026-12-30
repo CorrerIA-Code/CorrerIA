@@ -18,8 +18,8 @@ import { loadPeople } from "./settings-integrations.js";
 import { joinE } from "./settings-news.js";
 import { garAvisoOn } from "./settings-options.js";
 
-// Opções › Novidades: logo abaixo de Apps do celular, os apps que o sensor achou, recolhidos em Apps detectados (n), com os celulares que têm o
-// sensor ligado e, de cada app, de quem, quando foi usado e se é acompanhado; sem app, o que fazer
+// Opções › Novidades: logo abaixo de Apps do celular, os apps que o sensor achou, recolhidos em Apps detectados (n), embaixo dos celulares de onde eles
+// vêm; de cada app, de quem, quando foi usado e se é acompanhado; sem app, o que fazer
 export let appsDetAberto = false, appsInatAberto = false, appsDetBusca = "";
 export function setAppsDetBusca(v) { return (appsDetBusca = v); }
 // Buscar app, pelo nome ou pelo pacote, sem acento; mostra só os que batem (e abre Inativos se um estiver lá)
@@ -39,11 +39,26 @@ export function filtraAppsDet() {
   const nada = $("[data-apps-nada]", box);
   if (nada) nada.hidden = !q.trim() || n > 0;
 }
+/** De quais celulares vêm os apps: uma chave por sensor que diz o app aberto; o que ninguém escolheu vem como sugestão. */
+function sensorsHtml(A) {
+  const L = A.da_casa || [];
+  if (!L.length) return "";
+  return html`<div class="app-sensors"><p class="help">De quais celulares vêm os apps:</p><ul class="app-det-l">${L.map((x) => {
+    const id = "app-sensor-" + x.entity.replace(/[^a-z0-9]/gi, "-");
+    return html`<li class="app-det"><div class="app-det-t"><b id="${id}">${x.nome}</b>
+        <span class="nm">${x.sumiu ? "O sensor não existe mais. Desligue." : [!x.on && x.sugestao ? "Sugestão" : "", joinE(x.pessoas || []), x.agora || "Sem app agora"].filter(Boolean).join(" · ")}</span></div>
+        <label class="switch"><input type="checkbox" role="switch" switch data-input="app-sensor" data-sensor="${x.entity}" aria-labelledby="${id}" .checked=${live(!!x.on)}><span class="track" aria-hidden="true"></span></label></li>`;
+  })}</ul></div>`;
+}
+export function chosenSensors(sensor, on) {
+  const now = ((newsOv && newsOv.apps && newsOv.apps.da_casa) || []).filter((x) => x.on).map((x) => x.entity).filter((x) => x !== sensor);
+  return on ? [...now, sensor] : now;
+}
 export function appsDetHtml() {
   const A = newsOv && newsOv.apps;
   if (!A) return html`<p class="help">Procurando os apps dos celulares…</p>`;
   const L = (A.lista || []).toSorted((x, y) => x.nome.localeCompare(y.nome, "pt-BR"));
-  if (!L.length) return html`<p class="help">${A.sensores ? APPS_NENHUM : APPS_SEM_SENSOR()}</p>${encontrarBtn()}`;
+  if (!L.length) return html`${sensorsHtml(A)}<p class="help">${A.sensores ? APPS_NENHUM : (A.da_casa || []).length ? "Ligue o seu celular aqui em cima." : APPS_SEM_SENSOR()}</p>${encontrarBtn()}`;
   // Cada app com a sua chave: desligada, fica fora da pesquisa das novidades (a escolha da pessoa vale sobre a da IA); ligada, é conferido. Um novo
   // vem ligado (a IA ainda vai escolher); um que a IA deixou de fora vem desligado, com o porquê.
   const on = (a) => a.conferir === true || !!a.res || (a.conferir == null && !a.manual);
@@ -60,8 +75,8 @@ export function appsDetHtml() {
   };
   const ativos = L.filter(on), inativos = L.filter((a) => !on(a));
   const busca = appsDetBusca.trim(), bate = (a) => appBate(a, busca);
-  return html`<details class="news-out apps-det" ?open=${live(!!appsDetAberto)}><summary>${ic("chev", "sm")}${oti("phone")}Apps detectados (${int(L.length)})</summary>
-      ${(A.celulares || []).length ? html`<p class="help">Com o sensor: ${joinE(A.celulares)}.</p>` : ""}${encontrarBtn()}
+  return html`${sensorsHtml(A)}<details class="news-out apps-det" ?open=${live(!!appsDetAberto)}><summary>${ic("chev", "sm")}${oti("phone")}Apps detectados (${int(L.length)})</summary>
+      ${encontrarBtn()}
       ${L.length > 6 ? pedacos([procurar({ 'data-input': 'apps-busca' }, "Procurar app", appsDetBusca), buscaNada("apps-busca", { 'data-apps-nada': '', ...(busca && !L.some(bate) ? null : { hidden: true }) })]) : ""}
       ${ativos.length ? html`<ul class="app-det-l" data-resultados>${ativos.map(row)}</ul>` : ""}
       ${inativos.length ? html`<details class="news-out apps-inativos" ?open=${live(!!(appsInatAberto || (busca && inativos.some(bate))))} ?hidden=${live(!!busca && !inativos.some(bate))}><summary>${ic("chev", "sm")}${oti("archive")}Inativos (${int(inativos.length)})</summary>

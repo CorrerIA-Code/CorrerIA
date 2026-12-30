@@ -13,6 +13,7 @@ from services import news as news_mod
 from services import news_batch
 from services import opinion
 from services import phone_apps
+from routes import options
 import settings
 from services import repair_or_replace as conserto_m
 from assistant import values_inventaria as values
@@ -253,9 +254,27 @@ def _apagar_pesquisa(a) -> str:
     return json.dumps({"item": it.get("name"), "id": it["id"], "apagado": o_que}, ensure_ascii=False)
 
 
+def _app_sensors(a) -> str:
+    """De quais celulares vêm os apps: lista, liga ou desliga um sensor."""
+    house = phone_apps.apps_collect(force=True).get("celulares") or []
+    show = lambda x: f"{x.get('nome')} ({x.get('entity')})"  # noqa: E731
+    if a["acao"] == "sensores":
+        on, off = [show(x) for x in house if x.get("on")], [show(x) for x in house if not x.get("on")]
+        return ("Os apps vêm de: " + "; ".join(on) if on else "Nenhum celular ligado") + ("." if not off else ". Também dizem o app aberto: " + "; ".join(off) + ".")
+    v = str(a.get("sensor") or "").strip()
+    x = next((x for x in house if x.get("entity") == v.lower() or text.fold(str(x.get("nome") or "")) == text.fold(v)), None) if v else None
+    if not x:
+        raise values.ErroFerramenta(f"Sensor não encontrado: {v or '(vazio)'}. Os que dizem o app aberto: {', '.join(show(x) for x in house) or 'nenhum'}.")
+    on = a["acao"] == "usar_sensor"
+    options.aplicar_ajustes({"news_sensores": [y["entity"] for y in house if y.get("on") and y is not x] + ([x["entity"]] if on else [])})
+    return f"{x['nome']}: {'os apps dele entram' if on else 'os apps dele não entram mais'} nas Novidades."
+
+
 def _apps_novidades(a) -> str:
     phone_apps.need_apps_on()
     apps = phone_apps.apps_read()["apps"]
+    if a.get("acao") in ("sensores", "usar_sensor", "tirar_sensor"):
+        return _app_sensors(a)
     n = news_mod.news_read()
     nomes = {p: phone_apps.app_name(p, apps, n.get("apps_triagem"), n.get("apps_nomes")) for p in apps}
     if a.get("acao") == "listar":
@@ -268,7 +287,7 @@ def _apps_novidades(a) -> str:
         phone_apps.app_remove(pkg)
         return f"App tirado das novidades: {nomes[pkg]}. Volta se for usado de novo no celular."
     if a.get("acao") != "renomear":
-        raise values.ErroFerramenta("acao: listar, renomear ou apagar.")
+        raise values.ErroFerramenta("acao: listar, renomear, apagar, sensores, usar_sensor ou tirar_sensor.")
     phone_apps.app_rename({"pacote": pkg, "nome": a.get("novo_nome") or ""})
     novo = " ".join(str(a.get("novo_nome") or "").split())
     return f"{nomes[pkg]} agora se chama {novo}." if novo else f"{nomes[pkg]} volta ao nome de antes."

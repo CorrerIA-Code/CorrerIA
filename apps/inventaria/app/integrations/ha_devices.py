@@ -58,8 +58,14 @@ def compra_de(p) -> dict | None:
     return {"id": "pilha:" + (re.sub(r"[^a-z0-9]+", "-", fold(p["tipo"])).strip("-") or "outra"), "name": f"Pilha {p['tipo']}"}
 
 
+def _diz_a_pilha(estado) -> bool:
+    """Um sensor que diz qual pilha o aparelho usa (o do Battery Notes é assim): ele traz o tipo num atributo, e não é o da carga."""
+    a = estado.get("attributes") or {}
+    return "battery_type" in a and a.get("device_class") != "battery"
+
+
 def _das_notas(estado) -> dict | None:
-    """O tipo que o complemento Battery Notes sabe (o sensor …_battery_type dele)."""
+    """O tipo e quantas, de um sensor que diz a pilha."""
     a, st = estado.get("attributes") or {}, str(estado.get("state") or "").strip()
     tipo, n = a.get("battery_type"), a.get("battery_quantity")
     if not tipo and fold(st) not in SEM_ESTADO:
@@ -112,7 +118,7 @@ def montar(devs, ents, areas, estados, limpa=lambda s: s) -> list[dict]:
             s = est.get(eid)
             if not s:
                 continue
-            if e.get("platform") == "battery_notes" and (eid.endswith("_battery_type") or str(e.get("unique_id") or "").endswith("_battery_type")):
+            if eid.startswith("sensor.") and _diz_a_pilha(s):
                 x["pilha"] = x["pilha"] or _das_notas(s)
                 continue
             n = _bateria(eid, s)

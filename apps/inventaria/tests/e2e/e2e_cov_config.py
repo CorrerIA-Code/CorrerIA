@@ -109,8 +109,8 @@ async def body(r, p):
         window.parent = { correriaSite: { base: 'site', apps: [], pessoa: 'Ana', conta: '#' } }; monta(); window.parent = window;
         res.push(sl().includes('no aplicativo CorrerIA, abra A sua conta › Este celular') && !sl().includes('Home Assistant'));
         const ai = T.S.settings.ai; T.S.settings.ai = false; monta(); res.push(!sl().includes('Encontrar apps')); T.S.settings.ai = ai;
-        T.newsOv = { apps: { lista: APPS, sensores: 1, celulares: ['Celular da Ana', 'Celular do Beto'] } };
-        T.appsDetBusca = 'App Exemplo 3'; monta(); res.push(document.querySelector('#view .apps-inativos').open, sl().includes('Com o sensor'));
+        T.newsOv = { apps: { lista: APPS, sensores: 1, da_casa: [{ entity: 'sensor.a', nome: 'Celular da Ana', agora: 'Rádio', pessoas: ['Ana'], on: true, sugestao: true }, { entity: 'sensor.b', nome: 'Celular do Beto', agora: '', pessoas: [], on: false, sugestao: true }, { entity: 'sensor.c', nome: 'sensor.c', on: true, sumiu: true }] } };
+        T.appsDetBusca = 'App Exemplo 3'; monta(); res.push(document.querySelector('#view .apps-inativos').open, sl().includes('Ana · Rádio') && sl().includes('Sugestão · Sem app agora') && sl().includes('O sensor não existe mais') && T.chosenSensors('sensor.b', true).join() === 'sensor.a,sensor.c,sensor.b' && T.chosenSensors('sensor.a', false).join() === 'sensor.c');
         T.appsDetBusca = 'App Exemplo 1'; monta(); res.push(document.querySelector('#view .apps-inativos').hidden);
         T.appsDetBusca = 'zzz'; monta(); res.push(!document.querySelector('#view [data-apps-nada]').hidden);
         T.appsDetBusca = '4 exemplo'; T.filtraAppsDet(); res.push(document.querySelector('#view .apps-inativos').open);

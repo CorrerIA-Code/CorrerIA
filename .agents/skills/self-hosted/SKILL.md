@@ -33,6 +33,7 @@ site que deve responder igual.
   `device.js`. Sem isso, a novidade não funciona na casa sem Home Assistant.
 - O que o Home Assistant não respondeu e o que não existe são coisas diferentes: diga qual é.
 - `modelo` (`/api/template`) não existe no site: tire o mesmo dos estados.
+- O nome de uma integração (`platform`) não decide nada: vale o que o aparelho diz que faz (`supported_features`, `device_class`, os atributos), e a pessoa escolhe.
 
 ## O programa do site e os aplicativos
 

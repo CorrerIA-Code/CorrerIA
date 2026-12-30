@@ -33,7 +33,7 @@ As TVs, as lâmpadas e os sensores que o Home Assistant já conhece podem entrar
 - **Em qual cômodo?**: quando o cômodo não existe aqui, o InventarIA pergunta onde pôr ou cria um com o mesmo nome.
 - **Associar** liga o aparelho a um item que já existe, até 8 por item. **Desassociar** solta, e o item continua.
 - O número de série e o endereço do aparelho na rede não vêm.
-- **Pilha**: no **Editar** do item, escolha o tipo e quantas usa. Com o **Battery Notes** no Home Assistant, o tipo vem de lá.
+- **Pilha**: no **Editar** do item, escolha o tipo e quantas usa. Se um sensor do aparelho diz o tipo no Home Assistant, como os do **Battery Notes**, ele vem de lá.
 - Desligando a chave, os itens ficam. A pilha e a associação voltam ao ligar de novo.
 
 **Gasto de luz** (vem desligado; no mesmo cartão): quanto cada item gasta por mês, na ficha e nos Gráficos.

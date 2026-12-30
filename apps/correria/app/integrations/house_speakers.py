@@ -1,9 +1,11 @@
 """Falar nas caixas da casa, para quem está sem o celular na mão: o remédio que passou da hora e as rondas. Desligado de início, e só nas
-caixas que a pessoa escolher. São as que o Home Assistant tem para recado:
+caixas que a pessoa escolher. Quais servem, o próprio Home Assistant diz, pelo que cada aparelho sabe fazer, nunca pelo nome da integração:
 
-- os Echo da integração Alexa Devices: cada um dá duas entidades notify, a que só fala (speak) e a que toca o sininho antes (announce). O
-grupo de caixas só tem a segunda, e fica de fora: um recado não sai em todas as Alexas de uma vez;
-- as outras (media_player que toca um arquivo), pela Texto para fala (tts.speak). A TV fica de fora.
+- a caixa que recebe o recado por entidades notify (os Echo): a que só fala e a que também leva um título, que toca o sininho antes. O grupo
+de caixas só tem a segunda, e fica nas «outras»: um recado só sai em todas as Alexas de uma vez se a pessoa escolher;
+- as outras (media_player que toca um arquivo), pela Texto para fala (tts.speak). A TV e a conta de música (um serviço, não um aparelho) ficam de fora.
+
+A que não diz que é uma caixa de som vai para as «outras»: a pessoa decide.
 
 O nome do remédio e os valores em dinheiro nunca são falados, porque a casa toda ouve; o nome do remédio também não vai para o registro.
 No horário de silêncio, nada; o remédio atrasado mais de 2 horas já não é falado (melhor calar que mandar tomar a dose da noite de
@@ -23,10 +25,9 @@ EM_PALAVRAS = {"remedio": "o remédio atrasado", "ronda": "a ronda concluída", 
 DE, ATE = "22:00", "07:00"
 HORA = re.compile(r"(?:[01]\d|2[0-3]):[0-5]\d")
 ID = re.compile(r"(?:notify|media_player)\.[a-z0-9_]{1,200}")
-TOCA_ARQUIVO = 512    # MediaPlayerEntityFeature.PLAY_MEDIA
-ALEXA = "alexa_devices"
-# o que tem media_player mas não é caixa para recado: os Echo (falam pelo notify deles) e as contas de música e de filme
-NAO_FALAM = {ALEXA, "alexa_media", "spotify", "plex", "jellyfin", "emby"}
+TOCA_ARQUIVO, ANUNCIA = 512, 1 << 20    # MediaPlayerEntityFeature: PLAY_MEDIA e MEDIA_ANNOUNCE
+COM_TITULO = 1    # NotifyEntityFeature.TITLE
+SININHO = re.compile(r"announce|anuncio|anúncio|sino|chime", re.I)  # num Home Assistant que ainda não diz o que a entidade aceita
 ATRASADO = re.compile(r"atrasado (\d{1,4}) (min|h)(?: · (.{1,80}))?")
 VELHO_MIN = 120
 GUARDA_SEG = 300
@@ -49,26 +50,43 @@ def _nome(estado, r):
     return nome
 
 
-def listar(estados, registro, com_voz):
-    """[{id, nome, tipo: alexa ou voz, sino?: a entidade que toca o sininho antes, fora?}] pelo nome. com_voz: há Texto para fala."""
+def _toca_o_sino(estado, r):
+    aceita = (estado.get("attributes") or {}).get("supported_features")
+    return bool(aceita & COM_TITULO) if isinstance(aceita, int) and aceita else bool(SININHO.search(f"{r.get('translation_key') or ''} {str(r.get('unique_id') or '').rsplit('-', 1)[-1]}"))
+
+
+def listar(estados, registro, com_voz, aparelhos=(), escolhidas=()):
+    """[{id, nome, tipo: alexa (fala por uma entidade notify) ou voz, sino?: a entidade que toca o sininho antes, fora?, outra?: não diz que é uma caixa de som}] pelo
+    nome. com_voz: há Texto para fala. escolhidas: a que a pessoa já usa fica na lista, mesmo sem dizer que serve."""
     est = {s["entity_id"]: s for s in estados if isinstance(s, dict) and s.get("entity_id")}
     reg = {r["entity_id"]: r for r in registro if isinstance(r, dict) and r.get("entity_id")}
+    servicos = {d.get("id") for d in aparelhos if isinstance(d, dict) and d.get("entry_type") == "service"}
     fora = lambda i: (est.get(i) or {}).get("state") == "unavailable"  # noqa: E731
-    echos, out = {}, []
+    tem = {}  # o que há em cada aparelho: os domínios e, se há, a classe do media_player
     for i, r in reg.items():
-        modo = r.get("translation_key") or str(r.get("unique_id") or "").rsplit("-", 1)[-1]
-        if r.get("platform") == ALEXA and i.startswith("notify.") and i in est and modo in ("speak", "announce") and not r.get("hidden_by"):
-            echos.setdefault(r.get("device_id"), {})[modo] = r
-    for e in echos.values():
-        if "speak" in e:
-            i = e["speak"]["entity_id"]
-            out.append({"id": i, "nome": _nome(est[i], e["speak"]), "tipo": "alexa", **({"sino": e["announce"]["entity_id"]} if "announce" in e and not fora(e["announce"]["entity_id"]) else {}), **({"fora": True} if fora(i) else {})})
+        if r.get("device_id"):
+            tem.setdefault(r["device_id"], {})[i.split(".")[0]] = ((est.get(i) or {}).get("attributes") or {}).get("device_class")
+    vozes, out = {}, []
+    for i, r in reg.items():
+        do = tem.get(r.get("device_id")) or {}
+        if i.startswith("notify.") and i in est and do and not r.get("hidden_by") and r["device_id"] not in servicos and "device_tracker" not in do and do.get("media_player") != "tv":
+            vozes.setdefault(r["device_id"], {}).setdefault("sino" if _toca_o_sino(est[i], r) else "fala", r)
+    for d, e in vozes.items():
+        if "fala" in e:
+            i, sino = e["fala"]["entity_id"], (e.get("sino") or {}).get("entity_id")
+            out.append({"id": i, "nome": _nome(est[i], e["fala"]), "tipo": "alexa", **({"sino": sino} if sino and not fora(sino) else {}), **({"fora": True} if fora(i) else {}),
+                        **({} if sino or "media_player" in tem[d] else {"outra": True})})
+        elif "media_player" in tem[d]:
+            i = e["sino"]["entity_id"]
+            out.append({"id": i, "nome": _nome(est[i], e["sino"]), "tipo": "alexa", "outra": True, **({"fora": True} if fora(i) else {})})
+    ja = {d for d, e in vozes.items() if "fala" in e or "media_player" in tem[d]}
     for i, s in est.items():
         a, r = s.get("attributes") or {}, reg.get(i) or {}
         toca = a.get("supported_features")
-        if com_voz and i.startswith("media_player.") and isinstance(toca, int) and toca & TOCA_ARQUIVO and a.get("device_class") != "tv" \
-                and r.get("platform") not in NAO_FALAM and not r.get("hidden_by"):
-            out.append({"id": i, "nome": _nome(s, {"entity_id": i}), "tipo": "voz", **({"fora": True} if fora(i) else {})})
+        serve = isinstance(toca, int) and toca & TOCA_ARQUIVO and a.get("device_class") != "tv" and r.get("device_id") not in servicos | ja and not r.get("hidden_by")
+        if com_voz and i.startswith("media_player.") and (serve or i in escolhidas):
+            caixa = i in escolhidas or a.get("device_class") == "speaker" or toca & ANUNCIA
+            out.append({"id": i, "nome": _nome(s, {"entity_id": i}), "tipo": "voz", **({"fora": True} if fora(i) else {}), **({} if caixa else {"outra": True})})
     return sorted(out, key=lambda x: (dobrar(x["nome"]), x["id"]))
 
 
@@ -129,10 +147,11 @@ def frase_ronda(nome, onde, pessoa, faltam):
 
 
 class Caixas:
-    """opcoes: a config; estados, registro, motores: do Home Assistant, e um erro neles sobe; chamar(servico, corpo)."""
+    """opcoes: a config; estados, registro, aparelhos, motores: do Home Assistant, e um erro neles sobe; chamar(servico, corpo)."""
 
-    def __init__(self, arq, *, opcoes, estados, registro, motores, chamar, log, agora=datetime.now, relogio=time.time):
+    def __init__(self, arq, *, opcoes, estados, registro, motores, chamar, log, aparelhos=lambda: [], agora=datetime.now, relogio=time.time):
         self.arq, self.opcoes, self.estados, self.registro, self.motores, self.chamar = arq, opcoes, estados, registro, motores, chamar
+        self.aparelhos = aparelhos
         self.log, self.agora, self.relogio = log, agora, relogio
         self.trava, self.guardado, self.falados, self.tentando = threading.RLock(), None, {}, None
 
@@ -142,7 +161,7 @@ class Caixas:
             if not forcar and self.guardado and self.relogio() - self.guardado[0] < GUARDA_SEG:
                 return self.guardado[1]
         v = voz(self.motores())
-        r = {"caixas": listar(self.estados(), self.registro(), bool(v)), "voz": v}
+        r = {"caixas": listar(self.estados(), self.registro(), bool(v), self.aparelhos(), self.opcoes().get("falar_onde") or ()), "voz": v}
         with self.trava:
             self.guardado = (self.relogio(), r)
         return r

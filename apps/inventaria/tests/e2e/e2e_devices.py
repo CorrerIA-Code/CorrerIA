@@ -41,7 +41,7 @@ async def body(r, p):
     ha.registry = [{"entity_id": f"sensor.{i[2:]}", "device_id": i, "platform": "zha", "unique_id": i} for i, *_ in DEVS] + [
         {"entity_id": "sensor.porta_battery_type", "device_id": "d-porta", "platform": "battery_notes", "unique_id": "x_battery_type"}]
     ha.states = [*ha.states, {"entity_id": "sensor.porta", "state": "12", "attributes": {"device_class": "battery", "unit_of_measurement": "%"}},
-                 {"entity_id": "sensor.porta_battery_type", "state": "CR2032", "attributes": {}}]
+                 {"entity_id": "sensor.porta_battery_type", "state": "CR2032", "attributes": {"battery_type": "CR2032", "battery_quantity": 1}}]
     r.start(search=False, mock_ai=False, ha=ha, env={"INV_ECONOMIA": arq})
     r.api("PUT", "api/settings", {"consumiveis": True, "bens": True})
     b = await r.browser(p)

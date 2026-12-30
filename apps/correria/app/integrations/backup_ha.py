@@ -5,7 +5,8 @@ data. «Só em casa» só sai quando nada nega: a cópia está só neste aparelh
 lugar.
 
 As escolhas (backup/config/info) trazem junto a chave que abre as cópias: daqui só saem os lugares, e nada disso vai para o registro,
-para um arquivo ou para a tela. O nome que o Home Assistant dá a cada lugar é o da conta (um e-mail): fica o do serviço."""
+para um arquivo ou para a tela. O nome que o Home Assistant dá a cada lugar é o da conta (um e-mail): fica o da integração, que ele também diz
+(manifest/list). Nenhum nome de serviço mora aqui."""
 import re
 import threading
 import time
@@ -13,11 +14,6 @@ from datetime import datetime, timedelta
 
 VALE_SEG = 3600       # a leitura vale uma hora; um backup novo (os sensores mudam) lê de novo na hora
 TENTAR_SEG = 600      # o Home Assistant não respondeu: a próxima tentativa
-# o começo do id de cada lugar é a integração dele: (o artigo, o nome)
-LUGARES = {"google_drive": ("o", "Google Drive"), "onedrive": ("o", "OneDrive"), "onedrive_for_business": ("o", "OneDrive"),
-           "cloud": ("a", "nuvem do Home Assistant"), "dropbox": ("o", "Dropbox"), "synology_dsm": ("o", "Synology"), "webdav": ("o", "WebDAV"),
-           "aws_s3": ("o", "Amazon S3"), "azure_storage": ("o", "Azure"), "sftp_storage": ("o", "SFTP"), "backblaze_b2": ("o", "Backblaze B2"),
-           "cloudflare_r2": ("o", "Cloudflare R2"), "idrive_e2": ("o", "IDrive e2")}
 
 
 def _data(x):
@@ -43,33 +39,33 @@ def em_casa(lugar):
     return lugar in ("hassio.local", "backup.local")
 
 
-def nome(lugar):
-    """(o artigo, o nome) de um lugar de fora."""
+def nome(lugar, nomes=None):
+    """(o artigo, o nome) de um lugar de fora. nomes: {integração: o nome que o Home Assistant dá a ela}; sem ele, o código dela em palavras."""
     dominio, _, resto = str(lugar).partition(".")
     if dominio == "hassio":  # uma pasta da rede, com o nome que a pessoa deu
         return "a", "pasta de rede " + resto.replace("_", " ")[:30]
-    return LUGARES.get(dominio) or ("o", dominio.replace("_", " ").title()[:30])
+    return "o", (nomes or {}).get(dominio) or dominio.replace("_", " ").title()[:30]
 
 
-def _nomes(lugares):
-    return sorted(dict.fromkeys(nome(x) for x in lugares), key=lambda n: n[1])
+def _nomes(lugares, nomes=None):
+    return sorted(dict.fromkeys(nome(x, nomes) for x in lugares), key=lambda n: n[1])
 
 
 def _junta(partes):
     return partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " e " + partes[-1]
 
 
-def onde(casa, fora):
+def onde(casa, fora, nomes=None):
     """«em casa e no Google Drive», «só em casa», «no Google Drive»."""
     if not fora:
         return "só em casa"
-    return _junta((["em casa"] if casa else []) + [f"n{a} {n}" for a, n in _nomes(fora)])
+    return _junta((["em casa"] if casa else []) + [f"n{a} {n}" for a, n in _nomes(fora, nomes)])
 
 
-def _motivo(lugar, erro, conhecidos):
+def _motivo(lugar, erro, conhecidos, nomes=None):
     """Por que a cópia não chegou a um lugar, em palavras de casa. erro: o que ele responde agora (a chave da tradução ou a frase em
     inglês), ou ""; conhecidos: os lugares que o Home Assistant tem agora, ou None sem saber."""
-    a, n = nome(lugar)
+    a, n = nome(lugar, nomes)
     sujeito = f"{a.upper()} {n}"
     if re.search(r"auth|credential|token|login|expired", erro, re.I):
         return f"{sujeito} pede para entrar de novo"
@@ -82,9 +78,9 @@ def _motivo(lugar, erro, conhecidos):
     return f"O envio para {a} {n} falhou"
 
 
-def resumo(info, escolhidos=None, conhecidos=None):
-    """O que o backup/info diz do último backup automático: {quando, casa, fora, falhou, duvida, tentou}, ou None quando a resposta não tem o formato
-    esperado. escolhidos e conhecidos leem as escolhas e os lugares de agora, só quando precisa."""
+def resumo(info, escolhidos=None, conhecidos=None, nomes=None):
+    """O que o backup/info diz do último backup automático: {quando, casa, fora, falhou, duvida, tentou, nomes?}, ou None quando a resposta não tem o formato
+    esperado. escolhidos e conhecidos leem as escolhas e os lugares de agora, e nomes(integrações), o nome de cada uma, só quando precisa."""
     if not isinstance(info, dict) or not isinstance(info.get("backups"), list) or "last_completed_automatic_backup" not in info:
         return None
     dele = [(d, b) for b in info["backups"] if isinstance(b, dict) and b.get("with_automatic_settings") is True and (d := _data(b.get("date")))]
@@ -98,7 +94,8 @@ def resumo(info, escolhidos=None, conhecidos=None):
     chaves = info.get("agent_error_translations") if isinstance(info.get("agent_error_translations"), dict) else {}
     ids = [str(x) for x in b.get("failed_agent_ids") or [] if not em_casa(x) and str(x) not in fora]
     tem = conhecidos() if ids and conhecidos else None
-    falhou = [{"lugar": nome(x), "motivo": _motivo(x, f"{(chaves.get(x) or {}).get('translation_key') or ''} {erros.get(x) or ''}".strip(), tem)} for x in ids]
+    chamam = nomes(sorted({x.partition(".")[0] for x in [*fora, *ids]} - {"hassio"})) if nomes and (fora or ids) else {}
+    falhou = [{"lugar": nome(x, chamam), "motivo": _motivo(x, f"{(chaves.get(x) or {}).get('translation_key') or ''} {erros.get(x) or ''}".strip(), tem, chamam)} for x in ids]
     duvida = False
     if not fora and not falhou:
         # só este aparelho: o lugar de fora que não respondeu agora (ou que saiu do ar) pode ter a cópia
@@ -107,7 +104,7 @@ def resumo(info, escolhidos=None, conhecidos=None):
     # um backup que nem chegou a existir: o Home Assistant tentou depois do último e não está fazendo um agora
     parado = str(info.get("state") or "idle") == "idle"
     depois = tentou if parado and tentou and tentou > _maior(quando, feito) + timedelta(minutes=10) else None
-    return {"quando": quando, "casa": any(em_casa(x) for x in lugares), "fora": fora, "falhou": falhou, "duvida": duvida, "tentou": depois}
+    return {"quando": quando, "casa": any(em_casa(x) for x in lugares), "fora": fora, "falhou": falhou, "duvida": duvida, "tentou": depois, **({"nomes": chamam} if chamam else {})}
 
 
 def dia(quando, agora=None):
@@ -130,7 +127,7 @@ def linha(estados, lido=None, agora=None):
     if not lido.get("quando") or do_sensor and do_sensor > lido["quando"] + timedelta(hours=6):
         return r
     if not lido["duvida"]:
-        r["onde"] = onde(lido["casa"], lido["fora"])
+        r["onde"] = onde(lido["casa"], lido["fora"], lido.get("nomes"))
         r["tipo"] = "" if lido["fora"] else "casa"
     r["motivos"] = [f["motivo"] for f in lido["falhou"]]
     if lido["falhou"]:
@@ -168,10 +165,19 @@ class Backup:
             self.log(f"Backup do Home Assistant: {type(e).__name__} ao ver os lugares")
             return None
 
+    def _nomes(self, integracoes):
+        """{integração: o nome dela}, como o Home Assistant a chama."""
+        try:
+            lista = self.comando({"type": "manifest/list", "integrations": integracoes})
+            return {str(x["domain"]): " ".join(str(x["name"]).split())[:40] for x in lista or [] if isinstance(x, dict) and x.get("domain") in integracoes and x.get("name")}
+        except Exception as e:  # noqa: BLE001 (sem o nome, vale o código dela)
+            self.log(f"Backup do Home Assistant: {type(e).__name__} ao ver o nome dos lugares")
+            return {}
+
     def ler(self, sinal):
         try:
             v = resumo(self.comando({"type": "backup/info"}), lambda: self._tentar("backup/config/info", "config"),
-                       lambda: self._tentar("backup/agents/info", "agents"))
+                       lambda: self._tentar("backup/agents/info", "agents"), self._nomes)
             erro = "" if v else "a resposta mudou de formato"
         except Exception as e:  # noqa: BLE001 (o Home Assistant fora do ar, sem o backup, ou outra versão)
             v, erro = None, str(e) or type(e).__name__

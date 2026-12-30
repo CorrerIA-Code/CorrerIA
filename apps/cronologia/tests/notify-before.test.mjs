@@ -8,7 +8,7 @@ import { Home } from "../rootfs/app/services/home.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { asActor } from "../rootfs/app/helpers/actor.js";
 import { limpaAvisar, quandoE, contaDe } from "../rootfs/app/services/calendar-notices.js";
-import { antesDe, antesMin, antesTexto, antesNoDia, antesPedido, avisaSozinho, cleanAntes } from "../rootfs/app/services/notify-before.js";
+import { antesDe, antesMin, antesTexto, antesNoDia, antesPedido, cleanAntes, jaAvisa } from "../rootfs/app/services/notify-before.js";
 
 const NOW = at(2026, 11, 2, 14, 0).getTime(); // segunda
 const [ANA, BETO, CASA, GOOGLE] = ["calendar.ana", "calendar.beto", "calendar.casa", "calendar.google_ana"];
@@ -29,6 +29,7 @@ const pessoas = [["ana", "Ana"], ["beto", "Beto"]].map(([id, name]) => ({ id: `p
 function casa({ events = {}, app = {}, semCelular = [] } = {}) {
   const store = new Store(dir, makeLog());
   store.setApp(app);
+  store.setCalendar(GOOGLE, { avisa: true });
   const sent = [];
   const ha = { ready: true, sent, falha: null, subscribe: () => ({ unsubscribe() {} }), on() {} };
   ha.send = async (msg) => (sent.push(msg), ha.falha && ha.falha(msg) ? Promise.reject(new Error("sem rede")) : null);
@@ -57,7 +58,7 @@ describe("services/notify-before.js", () => {
   it("o pedido do CorrerIA, e quem já avisa sozinho", () => {
     assert.deepEqual(["10 minutos", "1 hora antes", "2 dias", "No dia", "não", "30 min", "2h"].map(antesPedido), [10, 60, 2880, 0, null, 30, 120]);
     for (const v of ["", "amanhã", "99 dias", "0 minutos"]) assert.equal(antesPedido(v), undefined, v);
-    assert.deepEqual(["google", "ms365_calendar", "local_calendar", "caldav", undefined].map(avisaSozinho), [true, true, false, false, false]);
+    assert.deepEqual([{ x: { avisa: true } }, { x: { avisa: false } }, { x: { color: "verde" } }, {}, undefined].map((prefs) => jaAvisa(prefs, "x")), [true, false, undefined, undefined, undefined]);
   });
 });
 
@@ -143,7 +144,15 @@ describe("o Avisar antes", () => {
     await agenda.tick();
     assert.deepEqual(avisos().slice(1), [["beto", "📅 Feira de ciências", "Hoje, o dia todo"]]);
   });
-  it("o calendário do Google já avisa: nada sai daqui; e o remédio tem o aviso dele", async () => {
+  it("quem diz se o calendário já avisa é a pessoa, não a integração", async () => {
+    const { store, agenda, avisos } = casa({ events: { [GOOGLE]: [dentista()] } });
+    store.setCalendar(GOOGLE, { avisa: false });
+    agenda.guarda(GOOGLE, "dent", 30);
+    mock.timers.tick(30 * 60000);
+    await agenda.tick();
+    assert.deepEqual(avisos().map(([who]) => who), ["ana", "beto"], "sem dono, vai para a casa");
+  });
+  it("o calendário que já avisa por outro aplicativo: nada sai daqui; e o remédio tem o aviso dele", async () => {
     const { agenda, avisos } = casa({ events: { [GOOGLE]: [dentista()], [ANA]: [dentista({ uid: "rem", description: "#remédio\nDose: 1" })] } });
     agenda.guarda(GOOGLE, "dent", 30);
     agenda.guarda(ANA, "rem", 30);

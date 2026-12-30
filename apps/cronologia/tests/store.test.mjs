@@ -1,5 +1,6 @@
 // store.js: what the banco keeps (/data/cronologia.db) — calendar and app settings (validated), checks,
 // alerts sent, the Recompensas points and Extrato, versions and imports.
+import { bringOldAnswers } from "../rootfs/app/data/calendar-prefs.js";
 import { at, guarda, guardado, makeLog, tmpDir } from "./helpers.mjs";
 import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
@@ -129,6 +130,26 @@ describe("Store: calendar settings", () => {
     assert.deepEqual(s.data.calendars["calendar.casa"], { name: "Casa" });
     s.setCalendar("calendar.casa", { name: "   " });
     assert.equal("calendar.casa" in s.data.calendars, false);
+  });
+  it("avisa: true, false or no answer", () => {
+    const s = fresh();
+    s.setCalendar("calendar.casa", { avisa: false });
+    assert.deepEqual(s.data.calendars["calendar.casa"], { avisa: false });
+    s.setCalendar("calendar.casa", { avisa: "sim" });
+    assert.equal("calendar.casa" in s.data.calendars, false);
+  });
+  it("quem já usava: o Google e o Outlook vêm com o «já avisa», os outros sem, uma vez só", () => {
+    const s = fresh();
+    s.setCalendar("calendar.trabalho", { avisa: false });
+    const reg = { "calendar.casa": { platform: "local_calendar" }, "calendar.ana": { platform: "google" }, "calendar.beto": { platform: "ms365_calendar" }, "calendar.trabalho": { platform: "google" } };
+    assert.equal(bringOldAnswers(s, {}), false, "sem o registro, espera");
+    assert.equal(bringOldAnswers(s, reg), true);
+    assert.deepEqual(Object.keys(reg).map((id) => s.data.calendars[id].avisa), [false, true, true, false]);
+    assert.equal(bringOldAnswers(s, { "calendar.novo": { platform: "google" } }), false);
+    assert.equal("calendar.novo" in s.data.calendars, false, "o calendário novo ninguém responde pela pessoa");
+    const nova = fresh();
+    nova.setApp({ cal_perguntado: true });
+    assert.equal(bringOldAnswers(nova, reg), false, "a casa nova já nasce sem a migração");
   });
   it("fields not sent are kept", () => {
     const s = fresh();

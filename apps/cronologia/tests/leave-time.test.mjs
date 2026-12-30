@@ -36,6 +36,7 @@ function casa({ eventos = [dentista()], minutos = [35], voos = [], app = {}, tem
   const nomes = { [ANA]: "Ana", [GOOGLE]: "Trabalho" };
   const estados = new Map(Object.keys(nomes).map((id) => [id, { state: "off", attributes: { friendly_name: nomes[id], supported_features: 7 } }]));
   const log = makeLog();
+  store.setCalendar(GOOGLE, { avisa: true });
   const home = new Home({ ha, store, log, rest: "http://ha/api", token: "", calState: () => estados, calReg: () => ({ [GOOGLE]: { platform: "google" }, [ANA]: { platform: "local_calendar" } }), gerencia: { state: { ligado: false } }, todos: null, onChange: () => {} });
   for (const id of Object.keys(nomes)) home.tracked.set(id, { sub: null, poll: null, events: id === ANA ? eventos : [], day: "2026-11-02", lido: true });
   home.persons.set("person.ana", { id: "person.ana", name: "Ana", trackers: ["device_tracker.cel_ana"] });

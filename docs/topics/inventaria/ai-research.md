@@ -52,8 +52,9 @@ Em **Mais › Configurações › Opções › Novidades**:
 Ligue em **Mais › Configurações › Opções › Novidades** (desligado de início): as Novidades acompanham também os apps que vocês usam no Android.
 
 1. No app Home Assistant de cada celular, abra **Configurações > Aplicativo complementar > Gerenciar sensores** e ligue **Último app usado**. Sem o Home Assistant, use o aplicativo CorrerIA: **A sua conta › Este celular › Escolher o que os módulos usam**, e ligue **Aplicativos usados**.
-2. Abra um app no celular por alguns minutos: ele aparece em **Apps detectados (n)**. Na primeira vez, vêm os dos últimos 10 dias.
-3. A chave de cada app diz se ele entra na pesquisa. A sua escolha vale sobre a da IA. Os desligados ficam em **Inativos (n)**.
+2. Abra um app no celular. Nas opções, embaixo da chave, o celular aparece como **Sugestão**, com o app aberto agora: ligue a chave dele. Quem já usava encontra os seus já ligados.
+3. Os apps aparecem em **Apps detectados (n)**. Na primeira vez, vêm os dos últimos 10 dias.
+4. A chave de cada app diz se ele entra na pesquisa. A sua escolha vale sobre a da IA. Os desligados ficam em **Inativos (n)**.
 
 - **Ver novidades** busca na hora. **Renomear** troca o nome; vazio, volta ao de antes. **Apagar** tira o app, que volta se for usado de novo.
 - **Encontrar com IA** adiciona sem esperar o sensor: escolha prints da lista de apps ou cole os nomes, e marque quais entram.

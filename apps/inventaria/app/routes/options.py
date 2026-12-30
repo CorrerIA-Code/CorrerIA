@@ -8,7 +8,7 @@ from ai import speech
 from data import backup, store
 from helpers import text_inventaria as text
 from integrations import apps as integrations_apps, sensors
-from services import enabled, manual_recall, news_settings
+from services import app_sensors, enabled, manual_recall, news_settings, phone_apps
 import settings
 
 
@@ -38,6 +38,12 @@ def aplicar_ajustes(body) -> dict:
             if not isinstance(body[key], bool):
                 raise settings.ApiError(400, "Use verdadeiro ou falso nesta opção.")
             upd[key] = body[key]
+    if app_sensors.CHOICE in body:
+        if not isinstance(body[app_sensors.CHOICE], list):
+            raise settings.ApiError(400, "Escolha os sensores da lista.")
+        upd[app_sensors.CHOICE] = app_sensors.clean_choice(body[app_sensors.CHOICE])
+    elif upd.get("news_apps") and store.STORE.settings.get("news_apps") is not True and app_sensors.CHOICE not in store.STORE.settings:
+        upd[app_sensors.CHOICE] = []  # quem liga agora escolhe na tela; só quem já usava recebe os que eram achados pelo nome
     # Itens da casa, bens e consumíveis: cada um com a sua chave, e pelo menos um fica ligado
     tipos = {"itens": enabled.itens_enabled(), "bens": enabled.bens_enabled(), "consumiveis": enabled.consumiveis_enabled(), **{k: upd[k] for k in ("itens", "bens", "consumiveis") if k in upd}}
     if not any(tipos.values()):
@@ -113,6 +119,8 @@ def aplicar_ajustes(body) -> dict:
     # grava ou apaga share/inventario/correria.json na hora (os novos; O App do computador; O recursos)
     if upd.keys() & {"correria", "itens", "bens", "consumiveis", "news", "news_pc", "ai", "deprec", "zones", "garantia", "garantia_cartao", "anexos", "pecas"}:
         integrations_apps.correria_publicar()
+    if app_sensors.CHOICE in upd:
+        phone_apps.read_again()
     # cria ou tira os sensores na hora (os consumíveis e as garantias, que não dependem da IA)
     if upd.keys() & {"ha_sensors", "ai", "news", "bens", "itens", "consumiveis", "cons_comodo", "garantia", "garantia_cartao"}:
         threading.Thread(target=sensors.publish_sensors if enabled.sensors_enabled() else sensors.remove_sensors, daemon=True).start()

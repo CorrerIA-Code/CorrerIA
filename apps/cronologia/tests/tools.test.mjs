@@ -591,8 +591,12 @@ describe("1.235.0: o Avisar antes e o Tocar no silencioso", () => {
     await s.refused("criar_compromisso", { ...base, inicio: "9h", avisar_antes: "no dia" }, /só vale num compromisso de dia todo/);
     await s.refused("criar_compromisso", { ...base, avisar_antes: "10 minutos" }, /é em dias, ou no dia/);
     await s.refused("criar_compromisso", { ...base, tipo: "rotina", avisar_antes: "1 dia" }, /avisar_antes só vale para tipo compromisso/);
-    s.home.calReg = () => ({ "calendar.casa": { platform: "google" }, "calendar.pessoal": { platform: "google" } });
-    await s.refused("criar_compromisso", { ...base, inicio: "9h", calendario: "Casa", avisar_antes: "1 hora" }, /já avisa no celular sozinho/);
+    assert.match((await s.call("mudar_calendario", { calendario: "Casa", ja_avisa_no_celular: true })).texto, /já avisa no celular por outro aplicativo/);
+    assert.equal(JSON.parse((await s.call("calendarios")).texto).calendarios.find((c) => c.id === "calendar.casa").ja_avisa_no_celular, true);
+    await s.refused("criar_compromisso", { ...base, inicio: "9h", calendario: "Casa", avisar_antes: "1 hora" }, /já avisa no celular por outro aplicativo/);
+    await s.call("mudar_calendario", { calendario: "Casa", ja_avisa_no_celular: false });
+    await s.call("criar_compromisso", { ...base, inicio: "9h", calendario: "Casa", avisar_antes: "1 hora" });
+    assert.equal(s.calls.at(-1)[4].avisar, 60);
   });
   it("tocar_no_silencioso no remédio, na criação e na edição; e só nele", async () => {
     const s = setup();

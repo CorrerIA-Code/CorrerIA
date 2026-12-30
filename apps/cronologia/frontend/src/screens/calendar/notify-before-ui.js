@@ -2,7 +2,7 @@
 // linha dele na ficha, o «Bate com» de quem já tem outro na mesma hora e a chave das Opções.
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { ANTES_MAX, ANTES_PRONTAS, HORA_DO_DIA, antesDe, antesMin, antesNoDia, antesTexto, avisaSozinho, tempoAntes } from "../../../../rootfs/app/services/notify-before.js";
+import { ANTES_MAX, ANTES_PRONTAS, HORA_DO_DIA, antesDe, antesMin, antesNoDia, antesTexto, jaAvisa, tempoAntes } from "../../../../rootfs/app/services/notify-before.js";
 import { outroBotao, outroLinha, faixa } from "../now/other-number.js";
 import { addDays, fromYmd, hm } from "../../helpers/util.js";
 
@@ -11,9 +11,21 @@ const icon = (name) =>
 
 export const AvisarMixin = (Base) =>
   class extends Base {
-    /** O calendário já avisa no celular sozinho (o do Google, o do Outlook). */
+    /** O calendário já avisa no celular por outro aplicativo: a pessoa disse. */
     _calAvisa(cal) {
-      return avisaSozinho(((this._entities || {})[cal] || {}).platform);
+      return jaAvisa((this._prefs || {}).calendars, cal) === true;
+    }
+
+    /** A pergunta, uma vez por calendário, embaixo do primeiro aviso escolhido nele. */
+    _renderJaAvisa(cal) {
+      const c = this._cal(cal);
+      if (!c || typeof c.avisa === "boolean") return nothing;
+      const responde = (avisa) => this._saveCalPrefs(cal, { avisa });
+      return html`<div class="field-hint" data-ja-avisa>${icon("info")}<span>O calendário ${c.name} já avisa no celular por outro aplicativo, como o do Google ou o do Outlook? Com os dois, o aviso chega em dobro.</span></div>
+        <div class="chip-row grid" role="group" aria-label="${c.name} já avisa no celular?">
+          <button type="button" class="pick" @click=${() => responde(true)}>${icon("check")}<span>Já avisa</span></button>
+          <button type="button" class="pick" @click=${() => responde(false)}>${icon("x")}<span>Não avisa</span></button>
+        </div>`;
     }
 
     /** O aviso de um compromisso, em minutos; null: nenhum. O só deste dia vale mais que o da série. */
@@ -57,7 +69,7 @@ export const AvisarMixin = (Base) =>
           ${outroBotao({ on: !!outro, dito: outro && dito != null ? tempoAntes(dito) : "", abre: () => !outro && this._setForm({ avisarOutro: antesDe(f.allDay ? 2 * 1440 : f.avisar && f.avisar < 1440 ? f.avisar : 30) }) })}
         </div>
         ${outro ? outroLinha({ e: outro, max, depois: "antes", rotulo: "Quanto antes avisar", muda: (e) => this._setForm({ avisarOutro: e }) }) : nothing}
-        ${dito == null ? nothing : html`<div class="field-hint">${icon("bell")}<span>${this._avisarQuem(f)}</span></div>`}
+        ${dito == null ? nothing : html`<div class="field-hint">${icon("bell")}<span>${this._avisarQuem(f)}</span></div>${this._renderJaAvisa(f.cal)}`}
       </div>`;
     }
 

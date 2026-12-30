@@ -45,7 +45,7 @@ async def body(r, p):
     r.eq(pos, [True, False], "Apps detectados logo abaixo da opção, recolhido")
     r.eq((await pg.text_content(f"{det} summary")).strip(), "Apps detectados (5)", "com a contagem")
     await pg.click(f"{det} summary")
-    r.eq((await pg.text_content(f"{det} .help")).strip(), "Com o sensor: Pessoa de Teste.", "os celulares com o sensor ligado")
+    r.eq([" ".join(x.split()) for x in await pg.evaluate(TEXTS, "#p-apps .app-sensors .app-det-t")], ["Celular de teste Pessoa de Teste · Música Já"], "de qual celular vêm os apps, com o app de agora")
     linhas = await pg.evaluate(TEXTS, f"{det} .app-det .nm")
     r.eq(len(linhas), 5, "todos os apps que o sensor achou")
     r.check(all(x.startswith("Pessoa de Teste · usado hoje") and x.endswith("· novo") for x in linhas), f"de quem, quando foi usado e novo antes da IA escolher ({linhas[0]})")

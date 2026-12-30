@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.281.0
+
+- **Já avisa no celular**: você diz, em cada calendário, se ele já avisa por outro aplicativo, como o do Google ou o do Outlook. Nele, o **Avisar antes** some, e o aviso não chega em dobro. Fica em **Mais › Calendários › Personalizar**.
+- **Calendário novo**: a pergunta aparece uma vez, no primeiro aviso que você escolher nele.
+- **Quem já usava**: os calendários do Google e do Outlook já vêm ligados, e os outros, desligados. Nada muda até você mexer.
+- **Pelo CorrerIA**: «o calendário do trabalho já avisa no celular».
+
 ## 1.280.2
 
 - **eSocial e Outlook**: os links para as páginas de fora vêm de uma tabela. Se uma sair do ar, a tela diz onde procurar.

@@ -32,6 +32,7 @@ class ComHA(UnitBase):
                             {"entity_id": SENSOR, "device_id": "d-ana", "platform": "mobile_app", "unique_id": "abc123_last_used_app"},
                             {"entity_id": "sensor.celular_da_ana_bateria", "device_id": "d-ana", "platform": "mobile_app", "unique_id": "abc123_battery_level"}]
         self.ha.states.append({"entity_id": SENSOR, "state": CASA, "last_changed": quando(days=1), "attributes": {"Label": "Casa Conectada"}})
+        self.store.settings["news_sensores"] = [SENSOR]
         self.ha.history[SENSOR] = [estado(CASA, quando(days=3), "Casa Conectada"), estado(MUSICA, quando(days=2), "Música Já"),
                                    estado("unavailable", quando(days=2, hours=-1)), estado(CASA, quando(days=1), "Casa Conectada")]
 
@@ -40,26 +41,31 @@ class ComHA(UnitBase):
 
 
 class Sensores(ComHA):
-    def test_pelo_registro_em_qualquer_lingua_e_a_pessoa_do_celular(self):
-        sensores, estados = server.apps_sensors()
-        self.assertEqual(sensores, [{"entity": SENSOR, "pessoas": ["Ana"]}], "só o Último app usado, não a bateria")
-        self.assertIn(SENSOR, estados)
+    def house(self):
+        return [(x["entity"], x["agora"], x["pessoas"], x["on"], x["sugestao"]) for x in server.read_house()[0]]
+
+    def test_quem_ja_usava_a_escolha_vem_uma_vez_so(self):
+        self.store.settings.pop("news_sensores", None)
+        self.ha.states.append({"entity_id": "sensor.tablet_da_sala_ultimo_aplicativo_usado", "state": "unavailable", "attributes": {}})
+        self.assertEqual(self.house(), [(SENSOR, "Casa Conectada", ["Ana"], True, True), ("sensor.tablet_da_sala_ultimo_aplicativo_usado", "", [], True, False)], "não a bateria")
+        self.assertEqual(self.store.settings["news_sensores"], [SENSOR, "sensor.tablet_da_sala_ultimo_aplicativo_usado"])
+        self.ha.registry[1]["unique_id"] = "outra_coisa"
+        self.assertTrue(self.house()[0][3], "o nome não decide mais nada")
+
+    def test_sem_o_registro_a_escolha_de_antes_espera(self):
+        self.store.settings.pop("news_sensores", None)
+        self.ha.ws_fail = True
+        self.assertEqual(self.house(), [(SENSOR, "Casa Conectada", [], False, True)], "sem a lista, o nome dele não diz nada")
+        self.assertNotIn("news_sensores", self.store.settings, "a escolha de antes vem quando a lista responder")
 
     def test_desligado_no_registro_fica_de_fora(self):
-        self.ha.registry[1]["disabled_by"] = "user"
-        self.assertEqual(server.apps_sensors()[0], [])
+        self.assertEqual(server.old_choice([], [dict(self.ha.registry[1], disabled_by="user")]), [])
 
-    def test_sem_o_registro_pelo_nome_da_entidade(self):
-        self.ha.ws_fail = True
-        self.ha.states.append({"entity_id": "sensor.tablet_da_sala_last_used_app", "state": MERCADO, "attributes": {}})
-        self.ha.states.append({"entity_id": "sensor.tablet_da_sala_battery_level", "state": "80", "attributes": {}})
-        self.assertEqual(server.apps_sensors()[0], [{"entity": "sensor.tablet_da_sala_last_used_app", "pessoas": ["Carla"]}],
-                         "a Carla tem o rastreador device_tracker.tablet_da_sala")
-
-    def test_em_portugues_pelo_nome_tambem(self):
-        self.ha.ws_fail = True
-        self.ha.states.append({"entity_id": "sensor.celular_velho_ultimo_aplicativo_usado", "state": MERCADO, "attributes": {}})
-        self.assertEqual([s["entity"] for s in server.apps_sensors()[0]], ["sensor.celular_velho_ultimo_aplicativo_usado"])
+    def test_a_sugestao_sai_do_que_o_sensor_diz(self):
+        self.store.settings["news_sensores"] = ["sensor.saiu"]
+        self.ha.states += [{"entity_id": "sensor.qualquer_nome", "state": MERCADO, "attributes": {"friendly_name": "Tela do Beto"}}, {"entity_id": "sensor.versao", "state": "1.2.3", "attributes": {}}, {"entity_id": "switch.x", "state": MERCADO}]
+        self.assertEqual(self.house(), [("sensor.saiu", "", [], True, False), (SENSOR, "Casa Conectada", ["Ana"], False, True), ("sensor.qualquer_nome", MERCADO, [], False, False)])
+        self.assertTrue(server.read_house()[0][0]["sumiu"])
 
 
 class Coleta(ComHA):
@@ -70,7 +76,7 @@ class Coleta(ComHA):
         self.assertEqual((a["nome"], a["vezes"], a["dias"], a["pessoas"]), ("Casa Conectada", 2, 2, ["Ana"]))
         self.assertEqual((d["apps"][MUSICA]["nome"], d["apps"][MUSICA]["vezes"]), ("Música Já", 1))
         self.assertEqual(d["sensores"], 1)
-        self.assertEqual(d["celulares"], [{"entity": SENSOR, "pessoas": ["Ana"]}], "os celulares com o sensor, para as Opções")
+        self.assertEqual([(x["entity"], x["pessoas"], x["on"]) for x in d["celulares"]], [(SENSOR, ["Ana"], True)], "os celulares, para as Opções")
         with mock.patch.object(server, "apps_collect", lambda force=False: d):
             self.assertEqual(server.apps_overview()["celulares"], ["Ana"])
         self.assertEqual(server.BANCO.ler("apps")["apps"], d["apps"])
@@ -151,7 +157,7 @@ class Coleta(ComHA):
         self.assertEqual(sorted(server.apps_collect(force=True)["apps"]), [CASA])
 
     def test_sem_sensor_nada(self):
-        self.ha.registry = []
+        self.store.settings["news_sensores"], self.ha.registry = [], []
         self.ha.states = [s for s in self.ha.states if s["entity_id"] != SENSOR]
         d = server.apps_collect(force=True)
         self.assertEqual((d["apps"], d["sensores"]), ({}, 0))
@@ -195,15 +201,14 @@ class SemHA(UnitBase):
     def test_nome_do_celular(self):
         self.assertEqual(server.celular_nome({"entity": "sensor.x_last_used_app", "pessoas": ["Ana"]}), "Ana")
         self.assertEqual(server.celular_nome({"entity": "sensor.x_last_used_app", "pessoas": ["Ana", "Beto", "Carla"]}), "Ana, Beto e Carla")
-        self.assertEqual(server.celular_nome({"entity": "sensor.tablet_da_sala_last_used_app", "pessoas": []}), "tablet da sala", "sem pessoa: o aparelho")
-        self.assertEqual(server.celular_nome({"entity": "sensor.celular_velho_ultimo_aplicativo_usado"}), "celular velho")
+        self.assertEqual(server.celular_nome({"entity": "sensor.x", "nome": "Tablet da sala", "pessoas": []}), "Tablet da sala", "sem pessoa: o nome do sensor")
         self.assertEqual(server.celular_nome({}), "um celular")
 
     def test_rotulo_do_sensor(self):
-        self.assertEqual(server._app_label({"Label": "  Casa   Conectada "}), "Casa Conectada")
-        self.assertEqual(server._app_label({"label": "Música"}), "Música")
-        self.assertEqual(server._app_label({"Label": ""}), "")
-        self.assertEqual(server._app_label(None), "")
+        self.assertEqual(server.app_label({"Label": "  Casa   Conectada "}), "Casa Conectada")
+        self.assertEqual(server.app_label({"label": "Música"}), "Música")
+        self.assertEqual(server.app_label({"Label": ""}), "")
+        self.assertEqual(server.app_label(None), "")
 
 
 class Triagem(UnitBase):

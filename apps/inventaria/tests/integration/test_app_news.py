@@ -37,7 +37,7 @@ class Apps(unittest.TestCase):
         self.assertEqual((st, out.get("error") if isinstance(out, dict) else out), (status, msg), (method, path, body))
 
     def ligar(self):
-        self.app.ok("PUT", "api/settings", {"news_apps": True})
+        self.app.ok("PUT", "api/settings", {"news_apps": True, "news_sensores": [SENSOR]})
         self.addCleanup(self.app.ok, "PUT", "api/settings", {"news_apps": False})
 
     def test_1_opcao_desligada_de_inicio(self):
@@ -48,6 +48,16 @@ class Apps(unittest.TestCase):
         for v in ("sim", 1, None):
             with self.subTest(v=v):
                 self.erro("PUT", "api/settings", {"news_apps": v}, 400, "Use verdadeiro ou falso nesta opção.")
+
+    def test_1b_quem_liga_agora_escolhe_o_celular(self):
+        self.app.ok("PUT", "api/settings", {"news_apps": True})
+        self.addCleanup(self.app.ok, "PUT", "api/settings", {"news_apps": False})
+        apps = self.app.ok("GET", "api/news")["apps"]
+        self.assertEqual((apps["sensores"], apps["lista"]), (0, []), "o nome do sensor não escolhe por ninguém")
+        self.assertEqual([(x["entity"], x["agora"], x["pessoas"], x["on"], x["sugestao"]) for x in apps["da_casa"]], [(SENSOR, "Música Já", ["Ana"], False, True)])
+        self.erro("PUT", "api/settings", {"news_sensores": SENSOR}, 400, "Escolha os sensores da lista.")
+        self.app.ok("PUT", "api/settings", {"news_sensores": [SENSOR, "light.x", 3]})
+        self.assertEqual(self.app.ok("GET", "api/news")["apps"]["sensores"], 1, "a escolha vale na hora")
 
     def test_2_ligada_le_os_apps_do_celular(self):
         self.ligar()

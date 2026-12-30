@@ -49,7 +49,7 @@ if (!TOKEN) log.error("Sem SUPERVISOR_TOKEN. O homeassistant_api está ligado no
 // Numa instalação nova, o aviso no celular começa desligado; uma casa que já usava (com o arquivo) fica como estava (e a que não abriu: sem saber o
 // que já foi tomado, o aviso tocaria à toa até alguém restaurar) (de_antes: a casa nova olha se os calendários já tinham eventos do app: home.js,
 // deAntes)
-if (store.nova || store.arquivo.naoAbriu) store.setApp({ alerts: { meds: false, late: 30, caregivers: [] }, ...(store.nova ? { de_antes: "ver" } : {}) });
+if (store.nova || store.arquivo.naoAbriu) store.setApp({ alerts: { meds: false, late: 30, caregivers: [] }, ...(store.nova ? { de_antes: "ver", cal_perguntado: true } : {}) });
 store.trimVersions(); // Versões anteriores: the 3 newest automatic and the 3 newest of before (older installs kept up to 60)
 comLembrancas(() => memoriaIa.memoriaTexto(MEMORIA_ARQ));
 // dev only (tests written before 1.16.0): start with both on

@@ -77,7 +77,7 @@ export const CalendarsScreen = (Base) => class extends Base {
   }
 
   _openCalSheet(c) {
-    this._openSheet("calendar", { id: c.id, name: c.colorId || c.name !== c.origName ? c.name : "", color: c.colorId, hidden: c.hidden, dono: this._donosCal().get(c.id) || "" });
+    this._openSheet("calendar", { id: c.id, name: c.colorId || c.name !== c.origName ? c.name : "", color: c.colorId, hidden: c.hidden, avisa: c.avisa, dono: this._donosCal().get(c.id) || "" });
   }
 
   async _saveCalSheet() {
@@ -85,7 +85,7 @@ export const CalendarsScreen = (Base) => class extends Base {
     const c = this._cal(f.id);
     if (!c) return;
     const name = (f.name || "").trim();
-    if ((await this._saveCalPrefs(f.id, { name: name && name !== c.origName ? name : null, color: f.color || null, hidden: f.hidden ? true : null })) === false) return;
+    if ((await this._saveCalPrefs(f.id, { name: name && name !== c.origName ? name : null, color: f.color || null, hidden: f.hidden ? true : null, ...(f.avisa !== c.avisa ? { avisa: f.avisa } : {}) })) === false) return;
     // De quem é o calendário: o `cal` da pessoa (o mesmo de Mais › Avisos › Pessoas e pets); quem era o dono fica sem calendário (`cal: false`),
     // senão continuaria dono pelo nome
     const antes = this._donosCal().get(f.id) || "";
@@ -127,6 +127,10 @@ export const CalendarsScreen = (Base) => class extends Base {
           <div class="row">
             <div class="grow"><div class="label">Mostrar na agenda</div><div class="hint">${c.canCreate ? (c.canUpdate ? "Cria e edita eventos" : "Cria eventos") : "Só leitura"} · <code>${c.id}</code></div></div>
             <label class="switch"><input type="checkbox" switch role="switch" .checked=${!f.hidden} @change=${(e) => this._setForm({ hidden: !e.target.checked })} aria-label="Mostrar na agenda" /><span class="track"></span></label>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="label">Já avisa no celular</div><div class="hint">Por outro aplicativo, como o do Google ou o do Outlook. O <b>Avisar antes</b> some deste calendário, para não avisar em dobro.</div></div>
+            <label class="switch"><input type="checkbox" switch role="switch" .checked=${f.avisa === true} @change=${(e) => this._setForm({ avisa: e.target.checked })} aria-label="Já avisa no celular" /><span class="track"></span></label>
           </div>
           ${this._isAdmin() ? html`<button class="ha-row" @click=${() => this._openInHA(`/calendar?entity_id=${c.id}`)}>${icon("external-link")}Abrir na tela padrão do HA</button>` : nothing}
         </div>

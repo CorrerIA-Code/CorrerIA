@@ -21,16 +21,18 @@ def reg(i, plataforma, chave="", aparelho="", **mais):
     return {"entity_id": i, "platform": plataforma, "device_id": aparelho, "unique_id": f"SERIE-{chave}", "original_name": {"speak": "Speak", "announce": "Announce"}.get(chave), **mais}
 
 
-ESTADOS = [est("notify.echo_cozinha_speak", "Echo da cozinha Speak", "2026-12-26T10:00:00"), est("notify.echo_cozinha_announce", "Echo da cozinha Announce"),
+ESTADOS = [est("notify.echo_cozinha_speak", "Echo da cozinha Speak", "2026-12-26T10:00:00"), est("notify.echo_cozinha_announce", "Echo da cozinha Announce", supported_features=1),
            est("notify.echo_quarto_falar", "Echo do quarto Falar", "unavailable"), est("notify.todas_announce", "Todas as caixas Announce"),
-           est("media_player.echo_cozinha", "Echo da cozinha", "idle", supported_features=512 | 4), est("media_player.caixa_sala", "Caixa da sala", "idle", supported_features=512 | 4),
+           est("media_player.echo_cozinha", "Echo da cozinha", "idle", supported_features=512 | 4), est("media_player.caixa_sala", "Caixa da sala", "idle", supported_features=512 | 4, device_class="speaker"), est("media_player.som_quintal", "Som do quintal", "idle", supported_features=512),
+           est("notify.celular_da_ana", "Celular da Ana", supported_features=1), est("notify.robo_do_chat", "Robô do chat"), est("media_player.anuncia", "Anuncia", "idle", supported_features=512 | 1 << 20),
            est("media_player.tv_sala", "TV da sala", "on", supported_features=512, device_class="tv"), est("media_player.musica_da_ana", "Música da Ana", "idle", supported_features=512),
            est("media_player.radio", "Rádio", "idle", supported_features=4), est("media_player.escondida", "Escondida", "idle", supported_features=512), est("light.sala", "Luz", "on")]
 REGISTRO = [reg("notify.echo_cozinha_speak", "alexa_devices", "speak", "d1", translation_key="speak"), reg("notify.echo_cozinha_announce", "alexa_devices", "announce", "d1", translation_key="announce"),
             reg("notify.echo_quarto_falar", "alexa_devices", "speak", "d2", name="Falar"), reg("notify.todas_announce", "alexa_devices", "announce", "d3"),
             reg("notify.ja_saiu_speak", "alexa_devices", "speak", "d4"), reg("notify.escondida", "alexa_devices", "speak", "d5", hidden_by="user"), reg("sensor.echo", "alexa_devices", "speak", "d1"),
-            reg("media_player.echo_cozinha", "alexa_devices", "", "d1"), reg("media_player.caixa_sala", "cast", "", "d6"), reg("media_player.musica_da_ana", "spotify"),
+            reg("media_player.echo_cozinha", "alexa_devices", "", "d1"), reg("media_player.caixa_sala", "cast", "", "d6"), reg("media_player.musica_da_ana", "spotify", "", "d7"), reg("notify.celular_da_ana", "mobile_app", "", "d8"), reg("device_tracker.celular_da_ana", "mobile_app", "", "d8"), reg("notify.robo_do_chat", "bate_papo", "", "d9"),
             reg("media_player.escondida", "cast", hidden_by="user"), "lixo", {}]
+APARELHOS = [{"id": "d7", "entry_type": "service"}, {"id": "d9", "entry_type": "service"}, {"id": "d1", "entry_type": None}, "lixo"]
 VOZES = [{"engine_id": "tts.em_ingles", "supported_languages": []}, {"engine_id": "google_translate", "name": "Google", "supported_languages": ["pt-BR"], "deprecated": True},
          {"engine_id": "tts.google_pt_br", "supported_languages": ["pt-br", "pt"]}, None]
 
@@ -41,13 +43,22 @@ def remedio(detalhe, texto="Remédio inventado", **mais):
 
 class Quais(unittest.TestCase):
     def test_as_caixas_da_casa(self):
-        v = M.listar([*ESTADOS, "lixo"], REGISTRO, True)
-        self.assertEqual([(x["nome"], x["tipo"], x.get("sino"), x.get("fora")) for x in v],
-                         [("Caixa da sala", "voz", None, None), ("Echo da cozinha", "alexa", "notify.echo_cozinha_announce", None), ("Echo do quarto", "alexa", None, True)],
-                         "sem a TV, a conta de música, o que não toca arquivo, o grupo de todas as caixas e as escondidas")
+        v = M.listar([*ESTADOS, "lixo"], REGISTRO, True, APARELHOS)
+        self.assertEqual([(x["nome"], x["tipo"], x.get("sino"), x.get("fora"), x.get("outra", False)) for x in v],
+                         [("Anuncia", "voz", None, None, False), ("Caixa da sala", "voz", None, None, False), ("Echo da cozinha", "alexa", "notify.echo_cozinha_announce", None, False),
+                          ("Echo do quarto", "alexa", None, True, True), ("Som do quintal", "voz", None, None, True)],
+                         "sem a TV, a conta de música, o que não toca arquivo, o grupo de todas as caixas, o celular, o robô do chat e as escondidas")
+        other = [dict(r, platform="qualquer_uma") if isinstance(r, dict) and r else r for r in REGISTRO]
+        self.assertEqual(M.listar(ESTADOS, other, True, APARELHOS), M.listar(ESTADOS, REGISTRO, True, APARELHOS), "o nome da integração não decide nada")
+        group = M.listar([*ESTADOS, est("media_player.todas", "Todas as caixas", "idle", supported_features=512, device_class="speaker")], [*REGISTRO, reg("media_player.todas", "alexa_devices", "", "d3")], True, APARELHOS)
+        self.assertEqual([x for x in group if x["nome"] == "Todas as caixas"], [{"id": "notify.todas_announce", "nome": "Todas as caixas", "tipo": "alexa", "outra": True}], "o grupo fala pela entidade dele, e só se a pessoa escolher")
+        chosen = M.listar(ESTADOS, REGISTRO, True, APARELHOS, ["media_player.musica_da_ana", "media_player.som_quintal"])
+        self.assertEqual([(x["nome"], x.get("outra")) for x in chosen if x["id"].startswith("media_player.")], [("Anuncia", None), ("Caixa da sala", None), ("Música da Ana", None), ("Som do quintal", None)], "a que a pessoa já usa fica")
+        old = [dict(s, attributes={k: v for k, v in s["attributes"].items() if k != "supported_features"}) if str(s["entity_id"]).startswith("notify.") else s for s in ESTADOS]
+        self.assertEqual(next(x for x in M.listar(old, REGISTRO, True, APARELHOS) if x["nome"] == "Echo da cozinha")["sino"], "notify.echo_cozinha_announce", "num Home Assistant que não diz o que a entidade aceita")
         mudo = [dict(s, state="unavailable") if s["entity_id"] == "notify.echo_cozinha_announce" else s for s in ESTADOS]
-        self.assertNotIn("sino", next(x for x in M.listar(mudo, REGISTRO, True) if x["nome"] == "Echo da cozinha"), "com as comunicações desligadas na Alexa, só a voz")
-        self.assertEqual([x["nome"] for x in M.listar(ESTADOS, REGISTRO, False)], ["Echo da cozinha", "Echo do quarto"], "sem a texto para fala, só os Echo")
+        self.assertNotIn("sino", next(x for x in M.listar(mudo, REGISTRO, True, APARELHOS) if x["nome"] == "Echo da cozinha"), "com as comunicações desligadas na Alexa, só a voz")
+        self.assertEqual([x["nome"] for x in M.listar(ESTADOS, REGISTRO, False, APARELHOS)], ["Echo da cozinha", "Echo do quarto"], "sem a texto para fala, só os Echo")
 
     def test_o_nome_sem_o_da_voz(self):
         self.assertEqual(M._nome({"attributes": {}}, {"entity_id": "notify.echo_sala"}), "echo sala")
@@ -103,7 +114,7 @@ class Falando(unittest.TestCase):
         self.op = {"falar_on": True, "falar_onde": ["notify.echo_cozinha_speak", "media_player.caixa_sala"], "falar_que": list(M.TIPOS), "falar_sino": False, "falar_de": "22:00", "falar_ate": "07:00"}
         self.quando, self.rel, self.chamadas, self.logs, self.falha, self.lidas = datetime(2026, 12, 26, 9, 0), 0.0, [], [], None, 0
         self.estados, self.vozes = ESTADOS, VOZES
-        self.C = M.Caixas(os.path.join(self.pasta, "caixas.json"), opcoes=lambda: self.op, estados=self._estados, registro=lambda: REGISTRO, motores=lambda: self.vozes,
+        self.C = M.Caixas(os.path.join(self.pasta, "caixas.json"), opcoes=lambda: self.op, estados=self._estados, registro=lambda: REGISTRO, aparelhos=lambda: APARELHOS, motores=lambda: self.vozes,
                           chamar=self._chamar, log=lambda *a: self.logs.append(" ".join(map(str, a))), agora=lambda: self.quando, relogio=lambda: self.rel)
 
     def _estados(self):
@@ -272,7 +283,7 @@ class NoServidor(Base):
     def test_as_rotas(self):
         with mock.patch.object(S.APPS, "lista", lambda: [{"app": "cronologia"}]):
             v = S.caixas_tela()
-        self.assertEqual(v["caixas"][0], {"id": "notify.echo_da_cozinha_speak", "nome": "Echo da cozinha", "tipo": "alexa", "sino": True, "fora": False})
+        self.assertEqual(v["caixas"][0], {"id": "notify.echo_da_cozinha_speak", "nome": "Echo da cozinha", "tipo": "alexa", "sino": True, "fora": False, "outra": False})
         self.assertEqual((v["voz"], v["pode"][0]), (True, "remedio"))
         with mock.patch.object(S.CAIXAS, "ver", mock.Mock(side_effect=OSError("fora"))), self.assertRaisesRegex(ValueError, "O Home Assistant não respondeu"):
             S.caixas_tela()
