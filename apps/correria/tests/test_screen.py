@@ -1108,6 +1108,12 @@ class Screen(unittest.TestCase):
         self.assertEqual(ics[2], self.pg.evaluate("document.querySelector('#ag-apps .now-app-h .rot-ic svg').innerHTML"), "sem o tipo, o ícone do app")
         self.assertEqual(self.pg.evaluate("getComputedStyle(document.querySelector('#ag-apps .now-lines li.atrasado .now-l-ic')).color"),
                          self.pg.evaluate("getComputedStyle(document.querySelector('#ag-apps .now-lines li.atrasado small')).color"), "o atrasado em vermelho")
+        # O ícone do tempo e o do que é de hoje na cor da letra do destaque: a cheia, no tema claro, não se via sobre o branco
+        faint = """(t) => { const r = document.documentElement, i = document.body.appendChild(document.createElement('i')); r.dataset.theme = t; i.style.color = 'var(--accent-text)';
+          const want = getComputedStyle(i).color, out = ['#ag-tempo .tp-ic', '#ag-tempo .weather-days li:not(.raining) .weather-icon', '#ag-apps .now-lines li.hoje .now-l-ic'].filter((s) => getComputedStyle(document.querySelector(s)).color !== want);
+          i.remove(); return out; }"""
+        for theme_name in ("light", "dark"):
+            self.assertEqual(self.pg.evaluate(faint, theme_name), [], theme_name)
         self.assertEqual((self.text("#ag-tempo .weather-num b"), self.text("#ag-tempo .weather-num > span")), ("23°C", "Parcialmente nublado"))
         self.assertEqual(self.text("#ag-tempo .weather-extra"), "Umidade 61%")
         self.assertEqual([t.split("\n")[0] for t in self.pg.locator("#ag-tempo .weather-days li").all_inner_texts()][:2], ["Hoje", self.pg.evaluate("['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][(new Date(Date.now() + 864e5)).getDay()]")])

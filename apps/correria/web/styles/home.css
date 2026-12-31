@@ -3,7 +3,7 @@
 ul.now-lines > li { display: grid; padding: 5px 0 5px 30px; position: relative; }
 .now-l-ic { position: absolute; left: 0; top: 6px; width: 22px; height: 22px; display: grid; place-items: center; color: var(--muted); }
 .now-l-ic .ic { width: 19px; height: 19px; }
-ul.now-lines > li.hoje .now-l-ic { color: var(--accent); }
+ul.now-lines > li.hoje .now-l-ic { color: var(--accent-text); }
 ul.now-lines > li.atrasado .now-l-ic { color: var(--danger); }
 .now-t { font-weight: 500; overflow-wrap: break-word; }
 ul.now-lines small { color: var(--muted); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -157,7 +157,7 @@ ul.board-picker > li:first-child { border-top: 0; }
 
 /* O Tempo do Agora: agora, grande, e os dias lado a lado */
 .now-weather .weather-now { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
-.tp-ic { flex: none; width: 64px; height: 64px; display: grid; place-items: center; color: var(--accent); }
+.tp-ic { flex: none; width: 64px; height: 64px; display: grid; place-items: center; color: var(--accent-text); }
 .tp-ic .ic { width: 58px; height: 58px; stroke-width: 1.6; }
 .weather-num { flex: 1; min-width: 0; display: grid; }
 .weather-num b { font: 600 52px/0.95 var(--font-d); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
@@ -176,7 +176,7 @@ ul.weather-days { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-
 ul.weather-days > li { display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border-radius: 12px; font-variant-numeric: tabular-nums; }
 ul.weather-days > li:first-child { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .weather-day { font-size: 13px; font-weight: 600; color: var(--text-2); }
-.weather-icon { width: 30px; height: 30px; display: grid; place-items: center; color: var(--accent); }
+.weather-icon { width: 30px; height: 30px; display: grid; place-items: center; color: var(--accent-text); }
 .weather-icon .ic { width: 26px; height: 26px; }
 ul.weather-days > li.raining .weather-icon { color: var(--rain); }
 .weather-max { font-weight: 700; }
