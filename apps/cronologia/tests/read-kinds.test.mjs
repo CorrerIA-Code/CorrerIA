@@ -80,6 +80,9 @@ describe("ai: um item de cada tipo", () => {
       "cartão 4111 1111 1111 1111 final 1111": "cartão final 1111",
       "Ref. 12/2026, código 123456": "Ref. 12/2026, código 123456",
       "Trocar em 2027-01-10 ou 10/01/2027": "Trocar em 2027-01-10 ou 10/01/2027",
+      "Período 01/12/2026 - 31/12/2026": "Período 01/12/2026 - 31/12/2026",
+      "Assistir a série Friends": "Assistir a série Friends",
+      "Matrícula na 3ª série fundamental": "Matrícula na 3ª série fundamental",
     };
     for (const [src, to] of Object.entries(cases)) assert.equal(stripNumbers(src), to, src);
     const m = cleanItem({ item: { title: "Ar-condicionado série AB1234567", notes: "Modelo X, IMEI 356938035643809", warranty_until: "2028-01-10", last: "2026-12-01" } }, "manutencao");

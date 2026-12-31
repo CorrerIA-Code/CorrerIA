@@ -228,12 +228,14 @@ export function itemInstructions({ tipo: kind, text, images, now = new Date(), t
 // O que a IA nunca devolve, e o que sai da resposta
 export const PRIVACY =
   "Nunca extraia nem devolva número de série, IMEI, telefone, CPF, número de cartão ou de conta bancária, nem a linha digitável inteira de um boleto (uma referência curta pode).";
-/** Tira da resposta o número de série ou IMEI dito como tal e as sequências de 8 dígitos ou mais (CPF, cartão, telefone, a linha do boleto). */
-const DATA_NUM = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})$/; // uma data fica
+/** Tira da resposta o número de série ou IMEI dito como tal (com um algarismo: «a série Friends» é um nome) e as sequências de 8 dígitos ou mais
+    (CPF, cartão, telefone, a linha do boleto). */
+const DATA_NUM = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})$/; // uma data fica, e um período também («01/12/2026 - 31/12/2026»)
+const onlyDates = (s) => s.trim().split(/\s+(?:-\s+)?/).every((x) => DATA_NUM.test(x));
 export function stripNumbers(s) {
   return String(s || "")
-    .replace(/\b(?:n[úu]mero de s[ée]rie|n[º°o]\.?\s*de\s+s[ée]rie|s[ée]rie|serial|s\/n|sn|imei)\s*(?:n[ºo°.]*\s*)?[:#-]?\s*[A-Z0-9][A-Z0-9./-]{3,}/gi, "")
-    .replace(/[+(]?\d[\d\s.()/-]{6,}\d/g, (m) => (DATA_NUM.test(m.trim()) || (m.match(/\d/g) || []).length < 8 ? m : ""))
+    .replace(/\b(?:n[úu]mero de s[ée]rie|n[º°o]\.?\s*de\s+s[ée]rie|s[ée]rie|serial|s\/n|sn|imei)\s*(?:n[ºo°.]*\s*)?[:#-]?\s*(?=[A-Z./-]*\d)[A-Z0-9][A-Z0-9./-]{3,}/gi, "")
+    .replace(/[+(]?\d[\d\s.()/-]{6,}\d/g, (m) => (onlyDates(m) || (m.match(/\d/g) || []).length < 8 ? m : ""))
     .replace(/\s{2,}/g, " ")
     .replace(/\s+([,.;])/g, "$1")
     .replace(/[\s,;:-]+$/, "")
