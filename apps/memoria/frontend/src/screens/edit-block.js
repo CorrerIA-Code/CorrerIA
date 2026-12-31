@@ -14,6 +14,7 @@ import { NAME } from "../../../rootfs/app/shared/text-sizes.js";
 import { dueOf, idleOf } from "../../../rootfs/app/services/block-days.js";
 
 const PAPER_LABEL = { pautado: "Pautado", quadriculado: "Quadriculado", pontilhado: "Pontilhado", liso: "Liso" };
+const TIME_LIKE = "Escreva o horário, como 07:10";
 const pad2 = (n) => String(n).padStart(2, "0");
 
 const manyDays = (n) => (n % 365 ? `${n} dias` : n === 365 ? "1 ano" : `${n / 365} anos`);
@@ -32,6 +33,7 @@ export const EditBlock = (Base) => class extends Base {
   _openBlockSheet(block, pre = {}) {
     const b = block || null;
     const cat = this._cat(this._shelfCat());
+    this._tpTyping = "";
     this._openSheet("block", {
       id: b ? b.id : null,
       de: b, // Como o bloco estava ao abrir (o Salvar manda só o que mudou)
@@ -79,9 +81,9 @@ export const EditBlock = (Base) => class extends Base {
    * com a mesma categoria, de quem é e o papel (sem fechar: nenhuma entrada nova no histórico; a folha do bloco não abre).
    */
   async _saveBlockSheet(extra = {}, other = false) {
-    const f = this._form;
     // salvando: o Enter de novo, o F4 ou outro toque no botão não criam o bloco (e a categoria nova) em dobro
-    if (f.busy) return;
+    if (this._form.busy || (this._tpTyping && !this._typedGoes())) return;
+    const f = this._form;
     const dialog = this._stores; // A resposta que demora e acha outra janela aberta não fecha nem muda essa outra
     // O que mudou é contado desde que a janela abriu: o que outra pessoa mudou no meio, nos ajustes do mesmo bloco, fica
     const src = f.de || this._block(f.id) || {};
@@ -336,6 +338,16 @@ export const EditBlock = (Base) => class extends Base {
     </select>`;
   }
 
+  /** O Salvar com um horário digitado e ainda sem o ✓: ele entra junto; o que não é um horário, o aviso, e a janela fica. */
+  _typedGoes() {
+    if (!this._tpText) return true;
+    const t = normTime(typedTime(this._tpText));
+    if (!t) return void this._showToast(TIME_LIKE);
+    this._tpTyping = "";
+    this._setForm({ times: [...new Set([...(this._form.times || []), t])].sort() });
+    return true;
+  }
+
   /**
    * + Horário (a block, a sheet): the hour and then the minutes, each in the sheet of select-sheet.js, never the clock of the phone. The two boxes
    * stay hidden; they start on nothing, so any choice counts.
@@ -355,7 +367,7 @@ export const EditBlock = (Base) => class extends Base {
       const put = (input) => {
         const t = normTime(typedTime(input.value));
         if (!t) {
-          this._showToast("Escreva o horário, como 07:10");
+          this._showToast(TIME_LIKE);
           input.focus();
           return;
         }
@@ -365,7 +377,7 @@ export const EditBlock = (Base) => class extends Base {
       };
       return html`<span class="add-time-wrap"><span class="tp-typing">
         <input class="tp-input" type="text" inputmode="numeric" maxlength="5" placeholder="07:10" aria-label="Horário" enterkeyhint="done"
-          @input=${(e) => (e.target.value = typedTime(e.target.value))}
+          @input=${(e) => (this._tpText = e.target.value = typedTime(e.target.value))}
           @keydown=${(e) => {
             if (enterKey(e)) {
               e.preventDefault();
@@ -384,6 +396,7 @@ export const EditBlock = (Base) => class extends Base {
         if (e.target.value === "digitar") {
           e.target.value = "";
           this._tpTyping = label;
+          this._tpText = "";
           this.requestUpdate();
           this._cursorNo(".tp-input");
           return;

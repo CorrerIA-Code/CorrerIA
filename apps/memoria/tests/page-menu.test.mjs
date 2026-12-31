@@ -2,10 +2,11 @@
 // salvar (shared/unsaved-changes.js): o Salvar que falha, a resposta que demora, as opções tocadas com um horário por salvar e o mudar de bloco.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { click, text } from "./_lit.mjs";
+import { click, fire, text } from "./_lit.mjs";
 import { server, with_ } from "./_screen.mjs";
 
 const { EditPage } = await import("../frontend/src/screens/edit-page.js");
+const { EditBlock } = await import("../frontend/src/screens/edit-block.js");
 const { SaveMixin } = await import("../frontend/src/core/save.js");
 const { StoreMixin } = await import("../frontend/src/shared/unsaved-changes.js");
 const waits = () => new Promise((ok) => setImmediate(ok));
@@ -146,5 +147,55 @@ describe("mudar a folha de bloco", () => {
     assert.deepEqual(await moves(() => {}), { block: "casa", page: "p1" });
     const elsewhere = { block: "trab", page: "new" };
     assert.equal(await moves(() => (c._pad = elsewhere)), elsewhere);
+  });
+});
+
+describe("o horário digitado sem o ✓", () => {
+  // a janela com o Digitar o horário aberto e isto escrito nele
+  const typed = (value) => {
+    const sent = [];
+    const api = { savePage: (p) => (sent.push(p), { ...sheet("p1", "x"), ...p, updated: 2 }), saveBlock: (b) => (sent.push(b), { ...CASA, ...b }) };
+    const c = new (class extends EditBlock(Notebook) {
+      _cursorNo() {}
+      _loadPeople() {}
+      _shelfCat() {}
+      _cat() {}
+      _roomsOn() {}
+      _equipsOn() {}
+      _dialogSaved() {}
+      _onEvent() {}
+    })(api);
+    const types = () => {
+      const view = c._timePicker(() => {}, "Horário");
+      fire(view, "Hora", "change", { target: { value: "digitar" } });
+      if (value) fire(c._timePicker(() => {}, "Horário"), "Horário", "input", { target: { value } });
+    };
+    return { c, sent, types };
+  };
+
+  it("o Salvar da folha e o do bloco o levam junto", async () => {
+    const { c, sent, types } = typed("0710");
+    await c.abre({ times: ["19:00"] });
+    types();
+    await c._savePageMenu();
+    assert.deepEqual([sent.at(-1).times, c.toasts, c._sheet], [["07:10", "19:00"], ["Folha salva"], null]);
+    c._openBlockSheet(CASA);
+    assert.equal(c._tpTyping, "", "a janela abre sem o campo de digitar");
+    types();
+    await c._saveBlockSheet();
+    assert.deepEqual([sent.at(-1).times, c._sheet], [["07:10"], null]);
+  });
+
+  it("o que não é um horário: o aviso, e a janela fica; o campo em branco não atrapalha", async () => {
+    const { c, sent, types } = typed("99");
+    await c.abre({ times: ["19:00"] });
+    types();
+    await c._savePageMenu();
+    assert.deepEqual([sent, c.toasts, c._sheet], [[], ["Escreva o horário, como 07:10"], "pagemenu"]);
+    const empty = typed("");
+    await empty.c.abre({ times: ["19:00"] });
+    empty.types();
+    await empty.c._savePageMenu();
+    assert.deepEqual(empty.sent.at(-1).times, ["19:00"]);
   });
 });

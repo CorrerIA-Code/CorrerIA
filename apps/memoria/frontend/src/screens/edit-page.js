@@ -41,6 +41,7 @@ export const EditPage = (Base) => class extends Base {
     const now = this._pad;
     const page = now && now.page !== "new" ? this._page(now.page) : null;
     if (!page) return;
+    this._tpTyping = "";
     // O que se escolhe fica na janela (os horários, o tempo no Agora, o bloco) e o Salvar grava tudo (_savePageMenu)
     this._openSheet("pagemenu", { page: page.id, times: [...(page.times || [])], dur: page.dur || 0, block: page.block });
   }
@@ -53,8 +54,8 @@ export const EditPage = (Base) => class extends Base {
 
   /** The Salvar of the window of a sheet: what changed (the times, the time in Agora, the block), then it closes. */
   async _savePageMenu() {
+    if (this._form && (this._form.busy || (this._tpTyping && !this._typedGoes()))) return;
     const f = this._form;
-    if (f && f.busy) return;
     const page = f && this._page(f.page);
     if (!page) return this._closeSheet();
     const dialog = this._stores; // a resposta que demora não fecha nem muda a janela que abriu depois
