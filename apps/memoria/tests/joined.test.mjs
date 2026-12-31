@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { home } from "./fixtures/home.mjs";
 import { kept, httpServer, tmpDir } from "./_helpers.mjs";
-import { enable, close } from "./_server.mjs";
+import { enable, close, until } from "./_server.mjs";
 
 const answers = (res, body) => (res.writeHead(200, { "content-type": "application/json" }), res.end(JSON.stringify(body)));
 const TV = { id: "tv", nome: "TV da sala", comodo: "sala" };
@@ -121,5 +121,30 @@ describe("1.129.11: o item cadastrado agora no InventarIA", () => {
     assert.deepEqual((await asks("bootstrap")).data.blocks.find((b) => b.name === "Manual da cafeteira").equips, ["cafeteira"]);
     const nothingVal = await tool("resumo", { equipamento: "Batedeira" });
     assert.match(JSON.stringify(nothingVal), /Equipamento não encontrado: Batedeira/);
+  });
+});
+
+describe("as opções que vêm no backup valem na hora", () => {
+  it("numa instalação nova, os cômodos aparecem e o InventarIA fica sabendo das anotações; com os sensores desligados no arquivo, eles saem", async () => {
+    const dir = tmpDir("memoria-volta-");
+    fs.cpSync(path.join(app.dir, "share", "inventario"), path.join(dir, "share", "inventario"), { recursive: true });
+    const data = home();
+    data.app = { ...data.app, sensor: true, rooms_on: false, equips_on: false };
+    const newOne = await enable(data, { dir });
+    const screen = await newOne.tela("u-ana");
+    const sensorThere = async () => (await fetch(`${newOne.ha}/states/sensor.memoria_agora`, { headers: { authorization: "Bearer dev" } })).status === 200;
+    const inFile = () => JSON.parse(fs.readFileSync(path.join(newOne.share, "integracao.json"), "utf8")).anotacoes;
+    const wait = async (fn) => {
+      for (let i = 0; i < 100 && !(await fn()); i++) await new Promise((r) => setTimeout(r, 50));
+      return fn();
+    };
+    assert.ok(await wait(sensorThere), "o sensor de antes");
+    assert.equal(inFile(), undefined);
+    const backup = { ...data, app: { ...data.app, sensor: false, rooms_on: true, equips_on: true } };
+    const res = await fetch(`${newOne.url}/api/import`, { method: "POST", body: JSON.stringify(backup), headers: { "x-file-name": "casa.json", "x-remote-user-id": "u-ana" } });
+    assert.equal(res.status, 200);
+    await until(inFile);
+    assert.ok(await wait(async () => (await screen("bootstrap")).rooms.comodos.length === 1), "os cômodos, sem esperar a próxima leitura");
+    assert.ok(await wait(async () => !(await sensorThere())), "o sensor sai do Home Assistant");
   });
 });

@@ -84,7 +84,7 @@ export async function enable(data, { dir = tmpDir("memoria-serv-"), env = {} } =
     });
   /** O Home Assistant cai, e o app fica. */
   const noHa = () => new Promise((ok) => (homeHa.once("exit", ok), homeHa.kill("SIGKILL")));
-  return { dir, share, url: `http://127.0.0.1:${portNumber}`, tela: screen, para: to, semHa: noHa };
+  return { dir, share, url: `http://127.0.0.1:${portNumber}`, ha: `http://127.0.0.1:${ha}/api`, tela: screen, para: to, semHa: noHa };
 }
 
 /** Fecha tudo. O app sai pelo SIGTERM, como no Home Assistant: grava o que tem e deixa a medida da cobertura; o que não sai em 3 s é morto. */

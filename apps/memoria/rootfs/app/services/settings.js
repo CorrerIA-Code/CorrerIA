@@ -61,10 +61,21 @@ export const counts = (uid) => {
   return { blocks: d.blocks.length, pages: d.pages.length };
 };
 
+/** As opções que vieram no arquivo valem já, como as mudadas na tela: os sensores, os cômodos e os equipamentos do InventarIA. */
+function followSettings() {
+  (sensorsOn() ? sensor.publish(true) : sensor.remove()).catch(() => {});
+  (usage.enabled() ? usage.publish() : usage.remove()).catch(() => {});
+  inventaria.refresh().catch(() => {});
+  integration.publish();
+}
+
 /** Everything changed at once (import, restore, erase): every screen reloads. */
 export function replaced(data, what) {
   if (what === "começar do zero") historyLog.zerar();
-  else historyLog.seed(data);
+  else {
+    historyLog.seed(data);
+    followSettings();
+  }
   log.info(`Dados trocados (${what}): ${data.blocks.length} blocos, ${data.pages.length} folhas`);
   broadcast({ kind: "reset", data });
 }
