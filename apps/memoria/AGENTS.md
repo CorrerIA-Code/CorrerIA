@@ -15,7 +15,7 @@ categorias, de quem é cada bloco, arquivar, Relatório em PDF, leitura por IA, 
   os testes da tela rodam nela.
 - **Os dados** ficam no banco `/data/memoria.db`, só pelo `shared/node/database.js`.
 - **Quem abre**: a casa toda (`panel_admin: false`), conferido a cada pedido da tela e na ligação `/ws` (`shared/node/access.js`; na tela, `shared/lit/access.js`).
-  **Uma rota nova da tela entra no `fromScreen`, depois da barreira** (`acesso.entrar`); o caminho para outro app vai pelo `ofPerson`.
+  **Uma rota nova da tela entra no `fromScreen`, depois da barreira** (`access.entrar`); o caminho para outro app vai pelo `ofPerson`.
 - **Só quem administra** importa, restaura e apaga tudo (`adminsOnly`; na tela, `_manages`).
 
 ## Rodar no computador
