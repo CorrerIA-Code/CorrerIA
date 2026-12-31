@@ -31,7 +31,7 @@ Quase todo banco deixa baixar o extrato e a fatura num arquivo **OFX** ou **CSV*
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/senhas.webp" width="260" alt="Uma senha nova"></p>
 
-Em **Mais › Configurações › Integrações › Senhas dos PDFs**, cadastre as senhas de sempre, até 20, com um nome para lembrar. Cada fatura tenta todas sozinha, e a IA recebe o arquivo já aberto.
+Em **Mais › Configurações › Integrações › Senhas dos PDFs**, cadastre as senhas de sempre, com um nome para lembrar. Cada fatura tenta todas sozinha, e a IA recebe o arquivo já aberto.
 
 - Se nenhuma servir, a janela pede a **Senha do PDF**. **Guardar para as próximas faturas** vem ligado.
 - Depois de cadastrada, a senha não aparece mais, só o fim. Elas entram no backup do Home Assistant, mas não nas exportações nem na pasta share.
