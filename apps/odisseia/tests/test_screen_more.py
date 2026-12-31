@@ -1440,6 +1440,28 @@ class More(unittest.TestCase):
         pg.wait_for_timeout(600)
         self.assertEqual(pg.evaluate("window.__vezes"), n, "a leitura parou")
 
+    def test_dois_toques_no_codigo_de_barras_abrem_uma_camera_so(self):
+        """A câmera demora a abrir: o segundo toque abria outra por cima, e a primeira ficava ligada, com a tela dela presa."""
+        def before(p):
+            p.add_init_script("""window.__cams = [];
+              navigator.mediaDevices.getUserMedia = async () => { await new Promise(ok => setTimeout(ok, 200)); const s = document.createElement('canvas').captureStream(); window.__cams.push(s.getTracks()[0]); return s; };
+              window.BarcodeDetector = class { async detect() { return []; } };""")
+        d = S.read()
+        d["ajustes"]["tipos"] = {"filme": True, "serie": True, "jogo": True, "livro": True}
+        S.save_titles(d)
+        pg = self.open_(before=before)
+        pg.click("#nav .add")
+        pg.click("[data-a=add-tipo][data-v=livro]")
+        pg.evaluate("(() => { const b = document.querySelector('[data-a=add-codigo]'); b.click(); b.click(); })()")
+        pg.wait_for_selector(".code-cam")
+        pg.wait_for_timeout(300)
+        self.assertEqual(pg.locator(".code-cam").count(), 1)
+        pg.click(".code-cam [data-a=cod-fechar]")
+        pg.wait_for_selector(".code-cam", state="detached")
+        self.assertEqual(pg.evaluate("window.__cams.map(t => t.readyState)"), ["ended"], "nenhuma fica ligada")
+        pg.click("[data-a=add-codigo]")
+        pg.wait_for_selector(".code-cam")
+
     # o som todo de mentira (o microfone e o AudioContext, só o webkitAudioContext, que recusa a taxa pedida, começa
     # suspenso e não fecha direito): o som chega pelo window.__falar(n), n pedaços de 4096 amostras
     SOUND = """(() => {

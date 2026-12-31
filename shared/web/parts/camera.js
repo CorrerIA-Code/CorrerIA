@@ -8,19 +8,20 @@ export function setCAM(v) { return (CAM = v); }
 export const camOk = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 // semFoto: o que a pessoa faz sem ela, depois de «ou» e depois de «Você pode»
 export async function startCamera(noPhoto = ['escolha uma foto.', 'escolher uma foto.']) {
+  const mine = CAM;  // fechou enquanto abria, e talvez já abriu de novo: o CAM é outro
   const failed = error => { Object.assign(CAM, { status: 'erro', erro: error }); renderCamera(); };
   renderCamera();
   if (!camOk()) return failed(window.isSecureContext === false ? 'A câmera não abre aqui. Escolha uma foto.' : 'Este navegador não deixa usar a câmera aqui. Dá para tirar a foto pelo celular e escolher.');
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
-    if (!CAM) { stream.getTracks().forEach(t => t.stop()); return; }  // fechou enquanto abria
+    if (CAM !== mine) { stream.getTracks().forEach(t => t.stop()); return; }
     const tr = stream.getVideoTracks()[0], can = tr && tr.getCapabilities ? tr.getCapabilities() : {};
     Object.assign(CAM, { stream, status: 'ao-vivo', temLuz: !!can.torch });
     renderCamera();
     const v = $('#camera video');
     if (v) { v.srcObject = stream; v.play().catch(() => {}); }
   } catch (e) {
-    if (!CAM) return;
+    if (CAM !== mine) return;
     const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
     failed(denied ? `Sem permissão para usar a câmera. ${ofHome().camera}, ou ${noPhoto[0]}` : `Não consegui abrir a câmera. Você pode ${noPhoto[1]}`);
   }

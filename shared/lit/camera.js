@@ -54,13 +54,15 @@ export const CameraBase = (Base) =>
         return;
       }
       this._cam = { ...cam, status: "starting", torch: false, torchOk: false };
+      const turn = (this._camTurn = (this._camTurn || 0) + 1);
+      const isLate = () => !this._cam || this._camTurn !== turn; // fechou enquanto abria, e talvez já abriu de novo
       this._camEntry(chat);
       try {
         const stream = await md.getUserMedia({
           audio: false,
           video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } },
         });
-        if (!this._cam) {
+        if (isLate()) {
           stream.getTracks().forEach((t) => t.stop());
           return;
         }
@@ -75,7 +77,7 @@ export const CameraBase = (Base) =>
           video.play().catch(() => {});
         }
       } catch (err) {
-        if (!this._cam) return;
+        if (isLate()) return;
         const denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
         this._cam = {
           ...this._cam,

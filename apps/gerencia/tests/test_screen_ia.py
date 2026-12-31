@@ -636,6 +636,21 @@ class TestCamera(AIScreen):
         self.assertEqual(self.js("window.__cam.trilhas[0].readyState"), "ended")
         self.assertEqual((self.sheet(), self.levels_list()), ("Nova despesa", 1))
 
+    def test_camera_fechada_enquanto_abria_e_aberta_de_novo_desliga_as_duas(self):
+        self.open_(base(bancos=BANKS))
+        self.js("""(() => { const md = navigator.mediaDevices, real = window.__abreReal = md.getUserMedia; window.__abre = [];
+          md.getUserMedia = c => new Promise(ok => window.__abre.push(() => ok(real(c)))); return true; })()""")
+        self.addCleanup(lambda: self.js("(navigator.mediaDevices.getUserMedia = window.__abreReal, true)"))
+        self.open_camera()
+        self.click('#camera [data-a="cam-fechar"]')
+        self.click('#sheets [data-a="ia-de"][data-ini="camera"]')
+        self.js("(window.__abre.forEach(f => f()), true)")
+        self.live_camera()
+        self.pg.wait_for_function("window.__cam.trilhas.length === 2")
+        self.assertEqual(self.js("window.__cam.trilhas.map(t => t.readyState)"), ["ended", "live"], "a que abriu tarde é solta")
+        self.click('#camera [data-a="cam-fechar"]')
+        self.assertEqual(self.js("window.__cam.trilhas.map(t => t.readyState)"), ["ended", "ended"], "e ao fechar nenhuma fica ligada")
+
     def test_voltar_depois_de_ler_volta_para_a_nova_despesa(self):
         self.open_(base(bancos=BANKS))
         self.answer([FAIR])

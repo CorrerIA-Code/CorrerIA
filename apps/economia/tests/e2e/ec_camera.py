@@ -61,6 +61,15 @@ async def main():
             await pg.click("#barcode-cam-x")
             await pg.wait_for_timeout(300)
             check(await pg.locator("#barcode-cam-ui").is_hidden() and not await pg.evaluate("history.state && history.state.cam"), "o X fecha e tira a entrada do histórico")
+            # dois toques enquanto ela abre: uma câmera só, e o X desliga
+            await pg.evaluate("""(() => { const md = navigator.mediaDevices, real = md.getUserMedia.bind(md); window.__cams = [];
+              md.getUserMedia = async (c) => { const s = await real(c); window.__cams.push(s.getVideoTracks()[0]); return s; };
+              const b = document.getElementById('barcode-by-photo'); b.click(); b.click(); })()""")
+            await waits(pg, "() => !document.getElementById('barcode-cam-ui').hidden")
+            await pg.wait_for_timeout(300)
+            await pg.click("#barcode-cam-x")
+            await pg.wait_for_timeout(300)
+            check(await pg.evaluate("window.__cams.map(t => t.readyState)") == ["ended"], "dois toques em Tirar foto: nenhuma câmera fica ligada depois de fechar")
             # o botão do meio: a foto vai para o leitor próprio (a câmera de teste não tem código)
             await pg.click("#barcode-by-photo")
             await waits(pg, "() => !document.getElementById('barcode-cam-ui').hidden && document.getElementById('barcode-video').readyState >= 2")

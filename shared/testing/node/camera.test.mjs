@@ -157,6 +157,19 @@ describe("abrir a câmera", () => {
     assert.equal(c._cam, null, "o erro que chega depois não abre a câmera de novo");
   });
 
+  it("fechada enquanto abria e aberta de novo: a primeira é solta, e ao fechar nenhuma fica ligada", async () => {
+    const [first, second] = [camera(), camera()];
+    const c = new Phone();
+    device({ mediaDevices: first });
+    const slow = c._openCamera();
+    c._closeCamera(true);
+    device({ mediaDevices: second });
+    await Promise.all([slow, c._openCamera()]);
+    assert.deepEqual([first.trilha.parada, second.trilha.parada, c._cam.status], [true, false, "live"]);
+    c._closeCamera(true);
+    assert.deepEqual([first.trilha.parada, second.trilha.parada], [true, true]);
+  });
+
   it("o navegador sem câmera: o porquê e o Escolher foto (no MemorIA, direto a escolha)", async () => {
     device();
     const c = new Phone();
