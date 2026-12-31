@@ -13,7 +13,8 @@ from shared import ws_ha
 from ai import requests_odisseia as requests
 from data import store
 from integrations import home_assistant
-from services import covers
+from services import pending_notices
+from services import prices
 from services import releases
 import settings
 from shared import safe_files
@@ -211,23 +212,15 @@ def news_check_safe(auto=False, all_items=False):
         settings.log("Novidades:", e)
 
 
-def news_notify(findings, to=None, teste=False):
-    """Um aviso por conferência, para quem recebe (Quem recebe), com os jogos que tiveram novidade nova (com o Só as grandes,
-    só temporada, expansão e fim dos servidores). Ninguém escolhido ou o Avisar desligado: nada. Devolve quantos celulares."""
-    a = store.read()["ajustes"]
-    if not teste and not a["nov_aviso"]:
-        return 0
-    text = NV.notice(findings, a["nov_grandes"] and not teste)
-    to = to if to is not None else a["nov_para"]
-    if not text or not to:
-        return 0
-    try:
-        ps = {p["id"]: p for p in NOTICES.people_list()}
-    except (*covers.ERRORS, IA.AiError, ValueError, TypeError) as e:
-        settings.log("Avisos: sem as pessoas do Home Assistant:", e)
-        return 0
-    targets = list(dict.fromkeys(c for pid in to for c in (ps.get(pid) or {}).get("celulares", [])))
-    return NOTICES.submit(targets, text, "odisseia-novidades", full_path="/pesquisas") if targets else 0
+def notice_text(findings, teste=False):
+    """O aviso de uma conferência, com os jogos que tiveram novidade nova (com o Só as grandes, só temporada, expansão e fim dos servidores)."""
+    d = store.read()
+    return NV.notice(findings, d["ajustes"]["nov_grandes"] and not teste) if R.is_news_enabled(d) else None
+
+
+def news_notify(findings):
+    """Um aviso por conferência, para quem recebe (Quem recebe). Ninguém escolhido ou o Avisar desligado: nada. Devolve quantos celulares."""
+    return pending_notices.send("novidades", findings)
 
 
 def news_people(user_id):
@@ -240,7 +233,8 @@ def news_test(user_id):
     """Testar no meu celular: o aviso de exemplo para quem está na tela."""
     news_needs(store.read())
     me_ = releases.me_with_phone(user_id)
-    n = news_notify([("Jogo de exemplo", [{"tipo": "temporada", "titulo": "Temporada nova (teste)"}])], [me_["id"]], teste=True)
+    text = notice_text([("Jogo de exemplo", [{"tipo": "temporada", "titulo": "Temporada nova (teste)"}])], teste=True)
+    n = prices.notify_to("nov_para", "nov_aviso", text, "odisseia-novidades", "/pesquisas", "", [me_["id"]], teste=True)
     if not n:
         raise ValueError("O Home Assistant não aceitou o aviso.")
     return {"celulares": n}

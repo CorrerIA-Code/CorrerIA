@@ -142,6 +142,18 @@ class TestService(Base):
             send.assert_not_called()
         self.assertEqual(G.notice([{"nome": str(i), "lojas": ["gog"], "ate": ""} for i in range(7)], ["gog"])["message"].split("\n")[-1], "• e mais 2")
 
+    def test_the_notice_no_phone_got_goes_out_again(self):
+        self.on("steam", novidades=True, nov_aviso=True, nov_para=["person.ana"])
+        S.NOTICES.sent.clear()
+        F.refresh()
+        self.api.reply = (200, [*self.api.reply[1], game(9, "Mar (Steam) Giveaway")])
+        with mock.patch.object(S.NOTICES, "submit", return_value=0):  # o Home Assistant reiniciando
+            F.refresh()
+        F.refresh()
+        self.assertEqual([msg for _, _, msg, _ in S.NOTICES.sent], ["• Mar: Steam, até 30/11"])
+        F.refresh()
+        self.assertEqual(len(S.NOTICES.sent), 1, "uma vez só")
+
     def test_a_new_store_enters_the_list_and_stays(self):
         self.api.reply = (200, [game(1, "Rio Lua", "PC, Feira dos Jogos"), game(2, "Vento", "PC, GOG")])
         self.on("gog")

@@ -352,6 +352,16 @@ class TestAloneAndNotice(Base):
         self.assertFalse(NV.is_due(S.read()["ajustes"], dict(d, tentativa=""), datetime(2026, 11, 26, 23, 0)))
         self.assertTrue(NV.is_due(S.read()["ajustes"], dict(d, tentativa=""), datetime(2026, 11, 27, 9, 0)))
 
+    def test_a_novidade_que_nenhum_celular_recebeu_vai_com_a_proxima(self):
+        self.enable(nov_cada=1, nov_aviso=True, nov_para=["person.ana"])
+        self.ia(json.dumps(response({"tipo": "temporada", "titulo": "Temporada 4", "data": "2026-11-20"})),
+                json.dumps(response({"tipo": "expansao", "titulo": "Expansão do Mar", "data": "2026-11-26"})))
+        with mock.patch.object(S.NOTICES, "submit", return_value=0):  # o Home Assistant reiniciando
+            self.assertTrue(S.news_return(datetime(2026, 11, 24, 10, 0)))
+        self.assertEqual(S.news_notify([]), 1, "o laço tenta de novo")
+        self.assertEqual([msg for _, _, msg, _ in S.NOTICES.sent], ["• Torre do Relógio: Temporada 4"])
+        self.assertEqual((S.news_notify([]), len(S.NOTICES.sent)), (0, 1), "uma vez só")
+
     def test_ninguem_escolhido_ou_so_as_grandes_sem_aviso(self):
         self.enable(nov_cada=1, nov_aviso=True, nov_para=[])
         self.ia(json.dumps(response({"tipo": "temporada", "titulo": "Temporada 4", "data": "2026-11-20"})),

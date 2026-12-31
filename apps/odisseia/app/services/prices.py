@@ -1,6 +1,6 @@
 """O menor preço dos jogos que a casa quer."""
 import threading
-from datetime import datetime
+from datetime import datetime, timezone
 
 from ai import ai_odisseia as IA
 from integrations import game_stores as LJ
@@ -9,6 +9,7 @@ from services import title_rules as R
 from data import store
 from services import covers
 from services import news
+from services import pending_notices
 from services import releases
 from services import stores
 import settings
@@ -122,7 +123,7 @@ def prices_check(auto=False, again=False):
             if PR.on_promotion(pr):
                 v = pr["atual"]["valor"]
                 if k not in p2["avisados"] or v < p2["avisados"][k] - 0.005:
-                    entered.append((valid_items[k], pr))
+                    entered.append(k)
                     p2["avisados"][k] = v
             else:
                 p2["avisados"].pop(k, None)
@@ -134,13 +135,20 @@ def prices_check(auto=False, again=False):
         p2["faltam"] = True
         left = p2["faltam"] = _left(every_game, p2)
         p2["ultima"] = {"at": p2["volta"], "jogos": len(every_game) - left, "promo": sum(1 for v in games.values() if PR.on_promotion(v))}
-        if auto:
-            p2["entraram"] = [*(p2.get("entraram") or []), *([n, pr] for n, pr in entered)]
-        ready = p2.pop("entraram", None) or [] if not left else []
+        keys = {name: k for k, name in valid_items.items()}  # a versão antiga guardava [nome, preço]
+        p2["entraram"] = [k for k in dict.fromkeys([*(x if isinstance(x, str) else keys.get(x[0]) for x in p2.get("entraram") or []), *(entered if auto else [])]) if k in games and k in p2["avisados"]]
+        ready = p2.pop("entraram") if auto and not left else []
         stores._write_json(stores.PRICES_FILE, p2)
     if ready:
-        notify_to("pre_para", "pre_aviso", PR.promotion_notice([tuple(x) for x in ready]), "odisseia-promocao", "/biblioteca", "Promoções dos jogos")
-    return entered
+        pending_notices.send("precos", [[k, valid_items[k]] for k in ready])
+    return [(valid_items[k], games[k]) for k in entered]
+
+
+def promotion_text(items):
+    """O aviso dos jogos ([chave, nome]) que continuam em promoção, com o preço de agora."""
+    games = stores.prices_read()["jogos"] if R.prices_enabled(store.read()) else {}
+    names = {k: name for k, name in items if PR.on_promotion(games.get(k))}
+    return PR.promotion_notice([(name, games[k]) for k, name in names.items()])
 
 
 def prices_start():
@@ -183,8 +191,14 @@ def free_refresh():
         g.update(itens=items, em=settings.now_iso(), erro="", tipo="", vistos=list(dict.fromkeys([*(g.get("vistos") or []), *(x["id"] for x in items)]))[-200:])
         stores._write_json(stores.PRICES_FILE, p)
     if new_ones and not first:
-        notify_to("gra_para", "gra_aviso", PR.free_notice(new_ones), "odisseia-gratis", "/", "Grátis na Epic")
+        pending_notices.send("gratis", new_ones)
     return new_ones
+
+
+def free_text(items):
+    """O aviso dos grátis na Epic que ainda valem."""
+    now = datetime.fromisoformat(settings.now_iso()).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M")  # como o ate, do epic_free
+    return PR.free_notice([g for g in items if not g["ate"] or g["ate"] >= now]) if R.free_enabled(store.read()) else None
 
 
 def notify_to(key_for, notice_key, text, tag, full_path, channel, to=None, teste=False):

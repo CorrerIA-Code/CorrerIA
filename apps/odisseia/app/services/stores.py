@@ -16,6 +16,7 @@ from integrations import catalogs
 from integrations import home_assistant
 from services import free_games
 from services import news
+from services import pending_notices
 from services import prices
 from services import search
 from services import titles
@@ -335,7 +336,7 @@ def kindle_round():
 def stores_loop():
     while True:
         time.sleep(STORES_TICK)
-        for name, back in (("Lojas:", stores_round), ("Kindle:", kindle_round)):
+        for name, back in (("Lojas:", stores_round), ("Kindle:", kindle_round), ("Avisos:", pending_notices.retry)):
             try:
                 back()
             except Exception as e:  # noqa: BLE001 (o laço nunca para)
