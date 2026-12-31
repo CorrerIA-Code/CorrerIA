@@ -14,6 +14,7 @@ import settings
 import state
 from stores import direct as stores_direct
 from assistant import schema
+from shared.text_sizes import NAME
 
 
 def match_item(it, names):
@@ -125,7 +126,7 @@ def list_names(cfg):
 
 def clear_item_price(product):
     """Limpa os preços e o histórico de busca de um item para voltar a ficar 'Sem preço'."""
-    name = " ".join(str(product or "").split())[:160]
+    name = " ".join(str(product or "").split())[:NAME]
     k = text.norm(name)
     if not k:
         raise ValueError("Mande o produto.")

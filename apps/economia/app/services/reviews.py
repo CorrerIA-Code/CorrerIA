@@ -11,6 +11,7 @@ from helpers import dates, money, text_economia as text
 from services import options
 import settings
 from shared import safe_files
+from shared.text_sizes import NAME
 
 # As avaliações do produto exato (o nome, a marca e o tamanho), pela IA com a busca na web: a nota e quantas avaliações em cada fonte, 3
 # prós e 3 contras, os problemas que se repetem e uma linha comparando com o item de agora da lista. Toda afirmação vem com o link de onde
@@ -149,7 +150,7 @@ def rating_state(product, current=None):
 
 def request_rating(product, current=None, once_more=False):
     """POST /api/avaliar: a guardada (200) ou a busca em segundo plano (202, a página acompanha pelo GET)."""
-    product, current = " ".join(str(product or "").split())[:160], " ".join(str(current or "").split())[:160] or None
+    product, current = " ".join(str(product or "").split())[:NAME], " ".join(str(current or "").split())[:NAME] or None
     if len(text.norm(product)) < 2:
         return 400, {"erro": "Mande o produto."}
     if not options.is_ai_enabled():

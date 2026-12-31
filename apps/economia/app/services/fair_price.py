@@ -10,6 +10,7 @@ from helpers import dates, money, text_economia as text
 from matching import size
 from services import offers, options, price_history
 import settings
+from shared.text_sizes import NAME
 
 # «Esse preço está bom?»: o preço de uma oferta ou de um item comparado com o que o EconomIA já viu e com a faixa de preço no Brasil, pela
 # IA de pesquisar na internet. Vão só o nome do produto e o tamanho (nada da casa, do CEP nem da cidade); a faixa de cada produto e tamanho
@@ -115,7 +116,7 @@ def web_range(cfg, product, extent):
 def good_price(cfg, product, price, extent=None):
     """O preço está bom? Primeiro o que o EconomIA já viu (com GOOD_PRICE_HIST_MIN dias ou mais), depois a faixa da web.
     → {"ok": True, "veredito": bom|normal|caro, "texto": uma linha, "fontes", "web", "hist"} ou {"ok": False, "msg"}."""
-    product, price = " ".join(str(product or "").split())[:120], money.number(price)
+    product, price = " ".join(str(product or "").split())[:NAME], money.number(price)
     if not product or not price:
         return {"ok": False, "msg": "Falta o produto ou o preço."}
     if not good_price_mode(cfg):

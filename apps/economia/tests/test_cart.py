@@ -60,6 +60,11 @@ class Cart(unittest.TestCase):
         self.assertEqual(r["retirada"], {"preco": 0.0, "prazo": "2h", "onde": "Retire na Loja (08)"})
         self.assertEqual((r["frete_gratis"], r["promocoes"]), ("Frete Grátis acima de R$ 300", ["Leve 3 pague 2 em cafés"]))
 
+    def test_o_nome_comprido_acha_o_produto(self):
+        long = "Café " + "torrado e moído na hora " * 6 + "500 g"
+        self.S.write_json(self.S.OFFERS, {"lista": [{"produto": long, "links": {"giassi": "https://www.giassi.com.br/cafe-500g/p"}}]})
+        self.assertEqual([i["produto"] for i in self.S.simulate_cart(self.cfg, "giassi", self.items(long))["itens"]], [long])
+
     def test_o_vendido_por_peso_custa_a_embalagem(self):
         # A VTEX dá o preço por kg: a bandeja de 2,3 kg a R$ 14,98/kg custa R$ 34,45, como na busca, e não R$ 14,98
         self.stores.route_list[YES] = lambda p: {"items": [

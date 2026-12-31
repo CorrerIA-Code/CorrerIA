@@ -10,6 +10,7 @@ from search import compare
 from services import popular_pharmacy, restock, shopping_list
 from stores import direct as stores_direct, site_age
 from assistant import schema
+from shared.text_sizes import NAME
 
 
 def watched_before(ent, generated=None):
@@ -92,7 +93,7 @@ _in_list_lock = threading.Lock()
 def offers_on_list(cfg, of, names):
     """{o id da oferta: [os itens da lista que ela é]}, das ofertas vivas, para o «Está na sua lista» da página, com a mesma regra do
     ofertas_da_lista. nomes: os itens da página, que podem não ter chegado aqui."""
-    names = list(dict.fromkeys(x for x in (" ".join(str(n).split())[:120] for n in names) if x))
+    names = list(dict.fromkeys(x for x in (" ".join(str(n).split())[:NAME] for n in names) if x))
     alive = _live_offers(cfg, of)[0]
     mode = meaning.semantic_mode(cfg)  # pelo sentido, os itens disputam a mesma oferta: a conta é da lista toda
     src = ([(offer_id(o), o["produto"], o.get("tamanho"), o.get("unidade")) for o in alive], mode, names if mode else None)

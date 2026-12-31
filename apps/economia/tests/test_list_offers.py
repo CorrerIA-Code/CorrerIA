@@ -42,6 +42,8 @@ class OfList(Scenario):
         self.assertEqual({a["produto"] for a in found}, {o["produto"] for o in OFFERS if o["id"] in r})
         self.assertEqual(self.in_list(["Café", "Café  ", "", "Café Serra Azul"]), {"cafe": ["Café", "Café Serra Azul"]}, "dois itens numa oferta; o repetido conta uma vez")
         self.assertEqual(self.in_list([]), {})
+        long = "Café Serra Azul torrado e moído " * 5
+        self.assertEqual(self.in_list([long.strip()]), {"cafe": [long.strip()]}, "o nome inteiro: cortado com 120 letras, a página não o achava")
         # sem o id, a loja e o produto, como na página
         self.assertEqual(S.offer_id({"rede": "merc-solaris", "produto": "Café"}), "merc-solaris|Café")
 

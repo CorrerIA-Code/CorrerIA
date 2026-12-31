@@ -10,6 +10,7 @@ from services import price_drop, restock, shopping_list
 from services.number_options import number
 import settings
 from shared import safe_files
+from shared.text_sizes import NAME
 
 # O histórico de preços: a cada busca gravada, o menor preço de cada item da lista fica guardado, um por dia ({produto sem acento: {nome,
 # dias: {AAAA-MM-DD: [preço, loja]}}}), para saber se o preço de hoje é bom de verdade.
@@ -50,7 +51,7 @@ def _note_prices(items, today):
         # E a média das lojas do mesmo tamanho (sem os à parte), para a Economia de verdade dos Gráficos
         cmp_ = [money.number(p.get("preco")) for p in i.get("precos") or [] if isinstance(p, dict) and not p.get("a_parte") and money.number(p.get("preco"))]
         days[today] = [round(float(mb["preco"]), 2), str(mb.get("loja") or "")[:60]] + ([round(sum(cmp_) / len(cmp_), 2)] if len(cmp_) > 1 else [])
-        hist[k] = {"nome": str(i["produto"])[:120], "dias": {d: days[d] for d in sorted(days)[-keep:]}}
+        hist[k] = {"nome": str(i["produto"])[:NAME], "dias": {d: days[d] for d in sorted(days)[-keep:]}}
         changed = True
     if changed:
         data_files.write_json(DAY_PRICES, hist)

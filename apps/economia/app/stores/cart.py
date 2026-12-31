@@ -6,6 +6,7 @@ from data import files as data_files
 from helpers import money, text_economia as text
 from integrations import web
 import settings
+from shared.text_sizes import NAME
 from stores import direct as stores_direct
 
 # O carrinho de verdade no site da loja (VTEX): os itens de uma parada do roteiro, pelo CEP, com o preço de agora, o que tem no estoque, o
@@ -66,7 +67,7 @@ def simulate_cart(cfg, rid, items):
              for i in of.get("lista") or [] if isinstance(i, dict) and i.get("produto")}
     request, without = [], []
     for it in items:
-        prod = text.clipped_text(it.get("produto"), 120) if isinstance(it, dict) else None
+        prod = text.clipped_text(it.get("produto"), NAME) if isinstance(it, dict) else None
         if not prod:
             continue
         n = max(1, min(money.integer(it.get("quantidade")) or 1, 99))

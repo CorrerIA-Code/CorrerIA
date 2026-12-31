@@ -44,9 +44,19 @@ class CleaningList(Scenario):
         self.assertEqual(S.usage_kind("EconomIA: Avaliar um produto pelas avaliações"), "avaliar")
 
 
+LONG = "Ração seca Bom Bicho para gatos adultos castrados, sabor salmão com arroz integral, vegetais selecionados e fibras naturais, pacote econômico com fecho que abre e fecha, de 10,1 kg"
+
+
 class Rate(Scenario):
     def ready(self, product, current=None):
         return self.waits(lambda: self.S.rating_state(product, current)["estado"] in ("pronto", "erro") and self.S.rating_state(product, current), msg="a avaliação não terminou")
+
+    def test_o_nome_comprido(self):
+        """A janela pergunta pelo nome inteiro (até 200 letras): guardada com 160, a avaliação nunca aparecia."""
+        self.config()
+        self.ha.ai_answers("Avaliar um produto", RESP)
+        self.assertEqual(self.S.request_rating(LONG)[0], 202)
+        self.assertEqual(self.ready(LONG)["estado"], "pronto")
 
     def test_guarda_30_dias_e_de_novo(self):
         S, ha = self.S, self.ha

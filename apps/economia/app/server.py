@@ -402,10 +402,10 @@ class Panel(Request):
             else:
                 self.submit(404, {"erro": "Sem foto."})
         elif route == "/api/corrigir":
-            t = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("texto") or [""])[0][:120]
+            t = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("texto") or [""])[0][:NAME]
             self.submit(200, {"texto": vocabulary.fix_text(t)})
         elif route == "/api/nome-item":
-            t = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("nome") or [""])[0][:120]
+            t = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("nome") or [""])[0][:NAME]
             self.submit(200, {"nome": item_name.item_label(t)})
         elif route == "/api/sugestoes":
             t = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("q") or [""])[0][:80]

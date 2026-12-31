@@ -210,6 +210,8 @@ class CodeAndFix(Server):
     def test_corrigir(self):
         st, d = self.asks("GET", "/api/corrigir?texto=" + urllib.parse.quote("Álcool de lompeza"))
         self.assertEqual(d["texto"], "Álcool de limpeza")
+        end = " perfumado com fragrância de lavanda" * 4
+        self.assertEqual(self.asks("GET", "/api/corrigir?texto=" + urllib.parse.quote("Álcool de lompeza" + end))[1]["texto"], "Álcool de limpeza" + end, "o nome inteiro, também o comprido")
         st, d = self.asks("GET", "/api/corrigir?texto=Leite")
         self.assertIsNone(d["texto"])
         _st, d = self.asks("GET", "/api/corrigir")

@@ -8,6 +8,7 @@ from data import config
 from helpers import dates
 from integrations import inventory
 from services import restock
+from shared.text_sizes import NAME
 
 # ---------- Os itens do InventarIA na lista de compras ----------
 _HOME = {"t": 0.0, "d": None, "falhou": 0.0}  # a última resposta do InventarIA: vale 5 minutos e, com ele fora do ar, até ele voltar
@@ -32,7 +33,7 @@ def _home_over_there():
             continue
         if read_set["itens"] is None:
             continue
-        name = lambda x: " ".join(str(x.get("nome") or "").split())[:120]  # noqa: E731
+        name = lambda x: " ".join(str(x.get("nome") or "").split())[:NAME]  # noqa: E731
         room = {str(c.get("id")): name(c)[:60] for c in read_set["comodos"] or []}
         items = [{"nome": name(x), "onde": room.get(str(x.get("comodo")), ""),
                   **({"q": x["quantidade"]} if type(x.get("quantidade")) is int and 0 < x["quantidade"] <= 9999 else {})} for x in read_set["itens"] if name(x)]
