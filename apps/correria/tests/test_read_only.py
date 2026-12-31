@@ -218,6 +218,19 @@ class ViaDoor(TS.Base):
         self.assertEqual([x["id"] for x in S.app_state()["mcp"]["pedidos"]], [p["id"]], "o pedido continua esperando")
         self.assertEqual(self.post("/api/mcp/decidir", {"id": p["id"], "aprovar": True})[0], 200, "quem administra aprova")
 
+    def test_as_opcoes_de_quem_administra(self):
+        """O conector, o túnel, quem aprova e os números do WhatsApp são de quem administra, como o manual diz; o resto, de todos."""
+        before = S.load_config()
+        for body, sentence in (({"mcp": not before["mcp"]}, "muda o conector MCP."), ({"endereco_mcp": "https://outra.casa-exemplo.com.br"}, "muda o conector MCP."),
+                               ({"tunel": not before["tunel"], "ia_on": False}, "muda o túnel."), ({"aprovar": True}, "escolhe quem aprova no celular."),
+                               ({"aprovar_para": ["person.beto"]}, "escolhe quem aprova no celular.")):
+            self.assertEqual(self.post("/api/config", body, "u-beto"), (403, {"erro": f"Só quem administra {sentence}"}))
+        self.assertEqual(self.post("/api/pessoa", {"id": "person.beto", "numero": "55 11 99999-0000"}, "u-beto"), (403, {"erro": "Só quem administra escolhe quem conversa pelo WhatsApp."}))
+        self.assertEqual(S.load_config(), before, "nada mudou, nem pela metade")
+        self.assertEqual(self.post("/api/config", {"mcp": before["mcp"], "capricho": before["capricho"]}, "u-beto")[0], 200, "o mesmo valor não é uma mudança")
+        self.assertEqual(self.post("/api/config", {"aprovar": True})[0], 200)
+        self.assertTrue(S.load_config()["aprovar"])
+
     def test_desconectar_todas(self):
         """CO-R42: só quem administra; as IAs, o pedido em aberto e o aviso dele saem, e cada uma pede para conectar de novo."""
         a, b = self.connect(), self.connect(so_ver=True)

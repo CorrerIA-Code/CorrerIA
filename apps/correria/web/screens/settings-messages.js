@@ -202,7 +202,7 @@ export function roundsCard(e) {
 /* Configurações › Opções › IAs conectadas, com o conector MCP e a Casa ligados: o Aprovar no celular, desligado de início. Ligado, Quem aprova (sem
    ninguém marcado, quem conectou a IA que pede) e o Testar no meu celular */
 export function approveCard(e) {
-  if (!(e.mcp && e.mcp.ligado && e.casa && e.casa.ligado)) return '';
+  if (!(e.mcp && e.mcp.ligado && e.casa && e.casa.ligado) || !manages()) return '';  // De quem administra, como o servidor confere
   if (S.rondas == null && !S.rondasPedidas) { S.rondasPedidas = true; loadRounds(); }  // traz também as pessoas da casa
   const A = e.aprovar || {};
   return html`<section class="card" id="aprovar">${hdr('plug', 'IAs conectadas')}

@@ -5,6 +5,7 @@ import { ENABLE_APPS, together } from "../components/news-badge.js";
 import { S } from "../core/state.js";
 import { DUCK, META, CLOUD, hdr, phoneNum, label, ownerOnly, rowTitle } from "../core/theme.js";
 import { site } from "../shared/ai-usage.js";
+import { manages } from "../shared/home-assistant.js";
 import { attrs, asText, html, chunks, valorVivo } from "../shared/lit.js";
 import { when } from "./conversations.js";
 import { icApp } from "./home.js";
@@ -116,9 +117,9 @@ export function peopleCard(e) {
   const P = e.pessoas;
   const rows = chunks(P.map(p => html`<div class="person${p.numero ? ' with' : ''}"><span class="av">${(p.nome || '?').slice(0, 1).toUpperCase()}</span>
       <b>${p.nome}${p.fora ? html`<small>Não está mais no Home Assistant</small>` : ''}</b>
-      <input class="inp" type="tel" inputmode="tel" autocomplete="off" data-pessoa="${p.id}" .value=${valorVivo(phoneNum(p.numero))} placeholder="55 11 99999-0000" aria-label="WhatsApp de ${p.nome}"></div>`));
+      <input class="inp" type="tel" inputmode="tel" autocomplete="off" ?disabled=${!manages()} data-pessoa="${p.id}" .value=${valorVivo(phoneNum(p.numero))} placeholder="55 11 99999-0000" aria-label="WhatsApp de ${p.nome}"></div>`));
   return html`<section class="card" id="pessoas">${hdr('users', 'Quem conversa')}
-      <p class="lead">Só esses números recebem resposta. Os outros ficam em Últimas mensagens, sem resposta.</p>
+      <p class="lead">Só esses números recebem resposta. Os outros ficam em Últimas mensagens, sem resposta.</p>${manages() ? '' : html`<p class="tip-text">Só quem administra muda os números.</p>`}
       ${rows || html`<p class="empty-text">Nenhuma pessoa da casa no Home Assistant.</p>`}
     </section>`;
 }
