@@ -162,6 +162,10 @@ class Accounts(Scenario):
         self.assertEqual(G.restock([{"nome": "Sab"}], {"sabao": ["2026-01-01", "2026-02-01"], "sabonete": ["2026-01-01", "2026-02-01"]})["n"], 0,
                          "dois parecidos: nenhum")
         five = [{"nome": f"Item {k}", "cada": 30, "unidade": "dia"} for k in range(5)]
+        # as compras vêm com o nome pela regra da lista (sem vírgula nem hífen): o item com «1,5 L» ou «Coca-Cola» ficava fora do gráfico
+        r = G.restock([{"nome": "Água de coco 1,5 L", "cada": 30, "unidade": "dia"}, {"nome": "Pão-de-ló", "cada": 30, "unidade": "dia"}, {"nome": "Sal", "cada": 30, "unidade": "dia"}],
+                      {"agua de coco 1 5 l": ["2026-10-01", "2026-10-31"], "pao de lo": ["2026-10-01", "2026-10-31"], "salame": ["2026-11-01", "2026-11-05"]})
+        self.assertEqual([x["nome"] for x in r["itens"]], ["Água de coco 1,5 L", "Pão-de-ló"], "e o sal não conta as compras do salame")
         r = G.restock(five, {f"item {k}": ["2026-11-01", "2026-11-05"] for k in range(5)})
         self.assertEqual(G.restock_text(r), "Item 0, Item 1 e Item 2 e mais 2 acabam antes do previsto: diminua o intervalo na Reposição")
 

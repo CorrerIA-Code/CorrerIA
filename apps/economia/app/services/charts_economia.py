@@ -8,6 +8,7 @@ import math
 import unicodedata
 from datetime import date, timedelta
 
+from helpers.text_economia import norm as item_key
 from services import ethanol
 from services.chart_drawing import PDF_COLOR, no_pdf, rgb, spoken, svg
 from shared import pdf, pdf_parts
@@ -247,10 +248,11 @@ def economy_text(e):
 
 
 def _purchases_of(name, purchases):
-    k = norm(name)
+    """O que purchases ({o nome pela regra da lista, item_key: …}) tem do item: o igual ou o único com o nome inteiro dentro do outro."""
+    k = item_key(name)
     if k in purchases:
         return purchases[k]
-    findings = [v for kk, v in purchases.items() if k and (k in kk or kk in k)]
+    findings = [v for kk, v in purchases.items() if k and (f" {k} " in f" {kk} " or f" {kk} " in f" {k} ")]
     return findings[0] if len(findings) == 1 else []
 
 
@@ -331,7 +333,7 @@ def basket_br(day_prices, rep_items, purchases, today):
     if not links:
         return None
     in_account = {k for _, _, its in links for k in its}
-    plans = {norm(r.get("nome")): (num(r.get("cada")) or 30) * UNIT_DAYS.get(r.get("unidade"), 1) for r in rep_items or []}
+    plans = {item_key(r.get("nome")): (num(r.get("cada")) or 30) * UNIT_DAYS.get(r.get("unidade"), 1) for r in rep_items or []}
     normal, qty_count = {k: _median(ps[k].values()) for k in in_account}, {}
     for k in in_account:
         q, plan_data = _month_totals(_purchases_of(k, purchases or {}), today), _purchases_of(k, plans)
