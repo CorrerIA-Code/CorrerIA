@@ -54,6 +54,28 @@ class Sync(SyncBase):
         self.assertEqual(sorted(self.item_list()), ["Arroz", "Detergente", "Pão francês"])
         self.assertIn(("Detergente", "needs_action"), self.in_ha())
 
+    def test_o_nome_comprido_nao_volta_como_outro_item(self):
+        """O nome vai até 200 letras; lido de volta com 120, ele entrava na lista outra vez, cortado."""
+        S, long = self.S, "Ração seca para gatos adultos castrados " * 4 + "sabor salmão, pacote de 10,1 kg"
+        self.config(sync=self.sync(), lista=[{"produto": "Leite", "compras": []}])
+        S.sync_list()
+        cfg = S.load_config()
+        cfg["lista"].append({"produto": long, "compras": []})
+        S.write_config(cfg)
+        for _ in range(3):
+            S.sync_list()
+        self.assertEqual(sorted(self.item_list()), sorted(["Leite", "Pão francês", long]))
+        self.assertEqual([n for n, _ in self.in_ha()].count(long), 1, "uma vez só lá também")
+        next(i for i in self.ha.all_items[self.ENT] if i["summary"] == long)["status"] = "completed"
+        S.sync_list()
+        self.assertEqual(self.item_list()[long]["compras"], [S.today_br()])
+        # quem escreveu lá um nome maior que o daqui também tem um item só
+        self.ha.item(self.ENT, "Arroz " * 40)
+        for _ in range(2):
+            S.sync_list()
+        self.assertEqual(sum(1 for n in self.item_list() if n.startswith("Arroz")), 1)
+        self.assertEqual(sum(1 for n, _ in self.in_ha() if n.startswith("Arroz")), 1)
+
     def test_ida_e_volta(self):
         S, ha = self.S, self.ha
         today = S.today_br()

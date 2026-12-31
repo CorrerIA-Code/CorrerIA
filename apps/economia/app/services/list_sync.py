@@ -10,9 +10,15 @@ from integrations import home_assistant, inventory, purchases, sensors
 from services import fuel, generics, notices, restock, shopping_list
 import settings
 import state
+from shared.text_sizes import NAME
 from stores import benefits, routine, site_age
 
 _sync_lock = threading.Lock()
+
+
+def _ha_name(it):
+    """O nome de um item da lista do Home Assistant, do tamanho que cabe aqui: cortado mais curto, ele voltava como outro item."""
+    return str(it.get("summary") or "").strip()[:NAME]
 
 
 def sync_list():
@@ -29,7 +35,7 @@ def _return_consumables(cfg, items, status, today):
         return []
     already = {text.norm(config.name_of_item(i)) for i in cfg.get("lista") or [] if isinstance(i, dict) and today in (i.get("compras") or [])}
     for it in items:
-        name = str(it.get("summary") or "").strip()[:120]
+        name = _ha_name(it)
         if it.get("status") == "completed" and status["status"].get(str(it.get("uid") or name)) not in (None, "completed") and text.norm(name) not in already:
             return inventory.consumiveis_inventaria()["itens"]
     return []
@@ -93,9 +99,9 @@ def _sync_list():
         cfg = config.load_config()
         item_list = cfg.setdefault("lista", [])
         idx = {text.norm(config.name_of_item(i)): i for i in item_list if isinstance(i, dict)}
-        to_do_there = {text.norm(it.get("summary") or "") for it in items if it.get("status") == "needs_action"}
+        to_do_there = {text.norm(_ha_name(it)) for it in items if it.get("status") == "needs_action"}
         for it in items:
-            name = str(it.get("summary") or "").strip()[:120]
+            name = _ha_name(it)
             if len(name) < 2 and name.isascii():  # Um emoji sozinho é um nome
                 continue
             uid, situation, k = str(it.get("uid") or name), it.get("status"), text.norm(name)
@@ -145,7 +151,7 @@ def _sync_list():
             status["nomes"][uid] = k
         # O que foi apagado da lista do HA (estava a fazer e sumiu) sai da Minha lista, para o histórico. Se sumir quase tudo de uma vez, é o HA que
         # não respondeu direito: fica para a próxima volta.
-        now_uids = {str(it.get("uid") or str(it.get("summary") or "").strip()[:120]) for it in items}
+        now_uids = {str(it.get("uid") or _ha_name(it)) for it in items}
         disappeared_list = [u for u, status in status["status"].items() if status == "needs_action" and u not in now_uids]
         to_do = sum(1 for status in status["status"].values() if status == "needs_action")
         if disappeared_list and not (len(disappeared_list) > 3 and len(disappeared_list) * 2 > to_do):
@@ -172,8 +178,8 @@ def _sync_list():
     for con in dict.fromkeys(notify):
         inventory.inventaria_comprado(con)
     # do EconomIA para a lista do HA
-    pending_items = {text.norm(i.get("summary") or "") for i in items if i.get("status") == "needs_action"}
-    ha_name = {text.norm(i.get("summary") or ""): i.get("uid") or i.get("summary") for i in items if i.get("status") == "needs_action"}
+    pending_items = {text.norm(_ha_name(i)) for i in items if i.get("status") == "needs_action"}
+    ha_name = {text.norm(_ha_name(i)): i.get("uid") or i.get("summary") for i in items if i.get("status") == "needs_action"}
     did_send = 0
     current0 = {text.norm(config.name_of_item(i)) for i in cfg.get("lista") or [] if isinstance(i, dict)}
     # O que saiu da Minha lista (Tirar da lista, Limpar) sai da lista do HA; o Comprei de hoje a conclui lá
