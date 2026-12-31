@@ -171,7 +171,7 @@ const newPanel = (g) => html`<section class="panel" id="g-${g.id}"><h2>${section
    de valor saíram. pre: o começo dos ids (g nos Gráficos, rg no Relatório); leads: a frase de cada um (só nos Gráficos, como antes). */
 export function whereAmount(c, pre, leads) {
   const T = c.total, nb = c.bens.length, of = nb ? "do que há em casa" : "do patrimônio";
-  const lead = (t) => (leads ? html`<p class="lead">${t}</p>` : "");
+  const lead = (t) => (leads && T > 0 ? html`<p class="lead">${t}</p>` : "");  // Sem nenhum valor na casa, não há o que repartir
   const part = (id, icon, title, body) => html`<div class="value-part" id="${pre}-${id}"><h3>${sectionIcon(icon)}${title}</h3>${body}</div>`;
   const top = c.valued.slice(0, 10);
   return chunks([

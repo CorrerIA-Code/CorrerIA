@@ -127,6 +127,16 @@ async def body(r, p):
         await r.shot(pg, size, full_page=True)
         await ctx.close()
 
+    # nenhum item com valor: nada de «0 cômodos somam metade do patrimônio»
+    for i in r.data()["items"]:
+        r.api("PUT", f"api/items/{i['id']}", {"value": 0})
+    ctx, pg = await r.page(b, "cel", "light")
+    await r.open(pg, "#/graficos", ".kpis")
+    await pg.click("#g-valor > h2")
+    await pg.wait_for_selector("#g-rooms .hbar")
+    r.eq(await pg.locator("#g-valor .lead").all_text_contents(), [], "sem nenhum valor, as frases de quem vale mais não aparecem")
+    await ctx.close()
+
     # sem itens
     for i in r.data()["items"]:
         r.api("DELETE", f"api/items/{i['id']}")
