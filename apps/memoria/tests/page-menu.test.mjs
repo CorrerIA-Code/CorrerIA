@@ -1,0 +1,109 @@
+// A janela do ⋯ da folha (frontend/src/screens/edit-page.js), sem navegador, com o salvar de verdade (core/save.js) e a pergunta de quem fecha sem
+// salvar (shared/unsaved-changes.js): o Salvar que falha, a resposta que demora, as opções tocadas com um horário por salvar e o mudar de bloco.
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { click, text } from "./_lit.mjs";
+import { server, with_ } from "./_screen.mjs";
+
+const { EditPage } = await import("../frontend/src/screens/edit-page.js");
+const { SaveMixin } = await import("../frontend/src/core/save.js");
+const { StoreMixin } = await import("../frontend/src/shared/unsaved-changes.js");
+const waits = () => new Promise((ok) => setImmediate(ok));
+const refused = () => Object.assign(new Error("Sem conexão com o MemorIA"), { code: "disconnected" });
+
+const CASA = { id: "casa", name: "Casa" };
+const TRAB = { id: "trab", name: "Trabalho" };
+const sheet = (id, text, block = "casa") => ({ id, block, text, times: [], created: Number(id.slice(1)), updated: 1 });
+
+class Notebook extends with_(EditPage, SaveMixin, StoreMixin) {
+  constructor(responses = {}) {
+    super();
+    this.api = server(responses).api;
+    this._online = true;
+    this._data = { blocks: [CASA, TRAB], pages: [sheet("p1", "☐ Pão\n☑ Leite"), sheet("p2", "outra")], wifi: {} };
+    for (const p of this._data.pages) this._confirms(p);
+    this._pad = { block: "casa", page: "p1" };
+    this.outras = [];
+    for (const n of ["_openWifi", "_openLinkSheet", "_openSheetVersions"]) this[n] = (id) => void this.outras.push([n, id]);
+  }
+  _storeSave(name) {
+    return { pagemenu: "_savePageMenu", new: "_saveNew" }[name] || null;
+  }
+  // como na tela: a janela que abre guarda como o formulário estava
+  _openSheet(name, form) {
+    super._openSheet(name, form);
+    this._storeOpened();
+  }
+  _page(id) {
+    return this._data.pages.find((p) => p.id === id);
+  }
+  _pagesOf(b) {
+    return this._data.pages.filter((p) => p.block === b).sort((x, y) => x.created - y.created);
+  }
+  _blocks() {
+    return this._data.blocks;
+  }
+  _block(id) {
+    return this._data.blocks.find((b) => b.id === id);
+  }
+  _putPage(p) {
+    this._data = { ...this._data, pages: this._data.pages.map((x) => (x.id === p.id ? p : x)) };
+  }
+  _hasTodo() {
+    return false;
+  }
+  _hasShopping() {
+    return false;
+  }
+  _cv() {
+    return "";
+  }
+  _view() {
+    return { name: "block", id: this._pad.block };
+  }
+  _timePicker() {
+    return "";
+  }
+  _durPick() {
+    return "";
+  }
+  _tick() {}
+  get janela() {
+    return this._renderPageMenu();
+  }
+  async abre(change = {}) {
+    await this._openPageMenu();
+    this._setForm(change);
+  }
+}
+
+describe("o Salvar da janela da folha", () => {
+  it("sem conexão, não diz que salvou: a janela fica aberta com o horário escolhido, e o Salvar de novo grava", async () => {
+    let up = false;
+    const sent = [];
+    const c = new Notebook({ savePage: (p) => (sent.push(p), up ? { ...sheet("p1", "☐ Pão\n☑ Leite"), ...p, updated: 2 } : Promise.reject(refused())) });
+    await c.abre({ times: ["07:00"], dur: 60 });
+    await click(c.janela, "Salvar");
+    assert.deepEqual([c.toasts, c._sheet, c._form.times], [["Não consegui salvar: Sem conexão com o MemorIA"], "pagemenu", ["07:00"]]);
+    assert.deepEqual(c._page("p1").times, [], "a folha segue sem o horário");
+    up = true;
+    await click(c.janela, "Salvar");
+    assert.deepEqual([c.toasts.at(-1), c._sheet, c._page("p1").times, sent.length], ["Folha salva", null, ["07:00"], 2]);
+  });
+
+  it("dois toques no Salvar gravam uma vez, e a resposta que demora não fecha a janela que abriu depois", async () => {
+    let answers;
+    const sent = [];
+    const c = new Notebook({ savePage: (p) => (sent.push(p), new Promise((ok) => (answers = () => ok({ ...sheet("p1", "☐ Pão\n☑ Leite"), ...p, updated: 2 })))) });
+    await c.abre({ times: ["07:00"] });
+    const saving = c._savePageMenu();
+    c._savePageMenu();
+    await waits();
+    assert.equal(sent.length, 1);
+    c._leaveDiscard();
+    c._openSheet("new", { step: "text", text: "escrevendo outra folha" });
+    answers();
+    await saving;
+    assert.deepEqual([c._sheet, c._form.text, c.toasts], ["new", "escrevendo outra folha", []]);
+  });
+});

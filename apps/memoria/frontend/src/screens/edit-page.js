@@ -48,15 +48,20 @@ export const EditPage = (Base) => class extends Base {
   /** The Salvar of the window of a sheet: what changed (the times, the time in Agora, the block), then it closes. */
   async _savePageMenu() {
     const f = this._form;
+    if (f && f.busy) return;
     const page = f && this._page(f.page);
     if (!page) return this._closeSheet();
+    const dialog = this._stores; // a resposta que demora não fecha nem muda a janela que abriu depois
     const times = [...new Set((f.times || []).map(normTime).filter(Boolean))].sort();
     const meta = {};
     if (times.join() !== (page.times || []).toSorted().join()) meta.times = times;
     if ((f.dur || 0) !== (page.dur || 0)) meta.dur = times.length ? f.dur || 0 : 0;
     if (Object.keys(meta).length) {
-      await this._savePageMeta(page.id, meta);
+      this._setForm({ busy: true });
+      const saved = await this._savePageMeta(page.id, meta);
       this._tick();
+      if (this._sheet !== "pagemenu" || this._stores !== dialog) return;
+      if (!saved) return this._setForm({ busy: false }); // o aviso diz o porquê, e o que a pessoa escolheu fica na janela
     }
     if (f.block && f.block !== page.block) return this._movePage(page.id, f.block); // closes the window
     this._closeSheet();
@@ -311,7 +316,7 @@ export const EditPage = (Base) => class extends Base {
       ${/* Sem a linha de quando foi escrita e editada (a data de escrita já está no alto da folha) */ ""}
       <div class="sheet-actions">
         <button class="btn danger" @click=${() => this._confirmDeletePage(page.id)} aria-label="Apagar folha" title="Apagar folha">${icon("trash")}</button>
-        <button class="btn primary" @click=${() => this._savePageMenu()}>${icon("check")}Salvar</button>
+        <button class="btn primary" ?disabled=${f.busy} @click=${() => this._savePageMenu()}>${icon("check")}Salvar</button>
       </div>
     `;
   }
