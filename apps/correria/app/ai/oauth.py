@@ -89,20 +89,15 @@ def _host(u):
 
 class _PinnedAddressHandler(urllib.request.HTTPSHandler):
     """Conecta nos IPs que foram conferidos; o certificado continua sendo o do nome. Se o urllib resolvesse o nome de novo, um DNS que muda
-    de resposta (DNS rebinding) levaria o pedido para a rede da casa."""
+    de resposta (DNS rebinding) levaria o pedido para a rede da casa. Numa casa que sai por um proxy, é ele que abre (como no internet.py)."""
 
     def __init__(self, ips):
         super().__init__()
         self.ips = ips
 
     def https_open(self, req):
-        ips = self.ips
-
-        class Connection(http.client.HTTPSConnection):
-            def connect(self):
-                sock = internet._enable(ips, self.port, self.timeout)
-                self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
-        return self.do_open(Connection, req, context=self._context)
+        ips = None if getattr(req, "_tunnel_host", None) else self.ips
+        return self.do_open(internet._connection_on_ips(http.client.HTTPSConnection, ips), req, context=self._context)
 
 
 def fetch_cimd(url):

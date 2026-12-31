@@ -489,6 +489,13 @@ class Response:
 class TestFetchCIMD(unittest.TestCase):
     """fetch_cimd: só um endereço da internet (nada da rede da casa), até 5 KB, sem redirecionar."""
 
+    def setUp(self):
+        p = mock.patch.dict(os.environ)  # o proxy de quem roda os testes não entra na conta
+        p.start()
+        self.addCleanup(p.stop)
+        for k in [k for k in os.environ if k.lower().endswith("_proxy")]:
+            del os.environ[k]
+
     def ips(self, *ips):
         return mock.patch.object(O.socket, "getaddrinfo", return_value=[(2, 1, 6, "", (ip, 443)) for ip in ips])
 
@@ -535,6 +542,16 @@ class TestFetchCIMD(unittest.TestCase):
         with mock.patch.object(O.socket, "create_connection", side_effect=[OSError("sem rota"), "ligado"]) as cc:
             self.assertEqual(O.internet._enable(["2606:2800:220:1::1", "93.184.216.34"], 443, 5), "ligado")
         self.assertEqual(cc.call_args.args, (("93.184.216.34", 443), 5))
+
+    def test_numa_casa_que_sai_por_um_proxy(self):
+        """O pedido ia ao IP do cliente na porta do proxy, e nenhuma IA se conectava assim."""
+        os.environ["HTTPS_PROXY"] = "http://192.168.0.5:3128"
+        with self.ips("93.184.216.34"), mock.patch.object(O.socket, "create_connection", side_effect=OSError("recusou")) as cc, \
+                self.assertRaisesRegex(O.OAuthError, "Não consegui ler"):
+            O.fetch_cimd(DOC)
+        self.assertEqual(cc.call_args.args[0], ("192.168.0.5", 3128))
+        with self.ips("192.168.0.10"), self.assertRaisesRegex(O.OAuthError, "não é da internet"):
+            O.fetch_cimd(DOC)
 
     def test_nao_redireciona(self):
         self.assertIsNone(O.internet.NoRedirect().redirect_request(None, None, 302, "Found", {}, "https://outro.com"))
