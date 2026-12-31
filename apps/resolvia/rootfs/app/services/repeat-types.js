@@ -131,7 +131,11 @@ export const firstMonth = (day, startingFrom) => first({ tipo: "mes", dia: day }
  * a rule that is not fixed.
  */
 export function following(rule, dueDate, today) {
-  return nextOne(rule, dueDate && dueDate > today ? dueDate : today);
+  if (!dueDate || dueDate > today) return nextOne(rule, dueDate || today);
+  // a vez que caiu num fim de semana ou feriado ainda vem, no dia útil dela: contar de hoje a pulava
+  let t = nextFixed(rule, dueDate);
+  while (t && (rule.uteis ? businessDaySince(t) : t) <= today) t = nextFixed(rule, t);
+  return t && rule.uteis ? businessDaySince(t) : t;
 }
 
 /** Whole days from one AAAA-MM-DD to another. */

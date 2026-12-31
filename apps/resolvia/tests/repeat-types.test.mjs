@@ -244,6 +244,15 @@ describe("Somente dias úteis", () => {
     assert.equal(first({ tipo: "mes", dia: 2, uteis: true }, "2026-11-01"), "2026-11-03");
     assert.equal(nextOne({ days: 3, uteis: true }, "2026-11-01"), null, "a de N dias não é fixa");
   });
+  it("feita atrasada no fim de semana em que a próxima vez caiu: ela vem no dia útil, e não só no mês seguinte", () => {
+    // 5/12/2026 é sábado: a vez de dezembro é na segunda, dia 7
+    const bill = { tipo: "mes", dia: 5, uteis: true };
+    for (const today of ["2026-12-05", "2026-12-06"]) assert.equal(following(bill, "2026-11-05", today), "2026-12-07", `a de novembro, paga em ${today}`);
+    assert.equal(following(bill, "2026-12-05", "2026-12-06"), "2027-01-05", "a de dezembro, com o prazo no próprio dia 5: a de janeiro");
+    assert.equal(following(bill, "2026-12-07", "2026-12-07"), "2027-01-05");
+    assert.equal(following(bill, "2026-12-07", "2026-12-03"), "2027-01-05", "antes do prazo");
+    assert.equal(following({ ...bill, uteis: false }, "2026-11-05", "2026-12-06"), "2027-01-05", "sem os dias úteis, a de dezembro já passou");
+  });
   it("rotulo diz", () => {
     assert.equal(label({ days: 1, uteis: true }), "todo dia útil");
     assert.equal(label({ days: 3, uteis: true }), "a cada 3 dias, em dia útil");
