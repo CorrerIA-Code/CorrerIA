@@ -69,7 +69,8 @@ def installments(f, extra=None):
         while k < TIMES_MAX and due(k) <= b["data"]:
             k += 1
     before = k
-    queue = sorted([e for e in f["extras"] + ([extra] if extra else []) if not b or e["data"] > b["data"]], key=lambda e: e["data"])
+    # a simulada é sempre depois da conta do banco, também quando ela é de hoje
+    queue = sorted([e for e in f["extras"] if not b or e["data"] > b["data"]] + ([extra] if extra else []), key=lambda e: e["data"])
     recurring = balance / n if sac else _loan_payment(balance, i, n)  # na SAC, a parte que abate a dívida
     out = []
     while balance > 0 and n > 0:

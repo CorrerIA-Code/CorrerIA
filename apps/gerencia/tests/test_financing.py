@@ -55,6 +55,10 @@ class TheTable(unittest.TestCase):
         """A correção pela TR ou uma antecipação de antes: a conta parte do que o banco mostrou."""
         r = F.summary(home(banco={"valor": 231500, "faltam": 228, "data": "2026-06-15"}, extras=[{"id": "a", "data": "2026-05-02", "valor": 9000, "corta": "parcelas"}]), TODAY)
         self.assertEqual((r["falta"], r["faltam"], r["pagas"], r["proxima"]["data"]), (231500, 228, 6, "2026-07-10"), "a antecipação de antes já está no número do banco")
+        # acertou pelo banco hoje e quer saber se vale antecipar: a simulação conta
+        of_today = F.simulate({"ajustes": {"financia": True}, "indices": {"cdi": 10}, "investimentos": []}, home(banco={"valor": 231500, "faltam": 228, "data": TODAY.isoformat()}), 20000, "parcelas", TODAY)
+        self.assertGreater(of_today["menos"], 0)
+        self.assertGreater(of_today["economia"], 1000)
         after = home(banco={"valor": 231500, "faltam": 228, "data": "2026-06-15"}, extras=[{"id": "a", "data": "2026-06-18", "valor": 9000, "corta": "valor"}])
         self.assertEqual((F.summary(after, TODAY)["falta"], F.summary(after, TODAY)["faltam"]), (222500, 228))
 
