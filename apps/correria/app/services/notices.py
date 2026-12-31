@@ -263,6 +263,8 @@ def send_message_note(to, message, person=None):
             raise house_assist.HomeError("Nenhuma outra pessoa da casa tem celular para receber avisos.")
     else:
         who = [p for p in folks if fold_keep_spaces(p["nome"]).strip() == target] or [p for p in folks if fold_keep_spaces(p["nome"]).split()[:1] == [target]]
+        if len(who) > 1:
+            raise house_assist.HomeError(f"Há mais de uma pessoa com esse nome: {', '.join(p['nome'] for p in who)}. Diga qual.")
         if not who:
             raise house_assist.HomeError(f"{to} não é uma pessoa da casa. As pessoas: {', '.join(p['nome'] for p in folks) or 'nenhuma'}.")
         if not who[0]["celulares"]:
