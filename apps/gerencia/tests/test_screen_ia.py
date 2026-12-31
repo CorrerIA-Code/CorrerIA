@@ -1290,6 +1290,40 @@ class TestSpeak(AIScreen):
         self.assertEqual(self.sheet(), "Conferir lançamentos")
         self.assertEqual(_cleaned(self.text("#sheets .transcript")), "“gastei 45 no mercado hoje”")
 
+    def late(self, which):
+        """O que estava a caminho (__ia ou __voz) chega agora, e a tela se redesenha."""
+        self.js(f"(window.{which}.segura = false, window.{which}.soltar(), true)")
+        self.pg.wait_for_timeout(60)
+        self.wait()
+
+    def test_a_leitura_que_chega_tarde_nao_cai_na_janela_seguinte(self):
+        """Fechou o Lendo com IA e abriu outra leitura: a resposta da primeira tomava o lugar do que a pessoa estava escrevendo na segunda."""
+        self.open_(base(bancos=BANKS))
+        self.answer([FAIR])
+        self.hold_ai()
+        self.read_with_ai()
+        self.fill_in("#ia-txt", "mensagem do WhatsApp")
+        self.click('#sheets [data-a="ia-ler"]')
+        self.assertEqual(self.sheet(), "Lendo com IA")
+        self.click('#sheets .dialog-header [data-a="fechar"]')
+        self.read_with_ai()
+        self.fill_in("#ia-txt", "outra mensagem")
+        self.late("__ia")
+        self.assertEqual(self.sheet(), "Ler com IA", "nada de conferir a primeira")
+        self.assertEqual(self.pg.input_value("#ia-txt"), "outra mensagem")
+
+    def test_a_fala_que_vira_texto_tarde_nao_cai_na_janela_seguinte(self):
+        """O mesmo com o Falar: a transcrição apagava o que estava escrito na outra janela e mandava ler."""
+        self.open_(base(bancos=BANKS))
+        self.js("(window.__voz.segura = true)")
+        self.speak()
+        self.click('#sheets [data-a="fala-ok"]')
+        self.click('#sheets .dialog-header [data-a="fechar"]')
+        self.read_with_ai()
+        self.fill_in("#ia-txt", "outra mensagem")
+        self.late("__voz")
+        self.assertEqual((self.sheet(), self.pg.input_value("#ia-txt"), self.requests()), ("Ler com IA", "outra mensagem", []))
+
     def test_fala_curta_demais_pede_para_falar_de_novo(self):
         self.open_(base(bancos=BANKS))
         self.js("(window.__grav.n = 4000, true)")  # um quarto de segundo

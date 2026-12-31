@@ -77,20 +77,20 @@ export async function startSpeech() {
 }
 export function stopSpeech() { clearInterval(recTimer); if (REC) REC.cancel(); REC = null; }
 export async function finishSpeaking() {
-  const g = REC;
-  if (!g || !AIS) return;
+  const g = REC, s = AIS;
+  if (!g || !s) return;
   clearInterval(recTimer); REC = null;
   const pcm = g.stop();
-  if (pcm.length < VOICE_RATE * 0.4) { AIS.rec = 'off'; AIS.erro = 'Não ouvi nada. Toque no microfone e fale.'; renderSheet(); return; }
-  AIS.etapa = 'transcrevendo'; AIS.erro = ''; renderSheet();
+  if (pcm.length < VOICE_RATE * 0.4) { s.rec = 'off'; s.erro = 'Não ouvi nada. Toque no microfone e fale.'; renderSheet(); return; }
+  s.etapa = 'transcrevendo'; s.erro = ''; renderSheet();
   try {
     const r = await api.spokenText(pcm);
-    if (!AIS) return;
-    AIS.texto = r.texto; AIS.ouvido = r.texto;
+    if (AIS !== s) return;  // Fechou antes de a fala virar texto (e talvez já abriu outra janela)
+    s.texto = r.texto; s.ouvido = r.texto;
     aiRead();
   } catch (e) {
-    if (!AIS) return;
-    Object.assign(AIS, { etapa: 'voz', rec: 'off', erro: e.message || 'Não consegui transcrever.' });
+    if (AIS !== s) return;
+    Object.assign(s, { etapa: 'voz', rec: 'off', erro: e.message || 'Não consegui transcrever.' });
     renderSheet();
   }
 }

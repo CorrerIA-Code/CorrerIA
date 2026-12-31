@@ -183,12 +183,12 @@ export async function aiRead() {
     for (const pages of inRequests(body.anexos || [body.anexo].filter(Boolean))) {
       const part = await api.aiRead(body.anexos ? { ...body, anexos: pages } : body);
       for (const [k, v] of Object.entries(part)) r[k] = Array.isArray(v) ? [...(r[k] || []), ...v] : v || r[k];
-      if (!AIS) return;
+      if (AIS !== s) return;  // Fechou esta leitura (e talvez já abriu outra): o que chega tarde não cai na janela de agora
     }
     if (s.pedeSenha && body.senha && body.guardar_senha) S.senhas = undefined;  // a senha nova entrou na lista
     aiResult(r);
   } catch (e) {
-    if (!AIS) return;
+    if (AIS !== s) return;
     // PDF com senha: a folha pede a senha (e oferece guardar para as próximas faturas)
     if (e.codigo === 'senha_pdf') { s.pedeSenha = true; s.etapa = 'entrada'; s.erro = e.message; renderSheet(); setTimeout(() => { const i = $('#ai-password'); if (i) i.focus(); }, 60); return; }
     s.etapa = 'entrada'; s.erro = failedMsg('Não consegui ler.', e); renderSheet();
