@@ -15,7 +15,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/categorias.webp" width="260" alt="As Categorias"></p>
 
-Em **Mais › Categorias**, uma lista para cada tipo, até 40 em cada, cada uma com uma cor. O **Adicionar** cria uma; tocar muda o nome e a cor ou apaga (os títulos ficam sem categoria). **Adicionar e abrir outro** deixa a janela aberta para a próxima. No computador, elas ficam também na barra lateral, com quantos títulos têm.
+Em **Mais › Categorias**, uma lista para cada tipo, cada uma com uma cor. O **Adicionar** cria uma; tocar muda o nome e a cor ou apaga (os títulos ficam sem categoria). **Adicionar e abrir outro** deixa a janela aberta para a próxima. No computador, elas ficam também na barra lateral, com quantos títulos têm.
 
 ### Categorias únicas
 
