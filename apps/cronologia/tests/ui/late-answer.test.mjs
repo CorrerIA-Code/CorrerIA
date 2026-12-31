@@ -115,6 +115,28 @@ describe("a resposta que chega depois de a pessoa abrir outra janela", () => {
   });
 });
 
+describe("o Paguei de uma conta do calendário", () => {
+  const bill = { key: "calendar.casa|u1|2027-01-05", summary: "Luz" };
+  it("pergunta do comprovante, também a partir da ficha", async () => {
+    for (const sheet of [null, "event"]) {
+      const app = await open();
+      app.api.setCheck = async () => ({});
+      if (sheet) app._openSheet(sheet, { ev: null });
+      await app._check(bill, "conta");
+      assert.equal(app._sheet, "comprovante");
+    }
+  });
+  it("com outra janela aberta no meio, a pergunta não toma o lugar dela", async () => {
+    const app = await open();
+    const w = hold(app, "setCheck");
+    const paying = app._check(bill, "conta");
+    event(app);
+    w.chega();
+    await paying;
+    assert.deepEqual([app._sheet, app._form.title], ["form", "Dentista"]);
+  });
+});
+
 describe("o Apagar do compromisso com o calendário lento", () => {
   const asks = async () => {
     const app = await open();

@@ -404,6 +404,7 @@ describe("os Anexos quando algo falha, e os cantos", () => {
     app._dialog = false;
     app._requestReceipt({ key: "nada" });
     assert.notEqual(app._sheet, "comprovante");
+    app._closeSheet(); // com o Editar aberto, a pergunta não toma o lugar dele
     app._requestReceipt({ key: "calendar.casa|u-luz|2026-12-20" });
     assert.match(text(app._renderReceiptSheet()), /A conta está paga\./);
     await app._attReceipt({ target: { files: [] } });

@@ -380,7 +380,8 @@ export const AttachmentsMixin = (Base) =>
     /** Depois do Paguei de uma conta do calendário: anexar o comprovante? (dá para pular) */
     _requestReceipt(it) {
       const v = turnKey(it && it.key);
-      if (!v || this._dialog) return;
+      // com outra janela aberta enquanto o calendário não respondia, a pergunta não toma o lugar do que a pessoa escreve
+      if (!v || this._dialog || (this._sheet && this._sheet !== "event")) return;
       this._openSheet("comprovante", { chave: v.chave, cal: v.cal, dia: v.dia, titulo: it.summary || "", enviando: false });
     }
 
