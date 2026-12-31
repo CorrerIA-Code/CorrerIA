@@ -110,7 +110,7 @@ As chaves das Integrações não vão junto: em outro Home Assistant, cole cada 
 def write_zip(fileobj) -> None:
     with store.STORE.lock:
         data = json.dumps(store.STORE.data, ensure_ascii=False, indent=1).encode("utf-8")
-        used = sorted(p for p in {p for i in store.STORE.data["items"] for p in i.get("photos") or []} |
+        used = sorted(p for p in {p for i in store.STORE.data["items"] + store.STORE.sold() for p in i.get("photos") or []} |
                       {p.get("file") for r in store.STORE.data["rooms"] for p in r.get("photos") or [] if isinstance(p, dict)}
                       if isinstance(p, str) and settings.SAFE_FILE.fullmatch(p))  # nada de fora de photos/ (nome vindo de um .json importado)
         attachments = sorted(store.STORE.attachments_in_use())
