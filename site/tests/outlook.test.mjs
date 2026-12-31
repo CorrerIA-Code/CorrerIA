@@ -315,3 +315,13 @@ test("todo fuso do Brasil tem o nome que o Outlook conhece, e os de fora também
   assert.deepEqual(brazil.filter((z) => windowsZone(z) === z), []);
   assert.deepEqual([windowsZone("America/Eirunepe"), windowsZone("Europe/Lisbon"), windowsZone("Lugar/Inventado"), windowsZone("constructor")], ["SA Pacific Standard Time", "GMT Standard Time", "Lugar/Inventado", "constructor"]);
 });
+
+test("o fuso que mudou de nome vai com o nome do Outlook, com o nome novo e com o antigo", () => {
+  const renamed = [
+    ["Asia/Kolkata", "Asia/Calcutta", "India Standard Time"], ["Europe/Kyiv", "Europe/Kiev", "FLE Standard Time"], ["America/Nuuk", "America/Godthab", "Greenland Standard Time"],
+    ["Asia/Ho_Chi_Minh", "Asia/Saigon", "SE Asia Standard Time"], ["Asia/Yangon", "Asia/Rangoon", "Myanmar Standard Time"], ["Asia/Kathmandu", "Asia/Katmandu", "Nepal Standard Time"],
+    ["America/Argentina/Buenos_Aires", "America/Buenos_Aires", "Argentina Standard Time"], ["Atlantic/Faroe", "Atlantic/Faeroe", "GMT Standard Time"], ["Pacific/Kanton", "Pacific/Enderbury", "UTC+13"],
+    ["Brazil/East", "America/Sao_Paulo", "E. South America Standard Time"],
+  ];
+  assert.deepEqual(renamed.map(([now, before]) => [windowsZone(now), windowsZone(before)]), renamed.map(([, , name]) => [name, name]));
+});

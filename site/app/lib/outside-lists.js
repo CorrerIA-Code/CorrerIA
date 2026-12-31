@@ -26,8 +26,20 @@ export function useWeather(data) {
   codes = data.weatherapi;
 }
 
+/** O nome que a lista do CLDR usa para um fuso que mudou de nome (Asia/Kolkata é o Asia/Calcutta de lá): o Node traz os apelidos, os do mesmo CLDR. */
+function cldrName(iana) {
+  try {
+    return new Intl.DateTimeFormat("en", { timeZone: iana }).resolvedOptions().timeZone;
+  } catch {
+    return iana; // não é um fuso
+  }
+}
+
 /** O nome do Windows de um fuso, que o Exchange sempre conhece (a lista dele da IANA só tem São Paulo); o que a tabela não tem vai com o nome da IANA. */
-export const windowsZone = (iana) => (Object.hasOwn(zones, iana) ? zones[iana] : iana);
+export const windowsZone = (iana) => {
+  const name = Object.hasOwn(zones, iana) ? iana : cldrName(iana);
+  return Object.hasOwn(zones, name) ? zones[name] : iana;
+};
 
 /** O tempo de um código do WeatherAPI.com; um que a tabela ainda não tem fica como nublado. */
 export const fromWeatherApi = (code) => (Object.hasOwn(codes, code) ? codes[code] : "cloudy");
