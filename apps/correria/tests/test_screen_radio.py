@@ -130,6 +130,23 @@ class RadioScreen(House, Services):
         self.says("#radio-place", "Caixa da cozinha · volume 70%")
         self.assertEqual([d["volume_level"] for _, d in self.sent[1:]], [0.5, 0.6, 0.7])
 
+    def test_the_slow_station_does_not_take_the_place(self):
+        """Tocada outra estação enquanto a primeira demorava a responder, a primeira tomava o lugar dela quando chegava."""
+        self.ready("rádio")
+        play = self.pg.locator('#radio-search [data-a="radio-play"]')
+        self.pg.wait_for_function("document.querySelectorAll('#radio-search li b').length > 1")
+        names = self.pg.locator("#radio-search li b").all_inner_texts()
+        self.pg.evaluate("""() => { const real = window.fetch; let first = true;
+          window.fetch = (u, o) => { if (!first || !String(u).endsWith('radio/play')) return real(u, o);
+            first = false; return new Promise(ok => { window.__go = async () => { ok(await real(u, o)); }; }); }; }""")
+        play.nth(0).click()
+        self.pg.wait_for_function("!!window.__go")
+        play.nth(1).click()
+        self.says("#radio-place", names[1])
+        self.pg.evaluate("async () => { await window.__go(); await new Promise(r => setTimeout(r, 500)); }")
+        self.assertEqual(self.pg.evaluate("document.querySelector('#radio-place').innerText.includes(%r)" % names[0]), False)
+        self.says("#radio-place", names[1])
+
     def ready(self, query="farol", **kw):
         self.open(**kw)
         self.go_to("radio")

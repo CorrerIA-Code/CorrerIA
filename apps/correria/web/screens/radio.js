@@ -97,13 +97,14 @@ async function search() {
   mine.busy = false;
   if (S.radioFound === mine) render();
 }
+let playTurn = 0;  // a estação que demora a responder não toma o lugar da que se tocou depois
 async function play(id, el) {
-  const box = place();
+  const box = place(), turn = playTurn += 1;
   if (!box) wakeSound();
   travar(el);
   try {
     const r = await api.post('radio/play', { id, box });
-    if (box) { toast(`Tocando em ${nameOf(box)}`); await askFor('radio').then(keep); } else playHere(r.station, r.browser);
+    if (box) { toast(`Tocando em ${nameOf(box)}`); await askFor('radio').then(keep); } else if (turn === playTurn) playHere(r.station, r.browser);
   } catch (err) { toast(err.message); }
   el.disabled = false;
   render();
