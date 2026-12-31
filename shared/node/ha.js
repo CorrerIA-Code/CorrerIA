@@ -8,6 +8,7 @@ import { EventEmitter } from "node:events";
 export const HA_DOWN = "O Home Assistant não respondeu. Espere um pouco e tente de novo.";
 /** How long a request of a screen waits for the connection: a short drop is not noticed; a long one is said. */
 export const SCREEN_WAIT = 8000;
+const AGAIN_MS = 5000; // a subscription refused after a restart: 5 s, 10 s… up to a minute
 const noHA = (code) => Object.assign(new Error(HA_DOWN), { code });
 const fromScreen = new AsyncLocalStorage();
 /**
@@ -222,7 +223,8 @@ export class HAClient extends EventEmitter {
 
   /**
    * Subscribe; survives reconnects. Returns {ready: Promise, unsubscribe()}.
-   * onError is called when Home Assistant refuses the subscription.
+   * onError is called when Home Assistant refuses the subscription, which is then over. The one it had accepted before (Home Assistant came back and is
+   * still opening the integration) and the one of the app itself (without onError) are asked again, a little later.
    */
   subscribe(msg, onEvent, onError) {
     const sub = { msg, onEvent, onError, id: null, active: true };
@@ -258,15 +260,27 @@ export class HAClient extends EventEmitter {
     sub.id = id;
     this.subsById.set(id, sub);
     promise.then(
-      () => sub.settle.resolveReady(),
+      () => {
+        sub.accepted = true;
+        sub.wait = 0;
+        sub.settle.resolveReady();
+      },
       (err) => {
         if (err.code === "disconnected") return; // retried on reconnect
-        this.subs.delete(sub);
         this.subsById.delete(id);
+        if (sub.accepted || !sub.onError) return this._startLater(sub);
+        this.subs.delete(sub);
         sub.active = false;
         sub.settle.rejectReady(err);
-        if (sub.onError) sub.onError(err);
+        sub.onError(err);
       },
     );
+  }
+
+  _startLater(sub) {
+    sub.id = null;
+    sub.wait = Math.min((sub.wait || AGAIN_MS / 2) * 2, 60000);
+    const timer = setTimeout(() => sub.id === null && this._startSub(sub), sub.wait);
+    if (timer.unref) timer.unref();
   }
 }

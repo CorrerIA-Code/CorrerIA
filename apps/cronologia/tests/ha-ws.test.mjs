@@ -366,6 +366,22 @@ describe("ha: HAClient", () => {
     assert.equal(got.length, 2);
     sub.unsubscribe();
   });
+  it("a que já valia e é recusada com o Home Assistant abrindo é pedida de novo", async () => {
+    const c = authed();
+    const sub = c.subscribe({ type: "calendar/event/subscribe", entity_id: "calendar.x" }, () => {}, () => assert.fail("não acabou"));
+    c._onMessage({ id: c.out.at(-1).id, type: "result", success: true });
+    await sub.ready;
+    c._onClose();
+    c.ws = { send: (m) => c.out.push(JSON.parse(m)), close: () => c._onClose() };
+    c._onMessage({ type: "auth_ok" });
+    const n = c.out.length;
+    c._onMessage({ id: c.out.at(-1).id, type: "result", success: false, error: { code: "not_found", message: "Calendar entity not found" } });
+    await Promise.resolve();
+    await Promise.resolve();
+    mock.timers.tick(5000);
+    assert.equal(c.out.length, n + 1);
+    assert.equal(c.out.at(-1).type, "calendar/event/subscribe");
+  });
   it("a refused subscription calls onError and is not retried", async () => {
     const c = authed();
     let error = null;

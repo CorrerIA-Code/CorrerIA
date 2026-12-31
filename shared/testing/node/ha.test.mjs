@@ -292,6 +292,51 @@ describe("HAClient: subscriptions", () => {
     assert.equal(ws().sent.filter((m) => m.type === "todo/item/subscribe").length, 0);
   });
 
+  it("a que já valia e o Home Assistant recusa ao reiniciar (ainda abrindo a integração) é pedida de novo, até valer", async (t) => {
+    const { ha } = client(t);
+    const got = [];
+    const errors = [];
+    const asked = () => ws().sent.filter((m) => m.type === "todo/item/subscribe");
+    const refuse = async () => {
+      ws().receive({ id: asked().at(-1).id, type: "result", success: false, error: { code: "invalid_entity_id", message: "not found" } });
+      await Promise.resolve();
+      await Promise.resolve();
+    };
+    const sub = ha.subscribe({ type: "todo/item/subscribe", entity_id: "todo.casa" }, (e) => got.push(e), (e) => errors.push(e.code));
+    ws().receive({ id: asked()[0].id, type: "result", success: true });
+    await sub.ready;
+    ws().close();
+    t.mock.timers.tick(1000);
+    ws().receive({ type: "auth_ok" });
+    await refuse();
+    t.mock.timers.tick(5000);
+    assert.equal(asked().length, 2);
+    await refuse();
+    t.mock.timers.tick(5000);
+    assert.equal(asked().length, 2, "espera um pouco mais a cada vez");
+    t.mock.timers.tick(5000);
+    ws().receive({ id: asked()[2].id, type: "result", success: true });
+    ws().receive({ id: asked()[2].id, type: "event", event: { items: [] } });
+    assert.deepEqual([got, errors], [[{ items: [] }], []]);
+  });
+
+  it("a do próprio app (sem onError) é pedida de novo; a que saiu enquanto esperava, não", async (t) => {
+    const { ha } = client(t);
+    const sub = ha.subscribe({ type: "subscribe_events", event_type: "state_changed" }, () => {});
+    const asked = () => ws().sent.filter((m) => m.type === "subscribe_events");
+    t.mock.timers.tick(30000); // o Home Assistant demorou a responder
+    await Promise.resolve();
+    await Promise.resolve();
+    t.mock.timers.tick(5000);
+    assert.equal(asked().length, 2);
+    ws().receive({ id: asked()[1].id, type: "result", success: false, error: { code: "unknown_error", message: "x" } });
+    await Promise.resolve();
+    await Promise.resolve();
+    sub.unsubscribe();
+    t.mock.timers.tick(60000);
+    assert.equal(asked().length, 2);
+  });
+
   it("unsubscribe stops the events, tells Home Assistant once, and is not re-created", async (t) => {
     const { ha } = client(t);
     const got = [];
