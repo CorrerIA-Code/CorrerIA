@@ -10,7 +10,7 @@ from data import clean, store
 from helpers import text_inventaria as text
 from integrations import apps as integrations_apps, correria_browser, economia, gerencia, image_search, web_pages
 from routes import items
-from services import enabled, news, receipts as services_receipts, warranty
+from services import access, enabled, news, receipts as services_receipts, warranty
 import settings
 from integrations import barcodes
 
@@ -36,15 +36,16 @@ def r_nfce_state(h, query):
                 })
     with store.STORE.lock:
         rooms = [{"id": r["id"], "name": r["name"]} for r in store.STORE.data["rooms"] if not r.get("kind")]
+    money = access.opens_gerencia(h.headers.get("X-Remote-User-Id"))
     h.send_json({
         "chrome": chrome_st,
-        "gerencia": gerencia._gerencia_options(),
+        "gerencia": gerencia._gerencia_options() if money else {"ligado": False, "contas": [], "categorias": []},
         "pendentes": services_receipts._nfce_pending(),
         "correria_ligado": integrations_apps.correria_enabled(),
         "itens_on": enabled.items_enabled(),
         "cons_on": enabled.consumables_enabled(),
         "ia_on": requests.ai_enabled(),
-        "separa": gerencia.split_on() and gerencia.gerencia_splits() is True,  # O gasto dividido nas categorias do GerencIA
+        "separa": money and gerencia.split_on() and gerencia.gerencia_splits() is True,  # O gasto dividido nas categorias do GerencIA
         "lista_on": economia.economia_invoice_on(),  # Depois do Adicionar, os itens da lista de compras que estão na nota
         "comodos": rooms,
     })
@@ -225,6 +226,7 @@ def r_nfce_expense_undo(h, query):
     key, purchase = body.get("chave"), str(body.get("compra") or "")
     if not correria_browser.PURCHASE_ID.fullmatch(purchase):
         raise settings.ApiError(400, "Pedido inválido.")
+    access.needs_gerencia(h.headers.get("X-Remote-User-Id"))
     with services_receipts.EXPENSE_LOCK:
         info = gerencia.gerencia_receives()
         if not info:
@@ -240,6 +242,7 @@ def r_nfce_expense(h, query):
     """Só o gasto de uma nota que já entrou aqui (na hora de salvar, o GerencIA não aceitou). Um de cada vez (dois
     celulares no mesmo instante lançavam duas vezes)."""
     body = h.read_body() or {}
+    access.needs_gerencia(h.headers.get("X-Remote-User-Id"))
     with services_receipts.EXPENSE_LOCK:
         note, ger = services_receipts._nfce_cache_read(body.get("chave")), body.get("gerencia")
         if not note:
@@ -304,6 +307,8 @@ def r_nfce_save(h, query):
     bodies, n_cons, n_items, renew = [], 0, 0, []
     ger = body.get("gerencia")
     expense = isinstance(ger, dict) and bool(ger.get("ativo"))
+    if expense:
+        access.needs_gerencia(h.headers.get("X-Remote-User-Id"))
     # o gasto no crédito de um cartão com garantia estendida: os itens da casa já guardam em qual foi, e o dia
     on_card = {"id": ger["conta"], "em": min(clean.attachment_day(data_n[:10]), news.news_today().isoformat())} if expense and ger.get("cartao") and warranty.card_on() \
         and any(c["id"] == ger.get("conta") for c in gerencia.gerencia_cards() or []) else None

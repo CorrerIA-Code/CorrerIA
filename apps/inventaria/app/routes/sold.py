@@ -4,13 +4,21 @@ from data import store
 from helpers import text_inventaria as text
 from integrations import gerencia
 from routes import items
-from services import sale
+from services import access, sale
 import settings
 
 
 def r_sale_view(h, iid, query):
     """GET /api/items/<id>/ficou: o que é do item nos outros apps (vale para um vendido)."""
-    h.send_json(sale.sale_view(iid))
+    out = sale.sale_view(iid)
+    if not access.opens_gerencia(h.headers.get("X-Remote-User-Id")):  # Os fixos de lá, só para quem abre o GerencIA
+        out["itens"] = [x for x in out["itens"] if not x["id"].startswith("gerencia|")]
+    h.send_json(out)
+
+
+def _touches_gerencia(h, ids, receive=False):
+    if receive or isinstance(ids, list) and any(str(x).startswith("gerencia|") for x in ids):
+        access.needs_gerencia(h.headers.get("X-Remote-User-Id"))
 
 
 def r_sold_stop(h, iid, query):
@@ -18,6 +26,7 @@ def r_sold_stop(h, iid, query):
     body = h.read_body() or {}
     n = body.get("voltar")
     if not isinstance(n, int) or isinstance(n, bool) or n < 1:
+        _touches_gerencia(h, body.get("ids"))
         return h.send_json(sale.sale_stop(iid, body.get("ids")))
     with store.STORE.lock:
         vend = store.STORE.sold_item(iid)
@@ -98,6 +107,7 @@ def r_item_substitute(h, iid, query):
 
 def r_item_sell(h, iid, query):
     body = h.read_body() or {}
+    _touches_gerencia(h, body.get("parar"), body.get("receber") is True)
     h.send_json(gerencia.sell(iid, body.get("value"), body.get("date"), h.user(), receive=body.get("receber") is True, stop=body.get("parar")))
 
 
@@ -116,5 +126,6 @@ def r_sold_delete(h, iid, query):
 
 def r_sold_receive(h, iid, query):
     h.read_body()
+    _touches_gerencia(h, None, True)
     sold, rev = gerencia.receive_sold(iid)
     h.send_json({"sold": sold, "rev": rev})

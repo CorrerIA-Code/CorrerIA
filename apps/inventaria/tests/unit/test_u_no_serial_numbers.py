@@ -80,6 +80,8 @@ def xml(*products):
 class Screen:
     """O pedido da tela, sem o HTTP: o que foi mandado e o que voltou."""
 
+    headers = {}
+
     def __init__(self, body=None):
         self.body, self.code, self.data = body or {}, None, None
 

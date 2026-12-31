@@ -98,6 +98,7 @@ class Sum(unittest.TestCase):
 
 
 class _H:
+    headers = {}
     def __init__(self, body=None):
         self._c, self.code, self.data = body or {}, None, None
 

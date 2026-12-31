@@ -144,6 +144,7 @@ class Stop(Base):
 
 
 class Request:
+    headers = {}
     def __init__(self, body=None):
         self.body, self.has_left = body, None
 

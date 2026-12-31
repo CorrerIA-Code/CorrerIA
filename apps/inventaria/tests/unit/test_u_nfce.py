@@ -210,6 +210,7 @@ class TestNfceEan(unittest.TestCase):
 
 
 class _H:
+    headers = {}
     def __init__(self, body=None):
         self._c = body or {}
         self.code = None
