@@ -309,9 +309,9 @@ test("1.17.0: Uso da IA counts the calls to the AI (the conversation and the rea
   assert.ok(await waits("sensor.memoria_dias_sem_escrever", 200), "sensor.memoria_dias_sem_escrever");
   // SE-VA2: o Home Assistant reiniciou e esqueceu todos; a volta seguinte manda todos de novo
   for (const id of ["sensor.memoria_agora", "sensor.memoria_proximo", "sensor.memoria_dias_sem_escrever", "sensor.memoria_ia_hoje"]) {
-    await fetch(`${haBase}/api/states/${id}`, { method: "DELETE", headers: { authorization: "Bearer dev" } });
+    const gone = await fetch(`${haBase}/api/states/${id}`, { method: "DELETE", headers: { authorization: "Bearer dev" } });
+    assert.ok(gone.ok, `${id} apagado no Home Assistant`); // sem perguntar de novo: a volta seguinte pode já o ter mandado
   }
-  assert.equal(await state("sensor.memoria_agora"), 404, "apagados no Home Assistant");
   for (const id of ["sensor.memoria_agora", "sensor.memoria_proximo", "sensor.memoria_dias_sem_escrever", "sensor.memoria_ia_hoje"]) assert.ok(await waits(id, 200), `${id} de volta sozinho`);
   await a.call("memoria/settings/save", { app: { sensor: false } });
   assert.equal((await a.call("memoria/usage")).sensor_on, false);
