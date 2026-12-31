@@ -194,14 +194,16 @@ export const SearchScreen = (Base) => class extends Base {
     // narrows it, also by the room or the item of the InventarIA ("cozinha", "fogão"); selecting, only what is pending
     const who = this._searchWhoNow(); // A tarefa dividida é da pessoa dela, em qualquer lista
     const its = (l, i) => !who || !this._whose(l, i) || fold(this._whose(l, i)) === fold(who);
+    const matches = (l, i) => ((this._searchDone && !selecting) || !isDone(i)) && hit(l, i);
     for (const l of this._searchLists()) {
-      const hits = (l.items || []).filter((i) => ((this._searchDone && !selecting) || !isDone(i)) && its(l, i) && hit(l, i));
+      const hits = (l.items || []).filter((i) => its(l, i) && matches(l, i));
       if (hits.length) {
         hits.sort((a, b) => Number(isDone(a)) - Number(isDone(b)));
         results.push({ l, hits });
         count += hits.length;
       }
     }
+    const whoHides = !count && !!who && this._visible().some((l) => (l.items || []).some((i) => matches(l, i)));
     // Agrupar por: the lists (as always), when they are due (_byDue) or the rooms of the InventarIA (a task in several rooms goes in the first; the
     // ones without a room, last). Each group: {id, name, color, rows: [{l, i}]}
     const how = this._searchGroupNow();
@@ -281,9 +283,15 @@ export const SearchScreen = (Base) => class extends Base {
               ${selecting
                 ? html`<div class="sel-bar ${this._splitOn() ? "three-cols" : "two-cols"}">${this._renderSelDelete()}${this._renderSelSplit()}${this._renderSelUpdate()}</div>`
                 : nothing}`
-          : needle
-            ? this._searchNothing("", "", () => (this._query = ""))
-            : html`<div class="panel"><div class="empty"><div class="emoji-icon">${icon("circle-check")}</div><h3>Nada pendente</h3><p>Tudo concluído nas listas.</p></div></div>`}
+          : whoHides
+            ? html`<div class="search-nothing" role="status"><p>Nenhuma tarefa com esses filtros.</p><button type="button" class="btn outline" @click=${() => {
+                this._haptic("light");
+                this._searchWho = "";
+                this.requestUpdate();
+              }}>${icon("x")}Limpar filtros</button></div>`
+            : needle
+              ? this._searchNothing("", "", () => (this._query = ""))
+              : html`<div class="panel"><div class="empty"><div class="emoji-icon">${icon("circle-check")}</div><h3>Nada pendente</h3><p>Tudo concluído nas listas.</p></div></div>`}
       </section>
     `;
   }
