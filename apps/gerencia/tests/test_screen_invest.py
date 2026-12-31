@@ -1565,6 +1565,16 @@ class TestHomeAssets(_InvestScreen):
         # A janela sem o link para a Evolução
         self.assertEqual(self.account('.page-sheet [data-a="bens-evolucao"]'), 0)
 
+    def test_bens_de_valor_alto_cabem_no_celular_pequeno(self):
+        """Quanto valem em 1, 5 e 10 anos: com a casa e o carro, o fim do número virava «…» no celular."""
+        house = {"id": "imoveis", "nome": "Imóveis", "taxa": 0, "hoje": 912000, "registrado": 912000, "n": 1}
+        self.invest(assets={**ASSETS, "hoje": 924000, "registrado": 927000, "n": 8, "categorias": [house, *ASSETS["categorias"]]})
+        self.addCleanup(lambda: self.pg.set_viewport_size({"width": 390, "height": 844}))
+        self.pg.set_viewport_size({"width": 320, "height": 800})
+        self.click("#app .invest-ro")
+        self.assertEqual(self.texts(".page-sheet .assets-evo b")[0], brl(912000 + ASSETS_1, 0))
+        self.assertTrue(self.fits(".page-sheet .assets-evo b"), "nenhum número cortado")
+
     def test_patrimonio_com_e_sem_os_bens(self):
         my_month = brl(YIELDS["cdb"] + YIELDS["lci"] + YIELDS["tes"], 0)
         self.open_(base(bancos=BANKS, investimentos=INVS), assets=ASSETS)

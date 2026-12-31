@@ -11,7 +11,7 @@ import { moreSection } from "./search.js";
 // Números grandes que não cabem diminuem até caber. Pela proporção (largura que cabe ÷ largura do texto), em até 4 passos:
 // funciona também quando o celular aumenta as letras (fonte grande no Android), em que o tamanho medido não é o aplicado.
 export function adjustTexts() {
-  const els = $$('.stat-duo b, .invest-value, .hl-n, .cash-view-v, .invest-sec > .rot > b');  // Os números do Caixa do mês
+  const els = $$('.stat-duo b, .assets-evo b, .invest-value, .hl-n, .cash-view-v, .invest-sec > .rot > b');  // Os números do Caixa do mês
   els.forEach(el => { el.style.fontSize = ''; });
   for (const el of els) {
     for (let n = 0; n < 4 && el.scrollWidth > el.clientWidth + 1; n++) {
@@ -37,8 +37,8 @@ export function adjustTexts() {
     }
     if ($$('.due-bar small', c).some(e => e.scrollWidth > e.parentElement.clientWidth + 1)) c.classList.add('no-value');
   });
-  // os dois números de cada par ficam do mesmo tamanho (o menor dos dois)
-  $$('.stat-duo').forEach(duo => {
+  // os números de cada grupo ficam do mesmo tamanho (o menor deles)
+  $$('.stat-duo, .assets-evo').forEach(duo => {
     const bs = $$('b', duo).filter(b => b.parentElement.parentElement === duo && b.style.fontSize);
     if (!bs.length) return;
     const fs = Math.min(...bs.map(b => parseFloat(b.style.fontSize)));
