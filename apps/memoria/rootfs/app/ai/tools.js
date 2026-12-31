@@ -9,7 +9,7 @@
 // shows the block of the moment for the person who asks, like the Agora of the screen.
 //
 // Each tool: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. callTool() returns {texto, events}.
-import { PERIODS, PAPERS, ahead, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence, durOk, fmtDur } from "../services/schedule.js";
+import { PERIODS, PAPERS, ahead, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence, fmtDur } from "../services/schedule.js";
 import { ONLY_WITH, featuresOf, listTools } from "./tool-list.js";
 import { PERIOD_IDS, obj, DATE, BLOCK, SHEET, TIMES, ARCHIVED, OWNER_FIELD, BLOCK_FIELDS, INV_FILTER, STAYS } from "./tool-fields.js";
 import { spokenOf, parseLinks, linksToText, normalizeUrl } from "../helpers/links.js";
@@ -18,12 +18,14 @@ import { withWhatHas, sheetItems } from "../services/ingredients.js";
 import { withMealPlan, weekItems, MAX_TXT, sheetName, onDay, week, pastWeeks } from "../services/week-menu.js";
 import { useBefore } from "../integrations/expiring.js";
 import { sheetText } from "./chat.js";
+import { CATS_OFF, HIDDEN, NO_NOTEBOOK, OWNERS_OFF, ToolError, UnknownTool, catsOn, has, mineOnly, ownerOf, ownersOn, stays, toNotebook } from "./block-options.js";
 import { opensText } from "../reports/report.js";
 import { COLORS, MAX_TEXT } from "../data/store.js";
 import { MIMES, correriaFiles } from "../shared/ai-attachments.js";
 import { excerpts } from "../integrations/shared-now.js";
 import { Manual } from "../shared/manual.js";
 import { unknownArgument } from "../shared/correria.js";
+export { ToolError, UnknownTool };
 import { homeYear } from "../services/year.js";
 import { memoriaIndicators, lastWrittenDay, daysBetween, NO_BAD_WRITING } from "../services/chart-data.js";
 import { foldKeepSpaces } from "../shared/text.js";
@@ -49,8 +51,6 @@ export const INSTRUCTIONS =
   "depois de desarquivados (memoria_editar_bloco com arquivado: false). Datas no formato AAAA-MM-DD. Antes de gravar, " +
   "diga à pessoa o que vai ser feito.";
 
-export class ToolError extends Error {}
-export class UnknownTool extends Error {}
 
 // ------------------------------------------------------------------ the list
 
@@ -384,12 +384,6 @@ export const MANUAL = new Manual("MemorIA"); // O DOCS.md, lido na primeira perg
 TOOLS.push({ nome: "como_usar", titulo: "Como usar o MemorIA", grava: false, descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]) });
 const BY_NAME = new Map(TOOLS.map((f) => [f.nome, f]));
 
-const CATS_OFF = "Usar categorias está desligado no MemorIA (Mais › Configurações › Opções). Para ligar: memoria_mudar_opcoes com usar_categorias: true.";
-const OWNERS_OFF = "O Controle por pessoa está desligado no MemorIA (Mais › Configurações › Opções). Para ligar: memoria_mudar_opcoes com controle_por_pessoa: true.";
-const ownersOn = (store) => (store.data.app || {}).owners_off !== true;
-/** De quem o bloco é; "" com o Controle por pessoa desligado (o dono continua guardado). */
-const ownerOf = (store, b) => (ownersOn(store) ? b.owner || "" : "");
-
 // ------------------------------------------------------------------ helpers
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -402,7 +396,6 @@ const byCreated = (a, b) => a.created - b.created || (a.id < b.id ? -1 : 1);
 const oneLine = (v, max) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max);
 const key = (s) => foldKeepSpaces(oneLine(s, 200));
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
-const has = (a, k) => a[k] !== undefined && a[k] !== null;
 
 /** The title of a sheet as the screen shows it (links as their names). */
 const titleOf = (page) => firstLine(linksToText(page.text)) || "(folha em branco)";
@@ -420,7 +413,6 @@ function catsOf(store) {
 }
 
 // Com Usar categorias desligado, nenhuma categoria sai nas respostas (como na tela)
-const catsOn = (store) => (store.data.app || {}).cats_off !== true;
 const catName = (store, id) => (catsOn(store) && (catsOf(store).find((c) => c.id === id) || {}).name) || "";
 const listNames = (items) => items.map((x) => `${x.name} (${x.id})`).join(", ");
 
@@ -899,26 +891,6 @@ function deleteSheet(store, a) {
 }
 
 /** The fields of a block that came (novo_bloco, editar_bloco), checked. */
-/** O Fica no Agora pedido ({dur}, ou {} sem mudança), como na tela: só com um horário; sem nenhum, o tempo que havia sai junto. */
-function stays(a, before, opensAlone) {
-  if (!has(a, "fica_no_agora")) return before && !opensAlone ? { dur: 0 } : {};
-  const dur = a.fica_no_agora;
-  if (dur !== 0 && !durOk(dur)) throw new ToolError("fica_no_agora: de 5 a 1440 minutos, de 5 em 5; ou 0, até o próximo.");
-  if (dur && !opensAlone) throw new ToolError("O fica_no_agora só vale com um horário: mande também quando abre.");
-  return { dur };
-}
-
-/** Só eu vejo, como o Ajustes do bloco: o bloco passa a ser de quem pede (login: o do Home Assistant, da pessoa da casa). */
-function mineOnly(store, a, { login = "", pessoa: person = "" }) {
-  if (!has(a, "so_eu_vejo")) return {};
-  if (!ownersOn(store)) throw new ToolError(OWNERS_OFF);
-  if (typeof a.so_eu_vejo !== "boolean") throw new ToolError("so_eu_vejo: true (só quem pede vê).");
-  if (!a.so_eu_vejo) throw new ToolError("Um bloco Só eu vejo não aparece aqui: quem ligou desliga na tela do MemorIA, no Ajustes do bloco.");
-  if (!login) throw new ToolError("Não sei qual é o login de quem pede: ligue o Só eu vejo na tela do MemorIA, no Ajustes do bloco.");
-  if (a.gemini_notebook || a.gemini_notebook_sozinho) throw new ToolError("Um bloco Só eu vejo não vai para o Gemini Notebook, que é da casa. Mande um ou o outro.");
-  return { so: login, owner: person };
-}
-
 function blockFields(store, a, existing, people, ctx = {}) {
   const { inv = null } = ctx;
   const out = {};
@@ -959,8 +931,6 @@ function describeBlock(store, b, inv = null) {
     .join(" · ");
 }
 
-const HIDDEN = "Agora só quem pediu vê o bloco, na tela do MemorIA; daqui ele some. Para desligar, o Ajustes do bloco.";
-const NO_NOTEBOOK = "O Gemini Notebook não está conectado no CorrerIA: conecte em CorrerIA › Integrações › Gemini Notebook.";
 
 function newBlock(store, a, now, people, ctx = {}) {
   if (!oneLine(a.nome, NAME)) throw new ToolError("Falta o nome do bloco.");
@@ -981,13 +951,7 @@ function editBlock(store, a, now, people, ctx = {}) {
   }
   if (has(a, "cardapio") && typeof a.cardapio !== "boolean") throw new ToolError("cardapio: true (ligar) ou false (desligar).");
   if (has(a, "cardapio")) fields.cardapio = a.cardapio;
-  for (const [k, field] of [["gemini_notebook", "nb"], ["gemini_notebook_sozinho", "nb_auto"]]) {
-    if (!has(a, k)) continue;
-    if (typeof a[k] !== "boolean") throw new ToolError(`${k}: true (ligar) ou false (desligar).`);
-    if (a[k] && !ctx.notebook) throw new ToolError(NO_NOTEBOOK);
-    fields[field] = a[k];
-  }
-  if (fields.nb_auto) fields.nb = true;
+  Object.assign(fields, toNotebook(a, ctx));
   for (const [k, field, ok, [min, max]] of [["parado_depois_de", "parado", idleOk, IDLE_RANGE], ["usar_antes_de_vencer", "vence", dueOk, DUE_RANGE]]) {
     if (!has(a, k)) continue;
     if (!ok(a[k])) throw new ToolError(`${k}: de ${min} a ${max} dias.`);
