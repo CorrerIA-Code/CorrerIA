@@ -16,6 +16,11 @@ import coverage  # noqa: E402
 import sync_shared  # noqa: E402
 
 
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
 class Browsers(unittest.TestCase):
     def test_todo_app_roda_nos_outros_navegadores(self):
         self.assertEqual(set(ci_plan.BROWSERS), set(ci_plan.NAMES))
@@ -49,6 +54,13 @@ class Browsers(unittest.TestCase):
                 self.assertEqual({f"apps/{app}/{folder}" for folder, _ in suites} | packages, there | packages)
                 if len(suites) > 1:
                     self.assertEqual(ci_plan.UNIT[app]["parts"], len(suites), "uma máquina para cada pasta")
+
+    def test_quem_testa_no_navegador_tem_um(self):
+        """Sem ele, o teste é pulado, e o coverage.py reprova a parte inteira."""
+        needs = {app for app, suites in coverage.SUITES.items() for folder, _ in suites
+                 for name in os.listdir(os.path.join(ROOT, "apps", app, folder)) if name.startswith("test_") and name.endswith(".py")
+                 and "playwright" in read(os.path.join(ROOT, "apps", app, folder, name))}
+        self.assertEqual({app for app in needs if not ci_plan.UNIT[app].get("browser")}, set())
 
     def test_mudou_o_que_monta_ou_testa_os_apps_todos_rodam(self):
         with open(os.path.join(ROOT, "tools", "build.py"), encoding="utf-8") as f:
