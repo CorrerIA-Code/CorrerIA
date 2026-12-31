@@ -212,10 +212,14 @@ function renderLeave() {
   const root = $('#sheets'), stale = root && $('.leave-backdrop', root);
   if (stale) stale.remove();
   if (!LEAVE || !root) return;
+  // a janela de um fixo tem dois Salvar (só este mês, todos os meses): a pergunta também, para um não valer pelo outro
+  const saves = TOP_SHEET ? [...root.querySelectorAll(`.dialog-footer [data-a="${TOP_SHEET.salva}"][data-v]`)] : [];
+  const discard = html`<button class="btn risk" data-a="sair-descartar">${ic('x')}Descartar</button>`;
   root.append(buildElement(html`<div class="leave-backdrop" data-a="sair-ficar"><div class="leave-box" role="alertdialog" aria-modal="true" aria-labelledby="leave-t" data-a="sair-nada">
     <h2 id="leave-t"><span class="dialog-ic" aria-hidden="true">${ic('alert')}</span>Salvar as mudanças?</h2>
     <p>Você mudou e não salvou.</p>
-    <div class="btns-2"><button class="btn risk" data-a="sair-descartar">${ic('x')}Descartar</button><button class="btn pri" data-a="sair-salvar">${ic('check')}Salvar</button></div></div></div>`));
+    ${saves.length > 1 ? html`<div class="footer-col">${saves.map(b => html`<button class="btn${b.matches('.pri') ? ' pri' : ''}" data-a="sair-salvar" data-v="${b.dataset.v}">${ic('check')}${b.textContent.trim()}</button>`)}${discard}</div>`
+    : html`<div class="btns-2">${discard}<button class="btn pri" data-a="sair-salvar">${ic('check')}Salvar</button></div>`}</div></div>`));
 }
 // o X, o Cancelar, o fundo e o Esc: com mudança, pergunta antes (true: a pergunta abriu)
 export function storeSheet() {
@@ -223,10 +227,10 @@ export function storeSheet() {
   LEAVE = true; renderLeave();
   return true;
 }
-export function leaveQuestion(action) {
+export function leaveQuestion(action, reach) {
   LEAVE = false; renderLeave();
   if (action === 'descartar' && TOP_SHEET) { TOP_SHEET.foto = null; closeSheet(false, true); }
-  else if (action === 'salvar' && TOP_SHEET) { const b = $(`#sheets .dialog-footer .btn.pri[data-a="${TOP_SHEET.salva}"]`); if (b) b.click(); }
+  else if (action === 'salvar' && TOP_SHEET) { const b = $(`#sheets .dialog-footer .btn${reach ? `[data-v="${reach}"]` : '.pri'}[data-a="${TOP_SHEET.salva}"]`); if (b) b.click(); }
 }
 
 // umNivel: o X, o Cancelar, o fundo escuro e o Voltar fecham só a folha de cima; o resto (salvou, trocou de tela) fecha todas
