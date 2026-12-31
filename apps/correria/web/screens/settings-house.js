@@ -13,7 +13,7 @@ import { toast } from "../shared/toast.js";
 import { joinAnd } from "./boards.js";
 import { when } from "./conversations.js";
 import { screenTop } from "./more.js";
-import { mcpCan, whatWasRead } from "./settings-mcp.js";
+import { logTotal, mcpCan, whatWasRead } from "./settings-mcp.js";
 import { iaOn, talkPlaces } from "./rounds-ask.js";
 import { typed } from "./settings-messages.js";
 import { moreOptions, numberField } from "../components/more-options.js";
@@ -101,7 +101,8 @@ function voiceOptions(V) {
         <li>Na mesma tela, abra a IA que responde por voz, como o Gemini ou o Claude. No <b>Agente de conversação</b>, toque na engrenagem.</li>
         <li>Em <b>Ferramentas de IA</b>, marque o <b>CorrerIA</b> e salve. No Gemini, desligue antes a pesquisa do Google.</li>
         <li>Pergunte para a caixa de voz ou para o Assist do celular: «o que falta comprar?»</li></ol>`;
-  const changed = ((S.e || {}).registro_mcp || []).filter(r => r.quem.startsWith('Voz do Home Assistant')).slice(0, 10);
+  const everything = (S.e || {}).registro_mcp || [], changed = everything.filter(r => r.quem.startsWith('Voz do Home Assistant'));
+  const hasOlder = logTotal(S.e, 'mcp', everything) > everything.length;  // as que ainda não vieram são de todas as conexões: o Ver mais vai sem o número
   return html`<div class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? html` · ${st[2]}` : ''}</span></div>${steps}
       <div class="form-field">${rowTitle('eye', 'O que pode por voz')}${mcpCan('voz-pode', 'voz', 'a voz', !V.muda, true)}${V.muda ? html`<span class="tip-text">Por voz, nada é apagado.</span>` : ''}</div>
       <div class="form-field" id="speech-apps">${rowTitle('list-checks', 'De quais módulos')}
@@ -109,7 +110,8 @@ function voiceOptions(V) {
         <span class="tip-text">A caixa responde a quem perguntar, também a uma visita.</span>` : html`<span class="tip-text">Nenhum módulo ligado. ${ENABLE_APPS}</span>`}</div>
       ${V.pergunta ? whatWasRead({ id: 'voz', leu: V.leu }) : ''}
       ${changed.length ? html`<details class="usage-last was-read" data-v="voz-mudou" ?open=${live(!!((S.leuAberto || {})['voz-mudou']))}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Mudou por voz (${changed.length})</summary>
-        <ul>${changed.map(r => html`<li><b>${shortTime(r.em)}</b><span class="t">${r.texto}${r.app ? ` · ${asText(r.app)}` : ''}</span></li>`)}</ul></details>` : ''}`;
+        <ul>${changed.map(r => html`<li><b>${shortTime(r.em)}</b><span class="t">${r.texto}${r.app ? ` · ${asText(r.app)}` : ''}</span></li>`)}</ul>
+        ${hasOlder ? html`<div class="data-actions"><button class="btn out" data-a="log-mais">${ic('chev', 'ic-s')}Ver mais</button></div>` : ''}</details>` : ''}`;
 }
 export function voiceCard(e) {
   const V = e.voz || {};

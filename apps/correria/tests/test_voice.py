@@ -12,6 +12,7 @@ from tests.test_screen_last_backup import SCREEN_LIST, HomeUpToDate
 from integrations import apps as A
 from ai import tools_correria as F
 from ai import house_voice as V
+from data import message_log
 
 
 def f(name, title, description, fields=None, writes=False, deletes=False, missing=(), **more):
@@ -381,6 +382,25 @@ class OnScreen(HomeUpToDate):
                 self.waits(voz_muda=False)
                 self.pg.click(sw)
                 self.waits(voz_on=False)
+
+    def test_mais_de_dez_mudancas(self):
+        """A lista parava nas 10 mais novas e dizia (10), sem contar que havia mais."""
+        S.save_config({"voz_on": True, "voz_muda": True, "voz_fora": []})
+        self.now.update(ligada=True, caiu=False, pergunta=S.now_iso(), erro="")
+        message_log.clear("mcp")
+        self.addCleanup(message_log.clear, "mcp")
+        for n in range(42):
+            S.record("mcp", V.CLIENT + " · Ana", f"Na lista: coisa {n}.", "EconomIA", channel="mcp")
+        self.open_()
+        self.integrations()
+        title = f'{self.CARD} details[data-v="voz-mudou"] summary'
+        self.pg.wait_for_selector(title)
+        self.assertEqual(self.pg.inner_text(title), "Mudou por voz (30)")
+        self.pg.click(title)
+        self.pg.click(f'{self.CARD} [data-a="log-mais"]')
+        self.pg.wait_for_function("s => document.querySelector(s).innerText === 'Mudou por voz (42)'", arg=title)
+        self.assertIn("Na lista: coisa 0.", self.pg.inner_text(self.CARD))
+        self.assertEqual(self.pg.locator(f'{self.CARD} [data-a="log-mais"]').count(), 0)
 
     def test_o_que_falta(self):
         S.save_config({"voz_on": True})
