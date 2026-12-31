@@ -106,6 +106,14 @@ class LongChats(Base):
         self.pg.wait_for_function("document.querySelectorAll('.side-conv').length >= 60")
         self.to_the_end(".side-conv", 129)
 
+    def test_no_tablet_o_apagar_de_cada_conversa_aparece(self):
+        """Com o mouse, a lixeira vem ao passar por cima; no tablet, ficava invisível, e o toque no fim da linha apagava a conversa."""
+        self.many(3)
+        for touch, seen in (({}, "0"), ({"has_touch": True, "is_mobile": True}, "1")):
+            with self.subTest(touch):
+                self.open_(waits="#sidebar .side-conv:not(.on) .side-x", **DESK, **touch)
+                self.assertEqual(self.pg.locator("#sidebar .side-conv:not(.on) .side-x").first.evaluate("e => getComputedStyle(e).opacity"), seen)
+
     def test_as_ultimas_mensagens_com_o_ver_mais(self):
         for n in range(70):
             S.record("recebida", "Ana", f"recado {n}")

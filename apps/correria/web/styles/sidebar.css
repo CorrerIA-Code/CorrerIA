@@ -20,6 +20,7 @@
 .side-all { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; color: var(--danger); font-size: 14px; font-weight: 500; }
 .side-all:hover { background: var(--card-2); }
 .side-conv:hover .side-x, .side-x:focus-visible, .side-conv.on .side-x { opacity: 1; }
+@media (pointer: coarse) { .side-x { opacity: 1; } } /* no tablet não há onde passar o mouse: o botão está sempre à vista */
 .side-empty { margin: 0; padding: 6px 10px; color: var(--muted); font-size: 14px; }
 @media (min-width: 1000px) {
   body.sidebar.side-short { --side-w: 72px; }
