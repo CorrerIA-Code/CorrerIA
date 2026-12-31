@@ -31,17 +31,19 @@ export const onlyNow = () => S.busca.agora === '1' && fitsNow();
 // O Até da Idade: o título sem a idade fica de fora (e o jogo e o livro, que não têm); num filtro só deles, some
 const untilNow = () => hasAge() && tvOnly() && ages().includes(S.busca.ate) ? S.busca.ate : '';
 function filtered() {
-  const b = S.busca, target = noAccent(b.texto.trim()), cat = searchCat(), status = opsStatus().some(([k]) => k === b.situacao) ? b.situacao : '', ag = onlyNow(), until = untilNow();
+  const b = S.busca, target = noAccent(b.texto.trim()), cat = searchCat(), who = searchWho(), status = opsStatus().some(([k]) => k === b.situacao) ? b.situacao : '', ag = onlyNow(), until = untilNow();
   return S.e.titulos.filter(t => (!target || hasName(t, target))
-    && (!b.tipo || t.tipo === b.tipo || !enabled().includes(b.tipo)) && (!b.quem || t.quem.includes(b.quem))
+    && (!b.tipo || t.tipo === b.tipo || !enabled().includes(b.tipo)) && (!who || t.quem.includes(who))
     && (!status || statusOf(t) === status) && (!ag || usAtHome(t).length > 0) && (!until || untilAge(t, until)) && (!cat || (cat === 'sem' ? !catOf(t) : t.categoria === cat)));
 }
-// a categoria só vale com um tipo escolhido (ou um tipo só ligado). Com as Categorias únicas, uma lista só vale para todos os tipos
+// a categoria só vale com um tipo escolhido (ou um tipo só ligado) e enquanto existe. Com as Categorias únicas, uma lista só vale para todos os tipos
 export const uniqueOnes = () => !!S.e.ajustes.cat_unicas;
 export function searchCat() {
-  const l = enabled();
-  return uniqueOnes() || l.length === 1 || l.includes(S.busca.tipo) ? S.busca.categoria : '';
+  const l = enabled(), kind = uniqueOnes() || l.length === 1 ? l[0] : l.includes(S.busca.tipo) ? S.busca.tipo : '', c = S.busca.categoria;
+  return kind && (c === 'sem' || (S.e.categorias[kind] || []).some(x => x.id === c)) ? c : '';
 }
+// a pessoa do filtro, enquanto ele aparece: com o Marcar quem vê desligado, uma pessoa só ou a que saiu da casa, vale Todos
+export const searchWho = () => S.e.ajustes.quem && S.e.pessoas.length > 1 && S.e.pessoas.some(p => p.id === S.busca.quem) ? S.busca.quem : '';
 // A busca, o Filtros que fecha e abre (o aparelho lembra) e as caixas de seleção lado a lado, como no InventarIA e no ResolvIA: o Filtros
 // fechado diz o que está escolhido em cada caixa (fora o «todos» do começo)
 export function filtersSummary(groups) {
@@ -94,13 +96,13 @@ export function searchScreen() {
   if (kindOne) {
     const ops = [['', 'Todas', mini('layers')]].concat(cats.map(c => [c.id, c.nome, '', c.cor])).concat([['sem', 'Sem categoria', mini('x')]]);
     if (!cats.length) ops.push(['__criar', 'Criar categorias…', mini('plus')]);
-    const catTitle = b.categoria === 'sem' ? 'Sem categoria' : ((cats.find(c => c.id === b.categoria) || {}).nome || '');
-    groups.push({ html: groupFilter('categoria', 'tag', 'Categoria', ops, b.categoria), ativo: catTitle, todos: 'Todas as categorias' });
+    const cat = searchCat(), catTitle = cat === 'sem' ? 'Sem categoria' : ((cats.find(c => c.id === cat) || {}).nome || '');
+    groups.push({ html: groupFilter('categoria', 'tag', 'Categoria', ops, cat), ativo: catTitle, todos: 'Todas as categorias' });
   }
   if (e.ajustes.quem && e.pessoas.length > 1) {
     const ops = [['', 'Todos', mini('layers')]].concat(e.pessoas.map(p => [p.id, p.nome.split(' ')[0], cronColor(p.id) ? '' : mini('user'), cronColor(p.id)]));
-    const pName = ((e.pessoas.find(p => p.id === b.quem) || {}).nome || '').split(' ')[0];
-    groups.push({ html: groupFilter('quem', 'users', 'Quem', ops, b.quem), ativo: pName, todos: 'Todas as pessoas' });
+    const who = searchWho(), pName = ((e.pessoas.find(p => p.id === who) || {}).nome || '').split(' ')[0];
+    groups.push({ html: groupFilter('quem', 'users', 'Quem', ops, who), ativo: pName, todos: 'Todas as pessoas' });
   }
   if (fitsNow()) {
     const ag = onlyNow();

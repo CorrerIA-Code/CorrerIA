@@ -7,7 +7,7 @@ import { colorStyle } from "../core/theme.js";
 import { enabled, noAccent, hasAll } from "../helpers/format.js";
 import { APP_ICON } from "../screens/home.js";
 import { numberNow } from "../screens/more.js";
-import { searchCat, onlyNow, uniqueOnes } from "../screens/search.js";
+import { searchCat, searchWho, onlyNow, uniqueOnes } from "../screens/search.js";
 import { attrs, draw, html, nothing, repeat, valorVivo } from "../shared/lit.js";
 import { SHORT, sideHint, foldsSide, putOnSide } from "../shared/side-menu.js";
 import { stashes, navItems } from "./fields.js";
@@ -33,7 +33,7 @@ export function categoryOnly(id) {
   filterOnly(g ? { categoria: id, tipo: uniqueOnes() || enabled().length === 1 ? '' : g[0] } : {});  // a que não existe mais: tudo
 }
 function catOnly() {
-  const b = S.busca, id = S.tela === 'buscar' && !b.texto && !b.quem && !b.situacao && !onlyNow() && !(b.tipo && uniqueOnes()) ? searchCat() : '';
+  const b = S.busca, id = S.tela === 'buscar' && !b.texto && !searchWho() && !b.situacao && !onlyNow() && !(b.tipo && uniqueOnes()) ? searchCat() : '';
   return id && sideCats().some(([, cs]) => cs.some(c => c.id === id)) ? id : '';
 }
 function categoriesSide() {

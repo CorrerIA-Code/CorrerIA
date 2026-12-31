@@ -22,6 +22,23 @@ class MediaTests(unittest.TestCase):
         pg.wait_for_selector("#resultado :is(.line-heading, .poster)")
         return pg
 
+    def test_filter_that_left_the_screen_hides_nothing(self):
+        """O filtro guardado de uma pessoa ou de uma categoria não vale mais quando ele sai da tela: o Marcar quem vê desligado, a categoria apagada."""
+        self.home(I.movie(1), I.game(2, "Torre Verde"))
+        d = S.read()
+        d["ajustes"].update(quem=False, cat_unicas=False)
+        d["categorias"]["jogo"] = [{"id": "c0000aa", "nome": "Corrida", "cor": "azul"}]
+        S.save_titles(d)
+        pg = self.media_list(390)
+        for kept, name in (({"quem": "person.beto"}, "Rio Lua"), ({"tipo": "jogo", "categoria": "c0000bb"}, "Torre Verde")):
+            with self.subTest(kept=kept):
+                pg.evaluate("(f) => localStorage.setItem('odisseia-busca', JSON.stringify(f))", kept)
+                pg.reload()
+                pg.click("#nav [data-v=buscar]")
+                pg.wait_for_selector("#resultado")
+                self.assertIn(name, pg.inner_text("#resultado"))
+        self.assertEqual(pg.inner_text(".f-chip.on[data-k=categoria]").strip(), "Todas", "o botão marcado é o que vale")
+
     def test_a_situacao_na_linha_e_no_filtro(self):
         """"na aba midias as opções de Jogando, Quero Jogar, concluido e Acompanhar"."""
         book = {"id": "t0000c001", "tipo": "livro", "nome": "Farol Azul", "pagina": 20, "paginas": 200}
