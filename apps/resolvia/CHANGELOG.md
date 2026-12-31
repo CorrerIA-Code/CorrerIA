@@ -1,5 +1,13 @@
 # Mudanças
 
+## 2.213.3
+
+- **Avisos no celular**: o **vence hoje**, o lembrete de chegar num lugar e o adiado com **Mais tarde** saem de novo se nenhum celular recebeu, como quando o Home Assistant está reiniciando. Antes, eles se perdiam.
+- **Tarefas**: quando é o **De quem é** que esconde as tarefas, a tela diz e deixa limpar.
+- **Duas pessoas com o mesmo primeiro nome**: pedir algo à IA para uma delas pergunta qual é. Antes, ela pegava a primeira.
+- **Criar uma lista pela IA**: segue a mesma regra da tela.
+- **Conversa**: tocar numa pergunta pronta não apaga o que você estava escrevendo. Se o envio com um arquivo falhar, a pergunta volta para a caixa.
+
 ## 2.213.2
 
 - **Tarefas com o mesmo nome**: mudar o nome de uma, ou levá-la para outra lista, não tira mais os pontos, o cômodo, os passos e os anexos da outra.

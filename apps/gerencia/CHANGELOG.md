@@ -1,5 +1,24 @@
 # Mudanças
 
+## 1.254.3
+
+- **Dois toques seguidos**: em **Adicionar**, **Paguei**, **Aplicar** ou **Transferir**, valem uma vez só. Antes, o dinheiro entrava em dobro.
+- **Investimentos**: um aporte lançado pela Conversa soma no investimento. Ao mudar ou apagar um aporte já aplicado, a tela pergunta se o investimento muda junto.
+- **Saldo previsto**: conta também as contas em aberto há mais de dois meses.
+- **Gasto previsto e contas a vencer**: acompanham a virada do dia e do mês. O aviso **Vence nos próximos 5 dias** abre a lista já com a conta.
+- **Primeira fatura do cartão**: a parcela de uma compra feita perto do fechamento cai na fatura certa.
+- **Fatura paga e desfeita**: volta para a pagar só o que aquele pagamento tinha marcado.
+- **Fixos**: reabrir um fixo devolve o fim que ele já tinha. Fechar a janela de um fixo mudado pergunta se é só este mês ou todos.
+- **Salário**: ao confirmar o recebimento, a tela diz que o valor é antes dos descontos, e quanto sai.
+- **Open Finance**: um banco com erro não segura mais os outros, e a tela diz qual é.
+- **Faturas no e-mail**: a tela diz quando o Home Assistant não respondeu, e uma conta com problema não segura a outra.
+- **Benefícios**: mais de 200 usos contam todos, e o uso de ontem desconta também do benefício cadastrado hoje.
+- **Milhas**: digitar o saldo depois de um resgate não desconta duas vezes. A página do programa pode ser escrita sem https://.
+- **Antecipar parcelas**: simular no mesmo dia do **Acertar pelo banco** mostra a economia.
+- **Projeção**: o imposto de renda conta o tempo desde a aplicação.
+- **Cotações**: a chave que você apaga durante uma atualização não volta.
+- **Conversa**: tocar numa pergunta pronta não apaga o que você estava escrevendo. Se o envio falhar, o que você escreveu enquanto esperava também fica.
+
 ## 1.254.2
 
 - **Extrato do banco pela Conversa e pelo WhatsApp**: não lança mais em dobro o pagamento da fatura do cartão nem a conta já paga com outro nome.

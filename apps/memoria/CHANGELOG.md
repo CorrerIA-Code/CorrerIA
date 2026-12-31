@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.157.2
+
+- **Versões de uma folha**: quando uma folha some, as versões dela ficam guardadas por mais 30 dias. Antes, contava a idade do texto, e as de uma folha antiga saíam na hora.
+- **Conversa**: tocar numa pergunta pronta não apaga o que você estava escrevendo. Se o envio com um arquivo falhar, a pergunta volta para a caixa.
+
 ## 1.157.1
 
 - **Apagados**: quando um bloco volta de uma versão mais antiga, as folhas que ela não tinha continuam nos Apagados, com o **Trazer de volta**.

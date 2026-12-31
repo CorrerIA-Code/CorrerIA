@@ -1,5 +1,24 @@
 # Mudanças
 
+## 1.287.3
+
+- **Remédio por alguns dias**: tem todas as doses, também a do horário que já passou hoje. Antes, faltava uma no fim.
+- **Avisos no celular**: remédio, agenda, vacina, documento, chuva, tempestade e o lembrete adiado saem de novo se nenhum celular recebeu, como quando o Home Assistant está reiniciando. Antes, eles se perdiam.
+- **Apagar um horário do remédio**: a receita e as fotos dos outros horários ficam.
+- **Paguei e Pontos avulsos**: dois toques seguidos valem uma vez só.
+- **Compromisso que passa da meia-noite**: mudar o dia leva junto a hora de terminar.
+- **De férias**: mudar as datas não desliga mais as férias.
+- **Contas atrasadas com o mesmo nome**: contam todas na folhinha e na Tela cheia.
+- **Avisar antes**: o de uma semana ou mais não repete quando o CronologIA reinicia.
+- **Voos**: o de amanhã não mostra mais a situação do de hoje. Um voo que a AirLabs não conhece não gasta mais a cota do mês.
+- **Jogos do time**: o jogo sem hora confirmada aparece no dia certo.
+- **Recompensas**: o **Procurar** acha também os períodos antigos do Histórico. O prêmio que você escreveu continua na janela quando não dá para salvar.
+- **Backup**: leva também o histórico dos gráficos.
+- **Trazer do ResolvIA**: a tarefa que se repete a cada 24 meses continua assim.
+- **Duas pessoas com o mesmo primeiro nome**: os pontos e o aviso do remédio vão para a pessoa certa, e a IA pergunta qual é.
+- **Extrato**: sem conexão, ele não fica mais pedindo sem parar.
+- **Conversa**: tocar numa pergunta pronta não apaga o que você estava escrevendo. Se o envio com um arquivo falhar, a pergunta volta para a caixa.
+
 ## 1.287.2
 
 - **Quanto resta do remédio**: uma dose escrita com ponto, como 0.125, não vira mais 125. Antes, cada **Tomei** tirava 125 da caixa.

@@ -1,5 +1,5 @@
 name: GerencIA
-version: "1.254.2"
+version: "1.254.3"
 image: ghcr.io/correria-code/gerencia
 slug: gerencia
 description: O dinheiro da casa, com caixa, contas a pagar, cartões, investimentos, metas, benefícios e milhas, projeções e leitura por IA.

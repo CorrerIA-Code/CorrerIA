@@ -1,5 +1,16 @@
 # Mudanças
 
+## 1.200.2
+
+- **Tamanhos**: «1.000 ml» é lido como 1 litro. O papel higiênico de 12 rolos não é mais comparado com o de 4 como se fosse igual.
+- **Produto por peso**: o carrinho do site e a embalagem de 125 g saem pelo preço certo.
+- **Lojas**: a que ficou fora do ar por um instante não some mais da busca pelo resto do dia.
+- **Avisos no celular**: o das lojas e o dos benefícios novos sai de novo se nenhum celular recebeu, como quando o Home Assistant está reiniciando.
+- **Apagar uma lista pela IA**: com listas de nome parecido, ela pergunta qual.
+- **Comprei hoje**: o **Desfazer** continua valendo depois de dois toques.
+- **Editar a lista**: mudar só o ícone também pergunta antes de fechar sem salvar.
+- **Conversa**: tocar numa pergunta pronta não apaga o que você estava escrevendo.
+
 ## 1.200.1
 
 - **Setor do item**: o que você escolheu continua quando o item sai da lista e volta. Antes, pela Conversa ou pela lista do Home Assistant, voltava no Automático.

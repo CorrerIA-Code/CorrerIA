@@ -1,5 +1,14 @@
 # Mudanças
 
+## 0.124.2
+
+- **Backup**: leva também o histórico do que cada um viu, jogou e leu em cada dia.
+- **Avisos no celular**: promoção, jogo grátis e novidade saem de novo se nenhum celular recebeu, como quando o Home Assistant está reiniciando. Antes, eles se perdiam.
+- **Promoções**: a que alguém achou no **Conferir agora** também chega a quem recebe o aviso.
+- **Buscar livros**: quando a busca para no meio, os livros já achados aparecem.
+- **Apagar**: o **Desfazer** continua valendo depois de dois toques.
+- **Conversa**: tocar numa pergunta pronta não apaga o que você estava escrevendo. Se o envio falhar, o que você escreveu enquanto esperava também fica.
+
 ## 0.124.1
 
 - **Páginas lidas**: o gráfico guarda todos os meses de cada livro. Antes, só os últimos 36.

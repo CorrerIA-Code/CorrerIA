@@ -1,5 +1,20 @@
 # Mudanças
 
+## 1.243.3
+
+- **Compromissos e encomendas por e-mail**: o e-mail que a IA não conseguiu ler continua na fila até ela voltar. Antes, ele se perdia.
+- **Conversa**: com mais de oito pedidos de uma vez, ela diz quais ficaram para depois.
+- **Recados**: com duas pessoas do mesmo nome na casa, ela pergunta para qual é.
+- **O que você está escrevendo na Conversa**: tocar em **Sim**, em **Não** ou numa pergunta pronta não apaga o que você estava escrevendo. Se o envio falhar, o que você escreveu enquanto esperava também fica.
+- **Lista de conversas**: sem conexão, ela não fica mais pedindo a próxima página sem parar.
+- **Rondas**: o aviso do dia espera os módulos responderem. Mudar uma ronda pela Conversa não tira mais duas etapas de uma vez.
+- **Assuntos acompanhados**: o de todo mês criado no dia 31 volta a sair no dia 31. Pedir uma busca logo depois de outra diz que ela acabou de ser feita.
+- **Gráficos**: continuam abrindo depois que você pergunta os números da casa na Conversa.
+- **Conectar uma IA**: funciona também na casa que usa um proxy para sair para a internet.
+- **Opções da casa**: algumas agora são só de quem administra.
+- **Quadros**: dois toques em **Adicionar** põem um quadro só.
+- **Sem o Home Assistant**: na agenda, **Este e os próximos** muda também o dia que você já tinha mudado sozinho. Quando o site reinicia, o aviso já resolvido sai do celular, e o do sino não repete. Compartilhar uma foto com o CorrerIA aberto não apaga o que você escrevia.
+
 ## 1.243.2
 
 - **Backup sozinho e Versões anteriores**: voltam a funcionar depois que um relógio adiantado é acertado. Antes, paravam até a data errada chegar.

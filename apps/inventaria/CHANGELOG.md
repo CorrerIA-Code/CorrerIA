@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.267.2
+
+- **Dois toques seguidos**: em **Adicionar**, criam um cômodo só. Em **Mover** e **Tirar da venda**, não mostram mais um erro que não existiu.
+- **Nova categoria**: só pergunta se quer salvar quando há algo escrito.
+- **Duas pessoas com o mesmo primeiro nome**: pedir algo à IA para uma delas pergunta qual é. Antes, ela pegava a primeira.
+- **Lançar no GerencIA por aqui**: segue a mesma regra de quem abre o GerencIA.
+- **Conversa**: tocar numa pergunta pronta não apaga o que você estava escrevendo.
+
 ## 1.267.1
 
 - **Backup e Exportar**: levam também as fotos dos itens vendidos.
