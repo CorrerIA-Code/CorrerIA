@@ -226,18 +226,20 @@ export const Points = (Base) => class extends Base {
     this.removed = this.removed || new Map();
     const now = Date.now();
     for (const [k, v] of this.removed) if (now - v.t > 10 * 60000) this.removed.delete(k);
-    this.removed.set(key, { e: { ...e }, t: now });
+    // O feito por Todos: os pontos dos outros («chave|+N») saem junto com os dele, e voltam junto
+    const entries = [e, ...this.store.data.score.entries.filter((x) => x.key.startsWith(`${key}|+`))].map((x) => ({ ...x }));
+    this.removed.set(key, { entries, t: now });
     this.store.removePoints(key, "tirou");
     this.log.info(`Pontos tirados: ${e.title} (${e.who}, ${e.points > 0 ? "+" : ""}${e.points})`);
     this.changed();
   }
 
-  /** Desfazer of removePoints: the same entry, with its date, back on the placar. */
+  /** Desfazer of removePoints: the same entries, with their date, back on the placar. */
   restorePoints(key) {
     const r = this.removed && this.removed.get(key);
     if (!r || Date.now() - r.t > 10 * 60000) throw coded("not_found", "Não dá mais para desfazer");
     this.removed.delete(key);
-    if (!this.store.pointsByKey(key)) this.store.addPoints(r.e, "voltou");
+    for (const e of r.entries) if (!this.store.pointsByKey(e.key)) this.store.addPoints(e, "voltou");
     this.changed();
   }
 

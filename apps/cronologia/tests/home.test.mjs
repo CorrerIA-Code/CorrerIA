@@ -1786,6 +1786,15 @@ describe("Home: extra points, demerits, removing and restoring", () => {
     assert.equal(store.data.score.entries.length, before, "the key takes the whole Todos off");
     assert.throws(() => setup({ app: { score: { enabled: false, participants: [] } } }).home.extraPoints("todos", 5, "x"), { code: "invalid_format" });
   });
+  it("tirar do placar o que Todos fizeram e desfazer: os pontos voltam para cada um, não só para o primeiro", () => {
+    const { home, store } = setup();
+    home.extraPoints("*", 10, "Mutirão");
+    const before = store.data.score.entries.map((e) => ({ ...e }));
+    home.removePoints(before[0].key);
+    assert.equal(store.data.score.entries.length, 0);
+    home.restorePoints(before[0].key);
+    assert.deepEqual(store.data.score.entries, before);
+  });
   it("demerit from the list, by id or by its name (cronologia_demerito)", () => {
     const { home, store, log } = setup({ app: { score: SCORE, demerits: [{ id: "toalha", title: "Toalha molhada na cama", points: 5 }] } });
     const out = home.demerit("toalha", "Aurora");
