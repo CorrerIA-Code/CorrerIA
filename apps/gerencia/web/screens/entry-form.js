@@ -275,10 +275,11 @@ export function saveEntry(reach, isOther) {
     }
     if (f.recorrencia && reach === 'todos') {
       const r = d.recorrencias.find(x => x.id === f.recorrencia), before = r ? clone(r) : null, ymc = f.competencia || ymFrom(f.data);
-      // um fixo do dia 31 aparece no dia 30 num mês de 30 dias (e o do sábado, na segunda): se a data não mudou, o dia do
-      // fixo continua o mesmo
-      const isEqual = r && recurringDate(r, ymc) === f.data, day = isEqual ? r.dia : +f.data.slice(8, 10);
+      // um fixo do dia 31 aparece no dia 30 num mês de 30 dias (e o do sábado, na segunda), e o do dia 10 fica no 14 quando o banco disse que foi
+      // pago nesse dia: se a pessoa não mudou a data, o dia do fixo continua o mesmo
+      const isEqual = r && recurringDate(r, ymc) === f.data;
       const dateChanged = r && f.data !== (f.virtual ? recurringDate(r, ymc) : d.lancamentos.find(y => y.id === f.id)?.data);
+      const day = isEqual || !dateChanged ? r?.dia : +f.data.slice(8, 10);
       if (dateChanged && recurringMonths(r) > 1) hop = ymDiff(ymc, ymFrom(f.data));
       if (r) noDiscount(Object.assign(r, { descricao: base.descricao, valor: locked ? r.valor : base.valor, categoria: base.categoria, conta: base.conta, cartao: base.cartao, obs: base.obs, dia: day },
         base.partes ? { partes: clone(base.partes) } : {}, base.descontos ? { descontos: clone(base.descontos) } : {}, base.vinculo ? { vinculo: base.vinculo } : {}));

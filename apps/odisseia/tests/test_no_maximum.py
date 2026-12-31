@@ -46,6 +46,8 @@ class NoMaximum(unittest.TestCase):
         book = {"paginas_mes": {f"{y}-{m:02d}": 10 for y in range(2015, 2026) for m in range(1, 13)}}
         R.read_pages(book, 5, "2026-01")
         self.assertEqual(len(book["paginas_mes"]), 133, "as páginas de cada mês ficam todas")
+        again = R.clean_title({**title(2), "tipo": "livro", **book})
+        self.assertEqual(len(again["paginas_mes"]), 133, "também depois de gravar e abrir de novo")
 
     def test_a_conversa_inteira_fica_e_a_tela_abre_aos_poucos(self):
         base = support.Server.do_upload()

@@ -115,7 +115,7 @@ def _edit_recurring(d, a, today):
         mud.append("categoria")
     if a.get("conta") is not None:
         r["conta"] = values._account(d, a["conta"])
-        if not r["conta"]:
+        if not (calc.accounts_map(d).get(r["conta"]) or {}).get("cartao"):  # foi para uma conta sem cartão: não é mais compra no crédito
             r["cartao"] = False
         mud.append("conta")
     if isinstance(a.get("cartao"), bool):

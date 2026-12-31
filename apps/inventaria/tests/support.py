@@ -209,6 +209,14 @@ class AppServer:
         agora."""
         return datetime.fromtimestamp(time.time() - before, ZoneInfo(self.tz)).strftime("%Y-%m-%d")
 
+    def connection(self, timeout=15.0) -> dict:
+        """O share/inventario/integracao.json. O servidor já responde quando ele sai, noutra linha do programa: espera o arquivo."""
+        file, end = self.path("share", "integracao.json"), time.time() + timeout
+        while not os.path.exists(file) and time.time() < end:
+            time.sleep(0.05)
+        with open(file, encoding="utf-8") as f:
+            return json.load(f)
+
     def wait(self, timeout=15.0):
         end = time.time() + timeout
         while time.time() < end:

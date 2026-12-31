@@ -79,6 +79,7 @@ def goes_to_history(cfg, item, today):
     h = next((x for x in hist if isinstance(x, dict) and text.norm(x.get("produto")) == k), None)
     purchases = [c for c in (item.get("compras") or []) if dates.data_ok(c)] if isinstance(item, dict) else []
     yes = isinstance(item, dict) and item.get("similares") is True  # Volta com os similares ligados
+    department = item.get("setor") if isinstance(item, dict) else None  # E no setor que a casa escolheu
     if h:
         h["compras"] = (h.get("compras") or []) + [c for c in purchases if c not in (h.get("compras") or [])]
         h["saiu"] = today
@@ -90,6 +91,10 @@ def goes_to_history(cfg, item, today):
             h["similares"] = True
         else:
             h.pop("similares", None)
+        if department:
+            h["setor"] = department
+        else:
+            h.pop("setor", None)
     else:
         new_item = {"produto": config.name_of_item(item), "compras": list(purchases), "saiu": today}
         if isinstance(item, dict) and item.get("ean"):
@@ -98,6 +103,8 @@ def goes_to_history(cfg, item, today):
             new_item["foto"] = item["foto"]
         if yes:
             new_item["similares"] = True
+        if department:
+            new_item["setor"] = department
         hist.append(new_item)
 
 

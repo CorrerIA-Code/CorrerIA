@@ -3,6 +3,7 @@ import contextlib
 import os as _os
 from pathlib import Path
 from database_lib import kept
+from day_lib import day_cell
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -132,7 +133,7 @@ async def main():
         await ev.scroll_into_view_if_needed(); await A.screenshot(path=f"{data}/skip-cal.png")
         bed = [t for t in await a.locator(".day-panel .ev-row .ev-title").all_inner_texts() if "Arrumar a cama" in t]
         check(len(bed) == 1 and await a.locator(".day-panel .ev-row.done", has_text="Arrumar a cama").count() == 0, f"today: the bed once, to do ({bed})")
-        await a.locator(".cell[aria-label^='Ontem']").first.click(); await A.wait_for_timeout(1000)
+        await (await day_cell(a, "Ontem")).click(); await A.wait_for_timeout(1000)
         y = a.locator(".day-panel .ev-row", has_text="Arrumar a cama")
         check(await y.count() == 1 and await y.locator(".ev-done.skipped").count() == 1, "yesterday: the bed, pulada (the day it was due)")
         # Pular a dose of a medicine: out of the count of the day, the yellow mark; tapping it undoes

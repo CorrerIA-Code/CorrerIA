@@ -330,6 +330,28 @@ describe("1.108.1: a routine of the whole house keeps every room (it kept only 1
   });
 });
 
+describe("a observação que começa como um campo", () => {
+  const goes = (k) => parseKind(buildDescription(k));
+  it("«Aviso: não…» não desliga o aviso, «Dose: …» não troca a dose, e a observação volta inteira", () => {
+    const medicine = { kind: "remedio", dose: "5 ml", who: "Ana", alert: true };
+    for (const notes of ["Aviso: não dobrar a dose", "Avisos: longe do leite", "Dose: no máximo 2 por dia\nTomar em jejum", "Quem toma: só depois do café"]) {
+      const k = goes({ ...medicine, notes });
+      assert.deepEqual({ dose: k.dose, who: k.who, alert: k.alert, notes: k.notes }, { dose: "5 ml", who: "Ana", alert: true, notes });
+    }
+  });
+  it("na conta, na rotina e na manutenção também", () => {
+    assert.deepEqual(goes({ kind: "conta", value: 10.5, notes: "Valor: 120,00 sem o desconto" }), { kind: "conta", value: 10.5, notes: "Valor: 120,00 sem o desconto" });
+    const chore = goes({ kind: "rotina", who: "Ana", points: 10, notes: "Pontos: 50 se fizer tudo" });
+    assert.deepEqual([chore.who, chore.points, chore.notes], ["Ana", 10, "Pontos: 50 se fizer tudo"]);
+    const upkeep = goes({ kind: "manutencao", every: { n: 1, unit: "anos" }, km: 10000, carro: "Azul", notes: "Carro: o da garagem" });
+    assert.deepEqual([upkeep.every, upkeep.carro, upkeep.notes], [{ n: 1, unit: "anos" }, "Azul", "Carro: o da garagem"]);
+  });
+  it("a observação comum continua logo depois dos campos, sem linha em branco", () => {
+    assert.equal(buildDescription({ kind: "remedio", dose: "5 ml", notes: "Tomar em jejum" }), "#remédio\nDose: 5 ml\nTomar em jejum");
+    assert.equal(buildDescription({ kind: "remedio", dose: "5 ml", notes: "Tomar em jejum\r\nCom água" }), "#remédio\nDose: 5 ml\nTomar em jejum\r\nCom água");
+  });
+});
+
 describe("parseKind", () => {
   it("returns null for a plain event", () => {
     assert.equal(parseKind(""), null);

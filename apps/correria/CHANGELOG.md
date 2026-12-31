@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.243.2
+
+- **Backup sozinho e Versões anteriores**: voltam a funcionar depois que um relógio adiantado é acertado. Antes, paravam até a data errada chegar.
+
 ## 1.243.1
 
 - **Segurança das chaves**: cada chave e cada login só saem para o endereço do próprio serviço. Se alguém tentar mandar o pedido para outro lugar, nada vai junto.

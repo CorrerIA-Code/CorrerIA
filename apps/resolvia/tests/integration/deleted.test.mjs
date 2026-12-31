@@ -33,11 +33,13 @@ describe("2.183.0: os Apagados e o backup sozinho", () => {
     await c.call("resolvia/rooms/set", { ...src, room: "sala" });
     await c.call("resolvia/equips/set", { ...src, equip: "tv_1" });
     await c.call("resolvia/external/set", { ...src, value: "Loja X" });
+    await c.call("resolvia/tarefa/set", { campo: "nao_faz", itens: [{ ...src, valor: ["Beto"] }] });
     await c.call("resolvia/recurring/set", { ...src, uid, tipo: "meses", cada: 6, dia: 10, desde: "2027-01" });
     await c.call("call_service", svc("remove_item", { item: [uid] }));
     const [x] = await c.call("resolvia/apagados/list");
     assert.deepEqual([x.lista, x.nome, x.item.summary, x.item.due], [HOME, "Casa", "Trocar o filtro", "2027-01-10"]);
     assert.deepEqual([x.tinha.points, x.tinha.rooms, x.tinha.equips, x.tinha.ext], [5, ["sala"], ["tv_1"], "Loja X"]);
+    assert.deepEqual(x.tinha.nao, ["Beto"]);
     assert.deepEqual([x.tinha.regra.tipo, x.tinha.regra.cada, x.tinha.regra.dia, x.tinha.regra.desde], ["meses", 6, 10, "2027-01"]);
     assert.deepEqual(stack.guardado("apagados").itens.map((g) => g.id), [x.id]);
     await newOne("Trocar o filtro");

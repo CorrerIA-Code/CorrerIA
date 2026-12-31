@@ -95,6 +95,8 @@ def _tool_put(a, cfg, of):
         item["foto"] = h["foto"]
     if h and h.get("similares") is True:
         item["similares"] = True
+    if h and h.get("setor"):
+        item["setor"] = h["setor"]
     if target:
         item["listas"] = [target["id"]]
     cfg["historico"] = [x for x in hist if x is not h]

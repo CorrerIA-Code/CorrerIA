@@ -47,6 +47,7 @@ def writes_text(folder, name, d):
 class Home(unittest.TestCase):
     def setUp(self):
         self.addCleanup(home_already_using, S.DATA_DIR)
+        self.addCleanup(S._BAD_FILE.update, erro=None, copia=None, procurado=None)  # o banco estragado daqui não fica para o arquivo de testes seguinte
         self.clear()
         S._BAD_FILE.update(erro=None, copia=None, procurado=None)
         S.forget_return()

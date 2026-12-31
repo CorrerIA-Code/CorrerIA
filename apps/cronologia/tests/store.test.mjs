@@ -823,6 +823,16 @@ describe("Store: versions and replaceAll (import, restore)", () => {
     assert.deepEqual(versions(), ["cronologia-20261101-100000.json", "cronologia-20261101-110000-antes-de-importar.json", versions()[2], "cronologia-velha.json"]);
     assert.match(versions()[2], /^cronologia-20261102-\d{6}-auto\.json$/);
   });
+  it("o relógio estava adiantado e foi acertado: a versão de agora fica, e a do futuro sai primeiro", () => {
+    const s = fresh();
+    s.setApp({ accent: "azul" });
+    s.flush();
+    const vdir = path.join(dir, "versoes");
+    fs.mkdirSync(vdir, { recursive: true });
+    for (const n of [1, 2, 3]) fs.writeFileSync(path.join(vdir, `cronologia-2099010${n}-090000-auto.json`), "{}");
+    const name = s.version("auto", true);
+    assert.deepEqual(versions(), [name, "cronologia-20990102-090000-auto.json", "cronologia-20990103-090000-auto.json"]);
+  });
   it("trimVersions without the versoes folder (a new install, at start) does nothing", () => {
     const s = fresh();
     s.trimVersions();
@@ -938,6 +948,15 @@ describe("Store: versions and replaceAll (import, restore)", () => {
     assert.equal(s.data.app.demerits.length, 1, "the deméritos are settings: they stay");
     assert.deepEqual(Object.keys(s.data.sent), ["dose"]);
     assert.equal(s.data.away_cal.splits.length, 1, "what the vacation changed in the calendars stays, to bring it back");
+    // o Restaurar de um backup de antes das férias também: sem a anotação, os dias tirados não voltavam nunca
+    const split = { cal: "calendar.casa", uid: "de_antes", starts: ["20260701"] };
+    s.replaceAll({ app: {}, away_cal: { splits: [], moved: [] } }, "antes-de-restaurar");
+    assert.deepEqual(s.data.away_cal.splits.map((x) => x.uid), ["u1"]);
+    s.replaceAll({ app: {}, away_cal: { splits: [split], moved: [] } }, "antes-de-restaurar");
+    assert.deepEqual(s.data.away_cal.splits.map((x) => x.uid), ["u1"], "a do arquivo é de outro dia");
+    s.data.away_cal = { splits: [], moved: [] };
+    s.replaceAll({ app: {}, away_cal: { splits: [split], moved: [] } }, "antes-de-restaurar");
+    assert.deepEqual(s.data.away_cal.splits.map((x) => x.uid), ["de_antes"], "numa casa sem nenhuma, a do arquivo");
     const v = versions();
     assert.match(v[v.length - 1], /-antes-de-zerar\.json$/);
     assert.equal(JSON.parse(fs.readFileSync(path.join(dir, "versoes", v[v.length - 1]), "utf8")).score.entries.length, 1, "the copy has the old placar");

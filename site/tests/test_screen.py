@@ -434,6 +434,14 @@ class Notices(Home):
     def on_screen(self, pg):
         return pg.evaluate("async () => (await (await navigator.serviceWorker.getRegistration('/correria/-/')).getNotifications()).map((n) => [n.title, n.body, n.tag, n.requireInteraction, n.actions.map((a) => a.title)])")
 
+    def shown(self, pg, *titles):
+        """Espera os avisos na tela serem estes (sem nenhum, a tela vazia): o navegador leva um instante para pôr, trocar e tirar."""
+        for _ in range(100):
+            if [n[0] for n in self.on_screen(pg)] == list(titles):
+                return
+            pg.wait_for_timeout(50)
+        self.fail(f"não são estes os avisos: {titles}\n{self.on_screen(pg)}")
+
     def test_avisos(self):
         self.errors = []
         cx, pg = self.device()
@@ -492,22 +500,21 @@ class Notices(Home):
         self.assertEqual([did_play[0], did_play[1]["action"], did_play[1]["tag"]], ["mobile_app_notification_action", "TOMEI", "r1"])
         self.assertEqual(self.on_screen(pg), [], "o aviso tocado sai da tela")
         arrives(medicine)
-        pg.wait_for_timeout(200)
+        self.shown(pg, medicine["titulo"])
         arrives({"tira": "r1"})
-        pg.wait_for_timeout(200)
-        self.assertEqual(self.on_screen(pg), [])
+        self.shown(pg)
 
         # o toque no aviso abre o lugar na janela do site que já está aberta
         pg.goto(self.base + "/correria")
         self.app(pg, "CorrerIA")
         arrives(medicine)
-        pg.wait_for_timeout(200)
+        self.shown(pg, medicine["titulo"])
         plays()
         self.app(pg, "CronologIA")
         self.assertEqual(pg.url, self.base + "/correria/cronologia/evento/1")
         # o que pede o aparelho desbloqueado é confirmado dentro do site
         arrives({"titulo": "CorrerIA · Abrir o portão?", "texto": "O Claude pediu.", "tag": "p1", "abre": "/correria", "acoes": [{"acao": "CORRERIA_SIM_abc", "nome": "Sim", "confere": True}]})
-        pg.wait_for_timeout(200)
+        self.shown(pg, "CorrerIA · Abrir o portão?")
         plays("0")
         pg.wait_for_selector("button:has-text('Sim')")
         self.assertEqual(pg.inner_text("h1"), "CorrerIA · Abrir o portão?")
@@ -523,13 +530,15 @@ class Notices(Home):
         pg.goto(self.base + "/correria/-/conta")
         pg.click("[data-sair]")
         pg.wait_for_url("**/entrar")
-        arrives(medicine)
-        pg.wait_for_timeout(200)
-        plays("0")
-        for _ in range(50):
-            if (self.on_screen(pg) or [[""]])[0][0] == "A resposta não foi":
+        pg.wait_for_selector("#nome")
+        for _ in range(4):  # o que a ferramenta do navegador entrega bem na troca de página às vezes se perde (3 em 8 no GitHub): entrega de novo
+            arrives(medicine)
+            pg.wait_for_timeout(700)
+            if self.on_screen(pg):
                 break
-            pg.wait_for_timeout(50)
+        self.shown(pg, medicine["titulo"])
+        plays("0")
+        self.shown(pg, "A resposta não foi")
         self.assertEqual(self.on_screen(pg)[0][:2], ["A resposta não foi", "Entre de novo no site. Vitamina às 08:00"])
         pg.fill("#nome", "Ana")
         pg.fill("#senha", PASSWORD)

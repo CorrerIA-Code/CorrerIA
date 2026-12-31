@@ -189,7 +189,7 @@ describe("pelo CorrerIA: o que é de um equipamento, e o Trazer de volta", () =>
     assert.doesNotMatch(await s.run("apagar_tarefa", { id: "Lavar o quintal" }), /desfazer/);
     assert.equal(await s.run("apagados"), "Nenhuma tarefa apagada.");
     s.apagados.push(
-      { id: "abc123", em: Date.parse("2026-11-01T10:00:00-03:00"), lista: "todo.casa", nome: "Casa", item: { summary: "Limpar o ar", description: "Com pano", due: "2026-11-20", status: "completed" }, tinha: { points: 0, rooms: [], equips: ["ar1"], ext: "Técnico", passos: [{ t: "Desligar", f: false }], tempo: { m: 20 }, dono: "Ana", folha: SHEETS[0], chegar: [], photos: [], regra: { repeat_days: 30 } } },
+      { id: "abc123", em: Date.parse("2026-11-01T10:00:00-03:00"), lista: "todo.casa", nome: "Casa", item: { summary: "Limpar o ar", description: "Com pano", due: "2026-11-20", status: "completed" }, tinha: { points: 0, rooms: [], equips: ["ar1"], ext: "Técnico", passos: [{ t: "Desligar", f: false }], tempo: { m: 20 }, dono: "Ana", nao: ["Beto"], folha: SHEETS[0], chegar: [], photos: [], regra: { repeat_days: 30 } } },
       { id: "sumiu", em: 0, lista: "todo.nada", nome: "Antiga", item: { summary: "X", status: "needs_action" }, tinha: {} },
       { id: "simples", em: Date.parse("2026-11-01T10:00:00-03:00"), lista: "todo.jardim", nome: "Jardim", item: { summary: "Regar", status: "needs_action" }, tinha: {} },
     );
@@ -201,6 +201,7 @@ describe("pelo CorrerIA: o que é de um equipamento, e o Trazer de volta", () =>
     assert.deepEqual(s.regras, [{ entity_id: "todo.casa", uid: "n1", summary: "Limpar o ar", repeat_days: 30 }]);
     const g = (field) => s.store.ofTask(field, "todo.casa", "Limpar o ar");
     assert.deepEqual([g("folhas").id, g("quem"), g("tempos").m, s.store.equipsFor("todo.casa", "Limpar o ar"), s.store.externalFor("todo.casa", "Limpar o ar")], ["limpar1", "Ana", 20, ["ar1"], "Técnico"]);
+    assert.deepEqual(g("nao_faz"), ["Beto"], "quem não faz também volta");
     assert.equal(s.listas[0].items.at(-1).status, "completed", "a que estava feita volta feita");
     assert.match(await s.run("trazer_de_volta", { id: "simples" }), /^De volta em Jardim: Regar/);
     await assert.rejects(s.run("trazer_de_volta", { id: "sumiu" }), /A lista Antiga não existe mais/);

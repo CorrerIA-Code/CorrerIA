@@ -3,6 +3,7 @@
 # 3 dias and Dia too.
 import os, re, sys, asyncio
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from day_lib import day_cell
 from stack_lib import Stack, URL, SP, check, summary
 from playwright.async_api import async_playwright
 
@@ -20,17 +21,17 @@ async def main():
             a = A.locator("cronologia-app")
             await a.locator(".tab", has_text="Calendário").click(); await A.wait_for_timeout(700)
             await a.locator(".seg.compact button", has_text="Mês").first.click(); await A.wait_for_timeout(1200)
-            cell = lambda label: a.locator(f".month .cell[aria-label^='{label}']").first
+            cell = lambda label: day_cell(a, label)
             cls = lambda c: c.get_attribute("class")
-            y = (await cls(cell("Ontem")) or "").split()
+            y = (await cls(await cell("Ontem")) or "").split()
             check("left" in y and "all-done" not in y, f"{scheme}: yesterday, the doses not taken: red ({y})")
-            check("algo ficou para trás" in (await cell("Ontem").get_attribute("aria-label") or ""), f"{scheme}: and it says so")
-            t = (await cls(cell("Amanhã")) or "").split()
+            check("algo ficou para trás" in (await (await cell("Ontem")).get_attribute("aria-label") or ""), f"{scheme}: and it says so")
+            t = (await cls(await cell("Amanhã")) or "").split()
             check("left" not in t and "all-done" not in t, f"{scheme}: tomorrow: as it is ({t})")
-            h = (await cls(cell("Hoje")) or "").split()
+            h = (await cls(await cell("Hoje")) or "").split()
             check("left" not in h, f"{scheme}: today never red ({h})")
             # yesterday not selected, so its colors show (the selected day keeps the accent)
-            color = await cell("Ontem").locator(".num").evaluate("(el) => getComputedStyle(el).color")
+            color = await (await cell("Ontem")).locator(".num").evaluate("(el) => getComputedStyle(el).color")
             red = await a.evaluate("(el) => { const i = document.createElement('i'); i.style.color = 'var(--rv-late-ink)'; el.renderRoot.append(i); const c = getComputedStyle(i).color; i.remove(); return c; }")
             check(color == red, f"{scheme}: the number in the red of the letters ({color}, {red})")
             await A.screenshot(path=f"{SP}/shots/crdm-{scheme}.png")

@@ -97,9 +97,9 @@ def make_backup():
         except OSError as e:  # A pasta share cheia ou fora
             settings.log("Backup: não gravou na pasta share", e)
             raise ValueError(settings.NO_SHARE) from e
-        for b in kept_copies.surplus(backups(), kept_copies.how_many(store._choices(), "backup_guardar", settings.BACKUPS)):
+        for stale in kept_copies.surplus([b["nome"] for b in backups()], kept_copies.how_many(store._choices(), "backup_guardar", settings.BACKUPS), made=name):
             with contextlib.suppress(OSError):
-                os.remove(os.path.join(settings.BACKUPS, b["nome"]))
+                os.remove(os.path.join(settings.BACKUPS, stale))
         return name
 
 
@@ -126,8 +126,9 @@ def missing_backup():
         os.makedirs(settings.BACKUPS, exist_ok=True)
     except OSError:
         return False
-    limit = datetime.now() - timedelta(days=kept_copies.days(store._choices()))
-    return os.access(settings.BACKUPS, os.W_OK) and not any(datetime.fromisoformat(b["em"]) > limit for b in backups())
+    now, lasts = datetime.now(), timedelta(days=kept_copies.days(store._choices()))
+    # Um com a data no futuro (o relógio estava errado) não conta
+    return os.access(settings.BACKUPS, os.W_OK) and not any(abs(now - datetime.fromisoformat(b["em"])) < lasts for b in backups())
 
 
 def auto_backup():

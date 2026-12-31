@@ -318,7 +318,7 @@ export class Store extends StoreBase {
     const newItem = normalize(raw, this.data.app);
     const next = uid === null ? newItem : withOthers(newItem, this.data, uid);
     if (this.timer) this.flush({ version: false });
-    this.version(reason, true);
+    this._versionBefore(reason);
     this.arquivo.swappedItems();
     this.data = next;
     this.flush({ version: false });

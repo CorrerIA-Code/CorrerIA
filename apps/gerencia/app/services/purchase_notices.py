@@ -40,7 +40,7 @@ def texto_inteiro(title, text):
 
 
 def read(title, text, rule_list=None):
-    """{loja, valor, cartao, parcelas_total} de um aviso de compra aprovada, ou None (outro assunto, ou uma compra que não valeu)."""
+    """{loja, valor, cartao, parcelas_total} de um aviso de compra aprovada, ou None (outro assunto, ou uma compra que não valeu). Com o whole_price."""
     rule_list = rule_list or _rules
     everything = texto_inteiro(title, text)
     c = fold_keep_spaces(everything)
@@ -50,7 +50,17 @@ def read(title, text, rule_list=None):
     if not read_data:
         return None  # em outra moeda, o valor em reais só vem na fatura
     debit = rule_list.says("debito", c) or (not rule_list.says("credito", c) and rule_list.says("da_conta", c))
-    return {"loja": read_data["loja"], "valor": read_data["valor"], "cartao": not debit, "parcelas_total": read_data["vezes"]}
+    return {"loja": read_data["loja"], "valor": read_data["valor"], "cartao": not debit, "parcelas_total": read_data["vezes"], **whole_price(read_data)}
+
+
+def whole_price(read_data):
+    """{valor_total} da compra em que as parcelas iguais não fecham o preço (R$ 100,00 em 3x): os centavos que sobram ficam na última."""
+    return {"valor_total": read_data["total"]} if read_data["vezes"] and abs(read_data["total"] - read_data["valor"] * read_data["vezes"]) > 0.005 else {}
+
+
+def last_installment(value, times, whole):
+    """O valor da última parcela: o preço da compra menos as outras. Sem o preço, ou com o valor mudado à mão, o mesmo das outras. O da tela: ai-review.js."""
+    return round(whole - value * (times - 1), 2) if whole and abs(whole - value * times) < 0.01 * times else value
 
 
 def values(everything, rule_list=None):
@@ -115,7 +125,7 @@ def of_sensor(state, banks=()):
     if not c or not q:
         return None
     return {"tipo": "despesa", "descricao": c["loja"] or "Compra no cartão", "valor": c["valor"], "data": q.date().isoformat(), "categoria": "",
-            "parcela_atual": 1 if c["parcelas_total"] else 0, "parcelas_total": c["parcelas_total"], "cartao": c["cartao"],
+            "parcela_atual": 1 if c["parcelas_total"] else 0, "parcelas_total": c["parcelas_total"], "cartao": c["cartao"], **{k: c[k] for k in ("valor_total",) if k in c},
             "banco": notice_bank(package, f"{title or ''} {text or ''}", banks), "situacao": "feito", "confianca": "alta"}
 
 

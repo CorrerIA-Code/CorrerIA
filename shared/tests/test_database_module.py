@@ -224,6 +224,15 @@ class Module(unittest.TestCase):
         self.assertEqual((b.read("dados"), self.has("casa.db")), ({"itens": [{"id": "a"}]}, True))
         self.assertIn("a cópia do dia entrou no lugar", self.logs[-1])
 
+    def test_a_copia_do_dia_com_a_data_no_futuro_nao_impede_a_de_hoje(self):
+        b = self.new_item()
+        b.write("dados", {"rev": 1})
+        self.assertEqual((b.daily_backup(), b.daily_backup()), (True, False), "a de hoje já está feita")
+        for days in (-2, 400):  # o relógio estava adiantado e foi acertado
+            at = time.time() + days * 86400
+            os.utime(b.backup, (at, at))
+            self.assertTrue(b.daily_backup(), days)
+
     def test_o_diario_do_que_saiu_nao_mexe_no_que_entra(self):
         b = self.new_item()
         b.write("dados", {"itens": [{"id": "a"}]})

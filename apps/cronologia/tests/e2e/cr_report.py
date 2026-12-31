@@ -149,7 +149,8 @@ async def main():
             else:
                 check(m["colunas"] <= 1, f"{w} px: uma coluna no celular ({m['colunas']})")
             # A conta é até agora; o que ainda não aconteceu no período diz só «por vir» (antes, contava como não realizado)
-            check(any(" de " in c and c.endswith("%)") for c in m["comp"]) and all((" de " in c and c.endswith("%)")) or c.endswith("por vir") for c in m["comp"]),
+            # (no dia 1º, o mês ainda pode não ter nenhum acontecido)
+            check((datetime.date.today().day == 1 or any(" de " in c and c.endswith("%)") for c in m["comp"])) and m["comp"] and all((" de " in c and c.endswith("%)")) or c.endswith("por vir") for c in m["comp"]),
                   f"{w} px: os compromissos com «N de M realizados (pct%)», e por vir o que não chegou ({m['comp']})")
             check(m["marca"], f"{w} px: a marca CorrerIA Code no fim")
             check(m["largura"] <= 0, f"{w} px: nada passa da largura ({m['largura']})")
@@ -174,7 +175,10 @@ async def main():
             await a.locator(".rep-tools .per-field button", has_text="Outro").click(); await pg.wait_for_timeout(500)
             check(await a.locator(".rep-tools .per-dates date-pick").count() == 2, f"{w} px › Relatório: o Outro abre o De e o Até")
             today = datetime.date.today(); d1, d2 = today - datetime.timedelta(days=20), today - datetime.timedelta(days=6)
-            await pick_date(a.locator(".rep-tools #per-from"), d1.isoformat()); await pick_date(a.locator(".rep-tools #per-until"), d2.isoformat()); await pg.wait_for_timeout(900)
+            await pick_date(a.locator(".rep-tools #per-from"), d1.isoformat()); await pick_date(a.locator(".rep-tools #per-until"), d2.isoformat())
+            # o Baixar PDF fica apagado enquanto o relatório das datas novas não chega
+            await pg.wait_for_function("(d) => { const p = document.querySelector('cronologia-app').shadowRoot.querySelector('a.rep-pdf'); return !!p && p.href.includes(d); }", arg=f"fim={d2}", timeout=8000)
+            await pg.wait_for_timeout(300)
             href = await a.evaluate("(el) => el.shadowRoot.querySelector('.rep-pdf').getAttribute('href')")
             hdr = " ".join((await a.locator(".rep-header").inner_text()).split())
             check(f"inicio={d1}" in href and f"fim={d2}" in href and d1.strftime("%d/%m/%Y") in hdr and d2.strftime("%d/%m/%Y") in hdr, f"{w} px › Relatório: o De e o Até escolhidos, na tela e no PDF ({hdr}, {href})")

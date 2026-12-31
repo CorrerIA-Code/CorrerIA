@@ -1,6 +1,5 @@
 """Pelo HTTP com o servidor de verdade: o Juntar do Selecionar (GET e POST /api/items/juntar e o desfazer), o que vai para os Apagados, o Trazer de
 volta, o reinício do app e o Comprei hoje do EconomIA pelo nome de antes. Dados inventados."""
-import json
 import unittest
 
 from _boot import AppServer, ServerCase
@@ -81,8 +80,7 @@ class Merge(ServerCase):
         app.ok("POST", "api/rooms", {"kind": "consumiveis"})
         a, b = (self.new_item(app, room="consumiveis", name=n, dur=30, durAt="2026-01-10", _restore=True)["id"] for n in ("Sabonete de lavanda", "Sabonete liq 250ml"))
         app.ok("POST", "api/items/juntar", {"fica": a, "ids": [a, b]})
-        with open(app.path("share", "integracao.json"), encoding="utf-8") as f:
-            key = {"Authorization": "Bearer " + json.load(f)["chave"]}
+        key = {"Authorization": "Bearer " + app.connection()["chave"]}
         st, _, r = app.post("api/integracao/consumiveis/comprado", {"nome": "sabonete LIQ 250ml"}, headers=key)
         self.assertEqual((st, r["id"], r["nome"]), (200, a, "Sabonete de lavanda"))
         self.assertNotEqual(self.item(app, a)["durAt"], "2026-01-10")

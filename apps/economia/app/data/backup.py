@@ -85,7 +85,7 @@ def _create_backup():
         with contextlib.suppress(OSError):
             os.remove(tmp)
         raise settings.SearchError(settings.with_reason("Não consegui criar o backup. Veja se há espaço livre no Home Assistant e tente de novo.", e)) from e
-    for stale in kept_copies.surplus([b["nome"] for b in list_backups()], kept_copies.how_many(_choices(), "backup_guardar", settings.SHARE)):
+    for stale in kept_copies.surplus([b["nome"] for b in list_backups()], kept_copies.how_many(_choices(), "backup_guardar", settings.SHARE), made=name):
         with contextlib.suppress(OSError):
             os.remove(os.path.join(settings.SHARE, stale))
     settings.log(f"backup criado: {name}")

@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.200.1
+
+- **Setor do item**: o que você escolheu continua quando o item sai da lista e volta. Antes, pela Conversa ou pela lista do Home Assistant, voltava no Automático.
+- **Backup sozinho e Versões anteriores**: voltam a funcionar depois que um relógio adiantado é acertado. Antes, paravam até a data errada chegar.
+
 ## 1.200.0
 
 - **País da casa**: a procura das lojas perto e do site delas, o endereço dos compromissos e a entrega do AliExpress valem para o **País** do Home Assistant ou do site. Sem ele, é o Brasil. Os preços continuam em reais.

@@ -3,6 +3,7 @@
 # else has a time today. Marked Feito, it leaves Agora.
 import os, sys, asyncio, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from day_lib import day_cell
 from stack_lib import Stack, URL, SP, check, summary
 from playwright.async_api import async_playwright
 
@@ -63,18 +64,19 @@ async def main():
                 await A.evaluate("() => document.querySelector('cronologia-app')._saveAppPrefs({ todo_off_calendar: true, gerencia_hidden: true })"); await A.wait_for_timeout(800)
                 await a.locator(".seg.compact button", has_text="Mês").first.click(); await A.wait_for_timeout(1000)
                 # today: green only when every row of the day is marked (the appointments too, 1.56.1); never red
-                await a.locator(".month .cell[aria-label^='Hoje']").first.click(); await A.wait_for_timeout(500)
+                await (await day_cell(a, "Hoje")).click(); await A.wait_for_timeout(500)
                 rows = a.locator(".day-panel .ev-row")
                 n = await rows.count()
                 done = sum([1 for i in range(n) if await rows.nth(i).locator(".ev-done").count() or "done" in ((await rows.nth(i).get_attribute("class")) or "").split()])
-                await a.locator(".month .cell[aria-label^='Amanhã']").first.click(); await A.wait_for_timeout(300)
-                hc = ((await a.locator(".month .cell[aria-label^='Hoje']").first.get_attribute("class")) or "").split()
+                await (await day_cell(a, "Amanhã")).click(); await A.wait_for_timeout(300)
+                hc = ((await (await day_cell(a, "Hoje")).get_attribute("class")) or "").split()
                 check(("all-done" in hc) == (n > 0 and done == n) and "left" not in hc and done >= 2, f"Mês: today green only with all {n} rows done ({done} done: {hc})")
                 # An appointment not marked Feito leaves a day behind too
-                yl = await a.locator(".month .cell[aria-label^='Ontem']").first.get_attribute("aria-label") or ""
-                yc = ((await a.locator(".month .cell[aria-label^='Ontem']").first.get_attribute("class")) or "").split()
+                yesterday = await day_cell(a, "Ontem")
+                yl = await yesterday.get_attribute("aria-label") or ""
+                yc = ((await yesterday.get_attribute("class")) or "").split()
                 check(("left" in yc) == (": 0 " not in yl and "compromisso" in yl), f"Mês: yesterday, appointments not marked: red ({yl}: {yc})")
-                ac = ((await a.locator(".month .cell[aria-label^='Amanhã']").first.get_attribute("class")) or "").split()
+                ac = ((await (await day_cell(a, "Amanhã")).get_attribute("class")) or "").split()
                 check("all-done" not in ac and "left" not in ac, f"Mês: tomorrow as it is ({ac})")
             if scheme == "light":
                 # Calendário › Lista: a stay of 3 days on each of its days (Dia 1/3, 2/3, 3/3)

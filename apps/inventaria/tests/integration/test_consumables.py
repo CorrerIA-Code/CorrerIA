@@ -12,8 +12,7 @@ class Consumables(ServerCase):
     server_kw = {"mock_ai": True}  # a IA simulada do app (a mesma da prévia)
 
     def key(self):
-        with open(self.app.path("share", "integracao.json"), encoding="utf-8") as f:
-            return {"Authorization": f"Bearer {json.load(f)['chave']}"}
+        return {"Authorization": f"Bearer {self.app.connection()['chave']}"}
 
     def tearDown(self):
         self.app.ok("PUT", "api/settings", {"itens": True, "bens": True})

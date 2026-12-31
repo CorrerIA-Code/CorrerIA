@@ -142,7 +142,7 @@ def stash(folder, data, maximum, now=None, reason=""):
     os.chmod(tmp, 0o600)
     os.replace(tmp, full_path)
     from_before = bool(reason)
-    for stale in kept_copies.surplus([x["nome"] for x in list_items(folder) if bool(NAME_RE.match(x["nome"]).group(3)) == from_before], maximum):
+    for stale in kept_copies.surplus([x["nome"] for x in list_items(folder) if bool(NAME_RE.match(x["nome"]).group(3)) == from_before], maximum, made=name):
         _remove(os.path.join(folder, stale))
     return name
 

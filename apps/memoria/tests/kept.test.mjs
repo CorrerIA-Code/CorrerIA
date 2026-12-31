@@ -86,6 +86,25 @@ describe("Apagados", () => {
     assert.equal(store.banco.ler(DELETED_ONES).itens.length, 0);
   });
 
+  it("o bloco apagado que volta por uma versão mais antiga deixa nos Apagados as folhas que ela não tinha, e cada uma volta para ele", () => {
+    const { store, lista: itemList } = opens();
+    const block = store.saveBlock({ name: "Receitas" });
+    const old = store.savePage({ block: block.id, text: "Pão" });
+    const version = structuredClone(store.data);
+    const later = store.savePage({ block: block.id, text: "Bolo", times: ["16:00"] });
+    store.savePage({ block: block.id, text: " " });
+    store.deleteBlock(block.id);
+    store.flush();
+    store.replaceAll(version, "antes-de-restaurar");
+    store.flush();
+    assert.ok(store.block(block.id) && store.page(old.id) && !store.page(later.id));
+    assert.deepEqual(itemList().map((x) => [x.tipo, x.nome, x.bloco]), [["folha", "Bolo", "Receitas"]]);
+    const back = store.restaurar(later.id);
+    assert.deepEqual([back.pages[0].text, back.pages[0].times, store.page(later.id).block], ["Bolo", ["16:00"], block.id]);
+    store.flush();
+    assert.deepEqual([itemList(), store.guardados.itens], [[], []]);
+  });
+
   it("uma casa cheia: a folha e o bloco apagados voltam", () => {
     const { store } = opens();
     const block = store.saveBlock({ name: "Festa" });

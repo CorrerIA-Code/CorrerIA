@@ -334,8 +334,7 @@ class Integration(HandlerCase):
     """A chave de share/inventario/integracao.json abre só /api/integracao, também no modo dev."""
 
     def key(self):
-        with open(self.app.path("share", "integracao.json"), encoding="utf-8") as f:
-            return json.load(f)["chave"]
+        return self.app.connection()["chave"]
 
     def read(self, path, key=None):
         return self.app.get(path, headers={"Authorization": f"Bearer {key or self.key()}"})

@@ -69,12 +69,13 @@ function mergeDatum(before, myOne, dele, redone, top) {
 }
 function mergeChange(before, myOne, dele, redone) {
   if (redone._zerar || redone._hist) return redone;
-  // o mesmo fixo do mesmo mês lançado nos dois aparelhos (os dois tocaram em Paguei): fica um só
+  // o mesmo fixo do mesmo mês lançado nos dois aparelhos (os dois tocaram em Paguei): fica um só. Se o outro tinha apagado só este mês (pulado), o
+  // Paguei daqui vale: o mês volta, pago
   const D = byId(dele.lancamentos), ofMonth = x => x.recorrencia && x.competencia ? x.recorrencia + '|' + x.competencia : '';
   const la = new Map(dele.lancamentos.filter(ofMonth).map(x => [ofMonth(x), x.id]));
   for (const x of redone.lancamentos.filter(x => !D.has(x.id) && la.has(ofMonth(x)))) {
     const id = la.get(ofMonth(x));
-    redone.lancamentos = redone.lancamentos.filter(y => y !== x).map(y => y.id === id ? Object.assign({}, y, x, { id }) : y);
+    redone.lancamentos = redone.lancamentos.filter(y => y !== x).map(y => y.id === id ? Object.assign({}, y, x, { id, pulado: x.pulado }) : y);
   }
   for (const k of DATA_FIELDS) redone[k] = mergeDatum(before[k], myOne[k], dele[k], redone[k], true);
   return redone;

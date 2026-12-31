@@ -37,6 +37,8 @@ test("numeroDe: o que a pessoa escreve no campo", () => {
   assert.equal(numberOf("30"), 30);
   assert.equal(numberOf(" 7,5 "), 7.5);
   assert.equal(numberOf("1.200"), 1200);
+  assert.equal(numberOf("1.250.000"), 1250000);
+  for (const [t, n] of [["0.125", 0.125], ["0.500", 0.5], ["0,250", 0.25], ["00.750", 0.75]]) assert.equal(numberOf(t), n, `${t}: depois do zero são as casas, e não milhares`);
   assert.equal(numberOf("0"), 0);
   assert.equal(numberOf(12.3456), 12.346);
   for (const v of ["", null, undefined, "abc", "-3", "1e3", "10000000", NaN]) assert.equal(numberOf(v), null, String(v));

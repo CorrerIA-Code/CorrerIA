@@ -17,6 +17,7 @@ const number = (n) => Number.isFinite(n) && n > 0;
 const sheetOk = (p) => !!p && typeof p.id === "string" && typeof p.text === "string";
 const itemOk = (x) =>
   !!x && number(x.em) && !!x.bloco && typeof x.bloco.id === "string" && Array.isArray(x.folhas) && x.folhas.every(sheetOk) && (x.tipo === "bloco" || (x.tipo === "folha" && x.folhas.length === 1));
+const blank = (p) => !p.text.trim() && !(p.times || []).length;
 const idOf = (x) => (x.tipo === "bloco" ? x.bloco.id : x.folhas[0].id);
 
 export class Stored {
@@ -60,7 +61,7 @@ export class Stored {
 
   /** Uma folha ou um bloco (com as folhas dele) que saiu da casa. Uma folha em branco e sem horário não entra. */
   didDelete(kind, block, sheets, brands = {}) {
-    if (!block || (kind === "folha" && !sheets[0].text.trim() && !(sheets[0].times || []).length)) return;
+    if (!block || (kind === "folha" && blank(sheets[0]))) return;
     const item = { tipo: kind, em: this.agora(), bloco: { ...block }, folhas: sheets, marcas: brands };
     this.itens = [item, ...this.itens.filter((x) => idOf(x) !== idOf(item))];
     this.sujos.add(DELETED_ONES);
@@ -71,12 +72,20 @@ export class Stored {
     return this.agora() - daysOf(this.options(), "apagados_dias") * DAY;
   }
 
-  /** Os que a casa (data) não tem e que ainda estão no prazo, do mais novo para o mais velho. */
+  /**
+   * Os que a casa (data) não tem e que ainda estão no prazo, do mais novo para o mais velho. O bloco que voltou sem todas as folhas (o Restaurar
+   * de uma versão mais antiga) deixa aqui as que faltam, uma a uma.
+   */
   fora(data) {
     const blocks = new Set(data.blocks.map((b) => b.id));
     const sheets = new Set(data.pages.map((p) => p.id));
     const limit = this._limit();
-    return this.itens.filter((x) => x.em > limit && !(x.tipo === "bloco" ? blocks : sheets).has(idOf(x)));
+    const alone = new Set(this.itens.filter((x) => x.tipo === "folha").map(idOf));
+    return this.itens.filter((x) => x.em > limit).flatMap((x) => {
+      if (!(x.tipo === "bloco" ? blocks : sheets).has(idOf(x))) return [x];
+      const missing = x.tipo === "bloco" ? x.folhas.filter((p) => !sheets.has(p.id) && !alone.has(p.id) && !blank(p)) : [];
+      return missing.map((p) => ({ tipo: "folha", em: x.em, bloco: x.bloco, folhas: [p], marcas: x.marcas && x.marcas[p.id] ? { [p.id]: x.marcas[p.id] } : {} }));
+    });
   }
 
   /** O apagado com esse id (o da folha ou o do bloco). */
@@ -116,7 +125,7 @@ export class Stored {
   /** Sai o que voltou para a casa, o que passou do prazo e as versões, também com esse prazo, das folhas que não existem mais. */
   limpa(data) {
     const theyStay = this.fora(data);
-    if (theyStay.length !== this.itens.length) {
+    if (theyStay.length !== this.itens.length || theyStay.some((x, i) => x !== this.itens[i])) {
       this.itens = theyStay;
       this.sujos.add(DELETED_ONES);
     }

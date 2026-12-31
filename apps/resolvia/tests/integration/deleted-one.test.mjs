@@ -143,6 +143,21 @@ describe("2.175.0: a tarefa apagada leva o que era dela", () => {
     c = await stack.client({ "x-remote-user-id": "user-ana", "x-remote-user-display-name": "Ana Souza" });
     assert.ok(fs.existsSync(full), "o arquivo continua lá depois de reiniciar");
   });
+
+  it("de volta depois de o app reiniciar, o anexo tem o nome e o dia que tinha", async () => {
+    const { file, uid } = await newOne("Trocar o botijão");
+    const was = (await c.call("resolvia/photos/get")).info[file];
+    assert.equal(was.nome, "recibo.jpg");
+    await c.call("call_service", svc("remove_item", { item: [uid] }));
+    await waitFor(async () => (await kept(c, HOME, "trocar o botijao")).fotos === undefined, { what: "a foto sai da tarefa" });
+    await stack.restartApp();
+    c = await stack.client({ "x-remote-user-id": "user-ana", "x-remote-user-display-name": "Ana Souza" });
+    const [x] = await c.call("resolvia/apagados/list");
+    await c.call("call_service", svc("add_item", { item: x.item.summary }));
+    await c.call("resolvia/photos/set", { entity_id: HOME, summary: x.item.summary, photos: x.tinha.photos });
+    const now = (await c.call("resolvia/photos/get")).info[file];
+    assert.deepEqual([now.nome, now.em], [was.nome, was.em]);
+  });
 });
 
 describe("2.175.0: a que volta sozinha numa lista que não edita continua com o que é dela", () => {

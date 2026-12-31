@@ -48,6 +48,23 @@ class TestAutoBackup(unittest.TestCase):
         self.assertTrue(S.auto_backup(), "há 7 dias: outro")
         self.assertEqual(len(self.names()), 2)
 
+    def test_o_relogio_que_estava_adiantado(self):
+        self.old("odisseia-2099-01-01-100000.zip", days=-400)
+        self.assertTrue(S.missing_backup(), "um com a data no futuro não conta")
+        with mock.patch.dict(S._choices(), backup_guardar=1), mock.patch.object(S.kept_copies, "how_many", return_value=1):
+            name = S.make_backup()
+        self.assertEqual(self.names(), [name], "o novo fica, e sai o do futuro")
+        os.makedirs(S.VERSIONS, exist_ok=True)
+        for day in range(1, 4):
+            with open(os.path.join(S.VERSIONS, f"odisseia-2099010{day}-120000-automatica.json"), "w", encoding="utf-8") as f:
+                f.write("{}")
+        S.store_version("automatica")
+        now = [v["nome"] for v in S.versions() if "-2099" not in v["nome"]]
+        self.assertEqual((len(now), len([v for v in S.versions() if v["motivo"] == "automática"])), (1, 3), "a versão de agora também fica")
+        with mock.patch.dict(S._auto_version, em=datetime.now().timestamp() + 400 * 86400), mock.patch.object(S.store if hasattr(S, "store") else S, "store_version") as made:
+            S.save_titles(S.read())
+        made.assert_called_once_with("automatica")
+
     def test_ficam_os_10_ultimos(self):
         for day in range(1, 11):
             self.old(f"odisseia-2026-09-{day:02d}-100000.zip", days=60 - day)

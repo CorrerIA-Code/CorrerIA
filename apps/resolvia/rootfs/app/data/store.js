@@ -369,7 +369,7 @@ export class Store extends StoreBase {
   replaceAll(raw, reason, extra = null) {
     const next = normalize(raw, true);
     if (this.timer) this.flush({ version: false });
-    this.version(reason, true, extra);
+    this._versionBefore(reason, extra);
     this.arquivo.swappedItems();
     // the ids of the registry are of this house: a file of Exportar has none; a version has the ones of its day
     if (!next.ids && this.data.ids) next.ids = this.data.ids;
@@ -654,9 +654,9 @@ export class Store extends StoreBase {
   }
 
   /** Moves the deadline of a task to its new name (a rename). */
-  renameDue(entityId, from, to) {
+  renameDue(entityId, from, to, stays = false) {
     const d = this.dueFor(entityId, from);
-    if (d && taskKey(from) !== taskKey(to)) this.setDue(entityId, to, d, from);
+    if (d && taskKey(from) !== taskKey(to)) this.setDue(entityId, to, d, stays ? null : from);
   }
 
   /**
@@ -716,9 +716,9 @@ export class Store extends StoreBase {
   }
 
   /** Moves the notes of a task to its new name (a rename). */
-  renameNote(entityId, from, to) {
+  renameNote(entityId, from, to, stays = false) {
     const t = this.noteFor(entityId, from);
-    if (t && taskKey(from) !== taskKey(to)) this.setNote(entityId, to, t, from);
+    if (t && taskKey(from) !== taskKey(to)) this.setNote(entityId, to, t, stays ? null : from);
   }
 
   /**
@@ -773,13 +773,13 @@ export class Store extends StoreBase {
    * A task with a new name or in another list takes along the rooms and the items kept for it, as they are (also one the InventarIA did not list
    * yet). False when there was nothing to take.
    */
-  movePlace(fromEntity, from, toEntity, to) {
+  movePlace(fromEntity, from, toEntity, to, stays = false) {
     if (fromEntity === toEntity && taskKey(from) === taskKey(to)) return false;
     let moved = false;
     for (const [field, ids] of [["rooms", this.roomsFor(fromEntity, from)], ["equips", this.equipsFor(fromEntity, from)]]) {
       if (!ids.length) continue;
       this._setLink(field, toEntity, to, ids);
-      this._setLink(field, fromEntity, from, null);
+      if (!stays) this._setLink(field, fromEntity, from, null);
       moved = true;
     }
     return moved;

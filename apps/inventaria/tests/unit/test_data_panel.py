@@ -103,6 +103,13 @@ class Export(UnitBase):
         names = set(z.namelist())
         self.assertLessEqual({"inventario.json", "inventario.csv", "README.txt", "photos/sala-1.jpg", "thumbs/sala-1.jpg"}, names)
         self.assertNotIn("photos/sobrando.jpg", names)
+        for folder in (S.PHOTOS_DIR, S.THUMBS_DIR):
+            helpers.write_file(os.path.join(folder, "so-do-vendido.jpg"), helpers.jpeg())
+        self.store.update_item("sal-001", {"photos": ["so-do-vendido.jpg"]}, "Ana")
+        self.store.sell_item("sal-001", 100, "2026-11-01", "Ana")
+        buf = io.BytesIO()
+        S.write_zip(buf)
+        self.assertLessEqual({"photos/so-do-vendido.jpg", "thumbs/so-do-vendido.jpg"}, set(zipfile.ZipFile(buf).namelist()), "a foto do vendido também vai: ele aparece em Vendidos")
         self.assertEqual(len(json.loads(z.read("inventario.json"))["items"]), 38)
         self.assertEqual(z.getinfo("photos/sala-1.jpg").compress_type, zipfile.ZIP_STORED, "JPG não é comprimido de novo")
 

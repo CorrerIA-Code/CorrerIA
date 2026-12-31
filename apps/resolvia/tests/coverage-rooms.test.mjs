@@ -69,7 +69,7 @@ describe("cômodos: o que o Salvar do item guarda", () => {
     await p._setTaskEquip("todo.casa", "Varrer", ["sofa"]);
     assert.deepEqual(p.toasts, ["Não consegui guardar o cômodo. Tente de novo.", "Não consegui guardar o equipamento. Tente de novo."]);
     const q = dashboard(BEDROOMS(), { "resolvia/place/move": new Error("") });
-    await q._moveTaskPlace("todo.casa", "Varrer", "todo.casa", "Varrer a sala");
+    await q._moveTaskPlace({ list: "todo.casa", summary: "Varrer" }, "todo.casa", "Varrer a sala");
     assert.deepEqual(q.toasts, ["Não consegui guardar o cômodo. Tente de novo."]);
   });
 });

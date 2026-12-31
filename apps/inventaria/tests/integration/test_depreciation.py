@@ -38,8 +38,7 @@ class TodayValue(unittest.TestCase):
     def test_os_outros_apps_recebem_o_valor_gravado(self):
         self.app.ok("PUT", "api/settings", {"deprec": True})
         self.addCleanup(self.app.ok, "PUT", "api/settings", {"deprec": False})
-        with open(self.app.path("share", "integracao.json"), encoding="utf-8") as f:
-            info = json.load(f)
+        info = self.app.connection()
         items = self.app.ok("GET", "api/integracao/itens", headers={"Authorization": f"Bearer {info['chave']}"})["itens"]
         written = {i["id"]: float(i.get("value") or 0) for i in self.app.data()["items"]}
         self.assertTrue(items and all(abs(float(i["valor"] or 0) - written[i["id"]]) < 0.01 for i in items), "o GerencIA deprecia sozinho")

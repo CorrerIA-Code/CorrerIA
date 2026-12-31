@@ -43,12 +43,13 @@ export class Stored {
     this.gravar();
   }
 
-  /** Um item com esse nome entrou de novo na lista (Trazer de volta, Desfazer ou escrito outra vez): sai daqui. */
+  /** Um item com esse nome entrou de novo na lista (Trazer de volta, Desfazer ou escrito outra vez): sai daqui. Devolve os que saíram. */
   voltou(itemList, name) {
-    const theyStay = this.itens.filter((x) => x.lista !== itemList || taskKey(x.item.summary) !== taskKey(name));
-    if (theyStay.length === this.itens.length) return;
+    const { voltaram: cameBack = [], ficam: theyStay = [] } = Object.groupBy(this.itens, (x) => (x.lista === itemList && taskKey(x.item.summary) === taskKey(name) ? "voltaram" : "ficam"));
+    if (!cameBack.length) return [];
     this.itens = theyStay;
     this.gravar();
+    return cameBack;
   }
 
   /** Os que estão no prazo e não voltaram: o de um nome que está de novo na lista sai. nomes(lista): as chaves de lá. */

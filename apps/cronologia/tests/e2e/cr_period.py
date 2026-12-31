@@ -10,6 +10,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, json, os, subprocess, time, shutil, urllib.request, datetime
 from playwright.async_api import async_playwright
+from day_lib import day_cell
 from more_lib import open_more
 SP = _os.environ["E2E_TMP"]
 REPO = CRONOLOGIA
@@ -112,12 +113,12 @@ async def main():
         check(tq == "Qualquer hora", f"no part of the day: Qualquer hora ({tq!r})")
         await a.locator(".day-panel .ev-row", has_text="Zelar manhã").scroll_into_view_if_needed(); await A.screenshot(path=f"{SP}/shots/crq-cal.png")
         # tomorrow: from its morning (manhã, any time, tarde, noite)
-        await a.locator(".cell[aria-label^='Amanhã']").first.click(); await A.wait_for_timeout(1000)
+        await (await day_cell(a, "Amanhã")).click(); await A.wait_for_timeout(1000)
         names = [t.strip() for t in await a.locator(".day-panel .ev-row .ev-title").all_inner_texts()]
         tm_exp = [n for n in ["Zelar manhã", "Waffle qualquer", "Yoga tarde"]]
         check(mine(names) == tm_exp, f"tomorrow: manhã, any time, tarde ({mine(names)})")
         # 4) the sheet: the part of the day as a fact
-        await a.locator(".cell.today").first.click(); await A.wait_for_timeout(800)
+        await (await day_cell(a, "Hoje")).click(); await A.wait_for_timeout(800)
         await a.locator(".day-panel .ev-row", has_text="Yoga tarde").click(); await A.wait_for_timeout(500)
         check(await sheet.locator(".fact", has_text="À tarde").count() == 1, "the sheet: À tarde")
         # 5) Editar: the form has it selected; change it to Noite

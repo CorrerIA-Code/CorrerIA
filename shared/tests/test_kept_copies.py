@@ -50,6 +50,8 @@ class TestHowMany(unittest.TestCase):
     def test_o_numero_da_casa(self):
         self.assertEqual([K.how_many(aj, "backup_guardar", ".") for aj in (None, {}, {"backup_guardar": 30}, {"backup_guardar": -1}, {"backup_guardar": "x"})], [10, 10, 30, 10, 10])
         self.assertEqual((K.surplus([5, 4, 3], 2), K.surplus([5, 4, 3], 0)), ([3], []), "com o Todas, nenhuma sai")
+        self.assertEqual((K.surplus([9, 8, 3, 2, 1], 3, made=3), K.surplus([3, 2, 1], 2, made=3), K.surplus([3, 2], 1, made=7)), ([9, 8], [1], [2]),
+                         "a feita agora nunca sai; as de data no futuro (o relógio estava adiantado) são as primeiras")
         self.assertEqual((K.days({}), K.days({"backup_dias": 1}), K.spare({}), K.spare({"backup_livre": 500})), (7, 1, 2_000_000_000, 500_000_000))
 
     def test_o_todas_nao_enche_o_disco(self):

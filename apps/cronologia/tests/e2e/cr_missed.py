@@ -7,6 +7,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
+from day_lib import day_cell
 SP = _os.environ["E2E_TMP"]
 REPO = CRONOLOGIA
 n_ok, failed = 0, []
@@ -37,7 +38,7 @@ async def main():
         a = pg.locator("cronologia-app")
         await a.locator(".tab", has_text="Calendário").click(); await pg.wait_for_timeout(400)
         await a.locator(".seg button", has_text="Mês").click(); await pg.wait_for_timeout(1000)
-        await a.locator(".cell[aria-label^='Ontem']").first.click(); await pg.wait_for_timeout(1200)
+        await (await day_cell(a, "Ontem")).click(); await pg.wait_for_timeout(1200)
         a.locator(".day-panel .ev-row:has(.ev-title .kind-ic)")
         info = await pg.evaluate("""() => [...document.querySelector('cronologia-app').shadowRoot.querySelectorAll('.day-panel .ev-row')].map((r) => [r.querySelector('.ev-title').textContent.trim(), !!r.querySelector('.ev-done.missed'), !!r.querySelector('.ev-done:not(.missed)')])""")
         print("ontem:", info)
@@ -60,7 +61,7 @@ async def main():
         row = a.locator(".day-panel .ev-row", has_text=name).first
         check(await row.locator(".ev-done:not(.missed)").count() == 1 and await row.locator(".ev-done.missed").count() == 0, f"{name}: taken, the check")
         # today: the doses not taken yet have no X
-        await a.locator(".cell.today").first.click(); await pg.wait_for_timeout(1000)
+        await (await day_cell(a, "Hoje")).click(); await pg.wait_for_timeout(1000)
         check(await a.locator(".day-panel .ev-done.missed").count() == 0, "today: no X")
         check(not errs, f"no page errors {errs}")
         await b.close()

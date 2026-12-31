@@ -25,7 +25,7 @@ OUT_AT_ZERO = ("reclame_aqui.json", "sites_desde.json", "mudas.json", "vezes.jso
 
 
 def store_version(reason="auto", force=False):
-    if not documents.DATABASE.exists("config") or (not force and time.time() - _version["ultima"] < settings.VERSION_INTERVAL):
+    if not documents.DATABASE.exists("config") or (not force and kept_copies.is_recent(_version["ultima"], time.time(), settings.VERSION_INTERVAL)):
         return None
     if config.data_did_not_open():  # a cópia do que não abre já está ao lado dele; aqui, ela seria uma versão que também não abre
         for file in (["economia.db"] if os.path.exists(documents.DATABASE.file) else BACKUP_DATA) if reason in ("zerar", "restaurar") else ():
@@ -46,7 +46,7 @@ def store_version(reason="auto", force=False):
     group = next((g for g in ("-auto.json", "-limpar.json") if name.endswith(g)), "")
     keep = kept_copies.how_many(cfg.get("opcoes"), "versoes_guardar", settings.VERSIONS)
     for stale in kept_copies.surplus(sorted((f for f in os.listdir(settings.VERSIONS) if f.endswith(".json")
-                                             and (f.endswith(group) if group else not f.endswith(("-auto.json", "-limpar.json")))), reverse=True), keep):
+                                             and (f.endswith(group) if group else not f.endswith(("-auto.json", "-limpar.json")))), reverse=True), keep, made=name):
         with contextlib.suppress(OSError):
             os.remove(os.path.join(settings.VERSIONS, stale))
     return name

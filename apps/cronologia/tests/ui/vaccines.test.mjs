@@ -138,9 +138,10 @@ describe("a janela", () => {
   });
   it("Pôr na agenda: o Novo compromisso já com o nome, o dia e as doses", async () => {
     const app = await newApp({ Davi: {} });
-    await app._vacWrite("Davi", { nasc: sumMonths(app.hoje, -1) });
+    const birth = sumMonths(app.hoje, -1);
+    await app._vacWrite("Davi", { nasc: birth });
     await opens(app, "Davi");
-    click(screen(app), `Pôr na agenda: ${br(sumMonths(app.hoje, 1))}`);
+    click(screen(app), `Pôr na agenda: ${br(sumMonths(birth, 2))}`); // do nascimento: no dia 31, um mês depois de hoje é outro dia
     assert.equal(app._sheet, "form");
     assert.equal(app._form.title, "Vacina: Davi");
     assert.match(app._form.notes, /Penta, 1ª dose\n/);

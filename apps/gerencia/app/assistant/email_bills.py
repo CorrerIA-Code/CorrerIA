@@ -5,6 +5,7 @@ from datetime import date
 from datetime import timedelta
 from services import calc
 from services import notice_sensors
+from services import purchase_notices
 from services import yearly_bills
 from integrations import card_purchases
 from integrations import emails
@@ -13,6 +14,7 @@ from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import entries
 from assistant import fixed
+from assistant import statement_rows
 from shared.text_sizes import NAME, TEXT
 
 
@@ -163,8 +165,8 @@ def to_download(d, it, today):
     return min(near, key=lambda l: abs(((calc.parse_data(l.get("data")) or today) - di).days), default=None)
 
 
-def email_rows(d, result, recurring="", today=None):
-    """As linhas lidas de uma fatura, prontas para lançar como na tela (cada uma com o número na leitura, _k)."""
+def email_rows(d, result, recurring="", today=None, statement=False):
+    """As linhas lidas de uma fatura, prontas para lançar como na tela (cada uma com o número na leitura, _k). statement: é o extrato de um banco."""
     today = today or date.today()
     accounts, its, from_here = calc.accounts_map(d), [], calc.merge_purchase(d.get("lancamentos", []))
     for k, x in enumerate((result or {}).get("lancamentos") or []):
@@ -175,27 +177,28 @@ def email_rows(d, result, recurring="", today=None):
                     "valor": round(calc.num(x.get("valor"), 0), 2), "data": (calc.parse_data(x.get("data")) or today).isoformat(),
                     "categoria": str(x.get("categoria") or ""), "cartao": x.get("cartao"), "banco": str(x.get("banco") or ""),
                     "situacao": x.get("situacao") or "", "pessoa": str(x.get("pessoa") or ""), "parcela_atual": int(calc.num(x.get("parcela_atual"), 0) or 0),
-                    "parcelas_total": int(calc.num(x.get("parcelas_total"), 0) or 0), "pagamento_fatura": x.get("pagamento_fatura") is True,
+                    "parcelas_total": int(calc.num(x.get("parcelas_total"), 0) or 0), "pagamento_fatura": x.get("pagamento_fatura") is True, "valor_total": calc.num(x.get("valor_total")),
                     "id_banco": str(x.get("id_banco") or "")})
     installment_dates(its)
     majority = sum(1 for i in its if i["cartao"]) > len(its) / 2
     bank_name = next((i["banco"] for i in its if i["banco"]), "")
     b, item_list = _bank_by_name(d, bank_name), list(accounts)
     if b:
-        account = _bank_account(accounts, b, majority)
+        account = _bank_account(accounts, b, majority, its[0]["pessoa"] if statement else "")  # o extrato é de uma pessoa só
     elif bank_name:  # um banco que não está cadastrado: sem conta, em vez de cair noutro banco
         account = ""
     else:
         account = (next((k for k in item_list if accounts[k].get("cartao")), "") if majority else "") or (item_list[0] if item_list else "")
     on_card_all = majority and bool((accounts.get(account) or {}).get("cartao"))
     cats = {c.get("id"): c for c in d.get("categorias", [])}
+    paid_here = statement_rows.paid_statements(d, its, accounts) if statement and not majority else set()
     for it in its:
         bi = _bank_by_name(d, it["banco"])
         ci = _bank_account(accounts, bi, it["cartao"], it["pessoa"]) if bi else ""
         it["conta"] = ci or ("" if it["banco"] and not bi else account) or ""
         has = bool((accounts.get(it["conta"]) or {}).get("cartao"))
         it["desconsiderado"] = it["pagamento_fatura"] or (it["tipo"] == "receita" and (bool(it["cartao"]) or majority)
-                                                          and bool(RE_STATEMENT_PAY.search(values._norm(it["descricao"]))))
+                                                          and bool(RE_STATEMENT_PAY.search(values._norm(it["descricao"])))) or it["_k"] in paid_here
         # A receita no cartão é o estorno (desconta da fatura); o pagamento da própria fatura, não
         it["no_cartao"] = not it["desconsiderado"] and has and (it["cartao"] is True if ci else on_card_all and it["cartao"] is not False)
         if not it["categoria"] or it["categoria"] in ("c-outros-receb", "c-outros-gastos"):  # A IA não soube: o costume da casa
@@ -204,10 +207,15 @@ def email_rows(d, result, recurring="", today=None):
             it["categoria"] = "c-outros-receb" if it["tipo"] == "receita" else "c-outros-gastos"
         if it["categoria"] not in cats:
             it["categoria"] = next((c.get("id") for c in d.get("categorias", []) if c.get("tipo", "despesa") == it["tipo"]), "")
-        it["dup"] = looks_entered(from_here, it, today)
-        lowers = to_download(d, it, today) if it["id_banco"] and not it["dup"] and not it["no_cartao"] else None
+        it["dup"] = not statement and looks_entered(from_here, it, today)
+        lowers = to_download(d, it, today) if it["id_banco"] and not statement and not it["dup"] and not it["no_cartao"] else None
         it["baixa"] = str(lowers.get("descricao") or "") if lowers else ""
         it["fixo"] = ""
+    if statement:
+        found = statement_rows.find_here(d, [i for i in its if not i["desconsiderado"]], majority, account if b else "")
+        for it in its:
+            l, waits = found.get(it["_k"]) or ({}, False)
+            it["dup"], it["baixa"] = bool(l) and not waits, str(l.get("descricao") or "") if waits else ""
     r = next((x for x in d.get("recorrencias", []) if recurring and x.get("id") == recurring), None)
     target = r and next((i for i in its if i["tipo"] == "despesa"), None)
     if target:  # o remetente é um fixo (Sempre é um fixo): a primeira despesa vai para o fixo do mês, na conta e na categoria dele
@@ -256,7 +264,7 @@ def email_statements_text(d, items, recurring_rules, today=None, unread=0):
         if it.get("estado") != "conferir":
             continue
         res = it.get("resultado") or {}
-        rows = email_rows(d, res, "" if res.get("sem_fixo") else recurring_rules.get(it["id"], ""), today)
+        rows = email_rows(d, res, "" if res.get("sem_fixo") else recurring_rules.get(it["id"], ""), today, it.get("origem") == "banco")
         for i in rows:
             c = accounts.get(i["conta"])
             extra = [values._cat_name(d, i["categoria"]), (calc.account_name(c) + (" (cartão de crédito)" if i["no_cartao"] else "")) if c else "sem conta"]
@@ -269,7 +277,8 @@ def email_statements_text(d, items, recurring_rules, today=None, unread=0):
             if i["baixa"]:
                 extra.append(f"parece a conta «{i['baixa']}», que está em aberto: em vez de lançar, marque como paga com gerencia_marcar_pago")
             if i["desconsiderado"]:
-                extra.append("é o pagamento da própria fatura (não se lança)")
+                extra.append("é o pagamento da fatura do cartão, e as compras já contam (não se lança)" if it.get("origem") == "banco" and i["tipo"] == "despesa"
+                             else "é o pagamento da própria fatura (não se lança)")
             L.append(f"  {i['_k'] + 1}. {'+' if i['tipo'] == 'receita' else '−'} {i['descricao']} · {values._brl(i['valor'])} · {values._dm(i['data'])} · "
                      + " · ".join(x for x in extra if x))
         invs = [x for x in res.get("investimentos") or [] if isinstance(x, dict)]
@@ -285,7 +294,7 @@ def post_email(d, it, a, recurring="", today=None):
     para conferir, sem_fixo)."""
     today = today or date.today()
     res = it.get("resultado") or {}
-    rows = email_rows(d, res, "" if res.get("sem_fixo") else recurring, today)
+    rows = email_rows(d, res, "" if res.get("sem_fixo") else recurring, today, it.get("origem") == "banco")
     requested = a.get("linhas")
     if requested is not None:
         if not isinstance(requested, list) or not all(isinstance(n, int) and not isinstance(n, bool) for n in requested):
@@ -339,6 +348,8 @@ def post_email(d, it, a, recurring="", today=None):
                 dt = calc._month_date(d0.year, d0.month + (p - i["parcela_atual"]), d0.day).isoformat()
                 if p > i["parcela_atual"]:
                     base.pop("id_banco", None)  # o número do banco é só o desta parcela
+                if p == i["parcelas_total"]:
+                    base["valor"] = purchase_notices.last_installment(i["valor"], p, i["valor_total"])
                 l = dict(base, id=shared_data.uid(), data=dt, parcela=f"{p}/{i['parcelas_total']}", grupo=g,
                          pago=_paid_email(d, i, dt, today, accounts, paid) if p == i["parcela_atual"] else False)
                 d["lancamentos"].append(l)

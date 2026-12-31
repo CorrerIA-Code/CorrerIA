@@ -581,6 +581,21 @@ class TestImagesBackupsVersions(unittest.TestCase):
         self.assertTrue({names["usada"], names["nova"], names["outra"]} <= stayed, "usada, recente e o que não é imagem ficam")
         self.assertNotIn(names["velha"], stayed, "sem uso há mais de 7 dias: sai")
 
+    def test_a_imagem_de_um_investimento_apagado_hoje_espera_a_semana(self):
+        os.makedirs(S.PHOTOS, exist_ok=True)
+        name = "20260101-000000-dddddd.jpg"
+        full_path, months_ago = os.path.join(S.PHOTOS, name), time.time() - 60 * 86400
+        open(full_path, "wb").close()
+        os.utime(full_path, (months_ago, months_ago))
+        with_it, without_it = data(investimentos=[{"id": "i", "fotos": [name]}]), data(investimentos=[])
+        S.clear_photos(with_it)
+        S.clear_photos(without_it)
+        self.assertTrue(os.path.exists(full_path), "a foto é velha, mas o investimento saiu agora: restaurar a versão de antes ainda a acha")
+        left = time.time() - 8 * 86400
+        os.utime(full_path, (left, left))
+        S.clear_photos(without_it)
+        self.assertFalse(os.path.exists(full_path), "uma semana depois, sai")
+
     def test_backups(self):
         os.makedirs(S.SHARE_DIR, exist_ok=True)
         for f in os.listdir(S.SHARE_DIR):
@@ -675,6 +690,14 @@ class TestImagesBackupsVersions(unittest.TestCase):
         self.assertEqual(len(self.zips()), 2, "e o de antes fica")
         self.assertIsNone(S.auto_backup(S.datetime.now() + timedelta(days=6)))
         self.assertTrue(S.missing_backup(S.datetime.now() + timedelta(days=8)))
+
+    def test_o_backup_com_a_data_no_futuro(self):
+        """O relógio estava adiantado quando ele foi feito: não segura o da semana, e quem sai é ele."""
+        self.with_home(backup_guardar=1)
+        self.share(gerencia_2099_01_01_1000=-400 * 24)
+        self.assertTrue(S.missing_backup())
+        name = S.auto_backup()
+        self.assertEqual(self.zips(), [name])
 
     def test_backup_sozinho_quando_nao_faz(self):
         self.with_home(backup_auto=False)

@@ -643,7 +643,7 @@ class Database:
             if not self._is_valid() or not os.path.exists(self.file):
                 return False
             with contextlib.suppress(OSError):
-                if time.time() - os.path.getmtime(self.backup) < hour_list * 3600:
+                if abs(time.time() - os.path.getmtime(self.backup)) < hour_list * 3600:  # a de data no futuro (o relógio que voltou) não segura a de hoje
                     return False
             bad = self.check()
             if bad:

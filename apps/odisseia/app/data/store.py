@@ -213,7 +213,7 @@ def save_titles(d, advanced=True, on_top=False):
     if isinstance(d, _DidNotOpen) and ha:
         raise DataError(DID_NOT_OPEN)
     d["rev"] = d.get("rev", 0) + 1
-    if ha and time.time() - _auto_version["em"] >= VERSION_INTERVAL:
+    if ha and not kept_copies.is_recent(_auto_version["em"], time.time(), VERSION_INTERVAL):
         _auto_version["em"] = time.time()
         store_version("automatica")
     if advanced:
@@ -257,6 +257,7 @@ def store_version(reason):
     name = f"odisseia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{re.sub(r'[^a-z]+', '-', reason)}.json"
     safe_files.write(os.path.join(settings.VERSIONS, name), datum, 0o600)
     automatic = REASONS.get(reason) == "automática"
-    for v in kept_copies.surplus([v for v in versions() if (v["motivo"] == "automática") == automatic], kept_copies.how_many(_choices(), "versoes_guardar", settings.VERSIONS)):
+    group = [v["nome"] for v in versions() if (v["motivo"] == "automática") == automatic]
+    for stale in kept_copies.surplus(group, kept_copies.how_many(_choices(), "versoes_guardar", settings.VERSIONS), made=name):
         with contextlib.suppress(OSError):
-            os.remove(os.path.join(settings.VERSIONS, v["nome"]))
+            os.remove(os.path.join(settings.VERSIONS, stale))

@@ -468,16 +468,6 @@ export class Store extends StoreBase {
     if (!this.data.uma_vez) this.data.uma_vez = ymdOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (Object.keys(this.data.checks).length ? 7 : 0)));
   }
 
-  /** Já há dados gravados? O que não se conseguiu ler é sim: a cópia de antes é do que está na memória. */
-  _hasData() {
-    try {
-      this.banco.ler("dados");
-      return true;
-    } catch (err) {
-      return err.code !== "ENOENT";
-    }
-  }
-
   /** Os dados que perderam para outros mais novos (uma versão antiga do app no meio): mais uma em Versões anteriores. */
   _leftOut(text) {
     fs.mkdirSync(this.versionsDir, { recursive: true });
@@ -525,6 +515,9 @@ export class Store extends StoreBase {
     }
     // (as trocas de um arquivo são de outro dia: refazê-las mudaria o calendário de agora; as listas são deste Home Assistant)
     [next.trocas, next.caminho, next.ids] = [this.data.trocas, this.data.caminho, this.data.ids];
+    // os dias que as férias tiraram dos calendários de agora: só com a anotação deles as rotinas voltam
+    const { splits, moved } = this.data.away_cal;
+    if (splits.length || moved.length) next.away_cal = this.data.away_cal;
     this.previousBackup(reason, extra, backup);
     this.arquivo.swappedItems();
     this.data = dataFollows(next, swaps);
@@ -560,13 +553,13 @@ export class Store extends StoreBase {
    * Keeps in /data/versoes the newest automatic copies and, apart, the newest of before, as many of each as the house chose (the revisão completa de 9/12: the
    * copies made every 10 minutes never push out the one of before Começar do zero). The attachments of a copy go with it.
    */
-  trimVersions() {
+  trimVersions(made = "") {
     try {
       const allItems = fs.readdirSync(this.versionsDir);
       const all = allItems.filter((f) => /^cronologia-.*\.json$/.test(f)).sort();
       const auto = all.filter((f) => ((VERSION_RE.exec(f) || [])[4] || "auto") === "auto");
       const before = all.filter((f) => !auto.includes(f));
-      const stays = new Set([auto, before].flatMap((group) => group.slice(-this._keptVersions())));
+      const stays = new Set([auto, before].flatMap((group) => this._lastIs(group, made).slice(-this._keptVersions())));
       const leaves = [...all, ...allItems.filter((f) => /^cronologia-.*\.anexos$/.test(f))].filter((f) => !stays.has(f.replace(/anexos$/, "json")));
       for (const old of leaves) fs.rmSync(path.join(this.versionsDir, old), { recursive: true, force: true });
     } catch {
@@ -595,7 +588,7 @@ export class Store extends StoreBase {
       fs.writeFileSync(tmp, text, { mode: 0o600 });
       fs.renameSync(tmp, full);
       this.lastVersion = Date.now();
-      this.trimVersions();
+      this.trimVersions(name);
       return name;
     } catch (err) {
       this.log.warn(`Não consegui guardar uma versão: ${err.message}`);

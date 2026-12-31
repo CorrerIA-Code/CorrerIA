@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.157.1
+
+- **Apagados**: quando um bloco volta de uma versão mais antiga, as folhas que ela não tinha continuam nos Apagados, com o **Trazer de volta**.
+- **Restaurar e Importar**: sem espaço para guardar a cópia de antes, nada é trocado, e a tela diz o motivo. Antes, os dados eram trocados sem ter como voltar.
+- **Backup sozinho e Versões anteriores**: voltam a funcionar depois que um relógio adiantado é acertado. Antes, paravam até a data errada chegar.
+
 ## 1.157.0
 
 - **Backup na pasta share**: em **Mais opções**, escolha de quantos em quantos dias o backup sozinho é criado, quantos ficam e quanto espaço deixar livre. As **Versões anteriores** também têm o quantas guardar.

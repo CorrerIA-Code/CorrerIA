@@ -1,5 +1,16 @@
 # Mudanças
 
+## 1.254.2
+
+- **Extrato do banco pela Conversa e pelo WhatsApp**: não lança mais em dobro o pagamento da fatura do cartão nem a conta já paga com outro nome.
+- **Taxas de investimento**: uma taxa com três casas, como 0,109%, é lida certa. Antes, podia virar 109% e aparecer como oportunidade.
+- **Paguei**: vale também quando outro aparelho tinha apagado só aquele mês. Antes, a conta sumia do caixa.
+- **Salvar todos os meses**: mudar só o nome ou o valor de um fixo não muda mais o dia dele.
+- **Compra parcelada do aviso do banco**: os centavos que sobram ficam na última parcela, e a soma fecha com o preço.
+- **Fixo que muda de conta pela Conversa**: numa conta sem cartão, deixa de contar como compra no crédito.
+- **Foto de investimento**: fica guardada por sete dias depois de apagado, para poder voltar.
+- **Backup sozinho e Versões anteriores**: voltam a funcionar depois que um relógio adiantado é acertado. Antes, paravam até a data errada chegar.
+
 ## 1.254.1
 
 - **Segurança das chaves**: a chave da Pluggy e a da brapi só saem para o endereço de cada uma. Se alguém tentar mandar o pedido para outro lugar, nada vai junto.

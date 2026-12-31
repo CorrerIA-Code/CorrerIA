@@ -118,6 +118,17 @@ class TestTwoDevices(Screen):
         ls = self.data()["lancamentos"]
         self.assertEqual([(x["id"], x["valor"], x["pago"]) for x in ls], [("x-beto", 180, True)], "a conta entra uma vez só no caixa")
 
+    def test_um_apaga_so_este_mes_e_o_outro_toca_em_paguei(self):
+        """A tela dizia «Pagamento confirmado», e a conta não entrava no caixa: ficava paga e apagada ao mesmo tempo."""
+        self.open_(recorrencias=[LIGHT])
+        self.other("d.lancamentos.push({ id: 'x-pulado', tipo: 'despesa', descricao: 'Luz', valor: 150, categoria: '', conta: 'k-ana', cartao: false, data: '2026-11-10',"
+                   " pago: false, obs: '', recorrencia: 'r-luz', competencia: '2026-11', pulado: true });")
+        self.save("d.lancamentos.push({ id: 'x-pago', tipo: 'despesa', descricao: 'Luz', valor: 150, categoria: '', conta: 'k-ana', cartao: false, data: '2026-11-10',"
+                  " pago: true, obs: '', recorrencia: 'r-luz', competencia: '2026-11' });", "Pagamento confirmado")
+        (l,) = self.data()["lancamentos"]
+        self.assertEqual((l["pago"], l.get("pulado")), (True, None))
+        self.assertEqual(self.js("T.S.d.lancamentos.filter(l => !l.pulado && l.pago).length"), 1, "e entra no caixa")
+
     def test_os_dois_aplicam_no_mesmo_investimento(self):
         self.open_(investimentos=[CDB, TES])
         self._raw("(T.openInvest('i-cdb'), true)")

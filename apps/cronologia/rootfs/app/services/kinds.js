@@ -357,8 +357,12 @@ export function buildDescription(k) {
       if (k.kmFeita != null) add(L.kmFeita, `${thousands(k.kmFeita)} km`);
     }
   }
+  const fields = lines.join("\n");
   const notes = String(k.notes || "").trim();
-  return notes ? `${lines.join("\n")}\n${notes}` : lines.join("\n");
+  if (!notes) return fields;
+  // a observação que começa como um campo («Aviso: não dobrar a dose») seria lida como ele: a linha em branco separa os dois
+  const asWritten = `${fields}\n${notes}`;
+  return parseKind(asWritten).notes === notes.replace(/\r/g, "") ? asWritten : `${fields}\n\n${notes}`;
 }
 
 // ------------------------------------------------------------------ maintenance

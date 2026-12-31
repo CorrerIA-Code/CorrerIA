@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.287.2
+
+- **Quanto resta do remédio**: uma dose escrita com ponto, como 0.125, não vira mais 125. Antes, cada **Tomei** tirava 125 da caixa.
+- **Observações**: um texto que começa com «Aviso:» ou «Dose:» fica só na observação. Antes, desligava o aviso ou trocava a dose.
+- **Trazer de volta**: um dia apagado do remédio de uma pessoa volta para ela, mesmo quando outra toma o mesmo remédio na mesma hora.
+- **Modo férias**: restaurar um backup com ele ligado não perde os dias das rotinas nos calendários de fora.
+- **Backup sozinho e Versões anteriores**: voltam a funcionar depois que um relógio adiantado é acertado. Antes, paravam até a data errada chegar.
+
 ## 1.287.1
 
 - **Segurança das chaves**: a chave dos voos e a do futebol só saem para o endereço de cada serviço. Se alguém tentar mandar o pedido para outro lugar, nada vai junto.

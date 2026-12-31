@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { foldText, parseKind } from "../services/kinds.js";
-import { seriesOf, timesOf, ownerOf, compare, onDay, msFrom, dayOf, turnDay } from "./series.js";
+import { seriesOf, timesOf, ownerOf, compare, sameThing, onDay, msFrom, dayOf, turnDay } from "./series.js";
 import { createSeries } from "./bring-back.js";
 import { HA_DOWN } from "../shared/ha.js";
 import { daysOf } from "../shared/kept-copies.js";
@@ -209,7 +209,7 @@ export class Deleted {
   /** O mesmo, já no calendário: um backup o trouxe, ou alguém o criou de novo. */
   alreadyThere(x, readSet, current) {
     const [s] = x.series;
-    if (x.escopo === "vez") return readSet.find((e) => msFrom(e.start) === msFrom(s.start) && sameName(e, s)) || null;
+    if (x.escopo === "vez") return readSet.find((e) => msFrom(e.start) === msFrom(s.start) && sameThing(e, s)) || null;
     return compare([{ ...s, uid: x.rid ? "" : x.uid }], current)[0].la;
   }
 

@@ -106,6 +106,12 @@ function brand(s) {
   return JSON.stringify([k ? k.kind : "", foldText(s.summary), foldText((k && k.who) || ""), timeOf(s.start)]);
 }
 
+/** Dois eventos com o mesmo nome, tipo, pessoa e lugar (o remédio da Ana não é o do Beto, com o mesmo nome e a mesma hora). */
+export function sameThing(a, b) {
+  const [x, y] = [a, b].map((s) => [s.summary, parseKind(s.description)]).map(([name, k]) => JSON.stringify([foldText(name), k ? k.kind : "", foldText((k && k.who) || ""), k ? places(k) : ""]));
+  return x === y;
+}
+
 /** Duas séries que caem nos mesmos dias, a partir da que começa depois (a regra pode vir escrita de outro jeito, ou com outro fim). */
 function sameDays(a, b) {
   const src = dayOf(a.start) > dayOf(b.start) ? dayOf(a.start) : dayOf(b.start);

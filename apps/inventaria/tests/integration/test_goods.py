@@ -1,6 +1,5 @@
 """Bens pelo HTTP: criar a área (uma vez), um bem nela, e o que os outros apps leem (o ResolvIA e a CronologIA veem Bens
 ao lado dos cômodos, com "tipo": "bens"; o GerencIA soma os bens no patrimônio pela categoria)."""
-import json
 import unittest
 
 from _boot import ServerCase
@@ -8,8 +7,7 @@ from _boot import ServerCase
 
 class Assets(ServerCase):
     def key(self):
-        with open(self.app.path("share", "integracao.json"), encoding="utf-8") as f:
-            return {"Authorization": f"Bearer {json.load(f)['chave']}"}
+        return {"Authorization": f"Bearer {self.app.connection()['chave']}"}
 
     def test_area_itens_e_integracao(self):
         st, _, out = self.app.post("api/rooms", {"kind": "bens"})

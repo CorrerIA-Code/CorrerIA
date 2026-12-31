@@ -2313,6 +2313,7 @@ class Keyboard(Base):
         self.pg.focus("#tema .rot")
         self.pg.keyboard.press("Enter")
         self.pg.wait_for_selector("#tema.folded")
+        self.pg.wait_for_function("document.activeElement && document.activeElement.matches('#tema .rot')")  # o foco volta ao título depois de redesenhar
         self.pg.keyboard.press(" ")
         self.pg.wait_for_selector("#tema:not(.folded)")
 

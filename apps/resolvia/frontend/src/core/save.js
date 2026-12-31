@@ -26,7 +26,7 @@ const day = (date, time) => (date ? `${date}${time ? ` ${time}` : ""}` : "");
 /** Um item que acabou de entrar não tem nada guardado: tudo o que o formulário diz é novo. */
 /** O prazo como o Home Assistant o guarda: o dia, ou o dia e a hora. */
 export const dueOf = ({ date, time }) => (time ? `${date}T${time}:00` : date);
-const NEW = { pointsOrig: 0, roomsOrig: [], equipsOrig: [], extOrig: null, photosOrig: [], passosOrig: [], tempoOrig: null, donoOrig: null, chegarOrig: [], folhaOrig: null };
+const NEW = { pointsOrig: 0, roomsOrig: [], equipsOrig: [], extOrig: null, photosOrig: [], passosOrig: [], tempoOrig: null, donoOrig: null, chegarOrig: [], folhaOrig: null, naoOrig: [] };
 const OTHER_LIST = "Escolha uma lista que deixe adicionar.";
 const GONE_LIST = "Essa lista não existe mais.";
 const goneFrom = (list) => taskOrItem(list, "Essa tarefa foi apagada em outro aparelho.", "Esse item foi apagado em outro aparelho.");
@@ -218,7 +218,8 @@ export const SaveMixin = (Base) =>
       const owner = this._taskOwner(listId, summary) || null;
       const arrive = this._arriveOf(listId, summary);
       const sheet = this._stored("folhas", listId, summary);
-      return { folha: sheet, folhaOrig: sheet, points, pointsOrig: points, room: rooms[0] || null, rooms, roomsOrig: rooms, equips, equipsOrig: equips, ext, extOrig: ext, photos, photosOrig: photos, passos: steps, passosOrig: steps, tempo: duration, tempoOrig: duration, dono: owner, donoOrig: owner, chegar: arrive, chegarOrig: arrive };
+      const not = this._stored("nao_faz", listId, summary) || [];
+      return { nao: not, naoOrig: not, folha: sheet, folhaOrig: sheet, points, pointsOrig: points, room: rooms[0] || null, rooms, roomsOrig: rooms, equips, equipsOrig: equips, ext, extOrig: ext, photos, photosOrig: photos, passos: steps, passosOrig: steps, tempo: duration, tempoOrig: duration, dono: owner, donoOrig: owner, chegar: arrive, chegarOrig: arrive };
     }
 
     /** Tudo o que se perde com o item apagado: a repetição e o que o app guarda dele. */
@@ -227,17 +228,23 @@ export const SaveMixin = (Base) =>
       return { ...this._dataFor(listId, item.summary), regra: rule ? this._ruleSpec(rule) : null };
     }
 
-    /** Grava o que mudou (g: o que é e o que era); de: {list, summary}, onde estava: com outro nome ou em outra lista, tudo vai junto. */
+    /** De onde sai o que o app guarda do item pelo nome; stays: outro na lista tem o mesmo nome, e o que é dele fica lá. */
+    _leavesFrom(list, item, summary) {
+      return { list: list.id, summary, stays: (list.items || []).some((i) => keyOf(i) !== keyOf(item) && taskKey(i.summary) === taskKey(summary)) };
+    }
+
+    /** Grava o que mudou (g: o que é e o que era); de: o _leavesFrom, onde estava: com outro nome ou em outra lista, tudo vai junto. */
     async _writesData(listId, summary, g, src = null) {
-      const before = src && src.list === listId ? src.summary : null; // só o nome mudou: o servidor leva
+      const before = src && src.list === listId && !src.stays ? src.summary : null; // só o nome mudou: o servidor leva
       const another = !!src && before == null;
-      const was = another ? { ...g, extOrig: null, photosOrig: [], passosOrig: [], tempoOrig: null, donoOrig: null, folhaOrig: null, chegarOrig: [], pointsOrig: 0 } : g;
+      const was = another ? { ...g, extOrig: null, photosOrig: [], passosOrig: [], tempoOrig: null, donoOrig: null, folhaOrig: null, chegarOrig: [], naoOrig: [], pointsOrig: 0 } : g;
       if ((was.points || 0) !== (was.pointsOrig || 0) || (before != null && was.points)) await this._setTaskPoints(listId, summary, was.points || 0, before);
       await this._saveTaskPlace(listId, summary, g, src);
       await this._saveTaskExternal(listId, summary, was, before);
       await this._saveTaskSteps(listId, summary, was, before);
       await this._saveTaskTime(listId, summary, was, before);
       await this._saveTaskOwner(listId, summary, was, before);
+      await this._saveTaskNot(listId, summary, was, before);
       await this._saveTaskSheet(listId, summary, was, before);
       await this._saveTaskArrive(listId, summary, was, before);
       await this._saveTaskPhotos(listId, summary, was, before);
@@ -405,7 +412,9 @@ export const SaveMixin = (Base) =>
       }
       const name = m.nome.fica;
       const where = f.dadosEm || item.summary;
+      const not = this._dataFor(list.id, where).nao; // muda só no Dividir: aqui, vai junto
       const g = {
+        nao: not, naoOrig: not,
         points: m.pontos.fica, pointsOrig: m.pontos.agora,
         room: m.lugar.fica.rooms[0] || null, rooms: m.lugar.fica.rooms, roomsOrig: m.lugar.agora.rooms,
         equips: m.lugar.fica.equips, equipsOrig: m.lugar.agora.equips,
@@ -441,7 +450,7 @@ export const SaveMixin = (Base) =>
           }
           if (data.rename) this._patchItem(list.id, keyOf(item), { summary: name });
         }
-        await this._writesData(list.id, name, g, where !== name ? { list: list.id, summary: where } : null);
+        await this._writesData(list.id, name, g, where !== name ? this._leavesFrom(list, item, where) : null);
         if (m.repetir.mudei) await this._setRule(list.id, { uid: item.uid, summary: name, ...(ruleDef || { days: null }) });
         // o nome, as notas e o prazo já foram: outro Salvar manda só o resto
         if (s.faltou.length) return this._saveStopped(s, "", { key: item.uid || name, dadosEm: where, passou: "*", de: { ...f.de, summary, description: (f.description || "").trim(), date: f.date, time: f.time } });
@@ -485,7 +494,7 @@ export const SaveMixin = (Base) =>
         t.movidos = [...(t.movidos || []), me];
       }
       if (n.regra) await this._setRule(target.id, { summary: n.summary, ...n.regra });
-      await this._writesData(target.id, n.summary, n.dados, { list: list.id, summary: n.onde || item.summary });
+      await this._writesData(target.id, n.summary, n.dados, this._leavesFrom(list, item, n.onde || item.summary));
       return true;
     }
 

@@ -247,8 +247,7 @@ class Security(unittest.TestCase):
             app.stop()
 
     def test_outros_apps_com_a_chave(self):
-        with open(self.app.path("share", "integracao.json"), encoding="utf-8") as f:
-            info = json.load(f)
+        info = self.app.connection()
         key = {"Authorization": f"Bearer {info['chave']}", "X-App": "ResolvIA"}
         st, _, out = self.app.get("api/integracao/comodos", headers=key)
         self.assertEqual(st, 200)

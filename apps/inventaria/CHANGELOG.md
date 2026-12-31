@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.267.1
+
+- **Backup e Exportar**: levam também as fotos dos itens vendidos.
+- **Duplicar pela Conversa**: a cópia do item vai com a marca e o modelo.
+- **Backup sozinho e Versões anteriores**: voltam a funcionar depois que um relógio adiantado é acertado. Antes, paravam até a data errada chegar.
+
 ## 1.267.0
 
 - **Fotos da internet**, com o **SerpApi**: vêm do Google do país da casa, o **País** do Home Assistant ou do site. Sem ele, é o Brasil. O **Preço de mercado** continua do Brasil, em reais.

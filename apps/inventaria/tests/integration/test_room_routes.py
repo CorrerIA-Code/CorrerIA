@@ -2,7 +2,6 @@
 (Organizar), /api/rooms/<id> (editar e excluir), /api/rooms/<id>/photos, /api/cats e /api/cats/<id>."""
 import csv
 import io
-import json
 import unittest
 
 from _boot import ServerCase
@@ -123,8 +122,7 @@ class RoomColor(RoomsCase):
         self.error("PUT", "api/rooms/sala", {"cor": "#fff"}, 400, "Escolha uma cor da paleta.")
 
     def test_os_outros_apps_recebem_a_cor(self):
-        with open(self.app.path("share", "integracao.json"), encoding="utf-8") as f:
-            key = {"Authorization": f"Bearer {json.load(f)['chave']}"}
+        key = {"Authorization": f"Bearer {self.app.connection()['chave']}"}
         r = self.new_item("Garagem", cor="lilas")
         with_ = {c["id"]: c for c in self.app.get("api/integracao/comodos", headers=key)[2]["comodos"]}
         self.assertEqual(with_[r["id"]]["cor"], "lilas")
@@ -469,8 +467,7 @@ class Categories(RoomsCase):
             self.assertEqual(cats[f"{tag[i['room']]}-{i['seq']:03d}"], "Plantas e vasos")
 
     def test_outros_apps_recebem_os_nomes_editados(self):
-        with open(self.app.path("share", "integracao.json"), encoding="utf-8") as f:
-            key = json.load(f)["chave"]
+        key = self.app.connection()["chave"]
         self.app.ok("PUT", "api/cats/livros", {"name": "Livros, jogos e discos"})
         self.addCleanup(self.app.put, "api/cats/livros", {"name": "Livros e jogos"})
         out = self.app.ok("GET", "api/integracao/itens", headers={"Authorization": f"Bearer {key}"})

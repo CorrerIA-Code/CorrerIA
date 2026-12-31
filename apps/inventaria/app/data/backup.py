@@ -110,7 +110,7 @@ As chaves das Integrações não vão junto: em outro Home Assistant, cole cada 
 def write_zip(fileobj) -> None:
     with store.STORE.lock:
         data = json.dumps(store.STORE.data, ensure_ascii=False, indent=1).encode("utf-8")
-        used = sorted(p for p in {p for i in store.STORE.data["items"] for p in i.get("photos") or []} |
+        used = sorted(p for p in {p for i in store.STORE.data["items"] + store.STORE.sold() for p in i.get("photos") or []} |
                       {p.get("file") for r in store.STORE.data["rooms"] for p in r.get("photos") or [] if isinstance(p, dict)}
                       if isinstance(p, str) and settings.SAFE_FILE.fullmatch(p))  # nada de fora de photos/ (nome vindo de um .json importado)
         attachments = sorted(store.STORE.attachments_in_use())
@@ -238,11 +238,11 @@ def without_space() -> bool:
 
 
 def backup_missing(now: float | None = None) -> bool:
-    """A pasta share deixa gravar e não há nenhum backup dos últimos 7 dias."""
+    """A pasta share deixa gravar e não há nenhum backup dos últimos dias que a casa escolheu. Um com a data no futuro (o relógio estava errado) não conta."""
     if not share_available() or not os.access(share_folder(), os.W_OK):
         return False
     now = time.time() if now is None else now
-    return not any(now - datetime.fromisoformat(b["date"]).timestamp() < kept_copies.days(store.STORE.settings) * 86400 for b in app_backups())
+    return not any(kept_copies.is_recent(datetime.fromisoformat(b["date"]).timestamp(), now, kept_copies.days(store.STORE.settings) * 86400) for b in app_backups())
 
 
 def auto_backup(now: float | None = None):

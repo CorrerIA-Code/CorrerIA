@@ -41,11 +41,11 @@ def num_br(v, default_value=0.0):
         t = t.replace("." if dec == "," else ",", "").replace(dec, ".")
     elif "," in t:
         parts = t.split(",")
-        t = t.replace(",", ".") if len(parts) == 2 and len(parts[1]) != 3 else t.replace(",", "") if len(parts) > 2 or len(parts[1]) == 3 else t
+        t = t.replace(",", "") if len(parts) > 2 or len(parts[1]) == 3 and parts[0].strip("0") else t.replace(",", ".")
     elif "." in t:
         parts = t.split(".")
-        # "15.000" e "1.234.567": separador de milhar (três dígitos depois de cada ponto)
-        if len(parts) > 2 or (len(parts[1]) == 3 and len(parts[0]) <= 3):
+        # "15.000" e "1.234.567": separador de milhar (três dígitos depois de cada ponto); depois de um zero, "0.985", são as casas
+        if len(parts) > 2 or (len(parts[1]) == 3 and len(parts[0]) <= 3 and parts[0].strip("0")):
             t = t.replace(".", "")
     try:
         x = float(t)
@@ -54,6 +54,12 @@ def num_br(v, default_value=0.0):
     if not math.isfinite(x):  # 400 dígitos viram infinito
         return default_value
     return -x if neg else x
+
+
+def rate_br(v, default_value=0.0):
+    """Uma taxa em %, como a pessoa ou o site escreve: «7,125%» são sete e pouco, porque ninguém escreve milhar numa taxa. O resto, como o num_br."""
+    m = re.fullmatch(r"\s*([+-]?\d+)[.,](\d+)\s*%?\s*", str(v)) if isinstance(v, str) else None
+    return num(f"{m[1]}.{m[2]}", default_value) if m else num_br(v, default_value)
 
 
 def fmt_num(x, homes=2):

@@ -1,5 +1,13 @@
 # Mudanças
 
+## 2.213.2
+
+- **Tarefas com o mesmo nome**: mudar o nome de uma, ou levá-la para outra lista, não tira mais os pontos, o cômodo, os passos e os anexos da outra.
+- **Dividir as tarefas**: quem não faz uma tarefa continua marcado quando ela muda de nome ou de lista, ou volta dos Apagados.
+- **Apagados**: o anexo da tarefa que volta continua com o nome e o dia dele.
+- **Restaurar e Importar**: sem espaço para guardar a cópia de antes, nada é trocado, e a tela diz o motivo. Antes, os dados eram trocados sem ter como voltar.
+- **Backup sozinho e Versões anteriores**: voltam a funcionar depois que um relógio adiantado é acertado. Antes, paravam até a data errada chegar.
+
 ## 2.213.1
 
 - Nada muda na tela: por dentro, o endereço dos feriados passa por uma lista só, a mesma dos outros módulos.

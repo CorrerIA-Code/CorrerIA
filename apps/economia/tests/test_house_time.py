@@ -31,7 +31,8 @@ def ask(S, instant):
         S.write_config({"cep": "01001000", "raio_km": 2, "categorias": ["mercados"], "lista": [{"produto": "Arroz 5 kg", "qtd": 1}]})
         S.write_json(S.OFFERS, of)
         S.write_json(S.DAY_PRICES, {})
-        S.note_prices()
+        with mock.patch.object(S.dates, "now", lambda: iso):  # o dates.now() lê o relógio do sistema, que já pode estar noutro dia
+            S.note_prices()
         out["history"] = sorted(S.read_json(S.DAY_PRICES, {})["arroz 5 kg"]["dias"])
         out["list"] = S._tool_list({}, S.load_config(), of)
         out["seen"] = S.watched_before({"vistos": {"sol": {"em": S.datetime.fromtimestamp(instant - 86400, S.timezone.utc).isoformat()}}}, iso)

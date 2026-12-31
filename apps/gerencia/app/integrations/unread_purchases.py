@@ -29,7 +29,7 @@ def _line(notice, on_card):
     """O aviso como uma linha de Conferir lançamentos, igual à compra que a tabela entende."""
     return {"tipo": "despesa", "descricao": notice["loja"] or "Compra no cartão", "valor": notice["valor"], "data": notice["quando"][:10], "categoria": "",
             "parcela_atual": 1 if notice["vezes"] else 0, "parcelas_total": notice["vezes"], "cartao": on_card, "banco": notice["banco"], "situacao": "feito",
-            "confianca": "alta", **({"pessoa": notice["pessoa"]} if notice["pessoa"] else {})}
+            "confianca": "alta", **purchase_notices.whole_price(notice), **({"pessoa": notice["pessoa"]} if notice["pessoa"] else {})}
 
 
 def _taught(notice, d, learned=None):

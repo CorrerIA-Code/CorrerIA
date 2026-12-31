@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.124.1
+
+- **Páginas lidas**: o gráfico guarda todos os meses de cada livro. Antes, só os últimos 36.
+- **Backup sozinho e Versões anteriores**: voltam a funcionar depois que um relógio adiantado é acertado. Antes, paravam até a data errada chegar.
+
 ## 0.124.0
 
 - **Lista de desejos da Steam**: o preço é o do país da casa, na moeda de lá. O **País** é o do Home Assistant ou do site; sem ele, é o Brasil. O **Menor preço** continua como estava.

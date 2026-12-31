@@ -70,8 +70,7 @@ class Correria(ServerCase):
         self.assertEqual(st, 400)
 
     def test_chave_errada_ou_a_dos_outros_apps(self):
-        with open(self.app.path("share", "integracao.json"), encoding="utf-8") as f:
-            another = json.load(f)["chave"]
+        another = self.app.connection()["chave"]
         for value in (f"Bearer {another}", "Bearer errada", f"Basic {self.info()['chave']}", ""):
             with self.subTest(valor=value[:12]):
                 st, _, out = self.app.get("api/integracao/ferramentas", headers={"Authorization": value} if value else {})
