@@ -14,6 +14,7 @@ Todos os dados ficam na pasta `/data` do app. O `config`, o `ofertas`, o `compar
 | documento `precos_dia` | a busca de ofertas | o menor preço de cada item da lista em cada dia: `{produto: {nome, dias: {AAAA-MM-DD: [preço, loja]}}}`, até 400 dias por item, sem limite de itens (`note_prices`, chamado pelo `write_json` do documento `ofertas`); vai no backup; a ferramenta `historico_precos` do CorrerIA lê; 1.60.0: vai para a página no `precos_dia` do `api/estado` (`screen_prices`: só os itens da lista com dois dias ou mais, os últimos 120), que desenha o `historyBlock` no cartão do item |
 | `/data/mudas.json` | a busca de ofertas | as lojas que não responderam nas últimas buscas: `{nome: {desde, vezes, em}}` (`note_silent`); fora do backup, sai no Começar do zero |
 | `/data/vezes.json` | a busca de ofertas | a vez das lojas e dos itens (`stores/turns.py`): `{produtos, busca ou paginas: {endereço da loja: {item: quando foi procurado nela}}}`; fora do backup, sai no Começar do zero |
+| `/data/avisos_pendentes.json` | o aviso das lojas e dos benefícios novos | o que nenhum celular recebeu: `{lojas ou ben: {linha: o dia em que apareceu}}`, tentado de novo por 3 dias (`services/notices.py`); fora do backup, sai no Começar do zero |
 | `/data/reclame_aqui.json` | o Comparar preço | a nota de cada loja no Reclame Aqui por 30 dias: `{site ou nome: {hora, em, empresa}}`, até 200 (`reclame_aqui`); fora do backup, sai no Começar do zero |
 | `/data/sites_desde.json` | a busca, o Comparar preço e a janela da loja | desde quando existe o site de cada loja: `{domínio: {desde (ou null), em}}`, até 500 (`site_since`); fora do backup, sai no Começar do zero |
 | `acesso.json` | Quem abre este módulo | `{todos, quem, admins}`: a escolha e os últimos administradores vistos. Fora do backup e do Exportar |
@@ -945,7 +946,8 @@ Testes: `tests/test_fuel_radius.py` (`OnTheSpot`), `tests/test_named_discount.py
   do contêiner (`ECONOMIA_HOST` nos testes). No server.py, `AVISOS` com o `ha_api` e o `voz._ws_comando`.
 - **Config**: `lojas_cada` (`lojas_cada(cfg)`; os prontos são 7, 15 e 30) e `ben_cada` (`ben_cada(cfg)`; 30, 60 e 90), de 0 a
   365, `lojas_aviso`/`ben_aviso` e `lojas_para`/`ben_para` (os `person.*`). O `avisar(cfg, k, texto, grupo,
-  canal, caminho)` manda só com a chave ligada e alguém escolhido.
+  canal, caminho)` manda só com a chave ligada e alguém escolhido. As lojas e os benefícios vão pelo `notify_found`: o que nenhum celular
+  recebeu espera em `avisos_pendentes.json`, e o `notify_pending`, no `sync_loop`, tenta de novo de 10 em 10 minutos, por 3 dias.
 - **Encontrar lojas a cada**: o `stores_on_the_spot()` no `sync_loop`, fora de uma busca, do teste das lojas e de outra
   rodada (`ROTINA`), quando o `/data/lojas_mapa.json` passou do prazo; numa thread, o `run_stores_routine`: o `refresh_map_stores({})`
   e as lojas com endereço acompanhadas depois menos as de antes (`tracked_store_names`) vão para o aviso

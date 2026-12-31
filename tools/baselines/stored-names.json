@@ -137,6 +137,7 @@
   "-limpar.json",
   "alergenos.json",
   "avaliacoes.json",
+  "avisos_pendentes.json",
   "baixou.json",
   "casados.json",
   "catalogos_tamanho.json",

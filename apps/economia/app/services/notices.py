@@ -1,25 +1,68 @@
 """Os avisos no celular."""
+import os
+import time
+from datetime import datetime, timedelta
+
 from shared.late_call import after
 from shared import people_colors
 
 from services import phone_notices
 from data import config, files as data_files
-from helpers import text_economia as text
+from helpers import dates, text_economia as text
 from integrations import home_assistant
 from services import price_drop
 import settings
 from stores import benefits, routine
-from shared import ws_ha
+from shared import safe_files, ws_ha
 
 NOTICES = phone_notices.Notices(lambda method, full_path, body=None: home_assistant.ha_api(method, full_path, body, timeout=15),
                        lambda command: ws_ha.ask(settings.HA_WS, home_assistant.ha_token(), command), after(settings, "log"))
 
 
+# As lojas e os benefícios novos que nenhum celular recebeu ({lojas ou ben: {linha: o dia em que apareceu}}): o Home Assistant fora do ar na hora
+# do aviso. O sync_loop tenta de novo por PENDING_DAYS dias
+PENDING = os.path.join(settings.DATA, "avisos_pendentes.json")
+PENDING_DAYS, RETRY_SECONDS = 3, 600
+FOUND = {"lojas": (phone_notices.stores_text, "economia-lojas", "Lojas novas"), "ben": (phone_notices.benefits_text, "economia-beneficios", "Benefícios dos clubes")}
+_LAST_TRY = {"at": None}
+
+
+def _who_gets(cfg, k):
+    """Os person.* que recebem o aviso de `k`: ninguém com a chave dele desligada ou fora do Home Assistant."""
+    is_on = (cfg or {}).get(k + "_aviso") is True and home_assistant.ha_token()
+    return {x for x in cfg.get(k + "_para") or [] if isinstance(x, str)} if is_on else set()
+
+
+def notify_found(k, new_rows=()):
+    """O aviso de `k` (lojas ou ben) com as linhas novas e as que ficaram para trás. O que nenhum celular recebeu espera a próxima volta."""
+    cfg, today = config.load_config(), dates.today_br()
+    oldest = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=PENDING_DAYS)).date().isoformat()
+    write, group, channel = FOUND[k]
+    with safe_files.lock(PENDING):
+        pending = data_files.read_json(PENDING, {}) or {}
+        rows = {**{r: day for r, day in (pending.get(k) or {}).items() if day > oldest}, **dict.fromkeys(new_rows, today)} if _who_gets(cfg, k) else {}
+        if rows and notify(cfg, k, write(list(rows)), group, channel):
+            rows = {}
+        if rows != (pending.get(k) or {}):
+            data_files.write_json(PENDING, {**{x: v for x, v in pending.items() if x != k}, **({k: rows} if rows else {})})
+
+
+def notify_pending():
+    """No laço do servidor: tenta de novo, de RETRY_SECONDS em RETRY_SECONDS, o aviso que nenhum celular recebeu."""
+    pending = data_files.read_json(PENDING, {}) or {}
+    if not pending or _LAST_TRY["at"] is not None and time.monotonic() - _LAST_TRY["at"] < RETRY_SECONDS:
+        return
+    _LAST_TRY["at"] = time.monotonic()
+    for k in FOUND:
+        if pending.get(k):
+            notify_found(k)
+
+
 def notify(cfg, k, message, group, channel, full_path="/mais/lojas"):
     """O aviso de `k` (lojas, ben ou baixou) para os celulares de quem foi escolhido, com a chave dele ligada; devolve quantos
     o Home Assistant aceitou. O toque abre Mais › Lojas ou o `caminho`."""
-    to = {x for x in (cfg or {}).get(k + "_para") or [] if isinstance(x, str)}
-    if (cfg or {}).get(k + "_aviso") is not True or not to or not home_assistant.ha_token():
+    to = _who_gets(cfg, k)
+    if not to:
         return 0
     try:
         targets = [c for p in NOTICES.people_list() if p["id"] in to for c in p["celulares"]]

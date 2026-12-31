@@ -54,6 +54,26 @@ class Base(unittest.TestCase):
         self.A = phone_notices
         self.sent = []
         self.S.NOTICES = phone_notices.Notices(fake_ha(self.sent), fake_ws, self.log.append)
+        self.passed = 1000
+
+    def loop(self, seconds=600):
+        """Uma volta do laço do servidor, tantos segundos depois."""
+        S = self.S
+
+        class End(Exception):
+            pass
+
+        def to(_):
+            raise End
+        self.passed += seconds
+        for name in ("fuel_right_away", "publishes_list_sensors", "sync_list", "publishes_usage_sensor", "sites_on_the_spot", "cmed_right_away"):
+            setattr(S, name, lambda: None)
+        S.time = clock(S.time, sleep=to, monotonic=lambda: self.passed)
+        with self.assertRaises(End):
+            S.sync_loop()
+
+    def pending(self):
+        return self.S.read_json(os.path.join(self.S.DATA, "avisos_pendentes.json"))
 
     def cfg(self, **kw):
         c = {"cep": "00000-000", "raio_km": 2, "categorias": ["mercados", "farmacias", "online"], "online": {"marketplaces": ["mercadolivre"]}}
@@ -165,6 +185,34 @@ class StoresAlone(Base):
         self.assertFalse(S.ROUTINE["lojas_rodando"])
         self.assertIsNone(S.stores_on_the_spot(datetime.now(timezone.utc)), "o mapa acabou de ser lido")
 
+    def test_o_aviso_que_nenhum_celular_recebeu_sai_de_novo(self):
+        S = self.S
+        self.cfg(lojas_cada=7, lojas_aviso=True, lojas_para=["person.ana"])
+        S.NOTICES = self.A.Notices(fake_ha(self.sent, failure=("mobile_app_celular_da_ana",)), fake_ws, self.log.append)
+        self.assertIsNotNone(self.runs())
+        self.loop()
+        self.assertEqual(self.sent, [], "recusado")
+        S.NOTICES = self.A.Notices(fake_ha(self.sent), fake_ws, self.log.append)
+        self.loop(60)
+        self.assertEqual(self.sent, [], "de 10 em 10 minutos, e não a cada volta do laço")
+        self.loop(540)
+        self.assertEqual([(a, c["message"]) for a, c in self.sent], [("mobile_app_celular_da_ana", "• Mercado Exemplo Novo")])
+        self.loop()
+        self.assertEqual((len(self.sent), self.pending()), (1, {}), "uma vez só")
+
+    def test_o_que_ficou_para_tras_vai_com_o_novo_e_tem_prazo(self):
+        S = self.S
+        self.cfg(lojas_cada=7, lojas_aviso=True, lojas_para=["person.ana"])
+        day = lambda n: (datetime.strptime(S.today_br(), "%Y-%m-%d") - timedelta(days=n)).date().isoformat()  # noqa: E731
+        file = os.path.join(S.DATA, "avisos_pendentes.json")
+        S.write_json(file, {"lojas": {"Mercado Velho Exemplo": day(3), "Mercado Azul Exemplo": day(2)}})
+        self.assertIsNotNone(self.runs())
+        self.assertEqual([c["message"] for _, c in self.sent], ["• Mercado Azul Exemplo\n• Mercado Exemplo Novo"], "o de três dias atrás já não é novidade")
+        S.write_json(file, {"lojas": {"Mercado Azul Exemplo": day(0)}})
+        self.cfg(lojas_aviso=False, lojas_para=["person.ana"])
+        self.loop()
+        self.assertEqual((len(self.sent), self.pending()), (1, {}), "com o aviso desligado, nada fica esperando")
+
     def test_sem_aviso_e_o_prazo(self):
         S = self.S
         self.cfg(lojas_cada=15, lojas_aviso=False, lojas_para=["person.ana"])
@@ -250,6 +298,16 @@ class AutoBenefits(Base):
         self.assertIsNone(self.runs(), "uma vez por dia")
         S.ROUTINE["ben_dia"] = ""
         self.assertIsNone(self.runs(), "todas procuradas há pouco")
+
+    def test_o_beneficio_que_nenhum_celular_recebeu_sai_de_novo(self):
+        S = self.S
+        self.cfg(ben_cada=30, ben_aviso=True, ben_para=["person.ana"])
+        self.resp = {"Mercado Azul Exemplo": {"clube": "Clube Azul", "beneficios": []}}
+        S.NOTICES = self.A.Notices(fake_ha(self.sent, failure=("mobile_app_celular_da_ana",)), fake_ws, self.log.append)
+        self.assertIsNotNone(self.runs())
+        S.NOTICES = self.A.Notices(fake_ha(self.sent), fake_ws, self.log.append)
+        self.loop()
+        self.assertEqual([c["message"] for _, c in self.sent], ["• Mercado Azul Exemplo: Clube Azul"])
 
     def test_tres_erros_seguidos_param(self):
         S = self.S
@@ -470,19 +528,7 @@ class InLoop(Base):
         def line_break():
             raise RuntimeError("caiu")
         S.ben_right_away = line_break
-        S.fuel_right_away = lambda: None
-        S.publishes_list_sensors = lambda: None
-        S.sync_list = lambda: None
-        S.publishes_usage_sensor = lambda: None
-
-        class End(Exception):
-            pass
-
-        def to(_):
-            raise End
-        S.time = clock(S.time, sleep=to)
-        with self.assertRaises(End):
-            S.sync_loop()
+        self.loop()
         self.assertEqual(tickets_list, ["lojas"])
         self.assertIn("line_break: caiu", self.log)
 
