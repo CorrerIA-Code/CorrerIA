@@ -27,7 +27,7 @@ const AI_RE = /^(ai_task\.[a-z0-9_]+|correria\.(claude|gemini|chatgpt))$/;
 // deadlines of a list that does accept them.
 // owner: whose the list is (the name of a person of the house; none: everyone's). The alert of Prazos goes only
 // to that person's phone, and the CronologIA shows the list only to them.
-const LIST_FIELDS = { name: ["string", 80], color: ["string", 24], icon: ["string", 40], hidden: ["boolean"], dates_info: ["boolean"], owner: ["string", 80] };
+const LIST_FIELDS = { name: ["string", NAME], color: ["string", 24], icon: ["string", 40], hidden: ["boolean"], dates_info: ["boolean"], owner: ["string", NAME] };
 
 const F_DUE = 16 | 32; // TodoListEntityFeature.SET_DUE_DATE | SET_DUE_DATETIME
 

@@ -89,11 +89,11 @@ describe("normalize", () => {
   describe("strict (imports and restores)", () => {
     it("cleans list prefs to the known fields and limits", () => {
       const d = normalize(
-        { prefs: { lists: { "todo.a": { name: "  Mercado  ", color: "rosa", icon: "shopping-cart", hidden: 1, dates_info: 0, junk: "x" }, "todo.b": { name: "n".repeat(100) } } } },
+        { prefs: { lists: { "todo.a": { name: "  Mercado  ", color: "rosa", icon: "shopping-cart", hidden: 1, dates_info: 0, junk: "x" }, "todo.b": { name: "n".repeat(300) } } } },
         true,
       );
       assert.deepEqual(d.prefs.lists["todo.a"], { name: "Mercado", color: "rosa", icon: "shopping-cart", hidden: true, dates_info: false });
-      assert.equal(d.prefs.lists["todo.b"].name.length, 80);
+      assert.equal(d.prefs.lists["todo.b"].name.length, 200);
     });
 
     it("drops a list whose prefs end up empty, and a list with a broken field", () => {

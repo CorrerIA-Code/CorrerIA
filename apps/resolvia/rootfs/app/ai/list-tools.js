@@ -1,12 +1,13 @@
 // As ferramentas das listas: criar e mudar uma lista, achar uma pelo nome, ler as tarefas dela e as repetições.
 import { label } from "../services/repeat-types.js";
 import { toIsoDay } from "../shared/dates.js";
+import { NAME } from "../shared/text-sizes.js";
 import { fold, line, json, keyOf, err } from "./tool-values.js";
 import { COLORS } from "./definitions.js";
 
 export const ListTools = (Base) => class extends Base {
   async newList(a) {
-    const name = line(a.nome, 60);
+    const name = line(a.nome, NAME);
     if (!name) throw err("Falta o nome da lista.");
     if (a.cor !== undefined && !COLORS.includes(a.cor)) throw err(`cor: ${COLORS.join(", ")}.`);
     const lists = await this.lists();
@@ -30,7 +31,7 @@ export const ListTools = (Base) => class extends Base {
     const ch = {};
     const mud = [];
     if (a.nome !== undefined) {
-      const name = line(a.nome, 80);
+      const name = line(a.nome, NAME);
       if (!name) throw err("O nome ficou vazio.");
       if (lists.some((l) => l.id !== list.id && fold(l.name) === fold(name))) throw err(`Já existe a lista ${name}.`);
       ch.name = name;
@@ -43,7 +44,7 @@ export const ListTools = (Base) => class extends Base {
     }
     if (a.de_quem !== undefined) {
       if (!on.owners) throw err("O De quem é está desligado no ResolvIA (Mais › Configurações › Opções › Exibição).");
-      const q = line(a.de_quem, 80);
+      const q = line(a.de_quem, NAME);
       ch.owner = !q || fold(q) === "todos" ? "" : q;
       mud.push(ch.owner ? `de ${ch.owner}` : "de todos");
     }

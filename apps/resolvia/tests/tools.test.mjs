@@ -999,6 +999,14 @@ describe("ferramentas: 2.91.0, Comece por aqui and the lists", () => {
     await s.run("editar_tarefa", { id: "todo.casa:u5", equipamentos: items.map((i) => i.nome) });
     assert.deepEqual(s.store.equipsFor("todo.casa", "Passar pano"), items.map((i) => i.id));
   });
+  it("o nome comprido de uma lista fica inteiro: ao criar e ao mudar", async () => {
+    const s = setup();
+    const name = "Coisas para levar na viagem de férias da família inteira para a praia em janeiro, de carro";
+    await s.run("nova_lista", { nome: name });
+    assert.deepEqual(s.criadas, [name]);
+    await s.run("editar_lista", { lista: "todo.mercado", nome: `${name} e na volta` });
+    assert.equal(s.store.prefs.lists["todo.mercado"].name, `${name} e na volta`);
+  });
   it("editar_lista: the name in the app, the color, whose it is and active, as Personalizar", async () => {
     const s = setup({ on: { ...ON, owners: true } });
     assert.equal(await s.run("editar_lista", { lista: "compras", nome: "Mercado", cor: "verde", de_quem: "Ana", ativa: false }), "Lista Lista de compras: nome Mercado, cor verde, de Ana, desmarcada (no fim, recolhida).");
