@@ -112,8 +112,9 @@ export const SensoresMixin = (Base) =>
       const itemList = [...((readData.opcoes || {})[field] || [])].sort((a, b) => (b.id === sugestao) - (a.id === sugestao));
       const sights = itemList.filter((o) => this._matches("sensor", o.nome, o.onde, o.id));
       const chooses = async (id) => {
+        const here = this._ofThisWindow({});
         if ((await this._guardaSensores(group, who, { [field]: id })) === false) return;
-        if (this._sheet === "sensor") this._backToParent();
+        if (here()) this._backToParent();
       };
       const button = (id, name, sub) => html`<button type="button" class="pick ${now === id ? "on" : ""}" aria-pressed=${now === id ? "true" : "false"} @click=${() => chooses(id)}><span>${name}${sub ? html`<small class="pick-sub">${sub}</small>` : nothing}</span></button>`;
       return html`${this._sheetHead(`${GROUPS[group][field][0]} de ${who}`, () => this._backToParent(), GROUPS[group][field][1])}

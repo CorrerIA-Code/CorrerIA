@@ -56,14 +56,14 @@ export const RememberMixin = (Base) =>
       const f = this._form;
       if (f.indo) return;
       this._haptic("light");
-      this._setForm({ indo: p.id, falhou: "" });
+      const here = this._ofThisWindow({ indo: p.id, falhou: "" });
       try {
         await this.api.lembrar(f.key, p.id);
         this._showToast(p.me ? "O lembrete foi para o seu celular." : `O lembrete foi para o celular de ${p.name}.`);
-        if (this._sheet === "lembrar") this._requestClose();
+        if (here()) this._requestClose();
       } catch (err) {
         // o que o servidor diz já é a frase inteira («Beto recebeu este lembrete às 10:05…»)
-        if (this._sheet === "lembrar") this._setForm({ indo: "", falhou: noResponse(err) ? NO_CONNECTION : err.message });
+        if (here()) this._setForm({ indo: "", falhou: noResponse(err) ? NO_CONNECTION : err.message });
       }
     }
   };

@@ -247,7 +247,7 @@ export const PrepsMixin = (Base) =>
       const pie = f.tarefas.find((t) => !Number.isInteger(t.dias));
       if (pie) return this._setForm({ prepOpen: pie.id }), this._showToast(`Quando: ${band({ unit: "dias" }, { dias: DAYS_LIMIT }, 0).toLowerCase()}`);
       if (!f.tarefas.some((t) => !t.fora)) return this._showToast("Marque pelo menos uma tarefa");
-      this._setForm({ prepBusy: true });
+      const here = this._ofThisWindow({ prepBusy: true });
       const { ev } = f;
       const wants = f.tarefas.filter((t) => !t.fora).length;
       try {
@@ -264,10 +264,10 @@ export const PrepsMixin = (Base) =>
           }
         }
         this._showToast(r.faltam ? `${r.criadas} de ${wants} no ResolvIA. As outras entram sozinhas.` : `${plural(r.criadas, "tarefa", "tarefas")} no ResolvIA`);
-        if (this._sheet === "preparar") this._backToParent();
+        if (here()) this._backToParent();
       } catch (err) {
         this._showToast(failedMsg("Não consegui preparar", err));
-        if (this._sheet === "preparar") this._setForm({ prepBusy: false });
+        if (here()) this._setForm({ prepBusy: false });
       }
     }
 

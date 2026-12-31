@@ -262,6 +262,7 @@ export const VaccinesMixin = (Base) =>
 
     async _saveVaccine() {
       const f = this._form;
+      if (f.saving) return; // o segundo toque, antes de gravar
       const name = (f.nome || "").replace(/\s+/g, " ").trim();
       if (!name) {
         this._showToast("Escreva o nome da vacina");
@@ -270,7 +271,9 @@ export const VaccinesMixin = (Base) =>
       if (f.outro && !isValid(f.outro, EACH)) return this._showToast("Confira de quanto em quanto tempo ela repete");
       const each = f.outro ? { n: Number(f.outro.n), unit: f.outro.unit } : (READY_LIST.find(([id]) => id === f.rep) || [])[2];
       const ch = putMine(this._vacOf(f.quem), name, f.data, each, f.data ? "" : f.para || "");
-      if (await this._vacWrite(f.quem, { vacx: ch.vacx }, `${name}: na lista`)) this._backToParent();
+      const here = this._ofThisWindow({ saving: true });
+      const wasDone = await this._vacWrite(f.quem, { vacx: ch.vacx }, `${name}: na lista`);
+      if (here()) wasDone ? this._backToParent() : this._setForm({ saving: false });
     }
 
     // ---------------------------------------------------------------- o Agora e as opções

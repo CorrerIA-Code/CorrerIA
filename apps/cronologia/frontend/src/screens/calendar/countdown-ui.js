@@ -54,6 +54,7 @@ export const CountdownMixin = (Base) =>
     }
 
     async _putCount(ev, fig, back = true) {
+      const here = back ? this._ofThisWindow({}) : () => false;
       try {
         await this.api.putCountdown(ev.cal, ev.uid, ev.rid, fig, { summary: ev.summary, start: ev.allDay ? ymd(ev.start) : ev.start.toISOString(), description: ev.description || "" });
       } catch (err) {
@@ -61,12 +62,13 @@ export const CountdownMixin = (Base) =>
       }
       this._haptic("light");
       this._showToast(missingText(ymd(ev.start), this._countdownToday()));
-      if (back && this._sheet === "contar") this._backToParent();
+      if (here()) this._backToParent();
     }
 
     async _forCount() {
       const { ev, chave: key } = this._form;
       const was = this._countOf(ev);
+      const here = this._ofThisWindow({});
       try {
         await this.api.removeCountdown(key);
       } catch (err) {
@@ -74,7 +76,7 @@ export const CountdownMixin = (Base) =>
       }
       this._haptic("light");
       this._showToast("Parou de contar", { label: "Desfazer", run: () => this._putCount(ev, was ? was.figura : "", false) });
-      if (this._sheet === "contar") this._backToParent();
+      if (here()) this._backToParent();
     }
 
     // ---------------------------------------------------------------- no Agora e na Tela cheia

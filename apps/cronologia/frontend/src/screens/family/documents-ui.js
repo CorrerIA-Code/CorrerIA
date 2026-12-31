@@ -153,23 +153,26 @@ export const DocumentsMixin = (Base) =>
       if (!f.nunca && !f.vence) return missing("vence", "Escolha quando ele vence, ou marque Não vence");
       const d = { id: f.id || newIdFor(), t: f.t, ...(name ? { nome: name } : {}), vence: f.nunca ? "" : f.vence };
       const docs = this._docsOf(f.quem);
-      this._setForm({ saving: true });
+      const here = this._ofThisWindow({ saving: true });
       if (!(await this._vacWrite(f.quem, { docs: f.id ? docs.map((x) => (x.id === f.id ? d : x)) : [...docs, d] }, `${docName(d)} de ${f.quem}: salvo`))) {
-        if (this._sheet === "documento") this._setForm({ saving: false });
+        if (here()) this._setForm({ saving: false });
         return;
       }
       this._haptic("success");
       for (const n of f.anexosNovos) {
         await this.api.anexar({ chave: `documento|${d.id}`, tipo: "documento" }, n.file).catch((err) => this._showToast(failedMsg("O documento está salvo, mas a foto não foi", err)));
       }
-      if (this._sheet === "documento") this._backToParent();
+      if (here()) this._backToParent();
     }
 
     async _deletesDocument() {
-      const { quem: who, id } = this._form;
+      const { quem: who, id, saving } = this._form;
       const docs = this._docsOf(who);
       const d = docs.find((x) => x.id === id);
-      if (await this._vacWrite(who, { docs: docs.filter((x) => x.id !== id) }, `${docName(d)} de ${who}: apagado`)) this._backToParent();
+      if (saving || !d) return;
+      const here = this._ofThisWindow({ saving: true });
+      const wasDone = await this._vacWrite(who, { docs: docs.filter((x) => x.id !== id) }, `${docName(d)} de ${who}: apagado`);
+      if (here()) wasDone ? this._backToParent() : this._setForm({ saving: false });
     }
 
     // ---------------------------------------------------------------- Opções › Família

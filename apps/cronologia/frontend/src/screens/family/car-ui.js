@@ -254,14 +254,14 @@ export const CarMixin = (Base) =>
       if (!f.id && !f.sensor && km === null) return missing("km", "Escreva os quilômetros do painel, como 45.230");
       const byMonth = readKm(f.porMes, MONTH_MAX);
       if (!byMonth) return this._showToast("Diga quanto o carro anda por mês");
-      this._setForm({ saving: true });
+      const here = this._ofThisWindow({ saving: true });
       try {
         const c = await this.api.carSaves({ ...(f.id ? { id: f.id } : {}), nome: name, sensor: f.sensor, por_mes: byMonth, ...(!f.id && km !== null ? { km } : {}) });
         this._haptic("success");
         this._showToast(`${c.nome}: salvo`);
-        if (this._sheet === "carro-ed") this._backToParent(f.volta === "manutencao" ? { carro: c.nome } : {});
+        if (here()) this._backToParent(f.volta === "manutencao" ? { carro: c.nome } : {});
       } catch (err) {
-        if (this._sheet === "carro-ed") this._setForm({ saving: false });
+        if (here()) this._setForm({ saving: false });
         this._showToast(failedMsg("Não consegui salvar", err));
       }
     }

@@ -115,6 +115,66 @@ describe("a resposta que chega depois de a pessoa abrir outra janela", () => {
   });
 });
 
+/** As janelas de dentro: [nome, o pedido, a de baixo, a de dentro para «who», salva]. */
+const PREFS = { app: {}, calendars: {} };
+const ofEvent = (title) => ({ cal: "calendar.casa", uid: `u-${title}`, rid: null, summary: title, start: new Date(2027, 0, 5, 9), end: new Date(2027, 0, 5, 10), allDay: false, raw: {} });
+const INNER = [
+  ["a vacina", "setAppPrefs", (app, who) => (app._openVaccines(who), app._openSubSheet("vacina", { quem: who, nome: "Raiva", data: "2026-12-01", rep: "", outro: null, para: "" })), (app) => app._saveVaccine(), PREFS],
+  ["o documento", "setAppPrefs", (app, who) => (app._openDocuments(who), app._openDocument(who, { id: "d1", t: "passaporte", vence: "2030-01-01" })), (app) => app._saveDocument(), PREFS],
+  ["o carro", "carSaves", (app, who) => (app._openSheet("carro", { id: "ana", km: "" }), app._openCarEdit({ id: "ana", nome: `Carro de ${who}`, leituras: [], porMes: 1000 })), (app) => app._saveCarInfo(), { nome: "Carro" }],
+  ["o Contar os dias", "putCountdown", (app, who) => (app._openSheet("event", { ev: ofEvent(who) }), app._openSubSheet("contar", { ev: ofEvent(who), chave: "", figura: "" })), (app) => app._putCount(app._form.ev, "bolo")],
+  ["o Parar de contar", "removeCountdown", (app, who) => (app._openSheet("event", { ev: ofEvent(who) }), app._openSubSheet("contar", { ev: ofEvent(who), chave: "k", figura: "" })), (app) => app._forCount()],
+  ["o Preparar", "prepsCreate", (app, who) => (app._openSheet("event", { ev: ofEvent(who) }), app._openSubSheet("preparar", { ev: ofEvent(who), mais: true, modelo: "", nome: "", lista: "todo.casa", tarefas: [{ id: 1, nome: "Bolo", dias: 3 }] })), (app) => app._savePrepare(), { criadas: 1, faltam: 0 }],
+  ["o Lembrar alguém", "lembrar", (app, who) => (app._openSheet("event", { ev: ofEvent(who) }), app._openRemember({ key: "k", summary: who })), (app) => app._remember({ id: "p1", name: "Beto" })],
+];
+describe("a resposta que chega com a mesma janela aberta de novo, para outra pessoa ou outro compromisso", () => {
+  for (const [name, request, opens, saves, result] of INNER) {
+    it(`${name}: a janela nova fica aberta e pronta`, async () => {
+      const app = await open();
+      const w = hold(app, request, result);
+      opens(app, "Ana");
+      const saving = saves(app);
+      await waits(0);
+      assert.equal(typeof w.chega, "function", `esperando o ${request}`);
+      app._closeSheet();
+      opens(app, "Beto");
+      const [sheet, form] = [app._sheet, JSON.stringify(app._form)];
+      w.chega();
+      await saving;
+      await waits(0);
+      assert.deepEqual([app._sheet, JSON.stringify(app._form)], [sheet, form]);
+      assert.ok(app._avisos.length, "o aviso do que foi gravado continua");
+    });
+    it(`${name}: sem abrir outra, volta para a de baixo; a que falhou fica, pronta para tentar`, async () => {
+      const app = await open();
+      let w = hold(app, request, result);
+      opens(app, "Ana");
+      const sheet = app._sheet;
+      let saving = saves(app);
+      await waits(0);
+      w.cai();
+      await saving;
+      assert.deepEqual([app._sheet, !!(app._form.saving || app._form.prepBusy || app._form.indo)], [sheet, false]);
+      w = hold(app, request, result);
+      saving = saves(app);
+      await waits(0);
+      w.chega();
+      await saving;
+      assert.notEqual(app._sheet, sheet);
+    });
+  }
+  it("a lixeira do documento, tocada duas vezes, volta uma janela só", async () => {
+    const app = await open();
+    await app._saveAppPrefs({ people: { Ana: { docs: [{ id: "da001", t: "passaporte", vence: "2030-01-01" }] } } });
+    let requests = 0;
+    app.api.setAppPrefs = async () => (requests++, await waits(5), PREFS);
+    app._openDocuments("Ana");
+    app._openDocument("Ana", app._docsOf("Ana")[0]);
+    await Promise.all([app._deletesDocument(), app._deletesDocument()]);
+    assert.deepEqual([app._sheet, app._avisos.length, requests], ["documentos", 1, 1]);
+  });
+});
+
 describe("o Paguei de uma conta do calendário", () => {
   const bill = { key: "calendar.casa|u1|2027-01-05", summary: "Luz" };
   it("pergunta do comprovante, também a partir da ficha", async () => {
