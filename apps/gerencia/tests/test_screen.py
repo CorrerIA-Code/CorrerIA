@@ -461,8 +461,10 @@ class TestCash(Screen):
     def test_saldo_previsto(self):
         s = self.js("T.cashBalance('2026-11-30')")
         prev = self.js("T.expectedBalance('2026-11')")
-        pend = self.js("T.entriesBetween(T.addYm('2026-11', -2), '2026-11').filter(l => !l.pago).reduce((t, l) => t + (l.tipo === 'receita' ? 1 : -1) * l.valor, 0)")
+        pend = self.js("T.entriesBetween('2020-01', '2026-11').filter(l => !l.pago).reduce((t, l) => t + (l.tipo === 'receita' ? 1 : -1) * l.valor, 0)")
         self.assertAlmostEqual(prev, s + pend, places=6)
+        self.js("(T.S.d = { ...T.S.d, lancamentos: [...T.S.d.lancamentos, { id: 'velha', tipo: 'despesa', descricao: 'Reforma do muro', valor: 2000, data: '2026-02-10', pago: false }] }, true)")
+        self.assertAlmostEqual(self.js("T.expectedBalance('2026-11')"), prev - 2000, places=6, msg="a conta aberta há mais de dois meses também conta")
         self.assertAlmostEqual(self.js("T.expectedBalance('2025-01')"), self.js("T.cashBalance('2025-01-31')"), msg="mês antigo: só o que foi pago")
 
     def test_baixa_do_salario_leva_o_plano(self):

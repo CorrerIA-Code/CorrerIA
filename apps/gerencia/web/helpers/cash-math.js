@@ -477,9 +477,8 @@ export function monthSummary(ym) {
 }
 export function expectedBalance(ym) {
   let s = cashBalance(endComp(ym));
-  const ini = addYm(compToday(), -2);
-  if (ym < ini) return s;
-  for (const l of entriesBetween(ini, ym)) if (!l.pago) s += signal(l) * (+l.valor || 0);
+  if (ym < compToday()) return s;
+  for (const l of entriesBetween(firstOpenMonth(), ym)) if (!l.pago) s += signal(l) * (+l.valor || 0);
   return s;
 }
 export function statementsOf(itemList) {

@@ -7,6 +7,7 @@ from datetime import date, timedelta
 
 from services import calc
 from services import hourly_salary
+from services import overdue
 from integrations import shared_data
 from services.chart_lines import lines
 from shared import pdf
@@ -353,12 +354,11 @@ def expenses_indices(d, ym, until_day=31):
 
 
 def expected_balance(d, today=None, days=BALANCE_DAYS):
-    """O saldo em caixa de hoje e dos próximos dias, com o que entra e sai em cada um (pela data do caixa). O que venceu e não foi pago (dos dois
-    meses do caixa antes deste para cá, os recebimentos também) conta hoje, como no saldo previsto do fim do mês (o expected_balance da tela)."""
+    """O saldo em caixa de hoje e dos próximos dias, com o que entra e sai em cada um (pela data do caixa). O que venceu e não foi pago (por mais
+    velho que seja, os recebimentos também) conta hoje, como no saldo previsto do fim do mês (o expected_balance da tela)."""
     today = today or date.today()
-    cfg = calc.close_cfg(d)
     accounts, end = calc.accounts_map(d), today + timedelta(days=days)
-    ini = calc.period_start(d, calc._ym_plus(calc.comp_ym(d, today, cfg), -2), cfg)
+    ini = date.fromisoformat(calc._ym_plus(overdue.first_month(d, today), -1) + "-01")
     mov = {}
     for l in calc._watched_items(d, ini, end):
         dc = calc.cash_date(l, accounts, d)

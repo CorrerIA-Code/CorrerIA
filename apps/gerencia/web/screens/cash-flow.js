@@ -8,7 +8,7 @@ import { $, BANK_COLORS } from "../core/constants.js";
 import { render } from "../core/render.js";
 import { api, persist, refuse } from "../core/save.js";
 import { S, saveUI } from "../core/state.js";
-import { addYm, recurringContributions, activeIn, everyTxt, compToday, compYm, accountOf, catColor, recurringDate, longDayText, paidDay, isContribution, isInflow, isRec, done, endComp, entriesBetween, netOf, materialize, memo, recurringMonths, monthName, instance, recMat, recById, cashBalance, expectedBalance, noNegative, signal, totalDiscounts, outputValue, ymToday } from "../helpers/cash-math.js";
+import { addYm, firstOpenMonth, recurringContributions, activeIn, everyTxt, compToday, compYm, accountOf, catColor, recurringDate, longDayText, paidDay, isContribution, isInflow, isRec, done, endComp, entriesBetween, netOf, materialize, memo, recurringMonths, monthName, instance, recMat, recById, cashBalance, expectedBalance, noNegative, signal, totalDiscounts, outputValue, ymToday } from "../helpers/cash-math.js";
 import { MONTHS, NF2, brl, colorOk, today, iso, merge, pData, wasLeft, uid } from "../helpers/format.js";
 import { bankOf, todayValue } from "../helpers/investments-math.js";
 import { classes, draw, asText, html, doMerge, keyed, nothing, chunks, svg, valorVivo } from "../shared/lit.js";
@@ -452,7 +452,7 @@ export function monthCash(h = today()) {
     const dc = paidDay(l);
     if (dc > hj && dc <= end) sum(dc, signal(l) * (+l.valor || 0) - totalDiscounts(l));
   }
-  for (const l of entriesBetween(addYm(ym, -2), ym)) if (!l.pago) sum(l.dc < hj ? hj : l.dc, signal(l) * (+l.valor || 0));
+  for (const l of entriesBetween(firstOpenMonth(), ym)) if (!l.pago) sum(l.dc < hj ? hj : l.dc, signal(l) * (+l.valor || 0));
   let s = cashBalance(hj), neg = null;
   for (let d = h; iso(d) <= end; d = addDays(d, 1)) {
     s += mov.get(iso(d)) || 0;
