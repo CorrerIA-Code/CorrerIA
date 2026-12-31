@@ -1138,6 +1138,26 @@ class TestPaymentReceipt(AIScreen):
                          ("5.000,00", "Salário", "2026-11-05"))
         self.assertEqual(_cleaned(self.text('#sheets [data-a="lf-set"][data-k="categoria"].on')), "Salário")
 
+    def test_o_recibo_que_chega_tarde_nao_muda_o_lancamento_seguinte(self):
+        """Fechou a janela com o recibo sendo lido e abriu uma despesa: o bruto e os descontos entravam nela."""
+        self.open_(base(bancos=BANKS, lancamentos=[{"id": "l1", "tipo": "despesa", "descricao": "Dentista", "valor": 300, "categoria": "c-saude", "conta": "k-ana",
+                                                    "cartao": False, "data": "2026-11-02", "pago": True, "obs": ""}]))
+        self.js("(window.__ia.resp = { holerite: a, entidade: 'simulada' }, window.__ia.segura = true)", PAYSLIP)
+        self.new_expense()
+        self.click('#sheets [data-a="lf-tipo"][data-v="receita"]')
+        self.open_discounts()
+        self.gallery('#sheets [data-a="lf-ler-recibo"]').set_files(PDF)
+        self.pg.wait_for_function("() => window.__ia.pedidos.length > 0")
+        self.click('#sheets .dialog-header [data-a="fechar"]')
+        if self.account('#sheets [data-a="sair-descartar"]'):
+            self.click('#sheets [data-a="sair-descartar"]')
+        self.js("(T.openEntry('l1'), true)")
+        self.js("(window.__ia.soltar(), true)")
+        self.pg.wait_for_timeout(60)
+        self.wait()
+        self.assertEqual((self.pg.input_value("#lf-value"), self.pg.input_value("#lf-desc")), ("300,00", "Dentista"))
+        self.assertNotIn("Recibo", self.notice() or "")
+
     def test_impostos_viram_porcentagem_do_bruto(self):
         self.open_(base(bancos=BANKS))
         self.read_receipt()

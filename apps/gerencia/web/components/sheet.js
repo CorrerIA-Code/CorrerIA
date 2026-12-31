@@ -72,6 +72,8 @@ export function openSheet(build, onClose, about) {
   requestAnimationFrame(() => { $('.veil', root).classList.add('on'); $('.page-sheet', root).classList.add('on'); });
   markHist(TOP_SHEET.h);
 }
+/** Esta janela está aberta, à vista ou embaixo de outra? O que demora a chegar pergunta antes de mexer nela. */
+export const sheetOpen = build => [TOP_SHEET, ...STACK].some(s => s && s.montar === build);
 // o título de toda janela com o ícone, como as seções. A janela pode dizer o seu (icone); senão, vem das palavras do título (a primeira
 // regra que bate)
 const SHEET_ICON = [[/^Apagar/, 'trash'], [/^Restaurar|^Versões/, 'archive-restore'], [/^Importar/, 'upload'], [/Falar/, 'mic'],

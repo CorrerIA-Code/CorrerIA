@@ -2,7 +2,7 @@
 import { failedMsg } from "../api/server.js";
 import { ic } from "../components/date-field.js";
 import { chooseFile, jpgImage, readFile, noAccent } from "../components/photos.js";
-import { renderSheet } from "../components/sheet.js";
+import { renderSheet, sheetOpen } from "../components/sheet.js";
 import { $ } from "../core/constants.js";
 import { api } from "../core/save.js";
 import { S, SALARY } from "../core/state.js";
@@ -10,6 +10,7 @@ import { AT_SOURCE, activeIn, catOf, catColor, discountsOf, netOf, materialize, 
 import { NF2, brl, merge, uid } from "../helpers/format.js";
 import { draw, html, doMerge, live, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
+import { buildEntryForm } from "./entry-form.js";
 import { LF, repeatsRecurring, round2 } from "./entry-form-parts.js";
 
 /* --------- formulário: créditos e descontos do recebimento */
@@ -127,21 +128,24 @@ function applyReceipt(h) {
   if (!LF.descricao) LF.descricao = 'Salário';
   if (!LF.categoria) LF.categoria = 'c-salario';
 }
+let receiptTurn = 0;  // qual leitura: a que chega com a janela já fechada, ou noutro lançamento, não mexe em nada
 export async function readReceipt() {
-  const file = await chooseFile('application/pdf,image/*');
-  if (!file) return;
+  const form = LF, file = await chooseFile('application/pdf,image/*');
+  if (!file || LF !== form || !sheetOpen(buildEntryForm)) return;
   const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
   if (!pdf && !/^image\//.test(file.type)) { toast('Envie o recibo em PDF ou imagem.'); return; }
-  LF.lendoRecibo = true; renderSheet();
+  const turn = LF.lendoRecibo = ++receiptTurn, isHere = () => !!LF && LF.lendoRecibo === turn && sheetOpen(buildEntryForm);
+  renderSheet();
   try {
     const b64 = pdf ? await readFile(file) : await jpgImage(file);
     const r = await api.aiRead({ modo: 'holerite', anexo: { b64 } });
+    if (!isHere()) return;
     const h = r.holerite || {};
     if (!(h.total_creditos > 0) && !(h.creditos || []).length) { toast('A IA não achou o valor bruto nesse arquivo.'); return; }
     applyReceipt(h);
     toast('Recibo lido. Confira antes de salvar.');
-  } catch (e) { toast(failedMsg('Não consegui ler o recibo.', e)); }
-  finally { if (LF) { LF.lendoRecibo = false; renderSheet(); } }
+  } catch (e) { if (isHere()) toast(failedMsg('Não consegui ler o recibo.', e)); }
+  finally { if (isHere()) { LF.lendoRecibo = false; renderSheet(); } }
 }
 export function createEnabled(d, f, rid, rec) {
   const ym = rec.competencia || ymFrom(rec.data);
