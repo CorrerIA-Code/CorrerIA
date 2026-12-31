@@ -1,6 +1,5 @@
 """«Como faço para…?»: o manual.py, igual nos apps em Python, com um manual de mentira e com o de verdade deste app: a pergunta de
 como usar, a busca pelas palavras, os caminhos da tela e o que vai no pedido à IA. Arquivo igual nos cinco."""
-import re
 import shutil
 import sys
 import tempfile
@@ -132,7 +131,8 @@ class TheManual(unittest.TestCase):
         my_one = manual.Manual(NAME)
         self.assertGreater(len(my_one.excerpts()), 60)
         self.assertGreater(len(my_one.known_items()), 10)
-        self.assertTrue(re.search(r"^COPY DOCS\.md /app/DOCS\.md$", (APP.parent / "Dockerfile").read_text(encoding="utf-8"), re.M), "o DOCS.md vai na imagem")
+        for file in sorted(APP.parent.glob("Dockerfile*")):  # o CorrerIA tem um só para o amd64
+            self.assertRegex(file.read_text(encoding="utf-8"), r"(?m)^COPY DOCS\.md /app/DOCS\.md$", f"o DOCS.md vai na imagem do {file.name}")
 
 
 if __name__ == "__main__":
