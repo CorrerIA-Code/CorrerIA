@@ -16,7 +16,6 @@ O casamento dos produtos, a Reposição, o Roteiro e as fontes de preço. Como c
 - O **Desconto fixo** por loja vale para qualquer loja, pelo nome (`desc_key`: `mkt:`, lojas postas à mão e postos).
 - O **Simular carrinho** do **Roteiro** só existe para lojas VTEX e pede CEP de rua (o geral, final 000, não é atendido); sem CEP, manda salvar em **Configurações › Casa**.
 - **Combustíveis**: o tipo **Postos de combustível** do Onde (`config.postos`) liga o menu e o quadro de Opções (desligado, somem); a distância é a do Onde; só a cidade do CEP fica guardada; a ANP só é lida com o robots.txt conferido.
-- O custo do deslocamento do **Roteiro** é km × preço do litro ÷ km por litro, só com `config.roteiro.carro.ligado`; o `km_l` se escreve sem «,0» («10 km por litro»).
 - Uma oferta «está na lista» quando o servidor diz (`offers_on_list`, a regra do Buscar item; a página pergunta pelo `POST /api/ofertas/da-lista`): nada de outra conta de nomes na página.
 - Comprar um item é sempre o `purchaseToday(its, lista)` da página (o Comprei hoje, o Selecionar e o Comprar agora) e o `_bought_one` do servidor: a data, o comprado da lista pronta e a Reposição andam juntos. O preço pago vai à parte (`POST /api/pago`, `store_paid`), com o Desfazer dele.
 - O preço guardado só sai quando a loja dele respondeu pelo item: loja fora do ar não apaga preço (`_queried`, `_is_muted`).
