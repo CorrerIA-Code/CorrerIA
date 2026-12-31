@@ -63,7 +63,7 @@ profile ofertas_do_bairro flags=(attach_disconnected,mediate_deleted) {
     /share/economia/{,**} rwkl,
     /share/familia/{,**} rwk,
     /share/*/{acesso,integracao}.json r,
-    /share/correria/{central,chrome}.json r,
+    /share/correria/{casa,central,chrome}.json r,
     /share/correria/notebook/estado.json r,
     /media/ r,
     /media/economia/{,**} rwk,

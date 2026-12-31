@@ -43,7 +43,7 @@ profile inventario flags=(attach_disconnected,mediate_deleted) {
   /share/inventario/{,**} rwkl,
   /share/familia/{,**} rwk,
   /share/*/{acesso,integracao}.json r,
-  /share/correria/{central,chrome}.json r,
+  /share/correria/{casa,central,chrome}.json r,
   /share/correria/notebook/estado.json r,
   /media/ r,
   /media/inventario/{,**} rwk,

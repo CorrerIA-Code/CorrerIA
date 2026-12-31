@@ -3,6 +3,7 @@ o nome no menu e o que os outros apps leem. Casa inventada; o Home Assistant é 
 import glob
 import json
 import os
+import re
 import shutil
 import tempfile
 import unittest
@@ -10,7 +11,14 @@ import unittest.mock as mock
 
 from shared import access_control as A
 
-APPS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "apps")
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+APPS = os.path.join(ROOT, "apps")
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
 
 LOGINS = [{"id": "u-ana", "name": "ana", "is_owner": True, "is_active": True, "group_ids": []},
           {"id": "u-beto", "name": "beto", "is_active": True, "group_ids": ["system-users"]},
@@ -201,6 +209,21 @@ class AwayFromHere(Home):
         for file in profiles:
             with self.subTest(file), open(file, encoding="utf-8") as f:
                 self.assertRegex(f.read(), r"/share/\*/\{[a-z,]*\bacesso\b[a-z,]*\}\.json r,")
+
+    def test_a_protecao_do_app_deixa_ler_o_que_o_correria_escreve_para_ele(self):
+        """O que a casa escolhe no CorrerIA (casa.json: o Não avisar entre, a bateria, Esperar a IA por até) chega aos outros pela pasta share."""
+        files = json.loads(read(os.path.join(ROOT, "shared", "manifest.json")))["files"]
+        common = {f"shared/{kind}/{name}": apps for kind in ("python", "node") for name, apps in files[kind].items()}
+        said = {name for file in glob.glob(os.path.join(APPS, "correria", "app", "**", "*.py"), recursive=True) for name in re.findall(r'SHARE_DIR, "correria", "(\w+\.json)"', read(file))}
+        self.assertIn("casa.json", said)
+        for profile in glob.glob(os.path.join(APPS, "*", "apparmor.txt")):
+            app = os.path.basename(os.path.dirname(profile))
+            code = [f for ext in ("app/**/*.py", "rootfs/app/**/*.js") for f in glob.glob(os.path.join(APPS, app, ext), recursive=True) if "/www/" not in f.replace(os.sep, "/")]
+            code += [os.path.join(ROOT, src) for src, apps in common.items() if app in apps]
+            wanted = {name for file in code for name in said if re.search(rf"[\"']{re.escape(name)}[\"']", read(file))} if app != "correria" else set()
+            allowed = {f"{name}.json" for names in re.findall(r"/share/correria/\{([a-z,]+)\}\.json r,", read(profile)) for name in names.split(",")}
+            with self.subTest(app):
+                self.assertEqual(sorted(wanted - allowed), [])
 
     def test_o_laco_confere_de_minuto_em_minuto(self):
         """Quem administra pode mudar, e o menu do Home Assistant também."""
