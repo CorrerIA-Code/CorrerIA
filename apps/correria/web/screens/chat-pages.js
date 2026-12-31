@@ -5,6 +5,7 @@ import { S } from "../core/state.js";
 import { html } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { ic } from "../components/icons.js";
+import { WAS_MISSING, came } from "../components/news-badge.js";
 import { panelHdr } from "./add-menu.js";
 import { renderConversations, searchAgain } from "./conversations.js";
 
@@ -28,13 +29,14 @@ export async function moreConversations() {
   const c = S.ch, F = S.convAchadas;
   if (c.buscandoMais) return;
   c.buscandoMais = true;
+  came('mais_conversas');
   try {
     if (F && F.mais) await searchAgain(F.lista.length + LIST_PAGE);
     else {
       c.quantas = (c.lista || []).length + LIST_PAGE;
       showList(await api.conversas(inList()));
     }
-  } catch (err) { toast(err.message); }
+  } catch (err) { WAS_MISSING.mais_conversas = err; toast(err.message); }
   c.buscandoMais = false;
   renderConversations();
   watchEnds();
@@ -56,10 +58,11 @@ export async function earlierMessages() {
 }
 
 let ends = null;
-/* A lista inteira, sem um toque a mais: o fim dela à vista pede as seguintes */
+/* A lista inteira, sem um toque a mais: o fim dela à vista pede as seguintes. Depois de uma falha, só o Ver mais ou a volta da conexão (o reenable) */
 export function watchEnds() {
   if (ends) ends.disconnect();
   ends = null;
+  if (WAS_MISSING.mais_conversas) return;
   const buttons = document.querySelectorAll('[data-aos-poucos]:not([disabled])');
   if (!buttons.length || !window.IntersectionObserver) return;
   ends = new IntersectionObserver(seen => { if (seen.some(x => x.isIntersecting)) moreConversations(); }, { rootMargin: '300px' });

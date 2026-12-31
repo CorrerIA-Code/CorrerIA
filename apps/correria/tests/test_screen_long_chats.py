@@ -66,6 +66,25 @@ class LongChats(Base):
         self.pg.locator('[data-a="conv-abrir"]').last.click()
         self.sees_message("mensagem 1 da 149")
 
+    def test_sem_conexao_a_lista_pede_uma_vez_e_continua_quando_ela_volta(self):
+        self.many(150)
+        self.open_(**PHONE)
+        self.pg.locator("[data-a='conversas']").first.click()
+        self.pg.wait_for_selector(".conv-list .conv")
+        n, asked = self.pg.locator(".conv-list .conv").count(), []
+        self.pg.route("**/api/**", lambda r: (asked.append(r.request.url), r.abort("internetdisconnected"))[1])
+        self.pg.evaluate("document.querySelector('[data-aos-poucos]').scrollIntoView({ block: 'end' })")
+        self.pg.wait_for_timeout(1500)
+        self.assertEqual((len([u for u in asked if "/api/conversas" in u]), self.pg.locator(".conv-list .conv").count()), (1, n), "um pedido, e não um atrás do outro")
+        # o toque no Ver mais tenta de novo; a conexão que volta também, sem toque
+        self.pg.click("[data-aos-poucos]")
+        self.pg.wait_for_timeout(500)
+        self.assertEqual(len([u for u in asked if "/api/conversas" in u]), 2)
+        self.pg.unroute("**/api/**")
+        self.pg.evaluate("dispatchEvent(new Event('online'))")
+        self.pg.wait_for_function("n => document.querySelectorAll('.conv-list .conv').length > n", arg=n)
+        self.to_the_end(".conv-list .conv", 150)
+
     def saw_text(self, text):
         self.pg.wait_for_function("t => document.body.innerText.includes(t)", arg=text)
 
