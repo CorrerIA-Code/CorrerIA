@@ -49,6 +49,13 @@ async def main():
             check(r[6] == "" and "Não entrega no seu CEP" in r[7] and " open" in r[8] and "<li>Pus o CEP</li>" in r[8], f"a entrega ({r[6:9]})")
             check("Não sei se entrega" not in r[9] and "chip" not in r[9] and r[10] is False, f"a entrega confirmada por você ({r[9:]})")
 
+            # -- a loja que a pessoa pôs e que só começa igual a outra («Mercado Azulão» e «Mercado Azul») é outra: aparece, e o site dela fica
+            r = await pg.evaluate("""() => { const T = ECO_T, r = [], had = T.state.lojas.adicionar;
+              T.state.lojas.adicionar = [{categoria: 'mercados', nome: 'Mercado Azulão', site: 'https://azulao.exemplo'}]; T.ui.lojasAba = 'online'; T.goTo('mais', 'lojas'); T.renderStores();
+              r.push(document.getElementById('stores-cats').textContent.includes('Mercado Azulão'), T.siteOf(Object.assign({}, T.STORE['merc-azul'], {rede: 'merc-azul'})) === 'https://azulao.exemplo');
+              T.saveSite('merc-azul', 'mercados', 'https://azul.exemplo'); r.push(T.state.lojas.adicionar.map((a) => a.nome + ' ' + a.site)); T.state.lojas.adicionar = had; T.goTo('lista'); return r; }""")
+            check(r == [True, False, ["Mercado Azulão https://azulao.exemplo", "Mercado Azul https://azul.exemplo"]], f"a loja de nome parecido é outra ({r})")
+
             # -- o site salvo de novo e pelo @; o preço de clube
             r = await pg.evaluate("""() => { const T = ECO_T, t = document.getElementById('toast'), r = [];
               T.state.lojas.adicionar.push({nome: 'Mercado Azul', site: 'https://velho.exemplo'});

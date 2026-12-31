@@ -34,7 +34,9 @@ import { NAME } from "../shared/text-sizes.js";
 function sourceOk(l){ return howPrice(l) !== 'nenhum'; }
 // "Sem preços de": só as que nem o teste achou de onde tirar (as outras trazem preço na próxima busca)
 export function noPrices(c){ return noSearchPrices(c).filter(function(l){ return !sourceOk(l); }); }
-function siteManual(name){ return state.lojas.adicionar.filter(function(a){ return a.site && norm(a.nome).indexOf(norm(name)) === 0; })[0]; }
+// o nome começa pelo outro em palavras inteiras: «Extra Centro» é da Extra; «Extrabom», não
+function beginsWith(whole, start){ return (norm(whole) + ' ').indexOf(norm(start) + ' ') === 0; }
+function siteManual(name){ return state.lojas.adicionar.filter(function(a){ return a.site && beginsWith(a.nome, name); })[0]; }
 export function host(u){ return String(u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0]; }
 function isInsta(u){ return /(^@|instagram\.com\/)/i.test(String(u || '')); }
 function instaOf(l){
@@ -178,7 +180,7 @@ export function renderStores(){
     var manualOf = function(name){
       for (var i = 0; i < state.lojas.adicionar.length; i++){
         var a = state.lojas.adicionar[i];
-        if (a.categoria === c.id && norm(a.nome).split(',')[0] && (norm(name).indexOf(norm(a.nome)) === 0 || norm(a.nome).indexOf(norm(name)) === 0)) return i;
+        if (a.categoria === c.id && norm(a.nome).split(',')[0] && (beginsWith(name, a.nome) || beginsWith(a.nome, name))) return i;
       }
       return -1;
     };
@@ -423,7 +425,7 @@ function saveSite(rid, cat, url){
   if (/^@[A-Za-z0-9._]{2,30}$/.test(url)) url = 'https://www.instagram.com/' + url.slice(1) + '/';
   if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
   if (!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(url)){ toast('Esse endereço não parece um site.'); return false; }
-  var name = G[rid].nome, man = state.lojas.adicionar.filter(function(a){ return norm(a.nome).indexOf(norm(name)) === 0; })[0];
+  var name = G[rid].nome, man = state.lojas.adicionar.filter(function(a){ return beginsWith(a.nome, name); })[0];
   if (man){ man.site = url; man.categoria = man.categoria || cat; } else state.lojas.adicionar.push({categoria:cat, nome:name, site:url});
   save('Site salvo: ' + name + ' é testado de novo no próximo Encontrar lojas e entra na próxima busca');
   return true;
