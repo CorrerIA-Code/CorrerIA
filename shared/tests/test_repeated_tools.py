@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+import unittest.mock as mock
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 for folder in ("tools", os.path.join("tools", "tables")):
@@ -42,6 +43,10 @@ class CiFailures(unittest.TestCase):
         self.assertIn("cancelled", C.STOPPED)
         self.assertTrue(C.unfinished("2026-12-29T19:00:00.0Z   ✔ a lista (3ms)\n2026-12-29T19:00:01.0Z ▶ o Aparelho\n").endswith("O último que acabou: ✔ a lista (3ms)"))
         self.assertTrue(C.unfinished("").endswith("ninguém conferiu"))
+
+    def test_a_run_the_github_does_not_answer_is_not_a_pass(self):
+        with mock.patch.object(C, "gh", return_value=""), mock.patch("builtins.print"):
+            self.assertEqual(C.main(["123"]), 1)
 
 
 class Deliver(unittest.TestCase):

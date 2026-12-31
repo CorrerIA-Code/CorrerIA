@@ -64,9 +64,12 @@ def main(args):
         return 1
     run = str(run)
     info = run_info(run)
+    if not info:  # sem a resposta, uma lista vazia pareceria tudo certo
+        print(f"O GitHub não respondeu sobre a rodada {run}. O número está certo, e o gh, conectado? (gh auth status)")
+        return 1
     while "--wait" in args and info.get("status") != "completed":
         time.sleep(60)
-        info = run_info(run)
+        info = run_info(run) or info
     jobs = info.get("jobs") or []
     print(f"{run} {info.get('displayTitle')} ({str(info.get('headSha'))[:9]}): " + ", ".join(f"{n} {k}" for k, n in collections.Counter(j["conclusion"] or j["status"] for j in jobs).most_common()))
     bad, folder = [j for j in jobs if j["conclusion"] in ("failure", *STOPPED)], tempfile.mkdtemp(prefix=f"ci-{run}-")
