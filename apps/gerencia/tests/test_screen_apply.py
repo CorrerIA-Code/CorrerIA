@@ -511,6 +511,42 @@ class TestContributionThatAddsAndRemoves1199(_Screen):
         l = self.of_month()
         self.assertEqual((l["descricao"], l["aplicado"], self.investment("i-tes")["valor"]), ("Aporte de novembro", 800, 4800))
 
+    def test_mudar_o_valor_de_um_aplicado_pergunta_se_ajusta_o_investimento(self):
+        """O valor do aporte mudava, e o investimento ficava com o de antes sem ninguém dizer."""
+        self.screen()
+        self.i_applied()
+        lid = self.of_month()["id"]
+        for answer, value in (("fechar", 4800), ("confirmar", 5000)):
+            self.click(f'.entry[data-id="{lid}"]')
+            self.type_in('#lf-value', '90000' if answer == "fechar" else '100000')
+            self.click('.dialog-footer [data-a="lf-salvar"][data-v="este"]')
+            self.assertEqual(self.text('.page-sheet .confirm-txt'), f"O aporte foi salvo com R$ {'900,00' if answer == 'fechar' else '1.000,00'}, mas somou R$ 800,00 em Tesouro Verde.")
+            self.click(f'.dialog-footer [data-a="{answer}"]')
+            self.assertEqual(self.investment("i-tes")["valor"], value)
+        self.assertEqual((self.of_month()["valor"], self.of_month()["aplicado"]), (1000, 1000))
+        self.click(f'.entry[data-id="{lid}"]')
+        self.click('.dialog-footer [data-a="lf-salvar"][data-v="este"]')
+        self.assertEqual(self.account('.page-sheet .confirm-txt'), 0, "sem mudar o valor, não pergunta")
+
+    def test_apagar_um_aplicado_pergunta_se_tira_do_investimento(self):
+        loose = dict(CONTRIBUTION_OUT, id="l-av", recorrencia=None, competencia=None, data="2026-11-01", pago=True, valor=300, investimento="i-tes", aplicado=300, descricao="Aporte avulso")
+        for which, value in (("0", 3700), ("1", 4000)):
+            self.open_(base(bancos=BANKS, investimentos=[CDB, TES], lancamentos=[loose]), ui={"tab": "caixa"})
+            self.click('.entry[data-id="l-av"]')
+            self.click('.dialog-footer [data-a="lf-excluir"]')
+            self.assertEqual(self.text('.page-sheet .confirm-txt'), "O que você vai apagar já somou R$ 300,00 em Tesouro Verde.")
+            self.click(f'.dialog-footer [data-a="escolha"][data-v="{which}"]')
+            self.assertEqual(self.notice(), "Lançamento apagado")
+            self.assertEqual(([x["id"] for x in self.data()["lancamentos"]], self.investment("i-tes")["valor"]), ([], value))
+        # o do mês de um fixo: a pergunta vem depois de escolher o que apagar
+        self.screen()
+        self.i_applied()
+        self.click(f'.entry[data-id="{self.of_month()["id"]}"]')
+        self.click('.dialog-footer [data-a="lf-excluir"]')
+        self.click('.dialog-footer [data-a="escolha"][data-v="0"]')
+        self.click('.dialog-footer [data-a="escolha"][data-v="0"]')
+        self.assertEqual((self.of_month()["pulado"], self.investment("i-tes")["valor"]), (True, 4000))
+
     def test_o_aplicado_em_cada_jeito_de_aplicar(self):
         # o formulário do aporte do mês
         self.screen()

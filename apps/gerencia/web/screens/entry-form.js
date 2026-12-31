@@ -18,7 +18,7 @@ import { noticeBecameEntry } from "./bank-notices.js";
 import { otherButton, afterTheOther, trashFooter } from "./benefit-form.js";
 import { assetButton, isSubscription } from "./benefits-reader.js";
 import { splitOnMark, splitOf } from "./cash-flow.js";
-import { LF, helpUndoContribution, appliedOf, btOther, eachForm, weekendField, contributionInvestField, splitErrors, refundErrors, choose, storeIR, storeExpenseSplit, storeRefund, contributionInvs, irOf, formIncomeTax, readDoc, freeLink, lockedElectricity, formMonths, recurringNames, entryOptions, otherForm, canBeFree, formSplit, formRefund, repeatsRecurring, round2, setLF, addContribution, tilesAI, kindIR } from "./entry-form-parts.js";
+import { LF, askAdjustInvestment, askTakeFromInvestment, helpUndoContribution, appliedOf, btOther, eachForm, weekendField, contributionInvestField, splitErrors, refundErrors, choose, storeIR, storeExpenseSplit, storeRefund, contributionInvs, irOf, formIncomeTax, readDoc, freeLink, lockedElectricity, formMonths, recurringNames, entryOptions, otherForm, canBeFree, formSplit, formRefund, repeatsRecurring, round2, setLF, addContribution, tilesAI, kindIR } from "./entry-form-parts.js";
 import { createEnabled, clearDiscounts, discountsSection } from "./income-deductions.js";
 import { checkContribution } from "./pay.js";
 import { refundOn, refundOf } from "./refunds.js";
@@ -215,7 +215,7 @@ export function saveEntry(reach, isOther) {
   const noDiscount = o => { if (!base.partes) delete o.partes; if (!base.descontos) delete o.descontos; if (!base.vinculo) delete o.vinculo; if (!base.codigo) delete o.codigo; return o; };
   let recFinal = null, ridRec = rec ? f.recorrencia : null;
   const newCats = f.catsNovas.filter(c => c.id === f.categoria);
-  const newItem = !f.id;
+  const newItem = !f.id, valueBefore = +S.d.lancamentos.find(x => x.id === f.id)?.valor || 0;
   persist(d => {
     let hop = 0;
     d.categorias.push(...newCats);
@@ -320,13 +320,18 @@ export function saveEntry(reach, isOther) {
       setLF(Object.assign({}, LF, { id: null, bankNotice: '', valor: 0, descricao: '', obs: '', obsAberta: false, codigo: '', codAberto: undefined, gratisOn: false, gratisLink: '', irOn: false, irQuem: '', irDoc: '', irVolta: 0, irOutra: false, rxOn: false, rxCom: '', rxPagou: '', rxQuanto: '', rxValor: 0, rxOk: '', rxComOutra: false, rxPagouOutra: false, rbOn: false, rbA: '', rbNome: '', rbNomeOutra: false, rbQuanto: '', rbEspera: 0, rbPrazo: '', rbPedido: '', rbFim: null, dataMexida: false, repete: 'nao', erros: {}, pagoMexido: false, catsNovas: [], partes: [], descontos: [], descAberto: false, recibo: null, ligadosNovos: [], recorrencia: null, virtual: false }));
       afterTheOther('#lf-desc');
       if (f.bankNotice) restartChanges();
-    } else closeSheet(false, moreNotices);
+    } else {
+      closeSheet(false, moreNotices);
+      if (!newItem) askAdjustInvestment(f.id, valueBefore);
+    }
   });
 }
 
 export function deleteEntry() {
   const f = LF;
   const removeReal = (d, id) => { d.lancamentos = d.lancamentos.filter(x => x.id !== id); };
+  // apaga estes; o aporte que já somou num investimento pergunta antes se o valor sai de lá
+  const remove = (which, mut, ok) => { const go = takeOut => persist(d => { mut(d); takeOut(d); }, ok, true); if (!askTakeFromInvestment(S.d.lancamentos.filter(which), go)) go(() => {}); };
   if (f.recorrencia) {
     // apagar um fixo: só esta vez, parar daqui para frente (fica o que já foi) ou apagar o fixo inteiro com o que ele lançou
     const ym = f.competencia, rid = f.recorrencia;
@@ -336,21 +341,21 @@ export function deleteEntry() {
     choose({
       titulo: 'Apagar fixo', texto: html`<b>${f.descricao}</b> é ${f.tipo === 'receita' ? 'um recebimento' : 'um gasto'} fixo, ${everyTxt(step)}. O que você quer apagar?`,
       opcoes: [
-        { rotulo: yearly ? `Só o de ${ym.slice(0, 4)}` : `Só o de ${month}`, acao: () => persist(d => {
+        { rotulo: yearly ? `Só o de ${ym.slice(0, 4)}` : `Só o de ${month}`, acao: () => remove(x => x.id === f.id, d => {
           if (f.virtual) d.lancamentos.push(materialize(Object.assign({}, f, { recorrencia: rid, competencia: ym }), { pulado: true }));
-          else { const x = d.lancamentos.find(y => y.id === f.id); if (x) x.pulado = true; }
-        }, yearly ? 'Apagado deste ano' : 'Apagado deste mês', true) },
+          else { const x = d.lancamentos.find(y => y.id === f.id); if (x) { x.pulado = true; delete x.aplicado; } }
+        }, yearly ? 'Apagado deste ano' : 'Apagado deste mês') },
         { rotulo: `Parar a partir de ${month}`, acao: () => persist(d => {
           const r = d.recorrencias.find(x => x.id === rid);
           if (r) { if (ym <= r.inicio) d.recorrencias = d.recorrencias.filter(x => x.id !== r.id); else r.fim = addYm(ym, -1); }
           d.lancamentos = d.lancamentos.filter(x => !(x.recorrencia === rid && x.competencia >= ym && !x.pago));
         }, 'Fixo encerrado: o que já foi lançado continua', true) },
-        { rotulo: postedItems ? `Apagar o fixo e o que ele já lançou (${postedItems})` : 'Apagar o fixo', perigo: true, acao: () => persist(d => {
+        { rotulo: postedItems ? `Apagar o fixo e o que ele já lançou (${postedItems})` : 'Apagar o fixo', perigo: true, acao: () => remove(x => x.recorrencia === rid && !x.pulado, d => {
           d.recorrencias = d.recorrencias.filter(x => x.id !== rid);
           d.lancamentos = d.lancamentos.filter(x => x.recorrencia !== rid);
           // despesas descontadas deste recebimento ficam por conta própria
           for (const x of [...d.recorrencias, ...d.lancamentos]) if (x.vinculo === rid) delete x.vinculo;
-        }, 'Fixo apagado', true) },
+        }, 'Fixo apagado') },
       ],
     });
   } else if (f.grupo || purchaseParts(S.d, f).length > 1) {
@@ -363,12 +368,12 @@ export function deleteEntry() {
     else choose({
       titulo: 'Apagar parcela', texto: html`<b>${f.descricao}</b>, parcela ${f.parcela || ''}.`,
       opcoes: [
-        { rotulo: 'Só esta parcela', acao: () => persist(d => removeReal(d, f.id), 'Parcela apagada', true) },
-        { rotulo: 'Esta e as próximas', perigo: true, acao: () => persist(d => { d.lancamentos = d.lancamentos.filter(x => !(x.grupo === f.grupo && x.data >= f.data)); }, 'Parcelas apagadas', true) },
+        { rotulo: 'Só esta parcela', acao: () => remove(x => x.id === f.id, d => removeReal(d, f.id), 'Parcela apagada') },
+        { rotulo: 'Esta e as próximas', perigo: true, acao: () => remove(x => x.grupo === f.grupo && x.data >= f.data, d => { d.lancamentos = d.lancamentos.filter(x => !(x.grupo === f.grupo && x.data >= f.data)); }, 'Parcelas apagadas') },
         ...whole,
       ],
     });
-  } else {
+  } else if (!askTakeFromInvestment(S.d.lancamentos.filter(x => x.id === f.id), takeOut => persist(d => { removeReal(d, f.id); takeOut(d); }, 'Lançamento apagado', true))) {
     confirm({ titulo: 'Apagar lançamento?', texto: html`<b>${f.descricao}</b>, ${brl(f.valor)}. Uma cópia fica em Versões anteriores.`, botao: 'Apagar', perigo: true,
       acao: () => persist(d => removeReal(d, f.id), 'Lançamento apagado', true) });
   }
