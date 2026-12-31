@@ -82,3 +82,14 @@ test("no PDF, a folha escrita num parágrafo só passa para a página seguinte, 
   assert.equal(lines.map((l) => l.texto).join(" ").split(" ").length, 1500);
   assert.deepEqual(lines.filter((l) => l.y < 64), [], "nada embaixo do pé da página");
 });
+
+test("no PDF, o nome comprido do bloco e o que se diz dele saem inteiros, dentro da folha", () => {
+  const name = `Obra do apartamento da praia: ${"orçamentos, prazos e fornecedores, ".repeat(4)}fim`;
+  const block = { id: "obrapraia01", name, color: "azul", owner: "Ana", category: "casa000001", periods: ["manha", "tarde", "noite"], times: ["07:00", "09:30", "15:00"], order: 0, created: NOW, updated: NOW };
+  const data = { categories: [{ id: "casa000001", name: "Reformas e manutenção da casa", color: "azul", order: 0 }], blocks: [block], pages: [] };
+  const lines = written(annotations(data, { now: NOW, ordem: ["blocos"] }));
+  const text = lines.map((l) => l.texto).join(" ");
+  assert.match(text, /Obra do apartamento.*fornecedores, fim/);
+  assert.match(text, /de Ana .*\\340 noite, .*07:00, .*15:00/);
+  assert.ok(!lines.some((l) => /Obra.*fim/.test(l.texto)), "em mais de uma linha: numa só, passava da margem");
+});

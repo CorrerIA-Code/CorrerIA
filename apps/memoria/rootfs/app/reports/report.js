@@ -743,21 +743,28 @@ export function reportPdf(rep, { cor: color = DEFAULT_COLOR, emojis = null, foto
     y += 6;
   };
 
-  const sectionHead = (s, cont = false) => {
+  // the name of the block and what is about it, side by side; when they don't fit, whole, in lines of their own
+  const headOf = (s, cont = false) => {
     const meta = sectionMeta(s);
     const title = `${withEmoji(s.name, emo)}${cont ? " (continuação)" : ""}`;
+    if (textWidth(title, 14, true) + 16 + textWidth(meta, 9) <= W - 26) return { title: [title], beside: meta, under: [], more: 0 };
+    const [rows, under] = [wrap(title, W - 26, 14, true), wrap(meta, W - 26, 9)];
+    return { title: rows, beside: "", under, more: (rows.length - 1) * 17 + 2 + under.length * 11 };
+  };
+  const sectionHead = (s, cont = false) => {
+    const h = headOf(s, cont);
     const color = okColor(s.color, A); // the notebook of the block in its color, as on the screen
     pdf.iconBox(M, y + 1, 19, IC.notebook, { color: color, fill: mixWhite(color, 0.16) });
-    pdf.text(M + 26, y + 14, title, { size: 14, bold: true, color: C.fg, tag: "H2" });
-    const room = W - 26 - textWidth(title, 14, true) - 16;
-    const metaLine = wrap(meta, Math.max(80, room), 9)[0] || "";
-    pdf.text(M + W, y + 14, metaLine, { size: 9, color: C.mut, align: "right" });
+    pdf.tag("H2", () => h.title.forEach((t, k) => pdf.text(M + 26, y + 14 + k * 17, t, { size: 14, bold: true, color: C.fg })));
+    if (h.beside) pdf.text(M + W, y + 14, h.beside, { size: 9, color: C.mut, align: "right" });
+    if (h.under.length) pdf.tag("P", () => h.under.forEach((t, k) => pdf.text(M + 26, y + 10 + h.title.length * 17 + k * 11, t, { size: 9, color: C.mut })));
+    y += h.more;
     pdf.line(M, y + 21, M + W, y + 21, { color: s.color, width: 1.5 });
     y += 30;
   };
 
   const drawBlock = (s) => {
-    if (y + 70 > BOTTOM) newPage();
+    if (y + 70 + headOf(s).more > BOTTOM) newPage();
     sectionHead(s);
     if (!s.pages.length) {
       pdf.text(M, y + 10, "Nenhuma folha escrita neste bloco.", { size: 10, color: C.mut });
