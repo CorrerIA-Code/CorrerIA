@@ -125,6 +125,19 @@ describe("a janela", () => {
     await waits(5);
     assert.match(text(s()), /Nenhuma medida anotada/);
   });
+  it("a resposta de uma pessoa que chega com a janela de outra já aberta não aparece nela", async () => {
+    const app = await newApp({ Davi: DAVI() });
+    const answers = {};
+    app.api.medidas = (who) => new Promise((ok) => (answers[who] = ok));
+    const first = app._openMeasures("Davi");
+    const second = app._openMeasures("Mimi");
+    answers.Davi({ medidas: DAVI() });
+    await first;
+    assert.match(text(app._renderMeasuresSheet()), /^Medidas de Mimi.* Lendo as medidas…$/);
+    answers.Mimi({ medidas: [] });
+    await second;
+    assert.match(text(app._renderMeasuresSheet()), /Nenhuma medida anotada/);
+  });
   it("Levar para o médico abre a folha já da pessoa", async () => {
     const app = await newApp({ Davi: DAVI() });
     await dialog(app);

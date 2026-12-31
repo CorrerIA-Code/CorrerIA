@@ -92,7 +92,10 @@ export const MeasurementsMixin = (Base) =>
     async _readMeasures(who) {
       if (!this._med || this._med.quem !== who) this._med = { quem: who, lista: null, erro: "", remedios: [] };
       try {
-        this._med = { ...this._med, lista: (await this.api.medidas(who)).medidas, erro: "" };
+        const { medidas: measures } = await this.api.medidas(who);
+        // a janela de outra pessoa já abriu: a pressão de Ana não aparece como a de Beto
+        if (this._med.quem !== who) return;
+        this._med = { ...this._med, lista: measures, erro: "" };
       } catch (err) {
         if (this._med.quem === who) this._med = { ...this._med, erro: err.message };
       }
