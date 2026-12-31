@@ -19,6 +19,7 @@ const { text, controls } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
 const { remainingText, quantityOnly } = await import("../../frontend/src/screens/routines/stock-ui.js");
 const { nowAttention } = await import("../../frontend/src/screens/routines/labels.js");
+const { numberOf } = await import("../../rootfs/app/services/medicine-stock.js");
 const { MockApi } = await import("../../frontend/preview/mock-api.js");
 const waits = (ms) => new Promise((r) => setTimeout(r, ms));
 const t = (v) => text(v).replace(/\s+/g, " ").trim();
@@ -74,12 +75,21 @@ describe("as frases e o campo", () => {
     assert.equal(remainingText({ tem: 0, un: "gota", uns: "gotas", dias: 0 }), "0 gotas, acabou");
     assert.equal(remainingText({ tem: 7.5, dias: null }), "7,5");
   });
-  it("só entram números e uma vírgula; o ponto vira vírgula", () => {
-    for (const [src, stays] of [["12", "12"], ["7.5", "7,5"], ["7,5,3", "7,53"], ["3 caixas", "3"], ["-4", "4"], ["", ""]]) {
+  it("só entram números, uma vírgula e o ponto, que é o dos milhares («1.200») ou o das casas («7.5»)", () => {
+    for (const [src, stays, n] of [["12", "12", 12], ["7.5", "7.5", 7.5], ["7,5,3", "7,53", 7.53], ["3 caixas", "3", 3], ["-4", "4", 4], ["1.200", "1.200", 1200], ["1.200,5", "1.200,5", 1200.5], ["0.125", "0.125", 0.125], ["7,5.3", "7,53", 7.53], ["", "", null]]) {
       const target = { value: src };
       assert.equal(quantityOnly({ target }), stays);
       assert.equal(target.value, stays, src);
+      assert.equal(numberOf(target.value), n, src);
     }
+  });
+  it("o frasco de 1.200 gotas, digitado letra por letra, é de 1200", async () => {
+    const app = await open([{ ...OMEGA, tem: 3 }]);
+    app._openSheet("comprei", { chave: app._stockFor("Ômega 3", "Davi").chave, ...OMEGA, n: "" });
+    const c = () => controls(app._renderBoughtSheet()).find((x) => /inputmode="decimal"/.test(x.attrs));
+    let written = "";
+    for (const letter of "1.200") written = writesText(c(), written + letter);
+    assert.match(t(app._renderBoughtSheet()), /fica com 1\.203 cápsulas/);
   });
 });
 

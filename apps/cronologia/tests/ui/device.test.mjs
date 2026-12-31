@@ -177,6 +177,18 @@ describe("o Aparelho no Opções da rotina", () => {
     await waits(230);
     assert.match(text(dialog()), /Robô aspirador/);
   });
+  it("os watts com o ponto dos milhares: 1.500 é 1500, e o que passa do limite é recusado", async () => {
+    const app = await newApp();
+    app._refuse = () => {};
+    for (const [written, stays] of [["1.500", 1500], ["7,5", 7.5], ["", undefined], ["0", null], ["9.000", null]]) {
+      app._sheet = "form";
+      app._form = { mode: "add", kind: "rotina", aparelho: null };
+      app._openSubSheet("aparelho", { modo: "marca", id: "sensor.tomada", faz: "terminou", aparelho: "Tomada", estados: [], ligado: written, outros: false });
+      await app._saveDevice();
+      if (stays === null) assert.deepEqual([app._sheet, app.avisos.at(-1)[0]], ["aparelho", "Escreva os watts, até 5000"], written);
+      else assert.deepEqual([app._sheet, app._form.aparelho.ligado], ["form", stays], written);
+    }
+  });
   it("fechar a janela enquanto a lista dos aparelhos vem não quebra a tela", async () => {
     const app = await newApp();
     edit(app);

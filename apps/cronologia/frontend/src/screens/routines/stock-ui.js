@@ -13,11 +13,14 @@ const lowercase = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 /** «12 comprimidos, acaba em 12 dias»; com doses que acabam antes da caixa, só o número. */
 export const remainingText = (e) => [howMuchText(e.tem, e), lowercase(runsOutText(e))].filter(Boolean).join(", ");
 
-/** O campo de quantidade: só números e a vírgula («7,5»); o que não é sai ao digitar. Devolve o que ficou. */
+/**
+ * O campo de quantidade: só números, uma vírgula («7,5») e o ponto, que o numberOf lê como os milhares («1.200») ou as casas («7.5»); trocado por
+ * vírgula ao digitar, o frasco de 1.200 gotas virava 1,2. O que não é sai ao digitar. Devolve o que ficou.
+ */
 export const quantityOnly = (e) => {
   const t = e.target.value;
-  const [integer, ...rest] = t.replace(/\./g, ",").replace(/[^\d,]/g, "").split(",");
-  const v = rest.length ? `${integer},${rest.join("")}` : integer;
+  const [integer, ...rest] = t.replace(/[^\d.,]/g, "").split(",");
+  const v = rest.length ? `${integer},${rest.join("").replace(/\./g, "")}` : integer;
   if (v !== t) e.target.value = v;
   return v;
 };

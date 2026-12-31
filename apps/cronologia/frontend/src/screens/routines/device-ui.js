@@ -5,6 +5,7 @@
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { tagOfThe } from "../../../../rootfs/app/services/touch-tag.js";
 import { ENABLE_W, MAX_W, VERB, sentenceFrom } from "../../../../rootfs/app/services/device-rules.js";
+import { numberOf } from "../../../../rootfs/app/services/medicine-stock.js";
 import { again, didNotCome } from "../../shared/search.js";
 import { failedMsg } from "../../helpers/util.js";
 import { icon } from "../../helpers/icon.js";
@@ -157,8 +158,8 @@ export const DeviceMixin = (Base) =>
       if (saving) return;
       if (!id) return this._showToast("Escolha o aparelho"), this._refuse("aparelho");
       if (otherItems && !states.length) return this._showToast("Toque no estado que quer dizer que terminou"), this._refuse("estados");
-      const watts = Number(String(onFrom || "").replace(",", "."));
-      if (onFrom && !(watts > 0 && watts <= MAX_W)) return this._showToast(`Escreva os watts, até ${MAX_W}`), this._refuse("ligado");
+      const watts = numberOf(onFrom, MAX_W); // «1.500» são os milhares, não 1,5
+      if (onFrom && !watts) return this._showToast(`Escreva os watts, até ${MAX_W}`), this._refuse("ligado");
       await this._storesDevice({ id, faz: does, modo: mode, aparelho: device, ...(states.length ? { estados: states } : {}), ...(watts ? { ligado: watts } : {}) });
     }
 
