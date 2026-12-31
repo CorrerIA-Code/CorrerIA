@@ -1203,7 +1203,7 @@ function repeatMealPlan(store, b, a, now) {
   const target = past.find((w) => w.de <= which && which <= w.ate);
   if (!target) throw new ToolError(past.length ? `Nada guardado nessa semana. As que há: ${past.map((w) => `${dayLabel(w.de)} a ${dayLabel(w.ate)}`).join("; ")}.` : "Nenhuma semana guardada ainda: o cardápio fica guardado depois que o dia passa.");
   const { block, dias: days } = store.repeatCardapio(b.id, target.de, now);
-  if (!days.length) return { texto: "Os próximos 7 dias já têm algo escolhido: nada mudou." };
+  if (!days.length) return { texto: "Os próximos 7 dias já têm algo escolhido: nada mudou.", events: [] };
   return { texto: `Repetida a semana de ${dayLabel(target.de)} a ${dayLabel(target.ate)}: ${days.map((d) => `${dayLabel(d.dia)}: ${d.oque}`).join("; ")}.`, events: [{ kind: "block", block }] };
 }
 

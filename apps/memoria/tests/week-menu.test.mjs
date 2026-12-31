@@ -195,7 +195,9 @@ describe("repetir uma semana, pela ferramenta", () => {
     assert.throws(() => run("mudar_cardapio", { repetir: "2026-12-02" }), /Nada guardado nessa semana\. As que há: 19\/12\/2026 a 25\/12\/2026\./);
     assert.equal(run("mudar_cardapio", { repetir: "2026-12-22" }), "Repetida a semana de 19/12/2026 a 25/12/2026: 27/12/2026: Lasanha; 29/12/2026: Peixe.");
     assert.deepEqual(shop.block(b.id).menu["2026-12-27"], { page: l.id });
-    assert.match(run("mudar_cardapio", { repetir: "2026-12-22" }), /já têm algo escolhido/);
+    const again = callTool("mudar_cardapio", { repetir: "2026-12-22" }, { store: shop, now: TODAY });
+    assert.match(again.texto, /já têm algo escolhido/);
+    assert.deepEqual(again.events, [], "o servidor percorre os avisos: sem a lista, a resposta virava um erro");
     assert.throws(() => shop.repeatCardapio("naoexiste1", "2026-12-19"), /bloco foi apagado/);
     assert.throws(() => shop.repeatCardapio(b.id, "2026-02-30"), /dia inválido/);
   });
