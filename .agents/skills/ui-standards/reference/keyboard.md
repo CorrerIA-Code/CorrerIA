@@ -5,7 +5,7 @@ As regras do teclado no computador e no celular.
 ## Teclado
 
 - **No celular, nada abre o teclado sozinho**: ali, o teclado só abre quando a pessoa toca no campo. Abrir uma aba, uma janela, a Conversa ou um
-  formulário não põe o foco num campo; o foco que o app põe só vale se a pessoa já estava escrevendo (o `tecladoCalmo`
+  formulário não põe o foco num campo; o foco que o app põe só vale se a pessoa já estava escrevendo (o `calmKeyboard`
   segura isso em todos os apps; `data-escrever` marca uma área onde o toque é para escrever, como a folha do MemorIA).
 - **No computador, o cursor já no campo**, para sair digitando (o `accessibility.js`, igual em todos): na janela que abre, o primeiro campo de texto que se
   vê sem rolar; na tela que chega (uma aba, um botão, o Voltar, o módulo que abre), o **Procurar** dela. Numa tela sem ele em que se escreve (a
@@ -52,7 +52,7 @@ As regras do teclado no computador e no celular.
   (o `accessibility.js` põe o `aria-pressed`) ou diz sozinha; o dia de hoje e a hora de agora, o `aria-current`. O desenho com letras é
   `role="img"` com os números no `aria-label`. Um aviso sem lugar na tela: `accessibility.say("…")`. O `screen_reader.py` confere (a skill `testing`).
 - Com o foco num campo, ou quando o teclado muda a altura da tela, as páginas em volta do app (a do Home Assistant)
-  voltam para o começo (`tecladoCalmo`).
+  voltam para o começo (`calmKeyboard`).
 - **A tecla / leva ao Procurar**: no
   computador, a tecla **/** põe o cursor no **Procurar** da tela; numa tela sem ele, abre a busca do app. Não vale com uma
   janela aberta, com o Ctrl, o Alt ou o Cmd apertado nem enquanto se escreve. O campo mostra a dica «/» no fim, só com

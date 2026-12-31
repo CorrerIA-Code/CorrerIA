@@ -20,7 +20,7 @@ site que deve responder igual.
 ## Na tela
 
 1. Cartão, passo ou frase que só existe com o Home Assistant pergunta antes ao `appsDoSite.casa()` (`ha`, `aparelhos`) e some
-   quando não há. O `shared/web/site-apps.js` explica o que mais ele diz (`maquina`, `semPasta`…).
+   quando não há. O `shared/web/site-apps.js` explica o que mais ele diz (`maquina`, `noFolder`…).
 2. Frase que serve nos dois casos não cita o Home Assistant: «a casa», «as pessoas da casa». Nunca «para o Home Assistant» no
    nome, na descrição ou no manual do app.
 3. Endereço da tela sempre relativo, ou pelo `new-tab.js`: no site é `/correria/<app>`, no Home Assistant é `/<slug>`.

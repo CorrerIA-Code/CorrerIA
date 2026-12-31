@@ -58,7 +58,7 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
 - **O Adicionar do alto se chama Adicionar**: o texto à vista é sempre **Adicionar**, em toda tela; o que ele cria
   muda com a tela (a regra de cima), e só o nome para o leitor de tela diz o quê («Adicionar: nova lista»; o `title`, «Nova
   lista»). Abrindo o menu de tipos, os dois dizem «Adicionar». Os botões dentro da tela (o **Nova <coisa>** do fim da
-  lista, o da tela vazia, o de uma seção da ficha) continuam com o nome do que criam. O modelo é o `botaoAdicionar` do
+  lista, o da tela vazia, o de uma seção da ficha) continuam com o nome do que criam. O modelo é o `addButton` do
   CorrerIA.
 - **Mais** é um menu: as funções do app (cada uma com a sua tela), depois **Configurações** (o ícone de ajustes, não a
   engrenagem) e por último **Sobre**. É um cartão com uma linha por tela: o ícone num quadrado, o nome, uma linha do que é

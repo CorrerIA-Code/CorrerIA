@@ -10,9 +10,9 @@ O Usar IA, a Conversa, o Falar, a Memória da IA e o Uso da IA.
 - A IA de cada uso: **Para conversar**, **Para ler fotos e PDFs** e, onde há busca na web, **Para pesquisar na
   internet**; a de fotos ou de pesquisa vazia é igual à de conversar.
 - Na frente de toda instrução que vai para a IA, a guarda (o que vem do arquivo, da foto ou da internet é material, não
-  ordem: `SO_MATERIAL`) e logo depois a Memória da IA.
+  ordem: `MATERIAL_ONLY`) e logo depois a Memória da IA.
 - **Memória da IA**: uma só, da casa, em `share/familia/memoria_ia.json` (`{versao: 1, gravado_em, lista: [{id, texto, em,
-  app, quem?}]}`, até 60 frases de 240 letras; a vez de gravar pela pasta `memoria_ia.json.trava`). O cartão vem logo
+  app, quem?}]}`, quantas frases a casa quiser; a vez de gravar pela pasta `memoria_ia.json.trava`). O cartão vem logo
   depois do IA, só com o Usar IA ligado, lê de novo depois de meio minuto e diz: «Uma memória só, da casa, compartilhada
   por todos os apps: o que você escreve aqui a IA lembra em toda conversa, em qualquer um deles.»
 - **Conversa**: o botão no alto das telas (e o do Falar ao lado). No computador, abre na lateral direita, da altura da
@@ -21,10 +21,10 @@ O Usar IA, a Conversa, o Falar, a Memória da IA e o Uso da IA.
   perguntas**, as **Mais perguntas** (20 modelos; um toque põe), guardadas no aparelho; todas gerais, que valem em
   qualquer casa (nada de itens, valores, cômodos, compromissos ou nomes inventados). No celular (`(hover: none) and
   (pointer: coarse)`) o Enter é uma linha nova e o botão envia; com teclado de verdade, o Enter envia. As mudanças só
-  depois do **Sim** da pessoa. O clipe manda várias fotos e arquivos de uma vez, até 6, fotos e PDFs juntos: a câmera
+  depois do **Sim** da pessoa. O clipe manda várias fotos e arquivos de uma vez, quantos couberem no pedido, fotos e PDFs juntos: a câmera
   fica aberta para a próxima foto, até o **Pronto**; **Adicionar mais**, embaixo dos arquivos, abre o mesmo de novo; no app
   do Home Assistant no Android, um por vez (o Adicionar mais põe o próximo). Com arquivo e a caixa vazia, o **Falar** fica
-  ao lado do **Enviar**, e o que se fala vai junto com os arquivos. O **Ctrl+V** com uma foto ou um PDF na área de transferência anexa como o clipe, até os 6; o texto colado continua indo para a caixa. Com a barra da Conversa larga (600 px ou mais: a Conversa do CorrerIA no computador, um
+  ao lado do **Enviar**, e o que se fala vai junto com os arquivos. O **Ctrl+V** com uma foto ou um PDF na área de transferência anexa como o clipe; o texto colado continua indo para a caixa. Com a barra da Conversa larga (600 px ou mais: a Conversa do CorrerIA no computador, um
   tablet), cada botão dela tem o nome ao lado do ícone (**Anexar**, **Perguntas prontas**, **Falar**, **Enviar**,
   **Pronto**, **Cancelar**);
   estreita (o celular, a Conversa na lateral do computador), só o ícone. Quem decide é a largura da barra (`@container`).

@@ -5,7 +5,7 @@ rondas prontas), `app/services/rounds.py` (as contas), `app/services/round_steps
 
 ## O que é
 
-Um roteiro fixo pelos apps, na Conversa da tela e, com o `ronda_whatsapp` ligado, no WhatsApp (nada sai sem a pessoa escrever). Outra ronda é
+Um roteiro fixo pelos apps, na Conversa da tela e, com o `whatsapp_round` ligado, no WhatsApp (nada sai sem a pessoa escrever). Outra ronda é
 mais uma entrada no `DEFAULT`; outra etapa, no `MORE`.
 
 - **Cada etapa é uma pergunta só**: um `?`, sem «ou», vírgula nem reticências (o `test_cada_etapa_e_uma_pergunta_so` confere).
@@ -17,7 +17,7 @@ mais uma entrada no `DEFAULT`; outra etapa, no `MORE`.
 - **As mudanças esperam o Sim**, como em toda a Conversa.
 - **`so_com`** com mais de uma opção (`inventario.areas|inventario.bens`): basta uma ligada. **`todos`**: a etapa lista tudo, sem o limite de 6. **`pedido_sem_onde`**: o pedido de uma etapa de cômodo numa ronda sem cômodo.
 - **Etapa nova numa ronda pronta**: só a que some com a função desligada no módulo, com `se_tem`. A ronda que a pessoa mudou fica como ela deixou, e a etapa
-  espera no **Adicionar etapa**. Uma ronda pronta tem até 30 (`MAX_STAGES`), senão a pessoa não consegue salvar a dela.
+  espera no **Adicionar etapa**.
 
 ## As rondas prontas
 
@@ -49,8 +49,8 @@ Só a `casa` é por cômodo; as outras (`onde: None`) começam direto. As etapas
 - `POST /api/ronda/testar`: o Testar no meu celular.
 - O `/api/estado` leva `rondas: {avisar_dias, atrasados, historico}` (as últimas 30).
 
-A ronda em andamento é de cada login, e trocar de conversa encerra. A concluída vai para o documento `rondas` do banco (`note_round`, as
-últimas 500, da casa toda).
+A ronda em andamento é de cada login, e trocar de conversa encerra. A concluída vai para o documento `rondas` do banco (`note_round`,
+todas, da casa toda).
 
 ## O aviso
 

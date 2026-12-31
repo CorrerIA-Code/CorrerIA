@@ -27,7 +27,7 @@ o `arquivo` deles no `DOCS` (nos apps em Python, em `app/data/`; nos em Node, no
 2. **Lista de registros vira tabela**: ponha a chave em `listas` ou `mapas` do documento. Cada registro tem um `id` que não muda.
 3. **Campo novo**: quem lê aceita o registro sem ele. Um banco de versão antiga abre sempre; o Importar também aceita o
    arquivo antigo. Mudou o formato? Converta ao ler, uma vez, e teste com um exemplo do formato de antes.
-4. **Visão** (`v_…`): dado novo que alguém abriria no Excel ganha a coluna no `VISOES`, com nome em português. Nada de chave,
+4. **Visão** (`v_…`): dado novo que alguém abriria no Excel ganha a coluna no `VIEW_MODES`, com nome em português. Nada de chave,
    senha nem coisa privada numa visão.
 5. **Exportar, Backup, Importar, Versões e Começar do zero** passam a cuidar do documento novo: confira os cinco.
 6. **Antes de apagar ou trocar muito**, o app guarda uma cópia em Versões anteriores.

@@ -5,8 +5,8 @@ Mudar um formato exige mudar os dois lados na mesma versão. Os arquivos `.py` c
 ## O item vendido no InventarIA
 
 O `share/correria/chrome.json` traz `venda: 1` quando o CorrerIA atende estas rotas. Só o InventarIA usa, com a chave do
-`share/inventario/correria.json` (`Authorization: Bearer` e `X-App: inventario`), pela porta interna. Não dependem da chave **Os apps
-podem usar estas chaves** nem de IA. 400 `{erro}` o pedido, 401 a chave, 403 outro app.
+`share/inventario/correria.json` (`Authorization: Bearer` e `X-App: inventario`), pela porta interna. Não dependem da chave **Dividir com os
+outros módulos** nem de IA. 400 `{erro}` o pedido, 401 a chave, 403 outro app.
 
 - `POST /api/central/venda/ver` `{"id", "nome", "carro": true|false, "carros": ["o nome do carro no CronologIA"]}` →
   `{"itens": [{"id", "app", "tipo": "evento"|"carro"|"fixo"|"tarefa", "nome", "diz"}], "mudos": ["o app que não respondeu"]}`.
