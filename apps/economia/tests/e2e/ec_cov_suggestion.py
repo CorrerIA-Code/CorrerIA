@@ -52,7 +52,7 @@ async def main():
             check(r == [False, False, True, "Com chave true", True, False, 1], f"o abrir e fechar das seções: pelo botão de dentro do título e pelo cabeçalho todo ({r})")
 
             # -- o cupom do resumo das ofertas
-            r = await pg.evaluate("""() => { const T = ECO_T, c = T.CAT; T.CAT = T.D.categorias[0]; T.renderSummary(); const a = [document.getElementById('sum-coupon').textContent, document.getElementById('sum-coupon-s').textContent];
+            r = await pg.evaluate("""() => { const T = ECO_T, c = T.CAT; T.CAT = T.D.categorias.find((x) => x.id === 'mercados'); T.renderSummary(); const a = [document.getElementById('sum-coupon').textContent, document.getElementById('sum-coupon-s').textContent];
               T.CAT.cupons = T.CAT.cupons.filter((x) => x.codigo !== 'VERDE10'); T.renderSummary(); a.push(document.getElementById('sum-coupon').textContent, document.getElementById('sum-coupon-s').textContent);
               T.CAT = c; return a; }""")
             check(r[0] == "VERDE10" and "dez por cento em frutas" in r[1], f"o cupom de maior valor, em texto ({r[:2]})")
