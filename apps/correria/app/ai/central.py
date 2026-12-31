@@ -223,7 +223,7 @@ class Central:
                 raise _error(404, "Não achei.")
             app = self._who(hdr)
             if service != "pagina" and not cfg.get("central_apps"):
-                raise _error(403, "A central está desligada no CorrerIA (Configurações › Integrações › Chaves para os módulos).")
+                raise _error(403, "A opção Dividir com os outros módulos está desligada no CorrerIA (Mais › Configurações › Integrações › Chaves para os módulos).")
             if not isinstance(body, dict):
                 raise _error(400, "Pedido inválido.")
             try:

@@ -109,7 +109,7 @@ def via_correria(texts, central, key, app, timeout=20):
         except urllib.error.HTTPError as e:
             waits, d = _waits(e)
             if e.code in (401, 403):
-                raise SemanticError("O CorrerIA recusou o pedido: a chave não confere ou a central está desligada no CorrerIA.", e.code) from e
+                raise SemanticError("O CorrerIA recusou o pedido: a chave não confere ou a opção Dividir com os outros módulos está desligada lá.", e.code) from e
             if e.code == 429:
                 raise SemanticError("O CorrerIA pediu para esperar.", 429, waits) from e
             raise SemanticError(str(d.get("erro") or f"O CorrerIA respondeu com erro {e.code}."), e.code) from e

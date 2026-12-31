@@ -139,7 +139,7 @@ class Transport(Scenario):
         hdr, body = requests[0]
         self.assertEqual((hdr.get("Authorization"), hdr.get("X-App")), ("Bearer chave-do-app", "economia"))
         self.assertEqual((body["tipo"], len(body["textos"][1])), ("SEMANTIC_SIMILARITY", 2000))
-        for code, body_r, msg, waits in ((401, {}, "a chave não confere ou a central está desligada", None), (403, {}, "a chave não confere", None),
+        for code, body_r, msg, waits in ((401, {}, "a chave não confere ou a opção Dividir com os outros módulos está desligada", None), (403, {}, "a chave não confere", None),
                                              (429, {"espera": 12}, "pediu para esperar", 12), (503, {"erro": "Sem a chave do Gemini no CorrerIA."}, "Sem a chave do Gemini", None)):
             self.stores.route_list["/api/central/embeddings"] = lambda p, c_=code, r_=body_r: (c_, r_)
             with self.assertRaisesRegex(sen.SemanticError, msg) as e:
@@ -321,7 +321,7 @@ class Choice(Scenario):
         S._SEMANTIC_CACHE.d = {}
         self.assertIsNone(S.semantic_vectors(S.load_config(), ["Arroz"]))
         self.assertEqual(S.semantic_status(S.load_config())["erro"], S.ENABLE_IN_CORRERIA, "1.121.0: na tela, o que fazer")
-        self.assertIn("comparar pelo sentido: O CorrerIA recusou o pedido: a chave não confere ou a central está desligada no CorrerIA.", self.log)
+        self.assertIn("comparar pelo sentido: O CorrerIA recusou o pedido: a chave não confere ou a opção Dividir com os outros módulos está desligada lá.", self.log)
 
     def test_o_item_da_lista_pelo_sentido(self):
         S = self.S

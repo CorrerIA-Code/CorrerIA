@@ -351,7 +351,7 @@ class TestAccess(Base):
         S.save_config({"central_apps": False})
         st, r = self.central("embeddings", body)
         self.assertEqual(st, 403)
-        self.assertIn("desligada", r["erro"])
+        self.assertIn("A opção Dividir com os outros módulos está desligada no CorrerIA", r["erro"])  # o nome que a tela mostra
         self.assertEqual(S.CENTRAL.serve("/api/central/outra", {}, {}, {})[0], 404)
 
     def test_pedido_ruim(self):
