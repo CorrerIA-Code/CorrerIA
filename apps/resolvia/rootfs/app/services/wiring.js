@@ -20,7 +20,7 @@ import { attachmentInfo } from "../routes/photos.js";
 import { publishPresence } from "../integrations/presence.js";
 import {
   TOKEN, SHARE_DIR, store, PHOTO_DIR, stored, todoStates, notifyData, repeatOn, historyLog, scoreboard, roomsOn, equipsOn, assetsOn, itemsOn,
-  ownersOn, isTimeOn, splitOnMark, sheetsOn, sheets, repairsAreOn, HA_REST, ai, userOf, ages,
+  ownersOn, isTimeOn, splitOnMark, sheetsOn, sheets, repairsAreOn, HA_REST, ai, userOf, adminsOnly, ages,
 } from "./context.js";
 import { taskKey } from "../helpers/task-key.js";
 
@@ -97,6 +97,7 @@ export const tools = new Tools({
   },
   createList,
   userOf,
+  adminsOnly: async (person, action) => adminsOnly(await userOf(person), action),
   pointsPlan,
   pointsDone,
   roomsFromEquips,

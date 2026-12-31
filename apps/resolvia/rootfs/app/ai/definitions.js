@@ -170,7 +170,7 @@ export function toolList(on) {
     {
       nome: "nova_lista",
       titulo: "Nova lista",
-      descricao: "Cria uma lista de tarefas no Home Assistant (uma Lista de tarefas local), com a cor no ResolvIA.",
+      descricao: "Cria uma lista de tarefas no Home Assistant (uma Lista de tarefas local), com a cor no ResolvIA. Só para quem administra.",
       entrada: obj({ nome: { type: "string" }, cor: { type: "string", enum: COLORS } }, ["nome"]),
       grava: true,
     },

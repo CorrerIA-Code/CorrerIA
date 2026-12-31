@@ -72,7 +72,11 @@ export class Tools extends ListTools(TaskTools(RoomTools(SuggestTools(PhotoTools
       anexos: () => this.anexos(a),
       apagar_repeticoes: () => this.deleteRepeats(on),
       fazer_backup: () => this.makeBackup(),
-      nova_lista: () => this.newList(a),
+      nova_lista: async () => {
+        const no = this.c.adminsOnly && (await this.c.adminsOnly(person, "listas")); // Como na tela (routes/session.js)
+        if (no) throw err(no.message);
+        return this.newList(a);
+      },
       editar_lista: () => this.editList(a, on),
       ler_arquivo: () => this.readFile(a, attachment, attachments),
       alterar_tarefas: () => this.updateSeveral(a, on),

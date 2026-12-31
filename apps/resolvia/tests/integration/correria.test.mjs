@@ -339,6 +339,14 @@ describe("2.128.0: Nova lista (resolvia/lists/create)", () => {
     await assert.rejects(who.call("resolvia/lists/create", { name: "De ninguém" }), { code: "unauthorized" });
     const ana = await stack.client({ "x-remote-user-id": "u-ana" });
     assert.deepEqual(await ana.call("resolvia/lists/create", { name: "Da Ana" }), { texto: "Lista criada: Da Ana. id: todo.da_ana" });
+    // pela IA, a mesma regra: vale quem pede
+    const { chave: key } = JSON.parse(fs.readFileSync(path.join(stack.dirs.share, "resolvia", "correria.json"), "utf8"));
+    const ask = async (pessoa) => {
+      const r = await fetch(`${stack.appUrl}/api/integracao/ferramentas`, { method: "POST", headers: { authorization: `Bearer ${key}` }, body: JSON.stringify({ nome: "nova_lista", argumentos: { nome: "Pela IA" }, pessoa }) });
+      return [r.status, await r.json()];
+    };
+    assert.deepEqual(await ask({ id: "person.beto" }), [400, { erro: "Só quem administra cria listas." }]);
+    assert.deepEqual(await ask({ id: "person.ana" }), [200, { texto: "Lista criada: Pela IA. id: todo.pela_ia" }]);
   });
 });
 
