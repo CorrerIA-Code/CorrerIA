@@ -24,7 +24,7 @@ A folha leva o nome, a foto, o rendimento, o tempo, os ingredientes, o modo de p
 
 No **⋯** da folha: leva os ingredientes de uma receita para a lista do EconomIA. Aparece com **Receitas do MemorIA** ligado nas Opções de lá, numa folha que tem o que comprar.
 
-- Os itens são as linhas com caixa de marcar. Sem nenhuma caixa, são as linhas embaixo de **Ingredientes**, as com um traço ou, se não houver, as que começam com uma medida («200 g de farinha»). Até 60 por vez.
+- Os itens são as linhas com caixa de marcar. Sem nenhuma caixa, são as linhas embaixo de **Ingredientes**, as com um traço ou, se não houver, as que começam com uma medida («200 g de farinha»).
 - A medida sai do nome: «2 xícaras de leite» vira **Leite**. Toque no nome para corrigir. A quantidade da folha não vai.
 - Vêm desmarcados o item já marcado na folha, a água, o que já está na lista e o que foi comprado há até 7 dias. O círculo marca de novo.
 - O item entra na lista padrão do EconomIA, e o **Desfazer** tira os que entraram. A folha não muda. Só os nomes vão.
