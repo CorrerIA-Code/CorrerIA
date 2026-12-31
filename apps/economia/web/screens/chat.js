@@ -437,7 +437,7 @@ function renderAfterChat(){ renderList(); renderScreenOffers(); renderHist(); re
 function doAllChat(m){
   var every = arr(m && m.acoes).filter(isPending), made = 0, puts = 0, changed = 0;
   every.every(function(a){
-    if (!doChatAction(a, true)) return a.tipo !== 'buscar';  // sem o CEP, nenhuma busca começa: o aviso sai uma vez
+    if (!doChatAction(a, true)) return a.tipo !== 'buscar' || itemFromList(a.produto) < 0;  // sem o CEP, nenhuma busca começa: o aviso sai uma vez
     a.feito = true; made++;
     if (a.tipo === 'por_na_lista') puts++;
     if (a.tipo !== 'buscar') changed++;

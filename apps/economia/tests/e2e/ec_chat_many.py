@@ -67,6 +67,14 @@ async def main():
         await pg.evaluate("() => document.querySelector('[data-acao=\"chat\"]').click()")
         got = await pg.evaluate(BUTTONS)
         check(got[-1] == "Ver mais (6)" and got[0] == f"Na lista: {PRODUCTS[0]}", f"a resposta guardada inteira ({got})")
+        # um Buscar o preço de um que já saiu da lista não segura os de baixo
+        api.responses["POST api/chat"] = (200, {"resposta": "Certo.", "acoes": [{"tipo": "buscar", "produto": "Saiu da lista"}, {"tipo": "por_na_lista", "produto": "Vassoura de Exemplo"},
+                                                                               {"tipo": "por_na_lista", "produto": "Balde de Exemplo"}]})
+        await asks(pg, "põe a vassoura e o balde")
+        await pg.click("#chatMsgs [data-chat-all] >> nth=-1")
+        await pg.wait_for_timeout(600)
+        check([x["produto"] for x in api.bodies("PUT api/config")[-1]["lista"]][-2:] == ["Vassoura de Exemplo", "Balde de Exemplo"], "os de baixo entraram")
+        check(await pg.text_content("#toast") == "2 de 3 feitas", f"diz quantas ({await pg.text_content('#toast')})")
         # um que não está mais na lista: o aviso diz quantas deram, e o botão dele fica
         api.responses["POST api/chat"] = (200, {"resposta": "Certo.", "acoes": [{"tipo": "comprei", "produto": "Arroz"}, {"tipo": "tirar_da_lista", "produto": "Sumiu"},
                                                                                {"tipo": "abrir", "tela": "ofertas"}]})
