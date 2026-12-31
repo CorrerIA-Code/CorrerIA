@@ -20,7 +20,7 @@ body.with-dialog #toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .t-l1 .cat-tag { flex: none; max-width: 40%; }
 .t-g .cat-tag { border-radius: 10px; white-space: normal; }  /* O nome inteiro, como nas capas; o comprido entrava embaixo do botão do episódio */
 .headings.short-ones .heading { padding: 11px 0; min-height: 48px; }
-.headings.short-ones .heading b { font-size: 16px; -webkit-line-clamp: 1; }
+.headings.short-ones .heading b { font-size: 16px; }
 .headings.short-ones .plus-one { min-height: 50px; }
 .ssum { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -2px 0 6px; }
 .ssum.sel .sel-n { flex: 1; min-width: 0; font-weight: 600; }

@@ -91,7 +91,7 @@ ul.zips b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .t-out { display: flex; align-items: center; gap: 4px; color: var(--accent-text); font: 600 13px/1.3 var(--font); }
 .t-out .ic-s { flex: none; width: 15px; height: 15px; }
 .t-l1 > .cat-dot { flex: none; }
-.heading b { font: 600 19px/1.15 var(--font-d); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.heading b { font: 600 19px/1.15 var(--font-d); overflow-wrap: anywhere; } /* o nome inteiro; o comprido passa para a linha de baixo */
 .heading small { color: var(--muted); font-size: 14px; line-height: 1.3; }
 .heading small.dest { color: var(--accent-text); font-weight: 600; }
 .front-cover { flex: none; width: 46px; height: 69px; border-radius: 8px; background: var(--card-2); object-fit: cover; display: grid; place-items: center; color: var(--muted); overflow: hidden; }

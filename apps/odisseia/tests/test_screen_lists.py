@@ -54,6 +54,28 @@ class Lists(unittest.TestCase):
                 self.assertEqual(pg.evaluate("() => [...document.querySelectorAll('.sort [data-a=ordenar]')].map(b => b.dataset.v)"), ["data", "nome", "ano"])
                 pg.close()
 
+    def test_o_nome_comprido_inteiro(self):
+        """O nome de um título sai inteiro, na linha de baixo quando não cabe, no Lista e no Capas do celular; as bolinhas de quem, o ano e o que vem à direita ficam no lugar."""
+        twins = [f"A Volta do Farol Distante e os Segredos da Ilha das Marés Vivas, parte {x}" for x in ("um", "dois")]
+        self.home(*[I.movie(i, n, ano=2001, duracao=95, quem=["person.ana", "person.beto"]) for i, n in enumerate(twins, 1)], I.movie(3, "Rio Lua", ano=1999, quem=["person.ana"]))
+        rows = """() => [...document.querySelectorAll('#resultado .heading')].filter(h => h.getClientRects().length).map(h => { const b = h.querySelector('b'), r = e => e.getBoundingClientRect(), n = r(b);
+          return { nome: b.textContent, cortado: b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1, linhas: Math.round(n.height / parseFloat(getComputedStyle(b).lineHeight)),
+            porCima: [...h.querySelectorAll('.people-mini, .year, small, .front-cover')].some(e => { const q = r(e); return q.width && q.left < n.right - 1 && q.right > n.left + 1 && q.top < n.bottom - 2 && q.bottom > n.top + 2; }) }; })"""
+        for width, theme_name in ((320, "light"), (390, "dark"), (1280, "light")):
+            for view in ("lista", "capas"):
+                if view == "capas" and width > 1000:
+                    continue  # no computador, o Capas é a parede
+                with self.subTest(largura=width, ver=view):
+                    pg = self.go_to(width, theme_name=theme_name)
+                    pg.click(f".view-as [data-a=modo][data-v={view}]")
+                    pg.wait_for_selector("#resultado .heading")
+                    got = {x["nome"]: x for x in pg.evaluate(rows)}
+                    self.assertEqual(sorted(got), sorted([*twins, "Rio Lua"]))
+                    self.assertEqual([n for n, x in got.items() if x["cortado"] or x["porCima"]], [])
+                    self.assertEqual(got["Rio Lua"]["linhas"], 1, "o curto continua numa linha")
+                    self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), width)
+                    pg.close()
+
     def test_nos_concluidos_pela_data(self):
         self.home(*[dict(f, situacao="visto", visto_em=v) for f, v in ((F1, "2026-11-01"), (F2, "2026-11-20"), (F3, "2026-10-01"))])
         pg = self.go_to(390, "vistos")
