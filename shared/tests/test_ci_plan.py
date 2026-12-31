@@ -1,7 +1,10 @@
 """O que o GitHub testa (tools/ci_plan.py): cada app com os visuais dele também no Firefox e no WebKit, e só arquivos que existem."""
 import io
 import os
+import re
+import subprocess
 import sys
+import tempfile
 import unittest
 import unittest.mock as mock
 import urllib.error
@@ -46,6 +49,28 @@ class Browsers(unittest.TestCase):
                 self.assertEqual({f"apps/{app}/{folder}" for folder, _ in suites} | packages, there | packages)
                 if len(suites) > 1:
                     self.assertEqual(ci_plan.UNIT[app]["parts"], len(suites), "uma máquina para cada pasta")
+
+    def test_mudou_o_que_monta_ou_testa_os_apps_todos_rodam(self):
+        with open(os.path.join(ROOT, "tools", "build.py"), encoding="utf-8") as f:
+            text = f.read()
+        used = {f"tools/{n}.py" for n in re.findall(r"^import (\w+)$", text, re.M)} | {f"tools/{n}" for n in re.findall(r"[\w-]+\.mjs", text)} | {"tools/build.py", "tools/test.py", "tools/browser/sitecustomize.py"}
+        for name in sorted(f for f in used if os.path.isfile(os.path.join(ROOT, f))):
+            with self.subTest(name=name):
+                self.assertEqual(ci_plan.changed_apps([name]), list(ci_plan.NAMES))
+
+    def test_o_arquivo_que_mudou_de_app_conta_nos_dois(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(ci_plan, "ROOT", folder):
+            def git(*args):
+                subprocess.run(["git", "-C", folder, "-c", "user.name=Ana", "-c", "user.email=ana@exemplo.com", "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
+            for app in ("gerencia", "odisseia"):
+                os.makedirs(os.path.join(folder, "apps", app, "app"))
+            with open(os.path.join(folder, "apps", "gerencia", "app", "x.py"), "w", encoding="utf-8") as f:
+                f.write("A = 1\n" * 30)
+            git("init", "-q", "-b", "main")
+            git("add", ".")
+            git("commit", "-q", "-m", "antes")
+            git("mv", "apps/gerencia/app/x.py", "apps/odisseia/app/x.py")
+            self.assertEqual(ci_plan.changed_files("main"), ["apps/gerencia/app/x.py", "apps/odisseia/app/x.py"])
 
     def test_sem_nada_mudado_sem_trabalho(self):
         self.assertEqual({k: v for k, v in ci_plan.tests([]).items() if v}, {})

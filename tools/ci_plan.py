@@ -43,7 +43,7 @@ NAMES = {"resolvia": "ResolvIA", "cronologia": "CronologIA", "memoria": "MemorIA
 # os programas à parte (extras/<nome>): têm imagem e testes próprios, mas não são módulos, e nenhuma conta de módulos passa por aqui
 EXTRAS = {"mcp-brasil": "MCP Brasil"}
 # mudou um destes, mudou o jeito de testar: todos os apps
-EVERYONE = ("tools/sync_shared.py", "tools/coverage.py", "tools/build.py", "tools/join_web.py", "tools/build_web.mjs", "tools/ci_plan.py", "package.json", "package-lock.json", ".github/actions/", ".github/workflows/tests.yml")
+EVERYONE = ("tools/sync_shared.py", "tools/coverage.py", "tools/build.py", "tools/join_web.py", "tools/build_web.mjs", "tools/build_lit.mjs", "tools/link_agents.py", "tools/test.py", "tools/browser/", "tools/ci_plan.py", "package.json", "package-lock.json", ".github/actions/", ".github/workflows/tests.yml")
 SILENT = re.compile(r"^apps/([^/]+/(AGENTS|CLAUDE)\.md|\.gitignore)$|^apps/[^/]+/\.claude/")  # não muda o app nem os testes
 
 
@@ -53,7 +53,7 @@ def git(*args):
 
 def changed_files(base="origin/main"):
     since = git("merge-base", base, "HEAD").strip()
-    return sorted({f for f in (git("diff", "--name-only", since) + git("ls-files", "--others", "--exclude-standard")).splitlines() if f})
+    return sorted({f for f in (git("diff", "--name-only", "--no-renames", since) + git("ls-files", "--others", "--exclude-standard")).splitlines() if f})
 
 
 def changed_apps(files):
