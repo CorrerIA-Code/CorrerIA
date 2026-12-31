@@ -118,7 +118,7 @@ FOODS = {
     "Café e chá": """Café Pilão | Pilão | Café Pilão tradicional | Café Pilão extraforte | Café Pilão a vácuo | Café Pilão em cápsula | Café 3 Corações |
         3 Corações | Café 3 Corações tradicional | Café 3 Corações extraforte | Cápsula 3 Corações | Cápsula Três | Café Melitta | Melitta |
         Café Melitta tradicional | Café Melitta extraforte | Filtro de papel Melitta | Filtro de café Melitta | Café Pelé | Pelé | Café Santa Clara |
-        Santa Clara | Café do Ponto | Café Caboclo | Caboclo | Café Seleto | Seleto | Café Marata | Café Maratá | Café Pimpinela | Café Bom Jesus |
+        Santa Clara | Café do Ponto | Café Caboclo | Caboclo | Café Seleto | Seleto | Café Maratá | Café Pimpinela | Café Bom Jesus |
         Café Damasco | Damasco | Café Baggio | Baggio | Café Utam | Café Brasileiro | Café Cajubá | Café Toko | Café Odebrecht | Café Iguaçu |
         Café Solúvel Iguaçu | Café Orfeu | Orfeu | Café Fazenda Rio Grande | Café Starbucks | Café L'Or | Cápsula L'Or | Cápsula Nespresso |
         Nespresso | Café Nescafé Dolce Gusto | Café Solúvel Nescafé | Café Solúvel Pelé | Cappuccino 3 Corações | Cappuccino Pilão | Cappuccino Melitta |

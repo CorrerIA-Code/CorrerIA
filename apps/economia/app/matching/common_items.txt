@@ -4487,7 +4487,7 @@ Santa Clara
 Caboclo
 Café Seleto
 Seleto
-Café Marata
+Café Maratá
 Café Pimpinela
 Café Bom Jesus
 Café Damasco
@@ -6281,10 +6281,10 @@ Café Santa Clara tradicional
 Café Santa Clara extraforte
 Café Santa Clara a vácuo
 Café Santa Clara em grãos
-Café Café do Ponto tradicional
-Café Café do Ponto extraforte
-Café Café do Ponto a vácuo
-Café Café do Ponto em grãos
+Café do Ponto tradicional
+Café do Ponto extraforte
+Café do Ponto a vácuo
+Café do Ponto em grãos
 Café Caboclo tradicional
 Café Caboclo extraforte
 Café Caboclo a vácuo

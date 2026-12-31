@@ -684,7 +684,7 @@ sec("Marcas · combinações", X(["Danone", "Nestlé", "Batavo", "Vigor", "Itamb
     X(["Pampers", "Huggies", "MamyPoko", "Turma da Mônica", "Babysec", "Pom Pom"], ["P", "M", "G", "XG", "XXG"], "Fralda {m} {t}"),
     X(["Italac", "Piracanjuba", "Parmalat", "Itambé", "Elegê", "Tirol", "Ninho", "Molico"], ["integral", "desnatado", "semidesnatado", "zero lactose"],
       "Leite {m} {t}"),
-    X(["Pilão", "3 Corações", "Melitta", "Pelé", "Santa Clara", "Café do Ponto", "Caboclo"], ["tradicional", "extraforte", "a vácuo", "em grãos"],
+    X(["Pilão", "3 Corações", "Melitta", "Pelé", "Santa Clara", "do Ponto", "Caboclo"], ["tradicional", "extraforte", "a vácuo", "em grãos"],
       "Café {m} {t}"),
     X(["Omo", "Ariel", "Brilhante", "Tixan Ypê", "Surf", "Minuano"], ["em pó", "líquido"], "Lava-roupas {m} {t}"),
     X(["Comfort", "Downy", "Ypê", "Mon Bijou", "Fofo", "Minuano"], ["concentrado", "diluído"], "Amaciante {m} {t}"),

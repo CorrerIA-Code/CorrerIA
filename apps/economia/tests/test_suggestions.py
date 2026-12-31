@@ -127,6 +127,8 @@ class ReadyList(unittest.TestCase):
         names = {x for _, x, _ in item_list}
         self.assertLessEqual({"Leite sem lactose", "Tira manchas Vanish", "Sabão em pó", "Papel higiênico", "Dipirona"}, names)
         self.assertTrue(all(x[:1].isupper() or x[:1].isdigit() for x in names), "a primeira letra maiúscula")
+        self.assertLessEqual({"Café do Ponto tradicional", "Café Maratá"}, names, "o nome da marca como ela escreve")
+        self.assertEqual([x for x in names if x.startswith("Café Café")], [], "a marca que já começa por café não repete a palavra")
 
     def test_sem_nada_visto_nas_lojas_a_lista_pronta_sugere(self):
         v = self.S.name_suggestions("vanish")
