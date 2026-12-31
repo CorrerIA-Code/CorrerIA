@@ -536,7 +536,8 @@ const server = http.createServer((req, res) => {
   // POST /dev/blink/<entity_id>: the list comes empty for an instant and then whole again, as an integration that lost its service for a moment
   const blink = req.url.match(/^\/dev\/blink\/(todo\.[a-z0-9_]+)$/);
   if (blink && req.method === "POST") {
-    const l = lists[blink[1]];
+    const l = Object.hasOwn(lists, blink[1]) ? lists[blink[1]] : null;
+    if (!l) return res.writeHead(404).end();
     const { items } = l;
     l.items = [];
     changed(blink[1]);
