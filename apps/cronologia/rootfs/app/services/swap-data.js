@@ -77,6 +77,7 @@ export const bringData = (raw, reason, what, readAttachment) =>
     const backup = store.previousBackup(reason);
     const v = await restoreEvents(cals, house());
     replaced(store.replaceAll(raw, reason, null, v.trocas, backup), what);
+    if (raw.historico && historyLog.restaurar(raw.historico)) log.info("Histórico dos gráficos: voltou do backup");
     const n = files.entrar();
     if (n) log.info(`Anexos: ${n} ${n === 1 ? "arquivo voltou" : "arquivos voltaram"} do backup`);
     cameBackList(v);

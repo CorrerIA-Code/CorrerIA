@@ -10,7 +10,7 @@ import { remove } from "../shared/data-notice.js";
 import { appDatabase } from "./tables.js";
 import { cleanAway, mirrorLists, fromAnother, foldText, ymdOf, useDayParts } from "../services/kinds.js";
 import { READ_EVERY, SNOOZE, cleanDayParts, cleanNotice, cleanQuiet, keptHour, readEvery, snoozeOf } from "../services/house-hours.js";
-import { VERSION_RE } from "./data.js";
+import { VERSION_RE, chartHistory } from "./data.js";
 import { dataFollows } from "./series.js";
 import { OldRecords } from "./old-records.js";
 import { PROFILES, KEY_RE, MAX_MED_INFO, cleanSaved } from "../ai/medicine-info.js";
@@ -497,7 +497,7 @@ export class Store extends SentNotices(StoreBase) {
   previousBackup(reason, extra = null, name = "") {
     if (this.timer) this.flush({ version: false });
     if (!extra && (this.arquivo.ruim || !this._hasData())) return "";
-    const done = this.version(reason, true, extra || {}, name || undefined);
+    const done = this.version(reason, true, { ...chartHistory(this), ...(extra || {}) }, name || undefined);
     if (!done && !name) throw Object.assign(new Error("Não consegui guardar a cópia de antes. Confira se há espaço livre e tente de novo."), { code: "no_copy" });
     return done || name;
   }

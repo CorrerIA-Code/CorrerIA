@@ -261,6 +261,44 @@ export class History {
     }
   }
 
+  /** Para o backup, o Exportar e a cópia de antes de uma troca. O que não deu para ler fica de fora (null), e o resto da cópia sai. */
+  copia() {
+    try {
+      const h = this._open();
+      return h.fechado ? h : null;
+    } catch (err) {
+      this._notifies("ler", err);
+      return null;
+    }
+  }
+
+  /**
+   * O histórico de uma cópia volta (Importar, Restaurar): até o último dia fechado nela vale o da cópia; dali em diante, o daqui, e também o que é de
+   * antes do primeiro dia dela. Uma cópia sem histórico não muda nada. Devolve se mudou.
+   */
+  restaurar(backup) {
+    const c = cleaned(backup);
+    if (!c.fechado) return false;
+    const h = this._open();
+    const first = [c.desde, ...Object.keys(c.dias)].filter(Boolean).sort()[0] || c.fechado;
+    const fromHere = (d) => d > c.fechado || d < first;
+    const dias = { ...Object.fromEntries(Object.entries(h.dias).filter(([d]) => fromHere(d))), ...c.dias };
+    // o mês em que a cópia parou: o dela e os dias daqui depois dela
+    const month = c.fechado.slice(0, 7);
+    const meses = { ...h.meses, ...Object.fromEntries(Object.entries(c.meses).filter(([m]) => m <= month)) };
+    if (c.meses[month]) {
+      meses[month] = Object.fromEntries(Object.entries(c.meses[month]).map(([cal, r]) => [cal, sum(empty(), r)]));
+      for (const [d, byCal] of Object.entries(h.dias)) {
+        if (d <= c.fechado || !d.startsWith(month)) continue;
+        for (const [cal, r] of Object.entries(byCal)) sum(meses[month][cal] || (meses[month][cal] = empty()), r);
+      }
+    }
+    const [desde] = [h.desde, first].filter(Boolean).sort();
+    this.dados = { versao: 1, desde, fechado: h.fechado > c.fechado ? h.fechado : c.fechado, dias, meses };
+    this._trySave();
+    return true;
+  }
+
   /** Começar do zero. */
   zerar() {
     this.dados = cleaned(null);

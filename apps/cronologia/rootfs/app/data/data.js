@@ -16,6 +16,12 @@ export const VERSION_RE = versionRe(APP.chave);
 
 const csv = (rows) => Buffer.from("﻿" + rows.map((r) => r.map(csvCell).join(";")).join("\r\n") + "\r\n", "utf8");
 
+/** O histórico dos gráficos, que mora fora do Store (data/history.js). */
+export const chartHistory = (store) => {
+  const h = store.graficos && store.graficos.copia();
+  return h ? { historico: h } : {};
+};
+
 /**
  * What the app keeps (without the alerts already sent and the changes under way: data/swap-event.js), and its events of each calendar:
  * [{entity_id, name, events: séries}].
@@ -23,7 +29,7 @@ const csv = (rows) => Buffer.from("﻿" + rows.map((r) => r.map(csvCell).join(";
  */
 export function appData(store, version, events = [], outside = []) {
   const { sent, mirror, longe: far, trocas: swaps, caminho: path, ...rest } = store.data;
-  return { app_name: "CronologIA", app_version: version, exported_at: new Date().toISOString(), ...rest, ...(store.antigas ? { antigas: store.antigas.all() } : {}), events, ...(outside.length ? { calendarios_fora: outside } : {}) };
+  return { app_name: "CronologIA", app_version: version, exported_at: new Date().toISOString(), ...rest, ...(store.antigas ? { antigas: store.antigas.all() } : {}), ...chartHistory(store), events, ...(outside.length ? { calendarios_fora: outside } : {}) };
 }
 
 /** O fim de um evento de dia inteiro é o dia seguinte (o padrão do calendário): na planilha, o último dia. */

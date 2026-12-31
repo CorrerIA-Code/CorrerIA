@@ -143,7 +143,7 @@ export const backups = new Backups({ dir: path.join(SHARE_DIR, "cronologia"), op
 // Os Anexos das contas, das manutenções e dos remédios
 export const files = new Files({ dir: path.join(DATA_DIR, "anexos"), log });
 // O histórico dos gráficos que importam
-export const historyLog = new History({ banco: store.banco, log, options: () => store.data.app });
+export const historyLog = (store.graficos = new History({ banco: store.banco, log, options: () => store.data.app }));
 // Os feriados nacionais da BrasilAPI (/data/feriados.json, um pedido por ano); sem ela, a conta do shared/holidays.js
 export const holidaysApi = new HolidaysApi({ dir: DATA_DIR, log, address: () => process.env.BRASILAPI_URL || tables.data(ADDRESSES).brasilapi });
 // Opções › Feriados (ligado de início); desligado, nenhum pedido à BrasilAPI, nem feriado na tela, na ferramenta ou no Pular feriados das rotinas
