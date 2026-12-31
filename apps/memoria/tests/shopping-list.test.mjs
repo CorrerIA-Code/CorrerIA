@@ -76,6 +76,13 @@ describe("os itens da folha", () => {
     assert.deepEqual(names("Ingredientes\nfubá\n1. Misture tudo\n2. Asse"), ["Fubá"]);
     assert.deepEqual(names("Ingredientes\nfubá\nleite\n\nServe 8 pessoas"), ["Fubá", "Leite"]);
   });
+  it("os ingredientes em partes, ou com uma linha em branco entre eles, vêm todos", () => {
+    assert.deepEqual(names("Bolo\n\nIngredientes\nMassa:\n- 3 ovos\n- fubá\n\nCobertura:\n- 1 lata de leite condensado\nchocolate\n\nModo de preparo\nMisture"), ["Ovos", "Fubá", "Leite condensado", "Chocolate"]);
+    assert.deepEqual(names("**Ingredientes**\n3 ovos\n\nRecheio\n200 g de queijo\npresunto\n\nPreparo\n1. Misture"), ["Ovos", "Queijo", "Presunto"]);
+    assert.deepEqual(names("Ingredientes\n\n3 ovos\n\n1 xícara de leite\n\n40 minutos de forno\n\n2 fatias"), ["Ovos", "Leite"]);
+    assert.deepEqual(names("Ingredientes\n3 ovos\n\nDicas:\n2 formas pequenas"), ["Ovos"]);
+    for (const t of ["Montagem:\nAbra a massa.\nRecheie e asse.", "Para servir:\nEspere esfriar.", "Instruções:\nMisture tudo.", "Finalização\nLeve ao forno."]) assert.deepEqual(names(`Ingredientes\n3 ovos\n\n${t}`), ["Ovos"], t);
+  });
   it("sem Ingredientes: as linhas com traço; sem elas, as que têm medida", () => {
     assert.deepEqual(sheetItems("Mercado\n- leite\n• pão"), [{ linha: "leite", nome: "Leite", on: true }, { linha: "pão", nome: "Pão", on: true }]);
     assert.deepEqual(names("Panqueca\n3 ovos\n200 g de farinha\n1. Misture tudo"), ["Ovos", "Farinha"]);

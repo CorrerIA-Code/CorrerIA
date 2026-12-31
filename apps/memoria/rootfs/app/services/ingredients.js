@@ -42,6 +42,37 @@ export function purchaseName(row) {
   return s && s[0].toUpperCase() + s.slice(1);
 }
 
+const IS_TOPIC = /^[-–—•*·▪◦]\s+\S/;
+const PREPARATION = /^(?:(?:modo|preparo|como (?:fazer|preparar)|passos?|montagem|rendimento|rende|tempo)\b|instruc|finalizac)/;
+const NOTES = /^(?:dicas?|obs|observac|informac|valor)/;
+const NOT_AMOUNT = /^\d+(?:\s*(?:a|-|–)\s*\d+)?\s*(?:°|º|graus|min|h\b|hora|porc|pessoa|kcal)/; // «40 minutos», «8 porções»
+const hasAmount = (l) => IS_TOPIC.test(l) || (WITH_QUANTITY.test(l) && !STEP.test(l) && !NOT_AMOUNT.test(fold(l)));
+
+/**
+ * O que vem embaixo de Ingredientes, até o preparo. Depois de uma linha em branco, a lista só continua com outro grupo («Cobertura:») que tenha uma
+ * quantidade, ou com uma linha que é mesmo um ingrediente.
+ */
+function ingredientsUnder(rows) {
+  const out = [];
+  let gap = false;
+  const groupHasAmount = (i) => {
+    const end = rows.indexOf("", i);
+    return rows.slice(i, end < 0 ? undefined : end).some(hasAmount);
+  };
+  for (const [i, l] of rows.entries()) {
+    if (!l) {
+      gap = out.length > 0;
+      continue;
+    }
+    if (PREPARATION.test(fold(l)) || STEP.test(l)) break;
+    const title = (/:$/.test(l) && (!gap || groupHasAmount(i + 1))) || (gap && !hasAmount(l) && l.length <= 40 && hasAmount(rows[i + 1] || ""));
+    if (title ? NOTES.test(fold(l)) : gap && !hasAmount(l)) break;
+    if (!title) out.push(l);
+    gap = false;
+  }
+  return out;
+}
+
 /** As linhas da folha que são os itens: [{linha, feita}]. */
 function rowsOf(text) {
   const rows = noPhotos(text).split("\n");
@@ -49,19 +80,8 @@ function rowsOf(text) {
   if (speakers.length) return speakers;
   const cleanList = rows.map(clean);
   const src = cleanList.findIndex((l) => /^ingredientes\b/.test(fold(l)) && l.length < 60);
-  if (src >= 0) {
-    const out = [];
-    for (const l of cleanList.slice(src + 1)) {
-      if (!l) {
-        if (out.length) break;
-        continue;
-      }
-      if (/^(?:modo|preparo|como (?:fazer|preparar)|instruc|passo|rendimento|rende|tempo)\b/.test(fold(l)) || STEP.test(l)) break;
-      if (!/:$/.test(l)) out.push(l); // «Para a massa:» é um título
-    }
-    return out.map((row) => ({ linha: row, feita: false }));
-  }
-  const dashes = cleanList.filter((l) => /^[-–—•*·▪◦]\s+\S/.test(l));
+  if (src >= 0) return ingredientsUnder(cleanList.slice(src + 1)).map((row) => ({ linha: row, feita: false }));
+  const dashes = cleanList.filter((l) => IS_TOPIC.test(l));
   if (dashes.length) return dashes.map((row) => ({ linha: row, feita: false }));
   const counted = cleanList.filter((l) => l.length <= 80 && WITH_QUANTITY.test(l) && !STEP.test(l));
   return counted.length > 1 && counted.some((l) => WITH_MEASURE.test(l)) ? counted.map((row) => ({ linha: row, feita: false })) : [];
