@@ -37,6 +37,10 @@ describe("as novidades da versão", () => {
     assert.deepEqual(v[0].itens, ["**Lista**: agora em duas colunas, com o código e o guia.", "**Fotos**: maiores.", "Um parágrafo solto."]);
     assert.deepEqual(v[1].itens, ["Um item recuado."]);
   });
+  it("o R$ não fica sozinho no fim da linha", () => {
+    const [v] = separate("## 1.0.0\n\n- **Preço**: de R$ 1.250 por US$ 900, sem o R$ solto.\n");
+    assert.deepEqual(v.itens, ["**Preço**: de R$\u00a01.250 por US$\u00a0900, sem o R$ solto."]);
+  });
   it("só as seis últimas, também com o fim de linha do Windows", () => {
     const t = Array.from({ length: 20 }, (_, i) => `## 1.${20 - i}.0\r\n\r\n- item ${20 - i}\r\n`).join("\r\n");
     assert.deepEqual(separate(t).map((x) => x.versao), ["1.20.0", "1.19.0", "1.18.0", "1.17.0", "1.16.0", "1.15.0"]);

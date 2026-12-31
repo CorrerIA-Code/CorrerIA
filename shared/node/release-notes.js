@@ -9,13 +9,14 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ALL_PLACES = [path.join(HERE, "..", "CHANGELOG.md"), path.join(HERE, "..", "..", "..", "CHANGELOG.md")];
 export const HOW_MANY_LIST = 6; // a que está rodando e as cinco de antes
 
-/** Uma linha só, sem as crases e com o nome de cada link; o **negrito** fica, para a tela. */
+/** Uma linha só, sem as crases e com o nome de cada link; o **negrito** fica, para a tela. O R$ não se separa do número no fim da linha. */
 const clean = (t) =>
   t
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/`/g, "")
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    .replace(/\$ (?=[-−]?\d)/g, "$\u00a0");
 
 /** [{versao: "1.2.3", itens: ["**Nome**: o que mudou"]}], da mais nova para a mais velha. */
 export function separate(text, howManyOf = HOW_MANY_LIST) {

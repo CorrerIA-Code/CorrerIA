@@ -28,6 +28,10 @@ Um parágrafo solto.
 
 
 class NewsItems(unittest.TestCase):
+    def test_o_real_nao_fica_sozinho_no_fim_da_linha(self):
+        v = release_notes.separate("## 1.0.0\n\n- **Preço**: de R$ 1.250 por US$ 900, sem o R$ solto.\n")
+        self.assertEqual(v[0]["itens"], ["**Preço**: de R$\u00a01.250 por US$\u00a0900, sem o R$ solto."])
+
     def test_cada_versao_com_os_itens_numa_linha(self):
         v = release_notes.separate(TEXT)
         self.assertEqual([x["versao"] for x in v], ["1.2.0", "1.1.1", "0.8.0"])  # a sem linhas não aparece

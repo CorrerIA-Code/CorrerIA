@@ -9,8 +9,9 @@ HOW_MANY_LIST = 6  # a que está rodando e as cinco de antes
 
 
 def _clean(t):
-    """Uma linha só, sem as crases e com o nome de cada link; o **negrito** fica, para a tela."""
-    return re.sub(r"\s+", " ", re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", t).replace("`", "")).strip()
+    """Uma linha só, sem as crases e com o nome de cada link; o **negrito** fica, para a tela. O R$ não se separa do número no fim da linha."""
+    t = re.sub(r"\s+", " ", re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", t).replace("`", "")).strip()
+    return re.sub(r"\$ (?=[-−]?\d)", "$\u00a0", t)
 
 
 def separate(text, how_many_of=HOW_MANY_LIST):
