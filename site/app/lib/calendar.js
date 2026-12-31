@@ -142,6 +142,7 @@ export class Calendar {
       e.mudadas = { ...e.mudadas, [c]: { ...this._base(e), ...ofThisOne, ...(e.mudadas || {})[c], ...newItem } };
       return uid;
     }
+    if (e.mudadas) delete e.mudadas[c]; // Esta vez, mudada antes sozinha, leva o que a pessoa escreveu agora, como as próximas
     if (+when <= +wall(e.inicio)) return this.mudar(uid, ev); // da primeira em diante é o compromisso inteiro
     const other = { ...this._base(e), ...ofThisOne, rrule: e.rrule, ...newItem };
     const hisTimes = /COUNT=(\d+)/.exec(e.rrule);
