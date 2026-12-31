@@ -191,7 +191,7 @@ export async function sendConversation(text) {
   } catch (err) {
     S.conv.mensagens.pop();
     if (noBefore) S.conv = null;
-    ch.texto = t; ch.anexos = attachments;
+    ch.texto = [t, ch.texto].filter(x => x.trim()).join('\n'); ch.anexos = [...attachments, ...ch.anexos];  // com o que a pessoa escreveu enquanto esperava embaixo
     toast(err.message);
   }
   ch.enviando = false; ch.rolar = true;

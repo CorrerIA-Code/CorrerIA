@@ -379,6 +379,18 @@ class TestConverse(ChatScreen):
         self.assertEqual(self.pg.input_value("#ch-txt"), "quanto gastei?")
         self.assertEqual(self.account(".ch-msg"), 0, "a pergunta que não foi sai da conversa")
 
+    def test_erro_nao_apaga_o_que_foi_escrito_enquanto_esperava(self):
+        self.open_()
+        self.open_chat()
+        self.fake("chatSend", "() => new Promise((ok, no) => { window.__fail = () => no(new Error('A IA não respondeu.')); })")
+        self.fill_in("#ch-txt", "quanto gastei?")
+        self.click('[data-a="ch-enviar"]')
+        self.fill_in("#ch-txt", "e no mês passado?")
+        self.js("(window.__fail(), true)")
+        self.pg.wait_for_function("!window.GERENCIA_TESTE.CH.enviando")
+        self.wait()
+        self.assertEqual(self.pg.input_value("#ch-txt"), "quanto gastei?\ne no mês passado?")
+
     def test_conversa_guardada_abre_de_onde_parou(self):
         self.open_(conversation=[{"id": "m1", "papel": "eu", "texto": "oi"}, {"id": "m2", "papel": "ia", "texto": "Olá, Ana!"}])
         self.open_chat()
