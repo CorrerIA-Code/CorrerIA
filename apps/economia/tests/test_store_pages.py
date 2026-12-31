@@ -8,7 +8,7 @@ import json
 import sys
 import types
 
-from support import APP, VOCAB_NAMES, Scenario, category, clock
+from support import APP, CLOSES, VOCAB_NAMES, Scenario, category, clock
 
 if APP not in sys.path:
     sys.path.insert(0, APP)
@@ -146,6 +146,25 @@ class Sitemap(Scenario):
         lj.pages["/mk/c.xml"] = (200, f"<urlset><url><loc>{b}/mk/cafe-pilao-500g/p</loc></url></urlset>", "application/xml")
         c = self.S.download_catalog(self.o, {"sitemaps": [b + "/mk/a.xml.gz", b + "/mk/nao-existe.xml", b + "/mk/c.xml"]})
         self.assertEqual(c["urls"], [b + "/mk/cafe-pilao-500g/p"])
+
+    def test_a_loja_que_nao_responde_nao_apaga_a_lista(self):
+        S, lj, b = self.S, self.stores, self.stores.base
+        file = S.catalog_file(self.o)
+        urlset = lambda *names: (200, "<urlset>" + "".join(f"<url><loc>{b}/mk/{n}/p</loc></url>" for n in names) + "</urlset>", "application/xml")
+        S.write_json(file, {"em": "2020-01-01T00:00:00+00:00", "urls": [b + "/mk/cafe-pilao-500g/p"], "precos": {}})
+        lj.pages["/mk/sitemap.xml"] = CLOSES
+        self.assertEqual(S.download_catalog(self.o, {})["urls"], [b + "/mk/cafe-pilao-500g/p"], "fica a de antes")
+        lj.pages["/mk/sitemap.xml"] = urlset("leite-tirol-1l")
+        self.assertEqual(S.download_catalog(self.o, {})["urls"], [b + "/mk/leite-tirol-1l/p"], "com o site de volta, no mesmo dia, a nova")
+        # Só um dos sitemaps respondeu: do outro ficam os de antes
+        S.write_json(file, dict(S.read_json(file, {}), em="2020-01-01T00:00:00+00:00"))
+        lj.pages.update({"/mk/a.xml": urlset("arroz-5kg"), "/mk/b.xml": CLOSES})
+        two = {"sitemaps": [b + "/mk/a.xml", b + "/mk/b.xml"]}
+        self.assertEqual(S.download_catalog(self.o, two)["urls"], [b + "/mk/arroz-5kg/p", b + "/mk/leite-tirol-1l/p"])
+        # A loja respondeu que não tem a lista: vale por um dia, e ela não é incomodada de novo
+        S.write_json(file, {})
+        self.assertEqual(S.download_catalog(self.o, {"sitemaps": [b + "/mk/nao-existe.xml"]})["urls"], [])
+        self.assertIn("em", S.read_json(file, {}))
 
     def test_gz_que_abre_grande_demais(self):
         """O .gz de uma loja abre até 80 MB; o maior fica de fora, e o cortado no meio também."""

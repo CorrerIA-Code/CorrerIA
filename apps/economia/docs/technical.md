@@ -118,7 +118,7 @@ Depois do `POST /api/lojas-mapa/atualizar`, `probe_stores` roda em segundo plano
 
 ### Páginas de produto (`catalogos/`)
 
-Para origens com `paginas: true` que não são VTEX liberada: `download_catalog` lê os `Sitemap:` do robots.txt (ou `/sitemap.xml`), segue o índice priorizando os sitemaps de produto (aceita .gz) e guarda as URLs de produto (VTEX: terminam em `/p`) por 1 dia, respeitando o robots.txt. Para cada item, as até 3 URLs cujo texto tem as palavras do item (`combina`) são abertas, uma a cada 0,3 s, e o preço sai do JSON-LD `Product` → `offers` (`price`/`lowPrice`, sem `OutOfStock`) ou da meta `product:price:amount`, guardado por 1 dia. Loja fora do raio (não está em `lojas_perto` nem em `lojas.adicionar`) entra em `online` com `frete: null, carrinho: true`.
+Para origens com `paginas: true` que não são VTEX liberada: `download_catalog` lê os `Sitemap:` do robots.txt (ou `/sitemap.xml`), segue o índice priorizando os sitemaps de produto (aceita .gz) e guarda as URLs de produto (VTEX: terminam em `/p`) por 1 dia, respeitando o robots.txt. O sitemap que não respondeu (queda, 5xx, 403) não apaga nada: ficam as URLs de antes, e, se nenhum respondeu, a lista não conta como nova. Para cada item, as até 3 URLs cujo texto tem as palavras do item (`combina`) são abertas, uma a cada 0,3 s, e o preço sai do JSON-LD `Product` → `offers` (`price`/`lowPrice`, sem `OutOfStock`) ou da meta `product:price:amount`, guardado por 1 dia. Loja fora do raio (não está em `lojas_perto` nem em `lojas.adicionar`) entra em `online` com `frete: null, carrinho: true`.
 
 ### Lojas do raio pelo mapa (`/data/lojas_mapa.json`)
 
