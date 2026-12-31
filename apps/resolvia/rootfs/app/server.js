@@ -24,7 +24,7 @@ import {
   clearDeleted, recurring, dueAlert, registryState, isTodo, setTodoState, syncItemSubs, loadStates, replaceIds, checkIds, idsState,
   removeRepeats, repeatMap, returnMap,
 } from "./services/lists.js";
-import { remember, where, readItems, messagesLeft } from "./services/alerts.js";
+import { arrive, remember, where, readItems, messagesLeft } from "./services/alerts.js";
 import { adoptOwners } from "./services/house.js";
 import { rememberPerson, userPerson, snapshotNow } from "./services/snapshots.js";
 import { lastRepeat, publishPresence } from "./integrations/presence.js";
@@ -162,6 +162,7 @@ setInterval(adoptOwners, 60 * 1000);
 const ALERT_EVERY = (DEV && Number(process.env.RESOLVIA_ALERT_MS)) || 60 * 1000;
 setInterval(() => dueAlert.tick().catch((err) => log.warn(`Aviso de prazos: ${err.message}`)), ALERT_EVERY);
 setInterval(() => remember.tick().catch((err) => log.warn(`Lembretes: ${err.message}`)), ALERT_EVERY);
+setInterval(() => arrive.tick().catch((err) => log.warn(`Lembrar ao chegar: ${err.message}`)), ALERT_EVERY);
 // O retrato do dia também sem mudança nas listas (à meia-noite as de ontem passam a atrasadas), de 15 em 15 min
 setInterval(() => {
   try {

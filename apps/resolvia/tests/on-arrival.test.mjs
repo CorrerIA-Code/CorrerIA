@@ -111,6 +111,37 @@ describe("as chegadas", () => {
     assert.equal(await s.c.chegou("person.ana", "zone.mercado"), 0);
   });
 
+  it("a chegada que nenhum celular recebeu sai de novo, de minuto em minuto, por meia hora e enquanto a pessoa está lá", async () => {
+    for (const n of [2, 6]) {
+      const s = home({ "zone.mercado": Array.from({ length: n }, (_, i) => `Item ${i + 1}`) });
+      const phones = { send: s.lembrar.ha.send };
+      const down = async () => { throw new Error("sem sinal"); };
+      const arrives = async (who) => (s.vai("not_home", who), (s.t += 20 * MIN), s.c.chegou(who, s.vai("Mercado", who)));
+      s.lembrar.ha.send = down;
+      assert.equal(await arrives("person.ana"), 0);
+      s.t += MIN;
+      await s.c.tick();
+      assert.equal(s.foi.length, 0);
+      s.lembrar.ha.send = phones.send;
+      s.t += MIN;
+      await s.c.tick();
+      const count = s.foi.length;
+      assert.equal(count, n === 2 ? 2 : 1, "voltou, e o aviso foi");
+      await s.c.tick();
+      assert.equal(s.foi.length, count, "uma vez só");
+      // quem já foi embora, e quem chegou há mais de meia hora
+      s.lembrar.ha.send = down;
+      await arrives("person.beto");
+      s.vai("not_home", "person.beto");
+      await arrives("person.ana");
+      s.t += 30 * MIN;
+      await s.c.tick();
+      s.lembrar.ha.send = phones.send;
+      await s.c.tick();
+      assert.equal(s.foi.length, count);
+    }
+  });
+
   it("de quem falta: sem celular, sem a localização dele, ou com ela parada", async () => {
     const { c } = home();
     const person = (id, ...deviceTrackers) => ({ entity_id: id, state: "home", attributes: { device_trackers: deviceTrackers } });
