@@ -175,14 +175,28 @@ def _tool_brands(a, cfg, of):
     return "\n".join(rows)
 
 
+def _history_key(hist, prod, cfg):
+    """A chave do histórico de preços de um nome: o igual ou, pelas palavras inteiras («sal» não é «salame»), o único que bate (com mais de um, o único que está na lista);
+    None sem nenhum. Com mais de um, pergunta qual."""
+    k, words = text.norm(prod), set(shopping_list._name_key(prod))
+    if k in hist or not words:
+        return k if k in hist else None
+    names = sorted(kk for kk in hist if isinstance(hist[kk], dict))
+    similars = [kk for kk in names if words <= set(shopping_list._name_key(kk))] or [names[i] for i in shopping_list._similar_on_list(prod, list(enumerate(names)))]
+    if len(similars) > 1:
+        in_list = {text.norm(n) for n in shopping_list.list_names(cfg)}
+        similars = [kk for kk in similars if kk in in_list] or similars
+    if len(similars) > 1:
+        raise schema.ToolError(f'"{prod}" bate com mais de um item com preço guardado: ' + "; ".join(str(hist[kk].get("nome") or kk) for kk in similars[:8]) + ". Pergunte qual e use o nome inteiro.")
+    return similars[0] if similars else None
+
+
 def _tool_price_history(a, cfg, of):
     hist = data_files.read_json(price_history.DAY_PRICES, {}) or {}
     hist = hist if isinstance(hist, dict) else {}
     prod = " ".join(str(a.get("produto") or "").split())
     if prod:
-        k = text.norm(prod)
-        words = [w for w in k.split() if len(w) > 2 and not w.isdigit()] or k.split()
-        h = hist.get(k) or next((v for kk, v in sorted(hist.items()) if all(w in kk for w in words)), None)
+        h = hist.get(_history_key(hist, prod, cfg))
         r = price_history._prices_summary(h) if isinstance(h, dict) else None
         if not r:
             return f'Não há preço guardado de "{prod}". O EconomIA guarda o menor preço de cada item da lista a cada busca, desde a versão 1.58.0.'

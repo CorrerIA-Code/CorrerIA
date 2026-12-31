@@ -276,6 +276,15 @@ class Tools(Scenario):
         t = self.uses("historico_precos")
         self.assertEqual(t.splitlines()[0], "1 item da lista com histórico de preços; 1 abaixo da média hoje:")
         self.assertIn("- Café Pilão 500 g: R$ 19,90 (Mercado Sol), 14% abaixo da média de 3 dias (R$ 23,23); o menor foi R$ 19,90.", t)
+        # o produto certo: a palavra inteira, e nunca um escolhido à toa entre dois
+        week = {"2026-10-01": [9.0], "2026-10-08": [8.0]}
+        S.write_json(S.DAY_PRICES, dict(h, **{S.norm(n): {"nome": n, "dias": week} for n in ("Salame italiano", "Café Serra", "Queijo prato", "Queijo minas")}))
+        self.assertIn('Não há preço guardado de "sal"', self.uses("historico_precos", produto="sal"), "o sal não é o salame")
+        self.assertTrue(self.uses("historico_precos", produto="café").startswith("Café Pilão 500 g:"), "o que está na lista")
+        with self.assertRaisesRegex(S.ToolError, '"queijo" bate com mais de um item com preço guardado: Queijo minas; Queijo prato.'):
+            S.use_tool("historico_precos", {"produto": "queijo"}, "Claude")
+        self.assertTrue(self.uses("historico_precos", produto="queijos pratos").startswith("Queijo prato:"))
+        S.write_json(S.DAY_PRICES, h)
         self.assertEqual(S._contra_media(10, 10), "na média")
         self.assertEqual(S._contra_media(11, 10), "10% acima da média")
         self.assertIn("precos_dia.json", S.BACKUP_FILE)
