@@ -269,6 +269,26 @@ describe("Procurar em Tarefas: as palavras em qualquer ordem, como nas outras bu
     assert.equal(findings(p, "").length, 7, "sem nada escrito, todas");
   });
 
+  it("o De quem é esconde as que faltam: diz que é o filtro, e o Limpar filtros traz todas", () => {
+    const of = (open) => screenOf(
+      { "todo.ana": { nome: "Da Ana", itens: [done("Regar")] }, "todo.beto": { nome: "Do Beto", itens: [open ? { summary: "Trocar o filtro" } : done("Trocar o filtro")] } },
+      { prefs: { "todo.ana": { owner: "Ana" }, "todo.beto": { owner: "Beto" } }, app: { owners_on: true } },
+    );
+    const p = of(true);
+    p._searchWho = "Ana";
+    const t = text(p._renderSearch());
+    assert.match(t, /Nenhuma tarefa com esses filtros\. Limpar filtros$/);
+    assert.doesNotMatch(t, /Tudo concluído/);
+    p._query = "filtro";
+    assert.match(text(p._renderSearch()), /Nenhuma tarefa com esses filtros\./, "a palavra só na lista do Beto");
+    p._query = "";
+    click(p._renderSearch(), "Limpar filtros");
+    assert.match(text(p._renderSearch()), /Trocar o filtro/);
+    const none = of(false);
+    none._searchWho = "Ana";
+    assert.match(text(none._renderSearch()), /Nada pendente Tudo concluído nas listas\.$/, "ninguém deve nada: é isso mesmo");
+  });
+
   it("cada palavra achada fica marcada; a frase inteira, onde ela está", () => {
     const p = home();
     p._query = "filtro trocar";
