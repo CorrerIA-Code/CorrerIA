@@ -452,6 +452,8 @@ class InServer(Base):
                     break
                 S.time.sleep(0.01)
             back.assert_called_once_with(True)
+        many = [f"light.luz{n}" for n in range(120)]
+        self.assertEqual(self.j("/api/config", {"saiu_fora": many})[1]["avisos"]["saiu"]["fora"], many, "nenhum aparelho escolhido some calado")
         self.assertEqual(self.j("/api/config", {"saiu_conta": ["gatos"]}), (400, {"erro": "O que conta: luzes, ar, aberturas, tv, chuva."}))
         self.assertEqual(self.j("/api/config", {"saiu_fora": ["<b>"]}), (400, {"erro": "O que pode ficar ligado: os aparelhos do Home Assistant."}))
         self.assertEqual(self.j("/api/config", {"saiu_conta": 3})[0], 400)

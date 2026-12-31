@@ -165,7 +165,7 @@ def _config_of(c):
            "chegada_on": c.get("chegada_on") is True, "chegadas": arrival_rules.clean(c.get("chegadas")),
            "saiu_aviso": c.get("saiu_aviso") is True, "saiu_para": _who_receives(c.get("saiu_para")),
            "saiu_conta": [t for t in last_one_out.KINDS if t in c["saiu_conta"]] if isinstance(c.get("saiu_conta"), list) else list(last_one_out.KINDS),
-           "saiu_fora": [x for x in c["saiu_fora"] if isinstance(x, str) and catalog.ID_RE.match(x)][:100] if isinstance(c.get("saiu_fora"), list) else [],
+           "saiu_fora": [x for x in c["saiu_fora"] if isinstance(x, str) and catalog.ID_RE.match(x)] if isinstance(c.get("saiu_fora"), list) else [],
            # Falar nas caixas da casa: desligado de início; em quais, o quê, com o sininho antes e o horário de silêncio
            "falar_on": c.get("falar_on") is True, "falar_sino": c.get("falar_sino") is True,
            "falar_onde": [x for x in c["falar_onde"] if isinstance(x, str) and house_speakers.ID.fullmatch(x)] if isinstance(c.get("falar_onde"), list) else [],
