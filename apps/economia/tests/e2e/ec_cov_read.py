@@ -67,6 +67,13 @@ async def main():
             # A quantidade lida vem no − e + da linha (o que já está na lista não tem)
             check(r[5].startswith("Achei 2 itens.") and "Já na lista" in r[6] and r[6].endswith("−2+") and r[6].count("−") == 1 and r[7] is False, f"cai e volta; já na lista ({r[5:8]})")
             check(r[8].startswith("Achei 1 item.") and r[9] is True, f"só um, já na lista ({r[8:]})")
+            # Sem conexão até o fim da espera (120 tentativas): a frase diz, em vez de «A IA está lendo…» para sempre
+            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], over = async (id, wait) => { const m = document.getElementById(id); m.textContent = 'A IA está lendo…'; wait(); await dorme(1700); return m.textContent; };
+              L = {'GET api/ler-lista': 'cai'}; T.opensPhoto('fotos');
+              r.push(await over('photo-msg', () => T.waitReading('l1', 120, T.readingTurn(), 0)));
+              r.push(await over('flyer-msg', () => T.waitEnc('e1', 120, 0, [], 0)));
+              L = {}; T.opensPhoto(false); return r; }""")
+            check(all(x.startswith("Sem conexão") for x in r), f"a conexão que não volta ({r})")
             ex = await pg.evaluate("""() => [ECO_T.sampleReading('').length, ECO_T.sampleReading('Oi\\nLista:\\n- 2 pacotes de café, e leite; traz pão e 3x sabão\\nobrigado\\nx').map((i) => i.produto + '|' + i.quantidade)]""")
             check(ex[0] == 4 and ex[1] == ["Café|2 pacotes", "Leite|", "Pão|", "Sabão|3x"], f"o exemplo separa a mensagem ({ex})")
             # O que é quantidade e o que é medida (a medida vai para o nome)

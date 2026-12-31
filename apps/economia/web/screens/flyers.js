@@ -1,6 +1,6 @@
 /* Ler um encarte. */
 import { reloads } from "../api/search.js";
-import { errorMsg, read } from "../api/server.js";
+import { errorMsg, noHA, read } from "../api/server.js";
 import { SUG_SOURCES, encSel, encT, renderEnc, setEncSel, setEncT, sugClosing } from "../components/suggestions.js";
 import { T_IC } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog } from "../components/window.js";
@@ -66,7 +66,7 @@ function waitEnc(id, n, done, sent, turn){
       }
       unread(sent);  // as fotos escolhidas durante a leitura ficam, para o próximo toque
       reloads();
-    }).catch(function(){ if (turn !== READING) return; if (n < 120) waitEnc(id, n + 1, done, sent, turn); else $('flyer-read').disabled = false; });
+    }).catch(function(){ if (turn !== READING) return; if (n < 120) waitEnc(id, n + 1, done, sent, turn); else { $('flyer-read').disabled = false; $('flyer-msg').className = 'hint err'; $('flyer-msg').textContent = noHA(); } });
   }, 1500));
 }
 $('flyer-read').addEventListener('click', function(){
