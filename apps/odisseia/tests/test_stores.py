@@ -422,6 +422,20 @@ class TestPrices(Base):
         S.prices_check(auto=True)
         self.assertEqual(len(S.NOTICES.sent), 2, "Avisar desligado")
 
+    def test_a_promocao_que_a_pessoa_achou_vai_no_aviso_da_proxima_sozinha(self):
+        self.adjust(pre_aviso=True, pre_para=["person.ana"])
+        S.prices_check()
+        self.assertEqual(S.NOTICES.sent, [], "quem conferiu está vendo")
+        S.prices_check(auto=True)
+        self.assertEqual([msg for _, _, msg, _ in S.NOTICES.sent], ["• Ilha dos Ventos: US$ 3,99 na GOG (−80%); o menor de todos"])
+        S.prices_check()
+        S.prices_check(auto=True)
+        self.assertEqual(len(S.NOTICES.sent), 1, "um aviso por queda")
+        # uma volta que começou na versão de antes, que guardava o nome e o preço
+        S._write_json(S.PRICES_FILE, dict(S.prices_read(), entraram=[["Ilha dos Ventos", {"atual": None}], ["Jogo que saiu da lista", {}]]))
+        S.prices_check(auto=True)
+        self.assertEqual(S.NOTICES.sent[1:], S.NOTICES.sent[:1])
+
     def test_o_aviso_de_promocao_que_nenhum_celular_recebeu_sai_de_novo(self):
         self.adjust(pre_aviso=True, pre_para=["person.ana"])
         with mock.patch.object(S.NOTICES, "submit", return_value=0):  # o Home Assistant reiniciando
