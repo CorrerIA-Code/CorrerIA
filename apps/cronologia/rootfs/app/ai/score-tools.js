@@ -2,7 +2,7 @@
 import { foldText, everyLabel, formatMoney } from "../services/kinds.js";
 import { scoreSettings, scoreEvery } from "../services/score.js";
 import { fromIsoDay } from "../shared/dates.js";
-import { error, ymd, startOfDay, addDays, hm, dm, json, row, plural, parseDay } from "./tool-values.js";
+import { error, ymd, startOfDay, addDays, hm, dm, json, row, plural, parseDay, saidAs, onlyOne } from "./tool-values.js";
 import { POINTS_MAX } from "../helpers/plenty.js";
 
 export const ScoreTools = (Base) => class extends Base {
@@ -285,8 +285,7 @@ export const ScoreTools = (Base) => class extends Base {
     if (hasPoints === !!row(a.demerito)) throw error("Mande pontos (com o motivo) ou um demerito, um dos dois.");
     if (a.demerito) {
       const list = this.store.data.app.demerits || [];
-      const n = foldText(a.demerito);
-      const d = list.find((x) => x.id === a.demerito || foldText(x.title) === n) || list.find((x) => n && foldText(x.title).includes(n));
+      const d = onlyOne(saidAs(list.map((x) => ({ ...x, nome: x.title })), a.demerito), "um demérito");
       if (!d) throw error(list.length ? `Demérito não encontrado: ${a.demerito}. Os deméritos: ${list.map((x) => `${x.title} (${plural(x.points, "ponto", "pontos")})`).join(", ")}.` : "Nenhum demérito cadastrado (Recompensas › Deméritos).");
       this.home.demerit(d.id, who);
       if (allItems) return `Demérito para todos (${st.participants.join(", ")}): ${d.title} (−${plural(d.points, "ponto", "pontos")} cada).`;

@@ -2119,6 +2119,15 @@ describe("the edges of the tools of the options (what each one says)", () => {
     assert.equal(s.store.data.app.alerts.meds, false);
   });
 
+  it("dois calendários ou dois deméritos que servem para o que foi dito: pergunta qual, em vez de pegar o primeiro", async () => {
+    const s = setup({ app: { demerits: [{ id: "cama", title: "Toalha na cama", points: 5 }, { id: "chao", title: "Toalha no chão", points: 3 }] } });
+    s.store.setCalendar("calendar.familia", { name: "Agenda da Ana" });
+    s.store.setCalendar("calendar.pessoal", { name: "Agenda do Beto" });
+    await s.refused("criar_compromisso", { titulo: "Dentista", data: "2026-11-10", calendario: "agenda" }, /Mais de um calendário com esse nome: Agenda da Ana \(calendar\.familia\), Agenda do Beto \(calendar\.pessoal\)\. Mande o id\./);
+    assert.match((await s.call("criar_compromisso", { titulo: "Dentista", data: "2026-11-10", calendario: "agenda do beto" })).texto, /Agenda do Beto/);
+    await s.refused("dar_pontos", { quem: "Beto", demerito: "toalha" }, /Mais de um demérito com esse nome: Toalha na cama \(cama\), Toalha no chão \(chao\)/);
+    assert.deepEqual(s.store.data.score.entries, []);
+  });
   it("quem vira pet sai do placar, como na tela", async () => {
     const s = setup({ app: { score: { enabled: true, participants: ["Ana", "Rex"], period: "semana" }, people: { Rex: {} } } });
     assert.equal((await s.call("pessoas", { acao: "mudar", nome: "rex", pet: true })).texto, "Rex: é um pet.");

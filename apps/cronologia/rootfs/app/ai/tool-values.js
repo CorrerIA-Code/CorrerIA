@@ -32,6 +32,17 @@ export const row = (v, n = 200) => String(v == null ? "" : v).replace(/\s+/g, " 
 export const text = (v, n = 2000) => String(v == null ? "" : v).replace(/\r/g, "").trim().slice(0, n);
 export const money = (v) => (v == null ? "" : `R$ ${Number(v).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`);
 export const plural = (n, one, several) => `${n} ${n === 1 ? one : several}`;
+/** Os que servem para o que a pessoa disse, entre os [{id, nome}]: o do id, os do nome inteiro ou os que têm esse pedaço dele. */
+export function saidAs(all, spoken) {
+  const n = foldText(spoken);
+  const ways = [(x) => x.id === String(spoken).trim(), (x) => foldText(x.nome) === n, (x) => !!n && foldText(x.nome).includes(n)];
+  return ways.map((ok) => all.filter(ok)).find((l) => l.length) || [];
+}
+/** O único que serve; com dois, a pessoa diz qual: escolher por ela mexia no errado. what: «um calendário». */
+export function onlyOne(hits, what) {
+  if (hits.length > 1) throw error(`Mais de ${what} com esse nome: ${hits.map((x) => `${x.nome}${x.id ? ` (${x.id})` : ""}`).join(", ")}. Mande o ${hits[0].id ? "id" : "nome inteiro"}.`);
+  return hits[0];
+}
 export const utcStamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
 /**

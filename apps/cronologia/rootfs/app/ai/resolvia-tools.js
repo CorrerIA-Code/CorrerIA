@@ -1,7 +1,7 @@
 // As ferramentas que mexem nas listas do ResolvIA: levar e trazer tarefas e preparar um compromisso.
 import { foldText } from "../services/kinds.js";
 import { daysBefore, modelsOf } from "../services/preparation-rules.js";
-import { error, json, row, plural } from "./tool-values.js";
+import { error, json, row, plural, saidAs, onlyOne } from "./tool-values.js";
 
 export const ResolviaTools = (Base) => class extends Base {
   /** As listas de tarefas do Home Assistant (as do ResolvIA): [{id, nome}]. */
@@ -13,8 +13,7 @@ export const ResolviaTools = (Base) => class extends Base {
   _lista(v, field = "lista") {
     const all = this._listas();
     const t = row(v);
-    const n = foldText(t);
-    const l = all.find((x) => x.id === t) || all.find((x) => foldText(x.nome) === n) || all.find((x) => n && foldText(x.nome).includes(n));
+    const l = onlyOne(saidAs(all, t), "uma lista");
     if (!l) throw error(`${field}: lista não encontrada: ${t || "(vazio)"}. As listas do ResolvIA: ${all.map((x) => `${x.nome} (${x.id})`).join(", ") || "nenhuma"}.`);
     return l;
   }
@@ -112,7 +111,9 @@ export const ResolviaTools = (Base) => class extends Base {
       stayedList = [];
       items = [];
       for (const q of wants) {
-        const i = prev.items.find((x) => foldText(x.summary) === q) || prev.items.find((x) => foldText(x.summary).includes(q));
+        const near = prev.items.filter((x) => foldText(x.summary).includes(q));
+        const i = near.find((x) => foldText(x.summary) === q) || near[0];
+        if (i && foldText(i.summary) !== q) onlyOne(near.map((x) => ({ nome: x.summary })), "uma tarefa");
         if (!i) throw error(`Tarefa não encontrada em ${l.nome}: ${q}. As que dá para trazer: ${say()}.`);
         if (!items.includes(i)) items.push(i);
       }

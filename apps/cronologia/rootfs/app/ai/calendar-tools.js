@@ -4,7 +4,7 @@ import { beforeText, jaAvisa } from "../services/notify-before.js";
 import { arriveText } from "../services/leave-time.js";
 import { timeText } from "../helpers/event-weather.js";
 import { COLORS } from "../data/store.js";
-import { DAY, WEEKDAY, F, error, ymd, startOfDay, addDays, isDay, msOf, hm, dm, row, money, plural, parseDay, repeatText, partsId, whenMs, model } from "./tool-values.js";
+import { DAY, WEEKDAY, F, error, ymd, startOfDay, addDays, isDay, msOf, hm, dm, row, money, plural, parseDay, repeatText, partsId, whenMs, model, saidAs, onlyOne } from "./tool-values.js";
 import { personWritten } from "../shared/people-colors.js";
 
 export const CalendarTools = (Base) => class extends Base {
@@ -53,8 +53,8 @@ export const CalendarTools = (Base) => class extends Base {
   /** A calendar by id or name; `cria`: it must take new events. */
   calendario(v, creates = false) {
     const all = this.calendarios().filter((c) => !c.fora);
-    const n = foldText(v);
-    const c = all.find((x) => x.id === String(v).trim()) || all.find((x) => foldText(x.nome) === n) || all.find((x) => n && foldText(x.nome).includes(n));
+    const hits = saidAs(all, v);
+    const c = onlyOne(creates && hits.some((x) => x.cria) ? hits.filter((x) => x.cria) : hits, "um calendário");
     const ok = all.filter((x) => x.cria);
     const names = (creates ? ok : all).map((x) => `${x.nome} (${x.id})`).join(", ") || "nenhum";
     if (!c) throw error(`Calendário não encontrado: ${v}. ${creates ? "Os que aceitam compromissos novos" : "Os calendários"}: ${names}.`);
@@ -265,13 +265,8 @@ export const CalendarTools = (Base) => class extends Base {
   async _mudar_calendario(a) {
     const { cals, nomes: names } = this._donos();
     const v = row(a.calendario);
-    const n = foldText(v);
-    const findings = cals.filter((c) => c.id === v);
-    const byThe = findings.length ? findings : cals.filter((c) => foldText(c.nome) === n);
-    const cal = byThe.length ? byThe : cals.filter((c) => n && foldText(c.nome).includes(n));
-    if (!cal.length) throw error(`Calendário não encontrado: ${v || "(vazio)"}. Os calendários: ${cals.map((c) => `${c.nome} (${c.id})`).join(", ") || "nenhum"}.`);
-    if (cal.length > 1) throw error(`Mais de um calendário com esse nome: ${cal.map((c) => `${c.nome} (${c.id})`).join(", ")}. Mande o id.`);
-    const c = cal[0];
+    const c = onlyOne(saidAs(cals, v), "um calendário");
+    if (!c) throw error(`Calendário não encontrado: ${v || "(vazio)"}. Os calendários: ${cals.map((c) => `${c.nome} (${c.id})`).join(", ") || "nenhum"}.`);
     const changed = [];
     const prefs = {};
     if (typeof a.oculto === "boolean") {
