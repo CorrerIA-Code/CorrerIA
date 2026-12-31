@@ -1,5 +1,6 @@
 """A qualidade do ar de onde fica a casa, pela Open-Meteo (sem chave; os dados são do CAMS). Para fora vai só a posição, arredondada para perto de 1 km.
 https://open-meteo.com/en/docs/air-quality-api"""
+import http.client
 import json
 import os
 import threading
@@ -59,7 +60,7 @@ def fetch(latitude, longitude, opener=urllib.request.urlopen):
     except urllib.error.HTTPError as e:
         e.close()
         raise AirError(LIMIT if e.code == 429 else SILENT) from None
-    except (OSError, ValueError, KeyError, TypeError):  # fora do ar, cortada no meio ou de outro formato
+    except (http.client.HTTPException, OSError, ValueError, KeyError, TypeError):  # fora do ar, cortada no meio ou de outro formato
         raise AirError(SILENT) from None
 
 

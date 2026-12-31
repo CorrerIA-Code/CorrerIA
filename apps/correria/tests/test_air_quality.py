@@ -1,5 +1,6 @@
 """A qualidade do ar (air_quality.py): o índice com a palavra, a leitura guardada, o que acontece sem resposta, e onde ela aparece (o Tempo dos
 Quadros, a casa_tempo e o cartão). A Open-Meteo é de mentira."""
+import http.client
 import unittest
 import unittest.mock as mock
 import urllib.parse
@@ -70,6 +71,13 @@ class AirQuality(unittest.TestCase):
         self.assertIsNone(air.now())
         air.thread.join(5)
         self.assertEqual(air.now()["indice"], 61)
+
+    def test_the_answer_cut_in_the_middle(self):
+        """Em pedaços, a resposta cortada não é um OSError: a pergunta do tempo inteira falhava."""
+        reader = mock.MagicMock()
+        reader.return_value.__enter__.return_value.read.side_effect = http.client.IncompleteRead(b"{")
+        with self.assertRaisesRegex(A.AirError, A.SILENT):
+            A.fetch(-23.5, -46.6, reader)
 
     def test_silent_limit_and_wrong_format_keep_the_last_reading(self):
         air = self.make()
