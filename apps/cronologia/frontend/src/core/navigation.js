@@ -151,9 +151,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     // Mais › Rotinas › Selecionar: the Voltar of the phone ends it (a window open over it closes first)
     if (this._csel && !this._sheet && !(history.state && history.state.rvSel)) this._csel = null;
     if (this._sheet && !(history.state && history.state.rvSheet)) {
-      this._releaseImages();
-      this._stopVoice();
-      this._chatStop();
+      this._sheetStops();
       this._sheet = null;
       this._form = null;
     }
@@ -164,13 +162,18 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     this._popDone();
   }
 
-  _closeSheet() {
-    if (!this._sheet) return Promise.resolve();
+  /** O que para quando a janela fecha, pelo X ou pelo Voltar do celular. */
+  _sheetStops() {
     this._anxSt = null; // Os anexos são lidos de novo na próxima vez que a janela abrir
     this._tagFor(); // O Ler agora aberto
     this._releaseImages();
     this._stopVoice();
     this._chatStop();
+  }
+
+  _closeSheet() {
+    if (!this._sheet) return Promise.resolve();
+    this._sheetStops();
     if (this._dialog) return this._dialogClose();
     const st = history.state || {};
     const sub = !!(this._parentSheet && st.rvSub);

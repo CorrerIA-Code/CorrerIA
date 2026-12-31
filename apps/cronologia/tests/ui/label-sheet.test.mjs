@@ -184,6 +184,43 @@ describe("a Etiqueta de encostar", () => {
   });
 });
 
+describe("a Etiqueta de encostar e o Voltar do celular", () => {
+  /** O Voltar: o navegador tira a entrada da janela e avisa o app. */
+  const back = (app) => {
+    history.state = {};
+    app._onPopState();
+  };
+  it("para a leitura, como o X; o remédio aberto depois não recebe a etiqueta", async () => {
+    const app = await newApp();
+    edits(app, "remedio");
+    const l = reader(app);
+    click(row(app), "Ler agora");
+    back(app);
+    assert.deepEqual([app._sheet, app._etq, l.parou], [null, null, l.pedidos]);
+    app._openKindForm({ kind: "rotina" });
+    l.chega({ tag: "t7" });
+    await waits(30);
+    assert.deepEqual([Object.values(app.api.etiquetas || {}), app._form.etiqueta], [[], ""]);
+  });
+  it("com outra janela por cima, a etiqueta não vai para ela", async () => {
+    const app = await newApp();
+    app._openKindForm({ kind: "rotina" });
+    const l = reader(app);
+    click(row(app), "Ler agora");
+    app._openSubSheet("aparelho", { modo: "marca", id: "" });
+    l.chega({ tag: "t7" });
+    await waits(5);
+    assert.equal("etiqueta" in app._form, false);
+  });
+  it("os anexos são lidos de novo na próxima janela, como no X", async () => {
+    const app = await newApp();
+    edits(app, "remedio");
+    app._anxSt = { chave: "x", lista: [] };
+    back(app);
+    assert.equal(app._anxSt, null);
+  });
+});
+
 describe("Levar para o médico", () => {
   const dialog = (app) => app._renderPageSheet();
   const file = (name, mime = "application/pdf") => ({ hash: "h", id: name, nome: name, mime, tamanho: 2048, em: "2026-12-01T10:00:00.000Z", rotulo: "receita" });

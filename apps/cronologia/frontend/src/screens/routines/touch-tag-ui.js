@@ -61,7 +61,7 @@ export const TagMixin = (Base) =>
       this.requestUpdate();
       if (failure) return this._showToast(failure.message);
       if (!tag) return this._showToast("Nenhuma etiqueta encostada em 1 minuto");
-      await this._tagChange(this._form, tag, this._tagOwner(tag));
+      if (this._tagStillHere(mine)) await this._tagChange(this._form, tag, this._tagOwner(tag));
     }
 
     /** O nome do item que já usa a etiqueta; "" sem nenhum. */
@@ -94,7 +94,12 @@ export const TagMixin = (Base) =>
       this.requestUpdate();
       if (failure) return this._showToast(failedMsg("Não consegui ler a etiqueta", failure));
       if (!r.tag) return this._showToast("Nenhuma etiqueta encostada em 1 minuto");
-      await this._tagChange(this._form, r.tag, r.de);
+      if (this._tagStillHere(myOwn)) await this._tagChange(this._form, r.tag, r.de);
+    }
+
+    /** A janela aberta ainda é a do item que pediu a etiqueta: a de outro remédio não a recebe. */
+    _tagStillHere(reading) {
+      return !!this._form && this._form.uid + this._form.kind === reading.form;
     }
 
     _tagFor() {
