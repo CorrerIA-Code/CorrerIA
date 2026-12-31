@@ -33,7 +33,7 @@ Na ficha de um eletrônico, de uma utilidade ou de um veículo, **Ver recursos**
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/novidades-item.webp" width="260" alt="As Novidades na ficha de uma TV"></p>
 
-Na ficha de um eletrônico, **Buscar novidades** traz as 3 mais recentes dos últimos 12 meses e o que já foi anunciado: atualizações, modelo novo, recalls e fim de suporte. Cada uma com o tipo, a data e a fonte; sem fonte, não entra. Rumor aparece como **Boato**, e recall fica em destaque, só quando o produto é chamado de volta.
+Na ficha de um eletrônico, **Buscar novidades** traz as dos últimos 12 meses e o que já foi anunciado: atualizações, modelo novo, recalls e fim de suporte. Cada uma com o tipo, a data e a fonte; sem fonte, não entra. Rumor aparece como **Boato**, e recall fica em destaque, só quando o produto é chamado de volta.
 
 - Quanto mais o nome tiver marca e modelo, melhor a busca. Se não achar, cole o endereço da página de suporte nos **Detalhes**: a IA abre essa página primeiro.
 - **Mais › Pesquisas da IA › Novidades** confere os Eletrônicos de uma vez. O que foi conferido nos últimos 7 dias fica para a próxima. O que não estava lá antes vem marcado **Nova** até você abrir. Os que a IA deixou de fora ficam no fim e dá para conferir um por um. O mesmo equipamento em vários cômodos é uma linha só.
@@ -84,7 +84,7 @@ Ligue **Usar a busca com fonte** em **Mais › Configurações › Integrações
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/o-que-usa.webp" width="260" alt="O que ele usa"></p>
 
-As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada. Ligue em **Mais › Configurações › Opções › O que ele usa**. Cabem 12 por item.
+As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada. Ligue em **Mais › Configurações › Opções › O que ele usa**.
 
 - **Procurar**: a IA pesquisa pela marca e pelo modelo e mostra cada peça com o código, de quanto em quanto tempo se troca e a página de onde saiu. Compare o código com o da peça velha e toque em **Guardar**. Precisa do **Manual e recall** ligado. A resposta vale 30 dias.
 - **Nova peça**: escreva à mão o que é, o código e **Trocar a cada**. O lápis corrige ou apaga. Corrigir o código tira a página de origem.

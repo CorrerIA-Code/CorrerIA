@@ -483,7 +483,7 @@ Na ficha de um eletrônico, de uma utilidade ou de um veículo, **Ver recursos**
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/novidades-item.webp" width="260" alt="As Novidades na ficha de uma TV"></p>
 
-Na ficha de um eletrônico, **Buscar novidades** traz as 3 mais recentes dos últimos 12 meses e o que já foi anunciado: atualizações, modelo novo, recalls e fim de suporte. Cada uma com o tipo, a data e a fonte; sem fonte, não entra. Rumor aparece como **Boato**, e recall fica em destaque, só quando o produto é chamado de volta.
+Na ficha de um eletrônico, **Buscar novidades** traz as dos últimos 12 meses e o que já foi anunciado: atualizações, modelo novo, recalls e fim de suporte. Cada uma com o tipo, a data e a fonte; sem fonte, não entra. Rumor aparece como **Boato**, e recall fica em destaque, só quando o produto é chamado de volta.
 
 - Quanto mais o nome tiver marca e modelo, melhor a busca. Se não achar, cole o endereço da página de suporte nos **Detalhes**: a IA abre essa página primeiro.
 - **Mais › Pesquisas da IA › Novidades** confere os Eletrônicos de uma vez. O que foi conferido nos últimos 7 dias fica para a próxima. O que não estava lá antes vem marcado **Nova** até você abrir. Os que a IA deixou de fora ficam no fim e dá para conferir um por um. O mesmo equipamento em vários cômodos é uma linha só.
@@ -534,7 +534,7 @@ Ligue **Usar a busca com fonte** em **Mais › Configurações › Integrações
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/o-que-usa.webp" width="260" alt="O que ele usa"></p>
 
-As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada. Ligue em **Mais › Configurações › Opções › O que ele usa**. Cabem 12 por item.
+As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada. Ligue em **Mais › Configurações › Opções › O que ele usa**.
 
 - **Procurar**: a IA pesquisa pela marca e pelo modelo e mostra cada peça com o código, de quanto em quanto tempo se troca e a página de onde saiu. Compare o código com o da peça velha e toque em **Guardar**. Precisa do **Manual e recall** ligado. A resposta vale 30 dias.
 - **Nova peça**: escreva à mão o que é, o código e **Trocar a cada**. O lápis corrige ou apaga. Corrigir o código tira a página de origem.
@@ -591,7 +591,7 @@ As TVs, as lâmpadas e os sensores que o Home Assistant já conhece podem entrar
 3. Marque os que quer trazer e toque em **Adicionar**. Cada um vira um item, com o nome, a marca e o modelo.
 
 - **Em qual cômodo?**: quando o cômodo não existe aqui, o InventarIA pergunta onde pôr ou cria um com o mesmo nome.
-- **Associar** liga o aparelho a um item que já existe, até 8 por item. **Desassociar** solta, e o item continua.
+- **Associar** liga o aparelho a um item que já existe; um item pode ter vários. **Desassociar** solta, e o item continua.
 - O número de série e o endereço do aparelho na rede não vêm.
 - **Pilha**: no **Editar** do item, escolha o tipo e quantas usa. Se um sensor do aparelho diz o tipo no Home Assistant, como os do **Battery Notes**, ele vem de lá.
 - Desligando a chave, os itens ficam. A pilha e a associação voltam ao ligar de novo.
@@ -860,12 +860,12 @@ Os sensores levam os números do InventarIA para os painéis e as automações d
 Eles mudam pouco depois de cada mudança no InventarIA e vão de novo a cada 15 minutos.
 Quando o Home Assistant reinicia, ele esquece os sensores: o InventarIA confere a cada 5 minutos e manda todos de novo.
 
-- `sensor.inventaria_consumiveis_acabaram` (com **Usar consumíveis**): quantos já passaram do **Dura até** ou da **Validade**. Atributos: `itens` (até 30, o que acabou há mais tempo primeiro; cada um com `nome`, `comodo`, `desde` e, no vencido, `venceu`), `esta_semana` (os nomes dos que acabam até domingo), `proximo` e `proximo_em`;
-- `sensor.inventaria_garantias_30_dias` (com **Controlar garantia**): quantas garantias acabam de hoje a 30 dias. Atributo: `itens` (até 30; cada um com `nome`, `comodo`, `ate` e `dias`);
+- `sensor.inventaria_consumiveis_acabaram` (com **Usar consumíveis**): quantos já passaram do **Dura até** ou da **Validade**. Atributos: `itens` (o que acabou há mais tempo primeiro; cada um com `nome`, `comodo`, `desde` e, no vencido, `venceu`), `esta_semana` (os nomes dos que acabam até domingo), `proximo` e `proximo_em`;
+- `sensor.inventaria_garantias_30_dias` (com **Controlar garantia**): quantas garantias acabam de hoje a 30 dias. Atributo: `itens` (cada um com `nome`, `comodo`, `ate` e `dias`);
 - `binary_sensor.inventaria_recall` (com o **Usar IA** e as **Novidades**): ligado quando as Novidades acharam um **recall** (os boatos ficam de fora), com `quantidade` e `itens` (o item, o cômodo, o título, a data e a fonte);
 - `sensor.inventaria_ia_hoje` (com o **Usar IA**): as chamadas à IA de hoje, com `erros`, `cota_excedida`, `tokens_texto_estimados`, `imagens`, `por_tipo`, `ultimos_7_dias`, `este_mes` e `ultima_chamada`.
 
-O Home Assistant guarda o histórico longo dos dois primeiros. Um exemplo: quando Ana chega ao mercado, o celular dela lista os consumíveis que acabaram.
+O Home Assistant guarda o histórico longo dos dois primeiros. Uma lista muito comprida vai até o tamanho que ele guarda, e `mais` diz quantos ficaram de fora. Um exemplo: quando Ana chega ao mercado, o celular dela lista os consumíveis que acabaram.
 
 ```yaml
 triggers:
