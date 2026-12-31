@@ -76,8 +76,15 @@ export function dropMiles(f) {
     venc_qtd: batches[0] ? batches[0].qtd : '', venc_data: batches[0] ? batches[0].data : '', vencem_mais: batches.slice(1), saldo_antes: f.saldo });
 }
 export const numInt = v => Math.round(moneyNum(v) || 0);
+// O saldo e o dia dele. Mudou: é o que o programa mostra agora, já sem os resgates de hoje, e a conta (milesOf) tira os do dia do saldo em diante. O
+// _refresh_miles do assistant/benefits.py faz igual
+function milesBalance(f) {
+  const balance = numInt(f.saldo), h = iso(today());
+  if (balance === numInt(f.saldo_antes) && f.saldo_em) return { saldo: balance, saldo_em: f.saldo_em };
+  return { saldo: balance + (f.usos || []).reduce((s, u) => s + (u && u.data >= h ? +u.qtd || 0 : 0), 0), saldo_em: h };
+}
 function milesBody(f, sec, afterName) {
-  const m = milesOf({ saldo: numInt(f.saldo), saldo_em: numInt(f.saldo) !== numInt(f.saldo_antes) ? iso(today()) : f.saldo_em, usos: f.usos, resgates: f.resgates,
+  const m = milesOf({ ...milesBalance(f), usos: f.usos, resgates: f.resgates,
     proximo: { nivel: f.prox_nivel, pede: numInt(f.prox_pede), tem: numInt(f.prox_tem), unidade: f.prox_unidade } });
   const p = m.proximo, thousand = v => String(v ?? '') === '' ? '' : NF0.format(numInt(v));
   const inp = (id, k, val, ph, extra = null) => html`<input id="${id}" class="inp" inputmode="numeric" data-milhar data-fben="${k}" .value=${valorVivo(thousand(val))} placeholder="${ph}" ${attrs(extra)}>`;
@@ -258,11 +265,10 @@ export async function explainBenefit() {
     if (m) m.scrollIntoView({ block: 'nearest' });
   }
 }
-// Milhas: o saldo mudou, a data dele vira hoje (os resgates de antes já estão no saldo novo)
 function saveMiles(isOther) {
-  const f = FBEN, name = String(f.nome || '').trim().slice(0, NAME), balance = numInt(f.saldo);
+  const f = FBEN, name = String(f.nome || '').trim().slice(0, NAME);
   if (!name) { f.erro = 'nome'; renderSheet(); toast('Diga o programa.'); return; }
-  const b = { id: f.id || 'bn-' + uid(), tipo: 'milhas', nome: name, origem: f.origem || '', saldo: balance, saldo_em: balance !== numInt(f.saldo_antes) || !f.saldo_em ? iso(today()) : f.saldo_em, usos: (f.usos || []).slice(-200) };
+  const b = { id: f.id || 'bn-' + uid(), tipo: 'milhas', nome: name, origem: f.origem || '', ...milesBalance(f), usos: (f.usos || []).slice(-200) };
   for (const k of ['pessoa', 'nivel', 'obs']) if (String(f[k] || '').trim()) b[k] = String(f[k]).trim().slice(0, k === 'obs' ? 80 : 40);
   const url = String(f.url || '').trim();
   if (/^https?:\/\/\S+$/i.test(url)) b.url = url.slice(0, 300);
