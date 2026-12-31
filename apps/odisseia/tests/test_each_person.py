@@ -94,6 +94,15 @@ class Rules(unittest.TestCase):
         self.assertEqual((t["cada"], t["temp"], t["ep"]), ({ANA: at(0), BETO: at(2)}, 1, 2))
 
 
+    def test_duas_pessoas_com_o_mesmo_primeiro_nome(self):
+        """«Ana» com a Ana Lua e a Ana Sol em casa: o título ia para a primeira da lista, sem avisar."""
+        house = [{"id": "person.ana_lua", "nome": "Ana Lua"}, {"id": "person.ana_sol", "nome": "Ana Sol"}, {"id": BETO, "nome": "Beto Rio"}]
+        self.assertEqual(F.ids_of(["ana sol", "beto"], house), ["person.ana_sol", BETO])
+        with self.assertRaisesRegex(F.ToolError, "Mais de uma pessoa com o nome «Ana»: Ana Lua, Ana Sol. Diga o nome inteiro."):
+            F.ids_of(["Ana"], house)
+        self.assertEqual(F.ids_of(["Ana"], [*house, {"id": ANA, "nome": "Ana"}]), [ANA], "o nome inteiro vale antes do primeiro nome")
+
+
 class Home(SA.Base):
     def title(self):
         return S.read()["titulos"][0]

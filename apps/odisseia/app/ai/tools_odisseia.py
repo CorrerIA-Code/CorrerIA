@@ -346,16 +346,18 @@ def check(name, args):
 
 
 def ids_of(names, people_list):
-    """Os ids das pessoas pelos nomes (o primeiro nome basta, sem acento nem maiúsculas); «todos» é a casa toda."""
+    """Os ids das pessoas pelos nomes (o primeiro nome basta quando só uma tem, sem acento nem maiúsculas); «todos» é a casa toda."""
     if any(fold_symbols(n) in ("todos", "todas", "a casa toda") for n in names):
         return [p["id"] for p in people_list]
     out = []
     for n in names:
         target = fold_symbols(n)
-        p = next((p for p in people_list if target in (fold_symbols(p["nome"]), fold_symbols(p["nome"]).split(" ")[0], p["id"])), None)
-        if not p:
+        did_find = [p for p in people_list if target in (fold_symbols(p["nome"]), p["id"])][:1] or [p for p in people_list if target == fold_symbols(p["nome"]).split(" ")[0]]
+        if len(did_find) > 1:
+            raise ToolError(f"Mais de uma pessoa com o nome «{n}»: {', '.join(p['nome'] for p in did_find)}. Diga o nome inteiro.")
+        if not did_find:
             raise ToolError(f"«{n}» não é uma pessoa da casa. Valem: {', '.join(x['nome'] for x in people_list) or 'nenhuma'}.")
-        out.append(p["id"])
+        out.append(did_find[0]["id"])
     return out
 
 
