@@ -58,7 +58,7 @@ A folha só sai quando alguém baixa: ela não vai para a IA nem para o CorrerIA
 
 Em **Configurações › Opções**, no cartão **Avisos de remédio no celular**, ligue **Avisar no celular** (numa instalação nova, começa desligado):
 
-- **Na hora** de cada dose, o celular de quem toma recebe um aviso com **Tomei** e **Adiar**. Quando a dose é marcada, o aviso some dos celulares.
+- **Na hora** de cada dose, o celular de quem toma recebe um aviso com **Tomei** e **Adiar**. Quando a dose é marcada, o aviso some dos celulares. Se nenhum celular recebe (o Home Assistant reiniciando), ele tenta de novo a cada minuto, por 30 minutos.
 - **Se não tomar** (15 min, 30 min, 1 hora ou, em **Outro**, até um dia depois), avisa de novo, também para **Quem cuida**.
 - **Adiar por**: em quanto tempo o aviso volta depois de um toque em **Adiar**.
 - Quem não tem celular, como uma criança ou o gato, avisa já na hora a pessoa escolhida nos **Avisos no celular** dele, em **Mais › Família**, ou **Quem cuida**.

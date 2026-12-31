@@ -109,7 +109,7 @@ Para resolver várias de uma vez, abra **Caixa › Lançamentos**, escolha o fil
 - **Manter o saldo de hoje**: ligue antes do **Já paguei** quando o saldo em caixa já está certo. É o caso de quem começou a usar o GerencIA com contas antigas que nunca marcou.
 - A lixeira apaga as que não existem mais. De um fixo, saem só os meses atrasados.
 
-Num aporte, o **Já paguei** não muda o valor do investimento.
+Num aporte, o **Já paguei** não muda o valor do investimento. Se você muda o valor de um aporte já aplicado, ou o apaga, o GerencIA pergunta se o investimento muda junto.
 
 ### Fixos
 
@@ -225,6 +225,8 @@ O que você marca como pago ou recebido antes do vencimento muda o saldo no mesm
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/dia-a-dia.webp" width="260" alt="O saldo previsto"></p>
 
 Com **Prever o dia a dia** ligado, os meses à frente somam também a média dos gastos variáveis dos últimos 3 meses, como o mercado e o combustível. Assim a previsão não fica otimista demais.
+
+O saldo previsto conta também tudo o que está atrasado, por mais antigo que seja. Se uma conta velha não existe mais, apague-a em **Resolver várias atrasadas**.
 
 ### O mês fecha
 

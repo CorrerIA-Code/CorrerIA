@@ -27,7 +27,7 @@ Só o endereço do webhook fica aberto na internet: a tela continua só no Home 
 
 1. Em **Configurações › WhatsApp**, ligue **Usar o WhatsApp** e cole o ID do número, o token e a chave secreta. O CorrerIA confere com a Meta e mostra o número e o nome.
 2. **Webhook na Meta**: escreva o **Endereço público** (como `https://casa-exemplo.duckdns.org:8443`; pelo túnel, sem a porta). Na Meta, em **WhatsApp > Configuração > Webhook**, cole a **URL de retorno** e o **Token de verificação** e toque em **Verificar e salvar**. Em Campos do webhook, assine **messages**. Se o cartão avisar de uma assinatura errada, copie de novo a **Chave secreta do aplicativo**.
-3. **Quem conversa**: escreva o WhatsApp de cada pessoa. Os outros números aparecem em **Últimas mensagens** como «sem cadastro», sem resposta.
+3. **Quem conversa**: quem administra escreve o WhatsApp de cada pessoa. Os outros números aparecem em **Últimas mensagens** como «sem cadastro», sem resposta.
 
 Mande «oi» do seu WhatsApp para o número do CorrerIA.
 

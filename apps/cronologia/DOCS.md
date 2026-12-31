@@ -494,7 +494,7 @@ A folha só sai quando alguém baixa: ela não vai para a IA nem para o CorrerIA
 
 Em **Configurações › Opções**, no cartão **Avisos de remédio no celular**, ligue **Avisar no celular** (numa instalação nova, começa desligado):
 
-- **Na hora** de cada dose, o celular de quem toma recebe um aviso com **Tomei** e **Adiar**. Quando a dose é marcada, o aviso some dos celulares.
+- **Na hora** de cada dose, o celular de quem toma recebe um aviso com **Tomei** e **Adiar**. Quando a dose é marcada, o aviso some dos celulares. Se nenhum celular recebe (o Home Assistant reiniciando), ele tenta de novo a cada minuto, por 30 minutos.
 - **Se não tomar** (15 min, 30 min, 1 hora ou, em **Outro**, até um dia depois), avisa de novo, também para **Quem cuida**.
 - **Adiar por**: em quanto tempo o aviso volta depois de um toque em **Adiar**.
 - Quem não tem celular, como uma criança ou o gato, avisa já na hora a pessoa escolhida nos **Avisos no celular** dele, em **Mais › Família**, ou **Quem cuida**.
@@ -521,6 +521,7 @@ Escolha o que é, depois **Escolher arquivo** ou **Tirar foto**. Vale PDF, JPG, 
 - Depois do **Paguei** de uma conta do calendário, o CronologIA pergunta: **Quer anexar o comprovante?** **Agora não** pula.
 - **Mandar ao Gemini Notebook** aparece quando o CorrerIA está conectado a ele. O anexo mostra **Na fila**, **Enviado em 13/12** ou o erro. Receita e bula são dados de saúde: só vão com **Mais › Configurações › Opções › Anexos › Permitir mandar receitas ao Gemini Notebook** (vem desligada).
 - Os anexos vão no ZIP do Exportar e do backup e voltam no Importar e no Restaurar. Um backup sem a pasta deixa os de agora. O CorrerIA vê só os nomes, nunca o que está escrito neles.
+- A receita vale para todos os horários do remédio. Se você apaga um horário, ela fica com os outros.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Família
 
@@ -804,7 +805,7 @@ Em **Mais › Gráficos**. O **Filtros** tem o **Período** e o **De quem é**. 
 - **Rotinas atrasadas por cômodo** (quando alguma tem cômodo): as de agora, com as manutenções vencidas. A frase diz por onde começar. A que tem dois cômodos conta nos dois.
 - **Remédios**: cada um, tomadas de previstas.
 
-Os três primeiros vêm de um histórico que o CronologIA guarda: cada dia fechado e o total de cada mês. Fica para sempre; para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. O que você marca depois, até uns 4 meses atrás, acerta o dia. Ele guarda números e o nome de quem fez, nunca o nome dos itens. Com menos de 2 semanas, o gráfico diz quantos dias já tem.
+Os três primeiros vêm de um histórico que o CronologIA guarda: cada dia fechado e o total de cada mês. Fica para sempre e vai no backup; para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. O que você marca depois, até uns 4 meses atrás, acerta o dia. Ele guarda números e o nome de quem fez, nunca o nome dos itens. Com menos de 2 semanas, o gráfico diz quantos dias já tem.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 

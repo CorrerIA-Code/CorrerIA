@@ -451,7 +451,7 @@ Só o endereço do webhook fica aberto na internet: a tela continua só no Home 
 
 1. Em **Configurações › WhatsApp**, ligue **Usar o WhatsApp** e cole o ID do número, o token e a chave secreta. O CorrerIA confere com a Meta e mostra o número e o nome.
 2. **Webhook na Meta**: escreva o **Endereço público** (como `https://casa-exemplo.duckdns.org:8443`; pelo túnel, sem a porta). Na Meta, em **WhatsApp > Configuração > Webhook**, cole a **URL de retorno** e o **Token de verificação** e toque em **Verificar e salvar**. Em Campos do webhook, assine **messages**. Se o cartão avisar de uma assinatura errada, copie de novo a **Chave secreta do aplicativo**.
-3. **Quem conversa**: escreva o WhatsApp de cada pessoa. Os outros números aparecem em **Últimas mensagens** como «sem cadastro», sem resposta.
+3. **Quem conversa**: quem administra escreve o WhatsApp de cada pessoa. Os outros números aparecem em **Últimas mensagens** como «sem cadastro», sem resposta.
 
 Mande «oi» do seu WhatsApp para o número do CorrerIA.
 
@@ -548,14 +548,14 @@ As IAs só conectam na porta **443**, a do https, sem porta no fim do endereço.
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conector.webp" width="260" alt="As IAs conectadas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/ias-conectadas.webp" width="260" alt="Aprovar no celular"></p>
 
 - Em **Ver e mudar**, a IA lê e faz o que você pedir. Em **Só ver**, só lê. Troque em **Conectados**; algumas IAs só percebem numa conversa nova.
-- Só quem administra aprova, recusa e escolhe. As mudanças ficam no nome de quem aprovou. Se essa pessoa sai do Home Assistant, a IA dela não entra mais.
+- Só quem administra liga o conector e o túnel, aprova, recusa e escolhe. As mudanças ficam no nome de quem aprovou. Se essa pessoa sai do Home Assistant, a IA dela não entra mais.
 - **Desconectar** tira na hora, e **Desconectar todas**, todas de uma vez.
 - **Últimas mudanças** mostra o que elas mudaram. **Leu nos últimos 7 dias**, em cada uma, mostra os módulos que ela leu e quantas vezes, nunca o quê.
 - Desligado, o endereço do conector some da internet.
 
 **Aprovar no celular** (vem desligado), em **Mais › Configurações › Opções › IAs conectadas**: abrir uma porta ou mexer no alarme só sai por uma IA conectada com isso ligado. O pedido vira um aviso no celular, com **Sim** e **Não**. Sem resposta em 5 minutos, nada acontece.
 
-- **Quem aprova**: todas as pessoas ou **Quem conectou a IA**. Vale a primeira resposta. O celular precisa do login da própria pessoa.
+- **Quem aprova** (quem administra escolhe): todas as pessoas ou **Quem conectou a IA**. Vale a primeira resposta. O celular precisa do login da própria pessoa.
 - Cada IA tem um pedido por vez e até 6 avisos por hora. Depois de um Não, fica 5 minutos sem mandar outro.
 - No iPhone, segure o aviso para ver os botões. Depois de ligar, comece uma conversa nova na IA.
 
