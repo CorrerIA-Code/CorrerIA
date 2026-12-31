@@ -91,10 +91,14 @@ describe("abrir a página", () => {
       "/b": [200, { "content-encoding": "gzip" }, zlib.gzipSync("<p>açúcar</p>")],
       "/br": [200, { "content-encoding": "br" }, zlib.brotliCompressSync("<p>pão</p>")],
       "/velha": [200, { "content-type": "text/html" }, Buffer.from('<meta charset="iso-8859-1"><p>maçã</p>', "latin1")],
+      "/windows": [200, { "content-type": "text/html; charset=ISO-8859-1" }, Buffer.concat([Buffer.from("<p>2"), Buffer.from([0x96]), Buffer.from("3 ovos</p>")])],
+      "/outra": [200, { "content-type": "text/html; charset=nao-existe" }, Buffer.from("<p>pão</p>", "latin1")],
     });
     assert.deepEqual(await p.html(`${s.url}/a`), { url: `${s.url}/b`, html: "<p>açúcar</p>" });
     assert.equal((await p.html(`${s.url}/br`)).html, "<p>pão</p>");
     assert.match((await p.html(`${s.url}/velha`)).html, /maçã/);
+    assert.equal((await p.html(`${s.url}/windows`)).html, "<p>2–3 ovos</p>", "sem o traço, 2–3 virava 23");
+    assert.equal((await p.html(`${s.url}/outra`)).html, "<p>pão</p>");
     assert.equal(s.pedidos[0].h["user-agent"], "Mozilla/5.0 (compatible; MemorIA)");
     assert.equal(s.pedidos[0].h.cookie, undefined);
   });

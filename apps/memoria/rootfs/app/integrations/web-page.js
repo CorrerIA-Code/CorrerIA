@@ -49,6 +49,15 @@ export function validAddress(v, { porta: port = false } = {}) {
   return u;
 }
 
+/** O texto da página nas letras dela, como o navegador lê (no iso-8859-1, as aspas e o travessão são os do Windows). */
+function textIn(data, letters) {
+  try {
+    return new TextDecoder(letters).decode(data);
+  } catch {
+    return data.toString("latin1");
+  }
+}
+
 export class Pages {
   /** publico: quais IPs o app alcança; porta: aceitar outra porta (os testes usam um site inventado neste computador). */
   constructor({ publico: publicItem = fromInternet, porta: port = false, prazo: dueDate = DUE_DATE } = {}) {
@@ -117,7 +126,7 @@ export class Pages {
     const r = await this.abre(address);
     if (r.tipo && !/html|xml/.test(r.tipo)) throw coded("endereco", "Esse endereço não é de uma página. Cole o da página da receita.");
     const letters = (/charset=["']?([\w-]+)/.exec(r.tipo) || /<meta[^>]+charset=["']?([\w-]+)/i.exec(r.dados.subarray(0, 4096).toString("latin1")) || [])[1] || "utf-8";
-    return { url: r.url, html: r.dados.toString(/^utf-?8$/i.test(letters) ? "utf8" : "latin1") };
+    return { url: r.url, html: textIn(r.dados, letters) };
   }
 
   /** Uma imagem: {mime, data (base64)}; null quando não dá: a receita vale sem a foto. */
