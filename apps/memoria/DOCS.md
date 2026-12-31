@@ -608,7 +608,7 @@ Os sensores levam os números do MemorIA para os painéis e as automações do H
 Quando o Home Assistant reinicia, ele esquece os sensores: o MemorIA confere a cada 5 minutos e manda todos de novo.
 
 - `sensor.memoria_agora`: o nome do bloco do momento (ou `Nenhum`), entre os blocos não arquivados de qualquer pessoa. Atributos: `periodo`, `desde`, `bloco_id`, `pagina_id`, `titulo` (a primeira linha da folha), `texto` e `proximo` (como `07:00 Treino`);
-- `sensor.memoria_proximo`: a data e a hora em que abre o próximo bloco ou folha com horário. Atributos: `bloco`, `titulo` e `periodo`. Um horário só, já aberto, volta amanhã na mesma hora; sem nada com horário, fica desconhecido;
+- `sensor.memoria_proximo`: a data e a hora em que abre o próximo bloco ou folha com horário. Atributos: `bloco`, `titulo` e `periodo`. Com um horário só, é a próxima vez dele, hoje ou amanhã; sem nada com horário, fica desconhecido;
 - `sensor.memoria_dias_sem_escrever`: quantos dias desde a última folha escrita ou mudada, com o histórico longo do Home Assistant. Atributo: `ultima` (AAAA-MM-DD);
 - `sensor.memoria_ia_hoje`: os pedidos à IA do dia (os erros, os tokens estimados e os tipos nos atributos), só com o **Usar IA** ligado.
 

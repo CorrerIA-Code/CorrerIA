@@ -185,6 +185,16 @@ test("1.109.0: um horário só, aberto agora: o próximo é o mesmo, amanhã; se
   assert.deepEqual([empty["sensor.memoria_proximo"].state, empty["sensor.memoria_proximo"].attributes.bloco, empty["sensor.memoria_dias_sem_escrever"].state], ["unknown", null, "unknown"]);
 });
 
+test("um horário só, aberto desde ontem: até a hora chegar, o próximo é hoje; na hora, passa para amanhã", () => {
+  const data = home();
+  data.blocks = [{ id: "diario00001", name: "Diário", color: "azul", periods: [], times: ["21:00"], order: 0, created: 1, updated: 1 }];
+  data.pages = [];
+  const next = (h, m) => new ExtraSensors({ store: store(data), log: fakeLog() }).states(local(2026, 12, 31, h, m))["sensor.memoria_proximo"].state;
+  const at = local(2026, 12, 31, 21, 0).toISOString();
+  assert.deepEqual([next(0, 0), next(10, 0), next(20, 59)], [at, at, at]);
+  assert.equal(next(21, 0), local(2027, 1, 1, 21, 0).toISOString());
+});
+
 test("1.109.0: os dois vão com o sensor.memoria_agora e saem com ele; o mesmo estado não vai de novo antes de 10 minutos", async () => {
   const requests = fakeFetch([]);
   const base = { store: store(), log: fakeLog(), restUrl: "http://ha", token: "t", enabled: () => true };

@@ -157,14 +157,14 @@ export class ExtraSensors {
     const data = this.store.data;
     const entries = buildSchedule(data);
     const min = minutesOf(now);
-    // o próximo que abre; um horário só, que está aberto agora, abre de novo amanhã na mesma hora
+    // o próximo que abre; um horário só, que está aberto agora, abre de novo na mesma hora: amanhã, ou ainda hoje se ele está aberto desde ontem
     let nxt = nextAfter(entries, min);
-    if (!nxt && entries.length) nxt = { min: entries[0].min, main: entries[0], tomorrow: true };
+    if (!nxt && entries.length) nxt = { min: entries[0].min, main: entries[0] };
     const block = nxt ? this.store.block(nxt.main.block) : null;
     const page = sheetOf(this.store, data, nxt && nxt.main, block);
     let when = null;
     if (nxt) {
-      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (nxt.tomorrow || nxt.min <= min ? 1 : 0), Math.floor(nxt.min / 60), nxt.min % 60);
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (nxt.min <= min ? 1 : 0), Math.floor(nxt.min / 60), nxt.min % 60);
       when = d.toISOString();
     }
     const last = lastWrittenDay(data, this.hist());
