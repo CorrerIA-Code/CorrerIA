@@ -24,6 +24,7 @@ before(() => {
   };
   globalThis.FileReader = class {
     async readAsDataURL(b) {
+      if (b.sumiu) return this.onerror();
       this.result = `data:${b.type};base64,${Buffer.from(await b.arrayBuffer()).toString("base64")}`;
       this.onload();
     }
@@ -400,6 +401,20 @@ describe("as fotos escolhidas", () => {
     await chooses(r, big);
     assert.deepEqual([r._form.step, r._form.note, r._form.images.length], ["review", "Arquivo grande demais (até 15 MB).", 1]);
     assert.deepEqual([...c.de("_runExtract"), ...r.de("_runExtract")], []);
+  });
+
+  it("a foto que o aparelho não entrega (só na nuvem): a janela diz, em vez de ficar preparando; as outras são lidas", async () => {
+    const lost = (name, type) => file(name, type, { ruim: true, sumiu: true });
+    const c = inAi(new Phone());
+    await chooses(c, lost("a.jpg", "image/jpeg"));
+    assert.deepEqual([c._form.step, c._form.error, c.de("_runExtract")], ["pick", "Não consegui abrir 1 foto. Se está só na nuvem, baixe no aparelho antes.", []]);
+    const r = inAi(new Phone(), { step: "review", images: [] });
+    await chooses(r, lost("conta.pdf", "application/pdf"));
+    assert.deepEqual([r._form.step, r._form.note], ["review", "Não consegui abrir esse arquivo. Se está só na nuvem, baixe no aparelho antes."]);
+    const d = inAi(new Phone());
+    await chooses(d, lost("a.jpg", "image/jpeg"), file("b.jpg", "image/jpeg"));
+    assert.equal(d.de("_runExtract")[0][0].images.length, 1);
+    assert.deepEqual(d.toasts, ["Não consegui abrir 1 foto. Se está só na nuvem, baixe no aparelho antes."]);
   });
 
   it("de fora da janela da IA, ela abre antes; desistindo da escolha, a sobra da câmera sai", async () => {

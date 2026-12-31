@@ -64,7 +64,11 @@ export async function chatFiles(list, current = []) {
         errors.push("Arquivo grande demais (até 15 MB).");
         continue;
       }
-      out.push({ nome: f.name || "arquivo.pdf", pdf: true, mime: "application/pdf", data: await b64(f), url: "" });
+      try {
+        out.push({ nome: f.name || "arquivo.pdf", pdf: true, mime: "application/pdf", data: await b64(f), url: "" });
+      } catch {
+        errors.push("Não consegui abrir esse arquivo. Se está só na nuvem, baixe no aparelho antes.");
+      }
       continue;
     }
     try {

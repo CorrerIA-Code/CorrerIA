@@ -345,7 +345,7 @@ describe("Conversa, a janela (chat.js): os casos de borda", () => {
       const photo = await chatFiles([{ type: "image/png" }]);
       assert.deepEqual(photo.files.map((f) => f.nome), ["Foto 1.jpg"]);
       failure = true;
-      await assert.rejects(chatFiles([{ type: "application/pdf", size: 10 }]), /ilegível/);
+      assert.deepEqual(await chatFiles([{ type: "application/pdf", size: 10 }]), { files: [], error: "Não consegui abrir esse arquivo. Se está só na nuvem, baixe no aparelho antes." });
     } finally {
       globalThis.FileReader = FR;
       globalThis.createImageBitmap = cib;

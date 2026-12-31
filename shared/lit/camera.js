@@ -232,15 +232,25 @@ export const CameraBase = (Base) =>
       if (opens) await opens;
       const appending = this._form.step === "review";
       this._setForm({ step: "loading", error: null, loadingText: "Preparando as fotos…", prevStep: appending ? "review" : "pick" });
+      const goesBack = (why) => this._sheet === APP.janelaIa && this._setForm(appending ? { step: "review", note: why } : { step: "pick", error: why });
       const images = [];
+      let closed = 0; // a que o aparelho não entrega: só na nuvem, ou apagada depois de escolhida
       for (const file of files) {
         if (isPdf(file)) {
           const { files: got, error } = await chatFiles([file]);
           // o PDF que não serve (grande demais): a janela volta com o porquê
-          if (!got[0]) return this._sheet === APP.janelaIa && this._setForm(appending ? { step: "review", note: error } : { step: "pick", error });
+          if (!got[0]) return goesBack(error);
           images.push({ mime: "application/pdf", data: got[0].data, url: "", pdf: true, nome: got[0].nome });
-        } else images.push(await prepareImage(file));
+        } else
+          try {
+            images.push(await prepareImage(file));
+          } catch {
+            closed++;
+          }
       }
+      const why = `Não consegui abrir ${plural(closed, "foto", "fotos")}. Se está só na nuvem, baixe no aparelho antes.`;
+      if (!images.length) return goesBack(why);
+      if (closed) this._showToast(why);
       this._readImages(images, appending);
     }
 
