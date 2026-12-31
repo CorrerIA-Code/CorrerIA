@@ -162,6 +162,48 @@ describe("the app in a page: what it does after drawing", () => {
     app._closeSheet();
   });
 
+  it("a chave e a escolha que não salvaram voltam para o que o app tem; a que salvou fica", async () => {
+    const app = await build();
+    app._path = "/config/opcoes";
+    const root = draw(app);
+    const toasts = [];
+    app._showToast = (sentence) => toasts.push(sentence);
+    const key = root._all.find((el) => el.getAttribute && el.getAttribute("aria-label") === "Feriados");
+    assert.ok(key, "a chave está na tela");
+    const { setAppPrefs } = app.api;
+    const touch = async (el) => {
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      await waits(150);
+    };
+    app.api.setAppPrefs = async () => { throw new Error("sem conexão"); };
+    key.checked = true;
+    await touch(key);
+    assert.deepEqual([key.checked, toasts], [false, ["Não consegui salvar: sem conexão"]]);
+    app.api.setAppPrefs = setAppPrefs;
+    key.checked = true;
+    await touch(key);
+    assert.deepEqual([key.checked, app._app("feriados", null)], [true, null]);
+    // a escolha: volta para a opção marcada pelo app
+    const options = [{ value: "", defaultSelected: false }, { value: "a", defaultSelected: true }, { value: "b", defaultSelected: false }];
+    const select = { localName: "select", options, value: "b" };
+    app.api.setAppPrefs = app.api.setCalendarPrefs = async () => { throw new Error("sem conexão"); };
+    app._touches({ target: select });
+    await app._saveAppPrefs({ default_calendar: "b" });
+    assert.equal(select.value, "a");
+    // mudou de novo antes da resposta: fica o último toque
+    select.value = "b";
+    app._touches({ target: select });
+    const saving = app._saveCalPrefs("calendar.casa", { hidden: true });
+    select.value = "";
+    await saving;
+    assert.equal(select.value, "");
+    // o que não é o toque de agora não volta
+    app._touches({ target: key });
+    await waits(5);
+    await app._saveAppPrefs({ away: null });
+    assert.equal(key.checked, true);
+  });
+
   it("F2 opens the Adicionar (the + of the bar)", async () => {
     const app = await build();
     assert.equal(app._sheet, null);

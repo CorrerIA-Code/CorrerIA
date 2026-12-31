@@ -214,7 +214,7 @@ describe("a escolha que o servidor não guardou", () => {
     const { failedMsg, noConnection, NO_CONNECTION } = await import("../frontend/src/helpers/util.js");
     const t = new Integrations({ [request]: response, aiStatus: READY_ONE, voiceStatus: { ready: true } });
     t[name] = new Function("failedMsg", "noConnection", "NO_CONNECTION", `return ({ ${body} }).${name}`)(failedMsg, noConnection, NO_CONNECTION);
-    return Object.assign(t, { _prefsRemote: true, _prefs: { lists: {}, app: {} }, _data: { periods: {}, app: {} }, _setPrefs() {}, _tick() {} });
+    return Object.assign(t, { _prefsRemote: true, _prefs: { lists: {}, app: {} }, _data: { periods: {}, app: {} }, _setPrefs() {}, _tick() {}, _puts: () => () => {} });
   }
 
   it("diz que não salvou, sem dizer depois que atualizou", async () => {

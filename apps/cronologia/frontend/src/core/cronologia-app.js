@@ -329,6 +329,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     if (window.semCorte) window.semCorte.observar(this.renderRoot, { botoes: ".seg > button, .btn, .pick, .chip, .model" });
     window.abaNova.ligar(this.renderRoot); // A tela numa aba nova pelo botão do meio do mouse
     window.appsDoSite.ligar(this.renderRoot); // No site, o nome do app no alto abre a lista de apps
+    this.renderRoot.addEventListener("change", (e) => this._touches(e), true); // antes de quem salva (_puts)
     const target = (e) => {
       if (!e.target.closest) return null;
       // a control inside the title (the Dia todo of Horário) is the control's; the field around the title (a <label

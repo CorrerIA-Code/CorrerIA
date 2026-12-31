@@ -168,11 +168,37 @@ export const CalendarsCore = (Base) => class extends Base {
     return bills.length ? [...list, ...bills].sort((a, b) => a.start - b.start || Number(b.allDay) - Number(a.allDay) || a.summary.localeCompare(b.summary, "pt-BR")) : list;
   }
 
+  /**
+   * A chave ou a escolha que a pessoa acabou de tocar. O navegador muda a posição dela na hora, e o que o app tem só muda quando salva: a que não
+   * salvou ficava ligada na tela e desligada de verdade. Quem salva pega o _puts() antes de esperar e, se não deu, a põe de volta.
+   */
+  _touches(e) {
+    const el = e.target;
+    this._touched = el;
+    setTimeout(() => this._touched === el && (this._touched = null), 0);
+  }
+
+  _puts() {
+    const el = this._touched;
+    this._touched = null;
+    if (el && el.type === "checkbox") {
+      const on = el.checked;
+      return () => el.checked === on && (el.checked = !on);
+    }
+    if (el && el.localName === "select") {
+      const chosen = el.value;
+      return () => el.value === chosen && (el.value = ([...el.options].find((o) => o.defaultSelected) || el.options[0]).value);
+    }
+    return () => {};
+  }
+
   async _saveCalPrefs(id, changes) {
+    const putsBack = this._puts();
     try {
       this._setPrefs(await this.api.setCalendarPrefs(id, changes));
       return true;
     } catch (err) {
+      putsBack();
       this._showToast(failedMsg("Não consegui salvar", err));
       return false;
     }
@@ -180,6 +206,7 @@ export const CalendarsCore = (Base) => class extends Base {
 
   /** Grava as preferências do app; não deu: o aviso e false (quem grava não diz «salvo» por cima, e a janela dele fica). */
   async _saveAppPrefs(changes) {
+    const putsBack = this._puts();
     try {
       this._setPrefs(await this.api.setAppPrefs(changes));
       // The Claude and the Gemini of the CorrerIA come and go in the AI selects with the CorrerIA option
@@ -189,6 +216,7 @@ export const CalendarsCore = (Base) => class extends Base {
       }
       return true;
     } catch (err) {
+      putsBack();
       this._showToast(failedMsg("Não consegui salvar", err));
       return false; // A janela que grava aqui fica aberta, com o que foi escrito
     }
