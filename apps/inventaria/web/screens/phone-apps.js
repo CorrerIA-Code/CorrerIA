@@ -10,6 +10,7 @@ import { finalizeThen } from "../components/viewer.js";
 import { JAN, dialogAdded } from "../core/add-window.js";
 import { aiOn, someApp, newsOn } from "../core/state.js";
 import { $, $$, cursorNo, ic, int, norm } from "../helpers/format.js";
+import { inRequests } from "../shared/request-size.js";
 import { draw, html, live, chunks, travar, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { APPS_NONE, APPS_WITHOUT_SENSOR, PC_NONE, appOf, newsSt, pcButtons, putNews, renderNews } from "./research-news.js";
@@ -17,6 +18,7 @@ import { newsOv } from "./research.js";
 import { loadPeople } from "./settings-integrations.js";
 import { joinE } from "./settings-news.js";
 import { warNoticeOn } from "./settings-options.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // Opções › Novidades: logo abaixo de Apps do celular, os apps que o sensor achou, recolhidos em Apps detectados (n), embaixo dos celulares de onde eles
 // vêm; de cada app, de quem, quando foi usado e se é acompanhado; sem app, o que fazer
@@ -101,7 +103,7 @@ export function openNewPc(cel = false) {
     cls: "modal narrow", label: "Novo app",
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(cel ? "phone" : "monitor", "Novo app")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-pn><div class="form">
-          <div class="field"><label for="pn-nome">Nome</label><textarea id="pn-nome" class="input grow" rows="1" name="nome" aria-required="true" maxlength="60" placeholder="${cel ? "Ex.: Rádio da Cidade" : "Ex.: Editor Fácil"}" autocomplete="off"></textarea>
+          <div class="field"><label for="pn-nome">Nome</label><textarea id="pn-nome" class="input grow" rows="1" name="nome" aria-required="true" maxlength="${NAME}" placeholder="${cel ? "Ex.: Rádio da Cidade" : "Ex.: Editor Fácil"}" autocomplete="off"></textarea>
             <p class="help">A IA confere as novidades deste app junto com as dos outros.</p></div>
           <div class="formerr" data-err hidden></div>
         </div></form>
@@ -143,7 +145,7 @@ export function openAppName(a) {
     cls: "modal narrow", label: "Renomear app",
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("edit", "Renomear app")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-an><div class="form">
-          <div class="field"><label for="an-name">Nome</label><textarea id="an-name" class="input grow" rows="1" name="nome" maxlength="60" placeholder="${a.nome}" autocomplete="off" .value=${valorVivo(a.nome)}></textarea></div>
+          <div class="field"><label for="an-name">Nome</label><textarea id="an-name" class="input grow" rows="1" name="nome" maxlength="${NAME}" placeholder="${a.nome}" autocomplete="off" .value=${valorVivo(a.nome)}></textarea></div>
           <div class="formerr" data-err hidden></div>
         </div></form>
         <div class="dlg-f"><button class="btn primary" data-ok>${ic("check")}Salvar</button></div></div>`,
@@ -192,22 +194,22 @@ export function openAppsFinder(pc = false) {
     }
     if (F.step === "revisao") {
       const n = F.lidos.filter((x) => x.on).length;
-      draw(F.lidos.length ? html`<ul class="apps-findings">${F.lidos.map((x, i) => html`<li><label class="check${x.ja ? " already" : ""}"><span class="nfce-ck"><input type="checkbox" class="nfce-chk" data-af="${i}" .checked=${live(!!x.on)} ?disabled=${x.ja}><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span>
+      draw(chunks([F.lidos.length ? html`<ul class="apps-findings">${F.lidos.map((x, i) => html`<li><label class="check${x.ja ? " already" : ""}"><span class="nfce-ck"><input type="checkbox" class="nfce-chk" data-af="${i}" .checked=${live(!!x.on)} ?disabled=${x.ja}><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span>
             <span><b>${x.nome}</b>${x.ja ? html`<small>${pc ? "já está na lista" : "já está em Apps detectados"}</small>` : x.sistema ? html`<small>do sistema</small>` : ""}</span></label></li>`)}</ul>`
-        : html`<p class="muted">A IA não achou apps.</p>`, body);
+        : html`<p class="muted">A IA não achou apps.</p>`, F.faltou ? html`<p class="formerr">${F.faltou}</p>` : ""]), body);
       draw(html`<button type="button" class="btn" data-af-act="voltar">${ic("back")}Voltar</button>
           <button type="button" class="btn primary" data-af-act="add" ?disabled=${!n}>${ic("plus")}${n === 1 ? "Adicionar 1 app" : n ? `Adicionar ${n} apps` : "Adicionar"}</button>`, foot);
       return;
     }
     draw(html`<div class="form">
           ${F.fotos.length ? html`<div class="af-photos">${F.fotos.map((f, i) => html`<div class="af-photo"><img src="${f}" alt="Print ${i + 1}" loading="lazy" decoding="async"><button type="button" class="btn ghost icon" data-af-rm="${i}" aria-label="Tirar o print ${i + 1}">${ic("close", "sm")}</button></div>`)}</div>` : ""}
-          <button type="button" class="btn block" data-af-act="fotos" ?disabled=${F.fotos.length >= 6}>${ic("image")}Escolher fotos</button>
-          <div class="field"><label for="af-txt">${oti("paste")}Colar mensagem</label><textarea id="af-txt" class="input grow" rows="2" data-af-in maxlength="4000" placeholder="${pc ? "Ex.: Editor Fácil, Planilha Lua" : "Ex.: Banco Lua, Mapa Fácil"}" .value=${valorVivo(F.texto)}></textarea></div>
+          <button type="button" class="btn block" data-af-act="fotos">${ic("image")}Escolher fotos</button>
+          <div class="field"><label for="af-txt">${oti("paste")}Colar mensagem</label><textarea id="af-txt" class="input grow" rows="2" data-af-in maxlength="60000" placeholder="${pc ? "Ex.: Editor Fácil, Planilha Lua" : "Ex.: Banco Lua, Mapa Fácil"}" .value=${valorVivo(F.texto)}></textarea></div>
           ${F.erro ? html`<p class="formerr">${F.erro}</p>` : ""}</div>`, body);
     draw(html`<button type="button" class="btn primary" data-af-act="ler" ?disabled=${!can()}>${ic("spark")}Ler com IA</button>`, foot);
   }
   async function addFiles(files) {
-    for (const f of imageFiles(files).slice(0, 6 - F.fotos.length)) {
+    for (const f of imageFiles(files)) {
       let img, url;
       try {
         try { img = await createImageBitmap(f); } catch { url = URL.createObjectURL(f); img = await loadImg(url); }
@@ -220,8 +222,14 @@ export function openAppsFinder(pc = false) {
   async function read() {
     F.erro = ""; F.step = "lendo"; render();
     try {
-      const r = await API.post(`${route}/ler`, { fotos: F.fotos, texto: F.texto.trim() });
-      F.lidos = (r.apps || []).map((x) => ({ ...x, on: !x.ja && !x.sistema }));
+      const r = { apps: [], faltou: 0, partes: 0 };
+      for (const [k, some] of inRequests(F.fotos).entries()) {  // muitos prints: alguns em cada pedido
+        const part = await API.post(`${route}/ler`, { fotos: some, texto: k ? "" : F.texto.trim() });
+        r.apps.push(...(part.apps || []).filter((x) => !r.apps.some((y) => y.nome === x.nome)));
+        r.faltou += part.faltou || 0; r.partes += part.partes || 1;
+      }
+      F.lidos = r.apps.map((x) => ({ ...x, on: !x.ja && !x.sistema }));
+      F.faltou = r.faltou ? `A IA não conseguiu ler ${r.faltou === 1 ? "uma parte" : `${r.faltou} das ${r.partes} partes`}. Adicione estes e leia de novo o que faltou.` : "";
       F.step = "revisao";
     } catch (e) { F.erro = e.message; F.step = "entrada"; }
     if (document.contains(dlg)) render();

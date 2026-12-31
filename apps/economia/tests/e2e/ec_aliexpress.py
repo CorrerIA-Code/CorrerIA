@@ -53,6 +53,10 @@ async def main():
             await pg.click("#al-save")
             await st(pg, "alSt", "recusou a assinatura")
             check("error" in await pg.get_attribute("#alSt", "class"), "App Secret errado: o AliExpress recusa (a assinatura não confere)")
+            for _ in range(20):  # a tela grava logo depois de mostrar a resposta
+                if "aliexpress" in app.saved_config()["online"]["marketplaces"]:
+                    break
+                await pg.wait_for_timeout(250)
             check("aliexpress" in app.saved_config()["online"]["marketplaces"], "salvar marca o AliExpress em Mais › Lojas › Online")
             # certo
             await pg.fill("#al-password", "segredo-ali")

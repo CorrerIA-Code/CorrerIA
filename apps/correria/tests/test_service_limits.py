@@ -1,6 +1,7 @@
 """O tamanho que cada serviço de fora aceita: a tabela, o que ela recusa e o número novo valendo na hora em cada um."""
 import datetime
 import importlib
+import re
 import unittest
 import unittest.mock as mock
 
@@ -8,7 +9,7 @@ importlib.import_module("tests.test_server")  # abre o servidor de teste, com o 
 
 from data import tables
 from ai import provider_apis, web_research
-from integrations import air_quality, alexa, notebook, sheet_rows, tavily, telegram, whatsapp
+from integrations import air_quality, alexa, cloud_calendars, ha_alerts, notebook, sheet_rows, tavily, telegram, whatsapp
 from services import service_limits as L
 
 
@@ -37,6 +38,21 @@ class TestTable(unittest.TestCase):
 
 
 class TestUsed(unittest.TestCase):
+    def test_the_page_of_each_service_is_the_one_of_the_table(self):
+        """O serviço que baixa o teto recusa o pedido maior: o número novo vale na hora, sem uma versão nova."""
+        asked = []
+
+        class Account:
+            def ask_for(self, method, url, *a, **k):
+                asked.append(url)
+                return {"items": []}
+        with lower(por_pagina={"google_agenda": 40, "google_tarefas": 30, "github": 20}):
+            cloud_calendars.google_calendars(Account())
+            cloud_calendars.google_lists(Account())
+            self.assertIn("per_page=20", ha_alerts.address("falhas"))
+        self.assertEqual([re.search(r"maxResults=(\d+)", u)[1] for u in asked], ["40", "30"])
+        self.assertIn("per_page=100", ha_alerts.address("falhas"))
+
     def test_the_new_number_is_used_at_once(self):
         wa, bot = whatsapp.WhatsApp("1", "t"), telegram.Bot("1:x", "http://127.0.0.1:9")
         self.assertEqual((wa._size("letras"), wa._size("letras_com_botoes"), bot.max_text), (4000, 1024, 4096))

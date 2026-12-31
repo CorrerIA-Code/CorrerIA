@@ -249,7 +249,7 @@ class TestFile(Base):
         self.assertEqual(d["buscar"], {"modelo": "gemini-helium", "rota": "/api/central/buscar", "ia": ["correria.gemini"]})
         self.assertEqual(d["ia"], [{"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "gemini-helium"}])
         self.assertEqual(d["transcrever"], {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "gemini-transcribe-1",
-                                            "rota": "/api/central/transcrever", "vozes": 390, "aviso": S.tables.speech_notice("correria.gemini")})  # O Falar dos apps
+                                            "rota": "/api/central/transcrever", "vozes": 720, "aviso": S.tables.speech_notice("correria.gemini")})  # O Falar dos apps
         self.assertNotIn(GEMINI, json.dumps(d))  # nenhum segredo
         S.save_config({"claude_chave": CLAUDE, "claude_modelo": "claude-sonnet-5-6", "gemini_modelo": "gemini-4-carbon"})
         d = self.public_item
@@ -257,7 +257,7 @@ class TestFile(Base):
         self.assertEqual(d["gerar"], {"rota": "/api/central/gerar", "pesquisar": True})
         S.save_config({"gemini_chave": ""})  # sem a do Gemini: sem embeddings; A busca com fonte pelo Claude
         d = self.public_item
-        self.assertEqual(sorted(k for k in d if k != "gravado_em"), ["buscar", "gerar", "ia", "ip_url", "url", "versao"])
+        self.assertEqual(sorted(k for k in d if k != "gravado_em"), ["buscar", "gerar", "ia", "ip_url", "limites", "url", "versao"])
         self.assertEqual(d["buscar"], {"modelo": "claude-sonnet-5-6", "rota": "/api/central/buscar", "ia": ["correria.claude"]})
         S.save_config({"central_apps": False})  # desligada: só o endereço
         self.assertEqual(sorted(k for k in self.public_item if k != "gravado_em"), ["ip_url", "url", "versao"])
@@ -298,7 +298,7 @@ class TestKeys(Base):
 
     def test_salvar_e_testar(self):
         st, r = self.post("central/chave", {"provedor": "gemini", "chave": "curta"})
-        self.assertEqual((st, r["erro"]), (400, "Essa chave parece incompleta. A chave do Gemini começa com AIza."))
+        self.assertEqual((st, r["erro"]), (400, "Cole a chave inteira, sem espaço no meio."))
         st, r = self.post("central/chave", {"provedor": "gemini", "chave": "teste-outra-chave-que-nao-vale_" + "x" * 14})
         self.assertEqual(st, 400)
         self.assertIn("recusou a chave do Gemini", r["erro"])
@@ -594,7 +594,7 @@ class TestServices(Base):
         """O Gravar conversa do MemorIA: uma parte de até 6 min e meio, palavra por palavra, com quem falou cada trecho."""
         self.keys()
         self.f.mode["gemini"] = "vozes"
-        pcm = bytes(16000 * 2 * 180)  # 3 minutos: no Falar, não passa
+        pcm = bytes(16000 * 2 * 360)  # 6 minutos: no Falar, não passa
         sound = {"audio": base64.b64encode(pcm).decode()}
         self.assertEqual(self.central("transcrever", sound)[0], 400)
         st, r = self.central("transcrever", dict(sound, vozes=True))
@@ -608,10 +608,10 @@ class TestServices(Base):
         self.assertEqual(self.central("transcrever", dict(sound, vozes=True))[1]["vozes"], [{"voz": 0, "texto": "Comprar leite amanhã."}])
         self.f.mode["gemini"] = "vazio"
         self.assertEqual(self.central("transcrever", dict(sound, vozes=True))[1]["vozes"], [])
-        st, r = self.central("transcrever", {"audio": base64.b64encode(bytes(16000 * 2 * 420)).decode(), "vozes": True})
+        st, r = self.central("transcrever", {"audio": base64.b64encode(bytes(16000 * 2 * 1500)).decode(), "vozes": True})
         self.assertEqual((st, r["erro"]), (400, "Pedido grande demais."))
-        st, r = self.central("transcrever", {"audio": base64.b64encode(bytes(16000 * 2 * 391)).decode(), "vozes": True})
-        self.assertEqual((st, r["erro"]), (400, "audio: de 0,4 segundo a 6 minutos e meio."))
+        st, r = self.central("transcrever", {"audio": base64.b64encode(bytes(16000 * 2 * 721)).decode(), "vozes": True})
+        self.assertEqual((st, r["erro"]), (400, "audio: de 0,4 segundo a 12 minutos."))
 
     def test_1_164_a_fala_que_nao_da(self):
         self.keys()
@@ -808,6 +808,14 @@ class TestParts(unittest.TestCase):
             ai_files.check_attachments(two, 3)
         self.assertEqual(len(ai_files.check_attachments(two * 20)), 40, "quantos couberem no tamanho")
         self.assertEqual([ai_files.attachments_fit(p) // 1024 // 1024 for p in ("claude", "chatgpt", "gemini", "openrouter", "ha")], [96, 37, 37, 15, 15])
+
+    def test_o_limite_novo_do_google_vale_em_tudo(self):
+        """O tamanho de um pedido e os textos de cada um vêm da tabela service-limits, e o central.json os leva aos módulos."""
+        from ai import central
+        self.assertEqual((central.voices_seconds(), central.Central.info({"central_apps": True}, "u", "i")["limites"]), (720, {"pedido_mb": 37, "textos_por_pedido": 100}))
+        with mock.patch.object(S.tables, "service_limit", lambda service, field: {"pedido_mb": 100, "textos_por_pedido": 250}[field]):
+            self.assertEqual((central.voices_seconds(), central.Central.info({"central_apps": True}, "u", "i")["limites"]), (1440, {"pedido_mb": 75, "textos_por_pedido": 250}))
+            self.assertEqual(len(ai_files.check_attachments([{"tipo": "image/gif", "base64": "YWJj" * (8 << 20)}])), 1)
 
     def test_precos_e_json(self):
         from datetime import date

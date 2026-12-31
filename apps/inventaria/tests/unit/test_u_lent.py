@@ -67,7 +67,7 @@ class TheField(Base):
             with self.subTest(dia=day), self.assertRaises(S.ApiError) as e:
                 self.lend("Carla", day)
             self.assertEqual((e.exception.status, e.exception.msg), (400, sentence))
-        self.assertApiError(400, self.lend, "x" * 61, msg_part="Emprestado para passou do limite de 60")
+        self.assertApiError(400, self.lend, "x" * 201, msg_part="Emprestado para passou do limite de 200")
         self.assertEqual((self.who(), self.store.data["lentNames"]), (("Beto", "2026-11-01"), ["Beto"]), "nada mudou, nem as sugestões")
 
     def test_o_resto_do_editar_nao_mexe(self):
@@ -82,7 +82,7 @@ class TheField(Base):
         self.assertEqual(self.store.public()["lentNames"], ["beto", "Ana", "Carla"], "o mais novo primeiro, sem repetir, também depois de devolver")
         for n in range(12):
             self.lend(f"Pessoa {n}")
-        self.assertEqual(self.store.public()["lentNames"], [f"Pessoa {n}" for n in range(11, 3, -1)], "os oito últimos")
+        self.assertEqual(self.store.public()["lentNames"], [*(f"Pessoa {n}" for n in range(11, -1, -1)), "beto", "Ana", "Carla"], "todos, o mais novo primeiro")
         self.store.data["lentNames"] = "estragado"
         self.assertEqual(self.store.public()["lentNames"], [])
         self.lend("Davi")
@@ -186,7 +186,7 @@ class ComesAndGoes(Base):
 
     def test_importar_o_que_alguem_mexeu_na_mao(self):
         for who, since, stays in ((["Beto"], TODAY, (None, None)), ("  ", TODAY, (None, None)), ("Beto", "ontem", ("Beto", TODAY)), ("Beto", "2999-01-01", ("Beto", TODAY)),
-                                  ("B" * 90, "2026-10-20", ("B" * 60, "2026-10-20"))):
+                                  ("B" * 290, "2026-10-20", ("B" * 200, "2026-10-20"))):
             d = json.loads(json.dumps(self.store.data))
             next(i for i in d["items"] if i["id"] == self.it["id"]).update(lentTo=who, lentAt=since)
             d["lentNames"] = ["Beto", 7, "", "  Ana  ", "ana"]

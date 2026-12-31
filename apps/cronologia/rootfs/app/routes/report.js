@@ -13,6 +13,21 @@ import { home } from "../services/wiring.js";
 import { fetchEvents, inTime, nameOfCal } from "../services/calendars.js";
 import { noPath } from "../services/attachments.js";
 import { howCounts } from "../services/swap-data.js";
+import { toIsoDay } from "../shared/dates.js";
+
+const YEAR = 366;
+/** Os eventos do período, um ano por vez: dez anos de um calendário cheio não vêm numa resposta só. O de vários dias, na virada, vem nas duas. */
+async function readByYear(id, { startYmd: from, endIso: until, dias: days }) {
+  const [year, month, day] = from.split("-").map(Number);
+  const start = (n) => `${toIsoDay(new Date(year, month - 1, day + n))}T00:00:00`;
+  const all = new Map();
+  for (let n = 0; n < days; n += YEAR) for (const e of await fetchEvents(id, start(n), n + YEAR < days ? start(n + YEAR) : until)) all.set(`${e.uid || e.summary}|${e.recurrence_id || ""}|${e.start}`, e);
+  return [...all.values()];
+}
+/** O placar com os pontos do período que já foram para o arquivo (data/old-records.js). */
+function withOldPoints({ data: { score }, antigas: old }, { startIso: from }) {
+  return score ? { ...score, entries: [...old.pointsFrom(Date.parse(from)), ...score.entries] } : null;
+}
 
 export async function handleReport(url, res, pdfMode) {
   try {
@@ -38,7 +53,7 @@ export async function handleReport(url, res, pdfMode) {
       const name = p.name || (st && st.attributes && st.attributes.friendly_name) || id;
       let evs = null;
       try {
-        evs = await fetchEvents(id, r.startIso, r.endIso);
+        evs = await readByYear(id, r);
       } catch (e) {
         log.warn(`Relatório: não li ${id}: ${e.message}`);
       }
@@ -50,7 +65,7 @@ export async function handleReport(url, res, pdfMode) {
     const data = cronologiaReportData({
       calendars,
       checks: store.data.checks || {},
-      score: store.data.score || null,
+      score: withOldPoints(store, r),
       scoreOn,
       startYmd: r.startYmd,
       endYmd: r.endYmd,

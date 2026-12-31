@@ -1,8 +1,10 @@
 """A Conversa: o que ela vê e as respostas."""
 import base64
 from shared import central_ai
+from shared import chat_turns
 import json
 from shared import manual
+from shared.text_sizes import TEXT
 import os
 import time
 
@@ -18,18 +20,15 @@ from assistant import options
 # A Conversa, sobre o que está na tela ou outro assunto. Sem memória no servidor: a tela manda as últimas mensagens e onde a pessoa está; o
 # app junta os dados do inventário.
 
-CHAT_TURNS = 12
-CHAT_MAX_CHARS = 2000
+CHAT_MAX_CHARS = TEXT  # cada mensagem de antes, no pedido: o tamanho que a IA relê. A de agora vai inteira
+CHAT_MESSAGE = 60_000  # só contra um texto que nenhuma IA leria de uma vez
 MOCK_CHAT = "Exemplo da IA simulada: no Home Assistant, a IA responde de verdade, com os dados desta tela."
 MOCK_CHAT_FILE = "Exemplo da IA simulada: li o arquivo. No Home Assistant, a IA responde de verdade sobre a foto ou o PDF."
-CHAT_ATTACHMENTS_MAX = 6  # Tirar foto, Escolher fotos, Escolher arquivo; Até 6, as fotos e os PDFs juntos
 
 
 def chat_attachments(body: dict) -> list:
     """Os arquivos da última mensagem: [(bytes, tipo, nome)], fotos (JPG, PNG, WebP) e PDFs, até 15 MB cada."""
     item_list = body.get("anexos") if isinstance(body.get("anexos"), list) else []
-    if len(item_list) > CHAT_ATTACHMENTS_MAX:
-        raise settings.ApiError(400, f"No máximo {CHAT_ATTACHMENTS_MAX} arquivos de cada vez.")
     out = []
     for a in item_list:
         raw = str((a or {}).get("b64") or "") if isinstance(a, dict) else ""
@@ -218,7 +217,7 @@ def manual_chat(messages: list[dict]) -> str:
 
 def chat_prompt(messages: list[dict], screen: dict, user: str | None, attachments: int = 0, of_manual: str = "") -> str:
     conv = []
-    for m in messages[-CHAT_TURNS:]:
+    for m in chat_turns.last_that_fit(messages, lambda m: len(m["text"])):
         who = "Pessoa" if m["role"] == "user" else "Assistente"
         file_list = f"[mandou {', '.join(m['anexos'])}] " if m.get("anexos") else ""
         conv.append(f"{who}: {file_list}{m['text']}".rstrip())
@@ -259,14 +258,18 @@ def ai_chat(body: dict, user: str | None) -> dict:
     if not isinstance(raw, list) or not raw:
         raise settings.ApiError(400, "Escreva uma mensagem.")
     msgs = []
-    for m in raw[-CHAT_TURNS:]:
+    for m in raw:
         if not isinstance(m, dict) or m.get("role") not in ("user", "assistant"):
             raise settings.ApiError(400, "Conversa inválida.")
         t = " ".join(str(m.get("text") or "").split()) if m["role"] == "user" else str(m.get("text") or "").strip()
-        file_list = [" ".join(str(x).split())[:80] for x in (m.get("anexos") or []) if str(x).strip()][:CHAT_ATTACHMENTS_MAX] if m["role"] == "user" and isinstance(m.get("anexos"), list) else []
+        file_list = [" ".join(str(x).split())[:80] for x in (m.get("anexos") or []) if str(x).strip()] if m["role"] == "user" and isinstance(m.get("anexos"), list) else []
         if not t and not file_list:
             continue
-        msgs.append({"role": m["role"], "text": t[:CHAT_MAX_CHARS], **({"anexos": file_list} if file_list else {})})
+        if m is raw[-1] and len(t) > CHAT_MESSAGE:
+            raise settings.ApiError(400, "A mensagem é comprida demais. Mande em partes.")
+        if m is not raw[-1] and len(t) > CHAT_MAX_CHARS:
+            t = t[:CHAT_MAX_CHARS] + " […]"
+        msgs.append({"role": m["role"], "text": t, **({"anexos": file_list} if file_list else {})})
     attachments = chat_attachments(body)
     if not msgs or msgs[-1]["role"] != "user":
         raise settings.ApiError(400, "Escreva uma mensagem.")

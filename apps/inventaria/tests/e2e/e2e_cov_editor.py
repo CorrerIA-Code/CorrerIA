@@ -1,7 +1,7 @@
 """Cobertura da tela: a ficha montada de cada jeito, o Mover e a janela do item
 (Novo, Editar e Duplicar), com o que quase nunca acontece. Pelo Run.por_dentro (o window.INV_T) e a API trocada por
 dentro (o window.F): o cômodo que não há, a zona lembrada, os cômodos onde é usado (Todos, Nenhum), a Outra duração sem o
-número, a Tabela FIPE errada, a garantia, os arquivos que não são foto, as 12 fotos, a leitura da IA (sem nada, com o
+número, a Tabela FIPE errada, a garantia, os arquivos que não são foto, a leitura da IA (sem nada, com o
 exemplo, o Desfazer), a foto da internet, o conflito (a versão atual e a minha) e o Apagar de um item novo. Itens e
 valores inventados."""
 from e2e_lib import INV_FAKE, main
@@ -116,15 +116,12 @@ async def body(r, p):
                          "Adicionado. Pode adicionar o próximo.", ""],
          "um item novo: o cômodo que não há, a zona, os erros, o Ver e o salvar e adicionar outro")
 
-    # -- os arquivos que não são foto, as 12 fotos, a leitura da IA e a foto da internet
+    # -- os arquivos que não são foto, a leitura da IA e a foto da internet
     r.eq(await js("""const res = [];
         T.openEditor({ room: it('a').room }); await dorme(150);
         solta([arq('a.pdf', 'application/pdf')]); await dorme(80); res.push(ultimo());
         solta([arq('a.pdf', 'application/pdf'), arq('b.txt', 'text/plain')]); await dorme(80); res.push(ultimo());
         await ed('cancel', 100);
-        T.openEditor({ dup: { name: 'Cheio Exemplo', room: it('a').room, photos: Array.from({ length: 12 }, (_, k) => 'nao-' + k + '.jpg') } }); await dorme(150);
-        solta([arq('a.png', 'image/png')]); await dorme(80); res.push(ultimo());
-        await ed('ai', 50); await ed('cancel', 100); await resp('descartar'); await dorme(100);
         T.openEditor({ dup: { name: 'Lido Exemplo', room: it('a').room, cat: 'outros', photos: ['nao.jpg'] } }); await dorme(150);
         campo('garEsc', '12', ['input']); await dorme(30);
         F('POST', '^api/ai/identify$', { items: [] }); await ed('ai', 200); res.push(ultimo().slice(0, 30));
@@ -140,10 +137,10 @@ async def body(r, p):
         campo('details', ''); await ed('web', 300); await clica('[data-only]', 150); res.push(ultimo().slice(0, 30), topo().querySelector('#f-details').value);
         await acao(100); res.push(topo().querySelector('#f-details').value);
         await ed('cancel', 100); await resp('descartar'); await dorme(100);
-        return res"""), ["Escolha uma foto em JPG ou PNG.", "2 arquivos não são imagens e ficaram de fora.", "O item já tem 12 fotos, o máximo.",
+        return res"""), ["Escolha uma foto em JPG ou PNG.", "2 arquivos não são imagens e ficaram de fora.",
                          "A IA não reconheceu um item ne", "Exemplo simulado da prévia: no", "Rádio Exemplo", "300", "12", "Lido Exemplo",
                          "24", "Dados do produto preenchidos. ", "Detalhe Web", ""],
-         "os arquivos que não são foto, as 12 fotos, a leitura da IA e os dados da internet")
+         "os arquivos que não são foto, a leitura da IA e os dados da internet")
 
     # -- a leitura da IA num consumível e num bem; o conflito ao salvar (a versão atual, a garantia errada, a minha)
     r.eq(await js("""const res = [];

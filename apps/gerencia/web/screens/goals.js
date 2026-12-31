@@ -16,6 +16,7 @@ import { cardsOfAccount, goalCards, benefitCycle, isMiles, cardList, goalMonths,
 import { btOther, eachForm, inUnit, otherForm, tilesAI } from "./entry-form-parts.js";
 import { notice } from "./home.js";
 import { promosBlock, loadPromos, monthsTxt, newPromo, promosOn } from "./promotions.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export function goalsCard() {
   const L = S.d.metas.concat(accountGoals(), milesGoals()).map(m => ({ m, p: goalProgress(m) }));
@@ -86,7 +87,7 @@ export function cardChips(f, c, action = 'fmeta-cartao') {
   return html`<div class="chips" role="group" style="margin:0">${bt('nenhum', 'Nenhum', !q.length, 'x')}${has.map(x => bt(x, x === 'debito' ? 'Débito' : 'Crédito' + (c.cartao_nivel ? ' ' + c.cartao_nivel : ''), q.includes(x), 'card'))}</div>`;
 }
 export function saveGoal(isOther) {
-  const f = FMETA, wins = String(f.ganha || '').trim().slice(0, 60), value = Math.round((moneyNum(f.valor) || 0) * 100) / 100;
+  const f = FMETA, wins = String(f.ganha || '').trim().slice(0, NAME), value = Math.round((moneyNum(f.valor) || 0) * 100) / 100;
   if (!wins) { f.erro = 'ganha'; renderSheet(); toast('Diga o que ganha.'); return; }
   if (!(value > 0)) { f.erro = 'valor'; renderSheet(); toast('Diga o valor.'); return; }
   if (f.tipo !== 'investido' && f.periodo === 'meses' && !eachForm(f)) { f.erro = 'cada'; renderSheet(); return; }
@@ -95,7 +96,7 @@ export function saveGoal(isOther) {
   const m = { id: f.id || 'mt-' + uid(), tipo: f.tipo, origem: f.origem, valor: value, ganha: wins };
   if (f.tipo === 'gasto' || q.length) m.cartoes = q;
   if (f.tipo !== 'investido') Object.assign(m, dateRangeForm(f));
-  if (f.tipo === 'plano' && String(f.plano || '').trim()) m.plano = String(f.plano).trim().slice(0, 40);
+  if (f.tipo === 'plano' && String(f.plano || '').trim()) m.plano = String(f.plano).trim().slice(0, NAME);
   if (f.trecho) m.trecho = f.trecho;
   const other = !f.id && !!isOther;
   persist(d => { const k = d.metas.findIndex(x => x.id === m.id); if (k >= 0) d.metas[k] = m; else d.metas.push(m); }, f.id ? 'Oportunidade salva' : other ? ADDED : 'Oportunidade cadastrada')

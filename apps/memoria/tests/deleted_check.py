@@ -68,7 +68,7 @@ with sync_playwright() as p:
         check(a.evaluate("(el) => !('backup_auto' in el._data.app)") and key.is_checked(), f"{tag}: ligado de novo, nada guardado")
         photo("dados")
         # Pouco espaço livre, o backup sozinho espera e a tela diz; desligado, nada a dizer
-        little = a.locator("#dados .data-note", has_text="O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço.")
+        little = a.locator("#dados .data-note", has_text="O backup sozinho está parado: falta espaço livre no Home Assistant. Libere espaço.")
         check(little.count() == 0, f"{tag}: com espaço, nenhum aviso")
         a.evaluate("(el) => { el._backups = { ...el._backups, sem_espaco: true }; el.requestUpdate(); }")
         little.wait_for()
@@ -90,7 +90,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(200)
         card = a.locator("#apagados")
         card.locator(".btn").click()
-        sheet.locator(".sheet-note", has_text="Nada apagado nos últimos 30 dias.").wait_for()
+        sheet.locator(".sheet-note", has_text="Nada apagado.").wait_for()
         check(True, f"{tag}: sem nada apagado, a janela diz")
         a.evaluate("(el) => el._closeSheet()")
         pg.wait_for_timeout(300)

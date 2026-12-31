@@ -14,6 +14,7 @@ from data import clean, files, restore, store
 from helpers import dates, text_inventaria as text
 from integrations import home_assistant, notify, web_pages
 from services import app_sensors, computer_apps, news, news_batch, news_settings
+from shared.text_sizes import NAME
 import settings
 
 # Os apps do celular nas Novidades, pelo sensor que diz o app aberto (o que a pessoa escolheu, no app_sensors.py). O app junta,
@@ -23,7 +24,6 @@ APPS_LOCK = threading.Lock()
 PKG_RE = app_sensors.PKG_RE
 APPS_HIST_DAYS = 10  # o Home Assistant guarda 10 dias de histórico (o padrão)
 APPS_READ_EVERY = 600  # de quanto em quanto tempo (s), no máximo, a tela das Novidades lê o histórico de novo
-APPS_MAX = 300
 MOCK_APPS = [  # sem Home Assistant (dev/run.sh e testes): apps inventados, de um celular de teste
     ("com.exemplo.casaconectada", "Casa Conectada"), ("com.exemplo.musicaja", "Música Já"), ("com.exemplo.mercadinho", "Mercadinho"),
     ("com.android.launcher3", "Tela inicial"), ("com.android.settings", "Configurações")]
@@ -117,9 +117,6 @@ def apps_collect(force: bool = False) -> dict:
                     del d["apagados"][pkg]
                 _app_seen(d["apps"], pkg, when, app_sensors.app_label(st.get("attributes")), s["pessoas"])
             d["lido"][eid] = now.isoformat(timespec="seconds")
-        if len(d["apps"]) > APPS_MAX:  # os usados há mais tempo saem primeiro
-            for k in sorted(d["apps"], key=lambda k: _ts(d["apps"][k].get("ultimo") or d["apps"][k].get("adicionado")))[:len(d["apps"]) - APPS_MAX]:
-                del d["apps"][k]
         d.update(lido_em=now.isoformat(timespec="seconds"), sensores=len(sensors), celulares=house)
         files.write_json_atomic(settings.APPS_FILE, d)
         return d
@@ -168,7 +165,7 @@ def ai_apps_triage(apps: list[tuple[str, str]]) -> dict:
         for x in got if isinstance(got, list) else []:
             p = str(x.get("pacote") or x.get("package") or "") if isinstance(x, dict) else ""
             if p in names:
-                out[p] = {"conferir": x.get("conferir") is True, "nome": " ".join(str(x.get("nome") or names[p] or "").split())[:80]}
+                out[p] = {"conferir": x.get("conferir") is True, "nome": " ".join(str(x.get("nome") or names[p] or "").split())[:NAME]}
         for p, n in part:  # um que a IA não devolveu fica de fora (ela vê de novo na próxima, se a pessoa não escolher antes)
             out.setdefault(p, {"conferir": False, "nome": n, "faltou": True})
     return out
@@ -191,7 +188,7 @@ def _app_news_end(the_what: str) -> list[str]:
         (f'{{"produto": "nome do {the_what}", "novidades": [{{"tipo": "atualizacao, lancamento, suporte ou outro", '
         '"titulo": "frase curta em português", "resumo": "uma ou duas frases em português", "data": "AAAA-MM-DD, AAAA-MM ou vazio", '
         '"fonte": "endereço da página", "boato": false}]}'),
-        f"Só as {news.NEWS_MAX} novidades mais recentes, da mais nova para a mais antiga.",
+        "Todas as que achar, da mais nova para a mais antiga.",
         'Se não achar nada, responda {"produto": "...", "novidades": []}.',
         'Se não conseguir usar a busca na web, responda apenas {"erro": "sem_busca"}.',
     ]
@@ -248,8 +245,6 @@ def app_remove(pkg: str) -> dict:
             raise settings.ApiError(404, "App não encontrado.")
         del d["apps"][pkg]
         d["apagados"][pkg] = dates.now_iso()
-        for k in sorted(d["apagados"], key=lambda k: str(d["apagados"][k]))[:max(0, len(d["apagados"]) - APPS_MAX)]:
-            del d["apagados"][k]  # os mais antigos saem (no máximo APPS_MAX lembrados)
         files.write_json_atomic(settings.APPS_FILE, d)
     with news.NEWS_LOCK:
         n = news.news_read()
@@ -270,8 +265,8 @@ def app_rename(body: dict) -> dict:
     if pkg not in apps_read()["apps"]:
         raise settings.ApiError(404, "App não encontrado.")
     name = " ".join(str(body.get("nome") or "").split())
-    if len(name) > 60:
-        raise settings.ApiError(400, "Use um nome de até 60 letras.")
+    if len(name) > NAME:
+        raise settings.ApiError(400, "Use um nome mais curto.")
     with news.NEWS_LOCK:
         d = news.news_read()
         if name:
@@ -438,8 +433,7 @@ def app_news_job_start(body: dict) -> dict:
 # Encontrar apps com IA: a pessoa manda prints da lista de apps do celular (ou cola os nomes); a IA lê os apps, a tela mostra para escolher e os
 # escolhidos entram em Apps detectados, acompanhados, como se o sensor tivesse visto
 APP_IA = "ia."  # o id do app achado pela IA sem o pacote: ia.<nome>
-APPS_READ_PHOTOS = 6
-APPS_READ_MAX = 60
+PHOTOS_PER_READ, LETTERS_PER_READ = 6, 6_000  # o que vai em cada pedido à IA; o resto vai no seguinte
 MOCK_APPS_READ = [{"nome": "Casa Conectada", "pacote": "com.exemplo.casaconectada"}, {"nome": "Banco Lua", "pacote": "com.exemplo.bancolua"},
                    {"nome": "Mapa Fácil", "pacote": ""}, {"nome": "Configurações", "pacote": "com.android.settings", "sistema": True}]
 
@@ -453,7 +447,7 @@ def apps_find_prompt(message: str, photos: int) -> str:
         "- pacote: o nome do pacote na Google Play (ex.: com.amazon.dee.app) só se tiver certeza; senão, vazio.",
         ("- sistema: true para as partes do sistema do celular (tela inicial, configurações, câmera, galeria, relógio, telefone, "
         "mensagens do sistema, teclado, loja de apps); false para o resto."),
-        f"No máximo {APPS_READ_MAX} apps. Não invente: só o que está escrito.",
+        "Todos os que aparecem, até o fim. Não invente: só o que está escrito.",
         'Responda somente com um objeto JSON, sem texto antes ou depois: {"apps": [{"nome": "...", "pacote": "", "sistema": false}]}',
     ] + (["", "Texto:", "<<<", message, ">>>"] if message else []))
 
@@ -464,10 +458,10 @@ def _read_apps(parsed, existing: dict) -> list[dict]:
     item_list = parsed.get("apps") if isinstance(parsed, dict) else parsed
     names = {text.fold(v.get("nome") or ""): k for k, v in existing.items() if v.get("nome")}
     out, seen_items = [], set()
-    for x in (item_list if isinstance(item_list, list) else [])[:APPS_READ_MAX * 2]:
+    for x in (item_list if isinstance(item_list, list) else []):
         if not isinstance(x, dict):
             continue
-        name = " ".join(str(x.get("nome") or "").split())[:60]
+        name = " ".join(str(x.get("nome") or "").split())[:NAME]
         if not name:
             continue
         pac = str(x.get("pacote") or "").strip()[:150]
@@ -478,29 +472,21 @@ def _read_apps(parsed, existing: dict) -> list[dict]:
         seen_items.add(aid)
         already = aid in existing or text.fold(name) in names
         out.append({"id": aid, "nome": name, "pacote": pac, "sistema": x.get("sistema") is True, "ja": already})
-        if len(out) >= APPS_READ_MAX:
-            break
     return out
 
 
 def read_phone_apps(body: dict) -> dict:
-    """Lê os prints (até 6, JPG ou PNG em base64) e o texto colado: os apps para a tela escolher."""
+    """Lê os prints (JPG ou PNG em base64) e o texto colado: os apps para a tela escolher."""
     news_settings.need_news_on()
     need_apps_on()
     requests.need_ai_on()
-    res = _read_apps_with_ai(body, apps_find_prompt, "InventarIA: encontrar apps", {"apps": MOCK_APPS_READ})
-    return {"apps": _read_apps(res, apps_read()["apps"])}
+    res, missing = _read_apps_with_ai(body, apps_find_prompt, "InventarIA: encontrar apps", {"apps": MOCK_APPS_READ})
+    return {"apps": _read_apps(res, apps_read()["apps"]), **missing}
 
 
-def _read_apps_with_ai(body: dict, prompt_of, task: str, mocked: dict):
-    """Os prints (até 6, JPG ou PNG em base64) e o texto colado vão para a IA com o pedido de `prompt_of(texto, fotos)`; devolve o JSON que ela
-    respondeu (no computador, `simulado`). O mesmo para os apps do computador."""
-    message = clean.text(body.get("texto"), 4000, "texto")
-    photos = body.get("fotos") if isinstance(body.get("fotos"), list) else []
-    if len(photos) > APPS_READ_PHOTOS:
-        raise settings.ApiError(400, f"No máximo {APPS_READ_PHOTOS} prints de cada vez.")
+def _prints(body: dict) -> list[tuple[bytes, str]]:
     imgs = []
-    for f in photos:
+    for f in body.get("fotos") if isinstance(body.get("fotos"), list) else []:
         raw = str(f or "")
         try:
             datum = base64.b64decode(raw.split(",", 1)[1] if raw.startswith("data:") else raw, validate=True)
@@ -510,17 +496,49 @@ def _read_apps_with_ai(body: dict, prompt_of, task: str, mocked: dict):
         if not kind or len(datum) > 8 * 1024 * 1024:
             raise settings.ApiError(400, "Um dos prints não abriu. Use JPG ou PNG, até 8 MB.")
         imgs.append((datum, kind))
+    return imgs
+
+
+def _text_parts(message: str) -> list[str]:
+    """O texto em pedaços do tamanho de um pedido, sem partir uma linha."""
+    parts = [""]
+    for line in message.splitlines():
+        if parts[-1] and len(parts[-1]) + len(line) > LETTERS_PER_READ:
+            parts.append("")
+        parts[-1] += ("\n" if parts[-1] else "") + line
+    return [p for p in parts if p.strip()]
+
+
+def _read_apps_with_ai(body: dict, prompt_of, task: str, mocked: dict) -> tuple[dict, dict]:
+    """Os prints (JPG ou PNG em base64) e o texto colado vão para a IA com o pedido de `prompt_of(texto, fotos)`, de PHOTOS_PER_READ em PHOTOS_PER_READ
+    prints; as partes se juntam. Devolve ({"apps"}, {"faltou": quantas partes não foram lidas} ou {}). O mesmo para os apps do computador."""
+    message, imgs = clean.text(body.get("texto"), 60_000, "texto"), _prints(body)
     if not imgs and not message:
         raise settings.ApiError(400, "Escolha os prints ou cole os nomes dos apps.")
-    prompt = prompt_of(message, len(imgs))
     entity = requests.photo_entity()
     if settings.AI_MOCK and not central_ai.is_central(entity):  # a IA simulada (simulado aqui é a resposta de exemplo)
+        prompt = prompt_of(message, len(imgs))
         with usage.AiCall("apps", "ai_task.simulado", prompt, images=len(imgs)) as call:
             time.sleep(0.6)
             call.answer(mocked)
-        return mocked
+        return mocked, {}
     if imgs and not os.path.isdir(settings.MEDIA_ROOT) and not central_ai.is_central(entity):
         raise settings.ApiError(500, restore.NO_MEDIA)
+    batches = [imgs[k:k + PHOTOS_PER_READ] for k in range(0, len(imgs), PHOTOS_PER_READ)]
+    texts = _text_parts(message)
+    parts = [(texts.pop(0) if texts else "", photos) for photos in batches] + [(t, []) for t in texts]
+    found, failed = [], []
+    for words, photos in parts:
+        try:
+            found += _one_read(task, prompt_of(words, len(photos)), entity, photos)
+        except settings.ApiError as e:
+            failed.append(e)
+    if len(failed) == len(parts):
+        raise failed[0]
+    return {"apps": found}, {"faltou": len(failed), "partes": len(parts)} if failed else {}
+
+
+def _one_read(task: str, prompt: str, entity: str, imgs: list) -> list:
     with usage.AiCall("apps", entity, prompt, images=len(imgs)) as call:
         data = requests.ai_generate(task, prompt, entity, imgs)
         if data is None:
@@ -532,7 +550,8 @@ def _read_apps_with_ai(body: dict, prompt_of, task: str, mocked: dict):
         except settings.ApiError:
             call.result = "formato"
             raise
-    return parsed
+    rows = parsed.get("apps") if isinstance(parsed, dict) else parsed
+    return rows if isinstance(rows, list) else []
 
 
 def apps_add(body: dict, user_id: str = "") -> dict:

@@ -15,13 +15,10 @@ import settings
 QUESTION_RE = re.compile(r"\?|^(quanto|quantos|quantas|qual|quais|quando|onde|como|o que|que|por que|porque|tem|é|e)\b", re.I)
 
 
-MAX_CORRERIA_FILE = 6  # As fotos e os PDFs de uma mensagem do CorrerIA
-
-
 def correria_files(body):
     """Os arquivos que o CorrerIA mandou: os anexos (todos da mensagem) ou o anexo (um só), os que têm o b64."""
     item_list = body.get("anexos") if isinstance(body.get("anexos"), list) and body.get("anexos") else [body.get("anexo")]
-    return [a for a in item_list if isinstance(a, dict) and a.get("b64")][:MAX_CORRERIA_FILE]
+    return [a for a in item_list if isinstance(a, dict) and a.get("b64")]
 
 
 def read_correria_files(item_list, the_what="lancamentos"):
@@ -61,11 +58,11 @@ def correria_conversation(body):
     d = store.read_correctly()
     if correria_files(body):
         return attachment_conversation(body)
-    text = str(body.get("texto") or "").strip()[:chat.MAX_TEXT]
+    text = chat.message(body.get("texto"))
     if not text:
         raise ValueError("Escreva uma mensagem.")
-    hist = [m for m in body.get("historico") or [] if isinstance(m, dict)][-chat.MAX_HISTORY:]
-    history_log = [{"papel": "ia" if m.get("papel") == "ia" else "eu", "texto": str(m.get("texto") or "")[:chat.MAX_TEXT]} for m in hist]
+    hist = [m for m in body.get("historico") or [] if isinstance(m, dict)]
+    history_log = [{"papel": "ia" if m.get("papel") == "ia" else "eu", "texto": str(m.get("texto") or "")} for m in hist]
     history_log.append({"papel": "eu", "texto": text})
     person = body.get("pessoa") if isinstance(body.get("pessoa"), dict) else {}
     name = str(person.get("nome") or "")[:60]
@@ -110,7 +107,7 @@ def attachment_conversation(body):
     """Uma foto ou um PDF pelo WhatsApp: a IA lê como no Ler com IA (o PDF com senha abre com as Senhas dos PDFs). O que
     achar fica para conferir no Início, como as faturas por e-mail (nada é lançado sozinho). Com uma pergunta junto
     ("quanto deu essa nota?"), a IA responde com o que leu."""
-    text = str(body.get("texto") or "").strip()[:chat.MAX_TEXT]
+    text = chat.message(body.get("texto"))
     person = body.get("pessoa") if isinstance(body.get("pessoa"), dict) else {}
     name = str(person.get("nome") or "")[:60]
     item_list, mimes = [], []  # Todas as fotos e os PDFs da mensagem (os que não são foto nem PDF ficam de fora)

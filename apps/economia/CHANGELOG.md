@@ -1,5 +1,16 @@
 # Mudanças
 
+## 1.199.0
+
+- **Backup na pasta share**: em **Mais opções**, escolha de quantos em quantos dias o backup sozinho é criado, quantos ficam e quanto espaço deixar livre. As **Versões anteriores** também têm o quantas guardar.
+- **Histórico dos gráficos**: agora fica para sempre. Para apagar o mais velho, escolha o prazo em **Onde ficam os dados › Mais opções**. Ali você também escolhe por quanto tempo guardar o Uso da IA.
+- **Memória da IA**: cabem quantas frases você quiser. Antes, paravam em 60. O cartão diz quanto elas gastam em cada pergunta.
+- **Fotos e PDFs pelo CorrerIA**: vão quantos couberem no tamanho de um pedido. Antes, eram no máximo 5.
+- **IA**: o nome da opção que liga a busca na internet e os códigos de erro de cada empresa vêm de uma tabela que se atualiza sozinha.
+- **Google e TomTom**: em **Mudar os limites do mês**, escolha quanto usar do que é de graça, de 10% a 100%. De início, 90%.
+- **Falar**: em **Falar › Mais opções**, escolha por quanto tempo o microfone ouve de uma vez, de 1 a 5 minutos. De início, 2.
+- **Conversa**: a IA lembra da conversa inteira, e não só das últimas mensagens. Numa muito comprida, saem as mais velhas.
+
 ## 1.198.0
 
 - **TomTom**: a **Hora de sair** e o caminho usam a versão nova dele. Você não precisa mudar nada: se a sua chave ainda não vale nela, ou se ela não responder, a versão de antes responde na mesma hora. A melhor ordem das paradas do **Roteiro** continua vindo da versão de antes.

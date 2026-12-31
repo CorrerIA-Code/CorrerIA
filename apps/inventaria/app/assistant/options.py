@@ -10,6 +10,8 @@ from integrations import notify
 from routes import options
 from services import enabled
 from services import news_settings
+from services.number_options import NUMBERS, all_numbers
+from shared import house_numbers
 from services import repair_or_replace
 from services import warranty
 from assistant import values_inventaria as values
@@ -30,6 +32,7 @@ def _options(a) -> str:
         people_list = []
     name = lambda pid: next((p["name"] for p in people_list if p["id"] == pid), pid)  # noqa: E731
     out = {k: st.get(s) is True for k, s in OPTIONS}
+    out.update(all_numbers())
     out.update({"itens_da_casa": enabled.items_enabled(), "bens": enabled.assets_enabled(), "consumiveis": enabled.consumables_enabled(), "zonas": enabled.zones_enabled(),
                 "garantia": warranty.warranty_enabled(), "novidades": news_settings.news_enabled(), "avisar_no_celular": news_settings.news_notice_text(), "backup_sozinho": backup.backup_auto(),
                 "conferir_a_cada": news_settings.news_every(), "horario": news_settings.news_hour(),
@@ -53,6 +56,12 @@ def _change_options(a) -> str:
             raise values.ToolError(f"conferir_a_cada: de 1 a {news_settings.EVERY_LIMIT} dias (0: só quando pedir).")
         body["news_every"] = each
         mud.append("conferir as novidades " + ("só quando pedir" if not each else "todo dia" if each == 1 else f"a cada {each} dias"))
+    for k, spec in NUMBERS.items():
+        if k in a:
+            body[k] = house_numbers.valid(spec, a[k])
+            if body[k] is None:
+                raise values.ToolError(f"{k}: {house_numbers.range_text(spec)}")
+            mud.append(f"{spec.label[0].lower()}{spec.label[1:]}: {house_numbers.text(spec, body[k])}")
     for k, s, sentence in (("horario", "news_hora", "às {}"), ("garantia_horario", "garantia_hora", "o aviso da garantia às {}")):
         if k in a:
             h = str(a[k] or "").strip()

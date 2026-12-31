@@ -137,11 +137,15 @@ class TestReading(unittest.TestCase):
         r = json_of("lancamentos", {"categoria": "casa"}, d)
         self.assertEqual({x["descricao"] for x in r["lancamentos"]}, {"Luz", "Internet"})
         r = json_of("lancamentos", {"conta": "Banco Azul", "limite": 2}, d)
-        self.assertEqual((r["encontrados"], r["mostrando"]), (3, 2))
+        self.assertEqual((r["encontrados"], r["mostrando"], r["proximo"]), (3, 2, 3))
+        rest = json_of("lancamentos", {"conta": "Banco Azul", "limite": 2, "a_partir_de": r["proximo"]}, d)
+        self.assertEqual((rest["mostrando"], "proximo" in rest, len({x["id"] for x in r["lancamentos"] + rest["lancamentos"]})), (1, False, 3), "o resto, sem repetir")
+        with self.assertRaisesRegex(definitions.ToolError, "a_partir_de"):
+            call_fn("lancamentos", {"a_partir_de": -1}, d)
         r = json_of("lancamentos", {"de": "2026-10-01", "ate": "2026-10-31"}, d)
         self.assertEqual({x["descricao"] for x in r["lancamentos"]}, {"Atrasada", "Internet", "Salário fixo", "Sem id"})
         with self.assertRaisesRegex(definitions.ToolError, "Período grande demais"):
-            call_fn("lancamentos", {"de": "2024-01-01", "ate": "2026-01-01"}, d)
+            call_fn("lancamentos", {"de": "2010-01-01", "ate": "2026-01-01"}, d)
         with self.assertRaisesRegex(definitions.ToolError, "antes do começo"):
             call_fn("lancamentos", {"de": "2026-11-10", "ate": "2026-11-01"}, d)
         with self.assertRaisesRegex(definitions.ToolError, "Data inválida|De inválida"):
@@ -470,8 +474,8 @@ class TestBorders(unittest.TestCase):
 
     def test_parcelas_fora_do_limite(self):
         base = {"tipo": "despesa", "descricao": "Sofá", "valor": 1200}
-        self.error("lancar", dict(base, parcelas=1), "parcelas: de 2 a 120")
-        self.error("lancar", dict(base, parcelas=121), "parcelas: de 2 a 120")
+        self.error("lancar", dict(base, parcelas=1), "parcelas: de 2 a 600")
+        self.error("lancar", dict(base, parcelas=601), "parcelas: de 2 a 600")
         self.error("lancar", dict(base, parcelas=3, parcela_atual=4), "parcela_atual: de 1 até o total")
 
     def test_ids_ruins(self):
@@ -668,8 +672,9 @@ class TestNewOnes1104(unittest.TestCase):
         self.error("editar_meta", {"meta": "nada disso", "apagar": True}, "Sala VIP ilimitada (" + m["id"] + ")")
         self.assertEqual(call_fn("editar_meta", {"meta": m["id"], "apagar": True}, self.d)[0], "Oportunidade apagada: Sala VIP ilimitada.")
         self.assertEqual([x["ganha"] for x in self.d["metas"]], ["Anuidade zero", "4 telas"])
-        self.d["metas"] = [{"id": f"m{i}", "tipo": "investido", "origem": "conta:cc", "valor": 1, "ganha": f"g{i}"} for i in range(registers.MAX_GOALS)]
-        self.error("nova_meta", {"tipo": "investido", "origem": "Banco Azul", "valor": 45, "ganha": "x"}, "Já há 100")
+        self.d["metas"] = [{"id": f"m{i}", "tipo": "investido", "origem": "conta:cc", "valor": 1, "ganha": f"g{i}"} for i in range(150)]
+        call_fn("nova_meta", {"tipo": "investido", "origem": "Banco Azul", "valor": 45, "ganha": "x"}, self.d)
+        self.assertEqual(len(self.d["metas"]), 151)
 
     def test_programa_de_milhas(self):
         t, changed = call_fn("novo_programa_milhas", {"nome": "Milhas Céu", "pessoa": "Ana", "saldo": 12500, "nivel": "Prata", "observacao": "pelo cartão",
@@ -686,8 +691,9 @@ class TestNewOnes1104(unittest.TestCase):
         self.error("novo_programa_milhas", {"nome": " ", "saldo": 1}, "Diga o programa")
         self.error("novo_programa_milhas", {"nome": "Pontos Sol", "saldo": -1}, "0 ou mais")
         self.error("novo_programa_milhas", {"nome": "Pontos Sol", "saldo": 5, "vencem": [{"quantidade": 0, "data": "2027-01-01"}]}, "maior que zero")
-        self.d["beneficios"] = [{"id": f"b{i}", "nome": f"n{i}", "tipo": "vantagem"} for i in range(benefits.MAX_BENEFITS)]
-        self.error("novo_programa_milhas", {"nome": "Pontos Sol", "saldo": 5}, "Já há 200")
+        self.d["beneficios"] = [{"id": f"b{i}", "nome": f"n{i}", "tipo": "vantagem"} for i in range(250)]
+        call_fn("novo_programa_milhas", {"nome": "Pontos Sol", "saldo": 5}, self.d)
+        self.assertEqual(len(self.d["beneficios"]), 251)
 
     def test_1_105_adicionais_e_cartao_global(self):
         t = call_fn("editar_banco", {"banco": "Banco Azul", "adicionais": [{"pessoa": "Beto", "limite": 1500}, {"pessoa": " Caio ", "mesmo_limite": True}],
@@ -1309,7 +1315,7 @@ class TestBenefits1103(unittest.TestCase):
         t = call_fn("editar_beneficio", {"beneficio": "Garantia estendida", "garantia_meses": 24}, self.d)[0]
         self.assertIn("até 24 meses a mais", t)
         self.assertEqual(b["garantia_meses"], 24)
-        for bad in (0, 121, "24", True):
+        for bad in (0, 601, "24", True):
             with self.assertRaises(definitions.ToolError):
                 call_fn("editar_beneficio", {"beneficio": "Garantia estendida", "garantia_meses": bad}, self.d)
         call_fn("novo_beneficio", {"nome": "Sala VIP", "tipo": "contagem", "total": 4, "descricao": "Salas."}, self.d)
@@ -1347,9 +1353,9 @@ class TestBenefits1103(unittest.TestCase):
         call_fn("novo_beneficio", base, self.d)
         with self.assertRaisesRegex(definitions.ToolError, "Já há um benefício «vale»"):
             call_fn("novo_beneficio", dict(base, nome="vale"), self.d)
-        self.d["beneficios"] = [{"id": f"bn-{i}", "nome": f"B{i}", "tipo": "vantagem"} for i in range(200)]
-        with self.assertRaisesRegex(definitions.ToolError, "Já há 200"):
-            call_fn("novo_beneficio", dict(base, nome="Mais um"), self.d)
+        self.d["beneficios"] = [{"id": f"bn-{i}", "nome": f"B{i}", "tipo": "vantagem"} for i in range(300)]
+        call_fn("novo_beneficio", dict(base, nome="Mais um"), self.d)
+        self.assertEqual(len(self.d["beneficios"]), 301)
 
     def test_editar_e_apagar(self):
         call_fn("novo_beneficio", {"nome": "Vale", "tipo": "saldo", "total": 10, "validade": "2027-01-10", "observacao": "x", "descricao": "Vale"}, self.d)
@@ -1404,7 +1410,7 @@ class TestReadFile(unittest.TestCase):
         t = benefits.read_file_text("lancamentos", {"lancamentos": entry, "investimentos": [{"nome": "CDB Azul", "aporte": 500}]})
         self.assertEqual(t.split("\n"), ["Lido do arquivo (nada foi lançado; para lançar, gerencia_lancar):", "- Padaria: R$ 25,00 (gasto, 10/11/2026)",
                                          "- Sem descrição: R$ 100,00 (recebimento)", "- Sofá: R$ 300,00 (gasto, parcela 2/10)", "- investimento CDB Azul: R$ 500,00"])
-        self.assertIn("- e mais 5", benefits.read_file_text("lancamentos", {"lancamentos": entry[:1] * 25}))
+        self.assertEqual(benefits.read_file_text("lancamentos", {"lancamentos": entry[:1] * 25}).count("- Padaria"), 25, "todos, para a IA poder lançar todos")
         self.assertIn("leia de novo com o_que beneficios", benefits.read_file_text("lancamentos", {}))
 
 

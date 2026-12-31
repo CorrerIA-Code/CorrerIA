@@ -9,6 +9,7 @@ import { manages } from "../shared/home-assistant.js";
 import { draw, html, live, nothing, valorVivo } from "../shared/lit.js";
 import { switchHtml } from "./settings-integrations.js";
 import { HIDDEN_KEY, extInteg, setExtInteg } from "./settings.js";
+import { eachHtml, more } from "./settings-news.js";
 
 function apiQuotaRange(labelText, used, limit, remain, unitId) {
   const u = Math.max(0, Number(used) || 0), lim = Math.max(1, Number(limit) || 1);
@@ -97,7 +98,7 @@ export function renderExtApis(j) {
         ${vis.tem_chave && vc ? apiQuotaRange("Usado neste mês", vc.usadas, vc.limite, vc.restam, "fotos") : ""}
         ${vis.tem_chave && vc && vc.restam === 0 ? html`<p class="api-st bad">As fotos chegaram ao limite do mês. Voltam no dia 1º.</p>` : ""}
         ${keyField("vis", vis.tem_chave)}
-        ${vis.tem_chave && vc && vc.padrao && manages() ? html`<div class="field"><label for="vis-limit">${oti("gauge")}Limite de fotos por mês</label>
+        ${vis.tem_chave && vc && vc.padrao && manages() ? html`${more("vision", () => eachHtml("vision-free", html`<p class="help">Se outro programa usa a mesma chave, deixe uma folga.</p>`))}<div class="field"><label for="vis-limit">${oti("gauge")}Limite de fotos por mês</label>
           <input id="vis-limit" class="input" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="${String(vc.padrao)}" .value=${vc.proprio ? String(vc.proprio) : ""}>
           <p class="help">Sem um número aqui, o InventarIA para antes de o Google cobrar. Depois de ${Number(vc.gratis).toLocaleString("pt-BR")} no mês, o Google cobra a diferença no seu cartão.</p>
           <p class="help">O Google não para sozinho no mês. Quem segura o gasto é o limite daqui.</p></div>` : ""}

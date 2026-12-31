@@ -9,10 +9,9 @@ from datetime import datetime, timezone
 
 from data import tables
 from integrations import game_stores as LJ
-from shared import api_versions
+from shared import api_versions, home_country
 from shared.dates import moment_or_none
 
-EPIC_BRAZIL = "?locale=pt-BR&country=BR&allowCountries=BR"
 EPIC_STORE = "https://store.epicgames.com/pt-BR/p/"
 ITAD_KEY_RE = re.compile(r"^[0-9A-Za-z]{20,64}$")
 NEAR = 1.10        # até 10% acima do menor de todos ainda é promoção
@@ -173,7 +172,7 @@ def _slug(e):
 def epic_free(now=None):
     """Os jogos grátis agora na Epic: [{"id", "nome", "ate" (AAAA-MM-DDTHH:MM, UTC), "link"}], pelo fim."""
     now = now or datetime.now(timezone.utc)
-    r = LJ.dic(LJ.ask_for("epic_gratis", "GET", tables.address("epic_free_games") + EPIC_BRAZIL), "epic_gratis")
+    r = LJ.dic(LJ.ask_for("epic_gratis", "GET", tables.address("epic_free_games") + f"?locale=pt-BR&country={(here := home_country.code())}&allowCountries={here}"), "epic_gratis")
     try:
         elems = r["data"]["Catalog"]["searchStore"]["elements"]
     except (KeyError, TypeError):

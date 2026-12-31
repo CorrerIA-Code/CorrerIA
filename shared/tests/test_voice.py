@@ -147,7 +147,7 @@ class TestText(unittest.TestCase):
             self.v.text(b"\0" * (voice_input.MIN_BYTES - 1))
         with self.assertRaisesRegex(voice_input.ErroVoz, "Não ouvi nada"):
             self.v.text(None)
-        with self.assertRaisesRegex(voice_input.ErroVoz, "até 2 minutos"):
+        with self.assertRaisesRegex(voice_input.ErroVoz, "até 5 minutos"):
             self.v.text(b"\0" * (voice_input.MAX_BYTES + 1))
 
     def test_manda_o_audio_com_os_cabecalhos_certos(self):

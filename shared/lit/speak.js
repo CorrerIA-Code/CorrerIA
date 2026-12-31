@@ -3,7 +3,7 @@ import { html, nothing } from "../../vendor/lit-all.min.js";
 import { icon } from "../helpers/icon.js";
 import { APP } from "../core/app.js";
 import { ServerCalls } from "../core/server-calls.js";
-import { Recorder, micError, VOICE_MAX_S, VOICE_RATE } from "./voice.js";
+import { Recorder, micError, talkFor, VOICE_MAX_S, VOICE_RATE } from "./voice.js";
 
 export const SpeakBase = (Base) =>
   class extends ServerCalls(Base) {
@@ -22,6 +22,7 @@ export const SpeakBase = (Base) =>
     async _startVoice() {
       if (this._rec || !this._form) return;
       this._setForm({ step: "voice", rec: "starting", secs: 0, level: 0, error: null, heard: "" });
+      talkFor(this._app("falar_minutos", null));
       const rec = new Recorder((lvl) => (this._voiceLevel = lvl));
       this._rec = rec;
       try {

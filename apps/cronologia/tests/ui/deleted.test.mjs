@@ -71,7 +71,7 @@ describe("a janela dos Apagados", () => {
     assert.equal(text(t._renderDeleted()), "Apagados Carregando…");
     const v = (await opened({ apagados: () => ["rotina", "conta", "manutencao", "remedio", "evento"].map((kind) => ({ ...GARBAGE, tipo: kind, id: kind })) }))._renderDeleted();
     assert.deepEqual(text(v).match(/apagad[oa] em 20\/12\/2026/g), ["apagada em 20/12/2026", "apagada em 20/12/2026", "apagada em 20/12/2026", "apagado em 20/12/2026", "apagado em 20/12/2026"]);
-    assert.equal(text((await opened({ apagados: () => [] }))._renderDeleted()), "Apagados Nada apagado nos últimos 30 dias.");
+    assert.equal(text((await opened({ apagados: () => [] }))._renderDeleted()), "Apagados Nada apagado.");
     const s = await opened({ apagados: () => { throw Object.assign(new Error("x"), { code: "unknown" }); } });
     assert.match(text(s._renderDeleted()), /O CronologIA não respondeu\. Tentar de novo/);
     s.api = fakeApi({ apagados: () => [GARBAGE] });
@@ -175,7 +175,7 @@ describe("as cópias antigas de rotinas no Google", () => {
     assert.deepEqual([card(without), /Limpeza/.test(text(without._renderDataPanel()))], ["", false]);
     assert.equal(card(with_()), "Limpeza do Google 2 cópias antigas de rotinas no Google. Ver as cópias Tirar do Google");
     assert.match(card(with_({}, C.slice(0, 1))), /1 cópia antiga de uma rotina no Google\./);
-    assert.match(text(with_()._renderDataPanel()), /Ver apagados Limpeza do Google .* Tirar do Google Importar/);
+    assert.match(text(with_()._renderDataPanel()), /Ver apagados .*Limpeza do Google .* Tirar do Google Importar/);
     // num calendário que não deixa apagar, elas só ficam escondidas
     assert.equal(card(with_({}, C, [{ ...HOME, canDelete: false }])), "");
     // fora do Google, a frase não diz Google

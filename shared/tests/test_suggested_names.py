@@ -15,7 +15,7 @@ class SuggestedNamesTest(unittest.TestCase):
         self.assertNotIn("TudoAzul", TABLE["milhas"], "é o Azul Fidelidade desde 2024")
 
     def test_a_bad_table_does_not_enter(self):
-        for bad in ([], {}, {**TABLE, "milhas": []}, {**TABLE, "niveis": ["Black", "black"]}, {**TABLE, "niveis": ["<b>Black</b>"]}, {**TABLE, "milhas": [3]}, {**TABLE, "clubes": []},
+        for bad in ([], {}, {**TABLE, "milhas": []}, {**TABLE, "niveis": ["Black", "black"]}, {**TABLE, "niveis": ["<b>Black</b>"]}, {**TABLE, "milhas": [3]}, {**TABLE, "garantia_meses": 0}, {**TABLE, "garantia_meses": "12"}, {**TABLE, "clubes": []},
                     {**TABLE, "clubes": [{"redes": ["Loja"], "nome": "Clube"}]}, {**TABLE, "clubes": [{"redes": ["lua"], "nome": "Clube"}]}, {**TABLE, "clubes": [{"redes": [], "nome": "Clube"}]},
                     {**TABLE, "clubes": [{"redes": ["loja"], "nome": None}]}, {**TABLE, "clubes": [{"redes": ["loja"], "nome": "A1"}, {"redes": ["loja"], "nome": "B1"}]}):
             with self.assertRaises(ValueError):

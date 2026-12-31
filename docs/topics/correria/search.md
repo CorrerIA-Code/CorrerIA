@@ -6,5 +6,5 @@ Um campo só acha o item, a conta, o compromisso, a tarefa, a folha, o que está
 
 - Com mais de uma palavra, todas têm de aparecer, em qualquer ordem. Acento e maiúscula não contam.
 - Do que se repete, aparece uma linha só, com a data mais perto de hoje.
-- A agenda vai de um ano atrás a um ano adiante; as contas, de um ano atrás a um mês adiante.
+- Primeiro aparece o que está a até um ano de hoje; logo depois, o dos outros anos, na agenda e nas contas.
 - Só respondem os módulos que a pessoa abre. Não usa a IA nem a internet.

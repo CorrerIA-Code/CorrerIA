@@ -9,7 +9,6 @@ import settings
 PKG_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")  # com.amazon.dee.app
 SENSOR_RE = re.compile(r"sensor\.[a-z0-9_]{1,200}")
 CHOICE = "news_sensores"  # nos ajustes: [o id de cada um]; sem ela, a escolha da versão de antes ainda não veio
-MAX_SENSORS = 40
 
 
 def app_label(attrs) -> str:
@@ -22,7 +21,7 @@ def app_label(attrs) -> str:
 
 
 def clean_choice(value) -> list[str]:
-    return list(dict.fromkeys(x for x in value if isinstance(x, str) and SENSOR_RE.fullmatch(x)))[:MAX_SENSORS]
+    return list(dict.fromkeys(x for x in value if isinstance(x, str) and SENSOR_RE.fullmatch(x)))
 
 
 def _people(states, reg) -> dict:

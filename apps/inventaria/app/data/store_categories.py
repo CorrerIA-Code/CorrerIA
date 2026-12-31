@@ -3,6 +3,7 @@ import re
 
 from data import clean
 from helpers import dates, text_inventaria as text
+from shared.text_sizes import NAME
 import settings
 
 
@@ -43,7 +44,7 @@ class Categories:
         return cm.get(it.get("cat") or "outros") or cm.get("outros", "Outros")
 
     def _cat_name(self, body: dict, skip: str = "", cons: bool = False) -> str:
-        name = " ".join(clean.text(body.get("name"), 60, "nome da categoria", required=True).split())
+        name = " ".join(clean.text(body.get("name"), NAME, "nome da categoria", required=True).split())
         if any(text.fold(c["name"]) == text.fold(name) and c["id"] != skip for c in (self.cons_cats() if cons else self.cats())):
             raise settings.ApiError(400, f"Já existe a categoria {name}.")
         return name

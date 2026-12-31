@@ -496,7 +496,7 @@ class TextQuestion(WithHA):
             self.assertEqual(block, M.TITLE + "\n- Creme é sempre Higiene")
             self.assertEqual(S.only_material("x"), S.AI_MATERIAL_ONLY + "\n\n" + block + "\n\nx", "o que outro app escreveu vale aqui, sem o CorrerIA")
             self.assertEqual(S.only_material(S.only_material("x")), S.only_material("x"), "uma vez só")
-            self.assertEqual(S.memory_state(), {"lista": M.read(file), "max": 60})
+            self.assertEqual(S.memory_state(), {"lista": M.read(file), "max": 1000})
 
     def test_tarefa_escolhida_vai_no_pedido(self):
         S.ai_call_text("InventarIA: teste", "x", "ai_task.google_ai_task")

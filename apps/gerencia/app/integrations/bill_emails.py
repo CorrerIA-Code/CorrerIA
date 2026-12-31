@@ -418,7 +418,7 @@ def email_read(eid, notify=True, se=None):
         entry, invs = r.get("lancamentos") or [], r.get("investimentos") or []
         if not entry and not invs:
             return _email_change(eid, se="lendo", estado="erro", erro="A IA não encontrou lançamentos neste PDF.")
-        it = _email_change(eid, se="lendo", estado="conferir", resultado={"lancamentos": entry, "investimentos": invs})
+        it = _email_change(eid, se="lendo", estado="conferir", resultado={"lancamentos": entry, "investimentos": invs, **({"faltou": r["faltou"]} if r.get("faltou") else {})})
     except pdf_passwords.PdfPasswordError as e:
         return _email_change(eid, se="lendo", estado="senha", erro=str(e))
     except Exception as e:  # noqa: BLE001  (lendo em segundo plano: qualquer erro vira o aviso do e-mail)

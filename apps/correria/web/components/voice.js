@@ -6,7 +6,7 @@ import { dictation } from "../shared/dictation.js";
 import { $, stored } from "./icons.js";
 
 const CONVERSATION = dictation({
-  onde: () => S.ch, pode: c => !c.enviando, antes: () => VOICE_PT.calar(),  // para não ouvir a si mesmo
+  onde: () => S.ch, minutos: () => (S.e || {}).falar_minutos, pode: c => !c.enviando, antes: () => VOICE_PT.calar(),  // para não ouvir a si mesmo
   nivel: nv => { const b = $('#ch-pri'); if (b) b.style.setProperty('--level', nv.toFixed(2)); },
   ouviu: t => (t ? sendConversation(t, undefined, false, true) : render()),
 });

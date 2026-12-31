@@ -9,7 +9,6 @@ import { chooseFile, jpgImage } from "./photos.js";
 import { markHist, level, backHist } from "./sheet.js";
 
 /* --------- Digitalizar com IA: a câmera aqui dentro, como no ResolvIA (várias páginas viram uma leitura só) */
-const CAM_MAX = 4;
 export function openCamera(onUse, code) {
   closeCamera(true);
   setCAM({ status: 'abrindo', fotos: [], luz: false, temLuz: false, aoUsar: onUse, codigo: !!code, h: level() + 1 });
@@ -23,9 +22,9 @@ export function renderCamera() {
   draw(html`${camTop(title, c.temLuz ? html`<button class="cam-btn${c.luz ? ' on' : ''}" data-a="cam-luz" aria-label="Lanterna" aria-pressed="${c.luz}">${ic('zap')}</button>` : undefined)}
     ${c.status === 'erro' ? html`<div class="cam-msg">${ic('camera')}<p>${c.erro}</p>${c.codigo ? '' : html`<button class="btn pri" data-a="cam-galeria">${ic('image')}Tirar ou escolher foto</button>`}</div>`
       : html`<div class="cam-border"><i></i><i></i><i></i><i></i></div>
-    <p class="cam-tip">${c.status === 'abrindo' ? 'Abrindo a câmera…' : n ? `${plural(n, 'página', 'páginas')}. ${n < CAM_MAX ? 'Fotografe outra ou toque em Pronto.' : 'Toque em Pronto.'}` : c.codigo ? 'Enquadre o código de barras ou o QR Code' : 'Enquadre a fatura, a nota ou a lista e toque no botão'}</p>`}
+    <p class="cam-tip">${c.status === 'abrindo' ? 'Abrindo a câmera…' : n ? `${plural(n, 'página', 'páginas')}. Fotografe outra ou toque em Pronto.` : c.codigo ? 'Enquadre o código de barras ou o QR Code' : 'Enquadre a fatura, a nota ou a lista e toque no botão'}</p>`}
     ${c.status === 'erro' || c.codigo ? '' : html`<div class="cam-below"><div class="cam-photos">${c.fotos.slice(-3).map(f => html`<img src="${f}" alt="" width="44" height="44" decoding="async">`)}${n > 3 ? html`<span>+${n - 3}</span>` : ''}</div>
-      <button class="cam-trigger" data-a="cam-foto" aria-label="Fotografar" ?disabled=${c.status !== 'ao-vivo' || n >= CAM_MAX}><span></span></button>
+      <button class="cam-trigger" data-a="cam-foto" aria-label="Fotografar" ?disabled=${c.status !== 'ao-vivo'}><span></span></button>
       <button class="cam-ready" data-a="cam-pronto" ?disabled=${!n}>${ic('check', 'ic-s')}Pronto${n ? ` (${n})` : ''}</button></div>`}`, ui);
 }
 export function closeCamera(noHistory) {
@@ -34,7 +33,7 @@ export function closeCamera(noHistory) {
   if (!noHistory) backHist(level());
 }
 export function camPhoto() {
-  const photo = CAM && CAM.fotos.length < CAM_MAX && takePhoto();
+  const photo = CAM && takePhoto();
   if (!photo) return;
   CAM.fotos.push(photo);
   const fl = document.createElement('div'); fl.className = 'cam-flash'; $('#camera').appendChild(fl); setTimeout(() => fl.remove(), 400);

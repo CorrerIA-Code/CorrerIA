@@ -11,6 +11,8 @@ from integrations import house_speakers
 from integrations import house_assist
 from ai import answer_care, central
 from ai import openrouter
+from services.number_options import COPIES, NUMBERS
+from shared import house_numbers
 from services import alarm_clock
 from services import indicators
 from services import coding_queue
@@ -19,7 +21,6 @@ from ai import round_tools
 import context
 from integrations import alexa_devices, home_assistant
 from services import config, home_alerts, notices
-from services.number_options import NUMBERS
 import settings
 from board import catalog
 from board import states
@@ -131,7 +132,7 @@ CHANGE_OPTIONS_F = {"nome": "mudar_opcoes", "titulo": "Mudar opções do CorrerI
                       "recolher_minutos": {"type": "integer", "minimum": 1, "maximum": settings.COLLECT_MAX},
                       "resumo_do_dia": {"type": "boolean"}, "resumo_da_semana": {"type": "boolean"}, "aviso_das_rondas": {"type": "boolean"},
                       "horario_resumo": _HOUR, "resumo_para": _WHO, "horario_rondas": _HOUR, "rondas_para": _WHO,
-                      "backup_sozinho": {"type": "boolean"}, "aviso_app_parado": {"type": "boolean"}, "aviso_modelo_novo": {"type": "boolean"},
+                      **house_numbers.tool_fields(COPIES), "backup_sozinho": {"type": "boolean"}, "aviso_app_parado": {"type": "boolean"}, "aviso_modelo_novo": {"type": "boolean"},
                       "aviso_correcao_urgente": {"type": "boolean"}, "aviso_saiu_e_esqueceu": {"type": "boolean"}, "saiu_para": _WHO,
                       "aviso_despertador": {"type": "boolean"}, "despertador_horario": _HOUR, "despertador_para": _WHO,
                       "despertador_antes": {"type": "integer", "minimum": 0, "maximum": alarm_clock.SLACK_MAX},

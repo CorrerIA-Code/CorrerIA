@@ -172,10 +172,6 @@ class Collection(WithHA):
         with mock.patch.object(server, "ha_request", failure):
             self.assertEqual(sorted(server.apps_collect(force=True)["apps"]), [HOME], "vale o estado de agora")
 
-    def test_no_maximo_300_apps_os_mais_recentes(self):
-        with mock.patch.object(server, "APPS_MAX", 1):
-            self.assertEqual(sorted(server.apps_collect(force=True)["apps"]), [HOME], "a Música foi usada há mais tempo")
-
 
 class NoHA(UnitBase):
     def test_sem_home_assistant_os_apps_de_exemplo(self):
@@ -421,7 +417,6 @@ class Locate(UnitBase):
 
     def test_validacoes(self):
         self.assertApiError(400, server.read_phone_apps, {}, msg_part="Escolha os prints")
-        self.assertApiError(400, server.read_phone_apps, {"fotos": [PNG] * 7}, msg_part="No máximo 6")
         self.assertApiError(400, server.read_phone_apps, {"fotos": ["não é base64!"]}, msg_part="não abriu")
         self.assertApiError(400, server.read_phone_apps, {"fotos": [__import__("base64").b64encode(b"GIF89a....").decode()]}, msg_part="JPG ou PNG")
         self.store.settings["news_apps"] = False

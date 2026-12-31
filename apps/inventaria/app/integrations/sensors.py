@@ -4,10 +4,11 @@ import time
 
 from services import charts_inventaria as charts
 from ai import requests_inventaria as requests, usage
-from data import store
+from data import store, tables
 from helpers import dates, text_inventaria as text
 from integrations import home_assistant
 from services import enabled, news as news_mod, news_settings, warranty
+from shared import sensor_lists
 import settings
 
 # -- binary_sensor.inventaria_recall: ligado quando as Novidades acharam um recall de um item (sem os boatos), para um aviso ou um painel; com
@@ -33,9 +34,9 @@ def recall_state() -> dict:
             if k not in seen:
                 seen.add(k)
                 out.append(r)
-    return {"state": "on" if out else "off", "attributes": {
+    return {"state": "on" if out else "off", "attributes": _that_fit({
         "friendly_name": "InventarIA: recall", "device_class": "problem", "icon": "mdi:alert-octagon" if out else "mdi:shield-check-outline",
-        "quantidade": len(out), "itens": out[:20]}}
+        "quantidade": len(out), "itens": out})}
 
 
 def publish_recall_sensor(force: bool = False):
@@ -68,8 +69,12 @@ def remove_recall_sensor():
 # de cada um é o id do indicadores, e a conta é a dos Gráficos. Não dependem da IA. Mandados quando mudam e a cada 15 minutos.
 CONS_SENSOR = "sensor.inventaria_consumiveis_acabaram"
 WAR_SENSOR = "sensor.inventaria_garantias_30_dias"
-SENSOR_ITEMS = 30  # até 30 em cada sensor, o formato da família
 _more_sensors = {CONS_SENSOR: {"sig": None, "at": 0.0}, WAR_SENSOR: {"sig": None, "at": 0.0}}
+
+
+def _that_fit(attributes: dict) -> dict:
+    """Os atributos com a lista do tamanho que o histórico do Home Assistant guarda; o que não couber é dito no «mais»."""
+    return sensor_lists.fit(attributes, "itens", tables.LIMITS.tables.data(sensor_lists.TABLE))
 
 
 def consumables_state(today=None) -> dict | None:
@@ -88,19 +93,19 @@ def consumables_state(today=None) -> dict | None:
                   for it, f in with_ if charts.due_group(f, today) == "acabou"]
     week = [it.get("name") or "" for it, f in with_ if charts.due_group(f, today) == "esta_semana"]
     nxt = next(((it, f) for it, f in with_ if f >= today.isoformat()), None)
-    return {"state": len(ran_out), "attributes": {
+    return {"state": len(ran_out), "attributes": _that_fit({
         "friendly_name": "InventarIA: consumíveis que já acabaram", "icon": "mdi:cart-remove" if ran_out else "mdi:cart-check",
         "unit_of_measurement": "consumíveis", "state_class": "measurement",
-        "itens": ran_out[:SENSOR_ITEMS], "esta_semana": week[:SENSOR_ITEMS],
-        "proximo": nxt[0].get("name") or "" if nxt else None, "proximo_em": nxt[1] if nxt else None}}
+        "itens": ran_out, "esta_semana": week,
+        "proximo": nxt[0].get("name") or "" if nxt else None, "proximo_em": nxt[1] if nxt else None})}
 
 
-def warranties_logo(today) -> list[tuple[int, dict]]:
-    """[(quantos dias faltam, o item)] das garantias que acabam de hoje a graficos.GAR_LOGO dias, dos itens da casa e dos bens, a que acaba
-    primeiro antes: o sensor e o aviso no celular (o Agora da tela faz a mesma conta). O warranty de cada um é até quando a garantia vai
+def warranties_logo(today, days: int = charts.WAR_LOGO) -> list[tuple[int, dict]]:
+    """[(quantos dias faltam, o item)] das garantias que acabam nos próximos dias, dos itens da casa e dos bens, a que acaba
+    primeiro antes: o sensor, de 30 dias, e o aviso no celular, com os que a casa escolheu (o Agora da tela faz a mesma conta). O warranty de cada um é até quando a garantia vai
     mesmo (com a do cartão)."""
     with store.STORE.lock:
-        with_ = [(n, it) for it in enabled.visible_data(consumables=False)[1] for n in [warranty.warranty_days(it, today)] if n is not None and 0 <= n <= charts.WAR_LOGO]
+        with_ = [(n, it) for it in enabled.visible_data(consumables=False)[1] for n in [warranty.warranty_days(it, today)] if n is not None and 0 <= n <= days]
         return json.loads(json.dumps([(n, {**it, "warranty": warranty.warranty_until(it)}) for n, it in sorted(with_, key=lambda x: (x[0], text.fold(x[1].get("name") or "")))]))
 
 
@@ -113,9 +118,9 @@ def warranties_state(today=None) -> dict | None:
         living_room = {r["id"]: r.get("name") or "" for r in enabled.visible_data(consumables=False)[0]}
         rows = [{"nome": it.get("name") or "", "comodo": living_room.get(it.get("room"), ""), "ate": str(it.get("warranty"))[:10], "dias": n}
                   for n, it in warranties_logo(today or news_mod.news_today())]
-    return {"state": len(rows), "attributes": {
+    return {"state": len(rows), "attributes": _that_fit({
         "friendly_name": "InventarIA: garantias que acabam em 30 dias", "icon": "mdi:shield-alert-outline" if rows else "mdi:shield-check-outline",
-        "unit_of_measurement": "garantias", "state_class": "measurement", "itens": rows[:SENSOR_ITEMS]}}
+        "unit_of_measurement": "garantias", "state_class": "measurement", "itens": rows})}
 
 
 MORE_SENSORS = ((CONS_SENSOR, consumables_state), (WAR_SENSOR, warranties_state))

@@ -8,14 +8,11 @@ from datetime import date, timedelta
 from services import calc
 from services import hourly_salary
 from integrations import shared_data
+from services.chart_lines import lines
 from shared import pdf
 
-INCOME_LIMIT = 70.0        # % da renda comprometida: passou, vermelho
 RISES = 3                # subiu tantos meses seguidos: vermelho
-SURPLUS_GOAL = (10.0, 20.0)  # a faixa boa do quanto sobra da renda
 GOOD_STREAK = 3           # tantos meses seguidos sobrando: verde
-CARD_LIMIT = 70.0       # % do limite usado: passou, vermelho
-ROSE_MIN, ROSE_PCT = 20.0, 10.0  # a categoria que subiu: pelo menos R$ 20 e 10% a mais que no mês anterior
 MONTHS = 12                 # Renda comprometida e Quanto sobrou
 HOUR_MONTHS = 6
 STATEMENT_MONTHS = 6
@@ -102,7 +99,7 @@ def _with_movement(item_list, movs):
     return item_list[k:]
 
 
-def _income(movs, months):
+def _income(movs, months, limit):
     out = []
     for y in months:
         m = movs[y]
@@ -114,8 +111,8 @@ def _income(movs, months):
     pcts = [x["pct"] for x in out[-(RISES + 1):]]
     current = out[-1]["pct"] if out else None
     goes_up = len(pcts) == RISES + 1 and None not in pcts and all(pcts[i] < pcts[i + 1] for i in range(RISES))
-    reason = "passou" if current is not None and current > INCOME_LIMIT else "subiu" if goes_up else ""
-    return {"meses": out, "pct": current, "sinal": "ruim" if reason else "neutro", "motivo": reason}
+    reason = "passou" if current is not None and current > limit else "subiu" if goes_up else ""
+    return {"meses": out, "pct": current, "sinal": "ruim" if reason else "neutro", "motivo": reason, "linha": limit}
 
 
 def _leftover(movs, months):
@@ -149,16 +146,17 @@ def _rose(d, today):
                       "atual": calc._r2(g[0].get(c, 0.0)), "anterior": calc._r2(g[1].get(c, 0.0)),
                       "media": calc._r2((g[1].get(c, 0.0) + g[2].get(c, 0.0) + g[3].get(c, 0.0)) / 3)})
     items.sort(key=lambda x: (calc._strip_accent(x["nome"]), x["cat"]))
-    is_uploading = [x for x in items if rose(x)]
-    return {"mes": ym, "dia": day, "itens": items, "subindo": len(is_uploading),
+    least = lines(d)["subiu"]
+    is_uploading = [x for x in items if rose(x, least=least)]
+    return {"mes": ym, "linha": least, "dia": day, "itens": items, "subindo": len(is_uploading),
             "sinal": "ruim" if is_uploading else "bom" if items else "neutro"}
 
 
-def rose(x, field="anterior"):
-    """A categoria subiu de verdade: pelo menos R$ 20 e 10% a mais que no mês anterior (campo media: que a média de 3 meses)."""
+def rose(x, field="anterior", least=(20, 10)):
+    """A categoria subiu de verdade: tantos reais e tantos % (least) a mais que no mês anterior (campo media: que a média de 3 meses)."""
     base = x[field]
     diff = x["atual"] - base
-    return diff >= ROSE_MIN and (base <= 0 or diff / base * 100 >= ROSE_PCT)
+    return diff >= least[0] and (base <= 0 or diff / base * 100 >= least[1])
 
 
 def _hours(d, today):
@@ -213,7 +211,8 @@ def _cards(d, today, accounts):
                     "pct": r1(used / lim * 100) if lim > 0 else None, "faturas": fat})
     pcts = [x["pct"] for x in out if x["pct"] is not None]
     worst = max(pcts) if pcts else None
-    return {"cartoes": out, "pior": worst, "sinal": "ruim" if worst is not None and worst > CARD_LIMIT else "neutro"}
+    limit = lines(d)["cartao"]
+    return {"cartoes": out, "pior": worst, "sinal": "ruim" if worst is not None and worst > limit else "neutro", "linha": limit}
 
 
 def data(d, today=None):
@@ -223,7 +222,7 @@ def data(d, today=None):
     ym = calc.comp_ym(d, today, cfg)
     months = [calc._ym_plus(ym, -k) for k in range(MONTHS, -1, -1)]  # 12 fechados e o de agora
     movs = _movs(d, months, cfg, accounts)
-    return {"mes": ym, "renda": _income(movs, months[1:]), "sobra": _leftover(movs, months[:-1]), "subiu": _rose(d, today),
+    return {"mes": ym, "renda": _income(movs, months[1:], lines(d)["renda"]), "sobra": {**_leftover(movs, months[:-1]), "meta": lines(d)["sobra"]}, "subiu": _rose(d, today),
             "horas": _hours(d, today), "cartoes": _cards(d, today, accounts)}
 
 
@@ -243,7 +242,7 @@ def income_text(r):
         return ""
     base = f"{_brl(m['comprometido'])} de {_brl(m['renda'])} em fixos, parcelas e assinaturas"
     if r["motivo"] == "passou":
-        return f"{base}: passou de {_pct(INCOME_LIMIT)} da renda"
+        return f"{base}: passou de {_pct(r['linha'])} da renda"
     if r["motivo"] == "subiu":
         return f"{base}: subiu {RISES} meses seguidos"
     return base
@@ -279,11 +278,11 @@ def card_text(c):
     x = _worst_card(c)
     if not x:
         return ""
-    return f"{x['nome']}: {_brl(x['usado'])} de {_brl(x['limite'])}" + (f", passou de {_pct(CARD_LIMIT)}" if x["pct"] > CARD_LIMIT else "")
+    return f"{x['nome']}: {_brl(x['usado'])} de {_brl(x['limite'])}" + (f", passou de {_pct(c['linha'])}" if x["pct"] > c["linha"] else "")
 
 
 def rose_text(s, field="anterior"):
-    sub = sorted((x for x in s["itens"] if rose(x, field)), key=lambda x: -(x["atual"] - x[field]))
+    sub = sorted((x for x in s["itens"] if rose(x, field, s["linha"])), key=lambda x: -(x["atual"] - x[field]))
     return ", ".join(f"{x['nome']} +{_brl(x['atual'] - x[field])}" for x in sub[:3])
 
 
@@ -301,7 +300,7 @@ def signals(d, today=None, g=None):
         out.append({"id": "sobra", "titulo": f"{LONG_MONTHS[int(m['mes'][5:7]) - 1].capitalize()} fechou no vermelho",
                     "texto": f"Saiu {_brl(m['gastos'])} e entrou {_brl(m['renda'])}: faltaram {_brl(-m['sobrou'])}"})
     for x in g["cartoes"]["cartoes"]:
-        if x["pct"] is not None and x["pct"] > CARD_LIMIT:
+        if x["pct"] is not None and x["pct"] > g["cartoes"]["linha"]:
             out.append({"id": "cartao", "titulo": f"Cartão {x['nome']} com {_pct(x['pct'])} do limite",
                         "texto": f"{_brl(x['usado'])} de {_brl(x['limite'])} usados"})
     return out
@@ -481,7 +480,7 @@ def compact_charts(d, today, g, usage=None):
          "serie": [{"categoria": x["nome"], "atual": round(x["atual"]), "anterior": round(x["anterior"]), "media": round(x["media"])}
                    for x in sorted(sub["itens"], key=lambda x: -abs(x["atual"] - x["anterior"]))[:RANKING]]},
         {"id": "quanto_sobrou", "titulo": "Quanto sobrou", "sinal": s["sinal"],
-         "pergunta": f"Quanto da renda sobrou em cada mês fechado (a meta é de {calc.fmt_pct(SURPLUS_GOAL[0])}% a {calc.fmt_pct(SURPLUS_GOAL[1])}%)",
+         "pergunta": f"Quanto da renda sobrou em cada mês fechado (a meta é de {_pct(s['meta'][0])} a {_pct(s['meta'][1])})",
          "serie": [{"mes": x["mes"], "pct": x["pct"], "sobrou": round(x["sobrou"])} for x in s["meses"]]},
     ]
     if h:
@@ -549,7 +548,7 @@ def indicators(d, today=None, usage=None, with_charts=False):
                       "sinal": c["sinal"], "detalhe": card_text(c)})
     if sub["itens"]:
         items.append({"id": "categorias_subindo", "titulo": "Categorias subindo", "valor": sub["subindo"], "unidade": "categorias",
-                      "sinal": sub["sinal"], "detalhe": rose_text(sub) or "nenhuma subiu mais de R$ 20 e 10%"})
+                      "sinal": sub["sinal"], "detalhe": rose_text(sub) or f"nenhuma subiu mais de {_brl(sub['linha'][0])} e {_pct(sub['linha'][1])}"})
     sp = expected_balance(d, today)
     if has_box(d):
         items.append(bills_14_days(d, today, sp))
@@ -729,7 +728,7 @@ def bars(labels, batteries, H=170, axis=axis, ref=None, top=None, emphasis=None,
     return {"w": W, "h": H, "formas": f, "numbers": _numbers(labels, sums, axis)}
 
 
-def diverging(items, field="anterior", W=W, letter=PDF_FONT):
+def diverging(items, field="anterior", W=W, letter=PDF_FONT, least=(20, 10)):
     """O que mais subiu: uma linha por categoria, a barra para a direita quando subiu (vermelha, a que conta no sinal; cinza, a que subiu
     pouco) e para a esquerda, verde, quando caiu. itens: os do _rose, já na ordem."""
     lh, pt = 24, 4
@@ -743,7 +742,7 @@ def diverging(items, field="anterior", W=W, letter=PDF_FONT):
     f = [("lin", middle, pt, middle, H - 4, "linha", 1, False)]
     for k, (i, diff) in enumerate(zip(items, diffs)):
         yc = pt + k * lh + lh / 2
-        color = "bom" if diff < 0 else "ruim" if rose(i, field) else "mut"
+        color = "bom" if diff < 0 else "ruim" if rose(i, field, least) else "mut"
         f.append(("txt", 0, yc + 4, pdf.cut(i["nome"], x0 - 8, letter), letter, "txt", "esquerda", False))
         w = (x1 - x0) / 2 * abs(diff) / mx
         if w >= 0.5:
@@ -820,10 +819,10 @@ def blocks(d, g, today, usage=None, **size):
         "desenho": bars([SHORT_MONTHS[int(x["mes"][5:7]) - 1] for x in ms],
                           [[(x["fixos"] / x["renda"] * 100, "fixos"), (x["parcelas"] / x["renda"] * 100, "parcelas"),
                             (x["assinaturas"] / x["renda"] * 100, "assinaturas")] if x["renda"] > 0 else [] for x in ms],
-                          axis=axis_pct, ref=(INCOME_LIMIT, f"{calc.fmt_pct(INCOME_LIMIT)}%", "ruim"),
+                          axis=axis_pct, ref=(r["linha"], _pct(r["linha"]), "ruim"),
                           top=[(f"{calc.fmt_num(x['pct'], 0)}%" if x["pct"] is not None else "") for x in ms], emphasis=len(ms) - 1, **size),
         "legenda": [("fixos", "Fixos"), ("parcelas", "Parcelas"), ("assinaturas", "Assinaturas")],
-        "nota": f"Da renda de cada mês (menos os descontos na fonte). Vermelho: passou de {calc.fmt_pct(INCOME_LIMIT)}% ou subiu {RISES} meses seguidos."})
+        "nota": f"Da renda de cada mês (menos os descontos na fonte). Vermelho: passou de {_pct(r['linha'])} ou subiu {RISES} meses seguidos."})
     # Como nos Gráficos, um cartão contra o mês anterior (subiu) e outro contra a média de 3 meses (subiu3), cada um com o sinal
     s = g["subiu"]
     month = LONG_MONTHS[int(s["mes"][5:7]) - 1]
@@ -834,15 +833,15 @@ def blocks(d, g, today, usage=None, **size):
         if len(rank) > RANKING:
             keep = set(id(x) for x in sorted(rank, key=lambda x: -abs(x["atual"] - x[field]))[:RANKING])
             rank = [x for x in rank if id(x) in keep]
-        n = sum(1 for x in s["itens"] if rose(x, field))
+        n = sum(1 for x in s["itens"] if rose(x, field, s["linha"]))
         out.append({
             "id": bid, "titulo": title, "ic": "trend", "sinal": "ruim" if n else "bom" if s["itens"] else "neutro",
             "texto": (f"{n} {'categoria subiu' if n == 1 else 'categorias subiram'}{'. As 3 maiores' if n > 3 else ''}: {rose_text(s, field)}" if n
-                      else "Nenhuma categoria subiu mais de R$ 20 e 10%"),
+                      else f"Nenhuma categoria subiu mais de {_brl(s['linha'][0])} e {_pct(s['linha'][1])}"),
             "vazio": "" if rank else f"Nenhuma mudança nos gastos de {month} até o dia {s['dia']}.",
-            "desenho": diverging(rank, field, **size) if rank else None,
-            "legenda": [("ruim", "Subiu")] + ([("mut", "Subiu pouco")] if any(x["atual"] > x[field] and not rose(x, field) for x in rank) else []) + [("bom", "Caiu")],
-            "nota": f"{month.capitalize()} até o dia {s['dia']}, contra {contra} até o mesmo dia. Pela data da compra. Vermelho: subiu pelo menos R$ 20 e 10%.",
+            "desenho": diverging(rank, field, least=s["linha"], **size) if rank else None,
+            "legenda": [("ruim", "Subiu")] + ([("mut", "Subiu pouco")] if any(x["atual"] > x[field] and not rose(x, field, s["linha"]) for x in rank) else []) + [("bom", "Caiu")],
+            "nota": f"{month.capitalize()} até o dia {s['dia']}, contra {contra} até o mesmo dia. Pela data da compra. Vermelho: subiu pelo menos {_brl(s['linha'][0])} e {_pct(s['linha'][1])}.",
             "tabela": [(x["nome"], x["atual"], x["anterior"], x["media"]) for x in rank]})
     sb = g["sobra"]
     ms = sb["meses"]
@@ -851,8 +850,8 @@ def blocks(d, g, today, usage=None, **size):
     out.append({
         "id": "sobra", "titulo": "Quanto sobrou", "ic": "wallet", "sinal": sb["sinal"], "texto": leftover_text(sb),
         "vazio": "" if sum(1 for x in ms if x["pct"] is not None) >= 2 else "O gráfico aparece depois de 2 meses fechados.",
-        "desenho": row([SHORT_MONTHS[int(x["mes"][5:7]) - 1] for x in ms], [x["pct"] for x in ms], band=SURPLUS_GOAL, colors=colors, **size),
-        "legenda": [("a", "Da renda"), ("bom", f"Meta: {calc.fmt_pct(SURPLUS_GOAL[0])}% a {calc.fmt_pct(SURPLUS_GOAL[1])}%")],
+        "desenho": row([SHORT_MONTHS[int(x["mes"][5:7]) - 1] for x in ms], [x["pct"] for x in ms], band=tuple(sb["meta"]), colors=colors, **size),
+        "legenda": [("a", "Da renda"), ("bom", f"Meta: {_pct(sb['meta'][0])} a {_pct(sb['meta'][1])}")],
         "nota": "Os meses fechados: a renda menos os gastos (os aportes contam como sobra)."})
     h = g["horas"]
     if h:
@@ -870,13 +869,13 @@ def blocks(d, g, today, usage=None, **size):
         out.append({
             "id": "cartoes", "titulo": "Cartões", "ic": "card", "sinal": c["sinal"], "texto": card_text(c) or "Cadastre o limite em Bancos para ver o uso",
             "vazio": "", "desenho": None, "legenda": [],
-            "nota": f"O limite usado: as compras ainda não pagas, as parcelas que vêm também. Vermelho: passou de {calc.fmt_pct(CARD_LIMIT)}%.",
+            "nota": f"O limite usado: as compras ainda não pagas, as parcelas que vêm também. Vermelho: passou de {_pct(c['linha'])}.",
             "aneis": [{"nome": x["nome"], "pct": x["pct"], "usado": x["usado"], "limite": x["limite"],
-                       "anel": ring(x["pct"], "ruim" if (x["pct"] or 0) > CARD_LIMIT else "a") if x["pct"] is not None else None,
+                       "anel": ring(x["pct"], "ruim" if (x["pct"] or 0) > c["linha"] else "a") if x["pct"] is not None else None,
                        "faturas": bars([SHORT_MONTHS[int(f["mes"][5:7]) - 1] for f in x["faturas"]], [[(max(0.0, f["total"]), "a")] for f in x["faturas"]],
                                          H=120, top=[compact(f["total"]) if f["total"] else "" for f in x["faturas"]],
                                          emphasis=STATEMENT_MONTHS - 2, dash_line=(STATEMENT_MONTHS - 1,), **size),
-                       "historico": _usage_history(usage, x["id"], **size)} for x in c["cartoes"]]})
+                       "historico": _usage_history(usage, x["id"], c["linha"], **size)} for x in c["cartoes"]]})
     return out
 
 
@@ -903,10 +902,10 @@ def evolution_block(d, **size):
             "desenho": row([SHORT_MONTHS[int(p["mes"][5:7]) - 1] for p in evo], [p["valor"] for p in evo], axis=axis, **size)}
 
 
-def _usage_history(usage, cid, **size):
+def _usage_history(usage, cid, limit, **size):
     """O desenho do uso do limite mês a mês; None com menos de 2 meses (sem a frase repetida em cada cartão)."""
     pts = [(m, v[cid]) for m, v in screen_usage(usage).items() if cid in v][-MONTHS:]
     if len(pts) < 2:
         return None
     return row([SHORT_MONTHS[int(m[5:7]) - 1] for m, _ in pts], [p for _, p in pts], H=110,
-                 colors={i: "ruim" if p > CARD_LIMIT else "a" for i, (_, p) in enumerate(pts)}, **size)
+                 colors={i: "ruim" if p > limit else "a" for i, (_, p) in enumerate(pts)}, **size)

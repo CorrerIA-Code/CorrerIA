@@ -16,6 +16,7 @@ import { draw, html, chunks, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { foldGroups, groupMarkup } from "./goods.js";
 import { emptyMark } from "./home.js";
+import { NAME, TEXT } from "../shared/text-sizes.js";
 
 // -- Substituir e Arquivar (os consumíveis). o antigo vai para os arquivados (o parecer fica guardado) e pode voltar, substituindo o que
 // estiver em uso.
@@ -72,7 +73,7 @@ export function openWhy(it, end = null) {
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(iLoved ? "heart" : "thumbs-down", title)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-gp><div class="form">
           <p class="help taste-name">${it.name}</p>
-          <div class="field"><label for="gp-por">Por quê</label><textarea id="gp-por" class="input grow" rows="2" name="por" maxlength="300" autocomplete="off"
+          <div class="field"><label for="gp-por">Por quê</label><textarea id="gp-por" class="input grow" rows="2" name="por" maxlength="${TEXT}" autocomplete="off"
             placeholder="${iLoved ? "Ex.: não resseca a pele, cheiro suave, rende bem" : "Ex.: cheiro forte demais, acaba rápido"}" .value=${valorVivo(g.por || "")}></textarea></div>
           <div class="formerr" data-err hidden></div>
         </div></form>
@@ -204,13 +205,13 @@ export function openDislike(itemList = "odiados", ed = null) {
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(love ? "heart" : "thumbs-down", title)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-od><div class="form">
           ${/* O Nome antes; o que a escolha faz, dentro do Gosto */ ""}
-          <div class="field" data-no-fold><label for="hated-name">Nome</label><input id="hated-name" class="input" name="nome" maxlength="80" autocomplete="off" aria-required="true" placeholder="${example()}" value="${ed ? ed.nome : ""}"></div>
+          <div class="field" data-no-fold><label for="hated-name">Nome</label><input id="hated-name" class="input" name="nome" maxlength="${NAME}" autocomplete="off" aria-required="true" placeholder="${example()}" value="${ed ? ed.nome : ""}"></div>
           <div class="field" data-f="gosto"><span class="lbl" id="hated-taste-l">Gosto</span><div class="seg grouping-seg hated-taste" role="group" aria-labelledby="hated-taste-l" style="--n:2">
             <button type="button" data-od-gosto="amados" aria-pressed="${love}">${ic("heart", "sm")}Amei</button><button type="button" data-od-gosto="odiados" aria-pressed="${!love}">${ic("thumbs-down", "sm")}Odiei</button></div>
             <p class="help" data-od-help>${DISLIKED_TXT[itemList].help}</p></div>
           <div class="field" data-f="tipo"><span class="lbl" id="hated-kind-l">Tipo</span><div class="seg grouping-seg hated-kind" role="group" aria-labelledby="hated-kind-l" style="--n:2">
             ${Object.entries(DISLIKED_KIND).map(([k, [t, i]]) => html`<button type="button" data-od-tipo="${k}" aria-pressed="${k === kind}">${ic(i, "sm")}${t}</button>`)}</div></div>
-          <div class="field" data-f="por"><label for="od-por">Por quê</label><textarea id="od-por" class="input grow" rows="2" name="por" maxlength="300" autocomplete="off" placeholder="${DISLIKED_TXT[itemList].por}" .value=${valorVivo((ed && ed.por) || "")}></textarea></div>
+          <div class="field" data-f="por"><label for="od-por">Por quê</label><textarea id="od-por" class="input grow" rows="2" name="por" maxlength="${TEXT}" autocomplete="off" placeholder="${DISLIKED_TXT[itemList].por}" .value=${valorVivo((ed && ed.por) || "")}></textarea></div>
           <div class="formerr" data-err hidden></div>
         </div></form>
         ${ed ? html`<div class="dlg-f"><button class="btn primary" data-ok>${ic("check")}Salvar</button></div>`

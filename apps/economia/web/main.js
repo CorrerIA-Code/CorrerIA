@@ -4,6 +4,8 @@
 import "./shared/icon-set.js";
 import "./shared/opening.js";
 import "./shared/house.js";
+import "./shared/number-field.js";
+import "./shared/memory-cost.js";
 import "./shared/about.js";
 import "./shared/drag-rows.js";
 import "./shared/fold-title.js";

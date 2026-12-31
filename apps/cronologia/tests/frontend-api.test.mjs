@@ -377,7 +377,7 @@ describe("api: fetch calls", () => {
     const pcm = new Int16Array([9, 1, 2, 9]).subarray(1, 3);
     assert.deepEqual(await api.voiceText(pcm), { text: "dentista amanhã às 9" });
     assert.deepEqual([...new Int16Array(reply.last.opts.body)], [1, 2]);
-    globalThis.fetch = reply(413, { error: "Fale até 2 minutos de cada vez.", code: "too_big" });
+    globalThis.fetch = reply(413, { error: "Fale até 5 minutos de cada vez.", code: "too_big" });
     await assert.rejects(api.voiceText(pcm), (e) => e.code === "too_big");
     globalThis.fetch = reply(502);
     await assert.rejects(api.voiceText(pcm), /Erro 502/);

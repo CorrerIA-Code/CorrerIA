@@ -549,17 +549,14 @@ class ByPhoto(Base):
         # A IA lê cada foto; as três são a mesma coisa, então um item só, com as três
         self.assertEqual(ia.call_count, 3)
         self.assertEqual(sorted(c.args[0]["file"] for c in ia.call_args_list), sorted(it["photos"]))
-        # anexar: o que cabe, e diz quantas ficaram de fora
+        # anexar: todas as da mensagem
         txt = F.call_fn("anexar_foto", {"id": it["id"]}, ANA, "CorrerIA", attachment=self.PHOTO, attachments=three_items)
         self.assertIn("3 fotos guardadas em Detergente", txt)
         self.assertIn("agora tem 6 fotos", txt)
         F.call_fn("anexar_foto", {"id": it["id"]}, ANA, "CorrerIA", attachments=[self.PHOTO] * 5)
         txt = F.call_fn("anexar_foto", {"id": it["id"]}, ANA, "CorrerIA", attachments=three_items)
-        self.assertEqual(len(self.store.item(it["id"])["photos"]), files.MAX_ITEM_PHOTOS)
-        self.assertIn("2 não couberam (até 12 por item)", txt)
-        with self.assertRaises(values.ToolError) as cm:
-            F.call_fn("anexar_foto", {"id": it["id"]}, ANA, "CorrerIA", attachment=self.PHOTO)
-        self.assertIn("já tem 12 fotos, o máximo", str(cm.exception))
+        self.assertEqual(len(self.store.item(it["id"])["photos"]), 14, "não há um máximo por item")
+        self.assertIn("agora tem 14 fotos", txt)
         # no cômodo, várias de uma vez
         txt = F.call_fn("anexar_foto", {"comodo": "Cozinha"}, ANA, "CorrerIA", attachments=[self.PHOTO, self.PHOTO])
         self.assertIn("2 fotos guardadas no cômodo Cozinha", txt)
@@ -741,7 +738,7 @@ class ByPhoto(Base):
         self.photo({"comodo": "Consumíveis", "nome": "Creme para as mãos", "duracao_dias": 90})
         before = len(self.store.data["items"])
         p = S.ai_prompt("multi", None, "", consumable=True)
-        self.assertIn("Liste só os consumíveis da foto", p)
+        self.assertIn("Liste todos os consumíveis da foto, e só eles", p)
         self.assertIn("Ignore os móveis, a louça, as toalhas", p)
         self.assertIn('"dur": quantos dias', p)
         for outside in ("Liste cada objeto da foto que valha a pena catalogar", '- "value"', '- "qty"', '"room"', "Itens já cadastrados"):

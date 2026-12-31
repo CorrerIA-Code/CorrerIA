@@ -7,13 +7,12 @@ from datetime import date
 
 from services import calc
 
-INPUTS_MAX = 20
 
 
 def clean_settings(aj):
     aj["ano_inv"] = aj["ano_inv"][:40] if isinstance(aj.get("ano_inv"), str) else ""
     ids = aj.get("ano_conta") if isinstance(aj.get("ano_conta"), list) else []
-    aj["ano_conta"] = list(dict.fromkeys(x for x in ids if isinstance(x, str) and 0 < len(x) <= 40))[:INPUTS_MAX]
+    aj["ano_conta"] = list(dict.fromkeys(x for x in ids if isinstance(x, str) and 0 < len(x) <= 40))
 
 
 def _net_pay(l):

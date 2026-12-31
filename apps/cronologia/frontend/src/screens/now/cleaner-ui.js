@@ -6,6 +6,7 @@ import { parseMoney } from "../../../../rootfs/app/services/kinds.js";
 import { fromYmd } from "../../helpers/util.js";
 import { noticeHourField } from "../settings/house-hours-ui.js";
 import { icon } from "../../helpers/icon.js";
+import { houseDial } from "../../../../rootfs/app/shared/phone-codes.js";
 
 const WEEK = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
@@ -74,7 +75,7 @@ export const CleanerMixin = (Base) =>
       </div>`;
       const phoneNum = (e) => {
         const d = cleanPhone(e.target.value);
-        if (e.target.value.trim() && !d) return this._showToast("Escreva o telefone com o DDD, como (51) 99999-1234.");
+        if (e.target.value.trim() && !d) return this._showToast(houseDial() === "55" ? "Escreva o telefone com o DDD, como (51) 99999-1234. O de outro país, com o + e o código dele." : "Escreva o telefone inteiro, ou com o + e o código do país.");
         e.target.value = prettyPhone(d);
         if (d !== o.fone) change({ fone: d });
       };
@@ -92,7 +93,7 @@ export const CleanerMixin = (Base) =>
           ? html`<div class="sub-op"><div class="sub-box cleaner-op">
               <div class="field"><span class="flabel">Nome na agenda</span><input type="text" id="cleaner-word" maxlength="200" aria-label="Nome na agenda" .value=${o.palavra} @change=${(e) => change({ palavra: e.target.value.trim() || WORD })} />
                 <div class="field-hint">${icon("info")}<span>O compromisso com este nome no título é o dia da limpeza.</span></div></div>
-              <div class="field"><span class="flabel">WhatsApp da diarista</span><input type="text" id="cleaner-phone" aria-label="WhatsApp da diarista" inputmode="tel" maxlength="20" placeholder="(51) 99999-1234" .value=${prettyPhone(o.fone)} @change=${phoneNum} />
+              <div class="field"><span class="flabel">WhatsApp da diarista</span><input type="text" id="cleaner-phone" aria-label="WhatsApp da diarista" inputmode="tel" maxlength="20" placeholder=${houseDial() === "55" ? "(51) 99999-1234" : `+${houseDial()}`} .value=${prettyPhone(o.fone)} @change=${phoneNum} />
                 <div class="field-hint">${icon("info")}<span>Sem o número, o WhatsApp pergunta para quem mandar.</span></div></div>
               ${key("avisar", "Avisar na véspera", "No celular de quem tem o compromisso na agenda.")}
               ${o.avisar ? noticeHourField("diarista", o.hora, (hora) => change({ hora })) : nothing}

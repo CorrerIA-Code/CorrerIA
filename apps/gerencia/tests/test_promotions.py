@@ -439,7 +439,7 @@ class TestPartners(unittest.TestCase):
         self.assertEqual(P.clear_partners("lixo", servs, TODAY), [])
         self.assertEqual(P.clear_partners({"promocoes": "x"}, servs, TODAY), [])
         self.assertEqual(len(P.clear_partners({"promocoes": [dict(PARTNERS["promocoes"][0], preco=1 + i / 100, trecho=f"Oferta: Padrão por R$ {1 + i / 100:.2f}".replace(".", ","))
-                                                               for i in range(30)]}, servs, TODAY)), P.MAX_PARTNERS)
+                                                               for i in range(30)]}, servs, TODAY)), 30)
         pr = P.partners_prompt(servs)
         self.assertIn("Disney+, Spotify, Netflix, HBO Max.", pr)
         self.assertIn("Use a busca na web agora.", pr)

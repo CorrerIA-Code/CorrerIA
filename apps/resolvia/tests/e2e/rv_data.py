@@ -139,7 +139,7 @@ async def main():
         check(d.suggested_filename.startswith("resolvia-") and d.suggested_filename.endswith(".csv"), "CSV download from the button")
         # Less than 2 GB free: Criar backup sozinho waits, and the card says it while it is on; the button still works
         note, key = panel.locator(".data-note"), panel.locator('input[aria-label="Criar backup sozinho"]')
-        check(await key.is_checked() and (await note.all_inner_texts()) == ["O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço."], f"the card says that Criar backup sozinho stopped ({await note.all_inner_texts()})")
+        check(await key.is_checked() and (await note.all_inner_texts()) == ["O backup sozinho está parado: falta espaço livre no Home Assistant. Libere espaço."], f"the card says that Criar backup sozinho stopped ({await note.all_inner_texts()})")
         await key.evaluate("(e) => e.click()"); await pg.wait_for_timeout(500)
         check(not await key.is_checked() and await note.count() == 0, "off, nothing to say")
         await key.evaluate("(e) => e.click()"); await pg.wait_for_timeout(500)

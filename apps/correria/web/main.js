@@ -8,6 +8,8 @@ import "./shared/frame-height.js";
 import "./shared/frame-size.js";
 import "./shared/tab-edges.js";
 import "./shared/house.js";
+import "./shared/number-field.js";
+import "./shared/memory-cost.js";
 import "./shared/about.js";
 import "./shared/drag-rows.js";
 import "./shared/ai-usage.js";

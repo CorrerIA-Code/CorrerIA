@@ -40,16 +40,18 @@ describe("Memória da IA: o arquivo da casa", () => {
     assert.equal(M.forget(itemList[0].id, file).length, 1);
     assert.equal(M.forget("não existe", file).length, 1);
     assert.deepEqual(M.state(file).lista.map((x) => x.texto), ["A feira é no sábado"]);
-    assert.equal(M.state(file).max, 60);
+    assert.equal(M.state(file).max, M.MAX_SENTENCES);
   });
 
   it("diz o que vale: frase vazia, memória cheia, pasta que não grava", () => {
     const file = newItem();
     assert.throws(() => M.remember(" a ", "ResolvIA", "", file), (e) => e instanceof M.MemoryFailure && e.code === "invalid_format" && e.message === "Escreva o que é para lembrar.");
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ lista: Array.from({ length: 70 }, (_, i) => ({ texto: `frase número ${i}` })) }));
-    assert.equal(M.read(file, Date.now(), true).length, 60, "até 60");
-    assert.throws(() => M.remember("mais uma frase", "ResolvIA", "", file), /já tem 60 frases/);
+    fs.writeFileSync(file, JSON.stringify({ lista: Array.from({ length: 200 }, (_, i) => ({ texto: `frase número ${i}` })) }));
+    assert.equal(M.read(file, Date.now(), true).length, 200, "eram só as 60 primeiras");
+    assert.equal(M.remember("mais uma frase", "X", "", file).length, 201);
+    fs.writeFileSync(file, JSON.stringify({ lista: Array.from({ length: 15 }, (_, i) => ({ texto: `${i}${"x".repeat(3990)}` })) }));
+    assert.throws(() => M.remember("mais uma frase".padEnd(300, "y"), "ResolvIA", "", file), /A memória está cheia\. Apague alguma frase\./);
     const stuck = path.join(path.dirname(file), "arquivo.txt");
     fs.writeFileSync(stuck, "x");
     assert.throws(() => M.remember("não tem onde gravar", "ResolvIA", "", path.join(stuck, "memoria_ia.json")), { message: "Não consegui gravar a memória na pasta share. Veja o motivo no Registro do módulo." });
@@ -58,9 +60,9 @@ describe("Memória da IA: o arquivo da casa", () => {
   it("o que outro app escreveu vale aqui; o estragado é ignorado; a leitura fica guardada por meio minuto", () => {
     const file = newItem();
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ versao: 1, lista: [{ id: "r1", texto: "A feira é no sábado", em: "2026-11-02T09:30:00-0300", app: "InventarIA" }, null, "solta", { texto: "x" }, { texto: "a feira é no SÁBADO" }, { texto: "y".repeat(300) }] }));
+    fs.writeFileSync(file, JSON.stringify({ versao: 1, lista: [{ id: "r1", texto: "A feira é no sábado", em: "2026-11-02T09:30:00-0300", app: "InventarIA" }, null, "solta", { texto: "x" }, { texto: "a feira é no SÁBADO" }, { texto: "y".repeat(5000) }] }));
     const itemList = M.read(file, 1000);
-    assert.deepEqual(itemList.map((x) => [x.id.length > 0, x.texto.length, x.app]), [[true, 19, "InventarIA"], [true, 240, ""]]);
+    assert.deepEqual(itemList.map((x) => [x.id.length > 0, x.texto.length, x.app]), [[true, 19, "InventarIA"], [true, 4000, ""]]);
     fs.writeFileSync(file, "{estragado");
     assert.equal(M.read(file, 2000).length, 2, "ainda a de antes");
     assert.deepEqual(M.read(file, 40000), [], "depois de meio minuto, lê de novo");
@@ -100,7 +102,7 @@ describe("Memória da IA: o arquivo da casa", () => {
 
   it("os comandos da tela: get, add e del", () => {
     const file = newItem();
-    assert.deepEqual(M.command("get", {}, "ResolvIA", "", file), { lista: [], max: 60 });
+    assert.deepEqual(M.command("get", {}, "ResolvIA", "", file), { lista: [], max: 1000 });
     const r = M.command("add", { texto: "O café é sempre o da marca azul" }, "ResolvIA", "Ana", file);
     assert.equal(r.lista[0].quem, "Ana");
     assert.deepEqual(M.command("del", { frase: r.lista[0].id }, "ResolvIA", "", file).lista, []);

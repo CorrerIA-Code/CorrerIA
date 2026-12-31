@@ -25,7 +25,7 @@ LOCAL_ADMIN_ONLY = {"/api/mcp/desconectar-todas": "desconecta todas as IAs.", "/
                   **dict.fromkeys(("/api/telegram/link", "/api/telegram/unlink"), "escolhe quem conversa pelo Telegram."),
                   **dict.fromkeys(("/api/mcps/salvar", "/api/mcps/apagar", "/api/mcps/desfazer", "/api/mcps/ler", "/api/mcps/extra"), "mexe nos outros MCPs."),
                   **dict.fromkeys(("/api/alexa/comecar", "/api/alexa/entrar", "/api/alexa/sair", "/api/alexa/listas"), "liga a conta da Amazon."),
-                  **dict.fromkeys(["/api/programar"] + ["/api/programar/" + r for r in ("pedir", "continuar", "responder", "parar", "apagar", "diferenca", "limites", "baixar", "tirar", "opcoes")], "programa por aqui."),
+                  **dict.fromkeys(["/api/programar"] + ["/api/programar/" + r for r in ("pedir", "continuar", "responder", "parar", "apagar", "diferenca", "passos", "antigos", "limites", "baixar", "tirar", "opcoes")], "programa por aqui."),
                   "/api/voz/mudar": "muda a pergunta por voz."}  # A voz lê os apps, como uma IA conectada
 
 

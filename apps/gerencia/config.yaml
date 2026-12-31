@@ -1,5 +1,5 @@
 name: GerencIA
-version: "1.252.5"
+version: "1.254.0"
 image: ghcr.io/correria-code/gerencia
 slug: gerencia
 description: O dinheiro da casa, com caixa, contas a pagar, cartões, investimentos, metas, benefícios e milhas, projeções e leitura por IA.
@@ -24,6 +24,8 @@ map:
 backup_exclude:
   # A lista de fundos da CVM: o app baixa de novo
   - "**/cvm_fundos.txt"
-  # A frase do aviso do banco que espera a pessoa: só vale 7 dias
+  # A frase do aviso do banco que espera a pessoa: sai em alguns dias
   - "**/avisos_banco.json"
+  # O arquivo do Importar que está chegando
+  - "**/importando/**"
 watchdog: "tcp://[HOST]:[PORT:8099]"

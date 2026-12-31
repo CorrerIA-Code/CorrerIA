@@ -230,7 +230,7 @@ export const KindSheet = (Base) =>
       const [today, tomorrow] = [at(0), at(1)];
       const plan = this._payOn(b.id, today);
       const other = !!plan && plan !== today && plan !== tomorrow;
-      const past = (this._ix().gerencia || {}).paga_com_data === true;
+      const { paga_com_data: past, paga_sem_prazo: anyDay } = this._ix().gerencia || {};
       const bt = (on, ic, name, run, more = {}) => html`<button type="button" class="btn outline pay-when ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} aria-expanded=${more.aberto == null ? nothing : String(more.aberto)} @click=${run}>${icon(ic)}${name}</button>`;
       const day = (d) => () => (this._setForm({ mes: null }), this._payWhen(b, d));
       return html`<div class="kind-later pay-on">
@@ -245,7 +245,7 @@ export const KindSheet = (Base) =>
               month: f.mes,
               value: plan,
               today: today,
-              min: past ? at(-60) : today,
+              min: past ? (anyDay ? "" : at(-60)) : today,
               max: at(364),
               weekStart: this._app("week_start", 1),
               months: f.meses || false,

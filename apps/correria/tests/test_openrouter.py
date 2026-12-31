@@ -282,8 +282,8 @@ class Server(WithOpenRouter, Base):
 class TestServer(Server):
     def test_the_key(self):
         self.openrouter()
-        self.assertEqual(self.post("central/chave", {"provedor": "openrouter", "chave": "sk-proj-" + "a" * 40})[1]["erro"], "Essa chave parece incompleta. A chave do OpenRouter começa com sk-or-.")
-        self.assertEqual(self.post("central/chave", {"provedor": "chatgpt", "chave": KEY})[1]["erro"], "Essa chave é do OpenRouter. A do ChatGPT vem de platform.openai.com.")
+        self.assertEqual(self.post("central/chave", {"provedor": "openrouter", "chave": "sk-ant-" + "a" * 40})[1]["erro"], "Essa chave é do Claude. Cole a do OpenRouter.")
+        self.assertEqual(self.post("central/chave", {"provedor": "chatgpt", "chave": KEY})[1]["erro"], "Essa chave é do OpenRouter. Cole a do ChatGPT.")
         st, r = self.post("central/chave", {"provedor": "openrouter", "chave": "sk-or-v1-" + "e" * 64})
         self.assertEqual((st, r["erro"]), (400, "O OpenRouter recusou a chave: confira em Configurações › Integrações › OpenRouter."))
         st, r = self.post("central/chave", {"provedor": "openrouter", "chave": KEY})

@@ -198,7 +198,7 @@ class TestModule(unittest.TestCase):
                 f.write(bad)
             self.assertIsNone(C.read(self.file), bad)
         central(self.file, "http://correria:8099/", "http://10.0.0.5:8099")
-        self.assertEqual(C.read(self.file), {"url": "http://correria:8099", "ip_url": "http://10.0.0.5:8099", "rota": "/api/central/gerar",
+        self.assertEqual(C.read(self.file), {"pedido_mb": 20, "url": "http://correria:8099", "ip_url": "http://10.0.0.5:8099", "rota": "/api/central/gerar",
                                            "ia": [{"id": "correria.claude", "nome": "Claude (pelo CorrerIA)", "modelo": "modelo-claude"},
                                                   {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "modelo-gemini"}], "falas": {}})
         with open(self.file, "w") as f:  # só os dois ids, sem repetir; o nome de reserva
@@ -232,8 +232,9 @@ class TestModule(unittest.TestCase):
                                            {"nome": "capa nova.png", "tipo": "image/png", "base64": base64.b64encode(JPG).decode()}])
         self.assertNotIn("entity_id", body)
         self.assertEqual(C.attachments([(b"x", None)])[0]["tipo"], "image/jpeg", "sem o tipo: foto")
-        for files in ([(JPG, "image/jpeg")] * 6, [(b"GIF", "image/bmp")], [("A" * (28 * 1024 * 1024), "image/jpeg")]):
-            self.assertEqual(self.error(self.cr.answer, files=files), ("invalid_format", C.LIMIT))
+        self.assertEqual(len(C.attachments([(JPG, "image/jpeg")] * 60)), 60, "não há um máximo de arquivos")
+        for files in ([(b"GIF", "image/bmp")], [("A" * (28 * 1024 * 1024), "image/jpeg")]):
+            self.assertEqual(self.error(self.cr.answer, files=files), ("invalid_format", C.limit_text(20)))
         self.assertEqual(len(self.cr.requests), 1, "nada mais foi")
         self.cr.answer = lambda c: (200, {"data": "texto", "uso": {"entrada": "x", "saida": -3, "custo_usd": "0.5"}}, {})
         self.assertEqual(self.generate(), {"data": "texto", "ia": "correria.claude", "modelo": "", "uso": {"entrada": 0, "saida": 0, "custo_usd": 0.5}})
@@ -392,9 +393,10 @@ class TestOnServer(WithCorreria):
             self.assertEqual((body["ia"], [(a["nome"], a["tipo"]) for a in body["anexos"]]),
                              ("correria.gemini", [("arquivo-1.jpg", "image/jpeg"), ("arquivo-2.png", "image/png")]))
             self.assertEqual(base64.b64decode(body["anexos"][0]["base64"]), JPG)
-            # mais de 5 fotos: pelo CorrerIA não vão (o texto diz), e nada é pedido
+            # as que passam do tamanho de um pedido não vão (o texto diz), e nada é pedido
             n = len(self.cr.requests)
-            self.assertEqual(self.speak("e estas?", anexos=[{"tipo": "image/jpeg", "b64": photo}] * 6), C.LIMIT)
+            with mock.patch.object(C, "REQUEST_MB", 0):
+                self.assertEqual(self.speak("e estas?", anexos=[{"tipo": "image/jpeg", "b64": photo}] * 2), C.limit_text(0))
             self.assertEqual(len(self.cr.requests), n)
         self.assertEqual(self.ask_for("GET", "/api/uso")[1]["hoje"]["tipos"], {"foto": 2})
 
@@ -437,7 +439,7 @@ class TestOnServer(WithCorreria):
                 S.ai_call("conversa", "Oi")
             self.assertEqual((getattr(e.exception, "status", 502), str(e.exception)), (status, text))
         with self.assertRaises(IA.AiError) as e:
-            S.ai_call("foto", "Veja", "fotos", [(JPG, "image/jpeg")] * 6)
+            S.ai_call("foto", "Veja", "fotos", [(JPG, "image/bmp")])
         self.assertEqual(e.exception.status, 400)
         u = self.ask_for("GET", "/api/uso")[1]["hoje"]
         self.assertEqual((u["chamadas"], u["cota"], u["erros"]), (5, 1, 4), "o limite do dia de lá conta como sem cota")

@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { BackupFolder, MAX_BACKUPS, diskError, receiveFile } from "../rootfs/app/shared/backup-files.js";
-import { MAX_VERSIONS, StoreBase } from "../rootfs/app/shared/store-base.js";
+import { BackupFolder, diskError, receiveFile } from "../rootfs/app/shared/backup-files.js";
+import { COPY_NUMBERS } from "../rootfs/app/shared/kept-copies.js";
+import { StoreBase } from "../rootfs/app/shared/store-base.js";
 
 let dir;
 beforeEach(() => (dir = fs.mkdtempSync(path.join(os.tmpdir(), "copias-"))));
@@ -39,7 +40,7 @@ describe("os backups na pasta share", () => {
   });
 
   it("ficam os dez últimos; o que não é um backup do app não aparece nem sai", async () => {
-    for (let i = 1; i <= MAX_BACKUPS + 2; i++) {
+    for (let i = 1; i <= COPY_NUMBERS.backup_guardar.start + 2; i++) {
       const f = path.join(dir, `casa-velho-${i}.zip`);
       fs.writeFileSync(f, "x");
       fs.utimesSync(f, 1000 + i, 1000 + i);
@@ -47,7 +48,7 @@ describe("os backups na pasta share", () => {
     fs.writeFileSync(path.join(dir, "fotos.zip"), "da pessoa");
     const { name } = await folder().save(zip("novo"));
     const names = folder().list().backups.map((b) => b.name);
-    assert.deepEqual([names.length, names[0]], [MAX_BACKUPS, name]);
+    assert.deepEqual([names.length, names[0]], [COPY_NUMBERS.backup_guardar.start, name]);
     assert.ok(!names.includes("casa-velho-1.zip") && names.includes("casa-velho-12.zip"), "saem os mais velhos");
     assert.ok(fs.existsSync(path.join(dir, "fotos.zip")));
   });
@@ -160,13 +161,26 @@ describe("as Versões anteriores", () => {
     mock.timers.enable({ apis: ["Date"], now: new Date(2026, 10, 20, 9, 0) });
     const s = home();
     s.version("antes-de-importar", true);
-    for (let i = 0; i < MAX_VERSIONS + 2; i++) {
+    for (let i = 0; i < COPY_NUMBERS.versoes_guardar.start + 2; i++) {
       mock.timers.tick(11 * 60000);
       s.version();
     }
-    assert.equal(storedList().filter((f) => f.endsWith("-auto.json")).length, MAX_VERSIONS);
+    assert.equal(storedList().filter((f) => f.endsWith("-auto.json")).length, COPY_NUMBERS.versoes_guardar.start);
     assert.equal(storedList().filter((f) => f.endsWith("-antes-de-importar.json")).length, 1);
     assert.ok(s._leftOut('{"itens":[]}').endsWith("-ficou-de-fora.json"));
+  });
+
+  it("a casa que escolheu quantas guardar fica com esse tanto, e com o Todas nenhuma sai", () => {
+    mock.timers.enable({ apis: ["Date"], now: new Date(2026, 10, 20, 9, 0) });
+    const s = home();
+    for (const [chosen, stays] of [[5, 5], [0, 12]]) {
+      s._options = () => ({ versoes_guardar: chosen });
+      for (let i = 0; i < 7; i++) {
+        mock.timers.tick(11 * 60000);
+        s.version();
+      }
+      assert.equal(storedList().filter((f) => f.endsWith("-auto.json")).length, stays);
+    }
   });
 
   it("os dados que não abrem não viram versão; sem conseguir gravar, avisa no Registro e não deixa uma cortada", () => {

@@ -224,7 +224,9 @@ class Import(Base):
         self.assertEqual(self.name("Farol Distante")["visto_em"], "2024-01-11")
         self.assertTrue(os.path.exists(S.cover_path(v["capa"])), "a capa chegou")
         self.assertFalse(S.needs_refresh(m, S.datetime.fromisoformat(support.TODAY)), "os detalhes são de agora: o laço não pede tudo outra vez")
-        self.assertEqual(S.progress_read()["dias"], {"2026-11-21": {"ep": {m["id"]: 1}}, "2026-11-20": {"ep": {m["id"]: 1}}}, "cada episódio no dia dele, e nada em hoje")
+        days = S.progress_read()["dias"]
+        self.assertEqual({d: v for d, v in days.items() if d >= "2026"}, {"2026-11-21": {"ep": {m["id"]: 1}}, "2026-11-20": {"ep": {m["id"]: 1}}}, "cada episódio no dia dele, e nada em hoje")
+        self.assertEqual(days["2024-01-13"], {"ep": {c["id"]: 1}}, "os de anos atrás também ficam")
         self.assertEqual(S.versions()[0]["motivo"], "antes de importar o que já vi")
 
         st, d = self.action("desfazer", id=r["ultima"]["id"])

@@ -23,8 +23,6 @@ class Attachments:
         with self.lock:
             it = self.attachment_owner(iid)
             item_list = clean.clean_attachments(it.get("anexos"))
-            if len(item_list) >= settings.ATTACHMENTS_MAX:
-                raise settings.ApiError(400, f"Cada item tem até {settings.ATTACHMENTS_MAX} anexos. Apague um antes.")
             it["anexos"] = [*item_list, meta]
             self.save()  # o updatedAt do item fica: o Editar aberto ao lado salva sem dar conflito
             return it

@@ -135,7 +135,7 @@ class Search(Scenario):
         self.config(categorias=["mercados", "farmacias"], lista=ITEM_LIST[:1])
         ha.ai_answers(("Pesquisar preços", "de supermercados, hipermercados"), {"erro": "sem_busca"})
         S.fetch()
-        self.assertEqual(S.SEARCH["erro"], S.NO_SEARCH)
+        self.assertEqual(S.SEARCH["erro"], "A IA escolhida não usou a busca na web. " + S.both_how_search())
         # O teste rápido da busca na web confirma antes de parar (aqui ele também falha)
         self.assertEqual([c["task_name"] for c in ha.ai_calls], ["EconomIA: Pesquisar preços da lista na internet", "EconomIA: Testar a IA"])
         # O limite de buscas por resposta acabando no meio não é "sem busca": a IA responde com o que achou

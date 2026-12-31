@@ -28,7 +28,7 @@ SHOWN = {  # como cada página escreve a versão de hoje, com {} no lugar dela
     "psn_sign_in": "https://ca.account.sony.com/api/{}/ssocookie", "psn_login": "https://ca.account.sony.com/api/authz/{}/oauth", "psn_purchases": "https://web.np.playstation.com/api/graphql/{}/op",
     "psn_trophies": '"/{}/users/:accountId/trophyTitles"', "psn_profile": '"https://m.np.playstation.com/api/userProfile/{}/internal/users"', "psn_games": '"https://m.np.playstation.com/api/gamelist/{}/users"',
     "alexa_lists": 'URI_TODO_BASE = "alexashoppinglists/api/{}/lists"', "brasilapi_postal_code": '"/cep/v1/{{cep}}":{{}},"/cep/{}/{{cep}}":{{}}', "brasilapi_holidays": '"/feriados/{}/{{ano}}":{{}}', "brasilapi_banks": '"/banks/{}":{{}}',
-    "brasilapi_books": '"/isbn/{}/{{isbn}}":{{}}', "fipe": '"/fipe/preco/{}/{{fipeCode}}":{{}}', "fipe_spare": 'href="https://deividfortuna.github.io/fipe/{}"', "bcb_ptax": "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/{}/documentacao",
+    "brasilapi_books": '"/isbn/{}/{{isbn}}":{{}}', "brasilapi_fipe_lists": '"/fipe/marcas/{}/{{vehicleType}}":{{}}', "fipe": '"/fipe/preco/{}/{{fipeCode}}":{{}}', "fipe_spare": 'href="https://deividfortuna.github.io/fipe/{}"', "bcb_ptax": "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/{}/documentacao",
     "itad_lookup": "/lookup/id/title/{0} /lookup/id/shop/{{shopId}}/{0}", "itad_overview": "/games/overview/{}", "openweather": "https://api.openweathermap.org/data/{0}/weather?lat https://api.openweathermap.org/data/{0}/forecast?lat"}
 
 

@@ -6,8 +6,10 @@
 // para mostrar o mesmo que o Agora do MemorIA mesmo em outro fuso).
 import path from "node:path";
 import { readLink } from "../shared/app-link.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
+const PAGE = 200_000; // uma folha inteira: só um defeito passa disso
 const str = (v, max) => (typeof v === "string" ? v : "").slice(0, max);
 const KINDS = new Set(["trecho", "periodo", "horario"]);
 const PAPER_ROLES = new Set(["pautado", "quadriculado", "pontilhado", "liso"]);
@@ -22,12 +24,12 @@ export function cleanSnippet(t) {
     agora: t.agora === true,
     ontem: t.ontem === true,
     amanha: t.amanha === true,
-    bloco: str(t.bloco, 80).trim() || "Bloco",
+    bloco: str(t.bloco, NAME).trim() || "Bloco",
     bloco_id: str(t.bloco_id, 64),
     cor: /^[a-z]{2,20}$/.test(t.cor || "") ? t.cor : "",
     folha_id: typeof t.folha_id === "string" ? t.folha_id.slice(0, 64) : null,
-    titulo: str(t.titulo, 160).trim(),
-    texto: str(t.texto, 1500),
+    titulo: str(t.titulo, NAME).trim(),
+    texto: str(t.texto, PAGE),
     tipo: KINDS.has(t.tipo) ? t.tipo : "trecho",
     // MemorIA 1.15.1: the paper of the block and Letra de mão, to draw the sheet the same way
     papel: PAPER_ROLES.has(t.papel) ? t.papel : "pautado",
@@ -36,7 +38,7 @@ export function cleanSnippet(t) {
   };
   // MemorIA 1.32.0: the text with the marks of the bold, the bigger and the colors (**x**, ++x++, {cor:x}); too long, none
   // (cutting it could split a mark): the plain texto
-  if (typeof t.texto_formatado === "string" && t.texto_formatado.trim() && t.texto_formatado.length <= 4000) out.texto_formatado = t.texto_formatado;
+  if (typeof t.texto_formatado === "string" && t.texto_formatado.trim() && t.texto_formatado.length <= PAGE) out.texto_formatado = t.texto_formatado;
   if (out.tipo === "periodo") out.periodo = str(t.periodo, 30).trim();
   // MemorIA 1.14.0: until when the one of now holds (its Fica no Agora)
   if (out.agora && HM.test(t.fim || "")) out.fim = t.fim;
@@ -48,15 +50,15 @@ export function cleanBlock(b) {
   if (!b || typeof b !== "object" || !str(b.bloco_id, 64)) return null;
   const out = {
     bloco_id: str(b.bloco_id, 64),
-    bloco: str(b.bloco, 80).trim() || "Bloco",
+    bloco: str(b.bloco, NAME).trim() || "Bloco",
     cor: /^[a-z]{2,20}$/.test(b.cor || "") ? b.cor : "",
     folha_id: typeof b.folha_id === "string" ? b.folha_id.slice(0, 64) : null,
-    titulo: str(b.titulo, 160).trim(),
-    texto: str(b.texto, 1500),
+    titulo: str(b.titulo, NAME).trim(),
+    texto: str(b.texto, PAGE),
     papel: PAPER_ROLES.has(b.papel) ? b.papel : "pautado",
     letra: b.letra === "normal" ? "normal" : "mao",
   };
-  if (typeof b.texto_formatado === "string" && b.texto_formatado.trim() && b.texto_formatado.length <= 4000) out.texto_formatado = b.texto_formatado;
+  if (typeof b.texto_formatado === "string" && b.texto_formatado.trim() && b.texto_formatado.length <= PAGE) out.texto_formatado = b.texto_formatado;
   return out;
 }
 

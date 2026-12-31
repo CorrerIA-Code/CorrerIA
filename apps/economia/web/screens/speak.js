@@ -9,7 +9,7 @@ import { openAddField } from "../core/new-from-correria.js";
 import { MODE, state } from "../core/state.js";
 import { draw, html } from "../shared/lit.js";
 import { SimulatedRecorder } from "../shared/voice-demo.js";
-import { Recorder, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
+import { Recorder, talkFor, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
 import { SVG_DONE_BTN, opensChat, closeChatPanel, recOutHistory, recInHistory, histWrite, setRECBACK } from "./chat.js";
 import { putSectorAdd } from "./compare.js";
 import { ADD_LIST, renderListAdd, setADDSPEECH, setADDLIST } from "./item-window.js";
@@ -89,6 +89,7 @@ function startsSpeech(){
   }).then(function(){
     if (!REC || $('speech-box').hidden){ if (REC) REC.cancel(); setREC(null); return; }
     setVoiceRec('on'); renderRecording();
+    talkFor(state.opcoes.falar_minutos);
     clearInterval(recT);
     setRecT(setInterval(function(){
       if (!REC) return clearInterval(recT);
@@ -142,5 +143,5 @@ document.addEventListener('click', function(e){
 });
 
 // ===== Conversa com a IA: sobre a tela aberta ou qualquer assunto. A IA só sugere; cada ação acontece com um toque =====
-export var KEY_CHAT = 'ofertas-bairro:chat', CHAT_SHOWN = 60, CHAT_TURN_LIMIT = 12, CHAT_VOICE_MAX_S = 120;
+export var KEY_CHAT = 'ofertas-bairro:chat', CHAT_SHOWN = 60;
 export var CHAT = {aberto:false, esperando:false, msgs:[], grav:null, gravT:null, voz:'off', arqs:[], fonte:'', envArqs:[], menu:false, rapidas:false, ed:null};

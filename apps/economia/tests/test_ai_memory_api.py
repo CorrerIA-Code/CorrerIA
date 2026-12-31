@@ -9,7 +9,7 @@ from test_api_flows import Server
 
 class AiMemory(Server):
     def test_guardar_listar_e_apagar(self):
-        self.assertEqual(self.asks("GET", "/api/memoria-ia"), (200, {"lista": [], "max": 60}))
+        self.assertEqual(self.asks("GET", "/api/memoria-ia"), (200, {"lista": [], "max": 1000}))
         st, r = self.asks("POST", "/api/memoria-ia", {"acao": "nova", "texto": "  O café é   sempre o da marca azul "}, hdr={"X-Remote-User-Display-Name": "Ana"})
         self.assertEqual((st, [(x["texto"], x["app"], x["quem"]) for x in r["lista"]]), (200, [("O café é sempre o da marca azul", "EconomIA", "Ana")]))
         file = os.path.join(self.folder, "familia", "memoria_ia.json")

@@ -9,6 +9,8 @@ from data import backup, store
 from helpers import text_inventaria as text
 from integrations import apps as integrations_apps, sensors
 from services import app_sensors, enabled, manual_recall, news_settings, phone_apps
+from services.number_options import NUMBERS
+from shared import house_numbers
 import settings
 from shared.card_order import chart_cards, order_to_store
 
@@ -53,6 +55,11 @@ def apply_settings(body) -> dict:
         upd["news_every"] = text.integer_of(body["news_every"], 0, news_settings.EVERY_LIMIT)
         if upd["news_every"] is None:
             raise settings.ApiError(400, f"Escolha de 1 a {news_settings.EVERY_LIMIT} dias.")
+    for key, spec in NUMBERS.items():
+        if key in body:
+            upd[key] = house_numbers.valid(spec, body[key])
+            if upd[key] is None:
+                raise settings.ApiError(400, house_numbers.range_text(spec))
     if "news_notify" in body:
         t = str(body.get("news_notify") or "")
         if t and not news_settings.WHO_RE.fullmatch(t):
@@ -97,7 +104,7 @@ def apply_settings(body) -> dict:
                     raise settings.ApiError(400, "Pedido inválido.")
                 upd[key] = account(body[key], all_items)
     if "nfce_ignorar" in body:  # Nota fiscal › Nunca controlar (o NCM ou um pedaço do nome)
-        if not isinstance(body["nfce_ignorar"], list) or len(body["nfce_ignorar"]) > 100:
+        if not isinstance(body["nfce_ignorar"], list):
             raise settings.ApiError(400, "Pedido inválido.")
         upd["nfce_ignorar"] = nfce.ignore_rules(body["nfce_ignorar"])
     if "accent" in body:

@@ -211,11 +211,17 @@ describe("a Ordem dos cartões do Relatório", () => {
 describe("CR-R47: a conta do GerencIA paga num dia que já passou", () => {
   const now = new Date(NOW);
   const with_ = { paga_com_data: true };
-  it("de hoje até 60 dias atrás, com o GerencIA que guarda o dia", () => {
+  it("qualquer dia até hoje, com o GerencIA que aceita (paga_sem_prazo)", () => {
+    const any = { ...with_, paga_sem_prazo: true };
+    assert.deepEqual(payWith(any, { id: "luz", data: "2024-02-29" }, now), { id: "luz", data: "2024-02-29" });
+    assert.throws(() => payWith(any, { id: "luz", data: "2026-12-17" }, now), { code: "invalid_format", message: "O dia do pagamento é hoje ou um dia que já passou." });
+  });
+  it("até 60 dias atrás, com o GerencIA que guarda o dia mas ainda tem o prazo", () => {
     assert.deepEqual(payWith(with_, { id: "luz", data: "2026-12-12" }, now), { id: "luz", data: "2026-12-12" });
     assert.deepEqual(payWith(with_, { id: "luz", valor: "120.5", data: "2026-10-17" }, now), { id: "luz", valor: 120.5, data: "2026-10-17" });
     assert.deepEqual(payWith(with_, { id: "luz" }, now), { id: "luz" }, "sem o dia, como antes");
-    for (const data of ["2026-12-17", "2026-10-16", "12/12/2026", "ontem"]) assert.throws(() => payWith(with_, { id: "luz", data }, now), { code: "invalid_format", message: "O dia do pagamento vai de hoje até 60 dias atrás." }, data);
+    for (const data of ["2026-12-17", "12/12/2026", "ontem"]) assert.throws(() => payWith(with_, { id: "luz", data }, now), { code: "invalid_format", message: "O dia do pagamento é hoje ou um dia que já passou." }, data);
+    assert.throws(() => payWith(with_, { id: "luz", data: "2026-10-16" }, now), { code: "invalid_format", message: "Este GerencIA só aceita um pagamento de até 60 dias atrás. Atualize o GerencIA." });
   });
   it("com um GerencIA de antes: hoje vale como sempre; um dia que já passou é recusado, em vez de dar baixa em hoje", () => {
     assert.deepEqual(payWith({}, { id: "luz", data: "2026-12-16" }, now), { id: "luz" });

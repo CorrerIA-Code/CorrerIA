@@ -36,7 +36,7 @@ const Card = AiMemoryMixin(Base);
 
 describe("Memória da IA: o cartão (MemoriaIaMixin)", () => {
   it("lê ao mostrar e de novo só depois de meio minuto", async () => {
-    const c = new Card({ get: { lista: [{ id: "f1", texto: "O café é o da marca azul" }], max: 60 } });
+    const c = new Card({ get: { lista: [{ id: "f1", texto: "O café é o da marca azul" }], max: 1000 } });
     c._aiMemoryLoad(1000);
     assert.equal(c._memIa, null, "lendo: ainda nada");
     await new Promise((r) => setImmediate(r));
@@ -64,8 +64,8 @@ describe("Memória da IA: o cartão (MemoriaIaMixin)", () => {
   it("guardar esvazia o campo e avisa; apagar avisa", async () => {
     const itemList = [];
     const c = new Card({
-      add: ({ texto: text }) => (itemList.push({ id: "f" + itemList.length, texto: text }), { lista: itemList, max: 60 }),
-      del: () => ({ lista: [], max: 60 }),
+      add: ({ texto: text }) => (itemList.push({ id: "f" + itemList.length, texto: text }), { lista: itemList, max: 1000 }),
+      del: () => ({ lista: [], max: 1000 }),
     });
     c.campo.value = "A Ana acorda às 6";
     await c._aiMemoryAdd();
@@ -84,10 +84,10 @@ describe("Memória da IA: o cartão (MemoriaIaMixin)", () => {
     assert.deepEqual(c.pedidos, []);
   });
 
-  it("a resposta sem lista vira uma lista vazia, com o máximo de 60", async () => {
+  it("a resposta sem lista vira uma lista vazia, com o máximo do servidor", async () => {
     const c = new Card({ get: undefined });
     assert.equal(await c._aiMemoryFrom("get"), true);
-    assert.deepEqual(c._memIa, { lista: [], max: 60 });
+    assert.deepEqual(c._memIa, { lista: [], max: 0 });
     c.respostas.get = { lista: "x", max: 10 };
     await c._aiMemoryFrom("get");
     assert.deepEqual(c._memIa, { lista: [], max: 10 });
@@ -105,21 +105,21 @@ describe("Memória da IA: o cartão (MemoriaIaMixin)", () => {
     assert.match(t, /Beto não come glúten/);
     assert.doesNotMatch(t, /marca azul/, "a busca rápida esconde a que não casa");
     assert.match(render(c._renderAiMemory()).html, /Adicionar na memória/);
-    c.respostas.add = { lista: [], max: 60 };
-    c.respostas.del = { lista: [], max: 60 };
+    c.respostas.add = { lista: [], max: 1000 };
+    c.respostas.del = { lista: [], max: 1000 };
     c.campo.value = "Nova frase";
     click(c._renderAiMemory(), "Adicionar na memória");
     click(c._renderAiMemory(), "Apagar");
     await new Promise((r) => setImmediate(r));
     assert.deepEqual(c.pedidos.slice(-2).map((p) => p[0]), ["add", "del"], "os botões do cartão");
-    c._memIa = { lista: [], max: 60 };
+    c._memIa = { lista: [], max: 1000 };
     assert.doesNotMatch(text(c._renderAiMemory()), /\[busca\]/, "sem frases, sem a busca");
   });
 
   it("sem a lista ainda, sem o filtro da casa e com quem escreveu", async () => {
     const c = new Card({ get: new Error("sem rede") });
     assert.doesNotMatch(text(c._renderAiMemory()), /<li>/, "lendo: nenhuma frase");
-    c._memIa = { lista: [{ id: "f1", texto: "A Ana acorda às 6", em: "2026-11-02T09:30:00-03:00", app: "ResolvIA", quem: "Ana" }, { id: "f2", texto: "Beto não come glúten" }], max: 60 };
+    c._memIa = { lista: [{ id: "f1", texto: "A Ana acorda às 6", em: "2026-11-02T09:30:00-03:00", app: "ResolvIA", quem: "Ana" }, { id: "f2", texto: "Beto não come glúten" }], max: 1000 };
     const t = text(c._renderAiMemory());
     assert.match(t, /02\/11\/2026 09:30 · ResolvIA · Ana/);
     assert.match(t, /Beto não come glúten/, "sem o filtro da casa, todas");

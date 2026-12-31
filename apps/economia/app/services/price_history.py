@@ -7,13 +7,13 @@ from data import config, documents, export, files as data_files
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
 from services import price_drop, restock, shopping_list
+from services.number_options import number
 import settings
 from shared import safe_files
 
 # O histórico de preços: a cada busca gravada, o menor preço de cada item da lista fica guardado, um por dia ({produto sem acento: {nome,
 # dias: {AAAA-MM-DD: [preço, loja]}}}), para saber se o preço de hoje é bom de verdade.
 DAY_PRICES = os.path.join(settings.DATA, "precos_dia.json")
-PRICES_DAYS_MAX = 400  # por produto: o que o costuma baixar e as médias olham; o número de produtos não tem limite
 
 
 def note_prices(cfg=None, of=None, today=None):
@@ -30,7 +30,7 @@ def _note_prices(items, today):
     hist = data_files.read_json(DAY_PRICES, {}) or {}
     if not isinstance(hist, dict):
         hist = {}
-    changed = False
+    changed, keep = False, number("historico_dias")  # 0: todos
     for i in items:
         mb = i.get("mais_barato")
         k = text.norm(i["produto"])
@@ -50,7 +50,7 @@ def _note_prices(items, today):
         # E a média das lojas do mesmo tamanho (sem os à parte), para a Economia de verdade dos Gráficos
         cmp_ = [money.number(p.get("preco")) for p in i.get("precos") or [] if isinstance(p, dict) and not p.get("a_parte") and money.number(p.get("preco"))]
         days[today] = [round(float(mb["preco"]), 2), str(mb.get("loja") or "")[:60]] + ([round(sum(cmp_) / len(cmp_), 2)] if len(cmp_) > 1 else [])
-        hist[k] = {"nome": str(i["produto"])[:120], "dias": {d: days[d] for d in sorted(days)[-PRICES_DAYS_MAX:]}}
+        hist[k] = {"nome": str(i["produto"])[:120], "dias": {d: days[d] for d in sorted(days)[-keep:]}}
         changed = True
     if changed:
         data_files.write_json(DAY_PRICES, hist)

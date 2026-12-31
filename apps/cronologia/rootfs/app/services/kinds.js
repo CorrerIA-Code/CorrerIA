@@ -546,8 +546,13 @@ export function afterCopies(occurrences) {
  */
 export const waitDevice = (k, day, after = false) => !!k.espera && !k.espera.some((d) => (after ? d >= day : d === day));
 
-/** Por quantos dias a conta e a rotina «Só uma vez» que ficaram para trás continuam por fazer. */
-const UNTIL_DAYS = 62;
+/**
+ * A conta e a rotina «Só uma vez» que ficaram para trás continuam por fazer até alguém marcar, pular ou apagar. As marcas de todo dia vão para um arquivo aos 120 dias
+ * (KEEP_CHECKS_DAYS, em data/old-records.js): até SURE_DAYS, a falta da marca diz que ela está aberta; antes disso, só a que foi anotada a tempo (o abertas do store.js).
+ */
+export const SURE_DAYS = 100;
+const NOTE_AFTER = 70; // com quantos dias ela é anotada
+const leftOpen = (key, when, t0, open) => when > t0 - SURE_DAYS * DAY || !!(open && open[key]);
 
 /**
  * As rotinas «Só uma vez» de antes de hoje: true na que ficou por fazer (sem marca, ou com o resto de um Feito em parte), que segue atrasada até ser
@@ -555,7 +560,7 @@ const UNTIL_DAYS = 62;
  * sozinha com o uid dela: sem uid, ou com outras do mesmo uid, é uma série de um calendário que não diz a repetição. emCurso: também a de vários
  * dias que começou antes de hoje e não acabou. desde: as que acabaram antes deste dia ficam como eram, sem voltar (o uma_vez do store.js).
  */
-export function oncePast({ occurrences, checks = {}, parts = {}, feriados: holidays = true, now = Date.now(), emCurso: ongoing = false, desde: since = "" }) {
+export function oncePast({ occurrences, checks = {}, parts = {}, feriados: holidays = true, now = Date.now(), emCurso: ongoing = false, desde: since = "", abertas: opened = null }) {
   const d = new Date(now);
   const t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const times = new Map();
@@ -565,10 +570,11 @@ export function oncePast({ occurrences, checks = {}, parts = {}, feriados: holid
     const { cal, raw } = o;
     if (raw.rrule || raw.recurrence_id || times.get(`${cal}|${raw.uid}`) !== 1) continue;
     const end = msOf(raw.end);
-    if (!((ongoing ? msOf(raw.start) < t0 : end <= t0) && end > t0 - UNTIL_DAYS * DAY) || (since && end <= fromIsoDay(since).getTime())) continue;
+    if (!(ongoing ? msOf(raw.start) < t0 : end <= t0) || (since && end <= fromIsoDay(since).getTime())) continue;
     const k = o.k || parseKind(raw.description);
     if (!k || k.kind !== "rotina" || k.after) continue;
     const key = o.key || occurrenceKey(cal, raw);
+    if (!leftOpen(key, end, t0, opened)) continue;
     const c = checks[key];
     if (!c && holidays && k.skipHolidays && holiday(ymdOf(new Date(msOf(raw.start))))) continue; // Pular feriados: não era para fazer
     if (!c && waitDevice(k, ymdOf(new Date(msOf(raw.start))), true)) continue;
@@ -648,14 +654,14 @@ export function medsList(catalog) {
   return [...by.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).slice(0, 200);
 }
 
-export function buildIndex({ occurrences, checks = {}, parts = {}, turnos: shifts = new Map(), late = 30, alertsOn = true, features = () => 7, reach = () => false, now = Date.now(), away = null, feriados: holidays = true, desde: since = "" }) {
+export function buildIndex({ occurrences, checks = {}, parts = {}, turnos: shifts = new Map(), late = 30, alertsOn = true, features = () => 7, reach = () => false, now = Date.now(), away = null, feriados: holidays = true, desde: since = "", abertas: opened = null }) {
   // Opções › Feriados desligado: o Pular feriados das rotinas não vale (o feriado conta como um dia qualquer)
   const skipHoliday = (k, d) => holidays && !!k.skipHolidays && !!holiday(d);
   const today = new Date(now);
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const t1 = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1).getTime();
   const lateMs = (late || 30) * 60000;
-  const out = { at: new Date(now).toISOString(), late: late || 30, meds: [], routines: [], bills: [], maint: [], catalog: [], names: [], checks: {} };
+  const out = { abertas: {}, at: new Date(now).toISOString(), late: late || 30, meds: [], routines: [], bills: [], maint: [], catalog: [], names: [], checks: {} };
   // A rotina que reveza vai com quem está na vez no lugar de quem faz (a feita, com quem estava), e com a ordem
   const ofThisTime = (sid, k, c = null) => {
     const t = shifts.get(sid);
@@ -678,7 +684,7 @@ export function buildIndex({ occurrences, checks = {}, parts = {}, turnos: shift
   const movedToday = new Map();
   const recreated = [];
   const copies = afterCopies(occurrences);
-  const past = oncePast({ occurrences, checks, parts, feriados: holidays, now, desde: since });
+  const past = oncePast({ occurrences, checks, parts, feriados: holidays, now, desde: since, abertas: opened });
   // how late, in days: due before or during the vacation, it counts from the day back; and a holiday does not make it late (due
   // on one: late from the next day that is not)
   const delayOf = (k, due) => {
@@ -747,6 +753,7 @@ export function buildIndex({ occurrences, checks = {}, parts = {}, turnos: shift
       const ck = checks[key];
       // A «Só uma vez» que passou do dia (oncePast): atrasada até ser feita, contada do último dia dela
       const stayed = past.get(raw);
+      if (stayed && end < t0 - NOTE_AFTER * DAY) out.abertas[key] = 1;
       const late = stayed ? delayOf(k, ymdOf(new Date(Math.max(start, end - 1)))) : 0;
       const yesterday = stayed === undefined ? !todays && !yesterdayAway && start >= t0 - DAY && start < t0 && !ck : late === 1;
       // Feito em parte: the rest goes to the next day (done in part today: done today; on an earlier day: to do), for a week
@@ -761,9 +768,10 @@ export function buildIndex({ occurrences, checks = {}, parts = {}, turnos: shift
       out.routines.push({ ...base, kind: "rotina", ...ofThisTime(sid, k, ck && !partOld ? ck : null), points: k.points || 0, period: k.period || "", time: allDay ? "" : hmOf(start), done: ck && !partOld ? ck : null, yesterday: yesterday || rest, ...(stayed === undefined ? {} : { late }), part: partInfo(pc), rooms: k.rooms || [], equips: k.equips || [] });
     } else if (k.kind === "conta") {
       const paid = checks[key] || null;
-      // open ones from the last 2 months and the next 8 days; paid ones around today or paid today
+      // every open one, however old, and the next 8 days; paid ones around today or paid today
       const paidToday = paid && Date.parse(paid.at) >= t0;
-      if (!(start >= (paid && !paidToday ? t0 - DAY : t0 - UNTIL_DAYS * DAY) && start < t0 + 9 * DAY)) continue;
+      if (start >= t0 + 9 * DAY || (paid && !paidToday ? start < t0 - DAY : !leftOpen(key, start, t0, opened))) continue;
+      if (!paid && start < t0 - NOTE_AFTER * DAY) out.abertas[key] = 1;
       out.bills.push({ ...base, kind: "conta", value: k.value, due: allDay ? raw.start : ymdOf(new Date(start)), paid, overdue: !paid && start < t0 });
     } else if (k.kind === "manutencao") {
       // One item per event: its date is the next one (repeating events: the first one not done).
@@ -782,10 +790,10 @@ export function buildIndex({ occurrences, checks = {}, parts = {}, turnos: shift
   const pieces = new Map();
   for (const ser of seriesList.values()) {
     const { k } = ser.next || ser.solta || ser.last;
-    // one event that moves after it is done (maintenance, "volta N dias depois"): late is still registered; a bill: unpaid ones from the last 2
-    // months too; And a routine of one time left to do
+    // one event that moves after it is done (maintenance, "volta N dias depois"): late is still registered; a bill: the unpaid
+    // ones too; And a routine of one time left to do
     const moving = k.kind === "manutencao" || (k.kind === "rotina" && k.after);
-    const o = ser.next || ser.solta || (ser.last && (moving || ser.last.ficou || (k.kind === "conta" && !checks[ser.last.base.key] && ser.last.start >= t0 - UNTIL_DAYS * DAY)) ? ser.last : null);
+    const o = ser.next || ser.solta || (ser.last && (moving || ser.last.ficou || (k.kind === "conta" && !checks[ser.last.base.key] && leftOpen(ser.last.base.key, ser.last.start, t0, opened))) ? ser.last : null);
     if (!o) continue;
     if (o.base.rrule && ser.next) {
       const id = `${o.base.cal}|${k.kind}|${o.base.summary}`;

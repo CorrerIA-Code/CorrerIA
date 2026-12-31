@@ -62,7 +62,7 @@ export const DataMixin = (Base) =>
           ["braces", "Dados completos (JSON)", "As configurações, os remédios, rotinas, contas e manutenções, as marcações e os pontos, para backup ou para outro sistema.", ["json", "Baixar JSON"]],
           ["archive", "Tudo (ZIP)", "Os dados do CronologIA, os compromissos de cada calendário em .ics e as planilhas de compromissos e pontos num arquivo só. As chaves das Integrações não vão junto.", ["zip", "Baixar ZIP"]],
         ],
-        apagados: "Os itens apagados ficam aqui por 30 dias.",
+        apagados: `Os itens apagados ficam aqui ${this._keptFor()}.`,
         mais: html`${this._copiesCard()}${this._tablesCard()}`,
         importar: {
           id: "importar",

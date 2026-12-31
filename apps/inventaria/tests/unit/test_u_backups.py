@@ -479,7 +479,7 @@ class CreateBackupAuto(UnitBase):
         self.assertTrue(S.without_space())
         with self.assertLogs("inventaria", "WARNING") as reg:
             self.assertIsNone(S.auto_backup())
-        self.assertIn("há menos de 2 GB livres", reg.output[0])
+        self.assertIn("falta espaço livre", reg.output[0])
         self.assertEqual(zips_in_share(), [])
         done = S.create_backup()
         self.assertEqual(zips_in_share(), [done["name"]], "o Criar backup do botão continua valendo")

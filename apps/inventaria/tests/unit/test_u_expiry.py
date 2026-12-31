@@ -83,7 +83,7 @@ class Accounts(unittest.TestCase):
             self.assertEqual((cm.exception.status, cm.exception.msg), (400, "Validade: uma data, como 31/12/2027."))
         self.assertEqual(S.clean_batch("  A12  B "), "A12 B")
         with self.assertRaises(S.ApiError):
-            S.clean_batch("x" * 41)
+            S.clean_batch("x" * 201)
 
 
 class NoItem(Base):

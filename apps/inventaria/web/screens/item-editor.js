@@ -1,7 +1,7 @@
 /* A janela de editar um item. */
 import { API } from "../api/server.js";
 import { needAi } from "../components/ai-card.js";
-import { ATT_MAX, ATT_MB, attachmentSend, attachmentsBody, attSize } from "../components/attachments.js";
+import { ATT_MB, attachmentSend, attachmentsBody, attSize } from "../components/attachments.js";
 import { readCode } from "../components/barcode.js";
 import { calendarCal, dayPlus, inMonths } from "../components/calendar.js";
 import { kindButton, choiceField, bindChoices, renderChoices } from "../components/choices.js";
@@ -22,6 +22,7 @@ import { roomPk } from "../helpers/colors.js";
 import { $, $$, CAMERA, COARSE, LS, MULTI_PICK, cursorNo, ic, icTxt, money, moneyInput, norm, parseMoney, plural, qtyClean, qtyNum, src } from "../helpers/format.js";
 import { attrs, clearBusy, draw, html, live, markBusy, chunks, renderInto, travar, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
+import { chooseVehicle, vehicleText } from "./choose-vehicle.js";
 import { cardsOf, metersOf, monthsTxt } from "./home.js";
 import { searchOn } from "./item-research.js";
 import { deleteItem } from "./item-sheet.js";
@@ -29,6 +30,7 @@ import { ARRIVED, WARRANTIES, VALIDITIES } from "./item-shopping.js";
 import { openManual } from "./research-manuals.js";
 import { openRoomNew } from "./room-forms.js";
 import { homeCats } from "./search.js";
+import { NAME, TEXT } from "../shared/text-sizes.js";
 
 // ------------------------------------------------------------------ editor de item lido: o código de barras já lido, {ean, validade, lote}; foco
 // "validade": abre com o campo à vista
@@ -72,8 +74,8 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   const newAttHtml = () => html`${F.anxNovos.length ? html`<ul class="attachment-l">${F.anxNovos.map((f, i) => html`<li class="attachment-row"><div class="attachment-t">${ic(f.type === "application/pdf" ? "file" : "image")}<span class="attachment-n"><b>${f.name || "arquivo"}</b>
         <span>${attSize(f.size)} · vai junto ao salvar</span></span></div><div class="attachment-b" data-choice-grid><button type="button" class="btn sm" data-ed="anx-tirar" data-i="${i}">${ic("close", "sm")}Tirar</button></div></li>`)}</ul>`
       : html`<p class="muted attachment-empty">${well ? "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto." : "A nota fiscal, a garantia, o manual: em PDF ou foto."}</p>`}
-      ${F.anxNovos.length < ATT_MAX ? html`<div class="attachment-add"><button type="button" class="btn" data-ed="anx-add">${ic("plus")}Adicionar arquivo</button>
-        ${CAMERA ? html`<button type="button" class="btn" data-ed="anx-cam">${ic("camera")}Tirar foto</button>` : ""}</div>` : ""}`;
+      <div class="attachment-add"><button type="button" class="btn" data-ed="anx-add">${ic("plus")}Adicionar arquivo</button>
+        ${CAMERA ? html`<button type="button" class="btn" data-ed="anx-cam">${ic("camera")}Tirar foto</button>` : ""}</div>`;
   const title = item ? `Editar ${what}` : dup ? `Duplicar ${what}` : `Novo ${what}`;
   // O novo e o duplicado com o Adicionar; o que já existe, com o Salvar (o ícone volta junto depois do Salvando)
   const saveLbl = F.id ? html`${ic("check")}Salvar` : html`${ic("plus")}Adicionar`;
@@ -101,7 +103,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   };
   const durCount = () => { const n = Math.trunc(+String(F.durN ?? "").replace(",", ".")), unit = +(F.durU ?? 30); F.dur = n > 0 ? String(n * unit) : ""; };
   const roomField = choiceField("f-room", "room", "Cômodo", roomOptions(F.room));
-  const zoneField = html`<div class="field"><label for="f-zone">Zona</label><input id="f-zone" class="input" name="zone" data-sug="f-zones" maxlength="120" autocomplete="off" .value=${valorVivo(F.zone)} placeholder="Ex.: Estante, Bancada"><datalist id="f-zones"></datalist></div>`;
+  const zoneField = html`<div class="field"><label for="f-zone">Zona</label><input id="f-zone" class="input" name="zone" data-sug="f-zones" maxlength="${NAME}" autocomplete="off" .value=${valorVivo(F.zone)} placeholder="Ex.: Estante, Bancada"><datalist id="f-zones"></datalist></div>`;
   const entry = openDialog({
     cls: "modal", label: title,
     html: html`<div class="dlg">
@@ -109,11 +111,11 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
         <form class="dlg-b drop" data-ed-form novalidate autocomplete="off">
           <div class="form">
             ${/* O Nome e, logo depois, as Fotos e IA */ ""}
-            <div class="field"><label for="f-name">Nome</label><textarea id="f-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="200" placeholder="${well ? "Ex.: Apartamento na praia" : cons ? "Ex.: Filtro de café" : "Ex.: Cafeteira elétrica"}" enterkeyhint="next" .value=${valorVivo(F.name)}></textarea>
+            <div class="field"><label for="f-name">Nome</label><textarea id="f-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="${NAME}" placeholder="${well ? "Ex.: Apartamento na praia" : cons ? "Ex.: Filtro de café" : "Ex.: Cafeteira elétrica"}" enterkeyhint="next" .value=${valorVivo(F.name)}></textarea>
               <p id="err-f-name" class="err" data-err="name" hidden></p>${cons && other ? lerBt : ""}</div>
             <div class="field"><span class="lbl">${aiOn() ? "Fotos e IA" : "Fotos"}</span><div class="phs" data-slot="photos"></div>
               ${aiOn() && !F.id ? html`<div class="aibox" data-slot="ai"></div>` : ""}</div>
-            <div class="field"><label for="f-details">${cons ? "O que é e para que serve" : "Detalhes"}</label><textarea id="f-details" class="textarea" name="details" rows="3" maxlength="4000" placeholder="${well ? "Endereço, modelo, ano e estado" : cons ? "Ex.: Para o café da manhã, uma folha por vez" : "Marca, modelo, cor, tamanho e estado"}" .value=${valorVivo(F.details)}></textarea></div>
+            <div class="field"><label for="f-details">${cons ? "O que é e para que serve" : "Detalhes"}</label><textarea id="f-details" class="textarea" name="details" rows="3" maxlength="${TEXT}" placeholder="${well ? "Endereço, modelo, ano e estado" : cons ? "Ex.: Para o café da manhã, uma folha por vez" : "Marca, modelo, cor, tamanho e estado"}" .value=${valorVivo(F.details)}></textarea></div>
             ${well ? html`<div class="field"><span class="lbl" id="f-kind-l">Tipo</span><div class="seg kind" role="group" aria-labelledby="f-kind-l" data-slot="tipo" ${renderInto(kindBtns())}></div></div>`
             : html`${cons ? "" : zonesOn() ? chunks([roomField, zoneField]) : roomField}
             ${choiceField("f-cat", "cat", "Categoria", html`<option value="">Escolha a categoria</option>${(cons ? CCATS : homeCats(F.cat)).map(([k, v]) => html`<option value="${k}" .selected=${live(k === F.cat)}>${v}</option>`)}`)}`}
@@ -124,15 +126,15 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
             <div class="field foldable${F.validade || focus === "validade" ? "" : " shut"}" data-lembra="nao" data-f="validade" id="f-val-f"><span class="lbl" id="f-val-l">Validade</span>
               <div class="chips grid durs" role="radiogroup" aria-labelledby="f-val-l">${VALIDITIES.map(([v, t, i]) => html`<label class="chip" ?data-val-outra=${v === "outra"}><input type="radio" name="valEsc" value="${v}">${ic(i, "sm")}<span ?data-val-l=${v === "outra"}>${t}</span></label>`)}</div>
               <div data-val-cal hidden></div><input type="hidden" id="f-val" name="validade" value="">${other ? "" : lerBt}</div>
-            <div class="field foldable" data-lembra="nao" data-f="lote" id="f-batch-f" hidden><label class="lbl" for="f-batch">${oti("tag")}Lote</label><input id="f-batch" class="input" name="lote" maxlength="40" autocomplete="off" value=""></div>` : ""}
+            <div class="field foldable" data-lembra="nao" data-f="lote" id="f-batch-f" hidden><label class="lbl" for="f-batch">${oti("tag")}Lote</label><input id="f-batch" class="input" name="lote" maxlength="${NAME}" autocomplete="off" value=""></div>` : ""}
             <div class="field" id="f-qv" ?hidden=${cons}><span class="lbl" id="f-qv-l">Valores</span>
               <div class="row3">
-                <div class="field"><label for="f-qty">Quantidade</label><input id="f-qty" class="input" name="qty" maxlength="30" .value=${valorVivo(F.qty)} inputmode="text"></div>
+                <div class="field"><label for="f-qty">Quantidade</label><input id="f-qty" class="input" name="qty" maxlength="${NAME}" .value=${valorVivo(F.qty)} inputmode="text"></div>
                 <div class="field"><label for="f-value">Valor total</label><div class="money"><input id="f-value" class="input" name="value" inputmode="decimal" .value=${valorVivo(F.value)} placeholder="0"></div>
                   <p class="unit-hint" data-slot="unit"></p><p class="err" data-err="value" hidden></p></div>
               </div>
             </div>
-            ${well ? html`<div class="field foldable${F.fipe ? "" : " shut"}" data-lembra="nao" data-f="fipe" id="f-fipe-f" ?hidden=${!(F.cat === "veiculos")}><span class="lbl" id="f-fipe-l">Tabela FIPE</span><input id="f-fipe" class="input" name="fipe" inputmode="text" maxlength="20" autocomplete="off" aria-labelledby="f-fipe-l" placeholder="Código e ano: 001234-5 2020" .value=${valorVivo(F.fipe)}><p class="err" data-err="fipe" hidden></p></div>` : ""}
+            ${well ? html`<div class="field foldable${F.fipe ? "" : " shut"}" data-lembra="nao" data-f="fipe" id="f-fipe-f" ?hidden=${!(F.cat === "veiculos")}><span class="lbl" id="f-fipe-l">Tabela FIPE</span><input id="f-fipe" class="input" name="fipe" inputmode="text" maxlength="20" autocomplete="off" aria-labelledby="f-fipe-l" placeholder="Código e ano: 001234-5 2020" .value=${valorVivo(F.fipe)}><p class="err" data-err="fipe" hidden></p><button type="button" class="btn f-man-btn" data-ed="fipe-escolher">${ic("search")}Escolher marca e modelo</button></div>` : ""}
             ${cons || !warOn() ? "" : html`<div class="field foldable${F.arrived ? "" : " shut"}" data-lembra="nao" data-f="arrived" id="f-che-f"><span class="lbl" id="f-che-l">${oti("package")}Comprei pela internet</span>
               <div class="chips grid" role="radiogroup" aria-labelledby="f-che-l">${ARRIVED.map(([v, t, i]) => html`<label class="chip" ?data-che-outra=${v === "outra"}><input type="radio" name="cheEsc" value="${v}">${ic(i, "sm")}<span ?data-che-l=${v === "outra"}>${t}</span></label>`)}</div>
               <div data-che-cal hidden></div><p class="help">São ${S.prazos.desistir} dias para devolver, contados de quando chegou.</p><p class="err" data-err="arrived" hidden></p></div>`}
@@ -145,8 +147,8 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
                 <div><div class="chips grid" role="radiogroup" aria-labelledby="f-car-d">${[["", "Não sei", "close"], ["hoje", "Hoje", "sun"], ["ontem", "Ontem", "history"], ["outra", "Outro dia", "calendar"]].map(([v, t, i]) => html`<label class="chip" ?data-car-outra=${v === "outra"}><input type="radio" name="carDia" value="${v}">${ic(i, "sm")}<span ?data-car-l=${v === "outra"}>${t}</span></label>`)}</div></div>
                 <div data-car-cal hidden></div><p class="help" data-car-dica></p></div></div>`}
             ${cons || !searchOn() ? "" : html`<div class="field foldable${F.brand || F.model || focus === "marca" ? "" : " shut"}" data-lembra="nao" data-f="marca" id="f-brand-f"><span class="lbl" id="f-brand-l">Marca e modelo</span>
-              <div class="row2"><div class="field"><label for="f-brand">Marca</label><input id="f-brand" class="input" name="brand" maxlength="60" autocomplete="off" .value=${valorVivo(F.brand)} placeholder="Ex.: Marca X"></div>
-                <div class="field"><label for="f-model">Modelo</label><input id="f-model" class="input" name="model" maxlength="60" autocomplete="off" .value=${valorVivo(F.model)} placeholder="Ex.: AB123"></div></div>
+              <div class="row2"><div class="field"><label for="f-brand">Marca</label><input id="f-brand" class="input" name="brand" maxlength="${NAME}" autocomplete="off" .value=${valorVivo(F.brand)} placeholder="Ex.: Marca X"></div>
+                <div class="field"><label for="f-model">Modelo</label><input id="f-model" class="input" name="model" maxlength="${NAME}" autocomplete="off" .value=${valorVivo(F.model)} placeholder="Ex.: AB123"></div></div>
               <p class="help">Para o Manual e recall${partsOn() && !well ? " e O que ele usa" : ""}. Nunca o número de série ou o IMEI.</p><p class="err" data-err="brand" hidden></p>
               ${F.id ? html`<button type="button" class="btn f-man-btn" data-ed="manual">${ic("search")}Buscar manual e recall</button>` : ""}</div>`}
             ${cons || well || !apOn() ? "" : html`<div class="field foldable${F.pilTipo ? "" : " shut"}" data-lembra="nao" data-f="pilha" data-vazio="Nenhuma" id="f-battery-f"><span class="lbl" id="f-battery-l">${oti("battery")}Pilha</span>
@@ -158,11 +160,11 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
             ${cons || !attOn() ? "" : html`<div class="field foldable attachment-form${(item && (item.anexos || []).length) ? "" : " shut"}" data-lembra="nao" data-f="anexos"><span class="lbl" id="f-attachment-l">${oti("clip")}Anexos</span>
               ${F.id ? html`<div data-anexos="${F.id}" ${renderInto(attachmentsBody(D.itemById.get(F.id) || item))}></div>` : html`<div data-slot="anx-novos" ${renderInto(newAttHtml())}></div>`}</div>`}
             ${cons || !F.id ? "" : html`<div class="field foldable${F.lentTo ? "" : " shut"}" data-lembra="nao" data-f="lent" data-vazio="Ninguém" id="f-lent-f"><span class="lbl" id="f-lent-l">Emprestado para</span>
-              <input id="f-lent" class="input" name="lentTo" data-sug="f-lent-names" maxlength="60" autocomplete="off" aria-labelledby="f-lent-l" .value=${valorVivo(F.lentTo)} placeholder="Ex.: Beto"><datalist id="f-lent-names">${(S.lentNames || []).map((n) => html`<option value="${n}">`)}</datalist>
+              <input id="f-lent" class="input" name="lentTo" data-sug="f-lent-names" maxlength="${NAME}" autocomplete="off" aria-labelledby="f-lent-l" .value=${valorVivo(F.lentTo)} placeholder="Ex.: Beto"><datalist id="f-lent-names">${(S.lentNames || []).map((n) => html`<option value="${n}">`)}</datalist>
               <div class="field lent-day" data-emp-dia hidden><span class="lbl" id="f-lent-d">Desde</span>
                 <div><div class="chips grid" role="radiogroup" aria-labelledby="f-lent-d">${[["hoje", "Hoje", "sun"], ["ontem", "Ontem", "history"], ["outra", "Outro", "calendar"]].map(([v, t, i]) => html`<label class="chip" ?data-emp-outra=${v === "outra"}><input type="radio" name="empDia" value="${v}">${ic(i, "sm")}<span ?data-emp-l=${v === "outra"}>${t}</span></label>`)}</div></div>
                 <div data-emp-cal hidden></div></div></div>`}
-            <div class="field foldable${F.flag ? "" : " shut"}" data-lembra="nao" data-f="flag"><span class="lbl" id="f-flag-l">Observação</span><textarea id="f-flag" class="input grow" rows="1" name="flag" maxlength="200" aria-labelledby="f-flag-l" placeholder="Algo para lembrar sobre este item" .value=${valorVivo(F.flag)}></textarea></div>
+            <div class="field foldable${F.flag ? "" : " shut"}" data-lembra="nao" data-f="flag"><span class="lbl" id="f-flag-l">Observação</span><textarea id="f-flag" class="input grow" rows="1" name="flag" maxlength="${NAME}" aria-labelledby="f-flag-l" placeholder="Algo para lembrar sobre este item" .value=${valorVivo(F.flag)}></textarea></div>
             <div class="formerr" data-slot="formerr" hidden></div>
           </div>
         </form>
@@ -188,7 +190,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     draw(html`${F.photos.map((f, i) => html`<div class="ph"><img src="${src(f)}" alt="Foto ${i + 1}" width="96" height="96" loading="lazy" decoding="async">
           ${F.photoSrc[f] ? html`<span class="web" title="Foto ilustrativa de ${siteOf(F.photoSrc[f])}">Internet</span>` : ""}
           ${i === 0 ? html`<span class="cover">Capa</span>` : html`<button type="button" class="mkcover" data-ed="cover" data-i="${i}">${ic("image", "sm")}Usar como capa</button>`}
-          <button type="button" class="x" data-ed="rmphoto" data-i="${i}" aria-label="Remover foto ${i + 1}">${ic("close")}</button></div>`)}${Array.from({ length: F.uploading }, () => html`<div class="ph loading"><span class="spin lg"></span></div>`)}${CAMERA ? html`<button type="button" class="add" data-ed="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="add" data-ed="upload">${ic("image")}Escolher fotos</button>${hasRoomPhotos ? html`<button type="button" class="add" data-ed="roomphotos">${ic("images")}Fotos do cômodo</button>` : ""}${F.photos.length < 12 && (aiOn() || serpPhotosOn()) ? html`<button type="button" class="add" data-ed="web">${ic("search")}Buscar na internet</button>` : ""}${aiOn() && !F.id ? html`<button type="button" class="add" data-ed="paste" ?disabled=${!!F.aiBusy}>${ic("paste")}Colar mensagem</button>` : ""}`, slot("photos"));
+          <button type="button" class="x" data-ed="rmphoto" data-i="${i}" aria-label="Remover foto ${i + 1}">${ic("close")}</button></div>`)}${Array.from({ length: F.uploading }, () => html`<div class="ph loading"><span class="spin lg"></span></div>`)}${CAMERA ? html`<button type="button" class="add" data-ed="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="add" data-ed="upload">${ic("image")}Escolher fotos</button>${hasRoomPhotos ? html`<button type="button" class="add" data-ed="roomphotos">${ic("images")}Fotos do cômodo</button>` : ""}${aiOn() || serpPhotosOn() ? html`<button type="button" class="add" data-ed="web">${ic("search")}Buscar na internet</button>` : ""}${aiOn() && !F.id ? html`<button type="button" class="add" data-ed="paste" ?disabled=${!!F.aiBusy}>${ic("paste")}Colar mensagem</button>` : ""}`, slot("photos"));
     renderAi();
   };
   // O Digitalizar com IA e a Dica para a IA só no item novo (também o Duplicar); editando, a caixa nem existe. O Buscar na internet das fotos fica
@@ -408,9 +410,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   const addFiles = async (files) => {
     const all = [...(files || [])], imgs = imageFiles(all);
     if (imgs.length < all.length) toast(all.length - imgs.length === 1 && all.length === 1 ? "Escolha uma foto em JPG ou PNG." : `${plural(all.length - imgs.length, "arquivo não é imagem e ficou", "arquivos não são imagens e ficaram")} de fora.`, { error: true });
-    const room = 12 - F.photos.length - F.uploading;
-    if (imgs.length > room) toast(room > 0 ? `Até 12 fotos por item: ${plural(imgs.length - room, "ficou de fora", "ficaram de fora")}.` : "O item já tem 12 fotos, o máximo.", { error: true });
-    files = imgs.slice(0, Math.max(0, room));
+    files = imgs;
     if (!files.length) return;
     F.uploading += files.length; F.dirty = true; renderPhotos();
     for (const file of files) {
@@ -628,13 +628,13 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       }
       openManual(cur);
     }
+    else if (act === "fipe-escolher") chooseVehicle((v) => { F.fipe = form.fipe.value = `${v.codigo} ${v.ano}`; F.dirty = true; fieldErr("fipe", ""); fieldValues(dlg); toast(vehicleText(v)); });
     else if (act === "codigo") { const c = await readCode(); if (c && document.contains(dlg)) useCode(c); }
     else if (act === "upload") pickFiles(addFiles);
-    else if (act === "camera") camera(addFiles, { max: 12 - F.photos.length, title: "Fotos do item" });
+    else if (act === "camera") camera(addFiles, { max: Infinity, title: "Fotos do item" });
     else if (act === "anx-add" || act === "anx-cam") { // Os anexos de um item novo, guardados aqui até salvar
       const grab = (fs) => {
         for (const f of fs) {
-          if (F.anxNovos.length >= ATT_MAX) { toast(`Até ${ATT_MAX} anexos por item.`); break; }
           if (f.size > ATT_MB * 1048576) { toast(`${f.name || "O arquivo"} passa de ${ATT_MB} MB.`, { error: true }); continue; }
           F.anxNovos.push(f);
         }
@@ -650,7 +650,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       }
     }
     else if (act === "anx-tirar") { F.anxNovos.splice(+b.dataset.i, 1); const s = slot("anx-novos"); if (s) draw(newAttHtml(), s); }
-    else if (act === "roomphotos") { const chosen = await roomPhotoPicker(F.room, F.photos); if (chosen.length) { F.photos.push(...chosen.slice(0, 12 - F.photos.length)); F.dirty = true; renderPhotos(); } }
+    else if (act === "roomphotos") { const chosen = await roomPhotoPicker(F.room, F.photos); if (chosen.length) { F.photos.push(...chosen); F.dirty = true; renderPhotos(); } }
     else if (act === "web") {
       const q = F.name.trim();
       if (!q) { fieldErr("name", "Escreva o nome do item para buscar a foto."); form.name.focus(); return; }
@@ -658,7 +658,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       const cur = () => ({ name: F.name, details: F.details, cat: F.cat, value: parseMoney(F.value) || 0 });
       const got = await webPhotoSearch({ name: q, details: F.details.trim(), qty: F.qty.trim() || "1", fills: (p) => webFills(cur(), p, !F.id, cons), cons });
       if (!got || !document.contains(dlg)) return;
-      if (got.file && F.photos.length < 12) { F.photos.push(got.file); F.photoSrc = { ...F.photoSrc, [got.file]: got.src }; F.dirty = true; renderPhotos(); }
+      if (got.file) { F.photos.push(got.file); F.photoSrc = { ...F.photoSrc, [got.file]: got.src }; F.dirty = true; renderPhotos(); }
       const add = webFills(cur(), got.product, !F.id, cons);
       if (Object.keys(add).length) {
         const prev = { name: F.name, details: F.details, cat: F.cat, value: F.value, source: F.source };

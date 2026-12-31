@@ -10,7 +10,7 @@ import { profileAt, setRecordIn, siteOf } from "../components/web-photos.js";
 import { CAT, CCAT, durUntil, durEnd, durNum, durText, stillMissing, valData } from "../core/constants.js";
 import { refreshAll } from "../core/render.js";
 import { base, hashOf, inAppNavs, setSheet, sheet } from "../core/router.js";
-import { D, S, aiOn, attOn, apOn, assetsGroup, consRoomOn, shortDate, deprecOn, derive, isAssets, isCons, lightOf, electricityTxt, memoriaOn, newsOn, previousNames, partsOn, pillTxt, removeItem, serpPhotosOn, setRev, tagOf, rateOf, rateTxt, upsertItem, usedAt, visionOn, vl, zonesOn } from "../core/state.js";
+import { houseNumber, D, S, aiOn, attOn, apOn, assetsGroup, consRoomOn, shortDate, deprecOn, derive, isAssets, isCons, lightOf, electricityTxt, memoriaOn, newsOn, previousNames, partsOn, pillTxt, removeItem, serpPhotosOn, setRev, tagOf, rateOf, rateTxt, upsertItem, usedAt, visionOn, vl, zonesOn } from "../core/state.js";
 import { $, SOURCES, ic, int, money, qtyClean, qtyLabel, qtyNum, src } from "../helpers/format.js";
 import { draw, html, intercalar, keyed, nothing, renderInto } from "../shared/lit.js";
 import { itemManualHtml, loadItemManual } from "./item-manual.js";
@@ -23,6 +23,7 @@ import { repairOn, loadTasks, tasksHtml } from "./item-tasks.js";
 import { fileHtml, tasteHtml } from "./loved-and-hated.js";
 import { newsOv } from "./research.js";
 import { saleHtml } from "./sales.js";
+import { keptFor } from "../shared/number-field.js";
 
 export function showItemSheet(it) {
   const brand = keyed(it.id, itemSheetHtml(it)); // outro item nasce de novo; o mesmo só muda o que mudou
@@ -150,7 +151,7 @@ ${room.kind === "bens" && it.fipe ? html`<dt>Tabela FIPE</dt><dd data-slot="fipe
 }
 
 export async function deleteItem(it) {
-  const ok = await confirmBox({ title: "Apagar este item?", body: html`<b>${it.name}</b> sai do inventário. Dá para trazer de volta por 30 dias, em Configurações › Dados.`, ok: "Apagar", danger: true });
+  const ok = await confirmBox({ title: "Apagar este item?", body: html`<b>${it.name}</b> sai do inventário. Dá para trazer de volta ${keptFor(houseNumber("apagados_dias"))}, em Configurações › Dados.`, ok: "Apagar", danger: true });
   if (!ok) return;
   try {
     const res = await API.del(`api/items/${encodeURIComponent(it.id)}`);

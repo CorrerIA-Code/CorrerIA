@@ -10,6 +10,8 @@ from services import refund
 from services import split_purchase
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
+from shared import paging
+from shared.text_sizes import NAME, TEXT
 
 
 def _describe(d, l, accounts=None):
@@ -89,7 +91,11 @@ def _entries(d, a, today):
             by_cat[name] = by_cat.get(name, 0) + v
     inputs, exits = calc.without_negative(inputs, exits)
     items = []
-    for l in findings[:limit]:
+    try:
+        show, more = paging.page(a, findings, limit)
+    except ValueError as e:
+        raise definitions.ToolError(str(e)) from None
+    for l in show:
         virtual = bool(l.get("recorrencia")) and l.get("id") in (None, "", l.get("recorrencia"))  # o fixo ainda não lançado
         it = {"id": f"v:{l['recorrencia']}:{l['competencia']}" if virtual else (l.get("id") or ""),
               "data": l.get("data"), "tipo": "ajuste de saldo" if l.get("ajuste") else "desconto" if l.get("desconto") else
@@ -114,7 +120,7 @@ def _entries(d, a, today):
     return values._json({"periodo": {"de": src.isoformat(), "ate": until.isoformat()}, "encontrados": len(findings), "mostrando": len(items),
                   "entradas": round(inputs, 2), "saidas": round(exits, 2),
                   "gastos_por_categoria": {k: round(v, 2) for k, v in sorted(by_cat.items(), key=lambda x: -x[1])},
-                  "lancamentos": items})
+                  "lancamentos": items, **more})
 
 
 def _post(d, a, today):
@@ -134,14 +140,14 @@ def _post(d, a, today):
     card = a.get("cartao") is True  # numa receita, o estorno
     if card and not (accounts.get(account) or {}).get("cartao"):
         raise definitions.ToolError("Essa conta não tem cartão de crédito." if account else "Diga a conta do cartão de crédito.")
-    base = {"tipo": kind, "descricao": desc, "valor": value, "categoria": cat, "conta": account, "cartao": card, "obs": values._text(a.get("obs"), 500)}
+    base = {"tipo": kind, "descricao": desc, "valor": value, "categoria": cat, "conta": account, "cartao": card, "obs": values._text(a.get("obs"), TEXT)}
     if kind == "despesa" and cat == "c-investimentos":  # aplicação nos investimentos: uma saída do tipo Aporte
         base.update(aporte=True, cartao=False)
     _write_off(d, a, base, {})
     total = int(calc.num(a.get("parcelas"), 0) or 0)
     current = int(calc.num(a.get("parcela_atual"), 1) or 1)
-    if total and not 2 <= total <= 120:
-        raise definitions.ToolError("parcelas: de 2 a 120.")
+    if total and not 2 <= total <= 600:
+        raise definitions.ToolError("parcelas: de 2 a 600.")
     if total and not 1 <= current <= total:
         raise definitions.ToolError("parcela_atual: de 1 até o total de parcelas.")
     # Com o total da compra (a nota do InventarIA manda), as parcelas somam o total, como na tela: os centavos da diferença ficam na última
@@ -240,7 +246,7 @@ def _write_off(d, a, l, recurring):
         return
     if l.get("tipo") == "receita" or not income_tax.kind(next((c for c in d.get("categorias", []) if c.get("id") == l.get("categoria")), None)):
         raise definitions.ToolError("abate_no_imposto: só numa despesa da categoria Saúde ou Educação.")
-    l["ir"] = {"quem": "", "doc": "", **(go_to or {}), **({"quem": values._text(a["gasto_de"], 60)} if "gasto_de" in a else {})}
+    l["ir"] = {"quem": "", "doc": "", **(go_to or {}), **({"quem": values._text(a["gasto_de"], NAME)} if "gasto_de" in a else {})}
 
 
 def _free(d, a, r, today):
@@ -267,7 +273,7 @@ def _divide(d, a, l, recurring, ym=""):
     if not who_owes.is_enabled(d):
         raise definitions.ToolError("Dividir gastos está desligado. A pessoa liga em Mais › Configurações › Opções › Fluxo de caixa.")
     before = l.get("racha") if ym else who_owes.split_of(l, {l.get("recorrencia"): recurring})
-    with_ = values._text(a["dividir_com"], 60) if "dividir_com" in a else (before or {}).get("com") or ""
+    with_ = values._text(a["dividir_com"], NAME) if "dividir_com" in a else (before or {}).get("com") or ""
     if not with_:
         if "dividir_com" not in a:
             raise definitions.ToolError("Diga com quem dividir (dividir_com).")
@@ -289,7 +295,7 @@ def _divide(d, a, l, recurring, ym=""):
         raise definitions.ToolError("parte_de_quem_divide: é mais do que o valor do gasto.")
     of_account = (calc.accounts_map(d).get(l.get("conta")) or {}).get("pessoa") or ""
     if "quem_pagou" in a:
-        x["pagou"] = values._text(a["quem_pagou"], 60)
+        x["pagou"] = values._text(a["quem_pagou"], NAME)
     if not x.get("pagou") or values._norm(x["pagou"]) == values._norm(of_account):
         x.pop("pagou", None)
     did_pay = x.get("pagou") or of_account
@@ -340,7 +346,7 @@ def _mark_refund(d, a, l):
 def _refund_inflow(d, a, i, today):
     """(o id da entrada, quanto dela voltou ou None): a que a pessoa confirmou ou, sem ela, uma nova."""
     value = values._value(a["valor"]) if a.get("valor") is not None else None
-    if values._text(a.get("entrada"), 60):
+    if values._text(a.get("entrada"), NAME):
         e = next((e for e in refund.inputs(d, i, today) if e["id"] == a["entrada"].strip()), None)
         if not e:
             raise definitions.ToolError("Essa entrada não serve: use o id de um recebimento de depois do gasto que ainda não fechou outro reembolso.")
@@ -355,7 +361,7 @@ def _refund_inflow(d, a, i, today):
     day = values._data(a.get("data"), today).isoformat()
     if not i["data"] <= day <= today.isoformat():
         raise definitions.ToolError("data: do dia do gasto até hoje.")
-    l = {"id": shared_data.uid(), "tipo": "receita", "descricao": f"Reembolso: {i['nome']}"[:120], "valor": value, "categoria": _refund_cat(d),
+    l = {"id": shared_data.uid(), "tipo": "receita", "descricao": f"Reembolso: {i['nome']}"[:NAME], "valor": value, "categoria": _refund_cat(d),
          "conta": values._account(d, a.get("conta")), "cartao": False, "data": day, "pago": True, "obs": ""}
     d["lancamentos"].append(l)
     return l["id"], None
@@ -420,7 +426,7 @@ def _edit(d, a, today):
     if "conta" in a:
         new_item["conta"] = values._account(d, a["conta"])
     if "obs" in a:
-        new_item["obs"] = values._text(a["obs"], 500)
+        new_item["obs"] = values._text(a["obs"], TEXT)
     if "pago" in a:
         new_item["pago"] = a["pago"] is True
     if "cartao" in a or "conta" in new_item:
@@ -483,7 +489,7 @@ def tips_text(are_valid, subscriptions, disabled_list=False):
         L.append("Nenhuma dica de economia agora.")
     rest = [a for a in subscriptions if not any(v.get("chave") == a.get("chave") for v in are_valid)]
     if rest:
-        L.append("As outras assinaturas que o GerencIA acompanha: " + "; ".join(f"{a['nome']} ({values._brl(a['valor'])})" for a in rest[:12]) + ".")
+        L.append("As outras assinaturas que o GerencIA acompanha: " + "; ".join(f"{a['nome']} ({values._brl(a['valor'])})" for a in rest) + ".")
     return "\n".join(L)
 
 

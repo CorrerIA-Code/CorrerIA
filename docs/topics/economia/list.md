@@ -64,7 +64,7 @@ Em **Mais › Configurações › Integrações › Lista do Home Assistant**, e
 - Concluir lá conta como **Comprei hoje**, e o contrário também. Marcou por engano? Reabra no mesmo dia, e tudo volta.
 - Apagar ou trocar o nome de um lado vale no outro.
 - **Com a Alexa**: a integração **Alexa Devices** do Home Assistant (2026.7 ou mais novo) traz a lista de compras dela. O **Como usar a lista da Alexa**, no mesmo cartão, tem os passos. O EconomIA acompanha uma lista por vez.
-- O **Google Tasks** também serve, pela integração do Home Assistant, atualizada a cada 30 minutos.
+- O **Google Tasks** também serve, pela integração do Home Assistant, que a atualiza sozinho.
 
 ### Já tem em casa
 

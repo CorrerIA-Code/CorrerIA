@@ -22,6 +22,7 @@ import urllib.request
 from datetime import date, datetime
 
 from ai import answer_care, openrouter_limits, provider_apis as P
+from services.number_options import patience
 from shared import api_versions
 from shared.live_tables import bundled
 
@@ -184,7 +185,7 @@ def request(key, method, path, body=None, timeout=20, model=""):
     data = json.dumps(body, ensure_ascii=False).encode() if body is not None else None
     req = urllib.request.Request(api_versions.address("openrouter", API) + path, data=data, method=method, headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=patience(timeout)) as r:
             v = json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
         raw = b""

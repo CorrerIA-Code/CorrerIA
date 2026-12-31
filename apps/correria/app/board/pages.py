@@ -170,6 +170,26 @@ def board_pages(q, states, map_data=None, energy=None, forecast=None, apps=None,
     return out
 
 
+PER_PAGE, WITH_SUMMARY, FLIGHTS_A_PAGE = catalog.MAX_SENSORS, 15, 4  # quantas linhas cabem numa página da Tela cheia: as da pessoa, as que têm um resumo no alto e os voos, que são cartões
+
+
+def for_screen(pages):
+    """As páginas da Tela cheia, que não rola: a comprida vira duas ou mais, com «(2 de 3)» no título. Nos Gráficos, a lista vai inteira."""
+    out = []
+    for p in pages:
+        rows = p.get("linhas") or []
+        hero = [r for r in rows if r.get("destaque")]
+        most = FLIGHTS_A_PAGE if any(r.get("voo") for r in rows) else WITH_SUMMARY if hero else PER_PAGE
+        if len(rows) <= most:
+            out.append(p)
+            continue
+        others = [r for r in rows if not r.get("destaque")]
+        most = max(1, most - len(hero))
+        chunks = [others[n:n + most] for n in range(0, len(others), most)]
+        out += [{**p, "id": p["id"] if n == 0 else f"{p['id']}~{n + 1}", "titulo": f"{p['titulo']} ({n + 1} de {len(chunks)})", "linhas": hero + chunk} for n, chunk in enumerate(chunks)]
+    return out
+
+
 def _shape(l):
     """O estilo e as colunas que a página leva, só quando não são o de sempre; em cartões, o ícone do quadro
     (IC_PAGE; uma lista da pessoa, o do sensor). Os cartões levam sempre as colunas; sem elas, a tela e a

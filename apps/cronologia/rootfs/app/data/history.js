@@ -1,6 +1,6 @@
 // O histórico que os gráficos que importam pedem e o app não guardava. Cada dia fechado, por calendário: as rotinas e manutenções esperadas e
 // feitas, quem fez cada uma, e as doses de remédio no horário, atrasadas (com os minutos) e esquecidas; e o contador de cada mês. Fica no banco
-// (data/tables.js): os dias por 400 dias, os meses por 36. Só números e os nomes de quem já está no app (quem fez), nunca o nome dos itens. O que
+// (data/tables.js): os dias pelo prazo que a casa escolheu, os meses por três anos ou mais. Só números e os nomes de quem já está no app (quem fez), nunca o nome dos itens. O que
 // não deu para ler nunca é gravado por cima. O dia fechado se acerta enquanto as marcações dele existem (acertado): o feito que veio depois do dia
 // entra.
 import { parseKind, occurrenceKey, awayOn, afterStuck, thousands, waitDevice } from "../services/kinds.js";
@@ -8,9 +8,9 @@ import { oneMany } from "../reports/report-texts.js";
 import { holiday } from "../shared/holidays.js";
 import { KEEP_CHECKS_DAYS } from "./old-records.js";
 import { toIsoDay } from "../shared/dates.js";
+import { daysOf } from "../shared/kept-copies.js";
 
-export const KEEP_DAYS = 400;
-export const MONTHS_KEPT = 36;
+const MONTHS_KEPT = 36; // o contador de cada mês fica pelo menos três anos
 export const DAYS_BACK = 90; // na primeira vez: os últimos 90 dias (as marcações ficam 120)
 export const MIN_DAYS = 14; // com menos dias que isso, o gráfico diz quanto histórico falta
 export const MIN_MONTHS = 2;
@@ -225,7 +225,8 @@ export function matched(h, days) {
 }
 
 export class History {
-  constructor({ banco: bank, log = null }) {
+  constructor({ banco: bank, log = null, options = () => ({}) }) {
+    this.options = options; // o que a casa escolheu (shared/kept-copies.js)
     this.banco = bank; // shared/database.js
     this.log = log;
     this.dados = null;
@@ -288,11 +289,14 @@ export class History {
     }
     if (!h.desde || since < h.desde) h.desde = since;
     if (!h.fechado || until > h.fechado) h.fechado = until;
-    const cutoffDay = sumDays(until, -KEEP_DAYS);
-    for (const d of Object.keys(h.dias)) if (d <= cutoffDay) delete h.dias[d];
-    if (h.desde <= cutoffDay) h.desde = sumDays(cutoffDay, 1);
-    const months = Object.keys(h.meses).sort();
-    for (const m of months.slice(0, Math.max(0, months.length - MONTHS_KEPT))) delete h.meses[m];
+    const keep = daysOf(this.options(), "historico_dias");
+    if (keep !== Infinity) {
+      const cutoffDay = sumDays(until, -keep);
+      for (const d of Object.keys(h.dias)) if (d <= cutoffDay) delete h.dias[d];
+      if (h.desde <= cutoffDay) h.desde = sumDays(cutoffDay, 1);
+      const months = Object.keys(h.meses).sort();
+      for (const m of months.slice(0, Math.max(0, months.length - Math.max(MONTHS_KEPT, Math.ceil(keep / 30))))) delete h.meses[m];
+    }
     this.gravar();
   }
 

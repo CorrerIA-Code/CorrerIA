@@ -187,7 +187,7 @@ class TestModule(unittest.TestCase):
                 f.write(bad)
             self.assertIsNone(C.read(self.file), bad)
         central(self.file, "http://correria:8099/", "http://10.0.0.5:8099")
-        self.assertEqual(C.read(self.file), {"url": "http://correria:8099", "ip_url": "http://10.0.0.5:8099", "rota": "/api/central/gerar",
+        self.assertEqual(C.read(self.file), {"pedido_mb": 20, "url": "http://correria:8099", "ip_url": "http://10.0.0.5:8099", "rota": "/api/central/gerar",
                                            "ia": [{"id": "correria.claude", "nome": "Claude (pelo CorrerIA)", "modelo": "modelo-claude"},
                                                   {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "modelo-gemini"}], "falas": {}})
         # só os dois ids, sem repetir; o nome de reserva; sem gerar, sem endereço ou com a rota estranha, nenhuma
@@ -275,10 +275,12 @@ class TestModule(unittest.TestCase):
             {"nome": "fatura nov.pdf", "tipo": "application/pdf", "base64": base64.b64encode(pdf).decode()},
             {"nome": "arquivo-3.png", "tipo": "image/png", "base64": base64.b64encode(JPG).decode()}])
         n = len(self.cr.requests)
-        for files in ([(JPG, "image/jpeg")] * 6, [(b"GIF", "image/bmp")], [("A" * (28 * 1024 * 1024), "image/jpeg")]):
+        self.assertEqual(len(C.attachments([(JPG, "image/jpeg")] * 60)), 60)
+        self.assertEqual(len(C.attachments([("A" * (28 * 1024 * 1024), "image/jpeg")], 100)), 1, "o tamanho é o que o CorrerIA diz")
+        for files in ([(b"GIF", "image/bmp")], [("A" * (28 * 1024 * 1024), "image/jpeg")]):
             with self.assertRaises(C.Err) as e:
                 self.generate(files=files)
-            self.assertEqual((e.exception.code, str(e.exception)), ("invalid_format", "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e PDFs), 20 MB ao todo."))
+            self.assertEqual((e.exception.code, str(e.exception)), ("invalid_format", "Pelo CorrerIA vão fotos e PDFs, até 20 MB ao todo de cada vez."))
         self.assertEqual(len(self.cr.requests), n, "nada vai")
         self.assertEqual(C.attachments([(b"x", None)])[0]["tipo"], "image/jpeg", "sem o tipo: foto")
 
@@ -720,6 +722,18 @@ class TestOnServer(WithCorreria):
         self.assertEqual(source.count("/services/ai_task/generate_data"), 1)
         self.assertEqual(source.count("media-source://media_source/local/"), 1)
         self.assertEqual(source.count("central_ai.generate("), 1)
+
+
+class Patience(unittest.TestCase):
+    def test_the_house_waits_as_long_as_it_wants(self):
+        """O Esperar a IA por até, do CorrerIA, vale aqui: na central e na IA do Home Assistant."""
+        folder = temp_folder(self) if temp_folder.__code__.co_argcount else temp_folder()
+        central, house = os.path.join(folder, "central.json"), os.path.join(folder, "casa.json")
+        self.assertEqual(C.patience(central, 240), 240, "sem o CorrerIA")
+        for minutes, expected in ((10, 630), (0, 240), (1, 240), (99, 240), ("10", 240), (True, 240)):
+            with open(house, "w", encoding="utf-8") as f:
+                json.dump({"ia_espera": minutes}, f)
+            self.assertEqual(C.patience(central, 240), expected, minutes)
 
 
 if __name__ == "__main__":

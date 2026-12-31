@@ -24,10 +24,10 @@ from services import calc
 from services import free_trials
 from services import overdue
 from services import refund
+from shared.text_sizes import NAME, TEXT
 
 MAX_DAYS = 400
 WAITING_SHOWN = 10  # as faturas para conferir que vão uma a uma nos avisos; as outras, contadas numa linha
-PAID_DAYS = 60  # Até quantos dias atrás vai a data do pagar
 
 
 def uid():
@@ -289,15 +289,15 @@ def _find_statement(d, cid):
 
 
 def payment_day(v, today=None):
-    """A data do pagar, o dia em que a conta foi paga: AAAA-MM-DD, de hoje até PAID_DAYS atrás. Sem ela, None (hoje)."""
+    """A data do pagar, o dia em que a conta foi paga: AAAA-MM-DD, de hoje para trás. Sem ela, None (hoje)."""
     if v in (None, ""):
         return None
     try:
         day = date.fromisoformat(v) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) else None
     except (TypeError, ValueError):
         day = None
-    if not day or not 0 <= ((today or date.today()) - day).days <= PAID_DAYS:
-        raise ValueError(f"O dia do pagamento vai de hoje até {PAID_DAYS} dias atrás.")
+    if not day or day > (today or date.today()):
+        raise ValueError("O dia do pagamento vai até hoje.")
     return day
 
 
@@ -458,7 +458,7 @@ IN_MONTH = {"ultimo_dia": {"dia": 31}, "ultimo_dia_util": {"dia": 31, "fds": "se
 
 
 def new_one(d, body):
-    desc = str(body.get("descricao") or "").strip()[:120]
+    desc = str(body.get("descricao") or "").strip()[:NAME]
     if not desc:
         raise ValueError("Coloque o nome da conta.")
     try:
@@ -477,7 +477,7 @@ def new_one(d, body):
     repeats = body.get("repete") or "nao"
     # Um recebimento (a venda de um item do InventarIA): tipo receita, já recebido (pago) e com a observação
     kind = "receita" if body.get("tipo") == "receita" else "despesa"
-    obs = " ".join(str(body.get("obs") or "").split())[:200]
+    obs = " ".join(str(body.get("obs") or "").split())[:TEXT]
     base = {"tipo": kind, "descricao": desc, "valor": value, "categoria": cat, "conta": "", "cartao": False, "obs": obs}
     if repeats in ("mensal", "anual", "meses"):
         r = dict(base, id="r-" + uid(), dia=due_d.day, inicio=due_d.isoformat()[:7], fim=None, **calc.repetition(repeats, body.get("cada")))

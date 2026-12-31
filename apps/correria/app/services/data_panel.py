@@ -2,6 +2,7 @@
 
 É um .zip com os arquivos de /data e um `correria.json` dizendo de que app e de que versão é. Leva TUDO, também o token da Meta, a chave
 secreta e as conversas: por isso fica com a permissão só do dono do arquivo, e a tela avisa para guardar como uma senha."""
+from shared import kept_copies
 import io
 import json
 import os
@@ -28,7 +29,6 @@ FAST_ZIP = 5 * 1024 * 1024    # um arquivo maior que isso é apertado menos, par
 IS_NOT = "Este arquivo não é um backup do CorrerIA. Escolha o arquivo de um Exportar ou de um backup."
 TOO_BIG = "O arquivo passa de {} MB, o máximo para importar. Ponha o arquivo na pasta share/correria/backups e restaure por Backups."
 INCOMPLETE = "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez."
-MAX_BACKUPS, MAX_VERSIONS = 10, 3
 NAME_RE = re.compile(r"^correria-(\d{4}-\d{2}-\d{2})-(\d{6})(?:-([a-z]+))?\.zip$")
 REASONS = {"importar": "antes de importar", "restaurar": "antes de restaurar", "zero": "antes de começar do zero",
            "conversas": "antes de apagar conversas", "antiga": "de quando o CorrerIA estava numa versão antiga"}
@@ -129,7 +129,7 @@ def name_of_file(now=None, reason=""):
 
 
 def stash(folder, data, maximum, now=None, reason=""):
-    """Grava um .zip em pasta e fica com os `maximo` mais novos do mesmo jeito: os automáticos (sem motivo) e os de antes de uma mudança (com motivo)
+    """Grava um .zip em pasta e fica com os `maximum` mais novos (0: todos) do mesmo jeito: os automáticos (sem motivo) e os de antes de uma mudança (com motivo)
     contam à parte, e uma cópia automática nunca tira a de antes. Devolve o nome."""
     os.makedirs(folder, exist_ok=True)
     name = name_of_file(now, reason)
@@ -142,7 +142,7 @@ def stash(folder, data, maximum, now=None, reason=""):
     os.chmod(tmp, 0o600)
     os.replace(tmp, full_path)
     from_before = bool(reason)
-    for stale in [x["nome"] for x in list_items(folder) if bool(NAME_RE.match(x["nome"]).group(3)) == from_before][maximum:]:
+    for stale in kept_copies.surplus([x["nome"] for x in list_items(folder) if bool(NAME_RE.match(x["nome"]).group(3)) == from_before], maximum):
         _remove(os.path.join(folder, stale))
     return name
 

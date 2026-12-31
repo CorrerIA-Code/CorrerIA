@@ -75,7 +75,7 @@ describe("ai-attachments.js: the files the CorrerIA sends to the ler_arquivo", (
     assert.deepEqual(r, { files: [{ mime: "image/png", data: "iVBO" }, { mime: "application/pdf", data: "JVBERi0=" }], total: 3 });
     assert.deepEqual(correriaFiles({ b64: "/9j/" }, null), { files: [], total: 1 }, "without the type");
     assert.deepEqual(correriaFiles(null, null), { files: [], total: 0 });
-    assert.equal(correriaFiles(null, Array.from({ length: 9 }, () => photo())).files.length, 6);
+    assert.equal(correriaFiles(null, Array.from({ length: 9 }, () => photo())).files.length, 9);
   });
   it("inArchive", () => {
     assert.equal(inArchive(1), "No arquivo");

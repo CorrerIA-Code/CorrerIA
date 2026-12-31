@@ -13,6 +13,7 @@ from datetime import datetime
 from data import clean, restore, store
 from helpers import dates, text_inventaria as text
 from routes import options
+from shared import kept_copies
 from services import attachments as services_attachments, devices, enabled, warranty
 import settings
 import contextlib
@@ -159,12 +160,9 @@ def require_data():
         raise settings.ApiError(409, settings.DID_NOT_OPEN)
 
 
-BACKUPS_MAX = 10  # Ficam os últimos; os mais velhos saem (cada um leva as fotos: a pasta share enchia)
 BACKUP_DO_APP = re.compile(r"inventario-\d{4}-\d{2}-\d{2}-\d{4}(?:-\d+)?\.zip")  # o nome que o Criar backup dá
-BACKUP_EVERY = 7 * 86400
 BACKUP_TICK = 3600  # o Criar backup sozinho olha de hora em hora (s)
 BACKUP_WAIT = max(1, int(os.environ.get("INV_BACKUP_ESPERA") or 60))  # e a primeira vez, 1 minuto depois de abrir
-BACKUP_FREE = 2_000_000_000  # o sozinho nunca enche o disco: com menos que isto livre (2 GB) na pasta share, ele espera
 BACKUP_LOCK = threading.RLock()  # um por vez: dois no mesmo minuto escreviam no mesmo arquivo
 
 
@@ -174,8 +172,9 @@ def app_backups() -> list:
 
 
 def prune_backups(new_item: str):
-    """Ficam os BACKUPS_MAX últimos do Criar backup, contando o novo (que fica mesmo com o relógio trocado)."""
-    for b in [b for b in app_backups() if b["name"] != new_item][BACKUPS_MAX - 1:]:
+    """Ficam os últimos do Criar backup, quantos a casa escolheu, contando o novo (que fica mesmo com o relógio trocado)."""
+    keep = kept_copies.how_many(store.STORE.settings, "backup_guardar", settings.SHARE_DIR)
+    for b in [b for b in app_backups() if b["name"] != new_item][keep - 1:] if keep else ():
         try:
             os.unlink(os.path.join(settings.SHARE_DIR, b["name"]))
         except OSError as e:  # sai no próximo
@@ -231,9 +230,9 @@ def free_space() -> int:
 
 
 def without_space() -> bool:
-    """Menos de 2 GB livres: o backup sozinho espera (cada um leva as fotos). Sem como perguntar, vale como tem espaço."""
+    """Menos espaço livre do que a casa quer deixar: o backup sozinho espera (cada um leva as fotos). Sem como perguntar, vale como tem espaço."""
     try:
-        return free_space() < BACKUP_FREE
+        return free_space() < kept_copies.spare(store.STORE.settings)
     except OSError:
         return False
 
@@ -243,7 +242,7 @@ def backup_missing(now: float | None = None) -> bool:
     if not share_available() or not os.access(share_folder(), os.W_OK):
         return False
     now = time.time() if now is None else now
-    return not any(now - datetime.fromisoformat(b["date"]).timestamp() < BACKUP_EVERY for b in app_backups())
+    return not any(now - datetime.fromisoformat(b["date"]).timestamp() < kept_copies.days(store.STORE.settings) * 86400 for b in app_backups())
 
 
 def auto_backup(now: float | None = None):
@@ -252,7 +251,7 @@ def auto_backup(now: float | None = None):
         if not backup_auto() or store.STORE.bad or not store.STORE.has_data() or not backup_missing(now):
             return None
         if without_space():
-            settings.log.warning("Backup sozinho: não criei, há menos de 2 GB livres na pasta share")
+            settings.log.warning("Backup sozinho: não criei, falta espaço livre na pasta share")
             return None
         new_item = create_backup()
     settings.log.info("Backup sozinho: %s", new_item["name"])

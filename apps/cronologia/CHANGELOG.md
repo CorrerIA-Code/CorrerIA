@@ -1,5 +1,26 @@
 # Mudanças
 
+## 1.287.0
+
+- **WhatsApp da diarista**: vale o telefone de qualquer país. Sem o código, entra o do país da casa.
+- **Conta em aberto**: fica no Agora até você pagar ou apagar, com qualquer atraso. Antes, sumia depois de uns 2 meses. A rotina de uma vez só também.
+- **Conta que já foi paga**: no **Outro dia**, escolha qualquer dia que passou, com o GerencIA 1.254.0. Antes, até 60 dias.
+- **Tarefas do ResolvIA**: aparecem também as que vencem daqui a mais de 2 meses.
+- **Prêmios antigos**: os prêmios e o histórico do placar ficam para sempre. Antes, os de mais de 2 anos eram apagados.
+- **Gráficos e Relatório**: em **Outro**, o período vai até 10 anos. Antes, passava de um ano e a tela mostrava só o último.
+- **Folha do MemorIA**: o texto comprido aparece inteiro no Agora e na Tela cheia. Antes, parava em 1.500 letras.
+- **Agenda comprida**: a IA e a cópia nas Planilhas pedem o resto, em vez de parar nos primeiros 500 compromissos.
+- **Etiqueta de encostar**: o toque feito sem internet vale por até 90 dias. Antes, 7, e o de uma viagem longa se perdia.
+- **Backup na pasta share**: em **Mais opções**, escolha de quantos em quantos dias o backup sozinho é criado, quantos ficam e quanto espaço deixar livre. As **Versões anteriores** também têm o quantas guardar.
+- **Apagados**: ficam o tempo que você escolher, de 7 dias a **Sempre**, com as fotos e os anexos. E ficam todos: antes, eram só os 300 mais novos, e quem apagava uma lista grande perdia os primeiros sem aviso.
+- **Histórico dos gráficos**: agora fica para sempre. Para apagar o mais velho, escolha o prazo em **Onde ficam os dados › Mais opções**. Ali você também escolhe por quanto tempo guardar o Uso da IA.
+- **Memória da IA**: cabem quantas frases você quiser. Antes, paravam em 60. O cartão diz quanto elas gastam em cada pergunta.
+- **Fotos e PDFs pelo CorrerIA**: vão quantos couberem no tamanho de um pedido. Antes, eram no máximo 5.
+- **Conversa**: mande quantas fotos e PDFs quiser. Uma mensagem comprida vai inteira para a IA, e todas as perguntas prontas aparecem para escolher. A câmera também não para mais na sexta foto.
+- **ResolvIA e CronologIA**: os recados entre os dois esperam os 7 dias, sejam quantos forem. Antes, do 301º em diante, o mais velho sumia.
+- **Falar**: em **Falar › Mais opções**, escolha por quanto tempo o microfone ouve de uma vez, de 1 a 5 minutos. De início, 2.
+- **Conversa**: a IA lembra da conversa inteira, e não só das últimas mensagens. Numa muito comprida, saem as mais velhas.
+
 ## 1.286.1
 
 - **Conversa**: ao recarregar a tela, voltam todas as mensagens, e não só as 30 últimas. Se o espaço do aparelho acabar, as mais antigas saem, e uma frase diz isso no lugar delas.

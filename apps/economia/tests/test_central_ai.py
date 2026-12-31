@@ -193,7 +193,7 @@ class Module(unittest.TestCase):
                 f.write(bad)
             self.assertIsNone(C.read(self.file), bad)
         central(self.file, "http://correria:8099/", "http://10.0.0.5:8099")
-        self.assertEqual(C.read(self.file), {"url": "http://correria:8099", "ip_url": "http://10.0.0.5:8099", "rota": "/api/central/gerar",
+        self.assertEqual(C.read(self.file), {"pedido_mb": 20, "url": "http://correria:8099", "ip_url": "http://10.0.0.5:8099", "rota": "/api/central/gerar",
                                            "ia": [{"id": "correria.claude", "nome": "Claude (pelo CorrerIA)", "modelo": "modelo-claude"},
                                                   {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "modelo-gemini"}], "falas": {}})
         # só os dois ids, sem repetir; o nome de reserva; sem gerar, sem endereço ou com a rota estranha, nenhuma
@@ -254,10 +254,12 @@ class Module(unittest.TestCase):
             {"nome": "encarte dez.pdf", "tipo": "application/pdf", "base64": base64.b64encode(pdf).decode()},
             {"nome": "arquivo-3.png", "tipo": "image/png", "base64": base64.b64encode(JPG).decode()}])
         n = len(self.cr.requests)
-        for files in ([(JPG, "image/jpeg")] * 6, [(b"GIF", "image/bmp")], [("A" * (28 * 1024 * 1024), "image/jpeg")]):
+        self.assertEqual(len(C.attachments([(JPG, "image/jpeg")] * 60)), 60)
+        self.assertEqual(len(C.attachments([("A" * (28 * 1024 * 1024), "image/jpeg")], 100)), 1, "o tamanho é o que o CorrerIA diz")
+        for files in ([(b"GIF", "image/bmp")], [("A" * (28 * 1024 * 1024), "image/jpeg")]):
             with self.assertRaises(C.Err) as e:
                 self.generate(files=files)
-            self.assertEqual((e.exception.code, str(e.exception)), ("invalid_format", "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e PDFs), 20 MB ao todo."))
+            self.assertEqual((e.exception.code, str(e.exception)), ("invalid_format", "Pelo CorrerIA vão fotos e PDFs, até 20 MB ao todo de cada vez."))
         self.assertEqual(len(self.cr.requests), n, "nada vai")
         self.assertEqual(C.attachments([(b"x", None)])[0]["tipo"], "image/jpeg", "sem o tipo: foto")
 
@@ -509,14 +511,14 @@ class ViaCorreria(WithCorreria):
         self.cr.answer = lambda c: (200, {"data": "sem JSON nenhum"}, {})
         with self.assertRaises(S.FormatError):
             S.call_ai_task("EconomIA: Ler a lista de uma foto ou mensagem", "i", usage_info="fotos")
-        with self.assertRaisesRegex(S.CentralError, "até 5 arquivos"):
-            S.call_ai_task("EconomIA: Ler a lista de uma foto ou mensagem", "i", usage_info="fotos", files=[(JPG, "image/jpeg")] * 6)
+        with self.assertRaisesRegex(S.CentralError, "até 20 MB ao todo"):
+            S.call_ai_task("EconomIA: Ler a lista de uma foto ou mensagem", "i", usage_info="fotos", files=[("A" * (28 << 20), "image/jpeg")])
         r = self.asks_invoice()
-        self.assertIn("não conseguiu ler a foto: Pelo CorrerIA vão até 5 arquivos", r)
+        self.assertIn("não conseguiu ler a foto: Pelo CorrerIA vão fotos e PDFs, até 20 MB", r)
 
     def asks_invoice(self):
         try:
-            self.S.read_correria_invoice([(JPG, "image/jpeg")] * 6)
+            self.S.read_correria_invoice([("A" * (28 << 20), "image/jpeg")])
         except self.S.ToolError as e:
             return str(e)
         return ""

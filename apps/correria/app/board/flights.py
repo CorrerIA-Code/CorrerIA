@@ -65,7 +65,7 @@ def _quotas(items):
     n = near or n_apis
     summary = f"{n} {'integração' if n == 1 else 'integrações'}" + (" perto do limite" if near else f" em {n_apps} {'módulo' if n_apps == 1 else 'módulos'}" if n_apps else "")
     hero = {"nome": summary, "valor": "", "destaque": True, **({"tom": "atrasado"} if near else {})}
-    return [hero] + [x[1] for x in rows[:14]]
+    return [hero] + [x[1] for x in rows]
 
 
 def _flight_dt(s):
@@ -119,7 +119,7 @@ def _flight(text, now=None):
         str(v.get("codigo") or ""),
     ))
     out = []
-    for v in actives[:4]:
+    for v in actives:
         code_id = str(v.get("codigo") or "").strip().upper()
         note = str(v.get("nota") or "").strip()
         data = str(v.get("data") or "")[:10]

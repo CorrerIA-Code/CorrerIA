@@ -12,6 +12,8 @@ import { aiName } from "./ai-usage.js";
 import { ic } from "./date-field.js";
 import { searchField, iaOn, keyRow, moreHeader, moreLead } from "./search.js";
 import { TOP_SHEET } from "./sheet.js";
+import { memoryCost } from "../shared/memory-cost.js";
+import { more, numberChoice } from "./number-choice.js";
 
 const stepsOf = l => chunks(l.map(p => html`<li>${p}</li>`));
 export function iaCard() {
@@ -65,9 +67,9 @@ export function memoryCard() {
   const m = S.mem, itemList = (m && m.lista) || [];
   const when = x => { const t = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(x.em || ''); return [t ? `${t[3]}/${t[2]}/${t[1]} ${t[4]}:${t[5]}` : '', x.app, x.quem].filter(Boolean).join(' · '); };
   return html`<section class="card" id="memoria-ia">${moreHeader('ia', 'Memória da IA')}
-    ${moreLead('O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.')}
+    ${moreLead(`O que você escreve aqui a IA lembra em toda conversa, em todos os módulos. ${memoryCost(itemList)}`.trim())}
     <div class="form-field"><label class="lbl" for="mem-texto">${ic('edit', 'ic-s')}O que lembrar</label>
-      <textarea id="mem-texto" class="inp" rows="1" maxlength="240" placeholder="Padaria é sempre Alimentação"></textarea></div>
+      <textarea id="mem-texto" class="inp" rows="1" maxlength="4000" placeholder="Padaria é sempre Alimentação"></textarea></div>
     <button class="btn new-button is-wide mem-save" data-a="mem-add">${ic('plus', 'ic-s')}Adicionar na memória</button>
     ${itemList.length > 1 ? searchField('mem', 'Procurar na memória') : ''}
     ${!m ? missingCard('mem') || html`<p class="panel-intro mem-empty">Carregando…</p>` : itemList.length ? html`<div class="mem-list">${itemList.map(x => html`<div class="password-l"><span><b>${x.texto}</b><small>${when(x)}</small></span>
@@ -88,6 +90,7 @@ export function speakCard() {
     <div class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? ` · ${st[2]}` : ''}</span></div>
     ${speeches.length ? html`<div class="form-field"><label class="lbl" for="speech-engine">${ic('mic', 'ic-s')}Passar a fala para texto</label><select id="speech-engine" class="inp" data-ajuste-sel="voz_motor" aria-label="Passar a fala para texto">
       <option value="">Automático${auto}</option>${speeches.map(o => html`<option value="${o.id}" .selected=${live(o.id === engine)}>${o.nome}</option>`)}</select>${notice && !v.escolha_sumiu ? html`<p class="help-text">${notice}</p>` : ''}</div>` : ''}
+    ${more('speak', () => numberChoice('falar_minutos'))}
     ${DEMO ? '' : html`<button class="btn out" data-a="voz-verificar">${ic('refresh')}Verificar de novo</button>`}
     ${v && !v.pronta && !v.fora && !DEMO ? html`<div class="instructions-box"><b>Como configurar</b><ol class="instructions">${!ofHome().ha ? stepsOf(ofHome().passosFala) : html`
       <li>Com o ${site('https://www.nabucasa.com/', 'Home Assistant Cloud')}, a fala para texto já vem pronta.</li>

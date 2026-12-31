@@ -39,7 +39,7 @@ describe("o toque pelo aplicativo do Android", () => {
 
   it("recusa o que veio errado: o método, o código, o número do toque, a idade e o corpo", async () => {
     assert.equal((await touch(null, { method: "GET" }))[0], 405);
-    const wrong = [press(3, { codigo: "x" }), press(3, { codigo: `${TAG}<img>` }), press(3, { codigo: 5 }), press(3, { toque: "" }), press(3, { idade_ms: -1 }), press(3, { idade_ms: 8 * 86400000 }), press(3, { idade_ms: "1" }), "{", "null", "[]", JSON.stringify(press(3, { a: "x".repeat(5000) }))];
+    const wrong = [press(3, { codigo: "x" }), press(3, { codigo: `${TAG}<img>` }), press(3, { codigo: 5 }), press(3, { toque: "" }), press(3, { idade_ms: -1 }), press(3, { idade_ms: 91 * 86400000 }), press(3, { idade_ms: "1" }), "{", "null", "[]", JSON.stringify(press(3, { a: "x".repeat(5000) }))];
     for (const body of wrong) assert.equal((await touch(body))[0], 400, JSON.stringify(body).slice(0, 80));
   });
 });

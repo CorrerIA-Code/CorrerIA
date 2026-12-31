@@ -7,9 +7,9 @@ import path from "node:path";
 import { makeZip, readZip } from "../shared/zip.js";
 import { toICS } from "../helpers/events.js";
 import { parseKind, KINDS } from "../services/kinds.js";
-import { BackupFolder, csvCell, dateTime, fileStamp, listVersions as versions, MAX_BACKUPS, notABackup, readVersion as version, safeName, versionRe } from "../shared/backup-files.js";
+import { BackupFolder, csvCell, dateTime, fileStamp, listVersions as versions, notABackup, readVersion as version, safeName, versionRe } from "../shared/backup-files.js";
 
-export { fileStamp, MAX_BACKUPS };
+export { fileStamp };
 
 export const APP = { nome: "CronologIA", chave: "cronologia" };
 export const VERSION_RE = versionRe(APP.chave);
@@ -161,14 +161,14 @@ export class Backups extends BackupFolder {
     super({ app: APP, ler: parseImport, ...options });
   }
 
-  /** O .zip vem pronto: num temporário e depois o nome (um backup pela metade nunca aparece na lista), e ficam os 10 mais novos. */
+  /** O .zip vem pronto: num temporário e depois o nome (um backup pela metade nunca aparece na lista), e ficam os mais novos, quantos a casa escolheu. */
   save(zip) {
     this.confere();
     const name = this.newName();
     const tmp = path.join(this.dir, `.${name}.${process.pid}.tmp`);
     fs.writeFileSync(tmp, zip);
     fs.renameSync(tmp, path.join(this.dir, name));
-    for (const old of this.list().backups.slice(MAX_BACKUPS)) fs.rmSync(path.join(this.dir, old.name), { force: true });
+    this.trim(name);
     return { name, folder: this.folderLabel };
   }
 

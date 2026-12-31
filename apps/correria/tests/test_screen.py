@@ -279,7 +279,7 @@ class Screen(unittest.TestCase):
         self.assertEqual(S.load_config()["pessoas"], {"person.ana": ANA})
         self.pg.fill('[data-pessoa="person.beto"]', "123")
         self.pg.press('[data-pessoa="person.beto"]', "Tab")
-        self.notice("Número inválido. Use o código do país e o DDD: 55 11 99999-0000.")
+        self.notice("Número inválido. Escreva inteiro, com o código do país: +55 11 99999-0000.")
         self.pg.fill('[data-pessoa="person.ana"]', "")
         self.pg.press('[data-pessoa="person.ana"]', "Tab")
         self.notice("Número tirado")
@@ -904,7 +904,7 @@ class Screen(unittest.TestCase):
         self.assertIn("opcoes: Usar a Tela cheia", sentences)
         for where, f in sentences.items():
             self.assertNotRegex(f, r"^(Ligad|Desligad)", where)
-            self.assertGreaterEqual(len(f.split()), 5, f"{where}: diz o que faz ({f!r})")
+            self.assertGreaterEqual(len(f.split()), 3 if where.endswith("Criar backup sozinho") else 5, f"{where}: diz o que faz ({f!r})")  # «Um por semana.»
             for sentence in re.split(r"(?<=[.!?])\s+", f):
                 self.assertLessEqual(len(sentence.split()), 20, f"{where}: uma ideia por frase ({sentence!r})")
         self.assertIn("se revezam", sentences.get("opcoes: Quadro no painel", ""), "o Quadro no painel diz o que se ganha")
@@ -1544,7 +1544,7 @@ class Screen(unittest.TestCase):
         self.assertEqual(self.pg.locator("#app #qd-editor").count(), 0)
         # Cada campo fecha pelo título (o nome não); fechado, o escolhido ao lado, e o aparelho lembra 1.73.0: o Como mostrar (linhas ou cartões) e
         # as Colunas
-        self.assertEqual(self.pg.locator("#qd-editor .fold-field").all_inner_texts(), ["O que mostrar", "Bloco na Tela cheia", "Como mostrar", "Colunas", "Sensores (0 de 8)", "Adicionar sensor"])
+        self.assertEqual(self.pg.locator("#qd-editor .fold-field").all_inner_texts(), ["O que mostrar", "Bloco na Tela cheia", "Como mostrar", "Colunas", "Sensores", "Adicionar sensor"])
         self.assertEqual(self.pg.locator('#qd-editor .fold-field[data-campo="Nome do quadro"]').count(), 0, "o nome não fecha")
         self.pg.click('#qd-editor .fold-field[data-campo="Sensores"]')
         self.pg.wait_for_selector('#qd-editor .form-field.is-closed > .fold-field[data-campo="Sensores"]')
@@ -3675,7 +3675,7 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         t = self.text("#onde")
         # Só a pasta, como nos outros apps (a lista de arquivos ficou para trás)
         self.assertEqual([x.strip() for x in t.split("\n") if x.strip()], ["Onde ficam os dados", "Dentro do CorrerIA. Entram no backup do Home Assistant.",
-                                                                           "A Memória da IA é de todos os módulos e fica na pasta share (share/familia/memoria_ia.json)."])
+                                                                           "A Memória da IA é de todos os módulos e fica na pasta share (share/familia/memoria_ia.json).", "Mais opções"])
         self.assertNotIn(TOKEN, self.pg.content(), "o token nunca vai para a tela")
 
     def test_aparencia_tema_no_aparelho_e_cor_da_casa(self):

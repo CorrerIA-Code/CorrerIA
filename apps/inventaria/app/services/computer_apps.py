@@ -6,13 +6,13 @@ from ai import requests_inventaria as requests
 from data import files, store
 from helpers import dates, text_inventaria as text
 from services import news, news_batch, news_settings, phone_apps
+from shared.text_sizes import NAME
 import settings
 
 # A lista que a pessoa escreve ou que a IA lê dos prints, em /data/apps_pc.json; as novidades ficam com as dos apps do celular (pc.<nome>)
 APP_PC = "pc."
 PC_LOCK = threading.Lock()
-PC_MAX = 200
-PC_NAME_MAX = 60
+PC_NAME_MAX = NAME
 MOCK_PC_READ = [{"nome": "Editor Fácil"}, {"nome": "Planilha Lua"}, {"nome": "Navegador Exemplo"},
                  {"nome": "Atualizador do sistema", "sistema": True}]
 
@@ -40,7 +40,7 @@ def pc_name(v) -> str:
     if not name:
         raise settings.ApiError(400, "Escreva o nome do app.")
     if len(name) > PC_NAME_MAX:
-        raise settings.ApiError(400, f"Use um nome de até {PC_NAME_MAX} letras.")
+        raise settings.ApiError(400, "Use um nome mais curto.")
     return name
 
 
@@ -64,8 +64,6 @@ def _pc_add(names: list[str], origin: str) -> list[str]:
                 continue
             seen_items.add(text.fold(name))
             new_ones.append(name)
-        if len(d["apps"]) + len(new_ones) > PC_MAX:
-            raise settings.ApiError(400, f"A lista vai até {PC_MAX} apps do computador. Apague algum antes.")
         ids = []
         for name in new_ones:
             pid = _pc_id(name, d["apps"])
@@ -95,7 +93,7 @@ def pc_find_prompt(message: str, photos: int) -> str:
         "- nome: como o programa se chama no site dele (ex.: \"Microsoft Excel\", não \"EXCEL.EXE\"); sem a versão; sem repetir.",
         ("- sistema: true para as partes do sistema e para os drivers, as bibliotecas e os atualizadores (ex.: \"Microsoft "
         "Visual C++ Redistributable\", \"Driver de vídeo\", \"Windows Update\"); false para o resto."),
-        f"No máximo {phone_apps.APPS_READ_MAX} programas. Não invente: só o que está escrito.",
+        "Todos os que aparecem, até o fim. Não invente: só o que está escrito.",
         'Responda somente com um objeto JSON, sem texto antes ou depois: {"apps": [{"nome": "...", "sistema": false}]}',
     ] + (["", "Texto:", "<<<", message, ">>>"] if message else []))
 
@@ -105,7 +103,7 @@ def _pc_read(parsed, existing: dict) -> list[dict]:
     item_list = parsed.get("apps") if isinstance(parsed, dict) else parsed
     names = {text.fold(v["nome"]) for v in existing.values()}
     out, seen_items = [], set()
-    for x in (item_list if isinstance(item_list, list) else [])[:phone_apps.APPS_READ_MAX * 2]:
+    for x in (item_list if isinstance(item_list, list) else []):
         if not isinstance(x, dict):
             continue
         name = " ".join(str(x.get("nome") or "").split())[:PC_NAME_MAX]
@@ -113,8 +111,6 @@ def _pc_read(parsed, existing: dict) -> list[dict]:
             continue
         seen_items.add(text.fold(name))
         out.append({"id": _pc_id(name, ()), "nome": name, "pacote": "", "sistema": x.get("sistema") is True, "ja": text.fold(name) in names})
-        if len(out) >= phone_apps.APPS_READ_MAX:
-            break
     return out
 
 
@@ -122,8 +118,8 @@ def read_pc(body: dict) -> dict:
     """O Encontrar com IA dos apps do computador: os prints e o texto colado, para a tela escolher quais entram."""
     need_pc_on()
     requests.need_ai_on()
-    res = phone_apps._read_apps_with_ai(body, pc_find_prompt, "InventarIA: encontrar apps do computador", {"apps": MOCK_PC_READ})
-    return {"apps": _pc_read(res, pc_read()["apps"])}
+    res, missing = phone_apps._read_apps_with_ai(body, pc_find_prompt, "InventarIA: encontrar apps do computador", {"apps": MOCK_PC_READ})
+    return {"apps": _pc_read(res, pc_read()["apps"]), **missing}
 
 
 def pc_add(body: dict) -> dict:

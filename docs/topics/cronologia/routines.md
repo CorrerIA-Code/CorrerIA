@@ -125,7 +125,7 @@ Sem o Home Assistant, com o aplicativo CorrerIA do Android:
 
 - **Etiqueta com outra coisa gravada**: o CronologIA pergunta antes. O **Gravar por cima** apaga o que está nela.
 - **NFC desligado no celular**: o **Ligar o NFC** leva ao ajuste do Android. Na volta, é só encostar.
-- **Sem internet na hora**: o toque fica guardado e vai sozinho quando a internet voltar, com a hora em que você encostou. Vale por 7 dias, e a resposta chega num aviso.
+- **Sem internet na hora**: o toque fica guardado e vai sozinho quando a internet voltar, com a hora em que você encostou. Vale também depois de semanas sem internet, e a resposta chega num aviso.
 - **O que fica na etiqueta**: só um código sorteado. Quem achar a etiqueta não descobre nada da casa, e o toque só vale no celular de quem entrou no site.
 - Num navegador, a opção diz que precisa do aplicativo. A etiqueta já ligada aparece, com o **Tirar**.
 

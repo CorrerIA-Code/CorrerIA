@@ -89,7 +89,7 @@ export function newParcelBody() {
   const busy = !!S.trackAdding, names = setting(S.e).transportadoras || [];
   return html`<div class="form-field">${label('trk-code', 'hash', 'Código')}<input id="trk-code" class="inp" type="text" data-escrito maxlength="60" aria-required="true" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AA123456785BR" .value=${valorVivo(typed('trk-code', ''))}>
         ${names.length ? html`<span class="tip-text">Vale para ${joinAnd(names.length > MAX_LISTED ? [...names.slice(0, MAX_LISTED), 'outras'] : names)}.</span>` : ''}</div>
-      <div class="form-field">${label('trk-name', 'package', 'Nome')}<input id="trk-name" class="inp" type="text" data-escrito maxlength="60" autocomplete="off" placeholder="Tênis da Ana" .value=${valorVivo(typed('trk-name', ''))}></div>
+      <div class="form-field">${label('trk-name', 'package', 'Nome')}<input id="trk-name" class="inp" type="text" data-escrito maxlength="200" autocomplete="off" placeholder="Tênis da Ana" .value=${valorVivo(typed('trk-name', ''))}></div>
       <div class="window-footer"><div class="data-actions two-cols other-footer"><button class="btn out other" data-a="trk-add-more" ?disabled=${busy}>${ic('plus', 'ic-s')}Adicionar e abrir outro</button>
         <button class="btn pri" data-a="trk-add" ?disabled=${busy} aria-busy=${busy ? 'true' : nothing}>${ic('plus', 'ic-s')}${busy ? 'Procurando…' : 'Adicionar'}</button></div></div>`;
 }

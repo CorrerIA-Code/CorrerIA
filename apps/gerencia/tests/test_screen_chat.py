@@ -266,16 +266,16 @@ class TestConverse(ChatScreen):
         fc.value.set_files(files=[dict(jpg, name="nota.jpg")])
         self.pg.wait_for_function("document.querySelectorAll('.ch-prev').length === 3")
         self.assertEqual(self.account(".ch-qbt"), 0, "com arquivo, sem as perguntas prontas")
-        # até 6: o sétimo não entra e o Adicionar mais some
+        # quantos a pessoa quiser
         with self.pg.expect_file_chooser() as fc:
             self.click('[data-a="ch-mais"]')
-        fc.value.set_files(files=[dict(jpg, name=f"f{i}.jpg") for i in range(4)])
-        self.pg.wait_for_function("document.querySelectorAll('.ch-prev').length === 6")
-        self.assertEqual((self.account(".ch-more"), self.text("#toast")), (0, "Até 6 arquivos por mensagem."))
+        fc.value.set_files(files=[dict(jpg, name=f"f{i}.jpg") for i in range(9)])
+        self.pg.wait_for_function("document.querySelectorAll('.ch-prev').length === 12")
+        self.assertEqual(self.account(".ch-more"), 1, "e dá para adicionar mais")
         self.fake("chatSend", "c => (window.__corpo = c, Promise.resolve({ mensagens: [] }))")
         self.click('[data-a="ch-enviar"]')
         self.pg.wait_for_function("window.__corpo")
-        self.assertEqual([a["nome"] for a in self.js("window.__corpo.anexos")], ["fatura.pdf", "boleto.pdf", "nota.jpg", "f0.jpg", "f1.jpg", "f2.jpg"])
+        self.assertEqual([a["nome"] for a in self.js("window.__corpo.anexos")], ["fatura.pdf", "boleto.pdf", "nota.jpg", *(f"f{i}.jpg" for i in range(9))])
 
     def test_1_144_colar_a_foto(self):
         """O Ctrl+V com uma foto ou um PDF na área de transferência anexa como o clipe; o texto colado continua indo para a caixa."""
@@ -386,6 +386,31 @@ class TestConverse(ChatScreen):
         self.assertEqual(self.account(".ch-sug"), 0)
         body = self.pg.locator("#sheets .dialog-body")
         self.assertGreaterEqual(body.evaluate("e => e.scrollTop + e.clientHeight"), body.evaluate("e => e.scrollHeight") - 2, "rola até a última mensagem")
+
+    def test_as_mensagens_anteriores(self):
+        """A janela abre nas últimas; as de antes vêm quando a pessoa pede, e a que estava à vista não sai do lugar."""
+        self.open_()
+        self.fake("chat", """n => { const all = Array.from({ length: 190 }, (_, i) => ({ id: 'm' + i, papel: i % 2 ? 'ia' : 'eu', texto: 'Mensagem ' + i })), last = all.slice(-(n || 60));
+            return Promise.resolve({ mensagens: last, ...(all.length > last.length ? { antigas: all.length - last.length } : {}) }); }""")
+        self.open_chat()
+        self.assertEqual((len(self.bubbles()), self.text('[data-a="ch-antigas"]')), (60, "Ver as anteriores (130)"))
+        body = self.pg.locator("#sheets .dialog-body")
+        self.pg.wait_for_function("document.querySelector('#sheets .page-sheet').getAnimations().every(a => a.playState !== 'running')")
+        body.evaluate("e => { e.scrollTop = 0; }")
+        top = ("() => Math.round([...document.querySelectorAll('.ch-bubble')].find(b => b.textContent.trim() === 'Mensagem 130')"
+                ".getBoundingClientRect().top - document.querySelector('#sheets .dialog-body').getBoundingClientRect().top)")
+        before = self.pg.evaluate(top)
+        self.click('[data-a="ch-antigas"]')
+        self.pg.wait_for_function("document.querySelectorAll('.ch-bubble').length === 160")
+        self.assertAlmostEqual(self.pg.evaluate(top), before, delta=2)
+        self.assertEqual(self.text('[data-a="ch-antigas"]'), "Ver as anteriores (30)")
+        self.click('[data-a="ch-antigas"]')
+        self.pg.wait_for_function("document.querySelectorAll('.ch-bubble').length === 190")
+        self.assertEqual((self.bubbles()[0], self.account('[data-a="ch-antigas"]')), ("Mensagem 0", 0))
+        # a resposta seguinte traz as últimas, e as de antes que já estavam aqui continuam
+        self.fake("chatSend", "c => Promise.resolve({ mensagens: Array.from({ length: 60 }, (_, i) => ({ id: 'm' + (i + 132), papel: i % 2 ? 'ia' : 'eu', texto: 'Mensagem ' + (i + 132) })), antigas: 132 })")
+        self.submit("oi")
+        self.assertEqual((len(self.bubbles()), self.bubbles()[0], self.bubbles()[-1], self.account('[data-a="ch-antigas"]')), (192, "Mensagem 0", "Mensagem 191", 0))
 
     def test_erro_ao_abrir(self):
         self.open_()

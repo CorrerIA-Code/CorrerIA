@@ -26,7 +26,7 @@ class Accounts(unittest.TestCase):
     def test_os_cartoes_do_gerencia(self):
         self.assertEqual(K.card_list([BLUE, GREEN, {**BLUE, "meses": 6}]), [{**A, "meses": 6}, {"id": "k-verde", "nome": "Banco Verde · Beto", "meses": 24}])
         for bad in (None, "x", {"a": 1}, [None, 3, {}], [{"id": 5, "nome": "A", "meses": 12}], [{"id": "a b", "nome": "A", "meses": 12}],
-                     [{"id": "k", "nome": " ", "meses": 12}], [{"id": "k", "nome": "A", "meses": True}], [{"id": "k", "nome": "A", "meses": 0}], [{"id": "k", "nome": "A", "meses": 200}]):
+                     [{"id": "k", "nome": " ", "meses": 12}], [{"id": "k", "nome": "A", "meses": True}], [{"id": "k", "nome": "A", "meses": 0}], [{"id": "k", "nome": "A", "meses": 700}]):
             self.assertEqual(K.card_list(bad), [])
 
     def test_ate_quando_vai(self):

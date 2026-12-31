@@ -70,11 +70,6 @@ class Tastes:
     def loved(self) -> list:
         return clean.clean_disliked_ones(self.data.get("amados"))
 
-    @staticmethod
-    def _fits_disliked(item_list: list, key: str):
-        if len(item_list) >= clean.MAX_DISLIKED:
-            raise settings.ApiError(409, f"Já são {clean.MAX_DISLIKED} marcas e produtos {key}: tire algum antes.")
-
     def add_disliked(self, body: dict, user, key="odiados") -> dict:
         """body {tipo: marca ou produto, nome, porque?; id, at e by no Desfazer}. O mesmo tipo e nome (sem acento nem maiúscula) não repete:
         o porquê novo, se veio, troca o de antes. chave "amados": a lista dos amados."""
@@ -86,7 +81,6 @@ class Tastes:
             item_list = clean.clean_disliked_ones(self.data.get(key))
             o = next((x for x in item_list if x["tipo"] == body["tipo"] and text.fold(x["nome"]) == text.fold(name)), None)
             if o is None:
-                self._fits_disliked(item_list, key)
                 oid = str(body.get("id") or "")
                 if not clean.ID_DISLIKED.fullmatch(oid) or any(x["id"] == oid for x in item_list):
                     oid = f"{'am' if key == 'amados' else 'od'}-{secrets.token_hex(4)}"
@@ -133,7 +127,6 @@ class Tastes:
             if to == key:
                 self.data[key] = [new_item if x is o else x for x in item_list]
             else:
-                self._fits_disliked(la, to)
                 if any(x["id"] == oid for x in la):
                     new_item["id"] = f"{to[:2]}-{secrets.token_hex(4)}"
                 self.data[to] = [*la, new_item]

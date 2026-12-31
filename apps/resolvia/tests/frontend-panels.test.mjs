@@ -353,7 +353,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
     const t = text(p._renderDataPanel());
     assert.match(t, /Planilha \(CSV\).*Baixar CSV.*Baixar JSON.*Baixar ZIP.*Banco de dados \(SQLite\) .*Baixar banco de dados/);
     // The backups in a window, Ver backups
-    assert.match(t, /Criar backup Ver backups Criar backup sozinho Um por semana\. Ficam os 10 últimos\. Apagados O que você apaga nas listas fica aqui por 30 dias\. Ver apagados Importar/);
+    assert.match(t, /Criar backup Ver backups Criar backup sozinho Um por semana\. Mais opções Apagados O que você apaga nas listas fica aqui por 30 dias\. Ver apagados Mais opções Importar/);
     assert.doesNotMatch(t, /pequeno\.zip/);
     click(p._renderDataPanel(), /Ver backups/);
     assert.equal(p._sheet, "backups");
@@ -435,7 +435,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
   });
   it("2.185.0: less than 2 GB free: the card says that Criar backup sozinho stopped, while it is on; the button still works", async () => {
     const p = P(api({ backups: async () => ({ available: true, sem_espaco: true, backups: [] }) }));
-    const sentence = /Ver backups O backup sozinho está parado: há menos de 2 GB livres no Home Assistant\. Libere espaço\. Criar backup sozinho/;
+    const sentence = /Ver backups O backup sozinho está parado: falta espaço livre no Home Assistant\. Libere espaço\. Criar backup sozinho/;
     assert.doesNotMatch(text(p._renderDataPanel()), sentence, "before the answer, nothing");
     await p._loadBackups();
     assert.match(text(p._renderDataPanel()), sentence);
@@ -520,7 +520,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
     // The common sentences like the other apps
     assert.match(t, /Backup na pasta share Uma cópia completa do ResolvIA, para restaurar quando precisar\./);
     assert.match(t, /Versões anteriores O ResolvIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero\. Ver versões/);
-    assert.match(t, /Onde ficam os dados Os backups do Home Assistant guardam as listas e as configurações\. Começar do zero/);
+    assert.match(t, /Onde ficam os dados Os backups do Home Assistant guardam as listas e as configurações\. Mais opções Começar do zero/);
   });
   it("Começar do zero asks first, then erases and reloads; an error says it", async () => {
     let erased = 0;
@@ -573,7 +573,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
     beto._dados = { voltou: "", nao_abriu: true, falha: "" };
     assert.match(text(beto._renderDataPanel()), /Quem administra pode restaurar uma versão\. Até lá, /);
     // a Ana e quem o app não sabe quem é (a prévia) veem tudo
-    assert.match(text(P()._renderDataPanel()), /Criar backup Ver backups .* Ver apagados Importar .* Versões anteriores .* Começar do zero /);
+    assert.match(text(P()._renderDataPanel()), /Criar backup Ver backups .* Ver apagados Mais opções Importar .* Versões anteriores .* Começar do zero /);
   });
   it("2.176.0: quem administra é o que o Home Assistant em volta diz; sem saber, sim", () => {
     const manages = new Function(`return ({ ${ofPanel("_manages")} })._manages`)();

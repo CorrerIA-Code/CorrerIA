@@ -37,7 +37,7 @@ def list_passwords():
 
 
 def new_password(name, password):
-    name, password = str(name or "").strip()[:40], str(password or "").strip()[:64]
+    name, password = str(name or "").strip()[:200], str(password or "").strip()[:64]
     if not password:
         raise ValueError("Digite a senha.")
     with _passwords_lock:
@@ -46,8 +46,6 @@ def new_password(name, password):
         if is_equal:  # a mesma senha: só troca o nome
             is_equal["nome"] = name or is_equal.get("nome") or "Senha"
         else:
-            if len(item_list) >= 20:
-                raise ValueError("Já são 20 senhas. Apague uma antes.")
             item_list.append({"id": secrets.token_hex(4), "nome": name or f"Senha {len(item_list) + 1}", "senha": password})
         safe_files.write(PASSWORDS_PATH, json.dumps({"senhas": item_list}, ensure_ascii=False, indent=1), 0o600)
     return list_passwords()

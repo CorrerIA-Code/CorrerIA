@@ -5,7 +5,7 @@ import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { History, daysSummary, historyCharts, indicators, keyDay, sumDays, KEEP_DAYS, MONTHS_KEPT } from "../rootfs/app/data/history.js";
+import { History, daysSummary, historyCharts, indicators, keyDay, sumDays } from "../rootfs/app/data/history.js";
 import { cronologiaReportData, cronologiaReportPdf, sentenceOfPoints } from "../rootfs/app/reports/report.js";
 import { bankOf, stashes, kept, makeLog, tmpDir } from "./helpers.mjs";
 import { problems } from "./_pdf.mjs";
@@ -157,19 +157,25 @@ describe("o arquivo do histórico", () => {
     assert.deepEqual(log.lines, [["warn", "Não consegui gravar o histórico dos gráficos: ENOSPC: de mentira"]]);
   });
 
-  it("guarda 400 dias e 36 meses", () => {
-    const h = new History({ banco: bankOf(dir) });
+  it("com o prazo de 400 dias, guarda 36 meses; de início, tudo", () => {
+    const h = new History({ banco: bankOf(dir), options: () => ({ historico_dias: 400 }) });
     const days = {};
     const start = "2022-01-01";
     const end = sumDays(start, 1300);
     for (let d = start; d <= end; d = sumDays(d, 7)) days[d] = day(1, 1);
     h.fechar(days, start, end);
     const x = h.ler();
-    assert.ok(Object.keys(x.dias).length <= KEEP_DAYS);
-    assert.ok(Object.keys(x.dias).every((d) => d > sumDays(end, -KEEP_DAYS)));
-    assert.equal(x.desde, sumDays(end, -KEEP_DAYS + 1));
-    assert.equal(Object.keys(x.meses).length, MONTHS_KEPT);
+    assert.ok(Object.keys(x.dias).length <= 400);
+    assert.ok(Object.keys(x.dias).every((d) => d > sumDays(end, -400)));
+    assert.equal(x.desde, sumDays(end, -400 + 1));
+    assert.equal(Object.keys(x.meses).length, 36);
     assert.equal(Object.keys(x.meses).sort().at(-1), end.slice(0, 7));
+    const forever = new History({ banco: bankOf(tmpDir()) });
+    forever.fechar(days, start, end);
+    assert.deepEqual([Object.keys(forever.ler().dias).length, Object.keys(forever.ler().meses).length, forever.ler().desde], [1301, 43, start], "de início, nada sai");
+    const years = new History({ banco: bankOf(tmpDir()), options: () => ({ historico_dias: 1200 }) });
+    years.fechar(days, start, end);
+    assert.deepEqual([years.ler().desde, Object.keys(years.ler().meses).length], [sumDays(end, -1199), 40], "os meses acompanham o prazo");
   });
 });
 

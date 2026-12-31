@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { snapshot, toCSV, backupFiles, parseImport, receiveFile, diskError, Backups, MAX_BACKUPS, MAX_ATTACHMENT, listVersions, readVersion, fileStamp, VERSION_RE, fileKind } from "../rootfs/app/data/data.js";
+import { snapshot, toCSV, backupFiles, parseImport, receiveFile, diskError, Backups, MAX_ATTACHMENT, listVersions, readVersion, fileStamp, VERSION_RE, fileKind } from "../rootfs/app/data/data.js";
 import { makeZip, readZip, zipStream } from "../rootfs/app/shared/zip.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";
 import { tmpDir, fakeLog, local } from "./_helpers.mjs";
@@ -288,7 +288,6 @@ describe("Backups in the share folder", () => {
   it("revisão: keeps the last 10 (the PADROES.md); the older ones go, the other files stay", async () => {
     const dir = tmpDir("resolvia-share-");
     const b = new Backups({ dir });
-    assert.equal(MAX_BACKUPS, 10);
     const stale = (i) => `resolvia-2026-01-${String(i + 1).padStart(2, "0")}-0900.zip`;
     for (let i = 0; i < 11; i++) {
       fs.writeFileSync(path.join(dir, stale(i)), "x");

@@ -246,8 +246,8 @@ class Server(Base):
             return S.load()["ajustes"]
         self.assertEqual(settings(ia=True, en_cada=7, en_aviso=True, en_para=["person.ana", "person.ana", "luz", 3])["en_para"], ["person.ana"])
         self.assertEqual(settings(en_cada=9)["en_cada"], 9, "1.192.0: o Outro aceita o número livre")
-        for bad in (-1, 366, 7.5, True, "7"):
-            self.assertEqual(settings(en_cada=bad)["en_cada"], 0, "fora de 1 a 365 dias, nunca")
+        for bad in (-1, 3651, 7.5, True, "7"):
+            self.assertEqual(settings(en_cada=bad)["en_cada"], 0, "fora da faixa, nunca")
         self.assertEqual(settings(en_cada=30, en_aviso="sim")["en_aviso"], False)
         settings(en_cada=7, en_aviso=True)
         self.assertFalse(S.energy_live_price(), "sem a cidade, não busca")

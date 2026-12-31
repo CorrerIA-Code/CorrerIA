@@ -10,11 +10,10 @@ import urllib.parse
 import urllib.request
 
 from services import age_rating
-from shared import api_versions
+from shared import api_versions, home_country
 
 API = "https://api.themoviedb.org/{v}"  # a versão vem da tabela (shared/api_versions.py)
 IMG = "https://image.tmdb.org/t/p"
-COUNTRY = "BR"
 LANGUAGE = "pt-BR"
 CAPA_RE = re.compile(r"^/[A-Za-z0-9_-]{1,80}\.(?:jpg|jpeg|png)$")
 SIZES = ("w92", "w185", "w342", "w500")
@@ -91,12 +90,12 @@ class TMDB:
         """Os serviços que o TMDB (a JustWatch) conhece no Brasil: [{id, nome}], na ordem de lá, com os de filme e os de série juntos."""
         found = {}
         for route in ("/watch/providers/movie", "/watch/providers/tv"):
-            for p in self._ask_for(route, {"watch_region": COUNTRY, "language": LANGUAGE}).get("results") or []:
+            for p in self._ask_for(route, {"watch_region": home_country.code(), "language": LANGUAGE}).get("results") or []:
                 name = _txt(p.get("provider_name"), 60) if isinstance(p, dict) else ""
                 if not name or not isinstance(p.get("provider_id"), int):
                     continue
                 orders = p.get("display_priorities") if isinstance(p.get("display_priorities"), dict) else {}
-                order = orders.get(COUNTRY, p.get("display_priority"))
+                order = orders.get(home_country.code(), p.get("display_priority"))
                 order = order if isinstance(order, int) else 999
                 if p["provider_id"] not in found or order < found[p["provider_id"]][0]:
                     found[p["provider_id"]] = (order, name)
@@ -104,7 +103,7 @@ class TMDB:
 
     def por_assinatura(self, provider):
         """Há no Brasil um filme ou uma série nesse serviço por assinatura? A lista de lá traz também as lojas que só alugam e vendem."""
-        filter_sel = {"watch_region": COUNTRY, "with_watch_providers": provider, "with_watch_monetization_types": "flatrate", "page": 1}
+        filter_sel = {"watch_region": home_country.code(), "with_watch_providers": provider, "with_watch_monetization_types": "flatrate", "page": 1}
         return any((self._ask_for(route, filter_sel).get("total_results") or 0) for route in ("/discover/movie", "/discover/tv"))
 
     def fetch(self, text, kind=""):
@@ -168,7 +167,7 @@ class TMDB:
             sources = []
             for tp in kinds:
                 route = ROUTE_LIST[name][0 if tp == "filme" else 1]
-                sources.append((tp, self._ask_for(f"/{'movie' if tp == 'filme' else 'tv'}/{route}", dict(q, region=COUNTRY) if tp == "filme" else q)))
+                sources.append((tp, self._ask_for(f"/{'movie' if tp == 'filme' else 'tv'}/{route}", dict(q, region=home_country.code()) if tp == "filme" else q)))
         all_lists = []
         for tp, r in sources:
             items = []
@@ -272,7 +271,7 @@ def _names(item_list):
 
 def where(x):
     """Onde assistir no Brasil (JustWatch, pelo TMDB): {assinatura, gratis, alugar, comprar, link}."""
-    br = (((x.get("watch/providers") or {}).get("results") or {}).get(COUNTRY)) or {}
+    br = (((x.get("watch/providers") or {}).get("results") or {}).get(home_country.code())) or {}
     if not isinstance(br, dict):
         br = {}
     link = br.get("link") if isinstance(br.get("link"), str) and br.get("link", "").startswith("https://") else ""
@@ -295,22 +294,22 @@ def _ep(e):
 CINEMA, AT_HOME_MARK = (2, 3), (4, 6)  # os tipos de estreia do TMDB: nos cinemas; no streaming e na TV
 
 
-def _countries(x, field):
-    """Os do Brasil numa resposta por país (o release_dates do filme, o content_ratings da série)."""
+def _countries(x, field, country):
+    """Os de um país numa resposta por país (o release_dates do filme, o content_ratings da série)."""
     r = x.get(field)
     ps = r.get("results") if isinstance(r, dict) else None
-    return [p for p in ps if isinstance(p, dict) and p.get("iso_3166_1") == COUNTRY] if isinstance(ps, list) else []
+    return [p for p in ps if isinstance(p, dict) and p.get("iso_3166_1") == country] if isinstance(ps, list) else []
 
 
-def _from_brazil(x):
-    """As estreias do filme no Brasil, cada uma com a data e a idade indicada."""
-    return [e for p in _countries(x, "release_dates") for e in (p.get("release_dates") or []) if isinstance(e, dict)]
+def _released(x, country):
+    """As estreias do filme no país, cada uma com a data e a idade indicada."""
+    return [e for p in _countries(x, "release_dates", country) for e in (p.get("release_dates") or []) if isinstance(e, dict)]
 
 
 def age(x, kind):
     """A idade indicada no Brasil (L ou os anos), da mesma resposta dos detalhes. Com mais de uma (o
     cinema e o streaming às vezes diferem), a maior. "": ninguém disse."""
-    notes_list = [e.get("certification") for e in _from_brazil(x)] if kind == "filme" else [p.get("rating") for p in _countries(x, "content_ratings")]
+    notes_list = [e.get("certification") for e in _released(x, "BR")] if kind == "filme" else [p.get("rating") for p in _countries(x, "content_ratings", "BR")]
     did_find = [i for i in map(age_rating.read, notes_list) if i]
     return max(did_find, key=age_rating.order) if did_find else ""
 
@@ -327,9 +326,9 @@ def trailer(x):
 
 
 def release(x):
-    """O dia em que o filme estreia no Brasil: nos cinemas; sem cinema, no streaming ou na TV. Sem a
+    """O dia em que o filme estreia no país da casa: nos cinemas; sem cinema, no streaming ou na TV. Sem a
     data daqui, a principal do TMDB. "": ninguém sabe."""
-    from_here = _from_brazil(x)
+    from_here = _released(x, home_country.code())
     for kinds in (CINEMA, AT_HOME_MARK):
         dates = sorted(d for e in from_here if e.get("type") in kinds for d in [str(e.get("release_date") or "")[:10]] if DATA_RE.match(d))
         if dates:

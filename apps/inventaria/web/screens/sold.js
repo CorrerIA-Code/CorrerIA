@@ -9,11 +9,12 @@ import { fail, toast } from "../components/toast.js";
 import { finalizeThen } from "../components/viewer.js";
 import { refreshAll } from "../core/render.js";
 import { sheet } from "../core/router.js";
-import { S, shortDate, derive, goodsNoun, removeItem, setRev, upsertItem, vl } from "../core/state.js";
+import { houseNumber, S, shortDate, derive, goodsNoun, removeItem, setRev, upsertItem, vl } from "../core/state.js";
 import { $, cursorNo, ic, int, money, moneyInput, plural } from "../helpers/format.js";
 import { clearBusy, draw, html, live, markBusy, chunks, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { PCTS, withPct, pctOf, pctLabel } from "./sales.js";
+import { keptFor } from "../shared/number-field.js";
 
 // Vendas › Selecionar › Alterar N itens: o Percentual sobre o valor (os PCTS e o Outro, como no Pôr à venda), começando em Manter; o preço pedido de
 // cada um sai do valor dele (o vl: o de hoje com o Valor de hoje ligado). Sem a Observação; por último, antes do Aplicar, **Como vão ficar** (o
@@ -217,7 +218,7 @@ export async function receiveSale(id) {
 export async function deleteSold(id) {
   const v = (S.sold || []).find((x) => x.id === id);
   if (!v) return;
-  const ok = await confirmBox({ title: "Apagar dos vendidos?", body: html`<b>${v.name}</b> sai dos vendidos. Dá para trazer de volta por 30 dias, em Configurações › Dados.`, ok: "Apagar", danger: true });
+  const ok = await confirmBox({ title: "Apagar dos vendidos?", body: html`<b>${v.name}</b> sai dos vendidos. Dá para trazer de volta ${keptFor(houseNumber("apagados_dias"))}, em Configurações › Dados.`, ok: "Apagar", danger: true });
   if (!ok) return;
   try {
     const res = await API.del(`api/sold/${encodeURIComponent(id)}`);

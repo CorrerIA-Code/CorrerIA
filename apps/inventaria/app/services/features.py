@@ -13,7 +13,6 @@ from ai import web_answer
 
 # ---------- Recursos: a IA diz o que um equipamento tem (funções, conexões, modos), para quem usa no dia a dia.
 # Só em Eletrônicos, Utilidades e Veículos, só com a IA ligada; o resultado fica guardado até o item mudar (nome ou detalhes).
-REC_MAX = 12
 REC_LOCK = threading.Lock()
 MOCK_REC = {"produto": "Produto de exemplo", "recursos": [
     {"nome": "Wi-Fi", "detalhe": "Liga na rede de casa e aceita comandos pelo aplicativo do fabricante."},
@@ -32,8 +31,8 @@ def rec_prompt(name: str, details: str) -> str:
         # Pela busca na web, como as novidades (de memória, a IA trazia o que lembrava, às vezes de outro modelo)
         "Use a busca na web agora: a página do fabricante, o manual ou a ficha técnica deste modelo"
         + (f" (comece por {', '.join(links[:2])})" if links else "") + ", como estão hoje. Não use o que você lembra de antes.",
-        (f"Liste os recursos que este modelo tem e que a pessoa pode usar no dia a dia (funções, modos, conexões, ajustes, "
-        f"atalhos, o que ele faz sozinho), do mais útil para o menos: no máximo {REC_MAX}, cada um com um nome curto e uma "
+        ("Liste os recursos que este modelo tem e que a pessoa pode usar no dia a dia (funções, modos, conexões, ajustes, "
+        "atalhos, o que ele faz sozinho), do mais útil para o menos, cada um com um nome curto e uma "
         "frase em português que diz para que serve ou como usar."),
         ("Não invente: só o que este modelo tem. Sem saber o modelo exato, liste os recursos comuns dessa linha e diga isso no "
         "primeiro detalhe."),
@@ -60,7 +59,7 @@ def rec_clean(data) -> dict:
         seen.add(text.fold(name))
         out.append({"nome": name, "detalhe": " ".join(str(r.get("detalhe") or r.get("detail") or "").split())[:240]})
     source = web_pages._fix_url(data.get("fonte") or data.get("source") or "")
-    return {"produto": " ".join(str(data.get("produto") or "").split())[:200], "recursos": out[:REC_MAX],
+    return {"produto": " ".join(str(data.get("produto") or "").split())[:200], "recursos": out,
             "fonte": source or "", "site": web_pages.site_of(source) if source else ""}
 
 

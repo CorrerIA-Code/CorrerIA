@@ -4,13 +4,14 @@ import { oti, sectionIcon } from "../components/item-row.js";
 import { fail, toast } from "../components/toast.js";
 import { CAT, CATS, CAT_YEARS, applyCats, isUsualCat } from "../core/constants.js";
 import { renderView } from "../core/render.js";
-import { S, assetsOn, consOn, derive, warOn, itemsOn, partsOn, setRev, kindsOn, zonesOn } from "../core/state.js";
+import { S, assetsOn, consOn, derive, houseNumber, warOn, itemsOn, partsOn, setRev, kindsOn, zonesOn } from "../core/state.js";
 import { $, PREVIEW, ic, norm, plural } from "../helpers/format.js";
 import { manages } from "../shared/home-assistant.js";
 import { draw, html, nothing, renderInto, valorVivo } from "../shared/lit.js";
 import { searchOn } from "./item-research.js";
 import { switchHtml } from "./settings-integrations.js";
-import { timeHtml, moreNewsOptions, whoGets } from "./settings-news.js";
+import { eachHtml, timeHtml, moreNewsOptions, whoGets } from "./settings-news.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export function moreOptions() {
   return html`${moreNewsOptions()}
@@ -31,6 +32,7 @@ export function moreOptions() {
         <div class="oa">${switchHtml("zones-on", zonesOn(), "zones-h")}</div></li></ul>
     </section>` : ""}
     ${itemsOn() || assetsOn() ? html`${warrantyPanel()}
+    ${itemsOn() ? valuablePanel() : ""}
     ${lifePanel()}
     <section class="panel" id="p-anexos">
       <h2>${sectionIcon("clip")}Anexos</h2>
@@ -55,14 +57,21 @@ function warrantyPanel() {
       <h2>${sectionIcon("calendar")}Garantia</h2>
       <ul class="opts"><li><div class="ot"><b id="warranty-h">${oti("calendar")}Controlar garantia</b><span>Cada item ou bem guarda até quando vale a garantia e, se veio pela internet, até quando dá para devolver.</span></div>
         <div class="oa">${switchHtml("gar-on", on, "warranty-h")}</div></li>
-      ${on ? html`<li><div class="ot"><b id="warranty-notice-h">${oti("send")}Avisar a garantia que vence</b><span>Uma mensagem no celular, 30 dias antes.</span></div>
+      ${on ? html`<li><div class="ot"><b id="warranty-notice-h">${oti("send")}Avisar a garantia que vence</b><span>Uma mensagem no celular, ${plural(houseNumber("garantia_dias"), "dia", "dias")} antes.</span></div>
         <div class="oa">${switchHtml("gar-aviso", notice, "warranty-notice-h")}</div></li>
-      <li class=${notice || dev ? 'has-sub' : nothing}><div class="ot"><b id="return-notice-h">${oti("package")}Avisar o prazo de devolver</b><span>Uma mensagem no celular, 2 dias antes.</span></div>
+      <li class=${notice || dev ? 'has-sub' : nothing}><div class="ot"><b id="return-notice-h">${oti("package")}Avisar o prazo de devolver</b><span>Uma mensagem no celular, ${plural(houseNumber("devolver_dias"), "dia", "dias")} antes.</span></div>
         <div class="oa">${switchHtml("dev-aviso", dev, "return-notice-h")}</div></li>` : ""}
-      ${notice || dev ? html`<li class="sub"><div class="sub-box notice-when">${timeHtml("gar-hora", time)}
-          <div class="notice-who" data-slot="gar-quem" ${renderInto(whoGets("garantia"))}></div></div></li>` : ""}</ul>
+      ${notice || dev ? html`<li class="sub"><div class="sub-box notice-when">${notice ? eachHtml("warranty-days") : ""}${dev ? eachHtml("return-days") : ""}${timeHtml("gar-hora", time)}
+          <div class="notice-who" data-slot="gar-quem" ${renderInto(whoGets("garantia"))}></div></div></li>` : ""}
+      ${on ? html`<li class="sub"><div class="sub-box">${eachHtml("warranty-window")}</div></li>` : ""}</ul>
     </section>`;
 }
+// De quanto em diante um item entra nos Valiosos sem foto (os Gráficos, o PDF e o CorrerIA)
+const valuablePanel = () => html`<section class="panel" id="p-valiosos">
+      <h2>${sectionIcon("wallet")}Itens valiosos</h2>
+      <p class="lead">O gráfico <b>Valiosos sem foto</b> mostra os que ainda precisam de uma.</p>
+      ${eachHtml("valuable-from")}
+    </section>`;
 // Quantos anos dura cada tipo, para o Consertar ou trocar: os que têm um número de sempre e as categorias criadas na casa. O número que a casa muda
 // fica na categoria (o anos do store_categories.py), e vai com ela no Exportar e no backup
 const lifeTypes = () => CATS.filter(([id]) => (S.vida[id] || !isUsualCat(id)) && (id === "veiculos" ? assetsOn() : itemsOn()));
@@ -96,7 +105,7 @@ function nfceIgnorePanel() {
   return html`<section class="panel" id="p-nfce">
       <h2>${sectionIcon("receipt")}Nota fiscal</h2>
       <p class="lead">O que você nunca vai controlar, como alface ou pão, vem desmarcado ao ler a nota. Escreva um pedaço do nome, o NCM ou o código de barras do produto.</p>
-      <div class="nfce-ign-add"><input id="nfce-ign-in" class="input" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Nome, NCM ou código de barras" aria-label="Nome, NCM ou código de barras para nunca controlar" .value=${valorVivo("")}>
+      <div class="nfce-ign-add"><input id="nfce-ign-in" class="input" type="text" maxlength="${NAME}" autocomplete="off" enterkeyhint="done" placeholder="Nome, NCM ou código de barras" aria-label="Nome, NCM ou código de barras para nunca controlar" .value=${valorVivo("")}>
         <button type="button" class="btn" data-act="nfce-ign-add">${ic("plus", "sm")}Adicionar</button></div>
       ${l.length ? html`<ul class="nfce-ign-l" aria-label="Nunca controlar">${l.map((r, i) => html`<li><span class="nfce-ign-t">${ic(isNcm(r) || isEan(r) ? "receipt" : "tag", "sm")}<span>${ncmTxt(r)}${isNcm(r) ? html` <small class="muted">NCM</small>` : isEan(r) ? html` <small class="muted">código de barras</small>` : ""}</span></span>
         <button type="button" class="btn ghost icon" data-act="nfce-ign-x" data-v="${i}" aria-label="${`Tirar ${ncmTxt(r)}`}" title="Tirar">${ic("close", "sm")}</button></li>`)}</ul>` : html`<p class="muted nfce-ign-empty">Nada na lista.</p>`}

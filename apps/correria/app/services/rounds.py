@@ -12,6 +12,7 @@ import urllib.parse
 from integrations import apps as A
 from services.round_catalog import DEFAULT, EMPTY, MORE, stage
 from shared.text import fold
+from shared.text_sizes import NAME, TEXT
 
 END = ("Não mude nada agora: só leia e conte. Responda assim: primeiro uma linha só com «TOTAL: N» (N é o número do que você achou "
        "para esta etapa; 0 se não há nada); depois uma frase curta com o total; depois, se houver itens, um por linha, "
@@ -25,8 +26,8 @@ AT_MOST, EVERY_ONE = "(no máximo 6)", "(todos, também quando passam de 6)"  # 
 # livre {id, ferramenta, app, nome_app, titulo, pergunta, pedido?}]}}}
 # Uma ronda com o id de uma pronta é a pronta mudada (Voltar ao original apaga a mudança); as novas têm o id "m" + 6 letras.
 ROUNDS = copy.deepcopy(DEFAULT)
-MAX_QUESTION, MAX_REQUEST, MAX_NAME, MAX_WHEN = 160, 600, 40, 160
-MAX_GOAL = 200  # O objetivo da ronda (o resumo), que a pessoa escreve
+MAX_QUESTION, MAX_REQUEST, MAX_NAME, MAX_WHEN = TEXT, TEXT, NAME, TEXT
+MAX_GOAL = TEXT  # O objetivo da ronda (o resumo), que a pessoa escreve
 
 
 def needs_all(e):

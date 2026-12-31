@@ -35,7 +35,7 @@ async def body(r, p):
 
     # -- sem nada
     await open_()
-    r.eq(await body(), "Nada apagado nos últimos 30 dias.", "sem nada, a janela diz")
+    r.eq(await body(), "Nada apagado.", "sem nada, a janela diz")
     await pg.click("dialog[open] [data-x]")
 
     # -- pela ficha: o texto diz onde fica; o Desfazer tira da lista
@@ -102,7 +102,7 @@ async def body(r, p):
     await notice("De volta em Vendidos")
     await pg.click(f'[aria-label="Trazer de volta: {war["name"]}"]')
     await notice("De volta em Cômodos")
-    await pg.wait_for_selector("dialog[open] >> text=Nada apagado nos últimos 30 dias.")
+    await pg.wait_for_selector("dialog[open] >> text=Nada apagado.")
     d = r.data()
     r.eq(([v["id"] for v in d["sold"]], [x["name"] for x in d["rooms"]].count(war["name"])), (["sal-009"], 1), "o vendido e o cômodo também")
     await pg.click("dialog[open] [data-x]")
@@ -127,7 +127,7 @@ async def body(r, p):
     r.eq(await body(), "O servidor demorou. Tente de novo. Tentar de novo", "não veio: o porquê e o Tentar de novo, nunca «nada apagado»")
     await pg.unroute("**/api/apagados")
     await pg.click("dialog[open] [data-de-novo]")
-    await pg.wait_for_selector("dialog[open] >> text=Nada apagado nos últimos 30 dias.")
+    await pg.wait_for_selector("dialog[open] >> text=Nada apagado.")
     r.check(True, "o Tentar de novo carrega")
     await ctx.close()
     await b.close()

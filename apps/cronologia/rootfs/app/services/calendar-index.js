@@ -6,8 +6,11 @@ import { homeStock } from "./medicine-stock.js";
 import { saysWhoDoes } from "./take-turns.js";
 import { toIsoDay } from "../shared/dates.js";
 import { DAY, F, startOfDay, msOf, hm, hashOf } from "./home-values.js";
+import { houseDial } from "../shared/phone-codes.js";
+import { waitDone } from "../data/series.js";
 
 const BACK_DAYS = 200;
+const calOf = (key) => key.slice(0, key.indexOf("|"));
 const AHEAD_DAYS = 800;
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
@@ -49,6 +52,21 @@ export const CalendarIndex = (Base) => class extends Base {
   /** Antes de gravar um remédio, uma rotina, uma conta ou uma manutenção daqui: esta casa nova começou agora, não é uma de antes. */
   startedHere() {
     if (this.store.data.app.de_antes === "ver") this.fromEarlier(null);
+  }
+
+  /**
+   * As contas e as «Só uma vez» por fazer há muito tempo (kinds.js, SURE_DAYS), anotadas enquanto ainda se sabe que ninguém as marcou. A que não apareceu só sai com a marca,
+   * ou com o calendário dela lido inteiro: um calendário fora do ar não faz esquecer.
+   */
+  noteOpen(found) {
+    const { abertas: before = {}, checks } = this.store.data;
+    const stays = (key) => !checks[key] && !((this.tracked.get(calOf(key)) || {}).lido && this.longe.leu(calOf(key)));
+    const now = { ...found };
+    for (const key of Object.keys(before)) if (!found[key] && stays(key)) now[key] = 1;
+    const list = (o) => Object.keys(o).sort().join("\n");
+    if (list(now) === list(before)) return;
+    this.store.data.abertas = now;
+    this.store.save();
   }
 
   /** A model event was saved in this calendar: follow it from now on. */
@@ -107,7 +125,7 @@ export const CalendarIndex = (Base) => class extends Base {
     const { events } = this.tracked.get(id) || { events: [] };
     const far = this.longe.eventos(id);
     if (!far.length) return events;
-    const uids = new Set(far.map((e) => e.uid));
+    const uids = new Set(far.filter((e) => waitDone(e)).map((e) => e.uid)); // o que muda de dia é um só; a conta velha de uma série não tira as outras
     return [...events.filter((e) => e.rrule || !uids.has(e.uid)), ...far];
   }
 
@@ -157,7 +175,7 @@ export const CalendarIndex = (Base) => class extends Base {
     const now = Date.now();
     const { atraso: delay, meds: alertsOn, caregivers } = this.settings();
     const occs = [...this.occurrences()];
-    const out = buildIndex({ occurrences: occs, checks: this.store.data.checks, parts: this.store.data.parts || {}, turnos: this.turnos(occs, now), late: delay, alertsOn, features: (cal) => this.features(cal), reach: (n) => this.phonesOf(n).length > 0, now, away: this.store.data.app.away || null, feriados: this.store.data.app.feriados !== false, desde: this.store.data.uma_vez });
+    const out = buildIndex({ occurrences: occs, abertas: this.store.data.abertas, checks: this.store.data.checks, parts: this.store.data.parts || {}, turnos: this.turnos(occs, now), late: delay, alertsOn, features: (cal) => this.features(cal), reach: (n) => this.phonesOf(n).length > 0, now, away: this.store.data.app.away || null, feriados: this.store.data.app.feriados !== false, desde: this.store.data.uma_vez });
     // Alert buttons find their dose by a short hash (doses of yesterday, today and tomorrow).
     this.byHash.clear();
     const t0 = startOfDay(new Date(now)).getTime();
@@ -173,6 +191,8 @@ export const CalendarIndex = (Base) => class extends Base {
       .map((o) => ({ key: o.key, summary: o.raw.summary || "", start: o.raw.start, who: o.k.who, dose: o.k.dose, alert: o.k.alert, alto: !!o.k.alto, time: hm(o.start) }));
     const people = this.peopleInfo(out.names);
     delete out.names;
+    this.noteOpen(out.abertas);
+    delete out.abertas;
     // As Mais puladas e as Esquecidas do fim de Mais › Rotinas (das marcas de 120 dias, que o índice não leva)
     out.esquecidas = forgottenRoutines({ occurrences: occs, checks: this.store.data.checks, away: this.store.data.app.away || null, now, feriados: this.store.data.app.feriados !== false, quemFaz: (cal, raw, k) => saysWhoDoes(out.vezes, cal, raw, k) });
     // Quanto resta de cada remédio; o Pôr na lista, só com o EconomIA que aceita pedidos daqui (integrations/shopping-list.js)
@@ -190,7 +210,7 @@ export const CalendarIndex = (Base) => class extends Base {
       const c = this.carros.conta(m, m);
       Object.assign(m, { limite: c.limite ?? null, falta: c.falta ?? null, por: c.por });
     }
-    this.index = { ...out, nao_avisar: this.naoAvisar(), ...(this.namesTables ? { names: this.namesTables() } : {}), carros: this.carros.indice(out.maint), estoque: stock, compras: purchases, avisar: this.agenda.indice(), sair: this.sair.indice(), etiquetas: this.etiquetas.indice(), aparelhos: this.aparelhos.indice(), preparos: this.preparos.indice(), contagens: this.contagem.indice(), folhas: this.como.indice(), malas: this.malas.indice(), tempo: this.tempo.indice(), pages: this.pages ? this.pages() : {}, diarista: this.diarista.indice(out, now), medidas: this.medidas.indice(now), people, caregivers, tracked: [...this.tracked.keys()], gerencia: this.gerencia.state, odisseia: this.odisseia.state, football: this.football ? this.football.index() : { on: false, jogos: [] }, ...(this.noites ? { sono: this.noites.index(this.trackerDevices ? people : [], new Date(now)) } : {}), score: this.scoreIndex(now), todos: this.todos && this.store.data.app.resolvia_on === true ? this.todos.index(now, this.store.data.app.todo_hidden || [], { undated: !!this.store.data.app.todo_undated, exclude: this.mirror ? this.mirror.uids() : null }) : { lists: [], items: [] }, mirror: this.mirror ? this.mirror.status() : null, correria: this.correria ? this.correria() : null, test: this.lastTest, vaccineCalendar: this.vaccineCalendar ? this.vaccineCalendar() : null, tables: this.tables ? this.tables() : [], feriados: this.feriados ? this.feriados() : {}, holidayRules: this.holidayRules ? this.holidayRules() : null, allergens: this.allergens ? this.allergens() : null };
+    this.index = { ...out, nao_avisar: this.naoAvisar(), dial: houseDial(), ...(this.namesTables ? { names: this.namesTables() } : {}), carros: this.carros.indice(out.maint), estoque: stock, compras: purchases, avisar: this.agenda.indice(), sair: this.sair.indice(), etiquetas: this.etiquetas.indice(), aparelhos: this.aparelhos.indice(), preparos: this.preparos.indice(), contagens: this.contagem.indice(), folhas: this.como.indice(), malas: this.malas.indice(), tempo: this.tempo.indice(), pages: this.pages ? this.pages() : {}, diarista: this.diarista.indice(out, now), medidas: this.medidas.indice(now), people, caregivers, tracked: [...this.tracked.keys()], gerencia: this.gerencia.state, odisseia: this.odisseia.state, football: this.football ? this.football.index() : { on: false, jogos: [] }, ...(this.noites ? { sono: this.noites.index(this.trackerDevices ? people : [], new Date(now)) } : {}), score: this.scoreIndex(now), todos: this.todos && this.store.data.app.resolvia_on === true ? this.todos.index(now, this.store.data.app.todo_hidden || [], { undated: !!this.store.data.app.todo_undated, exclude: this.mirror ? this.mirror.uids() : null }) : { lists: [], items: [] }, mirror: this.mirror ? this.mirror.status() : null, correria: this.correria ? this.correria() : null, test: this.lastTest, vaccineCalendar: this.vaccineCalendar ? this.vaccineCalendar() : null, tables: this.tables ? this.tables() : [], feriados: this.feriados ? this.feriados() : {}, holidayRules: this.holidayRules ? this.holidayRules() : null, allergens: this.allergens ? this.allergens() : null };
     const json = JSON.stringify({ ...this.index, at: null, meds: this.index.meds.map((m) => ({ ...m, late_min: Math.floor(m.late_min / 5) })) });
     if (json !== this.indexJson) {
       this.indexJson = json;

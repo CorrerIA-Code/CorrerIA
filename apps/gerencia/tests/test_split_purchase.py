@@ -67,14 +67,14 @@ class PostEntry(unittest.TestCase):
     def test_tudo_ou_nada(self):
         bad = (({"compra": ""}, "Falta o número da compra."), ({"compra": "a b"}, "Falta o número da compra."), ({"descricao": " "}, "Coloque o nome da compra."),
                  ({"data": "19/12"}, "Data da compra inválida."), ({"partes": []}, "Faltam as partes da compra."), ({"partes": [3]}, "Faltam as partes da compra."),
-                 ({"partes": PARTS * 14}, "Faltam as partes da compra."), ({"partes": [{"categoria": "c-nada", "valor": 412}]}, "Uma das categorias não existe mais no GerencIA. Escolha outra."),
+                 ({"partes": [{"categoria": "c-nada", "valor": 412}]}, "Uma das categorias não existe mais no GerencIA. Escolha outra."),
                  ({"partes": [{"categoria": "c-investimentos", "valor": 412}]}, "Uma das categorias não existe mais no GerencIA. Escolha outra."),
                  ({"partes": [{"categoria": "c-salario", "valor": 412}]}, "Uma das categorias não existe mais no GerencIA. Escolha outra."),
                  ({"partes": [*PARTS, {"categoria": "", "valor": 0}]}, "Uma das partes está sem valor."), ({"partes": [{"valor": True}]}, "Uma das partes está sem valor."),
                  ({"partes": [{"valor": "nan"}]}, "Uma das partes está sem valor."), ({"valor": 411.99}, "A soma das partes não dá o valor da compra."),
                  ({"valor": None}, "Coloque o valor."), ({"conta": "k-fora"}, "A conta não existe mais no GerencIA. Escolha outra."),
                  ({"cartao": True}, "Essa conta não tem cartão de crédito."), ({"cartao": True, "conta": ""}, "Diga a conta do cartão de crédito."),
-                 ({"parcelas": 121}, "As parcelas vão de 2 a 120."), ({"parcelas": True}, "As parcelas vão de 2 a 120."), ({"parcelas": "3"}, "As parcelas vão de 2 a 120."))
+                 ({"parcelas": 601}, "As parcelas vão de 2 a 600."), ({"parcelas": True}, "As parcelas vão de 2 a 600."), ({"parcelas": "3"}, "As parcelas vão de 2 a 600."))
         for bad_value, error in bad:
             with self.subTest(bad_value):
                 d = home()

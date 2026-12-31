@@ -9,8 +9,6 @@ from services import product_codes
 from shared import nfce
 from shared.text import fold_symbols
 
-REMEMBER_MAX = 2000  # produtos com a categoria escolhida; passou disso, sai o mais antigo
-
 # os nomes de categoria que servem para cada tipo, do melhor ao que ainda serve; nenhum: a categoria de sempre
 _HOME = r"\bcasa\b|\blar\b|utilidade|utensilio|moveis|decoracao"
 _SHOPPING = r"^compras?$"
@@ -70,7 +68,7 @@ def remember(remembers, choices) -> dict:
         for k in keys(it) if cat else ():
             out.pop(k, None)
             out[k] = cat
-    return dict(list(out.items())[-REMEMBER_MAX:])
+    return out
 
 
 def _cents(v) -> int:

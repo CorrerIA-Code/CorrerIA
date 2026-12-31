@@ -258,7 +258,7 @@ export class Correria {
   async gerar(ia, request, files = [], { pesquisar: doResearch = false } = {}) {
     const c = this.enabled() ? readCentral(this.centralFile) : null;
     if (!c || !c.ia.some((x) => x.id === ia) || (doResearch && !c.pesquisar)) throw coded("gone", hubLeft(ia));
-    const attachments = doResearch ? [] : hubAttachments(files);
+    const attachments = doResearch ? [] : hubAttachments(files, c.pedido_mb);
     const body = { ia, task_name: request.task_name, instructions: request.instructions };
     if (request.structure) body.structure = request.structure;
     if (doResearch) body.pesquisar = true;
@@ -299,6 +299,16 @@ export class Correria {
     };
   }
 
+  /** How long to wait for the AI: the time of the request or, when longer, what the house chose in the CorrerIA (Esperar a IA por até), in the casa.json beside the central.json. */
+  patience(ms) {
+    try {
+      const minutes = JSON.parse(fs.readFileSync(path.join(path.dirname(this.centralFile), "casa.json"), "utf8")).ia_espera;
+      return Number.isInteger(minutes) && minutes > 0 && minutes <= 15 ? Math.max(ms, minutes * 60000 + 30000) : ms;
+    } catch {
+      return ms;
+    }
+  }
+
   /** POST <url><rota> (ip_url when url does not answer at all): what a 200 brought, or the error in plain words. */
   async _askFor(c, route, content, who = "A IA pelo CorrerIA") {
     const body = JSON.stringify(content);
@@ -307,7 +317,7 @@ export class Correria {
     let failure = null;
     for (const base of [...new Set([c.url, c.ip_url].filter(Boolean))]) {
       try {
-        res = await fetch(`${base}${route}`, { method: "POST", headers, body, signal: AbortSignal.timeout(this.centralTimeout) });
+        res = await fetch(`${base}${route}`, { method: "POST", headers, body, signal: AbortSignal.timeout(this.patience(this.centralTimeout)) });
         break;
       } catch (err) {
         failure = err;
@@ -347,11 +357,10 @@ export const HUB_AIS = { "correria.claude": "Claude pelo CorrerIA", "correria.ge
 /** The ones that turn speech into text. */
 const HUB_SPEECHES = ["correria.gemini", "correria.chatgpt"];
 export const isCentral = (id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(HUB_AIS, id);
-/** What the central takes in one request: up to 5 files, 20 MB in all, photos and PDFs. */
-export const HUB_MAX_ATTACHMENTS = 5;
-const CENTRAL_MAX_BYTES = 20 * 1024 * 1024;
+/** How many MB of files fit in one request, for the CorrerIA that does not say it yet (the one of now does, in the limites of the central.json). */
+const REQUEST_MB = 20;
 const HUB_KINDS = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"]);
-const HUB_LIMIT = "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e PDFs), 20 MB ao todo.";
+const hubLimit = (mb) => `Pelo CorrerIA vão fotos e PDFs, até ${mb} MB ao todo de cada vez.`;
 const coded = (code, message) => Object.assign(new Error(message), { code });
 
 /** The chosen one is gone from central.json (the key removed there, or the CorrerIA option off here): said in plain words. */
@@ -402,24 +411,24 @@ export function readCentral(file) {
     ia.push({ id: x.id, nome: nameOf(x, x.id), modelo: typeof x.modelo === "string" ? x.modelo.slice(0, 80) : "", ...(x.imagens === false ? { imagens: false } : {}), ...(x.pesquisar === false ? { pesquisar: false } : {}) });
   }
   const page = url || ipUrl ? routeOf(c.pagina) : "";
-  return { url, ip_url: ipUrl, rota: route, ia, ...(page ? { pagina: page } : {}), ...(doResearch ? { pesquisar: true } : {}), ...(speech ? { fala: speech } : {}), ...(Object.keys(speeches).length ? { falas: speeches } : {}) };
+  const mb = c.limites && c.limites.pedido_mb;
+  return { pedido_mb: Number.isInteger(mb) && mb > 0 ? mb : REQUEST_MB, url, ip_url: ipUrl, rota: route, ia, ...(page ? { pagina: page } : {}), ...(doResearch ? { pesquisar: true } : {}), ...(speech ? { fala: speech } : {}), ...(Object.keys(speeches).length ? { falas: speeches } : {}) };
 }
 
 /** The files of a request ([{data (base64), mime, nome?}]) as the central takes them: [{nome, tipo, base64}], checked. */
-export function hubAttachments(files) {
+export function hubAttachments(files, mb = REQUEST_MB) {
   const list = Array.isArray(files) ? files : [];
-  if (list.length > HUB_MAX_ATTACHMENTS) throw coded("invalid_format", HUB_LIMIT);
   let bytes = 0;
   const out = list.map((f, i) => {
     const kind = String((f && f.mime) || "image/jpeg").toLowerCase();
-    if (!HUB_KINDS.has(kind)) throw coded("invalid_format", HUB_LIMIT);
+    if (!HUB_KINDS.has(kind)) throw coded("invalid_format", hubLimit(mb));
     const base64 = String((f && f.data) || "").replace(/^data:[^,]*,/, "").replace(/\s+/g, "");
     bytes += Math.floor((base64.length * 3) / 4);
     const ext = kind === "application/pdf" ? "pdf" : kind.slice(6).replace("jpeg", "jpg");
     const name = String((f && f.nome) || "").replace(/\s+/g, " ").trim().slice(0, 80) || `arquivo-${i + 1}.${ext}`;
     return { nome: name, tipo: kind, base64 };
   });
-  if (bytes > CENTRAL_MAX_BYTES) throw coded("invalid_format", HUB_LIMIT);
+  if (bytes > mb * 1024 * 1024) throw coded("invalid_format", hubLimit(mb));
   return out;
 }
 
@@ -457,9 +466,10 @@ export async function generateData({ ha, correria, entity, pedido: request, arqu
     const r = await correria.gerar(entity, request, files, { pesquisar: doResearch });
     return { data: r.data, uso: r.uso };
   }
+  const wait = correria && correria.patience ? correria.patience(timeout) : timeout;
   if (typeof entity === "string" && entity.startsWith("conversation.")) {
     const res = await ha
-      .send({ type: "call_service", domain: "conversation", service: "process", service_data: { text: request.instructions, agent_id: entity }, return_response: true }, timeout)
+      .send({ type: "call_service", domain: "conversation", service: "process", service_data: { text: request.instructions, agent_id: entity }, return_response: true }, wait)
       .catch((err) => {
         throw aiError(err, ha.log);
       });
@@ -475,7 +485,7 @@ export async function generateData({ ha, correria, entity, pedido: request, arqu
     const data = { task_name: request.task_name, instructions: request.instructions, entity_id: entity };
     if (request.structure) data.structure = request.structure;
     if (att) data.attachments = att.attachments;
-    const res = await ha.send({ type: "call_service", domain: "ai_task", service: "generate_data", service_data: data, return_response: true }, timeout);
+    const res = await ha.send({ type: "call_service", domain: "ai_task", service: "generate_data", service_data: data, return_response: true }, wait);
     return { data: res && res.response ? res.response.data : null, uso: null };
   } catch (err) {
     throw aiError(err, ha.log);

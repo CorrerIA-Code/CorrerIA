@@ -1,5 +1,6 @@
 """As versões anteriores."""
 from shared import database
+from shared import kept_copies
 import os
 import re
 import time
@@ -39,12 +40,13 @@ def store_version(reason="auto", force=False):
         cfg["_dados"] = {file: data_files.read_json(os.path.join(settings.DATA, file)) for file in BACKUP_DATA}
     data_files.write_json(os.path.join(settings.VERSIONS, name), cfg)
     _version["ultima"] = time.time()
-    # As automáticas, as de antes de uma mudança e as de antes de limpar a lista contam à parte, MAX_VERSIONS de cada: uma automática nunca
+    # As automáticas, as de antes de uma mudança e as de antes de limpar a lista contam à parte, quantas a casa quiser de cada: uma automática nunca
     # tira a de antes de importar, restaurar ou começar do zero. Limpar a lista não pede quem administra: junto, três seguidas tirariam
     # essas
     group = next((g for g in ("-auto.json", "-limpar.json") if name.endswith(g)), "")
-    for stale in sorted(f for f in os.listdir(settings.VERSIONS) if f.endswith(".json")
-                        and (f.endswith(group) if group else not f.endswith(("-auto.json", "-limpar.json"))))[:-settings.MAX_VERSIONS]:
+    keep = kept_copies.how_many(cfg.get("opcoes"), "versoes_guardar", settings.VERSIONS)
+    for stale in kept_copies.surplus(sorted((f for f in os.listdir(settings.VERSIONS) if f.endswith(".json")
+                                             and (f.endswith(group) if group else not f.endswith(("-auto.json", "-limpar.json")))), reverse=True), keep):
         with contextlib.suppress(OSError):
             os.remove(os.path.join(settings.VERSIONS, stale))
     return name

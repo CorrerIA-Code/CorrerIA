@@ -55,9 +55,10 @@ export function govEmails(e) {
             <button class="chip${another ? ' on' : ''}" data-a="entregas-outro" aria-expanded="${another}">${ic('pencil', 'ic-s')}Outro</button></div>
           ${another ? html`<div class="ch-ed-new round-other"><input id="f-deliveries-from" class="inp" type="text" inputmode="email" data-f="entregas-de" .value=${valorVivo(S.form['entregas-de'] || '')} maxlength="190" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço" placeholder="Endereço">
             <button class="btn pri" id="deliveries-from-ok" data-a="entregas-de-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
-          ${another ? html`<span class="tip-text">Um endereço, ou só o que vem depois do @.</span>` : Array.isArray(L) && !found.length ? html`<span class="tip-text">Nenhuma outra loja nos e-mails dos últimos 3 meses.</span>` : ''}
+          ${another ? html`<span class="tip-text">Um endereço, ou só o que vem depois do @.</span>` : Array.isArray(L) && !found.length ? html`<span class="tip-text">${S.lojasMais ? 'Nenhuma outra loja nos e-mails mais novos.' : 'Nenhuma outra loja nos e-mails.'}</span>` : ''}
           ${quiet.length ? html`<span class="tip-text" id="stores-muted">Não achei encomenda nos últimos e-mails de ${joinAnd(quiet)}. Acompanhe pelo código em Rastreio de encomendas.</span>` : ''}
-          <button class="btn out op-test" id="deliveries-stores" data-a="entregas-lojas" ?disabled=${isReading}>${ic('busca', 'ic-s')}${isReading ? 'Procurando…' : 'Procurar lojas no meu e-\u2060mail'}</button></div>
+          <button class="btn out op-test" id="deliveries-stores" data-a="entregas-lojas" ?disabled=${isReading}>${ic('busca', 'ic-s')}${isReading ? 'Procurando…' : 'Procurar lojas no meu e-\u2060mail'}</button>
+          ${Array.isArray(L) && S.lojasMais ? html`<button class="btn out op-test" id="deliveries-more" data-a="entregas-lojas" data-v="mais">${ic('plus', 'ic-s')}Procurar mais</button>` : ''}</div>
           <div class="form-field">${label('deliveries-time', 'clock', 'Avisar o que chega hoje')}<select id="deliveries-time" class="inp" data-entregas-hora aria-label="Avisar o que chega hoje"><option value="" .selected=${live(!m.entregas_hora)}>Não avisar</option>${HOURS.map(h => html`<option value="${h}" .selected=${live(h === m.entregas_hora)}>${h}</option>`)}</select><span class="tip-text">A lista fica em Mais › Encomendas.</span></div>` : ''}`;
   };
   const came = m.novos ? `${m.novos} ${m.novos === 1 ? 'novo' : 'novos'}` : 'nada novo';

@@ -16,14 +16,14 @@ const waits = (ms = 5) => new Promise((r) => setTimeout(r, ms));
 afterEach(() => mock.timers.reset());
 
 /** Um calendário de mentira (os eventos podem mudar) e o Longe dele; varrido: a procura já foi feita. */
-function home({ eventos: events = [], dias: days = [], varrido: scanned = "2026-12-01", store = null, pausa: pause = 0 } = {}) {
+function home({ eventos: events = [], dias: days = [], varrido: scanned = "2026-12-01", store = null, pausa: pause = 0, aberta: isOpen } = {}) {
   const c = { eventos: events, lidas: [], cai: null, mudou: 0, log: makeLog(), store: store || { data: { longe: { [CAL]: { dias: days, varrido: scanned } } }, saves: 0, save: () => c.store.saves++ } };
   c.ler = async (cal, src, until) => {
     c.lidas.push([ymdOf(src), ymdOf(until)]);
     if (c.cai && c.cai(ymdOf(src))) throw new Error("HTTP 502");
     return c.eventos.filter((e) => e.start < ymdOf(until) && e.end > ymdOf(src)).map((e) => ({ ...e }));
   };
-  c.longe = new FarEvents({ store: c.store, log: c.log, pausa: pause, ler: (...a) => c.ler(...a), mudou: () => c.mudou++ });
+  c.longe = new FarEvents({ store: c.store, log: c.log, pausa: pause, aberta: isOpen, ler: (...a) => c.ler(...a), mudou: () => c.mudou++ });
   /** A janela do dia n chega, com os eventos dela. */
   c.chega = (n = 0, before = []) => {
     const [src, until] = [day(n - 200), day(n + 800)];
@@ -50,6 +50,23 @@ describe("Longe: a próxima vez fora da janela", () => {
     const after = home({ eventos: c.eventos, store: c.store });
     await after.chega();
     assert.deepEqual([after.lista(), after.lidas, after.longe.sabe(CAL)], [[["extintor", day(1095)]], [[day(1095), day(1096)]], true], "um dia só é lido");
+  });
+
+  it("a conta em aberto há mais de 200 dias continua, cada vez da série é uma; paga, sai", async () => {
+    const bill = (n) => ({ uid: "luz", summary: "Luz", start: day(n), end: day(n + 1), rrule: "FREQ=MONTHLY", recurrence_id: day(n), description: "#conta" });
+    const open = new Set([day(-199), day(-170)]);
+    const c = home({ eventos: [bill(-199), bill(-170), bill(-140), bill(10)], aberta: (cal, e) => open.has(e.start) });
+    await c.chega();
+    const before = [...c.eventos];
+    const reading = c.chega(2, before);
+    assert.deepEqual(c.lista(), [["luz", day(-199)]], "não pisca enquanto o dia é lido");
+    await reading;
+    assert.deepEqual([c.lista(), c.dias()], [[["luz", day(-199)]], [day(-199), day(-170)]]);
+    await c.chega(40, before);
+    assert.deepEqual(c.lista(), [["luz", day(-199)], ["luz", day(-170)]], "as duas, com a série ainda na janela");
+    open.delete(day(-199));
+    await c.longe.reread(CAL);
+    assert.deepEqual(c.lista(), [["luz", day(-170)]]);
   });
 
   it("a vencida que completa 200 dias continua na lista, sem piscar; e a que volta para a janela sai da de longe", async () => {

@@ -92,5 +92,5 @@ export function renderUsage(slot) {
 // Os mesmos do servidor (NO_SHARE, NOT_A_BACKUP)
 export const NO_API = "O InventarIA não consegue falar com o Home Assistant. Reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.";
 export const NO_SHARE = () => window.appsDoSite.casa().noFolder("InventarIA");
-export const NO_SPACE = () => `O backup sozinho está parado: há menos de 2 GB livres no ${ofHome().maquina}. Libere espaço.`;
+export const NO_SPACE = () => `O backup sozinho está parado: falta espaço livre no ${ofHome().maquina}. Libere espaço.`;
 export const NOT_A_BACKUP = "Este arquivo não é um backup do InventarIA. Escolha o arquivo de um Exportar ou de um backup.";

@@ -16,6 +16,7 @@ from integrations import home_assistant
 from services import investment_offers, savings_tips
 import settings
 from shared import safe_files
+from shared.text_sizes import NAME
 
 
 def benefits_read(body):
@@ -38,7 +39,7 @@ def benefits_read(body):
         usage.record_usage("beneficios", "ai_task.simulada", 1500, 400, len(files), 0.3, "ok")
         data = benefit_reading.mocked(benefit_reading.SAMPLE_MEMORY if memoria else text if not files else benefit_reading.SAMPLE_ATTACHMENT)
     else:
-        do_send = benefit_reading.excerpts(text) if url else text[:14000]
+        do_send = benefit_reading.excerpts(text) if url else text
         instr = benefit_reading.prompt(src, url, do_send, bool(files), price, memoria=memoria, account=origin.startswith("conta:"), options=options)
         try:
             # Sem print, texto nem página, pesquisa no site oficial de hoje, pela IA Para pesquisar na internet
@@ -50,7 +51,7 @@ def benefits_read(body):
                 raise ValueError(str(e)) from None
             check = (text + "\n" + extra).strip()
             try:
-                data = reading.ai_task(d, "beneficios", "GerencIA: ler benefícios", benefit_reading.prompt(src, "", check[:14000], price=price, account=origin.startswith("conta:"), options=options))
+                data = reading.ai_task(d, "beneficios", "GerencIA: ler benefícios", benefit_reading.prompt(src, "", check, price=price, account=origin.startswith("conta:"), options=options))
             except home_assistant.HaError as e2:
                 raise ValueError(str(e2)) from None
     parsed = prompts.extract_json(data)
@@ -107,7 +108,7 @@ def benefits_explain(body):
     d = store.load()
     if not usage.is_ai_enabled(d):
         raise ValueError("A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações.")
-    name = str(body.get("nome") or "").strip()[:60]
+    name = str(body.get("nome") or "").strip()[:NAME]
     if not name:
         raise ValueError("Dê um nome ao benefício.")
     src = benefit_reading.source_name(d, str(body.get("origem") or "")[:60])
@@ -373,14 +374,14 @@ def read_miles(body):
     (benefícios do nível, como trocar, a tabela de resgate). Da página e do texto, só fica o que está escrito lá (milhas.limpar); a
     pessoa confere e salva na tela."""
     d, text, files, url = reading._ai_source(body, "Milhas")
-    program, level = str(body.get("programa") or "")[:40], str(body.get("nivel") or "")[:30]
+    program, level = str(body.get("programa") or "")[:NAME], str(body.get("nivel") or "")[:NAME]
     check = text if not files else ""
     if settings.IA_MOCK:
         time.sleep(0.3)
         usage.record_usage("milhas", "ai_task.simulada", 1500, 400, len(files), 0.3, "ok")
         data = miles.mocked(text if not files else miles.SAMPLE_ATTACHMENT)
     else:
-        do_send = miles.excerpts(text) if url else text[:14000]
+        do_send = miles.excerpts(text) if url else text
         try:
             data = reading.ai_task(d, "milhas", "GerencIA: ler milhas", miles.prompt(program, level, url, do_send, bool(files)), files)
         except home_assistant.HaError as e:
@@ -389,7 +390,7 @@ def read_miles(body):
                 raise ValueError(str(e)) from None
             check = (text + "\n" + extra).strip()
             try:
-                data = reading.ai_task(d, "milhas", "GerencIA: ler milhas", miles.prompt(program, level, "", check[:14000]))
+                data = reading.ai_task(d, "milhas", "GerencIA: ler milhas", miles.prompt(program, level, "", check))
             except home_assistant.HaError as e2:
                 raise ValueError(str(e2)) from None
     read_data, refused_items = miles.clear(prompts.extract_json(data), check or None)

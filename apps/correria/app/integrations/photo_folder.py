@@ -12,7 +12,7 @@ FOLDER = "correria/fotos"  # dentro da media do Home Assistant ou da dados/media
 KINDS = (".jpg", ".jpeg", ".png", ".webp")
 OTHER_KINDS = (".heic", ".heif", ".avif", ".tif", ".tiff")  # fotos que o navegador não abre em todo aparelho
 MAX_PHOTO = 20 * 1024 * 1024
-MAX_FILES, MAX_DEPTH = 20_000, 5
+MAX_FILES, MAX_DEPTH = 300_000, 40  # só um defeito, e nunca uma casa, chega lá
 FRESH = 5 * 60  # a lista vale este tempo: a Tela cheia pergunta a cada 20 segundos
 
 

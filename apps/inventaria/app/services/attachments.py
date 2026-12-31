@@ -1,5 +1,6 @@
 """Os anexos de um item: guardar, ler com IA e a faxina dos que sobraram."""
 from shared import safe_files, central_ai
+import json
 import os
 import re
 import secrets
@@ -89,12 +90,14 @@ PHOTO_IN_JSON = re.compile('"(' + settings.SAFE_FILE.pattern + ')"')
 def sweep_photos(now=None) -> int:
     """As fotos que ninguém usa saem depois de LOOSE_ATTACHMENT_DAYS, como os anexos, para os backups não crescerem com elas. Em uso: a que
     aparece em qualquer .json da pasta de dados e do history ou no banco. Os dias contam de quando ela foi vista solta (o
-    fotos-soltas.json): a data do arquivo é a da foto. A de quem está nos Apagados fica até ele fazer 30 dias. Devolve quantas saíram."""
+    fotos-soltas.json): a data do arquivo é a da foto. A de quem está nos Apagados fica com ele. Devolve quantas saíram."""
     if store.STORE.bad:
         return 0
     now = now or time.time()
     used, loose_items = set(), files_mod.read_json_ok(LOOSE_PHOTOS) or {}
     deleted_rows = store.STORE.deleted.photos(PHOTO_IN_JSON)
+    for x in store.STORE.deleted.outside(now):  # no prazo dos Apagados, a foto espera com o item
+        used.update(PHOTO_IN_JSON.findall(json.dumps(x["dado"], ensure_ascii=False)))
     try:
         for doc in store.DOCS:  # Os Apagados, à parte
             if doc != "apagados" and store.DATABASE.exists(doc):
@@ -129,7 +132,7 @@ CLEANUP_TICK = 3600
 
 
 def housekeeping(now=None) -> None:
-    """As fotos e os anexos que ninguém usa há 30 dias saem do disco, e os Apagados que fizeram 30 dias, da lista. Um importar
+    """As fotos e os anexos que ninguém usa há 30 dias saem do disco, e os Apagados que passaram do prazo, da lista. Um importar
     em andamento espera: as fotos dele chegam antes do inventário que as usa."""
     with restore.MEDIA_LOCK:
         attachments_sweep(now)
@@ -165,9 +168,7 @@ def attachment_store(iid: str, datum: bytes, name: str) -> dict:
     if len(datum) > settings.ATTACHMENT_MAX:
         raise settings.ApiError(413, "Cada anexo vai até 15 MB.")
     with store.STORE.lock:
-        it = store.STORE.attachment_owner(iid)
-        if len(clean.clean_attachments(it.get("anexos"))) >= settings.ATTACHMENTS_MAX:
-            raise settings.ApiError(400, f"Cada item tem até {settings.ATTACHMENTS_MAX} anexos. Apague um antes.")
+        store.STORE.attachment_owner(iid)
     os.makedirs(settings.ATTACHMENTS_DIR, exist_ok=True)
     f = f"{secrets.token_hex(12)}.{settings.ATTACHMENT_EXT[kind]}"
     p = os.path.join(settings.ATTACHMENTS_DIR, f)

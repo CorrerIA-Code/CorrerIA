@@ -265,8 +265,7 @@ def clear_offers(parsed, text, url, today=None, **selic):
 # O banco sem página de ofertas, ou com uma que não abre ou não mostra as taxas (pede o login), ganha a busca na internet, pela IA Para
 # pesquisar na internet. Cada taxa precisa estar no trecho que a IA copiou da página; a página que abre e não tem o trecho fica de fora.
 SEARCH_DAYS = 15        # a publicação mais velha que vale
-MAX_SEARCH = 8          # bancos numa busca
-MAX_OFFER_SEARCH = 40
+BANKS_PER_SEARCH = 8    # bancos em cada pesquisa: com mais, a IA olha cada um por alto. O nono em diante vai na seguinte
 PAGE_FAILED = ("sem_acesso", "sem_ofertas", "nao_confere")
 
 PROMPT_SEARCH = """Use a busca na web agora. Hoje é {hoje}.
@@ -287,11 +286,11 @@ Responda só com JSON, sem texto fora dele:
   "trecho": "o pedaço da página, copiado igual, com a taxa"}}]}}
 
 Regras: só o que está escrito na página (não invente nem calcule); fundos, ações, debêntures, CRI, CRA e Tesouro ficam
-de fora; no máximo {max} ofertas; sem nenhuma, {{"ofertas": []}}. Se você não consegue buscar na web, {{"erro": "sem_busca"}}."""
+de fora; sem nenhuma, {{"ofertas": []}}. Se você não consegue buscar na web, {{"erro": "sem_busca"}}."""
 
 
 def search_prompt(banks, today=None):
-    return PROMPT_SEARCH.format(hoje=(today or date.today()).strftime("%d/%m/%Y"), bancos="; ".join(banks), dias=SEARCH_DAYS, max=MAX_OFFER_SEARCH)
+    return PROMPT_SEARCH.format(hoje=(today or date.today()).strftime("%d/%m/%Y"), bancos="; ".join(banks), dias=SEARCH_DAYS)
 
 
 def _of_database(where, banks):
@@ -313,7 +312,7 @@ def clear_search(parsed, banks, today=None, so_https=True, **selic):
     today = today or date.today()
     item_list = parsed.get("ofertas") if isinstance(parsed, dict) else []
     out, seen_items, refused = [], set(), 0
-    for o in (item_list if isinstance(item_list, list) else [])[:80]:
+    for o in (item_list if isinstance(item_list, list) else []):
         if not isinstance(o, dict):
             continue
         bank = _of_database(o.get("onde") or o.get("emissor"), banks)
@@ -332,8 +331,6 @@ def clear_search(parsed, banks, today=None, so_https=True, **selic):
             if not item["emissor"]:
                 item["emissor"] = bank
             out.append(item)
-            if len(out) >= MAX_OFFER_SEARCH:
-                break
     return out, refused
 
 
@@ -344,7 +341,7 @@ def check_on_page(item, text):
 
 def banks_for_search(d, read_pages):
     """Os bancos que vão para a busca: os sem página e os com uma página que não abriu ou não mostrou as taxas
-    (read_pages: {url: {status}}). No máximo MAX_SEARCH, na ordem de Mais › Bancos."""
+    (read_pages: {url: {status}}). Na ordem de Mais › Bancos."""
     read_items = read_pages or {}
     pages, without = pages_of_banks(d)
     failed = {p["banco"] for p in pages if (read_items.get(p["url"]) or {}).get("status") in PAGE_FAILED}
@@ -353,7 +350,7 @@ def banks_for_search(d, read_pages):
         name = str(b.get("nome") or "").strip() if isinstance(b, dict) else ""
         if name and (name in without or name in failed) and name not in out:
             out.append(name)
-    return out[:MAX_SEARCH]
+    return out
 
 
 _SIMULATED = re.compile(r"\b(CDB|RDB|LCI|LCA|LC|Caixinha|Cofrinho)\s+(.+?)\s+(?:(\d+(?:,\d+)?)%\s+do\s+CDI|CDI\s*\+\s*(\d+(?:,\d+)?)%|"

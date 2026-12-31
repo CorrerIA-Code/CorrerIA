@@ -189,7 +189,7 @@ class TestSpeech(unittest.TestCase):
         self.assertEqual(h["X-Speech-Content"], "format=wav; codec=pcm; sample_rate=16000; bit_rate=16; channel=1; language=pt")
         with self.assertRaisesRegex(F.SpeechError, "Não ouvi nada"):
             self.f.text(bytes(1000), "wav")
-        with self.assertRaisesRegex(F.SpeechError, "até 2 minutos"):
+        with self.assertRaisesRegex(F.SpeechError, "até 5 minutos"):
             self.f.text(bytes(F.PCM_MAX + 2), "wav")
         self.ha.route_list["/api/stt/stt.faster_whisper"] = (200, dict(WHISPER, sample_rates=[8000]))
         self.f.cache.clear()

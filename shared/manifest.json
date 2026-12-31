@@ -452,12 +452,18 @@
     "resolvia",
     "cronologia",
     "memoria"
+   ],
+   "number-options.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
    ]
   },
   "node": {
    "phone-codes.js": [
     "resolvia",
-    "memoria"
+    "memoria",
+    "cronologia"
    ],
    "text-sizes.js": [
     "resolvia",
@@ -465,10 +471,10 @@
     "memoria"
    ],
    "reading-parts.js": [
-     "resolvia",
-     "cronologia",
-     "memoria"
-    ],
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "access.js": [
     "resolvia",
     "cronologia",
@@ -677,11 +683,22 @@
     "resolvia",
     "cronologia",
     "memoria"
+   ],
+   "house-numbers.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "kept-copies.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
    ]
   },
   "python": {
    "upload_parts.py": [
-    "odisseia"
+    "odisseia",
+    "gerencia"
    ],
    "amazon_app.py": [
     "correria",
@@ -743,7 +760,8 @@
     "correria",
     "gerencia",
     "inventaria",
-    "economia"
+    "economia",
+    "odisseia"
    ],
    "speech_text.py": [
     "correria",
@@ -861,13 +879,16 @@
    "sensor_lists.py": [
     "correria",
     "economia",
-    "odisseia"
+    "odisseia",
+    "gerencia",
+    "inventaria"
    ],
    "text_sizes.py": [
     "correria",
     "economia",
     "odisseia",
-    "inventaria"
+    "inventaria",
+    "gerencia"
    ],
    "open_facts.py": [
     "economia",
@@ -935,7 +956,9 @@
    "house_numbers.py": [
     "correria",
     "gerencia",
-    "inventaria"
+    "inventaria",
+    "economia",
+    "odisseia"
    ],
    "usage_days.py": [
     "gerencia",
@@ -1013,6 +1036,30 @@
    ],
    "ai_answer.py": [
     "correria",
+    "odisseia"
+   ],
+   "phone_codes.py": [
+    "correria"
+   ],
+   "kept_copies.py": [
+    "correria",
+    "economia",
+    "gerencia",
+    "inventaria",
+    "odisseia"
+   ],
+   "home_country.py": [
+    "correria",
+    "odisseia"
+   ],
+   "paging.py": [
+    "gerencia",
+    "inventaria"
+   ],
+   "chat_turns.py": [
+    "economia",
+    "gerencia",
+    "inventaria",
     "odisseia"
    ]
   },
@@ -1844,7 +1891,8 @@
     "gerencia"
    ],
    "mail-servers.json": [
-    "gerencia"
+    "gerencia",
+    "correria"
    ],
    "subscriptions.json": [
     "gerencia"
@@ -1964,7 +2012,9 @@
    ],
    "phone-codes.json": [
     "resolvia",
-    "memoria"
+    "memoria",
+    "correria",
+    "cronologia"
    ],
    "service-limits.json": [
     "correria",
@@ -2003,7 +2053,12 @@
   "browser": {
    "text-sizes.js": [
     "economia",
-    "odisseia"
+    "odisseia",
+    "gerencia",
+    "inventaria",
+    "resolvia",
+    "cronologia",
+    "memoria"
    ],
    "phone-keyboard.js": [
     "correria",
@@ -2031,6 +2086,30 @@
     "resolvia",
     "cronologia",
     "memoria"
+   ],
+   "number-field.js": [
+    "correria",
+    "economia",
+    "gerencia",
+    "inventaria",
+    "odisseia",
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "memory-cost.js": [
+    "correria",
+    "economia",
+    "gerencia",
+    "inventaria",
+    "odisseia",
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "request-size.js": [
+    "gerencia",
+    "inventaria"
    ]
   }
  }

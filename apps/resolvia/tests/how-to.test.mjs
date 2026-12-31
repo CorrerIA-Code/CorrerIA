@@ -187,7 +187,7 @@ describe("pelo CorrerIA: o que é de um equipamento, e o Trazer de volta", () =>
     const s = tools();
     assert.match(await s.run("apagar_tarefa", { id: "Limpar o ar" }), /Apagada: Limpar o ar \(Casa\)\. Para desfazer: resolvia_trazer_de_volta, id abc123\.$/);
     assert.doesNotMatch(await s.run("apagar_tarefa", { id: "Lavar o quintal" }), /desfazer/);
-    assert.equal(await s.run("apagados"), "Nenhuma tarefa apagada nos últimos 30 dias.");
+    assert.equal(await s.run("apagados"), "Nenhuma tarefa apagada.");
     s.apagados.push(
       { id: "abc123", em: Date.parse("2026-11-01T10:00:00-03:00"), lista: "todo.casa", nome: "Casa", item: { summary: "Limpar o ar", description: "Com pano", due: "2026-11-20", status: "completed" }, tinha: { points: 0, rooms: [], equips: ["ar1"], ext: "Técnico", passos: [{ t: "Desligar", f: false }], tempo: { m: 20 }, dono: "Ana", folha: SHEETS[0], chegar: [], photos: [], regra: { repeat_days: 30 } } },
       { id: "sumiu", em: 0, lista: "todo.nada", nome: "Antiga", item: { summary: "X", status: "needs_action" }, tinha: {} },

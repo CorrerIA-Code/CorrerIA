@@ -39,8 +39,8 @@ class Search(unittest.TestCase):
 
 class Required(unittest.TestCase):
     def test_o_nome_da_ronda_e_do_quadro(self):
-        self.assertIn('''<textarea id="rd-nome" class="inp one-line" rows="1" maxlength="40" aria-required="true" aria-invalid=${ed.falta ? 'true' : nothing}''', APP)
-        self.assertIn('''<input id="qd-nome" class="inp" maxlength="40" aria-required="true" aria-invalid=${qd.falta ? 'true' : nothing}''', APP)
+        self.assertIn('''<textarea id="rd-nome" class="inp one-line" rows="1" maxlength="200" aria-required="true" aria-invalid=${ed.falta ? 'true' : nothing}''', APP)
+        self.assertIn('''<input id="qd-nome" class="inp" maxlength="200" aria-required="true" aria-invalid=${qd.falta ? 'true' : nothing}''', APP)
         self.assertIn("if (save && ed && !String(ed.nome || '').trim()) { ed.falta = true; toast('Dê um nome à ronda.'); render(); refuse($('#rd-nome')); return; }", APP)
         self.assertIn("if (a !== 'qd-apagar' && !qd.pronta && !String(qd.nome || '').trim()) { qd.falta = true; toast('Dê um nome ao quadro.'); render(); refuse($('#qd-nome')); return; }", APP)
         self.assertIn("{ S.qd.nome = el.value; S.qd.falta = false; }", APP, "escrever tira o vermelho")

@@ -5,7 +5,6 @@ import binascii
 from data import tables
 
 ATTACHMENT_KINDS = ("image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf")
-MAX_ATTACHMENTS_BYTES = 20 * 1024 * 1024  # de um pedido dos outros módulos (/api/central/gerar)
 OTHERS_MB = 20  # a IA do Home Assistant e o OpenRouter não dizem o maior pedido deles
 
 
@@ -14,8 +13,14 @@ def attachments_fit(prov):
     return (tables.service_limit(prov, "pedido_mb") if prov in ("claude", "chatgpt", "gemini") else OTHERS_MB) * 1024 * 1024 * 3 // 4
 
 
-def check_attachments(attachments, most=MAX_ATTACHMENTS_BYTES):
+def attachments_mb():
+    """Quantos MB de fotos, PDFs e áudio os outros módulos mandam num pedido (/api/central): o que cabe no Gemini. O central.json leva a eles."""
+    return attachments_fit("gemini") // 1024 // 1024
+
+
+def check_attachments(attachments, most=None):
     """[{nome, tipo, base64}] → [{nome, tipo, base64}] conferidos: os tipos que as três IAs leem, quantos couberem em most bytes."""
+    most = attachments_mb() * 1024 * 1024 if most is None else most
     if attachments in (None, []):
         return []
     if not isinstance(attachments, list):

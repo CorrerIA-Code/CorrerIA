@@ -6,8 +6,8 @@ Em **Mais › Gráficos**. A frase de cada um fica verde na notícia boa e verme
 
 - **Resumo**: o patrimônio, quantos itens, o valor médio e quantos têm foto.
 - **O que acaba e quando** (com os consumíveis): quantos acabam em cada período, com os primeiros nomes.
-- **Garantias vencendo** (com **Controlar garantia**): as dos próximos 90 dias.
-- **Valiosos sem foto**: os itens da casa de R$ 1 mil ou mais sem foto.
+- **Garantias vencendo** (com **Controlar garantia**): as que acabam logo. Até quando ele olha se escolhe em **Mais › Configurações › Opções › Garantia**.
+- **Valiosos sem foto**: os itens caros da casa que ainda precisam de uma foto. A partir de quanto um item é valioso se escolhe em **Mais › Configurações › Opções › Itens valiosos**.
 - **Gasto de luz**: os itens com medidor, do que mais gasta para o que menos.
 - **Recalls**: os itens com recall aberto, com o **Conferir recalls sozinho**.
 - **Valor dos bens daqui a um ano** (com o **Valor de hoje**): dos últimos 11 meses aos próximos 12, pela taxa de cada categoria.

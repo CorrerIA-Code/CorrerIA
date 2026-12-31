@@ -53,9 +53,15 @@ class TestMemory(unittest.TestCase):
         for bad in ("", " a ", None):
             with self.assertRaisesRegex(M.MemoryFailure, "Escreva o que é para lembrar"):
                 M.remember(bad, "X", file=self.file)
-        with mock.patch.object(M, "MAX_SENTENCES", 1), self.assertRaisesRegex(M.MemoryFailure, "A memória já tem 1 frases. Apague alguma."):
+        with mock.patch.object(M, "MAX_SENTENCES", 1), self.assertRaisesRegex(M.MemoryFailure, "A memória está cheia. Apague alguma frase."):
             M.remember("Mais uma coisa", "X", file=self.file)
-        self.assertEqual(len(M.remember("x" * 300, "X", file=self.file)[-1]["texto"]), 240)
+        self.assertEqual(len(M.remember("x" * 5000, "X", file=self.file)[-1]["texto"]), 4000)
+        for i in range(100):  # a 61ª era recusada
+            M.remember(f"Frase inventada {i}", "X", file=self.file)
+        self.assertEqual(M.read(self.file)[-1]["texto"], "Frase inventada 99")
+        with self.assertRaisesRegex(M.MemoryFailure, "está cheia"):
+            for i in range(20):
+                M.remember(f"{i}" + "y" * 3990, "X", file=self.file)
 
     def test_outro_app_escreveu_e_o_arquivo_estragado(self):
         M.remember("A feira é no sábado", "ResolvIA", file=self.file)

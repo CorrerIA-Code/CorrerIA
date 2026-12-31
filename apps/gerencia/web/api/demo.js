@@ -1,5 +1,4 @@
 /* O servidor de mentira da demonstração. */
-import pricePages from "../../app/tables/subscriptions.json";
 import { addDays } from "../components/date-field.js";
 import { noAccent } from "../components/photos.js";
 import { iaOn } from "../components/search.js";
@@ -23,11 +22,13 @@ import { ofHome } from "../shared/house.js";
 import { BEN_SAMPLE, BEN_MEMORY, SAMPLE_MILES, MILES_PAGE, simulateBenefits, simulateGoals, simulateMiles, simulateNext } from "./demo-benefits.js";
 import { generateSample } from "./demo-data.js";
 
+const INVENTED = { 'r-musica': 'Som da Lua', 'r-nabu': 'Nuvem da Casa' };  // no exemplo de quem usa, são assinaturas de verdade
+const invented = data => { for (const r of data.recorrencias) r.descricao = INVENTED[r.id] || r.descricao; return data; };
 export function apiDemo() {
   let d = null;
   const waits = ms => new Promise(r => setTimeout(r, ms));
   return {
-    async state() { d = d || generateSample(); return Object.assign(clone(d), { usuario: 'Ana', energia_auto: this._en && this._en.ligado ? this._en.fixo : '' }); },
+    async state() { d = d || invented(generateSample()); return Object.assign(clone(d), { usuario: 'Ana', energia_auto: this._en && this._en.ligado ? this._en.fixo : '' }); },
     async previsao() { return null; },
     async refreshTables() { return { changed: [], failed: 0, tables: TABLES_BUNDLED }; },
     // a conta de luz pelo consumo: na prévia, um medidor e um consumo de exemplo (a conta é a do energy_meter.py)
@@ -117,13 +118,12 @@ export function apiDemo() {
     async usoCartoes() { return cardsUsageDemo(); },
     async assetsRefresh() { return assetsDemo(); },
     async dicas() {
-      // Na prévia: preços conferidos nas páginas oficiais em 18/10/2026 (no app, o servidor confere de novo a cada 30 dias)
+      // Na prévia, as assinaturas e os preços são inventados: um preço de verdade ficaria velho aqui
       await waits(250);
-      const page = id => pricePages.data.precos.find(x => x.id === id).url;
       const F = [
-        { id: 'nabucasa', nome: 'Home Assistant Cloud', re: /nabu ?casa|home assistant cloud/i, fonte: page('nabucasa'), dominio: 'nabucasa.com', planos: [{ plano: 'Mensal', moeda: 'USD', mensal: 6.5, anual: 65 }] },
-        { id: 'spotify', nome: 'Spotify', re: /spotify/i, fonte: page('spotify'), dominio: 'spotify.com', planos: [{ plano: 'Premium Individual', moeda: 'BRL', mensal: 23.9, anual: 239 }, { plano: 'Premium Duo', moeda: 'BRL', mensal: 31.9, anual: 379 }, { plano: 'Premium Família', moeda: 'BRL', mensal: 40.9, anual: 490 }] },
-        { id: 'microsoft365', nome: 'Microsoft 365', re: /microsoft ?365|office ?365/i, fonte: page('microsoft365'), dominio: 'microsoft.com', planos: [{ plano: 'Personal', moeda: 'BRL', mensal: 51, anual: 509 }, { plano: 'Family', moeda: 'BRL', mensal: 60, anual: 599 }] },
+        { id: 'nuvem', nome: 'Nuvem da Casa', re: /nuvem da casa/i, fonte: 'https://nuvemdacasa.example/precos', dominio: 'nuvemdacasa.example', planos: [{ plano: 'Mensal', moeda: 'USD', mensal: 6.5, anual: 65 }] },
+        { id: 'som', nome: 'Som da Lua', re: /som da lua/i, fonte: 'https://somdalua.example/planos', dominio: 'somdalua.example', planos: [{ plano: 'Individual', moeda: 'BRL', mensal: 23.9, anual: 239 }, { plano: 'Família', moeda: 'BRL', mensal: 40.9, anual: 490 }] },
+        { id: 'escritorio', nome: 'Escritório Fácil', re: /escrit[oó]rio f[aá]cil/i, fonte: 'https://escritoriofacil.example/precos', dominio: 'escritoriofacil.example', planos: [{ plano: 'Pessoal', moeda: 'BRL', mensal: 51, anual: 509 }] },
       ];
       const dollar = 5.04, subscriptions = [], tips = [];
       const yearly = new Set(d.recorrencias.filter(r => recurringMonths(r) >= 12 && !r.fim).map(r => (F.find(x => x.re.test(r.descricao || '')) || {}).id));
@@ -145,7 +145,7 @@ export function apiDemo() {
         tips.push(Object.assign({ id: 'anual:' + x.chave }, x));
       }
       tips.sort((a, b) => b.economia_ano - a.economia_ano);
-      return { dicas: tips, assinaturas: subscriptions, conferindo: false, catalogo: ['Home Assistant Cloud', 'Claude', 'Spotify', 'Microsoft 365', 'Deezer'], dolar: { valor: dollar, data: '14/10/2026' } };
+      return { dicas: tips, assinaturas: subscriptions, conferindo: false, catalogo: F.map(f => f.nome), dolar: { valor: dollar, data: '14/10/2026' } };
     },
     async checkTips() { await waits(900); return this.dicas(); },
     // oportunidades na prévia: taxas de exemplo do Tesouro Direto (inventadas) e uma página de ofertas de um banco inventado

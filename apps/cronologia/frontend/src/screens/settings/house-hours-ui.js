@@ -88,14 +88,11 @@ export function quietField(host) {
   </div>`;
 }
 
-const OFTEN = [[15, "15 min"], [30, "30 min"], [60, "1 hora"], [180, "3 horas"], [360, "6 horas"]];
+const OFTEN = { start: READ_EVERY.base, ready: [15, 30, 60, 180, 360], low: READ_EVERY.min, high: READ_EVERY.max, unit: ["minuto", "minutos"], text: (n) => (n < 60 || n % 60 ? `${n} min` : n === 60 ? "1 hora" : `${n / 60} horas`), title: "Ler os avisos a cada", icon: "clock" };
 /** Mais opções do Tempo: de quanto em quanto ler os avisos, com o que isso gasta por dia. */
 export function readingField(host, bytes) {
   const now = readEvery(host._app("tempo_cada", null));
   const mb = Math.round((bytes * 1440) / now / 1024 / 1024);
-  return html`<details class="score-set more-options" style="padding:0"><summary><span>Mais opções</span>${icon("chevron-down")}</summary>
-    <div class="field" data-reading><span class="flabel">Ler os avisos a cada</span>
-      <div class="chip-row" role="group" aria-label="Ler os avisos a cada">${OFTEN.map(([n, name]) => html`<button type="button" class="pick ${n === now ? "on" : ""}" aria-pressed=${n === now ? "true" : "false"} @click=${() => host._saveAppPrefs({ tempo_cada: n === READ_EVERY.base ? null : n })}>${icon("clock")}<span>${name}</span></button>`)}</div>
-      <span class="field-hint">${icon("info")}<span>${bytes ? `Gasta perto de ${mb < 1 ? "1" : mb.toLocaleString("pt-BR")} MB de internet por dia. ` : ""}Um tempo maior gasta menos, e o aviso pode demorar esse tempo para chegar.</span></span>
-    </div></details>`;
+  return host._copyNumbers.fold("weather", () => html`${host._copyNumbers.field("tempo_cada", OFTEN, now)}
+    <span class="field-hint">${icon("info")}<span>${bytes ? `Gasta perto de ${mb < 1 ? "1" : mb.toLocaleString("pt-BR")} MB de internet por dia. ` : ""}Um tempo maior gasta menos, e o aviso pode demorar esse tempo para chegar.</span></span>`);
 }

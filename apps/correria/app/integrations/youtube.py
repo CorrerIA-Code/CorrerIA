@@ -12,8 +12,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import contextlib
+from helpers import key_shape
 from services import service_errors
 from shared import api_versions, safe_files
+from shared import home_country
 
 API = os.environ.get("CORRERIA_YOUTUBE_API", "https://www.googleapis.com/youtube/{v}")
 OEMBED = os.environ.get("CORRERIA_YOUTUBE_OEMBED", "https://www.youtube.com/oembed")
@@ -22,7 +24,7 @@ LIST_RE = re.compile(r"^[A-Za-z0-9_-]{10,64}$")
 KEY_RE = re.compile(r"^[A-Za-z0-9_-]{20,80}$")
 HOSTS = ("youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com")
 RECENT_PAGE = 20  # quantos dos vistos a tela mostra antes do Mostrar mais
-MAX_RESULTS = 12
+MAX_RESULTS = 50  # o que o YouTube manda por busca; gasta o mesmo que pedir uma
 QUOTA_ENDED = "As buscas do dia da chave do YouTube acabaram. Amanhã voltam; colar o link funciona sempre."
 REQUEST_VALID = 120  # o pedido da IA espera a Tela cheia abrir por até 2 minutos
 TEST_ID = "M7lc1UVf-VE"  # o vídeo de exemplo da própria API do YouTube (videos.list custa 1 da cota; a busca, 100)
@@ -134,7 +136,7 @@ def fetch(key, q, limit=MAX_RESULTS):
     if not key:
         raise YouTubeError("Para procurar pelo nome, ponha a chave do YouTube em Configurações › Integrações › YouTube. Colar o link funciona sem ela.")
     url = api_versions.address("youtube", API) + "/search?" + urllib.parse.urlencode({"part": "snippet", "type": "video", "maxResults": limit, "q": q,
-                                                     "regionCode": "BR", "relevanceLanguage": "pt", "key": key})
+                                                     "relevanceLanguage": "pt", "key": key, **({"regionCode": here} if (here := home_country.told()) else {})})
     try:
         d = _grab(url)
     except urllib.error.HTTPError as e:
@@ -160,16 +162,15 @@ def _text(t, n=160):
 def testar_chave(key):
     """Confere a chave com o videos.list (1 da cota). ValueError com o motivo."""
     key = str(key or "").strip()
-    if not KEY_RE.match(key):
-        raise ValueError("Essa chave parece incompleta. Ela começa com AIza e tem 39 letras.")
-    url = api_versions.address("youtube", API) + "/videos?" + urllib.parse.urlencode({"part": "id", "id": TEST_ID, "key": key})
-    try:
-        _grab(url)
-    except urllib.error.HTTPError as e:
-        raise ValueError(_reason(e)) from None
-    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
-        raise ValueError("O YouTube não respondeu. Tente de novo.") from None
-    return key
+    with key_shape.tested(key, "YouTube", KEY_RE, "AIza"):
+        url = api_versions.address("youtube", API) + "/videos?" + urllib.parse.urlencode({"part": "id", "id": TEST_ID, "key": key})
+        try:
+            _grab(url)
+        except urllib.error.HTTPError as e:
+            raise ValueError(_reason(e)) from None
+        except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
+            raise ValueError("O YouTube não respondeu. Tente de novo.") from None
+        return key
 
 
 def title(v):

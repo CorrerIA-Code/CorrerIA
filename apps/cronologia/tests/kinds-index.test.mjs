@@ -341,13 +341,13 @@ describe("buildIndex: bills", () => {
   const C = (v = "R$ 119,90") => `#conta\nValor: ${v}`;
   const bill = (summary, day) => allDay(summary, day, C(), { uid: `b-${summary}` });
 
-  it("open ones from the last 2 months up to the next 8 days", () => {
+  it("every open one up to the next 8 days", () => {
     const ix = index([bill("Antiga", "2026-08-31"), bill("Atrasada", "2026-10-23"), bill("Hoje", TODAY), bill("Em 8 dias", "2026-11-10"), bill("Em 9 dias", "2026-11-11")]);
     assert.deepEqual(
       ix.bills.map((b) => b.summary),
-      ["Atrasada", "Hoje", "Em 8 dias"],
+      ["Antiga", "Atrasada", "Hoje", "Em 8 dias"],
     );
-    const [late, today, soon] = ix.bills;
+    const [, late, today, soon] = ix.bills;
     assert.equal(late.overdue, true);
     assert.equal(today.overdue, false);
     assert.equal(soon.overdue, false);
@@ -355,12 +355,15 @@ describe("buildIndex: bills", () => {
     assert.equal(today.due, TODAY);
     assert.equal(today.paid, null);
   });
-  it("the 62-day boundary", () => {
-    const ix = index([bill("62", addDaysYmd(TODAY, -62)), bill("63", addDaysYmd(TODAY, -63))]);
-    assert.deepEqual(
-      ix.bills.map((b) => b.summary),
-      ["62"],
-    );
+  it("an open one never goes away: while the marks are at hand, by the missing mark; after that, when it was noted in time", () => {
+    const [near, noted, old] = [bill("Perto", addDaysYmd(TODAY, -63)), bill("Anotada", addDaysYmd(TODAY, -300)), bill("Sem saber", addDaysYmd(TODAY, -300))];
+    const names = (ix) => ix.bills.map((b) => b.summary);
+    assert.deepEqual(names(index([near, noted, old])), ["Perto"], "sem anotação, a de antes pode ter sido paga: as marcas dela já saíram dos dados de todo dia");
+    const opened = { [keyOf(noted)]: 1 };
+    assert.deepEqual(names(index([near, noted, old], { abertas: opened })), ["Anotada", "Perto"]);
+    assert.deepEqual(names(index([noted], { abertas: opened, checks: { [keyOf(noted)]: check(at(2026, 10, 20), { kind: "conta" }) } })), [], "paga: sai");
+    const aging = index([bill("Vai", addDaysYmd(TODAY, -80)), near]);
+    assert.deepEqual(Object.keys(aging.abertas).length, 1, "anotada antes de as marcas saírem");
   });
   it("paid before today: only the ones due from yesterday on", () => {
     const a = bill("Paga ontem, vencia ontem", "2026-11-01");
@@ -503,14 +506,14 @@ describe("buildIndex: catalog (Mais › Rotinas)", () => {
       ],
     );
   });
-  it("bills: an unpaid one from the last 2 months stays (late); paid or older ones go", () => {
+  it("bills: an unpaid one stays (late); paid ones go", () => {
     const unpaid = allDay("Internet", "2026-10-20", "#conta\nValor: 119,90", { uid: "net" });
     const paid = allDay("Água", "2026-10-20", "#conta\nValor: 80", { uid: "agua" });
     const old = allDay("IPTU", "2026-08-01", "#conta\nValor: 300", { uid: "iptu" });
     const ix = index([unpaid, paid, old], { checks: { [keyOf(paid)]: check(at(2026, 10, 21)) } });
     assert.deepEqual(
       ix.catalog.map((c) => [c.summary, c.late]),
-      [["Internet", true]],
+      [["Internet", true], ["IPTU", true]],
     );
   });
 });
@@ -549,10 +552,11 @@ describe("buildIndex: a rotina «Só uma vez» que ficou por fazer (1.232.4)", (
     assert.deepEqual([row(ix), ix.routines[0].part.done], [[["Buscar o documento", 3, false, false]], 0.5]);
     assert.equal(ix.catalog.length, 1);
   });
-  it("fica por 62 dias, como a conta", () => {
-    assert.equal(index([doc("2026-09-01")]).routines[0].late, 62);
-    const stale = index([doc("2026-08-31")]);
-    assert.deepEqual([stale.routines, stale.catalog], [[], []]);
+  it("fica até alguém marcar, como a conta", () => {
+    assert.equal(index([doc("2026-08-31")]).routines[0].late, 63);
+    const old = doc("2026-02-01");
+    assert.deepEqual([index([old]).routines, index([old]).catalog], [[], []], "ninguém anotou: pode ter sido feita");
+    assert.equal(index([old], { abertas: { [keyOf(old)]: 1 } }).routines[0].late > 250, true);
   });
   it("desde: as que acabaram antes desse dia não voltam (a de ontem segue como sempre)", () => {
     const occs = [doc("2026-10-26"), doc("2026-10-24", { uid: "doc2", days: 3 }), doc("2026-10-25", { uid: "doc3" })];

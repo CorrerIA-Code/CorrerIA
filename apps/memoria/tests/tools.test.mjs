@@ -459,7 +459,7 @@ test("1.53.0: alterar_blocos: a categoria e de quem é de vários blocos", () =>
 
 test("1.53.0: opcoes, mudar_opcoes (pelo caminho da tela) e fazer_backup", async () => {
   const s = house();
-  assert.deepEqual(read(s, "opcoes"), { periodos: { manha: "05:00", tarde: "12:00", noite: "18:00" }, letra_de_mao: false, modo_de_ver: "caderno", usar_categorias: true, controle_por_pessoa: true, tela_cheia: true, sensor: true, usar_ia: true, usar_comodos: false, usar_equipamentos: false, usar_bens: false, backup_sozinho: true, gravar_conversa: false, gravar_ate_horas: 2, receita_da_internet: false, procurar_nas_fotos: false });
+  assert.deepEqual(read(s, "opcoes"), { periodos: { manha: "05:00", tarde: "12:00", noite: "18:00" }, letra_de_mao: false, modo_de_ver: "caderno", usar_categorias: true, controle_por_pessoa: true, tela_cheia: true, sensor: true, usar_ia: true, usar_comodos: false, usar_equipamentos: false, usar_bens: false, backup_sozinho: true, backup_dias: 7, backup_guardar: 10, backup_livre: 2000, versoes_guardar: 3, uso_ia_dias: 120, apagados_dias: 30, historico_dias: 0, falar_minutos: 2, foto_lado: 1600, gravar_conversa: false, gravar_ate_horas: 2, receita_da_internet: false, procurar_nas_fotos: false });
   const seenItems = [];
   const apply = (x) => (seenItems.push(x), s.saveSettings(x));
   const r = callTool("mudar_opcoes", { manha: "6:30", noite: "19:00", letra_de_mao: true, modo_de_ver: "rolar", usar_categorias: false }, { store: s, now: NOW, aplicar: apply });
@@ -476,6 +476,9 @@ test("1.53.0: opcoes, mudar_opcoes (pelo caminho da tela) e fazer_backup", async
   o = read(s, "opcoes");
   assert.deepEqual([o.modo_de_ver, o.controle_por_pessoa, o.sensor, o.usar_categorias], ["caderno", false, false, true]);
   bad(s, "mudar_opcoes", {}, /Nada a mudar/);
+  assert.match(run(s, "mudar_opcoes", { backup_guardar: 0, versoes_guardar: 12 }).texto, /na pasta share: Todos; .*: 12 versões/);
+  assert.deepEqual([read(s, "opcoes").backup_guardar, read(s, "opcoes").versoes_guardar, read(s, "opcoes").backup_dias], [0, 12, 7]);
+  bad(s, "mudar_opcoes", { backup_dias: 91 }, /backup_dias: de 1 a 90 dias/);
   bad(s, "mudar_opcoes", { tarde: "meio-dia" }, /tarde: HH:MM/);
   bad(s, "mudar_opcoes", { sensor: "sim" }, /sensor: true ou false/);
   bad(s, "mudar_opcoes", { modo_de_ver: "lista" }, /caderno ou rolar/);

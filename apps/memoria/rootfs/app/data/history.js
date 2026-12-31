@@ -1,18 +1,18 @@
 // O histórico que os Gráficos
 // precisam e os dados não guardam (ele só sabe quando cada folha foi criada e mudada por último).
 // - historico_edicoes: a cada dia, as folhas escritas ou mudadas em cada bloco por pessoa ({"bloco|pessoa": n}; cada
-//   folha conta uma vez por dia e pessoa) e os blocos marcados no Agora. Fica 400 dias.
+//   folha conta uma vez por dia e pessoa) e os blocos marcados no Agora. Fica o prazo que a casa escolheu.
 // - historico_checks: cada item aberto das caixas de marcar, pela chave (o id da folha e um resumo do texto: o texto
-//   não vai), com o dia desde quando está aberto e, quando vira ☑, o dia em que foi feito. Os feitos ficam 400 dias; um
+//   não vai), com o dia desde quando está aberto e, quando vira ☑, o dia em que foi feito. Os feitos ficam o mesmo prazo; um
 //   item que já estava aberto antes do registro conta da primeira vez em que se vê (a última mudança da folha).
 // Os dois no banco (data/tables.js), gravados meio segundo depois da última mudança. Um erro ao ler ou gravar só vai para o log:
 // o histórico nunca segura nem derruba um pedido. O que não deu para ler nunca é gravado por cima.
 import { daysBetween, itemsOf, itemKey } from "../services/chart-data.js";
 import { toIsoDay } from "../shared/dates.js";
+import { daysOf } from "../shared/kept-copies.js";
 
 export const EDITIONS = "historico_edicoes";
 export const CHECKS = "historico_checks";
-export const STORE_DAYS = 400;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const day = (v) => (typeof v === "string" && DAY_RE.test(v) ? v : "");
@@ -20,7 +20,8 @@ const shortName = (person) => String(person || "").replace(/[|\s]+/g, " ").trim(
 
 export class History {
   /** banco: o shared/database.js; agora: o relógio (os testes trocam). */
-  constructor(bank, log, { agora: now = () => Date.now() } = {}) {
+  constructor(bank, log, { agora: now = () => Date.now(), options = () => ({}) } = {}) {
+    this.options = options; // o que a casa escolheu (shared/kept-copies.js)
     this.banco = bank;
     this.log = log;
     this.agora = now;
@@ -206,10 +207,10 @@ export class History {
     return { desde: this.ed.desde < this.ck.desde ? this.ed.desde : this.ck.desde, edicoes: editions, marcas: brands, checks };
   }
 
-  /** Tira o que passou dos 400 dias. */
+  /** Tira o que passou do prazo da casa. */
   _prune() {
-    const today = this._today();
-    const stale = (d) => !day(d) || daysBetween(d, today) > STORE_DAYS;
+    const today = this._today(), days = daysOf(this.options(), "historico_dias");
+    const stale = (d) => !day(d) || daysBetween(d, today) > days;
     for (const d of Object.keys(this.ed.dias)) if (stale(d)) delete this.ed.dias[d];
     for (const d of Object.keys(this.ed.marcas)) if (stale(d)) delete this.ed.marcas[d];
     for (const [k, e] of Object.entries(this.ck.itens)) if (e && e.f && stale(e.f)) delete this.ck.itens[k];

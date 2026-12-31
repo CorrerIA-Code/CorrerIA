@@ -298,8 +298,8 @@ class TheOtherReader(Base):
 
     def test_in_the_cloud(self):
         self.crawl.headers = {}
-        with self.assertRaisesRegex(ValueError, "começa com sk_live_"):
-            A.test_key("abc")
+        with self.assertRaisesRegex(ValueError, "não aceitou a chave.*começam com sk_live_"):
+            A.test_key("outro-jeito-de-chave")
         with self.assertRaisesRegex(ValueError, "não aceitou a chave"):
             A.test_key("sk_live_outraChaveInventada")
         S.save_config({"crawl4ai_key": A.test_key(KEY)})

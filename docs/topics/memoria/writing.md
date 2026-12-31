@@ -8,7 +8,7 @@
 - **Continuar**, no **Adicionar**, abre a última folha que você escreveu hoje, em qualquer aparelho.
 - **Adicionar e abrir outro**, ao lado do **Adicionar**, cria e deixa a janela aberta, limpa, para o próximo. No bloco, com a mesma categoria, de quem é e o papel.
 
-O **⋯** da folha tem o horário próprio, mover para outro bloco, **Adicionar link**, copiar o texto, **Wi-Fi da visita**, **Versões desta folha** e apagar. Com algum item marcado, também **Limpar marcados**, com **Desfazer**. A folha apagada fica 30 dias em **Mais › Configurações › Dados › Apagados**.
+O **⋯** da folha tem o horário próprio, mover para outro bloco, **Adicionar link**, copiar o texto, **Wi-Fi da visita**, **Versões desta folha** e apagar. Com algum item marcado, também **Limpar marcados**, com **Desfazer**. A folha apagada fica em **Mais › Configurações › Dados › Apagados**.
 
 **Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O MemorIA guarda uma versão quando a folha muda depois de uma hora parada, e nenhuma sai.
 

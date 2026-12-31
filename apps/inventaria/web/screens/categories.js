@@ -15,6 +15,7 @@ import { $, $$, cursorNo, ic, plural } from "../helpers/format.js";
 import { asText, html, nothing, chunks, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { FIXED_CATS } from "./item-parts.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // -- Categorias: uma tela própria, no menu Mais. Uma linha por categoria, com o ícone na cor dela e quantos itens; o toque abre a janela com o nome
 // e a cor; no fim, Nova categoria
@@ -55,7 +56,7 @@ export function openCatName(id = null, kind = "") {
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("tag", id ? "Editar categoria" : "Nova categoria")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-cn><div class="fold-all-line dt-window"><button type="button" class="fold-all-button" data-cabecas=".field.foldable > [aria-expanded]" data-escopo="^.dlg-b" data-min="1" tabindex="-1" hidden></button></div><div class="form">
           ${pinned ? html`<div><p class="news-of">${old}</p><p class="help">As novidades e os recursos usam esta categoria: o nome não muda.</p></div>`
-          : html`<div class="field"><label for="cn-name">Nome</label><textarea id="cn-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60" placeholder="${cons ? "Ex.: Piscina" : "Ex.: Ferramentas"}" autocomplete="off" .value=${valorVivo(old)}></textarea></div>`}
+          : html`<div class="field"><label for="cn-name">Nome</label><textarea id="cn-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="${NAME}" placeholder="${cons ? "Ex.: Piscina" : "Ex.: Ferramentas"}" autocomplete="off" .value=${valorVivo(old)}></textarea></div>`}
           ${chooses ? html`<div class="field"><span class="lbl" id="cn-kind-l">Tipo</span><div class="seg cn-kind" role="group" aria-labelledby="cn-kind-l">${kindBtns()}</div></div>` : ""}
           ${colorField("cn-cor", color0)}
           <div class="formerr" data-err hidden></div>

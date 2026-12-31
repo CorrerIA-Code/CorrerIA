@@ -29,13 +29,13 @@ class Request(UnitBase):
 
 
 class CleaningList(UnitBase):
-    def test_nomes_curtos_sem_repetir_no_maximo_12_e_a_fonte(self):
+    def test_nomes_curtos_sem_repetir_e_a_fonte(self):
         raw = {"produto": " TV  55 ", "recursos": ["HDR", {"nome": "hdr", "detalhe": "x"}, {"name": "Wi-Fi", "detail": "Rede"}, {"nome": ""}, 3]
                + [{"nome": f"R{i}"} for i in range(20)], "fonte": "https://fab.exemplo/tv"}
         r = S.rec_clean(raw)
         self.assertEqual(r["produto"], "TV 55")
         self.assertEqual([x["nome"] for x in r["recursos"]][:3], ["HDR", "Wi-Fi", "R0"])
-        self.assertEqual(len(r["recursos"]), 12)
+        self.assertEqual(len(r["recursos"]), 22)
         self.assertEqual((r["fonte"], r["site"]), ("https://fab.exemplo/tv", "fab.exemplo"))
         self.assertEqual(S.rec_clean({"recursos": [], "fonte": "javascript:alert(1)"})["fonte"], "")
         self.assertEqual(S.rec_clean("nada")["recursos"], [])

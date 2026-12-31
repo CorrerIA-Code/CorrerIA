@@ -81,10 +81,10 @@ class TestAdjustmentsAndEntries(unittest.TestCase):
                                   {"data": "2026-12-02", "horas": 8}, {"id": "", "data": "2026-12-02", "horas": 8},
                                   {"id": "z" * 50, "data": "2026-12-03", "horas": 4, "obs": "o" * 300}])
         self.assertEqual(ls[0], {"id": "h2026-12-01", "data": "2026-12-01", "horas": 8, "obs": "projeto azul"})
-        self.assertEqual((len(ls), len(ls[1]["id"]), len(ls[1]["obs"])), (2, 40, 200))
+        self.assertEqual((len(ls), len(ls[1]["id"]), len(ls[1]["obs"])), (2, 40, 300))
         self.assertEqual(hourly_salary.clear_hour_entries("lixo"), [])
-        many = [throw_entry("2026-12-01", 1, f"i{k}") for k in range(hourly_salary.MAX_HOUR_ENTRIES + 3)]
-        self.assertEqual(hourly_salary.clear_hour_entries(many)[0]["id"], "i3", "ficam as últimas")
+        many = [throw_entry("2026-12-01", 1, f"i{k}") for k in range(6000)]
+        self.assertEqual(len(hourly_salary.clear_hour_entries(many)), 6000, "nenhuma sai")
 
     def test_o_horario_das_horas(self):
         # O Início, o Fim e a Pausa
@@ -242,7 +242,7 @@ class TestDaysWithoutHours(unittest.TestCase):
         for v in (None, "2026-12-02", {}, 3):
             self.assertEqual(hourly_salary.clear_days_off(v), [])
         many_list = [(date(2024, 1, 1) + timedelta(days=n)).isoformat() for n in range(500)]
-        self.assertEqual(hourly_salary.clear_days_off(many_list), many_list[-hourly_salary.MAX_DAYS_OFF:], "as últimas")
+        self.assertEqual(hourly_salary.clear_days_off(many_list), many_list, "todos")
         self.assertEqual(hourly_salary.days_off({}), set())
 
 

@@ -5,6 +5,7 @@ import { header, scoreboard, whenDue } from "../components/header.js";
 import { paintSide, renderNav } from "../components/nav.js";
 import { foldTxt, moreLead, labelIc, hasAll } from "../components/search.js";
 import { TOP_SHEET, openSheet, closeSheet } from "../components/sheet.js";
+import { numberValue } from "../components/number-choice.js";
 import { render } from "../core/render.js";
 import { api, persist } from "../core/save.js";
 import { S } from "../core/state.js";
@@ -131,11 +132,11 @@ function noticesNow(h = today()) {
   if (!S.d || (!S.d.investimentos.length && !hasBox())) return [];
   return [...emailNotices(), ...bankNoticeAlerts(), ...freeNotices(h), ...refundNotices(), ...cashNotices(h), ...hoursNotices(), ...energyTariffAlerts(), ...invNotices(h), ...benefitNotices(h), ...limitNotices()];
 }
-/* O teste grátis que acaba. Ele é um fixo que ainda não cobrou nada: a primeira vez é o dia em que acaba, e o fixo guarda o gratis {link}. De 3 dias
-   antes até uma semana depois, o Agora pergunta. O free_trials.py */
+/* O teste grátis que acaba. Ele é um fixo que ainda não cobrou nada: a primeira vez é o dia em que acaba, e o fixo guarda o gratis {link}. De alguns dias
+   antes (os das Opções) até uma semana depois, o Agora pergunta. O free_trials.py */
 export const freeEnds = r => recurringDate(r, r.inicio);
 const freeOpen = (h = today()) => S.d.recorrencias.filter(r => r.gratis && r.tipo !== 'receita' && !r.fim && pData(freeEnds(r)))
-  .map(r => ({ r, dia: freeEnds(r), dias: daysBetween(h, pData(freeEnds(r))) })).filter(x => x.dias <= 3 && x.dias >= -7)
+  .map(r => ({ r, dia: freeEnds(r), dias: daysBetween(h, pData(freeEnds(r))) })).filter(x => x.dias <= numberValue('teste_dias') && x.dias >= -7)
   .sort((a, b) => a.dia.localeCompare(b.dia) || a.r.descricao.localeCompare(b.r.descricao));
 const whenFree = n => n < 0 ? 'acabou' : n === 0 ? 'acaba hoje' : n === 1 ? 'acaba amanhã' : `acaba em ${n} dias`;
 const freeNotices = h => freeOpen(h).map(({ r, dias: days }) => notice(1, { 'data-a': 'gratis', 'data-id': r.id }, days < 1 ? 'warning' : 'third', 'hourglass',
@@ -350,10 +351,11 @@ function cashNotices(h) {
     return new Map([...m].filter(x => x[1] > 0.004)); };  // a fatura só com estorno não é conta a pagar
   const row = (m, n, hue, iconName, title) => m.size ? [notice(n, { 'data-a': 'cx-ir', 'data-v': 'pendentes' }, hue, iconName, title, someNames([...m.keys()]),
     html`<div class="op-n${hue === 'warning' ? ' warning' : ''}">${brl([...m.values()].reduce((a, b) => a + b, 0), 0)}</div>`)] : [];
-  const behind = group(pend.filter(l => l.dc < hj)), todays = group(pend.filter(l => l.dc === hj)), brief = group(pend.filter(l => l.dc > hj && daysBetween(h, pData(l.dc)) <= 5));
+  const soon = numberValue('agora_dias');
+  const behind = group(pend.filter(l => l.dc < hj)), todays = group(pend.filter(l => l.dc === hj)), brief = group(pend.filter(l => l.dc > hj && daysBetween(h, pData(l.dc)) <= soon));
   return [...row(behind, behind.size, 'warning', 'alert', behind.size === 1 ? 'Uma conta atrasada' : `${behind.size} contas atrasadas`),
     ...row(todays, todays.size, 'third', 'calendar', todays.size === 1 ? 'Uma conta vence hoje' : `${todays.size} contas vencem hoje`),
-    ...row(brief, 0, 'third', 'calendar', 'Vence nos próximos 5 dias')];
+    ...row(brief, 0, 'third', 'calendar', soon === 1 ? 'Vence amanhã' : `Vence nos próximos ${soon} dias`)];
 }
 
 function sampleNotice() {

@@ -174,7 +174,7 @@ export function saveEntry(reach, isOther) {
   const f = LF, locked = lockedElectricity(f) || isHourLocked(f);
   f.erros = {};
   if (!(f.valor > 0) && !locked) f.erros.valor = 'Coloque o valor.';  // travado, o valor vem do consumo (zero no começo do mês)
-  if (!f.id && f.repete === 'parcelado' && !(+f.vezes >= 2 && +f.vezes <= 120)) f.erros.vezes = 'De 2 a 120 vezes.';
+  if (!f.id && f.repete === 'parcelado' && !(+f.vezes >= 2 && +f.vezes <= 600)) f.erros.vezes = 'De 2 a 600 vezes.';
   if (!f.id && f.repete === 'meses' && !eachForm(f)) f.erros.cada = true;
   if (!pData(f.data)) f.erros.valor = f.erros.valor || 'Data inválida.';
   const isApplying = f.tipo !== 'receita' && !!f.aporte && !!f.pago && !f.pagoOrig;

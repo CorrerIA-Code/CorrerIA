@@ -1,14 +1,14 @@
 {
  "apps/correria/app/ai/provider_apis.py": 1007,
  "apps/cronologia/frontend/preview/mock-api.js": 1150,
- "apps/cronologia/frontend/src/screens/now/memoria-card.js": 1029,
+ "apps/cronologia/frontend/src/screens/now/memoria-card.js": 1027,
  "apps/cronologia/rootfs/app/data/store.js": 1030,
- "apps/economia/app/server.py": 1086,
+ "apps/economia/app/server.py": 1084,
  "apps/economia/app/services/charts_economia.py": 928,
- "apps/gerencia/app/services/charts_gerencia.py": 912,
+ "apps/gerencia/app/services/charts_gerencia.py": 911,
  "apps/inventaria/preview/preview.js": 1216,
- "apps/memoria/rootfs/app/ai/tools.js": 1400,
+ "apps/memoria/rootfs/app/ai/tools.js": 1391,
  "apps/odisseia/app/integrations/game_stores.py": 1072,
- "apps/odisseia/app/services/title_rules.py": 1115,
+ "apps/odisseia/app/services/title_rules.py": 1108,
  "apps/resolvia/rootfs/app/data/store.js": 924
 }

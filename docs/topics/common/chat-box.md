@@ -12,7 +12,7 @@ O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem
 - **Escolher fotos**: a galeria.
 - **Escolher arquivo**: fotos e PDFs.
 ###### Só: OdisseIA
-**Escolher fotos**, o botão da foto, manda junto até 6 fotos (pelo CorrerIA, até 5): um pôster, um print de um streaming, a capa de um jogo ou uma lista escrita. A IA propõe pôr os títulos na lista.
+**Escolher fotos**, o botão da foto, manda junto quantas fotos couberem num pedido: um pôster, um print de um streaming, a capa de um jogo ou uma lista escrita. A IA propõe pôr os títulos na lista.
 ###### Em todos
 
 **Adicionar mais**, embaixo dos arquivos, abre o mesmo de novo. No app do Home Assistant no Android, a galeria entrega um arquivo por vez: escolha um e toque em **Adicionar mais**. No computador, o **Ctrl+V** com uma foto ou um PDF copiado também anexa; um texto colado vai para a caixa. Na conversa fica só o nome do arquivo.

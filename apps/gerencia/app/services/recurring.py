@@ -31,7 +31,7 @@ def discounts_of(l):
 # O Outro do Repetir é o fixo de tantos em tantos meses, guardado com freq "meses" e o cada (24 = a cada 2 anos). O todo mês não tem freq, e
 # o todo ano é "anual". O mesmo formato vale no /api/integracao/nova (o CronologIA).
 REPEATS = ("nao", "mensal", "anual", "meses")
-OTHER_UNTIL = {"dias": 365, "meses": 120}  # a faixa do número do Outro: de 1 a tanto
+OTHER_UNTIL = {"dias": 3650, "meses": 600}  # o número do Outro: só contra um digitado errado
 
 
 def other_number(unit, n):

@@ -147,14 +147,14 @@ describe("Ler com IA: fotos e PDF", () => {
     assert.deepEqual(ha.naHora, [true, true, true], "os arquivos estavam lá quando a IA leu");
     assert.deepEqual(await emptied(media), [], "e saíram depois");
 
-    // uma foto só; no máximo 6
+    // uma foto só; quantas forem
     const one = homeHA({ response: { data: { content: "Recado da Ana" } } }, { mediaDir: media });
     const photos = Array.from({ length: 8 }, () => ({ data: png, mime: "image/jpeg" }));
     assert.equal((await newOne(one, media).extract({ images: photos.slice(0, 1) })).text, "Recado da Ana");
     assert.match(one.pedidos.find((m) => m.type === "call_service").service_data.instructions, /Transcreva esta foto de uma página/);
-    const sixItems = homeHA({ response: { data: "ok" } }, { mediaDir: media });
-    await newOne(sixItems, media).extract({ images: photos });
-    assert.equal(sixItems.pedidos.find((m) => m.type === "call_service").service_data.attachments.length, 6);
+    const many = homeHA({ response: { data: "ok" } }, { mediaDir: media });
+    await newOne(many, media).extract({ images: photos });
+    assert.deepEqual(many.pedidos.filter((m) => m.type === "call_service").map((m) => m.service_data.attachments.length), [6, 2], "em partes, e vão todas");
   });
 
   it("revisão: um arquivo que não é foto nem PDF (ou sem o tipo) é recusado antes de ir à IA, como na Conversa", async () => {

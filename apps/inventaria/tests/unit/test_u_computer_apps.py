@@ -51,7 +51,7 @@ class ItemList(Base):
         self.assertApiError(409, self.new_item, "EDITOR facil", msg_part="já está na lista")
         self.assertApiError(400, self.new_item, "   ", msg_part="Escreva o nome")
         self.assertApiError(400, server.pc_new, {"nome": 5}, msg_part="Escreva o nome")
-        self.assertApiError(400, self.new_item, "x" * 61, msg_part="até 60")
+        self.assertApiError(400, self.new_item, "x" * 201, msg_part="mais curto")
         kept = server.DATABASE.read("apps_pc")["apps"]["pc.editor_facil"]
         self.assertEqual((kept["origem"], kept["nome"]), ("manual", "Editor Fácil"))
 
@@ -61,11 +61,24 @@ class ItemList(Base):
         self.assertEqual(self.new_item("Editor fácil?")["id"], "pc.editor_facil_3")
         self.assertEqual(server._pc_id("!!!", ()), "pc.app", "sem letras, app")
 
-    def test_ate_200(self):
-        with mock.patch.object(server, "PC_MAX", 2):
-            self.new_item("Um")
-            self.new_item("Dois")
-            self.assertApiError(400, self.new_item, "Três", msg_part="até 2 apps do computador")
+    def test_quantos_a_casa_tiver(self):
+        server._pc_add([f"Programa {n}" for n in range(450)], "ia")
+        self.assertEqual(len(server.pc_read()["apps"]), 450)
+
+    def test_muitos_prints_e_um_texto_comprido_em_partes(self):
+        """Cada pedido leva 6 prints; o que falhar é dito, e o que foi lido fica."""
+        ha, seen = self.fake_ha(), []
+
+        def reply(kind, payload):
+            seen.append(payload)
+            return "sem JSON" if len(seen) == 2 else json.dumps({"apps": [{"nome": f"Programa {len(seen)}"}]})
+        with mock.patch.object(server, "AI_MOCK", False):
+            ha.ai_reply = reply
+            r = server.read_pc({"fotos": [PNG] * 14, "texto": "\n".join(f"Linha {n} do texto" for n in range(1000))})
+        self.assertEqual([len(p.get("attachments") or []) for p in seen], [6, 6, 2, 0])
+        self.assertEqual(([x["nome"] for x in r["apps"]], r["faltou"], r["partes"]), (["Programa 1", "Programa 3", "Programa 4"], 1, 4))
+        texts = "".join(p["instructions"] for p in seen)
+        self.assertTrue(all(f"Linha {n} do texto" in texts for n in (0, 500, 999)), "o texto inteiro vai")
 
     def test_le_so_o_que_vale(self):
         server.DATABASE.write("apps_pc", {"apps": {"pc.bom": {"nome": "Bom"}, "pc.vazio": {"nome": " "}, "com.celular": {"nome": "Do celular"},
@@ -129,8 +142,8 @@ class Locate(Base):
                 {"nome": "Editor  Fácil", "sistema": False}, {"nome": "editor fácil"}, {"nome": ""}, "lixo",
                 {"nome": "Driver de vídeo", "sistema": True}, {"nome": "x" * 80}]})
             got = server.read_pc({"fotos": [PNG], "texto": "e o Editor Fácil"})["apps"]
-            self.assertEqual([(x["nome"], x["sistema"]) for x in got], [("Editor Fácil", False), ("Driver de vídeo", True), ("x" * 60, False)],
-                             "sem repetir, sem nome vazio, o nome cortado em 60")
+            self.assertEqual([(x["nome"], x["sistema"]) for x in got], [("Editor Fácil", False), ("Driver de vídeo", True), ("x" * 80, False)],
+                             "sem repetir, sem nome vazio")
             b = ha.calls("POST", "/core/api/services/ai_task")[-1]["body"]
             self.assertEqual(b["task_name"], "InventarIA: encontrar apps do computador")
             self.assertIn("e o Editor Fácil", b["instructions"])

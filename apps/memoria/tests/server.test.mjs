@@ -782,7 +782,7 @@ test("the edges of the server: what is too big, what is not JSON, a page already
 test("Memória da IA: a tela lê, guarda e apaga; fica na pasta share da casa, para todos os apps", async () => {
   const c = await screen();
   const SHARE = dir; // SHARE_DIR é a pasta do app (share/memoria): a da casa é a de cima
-    assert.deepEqual(await c.call("memoria/memoria_ia/get"), { lista: [], max: 60 });
+    assert.deepEqual(await c.call("memoria/memoria_ia/get"), { lista: [], max: 1000 });
   const r = await c.call("memoria/memoria_ia/add", { texto: "  O café é   sempre o da marca azul " });
   assert.deepEqual(r.lista.map((x) => [x.texto, x.app]), [["O café é sempre o da marca azul", "MemorIA"]]);
   const file = path.join(SHARE, "familia", "memoria_ia.json");

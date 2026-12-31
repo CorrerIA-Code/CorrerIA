@@ -5,6 +5,8 @@ import { warrantyDays } from "../services/repairs.js";
 import { STALE_DAYS, STALE_RANGE, TIME_MAX } from "../services/per-task.js";
 import { taskProps } from "./task-fields.js";
 import { BY } from "../services/split-tasks.js";
+import { toolFields } from "../shared/house-numbers.js";
+import { WITH_PHOTOS as COPY_NUMBERS } from "../shared/kept-copies.js";
 
 export const MAX_LIMIT = 500;
 export const NO_NOTES = "A opção Observações está desligada no ResolvIA (Mais › Configurações › Opções › Exibição).";
@@ -50,6 +52,7 @@ export function toolList(on) {
         // As paradas (a etapa Tarefas paradas das rondas do CorrerIA 1.41.0)
         na_lista_ha_dias: { type: "integer", minimum: 1, maximum: 3650, description: "Só as pendentes que estão na lista há pelo menos tantos dias (a mais antiga primeiro); cada uma vem com na_lista_ha_dias. O ResolvIA conta desde que viu a tarefa." },
         limite: { type: "integer", minimum: 1, maximum: MAX_LIMIT, description: "Padrão: 200." },
+        a_partir_de: { type: "integer", minimum: 1, description: "Para ver o resto de uma lista: o proximo da resposta anterior." },
       }),
       grava: false,
     },
@@ -121,14 +124,14 @@ export function toolList(on) {
     {
       nome: "apagados",
       titulo: "Apagados",
-      descricao: "As tarefas apagadas nos últimos 30 dias, a mais nova primeiro, com o id para resolvia_trazer_de_volta.",
+      descricao: "As tarefas apagadas que a casa ainda guarda, a mais nova primeiro, com o id para resolvia_trazer_de_volta.",
       entrada: obj({}),
       grava: false,
     },
     {
       nome: "trazer_de_volta",
       titulo: "Trazer de volta",
-      descricao: "Põe de volta na lista uma tarefa apagada nos últimos 30 dias (o id de resolvia_apagados, ou o da resposta de resolvia_apagar_tarefa, para desfazer): com o prazo, as notas, a repetição e o resto.",
+      descricao: "Põe de volta na lista uma tarefa apagada que a casa ainda guarda (o id de resolvia_apagados, ou o da resposta de resolvia_apagar_tarefa, para desfazer): com o prazo, as notas, a repetição e o resto.",
       entrada: obj({ id: { type: "string", description: "O id de resolvia_apagados." } }, ["id"]),
       grava: true,
     },
@@ -302,6 +305,7 @@ export function toolList(on) {
         horario_aviso: { type: "string", description: "HH:MM" },
         aviso_dias_antes: { type: "integer", minimum: 0, maximum: 30, description: "O aviso também fala do que vence daqui a N dias; 0: só no dia." },
         backup_sozinho: { type: "boolean", description: "Um backup por semana na pasta share, sem ninguém tocar. Ligado de início." },
+        ...toolFields(COPY_NUMBERS),
         aviso_para: { type: "array", items: { type: "string" }, description: "Os nomes das pessoas da casa; vazia: todas." },
       }),
       grava: true,

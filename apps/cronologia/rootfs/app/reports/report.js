@@ -48,6 +48,7 @@ export const mixWhite = (hex, k) => {
 const cleanTxt = (s) => String(s || "").replace(/(?![©®™])\p{Extended_Pictographic}|[\u{FE0F}\u{200D}\u{20E3}\u{1F3FB}-\u{1F3FF}]/gu, "").replace(/\s+/g, " ").trim();
 
 /** Resolve o período pedido em datas [startYmd, endYmd] inclusivas e rótulo legível. semana: o dia em que ela começa. */
+export const MAX_REPORT_DAYS = 3_660; // dez anos por vez, o mesmo que a tela aceita
 export function rangeFromKey(dateRange = "30d", now = new Date(), { inicio: start = "", fim: end = "", semana: week = 1 } = {}) {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   let s = addDays(today, -29);
@@ -79,8 +80,7 @@ export function rangeFromKey(dateRange = "30d", now = new Date(), { inicio: star
     const ds = parseYmd(start);
     const src = parseYmd(end);
     if (ds && src && ds <= src) {
-      // a revisão: até um ano (como o «Último ano»); mais que isso, o ano que acaba no fim escolhido
-      s = Math.round((src - ds) / DAY_MS) > 365 ? addDays(src, -365) : ds;
+      s = Math.round((src - ds) / DAY_MS) > MAX_REPORT_DAYS ? addDays(src, -MAX_REPORT_DAYS) : ds;
       e = src;
       label = `${brOf(toIsoDay(s))} a ${brOf(toIsoDay(e))}`;
     }

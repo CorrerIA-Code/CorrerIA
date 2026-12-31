@@ -18,6 +18,8 @@ import { MANUAL } from "./manual.js";
 import { notesOfModels } from "./event-details.js";
 import { FOOTBALL_TOOL, QUOTAS_TOOL } from "./outside-tools.js";
 import { IDS as ALLERGY_IDS } from "../services/allergies.js";
+import { toolFields } from "../shared/house-numbers.js";
+import { COPY_NUMBERS } from "../shared/kept-copies.js";
 import { HOUR_FIELDS } from "./hour-options.js";
 import { READ_EVERY, SNOOZE } from "../services/house-hours.js";
 import { POINTS_MAX } from "../helpers/plenty.js";
@@ -65,6 +67,7 @@ export const TOOLS = [
       busca: { type: "string", description: "Parte do título, do local ou das observações." },
       calendario: { type: "string", description: "Id ou nome do calendário (de cronologia_cadastros)." },
       limite: { type: "integer", minimum: 1, maximum: MAX_LIST, description: "Padrão: 200." },
+      a_partir_de: { type: "integer", minimum: 1, description: "Para ver o resto de uma lista: o proximo da resposta anterior." },
     }),
   },
   {
@@ -184,7 +187,7 @@ export const TOOLS = [
     titulo: "Apagados",
     grava: false,
     descricao:
-      "O que saiu pelo CronologIA nos últimos 30 dias (na tela ou por aqui): compromissos, rotinas, remédios, contas e manutenções, o mais novo primeiro, com o id para cronologia_trazer_de_volta. saiu: a série toda, só um dia dela ou deste em diante.",
+      "O que saiu pelo CronologIA e a casa ainda guarda (na tela ou por aqui): compromissos, rotinas, remédios, contas e manutenções, o mais novo primeiro, com o id para cronologia_trazer_de_volta. saiu: a série toda, só um dia dela ou deste em diante.",
     entrada: obj({}),
   },
   {
@@ -192,7 +195,7 @@ export const TOOLS = [
     titulo: "Trazer de volta",
     grava: true,
     descricao:
-      "Põe de volta no calendário o que foi apagado nos últimos 30 dias (o id de cronologia_apagados, ou o da resposta de cronologia_apagar_compromisso, para desfazer): com a repetição, a hora, quem faz, os pontos, as observações, os anexos e o que já estava marcado.",
+      "Põe de volta no calendário o que foi apagado e a casa ainda guarda (o id de cronologia_apagados, ou o da resposta de cronologia_apagar_compromisso, para desfazer): com a repetição, a hora, quem faz, os pontos, as observações, os anexos e o que já estava marcado.",
     entrada: obj(
       {
         id: { type: "string", description: "O id de cronologia_apagados." },
@@ -216,7 +219,7 @@ export const TOOLS = [
     grava: true,
     descricao:
       "Marca um remédio como tomado, uma rotina ou manutenção como feita ou uma conta como paga (o id de cronologia_resumo; contas do GerencIA também). Com feito false, desfaz. quem: quem fez (ganha os pontos do placar); todos: cada pessoa do placar ganha os pontos inteiros; sem quem, a pessoa que está usando. parte (só rotina): feita em parte, 25, 50 ou 75% (ganha essa parte dos pontos; o resto vai para o dia seguinte); o que falta ou menos: o resto, feita. data (só conta do GerencIA): o dia em que foi paga.",
-    entrada: obj({ id: ID, feito: { type: "boolean", description: "Padrão: true." }, km: { type: "integer", minimum: 0, description: "manutenção de um carro: os quilômetros do painel agora; sem ele, a conta do CronologIA." }, quem: { type: "string", description: "Quem fez (uma pessoa do placar) ou todos." }, parte: { type: "integer", enum: [25, 50, 75], description: "Feita em parte (só rotina): a porcentagem." }, data: { type: "string", description: "AAAA-MM-DD, de 60 dias atrás até hoje. Padrão: hoje." } }, ["id"]),
+    entrada: obj({ id: ID, feito: { type: "boolean", description: "Padrão: true." }, km: { type: "integer", minimum: 0, description: "manutenção de um carro: os quilômetros do painel agora; sem ele, a conta do CronologIA." }, quem: { type: "string", description: "Quem fez (uma pessoa do placar) ou todos." }, parte: { type: "integer", enum: [25, 50, 75], description: "Feita em parte (só rotina): a porcentagem." }, data: { type: "string", description: "AAAA-MM-DD, hoje ou um dia que já passou. Padrão: hoje." } }, ["id"]),
   },
   {
     // Lembrar alguém, o da ficha
@@ -401,6 +404,7 @@ export const TOOLS = [
       sensores: { type: "boolean" },
       feriados: { type: "boolean", description: "Os feriados nacionais na tela e o Pular feriados das rotinas (Opções › Feriados)." },
       backup_sozinho: { type: "boolean", description: "Um backup por semana na pasta share, sem ninguém tocar. Ligado de início." },
+      ...toolFields(COPY_NUMBERS),
       resolvia: { type: "boolean" },
       gerencia: { type: "boolean" },
       memoria: { type: "boolean" },

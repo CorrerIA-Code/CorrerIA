@@ -20,11 +20,12 @@ import { filtersHtml } from "./cash.js";
 import { brandsG, marginG, pctG, jumpG, signalTone, one1 } from "./charts.js";
 import { contributionInvs, round2 } from "./entry-form-parts.js";
 import { CACHE, niceStep } from "./investments-charts.js";
+import { NAME } from "../shared/text-sizes.js";
 
 /* --------- fluxo de caixa */
 // Período escolhido: "atrás" conta o mês atual (12 atrás = os últimos 12 meses, com este); "à frente" vem depois dele.
 // Sem nenhum mês atrás, o mês atual é o primeiro dos "à frente" (12 à frente = este e os 11 seguintes), como antes.
-const PER_MAX = 60;
+const PER_MAX = 600;  // só contra um número digitado errado
 function flowMonths() {
   const p = S.ui.cxPeriodo;
   if (p === 'passado') return [12, 0];
@@ -50,7 +51,7 @@ export function openPeriod() {
       <div class="form-field per-months" data-junta><div class="lbl">Meses</div><div class="duo">
         <div class="prefix"><input id="per-behind" class="inp" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(a0)} aria-label="Meses para trás"><span>para trás</span></div>
         <div class="prefix"><input id="per-front" class="inp" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(f0)} aria-label="Meses à frente"><span>à frente</span></div></div>
-        <div class="help-text">Os meses para trás contam o mês atual. Até ${PER_MAX} para cada lado.</div></div>`,
+        <div class="help-text">Os meses para trás contam o mês atual.</div></div>`,
     pe: html`<button class="btn pri is-wide" data-a="cx-per-ok">${ic('fluxo')}Ver no fluxo</button>`,
   }));
 }
@@ -240,7 +241,7 @@ export function openSafeMove(signal, id) {
     return {
       titulo: leaves ? 'Gastou' : 'Pôr dinheiro', icone: leaves ? 'minus' : 'plus',
       corpo: html`<div class="form-field"><label for="savings-value">Quanto</label><div class="prefix large" ${classes({ error: f.erros.valor })}><span>R$</span><input id="savings-value" data-cof="valor" inputmode="numeric" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00"></div>${f.erros.valor ? html`<div class="msg-error">${f.erros.valor}</div>` : ''}</div>
-        <div class="form-field"><label for="savings-name">${leaves ? 'Com o quê' : 'De onde veio'}</label><input id="savings-name" class="inp" data-cof="nome" maxlength="60" .value=${valorVivo(f.nome)} placeholder="${leaves ? 'Ex.: figurinhas' : 'Ex.: presente da avó'}" autocomplete="off"></div>
+        <div class="form-field"><label for="savings-name">${leaves ? 'Com o quê' : 'De onde veio'}</label><input id="savings-name" class="inp" data-cof="nome" maxlength="${NAME}" .value=${valorVivo(f.nome)} placeholder="${leaves ? 'Ex.: figurinhas' : 'Ex.: presente da avó'}" autocomplete="off"></div>
         ${dateField('cof-data', 'Data', f.data, { 'data-cof': 'data' }, { tipo: 'passado', max: iso(today()) })}`,
       pe: html`${f.id ? trashFooter('cofre-mov-apagar') : ''}<button class="btn pri" data-a="cofre-mov-ok">${ic('check')}Salvar</button>`,
     };
@@ -262,7 +263,7 @@ export function openWantSafe() {
   FCOF = { nome: c.quer?.nome || '', valor: c.quer?.valor || 0, tinha: !!c.quer, erros: {} };
   openSheet(() => ({
     titulo: 'O que quer comprar', icone: 'target',
-    corpo: html`<div class="form-field"><label for="savings-name">Nome</label><input id="savings-name" class="inp" ${classes({ error: FCOF.erros.nome })} data-cof="nome" maxlength="60" .value=${valorVivo(FCOF.nome)} placeholder="Ex.: patins" autocomplete="off">${FCOF.erros.nome ? html`<div class="msg-error">${FCOF.erros.nome}</div>` : ''}</div>
+    corpo: html`<div class="form-field"><label for="savings-name">Nome</label><input id="savings-name" class="inp" ${classes({ error: FCOF.erros.nome })} data-cof="nome" maxlength="${NAME}" .value=${valorVivo(FCOF.nome)} placeholder="Ex.: patins" autocomplete="off">${FCOF.erros.nome ? html`<div class="msg-error">${FCOF.erros.nome}</div>` : ''}</div>
       <div class="form-field"><label for="savings-value">Quanto custa</label><div class="prefix" ${classes({ error: FCOF.erros.valor })}><span>R$</span><input id="savings-value" data-cof="valor" inputmode="numeric" .value=${valorVivo(FCOF.valor ? NF2.format(FCOF.valor) : '')} placeholder="0,00"></div>${FCOF.erros.valor ? html`<div class="msg-error">${FCOF.erros.valor}</div>` : ''}</div>`,
     pe: html`${FCOF.tinha ? trashFooter('cofre-quer-tirar') : ''}<button class="btn pri" data-a="cofre-quer-ok">${ic('check')}Salvar</button>`,
   }), null, true);

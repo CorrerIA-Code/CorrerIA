@@ -20,7 +20,7 @@ from shared import internet
 API = os.environ.get("CORRERIA_PACOTEVICIO_API", "")  # só para testes, no lugar do da tabela
 SITE = "https://pacotevicio.dev"
 CREDIT = "Rastreio fornecido por PacoteVicio.dev"  # onde não cabe o histórico: o quadro, o aviso no celular
-KEY_RE = re.compile(r"pv1_[A-Za-z0-9_-]{16,200}")
+KEY_RE = re.compile(r"pv1_[A-Za-z0-9_-]{16,200}$")
 DOCUMENT = "X-Tracking-Document"  # o cabeçalho do CPF; o catálogo diz quem o exige
 COURIER_RE = re.compile(r"[a-z0-9_-]{2,30}")
 TIMEOUT = 35  # lá, a espera pela transportadora vai até 30 segundos

@@ -10,7 +10,7 @@ import { attrs, draw, html, live, chunks } from "../shared/lit.js";
 // ------------------------------------------------------------------ Imprimir etiqueta o nome grande, o código e o QR Code que abre a lista do
 // cômodo ou da zona no Home Assistant (o endereço do Atalho no celular), em folhas A4 (o room_label.py). Com as zonas ligadas, uma etiqueta de cada
 // uma das marcadas
-const ETQ = [["pequena", "Pequena", "6 × 4 cm", 21], ["media", "Média", "10 × 7 cm", 8], ["grande", "Grande", "20 × 14 cm", 2]], ETQ_MAX = 200;
+const ETQ = [["pequena", "Pequena", "6 × 4 cm", 21], ["media", "Média", "10 × 7 cm", 8], ["grande", "Grande", "20 × 14 cm", 2]], ETQ_MAX = 5000;
 const noProtocol = (u) => u.replace(/^https?:\/\//, "");
 export function openTag(id, zone = "") {
   const r = D.roomById.get(id);
@@ -27,7 +27,7 @@ export function openTag(id, zone = "") {
             <div class="chips grid durs" role="radiogroup" aria-labelledby="label-l-size">${ETQ.map(([k, t, m]) => html`<label class="chip label-size"><input type="radio" name="etq-tam" value="${k}" .checked=${live(k === F.tam)}>${icTxt("tag", html`${t}<small>${m}</small>`)}</label>`)}</div></div>
           <div class="field"><span class="lbl" id="label-l-n">${oti("layers")}Quantas</span>
             <div class="chips grid label-n" role="radiogroup" aria-labelledby="label-l-n">${["1", "2", "4"].map((n) => chip("etq-n", n, n, n === F.n, "tag"))}${chip("etq-n", "outra", "Outro", false, "edit")}</div>
-            <div class="sale-price-other" data-etq-outro hidden><input id="label-n-n" class="input" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="Ex.: 6" aria-label="Quantas etiquetas"></div>
+            <div class="sale-price-other" data-etq-outro hidden><input id="label-n-n" class="input" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done" placeholder="Ex.: 6" aria-label="Quantas etiquetas"></div>
             <p class="help" data-etq-conta></p></div>
           <div class="field foldable" data-etq-campo><span class="lbl" id="label-l-end">${oti("external")}Endereço no QR Code</span><div class="label-f" data-etq-end></div></div>
         </div></form>
@@ -40,7 +40,7 @@ export function openTag(id, zone = "") {
     const src1 = (iconName) => ({ cls: "", attr: null, ico: ic(iconName, "sm") });
     draw(chunks([bt("", "O cômodo todo", F.de.has(""), src1("rooms")), zoneList.map((z) => bt(z, z, F.de.has(z), src1("pin"))), zoneList.length > 1 ? bt("*", "Todas", F.de.size === zoneList.length + 1, src1("checks")) : ""]), src);
   };
-  const each = () => (F.n === "outra" ? (/^\d{1,3}$/.test(otherN.value.trim()) ? +otherN.value : 0) : +F.n);
+  const each = () => (F.n === "outra" ? (/^\d{1,4}$/.test(otherN.value.trim()) ? +otherN.value : 0) : +F.n);
   const total = () => each() * F.de.size;
   const href = () => {
     const cs = [...F.de].filter(Boolean), q = new URLSearchParams({ comodo: id, tamanho: F.tam, quantas: String(each()), endereco: F.base });

@@ -6,6 +6,7 @@ from integrations import shared_data
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import entries
+from shared.text_sizes import NAME
 
 
 FDS_ARG = {"mantem": "", "seguinte": "seg", "anterior": "sex", "segunda": "seg", "sexta": "sex"}  # segunda e sexta: as de antes
@@ -52,7 +53,7 @@ def _new_recurring(d, a, today):
     try:
         freq = calc.repetition(repeats, each)
     except ValueError:
-        raise definitions.ToolError("cada: de 2 a 120 meses (24 = a cada 2 anos).") from None
+        raise definitions.ToolError("cada: de 2 a 600 meses (24 = a cada 2 anos).") from None
     r = {"id": "r-" + shared_data.uid(), "tipo": kind, "descricao": desc, "valor": value, "categoria": cat, "conta": account, "cartao": card,
          "obs": "", "dia": data.day, "inicio": data.isoformat()[:7], "fim": None, **freq}
     if a.get("fim_de_semana") is not None and _fds(a["fim_de_semana"]):
@@ -88,7 +89,7 @@ def _edit_recurring(d, a, today):
     before = dict(r)
     mud = []
     if a.get("descricao") not in (None, ""):
-        r["descricao"] = values._text(a["descricao"], 60)
+        r["descricao"] = values._text(a["descricao"], NAME)
         mud.append("descrição")
     if a.get("valor") is not None:
         c = hourly_salary.config(d)

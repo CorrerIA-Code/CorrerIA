@@ -1,5 +1,34 @@
 # Mudanças
 
+## 1.266.0
+
+- **Tabela FIPE sem o código**: num veículo, toque em **Escolher marca e modelo** e escolha a marca, o modelo e o ano. Vale para carros, motos e caminhões, e a IA também acha pelo nome.
+- **Fotos e anexos**: cada item guarda quantos você quiser. Antes, paravam em 12 fotos e 6 anexos, e o que vinha a mais pelo CorrerIA sumia sem aviso.
+- **Juntar**: vale para dois ou mais itens, e as fotos e os anexos de todos ficam. Antes, eram de 2 a 6, e o que não cabia ficava de fora.
+- **Novidades**: aparecem todas as que a pesquisa achou, e um **recall** não fica mais atrás de três atualizações. As dispensadas também ficam lembradas.
+- **Apps do celular e do computador**: entram quantos você tiver, e a leitura por foto vai em partes, com quantos prints quiser. Se uma parte não for lida, a tela diz.
+- **Notas fiscais**: a IA completa e separa por categoria todas as linhas, e uma nota já lançada nunca é esquecida.
+- **Etiquetas, peças de reposição, apps escolhidos e nomes de quem pegou emprestado**: ficam todos.
+- **Conversa**: pode mandar quantas fotos e PDFs quiser. A IA cadastra e muda de cômodo quantos itens você pedir.
+- **Nomes e textos**: nomes de até 200 letras e textos de até 4.000 em todos os campos.
+- **Sensores**: a lista vai inteira até o tamanho que o Home Assistant guarda. O que não couber aparece contado em **mais**.
+- **Google Cloud Vision**: em **Mais opções**, escolha quanto usar das fotos grátis do mês, de 10% a 100%. De início, 90%.
+- **Falar**: em **Falar › Mais opções**, escolha por quanto tempo o microfone ouve de uma vez, de 1 a 5 minutos. De início, 2.
+- **Fotos novas**: em **Onde ficam os dados › Mais opções**, escolha guardar menor (1.200 pixels), normal (1.600) ou maior (2.400), para ler a letra miúda.
+- **Conversa**: a IA lembra da conversa inteira, e não só das últimas mensagens. Numa muito comprida, saem as mais velhas.
+- **A IA e as listas compridas**: a busca de itens, as novidades e os vendidos dizem quantos há e trazem o resto, uma parte de cada vez.
+- **Anotações do MemorIA**: a folha comprida aparece inteira na ficha do item.
+- **Escrever logo que a janela abre**: numa categoria nova, as primeiras letras não somem mais.
+- **Garantia**: escolha quantos dias antes avisar a garantia que vence e o prazo de devolver, em **Opções › Garantia**. As **Garantias vencendo** do Agora e do CorrerIA usam o mesmo prazo. O gráfico tem o dele, até 2 anos à frente.
+- **Itens valiosos**: escolha em **Opções** a partir de quanto um item entra nos **Valiosos sem foto**, nos Gráficos, no PDF e no CorrerIA.
+- **Foto e fala**: a foto da estante com 40 coisas traz as 40, e a fala também. Antes, vinham 25, sem dizer que faltou. Se a IA deixar algo de fora, a tela avisa e pede outra foto.
+- **Backup na pasta share**: em **Mais opções**, escolha de quantos em quantos dias o backup sozinho é criado, quantos ficam e quanto espaço deixar livre. As **Versões anteriores** também têm o quantas guardar.
+- **Apagados**: ficam o tempo que você escolher, de 7 dias a **Sempre**, com as fotos e os anexos. E ficam todos: antes, eram só os 300 mais novos, e quem apagava uma lista grande perdia os primeiros sem aviso.
+- **Uso da IA**: pode ficar guardado por mais tempo, até **Sempre**, em **Onde ficam os dados › Mais opções**.
+- **Memória da IA**: cabem quantas frases você quiser. Antes, paravam em 60. O cartão diz quanto elas gastam em cada pergunta.
+- **Fotos e PDFs pelo CorrerIA**: vão quantos couberem no tamanho de um pedido. Antes, eram no máximo 5.
+- Os números de início são os de sempre: quem não mexer não nota diferença.
+
 ## 1.264.18
 
 - **Consertos**: o botão do WhatsApp de quem consertou usa o código do país da casa. Precisa do ResolvIA 2.212.0. O nome e o que foi feito vêm inteiros.

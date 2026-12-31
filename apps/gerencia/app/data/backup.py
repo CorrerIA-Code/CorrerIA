@@ -5,6 +5,7 @@ import threading
 import time
 
 from ai import conversation
+from shared import kept_copies
 from data import bank_notices, exports, store
 from integrations import apps, bill_emails
 from services import benefits, due_dates
@@ -54,7 +55,7 @@ def auto_backup(now=None):
         if d["ajustes"].get("backup_auto") is False or empty_home(d) or not exports.missing_backup(now):
             return None
         if exports.without_space():
-            settings.log("Backup sozinho: parado, há menos de 2 GB livres na pasta share")
+            settings.log("Backup sozinho: parado, falta espaço livre na pasta share")
             return None
         name = _write_backup(d)["arquivo"]
         settings.log("Backup sozinho:", name)
@@ -78,9 +79,11 @@ def enable_auto_backup(enable):
     if not enable:
         return "Criar backup sozinho: desligado."
     if exports.without_space():
-        return "Criar backup sozinho: ligado, mas parado: há menos de 2 GB livres no Home Assistant. Libere espaço."
+        return "Criar backup sozinho: ligado, mas parado: falta espaço livre no Home Assistant. Libere espaço."
     threading.Thread(target=auto_backup, daemon=True).start()
-    return f"Criar backup sozinho: ligado. Um por semana na pasta share/gerencia, e ficam os {exports.MAX_BACKUPS} últimos."
+    days = kept_copies.days(store.load()["ajustes"])
+    every = {1: "Um por dia", 7: "Um por semana"}.get(days, f"Um a cada {days} dias")
+    return f"Criar backup sozinho: ligado. {every}, na pasta share/gerencia."
 
 
 def daily_backup():

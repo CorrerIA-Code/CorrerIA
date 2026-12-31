@@ -52,7 +52,7 @@ class TestInstructions(unittest.TestCase):
         self.assertNotIn('"lancamentos":[]', t)
         self.assertNotIn("Também pode conversar sobre qualquer outro assunto", t)
         conversation = t.split("A conversa (a última mensagem é a que você responde agora):\n", 1)[1].split("\n\n")[0].splitlines()
-        self.assertEqual(len(conversation), chat.MAX_HISTORY)
+        self.assertEqual(len(conversation), 32, "a conversa inteira")
         self.assertEqual(conversation[-2:], ["IA: resposta", "Pessoa: Quanto gastei?"])
 
     def test_na_conversa_do_correria(self):
@@ -281,7 +281,7 @@ class TestRoute(unittest.TestCase):
         st, _, r = self.s.post("/api/integracao/conversa", {"texto": "", "anexos": [{"tipo": "text/plain", "b64": b64(b"oi")}]}, header_map=hdr)
         self.assertEqual(r["resposta"], "Esse tipo de arquivo eu não leio. Mande uma foto ou um PDF.")
         with open(self.file, encoding="utf-8") as f:
-            self.assertEqual(json.load(f)["anexos_max"], 6)
+            self.assertEqual(json.load(f)["anexos_max"], 1000, "todos os da mensagem")
 
     def test_ferramentas(self):
         self.enable(True, ia=False)

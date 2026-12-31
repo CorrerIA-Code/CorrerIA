@@ -55,7 +55,7 @@ class Store(Base):
         with self.assertRaises(S.ApiError):
             self.store.set_taste(self.sab["id"], {"gosto": "talvez"}, "Ana")
         with self.assertRaises(S.ApiError):
-            self.store.set_taste(self.sab["id"], {"gosto": "amei", "porque": "x" * 301}, "Ana")
+            self.store.set_taste(self.sab["id"], {"gosto": "amei", "porque": "x" * 4001}, "Ana")
         living_room = self.store.create_room({"name": "Sala"})
         tv = self.store.create_items([{"room": living_room["id"], "name": "TV"}], "Ana")[0]
         with self.assertRaises(S.ApiError) as cm:
@@ -169,18 +169,16 @@ class Disliked(Base):
 
     def test_erros(self):
         for body, part in (({"tipo": "loja", "nome": "X"}, "tipo"), ({"tipo": "marca", "nome": " "}, "nome"),
-                             ({"tipo": "marca", "nome": "x" * 81}, "nome"), ("x", "tipo")):
+                             ({"tipo": "marca", "nome": "x" * 201}, "nome"), ("x", "tipo")):
             with self.assertRaises(S.ApiError) as cm:
                 self.store.add_disliked(body, "Ana")
             self.assertIn(part, cm.exception.msg)
         with self.assertRaises(S.ApiError) as cm:
             self.store.remove_disliked("od-nada")
         self.assertEqual(cm.exception.status, 404)
-        with mock.patch.object(S, "MAX_DISLIKED", 1):
-            self.store.add_disliked({"tipo": "marca", "nome": "Rex"}, "Ana")
-            with self.assertRaises(S.ApiError) as cm:
-                self.store.add_disliked({"tipo": "marca", "nome": "Mimi"}, "Ana")
-            self.assertEqual(cm.exception.status, 409)
+        for n in range(150):
+            self.store.add_disliked({"tipo": "marca", "nome": f"Marca {n}"}, "Ana")
+        self.assertEqual(len(self.store.disliked()), 150, "quantos a pessoa tiver")
         # o id de um que já existe não é reaproveitado por outro
         o = self.store.disliked()[0]
         self.assertNotEqual(self.store.add_disliked({"tipo": "produto", "nome": "Aurora", "id": o["id"]}, "Ana")["id"], o["id"])
@@ -459,13 +457,9 @@ class Edit(Base):
         self.assertApiError(404, self.store.edit_disliked, "od-nada", {"nome": "X"}, msg_part="Esta marca ou produto não está mais nos odiados.")
         self.assertApiError(404, self.store.edit_disliked, o["id"], {"nome": "X"}, "amados", msg_part="não está mais nos amados.")
         for body, part in (("x", "Mande"), ({"lista": "talvez"}, "lista vale"), ({"tipo": "loja"}, "tipo vale"), ({"nome": " "}, "nome"),
-                             ({"nome": "x" * 81}, "nome"), ({"porque": "x" * 301}, "por quê")):
+                             ({"nome": "x" * 201}, "nome"), ({"porque": "x" * 4001}, "por quê")):
             self.assertApiError(400, self.store.edit_disliked, o["id"], body, msg_part=part)
         self.assertEqual(self.store.disliked(), [o])
-        with mock.patch.object(S, "MAX_DISLIKED", 1):
-            self.store.add_disliked({"tipo": "marca", "nome": "Mimi"}, "Ana", "amados")
-            self.assertApiError(409, self.store.edit_disliked, o["id"], {"lista": "amados"}, msg_part="tire algum antes")
-            self.assertEqual(self.store.edit_disliked(o["id"], {"nome": "Rexona"})["nome"], "Rexona", "na mesma lista, o limite não conta")
 
     def test_o_economia_e_a_ia_leem_o_nome_novo(self):
         o = self.store.add_disliked({"tipo": "marca", "nome": "Rexx"}, "Ana")

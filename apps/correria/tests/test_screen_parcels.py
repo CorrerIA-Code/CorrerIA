@@ -56,10 +56,13 @@ class TheStores(FromScreen):
                 self.pg.evaluate("CORRERIA_TESTE.S.tela = 'opcoes'; CORRERIA_TESTE.render()")
                 self.pg.click(sw)
                 self.notice("Encomendas por e-mail ligadas")
-                with mock.patch.object(S.EMAILS, "stores", lambda: [{"dominio": "lojasol.exemplo", "nome": "Loja Sol", "n": 3}, {"dominio": "lojalua.exemplo", "nome": "Loja Lua", "n": 1}]):
+                with mock.patch.object(S.EMAILS, "stores", lambda turn=0: {"mais": turn < 1, "lojas": [{"dominio": "lojadovento.exemplo", "nome": "", "n": 1}] if turn else [{"dominio": "lojasol.exemplo", "nome": "Loja Sol", "n": 3}, {"dominio": "lojalua.exemplo", "nome": "Loja Lua", "n": 1}]}):
                     self.pg.click("#deliveries-stores")
                     self.pg.wait_for_selector('[data-a="entregas-de"][data-v="lojalua.exemplo"]')
-                self.assertEqual(self.group("De quais lojas"), [["lojasol.exemplo", False], ["lojalua.exemplo", False], ["Outro", False]])
+                    self.pg.click("#deliveries-more")  # a loja usada há meses
+                    self.pg.wait_for_selector('[data-a="entregas-de"][data-v="lojadovento.exemplo"]')
+                    self.pg.wait_for_selector("#deliveries-more", state="detached")
+                self.assertEqual(self.group("De quais lojas"), [["lojasol.exemplo", False], ["lojalua.exemplo", False], ["lojadovento.exemplo", False], ["Outro", False]])
                 self.pg.click('[data-a="entregas-de"][data-v="lojasol.exemplo"]')
                 self.waits(entregas=["lojasol.exemplo"])
                 self.pg.click('[data-a="entregas-outro"]')
@@ -92,11 +95,11 @@ class TheStores(FromScreen):
         self.with_emails()
         S.EMAILS.do_change({"entregas_on": True})
         self.card(width=390, height=800)
-        with mock.patch.object(S.EMAILS, "stores", lambda: []):
+        with mock.patch.object(S.EMAILS, "stores", lambda turn=0: {"lojas": [], "mais": False}):
             self.pg.click("#deliveries-stores")
-            self.sees("#deliveries-from", "Nenhuma outra loja nos e-mails dos últimos 3 meses.")
+            self.sees("#deliveries-from", "Nenhuma outra loja nos e-mails.")
 
-        def falls():
+        def falls(_turn):
             raise ValueError("O Google não respondeu.")
         with mock.patch.object(S.EMAILS, "stores", falls):
             self.pg.click("#deliveries-stores")

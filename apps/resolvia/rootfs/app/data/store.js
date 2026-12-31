@@ -12,6 +12,8 @@ import { FIELDS, withAmount, dayOk, cleanField, withoutOverdue, STALE_DAYS, stal
 import { StoreBase, stamp } from "../shared/store-base.js";
 import { taskKey } from "../helpers/task-key.js";
 import { cleanByTask, withTask } from "./by-task.js";
+import { checked } from "../shared/house-numbers.js";
+import { WITH_PHOTOS as COPY_NUMBERS } from "../shared/kept-copies.js";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const str = (v, max) => (typeof v === "string" && v.trim() ? v.slice(0, max) : null);
@@ -71,6 +73,7 @@ const APP_FIELDS = {
   due_alert_days: ["integer"],
   // Mais > Configurações > Dados › Criar backup sozinho: one a week in the share folder; On unless turned off (only false is kept)
   backup_auto: ["boolean"],
+  ...Object.fromEntries(Object.keys(COPY_NUMBERS).map((key) => [key, ["number", COPY_NUMBERS[key]]])), // … › how many copies, how long and how much to leave free
   // Mais > Configurações > Integrações > Sensores no Home Assistant: true = on (off unless turned on)
   sensors_on: ["boolean"],
   // Mais > Configurações > Integrações > Cômodos do InventarIA: true = each task can have a room (off unless turned on)
@@ -816,6 +819,7 @@ export class Store extends StoreBase {
         if (!Number.isInteger(value)) throw new Error(`${key} must be an integer`);
         out[key] = value;
       }
+      else if (type === "number") out[key] = checked(limit, value, key);
       else if (type === "string") {
         if (typeof value !== "string") throw new Error(`${key} must be text`);
         out[key] = value.trim().slice(0, limit);

@@ -7,11 +7,12 @@ import { S } from "../core/state.js";
 import { aiRead } from "../screens/ai-reader.js";
 import { html, live } from "../shared/lit.js";
 import { SimulatedRecorder } from "../shared/voice-demo.js";
-import { Recorder, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
+import { Recorder, talkFor, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
 import { usageChartData } from "./ai-usage.js";
 import { ic } from "./date-field.js";
 import { iaOn, moreSection } from "./search.js";
 import { TOP_SHEET, renderSheet } from "./sheet.js";
+import { numberValue } from "./number-choice.js";
 
 /* --------- leitor por IA (caixa e investimentos) */
 export let AIS = null;
@@ -63,6 +64,7 @@ export async function startSpeech() {
   }
   if (!AIS || AIS.etapa !== 'voz') { if (REC) REC.cancel(); REC = null; return; }
   AIS.rec = 'on'; renderSheet();
+  talkFor(numberValue('falar_minutos'));
   clearInterval(recTimer);
   recTimer = setInterval(() => {
     if (!REC) return clearInterval(recTimer);

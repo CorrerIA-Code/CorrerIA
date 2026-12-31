@@ -45,7 +45,7 @@ def empty():
 
 
 def days_or(v, default_value):
-    """O Outro das buscas sozinhas (o preço do kWh, os benefícios e os planos das dicas) aceita de 1 a 365 dias."""
+    """O Outro das buscas sozinhas (o preço do kWh, os benefícios e os planos das dicas) aceita de 1 a 3650 dias."""
     try:
         return calc.other_number("dias", v)
     except ValueError:
@@ -76,6 +76,10 @@ def normalize(d):
             c["limite"] = lim
         else:
             c.pop("limite", None)
+        if lim and calc.limit_warns(c) != calc.LIMIT_WARNS:
+            c["limite_avisa"] = calc.limit_warns(c)
+        else:
+            c.pop("limite_avisa", None)
     # só um "desligado" de verdade desliga a Cor do dia e o Criar backup sozinho
     base["ajustes"]["cor_dia"] = base["ajustes"].get("cor_dia") is not False
     base["ajustes"]["backup_auto"] = base["ajustes"].get("backup_auto") is not False
@@ -89,19 +93,19 @@ def normalize(d):
     n = days_or(aj.get("dicas_freq"), 0)  # A semana, a quinzena, o mês ou, no Outro, os dias
     aj["dicas_freq"] = next((k for k, v in settings.TIPS_FREQ.items() if aj.get("dicas_freq") == k or n == v), n or settings.DEFAULT_SETTINGS["dicas_freq"])
     to = aj.get("dicas_para") if isinstance(aj.get("dicas_para"), list) else []
-    aj["dicas_para"] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))[:20]
+    aj["dicas_para"] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))
     # Faturas por e-mail: de quem (endereço ou o fim dele, como bancoazul.com.br) e quem recebe o aviso no celular
     aj["email"] = aj.get("email") is True
     aj["correria"] = aj.get("correria") is True
     aj["compras"] = aj.get("compras") is True
     aj["openfinance"] = aj.get("openfinance") is True
     outside = aj.get("compras_fora") if isinstance(aj.get("compras_fora"), list) else []
-    aj["compras_fora"] = list(dict.fromkeys(x for x in outside if isinstance(x, str) and re.fullmatch(r"sensor\.[a-z0-9_]{1,200}", x)))[:40]
+    aj["compras_fora"] = list(dict.fromkeys(x for x in outside if isinstance(x, str) and re.fullmatch(r"sensor\.[a-z0-9_]{1,200}", x)))
     sensors = (d.get("ajustes") if isinstance(d.get("ajustes"), dict) else {}).get("compras_sensores")
     aj["compras_sensores"] = notice_sensors.clean_choices(sensors) if isinstance(sensors, dict) else None if aj["compras"] else {}
     aj["email_aviso"] = aj.get("email_aviso") is True
     src = aj.get("email_de") if isinstance(aj.get("email_de"), list) else []
-    aj["email_de"] = list(dict.fromkeys(x for x in (emails.clean_sender(r) for r in src if isinstance(r, str)) if x))[:20]
+    aj["email_de"] = list(dict.fromkeys(x for x in (emails.clean_sender(r) for r in src if isinstance(r, str)) if x))
     # as regras por remetente: Sempre é um fixo (lido todo mês, o valor vai para o fixo) ou Nunca considerar
     rule_list = []
     for r in aj.get("email_remetentes") if isinstance(aj.get("email_remetentes"), list) else []:
@@ -111,9 +115,9 @@ def normalize(d):
         if not from_r or (r["acao"] == "fixo" and not (isinstance(r.get("fixo"), str) and r["fixo"].strip())):
             continue
         rule_list = [x for x in rule_list if x["de"] != from_r] + [dict({"de": from_r, "acao": r["acao"]}, **({"fixo": r["fixo"].strip()[:40]} if r["acao"] == "fixo" else {}))]
-    aj["email_remetentes"] = rule_list[-50:]
+    aj["email_remetentes"] = rule_list
     to = aj.get("email_para") if isinstance(aj.get("email_para"), list) else []
-    aj["email_para"] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))[:20]
+    aj["email_para"] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))
     # Oportunidades de investimento: os alvos e o aviso no celular (como o das dicas); as páginas de ofertas são as dos
     # bancos cadastrados (a Página de ofertas do banco: http/https). As que eram postas à mão vão para o banco delas.
     for k, (lo, hi) in settings.OP_RANGE.items():
@@ -132,20 +136,20 @@ def normalize(d):
     yes = aj.get("op_simular")  # quanto simular nas oportunidades (R$ 10 mil rendem…)
     aj["op_simular"] = round(float(yes), 2) if isinstance(yes, (int, float)) and not isinstance(yes, bool) and 100 <= yes <= 1e8 else 10000
     to = aj.get("op_para") if isinstance(aj.get("op_para"), list) else []
-    aj["op_para"] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))[:20]
+    aj["op_para"] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))
     to = aj.get("hora_aviso_para") if isinstance(aj.get("hora_aviso_para"), list) else []  # O aviso das horas do dia
-    aj["hora_aviso_para"] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))[:20]
+    aj["hora_aviso_para"] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))
     # O preço do kWh sozinho e o aviso dele
     aj["en_cada"] = days_or(aj.get("en_cada"), 0)  # de quantos em quantos dias (0: nunca)
     aj["en_aviso"] = aj.get("en_aviso") is True
     to = aj.get("en_para") if isinstance(aj.get("en_para"), list) else []
-    aj["en_para"] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))[:20]
+    aj["en_para"] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))
     # O Procurar sozinho dos benefícios (Configurações › Opções › Benefícios)
     aj["ben_auto"] = aj.get("ben_auto") is True
     aj["ben_dias"] = days_or(aj.get("ben_dias"), 30)
     aj["ben_hora"] = aj.get("ben_hora") if settings.TIME_RE.match(str(aj.get("ben_hora") or "")) else settings.DEFAULT_SETTINGS["ben_hora"]
     to = aj.get("ben_para") if isinstance(aj.get("ben_para"), list) else []
-    aj["ben_para"] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))[:20]
+    aj["ben_para"] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))
     # O mês fecha e o Salário por hora
     aj["mes_fecha"] = aj.get("mes_fecha") if aj.get("mes_fecha") in calc.CLOSE_MODES else "ultimo"
     md = aj.get("mes_dia")

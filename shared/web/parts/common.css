@@ -9,6 +9,7 @@
   --dark-sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --dark-text: #eef2f6; --dark-text-2: #b6bfcb; --dark-muted: #8a94a2; --dark-danger: #ff7a6b; --dark-good: #4cd3a5;
 }
+.card > [data-more-options].is-closed:last-child { margin-bottom: -11px; } /* a linha é alta para o toque: sem isto, o cartão sobra embaixo */
 
 /* apps: correria odisseia */
 html, body { background: var(--bg); }

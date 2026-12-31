@@ -15,6 +15,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from services import number_options
 from shared import browser_agent, internet, safe_files
 from shared.house_numbers import Number, valid
 from shared.live_tables import bundled, is_page
@@ -22,7 +23,6 @@ import contextlib
 
 HOW_MANY = Number(1000, 100, 100_000, "Quantas fotos do álbum copiar", ("foto", "fotos"), "Todas")  # quem escolhe é o quadro (quantas); 0 é todas
 NEW_LIST = 300                      # num álbum maior, as que chegaram por último entram sempre; o resto, um sorteio que não muda
-FREE = 1024 * 1024 * 1024       # com menos que isso livre no disco, não copia mais
 MAX_PHOTO = 12 * 1024 * 1024
 MAX_PAGE = 12 * 1024 * 1024
 MAX_PAGES = 100                # 300 fotos em cada
@@ -298,7 +298,7 @@ class Photos:
             if self.album() != link or self.paused():
                 return ""
             os.makedirs(self.folder, mode=0o700, exist_ok=True)
-            if shutil.disk_usage(self.folder).free < FREE:
+            if shutil.disk_usage(self.folder).free < number_options.copy("fotos_livre") * 1_000_000:  # o que a casa quer deixar livre no disco
                 return NO_SPACE
             try:
                 data = self.open_(urllib.request.Request(f["url"] + DIMENSION, headers={"User-Agent": browser_agent.computer()}), MAX_PHOTO)[1]

@@ -151,7 +151,7 @@ class Module(unittest.TestCase):
                 f.write(bad)
             self.assertIsNone(C.read(self.file), bad)
         central(self.file, "http://correria:8099/", "http://10.0.0.5:8099")
-        self.assertEqual(C.read(self.file), {"url": "http://correria:8099", "ip_url": "http://10.0.0.5:8099", "rota": "/api/central/gerar",
+        self.assertEqual(C.read(self.file), {"pedido_mb": 20, "url": "http://correria:8099", "ip_url": "http://10.0.0.5:8099", "rota": "/api/central/gerar",
                                            "ia": [{"id": "correria.claude", "nome": "Claude (pelo CorrerIA)", "modelo": "modelo-claude"},
                                                   {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "modelo-gemini"}], "falas": {}})
         # só os dois ids, sem repetir; o nome de reserva; sem gerar, sem endereço ou com a rota estranha, nenhuma
@@ -237,10 +237,11 @@ class Module(unittest.TestCase):
             {"nome": "nota da tv.pdf", "tipo": "application/pdf", "base64": base64.b64encode(pdf).decode()},
             {"nome": "arquivo-3.png", "tipo": "image/png", "base64": base64.b64encode(JPG).decode()}])
         n = len(self.cr.requests)
-        for files in ([(JPG, "image/jpeg")] * 6, [(b"GIF", "image/bmp")], [("A" * (28 * 1024 * 1024), "image/jpeg")]):
+        self.assertEqual(len(C.attachments([(JPG, "image/jpeg")] * 60)), 60, "não há um máximo de arquivos")
+        for files in ([(b"GIF", "image/bmp")], [("A" * (28 * 1024 * 1024), "image/jpeg")]):
             with self.assertRaises(C.Err) as e:
                 self.generate(files=files)
-            self.assertEqual((e.exception.code, str(e.exception)), ("invalid_format", C.LIMIT))
+            self.assertEqual((e.exception.code, str(e.exception)), ("invalid_format", C.limit_text(20)))
         self.assertEqual(len(self.cr.requests), n, "nada vai")
         self.assertEqual(C.attachments([(b"x", None)])[0]["tipo"], "image/jpeg", "sem o tipo: foto")
 

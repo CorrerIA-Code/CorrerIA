@@ -89,7 +89,7 @@ class Module(unittest.TestCase):
             self.assertTrue(B.forbidden(bad), bad)
         self.assertFalse(B.forbidden(""))
         self.assertFalse(B.forbidden("Série 8"), "a linha de um produto não é o número de série")
-        self.assertEqual(len(B.cleaned("x" * 99)), 60)
+        self.assertEqual(len(B.cleaned("x" * 999)), 200)
 
     def test_a_chave_do_cache(self):
         self.assertEqual(B.key_of("Marca X", "AB-123"), "marca x|ab123")
@@ -246,11 +246,11 @@ class TheChoice(Base):
 
     def test_as_opcoes(self):
         for bad in ({"busca": "outra"}, {"busca": "propria"}, {"recall_every": 366}, {"recall_every": 2.5}, {"recall_every": True}, {"recall_hora": "9h"},
-                     {"recall_aviso": "sim"}, {"recall_para": ["todos"]}, {"recall_para": "person.ana"}, {"recall_max": 0}, {"recall_max": 101}, {"recall_max": True}):
+                     {"recall_aviso": "sim"}, {"recall_para": ["todos"]}, {"recall_para": "person.ana"}, {"recall_max": 0}, {"recall_max": 1001}, {"recall_max": True}):
             self.assertApiError(400, S.apply_settings, bad)
         # O Outro: qualquer número da faixa, e o erro diz a faixa
         self.assertApiError(400, S.apply_settings, {"recall_every": 400}, msg_part="Escolha de 1 a 365 dias.")
-        self.assertApiError(400, S.apply_settings, {"recall_max": 400}, msg_part="Escolha de 1 a 100 itens por mês.")
+        self.assertApiError(400, S.apply_settings, {"recall_max": 4000}, msg_part="Escolha de 1 a 1000 itens por mês.")
         S.apply_settings({"recall_every": 3, "recall_max": 7})
         self.assertEqual((S.recall_every(), S.recall_max(), S.fetch_info()["recall_max"]), (3, 7, 7))
         S.apply_settings({"busca": "desligado", "recall_every": 15, "recall_hora": "08:30", "recall_aviso": True,
@@ -484,8 +484,6 @@ class RecallsAndManuals(Base):
         self.assertEqual((st["stage"], st["summary"]["buscados"], st["summary"]["erros"]), ("done", 1, 1))
         for bad, part in (({"itens": "x"}, "numa lista"), ({"itens": [1]}, "numa lista"), ({"itens": [self.without["id"], self.cons["id"]]}, "pelo menos um")):
             self.assertApiError(400, S.manual_batch_start, bad, msg_part=part)
-        with mock.patch.object(S, "MAN_BATCH_MAX", 1):
-            self.assertApiError(400, S.manual_batch_start, {"itens": [self.it["id"], self.tv["id"]]}, msg_part="Até 1 de uma vez.")
 
     def test_o_limite_para_o_lote(self):
         self.fake.responses.append((429, {"erro": "Acabou o limite do InventarIA no CorrerIA."}))

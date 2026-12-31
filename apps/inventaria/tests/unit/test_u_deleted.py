@@ -64,12 +64,20 @@ class TheFile(Base):
         self.assertEqual([x["id"] for x in a.items], ["a", "b"])
         self.assertLessEqual(a.items[1]["em"], time.time(), "o relógio que andou para trás não guarda ninguém para sempre")
 
-    def test_no_maximo_300_e_30_dias(self):
+    def test_quem_apaga_mil_nao_perde_os_primeiros(self):
         a = self.ap()
-        with mock.patch.object(AP, "MAX", 3):
-            for n in range(5):
-                a.did_delete("item", [{"id": f"x-{n}", "name": f"Item {n}"}], lambda d: None)
-        self.assertEqual([x["dado"]["id"] for x in a.items], ["x-4", "x-3", "x-2"], "o mais novo primeiro")
+        a.did_delete("item", [{"id": f"x-{n}", "name": f"Item {n}"} for n in range(1000)], lambda d: None)
+        a.did_delete("item", [{"id": "x-1000", "name": "Item 1000"}], lambda d: None)
+        self.assertEqual((len(self.ap().items), a.items[0]["dado"]["id"], a.items[-1]["dado"]["id"]), (1001, "x-1000", "x-999"))
+
+    def test_o_prazo_da_casa(self):
+        a = self.ap()
+        for n in (2, 3, 4):
+            a.did_delete("item", [{"id": f"x-{n}", "name": f"Item {n}"}], lambda d: None)
+        for chosen, days, stay in ((30, 31, 0), (90, 60, 3), (90, 91, 0), (0, 5000, 3)):  # 0: para sempre
+            a.options = lambda c=chosen: {"apagados_dias": c}
+            self.assertEqual(len(a.outside(time.time() + days * DAY)), stay, (chosen, days))
+        a.options = dict
         a.items[1]["em"] -= 31 * DAY
         self.assertEqual([x["dado"]["id"] for x in a.outside()], ["x-4", "x-2"])
         self.assertEqual((a.has("x-3"), a.has("x-2"), a.grab(a.items[1]["id"])), (False, True, None))
@@ -258,6 +266,18 @@ class TheFiles(Base):
         self.assertFalse(self.no_disco("sofa.jpg") or os.path.exists(attachment))
         self.assertEqual(self.store.deleted.items, [])
 
+    def test_com_um_ano_a_foto_espera_junto(self):
+        attachment = self.deletes()
+        self.store.settings["apagados_dias"] = 365
+        S.housekeeping(self.now + 31 * DAY)
+        S.housekeeping(self.now + 300 * DAY)
+        self.assertTrue(self.no_disco("sofa.jpg") and os.path.exists(attachment), "a foto e o anexo ficam o mesmo tempo do item")
+        self.assertEqual(len(self.store.deleted.items), 1)
+        S.housekeeping(self.now + 366 * DAY)
+        self.assertEqual(self.store.deleted.items, [])
+        S.housekeeping(self.now + 400 * DAY)
+        self.assertFalse(self.no_disco("sofa.jpg") or os.path.exists(attachment))
+
     def test_a_foto_que_outro_usa_fica(self):
         self.deletes()
         self.store.update_item("sal-002", {"photos": ["sofa.jpg"]}, None)
@@ -326,7 +346,7 @@ class CorrerIA(Base):
     def test_lista_e_traz_de_volta(self):
         self.assertEqual(json.loads(self.call_fn("apagados")), {"apagados": [], "total": 0})
         txt = self.call_fn("apagar_item", {"id": "sal-001"})
-        self.assertTrue(txt.endswith("Por 30 dias, inventario_trazer_de_volta com o id sal-001 devolve com tudo."), txt)
+        self.assertTrue(txt.endswith("inventario_trazer_de_volta com o id sal-001 devolve com tudo."), txt)
         self.store.sell_item("sal-002", 10, "2026-11-01", None)
         self.assertIn("id sal-002", self.call_fn("apagar_vendido", {"id": "sal-002"}))
         self.call_fn("novo_comodo", {"nome": "Garagem"})

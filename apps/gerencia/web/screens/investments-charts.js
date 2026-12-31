@@ -75,7 +75,7 @@ export function trendGraph(itemList) {
   return page;
 }
 
-const FIXED_HZ = [1, 2, 5, 10], MAX_HZ = 50;
+const FIXED_HZ = [1, 2, 5, 10], MAX_HZ = 100;
 export function openHorizon() {
   const pre = [3, 15, 20, 25, 30, 40];
   openSheet(() => ({

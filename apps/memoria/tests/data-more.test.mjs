@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { toCSV, toMarkdown, backupZip, parseImport, fileStamp, Backups, listVersions, readVersion, MAX_BACKUPS } from "../rootfs/app/data/data.js";
+import { toCSV, toMarkdown, backupZip, parseImport, fileStamp, Backups, listVersions, readVersion } from "../rootfs/app/data/data.js";
 import { makeZip, readZip } from "../rootfs/app/shared/zip.js";
 import { home } from "./fixtures/home.mjs";
 import { bytes, tmpDir, local } from "./_helpers.mjs";
@@ -121,7 +121,6 @@ test("revisão: backups na pasta share: ficam os últimos 10 (o PADROES.md); o q
   fs.utimesSync(path.join(dir, "memoria-2025-12-31-0900.zip"), new Date(2025, 11, 31), new Date(2025, 11, 31));
   fs.writeFileSync(path.join(dir, "outra-coisa.txt"), "não é backup");
   const b = new Backups({ dir });
-  assert.equal(MAX_BACKUPS, 10);
   const newItem = await b.create(home(), "1.0.0");
   const itemList = b.list().backups.map((x) => x.name);
   assert.deepEqual(itemList, [newItem.name, ...staleList.slice(-9).reverse(), "memoria-2025-12-31-0900.zip"], "o novo e os 9 mais novos; a pasta não sai");

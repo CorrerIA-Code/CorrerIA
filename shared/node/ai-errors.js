@@ -1,17 +1,11 @@
 // Por que uma IA recusou um pedido: o limite, o crédito, o gasto da conta, o tamanho do pedido ou da resposta, ou ela fora do ar. Primeiro o que ela diz em código (o status
-// do HTTP, o error.code, o error.type e o status), que não muda com a frase; as palavras da tabela ai-errors só valem sem ele. O que ninguém reconhece aparece com a frase da
+// do HTTP, o error.code, o error.type e o status), que não muda com a frase; as palavras só valem sem ele. Os códigos e as palavras são os da tabela ai-errors. O que ninguém reconhece aparece com a frase da
 // IA. O mesmo que o shared/python/ai_errors.py.
 import fs from "node:fs";
 
 export const TABLE = "ai-errors";
 export const [LIMIT, CREDIT, SPEND, SIZE, ANSWER, DOWN] = ["limite", "credito", "gasto", "tamanho", "resposta", "fora"];
 const KINDS = [CREDIT, SPEND, ANSWER, SIZE, LIMIT, DOWN]; // nesta ordem: o crédito que acabou também vem com um 429
-const CODES = {
-  [CREDIT]: ["insufficient_quota", "payment_required", "402"],
-  [SIZE]: ["context_length_exceeded", "request_too_large", "string_above_max_length", "413"],
-  [LIMIT]: ["resource_exhausted", "rate_limit_error", "rate_limit_exceeded", "too_many_requests", "slow_down", "429"],
-  [DOWN]: ["unavailable", "deadline_exceeded", "internal", "overloaded_error", "overloaded", "api_error", "server_error", "server_is_overloaded", "service_unavailable", "timeout_error"],
-};
 const IN_TEXT = /["'](?:code|type|status|reason)["']\s*:\s*["']?([A-Za-z][A-Za-z0-9_.-]{2,60}|\d{3})\b/gi;
 const BARE = /\b(?:RESOURCE_EXHAUSTED|UNAVAILABLE|DEADLINE_EXCEEDED)\b|^\s*[45]\d\d(?=\s+[A-Z][A-Z_]{3,}\b)/g;
 const SPOKEN = /\b(?:(?<!http )error(?: code)?:?|http(?: status)?|status code:?)\s*([45]\d\d)\b/gi;
@@ -33,45 +27,50 @@ const NO_ANSWER = "A IA não respondeu. Tente de novo.";
 
 const compile = (words) => Object.fromEntries(KINDS.map((k) => [k, new RegExp(words[k].map((w) => `(?<![\\p{L}\\p{N}_])${w.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}(?![\\p{L}\\p{N}_])`).join("|").replace(/\\-/g, "-"), "u")]));
 
-function codeKind(list) {
+const pattern = (code) => new RegExp(`^${code.replace(/[.+?^${}()|[\]\\-]/g, "\\$&").replaceAll("*", ".*")}$`); // o * vale por qualquer pedaço
+const compileCodes = (codes) => Object.fromEntries(Object.entries(codes).map(([k, list]) => [k, list.map(pattern)]));
+
+function codeKind(list, known) {
   const codes = list.map((c) => String(c ?? "").trim().toLowerCase()).filter(Boolean);
-  if (codes.some((c) => /(?:spend|usage)_limit/.test(c))) return SPEND;
-  if (codes.some((c) => /^(?:credit_balance|insufficient_credit|billing_)/.test(c))) return CREDIT; // cada empresa tem o seu: credit_balance_exhausted, billing_not_active…
-  return KINDS.find((k) => (CODES[k] || []).some((c) => codes.includes(c))) || (codes.some((c) => /^5\d\d$/.test(c)) ? DOWN : "");
+  return [SPEND, ...KINDS].find((k) => (known[k] || []).some((p) => codes.some((c) => p.test(c)))) || (codes.some((c) => /^5\d\d$/.test(c)) ? DOWN : "");
 }
 const codesIn = (text) => [...[...text.matchAll(IN_TEXT), ...text.matchAll(SPOKEN)].map((m) => m[1]), ...(text.match(BARE) || [])];
-function kindOf(text, codes, words) {
-  const byCode = codeKind([...codes, ...codesIn(text)]);
+function kindOf(text, codes, { words, known }) {
+  const byCode = codeKind([...codes, ...codesIn(text)], known);
   if (byCode) return byCode;
   const low = text.toLowerCase().replace(/\s+/g, " ").trim();
   return KINDS.find((k) => words[k].test(low)) || "";
 }
 const textOf = (error) => (error == null ? "" : typeof error === "object" ? String(error.message || "") : String(error));
 
-/** Confere a tabela ({palavras: {tipo: [palavras]}, exemplos: [{erro, tipo}]}); lança um erro. Ela precisa acertar todos os exemplos dela. */
+/** Confere a tabela ({palavras: {tipo: [palavras]}, codigos: {tipo: [códigos]}, exemplos: [{erro, tipo}]}); lança um erro. Ela precisa acertar todos os exemplos dela. */
 export function checkTable(data) {
   const { palavras: words, exemplos: examples } = data || {};
   for (const k of KINDS) {
     const row = words && words[k];
     if (!Array.isArray(row) || !row.length || row.length > 60 || !row.every((w) => typeof w === "string" && w.length >= 3 && w.length <= 60 && w === w.trim().toLowerCase() && !/\p{Cc}/u.test(w))) throw new Error(`as palavras de ${k}`);
   }
+  const list = data.codigos && typeof data.codigos === "object" ? Object.entries(data.codigos) : [];
+  const good = (row) => Array.isArray(row) && row.length > 0 && row.length <= 60 && row.every((c) => typeof c === "string" && /^[a-z0-9_.*-]{3,60}$/.test(c));
+  if (![CREDIT, SPEND, SIZE, LIMIT, DOWN].every((k) => k in Object(data.codigos)) || !list.every(([k, row]) => KINDS.includes(k) && good(row))) throw new Error("os códigos dos erros da IA");
   if (!Array.isArray(examples) || examples.length < 8 || examples.length > 200 || !examples.every((x) => x && typeof x.erro === "string" && ["", ...KINDS].includes(x.tipo))) throw new Error("os exemplos dos erros da IA");
   if (new Set(examples.map((x) => x.tipo)).size !== KINDS.length + 1) throw new Error("falta um exemplo de cada tipo de erro da IA");
-  const compiled = compile(words);
+  const compiled = ofTable(data);
   for (const x of examples) {
     const found = kindOf(x.erro, [], compiled);
     if (found !== x.tipo) throw new Error(`o exemplo «${x.erro.slice(0, 60)}» deu ${found || "nada"}`);
   }
 }
 
-let words = compile(JSON.parse(fs.readFileSync(new URL(`../tables/${TABLE}.json`, import.meta.url), "utf8")).data.palavras);
+const ofTable = (data) => ({ words: compile(data.palavras), known: compileCodes(data.codigos) });
+let now = ofTable(JSON.parse(fs.readFileSync(new URL(`../tables/${TABLE}.json`, import.meta.url), "utf8")).data);
 /** Passa a valer esta tabela; quem a baixa é o módulo (shared/live-tables.js). */
 export const useTable = (data) => {
-  words = compile(data.palavras);
+  now = ofTable(data);
 };
 
 /** Por que a IA recusou: um dos tipos, ou "" quando não dá para saber. error: o texto ou o erro; codes: o status do HTTP e os códigos que quem chamou já leu. */
-export const kind = (error, ...codes) => kindOf(textOf(error), codes, words);
+export const kind = (error, ...codes) => kindOf(textOf(error), codes, now);
 /** O limite, o crédito ou o gasto acabou: chamar de novo agora não adianta. */
 export const isQuota = (error, ...codes) => [LIMIT, CREDIT, SPEND].includes(kind(error, ...codes));
 

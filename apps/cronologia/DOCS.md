@@ -161,7 +161,7 @@ O que dá para fazer depende do calendário, e o CronologIA só mostra os botõe
 | Calendário remoto (.ics), feriados | sim | não | não |
 
 - **Num compromisso que se repete**, ao salvar ou apagar você escolhe **só este compromisso** ou **este e os próximos** (para apagar, também **toda a série**).
-- **Apagar** tem o **Desfazer** no aviso. Depois, os **Apagados** trazem de volta por 30 dias (veja **Dados**).
+- **Apagar** tem o **Desfazer** no aviso. Depois, os **Apagados** trazem de volta (veja **Dados**).
 - **Se outra pessoa mudou o compromisso** enquanto a sua janela estava aberta, o **Salvar** diz o que mudou: **Ver o novo** abre como está agora, e **Salvar o meu** guarda o que está na sua janela. Se a outra pessoa apagou, **Adicionar de novo** cria com o que você escreveu; num compromisso que se repete, só o dia que estava aberto. Se houver um compromisso parecido, a janela diz qual, e **Ver o dia** abre o dia dele.
 - **Sem conexão**, o **Salvar** avisa na hora, e o que você escreveu fica na janela.
 - **Mudar de calendário** cria uma cópia no novo e apaga a original.
@@ -367,7 +367,7 @@ Sem o Home Assistant, com o aplicativo CorrerIA do Android:
 
 - **Etiqueta com outra coisa gravada**: o CronologIA pergunta antes. O **Gravar por cima** apaga o que está nela.
 - **NFC desligado no celular**: o **Ligar o NFC** leva ao ajuste do Android. Na volta, é só encostar.
-- **Sem internet na hora**: o toque fica guardado e vai sozinho quando a internet voltar, com a hora em que você encostou. Vale por 7 dias, e a resposta chega num aviso.
+- **Sem internet na hora**: o toque fica guardado e vai sozinho quando a internet voltar, com a hora em que você encostou. Vale também depois de semanas sem internet, e a resposta chega num aviso.
 - **O que fica na etiqueta**: só um código sorteado. Quem achar a etiqueta não descobre nada da casa, e o toque só vale no celular de quem entrou no site.
 - Num navegador, a opção diz que precisa do aplicativo. A etiqueta já ligada aparece, com o **Tirar**.
 
@@ -674,7 +674,7 @@ Na véspera e no dia em que a diarista vem, um cartão no **Agora** traz a mensa
 
 1. Ligue **Mais › Configurações › Opções › Dia da diarista › Preparar a mensagem**.
 2. Ponha a visita na agenda, com «Diarista» no título. Se na sua agenda ela tem outro nome, escreva em **Nome na agenda**.
-3. Escreva o **WhatsApp da diarista**, com o DDD. Sem ele, o WhatsApp pergunta para quem mandar.
+3. Escreva o **WhatsApp da diarista**, com o DDD; o de outro país, com o + e o código dele. Sem o número, o WhatsApp pergunta para quem mandar.
 
 O cartão diz por onde começar (os cômodos com rotina atrasada ou manutenção vencida) e o que falta comprar.
 
@@ -724,7 +724,7 @@ O celular avisa a hora de sair de casa para um compromisso com **Local**, com o 
 
 Em **Mais › Configurações › Integrações › Tempo**. Tudo começa desligado.
 
-- **Mostrar o tempo nos compromissos**: a linha mostra a hora em que a chuva começa e a temperatura, como **Chuva às 16h · 27°**. Usa a previsão do tempo do Home Assistant, lida a cada 30 minutos. Sem a previsão da hora, vale a do dia: **Chuva no dia · 18° a 27°**. A ficha mostra também a chance de chuva. O compromisso de dia todo só tem o tempo na ficha.
+- **Mostrar o tempo nos compromissos**: a linha mostra a hora em que a chuva começa e a temperatura, como **Chuva às 16h · 27°**. Usa a previsão do tempo do Home Assistant. Sem a previsão da hora, vale a do dia: **Chuva no dia · 18° a 27°**. A ficha mostra também a chance de chuva. O compromisso de dia todo só tem o tempo na ficha.
 - Ficam sem o tempo as reuniões pela internet (um link no **Local**), os remédios, as rotinas, as contas e os **Dias fora**.
 - **Avisar na véspera se vai chover**: no **Horário** que você escolher, cada pessoa recebe no celular os compromissos de amanhã com chuva, num aviso só. No calendário da casa, todos recebem. Conta como chuva a chance de 50% ou mais.
 - **Avisos de tempestade**: escolha o estado e a região. O CronologIA lê os avisos do INMET sozinho e manda **Perigo** e **Grande Perigo** para o celular de todos, uma vez cada um. O que começa em mais de 3 horas espera o **Não avisar entre** acabar. No alto do **Agora**, o aviso fica até acabar, com o texto e o link do INMET. No CorrerIA, ele aparece no **Hoje nos módulos** e na **Ronda do dia**. O **Perigo Potencial** não aparece.
@@ -804,7 +804,7 @@ Em **Mais › Gráficos**. O **Filtros** tem o **Período** e o **De quem é**. 
 - **Rotinas atrasadas por cômodo** (quando alguma tem cômodo): as de agora, com as manutenções vencidas. A frase diz por onde começar. A que tem dois cômodos conta nos dois.
 - **Remédios**: cada um, tomadas de previstas.
 
-Os três primeiros vêm de um histórico que o CronologIA guarda: cada dia fechado, por 400 dias, e o total de cada mês, por 36 meses. O que você marca depois, até uns 4 meses atrás, acerta o dia. Ele guarda números e o nome de quem fez, nunca o nome dos itens. Com menos de 2 semanas, o gráfico diz quantos dias já tem.
+Os três primeiros vêm de um histórico que o CronologIA guarda: cada dia fechado e o total de cada mês. Fica para sempre; para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. O que você marca depois, até uns 4 meses atrás, acerta o dia. Ele guarda números e o nome de quem fez, nunca o nome dos itens. Com menos de 2 semanas, o gráfico diz quantos dias já tem.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
@@ -812,7 +812,7 @@ Os três primeiros vêm de um histórico que o CronologIA guarda: cada dia fecha
 
 Em **Mais › Relatório**, tudo no período: o **Resumo**, os mesmos gráficos e um cartão para cada parte.
 
-- **Período**, no **Filtros**: de **Esta semana** a **Último ano**, ou **Outro**, com o **De** e o **Até**, até 1 ano por vez.
+- **Período**, no **Filtros**: de **Esta semana** a **Último ano**, ou **Outro**, com o **De** e o **Até**. Um período de vários anos demora mais para abrir.
 - **Baixar PDF**, embaixo dos Filtros: sai igual à tela.
 - As rotinas, os remédios e os compromissos dizem quantos foram feitos de quantos até agora, e o que ainda vem aparece à parte: **mais 8 até o dia 31**. Um compromisso conta como realizado depois que acaba. A manutenção e a rotina que volta depois de feita contam no dia em que venceram.
 - Se um calendário não responder, a tela e o PDF dizem qual ficou de fora.
@@ -890,7 +890,7 @@ As **contas a pagar, os fixos e as faturas do cartão** do GerencIA aparecem no 
 - **Adicionar › Conta** cria a conta no GerencIA, com a **Categoria** em botões. Lá, o **Último dia útil** também foge do feriado.
 - **Copiar código**, na conta que tem o código do boleto ou do Pix guardado no GerencIA: um toque, e é só colar no app do banco. **Confira antes de pagar** diz quando o valor ou o vencimento do código não é o da conta. O código se guarda e se troca no GerencIA, e a IA não vê.
 - **Pagar hoje**, **Pagar amanhã** e **Outro dia** (até um ano na frente), na ficha da conta, guardam o dia em que você vai pagar; o vencimento fica. Na **Tela cheia**, a conta aparece nas **Tarefas do dia** nesse dia. Um toque no marcado tira o dia; o dia que passou sai sozinho.
-- **Já foi paga?** Abra o **Outro dia** e toque no dia do pagamento, até 60 dias atrás: a conta fica paga no GerencIA naquele dia, e o **Desfazer** volta.
+- **Já foi paga?** Abra o **Outro dia** e toque no dia do pagamento, mesmo que faça tempo: a conta fica paga no GerencIA naquele dia, e o **Desfazer** volta.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/bell.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O que sai no OdisseIA
 
@@ -927,15 +927,15 @@ Uma rotina, uma manutenção ou um remédio pode ter a folha do MemorIA que expl
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar-plus.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Outlook, Google e Alexa
 
-- **Outlook**: pelo **MS365 Calendar** (HACS), que cria calendários normais no Home Assistant e, com a opção de editar, deixa criar e mudar compromissos por aqui. Precisa de um registro de app no Microsoft Entra (Azure), gratuito, que pede uma conta de trabalho ou escola ou um diretório do Entra. A outra forma é publicar o calendário no Outlook na web (Configurações > Calendário > Calendários compartilhados) e adicionar o link ICS como **Calendário remoto**: só leitura, atualizado uma vez por dia.
-- **Google Agenda**: a integração oficial do Home Assistant, atualizada a cada 15 minutos.
+- **Outlook**: pelo **MS365 Calendar** (HACS), que cria calendários normais no Home Assistant e, com a opção de editar, deixa criar e mudar compromissos por aqui. Precisa de um registro de app no Microsoft Entra (Azure), gratuito, que pede uma conta de trabalho ou escola ou um diretório do Entra. A outra forma é publicar o calendário no Outlook na web (Configurações > Calendário > Calendários compartilhados) e adicionar o link ICS como **Calendário remoto**: só leitura, e o Home Assistant atualiza sozinho.
+- **Google Agenda**: a integração oficial do Home Assistant, que a atualiza sozinho.
 - **Alexa**: ela grava compromissos na agenda vinculada no app dela (Google, Outlook ou Apple). Se essa mesma agenda estiver no Home Assistant, o que você pedir por voz aparece aqui.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/mic.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Falar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/falar.webp" width="260" alt="O Falar"></p>
 
-O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
+O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São 2 minutos de cada vez, de início; em **Configurações › Integrações › Falar › Mais opções**, escolha de 1 a 5. O que você falou vira texto, e você confere antes de guardar.
 
 Fale o compromisso: «dentista quinta às 15h na Clínica Sorriso», «aniversário da Ana sábado, o dia todo». A IA encontra os compromissos, como numa mensagem colada.
 
@@ -1024,7 +1024,7 @@ Começa ligada. Desligada, somem o **Falar**, a **Conversa** e, no **Adicionar**
 2. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**.
 3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA**, **ChatGPT pelo CorrerIA** ou **OpenRouter pelo CorrerIA**.
 
-- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele, até 5 de cada vez e 20 MB ao todo.
+- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele. Se passarem do tamanho que cabe num pedido, a tela diz.
 - O **OpenRouter pelo CorrerIA** tem modelos grátis, com limite por dia. Ele não lê PDF nem pesquisa na internet, e alguns modelos dele não leem foto.
 - Cada módulo tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os módulos**.
 - Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O CronologIA fica sem IA até você escolher outra: ele nunca troca sozinho.
@@ -1055,7 +1055,7 @@ Sem IA configurada, todo o resto funciona, inclusive importar arquivos .ics.
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
-- São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
+- As frases vão em toda pergunta à IA, e cada uma gasta um pouco. Quando já somam bastante, o cartão diz quanto. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
 
@@ -1074,7 +1074,7 @@ Em **Mais › Configurações › Integrações › Uso da IA** você vê quanta
 
 O Home Assistant não informa tokens nem custo: o CronologIA conta os pedidos e estima os tokens pelo tamanho do texto (uns 4 caracteres por token). As imagens e a busca na web gastam mais do que essa estimativa.
 Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
-O CronologIA guarda 120 dias.
+O CronologIA guarda 120 dias. Para guardar mais, vá em **Dados › Onde ficam os dados › Mais opções**.
 
 Os tipos: Ler mensagem colada, Ler fotos e PDF, Ler anexo de conta, remédio ou manutenção, Ler arquivo pelo CorrerIA, Informações médicas e Conversa por chat.
 
@@ -1241,7 +1241,9 @@ O ZIP e o JSON levam também os remédios, as rotinas, as contas e as manutenç�
 
 **Criar backup** grava um `.zip` em `share/cronologia`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\cronologia`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
-**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão também conta. Com pouco espaço livre no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+
+Em **Mais opções**, você escolhe de quantos em quantos dias ele cria, quantos backups ficam e quanto espaço deixar livre. Cada backup ocupa espaço: o tamanho aparece no **Ver backups**. Com **Todos**, nenhum sai enquanto houver espaço.
 
 - Se um calendário não responder, o backup pelo botão é criado sem ele, e o aviso diz qual. O automático espera por ele até um dia.
 - Se o calendário não mostrar as manutenções para daqui a mais de um ano, o aviso também diz.
@@ -1250,7 +1252,7 @@ O ZIP e o JSON levam também os remédios, as rotinas, as contas e as manutenç�
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/apagados.webp" width="260" alt="Os Apagados"></p>
 
-Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo CronologIA nos últimos 30 dias, na tela, no **Selecionar** ou pelo CorrerIA, com o nome, o que era e o dia. **Trazer de volta** cria de novo no mesmo calendário, com a repetição, a hora, quem faz, os pontos, as observações, os dias que tinham saído, os anexos e o que já estava marcado.
+Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo CronologIA, na tela, no **Selecionar** ou pelo CorrerIA, com o nome, o que era e o dia. Fica 30 dias, ou o tempo que você escolher em **Mais opções**. **Trazer de volta** cria de novo no mesmo calendário, com a repetição, a hora, quem faz, os pontos, as observações, os dias que tinham saído, os anexos e o que já estava marcado.
 
 - Uma série volta com o último ano e com o que vem pela frente. O dia que você apagou de uma série volta como um compromisso só daquele dia.
 - Se o calendário não existe mais, escolha outro.
@@ -1277,7 +1279,7 @@ Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
-O CronologIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
+O CronologIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as mais recentes das automáticas e das de antes: uma automática nunca tira a de antes de uma mudança. Quantas ficam, você escolhe em **Mais opções**. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
 A cópia de antes guarda também os anexos. Sem espaço no disco para ela, o CronologIA avisa e não muda nada.
 
@@ -1294,6 +1296,8 @@ Um cartão onde o CronologIA começa diz **Os dados não abriram** e de quando �
 ### O banco de dados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
+Em **Mais opções**, você escolhe por quanto tempo guardar o Uso da IA e, onde há gráficos com histórico, o histórico deles. Nos módulos que guardam fotos, também o tamanho das novas: a maior mostra a letra miúda de um contrato e ocupa mais espaço.
 
 Os compromissos ficam nos próprios calendários (no Home Assistant, no Google, no Outlook…). O que o CronologIA guarda fica num banco SQLite, o `/data/cronologia.db`, que entra no backup do Home Assistant:
 

@@ -145,7 +145,7 @@ class Versions(Base):
             with open(os.path.join(S.VERSIONS, f"config-2026010{i}-120000-auto.json"), "w") as f:
                 f.write("{}")
         S.store_version("auto", force=True)
-        self.assertEqual(len(S.list_versions()), S.MAX_VERSIONS)
+        self.assertEqual(len(S.list_versions()), 3)
 
     def test_as_automaticas_nao_tiram_as_de_antes(self):
         """A revisão completa de 9/12: ficam as 3 automáticas, as 3 de antes de limpar e as 3 de antes do resto, cada uma à parte."""
@@ -160,15 +160,15 @@ class Versions(Base):
                 f.write("{}")
         auto = S.store_version("auto", force=True)
         names = [v["nome"] for v in S.list_versions()]
-        self.assertEqual(sum(n.endswith("-auto.json") for n in names), S.MAX_VERSIONS)
-        self.assertEqual(len(names), S.MAX_VERSIONS + 4, "uma automática não tira nenhuma de antes")
+        self.assertEqual(sum(n.endswith("-auto.json") for n in names), 3)
+        self.assertEqual(len(names), 3 + 4, "uma automática não tira nenhuma de antes")
         self.assertIn(auto, names)
         before = S.store_version("importar", force=True)
         names = [v["nome"] for v in S.list_versions()]
         self.assertEqual(sorted(n for n in names if not n.endswith("-auto.json")),
                          ["config-20260102-120000-importar.json", "config-20260103-120000-restaurar.json", "config-20260104-120000-limpar.json", before],
                          "a de antes de limpar conta à parte (1.173.5)")
-        self.assertEqual(sum(n.endswith("-auto.json") for n in names), S.MAX_VERSIONS, "a de antes não tira automática")
+        self.assertEqual(sum(n.endswith("-auto.json") for n in names), 3, "a de antes não tira automática")
 
 
     def test_sem_pasta_e_nome_estranho(self):
@@ -244,7 +244,7 @@ class Data19(Base):
             open(os.path.join(S.SHARE, f"economia-202601{i % 9 + 1:02d}-1200{i:02d}.zip"), "w").close()
         open(os.path.join(S.SHARE, "economia-20261399-000000.zip"), "w").close()  # uma data que não existe: fica de fora
         S.create_backup()
-        self.assertEqual(len(S.list_backups()), S.MAX_BACKUPS)
+        self.assertEqual(len(S.list_backups()), 10)
         with self.assertRaisesRegex(S.SearchError, "Backup não encontrado."):
             S.restore_backup("../config.json")
         Path(os.path.join(S.SHARE, "economia-20200101-000000.zip")).write_text("não é zip")

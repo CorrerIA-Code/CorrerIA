@@ -49,7 +49,7 @@ export async function autoBackup() {
   if (store.data.app.backup_auto === false || store.arquivo.naoAbriu || untouched(store.data)) return;
   try {
     if (!backups.falta()) return;
-    if (backups.noSpace()) log.warn("Backup sozinho: há menos de 2 GB livres na pasta share");
+    if (backups.noSpace()) log.warn("Backup sozinho: falta espaço livre na pasta share");
     else await makeBackup();
   } catch (err) {
     log.warn(`Backup sozinho: ${err.message}`);

@@ -89,7 +89,7 @@ class CatalogInstructions(UnitBase):
 
     def test_modo_desconhecido_vira_catalogo(self):
         p = S.ai_prompt("qualquer", None, "")
-        self.assertIn("até 25", p)
+        self.assertIn('"more"', p)
         self.assertIn("Ignore paredes", p)
         self.assertNotIn("exatamente 1 item", p)
 

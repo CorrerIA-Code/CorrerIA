@@ -12,6 +12,7 @@ import { buildDescription } from "../rootfs/app/services/kinds.js";
 import { CleaningList, whereToStart } from "../rootfs/app/services/cleaner.js";
 import defaultValue from "../rootfs/app/tables/domestic-worker.json" with { type: "json" };
 import { checkGuide, isHers, prettyPhone, cleanPhone, guideRule, cleanCleaner, cleanCleaning, zapLink, message, hasGuide, useGuide, dueGuide } from "../rootfs/app/services/cleaner-rules.js";
+import { checkPhoneCodes, setCountry, usePhoneCodes } from "../rootfs/app/shared/phone-codes.js";
 
 const PHONE_NUM = "5551999991234";
 const [ANA, HOME] = ["calendar.ana", "calendar.casa"];
@@ -53,6 +54,23 @@ function home({ eventos: events = [comes(3)], opcoes: options = {}, app = {}, pr
 }
 
 describe("services/cleaner-rules.js", () => {
+  it("o país da casa: fora do Brasil, o telefone sem código leva o dela; o que já estava guardado não muda", () => {
+    const { data } = JSON.parse(fs.readFileSync(new URL("../../../shared/tables/phone-codes.json", import.meta.url), "utf8"));
+    checkPhoneCodes(data);
+    usePhoneCodes(data);
+    try {
+      assert.deepEqual(["+351 912 345 678", "+1 (415) 555-0123"].map(cleanPhone), ["+351912345678", "+14155550123"], "de fora, numa casa do Brasil");
+      setCountry("PT");
+      assert.deepEqual(["912 345 678", "351912345678", "+351912345678", PHONE_NUM, "123"].map(cleanPhone), ["+351912345678", "+351912345678", "+351912345678", PHONE_NUM, ""]);
+      setCountry("US");
+      const kept = cleanPhone("(415) 555-0123");
+      assert.deepEqual([kept, cleanPhone(kept), cleanPhone(PHONE_NUM)], ["+14155550123", "+14155550123", PHONE_NUM], "lido de novo a cada abertura, fica igual");
+      assert.equal(zapLink(kept, "Oi"), "https://wa.me/14155550123?text=Oi");
+      assert.equal(prettyPhone(kept), "+14155550123");
+    } finally {
+      setCountry("BR");
+    }
+  });
   it("o telefone: com e sem o país, e o que não é telefone", () => {
     assert.deepEqual(["(51) 99999-1234", "+55 51 99999-1234", "051 99999 1234", "99999-1234", "", null, "1234567890123456"].map(cleanPhone), [PHONE_NUM, PHONE_NUM, PHONE_NUM, "", "", "", ""]);
     assert.equal(prettyPhone(PHONE_NUM), "(51) 99999-1234");

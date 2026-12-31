@@ -14,6 +14,7 @@ import { btOther, round2 } from "./entry-form-parts.js";
 import { installmentOf } from "./entry-form.js";
 import { monthEnd } from "./home.js";
 import { monthNameH } from "./salary-hours.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // Economia real do plano anual: o desconto menos o que o dinheiro das mensalidades renderia nos seus investimentos.
 // O dinheiro sai mês a mês, então vale o investimento seu com liquidez diária que rende mais (líquido de IR);
@@ -56,7 +57,7 @@ function comparesPurchase(atSight, times, installment) {
 }
 export function purchaseResponse() {
   const f = AV, n = +f.vezes || 0;
-  if (!(f.avista > 0 && f.parcela > 0 && n >= 2 && n <= 120)) return '';
+  if (!(f.avista > 0 && f.parcela > 0 && n >= 2 && n <= 600)) return '';
   const r = comparesPurchase(f.avista, n, f.parcela);
   return html`<p class="hit-says">${r.melhor === 'avista' ? html`<b>À vista.</b> Parcelar custa ${brl(r.dif, 0)} a mais, mesmo com o dinheiro rendendo.`
     : r.melhor === 'parcelado' ? html`<b>Parcelado.</b> Sobram ${brl(r.dif, 0)}, se o dinheiro ficar rendendo até pagar as parcelas.` : html`<b>Dá quase na mesma.</b>`}</p>
@@ -195,12 +196,12 @@ export function openFinForm(id) {
     const f = FFIN;
     return {
       titulo: f.id ? 'Editar financiamento' : 'Novo financiamento', icone: 'hand-coins',
-      corpo: html`<div class="form-field"><label for="loan-nome">Nome</label><input id="loan-nome" class="inp" ${classes({ error: f.erros.nome })} data-fin="nome" maxlength="60" .value=${valorVivo(f.nome)} placeholder="Ex.: Casa" autocomplete="off">${finError('nome')}</div>
+      corpo: html`<div class="form-field"><label for="loan-nome">Nome</label><input id="loan-nome" class="inp" ${classes({ error: f.erros.nome })} data-fin="nome" maxlength="${NAME}" .value=${valorVivo(f.nome)} placeholder="Ex.: Casa" autocomplete="off">${finError('nome')}</div>
         <div class="form-field">${fieldLabel('tag', 'O que é')}${secFinance('fin-tipo', 'O que é', FIN_KINDS, f.tipo)}</div>
         <div class="form-field"><label for="loan-valor">Valor financiado</label>${moneyFin('valor')}</div>
         <div class="form-field"><label for="loan-juros">Juros</label><div class="duo"><div><div class="prefix" ${classes({ error: f.erros.juros })}><input id="loan-juros" data-fin="juros" inputmode="decimal" autocomplete="off" .value=${valorVivo(f.juros)} placeholder="0"><span>%</span></div></div>
           <div>${secFinance('fin-juros-em', 'Juros', [['mes', 'Ao mês', 'calendar'], ['ano', 'Ao ano', 'calendar-days']], f.juros_em)}</div></div>${finError('juros')}<div class="help-text">No contrato, é a taxa efetiva.</div></div>
-        <div class="form-field"><label for="loan-vezes">Parcelas</label><div class="prefix" ${classes({ error: f.erros.vezes })}><input id="loan-vezes" data-fin="vezes" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(f.vezes)} placeholder="Ex.: 360"><span>vezes</span></div>${finError('vezes')}</div>
+        <div class="form-field"><label for="loan-vezes">Parcelas</label><div class="prefix" ${classes({ error: f.erros.vezes })}><input id="loan-vezes" data-fin="vezes" inputmode="numeric" maxlength="4" autocomplete="off" .value=${valorVivo(f.vezes)} placeholder="Ex.: 360"><span>vezes</span></div>${finError('vezes')}</div>
         <div class="form-field">${fieldLabel('trendDown', 'O valor delas')}${secFinance('fin-sac', 'O valor delas', [['iguais', 'Todas iguais', 'minus'], ['menos', 'Vão diminuindo', 'trendDown']], f.sac ? 'menos' : 'iguais')}
           <div class="help-text">${f.sac ? 'É a tabela SAC, comum na casa.' : 'É a tabela Price, comum no carro e no empréstimo.'}</div></div>
         ${dateField('loan-primeira', 'Primeira parcela', f.primeira, { 'data-fin': 'primeira' }, { tipo: 'livre' })}${finError('primeira')}`,
@@ -245,7 +246,7 @@ function openFinBank() {
     titulo: 'Acertar pelo banco', icone: 'bank',
     corpo: html`<p class="panel-intro">Copie do aplicativo do banco. A conta segue daí para a frente.</p>
       <div class="form-field"><label for="loan-saldo">Quanto falta para quitar</label>${moneyFin('valor', 'saldo')}</div>
-      <div class="form-field"><label for="loan-remaining">Parcelas que faltam</label><input id="loan-remaining" class="inp" ${classes({ error: FFIN.erros.faltam })} data-fin="faltam" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(FFIN.faltam)}>${finError('faltam')}</div>
+      <div class="form-field"><label for="loan-remaining">Parcelas que faltam</label><input id="loan-remaining" class="inp" ${classes({ error: FFIN.erros.faltam })} data-fin="faltam" inputmode="numeric" maxlength="4" autocomplete="off" .value=${valorVivo(FFIN.faltam)}>${finError('faltam')}</div>
       ${dateField('loan-data', 'Data', FFIN.data, { 'data-fin': 'data' }, { tipo: 'passado', max: iso(today()) })}`,
     pe: html`${FFIN.tinha ? trashFooter('fin-banco-tirar') : ''}<button class="btn pri" data-a="fin-banco-ok">${ic('check')}Salvar</button>`,
   }), null, true);

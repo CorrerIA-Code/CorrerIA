@@ -10,6 +10,7 @@ import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
 import { icon } from "../helpers/icon.js";
 import { loadInto, renamedFrom, saveTask } from "../core/load.js";
 import { NAME } from "../../../rootfs/app/shared/text-sizes.js";
+import { HouseNumbers } from "../shared/number-options.js";
 
 
 export const MAX_ATTACHMENT = 15 * 1024 * 1024;
@@ -58,7 +59,7 @@ export async function shrinkPhoto(file, max = 1600, quality = 0.82) {
 }
 
 export const PhotosMixin = (Base) =>
-  class extends Base {
+  class extends HouseNumbers(Base) {
     /** What the server says: the photos map, the info of each attachment and the Gemini Notebook. */
     _takePhotos(r) {
       this._photos = (r && r.photos) || {};
@@ -134,7 +135,7 @@ export const PhotosMixin = (Base) =>
         try {
           const pdf = isPdf(file);
           if (pdf && file.size > MAX_ATTACHMENT) throw new Error("O arquivo é grande demais (até 15 MB).");
-          const blob = pdf ? file : await shrinkPhoto(file);
+          const blob = pdf ? file : await shrinkPhoto(file, this._photoSide());
           const itemName = String(file.name || "").slice(0, NAME);
           const name = api && api.uploadPhoto ? await api.uploadPhoto(blob, itemName) : URL.createObjectURL(blob);
           this._anexoInfo = { ...(this._anexoInfo || {}), [name]: { nome: itemName, tipo: pdf ? "PDF" : "JPG", tam: blob.size || 0, em: Date.now() } };

@@ -44,5 +44,5 @@ Pela Conversa, peça: «a cada 15 dias, me conta os mods novos de Half-Life 2»,
 - **Com a casa desligada na hora marcada**, o CorrerIA busca quando voltar, uma vez só.
 - **Buscar agora** busca na hora. **Pausar** para as buscas e guarda tudo. A lixeira apaga, com o **Desfazer**.
 - **Uma IA conectada**, como o Claude, também pode pedir. O assunto entra em **Para conferir**, e nada é pesquisado até você tocar em **Acompanhar**.
-- O aviso não chega pelo WhatsApp: a Meta só aceita mensagem até 24 horas depois da sua última.
+- O aviso não chega pelo WhatsApp: a Meta só aceita mensagem por um tempo curto depois da sua última.
 - A lista e as novidades vão no Exportar e no backup, e saem no **Começar do zero**. Desligar esconde tudo e não apaga nada.

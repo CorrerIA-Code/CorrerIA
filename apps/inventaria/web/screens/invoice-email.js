@@ -9,6 +9,7 @@ import { refreshAll } from "../core/render.js";
 import { D, S, shortDate, derive, warOn, setRev, upsertItem } from "../core/state.js";
 import { $, $$, ic, money, norm } from "../helpers/format.js";
 import { draw, html, travar } from "../shared/lit.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // a lista das sugestões, com o círculo de marcar (vazia: "")
 export function sugList(it0, sug) {
@@ -52,7 +53,7 @@ export function openEmailInvoice(id) {
   const entry = openDialog({
     cls: "modal", label: "Procurar no e-mail",
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("mail", "Procurar no e-mail")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <form class="dlg-b" data-nm><div class="form"><div class="field" data-nm-c><label for="nm-q">O que procurar</label><input id="nm-q" class="input" name="q" maxlength="120" autocomplete="off" value="${wants}"></div>
+        <form class="dlg-b" data-nm><div class="form"><div class="field" data-nm-c><label for="nm-q">O que procurar</label><input id="nm-q" class="input" name="q" maxlength="${NAME}" autocomplete="off" value="${wants}"></div>
           <div data-slot="nota" aria-live="polite"></div></div></form>
         <div class="dlg-f"><button type="button" class="btn" data-volta hidden>${ic("back")}Voltar</button><button type="button" class="btn primary" data-ok>${ic("search")}Procurar</button></div></div>`,
   });

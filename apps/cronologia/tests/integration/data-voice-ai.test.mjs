@@ -215,7 +215,7 @@ describe("Falar", () => {
     assert.equal((await short.json()).code, "invalid_format");
   });
   it("too long is 413 with the message", async () => {
-    const long = await post("/api/voice", pcm(130));
+    const long = await post("/api/voice", pcm(310));
     assert.equal(long.status, 413);
     assert.equal((await long.json()).code, "too_big");
   });

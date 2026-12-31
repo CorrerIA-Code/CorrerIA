@@ -183,21 +183,22 @@ describe("CR-R47: a conta do GerencIA paga num dia que já passou", () => {
       });
     });
     await new Promise((r) => server.listen(0, "127.0.0.1", r));
-    stack = await startStack({ share: { "gerencia/integracao.json": { url: `http://127.0.0.1:${server.address().port}`, chave: "segredo", paga_com_data: true } }, data: { app: { gerencia_on: true } } });
+    stack = await startStack({ share: { "gerencia/integracao.json": { url: `http://127.0.0.1:${server.address().port}`, chave: "segredo", paga_com_data: true, paga_sem_prazo: true } }, data: { app: { gerencia_on: true } } });
     c = await stack.client();
   });
   after(async () => {
     if (stack) await stack.stop();
     if (server) server.close();
   });
-  it("o dia vai no pedido, de hoje até 60 dias atrás; fora disso, nem chega lá", async () => {
+  it("o dia vai no pedido, qualquer dia até hoje; fora disso, nem chega lá", async () => {
     const h = await stack.home(c);
     const ix = await h.wait((x) => x.gerencia && x.gerencia.ligado, "as contas do GerencIA");
     assert.equal(ix.gerencia.paga_com_data, true);
     await c.call("cronologia/contas/pagar", { conta: "luz", data: day(-3) });
     await c.call("cronologia/contas/pagar", { conta: "luz" });
-    for (const data of [day(1), day(-61), "ontem"]) await assert.rejects(c.call("cronologia/contas/pagar", { conta: "luz", data }), { code: "invalid_format", message: "O dia do pagamento vai de hoje até 60 dias atrás." }, data);
+    await c.call("cronologia/contas/pagar", { conta: "luz", data: day(-200) });
+    for (const data of [day(1), "ontem"]) await assert.rejects(c.call("cronologia/contas/pagar", { conta: "luz", data }), { code: "invalid_format", message: "O dia do pagamento é hoje ou um dia que já passou." }, data);
     await c.call("cronologia/contas/desfazer", { conta: "luz", data: day(-3) });
-    assert.deepEqual(requests, [["/api/integracao/pagar", { id: "luz", data: day(-3) }], ["/api/integracao/pagar", { id: "luz" }], ["/api/integracao/desfazer", { id: "luz" }]]);
+    assert.deepEqual(requests, [["/api/integracao/pagar", { id: "luz", data: day(-3) }], ["/api/integracao/pagar", { id: "luz" }], ["/api/integracao/pagar", { id: "luz", data: day(-200) }], ["/api/integracao/desfazer", { id: "luz" }]]);
   });
 });

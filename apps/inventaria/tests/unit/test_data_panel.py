@@ -39,7 +39,7 @@ class Versions(UnitBase):
         self.assertEqual(item_list[0]["rooms"], 6 + 4, "a cópia é de antes da última gravação")
 
     def test_versoes_antigas_sao_apagadas_ao_carregar(self):
-        # As automáticas e as de antes contam à parte, HISTORY_KEEP de cada
+        # As automáticas e as de antes contam à parte, 3 de cada
         for i in range(8):
             helpers.write_file(os.path.join(S.HISTORY_DIR, f"inventario-2026010{i}-120000.json"), "{}")
         S.write_json_atomic(os.path.join(S.HISTORY_DIR, S.HISTORY_REASONS), {

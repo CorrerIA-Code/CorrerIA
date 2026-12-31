@@ -6,6 +6,7 @@ import { iaOn } from "../screens/settings-options.js";
 import { CHAT } from "../screens/speak.js";
 import { ofHome } from "../shared/house.js";
 import { draw, asText, html } from "../shared/lit.js";
+import { renderTalkTime } from "../screens/backups.js";
 
 // ===== Falar: o add-on manda o áudio para o assistente de voz preferido; o texto passa pela mesma leitura por IA de uma mensagem colada.
 export var VOICE_ST = null, REC = null, recT = null, recLevel = 0, voiceRec = 'off';
@@ -16,6 +17,7 @@ export function setVOICEST(v) { return (VOICE_ST = v); }
 export function setVoiceRec(v) { return (voiceRec = v); }
 export function readyVoice(){ return iaOn() && !!(VOICE_ST && VOICE_ST.pronta); }
 export function renderVoice(){
+  renderTalkTime();
   var ok = readyVoice();
   [].forEach.call(document.querySelectorAll('.only-speech'), function(el){ el.hidden = !ok; });
   if (CHAT) renderSending();  // na Conversa, o microfone divide o botão com o Enviar

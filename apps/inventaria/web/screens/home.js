@@ -8,7 +8,7 @@ import { fail, toast } from "../components/toast.js";
 import { stillMissing, finalDate } from "../core/constants.js";
 import { captureFocus, paintScreen, refreshAll, renderView, restoreFocus } from "../core/render.js";
 import { base, sheet } from "../core/router.js";
-import { D, S, KIND, aiOn, apOn, appsOn, assetsId, assetsOn, purchasesPart, consId, consOn, deprecOn, warOn, itemsOn, electricityOn, newsOn, pcOn, pillTxt, kindsOn, vl } from "../core/state.js";
+import { houseNumber, D, S, KIND, aiOn, apOn, appsOn, assetsId, assetsOn, purchasesPart, consId, consOn, deprecOn, warOn, itemsOn, electricityOn, newsOn, pcOn, pillTxt, kindsOn, vl } from "../core/state.js";
 import { $, MULTI_PICK, PREVIEW, ago, ic, int, money, moneyR, numTxt, parseDate, pct, pctFmt, plural, shortDateTime } from "../helpers/format.js";
 import { cardsChart, chartsSortOrder } from "../shared/card-order.js";
 import { manages } from "../shared/home-assistant.js";
@@ -179,11 +179,10 @@ function ticketsCard() {
   const its = missingTickets();
   return actionCard("bilhetes", its.length, html`<ul class="ilist">${its.map((it) => itemRow(it, { mode: "bilhete" }))}</ul>`);
 }
-/* as garantias que acabam de hoje a WAR_LOGO dias (o do graficos.py), a que acaba primeiro antes; o toque abre a ficha. Só informa: sem
+/* as garantias que acabam nos dias de antecedência do aviso (Opções › Garantia), a que acaba primeiro antes; o toque abre a ficha. Só informa: sem
    a contagem no título e fora do número vermelho. */
-const WAR_LOGO = 30;
 function warrantiesCard() {
-  const its = warOn() ? D.pat.map((it) => [warDays(it), it]).filter(([n]) => n !== null && n >= 0 && n <= WAR_LOGO)
+  const its = warOn() ? D.pat.map((it) => [warDays(it), it]).filter(([n]) => n !== null && n >= 0 && n <= houseNumber("garantia_dias"))
     .sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, "pt-BR")).map((x) => x[1]) : [];
   return its.length ? html`<section class="sec" id="home-garantias">
       <div class="sec-h"><h2>${sectionIcon("calendar")}Garantias vencendo</h2></div>

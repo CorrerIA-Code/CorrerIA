@@ -17,6 +17,8 @@ import { html, chunks } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { didNotOpen } from "./home.js";
 import { joinAnd, yearlyTipsOn } from "./saving-tips.js";
+import { more, numberChoice, numberValue } from "../components/number-choice.js";
+import { backupEvery } from "../shared/number-field.js";
 
 /* --------- Dados */
 // O que muda por lei ou pelo governo, e o servidor busca sozinho (o data/tables.py)
@@ -38,13 +40,13 @@ export function refreshTables() {
     toast(failed ? 'Não consegui buscar agora. Continua valendo a tabela que está aqui.' : changed.length ? `Tabela nova: ${changed.join(', ')}` : 'As tabelas já estão em dia');
   }).catch(e => toast(e.message)).finally(() => { S.tablesBusy = false; render(); });
 }
-// Embaixo dos botões do backup, por que ele não sai: a pasta que não deixa gravar ou, com o Criar backup sozinho ligado, menos de 2 GB livres
+// Embaixo dos botões do backup, por que ele não sai: a pasta que não deixa gravar ou, com o Criar backup sozinho ligado, pouco espaço livre
 // (S.backups: a resposta do api/backups)
 const NO_SHARE = () => window.appsDoSite.casa().noFolder('GerencIA');
 const noShare = () => !!S.backups && S.backups.disponivel === false;
 function backupNote() {
   const t = noShare() ? NO_SHARE() : S.backups && S.backups.sem_espaco && S.d.ajustes.backup_auto !== false
-    ? `O backup sozinho está parado: há menos de 2\u00a0GB livres no ${ofHome().maquina}. Libere espaço.` : '';
+    ? `O backup sozinho está parado: falta espaço livre no ${ofHome().maquina}. Libere espaço.` : '';
   return t && html`<p class="note-text bk-note">${t}</p>`;
 }
 export function moreData() {
@@ -70,16 +72,17 @@ export function moreData() {
     <section class="card" id="backup">${moreHeader('archive', 'Backup na pasta share')}
       ${moreLead(html`Cópia completa em <code>share/gerencia</code>. ${ofHome().backups('GerencIA')}`)}
       ${owner ? html`<div class="btns-2 bk-actions">${create}<button class="btn" data-a="ver-backups">${ic('archive-restore')}Ver backups</button></div>` : create}
-      ${backupNote()}${keyRow('backup_auto', S.d.ajustes.backup_auto !== false, 'Criar backup sozinho', 'Um por semana. Ficam os 10 últimos.', undefined, doesNotDo)}</section>
+      ${backupNote()}${keyRow('backup_auto', S.d.ajustes.backup_auto !== false, 'Criar backup sozinho', backupEvery(numberValue('backup_dias')), undefined, doesNotDo)}
+      ${more('backup', () => (S.d.ajustes.backup_auto !== false ? ['backup_dias', 'backup_guardar', 'backup_livre'] : ['backup_guardar']).map(numberChoice))}</section>
     ${tablesCard()}
     ${owner ? html`<section class="card" id="importar">${moreHeader('upload', 'Importar')}
       ${moreLead('Um .zip ou .json exportado pelo GerencIA. Antes, o GerencIA guarda uma cópia do que existe hoje.')}
-      <button class="btn" data-a="importar">${ic('upload')}Escolher arquivo</button></section>
+      ${S.importing ? html`<div class="status manual" role="status">${S.importing}</div>` : ''}<button class="btn" data-a="importar" ?disabled=${!!S.importing}>${ic('upload')}Escolher arquivo</button></section>
     <section class="card" id="versoes">${moreHeader('archive-restore', 'Versões anteriores')}
       ${moreLead('O GerencIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.')}
-      <button class="btn" data-a="versoes">${ic('archive-restore')}Ver versões</button></section>` : ''}
+      <button class="btn" data-a="versoes">${ic('archive-restore')}Ver versões</button>${more('versions', () => numberChoice('versoes_guardar'))}</section>` : ''}
     <section class="card" id="onde">${moreHeader('database', 'Onde ficam os dados')}
-      ${moreLead(html`${ofHome().dados('gerencia', html`Dentro do GerencIA. Entram no backup do Home Assistant.`)} Sem internet, só ${joinAnd(['os índices', ...(iaOn() ? ['a IA'] : []), ...(yearlyTipsOn() ? ['as dicas'] : [])])} param.`)}</section>
+      ${moreLead(html`${ofHome().dados('gerencia', html`Dentro do GerencIA. Entram no backup do Home Assistant.`)} Sem internet, só ${joinAnd(['os índices', ...(iaOn() ? ['a IA'] : []), ...(yearlyTipsOn() ? ['as dicas'] : [])])} param.`)}${more('where', () => ['foto_lado', ...(iaOn() ? ['uso_ia_dias'] : [])].map(numberChoice))}</section>
     ${owner ? html`<section class="card" id="zerar">${moreHeader('trash', 'Começar do zero')}
       ${moreLead('Apaga os lançamentos, os fixos, os investimentos, os bancos, os benefícios, a conversa com a IA e as faturas do e-mail para conferir. As configurações ficam. Antes, o GerencIA guarda uma cópia em Versões anteriores.')}
       <button class="btn risk" data-a="apagar-tudo">${ic('trash')}Apagar tudo</button></section>` : ''}`;

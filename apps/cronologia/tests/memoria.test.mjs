@@ -178,8 +178,8 @@ describe("Memoria", () => {
 
 describe("cleanSnippet", () => {
   it("keeps only the known fields, with their sizes", () => {
-    const t = cleanSnippet({ ...T("18:00", { agora: true }), texto: "x".repeat(3000), bloco: "  ", cor: "Lilás!", tipo: "outro", outros: 3.5, extra: "não" });
-    assert.equal(t.texto.length, 1500);
+    const t = cleanSnippet({ ...T("18:00", { agora: true }), texto: "x".repeat(30_000), bloco: "  ", cor: "Lilás!", tipo: "outro", outros: 3.5, extra: "não" });
+    assert.equal(t.texto.length, 30_000, "a folha vem inteira");
     assert.equal(t.bloco, "Bloco");
     assert.equal(t.cor, "");
     assert.equal(t.tipo, "trecho");
@@ -201,7 +201,7 @@ describe("cleanSnippet", () => {
     const f = "++{verde:Café da Tarde}++\n**Opção 1**";
     assert.equal(cleanSnippet(T("18:00", { texto_formatado: f })).texto_formatado, f);
     assert.equal("texto_formatado" in cleanSnippet(T("18:00")), false, "an old MemorIA");
-    assert.equal("texto_formatado" in cleanSnippet(T("18:00", { texto_formatado: "x".repeat(4001) })), false, "cutting could split a mark");
+    assert.equal("texto_formatado" in cleanSnippet(T("18:00", { texto_formatado: "x".repeat(200_001) })), false, "cutting could split a mark");
     assert.equal("texto_formatado" in cleanSnippet(T("18:00", { texto_formatado: 42 })), false);
     assert.equal("texto_formatado" in cleanSnippet(T("18:00", { texto_formatado: "  " })), false);
   });

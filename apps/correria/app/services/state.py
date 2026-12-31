@@ -5,6 +5,7 @@ import socket
 
 from ai import tools_correria as tools
 from ai import ai_correria as ia
+from services.number_options import COPIES
 from services import rounds
 from ai import answer, mcp_server, providers, screen_chat
 import context
@@ -117,7 +118,7 @@ def app_state(key=None, log_size=0):
         # As chaves do Gemini e do Claude (só o fim), a central dos apps e o custo das chamadas diretas
         "central": providers.hub_state(c), "custo_ia": providers.state_cost(),
         # O Quadro da Tela cheia (disponivel: dentro do Home Assistant, ou no computador, com os sensores de exemplo)
-        "quadro": dict(c["quadro"], disponivel=bool(settings.TOKEN or settings.DEV), usar=c["quadros_on"], tempos=list(catalog.SECONDS), max_sensores=catalog.MAX_SENSORS,
+        "quadro": dict(c["quadro"], disponivel=bool(settings.TOKEN or settings.DEV), usar=c["quadros_on"], tempos=list(catalog.SECONDS), max_sensores=catalog.MAX_READY,
                        max_listas=catalog.MAX_LIST_COUNT, max_pronta=catalog.MAX_READY, some_visita=sorted(catalog.VISIT_DISAPPEARS), modelos=screen.board_models(),
                        limites=tables.for_boards(),  # os campos dos quadros que avisam a partir de um número
                        placar_off=screen.board_disabled("placar"),  # As Recompensas desligadas na CronologIA
@@ -156,7 +157,7 @@ def app_state(key=None, log_size=0):
         "registro_total": message_log.totals(),
         "dados": store.notice_data(),  # Um arquivo dos dados que estragou
         "sem_banco": bool(store.DATABASE.failed),
-        "backup_auto": c["backup_auto"],
+        "backup_auto": c["backup_auto"], **{key: c[key] for key in COPIES},
         "avisos": {"parado": c["avisa_parado"], "modelo": c["modelo_aviso"], "para": c["modelo_para"], "urgente": c["urgente_aviso"],
                    **({"urgente_sem_ler": stale} if (stale := home_alerts.urgent_stale_since()) else {}),
                    "saiu": {"on": c["saiu_aviso"], "conta": c["saiu_conta"], "para": c["saiu_para"], "fora": c["saiu_fora"]},

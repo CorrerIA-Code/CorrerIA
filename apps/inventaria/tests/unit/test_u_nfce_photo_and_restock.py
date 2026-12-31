@@ -42,7 +42,7 @@ class TestRules(unittest.TestCase):
         self.assertEqual(nfce.ignore_rules(["alface", " Alface ", "0705.19", "x", "1", "pão francês", 7, None, "123456789"]),
                          ["alface", "070519", "pão francês"], "sem repetir; NCM de 2 a 8 números; nome com 2 letras ou mais")
         self.assertEqual(nfce.ignore_rules("alface"), [])
-        self.assertEqual(len(nfce.ignore_rules([f"item {i}" for i in range(150)])), 100)
+        self.assertEqual(len(nfce.ignore_rules([f"item {i}" for i in range(150)])), 150)
         it = {"nome": "Alface Crespa", "nome_original": "ALFACE CRESPA", "ncm": "07051900"}
         self.assertEqual(nfce.ignored(it, ["0705"]), "0705", "o NCM que começa com a regra")
         self.assertEqual(nfce.ignored(it, ["alface"]), "alface", "o nome, sem acento nem maiúscula")

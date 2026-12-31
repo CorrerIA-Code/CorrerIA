@@ -22,11 +22,11 @@ import { BLER, openReadBenefits, benOf, blerPhotos, blerRead, blerPickFile, save
 import { GOAL_CARDS, goalCards, isMiles, milesName } from "../screens/benefits.js";
 import { bankNoticeAction } from "../screens/bank-notices.js";
 import { FREM, openEmail, openRecurringIA, openEmailMenu, openSender, applyEmails, loadEmails, chooseNoticeSensor, emailAction, addingEmail, chosenServer, mailAction, openFinanceAction, draftOF, saveSender, useRecurringAI } from "../screens/bill-emails.js";
-import { CAT_YEAR, CAT_PER, openMonthCat, catLimit, setCATYEAR, ymOk } from "../screens/cash-categories.js";
+import { LIMIT_WARNS, limitWarns, CAT_YEAR, CAT_PER, openMonthCat, catLimit, setCATYEAR, ymOk } from "../screens/cash-categories.js";
 import { SAFE_BOX, FCOF, openSafe, openYearAccounts, openSafeMove, openPeriod, openPix, openWantSafe, fixUp, findSafe, applyPeriod, yearBills, generatePix, saveVaultMove, saveWantsVault } from "../screens/cash-flow.js";
 import { LT, toggleTop, lselEdit, lselDelete, lselStart, lselEnd, lselSave, cashMonth } from "../screens/cash.js";
 import { openChartOrder, showChart, restoreOrder } from "../screens/charts.js";
-import { CH, openPath, openChat, attachmentOf, readyChat, startDictation, confirmChatAction, editFoldAll, editChatAction, sendChat, storeAsked, stopDictation, newQuestion, chatQuestions, defaultQuestions, finishDictation } from "../screens/chat.js";
+import { olderMessages, CH, openPath, openChat, attachmentOf, readyChat, startDictation, confirmChatAction, editFoldAll, editChatAction, sendChat, storeAsked, stopDictation, newQuestion, chatQuestions, defaultQuestions, finishDictation } from "../screens/chat.js";
 import { energyAction } from "../screens/energy.js";
 import { changeFund, fundosAcao, pickFund, quotaToast } from "../screens/fund-quotas.js";
 import { LF, BENEFIT_MODES, REFUND_NEW, openAssetChoice, openNewChoice, openEntry, refundFormAction, enableIncomeTax, enableSplit, lockedElectricity, peopleSplitting, repeatsRecurring, round2, setLF, lastAccount } from "../screens/entry-form-parts.js";
@@ -188,7 +188,7 @@ document.addEventListener('click', ev => {
     }
     case 'ano-inv': persist(d => { d.ajustes.ano_inv = v; }); break;
     case 'ano-conta': { const k = el.dataset.k; persist(d => { const l = d.ajustes.ano_conta || []; d.ajustes.ano_conta = l.includes(k) ? l.filter(x => x !== k) : l.concat(k); }); break; }
-    case 'dica-fora': persist(d => { d.ajustes.dicas_fora = [...new Set([...(d.ajustes.dicas_fora || []), v])].slice(-200); }, 'Dica dispensada'); break;
+    case 'dica-fora': persist(d => { d.ajustes.dicas_fora = [...new Set([...(d.ajustes.dicas_fora || []), v])]; }, 'Dica dispensada'); break;
     // As Categorias com o seu período; o mês da dica no Outro (ou o Mês atual e o Mês passado, quando é um deles)
     case 'dica-cat': S.ui.cxModo = 'categorias'; Object.assign(S.ui, v === compToday() ? { catPer: 'mes' } : v === addYm(compToday(), -1) ? { catPer: 'passado' } : { catPer: 'outro', catMes: v }); saveUI(); goTo('caixa'); break;
     // O aviso do limite: a categoria escolhida no Categorias deste mês (o cartão aberto, se estava fechado)
@@ -245,6 +245,7 @@ document.addEventListener('click', ev => {
     case 'categoria-nova': openCategory(null, v); break;
     case 'cat-tipo': FC.tipo = v; renderSheet(); break;
     case 'cat-cor': FC.cor = v; renderSheet(); break;
+    case 'cat-avisa': Object.assign(FC, v ? { avisa: v, avisaOutro: false } : { avisaOutro: true }, { erroAvisa: '' }); renderSheet(); break;
     case 'cat-ind': FC.indicador = v; renderSheet(); break;  // O No CorrerIA
     case 'graf-ordem': openChartOrder(); break;  // Gráficos › Ordem dos cartões
     case 'agora-ordem': openChartOrder('agora'); break;  // Agora › Ordem dos cartões
@@ -257,7 +258,12 @@ document.addEventListener('click', ev => {
       const c = { id: FC.id || 'c-' + uid(), nome: name, tipo: FC.tipo, cor: FC.cor };
       if (FC.indicador && FC.tipo === 'despesa') c.indicador = FC.indicador;
       const lim = catLimit({ tipo: FC.tipo, limite: moneyNum(FC.limite) });
-      if (lim) c.limite = lim;
+      if (lim) {
+        c.limite = lim;
+        const warns = FC.avisa == null ? limitWarns(FC) : /^\d+$/.test(FC.avisa.trim()) ? +FC.avisa : 0;
+        if (!(warns >= 1 && warns <= 100)) { FC.erroAvisa = 'De 1 a 100%.'; renderSheet(); break; }
+        if (warns !== LIMIT_WARNS) c.limite_avisa = warns;
+      }
       persist(d => { const k = d.categorias.findIndex(x => x.id === c.id); if (k >= 0) d.categorias[k] = c; else d.categorias.push(c); }, FC.id ? 'Categoria salva' : other ? ADDED : 'Categoria criada')
         .then(ok => {
           if (!ok) return;
@@ -380,6 +386,7 @@ document.addEventListener('click', ev => {
       CH.editando = null; renderSheet();
     } break;
     case 'ch-menu': if (CH) { CH.menu = !CH.menu; if (CH.menu) CH.rapidas = false; renderSheet(1e9); } break;
+    case 'ch-antigas': olderMessages(); break;
     case 'ch-camera': attachmentOf('camera'); break;
     case 'ch-galeria': attachmentOf('galeria'); break;
     case 'ch-arquivo': attachmentOf('arquivo'); break;
@@ -391,7 +398,7 @@ document.addEventListener('click', ev => {
     case 'ch-ok': confirmChatAction(id, el.dataset.g); break;
     case 'ch-editar': editChatAction(id, el.dataset.g); break;
     case 'ch-nova':
-      if (CH) api.chatClear().then(r => { if (CH) { Object.assign(CH, { msgs: r.mensagens || [], erro: '' }); renderSheet(); } }).catch(e => toast(failedMsg('Não consegui começar uma nova conversa.', e)));
+      if (CH) api.chatClear().then(r => { if (CH) { Object.assign(CH, { msgs: r.mensagens || [], older: 0, erro: '' }); renderSheet(); } }).catch(e => toast(failedMsg('Não consegui começar uma nova conversa.', e)));
       break;
     case 'fala-ok': finishSpeaking(); break;
     case 'ia': if (!iaOn()) { toast('A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações.'); break; } openIA(v); break;

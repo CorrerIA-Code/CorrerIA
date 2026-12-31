@@ -71,7 +71,7 @@ class SpeechToText(UnitBase):
     def test_audio_curto_longo_e_falhas(self):
         ha = self.fake_ha()
         self.assertApiError(422, S.voice_text, b"\0" * 100, msg_part="Não ouvi")
-        self.assertApiError(413, S.voice_text, b"\0" * (S.VOICE_MAX + 2), msg_part="2 minutos")
+        self.assertApiError(413, S.voice_text, b"\0" * (S.VOICE_MAX + 2), msg_part="5 minutos")
         ha.stt_result = "error"
         self.assertApiError(422, S.voice_text, PCM, msg_part="Não entendi")
         ha.stt_status = 415

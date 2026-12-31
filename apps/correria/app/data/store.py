@@ -10,6 +10,7 @@ from services import data_panel as backups
 from data import backup, conversation_store, message_log, row_database
 import settings
 from shared import safe_files
+from shared.late_call import after
 
 
 class _UsageInDatabase(usage_estimate.Usage):
@@ -23,6 +24,7 @@ class _UsageInDatabase(usage_estimate.Usage):
 
 
 USAGE = _UsageInDatabase(os.path.join(settings.DATA_DIR, "uso_ia.json"))  # Uso da IA: as chamadas da IA do WhatsApp e da tela
+USAGE.options = after("services.config", "load_config")
 
 
 def _of_data(full_path):
@@ -80,7 +82,7 @@ VIEW_MODES = {
 def _left_out(text):
     """O banco e um conversas.json de uma versão antiga, os dois com dados: o que não vale mais vai para as Versões anteriores."""
     z = backups.build_zip(settings.DATA_DIR, settings.VERSION, settings.now_iso(), read=lambda c: text if os.path.basename(c) == "conversas.json" else _datum_text(c))
-    backups.stash(backup.VERSIONS_DIR, z, backups.MAX_VERSIONS, reason="antiga")
+    backups.stash(backup.VERSIONS_DIR, z, backup._keep("versoes_guardar", backup.VERSIONS_DIR), reason="antiga")
 
 
 DATABASE = row_database.RowDatabase(settings.DATA_DIR, "correria", DOCS, VIEW_MODES, settings.VERSION, settings.log, _left_out)

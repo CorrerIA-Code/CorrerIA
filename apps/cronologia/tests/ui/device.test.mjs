@@ -177,6 +177,14 @@ describe("o Aparelho no Opções da rotina", () => {
     await waits(230);
     assert.match(text(dialog()), /Robô aspirador/);
   });
+  it("fechar a janela enquanto a lista dos aparelhos vem não quebra a tela", async () => {
+    const app = await newApp();
+    edit(app);
+    const reading = app._readDevices();
+    app._form = null;
+    await reading;
+    assert.equal(app._form, null);
+  });
   it("no Mês, a que espera o aparelho não deixa o dia em vermelho até ele terminar", async () => {
     const app = await newApp();
     const now = new Date(2026, 10, 18, 10);

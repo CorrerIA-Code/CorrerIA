@@ -84,7 +84,7 @@ class TestData(unittest.TestCase):
         self.assertIsNone(S.store_version("teste"), "no máximo uma a cada 10 minutos")
         for k in range(4):
             S.store_version(f"v{k}", force=True)
-        self.assertLessEqual(len(os.listdir(S.VERSIONS)), 2 * S.MAX_VERSIONS, "guarda só as 3 últimas de cada jeito")
+        self.assertLessEqual(len(os.listdir(S.VERSIONS)), 2 * 3, "guarda só as 3 últimas de cada jeito")
         # a revisão completa de 9/12: as automáticas e as de antes contam à parte
         for f in os.listdir(S.VERSIONS):
             os.remove(os.path.join(S.VERSIONS, f))
@@ -226,7 +226,7 @@ class TestAIAnswer(unittest.TestCase):
                                 "vencimento": "2028-03-13", "liquidez": "diaria", "existente": "i1", "aporte": 0.0, "dono": "Carla", "confianca": "alta"})
         self.assertEqual((r[1]["nome"], r[1]["tipo"], r[1]["valor"], r[1]["indexador"], r[1]["data_valor"], r[1]["vencimento"], r[1]["existente"], r[1]["dono"], r[1]["confianca"]),
                          ("Investimento", "outro", 0.0, "cdi_pct", "", "", "", "", "media"))
-        self.assertEqual(len(S.ai_clean({"itens": [{}] * 30}, d)), 20, "no máximo 20")
+        self.assertEqual(len(S.ai_clean({"itens": [{}] * 30}, d)), 30, "todos")
 
     def test_lancamentos(self):
         d = example()
@@ -337,10 +337,11 @@ class TestFiles(unittest.TestCase):
         with mock.patch.object(S, "MAX_OPEN", 2 * 1048576):
             for bad in (zip_of([(photo, 3 * 1048576)]), zip_of([], b'{"x": "' + b"0" * (3 * 1048576) + b'"}')):
                 self.assertLess(len(bad), 8000)
-                with self.assertRaisesRegex(ValueError, "^O arquivo passa de 2 MB depois de aberto, o máximo para importar.$"):
-                    S._read_zip(bad)
+                with self.assertRaisesRegex(ValueError, "^O arquivo está danificado."):
+                    S._read_zip(io.BytesIO(bad), len(bad))
             self.assertFalse(os.path.exists(where))
-            self.assertEqual(S._read_zip(zip_of([(photo, 1048576), ("outra/coisa.bin", 3 * 1048576)])), {"lancamentos": []}, "o que não se usa não conta")
+            good = zip_of([(photo, 1048576), ("outra/coisa.bin", 3 * 1048576)])
+            self.assertEqual(S._read_zip(io.BytesIO(good), len(good)), {"lancamentos": []}, "o que não se usa não conta")
             self.assertEqual(os.path.getsize(where), 1048576)
 
     def test_importar_e_restaurar_publicam_de_novo(self):

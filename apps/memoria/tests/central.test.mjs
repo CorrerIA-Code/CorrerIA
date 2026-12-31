@@ -105,7 +105,7 @@ describe("Central do CorrerIA: o arquivo e as caixas de seleção", () => {
     assert.equal(writeOut("{cortado"), null);
     assert.equal(writeOut([1]), null);
     assert.equal(writeOut("null"), null);
-    assert.deepEqual(writeOut(central("http://correria.local:8099/", "http://10.0.0.9:8099")), { url: "http://correria.local:8099", ip_url: "http://10.0.0.9:8099", rota: ROUTE, ia: [
+    assert.deepEqual(writeOut(central("http://correria.local:8099/", "http://10.0.0.9:8099")), { pedido_mb: 20, url: "http://correria.local:8099", ip_url: "http://10.0.0.9:8099", rota: ROUTE, ia: [
       { id: "correria.claude", nome: "Claude (pelo CorrerIA)", modelo: "claude-de-mentira" },
       { id: "correria.gemini", nome: "Gemini (pelo CorrerIA)", modelo: "gemini-de-mentira" },
     ] });
@@ -148,7 +148,7 @@ describe("Central do CorrerIA: o arquivo e as caixas de seleção", () => {
     assert.equal(waitText("90"), "2 min", "o Retry-After vem como texto");
   });
 
-  it("anexosCentral: até 5 arquivos, 20 MB ao todo, fotos e PDFs, em base64", () => {
+  it("anexosCentral: quantos couberem no tamanho que o CorrerIA diz, fotos e PDFs, em base64", () => {
     assert.deepEqual(hubAttachments(undefined), []);
     assert.deepEqual(hubAttachments([{ data: "data:image/png;base64,AAA A", mime: "image/png", nome: " nota.png " }, { data: "AQ==", mime: "application/pdf" }, { data: "AQ==" }, { data: "AQ==", mime: "image/webp" }]), [
       { nome: "nota.png", tipo: "image/png", base64: "AAAA" },
@@ -156,11 +156,12 @@ describe("Central do CorrerIA: o arquivo e as caixas de seleção", () => {
       { nome: "arquivo-3.jpg", tipo: "image/jpeg", base64: "AQ==" },
       { nome: "arquivo-4.webp", tipo: "image/webp", base64: "AQ==" },
     ]);
-    const limit = { code: "invalid_format", message: "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e PDFs), 20 MB ao todo." };
-    assert.throws(() => hubAttachments(Array.from({ length: 6 }, () => ({ data: "AQ==", mime: "image/jpeg" }))), limit);
+    const limit = { code: "invalid_format", message: "Pelo CorrerIA vão fotos e PDFs, até 20 MB ao todo de cada vez." };
+    assert.equal(hubAttachments(Array.from({ length: 60 }, () => ({ data: "AQ==", mime: "image/jpeg" }))).length, 60);
     assert.throws(() => hubAttachments([{ data: "AQ==", mime: "image/heic" }]), limit);
     const big = "A".repeat(14 * 1024 * 1024); // 10,5 MB cada
     assert.throws(() => hubAttachments([{ data: big, mime: "image/jpeg" }, { data: big, mime: "image/jpeg" }]), limit);
+    assert.equal(hubAttachments([{ data: big, mime: "image/jpeg" }, { data: big, mime: "image/jpeg" }], 100).length, 2);
     assert.equal(hubAttachments([{ data: big, mime: "image/jpeg" }]).length, 1);
   });
 });
@@ -215,6 +216,16 @@ describe("Central do CorrerIA: o pedido", () => {
     assert.equal(reserve.pedidos.length, 0);
   });
 
+  it("o Esperar a IA por até, do CorrerIA, vale aqui", () => {
+    const dir = fs.mkdtempSync(path.join(ROOT, "espera-"));
+    const c = Object.assign(Object.create(Correria.prototype), { centralFile: path.join(dir, "central.json") });
+    assert.equal(c.patience(120000), 120000, "sem o casa.json");
+    for (const [minutes, expected] of [[10, 630000], [0, 120000], [1, 120000], [99, 120000], ["10", 120000]]) {
+      fs.writeFileSync(path.join(dir, "casa.json"), JSON.stringify({ ia_espera: minutes }));
+      assert.equal(c.patience(120000), expected, String(minutes));
+    }
+  });
+
   it("os erros do contrato, curtos, em português", async () => {
     let response;
     const correria = await fakeCorreria(() => response);
@@ -248,7 +259,7 @@ describe("Central do CorrerIA: o pedido", () => {
     await assert.rejects(c.gerar("correria.gemini", REQUEST), { code: "gone", message: hubLeft("correria.gemini") });
     await assert.rejects(c.gerar("correria.gemini", REQUEST, Array.from({ length: 6 }, () => ({ data: "AQ==" }))), { code: "gone" }, "o porquê de antes dos arquivos");
     state.ligado = true;
-    await assert.rejects(c.gerar("correria.gemini", REQUEST, Array.from({ length: 6 }, () => ({ data: "AQ==" }))), { code: "invalid_format" });
+    await assert.rejects(c.gerar("correria.gemini", REQUEST, [{ data: "AQ==", mime: "image/heic" }]), { code: "invalid_format" });
     assert.equal(correria.pedidos.length, 0);
   });
 });

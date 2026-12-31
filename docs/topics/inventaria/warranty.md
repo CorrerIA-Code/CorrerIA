@@ -4,7 +4,9 @@
 
 Ligue **Controlar garantia** em **Mais › Configurações › Opções › Garantia** (numa instalação nova, começa desligado). Cada item da casa e cada bem ganha a **Garantia até**: **Sem garantia**, **Em 1 ano**, **Em 2 anos** ou **Outra data**. Desligado, a garantia some, e a data gravada fica.
 
-**Avisar a garantia que vence** (desligado de início): uma mensagem no celular quando faltam 30 dias, no **Horário** escolhido (10:00 de início), para quem está em **Quem recebe**. As do dia vão numa mensagem só, e a mesma garantia não avisa duas vezes, a não ser que a data mude.
+**Avisar a garantia que vence** (desligado de início): uma mensagem no celular antes de ela acabar, no **Horário** escolhido (10:00 de início), para quem está em **Quem recebe**. As do dia vão numa mensagem só, e a mesma garantia não avisa duas vezes, a não ser que a data mude.
+
+Quem demora para marcar a assistência pode pedir o aviso mais cedo, em **Garantia: quantos dias antes**. O cartão **Garantias vencendo** do Agora usa o mesmo prazo. O gráfico tem o dele: **O gráfico mostra as que acabam nos próximos**.
 
 ### Devolver
 
@@ -16,7 +18,7 @@ O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo,
 2. A ficha mostra **Devolver até**, e o Agora ganha o cartão **Dá para devolver**.
 
 - Passado o prazo de devolver, a ficha mostra **Reclamar de defeito até**: o prazo da lei para um produto durável (art. 26). Com a **Garantia até** preenchida, ele conta depois dela, porque a garantia da loja soma com a da lei (art. 50). Se o termo diz que o prazo da lei já está dentro dela, vale a data do termo.
-- **Avisar o prazo de devolver** (desligado de início) manda uma mensagem quando faltam 2 dias, no mesmo **Horário** e para as mesmas pessoas do aviso da garantia.
+- **Avisar o prazo de devolver** (desligado de início) manda uma mensagem antes de o prazo acabar, no mesmo **Horário** e para as mesmas pessoas do aviso da garantia. **Devolver: quantos dias antes** diz com quanta antecedência.
 - Na loja física, a troca de um produto sem defeito depende da regra da loja.
 - Os prazos vêm da tabela **Prazos do Código do Consumidor**, que o InventarIA busca todo dia. O dia e a fonte ficam em **Mais › Configurações › Dados › Tabelas**, com o **Atualizar agora**.
 
@@ -24,7 +26,7 @@ O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo,
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/garantia-cartao.webp" width="260" alt="O cartão GerencIA"></p>
 
-Alguns cartões de crédito aumentam a garantia do que você compra neles, de graça. O comum é dobrar a do fabricante, com até 1 ano a mais. Para valer, a compra é paga com o cartão, e você emite o **bilhete** do seguro no site do cartão, antes do defeito e enquanto a garantia do fabricante vale. As regras mudam com o banco e o cartão: o InventarIA só lembra, quem confirma é o banco.
+Alguns cartões de crédito aumentam a garantia do que você compra neles, de graça. O comum é dobrar a do fabricante, até um limite que cada cartão diz. Para valer, a compra é paga com o cartão, e você emite o **bilhete** do seguro no site do cartão, antes do defeito e enquanto a garantia do fabricante vale. As regras mudam com o banco e o cartão: o InventarIA só lembra, quem confirma é o banco.
 
 1. No **GerencIA**, em Benefícios, cadastre a **Garantia estendida** na conta do cartão e escolha até quanto tempo ele dá a mais.
 2. Aqui, ligue a **Garantia do cartão**, em **Mais › Configurações › Integrações › GerencIA** (vem desligada; precisa do **Controlar garantia**).

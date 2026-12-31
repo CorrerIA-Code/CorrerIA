@@ -32,7 +32,7 @@ Os preços do Claude, do Gemini e do ChatGPT são os das páginas oficiais, lida
 ###### Só: GerencIA
 Embaixo do custo, uma nota diz de que mês são os preços usados na conta.
 ###### Só: ResolvIA, CronologIA
-O {{nome}} guarda 120 dias.
+O {{nome}} guarda 120 dias. Para guardar mais, vá em **Dados › Onde ficam os dados › Mais opções**.
 
 ###### Só: ResolvIA
 Os tipos: Ler mensagem colada, Ler fotos e PDF, Ler anexo da tarefa, Ler arquivo pelo CorrerIA, Sugestões de tarefas para começar e Conversa por chat.

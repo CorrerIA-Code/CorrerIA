@@ -26,6 +26,10 @@ with sync_playwright() as p:
     pg.click('[data-a="dicas-conferir"]'); pg.wait_for_timeout(9000)
     at2 = get('api/dicas').get('atualizado') or ''
     yes(at2 >= at1 and at2.startswith(date.today().isoformat()), 'Conferir agora: verifica de novo', (at1, at2))
+    for _ in range(20):  # numa máquina cheia, a tela mostra a hora nova um pouco depois do servidor
+        if at2[11:16] in pg.inner_text('#dicas .tip-when'):
+            break
+        pg.wait_for_timeout(500)
     is_equal(pg.inner_text('#dicas .tip-when'), f'Última verificação: hoje às {at2[11:16]}.', 'depois de conferir: a hora da verificação nova')
     yes(pg.locator('[data-a="dicas-conferir"]:not([disabled])').count() == 1, 'o botão Conferir agora volta a funcionar')
     pg.locator('#dicas').scroll_into_view_if_needed(); pg.wait_for_timeout(200)

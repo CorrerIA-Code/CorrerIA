@@ -55,12 +55,11 @@ class Stash(Base):
         self.assertApiError(400, self.stashes, b"PK\x03\x04 um docx inventado", "contrato.pdf", msg_part="Use um PDF ou uma foto")
         self.assertEqual(self.stashes(PNG, "foto.pdf")["anexos"][0]["tipo"], "image/png", "o nome não decide o tipo")
 
-    def test_ate_15_mb_e_6_por_item(self):
+    def test_ate_15_mb_e_quantos_quiser(self):
         self.assertApiError(413, self.stashes, b"%PDF-" + b"0" * S.ATTACHMENT_MAX, msg_part="15 MB")
-        for n in range(6):
-            self.stashes(name=f"doc {n}.pdf")
-        self.assertApiError(400, self.stashes, msg_part="até 6 anexos")
-        self.assertEqual(len(os.listdir(S.ATTACHMENTS_DIR)), 6, "o sétimo não ficou no disco")
+        for n in range(20):
+            it = self.stashes(name=f"doc {n}.pdf")
+        self.assertEqual((len(it["anexos"]), len(os.listdir(S.ATTACHMENTS_DIR))), (20, 20), "a casa e o carro passam de 6 papéis")
 
     def test_o_nome_sem_caminho(self):
         a = self.stashes(name="../../etc/\x00senha\\x.pdf")["anexos"][0]
@@ -209,7 +208,7 @@ class File(Base):
         self.assertEqual(out["items"][0]["anexos"], [bom])
         self.assertNotIn("anexos", out["items"][1])
         self.assertEqual(out["sold"][0]["anexos"], [bom])
-        self.assertEqual(S.clean_attachments([dict(bom, file=f"{i:024x}.pdf") for i in range(9)]).__len__(), 6)
+        self.assertEqual(S.clean_attachments([dict(bom, file=f"{i:024x}.pdf") for i in range(9)]).__len__(), 9)
 
     def test_backup_e_restaurar(self):
         f = self.stashes()["anexos"][0]["file"]

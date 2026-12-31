@@ -87,8 +87,8 @@ export function editorScreen(inDialog) {
     : html`${ed.erro ? html`<div class="status error rounds-error" role="alert"><span>${ed.erro}</span></div>` : ''}<div class="data-actions${ed.id && ed.minha && !ed.mudada ? ' footer-delete' : ed.id ? '' : ' two-cols other-footer'}">${ed.id && ed.minha && !ed.mudada ? deleteFooter('rd-fim', 'Apagar ronda') : ''}${ed.id ? '' : html`<button class="btn out other" data-a="rd-outro">${ic('plus', 'ic-s')}Adicionar e abrir outro</button>`}<button class="btn pri" data-a="rd-salvar">${ed.id ? html`${ic('check', 'ic-s')}Salvar` : html`${ic('plus', 'ic-s')}Adicionar`}</button></div>`;
   return html`${inDialog ? '' : screenTop(ed.id ? 'Editar ronda' : 'Nova ronda', 'Rondas')}
       <section class="card" id="rd-ronda">
-        <div class="form-field">${label('rd-nome', 'pencil', 'Nome')}<textarea id="rd-nome" class="inp one-line" rows="1" maxlength="40" aria-required="true" aria-invalid=${ed.falta ? 'true' : nothing} placeholder="Ronda da garagem" .value=${valorVivo(ed.nome)}></textarea></div>
-        <div class="form-field">${label('rd-objetivo', 'info', 'Objetivo')}<textarea id="rd-objetivo" class="inp one-line" rows="1" maxlength="200" placeholder="Para que serve esta ronda" .value=${valorVivo(ed.resumo || '')}></textarea></div></section>
+        <div class="form-field">${label('rd-nome', 'pencil', 'Nome')}<textarea id="rd-nome" class="inp one-line" rows="1" maxlength="200" aria-required="true" aria-invalid=${ed.falta ? 'true' : nothing} placeholder="Ronda da garagem" .value=${valorVivo(ed.nome)}></textarea></div>
+        <div class="form-field">${label('rd-objetivo', 'info', 'Objetivo')}<textarea id="rd-objetivo" class="inp one-line" rows="1" maxlength="4000" placeholder="Para que serve esta ronda" .value=${valorVivo(ed.resumo || '')}></textarea></div></section>
       <section class="card" id="rd-etapas">${hdr('layers', `Etapas${n ? ` (${n})` : ''}`)}
         ${n > 1 ? searchField('etapas', 'Procurar etapa', foldAllB('.rounds-header > [aria-expanded]', '#rd-etapas')) : ''}
         <ul class="rounds-stages" data-results>${stages || html`<li class="empty-text">Nenhuma etapa.</li>`}</ul>

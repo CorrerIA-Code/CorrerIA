@@ -45,7 +45,7 @@ export const PHOTO_DIR = path.join(DATA_DIR, "fotos");
 export const ATTACHMENT_KIND = { jpg: "image/jpeg", png: "image/png", pdf: "application/pdf" };
 // Mandar ao Gemini Notebook (integrations/notebook.js): a cópia do anexo na pasta de entrada do share, para o CorrerIA
 export const notebook = new Notebook({ shareRoot: SHARE_DIR, appDir: path.join(SHARE_DIR, "resolvia"), dataDir: DATA_DIR, log });
-export const stored = new Stored(store.banco, log); // Dados › Apagados
+export const stored = new Stored(store.banco, log, { options: () => store.prefs.app }); // Dados › Apagados
 export const requests = new Once(); // Um item mandado de novo pela fila de quem estava sem conexão
 export const ha = new HomeAssistant(HA_URL, TOKEN, log);
 export const todoStates = new Map();
@@ -95,9 +95,9 @@ export const refreshTables = () => (Object.keys(tablesInUse()).length || store.p
 /** O que a tela recebe: o cartão Tabelas, só com o que usa alguma ligado, e as datas e o prazo com que ela faz a mesma conta. */
 export const tablesForScreen = () => ({ tables: tables.list(tablesInUse()), holidayRules: holidayRules(), consumerLaw: tables.data("consumer-law"), dial: houseDial() });
 // O retrato de cada dia e cada conclusão (quando, quem, no prazo), no banco (data/history.js), para os gráficos de tendência
-export const historyLog = new History({ banco: store.banco, log });
+export const historyLog = new History({ banco: store.banco, log, options: () => store.prefs.app });
 const FREE = DEV && process.env.RESOLVIA_LIVRE; // nos testes: os bytes livres na pasta share
-export const backups = new Backups({ dir: path.join(SHARE_DIR, "resolvia"), ...(FREE ? { livre: () => Number(FREE) } : {}) });
+export const backups = new Backups({ dir: path.join(SHARE_DIR, "resolvia"), options: () => store.prefs.app, ...(FREE ? { livre: () => Number(FREE) } : {}) });
 export const scoreboard = new Scoreboard({ shareDir: SHARE_DIR });
 // Cômodos do InventarIA (Mais › Configurações › Integrações; off by default): a room for each task
 export const roomsOn = () => store.prefs.app.rooms_on === true;
@@ -125,7 +125,7 @@ export const repairsScreen = () => ({ consertos: store.consertos, gerencia: !!ge
 export const HA_REST = process.env.HA_REST_URL || "http://supervisor/core/api";
 // Falar: the speech-to-text of Home Assistant (Assist)
 export const voice = new Voice({ ha, rest: HA_REST, token: TOKEN, log, pick: () => store.prefs.app.voice_engine || "" });
-export const usage = new AiUsage({ dir: DATA_DIR, sensor: "sensor.resolvia_ia_hoje", label: "ResolvIA", rest: HA_REST, token: TOKEN, log, enabled: () => store.prefs.app.sensors_on === true && !store.prefs.app.ai_off, banco: store.banco });
+export const usage = new AiUsage({ dir: DATA_DIR, options: () => store.prefs.app, sensor: "sensor.resolvia_ia_hoje", label: "ResolvIA", rest: HA_REST, token: TOKEN, log, enabled: () => store.prefs.app.sensors_on === true && !store.prefs.app.ai_off, banco: store.banco });
 export const ai = new AI({ ha, log, mediaDir: MEDIA_DIR, selected: () => store.prefs.app.ai_entity || "", selectedPhotos: () => store.prefs.app.ai_photos || "", usage, external: () => store.prefs.app.ext_off !== true });
 
 // Mais › Configurações › Integrações › CorrerIA (off by default; it does not need Usar IA): the WhatsApp, the Claude and

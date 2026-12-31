@@ -1,5 +1,6 @@
 // Quem é este app: o que os arquivos iguais dos três apps em Lit (shared/lit) precisam saber dele.
 export const APP = {
+  guardaFotos: true, // Onde ficam os dados › Mais opções › Tamanho das fotos novas
   nome: "MemorIA",
   chave: "memoria",
   letra: "MM",

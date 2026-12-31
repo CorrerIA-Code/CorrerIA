@@ -54,12 +54,20 @@ def migrate_ai_option():
         settings.log(f"opção antiga da IA: não consegui guardar ({e}); fica para a próxima vez que o EconomIA abrir")
 
 
-ANTHROPIC_HOW_SEARCH = ("Na Anthropic, marque \"Enable web search\" na engrenagem da tarefa de IA escolhida em Para buscar ofertas "
-                        "(a do assistente de conversa não vale para ela).")
-GEMINI_HOW_SEARCH = ("No Google Gemini, a Pesquisa Google só funciona num assistente de conversa: ligue \"Enable Google Search tool\" "
-                     "nele e escolha esse assistente em Mais › Configurações › Integrações › Para buscar ofertas.")
-HOW_SEARCH = "Na Anthropic, ligue a busca na web nas opções da tarefa de IA. " + GEMINI_HOW_SEARCH
-NO_SEARCH = "A IA escolhida não usou a busca na web. " + HOW_SEARCH
+def anthropic_how_search():
+    return (f"Na Anthropic, marque \"{ai_errors.ha_search('anthropic')}\" na engrenagem da tarefa de IA escolhida em Para buscar ofertas "
+            "(a do assistente de conversa não vale para ela).")
+
+
+def gemini_how_search():
+    return (f"No Google Gemini, a Pesquisa Google só funciona num assistente de conversa: ligue \"{ai_errors.ha_search('gemini')}\" "
+            "nele e escolha esse assistente em Mais › Configurações › Integrações › Para buscar ofertas.")
+
+
+def both_how_search():
+    return "Na Anthropic, ligue a busca na web nas opções da tarefa de IA. " + gemini_how_search()
+
+
 # A ferramenta existe, mas o limite de buscas por resposta (5 de começo na Anthropic) acaba no meio de uma busca grande: a IA responde com o que
 # achou, em vez de dizer que não tem busca (e jogar fora o que já achou)
 NO_SEARCH_RULE = ('Se nenhuma busca na web funcionar (a ferramenta não existe), responda apenas {"erro": "sem_busca"}. '
@@ -73,10 +81,10 @@ def how_search(ent=None):
         return "Tente de novo."
     n = text.norm(ent)
     if "claude" in n or "anthropic" in n:
-        return ANTHROPIC_HOW_SEARCH
+        return anthropic_how_search()
     if "gemini" in n or "google" in n:
-        return GEMINI_HOW_SEARCH
-    return HOW_SEARCH
+        return gemini_how_search()
+    return both_how_search()
 
 
 def without_search():

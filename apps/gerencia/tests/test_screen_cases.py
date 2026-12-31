@@ -2527,10 +2527,9 @@ class TestPreviewApi(Cases):
         self.js("T.persist(d => { d.recorrencias.push({ id: 'r-sem', tipo: 'despesa', valor: 5, dia: 1, inicio: '2026-01' }); })")
         self.wait()
         self.assertIn("assinaturas", self.js("T.api.dicas()"))
-        pages = {x["id"]: x["url"] for x in bundled("subscriptions")["precos"]}
-        self.js("T.persist(d => { d.recorrencias.push({ id: 'r-nabu', tipo: 'despesa', descricao: 'Nabu Casa', valor: 33, dia: 1, inicio: '2026-01' }); })")
+        self.js("T.persist(d => { d.recorrencias.push({ id: 'r-som', tipo: 'despesa', descricao: 'Som da Lua', valor: 23.9, dia: 1, inicio: '2026-01' }); })")
         self.wait()
-        self.assertEqual(self.js("T.api.dicas().then(r => r.assinaturas.find(a => a.servico === 'nabucasa').fonte)"), pages["nabucasa"], "a página é a da tabela")
+        self.assertEqual(self.js("T.api.dicas().then(r => r.assinaturas.find(a => a.servico === 'som').fonte)"), "https://somdalua.example/planos", "na demonstração, nenhum preço de verdade")
 
 
 class TestLastCases(Cases):
@@ -2843,9 +2842,9 @@ class TestSlack(Cases):
         self.js("(T.attachChat([]), true)")  # sem a conversa: nada
         self.js("T.openChat()")
         self.wait()
-        self.js("(T.CH.anexos = [1, 2, 3, 4, 5, 6].map(i => ({ nome: 'f' + i, pdf: false, dataUrl: 'data:,' })), true)")
-        self.js("T.attachChat([new File(['x'], 'a.png', { type: 'image/png' })])")
-        self.assertEqual(self.notice(), "Até 6 arquivos por mensagem.", "1.132.0: até 6")
+        # arquivos demais para um pedido só: dito antes de mandar, e continuam na caixa
+        self.js("(T.CH.anexos = [1, 2, 3].map(i => ({ nome: 'f' + i, pdf: true, dataUrl: 'x'.repeat(6 * 1024 * 1024) })), T.sendChat('oi'), true)")
+        self.assertEqual(self.notice(), "Os arquivos juntos passam do que cabe numa mensagem. Mande em duas ou mais.")
         self.js("(T.CH.anexos = [], true)")
         self.js("T.attachChat([new File(['x'], 'nota.txt', { type: 'text/plain' })])")
         self.assertEqual(self.js("T.CH.anexos.length"), 0, "o que não é imagem nem PDF: fica de fora")

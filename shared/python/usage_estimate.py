@@ -1,5 +1,5 @@
 """O Uso da IA do CorrerIA e do OdisseIA: o Home Assistant não devolve tokens nem custo, então o app conta as próprias chamadas e estima os
-tokens pelo tamanho do texto (uns 4 caracteres por token). Ficam os totais de 120 dias e as últimas 40 chamadas, em /data/uso_ia.json ou
+tokens pelo tamanho do texto (uns 4 caracteres por token). Ficam os totais dos dias que a casa escolheu e as últimas 40 chamadas, em /data/uso_ia.json ou
 onde o app disser (o _store). Os tipos são os de cada app: whatsapp, conversa, foto (a Conversa com uma foto) e pesquisa (a pesquisa na
 internet da Conversa)."""
 import json
@@ -8,9 +8,8 @@ import re
 import threading
 from datetime import date, datetime, timedelta
 
-from shared import ai_errors, safe_files
+from shared import ai_errors, kept_copies, safe_files
 
-DAYS = 120
 LATEST = 40
 ACCOUNTS = ("chamadas", "erros", "cota", "tokens", "segundos")
 
@@ -31,13 +30,14 @@ class Usage:
     def __init__(self, file):
         self.file = file
         self.lock = threading.Lock()
+        self.options = dict  # as opções da casa: o app troca, e por quantos dias guardar sai delas
 
     def read(self):
         return safe_files.read_dict(self.file)
 
     def record(self, kind, input_data=0, exit_=0, seconds=0.0, error=None, now=None, ia=""):
         """Uma chamada: o tipo, os caracteres que foram e voltaram, quanto tempo levou, como terminou e qual IA."""
-        now = now or datetime.now()
+        now, keep = now or datetime.now(), kept_copies.usage_days(self.options())
         res = result(error)
         tokens = round((int(input_data) + int(exit_)) / 4)
         with self.lock:
@@ -49,7 +49,7 @@ class Usage:
                 d[k] = round((d.get(k) or 0) + v, 1)
             d.setdefault("tipos", {})
             d["tipos"][kind] = d["tipos"].get(kind, 0) + 1
-            for stale in sorted(days)[:-DAYS]:
+            for stale in kept_copies.surplus(sorted(days, reverse=True), keep):
                 del days[stale]
             u["dias"] = days
             last = u["ultimas"] if isinstance(u.get("ultimas"), list) else []

@@ -69,9 +69,9 @@ export const CalendarsScreen = (Base) => class extends Base {
     return html`<div class="panel">
       ${this._secHead("plus", "Adicionar calendários")}
       ${row("calendar-plus", "Calendário local", "Fica no próprio Home Assistant e aceita tudo: criar, editar, repetir.", add("local_calendar"))}
-      ${row("calendar-days", "Google Agenda", "Integração oficial do Home Assistant. Atualiza a cada 15 minutos.", add("google"))}
+      ${row("calendar-days", "Google Agenda", "Integração oficial do Home Assistant, que atualiza sozinha.", add("google"))}
       ${row("briefcase", "Outlook / Microsoft 365", "Pelo MS365 Calendar (HACS) ou por um link .ics. Toque para ver como.", () => this._openSheet("outlook", {}))}
-      ${row("link", "Link .ics (calendário remoto)", "Qualquer agenda publicada por link. Só leitura, atualiza uma vez por dia.", add("remote_calendar"))}
+      ${row("link", "Link .ics (calendário remoto)", "Qualquer agenda publicada por link. Só leitura; o Home Assistant atualiza sozinho.", add("remote_calendar"))}
       ${row("party-popper", "Feriados", "Feriados nacionais e do seu estado.", add("holiday"))}
     </div>`;
   }

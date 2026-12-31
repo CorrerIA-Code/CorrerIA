@@ -10,6 +10,7 @@ dia certo, nada); e a das encomendas (entregas), que junta os vários e-mails da
 As escolhas ficam em /data/emails_gov.json, que entra no backup. O que chegou nos últimos 30 dias, desde quando e o erro ficam em
 /data/emails_gov_estado.json, fora dele: num computador novo ou com outra conta do Google, começa dos e-mails que chegarem dali em
 diante."""
+import concurrent.futures
 import base64
 import json
 import os
@@ -19,6 +20,7 @@ import time
 import urllib.parse
 from datetime import datetime
 
+from data import tables
 from services import email_events
 from services import parcel_phrases
 from services import parcel_rules
@@ -43,7 +45,7 @@ WAITS = (5, 15, 60, 180)  # os minutos até tentar de novo com a rede, o limite 
 AGAIN, AGAIN_UNTIL = 600, 7200  # o aviso que não saiu: de 10 em 10 minutos, por 2 horas; depois, junto com cada procura
 SENDERS_A_SEARCH = 25  # os de cada busca no Gmail: uma lista grande demais numa só não cabe no endereço
 ITS = {"SENT", "DRAFT", "CHAT"}  # o que a própria pessoa escreveu
-STORES_DAYS, STORES_READ, MAX_STORES = 90, 60, 12  # o Procurar lojas: os e-mails dos últimos dias, quantos lê (só o cabeçalho) e quantas mostra
+STORES_DAYS, STORES_READ = 1095, 100  # o Procurar lojas: até onde vai, e quantos e-mails lê a cada toque (só o cabeçalho)
 TIME_RE = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 NO_AI_AFTER = 3  # a IA que não responde: tenta de novo antes de mandar o e-mail só com o assunto
 
@@ -304,13 +306,14 @@ class Emails:
                     x["avisou"] = h
             self._write_state(st)
 
-    def stores(self):
-        """O Procurar lojas: [{dominio, nome, n}] de quem mandou e-mails de pedido nos últimos 90 dias, a que mais mandou antes. Lê só o
-        cabeçalho (de quem é e se passou na conferência): nada do texto, e nada vai para a IA."""
+    def stores(self, turn=0):
+        """O Procurar lojas: {lojas: [{dominio, nome, n}], mais} de quem mandou e-mails de pedido, a que mais mandou antes; `turn` 0 lê os mais novos, e cada Procurar
+        mais, os de antes desses (mais: ainda há). Lê só o cabeçalho (de quem é e se passou na conferência): nada do texto, e nada vai para a IA."""
         if not self.account.allows(READ):
             raise GoogleError(ALLOW, login=True)
         found, used_items = {}, set(self.choices()["remetentes"] + self.choices()["agenda"])
-        for mid in self._ids(f"{parcel_phrases.gmail_query()} newer_than:{STORES_DAYS}d", 1)[:STORES_READ]:
+        ids = self._ids(f"{parcel_phrases.gmail_query()} newer_than:{STORES_DAYS}d", turn + 2)
+        for mid in ids[turn * STORES_READ:(turn + 1) * STORES_READ]:
             try:
                 msg = self.account.ask_for("GET", f"{_gmail()}/{urllib.parse.quote(mid, safe='')}?format=metadata&metadataHeaders=From&metadataHeaders=Authentication-Results")
             except GoogleError as err:
@@ -319,13 +322,13 @@ class Emails:
                 continue
             domain = gov_rules.domain_of(msg)
             store = domain_store(domain) if domain else ""
-            if not store or domain in gov_rules.OF_ALL or gov_rules.RE_AGENCY_ONLY.fullmatch(domain) or store in used_items:
+            if not store or gov_rules.is_of_all(domain) or gov_rules.RE_AGENCY_ONLY.fullmatch(domain) or store in used_items:
                 continue
             how, name, _ = gov_rules.who_sent(msg, [store])
             if how == "ok":
                 x = found.setdefault(store, {"dominio": store, "nome": "", "n": 0})
                 x.update(nome=x["nome"] or _pure(name), n=x["n"] + 1)
-        return sorted(found.values(), key=lambda x: (-x["n"], x["dominio"]))[:MAX_STORES]
+        return {"lojas": sorted(found.values(), key=lambda x: (-x["n"], x["dominio"])), "mais": len(ids) > (turn + 1) * STORES_READ}
 
     # ---- A nota de um item do InventarIA (missing_receipt.py), só quando a pessoa toca lá em Procurar no e-mail
     def search_invoice(self, who, name, store="", day=""):
@@ -336,12 +339,14 @@ class Emails:
         ps, stores = missing_receipt.words(name), missing_receipt.words(store, 2)
         ids = []
         for q in missing_receipt.queries(name, store, day):
-            ids += [x for x in self._ids(q, 1)[:missing_receipt.MAX_FOUND] if x not in ids]
+            ids += [x for x in self._ids(q, 1)[:missing_receipt.EACH_QUERY] if x not in ids]
             if len(ids) >= missing_receipt.MAX_READ:
                 break
         findings = []
-        for mid in ids[:missing_receipt.MAX_READ]:
-            msg = self._read_one(mid)
+        ids = ids[:missing_receipt.MAX_READ]
+        with concurrent.futures.ThreadPoolExecutor(6) as pool:
+            messages = list(pool.map(self._read_one, ids))
+        for mid, msg in zip(ids, messages):
             domain = gov_rules.domain_of(msg)
             how, who_is, addr = gov_rules.who_sent(msg, [domain]) if domain else ("", "", "")
             if how != "ok" or ITS & set(msg.get("labelIds") or []):
@@ -350,8 +355,8 @@ class Emails:
             n = missing_receipt.point_list(subject, gov_rules.text(msg), attachments, ps, stores)
             if n:
                 when = datetime.fromtimestamp(_number(msg.get("internalDate")) / 1000).date().isoformat()
-                findings.append((n, {"id": mid, "de": whose(who_is, addr), "assunto": cut(subject, NAME) or "Sem assunto", "dia": when, "arquivos": [a["nome"] for a in attachments[:missing_receipt.MAX_FILES]]}))
-        findings = [x for _, x in sorted(findings, key=lambda x: (-x[0], x[1]["dia"]))[:missing_receipt.MAX_FOUND]]
+                findings.append((n, {"id": mid, "de": whose(who_is, addr), "assunto": cut(subject, NAME) or "Sem assunto", "dia": when, "arquivos": [a["nome"] for a in attachments]}))
+        findings = [x for _, x in sorted(findings, key=lambda x: (-x[0], x[1]["dia"]))]
         self.found_invoice[who] = {x["id"] for x in findings}
         return findings
 
@@ -363,7 +368,7 @@ class Emails:
         if not msg:
             raise ValueError("Esse e-mail não está mais no Gmail.")
         they_leave, fits = [], missing_receipt.MAX_BYTES
-        for a in missing_receipt.files(msg)[:missing_receipt.MAX_FILES]:
+        for a in missing_receipt.files(msg):
             datum = a["dado"] or self.account.ask_for("GET", f"{_gmail()}/{urllib.parse.quote(mid, safe='')}/attachments/{urllib.parse.quote(a['id'], safe='')}").get("data")
             try:
                 datum = missing_receipt.opens(datum)
@@ -519,7 +524,7 @@ class Emails:
         """Os ids do que o Gmail achou, do mais novo para o mais velho. O Spam e a Lixeira ficam de fora."""
         ids, page = [], ""
         for _ in range(pages):
-            r = self.account.ask_for("GET", _gmail() + "?" + urllib.parse.urlencode({"q": q, "maxResults": 100, **({"pageToken": page} if page else {})}))
+            r = self.account.ask_for("GET", _gmail() + "?" + urllib.parse.urlencode({"q": q, "maxResults": tables.per_page("gmail"), **({"pageToken": page} if page else {})}))
             findings = r.get("messages")
             ids += [str(m["id"]) for m in (findings if isinstance(findings, list) else []) if isinstance(m, dict) and m.get("id")]
             page = r.get("nextPageToken")

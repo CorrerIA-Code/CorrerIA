@@ -1,5 +1,5 @@
 """Abrir uma página da internet e achar as fotos dela."""
-from shared import central_ai
+from shared import ai_errors, central_ai
 import contextlib
 import html
 import http.client
@@ -41,15 +41,15 @@ def running_batch(kind: str):
     return next((j for j, v in WEB_JOBS.items() if v.get("kind") == kind and v["stage"] == "busy" and not v.get("cancelled")), None)
 WEB_KINDS = {"jpeg": ("jpg", "image/jpeg"), "png": ("png", "image/png"), "webp": ("webp", "image/webp"), "avif": ("avif", "image/avif")}
 # Frases curtas e o nome da caixa como a tela diz
-SEARCH_HOWTO = ("Na Anthropic, ligue \"Enable web search\" nas opções da tarefa de IA. No Gemini, ligue \"Enable Google Search "
-                "tool\" num assistente de conversa. Escolha esse assistente em Mais › Configurações › Integrações › IA, em Para "
-                "pesquisar na internet.")
+def search_howto() -> str:
+    return (f"Na Anthropic, ligue \"{ai_errors.ha_search('anthropic')}\" nas opções da tarefa de IA. No Gemini, ligue \"{ai_errors.ha_search('gemini')}\" "
+            "num assistente de conversa. Escolha esse assistente em Mais › Configurações › Integrações › IA, em Para pesquisar na internet.")
 
 
 def how_to_search(entity: str) -> str:
     """O que fazer quando a IA respondeu sem a busca na web: pelo Home Assistant, ligar a busca na IA de lá; Pelo CorrerIA, a busca já vai ligada no
     pedido (o pesquisar), e só resta tentar de novo."""
-    return "Tente de novo." if central_ai.is_central(entity) else SEARCH_HOWTO
+    return "Tente de novo." if central_ai.is_central(entity) else search_howto()
 
 
 class WebError(Exception):

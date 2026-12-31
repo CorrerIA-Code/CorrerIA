@@ -7,8 +7,9 @@ from datetime import date
 
 from services import calc
 from integrations import shared_data
+from shared.text_sizes import NAME
 
-MAX_PARTS = 40
+MAX_PARTS = 1000  # só contra um pedido malfeito
 
 
 def distribute(cents_br, n):
@@ -74,7 +75,7 @@ def new_one(d, body, today=None):
         raise ValueError("Falta o número da compra.")
     if src(d, purchase):
         return _response(d, purchase, True)
-    desc = " ".join(str(body.get("descricao") or "").split())[:120]
+    desc = " ".join(str(body.get("descricao") or "").split())[:NAME]
     if not desc:
         raise ValueError("Coloque o nome da compra.")
     day = calc.parse_data(body.get("data"))
@@ -87,8 +88,8 @@ def new_one(d, body, today=None):
     if card and not (accounts.get(account) or {}).get("cartao"):
         raise ValueError("Essa conta não tem cartão de crédito." if account else "Diga a conta do cartão de crédito.")
     n = body.get("parcelas") or 1
-    if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 120:
-        raise ValueError("As parcelas vão de 2 a 120.")
+    if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 600:
+        raise ValueError("As parcelas vão de 2 a 600.")
     base = {"tipo": "despesa", "descricao": desc, "conta": account, "cartao": card, "obs": " ".join(str(body.get("obs") or "").split())[:500], "compra": purchase}
     groups, new_ones = ["g-" + shared_data.uid() for _ in parts], []
     for k, month in enumerate(distribute([c for _, c in parts], n)):

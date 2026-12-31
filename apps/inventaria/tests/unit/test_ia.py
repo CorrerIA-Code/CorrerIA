@@ -6,6 +6,7 @@ import unittest
 import unittest.mock as mock
 
 from _boot import UnitBase, server as S
+from ai import photo_items
 
 
 def failure(error):
@@ -21,7 +22,8 @@ class Instructions(UnitBase):
 
     def test_catalogo_com_comodo_lista_os_itens_ja_cadastrados(self):
         p = S.ai_prompt("multi", self.store.room("sala"), "são almofadas")
-        self.assertIn("até 25", p)
+        self.assertNotIn("até 25", p, "a estante com 40 coisas traz as 40")
+        self.assertIn('"more": true', p)
         self.assertIn("Cômodo: Sala de estar.", p)
         self.assertIn("Itens já cadastrados neste cômodo: Smart TV 55 polegadas", p, "os mais valiosos primeiro")
         self.assertIn("Dica de quem está cadastrando: são almofadas", p)
@@ -88,10 +90,11 @@ class AIResponse(UnitBase):
     def test_formatos_aceitos(self):
         self.assertEqual(len(S.clean_ai_items([{"name": "A"}, {"name": "B"}], None)), 2, "lista solta")
         self.assertEqual(len(S.clean_ai_items({"name": "Um só"}, None)), 1, "um item solto")
-        self.assertEqual(len(S.clean_ai_items({"items": [{"name": f"I{i}"} for i in range(40)]}, None)), 25, "até 25")
+        self.assertEqual(len(S.clean_ai_items({"items": [{"name": f"I{i}"} for i in range(40)]}, None)), 40, "a estante inteira")
+        self.assertEqual((photo_items.left_out({"items": [], "more": True}), photo_items.left_out({"items": []}), photo_items.left_out([])), ({"more": True}, {}, {}), "o que não coube, a tela diz")
         self.assertApiError(502, S.clean_ai_items, {"resposta": "nada"}, None)
-        out = S.clean_ai_items({"items": [{"name": "x" * 300, "details": "d" * 2000, "qty": "q" * 50, "zone": "z" * 200}]}, None)[0]
-        self.assertEqual((len(out["name"]), len(out["details"]), len(out["qty"]), len(out["zone"])), (200, 1000, 30, 120))
+        out = S.clean_ai_items({"items": [{"name": "x" * 300, "details": "d" * 9000, "qty": "q" * 500, "zone": "z" * 500}]}, None)[0]
+        self.assertEqual((len(out["name"]), len(out["details"]), len(out["qty"]), len(out["zone"])), (200, 4000, 200, 200))
 
 
 class AiState(UnitBase):

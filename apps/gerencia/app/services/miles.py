@@ -8,11 +8,8 @@ import re
 from services import subscription_tips
 from services import benefit_reading
 from services import calc
+from shared.text_sizes import NAME
 
-MAX_PERKS = 15
-MAX_REDEMPTIONS = 15
-MAX_HOW = 5
-MAX_BATCHES = 6
 
 PROMPT = """Você lê {fonte} sobre um programa de milhas ou pontos{de}. Responda só com um JSON assim:
 {{"programa": "nome do programa", "saldo": 12300, "nivel": "nível de agora", "qualificaveis": 3200,
@@ -23,10 +20,10 @@ PROMPT = """Você lê {fonte} sobre um programa de milhas ou pontos{de}. Respond
  "como": [{{"texto": "como trocar, numa frase curta", "trecho": "..."}}]}}
 Regras:
 - saldo, nivel, qualificaveis (as milhas ou os trechos que contam para subir de nível) e vencem (as milhas que vencem e quando): da tela ou do extrato da conta. Numa página de regras, deixe 0, "" e [].
-- vantagens: os benefícios do nível {nivel} (até {max_v}).
+- vantagens: os benefícios do nível {nivel}.
 - proximo: o nível logo acima de {nivel} e quanto ele pede ("unidade": "milhas" ou "trechos"); sem isso escrito{onde}, deixe {{}}.
-- resgates: o que dá para trocar e por quantas milhas, como está na tabela (o trecho ou o produto, a classe, ida ou ida e volta), do mais barato para o mais caro (até {max_r}).
-- como: como trocar as milhas, em frases curtas (até {max_c}).
+- resgates: o que dá para trocar e por quantas milhas, como está na tabela (o trecho ou o produto, a classe, ida ou ida e volta), do mais barato para o mais caro.
+- como: como trocar as milhas, em frases curtas.
 - "trecho": copie exatamente o pedaço{onde} de onde tirou, com o número. Não invente nada que não esteja{onde}.{texto}"""
 
 
@@ -39,7 +36,7 @@ def prompt(program="", level="", url="", text="", attachment=False):
         source, where = "o texto abaixo", " no texto"
     body = f"\n\n{'Trechos da página' if url else 'Texto'}:\n<<<\n{text}\n>>>" if text else ""
     return PROMPT.format(fonte=source, de=f" ({program})" if program else "", nivel=f'"{level}"' if level else "de agora (ou o básico)",
-                         onde=where, texto=body, max_v=MAX_PERKS, max_r=MAX_REDEMPTIONS, max_c=MAX_HOW)
+                         onde=where, texto=body)
 
 
 # as partes da página que falam de milhas (para mandar pouco texto à IA)
@@ -70,7 +67,7 @@ def clear(parsed, text=None):
         return len(tc) >= 3 and tc in cmp
 
     out = {}
-    program = _row(p.get("programa"), 40)
+    program = _row(p.get("programa"), NAME)
     if program:
         out["programa"] = program
     for k in ("saldo", "qualificaveis"):
@@ -80,11 +77,11 @@ def clear(parsed, text=None):
                 refused_items += 1
             else:
                 out[k] = v
-    level = _row(p.get("nivel"), 30)
+    level = _row(p.get("nivel"), NAME)
     if level and (cmp is None or subscription_tips.to_compare(level) in cmp):
         out["nivel"] = level
     batches = []
-    for v in (p.get("vencem") if isinstance(p.get("vencem"), list) else [])[:20]:
+    for v in (p.get("vencem") if isinstance(p.get("vencem"), list) else []):
         if not isinstance(v, dict):
             continue
         q, d = round(calc.num_br(v.get("qtd"))), calc.parse_data(str(v.get("data") or "")[:10])
@@ -95,9 +92,9 @@ def clear(parsed, text=None):
             continue
         batches.append({"qtd": q, "data": d.isoformat()})
     if batches:
-        out["vencem"] = sorted(batches, key=lambda x: x["data"])[:MAX_BATCHES]
+        out["vencem"] = sorted(batches, key=lambda x: x["data"])
     pr = p.get("proximo") if isinstance(p.get("proximo"), dict) else {}
-    pn, asks, pt = _row(pr.get("nivel"), 30), round(calc.num_br(pr.get("pede"))), _row(pr.get("trecho"), 160)
+    pn, asks, pt = _row(pr.get("nivel"), NAME), round(calc.num_br(pr.get("pede"))), _row(pr.get("trecho"), 160)
     if pn and asks > 0:
         if written_text(pt) and (not pt or benefit_reading.has_value(pt, asks)):
             out["proximo"] = {"nivel": pn, "pede": asks, "unidade": "trechos" if pr.get("unidade") == "trechos" else "milhas"}
@@ -106,7 +103,7 @@ def clear(parsed, text=None):
         else:
             refused_items += 1
     advantage, seen_items = [], set()
-    for v in (p.get("vantagens") if isinstance(p.get("vantagens"), list) else [])[:40]:
+    for v in (p.get("vantagens") if isinstance(p.get("vantagens"), list) else []):
         name = _row(v.get("nome") if isinstance(v, dict) else v, 60)
         excerpt = _row(v.get("trecho"), 160) if isinstance(v, dict) else ""
         if not name or subscription_tips.normal(name) in seen_items:
@@ -117,9 +114,9 @@ def clear(parsed, text=None):
         seen_items.add(subscription_tips.normal(name))
         advantage.append(dict({"nome": name}, **({"trecho": excerpt} if excerpt else {})))
     if advantage:
-        out["vantagens"] = advantage[:MAX_PERKS]
+        out["vantagens"] = advantage
     res, seen_items = [], set()
-    for r in (p.get("resgates") if isinstance(p.get("resgates"), list) else [])[:40]:
+    for r in (p.get("resgates") if isinstance(p.get("resgates"), list) else []):
         if not isinstance(r, dict):
             continue
         name, thousand, excerpt = _row(r.get("nome"), 70), round(calc.num_br(r.get("milhas"))), _row(r.get("trecho"), 160)
@@ -131,9 +128,9 @@ def clear(parsed, text=None):
         seen_items.add((subscription_tips.normal(name), thousand))
         res.append(dict({"nome": name, "milhas": thousand}, **({"trecho": excerpt} if excerpt else {})))
     if res:
-        out["resgates"] = sorted(res, key=lambda x: x["milhas"])[:MAX_REDEMPTIONS]
+        out["resgates"] = sorted(res, key=lambda x: x["milhas"])
     how = []
-    for c in (p.get("como") if isinstance(p.get("como"), list) else [])[:10]:
+    for c in (p.get("como") if isinstance(p.get("como"), list) else []):
         t = _row(c.get("texto") if isinstance(c, dict) else c, 120)
         excerpt = _row(c.get("trecho"), 160) if isinstance(c, dict) else ""
         if not t:
@@ -143,7 +140,7 @@ def clear(parsed, text=None):
             continue
         how.append(t)
     if how:
-        out["como"] = how[:MAX_HOW]
+        out["como"] = how
     return out, refused_items
 
 

@@ -48,9 +48,15 @@ class Usage(unittest.TestCase):
         for i in range(130):
             self.u.record("whatsapp", 4, 0, 0, now=d0 + timedelta(days=i))
         u = self.u.read()
-        self.assertEqual(len(u["dias"]), usage_estimate.DAYS)
+        self.assertEqual(len(u["dias"]), 120)
         self.assertEqual(len(u["ultimas"]), usage_estimate.LATEST)
         self.assertEqual(min(u["dias"]), (d0 + timedelta(days=10)).date().isoformat())
+        for chosen, stay in ((200, 150), (0, 1150)):  # a casa que escolheu guardar mais; 0 é o Sempre
+            self.u.options = lambda c=chosen: {"uso_ia_dias": c}
+            days = len(self.u.read()["dias"])
+            for i in range(stay - days):
+                self.u.record("whatsapp", 4, 0, 0, now=d0 + timedelta(days=130 + (days - 120) + i))
+            self.assertEqual(len(self.u.read()["dias"]), stay)
 
     def test_arquivo_estragado(self):
         with open(self.u.file, "w") as f:

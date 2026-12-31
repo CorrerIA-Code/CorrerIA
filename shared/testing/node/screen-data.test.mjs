@@ -112,11 +112,34 @@ describe("a aba", () => {
   it("o backup sozinho: desligar e ligar guardam; sem espaço no disco, avisa que parou", async () => {
     const t = new Tab({});
     t._backups = { sem_espaco: true, backups: [] };
-    assert.match(t.aba, /O backup sozinho está parado: há menos de 2 GB livres/);
+    assert.match(t.aba, /O backup sozinho está parado: falta espaço livre/);
     await fire(t._renderDataPanel(), "Criar backup sozinho", "change", { target: { checked: false } });
     assert.doesNotMatch(t.aba, /está parado/, "desligado, não há o que avisar");
     await fire(t._renderDataPanel(), "Criar backup sozinho", "change", { target: { checked: true } });
     assert.deepEqual(t.prefs, [{ backup_auto: false }, { backup_auto: null }]);
+  });
+
+  it("quantas cópias guardar, de quanto em quanto tempo e quanto deixar livre: os botões e o Outro", async () => {
+    const t = new Tab({});
+    t.requestUpdate = () => {};
+    assert.doesNotMatch(t.aba, /Quantos backups/, "o Mais opções começa fechado");
+    const more = () => labels(t._renderDataPanel()).filter((x) => x === "Mais opções").length;
+    assert.equal(more(), 4, "o backup, os apagados, as versões e onde ficam os dados");
+    t._copyNumbers.open("backup", "versions");
+    assert.match(t.aba, /Um por semana\. Mais opções Criar a cada .* Quantos backups guardar .* Todos Outro Parar quando sobrar menos de 500 MB 1 GB/);
+    await click(t._renderDataPanel(), "15 dias");
+    await click(t._renderDataPanel(), "Todos");
+    await click(t._copyNumbers.field("versoes_guardar", { start: 3, ready: [3], low: 1, high: 1000, unit: ["versão", "versões"], title: "Quantas versões guardar", icon: "archive" }), "Outro");
+    await fire(t._renderDataPanel(), "Quantas versões guardar: outro número", "change", { target: { value: "1001" } });
+    assert.match(t.aba, /De 1 a 1000 versões\./);
+    await fire(t._renderDataPanel(), "Quantas versões guardar: outro número", "change", { target: { value: "2" } });
+    assert.deepEqual(t.prefs, [{ backup_dias: 15 }, { backup_guardar: 0 }, { versoes_guardar: 2 }]);
+    t._copyNumbers.open("deleted", "where");
+    assert.match(t.aba, /ficam? aqui por 30 dias\..* Guardar os apagados por 30 dias 90 dias 1 ano Sempre Outro .* Guardar o histórico por 400 dias 2 anos 5 anos Sempre Outro (?:Tamanho das fotos novas Menor Normal Maior Outro )?Guardar o Uso da IA por/);
+    await click(t._renderDataPanel(), "2 anos");
+    assert.deepEqual(t.prefs.at(-1), { historico_dias: 730 });
+    await fire(t._renderDataPanel(), "Criar backup sozinho", "change", { target: { checked: false } });
+    assert.doesNotMatch(t.aba, /Criar a cada|Parar quando/, "com ele desligado, só o quantos guardar");
   });
 
   it("Escolher arquivo abre a escolha, vazia, para o mesmo arquivo valer de novo", () => {
@@ -229,7 +252,7 @@ dialog({
   abrir: "_openDeleted",
   desenho: "_renderDeleted",
   pedido: "apagados",
-  vazia: /Nada apagado nos últimos 30 dias\.$/,
+  vazia: /Nada apagado\.$/,
   item: DELETED,
   linha: /Trocar a lâmpada .*20\/11\/2026.* Trazer de volta$/,
   acao: "",

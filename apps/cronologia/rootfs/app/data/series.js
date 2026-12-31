@@ -222,6 +222,7 @@ export function dataFollows(data, swaps, follows = (k) => followKey(k, swaps)) {
     if (c.parts) c.parts = { ...parts(c.parts), id: follows(c.parts.id) };
   }
   data.parts = Object.fromEntries(Object.entries(data.parts || {}).map(([k, v]) => [follows(k), parts(v)]));
+  if (data.abertas) data.abertas = keys(data.abertas); // As contas e as «Só uma vez» por fazer há muito tempo (services/kinds.js)
   data.vez = keys(data.vez); // De quem é a vez (services/take-turns.js)
   data.avisar = keys(data.avisar); // O Avisar antes (services/calendar-notices.js)
   data.sair = keys(data.sair); // A Hora de sair (services/leave-notice.js)

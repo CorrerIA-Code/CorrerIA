@@ -137,9 +137,9 @@ async def main():
         check(len(qk) >= 1 and await chat.locator(".chat-quick .chat-ed-open").count() == 1, f"Perguntas prontas at any moment, with Editar perguntas ({qk})")
         await chat.locator(".chat-quick .chat-ed-open").click(); await pg.wait_for_timeout(250)
         mods = [t.strip() for t in await chat.locator(".chat-ed-template").all_inner_texts()]
-        check(len(qk) == 6 and len(mods) == 20 and not set(mods) & set(qk), f"1.102.0: 6 ready questions and 20 more models in Editar perguntas ({len(qk)}, {len(mods)})")
+        check(len(qk) == 6 and len(mods) > 20 and not set(mods) & set(qk), f"1.102.0: 6 ready questions and every other model in Editar perguntas ({len(qk)}, {len(mods)})")
         await chat.locator(".chat-ed-template").first.click(); await pg.wait_for_timeout(150)
-        check(await chat.locator(".chat-ed-template").count() == 19, "a tap on a model puts it in the list")
+        check(await chat.locator(".chat-ed-template").count() == len(mods) - 1, "a tap on a model puts it in the list")
         # A tap on a question changes it; the two titles fold
         txt = chat.locator(".chat-ed > .chat-ed-row:not(.chat-ed-template) > .chat-ed-txt").first
         await txt.fill("Pergunta mudada?"); await txt.press("Enter"); await pg.wait_for_timeout(100)

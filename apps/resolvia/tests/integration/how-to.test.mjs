@@ -54,6 +54,6 @@ describe("2.195.0: a folha que explica a tarefa", () => {
     assert.equal(back.due, "2027-03-10");
     assert.deepEqual(await sheetOf("cuidar do filtro"), { id: "filtro1", titulo: "Limpar o filtro" });
     assert.match(await tool("repeticoes", {}), /Cuidar do filtro/);
-    assert.equal(await tool("apagados", {}), "Nenhuma tarefa apagada nos últimos 30 dias.");
+    assert.equal(await tool("apagados", {}), "Nenhuma tarefa apagada.");
   });
 });

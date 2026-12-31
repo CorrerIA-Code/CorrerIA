@@ -3,14 +3,14 @@ import { API, loadData } from "../api/server.js";
 import { CCATS, durNum, durText } from "../core/constants.js";
 import { refreshAll, renderView } from "../core/render.js";
 import { base } from "../core/router.js";
-import { D, assetsGroup, consRoomOn, isSearch, warOn, isArea, isAssets, isCons, tagOf, usedIds, zonesOf, zonesOn } from "../core/state.js";
+import { houseNumber, D, assetsGroup, consRoomOn, isSearch, warOn, isArea, isAssets, isCons, tagOf, usedIds, zonesOf, zonesOn } from "../core/state.js";
 import { chipRoom, catColor, catPoint } from "../helpers/colors.js";
 import { $, $$, ic, int, money, plural, src } from "../helpers/format.js";
 import { WARRANTIES } from "../screens/item-shopping.js";
 import { zonesHtml } from "../screens/room.js";
 import { SEL, SEL_ROOM, SEL_SCREEN, homeCats, resultsHtml, setSEL, setSELROOM, setSELSCREEN } from "../screens/search.js";
 import { selEditSale } from "../screens/sold.js";
-import { clearBusy, draw, asText, html, markBusy, chunks, renderInto } from "../shared/lit.js";
+import { clearBusy, draw, html, markBusy, chunks, renderInto } from "../shared/lit.js";
 import { calendarCal, inMonths } from "./calendar.js";
 import { openDialog, requestClose } from "./dialog.js";
 import { warBr, stack } from "./fields.js";
@@ -18,6 +18,8 @@ import { dlgT, oti } from "./item-row.js";
 import { KEEP, OTHER, applyBatch, shortcutOrNumber, batchChip, keepChip, batchDialog } from "./save-items.js";
 import { fail, toast } from "./toast.js";
 import { finalizeThen } from "./viewer.js";
+import { keptFor } from "../shared/number-field.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export function selRender() {
   if (base.name === "room") { const z = $("#zones"); if (z) draw(zonesHtml(base.id), z); return; }
@@ -45,10 +47,9 @@ document.addEventListener("contextmenu", (e) => {
   try { navigator.vibrate && navigator.vibrate(12); } catch { /* sem vibração */ }
   if (!SEL) selStart(id); // já selecionando, o toque marca e desmarca
 });
-// Os marcados que dá para juntar: de 2 a 6 do mesmo tipo (da casa, bens ou consumíveis)
-const MERGE_MAX = 6;
+// Os marcados que dá para juntar: dois ou mais do mesmo tipo (da casa, bens ou consumíveis)
 export function mergeables() {
-  const its = SEL && SEL.size >= 2 && SEL.size <= MERGE_MAX ? [...SEL].map((id) => D.itemById.get(id)).filter(Boolean) : [];
+  const its = SEL && SEL.size >= 2 ? [...SEL].map((id) => D.itemById.get(id)).filter(Boolean) : [];
   const kind = (i) => (isCons(i.room) ? "c" : isAssets(i.room) ? "b" : "");
   return its.length >= 2 && its.every((i) => kind(i) === kind(its[0])) ? its : [];
 }
@@ -98,7 +99,7 @@ export function selEdit() {
             <div class="chips columns" role="radiogroup" aria-labelledby="bk-l-cat">${keepChip("bk-cat")}${homeCats(...its.map((i) => i.cat)).map(([k, v]) => batchChip("bk-cat", k, chunks([catPoint(k), v]), false, "", { cor: catColor(k) }))}</div></div>
           ${zOn ? html`<div class="field" data-f="zone"><span class="lbl" id="bk-l-zone">Zona</span>
             <div class="chips columns" id="bk-zones" role="radiogroup" aria-labelledby="bk-l-zone" ${renderInto(zoneChips(""))}></div>
-            <input id="bk-zone-new" class="input" placeholder="Nome da zona" maxlength="120" autocomplete="off" aria-label="Nome da zona" hidden></div>` : ""}
+            <input id="bk-zone-new" class="input" placeholder="Nome da zona" maxlength="${NAME}" autocomplete="off" aria-label="Nome da zona" hidden></div>` : ""}
           <div class="field" data-f="venda"><span class="lbl" id="bk-l-sale">À venda</span>
             <div class="chips columns" role="radiogroup" aria-labelledby="bk-l-sale">${keepChip("bk-venda")}${batchChip("bk-venda", "sim", "Sim", false, "tag")}${batchChip("bk-venda", "nao", "Não", false, "close")}</div></div>`), { dlg, ok, val } = batch;
   const zoneOf = () => { const z = zOn ? val("bk-zone") : KEEP; return z === OTHER ? $("#bk-zone-new", dlg).value.trim() : z; };
@@ -167,7 +168,7 @@ export async function openMerge(its, bt) {
     const o = p.opcoes[stays], account = total ? o : o.mesmo, row = (t, v) => (v ? html`<li><span class="sale-price-n">${t}</span><span class="sale-price-v">${v}</span></li>` : "");
     const rows = chunks([row(two ? "Vem do outro" : "Vem dos outros", o.vem), row("Quantidade", account.qtd), row("Valor total", account.valor ? money(account.valor) : "")]);
     draw(html`${rows ? html`<ul class="sale-price-list">${rows}</ul>` : ""}
-        <p class="help">${o.fora ? `${asText(o.fora)} ` : ""}${two ? "O outro vai" : "Os outros vão"} para Configurações › Dados › Apagados, por 30 dias.</p>`, $('[data-slot="jt"]', dlg));
+        <p class="help">${two ? "O outro vai" : "Os outros vão"} para Configurações › Dados › Apagados, ${keptFor(houseNumber("apagados_dias"))}.</p>`, $('[data-slot="jt"]', dlg));
   };
   paint();
   const go = async () => {

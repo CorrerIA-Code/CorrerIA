@@ -8,6 +8,7 @@ from datetime import datetime
 from types import MappingProxyType
 
 from shared import database
+from shared import kept_copies
 from services import title_rules as R
 from data import progress
 from integrations import sensors
@@ -198,7 +199,6 @@ def read():
 
 # As 3 automáticas e, à parte, as 3 de antes de uma mudança (uma automática nunca tira a de antes)
 VERSION_INTERVAL = 600
-MAX_VERSIONS = 3
 _auto_version = {"em": 0.0}
 REASONS = {"automatica": "automática", "do dia": "automática", "antes de comecar do zero": "antes de começar do zero",
            "antes de apagar tudo": "antes de começar do zero", "antes de trazer o que ja vi": "antes de importar o que já vi",
@@ -226,6 +226,11 @@ def save_titles(d, advanced=True, on_top=False):
     return d
 
 
+def _choices():
+    """O que a casa escolheu das cópias (quantas, de quando em quando, quanto deixar livre)."""
+    return read()["ajustes"]
+
+
 def versions():
     """As versões anteriores: [{nome, em, tamanho, motivo}], a mais nova primeiro."""
     out = []
@@ -244,7 +249,7 @@ def versions():
 
 
 def store_version(reason):
-    """Uma cópia dos dados de agora, em JSON (ficam as 3 últimas automáticas e as 3 últimas de antes de uma mudança)."""
+    """Uma cópia dos dados de agora, em JSON (ficam as últimas automáticas e as últimas de antes de uma mudança, quantas a casa escolheu de cada)."""
     try:
         datum = DATABASE.text("dados")
     except (OSError, ValueError):
@@ -252,6 +257,6 @@ def store_version(reason):
     name = f"odisseia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{re.sub(r'[^a-z]+', '-', reason)}.json"
     safe_files.write(os.path.join(settings.VERSIONS, name), datum, 0o600)
     automatic = REASONS.get(reason) == "automática"
-    for v in [v for v in versions() if (v["motivo"] == "automática") == automatic][MAX_VERSIONS:]:
+    for v in kept_copies.surplus([v for v in versions() if (v["motivo"] == "automática") == automatic], kept_copies.how_many(_choices(), "versoes_guardar", settings.VERSIONS)):
         with contextlib.suppress(OSError):
             os.remove(os.path.join(settings.VERSIONS, v["nome"]))

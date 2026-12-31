@@ -160,7 +160,7 @@ export class AI extends AiBase {
 
   async extract({ text, images }) {
     // conferidas como as da Conversa: um arquivo que não é foto nem PDF é recusado (400), e não vai à IA (502)
-    images = cleanFiles(Array.isArray(images) ? images : [], Infinity);
+    images = cleanFiles(images);
     text = typeof text === "string" ? text.trim() : "";
     if (!text && !images.length) return { text: "", provider: null };
     const entity = await this._para(images.length);

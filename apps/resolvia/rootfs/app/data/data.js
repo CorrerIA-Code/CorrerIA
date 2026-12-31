@@ -8,7 +8,7 @@ import { label } from "../services/repeat-types.js";
 import { BackupFolder, csvCell, dateTime, listVersions as versions, MAX_OPEN, MAX_DATA, notABackup, readVersion as version, safeName, versionRe } from "../shared/backup-files.js";
 import { taskKey } from "../helpers/task-key.js";
 
-export { diskError, fileStamp, MAX_BACKUPS, receiveFile } from "../shared/backup-files.js";
+export { diskError, fileStamp, receiveFile } from "../shared/backup-files.js";
 
 export const APP = { nome: "ResolvIA", chave: "resolvia" };
 export const VERSION_RE = versionRe(APP.chave);

@@ -49,7 +49,7 @@ class TestHTTP(unittest.TestCase):
 
     def test_memoria_da_ia(self):
         file = os.path.join(os.path.dirname(self.s.dirs["share"]), "familia", "memoria_ia.json")
-        self.assertEqual(self.s.get("/api/memoria-ia")[2], {"lista": [], "max": 60})
+        self.assertEqual(self.s.get("/api/memoria-ia")[2], {"lista": [], "max": 1000})
         st, _, r = self.s.post("/api/memoria-ia", {"acao": "nova", "texto": "Padaria é sempre Alimentação"})
         self.assertEqual((st, [(x["texto"], x["app"]) for x in r["lista"]]), (200, [("Padaria é sempre Alimentação", "GerencIA")]))
         self.assertTrue(os.path.exists(file), "na pasta share, ao lado da pasta do app")
@@ -301,6 +301,14 @@ class TestHTTP(unittest.TestCase):
         data = {"investimentos": [{"id": "imp", "nome": "Importado", "valor": 10, "indexador": "parado"}]}
         st, _, d = self.s.ask_for("POST", "/api/importar", json.dumps(data).encode(), {"X-Nome-Arquivo": "dados.json"})
         self.assertEqual((st, d["investimentos"][0]["nome"]), (200, "Importado"))
+        raw = json.dumps(data).encode()
+        up = self.s.ask_for("POST", "/api/importar/comecar", json.dumps({"tamanho": len(raw)}).encode())[2]
+        for src in range(0, len(raw), 100):  # o arquivo grande, em partes
+            st, _, r = self.s.ask_for("POST", f"/api/importar/parte?id={up['id']}&de={src}", raw[src:src + 100])
+        self.assertEqual((st, r), (200, {"recebido": len(raw)}))
+        st, _, r = self.s.ask_for("POST", "/api/importar/fim", json.dumps({"id": up["id"], "tamanho": len(raw), "nome": "dados.json"}).encode())
+        self.assertEqual((st, len(r["investimentos"])), (200, len(d["investimentos"])), "o mesmo que de uma vez só")
+        self.assertEqual(self.s.ask_for("POST", "/api/importar/parte?id=xx&de=0", b"x")[0], 400)
         st, _, r = self.s.ask_for("POST", "/api/importar", b'{"outra": 1}', {"X-Nome-Arquivo": "x.json"})
         self.assertEqual((st, r["erro"]), (400, NOT_A_BACKUP))
         buf = io.BytesIO()
@@ -586,17 +594,18 @@ class TestCronologiaConnection(unittest.TestCase):
         self.assertEqual(self.s.get("/api/rev")[2]["integracao_ultimo"]["app"], "CronologIA", "o app mostra quem usou por último")
 
     def test_pagar_em_outro_dia(self):
-        """A data do pagar, opcional: o dia em que a conta foi paga, de hoje até 60 dias atrás; o integracao.json diz que sabe."""
+        """A data do pagar, opcional: o dia em que a conta foi paga, de hoje para trás; o integracao.json diz que sabe."""
         with open(os.path.join(self.s.dirs["share"], "integracao.json"), encoding="utf-8") as f:
-            self.assertIs(json.load(f)["paga_com_data"], True)
+            said = json.load(f)
+        self.assertEqual((said["paga_com_data"], said["paga_sem_prazo"]), (True, True))
         today = date.today()
         day = lambda n: (today + timedelta(days=n)).isoformat()  # noqa: E731
         cid = self.s.post("/api/integracao/nova", {"descricao": "Internet", "valor": 99.9, "vencimento": day(5)}, header_map=self.auth)[2]["id"]
         account = lambda: next(l for l in self.s.get("/api/state")[2]["lancamentos"] if l["id"] == cid)  # noqa: E731
-        for bad in (day(1), day(-61), "25/12/2026", "2026-13-01", 7):
+        for bad in (day(1), "25/12/2026", "2026-13-01", 7):
             with self.subTest(data=bad):
                 st, _, r = self.s.post("/api/integracao/pagar", {"id": cid, "data": bad}, header_map=self.auth)
-                self.assertEqual((st, r["erro"]), (400, "O dia do pagamento vai de hoje até 60 dias atrás."))
+                self.assertEqual((st, r["erro"]), (400, "O dia do pagamento vai até hoje."))
         self.assertFalse(account()["pago"], "nada mudou")
         self.assertEqual(self.s.post("/api/integracao/pagar", {"id": cid, "data": day(-3)}, header_map=self.auth)[0], 200)
         self.assertEqual((account()["pago"], account()["pago_em"], account()["data"]), (True, day(-3), day(5)))

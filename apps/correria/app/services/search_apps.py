@@ -4,14 +4,49 @@ por vez (procura), e cada resposta vira linhas iguais: o nome, o que dizer dela 
 Todas as palavras têm de estar na linha: o InventarIA e o MemorIA já conferem uma por uma; os outros procuram a frase inteira, então
 recebem só a palavra maior, e as outras são conferidas aqui."""
 import re
+import time
 from datetime import date, timedelta
 from urllib.parse import quote
 
 from board import apps
+from integrations import apps as apps_calls
 from shared.text import fold
 
 MINIMUM, MAX_TEXT, MAX_LINES = 2, 80, 40
-ONE_YEAR = 365
+YEAR = 365
+PAST, AHEAD = 10, 5  # os anos que o «longe» olha para cada lado, um por vez: nenhum módulo recebe um período que ele recusa
+LIMIT = 500
+FAR = ("cronologia", "gerencia")  # os que guardam por data: a primeira resposta é a do ano, e a de todos os anos vem depois
+FAR_SEC = 90
+
+
+def _years(today, far):
+    """Os períodos a procurar, do mais perto para o mais longe: [(de, até)], o de hoje em diante e o de antes de cada ano."""
+    out = []
+    for n in range(PAST if far else 1):
+        if n < (AHEAD if far else 1):
+            out.append((today + timedelta(days=n * YEAR + (n > 0)), today + timedelta(days=(n + 1) * YEAR)))
+        out.append((today - timedelta(days=(n + 1) * YEAR), today - timedelta(days=n * YEAR + 1)))
+    return out
+
+
+def _by_year(use, name, field, key, today, far, missed):
+    """O que uma ferramenta tem em cada período. O que não respondeu num ano de longe não apaga o que já veio: vai no `missed`."""
+    end, out, seen = time.monotonic() + FAR_SEC, [], set()
+    for n, (start, until) in enumerate(_years(today, far)):
+        try:
+            if time.monotonic() > end:
+                raise apps_calls.AppError("demorou demais")
+            answer = use(name, {"busca": key, "de": start.isoformat(), "ate": until.isoformat(), "limite": LIMIT})
+        except apps_calls.AppError:
+            if n < 2:
+                raise
+            missed.append(start)
+            break
+        fresh = [x for x in _item_list(answer, field) if x.get("id") not in seen]  # o de vários dias está nos dois lados da virada
+        seen |= {x.get("id") for x in fresh}
+        out += fresh
+    return out
 
 
 def clean(text):
@@ -46,12 +81,12 @@ def _one(id_, full_path):
     return f"/{full_path}/{quote(str(id_), safe='')}" if id_ else ""
 
 
-def _cronologia(use, key, today):
+def _cronologia(use, key, today, far=False, missed=None):
     """Os compromissos, os remédios, as rotinas e as contas: do que se repete, só a próxima vez (ou, sem ela, a última)."""
-    coming = _item_list(use("agenda", {"busca": key, "de": today.isoformat(), "ate": (today + timedelta(days=ONE_YEAR)).isoformat(), "limite": 500}), "eventos")
-    past = _item_list(use("agenda", {"busca": key, "de": (today - timedelta(days=ONE_YEAR)).isoformat(), "ate": (today - timedelta(days=1)).isoformat(), "limite": 500}), "eventos")
+    events = _by_year(use, "agenda", "eventos", key, today, far, missed)
+    when = lambda e: str(e.get("data") or "")  # noqa: E731
     seen_items, out = set(), []
-    for e in coming + past[::-1]:
+    for e in sorted((e for e in events if when(e) >= today.isoformat()), key=when) + sorted((e for e in events if when(e) < today.isoformat()), key=when, reverse=True):
         series = "|".join(str(e.get("id") or "").split("|")[:2])
         if series in seen_items:
             continue
@@ -91,12 +126,12 @@ def _inventaria(use, key, today):
             for i in _item_list(use("buscar_itens", {"texto": key, "limite": 100}), "itens")]
 
 
-def _gerencia(use, key, today):
-    """O que se gastou e se recebeu em um ano; de um fixo ou de um parcelado, só o mais perto de hoje."""
-    findings = _item_list(use("lancamentos", {"busca": key, "de": (today - timedelta(days=ONE_YEAR)).isoformat(), "ate": (today + timedelta(days=31)).isoformat(), "limite": 500}), "lancamentos")
-    already = [x for x in findings if str(x.get("data") or "") <= today.isoformat()]
+def _gerencia(use, key, today, far=False, missed=None):
+    """O que se gastou e se recebeu; de um fixo ou de um parcelado, só o mais perto de hoje."""
+    findings = _by_year(use, "lancamentos", "lancamentos", key, today, far, missed)
+    when = lambda x: str(x.get("data") or "")  # noqa: E731
     seen_items, out = set(), []
-    for x in already + [y for y in findings if y not in already][::-1]:
+    for x in sorted((x for x in findings if when(x) <= today.isoformat()), key=when, reverse=True) + sorted((x for x in findings if when(x) > today.isoformat()), key=when):
         if x.get("fixo") or x.get("parcela"):
             series = (fold(x.get("descricao")), x.get("conta"), bool(x.get("fixo")))
             if series in seen_items:
@@ -139,9 +174,9 @@ ORDER = ("inventario", "gerencia", "cronologia", "resolvia", "memoria", "economi
 WORD_BY_WORD = ("inventario", "memoria")
 
 
-def search(app, text, use, today=None):
+def search(app, text, use, today=None, far=False):
     """O que um app tem com o texto: {itens: [{nome, diz, caminho}], total}. usar(ferramenta, argumentos) devolve a resposta dela, já lida
-    quando é JSON."""
+    quando é JSON. far: em todos os anos; sem ele, os que guardam por data olham um ano para cada lado e dizem que há mais (longe). faltou: um ano não veio."""
     text = clean(text)
     words = fold(text).split()
     if not words:
@@ -155,5 +190,7 @@ def search(app, text, use, today=None):
     def order(x):  # o nome com uma palavra que começa assim, o nome que tem, e o resto; dentro de cada um, a ordem do app
         name = " " + fold(x["nome"])
         return 0 if all(" " + p in name for p in words) else 1 if all(p in name for p in words) else 2
-    findings = sorted((row for everything, row in APPS[app](use, key, today or date.today()) if row["nome"] and has(everything)), key=order)
-    return {"itens": [{"nome": str(x["nome"])[:160], "diz": x["diz"], "caminho": x["caminho"]} for x in findings[:MAX_LINES]], "total": len(findings)}
+    missed = []
+    more = {"far": far, "missed": missed} if app in FAR else {}
+    findings = sorted((row for everything, row in APPS[app](use, key, today or date.today(), **more) if row["nome"] and has(everything)), key=order)
+    return {"itens": [{"nome": str(x["nome"])[:160], "diz": x["diz"], "caminho": x["caminho"]} for x in findings[:MAX_LINES]], "total": len(findings), **({"longe": True} if app in FAR and not far else {}), **({"faltou": True} if missed else {})}

@@ -33,6 +33,7 @@ def usage_day(ts=None) -> str:
 
 USAGE = usage_days.UsageByDay("InventarIA", USAGE_SENSOR, lambda: files.read_json_ok(settings.USAGE_FILE, {}), lambda u: files.write_json_atomic(settings.USAGE_FILE, u),
                          dates.now_iso, usage_days.ENGLISH, after(__name__, "usage_day"))
+USAGE.options = lambda: store.STORE.settings
 
 
 def record_usage(kind: str, entity: str, chars_in: int, chars_out: int, images: int, seconds: float, result: str, usage=None, error=""):

@@ -14,6 +14,7 @@ from ai import starting_models
 from ai import home_ai
 import context
 from data import store, tables
+from helpers import key_shape
 from integrations import home_assistant
 from services import config, notices, state
 import settings
@@ -61,22 +62,17 @@ def hub_key(body):
         if prov == "openrouter":
             openrouter.DAY.clear()
         return state.app_state()
-    if prov == "chatgpt" and settings.CLAUDE_KEY_RE.match(v):
-        raise ValueError("Essa chave é do Claude. A do ChatGPT vem de platform.openai.com.")
-    if prov == "chatgpt" and settings.OPENROUTER_CHAVE_RE.match(v):
-        raise ValueError("Essa chave é do OpenRouter. A do ChatGPT vem de platform.openai.com.")
-    if not settings.KEY_RE[prov].match(v):
-        raise ValueError(f"Essa chave parece incompleta. A chave do {central.AI_NAME[prov]} começa com {settings.KEY_STARTS[prov]}.")
     item_list = []
-    try:
-        if prov == "gemini":
-            provider_apis.testar_gemini(v)
-        else:
-            if prov == "openrouter":
-                openrouter.check_key(v)
-            item_list = provider_apis.list_items(prov, v)
-    except provider_apis.ProviderError as e:
-        raise ValueError(str(e)) from None
+    with key_shape.tested(v, central.AI_NAME[prov], settings.KEY_LOOKS[prov], settings.KEY_STARTS[prov]):
+        try:
+            if prov == "gemini":
+                provider_apis.testar_gemini(v)
+            else:
+                if prov == "openrouter":
+                    openrouter.check_key(v)
+                item_list = provider_apis.list_items(prov, v)
+        except provider_apis.ProviderError as e:
+            raise ValueError(str(e)) from None
     if prov == "gemini":
         try:
             item_list = provider_apis.list_gemini(v)

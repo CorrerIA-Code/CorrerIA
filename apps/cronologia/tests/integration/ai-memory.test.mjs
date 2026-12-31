@@ -19,7 +19,7 @@ describe("Memória da IA", () => {
   });
 
   it("a tela lê, guarda e apaga; fica na pasta share da casa, para todos os apps", async () => {
-    assert.deepEqual(await c.call("cronologia/memoria_ia/get"), { lista: [], max: 60 });
+    assert.deepEqual(await c.call("cronologia/memoria_ia/get"), { lista: [], max: 1000 });
     const r = await c.call("cronologia/memoria_ia/add", { texto: "  O café é   sempre o da marca azul " });
     assert.deepEqual(r.lista.map((x) => [x.texto, x.app]), [["O café é sempre o da marca azul", "CronologIA"]]);
     const file = path.join(SHARE, "familia", "memoria_ia.json");

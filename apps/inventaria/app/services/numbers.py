@@ -12,6 +12,7 @@ from data import files, store
 from helpers import dates
 from integrations import gerencia
 from services import attachments as services_attachments, enabled, manual_recall, news, warranty
+from services.number_options import number
 import settings
 
 # ----: as contas dos gráficos que levam a uma ação (graficos.py), do que está ligado aqui: o PDF do relatório, a ferramenta indicadores do
@@ -42,10 +43,10 @@ def charts_ctx(today=None) -> dict:
     return {
         "acaba": charts.runs_out([i for i in all_items if not i.get("archived")], today, dates.end_of, dates.by_expiry) if cons_on else None,
         "garantias": charts.warranties(pat, today, lambda it: warranty.warranty_days(it, today),
-                                        lambda it: (it.get("anexos") or [None])[0] if atch else None, warranty.warranty_until) if war_on else None,
+                                        lambda it: (it.get("anexos") or [None])[0] if atch else None, warranty.warranty_until, number("garantia_grafico")) if war_on else None,
         "valiosos": charts.valuables([i for i in pat if i.get("room") not in outside],
                                       lambda it: enabled.item_today(it, rates, today) if rates else float(it.get("value") or 0),
-                                      lambda it: living_rooms.get(it.get("room"), "")) if items else None,
+                                      lambda it: living_rooms.get(it.get("room"), ""), number("valioso_reais")) if items else None,
         "gostos": charts.tastes(all_items, loved, disliked, cats) if cons_on else None,
         "deprec": charts.depreciation([i for i in pat if assets_room and i.get("room") == assets_room["id"]], today=today, today_value=enabled.today_value,
                                        rate_of=lambda it: rates.get(it.get("cat") or "outros", 10)) if rates and assets_room else None,

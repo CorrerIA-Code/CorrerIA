@@ -15,6 +15,7 @@ import urllib.parse
 import urllib.request
 
 from data import tables
+from helpers import key_shape
 from services import scam_signs
 from shared import api_versions
 
@@ -196,10 +197,9 @@ class Checker:
 
 def test_key(key):
     """O Salvar e testar: pergunta por um site de exemplo. ValueError com o que fazer."""
-    if not KEY_RE.match(key):
-        raise ValueError("Essa chave parece incompleta. A chave do Google começa com AIza e tem 39 letras.")
-    try:
-        _ask(key, [_digest(ANY_SITE)[:PREFIX]])
-    except SafeBrowsingError as e:
-        raise ValueError(str(e)) from None
+    with key_shape.tested(key, "Google", KEY_RE, "AIza"):
+        try:
+            _ask(key, [_digest(ANY_SITE)[:PREFIX]])
+        except SafeBrowsingError as e:
+            raise ValueError(str(e)) from None
     return key

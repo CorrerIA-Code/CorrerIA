@@ -3,7 +3,7 @@ tela e do CorrerIA)."""
 import unittest
 
 from tests import support  # noqa: F401 (põe o app no caminho)
-from services import title_rules as R
+from services import number_options, title_rules as R
 from integrations import tmdb as T
 
 NOW = "2026-11-24T10:00:00"
@@ -48,7 +48,8 @@ class TestRules(unittest.TestCase):
                                         "novidades": False, "nov_cada": 7, "nov_hora": "10:00", "nov_aviso": False, "nov_para": [], "nov_grandes": True, "ser_aviso": False, "ser_saida": False, "ser_hora": "10:00", "ser_para": [], "servicos": {}, "servicos_gerencia": [], "sai_aviso": False, "sai_hora": "10:00", "sai_para": [],
                                         **{"loja_" + k: False for k in R.STORES}, "precos": False, "pre_cada": 1, "pre_hora": "10:00", "pre_aviso": False, "pre_para": [],
                                         "gratis": False, "gra_aviso": False, "gra_para": [], **R.gamerpower.settings_of({}), "graficos_ordem": [], "graficos_ocultos": [],
-                                        "relatorio_ordem": [], "relatorio_ocultos": [], "agora_ordem": [], "agora_ocultos": [], "backup_auto": True, "sagas": False, "sagas_fora": []})
+                                        "relatorio_ordem": [], "relatorio_ocultos": [], "agora_ordem": [], "agora_ocultos": [], "backup_auto": True, "sagas": False, "sagas_fora": [],
+                                        **{k: spec.start for k, spec in number_options.NUMBERS.items()}})
         # A IA de cada uso só aceita uma tarefa de IA; Usar IA começa ligado
         aj = R.clear_data({"ajustes": {"ia": False, "ia_conversa": "ai_task.gemini", "ia_fotos": "camera.x", "ia_pesquisa": 3}})["ajustes"]
         self.assertEqual((aj["ia"], aj["ia_conversa"], aj["ia_fotos"], aj["ia_pesquisa"]), (False, "ai_task.gemini", "", ""))

@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { History, EDITIONS, CHECKS, STORE_DAYS } from "../rootfs/app/data/history.js";
+import { History, EDITIONS, CHECKS } from "../rootfs/app/data/history.js";
 import { itemKey } from "../rootfs/app/services/chart-data.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { appDatabase } from "../rootfs/app/data/tables.js";
@@ -116,7 +116,8 @@ test("1.104.0: semear ao abrir, podar os 400 dias, começar do zero e um arquivo
   h.seed({ pages: [{ id: "p1", block: "b1", text: "☐ Um", updated: T0 }] });
   assert.deepEqual(h.estado().checks[itemKey("p1", "Um")], ["2026-11-28"], "já estava: fica a primeira vez");
   h.seed(null);
-  // os dias de mais de 400 dias saem ao gravar
+  // com o prazo de 400 dias, os mais velhos saem ao gravar
+  h.options = () => ({ historico_dias: 400 });
   h.ed.dias["2025-01-01"] = { "b1|Ana": 1 };
   h.ed.dias.lixo = {};
   h.ed.marcas["2025-01-01"] = ["b1"];
@@ -125,7 +126,13 @@ test("1.104.0: semear ao abrir, podar os 400 dias, começar do zero e um arquivo
   h.gravar();
   assert.deepEqual(Object.keys(read(dir, EDITIONS).dias), []);
   assert.deepEqual(Object.keys(read(dir, EDITIONS).marcas), ["2026-12-08"]);
-  assert.equal(read(dir, CHECKS).itens.feito, undefined, `o feito de mais de ${STORE_DAYS} dias sai`);
+  assert.equal(read(dir, CHECKS).itens.feito, undefined, `o feito de mais de 400 dias sai`);
+  // com o Sempre, nada sai
+  h.options = () => ({});
+  h.ed.dias["2016-01-01"] = { "b1|Ana": 1 };
+  h._dirty(EDITIONS);
+  h.gravar();
+  assert.deepEqual(Object.keys(read(dir, EDITIONS).dias), ["2016-01-01"]);
   // começar do zero
   h.wroteOut({ id: "p5", block: "b1", text: "x" }, null, "Ana");
   h.zerar();

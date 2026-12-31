@@ -95,7 +95,7 @@ class TestApi(unittest.TestCase):
                          "só os vídeos, com o texto limpo")
         self.assertEqual(r[1]["imagem"], f"https://i.ytimg.com/vi/{V2}/mqdefault.jpg", "a capa só do i.ytimg.com (a CSP)")
         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.yt.requests[-1][1]).query)
-        self.assertEqual((q["q"], q["type"], q["regionCode"]), (["pão caseiro"], ["video"], ["BR"]))
+        self.assertEqual((q["q"], q["type"], "regionCode" in q), (["pão caseiro"], ["video"], False), "ninguém disse o país da casa (com ele, o test_whole_lists)")
         self.assertEqual(Y.fetch(KEY, "   "), [])
         with self.assertRaisesRegex(Y.YouTubeError, "Integrações › YouTube"):
             Y.fetch("", "pão")
@@ -112,7 +112,7 @@ class TestApi(unittest.TestCase):
     def test_testar_chave(self):
         self.assertEqual(Y.testar_chave(f"  {KEY} "), KEY)
         self.assertIn(f"id={Y.TEST_ID}", self.yt.requests[-1][1], "o videos.list (1 da cota), não a busca (100)")
-        for bad, reason in (("curta", "incompleta"), ("errada" + "x" * 20, "não vale")):
+        for bad, reason in (("curta", "inteira"), ("errada" + "x" * 20, "não vale")):
             with self.assertRaisesRegex(ValueError, reason):
                 Y.testar_chave(bad)
         with mock.patch.object(Y, "API", "http://127.0.0.1:9"), self.assertRaisesRegex(ValueError, "não respondeu"):
@@ -243,7 +243,7 @@ class TestServer(unittest.TestCase):
         st, body = request_url(self.url + "/api/estado")
         self.assertNotIn(KEY, body.decode(), "a chave nunca volta para a tela")
         self.assertEqual(S.load_config()["youtube_chave"], KEY)
-        with self.assertRaisesRegex(ValueError, "incompleta"):
+        with self.assertRaisesRegex(ValueError, "inteira"):
             S.save_config({"youtube_chave": "curta"})
         st, r = self.get("/api/youtube/buscar?q=p%C3%A3o")
         self.assertEqual([x["id"] for x in r["resultados"]], [V1, V2])

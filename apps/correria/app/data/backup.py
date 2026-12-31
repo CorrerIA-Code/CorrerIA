@@ -5,6 +5,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 
+from shared import kept_copies
 from services import data_panel as backups
 from ai import answer, home_ai, mcp_server, providers
 import context
@@ -34,7 +35,7 @@ def automatic_version(now=None):
     _auto_version["t"] = now
     try:
         z = export_zip(stay=too_heavy())
-        return None if store.DID_NOT_OPEN_LIST else backups.stash(VERSIONS_DIR, z, backups.MAX_VERSIONS)  # Nunca a de uma casa vazia
+        return None if store.DID_NOT_OPEN_LIST else backups.stash(VERSIONS_DIR, z, _keep("versoes_guardar", VERSIONS_DIR))  # Nunca a de uma casa vazia
     except OSError as e:
         settings.log(f"Dados: não consegui guardar a versão automática ({e}).")
         return None
@@ -77,19 +78,21 @@ def export_or_error():
     return z
 
 
+def _keep(key, folder):
+    return kept_copies.how_many(config.stored_config(), key, folder)
+
+
 def make_backup():
     with store.BACKUP_LOCK:
         z = export_or_error()
         try:
-            return backups.stash(BACKUPS_DIR, z, backups.MAX_BACKUPS)
+            return backups.stash(BACKUPS_DIR, z, _keep("backup_guardar", BACKUPS_DIR))
         except OSError as e:
             raise ValueError(f"Não consegui gravar na pasta share ({e.strerror or e}).") from None
 
 
-# O Criar backup sozinho. Um minuto depois de abrir e de hora em hora (o sensors_loop), se não há backup dos últimos BACKUP_DAYS, o app cria um,
-# pelo mesmo caminho do botão. Ele nunca enche o disco: com menos de BACKUP_FREE na pasta share, espera; o botão continua valendo
-BACKUP_DAYS = 7
-BACKUP_FREE = 2_000_000_000
+# O Criar backup sozinho. Um minuto depois de abrir e de hora em hora (o sensors_loop), se não há backup dos últimos dias que a casa escolheu, o app cria um,
+# pelo mesmo caminho do botão. Ele nunca enche o disco: com menos que o espaço que a casa quer livre, espera; o botão continua valendo
 
 
 def free_space():
@@ -98,9 +101,9 @@ def free_space():
 
 
 def without_space():
-    """Menos de 2 GB livres na pasta share. Sem a resposta do sistema, vale que há espaço."""
+    """Menos espaço livre na pasta share do que a casa quer deixar. Sem a resposta do sistema, vale que há espaço."""
     try:
-        return free_space() < BACKUP_FREE
+        return free_space() < kept_copies.spare(config.load_config())
     except OSError:
         return False
 
@@ -133,14 +136,14 @@ def auto_backup(now=None):
     try:
         if not config.load_config()["backup_auto"] or not _accepted_folder(BACKUPS_DIR):
             return None
-        since = (datetime.fromtimestamp(time.time() if now is None else now) - timedelta(days=BACKUP_DAYS)).isoformat(timespec="seconds")
+        since = (datetime.fromtimestamp(time.time() if now is None else now) - timedelta(days=kept_copies.days(config.load_config()))).isoformat(timespec="seconds")
         if any(x["em"] > since for x in backups.list_items(BACKUPS_DIR)):
             return None
         store.check_data()
         if store.DID_NOT_OPEN_LIST or empty_home():
             return None
         if without_space():
-            settings.log("Dados: o backup da semana está parado: há menos de 2 GB livres na pasta share.")
+            settings.log("Dados: o backup da semana está parado: falta espaço livre na pasta share.")
             return None
         name = make_backup()
         settings.log(f"Dados: o backup da semana ficou em share/correria/backups/{name}.")
@@ -180,7 +183,7 @@ def _previous_version(reason):
     """A versão do que há agora, antes de trocar ou apagar os dados. Com o config.json sem abrir não há o que guardar: a cópia dele já está ao lado."""
     z = export_zip()
     if not store.did_not_open(settings.CONFIG_FILE):
-        backups.stash(VERSIONS_DIR, z, backups.MAX_VERSIONS, reason=reason)
+        backups.stash(VERSIONS_DIR, z, _keep("versoes_guardar", VERSIONS_DIR), reason=reason)
     _auto_version["t"] = time.time()  # a versão de agora já foi; nenhuma automática no meio da troca
 
 

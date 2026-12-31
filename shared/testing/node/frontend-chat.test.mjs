@@ -5,7 +5,7 @@ import "./_lit.mjs";
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { render, text, click, fire, labels, controls } from "./_lit.mjs";
-import { renderChat, chatFiles, pastedChat, chatQuestions, keepChat, readChat, CHAT_MAX_FILES } from "../frontend/src/shared/chat.js";
+import { renderChat, chatFiles, pastedChat, chatQuestions, keepChat, readChat } from "../frontend/src/shared/chat.js";
 
 const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");
 /** The aria-labels of the controls that answer to a click (labels() gives the visible text first). */
@@ -303,12 +303,12 @@ describe("chat: the window", () => {
     assert.deepEqual(c.got.removed, [1]);
     fire(v, /^$/, "submit");
     assert.deepEqual(c.got.sent, [""], "only the files: they go");
-    // Adicionar mais: again the way the last ones came (here, Escolher arquivo); with 6, no more
+    // Adicionar mais: again the way the last ones came (here, Escolher arquivo), with as many as there are
     assert.ok(labels(v).includes("Adicionar mais"));
     click(v, "Adicionar mais");
     assert.deepEqual(c.got.attach, ["arquivo", "arquivo"]);
-    const sixItems = Array.from({ length: 6 }, (_, i) => ({ nome: `Foto ${i}.jpg`, pdf: false, url: `blob:${i}` }));
-    assert.ok(!labels(c.draw({ files: sixItems })).includes("Adicionar mais"));
+    const sixItems = Array.from({ length: 12 }, (_, i) => ({ nome: `Foto ${i}.jpg`, pdf: false, url: `blob:${i}` }));
+    assert.ok(labels(c.draw({ files: sixItems })).includes("Adicionar mais"));
     // with a file and the box empty, the microphone beside Enviar
     const voice = { ready: true, on: false, starting: false };
     v = c.draw({ voice, files: sixItems.slice(0, 1) });
@@ -370,16 +370,12 @@ describe("chatFiles: what goes to the AI", () => {
     assert.deepEqual(b.files.map((f) => [f.nome, f.pdf]), [["casa.png", false], ["conta.pdf", true], ["nota.pdf", true]], "several at once, with the photo");
     const c = await chatFiles([file("outra.jpg", "image/jpeg")], b.files);
     assert.deepEqual(c.files.map((f) => f.nome), ["casa.png", "conta.pdf", "nota.pdf", "outra.jpg"]);
-    assert.equal(CHAT_MAX_FILES, 6);
     assert.equal((await chatFiles([file("planilha.xlsx", "application/vnd.ms-excel")])).error, "Escolha uma foto ou um PDF.");
     assert.equal((await chatFiles([file("enorme.pdf", "application/pdf", 16 * 1024 * 1024)])).error, "Arquivo grande demais (até 15 MB).");
     assert.equal((await chatFiles([file("quebrada.jpg", "image/jpeg")])).error, "Não consegui abrir essa foto. Use JPG ou PNG.");
-    const full = Array.from({ length: CHAT_MAX_FILES }, (_, i) => ({ nome: `Foto ${i}.jpg`, pdf: false }));
-    const d = await chatFiles([file("mais.jpg", "image/jpeg")], full);
-    assert.equal(d.error, `Até ${CHAT_MAX_FILES} arquivos por mensagem.`);
-    assert.equal(d.files.length, CHAT_MAX_FILES);
-    const e = await chatFiles([file("mais.pdf", "application/pdf")], full);
-    assert.equal(e.error, `Até ${CHAT_MAX_FILES} arquivos por mensagem.`, "a PDF counts too");
+    const many = Array.from({ length: 30 }, (_, i) => ({ nome: `Foto ${i}.jpg`, pdf: false }));
+    const d = await chatFiles([file("mais.jpg", "image/jpeg"), file("mais.pdf", "application/pdf")], many);
+    assert.deepEqual([d.files.length, d.error], [32, ""], "as many as the person wants");
   });
 });
 

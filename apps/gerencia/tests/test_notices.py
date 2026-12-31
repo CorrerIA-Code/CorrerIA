@@ -168,7 +168,7 @@ class TestSettings(unittest.TestCase):
             d["ajustes"]["dicas_freq"] = f
             self.assertEqual(S.tip_days(S.normalize(d)), days)
         # O Outro guarda os dias; o número de uma das prontas volta a ser ela
-        for f, stays, days in ((10, 10, 10), (365, 365, 365), (7, "semana", 7), (30, "mes", 30), ("ano", "mes", 30), (366, "mes", 30), ("10", "mes", 30), (True, "mes", 30)):
+        for f, stays, days in ((10, 10, 10), (3650, 3650, 3650), (7, "semana", 7), (30, "mes", 30), ("ano", "mes", 30), (3651, "mes", 30), ("10", "mes", 30), (True, "mes", 30)):
             with self.subTest(freq=f):
                 d["ajustes"]["dicas_freq"] = f
                 self.assertEqual((S.normalize(d)["ajustes"]["dicas_freq"], S.tip_days(d)), (stays, days))

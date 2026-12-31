@@ -5,7 +5,7 @@
 O seu próprio dinheiro, mês a mês, em três abas:
 
 - **Lançamentos**: o mês escolhido, dia a dia, com os filtros Tudo, Entradas, Saídas e A pagar e receber. O pago fica verde. O que falta tem um círculo: toque nele para dar baixa (Paguei, Recebi, Apliquei). As compras no cartão aparecem juntas na fatura, no dia em que ela vence. **Agrupar por**: **Data**, **Categoria** (as compras do cartão saem da fatura), **Conta**, **Situação** ou **Nenhum**. No mês de hoje, tudo o que ficou sem pagar aparece primeiro no filtro A pagar e receber, por mais antigo que seja.
-- **Fluxo**: as entradas e as saídas por mês, o que sobrou e o saldo, com **Último ano**, **Meio a meio** (6 meses para trás e 6 à frente), **Próximo ano** ou **Outro**, até 60 meses de cada lado.
+- **Fluxo**: as entradas e as saídas por mês, o que sobrou e o saldo, com **Último ano**, **Meio a meio** (6 meses para trás e 6 à frente), **Próximo ano** ou **Outro**, com quantos meses você quiser de cada lado.
 - **Categorias**: para onde foi e de onde veio o dinheiro, no **Mês atual**, **Mês passado**, **12 meses** ou **Outro**, com a média. A categoria com **Limite por mês** mostra o gasto e o limite (**de R$ 800**); passou, a barra fica vermelha e diz quanto (**R$ 52 acima**). O limite se põe em **Mais › Categorias**. Vazio, a categoria fica sem limite.
 
 No mês de hoje, uma linha compara os gastos com os do mês passado até o mesmo dia: **Até o dia 23: R$ 640 a menos que em novembro**. Vale a data de cada compra, também no cartão. Ficam de fora os aportes, os ajustes e os descontos do salário.
@@ -54,7 +54,7 @@ Em **Repetir**, escolha **Todo mês**, **Todo ano** (IPVA, seguro) ou **Outro**,
 - **O valor de um mês mudou?** Toque no lançamento, troque e toque em **Salvar só este mês**. **Salvar todos os meses** muda o padrão.
 - **Se cair no fim de semana ou feriado**: **No mesmo dia**, **No dia útil seguinte** ou **No dia útil anterior**. O salário do dia 10 num domingo entra no dia 11, por exemplo. Num fixo que já existe, vale no **Salvar todos os meses**, também nos meses já lançados e não pagos. Os feriados nacionais vêm da internet uma vez por ano; sem internet, o GerencIA calcula, com a tabela de **Mais › Configurações › Dados › Tabelas**.
 - **Apagar**: **só o daquele mês**, **parar a partir dali** ou **apagar o fixo e o que ele já lançou**.
-- **Teste grátis**, em **Opções**, na despesa nova: a data vira o dia em que o teste acaba. De 3 dias antes até uma semana depois, os **Avisos** mostram a assinatura, com **Cancelei** ou **Vou ficar** e a **Página para cancelar**. O celular avisa 3 dias antes e na véspera, com o aviso das contas ligado. O GerencIA não cancela nada sozinho.
+- **Teste grátis**, em **Opções**, na despesa nova: a data vira o dia em que o teste acaba. De uns dias antes (3 de início; muda em **Opções › Agora › Mais opções**) até uma semana depois, os **Avisos** mostram a assinatura, com **Cancelei** ou **Vou ficar** e a **Página para cancelar**. O celular avisa 3 dias antes e na véspera, com o aviso das contas ligado. O GerencIA não cancela nada sozinho.
 
 **Contas do ano**, no **Caixa › Fluxo**: soma os fixos de todo ano e os de tempos em tempos e diz quanto guardar por mês. Uma conta de R$ 1.800 por ano pede R$ 150; uma de R$ 300 a cada 3 meses, R$ 100. Ficam de fora os aportes e o que já sai do salário. O valor do ano que vem é o do ano passado, até você corrigir.
 
@@ -127,7 +127,7 @@ Ligue em **Mais › Configurações › Opções › Fluxo de caixa › Reembols
 - **Quem devolve**: o **Plano de saúde**, a **Empresa**, **Uma pessoa** ou **Outro**. **Quanto deve voltar**: **Tudo** ou o valor que você espera.
 - **Já pedi** anota o dia. **O dinheiro caiu** mostra as entradas que podem ser o reembolso, e você escolhe, ou **Lançar a entrada agora**. A mesma entrada pode fechar mais de um. **Não vai voltar** tira da conta.
 - **Avisar se demorar mais de**: no plano de saúde, já vem o [prazo da ANS](https://www.gov.br/ans/pt-br/assuntos/consumidor/reembolso), que o GerencIA busca todo dia. O seu contrato diz outro? Toque em **Outro**. Para a empresa e as pessoas, escolha 15, 30, 60, **Outro** ou **Não avisar**.
-- Os Avisos mostram o que passou do prazo e o que você não pediu 7 dias depois do gasto.
+- Os Avisos mostram o que passou do prazo e o que você ainda não pediu, uma semana depois do gasto ou no prazo que você escolher em **Opções › Agora › Mais opções**.
 - Para voltar atrás, **Reabrir o reembolso**, na despesa. Apagar a entrada também reabre. Numa compra parcelada, é um só, da compra inteira. O gasto continua no mês dele, e o que voltou conta como entrada no dia em que caiu.
 
 ### Gastos que abatem no imposto
@@ -174,7 +174,7 @@ Em **Mais › Configurações › Opções › Fluxo de caixa**, ligue **Avisar 
 
 - Cada conta avisa uma vez antes de vencer e outra se atrasar. Sem nada novo, nenhuma mensagem. O que já foi pago fica de fora. Se o aviso não chegou, a conta vai no do dia seguinte.
 - O toque abre o **Caixa**. **Testar no meu celular** manda um agora.
-- Para os investimentos, a chave fica em **Opções › Investimentos**: 7 dias antes de vencer e no dia, às 9h.
+- Para os investimentos, a chave fica em **Opções › Investimentos**, com o **Horário** e o **Quantos dias antes** dela. O aviso vem também no dia.
 
 ### O que o GerencIA aprende com o uso
 

@@ -28,6 +28,7 @@ def _stored():
 
 
 USAGE = usage_days.UsageByDay("GerencIA", SENSOR_OF_USAGE, _stored, lambda u: store.DATABASE.write("uso_ia", u), after(settings, "now_iso"), usage_days.ENGLISH, after(__name__, "day_usage"))
+USAGE.options = lambda: store.load()["ajustes"]
 
 
 def record_usage(kind, entity, chars_in, chars_out, image_list, seconds, result, error="", usage=None):

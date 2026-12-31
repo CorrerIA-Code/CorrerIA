@@ -106,9 +106,9 @@ async def body(r, p):
             r.eq((each["nomes"], until["nomes"]), (["7 dias", "15 dias", "30 dias", "Outro"], ["Até 5", "Até 10", "Até 20", "Até 50", "Outro"]), "as escolhas prontas e o Outro")
             # o Outro dos dois, com a faixa de cada um
             await pg.click("#recall-max-outro")
-            await pg.fill("#recall-max", "101")
+            await pg.fill("#recall-max", "1001")
             await pg.press("#recall-max", "Enter")
-            r.eq([txt(await pg.text_content("#recall-max-err")), r.api("GET", "/api/busca")["recall_max"]], ["De 1 a 100 itens por mês.", 20], "101 itens: a tela diz a faixa")
+            r.eq([txt(await pg.text_content("#recall-max-err")), r.api("GET", "/api/busca")["recall_max"]], ["De 1 a 1000 itens por mês.", 20], "1001 itens: a tela diz a faixa")
             await pg.fill("#recall-max", "35")
             await pg.press("#recall-max", "Enter")
             await pg.locator(".toast", has_text="Até 35 itens por mês").wait_for(timeout=5000)

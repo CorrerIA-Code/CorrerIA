@@ -9,7 +9,7 @@ import { manages } from "../shared/home-assistant.js";
 import { attrs, asText, html, nothing, chunks, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { toast } from "../shared/toast.js";
-import { Recorder, VOICE_MAX_S, micError } from "../shared/voice-recorder.js";
+import { Recorder, talkFor, micError } from "../shared/voice-recorder.js";
 import { joinAnd } from "./boards.js";
 import { screenTop } from "./more.js";
 import { DAYS_CHG } from "./program.js";
@@ -56,7 +56,7 @@ export function alexaScreen() {
         <div class="form-field" data-sem-valor>${label('alexa-texto', 'chat', 'O que falar')}<textarea id="alexa-texto" class="inp" data-escrito rows="3" maxlength="1500" placeholder="O jantar está pronto" .value=${valorVivo(typed('alexa-texto', ''))}></textarea></div>
         <div class="line-sw"><div>${rowTitle('bell', 'Sininho antes')}<span>Toca um som antes do recado escrito.</span></div>
           <button class="sw${S.alSino ? ' on' : ''}" data-a="alexa-sino" role="switch" aria-checked="${!!S.alSino}" aria-label="Sininho antes"></button></div>
-        ${isListening ? html`<p class="tip-text" role="status">Gravando. Fale até 2 minutos.</p>` : ''}
+        ${isListening ? html`<p class="tip-text" role="status">Gravando. Fale até ${howLong(T.segundos || 120)}.</p>` : ''}
         <div class="data-actions two-cols"><button class="btn ${isListening ? 'pri' : 'out'}" data-a="alexa-gravar" ${attrs(T.audio ? lock : { disabled: true })}>${ic(isListening ? 'send' : 'mic', 'ic-s')}${isListening ? 'Enviar gravação' : g === 'mandando' ? 'Enviando…' : 'Gravar'}</button>
           ${isListening ? html`<button class="btn out" data-a="alexa-parar">${ic('x', 'ic-s')}Cancelar</button>` : html`<button class="btn pri" data-a="alexa-mandar" ?disabled=${g}>${ic('send', 'ic-s')}Enviar</button>`}</div>
         ${T.audio ? '' : html`<p class="tip-text op-why">Para gravar, escreva o Endereço da casa na internet em Configurações › MCP e ligue o conector.</p>`}</section>
@@ -99,6 +99,7 @@ export function stopAlexa() {
   ALG = null; clearTimeout(stopAlexa.t);
   if (S.alFala !== 'mandando') S.alFala = '';
 }
+const howLong = s => (s < 120 ? `${s} segundos` : `${Math.floor(s / 60)} minutos`);
 export async function writeAlexa() {
   if (S.alFala === 'ouvindo') {
     const g = ALG;
@@ -112,13 +113,14 @@ export async function writeAlexa() {
   }
   if (S.alFala) return;
   if (!alexaWhere().length) return toast('Escolha uma Alexa.');
+  talkFor((S.alexa.segundos || 120) / 60);  // um recado da Alexa vai num arquivo só: o que ela toca, e não o Falar por até
   const g = ALG = new Recorder();
   S.alFala = 'abrindo'; render();
   try {
     await g.start();
     if (ALG !== g) return g.cancel();
     S.alFala = 'ouvindo';
-    stopAlexa.t = setTimeout(() => { if (ALG === g) writeAlexa(); }, VOICE_MAX_S * 1000);
+    stopAlexa.t = setTimeout(() => { if (ALG === g) writeAlexa(); }, (S.alexa.segundos || 120) * 1000);
   } catch (err) {
     g.cancel();
     if (ALG === g) { ALG = null; S.alFala = ''; toast(micError(err)); }

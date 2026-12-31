@@ -1,4 +1,5 @@
 /* Confirmar um pagamento, pagar a fatura, ajustar o saldo e a janela de uma categoria. */
+import { limitWarns } from "./cash-categories.js";
 import { ic } from "../components/date-field.js";
 import { tagColors } from "../components/search.js";
 import { openSheet, confirm, closeSheet, renderSheet } from "../components/sheet.js";
@@ -6,7 +7,7 @@ import { BANK_COLORS, colorInPalette } from "../core/constants.js";
 import { INV_GONE, persist, refuse } from "../core/save.js";
 import { S, SALARY } from "../core/state.js";
 import { findEntry, writeOffLinked, compYm, accountOf, isContribution, isRec, statementOf, statementsOf, matchPurchase, mergePurchase, entriesBetween, materialize, recurringMonths, accountName, cashBalance } from "../helpers/cash-math.js";
-import { NF2, brl, clone, fData, today, iso, pData, plural, uid } from "../helpers/format.js";
+import { moneyNum, NF2, brl, clone, fData, today, iso, pData, plural, uid } from "../helpers/format.js";
 import { classes, html, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { looksEntered } from "./ai-reader.js";
@@ -14,7 +15,7 @@ import { otherButton, trashFooter } from "./benefit-form.js";
 import { statementItems, entryRow } from "./cash.js";
 import { IND_NAMES, indicatorByName } from "./charts.js";
 import { markChatAction } from "./chat.js";
-import { appliedOf, contributionInvestField, contributionInvs, round2, addContribution } from "./entry-form-parts.js";
+import { btOther, otherNum, appliedOf, contributionInvestField, contributionInvs, round2, addContribution } from "./entry-form-parts.js";
 
 /* --------- confirmar pagamento, fatura e ajuste */
 export let PG = null;
@@ -181,6 +182,15 @@ function indicatorField() {
     html`<button class="chip${v === k ? ' on' : ''}" data-a="cat-ind" data-v="${k}" aria-pressed="${v === k}">${ic(k === '' ? 'auto' : k === 'nenhum' ? 'x' : 'chart-column', 'ic-s')}${k === '' && auto ? `${n} (${auto[1]})` : n}</button>`)}</div>
     <div class="help-text with-ic">${ic('info', 'ic-s')}<span>Em que gasto ela conta nos números que o CorrerIA compara mês a mês.</span></div></div>`;
 }
+const WARNS_READY = [50, 75, 90, 100];
+// Com quanto do limite o Agora avisa: 90% de início, e o Outro aceita outro número
+function limitWarnsField() {
+  const v = FC.avisa ?? String(limitWarns(FC)), other = FC.avisaOutro || !WARNS_READY.includes(+v);
+  return html`<div class="form-field"><div class="lbl">Avisar com</div><div class="seg mini" data-choice-grid role="radiogroup" aria-label="Avisar com">${WARNS_READY.map(n =>
+    html`<button type="button" class="${!other && +v === n ? 'on' : ''}" role="radio" aria-checked="${!other && +v === n}" data-a="cat-avisa" data-v="${n}">${ic('gauge', 'ic-s')}${n}%</button>`)}${
+    btOther(other, { role: 'radio', 'aria-checked': other, 'data-a': 'cat-avisa', 'data-v': '' })}</div>${
+    other ? otherNum(v, { 'data-fc': 'avisa', 'aria-label': 'Avisar com quantos % do limite' }, { antes: '', depois: '% do limite', erro: FC.erroAvisa }) : ''}</div>`;
+}
 export function openCategory(id, kind) {
   const c = id && S.d.categorias.find(x => x.id === id);
   FC = c ? clone(c) : newCategory(kind);
@@ -195,7 +205,7 @@ export function openCategory(id, kind) {
         : html`<div class="form-field"><label for="cat-nome">Nome</label><textarea id="cat-nome" rows="1" class="inp grow" ${classes({ error: FC.erro })} data-fc="nome" aria-required="true" placeholder="${FC.tipo === 'despesa' ? 'Ex.: Farmácia, Viagens' : 'Ex.: Aluguel recebido'}" autocomplete="off" .value=${valorVivo(FC.nome)}></textarea>${FC.erro ? html`<div class="msg-error">${FC.erro}</div>` : ''}</div>`}
         ${FC.id ? '' : html`<div class="form-field"><div class="lbl">Tipo</div><div class="seg" style="margin:0"><button class="${FC.tipo === 'despesa' ? 'on' : ''}" data-a="cat-tipo" data-v="despesa">${ic('minus')}Gasto</button><button class="${FC.tipo === 'receita' ? 'on' : ''}" data-a="cat-tipo" data-v="receita">${ic('plus')}Recebimento</button></div></div>`}
         ${FC.tipo === 'despesa' ? html`<div class="form-field"><label for="cat-limit">Limite por mês</label><div class="prefix"><span>R$</span><input id="cat-limit" inputmode="decimal" autocomplete="off" data-fc="limite" .value=${valorVivo(typeof FC.limite === 'number' ? NF2.format(FC.limite).replace(/,00$/, '') : FC.limite || '')} placeholder="Sem limite"></div>
-          <div class="help-text">O Agora avisa quando os gastos do mês chegam a 90%.</div></div>` : ''}
+          </div>${moneyNum(FC.limite) > 0 ? limitWarnsField() : ''}` : ''}
         <div class="form-field fold-c" data-fold="cat-cor"><div class="lbl">Cor<span class="fl-val color-val" style="--c:${FC.cor}" aria-hidden="true"></span></div>${tagColors(colorInPalette(FC.cor), 'cat-cor', 'Cor da categoria')}</div>
         ${S.d.ajustes.correria === true && FC.tipo === 'despesa' ? indicatorField() : ''}
         ${n ? html`<p style="color:var(--muted);margin:0">${plural(n, 'lançamento usa', 'lançamentos usam')} esta categoria.</p>` : ''}`,

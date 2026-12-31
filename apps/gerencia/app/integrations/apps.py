@@ -7,7 +7,7 @@ from services import house_goods
 from services import calc
 from services import financing
 from services import refund
-from ai import reading, usage, whatsapp
+from ai import reading, usage
 from data import store
 from integrations import energy, fund_quotas, quotes
 from services import investment_offers, promotions, savings_tips, who_owes, work_hours, yearly_bills
@@ -68,12 +68,12 @@ def publish_integration(_d=None):
             return  # Os dados não abriram; o arquivo fica como estava
         dep = depreciation(d)
         # O que a rota aceita, para os outros apps saberem. recebimentos: o InventarIA lança o que recebeu numa venda. paga_com_data: o
-        # pagar aceita o dia em que a conta foi paga. assinaturas: os nomes do que a casa assina, para o OdisseIA. limites: o Limite por mês
+        # pagar aceita o dia em que a conta foi paga; paga_sem_prazo: qualquer dia até hoje, e não só os últimos 60. assinaturas: os nomes do que a casa assina, para o OdisseIA. limites: o Limite por mês
         # das categorias, para o EconomIA. kwh_preco: o da Conta de luz, para o Gasto de luz do InventarIA. cartoes_garantia: os cartões com
         # garantia estendida, para o InventarIA (a lista, mesmo vazia: ele sabe que existe). partes: a compra separada por categoria; a
         # desfazer tira a compra inteira
         price = energy._kwh_price()
-        CONNECTION.publish(is_integration_enabled(d), dict({"recebimentos": "/api/integracao/nova", "partes": True, "paga_com_data": True, "assinaturas": "/api/integracao/assinaturas",
+        CONNECTION.publish(is_integration_enabled(d), dict({"recebimentos": "/api/integracao/nova", "partes": True, "paga_com_data": True, "paga_sem_prazo": True, "assinaturas": "/api/integracao/assinaturas",
                                                          "limites": "/api/integracao/limites", "cartoes_garantia": calc.warranty_cards(d)},
                                                     **({"depreciacao": dep} if dep is not None else {}), **({"kwh_preco": price} if price else {})))
 
@@ -223,6 +223,6 @@ def _publish_correria(d):
         extra["kwh_preco"] = price
     energy._kwh_published["v"] = extra.get("kwh_preco")
     if correria_chat(d):
-        extra.update(rota="/api/integracao/conversa", anexos=sorted(reading.ATTACHMENT_EXT), anexos_max=whatsapp.MAX_CORRERIA_FILE)  # Lê todos de uma vez
+        extra.update(rota="/api/integracao/conversa", anexos=sorted(reading.ATTACHMENT_EXT), anexos_max=1000)  # Lê todos de uma vez
     extra["recursos"] = features(d)
     CORRERIA.publish(correria_is_enabled(d), extra)

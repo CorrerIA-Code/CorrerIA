@@ -872,12 +872,7 @@
       if ((body.anexos || []).length) return { reply: `Exemplo da prévia: no Home Assistant, a IA olha ${body.anexos.length > 1 ? `os ${body.anexos.length} arquivos` : "o arquivo"} e responde de verdade.`, entity: "ai_task.exemplo" };
       return { reply: `Exemplo da prévia: no Home Assistant, a IA responde de verdade, com os dados desta tela.\n- Você perguntou: “${String(last ? last.text : "").slice(0, 120)}”`, entity: "ai_task.exemplo" };
     }
-    // Tabela FIPE: aqui, um valor de exemplo (nada é consultado)
-    if (method === "GET" && path.startsWith("api/fipe?item=")) {
-      const it = d.items.find((i) => i.id === decodeURIComponent(path.slice("api/fipe?item=".length)));
-      if (!it || !it.fipe) throw Object.assign(new Error("Esse item não tem o código da Tabela FIPE."), { status: 400 });
-      return { codigo: it.fipe, ano: it.fipeYear, valor: 60000, marca: "Marca Exemplo", modelo: "Modelo Exemplo 1.0", combustivel: "Gasolina", mes: "novembro de 2026", anos: [it.fipeYear] };
-    }
+    if (method === "GET" && path.startsWith("api/fipe")) return vehicleDemo(path, d.items); // a Tabela FIPE (o vehicle.js)
     // Avaliar com IA: o parecer de um consumível (aqui, um exemplo)
     if (method === "GET" && path.startsWith("api/parecer?item=")) {
       aiOff();

@@ -124,7 +124,7 @@ def semantic_vectors(cfg, texts, mode=None):
         _SEMANTIC["erro"] = NOT_MEASURED
         return None
     try:
-        out = embeddings.vectors(texts, ask_for, _SEMANTIC_CACHE, model)
+        out = embeddings.vectors(texts, ask_for, _SEMANTIC_CACHE, model, size=embeddings.batch_of(c))
     except embeddings.SemanticError as e:
         _SEMANTIC["erro"] = screen_gemini_error(e)
         if e.waits:

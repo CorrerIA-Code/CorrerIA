@@ -1,5 +1,5 @@
-"""Os Apagados (Configurações › Dados): o que a pessoa apagou nos últimos 30 dias, inteiro, para o Trazer de volta. No documento apagados do
-banco, no máximo 300; não vai no Exportar nem no backup da pasta share (o do Home Assistant leva). Um erro ao ler ou gravar só vai para o
+"""Os Apagados (Configurações › Dados): o que a pessoa apagou, inteiro, para o Trazer de volta, pelo prazo que a casa escolheu. No documento apagados do
+banco; não vai no Exportar nem no backup da pasta share (o do Home Assistant leva). Um erro ao ler ou gravar só vai para o
 registro: nunca segura nem derruba o pedido de apagar.
 
 Cada um: {id, em (segundos), tipo, comodo (o nome de onde saiu), area (bens, consumiveis ou nada), dado (o registro como estava)} e, no
@@ -13,8 +13,9 @@ import secrets
 import threading
 import time
 
-STORES = 30 * 86400
-MAX = 300
+from shared import house_numbers, kept_copies
+
+DAY = 86400
 KINDS = ("item", "vendido", "comodo")
 log = logging.getLogger("inventaria")
 
@@ -27,8 +28,8 @@ def _serve(x) -> bool:
 class Deleted:
     """ler(caminho, padrão) e gravar(caminho, valor): o read_json e o write_json_atomic do files.py."""
 
-    def __init__(self, file, read, write):
-        self.file, self.read, self.write = file, read, write
+    def __init__(self, file, read, write, options=dict):
+        self.file, self.read, self.write, self.options = file, read, write, options  # options(): o que a casa escolheu
         self.lock = threading.RLock()
         self.items: list[dict] = []  # o mais novo primeiro
 
@@ -65,7 +66,7 @@ class Deleted:
             new_ones.append({"id": secrets.token_hex(6), "em": at, "tipo": kind, "comodo": room.get("name") or "",
                           **({"area": room["kind"]} if room.get("kind") else {}), **({"junto": True} if together else {}), "dado": copy.deepcopy(d)})
         with self.lock:
-            self.items = (new_ones + self.items)[:MAX]
+            self.items = new_ones + self.items
             self._writes()
 
     def came_back(self, data) -> None:
@@ -79,7 +80,7 @@ class Deleted:
             self._stay([x for x in self.items if x["id"] != aid])
 
     def clean(self, now: float | None = None) -> None:
-        """Os que fizeram 30 dias saem do arquivo."""
+        """Os que passaram do prazo saem do arquivo."""
         with self.lock:
             self._stay(self.outside(now))
 
@@ -90,8 +91,9 @@ class Deleted:
 
     # ------------------------------------------------------------ consultas
     def outside(self, now: float | None = None) -> list[dict]:
-        """Os dos últimos 30 dias."""
-        limit = (time.time() if now is None else now) - STORES
+        """Os que estão no prazo da casa (0: para sempre)."""
+        keep = house_numbers.get(kept_copies.DELETED_NUMBERS, self.options(), "apagados_dias")
+        limit = (time.time() if now is None else now) - keep * DAY if keep else 0
         with self.lock:
             return [x for x in self.items if x["em"] > limit]
 
@@ -107,7 +109,7 @@ class Deleted:
         return {a["file"] for x in self.outside(now) for a in x["dado"].get("anexos") or [] if isinstance(a, dict) and isinstance(a.get("file"), str)}
 
     def photos(self, default_value) -> dict:
-        """{foto: quando saiu}, também dos que já fizeram 30 dias; padrao: o da foto num .json (PHOTO_IN_JSON)."""
+        """{foto: quando saiu}, também dos que já passaram do prazo; padrao: o da foto num .json (PHOTO_IN_JSON)."""
         out: dict = {}
         with self.lock:
             for x in self.items:

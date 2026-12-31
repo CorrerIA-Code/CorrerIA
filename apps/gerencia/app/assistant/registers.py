@@ -13,6 +13,7 @@ from assistant import benefits
 from assistant import email_bills
 from services.number_options import NUMBERS
 from shared import house_numbers
+from shared.text_sizes import NAME, TEXT
 
 
 def _number_option(d, a, today):
@@ -76,7 +77,6 @@ def _registrations(d):
                   "pessoas_terceiros": third_parties, "tipos_investimento": {k: v[0] for k, v in definitions.INV_KINDS.items()}, "rendimentos": definitions.INDEXERS})
 
 
-MAX_GOALS = 100
 NO_HOW = {"origem": "a conta ou o fixo de onde vem saiu", "cartao": "a conta não tem esse cartão", "faturas": "ainda sem gastos nos últimos 3 meses"}
 
 
@@ -87,7 +87,7 @@ def _goals(d, today):
     ms = [m for m in d.get("metas", []) if isinstance(m, dict)] + calc.goals_account(d) + calc.miles_goals(d, today)
     thousand = {b.get("id"): b for b in d.get("beneficios", []) if isinstance(b, dict) and b.get("id")}
     out = []
-    for m in ms[:60]:
+    for m in ms:
         pr = calc.goal_progress(m, d, today)
         it = {"id": m.get("id"), "ganha": str(m.get("ganha") or ""), "tipo": m.get("tipo"), "pede": pr["pede"], "tem": pr["tem"], "falta": pr["falta"],
               "pct": pr["pct"], "ja": pr["ja"]}
@@ -218,7 +218,7 @@ def _date_range(a, m):
     try:
         new_item = calc.goal_date_range(p, a["cada"] if a.get("cada") is not None else m.get("cada"))
     except ValueError:
-        raise definitions.ToolError("cada: de 2 a 120 meses.") from None
+        raise definitions.ToolError("cada: de 2 a 600 meses.") from None
     m.pop("cada", None)
     m.update(new_item)
 
@@ -235,7 +235,7 @@ def _new_goal(d, a, today):
     kind = a.get("tipo")
     if kind not in ("investido", "gasto", "plano"):
         raise definitions.ToolError("tipo: investido, gasto ou plano.")
-    wins = values._text(a.get("ganha"), 60)
+    wins = values._text(a.get("ganha"), NAME)
     if not wins:
         raise definitions.ToolError("Diga o que ganha.")
     value = values._value(a.get("valor"))
@@ -246,15 +246,13 @@ def _new_goal(d, a, today):
     # O investido vale em toda conta; o gasto, nos cartões que a conta tem
     card_list = _cards(a, calc.accounts_map(d).get(origin[6:])) if kind != "plano" else []
     ms = d.setdefault("metas", [])
-    if len(ms) >= MAX_GOALS:
-        raise definitions.ToolError(f"Já há {MAX_GOALS} oportunidades cadastradas.")
     m = {"id": "mt-" + shared_data.uid(), "tipo": kind, "origem": origin, "valor": value, "ganha": wins}
     if kind == "gasto" or card_list:
         m["cartoes"] = card_list
     if kind != "investido":
         _date_range(a, m)
-    if kind == "plano" and values._text(a.get("plano"), 40):
-        m["plano"] = values._text(a.get("plano"), 40)
+    if kind == "plano" and values._text(a.get("plano"), NAME):
+        m["plano"] = values._text(a.get("plano"), NAME)
     ms.append(m)
     return f"Oportunidade cadastrada em Mais › Benefícios: {_goal_text(m)}."
 
@@ -278,7 +276,7 @@ def _edit_goal(d, a, today):
     if "valor" in a:
         m["valor"] = values._value(a.get("valor"))
     if "ganha" in a:
-        wins = values._text(a.get("ganha"), 60)
+        wins = values._text(a.get("ganha"), NAME)
         if not wins:
             raise definitions.ToolError("O que ganha não pode ficar vazio.")
         m["ganha"] = wins
@@ -296,7 +294,7 @@ def _new_category(d, a, today):
     kind = a.get("tipo")
     if kind not in ("despesa", "receita"):
         raise definitions.ToolError("tipo: despesa (gasto) ou receita (recebimento).")
-    name = values._text(a.get("nome"), 40)
+    name = values._text(a.get("nome"), NAME)
     if not name:
         raise definitions.ToolError("Falta o nome da categoria.")
     cats = d.setdefault("categorias", [])
@@ -308,6 +306,8 @@ def _new_category(d, a, today):
     c = {"id": "c-" + shared_data.uid(), "nome": name, "tipo": kind, "cor": color}
     if a.get("limite") is not None:
         _by_limit(c, a["limite"])
+    if a.get("avisar_com") is not None:
+        _limit_warns(c, a["avisar_com"])
     cats.append(c)
     return (f"Categoria criada: {name} ({'gasto' if kind == 'despesa' else 'recebimento'}"
             + (f", limite de {values._brl(c['limite'])} por mês" if c.get("limite") else "") + f"). id: {c['id']}")
@@ -320,6 +320,15 @@ def _by_limit(c, v):
     c["limite"] = values._value(v, "limite", zero=True)
     if not c["limite"]:
         del c["limite"]
+
+
+def _limit_warns(c, v):
+    """O Avisar com do limite: com quantos % dele o Agora avisa."""
+    if not calc.cat_limit(c):
+        raise definitions.ToolError("avisar_com vale só na categoria com limite: mande o limite junto.")
+    if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= 100:
+        raise definitions.ToolError("avisar_com: de 1 a 100, em % do limite.")
+    c["limite_avisa"] = v
 
 
 def _color(v):
@@ -340,7 +349,7 @@ def _edit_category(d, a, today):
     if len(found) > 1:
         raise definitions.ToolError(f"Há duas categorias {found[0].get('nome')}: diga o tipo (despesa ou receita).")
     c = found[0]
-    if c.get("id") == calc.SALARY and (a.get("apagar") is True or (a.get("nome") is not None and values._text(a.get("nome"), 40) != "Salário")):
+    if c.get("id") == calc.SALARY and (a.get("apagar") is True or (a.get("nome") is not None and values._text(a.get("nome"), NAME) != "Salário")):
         raise definitions.ToolError("O Salário é uma categoria fixa: dá para mudar só a cor.")
     if a.get("apagar") is True:
         they_use = 0
@@ -352,7 +361,7 @@ def _edit_category(d, a, today):
         return f"Categoria apagada: {c.get('nome')}." + (f" {they_use} {'lançamento ficou' if they_use == 1 else 'lançamentos ficaram'} sem categoria." if they_use else "")
     changed = []
     if a.get("nome") is not None:
-        name = values._text(a.get("nome"), 40)
+        name = values._text(a.get("nome"), NAME)
         if not name:
             raise definitions.ToolError("O nome novo está vazio.")
         if any(x is not c and values._norm(x.get("nome")) == values._norm(name) and x.get("tipo", "despesa") == c.get("tipo", "despesa") for x in cats):
@@ -365,6 +374,9 @@ def _edit_category(d, a, today):
     if a.get("limite") is not None:
         _by_limit(c, a["limite"])
         changed.append(f"limite de {values._brl(c['limite'])} por mês" if c.get("limite") else "sem limite")
+    if a.get("avisar_com") is not None:
+        _limit_warns(c, a["avisar_com"])
+        changed.append(f"avisa com {c['limite_avisa']}% do limite")
     if a.get("indicador") is not None:
         if a["indicador"] not in definitions._INDICATOR["enum"]:
             raise definitions.ToolError("indicador: " + ", ".join(definitions._INDICATOR["enum"]) + ".")
@@ -396,7 +408,7 @@ def _account_cards_of(c, a):
         before = {values._norm(x.get("pessoa")): x.get("id") for x in c.get("adicionais") or [] if isinstance(x, dict)}
         new_ones = []
         for x in a["adicionais"][:8]:
-            person = values._text((x or {}).get("pessoa"), 40) if isinstance(x, dict) else ""
+            person = values._text((x or {}).get("pessoa"), NAME) if isinstance(x, dict) else ""
             if not person:
                 raise definitions.ToolError("adicionais: cada um com a pessoa.")
             if any(values._norm(n["pessoa"]) == values._norm(person) for n in new_ones):
@@ -426,7 +438,7 @@ def _account_cards_of(c, a):
                 raise definitions.ToolError(f"{g}: USD, EUR, GBP ou nenhum.")
         k = g + "_adicional_para"
         if a.get(k) is not None:
-            to = values._text(a.get(k), 30)
+            to = values._text(a.get(k), NAME)
             if to and not c.get(g):
                 raise definitions.ToolError(f"Essa conta não tem cartão de {label_text}: mande {g} com a moeda junto.")
             if to:
@@ -446,7 +458,7 @@ def _edit_bank(d, a, today):
         raise definitions.ToolError(f"Banco não encontrado: {a.get('banco') or '(vazio)'}. Veja os de agora em gerencia_cadastros.")
     changed = []
     if a.get("nome") is not None:
-        name = values._text(a.get("nome"), 40)
+        name = values._text(a.get("nome"), NAME)
         if not name:
             raise definitions.ToolError("O nome novo está vazio.")
         if any(x is not b and values._norm(x.get("nome")) == values._norm(name) for x in d.get("bancos", [])):
@@ -466,7 +478,7 @@ def _edit_bank(d, a, today):
         b["cor"] = _color(a["cor"])
         changed.append("cor " + next(n for n, h, _ in calc.APP_COLORS if h == b["cor"]))
     if a.get("obs") is not None:
-        b["obs"] = values._text(a.get("obs"), 200)
+        b["obs"] = values._text(a.get("obs"), TEXT)
         changed.append("observação")
     of_account = [k for k in ("pessoa", "cartao_de_credito", "fecha_dia", "vence_dia", "limite", *ACCOUNT_FIELDS_1105) if a.get(k) is not None]
     if of_account or a.get("conta"):
@@ -479,7 +491,7 @@ def _edit_bank(d, a, today):
         if not of_account:
             raise definitions.ToolError("Diga o que muda na conta: pessoa, cartao_de_credito, fecha_dia, vence_dia, limite, adicionais ou o cartão global.")
         if a.get("pessoa") is not None:
-            person = values._text(a.get("pessoa"), 40)
+            person = values._text(a.get("pessoa"), NAME)
             if any(x is not c and values._norm(x.get("pessoa")) == values._norm(person) for x in accounts):
                 raise definitions.ToolError(f"{b.get('nome')} já tem a conta {'de ' + person if person else 'sem pessoa'}.")
             c["pessoa"] = person
@@ -514,15 +526,15 @@ def _brazil_banks(d, a, today):
     """A lista oficial dos bancos, pelo nome, pelo código ou pelo ISPB."""
     findings = brasilapi.search_for(a.get("busca"))
     if not findings:
-        return f"Nenhum banco na lista oficial com «{values._text(a.get('busca'), 60)}»."
+        return f"Nenhum banco na lista oficial com «{values._text(a.get('busca'), NAME)}»."
     return "\n".join(brasilapi.row(b, d.get("bancos")) for b in findings)
 
 
 def _new_bank(d, a, today):
-    name = values._text(a.get("banco"), 40)
+    name = values._text(a.get("banco"), NAME)
     if not name:
         raise definitions.ToolError("Falta o nome do banco.")
-    person = values._text(a.get("pessoa"), 40)
+    person = values._text(a.get("pessoa"), NAME)
     card = a.get("cartao_de_credito") is True
     day = lambda v, p: min(31, max(1, int(calc.num(v, p) or p)))  # noqa: E731
     if card and (a.get("fecha_dia") is None or a.get("vence_dia") is None):

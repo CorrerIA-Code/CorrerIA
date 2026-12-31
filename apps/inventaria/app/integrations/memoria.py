@@ -77,7 +77,7 @@ def memoria_notes(out: dict) -> list:
                       "folhas": n if isinstance(n, int) and not isinstance(n, bool) and n >= 0 else 0,
                       "titulo": txt(a.get("titulo"), 120), "trecho": txt(a.get("trecho"), 160),
                       # o texto da folha, com as linhas, para ler aqui como num caderno
-                      "texto": "\n".join(" ".join(l.split()) for l in str(a.get("texto") or "").replace("\r", "").split("\n"))[:4000].strip(),
+                      "texto": "\n".join(" ".join(l.split()) for l in str(a.get("texto") or "").replace("\r", "").split("\n")).strip(),
                       "atualizada": a.get("atualizada")[:10] if isinstance(a.get("atualizada"), str) and re.match(r"\d{4}-\d{2}-\d{2}", a.get("atualizada")) else "",
                       # a folha com o papel e a letra do bloco
                       "papel": a.get("papel") if a.get("papel") in MEMORIA_ROLES else "pautado",

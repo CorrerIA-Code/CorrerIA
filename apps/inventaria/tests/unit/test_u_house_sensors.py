@@ -72,12 +72,14 @@ class Consumables(Base):
         a = S.consumables_state()["attributes"]
         self.assertEqual((a["proximo"], a["proximo_em"]), (None, None), "sem duração, sem o próximo")
 
-    def test_ate_30_itens(self):
+    def test_a_lista_inteira_ate_o_tamanho_que_o_home_assistant_guarda(self):
         self.store.settings.update(consumiveis=True)
-        for n in range(35):
+        for n in range(400):
             self.consumable(f"con-{n:03d}", f"Pilha {n:02d}", 7, "2026-09-01")
         st = S.consumables_state()
-        self.assertEqual((st["state"], len(st["attributes"]["itens"])), (35, 30))
+        a = st["attributes"]
+        self.assertEqual((st["state"], len(a["itens"]) + a["mais"]), (400, 400), "o que não coube é dito")
+        self.assertGreater(len(a["itens"]), 100)
 
     def test_sem_usar_consumiveis_nao_tem(self):
         self.assertIsNone(S.consumables_state())

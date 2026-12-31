@@ -42,24 +42,21 @@ class TheAccounts(UnitBase):
         self.assertEqual(J.clean_joined([3, {}, {"id": "../x"}, {"id": 5}, {"id": "a", "name": "  Um   nome "}, {"id": "a", "name": "de novo"},
                                          {"id": "b", "name": None, "ean": ["7891234567895", "x", 3], "lixo": 1}, {"id": "c", "name": "C", "ean": "789"}]),
                          [{"id": "a", "name": "Um nome"}, {"id": "b", "name": "", "ean": ["7891234567895"]}, {"id": "c", "name": "C"}])
-        self.assertEqual([j["id"] for j in J.clean_joined([{"id": f"x-{n}"} for n in range(J.REMEMBERS + 2)])][0], "x-2", "os mais novos")
+        self.assertEqual([j["id"] for j in J.clean_joined([{"id": f"x-{n}"} for n in range(200)])], [f"x-{n}" for n in range(200)], "todos")
 
-    def test_as_fotos_dos_outros_ate_doze(self):
+    def test_as_fotos_dos_outros(self):
         new_item, came = J.merge(item("a", photos=["1.jpg", "2.jpg"], photoSrc={"1.jpg": "https://loja.exemplo/a"}),
                              [item("b", photos=["2.jpg", "3.jpg"], photoSrc={"3.jpg": "https://loja.exemplo/b", "9.jpg": "https://loja.exemplo/x"}),
                               item("c", photos=[f"c{n}.jpg" for n in range(12)])])
-        self.assertEqual(new_item["photos"], ["1.jpg", "2.jpg", "3.jpg", *(f"c{n}.jpg" for n in range(9))], "as dele primeiro, sem repetir")
-        self.assertEqual((came["fotos"], came["fotos_fora"]), (10, 3))
+        self.assertEqual(new_item["photos"], ["1.jpg", "2.jpg", "3.jpg", *(f"c{n}.jpg" for n in range(12))], "as dele primeiro, sem repetir")
+        self.assertEqual(came["fotos"], 13)
         self.assertEqual(new_item["photoSrc"], {"1.jpg": "https://loja.exemplo/a", "3.jpg": "https://loja.exemplo/b"}, "de onde veio cada foto vai junto")
-        self.assertEqual(J.does_not_fit(came), "Cabem 12 fotos: 3 ficam de fora.")
-        self.assertEqual(J.does_not_fit({"fotos_fora": 1, "anexos_fora": 2}), "Cabem 12 fotos: 1 fica de fora. Cabem 6 anexos: 2 ficam de fora.")
-        self.assertEqual(J.does_not_fit({"fotos_fora": 0}), "")
 
-    def test_os_anexos_ate_seis(self):
+    def test_os_anexos_dos_outros(self):
         an = lambda *ns: [{"file": f"{n}.pdf", "name": f"Nota {n}", "at": "2026-01-01"} for n in ns]  # noqa: E731
         new_item, came = J.merge(item("a", anexos=an(1, 2, 3, 4)), [item("b", anexos=an(4, 5)), item("c", anexos=an(6, 7))])
-        self.assertEqual([x["file"] for x in new_item["anexos"]], ["1.pdf", "2.pdf", "3.pdf", "4.pdf", "5.pdf", "6.pdf"])
-        self.assertEqual((came["anexos"], came["anexos_fora"]), (2, 1))
+        self.assertEqual([x["file"] for x in new_item["anexos"]], [f"{n}.pdf" for n in range(1, 8)])
+        self.assertEqual(came["anexos"], 3)
         self.assertNotIn("anexos", J.merge(item("a"), [item("b")])[0], "sem anexo, sem o campo")
 
     def test_so_o_que_estava_vazio(self):
@@ -246,9 +243,8 @@ class NoStore(Base):
         assets = self.store.create_room({"kind": "bens"})
         self.store.settings["bens"] = True
         home = self.store.create_items([{"room": assets["id"], "name": "Terreno"}], "Ana")[0]
-        one, other_items = self.a["id"], [i["id"] for i in self.store.data["items"][:6]]
-        for stays, ids, code_id, sentence in (("", None, 400, "de 2 a 6 itens"), ("", [one], 400, "de 2 a 6 itens"), ("", [one, one], 400, "de 2 a 6 itens"), ("", [one, *other_items], 400, "de 2 a 6 itens"),
-                                      (one, [one, "nao-ha"], 404, "Um dos itens não existe mais."), (one, [one, home["id"]], 400, "do mesmo tipo: da casa, bens ou consumíveis"),
+        one = self.a["id"]
+        for stays, ids, code_id, sentence in (("", None, 400, "dois itens ou mais"), ("", [one], 400, "dois itens ou mais"), ("", [one, one], 400, "dois itens ou mais"), (one, [one, "nao-ha"], 404, "Um dos itens não existe mais."), (one, [one, home["id"]], 400, "do mesmo tipo: da casa, bens ou consumíveis"),
                                       (self.c["id"], [one, self.b["id"]], 400, "precisa ser um dos escolhidos")):
             with self.subTest(ids=ids):
                 self.assertApiError(code_id, S.merge_items, stays, ids, msg_part=sentence)
@@ -384,7 +380,7 @@ class NoStore(Base):
         self.b["photos"] = [self.photo("foto-b.jpg")]
         p = S.merge_before(self.ids)
         self.assertEqual(p["fica"], self.b["id"])
-        self.assertEqual(p["opcoes"][self.a["id"]], {"vem": "1 foto e a observação", "qtd": "4", "valor": 180, "fora": "", "mesmo": {"qtd": "1", "valor": 100}})
+        self.assertEqual(p["opcoes"][self.a["id"]], {"vem": "1 foto e a observação", "qtd": "4", "valor": 180, "mesmo": {"qtd": "1", "valor": 100}})
         self.assertEqual(p["opcoes"][self.b["id"]]["vem"], "os detalhes")
         self.assertEqual([p["opcoes"][i["id"]]["mesmo"] for i in (self.b, self.c)], [{"qtd": "1", "valor": 80}, {"qtd": "2", "valor": 100}], "sem valor, o do primeiro")
         for total in (True, False):  # o que a janela mostrou é o que fica gravado
@@ -685,7 +681,7 @@ class InCorrerIA(Base):
         self.assertEqual(json.loads(self.use("ver_item", id=self.a["id"]))["quantidade"], "3")
 
     def test_o_que_nao_da(self):
-        for args, sentence in (({"ids": "x"}, "numa lista"), ({"ids": [self.a["id"]]}, "de 2 a 6"), ({"ids": [self.a["id"], "nao-ha"]}, "não encontrado"),
+        for args, sentence in (({"ids": "x"}, "numa lista"), ({"ids": [self.a["id"]]}, "dois itens ou mais"), ({"ids": [self.a["id"], "nao-ha"]}, "não encontrado"),
                             ({"ids": [self.a["id"], self.b["id"]], "quantidade": "metade"}, "somar ou mesmo_item"),
                             ({"ids": [self.a["id"], self.b["id"]], "fica": self.c["id"]}, "um dos escolhidos")):
             with self.subTest(args=args), self.assertRaises(values.ToolError) as e:
@@ -694,4 +690,5 @@ class InCorrerIA(Base):
 
     def test_a_ferramenta(self):
         f = next(x for x in definitions.item_list(only_enabled=True) if x["nome"] == "juntar_itens")
-        self.assertEqual((f["entrada"]["required"], f["entrada"]["properties"]["ids"]["minItems"], f["entrada"]["properties"]["ids"]["maxItems"]), (["ids"], J.MIN, J.MAX))
+        self.assertEqual((f["entrada"]["required"], f["entrada"]["properties"]["ids"]["minItems"]), (["ids"], J.MIN))
+        self.assertNotIn("maxItems", f["entrada"]["properties"]["ids"])

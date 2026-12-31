@@ -16,6 +16,7 @@ import { screenTop } from "./more.js";
 import { mcpCan, whatWasRead } from "./settings-mcp.js";
 import { iaOn, talkPlaces } from "./rounds-ask.js";
 import { typed } from "./settings-messages.js";
+import { moreOptions, numberField } from "../components/more-options.js";
 
 // 14:32 hoje; 11/11 14:32 nos outros dias (como nos outros apps)
 export function shortWhen(iso) {
@@ -127,7 +128,8 @@ export function phoneCard(e) {
   return html`<section class="card" id="celular">${hdr('inbox', 'Mandar do celular')}
       <div class="line-sw"><div>${rowTitle('inbox', 'Mandar do celular para a casa')}<span>O produto, a receita ou o filme que você achar vai para o módulo certo.</span></div>
         <button class="sw${C.on ? ' on' : ''}" data-a="celular-ligar" role="switch" aria-checked="${!!C.on}" aria-label="Mandar do celular para a casa"></button></div>
-      ${C.on ? html`<div class="sub-op"><div class="sub-box">${phoneOptions(C)}</div></div>` : ''}</section>`;
+      ${C.on ? html`<div class="sub-op"><div class="sub-box">${phoneOptions(C)}
+        ${moreOptions('celular', numberField('celular_dias', 'calendar', 'O que ninguém guardou fica por', 'Depois disso, sai da lista Do celular, no Mais.'))}</div></div>` : ''}</section>`;
 }
 const FROM_WHERE = () => [ofHome().ha && 'Home Assistant', noSite() && 'CorrerIA'].filter(Boolean);  // No Compartilhar do Android, o aplicativo do Home Assistant e o do site
 function phoneOptions(C) {
@@ -143,12 +145,13 @@ function phoneOptions(C) {
 export const loadPhoneBlocks = () => askFor('celular/blocos').then(r => { S.celBlocos = r.blocos; came('cel_blocos'); render(); }).catch(err => { WAS_MISSING.cel_blocos = err; render(); });
 export const loadPhone = () => askFor('celular').then(r => { S.cel = r; came('celular'); favoritePhone(); render(); }).catch(err => { WAS_MISSING.celular = err; render(); });
 const celItem = id => ((S.cel || {}).itens || []).find(x => x.id === id);
+const daysKept = () => ((S.e || {}).numeros || {}).celular_dias;
 export function phoneScreen() {
   const C = S.cel, top = screenTop('Do celular', 'Mais');
   if (!C) return chunks([top, WAS_MISSING.celular ? cardAgain('celular') : html`<p class="empty-text">Abrindo…</p>`]);
   const row = x => html`<li data-cel="${x.id}"><span><b>${x.nome}</b><small>${[x.site, when(x.em)].filter(Boolean).join(' · ')}</small></span>
       <button class="btn out small" data-a="cel-abrir" data-v="${x.id}">${ic('check', 'ic-s')}Guardar</button><button class="bt-icon small" data-a="cel-tirar" data-v="${x.id}" aria-label="Tirar ${x.nome} da lista" title="Tirar da lista">${ic('x', 'ic-s')}</button></li>`;
-  return html`${top}${WAS_MISSING.celular ? cardAgain('celular') : ''}<section class="card" id="cel-lista">${C.itens.length ? html`<ul class="zips">${C.itens.map(row)}</ul><p class="tip-text">O que não for guardado sai daqui em 7 dias.</p>`
+  return html`${top}${WAS_MISSING.celular ? cardAgain('celular') : ''}<section class="card" id="cel-lista">${C.itens.length ? html`<ul class="zips">${C.itens.map(row)}</ul>${daysKept() ? html`<p class="tip-text">O que não for guardado sai daqui em ${daysKept()} ${daysKept() === 1 ? 'dia' : 'dias'}.</p>` : ''}`
     : html`<p class="empty-text">Nada para guardar. No celular, toque em Compartilhar e escolha ${FROM_WHERE().join(' ou ')}.</p>`}</section>`;
 }
 // o toque no aviso (/celular/<id>) abre a janela daquele; se ele já foi guardado, a tela diz
@@ -169,7 +172,7 @@ export function phoneBody() {
   if (!x) return html`<p class="empty-text">Isso já foi guardado ou saiu da lista.</p>`;
   const bt = (a, v, iconName, name) => html`<button class="btn out" data-a="${a}" data-v="${v}" ?disabled=${G.indo}>${iconName}${G.indo === v ? 'Guardando…' : name}</button>`;
   const text = x.texto && x.texto !== x.nome ? html`<p class="tip-text phone-text">${x.texto}</p>` : '';
-  return html`<div class="form-field">${label('f-phone-name', 'tag', 'Nome')}<input id="f-phone-name" class="inp" type="text" data-f="cel-nome" .value=${valorVivo(S.form['cel-nome'] || '')} maxlength="160" autocomplete="off">${x.url ? html`<p class="tip-text phone-text">${ic('external-link', 'ic-s')} ${site(x.url, x.site)}</p>` : ''}${text}</div>
+  return html`<div class="form-field">${label('f-phone-name', 'tag', 'Nome')}<input id="f-phone-name" class="inp" type="text" data-f="cel-nome" .value=${valorVivo(S.form['cel-nome'] || '')} maxlength="200" autocomplete="off">${x.url ? html`<p class="tip-text phone-text">${ic('external-link', 'ic-s')} ${site(x.url, x.site)}</p>` : ''}${text}</div>
       <div class="form-field" id="phone-where">${rowTitle('inbox', 'Guardar em')}${C.onde.length || C.janelas.length ? html`<div class="phone-where">${C.onde.map(o => bt('cel-guardar', o.id, ic(CEL_IC[o.id], 'ic-s'), o.nome))}${C.janelas.map(o => bt('cel-janela', o.v, ic(o.app === 'cronologia' ? 'calendar' : 'list-checks', 'ic-s'), o.nome))}</div>`
       : html`<p class="lead">${NO_WHERE} ${ENABLE_APPS}</p>`}</div>`;
 }

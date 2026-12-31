@@ -7,6 +7,8 @@ from datetime import date, datetime, timedelta
 from integrations import gamerpower
 from integrations import igdb as G
 from shared import manual
+from services.number_options import NUMBERS
+from shared import house_numbers
 from services import age_rating
 from services import title_rules as R
 from services import pace as RT
@@ -179,7 +181,7 @@ TOOLS = [
        "por dia, a mesma em todos os módulos). As lojas (Steam e as outras) só "
        "se conectam pela tela.",
        {**{k: {"type": "boolean"} for k in ("filmes", "series", "jogos", "livros", "categorias_unicas", "marcar_quem_ve", "sensores", "guardar_concluidos",
-                                            "novidades_dos_jogos", "menor_preco", "gratis_na_epic", "jogos_gratis", "avisar_o_que_sai", "avisar_quando_entra", "avisar_antes_de_sair", "continuacao_das_sagas", "backup_sozinho", "cor_do_dia")},
+                                            "novidades_dos_jogos", "menor_preco", "gratis_na_epic", "jogos_gratis", "avisar_o_que_sai", "avisar_quando_entra", "avisar_antes_de_sair", "continuacao_das_sagas", "backup_sozinho", "cor_do_dia")}, **house_numbers.tool_fields(NUMBERS),
          "lojas_dos_gratis": {"type": "array", "items": {"type": "string"}, "description": f"{', '.join(gamerpower.STORES)} ou outra loja que a tela mostra, com o nome de lá."},
          **{k: {"type": "string", "description": "O nome da coleção, como em odisseia_continuacoes."} for k in ("parar_saga", "voltar_saga")},
          **{k: {"type": "array", "items": {"type": "string"}, "description": "Os nomes: Netflix, Prime Video, Max…"} for k in ("marcar_streamings", "desmarcar_streamings")},

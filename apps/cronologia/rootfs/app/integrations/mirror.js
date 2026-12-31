@@ -138,7 +138,7 @@ export class Mirror {
       const { checks, parts, app, uma_vez: since } = this.store.data;
       const best = new Map(); // series -> earliest occurrence not done, from today on
       const occs = [...this.home.occurrences()];
-      const past = oncePast({ occurrences: occs, checks, parts, feriados: app.feriados !== false, now, emCurso: true, desde: since });
+      const past = oncePast({ occurrences: occs, checks, parts, feriados: app.feriados !== false, now, emCurso: true, desde: since, abertas: this.store.data.abertas });
       for (const o of occs) {
         if (o.k.kind !== "rotina" || !o.raw.uid) continue;
         // A que espera um aparelho só vai para a lista quando ele termina

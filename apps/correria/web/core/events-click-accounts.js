@@ -52,7 +52,7 @@ export async function accountsClick(a, el, ev) {
   } else if (a === 'yt-video') {
     // Os vídeos de baixo, na mesma lista, vão para a fila
     const lis = [...el.closest('.yt-list').querySelectorAll('.yt-go')], queue = lis.slice(lis.indexOf(el) + 1)
-      .filter(b => !b.dataset.inList && /^[A-Za-z0-9_-]{11}$/.test(b.dataset.id)).map(b => b.dataset.id).slice(0, 25);
+      .filter(b => !b.dataset.inList && /^[A-Za-z0-9_-]{11}$/.test(b.dataset.id)).map(b => b.dataset.id);
     ytPlay({ id: el.dataset.id, lista: el.dataset.inList, titulo: el.dataset.titulo, canal: el.dataset.canal }, queue);
   } else if (a === 'yt-proxima') {
     playNext();
@@ -208,9 +208,13 @@ export async function accountsClick(a, el, ev) {
     if (!i.value.trim()) { refuse(i); toast('Escreva um endereço, ou só o que vem depois do @.'); return; }
     if (await action('emails/mudar', { entregas: i.value, marca: true })) { delete S.outro.entregas; delete S.form['entregas-de']; render(); } else refuse(i);
   } else if (a === 'entregas-lojas') {
-    const before = S.lojasG;
+    const before = S.lojasG, turn = el.dataset.v === 'mais' ? (S.lojasVez || 0) + 1 : 0;  // o Procurar mais lê os e-mails de antes
     S.lojasG = 'lendo'; render();
-    try { S.lojasG = (await api.post('emails/lojas', {})).lojas; } catch (err) { S.lojasG = before; toast(err.message); }
+    try {
+      const r = await api.post('emails/lojas', { vez: turn }), known = turn && Array.isArray(before) ? before : [];
+      Object.assign(S, { lojasG: known.concat(r.lojas.filter(x => !known.some(k => k.dominio === x.dominio))), lojasVez: turn, lojasMais: r.mais });
+      if (turn && S.lojasG.length === known.length) toast(r.mais ? 'Nenhuma loja nova nesses. Dá para procurar mais.' : 'Nenhuma loja nova. Esses eram os últimos.');
+    } catch (err) { S.lojasG = before; toast(err.message); }
     render();
   } else if (a === 'emails-pessoa') {
     await putStrip(el.dataset.v, () => S.e.emails.recebe, receives => action('emails/mudar', { recebe: receives }));

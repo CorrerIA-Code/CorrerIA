@@ -179,17 +179,17 @@ describe("abrir a câmera", () => {
 });
 
 describe("fotografar", () => {
-  it("cada foto entra na conta, no tamanho que a IA lê; na sexta, o botão para", async () => {
+  it("cada foto entra na conta, no tamanho que a IA lê, quantas forem", async () => {
     const c = await opened();
     assert.match(render(c._renderCamera()).html, /class="cam-done" disabled/, "sem foto, sem Pronto");
     await click(c._renderCamera(), "Fotografar");
     assert.deepEqual(drawn[0], [1800, 1200], "3000 × 2000 vira 1800 no lado maior");
     assert.match(c.tela, /1 (página|foto)\. Fotografe outra ou toque em Pronto\..*Pronto \(1\)$/);
     assert.deepEqual(c.haptics, ["light"]);
-    for (let i = 0; i < 6; i++) await c._shoot();
-    assert.equal(c._cam.shots.length, 6);
-    assert.match(c.tela, /6 (páginas|fotos)\..*\+3 Pronto \(6\)$/, "as três últimas à vista e quantas mais");
-    assert.match(render(c._renderCamera()).html, /aria-label="Fotografar" disabled/);
+    for (let i = 0; i < 11; i++) await c._shoot();
+    assert.equal(c._cam.shots.length, 12);
+    assert.match(c.tela, /12 (páginas|fotos)\..*\+9 Pronto \(12\)$/, "as três últimas à vista e quantas mais");
+    assert.doesNotMatch(render(c._renderCamera()).html, /aria-label="Fotografar" disabled/);
   });
 
   it("sem a imagem ainda, ou com a câmera fechada no meio, nada entra", async () => {
@@ -358,11 +358,11 @@ describe("as fotos escolhidas", () => {
     assert.equal(c.de("_stepEnter").length, 1, "o Voltar volta para as opções");
   });
 
-  it("no máximo seis; a que o navegador não abre vai como veio", async () => {
+  it("todas as escolhidas; a que o navegador não abre vai como veio", async () => {
     const c = inAi(new Phone());
     await chooses(c, file("a.heic", "image/heic", { ruim: true }), ...Array.from({ length: 7 }, (_, i) => file(`${i}.jpg`, "image/jpeg")));
     const { images } = c.de("_runExtract")[0][0];
-    assert.equal(images.length, 6);
+    assert.equal(images.length, 8);
     assert.deepEqual([images[0].mime, Buffer.from(images[0].data, "base64").toString()], ["image/heic", "a.heic"]);
   });
 

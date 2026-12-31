@@ -172,7 +172,7 @@ class InEachState(Drawings):
         self.assertIn("total.js +2 −1 Abrindo…", self.drawing(dialog, "#window"))
         self.assertTrue(self.drawing(dialog, "#window", "").endswith("total.js +2 −1"))
         t = self.drawing(dialog, "#window", "diff --git a b\n+novo\n-velho\n igual\n\n" + "x\n" * 4000)
-        self.assertIn("O resto você vê no computador.", t)
+        self.assertIn("Mostrar mais 6 linhas", t, "o resto vem no toque")
         self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.program-difference span')].slice(0, 5).map(s => s.className)"), ["t", "m", "n", "", ""])
         self.drawing("S.prog = null; S.pgV = null; S.pgOutro = false;")
 

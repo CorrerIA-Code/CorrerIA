@@ -40,7 +40,7 @@ async def main():
         # 1. Apagados: vazio; depois o compromisso apagado no Calendário, e o Trazer de volta
         await data()
         await a.locator("#apagados .btn", has_text="Ver apagados").click(); await A.wait_for_timeout(500)
-        check("Nada apagado nos últimos 30 dias." in await sheet.inner_text(), "Apagados, sem nenhum")
+        check("Nada apagado." in await sheet.inner_text(), "Apagados, sem nenhum")
         await sheet.locator(".icon-btn[aria-label=Fechar]").click(); await A.wait_for_timeout(300)
         await a.locator(".tab", has_text="Calendário").click(); await A.wait_for_timeout(400)
         await a.locator(".seg.compact button", has_text="Lista").click(); await A.wait_for_timeout(900)
@@ -61,7 +61,7 @@ async def main():
         await notice("De volta no calendário Pessoal")
         await wait_for(lambda: days(P, "Jantar") == [D(1)], "de volta no Home Assistant, uma vez")
         check(st.events(P, T(0, 0), T(3, 0), "Jantar")[0].get("location") == "Restaurante Lume", "com o lugar")
-        check("Nada apagado nos últimos 30 dias." in await sheet.inner_text(), "e sai da lista")
+        check("Nada apagado." in await sheet.inner_text(), "e sai da lista")
         await sheet.locator(".icon-btn[aria-label=Fechar]").click(); await A.wait_for_timeout(300)
 
         # 2. as cópias antigas no Google (criadas pelo app, que assim acompanha o calendário): a frase, a lista e o Tirar

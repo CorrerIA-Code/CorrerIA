@@ -22,6 +22,7 @@ import { CH, attachChat, markChatAction, buildChat } from "./chat.js";
 import { BENEFIT_MODES, round2 } from "./entry-form-parts.js";
 import { setValue, buildInvForm } from "./investment-form.js";
 import { optionsField } from "./settings.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // Conferir o que a IA leu: lançamentos e investimentos juntos, um botão salva tudo o que estiver marcado
 export function aiReview() {
@@ -30,6 +31,7 @@ export function aiReview() {
   const didFind = [nl ? plural(nl, 'lançamento', 'lançamentos') : '', ni ? plural(ni, 'investimento', 'investimentos') : ''].filter(Boolean).join(' e ');
   const already = s.extrato ? s.itens.filter(i => i.dup && !i.desconsiderado).length : 0;
   let body = doMerge(html`<p class="da-intro short">Achei <b style="color:var(--text)">${s.saldos ? plural(ni, 'saldo', 'saldos') : didFind}</b>${already ? `, ${already === nl ? (nl > 1 ? 'todos já lançados' : 'já lançado') : plural(already, 'já lançado', 'já lançados')}` : ''}.${already && already === nl ? '' : ' Desmarque o que não quiser.'}</p>`);
+  if (s.faltou) body = doMerge(body, html`<div class="status error" role="status">${s.faltou}</div>`);
   body = doMerge(body, nl ? chunks([ni ? html`<h3 class="ai-sec">${ic('fluxo', 'ic-s')}Lançamentos</h3>` : '', cashReview()]) : '');
   body = doMerge(body, ni ? chunks([nl ? html`<h3 class="ai-sec">${ic('wallet', 'ic-s')}Investimentos</h3>` : '', investReview()]) : '');
   body = doMerge(body, s.itens.some(i => i.parcelas_total > i.parcela_atual) ? optionsField(keyRow('iac-futuras', s.futuras, 'Lançar as próximas parcelas', 'Aparecem nas faturas dos próximos meses.', 'iac-futuras')) : '');
@@ -162,7 +164,7 @@ export function applyCashAI(d, items) {
       const paid = data => aiPaid(it, data), ofBank = it.id_banco ? { id_banco: it.id_banco } : {};
       if (it.fixo === 'novo') {
         // o fixo novo, feito da linha: todo mês no dia da data, desde o mês dela
-        const r = { id: 'r-' + uid(), tipo: 'despesa', descricao: String(it.descricao).slice(0, 60), valor: it.valor, categoria: it.categoria, conta: it.conta || '', cartao: card,
+        const r = { id: 'r-' + uid(), tipo: 'despesa', descricao: String(it.descricao).slice(0, NAME), valor: it.valor, categoria: it.categoria, conta: it.conta || '', cartao: card,
           obs: '', dia: dayOfMonth(it.data), inicio: ymFrom(it.data), fim: null };
         d.recorrencias.push(r);
         postToRecurring(d, Object.assign({}, it, { fixo: r.id }), card, paid);

@@ -9,6 +9,7 @@ from data import clean, restore, store
 from helpers import text_inventaria as text
 from integrations import image_search
 from services import enabled, news, warranty
+from shared.text_sizes import NAME, TEXT
 import settings
 
 AI_RULES = """Para cada item, devolva:
@@ -64,17 +65,17 @@ def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consuma
             parts.append(MESSAGE_VALUE)
     elif mode == "voice":
         parts.append("O texto no fim é o que a pessoa falou, transcrito automaticamente (pode ter palavras trocadas pelo reconhecimento de voz). "
-                     "Liste cada objeto que ela citou para cadastrar, até 25, na ordem em que falou. Junte objetos iguais num item só, com a quantidade. "
+                     "Liste cada objeto que ela citou para cadastrar, na ordem em que falou. Junte objetos iguais num item só, com a quantidade. "
                      "Corrija nomes, marcas e modelos que a transcrição claramente trocou.")
         parts.append("Valor: se a pessoa disse quanto o item vale ou quanto pagou, use exatamente esse valor (somando as unidades). "
                      "Só estime, como explicado abaixo, quando ela não disse.")
     elif consumable:
-        parts.append("Liste só os consumíveis da foto, até 25: o que se gasta e se compra de novo (cremes, loções, sabonetes, xampus, "
+        parts.append("Liste todos os consumíveis da foto, e só eles: o que se gasta e se compra de novo (cremes, loções, sabonetes, xampus, "
                      "produtos de limpeza, remédios, pilhas, comida). Ignore os móveis, a louça, as toalhas, os aparelhos, a decoração e "
                      "tudo o que não se gasta. Junte embalagens iguais num item só. Use a marca e o nome que estiverem legíveis no rótulo; "
                      "sem rótulo legível, o tipo do produto.")
     else:
-        parts.append("Liste cada objeto da foto que valha a pena catalogar, até 25. Ignore paredes, piso, tomadas, interruptores, "
+        parts.append("Liste cada objeto da foto que valha a pena catalogar. Ignore paredes, piso, tomadas, interruptores, "
                      "embalagens vazias, objetos cortados na borda que não dê para identificar e coisas sem valor de revenda. "
                      "Junte objetos iguais num item só, com a quantidade.")
     rules = AI_RULES.format(cats=cats)
@@ -108,6 +109,8 @@ def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consuma
     if mode == "lido" and not consumable and warranty.warranty_enabled():
         rules = rules.replace('- "existing"', MESSAGE_DATES + '\n- "existing"', 1).replace('"existing":""', '"arrived":"","warranty":"","existing":""')
         parts.append(f"Hoje é {news.news_today().isoformat()}.")
+    if mode not in ("single", "lido"):
+        rules += '\nSe algum objeto ficar de fora da resposta, responda também "more": true, ao lado de "items".'
     parts.append(rules)
     if room:
         if mode in ("voice", "lido") and house:
@@ -165,10 +168,10 @@ def clean_ai_items(parsed, room: dict | None, per_item: bool = False, consumable
                 names.setdefault(i["room"], set()).add(i["name"])
     house = set().union(*names.values()) if names else set()
     out = []
-    for raw in items[:25]:
+    for raw in items:
         if not isinstance(raw, dict):
             continue
-        name = text.without_ids(raw.get("name") or "").strip()[:200]  # O pedido já diz para não trazer; o que vier não passa
+        name = text.without_ids(raw.get("name") or "").strip()[:NAME]  # O pedido já diz para não trazer; o que vier não passa
         if not name:
             continue
         try:
@@ -179,10 +182,10 @@ def clean_ai_items(parsed, room: dict | None, per_item: bool = False, consumable
         existing = str(raw.get("existing") or "").strip()
         rid = (ai_room_id(raw.get("room")) or top or fixed) if per_item else (fixed or top)
         out.append({
-            "name": name, "details": text.without_ids(raw.get("details") or "").strip()[:1000],
+            "name": name, "details": text.without_ids(raw.get("details") or "").strip()[:TEXT],
             "cat": raw.get("cat") if isinstance(raw.get("cat"), str) and raw.get("cat") in store.STORE.cat_map() else "outros",
-            "qty": str(raw.get("qty") or "1").strip()[:30] or "1", "value": value,
-            "zone": text.without_ids(raw.get("zone") or "").strip()[:120], "room": rid,
+            "qty": str(raw.get("qty") or "1").strip()[:NAME] or "1", "value": value,
+            "zone": text.without_ids(raw.get("zone") or "").strip()[:NAME], "room": rid,
             "existing": existing if existing in (names.get(rid, set()) if rid else house) else "",
             "confidence": conf if conf in ("alta", "media", "baixa") else "media",
         })
@@ -192,6 +195,11 @@ def clean_ai_items(parsed, room: dict | None, per_item: bool = False, consumable
         elif dates:
             out[-1].update(arrived=_ai_date(raw.get("arrived"), clean.clean_arrived), warranty=_ai_date(raw.get("warranty"), clean.clean_warranty))
     return out
+
+
+def left_out(parsed) -> dict:
+    """{more: True} quando a IA disse que ficou coisa de fora, para a tela pedir outra foto."""
+    return {"more": True} if isinstance(parsed, dict) and parsed.get("more") is True else {}
 
 
 def common_room(items: list[dict]) -> str:
@@ -263,7 +271,7 @@ def ai_identify(body: dict) -> dict:
             call.result = "formato"
             raise
     items = clean_ai_items(parsed, room, consumable=consumable)
-    return {"items": items, "room": common_room(items), "entity": entity or "padrão do Home Assistant"}
+    return {"items": items, "room": common_room(items), "entity": entity or "padrão do Home Assistant", **left_out(parsed)}
 
 
 def _ask_about_material(kind: str, task: str, prompt: str, files, mock: dict):
@@ -407,9 +415,9 @@ def identify_clean(parsed, is_cons: bool = False, is_an_asset: bool = False) -> 
         obj = obj["items"][0]
     if not isinstance(obj, dict):
         raise settings.ApiError(502, "Não deu para ler a resposta da IA. Tente de novo.")
-    name = text.without_ids(" ".join(str(obj.get("name") or "").split()))[:200]
-    brand = "" if is_cons else " ".join(str(obj.get("brand") or "").split())[:60]
-    model = "" if is_cons else " ".join(str(obj.get("model") or "").split())[:60]
+    name = text.without_ids(" ".join(str(obj.get("name") or "").split()))[:NAME]
+    brand = "" if is_cons else " ".join(str(obj.get("brand") or "").split())[:NAME]
+    model = "" if is_cons else " ".join(str(obj.get("model") or "").split())[:NAME]
     details = re.sub(r"\n{3,}", "\n\n", text.without_ids(str(obj.get("details") or "").replace("\r\n", "\n"))).strip()[:4000]
     summary = re.sub(r"\n{3,}", "\n\n", text.without_ids(str(obj.get("resumo") or "").replace("\r\n", "\n"))).strip()[:4000]
     if not name and not details and not summary:

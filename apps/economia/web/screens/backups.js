@@ -5,11 +5,12 @@ import { bIc } from "../components/title-icons.js";
 import { DLG, openDialog, dialogBody, closeDialog } from "../components/window.js";
 import { $, EX, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
-import { DATA, adopts, renderData, didRestore } from "../core/save.js";
+import { DATA, adopts, renderData, didRestore, save } from "../core/save.js";
 import { MODE, state, indexes, setD, setSample } from "../core/state.js";
 import { ofHome } from "../shared/house.js";
 import * as icons from "../shared/icon-set.js";
-import { attrs, desenhoSvg, asText, html, nothing, travar } from "../shared/lit.js";
+import { attrs, desenhoSvg, asText, draw, html, nothing, travar, valorVivo } from "../shared/lit.js";
+import { backupEvery, HISTORY_NUMBERS, numberFields, USAGE_NUMBERS, VOICE_NUMBERS } from "../shared/number-field.js";
 import { jsonResponse, noResponseTxt, tryHere } from "./fuel.js";
 import { setCOMP } from "./offers.js";
 import { renderSync } from "./settings-house.js";
@@ -82,14 +83,36 @@ export function renderBackups(){
   $('backup-create').disabled = $('backup-auto').disabled = !!DATA.nao_abriu || !!(BACKUPS && BACKUPS.disponivel === false);
   $('backup-msg').className = 'hint'; tryHere($('backup-msg'));
   $('backup-msg').textContent = BACKUPS && BACKUPS.disponivel === false ? ofHome().noFolder('EconomIA')
-    : BACKUPS && BACKUPS.sem_espaco && state.opcoes.backup_auto !== false ? 'O backup sozinho está parado: há menos de 2\u00a0GB livres no ' + ofHome().maquina + '. Libere espaço.' : '';
+    : BACKUPS && BACKUPS.sem_espaco && state.opcoes.backup_auto !== false ? 'O backup sozinho está parado: falta espaço livre no ' + ofHome().maquina + '. Libere espaço.' : '';
+  if (!state) return;  // antes de a configuração chegar
+  $('backup-every').textContent = backupEvery(state.opcoes.backup_dias);
+  draw(html`${COPIES.backup(state.opcoes, state.opcoes.backup_auto !== false)}`, $('backup-numbers'));
+  draw(COPIES.versions(state.opcoes), $('version-numbers'));
+  draw(COPIES.of('where', {...HISTORY_NUMBERS, ...(state.usar_ia === false ? {} : USAGE_NUMBERS)}, state.opcoes), $('usage-numbers'));
+  renderTalkTime();
 }
+// Integrações › Falar › Mais opções: até quando o microfone ouve
+export function renderTalkTime(){
+  if (state && COPIES) draw(COPIES.of('speak', VOICE_NUMBERS, state.opcoes), $('speech-numbers'));
+}
+// quantas cópias guardar, de quanto em quanto tempo e quanto deixar livre
+var COPY_ICON = {calendar:icons.CALENDAR, archive:icons.ARCHIVE, database:icons.DATABASE, 'archive-restore':icons.ARCHIVE_RESTORE, gauge:icons.GAUGE, mic:icons.MIC, pencil:icons.PENCIL, activity:icons.ACTIVITY};
+var titleIcon = function(d){ return html`<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(d)}</svg>`; };
+// os números das Configurações, com a cara do EconomIA
+export function numberLook(redraw){
+  return {field:'group deadline', group:'picks', choice:'pick', other:'restock-every single', input:'field num', error:'hint err', redraw:redraw,
+    label:function(name, title){ return html`<h3>${titleIcon(COPY_ICON[name])}${title}</h3>`; }, ic:function(name){ return html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(COPY_ICON[name])}</svg>`; },
+    rowIc:function(){ return titleIcon(icons.SLIDERS_HORIZONTAL); }, box:function(fields){ return html`<div class="notice-op"><div class="sub-box">${fields}</div></div>`; }};
+}
+var COPIES = numberFields({html:html, live:valorVivo, save:function(key, n){ state.opcoes[key] = n; renderBackups(); save('Salvo'); },
+  look:numberLook(function(){ renderBackups(); })});
 function htmlBackups(msg){
   return restoreList(arr(BACKUPS && BACKUPS.backups), msg, 'Nenhum backup. Toque em Criar backup.', 'bkLista', 'bk', bkConf, 'Restaurar este backup?', function(v){
     return [dataAs(v.quando), sizeTxt(v.tamanho) + ' · ' + asText(v.nome)];
   });
 }
 export function loadsBackups(){
+  renderBackups();  // os números das cópias não esperam a lista
   if (MODE !== 'addon'){ $('backup-msg').className = 'hint'; $('backup-msg').textContent = 'No Home Assistant, o backup vai para a pasta share/economia.'; return; }
   var na = DLG && DLG.bk ? DLG : null;
   if (na && na.semLista) dialogBody(IS_LOADING);  // o Tentar de novo da janela

@@ -12,9 +12,11 @@ import { refreshAll } from "../core/render.js";
 import { sheet } from "../core/router.js";
 import { D, aiOn, derive, removeItem, setRev, upsertItem } from "../core/state.js";
 import { $, ANDROID_APP, MULTI_PICK, cursorNo, ic, icTxt } from "../helpers/format.js";
+import { tooMuch } from "../shared/request-size.js";
 import { draw, asText, html, chunks, travar } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { howIsIt } from "./consumable-duration.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const goTo = (id) => { if (sheet) location.replace(`#/i/${encodeURIComponent(id)}`); }; // a ficha aberta passa para o outro, sem entrada nova
 export async function archiveItem(it, on) {
@@ -54,7 +56,7 @@ export function openReplace(it) {
           ${/* Trocar um amado (ou um odiado) mostra o porquê antes */ tasteOf(it) ? html`<p class="sb-taste ${tasteOf(it).v}">${ic(tasteOf(it).v === "amei" ? "heart" : "thumbs-down", "sm")}<span><b>${tasteOf(it).v === "amei" ? "Vocês amam este" : "Vocês odeiam este"}</b>${tasteOf(it).por ? `: ${asText(tasteOf(it).por)}` : "."}</span></p>` : ""}
           ${file.length ? html`<div class="field"><span class="lbl" id="sb-which-l">O que entra no lugar</span>
             <div class="chips grid sb-which" role="radiogroup" aria-labelledby="sb-which-l"><label class="chip"><input type="radio" name="sb-qual" value="" checked>${icTxt("plus", "Um novo")}</label>${file.map((a) => html`<label class="chip"><input type="radio" name="sb-qual" value="${a.id}">${(tasteOf(a) || {}).v === "amei" ? html`${ic("heart", "sm loved-ic")}<span class="sr">Amado: </span><span>${a.name}</span>` : icTxt("archive", a.name)}</label>`)}</div></div>` : ""}
-          <div class="field" data-sb-novo><label for="sb-name">Nome do novo</label><input id="sb-name" class="input" name="nome" maxlength="200" autocomplete="off" aria-required="true"></div>
+          <div class="field" data-sb-novo><label for="sb-name">Nome do novo</label><input id="sb-name" class="input" name="nome" maxlength="${NAME}" autocomplete="off" aria-required="true"></div>
           ${aiOn() ? html`<div class="field imp-field" data-sb-ler><span class="lbl">${oti("scan")}Trazer de mensagem ou foto</span>
             <div class="imp-tiles">
               <button type="button" class="imp-tile" data-sb-imp="texto">${ic("paste")}<span>Colar mensagem</span></button>
@@ -102,7 +104,6 @@ export function openReplace(it) {
   async function readWith({ texto: text = "", files = [] }) {
     const attachments = [];
     for (const f of files) {
-      if (attachments.length >= 6) { toast("Até 6 arquivos de cada vez."); break; }
       const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
       try {
         if (pdf) {
@@ -122,6 +123,8 @@ export function openReplace(it) {
     if (!text && !attachments.length) return;
     err.hidden = true; isReading(true);
     try {
+      const much = tooMuch(attachments);
+      if (much) throw new Error(much);
       const r = await API.post("api/ai/consumivel", { texto: text, antigo: it.id, anexos: attachments.map(({ nome: name, b64: datum }) => ({ nome: name, b64: datum })) });
       if (!document.contains(entry.dlg)) return;
       const x = r.item || {};
@@ -137,7 +140,7 @@ export function openReplace(it) {
       }
       // as fotos (os PDFs não) vão para o novo; a pessoa tira a que não for do produto (um print da conversa, a nota)
       const newList = attachments.filter((a) => a.blob).map((a) => ({ blob: a.blob, url: URL.createObjectURL(a.blob) }));
-      if (newList.length) { L.fotos.forEach((f) => URL.revokeObjectURL(f.url)); L.fotos = newList.slice(0, 6); }
+      if (newList.length) { L.fotos.forEach((f) => URL.revokeObjectURL(f.url)); L.fotos = newList; }
       renderPhotos();
       toast("Preenchido pela IA: confira e toque em Substituir");
     } catch (e) { if (document.contains(entry.dlg)) { err.hidden = false; err.textContent = e.message; } }
@@ -194,6 +197,6 @@ export function openReplace(it) {
     const k = imp.dataset.sbImp;
     if (k === "texto") pasteMessage((text) => readWith({ texto: text }));
     else if (k === "arquivos") chooseFiles();
-    else camera((files) => readWith({ files }), { max: 6, title: "Digitalizar com IA" });
+    else camera((files) => readWith({ files }), { max: Infinity, title: "Digitalizar com IA" });
   });
 }

@@ -5,14 +5,14 @@ from integrations import cloud_calendars
 from integrations import house_speakers
 from ai import answer_care, central
 from ai import model_list
+from services.number_options import COPIES, NUMBERS
+from shared import house_numbers
 from services import rounds
 from services import last_one_out
 from ai import app_tools, home_ai, providers
 import context
 from integrations import home_assistant
 from services import config, home_alerts, incoming, round_steps
-from services.number_options import NUMBERS
-from shared import house_numbers
 import settings
 from board import screen
 from shared.text import fold_keep_spaces
@@ -104,9 +104,9 @@ def options_text():
     c = config.load_config()
     return json.dumps({
         "usar_ia": c["ia_on"], "casa": c["casa"], "sensores": c["sensores"], "tela_cheia": c["cheia"], "youtube": c["youtube_on"], "visita_em_casa": c["visita_on"], "com_visita": screen.visit_now(c), "rondas": config.enabled_rounds(c), "quadros": c["quadros_on"], "procurar_na_casa_toda": c["procurar_on"], "mandar_do_celular": c["mandar_on"], "apagar_conversas_dias": c["apagar_dias"], "recolher_minutos": c["recolher"],
-        "nao_avisar_entre": f"{c['quieto_de']}-{c['quieto_ate']}" if c["quieto_de"] else "nunca", "capricho_da_resposta": c["capricho"], "numeros": house_numbers.describe(NUMBERS, c["numeros"]),
+        "nao_avisar_entre": f"{c['quieto_de']}-{c['quieto_ate']}" if c["quieto_de"] else "nunca", "capricho_da_resposta": c["capricho"], "numeros": [*house_numbers.describe(NUMBERS, c["numeros"]), *house_numbers.describe(COPIES, c)],
         "resumo_do_dia": c["resumo"], "resumo_da_semana": c["resumo_semana"], "horario_resumo": c["resumo_hora"],
-        "resumo_para": _names_of(c["resumo_para"]), "aviso_das_rondas": c["ronda_aviso"], "horario_rondas": c["ronda_hora"], "rondas_para": _names_of(c["ronda_para"]), "backup_sozinho": c["backup_auto"],
+        "resumo_para": _names_of(c["resumo_para"]), "aviso_das_rondas": c["ronda_aviso"], "horario_rondas": c["ronda_hora"], "rondas_para": _names_of(c["ronda_para"]), "backup_sozinho": c["backup_auto"], 
         "aviso_app_parado": c["avisa_parado"], "aviso_modelo_novo": c["modelo_aviso"], "modelo_novo_para": _names_of(c["modelo_para"]),
         "aviso_correcao_urgente": c["urgente_aviso"], "aviso_acesso_estranho": c["acesso_aviso"], "telas_dentro_do_claude": c["mcp_telas"],
         "aviso_saiu_e_esqueceu": c["saiu_aviso"], "saiu_conta": c["saiu_conta"], "saiu_para": _names_of(c["saiu_para"]),
@@ -156,6 +156,9 @@ def change_options(a):
     if "capricho_da_resposta" in a:
         body["capricho"] = a["capricho_da_resposta"]
         mud.append(f"Capricho da resposta: {answer_care.CARE_NAMES.get(a['capricho_da_resposta'], '?')}")
+    for key, value, sentence in house_numbers.changes(COPIES, a):
+        body[key] = value
+        mud.append(sentence)
     if "numeros" in a:
         asked = a["numeros"] if isinstance(a["numeros"], dict) and a["numeros"] else {"": None}
         mud += [house_numbers.change(NUMBERS, {}, k, v).rstrip(".") for k, v in asked.items()]

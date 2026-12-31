@@ -86,7 +86,7 @@ export function splitSpoken(t) {
       // "cafeteira por 499 reais", "tapete de uns 300 reais": a ligação antes do valor não faz parte do nome
       x = x.slice(0, tail.index).trim().replace(/(?:\s+(?:que|por|de|uns|umas|um|uma|cerca|vale|valor|custou|paguei|mais ou menos|aproximadamente))+$/i, "").trim();
     }
-    if (out.length < 25) out.push({ name: x.charAt(0).toUpperCase() + x.slice(1), details: "", cat: "outros", qty: "1", value, zone: "", existing: "", confidence: "media", on: true });
+    out.push({ name: x.charAt(0).toUpperCase() + x.slice(1), details: "", cat: "outros", qty: "1", value, zone: "", existing: "", confidence: "media", on: true });
   }
   return out;
 }

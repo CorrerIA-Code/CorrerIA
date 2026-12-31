@@ -39,7 +39,7 @@ def expenses_categories(data, ym, until_day=31):
     return out
 
 
-NEAR_LIMIT = 0.9  # A partir de 90% do Limite por mês, o Agora avisa
+LIMIT_WARNS = 90  # com quantos % do Limite por mês o Agora avisa, na categoria que não escolheu
 
 
 def cat_limit(c):
@@ -60,16 +60,22 @@ def expenses_comp(data, ym):
     return out
 
 
+def limit_warns(c):
+    """Com quantos % do limite a categoria avisa: o Avisar com dela, de 1 a 100. O limitWarns da tela."""
+    v = c.get("limite_avisa")
+    return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 1 <= v <= 100 else LIMIT_WARNS
+
+
 def month_limits(data, today=None):
     """As categorias com limite, da que está mais perto dele (ou mais acima) para a mais longe: [{"id", "nome",
-    "gasto", "limite", "perto"}], com o gasto do mês do caixa de hoje; perto: chegou a 90%. O month_limits da tela."""
+    "gasto", "limite", "perto"}], com o gasto do mês do caixa de hoje; perto: chegou ao % que a categoria avisa. O month_limits da tela."""
     cats = [c for c in data.get("categorias") or [] if isinstance(c, dict) and cat_limit(c)]
     if not cats:
         return []
     g = expenses_comp(data, comp_ym(data, today or date.today()))
     out = [{"id": c.get("id"), "nome": str(c.get("nome") or ""), "gasto": _r2(g.get(c.get("id"), 0.0)), "limite": cat_limit(c)} for c in cats]
-    for x in out:
-        x["perto"] = x["gasto"] >= x["limite"] * NEAR_LIMIT
+    for c, x in zip(cats, out):
+        x["perto"] = x["gasto"] >= x["limite"] * limit_warns(c) / 100
     return sorted(out, key=lambda x: (-x["gasto"] / x["limite"], x["nome"]))
 
 

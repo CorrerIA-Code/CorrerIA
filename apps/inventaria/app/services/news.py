@@ -18,7 +18,6 @@ from services import jobs
 # suporte de um item. Mesmo jeito da busca de fotos (um trabalho em segundo plano, com a mesma IA de busca).
 
 NEWS_KINDS = ("atualizacao", "lancamento", "sucessor", "recall", "suporte", "outro")
-NEWS_MAX = 3  # só as mais recentes
 MOCK_NEWS = {"produto": "Produto de exemplo", "novidades": [
     {"tipo": "atualizacao", "titulo": "Atualização de firmware com correções de conexão", "resumo": "O fabricante liberou uma versão nova "
      "do firmware, que melhora a reconexão ao Wi-Fi.", "data": "2026-09-12", "fonte": "https://exemplo.com/firmware", "boato": False},
@@ -60,7 +59,7 @@ def news_prompt(name: str, details: str) -> str:
         ('{"produto": "nome do produto que você identificou", "novidades": [{"tipo": "atualizacao, lancamento, sucessor, recall, suporte ou outro", '
         '"titulo": "frase curta em português", "resumo": "uma ou duas frases em português", "data": "AAAA-MM-DD, AAAA-MM ou vazio", '
         '"fonte": "endereço da página", "boato": false}]}'),
-        f"Só as {NEWS_MAX} novidades mais recentes, da mais nova para a mais antiga.",
+        "Todas as que achar, da mais nova para a mais antiga.",
         'Se não achar nada, responda {"produto": "...", "novidades": []}.',
         'Se não conseguir usar a busca na web, responda apenas {"erro": "sem_busca"}.',
     ]))
@@ -131,7 +130,7 @@ def news_clean(data) -> dict:
         out.append({"tipo": news_kind(n.get("tipo") or n.get("type"), title, summary), "titulo": title, "resumo": summary,
                     "data": date, "fonte": url, "site": web_pages.site_of(url), "boato": n.get("boato") is True or n.get("rumor") is True})
     out.sort(key=lambda x: x["data"] or "0000", reverse=True)
-    return {"produto": " ".join(str(data.get("produto") or data.get("product") or "").split())[:200], "novidades": out[:NEWS_MAX]}
+    return {"produto": " ".join(str(data.get("produto") or data.get("product") or "").split())[:200], "novidades": out}
 
 
 def ai_find_news(name: str, details: str, entity: str, prompt: str | None = None, task: str = "InventarIA: novidades",
@@ -245,10 +244,10 @@ def news_read() -> dict:
         # apagadas: por item, as novidades que a pessoa apagou (a fonte e o título), que não voltam
         if not isinstance(d.get(k), dict):
             d[k] = {}
-    for v in [*d["itens"].values(), *d["apps"].values()]:  # guardadas antes do limite: ficam só as mais recentes
+    for v in [*d["itens"].values(), *d["apps"].values()]:
         news = v.get("news") if isinstance(v, dict) else None
         if isinstance(news, dict) and isinstance(news.get("novidades"), list):  # guardadas antes: as mesmas regras de agora
-            news["novidades"] = [n for n in news["novidades"] if isinstance(n, dict) and news_recent(str(n.get("data") or ""))][:NEWS_MAX]
+            news["novidades"] = [n for n in news["novidades"] if isinstance(n, dict) and news_recent(str(n.get("data") or ""))]
             for n in news["novidades"]:
                 n["tipo"] = news_kind(n.get("tipo"), n.get("titulo"), n.get("resumo"))
     return d
@@ -397,9 +396,6 @@ def news_excluded(ids) -> set[str]:
     return {k for i in ids for k in (ap.get(i) or []) if isinstance(k, str)}
 
 
-DELETED_NEWS_MAX = 60  # por item, as últimas apagadas (a IA traz só as 3 mais recentes)
-
-
 def app_news_excluded(pkg: str) -> set[str]:
     """As novidades apagadas de um app, que não voltam nas próximas conferências."""
     return {k for k in (news_read()["apps_apagadas"].get(pkg) or []) if isinstance(k, str)}
@@ -410,7 +406,7 @@ def _dismiss(v: dict, dismissed: dict, key: str) -> None:
     found, ks = v["news"].get("novidades") or [], [k for k in (dismissed.get(key) or []) if isinstance(k, str)]
     for n in found:
         ks += [k for k in news_keys(n) if k not in ks]
-    dismissed[key] = ks[-DELETED_NEWS_MAX:]
+    dismissed[key] = ks
     v["news"] = {**v["news"], "novidades": [], "apagadas": len(found) + int(v["news"].get("apagadas") or 0)}
 
 

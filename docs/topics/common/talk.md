@@ -6,7 +6,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/falar.webp" width="260" alt="O Falar"></p>
 ###### Em todos
 
-O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
+O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São 2 minutos de cada vez, de início; em **Configurações › Integrações › Falar › Mais opções**, escolha de 1 a 5. O que você falou vira texto, e você confere antes de guardar.
 
 ###### Só: ResolvIA
 Fale o que precisa: «comprar pilhas, trocar a lâmpada da sala e ligar para o encanador». A IA separa cada coisa e sugere a lista dela; dá para trocar uma por uma. Dentro de uma lista, na dúvida, fica nela. Sem IA, o {{nome}} separa pelas vírgulas e pelo «e».

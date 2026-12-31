@@ -1,9 +1,9 @@
 // O que a câmera dentro do app (shared/camera.js) tem só no MemorIA. Mixed into <memoria-app>.
 import { CameraBase } from "../shared/camera.js";
-import { PHOTO_SIDE } from "./photos.js";
+import { HouseNumbers } from "../shared/number-options.js";
 
 export const CameraMixin = (Base) =>
-  class extends CameraBase(Base) {
+  class extends HouseNumbers(CameraBase(Base)) {
     get _camText() {
       return ["página", "páginas", "Enquadre a anotação e toque no botão"];
     }
@@ -13,7 +13,7 @@ export const CameraMixin = (Base) =>
       return sheet ? { usa: (shots) => this._putPhotosOnSheet(shots, sheet), escolhe: () => this._chooseSheetPhoto(sheet) } : null;
     }
     _camSide({ folha: sheet }) {
-      return sheet ? PHOTO_SIDE : 0;
+      return sheet ? this._photoSide() : 0;
     }
 
     /** O navegador não deixa usar a câmera: direto para a escolha da foto. */

@@ -3,8 +3,9 @@ import { dateField, ic } from "../components/date-field.js";
 import { noAccent } from "../components/photos.js";
 import { moreHeader, moreLead, fieldLabel } from "../components/search.js";
 import { openSheet, closeSheet, renderSheet } from "../components/sheet.js";
+import { numberValue } from "../components/number-choice.js";
 import { persist, refuse } from "../core/save.js";
-import { REFUND_MISSING, REFUND_DUE_DATE, S, clearRefund } from "../core/state.js";
+import { REFUND_DUE_DATE, S, clearRefund } from "../core/state.js";
 import { addYm, activeIn, accountOf, accounts, catColor, longDayText, done, materialize, memo, accountName, instance, recById } from "../helpers/cash-math.js";
 import { NF2, brl, colorOk, daysBetween, fDataC, today, iso, merge, pData, plural, uid } from "../helpers/format.js";
 import { planRefundDays } from "../helpers/outside-rules.js";
@@ -72,7 +73,7 @@ function refundInflows(i) {
 }
 // no Agora, uma linha para cada coisa que pede ação; o número vermelho conta os reembolsos
 export function refundNotices() {
-  const ls = openRefunds(), passed = ls.filter(i => i.passou), missing = ls.filter(i => i.estado === 'pedir' && i.dias >= REFUND_MISSING), goTo = { 'data-a': 'mais-tela', 'data-v': 'reembolsos' };
+  const ls = openRefunds(), passed = ls.filter(i => i.passou), missing = ls.filter(i => i.estado === 'pedir' && i.dias >= numberValue('reembolso_dias')), goTo = { 'data-a': 'mais-tela', 'data-v': 'reembolsos' };
   const one = (x, hue, iconName, single, several, done) => !x.length ? [] : [notice(x.length, goTo, hue, iconName, x.length === 1 ? single : several,
     x.length === 1 ? merge([x[0].nome, x[0].quem, `${done} ${daysAgo(x[0].dias)}`]) : x.map(i => i.nome).join(', '), html`<div class="op-n${hue === 'warning' ? ' warning' : ''}">${brl(x.reduce((s, i) => s + i.espera, 0))}</div>`)];
   return [...one(passed, 'warning', 'hourglass', 'Um reembolso passou do prazo', `${passed.length} reembolsos passaram do prazo`, 'pedido'),
@@ -82,7 +83,7 @@ export function refundsCard() {
   const ls = refunds(), aliveItems = ls.filter(i => !i.fechado), end = ls.filter(i => i.fechado);
   const row = i => html`<button class="bank-row" data-a="lanc" data-id="${i.id}"><span class="home" style="--c:${catColor(i.l)}">${(i.nome || '?').slice(0, 1).toUpperCase()}</span>
       <div class="op-t"><b>${i.nome}</b><span>${merge([i.quem, i.fechado ? '' : fDataC(pData(i.data)), i.ids.length > 1 ? `${i.ids.length} parcelas` : ''])}</span>
-        <span class="refund-st${i.passou || i.estado === 'pedir' && i.dias >= REFUND_MISSING ? ' warning' : i.estado === 'caiu' ? ' ok' : ''}">${i.fechado ? merge([i.estado === 'caiu' ? 'Voltou' : 'Não vai voltar', longDayText(i.dia)]) : refundState(i) + (i.passou ? ', passou do prazo' : '')}</span></div>
+        <span class="refund-st${i.passou || i.estado === 'pedir' && i.dias >= numberValue('reembolso_dias') ? ' warning' : i.estado === 'caiu' ? ' ok' : ''}">${i.fechado ? merge([i.estado === 'caiu' ? 'Voltou' : 'Não vai voltar', longDayText(i.dia)]) : refundState(i) + (i.passou ? ', passou do prazo' : '')}</span></div>
       <span class="op-n${i.estado === 'caiu' ? ' incoming' : ''}">${brl(i.fechado ? i.voltou : i.espera)}</span></button>`;
   const bt = (a, iconName, t, i) => html`<button class="btn out" data-a="${a}" data-id="${i.id}" aria-label="${t}: ${i.nome}">${ic(iconName)}${t}</button>`;
   return html`<section class="card" id="reembolsos">${moreHeader('banknote-down', 'Reembolsos', aliveItems.length ? brl(aliveItems.reduce((s, i) => s + i.espera, 0)) : '')}

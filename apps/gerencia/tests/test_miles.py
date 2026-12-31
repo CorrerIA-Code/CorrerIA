@@ -79,7 +79,7 @@ class TestClear(unittest.TestCase):
                               "como": [f"Passo {k}" for k in range(8)], "proximo": {"nivel": "Ouro", "pede": 10, "unidade": "trechos"}})
         self.assertEqual(rec, 0)
         self.assertEqual((read_data["qualificaveis"], len(read_data["vencem"]), len(read_data["vantagens"]), len(read_data["resgates"]), len(read_data["como"]), read_data["proximo"]),
-                         (3200, 6, 15, 15, 5, {"nivel": "Ouro", "pede": 10, "unidade": "trechos"}))
+                         (3200, 8, 20, 20, 8, {"nivel": "Ouro", "pede": 10, "unidade": "trechos"}))
         self.assertEqual(M.clear("lixo"), ({}, 0))
         self.assertEqual(M.clear({"resgates": ["x", {"nome": "R", "milhas": 0}], "vencem": "x", "como": [""]}), ({}, 0))
 

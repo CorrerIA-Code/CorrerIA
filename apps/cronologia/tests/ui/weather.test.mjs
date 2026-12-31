@@ -186,7 +186,9 @@ describe("Configurações › Integrações › Tempo", () => {
     assert.doesNotMatch(nothingVal(dashboard(app)), /Não avisar entre|Ler os avisos/);
     app._prefs.app.inmet = "Centro Goiano";
     app._home.tempo.leitura = 15 * 1024 * 1024;
-    assert.match(nothingVal(dashboard(app)), /Não avisar entre 22:00 às 07:00 23:00 às 08:00 Avisar sempre Outro .*Mais opções Ler os avisos a cada 15 min 30 min 1 hora 3 horas 6 horas Gasta perto de 720 MB de internet por dia\./);
+    assert.match(nothingVal(dashboard(app)), /Avisar sempre Outro .*Mais opções(?! Ler)/, "a dobra começa fechada");
+    app._copyNumbers.open("weather");
+    assert.match(nothingVal(dashboard(app)), /Não avisar entre 22:00 às 07:00 23:00 às 08:00 Avisar sempre Outro .*Mais opções Ler os avisos a cada 15 min 30 min 1 hora 3 horas 6 horas Outro Gasta perto de 720 MB de internet por dia\./);
     click(dashboard(app), "Avisar sempre");
     assert.deepEqual(app.salvou.at(-1), { nao_avisar: { de: "", ate: "" } });
     click(dashboard(app), "6 horas");

@@ -525,6 +525,10 @@ class Server(Scenario):
                                                           {"loja": "Mercado Sol", "total": 8.9, "fonte": "item", "produto": "Café Serra Azul"}]}})
         if os.name != "nt":
             self.assertEqual(os.stat(S.DATABASE.file).st_mode & 0o777, 0o600, "só para quem mora")
+        self.config(opcoes={"historico_dias": 0})
+        S.expense_record("2020-01-01", "Velho", 10, "item", "Arroz")
+        S.comb_month_record("São Paulo", "SP", [{"produto": "etanol", "data": f"{2015 + n // 12}-{n % 12 + 1:02d}-10", "preco": 4} for n in range(60)])
+        self.assertEqual((sorted(S.read_json(S.EXPENSES)["dias"]), len(S.read_json(S.COMB_MONTH)["meses"])), (["2020-01-01", today], 60), "com o Sempre, nada sai")
         with mock.patch.object(S.DATABASE, "write", side_effect=OSError("sem espaço")):  # o erro vai para o registro, e o pedido segue
             S.expense_record(today, "A", 5, "item")
         self.assertTrue(any(m.startswith("gastos: ") for m in self.log))
@@ -570,7 +574,10 @@ class Server(Scenario):
         S.comb_month_record("Outra", "ES", None)
         many = [{"produto": "gasolina", "data": f"{2020 + k // 12}-{k % 12 + 1:02d}-01", "preco": 5} for k in range(40)]
         S.comb_month_record("Outra", "ES", many)
-        self.assertEqual(len(S.read_json(S.COMB_MONTH)["meses"]), 36)
+        self.assertEqual(len(S.read_json(S.COMB_MONTH)["meses"]), 41, "de início, todos os meses ficam")
+        self.config(opcoes={"historico_dias": 400})
+        S.comb_month_record("Outra", "ES", many)
+        self.assertEqual(len(S.read_json(S.COMB_MONTH)["meses"]), 36, "com o prazo, pelo menos três anos")
         S.comb_month_record("Outra", "ES", [{"produto": "gasolina", "data": "2026-12-01", "preco": 5, "x": object()}, 3])
         self.assertTrue(any(m.startswith("combustível do mês: ") for m in self.log))
 

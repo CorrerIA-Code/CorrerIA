@@ -9,10 +9,11 @@ from datetime import datetime, timedelta
 
 from helpers import page_text
 from shared.text import fold_keep_spaces
+from shared.text_sizes import NAME
 
 TITLE = "Páginas vigiadas"
 WHERE = "Mais › Configurações › Integrações › Vigiar páginas"
-MAX_NAME, MAX_LOOK, MAX_SHOWN = 60, 80, 240  # letras
+MAX_NAME, MAX_LOOK, MAX_SHOWN = NAME, NAME, 240  # letras
 MAX_MARKS, MAX_KEPT = 3000, 6000  # linhas de uma página com marca; letras guardadas para dizer como era
 MAX_CHANGES = 10
 EVERY = {"dia": 24, "6h": 6}  # horas

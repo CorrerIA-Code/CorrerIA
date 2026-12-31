@@ -97,7 +97,7 @@ class TestAutoBackup(unittest.TestCase):
         """Com menos de 2 GB livres o sozinho espera e avisa no Registro; o botão continua valendo, e a aba Dados sabe."""
         with mock.patch.object(S, "free_space", return_value=1_999_999_999), mock.patch.object(S, "log") as log:
             self.assertEqual((S.auto_backup(), self.names()), ("", []))
-            self.assertEqual([c[0][0] for c in log.call_args_list], ["Backup sozinho: parado, há menos de 2 GB livres na pasta share."])
+            self.assertEqual([c[0][0] for c in log.call_args_list], ["Backup sozinho: parado, falta espaço livre na pasta share."])
             self.assertIs(ask_for(self.base, "GET", "/api/dados")[1]["sem_espaco"], True)
             st, r = ask_for(self.base, "POST", "/api/dados/backup", {})
             self.assertEqual((st, self.names()), (200, [r["nome"]]), "o Criar backup, sim")

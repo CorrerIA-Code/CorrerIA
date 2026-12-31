@@ -6,7 +6,7 @@ import { linksToText, PHOTO_ID } from "../helpers/links.js";
 import { BackupFolder, csvCell, dateTime, fileStamp, listVersions as versions, MAX_OPEN, MAX_DATA, notABackup, readVersion as version, safeName, versionRe } from "../shared/backup-files.js";
 
 export { fileStamp };
-export { MAX_BACKUPS, receiveFile } from "../shared/backup-files.js";
+export { receiveFile } from "../shared/backup-files.js";
 
 export const APP = { nome: "MemorIA", chave: "memoria" };
 const VERSION_RE = versionRe(APP.chave);

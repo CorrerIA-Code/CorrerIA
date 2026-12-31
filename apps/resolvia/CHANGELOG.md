@@ -1,5 +1,19 @@
 # Mudanças
 
+## 2.213.0
+
+- **Cópia nas Planilhas do Google**: uma lista com mais de 500 tarefas entra inteira, com o CorrerIA 1.243.0.
+- **Backup na pasta share**: em **Mais opções**, escolha de quantos em quantos dias o backup sozinho é criado, quantos ficam e quanto espaço deixar livre. As **Versões anteriores** também têm o quantas guardar.
+- **Apagados**: ficam o tempo que você escolher, de 7 dias a **Sempre**, com as fotos e os anexos. E ficam todos: antes, eram só os 300 mais novos, e quem apagava uma lista grande perdia os primeiros sem aviso.
+- **Histórico dos gráficos**: agora fica para sempre. Para apagar o mais velho, escolha o prazo em **Onde ficam os dados › Mais opções**. Ali você também escolhe por quanto tempo guardar o Uso da IA.
+- **Memória da IA**: cabem quantas frases você quiser. Antes, paravam em 60. O cartão diz quanto elas gastam em cada pergunta.
+- **Fotos e PDFs pelo CorrerIA**: vão quantos couberem no tamanho de um pedido. Antes, eram no máximo 5.
+- **Conversa**: mande quantas fotos e PDFs quiser. Uma mensagem comprida vai inteira para a IA, e todas as perguntas prontas aparecem para escolher. A câmera também não para mais na sexta foto.
+- **ResolvIA e CronologIA**: os recados entre os dois esperam os 7 dias, sejam quantos forem. Antes, do 301º em diante, o mais velho sumia.
+- **Falar**: em **Falar › Mais opções**, escolha por quanto tempo o microfone ouve de uma vez, de 1 a 5 minutos. De início, 2.
+- **Fotos novas**: em **Onde ficam os dados › Mais opções**, escolha guardar menor (1.200 pixels), normal (1.600) ou maior (2.400), para ler a letra miúda.
+- **Conversa**: a IA lembra da conversa inteira, e não só das últimas mensagens. Numa muito comprida, saem as mais velhas.
+
 ## 2.212.1
 
 - **Conversa**: ao recarregar a tela, voltam todas as mensagens, e não só as 30 últimas. Se o espaço do aparelho acabar, as mais antigas saem, e uma frase diz isso no lugar delas.

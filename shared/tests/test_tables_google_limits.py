@@ -106,6 +106,18 @@ class ModulesTest(unittest.TestCase):
         for wrong in (None, "", "900", 0, -5, 1.5, True, 10**9, [900]):
             self.assertEqual(limits.limit_of(data, wrong, "videos"), 100)
 
+    def test_the_house_says_how_much_of_the_free_to_use(self):
+        """A casa em que a chave não é de mais ninguém pode usar o grátis inteiro; onde não há cobrança, sempre foi o inteiro."""
+        self.addCleanup(limits.use_percent, lambda: 90)
+        data = {"servicos": {"fotos": {"gratis": 1000}, "livros": {"gratis": 1000}}}
+        found = []
+        for percent in (90, 100, 50):
+            limits.use_percent(lambda n=percent: n)
+            found.append((limits.default_limit(data, "fotos"), limits.default_limit(data, "livros"), limits.limit_of(data, 700, "fotos")))
+        self.assertEqual(found, [(900, 1000, 700), (1000, 1000, 700), (500, 1000, 700)])
+        spec = limits.NUMBERS["google_pct"]
+        self.assertEqual((spec.start, spec.low, spec.high), (90, 10, 100))
+
     def test_the_table_that_is_not_right_does_not_enter(self):
         limits.check_table(saved()["data"])
         for change in (lambda s: s.pop("fotos"), lambda s: s["fotos"].update(gratis=0), lambda s: s["fotos"].update(gratis="1000"), lambda s: s["fotos"].update(gratis=True), lambda s: s["fotos"].update(gratis=10**9),

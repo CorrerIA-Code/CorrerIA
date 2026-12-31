@@ -74,7 +74,7 @@ function appsQuestions(e) {
 const QUESTION_UI = 'correria-perguntas', SCAM = 'É golpe?';  // A de conferir uma mensagem suspeita
 const HOW = 'Como faço para receber os avisos no celular?';  // «Como faço para…?», pelo manual
 export function questions(e) {
-  const everyOne = appsQuestions(e), g = everyOne.length ? [SCAM] : [], pad = everyOne.slice(0, 6).concat(g), modelList = g.concat(everyOne.length ? [HOW] : [], everyOne.slice(6, 26));
+  const everyOne = appsQuestions(e), g = everyOne.length ? [SCAM] : [], pad = everyOne.slice(0, 6).concat(g), modelList = g.concat(everyOne.length ? [HOW] : [], everyOne.slice(6));
   try {
     const v = JSON.parse(localStorage.getItem(QUESTION_UI) || 'null');
     if (Array.isArray(v)) return { lista: v.filter(x => typeof x === 'string' && x.trim()), pad, modelos: modelList };
@@ -105,8 +105,8 @@ function questionsBlock(e) {
   const ed = S.ch.editando;
   const F = editClosed();
   if (ed) return html`<div class="ch-ed">${foldAllBt('.ch-ed-fold', '.ch-ed')}${editHeader('prontas', 'pencil', `Perguntas prontas (${ed.lista.length})`, F.prontas)}
-        ${F.prontas ? '' : html`${ed.lista.map((q, i) => html`<div class="ch-ed-line"><textarea id="ch-ed-q-${i}" class="ch-ed-txt" data-ed-i="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button class="ch-ed-x" data-a="ch-ed-tirar" data-v="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic('x', 'ic-s')}</button></div>`)}
-        <div class="ch-ed-new"><input id="ch-ed-txt" class="inp" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho || '')}>
+        ${F.prontas ? '' : html`${ed.lista.map((q, i) => html`<div class="ch-ed-line"><textarea id="ch-ed-q-${i}" class="ch-ed-txt" data-ed-i="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="4000" enterkeyhint="done" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button class="ch-ed-x" data-a="ch-ed-tirar" data-v="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic('x', 'ic-s')}</button></div>`)}
+        <div class="ch-ed-new"><input id="ch-ed-txt" class="inp" maxlength="4000" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho || '')}>
           <button class="btn new-button" data-a="ch-ed-add">${ic('plus', 'ic-s')}Adicionar</button></div>`}
         ${((more) => more.length ? html`${editHeader('mais', 'sparkles', `Mais perguntas (${more.length})`, F.mais)}
           ${F.mais ? '' : more.map(q => html`<button class="ch-ed-line ch-ed-template" data-a="ch-ed-por" data-v="${q}" aria-label="Pôr “${q}”"><span>${q}</span><span class="ch-ed-more-ic">${ic('plus', 'ic-s')}</span></button>`)}` : '')(

@@ -5,6 +5,7 @@ import { LS, int, money, moneyR, norm, plural } from "../helpers/format.js";
 import { joinE } from "../screens/settings-news.js";
 import { html, live, chunks } from "../shared/lit.js";
 import { CAT, CCAT, applyCats } from "./constants.js";
+import { COPY_NUMBERS, DELETED_NUMBERS, FREE_NUMBERS, PHOTO_NUMBERS, VOICE_NUMBERS } from "../shared/number-field.js";
 
 export function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; } // função: há arquivo que a chama já ao carregar
 export const tokens = (q) => norm(q).split(/\s+/).filter(Boolean);
@@ -69,6 +70,9 @@ export const ASSETS_NEW = "@bens"; // a área ainda não existe: é criada ao gr
 export const ASSETS_GROUPS = [["imoveis", "Imóveis"], ["veiculos", "Veículos"], ["", "Outros"]];
 export const assetsGroup = (it) => (it.cat === "imoveis" || it.cat === "veiculos" ? it.cat : "");
 // Pela garantia, a que acabou, a que acaba em até 60 dias, «Acaba em breve» (a conta do warTxt da ficha), a que vale e os sem garantia
+// Os números das Opções que a casa escolheu, com o de início de um servidor de antes (o number_options.py)
+const HOUSE_NUMBERS = { garantia_dias: 30, devolver_dias: 2, garantia_grafico: 90, valioso_reais: 1000, ...Object.fromEntries(Object.entries({ ...COPY_NUMBERS, ...DELETED_NUMBERS, ...FREE_NUMBERS, ...PHOTO_NUMBERS, ...VOICE_NUMBERS }).map(([key, o]) => [key, o.start])) };
+export const houseNumber = (key) => S.settings?.[key] ?? HOUSE_NUMBERS[key];
 export const ASSETS_WARRANTY = [["acabou", "Garantia acabou"], ["breve", "Acaba em breve"], ["valendo", "Na garantia"], ["sem", "Sem garantia"]];
 export const assetsWarranty = (it) => { const n = warDays(it); return n == null ? "sem" : n < 0 ? "acabou" : n <= 60 ? "breve" : "valendo"; };
 export const assetsOn = () => S.settings.bens !== false; // Mais > Configurações > Opções > Usar bens (desligar não apaga)

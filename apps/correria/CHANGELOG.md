@@ -1,5 +1,30 @@
 # Mudanças
 
+## 1.243.0
+
+- **Programar**: todos os pedidos ficam guardados, com **Ver os anteriores** e **Ver os passos**. O pedido e a resposta compridos vão inteiros, e a lista de arquivos também. Baixe o ajudante de novo no computador.
+- **Meus sensores**: um quadro com quantos sensores você quiser. Na Tela cheia, a lista comprida passa em mais de uma página, e nenhum voo ou alarme fica de fora.
+- **Do celular**: tudo o que você mandou fica na lista. Escolha por quanto tempo, ou **Sempre**, em **Mais opções**.
+- **Procurar lojas no meu e-mail**: **Procurar mais** vai aos e-mails de antes. A procura da nota de um produto também lê mais e-mails.
+- **Chaves**: se uma empresa mudar o jeito das chaves dela, o CorrerIA não recusa mais a chave nova. Quem decide é o teste.
+- **Rádio e YouTube**: a busca traz mais resultados. No YouTube, todos os vídeos de baixo entram na fila.
+- **Alexa**: a gravação vai até 4 minutos, o que ela toca. Antes, 2.
+- **Fotos da casa**: valem todas as pastas de dentro e todas as fotos.
+- **Perguntas, rondas, assuntos e páginas vigiadas**: cabem textos e nomes mais compridos.
+- **Procurar na casa toda**: acha o compromisso e a conta de qualquer ano. Antes, só até um ano de hoje.
+- **Pesquisa no país da casa**: a IA, o YouTube e a rádio procuram no país que o Home Assistant ou o site diz. Antes, sempre no Brasil.
+- **WhatsApp fora do Brasil**: o número sem o código do país leva o do país da casa, que vem do Home Assistant ou do site. Os números já guardados não mudam.
+- **Por dentro**: os provedores de e-mail, os erros do PacoteVício e o tempo de áudio da Alexa vêm de tabelas que se atualizam sozinhas.
+- **Backup na pasta share**: em **Mais opções**, escolha de quantos em quantos dias o backup sozinho é criado, quantos ficam e quanto espaço deixar livre. As **Versões anteriores** também têm o quantas guardar.
+- **Uso da IA**: pode ficar guardado por mais tempo, até **Sempre**, em **Onde ficam os dados › Mais opções**.
+- **Memória da IA**: cabem quantas frases você quiser. Antes, paravam em 60. O cartão diz quanto elas gastam em cada pergunta.
+- **Google, Gemini Notebook, Alexa e listas de modelos**: quantos itens pedir de cada vez vem de uma tabela que se atualiza sozinha. Se o serviço mudar o máximo, a integração não para.
+- **Falar**: em **Falar › Mais opções**, escolha por quanto tempo o microfone ouve de uma vez, de 1 a 5 minutos. De início, 2.
+- **Esperar a IA**: em **IA › Mais opções**, escolha esperar até 15 minutos pela resposta. Vale para todos os módulos, e ajuda quem tem a IA em casa ou uma internet lenta.
+- **Álbum da Tela cheia**: escolha quanto espaço livre deixar no disco antes de parar de copiar as fotos. De início, 1 GB.
+- **Planilhas**: um dia com mais de 1.000 lançamentos ou um cômodo com mais de 200 itens entram inteiros. Um dia cheio da agenda também, com o CronologIA 1.287.0.
+- Os números de início são os de sempre: quem não mexer não nota diferença.
+
 ## 1.242.0
 
 - **Nova conversa** com o lápis: no alto da Conversa, o **+** fica só para o Adicionar.

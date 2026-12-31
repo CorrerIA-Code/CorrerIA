@@ -11,8 +11,9 @@ from tests.test_server import delivery, text
 S = TS.S
 from ai import answer_care, direct, provider_apis as P  # noqa: E402
 from helpers.cut import cut, cut_lines  # noqa: E402
-from integrations import apps, chrome, notebook, tavily  # noqa: E402
+from integrations import apps, chrome, notebook, tavily, whatsapp  # noqa: E402
 from services import gov_rules, messages, notices, number_options as N, tracking  # noqa: E402
+from shared import home_country, phone_codes  # noqa: E402
 
 LONG = " ".join(f"Item inventado {n}." for n in range(400))  # uns 8 mil letras
 
@@ -50,6 +51,27 @@ class Long(TS.Base):
         self.assertEqual(len(messages.history_log(ANA_WA)), 60)
         turns = direct.messages([{"papel": "eu", "texto": LONG}, {"papel": "ia", "texto": LONG}, {"papel": "eu", "texto": "e?"}], "")
         self.assertIn(LONG, str(turns[0]["content"]))
+
+    def test_the_phone_of_another_country(self):
+        """O número sem código leva o do país da casa; o que já estava guardado, e o jeito de reconhecer quem escreve, não mudam."""
+        self.configure()
+        before = dict(S.load_config()["pessoas"])
+        self.addCleanup(phone_codes.set_country, "BR")
+        self.addCleanup(home_country.use, None)
+        home_country.use(lambda: {"country": "PT"})
+        S.save_person("person.carla", "912 345 678")
+        S.save_person("person.davi", "+1 (415) 555-0123")
+        self.assertEqual(S.load_config()["pessoas"], {**before, "person.carla": "351912345678", "person.davi": "14155550123"})
+        S.save_person("person.davi", "+14155550123")  # a tela mostra com o +, e salvar de novo não muda
+        self.assertEqual(S.load_config()["pessoas"]["person.davi"], "14155550123")
+        with self.assertRaisesRegex(ValueError, "código do país"):
+            S.save_person("person.carla", "12")
+        self.assertTrue(whatsapp.same_number(before["person.ana"], ANA_WA), "reconhecido como antes")
+        S.receive(delivery(text("Quanto gastei?")))
+        self.assertEqual(self.gerencia.requests[-1][3]["pessoa"], {"id": "person.ana", "nome": "Ana"})
+        home_country._now.update(until=0.0, read=mock.Mock(side_effect=OSError))
+        S.save_person("person.carla", "912 000 009")
+        self.assertEqual(S.load_config()["pessoas"]["person.carla"], "351912000009", "sem resposta, vale o país de antes")
 
     def test_the_summary(self):
         whole = "\n".join(f"- {n:02}:00 Compromisso inventado número {n}" for n in range(80))

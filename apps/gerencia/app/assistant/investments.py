@@ -12,6 +12,7 @@ from integrations import shared_data
 from services import emergency_fund
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
+from shared.text_sizes import NAME
 
 
 def _investments(d, today, assets=None):
@@ -54,13 +55,13 @@ def _investments(d, today, assets=None):
 
 def _change_piggy_bank(d, a, today):
     """O Pôr dinheiro, o Gastou e o O que quer comprar do cofrinho."""
-    action, name = values._norm(a.get("acao")), values._text(a.get("nome"), 60)
+    action, name = values._norm(a.get("acao")), values._text(a.get("nome"), NAME)
     if action not in ("por", "gastar", "quer"):
         raise definitions.ToolError("acao: pôr, gastar ou quer.")
     value = values._value(a.get("valor"), zero=action == "quer")
     c = piggy_bank.find(d, a.get("pessoa"))
     if not c and action != "por":
-        raise definitions.ToolError(f"{values._text(a.get('pessoa'), 60) or 'Essa pessoa'} não tem cofrinho.")
+        raise definitions.ToolError(f"{values._text(a.get('pessoa'), NAME) or 'Essa pessoa'} não tem cofrinho.")
     if action == "quer":
         if value and not name:
             raise definitions.ToolError("Diga o que quer comprar (nome).")
@@ -86,7 +87,7 @@ def _find_fin(d, v):
     if not x and not k and len(fs) == 1:
         x = fs[0]
     if not x:
-        raise definitions.ToolError((f"Não achei o financiamento {values._text(v, 60)}." if k else "Diga qual financiamento.")
+        raise definitions.ToolError((f"Não achei o financiamento {values._text(v, NAME)}." if k else "Diga qual financiamento.")
                              + (" Os daqui: " + ", ".join(f["nome"] for f in fs) + "." if fs else " Nenhum cadastrado."))
     return x
 
@@ -313,7 +314,7 @@ def _fundo(a, kind):
 
 
 def _new_inv(d, a, today):
-    name = values._text(a.get("nome"), 80)
+    name = values._text(a.get("nome"), NAME)
     if not name:
         raise definitions.ToolError("Falta o nome.")
     kind = a.get("tipo")
@@ -337,7 +338,7 @@ def _new_inv(d, a, today):
     if a.get("valor") is None and not ticker and not background:
         raise definitions.ToolError("Falta o valor de hoje.")
     value = values._value(a.get("valor"), zero=True) if a.get("valor") is not None else 0
-    bank_name = values._text(a.get("banco"), 60)
+    bank_name = values._text(a.get("banco"), NAME)
     b = None
     if bank_name:
         n = values._norm(bank_name)
@@ -348,7 +349,7 @@ def _new_inv(d, a, today):
             b = {"id": "b-" + shared_data.uid(), "nome": bank_name, "cor": next((c for c in definitions.BANK_COLORS if c not in used), definitions.BANK_COLORS[0]),
                  "obs": "", "contas": []}
             d["bancos"].append(b)
-    owner = values._text(a.get("de_quem"), 60)
+    owner = values._text(a.get("de_quem"), NAME)
     if values._norm(owner) in ("meu", "minha", "eu", "proprio", "propria"):
         owner = ""
     now = datetime.now().isoformat(timespec="seconds")

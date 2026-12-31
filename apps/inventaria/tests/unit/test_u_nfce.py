@@ -267,7 +267,7 @@ class TestBigNote(UnitBase):
         with open(S.NFCE_CACHE_FILE, encoding="utf-8") as f:
             kept = json.load(f)
         self.assertTrue(set(keys[:120]) <= set(kept), "as 120 que esperam ficam")
-        self.assertEqual(len(kept), 220, "das resolvidas, as 100 mais novas")
+        self.assertEqual((len(kept), sum(1 for x in kept.values() if (x.get("nota") or {}).get("itens"))), (230, 220), "das resolvidas, só as 100 mais novas ficam com os itens; as outras, com a marca")
 
 
 class TestNfceServer(UnitBase):

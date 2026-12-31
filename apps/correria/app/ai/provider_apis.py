@@ -24,8 +24,11 @@ import urllib.request
 import uuid
 from datetime import date
 
+from data import tables
+from ai.search_tools import CHATGPT_WEB_SEARCH, near, WEB_SEARCH
 from ai import account_errors, gemini_options, official_prices, optional_parts
 from ai.answer_care import effort, max_tokens
+from services.number_options import patience
 from shared import api_versions, model_lifecycle
 
 # os testes trocam os três: por um Google, uma Anthropic e uma OpenAI de mentira ou, pelo ambiente, por um endereço que não responde
@@ -41,8 +44,7 @@ def on_disappear(prov):
 
 
 # ---------------------------------------------------------------- os modelos
-# A lista de verdade vem do provedor, pela chave (model_list.py); estas dão a ordem, os nomes e a casa sem internet. O de uma chave nova
-# mora na tabela starting-models (starting_models.py). Conferido em aistudio.google.com/docs/models, dezembro de 2026
+# A lista de verdade vem do provedor (model_list.py); estas dão a ordem, os nomes e a casa sem internet. O de uma chave nova: a tabela starting-models
 GEMINI_MODELS = (("gemini-helium", "Gemini Helium"), ("gemini-4-neon", "Gemini 4 Neon"), ("gemini-4-carbon", "Gemini 4 Carbon"),
                   ("gemini-3.8-flash", "Gemini 3.8 Flash"), ("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite"))
 # os vetores: só o gemini-embedding-001 aceita o taskType; os seguintes pedem a tarefa escrita no texto; 768 dimensões
@@ -176,7 +178,7 @@ def gemini_request(key, method, full_path, body=None, timeout=60):
     req = urllib.request.Request(f"{api_versions.address('gemini', GEMINI_API)}/{full_path}", data=data, method=method,
                                  headers={"Content-Type": "application/json", "x-goog-api-key": key})  # a chave nunca no endereço
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=patience(timeout)) as r:
             v = json.loads(r.read() or b"{}")
             return v if isinstance(v, dict) else {}
     except urllib.error.HTTPError as e:
@@ -265,7 +267,7 @@ def list_gemini(key):
     """Os modelos que a chave pode usar, como o Google manda (GET /models, todas as páginas)."""
     out, page = [], ""
     for _ in range(PAGES):
-        r = gemini_request(key, "GET", "models?pageSize=1000" + (f"&pageToken={urllib.parse.quote(page, safe='')}" if page else ""), timeout=20)
+        r = gemini_request(key, "GET", f"models?pageSize={tables.per_page('gemini')}" + (f"&pageToken={urllib.parse.quote(page, safe='')}" if page else ""), timeout=20)
         out += _items(r.get("models"))
         page = str(r.get("nextPageToken") or "")
         if not page:
@@ -495,7 +497,7 @@ def claude_ask(key, method, full_path, body=None, beta=None, timeout=120, attemp
     for occasion in range(attempts + 1):
         req = urllib.request.Request(f"{CLAUDE_API}/{api_versions.version('anthropic')}{full_path}", data=data, method=method, headers=hdr)
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with urllib.request.urlopen(req, timeout=patience(timeout)) as r:
                 v = json.loads(r.read() or b"{}")
                 return v if isinstance(v, dict) else {}
         except urllib.error.HTTPError as e:
@@ -536,7 +538,7 @@ def list_claude(key):
     páginas). É também o teste da chave no Salvar e testar (não gasta tokens)."""
     out, after = [], ""
     for _ in range(PAGES):
-        r = claude_ask(key, "GET", "/models?limit=1000" + (f"&after_id={urllib.parse.quote(after, safe='')}" if after else ""), attempts=1, timeout=20)
+        r = claude_ask(key, "GET", f"/models?limit={tables.per_page('claude')}" + (f"&after_id={urllib.parse.quote(after, safe='')}" if after else ""), attempts=1, timeout=20)
         out += _items(r.get("data"))
         after = str(r.get("last_id") or "") if r.get("has_more") else ""
         if not after:
@@ -610,8 +612,6 @@ def refusal(r):
     return "O Claude não quis responder a este pedido" + (f" ({cat})." if cat else ".")
 
 
-# A busca na web do Claude (a Conversa do CorrerIA e a IA de pesquisar dos apps pela central)
-WEB_SEARCH = {"type": "web_search_20260318", "name": "web_search", "max_uses": 3, "user_location": {"type": "approximate", "country": "BR"}}
 SO_JSON = "Responda só com um objeto JSON válido, sem texto em volta."
 PAUSES = 3  # o pause_turn do servidor (uma busca longa): até 3 voltas
 
@@ -684,7 +684,7 @@ def search_claude(key, model, question, instructions="", fmt_kind="texto", timeo
     if fmt_kind == "json":
         instructions = (instructions + "\n" if instructions else "") + SO_JSON
     msgs = [{"role": "user", "content": [{"type": "text", "text": question}]}]
-    body, beta = claude_body(model, msgs, tools=[dict(WEB_SEARCH)], system=instructions or None)
+    body, beta = claude_body(model, msgs, tools=[near(WEB_SEARCH)], system=instructions or None)
     content, usage, r = _claude_pauses(key, body, msgs, beta, timeout)
     text = _final_text(content)
     if not text:
@@ -710,7 +710,7 @@ def generate_claude(key, model, instructions, structure=None, attachments=(), ti
         else:
             fmt_kind = {"type": "json_schema", "schema": s}
     msgs = [{"role": "user", "content": [*blocks, {"type": "text", "text": instructions}]}]
-    body, beta = claude_body(model, msgs, formato=fmt_kind, tools=[dict(WEB_SEARCH)] if do_research else None)
+    body, beta = claude_body(model, msgs, formato=fmt_kind, tools=[near(WEB_SEARCH)] if do_research else None)
     content, usage, r = _claude_pauses(key, body, msgs, beta, timeout, attempts)
     text = _final_text(content)
     if not text:
@@ -739,7 +739,6 @@ def research_gemini(key, model, instructions, structure=None, timeout=90):
     return restore(r["dados"], free_list), r["uso"]
 
 
-CHATGPT_WEB_SEARCH = {"type": "web_search", "user_location": {"type": "approximate", "country": "BR"}}
 MAX_SEARCHES = 3
 BAD_FORMAT_CHATGPT = "O ChatGPT respondeu fora do formato pedido."
 
@@ -770,7 +769,7 @@ def openai_request(key, method, full_path, body=None, timeout=120, attempts=3, k
     for occasion in range(attempts + 1):
         req = urllib.request.Request(f"{OPENAI_API or tables.address('openai')}/{api_versions.version('openai')}{full_path}", data=data, method=method, headers={"Authorization": "Bearer " + key, "Content-Type": kind})
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with urllib.request.urlopen(req, timeout=patience(timeout)) as r:
                 v = json.loads(r.read() or b"{}")
                 return v if isinstance(v, dict) else {}
         except urllib.error.HTTPError as e:
@@ -919,7 +918,7 @@ def search_chatgpt(key, model, question, instructions="", fmt_kind="texto", time
     """A pergunta com a busca na web do ChatGPT, no formato do buscar do Gemini: {texto, fontes, modelo, dados?, uso}."""
     if fmt_kind == "json":
         instructions = (instructions + "\n" if instructions else "") + SO_JSON
-    r = openai_answer(key, dict({"model": model, "input": question, "tools": [dict(CHATGPT_WEB_SEARCH)], "max_tool_calls": MAX_SEARCHES},
+    r = openai_answer(key, dict({"model": model, "input": question, "tools": [near(CHATGPT_WEB_SEARCH)], "max_tool_calls": MAX_SEARCHES},
                                      **({"instructions": instructions} if instructions else {})), timeout)
     text, sources, usage, who = _check_chatgpt(r, model)
     out = {"texto": text, "fontes": sources, "modelo": who, "uso": usage}
@@ -941,7 +940,7 @@ def generate_chatgpt(key, model, instructions, structure=None, attachments=(), t
         else:
             body["text"] = {"format": {"type": "json_schema", "name": "resposta", "schema": _require(s), "strict": True}}
     if do_research:
-        body.update(tools=[dict(CHATGPT_WEB_SEARCH)], max_tool_calls=MAX_SEARCHES)
+        body.update(tools=[near(CHATGPT_WEB_SEARCH)], max_tool_calls=MAX_SEARCHES)
     body["input"] = [{"role": "user", "content": [_chatgpt_attachment(a) for a in attachments or []] + [{"type": "input_text", "text": instructions}]}]
     text, _, usage, who = _check_chatgpt(openai_answer(key, body, timeout, attempts), model)
     if not structure:

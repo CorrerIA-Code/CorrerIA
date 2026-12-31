@@ -168,7 +168,7 @@ O módulo do assunto lê o arquivo. No GerencIA, o que a IA achar fica nos **Avi
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/falar.webp" width="260" alt="O Falar"></p>
 
-O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
+O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São 2 minutos de cada vez, de início; em **Configurações › Integrações › Falar › Mais opções**, escolha de 1 a 5. O que você falou vira texto, e você confere antes de guardar.
 
 Na Conversa, o microfone é o botão redondo, com a caixa vazia. O que você disse vai como a pergunta.
 
@@ -201,7 +201,7 @@ Um campo só acha o item, a conta, o compromisso, a tarefa, a folha, o que está
 
 - Com mais de uma palavra, todas têm de aparecer, em qualquer ordem. Acento e maiúscula não contam.
 - Do que se repete, aparece uma linha só, com a data mais perto de hoje.
-- A agenda vai de um ano atrás a um ano adiante; as contas, de um ano atrás a um mês adiante.
+- Primeiro aparece o que está a até um ano de hoje; logo depois, o dos outros anos, na agenda e nas contas.
 - Só respondem os módulos que a pessoa abre. Não usa a IA nem a internet.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/key.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Claude API, Gemini API e ChatGPT API
@@ -225,6 +225,7 @@ No cartão **IA**:
 - **Para conversar**: uma IA do Home Assistant (de início, a padrão de lá), o **Claude API**, o **Gemini API**, o **ChatGPT API** ou o **OpenRouter API**. Vale para a Conversa, o WhatsApp, o Telegram e o Resumo. Se a escolhida não responder, a Conversa diz isso; outra não entra no lugar. Sem a chave do Claude, volta para a do Home Assistant.
 - **Para ler fotos e PDFs**: começa **Igual à de conversar**. Lê o arquivo que não é de nenhum módulo («o que diz este papel?»). A do Home Assistant precisa ler foto; as outras aparecem como «só texto».
 - **Para pesquisar na internet**: começa **Igual à de conversar**. Com o **Tavily** ligado, ela só entra quando os créditos dele acabam. Pelo Home Assistant, a IA precisa da busca na web ligada. As fontes aparecem em links. No WhatsApp, a IA não pesquisa: é a regra do WhatsApp. No Telegram também não.
+- **Mais opções › Esperar a IA por até**: de início, cada pedido tem o tempo dele, e uma foto ou um PDF espera mais que uma pergunta. Se a sua IA roda em casa ou a internet é lenta, escolha até 15 minutos. Vale para todos os módulos.
 - **Entender de qual módulo é cada pergunta** (com a chave do Gemini e uma IA do Home Assistant para conversar): o Gemini acha as ações mais perto do assunto. Cada pergunta também vai para o Google. De início, vem ligada só se a IA que conversa já é do Google. Sem resposta em 3 segundos, a pergunta vai sem essa ajuda.
 
 **Verificar de novo** relê as IAs. Cada pesquisa na internet também custa: o **Uso da IA** soma o valor e mostra quantas buscas foram. Com o faturamento, o Gemini dá algumas grátis por mês: quantas, a [página de preços do Google](https://ai.google.dev/gemini-api/docs/pricing) diz.
@@ -381,7 +382,7 @@ Quem usa, só quando a leitura de sempre não acha o que procurava:
 O Crawl4AI fica num destes lugares:
 
 - **No site deles**: crie uma conta grátis em [crawl4ai.com](https://crawl4ai.com/signin), confirme o e-mail, copie a chave, que começa com `sk_live_`, cole e toque em **Salvar e testar**. O plano grátis dá créditos todo mês, sem cartão, e o cartão mostra quantos restam. O teste também gasta. O endereço de cada página vai para eles.
-- **Na sua casa**: [instale o Crawl4AI](https://docs.crawl4ai.com/core/self-hosting/) num computador que fica ligado, com 4 GB de memória livres. Escreva o endereço e a senha (o `CRAWL4AI_API_TOKEN` dele) e toque em **Salvar e testar**. Nada vai para o site deles.
+- **Na sua casa**: [instale o Crawl4AI](https://docs.crawl4ai.com/core/self-hosting/) num computador que fica ligado, com a memória que ele pede livre. Escreva o endereço e a senha (o `CRAWL4AI_API_TOKEN` dele) e toque em **Salvar e testar**. Nada vai para o site deles.
 
 O que o leitor faz e não faz:
 
@@ -398,7 +399,7 @@ O que o leitor faz e não faz:
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
-- São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
+- As frases vão em toda pergunta à IA, e cada uma gasta um pouco. Quando já somam bastante, o cartão diz quanto. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Dá também para pedir na Conversa: «lembra que a feira é no sábado». A IA guarda depois do seu **Sim**.
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
@@ -427,7 +428,7 @@ Os preços do Claude, do Gemini e do ChatGPT são os das páginas oficiais, lida
 
 As pessoas conversam com os módulos num contato do WhatsApp, pela **API oficial da Meta**: sem risco de o número ser bloqueado. Só os números cadastrados recebem resposta. Quem responde é a IA: a aba **WhatsApp** só aparece com a chave **Usar IA** ligada, em **Mais › Configurações › Integrações › IA**. Você precisa de:
 
-- uma conta na Meta para desenvolvedores. A Meta dá um **número de teste**, que conversa com até 5 números. Depois, use um número só do CorrerIA, com um chip que não esteja no WhatsApp comum;
+- uma conta na Meta para desenvolvedores. A Meta dá um **número de teste**, que só conversa com os poucos números que você cadastrar nela. Depois, use um número só do CorrerIA, com um chip que não esteja no WhatsApp comum;
 - o CorrerIA na internet com **https**: pelo **Duck DNS** e o roteador ou pelo **túnel da Cloudflare** (veja **Conector MCP**). O Home Assistant Cloud não serve, porque ele não chega nos módulos. Sem o Home Assistant, vale o endereço em que você abre o CorrerIA.
 
 ### 1. Na Meta (developers.facebook.com)
@@ -458,9 +459,9 @@ Mande «oi» do seu WhatsApp para o número do CorrerIA.
 
 - Pelo WhatsApp, a IA fala só dos módulos: é a regra do WhatsApp para contatos de empresas. Para mudar algo, ela diz o que vai fazer e espera o **Sim**, como na Conversa.
 - **Áudio**: o CorrerIA ouve pela fala para texto escolhida no **Falar**. A linha «Áudios do WhatsApp viram texto pelo …» mostra qual. Se não der, a resposta pede para escrever.
-- **Fotos e PDFs**, até 6 juntos, com o pedido na legenda da primeira. Vídeo, figurinha e localização não são entendidos.
+- **Fotos e PDFs**, quantos precisar, com o pedido na legenda da primeira. Vídeo, figurinha e localização não são entendidos.
 - **Responder pelo WhatsApp** pausa as respostas sem desligar nada. Sem nenhuma IA no Home Assistant, quem responde é o GerencIA, com a IA dele.
-- **Últimas mensagens** mostra o que chegou, o que foi respondido e os erros, com **Ver mais** no fim. Elas ficam o tempo escolhido em **Configurações › Opções › Conversas**. O WhatsApp só deixa responder até 24 horas depois da última mensagem da pessoa.
+- **Últimas mensagens** mostra o que chegou, o que foi respondido e os erros, com **Ver mais** no fim. Elas ficam o tempo escolhido em **Configurações › Opções › Conversas**. O WhatsApp só deixa responder por um tempo curto depois da última mensagem da pessoa.
 
 ### Custo e privacidade
 
@@ -702,7 +703,7 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 
 Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails das lojas e das transportadoras que você escolher.
 
-- **Procurar lojas no meu e-mail** olha só o cabeçalho dos últimos 3 meses. A loja escolhida é lida desde 15 dias antes.
+- **Procurar lojas no meu e-mail** olha só o cabeçalho dos e-mails mais novos; **Procurar mais** vai aos de antes. A loja escolhida é lida desde 15 dias antes.
 - **Avisar o que chega hoje**: às 08:00 de início, ou **Não avisar**.
 - **Mais › Encomendas** mostra **Chega hoje**, **Atrasadas**, **A caminho** e **Chegaram**. A lista é de todos: para um presente, toque no X. **Chegou** oferece guardar no InventarIA. Quando a loja diz que entregou, vai sozinha depois de 3 dias.
 - **Com e sem a IA**: o CorrerIA reconhece as frases que as lojas usam, como «saiu para entrega». Elas vêm da tabela **Frases dos e-mails de encomenda** e mudam sem atualizar o módulo. Com a IA ligada, ela diz também o que é o produto e lê os e-mails em que nenhuma frase conhecida aparece, até 10 por dia. Sem a IA, a encomenda aparece sem o nome.
@@ -841,7 +842,7 @@ Pela Conversa, peça: «a cada 15 dias, me conta os mods novos de Half-Life 2»,
 - **Com a casa desligada na hora marcada**, o CorrerIA busca quando voltar, uma vez só.
 - **Buscar agora** busca na hora. **Pausar** para as buscas e guarda tudo. A lixeira apaga, com o **Desfazer**.
 - **Uma IA conectada**, como o Claude, também pode pedir. O assunto entra em **Para conferir**, e nada é pesquisado até você tocar em **Acompanhar**.
-- O aviso não chega pelo WhatsApp: a Meta só aceita mensagem até 24 horas depois da sua última.
+- O aviso não chega pelo WhatsApp: a Meta só aceita mensagem por um tempo curto depois da sua última.
 - A lista e as novidades vão no Exportar e no backup, e saem no **Começar do zero**. Desligar esconde tudo e não apaga nada.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/sun.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Resumo do dia e da semana
@@ -944,7 +945,7 @@ As Alexas falam os seus recados e guardam as mesmas listas dos módulos, com o H
 
 A senha fica só no site da Amazon. **Sair da conta** tira a autorização e o CorrerIA dos aparelhos da sua conta.
 
-- **Recado**: em **Mais › Alexa**, escolha as Alexas, escreva e toque em **Enviar**. **Sininho antes** precisa das **Comunicações** ligadas no aplicativo da Alexa. **Gravar** manda a sua voz, até 2 minutos; precisa do conector MCP ligado, porque a Amazon busca a gravação na internet. A gravação sai depois de 10 minutos.
+- **Recado**: em **Mais › Alexa**, escolha as Alexas, escreva e toque em **Enviar**. **Sininho antes** precisa das **Comunicações** ligadas no aplicativo da Alexa. **Gravar** manda a sua voz, até o tempo que a Alexa toca; precisa do conector MCP ligado, porque a Amazon busca a gravação na internet. A gravação sai depois de 10 minutos.
 - **Listas**: **Igualar a lista de compras**, com a do EconomIA, e **Igualar a lista de tarefas com** uma do ResolvIA. O que muda no módulo vai em 1 minuto; o que muda na Alexa chega em até 5. O item já comprado ou feito que sai de um lado fica no outro.
 - **Alarmes**: **Novo alarme** pede a Alexa, a hora e os dias. Os lembretes e os timers se mudam na própria Alexa.
 - **Na Conversa**: «avisa na cozinha que cheguei» sai na hora; «me acorda às 7h na Alexa do quarto» espera o **Sim**.
@@ -963,7 +964,7 @@ Em **Mais › Configurações › Integrações › Mandar do celular** (desliga
 
 - **MemorIA** cria uma folha no bloco escolhido no cartão (**Do celular**, de início). Com a **Receita da internet** ligada lá, uma receita vira a folha pronta.
 - **Para mudar o nome**, ou criar um compromisso ou uma tarefa, toque no próprio aviso. O **Desfazer** vale por um dia.
-- **Mais › Do celular** mostra o que falta guardar. Cada pessoa vê só o seu. O que ninguém guardou sai em 7 dias.
+- **Mais › Do celular** mostra o que falta guardar. Cada pessoa vê só o seu. O que ninguém guardou sai depois de um tempo, que você escolhe em **Mais opções**, no mesmo cartão.
 - Vão o link e o texto. Para uma foto ou um PDF, use o clipe da Conversa, o WhatsApp ou o Telegram.
 - O login precisa ser de uma **Pessoa** do Home Assistant. No site sem ele, basta entrar no aplicativo.
 
@@ -1027,7 +1028,7 @@ python %USERPROFILE%\.correria-ajudante\ajudante.py --pastas
 python %USERPROFILE%\.correria-ajudante\ajudante.py --desligar
 ```
 
-A lixeira ao lado do computador, no CorrerIA, tira a autorização dele. O código fica no computador: para o CorrerIA vão os passos, o texto final e as linhas que mudaram, dos últimos 40 pedidos. O que parece senha vai trocado por ••••.
+A lixeira ao lado do computador, no CorrerIA, tira a autorização dele. O código fica no computador: para o CorrerIA vão os passos, o texto final e as linhas que mudaram. Todos os pedidos ficam até você apagar: **Ver os anteriores** mostra os mais velhos, e **Ver os passos**, tudo o que o programa fez. O que parece senha vai trocado por ••••.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Rondas
 
@@ -1167,7 +1168,7 @@ Para a TV ou o tablet na parede: o painel do CronologIA à esquerda e a Conversa
 
 Em **Mais › Quadros**, com **Usar os Quadros** ligado em **Configurações › Opções** (numa instalação nova, desligado): as listas que aparecem nos Gráficos e na Tela cheia. Cada uma tem a chave que mostra ou esconde.
 
-O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sensores do Home Assistant) ou um quadro pronto. O olho mostra a **Prévia**. Os prontos ficam em grupos:
+O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (quantos sensores do Home Assistant quiser; uma lista comprida passa em mais de uma página) ou um quadro pronto. O olho mostra a **Prévia**. Os prontos ficam em grupos:
 
 - **Da casa**, pelo Home Assistant: Clima da casa, Luzes acesas, Portas e janelas, Baterias fracas (a partir de quanto, em **Configurações › Opções › Avisos › Avisar a bateria com**), Tocando agora, Ar-condicionado, Fechaduras e alarme, Sem resposta, Casa em dia, Quem está em casa, Movimento agora, Ligados agora, Energia agora, Energia por cômodo, Energia de hoje, Energia do mês, Energia solar, Água de hoje, Gás de hoje, Aspirador, Despertadores, Alertas da casa, Ar da casa, Internet, Celulares da casa, Plantas, Campainha, Sol de hoje e o Tempo.
 - **Dos módulos**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas, Próximo voo, Próximo jogo do time e o Placar (CronologIA); Anotações, Lembretes de hoje, Cardápio da semana e Diário e blocos parados (MemorIA); Contas, Contas de hoje e amanhã, Saldo e mês, Horas do mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, Amados e odiados, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler, Novidades dos jogos e Jogos grátis e em promoção (OdisseIA).
@@ -1177,7 +1178,7 @@ O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sens
 
 **Na Tela cheia**, o painel tem nove blocos, três em cada coluna. Um toque no quadro escolhe o **Bloco**; o **Mapa da Tela cheia**, no alto, mostra o que está em cada um. Com mais de uma lista no bloco, ele troca de 5 segundos a 60 minutos. O **A seguir**, o **Depois**, as **Tarefas do dia**, o **Acontecendo agora** e a **Folha do MemorIA** também são listas. Pela Conversa: «põe a energia agora no bloco do meio».
 
-**Energia**: o **Automático** usa os aparelhos da Energia do Home Assistant, sem somar o medidor da casa. Em **Escolher**, até 40 sensores de potência.
+**Energia**: o **Automático** usa os aparelhos da Energia do Home Assistant, sem somar o medidor da casa. Em **Escolher**, os sensores de potência que você quiser.
 
 **Cardápio da semana**: a comida de cada um dos próximos 7 dias, com o cardápio ligado num bloco do MemorIA.
 
@@ -1208,7 +1209,7 @@ O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sens
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/fotos.webp" width="620" alt="O quadro Fotos na Tela cheia"></p>
 
-O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta da casa. Ele só aparece na Tela cheia: antes, ligue **Usar a Tela cheia** e **Quadro no painel** em **Mais › Configurações › Opções › Tela cheia**. No Novo quadro, escolha **Fotos**. Em **De onde vêm as fotos**, escolha **Google Fotos** ou **Pasta da casa**. **Trocar a cada** diz de quanto em quanto tempo.
+O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta da casa. Ele só aparece na Tela cheia: antes, ligue **Usar a Tela cheia** e **Quadro no painel** em **Mais › Configurações › Opções › Tela cheia**. No Novo quadro, escolha **Fotos**. Em **De onde vêm as fotos**, escolha **Google Fotos** ou **Pasta da casa**. Com o Google Fotos, em **Mais opções**, diga quanto espaço livre deixar no disco. **Trocar a cada** diz de quanto em quanto tempo.
 
 **Google Fotos**:
 
@@ -1387,7 +1388,9 @@ Não vão a Memória da IA, que é de todos os módulos, nem a ronda que está n
 
 **Criar backup** grava o mesmo arquivo do Exportar em `share/correria/backups`, que você acessa pela rede, com o app Samba. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
-**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão também conta. Com pouco espaço livre no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+
+Em **Mais opções**, você escolhe de quantos em quantos dias ele cria, quantos backups ficam e quanto espaço deixar livre. Cada backup ocupa espaço: o tamanho aparece no **Ver backups**. Com **Todos**, nenhum sai enquanto houver espaço.
 
 Quem não preencheu nada não ganha backup sozinho.
 Dá também para pedir na Conversa: «faz um backup do CorrerIA».
@@ -1402,7 +1405,7 @@ Dá também para pedir na Conversa: «faz um backup do CorrerIA».
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
-O CorrerIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
+O CorrerIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as mais recentes das automáticas e das de antes: uma automática nunca tira a de antes de uma mudança. Quantas ficam, você escolhe em **Mais opções**. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
 **As IAs conectadas** não mudam ao restaurar ou importar: a que você desconectou não volta com um backup antigo. Só numa instalação nova, que nunca teve uma, vêm as do backup.
 
@@ -1419,6 +1422,8 @@ Um cartão onde o CorrerIA começa diz **Os dados não abriram** e de quando é 
 ### O banco de dados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
+Em **Mais opções**, você escolhe por quanto tempo guardar o Uso da IA e, onde há gráficos com histórico, o histórico deles. Nos módulos que guardam fotos, também o tamanho das novas: a maior mostra a letra miúda de um contrato e ocupa mais espaço.
 
 As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.db`. Quando ele passa de 10 MB, a cópia de 10 em 10 minutos sai sem as conversas e as últimas mensagens, e voltar a ela deixa as duas como estão. O backup, o Exportar e a cópia de antes de apagar conversas levam tudo. As configurações ficam em `/data/config.json`. Tudo entra no backup do Home Assistant.
 
@@ -1631,7 +1636,7 @@ Em **Administrar o site**, com tudo no site. Com o Home Assistant, o lugar da ca
 Em **Previsão do tempo**, **Mudar** escolhe de onde ela vem:
 
 - [Open-Meteo](https://open-meteo.com/): grátis e sem chave. Já vem escolhido. Os dados têm a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) e servem para uso pessoal.
-- [OpenWeather](https://openweathermap.org/): grátis com uma chave. Uma chave nova leva até 2 horas para valer.
+- [OpenWeather](https://openweathermap.org/): grátis com uma chave. Uma chave nova pode levar algumas horas para valer.
 - [WeatherAPI.com](https://www.weatherapi.com/): grátis com uma chave.
 
 Depois de escolher, a linha da **Previsão do tempo** diz quantos dias aquele serviço manda. O serviço recebe só a posição da casa, arredondada para perto de 1 km. Se ele parar, a última previsão continua por 3 horas.

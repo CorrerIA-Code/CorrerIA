@@ -12,10 +12,12 @@ import { addYm, writeOffLinked, learnedCategory, descriptionKey, accountOf, acco
 import { brl, daysBetween, fDataC, today, pData } from "../helpers/format.js";
 import { bankOf, personChip, peopleList, todayValue } from "../helpers/investments-math.js";
 import { bankNames } from "../helpers/known-banks.js";
+import { inRequests } from "../shared/request-size.js";
 import { asText, html, live, chunks, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { aiReview, reviseItemHTML } from "./ai-review.js";
 import { OPEN_ITEMS } from "./bank-form.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export function openIA(mode, start, opts) {
   OPEN_ITEMS.delete('ia-fora');  // cada conferência começa com os pagamentos desconsiderados fechados
@@ -176,9 +178,14 @@ export async function aiRead() {
     if (s.arquivo && (s.arquivo.paginas || []).length > 1) body.anexos = s.arquivo.paginas.map(b64 => ({ b64 }));
     else if (s.arquivo) body.anexo = { b64: s.arquivo.dataUrl };
     if (s.arquivo && s.arquivo.pdf && s.pedeSenha && (s.senha || '').trim()) Object.assign(body, { senha: s.senha.trim(), guardar_senha: s.guardarSenha !== false, nome_arquivo: s.arquivo.nome });
-    const r = await api.aiRead(body);
+    // muitas páginas não cabem num pedido só: vão alguns de cada vez, e o que a IA leu se junta
+    const r = {};
+    for (const pages of inRequests(body.anexos || [body.anexo].filter(Boolean))) {
+      const part = await api.aiRead(body.anexos ? { ...body, anexos: pages } : body);
+      for (const [k, v] of Object.entries(part)) r[k] = Array.isArray(v) ? [...(r[k] || []), ...v] : v || r[k];
+      if (!AIS) return;
+    }
     if (s.pedeSenha && body.senha && body.guardar_senha) S.senhas = undefined;  // a senha nova entrou na lista
-    if (!AIS) return;
     aiResult(r);
   } catch (e) {
     if (!AIS) return;
@@ -197,6 +204,7 @@ export function aiResult(r) {
     if (!it.existente && (s.saldos || s.soInvest)) it.existente = findInvBalance(it, s.pessoa || it.dono);
   }
   if (!entry.length && !invs.length) { s.etapa = 'entrada'; s.erro = s.saldos ? 'A IA não encontrou nenhum saldo. Tente outro print ou cole a lista.' : s.soInvest ? 'A IA não encontrou investimento. Tente outra imagem ou cole o texto.' : 'A IA não encontrou gasto, recebimento, conta nem investimento. Tente outra imagem ou cole o texto.'; renderSheet(); return; }
+  s.faltou = r.faltou || '';
   s.itens = entry.map((it, k) => Object.assign({ marcado: true, _k: k }, it)); // _k: a linha na leitura (a fatura que fica para conferir)
   s.invs = invs.map((it, k) => Object.assign({ marcado: true, _k: k }, it));
   s.vistos = aiSeen();
@@ -220,7 +228,7 @@ export const accountOfBank = (b, card, person) => { let cs = accounts().filter(c
 // o nome do banco que a IA viu, como na lista dos bancos comuns ("Banco Bradesco S.A." -> "Bradesco")
 function seenBankName(name) {
   const n = noAccent(name);
-  return bankNames().find(x => n.includes(noAccent(x))) || String(name || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+  return bankNames().find(x => n.includes(noAccent(x))) || String(name || '').replace(/\s+/g, ' ').trim().slice(0, NAME);
 }
 // o crédito na fatura que é o pagamento dela (não é recebimento): Pagamento online, pagamento recebido, pagto, débito
 // automático; a IA marca (pagamento_fatura) ou o nome diz, num recebimento no cartão ou numa fatura de cartão (igual ao calc.py)

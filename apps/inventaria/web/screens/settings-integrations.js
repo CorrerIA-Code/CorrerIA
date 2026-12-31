@@ -8,7 +8,7 @@ import { $, ic, plural } from "../helpers/format.js";
 import { ofHome } from "../shared/house.js";
 import { draw, html, doMerge, live, nothing, renderInto, excerpts } from "../shared/lit.js";
 import { lightState } from "./home.js";
-import { eachHtml, timeHtml, newsPeople, whoGets, setNewsPeople } from "./settings-news.js";
+import { eachHtml, more, timeHtml, newsPeople, whoGets, setNewsPeople } from "./settings-news.js";
 
 // chave liga/desliga (um checkbox com papel de switch), rotulada pelo título da linha
 export const switchHtml = (key, on, labelledby, stuck = false) => html`<label class="switch"><input ?disabled=${stuck} type="checkbox" role="switch" switch data-input="${key}" aria-labelledby="${labelledby}" .checked=${live(!!on)}><span class="track" aria-hidden="true"></span></label>`;
@@ -81,6 +81,7 @@ export function moreIntegrations() {
       <h2>${sectionIcon("mic")}Falar</h2>
       <p class="lead">Quem transforma a sua fala em texto, na Conversa.</p>
       <div data-slot="voice-panel"><p class="muted">Verificando…</p></div>
+      ${more("speak", () => eachHtml("talk-minutes"))}
     </section>
     <section class="panel" id="p-usage">
       <h2>${sectionIcon("bars")}Uso da IA</h2>

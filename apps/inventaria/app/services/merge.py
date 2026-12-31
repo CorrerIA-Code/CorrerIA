@@ -30,7 +30,7 @@ def merge_before(ids) -> dict:
     """A janela do Juntar: {fica, opcoes: {id: {vem, qtd, valor, fora, mesmo: {qtd, valor}}}}: o que viria dos outros se ele
     ficasse; a quantidade e o valor somados e, no mesmo, os de É o mesmo item (num consumível, nenhum)."""
     p = store.STORE.join_preview(ids)
-    return {"fica": p["fica"], "opcoes": {iid: {"vem": merge_sentence(v, p["cons"]), "qtd": v["qtd"], "valor": v["valor"], "fora": merge_rules.does_not_fit(v),
+    return {"fica": p["fica"], "opcoes": {iid: {"vem": merge_sentence(v, p["cons"]), "qtd": v["qtd"], "valor": v["valor"],
                                                 "mesmo": None if p["cons"] else {k: m[k] for k in ("qtd", "valor")}}
                                           for iid, (v, m) in p["opcoes"].items()}}
 
@@ -64,14 +64,14 @@ def _merge_stored(before: dict, new_item: dict) -> list:
                 if n.get("nova") and not any(news.news_same(n, o) for o in has):
                     has.append(n)
             day = lambda n: news.news_day(n.get("data"), True) or (0, 0, 0)  # noqa: E731
-            has = sorted(sorted(has, key=day, reverse=True), key=lambda n: not n.get("nova"))[:news.NEWS_MAX]
+            has = sorted(sorted(has, key=day, reverse=True), key=lambda n: not n.get("nova"))
             d["itens"][iid] = {**base, "sig": sig, "news": {**base["news"], "novidades": sorted(has, key=day, reverse=True)}}
         tri = next((v for v in (is_valid(d["triagem"].get(i["id"]), i) for i in [stays, *they_leave]) if v), None)
         if tri:
             d["triagem"][iid] = {**tri, "sig": sig}
         deleted_rows = list(dict.fromkeys(k for i in [*they_leave, stays] for k in d["apagadas"].get(i["id"]) or [] if isinstance(k, str)))
         if deleted_rows:
-            d["apagadas"][iid] = deleted_rows[-news.DELETED_NEWS_MAX:]
+            d["apagadas"][iid] = deleted_rows
         if res or tri or deleted_rows:
             back += was
             files.write_json_atomic(settings.NEWS_FILE, d)

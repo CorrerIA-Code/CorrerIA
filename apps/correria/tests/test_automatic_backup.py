@@ -31,6 +31,19 @@ class AutoBackup(Base):
                 remove(os.path.join(S.DATA_DIR, n))
         S.DID_NOT_OPEN_LIST.clear()
 
+    def test_the_ten_minute_copy_inside_a_first_save(self):
+        """A casa sem o token de verificação (a primeira vez, ou o Começar do zero), com o app aberto há mais de 10 minutos: criar o token grava, gravar faz a cópia, e a cópia
+        pergunta quantas guardar. Ela não pode esperar pela gravação que está no meio."""
+        from data import backup
+        S.write_config({"endereco": "https://casa-exemplo.duckdns.org:8443"})
+        backup._auto_version["t"] = 0
+        self.addCleanup(backup._auto_version.update, t=backup.time.time())
+        got = []
+        t = threading.Thread(target=lambda: got.append(S.load_config()), daemon=True)
+        t.start()
+        t.join(20)
+        self.assertEqual([len(c["verificacao"]) >= 16 for c in got], [True], "parou esperando por si mesma")
+
     def names(self):
         return [b["nome"] for b in S.backups.list_items(S.BACKUPS_DIR)]
 
@@ -61,7 +74,7 @@ class AutoBackup(Base):
         self.have(*(24 * 8 * n for n in range(1, 11)))
         stale = self.names()[-1]
         name = self.run_it()
-        self.assertEqual((len(self.names()), name in self.names(), stale in self.names()), (S.backups.MAX_BACKUPS, True, False))
+        self.assertEqual((len(self.names()), name in self.names(), stale in self.names()), (10, True, False))
 
     def test_a_chave_desliga(self):
         self.assertTrue(S.app_state()["backup_auto"], "ligado de início")
@@ -110,7 +123,7 @@ class AutoBackup(Base):
         spoken_list = []
         with mock.patch.object(S, "free_space", return_value=1_999_999_999), mock.patch.object(S, "log", lambda *a: spoken_list.append(" ".join(map(str, a)))):
             self.assertIsNone(self.run_it())
-            self.assertEqual((self.names(), spoken_list), ([], ["Dados: o backup da semana está parado: há menos de 2 GB livres na pasta share."]))
+            self.assertEqual((self.names(), spoken_list), ([], ["Dados: o backup da semana está parado: falta espaço livre na pasta share."]))
             self.assertIs(S.data_state()["sem_espaco"], True)
             name = S.make_backup()
             self.assertEqual(self.names(), [name], "o Criar backup, sim")

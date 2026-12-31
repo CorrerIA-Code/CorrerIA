@@ -157,8 +157,8 @@ class Refusals(unittest.TestCase):
         self.refusal(b"Data;Valor\n", "nenhum lançamento")
         self.refusal((OFX_HDR + "<OFX></OFX>").encode(), "nenhum lançamento")
         self.refusal(b"x" * (bank_statement.MAX_BYTES + 1), "grande demais")
-        many = "Data;Descrição;Valor\n" + "".join(f"01/12/2026;Item {i};-1,00\n" for i in range(bank_statement.MAX_ITEMS + 1))
-        self.refusal(many.encode(), "mais de 1000 lançamentos")
+        many = "Data;Descrição;Valor\n" + "".join(f"01/12/2026;Item {i};-1,00\n" for i in range(3000))
+        self.assertEqual(len(bank_statement.read(many.encode())["itens"]), 3000, "um ano de cartão passa de mil")
 
 
 class Parts(unittest.TestCase):

@@ -38,7 +38,7 @@ enum class Item(val id: String, val label: String, val description: String, val 
 object DeviceData {
     private const val PURCHASES_PER_SEND = 8 // avisos do banco num pedido: o site aceita até 16 KB
     private const val USES_PER_SEND = 60
-    private const val MAX_PURCHASES = 60
+    private const val MAX_PURCHASES = 5_000 // só um defeito chega lá: as compras esperam a internet até o site receber
     private var lastLocation: Location? = null // só na memória
 
     fun enabled(ctx: Context): Set<Item> = Store(ctx).reported.let { c -> Item.entries.filter { it.id in c }.toSet() }

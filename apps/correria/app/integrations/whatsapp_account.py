@@ -2,6 +2,7 @@
 
 from integrations import whatsapp
 from services import config
+from shared import home_country, phone_codes
 import settings
 
 
@@ -9,11 +10,12 @@ def save_person(pid, number):
     pid = str(pid or "")
     if not settings.PERSON_RE.match(pid):
         raise ValueError("Pessoa inválida.")
-    n = whatsapp.only_digits(number)
-    if n and not 10 <= len(n) <= 15:
-        raise ValueError("Número inválido. Use o código do país e o DDD: 55 11 99999-0000.")
-    if n and len(n) in (10, 11):
-        n = "55" + n  # sem o código do país: Brasil
+    outside = str(number or "").strip().startswith("+")
+    if not outside:
+        phone_codes.set_country(home_country.code())
+    n = phone_codes.whole_phone(number)
+    if n and not (8 if outside or phone_codes.house_dial() != "55" else 10) <= len(n) <= 15:
+        raise ValueError("Número inválido. Escreva inteiro, com o código do país: +55 11 99999-0000.")
     with settings.LOCK:
         c = config.load_config()
         other = next((k for k, v in c["pessoas"].items() if k != pid and whatsapp.same_number(v, n)), None)

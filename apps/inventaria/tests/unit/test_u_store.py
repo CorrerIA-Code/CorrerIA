@@ -1,5 +1,5 @@
 """Armazenamento (Store): carregar (primeira vez, casa inicial, arquivos corrompidos), gravar (revisão, data, arquivo
-legível e atômico), configurações, versões anteriores (a cada HISTORY_EVERY, só HISTORY_KEEP, motivos), has_data,
+legível e atômico), configurações, versões anteriores (a cada HISTORY_EVERY, só as da casa, motivos), has_data,
 public, replace_all e a revisão entre as operações.
 
 O relógio das versões é de mentira (Relogio): o tempo só anda quando o teste manda, sem sleep.
@@ -533,7 +533,7 @@ class Versions(UnitBase):
     def test_guarda_so_history_keep_e_apaga_as_mais_antigas(self):
         r = clock(self)
         done_list = []
-        with mock.patch.object(S, "HISTORY_KEEP", 2):
+        with mock.patch.dict(self.store.settings, versoes_guardar=2):
             for _ in range(4):
                 self.store.save()
                 done_list.append(backups()[-1])
@@ -541,7 +541,7 @@ class Versions(UnitBase):
         self.assertEqual(backups(), done_list[-2:])
 
     def test_as_automaticas_nao_tiram_as_de_antes(self):
-        # As automáticas e as de antes de uma mudança contam à parte, HISTORY_KEEP de cada; antes, 3 automáticas seguidas tiravam a cópia de antes de
+        # As automáticas e as de antes de uma mudança contam à parte, 3 de cada (o número da casa); antes, 3 automáticas seguidas tiravam a cópia de antes de
         # importar
         r = clock(self)
         done_list = {True: [], False: []}
@@ -549,21 +549,21 @@ class Versions(UnitBase):
             self.store.snapshot_if_due(force=True, reason=reason)
             done_list[reason != "auto"].append(backups()[-1])
             r.passes(10)
-        before, autos = done_list[True][-S.HISTORY_KEEP:], done_list[False][-S.HISTORY_KEEP:]
+        before, autos = done_list[True][-3:], done_list[False][-3:]
         self.assertEqual(backups(), sorted(before + autos), "ficam as 3 de antes e as 3 automáticas mais novas")
         with open(os.path.join(S.HISTORY_DIR, S.HISTORY_REASONS), encoding="utf-8") as f:
             self.assertEqual(sorted(json.load(f)), sorted(before), "o motivos.json só com as que ficaram")
-        self.assertEqual([v["reason"] for v in self.store.history_list()][:S.HISTORY_KEEP], ["auto"] * S.HISTORY_KEEP)
+        self.assertEqual([v["reason"] for v in self.store.history_list()][:3], ["auto"] * 3)
 
     def test_outros_arquivos_da_pasta_ficam(self):
         r = clock(self)
         other_items = ("notas.txt", "inventario-copia.json", "inventario-2026.json")
         for n in other_items:
             helpers.write_file(os.path.join(S.HISTORY_DIR, n), "{}")
-        for _ in range(S.HISTORY_KEEP + 2):
+        for _ in range(3 + 2):
             self.store.save()
             r.passes(S.HISTORY_EVERY)
-        self.assertEqual(len(backups()), S.HISTORY_KEEP)
+        self.assertEqual(len(backups()), 3)
         for n in other_items:
             self.assertTrue(os.path.exists(os.path.join(S.HISTORY_DIR, n)), n)
         self.assertNotIn("notas.txt", [v["name"] for v in self.store.history_list()])

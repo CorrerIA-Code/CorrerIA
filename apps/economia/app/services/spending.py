@@ -5,6 +5,7 @@ import threading
 
 from data import config, files as data_files
 from helpers import dates, money, text_economia as text
+from services.number_options import history_since
 import settings
 from assistant import schema
 from shared import safe_files
@@ -32,17 +33,18 @@ def _note_paid(product, data, price, store):
     return new_item, [x for x in ls if x[0] == data]
 
 
-# O registro de gastos, para o Gasto por mês e por loja: {versao, dias: {AAAA-MM-DD: [{loja, total, fonte, produto?}]}}. A fonte
+# O registro de gastos, para o Gasto por mês e por loja: {versao, dias: {AAAA-MM-DD: [{loja, total, fonte, produto?}]}}, pelo prazo que a casa escolheu. A fonte
 # «nota» é o total de uma nota lida; «item», um preço pago (o comprei); «compra», o total de uma compra de vários itens (o Comprar agora).
 # No mesmo dia e loja, a nota vale pelo todo (graficos.gasto). Sem o registro, ele começa dos preços pagos. Nunca segura o pedido.
 EXPENSES = os.path.join(settings.DATA, "gastos.json")
 
 
 def _initial_expenses(today):
+    cutoff = history_since(today)
     days, paid_items = {}, data_files.read_json(PAID_ALL, {}) or {}
     for k, ls in paid_items.items() if isinstance(paid_items, dict) else []:
         for x in ls if isinstance(ls, list) else []:
-            if isinstance(x, list) and len(x) >= 2 and dates.data_ok(x[0]) and money.number(x[1]):
+            if isinstance(x, list) and len(x) >= 2 and dates.data_ok(x[0]) and x[0] >= cutoff and money.number(x[1]):
                 days.setdefault(x[0], []).append({"loja": str(x[2] if len(x) > 2 else "")[:NAME], "total": round(float(x[1]), 2), "fonte": "item", "produto": k})
     return {"versao": 1, "dias": days}
 
@@ -74,12 +76,13 @@ def _expense_record(data, store, total, source, product=""):
             they_leave = [e for e in es if e.get("fonte") == "item" and text.norm(e.get("produto")) == text.norm(product) and text.norm(e.get("loja")) == text.norm(store)]
         new_item = {"loja": store, "total": round(float(total), 2), "fonte": source, **({"produto": str(product)[:NAME]} if product else {})}
         g["dias"][data] = [e for e in es if e not in they_leave] + [new_item]
-        _expenses_write(g)
+        _expenses_write(g, today)
     return new_item, they_leave
 
 
-def _expenses_write(g):
-    data_files.write_json(EXPENSES, {"versao": 1, "dias": dict(sorted(g["dias"].items()))}, mode=0o600)
+def _expenses_write(g, today):
+    cutoff = history_since(today)
+    data_files.write_json(EXPENSES, {"versao": 1, "dias": {d: g["dias"][d] for d in sorted(g["dias"]) if d >= cutoff}}, mode=0o600)
 
 
 # O «Quanto pagou?» do Comprei hoje e do Comprar agora (POST /api/pago). De um item, o preço de cada um e o gasto, vezes a quantidade; de
@@ -137,7 +140,7 @@ def paid_undo(k):
             g["dias"][f["data"]] = es + f["saem"]
             if not g["dias"][f["data"]]:
                 del g["dias"][f["data"]]
-            _expenses_write(g)
+            _expenses_write(g, today)
     with safe_files.lock(PAID_ALL):
         h = data_files.read_json(PAID_ALL, {}) or {}
         for item, new_item, before in reversed(f["pagos"]):  # do último para o primeiro: o mesmo item duas vezes volta certo

@@ -13,13 +13,13 @@ const ctx = () => ({
   ],
 });
 
-test("cleanChat: the last turns, the open block first, ids checked", () => {
+test("cleanChat: the whole conversation, the open block first, ids checked", () => {
   const raw = {
     messages: [{ role: "user", text: "oi" }, { role: "ia", text: "olá" }, { role: "sistema", text: "x" }, { role: "user", text: "  " }, ...Array.from({ length: 20 }, (_, i) => ({ role: "user", text: `m${i}` }))],
     context: { ...ctx(), blocos: [...ctx().blocos, { id: "!", nome: "Ruim" }, null] },
   };
   const c = cleanChat(raw);
-  assert.equal(c.messages.length, 16);
+  assert.equal(c.messages.length, 22);
   assert.equal(c.messages.at(-1).text, "m19");
   assert.deepEqual(c.context.blocos.map((b) => b.nome), ["Mercado", "Ideias soltas"]);
   assert.equal(c.context.blocos[0].folhas[1].horarios, "09:00");

@@ -15,6 +15,7 @@ from data import house
 from integrations import sensors
 import settings
 from shared import safe_files
+from shared import kept_copies
 import contextlib
 
 LOCK = threading.RLock()
@@ -266,7 +267,7 @@ def load():
 
 def store_version(reason="auto", force=False):
     """Copia os dados de agora, em JSON, para /data/versoes (no máximo a cada 10 min, salvo se forçado). As automáticas e as de antes de uma
-    mudança contam à parte, MAX_VERSIONS de cada: uma automática nunca tira a de antes de uma mudança. O que não abre não vira versão: já
+    mudança contam à parte, quantas a casa quiser de cada: uma automática nunca tira a de antes de uma mudança. O que não abre não vira versão: já
     tem a cópia ao lado, e tiraria uma boa."""
     global last_version
     if _BAD_FILE["erro"] or not DATABASE.exists("dados"):
@@ -284,7 +285,8 @@ def store_version(reason="auto", force=False):
     # A de agora é a mais nova. As que têm a data depois dela são de quando o relógio estava adiantado: são as primeiras a sair
     stamp = len("gerencia-20261230-120000")
     stored_list = sorted((f for f in os.listdir(settings.VERSIONS) if f.endswith(".json") and f.endswith("-auto.json") == auto), key=lambda f: (f[:stamp] <= name[:stamp], f == name, f))
-    for stale in stored_list[:-settings.MAX_VERSIONS]:
+    keep = kept_copies.how_many(load()["ajustes"], "versoes_guardar", settings.VERSIONS)
+    for stale in kept_copies.surplus(stored_list[::-1], keep):
         with contextlib.suppress(OSError):
             os.remove(os.path.join(settings.VERSIONS, stale))
     return name
@@ -298,7 +300,7 @@ def record_history(d, today=None):
     if d.get("investimentos") or hist:
         hist.append(point)
     hist.sort(key=lambda h: h.get("d", ""))
-    d["historico"] = hist[-3650:]
+    d["historico"] = hist
 
 
 def save(d, version=True, reason="auto", on_top=False):

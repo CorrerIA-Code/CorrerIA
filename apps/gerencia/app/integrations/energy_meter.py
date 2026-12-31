@@ -50,7 +50,7 @@ def meters(states, where=None):
     for x in out:
         if times[x["nome"].lower()] > 1:
             x["nome"] = f'{x["nome"]} ({x["id"].split(".", 1)[1]})'
-    return sorted(out, key=lambda x: x["nome"].lower())[:60]
+    return sorted(out, key=lambda x: x["nome"].lower())
 
 
 def request(sensor, now):

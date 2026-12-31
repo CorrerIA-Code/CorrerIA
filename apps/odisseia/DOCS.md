@@ -378,13 +378,13 @@ Também em Integrações:
 
 **Mais › Relatório** traz os mesmos gráficos e, só nele, onde se assiste ou joga e as **Categorias**. O **Mostrar itens**, no Filtros, lista os títulos de cada tipo. O **Baixar PDF** sai igual à tela.
 
-O OdisseIA guarda por 400 dias os episódios marcados e as páginas lidas de cada dia. Voltar um episódio, o **Já vi** de uma série pela metade e o **Lido** não contam.
+O OdisseIA guarda os episódios marcados e as páginas lidas de cada dia. Ficam para sempre; para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. Voltar um episódio, o **Já vi** de uma série pela metade e o **Lido** não contam.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/mic.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Falar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/falar.webp" width="260" alt="O Falar"></p>
 
-O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
+O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São 2 minutos de cada vez, de início; em **Configurações › Integrações › Falar › Mais opções**, escolha de 1 a 5. O que você falou vira texto, e você confere antes de guardar.
 
 Fale o nome do filme, da série, do jogo ou do livro. O que você falou abre no **Adicionar**, na busca.
 
@@ -423,7 +423,7 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 
 ### Mandar fotos e arquivos na Conversa
 
-**Escolher fotos**, o botão da foto, manda junto até 6 fotos (pelo CorrerIA, até 5): um pôster, um print de um streaming, a capa de um jogo ou uma lista escrita. A IA propõe pôr os títulos na lista.
+**Escolher fotos**, o botão da foto, manda junto quantas fotos couberem num pedido: um pôster, um print de um streaming, a capa de um jogo ou uma lista escrita. A IA propõe pôr os títulos na lista.
 
 **Adicionar mais**, embaixo dos arquivos, abre o mesmo de novo. No app do Home Assistant no Android, a galeria entrega um arquivo por vez: escolha um e toque em **Adicionar mais**. No computador, o **Ctrl+V** com uma foto ou um PDF copiado também anexa; um texto colado vai para a caixa. Na conversa fica só o nome do arquivo.
 
@@ -466,7 +466,7 @@ Desligada, somem a **Conversa**, o **Falar** e, no **Adicionar**, o **Colar mens
 2. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**.
 3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA**, **ChatGPT pelo CorrerIA** ou **OpenRouter pelo CorrerIA**.
 
-- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele, até 5 de cada vez e 20 MB ao todo.
+- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele. Se passarem do tamanho que cabe num pedido, a tela diz.
 - O **OpenRouter pelo CorrerIA** tem modelos grátis, com limite por dia. Ele não lê PDF nem pesquisa na internet, e alguns modelos dele não leem foto.
 - Em **Para pesquisar na internet**, o Claude e o ChatGPT usam a busca na web deles, e o Gemini, a Busca do Google. Não precisa ligar nada no Home Assistant. Com **Igual à de conversar**, a de conversar pelo CorrerIA também pesquisa.
 - Um CorrerIA desatualizado não pesquisa, e os três não aparecem nessa caixa. Atualize o CorrerIA ou escolha uma IA do Home Assistant.
@@ -497,7 +497,7 @@ Se o OdisseIA não consegue gravar lá, o erro pede para conferir o espaço livr
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
-- São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
+- As frases vão em toda pergunta à IA, e cada uma gasta um pouco. Quando já somam bastante, o cartão diz quanto. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Dá também para pedir na Conversa: «a Ana não gosta de terror».
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
@@ -619,7 +619,9 @@ As chaves do TMDB e do IGDB, as sessões das lojas, a Biblioteca e os preços n�
 
 **Criar backup** grava o mesmo arquivo do Exportar em `share/odisseia/backups`, que você acessa pela rede, com o app Samba. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
-**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão também conta. Com pouco espaço livre no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+
+Em **Mais opções**, você escolhe de quantos em quantos dias ele cria, quantos backups ficam e quanto espaço deixar livre. Cada backup ocupa espaço: o tamanho aparece no **Ver backups**. Com **Todos**, nenhum sai enquanto houver espaço.
 
 Quem não preencheu nada não ganha backup sozinho.
 Se o OdisseIA não consegue gravar na pasta, o erro pede para conferir o espaço livre e reiniciar o OdisseIA em **Configurações > Aplicativos** do Home Assistant.
@@ -636,7 +638,7 @@ Para trazer o que você já viu nos streamings, use **Importar o que já vi**.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
-O OdisseIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
+O OdisseIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as mais recentes das automáticas e das de antes: uma automática nunca tira a de antes de uma mudança. Quantas ficam, você escolhe em **Mais opções**. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
 ### Se os dados não abrirem
 
@@ -649,6 +651,8 @@ Um cartão onde o OdisseIA começa diz **Os dados não abriram** e de quando é 
 ### O banco de dados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
+Em **Mais opções**, você escolhe por quanto tempo guardar o Uso da IA e, onde há gráficos com histórico, o histórico deles. Nos módulos que guardam fotos, também o tamanho das novas: a maior mostra a letra miúda de um contrato e ocupa mais espaço.
 
 Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home Assistant. As chaves, as contas das lojas e as capas ficam em arquivos à parte.
 

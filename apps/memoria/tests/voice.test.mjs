@@ -307,8 +307,8 @@ describe("Voice.text: audio to text", () => {
     const { v } = voice();
     await assert.rejects(v.text(null), { code: "invalid_format", message: /Não ouvi nada/ });
     await assert.rejects(v.text(Buffer.alloc(VOICE_RATE * 2 * 0.4 - 1)), { code: "invalid_format", message: /Não ouvi nada/ });
-    await assert.rejects(v.text(Buffer.alloc(MAX_VOICE_BYTES + 1)), { code: "invalid_format", message: /2 minutos/ });
-    assert.equal(MAX_VOICE_BYTES, 16000 * 2 * 125);
+    await assert.rejects(v.text(Buffer.alloc(MAX_VOICE_BYTES + 1)), { code: "invalid_format", message: /5 minutos/ });
+    assert.equal(MAX_VOICE_BYTES, 16000 * 2 * 305);
   });
 
   it("without an engine: no_stt with the explanation", async () => {

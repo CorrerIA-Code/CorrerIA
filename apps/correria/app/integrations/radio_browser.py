@@ -14,6 +14,8 @@ import urllib.parse
 import urllib.request
 
 from shared import internet
+from shared import home_country
+from shared.text_sizes import NAME
 
 UUID_RE = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 SERVER_RE = re.compile(r"[a-z0-9-]{1,40}\.api\.radio-browser\.info")
@@ -21,8 +23,8 @@ SERVERS_LAST = 3600
 TRIES = 3
 TIMEOUT = 8
 MAX_ANSWER = 4 * 1024 * 1024
-PER_SEARCH = 40
-ENOUGH = 8  # com menos do Brasil do que isto, a busca vai ao mundo todo
+PER_SEARCH = 500
+ENOUGH = 8  # com menos do país da casa do que isto, a busca vai ao mundo todo
 NO_ANSWER = "A lista de rádios não respondeu. Espere um pouco e tente de novo."
 
 
@@ -102,19 +104,19 @@ class RadioBrowser:
         return [s for s in map(station, found if isinstance(found, list) else []) if s]
 
     def search(self, text):
-        """As estações pelo nome, pela cidade ou pelo gênero: as do Brasil primeiro e, quando são poucas, as do mundo. Das mais ouvidas para as menos."""
-        text = _clean(text, 60)
+        """As estações pelo nome, pela cidade ou pelo gênero: as do país da casa primeiro e, quando são poucas, as do mundo. Das mais ouvidas para as menos."""
+        text = _clean(text, NAME)
         if len(text) < 2:
             raise RadioError("Escreva o nome, a cidade ou o gênero da rádio.")
         out = {}
-        for country, fields in (("BR", ("name", "state", "tag")), ("", ("name", "tag"))):
+        for country, fields in ((home_country.code(), ("name", "state", "tag")), ("", ("name", "tag"))):
             with concurrent.futures.ThreadPoolExecutor(len(fields)) as pool:
                 for found in pool.map(lambda field, country=country: self._find(field, text.lower() if field == "tag" else text, country), fields):
                     for s in found:
                         out.setdefault(s["id"], s)
             if len(out) >= ENOUGH:
                 break
-        return list(out.values())[:PER_SEARCH]
+        return list(out.values())
 
     def by_id(self, uuid):
         """A estação como está na lista agora; None quando saiu de lá."""

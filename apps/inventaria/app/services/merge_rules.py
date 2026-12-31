@@ -1,4 +1,4 @@
-"""As contas do Juntar do Selecionar: de 2 a 6 itens do mesmo tipo, um fica com o que os outros tinham: as fotos, os anexos, o que nele
+"""As contas do Juntar do Selecionar: itens do mesmo tipo, um fica com o que os outros tinham: as fotos, os anexos, o que nele
 estava vazio, a quantidade com o valor (somam; ou, no mesmo item cadastrado mais de uma vez, ficam os dele) e, num consumível, o gosto e
 a compra mais nova. A janela mostra antes o mesmo que o servidor grava. Quem guarda, manda os outros para os Apagados e muda quem
 apontava para eles é o Store.join_items.
@@ -15,9 +15,7 @@ from datetime import date, datetime, time, timedelta
 from integrations import ha_devices
 from services import spare_parts
 
-MIN, MAX = 2, 6
-PHOTOS, ATTACHMENTS = 12, 6  # o que cabe num item (o clean_photos e o ATTACHMENTS_MAX do settings.py)
-REMEMBERS = 30  # quantos o joined guarda
+MIN = 2
 QTY_MAX = 30  # o texto da quantidade
 OLDEST = date(2000, 1, 1)  # a data de um valor vai até aqui (o attachment_day do clean.py)
 NO_CAT = ("", "outros", "c-outros")
@@ -48,7 +46,7 @@ def clean_joined(v) -> list:
         seen_items.add(iid)
         eans = [e for e in (x.get("ean") if isinstance(x.get("ean"), list) else []) if isinstance(e, str) and re.fullmatch(r"\d{8,14}", e)][:6]
         out.append({"id": iid, "name": " ".join(str(x.get("name") or "").split())[:200], **({"ean": eans} if eans else {})})
-    return out[-REMEMBERS:]
+    return out
 
 
 def clean_names(v, name="", they_fit: int = 5) -> list:
@@ -128,8 +126,8 @@ def merge(stays: dict, other_items: list, cons: bool = False, total: bool = True
         if owner and owner is not stays and (owner.get("valueAt") or owner.get("createdAt")):
             new_item["valueAt"] = owner.get("valueAt") or owner["createdAt"]
         came["qtd"], came["valor"] = str(new_item.get("qty") or "1"), new_item.get("value") or 0
-        came["anexos"], came["anexos_fora"] = _files(new_item, other_items, "anexos", ATTACHMENTS, lambda a: a.get("file"))
-    came["fotos"], came["fotos_fora"] = _files(new_item, other_items, "photos", PHOTOS, lambda f: f)
+        came["anexos"] = _files(new_item, other_items, "anexos", lambda a: a.get("file"))
+    came["fotos"] = _files(new_item, other_items, "photos", lambda f: f)
     src = {f: u for x in [*reversed(other_items), stays] for f, u in (x.get("photoSrc") or {}).items() if f in (new_item.get("photos") or [])}
     if src:
         new_item["photoSrc"] = src
@@ -159,18 +157,17 @@ def total_day(new_item: dict, items: list, rate, today_value, today: date) -> st
     return datetime.combine(best, time(12)).astimezone().isoformat(timespec="seconds")
 
 
-def _files(new_item, other_items, k, they_fit, key) -> tuple[int, int]:
-    """As fotos (ou os anexos) dos outros depois das do que fica, sem repetir, até o que cabe: (vieram, ficaram de fora)."""
+def _files(new_item, other_items, k, key) -> int:
+    """As fotos (ou os anexos) dos outros depois das do que fica, sem repetir: quantas vieram."""
     item_list = list(new_item.get(k) or [])
     has, more = {key(x) for x in item_list}, []
     for x in (x for o in other_items for x in o.get(k) or []):
         if key(x) not in has:
             has.add(key(x))
             more.append(copy.deepcopy(x))
-    fits = more[:max(0, they_fit - len(item_list))]
-    if fits:
-        new_item[k] = item_list + fits
-    return len(fits), len(more) - len(fits)
+    if more:
+        new_item[k] = item_list + more
+    return len(more)
 
 
 def _consumable(new_item, stays, other_items, fields, brings) -> None:
@@ -219,9 +216,3 @@ def sentence(came: dict, purchases: bool = False, outside=()) -> str:
     if more > 1:
         fields = [*fields[:3], f"mais {more} campos"]
     return list_e([*([f"{n} foto{'s' * (n > 1)}"] if n else []), *([f"{a} anexo{'s' * (a > 1)}"] if a else []), *fields, *(["as compras"] if purchases else [])])
-
-
-def does_not_fit(came: dict) -> str:
-    """O que passou do limite do item: fica com o que sai, nos Apagados."""
-    return " ".join(f"Cabem {they_fit} {name}: {came[k]} {'fica' if came[k] == 1 else 'ficam'} de fora."
-                    for k, they_fit, name in (("fotos_fora", PHOTOS, "fotos"), ("anexos_fora", ATTACHMENTS, "anexos")) if came.get(k))

@@ -8,6 +8,7 @@ import time
 import zipfile
 from datetime import datetime, timedelta
 
+from shared import kept_copies
 from services import purchase_photos
 from data import config, documents, files as data_files, versions
 from services import options
@@ -16,10 +17,8 @@ import state
 import contextlib
 
 # ---------- Mais › Configurações › Dados: backup na pasta share, começar do zero e a planilha no Importar ----------
-MAX_BACKUPS = 10
-BACKUP_EVERY_N = 7  # O Criar backup sozinho: os dias sem nenhum backup para ele criar um
 BACKUP_WAIT = int(os.environ.get("OFERTAS_BACKUP_SEG", "60"))  # o primeiro olhar, depois de abrir o app
-BACKUP_FREE = int(os.environ.get("OFERTAS_BACKUP_LIVRE", "2000000000"))  # com menos bytes livres que isto, o sozinho espera
+BACKUP_FREE = os.environ.get("OFERTAS_BACKUP_LIVRE")  # só nos testes: os bytes livres com que o sozinho espera, no lugar do que a casa escolheu
 _backup_lock = threading.RLock()  # um backup por vez, o da pessoa ou o sozinho
 # o que vai no backup: a configuração (lista, perfil, lojas, ajustes) e o resultado da busca; as chaves das integrações
 # (segredos.json) e a do CorrerIA ficam de fora, como nas versões
@@ -29,6 +28,10 @@ ITEM_PHOTOS, PHOTO_IN_BACKUP = os.path.join(settings.DATA, "fotos-item"), re.com
 # no Começar do zero ficam só os ajustes (IA, integrações, opções, sensores, a cor); a lista, o perfil, as lojas e o resto saem
 STAYS_ON_RESET = ("usar_ia", "ia", "sensores", "correria", "opcoes", "repor", "sync", "cor", "cor_dia",  # repor: as chaves de Opções › Reposição
                 "graficos_ordem", "graficos_ocultos", "relatorio_ordem", "relatorio_ocultos")  # a Ordem dos cartões
+
+
+def _choices():
+    return config.load_config().get("opcoes")
 
 
 def share_ok():
@@ -54,7 +57,7 @@ def list_backups():
 
 
 def create_backup():
-    """share/economia/economia-AAAAMMDD-HHMMSS.zip com a configuração e o resultado da busca; ficam os 10 mais recentes."""
+    """share/economia/economia-AAAAMMDD-HHMMSS.zip com a configuração e o resultado da busca; ficam os mais recentes, quantos a casa escolheu."""
     with _backup_lock:
         return _create_backup()
 
@@ -82,7 +85,7 @@ def _create_backup():
         with contextlib.suppress(OSError):
             os.remove(tmp)
         raise settings.SearchError(settings.with_reason("Não consegui criar o backup. Veja se há espaço livre no Home Assistant e tente de novo.", e)) from e
-    for stale in [b["nome"] for b in list_backups()][MAX_BACKUPS:]:
+    for stale in kept_copies.surplus([b["nome"] for b in list_backups()], kept_copies.how_many(_choices(), "backup_guardar", settings.SHARE)):
         with contextlib.suppress(OSError):
             os.remove(os.path.join(settings.SHARE, stale))
     settings.log(f"backup criado: {name}")
@@ -96,16 +99,16 @@ def empty_home(cfg):
 
 
 def missing_backup(when=None):
-    """Nenhum backup dos últimos 7 dias, o da pessoa ou o sozinho. Um com a data no futuro (o relógio estava errado) não conta."""
+    """Nenhum backup dos últimos dias que a casa escolheu, o da pessoa ou o sozinho. Um com a data no futuro (o relógio estava errado) não conta."""
     when = when or datetime.now()
-    return not any(when - timedelta(days=BACKUP_EVERY_N) < datetime.fromisoformat(b["quando"]) <= when for b in list_backups())
+    return not any(when - timedelta(days=kept_copies.days(_choices())) < datetime.fromisoformat(b["quando"]) <= when for b in list_backups())
 
 
 def without_space():
-    """Menos de 2 GB livres na pasta share: o sozinho nunca enche o disco (o Criar backup continua valendo). Sem como perguntar,
+    """Menos espaço livre na pasta share do que a casa quer deixar: o sozinho nunca enche o disco (o Criar backup continua valendo). Sem como perguntar,
     vale como tem espaço."""
     try:
-        return shutil.disk_usage(settings.SHARE).free < BACKUP_FREE
+        return shutil.disk_usage(settings.SHARE).free < (kept_copies.spare(_choices()) if BACKUP_FREE is None else int(BACKUP_FREE))
     except OSError:
         return False
 
@@ -122,7 +125,7 @@ def auto_backup(when=None):
         if not missing_backup(when):
             return None
         if without_space():
-            settings.log("backup sozinho: parado, há menos de 2 GB livres na pasta share")
+            settings.log("backup sozinho: parado, falta espaço livre na pasta share")
             return None
         return _create_backup()
     finally:

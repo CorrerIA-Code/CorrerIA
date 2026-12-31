@@ -176,7 +176,7 @@ class TestSignup(BenScreen):
         self.click(field + '[data-v="outro"]')
         self.fill_in("#fben-garn", "0")
         self.click('#sheets [data-a="fben-salvar"]:not([data-mais])')
-        self.assertIn("De 1 a 120 meses.", self.text("#sheets"))
+        self.assertIn("De 1 a 600 meses.", self.text("#sheets"))
         self.fill_in("#fben-garn", "18")
         self.click('#sheets [data-a="fben-salvar"]:not([data-mais])')
         self.wait()

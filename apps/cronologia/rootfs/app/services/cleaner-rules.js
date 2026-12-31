@@ -4,6 +4,7 @@ import defaultValue from "../tables/domestic-worker.json" with { type: "json" };
 import { foldText, ymdOf } from "./kinds.js";
 import { businessDay } from "../shared/holidays.js";
 import { keptHour } from "./house-hours.js";
+import { houseDial } from "../shared/phone-codes.js";
 
 export const WORD = "Diarista";
 const VALUE_MAX = 1_000_000;
@@ -13,11 +14,19 @@ const YMD = /^\d{4}-\d{2}-\d{2}$/;
 const row = (s, n) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n);
 const lowercase = (s) => (/^.[A-ZÀ-Ý]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1)); // a sigla fica como está
 
-/** O telefone para o wa.me: o país, o DDD e o número, só os dígitos; "" quando não é um telefone do Brasil. */
+/**
+ * O telefone para o wa.me, com o código do país: o do Brasil, só os dígitos (5551999991234, como sempre foi guardado); o de outro país, com o + na frente. Sem o código, vale
+ * o da casa. "" quando não é um telefone.
+ */
 export function cleanPhone(s) {
+  const outside = /^\s*\+/.test(s || "");
   const d = String(s || "").replace(/\D/g, "").replace(/^0+/, "");
-  if (/^[1-9]\d{9,10}$/.test(d)) return `55${d}`;
-  return /^55[1-9]\d{9,10}$/.test(d) ? d : "";
+  if (/^55[1-9]\d{9,10}$/.test(d)) return d;
+  if (outside) return /^[1-9]\d{7,14}$/.test(d) ? `+${d}` : "";
+  const dial = houseDial();
+  if (dial === "55") return /^[1-9]\d{9,10}$/.test(d) ? `55${d}` : "";
+  const whole = d.length > 11 || (d.startsWith(dial) && d.length - dial.length >= 8) ? d : `${dial}${d}`;
+  return d.length >= 6 && whole.length >= 8 && whole.length <= 15 ? `+${whole}` : "";
 }
 
 /** 5551999991234 -> «(51) 99999-1234». */
@@ -56,7 +65,7 @@ export function message({ hoje: today = false, hora: time = "", comodos: rooms =
 }
 
 /** Abre a conversa com a mensagem escrita; sem o telefone, o WhatsApp pergunta para quem. */
-export const zapLink = (phoneNum, text) => `https://wa.me/${phoneNum || ""}?text=${encodeURIComponent(text)}`;
+export const zapLink = (phoneNum, text) => `https://wa.me/${String(phoneNum || "").replace("+", "")}?text=${encodeURIComponent(text)}`;
 
 // A regra da guia, de uma tabela que muda quando a lei muda (shared/tables/domestic-worker.json): a que veio com o módulo ou a mais nova que o servidor baixou.
 // Cada linha vale desde um mês trabalhado.

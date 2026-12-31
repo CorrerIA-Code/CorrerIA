@@ -9,6 +9,7 @@ import { renderSheetLater } from "../core/events-input.js";
 import { REFUND_DUE_DATE, S, clearRefund } from "../core/state.js";
 import { FDS, LONG_MONTHS, OTHER_UNTIL, findEntry, addYm, adjustWeekend, catOf, descriptionKey, paidKey, accountOf, accounts, dateInMonth, longDayText, businessDay, isContribution, isReversal, holiday, capitalize, recurringMonths, otherNumber, recById, ymFrom, ymToday } from "../helpers/cash-math.js";
 import { NF2, brl, clone, colorOk, fData, today, iso, pData, plural } from "../helpers/format.js";
+import { numberValue } from "../components/number-choice.js";
 import { bankOf, byScope, todayValue } from "../helpers/investments-math.js";
 import { planRefundDays } from "../helpers/outside-rules.js";
 import { camOk } from "../shared/camera.js";
@@ -25,6 +26,7 @@ import { finOn } from "./purchase-simulator.js";
 import { refundDueDate, refundOn, refundOf } from "./refunds.js";
 import { hoursState } from "./salary-hours.js";
 import { optionsField } from "./settings.js";
+import { NAME } from "../shared/text-sizes.js";
 
 /* ------------------------------------------------------------------ Caixa: formulários */
 export const round2 = v => Math.round((+v || 0) * 100) / 100;
@@ -174,7 +176,7 @@ export const recurringNames = n => n === 1 ? ['deste mês', 'Salvar só este mê
 // palavras: o título fechado nunca diz só «Outro»
 export const btOther = (on, attributes, says) => html`<button type="button" class="${on ? 'on' : ''}" data-diz=${on && says != null ? says || 'Nenhum' : nothing} ${attrs(attributes)}>${ic('edit', 'ic-s')}Outro</button>`;
 export function otherNum(value, attributes, { antes: before = 'A cada', depois: after = '', unidades: units = '', erro: error = '', ajuda: help = '' } = {}) {
-  const field = html`<div class="prefix" ${classes({ error: error })}>${before ? html`<span>${before}</span>` : ''}<input inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(String(value || ''))} ${attrs(attributes)}>${after ? html`<span>${after}</span>` : ''}</div>`;
+  const field = html`<div class="prefix" ${classes({ error: error })}>${before ? html`<span>${before}</span>` : ''}<input inputmode="numeric" maxlength="4" autocomplete="off" .value=${valorVivo(String(value || ''))} ${attrs(attributes)}>${after ? html`<span>${after}</span>` : ''}</div>`;
   return html`<div class="other-n">${units ? html`<div class="duo">${field}<div><div class="seg mini" role="radiogroup" aria-label="Unidade">${units}</div></div></div>` : field}${error ? html`<div class="msg-error">${error}</div>` : ''}${help ? html`<div class="help-text">${help}</div>` : ''}</div>`;
 }
 // numa janela: f.cada é o que foi digitado e f.cadaUn a unidade (form: o data- do campo; acao: a dos botões). eachForm dá o
@@ -191,7 +193,7 @@ export function otherForm(f, form, action, ones, { antes: before = 'A cada', err
   return otherNum(f.cada, { id: `${form}-every`, [`data-${form}`]: 'cada', 'aria-label': `${before ? 'A cada quantos' : f.cadaUn === 'horas' ? 'Quantas' : 'Quantos'} ${f.cadaUn}` },
     { antes: before, unidades: chunks(ones.map(unit)), erro: error ? otherRange(f.cadaUn) : '', ajuda: help });
 }
-export const typeEach = (f, el) => { f.cada = el.value = el.value.replace(/\D/g, '').slice(0, 3); renderSheetLater(); };
+export const typeEach = (f, el) => { f.cada = el.value = el.value.replace(/\D/g, '').slice(0, 4); renderSheetLater(); };
 // nas Configurações, que gravam na hora: tocar no Outro começa em 10 dias, e o número grava ao sair dele (data-outro-dias)
 export function daysChoice(k, action, ready, isValid, label, before = '', cls = '', end = '') {
   const other = !ready.some(([v]) => v === isValid);
@@ -251,7 +253,7 @@ export function enableIncomeTax(f) {
 export const canBeFree = f => f.tipo === 'despesa' && !f.aporte && !f.ajuste && !f.vinculo && (f.id ? !!f.recorrencia && (f.gratisOn || freeEnds(recById().get(f.recorrencia) || { inicio: '2000-01', dia: 1 }) >= iso(today())) : !f.duplicando);
 function freeRows(f) {
   if (!canBeFree(f)) return '';
-  const h = keyRow('lf-gratis', !!f.gratisOn, 'Teste grátis', S.d.ajustes.conta_aviso ? 'O Agora e o celular avisam 3 dias antes de a cobrança começar.' : 'O Agora avisa 3 dias antes de a cobrança começar.', 'lf-gratis');
+  const h = keyRow('lf-gratis', !!f.gratisOn, 'Teste grátis', `${S.d.ajustes.conta_aviso ? 'O Agora e o celular avisam' : 'O Agora avisa'} ${plural(numberValue('teste_dias'), 'dia', 'dias')} antes de a cobrança começar.`, 'lf-gratis');
   if (!f.gratisOn) return h;
   return html`${h}<div class="form-field go-l">${fieldLabel('external-link', 'Página para cancelar', 'lf-free-link')}<input id="lf-free-link" class="inp" ${classes({ error: f.erros.gratisLink })} data-lf="gratisLink" type="url" inputmode="url" .value=${valorVivo(f.gratisLink || '')} placeholder="https://…" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false">${f.erros.gratisLink ? html`<div class="msg-error">${f.erros.gratisLink}</div>` : ''}</div>`;
 }
@@ -328,7 +330,7 @@ function refundRows(f) {
   const error = k => f.erros[k] ? html`<div class="msg-error">${f.erros[k]}</div>` : '';
   h = doMerge(h, html`<div class="form-field go-l">${fieldLabel('banknote-down', 'Quem devolve')}${sec('lf-reemb-a', WHO_REFUND, who)}</div>`);
   h = doMerge(h, (who === 'pessoa') ? personChoice(f, 'Nome', 'rbNome', 'rbNomeOutra', 'lf-reemb-nome', refundPeople(), f.rbNome, f.erros.rbNome) : '');
-  h = doMerge(h, (who === 'outro') ? html`<div class="form-field go-l">${fieldLabel('user', 'Nome', 'lf-reemb-nome')}<input id="lf-reemb-nome" class="inp" ${classes({ error: f.erros.rbNome })} data-lf="rbNome" .value=${valorVivo(f.rbNome || '')} placeholder="Ex.: Condomínio" maxlength="60" autocomplete="off">${error('rbNome')}</div>` : '');
+  h = doMerge(h, (who === 'outro') ? html`<div class="form-field go-l">${fieldLabel('user', 'Nome', 'lf-reemb-nome')}<input id="lf-reemb-nome" class="inp" ${classes({ error: f.erros.rbNome })} data-lf="rbNome" .value=${valorVivo(f.rbNome || '')} placeholder="Ex.: Condomínio" maxlength="${NAME}" autocomplete="off">${error('rbNome')}</div>` : '');
   h = doMerge(h, html`<div class="form-field go-l">${fieldLabel('wallet', 'Quanto deve voltar')}${sec('lf-reemb-quanto', [['tudo', 'Tudo', 'wallet'], ['valor', 'Outro valor', 'edit']], f.rbQuanto)}
     ${f.rbQuanto === 'valor' ? html`<div class="prefix" ${classes({ error: f.erros.rbEspera })}><span>R$</span><input id="lf-refund-waiting" data-lf="rbEspera" inputmode="numeric" .value=${valorVivo(f.rbEspera ? NF2.format(f.rbEspera) : '')} placeholder="0,00" aria-label="Quanto deve voltar"></div>${error('rbEspera')}` : ''}</div>`);
   h = doMerge(h, f.rbPedido ? dateField('lf-reemb-pedido', 'Dia do pedido', f.rbPedido, { 'data-lf': 'rbPedido' }, { tipo: 'passado', max: iso(today()), opcional: true }) : '');

@@ -1,4 +1,5 @@
 """As pastas, as portas, os endereços e os limites do app, e o registro."""
+from helpers import key_shape
 from shared import app_version
 from shared import release_notes
 import os
@@ -71,7 +72,8 @@ GEMINI_KEY_RE = re.compile(r"^[A-Za-z0-9._-]{30,200}$")  # A do Google AI Studio
 CLAUDE_KEY_RE = re.compile(r"^sk-ant-[A-Za-z0-9_-]{20,250}$")  # e a do Claude Console (sk-ant-api03-…)
 CHATGPT_KEY_RE = re.compile(r"^sk-(?!ant-|or-)[A-Za-z0-9_-]{20,300}$")  # A da OpenAI (sk-proj-…)
 OPENROUTER_CHAVE_RE = re.compile(r"^sk-or-[A-Za-z0-9_-]{20,250}$")  # sk-or-v1-… e 64 letras e números
-KEY_RE = {"gemini": GEMINI_KEY_RE, "claude": CLAUDE_KEY_RE, "chatgpt": CHATGPT_KEY_RE, "openrouter": OPENROUTER_CHAVE_RE}
+KEY_LOOKS = {"gemini": GEMINI_KEY_RE, "claude": CLAUDE_KEY_RE, "chatgpt": CHATGPT_KEY_RE, "openrouter": OPENROUTER_CHAVE_RE}
+KEY_RE = dict.fromkeys(KEY_LOOKS, key_shape.ANY_KEY)  # o que se guarda: quem diz se vale é o teste
 KEY_STARTS = {"gemini": "AIza", "claude": "sk-ant-", "chatgpt": "sk-", "openrouter": "sk-or-"}
 STT_RE = re.compile(r"^(stt\.[a-z0-9_]{1,80}|correria\.(?:gemini|chatgpt))?$")  # Ou o Gemini daqui; Ou o ChatGPT
 # A tela mostra as de sempre e o Outro; aqui vale qualquer número da faixa

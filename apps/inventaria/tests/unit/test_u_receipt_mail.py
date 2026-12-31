@@ -63,7 +63,7 @@ class Rules(UnitBase):
                          [EMAIL, {"id": "m2", "de": "a b", "assunto": "", "dia": "", "arquivos": []}])
         for d in (None, [], {}, {"emails": 3}):
             self.assertEqual(N.item_list(d), [])
-        self.assertEqual(len(N.item_list({"emails": [{"id": f"m{n}"} for n in range(30)]})), 12)
+        self.assertEqual(len(N.item_list({"emails": [{"id": f"m{n}"} for n in range(30)]})), 30)
 
     def test_os_arquivos(self):
         r = {"arquivos": [{"nome": "a.pdf", "tipo": "pdf", "b64": b64(PDF)}, {"nome": "b.xml", "tipo": "xml", "b64": "!!"}, 3, {"tipo": "xml"}]}

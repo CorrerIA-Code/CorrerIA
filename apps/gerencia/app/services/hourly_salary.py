@@ -11,14 +11,13 @@ import re
 from datetime import date, timedelta
 
 from services import calc
+from shared.text_sizes import TEXT
 
 MAX_HOUR_TOTAL = 744  # numa linha: até um mês inteiro (quem lança o total do mês)
 MAX_VALUE = 100000.0  # o valor da hora
 MAX_PER_MONTH = 744.0  # a estimativa do mês
-MAX_HOUR_ENTRIES = 5000
 MAX_PER_DAY = 24  # Acima disto numa linha, é o total de vários dias
-MAX_DAYS_OFF = 400  # Os dias marcados com Não trabalhei
-MAX_REMARK = 200
+MAX_REMARK = TEXT
 DEFAULT_ESTIMATE = 160
 NOTICE_HOUR = "18:00"  # O aviso das horas do dia
 NOTICE_DAYS = (1, 2, 3, 4, 5)  # os dias da semana como na tela (0 domingo … 6 sábado): de segunda a sexta
@@ -93,9 +92,9 @@ def clean_settings(aj):
 
 
 def clear_days_off(v):
-    """Os dias marcados com Não trabalhei (AAAA-MM-DD): só os que existem, sem repetir, em ordem; os últimos MAX_DAYS_OFF."""
+    """Os dias marcados com Não trabalhei (AAAA-MM-DD): só os que existem, sem repetir, em ordem."""
     v = v if isinstance(v, list) else []
-    return sorted({x for x in v if isinstance(x, str) and _DATA_RE.match(x) and calc.parse_data(x)})[-MAX_DAYS_OFF:]
+    return sorted({x for x in v if isinstance(x, str) and _DATA_RE.match(x) and calc.parse_data(x)})
 
 
 def days_off(d):
@@ -118,7 +117,7 @@ def left_today(d, today):
 
 
 def clear_hour_entries(item_list):
-    """As linhas de horas que valem: o id, a data (AAAA-MM-DD), as horas e a observação; as últimas MAX_HOUR_ENTRIES."""
+    """As linhas de horas que valem: o id, a data (AAAA-MM-DD), as horas e a observação."""
     out = []
     for x in item_list if isinstance(item_list, list) else []:
         if not isinstance(x, dict) or not _DATA_RE.match(str(x.get("data") or "")) or not calc.parse_data(x["data"]):
@@ -135,7 +134,7 @@ def clear_hour_entries(item_list):
         if obs:
             o["obs"] = obs
         out.append(o)
-    return out[-MAX_HOUR_ENTRIES:]
+    return out
 
 
 def hour_entries(d):

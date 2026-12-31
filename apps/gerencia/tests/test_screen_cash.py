@@ -580,17 +580,17 @@ class TestInstallments(Box):
         self.month(1)
         self.assertIn("parcela 2/3", self.text('.cash-list .entry[data-a="lanc"]'), "dezembro mostra a parcela 2/3")
 
-    def test_parcelas_fora_de_2_a_120_dao_erro(self):
+    def test_parcelas_fora_da_faixa_dao_erro(self):
         self.box()
         self.new_one()
         self.type_in('#lf-value', '100000')
         self.repeat("parcelado")
-        for times in ("1", "121"):
+        for times in ("1", "601"):
             with self.subTest(vezes=times):
                 self.type_in('.page-sheet [data-lf="vezes"]', times)
                 self.redraw()
                 self.save()
-                self.assertEqual(self.texts('.page-sheet .msg-error'), ["De 2 a 120 vezes."])
+                self.assertEqual(self.texts('.page-sheet .msg-error'), ["De 2 a 600 vezes."])
         self.assertEqual(self.data()["lancamentos"], [], "nada foi lançado")
 
     def test_parcelas_no_cartao_entram_uma_em_cada_fatura(self):
@@ -1643,7 +1643,6 @@ class TestCategoryLimit1201(Box):
         self.js("(T.openCategory('c-mercado'), true)")
         field = '.page-sheet [data-fc="limite"]'
         self.assertEqual(self.pg.locator(field).input_value(), "")
-        self.assertIn("O Agora avisa quando os gastos do mês chegam a 90%.", self.sheet_text())
         self.pg.fill(field, "1.250,50")
         self.click('.page-sheet [data-a="cat-salvar"]')
         lim = lambda i: self.js("(T.S.d.categorias.find(c => c.id === a) || {}).limite", i)  # noqa: E731
@@ -1758,7 +1757,7 @@ class TestFlow(Box):
         self.flux([rec("l1", "Salário", 5000, "2026-11-01", True)])
         self.click('[data-a="cx-periodo"][data-v="outro"]')
         # Os campos são de texto e o que não é dígito sai ao digitar: «-1» e «x» viram «1» e nada (1 mês só)
-        cases = (("0", "1", "Escolha pelo menos 2 meses."), ("61", "0", "Até 60 meses de cada lado."), ("-1", "x", "Escolha pelo menos 2 meses."))
+        cases = (("0", "1", "Escolha pelo menos 2 meses."), ("601", "0", "Até 600 meses de cada lado."), ("-1", "x", "Escolha pelo menos 2 meses."))
         for behind, front, msg in cases:
             with self.subTest(atras=behind, frente=front):
                 self.pg.fill('#per-behind', behind)

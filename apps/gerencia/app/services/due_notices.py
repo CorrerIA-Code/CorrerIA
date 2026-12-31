@@ -1,5 +1,5 @@
 """Os avisos no celular do que vence: a conta e o investimento. Uma mensagem por dia de cada assunto, e nada avisa duas vezes: a conta, uma
-vez antes de vencer (ou no dia) e outra quando atrasa; o investimento, 7 dias antes e no dia. Aqui ficam os ajustes, o que avisar e o
+vez antes de vencer (ou no dia) e outra quando atrasa; o investimento, tantos dias antes e no dia. Aqui ficam os ajustes, o que avisar e o
 texto; quem manda, e guarda o que já foi, é o due_dates.py (due_time)."""
 import re
 from datetime import date, timedelta
@@ -7,20 +7,20 @@ from datetime import date, timedelta
 from services import calc
 from services import free_trials
 from services import overdue
+from services.number_options import NUMBERS
 from integrations import shared_data
-from shared import phone_notice
+from shared import house_numbers, phone_notice
 
 TIME_RE = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 HOUR, DAYS, DAYS_UNTIL = "09:00", 1, 30
-INV_DAYS = 7
-SETTINGS = {"conta_aviso": False, "conta_aviso_para": [], "conta_aviso_hora": HOUR, "conta_aviso_dias": DAYS, "inv_aviso": False, "inv_aviso_para": []}
-# de cada assunto: a chave, quem recebe e o horário (o do investimento é fixo) nos ajustes, a tela que o toque abre, o nome do canal
+SETTINGS = {"conta_aviso": False, "conta_aviso_para": [], "conta_aviso_hora": HOUR, "conta_aviso_dias": DAYS, "inv_aviso": False, "inv_aviso_para": [], "inv_aviso_hora": HOUR}
+# de cada assunto: a chave, quem recebe e o horário nos ajustes, a tela que o toque abre, o nome do canal
 # no Android (a tag e o grupo separam os dois) e o que o Testar manda quando nada vence
 SUBJECTS = {
     "contas": {"on": "conta_aviso", "para": "conta_aviso_para", "hora": "conta_aviso_hora", "caminho": "/caixa", "canal": "Contas que vencem", "tag": "gerencia-contas",
                "nada": {"title": "💸 Contas a pagar", "message": "Nenhuma conta para avisar agora. Quando uma for vencer, o aviso vem assim."}},
-    "investimentos": {"on": "inv_aviso", "para": "inv_aviso_para", "hora": "", "caminho": "/investimentos", "canal": "Investimentos que vencem", "tag": "gerencia-investimentos",
-                      "nada": {"title": "🏦 Investimentos que vencem", "message": f"Nenhum investimento vence em {INV_DAYS} dias. Quando um for vencer, o aviso vem assim."}},
+    "investimentos": {"on": "inv_aviso", "para": "inv_aviso_para", "hora": "inv_aviso_hora", "caminho": "/investimentos", "canal": "Investimentos que vencem", "tag": "gerencia-investimentos",
+                      "nada": {"title": "🏦 Investimentos que vencem", "message": "Nenhum investimento vence nos próximos dias. Quando um for vencer, o aviso vem assim."}},
 }
 # O teste grátis que acaba, com a chave, quem recebe e o horário das contas (sem chave própria na tela)
 ALL = {**SUBJECTS, "testes": {**SUBJECTS["contas"], "caminho": "/agora", "canal": "Teste grátis que acaba", "tag": "gerencia-testes"}}
@@ -35,9 +35,9 @@ def clean_settings(aj):
     for a in SUBJECTS.values():
         aj[a["on"]] = aj.get(a["on"]) is True
         to = aj.get(a["para"]) if isinstance(aj.get(a["para"]), list) else []
-        aj[a["para"]] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))[:20]
-    h, n = str(aj.get("conta_aviso_hora") or ""), aj.get("conta_aviso_dias")
-    aj["conta_aviso_hora"] = h if TIME_RE.fullmatch(h) else HOUR
+        aj[a["para"]] = list(dict.fromkeys(p for p in to if isinstance(p, str) and phone_notice.PERSON_RE.match(p)))
+        aj[a["hora"]] = str(aj.get(a["hora"]) or "") if TIME_RE.fullmatch(str(aj.get(a["hora"]) or "")) else HOUR
+    n = aj.get("conta_aviso_dias")
     aj["conta_aviso_dias"] = int(n) if isinstance(n, (int, float)) and not isinstance(n, bool) and 0 <= n <= DAYS_UNTIL and n == int(n) else DAYS
 
 
@@ -84,13 +84,14 @@ def _accounts(d, today, done_list):
 
 
 def _investments(d, today, done_list):
-    """Os investimentos que vencem em até 7 dias (a primeira vez) e os que vencem hoje, com o valor de hoje."""
+    """Os investimentos que vencem nos próximos dias que a casa escolheu (a primeira vez) e os que vencem hoje, com o valor de hoje."""
+    ahead = _days_ahead(d["ajustes"])
     rows, brands, ind, fix_up = [], {}, d.get("indices") or {}, calc.fix_values(d)
     for i in d.get("investimentos") or []:
         v = calc.parse_data(i.get("vencimento"))
         n = (v - today).days if v else -1
         k, stage = f"{i.get('id')}|{v}", BEFORE if n else AFTER
-        if 0 <= n <= INV_DAYS and done_list.get(k, 0) < stage:
+        if 0 <= n <= ahead and done_list.get(k, 0) < stage:
             rows.append((n, f"{when(v, today)}: {i.get('nome') or 'Investimento'}, {calc.fmt_brl(calc.today_value(i, ind, fix_up, today))}"))
             brands[k] = stage
     return (_text("🏦", ("Investimento que vence", "Investimentos que vencem"), [x for _, x in sorted(rows)]), brands) if rows else None
@@ -118,11 +119,15 @@ def stash(done_list, today):
     return {k: v for k, v in done_list.items() if k.rsplit("|", 1)[-1] >= cutoff}
 
 
+def _days_ahead(aj):
+    return house_numbers.get(NUMBERS, aj, "inv_aviso_dias")
+
+
 def how_it_is(aj, subject):
     """«ligado, às 09:00, 1 dia antes», para o CorrerIA."""
     a = SUBJECTS[subject]
     if aj.get(a["on"]) is not True:
         return "desligado"
-    n = aj.get("conta_aviso_dias", DAYS)
-    before = f"{INV_DAYS} dias antes e no dia" if subject != "contas" else "no dia" if not n else f"{n} dia{'' if n == 1 else 's'} antes"
+    n = aj.get("conta_aviso_dias", DAYS) if subject == "contas" else _days_ahead(aj)
+    before = ("no dia" if not n else f"{n} dia{'' if n == 1 else 's'} antes") + (" e no dia" if subject != "contas" else "")
     return f"ligado, às {aj.get(a['hora']) or HOUR}, {before}" + ("" if aj.get(a["para"]) else ". Ninguém recebe: escolha quem na tela, em Configurações › Opções")

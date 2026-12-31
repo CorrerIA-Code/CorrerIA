@@ -14,8 +14,17 @@ import { manages } from "../shared/home-assistant.js";
 import { ofHome } from "../shared/house.js";
 import { attrs, asText, html, live, chunks, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
+import { backupEvery, HISTORY_NUMBERS, numberFields, USAGE_NUMBERS } from "../shared/number-field.js";
 import { again, didNotOpen } from "./home.js";
 import { SKEL } from "./research.js";
+
+// quantas cópias guardar, de quanto em quanto tempo e quanto deixar livre
+export const COPIES = numberFields({ html, live: valorVivo, look: { field: 'form-field', group: 'choices', choice: 'choice', other: 'page-sel', input: 'inp', error: 'status error', label: (icon, title) => lbl(icon, title), ic: name => ic(name, 'ic-s'), redraw: () => render(),
+    arrow: () => ic('chev', 'ic-s arrow'), box: fields => html`<div class="sub-box">${fields}</div>` },
+  save: async (key, n) => {
+    try { S.e.ajustes = (await api.post('ajustes', { [key]: n })).ajustes; toast('Salvo'); } catch (e) { toast(e.message); }
+    render();
+  } });
 
 const dimension = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 // a data «às» a hora, como nos outros apps («28/11/2026 às 15:37»)
@@ -211,11 +220,13 @@ export function dataTab() {
         ${row('tabela', 'Planilha (Excel)', 'A lista, com a situação, quem, a categoria e a data em que viu.', download('planilha', html`${ic('baixar', 'ic-s')}Baixar Excel`))}
         ${owner ? row('database', 'Banco de dados (SQLite)', 'Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.', download('banco', html`${ic('baixar', 'ic-s')}Baixar banco de dados`)) : ''}`), card('backup', 'archive', 'Backup na pasta share', html`<p class="lead">Cópia completa em <code>share/odisseia/backups</code>. ${ofHome().backups('OdisseIA')}</p>
         <div class="actions${owner ? ' two-cols' : ''}"><button class="btn pri" data-a="backup" ?disabled=${bad}>${ic('archive', 'ic-s')}Criar backup</button>${owner ? html`<button class="btn out" data-a="ver-zips" data-v="backups">${ic('archive-restore', 'ic-s')}Ver backups</button>` : ''}</div>
-        ${S.dados.sem_espaco && S.e.ajustes.backup_auto ? html`<p class="status error" role="status">O backup sozinho está parado: há menos de 2&nbsp;GB livres no ${ofHome().maquina}. Libere espaço.</p>` : ''}
-        <div class="line-sw"><div><b>${ic('calendar-clock', 'ic-s')}Criar backup sozinho</b><span>Um por semana. Ficam os 10 últimos.</span></div>
-          <button class="sw${S.e.ajustes.backup_auto ? ' on' : ''}" data-a="aj" data-k="backup_auto" role="switch" aria-checked="${S.e.ajustes.backup_auto}" aria-label="Criar backup sozinho" ?disabled=${bad}></button></div>`), tablesCard(), watchedCard(), owner ? chunks([card('importar', 'subir', 'Importar', html`<p class="lead">O arquivo de um Exportar ou de um backup. Troca tudo o que há agora.</p>
+        ${S.dados.sem_espaco && S.e.ajustes.backup_auto ? html`<p class="status error" role="status">O backup sozinho está parado: falta espaço livre no ${ofHome().maquina}. Libere espaço.</p>` : ''}
+        <div class="line-sw"><div><b>${ic('calendar-clock', 'ic-s')}Criar backup sozinho</b><span>${backupEvery(S.e.ajustes.backup_dias)}</span></div>
+          <button class="sw${S.e.ajustes.backup_auto ? ' on' : ''}" data-a="aj" data-k="backup_auto" role="switch" aria-checked="${S.e.ajustes.backup_auto}" aria-label="Criar backup sozinho" ?disabled=${bad}></button></div>
+        ${COPIES.backup(S.e.ajustes, S.e.ajustes.backup_auto)}`), tablesCard(), watchedCard(), owner ? chunks([card('importar', 'subir', 'Importar', html`<p class="lead">O arquivo de um Exportar ou de um backup. Troca tudo o que há agora.</p>
         ${S.importar && S.importar.sending ? html`<p class="status" role="status">${S.importar.sending}</p>` : S.importar ? confirms(`Trocar tudo pelo arquivo ${S.importar.nome}?`, 'importar', 'subir', 'Importar') : html`<div class="actions"><button class="btn out" data-a="escolher">${ic('subir', 'ic-s')}Escolher arquivo</button></div>`}`), card('versoes', 'archive-restore', 'Versões anteriores', html`<p class="lead">O OdisseIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.</p>
-        <div class="actions"><button class="btn out" data-a="ver-zips" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button></div>`)]) : '', card('onde', 'database', 'Onde ficam os dados', html`<p class="lead">${ofHome().dados('odisseia', html`Dentro do OdisseIA. Entram no backup do Home Assistant.`)}</p>
-        ${S.e.ajustes.ia ? html`<p class="lead">A Memória da IA é de todos os módulos e fica na pasta share (<code>share/familia</code>).</p>` : ''}`), owner ? card('zerar', 'trash', 'Começar do zero', html`<p class="lead">Apaga os títulos, as capas e a Conversa. As configurações ficam. Antes, o OdisseIA guarda uma cópia em Versões anteriores.</p>
+        <div class="actions"><button class="btn out" data-a="ver-zips" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button></div>
+        ${COPIES.versions(S.e.ajustes)}`)]) : '', card('onde', 'database', 'Onde ficam os dados', html`<p class="lead">${ofHome().dados('odisseia', html`Dentro do OdisseIA. Entram no backup do Home Assistant.`)}</p>
+        ${S.e.ajustes.ia ? html`<p class="lead">A Memória da IA é de todos os módulos e fica na pasta share (<code>share/familia</code>).</p>` : ''}${COPIES.of('where', { ...HISTORY_NUMBERS, ...(S.e.ajustes.ia ? USAGE_NUMBERS : {}) }, S.e.ajustes)}`), owner ? card('zerar', 'trash', 'Começar do zero', html`<p class="lead">Apaga os títulos, as capas e a Conversa. As configurações ficam. Antes, o OdisseIA guarda uma cópia em Versões anteriores.</p>
         ${S.conf === 'zerar' ? confirms('Apagar tudo agora?', 'zerar', 'trash', 'Apagar tudo', null, 'risk') : html`<div class="actions"><button class="btn risk" data-a="conf" data-v="zerar">${ic('trash', 'ic-s')}Apagar tudo</button></div>`}`) : '']);
 }

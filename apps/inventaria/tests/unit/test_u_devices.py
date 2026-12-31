@@ -106,7 +106,7 @@ class TheAccounts(UnitBase):
     def test_os_ids_de_um_item(self):
         self.assertEqual(A.clean_ha(["a", "a", 3, "", "b c", "b"]), ["a", "b"])
         self.assertEqual(A.clean_ha("a"), [])
-        self.assertEqual(len(A.clean_ha([f"d{i}" for i in range(30)])), A.BY_ITEM)
+        self.assertEqual(len(A.clean_ha([f"d{i}" for i in range(30)])), 30)
 
 
 class Base(UnitBase):

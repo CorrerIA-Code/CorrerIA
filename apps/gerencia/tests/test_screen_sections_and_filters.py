@@ -340,7 +340,7 @@ class TestDialogs1145(_InvestScreen):
         self.pg.wait_for_selector('.page-sheet .per-months #per-behind')
         self.assertEqual(self.account('.page-sheet .per-months #per-front'), 1, "os dois no mesmo campo")
         self.assertEqual(self.account('.page-sheet .form-field:has(#per-behind)'), 1)
-        self.assertIn("Até 60 para cada lado", self.text('.page-sheet .per-months .help-text'), "a ajuda é do campo e fecha junto")
+        self.assertIn("Os meses para trás contam o mês atual", self.text('.page-sheet .per-months .help-text'), "a ajuda é do campo e fecha junto")
         self.click('.page-sheet .per-months > [aria-expanded]')
         self.assertTrue(self.js("document.querySelector('.page-sheet .per-months').classList.contains('is-closed') || !document.querySelector('#per-behind').offsetParent"), "fecha pelo título")
         self.assertEqual(self.text('.page-sheet .per-months .fl-val').strip(), "· 24 para trás, 0 à frente", "fechado, os dois ao lado do título")

@@ -11,11 +11,12 @@ from datetime import date, datetime, timedelta
 from ai.private_numbers import clean
 from services.watch_rules import short
 from shared.text import fold_keep_spaces
+from shared.text_sizes import NAME, TEXT
 
 TITLE = "Assuntos acompanhados"
 WHERE = "Mais › Configurações › Integrações › Acompanhar assuntos"
-MAX_SUBJECT, MAX_WANT, MAX_SITE = 120, 400, 60
-MAX_NAME, MAX_WHY, MAX_LINK = 160, 400, 2000
+MAX_SUBJECT, MAX_WANT, MAX_SITE = NAME, TEXT, NAME
+MAX_NAME, MAX_WHY, MAX_LINK = NAME, TEXT, 2000
 WEEK, MONTH, MAX_DAYS = 7, 30, 365  # 30 dias é «todo mês»: o mesmo dia do mês seguinte
 CHANNELS = ("celular", "telegram", "dois")
 WEEKDAYS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")

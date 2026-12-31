@@ -583,16 +583,14 @@ class TestCamera(AIScreen):
         self.assertEqual(self.text("#camera .cam-ready"), "Pronto (2)")
         self.assertEqual(self.account("#camera .cam-photos img"), 2)
 
-    def test_no_maximo_quatro_paginas(self):
+    def test_quantas_paginas_forem(self):
         self.open_(base(bancos=BANKS))
         self.open_camera()
         self.live_camera()
-        self.take_photo(4)
-        self.assertTrue(self.disabled('#camera [data-a="cam-foto"]'), "na quarta, o botão de fotografar desliga")
-        self.assertEqual(self.text("#camera .cam-tip"), "4 páginas. Toque em Pronto.")
-        self.js("T.camPhoto()")
-        self.assertEqual(self.js("T.CAM.fotos.length"), 4, "não passa de 4")
-        self.assertEqual((self.account("#camera .cam-photos img"), self.text("#camera .cam-photos span")), (3, "+1"), "as 3 últimas e quantas mais")
+        self.take_photo(9)
+        self.assertFalse(self.disabled('#camera [data-a="cam-foto"]'), "dá para continuar")
+        self.assertEqual(self.text("#camera .cam-tip"), "9 páginas. Fotografe outra ou toque em Pronto.")
+        self.assertEqual((self.account("#camera .cam-photos img"), self.text("#camera .cam-photos span")), (3, "+6"), "as 3 últimas e quantas mais")
 
     def test_pronto_manda_as_paginas_numa_leitura_so(self):
         self.open_(base(bancos=BANKS))

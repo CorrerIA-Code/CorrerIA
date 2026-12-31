@@ -72,7 +72,6 @@ class Read(Base):
         self.assertApiError(400, S.ai_read_consumable, {"texto": "  "}, msg_part="Cole a mensagem ou escolha")
         self.assertApiError(400, S.ai_read_consumable, {"texto": "x" * 4001}, msg_part="limite")
         self.assertApiError(400, S.ai_read_consumable, {"anexos": [{"b64": base64.b64encode(b"texto").decode()}]}, msg_part="não abriu")
-        self.assertApiError(400, S.ai_read_consumable, {"anexos": [{"b64": JPG}] * 7}, msg_part="No máximo 6")
         self.store.settings["ai"] = False
         self.assertApiError(409, S.ai_read_consumable, {"texto": "pilhas"}, msg_part="A IA está desligada")
         self.store.settings["ai"] = True

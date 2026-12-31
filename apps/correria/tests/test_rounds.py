@@ -113,13 +113,13 @@ class TestEditor(Base):
         self.assertTrue(all(len(r["resumo"].split()) <= 20 for r in rounds.DEFAULT.values()), "uma frase curta (o «Como escrever»)")
         st, ed = self.j("/api/rondas/editor", {"acao": "salvar", "ronda": {"nome": "Garagem", "resumo": "  Deixar a  garagem arrumada. ", "onde": False,
                                                                            "etapas": [{"de": "casa.pet"}]}})
-        self.assertEqual((st, ed["max"]["objetivo"]), (200, 200))
+        self.assertEqual((st, ed["max"]["objetivo"]), (200, 4_000))
         rid = next(r["id"] for r in ed["rondas"] if r["nome"] == "Garagem")
         self.assertEqual(rounds.ROUNDS[rid]["resumo"], "Deixar a garagem arrumada.")
         self.assertIn("(o objetivo dela: Deixar a garagem arrumada)", rounds.context(rid, rounds.ROUNDS[rid]["etapas"][0]["id"], ""))
         self.assertIn("Objetivo: Deixar a garagem arrumada.", S.view_round_text(rid))
-        st, r = self.j("/api/rondas/editor", {"acao": "salvar", "ronda": {"nome": "Longa", "resumo": "x" * 201, "etapas": [{"de": "casa.pet"}]}})
-        self.assertEqual((st, r["erro"]), (400, "O objetivo fica com até 200 letras."))
+        st, r = self.j("/api/rondas/editor", {"acao": "salvar", "ronda": {"nome": "Longa", "resumo": "x" * 4_001, "etapas": [{"de": "casa.pet"}]}})
+        self.assertEqual((st, r["erro"]), (400, "O objetivo fica com até 4000 letras."))
         # uma pronta mudada com o objetivo de sempre não guarda o objetivo (segue o que vier numa versão nova)
         home = next(r for r in self.j("/api/rondas/editor")[1]["rondas"] if r["id"] == "casa")
         self.j("/api/rondas/editor", {"acao": "salvar", "ronda": {"id": "casa", "nome": "Ronda da casa", "resumo": home["resumo"], "onde": True,
@@ -145,7 +145,7 @@ class TestEditor(Base):
         new_one = {"id": "casa", "nome": "Ronda da casa", "onde": True,
                 "etapas": [{"de": "casa.feita"}, {"de": "casa.pet", "quando": "Não perguntar na Cozinha"}, {"de": "casa.mercado", "quando": "só na cozinha"}]}
         st, ed = self.j("/api/rondas/editor", {"acao": "salvar", "ronda": new_one})
-        self.assertEqual((st, ed["comodos"], ed["max"]["quando"]), (200, ["Sala", "Cozinha"], 160))
+        self.assertEqual((st, ed["comodos"], ed["max"]["quando"]), (200, ["Sala", "Cozinha"], 4_000))
         self.assertEqual([e["quando"] for e in ed["rondas"][0]["etapas"]], ["", "Não perguntar na Cozinha", "só na cozinha"])
         stored = S.DATABASE.read("rondas_minhas")["rondas"]["casa"]["etapas"]
         self.assertEqual([(e.get("fora"), e.get("so")) for e in stored], [(None, None), (["Cozinha"], None), (None, ["Cozinha"])])
@@ -401,7 +401,7 @@ class TestEditor(Base):
                             ({"nome": "Duas", "etapas": [{"de": "casa.feita", "pergunta": "Fez? E guardou?"}]}, "Cada etapa é uma pergunta só, terminando com «?»."),
                             ({"nome": "Sem", "etapas": [{"de": "casa.feita", "pergunta": "Conte as tarefas."}]}, "Cada etapa é uma pergunta só, terminando com «?»."),
                             ({"nome": "Curta", "etapas": [{"de": "casa.feita", "pergunta": "Ok?"}]}, "Escreva a pergunta de cada etapa."),
-                            ({"nome": "Longa", "etapas": [{"de": "casa.feita", "pergunta": "a" * 160 + "?"}]}, "A pergunta fica com até 160 letras."),
+                            ({"nome": "Longa", "etapas": [{"de": "casa.feita", "pergunta": "a" * 4_000 + "?"}]}, "A pergunta fica com até 4000 letras."),
                             ({"nome": "Some", "etapas": [{"de": "casa.nao_existe"}]}, "Essa etapa não existe mais. Tire-a da ronda."),
                             ({"nome": "Torta", "etapas": ["x"]}, "Etapa inválida."),
                             ({"nome": "Livre", "etapas": [{"ferramenta": "inventario_resumo", "titulo": "Resumo", "pergunta": "Tudo certo?"}]}, "Uma etapa livre só no modo avançado."),
@@ -444,7 +444,7 @@ class TestEditor(Base):
         # erros do modo avançado
         for stage, error in (({"ferramenta": "nao_existe", "titulo": "X", "pergunta": "Tudo certo?"}, "Escolha o que a IA lê na etapa livre (o módulo precisa estar ligado)."),
                             ({"ferramenta": "economia_lista", "titulo": " ", "pergunta": "Tudo certo?"}, None),
-                            ({"de": "casa.feita", "pedido": "a" * 601}, "O que a IA lê fica com até 600 letras.")):
+                            ({"de": "casa.feita", "pedido": "a" * 4_001}, "O que a IA lê fica com até 4000 letras.")):
             st, r = self.j("/api/rondas/editor", {"acao": "salvar", "ronda": {"nome": "Erro", "etapas": [stage]}})
             self.assertEqual((st, r.get("erro")) if error else (st, None), (400, error) if error else (200, None), stage)
         # desligado o modo avançado: o que foi escrito continua valendo, e salvar no modo simples não apaga

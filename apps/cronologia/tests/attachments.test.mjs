@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { cleanFiles, writeAttachments, filesNote, fileNames, withFiles, MAX_FILES } from "../rootfs/app/shared/ai-attachments.js";
+import { cleanFiles, writeAttachments, filesNote, fileNames, withFiles } from "../rootfs/app/shared/ai-attachments.js";
 import { tmpDir } from "./helpers.mjs";
 
 const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2]).toString("base64");
@@ -19,14 +19,13 @@ describe("cleanFiles", () => {
     assert.deepEqual(cleanFiles([{ data: PDF, mime: "application/pdf" }]), [{ data: PDF, mime: "application/pdf", nome: "arquivo.pdf" }]);
     assert.deepEqual(cleanFiles(undefined), []);
   });
-  it("refuses what the AI can't read, too many, and a PDF with photos", () => {
+  it("refuses what the AI can't read, and takes as many as came", () => {
     assert.throws(() => cleanFiles([{ data: JPG, mime: "text/plain" }]), { code: "invalid_format", message: /não abriu/ });
     assert.throws(() => cleanFiles([{ data: "não é base64!", mime: "image/jpeg" }]), { code: "invalid_format" });
     assert.throws(() => cleanFiles([{ mime: "image/jpeg" }]), { code: "invalid_format" });
-    assert.throws(() => cleanFiles(Array(MAX_FILES + 1).fill({ data: JPG, mime: "image/jpeg" })), { message: `No máximo ${MAX_FILES} arquivos de cada vez.` });
+    assert.equal(cleanFiles(Array(20).fill({ data: JPG, mime: "image/jpeg" })).length, 20);
     // a foto e o PDF vão juntos
     assert.deepEqual(cleanFiles([{ data: JPG, mime: "image/jpeg" }, { data: PDF, mime: "application/pdf" }, { data: PDF, mime: "application/pdf" }]).map((f) => f.mime), ["image/jpeg", "application/pdf", "application/pdf"]);
-    assert.equal(MAX_FILES, 6);
     assert.throws(() => cleanFiles([{ data: "A".repeat(21 * 1024 * 1024), mime: "image/jpeg" }]), { message: /até 15 MB/ });
   });
 });
@@ -58,7 +57,7 @@ describe("the conversation", () => {
     assert.equal(filesNote(0), "");
     assert.match(filesNote(1), /mandou 1 arquivo \(foto ou PDF\)/);
     assert.match(filesNote(3), /mandou 3 arquivos/);
-    assert.deepEqual(fileNames(["  a.jpg ", "", null, "b.pdf", "c", "d", "e", "f", "g"]), ["a.jpg", "b.pdf", "c", "d", "e", "f"]);
+    assert.deepEqual(fileNames(["  a.jpg ", "", null, "b.pdf", "c", "d", "e", "f", "g"]), ["a.jpg", "b.pdf", "c", "d", "e", "f", "g"]);
     assert.deepEqual(fileNames("a.jpg"), []);
     assert.equal(withFiles({ text: "o que é?", anexos: ["nota.jpg", "verso.jpg"] }), "[mandou nota.jpg, verso.jpg] o que é?");
     assert.equal(withFiles({ text: "", anexos: ["manual.pdf"] }), "[mandou manual.pdf]");

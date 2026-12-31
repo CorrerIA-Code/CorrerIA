@@ -55,6 +55,7 @@ export const DeviceMixin = (Base) =>
         (r) => r.aparelhos,
         (err) => ({ erro: didNotCome(err, "CronologIA") }),
       );
+      if (!this._form) return; // a janela fechou enquanto a lista vinha
       const { id } = this._form;
       const o = this._opcaoDoAparelho();
       if (!otherItems && id && !o && Array.isArray(this._homeDevices)) return this._readDevices(true); // o escolhido é um dos outros

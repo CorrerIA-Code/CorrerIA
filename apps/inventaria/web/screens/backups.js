@@ -92,12 +92,12 @@ export function openVersions() {
     linha: (v) => [shortDateTime(v.date), [Date.now() - parseDate(v.date) < 7 * 864e5 && ago(v.date), v.items != null && plural(v.items, "item", "itens"), VERSION_WHY[v.reason] || "automática"].filter(Boolean).join(" · ")],
     faz: (v) => restoreHistory(v) });
 }
-// Ver apagados, como no ResolvIA e no MemorIA: o que saiu nos últimos 30 dias, cada um com o Trazer de volta (o servidor devolve como era, com as
+// Ver apagados, como no ResolvIA e no MemorIA: o que saiu e ainda está no prazo, cada um com o Trazer de volta (o servidor devolve como era, com as
 // fotos, os anexos, o gosto e as datas)
 const DELETED_IC = { vendido: "tag", comodo: "rooms", bens: "home", consumiveis: "drop" };
 export function openDeleted() {
   return listDialog({ titulo: "Apagados", icone: "rotate-ccw", slot: "apagados", classe: " deleted", marca: "volta", botao: (x) => ["rotate-ccw", "Trazer de volta", `Trazer de volta: ${x.nome}`],
-    ler: async () => (await API.get("api/apagados")).apagados || [], vazia: () => "Nada apagado nos últimos 30 dias.",
+    ler: async () => (await API.get("api/apagados")).apagados || [], vazia: () => "Nada apagado.",
     linha: (x) => [html`${oti(DELETED_IC[x.tipo] || DELETED_IC[x.area] || "package")}<span>${x.nome}</span>`,
       [{ comodo: "Cômodo", vendido: "Vendidos" }[x.tipo] || x.comodo, `${x.junto ? "juntado" : "apagado"} em ${noYear(warBr(x.em))}`].filter(Boolean).join(" · ")],
     async faz(x, b, slot, load) {

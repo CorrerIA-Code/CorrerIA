@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 from shared import payment_codes, receipt_portals
 from shared.strip_ids import without_ids
 from shared.text import fold_symbols
+from shared.text_sizes import NAME
 
 ITEM_WORDS = (
     "pano copa", "pano de prato", "jarra", "pote", "potes", "conj.potes", "conjunto de potes",
@@ -49,16 +50,16 @@ INVOICE_URL_RE = re.compile(r"(nfce|nfe|sefaz|sef\.|fazenda\.|sat\.sef|svrs|dfe\
 
 def ignore_rules(v) -> list:
     """A lista do Nunca controlar: um NCM (de 2 a 8 números: vale para os que começam com ele), um EAN (de 12 a 14 números, o código de barras
-    inteiro) ou um pedaço do nome. Até 100, cada um com até 60 letras, sem repetir."""
+    inteiro) ou um pedaço do nome. Sem repetir."""
     out = []
     for x in v if isinstance(v, list) else []:
-        t = " ".join(str(x or "").split())[:60]
+        t = " ".join(str(x or "").split())[:NAME]
         so = re.sub(r"[\s.]", "", t)
         t = so if so.isdigit() else t
         if (t.isdigit() and (2 <= len(t) <= 8 or 12 <= len(t) <= 14)) or (not t.isdigit() and len(fold_symbols(t)) >= 2):
             if fold_symbols(t) not in {fold_symbols(y) for y in out}:
                 out.append(t)
-    return out[:100]
+    return out
 
 
 def ignored(it, rule_list) -> str:

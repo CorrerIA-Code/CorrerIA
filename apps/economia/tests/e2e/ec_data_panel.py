@@ -169,7 +169,7 @@ async def main():
             # ----- Criar backup sozinho, embaixo dos botões, ligado de início; só o desligado fica guardado -----
             row = await pg.evaluate("""() => { const c = document.getElementById('backup-auto'), l = c.closest('.set-row'), b = document.querySelector('#mp-dados .row-form.two-cols').getBoundingClientRect(), r = c.getBoundingClientRect();
               return [l.querySelector('.set-t').textContent.trim(), l.querySelector('.sec-meta').textContent, !!l.querySelector('.set-t svg'), c.checked, l.getBoundingClientRect().top >= b.bottom, Math.round(r.width), Math.round(r.height)]; }""")
-            check(row == ["Criar backup sozinho", "Um por semana. Ficam os 10 últimos.", True, True, True, 50, 30], f"o Criar backup sozinho embaixo dos botões, ligado ({row})")
+            check(row == ["Criar backup sozinho", "Um por semana.", True, True, True, 50, 30], f"o Criar backup sozinho embaixo dos botões, ligado ({row})")
             check("backup_auto" not in (app.saved_config().get("opcoes") or {}), "ligado de início, sem nada guardado")
             for turns_on, notice in ((False, "Backup sozinho desligado"), (True, "Backup sozinho ligado")):
                 await pg.click("#backup-auto")
@@ -179,6 +179,25 @@ async def main():
                 await waits(pg, "() => !!document.getElementById('backup-auto') && !document.getElementById('mp-dados').hidden")
                 await pg.wait_for_timeout(600)
                 check(await pg.is_checked("#backup-auto") is turns_on, f"e fica assim depois de recarregar ({notice})")
+            # ----- quantas cópias guardar, de quanto em quanto tempo e quanto deixar livre -----
+            check(await pg.locator("[data-number-field]").count() == 0, "o Mais opções começa fechado")
+            for x in ("backup", "versions"):
+                await pg.click(f"[data-more-options={x}] > .grouping-l")
+            chosen = "() => [...document.querySelectorAll('[data-number-field] .pick.on')].map(b => b.textContent.trim())"
+            check(await pg.evaluate(chosen) == ["7 dias", "10", "2 GB", "3"], f"os números de sempre ({await pg.evaluate(chosen)})")
+            await pg.click("[data-number-field=backup_guardar] .pick:has-text('Todos')")
+            await waits(pg, "() => document.getElementById('toast').textContent === 'Salvo'")
+            await pg.click("[data-number-field=backup_dias] .pick:has-text('Outro')")
+            await pg.fill("[data-number-field=backup_dias] input", "91")
+            await pg.keyboard.press("Tab")
+            check(await pg.locator("[data-number-field=backup_dias] [role=alert]").inner_text() == "De 1 dia a 90 dias.", "fora da faixa, a frase diz qual é")
+            await pg.fill("[data-number-field=backup_dias] input", "3")
+            await pg.keyboard.press("Tab")
+            await waits(pg, "() => document.getElementById('backup-every').textContent === 'Um a cada 3 dias.'")
+            await pg.wait_for_timeout(500)
+            saved = app.saved_config()["opcoes"]
+            check((saved.get("backup_guardar"), saved.get("backup_dias")) == (0, 3), f"gravados ({saved})")
+            await pg.locator("#mp-dados section[aria-labelledby='h-bk']").screenshot(path=SHOTS + "/ecd-copias.png")
             # ----- Começar do zero, com a confirmação em vermelho e uma versão antes -----
             app.api("PUT", "api/config", dict(app.api("GET", "api/estado")["config"], usar_ia=False, cor="azul", cor_dia=False))
             await pg.reload()
@@ -219,7 +238,7 @@ async def low_space():
                 await open_more(pg, "dados", width > 999)
                 await waits(pg, "() => !!document.getElementById('backup-msg').textContent")
                 txt = (await pg.evaluate(says)).replace("\u00a0", " ")
-                check(txt == "O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço.", f"[{width}] com pouco espaço, o cartão diz ({txt})")
+                check(txt == "O backup sozinho está parado: falta espaço livre no Home Assistant. Libere espaço.", f"[{width}] com pouco espaço, o cartão diz ({txt})")
                 m = await pg.evaluate("""() => { const r = (e) => e.getBoundingClientRect(), b = r(document.querySelector('#mp-dados .row-form.two-cols')), t = r(document.getElementById('backup-msg')), a = r(document.getElementById('backup-auto').closest('.set-row'));
                   return [Math.round(t.top - b.bottom), t.bottom <= a.top, !document.getElementById('backup-create').disabled, !document.getElementById('backup-auto').disabled]; }""")
                 check(m[0] == 18 and m[1:] == [True, True, True], f"[{width}] entre os botões e a chave, a 18 px, com tudo valendo ({m})")

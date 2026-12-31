@@ -104,7 +104,7 @@ async def body(r, p):
          ["true", "troquei pelo Beta", [], "Sabão Beta", "90", "Sabão Exemplo", "Escolha uma foto ou um PDF.", [["frente.png", "data:image/jpeg;base"], ["nota.PDF", "data:application/pdf"]], "Sabão Gama", "45", "1", 1, 1, 0, True, True],
          "Substituir pela mensagem, pela foto e pelo PDF que a IA leu")
     r.eq(await js("""const res = []; const f = () => topo().querySelector('[data-sb]'); document.querySelector('#toasts').textContent = '';
-        // o arquivo grande demais e mais de seis
+        // o arquivo grande demais e muitas fotos
         const grande = new File([new Uint8Array(15 * 1024 * 1024 + 1)], 'manual.pdf', { type: 'application/pdf' }); window.ARQ = [grande]; await clica('[data-sb-imp="arquivos"]', 0); await ate(() => ultimo()); res.push(ultimo());
         document.querySelector('#toasts').textContent = ''; let foi; F('POST', '^api/ai/consumivel$', (b) => { foi = b; return {}; }); const um = await foto('f.png'); window.ARQ = Array(8).fill(um).map((x, i) => new File([x], 'f' + i + '.png', { type: 'image/png' })); await clica('[data-sb-imp="arquivos"]', 0); await aviso('Preenchido'); res.push(foi.anexos.length, f().nome.value, topo().querySelectorAll('.sb-photo').length);
         // a IA que não leu: o erro na janela, e dá para tentar de novo; lendo, os botões param
@@ -114,7 +114,7 @@ async def body(r, p):
         f().nome.value = 'Sabão Final'; await clica('[data-ok]', 0); await aviso('Sabão Final no lugar de'); const n = T.D.consItems.find((i) => i.name === 'Sabão Final'); res.push(n.photos.length, n.source || ''); await acao(0); await ate(() => !IT('Sabão').archived && !T.D.consItems.some((i) => i.name === 'Sabão Final')); res.push(T.D.consItems.some((i) => i.name === 'Sabão Final'));
         // fechar enquanto a IA lê: a resposta não abre nada
         T.openReplace(IT('Sabão')); await dorme(50); window.ARQ = [um]; solta = null; await clica('[data-sb-imp="arquivos"]', 0); await ate(() => solta); await clica('[data-x]', 200); if (topo()) await resp('descartar'); solta({ item: { name: 'Tarde demais' } }); await dorme(80); res.push(!!topo()); Flimpa(); return res"""),
-         ["O arquivo passa de 15 MB, o máximo para anexar.", 6, "", 6, True, True, 0, "A IA não respondeu.", 6, "ia", False, False], "Substituir: o arquivo grande, mais de seis, a IA que não leu e fechar no meio")
+         ["O arquivo passa de 15 MB, o máximo para anexar.", 8, "", 8, True, True, 0, "A IA não respondeu.", 8, "ia", False, False], "Substituir: o arquivo grande, muitas fotos, a IA que não leu e fechar no meio")
     await ctx.close()
     await b.close()
 

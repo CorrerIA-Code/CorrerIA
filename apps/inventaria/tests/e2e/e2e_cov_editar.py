@@ -1,5 +1,5 @@
 """Cobertura da tela: a janela do item no computador: os anexos de um item novo (vão
-depois de salvar, o grande e o que passa do máximo ficam de fora), Comprei no cartão, a Validade, a Pilha de outro tipo, o
+depois de salvar, o grande fica de fora), Comprei no cartão, a Validade, a Pilha de outro tipo, o
 Buscar manual sem a marca, o código de barras sem nome e com a foto que não vem, a leitura da IA de um consumível e a casa só
 com os bens. O que vem de outros apps é trocado por dentro (o window.F). Itens inventados; os dias são contados de hoje."""
 from e2e_lib import INV_FAKE, main
@@ -34,11 +34,11 @@ async def body(r, p):
     r.eq(await js("""const res = []; T.openEditor({ room: 'sala' }); await dorme(120); const nomes = () => txs('[data-slot="anx-novos"] .attachment-n b', topo()); res.push(tx('[data-slot="anx-novos"] .attachment-empty', topo()));
         DAR = null; await ed('anx-add'); res.push(document.querySelectorAll('body > input[type=file][accept^="application/pdf"]').length); const foi = []; T.API.raw = async (m, p, f) => { foi.push([decodeURIComponent(p.split('nome=')[1]), f.name]); return { rev: T.S.rev, item: { ...T.D.itemById.get(p.split('/')[2]), anexos: foi.map((x, i) => ({ id: 'a' + i, file: i + '.pdf', nome: x[0], kb: 1 })) } }; };
         DAR = [pdf('nota.pdf'), new File(['x'], 'foto.png', { type: 'image/png' })]; await ed('anx-add'); res.push(nomes()); await ed('anx-tirar'); res.push(nomes()); limpaAviso();
-        DAR = [1, 2, 3, 4, 5, 6].map((n) => pdf('p' + n + '.pdf')); await ed('anx-add'); res.push(ultimo(), nomes().length, !!topo().querySelector('[data-ed="anx-add"]')); await ed('anx-tirar'); limpaAviso(); DAR = [new File([new Uint8Array(15 * 1048576 + 1)], 'grande.pdf', { type: 'application/pdf' })]; await ed('anx-add'); res.push(ultimo(), nomes().length); limpaAviso();
-        escreve('name', 'Luminária Exemplo'); await ed('save', 0); await aviso('5 anexos'); res.push(ultimo(), foi.map((x) => x[0]), T.D.items.find((i) => i.name === 'Luminária Exemplo').anexos.length); await ate(() => !topo()); T.openEditor({ room: T.assetsId() }); await dorme(100); res.push(tx('[data-slot="anx-novos"] .attachment-empty', topo())); await sai(); return res"""),
-         ["A nota fiscal, a garantia, o manual: em PDF ou foto.", 0, ["nota.pdf", "foto.png"], ["foto.png"], "Até 6 anexos por item.", 6, False, "grande.pdf passa de 15 MB.", 5,
-          "5 anexos guardados", ["p1.pdf", "p2.pdf", "p3.pdf", "p4.pdf", "p5.pdf"], 5, "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto."],
-         "os anexos do item novo: o vazio, tirar, o máximo, o grande e o envio depois de salvar")
+        DAR = [1, 2, 3, 4, 5, 6, 7].map((n) => pdf('p' + n + '.pdf')); await ed('anx-add'); res.push(nomes().length, !!topo().querySelector('[data-ed="anx-add"]')); await ed('anx-tirar'); limpaAviso(); DAR = [new File([new Uint8Array(15 * 1048576 + 1)], 'grande.pdf', { type: 'application/pdf' })]; await ed('anx-add'); res.push(ultimo(), nomes().length); limpaAviso();
+        escreve('name', 'Luminária Exemplo'); await ed('save', 0); await aviso('7 anexos'); res.push(ultimo(), foi.map((x) => x[0]), T.D.items.find((i) => i.name === 'Luminária Exemplo').anexos.length); await ate(() => !topo()); T.openEditor({ room: T.assetsId() }); await dorme(100); res.push(tx('[data-slot="anx-novos"] .attachment-empty', topo())); await sai(); return res"""),
+         ["A nota fiscal, a garantia, o manual: em PDF ou foto.", 0, ["nota.pdf", "foto.png"], ["foto.png"], 8, True, "grande.pdf passa de 15 MB.", 7,
+          "7 anexos guardados", ["p1.pdf", "p2.pdf", "p3.pdf", "p4.pdf", "p5.pdf", "p6.pdf", "p7.pdf"], 7, "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto."],
+         "os anexos do item novo: o vazio, tirar, vários, o grande e o envio depois de salvar")
 
     # -- Comprei no cartão: o dia, o Não sei e o que vai para o servidor
     r.eq(await js("""const res = []; T.S.settings.garantia_cartao = true; T.S.cartoes = [{ id: 'c1', nome: 'Cartão Exemplo', meses: 12 }, { id: 'c2', nome: 'Outro Cartão', meses: 24 }]; const vai = []; F('PUT', '^api/items/', (b) => { vai.push(b.card); return { rev: T.S.rev, item: { ...IT('sal-009'), ...b, card: b.card ? { ...b.card, nome: 'Cartão Exemplo', meses: 12 } : null } }; });

@@ -152,7 +152,12 @@ document.addEventListener('input', ev => {
     return;
   }
   if (el.dataset.fba && FB) { const a = FB.contas[+el.dataset.i].adicionais[+el.dataset.j]; if (!(el.dataset.fba === 'limite' && a.mesmo_limite)) a[el.dataset.fba] = el.value; return; }
-  if (el.dataset.fc && FC) { FC[el.dataset.fc] = el.value; return; }
+  if (el.dataset.fc && FC) {
+    const had = moneyNum(FC.limite) > 0;
+    FC[el.dataset.fc] = el.value;
+    if (el.dataset.fc === 'limite' && had !== moneyNum(FC.limite) > 0) renderSheetLater();  // com o limite, aparece o Avisar com
+    return;
+  }
   if (el.dataset.fs && FS) {
     FS[el.dataset.fs] = el.value;
     if (FS.erro) { FS.erro = ''; renderSheet(); }  // ao digitar, o aviso de antes sai
@@ -311,7 +316,7 @@ document.addEventListener('input', ev => {
       }
     } else if (k === 'data') { LF.data = el.value; LF.dataMexida = true; if (!LF.id || !LF.pagoMexido) LF.pagoMexido = false; renderSheetLater(); }
     else if (k === 'codigo') { byCode(el.value); renderSheetLater(); }
-    else if (k === 'rbPrazoN') el.value = LF[k] = el.value.replace(/\D/g, '').slice(0, 3);
+    else if (k === 'rbPrazoN') el.value = LF[k] = el.value.replace(/\D/g, '').slice(0, 4);
     else if (k === 'irVolta' || k === 'rxValor' || k === 'rbEspera') LF[k] = typeValue(el);
     else if (k === 'irDoc') { const doc = readDoc(el.value); LF.irDoc = doc ? writtenDoc(doc) : el.value; if (doc && el.value !== LF.irDoc) el.value = LF.irDoc; if (LF.erros.irDoc) { delete LF.erros.irDoc; renderSheetLater(); } }
     else LF[k] = el.value;
@@ -458,7 +463,12 @@ $('#file').addEventListener('change', ev => {
   if (!f) return;
   confirm({
     titulo: 'Importar arquivo?', texto: html`Os dados de agora são trocados pelos de <b>${f.name}</b>. Antes, o GerencIA guarda uma cópia do que existe hoje.`, botao: 'Importar',
-    acao: () => api.importar(f).then(d => { S.d = normalize(d); goTo('inicio'); toast('Dados importados'); }).catch(e => toast(failedMsg('Não consegui importar.', e))),
+    acao: () => {
+      const megabytes = n => Math.ceil(n / 1048576).toLocaleString('pt-BR');
+      return api.importar(f, (sent, total) => { S.importing = sent < total ? `Enviando ${megabytes(sent)} de ${megabytes(total)} MB…` : 'Importando…'; render(); })
+        .then(d => { S.d = normalize(d); goTo('inicio'); toast('Dados importados'); }).catch(e => toast(failedMsg('Não consegui importar.', e)))
+        .then(() => { S.importing = ''; render(); });
+    },
   });
 });
 

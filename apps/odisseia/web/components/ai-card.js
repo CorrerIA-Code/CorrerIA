@@ -9,6 +9,9 @@ import { card, lbl } from "./header.js";
 import { ic } from "./icons.js";
 import { searchField } from "./search.js";
 import { aiName } from "./voice.js";
+import { memoryCost } from "../shared/memory-cost.js";
+import { VOICE_NUMBERS } from "../shared/number-field.js";
+import { COPIES } from "../screens/settings-data.js";
 
 const stepsOf = l => chunks(l.map(p => html`<li>${p}</li>`));
 export function iaCard() {
@@ -49,8 +52,8 @@ export function memoryCard() {
   if (!S.mem && !S.memPedida) loadMem();
   const itemList = (S.mem && S.mem.lista) || [];
   const when = x => { const t = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(x.em || ''); return [t ? `${t[3]}/${t[2]}/${t[1]} ${t[4]}:${t[5]}` : '', x.app, x.quem].filter(Boolean).join(' · '); };
-  return card('memoria-ia', 'sparkles', 'Memória da IA', html`<p class="lead">O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.</p>
-      <div class="form-field">${lbl('pencil', 'O que lembrar', 'mem-texto')}<textarea id="mem-texto" class="inp one-line" rows="1" maxlength="240" placeholder="A Ana não gosta de filme de terror"></textarea></div>
+  return card('memoria-ia', 'sparkles', 'Memória da IA', html`<p class="lead">O que você escreve aqui a IA lembra em toda conversa, em todos os módulos. ${memoryCost(itemList)}</p>
+      <div class="form-field">${lbl('pencil', 'O que lembrar', 'mem-texto')}<textarea id="mem-texto" class="inp one-line" rows="1" maxlength="4000" placeholder="A Ana não gosta de filme de terror"></textarea></div>
       <div class="actions"><button class="btn new-button" data-a="mem-add">${ic('plus', 'ic-s')}Adicionar na memória</button></div>
       ${itemList.length > 1 ? searchField('mem', 'Procurar na memória') : ''}
       ${!S.mem ? MISSING.has('memoria') ? missingHtml('memoria') : html`<p class="lead mem-empty">Carregando…</p>` : itemList.length ? html`<ul class="mem-list">${itemList.map(x => html`<li><span><b>${x.texto}</b><small>${when(x)}</small></span>
@@ -68,6 +71,7 @@ export function speakCard() {
       <p class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? ` · ${st[2]}` : ''}</span></p>
       ${ops.length ? html`<div class="form-field">${lbl('mic', 'Passar a fala para texto', 'talk-engine')}<select id="talk-engine" class="inp select" data-aj-sel="fala" aria-label="Passar a fala para texto">
         <option value="">Automático${auto}</option>${ops.map(o => html`<option value="${o.id}" .selected=${live(o.id === choice)}>${o.nome}</option>`)}</select>${notice && !f.escolha_sumiu ? html`<p class="help-text">${notice}</p>` : ''}</div>` : ''}
+      ${COPIES.of('speak', VOICE_NUMBERS, S.e.ajustes)}
       <div class="actions"><button class="btn out" data-a="ia-verificar">${ic('refresh', 'ic-s')}Verificar de novo</button></div>
       ${f && !f.pronta && !f.fora ? html`<div class="instructions-box"><b>Como configurar</b><ol class="instructions">${!ofHome().ha ? stepsOf(ofHome().passosFala) : html`
         <li>Com o ${site('https://www.nabucasa.com/', 'Home Assistant Cloud')}, a fala para texto já vem pronta.</li>

@@ -27,7 +27,7 @@ async def body(r, p):
       HTMLInputElement.prototype.click = function () { if (this.type !== 'file') return cl.call(this); window.PEDIU = [this.multiple, this.id]; const dt = new DataTransfer(); ARQ.forEach((f) => dt.items.add(f)); this.files = dt.files; this.dispatchEvent(new Event(ARQ.length ? 'change' : 'cancel', { bubbles: true })); };
       return true""", well)
 
-    # -- adicionar: um, vários, o grande demais, os que não cabem e o que não subiu
+    # -- adicionar: um, vários, o grande demais e o que não subiu
     r.eq(await js("""const res = [secao('sal-009').querySelector('.attachment-empty').textContent]; const S9 = 'sal-009';
         ARQ = []; T.attachmentChoose(S9); await dorme(30); res.push(ultimo()); T.attachmentChoose('nao-ha'); await T.attachmentSend('nao-ha', []);
         ARQ = [pdf('nota.pdf')]; T.attachmentChoose(S9); await aviso('Anexo guardado'); res.push(linhas(S9), document.querySelector('[data-anexos]').previousElementSibling.textContent); limpaAviso();
@@ -35,10 +35,9 @@ async def body(r, p):
         ARQ = [pdf('qualquer.PDF'), pdf('outro.pdf')]; T.attachmentChoose(S9, false, 'Bilhete do cartão'); await aviso('Anexo guardado'); res.push(linhas(S9).at(-1)[0], PEDIU[0]); limpaAviso();
         await T.attachmentSend(S9, [pdf('grande.pdf', 15 * 1048576 + 1)]); res.push(ultimo()); limpaAviso();
         const raw = T.API.raw; T.API.raw = async () => { throw new Error('O disco está cheio.'); }; await T.attachmentSend(S9, [pdf('a.pdf')]); res.push(ultimo(), linhas(S9).length); T.API.raw = raw; limpaAviso();
-        await T.attachmentSend(S9, [1, 2, 3, 4, 5].map((n) => pdf('doc' + n + '.pdf', 20 + n))); res.push(linhas(S9).length, ultimo(), [...document.querySelectorAll('#toasts .tmsg')].some((x) => x.textContent === 'Cabem mais 4 anexos: os outros ficaram de fora.'), secao(S9).querySelector('p.attachment-empty').textContent); limpaAviso();
-        T.attachmentChoose(S9); res.push(ultimo()); limpaAviso(); await T.attachmentSend(S9, [pdf('mais.pdf')]); res.push(ultimo()); return res"""),
-         ["A nota fiscal, a garantia, o manual: em PDF ou foto.", "", [["nota.pdf", "PDF · 1 KB", ""]], "Anexos (1)", "Bilhete do cartão.pdf", False, "grande.pdf passa de 15 MB.", "O disco está cheio.", 2, 6,
-          "4 anexos guardados", True, "Já são 6 anexos, o máximo. Apague um para pôr outro.", "Já são 6 anexos, o máximo.", "Já são 6 anexos, o máximo."], "adicionar anexos: um, vários, o grande e os que não cabem")
+        await T.attachmentSend(S9, Array.from({ length: 18 }, (_, n) => pdf('doc' + n + '.pdf', 20 + n))); res.push(linhas(S9).length, ultimo()); limpaAviso(); await T.attachmentSend(S9, [pdf('mais.pdf')]); res.push(linhas(S9).length, ultimo()); return res"""),
+         ["A nota fiscal, a garantia, o manual: em PDF ou foto.", "", [["nota.pdf", "PDF · 1 KB", ""]], "Anexos (1)", "Bilhete do cartão.pdf", False, "grande.pdf passa de 15 MB.", "O disco está cheio.", 2, 20,
+          "18 anexos guardados", 21, "Anexo guardado"], "adicionar anexos: um, vários e o grande")
     # -- a foto pela câmera, e a linha de cada tipo e tamanho
     r.eq(await js("""const res = []; T.attachmentChoose('sal-008', true); res.push(PEDIU[1]); ARQ = []; res.push([...['image/png', 'image/webp', 'x']].map(T.attKind), T.attSize(2.5 * 1048576), T.attSize(undefined));
         const li = document.createElement('ul'); T.draw(T.attachmentRow(IT('sal-009'), { file: 'f1', nome: 'Foto da nota', tipo: 'image/jpeg', tam: 2048, em: '2026-03-02T10:00:00' }, false), li); res.push(li.textContent.replace(/\\s+/g, ' ').includes('JPG · 2 KB · 02/03/2026'));
@@ -49,14 +48,14 @@ async def body(r, p):
     # -- Apagar: não, sem rede e sim
     r.eq(await js("""const res = []; const a = IT('sal-009').anexos.at(-1), fica = () => IT('sal-009').anexos.length; await T.attachmentDelete('sal-009', 'nao-ha'); let q = T.attachmentDelete('sal-009', a.file); await dorme(60); res.push(tx('h2')); await clica('.dlg-f .btn:not(.danger)'); await q; res.push(fica());
         F('DELETE', '/anexos/', { __erro: 'Sem rede.' }); q = T.attachmentDelete('sal-009', a.file); await dorme(60); await clica('.dlg-f .btn.danger'); await q; res.push(ultimo(), fica()); Flimpa(); q = T.attachmentDelete('sal-009', a.file); await dorme(60); await clica('.dlg-f .btn.danger'); await q; await aviso('Anexo apagado'); res.push(fica()); return res"""),
-         ["Apagar o anexo?", 6, "Sem rede.", 6, 5], "Apagar um anexo: desistir, sem rede e apagar")
+         ["Apagar o anexo?", 21, "Sem rede.", 21, 20], "Apagar um anexo: desistir, sem rede e apagar")
     # -- o Gemini Notebook: mandar, e como foi cada um
     r.eq(await js("""const res = []; const fs = IT('sal-009').anexos.map((a) => a.file); T.S.notebook = { conectado: true, envios: {} }; await T.attachmentNotebook('sal-009', 'nao-ha');
         let q = T.attachmentNotebook('sal-009', fs[0]); await dorme(60); await clica('.dlg-f .btn:not(.primary)'); await q; res.push(Fviu('/notebook'));
         F('POST', '/notebook$', { __erro: 'O CorrerIA não respondeu.' }); q = T.attachmentNotebook('sal-009', fs[0]); await dorme(60); await clica('.dlg-f .btn.primary'); await q; res.push(ultimo());
         F('POST', '/notebook$', () => ({ rev: T.S.rev, status: { estado: 'fila' } })); q = T.attachmentNotebook('sal-009', fs[0]); await dorme(60); await clica('.dlg-f .btn.primary'); await q; res.push(ultimo(), linhas('sal-009')[0][2]);
         F('GET', '^api/notebook$', { conectado: true, envios: { [fs[0]]: { estado: 'enviado', em: '2026-03-02T10:00:00' }, [fs[1]]: { estado: 'repetido' }, [fs[2]]: { estado: 'erro', motivo: 'o arquivo é grande' }, [fs[3]]: { estado: 'erro' }, [fs[4]]: { estado: 'enviado' } } });
-        await T.loadNotebook('sal-009'); res.push(linhas('sal-009').map((l) => l[2]), secao('sal-009').querySelectorAll('.attachment-nb.at-end').length); F('GET', '^api/notebook$', { __erro: 'Sem rede.' }); await T.loadNotebook('sal-009'); res.push(linhas('sal-009')[1][2]);
+        await T.loadNotebook('sal-009'); res.push(linhas('sal-009').map((l) => l[2]).slice(0, 5), secao('sal-009').querySelectorAll('.attachment-nb.at-end').length); F('GET', '^api/notebook$', { __erro: 'Sem rede.' }); await T.loadNotebook('sal-009'); res.push(linhas('sal-009')[1][2]);
         IT('sal-009').anexos[0].nb = '2026-03-02'; T.S.notebook = { conectado: false, envios: {} }; T.attRedraw('sal-009'); res.push(linhas('sal-009')[0][2], secao('sal-009').querySelectorAll('[data-act="anexo-nb"]').length); return res"""),
          [False, "O CorrerIA não respondeu.", "Na fila: o CorrerIA manda ao Gemini Notebook", "Na fila para o Gemini Notebook",
           ["Enviado ao Gemini Notebook em 02/03", "Já estava no Gemini Notebook", "Não foi ao Gemini Notebook: o arquivo é grande", "Não foi ao Gemini Notebook", "Enviado ao Gemini Notebook em ?"], 2, "Já estava no Gemini Notebook", "Na fila para o Gemini Notebook", 0],

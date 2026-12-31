@@ -47,6 +47,7 @@
   "brasilapi_holidays": "v1",
   "brasilapi_banks": "v1",
   "brasilapi_books": "v1",
+  "brasilapi_fipe_lists": "v1",
   "ckan": "3",
   "itad_lookup": "v1",
   "itad_overview": "v2",

@@ -80,7 +80,7 @@ class Speak(Scenario):
                 self.assertTrue(any("Fala para texto (stt.faster_whisper)" in str(m) and str(status) in str(m) for m in self.log), f"{status}: o código no Registro {self.log}")
         with self.assertRaisesRegex(S.SearchError, "Não ouvi nada"):
             S.spoken_text(b"\0" * 1000)
-        with self.assertRaisesRegex(S.SearchError, "Fale até 2 minutos"):
+        with self.assertRaisesRegex(S.SearchError, "Fale até 5 minutos"):
             S.spoken_text(b"\0" * (S.voice_input.MAX_BYTES + 2))
 
     def test_sem_fala_para_texto(self):

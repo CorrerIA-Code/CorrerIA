@@ -13,11 +13,14 @@ import time
 
 from integrations import coding_helper
 import contextlib
+from shared.text_sizes import NAME
 
 PROGRAMS = ("claude", "agy", "codex")
 NAMES = coding_helper.NAMES
 CODE_VALID, NO_SIGNAL, SLACK = 15 * 60, 75, 10 * 60 * 1000
-STORES, STEPS, MAX_BODY, MAX_MACHINES = 40, 120, 4_000_000, 5
+STORES, STEPS, MAX_BODY, MAX_MACHINES = 40, 120, 12_000_000, 500  # na lista e à vista; os pedidos mais velhos e os outros passos ficam em arquivos
+MAX_STEP = 20_000  # letras de um passo no arquivo; na lista, SHORT_STEP
+SHORT_STEP = 1_300
 ALIVE_ONES = ("fila", "fazendo", "pede")
 NO_PC = "Nenhum computador ligado. Ligue o computador do ajudante e tente de novo."
 GONE = "Esse pedido não existe mais."
@@ -70,7 +73,7 @@ class Coding:
         """O código vira a chave deste computador; None quando não vale."""
         try:
             v = json.loads(body)
-            code, name = str(v["codigo"]), " ".join(str(v.get("nome") or "Computador").split())[:60]
+            code, name = str(v["codigo"]), " ".join(str(v.get("nome") or "Computador").split())[:NAME]
         except (ValueError, KeyError, TypeError):
             return None
         with self.change:
@@ -142,7 +145,7 @@ class Coding:
     def _arrived(self, mid, v, c):
         v.update(visto=self.clock(), velho=str(c.get("v")) != coding_helper.VERSION,
                  programas={p: self._program(c["programas"].get(p)) for p in PROGRAMS if isinstance((c.get("programas") or {}).get(p), dict)},
-                 projetos=[{"id": str(x["id"])[:20], "nome": str(x["nome"])[:80]} for x in (c.get("projetos") or [])[:200]])
+                 projetos=[{"id": str(x["id"])[:20], "nome": str(x["nome"])[:NAME]} for x in (c.get("projetos") or [])[:coding_helper.MAX_LIST]])
         i_have, has_touched = set(map(str, c.get("tenho") or [])), False
         for e in c.get("eventos") or []:
             p = next((p for p in self.requests if p["id"] == e.get("id") and p["maquina"] == mid), None)
@@ -172,7 +175,9 @@ class Coding:
     def _event(self, p, e):
         t, text = e.get("t"), str(e.get("texto") or "")
         if t in ("passo", "fala"):
-            p["passos"] = (p["passos"] + [{"t": t, "texto": text[:1300]}])[-STEPS:]
+            p["passos"] = (p["passos"] + [{"t": t, "texto": text[:SHORT_STEP]}])[-STEPS:]
+            p["passos_n"] = p.get("passos_n", 0) + 1
+            self._store_step(p["id"], {"t": t, "texto": text[:MAX_STEP]})
         elif t == "pede":
             p.update(estado="pede", pede={"k": str(e["k"]), "motivo": str(e["motivo"])[:80], "comando": str(e["comando"])[:1500], "sim": None})
             self._notifies(p, f"{p['projeto_nome']}: posso {p['pede']['motivo']}?", p["pede"]["comando"][:200])
@@ -180,7 +185,7 @@ class Coding:
             if p["pede"] and p["pede"]["k"] == e.get("k"):
                 p.update(estado="fazendo", pede=None)
         elif t == "fim":
-            file_list = [{"nome": str(a["nome"])[:300], "mais": int(a["mais"]), "menos": int(a["menos"])} for a in (e.get("mudou") or [])[:300]]
+            file_list = [{"nome": str(a["nome"])[:300], "mais": int(a["mais"]), "menos": int(a["menos"])} for a in (e.get("mudou") or [])[:coding_helper.MAX_LIST]]
             diff = str(e.get("dif") or "")[:coding_helper.MAX_DIFF]
             if diff:
                 try:
@@ -189,8 +194,8 @@ class Coding:
                         f.write(diff)
                 except OSError as x:
                     self.log("Programar: não guardei a diferença:", type(x).__name__)
-            self._finished(p, "parado" if e.get("parou") else "erro" if e.get("erro") else "pronto", texto=text[:coding_helper.MAX_TEXT], erro=str(e.get("erro") or "")[:700],
-                         mudou=file_list, enviar=[{"repo": str(x["repo"])[:80], "n": int(x["n"])} for x in (e.get("enviar") or [])[:40]])
+            self._finished(p, "parado" if e.get("parou") else "erro" if e.get("erro") else "pronto", texto=text[:coding_helper.MAX_ANSWER], erro=str(e.get("erro") or "")[:700],
+                         mudou=file_list, enviar=[{"repo": str(x["repo"])[:80], "n": int(x["n"])} for x in (e.get("enviar") or [])[:coding_helper.MAX_LIST]])
 
     def _finished(self, p, state, **d):
         p.update({"texto": "", "erro": "", "mudou": [], "enviar": []}, **d)
@@ -273,19 +278,84 @@ class Coding:
         p = {"id": pid, "maquina": mid, "projeto": proj["id"], "projeto_nome": proj["nome"], "programa": program, "texto_pedido": text, "texto": text, "conversa": before["conversa"] if before else pid,
              "continua": bool(before), "liberado": is_released, "estado": "fila", "passos": [], "pede": None, "parar": False, "n": 0, "pessoa": person, "inicio": int(self.clock()), "fim": 0, "erro": "", "mudou": [], "enviar": []}
         self.requests.append(p)
-        for x in [x for x in self.requests if x["estado"] not in ALIVE_ONES][:max(0, len(self.requests) - STORES)]:
-            self._forget(x)
+        for x in [x for x in self.requests if x["estado"] not in ALIVE_ONES][:max(0, len(self.requests) - STORES)]:  # os mais velhos saem da lista, e ficam em Ver os anteriores
+            self._put_away(x)
         self._write()
         self.change.notify_all()
         return pid
 
-    def _forget(self, p):
-        self.requests.remove(p)
+    def _keep(self, p):
+        """Grava o que mudou num pedido, da lista ou dos antigos."""
+        if p in self.requests:
+            self._write()
+        else:
+            coding_helper.write(self._old_file(p), p)
+
+    # ---------- os pedidos mais velhos que os da lista: um arquivo cada, até alguém apagar
+    def _old_file(self, p):
+        return os.path.join(self.folder, f"{int(p['inicio']):012d}-{p['id']}.json")
+
+    def _put_away(self, p):
+        try:
+            os.makedirs(self.folder, exist_ok=True)
+            coding_helper.write(self._old_file(p), p)
+        except OSError as e:  # sem lugar para guardar, ele continua na lista
+            self.log("Programar: não guardei um pedido antigo:", type(e).__name__)
+        else:
+            self.requests.remove(p)
+
+    def _old_ones(self):
+        """Os nomes dos arquivos, do mais novo para o mais velho."""
+        try:
+            return sorted((n for n in os.listdir(self.folder) if re.fullmatch(r"\d{12}-[0-9a-f]{12}\.json", n)), reverse=True)
+        except OSError:
+            return []
+
+    def _read_old(self, name):
+        try:
+            with open(os.path.join(self.folder, name), encoding="utf-8") as f:
+                p = json.load(f)
+            return p if isinstance(p, dict) and p.get("id") == name[13:25] else None
+        except (OSError, ValueError):
+            return None
+
+    def older(self, after=""):
+        """{pedidos, mais}: os STORES guardados antes do pedido `after`; sem ele, os primeiros."""
+        with self.change:
+            names = self._old_ones()
+            k = next((n + 1 for n, name in enumerate(names) if name[13:25] == after), 0)
+            page = names[k:k + STORES]
+            return {"pedidos": [self._shown(p) for p in map(self._read_old, page) if p], "mais": len(names) > k + STORES}
+
+    def _store_step(self, pid, step):
         with contextlib.suppress(OSError):
-            os.remove(self._diff(p["id"]))
+            os.makedirs(self.folder, exist_ok=True)
+            with os.fdopen(os.open(self._steps(pid), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600), "a", encoding="utf-8") as f:
+                f.write(json.dumps(step, ensure_ascii=False) + "\n")
+
+    def _steps(self, pid):
+        return os.path.join(self.folder, f"{pid}.passos")
+
+    def steps(self, pid):
+        """Todos os passos de um pedido, na ordem."""
+        with self.change:
+            p = self._find(pid)
+            out = []
+            with contextlib.suppress(OSError), open(self._steps(p["id"]), encoding="utf-8") as f:
+                for row in f:
+                    with contextlib.suppress(ValueError):
+                        out.append(json.loads(row))
+            return out or p["passos"]  # o de uma versão de antes só tem os da lista
+
+    def _forget(self, p):
+        if p in self.requests:
+            self.requests.remove(p)
+        for file in (self._diff(p["id"]), self._steps(p["id"]), self._old_file(p)):
+            with contextlib.suppress(OSError):
+                os.remove(file)
 
     def _find(self, pid):
-        p = next((p for p in self.requests if p["id"] == pid), None)
+        p = next((p for p in self.requests if p["id"] == pid), None) or next((self._read_old(n) for n in self._old_ones() if n[13:25] == pid), None)
         if not p:
             raise CodingError(GONE)
         return p
@@ -303,7 +373,7 @@ class Coding:
                 raise CodingError("Esse projeto não está mais liberado.")
             new_item = self._new(a["maquina"], {"id": a["projeto"], "nome": a["projeto_nome"]}, self._can_use(a["maquina"], a["programa"]), text[:coding_helper.MAX_TEXT], person, a, is_released)
             a["enviar"] = []  # a pergunta do fim já foi respondida
-            self._write()
+            self._keep(a)
             return new_item
 
     def answer(self, pid, yes, person, k=""):
@@ -320,7 +390,7 @@ class Coding:
                 if yes:
                     return self.resume(pid, "Enviar para o GitHub", person, True)
                 p["enviar"] = []
-                self._write()
+                self._keep(p)
             else:
                 raise CodingError("Essa pergunta já foi respondida.")
         return pid
@@ -361,13 +431,18 @@ class Coding:
                     self.alive[m]["ler_limites"] = True
             self.change.notify_all()
 
+    @staticmethod
+    def _shown(p):
+        """O pedido como a tela mostra."""
+        return dict({k: p[k] for k in ("id", "maquina", "projeto", "projeto_nome", "programa", "estado", "passos", "pede", "inicio", "fim", "erro", "mudou", "enviar")}, pedido=p["texto_pedido"], parando=bool(p["parar"]),
+                    texto=p["texto"] if p["estado"] not in ALIVE_ONES else "", tem_dif=bool(p["mudou"]), passos_n=p.get("passos_n") or len(p["passos"]), quem=(p["pessoa"] or {}).get("nome") or "")
+
     def screen(self):
         with self.change:
             return copy.deepcopy({
                 "maquinas": [{"id": i, "nome": m["nome"], "ligado": self.is_enabled(i), "velho": bool((self.alive.get(i) or {}).get("velho")), "programas": (self.alive.get(i) or {}).get("programas") or {},
                               "projetos": (self.alive.get(i) or {}).get("projetos") or []} for i, m in self.machines.items()],
-                "pedidos": [dict({k: p[k] for k in ("id", "maquina", "projeto", "projeto_nome", "programa", "estado", "passos", "pede", "inicio", "fim", "erro", "mudou", "enviar")}, pedido=p["texto_pedido"], parando=bool(p["parar"]),
-                                 texto=p["texto"] if p["estado"] not in ALIVE_ONES else "", tem_dif=bool(p["mudou"]), quem=(p["pessoa"] or {}).get("nome") or "") for p in reversed(self.requests)]})
+                "pedidos": [self._shown(p) for p in reversed(self.requests)], "antigos": bool(self._old_ones())})
 
     def summary(self):
         """No estado do app: sem os passos."""

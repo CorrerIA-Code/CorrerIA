@@ -5,14 +5,15 @@ from services import charts_economia as charts
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
 from services import ethanol, fuel, price_history, restock, spending
+from services.number_options import number
 import settings
 from stores import names
 from shared import safe_files
 
 # O preço médio do combustível por mês, na cidade da casa, de cada leitura da ANP: {versao, cidade, uf, meses: {AAAA-MM: {produto: [média,
-# postos]}}}, 36 meses. De um mês lido duas vezes fica a leitura com mais postos; outra cidade começa de novo.
+# postos]}}}, três anos ou o prazo que a casa escolheu. De um mês lido duas vezes fica a leitura com mais postos; outra cidade começa de novo.
 COMB_MONTH = os.path.join(settings.DATA, "combustivel_mes.json")
-COMB_MONTHS = 36
+COMB_MONTHS = 36  # pelo menos três anos
 
 
 def comb_month_record(city, uf, rows):
@@ -32,7 +33,9 @@ def comb_month_record(city, uf, rows):
                     stale = (ms.get(m) or {}).get(p)
                     if not (isinstance(stale, list) and len(stale) > 1 and money.number(stale[1]) and stale[1] > len(vs)):
                         ms.setdefault(m, {})[p] = [round(sum(vs) / len(vs), 3), len(vs)]
-            data_files.write_json(COMB_MONTH, {"versao": 1, "cidade": city, "uf": uf, "meses": {m: ms[m] for m in sorted(ms)[-COMB_MONTHS:]}}, mode=0o600)
+            keep = number("historico_dias")
+            months = max(COMB_MONTHS, -(-keep // 30)) if keep else 0  # 0: todos
+            data_files.write_json(COMB_MONTH, {"versao": 1, "cidade": city, "uf": uf, "meses": {m: ms[m] for m in sorted(ms)[-months:]}}, mode=0o600)
     except Exception as e:  # noqa: BLE001
         settings.log(f"combustível do mês: {type(e).__name__}: {e}")
 

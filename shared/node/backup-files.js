@@ -3,14 +3,12 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { everyDays, freeIn, howMany, spare } from "./kept-copies.js";
 
 const pad = (n) => String(n).padStart(2, "0");
-/** Backup na pasta share: os últimos 10. */
-export const MAX_BACKUPS = 10;
 /** O .json, lido inteiro (o de uma casa tem poucos MB), e o .zip aberto. */
 export const MAX_DATA = 100 * 1024 * 1024;
 export const MAX_OPEN = 4 * 1024 ** 3;
-const FREE_MIN = 2e9; // com menos que isto livre, o Criar backup sozinho espera
 
 export const fileStamp = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
 export const dateTime = (ms) => {
@@ -50,20 +48,16 @@ export async function receiveFile(req, file, max) {
   return size;
 }
 
-const freeIn = (dir) => {
-  const { bavail, bsize } = fs.statfsSync(dir);
-  return bavail * bsize;
-};
-
 /** A pasta share/<app>, com os backups. app: {nome, chave}; ler(arquivo, nome): o parseImport do app. */
 export class BackupFolder {
-  /** livre(dir): the bytes free in the folder (the tests give another). */
-  constructor({ app, ler: read, dir, folderLabel = `share/${app.chave}`, livre: free = freeIn }) {
+  /** livre(dir): the bytes free in the folder (the tests give another); options(): what the house chose (kept-copies.js). */
+  constructor({ app, ler: read, dir, folderLabel = `share/${app.chave}`, livre: free = freeIn, options = () => ({}) }) {
     this.app = app;
     this.ler = read;
     this.dir = dir;
     this.folderLabel = folderLabel;
     this.livre = free;
+    this.options = options;
     this.re = new RegExp(`^${app.chave}-[\\w-]+\\.zip$`);
   }
 
@@ -101,19 +95,31 @@ export class BackupFolder {
     return { available: true, folder: this.folderLabel, backups, ...(this.noSpace() ? { sem_espaco: true } : {}) };
   }
 
-  /** Less than 2 GB free in the folder (without an answer from the system, there is space). */
+  /** Less free space in the folder than the house wants to leave (without an answer from the system, there is space). */
   noSpace() {
     try {
-      return this.livre(this.dir) < FREE_MIN;
+      return this.livre(this.dir) < spare(this.options());
     } catch {
       return false;
     }
   }
 
-  /** Criar backup sozinho: a pasta deixa gravar e não há nenhum dos últimos 7 dias (o do botão também conta). */
+  /** Criar backup sozinho: a pasta deixa gravar e não há nenhum dos últimos dias que a casa escolheu (o do botão também conta). */
   falta(now = Date.now()) {
     const { available, backups } = this.list();
-    return available && !backups.some((b) => now - b.date < 7 * 86400000);
+    return available && !backups.some((b) => now - b.date < everyDays(this.options()) * 86400000);
+  }
+
+  /** Os mais velhos saem (cada um leva as fotos: a pasta share enchia), menos o de agora; quantos ficam é a casa que diz. */
+  trim(now) {
+    const keep = howMany(this.options(), "backup_guardar", this.dir, this.livre);
+    for (const old of this.list().backups.filter((b) => b.name !== now).slice(keep - 1)) {
+      try {
+        fs.rmSync(path.join(this.dir, old.name), { force: true });
+      } catch {
+        /* fica para o próximo */
+      }
+    }
   }
 
   /** O nome de um backup de agora; dois no mesmo minuto ganham um número. */
@@ -142,14 +148,7 @@ export class BackupFolder {
       fs.rmSync(part, { force: true });
       throw diskError(err);
     }
-    // ficam os últimos 10; os mais velhos saem (cada um leva as fotos: a pasta share enchia)
-    for (const old of this.list().backups.filter((b) => b.name !== name).slice(MAX_BACKUPS - 1)) {
-      try {
-        fs.rmSync(path.join(this.dir, old.name), { force: true });
-      } catch {
-        /* fica para o próximo */
-      }
-    }
+    this.trim(name);
     return { name, folder: this.folderLabel };
   }
 

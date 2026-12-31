@@ -16,6 +16,7 @@ import errno
 import json
 import os
 from shared import people_colors
+from shared import upload_parts
 import re
 import sys
 import threading
@@ -204,7 +205,8 @@ class Handler(Request):
             if p == "/api/memoria-ia":  # A Memória da IA, de todos os apps
                 return self.submit(200, requests.memory_state())
             if p == "/api/chat":
-                return self.submit(200, conversation.chat_state())
+                n = parse_qs(urlparse(self.path).query).get("n", [""])[0]
+                return self.submit(200, conversation.chat_state(int(n) if n.isdigit() else None))
             if p == "/api/backups":
                 return self.submit(200, exports.screen_backups())
             if p == "/api/novidades":  # O cartão Novidades da versão, no Sobre
@@ -302,7 +304,7 @@ class Handler(Request):
         if not self.is_allowed():
             return None
         p = self.full_path()
-        if self.refused({"/api/importar": "importar", "/api/versoes/restaurar": "restaurar", "/api/backups/restaurar": "restaurar"}.get(p)):
+        if self.refused("importar" if p.startswith("/api/importar/") else {"/api/importar": "importar", "/api/versoes/restaurar": "restaurar", "/api/backups/restaurar": "restaurar"}.get(p)):
             return None
         try:
             if p == "/api/indices/atualizar":
@@ -398,14 +400,22 @@ class Handler(Request):
                 return self.submit(200, conversation.chat_send(self.json_body(), self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name")))
             if p == "/api/chat/acao":
                 c = self.json_body()
-                return self.submit(200, {"mensagens": conversation.CHAT.mark(str(c.get("id") or ""), c.get("grupo"), c.get("estado"))})
+                return self.submit(200, conversation.CHAT.view(conversation.CHAT.mark(str(c.get("id") or ""), c.get("grupo"), c.get("estado"))))
             if p == "/api/chat/limpar":
-                return self.submit(200, {"mensagens": conversation.CHAT.clear()})
+                return self.submit(200, conversation.CHAT.view(conversation.CHAT.clear()))
             if p == "/api/backups/restaurar":
                 return self.submit(200, store.with_notice(exports.restore_backup(self.json_body().get("nome", ""))))
             if p == "/api/importar":
                 d = imports.do_import(self.body(big=settings.BIG_IMPORT), self.headers.get("X-Nome-Arquivo"))
                 return self.submit(200, store.with_notice(d))
+            if p == "/api/importar/parte":  # os bytes no corpo, e de quem são no endereço
+                q = parse_qs(urlparse(self.path).query)
+                where = {k: q.get(k, ["0"])[0] for k in ("id", "de")}
+                return self.submit(200, imports.in_parts("parte", {**where, "de": where["de"] if where["de"].isdigit() else -1}, self.body(4 * upload_parts.PART)))
+            if p in ("/api/importar/comecar", "/api/importar/fim", "/api/importar/desistir"):
+                action = p.rsplit("/", 1)[1]
+                d = imports.in_parts(action, self.json_body())
+                return self.submit(200, store.with_notice(d) if action == "fim" else d)
             if p == "/api/versoes/restaurar":
                 return self.restore(self.json_body().get("nome", ""))
             if p in ("/api/integracao/pagar", "/api/integracao/desfazer", "/api/integracao/nova", "/api/integracao/cofrinho"):

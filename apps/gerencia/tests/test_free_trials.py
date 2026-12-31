@@ -35,6 +35,12 @@ class Free(unittest.TestCase):
         self.assertEqual([G.link(x) for x in ("lume.exemplo/sair", "https://lume.exemplo", "nada", None, "javascript://x", "https://" + "a" * 500)],
                          ["https://lume.exemplo/sair", "https://lume.exemplo", "", "", "", ""])
 
+    def test_quantos_dias_antes_quem_escolhe_e_a_casa(self):
+        d = home(teste(day="2026-11-09"), teste_dias=7)
+        self.assertEqual([x["faltam"] for x in G.open_items(d, TODAY)], [7], "quem viaja quer saber antes")
+        self.assertEqual(G.open_items(home(teste(day="2026-11-09"), teste_dias=99), TODAY), [], "um número fora da faixa vale o de início")
+        self.assertIn("O teste grátis", str(I.notices(d, today=TODAY)))
+
     def test_de_tres_dias_antes_ate_uma_semana_depois(self):
         days = lambda day: [x["faltam"] for x in G.open_items(home(teste(day=day)), TODAY)]  # noqa: E731
         self.assertEqual([days(x) for x in ("2026-11-06", "2026-11-05", "2026-11-02", "2026-10-26", "2026-10-25")], [[], [3], [0], [-7], []])

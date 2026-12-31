@@ -62,13 +62,15 @@ function byCategory(itemList, kind) {
 }
 /* O Limite por mês de uma categoria de gasto (0: sem). No mês, a linha dela diz «de R$ 800» e a barra é a do limite, vermelha ao passar; a partir de
    90%, uma linha nos Avisos do Agora. As contas são as do calc.limites_do_mes */
-const NEAR_LIMIT = .9;
+// Com quantos % do Limite por mês o Agora avisa (o limit_warns do cash_box.py)
+export const LIMIT_WARNS = 90;
+export const limitWarns = c => +c.limite_avisa >= 1 && +c.limite_avisa <= 100 ? Math.floor(+c.limite_avisa) : LIMIT_WARNS;
 export const catLimit = c => (c && c.tipo !== 'receita' && +c.limite > 0 ? round2(c.limite) : 0);
 export function monthLimits() {
   const cs = S.d.categorias.filter(catLimit);
   if (!cs.length) return [];
   const g = byCategory(periodEntries(compToday()), 'despesa');
-  return cs.map(c => ({ c, lim: catLimit(c), v: round2(g.has(c.id) ? g.get(c.id).v : 0) })).filter(x => x.v >= x.lim * NEAR_LIMIT)
+  return cs.map(c => ({ c, lim: catLimit(c), v: round2(g.has(c.id) ? g.get(c.id).v : 0) })).filter(x => x.v >= x.lim * limitWarns(x.c) / 100)
     .sort((x, y) => y.v / y.lim - x.v / x.lim || x.c.nome.localeCompare(y.c.nome, 'pt-BR'));
 }
 function cashKindCategories(ym, kind, pre = 'cx-', until = ym) {

@@ -31,9 +31,10 @@ test("rangeFromKey calcula períodos padrão e customizados", () => {
   assert.equal(rOther.label, "01/11/2026 a 10/11/2026");
   // datas inválidas caem no padrão 30d
   assert.equal(rangeFromKey("outro", ref, { inicio: "2026-11-10", fim: "2026-11-01" }).dias, 30);
-  // a revisão: até um ano; mais que isso, o ano que acaba no fim escolhido
+  // o período escolhido, inteiro; de um engano (um ano digitado errado), os dez anos que acabam no fim escolhido
+  assert.deepEqual([rangeFromKey("outro", ref, { inicio: "2022-01-01", fim: "2026-11-30" })].map((r) => [r.startYmd, r.dias]), [["2022-01-01", 1795]]);
   const longText = rangeFromKey("outro", ref, { inicio: "1990-01-01", fim: "2026-11-30" });
-  assert.deepEqual([longText.startYmd, longText.endYmd, longText.dias], ["2025-11-30", "2026-11-30", 366]);
+  assert.deepEqual([longText.startYmd, longText.endYmd, longText.dias], ["2016-11-22", "2026-11-30", 3661]);
   assert.equal(rangeFromKey("outro", ref, { inicio: "2025-12-01", fim: "2026-11-30" }).dias, 365);
 });
 

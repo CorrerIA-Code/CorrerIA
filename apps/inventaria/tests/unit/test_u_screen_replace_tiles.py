@@ -36,7 +36,7 @@ class Screen1161(unittest.TestCase):
     def test_le_e_preenche_sem_gravar(self):
         for t in ('API.post("api/ai/consumivel", { texto: text, antigo: it.id, anexos:', 'form.nome.value = x.name || "";',
                   'input[name="sb-dur"][value="${+x.dur}"]', 'toast("Preenchido pela IA: confira e toque em Substituir")',
-                  'inp.accept = "image/*,application/pdf"; inp.multiple = MULTI_PICK;', 'camera((files) => readWith({ files }), { max: 6, title: "Digitalizar com IA" })'):
+                  'inp.accept = "image/*,application/pdf"; inp.multiple = MULTI_PICK;', 'camera((files) => readWith({ files }), { max: Infinity, title: "Digitalizar com IA" })'):
             self.assertIn(t, self.sb)
         self.assertIn('if (k === "texto") pasteMessage((text) => readWith({ texto: text }));', self.sb, "a mesma janela do Novo item")
         self.assertIn('if (!message) { refuse(field); return; }', self.js, "a mensagem vazia é recusada")

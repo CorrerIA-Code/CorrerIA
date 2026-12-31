@@ -40,7 +40,7 @@ const NOT_UNDERSTOOD = "Não entendi. Tente de novo, mais perto do microfone.";
 
 export const VOICE_RATE = 16000;
 const MIN_BYTES = VOICE_RATE * 2 * 0.4; // under 0.4 s: nothing was said
-export const MAX_VOICE_BYTES = VOICE_RATE * 2 * 125; // a bit over 2 minutes
+export const MAX_VOICE_BYTES = VOICE_RATE * 2 * 305; // a bit over 5 minutes, the longest Falar por até
 
 export class Voice {
   /** @param {{ha: {send: Function}, rest: string, token: string, log: object, pick?: () => string}} o */
@@ -181,7 +181,7 @@ export class Voice {
   /** Raw PCM (16 kHz, 16-bit, mono) to text. */
   async text(pcm) {
     if (!pcm || pcm.length < MIN_BYTES) throw coded("invalid_format", "Não ouvi nada. Toque no microfone e fale.");
-    if (pcm.length > MAX_VOICE_BYTES) throw coded("invalid_format", "Fale até 2 minutos de cada vez.");
+    if (pcm.length > MAX_VOICE_BYTES) throw coded("invalid_format", "Fale até 5 minutos de cada vez.");
     const g = this._fromCentral();
     if (g) {
       const text = await this.central.texto(g.id, pcm);
@@ -229,4 +229,4 @@ export class Voice {
 }
 
 /** O som mandado, até max bytes (readBody): o too_big diz o tempo, não o tamanho. */
-export const readRaw = (req, max) => readBody(req, max, "Fale até 2 minutos de cada vez.");
+export const readRaw = (req, max) => readBody(req, max, "Fale até 5 minutos de cada vez.");

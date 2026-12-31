@@ -1,4 +1,5 @@
 /* Os Gráficos. */
+import { numberValue } from "../components/number-choice.js";
 import { MISSING, whenToReturn } from "../api/server.js";
 import { aiUsageCardG } from "../components/ai-usage.js";
 import { ic } from "../components/date-field.js";
@@ -12,7 +13,7 @@ import { render } from "../core/render.js";
 import { api, persist } from "../core/save.js";
 import { S } from "../core/state.js";
 import { LONG_MONTHS, addYm, activeIn, catOf, withDiscounts, compToday, compYm, accounts, cashDate, isContribution, isReversal, isRec, done, entriesBetween, capitalize, memo, accountName, monthName, instance, monthSummary, cashBalance, expectedBalance, noNegative, hasBox } from "../helpers/cash-math.js";
-import { MONTHS, NF0, RS, brl, compact, colorOk, today, iso, pct, plural, wasLeft } from "../helpers/format.js";
+import { outsideBrl, MONTHS, NF0, brl, compact, colorOk, today, iso, pct, plural, wasLeft } from "../helpers/format.js";
 import { todayValue } from "../helpers/investments-math.js";
 import { cardsChart, moveChart, chartsSortOrder } from "../shared/card-order.js";
 import { attrs, html, intercalar, doMerge, keyed, nothing, chunks, svg } from "../shared/lit.js";
@@ -50,7 +51,10 @@ function noBankOrPerson(fn) {
 /* ---------: os gráficos que levam a uma ação, cada um com o seu sinal (ruim, bom ou neutro): a Renda comprometida, O que mais subiu, Quanto sobrou,
    as Horas × previsão e os Cartões. As contas e os desenhos são os do graficos.py (o Relatório › Gráficos e a ferramenta indicadores do CorrerIA): o
    chartsData devolve o mesmo que o dados de lá (os testes conferem). */
-export const GF = { renda: 70, subidas: 3, meta: [10, 20], seguidos: 3, cartao: 70, subiuMin: 20, subiuPct: 10, meses: 12, mesesHoras: 6, mesesFatura: 6, ranking: 8 };
+export const GF = { subidas: 3, seguidos: 3, meses: 12, mesesHoras: 6, mesesFatura: 6, ranking: 8,
+  // as linhas do vermelho e do verde, que a casa escolhe em Opções › Gráficos (o lines do charts_gerencia.py)
+  get renda() { return numberValue('renda_max'); }, get cartao() { return numberValue('cartao_max'); }, get subiu() { return [numberValue('subiu_reais'), numberValue('subiu_pct')]; },
+  get meta() { return [numberValue('sobra_de'), numberValue('sobra_ate')].sort((a, b) => a - b); } };
 export const one1 = v => Math.round(v * 10) / 10;
 const MOVE_FIELDS = ['renda', 'descontos', 'aportes', 'gastos', 'fixos', 'parcelas', 'assinaturas'];
 // os lançamentos de um mês pela data da compra, com os fixos que faltam lançar (o ocorrencias_mes do calc.py)
@@ -112,7 +116,7 @@ function incomeG(movs, months) {
   const pcts = out.slice(-(GF.subidas + 1)).map(x => x.pct), current = out.length ? out[out.length - 1].pct : null;
   const goesUp = pcts.length === GF.subidas + 1 && !pcts.includes(null) && pcts.every((p, i) => !i || pcts[i - 1] < p);
   const reason = current !== null && current > GF.renda ? 'passou' : goesUp ? 'subiu' : '';
-  return { meses: out, pct: current, sinal: reason ? 'ruim' : 'neutro', motivo: reason };
+  return { meses: out, pct: current, sinal: reason ? 'ruim' : 'neutro', motivo: reason, linha: GF.renda };
 }
 function leftoverG(movs, months) {
   const out = withMovement(months.map(y => {
@@ -122,10 +126,11 @@ function leftoverG(movs, months) {
   let followed = 0;
   for (let i = out.length - 1; i >= 0 && out[i].sobrou > 0; i--) followed++;
   const last = out[out.length - 1];
-  return { meses: out, pct: last ? last.pct : null, seguidos: followed, sinal: last && last.sobrou < 0 ? 'ruim' : followed >= GF.seguidos ? 'bom' : 'neutro' };
+  return { meses: out, pct: last ? last.pct : null, seguidos: followed, sinal: last && last.sobrou < 0 ? 'ruim' : followed >= GF.seguidos ? 'bom' : 'neutro', meta: GF.meta };
 }
-// a categoria subiu de verdade: pelo menos R$ 20 e 10% a mais que no mês anterior (ou, campo media, que a média de 3 meses)
-const roseFrom = (x, field = 'anterior') => { const base = x[field], diff = x.atual - base; return diff >= GF.subiuMin && (base <= 0 || diff / base * 100 >= GF.subiuPct); };
+// a categoria subiu de verdade: pelo menos tantos reais e tantos % a mais que no mês anterior (ou, campo media, que a média de 3 meses)
+const roseFrom = (x, field = 'anterior') => { const base = x[field], diff = x.atual - base; return diff >= GF.subiu[0] && (base <= 0 || diff / base * 100 >= GF.subiu[1]); };
+const leastRise = () => `${outsideBrl(GF.subiu[0], 0)} e ${pctG(GF.subiu[1])}`;
 function roseG(h) {
   const ym = iso(h).slice(0, 7), day = h.getDate(), g = [0, 1, 2, 3].map(k => expensesCategories(addYm(ym, -k), day)), ids = new Set();
   g.forEach(o => Object.keys(o).forEach(k => ids.add(k)));
@@ -136,7 +141,7 @@ function roseG(h) {
   });
   items.sort((a, b) => { const x = noAccent(a.nome), y = noAccent(b.nome); return x < y ? -1 : x > y ? 1 : a.cat < b.cat ? -1 : a.cat > b.cat ? 1 : 0; });
   const isUploading = items.filter(x => roseFrom(x)).length;
-  return { mes: ym, dia: day, itens: items, subindo: isUploading, sinal: isUploading ? 'ruim' : items.length ? 'bom' : 'neutro' };
+  return { mes: ym, dia: day, linha: GF.subiu, itens: items, subindo: isUploading, sinal: isUploading ? 'ruim' : items.length ? 'bom' : 'neutro' };
 }
 function hoursG(h) {
   const e = hoursState(S.d, h);
@@ -174,7 +179,7 @@ function cardsG(h) {
     out.push({ id: c.id, nome: accountName(c), limite: Math.max(0, lim), usado: used, pct: lim > 0 ? one1(used / lim * 100) : null, faturas: fat });
   }
   const pcts = out.map(x => x.pct).filter(p => p !== null), worst = pcts.length ? Math.max(...pcts) : null;
-  return { cartoes: out, pior: worst, sinal: worst !== null && worst > GF.cartao ? 'ruim' : 'neutro' };
+  return { cartoes: out, pior: worst, sinal: worst !== null && worst > GF.cartao ? 'ruim' : 'neutro', linha: GF.cartao };
 }
 function chartsData(h = today()) {
   return memo('graf:' + iso(h), () => {
@@ -394,11 +399,11 @@ function sectionMovedUp(s, field) {
   let rank = s.itens.filter(x => Math.abs(diff(x)) >= 0.5).sort((a, b) => diff(b) - diff(a) || (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0));
   if (rank.length > GF.ranking) { const keep = new Set(rank.slice().sort((a, b) => Math.abs(diff(b)) - Math.abs(diff(a))).slice(0, GF.ranking)); rank = rank.filter(x => keep.has(x)); }
   const month = longMonth(s.mes), n = s.itens.filter(x => roseFrom(x, field)).length, signal = n ? 'ruim' : s.itens.length ? 'bom' : 'neutro';
-  const text = n ? `${plural(n, 'categoria subiu', 'categorias subiram')}${n > 3 ? '. As 3 maiores' : ''}: ${roseText(s, field)}` : 'Nenhuma categoria subiu mais de R$\u00a020 e 10%';
+  const text = n ? `${plural(n, 'categoria subiu', 'categorias subiram')}${n > 3 ? '. As 3 maiores' : ''}: ${roseText(s, field)}` : `Nenhuma categoria subiu mais de ${leastRise()}`;
   return cashSec(media ? 'subiu3' : 'subiu', 'trend', media ? 'O que mais subiu em 3 meses' : 'O que mais subiu no mês', bodyG(signal, text,
     rank.length ? chunks([svgG(divergingG(rank, field), 'Gastos por categoria contra ' + (media ? 'a média de 3 meses' : 'o mês anterior')), legendG([['ruim', 'Subiu'], ...(rank.some(x => diff(x) > 0 && !roseFrom(x, field)) ? [['mut', 'Subiu pouco']] : []), ['bom', 'Caiu']])])
       : emptyG(`Nenhuma mudança nos gastos de ${month} até o dia ${s.dia}.`),
-  `${capitalize(month)} até o dia ${s.dia}, contra ${media ? 'a média dos 3 meses antes' : 'o mês anterior'} até o mesmo dia. Pela data da compra. Vermelho: subiu pelo menos ${RS}20 e 10%.`), signalTone(signal), false, 'g-');
+  `${capitalize(month)} até o dia ${s.dia}, contra ${media ? 'a média dos 3 meses antes' : 'o mês anterior'} até o mesmo dia. Pela data da compra. Vermelho: subiu pelo menos ${leastRise()}.`), signalTone(signal), false, 'g-');
 }
 // o uso do limite mês a mês (o /data/cartoes_uso.json que o servidor guarda)
 export function loadCardUsage() {

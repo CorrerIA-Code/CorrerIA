@@ -169,6 +169,17 @@ def _json(use, name, args, field):
     return v
 
 
+def _whole(use, tool, args, key):
+    """A lista inteira, uma parte de cada vez (o proximo de cada resposta). O módulo que ainda não diz o proximo manda só o começo, e quem chama divide o pedido."""
+    v = part = _json(use, tool, args, key)
+    rows, shown = list(v[key]), int(v.get("mostrando") or 0)
+    while part.get("proximo") and part[key]:
+        part = _json(use, tool, {**args, "a_partir_de": part["proximo"]}, key)
+        rows += part[key]
+        shown += len(part[key])
+    return {**v, key: rows, "mostrando": shown}
+
+
 def _did_cut(v, did_find="encontrados"):
     return int(v.get(did_find) or 0) > int(v.get("mostrando") or 0)
 
@@ -193,7 +204,7 @@ def year_months(today):
 
 def _date_range(use, src, until):
     """Os lançamentos de um período; se vier cortado, metade de cada vez."""
-    v = _json(use, "lancamentos", {"de": src.isoformat(), "ate": until.isoformat(), "limite": MONTH_LIMIT}, "lancamentos")
+    v = _whole(use, "lancamentos", {"de": src.isoformat(), "ate": until.isoformat(), "limite": MONTH_LIMIT}, "lancamentos")
     if not _did_cut(v):
         return v["lancamentos"]
     if src == until:
@@ -234,7 +245,7 @@ ITEMS = (("Código", TEXT, 85), ("Item", TEXT, 260), ("Cômodo", TEXT, 150), ("Z
 
 def _all_items(use):
     """Tudo de uma vez ou, se vier cortado, por cômodo (e os Bens) e, no cômodo grande, por categoria."""
-    v = _json(use, "buscar_itens", {"limite": ITEMS_LIMIT}, "itens")
+    v = _whole(use, "buscar_itens", {"limite": ITEMS_LIMIT}, "itens")
     if not _did_cut(v):
         return v["itens"]
     r = _json(use, "resumo", {}, "comodos")
@@ -370,7 +381,7 @@ CALENDAR = (("Data", DATA, 95), ("Início", HOUR, 65), ("Fim", HOUR, 65), ("Comp
 
 
 def _events(use, src, until):
-    v = _json(use, "agenda", {"de": src.isoformat(), "ate": until.isoformat(), "limite": CALENDAR_LIMIT}, "eventos")
+    v = _whole(use, "agenda", {"de": src.isoformat(), "ate": until.isoformat(), "limite": CALENDAR_LIMIT}, "eventos")
     outside = v.get("calendarios_sem_resposta")
     if outside:
         name = outside[0] if isinstance(outside, list) else outside

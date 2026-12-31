@@ -1,4 +1,5 @@
 """Os números que a casa escolhe (services/number_options.py): a gravação, a tela, a IA, o arquivo dos outros módulos e a bateria fraca em cada lugar."""
+import io
 import json
 import os
 import subprocess
@@ -12,7 +13,7 @@ from tests import test_server as TS
 S = TS.S
 from ai import round_tools  # noqa: E402
 from board import house  # noqa: E402
-from integrations import house_assist  # noqa: E402
+from integrations import home_assistant, house_assist  # noqa: E402
 from services import arrival_rules, number_options as N  # noqa: E402
 
 BATTERY = {"entity_id": "sensor.porta_bateria", "state": "27", "attributes": {"device_class": "battery", "unit_of_measurement": "%", "friendly_name": "Porta"}}
@@ -54,6 +55,26 @@ class NumberOptions(TS.Base):
         for bad in ({}, {"outro": 1}, {"bateria_fraca": 0}):
             with self.subTest(numeros=bad), self.assertRaises(ValueError):
                 round_tools.change_options({"numeros": bad})
+
+    def test_how_long_to_wait_for_the_ai(self):
+        """A IA em casa, num computador fraco: com 10 minutos, os pedidos à IA esperam isso, aqui e nos outros módulos; os curtos não mudam."""
+        self.assertEqual([N.patience(s) for s in (20, 60, 150, 240)], [20, 60, 150, 240], "Automático: o de cada pedido")
+        S.save_config({"numeros": {"ia_espera": 10}})
+        self.assertEqual([N.patience(s) for s in (20, 60, 150, 900)], [20, 600, 600, 900])
+        self.assertEqual(self.house_file()["ia_espera"], 10)
+        asked = []
+        with mock.patch.object(home_assistant.urllib.request, "urlopen", side_effect=lambda req, timeout: asked.append(timeout) or io.BytesIO(b"{}")):
+            home_assistant.ha_post("/services/ai_task/generate_data?return_response", {}, timeout=150)
+            home_assistant.ha_post("/services/light/turn_on", {}, timeout=20)
+        self.assertEqual(asked, [600, 20])
+        with self.assertRaises(ValueError):
+            S.save_config({"numeros": {"ia_espera": 16}})
+
+    def test_the_space_the_album_leaves(self):
+        self.assertEqual(N.copy("fotos_livre"), 1000)
+        S.save_config({"fotos_livre": 5000})
+        self.addCleanup(S.save_config, {"fotos_livre": 1000})
+        self.assertEqual(N.copy("fotos_livre"), 5000)
 
     def test_the_weak_battery_in_each_place(self):
         """Uma fechadura que para com 25%: com 30, ela aparece fraca em todo lugar."""

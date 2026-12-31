@@ -6,6 +6,7 @@
 // lista, com mais de uma frase) é a do search.js (o SearchMixin), que quem usa também tem.
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { icon } from "../helpers/icon.js";
+import { memoryCost } from "./memory-cost.js";
 
 
 export const AI_MEMORY_REREAD_MS = 30000;
@@ -53,7 +54,7 @@ export const AiMemoryMixin = (Base) =>
     async _aiMemoryFrom(action, payload = {}) {
       try {
         const r = await this._aiMemoryCall(action, payload);
-        this._memIa = { lista: Array.isArray(r && r.lista) ? r.lista : [], max: (r && r.max) || 60 };
+        this._memIa = { lista: Array.isArray(r && r.lista) ? r.lista : [], max: (r && r.max) || 0 };
       } catch (e) {
         if (action !== "get") this._showToast((e && e.message) || "Não consegui salvar");
         return false;
@@ -80,10 +81,10 @@ export const AiMemoryMixin = (Base) =>
       const itemList = (this._memIa && this._memIa.lista) || [];
       const sights = this._matches ? itemList.filter((x) => this._matches("mem", x.texto, x.app || "", x.quem || "")) : itemList;
       return html`<div class="panel mem-ai" id="memoria-ia">
-        ${this._secHead("sparkles", "Memória da IA", AI_MEMORY_LEAD)}
+        ${this._secHead("sparkles", "Memória da IA", `${AI_MEMORY_LEAD} ${memoryCost(itemList)}`.trim())}
         <div class="mem-field">
           <label class="flabel" for="mem-ia-texto">${icon("pencil", "lbl-ic")}O que lembrar</label>
-          <textarea id="mem-ia-texto" rows="1" maxlength="240" placeholder="O café é sempre o da marca azul" aria-label="O que lembrar"></textarea>
+          <textarea id="mem-ia-texto" rows="1" maxlength="4000" placeholder="O café é sempre o da marca azul" aria-label="O que lembrar"></textarea>
         </div>
         <div class="ai-actions"><button class="btn new-button" id="mem-ai-save" @click=${() => this._aiMemoryAdd()}>${icon("plus")}Adicionar na memória</button></div>
         ${itemList.length > 1 && this._searchField ? this._searchField("mem", "Procurar na memória", !sights.length) : nothing}

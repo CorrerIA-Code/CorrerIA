@@ -126,6 +126,17 @@ class Read(FakePluggy):
             c.connection(MOON)
         self.assertEqual((str(cm.exception), cm.exception.kind), ("A Pluggy não deixou ler.", ""))
 
+    def test_a_chave_vale_o_tempo_que_a_pluggy_quiser(self):
+        """Sem um prazo nosso: a mesma chave serve até ela recusar, e aí o GerencIA entra de novo e o pedido sai."""
+        c = P.Client(ID, SECRET)
+        with mock.patch("time.time", side_effect=lambda t=iter(range(0, 10 ** 9, 86400)): next(t)):
+            for _ in range(3):
+                c.connection(MOON)
+        self.assertEqual(self.auth, 1, "dias depois, a mesma")
+        self.auth = 5  # a Pluggy passou a recusar a de antes
+        self.assertEqual(c.connection(MOON)["id"], MOON)
+        self.assertEqual(self.auth, 6)
+
     def test_os_erros(self):
         c = P.Client(ID, SECRET)
         for r, sentence, kind in (((401, {"codeDescription": "CLIENT_SECRET_EXPIRED"}), "venceu", "chaves"), ((401, "nada"), "não aceitou", "chaves"),
@@ -347,8 +358,6 @@ class Server(FakePluggy):
         self.enable()
         with self.assertRaisesRegex(ValueError, "já está aqui"):
             S.banks_change({"item": MOON})
-        with mock.patch.object(P, "MAX_CONNECTIONS", 1), self.assertRaisesRegex(ValueError, "limite é de 1"):
-            S.banks_change({"item": SUN})
         self.items[SUN] = {"id": SUN, "connector": {"name": "Banco Sol"}, "status": "UPDATED"}
         self.assertEqual([b["nome"] for b in S.banks_change({"item": SUN})["bancos"]["bancos"]], ["Banco Lua", "Banco Sol"])
         r = S.banks_change({"conta": ACCOUNT, "on": False})

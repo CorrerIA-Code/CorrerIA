@@ -11,7 +11,6 @@ from services import calc
 from services import income_tax
 from shared import pix_payload, qr
 
-PIX_MAX = 20
 
 
 def _name(x):
@@ -166,4 +165,4 @@ def charge(key, name, value):
 def clean_settings(aj):
     aj["dividir"] = aj.get("dividir") is True
     p = aj.get("pix") if isinstance(aj.get("pix"), dict) else {}
-    aj["pix"] = {_name(n): written_key(*pix_key(c)) for n, c in list(p.items())[:PIX_MAX] if isinstance(c, str) and _name(n) and pix_key(c)[0]}
+    aj["pix"] = {_name(n): written_key(*pix_key(c)) for n, c in p.items() if isinstance(c, str) and _name(n) and pix_key(c)[0]}

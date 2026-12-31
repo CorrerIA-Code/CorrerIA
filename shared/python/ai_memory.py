@@ -11,7 +11,9 @@ import threading
 import time
 
 ARCHIVE_FILE = os.environ.get("MEMORIA_IA_ARQ", "/share/familia/memoria_ia.json")
-MAX_SENTENCES, MAX_LETTERS = 60, 240
+MAX_LETTERS = 4_000  # de uma frase
+# Travas contra um defeito, bem acima do uso de uma casa: as frases vão em toda pergunta, e o pedido à IA tem um tamanho
+MAX_SENTENCES, MAX_TOTAL = 1_000, 60_000
 TITLE = "O que a casa pediu para lembrar (preferências da casa; use quando tiver a ver com o que você está fazendo):"
 MISNAMED = "ai_memory.json"   # o nome com que umas versões de 29/12/2026 gravaram este arquivo
 VALID_SEC = 30   # a lista lida fica guardada este tempo (outro app pode ter escrito)
@@ -197,8 +199,8 @@ def remember(text, app, who="", file=None):
     with _LOCK, _turn(file):
         item_list = _read_to_write(file)   # lê de novo: outro app pode ter escrito
         if not any(x["texto"].lower() == t.lower() for x in item_list):
-            if len(item_list) >= MAX_SENTENCES:
-                raise MemoryFailure(f"A memória já tem {MAX_SENTENCES} frases. Apague alguma.")
+            if len(item_list) >= MAX_SENTENCES or sum(len(x["texto"]) for x in item_list) + len(t) > MAX_TOTAL:
+                raise MemoryFailure("A memória está cheia. Apague alguma frase.")
             item_list.append({"id": secrets.token_hex(4), "texto": t, "em": _now_iso(), "app": str(app or ""), **({"quem": str(who)[:60]} if who else {})})
             _write(file, item_list)
     return item_list

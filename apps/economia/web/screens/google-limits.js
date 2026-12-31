@@ -4,7 +4,10 @@ import { $, arr } from "../core/boot.js";
 import { state } from "../core/state.js";
 import { manages } from "../shared/home-assistant.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
+import { draw, desenhoSvg, html, nothing, valorVivo } from "../shared/lit.js";
+import { FREE_NUMBERS, numberFields } from "../shared/number-field.js";
+import { save } from "../core/save.js";
+import { numberLook } from "./backups.js";
 import { cotaBarra } from "./integrations.js";
 
 /* O passo de travar a cota dentro do Google: quantas buscas de lojas por dia não passam do grátis do mês (o da tabela). */
@@ -16,7 +19,11 @@ export function renderDayCap(free){
 function count(n){ return Number(n).toLocaleString('pt-BR'); }
 /* card: {box, answer (o serviço na resposta do servidor), field (onde os limites da pessoa vão no pedido), shown (quais aparecem), over (além do grátis), help} */
 function limitsCard(card){
-  var all = [];
+  var all = [], free = numberFields({html:html, live:valorVivo, look:numberLook(function(){ render(all); }), save:function(key, n){
+    state.opcoes[key] = n;
+    all.forEach(function(x){ x.padrao = Math.floor(x.gratis * n / 100); if (!x.proprio){ x.limite = x.padrao; x.restam = Math.max(0, x.limite - x.usadas); } });
+    render(all); save('Salvo');
+  }});
   function render(limits){
     all = arr(limits);
     var rows = all.filter(card.shown), box = $(card.box);
@@ -25,6 +32,7 @@ function limitsCard(card){
       return html`${cotaBarra(x.nome, x, '')}${x.parou ? html`<p class="ai-st error">${x.parou}</p>` : x.limite > x.gratis ? html`<p class="ai-st error">${card.over(count(x.gratis))}</p>` : ''}`;
     })}${manages() ? html`<details class="ml-how-to"><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GAUGE)}</svg>Mudar os limites do mês</summary>
       <p class="sec-meta">${card.help}</p>
+      ${free.field('google_pct', FREE_NUMBERS.google_pct, state.opcoes.google_pct)}
       <div class="sh-row">${rows.map(function(x){
         return html`<label for=${'google-limit-' + x.id}><span>${x.nome}</span><input class="field" id=${'google-limit-' + x.id} data-limit=${x.id} type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder=${count(x.padrao)} .value=${x.proprio ? String(x.proprio) : ''}></label>`;
       })}</div></details>` : ''}`, box);

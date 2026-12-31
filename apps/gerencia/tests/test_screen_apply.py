@@ -1031,8 +1031,9 @@ class TestFields(_Screen):
         self.pg.keyboard.type("x59")
         self.assertEqual(self.pg.input_value('.page-sheet [data-lf="vezes"]'), "125", "só números, até 3")
         self.pg.wait_for_function("document.querySelector('.page-sheet .duo .help-text').textContent.includes('125x')", timeout=2000)
+        self.type_in('.page-sheet [data-lf="vezes"]', '999')
         self.click('.dialog-footer [data-a="lf-salvar"]:not([data-mais])')
-        self.assertEqual(self.texts('.page-sheet .msg-error'), ["De 2 a 120 vezes."], "mais de 120 não salva")
+        self.assertEqual(self.texts('.page-sheet .msg-error'), ["De 2 a 600 vezes."], "999 é um número errado")
 
     def test_desconto_em_reais_digita_em_centavos(self):
         # um desconto em reais (modo fixo, gravado antes dos impostos em %): o campo aceita reais e centavos

@@ -5,6 +5,7 @@ import { MODE } from "../core/state.js";
 import { cuts } from "../helpers/format.js";
 import { draw, html, chunks } from "../shared/lit.js";
 import { IC_L } from "./lists.js";
+import { memoryCost } from "../shared/memory-cost.js";
 
 // A Memória da IA (Integrações, antes do Falar): uma lista só, da casa, compartilhada por todos os apps (fica na pasta share do Home Assistant);
 // escrever uma frase, ver a lista, apagar
@@ -19,6 +20,7 @@ export function renderMemory(){
     return html`<li><span><b>${x.texto}</b><small>${src}</small></span><button
       type="button" class="ghost mem-del" data-mem="${x.id}" tabindex="-1" aria-label="Apagar">${IC_L.lixo}</button></li>`;
   })), ul);
+  $('mem-cost').textContent = memoryCost(MEM && MEM.lista);
   $('mem-search').hidden = ((MEM && MEM.lista) || []).length < 2;  // A busca rápida, com duas frases ou mais
   applyMemSearch();
 }
@@ -39,7 +41,7 @@ export function changeMemory(body, ok){
   if (MODE !== 'addon'){
     if (body.acao === 'apagar') MEM.lista = MEM.lista.filter(function(x){ return x.id !== body.id; });
     else {
-      var t = cuts(String(body.texto || '').replace(/\s+/g, ' ').trim(), 240);
+      var t = cuts(String(body.texto || '').replace(/\s+/g, ' ').trim(), 4000);
       if (t.length < 3){ toast('Escreva o que é para lembrar.'); return; }
       MEM.lista.push({id:'m' + Date.now(), texto:t, em:new Date().toISOString(), app:'EconomIA', quem:'Ana'});
     }

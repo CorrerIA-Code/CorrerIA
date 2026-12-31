@@ -4,7 +4,7 @@ from services.account_spending import account_cards, card_names, GOAL_CARDS, on_
 from services.accounts import account_name, accounts_map, bank_and_person, cash_date, day_in_statement, old_statements, paid_day, paid_for, reversal, stamp_paid, without_negative  # noqa: F401
 from services.app_color import APP_COLORS, colors, OLD_COLORS  # noqa: F401
 from services.benefit_math import benefit_cycle, miles_goals, miles_of, renewal, renewal_txt, source_of_benefit, warranty_cards, warranty_months  # noqa: F401
-from services.cash_box import _expense, _watched_items, box, cat_limit, counts_in_month, expenses_categories, expenses_comp, limit_as, month_end, month_forecast, month_limits, until_same_day  # noqa: F401
+from services.cash_box import _expense, _watched_items, box, cat_limit, counts_in_month, expenses_categories, expenses_comp, limit_as, LIMIT_WARNS, limit_warns, month_end, month_forecast, month_limits, until_same_day  # noqa: F401
 from services.categories import default_categories, description_key, learned_category, recurring_salary, SALARY  # noqa: F401
 from services.chosen_cards import CARD_GRAPHS, NOW_CARDS, REL_ALL, REL_CARDS, report_to_show  # noqa: F401
 from services.goal_math import goal_date_range, goal_progress, goals_account, months_goal, recurrence_monthly  # noqa: F401

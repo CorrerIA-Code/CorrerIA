@@ -12,6 +12,7 @@ from services import spare_parts
 from data import store
 from helpers import dates, text_inventaria as text_mod
 from services import news
+from shared.text_sizes import NAME, TEXT
 import settings
 import contextlib
 
@@ -66,7 +67,7 @@ def _clean_categories(raw, others: str, fits=None, years: bool = False) -> list[
     out, seen = [], set()
     for c in raw if isinstance(raw, list) else []:
         if isinstance(c, dict):
-            cid, name = str(c.get("id") or ""), " ".join(str(c.get("name") or "").split())[:60]
+            cid, name = str(c.get("id") or ""), " ".join(str(c.get("name") or "").split())[:NAME]
             if settings.SAFE_CAT.fullmatch(cid) and (not fits or fits(cid)) and name and cid not in seen:
                 out.append({"id": cid, "name": name, **({"cor": c["cor"]} if c.get("cor") in settings.COLORS else {}), **({"anos": c["anos"]} if years and anos_ok(c.get("anos")) else {})})
                 seen.add(cid)
@@ -99,7 +100,7 @@ def clean_dur(v) -> int:
 # O gosto de um consumível, {v: "amei" ou "odiei", por: o porquê (opcional), at: quando, by: quem marcou}. Fica com o consumível também arquivado (é
 # para saber o que vale comprar de novo); vai ao EconomIA em /api/integracao/consumiveis (gostos).
 TASTES = {"amei": "Amei", "odiei": "Odiei"}
-MAX_WHY = 300
+MAX_WHY = TEXT
 
 
 def clean_taste(v) -> dict | None:
@@ -119,8 +120,7 @@ def clean_taste(v) -> dict | None:
 # As marcas e os produtos odiados, fora do inventário (data["odiados"]: [{id, tipo: marca ou produto, nome, por?, at?, by?}]). O EconomIA nunca
 # sugere uma oferta com eles (vão em /api/integracao/consumiveis, odiados), e a IA daqui também não.
 DISLIKED_KINDS = {"marca": "Marca", "produto": "Produto"}
-MAX_DISLIKED = 200
-MAX_DISLIKED_NAME = 80
+MAX_DISLIKED_NAME = NAME
 ID_DISLIKED = re.compile(r"[A-Za-z0-9_-]{1,40}")
 
 
@@ -150,7 +150,7 @@ def clean_disliked_ones(v) -> list:
             ids.add(o["id"])
             names.add((o["tipo"], text_mod.fold(o["nome"])))
             out.append(o)
-    return out[:MAX_DISLIKED]
+    return out
 
 
 # As marcas e os produtos amados que não são um consumível daqui (data["amados"], o mesmo formato e as mesmas regras dos odiados). Chegam
@@ -241,13 +241,12 @@ def clean_arrived(v) -> str:
     return _day_until_today(v, "Comprei pela internet: o dia em que chegou, como 20/12/2026.", "O dia em que chegou não pode ser no futuro.", "Comprei pela internet: um ano a partir de 2000.")
 
 
-# ---- Emprestado para, de um item da casa ou de um bem: lentTo (com quem está) e lentAt (desde quando). O inventário lembra os últimos
+# ---- Emprestado para, de um item da casa ou de um bem: lentTo (com quem está) e lentAt (desde quando). O inventário lembra os
 # nomes (lentNames), as sugestões do campo.
-LENT_NAMES = 8
 
 
 def clean_lent(v) -> str:
-    return text(" ".join(str(v or "").split()), 60, "Emprestado para")
+    return text(" ".join(str(v or "").split()), NAME, "Emprestado para")
 
 
 def clean_lent_at(v) -> str:
@@ -258,16 +257,16 @@ def clean_lent_at(v) -> str:
 def clean_lent_names(v) -> list[str]:
     out, seen_items = [], set()
     for n in v if isinstance(v, list) else []:
-        n = " ".join(n.split())[:60] if isinstance(n, str) else ""
+        n = " ".join(n.split())[:NAME] if isinstance(n, str) else ""
         if n and text_mod.fold(n) not in seen_items:
             seen_items.add(text_mod.fold(n))
             out.append(n)
-    return out[:LENT_NAMES]
+    return out
 
 
 def _file_loan(it) -> None:
     """Num .json feito à mão: sem um nome de verdade, sem o empréstimo; sem uma data que valha, a de hoje."""
-    who = " ".join(it["lentTo"].split())[:60] if isinstance(it.get("lentTo"), str) else ""
+    who = " ".join(it["lentTo"].split())[:NAME] if isinstance(it.get("lentTo"), str) else ""
     since = it.pop("lentAt", None)
     it.pop("lentTo", None)
     if who:
@@ -310,7 +309,7 @@ def clean_expiry(v) -> str:
 
 def clean_batch(v) -> str:
     """o lote escrito na embalagem (num código GS1, até 20 letras e números)."""
-    return " ".join(text(v, 40, "lote").split())
+    return " ".join(text(v, NAME, "lote").split())
 
 
 def clean_fipe(v, year=None):
@@ -350,8 +349,6 @@ def clean_photos(v) -> list[str]:
             raise settings.ApiError(400, "Uma das fotos não foi encontrada. Envie a foto de novo.")
         if name not in out:
             out.append(name)
-    if len(out) > 12:
-        raise settings.ApiError(400, "Use no máximo 12 fotos por item.")
     return out
 
 
@@ -377,9 +374,9 @@ def file_kind(datum: bytes) -> str:
 
 
 def attachment_name(v, kind="") -> str:
-    """O nome que a pessoa vê (o do arquivo dela): uma linha, sem barras nem caracteres de controle, até 80."""
+    """O nome que a pessoa vê (o do arquivo dela): uma linha, sem barras nem caracteres de controle."""
     s = re.sub(r"[\x00-\x1f\x7f/\\]+", " ", str(v or ""))
-    s = " ".join(s.split())[:80].strip(" .")
+    s = " ".join(s.split())[:NAME].strip(" .")
     return s or ("documento.pdf" if kind == "application/pdf" else "foto." + settings.ATTACHMENT_EXT.get(kind, "jpg"))
 
 
@@ -400,7 +397,7 @@ def clean_attachments(v) -> list:
         if isinstance(a.get("nb"), str) and a["nb"]:
             x["nb"] = a["nb"][:40]
         out.append(x)
-    return out[:settings.ATTACHMENTS_MAX]
+    return out
 
 
 def _file_card(i: dict) -> None:
@@ -464,7 +461,7 @@ def with_hour(v) -> str:
 
 
 def brand_model(v, field: str) -> str:
-    """A marca ou o modelo do item: uma linha, até 60 letras; nunca um número de série, um IMEI ou um telefone."""
+    """A marca ou o modelo do item: uma linha; nunca um número de série, um IMEI ou um telefone."""
     if web_search.forbidden(v):
         raise settings.ApiError(400, f"{field} não pode ter número de série, IMEI ou telefone.")
     return web_search.cleaned(v)

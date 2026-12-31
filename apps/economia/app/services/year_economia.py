@@ -1,5 +1,5 @@
 """As compras da casa num ano, para a página do CorrerIA: uma compra é uma loja num dia. Os valores só vão quando ela pede (`dinheiro`): lá,
-a chave começa desligada. O registro de gastos guarda 400 dias: o ano passado só aparece inteiro até o começo do ano. O formato é o mesmo
+a chave começa desligada. O registro de gastos guarda o prazo da casa: com o de início (400 dias), o ano passado só aparece inteiro até o começo do ano. O formato é o mesmo
 nos 8 apps: {app, ano, desde, ate, feito: {n, um, muitos}, pessoas: {nome: n}, meses: {"2026-07": n}, mais: [frase] [, dinheiro:
 [frase]]}."""
 from services import charts_economia as G

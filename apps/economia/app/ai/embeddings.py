@@ -21,7 +21,7 @@ from shared import api_versions
 
 DIM = 768
 KIND, TAKES_TASK, TASK_TEXT = "SEMANTIC_SIMILARITY", "gemini-embedding-001", "task: sentence similarity | query: "  # só esse modelo aceita o tipo à parte; nos outros, vai no texto
-BATCH = 100  # o máximo de textos por pedido, nos dois caminhos
+BATCH = 100  # os textos por pedido, no CorrerIA que ainda não diz quantos cabem (o de agora diz, no limites do central.json)
 MAX_TEXT = 2000
 GEMINI = "https://generativelanguage.googleapis.com/{v}"  # a versão vem da tabela (shared/api_versions.py); SENTIDO_GEMINI no ambiente troca (os testes)
 _NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # a central fica dentro do Home Assistant
@@ -96,7 +96,7 @@ def via_correria(texts, central, key, app, timeout=20):
     emb = (central or {}).get("embeddings") if isinstance(central, dict) else None
     if not isinstance(emb, dict) or not str(emb.get("rota") or "").startswith("/"):
         raise SemanticError("O CorrerIA ainda não tem a chave do Gemini.", 503)
-    body = json.dumps({"textos": [clean_text(t) for t in texts[:BATCH]], "tipo": KIND}).encode("utf-8")
+    body = json.dumps({"textos": [clean_text(t) for t in texts], "tipo": KIND}).encode("utf-8")
     last = SemanticError("Sem conexão com o CorrerIA.")
     for base in (central.get("url"), central.get("ip_url")):
         if not str(base or "").startswith(("http://", "https://")):
@@ -116,7 +116,7 @@ def via_correria(texts, central, key, app, timeout=20):
         except (OSError, ValueError):
             continue
         vs = d.get("vetores") if isinstance(d, dict) else None
-        if not isinstance(vs, list) or len(vs) != len(texts[:BATCH]) or not all(isinstance(v, list) and v for v in vs):
+        if not isinstance(vs, list) or len(vs) != len(texts) or not all(isinstance(v, list) and v for v in vs):
             raise SemanticError("O CorrerIA respondeu sem os vetores.")
         return str(d.get("modelo") or emb.get("modelo") or ""), vs
     raise last
@@ -167,7 +167,14 @@ class Cache:
             os.replace(tmp, self.file)
 
 
-def vectors(texts, ask_for, cache, model, dim=DIM, again=True):
+def batch_of(central):
+    """Quantos textos cabem num pedido, pelo que o CorrerIA diz no central.json."""
+    limits = central.get("limites") if isinstance(central, dict) else None
+    n = limits.get("textos_por_pedido") if isinstance(limits, dict) else None
+    return n if type(n) is int and n > 0 else BATCH
+
+
+def vectors(texts, ask_for, cache, model, dim=DIM, again=True, size=BATCH):
     """{texto: vetor unitário} de todos os textos: os do cache e, os que faltam, por pedir(lote) → (modelo, vetores), de
     LOTE em LOTE. modelo: o que o caminho usa (o do CorrerIA vem na resposta; muda a chave do cache). Erro: SemanticError.
     A resposta veio de outro modelo: começa de novo com ele, porque os vetores de dois modelos não se comparam."""
@@ -176,12 +183,12 @@ def vectors(texts, ask_for, cache, model, dim=DIM, again=True):
     for t in uniques:
         v = cache.grab(model, dim, t)
         (out.__setitem__(t, v) if v else still_missing.append(t))
-    for i in range(0, len(still_missing), BATCH):
-        batch = still_missing[i:i + BATCH]
+    for i in range(0, len(still_missing), size):
+        batch = still_missing[i:i + size]
         mod, vs = ask_for(batch)
         cache.put(mod, dim, list(zip(batch, vs)))
         if mod != model and again:
-            return vectors(texts, ask_for, cache, mod, dim, again=False)
+            return vectors(texts, ask_for, cache, mod, dim, again=False, size=size)
         for t, v in zip(batch, vs):
             out[t] = unit_price(v)
     return out

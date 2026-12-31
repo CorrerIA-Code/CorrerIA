@@ -304,7 +304,8 @@ def emails_post(p, c, person, key):
         r["emails"]["lendo"] = True  # a leitura pode não ter começado
         return r
     elif p == "/api/emails/lojas":  # De que lojas chegaram e-mails de pedido
-        return {"lojas": context.EMAILS.stores()}
+        turn = c.get("vez")
+        return context.EMAILS.stores(turn if type(turn) is int and 0 <= turn < 100 else 0)
     elif p in ("/api/emails/fazer", "/api/emails/dispensar"):
         mid = str(c.get("id") or "")
         if mid not in _login_emails(key):

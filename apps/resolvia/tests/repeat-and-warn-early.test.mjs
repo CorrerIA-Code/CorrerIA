@@ -8,7 +8,7 @@ import { pinned, nextOne, first, following, label, interval, firstMonth } from "
 import { Recurring } from "../rootfs/app/services/recurring.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";
 import { dueToday, dueText, alertSettings, DueAlert } from "../rootfs/app/services/due-alert.js";
-import { Stored, STORES } from "../rootfs/app/data/deleted.js";
+import { Stored } from "../rootfs/app/data/deleted.js";
 import { appDatabase } from "../rootfs/app/data/tables.js";
 import { Backups } from "../rootfs/app/data/data.js";
 import { hostOf, render, text, click, labels } from "./_lit.mjs";
@@ -141,7 +141,7 @@ describe("Apagados dos últimos 30 dias", () => {
     const other = new Stored(appDatabase(dir, fakeLog()), fakeLog(), { agora: () => clock.t });
     assert.deepEqual(other.fora(nobody).map((x) => [x.item.summary, x.nome]), [["Pão", "Mercado"], ["Leite", "Mercado"], ["Pagar a luz", "Casa"]]);
     assert.deepEqual(other.fora((l) => new Set(l === "todo.mercado" ? ["pao"] : [])).map((x) => x.item.summary), ["Leite", "Pagar a luz"], "o que está de novo na lista não aparece");
-    clock.t += STORES - 86400000;
+    clock.t += 29 * 86400000;
     assert.deepEqual(other.fora(nobody).map((x) => x.item.summary), ["Pão", "Leite"]);
     other.limpa();
     assert.equal(kept(dir, "apagados").itens.length, 2);
@@ -157,8 +157,18 @@ describe("Apagados dos últimos 30 dias", () => {
     g.replaceIds({ "todo.outra": "todo.nova" });
     g.replaceIds({ "todo.casa": "todo.lar" });
     assert.equal(g.itens[0].lista, "todo.lar");
-    g.didDelete("todo.casa", "Casa", Array.from({ length: 900 }, (_, i) => X(`Item ${i}`)));
-    assert.equal(g.itens.length, 901, "todas as dos últimos 30 dias");
+    g.didDelete("todo.casa", "Casa", Array.from({ length: 2000 }, (_, i) => X(`Item ${i}`)));
+    assert.equal(g.itens.length, 2001, "quem apaga uma lista grande não perde os primeiros");
+    const names = () => new Set();
+    g.agora = () => Date.now() + 60 * 86400000;
+    assert.equal(g.fora(names).length, 0, "30 dias, o de início");
+    g.options = () => ({ apagados_dias: 90 });
+    assert.equal(g.fora(names).length, 2001);
+    g.agora = () => Date.now() + 9000 * 86400000;
+    g.options = () => ({ apagados_dias: 0 });
+    assert.equal(g.fora(names).length, 2001, "com o Sempre, nenhum sai");
+    g.didDelete("todo.casa", "Casa", [{ ...X("Com foto"), tinha: { photos: ["00112233445566aa.jpg"] } }]);
+    assert.deepEqual([...g.files()], ["00112233445566aa.jpg"], "a foto espera com a tarefa");
     g.zerar();
     g.zerar();
     assert.deepEqual(g.itens, []);
@@ -234,7 +244,7 @@ describe("Apagados dos últimos 30 dias", () => {
     await p._bringsBack(p._form.list[0]);
     assert.deepEqual([cameBack[0].l.id, cameBack[0].tinha.room, cameBack[0].tinha.regra], ["todo.casa", "sala", { days: 7 }]);
     assert.deepEqual(notices, ["De volta em Casa"]);
-    assert.match(text(p._renderDeleted()), /Nada apagado nos últimos 30 dias\./);
+    assert.match(text(p._renderDeleted()), /Nada apagado\./);
     p.falta = { oque: "os pontos", porque: "Sem conexão." };
     await p._bringsBack(p._form.list[0] || { ...x });
     assert.match(notices[1], /“Pagar a luz” voltou, mas faltou salvar os pontos\./);

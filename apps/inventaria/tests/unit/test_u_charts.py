@@ -373,7 +373,7 @@ class InServer(UnitBase):
         S.STORE.settings.update(consumiveis=False, garantia=False)
         self.assertIn("indicadores", {f["nome"] for f in definitions.item_list(only_enabled=True)}, "1.185.0: os itens da casa bastam (os valiosos)")
         d = next(f for f in definitions.item_list(only_enabled=True) if f["nome"] == "indicadores")["descricao"]
-        self.assertIn("R$ 1 mil ou mais sem foto", d)
+        self.assertIn("itens valiosos da casa sem foto", d)
         self.assertNotIn("nota", d, "1.190.0: sem a nota")
         S.STORE.settings["itens"] = False
         self.assertNotIn("indicadores", {f["nome"] for f in definitions.item_list(only_enabled=True)}, "nada ligado: sai da lista")

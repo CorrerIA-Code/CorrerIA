@@ -10,6 +10,7 @@ from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import registers
 from assistant import email_bills
+from shared.text_sizes import NAME, TEXT
 
 
 def _auto_asset(d, a, today):
@@ -20,7 +21,7 @@ def _auto_asset(d, a, today):
         try:
             aj["ben_dias"] = calc.other_number("dias", a["a_cada"])
         except ValueError:
-            raise definitions.ToolError("a_cada: de 1 a 365 dias.") from None
+            raise definitions.ToolError("a_cada: de 1 a 3650 dias.") from None
         mud.append(f"a cada {aj['ben_dias']} dias")
     if a.get("horario") is not None:
         h = str(a["horario"]).strip()
@@ -69,7 +70,6 @@ def _use_benefit(d, a, today):
     if miles:
         qty_count = float(round(qty_count))
     b["usos"] = (b.get("usos") or []) + [{"id": "u-" + shared_data.uid(), "data": data.isoformat(), "qtd": qty_count}]
-    b["usos"] = b["usos"][-200:]
     if miles:
         m = calc.miles_of(b, today)
         return f"Resgate anotado em {b.get('nome')}{' · ' + b['pessoa'] if b.get('pessoa') else ''}: {calc.fmt_num(qty_count, 0)} milhas. Ficam {calc.fmt_num(m['saldo'], 0)}."
@@ -79,12 +79,11 @@ def _use_benefit(d, a, today):
 
 
 # Cadastrar, mudar e apagar um benefício, com as regras do save_benefit da tela
-MAX_BENEFITS = 200
 
 
 def _benefit_source(d, v):
     """«fixo:<id>» ou «conta:<id>» pelo nome de um fixo ou de um banco cadastrado; vazio fica sem origem."""
-    v = values._text(v, 80)
+    v = values._text(v, NAME)
     if not v:
         return ""
     if re.fullmatch(r"(fixo|conta):[A-Za-z0-9_-]+", v):
@@ -115,8 +114,8 @@ def _benefit_fields(b, a, today, d=None):
         n = a["garantia_meses"]
         if not calc.warranty_months(b):
             raise definitions.ToolError("garantia_meses: só num benefício de garantia estendida (o nome diz).")
-        if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 120:
-            raise definitions.ToolError("garantia_meses: um número de 1 a 120.")
+        if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 600:
+            raise definitions.ToolError("garantia_meses: um número de 1 a 600.")
         b["garantia_meses"] = n
     if "total" in a and account:
         b["total"] = values._value(a.get("total"), "total")
@@ -147,13 +146,13 @@ def _benefit_fields(b, a, today, d=None):
         else:
             b.pop("validade", None)
     if "observacao" in a:
-        if values._text(a.get("observacao"), 80):
-            b["obs"] = values._text(a.get("observacao"), 80)
+        if values._text(a.get("observacao"), NAME):
+            b["obs"] = values._text(a.get("observacao"), NAME)
         else:
             b.pop("obs", None)
     if "descricao" in a:
-        if values._text(a.get("descricao"), 200):
-            b["descricao"] = values._text(a.get("descricao"), 200)
+        if values._text(a.get("descricao"), TEXT):
+            b["descricao"] = values._text(a.get("descricao"), TEXT)
         else:
             b.pop("descricao", None)
     if "site" in a:
@@ -183,16 +182,14 @@ def _benefit_text(b):
 
 
 def _new_benefit(d, a, today):
-    name = values._text(a.get("nome"), 60)
+    name = values._text(a.get("nome"), NAME)
     if not name:
         raise definitions.ToolError("Falta o nome do benefício.")
     if a.get("tipo") not in ("saldo", "contagem", "vantagem"):
         raise definitions.ToolError("tipo: saldo (um valor para gastar), contagem (uma quantidade de usos) ou vantagem.")
-    if not values._text(a.get("descricao"), 200):
+    if not values._text(a.get("descricao"), TEXT):
         raise definitions.ToolError("Falta a descricao: o que é, para que serve e como usar, pelo que a pessoa mandou e pelo que você sabe.")
     bs = d.setdefault("beneficios", [])
-    if len(bs) >= MAX_BENEFITS:
-        raise definitions.ToolError(f"Já há {MAX_BENEFITS} benefícios cadastrados.")
     if any(isinstance(x, dict) and x.get("tipo") != "milhas" and values._norm(x.get("nome")) == values._norm(name) for x in bs):
         raise definitions.ToolError(f"Já há um benefício «{name}». Para mudar, use gerencia_editar_beneficio.")
     b = {"id": "bn-" + shared_data.uid(), "nome": name, "origem": _benefit_source(d, a.get("origem")), "tipo": a["tipo"],
@@ -212,7 +209,7 @@ def _edit_benefit(d, a, today):
     if not any(k in a for k in ("nome", "total", "moeda", "renova", "cada", "validade", "observacao", "descricao", "site", "cartoes", "garantia_meses")):
         raise definitions.ToolError("Nada a mudar: mande nome, total, moeda, renova, validade, observacao, descricao, site, cartoes ou garantia_meses (ou apagar true).")
     if "nome" in a:
-        name = values._text(a.get("nome"), 60)
+        name = values._text(a.get("nome"), NAME)
         if not name:
             raise definitions.ToolError("O nome não pode ficar vazio.")
         b["nome"] = name
@@ -225,7 +222,7 @@ def read_file_text(the_what, r):
     """O que a IA daqui leu do arquivo, em texto, para a IA do CorrerIA propor a mudança (nada foi gravado)."""
     if the_what == "beneficios":
         out = []
-        for b in (r.get("beneficios") or [])[:12]:
+        for b in r.get("beneficios") or []:
             if b.get("tipo") == "vantagem":
                 how_much = "vantagem"
             elif b.get("tipo") == "saldo":
@@ -244,10 +241,8 @@ def read_file_text(the_what, r):
     entry, invs = r.get("lancamentos") or [], r.get("investimentos") or []
     out = [f"- {x.get('descricao') or 'Sem descrição'}: {values._brl(float(x.get('valor') or 0))} ({'recebimento' if x.get('tipo') == 'receita' else 'gasto'}"
            + (f", {values._dm(x['data'])}" if x.get("data") else "") + (f", parcela {x['parcela_atual']}/{x['parcelas_total']}" if x.get("parcelas_total") else "") + ")"
-           for x in entry[:20]]
-    out += [f"- investimento {x.get('nome') or ''}: {values._brl(float(x.get('valor') or x.get('aporte') or 0))}" for x in invs[:5]]
-    if len(entry) > 20:
-        out.append(f"- e mais {len(entry) - 20}")
+           for x in entry]
+    out += [f"- investimento {x.get('nome') or ''}: {values._brl(float(x.get('valor') or x.get('aporte') or 0))}" for x in invs]
     if not out:
         return ("Não há gastos, recebimentos nem investimentos no arquivo. Se for um saldo, um crédito, um vale ou um benefício, leia de novo "
                 "com o_que beneficios ou cadastre com gerencia_novo_beneficio pelo que a pessoa disse.")
@@ -256,25 +251,23 @@ def read_file_text(the_what, r):
 
 def _new_miles_program(d, a, today):
     """O save_miles da tela, num programa novo: o nome, de quem é, o saldo de hoje, o nível e o que vence."""
-    name = values._text(a.get("nome"), 40)
+    name = values._text(a.get("nome"), NAME)
     if not name:
         raise definitions.ToolError("Diga o programa.")
     balance = calc.num(a.get("saldo"), -1)
     if isinstance(a.get("saldo"), bool) or balance < 0:
         raise definitions.ToolError("saldo: as milhas de hoje, 0 ou mais.")
-    person = values._text(a.get("pessoa"), 40)
+    person = values._text(a.get("pessoa"), NAME)
     bs = d.setdefault("beneficios", [])
-    if len(bs) >= MAX_BENEFITS:
-        raise definitions.ToolError(f"Já há {MAX_BENEFITS} benefícios cadastrados.")
     if any(isinstance(x, dict) and x.get("tipo") == "milhas" and values._norm(x.get("nome")) == values._norm(name) and values._norm(x.get("pessoa")) == values._norm(person) for x in bs):
         raise definitions.ToolError(f"Já há o programa «{name}»{' de ' + person if person else ''}. Para o saldo, use gerencia_atualizar_milhas.")
     b = {"id": "bn-" + shared_data.uid(), "tipo": "milhas", "nome": name, "origem": "", "saldo": int(round(balance)), "saldo_em": today.isoformat(), "usos": []}
     if person:
         b["pessoa"] = person
-    if values._text(a.get("nivel"), 40):
-        b["nivel"] = values._text(a.get("nivel"), 40)
-    if values._text(a.get("observacao"), 80):
-        b["obs"] = values._text(a.get("observacao"), 80)
+    if values._text(a.get("nivel"), NAME):
+        b["nivel"] = values._text(a.get("nivel"), NAME)
+    if values._text(a.get("observacao"), NAME):
+        b["obs"] = values._text(a.get("observacao"), NAME)
     batches = []
     for l in a.get("vencem") if isinstance(a.get("vencem"), list) else []:
         q = calc.num((l or {}).get("quantidade"), 0) if isinstance(l, dict) else 0

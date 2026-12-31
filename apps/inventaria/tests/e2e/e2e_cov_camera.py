@@ -37,7 +37,7 @@ async def body(r, p):
          [False, "true", "false", [True, False, True], True, "Pronto (1)", 1, True, 0, False],
          "a câmera do app: a lanterna, dois toques seguidos e a janela que fechou antes da foto")
     r.eq(await js("""const res = []; T.CFG_ALL = true; location.hash = '#/config'; await dorme(120); T.renderView(false); res.push(/uma de cada vez/.test(tx('#p-import .lead'))); T.CFG_ALL = false; let titulo = []; T.camera = (cb, o) => { titulo.push([o.title, o.max]); }; T.openEditor({ room: 'sala' }); await dorme(120); await clica('[data-ed="anx-cam"]'); await sai(); T.openRoomEdit('sala'); await dorme(120); await clica('[data-re="camera"]'); await sai(); res.push(titulo); return res"""),
-         [True, [["Foto do documento", 1], ["Fotos do cômodo", 12]]],
+         [True, [["Foto do documento", 1], ["Fotos do cômodo", float("inf")]]],
          "no app do Android: o importar em partes e o Tirar foto dos anexos e do cômodo")
     r.eq(await js("""const res = [], tb = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (f) { f(null); }; const c = document.createElement('canvas'); c.width = c.height = 4; await T.toJpeg(c, 100, 0.8).catch((e) => res.push(e.message)); HTMLCanvasElement.prototype.toBlob = tb; return res"""),
          ["Não consegui processar a foto."],

@@ -10,9 +10,9 @@ import re
 from ai import web_search
 from data import tables
 from shared import strip_ids
+from shared.text_sizes import NAME
 
-BY_ITEM, FOUND_ONES = 12, 8  # quantas cabem num item e quantas uma busca traz
-NAME_MAX, CODE_MAX, EVERY_LIMIT = 60, 40, 3650
+NAME_MAX, CODE_MAX, EVERY_LIMIT = NAME, NAME, 3650
 SOURCES_MAX = 30
 ID_RE = re.compile(r"[a-z0-9]{4,16}")
 _DOMAIN = re.compile(r"(?:www\.)?((?:[a-z0-9-]{1,63}\.)+[a-z]{2,24})", re.I)
@@ -75,7 +75,7 @@ def clean(v) -> list:
         at = x.get("em")
         p["em"] = at[:10] if isinstance(at, str) and re.match(r"\d{4}-\d{2}-\d{2}", at) else ""
         out.append({k: p[k] for k in ("id", "nome", "codigo", "cada", "url", "site", "em") if k in p})
-    return out[:BY_ITEM]
+    return out
 
 
 def writing(v: dict) -> dict:
@@ -105,8 +105,6 @@ def by(item_list: list, new_one: dict, pid: str = "", today: str = "") -> tuple[
         raise Err("Esta peça não está mais no item. Atualize a página.")
     if any(is_equal(new_one, p) for p in item_list if p is not before):
         raise Err(f"{name_of(new_one)} já está guardado.")
-    if not before and len(item_list) >= BY_ITEM:
-        raise Err(f"Cabem {BY_ITEM} peças em cada item. Tire uma antes.")
     if before:
         source = {k: before[k] for k in ("url", "site") if k in before} if is_equal(before, new_one) else {}
         p = {"id": before["id"], **new_one, **source, "em": before["em"]}
@@ -147,7 +145,7 @@ def question(brand, model, category, stashes: str = "") -> tuple[str, str]:
         f"- codigo: o código da peça como está na página, até {CODE_MAX} letras e números. Sem o código, não traga a peça.",
         "- dias: de quantos em quantos dias se troca, se a página diz (6 meses = 180, 1 ano = 365); senão, 0.",
         "- url: a página da busca onde este código está escrito.",
-        f"No máximo {FOUND_ONES} peças. Não invente código nem endereço. Não achou: {{\"pecas\": []}}.",
+        "Todas as que achar. Não invente código nem endereço. Não achou: {\"pecas\": []}.",
     ] if x)
     return p, instr
 
@@ -205,4 +203,4 @@ def found(text, data, sources: list) -> list:
         p = {"nome": name[0].upper() + name[1:], "codigo": code, "cada": each_of_page(x.get("dias")), "url": source["url"], "site": source["site"] or web_search.site_of(source["url"])}
         if not any(is_equal(p, o) for o in out):
             out.append({"id": _id(p, {o["id"] for o in out}), **p})
-    return out[:FOUND_ONES]
+    return out

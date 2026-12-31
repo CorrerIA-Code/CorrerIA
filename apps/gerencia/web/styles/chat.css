@@ -54,7 +54,7 @@
 .ch-menu { display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
 .ch-op { display: flex; align-items: center; gap: 12px; min-height: var(--height, 50px); padding: 0 12px; border-radius: 12px; font-size: 16px; font-weight: 500; color: var(--text); text-align: left; }
 .ch-op .ic { color: var(--accent-text); }
-.ch-prevs { display: flex; flex-direction: column; gap: 6px; }
+.ch-prevs { display: flex; flex-direction: column; gap: 6px; max-height: 34vh; overflow-y: auto; }
 .ch-prev { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 6px; border-radius: 12px; background: var(--card-2); font-size: 14px; }
 .ch-prev img, .ch-prev .ai-pdf { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; flex: none; display: grid; place-items: center; }
 .ch-prev > span:not(.ai-pdf) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

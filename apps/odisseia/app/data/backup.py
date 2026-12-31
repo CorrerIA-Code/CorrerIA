@@ -25,7 +25,7 @@ from services import streaming
 from services import titles
 from services import watched
 import settings
-from shared import safe_files, upload_parts
+from shared import kept_copies, safe_files, upload_parts
 from shared.dates import day_or_none
 from shared.text import fold_symbols
 import contextlib
@@ -97,16 +97,14 @@ def make_backup():
         except OSError as e:  # A pasta share cheia ou fora
             settings.log("Backup: não gravou na pasta share", e)
             raise ValueError(settings.NO_SHARE) from e
-        for b in backups()[10:]:
+        for b in kept_copies.surplus(backups(), kept_copies.how_many(store._choices(), "backup_guardar", settings.BACKUPS)):
             with contextlib.suppress(OSError):
                 os.remove(os.path.join(settings.BACKUPS, b["nome"]))
         return name
 
 
 # Dados › Criar backup sozinho, ligado de início
-BACKUP_DAYS = 7
 BACKUP_TICK = 3600
-BACKUP_FREE = 2_000_000_000  # o sozinho nunca enche o disco: com menos que isto livre, espera; o botão continua valendo
 
 
 def free_space():
@@ -115,9 +113,9 @@ def free_space():
 
 
 def without_space():
-    """Menos de 2 GB livres. Sem a resposta (a pasta que não existe), há espaço."""
+    """Menos espaço livre do que a casa quer deixar. Sem a resposta (a pasta que não existe), há espaço."""
     try:
-        return free_space() < BACKUP_FREE
+        return free_space() < kept_copies.spare(store._choices())
     except OSError:
         return False
 
@@ -128,13 +126,13 @@ def missing_backup():
         os.makedirs(settings.BACKUPS, exist_ok=True)
     except OSError:
         return False
-    limit = datetime.now() - timedelta(days=BACKUP_DAYS)
+    limit = datetime.now() - timedelta(days=kept_copies.days(store._choices()))
     return os.access(settings.BACKUPS, os.W_OK) and not any(datetime.fromisoformat(b["em"]) > limit for b in backups())
 
 
 def auto_backup():
     """O mesmo arquivo do Criar backup, um por semana, sem ninguém tocar. Desligado, com os dados sem abrir, sem nenhum título, com
-    outro backup no meio ou com menos de 2 GB livres, nada. Devolve o nome do que criou, ou ""."""
+    outro backup no meio ou com pouco espaço livre, nada. Devolve o nome do que criou, ou ""."""
     if not BACKUP_LOCK.acquire(blocking=False):
         return ""
     try:
@@ -142,7 +140,7 @@ def auto_backup():
         if isinstance(d, store._DidNotOpen) or not d["ajustes"]["backup_auto"] or not d["titulos"] or not missing_backup():
             return ""
         if without_space():
-            settings.log("Backup sozinho: parado, há menos de 2 GB livres na pasta share.")
+            settings.log("Backup sozinho: parado, falta espaço livre na pasta share.")
             return ""
         name = make_backup()
         settings.log("Backup sozinho:", name)

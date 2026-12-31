@@ -45,11 +45,12 @@
       <div class="set-head"><h2 id="h-memoria"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sparkles}}</svg></span>Memória da IA</h2><p class="sec-meta">O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.</p></div>
       <div class="set-row mem-field">
         <div><h3 class="set-t field-title"><label for="memTexto">O que lembrar</label></h3></div>
-        <textarea class="field" id="memTexto" rows="1" maxlength="240" placeholder="O café é sempre o da marca azul" aria-label="O que lembrar"></textarea>
+        <textarea class="field" id="memTexto" rows="1" maxlength="4000" placeholder="O café é sempre o da marca azul" aria-label="O que lembrar"></textarea>
       </div>
       <div class="row-form"><button type="button" class="btn new-button" id="mem-save"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg>Adicionar na memória</button></div>
       <div class="search-quick" id="mem-search" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input type="search" id="mem-search-in" class="field" placeholder="Procurar" aria-label="Procurar na memória" autocomplete="off" enterkeyhint="search"><button type="button" class="search-x" id="mem-search-x" aria-label="Limpar a busca" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button></div>
       <div class="search-nothing" id="mem-search-nothing" role="status" hidden></div>
+      <p class="hint" id="mem-cost"></p>
       <ul class="mem-list" id="mem-list"></ul>
     </section>
     <section class="panel settings only-ai" aria-labelledby="h-falar">
@@ -60,6 +61,7 @@
         <select class="field" id="ai-speech" aria-label="Passar a fala para texto"></select>
       </div>
       <p class="sec-meta" id="speech-outside" hidden></p>
+      <div id="speech-numbers"></div>
       <div class="row-form"><button type="button" class="ghost big" id="speech-test"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon rotate-cw}}</svg>Verificar de novo</button></div>
       <div class="instructions-box" id="speech-how-to" hidden><b>Como configurar</b><ol class="instructions">
         <li>Com o <a class="site" href="https://www.nabucasa.com/" target="_blank" rel="noopener noreferrer">Home Assistant Cloud</a>, a fala para texto já vem pronta.</li>

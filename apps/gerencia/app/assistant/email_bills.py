@@ -13,6 +13,7 @@ from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import entries
 from assistant import fixed
+from shared.text_sizes import NAME, TEXT
 
 
 def _bank_notice_sensors(d, a, _today):
@@ -23,8 +24,8 @@ def _bank_notice_sensors(d, a, _today):
         return f"{x['nome']} ({x['ent']})" + (f", de {chosen.get(x['ent']) or x['pessoa']}" if chosen.get(x["ent"]) or x["pessoa"] else "")
     if not a.get("sensor"):
         used, others = [show(x) for x in house if x["ent"] in chosen], [show(x) for x in house if x["ent"] not in chosen]
-        return (("Trazem as compras: " + "; ".join(used) if used else "Nenhum sensor traz as compras") + (". Outros que podem trazer: " + "; ".join(others[:20]) if others else "") + ".")
-    asked = values._text(a["sensor"], 200)
+        return (("Trazem as compras: " + "; ".join(used) if used else "Nenhum sensor traz as compras") + (". Outros que podem trazer: " + "; ".join(others) if others else "") + ".")
+    asked = values._text(a["sensor"], TEXT)
     found = next((x for x in house if x["ent"] == asked.lower() or calc._strip_accent(x["nome"]).lower() == calc._strip_accent(asked).lower()), None)
     if a.get("usar") is False:
         ent = found["ent"] if found else asked.lower()
@@ -34,7 +35,7 @@ def _bank_notice_sensors(d, a, _today):
     elif not found:
         raise definitions.ToolError(f"Não achei o sensor «{asked}». Sem o sensor, esta ferramenta lista os que servem.")
     else:
-        chosen[found["ent"]] = values._text(a.get("de_quem"), 40) or chosen.get(found["ent"], "")
+        chosen[found["ent"]] = values._text(a.get("de_quem"), NAME) or chosen.get(found["ent"], "")
     d["ajustes"]["compras_sensores"] = notice_sensors.clean_choices(chosen)
     return f"{found['nome'] if found else asked}: {'não traz mais' if a.get('usar') is False else 'traz'} as compras do aviso do banco."
 

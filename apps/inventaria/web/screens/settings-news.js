@@ -4,7 +4,7 @@ import { oti, sectionIcon } from "../components/item-row.js";
 import { fail, toast } from "../components/toast.js";
 import { renderView } from "../core/render.js";
 import { base } from "../core/router.js";
-import { S, aiOn, someApp, appsOn, newsOn, pcOn } from "../core/state.js";
+import { houseNumber, S, aiOn, someApp, appsOn, newsOn, pcOn } from "../core/state.js";
 import { checkRev } from "../core/sync.js";
 import { $, LS, ic, icTxt, money, parseMoney, plural } from "../helpers/format.js";
 import { ofHome } from "../shared/house.js";
@@ -14,6 +14,7 @@ import { refuse } from "../shared/refuse-field.js";
 import { appsDetHtml, pcDetHtml } from "./phone-apps.js";
 import { SEC_MAX, secWait, secMin, setSecWait } from "./report.js";
 import { paintSearch, saveSearchQuery, switchHtml } from "./settings-integrations.js";
+import { COPY_NUMBERS, DELETED_NUMBERS, FREE_NUMBERS, moreOptions, PHOTO_NUMBERS, VOICE_NUMBERS, numberText, rangeText } from "../shared/number-field.js";
 
 // Opções: o que muda o jeito de cadastrar e de ver o inventário, para a casa toda Novidades › o aviso no celular, o mesmo componente dos apps da
 // família (o modelo é o do GerencIA): Conferir sozinho, o Horário (uma caixa do app, de meia em meia hora, sem o AM/PM do celular) e A cada, lado a
@@ -21,6 +22,12 @@ import { paintSearch, saveSearchQuery, switchHtml } from "./settings-integration
 // são os ligados a ela no Home Assistant) e Testar no meu celular, na largura toda, embaixo. Um número com as opções prontas em botões (eram caixas
 // de seleção) e o Outro, com o lápis, no fim: marcado, o número fica logo abaixo, no mesmo campo. O guardado que não é um dos prontos abre com o
 // Outro marcado; fora da faixa, a frase embaixo diz qual é, e nada é gravado
+// Dados › quantas cópias guardar, de quanto em quanto tempo e quanto deixar livre: o campo é o mesmo nos oito módulos (o shared/browser/number-field.js)
+const copies = (key) => {
+  const o = { ...COPY_NUMBERS, ...DELETED_NUMBERS, ...FREE_NUMBERS, ...VOICE_NUMBERS, ...PHOTO_NUMBERS }[key], say = (n) => numberText(o, n);
+  return { nome: o.title, ic: o.icon, prontos: o.ready, botao: say, antes: "", un: o.unit, digitos: String(o.high).length, min: o.low, max: o.high, faixa: rangeText(o),
+    agora: () => houseNumber(key), pinta: () => renderView(false), salvar: (n) => saveNews({ [key]: n }, `${o.title}: ${say(n)}`) };
+};
 export const EACH = {
   "news-every": { nome: "A cada", ic: "refresh", prontos: [7, 15, 30], botao: (n) => `${n} dias`, antes: "A cada", un: ["dia", "dias"], max: 365, faixa: "De 1 a 365 dias.",
     agora: () => +S.settings.news_every || 0, pinta: () => renderView(false),
@@ -28,9 +35,18 @@ export const EACH = {
   "recall-every": { nome: "A cada", ic: "refresh", prontos: [7, 15, 30], botao: (n) => `${n} dias`, antes: "A cada", un: ["dia", "dias"], max: 365, faixa: "De 1 a 365 dias.",
     agora: () => +(S.busca || {}).recall_every || 0, pinta: () => paintSearch(),
     salvar: (n) => saveSearchQuery(() => API.put("api/settings", { recall_every: n }), (x) => (x.recall_every === 1 ? "Conferir recalls todo dia" : `Conferir recalls a cada ${x.recall_every} dias`)) },
-  "recall-max": { nome: "Itens por mês", ic: "calendar", prontos: [5, 10, 20, 50], botao: (n) => `Até ${n}`, antes: "Até", un: ["item", "itens"], max: 100, faixa: "De 1 a 100 itens por mês.",
+  "recall-max": { nome: "Itens por mês", ic: "calendar", prontos: [5, 10, 20, 50], botao: (n) => `Até ${n}`, antes: "Até", un: ["item", "itens"], max: 1000, digitos: 4, faixa: "De 1 a 1000 itens por mês.",
     agora: () => +(S.busca || {}).recall_max || 0, pinta: () => paintSearch(),
     salvar: (n) => saveSearchQuery(() => API.put("api/settings", { recall_max: n }), (x) => `Até ${plural(x.recall_max, "item", "itens")} por mês`) },
+  "warranty-days": { nome: "Garantia: quantos dias antes", ic: "calendar", prontos: [7, 15, 30, 60], botao: (n) => `${n} dias`, antes: "", un: ["dia", "dias"], max: 365, faixa: "De 1 a 365 dias.",
+    agora: () => houseNumber("garantia_dias"), pinta: () => renderView(false), salvar: (n) => saveNews({ garantia_dias: n }, `Aviso da garantia: ${plural(n, "dia", "dias")} antes`) },
+  "return-days": { nome: "Devolver: quantos dias antes", ic: "package", prontos: [1, 2, 3, 5], botao: (n) => plural(n, "dia", "dias"), antes: "", un: ["dia", "dias"], max: 30, faixa: "De 1 a 30 dias.",
+    agora: () => houseNumber("devolver_dias"), pinta: () => renderView(false), salvar: (n) => saveNews({ devolver_dias: n }, `Aviso de devolver: ${plural(n, "dia", "dias")} antes`) },
+  "warranty-window": { nome: "O gráfico mostra as que acabam nos próximos", ic: "bars", prontos: [30, 90, 180, 365], botao: (n) => `${n} dias`, antes: "", un: ["dia", "dias"], min: 30, max: 730, faixa: "De 30 a 730 dias.",
+    agora: () => houseNumber("garantia_grafico"), pinta: () => renderView(false), salvar: (n) => saveNews({ garantia_grafico: n }, `Garantias vencendo: os próximos ${n} dias`) },
+  "valuable-from": { nome: "Um item é valioso a partir de", ic: "wallet", prontos: [500, 1000, 5000], botao: (n) => money(n), antes: "R$", digitos: 13, max: 1e7, faixa: "De R$ 1 a R$ 10.000.000.",
+    agora: () => houseNumber("valioso_reais"), pinta: () => renderView(false), salvar: (n) => saveNews({ valioso_reais: n }, `Item valioso: a partir de ${money(n)}`) },
+  "backup-days": copies("backup_dias"), "backup-keep": copies("backup_guardar"), "backup-spare": copies("backup_livre"), "versions-keep": copies("versoes_guardar"), "deleted-days": copies("apagados_dias"), "usage-days": copies("uso_ia_dias"), "vision-free": copies("google_pct"), "talk-minutes": copies("falar_minutos"), "photo-side": copies("foto_lado"),
   // O Relatório para o seguro (fica no aparelho, como as outras escolhas do Relatório). Digitado, a tela só muda depois do toque que tirou o foco do
   // campo: senão, o Baixar PDF tocado sumia antes do clique
   "rep-min": { nome: "A partir de", ic: "wallet", prontos: [500, 1000, 5000], botao: (n) => money(n), antes: "R$", digitos: 13, get max() { return SEC_MAX; }, faixa: "De R$ 1 a R$ 10.000.000.", linha: true,
@@ -45,6 +61,8 @@ export const EACH = {
       else { renderView(false); $(`#rep-min-${n}`)?.focus({ preventScroll: true }); }
     } },
 };
+/** O Mais opções de um assunto: more(chave, () => os campos). */
+export const more = moreOptions({ html, look: { ic: () => ic("sliders", "sm"), arrow: () => ic("chev", "sm arrow"), box: (fields) => html`<div class="sub-box notice-when">${fields}</div>`, redraw: () => renderView(false) } });
 export let eachOther = "";
 export function setEachOther(v) { return (eachOther = v); } // o campo com o Outro aberto e ainda com um dos números prontos
 export function eachHtml(k, after = "") {
@@ -58,7 +76,7 @@ export function eachHtml(k, after = "") {
 // o Outro: só os números entram (nos reais, também a vírgula e o ponto); ao sair do campo (ou no Enter), grava
 export function eachChanged(t) {
   const c = EACH[t.dataset.input], n = c.un ? +t.value : Math.floor(parseMoney(t.value)); // 1500,50 vale R$ 1.500: para cima, o item desse valor ficava fora
-  if (!(n >= 1 && n <= c.max)) { $(`#${t.id}-err`).hidden = false; refuse(t); return; }
+  if (!(n >= (c.min || 1) && n <= c.max)) { $(`#${t.id}-err`).hidden = false; refuse(t); return; }
   eachOther = "";
   if (n === c.agora()) c.pinta(); else c.salvar(n, true);
 }

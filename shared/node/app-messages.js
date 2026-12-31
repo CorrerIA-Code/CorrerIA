@@ -4,16 +4,14 @@
 // leva o id dele (recado). Quem recebe faz, ao abrir e a cada minuto, os que não chegaram, na ordem, e anota cada um em
 // /data/recados.json antes de fazer: nenhum é feito duas vezes.
 // Com um app de antes do outro lado, tudo segue pelo evento: ele não lê o arquivo nem o id, e o evento dele, sem id, vale como sempre.
-// Um recado espera até 7 dias, e no máximo 300 deles. Não vão no backup, e o Começar do zero os tira, nos dois lados.
+// Um recado espera até 7 dias. Não vão no backup, e o Começar do zero os tira, nos dois lados.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
 const DAY = 86400000;
 export const VALID_MS = 7 * DAY;
-export const MAX_VOICE_NOTES = 300;
-const MAX_LETTERS = 500000; // o que o arquivo guarda, em letras; ele nunca passa muito disso, e o maior não é lido
-const MAX_SEEN = 2000;
+const MAX_LETTERS = 5000000; // o que o arquivo guarda, em letras: só contra um defeito que manda sem parar. O maior não é lido
 const ID = /^[a-z0-9]{6,12}-[a-f0-9]{8}$/;
 
 /** O JSON de um arquivo; null se não há, se não abre (falhou(erro)) ou se é grande demais. */
@@ -69,7 +67,7 @@ export class AppMessages {
   guardar(event, data) {
     const at = Date.now();
     const id = `${at.toString(36)}-${crypto.randomBytes(4).toString("hex")}`;
-    const queue = [...this.fila, { id, em: at, evento: event, dados: data }].filter(isValid).slice(-MAX_VOICE_NOTES);
+    const queue = [...this.fila, { id, em: at, evento: event, dados: data }].filter(isValid);
     let letters = 0;
     const src = queue.findLastIndex((r) => (letters += JSON.stringify(r).length) > MAX_LETTERS); // os mais velhos saem
     this.fila = queue.slice(src + 1);
@@ -127,7 +125,7 @@ export class AppMessages {
 
   noteDown(id) {
     if (id) this.vistos.set(id, Date.now());
-    const seenItems = [...this.vistos].filter(([, at]) => Math.abs(Date.now() - at) < 2 * VALID_MS).slice(-MAX_SEEN);
+    const seenItems = [...this.vistos].filter(([, at]) => Math.abs(Date.now() - at) < 2 * VALID_MS);
     this.vistos = new Map(seenItems);
     this.anotou = this.gravar(this.feitos, { desde: this.desde, vistos: Object.fromEntries(seenItems) });
     return this.anotou;

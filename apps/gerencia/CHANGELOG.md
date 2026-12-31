@@ -1,5 +1,33 @@
 # Mudanças
 
+## 1.254.0
+
+- **Ler com IA**: a fatura grande chega inteira. Antes, a IA lia até 120 compras e o resto não aparecia na conferência. O texto comprido e muitas páginas vão em partes, e a tela diz se alguma não foi lida.
+- **Conversa**: fica guardada inteira. Antes, a mais velha saía na 61ª mensagem. **Ver as anteriores** traz as de antes. Pode mandar quantas fotos e PDFs quiser.
+- **Contas do ano, chaves Pix, remetentes de fatura e quem recebe os avisos**: ficam todos. Antes, a partir de 20 ou 50, sumiam sem aviso.
+- **Benefícios e milhas**: aparecem todos os benefícios, vencimentos, trocas e usos que a IA leu. O texto da página é lido até o fim.
+- **Taxas de investimento**: a pesquisa passa por todos os seus bancos. Antes, do nono em diante, nunca eram procurados.
+- **Extrato do banco**: o arquivo pode ter quantos lançamentos quiser. Antes, com mais de 1.000, era recusado.
+- **Cofrinhos, contas de e-mail, bancos do Open Finance, senhas de PDF, metas e benefícios**: sem um máximo.
+- **Paguei**: a data do pagamento pode ser de qualquer dia até hoje. Antes, só até 60 dias atrás.
+- **Parcelas**: até 600 vezes. Os campos de nome e de observação aceitam textos mais compridos.
+- **Avisos do Agora**: em **Opções › Agora › Mais opções**, escolha quantos dias antes mostrar a conta que vence e o teste grátis que acaba, e depois de quantos dias lembrar do reembolso.
+- **Tabelas**: os números das séries do Banco Central, quanto o cartão costuma somar à garantia e os códigos de erro das IAs se atualizam sozinhos.
+- **Demonstração**: as assinaturas e os preços são inventados.
+- **Falar**: em **Falar › Mais opções**, escolha por quanto tempo o microfone ouve de uma vez, de 1 a 5 minutos. De início, 2.
+- **Fotos novas**: em **Onde ficam os dados › Mais opções**, escolha guardar menor (1.200 pixels), normal (1.600) ou maior (2.400), para ler a letra miúda.
+- **Conversa**: a IA lembra da conversa inteira, e não só das últimas mensagens. Numa muito comprida, saem as mais velhas.
+- **A IA e as listas compridas**: a busca de lançamentos diz quantos há e traz o resto, uma parte de cada vez.
+- **Gráficos**: em **Opções › Gráficos**, escolha a partir de quanto a renda comprometida, o cartão e a categoria que subiu ficam vermelhos, e quanto é uma boa sobra. Quem paga um financiamento não precisa mais viver no vermelho. O PDF e o CorrerIA seguem os mesmos números.
+- **Investimento que vence**: escolha o **Horário** e o **Quantos dias antes**, como nas contas. Antes, o aviso era sempre 7 dias antes, às 9h.
+- **Limite por mês**: na janela da categoria, o **Avisar com** diz com quanto do limite o Agora avisa. Antes, era sempre com 90%.
+- **Importar**: um arquivo grande, com muitas fotos, agora volta. Antes, o GerencIA recusava o que passava de 25 MB, também o que ele mesmo tinha exportado. A tela mostra quanto já foi enviado.
+- **Backup na pasta share**: em **Mais opções**, escolha de quantos em quantos dias o backup sozinho é criado, quantos ficam e quanto espaço deixar livre. As **Versões anteriores** também têm o quantas guardar.
+- **Uso da IA**: pode ficar guardado por mais tempo, até **Sempre**, em **Onde ficam os dados › Mais opções**.
+- **Memória da IA**: cabem quantas frases você quiser. Antes, paravam em 60. O cartão diz quanto elas gastam em cada pergunta.
+- **Fotos e PDFs pelo CorrerIA**: vão quantos couberem no tamanho de um pedido. Antes, eram no máximo 5.
+- Os números de início são os de sempre: quem não mexer não nota diferença.
+
 ## 1.252.5
 
 - **Relatório e Gráficos**: o número dos quadrinhos no mesmo tamanho dos outros módulos.

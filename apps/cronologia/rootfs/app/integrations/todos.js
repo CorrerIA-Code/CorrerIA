@@ -278,7 +278,7 @@ export class TodoLists {
         const at = dueMs(i.due);
         if (!Number.isFinite(at)) continue;
         const done = i.status === "completed";
-        if (at > t0 + 62 * DAY || (done && at < t0 - 2 * DAY)) continue;
+        if (done && at < t0 - 2 * DAY) continue;
         const allDay = i.due.length === 10;
         items.push({
           key: `todo|${id}|${i.uid}`,

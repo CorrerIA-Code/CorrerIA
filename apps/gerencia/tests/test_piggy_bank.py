@@ -46,8 +46,9 @@ class Accounts(unittest.TestCase):
         for bad in ({"pessoa": "", "valor": 1}, {"pessoa": "Davi", "valor": -1}, {"pessoa": "Davi", "valor": 1e9}):
             with self.assertRaises(ValueError):
                 C.receive(d, bad, TODAY, lambda: "q")
-        with self.assertRaises(ValueError):
-            C.open_({"cofrinhos": [safe_box(f"P{k}") for k in range(C.MAX)]}, "Davi", lambda: "q")
+        d = {"cofrinhos": [safe_box(f"P{k}") for k in range(40)]}
+        C.open_(d, "Davi", lambda: "q")
+        self.assertEqual(len(d["cofrinhos"]), 41, "um para cada um, quantos forem")
 
     def test_o_que_vem_estragado(self):
         bom = safe_box("Davi", ("2026-10-12", "Mesada", 20))

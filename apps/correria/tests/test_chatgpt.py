@@ -242,8 +242,8 @@ class Server(WithOpenAI, Base):
 class TestServer(Server):
     def test_a_chave(self):
         self.openai()
-        for key, sentence in (("curta", "Essa chave parece incompleta. A chave do ChatGPT começa com sk-."),
-                             (CLAUDE, "Essa chave é do Claude. A do ChatGPT vem de platform.openai.com.")):
+        for key, sentence in (("curta", "Cole a chave inteira, sem espaço no meio."),
+                             (CLAUDE, "Essa chave é do Claude. Cole a do ChatGPT.")):
             self.assertEqual(self.post("central/chave", {"provedor": "chatgpt", "chave": key})[1]["erro"], sentence)
         st, r = self.post("central/chave", {"provedor": "chatgpt", "chave": "sk-proj-errada-" + "e" * 30})
         self.assertEqual(st, 400)

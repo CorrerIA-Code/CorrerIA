@@ -10,13 +10,15 @@ import { fail, toast } from "../components/toast.js";
 import { voiceReady } from "../components/voice.js";
 import { renderView } from "../core/render.js";
 import { base, hashOf, parseHash, renderedEl, sheet } from "../core/router.js";
-import { D, aiOn, assetsOn, consOn, isSearch, itemsOn, newsOn, researchName, researchOn, researchTabs, zonesOn } from "../core/state.js";
+import { houseNumber, D, aiOn, assetsOn, consOn, isSearch, itemsOn, newsOn, researchName, researchOn, researchTabs, zonesOn } from "../core/state.js";
 import { ALL_TABS, moreTab } from "../core/theme.js";
 import { $, COARSE, MULTI_PICK, ic } from "../helpers/format.js";
+import { tooMuch } from "../shared/request-size.js";
 import { draw, asText, html, chunks, travar, excerpts, valorVivo } from "../shared/lit.js";
-import { Recorder, VOICE_RATE, micError } from "../shared/voice-recorder.js";
+import { Recorder, talkFor, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
 import { shortagesOf, filtersOf, searchItems, searchKind, kinds } from "./search.js";
 import { setCFGALL } from "./settings-data.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // ------------------------------------------------------------------ conversar com a IA (ao lado do microfone, em qualquer tela) A conversa fica até
 // fechar o app. Cada pergunta leva onde a pessoa está (o item, o cômodo, a busca) e o servidor junta os dados. As telas que a resposta diz, cada uma
@@ -94,7 +96,7 @@ function chatIdeas(sc) {
 }
 function chatModels(sc) {
   const at = chatIdeas(sc);
-  return chatPool().filter((t) => !at.includes(t)).slice(0, 20);
+  return chatPool().filter((t) => !at.includes(t));
 }
 const withLinks = (t) => excerpts(t, /https?:\/\/[^\s<>"]+[^\s<>".,;:)!?]/g, (m) => html`<a href="${m[0]}" target="_blank" rel="noopener noreferrer">${m[0]}</a>`);
 const lineTemplate = (l) => [excerpts(l, /\*\*(.+?)\*\*/g, (m) => html`<b>${withLinks(m[1])}</b>`)].flat().map((x) => (typeof x === "string" ? withLinks(x) : x));
@@ -132,8 +134,7 @@ function edToggle(k) {
   try { localStorage.setItem(QUESTIONS_SHUT, JSON.stringify([...s])); } catch { /* modo privado */ }
 }
 const edHead = (k, icon, title, shut, cls = "") => html`<button type="button" class="chat-ed-h chat-ed-fold${cls}" data-ed-fold="${k}" aria-expanded="${!shut}">${ic(icon, "sm")}<span>${title}</span><span class="chat-ed-arrow" aria-hidden="true">${ic("chev", "sm")}</span></button>`;
-// Até 6 fotos e PDFs juntos; o Adicionar mais abre o mesmo de antes; com arquivo, o Falar ao lado do Enviar
-const CHAT_MAX_FILE = 6;
+// Fotos e PDFs juntos; o Adicionar mais abre o mesmo de antes; com arquivo, o Falar ao lado do Enviar
 export function openChat() {
   if (!aiOn()) return;
   const sc = chatScreen();
@@ -151,7 +152,7 @@ export function openChat() {
           <div class="chat-extra" data-slot="extra"></div>
           <div class="chat-in"><button type="button" class="btn icon chat-clip" data-clip aria-label="Anexar" title="Anexar" aria-expanded="false">${ic("clip")}<span class="cb-n">Anexar</span></button>
             <button type="button" class="btn icon chat-cancel" data-mic-x aria-label="Cancelar: não enviar o que falei" title="Cancelar" hidden>${ic("close")}<span class="cb-n">Cancelar</span></button>
-            <textarea class="input" name="t" rows="1" data-size="off" maxlength="2000" placeholder="Pergunte o que quiser" aria-label="Mensagem" enterkeyhint="send"></textarea>
+            <textarea class="input" name="t" rows="1" data-size="off" placeholder="Pergunte o que quiser" aria-label="Mensagem" enterkeyhint="send"></textarea>
             <button type="button" class="btn icon chat-q" data-quick aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="false" hidden>${ic("spark")}<span class="cb-n">Perguntas prontas</span></button>
             <span data-slot="pri"></span></div>
         </form></div>`,
@@ -179,8 +180,8 @@ export function openChat() {
     const ed = U.ed;
     const shut = edShut();
     if (ed) return html`<div class="chat-ed">${edHead("prontas", "edit", `Perguntas prontas (${ed.list.length})`, shut.has("prontas"))}
-          ${shut.has("prontas") ? "" : html`${ed.list.map((q, i) => html`<div class="chat-ed-row"><textarea class="chat-ed-txt" data-ed-q="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button type="button" class="btn ghost icon" data-ed-rm="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic("close", "sm")}</button></div>`)}
-          <div class="chat-ed-new"><input class="input" data-ed-in maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.draft)}>
+          ${shut.has("prontas") ? "" : html`${ed.list.map((q, i) => html`<div class="chat-ed-row"><textarea class="chat-ed-txt" data-ed-q="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="${NAME}" enterkeyhint="done" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button type="button" class="btn ghost icon" data-ed-rm="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic("close", "sm")}</button></div>`)}
+          <div class="chat-ed-new"><input class="input" data-ed-in maxlength="${NAME}" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.draft)}>
             <button type="button" class="btn new-button" data-ed-add>${ic("plus")}Adicionar</button></div>`}
           ${((more) => (more.length ? html`${edHead("mais", "spark", `Mais perguntas (${more.length})`, shut.has("mais"), " chat-ed-more")}
             ${shut.has("mais") ? "" : more.map((q) => html`<button type="button" class="chat-ed-row chat-ed-template" data-ed-put="${q}" aria-label="Pôr “${q}”"><span>${q}</span><span class="chat-ed-more-ic">${ic("plus", "sm")}</span></button>`)}` : ""))(
@@ -207,7 +208,7 @@ export function openChat() {
     draw(chunks([open ? html`<div class="chat-quick">${quickBlock()}</div>` : "", U.menu ? html`<div class="chat-menu" role="menu">
             <button type="button" class="chat-op" role="menuitem" data-op="camera">${ic("camera")}Tirar foto</button>
             <button type="button" class="chat-op" role="menuitem" data-op="fotos">${ic("image")}Escolher fotos</button>
-            <button type="button" class="chat-op" role="menuitem" data-op="arquivo">${ic("file")}Escolher arquivo</button></div>` : "", U.files.length ? html`<div class="chat-prevs">${U.files.map((f, i) => html`<div class="chat-prev">${f.pdf ? html`<span class="chat-pdf">${ic("file")}</span>` : html`<img src="${f.b64}" alt="" width="40" height="40" decoding="async">`}<span>${f.nome}</span><button type="button" class="btn ghost icon" data-file-rm="${i}" aria-label="Tirar ${f.nome}" tabindex="-1">${ic("close", "sm")}</button></div>`)}${U.files.length < CHAT_MAX_FILE && !rec ? html`<button type="button" class="chat-more" data-mais>${ic("plus", "sm")}<span>Adicionar mais</span></button>` : ""}</div>` : ""]), extra);
+            <button type="button" class="chat-op" role="menuitem" data-op="arquivo">${ic("file")}Escolher arquivo</button></div>` : "", U.files.length ? html`<div class="chat-prevs">${U.files.map((f, i) => html`<div class="chat-prev">${f.pdf ? html`<span class="chat-pdf">${ic("file")}</span>` : html`<img src="${f.b64}" alt="" width="40" height="40" decoding="async">`}<span>${f.nome}</span><button type="button" class="btn ghost icon" data-file-rm="${i}" aria-label="Tirar ${f.nome}" tabindex="-1">${ic("close", "sm")}</button></div>`)}${!rec ? html`<button type="button" class="chat-more" data-mais>${ic("plus", "sm")}<span>Adicionar mais</span></button>` : ""}</div>` : ""]), extra);
     const q = $("[data-quick]", dlg), clip = $("[data-clip]", dlg);
     q.hidden = !CHAT.msgs.length || !!U.files.length; q.classList.toggle("on", !!open); q.setAttribute("aria-expanded", open ? "true" : "false");
     clip.classList.toggle("on", U.menu); clip.setAttribute("aria-expanded", U.menu ? "true" : "false");
@@ -224,7 +225,9 @@ export function openChat() {
   async function ask(files = []) {
     CHAT.busy = true; render();
     try {
-      const body = { messages: CHAT.msgs.filter((m) => !m.error).slice(-12).map(({ role, text, anexos: attachments }) => (attachments ? { role, text, anexos: attachments } : { role, text })), screen: sc };
+      const body = { messages: CHAT.msgs.filter((m) => !m.error).map(({ role, text, anexos: attachments }) => (attachments ? { role, text, anexos: attachments } : { role, text })), screen: sc };
+      const much = tooMuch(files);
+      if (much) throw new Error(much);
       if (files.length) body.anexos = files.map((f) => ({ nome: f.nome, b64: f.b64 }));
       const res = await API.post("api/chat", body);
       CHAT.msgs.push({ role: "assistant", text: res.reply || "", caminhos: res.caminhos });
@@ -246,7 +249,6 @@ export function openChat() {
   }
   async function addFiles(list) {
     for (const f of list) {
-      if (U.files.length >= CHAT_MAX_FILE) { toast(`Até ${CHAT_MAX_FILE} arquivos por mensagem.`); break; }
       const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
       try {
         if (pdf) {
@@ -293,9 +295,11 @@ export function openChat() {
       finally { const m = $("[data-mic]", dlg); if (m) m.disabled = false; }
       return;
     }
+    talkFor(houseNumber("falar_minutos"));
     const r = new (window.INV_RECORDER || Recorder)(() => {});
     try { await r.start(); } catch (err) { r.cancel(); toast(micError(err), { error: true }); return; }
     rec = r;
+    setTimeout(() => { if (rec === r) $("[data-mic]", dlg)?.click(); }, VOICE_MAX_S * 1000); // no fim do tempo, como no toque do visto
     Object.assign(U, { menu: false, quick: false, ed: null });
     redraw();
   }
@@ -335,7 +339,7 @@ export function openChat() {
     const source = op ? op.dataset.op : t.closest("[data-mais]") ? U.fonte || "fotos" : "";
     if (source) {
       U.menu = false; U.fonte = source; drawExtra();
-      if (source === "camera") camera(addFiles, { max: Math.max(1, CHAT_MAX_FILE - U.files.length), title: "Tirar foto" });
+      if (source === "camera") camera(addFiles, { max: Infinity, title: "Tirar foto" });
       else chooseFile(source === "fotos" ? "image/*" : "image/*,application/pdf", true);
       return;
     }

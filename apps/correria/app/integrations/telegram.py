@@ -19,7 +19,7 @@ from helpers import messengers, telegram_text
 from integrations import whatsapp
 from shared import internet
 
-TOKEN_RE = re.compile(r"\d{5,16}:[A-Za-z0-9_-]{30,64}")
+TOKEN_RE = re.compile(r"\d{3,30}:[A-Za-z0-9_-]{16,300}")  # vai no endereço: só o que não muda o caminho
 MAX_ANSWER = 5 * 1024 * 1024
 LISTEN_SECONDS = 50  # o Telegram segura a resposta até chegar algo ou passar isto
 MAX_WAIT = 30  # o quanto uma resposta espera quando o Telegram pede calma

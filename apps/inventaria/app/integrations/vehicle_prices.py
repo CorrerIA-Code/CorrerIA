@@ -9,6 +9,7 @@ from services import enabled
 import settings
 
 _fipe_lock = threading.Lock()
+_lists = {}  # {(tipo, marca, modelo, ano): (quando, a resposta)}
 
 
 def _plain(text):
@@ -74,9 +75,40 @@ def fipe_of(code_id: str, year: int) -> dict:
             **({"lido": day[:10]} if x and not _is_new(day) else {})}
 
 
-def fipe_item(iid: str) -> dict:
+def _on():
     if not enabled.assets_enabled():  # Com Usar bens desligado, nenhum pedido à Tabela FIPE
         raise settings.ApiError(409, "Os bens estão desligados. Para usar, ligue Usar bens em Mais › Configurações › Opções.")
+
+
+def choose(kind: str, *chosen):
+    """As marcas, os modelos, os anos ou o veículo escolhido (fipe.choose). As listas mudam uma vez por mês: valem FIPE_DAYS dias, e a velha serve quando nenhuma fonte
+    responde."""
+    key, now = (kind, *chosen), datetime.now()
+    kept = _lists.get(key)
+    if kept and now - kept[0] < timedelta(days=settings.FIPE_DAYS):
+        return kept[1]
+    try:
+        found = fipe.choose(kind, *chosen)
+    except fipe.Err as e:
+        if kept:
+            return kept[1]
+        raise settings.ApiError(502 if isinstance(e, fipe.NoResponse) else 400, str(e)) from None
+    if len(chosen) == 2:  # o zero quilômetro não é um ano: o veículo da casa tem o ano-modelo dele
+        found = sorted((x for x in found if fipe.year(x["id"].split("-")[0]) not in (0, fipe.ZERO_KM)), key=lambda x: x["id"], reverse=True)
+    _lists[key] = (now, found)
+    return found
+
+
+def r_choose(h, query):
+    _on()
+    asked = [(query.get(k) or [""])[0] for k in ("marca", "modelo", "ano")]
+    chosen = asked[:asked.index("")] if "" in asked else asked
+    found = choose((query.get("tipo") or [""])[0], *chosen)
+    h.send_json({"itens": found} if isinstance(found, list) else found)
+
+
+def fipe_item(iid: str) -> dict:
+    _on()
     it = store.STORE.item(str(iid or ""))
     if not it:
         raise settings.ApiError(404, "Item não encontrado.")

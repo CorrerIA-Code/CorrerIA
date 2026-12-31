@@ -12,7 +12,7 @@ from urllib.parse import quote, urlparse
 FAVORITES = ("stt.home_assistant_cloud",)
 PCM_RATE = 16000
 PCM_MIN = PCM_RATE * 2 * 0.4    # menos de 0,4 s: nada foi dito
-PCM_MAX = PCM_RATE * 2 * 125    # um pouco mais de 2 minutos
+PCM_MAX = PCM_RATE * 2 * 305    # um pouco mais de 5 minutos, o maior Falar por até
 GEMINI = "correria.gemini"      # o Gemini e o ChatGPT na lista dos motores (os mesmos ids das caixas das IAs)
 CHATGPT = "correria.chatgpt"
 KEEP_S = 300  # os motores, pela idade da lista dos aparelhos em que eles estão
@@ -159,7 +159,7 @@ class Speech:
             if len(audio) < PCM_MIN:
                 raise SpeechError("Não ouvi nada. Toque no microfone e fale.")
             if len(audio) > PCM_MAX:
-                raise SpeechError("Fale até 2 minutos de cada vez.")
+                raise SpeechError("Fale até 5 minutos de cada vez.")
         m = self.engine(fmt_kind, choice)
         if not m.get("id"):
             raise SpeechError(m["motivo"])

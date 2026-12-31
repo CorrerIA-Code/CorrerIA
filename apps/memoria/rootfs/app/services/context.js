@@ -38,7 +38,7 @@ export const store = new Store(DATA_DIR, log);
 export const outside = fromOutside(store);
 // O histórico dos Gráficos (as folhas escritas por dia e pessoa, os blocos usados no Agora e desde quando cada item das caixas de marcar está
 // aberto), também no banco
-export const historyLog = new History(store.banco, log);
+export const historyLog = new History(store.banco, log, { options: () => store.data.app });
 export const emojis = new Emojis(DATA_DIR, log); // The pictures of the emojis, for the Relatório in PDF
 export const ha = new HAClient(HA_URL, TOKEN, log);
 export const ai = new AI({ ha, log, mediaDir: MEDIA_DIR, selected: () => store.data.app.ai_entity || "", selectedPhotos: () => store.data.app.ai_photos || "" });
@@ -67,12 +67,12 @@ export const sensorsOn = () => store.data.app.sensor !== false;
 // O próximo e os dias sem escrever vão e saem com ele (ExtraSensors)
 export const sensor = new Sensor({ store: outside, log, restUrl: HA_REST, token: TOKEN, enabled: () => store.data.app.sensor !== false, outros: new ExtraSensors({ store: outside, log, restUrl: HA_REST, token: TOKEN, enabled: () => store.data.app.sensor !== false, hist: () => historyFor(historyLog.estado(), store.data) }) });
 // Uso da IA (like the other apps): the calls to ai_task counted here; sensor.memoria_ia_hoje only when turned on
-export const usage = new AiUsage({ dir: DATA_DIR, sensor: "sensor.memoria_ia_hoje", label: "MemorIA", rest: HA_REST, token: TOKEN, log, enabled: () => sensorsOn() && !aiOff(), banco: store.banco });
+export const usage = new AiUsage({ dir: DATA_DIR, options: () => store.data.app, sensor: "sensor.memoria_ia_hoje", label: "MemorIA", rest: HA_REST, token: TOKEN, log, enabled: () => sensorsOn() && !aiOff(), banco: store.banco });
 /** One call to the AI, for Uso da IA: kind (mensagem, fotos, conversa), characters in and out, images, since when. */
 export function countAi(kind, { entity = "", input = 0, output = 0, images = 0, started, err = null, uso: usageInfo = null }) {
   usage.record({ kind, entity: entity || store.data.app.ai_entity || "", input, output, images, seconds: (Date.now() - started) / 1000, result: resultOf(err), uso: usageInfo });
 }
-export const backups = new Backups({ dir: SHARE_DIR, ...(DEV && process.env.MEMORIA_LIVRE ? { livre: () => Number(process.env.MEMORIA_LIVRE) } : {}) });
+export const backups = new Backups({ dir: SHARE_DIR, options: () => store.data.app, ...(DEV && process.env.MEMORIA_LIVRE ? { livre: () => Number(process.env.MEMORIA_LIVRE) } : {}) });
 export const photos = new Photos(path.join(DATA_DIR, "fotos"), log);
 export const correriaOn = () => store.data.app.correria === true;
 // «Mandar ao Gemini Notebook», pela pasta de entrada do share (integrations/notebook.js); só com o CorrerIA ligado aqui e conectado ao Gemini

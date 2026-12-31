@@ -6,7 +6,7 @@ import { bankOf, stashes, kept, ymd, addDaysYmd, makeLog, tmpDir } from "./helpe
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { liveHome } from "./live-house.mjs";
-import { Deleted, STORES, MAX_ITEMS } from "../rootfs/app/data/deleted.js";
+import { Deleted } from "../rootfs/app/data/deleted.js";
 
 const HOME = "calendar.casa";
 const today = ymd(new Date());
@@ -304,7 +304,7 @@ describe("o que entra e o que sai dos Apagados", () => {
     fs.mkdirSync(path.join(folder, "de-ninguem"));
     home.apagados.limpa();
     assert.deepEqual([home.apagados.lista().length, fs.readdirSync(folder).sort()], [1, [deleted, "de-ninguem"].sort()], "a pasta sem dono espera os mesmos 30 dias");
-    home.relogio = STORES + 1000;
+    home.relogio = 30 * 86400000 + 1000;
     assert.deepEqual(home.apagados.lista(), []);
     await assert.rejects(home.apagados.goBack([deleted]), { code: "not_found" });
     home.apagados.limpa();
@@ -318,9 +318,9 @@ describe("o que entra e o que sai dos Apagados", () => {
     fs.mkdirSync(path.join(folder, "de-ninguem"));
     home.apagados.zerar();
     assert.deepEqual([kept(home.dir, "apagados"), fs.readdirSync(folder)], [{ versao: 1, itens: [] }, []]);
-    for (let i = 0; i < MAX_ITEMS + 5; i++) home.apagados.itens.push({ id: `x${i}`, em: Date.now(), cal: HOME, uid: "u", series: [garbage()] });
+    for (let i = 0; i < 905; i++) home.apagados.itens.push({ id: `x${i}`, em: Date.now(), cal: HOME, uid: "u", series: [garbage()] });
     home.apagados.saiu({ cal: HOME, uid: was, series: [garbage({ summary: "O mais novo" })] });
-    assert.deepEqual([home.apagados.lista().length, home.apagados.lista()[0].summary], [MAX_ITEMS, "O mais novo"]);
+    assert.deepEqual([home.apagados.lista().length, home.apagados.lista()[0].summary], [906, "O mais novo"]);
   });
 
   it("o arquivo estragado e o que não parece um item: só no log, e os anexos ficam", () => {
@@ -364,7 +364,7 @@ describe("o que entra e o que sai dos Apagados", () => {
       throw new Error("ENOSPC: de mentira");
     };
     a.itens = a.itens.filter((x) => x.id === "antes");
-    a.agora = () => Date.now() + STORES + 5000;
+    a.agora = () => Date.now() + 30 * 86400000 + 5000;
     a.limpa();
     assert.deepEqual([a.lista(), fs.readdirSync(path.join(dir, "apagados")).sort()], [[], ["antes", "outra"]]);
     bank.gravar = write;

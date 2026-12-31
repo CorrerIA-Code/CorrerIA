@@ -6,9 +6,8 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from shared import ai_errors, central_ai
+from shared import ai_errors, central_ai, kept_copies
 
-DAYS = 120
 LATEST = 40
 # os nomes dos campos guardados e na resposta à tela: cada app nasceu com os seus, e o que já está gravado não muda
 ENGLISH = {"dias": "days", "ultimas": "recent", "chamadas": "calls", "erros": "errors", "cota": "quota", "imagens": "images", "segundos": "seconds", "tipos": "kinds",
@@ -40,6 +39,7 @@ class UsageByDay:
         """ler e gravar(u): o que está guardado. agora: a hora escrita em cada pedido. by_ai: guarda de qual IA foi cada custo."""
         self.app, self.sensor, self.read, self.write, self.now, self.names, self.today, self.by_ai = app, sensor, read, write, now, names, today, by_ai
         self.lock = threading.Lock()
+        self.options = dict  # as opções da casa: o app troca, e por quantos dias guardar sai delas
 
     def ai_of_day(self, day):
         """A IA do custo que ficou sem ela num dia (os pedidos antigos não a anotavam). Só os pedidos ao CorrerIA têm custo, e o dia guarda
@@ -50,7 +50,7 @@ class UsageByDay:
 
     def record(self, kind, entity, input_data, exit_, image_list, seconds, result, error="", expense=None):
         """entrada e saida: os caracteres que foram e voltaram. gasto (o que vem do CorrerIA): {entrada, saida, custo_usd, precos_de?}."""
-        n = self.names
+        n, keep = self.names, kept_copies.usage_days(self.options())
         tokens, cost = round((input_data + exit_) / 4), 0  # estimativa: uns 4 caracteres por token, só o texto
         if expense:
             tokens, cost = int(expense.get("entrada") or 0) + int(expense.get("saida") or 0), float(expense.get("custo_usd") or 0)
@@ -75,7 +75,7 @@ class UsageByDay:
             for group, key in ((n["tipos"], kind), (n["ias"], name)):
                 g = d.setdefault(group, {})
                 g[key] = g.get(key, 0) + 1
-            for stale in sorted(days)[:-DAYS]:
+            for stale in kept_copies.surplus(sorted(days, reverse=True), keep):
                 del days[stale]
             new_item = {n["quando"]: self.now(), n["tipo"]: kind, n["ia"]: name, n["resultado"]: result, n["segundos"]: round(seconds, 1), "tokens": tokens, n["imagens"]: image_list}
             if cost:

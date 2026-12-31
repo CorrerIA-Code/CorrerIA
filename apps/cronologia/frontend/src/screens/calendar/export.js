@@ -69,7 +69,7 @@ export const ExportScreen = (Base) => class extends Base {
       </div>
       <div class="help-card">
         <b>${icon("link")}Link .ics publicado</b>
-        <p>No Outlook na web: Configurações › Calendário › Calendários compartilhados › Publicar um calendário, e copie o link ICS. No Home Assistant, adicione um <b>Calendário remoto</b> com esse link. É só leitura e atualiza uma vez por dia.</p>
+        <p>No Outlook na web: Configurações › Calendário › Calendários compartilhados › Publicar um calendário, e copie o link ICS. No Home Assistant, adicione um <b>Calendário remoto</b> com esse link. É só leitura, e o Home Assistant atualiza sozinho.</p>
         ${admin ? html`<button class="text-btn" @click=${() => this._openInHA("/config/integrations/dashboard/add?domain=remote_calendar")}>Adicionar calendário remoto ${icon("chevron-right", "sm")}</button>` : nothing}
       </div>
     `;

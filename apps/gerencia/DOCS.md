@@ -50,7 +50,7 @@ Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra later
 - **Fim do mês**: **Vai sobrar** ou **Vai faltar**, e quanto. A barra mostra o que já aconteceu, o que ainda vem e o dia a dia previsto. Se o caixa fica negativo em algum dia, uma linha em vermelho diz quando.
 - **Caixa do mês**: o que entrou, o que saiu e o que sobrou, com o que ainda falta.
 - **Dicas de economia**.
-- **Avisos**: só o que pede uma ação. As contas atrasadas, até você pagar ou apagar, as que vencem em até 5 dias, os dias sem horas, as faturas para conferir, os avisos do banco que o GerencIA não entendeu, os investimentos que vencem hoje ou amanhã, os valores desatualizados, os índices parados há mais de 3 dias e a categoria que chegou a 90% do **Limite por mês**.
+- **Avisos**: só o que pede uma ação. As contas atrasadas, até você pagar ou apagar, as que vencem nos próximos dias (**Opções › Agora › Mais opções** diz quantos), os dias sem horas, as faturas para conferir, os avisos do banco que o GerencIA não entendeu, os investimentos que vencem hoje ou amanhã, os valores desatualizados, os índices parados há mais de 3 dias e a categoria que chegou perto do **Limite por mês**. Na janela da categoria, **Avisar com** diz com quanto do limite.
 
 O **número em vermelho** ao lado do Agora é quanto espera uma ação sua: cada conta vencida ou de hoje, cada dia sem horas e cada aviso por conferir. O que vence nos próximos dias, a categoria perto do limite e o que está num cartão escondido não contam.
 
@@ -71,7 +71,7 @@ No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a li
 O seu próprio dinheiro, mês a mês, em três abas:
 
 - **Lançamentos**: o mês escolhido, dia a dia, com os filtros Tudo, Entradas, Saídas e A pagar e receber. O pago fica verde. O que falta tem um círculo: toque nele para dar baixa (Paguei, Recebi, Apliquei). As compras no cartão aparecem juntas na fatura, no dia em que ela vence. **Agrupar por**: **Data**, **Categoria** (as compras do cartão saem da fatura), **Conta**, **Situação** ou **Nenhum**. No mês de hoje, tudo o que ficou sem pagar aparece primeiro no filtro A pagar e receber, por mais antigo que seja.
-- **Fluxo**: as entradas e as saídas por mês, o que sobrou e o saldo, com **Último ano**, **Meio a meio** (6 meses para trás e 6 à frente), **Próximo ano** ou **Outro**, até 60 meses de cada lado.
+- **Fluxo**: as entradas e as saídas por mês, o que sobrou e o saldo, com **Último ano**, **Meio a meio** (6 meses para trás e 6 à frente), **Próximo ano** ou **Outro**, com quantos meses você quiser de cada lado.
 - **Categorias**: para onde foi e de onde veio o dinheiro, no **Mês atual**, **Mês passado**, **12 meses** ou **Outro**, com a média. A categoria com **Limite por mês** mostra o gasto e o limite (**de R$ 800**); passou, a barra fica vermelha e diz quanto (**R$ 52 acima**). O limite se põe em **Mais › Categorias**. Vazio, a categoria fica sem limite.
 
 No mês de hoje, uma linha compara os gastos com os do mês passado até o mesmo dia: **Até o dia 23: R$ 640 a menos que em novembro**. Vale a data de cada compra, também no cartão. Ficam de fora os aportes, os ajustes e os descontos do salário.
@@ -120,7 +120,7 @@ Em **Repetir**, escolha **Todo mês**, **Todo ano** (IPVA, seguro) ou **Outro**,
 - **O valor de um mês mudou?** Toque no lançamento, troque e toque em **Salvar só este mês**. **Salvar todos os meses** muda o padrão.
 - **Se cair no fim de semana ou feriado**: **No mesmo dia**, **No dia útil seguinte** ou **No dia útil anterior**. O salário do dia 10 num domingo entra no dia 11, por exemplo. Num fixo que já existe, vale no **Salvar todos os meses**, também nos meses já lançados e não pagos. Os feriados nacionais vêm da internet uma vez por ano; sem internet, o GerencIA calcula, com a tabela de **Mais › Configurações › Dados › Tabelas**.
 - **Apagar**: **só o daquele mês**, **parar a partir dali** ou **apagar o fixo e o que ele já lançou**.
-- **Teste grátis**, em **Opções**, na despesa nova: a data vira o dia em que o teste acaba. De 3 dias antes até uma semana depois, os **Avisos** mostram a assinatura, com **Cancelei** ou **Vou ficar** e a **Página para cancelar**. O celular avisa 3 dias antes e na véspera, com o aviso das contas ligado. O GerencIA não cancela nada sozinho.
+- **Teste grátis**, em **Opções**, na despesa nova: a data vira o dia em que o teste acaba. De uns dias antes (3 de início; muda em **Opções › Agora › Mais opções**) até uma semana depois, os **Avisos** mostram a assinatura, com **Cancelei** ou **Vou ficar** e a **Página para cancelar**. O celular avisa 3 dias antes e na véspera, com o aviso das contas ligado. O GerencIA não cancela nada sozinho.
 
 **Contas do ano**, no **Caixa › Fluxo**: soma os fixos de todo ano e os de tempos em tempos e diz quanto guardar por mês. Uma conta de R$ 1.800 por ano pede R$ 150; uma de R$ 300 a cada 3 meses, R$ 100. Ficam de fora os aportes e o que já sai do salário. O valor do ano que vem é o do ano passado, até você corrigir.
 
@@ -193,7 +193,7 @@ Ligue em **Mais › Configurações › Opções › Fluxo de caixa › Reembols
 - **Quem devolve**: o **Plano de saúde**, a **Empresa**, **Uma pessoa** ou **Outro**. **Quanto deve voltar**: **Tudo** ou o valor que você espera.
 - **Já pedi** anota o dia. **O dinheiro caiu** mostra as entradas que podem ser o reembolso, e você escolhe, ou **Lançar a entrada agora**. A mesma entrada pode fechar mais de um. **Não vai voltar** tira da conta.
 - **Avisar se demorar mais de**: no plano de saúde, já vem o [prazo da ANS](https://www.gov.br/ans/pt-br/assuntos/consumidor/reembolso), que o GerencIA busca todo dia. O seu contrato diz outro? Toque em **Outro**. Para a empresa e as pessoas, escolha 15, 30, 60, **Outro** ou **Não avisar**.
-- Os Avisos mostram o que passou do prazo e o que você não pediu 7 dias depois do gasto.
+- Os Avisos mostram o que passou do prazo e o que você ainda não pediu, uma semana depois do gasto ou no prazo que você escolher em **Opções › Agora › Mais opções**.
 - Para voltar atrás, **Reabrir o reembolso**, na despesa. Apagar a entrada também reabre. Numa compra parcelada, é um só, da compra inteira. O gasto continua no mês dele, e o que voltou conta como entrada no dia em que caiu.
 
 ### Gastos que abatem no imposto
@@ -240,7 +240,7 @@ Em **Mais › Configurações › Opções › Fluxo de caixa**, ligue **Avisar 
 
 - Cada conta avisa uma vez antes de vencer e outra se atrasar. Sem nada novo, nenhuma mensagem. O que já foi pago fica de fora. Se o aviso não chegou, a conta vai no do dia seguinte.
 - O toque abre o **Caixa**. **Testar no meu celular** manda um agora.
-- Para os investimentos, a chave fica em **Opções › Investimentos**: 7 dias antes de vencer e no dia, às 9h.
+- Para os investimentos, a chave fica em **Opções › Investimentos**, com o **Horário** e o **Quantos dias antes** dela. O aviso vem também no dia.
 
 ### O que o GerencIA aprende com o uso
 
@@ -422,7 +422,7 @@ Em **Adicionar › Ler com IA** e nos quadrinhos da Nova despesa e do Novo inves
 
 - **Colar mensagem**: cole uma mensagem do WhatsApp, um e-mail ou uma anotação.
 - **Escolher fotos ou PDF**: a fatura do cartão em PDF, uma nota, um recibo, um extrato ou o print do banco e da corretora. No computador, dá também para colar ou arrastar o arquivo.
-- **Digitalizar com IA**: fotografa até 4 páginas de um papel.
+- **Digitalizar com IA**: fotografa as páginas de um papel, quantas forem.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/scan-text.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Ler com IA
 
@@ -445,7 +445,7 @@ Uma fatura muito grande pode passar do limite da resposta da IA. O GerencIA tent
 
 Quase todo banco deixa baixar o extrato e a fatura num arquivo **OFX** ou **CSV**. O GerencIA lê esse arquivo sem IA e não guarda.
 
-1. Toque em **Adicionar › Trazer o extrato** e escolha o arquivo, de até 3 MB e 1.000 lançamentos.
+1. Toque em **Adicionar › Trazer o extrato** e escolha o arquivo.
 2. Confira a conta, a categoria e o que fica marcado.
 3. Toque em **Adicionar**. Para o arquivo de outro banco, use **Adicionar e abrir outro**.
 
@@ -483,7 +483,7 @@ O GerencIA lê sozinho as faturas que chegam no seu e-mail. Nada é lançado sem
 2. Cole a senha e toque em **Salvar e testar**. Se o GerencIA não conhece o seu provedor, ele pede o servidor IMAP.
 3. Para usar outro servidor, toque em **Servidor** e escreva o nome dele. O servidor que você escrever é o usado. Com o campo vazio, volta o do provedor.
 
-- Ele confere a cada 5 minutos, em até 5 contas, e só lê: nada é apagado, movido ou marcado como lido. A senha fica só no GerencIA e não vai no Exportar nem nos backups.
+- Ele confere a cada 5 minutos, em quantas contas você tiver, e só lê: nada é apagado, movido ou marcado como lido. A senha fica só no GerencIA e não vai no Exportar nem nos backups.
 - Alguns provedores, como o Outlook e o Hotmail, não deixam o GerencIA entrar com senha. O cartão avisa quando você escreve o e-mail: encaminhe as faturas para um e-mail de outro provedor.
 - O servidor de cada provedor e a senha que ele aceita vêm da tabela **Servidores de e-mail**, em **Mais › Configurações › Dados › Tabelas**. Se um provedor muda, a conta já ligada passa para o servidor novo sozinha.
 
@@ -514,7 +514,7 @@ O sensor certo não apareceu? Escolha em **Outro sensor**, que mostra o nome e o
 - As compras se juntam num aviso só, cada uma com a loja, o valor, o dia, a categoria de costume e a conta. **Adicionar** lança as marcadas; **Ignorar** tira todas.
 - Entram as compras aprovadas no crédito e no débito. Ficam de fora a negada, o estorno, a fatura, a propaganda e a compra em outra moeda.
 - Quando o extrato ou a fatura chega depois, a compra não entra duas vezes. O mesmo cartão em dois celulares conta uma vez, quando o aviso traz o final do cartão.
-- Da compra, o GerencIA guarda só a loja, o valor, o dia e o banco. O Home Assistant guarda o texto do aviso no histórico do sensor por 10 dias.
+- Da compra, o GerencIA guarda só a loja, o valor, o dia e o banco. O texto do aviso fica no histórico do sensor, pelo tempo que o seu Home Assistant guarda o histórico.
 - As frases de cada banco vêm de uma tabela que se atualiza sozinha, em **Mais › Configurações › Dados › Tabelas**. No iPhone, não funciona.
 
 #### O aviso que o GerencIA não entendeu
@@ -688,12 +688,14 @@ Para quem recebe pelas horas trabalhadas. Em **Mais › Configurações › Inte
 
 Em **Mais › Gráficos**. O **Filtros** tem o período do caixa e o **De quem** do patrimônio. A frase de cada gráfico fica vermelha quando pede atenção e verde quando vai bem.
 
+Quem paga um financiamento pode passar do limite de início todo mês. Em **Mais › Configurações › Opções › Gráficos**, **O que pede atenção** diz a partir de quanto cada um fica vermelho, e **A meta do Quanto sobrou**, quanto é uma boa sobra. O PDF e o CorrerIA seguem os mesmos números.
+
 - **Resumo**: o saldo em caixa, o que saiu no mês, o que sobrou por mês em média e o patrimônio.
-- **Renda comprometida**: quanto da renda vai em fixos, parcelas e assinaturas, em 12 meses. Vermelho acima de 70% ou subindo 3 meses seguidos.
-- **O que mais subiu no mês** e **O que mais subiu em 3 meses**: cada categoria, até o mesmo dia. Vermelho com pelo menos R$ 20 e 10% a mais.
-- **Quanto sobrou**: em cada mês fechado, com a meta de 10% a 20%. Os aportes contam como sobra.
+- **Renda comprometida**: quanto da renda vai em fixos, parcelas e assinaturas, em 12 meses. Vermelho acima do seu limite ou subindo 3 meses seguidos.
+- **O que mais subiu no mês** e **O que mais subiu em 3 meses**: cada categoria, até o mesmo dia. Vermelho quando subiu de verdade, em reais e em %.
+- **Quanto sobrou**: em cada mês fechado, com a faixa da sua meta. Os aportes contam como sobra.
 - **Horas × previsão** (com o **Salário por hora**).
-- **Cartões**: o limite usado, as faturas de 6 meses e o uso mês a mês. Vermelho acima de 70%.
+- **Cartões**: o limite usado, as faturas de 6 meses e o uso mês a mês. Vermelho acima do seu limite.
 - **Fluxo de caixa mensal**, **Saldo em caixa** (com o dia em que fica negativo) e **Evolução do patrimônio**.
 - **Uso da IA**, com custo neste mês pelo CorrerIA: o custo e os tokens do mês, com a previsão, e o custo por tipo e por IA.
 
@@ -729,7 +731,7 @@ Para cortar tudo, desligue **Compartilhar com os outros módulos** em **Mais ›
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/falar.webp" width="260" alt="O Falar"></p>
 
-O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
+O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São 2 minutos de cada vez, de início; em **Configurações › Integrações › Falar › Mais opções**, escolha de 1 a 5. O que você falou vira texto, e você confere antes de guardar.
 
 Fale os gastos: «gastei 45 no mercado hoje no cartão do Banco Lua e recebi 300 do Beto pelo Pix». A IA separa os gastos, os recebimentos, as contas a pagar e a receber e os investimentos, como numa mensagem colada.
 
@@ -770,7 +772,7 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 
 A resposta traz um cartão com o que vai ser feito. **Confirmar** faz na hora, com as mesmas regras da leitura por IA (conta, categoria, cartão e fatura, parcelas); se parecer repetido, abre a conferência antes. **Editar** abre a janela de sempre por cima da conversa, e salvar ou o Voltar do celular voltam para ela.
 
-A conversa fica guardada no GerencIA, com as últimas 60 mensagens. **Nova conversa** recomeça do zero.
+A conversa fica guardada no GerencIA, inteira. A janela abre nas últimas mensagens, e um botão no alto traz as anteriores. **Nova conversa** recomeça do zero.
 
 ### Mandar fotos e arquivos na Conversa
 
@@ -826,7 +828,7 @@ Desligada, somem o **Ler com IA**, o **Ler recibo**, o **Falar**, a **Conversa**
 2. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**.
 3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA**, **ChatGPT pelo CorrerIA** ou **OpenRouter pelo CorrerIA**.
 
-- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele, até 5 de cada vez e 20 MB ao todo.
+- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele. Se passarem do tamanho que cabe num pedido, a tela diz.
 - O **OpenRouter pelo CorrerIA** tem modelos grátis, com limite por dia. Ele não lê PDF nem pesquisa na internet, e alguns modelos dele não leem foto.
 - Em **Para pesquisar na internet**, o Claude e o ChatGPT usam a busca na web deles, e o Gemini, a Busca do Google. Não precisa ligar nada no Home Assistant. Com **Igual à de conversar**, a de conversar pelo CorrerIA também pesquisa.
 - Um CorrerIA desatualizado não pesquisa, e os três não aparecem nessa caixa. Atualize o CorrerIA ou escolha uma IA do Home Assistant.
@@ -858,7 +860,7 @@ A IA precisa aceitar anexos para ler imagem e PDF. Se ela não aceitar o PDF, o 
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
-- São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
+- As frases vão em toda pergunta à IA, e cada uma gasta um pouco. Quando já somam bastante, o cartão diz quanto. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
 
@@ -1041,7 +1043,9 @@ Os CSV abrem no Excel e no Google Planilhas. As senhas dos PDFs não vão.
 
 **Criar backup** grava um `.zip` em `share/gerencia`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\gerencia`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
-**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão também conta. Com pouco espaço livre no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+
+Em **Mais opções**, você escolhe de quantos em quantos dias ele cria, quantos backups ficam e quanto espaço deixar livre. Cada backup ocupa espaço: o tamanho aparece no **Ver backups**. Com **Todos**, nenhum sai enquanto houver espaço.
 
 - Um arquivo que você renomeou não é apagado.
 - Se o GerencIA não consegue gravar na pasta share, o **Criar backup** fica desligado, com o motivo embaixo.
@@ -1056,7 +1060,7 @@ Traz de volta um `.zip` ou `.json` exportado pelo GerencIA.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
-O GerencIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
+O GerencIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as mais recentes das automáticas e das de antes: uma automática nunca tira a de antes de uma mudança. Quantas ficam, você escolhe em **Mais opções**. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
 ### Se os dados não abrirem
 
@@ -1072,6 +1076,8 @@ O Começar do zero funciona também com o arquivo estragado: o antigo fica numa 
 ### O banco de dados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
+Em **Mais opções**, você escolhe por quanto tempo guardar o Uso da IA e, onde há gráficos com histórico, o histórico deles. Nos módulos que guardam fotos, também o tamanho das novas: a maior mostra a letra miúda de um contrato e ocupa mais espaço.
 
 Tudo fica num banco SQLite, o `/data/gerencia.db`, que entra no backup do Home Assistant. As imagens dos investimentos ficam em `/data/fotos`, e as senhas dos PDFs, em `/data/senhas_pdf.json`, fora das exportações e dos backups da pasta share.
 

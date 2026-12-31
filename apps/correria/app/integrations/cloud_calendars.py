@@ -12,6 +12,7 @@ import threading
 import time
 import urllib.parse
 
+from data import tables
 from integrations import google_account
 from integrations import microsoft_account
 from integrations.google_account import GoogleError
@@ -41,7 +42,7 @@ def google_calendars(account, url=CALENDAR_LIST):
     e-mail como nome, e o id também é ele: vira «Agenda do Google» e «primary».
     https://developers.google.com/workspace/calendar/api/v3/reference/calendarList"""
     l = []
-    for x in _pages(account, api_versions.address("google_calendar", url), {"maxResults": 250, "minAccessRole": "reader", "fields": "nextPageToken,items(id,summary,summaryOverride,primary,accessRole)"}):
+    for x in _pages(account, api_versions.address("google_calendar", url), {"maxResults": tables.per_page("google_agenda"), "minAccessRole": "reader", "fields": "nextPageToken,items(id,summary,summaryOverride,primary,accessRole)"}):
         name, my_own = str(x.get("summaryOverride") or x.get("summary") or ""), x.get("primary") is True
         l.append({"la": "primary" if my_own else str(x["id"]), "nome": "Agenda do Google" if my_own and "@" in name else name,
                   "grava": x.get("accessRole") in ("owner", "writer", "writerWithoutPrivateAccess")})
@@ -50,7 +51,7 @@ def google_calendars(account, url=CALENDAR_LIST):
 
 def google_lists(account, url=ALL_LISTS):
     """As listas do Google Tasks. https://developers.google.com/workspace/tasks/reference/rest/v1/tasklists/list"""
-    return [{"la": str(x["id"]), "nome": str(x.get("title") or ""), "grava": True} for x in _pages(account, api_versions.address("google_tasks", url), {"maxResults": 100})]
+    return [{"la": str(x["id"]), "nome": str(x.get("title") or ""), "grava": True} for x in _pages(account, api_versions.address("google_tasks", url), {"maxResults": tables.per_page("google_tarefas")})]
 
 
 def outlook_calendars(account, url=OF_OUTLOOK):

@@ -9,14 +9,15 @@ import { camera, imageFiles, pickFiles, roomPhotoPicker, uploadPhoto, wireDrop }
 import { fail, toast } from "../components/toast.js";
 import { clock, splitSpoken } from "../components/voice.js";
 import { refreshAll } from "../core/render.js";
-import { D, S, aiOn, derive, setRev, upsertItem, zonesOf, zonesOn } from "../core/state.js";
+import { houseNumber, D, S, aiOn, derive, setRev, upsertItem, zonesOf, zonesOn } from "../core/state.js";
 import { roomPk } from "../helpers/colors.js";
 import { $, CAMERA, PREVIEW, ic, moneyInput, parseMoney, plural, src } from "../helpers/format.js";
 import { attrs, draw, html, live, markBusy, nothing, chunks, valorVivo } from "../shared/lit.js";
-import { Recorder, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
+import { Recorder, talkFor, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
 import { openRoomNew } from "./room-forms.js";
 import { homeCats } from "./search.js";
 import { aiStatus } from "./settings.js";
+import { TEXT } from "../shared/text-sizes.js";
 
 // ------------------------------------------------------------------ catalogar foto com IA (vários itens); também a revisão do Falar
 export async function openCatalog({ room = null, zone = "", file = null, voice = false } = {}) {
@@ -72,7 +73,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
             <p class="voice-hint">${on ? "Toque de novo quando terminar." : "Ex.: “Sofá cinza, dois mil reais. TV preta de 55 polegadas, três mil.”"}</p>
           </div>
           ${C.error ? html`<div class="formerr cat-err">${C.error}</div>` : ""}
-          <p class="voice-note">${useAi ? "" : "Sem IA, o InventarIA separa pelas vírgulas. "}Até 2 minutos.${PREVIEW ? " Na prévia, o microfone não grava: entra um exemplo." : ""}</p>`, body);
+          <p class="voice-note">${useAi ? "" : "Sem IA, o InventarIA separa pelas vírgulas. "}Até ${plural(houseNumber("falar_minutos"), "minuto", "minutos")}.${PREVIEW ? " Na prévia, o microfone não grava: entra um exemplo." : ""}</p>`, body);
       // Só o Pronto; o X e o Voltar fecham
       draw(html`<button type="button" class="btn primary" data-ct="done" ?disabled=${!on}>${ic("check")}Pronto</button>`, foot);
     } else if (C.step === "transcribing") {
@@ -94,7 +95,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
           ${roomField(C.room, ["", "A IA escolhe"])}
           ${zonesUse ? html`<div class="field"><label for="c-zone">Zona</label><input id="c-zone" class="input" data-ct-in="zone" data-sug="c-zones" .value=${valorVivo(C.zone)} placeholder="Deixe vazio para a IA sugerir" autocomplete="off">
             <datalist id="c-zones">${zonesOf(C.room).map((z) => html`<option value="${z}">`)}</datalist></div>` : ""}
-          <div class="field"><label for="c-hint">Dica para a IA</label><textarea id="c-hint" class="input grow" rows="1" data-ct-in="hint" maxlength="300" placeholder="Ex.: são taças de cristal; o vaso é de cerâmica" autocomplete="off" .value=${valorVivo(C.hint)}></textarea></div>
+          <div class="field"><label for="c-hint">Dica para a IA</label><textarea id="c-hint" class="input grow" rows="1" data-ct-in="hint" maxlength="${TEXT}" placeholder="Ex.: são taças de cristal; o vaso é de cerâmica" autocomplete="off" .value=${valorVivo(C.hint)}></textarea></div>
         </div>`, body);
       draw(html`<button type="button" class="btn primary" data-ct="read" ?disabled=${!C.file}>${ic("scan")}Catalogar</button>`, foot);
     } else if (C.step === "reading") {
@@ -114,6 +115,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
       draw(html`${C.voice ? heardBox() : ""}<div class="cat-top">
             ${C.file ? html`<img src="${src(C.file)}" alt="" width="72" height="72" loading="lazy" decoding="async">` : ""}
             <b>${C.results.length ? plural(C.results.length, "item encontrado", "itens encontrados") : "Nenhum item encontrado"}</b></div>
+          ${C.more ? html`<p class="inote on-top">${ic("info")}<span>${C.voice ? "Faltaram uns itens. Adicione estes e fale os outros." : "Faltaram uns itens. Adicione estes e mande outra foto, mais de perto."}</span></p>` : ""}
           ${C.results.length ? html`<div class="form cat-form">${reviewRoom()}</div>` : ""}
           ${C.note ? html`<p class="inote on-top">${ic("info")}<span>${C.note}</span></p>` : ""}
           ${C.example ? html`<p class="inote on-top">${ic("info")}<span>Exemplo simulado da prévia.</span></p>` : ""}
@@ -153,6 +155,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
   if (!voice) wireDrop(entry, body, setFile);
   async function startRec() {
     if (rec) return;
+    talkFor(houseNumber("falar_minutos"));
     C.error = null; C.rec = "starting"; C.secs = 0; C.level = 0; render();
     const r = new (window.INV_RECORDER || Recorder)((lvl) => { C.level = lvl; });
     rec = r;
@@ -196,6 +199,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
   async function readSpoken(my = ++C.token) {
     C.note = "";
     if (!useAi) {
+      C.more = false;
       C.results = splitSpoken(C.heard).map((r) => voiced(r, C.room));
       C.note = "Sem IA: separado pelas vírgulas. Confira nomes e valores.";
       C.step = "review"; render();
@@ -205,6 +209,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
     try {
       const res = await API.post("api/ai/text", { text: C.heard, room: C.room });
       if (my !== C.token) return;
+      C.more = res.more === true;
       C.results = (res.items || []).map((r) => ({ ...voiced(r, pickRoom(r, res)), on: !r.existing }));
       C.step = "review";
     } catch (e) {
@@ -223,6 +228,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
       if (my !== C.token) return;
       C.entity = res.entity || "";
       C.example = !!res.example;
+      C.more = res.more === true;
       C.results = (res.items || []).map((r) => ({ ...r, room: pickRoom(r, res), zone: zonesUse ? C.zone || r.zone || "" : "", on: !r.existing }));
       C.step = "review";
     } catch (e) {

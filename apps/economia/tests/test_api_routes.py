@@ -1,6 +1,7 @@
 """Cada rota da API (a classe Painel do server.py) no mesmo processo, com o Home Assistant e as lojas falsas: os caminhos
 de sucesso e os de erro (corpo inválido ou grande, IA desligada, HA fora, busca ou teste já rodando), o acesso só pelo
 ingress e as chaves que nunca voltam. O test_api.py e o test_api_flows.py fazem o mesmo com o servidor num processo."""
+import sys
 import base64
 import http.client
 import io
@@ -118,6 +119,7 @@ class State(RouteList):
     def test_does_not_read_the_same_thing_again(self):
         """A página pede o estado a cada 45 s: o config e as ofertas passam adiante, em vez de serem lidos de novo."""
         self.config(lista=[{"produto": "Café"}])
+        sys.modules["services.number_options"].number("google_pct")  # as opções já lidas, como depois do primeiro pedido
         for route, config_times, offer_times in (("/api/estado", 2, 2), ("/api/graficos", 2, 1)):  # a outra é a de quem confere as lojas e a de quem vê se os dados abriram
             read, asked = self.S.read_json, []
             with mock.patch.object(self.S, "_open_config", side_effect=self.S._open_config) as opened, \
@@ -564,7 +566,7 @@ class HomeAssistant(RouteList):
         self.assertFalse(self.asks("GET", "/api/voz/status")[1]["pronta"], "ainda o que estava guardado")
         st = self.asks("GET", "/api/voz/status?novo=1")[1]
         self.assertEqual((st["pronta"], st["nome"], [o["id"] for o in st["opcoes"]]), (True, "Faster Whisper", ["stt.faster_whisper"]))
-        self.assertEqual(self.size_only("POST", "/api/voz", 0), (413, {"erro": "Fale até 2 minutos de cada vez."}))
+        self.assertEqual(self.size_only("POST", "/api/voz", 0), (413, {"erro": "Fale até 5 minutos de cada vez."}))
         self.assertEqual(self.size_only("POST", "/api/voz", S.voice_input.MAX_BYTES + 5000)[0], 413)
         self.assertEqual(self.size_only("POST", "/api/voz", "abc"), (400, {"erro": "Tamanho do pedido inválido."}), "a revisão: antes, a conexão fechava")
         S.spoken_text = lambda pcm: {"texto": f"{len(pcm)} bytes", "nome": "x"}

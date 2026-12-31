@@ -20,8 +20,8 @@ class Merge(ServerCase):
         b = self.new_item(app, room="cozinha", name="Luminária", value=50, qty="2", details="Preta", photos=[f2])["id"]
         before = app.data()["items"]
         p = app.ok("GET", f"api/items/juntar?ids={a},{b}")
-        self.assertEqual(p, {"fica": b, "opcoes": {a: {"vem": "1 foto e os detalhes", "qtd": "3", "valor": 150, "fora": "", "mesmo": {"qtd": "1", "valor": 100}},
-                                                   b: {"vem": "1 foto", "qtd": "3", "valor": 150, "fora": "", "mesmo": {"qtd": "2", "valor": 50}}}})
+        self.assertEqual(p, {"fica": b, "opcoes": {a: {"vem": "1 foto e os detalhes", "qtd": "3", "valor": 150, "mesmo": {"qtd": "1", "valor": 100}},
+                                                   b: {"vem": "1 foto", "qtd": "3", "valor": 150, "mesmo": {"qtd": "2", "valor": 50}}}})
         rev = app.ok("GET", "api/rev")["rev"]
         r = app.ok("POST", "api/items/juntar", {"fica": a, "ids": [a, b]})
         self.assertEqual((r["item"]["id"], r["sairam"], r["item"]["photos"], r["item"]["joined"]), (a, [b], [f1, f2], [{"id": b, "name": "Luminária"}]))
@@ -49,9 +49,9 @@ class Merge(ServerCase):
         app = self.fresh()
         before = app.data()["items"]
         for method, full_path, body, status, msg in (
-                ("GET", "api/items/juntar", None, 400, "Escolha de 2 a 6 itens para juntar."), ("GET", "api/items/juntar?ids=sal-001", None, 400, "Escolha de 2 a 6 itens para juntar."),
+                ("GET", "api/items/juntar", None, 400, "Escolha dois itens ou mais para juntar."), ("GET", "api/items/juntar?ids=sal-001", None, 400, "Escolha dois itens ou mais para juntar."),
                 ("GET", "api/items/juntar?ids=sal-001,nao-ha", None, 404, "Um dos itens não existe mais. Atualize a página."),
-                ("POST", "api/items/juntar", {}, 400, "Escolha de 2 a 6 itens para juntar."), ("POST", "api/items/juntar", {"ids": "sal-001"}, 400, "Escolha de 2 a 6 itens para juntar."),
+                ("POST", "api/items/juntar", {}, 400, "Escolha dois itens ou mais para juntar."), ("POST", "api/items/juntar", {"ids": "sal-001"}, 400, "Escolha dois itens ou mais para juntar."),
                 ("POST", "api/items/juntar", {"fica": "coz-001", "ids": ["sal-001", "sal-002"]}, 400, "O que fica precisa ser um dos escolhidos."),
                 ("POST", "api/items/juntar/desfazer", {"codigo": "x"}, 404, "Não dá mais para desfazer. O que saiu está em Mais › Configurações › Dados › Apagados."),
                 ("POST", "api/items/juntar/desfazer", {}, 404, "Não dá mais para desfazer. O que saiu está em Mais › Configurações › Dados › Apagados.")):

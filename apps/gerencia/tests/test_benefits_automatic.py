@@ -23,7 +23,7 @@ class TestSettings(Base):
     def test_os_ajustes_limpos(self):
         with S.LOCK:
             d = S.load()
-            d["ajustes"].update(ben_auto="sim", ben_dias=400, ben_hora="25:00", ben_para=["person.ana", "x", 3])
+            d["ajustes"].update(ben_auto="sim", ben_dias=4000, ben_hora="25:00", ben_para=["person.ana", "x", 3])
             S.save(d, version=False)
         aj = S.load()["ajustes"]
         self.assertEqual((aj["ben_auto"], aj["ben_dias"], aj["ben_hora"], aj["ben_para"]), (False, 30, "10:00", ["person.ana"]))
@@ -35,7 +35,7 @@ class TestSettings(Base):
         self.assertEqual((aj["ben_auto"], aj["ben_dias"], aj["ben_hora"]), (True, 7, "21:30"))
         self.assertIsInstance(aj["ben_dias"], int)
         self.assertEqual(S.DEFAULT_SETTINGS["ben_auto"], False, "de início, desligado")
-        for days, stays in ((1, 1), (10, 10), (365, 365), (0, 30), (366, 30), ("10", 30), (True, 30)):
+        for days, stays in ((1, 1), (10, 10), (365, 365), (0, 30), (3651, 30), ("10", 30), (True, 30)):
             with self.subTest(dias=days), S.LOCK:
                 d = S.load()
                 d["ajustes"]["ben_dias"] = days
@@ -164,7 +164,7 @@ class TestTool(Base):
                          "Procurar sozinho dos benefícios: a cada 15 dias, às 21:30, ligado. Agora está ligado, a cada 15 dias, às 21:30.")
         aj = S.load()["ajustes"]
         self.assertEqual((aj["ben_auto"], aj["ben_dias"], aj["ben_hora"]), (True, 15, "21:30"))
-        for a, part in (({"a_cada": 400}, "de 1 a 365 dias"), ({"a_cada": True}, "de 1 a 365 dias"), ({"horario": "21:15"}, "meia em meia hora")):
+        for a, part in (({"a_cada": 4000}, "de 1 a 3650 dias"), ({"a_cada": True}, "de 1 a 3650 dias"), ({"horario": "21:15"}, "meia em meia hora")):
             with self.assertRaises(ValueError) as cm:
                 self.use(**a)
             self.assertIn(part, str(cm.exception))

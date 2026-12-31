@@ -15,6 +15,8 @@ from services import warranty
 import settings
 from services import card_warranty as cartao_m
 from services import merge_rules as juntar_m
+from shared import paging
+from shared.text_sizes import NAME
 from assistant import definitions_inventaria as definitions
 from assistant import items as assistant_items
 
@@ -68,7 +70,7 @@ def _qty(v) -> str:
         raise ToolError("Quantidade inválida: use um número ou um texto curto, como 2 ou 3 pares.")
     if isinstance(v, float) and v.is_integer():
         v = int(v)
-    return _text(v, 30, "quantidade") or "1"
+    return _text(v, NAME, "quantidade") or "1"
 
 
 def _room_names(rooms) -> str:
@@ -199,6 +201,14 @@ def _is_zone_ok(room, given_zone: bool):
         raise ToolError(("Um bem" if _area(room) == "bens" else "Um consumível") + " não tem zona. Mande sem a zona.")
 
 
+def page(args, found, size):
+    """paging.page, com o erro que a IA lê."""
+    try:
+        return paging.page(args, found, size)
+    except ValueError as e:
+        raise ToolError(str(e)) from None
+
+
 def _row(it, cats=None, rates=None) -> dict:
     """Um item numa lista: o que a IA precisa para falar dele e achá-lo de novo."""
     cats = cats if cats is not None else store.STORE.cat_map()
@@ -270,7 +280,7 @@ def _who(person, client) -> str | None:
     """Quem fez, como a tela guarda (Cadastrado por, Alterado por): a pessoa que conectou o Claude, ou o cliente."""
     name = person.get("nome") if isinstance(person, dict) else None
     name = " ".join(str(name or "").split()) or " ".join(str(client or "").split())
-    return name[:60] or None
+    return name[:NAME] or None
 
 
 def _arrived(v, cons=False) -> str:

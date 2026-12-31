@@ -7,7 +7,7 @@ import { home } from "../services/wiring.js";
 const MAX_BODY = 2048;
 const CODE = /^[\w-]{22}$/;
 const TOUCH_ID = /^[\w-]{16,40}$/;
-export const MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+export const MAX_AGE = 90 * 24 * 60 * 60 * 1000; // o mesmo do aplicativo do Android (TouchQueue.kt)
 
 /** {codigo, toque, idade_ms} → o que se usa; null quando veio errado. A idade, e não a hora: o relógio do celular pode estar errado. */
 export function parseTouch(raw) {

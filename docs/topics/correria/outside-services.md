@@ -68,7 +68,7 @@ Quem usa, só quando a leitura de sempre não acha o que procurava:
 O Crawl4AI fica num destes lugares:
 
 - **No site deles**: crie uma conta grátis em [crawl4ai.com](https://crawl4ai.com/signin), confirme o e-mail, copie a chave, que começa com `sk_live_`, cole e toque em **Salvar e testar**. O plano grátis dá créditos todo mês, sem cartão, e o cartão mostra quantos restam. O teste também gasta. O endereço de cada página vai para eles.
-- **Na sua casa**: [instale o Crawl4AI](https://docs.crawl4ai.com/core/self-hosting/) num computador que fica ligado, com 4 GB de memória livres. Escreva o endereço e a senha (o `CRAWL4AI_API_TOKEN` dele) e toque em **Salvar e testar**. Nada vai para o site deles.
+- **Na sua casa**: [instale o Crawl4AI](https://docs.crawl4ai.com/core/self-hosting/) num computador que fica ligado, com a memória que ele pede livre. Escreva o endereço e a senha (o `CRAWL4AI_API_TOKEN` dele) e toque em **Salvar e testar**. Nada vai para o site deles.
 
 O que o leitor faz e não faz:
 

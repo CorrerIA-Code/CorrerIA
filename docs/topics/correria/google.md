@@ -70,7 +70,7 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 
 Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails das lojas e das transportadoras que você escolher.
 
-- **Procurar lojas no meu e-mail** olha só o cabeçalho dos últimos 3 meses. A loja escolhida é lida desde 15 dias antes.
+- **Procurar lojas no meu e-mail** olha só o cabeçalho dos e-mails mais novos; **Procurar mais** vai aos de antes. A loja escolhida é lida desde 15 dias antes.
 - **Avisar o que chega hoje**: às 08:00 de início, ou **Não avisar**.
 - **Mais › Encomendas** mostra **Chega hoje**, **Atrasadas**, **A caminho** e **Chegaram**. A lista é de todos: para um presente, toque no X. **Chegou** oferece guardar no InventarIA. Quando a loja diz que entregou, vai sozinha depois de 3 dias.
 - **Com e sem a IA**: o CorrerIA reconhece as frases que as lojas usam, como «saiu para entrega». Elas vêm da tabela **Frases dos e-mails de encomenda** e mudam sem atualizar o módulo. Com a IA ligada, ela diz também o que é o produto e lê os e-mails em que nenhuma frase conhecida aparece, até 10 por dia. Sem a IA, a encomenda aparece sem o nome.

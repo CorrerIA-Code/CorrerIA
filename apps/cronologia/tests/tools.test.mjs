@@ -449,6 +449,20 @@ describe("agenda", () => {
     const r = await read("agenda", { calendario: "Pessoal da Ana", busca: "festa" });
     assert.deepEqual(r.eventos[0], { id: "calendar.pessoal|festa|2026-11-04T22:00:00-03:00", de: "Ana", titulo: "Festa", data: "2026-11-04", inicio: "22:00", fim: "02:00", termina: "2026-11-05", calendario: "Pessoal da Ana" });
   });
+  it("a long period comes in parts: proximo says where the next one starts", async () => {
+    const { read } = setup();
+    const period = { de: "2026-11-01", ate: "2026-11-30" };
+    const whole = await read("agenda", period);
+    assert.ok(whole.encontrados > 2 && !("proximo" in whole));
+    const got = [];
+    for (let from = 1; from !== undefined; ) {
+      const part = await read("agenda", { ...period, limite: 2, a_partir_de: from });
+      assert.deepEqual([part.encontrados, part.mostrando], [whole.encontrados, part.eventos.length]);
+      got.push(...part.eventos);
+      from = part.proximo;
+    }
+    assert.deepEqual(got, whole.eventos);
+  });
   it("refused: the end before the start, more than ten years, a day that doesn't exist, a calendar that isn't there", async () => {
     const { refused } = setup();
     await refused("agenda", { de: "2026-11-10", ate: "2026-11-01" }, /vem antes/);
@@ -1179,7 +1193,7 @@ describe("apagados e trazer_de_volta (1.231.0)", () => {
   const PARTY = { id: "b2", em: AT, cal: "calendar.sumiu", calendario: "Clube", sem: true, tipo: "evento", summary: "Festa", start: "2026-11-10T16:00:00-03:00", end: "2026-11-10T20:00:00-03:00" };
 
   it("a lista: o que era, o que saiu, quando, e o calendário que não existe mais", async () => {
-    assert.equal((await home().call("apagados")).texto, "Nada apagado nos últimos 30 dias.");
+    assert.equal((await home().call("apagados")).texto, "Nada apagado.");
     const { read } = home([GARBAGE, { ...GARBAGE, id: "a2", rrule: undefined, escopo: "vez" }, { ...GARBAGE, id: "a3", escopo: "proximos" }, PARTY]);
     const l = (await read("apagados")).apagados;
     assert.deepEqual(l.map((x) => [x.id, x.tipo, x.saiu, x.apagado_em, !!x.sem_calendario]), [
@@ -1197,7 +1211,7 @@ describe("apagados e trazer_de_volta (1.231.0)", () => {
     assert.match((await s.call("trazer_de_volta", { id: "a1" })).texto, /^De volta: Tirar o lixo · 20\/10\/2026 \(terça\), dia todo · Casa.*\.$/);
     await s.refused("trazer_de_volta", { id: "b2" }, /O calendário Clube não existe mais\. Diga outro em calendario: .*Pessoal da Ana/);
     await s.refused("trazer_de_volta", { id: "b2", calendario: "Nenhum" }, /Nenhum/);
-    await s.refused("trazer_de_volta", { id: "zz" }, /Não está nos Apagados: já voltou, ou passou dos 30 dias/);
+    await s.refused("trazer_de_volta", { id: "zz" }, /Não está nos Apagados: já voltou, ou passou do prazo/);
     await s.call("trazer_de_volta", { id: "b2", calendario: "Pessoal da Ana" });
     assert.deepEqual(s.pedidos, [[["a1"], ""], [["b2"], "calendar.pessoal"]]);
     s = home([GARBAGE], { haviam: 1 });
@@ -1428,8 +1442,11 @@ describe("marcar_feito and pular", () => {
     assert.equal(r.texto, "Paga no GerencIA: Aluguel · R$ 1.500,00 · vence 05/11/2026 · paga em 31/10/2026.");
     await s.call("marcar_feito", { id, data: "ontem" });
     assert.deepEqual(s.gerencia.calls, [["pagar", { id: "v:r1:2026-11", data: "2026-10-31" }], ["pagar", { id: "v:r1:2026-11", data: "2026-11-01" }]]);
-    await s.refused("marcar_feito", { id, data: "2026-11-03" }, /O dia do pagamento vai de hoje até 60 dias atrás/);
-    await s.refused("marcar_feito", { id, data: "2026-09-02" }, /até 60 dias atrás/);
+    await s.refused("marcar_feito", { id, data: "2026-11-03" }, /O dia do pagamento é hoje ou um dia que já passou/);
+    await s.refused("marcar_feito", { id, data: "2026-09-02" }, /só aceita um pagamento de até 60 dias atrás/);
+    gerencia.state.paga_sem_prazo = true;
+    assert.match((await s.call("marcar_feito", { id, data: "2025-01-15" })).texto, /paga em 15\/01\/2025/);
+    s.gerencia.calls.pop();
     await s.refused("marcar_feito", { id, data: "31/31" }, /data: data inválida/);
     await s.refused("marcar_feito", { id, feito: false, data: "2026-10-31" }, /Para desfazer, use feito false sem data/);
     await s.refused("marcar_feito", { id: "calendar.casa|cama|2026-11-02", data: "2026-10-31" }, /data: só numa conta do GerencIA/);
@@ -1793,6 +1810,10 @@ describe("1.123.0: what only the screen did", () => {
     assert.equal((await s.read("opcoes")).opcoes.backup_sozinho, false);
     assert.equal((await s.call("mudar_opcoes", { backup_sozinho: true })).texto, "Opções mudadas: backup sozinho ligado (um por semana).");
     assert.equal(s.store.data.app.backup_auto, undefined);
+    assert.match((await s.call("mudar_opcoes", { backup_guardar: 0, versoes_guardar: 12 })).texto, /na pasta share: Todos; .*: 12 versões/);
+    assert.deepEqual([s.store.data.app.backup_guardar, s.store.data.app.versoes_guardar, (await s.read("opcoes")).opcoes.backup_dias], [0, 12, 7]);
+    s.store.setApp({ backup_livre: 10 });
+    assert.equal(s.store.data.app.backup_livre, undefined, "fora da faixa, vale o de início");
   });
   it("1.232.0 (CR-R49): a noite no Agora liga e desliga pelo google_health; o sono de ninguém sai nas ferramentas", async () => {
     const s = setup();
@@ -1826,7 +1847,7 @@ describe("1.123.0: what only the screen did", () => {
     const s = setup();
     fakeAll(s);
     let r = await s.read("opcoes");
-    assert.deepEqual(r.opcoes, { semana_comeca: "segunda", local_e_notas: true, achar_horario_livre: false, mandar_para_fora: false, contar_os_dias: false, remedios_da_viagem: false, carro_pelos_quilometros: false, esconder_o_que_passou: false, tarefas_sem_prazo: false, tarefas_fora_do_calendario: false, listas_de_fora: [], esconder_contas: false, marcar_por_outros: false, placar_na_tela_cheia: true, calendario_padrao: null, sensores: false, sensores_de_saude: {}, feriados: true, backup_sozinho: true, dia_da_diarista: false, vacinas: false, medidas: false, partes_do_dia: { manha: "05:00", tarde: "12:00", noite: "18:00" }, nao_avisar_entre: "22:00-07:00", documentos: false, preparar_compromissos: false, como_se_faz: false });
+    assert.deepEqual(r.opcoes, { semana_comeca: "segunda", local_e_notas: true, achar_horario_livre: false, mandar_para_fora: false, contar_os_dias: false, remedios_da_viagem: false, carro_pelos_quilometros: false, esconder_o_que_passou: false, tarefas_sem_prazo: false, tarefas_fora_do_calendario: false, listas_de_fora: [], esconder_contas: false, marcar_por_outros: false, placar_na_tela_cheia: true, calendario_padrao: null, sensores: false, sensores_de_saude: {}, feriados: true, backup_sozinho: true, backup_dias: 7, backup_guardar: 10, backup_livre: 2000, versoes_guardar: 3, uso_ia_dias: 120, apagados_dias: 30, historico_dias: 0, falar_minutos: 2, dia_da_diarista: false, vacinas: false, medidas: false, partes_do_dia: { manha: "05:00", tarde: "12:00", noite: "18:00" }, nao_avisar_entre: "22:00-07:00", documentos: false, preparar_compromissos: false, como_se_faz: false });
     assert.deepEqual(r.recompensas, { ligado: true, participantes: ["Ana", "Beto"], periodo: "semana", avisar_resultado: true, pontuar_a_mao: false, lembrete: "nao", lembrete_para: "todos", mesada: false });
     assert.deepEqual(r.avisos, { remedios: true, atraso_minutos: 30, adiar_minutos: 15, quem_cuida: [], agenda: false, chuva: false, chuva_hora: "18:00", tempestade: "nao", defesa_civil: "nao", leitura_minutos: 30 });
     assert.deepEqual(r.pessoas, [{ nome: "Ana" }]);
@@ -2779,7 +2800,7 @@ describe("1.242.0 (FA-S02): o dia da diarista", () => {
     const { refused } = setup();
     await refused("diarista", {}, /desligado no CronologIA.*dia_da_diarista true/);
     await refused("mudar_opcoes", { dia_da_diarista: "sim" }, /dia_da_diarista: true ou false/);
-    await refused("mudar_opcoes", { diarista_whatsapp: "1234" }, /o telefone com o DDD/);
+    await refused("mudar_opcoes", { diarista_whatsapp: "1234" }, /o telefone inteiro, com o DDD/);
     await refused("mudar_opcoes", { diarista_valor: -1 }, /de 0 a 10000/);
     await refused("mudar_opcoes", { diarista_valor: 100 }, /integração com o GerencIA ligada/);
   });

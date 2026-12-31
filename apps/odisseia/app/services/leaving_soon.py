@@ -11,7 +11,7 @@ from datetime import date, datetime
 
 from integrations import streaming_services as ST
 from services import title_rules as R
-from shared import api_versions
+from shared import api_versions, home_country
 from shared.text import fold_symbols
 
 API = "https://api.movieofthenight.com/{v}"  # a versão vem da tabela (shared/api_versions.py)
@@ -30,7 +30,7 @@ class LeavingTitles:
         self.key, self.api, self.timeout = key, api, timeout
 
     def _ask_for(self, **q):
-        base = {"country": "br", "change_type": "expiring", "item_type": "show", "order_direction": "asc"}
+        base = {"country": home_country.code().lower(), "change_type": "expiring", "item_type": "show", "order_direction": "asc"}
         req = urllib.request.Request(f"{api_versions.address('movie_of_the_night', self.api)}/changes?{urllib.parse.urlencode(dict(base, **q))}",
                                      headers={"X-API-Key": self.key, "Accept": "application/json", "User-Agent": "OdisseIA (Home Assistant)"})
         try:
@@ -51,7 +51,7 @@ class LeavingTitles:
     def testar(self):
         self._ask_for(catalogs="netflix.subscription")
 
-    def from_brazil(self, home):
+    def from_here(self, home):
         """{"filme:123": {"Netflix": "2026-12-31"}}: o que sai dos streamings da casa no próximo mês. Uma página que falha no meio perde as outras."""
         known = ST.leaving_ids()
         names, ids, out, q = {v: k for k, v in known.items()}, [known[n] for n in what_says(home)], {}, {}

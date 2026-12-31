@@ -655,12 +655,9 @@ class Panel(Request):
         return None
 
     def do_POST(self):
-        if urllib.parse.urlsplit(self.path).path == "/api/integracao/ferramentas":
-            return self._tools()
-        if urllib.parse.urlsplit(self.path).path == "/api/integracao/sair":
-            return self._leave()
-        if urllib.parse.urlsplit(self.path).path == "/api/integracao/compras":
-            return self._shopping()
+        between_modules = {"/api/integracao/ferramentas": self._tools, "/api/integracao/sair": self._leave, "/api/integracao/compras": self._shopping}
+        if answer := between_modules.get(urllib.parse.urlsplit(self.path).path):
+            return answer()
         if not self._is_allowed():
             return None
         if self.refused({"/api/importar/planilha": "importar", "/api/versoes/restaurar": "restaurar", "/api/backup/restaurar": "restaurar",
@@ -693,7 +690,7 @@ class Panel(Request):
             except ValueError:
                 return self.submit(400, {"erro": "Tamanho do pedido inválido."})
             if dimension <= 0 or dimension > voice_input.MAX_BYTES + 4096:
-                return self.submit(413, {"erro": "Fale até 2 minutos de cada vez."})
+                return self.submit(413, {"erro": "Fale até 5 minutos de cada vez."})
             try:
                 return self.submit(200, speech.spoken_text(self.rfile.read(dimension)))
             except settings.SearchError as e:

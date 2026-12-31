@@ -306,7 +306,7 @@ class TestSpeakAndSettings(Base):
 
     def test_memoria(self):
         st, r = self.ask_for("POST", "/api/memoria-ia", {"acao": "nova", "texto": "Beto prefere jogos de corrida"})
-        self.assertEqual((st, r["max"], r["lista"][0]["texto"]), (200, 60, "Beto prefere jogos de corrida"))
+        self.assertEqual((st, r["max"], r["lista"][0]["texto"]), (200, 1000, "Beto prefere jogos de corrida"))
         st, r = self.ask_for("POST", "/api/memoria-ia", {"acao": "apagar", "id": r["lista"][0]["id"]})
         self.assertEqual(r["lista"], [])
         self.assertEqual(self.ask_for("POST", "/api/memoria-ia", {"acao": "nova", "texto": ""})[0], 400)

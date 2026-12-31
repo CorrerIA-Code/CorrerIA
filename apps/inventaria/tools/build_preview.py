@@ -49,7 +49,7 @@ life = ast.literal_eval(re.search(r"^LIFE = (\{.*\})$", Path(f"{ROOT}/app/servic
 tables = {name: json.loads(Path(f"{ROOT}/app/tables/{name}.json").read_text(encoding="utf-8")) for name in ("receipt-portals", "payment-codes", "product-codes", "google-limits")}
 days = {name: {"conferida": x["updated"], "fonte": x["source"]} for name, x in tables.items()}
 days["google-limits"] = {"conferida": tables["google-limits"]["data"]["servicos"]["fotos"]["lido"], "fonte": tables["google-limits"]["data"]["servicos"]["fotos"]["fonte"]}
-prev = f"const LAW = {law};\nconst TABLE_DAYS = {json.dumps(days)};\nconst LIFE = {json.dumps(life)};\n" + Path(f"{ROOT}/preview/preview.js").read_text(encoding="utf-8")
+prev = f"const LAW = {law};\nconst TABLE_DAYS = {json.dumps(days)};\nconst LIFE = {json.dumps(life)};\n" + "".join(Path(f"{ROOT}/preview/{n}.js").read_text(encoding="utf-8") for n in ("vehicle", "preview"))
 version = re.search(r'^version:\s*"?([^"\s]+)"?\s*$', Path(f"{ROOT}/config.yaml").read_text(encoding="utf-8"), re.M).group(1)  # a versão fica só no config.yaml
 
 # fontes: na prévia vêm do Google Fonts (mesma família Barlow)

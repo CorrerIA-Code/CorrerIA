@@ -187,6 +187,12 @@ class TestTruncated(Base):
             return {"encontrados": len(v), "mostrando": min(300, len(v)), "lancamentos": v[:300]}
         ten = self.read("lancamentos", "gerencia", "lancamentos", f)[-1]
         self.assertEqual((ten.title, len(ten.rows), len({x[1] for x in ten.rows})), ("Dezembro 2026", 1240, 1240))
+
+        def day(a, size=1000):
+            many = [{"id": f"m{i}", "data": "2026-12-05", "descricao": f"m{i}", "valor": 1} for i in range(2300) if a["de"] <= "2026-12-05" <= a["ate"]]
+            start = a.get("a_partir_de", 1) - 1
+            return {"encontrados": len(many), "mostrando": len(many[start:start + size]), "lancamentos": many[start:start + size], **({"proximo": start + size + 1} if start + size < len(many) else {})}
+        self.assertEqual(len(self.read("lancamentos", "gerencia", "lancamentos", day)[-1].rows), 2300, "mais de 1.000 num dia só: uma parte de cada vez")
         self.no("O dia 22/12/2025 passou do que dá", "lancamentos", "gerencia", "lancamentos", lambda a: {"encontrados": 2000, "mostrando": 1000, "lancamentos": []})
 
     def test_os_itens_por_comodo_e_por_categoria(self):

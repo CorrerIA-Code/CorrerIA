@@ -300,6 +300,7 @@ SHOTS = {
         "categorias": "Mais › Categorias",
         "bens": "Mais › Bens",
         "fipe": "Mais › Bens › Carro Exemplo › Editar › ^Tabela FIPE",
+        "fipe-escolher": "Mais › Bens › Carro Exemplo › Editar › Escolher marca e modelo › ~400",
         "consumiveis": "Consumíveis",
         "consumivel": "Consumíveis › Pilhas AA",
         "gostos": "Consumíveis › Creme de barbear › Amei",

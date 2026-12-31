@@ -18,8 +18,9 @@ import urllib.request
 import contextlib
 
 from integrations.coding_permissions import needs_the_yes, understands  # o arquivo que a pessoa baixa traz esta parte escrita aqui (coding_queue.py)
+from integrations.coding_texts import LONG_ORDER, MAX_ANSWER, MAX_DIFF, MAX_LIST, MAX_TEXT, cleaned, long_order, simple  # esta parte também
 
-VERSION = "3"
+VERSION = "4"
 ADDRESS = ""  # o CorrerIA escreve estes dois ao baixar; o código vale uma vez, por 15 minutos
 CODE = ""
 HOME = os.path.join(os.path.expanduser("~"), ".correria-ajudante")
@@ -27,7 +28,6 @@ WIN = os.name == "nt"
 NO_DIALOG = {"creationflags": 0x08000000} if WIN else {"start_new_session": True}
 STOPPED, WORKING = 25, 2          # quanto o CorrerIA segura a resposta, em segundos
 LIMITS_EVERY, YES_WAIT, MAX_TIME = 600, 2 * 3600, 3 * 3600
-MAX_DIFF, MAX_TEXT = 200_000, 8000
 NAMES = {"claude": "Claude Code", "agy": "Antigravity", "codex": "Codex"}
 ENTER = {"claude": "claude auth login", "agy": "agy", "codex": "codex login"}
 NOTICE = ("A pessoa está longe do computador e fala com você pelo CorrerIA. Responda em português, curto. Trabalhe só nesta pasta. "
@@ -38,20 +38,6 @@ NOTICE = ("A pessoa está longe do computador e fala com você pelo CorrerIA. Re
 ASK_PROMPT = json.dumps({"permissions": {"ask": ["Bash", "PowerShell", "Monitor", "Edit", "Write", "NotebookEdit", "mcp__*"]}})
 SEND_IT = "A pessoa disse Sim. Envie para o GitHub agora, do jeito deste projeto, e diga em uma linha o que deu."
 OUT_OF_ENV = re.compile(r"CLAUDECODE|CLAUDE_CODE_\w+|CLAUDE_AGENT_\w+|ANTHROPIC_(API_KEY|AUTH_TOKEN)|OPENAI_API_KEY|CODEX_API_KEY|GEMINI_API_KEY|GOOGLE_API_KEY")
-SECRET = re.compile(r"\b(sk-[\w-]{12,}|gh[pousr]_\w{16,}|github_pat_\w{16,}|AI[z]a[\w-]{20,}|xox[abp]-[\w-]{10,}|eyJ[\w-]{16,}\.[\w.-]{10,})|((?:password|senha|token|secret|api_?key)[\"']?\s*[=:]\s*[\"']?)[^\s\"']{6,}", re.I)
-
-def cleaned(t, n=MAX_TEXT):
-    """O texto sem o que parece chave ou senha, e sem passar do tamanho."""
-    t = SECRET.sub(lambda m: (m.group(2) or "") + "••••", str(t or "")).replace("\0", "")
-    return t if len(t) <= n else t[:n - 1] + "…"
-
-
-def simple(t):
-    """O texto do programa no jeito da Conversa: *negrito*, sem crase, sem título e sem link para arquivo do computador."""
-    t = re.sub(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)", r"\1 (\2)", str(t or ""))
-    t = re.sub(r"\[([^\]\n]+)\]\([^)\n]*\)", r"\1", t)
-    t = re.sub(r"(?m)^```.*\n?|`", "", t)
-    return re.sub(r"(?m)^#{1,6}\s+(.+)$", r"*\1*", re.sub(r"\*\*([^*\n]+)\*\*", r"*\1*", t)).strip()
 
 
 # ---------- o git do projeto
@@ -68,7 +54,7 @@ def repositories(folder):
     if os.path.exists(os.path.join(folder, ".git")):
         return [folder]
     try:
-        return [d.path for d in sorted(os.scandir(folder), key=lambda d: d.name.lower()) if d.is_dir() and os.path.exists(os.path.join(d.path, ".git"))][:40]
+        return [d.path for d in sorted(os.scandir(folder), key=lambda d: d.name.lower()) if d.is_dir() and os.path.exists(os.path.join(d.path, ".git"))][:MAX_LIST]
     except OSError:
         return []
 
@@ -99,15 +85,15 @@ def changed(folder, before):
         d = git(r, "diff", "--no-color", a["base"])[1]
         if d:
             text.append(d)
-        for n in sorted(set(git(r, "ls-files", "--others", "--exclude-standard")[1].splitlines()) - a["novos"])[:200]:
+        for n in sorted(set(git(r, "ls-files", "--others", "--exclude-standard")[1].splitlines()) - a["novos"])[:MAX_LIST]:
             try:
                 with open(os.path.join(r, n), encoding="utf-8") as f:
-                    rows = f.read(40_000).splitlines()
+                    rows = f.read(400_000).splitlines()
             except (OSError, UnicodeError):
                 rows = []
             file_list.append({"nome": pre + n, "mais": len(rows), "menos": 0})
             text.append(f"diff --git a/{pre}{n} b/{pre}{n}\nnew file\n" + "\n".join("+" + x for x in rows))
-    return file_list[:300], cleaned("\n".join(text), MAX_DIFF)
+    return file_list[:MAX_LIST], cleaned("\n".join(text), MAX_DIFF)
 
 
 def to_be_sent(before):
@@ -418,7 +404,7 @@ class Run(threading.Thread):
                 kill(self.proc)
         file_list, diff = changed(self.folder, before) if before else ([], "")
         env = [] if self.p.get("enviar") or error or self.has_stopped else [{"repo": os.path.basename(r), "n": n} for r, n in to_be_sent(before)]
-        self.account("fim", texto=cleaned(simple(text)), erro=cleaned(error, 600), parou=self.has_stopped, mudou=file_list, dif=diff, enviar=env)
+        self.account("fim", texto=cleaned(simple(text), MAX_ANSWER), erro=cleaned(error, 600), parou=self.has_stopped, mudou=file_list, dif=diff, enviar=env)
 
     def open_(self, cmd, env, input_data=None):
         """Abre o programa e devolve as linhas dele. O que vai para o erro padrão fica guardado, para o fim."""
@@ -542,7 +528,10 @@ class Run(threading.Thread):
 
     def agy(self):
         session, text, error = self.aj.session(self.p), "", None
-        cmd = [self.exe, "-p", self.p["texto"] if session else NOTICE + "\n\nO pedido: " + self.p["texto"], "--output-format", "stream-json", "--add-dir", self.folder] + (["--conversation", session] if session else [])
+        order = self.p["texto"] if session else NOTICE + "\n\nO pedido: " + self.p["texto"]
+        if len(order) > LONG_ORDER:  # comprido demais para um comando: vai num arquivo, que ele lê
+            order = "Leia o pedido inteiro neste arquivo e faça o que ele pede: " + long_order(HOME, self.p["id"], order)
+        cmd = [self.exe, "-p", order, "--output-format", "stream-json", "--add-dir", self.folder] + (["--conversation", session] if session else [])
         for m in self.open_(cmd, environment(True), ""):
             if m.get("conversation_id"):
                 self.aj.store_session(self.p, m["conversation_id"])
@@ -645,7 +634,7 @@ class Helper:
             if self.sessions.get(p["conversa"]) == s:
                 return
             self.sessions[p["conversa"]] = s
-            self.sessions = dict(list(self.sessions.items())[-200:])
+            self.sessions = dict(list(self.sessions.items())[-MAX_LIST:])
             write(self.sessions_file, self.sessions)
 
     def check_programs(self, now=False):

@@ -1316,15 +1316,15 @@ class TestIntegrations(MoreScreen):
         self.assertEqual((aj("conta_aviso"), self.account('#op-caixa .sub-op')), ([False], 0))
 
     def test_1_201_avisar_do_investimento_que_vence(self):
-        """Em Opções › Investimentos, a chave com o Quem recebe; os dias e a hora são fixos, ditos na frase."""
+        """Em Opções › Investimentos, a chave, com o horário, quantos dias antes e o Quem recebe."""
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "config", "maisAba": "opcoes"})
         self.pg.wait_for_selector("#op-invest")
-        self.assertIn("Os investimentos que vencem: 7 dias antes e no dia, às 9h.", self.text("#op-invest"))
+        self.assertIn("Os investimentos que vencem: uns dias antes e no dia.", self.text("#op-invest"))
         self.assertEqual(self.account('#op-invest .sub-op'), 0, "de início, desligado")
         self.click('#op-invest [data-k="inv_aviso"]')
         self.pg.wait_for_selector('#op-invest .who-p.on')
         self.assertEqual([self.data()["ajustes"][k] for k in ("inv_aviso", "inv_aviso_para", "conta_aviso", "conta_aviso_para")], [True, ["person.ana"], False, []])
-        self.assertEqual(self.texts('#op-invest .sub-box .form-field > label, #op-invest .sub-box .lbl'), ["Quem recebe"])
+        self.assertEqual(self.texts('#op-invest .sub-box .form-field > label, #op-invest .sub-box .lbl'), ["Horário", "Quantos dias antes", "Quem recebe"])
         self.click('#op-invest [data-a="aviso-pessoa"][data-v="person.ana"]')
         self.assertEqual(self.data()["ajustes"]["inv_aviso_para"], [])
         self.assertEqual(self.account('#op-invest [data-a="aviso-testar"][data-v="investimentos"]'), 1)
@@ -2350,7 +2350,7 @@ class TestMoreMenu(MoreScreen):
         self.go_to_more("config")
         self.assertEqual([t.strip() for t in self.texts("#app .more-tab-row button")], ["Integrações", "Dados", "Aparência", "Opções"])
         for tab, boards in (("dados", ["exportar", "backup", "tabelas", "importar", "versoes", "onde", "zerar"]), ("aparencia", ["tema", "cor"]),
-                             ("opcoes", ["op-inicio", "op-dicas", "op-caixa", "op-invest", "op-oport", "op-ben", "op-acesso"])):
+                             ("opcoes", ["op-inicio", "op-dicas", "op-caixa", "op-invest", "op-graficos", "op-oport", "op-ben", "op-acesso"])):
             self.click(f'#app .more-tab-row [data-v="{tab}"]')
             self.assertEqual(self.js("[...document.querySelectorAll('#app .more-panel > section.card')].map(s => s.id)"), boards)
             self.assertEqual(self.js("document.querySelector('#app .more-tab-row [aria-selected=\"true\"]').dataset.v"), tab)
@@ -2765,7 +2765,7 @@ class TestAutoBackup1199(MoreScreen):
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
         row = "#backup .line-sw"
         self.assertEqual(self.js(f"(e => [e.querySelector('b').textContent.trim(), e.querySelector('span').textContent, e.previousElementSibling.matches('.bk-actions')])(document.querySelector('{row}'))"),
-                         ["Criar backup sozinho", "Um por semana. Ficam os 10 últimos.", True], "embaixo dos botões")
+                         ["Criar backup sozinho", "Um por semana.", True], "embaixo dos botões")
         self.assertIn('d="M16 14v2.2l1.6 1"', self.js(f"document.querySelector('{row} b svg').innerHTML"), "o calendar-clock")
         self.assertAlmostEqual(self.js(f"document.querySelector('{row} b').getBoundingClientRect().top - document.querySelector('#backup .bk-actions').getBoundingClientRect().bottom"), 18, delta=.5)
         key = f'{row} .sw[data-k="backup_auto"]'

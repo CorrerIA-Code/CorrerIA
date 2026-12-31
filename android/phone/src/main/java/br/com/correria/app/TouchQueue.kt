@@ -85,7 +85,7 @@ class TouchQueue(private val load: () -> String, private val save: (String) -> U
     }
 
     companion object {
-        const val MAX = 100
-        const val MAX_AGE = 7 * 24 * 60 * 60_000L // depois disso o site também não aceita
+        const val MAX = 5_000 // só um defeito chega lá
+        const val MAX_AGE = 90 * 24 * 60 * 60_000L // depois disso o site também não aceita
     }
 }

@@ -11,7 +11,6 @@ import json
 import os
 import re
 import threading
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -28,9 +27,7 @@ RE_CODE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 HOURS = 6           # de quanto em quanto tempo o app olha
 WARNS_BEFORE = 15  # dias: quanto antes de a autorização de um banco acabar o Agora avisa
 DAYS = 30           # quantos dias para trás cada olhada relê: o banco põe coisa com a data de antes
-MAX_CONNECTIONS = 20
-PAGES = 20
-IS_VALID = 110 * 60     # a apiKey dura 2 horas
+PAGES = 1000        # só contra uma resposta que nunca termina
 NO_KEY = "Ponha as chaves da Pluggy primeiro."
 
 
@@ -78,23 +75,22 @@ class Client:
     """Quem fala com a Pluggy, com a apiKey guardada só na memória."""
 
     def __init__(self, cid, secret):
-        self.cid, self.secret, self.key, self.until = cid, secret, "", 0
+        self.cid, self.secret, self.key = cid, secret, ""
 
     def enter(self):
         self.key = str(_http("/auth", {"clientId": self.cid, "clientSecret": self.secret}).get("apiKey") or "")
         if not self.key:
             raise Err("A Pluggy não aceitou essas chaves.", "chaves")
-        self.until = time.time() + IS_VALID
 
     def read(self, full_path):
-        if not self.key or time.time() > self.until:
+        if not self.key:
             self.enter()
         try:
             return _http(full_path, key=self.key)
         except Err as e:
             if e.kind != "entrar":
                 raise
-        self.enter()  # a chave caiu antes da hora
+        self.enter()  # a apiKey vale umas horas: quando a Pluggy recusa, entra de novo
         try:
             return _http(full_path, key=self.key)
         except Err as e:
@@ -313,8 +309,6 @@ class Banks:
                         raise ValueError("Cole o itemId da conexão, como está no Meu Pluggy.")
                     if any(i["item"] == item for i in b.get("itens") or []):
                         raise ValueError("Esse banco já está aqui.")
-                    if len(b.get("itens") or []) >= MAX_CONNECTIONS:
-                        raise ValueError(f"O limite é de {MAX_CONNECTIONS} bancos.")
                     b.setdefault("itens", []).append(self._view(self._client(b), item))
                     b["tentou"] = ""
             except Err as e:

@@ -1,20 +1,16 @@
 """Por que uma IA recusou um pedido: o limite, o crédito, o gasto da conta, o tamanho do pedido ou da resposta, ou ela fora do ar. Primeiro o que ela diz em código (o status do
-HTTP, o error.code, o error.type e o status), que não muda com a frase; as palavras da tabela ai-errors só valem sem ele. O que ninguém reconhece aparece com a frase da IA. O
+HTTP, o error.code, o error.type e o status), que não muda com a frase; as palavras só valem sem ele. Os códigos e as palavras são os da tabela ai-errors. O que ninguém reconhece aparece com a frase da IA. O
 mesmo que o shared/node/ai-errors.js."""
 import re
+from fnmatch import fnmatchcase
 
 from shared.live_tables import bundled
 
 TABLE = "ai-errors"
+HA_SEARCH = ("anthropic", "gemini")
+CODE = re.compile(r"[a-z0-9_.*-]{3,60}")  # o * vale por qualquer pedaço
 LIMIT, CREDIT, SPEND, SIZE, ANSWER, DOWN = "limite", "credito", "gasto", "tamanho", "resposta", "fora"
 KINDS = (CREDIT, SPEND, ANSWER, SIZE, LIMIT, DOWN)  # nesta ordem: o crédito que acabou também vem com um 429
-_CODES = {
-    CREDIT: {"insufficient_quota", "payment_required", "402"},
-    SIZE: {"context_length_exceeded", "request_too_large", "string_above_max_length", "413"},
-    LIMIT: {"resource_exhausted", "rate_limit_error", "rate_limit_exceeded", "too_many_requests", "slow_down", "429"},
-    DOWN: {"unavailable", "deadline_exceeded", "internal", "overloaded_error", "overloaded", "api_error", "server_error", "server_is_overloaded", "service_unavailable", "timeout_error"}}
-_SPEND_CODE = re.compile(r"(?:spend|usage)_limit")
-_CREDIT_CODE = re.compile(r"^(?:credit_balance|insufficient_credit|billing_)")  # cada empresa tem o seu: credit_balance_exhausted, billing_not_active…
 # O código dentro do texto do erro: o JSON da empresa ou o jeito do Python («Error code: 429 - {'error': …}»)
 _IN_TEXT = re.compile(r"""["'](?:code|type|status|reason)["']\s*:\s*["']?([A-Za-z][A-Za-z0-9_.-]{2,60}|\d{3})\b""", re.I)
 _BARE = re.compile(r"\b(?:RESOURCE_EXHAUSTED|UNAVAILABLE|DEADLINE_EXCEEDED)\b|^\s*[45]\d\d(?=\s+[A-Z][A-Z_]{3,}\b)")
@@ -39,22 +35,18 @@ def _compile(words):
     return {kind: re.compile("|".join(rf"(?<!\w){re.escape(w)}(?!\w)" for w in words[kind])) for kind in KINDS}
 
 
-def _code_kind(codes):
+def _code_kind(codes, known):
     codes = {str(c or "").strip().lower() for c in codes} - {""}
-    if any(_SPEND_CODE.search(c) for c in codes):
-        return SPEND
-    if any(_CREDIT_CODE.match(c) for c in codes):
-        return CREDIT
-    known = next((kind for kind in KINDS if codes & _CODES.get(kind, set())), "")
-    return known or (DOWN if any(re.fullmatch(r"5\d\d", c) for c in codes) else "")
+    found = next((kind for kind in (SPEND, *KINDS) if any(fnmatchcase(c, k) for c in codes for k in known.get(kind, ()))), "")
+    return found or (DOWN if any(re.fullmatch(r"5\d\d", c) for c in codes) else "")
 
 
 def _codes_in(text):
     return [*_IN_TEXT.findall(text), *(c.strip() for c in _BARE.findall(text))]
 
 
-def _kind(text, codes, words):
-    by_code = _code_kind([*codes, *_codes_in(text), *_SPOKEN.findall(text)])
+def _kind(text, codes, words, known):
+    by_code = _code_kind([*codes, *_codes_in(text), *_SPOKEN.findall(text)], known)
     if by_code:
         return by_code
     low = " ".join(text.lower().split())
@@ -68,27 +60,43 @@ def check_table(data):
         row = words.get(kind) if isinstance(words, dict) else None
         if not isinstance(row, list) or not 1 <= len(row) <= 60 or not all(isinstance(w, str) and 3 <= len(w) <= 60 and w == w.strip().lower() and w.isprintable() for w in row):
             raise ValueError(f"as palavras de {kind}")
+    known = data.get("codigos")
+    if not isinstance(known, dict) or not set(known) <= set(KINDS) or not {CREDIT, SPEND, SIZE, LIMIT, DOWN} <= set(known) or not all(
+            isinstance(row, list) and 1 <= len(row) <= 60 and all(isinstance(c, str) and CODE.fullmatch(c) for c in row) for row in known.values()):
+        raise ValueError("os códigos dos erros da IA")
+    names = data.get("busca_ha")
+    if not isinstance(names, dict) or not all(isinstance(names.get(k), str) and 3 <= len(names[k]) <= 60 and "<" not in names[k] for k in HA_SEARCH):
+        raise ValueError("o nome da opção de busca no Home Assistant")
     if not isinstance(examples, list) or not 8 <= len(examples) <= 200 or not all(isinstance(x, dict) and isinstance(x.get("erro"), str) and x.get("tipo") in ("", *KINDS) for x in examples):
         raise ValueError("os exemplos dos erros da IA")
     if {x["tipo"] for x in examples} != {"", *KINDS}:
         raise ValueError("falta um exemplo de cada tipo de erro da IA")
     compiled = _compile(words)
     for x in examples:
-        if (found := _kind(x["erro"], (), compiled)) != x["tipo"]:
+        if (found := _kind(x["erro"], (), compiled, known)) != x["tipo"]:
             raise ValueError(f"o exemplo «{x['erro'][:60]}» deu {found or 'nada'}")
 
 
-_now = {"words": _compile(bundled(TABLE)["palavras"])}
+def _of_table(data):
+    return {"words": _compile(data["palavras"]), "codes": data["codigos"], "search": data["busca_ha"]}
+
+
+_now = _of_table(bundled(TABLE))
 
 
 def use_table(data):
     """Passa a valer esta tabela; quem a baixa é o módulo (shared/live_tables.py)."""
-    _now["words"] = _compile(data["palavras"])
+    _now.update(_of_table(data))
+
+
+def ha_search(company):
+    """Como o Home Assistant chama, hoje, a opção que liga a busca na internet da IA (anthropic ou gemini)."""
+    return _now["search"][company]
 
 
 def kind(error, *codes):
     """Por que a IA recusou: um dos KINDS, ou "" quando não dá para saber. error: o texto ou a exceção; codes: o status do HTTP e os códigos que quem chamou já leu."""
-    return _kind(str(error or ""), codes, _now["words"])
+    return _kind(str(error or ""), codes, _now["words"], _now["codes"])
 
 
 def is_quota(error, *codes):
@@ -98,7 +106,7 @@ def is_quota(error, *codes):
 
 def has_code(text):
     """O texto traz o erro da empresa como ele veio, com um código conhecido, em vez de uma resposta."""
-    return bool(_code_kind(_codes_in(str(text or ""))))
+    return bool(_code_kind(_codes_in(str(text or "")), _now["codes"]))
 
 
 def said(error):

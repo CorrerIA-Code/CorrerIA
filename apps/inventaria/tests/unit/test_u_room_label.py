@@ -186,9 +186,9 @@ class RouteList(UnitBase):
         self.assertApiError(404, self.asks, zona="Sótão", msg_part="zona não existe")
         self.assertApiError(400, self.asks, tamanho="gigante", msg_part="tamanho")
         self.assertApiError(400, self.asks, endereco="https://casa.exemplo.com/x", msg_part="endereço do Home Assistant")
-        for q in ("0", "201", "dez", "-1"):
-            self.assertApiError(400, self.asks, quantas=q, msg_part="1 a 200")
-        self.assertApiError(400, self.asks, zona=["Prateleira", "Caixa de Natal"], quantas="101", msg_part="1 a 200")
+        for q in ("0", "5001", "dez", "-1"):
+            self.assertApiError(400, self.asks, quantas=q, msg_part="etiquetas por vez")
+        self.assertApiError(400, self.asks, zona=["Prateleira", "Caixa de Natal"], quantas="2501", msg_part="etiquetas por vez")
 
     def test_o_comodo_dos_bens_e_dos_consumiveis_nao_tem_etiqueta(self):
         with S.STORE.lock:

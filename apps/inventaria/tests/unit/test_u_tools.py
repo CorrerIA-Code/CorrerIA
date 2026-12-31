@@ -87,13 +87,23 @@ class NewsItems(Base):
     def test_as_apagadas_nao_voltam_e_os_erros_dizem_o_que_vale(self):
         self.stash(apagadas={self.TV: ["https://f.exemplo/a"]})
         self.assertEqual([n["titulo"] for n in self.json("novidades")["novidades"]], ["Modelo do ano"])
-        self.error("novidades", {"limite": 99}, "limite vai de 1 a 30")
+        self.error("novidades", {"limite": 201}, "limite vai de 1 a 200")
         self.error("novidades", {"so_novas": "sim"}, "so_novas é true ou false")
         self.error("novidades", {"comodo": "Não existe"})
         self.assertIs(self.json("resumo")["opcoes"]["novidades"], True)
         self.store.settings["news"] = False
         self.error("novidades", {}, "As Novidades estão desligadas")
         self.assertIs(self.json("resumo")["opcoes"]["novidades"], False)
+
+    def test_a_busca_diz_de_onde_continuar(self):
+        first = self.json("buscar_itens", {"limite": 1})
+        self.assertGreater(first["encontrados"], 1)
+        ids, args = [x["id"] for x in first["itens"]], first
+        while args.get("proximo"):
+            args = self.json("buscar_itens", {"limite": 1, "a_partir_de": args["proximo"]})
+            ids += [x["id"] for x in args["itens"]]
+        self.assertEqual((len(ids), len(set(ids))), (first["encontrados"], first["encontrados"]), "todos, sem repetir")
+        self.error("buscar_itens", {"a_partir_de": 0.5}, "a_partir_de")
 
 
 class ItemList(Base):
@@ -352,8 +362,10 @@ class Register(Base):
         self.error("cadastrar_itens", {"comodo": "sala", "itens": [{"nome": "N" * 201}]}, "passou do limite de 200")
         self.assertEqual((self.rev(), len(self.store.data["items"])), before)
 
-    def test_limite_do_lote(self):
-        self.error("cadastrar_itens", {"comodo": "sala", "itens": [{"nome": f"Item {n}"} for n in range(31)]}, "No máximo 30")
+    def test_um_lote_grande(self):
+        before = len(self.store.data["items"])
+        self.call_fn("cadastrar_itens", {"comodo": "sala", "itens": [{"nome": f"Item {n}"} for n in range(120)]})
+        self.assertEqual(len(self.store.data["items"]), before + 120, "os 120 de uma vez")
         self.error("cadastrar_itens", {"comodo": "sala", "itens": "Abajur"}, "Mande os itens numa lista")
 
     def test_zona_so_com_zonas_ligadas(self):
@@ -471,7 +483,6 @@ class Move(Base):
         self.error("mover_itens", {"ids": ["sal-001", "nada"], "comodo": "quarto"}, "Item não encontrado: nada")
         self.assertEqual((self.rev(), self.item("sal-001")["room"]), (before, "sala"))
         self.error("mover_itens", {"ids": ["sal-001"], "comodo": "Sótão"}, "Cômodo não encontrado")
-        self.error("mover_itens", {"ids": [f"x{n}" for n in range(61)], "comodo": "sala"}, "No máximo 60")
         self.error("mover_itens", {"ids": ["sal-001"], "comodo": "sala", "zona": "Rack"}, "As zonas estão desligadas")
 
     def test_para_bens_cria_a_area(self):
@@ -486,7 +497,7 @@ class Delete(Base):
         self.assertIsNone(self.item("qua-004"))
         self.assertEqual(self.rev(), before + 1)
         self.assertEqual(txt, "Apagado: Abajur com cúpula clara (QUA-004, Quarto, quantidade 2, R$ 180, id qua-004). "
-                              "Por 30 dias, inventario_trazer_de_volta com o id qua-004 devolve com tudo.")
+                              "inventario_trazer_de_volta com o id qua-004 devolve com tudo.")
 
     def test_item_que_nao_existe(self):
         self.error("apagar_item", {"id": "qua-099"}, "Item não encontrado")
@@ -510,7 +521,7 @@ class NewRoom(Base):
         self.error("novo_comodo", {"nome": "Bens"}, "Bens é a área do que fica fora de casa")
         self.error("novo_comodo", {"nome": "Sótão", "codigo": "!!"}, "de 1 a 4 letras ou números")
         self.error("novo_comodo", {"nome": "Sótão", "codigo": "SOTAO"}, "passou do limite de 4")
-        self.error("novo_comodo", {"nome": "N" * 61}, "passou do limite de 60")
+        self.error("novo_comodo", {"nome": "N" * 201}, "passou do limite de 200")
 
 
 class CorreriaConnection(UnitBase):
@@ -666,7 +677,7 @@ class New1101(Base):
         self.error("editar_comodo", {"comodo": "CA", "nome": "sala de estar"}, "Já existe o cômodo sala de estar")
         self.error("editar_comodo", {"comodo": "CA", "apagar": True}, "mova (inventario_mover_itens) ou apague antes")
         self.call_fn("novo_comodo", {"nome": "Sótão"})
-        self.assertEqual(self.call_fn("editar_comodo", {"comodo": "Sótão", "apagar": True}), "Cômodo apagado: Sótão. Por 30 dias, inventario_trazer_de_volta com o id sotao devolve com tudo.")
+        self.assertEqual(self.call_fn("editar_comodo", {"comodo": "Sótão", "apagar": True}), "Cômodo apagado: Sótão. inventario_trazer_de_volta com o id sotao devolve com tudo.")
         self.assertIsNone(self.store.room("sotao"))
 
     def test_categorias_com_cor(self):

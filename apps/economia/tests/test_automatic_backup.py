@@ -73,7 +73,7 @@ class AutoBackup(Scenario):
             self.assertIsNone(S.auto_backup())
             question.assert_called_with(S.SHARE)
             self.assertEqual(S.list_backups(), [])
-            self.assertTrue(any("menos de 2 GB livres" in m for m in self.log), self.log)
+            self.assertTrue(any("falta espaço livre" in m for m in self.log), self.log)
             self.assertEqual(S.screen_backups(), {"disponivel": True, "backups": [], "sem_espaco": True})
             self.assertTrue(S.create_backup(), "o Criar backup continua valendo")
             disco.free = 2_000_000_000

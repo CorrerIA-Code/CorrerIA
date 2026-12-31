@@ -6,7 +6,6 @@ from datetime import timedelta
 from data import tables
 from shared.dates import day_or_none
 
-NOTIFIES = 2  # quantos dias antes a mensagem vai para o celular
 
 
 def due_date(arrived, warranty, today):

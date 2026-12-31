@@ -2436,7 +2436,7 @@ class TestScreen(Base):
         st, e = self.json("/api/pessoa", {"id": "person.ana", "numero": ANA})
         self.assertEqual(next(p for p in e["pessoas"] if p["id"] == "person.ana")["numero"], ANA)
         st, e = self.json("/api/pessoa", {"id": "person.ana", "numero": "12"})
-        self.assertEqual((st, e["erro"]), (400, "Número inválido. Use o código do país e o DDD: 55 11 99999-0000."))
+        self.assertEqual((st, e["erro"]), (400, "Número inválido. Escreva inteiro, com o código do país: +55 11 99999-0000."))
 
     def test_conferir_com_token_errado(self):
         S.save_config({"numero_id": FakeGoal.NUMBER_ID, "token": TOKEN})
@@ -2528,7 +2528,7 @@ class TestScreen(Base):
         st, r = request_url(self.url + "/api/fala", "POST", bytes(800), {"Content-Type": "application/octet-stream"})
         self.assertEqual((st, json.loads(r)), (400, {"erro": "Não ouvi nada. Toque no microfone e fale."}))
         st, r = request_url(self.url + "/api/fala", "POST", bytes(S.speech_text.PCM_MAX + 2), {"Content-Type": "application/octet-stream"})
-        self.assertEqual((st, json.loads(r)), (413, {"erro": "Fale até 2 minutos de cada vez."}))
+        self.assertEqual((st, json.loads(r)), (413, {"erro": "Fale até 5 minutos de cada vez."}))
         with mock.patch.object(S.SPEECH, "text", side_effect=S.speech_text.SpeechError("Não entendi o áudio.")):
             st, r = request_url(self.url + "/api/fala", "POST", bytes(32000), {"Content-Type": "application/octet-stream"})
         self.assertEqual((st, json.loads(r)), (400, {"erro": "Não entendi o áudio."}))

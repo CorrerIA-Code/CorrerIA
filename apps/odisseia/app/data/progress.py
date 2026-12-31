@@ -2,15 +2,16 @@
 from datetime import datetime, timedelta
 
 from services import title_rules as R
+from services.number_options import NUMBERS
+from shared import house_numbers
 from data import store
 import settings
 
 # ---------------------------------------------------------------- O log do andamento (o O que está parado e os indicadores)
-PROG_DAYS = 400
 
 
 def progress_read():
-    """O log do andamento: {versao, dias: {AAAA-MM-DD: {ep: {id: episódios}, pg: {id: páginas}}}}, dos últimos 400 dias."""
+    """O log do andamento: {versao, dias: {AAAA-MM-DD: {ep: {id: episódios}, pg: {id: páginas}}}}, dos dias que a casa escolheu guardar."""
     try:
         p = store.DATABASE.read("andamento")
     except (OSError, ValueError):
@@ -49,9 +50,15 @@ def progress_advanced(before, d):
     return out
 
 
+def _cutoff():
+    """O último dia que já não fica: antes dele, o andamento passou do prazo da casa ("": fica para sempre)."""
+    keep = house_numbers.get(NUMBERS, store._choices(), "historico_dias")
+    return (datetime.fromisoformat(settings.now_iso()[:10]) - timedelta(days=keep)).date().isoformat() if keep else ""
+
+
 def progress_record(d):
-    """O que andou desde a gravação de antes vai para o dia de hoje no andamento (o documento do banco, com 400
-    dias). Nunca segura a gravação da lista."""
+    """O que andou desde a gravação de antes vai para o dia de hoje no andamento (o documento do banco, com
+    os dias que a casa escolheu guardar). Nunca segura a gravação da lista."""
     try:
         advanced = progress_advanced(progress_positions(store.DATABASE.read("dados")), d)
         if not advanced["ep"] and not advanced["pg"]:
@@ -63,7 +70,7 @@ def progress_record(d):
             total = day.setdefault(k, {})
             for tid, n in xs.items():
                 total[tid] = total.get(tid, 0) + n
-        cutoff = (datetime.fromisoformat(today) - timedelta(days=PROG_DAYS)).date().isoformat()
+        cutoff = _cutoff()
         p.update(versao=1, dias={k: v for k, v in p["dias"].items() if k > cutoff})
         store.DATABASE.write("andamento", p)
     except FileNotFoundError:  # a primeira gravação de uma casa nova: não há lista de antes para comparar
@@ -95,7 +102,7 @@ def progress_add(days, signal):
     """Os episódios de uma importação ({dia: {id: quantos}}) entram no andamento (sinal 1), cada um no dia em que foi visto, ou saem
     dele, no Desfazer (sinal -1)."""
     try:
-        p, cutoff = progress_read(), (datetime.fromisoformat(settings.now_iso()[:10]) - timedelta(days=PROG_DAYS)).date().isoformat()
+        p, cutoff = progress_read(), _cutoff()
         for day, xs in days.items():
             if day <= cutoff:
                 continue

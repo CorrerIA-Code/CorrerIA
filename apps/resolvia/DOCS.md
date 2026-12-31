@@ -354,7 +354,7 @@ As fotos e os PDFs de uma tarefa: um boleto, uma guia, um orçamento, um manual,
 O que mais saber:
 
 - Os anexos acompanham a tarefa ao renomear ou mover. Vão no .zip do Exportar e do backup e voltam no Importar e no Restaurar.
-- Os de uma tarefa apagada, e o que sobrou de uma janela fechada sem salvar, saem depois de 30 dias. Assim, o **Desfazer** devolve a tarefa com os anexos.
+- Os de uma tarefa apagada ficam com ela nos **Apagados**, e o **Trazer de volta** devolve os dois. O que sobrou de uma janela fechada sem salvar sai depois de 30 dias.
 - Só as tarefas têm anexos: as listas e o histórico, não.
 - O ResolvIA confere o que o arquivo é pelo conteúdo, não pelo nome: vale PDF, JPG ou PNG.
 - Pelo CorrerIA, uma foto mandada com um pedido, como «põe na tarefa do piso» ou «cadastra a tarefa trocar a lâmpada», fica guardada na tarefa, até 6. Ele vê só os nomes dos anexos, nunca o conteúdo.
@@ -454,7 +454,7 @@ As listas ocultas e os concluídos ficam fora.
 
 ### Histórico dos gráficos
 
-O ResolvIA guarda por 400 dias o que alimenta os gráficos de tendência, o Relatório e o CorrerIA. Ele conta a partir do dia em que começou: nada é inventado para trás. Com poucos dados, o gráfico diz quando aparece, como «O gráfico aparece com 2 semanas de histórico.».
+O ResolvIA guarda o que alimenta os gráficos de tendência, o Relatório e o CorrerIA. Fica para sempre; para apagar o mais velho, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. Ele conta a partir do dia em que começou: nada é inventado para trás. Com poucos dados, o gráfico diz quando aparece, como «O gráfico aparece com 2 semanas de histórico.».
 
 - **O retrato do dia**: as pendentes, as atrasadas, as que vencem hoje, as criadas e as concluídas de cada lista; as pendentes de cada cômodo e equipamento; e as pendentes e atrasadas de cada pessoa. É tirado quando uma lista muda e a cada 15 minutos.
 - **As conclusões**: quando, por quem e se foi no prazo. Quem concluiu vem de quem estava na tela do ResolvIA ou do Home Assistant, dos pontos do placar, do **Foi Beto** ou do CorrerIA; sem saber, fica sem pessoa. Desfazer em até 30 minutos tira a conclusão.
@@ -472,7 +472,7 @@ Em **Mais › Relatório** e, no computador, na barra lateral: as tarefas aberta
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/mic.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Falar
 
-O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
+O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São 2 minutos de cada vez, de início; em **Configurações › Integrações › Falar › Mais opções**, escolha de 1 a 5. O que você falou vira texto, e você confere antes de guardar.
 
 Fale o que precisa: «comprar pilhas, trocar a lâmpada da sala e ligar para o encanador». A IA separa cada coisa e sugere a lista dela; dá para trocar uma por uma. Dentro de uma lista, na dúvida, fica nela. Sem IA, o ResolvIA separa pelas vírgulas e pelo «e».
 
@@ -559,7 +559,7 @@ Começa ligada. Desligada, somem o **Colar mensagem**, o **Escolher fotos ou PDF
 2. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**.
 3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA**, **ChatGPT pelo CorrerIA** ou **OpenRouter pelo CorrerIA**.
 
-- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele, até 5 de cada vez e 20 MB ao todo.
+- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele. Se passarem do tamanho que cabe num pedido, a tela diz.
 - O **OpenRouter pelo CorrerIA** tem modelos grátis, com limite por dia. Ele não lê PDF nem pesquisa na internet, e alguns modelos dele não leem foto.
 - Cada módulo tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os módulos**.
 - Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O ResolvIA fica sem IA até você escolher outra: ele nunca troca sozinho.
@@ -589,7 +589,7 @@ Sem IA configurada, a mensagem colada é separada por linhas, vírgulas e «e».
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
-- São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
+- As frases vão em toda pergunta à IA, e cada uma gasta um pouco. Quando já somam bastante, o cartão diz quanto. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
 
@@ -608,7 +608,7 @@ Em **Mais › Configurações › Integrações › Uso da IA** você vê quanta
 
 O Home Assistant não informa tokens nem custo: o ResolvIA conta os pedidos e estima os tokens pelo tamanho do texto (uns 4 caracteres por token). As imagens e a busca na web gastam mais do que essa estimativa.
 Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
-O ResolvIA guarda 120 dias.
+O ResolvIA guarda 120 dias. Para guardar mais, vá em **Dados › Onde ficam os dados › Mais opções**.
 
 Os tipos: Ler mensagem colada, Ler fotos e PDF, Ler anexo da tarefa, Ler arquivo pelo CorrerIA, Sugestões de tarefas para começar e Conversa por chat.
 
@@ -719,13 +719,15 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 **Criar backup** grava um `.zip` em `share/resolvia`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\resolvia`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
-**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão também conta. Com pouco espaço livre no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+
+Em **Mais opções**, você escolhe de quantos em quantos dias ele cria, quantos backups ficam e quanto espaço deixar livre. Cada backup ocupa espaço: o tamanho aparece no **Ver backups**. Com **Todos**, nenhum sai enquanto houver espaço.
 
 ### Apagados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/apagados.webp" width="260" alt="Os Apagados"></p>
 
-O que você apaga pelo ResolvIA fica guardado por 30 dias (os 300 mais novos). **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe de novo na lista, com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. O que foi apagado fora do ResolvIA e os concluídos que o **Limpar** tira não entram.
+O que você apaga pelo ResolvIA fica guardado por 30 dias, ou o tempo que você escolher em **Mais opções**. **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe de novo na lista, com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. O que foi apagado fora do ResolvIA e os concluídos que o **Limpar** tira não entram.
 
 ### Importar
 
@@ -742,7 +744,7 @@ Escolha um `.zip` ou `.json` exportado pelo ResolvIA, até 500 MB. O arquivo de 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
-O ResolvIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
+O ResolvIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as mais recentes das automáticas e das de antes: uma automática nunca tira a de antes de uma mudança. Quantas ficam, você escolhe em **Mais opções**. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
 Restaurar volta as configurações e as repetições; o que está nas listas não muda.
 
@@ -760,6 +762,8 @@ O Baixar PDF também fica desligado, e o Relatório e os Gráficos mostram o avi
 ### O banco de dados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
+Em **Mais opções**, você escolhe por quanto tempo guardar o Uso da IA e, onde há gráficos com histórico, o histórico deles. Nos módulos que guardam fotos, também o tamanho das novas: a maior mostra a letra miúda de um contrato e ocupa mais espaço.
 
 As tarefas continuam nas listas do Home Assistant. O que o ResolvIA guarda fica num banco SQLite, o `/data/resolvia.db`, que entra no backup do Home Assistant: o nome, a cor e o ícone de cada lista, as configurações, as repetições, o que o ResolvIA guarda de cada tarefa (os pontos, os cômodos, os equipamentos, quem faz e desde quando ela está na lista), os Apagados, o histórico dos Gráficos e o Uso da IA. Os anexos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
 

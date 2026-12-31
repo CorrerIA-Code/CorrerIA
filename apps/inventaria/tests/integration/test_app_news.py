@@ -144,7 +144,7 @@ class Apps(unittest.TestCase):
         home = next(a for a in ov["apps"]["lista"] if a["pacote"] == HOME)
         self.assertEqual((home["nome"], "renomeado" in home), ("Casa Conectada", False), "vazio: o nome de antes")
         self.error("PUT", "api/news/app/nome", {"pacote": "com.nao.existe", "nome": "X"}, 404, "App não encontrado.")
-        self.error("PUT", "api/news/app/nome", {"pacote": HOME, "nome": "x" * 61}, 400, "Use um nome de até 60 letras.")
+        self.error("PUT", "api/news/app/nome", {"pacote": HOME, "nome": "x" * 201}, 400, "Use um nome mais curto.")
 
     def test_4_limpar_novidades_limpa_as_dos_apps(self):
         """Limpar novidades apaga também as dos apps (o Acompanhar e o Deixar de fora da pessoa ficam)."""

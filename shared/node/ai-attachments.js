@@ -7,17 +7,15 @@ import crypto from "node:crypto";
 
 /** What the AI reads: the photos (JPG, PNG, WebP) and the PDF, with the extension of the file in the media folder. */
 export const MIMES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
-export const MAX_FILES = 6;
 const MAX_BYTES = 15 * 1024 * 1024;
 const coded = (code, message) => Object.assign(new Error(message), { code });
 
 /**
  * The files of one message, as the screen sends them: [{data (base64, or a data: address), mime, nome?}] ->
- * [{data, mime, nome}]. Up to `max` photos and PDFs; a wrong one is refused with a message for the person.
+ * [{data, mime, nome}]. As many as came; a wrong one is refused with a message for the person.
  */
-export function cleanFiles(raw, max = MAX_FILES) {
+export function cleanFiles(raw) {
   const list = Array.isArray(raw) ? raw : [];
-  if (list.length > max) throw coded("invalid_format", `No máximo ${max} arquivos de cada vez.`);
   const out = list.map((f) => {
     const mime = f && typeof f.mime === "string" && MIMES[f.mime] ? f.mime : "";
     const data = f && typeof f.data === "string" ? f.data.replace(/^data:[^,]*,/, "").replace(/\s+/g, "") : "";
@@ -32,10 +30,10 @@ export function cleanFiles(raw, max = MAX_FILES) {
 
 /**
  * The photos and PDFs the CorrerIA sends to a tool (the ler_arquivo of each app): `anexos` (all of the message) or just `anexo` (one), each {tipo,
- * nome, b64}. -> {files: [{data, mime}] (the ones read, up to MAX_FILES), total (with a file)}.
+ * nome, b64}. -> {files: [{data, mime}] (the ones read), total (with a file)}.
  */
 export function correriaFiles(attachment, attachments) {
-  const list = (Array.isArray(attachments) && attachments.length ? attachments : [attachment]).filter((x) => x && typeof x === "object").slice(0, MAX_FILES);
+  const list = (Array.isArray(attachments) && attachments.length ? attachments : [attachment]).filter((x) => x && typeof x === "object");
   const all = list
     .map((x) => ({ mime: String(x.tipo || "").toLowerCase(), data: typeof x.b64 === "string" ? x.b64.replace(/^data:[^,]*,/, "").replace(/\s+/g, "") : "" }))
     .filter((x) => x.data);
@@ -92,7 +90,6 @@ export function fileNames(raw) {
     ? raw
         .map((x) => String(x == null ? "" : x).replace(/\s+/g, " ").trim().slice(0, 80))
         .filter(Boolean)
-        .slice(0, MAX_FILES)
     : [];
 }
 

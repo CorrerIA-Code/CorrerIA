@@ -245,7 +245,7 @@ class Conversation(Scenario):
         S, ha = self.S, self.ha
         ha.ai_answers("Conversa", {"resposta": "Certo.", "acoes": []})
         self.prepares()
-        msgs = [{"de": "eu" if i % 2 == 0 else "ia", "texto": f"mensagem {i}"} for i in range(15)]
+        msgs = [{"de": "eu" if i % 2 == 0 else "ia", "texto": f"mensagem {i}" + " …" * (600 if i < 4 else 0)} for i in range(255)]
         msgs.append({"de": "eu", "texto": "  e agora?\n\n  com   espaços  " + "x" * 5000})
         S.talk({"mensagens": msgs, "tela": "ofertas"})
         t = ha.ai_calls[-1]["instructions"]
@@ -260,8 +260,8 @@ class Conversation(Scenario):
         for kind in ("por_na_lista", "tirar_da_lista", "comprei", "buscar", "abrir"):
             self.assertIn(f"- {kind} (", t)
         self.assertIn("Tela aberta no EconomIA: Ofertas.", t)
-        self.assertNotIn("mensagem 3\n", t, "só as últimas 12 mensagens")
-        self.assertIn("(responda à última mensagem da pessoa):\nPessoa: mensagem 4\nEconomIA: mensagem 5\n", t)
+        self.assertEqual([f"mensagem {i}\n" in t for i in (4, 120, 254)], [True] * 3, "a conversa inteira, e não só as últimas 12")
+        self.assertIn("(responda à última mensagem da pessoa):\nPessoa: mensagem 0 …", t)
         last = t[t.rindex("Pessoa: e agora?"):]
         self.assertTrue(last.startswith("Pessoa: e agora?\n\ncom espaços x"), "espaços de mais saem, quebras de linha ficam")
         self.assertEqual(len(last), len("Pessoa: ") + 4000, "cada mensagem com até 4000 letras")

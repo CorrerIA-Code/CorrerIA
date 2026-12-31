@@ -6,6 +6,7 @@ from datetime import date
 from integrations import brasilapi
 from services import calc
 from helpers import locked_pdf
+from shared.text_sizes import NAME
 
 AI_RULES = """Para cada investimento, devolva:
 - "nome": nome curto e claro (ex.: "CDB Banco Sol 2028", "Tesouro IPCA+ 2035", "LCI Banco Lua").
@@ -111,6 +112,10 @@ AI_RULES_BALANCES = """Este conteúdo é uma lista de saldos atualizados{de_quem
 "Dinheiro" guardado (em espécie, em casa) também conta: tipo "dinheiro", indexador "parado", banco ""."""
 
 
+ALL_OF_THEM = ('Todos, do primeiro ao último. Se a resposta for ficar comprida demais, pare num item inteiro e ponha "continua": true no fim do objeto; '
+               'com tudo listado, "continua": false.')
+
+
 def ia_prompt(d, mode, with_attachment, text, balances=False, person=None, investments_only=False):
     today_txt = f"{date.today():%d/%m/%Y}"
     if mode == "holerite":
@@ -126,7 +131,7 @@ def ia_prompt(d, mode, with_attachment, text, balances=False, person=None, inves
                   "Leia o anexo (fatura de cartão em PDF, foto de nota, cupom ou boleto, print de app de banco ou corretora, print de conversa do WhatsApp, extrato ou comprovante)."
                   if with_attachment else
                   "Leia o texto abaixo (mensagens do WhatsApp, anotações, fala transcrita, extrato, fatura ou e-mail colado).",
-                  "Liste até 120 lançamentos e até 20 investimentos.", AI_RULES_AUTO.format(cats=cats)]
+                  "Liste os lançamentos e os investimentos. " + ALL_OF_THEM, AI_RULES_AUTO.format(cats=cats)]
         if balances:
             whose = "" if not person else " dos investimentos da própria pessoa (dono \"meu\")" if person == "meu" else f" dos investimentos de {person} (dono \"{person}\")"
             pref = "" if not person else f"; prefira os do dono \"{'meu' if person == 'meu' else person}\""
@@ -135,25 +140,25 @@ def ia_prompt(d, mode, with_attachment, text, balances=False, person=None, inves
             parts.append(AI_RULES_INVEST_ONLY)
         if d["investimentos"]:
             parts.append("Investimentos já cadastrados (id | nome | banco | dono | valor):")
-            for inv in d["investimentos"][:80]:
+            for inv in d["investimentos"]:
                 parts.append(f"{inv.get('id')} | {inv.get('nome', '')} | {banks.get(inv.get('banco'), '')} | {_owner(inv)} | {calc.num(inv.get('valor')):.2f}")
     elif mode == "caixa":
         cats = ", ".join(f"{c.get('id')} ({c.get('nome')}, {c.get('tipo')})" for c in d["categorias"])
         parts = [f"Você ajuda uma pessoa no Brasil a registrar recebimentos e despesas. Hoje é {today_txt}.",
                   "Leia o anexo (fatura de cartão em PDF, foto de nota ou cupom, print de app de banco ou de conversa do WhatsApp) "
-                  "e liste cada lançamento, até 120." if with_attachment else
-                  "Leia o texto abaixo (mensagens do WhatsApp, anotações, extrato ou fatura colada) e liste cada lançamento, até 120.",
+                  "e liste cada lançamento. " + ALL_OF_THEM if with_attachment else
+                  "Leia o texto abaixo (mensagens do WhatsApp, anotações, extrato ou fatura colada) e liste cada lançamento. " + ALL_OF_THEM,
                   AI_RULES_CASH.format(cats=cats)]
     else:
         banks = {b.get("id"): b.get("nome", "") for b in d["bancos"]}
         parts = [f"Você ajuda a organizar os investimentos de uma pessoa no Brasil. Hoje é {today_txt}.",
                   "Leia o anexo (print de app de banco ou corretora, extrato em PDF, nota de aplicação ou comprovante) "
-                  "e liste cada investimento que aparecer, até 20." if with_attachment else
-                  "Leia o texto colado abaixo (extrato, e-mail de aplicação ou comprovante) e liste cada investimento, até 20.",
+                  "e liste cada investimento que aparecer. " + ALL_OF_THEM if with_attachment else
+                  "Leia o texto colado abaixo (extrato, e-mail de aplicação ou comprovante) e liste cada investimento. " + ALL_OF_THEM,
                   AI_RULES]
         if d["investimentos"]:
             parts.append("Investimentos já cadastrados (id | nome | banco | valor):")
-            for inv in d["investimentos"][:80]:
+            for inv in d["investimentos"]:
                 parts.append(f"{inv.get('id')} | {inv.get('nome', '')} | {banks.get(inv.get('banco'), '')} | {calc.num(inv.get('valor')):.2f}")
     if text:
         parts.append("Texto:\n<<<\n" + text + "\n>>>")
@@ -194,10 +199,10 @@ def seen_bank(it, d):
     """O banco que a IA viu. Pelo código ou ISPB (o
     banco_codigo) ou pelo nome oficial (BANCO INTER), o nome do banco cadastrado; sem cadastro, o nome da lista
     oficial (Inter), para o + Banco sugerir; senão, o nome como a IA escreveu."""
-    name, code_id = str(it.get("banco") or "").strip()[:40], str(it.get("banco_codigo") or "").strip()[:12]
+    name, code_id = str(it.get("banco") or "").strip()[:NAME], str(it.get("banco_codigo") or "").strip()[:12]
     b = brasilapi.registered(d.get("bancos"), name, code_id)
     if b:
-        return str(b.get("nome") or "")[:40]
+        return str(b.get("nome") or "")[:NAME]
     official = brasilapi.by_code(code_id) if code_id else None
     official = official or brasilapi.per_name(name)
     return official["nome"] if official and (code_id or not name or brasilapi._norm(name) == brasilapi._norm(official.get("oficial"))) else name
@@ -206,13 +211,13 @@ def seen_bank(it, d):
 def ai_clean(parsed, d):
     ids = {i.get("id") for i in d["investimentos"]}
     exit_ = []
-    for it in _item_list(parsed)[:20]:
+    for it in _item_list(parsed):
         if not isinstance(it, dict):
             continue
         kind = str(it.get("tipo") or "outro").lower()
         idx = str(it.get("indexador") or "cdi_pct").lower()
         exit_.append({
-            "nome": str(it.get("nome") or "").strip()[:80] or "Investimento",
+            "nome": str(it.get("nome") or "").strip()[:NAME] or "Investimento",
             "banco": seen_bank(it, d),
             "tipo": kind if kind in calc.KINDS else "outro",
             "valor": round(max(0.0, calc.num_br(it.get("valor"))), 2),
@@ -226,7 +231,7 @@ def ai_clean(parsed, d):
             "liquidez": "diaria" if str(it.get("liquidez")).lower().replace("á", "a").startswith("diar") else "vencimento",
             "existente": it.get("existente") if it.get("existente") in ids else "",
             "aporte": round(max(0.0, calc.num_br(it.get("aporte"))), 2),
-            "dono": "" if str(it.get("dono") or "").strip().lower() in ("", "meu", "minha", "eu", "próprio", "proprio") else str(it.get("dono")).strip()[:40],
+            "dono": "" if str(it.get("dono") or "").strip().lower() in ("", "meu", "minha", "eu", "próprio", "proprio") else str(it.get("dono")).strip()[:NAME],
             "confianca": it.get("confianca") if it.get("confianca") in ("alta", "media", "baixa") else "media",
         })
     return exit_
@@ -243,7 +248,7 @@ def _contribution_without_balance(item_list):
 def ai_clean_cash(parsed, d):
     cats = {c.get("id"): c.get("tipo") for c in d["categorias"]}
     exit_ = []
-    for it in _item_list(parsed)[:120]:
+    for it in _item_list(parsed):
         if not isinstance(it, dict):
             continue
         value = round(abs(calc.num_br(it.get("valor"))), 2)
@@ -253,9 +258,9 @@ def ai_clean_cash(parsed, d):
         cat = it.get("categoria") if cats.get(it.get("categoria")) == kind else ""
         pa, pt = int(calc.num(it.get("parcela_atual"))), int(calc.num(it.get("parcelas_total")))
         exit_.append({
-            "tipo": kind, "descricao": str(it.get("descricao") or "").strip()[:80] or ("Recebimento" if kind == "receita" else "Gasto"),
+            "tipo": kind, "descricao": str(it.get("descricao") or "").strip()[:NAME] or ("Recebimento" if kind == "receita" else "Gasto"),
             "valor": value, "data": _date_or_empty(it.get("data")) or date.today().isoformat(), "categoria": cat,
-            "parcela_atual": pa if 0 < pa <= pt <= 120 else 0, "parcelas_total": pt if 0 < pa <= pt <= 120 else 0,
+            "parcela_atual": pa if 0 < pa <= pt <= 600 else 0, "parcelas_total": pt if 0 < pa <= pt <= 600 else 0,
             "cartao": bool(it.get("cartao")), "banco": seen_bank(it, d),
             "situacao": it.get("situacao") if it.get("situacao") in ("feito", "pendente") else "",
             "confianca": it.get("confianca") if it.get("confianca") in ("alta", "media", "baixa") else "media",
@@ -292,13 +297,13 @@ def ai_clean_payslip(parsed, d=None):
     p = parsed if isinstance(parsed, dict) else {}
     def rows(k, with_kind):
         out = []
-        for it in (p.get(k) or [])[:40]:
+        for it in p.get(k) or []:
             if not isinstance(it, dict):
                 continue
             v = round(abs(calc.num_br(it.get("valor"))), 2)
             if v <= 0:
                 continue
-            o = {"descricao": str(it.get("descricao") or "").strip()[:60] or ("Crédito" if k == "creditos" else "Desconto"), "valor": v}
+            o = {"descricao": str(it.get("descricao") or "").strip()[:NAME] or ("Crédito" if k == "creditos" else "Desconto"), "valor": v}
             if with_kind:
                 t = str(it.get("tipo") or "outro").lower()
                 o["tipo"] = t if t in ("imposto", "saude", "outro") else "outro"
@@ -381,4 +386,4 @@ AI_SIMULATED_CASH = {"itens": [
 def pdf_text(raw):
     """Texto de um PDF simples (fluxos FlateDecode com Tj/TJ). Serve de reserva quando a IA não aceita PDF."""
     txt = re.sub(r"[ \t]+", " ", locked_pdf.text(raw))
-    return txt.strip()[:12000] if len(re.findall(r"[A-Za-z0-9]", txt)) > 60 else ""
+    return txt.strip() if len(re.findall(r"[A-Za-z0-9]", txt)) > 60 else ""

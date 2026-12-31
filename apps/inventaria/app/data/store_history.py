@@ -7,6 +7,7 @@ from data import files, store
 from helpers import dates
 import settings
 from shared import safe_files
+from shared import kept_copies
 import contextlib
 
 
@@ -42,14 +43,15 @@ class History:
         self.prune_history()
 
     def prune_history(self):
-        # As automáticas e as de antes de uma mudança (com o motivo em motivos.json) contam à parte, HISTORY_KEEP de cada: as automáticas nunca tiram
+        # As automáticas e as de antes de uma mudança (com o motivo em motivos.json) contam à parte, quantas a casa quiser de cada: as automáticas nunca tiram
         # a de antes de importar
         path = os.path.join(settings.HISTORY_DIR, settings.HISTORY_REASONS)
         reasons = files.read_json_ok(path, {}) or {}
         every_one = self.history_list(details=False)
+        keep = kept_copies.how_many(self.settings, "versoes_guardar", settings.HISTORY_DIR)
         for before in (False, True):
             group = [s for s in every_one if (reasons.get(s["name"], "auto") != "auto") == before]
-            for old in group[settings.HISTORY_KEEP:]:
+            for old in kept_copies.surplus(group, keep):
                 with contextlib.suppress(OSError):
                     os.unlink(os.path.join(settings.HISTORY_DIR, old["name"]))
         keep = {k: v for k, v in reasons.items() if os.path.exists(os.path.join(settings.HISTORY_DIR, k))}

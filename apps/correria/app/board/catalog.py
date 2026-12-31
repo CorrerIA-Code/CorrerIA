@@ -1,6 +1,7 @@
 """O que o quadro da Tela cheia pode mostrar: os modelos de cartão, os ícones, os tamanhos e os estilos."""
 
 import re
+from shared.text_sizes import NAME
 
 
 SECONDS = (15, 30, 60, 120, 300)  # as escolhas da tela; E o Outro, de MIN_SEC a MAX_SEC segundos
@@ -16,10 +17,10 @@ def time_txt(v):
     return f"{v} s" if v < 60 else f"{v // 60} min" + (f" {v % 60} s" if v % 60 else "")
 
 
-MAX_LIST_COUNT = 105  # cabem todas as prontas e mais algumas da pessoa
-MAX_SENSORS = 8
-MAX_READY = 40  # Os sensores escolhidos para uma lista pronta (a casa toda pode ter muitas tomadas)
-MAX_NAME = 40
+MAX_LIST_COUNT = 5_000  # só um defeito, e nunca uma casa, chega lá
+MAX_SENSORS = 8  # as linhas de um quadro pronto; o que passa vira «E mais N»
+MAX_READY = 500  # os sensores escolhidos numa lista, pronta ou da pessoa
+MAX_NAME = NAME
 ID_RE = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
 OFF_BOARD = ("person", "device_tracker", "zone", "update", "automation", "script", "scene", "tts", "stt", "conversation", "ai_task", "notify", "persistent_notification")
 # O que era fixo no painel da CronologIA também é uma lista pronta (FIXOS: ela desenha; aqui só se escolhe o bloco), e cada um começa onde estava

@@ -18,6 +18,7 @@ import context
 from data import store
 from integrations import home_assistant
 from services import access, config, home_alerts, notices, state
+from services import number_options
 import settings
 from board import now
 
@@ -25,7 +26,7 @@ from board import now
 # «Onde guardar?» no celular de quem mandou e guarda pela ferramenta do app escolhido, em nome dessa pessoa e só nos apps que ela abre.
 # Nenhuma IA lê o que chegou.
 PHONE_FILE = os.path.join(settings.DATA_DIR, "do_celular.json")  # fora do backup: vale por poucos dias
-SENT_ITEMS = phone_share.SentItems(lambda: store.read_json(PHONE_FILE).get("itens"), lambda L: store.write_file(PHONE_FILE, json.dumps({"itens": L}, ensure_ascii=False)))
+SENT_ITEMS = phone_share.SentItems(lambda: store.read_json(PHONE_FILE).get("itens"), lambda L: store.write_file(PHONE_FILE, json.dumps({"itens": L}, ensure_ascii=False)), days=lambda: number_options.chosen("celular_dias"))
 STORE_IN = {"compras": ("economia", "Lista de compras"), "memoria": ("memoria", "MemorIA"), "quero": ("odisseia", "Quero ver")}  # na ordem dos botões
 PHONE_BLOCK = "Do celular"
 _listen_phone = {"linha": None}
@@ -79,7 +80,7 @@ def _phone_notice(x, title, text, buttons_=None, subject="celular"):
         body = notice_list.body(title, text, f"correria-celular-{x['id']}", url and access.ACCESS.can(x["login"]) and f"{url}/celular/{x['id']}" or None, group="correria-celular", channel=phone_share.TITLE)
         if buttons_:
             body["data"].update(importance="high", priority="high", ttl=0, actions=home_alerts.BUTTONS.new_ones(subject, x["id"], buttons_, {x["login"]: {"id": me["id"], "nome": me["nome"]}},
-                                                  time.time() + (phone_share.STORE_DAYS * 86400 if subject == "celular" else phone_share.UNDO_UNTIL)))
+                                                  time.time() + ((number_options.chosen("celular_dias") or 365) * 86400 if subject == "celular" else phone_share.UNDO_UNTIL)))
         was_done = mcp_server.send_for_approval(cel, body, phone_share.TITLE) or was_done
     return was_done
 

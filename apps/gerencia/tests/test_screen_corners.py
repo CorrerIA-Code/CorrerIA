@@ -456,7 +456,7 @@ class TestCorrectBills(Corners):
 
     def test_o_que_se_guarda_de_um_reembolso(self):
         for x, recurring, o in ((None, False, None), ("x", False, None), ({"a": "vizinho"}, False, None), ({"a": "plano", "nome": "Ana", "espera": 12.345}, False, {"a": "plano", "espera": 12.35}),
-                           ({"a": "pessoa", "nome": "  Beto   Lua ", "prazo": 400}, False, {"a": "pessoa", "nome": "Beto Lua", "prazo": None}), ({"a": "empresa", "prazo": 9.7, "pedido": "2026-11-01", "desistiu": "2026-11-02"}, False,
+                           ({"a": "pessoa", "nome": "  Beto   Lua ", "prazo": 4000}, False, {"a": "pessoa", "nome": "Beto Lua", "prazo": None}), ({"a": "empresa", "prazo": 9.7, "pedido": "2026-11-01", "desistiu": "2026-11-02"}, False,
                             {"a": "empresa", "prazo": 9, "pedido": "2026-11-01", "desistiu": "2026-11-02"}), ({"a": "outro", "prazo": -1, "entrada": "l9", "ok": "2026-11-02", "voltou": 5}, False, {"a": "outro", "prazo": None, "entrada": "l9", "ok": "2026-11-02", "voltou": 5}),
                            ({"a": "plano", "entrada": "l9", "ok": "nunca"}, False, {"a": "plano"}), ({"a": "plano", "desde": "2026-13"}, True, {"a": "plano"}), ({"a": "plano", "desde": "2026-11"}, True, {"a": "plano", "desde": "2026-11"})):
             r = self.js("T.clearRefund(a[0], a[1])", [x, recurring])

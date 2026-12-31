@@ -15,7 +15,7 @@ O que dá para fazer depende do calendário, e o CronologIA só mostra os botõe
 | Calendário remoto (.ics), feriados | sim | não | não |
 
 - **Num compromisso que se repete**, ao salvar ou apagar você escolhe **só este compromisso** ou **este e os próximos** (para apagar, também **toda a série**).
-- **Apagar** tem o **Desfazer** no aviso. Depois, os **Apagados** trazem de volta por 30 dias (veja **Dados**).
+- **Apagar** tem o **Desfazer** no aviso. Depois, os **Apagados** trazem de volta (veja **Dados**).
 - **Se outra pessoa mudou o compromisso** enquanto a sua janela estava aberta, o **Salvar** diz o que mudou: **Ver o novo** abre como está agora, e **Salvar o meu** guarda o que está na sua janela. Se a outra pessoa apagou, **Adicionar de novo** cria com o que você escreveu; num compromisso que se repete, só o dia que estava aberto. Se houver um compromisso parecido, a janela diz qual, e **Ver o dia** abre o dia dele.
 - **Sem conexão**, o **Salvar** avisa na hora, e o que você escreveu fica na janela.
 - **Mudar de calendário** cria uma cópia no novo e apaga a original.

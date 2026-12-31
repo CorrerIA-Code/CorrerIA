@@ -5,14 +5,13 @@ import { newId, plural, prepareImage } from "../helpers/util.js";
 import { spokenOf, photosOf, photoMark } from "../../../rootfs/app/helpers/links.js";
 import { putPhotos, takePhoto } from "../../../rootfs/app/helpers/writing.js";
 import { icon } from "../helpers/icon.js";
+import { HouseNumbers } from "../shared/number-options.js";
 
 
-/** O lado maior de uma foto guardada: a letra de uma receita à mão se lê, e cada uma fica com uns 500 KB. */
-export const PHOTO_SIDE = 1600;
-const PREPARED = 6;
+const PREPARED = 6; // quantas fotos de cada vez
 
 export const PhotosMixin = (Base) =>
-  class extends Base {
+  class extends HouseNumbers(Base) {
     // ------------------------------------------------------------ pôr
 
     /** Onde a foto entra: a folha aberta e o lugar do cursor nela. */
@@ -45,7 +44,7 @@ export const PhotosMixin = (Base) =>
         // de poucas em poucas: muitas fotos grandes abertas ao mesmo tempo não cabem na memória do celular
         for (let i = 0; i < files.length; i += PREPARED) {
           const photos = [];
-          for (const f of files.slice(i, i + PREPARED)) photos.push(await prepareImage(f, PHOTO_SIDE));
+          for (const f of files.slice(i, i + PREPARED)) photos.push(await prepareImage(f, this._photoSide()));
           sheet = (await this._putPhotosOnSheet(photos, sheet)) || sheet;
         }
       });

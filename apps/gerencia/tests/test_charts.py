@@ -86,6 +86,15 @@ class TestData(unittest.TestCase):
         self.assertTrue(G.rose({"atual": 25, "anterior": 0}))
         self.assertFalse(G.rose({"atual": 1050, "anterior": 1000}), "R$ 50, mas só 5%")
         self.assertFalse(G.rose({"atual": 15, "anterior": 0}), "menos de R$ 20")
+
+    def test_as_linhas_que_a_casa_escolheu(self):
+        self.assertEqual(G.lines({}), {"renda": 70, "cartao": 70, "sobra": [10, 20], "subiu": [20, 10]}, "as de sempre")
+        d = {"ajustes": {"renda_max": 85, "cartao_max": 50, "sobra_de": 40, "sobra_ate": 15, "subiu_reais": 200, "subiu_pct": 30}}
+        self.assertEqual(G.lines(d), {"renda": 85, "cartao": 50, "sobra": [15, 40], "subiu": [200, 30]}, "a meta de trás para a frente se acerta")
+        x = {"atual": 1250, "anterior": 1000}
+        self.assertEqual((G.rose(x), G.rose(x, least=G.lines(d)["subiu"])), (True, False), "R$ 250 e 25%")
+        cards = {"cartoes": [{"nome": "Azul", "pct": 60, "usado": 600, "limite": 1000}], "linha": 50}
+        self.assertEqual(G.card_text(cards), "Azul: R$ 600 de R$ 1.000, passou de 50%")
         # a mesma conta da ferramenta comparar_meses (pelo nome da categoria)
         self.assertEqual(analysis._month_spending(self.d, "2026-12", 13)["Mercado"], 900.0)
 

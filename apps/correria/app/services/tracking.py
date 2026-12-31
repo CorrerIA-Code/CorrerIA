@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 
 from services import parcel_rules, quiet_hours
 from services import tracking_codes
+from services import service_errors
 
 QUIET_DAYS = 30  # sem notícia por tantos dias, para de perguntar
 KEPT_DAYS = 90  # e a encomenda parada sai da lista
@@ -198,24 +199,10 @@ def _named(parcel, situation):
 WHERE = "Mais › Configurações › Integrações › Rastreio de encomendas"
 ACCOUNT_ERRORS = ("missing_api_key", "invalid_api_key", "subscription_inactive", "account_suspended", "phone_verification_required")  # a conta inteira, não uma encomenda
 REFUSED = ("courier_not_detected", "invalid_tracking_code", "courier_not_supported", "multiple_shipments")  # o código que nem entra na lista
-_BAD_KEY = f"O PacoteVício não aceitou a chave. Crie outra lá e cole em {WHERE}."
-_BAD_CODE = "Nenhuma transportadora conhece esse código. Confira e cole de novo."
 _NO_ANSWER = "O PacoteVício não respondeu. Tente de novo daqui a pouco."
-MESSAGES = {
-    "missing_api_key": _BAD_KEY, "invalid_api_key": _BAD_KEY,
-    "subscription_inactive": "A conta do PacoteVício está sem plano. Escolha um plano no site do PacoteVício.",
-    "account_suspended": "O PacoteVício suspendeu a conta. Fale com o suporte do PacoteVício.",
-    "phone_verification_required": "Falta confirmar o telefone no site do PacoteVício.",
-    "quota_exceeded": "As consultas do mês acabaram.", "rate_limit_exceeded": "Foram muitas consultas seguidas. Espere um minuto e tente de novo.",
-    "courier_unavailable": "A transportadora não respondeu. Tente de novo mais tarde.", "courier_timeout": "A transportadora não respondeu. Tente de novo mais tarde.",
-    "courier_not_detected": _BAD_CODE, "invalid_tracking_code": _BAD_CODE, "courier_not_supported": _BAD_CODE,
-    "document_required": f"A transportadora só responde com o CPF de quem recebe. Escreva o CPF em {WHERE}.", "invalid_document": f"A transportadora não aceitou o CPF de quem recebe. Confira o CPF em {WHERE}.",
-    "multiple_shipments": "Esse código vale por várias encomendas. Acompanhe cada uma pelo código dela",
-    "tracking_not_found": "A transportadora não conhece este código. Confira o código ou espere a loja postar.",
-    "sem_resposta": "O CorrerIA pergunta de novo sozinho.",
-}
+_AGAIN = {"sem_resposta": "O CorrerIA pergunta de novo sozinho."}
 
 
 def explain(code, shipments=()):
     """A frase para a pessoa, com o que fazer."""
-    return MESSAGES.get(code, _NO_ANSWER) + (f": {', '.join(shipments)}." if shipments else "." if code == "multiple_shipments" else "")
+    return (_AGAIN.get(code) or service_errors.PARCELS.get(code) or _NO_ANSWER) + (f": {', '.join(shipments)}." if shipments else "." if code == "multiple_shipments" else "")

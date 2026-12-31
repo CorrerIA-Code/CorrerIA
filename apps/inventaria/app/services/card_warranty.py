@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from shared.dates import day_or_none
 
 MONTHS = 12       # sem o dia da compra, a garantia do fabricante conta como a comum, de 1 ano
-MONTHS_MAX = 120
+MONTHS_MAX = 600   # só contra um número errado
 ID = re.compile(r"[A-Za-z0-9_-]{1,60}")
 
 

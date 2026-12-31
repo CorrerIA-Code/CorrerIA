@@ -25,7 +25,7 @@ from services import jobs
 STALE_GEMINI_KEY = os.path.join(settings.DATA_DIR, "gemini.key")  # só para apagar a de antes
 SEARCH_FILE = os.path.join(settings.DATA_DIR, "busca.json")
 SEARCH_MODES = ("correria", "desligado")
-RECALL_MAX = 100  # itens por mês, no máximo (a tela mostra 5, 10, 20 e 50 e o Outro)
+RECALL_MAX = 1000  # itens por mês (a tela mostra 5, 10, 20 e 50 e o Outro); cada um é uma pesquisa na internet, e o cartão diz
 RECALL_TICK = settings.NEWS_TICK  # de quanto em quanto tempo o app olha se está na hora de conferir
 RECALL_NOTICE_DAYS = 90  # o item que já recebeu o aviso de recall das Novidades (ou daqui) não recebe outro nesse tempo
 SEARCH_LOCK = threading.Lock()
@@ -307,7 +307,6 @@ def search_item(iid) -> dict:
 # Pesquisas da IA › Recalls e Manuais: os itens da casa e os bens com marca e modelo, um por marca e modelo. A mesma busca acha o manual e o
 # recall: as duas abas mostram a mesma lista, o mesmo lote (manual-lote) e o mesmo Limpar. Limpar e Apagar tiram só as respostas guardadas
 # (o cache do busca.json): o link guardado na ficha e os recalls já avisados ficam.
-MAN_BATCH_MAX = 200
 
 
 def manual_groups() -> dict:
@@ -367,7 +366,7 @@ def manual_batch_start(body: dict, now: datetime | None = None) -> dict:
         with store.STORE.lock:
             it = next((it for it in map(store.STORE.item, (m["id"] for m in ms)) if it and not store.STORE.is_cons(it["room"])), None)
             return json.loads(json.dumps(it)) if it else None
-    return jobs.batch("manual-lote", todo, MAN_BATCH_MAX, lambda _ms, it: search_manual(it, once_more=True), "Buscando", "buscado", "Não consegui buscar agora. Tente de novo em instantes.", alive)
+    return jobs.batch("manual-lote", todo, lambda _ms, it: search_manual(it, once_more=True), "Buscando", "buscado", "Não consegui buscar agora. Tente de novo em instantes.", alive)
 
 
 def manual_delete(iid) -> dict:

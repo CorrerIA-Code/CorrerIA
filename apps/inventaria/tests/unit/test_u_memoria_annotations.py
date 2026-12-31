@@ -97,6 +97,7 @@ class Annotations(UnitBase):
             {"bloco_id": "b-1", "bloco": "  Manutenção   da casa ", "cor": "azul", "folhas": 3, "titulo": "Filtro",
              "trecho": "Trocar  a cada  6 meses", "texto": "Trocar a cada 6 meses\r\n\r\n  Ana  comprou  \n", "atualizada": "2026-11-20T10:00:00-03:00",
              "papel": "quadriculado", "letra": "normal"},
+            {"bloco_id": "b-4", "bloco": "Contrato", "texto": "Cláusula longa. " * 900},
             {"bloco_id": "b 2 <script>", "bloco": "Fora"},
             {"bloco_id": "b-3", "cor": "#ff0000", "folhas": True, "papel": "papiro", "letra": "x", "atualizada": "ontem", "arquivado": True},
             "não é um bloco"]}
@@ -104,7 +105,8 @@ class Annotations(UnitBase):
         path, key, app = MemoriaLink.requests[-1]
         self.assertEqual((path, key, app), (f"/api/integracao/anotacoes?item={self.it['id']}", "Bearer chave-de-teste", "InventarIA"))
         self.assertTrue(out["ligado"])
-        a, b = out["anotacoes"]
+        a, long_one, b = out["anotacoes"]
+        self.assertEqual(len(long_one["texto"]), 16 * 900 - 1, "a folha comprida vem inteira, como no MemorIA")
         self.assertEqual((a["bloco"], a["cor"], a["folhas"], a["trecho"], a["atualizada"], a["papel"], a["letra"], a["arquivado"]),
                          ("Manutenção da casa", "azul", 3, "Trocar a cada 6 meses", "2026-11-20", "quadriculado", "normal", False))
         self.assertEqual(a["texto"], "Trocar a cada 6 meses\n\nAna comprou", "as linhas ficam, sem os espaços sobrando")

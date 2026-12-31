@@ -1,7 +1,9 @@
 // O microfone para o Falar, em PCM cru: 16 kHz, 16 bits, mono, o que a fala para texto do Home Assistant recebe (o mesmo do Assist). E a frase de quando ele não
 // abre. O start falha com o erro do navegador, que o micError explica.
 export const VOICE_RATE = 16000;
-export const VOICE_MAX_S = 120;
+/** Até quando ouve de uma vez, em segundos: o Falar por até, das Configurações. Quem lê a escolha é cada módulo, ao abrir o microfone. */
+export let VOICE_MAX_S = 120;
+export const talkFor = (minutes) => { VOICE_MAX_S = 60 * (minutes || 2); };
 
 export class Recorder {
   /** @param {(level: number) => void} onLevel 0..1, a few times a second */

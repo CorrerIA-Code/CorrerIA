@@ -12,7 +12,7 @@ class AiMemory(ServerCase):
         file = os.path.join(os.path.dirname(self.app.path("share")), "familia", "memoria_ia.json")
         if os.path.exists(file):
             os.remove(file)
-        self.assertEqual(self.app.ok("GET", "api/memoria-ia"), {"lista": [], "max": 60})
+        self.assertEqual(self.app.ok("GET", "api/memoria-ia"), {"lista": [], "max": 1000})
         r = self.app.ok("POST", "api/memoria-ia", {"acao": "nova", "texto": "  Creme é   sempre Higiene "})
         self.assertEqual([(x["texto"], x["app"]) for x in r["lista"]], [("Creme é sempre Higiene", "InventarIA")])
         self.assertTrue(os.path.exists(file), "na pasta share, ao lado da pasta do app")

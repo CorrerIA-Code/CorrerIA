@@ -1,4 +1,4 @@
-"""Os códigos de erro do WhatsApp, da Microsoft e do Google que pedem uma frase nossa, da tabela service-errors. O que ela não conhece aparece com a mensagem do próprio serviço e
+"""Os códigos de erro do WhatsApp, da Microsoft, do Google e do PacoteVício que pedem uma frase nossa, da tabela service-errors. O que ela não conhece aparece com a mensagem do próprio serviço e
 o número: nunca some.
 
 Não importa o data/tables.py: o settings lê o whatsapp.py, que usa este arquivo."""
@@ -8,9 +8,9 @@ from shared import ai_errors
 from shared.live_tables import bundled
 
 TABLE = "service-errors"
-WHATSAPP, MICROSOFT, GOOGLE = {}, {}, {}  # mudam no lugar quando a tabela muda: {código: frase}, {código: frase} e {grupo: os motivos}
+WHATSAPP, MICROSOFT, GOOGLE, PARCELS = {}, {}, {}, {}  # mudam no lugar quando a tabela muda: {código: frase}, {código: frase} e {grupo: os motivos}
 GROUPS = ("limite", "desligada", "permissao", "cheio")
-_KEYS = {"whatsapp": re.compile(r"\d{1,7}"), "microsoft": re.compile(r"AADSTS\d{4,8}|[a-z_]{4,40}")}
+_KEYS = {"pacotevicio": re.compile(r"[a-z_]{4,60}"), "whatsapp": re.compile(r"\d{1,7}"), "microsoft": re.compile(r"AADSTS\d{4,8}|[a-z_]{4,40}")}
 _REASON = re.compile(r"[A-Za-z][A-Za-z_]{3,60}")
 
 
@@ -31,7 +31,7 @@ def check_table(data):
 
 
 def use_table(data):
-    for mine, new in ((WHATSAPP, {int(k): v for k, v in data["whatsapp"].items()}), (MICROSOFT, dict(data["microsoft"])), (GOOGLE, {g: frozenset(data["google"][g]) for g in GROUPS})):
+    for mine, new in ((WHATSAPP, {int(k): v for k, v in data["whatsapp"].items()}), (MICROSOFT, dict(data["microsoft"])), (PARCELS, dict(data["pacotevicio"])), (GOOGLE, {g: frozenset(data["google"][g]) for g in GROUPS})):
         mine.clear()
         mine.update(new)
 

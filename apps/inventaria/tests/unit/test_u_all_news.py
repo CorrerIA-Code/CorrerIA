@@ -351,12 +351,12 @@ class TodoLists(UnitBase):
 
 
 class Limit(UnitBase):
-    def test_guardadas_antes_do_limite_mostram_so_as_3_mais_recentes(self):
+    def test_todas_as_guardadas_aparecem(self):
         stale_items = {"produto": "TV", "novidades": [{"tipo": "outro", "titulo": f"n{i}", "data": f"2026-{12 - i:02d}", "fonte": f"https://s.exemplo/{i}"}
                                                for i in range(10)]}
         server.write_json_atomic(server.NEWS_FILE, {"itens": {TV: {"at": "2026-11-01T10:00:00-03:00", "news": stale_items}}, "triagem": {}})
         got = server.news_overview()["itens"][TV]["news"]["novidades"]
-        self.assertEqual([n["titulo"] for n in got], ["n0", "n1", "n2"])
+        self.assertEqual([n["titulo"] for n in got], [f"n{i}" for i in range(10)], "um recall não fica atrás de três atualizações")
 
     def test_guardada_estranha_nao_quebra(self):
         server.write_json_atomic(server.NEWS_FILE, {"itens": {TV: {"at": "x", "news": {"novidades": "nada"}}, SOFA: "lixo"}, "triagem": {}})
@@ -632,11 +632,11 @@ class OfOneItem(UnitBase):
         self.assertTrue(r["at"])
         self.assertEqual(r["news"]["novidades"][0]["titulo"], "Firmware novo")
 
-    def test_so_as_3_mais_recentes(self):
+    def test_todas_as_recentes(self):
         stale_items = {"produto": "TV", "novidades": [{"tipo": "outro", "titulo": f"n{i}", "data": f"2026-{12 - i:02d}", "fonte": f"https://s.exemplo/{i}"}
                                                for i in range(6)]}
         server.write_json_atomic(server.NEWS_FILE, {"itens": {TV: {"at": "2026-11-01T10:00:00-03:00", "news": stale_items}}, "triagem": {}})
-        self.assertEqual(len(server.news_of(TV)["news"]["novidades"]), 3)
+        self.assertEqual(len(server.news_of(TV)["news"]["novidades"]), 6)
 
     def test_item_excluido_vem_vazio(self):
         server.news_save_result(TV, server.news_clean(news()))

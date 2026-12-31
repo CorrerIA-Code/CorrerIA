@@ -14,7 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from shared import api_versions
+from shared import api_versions, home_country
 
 API = "https://openlibrary.org"
 IMG = "https://covers.openlibrary.org"
@@ -255,7 +255,7 @@ class GoogleBooks:
         if not q:
             return []
         isbn = isbn13(q)
-        base = {"q": "isbn:" + isbn if isbn else q, "printType": "books", "maxResults": limit, "country": "BR"}
+        base = {"q": "isbn:" + isbn if isbn else q, "printType": "books", "maxResults": limit, "country": home_country.code()}
         out, seen_items = [], set()
         for extra in [{}] if isbn else [{"langRestrict": "pt"}, {}]:
             d = self._ask_for("/volumes", dict(base, **extra))
@@ -271,7 +271,7 @@ class GoogleBooks:
     def details(self, vid):
         if not GB_ID_RE.match(str(vid or "")):
             raise BooksError("Esse livro não veio do Google Books.")
-        r = do_volume(self._ask_for("/volumes/" + vid, {"country": "BR"}))
+        r = do_volume(self._ask_for("/volumes/" + vid, {"country": home_country.code()}))
         if not r:
             raise BooksError("O Google Books não tem esse livro.")
         return r

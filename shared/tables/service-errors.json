@@ -2,7 +2,7 @@
  "name": "service-errors",
  "updated": "2026-12-30",
  "source": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes",
- "about": "Os códigos de erro de fora que pedem uma frase nossa, com o que fazer. whatsapp: os números da API da Meta, em developers.facebook.com, que não deixa robô ler. microsoft: os AADSTS do login. google: os motivos (reason) da API do Google, em grupos, porque a frase muda com o serviço. shopee: os números da Open API de afiliados, que só abre para quem tem a conta. aliexpress: os da API de afiliados, em openservice.aliexpress.com. Um código que não está aqui aparece com a mensagem do próprio serviço e o número.",
+ "about": "Os códigos de erro de fora que pedem uma frase nossa, com o que fazer. whatsapp: os números da API da Meta, em developers.facebook.com, que não deixa robô ler. microsoft: os AADSTS do login. google: os motivos (reason) da API do Google, em grupos, porque a frase muda com o serviço. shopee: os números da Open API de afiliados, que só abre para quem tem a conta. aliexpress: os da API de afiliados, em openservice.aliexpress.com. pacotevicio: os códigos da API de rastreio, em pacotevicio.dev. Um código que não está aqui aparece com a mensagem do próprio serviço e o número.",
  "data": {
   "whatsapp": {
    "190": "O token do WhatsApp venceu ou está errado. Gere um token que não vence (Usuário do sistema) e cole de novo.",
@@ -44,6 +44,24 @@
    "AppCallLimited": "O AliExpress pediu para esperar: consultas demais em pouco tempo.",
    "InsufficientPermission": "O EconomIA não tem acesso à API de afiliados. Peça em openservice.aliexpress.com.",
    "InvalidApi": "O EconomIA não tem acesso à API de afiliados. Peça em openservice.aliexpress.com."
+  },
+  "pacotevicio": {
+   "missing_api_key": "O PacoteVício não aceitou a chave. Crie outra lá e cole em Mais › Configurações › Integrações › Rastreio de encomendas.",
+   "invalid_api_key": "O PacoteVício não aceitou a chave. Crie outra lá e cole em Mais › Configurações › Integrações › Rastreio de encomendas.",
+   "subscription_inactive": "A conta do PacoteVício está sem plano. Escolha um plano no site do PacoteVício.",
+   "account_suspended": "O PacoteVício suspendeu a conta. Fale com o suporte do PacoteVício.",
+   "phone_verification_required": "Falta confirmar o telefone no site do PacoteVício.",
+   "quota_exceeded": "As consultas do mês acabaram.",
+   "rate_limit_exceeded": "Foram muitas consultas seguidas. Espere um minuto e tente de novo.",
+   "courier_unavailable": "A transportadora não respondeu. Tente de novo mais tarde.",
+   "courier_timeout": "A transportadora não respondeu. Tente de novo mais tarde.",
+   "courier_not_detected": "Nenhuma transportadora conhece esse código. Confira e cole de novo.",
+   "invalid_tracking_code": "Nenhuma transportadora conhece esse código. Confira e cole de novo.",
+   "courier_not_supported": "Nenhuma transportadora conhece esse código. Confira e cole de novo.",
+   "document_required": "A transportadora só responde com o CPF de quem recebe. Escreva o CPF em Mais › Configurações › Integrações › Rastreio de encomendas.",
+   "invalid_document": "A transportadora não aceitou o CPF de quem recebe. Confira o CPF em Mais › Configurações › Integrações › Rastreio de encomendas.",
+   "multiple_shipments": "Esse código vale por várias encomendas. Acompanhe cada uma pelo código dela",
+   "tracking_not_found": "A transportadora não conhece este código. Confira o código ou espere a loja postar."
   }
  }
 }

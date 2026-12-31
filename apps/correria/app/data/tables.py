@@ -10,8 +10,8 @@ import settings
 from ai import official_prices, openrouter, openrouter_limits, starting_models
 from board import catalog
 from integrations import photo_album
-from services import known_networks, parcel_phrases, scam_lists, scam_signs, service_errors, service_limits
-from shared import ai_errors, amazon_app, api_versions, browser_agent, google_limits, model_lifecycle, payment_codes, receipt_portals, robot_walls as walls, site_registry, speech_privacy
+from services import gov_rules, known_networks, parcel_phrases, scam_lists, scam_signs, service_errors, service_limits
+from shared import ai_errors, amazon_app, api_versions, browser_agent, google_limits, model_lifecycle, payment_codes, phone_codes, receipt_portals, robot_walls as walls, site_registry, speech_privacy
 from shared.live_tables import LiveTables, check_addresses
 from shared.outside_pages import check_pages
 
@@ -73,10 +73,10 @@ def check_whatsapp_price(data):
 
 
 _BUNDLED, _SAVED = os.path.join(os.path.dirname(settings.WWW), "tables"), os.path.join(settings.DATA_DIR, "tabelas")
-_USES = {photo_album.TABLE: photo_album.use_table, api_versions.TABLE: api_versions.use_table, browser_agent.TABLE: browser_agent.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table, ai_errors.TABLE: ai_errors.use_table, service_errors.TABLE: service_errors.use_table, starting_models.TABLE: starting_models.use_table,
+_USES = {photo_album.TABLE: photo_album.use_table, phone_codes.TABLE: phone_codes.use_table, gov_rules.TABLE: gov_rules.use_mail_table, api_versions.TABLE: api_versions.use_table, browser_agent.TABLE: browser_agent.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table, ai_errors.TABLE: ai_errors.use_table, service_errors.TABLE: service_errors.use_table, starting_models.TABLE: starting_models.use_table,
          receipt_portals.TABLE: receipt_portals.use_table, payment_codes.TABLE: payment_codes.use_table, openrouter_limits.TABLE: openrouter.use_table, parcel_phrases.TABLE: parcel_phrases.use_table}  # quem guarda a tabela para usar
 TABLES = LiveTables({AI_PRICES: official_prices.check_table}, _BUNDLED, _SAVED, settings.log, changed=lambda name: official_prices.use_table(TABLES.data(name)))
-OTHERS = LiveTables({photo_album.TABLE: photo_album.check_table, AIRPORTS: check_airports, LIMITS: check_limits, google_limits.TABLE: google_limits.check_table,
+OTHERS = LiveTables({photo_album.TABLE: photo_album.check_table, phone_codes.TABLE: phone_codes.check_table, gov_rules.TABLE: gov_rules.check_mail_table, AIRPORTS: check_airports, LIMITS: check_limits, google_limits.TABLE: google_limits.check_table,
                      model_lifecycle.TABLE: model_lifecycle.check_table, ADDRESSES: check_services,
                      SCAM: scam_lists.check_table, WHATSAPP: check_whatsapp_price, AMAZON: amazon_app.check_table, receipt_portals.TABLE: receipt_portals.check_table, payment_codes.TABLE: payment_codes.check_table,
                      speech_privacy.TABLE: speech_privacy.check_table, starting_models.TABLE: starting_models.check_table, walls.TABLE: walls.check_table,
@@ -134,6 +134,16 @@ def claude_hosts():
 def service_limit(service, field):
     """O tamanho que um serviço de fora aceita (services/service_limits.py)."""
     return OTHERS.data(service_limits.TABLE)[service][field]
+
+
+def service_sizes():
+    """A service-limits inteira, para quem corta pelo tamanho (shared/sensor_lists.py)."""
+    return OTHERS.data(service_limits.TABLE)
+
+
+def per_page(service):
+    """Quantos itens pedir em cada página de um serviço de fora."""
+    return service_limit("por_pagina", service)
 
 
 def robot_walls():

@@ -114,7 +114,7 @@ export const CameraBase = (Base) =>
 
     async _shoot() {
       const video = this.renderRoot.querySelector(".cam video");
-      if (!video || !video.videoWidth || !this._cam || this._cam.shots.length >= 6) return;
+      if (!video || !video.videoWidth || !this._cam) return;
       const max = this._camSide?.(this._cam) || 1800;
       const scale = Math.min(1, max / Math.max(video.videoWidth, video.videoHeight));
       const canvas = document.createElement("canvas");
@@ -208,7 +208,7 @@ export const CameraBase = (Base) =>
                 <p class="cam-hint">${c.status === "starting" ? "Abrindo a câmera…" : n ? `${plural(n, single, several)}. Fotografe outra ou toque em Pronto.` : hint}</p>`}
           <div class="cam-bottom">
             <div class="cam-shots">${c.shots.slice(-3).map((s) => html`<img src=${s.url} alt="" width="44" height="44" decoding="async" />`)}${n > 3 ? html`<span>+${n - 3}</span>` : nothing}</div>
-            <button class="cam-shutter" aria-label="Fotografar" ?disabled=${c.status !== "live" || n >= 6} @click=${() => this._shoot()}><span></span></button>
+            <button class="cam-shutter" aria-label="Fotografar" ?disabled=${c.status !== "live"} @click=${() => this._shoot()}><span></span></button>
             <button class="cam-done" ?disabled=${!n} @click=${() => this._useShots()}>${icon("check")}Pronto${n ? ` (${n})` : ""}</button>
           </div>
         </div>
@@ -220,7 +220,7 @@ export const CameraBase = (Base) =>
     async _onFiles(ev) {
       // a PDF too (Escolher fotos ou PDF), as it is; one PDF goes alone
       const isPdf = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
-      let files = [...(ev.target.files || [])].filter((f) => !f.type || f.type.startsWith("image/") || isPdf(f)).slice(0, 6);
+      let files = [...(ev.target.files || [])].filter((f) => !f.type || f.type.startsWith("image/") || isPdf(f));
       ev.target.value = "";
       if (files.some(isPdf)) files = [files.find(isPdf)];
       if (!files.length) return this._leftoverGoes();

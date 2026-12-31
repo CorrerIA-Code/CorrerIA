@@ -108,7 +108,7 @@ def tools(item_list, web=False):
     cash_price = defs(sight, False)
     if cash_price:
         cash_price[-1]["cache_control"] = CACHE
-    tools = [dict(TOOL_SEARCH)] + ([dict(WEB_SEARCH)] if web else []) + cash_price + defs([f for f in item_list if f["id"] not in view_ids], True)
+    tools = [dict(TOOL_SEARCH)] + ([P.near(WEB_SEARCH)] if web else []) + cash_price + defs([f for f in item_list if f["id"] not in view_ids], True)
     return tools, of_name, to_name
 
 
@@ -295,7 +295,6 @@ class Claude:
 
 # ---------------------------------------------------------------- As ferramentas pelo sentido e o Gemini direto
 K_DIRECTION = 12      # as ferramentas mais perto da pergunta, além das do escopo, do núcleo e da resposta anterior
-VECTOR_BATCH = 100  # o batchEmbedContents aceita até 100 textos por pedido
 LOCK = threading.Lock()       # o arquivo dos vetores
 DOING = threading.Lock()     # os vetores que faltam, em segundo plano (um de cada vez)
 GEMINI_REFUSAL = {"SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "IMAGE_SAFETY"}
@@ -360,8 +359,9 @@ class SemanticSearch:
         if still_missing and not self.wait:
             self._in_background(every_one)
             raise P.ProviderError(503, f"os vetores de {len(still_missing)} ferramentas ainda estão sendo feitos")
-        for n in range(0, len(still_missing), VECTOR_BATCH):
-            batch = still_missing[n:n + VECTOR_BATCH]
+        size = tables.service_limit("gemini", "textos_por_pedido")
+        for n in range(0, len(still_missing), size):
+            batch = still_missing[n:n + size]
             cache.update({keys[i]: v for i, v in zip(batch, self._vectors([texts[i] for i in batch], "RETRIEVAL_DOCUMENT"))})
         if still_missing:
             with LOCK:
@@ -602,7 +602,7 @@ def chatgpt_tools(item_list, web=False):
             groups.append({"type": "namespace", "name": re.sub(r"[^a-zA-Z0-9_-]", "_", app)[:50] + (f"_{n // by_group + 1}" if n else ""),
                            "description": f"{batch[0]['app']['nome']}: " + "; ".join(str(f.get("titulo") or f.get("nome") or f["id"])[:60] for f in batch) + ".",
                            "tools": defs(batch, True)})
-    return [{"type": "tool_search"}] + ([dict(P.CHATGPT_WEB_SEARCH)] if web else []) + defs([f for f in order if f["id"] in sight], False) + groups, of_name, to_name
+    return [{"type": "tool_search"}] + ([P.near(P.CHATGPT_WEB_SEARCH)] if web else []) + defs([f for f in order if f["id"] in sight], False) + groups, of_name, to_name
 
 
 class ChatGPT(Claude):

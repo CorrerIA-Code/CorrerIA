@@ -1,5 +1,15 @@
 # Mudanças
 
+## 0.123.0
+
+- **Backup na pasta share**: em **Mais opções**, escolha de quantos em quantos dias o backup sozinho é criado, quantos ficam e quanto espaço deixar livre. As **Versões anteriores** também têm o quantas guardar.
+- **Histórico dos gráficos**: agora fica para sempre. Para apagar o mais velho, escolha o prazo em **Onde ficam os dados › Mais opções**. Ali você também escolhe por quanto tempo guardar o Uso da IA.
+- **Memória da IA**: cabem quantas frases você quiser. Antes, paravam em 60. O cartão diz quanto elas gastam em cada pergunta.
+- **Fotos e PDFs pelo CorrerIA**: vão quantos couberem no tamanho de um pedido. Antes, eram no máximo 5.
+- **Onde assistir, estreias, o que sai dos streamings e jogos grátis**: valem para o país da casa, pelo **País** do Home Assistant. Sem ele, é o Brasil. Os preços continuam em reais.
+- **Falar**: em **Falar › Mais opções**, escolha por quanto tempo o microfone ouve de uma vez, de 1 a 5 minutos. De início, 2.
+- **Conversa**: a IA lembra da conversa inteira, e não só das últimas mensagens. Numa muito comprida, saem as mais velhas.
+
 ## 0.122.0
 
 - **Importar**: recebe um arquivo de qualquer tamanho, e a tela mostra quanto já foi. Antes, o máximo era 90 MB, e uma casa com muitas capas não trazia de volta o que ela mesma exportou. A capa que passava do limite ficava de fora sem dizer.

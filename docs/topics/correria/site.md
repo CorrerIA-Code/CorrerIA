@@ -81,7 +81,7 @@ Em **Administrar o site**, com tudo no site. Com o Home Assistant, o lugar da ca
 Em **Previsão do tempo**, **Mudar** escolhe de onde ela vem:
 
 - [Open-Meteo](https://open-meteo.com/): grátis e sem chave. Já vem escolhido. Os dados têm a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) e servem para uso pessoal.
-- [OpenWeather](https://openweathermap.org/): grátis com uma chave. Uma chave nova leva até 2 horas para valer.
+- [OpenWeather](https://openweathermap.org/): grátis com uma chave. Uma chave nova pode levar algumas horas para valer.
 - [WeatherAPI.com](https://www.weatherapi.com/): grátis com uma chave.
 
 Depois de escolher, a linha da **Previsão do tempo** diz quantos dias aquele serviço manda. O serviço recebe só a posição da casa, arredondada para perto de 1 km. Se ele parar, a última previsão continua por 3 horas.

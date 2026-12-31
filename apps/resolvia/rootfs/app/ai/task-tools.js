@@ -325,6 +325,7 @@ export const TaskTools = (Base) => class extends Base {
     const equip = a.equipamento ? this.spokenEquip(a.equipamento) : null;
     const search = fold(a.busca);
     const limit = Math.max(1, Math.min(MAX_LIMIT, Math.round(Number(a.limite)) || 200));
+    const skip = Math.max(1, Math.round(Number(a.a_partir_de)) || 1) - 1; // quantas já vieram na resposta de antes
     let stopPoint = 0;
     if (a.na_lista_ha_dias != null) {
       stopPoint = Math.round(Number(a.na_lista_ha_dias));
@@ -362,7 +363,7 @@ export const TaskTools = (Base) => class extends Base {
     // Os sinais ruins da casa (as rondas do CorrerIA leem as tarefas), sem lista escolhida
     const s = a.lista ? [] : this.signalsText();
     const silentList = this.noResponse(a.lista ? pick : lists, !!a.lista);
-    return json({ encontradas: found.length, mostrando: Math.min(limit, found.length), ...(silentList.length ? { listas_sem_resposta: silentList } : {}), ...(s.length ? { sinais: s } : {}), tarefas: found.slice(0, limit).map((x) => x.v) });
+    return json({ encontradas: found.length, mostrando: Math.max(0, Math.min(limit, found.length - skip)), ...(skip + limit < found.length ? { proximo: skip + limit + 1 } : {}), ...(silentList.length ? { listas_sem_resposta: silentList } : {}), ...(s.length ? { sinais: s } : {}), tarefas: found.slice(skip, skip + limit).map((x) => x.v) });
   }
 
   async criar(a, on, photos = []) {
@@ -595,14 +596,14 @@ export const TaskTools = (Base) => class extends Base {
 
   apagados() {
     const l = this.c.apagados();
-    if (!l.length) return "Nenhuma tarefa apagada nos últimos 30 dias.";
+    if (!l.length) return "Nenhuma tarefa apagada.";
     return json({ apagados: l.map((x) => ({ id: x.id, tarefa: x.item.summary, lista: x.nome, apagada_em: toIsoDay(new Date(x.em)), ...(x.item.due ? { prazo: x.item.due.slice(0, 10) } : {}) })) });
   }
 
   /** Como o Trazer de volta da tela: a tarefa, a repetição e tudo o que o app guardava dela. */
   async bringBack(a) {
     const x = this.c.apagados().find((i) => i.id === String(a.id || "").trim());
-    if (!x) throw err("Não está nos Apagados: já voltou, ou passou dos 30 dias. Veja resolvia_apagados.");
+    if (!x) throw err("Não está nos Apagados: já voltou, ou passou do prazo. Veja resolvia_apagados.");
     const list = (await this.lists()).find((l) => l.id === x.lista);
     if (!list) throw err(`A lista ${x.nome} não existe mais. Crie a tarefa de novo em outra lista (resolvia_criar_tarefa).`);
     this.writable(list, F.CREATE, "criar tarefas");

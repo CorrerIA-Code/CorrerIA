@@ -190,13 +190,13 @@ describe("chat context: the same as the screen", () => {
     assert.equal(new Panel({ view: { name: "calendar" } })._chatExamples()[0], "O que tenho esta semana?");
   });
 
-  it("1.102.0: 6 ready questions at hand and 20 more models in Editar perguntas, the scoreboard only with it on", () => {
+  it("1.102.0: 6 ready questions at hand and all the other models in Editar perguntas, the scoreboard only with it on", () => {
     for (const o of [{}, { scoreOn: true }, { view: { name: "calendar" } }, { view: { name: "rewards" }, scoreOn: true }]) {
       const p = new Panel(o);
       const at = p._chatExamples(), more = p._chatModels();
       assert.equal(at.length, 6, JSON.stringify(o));
-      assert.equal(more.length, 20, JSON.stringify(o));
-      assert.equal(new Set([...at, ...more]).size, 26, "no question twice");
+      assert.ok(more.length > 20, JSON.stringify(o));
+      assert.equal(new Set([...at, ...more]).size, at.length + more.length, "no question twice");
     }
     const off = [...new Panel()._chatExamples(), ...new Panel()._chatModels()].join("\n");
     assert.doesNotMatch(off, /placar|pontos|prêmio/, "scoreboard off: none of its questions");
@@ -524,19 +524,19 @@ describe("chat: the clip (Tirar foto, Escolher fotos, Escolher arquivo)", () => 
     assert.deepEqual(p._chatState().files.map((f) => f.nome), ["nota.pdf"]);
     assert.match(p._chatState().error, /foto ou.*PDF|PDF/i);
     assert.equal(p._chatScroll, true);
-    // the camera (Pronto): the photos join the PDF, numbered, up to 6; the Conversa opens if it was closed
+    // the camera (Pronto): the photos join the PDF, numbered, as many as they are; the Conversa opens if it was closed
     p._openChat = function () { this.opened = (this.opened || 0) + 1; };
     p._chatAddShots([{ data: "AAA", url: "blob:1" }, { data: "BBB", url: "blob:2", mime: "image/png" }]);
     assert.deepEqual(p._chatState().files, [{ nome: "nota.pdf", pdf: true }, { nome: "Foto 2.jpg", pdf: false, mime: "image/jpeg", data: "AAA", url: "blob:1" }, { nome: "Foto 3.jpg", pdf: false, mime: "image/png", data: "BBB", url: "blob:2" }]);
     assert.deepEqual([p._chatState().error, p.opened], ["", 1]);
     p._sheet = "chat";
-    p._chatAddShots([{ data: "C" }, { data: "D" }, { data: "E" }, { data: "F" }]);
-    assert.deepEqual([p._chatState().files.map((f) => f.nome), p.opened], [["nota.pdf", "Foto 2.jpg", "Foto 3.jpg", "Foto 4.jpg", "Foto 5.jpg", "Foto 6.jpg"], 1], "6 at most; already in the Conversa: it stays");
-    assert.equal(p._chatState().error, "Até 6 arquivos por mensagem.");
+    p._chatAddShots([{ data: "C" }, { data: "D" }, { data: "E" }, { data: "F" }, { data: "G" }]);
+    assert.deepEqual([p._chatState().files.map((f) => f.nome), p.opened], [["nota.pdf", "Foto 2.jpg", "Foto 3.jpg", "Foto 4.jpg", "Foto 5.jpg", "Foto 6.jpg", "Foto 7.jpg", "Foto 8.jpg"], 1], "all of them; already in the Conversa: it stays");
+    assert.equal(p._chatState().error, "");
     // ✕ on a file of the window takes it out
     Object.assign(p, { _voice: null, _aiOn: () => true });
     click(p._renderChatSheet(), "Tirar Foto 3.jpg");
-    assert.deepEqual(p._chatState().files.map((f) => f.nome), ["nota.pdf", "Foto 2.jpg", "Foto 4.jpg", "Foto 5.jpg", "Foto 6.jpg"]);
+    assert.deepEqual(p._chatState().files.map((f) => f.nome), ["nota.pdf", "Foto 2.jpg", "Foto 4.jpg", "Foto 5.jpg", "Foto 6.jpg", "Foto 7.jpg", "Foto 8.jpg"]);
     const before = p.cams.length;
     click(p._renderChatSheet(), "Anexar");
     click(p._renderChatSheet(), "Tirar foto");

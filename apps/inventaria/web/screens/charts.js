@@ -8,9 +8,9 @@ import { fail } from "../components/toast.js";
 import { CAT, DUE, finalDate, byExpiry, dueGroup } from "../core/constants.js";
 import { refreshAll, renderView } from "../core/render.js";
 import { base } from "../core/router.js";
-import { ASSETS_GROUPS, D, S, aiOn, attOn, assetsGroup, assetsOn, consOn, deprecOn, localDay, warOn, isAssets, electricityKwh, electricityOn, electricityBrl, todayValue, vl, isoDay } from "../core/state.js";
+import { houseNumber, ASSETS_GROUPS, D, S, aiOn, attOn, assetsGroup, assetsOn, consOn, deprecOn, localDay, warOn, isAssets, electricityKwh, electricityOn, electricityBrl, todayValue, vl, isoDay } from "../core/state.js";
 import { catColor, roomColor } from "../helpers/colors.js";
-import { $, $$, PREVIEW, RS, ic, int, moneyR, nf1, pct, plural } from "../helpers/format.js";
+import { numTxt, $, $$, PREVIEW, RS, ic, int, moneyR, nf1, pct, plural } from "../helpers/format.js";
 import { aiUsageChart } from "../shared/ai-usage-by-kind.js";
 import { cardsChart, moveChart, chartsSortOrder } from "../shared/card-order.js";
 import { draw, asText, html, keyed, live, nothing, chunks, repeat, svg } from "../shared/lit.js";
@@ -79,7 +79,6 @@ function hbars(rows, account = false, max = Math.max(...rows.map((x) => x.v), 1)
 const seriesNumbers = (seriesList) => seriesList.map((x) => `${x.label}, ${moneyR(x.v)}${x.prev ? " (previsão)" : ""}`).join("; ");
 // Os gráficos que levam a uma ação, cada um com a frase que diz se a notícia é boa ou ruim (na cor do sinal). As mesmas contas do graficos.py (o PDF
 // e a ferramenta indicadores do CorrerIA; o e2e_action_charts confere as frases). O Categorias dos consumíveis saiu: só contava.
-const WAR_WINDOW = 90;
 const cmpTxt = (a, b) => (a < b ? -1 : a > b ? 1 : 0); // a ordem do Python (pelos códigos), não a do idioma
 const dm = (d) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
 // O que acaba e quando: os consumíveis pelo Dura até ou pela validade, o que vem antes, nos grupos do Vencimento
@@ -97,31 +96,33 @@ function expiryDate() {
       : nxt ? [`Nada acaba esta semana: o próximo, ${nxt[0].name || ""}, ${byExpiry(nxt[0]) ? "vence em" : "dura até"} ${dm(finalDate(nxt[0]))}.`, "bom"] : ["Nada acaba esta semana.", "bom"];
   return { grupos: groups, total: with_.length, sem: its.length - with_.length, frase: sentence, sinal: signal };
 }
-// Garantias vencendo: as que acabam nos próximos 90 dias, a mais perto primeiro, com o anexo do item (o Baixar)
+// Garantias vencendo: as que acabam nos próximos dias (90 de início), a mais perto primeiro, com o anexo do item (o Baixar)
 function warrantiesData() {
   if (!warOn()) return null;
   const with_ = D.pat.map((it) => [it, warDays(it)]).filter(([, n]) => n != null);
   if (!with_.length) return null;
-  const rows = with_.filter(([, n]) => n >= 0 && n <= WAR_WINDOW).sort((a, b) => a[1] - b[1] || cmpTxt(a[0].name || "", b[0].name || ""))
+  const window = houseNumber("garantia_grafico");
+  const rows = with_.filter(([, n]) => n >= 0 && n <= window).sort((a, b) => a[1] - b[1] || cmpTxt(a[0].name || "", b[0].name || ""))
     .map(([it, n]) => ({ it, n, anexo: (attOn() && (it.anexos || [])[0]) || null }));
   const p = rows[0], one = rows.length === 1;
-  const [sentence, signal] = p ? [`${plural(rows.length, "garantia acaba", "garantias acabam")} nos próximos ${WAR_WINDOW} dias${one ? ": " : "; a primeira, "}${p.it.name || ""}, ${p.n === 0 ? "hoje" : `em ${dm(localDay(warUntil(p.it)))}`}.`, "ruim"]
-    : [`Nenhuma garantia acaba nos próximos ${WAR_WINDOW} dias.`, "bom"];
+  const [sentence, signal] = p ? [`${plural(rows.length, "garantia acaba", "garantias acabam")} nos próximos ${window} dias${one ? ": " : "; a primeira, "}${p.it.name || ""}, ${p.n === 0 ? "hoje" : `em ${dm(localDay(warUntil(p.it)))}`}.`, "ruim"]
+    : [`Nenhuma garantia acaba nos próximos ${window} dias.`, "bom"];
   return { linhas: rows, total: with_.length, frase: sentence, sinal: signal };
 }
-// Os itens da casa de R$ 1 mil ou mais (o valor de hoje, como nos outros gráficos; os bens e os consumíveis não entram) sem foto ou, com os Anexos,
+// Os itens da casa de R$ 1 mil ou mais, ou do valor que a casa escolheu (o valor de hoje, como nos outros gráficos; os bens e os consumíveis não entram) sem foto ou, com os Anexos,
 // sem nenhum anexo (a nota fiscal), o mais caro primeiro; cada linha abre o item. A mesma conta do graficos.valiosos (o PDF e a ferramenta
 // indicadores do CorrerIA). Só a foto conta.
-const VALUABLE = 1000;
+const from = (v) => RS + (v < 1e6 && v % 1000 === 0 ? `${v / 1000} mil` : numTxt(v));
 function valuablesData() {
-  const expensive = D.pat.filter((it) => !isAssets(it.room)).map((it) => [it, vl(it)]).filter(([, v]) => v >= VALUABLE)
+  const minimum = houseNumber("valioso_reais"), least = from(minimum);
+  const expensive = D.pat.filter((it) => !isAssets(it.room)).map((it) => [it, vl(it)]).filter(([, v]) => v >= minimum)
     .sort((a, b) => b[1] - a[1] || cmpTxt(a[0].name || "", b[0].name || ""));
   if (!expensive.length) return null;
   const rows = expensive.filter(([it]) => !(it.photos || []).length).map(([it, v]) => ({ it, v })), p = rows[0];
   const total = rows.reduce((s, x) => s + Math.round(x.v * 100) / 100, 0);
   const [sentence, signal] = rows.length === 1 ? [`${p.it.name || ""}, de ${moneyR(p.v)}, está sem foto.`, "ruim"]
-    : rows.length ? [`${plural(rows.length, "item", "itens")} de ${RS}1 mil ou mais estão sem foto, ${moneyR(total)} ao todo; o mais caro, ${p.it.name || ""}.`, "ruim"]
-      : [expensive.length === 1 ? `O item de ${RS}1 mil ou mais tem foto.` : `Os ${plural(expensive.length, "item", "itens")} de ${RS}1 mil ou mais têm foto.`, "bom"];
+    : rows.length ? [`${plural(rows.length, "item", "itens")} de ${least} ou mais estão sem foto, ${moneyR(total)} ao todo; o mais caro, ${p.it.name || ""}.`, "ruim"]
+      : [expensive.length === 1 ? `O item de ${least} ou mais tem foto.` : `Os ${plural(expensive.length, "item", "itens")} de ${least} ou mais têm foto.`, "bom"];
   return { linhas: rows, total: expensive.length, frase: sentence, sinal: signal };
 }
 // Valor dos bens daqui a um ano (a Depreciação dos bens; com o Valor de hoje): o valor dos bens de 11 meses atrás a daqui a 12 (o 12º ponto é hoje); um bem
@@ -153,7 +154,7 @@ export function newCharts() {
   const g = warrantiesData();
   if (g) out.push({ id: "garantias", icon: "calendar", title: "Garantias vencendo", d: g,
     body: g.linhas.length ? chunks([hbars(g.linhas.slice(0, 10).map(({ it, n, anexo: attachment }) => ({ name: it.name, sub: attachment ? attachment.nome : "",
-      v: n, vt: dm(localDay(warUntil(it))), share: n === 0 ? "hoje" : plural(n, "dia", "dias") })), true, WAR_WINDOW, true), g.linhas.length > 10 ? cap(`E mais ${plural(g.linhas.length - 10, "garantia", "garantias")}.`) : ""]) : "" });
+      v: n, vt: dm(localDay(warUntil(it))), share: n === 0 ? "hoje" : plural(n, "dia", "dias") })), true, houseNumber("garantia_grafico"), true), g.linhas.length > 10 ? cap(`E mais ${plural(g.linhas.length - 10, "garantia", "garantias")}.`) : ""]) : "" });
   const v = valuablesData();
   if (v) out.push({ id: "valiosos", icon: "image", title: "Valiosos sem foto", d: v,
     body: v.linhas.length ? chunks([hbars(v.linhas.slice(0, 10).map(({ it, v: val }) => ({ name: it.name,

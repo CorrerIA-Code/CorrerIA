@@ -301,7 +301,7 @@ class UsageEdges(Scenario):
         S.write_json(S.USAGE_FILE, {"dias": {f"2025-{m:02d}-{d:02d}": {"chamadas": 1} for m in range(1, 13) for d in range(1, 29)}})
         S.records_usage("EconomIA: Pesquisar preços da lista na internet", None, 40, 0, 0, 1, "ok")
         days = S.read_json(S.USAGE_FILE)["dias"]
-        self.assertEqual(len(days), S.DAYS)
+        self.assertEqual(len(days), 120)
         self.assertIn(S.today_br(), days)
         self.assertNotIn("2025-01-01", days, "os mais antigos saem")
 
@@ -360,7 +360,7 @@ class TestAI(Scenario):
         self.assertEqual(r, {"ok": True, "msg": "Pronta para buscar ofertas. Exemplo: Mercado Sol, café Pilão 500 g por R$ 19,90"})
         self.assertIn("Use a busca na web agora", ha.ai_calls[-1]["instructions"])
         ha.ai_answers("Testar a IA", {"erro": "sem_busca"}, times=1)
-        self.assertEqual(S.testar_ia("busca"), {"ok": False, "msg": S.NO_SEARCH})
+        self.assertEqual(S.testar_ia("busca"), {"ok": False, "msg": "A IA escolhida não usou a busca na web. " + S.both_how_search()})
         ha.ai_answers("Testar a IA", {"busca": True, "exemplo": "x", "fonte": "não sei"}, times=1)
         self.assertFalse(S.testar_ia("busca")["ok"], "sem link da fonte: não usou a busca")
         ha.ai_answers("Testar a IA", "Não tenho acesso à internet.", times=1)
@@ -377,16 +377,16 @@ class TestAI(Scenario):
         self.config(ia={"busca": "ai_task.claude_ai_task"})
         ha.ai_answers("Testar a IA", {"erro": "sem_busca"}, times=1)
         msg = S.testar_ia("busca")["msg"]
-        self.assertEqual(msg, "A IA escolhida não usou a busca na web. " + S.ANTHROPIC_HOW_SEARCH)
+        self.assertEqual(msg, "A IA escolhida não usou a busca na web. " + S.anthropic_how_search())
         self.assertIn('"Enable web search"', msg)
         self.assertNotIn("Gemini", msg)
         self.config(ia={"busca": "conversation.google_generative_ai"})
-        self.assertEqual(S.without_search(), "A IA escolhida não usou a busca na web. " + S.GEMINI_HOW_SEARCH)
+        self.assertEqual(S.without_search(), "A IA escolhida não usou a busca na web. " + S.gemini_how_search())
         self.config(ia={"busca": "ai_task.openai"})
-        self.assertEqual(S.without_search(), S.NO_SEARCH, "sem saber o fornecedor: as duas dicas")
+        self.assertEqual(S.without_search(), "A IA escolhida não usou a busca na web. " + S.both_how_search(), "sem saber o fornecedor: as duas dicas")
         ha.ai_answers("Testar a IA", "Não tenho acesso à internet.", times=1)
         self.config(ia={"busca": "ai_task.claude_ai_task"})
-        self.assertTrue(S.testar_ia("busca")["msg"].endswith(S.ANTHROPIC_HOW_SEARCH))
+        self.assertTrue(S.testar_ia("busca")["msg"].endswith(S.anthropic_how_search()))
 
     def test_fotos(self):
         S, ha = self.S, self.ha

@@ -18,7 +18,6 @@ from services import mail_servers
 from shared import safe_files
 
 WAITING = 300           # de quanto em quanto tempo olha a caixa (s)
-MAX_ACCOUNTS = 5
 MAX_BYTES = 30_000_000  # um e-mail maior que isto não é uma fatura
 PER_TIME = 200          # os e-mails novos de cada olhada; o resto fica para a seguinte
 RETURN = 30             # a pasta que o provedor refez (outro UIDVALIDITY): quantos olha de novo
@@ -216,8 +215,6 @@ class Mailboxes:
             raise Err("Escreva a senha do e-mail." if mail_servers.find(end).get("senha") == "conta" else "Cole a senha de app.")
         if not RE_SERVER.fullmatch(serv):
             raise Err("Escreva o servidor IMAP do seu e-mail, como imap.exemplo.com.br. O provedor informa na ajuda dele.")
-        if not before and len(self.accounts()) >= MAX_ACCOUNTS:
-            raise Err(f"São até {MAX_ACCOUNTS} contas.")
         new_one = {"id": before.get("id") or "caixa-" + secrets.token_hex(6), "email": end, "senha": password, "servidor": serv, "servidor_proprio": own}
         with Folder(new_one, self.connect) as p:
             new_one.update(validade=p.validity, ultimo=(p.latest(1) or [0])[-1])

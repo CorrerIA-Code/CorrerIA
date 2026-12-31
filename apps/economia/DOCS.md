@@ -105,7 +105,7 @@ Em **Mais › Configurações › Integrações › Lista do Home Assistant**, e
 - Concluir lá conta como **Comprei hoje**, e o contrário também. Marcou por engano? Reabra no mesmo dia, e tudo volta.
 - Apagar ou trocar o nome de um lado vale no outro.
 - **Com a Alexa**: a integração **Alexa Devices** do Home Assistant (2026.7 ou mais novo) traz a lista de compras dela. O **Como usar a lista da Alexa**, no mesmo cartão, tem os passos. O EconomIA acompanha uma lista por vez.
-- O **Google Tasks** também serve, pela integração do Home Assistant, atualizada a cada 30 minutos.
+- O **Google Tasks** também serve, pela integração do Home Assistant, que a atualiza sozinho.
 
 ### Já tem em casa
 
@@ -434,7 +434,7 @@ O tempo de carro com o trânsito de agora, sem o Google e sem cartão. Serve par
 3. Em **Mais › Configurações › Integrações › Mais fontes de preço › TomTom**, cole e toque em **Salvar e testar**.
 4. Para o aviso do CronologIA, ligue ali mesmo **Hora de sair do CronologIA**, desligada de início.
 
-- O plano grátis dá consultas todo mês, umas de endereço e outras de caminho. O EconomIA conta as suas. Quando um dos tipos chega a 90%, ele para de usar esse tipo até o dia 1º. O cartão mostra quantas faltam. Em **Mudar os limites do mês**, só para quem administra, você põe o seu. Sem um número, vale o da tabela **Limites do TomTom**.
+- O plano grátis dá consultas todo mês, umas de endereço e outras de caminho. O EconomIA conta as suas. Quando um dos tipos se aproxima do fim, ele para de usar esse tipo até o dia 1º. O cartão mostra quantas faltam. Em **Mudar os limites do mês**, só para quem administra, escolha quanto usar do que é de graça ou ponha o seu número. Sem um número, vale o da tabela **Limites do TomTom**.
 - O TomTom procura endereços. Escreva o **Local** com a rua, o número e a cidade; só o nome do lugar pode não ser achado. Com a chave do Google também posta, o Google procura o que o TomTom não achou.
 - Os termos do TomTom não deixam guardar as respostas: o EconomIA pergunta de novo a cada vez.
 - Para fora vão só o texto do **Local**, onde fica a casa e, no Roteiro, onde ficam as lojas. Os dados são © TomTom.
@@ -448,7 +448,7 @@ Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API 
 - **De carro, pelo Routes**: ative também a **Routes API** e inclua na restrição da chave. O Roteiro mostra os km, o tempo e a melhor ordem. A casa vai só como o ponto de partida.
 - **Hora de sair do CronologIA** (desligada de início): a mesma do TomTom, com o trânsito do Google. O EconomIA manda ao Google só o **Local** e o endereço da casa.
 
-**Os limites do mês.** O Google conta cada tipo de pedido à parte, e o cartão mostra quanto você já usou de cada um. O EconomIA para em 90% do que é grátis e volta no dia 1º:
+**Os limites do mês.** O Google conta cada tipo de pedido à parte, e o cartão mostra quanto você já usou de cada um. O EconomIA para antes do fim do que é grátis e volta no dia 1º. Quanto usar, você escolhe em **Mudar os limites do mês**: se nenhum outro programa usa a chave, pode ir até 100%.
 
 - **Procurar lojas**, com o site delas.
 - **Achar endereços**, para a Hora de sair.
@@ -546,7 +546,7 @@ Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde
 - **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho: diminua o intervalo.
 - **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade. Embaixo, qual dos dois abastecer no seu carro (o número fica em **Mais › Configurações › Opções › Combustíveis**).
 
-Sem histórico, o cartão diz o que falta. O EconomIA guarda o total das compras por 400 dias e o preço da ANP por 36 meses. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
+Sem histórico, o cartão diz o que falta. O EconomIA guarda para sempre o total das compras e o preço da ANP de cada mês. Para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
@@ -568,7 +568,7 @@ No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos ca
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/falar.webp" width="260" alt="O Falar"></p>
 
-O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
+O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São 2 minutos de cada vez, de início; em **Configurações › Integrações › Falar › Mais opções**, escolha de 1 a 5. O que você falou vira texto, e você confere antes de guardar.
 
 Fale os itens: «leite integral, 2 pacotes de café 500 g e detergente». A IA de **Para ler fotos e PDFs** separa os itens, que aparecem na janela **Novo item**. O botão **Falar** está também nessa janela.
 
@@ -663,7 +663,7 @@ Desligada, somem a leitura de fotos e mensagens, os cupons e encartes por print,
 2. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**.
 3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA**, **ChatGPT pelo CorrerIA** ou **OpenRouter pelo CorrerIA**.
 
-- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele, até 5 de cada vez e 20 MB ao todo.
+- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele. Se passarem do tamanho que cabe num pedido, a tela diz.
 - O **OpenRouter pelo CorrerIA** tem modelos grátis, com limite por dia. Ele não lê PDF nem pesquisa na internet, e alguns modelos dele não leem foto.
 - Em **Para pesquisar na internet**, o Claude e o ChatGPT usam a busca na web deles, e o Gemini, a Busca do Google. Não precisa ligar nada no Home Assistant. Com **Igual à de conversar**, a de conversar pelo CorrerIA também pesquisa.
 - Um CorrerIA desatualizado não pesquisa, e os três não aparecem nessa caixa. Atualize o CorrerIA ou escolha uma IA do Home Assistant.
@@ -697,7 +697,7 @@ Para a **busca na web** da IA de pesquisar:
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
-- São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
+- As frases vão em toda pergunta à IA, e cada uma gasta um pouco. Quando já somam bastante, o cartão diz quanto. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
 
@@ -862,7 +862,9 @@ As chaves das Integrações não vão junto.
 
 **Criar backup** grava um `.zip` em `share/economia`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\economia`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
-**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão também conta. Com pouco espaço livre no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+
+Em **Mais opções**, você escolhe de quantos em quantos dias ele cria, quantos backups ficam e quanto espaço deixar livre. Cada backup ocupa espaço: o tamanho aparece no **Ver backups**. Com **Todos**, nenhum sai enquanto houver espaço.
 
 O backup leva a lista, o perfil, as configurações e a última busca. As chaves das integrações ficam de fora.
 
@@ -878,7 +880,7 @@ Escolha o `.json` ou a planilha (Excel) do Exportar. O `.json` traz tudo de volt
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
-O EconomIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
+O EconomIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as mais recentes das automáticas e das de antes: uma automática nunca tira a de antes de uma mudança. Quantas ficam, você escolhe em **Mais opções**. **Ver versões** abre a lista, cada uma com **Restaurar**.
 Antes de limpar a lista, o EconomIA também guarda uma cópia.
 
 ### Se os dados não abrirem
@@ -892,6 +894,8 @@ Um cartão onde o EconomIA começa diz **Os dados não abriram** e de quando é 
 ### O banco de dados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
+Em **Mais opções**, você escolhe por quanto tempo guardar o Uso da IA e, onde há gráficos com histórico, o histórico deles. Nos módulos que guardam fotos, também o tamanho das novas: a maior mostra a letra miúda de um contrato e ocupa mais espaço.
 
 Tudo fica num banco SQLite, o `/data/economia.db`, que entra no backup do Home Assistant. As chaves, as fotos e o que o EconomIA guarda por uns dias para não buscar de novo ficam em arquivos à parte.
 

@@ -115,8 +115,8 @@ function sitesField(X) {
 }
 export function topicBody() {
   const X = S.topic, T = S.topics || {}, busy = !!S.topicSaving, days = Number(typed('tp-days', X.cada)), off = T.telegram && X.onde !== 'celular' ? ((S.avisoPessoas || {}).pessoas || []).filter(p => receivers(X).includes(p.id) && !T.telegram.includes(p.id)).map(p => p.nome) : [];
-  return html`<div class="form-field">${label('tp-subject', 'newspaper', 'Assunto')}<input id="tp-subject" class="inp" type="text" data-escrito maxlength="120" aria-required="true" autocomplete="off" placeholder="mods novos de Half-Life 2" .value=${valorVivo(typed('tp-subject', X.assunto))}></div>
-      <div class="form-field">${label('tp-want', 'target', 'O que interessa')}<textarea id="tp-want" class="inp" rows="2" data-escrito maxlength="400" placeholder="só os que já dá para baixar" .value=${valorVivo(typed('tp-want', X.interessa))}></textarea>
+  return html`<div class="form-field">${label('tp-subject', 'newspaper', 'Assunto')}<input id="tp-subject" class="inp" type="text" data-escrito maxlength="200" aria-required="true" autocomplete="off" placeholder="mods novos de Half-Life 2" .value=${valorVivo(typed('tp-subject', X.assunto))}></div>
+      <div class="form-field">${label('tp-want', 'target', 'O que interessa')}<textarea id="tp-want" class="inp" rows="2" data-escrito maxlength="4000" placeholder="só os que já dá para baixar" .value=${valorVivo(typed('tp-want', X.interessa))}></textarea>
         <span class="tip-text">A IA conta tudo o que achar. Para receber menos, escreva aqui: «no máximo 3».</span></div>
       ${sitesField(X)}
       <div class="form-field" id="tp-every">${rowTitle('calendar', 'De quanto em quanto tempo')}<div class="chips-time" role="radiogroup" aria-label="De quanto em quanto tempo">${EVERY.map(([n, name]) => radio('tp-every', n, !X.other && X.cada === n, 'calendar', name))}${radio('tp-every', 'other', X.other, 'pencil', 'Outro')}</div>

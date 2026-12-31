@@ -12,7 +12,7 @@ As fotos e os PDFs de uma tarefa: um boleto, uma guia, um orçamento, um manual,
 O que mais saber:
 
 - Os anexos acompanham a tarefa ao renomear ou mover. Vão no .zip do Exportar e do backup e voltam no Importar e no Restaurar.
-- Os de uma tarefa apagada, e o que sobrou de uma janela fechada sem salvar, saem depois de 30 dias. Assim, o **Desfazer** devolve a tarefa com os anexos.
+- Os de uma tarefa apagada ficam com ela nos **Apagados**, e o **Trazer de volta** devolve os dois. O que sobrou de uma janela fechada sem salvar sai depois de 30 dias.
 - Só as tarefas têm anexos: as listas e o histórico, não.
 - O ResolvIA confere o que o arquivo é pelo conteúdo, não pelo nome: vale PDF, JPG ou PNG.
 - Pelo CorrerIA, uma foto mandada com um pedido, como «põe na tarefa do piso» ou «cadastra a tarefa trocar a lâmpada», fica guardada na tarefa, até 6. Ele vê só os nomes dos anexos, nunca o conteúdo.

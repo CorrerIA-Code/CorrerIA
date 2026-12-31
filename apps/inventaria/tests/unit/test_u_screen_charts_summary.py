@@ -82,7 +82,7 @@ class SheetText(unittest.TestCase):
         a, b, c = S.memoria_notes(out)
         self.assertEqual(a["texto"], "Ana trocou o filtro.\n\nO próximo em março.", "os espaços a mais saem, as linhas ficam")
         self.assertEqual((a["cor"], a["atualizada"]), ("azul", "2026-11-20"))
-        self.assertEqual(len(b["texto"]), 4000, "até 4000 letras")
+        self.assertEqual(len(b["texto"]), 4100, "a folha inteira")
         self.assertEqual(c["texto"], "7")
 
 

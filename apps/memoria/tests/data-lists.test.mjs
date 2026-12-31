@@ -34,7 +34,7 @@ const occasion = () => new Promise((r) => setImmediate(r));
 const DIALOGS = [
   ["Backups", "_openBackups", "_renderBackups", { available: true, backups: [] }, "Nenhum backup. Toque em Criar backup."],
   ["Versões anteriores", "_openVersions", "_renderVersions", [], "Nenhuma versão anterior."],
-  ["Apagados", "_openDeleted", "_renderDeleted", [], "Nada apagado nos últimos 30 dias."],
+  ["Apagados", "_openDeleted", "_renderDeleted", [], "Nada apagado."],
   ["Versões desta folha", "_openSheetVersions", "_renderSheetVersions", [], "Nenhuma versão desta folha."],
 ];
 

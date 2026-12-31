@@ -1,7 +1,7 @@
 /* Falar em vez de digitar: um toque ouve, o segundo toque (o Pronto) vira texto. */
-/* global Recorder, VOICE_MAX_S, VOICE_RATE, micError, askFor, render, toast -- de cada app */
+/* global Recorder, talkFor, VOICE_MAX_S, VOICE_RATE, micError, askFor, render, toast -- de cada app */
 /* A fala de um lugar da tela. o: { onde() → o objeto que guarda a fala ('', 'abrindo', 'ouvindo' ou 'entendendo'), ou null se
-   fechou; pode(x), se dá para ouvir agora; antes(), nivel(n), o volume (0 a 1); ouviu(texto, x): o texto, na mesma tela } */
+   fechou; pode(x), se dá para ouvir agora; minutos(), até quando ouvir; antes(), nivel(n), o volume (0 a 1); ouviu(texto, x): o texto, na mesma tela } */
 export function dictation(o) {
   let G = null, clock = 0;
   const release = () => { const g = G; G = null; clearTimeout(clock); return g; };
@@ -38,6 +38,7 @@ export function dictation(o) {
     }
     if (G !== g) return g.cancel();
     x.fala = 'ouvindo'; x.falaIni = Date.now(); render();
+    talkFor(o.minutos && o.minutos());
     clock = setTimeout(() => o.onde() === x && x.fala === 'ouvindo' && speak(), VOICE_MAX_S * 1000);
   }
   // Cancelar, fechar ou sair do app: o que estava ouvindo some

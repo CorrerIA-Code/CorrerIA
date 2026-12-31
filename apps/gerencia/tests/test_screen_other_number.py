@@ -115,7 +115,7 @@ class TestRepeat(_Other):
 
     def test_fora_da_faixa(self):
         self.new_one()
-        for n, unit, band in (("121", "meses", "De 1 a 120 meses."), ("0", "meses", "De 1 a 120 meses."), ("11", "anos", "De 1 a 10 anos."), ("", "anos", "De 1 a 10 anos.")):
+        for n, unit, band in (("601", "meses", "De 1 a 600 meses."), ("0", "meses", "De 1 a 600 meses."), ("51", "anos", "De 1 a 50 anos."), ("", "anos", "De 1 a 50 anos.")):
             with self.subTest(n=n, un=unit):
                 self.measure_unit(unit)
                 self.number(n)
@@ -341,10 +341,10 @@ class TestRenews(_Other):
         self.click('#sheets [data-k="renova"][data-v="outro"]')
         self.assertEqual((self.other(), self.closed("Renova")), (["6", "Meses", "", ""], "· A cada 6 meses"))
         self.measure_unit("dias")
-        self.number("500")
+        self.number("5000")
         self.assertEqual(self.closed("Renova"), "· Nenhum")
         self.save()
-        self.assertEqual((self.other()[2], self.data()["beneficios"]), ("De 1 a 365 dias.", []))
+        self.assertEqual((self.other()[2], self.data()["beneficios"]), ("De 1 a 3650 dias.", []))
         self.number("15")
         self.save()
         b = self.data()["beneficios"][0]
@@ -397,9 +397,9 @@ class TestPeriod(_Other):
         self.assertEqual(self.texts('#sheets [data-k="periodo"]'), ["Por mês", "Por ano", "Outro"])
         self.click('#sheets [data-k="periodo"][data-v="meses"]')
         self.assertEqual((self.other(), self.closed("Gasto pedido")), (["3", "Meses", "", ""], "· R$ 9000, A cada 3 meses"))
-        self.number("200")
+        self.number("700")
         self.save()
-        self.assertEqual((self.other()[2], self.data()["metas"]), ("De 1 a 120 meses.", []))
+        self.assertEqual((self.other()[2], self.data()["metas"]), ("De 1 a 600 meses.", []))
         self.number("3")
         self.save()
         m = self.data()["metas"][0]
@@ -450,9 +450,9 @@ class TestConfigs(_Other):
                 self.assertEqual((self.data()["ajustes"][key], self.notice()), (45, "A cada 45 dias"))
                 self.click(f"{sel} .seg > button:last-child")
                 self.assertEqual(self.data()["ajustes"][key], 45, "tocar de novo no Outro não volta para 10")
-                for bad in ("0", "366", "", "x"):
+                for bad in ("0", "3651", "", "x"):
                     self.type_days(key, bad)
-                    self.assertEqual((self.data()["ajustes"][key], self.notice(), self.pg.input_value(f"{sel} .other-n input")), (45, "Use de 1 a 365 dias.", "45"), bad)
+                    self.assertEqual((self.data()["ajustes"][key], self.notice(), self.pg.input_value(f"{sel} .other-n input")), (45, "Use de 1 a 3650 dias.", "45"), bad)
                 self.type_days(key, "1")
                 self.assertEqual((self.data()["ajustes"][key], self.notice(), self.text(f"{sel} .other-n .prefix")[-3:]), (1, "Todo dia", "dia"))
                 self.type_days(key, "7")

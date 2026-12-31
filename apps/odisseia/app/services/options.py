@@ -5,6 +5,8 @@ from datetime import date
 
 from integrations import gamerpower
 from integrations import igdb as G
+from services.number_options import NUMBERS
+from shared import house_numbers
 from services import title_rules as R
 from services import pace as RT
 from integrations import streaming_services as ST
@@ -51,6 +53,11 @@ def change_settings(body):
             if k in body:
                 if not isinstance(body[k], bool):
                     raise ValueError(f"{k}: ligado ou desligado.")
+                a[k] = body[k]
+        for k, spec in NUMBERS.items():
+            if k in body:
+                if house_numbers.valid(spec, body[k]) is None:
+                    raise ValueError(house_numbers.range_text(spec))
                 a[k] = body[k]
         # As Novidades dos jogos: o Conferir a cada, o Horário e Quem recebe
         for k in ("nov_cada", "pre_cada"):  # Qualquer número de dias (o Outro da tela)

@@ -13,14 +13,38 @@ from html.parser import HTMLParser
 
 from helpers.cut import cut
 from shared.text_sizes import NAME, TEXT
+from shared.live_tables import bundled
 
 GOV = "gov.br"
 # os finais que só órgão público registra: valem inteiros, como o .gov.br
 PUBLIC_ONES = {GOV, "jus.br", "leg.br", "mp.br", "def.br", "mil.br", "tc.br"}
 STATES = {f"{uf}.{GOV}" for uf in "ac al am ap ba ce df es go ma mg ms mt pa pb pe pi pr rj rn ro rr rs sc se sp to".split()}
 # de qualquer pessoa: só o endereço inteiro
-OF_ALL = {"gmail.com", "googlemail.com", "hotmail.com", "hotmail.com.br", "outlook.com", "outlook.com.br", "live.com", "msn.com", "icloud.com", "me.com",
-            "yahoo.com", "yahoo.com.br", "uol.com.br", "bol.com.br", "terra.com.br", "ig.com.br", "globo.com", "proton.me", "protonmail.com"}
+OF_ALL = set()  # muda no lugar quando a mail-servers muda; "hotmail." com o ponto no fim: em qualquer país
+NO_IMAP = {"ig.com.br", "globo.com", "proton.me", "protonmail.com"}  # de todos também, mas sem IMAP: não estão na mail-servers
+TABLE = "mail-servers"
+
+
+def check_mail_table(data):
+    """O pedaço da mail-servers que diz os provedores de todos; levanta ValueError."""
+    rows = data.get("provedores") if isinstance(data, dict) else None
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 500 or not all(isinstance(r, dict) and isinstance(r.get("dominios"), list) and r["dominios"]
+                                                                       and all(isinstance(d, str) and re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:[a-z]{2,24}|\*)", d) for d in r["dominios"]) for r in rows):
+        raise ValueError("os provedores de e-mail")
+
+
+def use_mail_table(data):
+    new = {d.removesuffix("*") for r in data["provedores"] for d in r["dominios"]}
+    OF_ALL.clear()
+    OF_ALL.update(NO_IMAP | new)
+
+
+def is_of_all(domain):
+    """O endereço de qualquer pessoa (Gmail, Outlook…): nele, só vale o e-mail inteiro."""
+    return domain in OF_ALL or any(domain.startswith(d) for d in OF_ALL if d.endswith("."))
+
+
+use_mail_table(bundled(TABLE))
 MAX_TEXT = 8000
 MAX_HTML = 1000000  # o que passa disso, num e-mail enorme, não é lido
 
@@ -42,7 +66,7 @@ def valid_sender(t):
     box, at_sign, domain = t.rpartition("@")
     if not RE_DOMAIN.fullmatch(domain) or at_sign and not RE_CAIXA.fullmatch(box):
         raise ValueError("Escreva um endereço, como avisos@exemplo.com.br, ou só o que vem depois do @.")
-    if not at_sign and domain in OF_ALL:
+    if not at_sign and is_of_all(domain):
         raise ValueError(f"Qualquer pessoa pode ter um endereço {domain}. Escreva o endereço inteiro.")
     if not at_sign and domain not in PUBLIC_ONES and domain.count(".") == 1 and domain.endswith(".br") and len(domain) <= 7:  # com.br, org.br…
         raise ValueError("Escreva o endereço inteiro, ou o nome do site também, como exemplo.com.br.")

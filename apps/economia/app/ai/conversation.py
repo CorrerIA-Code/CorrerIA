@@ -1,5 +1,6 @@
 """A Conversa: o que ela vê e as respostas."""
 import base64
+from shared import chat_turns
 from shared import manual as manual_do_app
 import re
 from datetime import datetime
@@ -20,7 +21,7 @@ CHAT_SCREENS = {"lista": "Agora", "roteiro": "Roteiro", "ofertas": "Ofertas", "m
 SCREEN_NAMES = {"lista": "lista", "minha lista": "lista", "roteiro": "roteiro", "ofertas": "ofertas", "oferta": "ofertas", "mais": "mais"}
 ITEM_ACTIONS = ("por_na_lista", "tirar_da_lista", "comprei", "buscar")
 WEEKDAYS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
-MAX_CHAT_TURNS, MAX_CHAT_ACTIONS = 12, 6
+MAX_CHAT_ACTIONS = 6
 MAX_CHAT_ITEMS, MAX_CHAT_HIST, MAX_CHAT_COUPONS = 80, 15, 10
 
 
@@ -261,13 +262,13 @@ def chat_files(datum):
 
 
 def talk(datum):
-    """Uma resposta da IA para a conversa: {resposta, acoes}. As mensagens vêm da página (as últimas 12); com o clipe,
+    """Uma resposta da IA para a conversa: {resposta, acoes}. As mensagens vêm da página, e vão as últimas que cabem; com o clipe,
     as fotos ou o PDF vão junto com a última (só o nome fica na conversa)."""
     if not options.is_ai_enabled():
         raise settings.SearchError(options.AI_DISABLED)
     files = chat_files(datum)
     messages = []
-    for m in (datum.get("mensagens") if isinstance(datum.get("mensagens"), list) else [])[-MAX_CHAT_TURNS:]:
+    for m in (datum.get("mensagens") if isinstance(datum.get("mensagens"), list) else []):
         if isinstance(m, dict):
             t = "\n".join(" ".join(row.split()) for row in str(m.get("texto") or "").strip().splitlines()).strip()[:TEXT]
             names = [" ".join(str(x).split())[:NAME] for x in (m.get("anexos") if isinstance(m.get("anexos"), list) else []) if str(x).strip()]
@@ -281,6 +282,7 @@ def talk(datum):
         messages.append(("eu", "[mandou " + ", ".join(n for _, _, n in files) + "]"))
     if not messages or messages[-1][0] != "eu":
         raise settings.SearchError("Escreva a sua pergunta.")
+    messages = chat_turns.last_that_fit(messages, lambda m: len(m[1]))
     cfg = config.load_config()
     screen = str(datum.get("tela") or "")
     speeches = [t for src, t in messages if src == "eu"]

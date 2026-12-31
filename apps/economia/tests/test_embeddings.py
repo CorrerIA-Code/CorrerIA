@@ -154,6 +154,19 @@ class Transport(Scenario):
             sen.via_correria(["leite"], dict(c, ip_url=None), "k", "economia")
 
 
+class Batches(Scenario):
+    def test_quantos_textos_cabem_e_o_correria_que_diz(self):
+        from ai import embeddings as sen
+        self.assertEqual([sen.batch_of(c) for c in ({"limites": {"textos_por_pedido": 250}}, {}, None, {"limites": {"textos_por_pedido": "9"}})], [250, 100, 100, 100])
+        sizes, cache = [], type("Empty", (), {"grab": lambda *a: None, "put": lambda *a: None})()
+
+        def ask_for(batch):
+            sizes.append(len(batch))
+            return "m", [[1.0, 0.0]] * len(batch)
+        self.assertEqual(len(sen.vectors([f"Item {n}" for n in range(600)], ask_for, cache, "m", size=250)), 600)
+        self.assertEqual(sizes, [250, 250, 100])
+
+
 class Rule(Scenario):
     """O item_offers com os vetores falsos (a função no lugar da rede)."""
 

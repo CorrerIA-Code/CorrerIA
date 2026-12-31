@@ -63,3 +63,19 @@ def change(table, settings, key, value):
 def describe(table, settings):
     """[{qual, o_que_e, valor, aceita}] para a IA."""
     return [{"qual": key, "o_que_e": spec.label, "valor": text(spec, get(table, settings, key)), "aceita": range_text(spec)} for key, spec in table.items()]
+
+
+def tool_fields(table):
+    """Os campos da ferramenta que muda as opções."""
+    return {key: {"type": "integer", "description": f"{spec.label}. {range_text(spec)}"} for key, spec in table.items()}
+
+
+def changes(table, args):
+    """O que o pedido muda: [(chave, valor, frase)]; fora da faixa, um ValueError."""
+    out = []
+    for key, spec in table.items():
+        if args.get(key) is not None:
+            if valid(spec, args[key]) is None:
+                raise ValueError(f"{key}: {range_text(spec).lower()}")
+            out.append((key, args[key], f"{spec.label}: {text(spec, args[key])}"))
+    return out

@@ -25,7 +25,7 @@ export async function makeBackup({ inteiro: integer = false } = {}) {
 }
 
 /**
- * Dados › Criar backup sozinho: o mesmo .zip, quando não há nenhum dos últimos 7 dias. Os 10 últimos ficam: por isso não cria com a casa vazia nem
+ * Dados › Criar backup sozinho: o mesmo .zip, quando não há nenhum dos últimos dias que a casa escolheu. Só os últimos ficam: por isso não cria com a casa vazia nem
  * com a que tem um backup para restaurar (de_antes), que tirariam o lugar de um bom; e com um calendário sem resposta espera a próxima hora, por até
  * um dia. Nunca enche o disco do Home Assistant: com pouco espaço, espera.
  */
@@ -36,7 +36,7 @@ export async function autoBackup() {
   if (store.vazia() && !((home.index || {}).catalog || []).length) return;
   try {
     if (!backups.falta()) return;
-    if (backups.noSpace()) return log.warn("Backup sozinho: há menos de 2 GB livres na pasta share");
+    if (backups.noSpace()) return log.warn("Backup sozinho: falta espaço livre na pasta share");
     waitList = (await makeBackup({ inteiro: waitList < 24 })).name ? 0 : waitList + 1;
   } catch (err) {
     log.warn(`Backup sozinho: ${err.message}`);

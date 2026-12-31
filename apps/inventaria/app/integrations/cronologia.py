@@ -66,7 +66,7 @@ def _car(c) -> dict | None:
            for m in (c.get("manutencoes") if isinstance(c.get("manutencoes"), list) else []) if isinstance(m, dict) and row(m.get("nome"), 120)]
     return {"nome": row(c["nome"], 120), "nomes": [row(n, 120) for n in (c.get("nomes") if isinstance(c.get("nomes"), list) else []) if isinstance(n, str)],
             "km": km(c.get("km")), "em": day(c.get("em")), "por_mes": km(c.get("por_mes")),
-            "manutencoes": sorted((m for m in man if m["data"] or m["limite_km"]), key=lambda m: m["data"] or "9999")[:20]}
+            "manutencoes": sorted((m for m in man if m["data"] or m["limite_km"]), key=lambda m: m["data"] or "9999")}
 
 
 def cronologia_cars() -> dict:

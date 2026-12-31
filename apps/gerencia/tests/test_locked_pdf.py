@@ -436,13 +436,12 @@ class TestPasswordsOnServer(unittest.TestCase):
             S.main()
         self.assertIn((S.PASSWORDS_PATH, 0o600), seen_items)
 
-    def test_senha_vazia_e_limite(self):
+    def test_senha_vazia_e_muitas_senhas(self):
         with self.assertRaisesRegex(ValueError, "Digite a senha"):
             S.new_password("Nada", "  ")
-        for k in range(20):
+        for k in range(30):
             S.new_password("", f"senha{k}")
-        with self.assertRaisesRegex(ValueError, "20 senhas"):
-            S.new_password("", "mais uma")
+        self.assertEqual(len(S.list_passwords()), 30, "quantas a casa tiver")
 
     def test_arquivo_estragado(self):
         safe_files.write(S.PASSWORDS_PATH, "não é json")

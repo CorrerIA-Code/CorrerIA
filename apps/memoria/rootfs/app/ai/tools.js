@@ -11,6 +11,7 @@
 // Each tool: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. callTool() returns {texto, events}.
 import { PERIODS, PAPERS, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence } from "../services/schedule.js";
 import { ONLY_WITH, featuresOf, listTools } from "./tool-list.js";
+import { PERIOD_IDS, obj, DATE, BLOCK, SHEET, TIMES, ARCHIVED, OWNER_FIELD, BLOCK_FIELDS, INV_FILTER } from "./tool-fields.js";
 import { saidOfPhotos, spokenOf, parseLinks, linksToText, normalizeUrl } from "../helpers/links.js";
 import { firstLine, appendText, appendLink, freeColor, checkOf, didFind, whereFound, putPhotos, photoExcerpt } from "../helpers/writing.js";
 import { withWhatHas, sheetItems } from "../services/ingredients.js";
@@ -29,13 +30,15 @@ import { foldKeepSpaces } from "../shared/text.js";
 import { toIsoDay } from "../shared/dates.js";
 import { NAME } from "../shared/text-sizes.js";
 import { DUE_DAYS, DUE_RANGE, HOUR_MB, HOURS_RANGE, IDLE_DAYS, IDLE_RANGE, RECORD_HOURS, dueOk, hoursOk, idleOk } from "../services/block-days.js";
+import { all as allNumbers, changes as numberChanges, toolFields } from "../shared/house-numbers.js";
+import { WITH_PHOTOS as COPY_NUMBERS } from "../shared/kept-copies.js";
 
 const MAX_LIST = 200; // sheets in one answer
 const SUMMARY_PER_BLOCK = 15; // the last sheets of each block in the summary
 const READ_BUDGET = 40000; // characters of text in memoria_ler_bloco
-const PERIOD_IDS = PERIODS.map((p) => p.id);
 
 export { SENTENCES, featuresOf, listTools } from "./tool-list.js";
+export { OWNER_FIELD } from "./tool-fields.js";
 
 export const INSTRUCTIONS =
   "MemorIA: as anotações da casa em blocos (cadernos), cada um com folhas de texto; a primeira linha da folha é o título. " +
@@ -50,33 +53,6 @@ export class ToolError extends Error {}
 export class UnknownTool extends Error {}
 
 // ------------------------------------------------------------------ the list
-
-const obj = (properties, required = []) => ({ type: "object", properties, required, additionalProperties: false });
-const DATE = { type: "string", description: "AAAA-MM-DD (ou hoje, ontem, amanhã)." };
-const BLOCK = { type: "string", description: "O id ou o nome do bloco (de memoria_resumo)." };
-const SHEET = {
-  folha: { type: "string", description: "O id da folha (de memoria_resumo, memoria_buscar ou memoria_ler_bloco)." },
-  bloco: { type: "string", description: "Sem o id da folha: o id ou o nome do bloco, com o numero." },
-  numero: { type: "integer", description: "Com o bloco: o número da folha no bloco (1 é a primeira, -1 a última)." },
-};
-const TIMES = { type: "array", items: { type: "string" }, description: "Horários HH:MM, como 07:00 e 22:30." };
-const ARCHIVED = { type: "boolean", description: "true: inclui os blocos arquivados." };
-export const OWNER_FIELD = { type: "string", description: "De quem é: o nome de uma pessoa da casa (só ela vê o bloco no Agora); vazio ou Todos: de todos." };
-const BLOCK_FIELDS = {
-  categoria: { type: "string", description: "O id ou o nome da categoria." },
-  de: OWNER_FIELD,
-  cor: { type: "string", enum: COLORS },
-  papel: { type: "string", enum: PAPERS },
-  periodos: { type: "array", items: { type: "string", enum: PERIOD_IDS }, description: "Quando abre sozinho: manha, tarde e noite." },
-  horarios: { ...TIMES, description: "Horários exatos em que abre sozinho (HH:MM)." },
-  // Só com Usar cômodos e Usar equipamentos ligados em Integrações › InventarIA
-  comodos: { type: "array", items: { type: "string" }, maxItems: 40, description: "Os cômodos do InventarIA (nome ou id); lista vazia tira. Só com Cômodos do InventarIA ligado." },
-  equipamentos: { type: "array", items: { type: "string" }, maxItems: 10, description: "Os equipamentos do InventarIA (nome ou id); lista vazia tira. Só com Equipamentos do InventarIA ligado." },
-};
-const INV_FILTER = {
-  comodo: { type: "string", description: "Só os blocos desse cômodo do InventarIA (nome ou id)." },
-  equipamento: { type: "string", description: "Só os blocos desse equipamento do InventarIA (nome ou id)." },
-};
 
 export const TOOLS = [
   {
@@ -190,7 +166,7 @@ export const TOOLS = [
     titulo: "Apagar folha",
     grava: true,
     apaga: true,
-    descricao: "Arranca uma folha do bloco. Por 30 dias, a pessoa traz de volta em Mais › Configurações › Dados › Apagados. A resposta traz o texto que ela tinha.",
+    descricao: "Arranca uma folha do bloco. A pessoa traz de volta em Mais › Configurações › Dados › Apagados. A resposta traz o texto que ela tinha.",
     entrada: obj({ ...SHEET }),
   },
   {
@@ -235,7 +211,7 @@ export const TOOLS = [
     titulo: "Apagar bloco",
     grava: true,
     apaga: true,
-    descricao: "Apaga um bloco inteiro, com todas as folhas dele. Por 30 dias, a pessoa traz de volta em Mais › Configurações › Dados › Apagados. Para só guardar, arquive com memoria_editar_bloco (arquivado: true).",
+    descricao: "Apaga um bloco inteiro, com todas as folhas dele. A pessoa traz de volta em Mais › Configurações › Dados › Apagados. Para só guardar, arquive com memoria_editar_bloco (arquivado: true).",
     entrada: obj({ bloco: { type: "string", description: "O id ou o nome do bloco." } }, ["bloco"]),
   },
   {
@@ -302,6 +278,7 @@ export const TOOLS = [
       usar_equipamentos: { type: "boolean" },
       usar_bens: { type: "boolean" },
       backup_sozinho: { type: "boolean", description: "Um backup por semana na pasta share." },
+      ...toolFields(COPY_NUMBERS),
       gravar_conversa: { type: "boolean", description: "Gravar uma consulta ou uma reunião pela tela; a folha sai com o resumo e o que fazer." },
       gravar_ate_horas: { type: "integer", minimum: HOURS_RANGE[0], maximum: HOURS_RANGE[1], description: `Depois de quantas horas a gravação para sozinha (${RECORD_HOURS} de início). Uma hora ocupa ${HOUR_MB} MB.` },
       receita_da_internet: { type: "boolean", description: "Criar uma folha com a receita de um link, sem a propaganda do site." },
@@ -1110,6 +1087,7 @@ export function options(store) {
     usar_equipamentos: app.equips_on === true,
     usar_bens: app.bens_on === true,
     backup_sozinho: app.backup_auto !== false,
+    ...allNumbers(COPY_NUMBERS, app),
     gravar_conversa: app.gravar_on === true,
     gravar_ate_horas: app.gravar_horas || RECORD_HOURS,
     receita_da_internet: app.receita_on === true,
@@ -1145,6 +1123,10 @@ function changeOptions(store, a, now, people, ctx) {
   key("usar_equipamentos", "equips_on", "equipamentos do InventarIA ligados", "equipamentos do InventarIA desligados", (v) => v || null);
   key("usar_bens", "bens_on", "bens do InventarIA ligados", "bens do InventarIA desligados", (v) => v || null);
   key("backup_sozinho", "backup_auto", "backup sozinho ligado", "backup sozinho desligado", (v) => (v ? null : false));
+  for (const c of numberChanges(COPY_NUMBERS, a, (message) => new ToolError(message))) {
+    app[c.key] = c.value;
+    mud.push(c.text);
+  }
   key("gravar_conversa", "gravar_on", "Gravar conversa ligado", "Gravar conversa desligado", (v) => v || null);
   key("receita_da_internet", "receita_on", "Receita da internet ligada", "Receita da internet desligada", (v) => v || null);
   key("procurar_nas_fotos", "fotos_ia", "Procurar nas fotos ligado", "Procurar nas fotos desligado", (v) => v || null);

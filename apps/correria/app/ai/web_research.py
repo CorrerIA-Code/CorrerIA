@@ -56,7 +56,7 @@ def who_searches(c=None):
 # ------------------------------------------------------------ um pedido a cada IA
 def _claude(key, model, prompt, search, sites):
     messages = [{"role": "user", "content": [{"type": "text", "text": prompt}]}]
-    tool = {**provider_apis.WEB_SEARCH, **({"allowed_domains": sites} if sites else {})}
+    tool = {**provider_apis.near(provider_apis.WEB_SEARCH), **({"allowed_domains": sites} if sites else {})}
     body, beta = provider_apis.claude_body(model, messages, tools=[tool] if search else None)
     content, usage, last = provider_apis._claude_pauses(key, body, messages, beta, 180, as_is=True)
     wrong = next((str(b["content"].get("error_code")) for b in content if b.get("type") == "web_search_tool_result" and isinstance(b.get("content"), dict)), "")
@@ -68,7 +68,7 @@ def _claude(key, model, prompt, search, sites):
 
 
 def _chatgpt(key, model, prompt, search, sites):
-    tool = {**provider_apis.CHATGPT_WEB_SEARCH, **({"filters": {"allowed_domains": sites}} if sites else {})}
+    tool = {**provider_apis.near(provider_apis.CHATGPT_WEB_SEARCH), **({"filters": {"allowed_domains": sites}} if sites else {})}
     body = {"model": model, "input": prompt, **({"tools": [tool], "max_tool_calls": provider_apis.MAX_SEARCHES, "include": ["web_search_call.action.sources"]} if search else {})}
     r = provider_apis.openai_answer(key, body, 180, keep_search=True)
     text, cited, refused = provider_apis.chatgpt_parts(r)

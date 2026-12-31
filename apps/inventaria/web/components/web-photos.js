@@ -10,6 +10,7 @@ import { nav } from "./nav.js";
 import { uploadPhoto } from "./photos.js";
 import { changeItem } from "./save-items.js";
 import { fail, toast } from "./toast.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // ------------------------------------------------------------------ fotos da internet
 // A IA do Home Assistant (com a busca na web) acha páginas do produto e o servidor separa as fotos.
@@ -80,7 +81,7 @@ export function webPhotoSearch({ name, details = "", qty = "1", fills = null, co
       cls: "modal", label: "Buscar foto na internet",
       html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("search", `Buscar foto na internet`)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
           <div class="dlg-b"><form class="wq" data-wq><label class="wq-field">${ic("search", "sm")}
-            <input id="wq" class="input" type="search" name="q" .value=${valorVivo(name)} maxlength="200" autocomplete="off" enterkeyhint="search" placeholder="Procurar" aria-label="Procurar foto na internet"></label>
+            <input id="wq" class="input" type="search" name="q" .value=${valorVivo(name)} maxlength="${NAME}" autocomplete="off" enterkeyhint="search" placeholder="Procurar" aria-label="Procurar foto na internet"></label>
             <button type="submit" class="btn" data-go>${ic("search")}<span class="lbl">Buscar</span></button></form>
             <div data-slot="web" aria-live="polite"></div></div>
           <div class="dlg-f">

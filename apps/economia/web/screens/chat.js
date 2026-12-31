@@ -12,7 +12,7 @@ import { cuts, yearDate, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, nothing, chunks, excerpts, valorVivo } from "../shared/lit.js";
 import { SimulatedRecorder } from "../shared/voice-demo.js";
-import { Recorder, VOICE_RATE, micError } from "../shared/voice-recorder.js";
+import { Recorder, talkFor, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
 import { goesOnList, renderHist, goesToHistory } from "./history.js";
 import { shrinks } from "./list-photo.js";
 import { purchaseToday, renderList } from "./list.js";
@@ -20,7 +20,7 @@ import { canPut, byBlocked } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { renderRestock } from "./restock.js";
 import { iaOn } from "./settings-options.js";
-import { CHAT, CHAT_SHOWN, CHAT_TURN_LIMIT, CHAT_VOICE_MAX_S, KEY_CHAT } from "./speak.js";
+import { CHAT, CHAT_SHOWN, KEY_CHAT } from "./speak.js";
 import { NAME, TEXT } from "../shared/text-sizes.js";
 
 // Perguntas prontas: as da tela até a pessoa editar (Editar perguntas, guardadas no aparelho); o ✨ abre a qualquer momento
@@ -287,7 +287,7 @@ function asksChat(){
   if (!CHAT.msgs.length || CHAT.esperando) return;
   CHAT.esperando = true; storeChat(); renderChat();
   // o que a IA sugeriu e o que a pessoa fez vão junto, para a IA saber do que se fala
-  var hist = CHAT.msgs.slice(-CHAT_TURN_LIMIT).map(function(m){
+  var hist = CHAT.msgs.map(function(m){
     var ac = arr(m.acoes), h = {de:m.de, texto:m.texto + (ac.length ? '\n(Sugeri: ' + ac.map(function(a){ return actionText(a, false) + (a.feito ? ', feito' : ''); }).join('; ') + ')' : '')};
     if (m.anexos) h.anexos = m.anexos;
     return h;
@@ -460,8 +460,9 @@ function startsChatVoice(){
   }).then(function(){
     if (!CHAT.grav || !CHAT.aberto){ toVoiceChat(); return; }
     CHAT.voz = 'on'; renderChatMic(); voiceChatMsg('Ouvindo… toque no microfone quando terminar.');
+    talkFor(state.opcoes.falar_minutos);
     clearInterval(CHAT.gravT);
-    CHAT.gravT = setInterval(function(){ if (!CHAT.grav) return clearInterval(CHAT.gravT); if (CHAT.grav.seconds() >= CHAT_VOICE_MAX_S) finishVoiceChat(); }, 250);
+    CHAT.gravT = setInterval(function(){ if (!CHAT.grav) return clearInterval(CHAT.gravT); if (CHAT.grav.seconds() >= VOICE_MAX_S) finishVoiceChat(); }, 250);
   }, function(err){ CHAT.grav = null; CHAT.voz = 'off'; renderChatMic(); voiceChatMsg(micError(err), true); });
 }
 export function toVoiceChat(noHist){

@@ -64,7 +64,9 @@ As chaves do TMDB e do IGDB, as sessões das lojas, a Biblioteca e os preços n�
 **Criar backup** grava o mesmo arquivo do Exportar em `share/{{id}}/backups`, que você acessa pela rede, com o app Samba. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 ###### Em todos
 
-**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão também conta. Com pouco espaço livre no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+
+Em **Mais opções**, você escolhe de quantos em quantos dias ele cria, quantos backups ficam e quanto espaço deixar livre. Cada backup ocupa espaço: o tamanho aparece no **Ver backups**. Com **Todos**, nenhum sai enquanto houver espaço.
 ###### Só: CronologIA
 
 - Se um calendário não responder, o backup pelo botão é criado sem ele, e o aviso diz qual. O automático espera por ele até um dia.
@@ -93,9 +95,9 @@ Dá também para pedir na Conversa: «faz um backup do CorrerIA».
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/apagados.webp" width="260" alt="Os Apagados"></p>
 
 ###### Só: ResolvIA
-O que você apaga pelo {{nome}} fica guardado por 30 dias (os 300 mais novos). **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe de novo na lista, com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. O que foi apagado fora do {{nome}} e os concluídos que o **Limpar** tira não entram.
+O que você apaga pelo {{nome}} fica guardado por 30 dias, ou o tempo que você escolher em **Mais opções**. **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe de novo na lista, com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. O que foi apagado fora do {{nome}} e os concluídos que o **Limpar** tira não entram.
 ###### Só: CronologIA
-Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo {{nome}} nos últimos 30 dias, na tela, no **Selecionar** ou pelo CorrerIA, com o nome, o que era e o dia. **Trazer de volta** cria de novo no mesmo calendário, com a repetição, a hora, quem faz, os pontos, as observações, os dias que tinham saído, os anexos e o que já estava marcado.
+Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo {{nome}}, na tela, no **Selecionar** ou pelo CorrerIA, com o nome, o que era e o dia. Fica 30 dias, ou o tempo que você escolher em **Mais opções**. **Trazer de volta** cria de novo no mesmo calendário, com a repetição, a hora, quem faz, os pontos, as observações, os dias que tinham saído, os anexos e o que já estava marcado.
 
 - Uma série volta com o último ano e com o que vem pela frente. O dia que você apagou de uma série volta como um compromisso só daquele dia.
 - Se o calendário não existe mais, escolha outro.
@@ -104,9 +106,9 @@ Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo 
 
 **Limpeza do Google** só aparece quando há cópias antigas de rotinas: as que ficaram no Google quando uma rotina **Depois de feita** mudou de dia, e que o {{nome}} já esconde. **Ver as cópias** mostra o nome e o dia de cada uma, e **Tirar do Google** apaga todas, depois de confirmar. Antes, o {{nome}} lê o calendário de novo, e só sai o que continua sendo cópia. As rotinas de verdade, as marcações e os pontos ficam. As cópias não vão para os **Apagados**.
 ###### Só: MemorIA
-As folhas e os blocos apagados nos últimos 30 dias. **Trazer de volta** põe cada um no lugar, com os horários e o que estava marcado no Agora. A folha de um bloco também apagado volta depois do bloco. O **Começar do zero** esvazia a lista.
+As folhas e os blocos apagados ficam aqui por 30 dias, ou o tempo que você escolher em **Mais opções**. **Trazer de volta** põe cada um no lugar, com os horários e o que estava marcado no Agora. A folha de um bloco também apagado volta depois do bloco. O **Começar do zero** esvazia a lista.
 ###### Só: InventarIA
-Em **Mais › Configurações › Dados › Apagados**: os itens, os bens, os consumíveis, os vendidos e os cômodos apagados nos últimos 30 dias, na tela ou pelo CorrerIA. **Trazer de volta** devolve cada um como era, com as fotos, os anexos, a garantia e o gosto. Se o cômodo não existe mais, o item volta para o cômodo **Sem cômodo**. Passados os 30 dias, as fotos e os anexos saem do disco. A lista não vai no Exportar nem no backup, e o **Começar do zero** esvazia.
+Em **Mais › Configurações › Dados › Apagados**: os itens, os bens, os consumíveis, os vendidos e os cômodos apagados, na tela ou pelo CorrerIA. Ficam 30 dias, ou o tempo que você escolher em **Mais opções**. **Trazer de volta** devolve cada um como era, com as fotos, os anexos, a garantia e o gosto. Se o cômodo não existe mais, o item volta para o cômodo **Sem cômodo**. Passado o prazo, as fotos e os anexos saem do disco. A lista não vai no Exportar nem no backup, e o **Começar do zero** esvazia.
 ###### Em todos
 
 ### Importar
@@ -151,7 +153,7 @@ Para trazer o que você já viu nos streamings, use **Importar o que já vi**.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
-O {{nome}} guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
+O {{nome}} guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as mais recentes das automáticas e das de antes: uma automática nunca tira a de antes de uma mudança. Quantas ficam, você escolhe em **Mais opções**. **Ver versões** abre a lista, cada uma com **Restaurar**.
 ###### Só: EconomIA
 Antes de limpar a lista, o {{nome}} também guarda uma cópia.
 ###### Só: ResolvIA
@@ -192,6 +194,8 @@ O Começar do zero funciona também com o arquivo estragado: o antigo fica numa 
 ### O banco de dados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
+Em **Mais opções**, você escolhe por quanto tempo guardar o Uso da IA e, onde há gráficos com histórico, o histórico deles. Nos módulos que guardam fotos, também o tamanho das novas: a maior mostra a letra miúda de um contrato e ocupa mais espaço.
 
 ###### Só: CorrerIA
 As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.db`. Quando ele passa de 10 MB, a cópia de 10 em 10 minutos sai sem as conversas e as últimas mensagens, e voltar a ela deixa as duas como estão. O backup, o Exportar e a cópia de antes de apagar conversas levam tudo. As configurações ficam em `/data/config.json`. Tudo entra no backup do Home Assistant.

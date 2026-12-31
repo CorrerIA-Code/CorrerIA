@@ -6,12 +6,13 @@ from helpers import dates
 from helpers import text_inventaria as text
 from services import enabled, repair_or_replace
 from services import room_check as conferencia_m
+from shared.text_sizes import NAME
 from assistant import values_inventaria as values
 from assistant import items as assistant_items
 
 
 def _new_room(a, who) -> str:
-    name = values._text(a.get("nome"), 60, "nome do cômodo", required=True)
+    name = values._text(a.get("nome"), NAME, "nome do cômodo", required=True)
     if text.fold(name) == "bens":
         raise values.ToolError("Bens é a área do que fica fora de casa: cadastre o bem com inventario_cadastrar_itens e comodo Bens.")
     if text.fold(name) in ("consumiveis", "consumivel"):
@@ -137,7 +138,7 @@ def _edit_room(a, who) -> str:
         return f"Cômodo apagado: {room['name']}. {assistant_items._gives_back(room['id'])}"
     mud = {}
     if a.get("nome") not in (None, ""):
-        name = values._text(a.get("nome"), 60, "nome do cômodo", required=True)
+        name = values._text(a.get("nome"), NAME, "nome do cômodo", required=True)
         if any(text.fold(r.get("name") or "") == text.fold(name) and r["id"] != room["id"] for r in store.STORE.data["rooms"]):
             raise values.ToolError(f"Já existe o cômodo {name}.")
         mud["name"] = name

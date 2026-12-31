@@ -18,7 +18,6 @@ SHOW_OB = {"tudo": "Tudo", "beneficios": "Benefícios", "oportunidades": "Oportu
 SUB_OB = {"tudo": "", "beneficios": "Só os benefícios · ", "oportunidades": "Só as oportunidades · "}
 GROUP_NAME_OB = {"pos": "Pós-fixado", "pre": "Prefixado", "ipca": "IPCA+"}
 IC_GROUP_OB = {"pos": "percent", "pre": "calendar", "ipca": "trend"}
-MAX_OFFERS_OB = 12  # de cada família, as melhores
 MSG_NO_GOAL_OB = {"origem": "Diga de onde vem", "cartao": "A conta não tem esse cartão", "faturas": "Sem gastos nos últimos 3 meses"}
 
 
@@ -156,7 +155,7 @@ def ob_report_data(d, show="tudo", now=None, inputs_data=None):
         av = ins.get("avaliadas") or []
         they_pass = 0
         for g in ("pos", "pre", "ipca"):
-            item_list = [x for x in av if x["eq"]["grupo"] == g][:MAX_OFFERS_OB]
+            item_list = [x for x in av if x["eq"]["grupo"] == g]
             if not item_list:
                 continue
             lo = []
@@ -184,8 +183,7 @@ def ob_report_data(d, show="tudo", now=None, inputs_data=None):
             account.append(f"{len(av)} {'oferta' if len(av) == 1 else 'ofertas'} de investimento")
             notes_list.append((("pos", "pre", "ipca"), f"Em 1 ano: quanto {calc.fmt_brl(simulate, 0)} rendem em um ano, já sem o imposto de renda, com as taxas de hoje "
                          f"(CDI {calc.fmt_pct(calc.num(ind.get('cdi')))}% a.a., IPCA {calc.fmt_pct(calc.num(ind.get('ipca')))}% em 12 meses)."
-                         + (f" Tesouro Direto: taxas de {_br_date(ins['tesouro_dia'])}." if ins.get("tesouro_dia") else "")
-                         + (f" De cada tipo, as {MAX_OFFERS_OB} melhores." if any(sum(1 for x in av if x['eq']['grupo'] == g) > MAX_OFFERS_OB for g in ("pos", "pre", "ipca")) else "")))
+                         + (f" Tesouro Direto: taxas de {_br_date(ins['tesouro_dia'])}." if ins.get("tesouro_dia") else "")))
         promos = ins.get("promos") or []
         if promos:
             lp = []

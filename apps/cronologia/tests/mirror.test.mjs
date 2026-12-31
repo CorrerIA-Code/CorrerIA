@@ -127,7 +127,7 @@ describe("Mirror: settings and what should be in the list", () => {
       checks: { "calendar.casa|Feita|2026-10-30": { at: at(2026, 10, 30, 9).toISOString(), skipped: true } },
     });
     const want = m.desired(NOW);
-    assert.deepEqual([...want.values()].map((d) => [d.summary, d.dueKey]), [["Documento", "2026-10-29"], ["Pintar", "2026-10-31"]]);
+    assert.deepEqual([...want.values()].map((d) => [d.summary, d.dueKey]), [["Documento", "2026-10-29"], ["Longe", "2026-08-20"], ["Pintar", "2026-10-31"]]);
   });
   it("1.232.4: a rotina feita em parte vai para a lista com os pontos que faltam, os que o resto dá no placar", () => {
     const after = occ("Janelas", "2026-11-03", { after: 3, points: 10 }, { uid: "jan" });

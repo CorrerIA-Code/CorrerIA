@@ -5,6 +5,8 @@ import { render } from "../core/render.js";
 import { S } from "../core/state.js";
 import { label, rowTitle } from "../core/theme.js";
 import { html, nothing, valorVivo } from "../shared/lit.js";
+import { SPACE_NUMBERS } from "../shared/number-field.js";
+import { COPIES as NUMBER_FIELDS } from "./settings-data.js";
 
 const SOURCES = [['', 'cloud', 'Google Fotos'], ['pasta', 'folder', 'Pasta da casa']];
 const onSite = () => !!(window.appsDoSite && window.appsDoSite.site && window.appsDoSite.site());
@@ -65,7 +67,8 @@ function albumField(qd) {
   return html`<div class="form-field">${label('qd-album', 'image', 'Link do álbum')}<input id="qd-album" class="inp" inputmode="url" maxlength="700" aria-required="true" aria-invalid=${qd.falta ? 'true' : nothing} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://photos.app.goo.gl/…" .value=${valorVivo(qd.album || '')}>
     <span class="tip-text">No Google Fotos, abra o álbum, toque em Compartilhar e em Criar link. Copie o link e cole aqui.</span>
     ${qd.id && F.erro && !F.origem ? html`<span class="tip-text" id="qd-photos-problem" role="status">${albumProblem(F)}</span>` : ''}</div>
-    ${copiesField(qd, F)}`;
+    ${copiesField(qd, F)}
+    ${NUMBER_FIELDS.of('photos', SPACE_NUMBERS, S.e)}`;
 }
 
 function folderField(qd) {

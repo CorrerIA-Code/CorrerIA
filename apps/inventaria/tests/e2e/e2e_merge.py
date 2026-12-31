@@ -1,4 +1,4 @@
-"""O Juntar do Selecionar. O botão só com 2 a 6 do mesmo tipo marcados, nas cinco telas; a janela com «Qual fica?» (o mais completo já marcado), a
+"""O Juntar do Selecionar. O botão com dois ou mais do mesmo tipo marcados, nas cinco telas; a janela com «Qual fica?» (o mais completo já marcado), a
 Quantidade (Somar ou É o mesmo item) e o que vem dos outros; juntar, o Desfazer, os Apagados e o Trazer de volta; e o que ficou responde pelos
 outros: na busca, no endereço de antes, na ficha e na Nota fiscal. 390, 320, 1000 e 1280 px, claro e escuro. Casa inventada."""
 import asyncio
@@ -69,7 +69,7 @@ async def body(r, p):
         await t.wait_for(timeout=8000)
         return t
 
-    # -- o botão: de 2 a 6 do mesmo tipo
+    # -- o botão: dois ou mais do mesmo tipo
     await selects("#/itens", "#results .irow")
     r.eq(await pg.evaluate(BUTTONS), ["Pôr à venda", "Alterar"], "nada marcado: sem o Juntar")
     await brand(a)
@@ -84,7 +84,7 @@ async def body(r, p):
     await brand(*other_items[:4])
     r.check("Juntar" in await pg.evaluate(BUTTONS), "seis: dá")
     await brand(other_items[4])
-    r.eq(await pg.evaluate(BUTTONS), ["Pôr à venda", "Alterar 7 itens"], "sete: não dá")
+    r.eq(await pg.evaluate(BUTTONS), ["Pôr à venda", "Juntar", "Alterar 7 itens"], "sete também")
 
     # -- a janela: o mais completo já marcado, o que vem dos outros muda com a escolha
     await selects("#/buscar?q=lumin", "#results .irow", a, b2, c)
@@ -242,7 +242,7 @@ async def body(r, p):
     r.eq(await pg.locator("dialog[open]").count(), 0, "quem sai do Selecionar antes da resposta não vê a janela abrir depois")
     await ctx.close()
 
-    # -- mais fotos do que um item guarda: a janela diz quantas ficam de fora
+    # -- muitas fotos: vão todas
     many_list = [r.api("POST", "api/photos", {"full": photo, "thumb": photo})["file"] for _ in range(14)]
     v1, v2 = (new_item(room="varanda", name=n, photos=x)["id"] for n, x in (("Vaso azul de cerâmica", many_list[:8]), ("Vaso azul", many_list[8:])))
     ctx, pg = await r.page(b, "estreito", "light", accent="ouro")
@@ -250,7 +250,7 @@ async def body(r, p):
     await pg.click('[data-act="sel-juntar"]')
     await pg.wait_for_selector(".jt .pk.on")
     j = await pg.evaluate(DIALOG)
-    r.eq((j["marcados"], j["vem"]["Vem do outro"], j["dica"]), ([v1], "4 fotos", "Cabem 12 fotos: 2 ficam de fora. O outro vai para Configurações › Dados › Apagados, por 30 dias."), "o que não cabe")
+    r.eq((j["marcados"], j["vem"]["Vem do outro"], j["dica"]), ([v1], "6 fotos", "O outro vai para Configurações › Dados › Apagados, por 30 dias."), "as 14 ficam no item")
     r.eq((await pg.evaluate(OUT_MARK), await pg.evaluate(OVERFLOW)), ([], True), "e a janela inteira em 320 px")
     await ctx.close()
 

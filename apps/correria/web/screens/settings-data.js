@@ -7,11 +7,19 @@ import { S } from "../core/state.js";
 import { hdr, rowTitle } from "../core/theme.js";
 import { manages } from "../shared/home-assistant.js";
 import { ofHome } from "../shared/house.js";
-import { attrs, html } from "../shared/lit.js";
+import { attrs, html, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
+import { backupEvery, numberFields, USAGE_NUMBERS } from "../shared/number-field.js";
+import { action } from "../api/server.js";
 import { OUTSIDE } from "./google-outlook.js";
 import { shortDate } from "./settings-messages.js";
 import { didNotOpen } from "./settings.js";
+
+// quantas cópias guardar, de quanto em quanto tempo e quanto deixar livre
+export const numberLook = { field: 'form-field', group: 'chips-time', choice: 'chip', other: 'ch-ed-new round-other', input: 'inp', error: 'status error', label: (icon, title) => rowTitle(icon, title), ic: name => ic(name, 'ic-s'), redraw: () => render(),
+    arrow: () => ic('chev', 'ic-s arrow'), box: fields => html`<div class="sub-box">${fields}</div>` };
+export const COPIES = numberFields({ html, live: valorVivo, save: (key, n) => action('config', { [key]: n }, 'Salvo'),
+  look: numberLook });
 
 /* ---------- Configurações › Dados e Aparência (como nos outros apps) */
 // Configurações › Dados, na ordem da família: Exportar › Backup na pasta share › Tabelas › Importar › Versões anteriores › Onde ficam os dados › Começar do
@@ -73,9 +81,10 @@ export function dataCard(e) {
         <p class="lead">Cópia completa em <code>share/correria/backups</code>. ${ofHome().backups('CorrerIA')}</p>
         <div class="data-actions${owner ? ' two-cols' : ''}"><button class="btn pri" data-a="dados-backup" ?disabled=${bad}>${ic('archive', 'ic-s')}Criar backup</button>
           ${owner ? html`<button class="btn out" data-a="janela" data-v="backups">${ic('archive-restore', 'ic-s')}Ver backups</button>` : ''}</div>
-        ${e.backup_auto && (S.dados || {}).sem_espaco ? html`<div class="status error" role="status"><span>O backup sozinho está parado: há menos de 2&nbsp;GB livres no ${ofHome().maquina}. Libere espaço.</span></div>` : ''}
-        <div class="line-sw"><div>${rowTitle('calendar-clock', 'Criar backup sozinho')}<span>Um por semana. Ficam os 10 últimos.</span></div>
-          <button class="sw${e.backup_auto ? ' on' : ''}" data-a="backup-auto" role="switch" aria-checked="${!!e.backup_auto}" aria-label="Criar backup sozinho" ?disabled=${bad}></button></div></section>
+        ${e.backup_auto && (S.dados || {}).sem_espaco ? html`<div class="status error" role="status"><span>O backup sozinho está parado: falta espaço livre no ${ofHome().maquina}. Libere espaço.</span></div>` : ''}
+        <div class="line-sw"><div>${rowTitle('calendar-clock', 'Criar backup sozinho')}<span>${backupEvery(e.backup_dias)}</span></div>
+          <button class="sw${e.backup_auto ? ' on' : ''}" data-a="backup-auto" role="switch" aria-checked="${!!e.backup_auto}" aria-label="Criar backup sozinho" ?disabled=${bad}></button></div>
+        ${COPIES.backup(e, e.backup_auto)}</section>
       ${tablesCard()}
       ${owner ? html`<section class="card" id="importar">${hdr('subir', 'Importar')}
         <p class="lead">O arquivo de um Exportar ou de um backup. Troca tudo o que há agora.</p>
@@ -84,10 +93,11 @@ export function dataCard(e) {
         <input type="file" id="data-file" accept=".zip,application/zip" hidden></section>
       <section class="card" id="versoes">${hdr('archive-restore', 'Versões anteriores')}
         <p class="lead">O CorrerIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.</p>
-        <div class="data-actions"><button class="btn out" data-a="janela" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button></div></section>` : ''}
+        <div class="data-actions"><button class="btn out" data-a="janela" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button></div>
+        ${COPIES.versions(e)}</section>` : ''}
       <section class="card" id="onde">${hdr('database', 'Onde ficam os dados')}
         <p class="lead">${ofHome().dados('correria', html`Dentro do CorrerIA. Entram no backup do Home Assistant.`)}</p>
-        ${e.ia_on === false ? '' : html`<p class="lead">A Memória da IA é de todos os módulos e fica na pasta share (<code>share/familia/memoria_ia.json</code>).</p>`}</section>
+        ${e.ia_on === false ? '' : html`<p class="lead">A Memória da IA é de todos os módulos e fica na pasta share (<code>share/familia/memoria_ia.json</code>).</p>`}${e.ia_on === false ? '' : COPIES.of('where', USAGE_NUMBERS, e)}</section>
       ${owner ? html`<section class="card" id="zerar">${hdr('trash', 'Começar do zero')}
         <p class="lead">Apaga as conversas, as rondas feitas, as que você criou ou mudou e o Uso da IA. As configurações e as IAs conectadas ficam. ${(e.google || {}).ligado ? 'A Conta do Google sai, e as planilhas continuam no seu Drive. ' : (e.emails || {}).on ? 'A Conta do Google sai. ' : ''}${OUTSIDE.some(x => ((e.agendas || {})[x.id] || {}).on) ? 'As agendas e as listas do Google e do Outlook saem do site e continuam lá. ' : ''}${(e.emails || {}).on ? 'Os E-mails do governo desligam. ' : ''}${(e.rastreio || {}).ligado ? 'O Rastreio de encomendas sai, com a lista e a chave. ' : ''}${(e.paginas || {}).ligado ? 'As páginas vigiadas saem. ' : ''}${(e.assuntos || {}).ligado ? 'Os assuntos acompanhados saem. ' : ''}Antes, o CorrerIA guarda uma cópia em Versões anteriores.</p>
         ${S.confirma === 'zerar' ? confirms('dados-zerar', 'Apagar tudo, menos as configurações?', 'trash', 'Apagar tudo')

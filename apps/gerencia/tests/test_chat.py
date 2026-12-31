@@ -56,11 +56,14 @@ class TestStoredConversation(unittest.TestCase):
         self.c.append(a, b)
         self.assertEqual([m["texto"] for m in self.new_one().read()], ["oi", "olá"], "fica gravado (abre de onde parou)")
 
-    def test_guarda_so_as_ultimas(self):
-        for k in range(C.MAX_SAVED + 7):
+    def test_guarda_a_conversa_inteira(self):
+        for k in range(C.SHOWN + 7):
             self.c.append(self.msg(texto=str(k)))
         m = self.c.read()
-        self.assertEqual((len(m), m[0]["texto"], m[-1]["texto"]), (C.MAX_SAVED, "7", str(C.MAX_SAVED + 6)))
+        self.assertEqual((len(m), m[0]["texto"], m[-1]["texto"]), (C.SHOWN + 7, "0", str(C.SHOWN + 6)))
+        v = self.c.view()
+        self.assertEqual((len(v["mensagens"]), v["mensagens"][0]["texto"], v["antigas"]), (C.SHOWN, "7", 7), "a janela abre nas últimas")
+        self.assertNotIn("antigas", self.c.view(n=500))
 
     def test_arquivo_estragado_ou_estranho(self):
         for content in ({"mensagens": "x"}, {"mensagens": [1, {"papel": "outro"}, {"papel": "eu", "texto": "fica"}]}):
@@ -229,11 +232,13 @@ class TestWhatAIReceives(unittest.TestCase):
         self.assertTrue(C.FAMILY.endswith("Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar."))
 
     def test_instrucoes_sem_tela_e_historico_curto(self):
-        hist = [{"papel": "eu", "texto": f"m{k}"} for k in range(30)]
+        hist = [{"papel": "eu", "texto": f"m{k}"} for k in range(300)]
         t = C.instructions(data(), hist, "", "", "", TODAY)
         self.assertNotIn("A pessoa está na tela", t)
-        self.assertNotIn("Pessoa: m13\n", t)
-        self.assertIn("Pessoa: m14\n", t, f"só as últimas {C.MAX_HISTORY}")
+        self.assertEqual([f"Pessoa: m{k}\n" in t for k in (0, 150, 298)], [True] * 3, "a conversa inteira")
+        long_ones = [{"papel": "eu", "texto": f"m{k} " + "x" * 3000} for k in range(60)]
+        t = C.instructions(data(), long_ones, "", "", "", TODAY)
+        self.assertEqual([f"Pessoa: m{k} x" in t for k in (0, 19, 25, 59)], [False, False, True, True], "a comprida demais: as mais velhas saem primeiro, pelo tamanho")
         self.assertIn("finanças da casa, no Brasil", t, "sem nome")
 
     def test_tela_cortada(self):
@@ -388,9 +393,16 @@ class TestSendSimulated(unittest.TestCase):
             S.chat_send({"texto": "oi"})
         self.assertEqual(S.chat_state()["mensagens"], [], "erro não grava nada")
 
-    def test_texto_longo_cortado(self):
+    def test_texto_longo_inteiro(self):
         r = S.chat_send({"texto": "a" * 5000})
-        self.assertEqual(len(r["mensagens"][0]["texto"]), C.MAX_TEXT)
+        self.assertEqual(len(r["mensagens"][0]["texto"]), 5000)
+        with self.assertRaisesRegex(ValueError, "Mande em partes"):
+            S.chat_send({"texto": "a" * (C.MESSAGE + 1)})
+        log = [{"papel": "eu", "texto": "b" * 5000}, {"papel": "eu", "texto": "a" * 5000}]
+        for asked in (C.instructions(data(), log), C.whatsapp_instructions(data(), log)):
+            self.assertIn("a" * 5000, asked, "a de agora vai inteira")
+            self.assertNotIn("b" * (C.MAX_TEXT + 1), asked, "as de antes, o começo")
+            self.assertIn("b […]", asked, "e a IA sabe que há mais")
 
     def test_foto_junto(self):
         """Tirar foto, Escolher fotos ou Escolher arquivo: o arquivo vai para a IA e só o nome fica na conversa."""
@@ -405,13 +417,12 @@ class TestSendSimulated(unittest.TestCase):
             S.chat_send({"texto": "oi", "anexos": [{"nome": "x.txt", "b64": base64.b64encode(b"texto").decode()}]})
 
     def test_varios_pdfs_e_fotos_junto(self):
-        """PDFs junto com fotos, até 6."""
+        """PDFs junto com fotos, quantos vierem."""
         jpg = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0" + b"\1" * 50 + b"\xff\xd9").decode()
         pdf = base64.b64encode(b"%PDF-1.4 x").decode()
         attachments = [{"nome": "a.pdf", "b64": pdf}, {"nome": "b.pdf", "b64": pdf}] + [{"nome": f"f{i}.jpg", "b64": jpg} for i in range(5)]
         me = S.chat_send({"texto": "lança", "anexos": attachments})["mensagens"][0]
-        self.assertEqual(me["anexos"], ["a.pdf", "b.pdf", "f0.jpg", "f1.jpg", "f2.jpg", "f3.jpg"], "os PDFs junto, só os 6 primeiros")
-        self.assertEqual(S.CHAT_MAX_FILE, 6)
+        self.assertEqual(me["anexos"], ["a.pdf", "b.pdf", "f0.jpg", "f1.jpg", "f2.jpg", "f3.jpg", "f4.jpg"], "todos")
 
 
 class TestSendRealAI(unittest.TestCase):

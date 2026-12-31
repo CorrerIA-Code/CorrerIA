@@ -337,7 +337,7 @@ class Data(Server):
         self.assertEqual(st, 404)
         self.assertEqual(self.size_only("PUT", "/api/config", 16 * 1024 * 1024 + 1), (413, {"erro": "O pedido é grande demais."}))
         self.assertEqual(self.size_only("POST", "/api/ler-lista", 64 * 1024 * 1024 + 1)[0], 413, "fotos: todas de uma vez, até 64 MB")
-        self.assertEqual(self.size_only("POST", "/api/voz", self.S.voice_input.MAX_BYTES + 4097), (413, {"erro": "Fale até 2 minutos de cada vez."}))
+        self.assertEqual(self.size_only("POST", "/api/voz", self.S.voice_input.MAX_BYTES + 4097), (413, {"erro": "Fale até 5 minutos de cada vez."}))
         st, d = self.asks("PUT", "/api/config", raw=b"x" * 1000)
         self.assertEqual((st, d), (400, {"erro": "Conteúdo inválido."}))
         # a revisão de agora

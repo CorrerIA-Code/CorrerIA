@@ -1,6 +1,8 @@
 // As ferramentas das Configurações: ver e mudar as opções, o backup e apagar as repetidas.
 import { fold, line, json, err } from "./tool-values.js";
 import { STALE_RANGE, staleAfter, staleOk } from "../services/per-task.js";
+import { all as allNumbers, changes as numberChanges } from "../shared/house-numbers.js";
+import { WITH_PHOTOS as COPY_NUMBERS } from "../shared/kept-copies.js";
 
 export const OptionTools = (Base) => class extends Base {
   async homePeople() {
@@ -33,6 +35,7 @@ export const OptionTools = (Base) => class extends Base {
       usar_ia: !app.ai_off,
       aviso_do_que_vence_hoje: { ligado: app.due_alert === true, horario: app.due_alert_time || "08:00", dias_antes: app.due_alert_days || 0, para: to },
       backup_sozinho: app.backup_auto !== false,
+      ...allNumbers(COPY_NUMBERS, app),
       pessoas: peopleList.map((p) => p.name),
     });
   }
@@ -66,6 +69,10 @@ export const OptionTools = (Base) => class extends Base {
       if (typeof a[k] !== "boolean") throw err(`${k}: true ou false.`);
       p[key] = val(a[k]);
       mud.push(`${labelText} ${a[k] ? "ligado" : "desligado"}`);
+    }
+    for (const c of numberChanges(COPY_NUMBERS, a, err)) {
+      p[c.key] = c.value;
+      mud.push(c.text);
     }
     if ((a.comodos === false || a.equipamentos === false) && a.bens === true) throw err("bens vale com os cômodos ou os equipamentos ligados.");
     if (a.horario_aviso !== undefined) {

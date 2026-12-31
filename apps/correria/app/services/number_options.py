@@ -5,7 +5,7 @@ import os
 from datetime import datetime
 
 import settings
-from shared import safe_files
+from shared import kept_copies, safe_files
 from shared.house_numbers import Number
 
 PERCENT, SECONDS = ("%", "%"), ("segundo", "segundos")
@@ -16,8 +16,18 @@ NUMBERS = {
     "modulo_espera": Number(4, 2, 30, "Quanto esperar um módulo responder o que sabe fazer", SECONDS),
     "leitor_espera": Number(40, 20, 120, "Quanto esperar uma página abrir no Leitor de página", SECONDS),
     "chrome_minutos": Number(20, 5, 240, "Sem uso, o Chrome virtual fecha depois de", ("minuto", "minutos"), "Nunca"),
+    "celular_dias": Number(7, 1, 365, "Do celular: guardar o que ninguém abriu por", ("dia", "dias"), "Sempre"),
+    "ia_espera": Number(0, 1, 15, "Esperar a IA por até", ("minuto", "minutos"), "Automático"),
 }
-SHARED = ("bateria_fraca",)  # os que os outros módulos leem
+COPIES = {**kept_copies.NUMBERS, **kept_copies.VOICE_NUMBERS,
+          "fotos_livre": Number(1000, 500, 20_000, "Parar de copiar as fotos do álbum quando sobrar menos de", ("MB", "MB"))}  # o Falar por até e quantas cópias guardar: direto no config.json, com o Criar backup sozinho
+SHARED = ("bateria_fraca", "ia_espera")  # os que os outros módulos leem
+
+
+def copy(key):
+    """Um dos números de COPIES em uso."""
+    from services import config
+    return config.load_config()[key]
 
 
 def chosen(key):
@@ -25,6 +35,11 @@ def chosen(key):
     import context  # noqa: F401  carrega as peças na ordem, também para quem abre só um arquivo, como a prova do contêiner
     from services import config  # aqui dentro: o config usa a tabela daqui
     return config.load_config()["numeros"][key]
+
+
+def patience(seconds):
+    """Quanto esperar uma IA responder: o tempo daquele pedido ou, se for maior, o que a casa escolheu. O pedido curto (a lista dos modelos) não muda."""
+    return max(seconds, chosen("ia_espera") * 60) if seconds >= 60 else seconds
 
 
 def publish(c):

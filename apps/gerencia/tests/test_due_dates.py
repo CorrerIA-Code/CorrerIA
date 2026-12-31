@@ -35,12 +35,12 @@ class TestSettings(unittest.TestCase):
     def test_de_inicio_desligados(self):
         aj = S.normalize({})["ajustes"]
         self.assertEqual({k: aj[k] for k in V.SETTINGS}, {"conta_aviso": False, "conta_aviso_para": [], "conta_aviso_hora": "09:00", "conta_aviso_dias": 1,
-                                                         "inv_aviso": False, "inv_aviso_para": []})
+                                                         "inv_aviso": False, "inv_aviso_para": [], "inv_aviso_hora": "09:00"})
 
     def test_limpos(self):
         cleaned = lambda **aj: S.normalize({"ajustes": aj})["ajustes"]  # noqa: E731
         aj = cleaned(conta_aviso="sim", conta_aviso_para=["person.ana", "person.ana", "x y", 3], conta_aviso_hora="25:00", conta_aviso_dias=31, inv_aviso=True, inv_aviso_para="person.ana")
-        self.assertEqual([aj[k] for k in V.SETTINGS], [False, ["person.ana"], "09:00", 1, True, []])
+        self.assertEqual([aj[k] for k in V.SETTINGS], [False, ["person.ana"], "09:00", 1, True, [], "09:00"])
         aj = cleaned(conta_aviso=True, conta_aviso_hora="18:30", conta_aviso_dias=0)
         self.assertEqual((aj["conta_aviso"], aj["conta_aviso_hora"], aj["conta_aviso_dias"]), (True, "18:30", 0), "0: no dia")
         for v, stays in ((30, 30), (5.0, 5), (2.5, 1), (-1, 1), (True, 1), ("3", 1), (None, 1), (float("nan"), 1)):
@@ -225,7 +225,7 @@ class TestSend(unittest.TestCase):
             S.testar_aviso("u-ana", "investimentos")
         self.assertEqual([(x["title"], x["message"], x["data"]["tag"]) for _, x in self.sent[::2]], [
             ("GerencIA · 💸 Contas a pagar", "Nenhuma conta para avisar agora. Quando uma for vencer, o aviso vem assim.", "gerencia-contas-teste"),
-            ("GerencIA · 🏦 Investimentos que vencem", "Nenhum investimento vence em 7 dias. Quando um for vencer, o aviso vem assim.", "gerencia-investimentos-teste")])
+            ("GerencIA · 🏦 Investimentos que vencem", "Nenhum investimento vence nos próximos dias. Quando um for vencer, o aviso vem assim.", "gerencia-investimentos-teste")])
         yesterday = (date.today() - timedelta(days=1)).isoformat()
         with mock.patch.object(S, "load", return_value=home(account("a", "Luz", 180, yesterday))):
             S.testar_aviso("u-ana", "contas")
@@ -257,12 +257,19 @@ class TestTool(unittest.TestCase):
 
     def test_o_que_nao_vale(self):
         d = {"ajustes": {}}
-        for a, error in (({"ligado": True}, "Diga o assunto"), ({"assunto": "bens"}, "contas ou investimentos"), ({"assunto": "investimentos", "horario": "10:00"}, "valem só para as contas"),
-                        ({"assunto": "investimentos", "dias_antes": 2}, "valem só para as contas"), ({"assunto": "contas", "horario": "9h"}, "HH:MM"),
+        for a, error in (({"ligado": True}, "Diga o assunto"), ({"assunto": "bens"}, "contas ou investimentos"), ({"assunto": "investimentos", "horario": "10h"}, "HH:MM"),
+                        ({"assunto": "investimentos", "dias_antes": 0}, "de 1 a 90 dias"), ({"assunto": "contas", "horario": "9h"}, "HH:MM"),
                         ({"assunto": "contas", "dias_antes": 31}, "de 0 a 30"), ({"assunto": "contas", "dias_antes": "3"}, "de 0 a 30")):
             with self.subTest(a=a), self.assertRaisesRegex(definitions.ToolError, error):
                 self.use(d, **a)
         self.assertEqual(d["ajustes"], {}, "com o erro, nada muda")
+
+    def test_o_investimento_com_o_prazo_da_casa(self):
+        d = {"ajustes": {"inv_aviso": True, "inv_aviso_para": ["person.ana"]}, "investimentos": [cdb(due_d="2027-01-08")]}
+        self.assertIsNone(V.what_to_notify("investimentos", d, TODAY), "faltam 15 dias, e o aviso de início é de 7")
+        self.assertIn("ligado, às 10:30, 15 dias antes e no dia", self.use(d, assunto="investimentos", dias_antes=15, horario="10:30")[0])
+        self.assertEqual(V.what_to_notify("investimentos", d, TODAY)[1], {"i1|2027-01-08": V.BEFORE})
+        self.assertEqual([V.immediately("investimentos", d["ajustes"], datetime(2026, 12, 24, 10, m)) for m in (0, 30)], [False, True])
 
 
 if __name__ == "__main__":

@@ -268,7 +268,7 @@ export function instance(r, ym) {
 }
 // O Outro do Repetir é o fixo de tantos em tantos meses, guardado com freq 'meses' e o cada (24 = a cada 2 anos). As contas são as do calc.py:
 // meses_fixo, repeticao, cada_fixo, ativa_em, ainda_vale
-export const OTHER_UNTIL = { minutos: 600, horas: 10, dias: 365, meses: 120, anos: 10 };  // o número do Outro: de 1 a tanto
+export const OTHER_UNTIL = { minutos: 600, horas: 10, dias: 3650, meses: 600, anos: 50 };  // o número do Outro. A pausa cabe num dia; o resto, só contra um digitado errado
 export const otherNumber = (v, unit) => Number.isInteger(v) && v >= 1 && v <= OTHER_UNTIL[unit] ? v : 0;
 export const recurringMonths = r => r.freq === 'anual' ? 12 : r.freq === 'meses' && otherNumber(r.cada, 'meses') || 1;
 export const repetition = n => n === 12 ? { freq: 'anual' } : n > 1 ? { freq: 'meses', cada: n } : {};

@@ -43,10 +43,10 @@ async def body(r, p):
         tipo: [...li.querySelectorAll('.pill:not(.new-button)')].map(p => p.textContent), nova: li.querySelectorAll('.pill.new-button').length, data: li.querySelector('.news-date')?.textContent || '',
         titulo: li.querySelector('b').textContent, site: li.querySelector('a').textContent, href: li.querySelector('a').href,
         alvo: li.querySelector('a').target }))""")
-    r.eq([x["titulo"] for x in rows], ["Modelo novo da mesma linha", "Atualização de software melhora o Wi-Fi", "Troca da fonte de alimentação em um lote"],
-         "só as 3 mais recentes, das mais novas para as mais antigas")
+    r.eq([x["titulo"] for x in rows], ["Modelo novo da mesma linha", "Atualização de software melhora o Wi-Fi", "Troca da fonte de alimentação em um lote", "Atualização antiga"],
+         "todas, das mais novas para as mais antigas")
     r.eq(rows[1]["tipo"], ["Atualização"], "o tipo de cada uma")
-    r.eq([x["nova"] for x in rows], [1, 1, 1], "1.62.0: a primeira busca, cada uma marcada Nova")
+    r.eq([x["nova"] for x in rows], [1, 1, 1, 1], "1.62.0: a primeira busca, cada uma marcada Nova")
     r.eq(rows[1]["data"], "12 set. 2026", "data por extenso, curta")
     r.eq(rows[2]["data"], "jul. 2026", "só mês e ano quando é o que se sabe")
     r.eq(rows[0]["tipo"], ["Modelo novo", "Boato"], "boato vem marcado")
@@ -65,7 +65,7 @@ async def body(r, p):
     await pg.click('dialog.sheet [data-act="sheet-close"]')
     await pg.wait_for_timeout(400)
     await r.open(pg, "#/i/sal-007", "dialog.sheet .news li")
-    r.eq(await pg.locator("dialog.sheet .news li").count(), 3, "abrir a ficha de novo mostra as novidades guardadas")
+    r.eq(await pg.locator("dialog.sheet .news li").count(), 4, "abrir a ficha de novo mostra as novidades guardadas")
     r.eq(len(sent), n, "sem chamar a IA")
     await pg.click('dialog.sheet [data-act="item-news"]')
     await pg.wait_for_selector("dialog.sheet .inews .wbusy", timeout=4000)
@@ -140,7 +140,7 @@ async def body(r, p):
     ha.ai_reply = lambda kind, payload: json.dumps(NEWS)
     await pg.click('dialog.sheet [data-act="item-news"]')
     await pg.wait_for_selector("dialog.sheet .news li", timeout=10000)
-    r.eq(await pg.locator("dialog.sheet .news li").count(), 3, "Tentar de novo traz as novidades")
+    r.eq(await pg.locator("dialog.sheet .news li").count(), 4, "Tentar de novo traz as novidades")
     instr = ha.calls("POST", "/core/api/services/ai_task")[-1]["body"]["instructions"]
     r.check("Produto: Smart TV 55 polegadas" in instr, "a IA recebe o nome do item")
     await ctx.close()

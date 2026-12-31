@@ -5,7 +5,7 @@ share/correria/central.json (sem segredo: o endereço e as rotas) e atende:
 - POST /api/central/buscar {pergunta, instrucoes, formato, ia?} → {texto, dados?, fontes, modelo}: a busca com fonte.
 - POST /api/central/gerar {ia, task_name, instructions, structure?, anexos?} → {data, ia, modelo, uso}: o mesmo pedido do
 ai_task.generate_data.
-- POST /api/central/transcrever {audio, ia?} → {texto, modelo, uso}: o Falar dos apps; com vozes: true (só o Gemini, até VOICES_S
+- POST /api/central/transcrever {audio, ia?} → {texto, modelo, uso}: o Falar dos apps; com vozes: true (só o Gemini, até voices_seconds()
 segundos), também vozes: [{voz, texto}].
 - POST /api/central/pagina {url} → {url, titulo, texto, html, status, leitor, nome}: uma página que só se monta num navegador, pelo Leitor de página
 (page_reading.py). Não usa chave de IA: vale com ele ligado, mesmo sem dividir as chaves.
@@ -30,7 +30,7 @@ from data import tables
 from integrations import apps as A
 from integrations.page_reader import Refused
 from services.page_reading import ENGINES
-from shared import safe_files, speech_text as F
+from shared import kept_copies, safe_files, speech_text as F
 from ai import ai_files, openrouter
 from ai import private_numbers
 from ai import provider_apis as P
@@ -41,10 +41,8 @@ ROUTE_LIST = {"/api/central/embeddings": "embeddings", "/api/central/buscar": "b
 FAMILY = {k: name for k, name, _ in A.FAMILY}
 DEFAULT_LIMITS = {"gerar": 200, "buscar": 30, "transcrever": 100, "embeddings": 600, "pagina": 30}  # por app e por dia; embeddings, textos por minuto
 LIMIT_OPTIONS = {"gerar": (50, 100, 200, 500, 1000), "buscar": (10, 30, 60, 100), "transcrever": (50, 100, 200, 300), "embeddings": (100, 300, 600, 1200), "pagina": (10, 30, 60, 100)}
-VOICES_S = 390  # A parte de uma conversa gravada (6 min e meio: em base64, ainda cabe nos 20 MB de um pedido ao Google)
-MAX_TEXTS = 100
 MAX_LETTERS = 2000
-MAX_QUESTION = 2000
+MAX_QUESTION = 100_000
 INSTRUCTIONS_LIMIT = 4000
 MAX_INSTRUCTIONS = 200000  # o gerar: o pedido inteiro, como o do ai_task
 AIS = {"correria.claude": ("claude", "Claude (pelo CorrerIA)"), "correria.gemini": ("gemini", "Gemini (pelo CorrerIA)"),
@@ -52,9 +50,13 @@ AIS = {"correria.claude": ("claude", "Claude (pelo CorrerIA)"), "correria.gemini
 AI_NAME = {"claude": "Claude", "gemini": "Gemini", "chatgpt": "ChatGPT", "openrouter": "OpenRouter"}
 # As que pesquisam na internet (o OpenRouter, não). Sem a ia no pedido (o contrato de antes), a busca vai pela primeira destas que tem a chave
 SEARCH_ORDER = ("gemini", "claude", "chatgpt")
-COST_DAYS = 120
 HERE = "correria"  # a Conversa, as IAs conectadas e o Testar contam no limite do Leitor de página; os assuntos acompanhados, no de pesquisas
 PAGE_STATUS = {"link": 400, "desligado": 403, "sem_leitor": 503, "ocupado": 503}  # o resto é do site: 502
+
+
+def voices_seconds():
+    """A parte de uma conversa gravada que cabe, em base64, num pedido ao Google: 6 min e meio nos 20 MB de hoje."""
+    return int(ai_files.attachments_mb() * 19.5) // 30 * 30
 
 
 def limits(v):
@@ -123,9 +125,10 @@ class Central:
         out = {"versao": 1, "url": url, "ip_url": ip_url, **({"pagina": {"rota": "/api/central/pagina"}} if page else {})}
         if not cfg.get("central_apps"):
             return out
+        out["limites"] = {"pedido_mb": ai_files.attachments_mb(), "textos_por_pedido": tables.service_limit("gemini", "textos_por_pedido")}
         if cfg.get("gemini_chave"):
             out["embeddings"] = {"modelo": P.embedding_model(), "dim": P.DIM, "rota": "/api/central/embeddings"}
-            out["transcrever"] = {"id": F.GEMINI, "nome": AIS[F.GEMINI][1], "modelo": P.speech_model("gemini"), "rota": "/api/central/transcrever", "vozes": VOICES_S, "aviso": tables.speech_notice(F.GEMINI)}
+            out["transcrever"] = {"id": F.GEMINI, "nome": AIS[F.GEMINI][1], "modelo": P.speech_model("gemini"), "rota": "/api/central/transcrever", "vozes": voices_seconds(), "aviso": tables.speech_notice(F.GEMINI)}
         # As falas em texto que aceitam a ia no pedido (o transcrever de cima, sem ela, é sempre o Gemini)
         speeches = [i for i in (F.GEMINI, F.CHATGPT) if cfg.get(f"{AIS[i][0]}_chave")]
         if speeches:
@@ -251,8 +254,9 @@ class Central:
         texts, kind = c.get("textos"), c.get("tipo") or "SEMANTIC_SIMILARITY"
         if kind not in P.TASK_TEXT:
             raise ValueError("tipo: " + ", ".join(P.TASK_TEXT) + ".")
-        if not isinstance(texts, list) or not 1 <= len(texts) <= MAX_TEXTS:
-            raise ValueError(f"textos: uma lista de 1 a {MAX_TEXTS} textos.")
+        most = tables.service_limit("gemini", "textos_por_pedido")
+        if not isinstance(texts, list) or not 1 <= len(texts) <= most:
+            raise ValueError(f"textos: uma lista de 1 a {most} textos.")
         if any(not isinstance(t, str) or not t.strip() or len(t) > MAX_LETTERS for t in texts):
             raise ValueError(f"textos: cada um com 1 a {MAX_LETTERS} letras.")
         return {"textos": [private_numbers.clean(t) for t in texts], "tipo": kind}
@@ -331,8 +335,8 @@ class Central:
         except (KeyError, TypeError, ValueError, binascii.Error):
             raise ValueError("audio: o som em base64 (PCM de 16 kHz, 16 bits, mono).") from None
         voices = c.get("vozes") is True
-        if not F.PCM_MIN <= len(pcm) <= (F.PCM_RATE * 2 * VOICES_S if voices else F.PCM_MAX):
-            raise ValueError("audio: de 0,4 segundo a " + ("6 minutos e meio." if voices else "2 minutos."))
+        if not F.PCM_MIN <= len(pcm) <= (F.PCM_RATE * 2 * voices_seconds() if voices else F.PCM_MAX):
+            raise ValueError("audio: de 0,4 segundo a " + (f"{voices_seconds() / 60:g}".replace(".", ",") + " minutos." if voices else "5 minutos."))
         ia = c.get("ia") or F.GEMINI
         if ia not in (F.GEMINI, F.CHATGPT):
             raise ValueError(f"ia: {F.GEMINI} ou {F.CHATGPT}.")
@@ -424,10 +428,11 @@ class Costs:
 
     def __init__(self, file, read=None, write=None):
         """ler(arq) e gravar(arq, dicionário): onde o app guarda (o banco)."""
+        self.options = dict  # as opções da casa: por quantos dias guardar
         self.file, self.lock, self._read, self._write = file, threading.Lock(), read or safe_files.read_dict, write or _write_json
 
     def record(self, kind, model, usage, now=None):
-        now = now or datetime.now()
+        now, keep = now or datetime.now(), kept_copies.usage_days(self.options())
         usd, no_price = P.account(model, usage, now.date())
         with self.lock:
             d = self._read(self.file)
@@ -441,7 +446,7 @@ class Costs:
             ia = P.provider(model)
             if ia:  # A IA de cada tipo (o Agrupar por IA do Uso da IA)
                 t["ia"] = ia
-            for stale in sorted(days)[:-COST_DAYS]:
+            for stale in kept_copies.surplus(sorted(days, reverse=True), keep):
                 del days[stale]
             self._write(self.file, {"dias": days})
         return usd

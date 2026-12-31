@@ -5,7 +5,7 @@ import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { AppMessages, VALID_MS, MAX_VOICE_NOTES } from "../rootfs/app/shared/app-messages.js";
+import { AppMessages, VALID_MS } from "../rootfs/app/shared/app-messages.js";
 
 const NOW = new Date(2026, 11, 31, 23, 50).getTime();
 const MIN = 60000;
@@ -99,13 +99,13 @@ describe("recados: guardar e fazer", () => {
     assert.equal(a.r.esperando().length, 1);
     mock.timers.tick(MIN);
     assert.equal(a.r.esperando().length, 0);
-    const fullScreen = Array.from({ length: MAX_VOICE_NOTES }, (_, i) => ({ id: `my425arm-${String(i).padStart(8, "0")}`, em: Date.now(), evento: "cronologia_pontos", dados: { n: i + 1 } }));
+    const fullScreen = Array.from({ length: 900 }, (_, i) => ({ id: `my425arm-${String(i).padStart(8, "0")}`, em: Date.now(), evento: "cronologia_pontos", dados: { n: i + 1 } }));
     fs.writeFileSync(file("resolvia"), JSON.stringify({ recados: fullScreen }));
     const another = send();
-    another.guardar("cronologia_pontos", { n: MAX_VOICE_NOTES + 1 });
+    another.guardar("cronologia_pontos", { n: 901 });
     const queue = json(file("resolvia")).recados;
-    assert.deepEqual([queue.length, queue[0].dados.n, queue.at(-1).dados.n], [MAX_VOICE_NOTES, 2, MAX_VOICE_NOTES + 1]);
-    for (let i = 0; i < 8; i++) another.guardar("cronologia_pontos", { n: `g${i}`, tarefas: ["x".repeat(99000)] });
+    assert.deepEqual([queue.length, queue[0].dados.n, queue.at(-1).dados.n], [901, 1, 901], "nenhum sai por serem muitos");
+    for (let i = 0; i < 8; i++) another.guardar("cronologia_pontos", { n: `g${i}`, tarefas: ["x".repeat(990000)] });
     assert.deepEqual(json(file("resolvia")).recados.map((r) => r.dados.n), ["g3", "g4", "g5", "g6", "g7"]);
   });
 

@@ -123,7 +123,7 @@ class TheAnswer(unittest.TestCase):
         self.assertEqual(T.explain("multiple_shipments"), "Esse código vale por várias encomendas. Acompanhe cada uma pelo código dela.")
         self.assertEqual(T.explain("codigo_que_nao_existe"), "O PacoteVício não respondeu. Tente de novo daqui a pouco.")
         for code in E.NO_NEWS:
-            self.assertIn(code, T.MESSAGES)
+            self.assertNotEqual(T.explain(code), T.explain("codigo_que_nao_existe"), code)
 
 
 class TheHours(unittest.TestCase):
@@ -303,7 +303,7 @@ class OnTheServer(ServerBase):
         self.assertTrue(self.correct("/api/encomendas")["ligado"], "sem a leitura de e-mails")
 
     def test_the_key(self):
-        self.assertEqual(self.j("/api/rastreio/chave", {"chave": "sk-123"})[1]["erro"], "Essa chave parece incompleta. A chave do PacoteVício começa com pv1_.")
+        self.assertEqual(self.j("/api/rastreio/chave", {"chave": "tvly-inventada"})[1]["erro"], "Essa chave é do Tavily. Cole a do PacoteVício.")
         self.assertEqual(self.j("/api/rastreio/chave", {"chave": OTHER_KEY})[1]["erro"], T.explain("invalid_api_key"))
         r = self.on()
         self.assertEqual((r["chave"], r["cota"]), ("••••" + KEY[-4:], {"limite": 1000, "usado": 0, "volta": "26/01/2027"}))

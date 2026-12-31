@@ -205,9 +205,9 @@ class TestNew(unittest.TestCase):
 
     def test_avulsa(self):
         d = data()
-        cid = I.new_one(d, {"descricao": "  Conserto  " + "x" * 200, "valor": "99.999", "vencimento": "2026-11-30", "categoria": "c-casa"})
+        cid = I.new_one(d, {"descricao": "  Conserto  " + "x" * 300, "valor": "99.999", "vencimento": "2026-11-30", "categoria": "c-casa"})
         l = d["lancamentos"][-1]
-        self.assertEqual((l["id"], len(l["descricao"]), l["valor"], l["data"], l["pago"], l["categoria"]), (cid, 120, 100.0, "2026-11-30", False, "c-casa"))
+        self.assertEqual((l["id"], len(l["descricao"]), l["valor"], l["data"], l["pago"], l["categoria"]), (cid, 200, 100.0, "2026-11-30", False, "c-casa"))
         self.assertTrue(l["descricao"].startswith("Conserto"))
 
     def test_no_fim_do_mes(self):
@@ -356,9 +356,9 @@ class TestContractEdges(unittest.TestCase):
 
     def test_nova_limpa_o_que_vem(self):
         d = self.base()
-        cid = I.new_one(d, {"descricao": "  " + "x" * 200, "valor": "45.678", "vencimento": "2026-11-30", "categoria": "c-nao-existe", "repete": "semanal"})
+        cid = I.new_one(d, {"descricao": "  " + "x" * 300, "valor": "45.678", "vencimento": "2026-11-30", "categoria": "c-nao-existe", "repete": "semanal"})
         l = d["lancamentos"][0]
-        self.assertEqual((cid, len(l["descricao"]), l["valor"], l["categoria"], d["recorrencias"]), (l["id"], 120, 45.68, "", []), "repete desconhecido vira conta avulsa")
+        self.assertEqual((cid, len(l["descricao"]), l["valor"], l["categoria"], d["recorrencias"]), (l["id"], 200, 45.68, "", []), "repete desconhecido vira conta avulsa")
         for body, msg in (({"descricao": "A", "valor": "abc", "vencimento": "2026-11-30"}, "Coloque o valor"),
                            ({"descricao": "A", "valor": -3, "vencimento": "2026-11-30"}, "Coloque o valor"),
                            ({"descricao": "A", "valor": 3, "vencimento": "30/11/2026"}, "vencimento inválida")):
@@ -542,11 +542,11 @@ class TestPaidOnAnotherDay(unittest.TestCase):
     """A data do pagar (o CronologIA manda o dia em que a conta foi paga), de hoje até 60 dias atrás."""
 
     def test_o_dia_que_vale(self):
-        for v, day in ((None, None), ("", None), ("2026-11-15", TODAY), ("2026-11-01", date(2026, 11, 1)), ("2026-09-16", date(2026, 9, 16))):
+        for v, day in ((None, None), ("", None), ("2026-11-15", TODAY), ("2026-11-01", date(2026, 11, 1)), ("2026-09-16", date(2026, 9, 16)), ("2025-01-10", date(2025, 1, 10))):
             with self.subTest(v=v):
                 self.assertEqual(I.payment_day(v, TODAY), day)
-        for v in ("2026-11-16", "2026-09-15", "15/11/2026", "2026-11-31", "20261110", "2026-11-1", "ontem", 20261110, True, ["2026-11-10"], {}):
-            with self.subTest(v=v), self.assertRaisesRegex(ValueError, "^O dia do pagamento vai de hoje até 60 dias atrás.$"):
+        for v in ("2026-11-16", "15/11/2026", "2026-11-31", "20261110", "2026-11-1", "ontem", 20261110, True, ["2026-11-10"], {}):
+            with self.subTest(v=v), self.assertRaisesRegex(ValueError, "^O dia do pagamento vai até hoje.$"):
                 I.payment_day(v, TODAY)
         self.assertEqual(I.payment_day(date.today().isoformat()), date.today(), "sem o hoje, o do relógio")
 

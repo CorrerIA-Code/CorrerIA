@@ -434,14 +434,14 @@ class TestEvolution(_InvestScreen):
         self.assertEqual(self.stat()[1][0], "Em 7 anos")
         self.assertEqual(self.stored_ui().get("gAnos"), 7, "o horizonte fica guardado")
 
-    def test_horizonte_outro_fora_de_1_a_50_nao_muda(self):
+    def test_horizonte_outro_fora_da_faixa_nao_muda(self):
         self.invest(base(bancos=BANKS, investimentos=[PRE]), ui={"sec": "evolucao", "gAnos": 5})
         self.click('#app [data-a="g-anos-outro"]')
-        for v in ("0", "51", "", "abc"):  # Campo de texto; o que não é dígito sai ao digitar
+        for v in ("0", "101", "", "abc"):  # Campo de texto; o que não é dígito sai ao digitar
             with self.subTest(v=v):
                 self.pg.fill("#horizon-years", v)
                 self.click('.page-sheet [data-a="g-anos-ok"]')
-                self.assertEqual(self.notice(), "Escolha de 1 a 50 anos.")
+                self.assertEqual(self.notice(), "Escolha de 1 a 100 anos.")
                 self.assertEqual(self.sheet(), "Horizonte da projeção", "a janela fica aberta")
                 self.assertEqual(self.js("T.S.ui.gAnos"), 5)
         # Campo de texto, sem as setas do navegador; o que não é dígito sai ao digitar

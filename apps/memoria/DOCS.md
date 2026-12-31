@@ -48,7 +48,7 @@ A partir de 1000 pixels de largura, a barra de baixo vira a barra lateral, com a
 - **Continuar**, no **Adicionar**, abre a última folha que você escreveu hoje, em qualquer aparelho.
 - **Adicionar e abrir outro**, ao lado do **Adicionar**, cria e deixa a janela aberta, limpa, para o próximo. No bloco, com a mesma categoria, de quem é e o papel.
 
-O **⋯** da folha tem o horário próprio, mover para outro bloco, **Adicionar link**, copiar o texto, **Wi-Fi da visita**, **Versões desta folha** e apagar. Com algum item marcado, também **Limpar marcados**, com **Desfazer**. A folha apagada fica 30 dias em **Mais › Configurações › Dados › Apagados**.
+O **⋯** da folha tem o horário próprio, mover para outro bloco, **Adicionar link**, copiar o texto, **Wi-Fi da visita**, **Versões desta folha** e apagar. Com algum item marcado, também **Limpar marcados**, com **Desfazer**. A folha apagada fica em **Mais › Configurações › Dados › Apagados**.
 
 **Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O MemorIA guarda uma versão quando a folha muda depois de uma hora parada, e nenhuma sai.
 
@@ -311,7 +311,7 @@ Em **Mais › Gráficos**: só os que dizem se algo vai bem ou mal. O que precis
 - **Ritmo de escrita**: as folhas novas por mês nos últimos 6 meses; em vermelho quando o mês passado teve menos da metade da média dos 4 de antes.
 - **Quem escreve** (com o **Controle por pessoa**): as últimas 4 semanas e as 4 de antes. Em vermelho quando se escreveu menos da metade de antes ou quando só uma pessoa escreveu e há mais gente. Aparece com 2 semanas de histórico.
 
-O MemorIA guarda por 400 dias quem escreveu, em que bloco e em que dia, e desde quando cada item com caixa está aberto, sem o texto dele. O histórico entra no backup, e o **Começar do zero** apaga.
+O MemorIA guarda quem escreveu, em que bloco e em que dia, e desde quando cada item com caixa está aberto, sem o texto dele. Fica para sempre; para apagar o mais velho, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. O histórico entra no backup, e o **Começar do zero** apaga.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
@@ -363,7 +363,7 @@ Uma rotina do CronologIA ou uma tarefa do ResolvIA pode levar a folha que explic
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/falar.webp" width="260" alt="O Falar"></p>
 
-O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
+O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São 2 minutos de cada vez, de início; em **Configurações › Integrações › Falar › Mais opções**, escolha de 1 a 5. O que você falou vira texto, e você confere antes de guardar.
 
 Fale a anotação: «reunião de sexta: levar o orçamento e confirmar o horário com a Ana». A IA organiza o texto, e você revisa antes de criar a folha. Fica também em **Adicionar › Falar**.
 
@@ -470,7 +470,7 @@ Desligada, somem a leitura por IA (o **Organizar**, as fotos e o **Digitalizar c
 2. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**.
 3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA**, **ChatGPT pelo CorrerIA** ou **OpenRouter pelo CorrerIA**.
 
-- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele, até 5 de cada vez e 20 MB ao todo.
+- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele. Se passarem do tamanho que cabe num pedido, a tela diz.
 - O **OpenRouter pelo CorrerIA** tem modelos grátis, com limite por dia. Ele não lê PDF nem pesquisa na internet, e alguns modelos dele não leem foto.
 - Cada módulo tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os módulos**.
 - Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O MemorIA fica sem IA até você escolher outra: ele nunca troca sozinho.
@@ -500,7 +500,7 @@ Sem IA configurada, todo o resto funciona. A mensagem colada vira uma folha do j
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
-- São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
+- As frases vão em toda pergunta à IA, e cada uma gasta um pouco. Quando já somam bastante, o cartão diz quanto. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
 
@@ -658,7 +658,9 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 **Criar backup** grava um `.zip` em `share/memoria`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\memoria`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
-**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão também conta. Com pouco espaço livre no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+
+Em **Mais opções**, você escolhe de quantos em quantos dias ele cria, quantos backups ficam e quanto espaço deixar livre. Cada backup ocupa espaço: o tamanho aparece no **Ver backups**. Com **Todos**, nenhum sai enquanto houver espaço.
 
 Quem não preencheu nada não ganha backup sozinho.
 
@@ -666,7 +668,7 @@ Quem não preencheu nada não ganha backup sozinho.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/apagados.webp" width="260" alt="Os Apagados"></p>
 
-As folhas e os blocos apagados nos últimos 30 dias. **Trazer de volta** põe cada um no lugar, com os horários e o que estava marcado no Agora. A folha de um bloco também apagado volta depois do bloco. O **Começar do zero** esvazia a lista.
+As folhas e os blocos apagados ficam aqui por 30 dias, ou o tempo que você escolher em **Mais opções**. **Trazer de volta** põe cada um no lugar, com os horários e o que estava marcado no Agora. A folha de um bloco também apagado volta depois do bloco. O **Começar do zero** esvazia a lista.
 
 ### Importar
 
@@ -679,7 +681,7 @@ As folhas e os blocos apagados nos últimos 30 dias. **Trazer de volta** põe ca
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
-O MemorIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
+O MemorIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as mais recentes das automáticas e das de antes: uma automática nunca tira a de antes de uma mudança. Quantas ficam, você escolhe em **Mais opções**. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
 ### Se os dados não abrirem
 
@@ -695,6 +697,8 @@ Um cartão onde o MemorIA começa diz **Os dados não abriram** e de quando é a
 ### O banco de dados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
+Em **Mais opções**, você escolhe por quanto tempo guardar o Uso da IA e, onde há gráficos com histórico, o histórico deles. Nos módulos que guardam fotos, também o tamanho das novas: a maior mostra a letra miúda de um contrato e ocupa mais espaço.
 
 Os blocos, as folhas, as configurações, os apagados, as versões de cada folha, o histórico dos Gráficos e o Uso da IA ficam num banco SQLite, o `/data/memoria.db`, que entra no backup do Home Assistant. As fotos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
 

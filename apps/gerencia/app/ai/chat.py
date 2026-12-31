@@ -16,12 +16,13 @@ from services import investment_tax
 from services import overdue
 from data import tables
 from integrations import shared_data
-from shared import manual
+from shared import chat_turns, manual
 from services import refund
+from shared.text_sizes import TEXT
 
-MAX_SAVED = 60   # mensagens que ficam guardadas
-MAX_HISTORY = 16   # as últimas que vão para a IA, para ela lembrar da conversa
-MAX_TEXT = 2000     # uma mensagem da pessoa
+SHOWN = 60       # as que a janela abre mostrando; as de antes vêm quando a pessoa pede. Nenhuma sai
+MAX_TEXT = TEXT     # cada mensagem de antes, no pedido: o tamanho que a IA relê. A de agora vai inteira
+MESSAGE = 60_000    # só contra um texto que nenhuma IA leria de uma vez
 MAX_SCREEN = 3000      # o texto da tela que a pessoa está vendo
 MAX_ANSWER = 4000
 LATE_SHOWN = 40  # as contas atrasadas que vão uma a uma, com o id para pagar
@@ -58,9 +59,14 @@ class Conversation:
         return [x for x in m if isinstance(x, dict) and x.get("papel") in ("eu", "ia")] if isinstance(m, list) else []
 
     def save(self, messages):
-        messages = messages[-MAX_SAVED:]
         self.write({"mensagens": messages})
         return messages
+
+    def view(self, messages=None, n=SHOWN):
+        """{mensagens: as últimas n, antigas: quantas há antes delas}."""
+        every_one = self.read() if messages is None else messages
+        n = max(1, n)
+        return {"mensagens": every_one[-n:], **({"antigas": len(every_one) - n} if len(every_one) > n else {})}
 
     def append(self, *new_list):
         with self.lock:
@@ -99,6 +105,25 @@ def bills_to_pay(d, today):
         return shared_data.list_items(d, today, today + timedelta(days=45), today)["contas"]
     except (ValueError, KeyError, TypeError):
         return []
+
+
+def message(value):
+    """O que a pessoa escreveu, inteiro. O que passa de MESSAGE é recusado, e não cortado."""
+    text = str(value or "").strip()
+    if len(text) > MESSAGE:
+        raise ValueError("A mensagem é comprida demais. Mande em partes.")
+    return text
+
+
+def _said(m, last):
+    text = str(m.get("texto") or "").strip()
+    return text if last or len(text) <= MAX_TEXT else text[:MAX_TEXT] + " […]"
+
+
+
+def remembered(history_log):
+    """As mensagens que a IA relê: as últimas que cabem."""
+    return chat_turns.last_that_fit(history_log, lambda m: len(_said(m, m is history_log[-1])))
 
 
 def _more(L, total, shown, the_what):
@@ -276,6 +301,7 @@ def benefit_rows(d, today):
                 status = f"sobram {calc.fmt_num(cb['restante'] or 0, 0)} de {calc.fmt_num(calc.num(b.get('total')), 0)}"
             status += (f", até {cb['ate']}" if cb.get("ate") else "") + (" (vencido)" if cb.get("vencido") else "")
             L.append(f"{b.get('nome', '')} | {calc.source_of_benefit(b, d, today)['nome']} | {' '.join(str(b.get('descricao') or '').split())[:120] or '-'} | {status}")
+        _more(L, len(others_b), 30, "benefícios")
 
     thousand = [b for b in d.get("beneficios", []) if isinstance(b, dict) and b.get("tipo") == "milhas"]
     if thousand:  # Mais › Benefícios › Milhas: o saldo de hoje, o nível, o que vence e o que dá para trocar
@@ -285,6 +311,7 @@ def benefit_rows(d, today):
             due = f"{calc.fmt_num(m['vence']['qtd'], 0)} em {m['vence']['data']}" if m["vence"] else "-"
             of_it = "; ".join(f"{r['nome']} ({calc.fmt_num(r['milhas'], 0)})" for r in m["da"][-5:]) or "-"
             L.append(f"{b.get('nome', '')} | {b.get('pessoa') or '-'} | {calc.fmt_num(m['saldo'], 0)} | {b.get('nivel') or '-'} | {due} | {of_it}")
+        _more(L, len(thousand), 20, "programas")
     if financing.is_enabled(d) and d.get("financiamentos"):
         L.append("\nFinanciamentos (nome | falta para quitar hoje | parcelas que faltam | próxima | acaba em | juros até o fim):")
         for f in d["financiamentos"]:
@@ -295,6 +322,7 @@ def benefit_rows(d, today):
         L.append(f"\nReembolsos que faltam cair, {_brl(sum(i['espera'] for i in back))} (gasto | data | quanto espera | de quem | situação | prazo):")
         L += [f"{i['nome']} | {i['data']} | {_brl(i['espera'])} | {i['quem']} | {refund.written_state(i)}"
               + (" (passou do prazo)" if i["passou"] else "") + f" | {i['prazo'] or 'sem'}{' dias' if i['prazo'] else ''}" for i in back[:30]]
+        _more(L, len(back), 30, "reembolsos")
     if d.get("cofrinhos"):  # O dinheiro de cada criança, que não é da casa
         L.append("\nCofrinhos (de quem | tem | quer comprar):")
         L += [f"{c['nome']} | {_brl(c['saldo'])} | " + (f"{c['quer']} ({_brl(c['custa'])}, faltam {_brl(c['falta'])})" if c.get("quer") else "-") for c in piggy_bank.summary(d)]
@@ -316,6 +344,7 @@ def benefit_rows(d, today):
                    else f"faltam {_brl(pr['falta'])} (tem {_brl(pr['tem'])}{' de média' if m.get('tipo') == 'gasto' else ''})")
             name = ("nível " if m.get("nivel") else "") + str(m.get("ganha") or "")
             L.append(f"{name} | {calc.source_of_benefit(m, d, today)['nome']} | {cond} | {status}")
+        _more(L, len(goals), 30, "oportunidades")
     return L
 
 
@@ -344,8 +373,8 @@ def whatsapp_instructions(d, history_log, user_id="", today=None, channel="whats
     name = (user_id or "").split(" ")[0]
     parts = [(CORRERIA if channel == "correria" else WHATSAPP) + (f"\nQuem está conversando: {name}." if name else ""),
               "Dados do GerencIA:\n" + summary(d, today, assets, extras)]
-    conversation = [("IA: " if m.get("papel") == "ia" else "Pessoa: ") + str(m.get("texto") or "").strip()[:MAX_TEXT]
-                for m in history_log[-MAX_HISTORY:] if str(m.get("texto") or "").strip()]
+    conversation = [("IA: " if m.get("papel") == "ia" else "Pessoa: ") + _said(m, m is history_log[-1])
+                for m in remembered(history_log) if str(m.get("texto") or "").strip()]
     parts.append("A conversa (a última mensagem é a que você responde agora):\n" + "\n".join(conversation))
     if of_manual:
         parts.append(of_manual)
@@ -379,8 +408,8 @@ def instructions(d, history_log, screen="", tab="", user_id="", today=None, atta
     parts.append("Dados do GerencIA:\n" + summary(d, today, assets, extras))
     parts.append(ACTION_RULES)
     conversation = []
-    for m in history_log[-MAX_HISTORY:]:
-        txt = str(m.get("texto") or "").strip()
+    for m in remembered(history_log):
+        txt = _said(m, m is history_log[-1])
         if m.get("papel") == "ia":
             done = _actions_summary(m)
             conversation.append("IA: " + txt + (f" [{done}]" if done else ""))
@@ -434,7 +463,7 @@ def clear_payable(item_list, d, today=None):
     except (ValueError, KeyError, TypeError):
         open_ones = {}
     out, seen_items = [], set()
-    for it in (item_list or [])[:20]:
+    for it in item_list or []:
         if not isinstance(it, dict):
             continue
         c = open_ones.get(str(it.get("id") or ""))

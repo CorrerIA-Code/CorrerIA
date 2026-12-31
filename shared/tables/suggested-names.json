@@ -2,9 +2,10 @@
  "name": "suggested-names",
  "updated": "2026-12-29",
  "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/suggested-names.json",
- "about": "Os nomes que os módulos sugerem e ninguém publica juntos: os programas de milhas e os níveis de conta e de cartão, no GerencIA, e o clube de cada rede, no EconomIA. Cada empresa diz o nome no site dela. redes: as palavras do nome da loja, sem maiúsculas nem acentos; nome vazio: o clube só junta pontos e não muda o preço da prateleira. O que a pessoa já escreveu não muda.",
+ "about": "Os nomes que os módulos sugerem e ninguém publica juntos: os programas de milhas e os níveis de conta e de cartão, no GerencIA, e o clube de cada rede, no EconomIA. Cada empresa diz o nome no site dela. redes: as palavras do nome da loja, sem maiúsculas nem acentos; nome vazio: o clube só junta pontos e não muda o preço da prateleira. garantia_meses: até quantos meses o cartão costuma somar à garantia do fabricante, o que o GerencIA propõe até a pessoa escrever o do cartão dela. O que a pessoa já escreveu não muda.",
  "data": {
   "milhas": ["AAdvantage", "Azul Fidelidade", "ConnectMiles", "Esfera", "LATAM Pass", "Livelo", "Smiles", "TAP Miles&Go"],
+  "garantia_meses": 12,
   "niveis": ["Black", "Platinum", "Gold", "Infinite", "Signature", "Ultravioleta", "Personnalité", "Principal", "Prime", "Select", "Estilo", "Exclusive", "One", "Win"],
   "clubes": [
    {"redes": ["giassi"], "nome": "Amigo Giassi"},

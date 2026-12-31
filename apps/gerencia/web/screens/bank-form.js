@@ -20,6 +20,7 @@ import { bankSuggestions } from "./more-sections.js";
 import { OFFERS_URL, loadOpportunities, urlDomain } from "./opportunities.js";
 import { oportOn } from "./promotions.js";
 import { subOptions } from "./settings.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // sem o cartão de crédito: Débito ou Pix; numa conta sem cartão de débito (Mais › Bancos), só Pix. Os cartões globais de cada conta (débito
 // e crédito, cada um na sua moeda; o de crédito com ou sem adicional)
@@ -122,7 +123,7 @@ export function collapsed(id, title, n, body, iconName = 'archive', showCount = 
 const closingLevel = (c, i, k, name) => html`<div class="level-c form-field fold-c" data-fold="nivel:${i}:${k}" ?data-fechado=${FB.id}><div class="lbl">${name}</div>${levelField(c, i, k, name)}</div>`;
 function levelField(c, i, k, label) {
   const v = String(c[k] || '');
-  if ((c._outro || {})[k]) return html`<input class="inp" data-fbc="${k}" data-i="${i}" .value=${valorVivo(v)} placeholder="Escreva o nível" autocomplete="off" maxlength="30" aria-label="${label}">`;
+  if ((c._outro || {})[k]) return html`<input class="inp" data-fbc="${k}" data-i="${i}" .value=${valorVivo(v)} placeholder="Escreva o nível" autocomplete="off" maxlength="${NAME}" aria-label="${label}">`;
   // Os níveis em botões, com o Nenhum e o Outro
   const names = suggested('niveis'), ops = !v || names.includes(v) ? names : [v, ...names];
   const icn = k === 'cartao_nivel' ? 'card' : 'gift';
@@ -288,15 +289,15 @@ export function saveBank(isOther) {
       // O adicional do crédito global e para quem é; O do débito global também
       for (const g of ['debito_global', 'credito_global']) {
         if (k[g] && c[g + '_adicional']) k[g + '_adicional'] = true;
-        if (k[g + '_adicional'] && String(c[g + '_para'] || '').trim()) k[g + '_para'] = String(c[g + '_para']).trim().slice(0, 30);
+        if (k[g + '_adicional'] && String(c[g + '_para'] || '').trim()) k[g + '_para'] = String(c[g + '_para']).trim().slice(0, NAME);
       }
-      const txt = x => String(x || '').trim().slice(0, 30);
+      const txt = x => String(x || '').trim().slice(0, NAME);
       if (txt(c.nivel)) k.nivel = txt(c.nivel);
       if (k.cartao && txt(c.cartao_nivel)) k.cartao_nivel = txt(c.cartao_nivel);
       const lim = Math.round((moneyNum(c.limite) || 0) * 100) / 100;
       if (k.cartao && lim > 0) k.limite = lim;
       const addl = k.cartao ? (c.adicionais || []).map(a => {
-        const x = { id: a.id || 'a-' + uid(), pessoa: String(a.pessoa || '').trim().slice(0, 40) };
+        const x = { id: a.id || 'a-' + uid(), pessoa: String(a.pessoa || '').trim().slice(0, NAME) };
         const la = Math.round((moneyNum(a.limite) || 0) * 100) / 100;
         if (a.mesmo_limite) x.mesmo_limite = true;  // Divide o limite do cartão principal
         else if (la > 0) x.limite = la;

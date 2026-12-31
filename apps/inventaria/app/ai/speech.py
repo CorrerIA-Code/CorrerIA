@@ -15,7 +15,7 @@ import settings
 
 VOICE_RATE = 16000
 VOICE_MIN = int(VOICE_RATE * 2 * 0.4)  # menos de 0,4 s: não falou nada
-VOICE_MAX = VOICE_RATE * 2 * 125  # pouco mais de 2 minutos
+VOICE_MAX = VOICE_RATE * 2 * 305  # pouco mais de 5 minutos, o maior Falar por até
 # O motivo em frases curtas, sem parêntese, dizendo o que a pessoa ganha (o mesmo nos 8 apps)
 VOICE_HOWTO = ("Para falar em vez de digitar, o Home Assistant precisa de um assistente de voz com fala para texto. "
                "Crie um no Home Assistant, em Configurações › Assistentes de voz. Com o Home Assistant Cloud, ele já vem pronto.")
@@ -146,7 +146,7 @@ def voice_text(pcm: bytes) -> dict:
     if len(pcm) < VOICE_MIN:
         raise settings.ApiError(422, "Não ouvi nada. Toque no microfone e fale.")
     if len(pcm) > VOICE_MAX:
-        raise settings.ApiError(413, "Fale até 2 minutos de cada vez.")
+        raise settings.ApiError(413, "Fale até 5 minutos de cada vez.")
     e = voice_engine()
     if not e:
         raise settings.ApiError(504, settings.HA_MUTE) if _voice_cache.get("fora") else settings.ApiError(409, VOICE_HOWTO)
@@ -214,4 +214,4 @@ def ai_from_speech(body: dict) -> dict:
             call.result = "formato"
             raise
     items = photo_items.clean_ai_items(parsed, room, per_item=True)
-    return {"items": items, "room": photo_items.common_room(items)}
+    return {"items": items, "room": photo_items.common_room(items), **photo_items.left_out(parsed)}

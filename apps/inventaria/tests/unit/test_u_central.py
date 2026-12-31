@@ -397,10 +397,11 @@ class ViaCorreria(WithCorreria):
         a = self.cr.requests[-1][2]["anexos"]
         self.assertEqual(a, [{"nome": "arquivo-1.jpg", "tipo": "image/jpeg", "base64": jpg}], "o nome do arquivo não vai")
         self.assertEqual(self.media_folder(), [], "nada na pasta media")
-        # mais de 5: o limite do CorrerIA, dito antes de ir
+        # o que passa do tamanho de um pedido: dito antes de ir
         n = len(self.cr.requests)
-        e = self.assertApiError(400, S.ai_chat, {"messages": [{"role": "user", "text": "e estas?"}], "anexos": [{"b64": jpg}] * 6}, None)
-        self.assertEqual(e.msg, C.LIMIT)
+        with mock.patch.object(C, "REQUEST_MB", 0):
+            e = self.assertApiError(400, S.ai_chat, {"messages": [{"role": "user", "text": "e estas?"}], "anexos": [{"b64": jpg}] * 2}, None)
+        self.assertEqual(e.msg, C.limit_text(0))
         self.assertEqual(len(self.cr.requests), n)
         # sem arquivo, a de conversar, pelo Home Assistant
         self.ha.ai_reply = lambda kind, payload: "Pelo Home Assistant."

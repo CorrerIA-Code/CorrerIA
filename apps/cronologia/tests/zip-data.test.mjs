@@ -8,7 +8,7 @@ import fs from "./_source.mjs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { crc32, makeZip, readZip } from "../rootfs/app/shared/zip.js";
-import { appData, eventsCSV, pointsCSV, backupZip, parseImport, Backups, MAX_BACKUPS, summarize, listVersions, readVersion, fileStamp, VERSION_RE, zipEntries } from "../rootfs/app/data/data.js";
+import { appData, eventsCSV, pointsCSV, backupZip, parseImport, Backups, summarize, listVersions, readVersion, fileStamp, VERSION_RE, zipEntries } from "../rootfs/app/data/data.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { parseICS } from "../frontend/src/screens/calendar/ics.js";
 
@@ -349,7 +349,7 @@ describe("data: the share folder (Backups)", () => {
     fs.writeFileSync(path.join(dir, "outro.zip"), "x");
     b.save(zip);
     const l = b.list().backups;
-    assert.equal(l.length, MAX_BACKUPS);
+    assert.equal(l.length, 10);
     assert.equal(fs.readdirSync(dir).filter((f) => f.endsWith(".tmp")).length, 0);
     assert.ok(fs.existsSync(path.join(dir, "outro.zip")), "what is not a backup stays");
   });

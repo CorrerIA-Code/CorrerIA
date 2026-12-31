@@ -26,8 +26,8 @@ _PHOTO_FIELDS = ("nome", "valor", "categoria", "duracao_dias", "usado_em", "deta
 
 
 def _came_list(attachment, attachment_list) -> list:
-    """As fotos da mensagem, na ordem em que vieram (anexos, até 6; ou só o anexo)."""
-    return [x for x in (attachment_list if isinstance(attachment_list, list) and attachment_list else [attachment]) if isinstance(x, dict)][:6]
+    """As fotos da mensagem, na ordem em que vieram (anexos; ou só o anexo)."""
+    return [x for x in (attachment_list if isinstance(attachment_list, list) and attachment_list else [attachment]) if isinstance(x, dict)]
 
 
 def _numbers(v, n, where) -> list | None:
@@ -196,16 +196,9 @@ def _attachment_photo(attachment) -> str:
     return photos.save_photo({"full": b64})["file"]
 
 
-# Todas as fotos da mensagem, até o que cabe
-MAX_ITEM_PHOTOS = 12
-
-
-def _attachment_photos(attachment, attachment_list, they_fit) -> list:
-    """As fotos que vieram do CorrerIA (anexos, todas; ou só o anexo), guardadas: os nomes dos arquivos, até `cabem`."""
-    item_list = [x for x in (attachment_list if isinstance(attachment_list, list) and attachment_list else [attachment]) if isinstance(x, dict)][:6]
-    if not item_list:
-        return [_attachment_photo(None)]
-    return [_attachment_photo(x) for x in item_list[:max(1, they_fit)]]
+def _attachment_photos(attachment, attachment_list) -> list:
+    """As fotos que vieram do CorrerIA (anexos, todas; ou só o anexo), guardadas: os nomes dos arquivos."""
+    return [_attachment_photo(x) for x in _came_list(attachment, attachment_list) or [None]]
 
 
 def _attach_photo(a, who, attachment, attachment_list=None) -> str:
@@ -218,7 +211,7 @@ def _attach_photo(a, who, attachment, attachment_list=None) -> str:
             room = values._find_room(a.get("comodo"))
             if isinstance(room, str) or values._area(room):
                 raise values.ToolError("A foto vai para um cômodo da casa, não para uma área do InventarIA.")
-            files = _attachment_photos(attachment, attachment_list, 6)
+            files = _attachment_photos(attachment, attachment_list)
             for file in files:
                 room = store.STORE.add_room_photo(room["id"], {"file": file})
             n = len(room.get("photos") or [])
@@ -226,17 +219,11 @@ def _attach_photo(a, who, attachment, attachment_list=None) -> str:
                     f"agora {'tem 1 foto' if n == 1 else f'tem {n} fotos'}.")
     with store.STORE.lock:
         it = values._find_item(a.get("id"))
-        before = list(it.get("photos") or [])
-        if len(before) >= MAX_ITEM_PHOTOS:
-            raise values.ToolError(f"{it.get('name')} já tem {MAX_ITEM_PHOTOS} fotos, o máximo. Tire uma pela tela do InventarIA antes.")
-        came_list = len([x for x in (attachment_list if isinstance(attachment_list, list) and attachment_list else [attachment]) if isinstance(x, dict)][:6])
-        files = _attachment_photos(attachment, attachment_list, MAX_ITEM_PHOTOS - len(before))
-        photo_list = before + files
+        files = _attachment_photos(attachment, attachment_list)
+        photo_list = list(it.get("photos") or []) + files
         store.STORE.update_item(it["id"], {"photos": photo_list}, who)
-        leftover = came_list - len(files)
         return (f"{'Foto guardada' if len(files) == 1 else f'{len(files)} fotos guardadas'} em {it.get('name')} ({store.STORE.tag(it)}): "
-                f"agora {'tem 1 foto' if len(photo_list) == 1 else f'tem {len(photo_list)} fotos'}."
-                + (f" {leftover} não {'coube' if leftover == 1 else 'couberam'} (até {MAX_ITEM_PHOTOS} por item)." if leftover > 0 else ""))
+                f"agora {'tem 1 foto' if len(photo_list) == 1 else f'tem {len(photo_list)} fotos'}.")
 
 
 def _attachment_file(attachment):

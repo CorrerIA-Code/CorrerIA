@@ -6,11 +6,11 @@ import time
 from datetime import date, datetime, timedelta
 
 from services import return_period
-from services import charts_inventaria as charts
 from data import files, store
 from helpers import dates, text_inventaria as text
 from integrations import notify, sensors
 from services import enabled, news, news_settings
+from services.number_options import number
 import settings
 
 
@@ -62,7 +62,7 @@ def return_due_date(it, today=None):
 
 
 # Avisar a garantia que vence (Opções › Garantia), sem a IA. Uma conferência por dia, a partir do horário, e uma mensagem só com todas as
-# que entraram nos últimos WAR_LOGO dias. /data/garantias.json guarda o dia da última conferência e a data de cada garantia já avisada: a
+# que entraram nos dias de antecedência (garantia_dias). /data/garantias.json guarda o dia da última conferência e a data de cada garantia já avisada: a
 # mesma não avisa duas vezes, nem depois de reiniciar (com outra data na ficha, avisa de novo). O Começar do zero não mexe nele: se a versão
 # anterior voltar, os mesmos itens não avisam outra vez.
 WARRANTIES_FILE = os.path.join(settings.DATA_DIR, "garantias.json")
@@ -106,9 +106,10 @@ def warranty_notice(items, today, test: bool = False) -> dict:
     return {"title": "InventarIA · 📅 Garantia" + (" (teste)" if test else ""), "message": msg, "link": link if base else None}
 
 
-def return_logo(today, until_days: int = return_period.NOTIFIES) -> list[tuple[int, dict]]:
+def return_logo(today, until_days: int | None = None) -> list[tuple[int, dict]]:
     """[(quantos dias faltam, o item, com o até no devolver)] do que ainda dá para devolver nos próximos dias, o que
      acaba primeiro antes: o aviso no celular (o Agora da tela mostra os 7 dias)."""
+    until_days = number("devolver_dias") if until_days is None else until_days
     with store.STORE.lock:
         with_ = [(p[2], {**it, "devolver": p[1]}) for it in enabled.visible_data(consumables=False)[1] for p in [return_due_date(it, today)]
                if p and p[0] == "devolver" and p[2] <= until_days]
@@ -150,10 +151,10 @@ def r_warranties_notify_test(h, query):
     """Testar no meu celular, embaixo do Avisar a garantia que vence e do Avisar o prazo de devolver (só com ele, o dele)."""
     today = news.news_today()
     if give_back_notice() and not warranty_notice_text():
-        example = {"id": "", "name": "Fone de exemplo", "devolver": (today + timedelta(days=return_period.NOTIFIES)).isoformat()}
+        example = {"id": "", "name": "Fone de exemplo", "devolver": (today + timedelta(days=number("devolver_dias"))).isoformat()}
         h.send_json({"ok": True, "sent": send_return_notice([example], today, who=notify.screen_person(h)["id"], test=True)})
         return
-    example = {"id": "", "name": "Geladeira de exemplo", "warranty": (today + timedelta(days=charts.WAR_LOGO)).isoformat()}
+    example = {"id": "", "name": "Geladeira de exemplo", "warranty": (today + timedelta(days=number("garantia_dias"))).isoformat()}
     h.send_json({"ok": True, "sent": send_warranty_notice([example], today, who=notify.screen_person(h)["id"], test=True)})
 
 
@@ -179,13 +180,13 @@ def _once_a_day(file, logo, until, send, now) -> int:
 
 
 def warranties_tick(now: datetime | None = None) -> int:
-    """As garantias que entraram nos WAR_LOGO dias."""
+    """As garantias que entraram nos dias de antecedência que a casa escolheu."""
     now = now or datetime.combine(news.news_today(), datetime.now().time())
-    return _once_a_day(WARRANTIES_FILE, sensors.warranties_logo, "warranty", send_warranty_notice, now) if warranty_notice_text() else 0
+    return _once_a_day(WARRANTIES_FILE, lambda day: sensors.warranties_logo(day, number("garantia_dias")), "warranty", send_warranty_notice, now) if warranty_notice_text() else 0
 
 
 def return_tick(now: datetime | None = None) -> int:
-    """O que só dá para devolver até daqui a devolucao.AVISA dias."""
+    """O que só dá para devolver nos próximos dias que a casa escolheu."""
     now = now or datetime.combine(news.news_today(), datetime.now().time())
     return _once_a_day(RETURN_FILE, return_logo, "devolver", send_return_notice, now) if give_back_notice() else 0
 

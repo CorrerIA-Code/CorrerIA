@@ -115,7 +115,7 @@ class Store(store_history.History, store_queries.StoreQueries, store_categories.
         self.bad, self.came_back = False, ""
         self._no_disco, self._options_on_disk = "", "{}"  # o que está gravado: uma gravação que falha volta a memória para cá
         self.receiving: set = set()  # os vendidos com o recebimento indo agora para o GerencIA (só na memória)
-        self.deleted = deleted_items.Deleted(settings.DELETED_FILE, files.read_json, files.write_json_atomic)
+        self.deleted = deleted_items.Deleted(settings.DELETED_FILE, files.read_json, files.write_json_atomic, lambda: getattr(self, "settings", None))
         self._side: tuple = ()  # o último item que passou entre a casa e os Consumíveis, como era: (id, o updatedAt de depois, o item)
 
     # -- carga e gravação

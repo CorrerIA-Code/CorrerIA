@@ -87,7 +87,7 @@ class Accounts(unittest.TestCase):
         self.assertEqual(aj, {"ano_inv": "", "ano_conta": []})
         aj = {"ano_inv": "i" * 60, "ano_conta": ["a", "a", 4, "", "b" * 41] + [f"r{k}" for k in range(30)]}
         C.clean_settings(aj)
-        self.assertEqual((len(aj["ano_inv"]), aj["ano_conta"][:2], len(aj["ano_conta"])), (40, ["a", "r0"], C.INPUTS_MAX))
+        self.assertEqual((len(aj["ano_inv"]), aj["ano_conta"][:2], len(aj["ano_conta"])), (40, ["a", "r0"], 31))
         self.assertEqual(S.normalize({"ajustes": {"ano_conta": ["r-13"], "ano_inv": "i-cofre"}})["ajustes"]["ano_conta"], ["r-13"])
 
 

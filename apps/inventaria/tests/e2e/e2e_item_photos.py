@@ -146,21 +146,19 @@ async def body(r, p):
     await pg.wait_for_function("() => !document.querySelector('[data-slot=photos] .ph.loading')", timeout=8000)
     await pg.wait_for_selector(".toast", state="detached", timeout=10000)
 
-    # -- limite de 12
+    # -- muitas de uma vez
     async with pg.expect_file_chooser() as fc:
         await pg.click('[data-ed="upload"]')
     await (await fc.value).set_files(thirteen)
-    await photos_settled(pg, 12, timeout=30000)
+    await photos_settled(pg, 13, timeout=30000)
     await pg.wait_for_timeout(300)
-    r.eq(len(await pg.evaluate(SRCS)), 12, "escolher 13 fotos: entram 12, o limite do item")
-    r.eq(await pg.locator('[data-ed="web"]').count(), 0, "com 12 fotos, some o Buscar na internet")
-    await r.shot(pg, "doze-fotos")
-    t = await toast_text(pg, 1500)
-    r.check("12" in t, f"escolher 13 fotos avisa que o limite é 12 ({t})")
+    r.eq(len(await pg.evaluate(SRCS)), 13, "escolher 13 fotos: entram as 13")
+    r.eq(await pg.locator('[data-ed="web"]').count(), 1, "e o Buscar na internet continua")
+    await r.shot(pg, "treze-fotos")
     await pg.fill("#f-name", "Caixa de parafusos")
     await pg.click('[data-ed="save"]')
     await pg.wait_for_selector("dialog.modal", state="detached", timeout=8000)
-    r.eq(len(r.item_named("Caixa de parafusos")["photos"]), 12, "o item é salvo com as 12")
+    r.eq(len(r.item_named("Caixa de parafusos")["photos"]), 13, "o item é salvo com as 13")
 
     # -- colar fora de uma janela de foto não faz nada; colar em Editar cômodo adiciona ao cômodo
     await r.open(pg, "#/", ".tag")

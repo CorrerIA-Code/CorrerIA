@@ -2,7 +2,7 @@
 import { oti, sectionIcon } from "../components/item-row.js";
 import { searchField, hasSearch } from "../components/search-box.js";
 import { base } from "../core/router.js";
-import { S } from "../core/state.js";
+import { aiOn, houseNumber, S } from "../core/state.js";
 import { ALL_TABS, moreTab, moreTabs } from "../core/theme.js";
 import { MULTI_PICK, ic } from "../helpers/format.js";
 import { manages } from "../shared/home-assistant.js";
@@ -13,6 +13,8 @@ import { tablesPanel } from "./official-tables.js";
 import { moreIntegrations, switchHtml } from "./settings-integrations.js";
 import { moreOptions } from "./settings-options.js";
 import { moreLook } from "./settings.js";
+import { backupEvery, keptFor } from "../shared/number-field.js";
+import { eachHtml, more } from "./settings-news.js";
 
 const FOLD_CONFIG = html`<button type="button" class="fold-all-button" data-cabecas="section.panel > h2 > .fold-btn" data-escopo="#mp" data-todas hidden></button>`;
 export let CFG_ALL = false;
@@ -63,13 +65,15 @@ function moreData() {
       <h2>${sectionIcon("archive")}Backup na pasta share</h2>
       <p class="lead">Cópia completa, com fotos, em <span class="codepath">share/inventario</span>. ${ofHome().backups("InventarIA")}</p>
       <div data-slot="backups"><p class="muted">Carregando backups…</p></div>
-      <ul class="opts"><li><div class="ot"><b id="bk-auto-h">${oti("calendar-clock")}Criar backup sozinho</b><span>Um por semana. Ficam os 10 últimos.</span></div><div class="oa">${switchHtml("bk-auto", S.settings.backup_auto !== false, "bk-auto-h")}</div></li></ul>
+      <ul class="opts"><li><div class="ot"><b id="bk-auto-h">${oti("calendar-clock")}Criar backup sozinho</b><span>${backupEvery(houseNumber("backup_dias"))}</span></div><div class="oa">${switchHtml("bk-auto", S.settings.backup_auto !== false, "bk-auto-h")}</div></li></ul>
+      ${more("backup", () => (S.settings.backup_auto !== false ? ["backup-days", "backup-keep", "backup-spare"] : ["backup-keep"]).map((k) => eachHtml(k)))}
     </section>
     ${tablesPanel()}
     <section class="panel" id="p-apagados">
       <h2>${sectionIcon("rotate-ccw")}Apagados</h2>
-      <p class="lead">Os itens e os cômodos apagados ficam aqui por 30 dias.</p>
+      <p class="lead">Os itens e os cômodos apagados ficam aqui ${keptFor(houseNumber("apagados_dias"))}.</p>
       <div class="sec-action"><button type="button" class="btn" data-act="apagados">${ic("rotate-ccw")}Ver apagados</button></div>
+      ${owner ? more("deleted", () => eachHtml("deleted-days")) : ""}
     </section>${owner ? html`
     <section class="panel" id="p-import">
       <h2>${sectionIcon("upload")}Importar</h2>
@@ -80,10 +84,12 @@ function moreData() {
       <h2>${sectionIcon("archive-restore")}Versões anteriores</h2>
       <p class="lead">O InventarIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.</p>
       <div class="sec-action"><button class="btn" data-act="versions">${ic("archive-restore")}Ver versões</button></div>
+      ${more("versions", () => eachHtml("versions-keep"))}
     </section>` : ""}
     <section class="panel" id="p-where">
       <h2>${sectionIcon("database")}Onde ficam os dados</h2>
       <p class="lead">${ofHome().dados("inventario", html`Itens em <span class="codepath">inventaria.db</span> e fotos em JPG, dentro do InventarIA, no backup do Home Assistant.`)}</p>
+      ${more("where", () => ["photo-side", ...(aiOn() ? ["usage-days"] : [])].map((k) => eachHtml(k)))}
     </section>${owner ? html`
     <section class="panel" id="p-zero">
       <h2>${sectionIcon("trash")}Começar do zero</h2>

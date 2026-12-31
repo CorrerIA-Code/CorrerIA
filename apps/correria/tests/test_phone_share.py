@@ -105,7 +105,7 @@ class TheSentOnes(unittest.TestCase):
         self.time += C.UNDO_UNTIL + 1
         self.assertIsNone(self.m.item(a["id"], "u-ana"))
         self.assertIsNone(self.m.do_change(a["id"], feito=None))
-        self.time += C.STORE_DAYS * 86400
+        self.time += 7 * 86400
         self.assertEqual(self.m.is_waiting("u-beto"), [])
 
     def test_um_celular_com_defeito_nao_enche_a_lista(self):

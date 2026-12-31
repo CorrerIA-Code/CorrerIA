@@ -156,7 +156,10 @@ class TestLog(unittest.TestCase):
         st, r = ask_for(support.Server.do_upload(), "POST", "/api/titulo", {"acao": "proximo", "id": home_["id"]})
         self.assertEqual(st, 200, r)
         self.assertEqual(S.progress_read()["dias"]["2026-11-24"]["ep"][home_["id"]], 2)
-        # os 400 dias: o mais velho sai ao gravar
+        # com o prazo de 400 dias, o mais velho sai ao gravar; de início, fica tudo
+        choices = mock.patch.object(S, "_choices", return_value={"historico_dias": 400})
+        choices.start()
+        self.addCleanup(choices.stop)
         p = S.progress_read()
         p["dias"]["2025-10-20"] = p["dias"]["2025-10-21"] = {"ep": {"tvelho": 1}}
         S.DATABASE.write("andamento", p)

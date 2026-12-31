@@ -13,6 +13,7 @@ from data import clean
 from helpers import dates, text_inventaria as text
 from integrations import gerencia
 from services import market_price, news, warranty
+from shared.text_sizes import NAME, TEXT
 import settings
 
 
@@ -28,14 +29,14 @@ class Items:
         ts = dates.now_iso()
         it = {
             "id": None, "room": room["id"], "seq": None,
-            "zone": clean.text(body.get("zone"), 120, "zona"),
-            "name": clean.text(body.get("name"), 200, "nome", required=True),
-            "details": clean.text(body.get("details"), 4000, "detalhes"),
+            "zone": clean.text(body.get("zone"), NAME, "zona"),
+            "name": clean.text(body.get("name"), NAME, "nome", required=True),
+            "details": clean.text(body.get("details"), TEXT, "detalhes"),
             "cat": body.get("cat") if body.get("cat") in self.cat_map() else "outros",
-            "qty": clean.text(body.get("qty") or "1", 30, "quantidade") or "1",
+            "qty": clean.text(body.get("qty") or "1", NAME, "quantidade") or "1",
             "value": text.parse_value(body.get("value")),
             "photos": clean.clean_photos(body.get("photos")),
-            "checked": bool(body.get("checked")), "flag": clean.text(body.get("flag"), 200, "observação") or None,
+            "checked": bool(body.get("checked")), "flag": clean.text(body.get("flag"), NAME, "observação") or None,
             "approx": True, "source": clean.text(body.get("source") or "manual", 40, "origem"),
             "createdAt": ts, "updatedAt": ts, "valueAt": ts,
         }
@@ -143,7 +144,7 @@ class Items:
         it["lentTo"] = who
 
     def _remember_who(self, it: dict) -> None:
-        """Quem está com o item vira sugestão do campo, também depois de devolver (os últimos LENT_NAMES, o mais novo primeiro)."""
+        """Quem está com o item vira sugestão do campo, também depois de devolver (o mais novo primeiro)."""
         if it.get("lentTo"):
             self.data["lentNames"] = clean.clean_lent_names([it["lentTo"], *clean.clean_lent_names(self.data.get("lentNames"))])
 
@@ -191,11 +192,11 @@ class Items:
                 used = {i.get("seq") for i in self.data["items"] if i["room"] == room["id"]}
                 new["seq"] = want if isinstance(want, int) and not isinstance(want, bool) and want > 0 and want not in used else self.next_seq(room["id"])
             if "zone" in body:
-                new["zone"] = clean.text(body["zone"], 120, "zona")
+                new["zone"] = clean.text(body["zone"], NAME, "zona")
             if "name" in body:
-                new["name"] = clean.text(body["name"], 200, "nome", required=True)
+                new["name"] = clean.text(body["name"], NAME, "nome", required=True)
             if "details" in body:
-                new["details"] = clean.text(body["details"], 4000, "detalhes")
+                new["details"] = clean.text(body["details"], TEXT, "detalhes")
             cons = self.is_cons(new["room"])
             if cons and text.fold(new["name"]) != text.fold(it.get("name") or ""):  # O EconomIA conhece o consumível pelo nome
                 # O nome que não durou um dia era um engano, já corrigido: o produto dele é outro
@@ -225,7 +226,7 @@ class Items:
                 new.pop("archived", None), new.pop("replacedBy", None), new.pop("gosto", None)
                 new.pop("validade", None), new.pop("lote", None), new.pop("valAt", None)  # E só ele tem a validade
             if "qty" in body and not cons:
-                new["qty"] = clean.text(body["qty"] or "1", 30, "quantidade") or "1"
+                new["qty"] = clean.text(body["qty"] or "1", NAME, "quantidade") or "1"
             if "value" in body and not cons:
                 new["value"] = text.parse_value(body["value"])
                 if new["value"] != it.get("value"):
@@ -246,7 +247,7 @@ class Items:
                 else:
                     new.pop("photoSrc", None)
             if "flag" in body:
-                new["flag"] = clean.text(body["flag"], 200, "observação") or None
+                new["flag"] = clean.text(body["flag"], NAME, "observação") or None
             if cons:  # Um consumível não vai à venda
                 new.pop("sale", None)
             elif "sale" in body:
@@ -398,7 +399,7 @@ class Items:
                         raise settings.ApiError(400, "Escolha uma categoria que exista.")
                     new["cat"] = ch["cat"]
                 if "zone" in ch:
-                    new["zone"] = clean.text(text.without_ids(ch["zone"]), 120, "zona")
+                    new["zone"] = clean.text(text.without_ids(ch["zone"]), NAME, "zona")
                 if "usedIn" in ch and self.is_cons(new.get("room", it["room"])):  # O cômodo onde o consumível é usado ("" tira)
                     wants = [x for x in (ch["usedIn"] if isinstance(ch["usedIn"], list) else [ch["usedIn"]]) if x not in ("", None)]
                     if len(self.home_rooms(wants)) != len(set(map(str, wants))):

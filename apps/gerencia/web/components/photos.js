@@ -7,6 +7,7 @@ import { F } from "../screens/investment-form.js";
 import { html } from "../shared/lit.js";
 import { ic } from "./date-field.js";
 import { openSheet, fieldIcon } from "./sheet.js";
+import { numberValue } from "./number-choice.js";
 
 /* ------------------------------------------------------------------ imagens e leitura por IA */
 export const DEMO_PHOTOS = {};
@@ -36,7 +37,7 @@ export function chooseFile(accept, capture) {
   });
 }
 export async function sendPhoto(file) {
-  const jpg = await jpgImage(file);
+  const jpg = await jpgImage(file, numberValue('foto_lado'));
   const r = await api.foto(jpg);
   if (DEMO) DEMO_PHOTOS[r.arquivo] = jpg;
   return r.arquivo;

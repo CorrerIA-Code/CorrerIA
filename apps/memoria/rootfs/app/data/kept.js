@@ -6,10 +6,11 @@
 // share. Um erro ao ler ou gravar só vai para o log: nunca segura nem derruba um pedido. O que não deu para ler nunca é gravado por cima.
 import { linksToText } from "../helpers/links.js";
 import { firstLine } from "../helpers/writing.js";
+import { daysOf } from "../shared/kept-copies.js";
 
 export const DELETED_ONES = "apagados";
 export const SHEETS = "folhas_antes";
-export const STORES = 30 * 86400000; // os apagados
+const DAY = 86400000;
 export const STOP_POINT = 3600000; // uma folha parada há uma hora: o texto dela vira uma versão quando ela muda
 
 const number = (n) => Number.isFinite(n) && n > 0;
@@ -20,7 +21,8 @@ const idOf = (x) => (x.tipo === "bloco" ? x.bloco.id : x.folhas[0].id);
 
 export class Stored {
   /** banco: o shared/database.js; agora: o relógio (os testes trocam). */
-  constructor(bank, log, { agora: now = () => Date.now() } = {}) {
+  constructor(bank, log, { agora: now = () => Date.now(), options = () => ({}) } = {}) {
+    this.options = options; // o que a casa escolheu (shared/kept-copies.js)
     this.banco = bank;
     this.log = log;
     this.agora = now;
@@ -64,11 +66,16 @@ export class Stored {
     this.sujos.add(DELETED_ONES);
   }
 
-  /** Os que a casa (data) não tem e que ainda não fizeram 30 dias, do mais novo para o mais velho. */
+  /** O dia de antes do prazo que a casa escolheu. */
+  _limit() {
+    return this.agora() - daysOf(this.options(), "apagados_dias") * DAY;
+  }
+
+  /** Os que a casa (data) não tem e que ainda estão no prazo, do mais novo para o mais velho. */
   fora(data) {
     const blocks = new Set(data.blocks.map((b) => b.id));
     const sheets = new Set(data.pages.map((p) => p.id));
-    const limit = this.agora() - STORES;
+    const limit = this._limit();
     return this.itens.filter((x) => x.em > limit && !(x.tipo === "bloco" ? blocks : sheets).has(idOf(x)));
   }
 
@@ -106,7 +113,7 @@ export class Stored {
 
   // ------------------------------------------------------------ o banco
 
-  /** Sai o que voltou para a casa, o que fez 30 dias e as versões, também de 30 dias, das folhas que não existem mais. */
+  /** Sai o que voltou para a casa, o que passou do prazo e as versões, também com esse prazo, das folhas que não existem mais. */
   limpa(data) {
     const theyStay = this.fora(data);
     if (theyStay.length !== this.itens.length) {
@@ -114,7 +121,7 @@ export class Stored {
       this.sujos.add(DELETED_ONES);
     }
     const ids = new Set([...data.pages, ...this.itens.flatMap((x) => x.folhas)].map((p) => p.id));
-    const limit = this.agora() - STORES;
+    const limit = this._limit();
     for (const [id, l] of this.folhas) {
       if (ids.has(id) || l[0].em > limit) continue;
       this.folhas.delete(id);

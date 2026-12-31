@@ -13,7 +13,7 @@ from integrations import whatsapp
 from ai import home_ai
 import context
 from data import store
-from services import config
+from services import config, number_options
 import settings
 
 # ---------------------------------------------------------------- pessoas da casa (Home Assistant)
@@ -149,7 +149,7 @@ def ha_post(full_path, body, timeout=20):
     req = urllib.request.Request(settings.HA_API + full_path, data=json.dumps(body).encode(), method="POST",
                                  headers={"Authorization": f"Bearer {settings.TOKEN}", "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=number_options.patience(timeout) if full_path.startswith(("/services/ai_task/", "/services/conversation/")) else timeout) as r:
             return json.loads(r.read() or b"{}")
     finally:
         if _is_command(full_path):  # também o que não respondeu: ele pode ter feito

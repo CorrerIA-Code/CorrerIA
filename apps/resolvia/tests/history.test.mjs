@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { History, wasDelayed, DAY, STORE_DAYS } from "../rootfs/app/data/history.js";
+import { History, wasDelayed, DAY } from "../rootfs/app/data/history.js";
 import { Ages } from "../rootfs/app/data/ages.js";
 import { appDatabase } from "../rootfs/app/data/tables.js";
 import { tmpDir, fakeLog, stashes, kept, local } from "./_helpers.mjs";
@@ -283,12 +283,13 @@ describe("historico: the files", () => {
     assert.deepEqual(again.vistos, h.vistos);
   });
 
-  it("keeps 400 days: older days and completions go when it saves", (t) => {
-    const stale = toIsoDay(T0 - (STORE_DAYS + 1) * DAY);
+  it("with 400 days chosen, older days and completions go when it saves; to start with, nothing goes", (t) => {
+    const stale = toIsoDay(T0 - (400 + 1) * DAY);
     const { h, disk } = hist(t, {
       dias: { versao: 1, inicio: stale, dias: { [stale]: { l: {}, q: {} }, "2026-12-01": { l: { "todo.casa": { p: 1 } } }, ruim: {}, "2026-12-02": 5 } },
-      itens: { versao: 1, vistos: { "todo.casa": { a: 0 }, "light.x": {}, "todo.y": 3 }, feitas: [{ em: T0 - (STORE_DAYS + 2) * DAY, l: "todo.casa", u: "x" }, { em: T0 - DAY, l: "todo.casa", u: "y" }, { em: "ontem" }, null] },
+      itens: { versao: 1, vistos: { "todo.casa": { a: 0 }, "light.x": {}, "todo.y": 3 }, feitas: [{ em: T0 - (400 + 2) * DAY, l: "todo.casa", u: "x" }, { em: T0 - DAY, l: "todo.casa", u: "y" }, { em: "ontem" }, null] },
     });
+    h.options = () => ({ historico_dias: 400 });
     assert.equal(h.inicio, stale);
     assert.deepEqual(Object.keys(h.vistos), ["todo.casa"]);
     assert.equal(h.feitas.length, 2);
@@ -297,6 +298,12 @@ describe("historico: the files", () => {
     assert.deepEqual(Object.keys(disk("dias").dias), ["2026-12-01"]);
     assert.deepEqual(disk("itens").feitas.map((e) => e.u), ["y"]);
     h.flush();
+    // de início (o Sempre), nada sai
+    h.options = () => ({});
+    h.dias["2016-01-01"] = { l: {}, q: {} };
+    h.sujo.dias = true;
+    h.flush();
+    assert.ok("2016-01-01" in disk("dias").dias);
   });
 
   it("2.201.0: the files of before that don't open stay in antes-do-sqlite, and the history starts again", (t) => {

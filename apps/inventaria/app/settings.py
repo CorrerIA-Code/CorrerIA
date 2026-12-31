@@ -72,7 +72,6 @@ TMP_DIR = os.path.join(DATA_DIR, "tmp")
 AI_TMP_REL = "inventario/ia-temp"  # relativo a /media (fonte de mídia "local" do HA)
 
 MAX_BODY = 30 * 1024 * 1024
-HISTORY_KEEP = 3  # versões anteriores: as 3 automáticas e as 3 de antes de uma mudança mais recentes, cada grupo à parte
 HISTORY_EVERY = 10 * 60  # no máximo uma cópia automática a cada 10 minutos
 
 CATS = {
@@ -108,7 +107,6 @@ SAFE_FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(?:jpe?g|png|webp)")
 # O nome de um anexo no disco é só o sorteado (nada do que a pessoa escreveu): 24 letras de 0 a f e o tipo
 ATTACHMENT_FILE = re.compile(r"[a-f0-9]{24}\.(?:pdf|jpg|png|webp)")
 ATTACHMENT_MAX = 15 * 1024 * 1024  # cada anexo, como os arquivos da Conversa (chat_attachments)
-ATTACHMENTS_MAX = 6  # por item
 ATTACHMENT_EXT = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 LOOSE_ATTACHMENT_DAYS = 30  # um anexo sem item (o item foi apagado ou vendido e apagado) sai depois disso
 SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,80}")

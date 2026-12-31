@@ -7,9 +7,8 @@ from datetime import date, timedelta
 
 from shared.text import fold_keep_spaces
 
-MAX_FOUND = 12  # na lista
-MAX_READ = 24  # e-mails abertos em cada procura
-MAX_FILES = 3
+EACH_QUERY = 40  # os mais novos de cada procura
+MAX_READ = 80  # e-mails abertos em cada vez: a procura vai da mais certa para a mais larga, e o que serve vem antes
 MAX_BYTES = 10 * 1024 * 1024  # os arquivos de um e-mail, juntos
 NOTE_SPEECH = '{"nota fiscal" danfe "nf-e" nfe "cupom fiscal" pedido compra recibo invoice}'
 OUT_MARK = "-in:sent -in:chats -in:drafts -category:promotions"

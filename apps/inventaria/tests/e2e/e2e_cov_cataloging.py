@@ -66,6 +66,14 @@ async def body(r, p):
          [True, True, False, True, True, True, 2, "Um dos itens está sem nome.", "Valor inválido em Prato Exemplo.", True, "Não adicionou", True],
          "a leitura: a velha, o erro com o texto da IA, o Voltar, a revisão e o Adicionar")
 
+    # -- a estante cheia: os 40 itens da foto, e o aviso quando a IA diz que faltou
+    r.eq(await js("""const res = [];
+        T.openCatalog({ room: R[0], file: 'nao.jpg' }); await dorme(150);
+        F('POST', '^api/ai/identify$', { more: true, items: Array.from({ length: 40 }, (_, k) => ({ name: 'Livro ' + k, value: 10 })) });
+        await ct('read', 400); res.push(topo().querySelectorAll('.found > li').length, corpo().includes('Faltaram uns itens. Adicione estes e mande outra foto, mais de perto.'));
+        let sent = 0; Flimpa(); F('POST', '^api/items/batch$', (b) => { sent = b.items.length; return LOTE(b); }); await ct('add', 500); res.push(sent, T.splitSpoken(Array.from({ length: 30 }, (_, k) => 'livro ' + (k + 1)).join(', ')).length);
+        return res"""), [40, True, 40, 30], "a estante com 40 coisas traz as 40, na foto e na fala")
+
     # -- a revisão com um cômodo só: o de todos, a foto do cômodo, o Ver
     r.eq(await js("""const res = [];
         T.openCatalog({ room: R[0], file: 'nao.jpg' }); await dorme(150);

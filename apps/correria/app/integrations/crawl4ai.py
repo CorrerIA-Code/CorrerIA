@@ -12,6 +12,7 @@ import re
 import urllib.error
 import urllib.request
 
+from helpers import key_shape
 from integrations.page_reader import NOT_OPEN, SLOW, Refused, patience
 from shared import internet
 
@@ -120,9 +121,8 @@ def is_ready(config):
 
 def test_key(key):
     """O Salvar e testar da nuvem: lê a página de exemplo (até 0,1 crédito). ValueError com o que fazer."""
-    if not KEY_RE.match(key):
-        raise ValueError("Essa chave parece incompleta. A chave do Crawl4AI começa com sk_live_.")
-    read({"crawl4ai_place": "cloud", "crawl4ai_key": key}, EXAMPLE, engine="auto")
+    with key_shape.tested(key, "Crawl4AI", KEY_RE, "sk_live_"):
+        read({"crawl4ai_place": "cloud", "crawl4ai_key": key}, EXAMPLE, engine="auto")
     return key
 
 

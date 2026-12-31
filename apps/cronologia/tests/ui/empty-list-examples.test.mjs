@@ -215,7 +215,7 @@ describe("CR-R46 e CR-R42: o backup na instalação nova e o que se cria sozinho
     const d = new Data();
     d._backups = { available: true, backups: [] };
     const v = d._renderDataPanel();
-    assert.match(text(v), /Criar backup sozinho Um por semana\. Ficam os 10 últimos\./);
+    assert.match(text(v), /Criar backup sozinho Um por semana\./);
     const ofKey = () => /Criar backup sozinho[\s\S]*?checked="(\w+)"/.exec(render(d._renderDataPanel()).html)[1];
     assert.equal(ofKey(), "true");
     const { html: h, fns } = render(v);
@@ -226,7 +226,7 @@ describe("CR-R46 e CR-R42: o backup na instalação nova e o que se cria sozinho
     assert.deepEqual([d.prefs.at(-1), ofKey()], [{ backup_auto: null }, "true"]);
   });
   it("com pouco espaço livre, a tela diz que o backup sozinho está parado; com ele desligado, não", () => {
-    const STOPPED = "O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço.";
+    const STOPPED = "O backup sozinho está parado: falta espaço livre no Home Assistant. Libere espaço.";
     const says = (withoutSpace, app = {}) => {
       const d = new Data();
       Object.assign(d._app_, app);

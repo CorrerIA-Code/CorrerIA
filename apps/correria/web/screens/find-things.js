@@ -31,10 +31,11 @@ export function procBody(e) {
     if (!r || !r.itens.length) return '';
     const outside = r.total - r.itens.length;
     return html`<section class="card" data-proc="${a.app}">${hdr(icApp(a.nome), a.nome, html`<span class="find-n">${r.total}</span>`, 'proc-' + a.app, true)}<ul class="find-list">${r.itens.map(row)}</ul>
-        ${outside > 0 ? html`<p class="tip-text">Mais ${outside} no ${a.nome}. Escreva mais uma palavra.</p>` : ''}</section>`;
+        ${outside > 0 ? html`<p class="tip-text">Mais ${outside} no ${a.nome}. Escreva mais uma palavra.</p>` : ''}${r.longe ? html`<p class="tip-text">Procurando nos outros anos…</p>` : r.faltou ? html`<p class="tip-text">O ${a.nome} demorou, e não vi todos os anos.</p>` : ''}</section>`;
   }));
-  const nothingVal = !missing.length && !cards && !mutedList.length;
-  return html`${cards ? html`<div class="now-grid">${cards}</div>` : ''}${missing.length ? html`<p class="empty-text">Procurando…</p>` : ''}${nothingVal ? html`<div class="card">${nothingFound('casa')}</div>` : ''}
+  const isFar = apps.some(a => P.de[a.app] && P.de[a.app].vez === P.vez && P.de[a.app].longe);  // a resposta de todos os anos ainda vem
+  const nothingVal = !missing.length && !cards && !mutedList.length && !isFar;
+  return html`${cards ? html`<div class="now-grid">${cards}</div>` : ''}${missing.length || (isFar && !cards) ? html`<p class="empty-text">Procurando…</p>` : ''}${nothingVal ? html`<div class="card">${nothingFound('casa')}</div>` : ''}
       ${mutedList.length && !missing.length ? html`<section class="card"><p class="lead">${mutedList.map(a => a.nome).join(', ').replace(/, ([^,]+)$/, ' e $1')} não ${mutedList.length === 1 ? 'respondeu' : 'responderam'}.</p><div class="data-actions"><button class="btn out" data-a="proc-de-novo">${ic('refresh', 'ic-s')}Tentar de novo</button></div></section>` : ''}`;
 }
 // com o teclado do computador, já dá para escrever; no celular, o teclado só abre no toque
@@ -52,11 +53,14 @@ export function searchHome(already) {
   const goes = () => {
     const text = searchTxt('casa').trim(), P = S.proc = { texto: text, vez: ((S.proc || {}).vez || 0) + 1, de: (S.proc || {}).de || {} }, occasion = P.vez;
     // o que já estava na tela fica até a resposta nova daquele app
-    S.e.procurar.apps.forEach(a => api.post('procurar', { app: a.app, texto: text }).catch(() => ({ itens: [], total: 0, erro: true })).then(r => {
+    // primeiro, um ano para cada lado; parou de escrever, todos os anos
+    const ask = (a, far) => api.post('procurar', { app: a.app, texto: text, ...(far ? { longe: true } : {}) }).catch(() => (far ? { ...S.proc.de[a.app], longe: false, faltou: true } : { itens: [], total: 0, erro: true })).then(r => {
       if (!S.proc || S.proc.vez !== occasion) return;
-      S.proc.de[a.app] = { ...toSee(r), vez: occasion };
+      S.proc.de[a.app] = { ...(far && r.erro ? { ...S.proc.de[a.app], longe: false, faltou: true } : far ? r : toSee(r)), vez: occasion };
       renderFind();
-    }));
+      if (r.longe && !far) setTimeout(() => S.proc && S.proc.vez === occasion && ask(a, true), 1200);
+    });
+    S.e.procurar.apps.forEach(a => ask(a));
     renderFind();
   };
   if (already) goes(); else procTimer = setTimeout(goes, 300);
@@ -91,7 +95,7 @@ export function openKeep(id) {
 export const encRooms = () => { delete WAS_MISSING.enc_comodos; render(); return askFor('encomendas/comodos').then(r => { if (S.encG) S.encG.comodos = r.comodos; came('enc_comodos'); render(); }).catch(err => { WAS_MISSING.enc_comodos = err; render(); }); };
 export function storeBody() {
   const G = S.encG;
-  return html`<div class="form-field">${label('f-parcel-name', 'tag', 'Nome')}<input id="f-parcel-name" class="inp" type="text" data-f="enc-nome" .value=${valorVivo(S.form['enc-nome'] || '')} maxlength="120" autocomplete="off"></div>
+  return html`<div class="form-field">${label('f-parcel-name', 'tag', 'Nome')}<input id="f-parcel-name" class="inp" type="text" data-f="enc-nome" .value=${valorVivo(S.form['enc-nome'] || '')} maxlength="200" autocomplete="off"></div>
       <div class="form-field" id="enc-comodos">${rowTitle('door-open', 'Cômodo')}${WAS_MISSING.enc_comodos ? againNewsBadge('enc_comodos') : !G.comodos ? html`<p class="empty-text">Abrindo…</p>` : !G.comodos.length ? html`<p class="empty-text">Nenhum cômodo no InventarIA.</p>`
       : html`<div class="chips-time" role="radiogroup" aria-label="Cômodo">${G.comodos.map(c => html`<button role="radio" aria-checked="${G.comodo === c.id}" class="chip${G.comodo === c.id ? ' on' : ''}" data-a="enc-comodo" data-v="${c.id}">${ic(c.id === 'Consumíveis' ? 'refresh' : 'casa', 'ic-s')}${c.nome}</button>`)}</div>`}</div>
       <div class="window-footer"><div class="data-actions two-cols"><button class="btn out" data-a="janela-fechar">${ic('x', 'ic-s')}Agora não</button><button class="btn pri" data-a="enc-guardar-ok" ?disabled=${G.indo}>${ic('check', 'ic-s')}${G.indo ? 'Guardando…' : 'Guardar'}</button></div></div>`;

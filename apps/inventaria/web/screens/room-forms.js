@@ -14,6 +14,7 @@ import { $, CAMERA, cursorNo, ic, int, norm, plural, src } from "../helpers/form
 import { moveAt } from "../shared/drag-rows.js";
 import { buildElement, draw, html, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // ------------------------------------------------------------------ cômodos
 export const suggestCode = (name) => norm(name).replace(/[^a-z0-9]/g, "").slice(0, 3).toUpperCase();
@@ -22,7 +23,7 @@ export function openRoomNew() {
     cls: "modal narrow", label: "Novo cômodo",
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("rooms", `Novo cômodo`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-rn><div class="form">
-          <div class="field"><label for="rn-name">Nome</label><textarea id="rn-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60" placeholder="Ex.: Garagem" autocomplete="off"></textarea></div>
+          <div class="field"><label for="rn-name">Nome</label><textarea id="rn-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="${NAME}" placeholder="Ex.: Garagem" autocomplete="off"></textarea></div>
           <div class="field"><label for="rn-code">Código</label><input id="rn-code" class="input" name="code" maxlength="4" autocomplete="off">
             <p class="help">De 1 a 4 letras. Vira o começo do código dos itens, como GAR-001.</p></div>
           ${colorField("rn-cor", freeRoomColor())}
@@ -75,7 +76,7 @@ export function openRoomEdit(id) {
         <form class="dlg-b drop" data-re-form><div class="form">
           ${/* O Escolher fotos (e o Tirar foto) na linha do Nome e do Código */ ""}
           <div class="row2 re-line">
-            <div class="field"><label for="re-name">Nome</label><textarea id="re-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60" .value=${valorVivo(R.name)}></textarea></div>
+            <div class="field"><label for="re-name">Nome</label><textarea id="re-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="${NAME}" .value=${valorVivo(R.name)}></textarea></div>
             <div class="field"><label for="re-code">Código</label><input id="re-code" class="input" name="code" maxlength="4" .value=${valorVivo(R.code)}></div>
             <div class="re-photos">${CAMERA ? html`<button type="button" class="btn" data-re="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="btn" data-re="upload">${ic("image")}Escolher fotos</button></div>
           </div>
@@ -152,7 +153,7 @@ export function openRoomEdit(id) {
     if (act === "cancel") requestClose(entry);
     else if (act === "save") save();
     else if (act === "upload") pickFiles(addFiles);
-    else if (act === "camera") camera(addFiles, { max: 12, title: "Fotos do cômodo" });
+    else if (act === "camera") camera(addFiles, { max: Infinity, title: "Fotos do cômodo" });
     else if (act === "cover") { R.cover = i; hasTouched(); renderPhotos(); }
     else if (act === "rm") { R.photos.splice(i, 1); if (R.cover === i) R.cover = 0; else if (R.cover > i) R.cover -= 1; hasTouched(); renderPhotos(); }
     // O cômodo mudou em outro aparelho enquanto a janela estava aberta

@@ -101,7 +101,7 @@ class TheService(Base):
     def test_o_que_sai_em_varias_paginas(self):
         self.api.pages = [([change(1, "netflix", "2026-11-29"), change(2, "hbo", "2026-12-01")], {"1": {"tmdbId": "movie/101"}, "2": {"tmdbId": "tv/202"}}),
                             ([change(1, "hbo", "2026-12-10"), change(3, "netflix", "2026-12-02")], {"1": {"tmdbId": "movie/101"}, "3": {"tmdbId": "movie/103"}})]
-        x = SD.LeavingTitles(KEY, self.api.url).from_brazil(["Netflix", "HBO Max", "Globo Inventada"])
+        x = SD.LeavingTitles(KEY, self.api.url).from_here(["Netflix", "HBO Max", "Globo Inventada"])
         self.assertEqual(x, {"filme:101": {"Netflix": "2026-11-29", "HBO Max": "2026-12-10"}, "serie:202": {"HBO Max": "2026-12-01"}, "filme:103": {"Netflix": "2026-12-02"}})
         p = self.api.requests
         self.assertEqual([(y["rota"], y["country"], y["change_type"], y["item_type"], y["catalogs"], y.get("cursor"), y["chave"]) for y in p],
@@ -110,13 +110,13 @@ class TheService(Base):
     def test_o_que_nao_serve_fica_de_fora(self):
         self.api.pages = [([change(1, "netflix"), change(2, "outro", "2026-11-29"), change(3, "netflix", "2026-11-29"), change(4, "netflix", "2026-11-29"), "x", change(5, "netflix", timestamp="depois"),
                               dict(change(1, "netflix", "2026-11-29"), service=None)], {"1": {"tmdbId": "movie/1"}, "2": {"tmdbId": "movie/2"}, "3": {"tmdbId": "pessoa/3"}, "4": "x", "5": {"tmdbId": "movie/5"}})]
-        self.assertEqual(SD.LeavingTitles(KEY, self.api.url).from_brazil(["Netflix"]), {})
-        self.assertEqual(SD.LeavingTitles(KEY, self.api.url).from_brazil(["Univer Vídeo"]), {}, "sem nenhum que ele conhece")
+        self.assertEqual(SD.LeavingTitles(KEY, self.api.url).from_here(["Netflix"]), {})
+        self.assertEqual(SD.LeavingTitles(KEY, self.api.url).from_here(["Univer Vídeo"]), {}, "sem nenhum que ele conhece")
         self.assertEqual(len(self.api.requests), 1, "e sem perguntar nada")
 
     def test_no_maximo_25_paginas(self):
         self.api.pages = [([], {})] * 40
-        SD.LeavingTitles(KEY, self.api.url).from_brazil(["Netflix"])
+        SD.LeavingTitles(KEY, self.api.url).from_here(["Netflix"])
         self.assertEqual(len(self.api.requests), 25)
 
     def test_os_erros_em_frases(self):

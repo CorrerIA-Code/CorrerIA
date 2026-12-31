@@ -168,7 +168,14 @@ class Sell(Base):
         self.store.sell_item(other["id"], 300, None, "Ana")
         self.assertEqual((len(self.store.sold()), self.store.sold()[0]["id"], self.store.sold()[0]["soldValue"]), (1502, first["id"], 99.0), "o valor e o dia da venda antiga, para o imposto")
         with mock.patch.object(S.store, "STORE", self.store):
-            self.assertEqual(len(json.loads(S.sales._sales())["vendidos"]), 20)
+            seen, more = [], {}
+            while True:
+                r = json.loads(S.sales._sales(more))
+                seen += [v["id"] for v in r["vendidos"]]
+                if "proximo" not in r:
+                    break
+                more = {"a_partir_de": r["proximo"]}
+            self.assertEqual((len(seen), len(set(seen))), (1502, 1502), "todos, uma parte de cada vez")
             found = json.loads(S.sales._sales({"procurar": first["name"]}))
         self.assertEqual((found["total_vendidos"], [v["id"] for v in found["vendidos"]]), (1502, [first["id"]]))
 

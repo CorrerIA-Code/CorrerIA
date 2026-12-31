@@ -184,7 +184,7 @@ def exits_refresh():
         before = list_exits(d), m["erro"], bool(m["em"])
         m["tentativa"] = settings.now_iso()
         try:
-            m.update(itens=SD.LeavingTitles(key, settings.MOTN_API).from_brazil(home), em=settings.now_iso(), erro="", casa=home)
+            m.update(itens=SD.LeavingTitles(key, settings.MOTN_API).from_here(home), em=settings.now_iso(), erro="", casa=home)
         except SD.LeavingError as e:
             m["erro"] = str(e)
             settings.log("O que sai dos streamings:", e)

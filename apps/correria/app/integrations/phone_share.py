@@ -15,14 +15,13 @@ from urllib.parse import unquote, urlsplit
 
 from data import tables
 from shared import browser_agent, internet, robot_walls
+from shared.text_sizes import NAME
 
 EVENT = "mobile_app.share"
 TITLE = "Mandar do celular"
-MAX_TEXT, MAX_URL, MAX_NAME = 4000, 2000, 120
+MAX_TEXT, MAX_URL, MAX_NAME = 50_000, 2000, NAME
 MAX_PAGE = 1_500_000   # o título e a receita vêm no começo
 DUE_DATE = 8                # segundos para abrir a página: a pessoa está com o celular na mão
-STORE_DAYS = 7          # o que ninguém guardou sai
-MAX_STORED = 60
 PER_HOUR = 30            # de cada login: um celular com defeito não enche a lista
 UNDO_UNTIL = 86400       # segundos: quanto o Desfazer do aviso vale
 URL_RE = re.compile(r"https?://[^\s<>\"“”«»]+", re.I)
@@ -184,17 +183,18 @@ def sheet(item):
 class SentItems:
     """O que as pessoas mandaram e ainda não guardaram. Cada login só vê o dele. ler -> a lista; gravar(lista)."""
 
-    def __init__(self, read, write, now=time.time):
-        self.read, self.write, self.now = read, write, now
+    def __init__(self, read, write, now=time.time, days=lambda: 7):
+        """days(): por quantos dias fica o que ninguém guardou; 0: sempre."""
+        self.read, self.write, self.now, self.days = read, write, now, days
         self.lock, self.is_going = threading.RLock(), set()
 
     def _all(self):
         """Os que valem, do mais novo para o mais velho; o guardado fica um dia, para o Desfazer."""
-        now, L = self.now(), self.read()
+        now, L, days = self.now(), self.read(), self.days()
         is_valid = [x for x in (L if isinstance(L, list) else []) if isinstance(x, dict) and all(isinstance(x.get(k), str) for k in ("id", "login", "nome", "url", "texto"))
-                and isinstance(x.get("em"), (int, float)) and now - x["em"] < STORE_DAYS * 86400
+                and isinstance(x.get("em"), (int, float)) and (not days or now - x["em"] < days * 86400)
                 and not (x.get("feito") and now - x["feito"]["em"] > UNDO_UNTIL)]
-        return sorted(is_valid, key=lambda x: -x["em"])[:MAX_STORED]
+        return sorted(is_valid, key=lambda x: -x["em"])
 
     def by(self, item):
         """Guarda o que chegou e devolve com o id; None quando é o mesmo de agora há pouco, ou quando o login já mandou demais."""

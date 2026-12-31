@@ -17,6 +17,7 @@ import { refuse } from "../shared/refuse-field.js";
 import { checkList } from "./home.js";
 import { searchOn, externalLink } from "./item-research.js";
 import { SEARCH_BY } from "./settings.js";
+import { NAME } from "../shared/text-sizes.js";
 
 /* O que ele usa: o filtro, o refil, o saco de um item da casa, com o código, de quanto em quanto tempo se troca e a página de onde saiu.
    A pesquisa (a busca com fonte) só mostra; cada peça fica guardada com um toque. O campo dobra, e o aparelho lembra */
@@ -87,8 +88,8 @@ export function openPart(it, ed = null) {
     cls: "modal narrow", label: title,
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("swap", title)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-peca novalidate autocomplete="off"><div class="form">
-          <div class="field" data-no-fold><label for="part-name">O que é</label><input id="part-name" class="input" name="nome" maxlength="60" aria-required="true" placeholder="Ex.: Filtro de água" .value=${valorVivo(ed ? ed.nome : "")}></div>
-          <div class="field" data-no-fold><label for="part-code">Código</label><input id="part-code" class="input" name="codigo" maxlength="40" placeholder="Ex.: F123" .value=${valorVivo(ed ? ed.codigo : "")}></div>
+          <div class="field" data-no-fold><label for="part-name">O que é</label><input id="part-name" class="input" name="nome" maxlength="${NAME}" aria-required="true" placeholder="Ex.: Filtro de água" .value=${valorVivo(ed ? ed.nome : "")}></div>
+          <div class="field" data-no-fold><label for="part-code">Código</label><input id="part-code" class="input" name="codigo" maxlength="${NAME}" placeholder="Ex.: F123" .value=${valorVivo(ed ? ed.codigo : "")}></div>
           <div class="field" data-f="cada"><span class="lbl" id="part-every-l">Trocar a cada</span>
             <div class="chips grid durs" role="radiogroup" aria-labelledby="part-every-l" data-pc-cada>${chips()}</div>
             <div class="sub-box duration-other" data-pc-outro ?hidden=${!other}><div class="row2">

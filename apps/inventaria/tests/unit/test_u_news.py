@@ -66,10 +66,6 @@ class Instructions(UnitBase):
         self.assertIn('"novidades"', p)
         self.assertIn('{"erro": "sem_busca"}', p)
 
-    def test_pede_so_as_3_mais_recentes(self):
-        self.assertEqual(server.NEWS_MAX, 3)
-        self.assertIn("Só as 3 novidades mais recentes", server.news_prompt("Lâmpada", ""))
-
     def test_recall_so_o_de_verdade(self):
         p = server.news_prompt("Lâmpada", "")
         self.assertIn("chama o produto de volta para troca, conserto ou reembolso", p)
@@ -202,18 +198,18 @@ class Verification(UnitBase):
         r = server.news_clean(response(new_one(titulo="a", data="2026-01"), new_one(titulo="b", data=""), new_one(titulo="c", data="2026-10-01")))
         self.assertEqual([n["titulo"] for n in r["novidades"]], ["c", "a", "b"])
 
-    def test_ficam_so_as_3_mais_recentes(self):
+    def test_todas_das_mais_novas_para_as_mais_antigas(self):
         r = server.news_clean(response(new_one(titulo="a", data="2025-01"), new_one(titulo="b", data=""), new_one(titulo="c", data="2026-10-01"),
                                        new_one(titulo="d", data="2026"), new_one(titulo="e", data="2026-08")))
-        self.assertEqual([n["titulo"] for n in r["novidades"]], ["c", "e", "d"])
+        self.assertEqual([n["titulo"] for n in r["novidades"]], ["c", "e", "d", "b"], "a de mais de um ano sai")
 
     def test_repetidas_saem(self):
         r = server.news_clean(response(new_one(), new_one(titulo="ATUALIZAÇÃO DE SOFTWARE".lower()), new_one(fonte="https://outro.exemplo/x")))
         self.assertEqual(len(r["novidades"]), 2)
 
-    def test_limite_de_novidades(self):
+    def test_quantas_houver(self):
         r = server.news_clean(response(*[new_one(titulo=f"n{i}", fonte=f"https://s.exemplo/{i}") for i in range(30)]))
-        self.assertEqual(len(r["novidades"]), server.NEWS_MAX)
+        self.assertEqual(len(r["novidades"]), 30, "o recall não fica atrás de três atualizações")
 
     def test_boato_so_quando_verdadeiro(self):
         self.assertTrue(server.news_clean(response(new_one(boato=True)))["novidades"][0]["boato"])

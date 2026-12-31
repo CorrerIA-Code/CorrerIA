@@ -115,7 +115,7 @@ class TestRobustHttp(unittest.TestCase):
         with mock.patch.object(S.Handler, "DISCARD_WAIT", 0.3):
             r = raw(self.port, b"POST /api/importar HTTP/1.0\r\nContent-Length: " + str(S.MAX_BODY + 1).encode() + b"\r\nConnection: close\r\n\r\n")
         hdr, _, body = r.partition(b"\r\n\r\n")
-        self.assertEqual((int(hdr.split()[1]), json.loads(body)), (400, {"erro": "O arquivo passa de 25 MB, o máximo para importar."}))
+        self.assertEqual((int(hdr.split()[1]), json.loads(body)), (400, {"erro": "O arquivo é grande demais para ir de uma vez. Atualize a página e importe de novo."}))
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as z:
             z.writestr("gerencia.json", "{}")

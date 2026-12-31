@@ -57,13 +57,49 @@ RESPONSES = {
 def answers(app):
     def use(name, args):
         if app == "cronologia":
-            return {"eventos": CALENDAR["vindo" if args["de"] == TODAY.isoformat() else "ido"]}
+            return {"eventos": [e for e in CALENDAR["vindo"] + CALENDAR["ido"] if args["de"] <= e["data"] <= args["ate"]]}
         return RESPONSES[app][name]
     return use
 
 
 def rows(app, text="geladeira", use=None):
     return P.search(app, text, use or answers(app), TODAY)
+
+
+class EveryYear(unittest.TestCase):
+    """O que está a mais de um ano: a primeira resposta é a do ano, e a de longe olha um ano por vez, para nenhum módulo recusar o período."""
+
+    def test_far_away(self):
+        old = {"id": "a|velho|1", "titulo": "Geladeira: a garantia", "data": "2020-03-04", "calendario": "Casa"}
+        ahead = {"id": "a|futuro|1", "titulo": "Geladeira: trocar", "data": "2030-06-01", "calendario": "Casa"}
+        asked = []
+
+        def use(name, args):
+            days = (P.date.fromisoformat(args["ate"]) - P.date.fromisoformat(args["de"])).days
+            self.assertLess(days, 366)
+            asked.append((args["de"], args["ate"]))
+            return {"eventos": [e for e in (old, ahead) if args["de"] <= e["data"] <= args["ate"]]}
+        near = P.search("cronologia", "geladeira", use, TODAY)
+        self.assertEqual((near["total"], near["longe"], len(asked)), (0, True, 2))
+        asked.clear()
+        far = P.search("cronologia", "geladeira", use, TODAY, far=True)
+        self.assertEqual(([x["nome"] for x in far["itens"]], "longe" in far, "faltou" in far), (["Geladeira: trocar", "Geladeira: a garantia"], False, False))
+        days = sorted(asked)
+        self.assertTrue(all((P.date.fromisoformat(b[0]) - P.date.fromisoformat(a[1])).days == 1 for a, b in zip(days, days[1:])), "nenhum dia fica de fora nem vem duas vezes")
+
+    def test_a_year_that_does_not_answer(self):
+        calls = []
+
+        def use(name, args):
+            calls.append(1)
+            if len(calls) > 4:
+                raise P.apps_calls.AppError("não respondeu")
+            return {"lancamentos": [{"id": f"l{len(calls)}", "data": args["de"], "descricao": "Geladeira", "valor": 10}]}
+        far = P.search("gerencia", "geladeira", use, TODAY, far=True)
+        self.assertEqual((far["total"], far["faltou"]), (4, True), "o que já veio fica")
+        with self.assertRaises(P.apps_calls.AppError):
+            P.search("gerencia", "geladeira", use, TODAY)
+        self.assertNotIn("longe", P.search("odisseia", "geladeira", answers("odisseia"), TODAY))
 
 
 class TheRows(unittest.TestCase):
@@ -221,7 +257,7 @@ class InServer(Base):
         close_app("gerencia")
         self.assertEqual(self.search("gerencia", login="u-beto"), (400, {"erro": "Esse módulo não está ligado ao CorrerIA."}))
         self.assertEqual((self.search("memoria", login="u-beto")[0], self.search("gerencia", login="u-ana")[0]), (200, 200))
-        self.assertEqual([len(ap[a].arrived) for a in ("gerencia", "memoria")], [1, 1])
+        self.assertEqual([len(ap[a].arrived) for a in ("gerencia", "memoria")], [2, 1])
 
     def test_pelas_ias(self):
         S.change_options({"procurar_na_casa_toda": True})
@@ -346,6 +382,33 @@ class OnScreen(Screen166):
         stuck_items[0].fulfill(json={"app": "memoria", "itens": [{"nome": "Velha", "diz": "", "href": ""}], "total": 1})
         self.pg.wait_for_timeout(200)
         self.assertNotIn("Velha", self.pg.inner_text("#find-body"))
+
+    def test_primeiro_o_ano_e_depois_os_outros(self):
+        self.go_to()
+        asked, held = [], []
+        row = lambda name: {"nome": name, "diz": "", "href": ""}  # noqa: E731
+
+        def route(r):
+            c = json.loads(r.request.post_data)
+            if c["app"] == "cronologia":
+                asked.append(c.get("longe", False))
+                if c.get("longe"):
+                    return held.append(r)
+                return r.fulfill(json={"app": "cronologia", "itens": [row("Geladeira: limpar")], "total": 1, "longe": True})
+            return r.fulfill(json={"app": c["app"], "itens": [], "total": 0})
+        self.pg.route("**/api/procurar", route)
+        self.pg.fill("#search-casa", "geladeira")
+        self.pg.wait_for_selector("[data-proc=cronologia]")
+        self.assertIn("Procurando nos outros anos…", self.pg.inner_text("[data-proc=cronologia]"))
+        self.pg.wait_for_function("CORRERIA_TESTE.S.proc.de.cronologia.longe")
+        for _ in range(40):
+            if held:
+                break
+            self.pg.wait_for_timeout(100)
+        held[0].fulfill(json={"app": "cronologia", "itens": [row("Geladeira: limpar"), row("Geladeira: a garantia de 2020")], "total": 2, "faltou": True})
+        self.pg.wait_for_function("document.querySelectorAll('[data-proc=cronologia] .find-list li').length === 2")
+        self.assertIn("O CronologIA demorou, e não vi todos os anos.", self.pg.inner_text("[data-proc=cronologia]"))
+        self.assertEqual(asked, [False, True])
 
     def test_o_caminho_e_a_chave(self):
         self.go_to()

@@ -36,7 +36,7 @@ As Alexas falam os seus recados e guardam as mesmas listas dos módulos, com o H
 
 A senha fica só no site da Amazon. **Sair da conta** tira a autorização e o CorrerIA dos aparelhos da sua conta.
 
-- **Recado**: em **Mais › Alexa**, escolha as Alexas, escreva e toque em **Enviar**. **Sininho antes** precisa das **Comunicações** ligadas no aplicativo da Alexa. **Gravar** manda a sua voz, até 2 minutos; precisa do conector MCP ligado, porque a Amazon busca a gravação na internet. A gravação sai depois de 10 minutos.
+- **Recado**: em **Mais › Alexa**, escolha as Alexas, escreva e toque em **Enviar**. **Sininho antes** precisa das **Comunicações** ligadas no aplicativo da Alexa. **Gravar** manda a sua voz, até o tempo que a Alexa toca; precisa do conector MCP ligado, porque a Amazon busca a gravação na internet. A gravação sai depois de 10 minutos.
 - **Listas**: **Igualar a lista de compras**, com a do EconomIA, e **Igualar a lista de tarefas com** uma do ResolvIA. O que muda no módulo vai em 1 minuto; o que muda na Alexa chega em até 5. O item já comprado ou feito que sai de um lado fica no outro.
 - **Alarmes**: **Novo alarme** pede a Alexa, a hora e os dias. Os lembretes e os timers se mudam na própria Alexa.
 - **Na Conversa**: «avisa na cozinha que cheguei» sai na hora; «me acorda às 7h na Alexa do quarto» espera o **Sim**.
@@ -55,6 +55,6 @@ Em **Mais › Configurações › Integrações › Mandar do celular** (desliga
 
 - **MemorIA** cria uma folha no bloco escolhido no cartão (**Do celular**, de início). Com a **Receita da internet** ligada lá, uma receita vira a folha pronta.
 - **Para mudar o nome**, ou criar um compromisso ou uma tarefa, toque no próprio aviso. O **Desfazer** vale por um dia.
-- **Mais › Do celular** mostra o que falta guardar. Cada pessoa vê só o seu. O que ninguém guardou sai em 7 dias.
+- **Mais › Do celular** mostra o que falta guardar. Cada pessoa vê só o seu. O que ninguém guardou sai depois de um tempo, que você escolhe em **Mais opções**, no mesmo cartão.
 - Vão o link e o texto. Para uma foto ou um PDF, use o clipe da Conversa, o WhatsApp ou o Telegram.
 - O login precisa ser de uma **Pessoa** do Home Assistant. No site sem ele, basta entrar no aplicativo.

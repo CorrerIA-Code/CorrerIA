@@ -14,7 +14,9 @@
 // the right is the microphone with the box empty and Enviar with text or a file, as in WhatsApp. Listening, it is the
 // check (send what was said) and the clip gives way to Cancelar (onMicCancel: the microphone stops, nothing is sent).
 // With a file and the box empty, the microphone stays beside Enviar: what was said goes with the files. Under the files,
-// Adicionar mais opens again the way the last ones came (the camera, the photos or a file), up to CHAT_MAX_FILES.
+// Adicionar mais opens again the way the last ones came (the camera, the photos or a file).
+
+import { NAME } from "./text-sizes.js";
 
 const UI = { quick: false, editing: null, menu: false, fonte: "" };
 // a Conversa abre sempre no chat: as perguntas prontas, o Editar perguntas e o menu do clipe que ficaram abertos fecham
@@ -24,7 +26,6 @@ export const chatOpen = () => !!(UI.quick || UI.editing || UI.menu);
 /** O celular, com o teclado da tela (sem mouse nem teclado de verdade): ali o Enter da Conversa é uma linha nova. */
 export const onCellphone = () => typeof matchMedia === "function" && matchMedia("(hover: none) and (pointer: coarse)").matches;
 
-export const CHAT_MAX_FILES = 6;
 
 /**
  * as fotos e os PDFs colados (Ctrl+V) vão como os do clipe (sem fonte antes, o Adicionar mais abre os arquivos). Devolve os arquivos, e o evento não
@@ -40,7 +41,7 @@ export function pastedChat(ev) {
 
 /**
  * The files chosen (File objects) ready for the AI: [{nome, pdf, mime, data (base64), url}]. The photos become JPG
- * of up to 1600 px; a PDF goes as it is (up to 15 MB). With `current`, up to CHAT_MAX_FILES in all.
+ * of up to 1600 px; a PDF goes as it is (up to 15 MB).
  */
 export async function chatFiles(list, current = []) {
   let out = current.slice();
@@ -57,10 +58,6 @@ export async function chatFiles(list, current = []) {
     if (!pdf && f.type && !/^image\//.test(f.type)) {
       errors.push("Escolha uma foto ou um PDF.");
       continue;
-    }
-    if (out.length >= CHAT_MAX_FILES) {
-      errors.push(`Até ${CHAT_MAX_FILES} arquivos por mensagem.`);
-      break;
     }
     if (pdf) {
       if (f.size > 15 * 1024 * 1024) {
@@ -200,11 +197,11 @@ export function renderChat({ lit, icon, app = "", messages = [], left = false, d
       return html`<div class="chat-ed">
         ${head("prontas", "pencil", `Perguntas prontas (${ed.list.length})`)}
         ${shut.has("prontas") ? nothing : html`${ed.list.map((q, i) => html`<div class="chat-ed-row">
-            <textarea class="chat-ed-txt" rows=${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))} maxlength="120" data-size="off" enterkeyhint="done" aria-label=${`Mudar “${q}”`} .value=${q}
+            <textarea class="chat-ed-txt" rows=${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))} maxlength=${NAME} data-size="off" enterkeyhint="done" aria-label=${`Mudar “${q}”`} .value=${q}
               @input=${(e) => (ed.list[i] = e.target.value)} @keydown=${(e) => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); e.target.blur(); } }}></textarea>
             <button type="button" class="icon-btn" aria-label=${`Tirar “${q}”`} @click=${() => redraw({ editing: { ...ed, list: ed.list.filter((_, j) => j !== i) } })}>${icon("x")}</button></div>`)}
         <div class="chat-ed-new">
-          <input type="text" maxlength="120" .value=${ed.draft || ""} placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done"
+          <input type="text" maxlength=${NAME} .value=${ed.draft || ""} placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done"
             @input=${(e) => (ed.draft = e.target.value)} @keydown=${(e) => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); add(e.target); } }} />
           <button type="button" class="btn new-button sm" @click=${(e) => add(e.currentTarget)}>${icon("plus")}Adicionar</button>
         </div>`}
@@ -281,7 +278,7 @@ export function renderChat({ lit, icon, app = "", messages = [], left = false, d
     ${files.length
       ? html`<div class="chat-files">${files.map(
           (f, i) => html`<div class="chat-file">${f.pdf ? html`<span class="chat-pdf">${icon("file-text")}</span>` : html`<img src=${f.url} alt="" width="36" height="36" decoding="async" />`}<span class="chat-file-n">${f.nome}</span><button type="button" class="icon-btn" aria-label=${`Tirar ${f.nome}`} @click=${() => onFileRemove(i)}>${icon("x")}</button></div>`,
-        )}${clip && files.length < CHAT_MAX_FILES ? html`<button type="button" class="chat-more" @click=${() => onAttach(UI.fonte || "fotos")}>${icon("plus")}<span>Adicionar mais</span></button>` : nothing}</div>`
+        )}${clip ? html`<button type="button" class="chat-more" @click=${() => onAttach(UI.fonte || "fotos")}>${icon("plus")}<span>Adicionar mais</span></button>` : nothing}</div>`
       : nothing}
     <form class="chat-input" @submit=${(e) => (e.preventDefault(), send())}>
       ${clip ? html`<button type="button" class="icon-btn chat-clip ${menu ? "on" : ""}" aria-label="Anexar" title="Anexar" aria-expanded=${menu ? "true" : "false"} ?disabled=${busy} @click=${() => redraw({ menu: !UI.menu, quick: false, editing: null })}>${icon("paperclip")}<span class="cb-n">Anexar</span></button>` : nothing}
@@ -379,7 +376,7 @@ export const chatStyles = `
   .chat-op { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 12px; border-radius: 12px; font: inherit; font-size: 16px; color: var(--rv-text); text-align: left; background: none; border: 0; cursor: pointer; }
   .chat-op:active { background: var(--rv-accent-soft); }
   .chat-op .i { width: 20px; height: 20px; color: var(--rv-accent-ink, var(--rv-accent)); }
-  .chat-files { display: grid; gap: 6px; margin-top: 8px; }
+  .chat-files { display: grid; gap: 6px; margin-top: 8px; max-height: 34vh; overflow-y: auto; }
   .chat-file { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 6px; border-radius: 12px; border: 1.5px solid var(--rv-line); font-size: 14px; }
   .chat-file img, .chat-file .chat-pdf { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; flex: none; display: grid; place-items: center; color: var(--rv-accent-ink, var(--rv-accent)); }
   .chat-file-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

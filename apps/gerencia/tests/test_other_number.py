@@ -32,11 +32,11 @@ def months(r, src, n):
 
 class TestNumber(unittest.TestCase):
     def test_a_faixa(self):
-        for unit, n in (("dias", 1), ("dias", 365), ("meses", 120), ("meses", 3.0)):
+        for unit, n in (("dias", 1), ("dias", 3650), ("meses", 600), ("meses", 3.0)):
             self.assertEqual(calc.other_number(unit, n), n)
             self.assertIsInstance(calc.other_number(unit, n), int)
-        for unit, n in (("dias", 0), ("dias", 366), ("meses", 121), ("meses", -3), ("meses", 2.5), ("meses", "3"), ("meses", True), ("meses", None), ("dias", float("nan")), ("dias", float("inf"))):
-            with self.subTest(un=unit, n=n), self.assertRaisesRegex(ValueError, r"^De 1 a (365 dias|120 meses)\.$"):
+        for unit, n in (("dias", 0), ("dias", 3651), ("meses", 601), ("meses", -3), ("meses", 2.5), ("meses", "3"), ("meses", True), ("meses", None), ("dias", float("nan")), ("dias", float("inf"))):
+            with self.subTest(un=unit, n=n), self.assertRaisesRegex(ValueError, r"^De 1 a (3650 dias|600 meses)\.$"):
                 calc.other_number(unit, n)
 
     def test_em_palavras(self):
@@ -50,7 +50,7 @@ class TestRecurring(unittest.TestCase):
                                      (("meses", 1), {}), (("meses", 12), {"freq": "anual"}), (("mensal", 7), {})):
             with self.subTest(repete=repeats, cada=each):
                 self.assertEqual(calc.repetition(repeats, each), stays)
-        for each in (0, 121, 2.5, "3", None, True):
+        for each in (0, 601, 2.5, "3", None, True):
             with self.subTest(cada=each), self.assertRaises(ValueError):
                 calc.repetition("meses", each)
 
@@ -66,7 +66,7 @@ class TestRecurring(unittest.TestCase):
         self.assertEqual(months(monthly, "2026-01", 14), [calc._ym_plus("2026-03", k) for k in range(12)])
         self.assertEqual(months(yearly, "2026-01", 30), ["2026-03", "2027-03", "2028-03"])
         self.assertEqual((calc.months_recurring(monthly), calc.months_recurring(yearly)), (1, 12))
-        for bad in (None, 0, 500, "3", 1.5):
+        for bad in (None, 0, 5000, "3", 1.5):
             self.assertEqual(calc.months_recurring(dict(THREE_ITEMS, cada=bad)), 1, "o cada estragado: todo mês, como sem o freq")
         d = dict(S.empty(), recorrencias=[monthly, yearly, copy.deepcopy(THREE_ITEMS)])
         self.assertEqual(S.normalize(d)["recorrencias"], [monthly, yearly, THREE_ITEMS], "nada do que está gravado muda")
@@ -112,8 +112,8 @@ class TestContract(unittest.TestCase):
     def test_fora_da_faixa_nada_e_gravado(self):
         d = data()
         before = copy.deepcopy(d)
-        for each in (None, 0, 121, 2.5, "3"):
-            with self.subTest(cada=each), self.assertRaisesRegex(ValueError, "De 1 a 120 meses"):
+        for each in (None, 0, 601, 2.5, "3"):
+            with self.subTest(cada=each), self.assertRaisesRegex(ValueError, "De 1 a 600 meses"):
                 I.new_one(d, dict(self.NEW_ONE, cada=each))
         self.assertEqual(d, before)
 
@@ -144,8 +144,8 @@ class TestTools(unittest.TestCase):
         self.use("novo_fixo", tipo="despesa", descricao="IPVA", valor=900, data="2026-11-10", repete="meses", cada=12)
         self.assertEqual((self.d["recorrencias"][-1]["freq"], "cada" in self.d["recorrencias"][-1]), ("anual", False))
         new_item = dict(tipo="despesa", descricao="X", valor=3, data="2026-11-10")
-        self.error("de 2 a 120 meses", "novo_fixo", **new_item, repete="meses")
-        self.error("de 2 a 120 meses", "novo_fixo", **new_item, repete="meses", cada=300)
+        self.error("de 2 a 600 meses", "novo_fixo", **new_item, repete="meses")
+        self.error("de 2 a 600 meses", "novo_fixo", **new_item, repete="meses", cada=700)
         self.error("mensal, anual ou meses", "novo_fixo", **new_item, repete="semanal")
         # o cada sem o repete meses: antes, o fixo ficava de todo mês sem dizer nada
         for a, stays in (({"cada": 3}, ("meses", 3)), ({"cada": 3, "repete": "mensal"}, ("meses", 3)), ({"cada": 12}, ("anual", None)), ({"cada": 1}, (None, None)),
@@ -170,8 +170,8 @@ class TestTools(unittest.TestCase):
         self.assertIn("renova a cada 15 dias", self.use("editar_beneficio", beneficio=b["id"], renova="dias", cada=15))
         self.assertIn("renova a cada 20 dias", self.use("editar_beneficio", beneficio=b["id"], cada=20))
         self.assertEqual((b["renova"], b["cada"]), ("dias", 20), "só o cada: a unidade fica")
-        self.error("de 1 a 120 meses", "editar_beneficio", beneficio=b["id"], renova="meses")  # os 20 dias não viram 20 meses
-        self.error("de 1 a 365 dias", "editar_beneficio", beneficio=b["id"], cada=0)
+        self.error("de 1 a 600 meses", "editar_beneficio", beneficio=b["id"], renova="meses")  # os 20 dias não viram 20 meses
+        self.error("de 1 a 3650 dias", "editar_beneficio", beneficio=b["id"], cada=0)
         self.assertIn("renova todo ano", self.use("editar_beneficio", beneficio=b["id"], renova="meses", cada=12))
         self.assertEqual((b["renova"], "cada" in b), ("ano", False))
         self.error("só com renova dias ou meses", "editar_beneficio", beneficio=b["id"], cada=3)
@@ -189,7 +189,7 @@ class TestTools(unittest.TestCase):
         self.assertIn("por ano", self.use("editar_meta", meta=m["id"], periodo="ano"))
         self.assertEqual((m["periodo"], "cada" in m), ("ano", False))
         self.error("só com periodo meses", "editar_meta", meta=m["id"], cada=3)
-        self.error("de 2 a 120 meses", "editar_meta", meta=m["id"], periodo="meses")
+        self.error("de 2 a 600 meses", "editar_meta", meta=m["id"], periodo="meses")
         self.error("mes, ano ou meses", "nova_meta", tipo="gasto", origem="Banco Azul", valor=90, ganha="X", periodo="semana")
 
 
@@ -235,7 +235,7 @@ class TestRenews(unittest.TestCase):
                                      (("meses", 1), {"renova": "mes"}), (("meses", 12), {"renova": "ano"}), (("dias", 1), {"renova": "dias", "cada": 1}), (("torto", 3), {"renova": "nunca"})):
             with self.subTest(renova=renews, cada=each):
                 self.assertEqual(calc.renewal(renews, each), stays)
-        for renews, each in (("dias", 366), ("dias", None), ("meses", 121), ("meses", 0)):
+        for renews, each in (("dias", 3651), ("dias", None), ("meses", 601), ("meses", 0)):
             with self.subTest(renova=renews, cada=each), self.assertRaises(ValueError):
                 calc.renewal(renews, each)
 
@@ -274,7 +274,7 @@ class TestTheSearches(unittest.TestCase):
     def test_o_preco_do_kwh_a_cada_dez_dias(self):
         d = S.normalize(dict(S.empty(), ajustes=dict(S.DEFAULT_SETTINGS, en_cada=10)))
         self.assertEqual(d["ajustes"]["en_cada"], 10)
-        self.assertEqual([S.days_or(v, 0) for v in (1, 365, 366, "7", None, True)], [1, 365, 0, 0, 0, 0])
+        self.assertEqual([S.days_or(v, 0) for v in (1, 3650, 3651, "7", None, True)], [1, 3650, 0, 0, 0, 0])
 
 
 if __name__ == "__main__":

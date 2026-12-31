@@ -18,6 +18,7 @@ import { attrs, draw, asText, html, live, chunks, valorVivo } from "../shared/li
 import { onSale, groupByHtml, foldGroups, groupMarkup } from "./goods.js";
 import { emptyMark } from "./home.js";
 import { SEL, SEL_SCREEN, longList } from "./search.js";
+import { TEXT } from "../shared/text-sizes.js";
 
 export function saleHtml(it) {
   const s = it.sale, bt = (act, iconName, txt, cls = "") => html`<button type="button" class="btn${cls}" data-act="${act}" data-id="${it.id}">${ic(iconName)}${txt}</button>`;
@@ -253,7 +254,7 @@ export function openSaleBy(arg) {
           ${"" /* O preço pedido começa no valor (a base do percentual, o de hoje com o Valor de hoje ligado); À venda (editar) mostra o gravado; sem valor, vazio */}
           ${one ? html`<div class="field"><label for="sale-price-value">Preço de venda</label><div class="money"><input id="sale-price-value" class="input" name="preco" inputmode="decimal" .value=${valorVivo(moneyInput(edit ? s.price : base.get(it.id)))} placeholder="Opcional" autocomplete="off"></div>${canGrocery ? html`<div class="sale-price-market" data-vp-merc></div>` : ""}</div>`
           : html`<ul class="sale-price-list" data-vp-lista></ul>`}
-          <div class="field"><label for="vp-nota">Observação</label><textarea id="vp-nota" class="input grow" rows="1" name="nota" maxlength="200" placeholder="Opcional" autocomplete="off" .value=${valorVivo(s.note || "")}></textarea></div>
+          <div class="field"><label for="vp-nota">Observação</label><textarea id="vp-nota" class="input grow" rows="1" name="nota" maxlength="${TEXT}" placeholder="Opcional" autocomplete="off" .value=${valorVivo(s.note || "")}></textarea></div>
           <div class="formerr" data-err hidden></div>
         </div></form>
         <div class="dlg-f"><button class="btn primary" data-ok>${ic("check")}${edit ? "Salvar" : "Pôr à venda"}</button></div></div>`,

@@ -92,7 +92,7 @@ class EditRoom(UnitBase):
         self.assertEqual((r["id"], r["name"], r["code"], r["photos"]), ("sala", "Sala de TV", "SAL", photos))
 
     def test_nome_vazio_ou_longo_recusado(self):
-        for name in ("", "   ", "x" * 61, None):
+        for name in ("", "   ", "x" * 201, None):
             with self.subTest(nome=name):
                 self.assertApiError(400, self.store.update_room, "sala", {"name": name})
                 self.assertEqual(self.store.room("sala")["name"], "Sala de estar")
@@ -131,10 +131,10 @@ class EditRoom(UnitBase):
 
 
 class PhotosOnEdit(UnitBase):
-    def test_legenda_sem_espacos_e_com_limite_de_160(self):
+    def test_legenda_sem_espacos_e_com_limite(self):
         r = self.store.update_room("sala", {"photos": [{"file": "sala-1.jpg", "label": "  Sofá  "}, {"file": "sala-2.jpg", "label": "x" * 160}]})
         self.assertEqual([p["label"] for p in r["photos"]], ["Sofá", "x" * 160])
-        self.assertApiError(400, self.store.update_room, "sala", {"photos": [{"file": "sala-1.jpg", "label": "x" * 161}]}, msg_part="160")
+        self.assertApiError(400, self.store.update_room, "sala", {"photos": [{"file": "sala-1.jpg", "label": "x" * 201}]}, msg_part="200")
 
     def test_mudar_a_ordem_das_fotos(self):
         photos = self.store.room("sala")["photos"]
@@ -225,7 +225,7 @@ class RoomPhoto(UnitBase):
                 self.assertApiError(400, self.store.add_room_photo, "quarto", body, msg_part="não foi encontrada")
 
     def test_legenda_longa_recusada_sem_mudar_as_fotos(self):
-        self.assertApiError(400, self.store.add_room_photo, "quarto", {"file": "sala-1.jpg", "label": "x" * 161})
+        self.assertApiError(400, self.store.add_room_photo, "quarto", {"file": "sala-1.jpg", "label": "x" * 201})
         self.assertEqual([p["file"] for p in self.store.room("quarto")["photos"]], ["quarto-1.jpg"])
 
 

@@ -10,6 +10,8 @@ from services import cash_or_installments
 from integrations import shared_data
 from services import due_notices
 from services import overdue
+from services.number_options import NUMBERS
+from shared import house_numbers
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import investments
@@ -327,17 +329,19 @@ def _due_notices(d, a, today=None):
     if _change_notices(a):
         if not so:
             raise definitions.ToolError("Diga o assunto: contas ou investimentos.")
-        if so != "contas" and (a.get("horario") is not None or a.get("dias_antes") is not None):
-            raise definitions.ToolError("O horário e os dias antes valem só para as contas. O investimento avisa 7 dias antes e no dia, às 9h.")
         if a.get("horario") is not None and not due_notices.TIME_RE.fullmatch(str(a["horario"]).strip()):
             raise definitions.ToolError("horario: HH:MM (09:00).")
         n = a.get("dias_antes")
-        if n is not None and (not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= due_notices.DAYS_UNTIL):
-            raise definitions.ToolError(f"dias_antes: de 0 a {due_notices.DAYS_UNTIL}.")
-        if a.get("horario") is not None:
-            aj["conta_aviso_hora"] = str(a["horario"]).strip()
-        if n is not None:
+        if n is not None and so == "investimentos":
+            if house_numbers.valid(NUMBERS["inv_aviso_dias"], n) is None:
+                raise definitions.ToolError("dias_antes: " + house_numbers.range_text(NUMBERS["inv_aviso_dias"]).lower())
+            aj["inv_aviso_dias"] = n
+        elif n is not None:
+            if not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= due_notices.DAYS_UNTIL:
+                raise definitions.ToolError(f"dias_antes: de 0 a {due_notices.DAYS_UNTIL}.")
             aj["conta_aviso_dias"] = n
+        if a.get("horario") is not None:
+            aj[due_notices.SUBJECTS[so]["hora"]] = str(a["horario"]).strip()
         if isinstance(a.get("ligado"), bool):
             aj[due_notices.SUBJECTS[so]["on"]] = a["ligado"]
     return "\n".join(f"{name[k]}: {due_notices.how_it_is(aj, k)}." for k in ([so] if so else name))
@@ -369,5 +373,5 @@ def _projection(d, a, today):
         m = (1 + rate) ** (1 / 12) - 1
         of_contributions = contribution * (((1 + m) ** months - 1) / m if m else months)
         out.append(f"Com {values._brl(contribution)} por mês: {values._brl(after_t + of_contributions)} ({values._brl(contribution * months)} de aportes e {values._brl(of_contributions - contribution * months)} do que eles rendem, pela taxa média de {f'{rate * 100:.1f}'.replace('.', ',')}% ao ano).")
-    out += [t for _, t in sorted(rows, key=lambda x: -x[0])[:15]]
+    out += [t for _, t in sorted(rows, key=lambda x: -x[0])]
     return "\n".join(out)

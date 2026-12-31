@@ -9,8 +9,9 @@ import threading
 import zipfile
 from datetime import datetime, timedelta
 
+from shared import kept_copies
 from services import calc
-from data import imports
+from data import imports, store
 import settings
 
 # ---------------------------------------------------------------- exportar
@@ -102,8 +103,6 @@ def file_name(ext):
 
 RE_BACKUP = re.compile(r"gerencia-[\w\-]+\.zip")
 RE_OUR_BACKUP = re.compile(r"gerencia-\d{4}-\d{2}-\d{2}-\d{4}\.zip")  # o nome que o app dá (o que a pessoa renomeou não sai)
-MAX_BACKUPS, BACKUP_DAYS = 10, 7  # Ficam os 10 últimos, e o Criar backup sozinho faz um por semana
-BACKUP_FREE = 2_000_000_000  # Com menos de 2 GB livres na pasta share, o sozinho espera
 DOING_BACKUP = threading.Lock()  # um de cada vez
 
 
@@ -116,11 +115,11 @@ def list_backups():
         if RE_BACKUP.fullmatch(name) and os.path.isfile(full_path):
             st = os.stat(full_path)
             exit_.append({"nome": name, "tamanho": st.st_size, "quando": datetime.fromtimestamp(st.st_mtime).isoformat(timespec="seconds")})
-    return sorted(exit_, key=lambda b: (b["quando"], b["nome"]), reverse=True)[:MAX_BACKUPS]
+    return sorted(exit_, key=lambda b: (b["quando"], b["nome"]), reverse=True)
 
 
 def prune_backups():
-    """Ficam os MAX_BACKUPS mais novos do app; sai também o que uma queda de luz deixou pela metade."""
+    """Ficam os mais novos do app, quantos a casa escolheu; sai também o que uma queda de luz deixou pela metade."""
     ours = []
     for name in os.listdir(settings.SHARE_DIR):
         full_path = os.path.join(settings.SHARE_DIR, name)
@@ -128,7 +127,8 @@ def prune_backups():
             ours.append((os.path.getmtime(full_path), name, full_path))
         elif RE_OUR_BACKUP.fullmatch(name.removesuffix(".tmp")):
             os.remove(full_path)
-    for _, _, full_path in sorted(ours, reverse=True)[MAX_BACKUPS:]:
+    keep = kept_copies.how_many(store.load()["ajustes"], "backup_guardar", settings.SHARE_DIR)
+    for _, _, full_path in kept_copies.surplus(sorted(ours, reverse=True), keep):
         os.remove(full_path)
 
 
@@ -142,16 +142,16 @@ def share_ok():
 
 
 def missing_backup(now=None):
-    """Criar backup sozinho: a pasta share deixa gravar e não tem nenhum backup dos últimos 7 dias."""
-    since = (now or datetime.now()) - timedelta(days=BACKUP_DAYS)
+    """Criar backup sozinho: a pasta share deixa gravar e não tem nenhum backup dos últimos dias que a casa escolheu."""
+    since = (now or datetime.now()) - timedelta(days=kept_copies.days(store.load()["ajustes"]))
     return share_ok() and not any(datetime.fromisoformat(b["quando"]) > since for b in list_backups())
 
 
 def without_space():
-    """Menos de 2 GB livres na pasta share. O Criar backup sozinho nunca enche o disco (o do
+    """Menos espaço livre na pasta share do que a casa quer deixar. O Criar backup sozinho nunca enche o disco (o do
     botão continua valendo). Sem como perguntar, vale como tem espaço."""
     try:
-        return shutil.disk_usage(settings.SHARE_DIR).free < BACKUP_FREE
+        return shutil.disk_usage(settings.SHARE_DIR).free < kept_copies.spare(store.load()["ajustes"])
     except OSError:
         return False
 

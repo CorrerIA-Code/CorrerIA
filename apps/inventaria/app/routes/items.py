@@ -3,6 +3,7 @@ from shared import access_control
 
 from services import charts_inventaria as charts
 from shared import nfce
+from services.number_options import all_numbers
 from integrations import receipt_mail
 from ai import requests_inventaria as requests
 from data import backup, store, tables
@@ -36,7 +37,7 @@ def r_data(h, query):
         out = store.STORE.public()
     out.update({"version": settings.VERSION, "user": h.user(), "nao_abriu": store.STORE.bad, "voltou": store.STORE.came_back,
                 "sem_banco": bool(store.DATABASE.failed),  # Os dados não passaram para o banco e seguem nos arquivos de antes
-                "settings": {"ai_entity": store.STORE.settings.get("ai_entity") or "", "ai_search": store.STORE.settings.get("ai_search") or "",
+                "settings": {**all_numbers(), "ai_entity": store.STORE.settings.get("ai_entity") or "", "ai_search": store.STORE.settings.get("ai_search") or "",
                              "ai_chat": store.STORE.settings.get("ai_chat") or "",
                              "voice_stt": store.STORE.settings.get("voice_stt") or "", "ai": requests.ai_enabled(), "zones": enabled.zones_enabled(), "bens": enabled.assets_enabled(), "itens": enabled.items_enabled(), "consumiveis": enabled.consumables_enabled(), "cons_comodo": store.STORE.settings.get("cons_comodo") is True, "ha_sensors": enabled.sensors_enabled(),
                              "news": news_settings.news_enabled(), "news_every": news_settings.news_every(), "news_notify": news_settings.news_notify_target(), "correria": integrations_apps.correria_enabled(),
@@ -120,8 +121,8 @@ def r_items_bulk(h, query):
 def r_items_batch(h, query):
     body = h.read_body()
     bodies = body.get("items") or []
-    if not isinstance(bodies, list) or not bodies or len(bodies) > 60:
-        raise settings.ApiError(400, "Envie de 1 a 60 itens.")
+    if not isinstance(bodies, list) or not bodies:
+        raise settings.ApiError(400, "Escolha pelo menos um item para adicionar.")
     rp = body.get("roomPhoto")
     if rp is not None and not isinstance(rp, dict):
         raise settings.ApiError(400, "Foto do cômodo inválida.")

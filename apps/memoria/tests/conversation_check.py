@@ -131,17 +131,17 @@ with sync_playwright() as p:
         pg.wait_for_timeout(250)
         qk = [t.strip() for t in sheet.locator(".chat-quick .chat-ex .pick").all_inner_texts()]
         check(len(qk) >= 1 and sheet.locator(".chat-quick .chat-ed-open").count() == 1, f"{tag}: Perguntas prontas at any moment, with Editar perguntas ({qk})")
-        # Editar perguntas has 20 more models; a tap puts one in the list (and it leaves the models)
+        # Editar perguntas has every other model of the app; a tap puts one in the list (and it leaves the models)
         sheet.locator(".chat-quick .chat-ed-open").click()
         pg.wait_for_timeout(200)
         mods = [t.strip() for t in sheet.locator(".chat-ed-template").all_inner_texts()]
-        check(len(mods) == 20 and not set(mods) & set(qk), f"{tag}: 20 models beyond the ready ones ({len(mods)})")
-        check(sheet.locator(".chat-ed-more").inner_text().strip() == "Mais perguntas (20)", f"{tag}: Mais perguntas (20)")
+        check(len(mods) > 20 and not set(mods) & set(qk), f"{tag}: every model beyond the ready ones ({len(mods)})")
+        check(sheet.locator(".chat-ed-more").inner_text().strip() == f"Mais perguntas ({len(mods)})", f"{tag}: Mais perguntas with the count")
         check(sheet.locator('.chat-ed-fold[data-fold="prontas"]').inner_text().strip().startswith("Perguntas prontas ("), f"{tag}: Perguntas prontas with the count")
         n0 = sheet.locator(".chat-ed > .chat-ed-row:not(.chat-ed-template)").count()
         sheet.locator(".chat-ed-template").first.click()
         pg.wait_for_timeout(150)
-        check(sheet.locator(".chat-ed > .chat-ed-row:not(.chat-ed-template)").count() == n0 + 1 and sheet.locator(".chat-ed-template").count() == 19, f"{tag}: a tap on a model puts it in the list")
+        check(sheet.locator(".chat-ed > .chat-ed-row:not(.chat-ed-template)").count() == n0 + 1 and sheet.locator(".chat-ed-template").count() == len(mods) - 1, f"{tag}: a tap on a model puts it in the list")
         # A tap on a question changes it; Perguntas prontas and Mais perguntas fold by the title
         txt = sheet.locator(".chat-ed > .chat-ed-row:not(.chat-ed-template) > .chat-ed-txt").first
         txt.fill("Pergunta mudada?")

@@ -28,4 +28,4 @@ python %USERPROFILE%\.correria-ajudante\ajudante.py --pastas
 python %USERPROFILE%\.correria-ajudante\ajudante.py --desligar
 ```
 
-A lixeira ao lado do computador, no CorrerIA, tira a autorização dele. O código fica no computador: para o CorrerIA vão os passos, o texto final e as linhas que mudaram, dos últimos 40 pedidos. O que parece senha vai trocado por ••••.
+A lixeira ao lado do computador, no CorrerIA, tira a autorização dele. O código fica no computador: para o CorrerIA vão os passos, o texto final e as linhas que mudaram. Todos os pedidos ficam até você apagar: **Ver os anteriores** mostra os mais velhos, e **Ver os passos**, tudo o que o programa fez. O que parece senha vai trocado por ••••.

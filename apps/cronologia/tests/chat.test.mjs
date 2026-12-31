@@ -44,11 +44,11 @@ describe("CHAT_STRUCTURE", () => {
 });
 
 describe("cleanChat", () => {
-  it("keeps the last 16 turns of the person and the AI, without empty ones or other roles", () => {
+  it("keeps the whole conversation of the person and the AI, without empty ones or other roles", () => {
     const messages = [{ role: "system", text: "x" }, { role: "user", text: "  " }, ...Array.from({ length: 20 }, (_, i) => ({ role: i % 2 ? "ia" : "user", text: `m${i}` }))];
     const c = cleanChat({ messages });
-    assert.equal(c.messages.length, 16);
-    assert.equal(c.messages[15].text, "m19");
+    assert.equal(c.messages.length, 20);
+    assert.equal(c.messages[19].text, "m19");
     assert.ok(c.messages.every((m) => m.role === "user" || m.role === "ia"));
   });
   it("checks what the screen sent: dates, times, ids, one line per text, no negative points", () => {

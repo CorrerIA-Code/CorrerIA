@@ -11,7 +11,7 @@ Em **Mais › Gráficos**: só os que dizem se algo vai bem ou mal. O que precis
 - **Ritmo de escrita**: as folhas novas por mês nos últimos 6 meses; em vermelho quando o mês passado teve menos da metade da média dos 4 de antes.
 - **Quem escreve** (com o **Controle por pessoa**): as últimas 4 semanas e as 4 de antes. Em vermelho quando se escreveu menos da metade de antes ou quando só uma pessoa escreveu e há mais gente. Aparece com 2 semanas de histórico.
 
-O MemorIA guarda por 400 dias quem escreveu, em que bloco e em que dia, e desde quando cada item com caixa está aberto, sem o texto dele. O histórico entra no backup, e o **Começar do zero** apaga.
+O MemorIA guarda quem escreveu, em que bloco e em que dia, e desde quando cada item com caixa está aberto, sem o texto dele. Fica para sempre; para apagar o mais velho, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. O histórico entra no backup, e o **Começar do zero** apaga.
 
 ## <img src="../../../apps/memoria/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 

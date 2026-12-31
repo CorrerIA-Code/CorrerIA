@@ -221,7 +221,7 @@ class TestInternetSearch(unittest.TestCase):
         self.assertEqual(O.clear_search({"ofertas": "x"}, self.BANKS), ([], 0))
         self.assertEqual(O.clear_search([], self.BANKS), ([], 0))
         many_list = [self.offer(taxa=100 + k, trecho=f"CDB {100 + k}% do CDI") for k in range(50)]
-        self.assertEqual(len(O.clear_search({"ofertas": many_list}, self.BANKS, TODAY)[0]), O.MAX_OFFER_SEARCH)
+        self.assertEqual(len(O.clear_search({"ofertas": many_list}, self.BANKS, TODAY)[0]), 50)
 
     def test_qual_banco(self):
         self.assertEqual(O._of_database("Banco Azul", self.BANKS), "Banco Azul")
@@ -240,7 +240,7 @@ class TestInternetSearch(unittest.TestCase):
                          "sem página e a página que não abriu; a que leu e a IA que falhou, não")
         self.assertEqual(O.banks_for_search(d, None), ["Banco Azul"])
         many = {"bancos": [{"id": f"b{k}", "nome": f"Banco {k}"} for k in range(12)]}
-        self.assertEqual(len(O.banks_for_search(many, {})), O.MAX_SEARCH)
+        self.assertEqual(len(O.banks_for_search(many, {})), 12, "o nono em diante vai na pesquisa seguinte")
 
     def test_todas_e_o_pedido(self):
         c = {"busca": {"ofertas": [{"id": "of:1", "banco": "Banco Azul"}, {"id": "of:2", "banco": "Banco Roxo"}, "lixo"]}}

@@ -48,7 +48,7 @@ export const DATE_RANGES = [
   ["90d", "Últimos 3 meses"],
   ["ano", "Último ano"],
 ];
-const ONE_YEAR = 365; // o servidor leva até um ano por vez (o rangeFromKey do reports/report.js)
+const [ONE_YEAR, TEN_YEARS] = [366, 3_660]; // o servidor leva até dez anos por vez (o MAX_REPORT_DAYS do reports/report.js)
 
 /** O nome do período escolhido; no Outro, as datas («1 a 15 de dez»). */
 export const periodName = (f, now) => (f.periodo === "outro" ? datesText(f.inicio, f.fim, now) : (DATE_RANGES.find(([k]) => k === f.periodo) || DATE_RANGES[4])[1]);
@@ -71,8 +71,9 @@ export function dateRangeField(host, icon, f, st, upd) {
       ${otherButton({ on: other, abre: opens })}
     </div>
     ${other
-      ? datesLine({ de: f.inicio, ate: f.fim, max: ONE_YEAR, limite: "Até 1 ano por vez.", semana: host._app ? host._app("week_start", 1) : 1, bid: "per", muda: ({ de: src, ate: until }) => upd({ periodo: "outro", inicio: src, fim: until }) })
+      ? datesLine({ de: f.inicio, ate: f.fim, max: TEN_YEARS, limite: "Até 10 anos por vez.", semana: host._app ? host._app("week_start", 1) : 1, bid: "per", muda: ({ de: src, ate: until }) => upd({ periodo: "outro", inicio: src, fim: until }) })
       : nothing}
+    ${other && f.inicio && f.fim && (Date.parse(f.fim) - Date.parse(f.inicio)) / 86400000 > ONE_YEAR ? html`<span class="field-hint">${icon("info")}<span>Um período longo demora mais para abrir.</span></span>` : nothing}
   </div>`;
 }
 

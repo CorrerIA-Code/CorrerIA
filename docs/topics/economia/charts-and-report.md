@@ -11,7 +11,7 @@ Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde
 - **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho: diminua o intervalo.
 - **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade. Embaixo, qual dos dois abastecer no seu carro (o número fica em **Mais › Configurações › Opções › Combustíveis**).
 
-Sem histórico, o cartão diz o que falta. O EconomIA guarda o total das compras por 400 dias e o preço da ANP por 36 meses. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
+Sem histórico, o cartão diz o que falta. O EconomIA guarda para sempre o total das compras e o preço da ANP de cada mês. Para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
 
 ## <img src="../../../apps/economia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 

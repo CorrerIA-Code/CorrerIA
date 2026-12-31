@@ -2,9 +2,9 @@
 ferramenta indicadores do CorrerIA. Cada um traz a frase que diz se a notícia é boa ou ruim (sinal: bom, ruim ou neutro).
 
 - O que acaba e quando: os consumíveis pelo Dura até (os grupos do Vencimento).
-- Garantias vencendo: as que acabam nos próximos 90 dias, com o anexo do item, quando há.
+- Garantias vencendo: as que acabam nos próximos dias (90 de início), com o anexo do item, quando há.
 - Valor dos bens daqui a um ano: de 11 meses atrás a daqui a 12 meses, com o Valor de hoje (a taxa do GerencIA).
-- Os itens da casa de R$ 1 mil ou mais (VALIOSO, pelo valor de hoje) sem foto ou, com os Anexos, sem nenhum anexo.
+- Os itens valiosos da casa (de R$ 1 mil ou mais de início, pelo valor de hoje) sem foto ou, com os Anexos, sem nenhum anexo.
 - Só nos números do indicadores: os amados e odiados, as garantias que acabam em 30 dias e os consumíveis comprados este mês, contra a
 média dos 3 meses de antes (o app não guarda o preço de um consumível: a conta é de quantos).
 
@@ -17,10 +17,11 @@ import calendar
 from datetime import date, timedelta
 
 from reports.report_inventaria import CARDS as REL_CARDS, brl, plural
+from services.number_options import NUMBERS
 from shared.card_order import chart_cards, charts_order, order_to_store, visible_cards
 from shared.dates import day_or_none
 
-WAR_WINDOW = 90  # as garantias que acabam nos próximos 90 dias
+WAR_WINDOW = NUMBERS["garantia_grafico"].start  # as garantias que acabam nos próximos 90 dias; a casa escolhe outro número
 WAR_LOGO = 30  # As que acabam nos próximos 30 dias (o garantias_30_dias)
 RUNS_OUT_DAYS = 14  # o que acaba nos próximos 14 dias (o do CorrerIA)
 DUE = (("acabou", "Já acabou"), ("esta_semana", "Esta semana"), ("semana_que_vem", "Semana que vem"),
@@ -28,7 +29,7 @@ DUE = (("acabou", "Já acabou"), ("esta_semana", "Esta semana"), ("semana_que_ve
 MONTH_C = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
 LOG_MONTHS = 36
 MONTHLY = 12
-VALUABLE = 1000  # Um item valioso, de R$ 1 mil ou mais (o valor de hoje)
+VALUABLE = NUMBERS["valioso_reais"].start  # um item valioso, pelo valor de hoje; a casa escolhe outro número
 CONSUMPTION_MONTHS = 3  # A média do consumo_mes, dos 3 meses fechados de antes (como o Orçamento × realizado do CorrerIA)
 # Os números do mensal que saem das datas dos itens, nos 12 meses (o log só começa na instalação)
 DATED_METRICS = frozenset({"garantias_30_dias", "garantias_90_dias", "bens_valor_hoje", "bens_12_meses"})
@@ -87,36 +88,41 @@ def runs_out(cons, today, dur_until_at, due=lambda it: False):
             "venceu": passed, "frase": sentence, "sinal": signal}
 
 
-def warranties(items, today, days_of, attachment_of=lambda it: None, until_of=lambda it: it.get("warranty")):
+def warranties(items, today, days_of, attachment_of=lambda it: None, until_of=lambda it: it.get("warranty"), window=WAR_WINDOW):
     """items: os itens da casa e os bens; days_of(it): quantos dias faltam (None sem garantia); attachment_of(it): o primeiro anexo ({file, nome}) ou
-    None; until_of(it): até quando vai (com a do cartão). None sem nenhuma garantia."""
+    None; until_of(it): até quando vai (com a do cartão); window: quantos dias à frente. None sem nenhuma garantia."""
     with_ = [(it, n) for it in items for n in [days_of(it)] if n is not None]
     if not with_:
         return None
-    nxt = sorted(((it, n) for it, n in with_ if 0 <= n <= WAR_WINDOW), key=lambda x: (x[1], x[0].get("name") or ""))
+    nxt = sorted(((it, n) for it, n in with_ if 0 <= n <= window), key=lambda x: (x[1], x[0].get("name") or ""))
     rows = [{"id": it.get("id"), "nome": it.get("name") or "", "ate": str(until_of(it))[:10], "dias": n,
                **({"anexo": a} if (a := attachment_of(it)) else {})} for it, n in nxt]
     if rows:
         p = rows[0]
         when = "hoje" if p["dias"] == 0 else f"em {dm(day_or_none(p['ate']))}"
         one = len(rows) == 1
-        sentence = (f"{plural(len(rows), 'garantia acaba', 'garantias acabam')} nos próximos {WAR_WINDOW} dias"
+        sentence = (f"{plural(len(rows), 'garantia acaba', 'garantias acabam')} nos próximos {window} dias"
                  f"{': ' if one else '; a primeira, '}{p['nome']}, {when}.")
         signal = "ruim"
     else:
-        sentence, signal = f"Nenhuma garantia acaba nos próximos {WAR_WINDOW} dias.", "bom"
-    # No fim de cada um dos 11 meses de antes, quantas acabavam em 30 e em 90 dias (pela data de cada garantia)
+        sentence, signal = f"Nenhuma garantia acaba nos próximos {window} dias.", "bom"
+    # No fim de cada um dos 11 meses de antes, quantas acabavam em 30 dias e na janela do gráfico (pela data de cada garantia)
     monthly = {ym: {"garantias_30_dias": sum(1 for _it, n in with_ if 0 <= n + (today - end).days <= WAR_LOGO),
-                   "garantias_90_dias": sum(1 for _it, n in with_ if 0 <= n + (today - end).days <= WAR_WINDOW)}
+                   "garantias_90_dias": sum(1 for _it, n in with_ if 0 <= n + (today - end).days <= window)}
               for ym, end in months_before(today)}
     return {"linhas": rows, "total": len(with_), "com_anexo": sum(1 for x in rows if "anexo" in x), "frase": sentence, "sinal": signal,
-            "mensal": monthly}
+            "janela": window, "mensal": monthly}
 
 
-def valuables(items, value_of, room_of=lambda it: ""):
+def reais(v) -> str:
+    """R$ 1 mil, R$ 800, R$ 2.500: o valor a partir do qual um item é valioso."""
+    return f"R$ {v // 1000} mil" if v < 1_000_000 and v % 1000 == 0 else brl(v, False)
+
+
+def valuables(items, value_of, room_of=lambda it: "", minimum=VALUABLE):
     """items: os itens da casa (sem os bens nem os consumíveis); value_of(it): o valor de hoje; room_of(it): o nome do cômodo.
-    As linhas: os de R$ 1 mil ou mais sem foto, o mais caro primeiro. None sem nenhum item de R$ 1 mil ou mais."""
-    expensive = sorted(((it, v) for it in items for v in [value_of(it)] if v >= VALUABLE), key=lambda x: (-x[1], x[0].get("name") or ""))
+    minimum: a partir de quanto. As linhas: os sem foto, o mais caro primeiro. None sem nenhum item desse valor."""
+    expensive = sorted(((it, v) for it in items for v in [value_of(it)] if v >= minimum), key=lambda x: (-x[1], x[0].get("name") or ""))
     if not expensive:
         return None
     rows = []
@@ -128,14 +134,14 @@ def valuables(items, value_of, room_of=lambda it: ""):
         p = rows[0]
         sentence, signal = f"{p['nome']}, de {brl(p['v'], False)}, está sem foto.", "ruim"
     elif rows:
-        sentence = (f"{plural(len(rows), 'item', 'itens')} de R$ 1 mil ou mais estão sem foto, {brl(total, False)} ao todo; "
+        sentence = (f"{plural(len(rows), 'item', 'itens')} de {reais(minimum)} ou mais estão sem foto, {brl(total, False)} ao todo; "
                  f"o mais caro, {rows[0]['nome']}.")
         signal = "ruim"
     else:
         one = len(expensive) == 1
-        sentence = "O item de R$ 1 mil ou mais tem foto." if one else f"Os {plural(len(expensive), 'item', 'itens')} de R$ 1 mil ou mais têm foto."
+        sentence = f"O item de {reais(minimum)} ou mais tem foto." if one else f"Os {plural(len(expensive), 'item', 'itens')} de {reais(minimum)} ou mais têm foto."
         signal = "bom"
-    return {"linhas": rows, "total": len(expensive), "soma": round(total, 2), "frase": sentence, "sinal": signal}
+    return {"linhas": rows, "total": len(expensive), "soma": round(total, 2), "minimo": minimum, "frase": sentence, "sinal": signal}
 
 
 def _taste(it):
@@ -233,7 +239,7 @@ def to_pdf(ctx) -> list:
                                for g in a["grupos"] if g["n"]]})
     g = ctx.get("garantias")
     if g:
-        out.append({"id": "garantias", "titulo": "Garantias vencendo", "frase": g["frase"], "sinal": g["sinal"], "total": WAR_WINDOW, "mx": WAR_WINDOW,
+        out.append({"id": "garantias", "titulo": "Garantias vencendo", "frase": g["frase"], "sinal": g["sinal"], "total": g["janela"], "mx": g["janela"],
                     "linhas": [{"nome": x["nome"], "sub": "com anexo" if "anexo" in x else "", "v": x["dias"], "txt": dm(day_or_none(x["ate"])),
                                 "pv": "hoje" if x["dias"] == 0 else plural(x["dias"], "dia", "dias")} for x in g["linhas"][:10]]})
     v = ctx.get("valiosos")
@@ -278,11 +284,11 @@ def items(ctx) -> list:
         g30 = [x for x in g["linhas"] if x["dias"] <= WAR_LOGO]
         out.append({"id": "garantias_30_dias", "titulo": "Garantias que acabam em 30 dias", "valor": len(g30), "unidade": "garantias",
                     "sinal": "ruim" if g30 else "bom", "detalhe": _war_names(g30)})
-        out.append({"id": "garantias_90_dias", "titulo": "Garantias que acabam em 90 dias", "valor": len(g["linhas"]), "unidade": "garantias",
+        out.append({"id": "garantias_90_dias", "titulo": f"Garantias que acabam em {g['janela']} dias", "valor": len(g["linhas"]), "unidade": "garantias",
                     "sinal": g["sinal"], "detalhe": _war_names(g["linhas"])})
     v = ctx.get("valiosos")
     if v:
-        out.append({"id": "valiosos_sem_foto", "titulo": "Itens de R$ 1 mil ou mais sem foto",
+        out.append({"id": "valiosos_sem_foto", "titulo": f"Itens de {reais(v['minimo'])} ou mais sem foto",
                     "valor": len(v["linhas"]), "unidade": "itens", "sinal": v["sinal"],
                     "detalhe": _names([x["nome"] for x in v["linhas"]]) or f"os {v['total']} têm foto"})
     rc = ctx.get("recalls")  # A conferência de recall do mês (busca.recalls)
@@ -314,12 +320,12 @@ def compact_charts(ctx) -> list:
                     "sinal": a["sinal"], "frase": a["frase"], "serie": [{"rotulo": g["nome"], "n": g["n"]} for g in a["grupos"]]})
     g = ctx.get("garantias")
     if g:
-        out.append({"id": "garantias_vencendo", "titulo": "Garantias vencendo", "pergunta": f"Que garantias acabam nos próximos {WAR_WINDOW} dias?",
+        out.append({"id": "garantias_vencendo", "titulo": "Garantias vencendo", "pergunta": f"Que garantias acabam nos próximos {g['janela']} dias?",
                     "sinal": g["sinal"], "frase": g["frase"],
                     "serie": [{"rotulo": x["nome"][:40], "dias": x["dias"], **({"anexo": True} if "anexo" in x else {})} for x in g["linhas"][:24]]})
     v = ctx.get("valiosos")
     if v:
-        out.append({"id": "valiosos_sem_foto", "titulo": "Valiosos sem foto", "pergunta": "Que itens de R$ 1 mil ou mais estão sem foto?",
+        out.append({"id": "valiosos_sem_foto", "titulo": "Valiosos sem foto", "pergunta": f"Que itens de {reais(v['minimo'])} ou mais estão sem foto?",
                     "sinal": v["sinal"], "frase": v["frase"], "serie": [{"rotulo": x["nome"][:40], "v": round(x["v"])} for x in v["linhas"][:24]]})
     d = ctx.get("deprec")
     if d:

@@ -44,13 +44,13 @@ class FolderTest(unittest.TestCase):
             self.f.create()
 
     def test_what_counts(self):
-        for name, data in (("a.jpg", None), ("b.JPEG", None), ("praia/c.png", png()), ("praia/2025/d.webp", webp())):
+        for name, data in (("a.jpg", None), ("b.JPEG", None), ("praia/c.png", png()), ("praia/2025/d.webp", webp()), ("1/2/3/4/5/6/7/8/j.jpg", None)):
             self.put(name, data)
-        for name in ("e.heic", "f.HEIF", "g.mp4", "leia.txt", ".escondida.jpg", "@eaDir/h.jpg", ".lixo/i.jpg", "1/2/3/4/5/6/j.jpg"):
+        for name in ("e.heic", "f.HEIF", "g.mp4", "leia.txt", ".escondida.jpg", "@eaDir/h.jpg", ".lixo/i.jpg"):
             self.put(name)
         with mock.patch.object(photo_folder, "MAX_PHOTO", len(png()) + len(jpeg()) + 1):
             self.put("grande.jpg", b"x" * (len(png()) + len(jpeg()) + 2))
-            self.assertEqual(self.f.count(force=True), {"n": 4, "fora": {"formato": 2, "tamanho": 1, "estragadas": 0}})
+            self.assertEqual(self.f.count(force=True), {"n": 5, "fora": {"formato": 2, "tamanho": 1, "estragadas": 0}})
         self.assertEqual({self.f.read(i)[1] for i in self.f.ids()}, {"image/jpeg", "image/png", "image/webp"})
         self.assertFalse(any(PLACE in self.f.read(i)[0] for i in self.f.ids()), "o local não sai")
 

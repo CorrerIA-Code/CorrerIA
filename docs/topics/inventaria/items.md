@@ -18,7 +18,7 @@ O **Nome** vem primeiro. Os outros campos fecham num toque no título e mostram 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/catalogar.webp" width="260" alt="Catalogar itens com IA"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/ia.png" width="260" alt="Itens de uma foto"></p>
 
-Tire uma foto de uma prateleira ou de um canto e toque em **Catalogar**: a IA lista os objetos com nome, categoria, quantidade e uma sugestão de valor. Você confere, ajusta e escolhe o que entra. O que parece já cadastrado e o que a IA não tem certeza vêm marcados.
+Tire uma foto de uma prateleira ou de um canto e toque em **Catalogar**: a IA lista os objetos com nome, categoria, quantidade e uma sugestão de valor. Se algum ficar de fora, a tela pede outra foto, mais de perto. Você confere, ajusta e escolhe o que entra. O que parece já cadastrado e o que a IA não tem certeza vêm marcados.
 
 Dentro de um cômodo, os itens vão para ele. Fora, a IA reconhece o cômodo da foto; se não souber, você escolhe. **Guardar esta foto**, em **Opções**, põe a foto nas do cômodo.
 
@@ -54,7 +54,7 @@ Se sobrar item sem marca, o **Terminar** pergunta o que vale para eles. No fim, 
 
 Embaixo do nome do cômodo: um PDF com etiquetas para a porta, a estante ou a caixa do depósito, com o nome, o código e um QR Code. A câmera do celular abre o InventarIA com a lista do que há ali.
 
-- Com as zonas ligadas, escolha **O cômodo todo**, uma zona ou várias. O **Tamanho** é **Pequena** (6 × 4 cm, 21 por folha), **Média** (10 × 7 cm, 8 por folha) ou **Grande** (20 × 14 cm, 2 por folha). **Quantas** vai até 200 por vez. Ao imprimir, escolha o tamanho real (100%).
+- Com as zonas ligadas, escolha **O cômodo todo**, uma zona ou várias. O **Tamanho** é **Pequena** (6 × 4 cm, 21 por folha), **Média** (10 × 7 cm, 8 por folha) ou **Grande** (20 × 14 cm, 2 por folha). **Quantas** diz quantas de cada. Ao imprimir, escolha o tamanho real (100%).
 - **O endereço no QR Code** é o do Home Assistant (**Configurações > Sistema > Rede**) ou o de por onde você abriu o InventarIA. A janela diz se ele abre em casa e fora ou só no Wi-Fi de casa. O QR Code não abre nada para quem é de fora: a pessoa precisa entrar no seu Home Assistant.
 - Mudou o nome da zona, imprima de novo: a etiqueta antiga passa a abrir o cômodo todo.
 
@@ -91,12 +91,12 @@ Por nome, marca, detalhe, código ou por quem está com o item, sem se preocupar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/juntar.webp" width="260" alt="Juntar"></p>
 
-Com 2 a 6 itens do mesmo tipo marcados no **Selecionar**, para o que foi cadastrado duas vezes e para unidades iguais. Em **Qual fica?**, o que tem mais informação já vem marcado. Ele recebe as fotos (até 12), os anexos (até 6) e o que tinha vazio. Em **Quantidade**:
+Com dois ou mais itens do mesmo tipo marcados no **Selecionar**, para o que foi cadastrado duas vezes e para unidades iguais. Em **Qual fica?**, o que tem mais informação já vem marcado. Ele recebe as fotos, os anexos e o que tinha vazio. Em **Quantidade**:
 
 - **Somar**: a quantidade e o valor somam (duas cadeiras iguais).
 - **É o mesmo item**: ficam a quantidade e o valor do que fica.
 
-O que fica passa a responder pelos nomes dos outros: na busca, na **Nota fiscal**, nas compras do EconomIA, nas tarefas do ResolvIA e nas anotações do MemorIA. O **Desfazer** devolve tudo. Depois, os outros ficam 30 dias nos **Apagados**; trazer um de volta não tira do que ficou o que ele já recebeu.
+O que fica passa a responder pelos nomes dos outros: na busca, na **Nota fiscal**, nas compras do EconomIA, nas tarefas do ResolvIA e nas anotações do MemorIA. O **Desfazer** devolve tudo. Depois, os outros ficam nos **Apagados**; trazer um de volta não tira do que ficou o que ele já recebeu.
 
 ### Categorias
 

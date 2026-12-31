@@ -7,6 +7,8 @@ from services.accounts import account_name, accounts_map
 from services.month_dates import add_months
 from services.number_text import _strip_accent, num, parse_data
 from services.recurring import every_months, other_number, OTHER_UNTIL, still_valid
+from shared import suggested_names
+from shared.live_tables import bundled
 
 
 def renewal(renews, each=None):
@@ -113,7 +115,12 @@ def miles_goals(data, today=None):
 # A garantia que o cartão dá a mais (o benefício «Garantia estendida» de uma conta com cartão de crédito), para o InventarIA
 WARRANTY_RE = re.compile(r"\b(?:estend|extend|extens|prolong|ampli|dobr)\w*\W+(?:\w+\W+){0,2}garantias?\b"
                          r"|\bgarantias?\W+(?:\w+\W+){0,2}(?:estend|extend|extens|prolong|ampli|dobr|adiciona|a mais\b)")
-WARRANTY_MONTHS = 12  # o comum dos cartões: dobra a do fabricante, até 1 ano
+_common = bundled(suggested_names.TABLE)  # o comum dos cartões, até a pessoa escrever o do dela
+
+
+def use_names(data):
+    global _common
+    _common = data
 
 
 def warranty_months(b):
@@ -121,7 +128,7 @@ def warranty_months(b):
     if not isinstance(b, dict) or b.get("tipo") == "milhas" or not WARRANTY_RE.search(_strip_accent(b.get("nome"))):
         return 0
     n = b.get("garantia_meses")
-    return n if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 120 else WARRANTY_MONTHS
+    return n if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 600 else _common["garantia_meses"]
 
 
 def warranty_cards(data, today=None):

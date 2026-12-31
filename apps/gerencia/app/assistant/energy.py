@@ -7,6 +7,7 @@ from services import calc
 from integrations import exchange_rates
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
+from shared.text_sizes import TEXT
 
 
 def _quote_of(currencies, code_id):
@@ -28,7 +29,7 @@ def _in_brl(a, currencies):
     c = _quote_of(currencies, code_id)
     v = values._value(a.get("valor"))
     note = f"{values._fmt_currency(v, code_id)} a R$ {calc.fmt_num(c['valor'], 4)} (Banco Central, {values._dm(c['data'])[:5]})"
-    obs = values._text(a.get("obs"), 400)
+    obs = values._text(a.get("obs"), TEXT)
     return {**{k: x for k, x in a.items() if k != "moeda"}, "valor": round(v * c["valor"], 2), "obs": (obs + " · " if obs else "") + note}
 
 

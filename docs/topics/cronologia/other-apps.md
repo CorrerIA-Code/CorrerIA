@@ -9,7 +9,7 @@ As **contas a pagar, os fixos e as faturas do cartão** do GerencIA aparecem no 
 - **Adicionar › Conta** cria a conta no GerencIA, com a **Categoria** em botões. Lá, o **Último dia útil** também foge do feriado.
 - **Copiar código**, na conta que tem o código do boleto ou do Pix guardado no GerencIA: um toque, e é só colar no app do banco. **Confira antes de pagar** diz quando o valor ou o vencimento do código não é o da conta. O código se guarda e se troca no GerencIA, e a IA não vê.
 - **Pagar hoje**, **Pagar amanhã** e **Outro dia** (até um ano na frente), na ficha da conta, guardam o dia em que você vai pagar; o vencimento fica. Na **Tela cheia**, a conta aparece nas **Tarefas do dia** nesse dia. Um toque no marcado tira o dia; o dia que passou sai sozinho.
-- **Já foi paga?** Abra o **Outro dia** e toque no dia do pagamento, até 60 dias atrás: a conta fica paga no GerencIA naquele dia, e o **Desfazer** volta.
+- **Já foi paga?** Abra o **Outro dia** e toque no dia do pagamento, mesmo que faça tempo: a conta fica paga no GerencIA naquele dia, e o **Desfazer** volta.
 
 ## <img src="../../../apps/cronologia/docs/icons/bell.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O que sai no OdisseIA
 
@@ -46,6 +46,6 @@ Uma rotina, uma manutenção ou um remédio pode ter a folha do MemorIA que expl
 
 ## <img src="../../../apps/cronologia/docs/icons/calendar-plus.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Outlook, Google e Alexa
 
-- **Outlook**: pelo **MS365 Calendar** (HACS), que cria calendários normais no Home Assistant e, com a opção de editar, deixa criar e mudar compromissos por aqui. Precisa de um registro de app no Microsoft Entra (Azure), gratuito, que pede uma conta de trabalho ou escola ou um diretório do Entra. A outra forma é publicar o calendário no Outlook na web (Configurações > Calendário > Calendários compartilhados) e adicionar o link ICS como **Calendário remoto**: só leitura, atualizado uma vez por dia.
-- **Google Agenda**: a integração oficial do Home Assistant, atualizada a cada 15 minutos.
+- **Outlook**: pelo **MS365 Calendar** (HACS), que cria calendários normais no Home Assistant e, com a opção de editar, deixa criar e mudar compromissos por aqui. Precisa de um registro de app no Microsoft Entra (Azure), gratuito, que pede uma conta de trabalho ou escola ou um diretório do Entra. A outra forma é publicar o calendário no Outlook na web (Configurações > Calendário > Calendários compartilhados) e adicionar o link ICS como **Calendário remoto**: só leitura, e o Home Assistant atualiza sozinho.
+- **Google Agenda**: a integração oficial do Home Assistant, que a atualiza sozinho.
 - **Alexa**: ela grava compromissos na agenda vinculada no app dela (Google, Outlook ou Apple). Se essa mesma agenda estiver no Home Assistant, o que você pedir por voz aparece aqui.

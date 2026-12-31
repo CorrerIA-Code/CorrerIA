@@ -26,6 +26,7 @@ import { learnedNotices, noticeText } from "./bank-notices.js";
 
 const RECEIVED_SHOWN = 5;  // antes do Ver mais
 import { activeRecurrings } from "./cash-categories.js";
+import { NAME } from "../shared/text-sizes.js";
 
 /* --------- Faturas por e-mail: a integração IMAP do Home Assistant (o Gmail, com uma senha de app) avisa cada e-mail
    novo; o servidor pega o PDF da fatura, abre com as Senhas dos PDFs e lê com a IA. A fatura lida espera a conferência
@@ -331,7 +332,7 @@ function buildSender() {
       ${f.acao === 'fixo' ? html`<div class="form-field"><label for="frem-fixed">Fixo</label><select id="frem-fixed" class="inp" data-frem="fixo">
           <option value="" .selected=${live(!f.fixo)}>Escolha o fixo</option>${recurrings.map(r => html`<option value="${r.id}" .selected=${live(r.id === f.fixo)}>${r.descricao}${+r.valor ? ' · ' + brl(+r.valor) : ''}</option>`)}
           <option value="novo" .selected=${live(f.fixo === 'novo')}>+ Novo fixo</option></select></div>
-        ${f.fixo === 'novo' ? html`<div class="form-field frem-new"><label for="frem-name">Nome do fixo</label><input id="frem-name" class="inp" ${classes({ error: f.erro && !String(f.novoNome || '').trim() })} data-frem="novoNome" aria-required="true" .value=${valorVivo(f.novoNome)} autocomplete="off" maxlength="60">
+        ${f.fixo === 'novo' ? html`<div class="form-field frem-new"><label for="frem-name">Nome do fixo</label><input id="frem-name" class="inp" ${classes({ error: f.erro && !String(f.novoNome || '').trim() })} data-frem="novoNome" aria-required="true" .value=${valorVivo(f.novoNome)} autocomplete="off" maxlength="${NAME}">
           <div class="help-text">Todo dia ${f.dia}, em Assinaturas. O valor vem da leitura do e-mail.</div></div>` : ''}` : ''}
       ${f.erro ? html`<div class="msg-error">${f.erro}</div>` : ''}`,
     pe: html`<button class="btn pri" data-a="frem-salvar">${ic('check')}Salvar</button>`,
@@ -342,7 +343,7 @@ export function saveSender() {
   if (f.acao === 'fixo' && !f.fixo) { f.erro = 'Escolha o fixo.'; renderSheet(); return; }
   if (f.acao === 'fixo' && f.fixo === 'novo' && !f.novoNome.trim()) { f.erro = 'Escreva o nome do fixo.'; renderSheet(); return; }
   // o fixo novo: uma despesa de todo mês, em Assinaturas, no dia do e-mail; o valor vem da primeira leitura
-  const newItem = f.acao === 'fixo' && f.fixo === 'novo' ? { id: 'r-' + uid(), tipo: 'despesa', descricao: f.novoNome.trim().slice(0, 60), valor: 0,
+  const newItem = f.acao === 'fixo' && f.fixo === 'novo' ? { id: 'r-' + uid(), tipo: 'despesa', descricao: f.novoNome.trim().slice(0, NAME), valor: 0,
     categoria: S.d.categorias.some(c => c.id === 'c-assinaturas') ? 'c-assinaturas' : (S.d.categorias.find(c => c.tipo === 'despesa') || {}).id || '',
     conta: '', cartao: false, obs: '', dia: f.dia, inicio: /^\d{4}-\d{2}$/.test(f.ym) ? f.ym : ymToday(), fim: null } : null;
   const recurring = newItem ? newItem.id : f.fixo, nomeFx = newItem ? newItem.descricao : (S.d.recorrencias.find(r => r.id === recurring) || {}).descricao || '';
@@ -410,5 +411,5 @@ export function addingEmail() {
   const i = $('#email-from'), v = String(i ? i.value : '').trim().toLowerCase().replace(/^.*<([^>]+)>.*$/, '$1').replace(/\s+/g, '').replace(/^@/, '');
   if (!v) { if (i) i.focus(); return; }
   if (i) i.value = '';
-  persist(d => { const l = d.ajustes.email_de || []; if (!l.includes(v)) d.ajustes.email_de = [...l, v].slice(0, 20); });
+  persist(d => { const l = d.ajustes.email_de || []; if (!l.includes(v)) d.ajustes.email_de = [...l, v]; });
 }

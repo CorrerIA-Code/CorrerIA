@@ -22,6 +22,7 @@ import { invoiceHome, accountsForMethod, durCount, durOf, durFree, durName, durL
 import { dismissNote, expenseNote, invoiceQty, invoicesToPost, putNotes, setNotesDialog } from "./home.js";
 import { openByCode } from "./item-editor.js";
 import { ncmTxt } from "./settings-options.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // ------------------------------------------------------------------ Cupom fiscal (NFC-e / NF-e)
 export function openFiscalReceipt(opts = {}) {
@@ -667,7 +668,7 @@ export function openFiscalReceipt(opts = {}) {
             ${alreadyPosted && !g.ativo ? html`<p class="nfce-help">Esta nota já foi lançada no GerencIA (${alreadyPosted}). Ligue acima só se quiser lançar de novo.</p>` : ""}
             ${g.ativo ? html`<div class="nfce-gerencia-body">
               <div class="nfce-gerencia-row">
-                <div class="field"><label for="nfce-gerencia-desc">Descrição</label><input id="nfce-gerencia-desc" class="input" type="text" maxlength="120" .value=${valorVivo(g.descricao)}></div>
+                <div class="field"><label for="nfce-gerencia-desc">Descrição</label><input id="nfce-gerencia-desc" class="input" type="text" maxlength="${NAME}" .value=${valorVivo(g.descricao)}></div>
                 <div class="field"><label for="nfce-gerencia-val">Valor (R$)</label><input id="nfce-gerencia-val" class="input" type="text" inputmode="decimal" .value=${valorVivo(g.valor)}></div>
               </div>
               <div class="pick-grid nfce-gerencia-form" role="group" aria-label="Forma de pagamento">

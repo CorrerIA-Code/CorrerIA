@@ -5,6 +5,8 @@ from datetime import date
 
 from ai import tools_odisseia as tools
 from ai import ai_odisseia as IA
+from services.number_options import NUMBERS
+from shared import house_numbers
 from services import game_news as NV
 from services import title_rules as R
 from reports import report_odisseia as report
@@ -104,7 +106,7 @@ def server_tool(name, args):
                            "lojas": {x["id"]: {"ligada": x["ligada"], "conectada": x["conectada"]} for x in stores.stores_state(d)["lojas"]},
                            "menor_preco": aj.get("precos") is True, "gratis_na_epic": aj.get("gratis") is True, "jogos_gratis": aj["free_games"], "lojas_dos_gratis": aj["free_stores"], "avisar_o_que_sai": aj["sai_aviso"],
                            "streamings_da_casa": ST.of_home(aj), "streamings_do_gerencia": aj["servicos_gerencia"], "avisar_quando_entra": aj["ser_aviso"], "avisar_antes_de_sair": aj["ser_saida"], "continuacao_das_sagas": aj["sagas"], "sagas_sem_acompanhar": [x["nome"] for x in aj["sagas_fora"]],
-                           "backup_sozinho": aj["backup_auto"], "cor": aj["cor"], "cor_do_dia": aj.get("cor_dia") is not False,
+                           "backup_sozinho": aj["backup_auto"], **{key: aj[key] for key in NUMBERS}, "cor": aj["cor"], "cor_do_dia": aj.get("cor_dia") is not False,
                            "tmdb": catalogs.tmdb_state()["chave"], "igdb": catalogs.igdb_state()["chave"]}, ensure_ascii=False)
     if name == "mudar_opcoes":
         body, mud, sg = {}, [], []
@@ -119,6 +121,12 @@ def server_tool(name, args):
             if k in a:
                 body[c] = a[k]
                 mud.append(f"{label_text} {'ligado' if a[k] else 'desligado'}")
+        try:
+            for key, value, sentence in house_numbers.changes(NUMBERS, a):
+                body[key] = value
+                mud.append(sentence)
+        except ValueError as e:
+            raise tools.ToolError(str(e)) from e
         if "lojas_dos_gratis" in a:
             body["free_stores"] = gamerpower.chosen_stores(a["lojas_dos_gratis"])
             mud.append("lojas dos jogos grátis: " + (", ".join(gamerpower.store_name(k) for k in body["free_stores"]) or "nenhuma"))

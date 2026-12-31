@@ -102,6 +102,7 @@ export const AppointmentTools = (Base) => class extends Base {
     if ((until - src) / DAY > MAX_DAYS) throw error(`Período grande demais (até ${MAX_DAYS} dias).`);
     const cal = a.calendario ? this.calendario(a.calendario) : null;
     const limit = Math.max(1, Math.min(MAX_LIST, Math.round(Number(a.limite) || 200)));
+    const skip = Math.max(1, Math.round(Number(a.a_partir_de) || 1)) - 1; // quantos já vieram na resposta de antes
     const search = foldText(a.busca);
     const { lista: itemList, falhas: failures } = await this.eventos(src, until, cal);
     // Como no Calendário, sem a cópia antiga de uma rotina que já está na próxima data
@@ -109,7 +110,8 @@ export const AppointmentTools = (Base) => class extends Base {
     const evs = itemList.filter((x) => !backups.has(occurrenceKey(x.cal.id, x.e)));
     const findings = search ? evs.filter((x) => [x.e.summary, x.e.location, x.e.description].some((t) => foldText(t).includes(search))) : evs;
     const owners = this.donos(now);
-    const out = { periodo: { de: ymd(src), ate: ymd(until) }, encontrados: findings.length, mostrando: Math.min(limit, findings.length), eventos: findings.slice(0, limit).map((x) => this.evento(x, true, owners)) };
+    const out = { periodo: { de: ymd(src), ate: ymd(until) }, encontrados: findings.length, mostrando: Math.max(0, Math.min(limit, findings.length - skip)), eventos: findings.slice(skip, skip + limit).map((x) => this.evento(x, true, owners)) };
+    if (skip + limit < findings.length) out.proximo = skip + limit + 1; // o a_partir_de para pedir o resto, como no shared/python/paging.py
     if (failures.length) out.calendarios_sem_resposta = failures;
     return json(out);
   }
@@ -510,7 +512,7 @@ export const AppointmentTools = (Base) => class extends Base {
   async _apagados() {
     const LEFT = { vez: "só este dia", proximos: "este e os próximos" };
     const itemList = this.apagados();
-    if (!itemList.length) return "Nada apagado nos últimos 30 dias.";
+    if (!itemList.length) return "Nada apagado.";
     return json({
       apagados: itemList.map((x) => ({
         id: x.id,
@@ -525,7 +527,7 @@ export const AppointmentTools = (Base) => class extends Base {
 
   async _trazer_de_volta(a, ctx) {
     const x = this.apagados().find((i) => i.id === row(a.id, 40));
-    if (!x) throw error("Não está nos Apagados: já voltou, ou passou dos 30 dias. Veja cronologia_apagados.");
+    if (!x) throw error("Não está nos Apagados: já voltou, ou passou do prazo. Veja cronologia_apagados.");
     if (x.sem && !row(a.calendario)) throw error(`O calendário ${x.calendario} não existe mais. Diga outro em calendario: ${this.calendarios().filter((c) => c.cria && !c.fora).map((c) => c.nome).join(", ")}.`);
     const cal = row(a.calendario) ? this.calendario(a.calendario, true) : null;
     const r = await this.trazerDeVolta([x.id], cal ? cal.id : "");

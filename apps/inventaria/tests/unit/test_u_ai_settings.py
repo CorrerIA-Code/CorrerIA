@@ -316,7 +316,7 @@ class PhotoReading(WithHA):
 
     def test_modo_desconhecido_le_varios_itens(self):
         S.ai_identify({"file": "sala-1.jpg", "mode": "qualquer"})
-        self.assertIn("até 25", self.ai_requests()[-1]["body"]["instructions"])
+        self.assertIn('"more"', self.ai_requests()[-1]["body"]["instructions"])
 
     def test_uma_imagem_contada_no_uso(self):
         S.ai_identify({"file": "sala-1.jpg"})

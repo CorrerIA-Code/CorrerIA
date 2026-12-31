@@ -19,23 +19,20 @@ import settings
 CHAT = chat.Conversation(lambda: store.DATABASE.read("conversa"), lambda c: store.DATABASE.write("conversa", c))
 
 
-def chat_state():
-    return {"mensagens": CHAT.read()}
+def chat_state(n=None):
+    return CHAT.view(n=n or chat.SHOWN)
 
 
 def chat_actions(raw, d):
     """As ações que a IA propôs, limpas com as mesmas regras da leitura por IA (só fica o que o app consegue mostrar)."""
     a = {
-        "lancamentos": prompts.ai_clean_cash({"itens": raw.get("lancamentos") or []}, d)[:30],
-        "investimentos": prompts._contribution_without_balance(prompts.ai_clean({"itens": raw.get("investimentos") or []}, d))[:20],
+        "lancamentos": prompts.ai_clean_cash({"itens": raw.get("lancamentos") or []}, d),
+        "investimentos": prompts._contribution_without_balance(prompts.ai_clean({"itens": raw.get("investimentos") or []}, d)),
         "pagar": chat.clear_payable(raw.get("pagar"), d),
     }
     # um investimento novo sem nome nem valor não é ação
     a["investimentos"] = [i for i in a["investimentos"] if i["existente"] or i["valor"] > 0 or i["aporte"] > 0]
     return {k: v for k, v in a.items() if v}
-
-
-CHAT_MAX_FILE = 6
 
 
 # Com a resposta perdida no caminho (o celular bloqueou com a IA pensando, a rede trocou), a tela manda de novo com o mesmo número, e a mensagem não
@@ -44,17 +41,17 @@ CHAT_ONE_TIME = only_once.Once()
 
 
 def chat_send(body, user_id=None):
-    return CHAT_ONE_TIME.make("chat", body.get("pedido"), lambda: _chat_send(body, user_id), lambda: {"mensagens": CHAT.read()})
+    return CHAT_ONE_TIME.make("chat", body.get("pedido"), lambda: _chat_send(body, user_id), CHAT.view)
 
 
 def _chat_send(body, user_id):
     d = store.read_correctly()
     if not usage.is_ai_enabled(d):
         raise ValueError("A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações.")
-    text = str(body.get("texto") or "").strip()[:chat.MAX_TEXT]
+    text = chat.message(body.get("texto"))
     # Fotos e PDF junto (Tirar foto, Escolher fotos, Escolher arquivo), como no Ler com IA (o PDF com senha abre com as cadastradas); só o nome fica
     # na conversa
-    files = reading._attachments(body, CHAT_MAX_FILE, several_pdf=True)
+    files = reading._attachments(body, several_pdf=True)
     if not text and not files:
         raise ValueError("Escreva uma mensagem.")
     me = {"id": chat.uid(), "papel": "eu", "texto": text, "em": chat.now()}
@@ -103,7 +100,7 @@ def _chat_send(body, user_id):
     paths = chat.MANUAL.paths(ia["texto"]) if manual else []  # as telas que a resposta diz: o botão Abrir
     if paths:
         ia["caminhos"] = paths
-    return {"mensagens": CHAT.append(me, ia)}
+    return CHAT.view(CHAT.append(me, ia))
 
 
 def chart_signals(d, today=None):
@@ -134,7 +131,7 @@ def chat_extras(d):
         if av:
             unit = {"pos": "% do CDI", "pre": "% ao ano", "ipca": "IPCA +"}
             L.append("Oportunidades de investimento (o rendimento como o de um CDB, antes do IR; * passa do que a pessoa quer):")
-            for x in av[:12]:
+            for x in av:
                 e = x["eq"]
                 rate = f"IPCA + {calc.fmt_pct(e['valor'])}%" if e["grupo"] == "ipca" else f"{calc.fmt_pct(e['valor'])}{unit[e['grupo']]}"
                 L.append(f"- {x.get('nome', '')}{' (' + x['fonte'] + ')' if x.get('fonte') else ''}: {rate}"

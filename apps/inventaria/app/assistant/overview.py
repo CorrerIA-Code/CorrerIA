@@ -7,6 +7,7 @@ from helpers import dates
 from helpers import text_inventaria as text
 from integrations import economia
 from integrations import gerencia
+from services.number_options import number
 from services import devices
 from services import enabled
 from services import news as news_mod
@@ -35,7 +36,7 @@ def _days_txt(n: int, past: str, future: str) -> str:
 
 def _now() -> str:
     """O que vale agora, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?: atrasado|hoje}], total}. Os recalls por ler na frente;
-    depois os consumíveis que acabaram ou acabam em NOW_RUNS_OUT dias e as garantias que acabam em NOW_WARRANTY dias, pela data; no fim,
+    depois os consumíveis que acabaram ou acabam em NOW_RUNS_OUT dias e as garantias que acabam nos dias de antecedência do aviso, pela data; no fim,
     as notas fiscais por lançar (NOW_NOTES linhas) e as outras novidades (NOW_NEW), que não tiram o lugar dos outros. O que já está
     na lista de compras do EconomIA diz isso no detalhe e no na_lista. notas_por_lancar e novidades_para_ler dizem quantas são."""
     from datetime import date
@@ -54,7 +55,7 @@ def _now() -> str:
                                   **({"tom": hue} if hue else {}), "tipo": "consumivel", **({"na_lista": True} if na else {})}))
         else:
             n = warranty.warranty_days(it)
-            if n is not None and 0 <= n <= definitions.NOW_WARRANTY:
+            if n is not None and 0 <= n <= number("garantia_dias"):
                 items.append((n, {"texto": name, "detalhe": "garantia " + _days_txt(n, "acabou", "acaba"), **({"tom": "hoje"} if n == 0 else {}), "tipo": "garantia"}))
             if warranty.ticket_missing(it):
                 n = (date.fromisoformat(it["warranty"]) - today).days
@@ -257,10 +258,10 @@ def _fetch(a) -> str:
         findings.sort(key=lambda i: (dates.end_of(i) if values._is_cons(i) else "") or "9999")
     else:
         findings.sort(key=lambda i: (order.get(i.get("room"), 999), i.get("seq") or 0))
-    show = findings[:int(lim)]
+    show, more = values.page(a, findings, int(lim))
     outside = {r["id"] for r in rooms if r.get("kind") == "consumiveis"}  # os consumíveis não entram na soma (fora do patrimônio)
     return values._json({"encontrados": len(findings), "mostrando": len(show), "valor_total": round(sum(values._gross(i, rates) for i in findings if i.get("room") not in outside), 2),
-                  "itens": [values._row(i, cats, rates) for i in show]})
+                  "itens": [values._row(i, cats, rates) for i in show], **more})
 
 
 SOURCES = {"foto": "catalogado por foto", "informado": "valor informado", "ia": "leitura por IA", "voz": "cadastro por voz",
@@ -281,8 +282,8 @@ def _news_items(a) -> str:
     limit = a.get("limite")
     if limit in (None, ""):
         limit = 12
-    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 30:
-        raise values.ToolError("limite vai de 1 a 30.")
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= definitions.MAX_LIST:
+        raise values.ToolError(f"limite vai de 1 a {definitions.MAX_LIST}.")
     new_only = a.get("so_novas")
     if new_only not in (None, "", True, False):
         raise values.ToolError("so_novas é true ou false.")
@@ -306,7 +307,8 @@ def _news_items(a) -> str:
                           "titulo": n.get("titulo") or "", "resumo": n.get("resumo") or "", "data": n.get("data") or "", "fonte": n.get("fonte") or "",
                           **({"boato": True} if n.get("boato") else {}), **({"nova": True} if n.get("nova") else {})})
     exit_.sort(key=lambda x: (not x.get("nova"), -int("".join(c for c in (x["data"] + "0000-00-00")[:10] if c.isdigit()) or 0), x["item"]))
-    out = {"total": len(exit_), "itens_conferidos": checked_items, "novidades": exit_[:limit]}
+    show, more = values.page(a, exit_, limit)
+    out = {"total": len(exit_), "itens_conferidos": checked_items, "novidades": show, **more}
     if when:
         out["conferido_em"] = when[:10]
     if not checked_items:

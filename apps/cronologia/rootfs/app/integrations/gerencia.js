@@ -14,15 +14,16 @@ const coded = (code, message, more) => Object.assign(new Error(message), { code 
 const NEVER_ARRIVED = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH", "UND_ERR_CONNECT_TIMEOUT"]);
 
 /**
- * O corpo do pagar de lá: {id, valor?, data?}. data: a conta foi paga num dia que já passou, de hoje até 60 dias atrás, só com o GerencIA que guarda
- * o dia (o paga_com_data do integracao.json): o de antes daria baixa hoje, sem avisar.
+ * O corpo do pagar de lá: {id, valor?, data?}. data: a conta foi paga num dia que já passou, só com o GerencIA que guarda
+ * o dia (o paga_com_data do integracao.json): o de antes daria baixa hoje, sem avisar. Até a 1.253, ele só aceitava os últimos 60 dias (paga_sem_prazo: qualquer dia até hoje).
  */
 export function payWith(state, { id, valor: value, data }, now = new Date()) {
   const body = { id };
   if (Number(value) > 0) body.valor = Number(value);
   if (!data) return body;
   const today = toIsoDay(now);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || data > today || data < toIsoDay(addDays(now, -60))) throw coded("invalid_format", "O dia do pagamento vai de hoje até 60 dias atrás.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || data > today) throw coded("invalid_format", "O dia do pagamento é hoje ou um dia que já passou.");
+  if (state.paga_com_data && !state.paga_sem_prazo && data < toIsoDay(addDays(now, -60))) throw coded("invalid_format", "Este GerencIA só aceita um pagamento de até 60 dias atrás. Atualize o GerencIA.");
   if (state.paga_com_data) body.data = data;
   else if (data !== today) throw coded("gerencia_error", "Este GerencIA não guarda o dia do pagamento. Atualize o GerencIA.");
   return body;
@@ -93,7 +94,7 @@ export class Gerencia {
           // avisos (GerencIA 1.61.0): os do Início de lá, sem as contas (já estão aqui); painel: /app/<slug> de lá paga_com_data (GerencIA 1.199.0):
           // lá, uma conta pode ser paga num dia que já passou cofrinhos (GerencIA 1.209.0): o dinheiro de cada criança, para a mesada pelos pontos
           // (services/allowance.js) no_mes: ela pode cair no último dia do mês ou no último dia útil, se ele diz que sabe (como o repete)
-          this.state = { ligado: true, ...((this.info() || {}).paga_com_data === true ? { paga_com_data: true } : {}), contas: out.contas || [], categorias: out.categorias || [], ...(Array.isArray(out.cofrinhos) ? { cofrinhos: out.cofrinhos.filter((c) => c && typeof c.nome === "string").slice(0, 20) } : {}), repete: Array.isArray(out.repete) ? out.repete.filter((r) => typeof r === "string").slice(0, 10) : [], ...(Array.isArray(out.no_mes) && ["ultimo_dia", "ultimo_dia_util"].every((x) => out.no_mes.includes(x)) ? { no_mes: ["ultimo_dia", "ultimo_dia_util"] } : {}), avisos: Array.isArray(out.avisos) ? out.avisos.slice(0, 20) : [], painel: typeof out.painel === "string" && /^\/app\/[a-z0-9_]+$/.test(out.painel) ? out.painel : null, erro: null, versao: out.versao || null, at: new Date().toISOString() };
+          this.state = { ligado: true, ...Object.fromEntries(["paga_com_data", "paga_sem_prazo"].filter((k) => (this.info() || {})[k] === true).map((k) => [k, true])), contas: out.contas || [], categorias: out.categorias || [], ...(Array.isArray(out.cofrinhos) ? { cofrinhos: out.cofrinhos.filter((c) => c && typeof c.nome === "string").slice(0, 20) } : {}), repete: Array.isArray(out.repete) ? out.repete.filter((r) => typeof r === "string").slice(0, 10) : [], ...(Array.isArray(out.no_mes) && ["ultimo_dia", "ultimo_dia_util"].every((x) => out.no_mes.includes(x)) ? { no_mes: ["ultimo_dia", "ultimo_dia_util"] } : {}), avisos: Array.isArray(out.avisos) ? out.avisos.slice(0, 20) : [], painel: typeof out.painel === "string" && /^\/app\/[a-z0-9_]+$/.test(out.painel) ? out.painel : null, erro: null, versao: out.versao || null, at: new Date().toISOString() };
         } catch (err) {
           this.state = { ...this.state, ligado: true, erro: err.message };
           noResponse = !err.http;

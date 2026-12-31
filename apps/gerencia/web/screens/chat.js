@@ -13,10 +13,11 @@ import { S } from "../core/state.js";
 import { findEntry, addYm, catOf, isContribution, isRec, entriesBetween, cashBalance } from "../helpers/cash-math.js";
 import { brl, clone, fData, fDataC, today, iso, pData, parseNum, store } from "../helpers/format.js";
 import { rateLabel, todayValue } from "../helpers/investments-math.js";
+import { tooMuch } from "../shared/request-size.js";
 import { asText, html, live, nothing, chunks, excerpts, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { SimulatedRecorder } from "../shared/voice-demo.js";
-import { Recorder, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
+import { Recorder, talkFor, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
 import { fileAI, checkRepeated, ownerOf, aiSeen, buildAI, prepareCashReview } from "./ai-reader.js";
 import { applyCashAI, applyInvestAI } from "./ai-review.js";
 import { contributionInvs } from "./entry-form-parts.js";
@@ -25,9 +26,11 @@ import { openPay, statementByKey, mutPay, mutPayStatement, payStatement } from "
 import { finOn } from "./purchase-simulator.js";
 import { refundOn } from "./refunds.js";
 import { REL_TABS } from "./report.js";
+import { NAME } from "../shared/text-sizes.js";
+import { numberValue } from "../components/number-choice.js";
 
 /* ------------------------------------------------------------------ Conversar com a IA (o balão ao lado do microfone) */
-// A conversa fica guardada no app (as últimas mensagens). A IA vê os dados e o que está na tela aberta. Quando a pessoa pede
+// A conversa fica guardada no app, inteira. A IA vê os dados e o que está na tela aberta. Quando a pessoa pede
 // para lançar, pagar ou atualizar um saldo, a IA propõe e o cartão da ação pede Confirmar; Editar abre a janela de sempre
 // (a conferência da leitura por IA ou a de pagar) por cima da conversa, e volta para ela.
 export let CH = null, CHG = null, chTimer = null;
@@ -42,7 +45,7 @@ const CH_SUGGESTIONS = {
 /* Perguntas prontas: as da aba até a pessoa editar (Editar perguntas, guardadas no aparelho em gerencia.perguntas);
    na conversa vazia ficam à vista, e o ✨ ao lado da caixa abre as mesmas a qualquer momento */
 const QUESTION_UI = 'gerencia.perguntas';
-/* 6 perguntas à vista (as da aba primeiro) e, em Editar perguntas, mais 20 modelos (um toque põe); as dos bens da casa, das milhas e dos benefícios
+/* 6 perguntas à vista (as da aba primeiro) e, em Editar perguntas, os outros modelos (um toque põe); as dos bens da casa, das milhas e dos benefícios
    só quando o app tem. Só perguntas que valem em qualquer casa, sem valores, contas ou itens inventados */
 function appQuestions() {
   const d = S.d || {}, ben = d.beneficios || [], q = (t, ok = true) => (ok ? [t] : []);
@@ -59,7 +62,7 @@ function appQuestions() {
   ];
 }
 export const defaultQuestions = () => [...new Set([...(CH_SUGGESTIONS[S.ui.tab] || []), ...appQuestions()])].slice(0, 6);
-const modelQuestions = () => { const at = defaultQuestions(); return appQuestions().filter(t => !at.includes(t)).slice(0, 20); };
+const modelQuestions = () => { const at = defaultQuestions(); return appQuestions().filter(t => !at.includes(t)); };
 export function chatQuestions() {
   try {
     const v = JSON.parse(localStorage.getItem(QUESTION_UI) || 'null');
@@ -86,8 +89,8 @@ function questionsBlock() {
   const ed = CH.editando;
   const F = editClosed();
   if (ed) return html`<div class="ch-ed">${editHeader('prontas', 'edit', `Perguntas prontas (${ed.lista.length})`, F.has('prontas'))}
-      ${F.has('prontas') ? '' : html`${ed.lista.map((q, i) => html`<div class="ch-ed-line"><textarea class="ch-ed-txt" data-ch-ed="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button class="icbtn" data-a="ch-ed-tirar" data-v="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic('x')}</button></div>`)}
-      <div class="ch-ed-new"><input id="ch-ed-txt" class="inp" data-ch="rascunho" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho || '')}>
+      ${F.has('prontas') ? '' : html`${ed.lista.map((q, i) => html`<div class="ch-ed-line"><textarea class="ch-ed-txt" data-ch-ed="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="${NAME}" enterkeyhint="done" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button class="icbtn" data-a="ch-ed-tirar" data-v="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic('x')}</button></div>`)}
+      <div class="ch-ed-new"><input id="ch-ed-txt" class="inp" data-ch="rascunho" maxlength="${NAME}" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho || '')}>
         <button class="btn new-button" data-a="ch-ed-add">${ic('plus')}Adicionar</button></div>`}
       ${((more) => more.length ? html`${editHeader('mais', 'ia', `Mais perguntas (${more.length})`, F.has('mais'), ' ch-ed-more')}
         ${F.has('mais') ? '' : more.map(q => html`<button class="ch-ed-line ch-ed-template" data-a="ch-ed-por" data-v="${q}" aria-label="Pôr “${q}”"><span>${q}</span><span class="ch-ed-more-ic">${ic('plus')}</span></button>`)}` : '')(
@@ -103,13 +106,11 @@ export function newQuestion() {
   ed.lista.push(t); ed.rascunho = ''; renderSheet();
   const inp = $('#ch-ed-txt'); if (inp) inp.focus();
 }
-// Tirar foto, Escolher fotos e Escolher arquivo: até 6 fotos e PDFs, que vão junto com a próxima mensagem; vários de uma vez, os PDFs junto com as
+// Tirar foto, Escolher fotos e Escolher arquivo: fotos e PDFs, que vão junto com a próxima mensagem; vários de uma vez, os PDFs junto com as
 // fotos, e o Adicionar mais traz outro do mesmo jeito
-const CH_MAX_FILE = 6;
 export async function attachChat(files) {
   if (!CH) return;
   for (const f of files) {
-    if (CH.anexos.length >= CH_MAX_FILE) { toast(`Até ${CH_MAX_FILE} arquivos por mensagem.`); break; }
     const a = await fileAI(f);
     if (!a || !CH) continue;
     CH.anexos.push(a);
@@ -118,9 +119,8 @@ export async function attachChat(files) {
 }
 function photosInChat(photos) {
   if (!CH) return;
-  const theyFit = CH_MAX_FILE - CH.anexos.length, n0 = CH.anexos.length;
-  if (photos.length > theyFit) toast(`Até ${CH_MAX_FILE} arquivos por mensagem.`);
-  photos.slice(0, Math.max(0, theyFit)).forEach((f, i) => CH.anexos.push({ nome: `Foto ${n0 + i + 1}.jpg`, pdf: false, dataUrl: f }));
+  const n0 = CH.anexos.length;
+  photos.forEach((f, i) => CH.anexos.push({ nome: `Foto ${n0 + i + 1}.jpg`, pdf: false, dataUrl: f }));
   CH.erro = ''; renderSheet(1e9);
 }
 export function attachmentOf(source) {
@@ -149,8 +149,25 @@ export function openChat() {
 // As mensagens de antes que não vieram: a frase na janela, com o Tentar de novo, e sozinha na volta da conexão
 function loadChat() {
   const s = CH;
-  api.chat().then(r => { if (CH !== s || s.msgs) return; s.msgs = r.mensagens || []; renderSheet(1e9); focusChat(); })
+  api.chat().then(r => { if (CH !== s || s.msgs) return; putMessages(s, r); renderSheet(1e9); focusChat(); })
     .catch(e => { if (CH !== s || s.msgs) return; wasMissing('chat', e.semRede ? e : new Error(failedMsg('Não consegui abrir a conversa.', e).trim()), loadChat); renderSheet(); });
+}
+// O servidor manda as últimas mensagens; as mais antigas que a pessoa já pediu continuam na janela
+function putMessages(s, r) {
+  const got = r.mensagens || [], from = (s.msgs || []).findIndex(m => got.length && m.id === got[0].id);
+  s.older = from > 0 ? s.older : r.antigas || 0;
+  s.msgs = from > 0 ? [...s.msgs.slice(0, from), ...got] : got;
+}
+export async function olderMessages() {
+  const s = CH, rows = () => [...document.querySelectorAll('.ch-list .ch-msg')], had = rows(), top = had.length ? had[0].getBoundingClientRect().top : 0;
+  try {
+    const r = await api.chat(s.msgs.length + 100);
+    if (CH !== s) return;
+    s.msgs = r.mensagens || []; s.older = r.antigas || 0;
+    renderSheet();
+    const now = rows(), same = now[now.length - had.length];  // a que estava à vista continua no lugar
+    if (same) same.closest('.dialog-body').scrollTop += same.getBoundingClientRect().top - top;
+  } catch (e) { toast(failedMsg('Não consegui abrir as anteriores.', e).trim()); }
 }
 // no celular o teclado só abre quando a pessoa toca no campo (senão cobre a conversa)
 function focusChat() { requestAnimationFrame(() => { const t = $('#ch-txt'); if (t && !matchMedia('(pointer: coarse)').matches) t.focus(); }); }
@@ -221,7 +238,7 @@ export function buildChat() {
     const msgs = chunks(s.msgs.map(m => m.papel === 'eu'
       ? html`<div class="ch-msg from-me"><div class="ch-bubble">${(m.anexos || []).map(n => html`<span class="ch-attachment">${ic('file', 'ic-s')}${n}</span>`)}${m.fala ? ic('mic', 'ic-s') : ''}${excerpts(m.texto, /\n/g, () => html`<br>`)}</div></div>`
       : html`<div class="ch-msg ai-mark"><div class="ch-bubble">${fmtIA(m.texto)}</div>${chatActionsHTML(m)}${answerScreens(m)}</div>`));
-    body = html`<div class="ch-list">${empty}${msgs}${s.enviando ? html`<div class="ch-msg ai-mark"><div class="ch-bubble ch-thinking" aria-label="Pensando"><span></span><span></span><span></span></div></div>` : ''}</div>`;
+    body = html`<div class="ch-list">${s.older ? html`<button type="button" class="btn small ch-older" data-a="ch-antigas">${ic('clock', 'ic-s')}Ver as anteriores (${s.older})</button>` : ''}${empty}${msgs}${s.enviando ? html`<div class="ch-msg ai-mark"><div class="ch-bubble ch-thinking" aria-label="Pensando"><span></span><span></span><span></span></div></div>` : ''}</div>`;
   }
   const ph = on ? 'Ouvindo… toque no visto quando terminar' : s.rec === 'starting' ? 'Abrindo o microfone…' : s.rec === 'transcrevendo' ? 'Transcrevendo…' : 'Escreva para a IA';
   // o clipe (Tirar foto, Escolher fotos, Escolher arquivo) à esquerda; o ✨ das perguntas prontas com a conversa andando; o botão redondo da direita:
@@ -232,7 +249,7 @@ export function buildChat() {
       <button class="ch-op" role="menuitem" data-a="ch-camera">${ic('camera')}Tirar foto</button>
       <button class="ch-op" role="menuitem" data-a="ch-galeria">${ic('image')}Escolher fotos</button>
       <button class="ch-op" role="menuitem" data-a="ch-arquivo">${ic('file')}Escolher arquivo</button></div>` : '';
-  const prev = s.anexos.length ? html`<div class="ch-prevs">${s.anexos.map((a, i) => html`<div class="ch-prev">${a.pdf ? html`<span class="ai-pdf">${ic('file')}</span>` : html`<img src="${a.dataUrl}" alt="" width="36" height="36" decoding="async">`}<span>${a.nome}</span><button class="icbtn" data-a="ch-anexo-rm" data-v="${i}" aria-label="Tirar ${a.nome}" tabindex="-1">${ic('x')}</button></div>`)}${s.anexos.length < CH_MAX_FILE && !busy ? html`<button class="ch-more" data-a="ch-mais">${ic('plus', 'ic-s')}<span>Adicionar mais</span></button>` : ''}</div>` : '';
+  const prev = s.anexos.length ? html`<div class="ch-prevs">${s.anexos.map((a, i) => html`<div class="ch-prev">${a.pdf ? html`<span class="ai-pdf">${ic('file')}</span>` : html`<img src="${a.dataUrl}" alt="" width="36" height="36" decoding="async">`}<span>${a.nome}</span><button class="icbtn" data-a="ch-anexo-rm" data-v="${i}" aria-label="Tirar ${a.nome}" tabindex="-1">${ic('x')}</button></div>`)}${!busy ? html`<button class="ch-more" data-a="ch-mais">${ic('plus', 'ic-s')}<span>Adicionar mais</span></button>` : ''}</div>` : '';
   const foot = html`<div class="ch-footer">${isOpen ? html`<div class="ch-quick">${questionsBlock()}</div>` : ''}${menu}${prev}${s.erro ? html`<div class="msg-error">${s.erro}</div>` : ''}<div class="ch-field">
         ${on ? html`<button class="icbtn ch-cancel" data-a="ch-mic-cancelar" aria-label="Cancelar: não enviar o que falei" title="Cancelar">${ic('x')}<span class="cb-n">Cancelar</span></button>` : ''}
         ${busy ? '' : html`<button class="icbtn ch-clip${s.menu ? ' on' : ''}" data-a="ch-menu" aria-label="Anexar" title="Anexar" aria-expanded="${s.menu ? 'true' : 'false'}" ?disabled=${s.enviando}>${ic('clip')}<span class="cb-n">Anexar</span></button>`}
@@ -290,6 +307,8 @@ export async function sendChat(text, speech) {
   text = String(text || '').trim();
   const attachments = s ? s.anexos : [];
   if (!s || s.enviando || !(text || attachments.length) || !(s.msgs || MISSING.has('chat'))) return;
+  const much = tooMuch(attachments.map(x => x.dataUrl));
+  if (much) return toast(much);
   const before = s.msgs, temp = { id: 'enviando', papel: 'eu', texto: text, fala: !!speech, anexos: attachments.map(a => a.nome) };
   Object.assign(s, { msgs: [...before || [], temp], enviando: true, erro: '', texto: '', anexos: [], menu: false, rapidas: false, editando: null });
   renderSheet(1e9);
@@ -298,7 +317,7 @@ export async function sendChat(text, speech) {
     if (attachments.length) body.anexos = attachments.map(a => ({ nome: a.nome, b64: a.dataUrl }));
     const r = await chatDispatch(body);
     if (CH !== s) return;
-    s.msgs = r.mensagens || [];
+    putMessages(s, r);
   } catch (e) {
     if (CH !== s) return;
     s.msgs = before && s.msgs.filter(m => m !== temp);  // as de antes não tinham vindo: a frase continua ali
@@ -324,6 +343,7 @@ export async function startDictation() {
   }
   if (CH !== s || CHG !== g) { g.cancel(); if (CHG === g) CHG = null; return; }
   s.rec = 'on'; renderSheet();
+  talkFor(numberValue('falar_minutos'));
   clearInterval(chTimer);
   chTimer = setInterval(() => {
     if (!CHG) return clearInterval(chTimer);
@@ -362,7 +382,7 @@ function chatAction(mid, key) {
 export function markChatAction(mid, key) {
   const markHere = () => { const m = CH && (CH.msgs || []).find(x => x.id === mid); if (m) { m.estado = Object.assign({}, m.estado, { [key]: 'feito' }); renderSheet(); } };
   markHere();
-  return api.chatDoAction(mid, key, 'feito').then(r => { if (CH && r && r.mensagens) { CH.msgs = r.mensagens; renderSheet(); } }).catch(() => { /* feito nos dados; o cartão fica marcado aqui */ });
+  return api.chatDoAction(mid, key, 'feito').then(r => { if (CH && r && r.mensagens) { putMessages(CH, r); renderSheet(); } }).catch(() => { /* feito nos dados; o cartão fica marcado aqui */ });
 }
 // os lançamentos e investimentos propostos passam pelo mesmo caminho da leitura por IA (conta, categoria, repetidos, parcelas)
 function chatAis(a) {

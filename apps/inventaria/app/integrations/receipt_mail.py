@@ -8,7 +8,6 @@ import re
 from shared import nfce
 from shared.text import fold_words
 
-MAX_EMAILS = 12
 IS_INVOICE = re.compile(r"\b(nota[a-z]*|nf[ce]{0,2}\d*|danfe\d*|cupo[mn]s?|recibos?|faturas?|comprovantes?|invoice)\b")  # igual ao da tela
 
 
@@ -34,8 +33,8 @@ def item_list(r):
         if isinstance(x, dict) and re.fullmatch(r"[\w-]{1,80}", str(x.get("id") or "")):
             file_list = x.get("arquivos") if isinstance(x.get("arquivos"), list) else []
             out.append({"id": str(x["id"]), "de": _row(x.get("de"), 120), "assunto": _row(x.get("assunto"), 140),
-                        "dia": x["dia"] if re.fullmatch(r"\d{4}-\d\d-\d\d", str(x.get("dia") or "")) else "", "arquivos": [_row(a, 80) for a in file_list[:3]]})
-    return out[:MAX_EMAILS]
+                        "dia": x["dia"] if re.fullmatch(r"\d{4}-\d\d-\d\d", str(x.get("dia") or "")) else "", "arquivos": [_row(a, 80) for a in file_list]})
+    return out
 
 
 def files(r, kind):

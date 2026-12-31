@@ -57,7 +57,7 @@ def single(v):
 
 
 def clean(v):
-    """As guardadas que valem, até 20."""
+    """As guardadas que valem."""
     out = []
     for x in v if isinstance(v, list) else []:
         with contextlib.suppress(ValueError):

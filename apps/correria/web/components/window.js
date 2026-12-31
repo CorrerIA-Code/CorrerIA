@@ -12,7 +12,7 @@ import { mcpBody, sigMc } from "../screens/external-mcps.js";
 import { storeBody } from "../screens/find-things.js";
 import { closeNewParcel, isNewParcelDirty, newParcelBody } from "../screens/parcel-tracking.js";
 import { closeTopic, isTopicDirty, topicBody } from "../screens/followed-topics.js";
-import { progDiffBody, progMoreBody } from "../screens/program.js";
+import { progDiffBody, progStepsBody, progMoreBody } from "../screens/program.js";
 import { editorScreen } from "../screens/rounds.js";
 import { zipList } from "../screens/settings-data.js";
 import { phoneBody } from "../screens/settings-house.js";
@@ -45,6 +45,7 @@ function dialogContent(e) {
   }
   if (S.janela === 'alexa-alarme' && S.al) return { titulo: 'Novo alarme', html: chunks([hdrJ('alarm-clock', 'Novo alarme'), alarmBody()]) };
   if (S.janela === 'prog-mais' && S.pgV) return { titulo: 'Continuar', html: chunks([hdrJ('code', 'Continuar'), progMoreBody()]) };
+  if (S.janela === 'prog-passos' && S.pgV) return { titulo: 'Passos', html: chunks([hdrJ('list-checks', 'Passos'), progStepsBody()]) };
   if (S.janela === 'prog-dif' && S.pgV) return { titulo: 'O que mudou', html: chunks([hdrJ('file-text', 'O que mudou'), progDiffBody()]) };
   if (S.janela === 'cel-guardar' && S.celG) return { titulo: 'Onde guardar?', html: chunks([hdrJ('inbox', 'Onde guardar?'), phoneBody()]) };
   if (S.janela === 'enc-guardar' && S.encG) return { titulo: 'Guardar no InventarIA', html: chunks([hdrJ('package', 'Guardar no InventarIA'), storeBody()]) };

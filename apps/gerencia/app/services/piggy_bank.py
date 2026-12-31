@@ -8,7 +8,6 @@ import re
 
 from services import calc
 
-MAX = 20
 
 
 def _text(x, n=60):
@@ -21,7 +20,7 @@ def _brl(x):
 
 def clear(item_list):
     out, names = [], set()
-    for c in item_list[:MAX]:
+    for c in item_list:
         name = _text(c.get("nome"))
         if not name or not c.get("id") or calc._strip_accent(name) in names:
             continue
@@ -64,8 +63,7 @@ def open_(d, name, uid):
         raise ValueError("Diga de quem é o cofrinho.")
     c = find(d, name)
     if not c:
-        if len(d.setdefault("cofrinhos", [])) >= MAX:
-            raise ValueError(f"Já há {MAX} cofrinhos.")
+        d.setdefault("cofrinhos", [])
         c = {"id": "co-" + uid(), "nome": name, "mov": []}
         d["cofrinhos"].append(c)
     return c

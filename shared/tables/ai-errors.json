@@ -2,7 +2,7 @@
  "name": "ai-errors",
  "updated": "2026-12-30",
  "source": "https://ai.google.dev/gemini-api/docs/troubleshooting",
- "about": "As palavras com que se reconhece por que uma IA recusou o pedido, para o que não vem com um código. Cada módulo olha primeiro o código (o status, o error.code, o error.type); as palavras só valem sem ele. palavras: em minúsculas, a palavra inteira. exemplos: a tabela só entra se acertar todos; tipo vazio é o que não pode ser confundido.",
+ "about": "As palavras com que se reconhece por que uma IA recusou o pedido, para o que não vem com um código. Cada módulo olha primeiro o código (o status, o error.code, o error.type), pela lista codigos; as palavras só valem sem ele. codigos: em minúsculas, e o * vale por qualquer pedaço. busca_ha: como o Home Assistant chama a opção que liga a busca na internet de cada IA. palavras: em minúsculas, a palavra inteira. exemplos: a tabela só entra se acertar todos; tipo vazio é o que não pode ser confundido.",
  "data": {
   "palavras": {
    "credito": ["credit balance", "insufficient credit", "insufficient credits", "insufficient funds", "out of credits", "acabou o crédito"],
@@ -12,6 +12,14 @@
    "limite": ["quota", "cota", "429", "rate limit", "rate limited", "rate-limited", "ratelimit", "resource exhausted", "too many requests", "limite de uso", "limite do dia"],
    "fora": ["overloaded", "service unavailable", "temporarily unavailable", "high demand", "bad gateway", "gateway timeout"]
   },
+  "codigos": {
+   "gasto": ["*spend_limit*", "*usage_limit*"],
+   "credito": ["insufficient_quota", "payment_required", "402", "credit_balance*", "insufficient_credit*", "billing_*"],
+   "tamanho": ["context_length_exceeded", "request_too_large", "string_above_max_length", "413"],
+   "limite": ["resource_exhausted", "rate_limit_error", "rate_limit_exceeded", "too_many_requests", "slow_down", "429"],
+   "fora": ["unavailable", "deadline_exceeded", "internal", "overloaded_error", "overloaded", "api_error", "server_error", "server_is_overloaded", "service_unavailable", "timeout_error"]
+  },
+  "busca_ha": {"anthropic": "Enable web search", "gemini": "Enable Google Search tool"},
   "exemplos": [
    {"erro": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details.', 'status': 'RESOURCE_EXHAUSTED'}}", "tipo": "limite"},
    {"erro": "Error code: 429 - {'error': {'message': 'You exceeded your current quota', 'type': 'insufficient_quota', 'code': 'insufficient_quota'}}", "tipo": "credito"},

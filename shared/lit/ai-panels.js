@@ -8,13 +8,15 @@ import { icon } from "../helpers/icon.js";
 import { hasHA } from "./basics.js";
 import { didNotCome } from "./search.js";
 import { aiLabel, usagePanel } from "./usage-panel.js";
+import { VOICE_NUMBERS } from "./number-field.js";
+import { HouseNumbers } from "./number-options.js";
 import { CENTRAL_SPEECH } from "./voice.js";
 
 /** O ícone de um título de campo: no CronologIA, os destes cartões não têm. */
 const label = (ic) => (APP.semIcone ? nothing : icon(ic, "lbl-ic"));
 
 export const AiPanels = (Base) =>
-  class extends ServerCalls(Base) {
+  class extends HouseNumbers(ServerCalls(Base)) {
     _aiInfo() {
       return this._ai || {};
     }
@@ -78,6 +80,7 @@ export const AiPanels = (Base) =>
                 : nothing}
             </label>`
           : nothing}
+        ${v && v.ready ? this._copyNumbers.of("speak", VOICE_NUMBERS, this._copyValues()) : nothing}
         <div class="ai-actions"><button class="btn outline" ?disabled=${checking} @click=${again}>${icon("rotate-cw")}${outside ? "Tentar de novo" : "Verificar de novo"}</button></div>
         ${v && !v.ready && !v.fora
           ? html`<div class="steps-box">

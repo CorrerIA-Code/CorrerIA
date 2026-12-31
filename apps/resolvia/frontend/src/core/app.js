@@ -1,5 +1,7 @@
 // Quem é este app: o que os arquivos iguais dos três apps em Lit (shared/lit) precisam saber dele.
 export const APP = {
+  guardaFotos: true, // Onde ficam os dados › Mais opções › Tamanho das fotos novas
+  numeros: { fold: "filters-label grouping-l", group: "due-who", arrow: null }, // a linha que dobra já traz a setinha
   nome: "ResolvIA",
   chave: "resolvia",
   letra: "RV",

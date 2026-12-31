@@ -104,6 +104,7 @@ CENTRAL = central.Central(os.path.join(settings.DATA_DIR, "central.json"), setti
                           pages=page_reading.PageReading(after(config, "load_config"), page_reader.PageReader(settings.log), settings.log))  # E o Leitor de página
 SALE = sold_item.Sale(APPS, settings.log)
 COSTS = central.Costs(os.path.join(settings.DATA_DIR, "custo_ia.json"), store.read_json, store._store_account)
+COSTS.options = config.load_config
 PRICES = prices.Prices(os.path.join(settings.DATA_DIR, "precos_ia.json"), settings.log)
 MODELS = model_list.Models(os.path.join(settings.DATA_DIR, "modelos.json"), settings.log)  # Os modelos que o Google, a Anthropic e a OpenAI servem
 

@@ -1,7 +1,7 @@
 // "Casa": the models (remédio, conta, rotina, manutenção) seen from the server. This file starts it and joins its parts, one subject per file:
 // the calendars that have model events (live subscription, about 200 days back and 800 ahead) and what the Agora screen shows, the phone alerts and
 // their buttons, Feito and Pular, the points and the sensors. It also takes the event cronologia_feito (from automations and NFC tags).
-import { foldText, afterCopies, oncePast } from "./kinds.js";
+import { occurrenceKey, foldText, afterCopies, oncePast } from "./kinds.js";
 import { Allowance } from "./allowance.js";
 import { asActor } from "../helpers/actor.js";
 import { FarEvents } from "../data/far-events.js";
@@ -52,7 +52,7 @@ export class Home extends People(CalendarIndex(PhoneNotices(MarkDone(Maintenance
     this.mesada = new Allowance({ store, log, gerencia }); // Os pontos que viram dinheiro no cofrinho do GerencIA
     this.tracked = new Map(); // cal -> {sub, events, day, poll}
     // A manutenção e a rotina que volta depois de feita fora dos dias que o app acompanha
-    this.longe = new FarEvents({ store, log, pausa: awayPause, ler: (cal, src, until) => this.fetchRange(cal, src.toISOString(), until.toISOString()), mudou: () => this.changed() });
+    this.longe = new FarEvents({ store, log, aberta: (cal, raw) => !!store.data.abertas[occurrenceKey(cal, raw)], pausa: awayPause, ler: (cal, src, until) => this.fetchRange(cal, src.toISOString(), until.toISOString()), mudou: () => this.changed() });
     // O evento que troca de uid (data/swap-event.js); o server.js dá a leitura do Home Assistant (casa) e os anexos (mover)
     this.trocas = new Swaps({ store, log, home: this, casa: () => ({ ler: async (id) => this.eventosDe(id), pode: (id) => this.features(id), mandar: (msg) => this.ha.send(msg), espera: async () => {}, log }) });
     // O Avisar antes dos compromissos e o aviso de quando outra pessoa muda; o server.js dá o achar
@@ -201,7 +201,7 @@ export class Home extends People(CalendarIndex(PhoneNotices(MarkDone(Maintenance
     // Doses and chores: the one of today closest to now that is still open.
     const t0 = startOfDay(new Date()).getTime();
     const { checks, app, uma_vez: since } = this.store.data;
-    const past = oncePast({ occurrences: occs, checks, feriados: app.feriados !== false, now, desde: since }); // A de uma vez que ficou para trás
+    const past = oncePast({ occurrences: occs, checks, feriados: app.feriados !== false, now, desde: since, abertas: this.store.data.abertas }); // A de uma vez que ficou para trás
     const open = list
       .filter((o) => ["remedio", "rotina", "manutencao"].includes(o.k.kind) && o.start < t0 + DAY && (o.end > t0 || (o.k.after && !o.raw.rrule) || past.has(o.raw)) && !this.marcaDe(o))
       .sort((a, b) => mine(a) - mine(b) || Math.abs(a.start - now) - Math.abs(b.start - now))[0];

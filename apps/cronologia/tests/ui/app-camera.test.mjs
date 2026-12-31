@@ -100,7 +100,7 @@ describe("the camera of the app", () => {
     assert.equal(app._cam, null, "closed: nothing to say");
   });
 
-  it("closing lets the photos go, unless they were used; a shot needs the video and fewer than 6", async () => {
+  it("closing lets the photos go, unless they were used; a shot needs the video", async () => {
     const app = await withCamera({ getUserMedia: async () => camera().stream });
     const looseItems = [];
     const revoke = URL.revokeObjectURL;
@@ -111,9 +111,6 @@ describe("the camera of the app", () => {
     app._closeCamera(true);
     URL.revokeObjectURL = revoke;
     assert.deepEqual(looseItems, ["blob:1"]);
-    app._cam = { shots: Array(6).fill({}) };
-    video.videoWidth = 1000;
-    await app._shoot();
     video.videoWidth = 0;
     app._cam = { shots: [] };
     await app._shoot();

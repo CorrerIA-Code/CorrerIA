@@ -35,7 +35,8 @@ import { cleanSheets } from "../integrations/how-to.js";
 import { cleanSuitcases } from "../services/travel-medicine.js";
 import { scoreEvery } from "../services/score.js";
 import { cleanAllowance, cleanQueue } from "../services/allowance.js";
-import { MAX_VERSIONS, StoreBase, stamp } from "../shared/store-base.js";
+import { sentNumbers } from "../shared/kept-copies.js";
+import { StoreBase, stamp } from "../shared/store-base.js";
 import { PLENTY, POINTS_MAX } from "../helpers/plenty.js";
 import { NAME } from "../shared/text-sizes.js";
 import { cleanCardOrder } from "./card-order.js";
@@ -128,6 +129,7 @@ function cleanApp(raw) {
   if ("placar_cheia" in raw) out.placar_cheia = raw.placar_cheia === false ? false : null;
   // Configurações › Dados › Criar backup sozinho (ligado de início: só o desligado fica guardado)
   if ("backup_auto" in raw) out.backup_auto = raw.backup_auto === false ? false : null;
+  Object.assign(out, sentNumbers(raw)); // … › quantas cópias, por quanto tempo guardar e quanto deixar livre
   // A instalação nova e os calendários que já tinham eventos do app (calendar-index.js, fromEarlier)
   if ("de_antes" in raw) out.de_antes = ["ver", "tinha"].includes(raw.de_antes) ? raw.de_antes : null;
   // Tarefas do ResolvIA: whose each list is ({"todo.tarefas_aurora": "Aurora"}); a list with an owner only shows to them
@@ -166,16 +168,14 @@ function cleanApp(raw) {
   if ("medidas" in raw) out.medidas = cleanOptions(raw.medidas);
   // Opções › Família › Documentos que vencem
   if ("documentos" in raw) out.documentos = cleanNotice("documentos", raw.documentos);
-  // Opções › Família › Carro pelos quilômetros
-  if ("carros_on" in raw) out.carros_on = raw.carros_on === true ? true : null;
-  if ("chuva_vespera" in raw) out.chuva_vespera = raw.chuva_vespera === true ? true : null;
+  // Opções › Família › Carro pelos quilômetros; o aviso da chuva de véspera; as receitas no Gemini Notebook
+  for (const k of ["carros_on", "chuva_vespera", "notebook_receitas"]) if (k in raw) out[k] = raw[k] === true ? true : null;
   if ("chuva_hora" in raw) out.chuva_hora = keptHour("chuva", raw.chuva_hora).hora || null;
   if ("nao_avisar" in raw) out.nao_avisar = cleanQuiet(raw.nao_avisar);
   if ("tempo_cada" in raw) out.tempo_cada = readEvery(raw.tempo_cada) === READ_EVERY.base ? null : raw.tempo_cada; // de quantos em quantos minutos ler os avisos de tempestade
   if ("partes_do_dia" in raw) out.partes_do_dia = cleanDayParts(raw.partes_do_dia);
   if ("inmet" in raw) out.inmet = cleanRegion(raw.inmet);
   if ("defesa" in raw) out.defesa = cleanTown(raw.defesa);
-  if ("notebook_receitas" in raw) out.notebook_receitas = raw.notebook_receitas === true ? true : null;
   // Mais › Configurações › Integrações › Usar IA: off hides the AI import (and the server refuses to read with AI)
   if ("ai_off" in raw) out.ai_off = raw.ai_off ? true : null;
   // Modo férias: {from, to}; in it the routines and the maintenance pause, the medicines go on
@@ -307,7 +307,7 @@ export function cleanParts(v) {
   return list.length && done < 1 ? { done, list, ...ownerPerson } : null;
 }
 
-const empty = () => ({ version: 1, calendars: {}, app: {}, checks: {}, parts: {}, sent: {}, mirror: {}, ids: {}, kind_cals: [], longe: {}, trocas: [], caminho: [], away_cal: { splits: [], moved: [] }, med_info: {}, estoque: {}, vez: {}, avisar: {}, sair: {}, etiquetas: {}, aparelhos: {}, preparos: { modelos: {}, feitos: {} }, contagens: {}, folhas: {}, malas: {}, faxina: { guia: "", contas: {} }, medidas: {}, medidas_cel: {}, carros: [], carros_dia: {}, carros_saidos: [], gente: [], score: { entries: [], history: [], rewards: {}, prizes: {}, current: null, log: [], log_seq: 0, mesadas: [], mesada_ate: null } });
+const empty = () => ({ version: 1, calendars: {}, app: {}, checks: {}, abertas: {}, parts: {}, sent: {}, mirror: {}, ids: {}, kind_cals: [], longe: {}, trocas: [], caminho: [], away_cal: { splits: [], moved: [] }, med_info: {}, estoque: {}, vez: {}, avisar: {}, sair: {}, etiquetas: {}, aparelhos: {}, preparos: { modelos: {}, feitos: {} }, contagens: {}, folhas: {}, malas: {}, faxina: { guia: "", contas: {} }, medidas: {}, medidas_cel: {}, carros: [], carros_dia: {}, carros_saidos: [], gente: [], score: { entries: [], history: [], rewards: {}, prizes: {}, current: null, log: [], log_seq: 0, mesadas: [], mesada_ate: null } });
 
 /**
  * The saved data, checked field by field. `strict` (imports) also runs the
@@ -377,6 +377,7 @@ function normalize(raw, strict = false) {
   out.sair = cleanNotify(raw.sair, cleanArrive); // Quanto antes chegar (services/leave-notice.js)
   out.aparelhos = cleanDevices(raw.aparelhos); // O aparelho que marca a rotina (integrations/devices.js)
   out.preparos = cleanPreps(raw.preparos); // Os modelos e os preparativos de cada compromisso (services/preparations.js)
+  out.abertas = Object.fromEntries(Object.keys(obj(raw.abertas)).filter((k) => k.length <= 600).map((k) => [k, 1])); // services/kinds.js, SURE_DAYS
   out.contagens = cleanCounts(raw.contagens); // Os dias que faltam (services/countdown.js)
   out.folhas = cleanSheets(raw.folhas); // A folha do MemorIA que explica cada rotina (integrations/how-to.js)
   out.malas = cleanSuitcases(raw.malas); // Os remédios que já foram para a mala (services/travel-medicine.js)
@@ -552,11 +553,11 @@ export class Store extends StoreBase {
    */
   resetAll(extra = null) {
     // The copy of before keeps `extra` too ({events}: the events taken out of the calendars), to bring them back
-    return this.replaceAll({ ...this.data, checks: {}, parts: {}, vez: {}, folhas: {}, malas: {}, carros_saidos: [], uma_vez: "", score: null }, "antes-de-zerar", extra);
+    return this.replaceAll({ ...this.data, checks: {}, abertas: {}, parts: {}, vez: {}, folhas: {}, malas: {}, carros_saidos: [], uma_vez: "", score: null }, "antes-de-zerar", extra);
   }
 
   /**
-   * Keeps in /data/versoes the newest MAX_VERSIONS automatic copies and, apart, the newest MAX_VERSIONS of before (the revisão completa de 9/12: the
+   * Keeps in /data/versoes the newest automatic copies and, apart, the newest of before, as many of each as the house chose (the revisão completa de 9/12: the
    * copies made every 10 minutes never push out the one of before Começar do zero). The attachments of a copy go with it.
    */
   trimVersions() {
@@ -565,7 +566,7 @@ export class Store extends StoreBase {
       const all = allItems.filter((f) => /^cronologia-.*\.json$/.test(f)).sort();
       const auto = all.filter((f) => ((VERSION_RE.exec(f) || [])[4] || "auto") === "auto");
       const before = all.filter((f) => !auto.includes(f));
-      const stays = new Set([auto, before].flatMap((group) => group.slice(-MAX_VERSIONS)));
+      const stays = new Set([auto, before].flatMap((group) => group.slice(-this._keptVersions())));
       const leaves = [...all, ...allItems.filter((f) => /^cronologia-.*\.anexos$/.test(f))].filter((f) => !stays.has(f.replace(/anexos$/, "json")));
       for (const old of leaves) fs.rmSync(path.join(this.versionsDir, old), { recursive: true, force: true });
     } catch {
@@ -974,7 +975,7 @@ export class Store extends StoreBase {
   /** Closes a period: its result goes to the history (newest first). */
   closePeriod(record, next) {
     const sc = this.data.score;
-    sc.history = [record, ...sc.history.filter((h) => h.key !== record.key)].slice(0, 104);
+    sc.history = [record, ...sc.history.filter((h) => h.key !== record.key)].slice(0, PLENTY);
     sc.current = next;
     this.logPoints({ type: "fechou", period: { start: record.start, end: record.end }, totals: record.totals, winner: record.winner || "", reward: record.reward || "", points: 0 });
     this.save();
@@ -1001,11 +1002,7 @@ export class Store extends StoreBase {
 
   prune() {
     const now = Date.now();
-    const sc = this.data.score;
     if (this.antigas.retire(this, now)) this.save();
-    const oldest = new Date(now - 2 * 365 * 86400000).toISOString().slice(0, 10);
-    for (const k of Object.keys(sc.rewards)) if (k < oldest) delete sc.rewards[k];
-    for (const k of Object.keys(sc.prizes)) if (k < oldest) delete sc.prizes[k];
     for (const [k, v] of Object.entries(this.data.sent)) {
       const last = Math.max(...["on", "late", "snoozed", "snooze_until", "mudou", "antes"].map((s) => Date.parse(v && v[s]) || 0));
       // A da vacina dura até a dose, que está no fim da chave: com 3 dias, o aviso se repetia até ela

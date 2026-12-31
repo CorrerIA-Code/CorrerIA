@@ -9,6 +9,8 @@ from data import export
 from flyers import weekly
 from helpers import money, text_economia as text
 from integrations import postal_code
+from services.number_options import NUMBERS
+from shared import house_numbers
 from services import ethanol, fuel, generics, offers, options, restock
 from stores import benefits, names, region, routine
 from assistant import schema
@@ -30,6 +32,7 @@ def _tool_options(a, cfg, of):
         "listas_prontas": op.get("listas") is True, "itens_sem_preco": op.get("itens_sem_preco") is not False, "encartes": op.get("encartes_auto") is not False,
         "folhetos": options.option("folhetos", cfg), **({"nenhum_folheto_desde": since} if (since := weekly.none_since(cfg)) else {}), "backup_sozinho": options.option("backup_auto", cfg),
         **{k: options.read_limit(key, cfg) or "sem limite" for k, key in READ_LIMIT_NAMES},
+        **{key: house_numbers.get(NUMBERS, cfg.get("opcoes"), key) for key in NUMBERS},
         "lojas_diretas": op.get("lojas_diretas") is not False, "remedios_do_cronologia": (cfg.get("repor") or {}).get("cronologia") is True,
         "consumiveis_do_inventario": (cfg.get("repor") or {}).get("inventario") is True,
         "receitas_do_memoria": (cfg.get("repor") or {}).get("memoria") is True, "limite_do_mercado": restock.restock_enabled(cfg, "limite"),
@@ -122,6 +125,12 @@ def _tool_change_options(a, cfg, of):
         if not a["backup_sozinho"]:
             op["backup_auto"] = False
         mud.append(f"backup sozinho {'ligado' if a['backup_sozinho'] else 'desligado'}")
+    try:
+        for key, value, sentence in house_numbers.changes(NUMBERS, a):
+            op[key] = value
+            mud.append(sentence)
+    except ValueError as e:
+        raise schema.ToolError(str(e)) from e
     for k, key in (("remedios_do_cronologia", "cronologia"), ("consumiveis_do_inventario", "inventario"), ("receitas_do_memoria", "memoria"), ("limite_do_mercado", "limite"), ("ja_tem_em_casa", "casa"), ("alergias_da_familia", "alergia"), ("remedio_mais_barato", "generico"), ("foto_do_que_compram", "fotos"), ("hora_de_sair_do_cronologia", "sair")):
         if a.get(k) is not None:
             if not isinstance(a[k], bool):

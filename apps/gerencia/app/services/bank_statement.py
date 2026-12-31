@@ -14,8 +14,9 @@ import unicodedata
 from collections import Counter
 from datetime import date
 
-MAX_BYTES = 3 * 1024 * 1024
-MAX_ITEMS = 1000
+from shared.text_sizes import NAME
+
+MAX_BYTES = 12 * 1024 * 1024  # do arquivo: o Home Assistant corta o pedido de mais de 16 MB, e ele vai em base64
 NOT_FOUND = "Não achei a data e o valor nesse arquivo. No site do banco, baixe o extrato em OFX ou em CSV."
 
 # as linhas que o banco põe no meio e não são lançamentos
@@ -44,7 +45,7 @@ def _text(data):
 
 
 def _name(t):
-    return re.sub(r"\s+", " ", html.unescape(str(t or ""))).strip(" \t;-–")[:80].strip()
+    return re.sub(r"\s+", " ", html.unescape(str(t or ""))).strip(" \t;-–")[:NAME].strip()
 
 
 def _data(t):
@@ -261,14 +262,12 @@ def read(data):
     items = [x for x in read_data["itens"] if x["data"] and x["valor"] and not RE_BALANCE.fullmatch(_annoying(x["nome"]))]
     if not items:
         raise ValueError("Não há nenhum lançamento nesse arquivo.")
-    if len(items) > MAX_ITEMS:
-        raise ValueError(f"O arquivo tem mais de {MAX_ITEMS} lançamentos. Baixe um período menor.")
     times = Counter(x["id"] for x in items)
     out = []
     for x in items:
         m = RE_INSTALLMENT.search(x["nome"]) or re.fullmatch(r"\D{0,12}(\d{1,3})\s*(?:/|de)\s*(\d{1,3})\s*", x["parcela"], re.I)
         pa, pt = (int(m[1]), int(m[2])) if m else (0, 0)
-        right = 0 < pa <= pt and 1 < pt <= 120
+        right = 0 < pa <= pt and 1 < pt <= 600
         name = _name(re.sub(r"\s*[-–(]?\s*" + RE_INSTALLMENT.pattern + r"\)?", "", x["nome"], flags=re.I)) if right else x["nome"]
         out.append({"data": x["data"], "nome": name or x["nome"], "valor": x["valor"], "id": x["id"] if times[x["id"]] == 1 else "",
                     "parcela_atual": pa if right else 0, "parcelas_total": pt if right else 0})

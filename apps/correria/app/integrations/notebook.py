@@ -350,7 +350,7 @@ class Notebook:
         """Os notebooks da pessoa (só os dela): [{id, nome}]."""
         out, page = [], ""
         for _ in range(10):
-            q = {"pageSize": 100, "filter": "notebook.is_owner = true", **({"pageToken": page} if page else {})}
+            q = {"pageSize": tables.per_page("notebook"), "filter": "notebook.is_owner = true", **({"pageToken": page} if page else {})}
             r = self._ask_for("GET", self._url("api", f"/notebooks?{urllib.parse.urlencode(q)}"))
             out += [{"id": _id(n.get("name")), "nome": str(n.get("displayName") or n.get("display_name") or "Sem nome")}
                     for n in r.get("notebooks") or [] if isinstance(n, dict) and _id(n.get("name"))]
@@ -384,7 +384,7 @@ class Notebook:
             return 0
         n, page = 0, ""
         for _ in range(20):
-            q = {"pageSize": 100, **({"pageToken": page} if page else {})}
+            q = {"pageSize": tables.per_page("notebook"), **({"pageToken": page} if page else {})}
             r = self._ask_for("GET", self._url("api", f"/notebooks/{nid}/sources?{urllib.parse.urlencode(q)}"))
             n += len([s for s in r.get("sources") or [] if isinstance(s, dict) and s.get("state") != "DELETING"])
             page = r.get("nextPageToken") or ""

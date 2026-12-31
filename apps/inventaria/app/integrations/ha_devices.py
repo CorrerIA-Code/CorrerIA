@@ -8,7 +8,6 @@ import re
 
 from shared.text import fold
 
-BY_ITEM = 8  # quantos aparelhos do Home Assistant cabem num item (a mesma TV aparece uma vez por integração)
 WEAK_ONE = 20  # a bateria fraca, em %, de início. O número da casa é o do CorrerIA (Avisar a bateria com), no share/correria/casa.json
 KIND_MAX, N_MAX = 20, 20
 RECHARGEABLE = "Recarregável"
@@ -25,7 +24,7 @@ def weak_one(house) -> int:
 
 def clean_ha(v) -> list[str]:
     """Os ids dos aparelhos ligados a um item, sem repetir."""
-    return list(dict.fromkeys(x for x in (v if isinstance(v, list) else []) if isinstance(x, str) and ID_RE.fullmatch(x)))[:BY_ITEM]
+    return list(dict.fromkeys(x for x in (v if isinstance(v, list) else []) if isinstance(x, str) and ID_RE.fullmatch(x)))
 
 
 def clean_battery(v) -> dict | None:
@@ -127,7 +126,7 @@ def build(devs, ents, areas, states, clean=lambda s: s) -> list[dict]:
             if n is not None:
                 x["sensores"].append(eid)
                 x["bateria"] = n if x["bateria"] is None else min(x["bateria"], n)
-    return sorted(({**x, "ids": x["ids"][:BY_ITEM]} for x in together_list.values()), key=lambda x: (not x["area"], fold(x["area"]), fold(x["nome"])))
+    return sorted((x for x in together_list.values()), key=lambda x: (not x["area"], fold(x["area"]), fold(x["nome"])))
 
 
 def battery_label(n) -> str:

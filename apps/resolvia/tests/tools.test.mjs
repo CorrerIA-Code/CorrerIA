@@ -230,7 +230,7 @@ describe("ferramentas: the list", () => {
     assert.deepEqual(Object.keys(t[2].entrada.properties), ["lista", "texto", "passos", "chegar_em"]);
     assert.deepEqual(Object.keys(t[3].entrada.properties), ["id", "lista", "texto", "passos", "chegar_em", "mover_para"]);
     assert.deepEqual(Object.keys(t[4].entrada.properties), ["id", "lista", "passo", "concluida"]);
-    assert.deepEqual(Object.keys(t[1].entrada.properties), ["lista", "busca", "situacao", "na_lista_ha_dias", "limite"]);
+    assert.deepEqual(Object.keys(t[1].entrada.properties), ["lista", "busca", "situacao", "na_lista_ha_dias", "limite", "a_partir_de"]);
     assert.equal(setup({ on: OFF }).tools.lista().length, 26);
     assert.deepEqual(Object.keys(t[13].entrada.properties), ["lista", "nome", "cor", "ativa"], "sem De quem é: sem de_quem");
     assert.ok("de_quem" in toolList({ ...OFF, owners: true })[13].entrada.properties);
@@ -368,6 +368,15 @@ describe("ferramentas: tarefas", () => {
     assert.deepEqual(await ids({ comodo: "cozinha" }), ["todo.casa:u5"]);
     const r = await s.read("tarefas", { limite: 2 });
     assert.deepEqual([r.encontradas, r.mostrando, r.tarefas.length], [13, 2, 2]);
+    // uma lista grande vem em partes: o proximo diz de onde continuar
+    const whole = (await s.read("tarefas", {})).tarefas;
+    const got = [];
+    for (let from = 1; from !== undefined; ) {
+      const part = await s.read("tarefas", { limite: 5, a_partir_de: from });
+      got.push(...part.tarefas);
+      from = part.proximo;
+    }
+    assert.deepEqual(got, whole);
   });
   it("what is off or wrong is refused, saying what is accepted", async () => {
     const s = setup({ on: OFF });
@@ -745,7 +754,7 @@ describe("ferramentas: ler_arquivo (2.87.0): the AI of the app reads the photo o
     await s.fails("ler_arquivo", {}, /lê foto/, { anexos: [file("image/heic"), file("image/gif")] });
     const seven = Array.from({ length: 8 }, () => file());
     await s.run("ler_arquivo", {}, { anexos: seven });
-    assert.equal(got.images.length, 6, "até 6");
+    assert.equal(got.images.length, 8, "todas");
   });
   it("errors that say what to tell the person", async () => {
     const s = setup();
@@ -1117,7 +1126,7 @@ describe("2.101.0: what only the screen did", () => {
     const seenItems = [];
     const s = setup({ extras: { prefs: () => app, recipients: async () => PEOPLE_LIST, setApp: (p) => (seenItems.push(p), Object.assign(app, p)) } });
     let r = await s.read("opcoes");
-    assert.deepEqual(r, { controlar_prazos: true, pontos: true, repeticao: true, comodos: true, equipamentos: false, bens: false, de_quem_e: false, servicos_externos: true, quem_consertou: false, tenho_um_tempinho: false, rever_as_paradas: false, parada_depois_de: 30, dividir_as_tarefas: false, como_se_faz: false, notas: true, concluidos_abertos: false, agrupar_por_dispositivo: true, sensores: false, usar_ia: true, aviso_do_que_vence_hoje: { ligado: true, horario: "07:30", dias_antes: 0, para: ["Beto"] }, backup_sozinho: true, pessoas: ["Ana Souza", "Beto"] });
+    assert.deepEqual(r, { controlar_prazos: true, pontos: true, repeticao: true, comodos: true, equipamentos: false, bens: false, de_quem_e: false, servicos_externos: true, quem_consertou: false, tenho_um_tempinho: false, rever_as_paradas: false, parada_depois_de: 30, dividir_as_tarefas: false, como_se_faz: false, notas: true, concluidos_abertos: false, agrupar_por_dispositivo: true, sensores: false, usar_ia: true, aviso_do_que_vence_hoje: { ligado: true, horario: "07:30", dias_antes: 0, para: ["Beto"] }, backup_sozinho: true, backup_dias: 7, backup_guardar: 10, backup_livre: 2000, versoes_guardar: 3, uso_ia_dias: 120, apagados_dias: 30, historico_dias: 0, falar_minutos: 2, foto_lado: 1600, pessoas: ["Ana Souza", "Beto"] });
     const t = await s.run("mudar_opcoes", { controlar_prazos: false, servicos_externos: false, notas: false, concluidos_abertos: true, horario_aviso: "21:00", aviso_para: ["ana", "Beto", "ana souza"] });
     assert.equal(t, "Opções mudadas: controlar prazos desligado; serviços externos desligado; notas desligado; concluídos abertos ligado; aviso às 21:00; o aviso vai para Ana Souza, Beto.");
     assert.deepEqual(seenItems[0], { due_off: true, ext_off: true, notes_off: true, show_done: true, due_alert_time: "21:00", due_alert_people: ["person.ana", "person.beto"] });
@@ -1351,6 +1360,10 @@ describe("2.119.0: a repetição fixa pelas ferramentas", () => {
     // Ligado de início, só o desligado fica guardado
     assert.deepEqual([s.store.prefs.app.due_alert_days, s.store.prefs.app.backup_auto, JSON.parse(await s.run("opcoes", {})).backup_sozinho], [undefined, false, false]);
     assert.match(await s.run("mudar_opcoes", { backup_sozinho: true }), /backup sozinho ligado/);
+    assert.match(await s.run("mudar_opcoes", { backup_guardar: 0, versoes_guardar: 12 }), /na pasta share: Todos; .*: 12 versões/);
+    assert.deepEqual([s.store.prefs.app.backup_guardar, s.store.prefs.app.versoes_guardar, JSON.parse(await s.run("opcoes", {})).backup_dias], [0, 12, 7]);
+    await assert.rejects(s.run("mudar_opcoes", { backup_dias: 91 }), /backup_dias: de 1 a 90 dias/);
+    assert.throws(() => s.store.setAppPrefs({ backup_livre: 10 }), /De 500 a 20000 MB/);
     assert.deepEqual(["backup_auto" in s.store.prefs.app, JSON.parse(await s.run("opcoes", {})).backup_sozinho], [false, true]);
     for (const noticeDaysBefore of [31, -1, "1"]) await s.fails("mudar_opcoes", { aviso_dias_antes: noticeDaysBefore }, /aviso_dias_antes: de 0 a 30/);
   });

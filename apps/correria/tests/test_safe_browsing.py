@@ -159,7 +159,7 @@ class Key(TS.Base):
         google = FakeGoogle()
         self.addCleanup(google.close)
         with mock.patch.object(B, "API", google.url):
-            for key, status, says in (("curta", 200, "parece incompleta"), (KEY, 400, "Ative a Safe Browsing API"), (KEY, 429, "acabaram por hoje"), (KEY, 503, "não respondeu"), (KEY, 404, "está parada")):
+            for key, status, says in (("curta", 200, "Cole a chave inteira"), (KEY, 400, "Ative a Safe Browsing API"), (KEY, 429, "acabaram por hoje"), (KEY, 503, "não respondeu"), (KEY, 404, "está parada")):
                 google.status = status
                 with self.subTest(says), self.assertRaisesRegex(ValueError, says):
                     S.outside_keys.tested({"service": "safe_browsing", "key": key})

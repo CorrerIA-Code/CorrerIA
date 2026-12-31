@@ -76,7 +76,7 @@ class TestOptionsOff(MoreScreen):
         for options, end in (({}, "Sem internet, só os índices, a IA e as dicas param."), ({"dicas": False}, "Sem internet, só os índices e a IA param."),
                              ({"dicas": True, "ia": False}, "Sem internet, só os índices param."), ({"ia": True}, "Sem internet, só os índices, a IA e as dicas param.")):
             self.turn(**options)
-            self.assertTrue(self.row("#onde", "Sem internet").endswith(end), (options, self.row("#onde", "Sem internet")))
+            self.assertIn(end, self.row("#onde", "Sem internet"), options)
 
     def test_o_usar_ia_so_fala_das_dicas_com_elas(self):
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})

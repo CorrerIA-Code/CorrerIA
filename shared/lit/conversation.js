@@ -4,8 +4,8 @@ import { html, nothing } from "../../vendor/lit-all.min.js";
 import { icon } from "../helpers/icon.js";
 import { APP } from "../core/app.js";
 import { ServerCalls } from "../core/server-calls.js";
-import { CHAT_MAX_FILES, chatPaths, pastedChat, chatFiles, chatFresh, keepChat, readChat, renderChat } from "./chat.js";
-import { Recorder, VOICE_MAX_S, VOICE_RATE, micError } from "./voice.js";
+import { chatPaths, pastedChat, chatFiles, chatFresh, keepChat, readChat, renderChat } from "./chat.js";
+import { Recorder, talkFor, VOICE_MAX_S, VOICE_RATE, micError } from "./voice.js";
 
 const SAVE_KEY = `${APP.chave}-conversa`;
 const tab = { getItem: (k) => sessionStorage.getItem(k), setItem: (k, v) => sessionStorage.setItem(k, v), removeItem: (k) => sessionStorage.removeItem(k) }; // read late: in the private mode of some browsers, the name alone throws
@@ -137,6 +137,7 @@ export const ConversationBase = (Base) =>
         return;
       }
       if (c.rec) return;
+      talkFor(this._app("falar_minutos", null));
       const rec = new Recorder(() => {});
       this._chatRec = rec;
       this._setChat({ rec: "starting", error: "" });
@@ -188,7 +189,7 @@ export const ConversationBase = (Base) =>
     _chatAddShots(shots) {
       const cur = this._chatState().files || [];
       const everyOne = [...cur, ...shots.map((s, i) => ({ nome: `Foto ${cur.length + i + 1}.jpg`, pdf: false, mime: s.mime || "image/jpeg", data: s.data, url: s.url }))];
-      this._setChat({ files: everyOne.slice(0, CHAT_MAX_FILES), error: everyOne.length > CHAT_MAX_FILES ? `Até ${CHAT_MAX_FILES} arquivos por mensagem.` : "" });
+      this._setChat({ files: everyOne, error: "" });
       if (this._sheet !== "chat") this._openChat();
     }
 
@@ -246,6 +247,6 @@ export const ConversationBase = (Base) =>
     /** The 20 models of Editar perguntas: the others of the app, beyond the 6 at hand. */
     _chatModels() {
       const at = this._chatExamples();
-      return this._chatPool().filter((t) => !at.includes(t)).slice(0, 20);
+      return this._chatPool().filter((t) => !at.includes(t));
     }
   };

@@ -6,7 +6,7 @@ from datetime import date
 from services import calc
 from services import investment_tax
 
-TIMES = (2, 120)
+TIMES = (2, 600)
 
 
 def compare(d, at_sight, times, installment, today=None):

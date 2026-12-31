@@ -53,6 +53,10 @@ SERVER = r"""
     'POST api/indices/atualizar': () => { Object.assign(srv.d.indices, { cdi: 14.15, fonte: 'bcb', atualizado_em: '2026-11-02T09:30:00-03:00', erro: null }); return [200, estado()]; },
     'POST api/backup': () => [200, { arquivo: 'gerencia-2026-11-02-1000.zip', pasta: 'share/gerencia' }],
     'POST api/importar': () => [200, estado()],
+    'POST api/importar/comecar': () => [200, { id: 'a1b2', parte: 4 << 20 }],
+    'POST api/importar/parte': c => [200, { recebido: +new URLSearchParams(srv.pedidos.at(-1).busca).get('de') + (c.tamanho || 0) }],
+    'POST api/importar/fim': () => [200, estado()],
+    'POST api/importar/desistir': () => [200, { ok: true }],
     'GET api/versoes': () => [200, []],
     'GET api/novidades': () => [200, { versoes: [] }],
     'POST api/versoes/restaurar': () => [200, estado()],
@@ -78,6 +82,7 @@ SERVER = r"""
     if (b == null) return null;
     if (typeof b === 'string') { try { return JSON.parse(b); } catch (e) { return b; } }
     if (b instanceof File) return { arquivo: b.name, tamanho: b.size, tipo: b.type };
+    if (b instanceof Blob) return { tamanho: b.size };
     if (ArrayBuffer.isView(b)) return { bytes: b.byteLength, amostras: b.length };
     return String(b);
   };
@@ -397,6 +402,15 @@ class TestServerApi(ServerScreen):
         self.assertEqual((p["metodo"], p["rota"]), ("POST", "api/importar"))
         self.assertEqual(p["cabecalhos"], {"X-Nome-Arquivo": "ger%C3%AAncia%20de%20mar%C3%A7o.json"}, "o nome com acento vai codificado")
         self.assertEqual(p["corpo"], {"arquivo": "gerência de março.json", "tamanho": 14, "tipo": "application/json"}, "o arquivo vai inteiro")
+
+    def test_importar_um_arquivo_grande_vai_em_partes(self):
+        self.open_(base())
+        sent = lambda: self.js("__srv.pedidos.filter(p => p.rota.startsWith('api/importar')).map(p => [p.rota.split('/').pop(), new URLSearchParams(p.busca).get('de'), p.corpo && p.corpo.tamanho])")  # noqa: E731
+        self.js("(__srv.pedidos.length = 0, __srv.perder = 'POST api/importar/parte', window.__seen = [], T.api.importar(new File([new Uint8Array(10 * 1048576)], 'casa.zip'), (a, b) => __seen.push(a / b)))")
+        big, part = 10 << 20, 4 << 20
+        self.assertEqual(sent(), [["comecar", None, big], ["parte", "0", part], ["parte", "0", part], ["parte", str(part), part], ["parte", str(2 * part), big - 2 * part], ["fim", None, big]],
+                         "a parte sem resposta vai de novo, e o fim diz o tamanho")
+        self.assertEqual(self.js("[__seen[0], __seen.at(-1)]"), [0, 1], "a tela mostra quanto já foi")
 
     # as outras rotas (a conta de luz, as cotações, os benefícios, as milhas, a Memória da IA, as oportunidades, as
     # promoções, os avisos, as senhas dos PDFs e as faturas por e-mail): a chamada, o método, a rota e o corpo
@@ -1007,10 +1021,10 @@ class TestPreviewApi(SystemScreen):
     def test_dicas_da_previa_ja_anual_sem_plano_e_sem_vantagem(self):
         """O preço que a pessoa paga contra a página: já anual, um valor que não bate com nenhum plano e um anual que custa quase o mesmo."""
         rec = lambda id, desc, value, freq="mensal": {"id": id, "tipo": "despesa", "descricao": desc, "valor": value, "dia": 5, "inicio": "2026-01", "freq": freq}  # noqa: E731
-        self.open_(base(recorrencias=[rec("r1", "Spotify", 239, "anual"), rec("r2", "Microsoft 365", 80), rec("r3", "Spotify Premium", 23.9)]))
+        self.open_(base(recorrencias=[rec("r1", "Som da Lua", 239, "anual"), rec("r2", "Escritório Fácil", 80), rec("r3", "Som da Lua Família", 23.9)]))
         r = self.js("T.api.dicas()")
         st = {a["rid"]: a["status"] for a in r["assinaturas"]}
-        self.assertEqual(st, {"r1": "ja_anual", "r2": "plano_nao_bate"}, "o mensal do Spotify com o anual já cadastrado não entra")
+        self.assertEqual(st, {"r1": "ja_anual", "r2": "plano_nao_bate"}, "o mensal do Som da Lua com o anual já cadastrado não entra")
 
     def test_ler_saldos_e_investimentos_na_previa(self):
         self.open_(base(bancos=BANKS, investimentos=[{"id": "cdb-azul", "nome": "CDB Azul", "banco": "b-azul", "tipo": "cdb", "valor": 1000,
@@ -1084,7 +1098,7 @@ class TestPreview(SystemScreen):
         self.assertEqual(self.cleaned('#indices [data-a="indices-atualizar"]'), "Atualizar agora")
 
     def test_conferir_dicas_agora_na_previa(self):
-        spotify = {"id": "r-spot", "tipo": "despesa", "descricao": "Spotify", "valor": 23.9, "dia": 22, "inicio": "2026-01", "conta": "k-ana", "cartao": True,
+        spotify = {"id": "r-spot", "tipo": "despesa", "descricao": "Som da Lua", "valor": 23.9, "dia": 22, "inicio": "2026-01", "conta": "k-ana", "cartao": True,
                    "categoria": "c-assinaturas"}
         self.open_(base(bancos=BANKS, recorrencias=[spotify]), ui={"tab": "mais", "maisTela": "invest"})
         self.js("T.loadTips()")
@@ -1095,19 +1109,19 @@ class TestPreview(SystemScreen):
         self.assertEqual((_cleaned(b.inner_text()), b.is_disabled()), ("Conferindo…", True))
         self.release_api()
         self.pg.wait_for_function("!document.querySelector('#dicas [data-a=\"dicas-conferir\"]').disabled", timeout=4000)
-        self.assertEqual(self.js("T.S.dicas.assinaturas.map(a => a.descricao)"), ["Spotify"])
+        self.assertEqual(self.js("T.S.dicas.assinaturas.map(a => a.descricao)"), ["Som da Lua"])
         self.assertEqual(self.cleaned('#dicas [data-a="dicas-conferir"]'), "Conferir agora")
 
     def test_1_164_conferindo_a_assinatura_da_vez(self):
         """Conferindo as dicas, a assinatura da vez, «1 de 2» e a barra, no lugar do «Conferindo agora…»."""
-        spotify = {"id": "r-spot", "tipo": "despesa", "descricao": "Spotify", "valor": 23.9, "dia": 22, "inicio": "2026-01", "conta": "k-ana", "cartao": True,
+        spotify = {"id": "r-spot", "tipo": "despesa", "descricao": "Som da Lua", "valor": 23.9, "dia": 22, "inicio": "2026-01", "conta": "k-ana", "cartao": True,
                    "categoria": "c-assinaturas"}
         self.open_(base(bancos=BANKS, recorrencias=[spotify]), ui={"tab": "mais", "maisTela": "invest"})
         self.js("T.loadTips()")
         self.wait()
-        self.js("(T.S.dicas = Object.assign({}, T.S.dicas, {conferindo: true, progresso: {atual: 'Spotify', feitos: 0, total: 2}}), T.render(), true)")
+        self.js("(T.S.dicas = Object.assign({}, T.S.dicas, {conferindo: true, progresso: {atual: 'Som da Lua', feitos: 0, total: 2}}), T.render(), true)")
         self.pg.wait_for_function("() => !!document.querySelector('#dicas .confirm-progress')")
-        self.assertEqual(" ".join(self.text("#dicas .confirm-progress p").split()), "Conferindo Spotify · 1 de 2")
+        self.assertEqual(" ".join(self.text("#dicas .confirm-progress p").split()), "Conferindo Som da Lua · 1 de 2")
         self.assertEqual(self.pg.get_attribute("#dicas .confirm-progress .program", "aria-valuenow"), "0")
         self.assertEqual(self.account("#dicas .tip-when"), 0, "no lugar do Conferindo agora…")
 
@@ -1645,7 +1659,7 @@ class TestOptions(SystemScreen):
             "As contas que vencem e as atrasadas, numa mensagem por dia.",
             "Mostra quanto cada investimento vale hoje, pelo rendimento. A renda variável fica com o último valor que você pôs.",
             "O CDI, a Selic, o IPCA e a TR ficam sempre em dia.",  # Nas Opções
-            "Os investimentos que vencem: 7 dias antes e no dia, às 9h.",
+            "Os investimentos que vencem: uns dias antes e no dia.",
             "Em Mais › Financiamentos, quanto falta da casa, do carro ou do empréstimo, e se vale antecipar. O patrimônio desconta o que falta.",
             # As Oportunidades com chave própria (ligadas numa casa que já usava)
             "As taxas do Tesouro Direto, as ofertas dos seus bancos e as assinaturas em promoção, com o GerencIA aberto em Mais › Índices e oportunidades e no horário do aviso.",
@@ -2422,7 +2436,7 @@ class TestNoConnection1192(ServerScreen):
         self.answer("GET api/backups", 200, {"disponivel": True, "backups": [], "sem_espaco": True})
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
         self.pg.wait_for_selector("#backup .bk-note")
-        self.assertEqual(self.text("#backup .bk-note").replace("\u00a0", " "), "O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço.")
+        self.assertEqual(self.text("#backup .bk-note").replace("\u00a0", " "), "O backup sozinho está parado: falta espaço livre no Home Assistant. Libere espaço.")
         self.assertEqual(self.js("""(() => { const r = s => document.querySelector('#backup ' + s).getBoundingClientRect();
           return [r('.bk-note').top - r('.bk-actions').bottom, r('.line-sw b').top - r('.bk-note').bottom].map(Math.round); })()"""), [18, 18], "o vão de cima e o de baixo")
         disabled = "[...document.querySelectorAll('#backup [data-a=\"backup\"], #backup .sw')].map(b => b.disabled)"

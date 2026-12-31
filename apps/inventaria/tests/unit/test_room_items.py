@@ -157,7 +157,7 @@ class Rooms(UnitBase):
         self.assertEqual(self.store.create_room({"name": "Área de serviço", "code": "ÁRE"})["code"], "ARE")
         self.assertEqual(self.store.create_room({"name": "???"})["code"], "CMD")
         self.assertApiError(400, self.store.create_room, {"name": ""})
-        self.assertApiError(400, self.store.create_room, {"name": "x" * 61})
+        self.assertApiError(400, self.store.create_room, {"name": "x" * 201})
 
     def test_novo_comodo_fica_antes_de_geral(self):
         self.store.create_room({"name": "Geral"})

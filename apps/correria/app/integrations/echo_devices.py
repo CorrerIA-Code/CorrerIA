@@ -15,6 +15,7 @@ import threading
 import time
 import wave
 
+from data import tables
 from integrations import alexa
 from integrations.apps import ToolError
 from shared import safe_files
@@ -22,7 +23,6 @@ from shared.text import fold_keep_spaces
 
 AlexaError = alexa.AlexaError
 RATE = 16000                  # a gravação da tela: 16 bits, mono
-MAX_PCM = RATE * 2 * 121      # 2 minutos (a Alexa toca até 4)
 AUDIO_VALID, AUDIOS = 600, 10
 WAIT_FETCH = 8             # quanto esperar a Amazon buscar o arquivo antes de dizer que ela não veio
 RETURN, EACH, AFTER_ERROR = 60, 300, 900
@@ -199,7 +199,7 @@ class Home:
         aps = self.account.devices()
         for x in aps:
             names[x["id"]] = x["nome"]
-        return {"aparelhos": [{k: x[k] for k in ("id", "nome", "tipo", "online")} for x in aps], "audio": bool(self.public_item()),
+        return {"aparelhos": [{k: x[k] for k in ("id", "nome", "tipo", "online")} for x in aps], "audio": bool(self.public_item()), "segundos": tables.service_limit("alexa", "segundos_do_audio"),
                 "avisos": [dict(a, onde=names.get(a["aparelho"], "Alexa"), quando_txt=when(a)) for a in self.account.notices() if a["ligado"] or a["tipo"] == "alarme"]}
 
     def names(self, ids):
@@ -237,7 +237,8 @@ class Home:
             raise AlexaError(NO_ADDRESS)
         if len(pcm) < RATE * 2 * 0.4:
             raise AlexaError(DID_NOT_HEAR)
-        mp3, name, came = self.converter(pcm[:MAX_PCM - MAX_PCM % 2]), secrets.token_urlsafe(12), threading.Event()
+        most = RATE * 2 * (tables.service_limit("alexa", "segundos_do_audio") + 1)
+        mp3, name, came = self.converter(pcm[:most]), secrets.token_urlsafe(12), threading.Event()
         with self._lock:
             now = self.clock()
             alive_items = [(n, x) for n, x in self._audios.items() if x[1] > now][-(AUDIOS - 1):]

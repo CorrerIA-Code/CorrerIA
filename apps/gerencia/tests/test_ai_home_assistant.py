@@ -88,6 +88,38 @@ class TestIAReal(unittest.TestCase):
         self.assertEqual(os.listdir(folder), [], "e somem depois")
         self.assertEqual(S.usage_summary()["recent"][0]["images"], 3, "o uso conta as 3 imagens")
 
+    def test_a_fatura_grande_chega_inteira(self):
+        """300 compras: a IA responde 100 de cada vez e diz que falta. Nenhuma fica de fora da conferência."""
+        n = [0]
+
+        def answer(p):
+            n[0] += 1
+            rows = [{"tipo": "despesa", "descricao": f"Compra {k}", "valor": k + 1, "data": "2026-11-01"} for k in range((n[0] - 1) * 100, n[0] * 100)]
+            return 200, {"service_response": {"data": {"lancamentos": rows, "investimentos": [], "continua": n[0] < 3}}}
+        self.answer = answer
+        r = S.ai_read({"modo": "auto", "anexo": {"b64": B64}})
+        self.assertEqual([x["descricao"] for x in r["lancamentos"]], [f"Compra {k}" for k in range(300)])
+        self.assertNotIn("faltou", r)
+        self.assertIn("Você já leu os 200 primeiros", self.request()["instructions"])
+        self.assertNotIn("até 120", self.request()["instructions"])
+
+    def test_muitas_paginas_e_um_texto_comprido_vao_em_partes(self):
+        self.answer = lambda p: (200, {"service_response": {"data": {"lancamentos": [], "investimentos": []}}})
+        S.ai_read({"modo": "auto", "anexos": [{"b64": B64}] * 14})
+        self.assertEqual(len(self.seen_items), 14, "as 14 páginas")
+        asked = []
+
+        def answer(p):
+            asked.append(p["instructions"])
+            if len(asked) == 2:
+                return 200, {"service_response": {"data": "não entendi"}}
+            return 200, {"service_response": {"data": RESPONSE}}
+        self.answer = answer
+        r = S.ai_read({"modo": "auto", "texto": "\n".join(f"01/11 Loja {k} 10,00" for k in range(1500))})
+        self.assertTrue(all(any(f"Loja {k} 10,00" in x for x in asked) for k in (0, 700, 1499)), "do começo ao fim")
+        self.assertEqual(len(r["lancamentos"]), len(asked) - 1)
+        self.assertIn("não conseguiu ler tudo", r["faltou"])
+
     def test_uma_pagina_nao_fala_de_paginas(self):
         S.ai_read({"modo": "auto", "anexo": {"b64": B64}})
         p = self.request()

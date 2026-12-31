@@ -8,8 +8,10 @@ import path from "node:path";
 import crypto from "node:crypto";
 
 export const ARCHIVE_FILE = process.env.MEMORIA_IA_ARQ || "/share/familia/memoria_ia.json";
-export const MAX_SENTENCES = 60;
-export const MAX_LETTERS = 240;
+export const MAX_LETTERS = 4000; // de uma frase
+// Travas contra um defeito, bem acima do uso de uma casa: as frases vão em toda pergunta, e o pedido à IA tem um tamanho
+export const MAX_SENTENCES = 1000;
+export const MAX_TOTAL = 60000;
 export const TITLE = "O que a casa pediu para lembrar (preferências da casa; use quando tiver a ver com o que você está fazendo):";
 const VALID_MS = 30 * 1000; // a lista lida fica guardada este tempo (outro app pode ter escrito)
 const kept = new Map(); // arquivo -> {em, lista}
@@ -160,7 +162,7 @@ export function remember(text, app, who = "", file = ARCHIVE_FILE) {
   return inTurn(file, () => {
     const itemList = readToWrite(file);
     if (itemList.some((x) => x.texto.toLowerCase() === t.toLowerCase())) return itemList;
-    if (itemList.length >= MAX_SENTENCES) throw new MemoryFailure(`A memória já tem ${MAX_SENTENCES} frases. Apague alguma.`);
+    if (itemList.length >= MAX_SENTENCES || itemList.reduce((n, x) => n + x.texto.length, t.length) > MAX_TOTAL) throw new MemoryFailure("A memória está cheia. Apague alguma frase.");
     const f = { id: newIdFor(), texto: t, em: nowIso(), app: String(app || "") };
     if (who) f.quem = String(who).slice(0, 60);
     itemList.push(f);

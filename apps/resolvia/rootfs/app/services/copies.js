@@ -6,7 +6,7 @@ import { backupFiles, diskError } from "../data/data.js";
 import { zipStream } from "../shared/zip.js";
 import { VERSION } from "../helpers/version.js";
 import { log } from "../shared/http.js";
-import { DATA_DIR, store, PHOTO_DIR, notebook, ha, todoStates, backups } from "./context.js";
+import { stored, DATA_DIR, store, PHOTO_DIR, notebook, ha, todoStates, backups } from "./context.js";
 import { restore } from "./wiring.js";
 import { homeSnapshot } from "./house.js";
 
@@ -16,7 +16,7 @@ export function sweepPhotos(files = null) {
   // os dados não abriram: a casa vazia não usa foto nenhuma, e a de verdade usa
   if (!files && store.arquivo.naoAbriu) return;
   try {
-    const used = store.photosInUse();
+    const used = new Set([...store.photosInUse(), ...stored.files()]);
     for (const f of files || (fs.existsSync(PHOTO_DIR) ? fs.readdirSync(PHOTO_DIR) : [])) {
       if (!PHOTO_RE.test(f) || used.has(f)) continue;
       const full = path.join(PHOTO_DIR, f);
@@ -81,7 +81,7 @@ export async function makeBackup(lists = null) {
 }
 
 /**
- * Dados › Criar backup sozinho: the same ZIP, when there is none of the last 7 days. On unless turned off; a house without any item (a new one) has
+ * Dados › Criar backup sozinho: the same ZIP, when there is none of the last days the house chose. On unless turned off; a house without any item (a new one) has
  * nothing to keep, and a copy of it would take the place of a good one.
  */
 let doingBackup = false;
@@ -91,7 +91,7 @@ export async function autoBackup() {
   try {
     if (backups.falta()) {
       // ele nunca enche o disco: espera, e Dados diz que está parado (o sem_espaco da lista); o Criar backup do botão vale
-      if (backups.noSpace()) return log.warn("Backup sozinho: há menos de 2 GB livres na pasta share");
+      if (backups.noSpace()) return log.warn("Backup sozinho: falta espaço livre na pasta share");
       const lists = await restore.lists();
       if (lists.some((l) => l.items.length)) await makeBackup(lists);
     }

@@ -63,11 +63,11 @@ export function watchedPagesScreen() {
 const chosen = () => S.num['pw-every'] || 'dia';
 export const isNewPageDirty = () => S.janela === 'pw-new' && FIELDS.some(typedText);
 export function newPageBody() {
-  const busy = !!S.pageAdding, field = (id, icon, name, hint, extra = {}) => html`<div class="form-field">${label(id, icon, name)}<input id="${id}" class="inp" type="text" data-escrito maxlength="${extra.max || 60}" inputmode="${extra.mode || 'text'}"
+  const busy = !!S.pageAdding, field = (id, icon, name, hint, extra = {}) => html`<div class="form-field">${label(id, icon, name)}<input id="${id}" class="inp" type="text" data-escrito maxlength="${extra.max || 200}" inputmode="${extra.mode || 'text'}"
         aria-required=${extra.required ? 'true' : nothing} autocomplete="off" autocapitalize="${extra.mode ? 'none' : 'sentences'}" spellcheck="false" placeholder="${hint}" .value=${valorVivo(typed(id, ''))}>${extra.tip ? html`<span class="tip-text">${extra.tip}</span>` : ''}</div>`;
   return html`${field('pw-link', 'link', 'Link', 'https://', { mode: 'url', max: 2000, required: true })}
       ${field('pw-name', 'tag', 'Nome', 'Cafeteira da cozinha')}
-      ${field('pw-look', 'eye', 'O que olhar', 'o preço', { max: 80, tip: 'Como «o preço», «o estoque» ou «inscrições abertas»: só avisa quando isso mudar. Sem preencher, avisa qualquer mudança no texto.' })}
+      ${field('pw-look', 'eye', 'O que olhar', 'o preço', { tip: 'Como «o preço», «o estoque» ou «inscrições abertas»: só avisa quando isso mudar. Sem preencher, avisa qualquer mudança no texto.' })}
       <div class="form-field" id="pw-every">${rowTitle('clock', 'Conferir')}<div class="chips-time" role="radiogroup" aria-label="Conferir">
         ${[['dia', 'Uma vez por dia', 'calendar'], ['6h', 'De 6 em 6 horas', 'clock']].map(([v, name, icon]) => html`<button role="radio" aria-checked="${chosen() === v}" class="chip${chosen() === v ? ' on' : ''}" data-a="pw-every" data-v="${v}">${ic(icon, 'ic-s')}${name}</button>`)}</div></div>
       <div class="window-footer"><div class="data-actions two-cols other-footer"><button class="btn out other" data-a="pw-add-more" ?disabled=${busy}>${ic('plus', 'ic-s')}Adicionar e abrir outro</button>

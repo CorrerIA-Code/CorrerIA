@@ -22,7 +22,7 @@ def clear(q):
         lid = ready or str(l.get("id") or "")
         if not re.match(r"^[a-z0-9_]{1,16}$", lid) or lid in seen_items or (not ready and (lid in dict(catalog.READY_LIST) or lid in catalog.MODEL)):
             continue
-        sens, ceiling = [], 0 if catalog.without_sensors(ready) else catalog.MAX_READY if ready else catalog.MAX_SENSORS
+        sens, ceiling = [], 0 if catalog.without_sensors(ready) else catalog.MAX_READY
         for s in l.get("sensores") if isinstance(l.get("sensores"), list) else []:
             s = {"id": s} if isinstance(s, str) else s
             if isinstance(s, dict) and catalog.ID_RE.match(str(s.get("id") or "")) and (not ready or s["id"].startswith("sensor.")) \
@@ -102,7 +102,7 @@ def check(q):
             # A pronta também escolhe os sensores (nenhum: todos os de potência, sozinha)
             sens = l.get("sensores", [])
             if not isinstance(sens, list) or len(sens) > catalog.MAX_READY:
-                raise ValueError(f"Até {catalog.MAX_READY} sensores numa lista pronta.")
+                raise ValueError(f"Até {catalog.MAX_READY} sensores numa lista.")
             for s in sens:
                 sid = s if isinstance(s, str) else (s or {}).get("id") if isinstance(s, dict) else None
                 if not catalog.ID_RE.match(str(sid or "")) or not str(sid).startswith("sensor."):
@@ -115,8 +115,8 @@ def check(q):
         sens = l.get("sensores")
         if not isinstance(sens, list) or not sens:
             raise ValueError(f"Escolha pelo menos um sensor para «{name}».")
-        if len(sens) > catalog.MAX_SENSORS:
-            raise ValueError(f"Até {catalog.MAX_SENSORS} sensores em cada lista.")
+        if len(sens) > catalog.MAX_READY:
+            raise ValueError(f"Até {catalog.MAX_READY} sensores numa lista.")
         for s in sens:
             sid = s if isinstance(s, str) else (s or {}).get("id") if isinstance(s, dict) else None
             if not catalog.ID_RE.match(str(sid or "")):
@@ -214,7 +214,7 @@ def do_change(q, args, states):
                 current["sensores"] = []
                 done.append(f"«{current['nome']}» com todos os sensores de potência")
             elif "sensores" in args:
-                ready, ceiling = bool(current.get("pronta")), catalog.MAX_READY if current.get("pronta") else catalog.MAX_SENSORS
+                ready, ceiling = bool(current.get("pronta")), catalog.MAX_READY
                 ids = []
                 for v in args["sensores"] if isinstance(args["sensores"], list) else []:
                     sid = pages.find_sensor(v, [e for e in states if isinstance(e, dict) and house._is_power(e)] if ready else states)

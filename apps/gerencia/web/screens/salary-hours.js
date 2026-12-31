@@ -14,6 +14,7 @@ import { ADDED, otherButton, afterTheOther, trashFooter } from "./benefit-form.j
 import { btOther, eachForm, inUnit, otherForm, round2 } from "./entry-form-parts.js";
 import { notice } from "./home.js";
 import { whoGets, subOptions } from "./settings.js";
+import { TEXT } from "../shared/text-sizes.js";
 
 /* ------------------------------------------------------------------ Salário por hora */
 // As mesmas contas do hourly_salary.py (estado, aplicar), que o servidor também faz ao gravar. As horas de um mês viram o salário do mês seguinte (as de
@@ -222,7 +223,7 @@ function buildHours() {
       ${f.outro ? otherForm(f, 'hf', 'hf-pausa', ['minutos', 'horas'], { antes: '', erro: f.erroCada }) : ''}
       <div class="help-text">Com o início e o fim, as horas saem sozinhas.</div></div>
     ${dateField('hf-data', 'Dia', f.data, { 'data-hf': 'data' }, { tipo: 'passado', max: iso(today()) })}
-    <div class="form-field"><label for="hf-obs">Observação</label><textarea id="hf-obs" class="inp grow" rows="1" data-hf="obs" maxlength="200" placeholder="Ex.: projeto, cliente" .value=${valorVivo(f.obs)}></textarea></div>
+    <div class="form-field"><label for="hf-obs">Observação</label><textarea id="hf-obs" class="inp grow" rows="1" data-hf="obs" maxlength="${TEXT}" placeholder="Ex.: projeto, cliente" .value=${valorVivo(f.obs)}></textarea></div>
     <p class="composition-ex hours-prev" id="hf-prev" ?hidden=${live(!p)}>${ic('clock', 'ic-s')}<span ${renderInto(p)}></span></p>`;
   return { titulo: f.id ? 'Editar horas' : 'Lançar horas', icone: 'clock', corpo: body,
     pe: html`${f.id ? trashFooter('horas-apagar') : otherButton('horas-salvar')}<button class="btn pri is-wide" data-a="horas-salvar">${ic(f.id ? 'check' : 'plus')}${f.id ? 'Salvar' : 'Adicionar'}</button>` };
@@ -231,7 +232,7 @@ export function saveHours(isOther) {
   const f = HF, n = hoursOf(f.horas), other = !f.id && !!isOther;
   if (n == null) { f.erro = 'Coloque as horas, como 8, 7,5 ou 7:30.'; renderSheet(); return; }
   if (!pData(f.data) || f.data > iso(today())) { f.erro = 'Escolha um dia até hoje.'; renderSheet(); return; }
-  const obs = String(f.obs || '').replace(/\s+/g, ' ').trim().slice(0, 200), id = f.id;
+  const obs = String(f.obs || '').replace(/\s+/g, ' ').trim().slice(0, TEXT), id = f.id;
   // O horário fica junto, para a próxima edição (só quando as horas são as dele)
   const a = minDe(f.ini), b = minDe(f.fim), hor = a != null && b != null && hoursFromSchedule(f) === n ? { ini: hhmm(a), fim: hhmm(b), pausa: pauseOf(f) } : {};
   if (a != null && b != null && pauseOf(f) == null) { f.erroCada = true; renderSheet(); return; }

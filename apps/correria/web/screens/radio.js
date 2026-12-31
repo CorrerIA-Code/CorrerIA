@@ -69,9 +69,9 @@ function placeCard() {
 }
 function searchCard() {
   const F = S.radioFound || {}, text = typed(QUERY, '');
-  const list = F.busy ? html`<p class="empty-text">Procurando…</p>` : F.error ? html`<div class="status error"><span>${F.error}</span></div>` : !F.list ? '' : F.list.length ? html`<ul class="zips">${F.list.map(stationRow)}</ul>` : html`<p class="empty-text">Nenhuma rádio com «${F.text}». Tente outro nome, a cidade ou o gênero.</p>`;
+  const list = F.busy ? html`<p class="empty-text">Procurando…</p>` : F.error ? html`<div class="status error"><span>${F.error}</span></div>` : !F.list ? '' : F.list.length ? html`<ul class="zips">${F.list.slice(0, F.shown || 40).map(stationRow)}</ul>${F.list.length > (F.shown || 40) ? html`<button class="btn out" data-a="radio-more">${ic('plus', 'ic-s')}Mostrar mais</button>` : ''}` : html`<p class="empty-text">Nenhuma rádio com «${F.text}». Tente outro nome, a cidade ou o gênero.</p>`;
   return html`<section class="card" id="radio-search">${hdr('busca', 'Procurar')}
-      <div class="ch-ed-new round-other"><input id="${QUERY}" class="inp" type="text" data-escrito autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="60" placeholder="Nome, cidade ou gênero" aria-label="Procurar uma rádio" .value=${valorVivo(text)}
+      <div class="ch-ed-new round-other"><input id="${QUERY}" class="inp" type="text" data-escrito autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="200" placeholder="Nome, cidade ou gênero" aria-label="Procurar uma rádio" .value=${valorVivo(text)}
           @keydown=${ev => { if (ev.key === 'Enter' && !ev.isComposing) search(); }}>
         <button class="btn pri" data-a="radio-search" ?disabled=${!!F.busy}>${ic('busca', 'ic-s')}Procurar</button></div>
       ${list}</section>`;
@@ -157,6 +157,7 @@ export async function clickRadio(actionName, el) {
     watchRadio(S.cheia && !on);
   } else if (actionName === 'radio-place') { stash(PLACE, value); render(); }
   else if (actionName === 'radio-search') await search();
+  else if (actionName === 'radio-more') { S.radioFound.shown = (S.radioFound.shown || 40) + 40; render(); }
   else if (actionName === 'radio-play') await play(value, el);
   else if (actionName === 'radio-volume') await changeVolume(value, Number(el.dataset.by));
   else if (actionName === 'radio-favorite') {

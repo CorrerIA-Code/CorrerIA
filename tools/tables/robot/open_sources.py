@@ -81,7 +81,9 @@ OPEN = (
     ("Jogos grátis da GamerPower", "o OdisseIA (`gamerpower.py`)", "gamerpower", "/giveaways?platform=steam", fields("0.id", "0.title", "0.platforms", "0.end_date", "0.open_giveaway_url")),
     ("Combustíveis da ANP", "o EconomIA (`anp.py`)", "anp_prices", "", fuel_files),
     ("Tabela FIPE", "o InventarIA (`fipe.py`)", "fipe", "/001004-9", fields("0.valor", "0.anoModelo", "0.modelo", "0.mesReferencia")),
+    ("Marcas da Tabela FIPE", "o InventarIA (`fipe.py`)", "brasilapi", "/fipe/marcas/{brasilapi_fipe_lists}/carros", fields("0.nome", "0.valor")),
     ("Tabela FIPE, a segunda fonte", "o InventarIA (`fipe.py`)", "fipe_spare", "/cars/001004-9/years", fields("0.code", "0.name")),
+    ("Marcas da Tabela FIPE, a segunda fonte", "o InventarIA (`fipe.py`)", "fipe_spare", "/cars/brands", fields("0.code", "0.name")),
     ("CEP do ViaCEP", "o EconomIA (`postal_code.py`)", "viacep", "/01001000/json/", fields("localidade", "uf", "logradouro")),
     # o robots.txt da BrasilAPI não deixa um robô perguntar à API, e a documentação dela diz os campos de cada resposta
     ("CEP, livros e bancos da BrasilAPI", "o EconomIA (`postal_code.py`), o OdisseIA (`book_search.py`) e o GerencIA (`brasilapi.py`)", "https://brasilapi.com.br/docs", "",

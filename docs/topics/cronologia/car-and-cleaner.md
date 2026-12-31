@@ -28,7 +28,7 @@ Na véspera e no dia em que a diarista vem, um cartão no **Agora** traz a mensa
 
 1. Ligue **Mais › Configurações › Opções › Dia da diarista › Preparar a mensagem**.
 2. Ponha a visita na agenda, com «Diarista» no título. Se na sua agenda ela tem outro nome, escreva em **Nome na agenda**.
-3. Escreva o **WhatsApp da diarista**, com o DDD. Sem ele, o WhatsApp pergunta para quem mandar.
+3. Escreva o **WhatsApp da diarista**, com o DDD; o de outro país, com o + e o código dele. Sem o número, o WhatsApp pergunta para quem mandar.
 
 O cartão diz por onde começar (os cômodos com rotina atrasada ou manutenção vencida) e o que falta comprar.
 

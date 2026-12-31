@@ -2,7 +2,7 @@
 import { API } from "../api/server.js";
 import { refreshAll } from "../core/render.js";
 import { D, S, aiOn, shortDate, derive, isAssets, isCons, setRev, upsertItem } from "../core/state.js";
-import { $, $$, CAMERA, MULTI_PICK, ic, int, nf1, plural } from "../helpers/format.js";
+import { $, $$, CAMERA, MULTI_PICK, ic, int, nf1 } from "../helpers/format.js";
 import { sugList, sugUse } from "../screens/invoice-email.js";
 import { hasNote } from "../screens/search.js";
 import { buildElement, draw, asText, html, nothing, renderInto } from "../shared/lit.js";
@@ -13,10 +13,10 @@ import { camera } from "./photos.js";
 import { fail, toast } from "./toast.js";
 
 // ------------------------------------------------------------------ Anexos a nota fiscal, a garantia e o manual de um item da casa ou de um bem; a
-// escritura, o IPVA, o seguro e o CRLV de um bem; o recibo de um vendido. PDF ou foto, até 6 por item, até 15 MB cada. Cada um: Baixar, Ler com a IA
+// escritura, o IPVA, o seguro e o CRLV de um bem; o recibo de um vendido. PDF ou foto, até 15 MB cada. Cada um: Baixar, Ler com a IA
 // (só com Usar IA: sugestões que a pessoa confere), Mandar ao Gemini Notebook (só com o CorrerIA conectado) e Apagar. O número de série do arquivo
 // não é lido nem guardado.
-export const ATT_MAX = 6, ATT_MB = 15;
+export const ATT_MB = 15;
 const attKind = (t) => ({ "application/pdf": "PDF", "image/jpeg": "JPG", "image/png": "PNG", "image/webp": "WebP" }[t] || "Arquivo");
 export const attSize = (n) => (n >= 1048576 ? `${nf1.format(n / 1048576)} MB` : `${int(Math.max(1, Math.round((+n || 0) / 1024)))} KB`);
 export const attUrl = (id, a) => `api/items/${encodeURIComponent(id)}/anexos/${encodeURIComponent(a.file)}`;
@@ -62,10 +62,9 @@ export function attachmentsBody(it, { vendido: wasSold = false } = {}) {
     : "A nota fiscal, a garantia, o manual: em PDF ou foto.";
   const mail = !wasSold && invoiceOn() && !isCons(it.room) && !hasNote(it);
   return html`${ls.length ? html`<ul class="attachment-l">${ls.map((a) => attachmentRow(it, a, wasSold))}</ul>` : html`<p class="muted attachment-empty">${hint}</p>`}
-      ${ls.length < ATT_MAX ? html`<div class="attachment-add${mail && CAMERA ? " three-cols" : ""}"><button type="button" class="btn" data-act="anexo-add" data-id="${fid}">${ic("plus")}Adicionar arquivo</button>
+      <div class="attachment-add${mail && CAMERA ? " three-cols" : ""}"><button type="button" class="btn" data-act="anexo-add" data-id="${fid}">${ic("plus")}Adicionar arquivo</button>
         ${CAMERA ? html`<button type="button" class="btn" data-act="anexo-cam" data-id="${fid}">${ic("camera")}Tirar foto</button>` : ""}
-        ${mail ? html`<button type="button" class="btn" data-act="anexo-mail" data-id="${fid}">${ic("mail")}Procurar no e-mail</button>` : ""}</div>`
-      : html`<p class="muted attachment-empty">Já são ${ATT_MAX} anexos, o máximo. Apague um para pôr outro.</p>`}`;
+        ${mail ? html`<button type="button" class="btn" data-act="anexo-mail" data-id="${fid}">${ic("mail")}Procurar no e-mail</button>` : ""}</div>`;
 }
 const attachmentsTitle = (it) => html`${ic("clip")}Anexos${(it.anexos || []).length ? ` (${int(it.anexos.length)})` : ""}`;
 export function attachmentsHtml(it, opts = {}) {
@@ -90,11 +89,9 @@ export function attStore(it, rev) {
 export function attachmentChoose(id, photo = false, name = "") { // Nome: um arquivo só, guardado com ele (o Bilhete do cartão)
   const it = attOwner(id);
   if (!it) return;
-  const theyFit = ATT_MAX - (it.anexos || []).length;
-  if (theyFit <= 0) { toast(`Já são ${ATT_MAX} anexos, o máximo.`); return; }
   if (photo) { camera((fs) => attachmentSend(id, fs), { max: 1, title: "Foto do documento" }); return; }
   const inp = document.createElement("input");
-  inp.type = "file"; inp.accept = "application/pdf,image/jpeg,image/png,image/webp"; inp.multiple = !name && MULTI_PICK && theyFit > 1; inp.hidden = true;
+  inp.type = "file"; inp.accept = "application/pdf,image/jpeg,image/png,image/webp"; inp.multiple = !name && MULTI_PICK; inp.hidden = true;
   inp.addEventListener("change", () => {
     const fs = [...(inp.files || [])]; inp.remove();
     if (fs.length) attachmentSend(id, name ? fs.slice(0, 1).map((f) => new File([f], name + (/\.[a-z0-9]{2,5}$/i.exec(f.name || "") || [""])[0].toLowerCase(), { type: f.type })) : fs);
@@ -105,10 +102,8 @@ export function attachmentChoose(id, photo = false, name = "") { // Nome: um arq
 export async function attachmentSend(id, files) {
   const it = attOwner(id);
   if (!it) return;
-  const theyFit = ATT_MAX - (it.anexos || []).length;
-  if (files.length > theyFit) toast(theyFit > 0 ? `Cabem mais ${plural(theyFit, "anexo", "anexos")}: os outros ficaram de fora.` : `Já são ${ATT_MAX} anexos, o máximo.`);
   let were = 0;
-  for (const f of files.slice(0, Math.max(0, theyFit))) {
+  for (const f of files) {
     if (f.size > ATT_MB * 1048576) { toast(`${f.name || "O arquivo"} passa de ${ATT_MB} MB.`, { error: true }); continue; }
     try {
       const res = await API.raw("POST", `api/items/${encodeURIComponent(id)}/anexos?nome=${encodeURIComponent(f.name || "")}`, f);

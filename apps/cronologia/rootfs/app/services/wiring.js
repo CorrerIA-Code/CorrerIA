@@ -93,7 +93,7 @@ export const awayCal = new AwayCal({
   refeito: (cal, uid, ev) => home.como.refeito(cal, uid, ev),
 });
 // Dados › Apagados: o que a tela, o Selecionar e o CorrerIA apagam (pelo changeEvent)
-export const deleted = (home.trocas.apagados = new Deleted({ dir: DATA_DIR, banco: store.banco, log, home, arquivos: files, nome: nameOfCal, dizer: say }));
+export const deleted = (home.trocas.apagados = new Deleted({ dir: DATA_DIR, banco: store.banco, log, home, arquivos: files, nome: nameOfCal, dizer: say, options: () => store.data.app }));
 
 // The tools of the CorrerIA (ai/tools.js): the same functions as the screen's commands
 export const tools = new Tools({

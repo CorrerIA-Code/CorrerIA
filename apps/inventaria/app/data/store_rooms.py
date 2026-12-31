@@ -4,6 +4,7 @@ from services import room_check
 from data import clean, files
 from helpers import dates, text_inventaria as text
 from services import enabled
+from shared.text_sizes import NAME
 import settings
 
 
@@ -70,7 +71,7 @@ class Rooms:
                 raise settings.ApiError(409, "Os itens da casa estão desligados. Para usar, ligue em Mais › Configurações › Opções.")
             if body.get("kind"):
                 raise settings.ApiError(400, "Tipo de cômodo inválido.")
-            name = clean.text(body.get("name"), 60, "nome do cômodo", required=True)
+            name = clean.text(body.get("name"), NAME, "nome do cômodo", required=True)
             code_in = clean.text(body.get("code"), 4, "código") or name
             room = self._new_room(name, code_in, self._color(body))  # Sem cor no pedido, a primeira livre (rooms_with_color, no _normalize_order)
             self.save()
@@ -105,7 +106,7 @@ class Rooms:
                 raise settings.ApiError(409, "Este cômodo foi alterado em outro aparelho. Confira a versão atual antes de salvar.", room=room)
             upd = {}  # confere tudo antes: um pedido recusado não muda nada
             if "name" in body:
-                upd["name"] = clean.text(body["name"], 60, "nome do cômodo", required=True)
+                upd["name"] = clean.text(body["name"], NAME, "nome do cômodo", required=True)
             if "code" in body:
                 code = text.room_code(body["code"])
                 if not code:
@@ -120,7 +121,7 @@ class Rooms:
                 for p in body["photos"] or []:
                     if not isinstance(p, dict) or not clean.photo_exists(p.get("file", "")):
                         raise settings.ApiError(400, "Uma das fotos do cômodo não foi encontrada.")
-                    photos.append({"file": p["file"], "label": clean.text(p.get("label"), 160, "legenda")})
+                    photos.append({"file": p["file"], "label": clean.text(p.get("label"), NAME, "legenda")})
                 upd["photos"] = photos
             room.update(upd)
             if "cover" in body:
@@ -137,7 +138,7 @@ class Rooms:
         if not room or not clean.photo_exists(file or ""):
             return
         if not any(p["file"] == file for p in room["photos"]):
-            room["photos"].append({"file": file, "label": clean.text(label, 160, "legenda")})
+            room["photos"].append({"file": file, "label": clean.text(label, NAME, "legenda")})
             room["updatedAt"] = dates.now_iso()
 
     def add_room_photo(self, rid, body):

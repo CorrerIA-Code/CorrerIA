@@ -7,7 +7,7 @@ import { api } from "../core/save.js";
 import { S } from "../core/state.js";
 import { learnedCategory } from "../helpers/cash-math.js";
 import { OC, RS, brl, merge } from "../helpers/format.js";
-import { numberText } from "../components/number-choice.js";
+import { choiceText } from "../components/number-choice.js";
 import { html } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { accountOfBank } from "./ai-reader.js";
@@ -38,7 +38,7 @@ function buildSheet() {
   const list = unread(), base = { titulo: 'Avisos do banco', icone: 'smartphone' };
   if (!list.length) return { ...base, corpo: html`<p class="hit-says">Nenhum aviso espera a sua resposta.</p>` };
   return { ...base, corpo: html`<p class="hit-says">A sua resposta vale também para os próximos avisos iguais.</p><div class="refund-list">${list.map(row)}</div>
-      <p class="note-text">A frase fica só aqui e sai quando você responder, ou em ${numberText('banco_dias')}.</p>`,
+      <p class="note-text">A frase fica só aqui e sai quando você responder, ou em ${choiceText('banco_dias')}.</p>`,
     pe: html`<button class="btn" data-a="bank-notices-dismiss">${ic('x')}Dispensar todos</button>` };
 }
 

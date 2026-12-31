@@ -81,8 +81,6 @@ class TestBoxes(Fake):
             self.enable()
         self.assertEqual(self.x.accounts(), [], "nada disso se guarda")
         self.imap.fall_in = ""
-        with mock.patch.object(C, "MAX_ACCOUNTS", 0), self.assertRaisesRegex(C.Err, "São até 0 contas"):
-            self.enable()
         with self.assertRaisesRegex(C.Err, "Não consegui abrir o servidor imap.exemplo.invalid"), mock.patch.object(C.imaplib, "IMAP4_SSL", side_effect=OSError):
             C.Folder({"servidor": "imap.exemplo.invalid", "email": "a", "senha": "b"}, C._connect)
 

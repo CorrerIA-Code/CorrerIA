@@ -2,18 +2,18 @@
 // leem. O Home Assistant não guarda quando um item foi concluído nem por quem, e as listas só dizem o agora; o app anota,
 // pelo mesmo todo/item/subscribe que já acompanha (nada de perguntar ao Home Assistant de tempos em tempos):
 // - historico_dias: o retrato de cada dia, por lista {p pendentes, a atrasadas, h para hoje, c criadas, f concluídas}
-//   e por pessoa {p, a (pelo De quem é), f (quem concluiu)}; 400 dias.
+//   e por pessoa {p, a (pelo De quem é), f (quem concluiu)}; o prazo que a casa escolheu.
 // - historico_itens: o que o app já viu em cada lista (vistos: uid -> 1 concluída, 0 pendente ou o prazo da
-//   pendente) e cada conclusão (feitas: {em, l, u, q? quem, r? a repetição, n? o nome dela, ok? no prazo}); 400 dias.
+//   pendente) e cada conclusão (feitas: {em, l, u, q? quem, r? a repetição, n? o nome dela, ok? no prazo}); o prazo que a casa escolheu.
 // A criada em de cada pendente fica nas idades (data/ages.js). Os dois no banco (data/tables.js), gravados 3 s depois da última
 // mudança. O que não deu para ler nunca é gravado por cima: lê e junta antes.
 // Os dias e as conclusões vão no Exportar e no backup (copia), saem no Começar do zero (zerar) e voltam no Importar
 // e no Restaurar (restaurar).
 import { toIsoDay } from "../shared/dates.js";
+import { daysOf } from "../shared/kept-copies.js";
 const DOC = { dias: "historico_dias", itens: "historico_itens" };
 
 export const DAY = 86400000;
-export const STORE_DAYS = 400;
 const UNDONE_MS = 30 * 60000; // concluída e reaberta antes disso: foi engano (o Desfazer), a conclusão sai
 const WHO_MS = 2 * 60000; // quem fez, dito antes de a conclusão chegar, vale por 2 minutos
 const PERSON_MS = 20000; // quem mexeu na lista (o contexto do Home Assistant) vale para a conclusão desses 20 s
@@ -67,7 +67,8 @@ export function wasDelayed(due, inMs) {
 const after = (a, b) => (a.length === b.length ? a > b : a.slice(0, 10) > b.slice(0, 10));
 
 export class History {
-  constructor({ banco: bank, log, now = () => Date.now() }) {
+  constructor({ banco: bank, log, now = () => Date.now(), options = () => ({}) }) {
+    this.options = options; // o que a casa escolheu (shared/kept-copies.js)
     this.banco = bank; // shared/database.js
     this.log = log;
     this.now = now;
@@ -412,7 +413,7 @@ export class History {
     if (this.timer.unref) this.timer.unref();
   }
 
-  /** Os 400 dias e grava o que mudou. */
+  /** Tira o que passou do prazo da casa e grava o que mudou. */
   flush() {
     clearTimeout(this.timer);
     this.timer = null;
@@ -430,7 +431,9 @@ export class History {
   }
 
   _cuts() {
-    const cms = this.now() - STORE_DAYS * DAY;
+    const days = daysOf(this.options(), "historico_dias");
+    if (days === Infinity) return;
+    const cms = this.now() - days * DAY;
     const cutoff = toIsoDay(cms);
     for (const k of Object.keys(this.dias)) if (k < cutoff) {
       delete this.dias[k];

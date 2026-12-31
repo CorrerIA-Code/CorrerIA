@@ -20,6 +20,7 @@ import { onPhone } from "./settings-apps.js";
 import { SILENCES } from "./settings-house.js";
 import { forWho } from "./settings-mcp.js";
 import { leftOptions } from "./settings.js";
+import { memoryCost } from "../shared/memory-cost.js";
 
 /* ---------- Configurações › Opções › Tela cheia: em quanto tempo sem uso a Conversa recolhe sozinha */
 /* ---------- Configurações › Opções › Conversas: as conversas paradas há mais de tantos dias saem sozinhas (as da tela e as mensagens do WhatsApp),
@@ -47,6 +48,7 @@ const houseNumber = (k, T) => { DURATIONS[k] = { a: 'numero', de: T.unlimited ? 
   ler: e => (e.numeros || {})[k], gravar: (n, spoken) => action('config', { numeros: { [k]: n } }, spoken), dito: q => `${T.nome}: ${q || T.unlimited}` }; };
 houseNumber('conversa_mensagens', { nome: 'Quantas mensagens a IA lembra', icone: 'conversas', prontas: [8, 16, 30, 60], inicio: 16, low: 4, max: 60, uns: ['mensagem', 'mensagens'], nomes: { 8: '8', 16: '16', 30: '30', 60: '60' } });
 houseNumber('conversa_horas', { nome: 'A conversa recomeça depois de', icone: 'clock', prontas: [6, 12, 24, 72], inicio: 12, low: 1, max: 72, uns: ['hora', 'horas'] });
+houseNumber('celular_dias', { nome: 'Guardar por', icone: 'calendar', prontas: [7, 30, 90, 0], inicio: 7, low: 1, max: 365, unlimited: 'Sempre', uns: ['dia', 'dias'] });
 houseNumber('modulo_espera', { nome: 'Esperar um módulo por', icone: 'hourglass', prontas: [4, 8, 15], inicio: 4, low: 2, max: 30, uns: ['segundo', 'segundos'], nomes: { 4: '4 s', 8: '8 s', 15: '15 s' } });
 houseNumber('leitor_espera', { nome: 'Esperar uma página por', icone: 'hourglass', prontas: [40, 60, 90], inicio: 40, low: 20, max: 120, uns: ['segundo', 'segundos'], nomes: { 40: '40 s', 60: '1 min', 90: '1 min 30' } });
 houseNumber('chrome_minutos', { nome: 'Fechar sem uso depois de', icone: 'hourglass', prontas: [5, 20, 60, 0], inicio: 20, low: 5, max: 240, unlimited: 'Nunca', uns: ['minuto', 'minutos'], nomes: { 5: '5 min', 20: '20 min', 60: '1 hora' } });
@@ -108,9 +110,9 @@ export function memoryCard() {
   const L = S.lembrancas;
   // O campo no alto da lista filtra as frases
   return html`<section class="card" id="memoria-ia">${hdr('sparkles', 'Memória da IA')}
-        <p class="lead">O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.</p>
+        <p class="lead">O que você escreve aqui a IA lembra em toda conversa, em todos os módulos. ${memoryCost(L)}</p>
         <div class="form-field">${label('lembrar-texto', 'pencil', 'O que lembrar')}
-          <textarea id="lembrar-texto" class="inp" rows="1" maxlength="240" placeholder="Creme é sempre da categoria Higiene" .value=${valorVivo('')}></textarea></div>
+          <textarea id="lembrar-texto" class="inp" rows="1" maxlength="4000" placeholder="Creme é sempre da categoria Higiene" .value=${valorVivo('')}></textarea></div>
         <div class="data-actions mem-actions"><button class="btn new-button" data-a="lembrar-nova">${ic('plus', 'ic-s')}Adicionar na memória</button></div>
         ${WAS_MISSING.memoria && !(L || []).length ? againNewsBadge('memoria') : ''}${L && L.length > 1 ? searchField('mem', 'Procurar na memória') : ''}
         ${L && L.length ? html`<ul class="reminders">${L.map(x => html`<li ${attrs(bqAttr('mem', x.texto, x.app || '', x.quem || ''))}><span><b>${x.texto}</b><small>${[shortDate(x.em), x.app, x.quem].filter(Boolean).join(' · ')}</small></span>

@@ -9,6 +9,8 @@ import { SNOOZE, noticeHour, readEvery, snoozeOf, snoozeSaid } from "../services
 import { LATE_MAX } from "../data/store.js";
 import { cleanAllergies, listNamesOf } from "../services/allergies.js";
 import { error, json, row } from "./tool-values.js";
+import { all as allNumbers, changes as numberChanges } from "../shared/house-numbers.js";
+import { COPY_NUMBERS } from "../shared/kept-copies.js";
 
 export const OptionTools = (Base) => class extends Base {
   /** As pessoas da casa: as do Home Assistant e as adicionadas aqui (sem os pets, salvo com `pets`). */
@@ -57,6 +59,7 @@ export const OptionTools = (Base) => class extends Base {
         sensores: app.sensors_on === true,
         feriados: app.feriados !== false,
         backup_sozinho: app.backup_auto !== false,
+        ...allNumbers(COPY_NUMBERS, app),
         dia_da_diarista: di.on === true,
         vacinas: !!(app.vacinas && app.vacinas.on),
         ...(app.vacinas && app.vacinas.on ? { vacinas_avisar: !!app.vacinas.avisar } : {}),
@@ -109,6 +112,10 @@ export const OptionTools = (Base) => class extends Base {
     key("sensores", "sensors_on", "Sensores no Home Assistant ligados", "Sensores no Home Assistant desligados");
     key("feriados", "feriados", "os feriados aparecem (e as rotinas podem pular)", "sem os feriados (nem o Pular feriados das rotinas)", (v) => (v ? null : false));
     key("backup_sozinho", "backup_auto", "backup sozinho ligado (um por semana)", "backup sozinho desligado", (v) => (v ? null : false));
+    for (const c of numberChanges(COPY_NUMBERS, a, error)) {
+      p[c.key] = c.value;
+      changed.push(c.text);
+    }
     key("resolvia", "resolvia_on", "integração com o ResolvIA ligada", "integração com o ResolvIA desligada");
     key("gerencia", "gerencia_on", "integração com o GerencIA ligada", "integração com o GerencIA desligada");
     key("memoria", "memoria_on", "trechos do MemorIA no Agora", "sem os trechos do MemorIA no Agora");
@@ -275,7 +282,7 @@ export const OptionTools = (Base) => class extends Base {
     if (a.diarista_nome !== undefined) changed.push(`na agenda, a diarista é «${(di.palavra = row(a.diarista_nome, 40) || WORD)}»`);
     if (a.diarista_whatsapp !== undefined) {
       di.fone = cleanPhone(a.diarista_whatsapp);
-      if (!di.fone && row(a.diarista_whatsapp)) throw error("diarista_whatsapp: o telefone com o DDD.");
+      if (!di.fone && row(a.diarista_whatsapp)) throw error("diarista_whatsapp: o telefone inteiro, com o DDD; o de outro país, com o + e o código dele.");
       changed.push(di.fone ? `WhatsApp da diarista: ${prettyPhone(di.fone)}` : "sem o WhatsApp da diarista");
     }
     if (a.diarista_avisar !== undefined) di.avisar = yes("diarista_avisar"), changed.push(di.avisar ? "aviso na véspera da diarista" : "sem o aviso na véspera da diarista");

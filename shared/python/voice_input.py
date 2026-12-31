@@ -13,7 +13,7 @@ from shared.ws_ha import WsError as ErroVoz, ask as _ws_comando
 
 RATE = 16000
 MIN_BYTES = int(RATE * 2 * 0.4)    # menos de 0,4 s: não falou nada
-MAX_BYTES = RATE * 2 * 125         # pouco mais de 2 minutos
+MAX_BYTES = RATE * 2 * 305         # pouco mais de 5 minutos, o maior Falar por até
 NOT_UNDERSTOOD = "Não entendi. Tente de novo, mais perto do microfone."
 
 
@@ -130,7 +130,7 @@ class VoiceInput:
         if not pcm or len(pcm) < MIN_BYTES:
             raise ErroVoz("Não ouvi nada. Toque no microfone e fale.")
         if len(pcm) > MAX_BYTES:
-            raise ErroVoz("Fale até 2 minutos de cada vez.")
+            raise ErroVoz("Fale até 5 minutos de cada vez.")
         m = self.engine(choice)
         if not m:
             raise ErroVoz(self.status(choice)["motivo"])

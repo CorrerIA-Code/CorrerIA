@@ -4,6 +4,7 @@ import json
 import unittest.mock as mock
 
 from integrations import tavily as V
+from shared import home_country
 from tests import test_server as TS
 from tests.base import FakeServer
 
@@ -52,6 +53,14 @@ class Base(TS.Base):
 
 
 class Search(Base):
+    def test_the_country_of_the_house(self):
+        self.on()
+        self.addCleanup(home_country.use, None)
+        for here, sent in (("BR", "brazil"), ("PT", None)):
+            home_country.use(lambda code=here: {"country": code})
+            S.research_internet("preço da geladeira Exemplo")
+            self.assertEqual(self.api.asked()[-1].get("country"), sent, here)
+
     def test_searches_and_counts(self):
         self.on()
         text = S.research_internet("preço da geladeira Exemplo, meu telefone é 11 98765-0001")
@@ -59,7 +68,7 @@ class Search(Base):
         self.assertTrue(text.endswith("Fontes:\n- Loja Azul: https://loja.exemplo.com/p\n- Loja Verde: https://loja.exemplo.com/p"), text)
         self.assertEqual(self.others, [], "a IA paga não pesquisou")
         body = self.api.asked()[0]
-        self.assertEqual((body["search_depth"], body["max_results"], body["country"]), ("basic", 6, "brazil"))
+        self.assertEqual((body["search_depth"], body["max_results"], "country" in body), ("basic", 6, False), "ninguém disse o país da casa")
         self.assertNotIn("98765", body["query"], "o telefone não sai")
         self.assertEqual(self.api.requests[-1][2]["Authorization"], f"Bearer {KEY}")
         self.assertEqual(S.app_state()["tavily"], {"on": True, "cota": {"usadas": 151, "limite": 1000, "restam": 849}, "acabou": False, "erro": ""})
@@ -109,7 +118,7 @@ class Search(Base):
 
 class Key(Base):
     def test_checks_without_spending(self):
-        for key, status, says in (("abc", 200, "começa com tvly-"), (KEY, 401, "não aceitou a chave"), (KEY, 500, "O Tavily não respondeu. Tente de novo.")):
+        for key, status, says in (("outra-chave-qualquer", 401, "não aceitou a chave.*começam com tvly-"), (KEY, 401, "não aceitou a chave"), (KEY, 500, "O Tavily não respondeu. Tente de novo.")):
             self.api.usage_status = status
             with self.subTest(says), self.assertRaisesRegex(ValueError, says):
                 S.outside_keys.tested({"service": "tavily", "key": key})

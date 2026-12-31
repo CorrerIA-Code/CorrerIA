@@ -46,6 +46,7 @@ import { closeHistory } from "./services/month-history.js";
 import { handleTools } from "./routes/tools.js";
 import { didNotGo, fromScreen } from "./routes/http.js";
 import { HouseChoices } from "./integrations/house-choices.js";
+import { setCountry } from "./shared/phone-codes.js";
 if (!TOKEN) log.error("Sem SUPERVISOR_TOKEN. O homeassistant_api está ligado no CronologIA?");
 // Numa instalação nova, o aviso no celular começa desligado; uma casa que já usava (com o arquivo) fica como estava (e a que não abriu: sem saber o
 // que já foi tomado, o aviso tocaria à toa até alguém restaurar) (de_antes: a casa nova olha se os calendários já tinham eventos do app: calendar-index.js,
@@ -147,6 +148,7 @@ ha.on("ready", async () => {
       process.env.TZ = config.time_zone;
       log.info(`Fuso horário: ${config.time_zone}`);
     }
+    setCountry(config && config.country); // o código do telefone da diarista
   } catch (err) {
     log.warn(`get_config falhou: ${err.message}`);
   }

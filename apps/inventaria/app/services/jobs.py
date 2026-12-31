@@ -63,12 +63,10 @@ def chosen(requests, all_items, has, que="os itens", one="um item"):
     return out
 
 
-def batch(kind: str, items: list, maximum: int, make, verb_word: str, done: str, failed: str, alive, has_stopped=None, **extra) -> dict:
+def batch(kind: str, items: list, make, verb_word: str, done: str, failed: str, alive, has_stopped=None, **extra) -> dict:
     """Vários em fila. alive(x): o item de x agora, ou None (apagado ou mudado de lado no meio: fica de fora). fazer(x, item) guarda já: o que
     chega depois do Parar também fica, porque a IA já foi usada. parou(e): o erro que se repetiria em todos, e o lote para.
     verbo: «Avaliando»; feito: «avaliado»."""
-    if len(items) > maximum:
-        raise settings.ApiError(400, f"Até {maximum} de uma vez.")
     web_pages.web_jobs_cleanup()
     with web_pages.WEB_LOCK:  # confere e cria na mesma trava: dois toques juntos não começam dois lotes
         if web_pages.running_batch(kind):

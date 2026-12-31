@@ -10,7 +10,7 @@ import { VERSION } from "../helpers/version.js";
 
 const noNothing = (v) => !v || (typeof v === "object" && Object.values(v).every(noNothing));
 // o que o app anota sozinho, só de ler os calendários e as listas
-const AUTO = new Set(["version", "sent", "mirror", "ids", "kind_cals", "longe", "trocas", "caminho", "uma_vez", "gente", "medidas_cel"]);
+const AUTO = new Set(["version", "abertas", "sent", "mirror", "ids", "kind_cals", "longe", "trocas", "caminho", "uma_vez", "gente", "medidas_cel"]);
 /** A casa em que ninguém mexeu: sem nenhuma marcação e com os ajustes como nasceram (o aviso dos remédios desligado; server.js). */
 export const untouched = ({ app, score, ...rest }) => {
   const { de_antes: fromBefore, alerts: alertList, ...settings } = app || {};

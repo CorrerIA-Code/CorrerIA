@@ -118,6 +118,12 @@ export class OldRecords {
     return Object.assign({}, ...Object.entries(this._read().marcas).filter(([m]) => endOfMonth(m) > ms).map(([, marks]) => marks));
   }
 
+  /** Os pontos de ms em diante que já saíram dos dados de todo dia. */
+  pointsFrom(ms) {
+    if (Date.now() - ms < KEEP_POINTS_DAYS * DAY) return []; // todos ainda estão lá
+    return Object.entries(this._read().pontos).filter(([m]) => endOfMonth(m) > ms).flatMap(([, list]) => list).filter((x) => Date.parse(x.at) >= ms);
+  }
+
   /** Quantas linhas do extrato há de from até antes de to (ms). */
   countLines(from, to) {
     return Object.entries(this.lineTimes).reduce((n, [m, times]) => n + (endOfMonth(m) > from ? times.filter((t) => t >= from && t < to).length : 0), 0);

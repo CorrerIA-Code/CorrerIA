@@ -185,15 +185,15 @@ describe("chat: sending and the cards", () => {
     await p._chatDo(5, 0);
   });
 
-  it("the camera's photos join the files (up to 6) and open the chat; the button only with Usar IA on", () => {
+  it("the camera's photos join the files and open the chat; the button only with Usar IA on", () => {
     const p = withHass({});
     p._openChat = () => (p._sheet = "chat");
     p._chatAddShots([{ data: "a", url: "u1" }, { data: "b", url: "u2" }]);
     assert.deepEqual(p._chatState().files.map((f) => f.nome), ["Foto 1.jpg", "Foto 2.jpg"]);
     assert.equal(p._sheet, "chat");
     p._chatAddShots([1, 2, 3, 4, 5].map((n) => ({ data: String(n) })));
-    assert.equal(p._chatState().files.length, 6);
-    assert.equal(p._chatState().error, "Até 6 arquivos por mensagem.");
+    assert.equal(p._chatState().files.length, 7);
+    assert.equal(p._chatState().error, "");
     assert.notEqual(p._renderChatBtn(), nothing);
     p._app_.ai_off = true;
     assert.equal(p._renderChatBtn(), nothing);

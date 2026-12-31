@@ -1,13 +1,15 @@
 """O teste grátis que está acabando. O teste é um gasto fixo que ainda não cobrou nada: a primeira vez dele é o dia em que acaba. O fixo
-guarda o `gratis`: {"link": a página para cancelar, ou ""}. O Cancelei apaga o fixo; o Vou ficar só tira o `gratis`. De 3 dias antes até
-uma semana depois, o Agora (e o celular, com o aviso das contas ligado) pergunta o que fazer; passada a semana, é um fixo como os outros.
+guarda o `gratis`: {"link": a página para cancelar, ou ""}. O Cancelei apaga o fixo; o Vou ficar só tira o `gratis`. De alguns dias antes
+(teste_dias, nas Opções) até uma semana depois, o Agora (e o celular, com o aviso das contas ligado) pergunta o que fazer; passada a semana, é um fixo como os outros.
 As contas do free_ends e do free_open da tela."""
 from datetime import date
 
 from services import calc
 from services import rate_opportunities
+from services.number_options import NUMBERS
+from shared import house_numbers
 
-DAYS, STAYS = 3, 7  # quantos dias antes começa a avisar; quantos dias depois de acabar ainda pergunta
+STAYS = 7  # quantos dias depois de acabar ainda pergunta
 
 
 def link(v):
@@ -24,8 +26,9 @@ def runs_out(r):
         return None
 
 
-def open_items(d, today, days=DAYS):
-    """[{id, nome, valor, cada, dia, faltam, link}] dos testes que acabam em até `dias` dias (ou acabaram há pouco), por dia."""
+def open_items(d, today, days=None):
+    """[{id, nome, valor, cada, dia, faltam, link}] dos testes que acabam em até `days` dias (o das Opções) ou acabaram há pouco, por dia."""
+    days = house_numbers.get(NUMBERS, d.get("ajustes"), "teste_dias") if days is None else days
     out = []
     for r in d.get("recorrencias") or []:
         if not isinstance(r, dict) or not isinstance(r.get("gratis"), dict) or r.get("tipo") == "receita" or r.get("fim"):

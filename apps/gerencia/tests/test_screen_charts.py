@@ -149,6 +149,11 @@ class TestChartsThatLeadToAction(_Charts):
         d = self.js("T.S.d")
         for js, day in (("T.chartsData(new Date(2026, 11, 13))", date(2026, 12, 13)), ("T.chartsData()", date(2026, 11, 2))):
             self.assertEqual(self.js(js), json.loads(json.dumps(charts.data(d, day))), js)
+        other = {**home(), "ajustes": {**home().get("ajustes", {}), "renda_max": 30, "cartao_max": 40, "sobra_de": 5, "sobra_ate": 35, "subiu_reais": 500, "subiu_pct": 50}}
+        self.use(other)
+        other = self.js("T.S.d")
+        self.assertEqual(self.js("T.chartsData()"), json.loads(json.dumps(charts.data(other, date(2026, 11, 2)))), "com as linhas que a casa escolheu")
+        self.use(home())
         self.assertEqual(self.js("T.expensesCategories('2026-12', 13)"), charts.calc.expenses_categories(d, "2026-12", 13))
         # E o fixo que o dia útil leva para o mês vizinho
         d2 = home()

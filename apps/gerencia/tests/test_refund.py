@@ -73,7 +73,7 @@ class Status(unittest.TestCase):
             tables.TABLES.changed(tables.HEALTH_PLAN)
         d = home(expense("consulta", 400, {"a": "plano", "pedido": "2026-11-15"}, "2026-11-10"), expense("exame", 100, {"a": "plano", "pedido": "2026-11-15", "prazo": 20}, "2026-11-10"))
         self.assertEqual([(i["prazo"], i["passou"]) for i in R.items(d, TODAY)], [(10, True), (20, False)])
-        for bad in ({}, [], {"reembolso": 0}, {"reembolso": 400}, {"reembolso": "30"}, {"reembolso": True}):
+        for bad in ({}, [], {"reembolso": 0}, {"reembolso": 9999}, {"reembolso": "30"}, {"reembolso": True}):
             with self.assertRaises(ValueError):
                 tables.TABLES.valid[tables.HEALTH_PLAN](bad)
 
@@ -111,7 +111,7 @@ class Status(unittest.TestCase):
 class Stash(unittest.TestCase):
     def test_o_que_nao_serve_sai(self):
         for x, correct in (("plano", None), ({"a": "vizinho"}, None), ({"a": "plano", "nome": "Unimed", "prazo": 0, "espera": -3, "pedido": "ontem"}, {"a": "plano"}), ({"a": "plano", "prazo": 90}, {"a": "plano", "prazo": 90}),
-                         ({"a": "pessoa", "nome": "Beto", "prazo": 999, "espera": True}, {"a": "pessoa", "nome": "Beto", "prazo": 30}),
+                         ({"a": "pessoa", "nome": "Beto", "prazo": 9999, "espera": True}, {"a": "pessoa", "nome": "Beto", "prazo": 30}),
                          ({"a": "empresa", "prazo": 0, "espera": 10.456, "pedido": "2026-11-01", "desistiu": "2026-11-02", "entrada": "e-1", "ok": "2026-11-02"},
                           {"a": "empresa", "prazo": 0, "espera": 10.46, "pedido": "2026-11-01", "desistiu": "2026-11-02"}),
                          ({"a": "plano", "entrada": "e-1"}, {"a": "plano"}), ({"a": "plano", "entrada": "e-1", "ok": "2026-11-02", "voltou": 5}, {"a": "plano", "entrada": "e-1", "ok": "2026-11-02", "voltou": 5})):
@@ -191,6 +191,11 @@ class NoApp(unittest.TestCase):
         d = home(*[expense(f"g{n}", 100, {"a": "plano", "pedido": "2026-10-25"} if n < 2 else PLAN_DATA, "2026-10-20") for n in range(5)])
         self.assertEqual([(x["titulo"], x["texto"], x["valor"]) for x in R.notices(d, TODAY)], [("2 reembolsos passaram do prazo", "G0, G1", 200), ("Falta pedir 3 reembolsos", "G2, G3, G4", 300)])
         self.assertEqual(R.notices(home(expense("consulta"), is_enabled=False), TODAY), [])
+        # depois de quantos dias lembrar, quem escolhe é a casa
+        d = home(expense("exame", 100, data="2026-11-27"))
+        self.assertEqual(R.notices(d, TODAY), [], "gasto há 3 dias")
+        d["ajustes"]["reembolso_dias"] = 3
+        self.assertEqual([x["titulo"] for x in R.notices(d, TODAY)], ["Falta pedir um reembolso"])
 
     def test_a_conversa(self):
         d = home(expense("consulta", 400, {"a": "plano", "pedido": "2026-10-25"}, "2026-10-20"), expense("hotel", 100, {"a": "empresa", "prazo": 0}))

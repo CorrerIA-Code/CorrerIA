@@ -19,6 +19,8 @@ import { StoreBase } from "../shared/store-base.js";
 import { fold } from "../shared/text.js";
 import { NAME } from "../shared/text-sizes.js";
 import { dueOk, hoursOk, idleOk, RECORD_HOURS } from "../services/block-days.js";
+import { valid } from "../shared/house-numbers.js";
+import { WITH_PHOTOS as COPY_NUMBERS } from "../shared/kept-copies.js";
 export { stamp } from "../shared/store-base.js";
 
 // The palette of the family: the same 12 colors, in this order, in every app (the CronologIA's)
@@ -217,6 +219,7 @@ export function normalize(raw, current = {}) {
   if (current.correria === true) app.correria = true;
   // Um backup de antes não muda o Criar backup sozinho (guarda só o desligado)
   if (current.backup_auto === false) app.backup_auto = false;
+  for (const key of Object.keys(COPY_NUMBERS)) if (current[key] !== undefined) app[key] = current[key];
   return { version: 1, periods, app, categories, blocks, pages, marks: cleanMarks(raw.marks, pageIds, now), wifi: cleanWifi(raw.wifi, pageIds) };
 }
 
@@ -256,7 +259,7 @@ export class Store extends StoreBase {
     } else if (!first) {
       this._checkDatabase(() => this.arquivo.gravar(raw)); // os dados abriram, mas um pedaço do banco pode não prestar
     }
-    this.guardados = new Stored(this.banco, log); // Os apagados dos últimos 30 dias e as versões de cada folha
+    this.guardados = new Stored(this.banco, log, { options: () => this._options() }); // Os apagados e as versões de cada folha
     const now = Date.now();
     const seed = first ? sample(now) : null;
     this.data = {
@@ -497,7 +500,7 @@ export class Store extends StoreBase {
     this.data.pages = this.data.pages.filter((p) => p.block !== id);
     if (this.data.marks) for (const pid of removed) delete this.data.marks[pid];
     for (const pid of removed) delete this.data.wifi[pid]; // a senha do Wi-Fi sai com a folha, e não vai para os Apagados
-    this.guardados.didDelete("bloco", block, pages, marks); // Em Dados › Apagados, por 30 dias
+    this.guardados.didDelete("bloco", block, pages, marks); // Em Dados › Apagados
     this.save();
     return removed;
   }
@@ -813,6 +816,7 @@ export class Store extends StoreBase {
       if ("correria" in app) next.correria = app.correria === true ? true : undefined;
       // Dados › Criar backup sozinho (ligado de início)
       if ("backup_auto" in app) next.backup_auto = app.backup_auto === false ? false : undefined;
+      for (const key of Object.keys(COPY_NUMBERS)) if (key in app) next[key] = valid(COPY_NUMBERS[key], app[key]) ?? undefined;
       // A ordem dos cartões dos Gráficos e os escondidos (Gráficos › Ordem dos cartões) (os ids de frontend/src/screens/charts.js)
       if ("charts_order" in app) next.charts_order = listIdList(app.charts_order);
       if ("charts_hidden" in app) next.charts_hidden = listIdList(app.charts_hidden);

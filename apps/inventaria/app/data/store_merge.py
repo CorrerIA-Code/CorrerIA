@@ -13,10 +13,10 @@ import settings
 
 class Merge:
     def _mergeables(self, ids) -> tuple[list, bool]:
-        """Os itens pedidos e se são consumíveis; de 2 a 6, todos da casa, todos bens ou todos consumíveis."""
+        """Os itens pedidos e se são consumíveis; dois ou mais, todos da casa, todos bens ou todos consumíveis."""
         ids = list(dict.fromkeys(str(x) for x in ids)) if isinstance(ids, list) else []
-        if not merge_rules.MIN <= len(ids) <= merge_rules.MAX:
-            raise settings.ApiError(400, f"Escolha de {merge_rules.MIN} a {merge_rules.MAX} itens para juntar.")
+        if len(ids) < 2:
+            raise settings.ApiError(400, "Escolha dois itens ou mais para juntar.")
         items = [self.item(x) for x in ids]
         if None in items:
             raise settings.ApiError(404, "Um dos itens não existe mais. Atualize a página.")

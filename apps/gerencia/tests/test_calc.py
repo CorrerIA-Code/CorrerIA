@@ -880,6 +880,7 @@ class TestCategoryLimit(unittest.TestCase):
         self.assertFalse(calc.month_limits(d, date(2026, 12, 23))[1]["perto"], "um centavo antes dos 90%")
         self.assertEqual(calc.month_limits({"categorias": [self.CATS[2]]}, date(2026, 12, 23)), [], "nenhuma com limite")
         self.assertEqual(calc.month_limits({}), [])
+        self.assertEqual([calc.limit_warns({"limite_avisa": v}) for v in (50, 100, 0, 101, "50", True, None)], [50, 100, 90, 90, 90, 90, 90])
 
     def test_o_mes_e_o_do_caixa(self):
         """Com O mês fecha no dia 10, 5 de dezembro é novembro; o fixo que falta lançar entra."""

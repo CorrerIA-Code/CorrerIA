@@ -1,6 +1,6 @@
 /* Escolher, encolher e mandar fotos. */
 import { API } from "../api/server.js";
-import { D } from "../core/state.js";
+import { D, houseNumber } from "../core/state.js";
 import { $, $$, ANDROID_APP, MULTI_PICK, ic, src } from "../helpers/format.js";
 import { ofHome } from "../shared/house.js";
 import { draw, asText, html, chunks, travar } from "../shared/lit.js";
@@ -51,7 +51,7 @@ export async function uploadPhoto(file) {
     throw e;
   }
   try {
-    const full = await toJpeg(img, 1600, 0.85);
+    const full = await toJpeg(img, houseNumber("foto_lado"), 0.85);
     const thumb = await toJpeg(img, 480, 0.78);
     const res = await API.post("api/photos", { full: await b64(full), thumb: await b64(thumb) });
     if (window.INV_PHOTO_STORE) window.INV_PHOTO_STORE(res.file, full, thumb);

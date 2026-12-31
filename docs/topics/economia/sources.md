@@ -15,7 +15,7 @@ O tempo de carro com o trânsito de agora, sem o Google e sem cartão. Serve par
 3. Em **Mais › Configurações › Integrações › Mais fontes de preço › TomTom**, cole e toque em **Salvar e testar**.
 4. Para o aviso do CronologIA, ligue ali mesmo **Hora de sair do CronologIA**, desligada de início.
 
-- O plano grátis dá consultas todo mês, umas de endereço e outras de caminho. O EconomIA conta as suas. Quando um dos tipos chega a 90%, ele para de usar esse tipo até o dia 1º. O cartão mostra quantas faltam. Em **Mudar os limites do mês**, só para quem administra, você põe o seu. Sem um número, vale o da tabela **Limites do TomTom**.
+- O plano grátis dá consultas todo mês, umas de endereço e outras de caminho. O EconomIA conta as suas. Quando um dos tipos se aproxima do fim, ele para de usar esse tipo até o dia 1º. O cartão mostra quantas faltam. Em **Mudar os limites do mês**, só para quem administra, escolha quanto usar do que é de graça ou ponha o seu número. Sem um número, vale o da tabela **Limites do TomTom**.
 - O TomTom procura endereços. Escreva o **Local** com a rua, o número e a cidade; só o nome do lugar pode não ser achado. Com a chave do Google também posta, o Google procura o que o TomTom não achou.
 - Os termos do TomTom não deixam guardar as respostas: o EconomIA pergunta de novo a cada vez.
 - Para fora vão só o texto do **Local**, onde fica a casa e, no Roteiro, onde ficam as lojas. Os dados são © TomTom.
@@ -29,7 +29,7 @@ Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API 
 - **De carro, pelo Routes**: ative também a **Routes API** e inclua na restrição da chave. O Roteiro mostra os km, o tempo e a melhor ordem. A casa vai só como o ponto de partida.
 - **Hora de sair do CronologIA** (desligada de início): a mesma do TomTom, com o trânsito do Google. O EconomIA manda ao Google só o **Local** e o endereço da casa.
 
-**Os limites do mês.** O Google conta cada tipo de pedido à parte, e o cartão mostra quanto você já usou de cada um. O EconomIA para em 90% do que é grátis e volta no dia 1º:
+**Os limites do mês.** O Google conta cada tipo de pedido à parte, e o cartão mostra quanto você já usou de cada um. O EconomIA para antes do fim do que é grátis e volta no dia 1º. Quanto usar, você escolhe em **Mudar os limites do mês**: se nenhum outro programa usa a chave, pode ir até 100%.
 
 - **Procurar lojas**, com o site delas.
 - **Achar endereços**, para a Hora de sair.

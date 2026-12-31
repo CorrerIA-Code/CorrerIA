@@ -1,5 +1,5 @@
 // O que a pessoa apaga pelo app (na tela, no
-// Selecionar e pelo CorrerIA) fica 30 dias no banco (data/tables.js), como o calendário o mostrava: a série com os dias tirados e os mudados, só um
+// Selecionar e pelo CorrerIA) fica no banco (data/tables.js) o prazo que a casa escolheu, como o calendário o mostrava: a série com os dias tirados e os mudados, só um
 // dia dela, ou ela de um dia em diante. Os anexos da série inteira esperam em /data/apagados/<id>. O Trazer de volta cria de novo (data/bring-back.js),
 // e as marcações, os pontos, os avisos e os anexos seguem para o evento novo, como numa troca (data/swap-event.js). O que o app apaga por conta própria
 // (a cópia, a troca, as férias, o Começar do zero) não passa por aqui. Não vai no Exportar nem no backup. Um erro ao ler ou gravar só vai para o
@@ -11,9 +11,10 @@ import { foldText, parseKind } from "../services/kinds.js";
 import { seriesOf, timesOf, ownerOf, compare, onDay, msFrom, dayOf, turnDay } from "./series.js";
 import { createSeries } from "./bring-back.js";
 import { HA_DOWN } from "../shared/ha.js";
+import { daysOf } from "../shared/kept-copies.js";
 
-export const STORES = 30 * 86400000;
-export const MAX_ITEMS = 300;
+const DAY = 86400000;
+const ORPHAN = 30 * DAY; // a pasta de anexos sem dono
 const CREATE = 1; // o que o calendário deixa fazer (supported_features)
 const error = (code, message) => Object.assign(new Error(message), { code });
 const itemOk = (x) =>
@@ -25,8 +26,8 @@ export class Deleted {
    * dir: a pasta /data, com os anexos dos apagados; banco: o shared/database.js; home: a casa (os eventos lidos, os calendários e as trocas); arquivos: os anexos (data/attached-files.js); nome(id): o
    * nome do calendário; dizer(err): o erro como a pessoa o lê; agora: o relógio; espera (ms): quanto o Apagar espera pela leitura.
    */
-  constructor({ dir, banco: bank, log, home, arquivos: files, nome: name = (id) => id, dizer: say = (err) => err.message, agora: now = () => Date.now(), espera: waits = 8000 }) {
-    Object.assign(this, { banco: bank, log, home, arquivos: files, nome: name, dizer: say, agora: now, espera: waits, itens: [], faltaLer: true });
+  constructor({ dir, banco: bank, log, home, arquivos: files, nome: name = (id) => id, dizer: say = (err) => err.message, agora: now = () => Date.now(), espera: waits = 8000, options = () => ({}) }) {
+    Object.assign(this, { banco: bank, log, home, arquivos: files, nome: name, dizer: say, agora: now, espera: waits, options, itens: [], faltaLer: true });
     this.pastas = path.join(dir, "apagados");
     bank.aoRefazer.push(() => this.gravar());
     try {
@@ -108,16 +109,16 @@ export class Deleted {
     } catch (err) {
       this.log.warn(`Apagados: os anexos de «${x.series[0].summary}» não vieram: ${err.message}`);
     }
-    this.itens = [{ id, em: this.agora(), nome: this.nome(x.cal), ...x, ...(attachments ? { anexos: attachments } : {}) }, ...this.itens].slice(0, MAX_ITEMS);
+    this.itens = [{ id, em: this.agora(), nome: this.nome(x.cal), ...x, ...(attachments ? { anexos: attachments } : {}) }, ...this.itens];
     this.gravar();
     return id;
   }
 
   // ------------------------------------------------------------------ o que volta
 
-  /** Os dos últimos 30 dias, o mais novo primeiro. */
+  /** Os que estão no prazo que a casa escolheu, o mais novo primeiro. */
   validItems() {
-    const limit = this.agora() - STORES;
+    const limit = this.agora() - daysOf(this.options(), "apagados_dias") * DAY;
     return this.itens.filter((x) => x.em > limit);
   }
 
@@ -267,7 +268,7 @@ export class Deleted {
 
   /**
    * Só os que ficam, e as pastas deles. Uma sem dono é de um pedido que parou no meio ou de uma lista que se perdeu (o banco estragou, e
-   * a cópia dele é de ontem): essa espera os mesmos 30 dias.
+   * a cópia dele é de ontem): essa espera 30 dias.
    */
   stays(who) {
     const theyLeave = new Set(this.itens.filter((x) => !who(x)).map((x) => x.id));
@@ -276,7 +277,7 @@ export class Deleted {
       if (!this.gravar()) return; // a lista de antes ainda está no banco: as pastas esperam
     }
     const ids = new Set(this.itens.map((x) => x.id));
-    const stale = (d) => this.agora() - fs.statSync(this.pasta(d)).ctimeMs > STORES;
+    const stale = (d) => this.agora() - fs.statSync(this.pasta(d)).ctimeMs > ORPHAN;
     if (!this.faltaLer) this._removeFolders((d) => !ids.has(d) && (theyLeave.has(d) || stale(d)));
   }
 

@@ -3,9 +3,9 @@ room["etiquetas"]: [{"codigo", "zona" (vazia: o cômodo todo)}]. Um lugar tem um
 import re
 
 from helpers import text_inventaria as text
+from shared.text_sizes import NAME
 
 CODE = re.compile(r"[A-Za-z0-9_-]{22}")
-MAX_PER_ROOM = 60
 
 
 def is_code(value) -> bool:
@@ -18,8 +18,8 @@ def clean_tags(value) -> list[dict]:
     for tag in value if isinstance(value, list) else []:
         zone = tag.get("zona", "") if isinstance(tag, dict) else None
         if isinstance(zone, str) and is_code(tag.get("codigo")) and tag["codigo"] not in [t["codigo"] for t in tags.values()]:
-            tags[zone[:60]] = {"codigo": tag["codigo"], "zona": zone[:60]}
-    return list(tags.values())[-MAX_PER_ROOM:]
+            tags[zone[:NAME]] = {"codigo": tag["codigo"], "zona": zone[:NAME]}
+    return list(tags.values())
 
 
 def clean_rooms(rooms: list[dict]) -> None:
@@ -57,7 +57,7 @@ def link(rooms: list[dict], room: dict, zone: str, code: str) -> str:
                 before = place_name(other, tag["zona"])
         kept = [t for t in tags if t["codigo"] != code and not (other["id"] == room["id"] and t["zona"] == zone)]
         if other["id"] == room["id"] and code:
-            kept = [*kept, {"codigo": code, "zona": zone}][-MAX_PER_ROOM:]
+            kept = [*kept, {"codigo": code, "zona": zone}]
         if kept:
             other["etiquetas"] = kept
         else:

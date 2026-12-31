@@ -67,21 +67,21 @@ describe("with the voice assistant of Home Assistant Cloud", () => {
     await c.call("resolvia/prefs/set_app", { prefs: { voice_engine: null } });
   });
 
-  it("too short, or over 2 minutes of audio (within the upload limit), is 422", async () => {
+  it("too short, or over 5 minutes of audio (within the upload limit), is 422", async () => {
     const short = await post(stack, "/api/voice", pcm(0.3));
     assert.equal(short.status, 422);
     assert.equal(short.body.code, "invalid_format");
     assert.match(short.body.error, /Não ouvi nada/);
-    const almost = await post(stack, "/api/voice", Buffer.alloc(16000 * 2 * 125 + 1));
+    const almost = await post(stack, "/api/voice", Buffer.alloc(16000 * 2 * 305 + 1));
     assert.equal(almost.status, 422);
-    assert.match(almost.body.error, /Fale até 2 minutos/);
+    assert.match(almost.body.error, /Fale até 5 minutos/);
   });
 
   it(
-    "a body over the upload limit gets the 413 'Fale até 2 minutos' answer",
+    "a body over the upload limit gets the 413 'Fale até 5 minutos' answer",
     async () => {
-      const r = await rawPost(stack, "/api/voice", 16000 * 2 * 125 + 1024 + 1);
-      assert.equal(r, 'HTTP 413 {"error":"Fale até 2 minutos de cada vez.","code":"too_big"}');
+      const r = await rawPost(stack, "/api/voice", 16000 * 2 * 305 + 1024 + 1);
+      assert.equal(r, 'HTTP 413 {"error":"Fale até 5 minutos de cada vez.","code":"too_big"}');
     },
   );
 });

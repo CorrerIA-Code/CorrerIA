@@ -84,6 +84,8 @@ DIALOGS = [
     ("importFiles", "Importar", "window.INV_BACKEND = async () => { await dorme(60000); return {}; }; T.importFiles([new File(['x'.repeat(40)], 'casa.json', { type: 'application/json' })])"),
     ("openFiscalReceipt", "Nota fiscal, a conferência", "nota"),
     ("openFiscalReceipt", "Nota fiscal, o gasto", "gasto"),
+    ("chooseVehicle", "Escolher o carro na Tabela FIPE", "F('GET', '^api/fipe/escolher', { itens: [{ id: '1', nome: 'Marca Exemplo' }] }); T.chooseVehicle(() => {}); await ate(() => topo().querySelector('[data-pick]')); "
+        "topo().querySelector('[data-pick]').click(); await ate(() => topo().querySelector('[data-back]') && !topo().querySelector('[data-back]').hidden)"),
     ("readCode", "Ler código de barras", "T.readCode()"),
     ("openTag", "Imprimir etiqueta", "F('GET', '^api/etiqueta', { enderecos: [{ url: 'https://casa.exemplo.com.br', casa: false }, { url: 'http://homeassistant.local:8123', casa: true }] }); "
      "T.openTag('cozinha'); await ate(() => topo() && topo().querySelector('[data-etq-ok]'))"),

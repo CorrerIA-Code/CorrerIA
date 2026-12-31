@@ -438,7 +438,7 @@ class TestBoard(unittest.TestCase):
                          ({"segundos": 3601, "listas": []}, "60 minutos"),
                          ({"listas": [{"nome": "", "sensores": ["sensor.a"]}]}, "nome"), ({"listas": [{"nome": "A", "sensores": []}]}, "pelo menos um"),
                          ({"listas": [{"nome": "A", "sensores": ["Sensor X"]}]}, "não é um sensor"), ({"listas": [1]}, "formato"),
-                         ({"listas": [{"nome": "A", "sensores": [f"sensor.s{i}" for i in range(9)]}]}, "Até 8"),
+                         ({"listas": [{"nome": "A", "sensores": [f"sensor.s{i}" for i in range(501)]}]}, "Até 500"),
                          ({"listas": [{"id": "a", "nome": "Rede", "sensores": ["sensor.a"]}, {"id": "b", "nome": "rede", "sensores": ["sensor.a"]}]}, "Já há"),
                          ({"listas": [{"nome": "A", "sensores": ["sensor.a"]}] * (Q.MAX_LIST_COUNT + 1)}, f"Até {Q.MAX_LIST_COUNT}")):
             with self.assertRaises(ValueError) as cm:
@@ -489,7 +489,7 @@ class TestBoard(unittest.TestCase):
                             ({"lista": "energia", "bloco": "cima"}, "esq_cima, esq_meio"), ({"bloco": "meio"}, "Falta a lista"),
                             ({"segundos_meio": 4}, "segundos_meio"),
                             ({"segundos": 4000}, "segundos"), ({"lista": "Nova", "sensores": ["sensor"]}, "Mais de um sensor"),
-                            ({"lista": "Nova", "sensores": ["não existe"]}, "Não achei"), ({"lista": "Nova", "sensores": "x"}, "De 1 a 8")):
+                            ({"lista": "Nova", "sensores": ["não existe"]}, "Não achei"), ({"lista": "Nova", "sensores": "x"}, "De 1 a 500")):
             with self.assertRaises(ValueError) as cm:
                 Q.do_change(q, args, STATES)
             self.assertIn(part, str(cm.exception), args)
@@ -545,8 +545,8 @@ class TestEnergy150(unittest.TestCase):
         self.assertIn("(pronta, com 2 sensores escolhidos)", Q.text(q, est, AREAS))
         self.assertIn("(pronta, com 1 sensor escolhido)", Q.text(dict(q, listas=[dict(q["listas"][0], sensores=[{"id": "sensor.casa_toda"}])]), est, AREAS))
         for q, part in (({"listas": [{"pronta": "energia", "sensores": ["binary_sensor.porta"]}]}, "só sensores de potência"),
-                         ({"listas": [{"pronta": "energia", "sensores": "x"}]}, "Até 40"),
-                         ({"listas": [{"pronta": "energia", "sensores": [f"sensor.s{i}" for i in range(41)]}]}, "Até 40"),
+                         ({"listas": [{"pronta": "energia", "sensores": "x"}]}, "Até 500"),
+                         ({"listas": [{"pronta": "energia", "sensores": [f"sensor.s{i}" for i in range(501)]}]}, "Até 500"),
                          ({"listas": [{"pronta": "energia", "bloco": "cima"}]}, "nove blocos"), ({"segundos_meio": 4, "listas": []}, "de 5 segundos")):
             with self.assertRaises(ValueError) as cm:
                 Q.check(q)
@@ -589,14 +589,14 @@ class TestEnergy150(unittest.TestCase):
         self.assertEqual(next(l for l in q["listas"] if l["id"] == "placar")["bloco"], "dir_meio")
         q, _ = Q.do_change(q, {"lista": "Rede", "sensores": ["sensor.cpu"]}, est)
         for args, part in (({"lista": "Rede", "automatico": True}, "só nas listas prontas"), ({"lista": "Placar", "automatico": True}, "não tem sensores"),
-                            ({"lista": "energia", "sensores": [f"sensor.x{i}" for i in range(41)]}, "Não achei")):
+                            ({"lista": "energia", "sensores": [f"sensor.x{i}" for i in range(501)]}, "Não achei")):
             with self.assertRaises(ValueError) as cm:
                 Q.do_change(q, args, est)
             self.assertIn(part, str(cm.exception), args)
-        many = [{"entity_id": f"sensor.p{i}", "state": "1", "attributes": dict(W, friendly_name=f"P{i}")} for i in range(41)]
+        many = [{"entity_id": f"sensor.p{i}", "state": "1", "attributes": dict(W, friendly_name=f"P{i}")} for i in range(501)]
         with self.assertRaises(ValueError) as cm:
-            Q.do_change(q, {"lista": "energia", "sensores": [f"sensor.p{i}" for i in range(41)]}, many)
-        self.assertIn("De 1 a 40", str(cm.exception))
+            Q.do_change(q, {"lista": "energia", "sensores": [f"sensor.p{i}" for i in range(501)]}, many)
+        self.assertIn("De 1 a 500", str(cm.exception))
 
 
 class TestOnServer(Base):
@@ -610,7 +610,7 @@ class TestOnServer(Base):
 
     def test_rotas_do_quadro(self):
         st, e = self.get("/api/estado")
-        self.assertEqual((e["quadro"]["ligado"], e["quadro"]["trocas"]["esq_baixo"], e["quadro"]["disponivel"], e["quadro"]["tempos"], e["quadro"]["max_sensores"]), (True, 60, True, [15, 30, 60, 120, 300], 8))
+        self.assertEqual((e["quadro"]["ligado"], e["quadro"]["trocas"]["esq_baixo"], e["quadro"]["disponivel"], e["quadro"]["tempos"], e["quadro"]["max_sensores"]), (True, 60, True, [15, 30, 60, 120, 300], 500))
         st, r = self.get("/api/quadro")
         self.assertEqual((st, r["trocas"]["esq_baixo"], [p["titulo"] for p in r["paginas"]]),
                          (200, 60, ["Tempo", "Energia agora", "Energia por cômodo", "Placar", "A seguir", "Depois", "Tarefas do dia", "Folha do MemorIA"]), "no computador, os sensores de exemplo")

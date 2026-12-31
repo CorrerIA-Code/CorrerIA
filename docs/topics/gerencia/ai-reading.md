@@ -19,7 +19,7 @@ Uma fatura muito grande pode passar do limite da resposta da IA. O GerencIA tent
 
 Quase todo banco deixa baixar o extrato e a fatura num arquivo **OFX** ou **CSV**. O GerencIA lê esse arquivo sem IA e não guarda.
 
-1. Toque em **Adicionar › Trazer o extrato** e escolha o arquivo, de até 3 MB e 1.000 lançamentos.
+1. Toque em **Adicionar › Trazer o extrato** e escolha o arquivo.
 2. Confira a conta, a categoria e o que fica marcado.
 3. Toque em **Adicionar**. Para o arquivo de outro banco, use **Adicionar e abrir outro**.
 
@@ -57,7 +57,7 @@ O GerencIA lê sozinho as faturas que chegam no seu e-mail. Nada é lançado sem
 2. Cole a senha e toque em **Salvar e testar**. Se o GerencIA não conhece o seu provedor, ele pede o servidor IMAP.
 3. Para usar outro servidor, toque em **Servidor** e escreva o nome dele. O servidor que você escrever é o usado. Com o campo vazio, volta o do provedor.
 
-- Ele confere a cada 5 minutos, em até 5 contas, e só lê: nada é apagado, movido ou marcado como lido. A senha fica só no GerencIA e não vai no Exportar nem nos backups.
+- Ele confere a cada 5 minutos, em quantas contas você tiver, e só lê: nada é apagado, movido ou marcado como lido. A senha fica só no GerencIA e não vai no Exportar nem nos backups.
 - Alguns provedores, como o Outlook e o Hotmail, não deixam o GerencIA entrar com senha. O cartão avisa quando você escreve o e-mail: encaminhe as faturas para um e-mail de outro provedor.
 - O servidor de cada provedor e a senha que ele aceita vêm da tabela **Servidores de e-mail**, em **Mais › Configurações › Dados › Tabelas**. Se um provedor muda, a conta já ligada passa para o servidor novo sozinha.
 
@@ -88,7 +88,7 @@ O sensor certo não apareceu? Escolha em **Outro sensor**, que mostra o nome e o
 - As compras se juntam num aviso só, cada uma com a loja, o valor, o dia, a categoria de costume e a conta. **Adicionar** lança as marcadas; **Ignorar** tira todas.
 - Entram as compras aprovadas no crédito e no débito. Ficam de fora a negada, o estorno, a fatura, a propaganda e a compra em outra moeda.
 - Quando o extrato ou a fatura chega depois, a compra não entra duas vezes. O mesmo cartão em dois celulares conta uma vez, quando o aviso traz o final do cartão.
-- Da compra, o GerencIA guarda só a loja, o valor, o dia e o banco. O Home Assistant guarda o texto do aviso no histórico do sensor por 10 dias.
+- Da compra, o GerencIA guarda só a loja, o valor, o dia e o banco. O texto do aviso fica no histórico do sensor, pelo tempo que o seu Home Assistant guarda o histórico.
 - As frases de cada banco vêm de uma tabela que se atualiza sozinha, em **Mais › Configurações › Dados › Tabelas**. No iPhone, não funciona.
 
 #### O aviso que o GerencIA não entendeu

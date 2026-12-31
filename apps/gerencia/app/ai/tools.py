@@ -182,7 +182,7 @@ def use_tool(body):
                 if len(found) != 1:
                     names = ", ".join(x["nome"] for x in are_valid) or "nenhuma agora"
                     raise ValueError(("Diga a assinatura da dica" if not wants else f"Dica não encontrada: {a.get('assinatura')}") + f". As dicas: {names}.")
-                d["ajustes"]["dicas_fora"] = list(dict.fromkeys([*outside, found[0]["id"]]))[-200:]
+                d["ajustes"]["dicas_fora"] = list(dict.fromkeys([*outside, found[0]["id"]]))
                 text = f"Dica dispensada: {found[0]['nome']}."
             d["rev"] = d["rev"] + 1
             store.save(d)

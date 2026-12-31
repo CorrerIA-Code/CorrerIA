@@ -1,5 +1,5 @@
 """Cobertura da tela: o Falar e o Catalogar interrompidos no meio (a janela fechada
-enquanto a IA lê, o microfone que chega ao fim dos 2 minutos, nada achado), a Conversa (o máximo de arquivos, o F3, o microfone
+enquanto a IA lê, o microfone que chega ao fim do tempo, nada achado), a Conversa (muitos arquivos, o F3, o microfone
 sem rede), o visor das fotos e os cômodos (as fotos que não sobem, a capa, o apagar com um item só). O microfone e a IA são
 trocados por dentro (o window.F). Itens e falas inventados."""
 from e2e_lib import INV_FAKE, main
@@ -24,7 +24,7 @@ async def body(r, p):
       window.MIC = { s: 1, n: 16000 * 2, abre: null, cancelou: 0 }; window.INV_RECORDER = class { constructor(cb) { this.cb = cb; } async start() { if (MIC.abre) await MIC.abre; this.cb(0.5); } stop() { return new Int16Array(MIC.n); } cancel() { MIC.cancelou++; } seconds() { return MIC.s; } };
       window.voz = null; T.API.raw = async () => { const v = window.voz ? await window.voz : { text: '' }; if (v.erro) throw new Error(v.erro); return v; }; return true""")
 
-    # -- o Falar: o fim dos 2 minutos, nada achado, falar de novo, o Adicionar e abrir outro e a janela fechada no meio
+    # -- o Falar: o fim do tempo, nada achado, falar de novo, o Adicionar e abrir outro e a janela fechada no meio
     r.eq(await js("""const res = []; const fala = async () => { T.openCatalog({ voice: true, room: 'sala' }); await ate(() => tx('.voice-state b', topo())); }; F('POST', '^api/ai/text$', { items: [] }); await fala(); res.push(tx('.voice-state b', topo())); MIC.s = 120; await ate(() => topo().querySelector('[data-ct="back"]')); res.push(tx('.dlg-b p.muted', topo()), txs('.dlg-f .btn', topo()), !!topo().querySelector('.heard'));
         MIC.s = 1; await ct('back', 0); await ate(() => tx('.voice-state b', topo())); res.push(tx('.voice-state b', topo())); window.voz = Promise.resolve({ text: 'Vaso azul, trinta reais' }); F('POST', '^api/ai/text$', { items: [{ name: 'Vaso azul', value: 30, qty: ' ', room: 'sala', cat: 'decoracao' }] }); await ct('done', 0); await ate(() => topo().querySelector('[data-ct="add"]'));
         res.push(tx('[data-ct="add"]', topo())); const ck = topo().querySelector('[data-rf="on"]'); ck.click(); await dorme(40); res.push(tx('[data-ct="add"]', topo()), topo().querySelector('[data-ct="add"]').disabled, topo().querySelector('[data-ct="outro"]').disabled); topo().querySelector('[data-rf="on"]').click(); await dorme(40); let foi; F('POST', '^api/items/batch$', (b) => { foi = b.items[0].qty; return { rev: T.S.rev, items: b.items.map((x) => ({ ...x, id: 'vaso-1', photos: [] })) }; });
@@ -35,7 +35,7 @@ async def body(r, p):
         let abriu; const c0 = MIC.cancelou; MIC.abre = new Promise((o) => { abriu = o; }); T.openCatalog({ voice: true, room: 'sala' }); await dorme(80); res.push(tx('.voice-state', topo())); await sai(); abriu(); await dorme(60); MIC.abre = null; res.push(MIC.cancelou > c0, !!topo(), ultimo()); return res"""),
          ["Ouvindo…", "Não achei itens no que você falou.", ["Falar de novo"], False, "Ouvindo…", "Adicionar 1 item", "Adicionar", True, True, "1", True, "Transcrevendo…",
           "Transcrevendo…", "Abrindo o microfone…", True, False, ""],
-         "o Falar: os 2 minutos, nada achado, o Adicionar e abrir outro e a janela fechada no meio")
+         "o Falar: o fim do tempo, nada achado, o Adicionar e abrir outro e a janela fechada no meio")
 
     # -- o Catalogar: a foto que não sobe, a janela fechada enquanto lê, a volta e a casa sem cômodos
     r.eq(await js("""const res = []; const png = await new Promise((ok) => { const c = document.createElement('canvas'); c.width = c.height = 30; c.toBlob(ok, 'image/png'); }); window.foto = (n) => new File([png], n, { type: 'image/png' }); window.quebrada = new File(['nada'], 'x.png', { type: 'image/png' }); const solta = (f, s) => { const d = new DataTransfer(); d.items.add(f); topo().querySelector(s).dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })); }; window.solta = solta;
@@ -44,14 +44,14 @@ async def body(r, p):
         const rs = T.S.rooms, its = T.S.items; T.S.rooms = []; T.S.items = []; T.derive(); T.openCatalog({}); await dorme(150); res.push(ultimo(), tx('h2', topo())); await sai(); T.S.rooms = rs; T.S.items = its; T.derive(); T.renderView(false); return res"""),
          ["Não consegui abrir esta imagem. Use JPG ou PNG.", True, "Lendo a foto…", "Lendo a foto…", True, False, "", "Crie um cômodo antes.", "Novo cômodo"],
          "o Catalogar: a foto que não sobe, a leitura parada, a janela fechada e a casa sem cômodos")
-    # -- a Conversa: a busca com o nome dela, o máximo de arquivos, o F3, o microfone sem rede e as perguntas iguais às da tela
+    # -- a Conversa: a busca com o nome dela, muitos arquivos, o F3, o microfone sem rede e as perguntas iguais às da tela
     r.eq(await js("""const res = []; Flimpa(); F('POST', '^api/ai/chat', { text: 'Certo.' }); F('GET', '^api/chat', { msgs: [] }); location.hash = '#/buscar?q=tv'; await dorme(120); T.openChat(); await dorme(120); const d = () => topo(); res.push(/a busca “tv”/.test(d().textContent), T.chatAbout({ item: 'nao-ha' }), T.chatAbout({ room: 'nao-ha' }));
-        const pr = T.stack[T.stack.length - 1]; limpaAviso(); pr.onFiles([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => foto(n + '.png'))); await aviso('Até'); res.push(ultimo(), d().querySelectorAll('.chat-prev').length === T.CHAT_MAX_FILE, !d().querySelector('[data-mais]')); limpaAviso(); while (d().querySelector('[data-file-rm]')) await clica('[data-file-rm]', 10);
+        const pr = T.stack[T.stack.length - 1]; limpaAviso(); pr.onFiles([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => foto(n + '.png'))); await ate(() => d().querySelectorAll('.chat-prev').length === 12); res.push(d().querySelectorAll('.chat-prev').length, !!d().querySelector('[data-mais]')); limpaAviso(); while (d().querySelector('[data-file-rm]')) await clica('[data-file-rm]', 10);
         pr.onFiles([new File([new Blob(['%PDF'])], '', { type: 'application/pdf' }), new File([await foto('a').arrayBuffer()], '', { type: 'image/png' })]); await ate(() => d().querySelectorAll('.chat-prev').length === 2); res.push(d().querySelectorAll('.chat-pdf').length); while (d().querySelector('[data-file-rm]')) await clica('[data-file-rm]', 10);
         window.voz = Promise.resolve({ erro: 'Sem rede.' }); await clica('[data-mic]', 80); await clica('[data-mic]', 0); await aviso('Sem rede'); res.push(ultimo(), d().querySelector('[data-mic]').disabled); limpaAviso();
         await clica('[data-ed-open]'); await clica('[data-ed-def]'); await clica('[data-ed-ok]'); res.push(T.LS.get('chatQuestions', null)); const f3 = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'F3', bubbles: true, cancelable: true })); f3(); await dorme(250); res.push(!!topo()); return res"""),
-         [True, "este item", "este cômodo", "Até 6 arquivos por mensagem.", True, True, 1, "Sem rede.", False, None, False],
-         "a Conversa: o máximo de arquivos, os sem nome, o microfone sem rede, o Padrão das perguntas e o F3")
+         [True, "este item", "este cômodo", 12, True, 1, "Sem rede.", False, None, False],
+         "a Conversa: muitos arquivos, os sem nome, o microfone sem rede, o Padrão das perguntas e o F3")
 
     # -- o visor das fotos
     r.eq(await js("""const res = []; Flimpa(); const fs = [{ file: 'a.jpg', label: 'Estante' }, { file: 'b.jpg', label: '' }, { file: 'c.jpg' }]; T.openViewer({ photos: fs, index: 9 }); await dorme(80); const pos = () => tx('.pos', topo()); const dedo = (de, ate) => { const i = topo().querySelector('.vimg'); i.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: de })); i.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: ate })); return pos(); };

@@ -1,5 +1,6 @@
 """As configurações: ler, conferir e salvar."""
 import json
+from helpers import key_shape
 from shared import ai_memory
 from shared import google_limits
 import os
@@ -25,14 +26,13 @@ from services import outside_keys
 from services import page_reading
 from ai import house_voice
 from integrations import whatsapp
-from integrations import youtube
 from ai import home_ai, mcp_server, memory, providers, screen_chat
 import context
 from data import backup, store
 from integrations import alexa_devices, browser_bridge, sensors
 from services import from_phone, home_alerts, notices, public_door, round_steps, telegram_inbox
 from services import number_options, quiet_hours
-from services.number_options import NUMBERS
+from services.number_options import COPIES, NUMBERS
 from shared import house_numbers
 import settings
 from board import catalog
@@ -129,7 +129,7 @@ def _config_of(c):
            "voz_on": c.get("voz_on") is True, "voz_muda": c.get("voz_muda") is True,
            "voz_fora": [a for a in house_voice.APPS if a in c["voz_fora"]] if isinstance(c.get("voz_fora"), list) else list(house_voice.OUT_START),
            "visita_on": c.get("visita_on") is True, "visita": str(c.get("visita") or ""),
-           "youtube_chave": str(c.get("youtube_chave") or "") if youtube.KEY_RE.match(str(c.get("youtube_chave") or "")) else "",
+           "youtube_chave": str(c.get("youtube_chave") or "") if key_shape.ANY_KEY.match(str(c.get("youtube_chave") or "")) else "",
            "youtube_limite": google_limits.own_limit(c.get("youtube_limite")),  # As buscas por dia que a pessoa pôs; None: o limite da tabela
            # O Chrome virtual dentro do CorrerIA (no amd64), desligado de início
            "chrome_on": c.get("chrome_on") is True,
@@ -145,6 +145,7 @@ def _config_of(c):
            "relatorio_ordem": card_list(c.get("relatorio_ordem"), REPORT_RE), "relatorio_ocultos": card_list(c.get("relatorio_ocultos"), REPORT_RE),
            # O Criar backup sozinho, um por semana, ligado de início
            "backup_auto": c.get("backup_auto") is not False,
+           **{key: house_numbers.get(COPIES, c, key) for key in COPIES},
            # O aviso no sino de um app que parou, ligado de início, e o de um modelo novo no celular, desligado
            "avisa_parado": c.get("avisa_parado") is not False, "modelo_aviso": c.get("modelo_aviso") is True, "modelo_para": _who_receives(c.get("modelo_para")),
            # A correção urgente do Home Assistant, no celular de quem administra; desligado de início
@@ -227,8 +228,13 @@ def _config_of(c):
     return out
 
 
+def stored_config():
+    """O que está gravado, sem criar o token que falta: para quem é chamado no meio de uma gravação (a cópia de 10 em 10 minutos)."""
+    return _config_of(store.read_json(settings.CONFIG_FILE))
+
+
 def load_config():
-    out = _config_of(store.read_json(settings.CONFIG_FILE))
+    out = stored_config()
     if len(out["verificacao"]) < 16:  # o token de verificação que a Meta manda de volta ao cadastrar o webhook
         with _VERIF_LOCK:  # dois pedidos na primeira vez não gravam dois tokens (um deles não valeria)
             v = str(store.read_json(settings.CONFIG_FILE).get("verificacao") or "")
@@ -343,6 +349,11 @@ def save_config(body):
                 if not isinstance(body[k], bool):
                     raise ValueError("Ligado ou desligado.")
                 c[k] = body[k]
+        for key, spec in COPIES.items():
+            if key in body:
+                if house_numbers.valid(spec, body[key]) is None:
+                    raise ValueError(house_numbers.range_text(spec))
+                c[key] = body[key]
         if "alexa_compras" in body:
             if not isinstance(body["alexa_compras"], bool):
                 raise ValueError("Ligado ou desligado.")
@@ -477,8 +488,8 @@ def save_config(body):
             c["cor_dia"] = body.get("cor_dia") is not False
         if "youtube_chave" in body:  # A chave do YouTube, já conferida (youtube.testar_chave); vazio apaga
             v = str(body.get("youtube_chave") or "")
-            if v and not youtube.KEY_RE.match(v):
-                raise ValueError("Essa chave parece incompleta.")
+            if v and not key_shape.ANY_KEY.match(v):
+                raise ValueError("Cole a chave inteira, sem espaço no meio.")
             c["youtube_chave"] = v
         if "youtube_limite" in body:
             c["youtube_limite"] = google_limits.own_limit(body["youtube_limite"])

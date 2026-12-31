@@ -18,6 +18,7 @@ from datetime import datetime, timedelta
 
 from shared import safe_files
 from shared.dates import moment_or_none
+from shared.text_sizes import NAME
 
 CACHE_DAYS = 30
 CACHE_MAX = 400
@@ -39,7 +40,7 @@ class Err(Exception):
         self.status, self.msg, self.waits = status, msg, waits
 
 
-def cleaned(v, n: int = 60) -> str:
+def cleaned(v, n: int = NAME) -> str:
     """A marca ou o modelo, numa linha; "" quando parece um número de série, um IMEI ou um telefone."""
     t = " ".join(str(v or "").split())[:n]
     return "" if LONG_NUM.search(t) or FORBIDDEN_WORD.search(t) else t

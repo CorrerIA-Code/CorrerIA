@@ -5,19 +5,26 @@ import { icon } from "../helpers/icon.js";
 import { APP } from "../core/app.js";
 import { ServerCalls } from "../core/server-calls.js";
 import { again, didNotCome } from "./search.js";
+import { backupEvery, DELETED_NUMBERS, HISTORY_NUMBERS, keptFor, PHOTO_NUMBERS, USAGE_NUMBERS } from "./number-field.js";
+import { HouseNumbers } from "./number-options.js";
 
 export const size = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const dateBR = (ymd) => String(ymd).split("-").reverse().join("/");
 const noFolder = () => window.appsDoSite.casa().noFolder(APP.nome);
 
 export const DataPanelBase = (Base) =>
-  class extends ServerCalls(Base) {
+  class extends HouseNumbers(ServerCalls(Base)) {
     /** O que está andando na aba («backup»…). */
     get _dataGoing() {
       return this._busy;
     }
     set _dataGoing(o) {
       this._busy = o;
+    }
+
+    /** «por 30 dias»: quanto tempo os apagados ficam. */
+    _keptFor() {
+      return keptFor(this._app("apagados_dias", null) ?? undefined);
     }
 
     /** Por que a lista de uma janela não veio. */
@@ -167,7 +174,7 @@ export const DataPanelBase = (Base) =>
         erro: f.error,
         deNovoFn: () => (this._setForm({ list: null, error: null }), this._readDeleted()),
         lista: f.list,
-        vazio: "Nada apagado nos últimos 30 dias.",
+        vazio: "Nada apagado.",
         linha: (x) => this._deletedRow(x, f),
       });
     }
@@ -222,10 +229,11 @@ export const DataPanelBase = (Base) =>
     }
 
     /** Um cartão da aba com um botão ou dois. */
-    _dataCard({ id, ic, titulo: title, lead, botoes: buttons }) {
+    _dataCard({ id, ic, titulo: title, lead, botoes: buttons, campos: fields }) {
       return html`<div class="panel" id=${id || nothing}>
         ${this._secHead(ic, title, lead)}
         ${buttons ? html`<div class="btn-row sec-actions">${buttons}</div>` : nothing}
+        ${fields || nothing}
       </div>`;
     }
 
@@ -256,19 +264,21 @@ export const DataPanelBase = (Base) =>
             ${can ? html`<button class="btn outline sm" @click=${() => this._openBackups()}>${icon("archive-restore")}Ver backups</button>` : nothing}
           </div>
           ${b && b.available === false ? html`<p class="data-note">${noFolder()}</p>` : nothing}
-          ${b && b.sem_espaco && this._app("backup_auto", null) !== false ? html`<p class="data-note">O backup sozinho está parado: há menos de 2 GB livres no ${window.appsDoSite.casa().maquina}. Libere espaço.</p>` : nothing}
+          ${b && b.sem_espaco && this._app("backup_auto", null) !== false ? html`<p class="data-note">O backup sozinho está parado: falta espaço livre no ${window.appsDoSite.casa().maquina}. Libere espaço.</p>` : nothing}
           <div class="row switch-row">
-            <div class="grow"><div class="label">${icon("calendar-clock", "lbl-ic")}Criar backup sozinho</div><div class="hint" style="white-space:normal">Um por semana. Ficam os 10 últimos.</div></div>
+            <div class="grow"><div class="label">${icon("calendar-clock", "lbl-ic")}Criar backup sozinho</div><div class="hint" style="white-space:normal">${backupEvery(this._app("backup_dias", null) || 7)}</div></div>
             ${this._switch(this._app("backup_auto", null) !== false, "Criar backup sozinho", (e) => this._storesOptions({ backup_auto: e.target.checked ? null : false }))}
           </div>
+          ${this._copyNumbers.backup(this._copyValues(), this._app("backup_auto", null) !== false)}
         </div>
-        ${this._dataCard({ id: "apagados", ic: "rotate-ccw", titulo: "Apagados", lead: t.apagados, botoes: html`<button class="btn outline sm" @click=${() => this._openDeleted()}>${icon("rotate-ccw")}Ver apagados</button>` })}
+        ${this._dataCard({ id: "apagados", ic: "rotate-ccw", titulo: "Apagados", lead: t.apagados, campos: can ? this._copyNumbers.of("deleted", DELETED_NUMBERS, this._copyValues()) : nothing, botoes: html`<button class="btn outline sm" @click=${() => this._openDeleted()}>${icon("rotate-ccw")}Ver apagados</button>` })}
         ${t.mais || nothing}
         ${can
           ? html`${this._dataCard({ id: t.importar.id, ic: "upload", titulo: "Importar", lead: t.importar.lead, botoes: t.importar.botoes })}
-              ${this._dataCard({ ic: "archive-restore", titulo: "Versões anteriores", lead: `O ${APP.nome} guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.`, botoes: html`<button class="btn outline sm" @click=${() => this._openVersions()}>${icon("archive-restore")}Ver versões</button>` })}`
+              ${this._dataCard({ ic: "archive-restore", titulo: "Versões anteriores", lead: `O ${APP.nome} guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.`, campos: this._copyNumbers.versions(this._copyValues()), botoes: html`<button class="btn outline sm" @click=${() => this._openVersions()}>${icon("archive-restore")}Ver versões</button>` })}`
           : nothing}
-        ${this._dataCard({ id: t.onde.id, ic: "database", titulo: "Onde ficam os dados", lead: window.appsDoSite.casa().dados(APP.chave, t.onde.lead) })}
+        ${this._dataCard({ id: t.onde.id, ic: "database", titulo: "Onde ficam os dados", lead: window.appsDoSite.casa().dados(APP.chave, t.onde.lead),
+          campos: can && this._copyNumbers.of("where", { ...HISTORY_NUMBERS, ...(APP.guardaFotos ? PHOTO_NUMBERS : {}), ...(this._aiOn() ? USAGE_NUMBERS : {}) }, this._copyValues()) })}
         ${can
           ? html`${this._dataCard({ id: "zerar", ic: "trash", titulo: "Começar do zero", lead: t.zerar, botoes: html`<button class="btn danger sm" @click=${() => this._confirmErase()}>${icon("trash")}Apagar tudo</button>` })}
               ${t.arquivo ? html`<input id="${APP.prefixo}-data-import" class="sr" type="file" accept=${t.arquivo} tabindex="-1" aria-hidden="true" @change=${(e) => this._onDataImport(e)} />` : nothing}`

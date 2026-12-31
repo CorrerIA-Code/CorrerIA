@@ -94,7 +94,7 @@ class Version(unittest.TestCase):
         pg.wait_for_selector(sw)
         self.assertEqual((pg.get_attribute(sw, "aria-checked"), pg.get_attribute(sw, "aria-label")), ("true", "Criar backup sozinho"), "ligado de início")
         self.assertEqual(pg.evaluate("s => [...document.querySelector(s).closest('.line-sw').querySelectorAll(':scope > div > *')].map(e => e.textContent.trim())", sw),
-                         ["Criar backup sozinho", "Um por semana. Ficam os 10 últimos."])
+                         ["Criar backup sozinho", "Um por semana."])
         # no cartão do backup, 18 px embaixo dos botões
         self.assertEqual(pg.evaluate("""s => { const l = document.querySelector(s).closest('.line-sw'), a = l.previousElementSibling; return [a.className.split(' ')[0], l.closest('.card').querySelector('.rot').textContent.trim(),
             Math.round(l.getBoundingClientRect().top - a.getBoundingClientRect().bottom)]; }""", sw), ["actions", "Backup na pasta share", 18])
@@ -118,6 +118,30 @@ class Version(unittest.TestCase):
             support.dimension(pg, wid, 800)
             self.assertFalse(pg.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{wid} px: nada sai da tela")
 
+    def test_quantas_copias_guardar(self):
+        pg = self.open_("[data-a=ir-config]", "[data-a=aba][data-v=dados]")
+        field = lambda key: f'[data-number-field="{key}"]'  # noqa: E731
+        for x in ("backup", "versions"):
+            pg.click(f"[data-more-options={x}] > .grouping-l")
+        self.assertEqual([x.strip() for x in pg.locator("[data-number-field] .choice.on").all_inner_texts()], ["7 dias", "10", "2 GB", "3"], "os de sempre")
+        pg.click(field("versoes_guardar") + " .choice:has-text('Todas')")
+        pg.wait_for_selector(field("versoes_guardar") + " .choice.on:has-text('Todas')")
+        pg.click(field("backup_guardar") + " .choice:has-text('Outro')")
+        pg.fill(field("backup_guardar") + " input", "20")
+        pg.keyboard.press("Tab")
+        pg.wait_for_timeout(300)
+        aj = S.read()["ajustes"]
+        self.assertEqual((aj["versoes_guardar"], aj["backup_guardar"], aj["backup_dias"]), (0, 20, 7))
+        self.assertFalse(pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        pg.click("[data-more-options=where] > .grouping-l")
+        pg.click(field("historico_dias") + " .choice:has-text('Sempre')")
+        pg.wait_for_selector(field("historico_dias") + " .choice.on:has-text('Sempre')")
+        with mock.patch.object(S, "now_iso", return_value="2026-11-02T10:00:00"):
+            S.progress_add({"2016-01-01": {"t1": 2}}, 1)
+            self.assertEqual(S.progress_read()["dias"]["2016-01-01"], {"ep": {"t1": 2}}, "com o Sempre, o que se viu há dez anos fica")
+        with self.assertRaisesRegex(ValueError, "De 500 a 20000 MB"):
+            S.change_settings({"backup_livre": 1})
+
     def test_o_backup_sozinho_parado(self):
         """Com menos de 2 GB livres, o recado entre os botões e a chave, com 18 px dos dois lados; com a chave desligada, nada."""
         S.add({"tipo": "filme", "tmdb": 101, "situacao": "quero"}, "person.ana")
@@ -130,7 +154,7 @@ class Version(unittest.TestCase):
                 with self.subTest(largura=width):
                     pg = self.open_(*data, width=width, theme_name="dark" if width == 390 else "light")
                     pg.wait_for_selector(message_left)
-                    self.assertEqual(pg.inner_text(message_left).strip(), "O backup sozinho está parado: há menos de 2\xa0GB livres no Home Assistant. Libere espaço.", "o 2 e o GB na mesma linha")
+                    self.assertEqual(pg.inner_text(message_left).strip(), "O backup sozinho está parado: falta espaço livre no Home Assistant. Libere espaço.")
                     self.assertEqual(pg.evaluate("""s => { const r = document.querySelector(s), c = e => e.getBoundingClientRect(), a = r.previousElementSibling, d = r.nextElementSibling;
                         return [a.className.split(' ')[0], Math.round(c(r).top - c(a).bottom), d.className, Math.round(c(d).top - c(r).bottom)]; }""", message_left), ["actions", 18, "line-sw", 18])
                     self.assertTrue(pg.is_enabled("#app [data-a=backup]"), "o botão continua valendo")

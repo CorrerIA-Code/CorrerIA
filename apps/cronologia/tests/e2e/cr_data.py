@@ -135,7 +135,7 @@ async def main():
         await key.check()
         await wait_for(lambda: "backup_auto" not in stored(data)["app"], "and on again")
         # com menos de 2 GB livres na pasta share, o aviso embaixo dos botões, e o Criar backup continua valendo
-        stopped = a.locator("#dados .data-note", has_text="O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço.")
+        stopped = a.locator("#dados .data-note", has_text="O backup sozinho está parado: falta espaço livre no Home Assistant. Libere espaço.")
         check(await stopped.count() == 0, "room on the disk: nothing to say")
         await a.evaluate("(el) => { el._backups = { ...el._backups, sem_espaco: true }; el.requestUpdate(); }")
         await stopped.wait_for()

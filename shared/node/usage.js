@@ -1,15 +1,15 @@
 // Uso da IA (like the EconomIA): Home Assistant returns neither tokens nor cost,
 // so the app counts its own calls to ai_task.generate_data and estimates the
 // tokens from the size of the text (about 4 characters per token). Kept in
-// /data/uso_ia.json (120 days of totals and the last 40 calls), shown in
+// /data/uso_ia.json (the totals of as many days as the house chose and the last 40 calls), shown in
 // Mais › Integrações › Uso da IA and published as a sensor. The Claude and the Gemini by the CorrerIA (correria.js) give
 // the tokens and the cost in dollars (uso): those are kept as they come.
 import fs from "node:fs";
 import path from "node:path";
 import { isQuota } from "./ai-errors.js";
 import { toIsoDay } from "./dates.js";
+import { daysOf } from "./kept-copies.js";
 
-const DAYS = 120;
 const LAST = 40;
 const pad = (n) => String(n).padStart(2, "0");
 const COUNTS = ["chamadas", "erros", "cota", "tokens", "imagens", "segundos"];
@@ -28,9 +28,10 @@ export function resultOf(err) {
 export class AiUsage {
   /**
    * {dir, sensor: "sensor.x_ia_hoje", label: "CronologIA", rest, token, log, enabled: () => bool (Sensores no Home Assistant),
-   * banco: the shared/database.js, in an app that keeps its data in it (the document uso_ia, in place of the file)}
+   * options: () => what the house chose (kept-copies.js); banco: the shared/database.js, in an app that keeps its data in it (the document uso_ia, in place of the file)}
    */
-  constructor({ dir, sensor, label, rest, token, log, enabled = () => true, banco: bank = null }) {
+  constructor({ dir, sensor, label, rest, token, log, enabled = () => true, banco: bank = null, options = () => ({}) }) {
+    this.options = options;
     this.enabled = enabled;
     this.banco = bank;
     this.file = path.join(dir, "uso_ia.json");
@@ -92,7 +93,7 @@ export class AiUsage {
       d.tipos[kind] = (d.tipos[kind] || 0) + 1;
       d.ias = d.ias || {};
       d.ias[ia] = (d.ias[ia] || 0) + 1;
-      for (const k of Object.keys(days).sort().slice(0, -DAYS)) delete days[k];
+      for (const k of Object.keys(days).sort().slice(0, -daysOf(this.options(), "uso_ia_dias"))) delete days[k];
       const call = { quando: new Date().toISOString(), tipo: kind, ia, resultado: result, segundos: add.segundos, tokens, imagens: images };
       if (cost) call.custo_usd = usd(cost);
       u.ultimas = [call, ...(Array.isArray(u.ultimas) ? u.ultimas : [])].slice(0, LAST);

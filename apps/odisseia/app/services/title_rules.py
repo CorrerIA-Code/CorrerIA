@@ -7,6 +7,7 @@ from datetime import date, datetime
 
 from integrations import gamerpower
 from integrations import streaming_services as ST
+from services.number_options import all_numbers
 from services import age_rating
 from shared.dates import day_or_none
 from shared.text import fold_symbols
@@ -392,8 +393,7 @@ def clear_data(d):
                "graficos_ordem": card_list(aj.get("graficos_ordem")), "graficos_ocultos": card_list(aj.get("graficos_ocultos")),
                "agora_ordem": card_list(aj.get("agora_ordem")), "agora_ocultos": card_list(aj.get("agora_ocultos")),
                "relatorio_ordem": card_list(aj.get("relatorio_ordem")), "relatorio_ocultos": card_list(aj.get("relatorio_ocultos")),
-               # Dados › Criar backup sozinho (um por semana), ligado de início
-               "backup_auto": aj.get("backup_auto") is not False,
+               "backup_auto": aj.get("backup_auto") is not False, **all_numbers(aj),  # Dados › Criar backup sozinho, ligado de início
                # O aviso do que sai (o Horário e Quem recebe), desligado de início
                "sai_aviso": aj.get("sai_aviso") is True,
                "sai_hora": aj["sai_hora"] if isinstance(aj.get("sai_hora"), str) and NEWS_HOUR_RE.match(aj["sai_hora"]) else "10:00",

@@ -39,8 +39,8 @@ class BuildItem(Base):
     def test_zona_aparada(self):
         self.assertEqual(self.build(zone="  Estante ")["zone"], "Estante")
 
-    def test_zona_acima_de_120_recusada(self):
-        self.assertApiError(400, self.build, zone="z" * 121, msg_part="zona")
+    def test_zona_comprida_demais_recusada(self):
+        self.assertApiError(400, self.build, zone="z" * 201, msg_part="zona")
 
     def test_quantidade_so_com_espacos_vira_1(self):
         self.assertEqual(self.build(qty="   ")["qty"], "1")
@@ -51,8 +51,8 @@ class BuildItem(Base):
     def test_quantidade_em_texto_livre(self):
         self.assertEqual(self.build(qty="1 par")["qty"], "1 par")
 
-    def test_quantidade_acima_de_30_recusada(self):
-        self.assertApiError(400, self.build, qty="9" * 31, msg_part="quantidade")
+    def test_quantidade_comprida_demais_recusada(self):
+        self.assertApiError(400, self.build, qty="9" * 201, msg_part="quantidade")
 
     def test_valor_em_formato_brasileiro(self):
         self.assertEqual(self.build(value="R$ 2.300,90")["value"], 2300.9)
@@ -218,7 +218,7 @@ class CreateBatch(Base):
 
     def test_legenda_longa_da_foto_do_comodo_nao_deixa_itens_na_memoria(self):
         self.assertApiError(400, self.store.create_items, [{"room": "cozinha", "name": "A"}], None,
-                            room_photo={"room": "cozinha", "file": "sala-2.jpg", "label": "x" * 161})
+                            room_photo={"room": "cozinha", "file": "sala-2.jpg", "label": "x" * 201})
         self.assertEqual(len(self.store.data["items"]), 38)
 
     def test_item_que_nao_e_objeto_recusa_o_lote_inteiro(self):

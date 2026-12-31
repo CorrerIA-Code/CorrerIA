@@ -372,7 +372,6 @@ Regras:
 - trecho: copie o pedaço da página com o preço em reais (até 160 caracteres), com as palavras em volta (como "oferta por
   tempo limitado" ou "até 30/11").
 Se não conseguir buscar na web, responda {{"erro": "sem_busca"}}. Sem promoção, "promocoes": []."""
-MAX_PARTNERS = 20
 
 
 def partners_prompt(servs):
@@ -385,7 +384,7 @@ def clear_partners(parsed, servs, today=None, refs=None):
     servico, fonte e onde (quem vende; vazio no site oficial)."""
     p = parsed if isinstance(parsed, dict) else {}
     out, seen_items = [], set()
-    for x in (p.get("promocoes") if isinstance(p.get("promocoes"), list) else [])[:40]:
+    for x in (p.get("promocoes") if isinstance(p.get("promocoes"), list) else []):
         if not isinstance(x, dict):
             continue
         n = subscription_tips.normal(x.get("servico"))
@@ -403,7 +402,7 @@ def clear_partners(parsed, servs, today=None, refs=None):
             seen_items.add(key)
             where = "" if official_source(serv, source) else (_row(x.get("onde"), 40) or _domain(source))
             out.append({**y, "servico": serv["id"], "fonte": source, "onde": where})
-    return sorted(out, key=lambda y: y["preco"])[:MAX_PARTNERS]
+    return sorted(out, key=lambda y: y["preco"])
 
 
 # ---------------------------------------------------------------- o que a IA leu, conferido

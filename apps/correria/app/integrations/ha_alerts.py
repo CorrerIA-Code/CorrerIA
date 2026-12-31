@@ -22,7 +22,6 @@ from services import quiet_hours
 from shared import safe_files
 
 ALL_LISTS = {"alertas": "ha_alerts", "falhas": "ha_advisories"}  # o nome de cada endereço na tabela service-addresses
-QUERY = {"falhas": "?state=published&per_page=100"}
 FIELDS = {"alertas": {"integrations", "homeassistant"}, "falhas": {"severity", "state", "vulnerabilities"}}  # sem eles, a lista mudou de forma
 STALE_DAYS = 3
 PHONE_APPS = {"ios", "android"}  # o aplicativo do celular às vezes vem com o nome do Home Assistant
@@ -34,7 +33,7 @@ SECURITY_RE = re.compile(r"secur|vulnerab|GHSA|CVE", re.I)
 
 
 def address(k):
-    return tables.address(ALL_LISTS[k]) + QUERY.get(k, "")
+    return tables.address(ALL_LISTS[k]) + (f"?state=published&per_page={tables.per_page('github')}" if k == "falhas" else "")
 
 
 def _letters(name):

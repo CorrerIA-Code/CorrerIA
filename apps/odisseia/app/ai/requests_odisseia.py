@@ -14,6 +14,7 @@ from shared import speech_text as FALA_M
 from ai import tools_odisseia as tool_list
 from ai import ai_odisseia as IA
 from shared import ai_memory
+from shared.late_call import after
 from shared import usage_estimate as USO_M
 from ai import tools
 from data import store
@@ -105,6 +106,7 @@ class AiUsage(USO_M.Usage):
 
 
 USAGE = AiUsage(os.path.join(settings.DATA_DIR, "uso_ia.json"), in_db=True)
+USAGE.options = after(store, "_choices")
 def hub_speech(ia):
     """O nome do Gemini ou
     do ChatGPT do CorrerIA na fala para texto, ou "" sem ele (a opção CorrerIA desligada aqui, ou o CorrerIA sem a chave)."""
@@ -260,7 +262,7 @@ def _ai_ask(d, ent, payload, photos, do_research=False):
                 with open(tmps[-1], "wb") as f:
                     f.write(b)
                 payload["attachments"].append({"media_content_id": f"media-source://media_source/local/{AI_TMP_REPORT}/{name}", "media_content_type": mime})
-        res = home_assistant.ha_post("/services/ai_task/generate_data?return_response", payload, timeout=240)
+        res = home_assistant.ha_post("/services/ai_task/generate_data?return_response", payload, timeout=central_ai.patience(HUB_FILE, 240))
         return ((res or {}).get("service_response") or {}).get("data"), None
     finally:
         for tmp in tmps:

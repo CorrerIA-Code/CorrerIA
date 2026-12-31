@@ -338,7 +338,7 @@ def _security(states, map_data):
     locks = [s for s in states if str(s.get("entity_id") or "").startswith("lock.") and _alive(s)]
     if not alarms and not locks:
         return []
-    rows = [{"nome": settings._name_of(s), "valor": state_txt(s), "destaque": True} for s in alarms[:2]]
+    rows = [{"nome": settings._name_of(s), "valor": state_txt(s), "destaque": True} for s in alarms]
     open_ones = [s for s in locks if s.get("state") in ("unlocked", "open", "opening", "jammed")]
     if locks:
         rows.append({"nome": "Fechaduras", "valor": (f"{len(open_ones)} destrancada" + ("s" if len(open_ones) > 1 else "")) if open_ones else "todas trancadas",

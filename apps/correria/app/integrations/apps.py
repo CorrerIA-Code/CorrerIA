@@ -389,7 +389,7 @@ class Apps:
         several = attachments[:app.get("anexos_max") or 1] if isinstance(attachments, list) and len(attachments) > 1 and (app.get("anexos_max") or 1) > 1 else []
         body = {"texto": text, "historico": history_log, "pessoa": person, "canal": channel, **({"anexo": attachment} if attachment else {}),
                  **({"anexos": several} if several else {})}
-        resp = self._ask_for(app, app["rota"], body, timeout=timeout)
+        resp = self._ask_for(app, app["rota"], body, timeout=number_options.patience(timeout) + 30)  # o módulo espera a IA, e a folga é para ele responder
         txt = str(resp.get("resposta") or "").strip() or "Não entendi. Pode dizer de outro jeito?"
         # O erro cru da IA do app ({"error": {"code": 503, "status": "UNAVAILABLE"}}) não vai para a conversa
         if raw_error(txt):

@@ -74,9 +74,9 @@ class CreateRoom(RoomsCase):
             with self.subTest(name=name):
                 self.error("POST", "api/rooms", {"name": name}, 400, "Preencha o campo nome do cômodo.")
 
-    def test_nome_de_60_aceito_e_de_61_recusado(self):
-        self.assertEqual(len(self.new_item("n" * 60)["name"]), 60)
-        self.error("POST", "api/rooms", {"name": "n" * 61}, 400, "O campo nome do cômodo passou do limite de 60 caracteres.")
+    def test_nome_comprido_aceito_e_o_comprido_demais_recusado(self):
+        self.assertEqual(len(self.new_item("n" * 200)["name"]), 200)
+        self.error("POST", "api/rooms", {"name": "n" * 201}, 400, "O campo nome do cômodo passou do limite de 200 caracteres.")
 
     def test_nome_aparado(self):
         self.assertEqual(self.new_item("  Escada  ")["name"], "Escada")
@@ -242,10 +242,10 @@ class EditRoom(RoomsCase):
         out = self.app.ok("PUT", f"api/rooms/{r['id']}", {"photos": photos})["room"]
         self.assertEqual(out["photos"], [{"file": "sala-1.jpg", "label": "Visão geral"}, {"file": "sala-2.jpg", "label": ""}])
 
-    def test_legenda_acima_de_160_recusada(self):
+    def test_legenda_comprida_demais_recusada(self):
         r = self.new_item()
-        self.error("PUT", f"api/rooms/{r['id']}", {"photos": [{"file": "sala-1.jpg", "label": "l" * 161}]}, 400,
-                  "O campo legenda passou do limite de 160 caracteres.")
+        self.error("PUT", f"api/rooms/{r['id']}", {"photos": [{"file": "sala-1.jpg", "label": "l" * 201}]}, 400,
+                  "O campo legenda passou do limite de 200 caracteres.")
         self.assertEqual(self.room(r["id"])["photos"], [])
 
     def test_foto_que_nao_existe_ou_fora_do_formato_recusada(self):
@@ -377,8 +377,8 @@ class RoomPhotos(RoomsCase):
     def test_legenda_longa_recusada_sem_mudar_nada(self):
         r = self.new_item()
         r0 = self.rev()
-        self.error("POST", f"api/rooms/{r['id']}/photos", {"file": "sala-1.jpg", "label": "l" * 161}, 400,
-                  "O campo legenda passou do limite de 160 caracteres.")
+        self.error("POST", f"api/rooms/{r['id']}/photos", {"file": "sala-1.jpg", "label": "l" * 201}, 400,
+                  "O campo legenda passou do limite de 200 caracteres.")
         self.assertEqual((self.room(r["id"])["photos"], self.rev()), ([], r0))
 
     def test_miniatura_sozinha_nao_vale(self):
@@ -422,8 +422,8 @@ class Categories(RoomsCase):
             with self.subTest(name=name):
                 self.error("POST", "api/cats", {"name": name}, 400, "Preencha o campo nome da categoria.")
 
-    def test_nome_acima_de_60_recusado(self):
-        self.error("POST", "api/cats", {"name": "c" * 61}, 400, "O campo nome da categoria passou do limite de 60 caracteres.")
+    def test_nome_comprido_demais_recusado(self):
+        self.error("POST", "api/cats", {"name": "c" * 201}, 400, "O campo nome da categoria passou do limite de 200 caracteres.")
 
     def test_nome_so_com_simbolos_ganha_id_categoria(self):
         c = self.new_one("+++")

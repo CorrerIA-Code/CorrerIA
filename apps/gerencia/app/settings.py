@@ -8,7 +8,7 @@ from services import hourly_salary
 from services import emergency_fund
 from services import due_notices
 
-VERSION = "1.252.5"
+VERSION = "1.254.0"
 PORT = int(os.environ.get("GERENCIA_PORTA", "8099"))
 DATA_DIR = os.environ.get("GERENCIA_DATA", "/data")
 SHARE_DIR = os.environ.get("GERENCIA_SHARE", "/share/gerencia")
@@ -28,13 +28,13 @@ TOKEN = os.environ.get("SUPERVISOR_TOKEN") or os.environ.get("HASSIO_TOKEN")
 # O ingress do Home Assistant sempre chega por este endereço.
 ALLOWED = {"172.30.32.2", "127.0.0.1", "::1"}
 
-MAX_VERSIONS = 3
 VERSION_INTERVAL = 10 * 60
 MAX_BODY = 25 * 1024 * 1024
 
 # O Importar, as pastas e o Falar dizem o que houve e o que fazer, com o mesmo texto dos outros apps
-BIG_IMPORT = f"O arquivo passa de {MAX_BODY // 1048576} MB, o máximo para importar."
-MAX_OPEN = 4 * MAX_BODY  # Um .zip pequeno pode crescer mil vezes ao abrir e encher a memória ou o disco
+BIG_IMPORT = "O arquivo é grande demais para ir de uma vez. Atualize a página e importe de novo."  # a tela de antes, que não sabe mandar em partes
+MAX_OPEN = 100 << 20  # até este tamanho, o .zip abre sem olhar quanto cresceu
+GROWS = 20  # Um .zip malfeito cresce mil vezes ao abrir e enche a memória ou o disco; o do Exportar, de fotos e texto, nem perto disso
 NOT_A_BACKUP = "Este arquivo não é um backup do GerencIA. Escolha o arquivo de um Exportar ou de um backup."
 DAMAGED = "O arquivo está danificado. Exporte de novo e tente outra vez."
 INCOMPLETE = "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez."

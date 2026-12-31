@@ -135,6 +135,7 @@ ROUTES = [(m, re.compile(p), fn) for m, p, fn in [
     ("GET", r"/api/news/people", research.r_news_people),
     ("POST", r"/api/news/notify-test", research.r_news_notify_test),
     ("GET", r"/api/fipe", vehicle_prices.r_fipe),
+    ("GET", r"/api/fipe/escolher", vehicle_prices.r_choose),
     ("GET", r"/api/parecer/todos", research.r_par_all),  # Pesquisas da IA › Consumíveis e Avaliar consumíveis
     ("POST", r"/api/parecer/lote", research.r_par_batch),
     ("GET", r"/api/parecer", research.r_par_get),  # Avaliar com IA (os consumíveis)

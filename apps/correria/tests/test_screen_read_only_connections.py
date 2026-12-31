@@ -195,7 +195,7 @@ class Screen166(Base):
             self.go_to("opcoes", "dados")
             key = '#backup [data-a="backup-auto"]'
             self.pg.wait_for_selector(key)
-            self.assertEqual(self.text("#backup .line-sw > div").split("\n"), ["Criar backup sozinho", "Um por semana. Ficam os 10 últimos."])
+            self.assertEqual(self.text("#backup .line-sw > div").split("\n"), ["Criar backup sozinho", "Um por semana."])
             self.assertEqual(self.pg.get_attribute(key, "aria-checked"), "true", "ligado de início")
             gap = self.pg.evaluate("Math.round(document.querySelector('#backup .line-sw').getBoundingClientRect().top - document.querySelector('#backup .data-actions').getBoundingClientRect().bottom)")
             self.assertEqual(gap, 18, "dos botões até a chave")
@@ -211,6 +211,42 @@ class Screen166(Base):
         self.go_to("opcoes", "dados")
         self.assertTrue(self.pg.is_disabled(key), "com os dados sem abrir, nada é gravado")
 
+    def test_quantas_copias_guardar(self):
+        self.open_()
+        self.go_to("opcoes", "dados")
+        field = lambda key: f'[data-number-field="{key}"]'  # noqa: E731
+        self.pg.wait_for_selector("[data-more-options=versions]")
+        self.assertEqual(self.pg.locator("[data-number-field]").count(), 0, "a linha começa fechada")
+        for x in ("backup", "versions"):
+            self.pg.click(f"[data-more-options={x}] > .grouping-l")
+        chosen = lambda: self.pg.locator("[data-number-field] .chip.on").all_inner_texts()  # noqa: E731
+        self.assertEqual([x.strip() for x in chosen()], ["7 dias", "10", "2 GB", "3"], "os de sempre")
+        self.pg.click(field("backup_guardar") + " .chip:has-text('Todos')")
+        self.notice("Salvo")
+        self.pg.click(field("backup_dias") + " .chip:has-text('Outro')")
+        self.pg.fill(field("backup_dias") + " input", "91")
+        self.pg.keyboard.press("Tab")
+        self.assertEqual(self.text(field("backup_dias") + " .status"), "De 1 dia a 90 dias.")
+        self.pg.fill(field("backup_dias") + " input", "3")
+        self.pg.keyboard.press("Tab")
+        self.pg.wait_for_function("document.querySelector('#backup .line-sw span').textContent === 'Um a cada 3 dias.'")
+        c = S.load_config()
+        self.assertEqual((c["backup_guardar"], c["backup_dias"], c["versoes_guardar"]), (0, 3, 3))
+        self.assertFalse(self.pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        self.pg.click('#backup [data-a="backup-auto"]')
+        self.pg.wait_for_selector(field("backup_dias"), state="detached")
+        self.assertEqual(self.pg.locator(field("backup_guardar")).count(), 1, "o botão também cria: quantos guardar continua")
+        self.pg.click("[data-more-options=where] > .grouping-l")
+        self.pg.click(field("uso_ia_dias") + " .chip:has-text('1 ano')")
+        self.notice("Salvo")
+        self.assertEqual(S.load_config()["uso_ia_dias"], 365)
+        self.with_state(lambda e: e.update(ia_on=False))
+        self.go_to("opcoes", "dados")
+        self.pg.wait_for_selector("[data-more-options=versions]")
+        self.assertEqual(self.pg.locator("[data-more-options=where]").count(), 0, "sem a IA, não há uso a guardar")
+        with self.assertRaisesRegex(ValueError, "De 1 a 90 dias"):
+            S.save_config({"backup_dias": 0})
+
     def test_o_backup_sozinho_parado(self):
         """Com menos de 2 GB livres, o recado entre os botões e a chave, com 18 px dos dois lados; com a chave desligada, nada. Ao voltar à
         aba, a conta é de agora."""
@@ -221,7 +257,7 @@ class Screen166(Base):
                 self.open_(width=wid)
                 self.go_to("opcoes", "dados")
                 self.pg.wait_for_selector(message_left)
-                self.assertEqual(self.text(message_left), "O backup sozinho está parado: há menos de 2\u00a0GB livres no Home Assistant. Libere espaço.")
+                self.assertEqual(self.text(message_left), "O backup sozinho está parado: falta espaço livre no Home Assistant. Libere espaço.")
                 self.assertEqual(self.pg.evaluate("""s => { const r = document.querySelector(s), c = e => e.getBoundingClientRect(), a = r.previousElementSibling, d = r.nextElementSibling;
                     return [a.classList[0], Math.round(c(r).top - c(a).bottom), d.className, Math.round(c(d).top - c(r).bottom), document.documentElement.scrollWidth <= innerWidth]; }""", message_left),
                     ["data-actions", 18, "line-sw", 18, True])

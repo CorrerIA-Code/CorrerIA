@@ -86,7 +86,7 @@ def _replace_with_photo(a, who, attachment, attachments=None) -> str:
         if old.get("archived"):
             raise values.ToolError(f"{old.get('name')} já está nos arquivados.")
     dur = values._duration(a["duracao_dias"]) if a.get("duracao_dias") not in (None, 0) else 0
-    file_list = files._attachment_photos(attachment, attachments, 6)
+    file_list = files._attachment_photos(attachment, attachments)
     name, details, cat = " ".join(str(a.get("nome") or "").split()), "", ""
     if not name:
         def error(msg):

@@ -1,5 +1,7 @@
 /* O cartão da IA, a Memória da IA e o Falar nas Configurações. */
-import { api, changed } from "../api/server.js";
+import { action, api, changed } from "../api/server.js";
+import { numberFields, VOICE_NUMBERS, WAIT_NUMBERS } from "../shared/number-field.js";
+import { COPIES, numberLook } from "../screens/settings-data.js";
 import { render } from "../core/render.js";
 import { S } from "../core/state.js";
 import { hdr, label, ownerOnly, rowTitle } from "../core/theme.js";
@@ -67,10 +69,14 @@ export function iaCard(e) {
   if (!on) return html`<section class="card" id="ia">${hdr('sparkles', 'IA')}${key}</section>`;
   return html`<section class="card" id="ia">${hdr('sparkles', 'IA')}${key}<div class="sub-op"><div class="sub-box">${stWho || st}
       ${L.length || direct.length ? chunks([box('f-ia', 'chat', 'Para conversar', { 'data-ia-conversa': '' }, ofHome().ha ? 'Padrão do Home Assistant' : 'Escolha uma', conv), swMeaning, box('f-ia-fotos', 'scan-text', 'Para ler fotos e PDFs', { 'data-ia-fotos': '' }, 'Igual à de conversar', photos, { soImagem: true, note: photosNote }), box('f-ia-pesquisa', 'busca', 'Para pesquisar na internet', { 'data-ia-pesq': '' }, 'Igual à de conversar', research, { soPesquisa: true, note: searchNote }), researchHA && ofHome().ha ? html`<small class="ai-note">Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.</small>` : '', tavilyOn && !noSearch ? html`<small class="ai-note">Com o Tavily ligado, esta IA só pesquisa quando os créditos dele acabam.</small>` : '']) : swMeaning}
-      ${aiMore(e)}
+      ${aiMore(e, houseNumbers().field('ia_espera', WAIT_NUMBERS.ia_espera, (e.numeros || {}).ia_espera))}
       </div></div>
       <div class="data-actions"><button class="btn out" data-a="ia-verificar">${ic('refresh', 'ic-s')}Verificar de novo</button></div></section>`;
 }
+
+// os números que valem para a casa toda (services/number_options.py): quanto esperar a IA
+let wait;
+const houseNumbers = () => (wait ||= numberFields({ html, live: valorVivo, save: (key, n) => action('config', { numeros: { [key]: n } }, 'Salvo'), look: numberLook }));
 
 // O nome de uma escolha de IA (uma do Home Assistant ou uma das que têm a chave aqui); "" na padrão
 export function aiName(v) {
@@ -179,6 +185,7 @@ export function speakCard(e) {
         <option value="" .selected=${live(!choice)}>Automático${auto}</option>${ops.map(o => html`<option value="${o.id}" .selected=${live(o.id === choice)}>${o.nome}</option>`)}</select>${notice && !f.escolha_sumiu ? html`<span class="tip-text">${notice}</span>` : ''}</div>` : ''}
       ${f.pronta && VOICE_PT.tem() ? html`<div class="line-sw" id="speech-high"><div>${rowTitle('speaker', 'Responder em voz alta')}<span>Quando você pergunta falando, este aparelho lê a resposta.</span></div>
         <button class="sw${aloud() ? ' on' : ''}" data-a="voz-alta" role="switch" aria-checked="${aloud()}" aria-label="Responder em voz alta"></button></div>` : ''}
+      ${COPIES.of('speak', VOICE_NUMBERS, e)}
       <button class="btn out is-wide" data-a="fala-verificar">${ic('refresh', 'ic-s')}Verificar de novo</button>
       ${f.pronta || f.fora ? '' : html`<div class="how-to">${rowTitle('info', 'Como configurar')}</div><ol class="instructions">${!ofHome().ha ? html`<li>Cole a chave do Gemini ou do ChatGPT mais abaixo.</li><li>Toque em Verificar de novo e escolha essa IA na lista.</li>` : html`
         <li>Com o ${site('https://www.nabucasa.com/', 'Home Assistant Cloud')}, a fala para texto já vem pronta.</li>

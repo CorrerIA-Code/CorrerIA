@@ -27,6 +27,10 @@ def schedule_post(p, c, person, login):
         return {"arquivo": PROG.download(c.get("endereco"))}
     if r == "diferenca":
         return {"texto": PROG.difference(pid)}
+    if r == "passos":
+        return {"passos": PROG.steps(pid)}
+    if r == "antigos":
+        return PROG.older(pid)
     if r == "pedir":
         PROG.ask_for(c.get("texto"), str(c.get("projeto") or ""), str(c.get("programa") or "auto"), who)
     elif r == "continuar":

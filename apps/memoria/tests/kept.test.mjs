@@ -3,10 +3,10 @@ import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { DELETED_ONES, SHEETS, STORES, Stored } from "../rootfs/app/data/kept.js";
+import { DELETED_ONES, SHEETS, Stored } from "../rootfs/app/data/kept.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { appDatabase, untouched } from "../rootfs/app/data/tables.js";
-import { Backups, MAX_BACKUPS } from "../rootfs/app/data/data.js";
+import { Backups } from "../rootfs/app/data/data.js";
 import { home } from "./fixtures/home.mjs";
 import { fakeLog, kept, tmpDir } from "./_helpers.mjs";
 import { until, close, enable } from "./_server.mjs";
@@ -110,16 +110,25 @@ describe("Apagados", () => {
     assert.deepEqual([itemList(), store.guardados.folhas.size, store.guardados.sujos.size], [[], 0, 0]);
   });
 
-  it("a lista guarda todos os dos últimos 30 dias, quantos forem e do tamanho que forem; o mais novo vem primeiro", () => {
+  it("a lista guarda todos os do prazo da casa, quantos forem e do tamanho que forem; o mais novo vem primeiro", () => {
     const g = new Stored(appDatabase(tmpDir(), fakeLog()), fakeLog(), { agora: () => T0 });
     const block = { id: "b00001", name: "Mercado" };
     const deletes = (id, text) => g.didDelete("folha", block, [{ id, text }]);
-    for (let i = 0; i < 400; i++) deletes(`p${i}`, "x");
-    assert.deepEqual([g.itens.length, g.itens[0].folhas[0].id], [400, "p399"]);
+    for (let i = 0; i < 1000; i++) deletes(`p${i}`, "x");
+    assert.deepEqual([g.itens.length, g.itens[0].folhas[0].id], [1000, "p999"]);
+    g.options = () => ({ apagados_dias: 90 });
+    g.agora = () => T0 + 60 * DAY;
+    assert.equal(g.fora({ blocks: [], pages: [] }).length, 1000, "com 90 dias, os de dois meses atrás ficam");
+    g.options = () => ({ apagados_dias: 0 });
+    g.agora = () => T0 + 9000 * DAY;
+    assert.equal(g.fora({ blocks: [], pages: [] }).length, 1000, "com o Sempre, nenhum sai");
+    g.options = () => ({});
+    assert.equal(g.fora({ blocks: [], pages: [] }).length, 0);
+    g.agora = () => T0;
     deletes("grande", "x".repeat(6e6));
-    assert.deepEqual([g.itens.length, g.itens[0].folhas[0].id], [401, "grande"]);
+    assert.deepEqual([g.itens.length, g.itens[0].folhas[0].id], [1001, "grande"]);
     g.didDelete("folha", undefined, [{ id: "p1", text: "x" }]);
-    assert.equal(g.itens.length, 401);
+    assert.equal(g.itens.length, 1001, "sem o bloco, não entra");
   });
 
   it("um arquivo que não abre ou com itens estranhos recomeça só no que está ruim; não gravar vai para o log", () => {
@@ -240,7 +249,7 @@ describe("Versões desta folha", () => {
     g.willChange({ id: "p3", text: "de ontem", updated: T0 - DAY }, true);
     g.limpa({ blocks: [], pages: [{ id: "p1" }] });
     assert.deepEqual([...g.folhas.keys()], ["p1", "p3"]);
-    g.agora = () => T0 + STORES;
+    g.agora = () => T0 + 30 * DAY;
     g.limpa({ blocks: [], pages: [] });
     assert.equal(g.folhas.size, 0);
   });
@@ -313,7 +322,6 @@ describe("a pasta share", () => {
     await b.create(home(Date.now()), "1.0.0");
     assert.equal(b.falta(), false);
     assert.equal(b.falta(Date.now() + 8 * DAY), true);
-    assert.equal(MAX_BACKUPS, 10);
     fs.writeFileSync(path.join(dir, "arquivo"), "");
     assert.equal(new Backups({ dir: path.join(dir, "arquivo") }).falta(), false);
   });

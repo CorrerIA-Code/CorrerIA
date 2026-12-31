@@ -46,6 +46,7 @@ function files(dir = tmpDir("cronologia-banco-")) {
         [ACCOUNT]: { at: d(-1, 11).toISOString(), by: "", kind: "conta", skipped: true, frac: 0.5 },
         [`${HOME}|u4|${day(0)}`]: { at: d(-1, 12).toISOString(), by: "Beto", kind: "manutencao", moved: { cal: HOME, uid: "u4", start: day(0), end: day(1), day: day(-1), summary: "Limpar o filtro" } },
       },
+      abertas: { [`${HOME}|u10|${day(-90)}`]: 1 },
       parts: { [`${HOME}|u1`]: { done: 0.5, list: [{ frac: 0.5, entry: WATER_PLANTS, by: "Ana", points: 3, at: d(-2, 9).toISOString() }] } },
       sent: { [DOSE]: { targets: ["mobile_app_ana"], on: d(-1, 8).toISOString() } },
       mirror: { [`rot|${HOME}|u1`]: { list: "todo.casa", uid: "t1", type: "rotina", written: { summary: "Regar as plantas", dueKey: `${day(1)} 08:00`, points: 5 } } },
@@ -217,8 +218,8 @@ describe("os dados do CronologIA no banco", () => {
     s.setApp({ alerts: { meds: false, late: 30, caregivers: [] }, de_antes: "ver" }); // como o server.js abre uma casa nova
     clearTimeout(s.timer);
     assert.equal(untouched(s.data), true);
-    const { sent, mirror, ids, kind_cals: kindCals, longe: far, gente: folks, uma_vez: oneTime } = docs.cronologia;
-    assert.equal(untouched({ ...s.data, sent, mirror, ids, kind_cals: kindCals, longe: far, gente: folks, uma_vez: oneTime }), true, "o que o app anota sozinho");
+    const { abertas: leftOpen, sent, mirror, ids, kind_cals: kindCals, longe: far, gente: folks, uma_vez: oneTime } = docs.cronologia;
+    assert.equal(untouched({ ...s.data, abertas: leftOpen, sent, mirror, ids, kind_cals: kindCals, longe: far, gente: folks, uma_vez: oneTime }), true, "o que o app anota sozinho");
     for (const k of ["calendars", "checks", "parts", "med_info", "estoque", "vez", "avisar", "sair", "etiquetas", "preparos", "contagens", "folhas", "malas", "medidas", "carros", "score"]) assert.equal(untouched({ ...s.data, [k]: docs.cronologia[k] }), false, k);
     for (const app of [{ accent: "rosa" }, { alerts: { meds: true } }, { alerts: { meds: false, late: 60 } }, { alerts: { meds: false, late: 30, caregivers: ["Ana"] } }, { people: { Ana: {} , Beto: { pet: true } } }]) assert.equal(untouched({ ...s.data, app }), false, JSON.stringify(app));
     assert.equal(untouched(opens(dir).data), false);

@@ -17,6 +17,7 @@ import { batchArrived } from "./benefit-cards.js";
 import { ADDED, FBEN, otherButton, afterTheOther, sourceChoice } from "./benefit-form.js";
 import { onCards, benefitSource, goalProgress, qtyBen, renewalTxt } from "./benefits.js";
 import { FMETA } from "./goals.js";
+import { NAME, TEXT } from "../shared/text-sizes.js";
 
 /* --------- Ler benefícios com IA: um print, uma foto, um PDF, o texto ou o endereço da página oficial do plano ou do
    cartão (benefit_reading.py no servidor). A IA lista; da página e do texto, só fica o que está escrito lá. A pessoa confere
@@ -190,8 +191,8 @@ function applyAsset(f, x) {
     if (x.renova && f.renova !== x.renova) { f.renova = x.renova; newItem.push('renova'); }
     if (f.tipo === 'saldo' && f.renova === 'nunca' && newItem.includes('valor') && f.desde !== iso(today())) { f.desde = iso(today()); newItem.push('desde hoje'); }
   }
-  if (x.obs && empty('obs')) { f.obs = String(x.obs).slice(0, 80); newItem.push('observação'); }
-  if (x.descricao && empty('descricao')) { f.descricao = String(x.descricao).slice(0, 200); newItem.push('o que é'); }
+  if (x.obs && empty('obs')) { f.obs = String(x.obs).slice(0, TEXT); newItem.push('observação'); }
+  if (x.descricao && empty('descricao')) { f.descricao = String(x.descricao).slice(0, TEXT); newItem.push('o que é'); }
   if (/^https:\/\/\S+$/.test(x.url || '') && empty('url')) { f.url = String(x.url).slice(0, 300); newItem.push('site'); }
   if (x.origem && empty('origem')) { f.origem = x.origem; newItem.push('de onde vem'); }
   return newItem;
@@ -237,23 +238,23 @@ export function saveAndReadBenefits(isOther) {
   const before = swap ? new Map((S.d.beneficios || []).filter(b => b.origem === s.origem && b.tipo !== 'milhas').map(b => [noAccent(b.nome), b])) : new Map();
   const newOnes = s.itens.filter(x => x.on).map(x => {
     const v = before.get(noAccent(x.nome));
-    const b = { id: v ? v.id : 'bn-' + uid(), nome: String(x.nome).slice(0, 60), origem: s.origem || x.origem || '', tipo: x.tipo, renova: x.tipo === 'vantagem' ? 'nunca' : x.renova, desde: (v && v.desde) || hj, usos: v && Array.isArray(v.usos) ? v.usos : [] };
+    const b = { id: v ? v.id : 'bn-' + uid(), nome: String(x.nome).slice(0, NAME), origem: s.origem || x.origem || '', tipo: x.tipo, renova: x.tipo === 'vantagem' ? 'nunca' : x.renova, desde: (v && v.desde) || hj, usos: v && Array.isArray(v.usos) ? v.usos : [] };
     if (x.tipo !== 'vantagem') b.total = +x.total || 0;
     if (x.tipo === 'saldo') b.moeda = x.moeda === 'USD' ? 'USD' : 'BRL';
-    if (x.obs) b.obs = String(x.obs).slice(0, 80);
-    if (x.descricao) b.descricao = String(x.descricao).slice(0, 200);  // O que é e o site
+    if (x.obs) b.obs = String(x.obs).slice(0, TEXT);
+    if (x.descricao) b.descricao = String(x.descricao).slice(0, TEXT);  // O que é e o site
     if (/^https:\/\/\S+$/.test(x.url || '')) b.url = String(x.url).slice(0, 300);
     if (v && v.garantia_meses) b.garantia_meses = v.garantia_meses;  // O tempo que a pessoa escolheu fica
     return b;
   });
   const goals = s.metas.filter(x => x.on).map(x => {
-    const m = { id: 'mt-' + uid(), tipo: x.tipo, origem: s.origem || x.origem || '', valor: +x.valor || 0, ganha: String(x.ganha).slice(0, 60) };
+    const m = { id: 'mt-' + uid(), tipo: x.tipo, origem: s.origem || x.origem || '', valor: +x.valor || 0, ganha: String(x.ganha).slice(0, NAME) };
     if (x.tipo !== 'investido') m.periodo = x.periodo === 'ano' ? 'ano' : 'mes';
-    if (x.tipo === 'plano' && x.plano) m.plano = String(x.plano).slice(0, 40);
+    if (x.tipo === 'plano' && x.plano) m.plano = String(x.plano).slice(0, NAME);
     if (x.trecho) m.trecho = String(x.trecho).slice(0, 160);
     return m;
   });
-  const nxt = s.proximo && s.proximo.on && String(s.origem).startsWith('conta:') ? { id: String(s.origem).slice(6), nivel: String(s.proximo.nivel).slice(0, 30), valor: +s.proximo.valor || 0 } : null;
+  const nxt = s.proximo && s.proximo.on && String(s.origem).startsWith('conta:') ? { id: String(s.origem).slice(6), nivel: String(s.proximo.nivel).slice(0, NAME), valor: +s.proximo.valor || 0 } : null;
   if (!newOnes.length && !goals.length && !nxt) return;
   const nb = newOnes.length, nm = goals.length, theyLeft = swap && (nb || nm) ? staleBen(s.origem) : 0;
   let ok = !nm ? (nb === 1 ? 'Benefício cadastrado' : `${nb} benefícios cadastrados`) : !nb ? (nm === 1 ? 'Oportunidade cadastrada' : `${nm} oportunidades cadastradas`)

@@ -1,17 +1,19 @@
 // Os itens que o app apagou (pela tela ou pelo CorrerIA), com o prazo, as observações, a
-// repetição, os pontos, o cômodo, o equipamento, quem faz e os anexos. Ficam 30 dias, o mesmo tempo dos arquivos dos anexos (sweepPhotos, no
-// server.js), no banco (o apagados do data/tables.js). Não vão no Exportar nem no backup. Um erro ao ler ou gravar só vai para o log: nunca segura
+// repetição, os pontos, o cômodo, o equipamento, quem faz e os anexos. Ficam o prazo que a casa escolheu, com os arquivos dos anexos (sweepPhotos, no
+// services/copies.js), no banco (o apagados do data/tables.js). Não vão no Exportar nem no backup. Um erro ao ler ou gravar só vai para o log: nunca segura
 // nem derruba o pedido de apagar. O que não deu para ler nunca é gravado por cima.
 import crypto from "node:crypto";
 import { taskKey } from "../helpers/task-key.js";
+import { daysOf } from "../shared/kept-copies.js";
 
-export const STORES = 30 * 86400000;
+const DAY = 86400000;
 
 const itemOk = (x) => !!x && typeof x.id === "string" && Number.isFinite(x.em) && typeof x.lista === "string" && !!x.item && typeof x.item.summary === "string" && !!x.tinha;
 
 export class Stored {
   /** banco: o shared/database.js; agora: o relógio (os testes trocam). */
-  constructor(bank, log, { agora: now = () => Date.now() } = {}) {
+  constructor(bank, log, { agora: now = () => Date.now(), options = () => ({}) } = {}) {
+    this.options = options; // o que a casa escolheu (shared/kept-copies.js)
     this.banco = bank;
     this.log = log;
     this.agora = now;
@@ -49,13 +51,18 @@ export class Stored {
     this.gravar();
   }
 
-  /** Os dos últimos 30 dias que não voltaram: o de um nome que está de novo na lista sai. nomes(lista): as chaves de lá. */
+  /** Os que estão no prazo e não voltaram: o de um nome que está de novo na lista sai. nomes(lista): as chaves de lá. */
   fora(names) {
-    const limit = this.agora() - STORES;
+    const limit = this.agora() - daysOf(this.options(), "apagados_dias") * DAY;
     return this.itens.filter((x) => x.em > limit && !names(x.lista).has(taskKey(x.item.summary)));
   }
 
-  /** Os que fizeram 30 dias saem do arquivo. */
+  /** Os arquivos dos anexos de quem está aqui: esperam com ele. */
+  files() {
+    return new Set(JSON.stringify(this.itens).match(/\b[a-f0-9]{16}\.(?:jpg|png|pdf)\b/g) || []);
+  }
+
+  /** Os que passaram do prazo saem do arquivo. */
   limpa() {
     const theyStay = this.fora(() => new Set());
     if (theyStay.length === this.itens.length) return;

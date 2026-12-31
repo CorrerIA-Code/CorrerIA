@@ -15,11 +15,11 @@ const ctx = () => ({
 const NOW = new Date(2026, 10, 2, 9, 30);
 
 describe("cleanChat", () => {
-  it("keeps the last 16 turns of the person and the AI, without empty ones", () => {
+  it("keeps the whole conversation of the person and the AI, without empty ones", () => {
     const messages = [{ role: "system", text: "x" }, { role: "user", text: "  " }, ...Array.from({ length: 20 }, (_, i) => ({ role: i % 2 ? "ia" : "user", text: `m${i}` }))];
     const c = cleanChat({ messages, context: ctx() });
-    assert.equal(c.messages.length, 16);
-    assert.equal(c.messages[15].text, "m19");
+    assert.equal(c.messages.length, 20);
+    assert.equal(c.messages[19].text, "m19");
     assert.ok(c.messages.every((m) => m.role === "user" || m.role === "ia"));
   });
   it("checks the lists: valid ids only, item texts on one line, dates as AAAA-MM-DD, no negative points", () => {

@@ -15,7 +15,7 @@ NO_MEDIA = "Não consegui preparar o arquivo para a IA. Confira se há espaço l
 OCTET = {"Content-Type": "application/octet-stream"}
 PCM = b"\x01\x00" * 16000  # 1 segundo de áudio
 VOICE_MIN = int(16000 * 2 * 0.4)
-VOICE_MAX = 16000 * 2 * 125
+VOICE_MAX = 16000 * 2 * 305
 DISABLED_ONE = "A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações."
 NO_HA = "O InventarIA não consegue falar com o Home Assistant. Reinicie o InventarIA em Configurações › Aplicativos do Home Assistant."
 
@@ -186,8 +186,8 @@ class Simulated(IaCase):
             with self.subTest(bytes=len(pcm)):
                 self.error("POST", "api/voice", None, 422, "Não ouvi nada. Toque no microfone e fale.", raw=pcm, headers=OCTET)
 
-    def test_audio_de_mais_de_2_minutos(self):
-        self.error("POST", "api/voice", None, 413, "Fale até 2 minutos de cada vez.", raw=b"\x00" * (VOICE_MAX + 2), headers=OCTET)
+    def test_audio_de_mais_de_5_minutos(self):
+        self.error("POST", "api/voice", None, 413, "Fale até 5 minutos de cada vez.", raw=b"\x00" * (VOICE_MAX + 2), headers=OCTET)
 
     def test_audio_muito_maior_recusado_sem_guardar(self):
         self.error("POST", "api/voice", None, 413, "Arquivo grande demais.", raw=b"\x00" * (VOICE_MAX + 1025), headers=OCTET)

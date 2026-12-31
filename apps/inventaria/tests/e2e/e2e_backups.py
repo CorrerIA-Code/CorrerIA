@@ -183,13 +183,13 @@ async def body(r, p):
     row = "document.querySelector('#p-backup .opts li')"
     r.eq(await sentence(), [], "com espaço, nada a dizer")
     r.eq(await pg.evaluate(f"(l => [l.querySelector('b').textContent.trim(), l.querySelector('.ot > span').textContent.trim(), l.querySelector('input').checked, l.querySelector('input').getAttribute('role')])({row})"),
-         ["Criar backup sozinho", "Um por semana. Ficam os 10 últimos.", True, "switch"], "a chave Criar backup sozinho, ligada de início, com a frase")
+         ["Criar backup sozinho", "Um por semana.", True, "switch"], "a chave Criar backup sozinho, ligada de início, com a frase")
     r.check(await pg.evaluate(f"(() => {{ const b = document.querySelector('#p-backup .sec-action').getBoundingClientRect(), l = {row}.getBoundingClientRect(), d = document.querySelector('#p-backup .opts li b').getBoundingClientRect().top - b.bottom; return d >= 16 && d <= 40 && Math.abs(b.width - l.width) < 2; }})()"),
             "embaixo dos botões, com o espaço de sempre e na mesma largura")
     without["sem_espaco"] = True
     await r.open(pg, "#/config", ".more-tabs")
     await r.open(pg, "#/config/dados", ".more-tabs")
-    NO_SPACE = "O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço."
+    NO_SPACE = "O backup sozinho está parado: falta espaço livre no Home Assistant. Libere espaço."
     r.eq(await sentence(), [NO_SPACE], "com menos de 2 GB livres, a frase embaixo dos botões")
     r.check(await pg.is_enabled('[data-act="backup-create"]'), "e o Criar backup continua valendo")
     r.check(await pg.evaluate(OVERFLOW), "nada passa da largura")

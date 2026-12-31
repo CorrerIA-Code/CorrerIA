@@ -207,10 +207,10 @@ class Instructions(UnitBase):
         self.assertLess(b, c)
 
     def test_so_as_ultimas_mensagens(self):
-        many = msgs(*[f"m{i}" for i in range(30)])
-        p = server.chat_prompt(many, {}, None)
-        self.assertNotIn("Pessoa: m0\n", p)
-        self.assertIn("m29", p)
+        p = server.chat_prompt(msgs(*[f"m{i}" for i in range(300)]), {}, None)
+        self.assertEqual([f"m{i}\n" in p for i in (0, 150, 299)], [True] * 3, "a conversa inteira")
+        p = server.chat_prompt(msgs(*[f"m{i} " + "x" * 3000 for i in range(60)]), {}, None)
+        self.assertEqual([f"m{i} x" in p for i in (0, 15, 25, 59)], [False, False, True, True], "a comprida demais: as mais velhas saem primeiro")
 
     def test_dados_da_tela_vao_junto(self):
         self.assertIn("Item na tela: SAL-007", server.chat_prompt(msgs("isso vale quanto?"), {"view": "item", "item": TV}, None))
@@ -278,13 +278,15 @@ class Question(UnitBase):
         ha.ai_error = (429, "RESOURCE_EXHAUSTED quota")
         self.assertApiError(502, server.ai_chat, {"messages": msgs("oi")}, None, msg_part="chegou ao limite de uso")
 
-    def test_mensagem_longa_cortada(self):
+    def test_mensagem_longa_inteira(self):
         ha = self.fake_ha()
         ha.ai_reply = lambda kind, payload: "ok"
-        server.ai_chat({"messages": msgs("x" * 5000)}, None)
+        server.ai_chat({"messages": [*msgs("y" * 5000), {"role": "assistant", "text": "ok"}, *msgs("x" * 5000)]}, None)
         instr = ha.calls("POST", "/core/api/services/ai_task")[-1]["body"]["instructions"]
-        self.assertIn("x" * server.CHAT_MAX_CHARS, instr)
-        self.assertNotIn("x" * (server.CHAT_MAX_CHARS + 1), instr)
+        self.assertIn("x" * 5000, instr, "a de agora vai inteira")
+        self.assertNotIn("y" * (server.CHAT_MAX_CHARS + 1), instr, "as de antes, o começo")
+        self.assertIn("y […]", instr, "e a IA sabe que há mais")
+        self.assertApiError(400, server.ai_chat, {"messages": msgs("x" * (server.CHAT_MESSAGE + 1))}, None, msg_part="Mande em partes")
 
     def test_conta_no_uso_da_ia(self):
         with mock.patch.object(server, "AI_MOCK", True), mock.patch.object(server.time, "sleep"):
@@ -331,10 +333,9 @@ class Question(UnitBase):
         with mock.patch.object(server, "AI_MOCK", True), mock.patch.object(server.time, "sleep"):
             jpg = base64.b64encode(b"\xff\xd8\xff\xe0" + b"\1" * 60).decode()
             self.assertApiError(400, server.ai_chat, {"messages": msgs("oi"), "anexos": [{"b64": base64.b64encode(b"texto").decode()}]}, None, msg_part="não abriu")
-            self.assertApiError(400, server.ai_chat, {"messages": msgs("oi"), "anexos": [{"b64": jpg}] * 7}, None, msg_part="No máximo 6")
-            # Os PDFs junto com as fotos, até 6
+            # Os PDFs junto com as fotos, quantos vierem
             pdf = base64.b64encode(b"%PDF-1").decode()
-            self.assertEqual(len(server.chat_attachments({"anexos": [{"b64": jpg}] * 4 + [{"b64": pdf}, {"b64": pdf}]})), 6)
+            self.assertEqual(len(server.chat_attachments({"anexos": [{"b64": jpg}] * 9 + [{"b64": pdf}, {"b64": pdf}]})), 11)
             res = server.ai_chat({"messages": msgs("oi"), "anexos": [{"b64": jpg}]}, None)
             self.assertEqual(res["reply"], server.MOCK_CHAT_FILE)
         self.assertEqual(server.usage_summary()["recent"][0]["images"], 1, "o uso conta o arquivo")

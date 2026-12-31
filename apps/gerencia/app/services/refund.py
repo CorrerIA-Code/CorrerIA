@@ -13,12 +13,13 @@ import math
 import re
 
 from services import calc
+from services.number_options import NUMBERS
+from shared import house_numbers
 from shared.live_tables import bundled
 
 TO_WHOM = {"plano": "Plano de saúde", "empresa": "Empresa", "pessoa": "Uma pessoa", "outro": "Outro"}
 DUE_DATE = 30  # o que a tela propõe para quem não é o plano
-DUE_DATE_MAX = 365
-DAYS_LEFT = 7  # sem pedir há tantos dias, entra nos Avisos
+DUE_DATE_MAX = 3650
 CATEGORY = "c-reembolso"
 NO_CATEGORY = ("", None, "c-outros-receb")
 OF_RECURRING = ("a", "nome", "espera", "prazo")
@@ -252,9 +253,9 @@ def notices(d, today):
     """[{id, titulo, texto, n, valor}]: o que pede ação, uma linha para cada coisa: o prazo que passou e o que falta pedir."""
     if not is_enabled(d):
         return []
-    ls, out = open_items(d, today), []
+    ls, out, wait = open_items(d, today), [], house_numbers.get(NUMBERS, d.get("ajustes"), "reembolso_dias")
     passed = [i for i in ls if i["passou"]]
-    missing = [i for i in ls if i["estado"] == "pedir" and i["dias"] >= DAYS_LEFT]
+    missing = [i for i in ls if i["estado"] == "pedir" and i["dias"] >= wait]
     if passed:
         i = passed[0]
         out.append({"id": "reembolso:prazo", "n": len(passed), "valor": round(sum(x["espera"] for x in passed), 2),

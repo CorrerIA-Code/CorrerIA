@@ -45,7 +45,7 @@ export const DataMixin = (Base) =>
           ["braces", "Dados completos (JSON)", "Todos os campos, para backup ou para outro sistema.", ["json", "Baixar JSON"]],
           ["archive", "Tudo (ZIP)", "As listas inteiras, até o que já foi concluído, a planilha e as configurações do ResolvIA num arquivo só.", ["zip", "Baixar ZIP"]],
         ],
-        apagados: "O que você apaga nas listas fica aqui por 30 dias.",
+        apagados: `O que você apaga nas listas fica aqui ${this._keptFor()}.`,
         mais: this._tablesCard(),
         importar: {
           lead: "Um .zip ou .json exportado pelo ResolvIA, sem duplicar.",

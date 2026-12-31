@@ -110,11 +110,11 @@ class CreateItem(ItemsCase):
         self.error("POST", "api/items", {"room": "varanda", "name": "X", "details": "d" * 4001}, 400,
                   "O campo detalhes passou do limite de 4000 caracteres.")
 
-    def test_zona_acima_de_120_recusada(self):
-        self.error("POST", "api/items", {"room": "varanda", "name": "X", "zone": "z" * 121}, 400, "O campo zona passou do limite de 120 caracteres.")
+    def test_zona_comprida_demais_recusada(self):
+        self.error("POST", "api/items", {"room": "varanda", "name": "X", "zone": "z" * 201}, 400, "O campo zona passou do limite de 200 caracteres.")
 
-    def test_quantidade_acima_de_30_recusada(self):
-        self.error("POST", "api/items", {"room": "varanda", "name": "X", "qty": "q" * 31}, 400, "O campo quantidade passou do limite de 30 caracteres.")
+    def test_quantidade_comprida_demais_recusada(self):
+        self.error("POST", "api/items", {"room": "varanda", "name": "X", "qty": "q" * 201}, 400, "O campo quantidade passou do limite de 200 caracteres.")
 
     def test_quantidade_vazia_ou_so_espacos_vira_1(self):
         for q in ("", "   ", None):
@@ -151,12 +151,11 @@ class CreateItem(ItemsCase):
     def test_foto_repetida_entra_uma_vez(self):
         self.assertEqual(self.new_item(photos=["sala-1.jpg", "sala-2.jpg", "sala-1.jpg"])["photos"], ["sala-1.jpg", "sala-2.jpg"])
 
-    def test_doze_fotos_aceitas_e_treze_recusadas(self):
+    def test_muitas_fotos_num_item(self):
         photos = sorted(f for f in os.listdir(self.app.path("data", "photos")) if f.endswith(".jpg"))
-        while len(photos) < 13:
+        while len(photos) < 25:
             photos.append(self.upload_photo())
-        self.assertEqual(len(self.new_item(photos=photos[:12])["photos"]), 12)
-        self.error("POST", "api/items", {"room": "varanda", "name": "X", "photos": photos[:13]}, 400, "Use no máximo 12 fotos por item.")
+        self.assertEqual(len(self.new_item(photos=photos[:25])["photos"]), 25)
 
     def test_fotos_que_nao_sao_lista_recusadas(self):
         for photos in ("sala-1.jpg", {"sala-1.jpg": 1}, 3):
@@ -427,14 +426,14 @@ class Batch(ItemsCase):
         self.assertEqual(set(out), {"items", "rev", "rooms"})
         self.assertEqual([r["id"] for r in out["rooms"]], [r["id"] for r in self.app.data()["rooms"]])
 
-    def test_lote_de_60_aceito(self):
-        st, out = self.batch({"items": [{"room": "quarto", "name": f"Livro {n}"} for n in range(60)]})
-        self.assertEqual((st, len(out["items"])), (201, 60))
+    def test_lote_de_150_aceito(self):
+        st, out = self.batch({"items": [{"room": "quarto", "name": f"Livro {n}"} for n in range(150)]})
+        self.assertEqual((st, len(out["items"])), (201, 150))
 
     def test_sem_itens_mensagem(self):
         for body in ({}, {"items": []}, {"items": None}, {"items": {"room": "sala"}}):
             with self.subTest(body=body):
-                self.error("POST", "api/items/batch", body, 400, "Envie de 1 a 60 itens.")
+                self.error("POST", "api/items/batch", body, 400, "Escolha pelo menos um item para adicionar.")
 
     def test_item_ruim_traz_a_mensagem_dele_e_nada_entra(self):
         r0 = self.rev()
@@ -477,7 +476,7 @@ class Batch(ItemsCase):
 
     def test_foto_do_comodo_ruim_nao_deixa_itens_pela_metade(self):
         n, r0 = len(self.app.data()["items"]), self.rev()
-        for room_photo in ({"room": "cozinha", "file": "sala-2.jpg", "label": "x" * 161}, "sala-2.jpg"):
+        for room_photo in ({"room": "cozinha", "file": "sala-2.jpg", "label": "x" * 201}, "sala-2.jpg"):
             with self.subTest(roomPhoto=str(room_photo)[:30]):
                 st, _, out = self.app.post("api/items/batch", {"items": [{"room": "cozinha", "name": "Fantasma"}], "roomPhoto": room_photo})
                 self.assertGreaterEqual(st, 400, out)

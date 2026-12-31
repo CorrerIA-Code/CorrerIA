@@ -66,7 +66,7 @@ A etiqueta do patrimônio, o **Procurar** e o **Resumo**: o mais valioso, o maio
 Estes só informam ou lembram:
 
 - **Pilhas fracas**: os itens ligados a um aparelho com a bateria fraca (20% ou menos, ou o que a casa escolheu no CorrerIA, em **Configurações › Opções › Avisos › Avisar a bateria com**), com o tipo da pilha. O carrinho põe a pilha na lista do EconomIA. Um item sem o tipo da pilha, ou de bateria recarregável, não aparece.
-- **Garantias vencendo**: as que acabam nos próximos 30 dias. **Dá para devolver**: o que veio pela internet e está no prazo de desistir da compra. **Bilhetes para emitir**: o que foi comprado num cartão com garantia a mais e está sem o bilhete.
+- **Garantias vencendo**: as que acabam logo, com a antecedência que você escolheu para o aviso. **Dá para devolver**: o que veio pela internet e está no prazo de desistir da compra. **Bilhetes para emitir**: o que foi comprado num cartão com garantia a mais e está sem o bilhete.
 - **Cômodos**, **Bens** e **Últimos cadastros**.
 
 Se um cartão não carregou, ele traz o **Tentar de novo**. Quando a conexão volta, carrega sozinho.
@@ -101,7 +101,7 @@ O **Nome** vem primeiro. Os outros campos fecham num toque no título e mostram 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/catalogar.webp" width="260" alt="Catalogar itens com IA"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/ia.png" width="260" alt="Itens de uma foto"></p>
 
-Tire uma foto de uma prateleira ou de um canto e toque em **Catalogar**: a IA lista os objetos com nome, categoria, quantidade e uma sugestão de valor. Você confere, ajusta e escolhe o que entra. O que parece já cadastrado e o que a IA não tem certeza vêm marcados.
+Tire uma foto de uma prateleira ou de um canto e toque em **Catalogar**: a IA lista os objetos com nome, categoria, quantidade e uma sugestão de valor. Se algum ficar de fora, a tela pede outra foto, mais de perto. Você confere, ajusta e escolhe o que entra. O que parece já cadastrado e o que a IA não tem certeza vêm marcados.
 
 Dentro de um cômodo, os itens vão para ele. Fora, a IA reconhece o cômodo da foto; se não souber, você escolhe. **Guardar esta foto**, em **Opções**, põe a foto nas do cômodo.
 
@@ -137,7 +137,7 @@ Se sobrar item sem marca, o **Terminar** pergunta o que vale para eles. No fim, 
 
 Embaixo do nome do cômodo: um PDF com etiquetas para a porta, a estante ou a caixa do depósito, com o nome, o código e um QR Code. A câmera do celular abre o InventarIA com a lista do que há ali.
 
-- Com as zonas ligadas, escolha **O cômodo todo**, uma zona ou várias. O **Tamanho** é **Pequena** (6 × 4 cm, 21 por folha), **Média** (10 × 7 cm, 8 por folha) ou **Grande** (20 × 14 cm, 2 por folha). **Quantas** vai até 200 por vez. Ao imprimir, escolha o tamanho real (100%).
+- Com as zonas ligadas, escolha **O cômodo todo**, uma zona ou várias. O **Tamanho** é **Pequena** (6 × 4 cm, 21 por folha), **Média** (10 × 7 cm, 8 por folha) ou **Grande** (20 × 14 cm, 2 por folha). **Quantas** diz quantas de cada. Ao imprimir, escolha o tamanho real (100%).
 - **O endereço no QR Code** é o do Home Assistant (**Configurações > Sistema > Rede**) ou o de por onde você abriu o InventarIA. A janela diz se ele abre em casa e fora ou só no Wi-Fi de casa. O QR Code não abre nada para quem é de fora: a pessoa precisa entrar no seu Home Assistant.
 - Mudou o nome da zona, imprima de novo: a etiqueta antiga passa a abrir o cômodo todo.
 
@@ -174,12 +174,12 @@ Por nome, marca, detalhe, código ou por quem está com o item, sem se preocupar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/juntar.webp" width="260" alt="Juntar"></p>
 
-Com 2 a 6 itens do mesmo tipo marcados no **Selecionar**, para o que foi cadastrado duas vezes e para unidades iguais. Em **Qual fica?**, o que tem mais informação já vem marcado. Ele recebe as fotos (até 12), os anexos (até 6) e o que tinha vazio. Em **Quantidade**:
+Com dois ou mais itens do mesmo tipo marcados no **Selecionar**, para o que foi cadastrado duas vezes e para unidades iguais. Em **Qual fica?**, o que tem mais informação já vem marcado. Ele recebe as fotos, os anexos e o que tinha vazio. Em **Quantidade**:
 
 - **Somar**: a quantidade e o valor somam (duas cadeiras iguais).
 - **É o mesmo item**: ficam a quantidade e o valor do que fica.
 
-O que fica passa a responder pelos nomes dos outros: na busca, na **Nota fiscal**, nas compras do EconomIA, nas tarefas do ResolvIA e nas anotações do MemorIA. O **Desfazer** devolve tudo. Depois, os outros ficam 30 dias nos **Apagados**; trazer um de volta não tira do que ficou o que ele já recebeu.
+O que fica passa a responder pelos nomes dos outros: na busca, na **Nota fiscal**, nas compras do EconomIA, nas tarefas do ResolvIA e nas anotações do MemorIA. O **Desfazer** devolve tudo. Depois, os outros ficam nos **Apagados**; trazer um de volta não tira do que ficou o que ele já recebeu.
 
 ### Categorias
 
@@ -214,7 +214,9 @@ Os bens contam no patrimônio, na busca e na Conversa, mas ficam fora dos cômod
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/fipe.webp" width="260" alt="A Tabela FIPE"></p>
 
-Num **Veículo**, o editor tem o campo **Tabela FIPE**: escreva o código e o ano-modelo, como `001234-5 2020` (o código está no site da FIPE e em muitos documentos do seguro). A ficha mostra o valor do mês. **Usar este valor** troca o valor do bem, com **Desfazer**; sem esse toque, o seu continua. A consulta usa a BrasilAPI, grátis. Se ela não responde, entra uma segunda fonte aberta, a [Fipe API](https://deividfortuna.github.io/fipe/). Se nenhuma responde, aparece o último valor, com o dia em que foi lido. A FIPE é um preço médio, não uma avaliação do seu veículo.
+Num **Veículo**, o editor tem o campo **Tabela FIPE**. Toque em **Escolher marca e modelo**, diga se é carro, moto ou caminhão e escolha a marca, o modelo e o ano: o código entra sozinho. Se você já tem o código (ele está em muitos documentos do seguro), escreva com o ano-modelo, como `001234-5 2020`. A ficha mostra o valor do mês. **Usar este valor** troca o valor do bem, com **Desfazer**; sem esse toque, o seu continua. A consulta e as listas usam a BrasilAPI, grátis. Se ela não responde, entra uma segunda fonte aberta, a [Fipe API](https://deividfortuna.github.io/fipe/). Se nenhuma responde, aparece o último valor, com o dia em que foi lido. A FIPE é um preço médio, não uma avaliação do seu veículo.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/fipe-escolher.webp" width="260" alt="A janela Escolher marca e modelo"></p>
 
 ### O carro no CronologIA
 
@@ -283,7 +285,9 @@ Ligue lá os **Consumíveis do InventarIA**, nas Opções, em Reposição. A fic
 
 Ligue **Controlar garantia** em **Mais › Configurações › Opções › Garantia** (numa instalação nova, começa desligado). Cada item da casa e cada bem ganha a **Garantia até**: **Sem garantia**, **Em 1 ano**, **Em 2 anos** ou **Outra data**. Desligado, a garantia some, e a data gravada fica.
 
-**Avisar a garantia que vence** (desligado de início): uma mensagem no celular quando faltam 30 dias, no **Horário** escolhido (10:00 de início), para quem está em **Quem recebe**. As do dia vão numa mensagem só, e a mesma garantia não avisa duas vezes, a não ser que a data mude.
+**Avisar a garantia que vence** (desligado de início): uma mensagem no celular antes de ela acabar, no **Horário** escolhido (10:00 de início), para quem está em **Quem recebe**. As do dia vão numa mensagem só, e a mesma garantia não avisa duas vezes, a não ser que a data mude.
+
+Quem demora para marcar a assistência pode pedir o aviso mais cedo, em **Garantia: quantos dias antes**. O cartão **Garantias vencendo** do Agora usa o mesmo prazo. O gráfico tem o dele: **O gráfico mostra as que acabam nos próximos**.
 
 ### Devolver
 
@@ -295,7 +299,7 @@ O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo,
 2. A ficha mostra **Devolver até**, e o Agora ganha o cartão **Dá para devolver**.
 
 - Passado o prazo de devolver, a ficha mostra **Reclamar de defeito até**: o prazo da lei para um produto durável (art. 26). Com a **Garantia até** preenchida, ele conta depois dela, porque a garantia da loja soma com a da lei (art. 50). Se o termo diz que o prazo da lei já está dentro dela, vale a data do termo.
-- **Avisar o prazo de devolver** (desligado de início) manda uma mensagem quando faltam 2 dias, no mesmo **Horário** e para as mesmas pessoas do aviso da garantia.
+- **Avisar o prazo de devolver** (desligado de início) manda uma mensagem antes de o prazo acabar, no mesmo **Horário** e para as mesmas pessoas do aviso da garantia. **Devolver: quantos dias antes** diz com quanta antecedência.
 - Na loja física, a troca de um produto sem defeito depende da regra da loja.
 - Os prazos vêm da tabela **Prazos do Código do Consumidor**, que o InventarIA busca todo dia. O dia e a fonte ficam em **Mais › Configurações › Dados › Tabelas**, com o **Atualizar agora**.
 
@@ -303,7 +307,7 @@ O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo,
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/garantia-cartao.webp" width="260" alt="O cartão GerencIA"></p>
 
-Alguns cartões de crédito aumentam a garantia do que você compra neles, de graça. O comum é dobrar a do fabricante, com até 1 ano a mais. Para valer, a compra é paga com o cartão, e você emite o **bilhete** do seguro no site do cartão, antes do defeito e enquanto a garantia do fabricante vale. As regras mudam com o banco e o cartão: o InventarIA só lembra, quem confirma é o banco.
+Alguns cartões de crédito aumentam a garantia do que você compra neles, de graça. O comum é dobrar a do fabricante, até um limite que cada cartão diz. Para valer, a compra é paga com o cartão, e você emite o **bilhete** do seguro no site do cartão, antes do defeito e enquanto a garantia do fabricante vale. As regras mudam com o banco e o cartão: o InventarIA só lembra, quem confirma é o banco.
 
 1. No **GerencIA**, em Benefícios, cadastre a **Garantia estendida** na conta do cartão e escolha até quanto tempo ele dá a mais.
 2. Aqui, ligue a **Garantia do cartão**, em **Mais › Configurações › Integrações › GerencIA** (vem desligada; precisa do **Controlar garantia**).
@@ -389,14 +393,14 @@ O EconomIA recebe o nome, a quantidade e o valor de cada item, a loja, o dia e o
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/anexos.webp" width="260" alt="Os Anexos"></p>
 
-Ligue **Usar anexos** em **Mais › Configurações › Opções › Anexos** (desligado de início). A ficha de um item da casa ou de um bem ganha a seção **Anexos**: a nota fiscal, o certificado de garantia, o manual, a escritura, o IPVA, o seguro. São até 6 por item, de 15 MB cada: PDF, JPG, PNG ou WebP. Cada vendido, em **Mais › Vendas**, também tem. Cômodos, consumíveis e categorias, não.
+Ligue **Usar anexos** em **Mais › Configurações › Opções › Anexos** (desligado de início). A ficha de um item da casa ou de um bem ganha a seção **Anexos**: a nota fiscal, o certificado de garantia, o manual, a escritura, o IPVA, o seguro. Cabem quantos você quiser, de até 15 MB cada: PDF, JPG, PNG ou WebP. Cada vendido, em **Mais › Vendas**, também tem. Cômodos, consumíveis e categorias, não.
 
 - **Baixar**: o arquivo, com o nome que ele tinha.
 - **Ler com a IA** (com **Usar IA**): sugere a **data da compra**, o **valor**, a **loja** e o fim da **garantia**. Você marca o que usar e toca em **Usar os marcados**, com **Desfazer**. A data da compra vira a data do valor. Número de série, IMEI, telefone, CPF, CNPJ, cartão, conta e boleto ficam de fora.
 - **Mandar ao Gemini Notebook** (com o CorrerIA conectado a ele): o arquivo vai como está; se tiver o número de série, ele vai junto, e o InventarIA pergunta antes. A linha mostra **Na fila**, **Enviado em 13/12**, **Já estava no Gemini Notebook** ou o erro.
 - **Apagar**, com a confirmação: o arquivo sai de vez.
 
-Os anexos de um item apagado ficam 30 dias e depois saem. Eles vão no ZIP do Exportar e no backup. O CSV, os sensores, a Conversa e os outros módulos nunca recebem o conteúdo: o CorrerIA vê só os nomes.
+Os anexos de um item apagado ficam com ele nos **Apagados** e saem junto. Eles vão no ZIP do Exportar e no backup. O CSV, os sensores, a Conversa e os outros módulos nunca recebem o conteúdo: o CorrerIA vê só os nomes.
 
 ### A nota no e-mail
 
@@ -543,7 +547,7 @@ As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada.
 
 Duas chaves opcionais, com cota grátis, em **Mais › Configurações › Integrações**. Funcionam também com **Usar IA** desligado. Só quem administra põe, troca e apaga as chaves; elas ficam só no Home Assistant. O quadro no topo mostra quanto da cota do mês foi usado.
 
-- **Google Cloud Vision** (com fotos grátis todo mês): o **Identificar pela foto** da ficha consulta o Vision primeiro, só com a foto do item. O InventarIA para em 90% das grátis e volta no dia 1º. O quadro no topo mostra o limite.
+- **Google Cloud Vision** (com fotos grátis todo mês): o **Identificar pela foto** da ficha consulta o Vision primeiro, só com a foto do item. O InventarIA para antes do fim das grátis e volta no dia 1º; em **Mais opções**, escolha quanto usar. O quadro no topo mostra o limite.
 - **SerpApi** (com buscas grátis todo mês; o cartão mostra quantas faltam): **Fotos da internet**, pelo Google Imagens, e **Preço de mercado**, com anúncios no Google Shopping e no Mercado Livre.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
@@ -607,8 +611,8 @@ Em **Mais › Gráficos**. A frase de cada um fica verde na notícia boa e verme
 
 - **Resumo**: o patrimônio, quantos itens, o valor médio e quantos têm foto.
 - **O que acaba e quando** (com os consumíveis): quantos acabam em cada período, com os primeiros nomes.
-- **Garantias vencendo** (com **Controlar garantia**): as dos próximos 90 dias.
-- **Valiosos sem foto**: os itens da casa de R$ 1 mil ou mais sem foto.
+- **Garantias vencendo** (com **Controlar garantia**): as que acabam logo. Até quando ele olha se escolhe em **Mais › Configurações › Opções › Garantia**.
+- **Valiosos sem foto**: os itens caros da casa que ainda precisam de uma foto. A partir de quanto um item é valioso se escolhe em **Mais › Configurações › Opções › Itens valiosos**.
 - **Gasto de luz**: os itens com medidor, do que mais gasta para o que menos.
 - **Recalls**: os itens com recall aberto, com o **Conferir recalls sozinho**.
 - **Valor dos bens daqui a um ano** (com o **Valor de hoje**): dos últimos 11 meses aos próximos 12, pela taxa de cada categoria.
@@ -638,7 +642,7 @@ Em **Filtros › Tipo**: a lista que a seguradora pede depois de um roubo ou de 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/falar.webp" width="260" alt="O Falar"></p>
 
-O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
+O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São 2 minutos de cada vez, de início; em **Configurações › Integrações › Falar › Mais opções**, escolha de 1 a 5. O que você falou vira texto, e você confere antes de guardar.
 
 Fale os itens: «sofá cinza de três lugares, 2 mil reais; televisão preta de 55 polegadas, 3 mil». Fica também em **Adicionar › Falar os itens**. A IA separa o nome, a categoria, a quantidade e o valor. O valor que você falar vale mais que a estimativa dela.
 
@@ -729,7 +733,7 @@ Desligada, os botões de IA e o **Falar** somem.
 2. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**.
 3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA**, **ChatGPT pelo CorrerIA** ou **OpenRouter pelo CorrerIA**.
 
-- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele, até 5 de cada vez e 20 MB ao todo.
+- A chave fica só no CorrerIA. As fotos e os PDFs vão por ele. Se passarem do tamanho que cabe num pedido, a tela diz.
 - O **OpenRouter pelo CorrerIA** tem modelos grátis, com limite por dia. Ele não lê PDF nem pesquisa na internet, e alguns modelos dele não leem foto.
 - Em **Para pesquisar na internet**, o Claude e o ChatGPT usam a busca na web deles, e o Gemini, a Busca do Google. Não precisa ligar nada no Home Assistant. Com **Igual à de conversar**, a de conversar pelo CorrerIA também pesquisa.
 - Um CorrerIA desatualizado não pesquisa, e os três não aparecem nessa caixa. Atualize o CorrerIA ou escolha uma IA do Home Assistant.
@@ -762,7 +766,7 @@ Sem IA configurada, todo o resto funciona.
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
-- São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
+- As frases vão em toda pergunta à IA, e cada uma gasta um pouco. Quando já somam bastante, o cartão diz quanto. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
 
@@ -916,7 +920,9 @@ As chaves das Integrações não vão junto: em outro Home Assistant, cole cada 
 
 **Criar backup** grava um `.zip` em `share/inventario`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\inventario`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
 
-**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+**Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão também conta. Com pouco espaço livre no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
+
+Em **Mais opções**, você escolhe de quantos em quantos dias ele cria, quantos backups ficam e quanto espaço deixar livre. Cada backup ocupa espaço: o tamanho aparece no **Ver backups**. Com **Todos**, nenhum sai enquanto houver espaço.
 
 As cópias de antes de importar ou restaurar e os `.zip` que você pôs na pasta não são apagados.
 
@@ -924,7 +930,7 @@ As cópias de antes de importar ou restaurar e os `.zip` que você pôs na pasta
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/apagados.webp" width="260" alt="Os Apagados"></p>
 
-Em **Mais › Configurações › Dados › Apagados**: os itens, os bens, os consumíveis, os vendidos e os cômodos apagados nos últimos 30 dias, na tela ou pelo CorrerIA. **Trazer de volta** devolve cada um como era, com as fotos, os anexos, a garantia e o gosto. Se o cômodo não existe mais, o item volta para o cômodo **Sem cômodo**. Passados os 30 dias, as fotos e os anexos saem do disco. A lista não vai no Exportar nem no backup, e o **Começar do zero** esvazia.
+Em **Mais › Configurações › Dados › Apagados**: os itens, os bens, os consumíveis, os vendidos e os cômodos apagados, na tela ou pelo CorrerIA. Ficam 30 dias, ou o tempo que você escolher em **Mais opções**. **Trazer de volta** devolve cada um como era, com as fotos, os anexos, a garantia e o gosto. Se o cômodo não existe mais, o item volta para o cômodo **Sem cômodo**. Passado o prazo, as fotos e os anexos saem do disco. A lista não vai no Exportar nem no backup, e o **Começar do zero** esvazia.
 
 ### Importar
 
@@ -936,7 +942,7 @@ Traz de volta um `.zip` de backup ou um `.json`, do computador ou do celular. O 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
-O InventarIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
+O InventarIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as mais recentes das automáticas e das de antes: uma automática nunca tira a de antes de uma mudança. Quantas ficam, você escolhe em **Mais opções**. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
 ### Se os dados não abrirem
 
@@ -952,6 +958,8 @@ Os outros módulos ficam com o que já tinham lido.
 ### O banco de dados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
+
+Em **Mais opções**, você escolhe por quanto tempo guardar o Uso da IA e, onde há gráficos com histórico, o histórico deles. Nos módulos que guardam fotos, também o tamanho das novas: a maior mostra a letra miúda de um contrato e ocupa mais espaço.
 
 Tudo fica na pasta de dados do InventarIA, que entra no backup do Home Assistant:
 

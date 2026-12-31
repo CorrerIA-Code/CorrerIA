@@ -593,7 +593,7 @@ describe("Store: prizes, periods", () => {
     s.setReward("2026-10-26", "");
     assert.equal(s.data.score.history[0].reward, "");
   });
-  it("closePeriod: newest first, the same key replaced, at most 104; logs fechou", () => {
+  it("closePeriod: newest first, the same key replaced, none goes away; logs fechou", () => {
     const s = fresh();
     for (let i = 0; i < 110; i++) s.closePeriod({ key: `2026-01-${String((i % 28) + 1).padStart(2, "0")}`, start: "x", end: "y", totals: {}, winner: "" }, null);
     assert.equal(s.data.score.history.length, 28, "same keys replaced");
@@ -603,7 +603,7 @@ describe("Store: prizes, periods", () => {
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       t.closePeriod({ key, start: key, end: key, totals: {}, winner: "" }, { key: "next" });
     }
-    assert.equal(t.data.score.history.length, 104);
+    assert.equal(t.data.score.history.length, 110);
     assert.ok(t.data.score.history[0].key > t.data.score.history[1].key);
     assert.deepEqual(t.data.score.current, { key: "next" });
     const last = t.data.score.log.at(-1);
@@ -613,7 +613,7 @@ describe("Store: prizes, periods", () => {
 });
 
 describe("Store: pruning old data", () => {
-  it("drops old points, Extrato lines, prizes, checks and alerts sent", () => {
+  it("old points, Extrato lines and checks go to the old records, alerts sent go away; the prizes stay", () => {
     const iso = (ms) => new Date(ms).toISOString();
     writeRaw({
       checks: { recent: { at: iso(NOW - 10 * DAY) }, old: { at: iso(NOW - 121 * DAY) }, broken: { at: "never" }, nul: null },
@@ -644,8 +644,9 @@ describe("Store: pruning old data", () => {
       [2],
     );
     assert.equal(s.data.score.log_seq, 2, "the sequence never goes back");
-    assert.deepEqual(Object.keys(s.data.score.rewards), ["2025-12-01"]);
-    assert.deepEqual(Object.keys(s.data.score.prizes), ["2025-12-01"]);
+    assert.deepEqual(Object.keys(s.data.score.rewards), ["2024-10-01", "2025-12-01"]);
+    assert.deepEqual(Object.keys(s.data.score.prizes), ["2024-10-01", "2025-12-01"]);
+    assert.deepEqual([s.antigas.pointsFrom(NOW - 402 * DAY).map((e) => e.key), s.antigas.pointsFrom(NOW - 100 * DAY)], [["b"], []], "o Relatório de um período antigo conta com eles");
   });
 });
 

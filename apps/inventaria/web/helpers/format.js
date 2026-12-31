@@ -6,12 +6,12 @@ export const ORDERS = [["rel", "Mais relevantes"], ["val", "Maior valor"], ["val
 export const PREVIEW = !!window.INV_PREVIEW;
 export const COARSE = window.matchMedia("(pointer: coarse)").matches;
 /* A janela abriu, e o cursor vai para o primeiro campo (marcar: com o que já está escrito selecionado). Numa máquina lenta isso vem
-   atrasado: quem já tocou em outro campo dela fica nele */
-export const cursorNo = (field, mark = false) => setTimeout(() => {
+   atrasado: quem já tocou em outro campo dela fica nele, e o que já se começou a escrever não é marcado (a letra seguinte apagaria tudo) */
+export const cursorNo = (field, mark = false, before = field.value) => setTimeout(() => {
   const a = document.activeElement;
   if (a && a !== field && a.matches("input, textarea, select") && a.closest("dialog") === field.closest("dialog")) return;
   field.focus();
-  if (mark) field.select();
+  if (mark && field.value === before) field.select();
 }, 50);
 // Dentro do app do Home Assistant no Android (WebView), o botão de câmera abre a galeria
 // e a seleção de vários arquivos pode não voltar para a página: lá usamos um arquivo por vez.

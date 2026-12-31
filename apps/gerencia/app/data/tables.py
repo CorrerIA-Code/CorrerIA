@@ -5,7 +5,7 @@ from datetime import date
 
 import settings
 from integrations import brasilapi
-from services import calc, card_iof, holidays, income_tax, investment_tax, known_banks, mail_servers, peak_hours, purchase_notices, refund, savings_rule, starting_rates, subscription_list, unread_notices
+from services import benefit_math, calc, card_iof, holidays, income_tax, investment_tax, known_banks, mail_servers, peak_hours, purchase_notices, refund, savings_rule, starting_rates, subscription_list, unread_notices
 from shared import ai_errors, api_versions, browser_agent, suggested_names
 from shared.live_tables import LiveTables, check_addresses
 from shared.outside_pages import check_pages
@@ -25,6 +25,15 @@ PAGES = {"health_expenses": "gov.br"}  # as que a tela só abre
 def check_services(data):
     check_addresses(data, DOMAINS)
     check_pages(data, PAGES)
+    central_bank_series(data)
+
+
+def central_bank_series(data=None):
+    """O número de cada série no Banco Central: {selic, cdi, ipca, tr, poupanca}."""
+    series = (TABLES.data(ADDRESSES) if data is None else data).get("bcb_series_numbers")
+    if not isinstance(series, dict) or not all(type(series.get(k)) is int and series[k] > 0 for k in ("selic", "cdi", "ipca", "tr", "poupanca")):
+        raise ValueError("as séries do Banco Central")
+    return series
 
 
 CHECK = {api_versions.TABLE: api_versions.check_table, mail_servers.TABLE: mail_servers.check_table, TAX: investment_tax.check_table, INCOME_TAX: income_tax.check_table, NOTICES: unread_notices.check_table, HOLIDAYS: holidays.check_table, PEAK_HOURS: peak_hours.check_table,
@@ -33,7 +42,7 @@ CHECK = {api_versions.TABLE: api_versions.check_table, mail_servers.TABLE: mail_
 USE = {api_versions.TABLE: api_versions.use_table, mail_servers.TABLE: mail_servers.use_table, TAX: investment_tax.use_table, INCOME_TAX: income_tax.use_table, NOTICES: purchase_notices.use_table, HOLIDAYS: holidays.use_table, PEAK_HOURS: peak_hours.use_table,
        HEALTH_PLAN: refund.use_table, card_iof.TABLE: card_iof.use_table, savings_rule.TABLE: savings_rule.use_table,
        BANKS: brasilapi.use_table, SUBSCRIPTIONS: subscription_list.use_table,
-       starting_rates.TABLE: starting_rates.use_table, browser_agent.TABLE: browser_agent.use_table, ai_errors.TABLE: ai_errors.use_table}
+       starting_rates.TABLE: starting_rates.use_table, browser_agent.TABLE: browser_agent.use_table, ai_errors.TABLE: ai_errors.use_table, suggested_names.TABLE: benefit_math.use_names}
 
 TABLES = LiveTables(CHECK, os.path.join(os.path.dirname(settings.WWW), "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, changed=lambda name: name in USE and USE[name](TABLES.data(name)))
 for _name, _use in USE.items():

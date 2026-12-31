@@ -31,12 +31,9 @@ AIS = {"correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pel
        "correria.openrouter": "OpenRouter pelo CorrerIA"}
 GEMINI, CHATGPT = "correria.gemini", "correria.chatgpt"
 SPEECHES = (GEMINI, CHATGPT)  # as que passam a fala para texto
-# o que vai num pedido: até 5 arquivos, 20 MB ao todo, fotos e PDFs
-MAX_ATTACHMENTS = 5
-MAX_BYTES = 20 * 1024 * 1024
+REQUEST_MB = 20  # quanto cabe num pedido com arquivos, no CorrerIA que ainda não diz (o de agora diz, no limites do central.json)
 KINDS = ("image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf")
 TIME = 120  # segundos: a IA pode levar um tempo para ler um PDF
-LIMIT = "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e PDFs), 20 MB ao todo."
 _OUT, FORMAT = "{} pelo CorrerIA não respondeu. Tente de novo.", "Não deu para ler a resposta da IA. Tente de novo."
 OUT_MARK = _OUT.format("A IA")
 DENIED = "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA."
@@ -52,6 +49,10 @@ class Err(Exception):
     def __init__(self, code, msg, reason="", said=""):
         super().__init__(msg)
         self.code, self.reason, self.said = code, reason, said
+
+
+def limit_text(mb):
+    return f"Pelo CorrerIA vão fotos e PDFs, até {mb} MB ao todo de cada vez."
 
 
 def is_central(ident):
@@ -125,7 +126,8 @@ def read(file):
     elif (url or ip_url) and _route(t):
         speeches = {GEMINI: {"rota": _route(t), "nome": _name(t, GEMINI), "escolhe": False, "aviso": speech_privacy.notice(GEMINI, t.get("aviso"))}}
     page = _route(c.get("pagina")) if url or ip_url else ""
-    return {"url": url, "ip_url": ip_url, "rota": route, "ia": ia, "falas": speeches, **({"page": page} if page else {}), **({"pesquisar": True} if g.get("pesquisar") is True else {})}
+    mb = c["limites"].get("pedido_mb") if isinstance(c.get("limites"), dict) else None
+    return {"pedido_mb": mb if type(mb) is int and mb > 0 else REQUEST_MB, "url": url, "ip_url": ip_url, "rota": route, "ia": ia, "falas": speeches, **({"page": page} if page else {}), **({"pesquisar": True} if g.get("pesquisar") is True else {})}
 
 
 def options(file):
@@ -138,18 +140,16 @@ def options(file):
             for x in (c or {}).get("ia", [])]
 
 
-def attachments(files):
+def attachments(files, mb=REQUEST_MB):
     """Os arquivos de um pedido, [(conteúdo, mime)] ou [(conteúdo, mime, nome)] (o conteúdo em bytes ou em base64, com ou sem o começo
     data:…;base64,), como a central recebe: [{nome, tipo, base64}], conferidos."""
     item_list = list(files or [])
-    if len(item_list) > MAX_ATTACHMENTS:
-        raise Err("invalid_format", LIMIT)
     exit_, total = [], 0
     for i, a in enumerate(item_list):
         content = a[0]
         kind = str(a[1] if len(a) > 1 and a[1] else "image/jpeg").lower()
         if kind not in KINDS:
-            raise Err("invalid_format", LIMIT)
+            raise Err("invalid_format", limit_text(mb))
         if isinstance(content, (bytes, bytearray)):
             b64, total = base64.b64encode(bytes(content)).decode("ascii"), total + len(content)
         else:
@@ -158,8 +158,8 @@ def attachments(files):
         ext = "pdf" if kind == "application/pdf" else kind[6:].replace("jpeg", "jpg")
         name = " ".join(str(a[2] if len(a) > 2 and a[2] else "").split())[:80] or f"arquivo-{i + 1}.{ext}"
         exit_.append({"nome": name, "tipo": kind, "base64": b64})
-    if total > MAX_BYTES:
-        raise Err("invalid_format", LIMIT)
+    if total > mb * 1024 * 1024:
+        raise Err("invalid_format", limit_text(mb))
     return exit_
 
 
@@ -186,6 +186,17 @@ def _timed_out(e):
     return isinstance(r, (TimeoutError, socket.timeout)) or "timed out" in str(r)
 
 
+def patience(file, seconds):
+    """Quanto esperar a IA: o tempo daquele pedido ou, se for maior, o que a casa escolheu no CorrerIA (Esperar a IA por até), com a folga da volta. file: o
+    central.json; a escolha mora ao lado, no casa.json, e vale também para a IA do Home Assistant."""
+    try:
+        with open(os.path.join(os.path.dirname(str(file)), "casa.json"), encoding="utf-8") as f:
+            minutes = json.load(f).get("ia_espera")
+    except (OSError, ValueError, AttributeError):
+        return seconds
+    return max(seconds, minutes * 60 + 30) if type(minutes) is int and 0 < minutes <= 15 else seconds
+
+
 def generate(file, ia, key, app, request, files=(), timeout=TIME, log=None, do_research=False):
     """Um pedido à central -> {data, ia, modelo, uso: {entrada, saida, custo_usd}}. pedido: o mesmo do ai_task.generate_data ({task_name,
     instructions, structure?}); arquivos: os de anexos. arq None: a opção CorrerIA desligada no app. pesquisar: com a busca na web, sem
@@ -198,10 +209,10 @@ def generate(file, ia, key, app, request, files=(), timeout=TIME, log=None, do_r
         body["structure"] = request["structure"]
     if do_research:  # GerencIA: a busca na web do Claude e do ChatGPT ou a Busca do Google do Gemini; anexos não vão junto
         body["pesquisar"] = True
-    item_list = [] if do_research else attachments(files)
+    item_list = [] if do_research else attachments(files, c["pedido_mb"])
     if item_list:
         body["anexos"] = item_list
-    out = _ask_for(c, c["rota"], body, key, app, timeout, log)
+    out = _ask_for(c, c["rota"], body, key, app, patience(file, timeout), log)
     if "data" not in out:
         raise Err("formato", FORMAT)
     return {"data": out["data"], "ia": out["ia"] if isinstance(out.get("ia"), str) else ia,
@@ -229,7 +240,7 @@ def transcribe(file, key, app, pcm, ia=GEMINI, timeout=TIME, log=None):
     if not f:
         raise Err("gone", has_left(ia))
     body = {"audio": base64.b64encode(bytes(pcm)).decode("ascii"), **({"ia": ia} if f["escolhe"] else {})}
-    out = _ask_for(c, f["rota"], body, key, app, timeout, log, who)
+    out = _ask_for(c, f["rota"], body, key, app, patience(file, timeout), log, who)
     if not isinstance(out.get("texto"), str):
         raise Err("formato", FORMAT)
     return {"texto": out["texto"].strip(), "modelo": out["modelo"] if isinstance(out.get("modelo"), str) else "", "uso": _usage(out.get("uso"))}

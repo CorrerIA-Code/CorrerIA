@@ -3,7 +3,7 @@
 Os dados ficam no /data/odisseia.db (database.py; com rev: cada gravação soma 1, e a tela vê pelo /api/rev), as capas em /data/capas, as
 versões automáticas em /data/versoes, e a chave do TMDB e a conta do IGDB em /data/segredos.json (600; para a tela só volta o fim)."""
 import settings
-from shared import moved_app
+from shared import home_country, moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
     moved_app.receive(settings.DATA_DIR, settings.SHARE_DIR, "odisseia", settings.log)
@@ -389,6 +389,8 @@ def main():
     os.makedirs(settings.DATA_DIR, exist_ok=True)
     store.open_database()
     correria.publish_to_correria()
+    if settings.TOKEN:
+        home_country.use(lambda: home_assistant.ha_get("/config", timeout=5))
     threading.Thread(target=titles.loop, daemon=True).start()
     threading.Thread(target=sensors.sensors_loop, daemon=True).start()
     threading.Thread(target=news.news_loop, daemon=True).start()

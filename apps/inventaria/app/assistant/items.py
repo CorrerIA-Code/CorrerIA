@@ -22,10 +22,11 @@ from services import warranty
 import settings
 from integrations import ha_devices as aparelhos_m
 from integrations import fipe as fipe_m
-from services import merge_rules as juntar_m
 from services import item_energy as luz_m
+from shared.text_sizes import NAME, TEXT
 from assistant import values_inventaria as values
 from assistant import definitions_inventaria as definitions
+from assistant import fipe_search
 from assistant import overview
 from assistant import rooms as assistant_rooms
 from assistant import consumables
@@ -63,8 +64,13 @@ def _tasks_item(a):
 
 def _fipe(a) -> str:
     """O valor na Tabela FIPE de agora, de um bem com o código ou de um código e ano; só lê."""
-    it = None
-    if a.get("id") not in (None, ""):
+    it = found = None
+    if a.get("marca") or a.get("modelo"):
+        found = fipe_search.by_name(a)
+        if not found.get("codigo"):
+            return json.dumps(found, ensure_ascii=False)
+        code_id, year = found["codigo"], found["ano"]
+    elif a.get("id") not in (None, ""):
         with store.STORE.lock:
             it = dict(values._find_item(a["id"]))
         if not it.get("fipe"):
@@ -73,8 +79,8 @@ def _fipe(a) -> str:
     else:
         code_id, year = fipe_m.code(a.get("codigo")), fipe_m.year(a.get("ano"))
         if not code_id or not year:
-            raise values.ToolError("Mande o id de um bem com o código FIPE, ou codigo (como 001234-5) e ano.")
-    r = vehicle_prices.fipe_of(code_id, year)
+            raise values.ToolError("Mande o id de um bem com o código FIPE, codigo (como 001234-5) e ano, ou marca, modelo e ano.")
+    r = found or vehicle_prices.fipe_of(code_id, year)
     out = {"codigo": r["codigo"], "ano": r["ano"], "veiculo": " ".join(x for x in (r["marca"], r["modelo"]) if x), "tabela_de": r["mes"]}
     if r["valor"]:
         out["valor_fipe"] = r["valor"]
@@ -239,8 +245,6 @@ def _register(a, who, photos=None) -> str:
     batch = a.get("itens")
     if not isinstance(batch, list) or not batch:
         raise values.ToolError("Mande os itens numa lista: itens: [{nome, valor, quantidade, categoria}].")
-    if len(batch) > definitions.MAX_BATCH:
-        raise values.ToolError(f"No máximo {definitions.MAX_BATCH} itens de cada vez.")
     room = values._find_room(a.get("comodo"), create_assets=True)
     # Itens com duracao_dias ou usado_em são consumíveis, mesmo com o comodo de um cômodo da casa (a IA manda o cômodo da ronda): vão para os
     # Consumíveis e, com Consumíveis por cômodo, esse cômodo vira o usado_em de quem não disse outro.
@@ -251,7 +255,7 @@ def _register(a, who, photos=None) -> str:
         room = values._find_room("Consumíveis", create_assets=True)
     well = bool(values._area(room))
     cons = values._area(room) == "consumiveis"
-    general_zone = values._text(a.get("zona"), 120, "zona") if a.get("zona") not in (None, "") else ""
+    general_zone = values._text(a.get("zona"), NAME, "zona") if a.get("zona") not in (None, "") else ""
     values._is_zone_ok(room, bool(general_zone))
     bodies, loose_items = [], []
     for n, x in enumerate(batch, 1):
@@ -269,14 +273,14 @@ def _register(a, who, photos=None) -> str:
                 raise values.ToolError("O cômodo onde é usado só vale num consumível: mande comodo \"Consumíveis\" (com Usar consumíveis ligado no InventarIA).")
             if (x.get("validade") or x.get("lote")) and not cons:
                 raise values.ToolError("A validade e o lote só valem num consumível: mande comodo \"Consumíveis\" (com Usar consumíveis ligado no InventarIA).")
-            zone = values._text(x.get("zona"), 120, "zona") if x.get("zona") not in (None, "") else general_zone
+            zone = values._text(x.get("zona"), NAME, "zona") if x.get("zona") not in (None, "") else general_zone
             values._is_zone_ok(room, x.get("zona") not in (None, ""))
-            bodies.append({"name": values._text(x.get("nome"), 200, "nome", required=True), "value": values._value(x.get("valor")),
+            bodies.append({"name": values._text(x.get("nome"), NAME, "nome", required=True), "value": values._value(x.get("valor")),
                            "qty": values._qty(x.get("quantidade")), "cat": values._find_category(x.get("categoria"), cons=cons, loose_items=loose_items),
                            **({"dur": values._duration(x["duracao_dias"])} if cons and x.get("duracao_dias") is not None else {}),
                            **({"usedIn": _used_at(x["usado_em"])} if cons and x.get("usado_em") not in (None, "") else {}),
                            **(values._packaging(x) if cons else {}),
-                           "details": values._text(x.get("detalhes"), 4000, "detalhes", rows=True), "flag": values._text(x.get("observacao"), 200, "observação"),
+                           "details": values._text(x.get("detalhes"), TEXT, "detalhes", rows=True), "flag": values._text(x.get("observacao"), NAME, "observação"),
                            **({"warranty": _warranty(x["garantia_ate"], cons)} if x.get("garantia_ate") not in (None, "") else {}),
                            **({"arrived": values._arrived(x["chegou_em"], cons)} if x.get("chegou_em") not in (None, "") else {}),
                            **({"card": values._card(x, None, cons)} if x.get("cartao") or x.get("comprado_em") else {}),
@@ -362,7 +366,7 @@ def _edit(a, who) -> str:
             raise values.ToolError("fipe só vale num veículo (um bem do tipo Veículos).")
         new_item["fipe"] = a["fipe"] or ""
     if "nome" in a:
-        new_item["name"] = values._text(a["nome"], 200, "nome", required=True)
+        new_item["name"] = values._text(a["nome"], NAME, "nome", required=True)
     if "valor" in a:
         if a["valor"] is None or a["valor"] == "":
             raise values.ToolError("Valor vazio: mande 0 para tirar o valor.")
@@ -374,13 +378,13 @@ def _edit(a, who) -> str:
             raise values.ToolError("Categoria vazia: mande Outros para tirar a categoria.")
         new_item["cat"] = values._find_category(a["categoria"], cons=cons)
     if "zona" in a:
-        z = values._text(a["zona"], 120, "zona")
+        z = values._text(a["zona"], NAME, "zona")
         values._is_zone_ok(room, True)
         new_item["zone"] = z
     if "detalhes" in a:
-        new_item["details"] = values._text(a["detalhes"], 4000, "detalhes", rows=True)
+        new_item["details"] = values._text(a["detalhes"], TEXT, "detalhes", rows=True)
     if "observacao" in a:
-        new_item["flag"] = values._text(a["observacao"], 200, "observação") or None
+        new_item["flag"] = values._text(a["observacao"], NAME, "observação") or None
     i_removed = text.remove_ids([new_item], before=it)
     if not new_item:
         raise values.ToolError("Diga o que muda: nome, categoria, duracao_dias, validade, lote, detalhes ou observacao." if cons
@@ -434,8 +438,6 @@ def _move(a, who) -> str:
         ids = [ids]
     if not isinstance(ids, list) or not ids:
         raise values.ToolError("Mande os ids numa lista: ids: [\"sal-003\"].")
-    if len(ids) > definitions.MAX_MOVE:
-        raise values.ToolError(f"No máximo {definitions.MAX_MOVE} itens de cada vez.")
     items, seen_items = [], set()
     for v in ids:
         it = values._find_item(v)
@@ -444,7 +446,7 @@ def _move(a, who) -> str:
             items.append(it)
     room = values._find_room(a.get("comodo"), create_assets=True)
     given_zone = a.get("zona") not in (None, "")
-    zone = values._text(a.get("zona"), 120, "zona") if given_zone else ""
+    zone = values._text(a.get("zona"), NAME, "zona") if given_zone else ""
     values._is_zone_ok(room, given_zone)
     room = values._create_area(room)
     done, stayed_list = [], []
@@ -471,7 +473,7 @@ def _merge_all(a, who) -> str:
     """Fala com o ResolvIA (as tarefas mudam de item), fora da trava do Store."""
     ids = a.get("ids")
     if not isinstance(ids, list):
-        raise values.ToolError("Mande os ids numa lista, de 2 a 6.")
+        raise values.ToolError("Mande os ids numa lista, de 2 ou mais.")
     how = str(a.get("quantidade") or "somar").strip().lower()
     if how not in ("somar", "mesmo_item"):
         raise values.ToolError("quantidade: somar ou mesmo_item.")
@@ -479,8 +481,8 @@ def _merge_all(a, who) -> str:
     r = merge.merge_items(values._find_item(a["fica"], archived=True)["id"] if a.get("fica") not in (None, "") else "", ids, who, how == "somar")
     n = len(r["saem"])
     return " ".join(x for x in (f"Juntado em {values._sentence(r['item'])}.", f"D{'os outros' if n > 1 else 'o outro'}: {r['vem']}." if r["vem"] else "",
-                                juntar_m.does_not_fit(r["veio"]), *(_gives_back(i["id"]) for i in r["saem"][:1] if n == 1),
-                                *([f"Por 30 dias, inventario_trazer_de_volta devolve os outros ({', '.join(i['id'] for i in r['saem'])})."] if n > 1 else [])) if x)
+                                *(_gives_back(i["id"]) for i in r["saem"][:1] if n == 1),
+                                *([f"inventario_trazer_de_volta devolve os outros ({', '.join(i['id'] for i in r['saem'])})."] if n > 1 else [])) if x)
 
 
 def _delete(a, who) -> str:
@@ -491,7 +493,7 @@ def _delete(a, who) -> str:
 
 
 def _gives_back(iid) -> str:
-    return f"Por 30 dias, inventario_trazer_de_volta com o id {iid} devolve com tudo."
+    return f"inventario_trazer_de_volta com o id {iid} devolve com tudo."
 
 
 def _deleted(a) -> str:
@@ -510,7 +512,7 @@ def _bring_back(a) -> str:
     item_list = deleted.deleted_list()
     finds = [x for x in item_list if target.lower() in (x["item"].lower(), x["id"])] or [x for x in item_list if text.fold(x["nome"]) == text.fold(target)]
     if not finds:
-        raise values.ToolError(f"{target} não está nos Apagados dos últimos 30 dias. Veja os ids com inventario_apagados.")
+        raise values.ToolError(f"{target} não está nos Apagados. Veja os ids com inventario_apagados.")
     if len({x["item"] for x in finds}) > 1:
         raise values.ToolError(f"Há {len(finds)} apagados com esse nome. Mande o id de um: {', '.join(x['item'] for x in finds)}.")
     r = deleted.bring_back(finds[0]["id"])  # do mesmo id, o último que saiu

@@ -57,6 +57,7 @@
   "brasilapi": "https://brasilapi.com.br/api",
   "viacep": "https://viacep.com.br/ws",
   "bcb_series": "https://api.bcb.gov.br/dados/serie",
+  "bcb_series_numbers": {"selic": 432, "cdi": 4389, "ipca": 13522, "tr": 226, "poupanca": 195},
   "bcb_ptax": "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata"
  }
 }

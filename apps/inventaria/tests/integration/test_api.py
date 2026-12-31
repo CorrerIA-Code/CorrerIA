@@ -6,6 +6,10 @@ import unittest
 
 from _boot import ServerCase, b64, helpers, AppServer
 
+# os números das Opções, no de início
+NUMBERS = {"backup_dias": 7, "backup_guardar": 10, "backup_livre": 2000, "versoes_guardar": 3, "uso_ia_dias": 120, "apagados_dias": 30, "google_pct": 90, "falar_minutos": 2, "foto_lado": 1600,
+           "garantia_dias": 30, "devolver_dias": 2, "garantia_grafico": 90, "valioso_reais": 1000}
+
 
 class Screen(ServerCase):
     def test_pagina_versao_e_arquivos(self):
@@ -44,6 +48,8 @@ class Data(ServerCase):
         d = self.app.ok("GET", "api/data", headers={"X-Remote-User-Display-Name": "Davi"})
         self.assertEqual((len(d["rooms"]), len(d["items"]), len(d["cats"])), (6, 38, 15))
         self.assertEqual(d["user"], "Davi")
+        numbers = {k: d["settings"].pop(k) for k in list(d["settings"]) if k in NUMBERS}
+        self.assertEqual(numbers, NUMBERS, "os números das Opções, no de início")
         self.assertEqual(d["settings"], {"ai_entity": "", "ai_search": "", "ai_chat": "", "voice_stt": "", "ai": True, "zones": False, "ha_sensors": False,
                                          "news": True, "news_every": 0, "news_notify": "", "bens": True, "itens": True, "consumiveis": False, "cons_comodo": False, "correria": False,
                                          "news_hora": "10:00", "news_aviso": False, "news_para": [], "news_apps": False, "news_pc": False, "accent": None, "accent_daily": None, "deprec": False,
@@ -119,7 +125,7 @@ class Items(ServerCase):
         self.assertEqual(st, 201)
         self.assertEqual([i["source"] for i in out["items"]], ["foto", "voz"])
         self.assertTrue(any(p["file"] == "sala-3.jpg" for r in out["rooms"] if r["id"] == "cozinha" for p in r["photos"]))
-        for body in ({"items": []}, {"items": "x"}, {"items": [{"room": "cozinha", "name": "x"}] * 61}):
+        for body in ({"items": []}, {"items": "x"}):
             self.assertEqual(self.app.post("api/items/batch", body)[0], 400)
         n = len(self.app.data()["items"])
         st, _, _ = self.app.post("api/items/batch", {"items": [{"room": "cozinha", "name": "Bom"}, {"room": "cozinha", "name": ""}]})

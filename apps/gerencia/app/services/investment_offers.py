@@ -155,7 +155,21 @@ OPPORT_SEARCH = os.environ.get("GERENCIA_OPORT_BUSCA", "")  # só para testes: o
 
 
 def search_offers(d, banks, stale=None):
-    """As ofertas dos bancos sem uma página que funcione, numa busca na web só, pela IA Para pesquisar na internet. A IA que não busca na
+    """As ofertas de todos os bancos sem uma página que funcione, BANKS_PER_SEARCH em cada pesquisa. A que falha fica com as ofertas de antes; o
+    status é o da que deu certo ou, sem nenhuma, o da primeira."""
+    size, parts = rate_opportunities.BANKS_PER_SEARCH, []
+    for k in range(0, len(banks), size):
+        parts.append(_search_some(d, banks[k:k + size], stale))
+        if parts[-1]["status"] in ("sem_ia", "sem_busca"):  # valem para todas
+            break
+    if not parts:
+        return _search_some(d, banks, stale)
+    good = next((p for p in parts if p["status"] == "ok"), parts[0])
+    return {**good, "bancos": list(banks), "ofertas": [o for p in parts for o in p["ofertas"]]}
+
+
+def _search_some(d, banks, stale=None):
+    """As ofertas de alguns bancos, numa busca na web só, pela IA Para pesquisar na internet. A IA que não busca na
     web: sem_busca; a que falhou: erro_ia, com as ofertas anteriores. Cada página de onde veio uma oferta é aberta: a que abre e não tem
     o trecho com a taxa fica de fora; a que não abre (pede o login) fica, com o trecho que a IA copiou."""
     base = {"em": settings.now_iso(), "status": "erro_ia", "bancos": list(banks),

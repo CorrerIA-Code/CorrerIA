@@ -17,7 +17,7 @@ As listas ocultas e os concluídos ficam fora.
 
 ### Histórico dos gráficos
 
-O ResolvIA guarda por 400 dias o que alimenta os gráficos de tendência, o Relatório e o CorrerIA. Ele conta a partir do dia em que começou: nada é inventado para trás. Com poucos dados, o gráfico diz quando aparece, como «O gráfico aparece com 2 semanas de histórico.».
+O ResolvIA guarda o que alimenta os gráficos de tendência, o Relatório e o CorrerIA. Fica para sempre; para apagar o mais velho, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. Ele conta a partir do dia em que começou: nada é inventado para trás. Com poucos dados, o gráfico diz quando aparece, como «O gráfico aparece com 2 semanas de histórico.».
 
 - **O retrato do dia**: as pendentes, as atrasadas, as que vencem hoje, as criadas e as concluídas de cada lista; as pendentes de cada cômodo e equipamento; e as pendentes e atrasadas de cada pessoa. É tirado quando uma lista muda e a cada 15 minutos.
 - **As conclusões**: quando, por quem e se foi no prazo. Quem concluiu vem de quem estava na tela do ResolvIA ou do Home Assistant, dos pontos do placar, do **Foi Beto** ou do CorrerIA; sem saber, fica sem pessoa. Desfazer em até 30 minutos tira a conclusão.

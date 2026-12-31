@@ -58,7 +58,7 @@ class TestClear(unittest.TestCase):
         self.assertEqual(refused_items, 0, "do print não há texto para conferir")
         self.assertEqual([(i["nome"], i["tipo"], i.get("total"), i.get("moeda"), i["renova"]) for i in items],
                          [("Sala VIP", "contagem", 4.0, None, "ano"), ("Bônus", "saldo", 50.0, "BRL", "nunca")])
-        self.assertEqual(len(B.clear({"beneficios": [{"nome": f"Vantagem {k}", "tipo": "vantagem"} for k in range(30)]})[0]), B.MAX)
+        self.assertEqual(len(B.clear({"beneficios": [{"nome": f"Vantagem {k}", "tipo": "vantagem"} for k in range(30)]})[0]), 30)
 
     def test_moeda_pelo_trecho(self):
         self.assertEqual(B._currency("", "$20 in credits"), "USD")
@@ -95,7 +95,7 @@ class TestOriginAndRequest(unittest.TestCase):
                          {"descricao": "Clube de restaurantes", "url": "https://clube.exemplo.com/x"})
         self.assertEqual((B.about({"site": "http://x.com"}), B.about({"site": "javascript:alert(1)"}), B.about(None), B.about({"url": "https://a.exemplo.com"})),
                          ({}, {}, {}, {"url": "https://a.exemplo.com"}))
-        self.assertEqual(B.about({"descricao": "x" * 300})["descricao"], "x" * 200)
+        self.assertEqual(B.about({"descricao": "x" * 5000})["descricao"], "x" * 4000)
         p = B.prompt("Banco Azul", "", "texto")
         self.assertIn('"descricao": o que é e para que serve', p)
         self.assertIn('Não use o que você sabe de memória (só na "descricao" e no "site")', p)
@@ -165,7 +165,7 @@ class TestReadOrigin(unittest.TestCase):
             ("conta:k1", "Banco Azul · Ana"), ("conta:k2", "Banco Azul · Beto"), ("conta:k3", "Verde"),
             ("fixo:r-sol", "Plano Sol"), ("fixo:r-sol2", "Plano Sol Família")], "sem os recebimentos, os aportes e os que acabaram")
         many = {"bancos": [{"nome": "B", "contas": [{"id": f"k{i}"} for i in range(60)]}]}
-        self.assertEqual(len(B.origins(many)), B.MAX_ORIGINS)
+        self.assertEqual(len(B.origins(many)), 60, "todas as contas")
 
     def test_pelo_nome(self):
         h = date(2026, 11, 2)
@@ -263,9 +263,16 @@ class TestCardWarranty(unittest.TestCase):
         for name in ("Garantia de preço", "Proteção de preço", "Sala VIP", "Garantia", "Seguro viagem estendido", ""):
             self.assertEqual(S.calc.warranty_months(self.ben(name)), 0, name)
         self.assertEqual(S.calc.warranty_months(self.ben(garantia_meses=24)), 24)
-        for bad in (0, 121, "24", True, None):
+        for bad in (0, 601, "24", True, None):
             self.assertEqual(S.calc.warranty_months(self.ben(garantia_meses=bad)), 12, bad)
         self.assertEqual(S.calc.warranty_months(self.ben(tipo="milhas")), 0)
+        # o de partida vem da tabela
+        from services import benefit_math
+        from shared.live_tables import bundled
+        names = bundled("suggested-names")
+        self.addCleanup(benefit_math.use_names, names)
+        benefit_math.use_names({**names, "garantia_meses": 18})
+        self.assertEqual((S.calc.warranty_months(self.ben()), S.calc.warranty_months(self.ben(garantia_meses=24))), (18, 24))
 
     def test_so_o_cartao_de_credito_que_vale(self):
         self.assertEqual(self.card_list(self.ben()), [{"id": "k1", "nome": "Banco Azul · Ana", "nivel": "Black", "meses": 12}])

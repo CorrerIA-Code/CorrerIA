@@ -2,9 +2,9 @@
 // anteriores. O que são os dados, e como se arrumam, é de cada app (data/store.js).
 import fs from "node:fs";
 import path from "node:path";
+import { howMany } from "./kept-copies.js";
 import { NoticeData, whenItWas, TRY_AGAIN, remove } from "./data-notice.js";
 
-export const MAX_VERSIONS = 3; // de cada tipo, em /data/versoes
 const VERSION_EVERY = 10 * 60 * 1000;
 
 const pad = (n, k = 2) => String(n).padStart(k, "0");
@@ -134,12 +134,23 @@ export class StoreBase {
     return this._storesVersion("ficou-de-fora", text);
   }
 
+  /** As opções do app: no app dos dados ou, no ResolvIA, no prefs. */
+  _options() {
+    return ((this.prefs || this.data) || {}).app;
+  }
+
+  /** Quantas ficam de cada tipo, em /data/versoes. */
+  _keptVersions() {
+    return howMany(this._options(), "versoes_guardar", this.versionsDir);
+  }
+
   /** As automáticas e as de antes de importar, restaurar ou apagar contam à parte: uma automática nunca tira a de antes. */
   trimVersions() {
     const all = this._versionNames();
+    const keep = this._keptVersions();
     for (const auto of [true, false]) {
       const group = all.filter((f) => f.endsWith("-auto.json") === auto);
-      for (const old of group.slice(0, Math.max(0, group.length - MAX_VERSIONS))) fs.rmSync(path.join(this.versionsDir, old), { force: true });
+      for (const old of group.slice(0, Math.max(0, group.length - keep))) fs.rmSync(path.join(this.versionsDir, old), { force: true });
     }
   }
 

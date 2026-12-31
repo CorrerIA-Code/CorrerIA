@@ -9,10 +9,13 @@ import re
 import time
 
 from shared import live_tables
+from shared.house_numbers import Number
 
 TABLE, TITLE = "google-limits", "Limites do Google"
 CHARGED = {"lojas_perto", "lojas_texto", "lugares", "rotas", "distancias", "fotos", "tomtom_lugares", "tomtom_rotas"}
-MARGIN = 0.9  # até quanto do grátis o módulo usa sozinho, onde passar dele custa dinheiro
+# quanto do grátis o módulo usa sozinho, onde passar dele custa dinheiro: a casa que não usa a chave em outro programa pode ir até o fim
+NUMBERS = {"google_pct": Number(90, 10, 100, "Quanto usar do que o Google e o TomTom dão de graça, antes de parar", ("%", "%"))}
+_now = {"percent": lambda: NUMBERS["google_pct"].start}
 SERVICES = CHARGED | {"videos", "livros", "omdb"}
 MAX_CAP, MAX_OWN = 10_000_000, 1_000_000
 TOO_FAR = "O limite vai de 1 a 1.000.000."
@@ -48,9 +51,15 @@ def free_cap(data, *services):
     return min(data["servicos"][s]["gratis"] for s in services)
 
 
+def use_percent(read):
+    """Quem lê o google_pct da casa: cada módulo guarda as Configurações dele."""
+    _now["percent"] = read
+
+
 def default_limit(data, *services):
     """Até onde o módulo vai sozinho."""
-    return min(math.floor(data["servicos"][s]["gratis"] * (MARGIN if s in CHARGED else 1)) for s in services)
+    percent = _now["percent"]()
+    return min(math.floor(data["servicos"][s]["gratis"] * (percent if s in CHARGED else 100) / 100) for s in services)
 
 
 def limit_of(data, own, *services):

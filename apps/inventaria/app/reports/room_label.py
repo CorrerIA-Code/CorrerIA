@@ -9,7 +9,7 @@ from shared import qr
 
 MM = 72 / 25.4  # um milímetro, em pontos
 GAP = 2.5       # entre uma coluna e a outra
-MAX = 200       # etiquetas de uma vez
+MAX = 5000      # etiquetas de uma vez: só contra um número digitado errado
 # (largura, altura, colunas, linhas, o quadro do QR Code com a margem clara dele, a beirada), em milímetros; e as letras (em pontos):
 # a maior e a menor do nome, o código, o cômodo de uma zona
 SIZES = {

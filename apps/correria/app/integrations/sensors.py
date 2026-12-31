@@ -8,6 +8,7 @@ import time
 import urllib.request
 from datetime import datetime, timezone
 
+from helpers.cut import cut_lines
 from services import indicators
 from services import rounds
 from ai import house_voice
@@ -21,6 +22,9 @@ import settings
 from board import lines
 from board import catalog
 from board import feeds
+from shared import sensor_lists
+
+SUMMARY_LETTERS = 3_500  # o Home Assistant guarda até 16 KB de atributos no histórico
 
 # Os sensores no Home Assistant (Configurações › Integrações › Sensores; vem desligado): quantos dias faltam para o certificado de /ssl
 # vencer (se o Duck DNS não renova, o WhatsApp e o conector param), se o WhatsApp está conectado e os da casa, que o CorrerIA junta dos
@@ -93,15 +97,15 @@ def home_sensors(c, valid_items):
             "por_app": {p["nome"]: p["ruins"] for p in (s or {}).get("apps") or []}}}
     if "sensor.correria_rondas_atrasadas" in valid_items:
         behind = settings.STATE.get("rondas_atrasadas") or []
-        out["sensor.correria_rondas_atrasadas"] = {"state": len(behind), "attributes": {
+        out["sensor.correria_rondas_atrasadas"] = {"state": len(behind), "attributes": sensor_lists.fit({
             "friendly_name": "CorrerIA: rondas atrasadas", "unit_of_measurement": "rondas", "state_class": "measurement", "icon": "mdi:compass-outline",
             "itens": [{"ronda": a.get("nome") or rounds.ROUNDS.get(a.get("ronda", "casa"), {}).get("nome") or "Ronda", "onde": a.get("onde") or "",
-                       "dias": a.get("dias"), "prazo": a.get("prazo")} for a in behind[:30]]}}
+                       "dias": a.get("dias"), "prazo": a.get("prazo")} for a in behind]}, "itens", tables.service_sizes())}
     if "sensor.correria_resumo_do_dia" in valid_items:
         r = store.read_json(notices.SUMMARIES_FILE)
         out["sensor.correria_resumo_do_dia"] = {"state": r.get("em") or "unknown", "attributes": {
             "friendly_name": "CorrerIA: resumo do dia", "device_class": "timestamp", "icon": "mdi:text-box-outline",
-            "texto": (r.get("texto") or "")[:2000] or None}}
+            "texto": cut_lines(r.get("texto"), SUMMARY_LETTERS, "O resto está na Conversa.") or None}}
     return out
 
 

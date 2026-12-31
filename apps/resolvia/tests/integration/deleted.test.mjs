@@ -97,7 +97,7 @@ describe("2.185.0: Criar backup sozinho, ligado de início", () => {
   it("com menos de 2 GB livres na pasta share, espera e diz por quê; o Criar backup do botão vale", async () => {
     const s = await new Stack({ appEnv: { RESOLVIA_BACKUP_MS: "150", RESOLVIA_LIVRE: "1.9e9" } }).start();
     try {
-      const notice = /WARN.* Backup sozinho: há menos de 2 GB livres na pasta share/;
+      const notice = /WARN.* Backup sozinho: falta espaço livre na pasta share/;
       await s.app.waitLine(notice);
       await waitFor(() => s.app.count(notice) > 2, { what: "olhar de novo, para quando houver espaço" });
       const c = await s.client();

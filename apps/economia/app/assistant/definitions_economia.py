@@ -1,6 +1,8 @@
 """A lista das ferramentas que o CorrerIA vê."""
 
 from helpers import money
+from services.number_options import NUMBERS
+from shared import house_numbers
 from services import ethanol
 from stores import region
 from assistant import schema
@@ -240,7 +242,7 @@ CORRERIA_TOOLS = [
                       **{k: {"type": "integer", "minimum": 0, "maximum": 20} for k in ("adultos", "criancas", "bebes", "cachorros", "gatos")},
                       **{k: {"type": "boolean"} for k in ("listas_prontas", "itens_sem_preco", "encartes", "lojas_diretas", "folhetos", "remedios_do_cronologia",
                                                           "consumiveis_do_inventario", "receitas_do_memoria", "limite_do_mercado", "ja_tem_em_casa", "alergias_da_familia", "remedio_mais_barato", "foto_do_que_compram", "hora_de_sair_do_cronologia", "backup_sozinho", "sensores")},
-                      **{k: {"type": "integer", "minimum": 0, "maximum": money.COUNT_LIMIT} for k in ("paginas_por_folheto", "folhetos_por_busca", "encartes_por_busca")},
+                      **{k: {"type": "integer", "minimum": 0, "maximum": money.COUNT_LIMIT} for k in ("paginas_por_folheto", "folhetos_por_busca", "encartes_por_busca")}, **house_numbers.tool_fields(NUMBERS),
                       "combustiveis": {"type": "array", "items": {"type": "string"}},
                       "postos": {"type": "boolean"}, "buscar_preco_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
                       "etanol_compensa_ate_pct": {"type": "integer", "minimum": ethanol.ETHANOL_RANGE[0], "maximum": ethanol.ETHANOL_RANGE[1]},

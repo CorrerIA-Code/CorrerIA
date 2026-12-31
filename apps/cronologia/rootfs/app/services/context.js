@@ -32,6 +32,7 @@ import { doesNotOpen, forWho } from "./per-person.js";
 import { log } from "../shared/http.js";
 import { checkRegions, useRegions } from "../integrations/inmet.js";
 import { checkServices, useServices } from "../helpers/calendar-services.js";
+import { TABLE as PHONES, checkPhoneCodes, usePhoneCodes } from "../shared/phone-codes.js";
 
 export const DEV = process.env.CRONOLOGIA_DEV === "1";
 export const PORT = Number(process.env.PORT || 8099);
@@ -46,7 +47,7 @@ export const MAX_UPLOAD = 30 * 1024 * 1024;
 // As tabelas que mudam por fora (shared/live-tables.js): o calendário de vacinas, antes do Store, que confere por ele as doses guardadas, as datas
 // dos feriados, os alimentos das alergias, a regra da guia do eSocial e as palavras dos aparelhos
 export const tables = new LiveTables({
-  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens, "domestic-worker": checkGuide, "appliance-states": checkStates, "disaster-names": checkNames, "weather-regions": checkRegions, "calendar-services": checkServices, [ADDRESSES]: (data) => (checkAddresses(data, { ...DOMAINS, brasilapi: "brasilapi.com.br" }), checkPages(data)), [AI_ERRORS]: checkAiErrors, [API_VERSIONS]: checkApiVersions(["airlabs", "football_data", "ibge_places", "ibge_maps", "brasilapi_holidays"]) },
+  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens, "domestic-worker": checkGuide, "appliance-states": checkStates, "disaster-names": checkNames, "weather-regions": checkRegions, [PHONES]: checkPhoneCodes, "calendar-services": checkServices, [ADDRESSES]: (data) => (checkAddresses(data, { ...DOMAINS, brasilapi: "brasilapi.com.br" }), checkPages(data)), [AI_ERRORS]: checkAiErrors, [API_VERSIONS]: checkApiVersions(["airlabs", "football_data", "ibge_places", "ibge_maps", "brasilapi_holidays"]) },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
   saved: path.join(DATA_DIR, "tabelas"),
   log,
@@ -60,6 +61,7 @@ function useTables() {
   useStates(tables.data("appliance-states"));
   useNames(tables.data("disaster-names"));
   useRegions(tables.data("weather-regions"));
+  usePhoneCodes(tables.data(PHONES));
   useServices(tables.data("calendar-services"));
   useAddresses(tables.data("service-addresses"));
   useAiErrors(tables.data(AI_ERRORS));
@@ -69,7 +71,7 @@ function useTables() {
 useTables();
 const cleanerOn = () => !!(store.data.app.diarista && store.data.app.diarista.on);
 /** Dados › Tabelas: o nome de cada uma para a pessoa, só das que servem ao que está ligado. */
-export const tableTitles = () => ({ "calendar-services": "Nomes dos calendários e das chamadas de vídeo", ...(store.data.app.inmet ? { "weather-regions": "Regiões dos avisos do INMET" } : {}), ...(store.data.app.defesa ? { "disaster-names": "Nomes dos alertas da Defesa Civil" } : {}), ...(Object.keys(store.data.aparelhos).length ? { "appliance-states": "Estados dos aparelhos" } : {}), ...(vaccinesOn() ? { vaccines: "Calendário de vacinas do SUS" } : {}), ...(holidaysOn() ? { holidays: "Feriados nacionais" } : {}), ...(homeAllergies(store.data.app.people).length ? { allergens: "Alimentos das alergias" } : {}), ...(cleanerOn() ? { "domestic-worker": "Guia do eSocial" } : {}) });
+export const tableTitles = () => ({ "calendar-services": "Nomes dos calendários e das chamadas de vídeo", ...(cleanerOn() ? { [PHONES]: "Código de telefone de cada país" } : {}), ...(store.data.app.inmet ? { "weather-regions": "Regiões dos avisos do INMET" } : {}), ...(store.data.app.defesa ? { "disaster-names": "Nomes dos alertas da Defesa Civil" } : {}), ...(Object.keys(store.data.aparelhos).length ? { "appliance-states": "Estados dos aparelhos" } : {}), ...(vaccinesOn() ? { vaccines: "Calendário de vacinas do SUS" } : {}), ...(holidaysOn() ? { holidays: "Feriados nacionais" } : {}), ...(homeAllergies(store.data.app.people).length ? { allergens: "Alimentos das alergias" } : {}), ...(cleanerOn() ? { "domestic-worker": "Guia do eSocial" } : {}) });
 
 export const store = new Store(DATA_DIR, log);
 /** Opções › Família › Vacinas: desligada, nenhum pedido sai. */
@@ -122,7 +124,7 @@ export function say(err) {
 }
 // Falar: the speech-to-text of Home Assistant (Assist)
 export const voice = new Voice({ ha, rest: HA_REST, token: TOKEN, log, pick: () => store.data.app.voice_engine || "" });
-export const usage = new AiUsage({ dir: DATA_DIR, sensor: "sensor.cronologia_ia_hoje", label: "CronologIA", rest: HA_REST, token: TOKEN, log, enabled: () => store.data.app.sensors_on === true && !store.data.app.ai_off, banco: store.banco });
+export const usage = new AiUsage({ dir: DATA_DIR, options: () => store.data.app, sensor: "sensor.cronologia_ia_hoje", label: "CronologIA", rest: HA_REST, token: TOKEN, log, enabled: () => store.data.app.sensors_on === true && !store.data.app.ai_off, banco: store.banco });
 export const ai = new AI({ ha, log, mediaDir: MEDIA_DIR, selected: () => store.data.app.ai_entity || "", selectedPhotos: () => store.data.app.ai_photos || "", selectedSearch: () => store.data.app.ai_search || "", usage });
 export const calStates = new Map();
 export const calWatchers = new Set(); // {session, id}
@@ -136,11 +138,11 @@ export const sendHome = (w, index) => {
 };
 export const memoria = new MemoriaLink({ shareDir: SHARE_DIR, log, enabled: memoriaOn });
 export const sheets = new Sheets({ shareRoot: SHARE_DIR, app: "CronologIA", log }); // Como se faz
-export const backups = new Backups({ dir: path.join(SHARE_DIR, "cronologia"), ...(DEV && process.env.CRONOLOGIA_LIVRE ? { livre: () => Number(process.env.CRONOLOGIA_LIVRE) } : {}) });
+export const backups = new Backups({ dir: path.join(SHARE_DIR, "cronologia"), options: () => store.data.app, ...(DEV && process.env.CRONOLOGIA_LIVRE ? { livre: () => Number(process.env.CRONOLOGIA_LIVRE) } : {}) });
 // Os Anexos das contas, das manutenções e dos remédios
 export const files = new Files({ dir: path.join(DATA_DIR, "anexos"), log });
 // O histórico dos gráficos que importam
-export const historyLog = new History({ banco: store.banco, log });
+export const historyLog = new History({ banco: store.banco, log, options: () => store.data.app });
 // Os feriados nacionais da BrasilAPI (/data/feriados.json, um pedido por ano); sem ela, a conta do shared/holidays.js
 export const holidaysApi = new HolidaysApi({ dir: DATA_DIR, log, address: () => process.env.BRASILAPI_URL || tables.data(ADDRESSES).brasilapi });
 // Opções › Feriados (ligado de início); desligado, nenhum pedido à BrasilAPI, nem feriado na tela, na ferramenta ou no Pular feriados das rotinas

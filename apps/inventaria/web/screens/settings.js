@@ -20,6 +20,7 @@ import { loadTables } from "./official-tables.js";
 import { loadAppsDet, loadNewsTargets } from "./phone-apps.js";
 import { loadPeople, switchHtml } from "./settings-integrations.js";
 import { loadAccess } from "./settings-options.js";
+import { memoryCost } from "../shared/memory-cost.js";
 
 export function moreLook() {
   const theme = LS.get("theme", "auto");
@@ -66,8 +67,9 @@ export function showMoreTab() {
 // A Memória da IA (Integrações, depois do IA): uma lista só, de todos os apps da casa, na pasta share
 function renderMemory(slot, r) {
   const itemList = (r && r.lista) || [];
-  draw(html`<label class="field mem-field"><span class="lbl">${oti("edit")}O que lembrar</span>
-        <textarea class="input" id="mem-texto" rows="1" maxlength="240" placeholder="Creme é sempre da categoria Higiene" .value=${valorVivo("")}></textarea></label>
+  const cost = memoryCost(itemList);
+  draw(html`${cost ? html`<p class="lead">${cost}</p>` : ""}<label class="field mem-field"><span class="lbl">${oti("edit")}O que lembrar</span>
+        <textarea class="input" id="mem-texto" rows="1" maxlength="4000" placeholder="Creme é sempre da categoria Higiene" .value=${valorVivo("")}></textarea></label>
       <div class="sec-action"><button class="btn new-button" data-act="mem-add">${ic("plus")}Adicionar na memória</button></div>
       ${itemList.length > 1 ? searchField("mem", "Procurar na memória") : ""}
       ${itemList.length ? html`<ul class="opts mem-list">${itemList.map((x) => html`<li><div class="ot"><b>${x.texto}</b><span>${[shortDateTime(x.em), x.app, x.quem].filter(Boolean).join(" · ")}</span></div>

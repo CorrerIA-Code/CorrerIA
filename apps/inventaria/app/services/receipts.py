@@ -84,8 +84,8 @@ def _nfce_cache_write(note) -> dict:
             new_record.update({k: prev_reg[k] for k in ("falta_gasto", "gasto_duvida", "compra") if prev_reg.get(k)})
             data[ch] = new_record
             settled = sorted((k for k, v in data.items() if not _is_waiting(v)), key=lambda k: int((data[k] or {}).get("em") or 0), reverse=True)
-            for k in settled[SETTLED_KEPT:]:  # a que falta lançar nunca sai
-                del data[k]
+            for k in settled[SETTLED_KEPT:]:  # sai só a lista de itens: que ela já foi lançada, e quais entraram, fica para sempre
+                data[k] = {**data[k], "nota": {x: y for x, y in (data[k].get("nota") or {}).items() if x != "itens"}}
             with contextlib.suppress(OSError):
                 os.makedirs(os.path.dirname(settings.NFCE_CACHE_FILE), exist_ok=True)
                 tmp = f"{settings.NFCE_CACHE_FILE}.{os.getpid()}.tmp"
@@ -198,8 +198,8 @@ def _nfce_pending():
                 **_nfce_missing(reg),
             })
         out.sort(key=lambda x: x["em"], reverse=True)
-        _NFCE_PEND[:] = [file, out[:30]]
-        return [dict(x) for x in out[:30]]
+        _NFCE_PEND[:] = [file, out]
+        return [dict(x) for x in out]
 
 
 def invoices_to_post() -> list:

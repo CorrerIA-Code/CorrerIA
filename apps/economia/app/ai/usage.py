@@ -49,6 +49,7 @@ def usage_kind(name):
 
 USAGE = usage_days.UsageByDay("EconomIA", SENSOR_USAGE, lambda: data_files.read_json(settings.USAGE_FILE, {}), lambda u: data_files.write_json(settings.USAGE_FILE, u),
                          after(dates, "now"), today=after(dates, "today_br"), by_ai=False)
+USAGE.options = lambda: config.load_config().get("opcoes")
 
 
 def records_usage(name, entity, input_data, exit_, image_list, seconds, result, expense=None):

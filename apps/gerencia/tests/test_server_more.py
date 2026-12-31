@@ -42,6 +42,19 @@ class TestCentralBank(unittest.TestCase):
     def setUp(self):
         S.save(S.empty(), version=False)
 
+    def test_o_numero_de_cada_serie_vem_da_tabela(self):
+        """O Banco Central trocou uma série: a tabela muda, e a taxa volta a andar sem uma versão nova."""
+        from data import tables
+        from shared.live_tables import bundled
+        data = bundled("service-addresses")
+        self.bcb({"/serie/9432/ultimos/1": (200, [{"data": "31/10/2026", "valor": "15,00"}])})
+        with mock.patch.object(tables.TABLES, "data", lambda name: {**data, "bcb_series_numbers": {**data["bcb_series_numbers"], "selic": 9432}}):
+            S.refresh_indexes()
+        self.assertEqual(S.load()["indices"]["selic"], 15)
+        for bad in (None, {}, {**data["bcb_series_numbers"], "tr": "226"}, {**data["bcb_series_numbers"], "cdi": 0}):
+            with self.assertRaises(ValueError):
+                tables.check_services({**data, "bcb_series_numbers": bad})
+
     def bcb(self, route_list):
         srv = FakeServer(route_list)
         self.addCleanup(srv.close)
@@ -580,7 +593,7 @@ class TestImagesBackupsVersions(unittest.TestCase):
             os.utime(os.path.join(S.SHARE_DIR, name), (time.time() - (20 - k) * 3600,) * 2)
         open(os.path.join(S.SHARE_DIR, "outro.zip"), "wb").close()
         item_list = S.list_backups()
-        self.assertEqual(len(item_list), 10, "os 10 mais recentes")
+        self.assertEqual(len(item_list), 14, "todos os que estão na pasta: quem tira os velhos é o Criar backup")
         self.assertEqual(item_list[0]["nome"], "gerencia-2026-10-14-1000.zip")
         self.assertNotIn("outro.zip", [b["nome"] for b in item_list])
         S.save(S.empty(), version=False)
@@ -692,10 +705,10 @@ class TestImagesBackupsVersions(unittest.TestCase):
         self.free_list(1_999_999_999)
         with mock.patch.object(S, "log") as log:
             self.assertIsNone(S.auto_backup())
-        self.assertEqual((self.zips(), log.call_args.args), ([], ("Backup sozinho: parado, há menos de 2 GB livres na pasta share",)))
+        self.assertEqual((self.zips(), log.call_args.args), ([], ("Backup sozinho: parado, falta espaço livre na pasta share",)))
         self.assertEqual(S.screen_backups(), {"disponivel": True, "backups": [], "sem_espaco": True})
         with mock.patch.object(S.threading, "Thread") as thread:
-            self.assertEqual(S.enable_auto_backup(True), "Criar backup sozinho: ligado, mas parado: há menos de 2 GB livres no Home Assistant. Libere espaço.")
+            self.assertEqual(S.enable_auto_backup(True), "Criar backup sozinho: ligado, mas parado: falta espaço livre no Home Assistant. Libere espaço.")
             self.assertNotIn(S.auto_backup, [c.kwargs.get("target") for c in thread.call_args_list])
         name = S.make_backup()["arquivo"]
         self.assertEqual(self.zips(), [name], "o Criar backup do botão continua")
@@ -713,7 +726,7 @@ class TestImagesBackupsVersions(unittest.TestCase):
         self.with_home(backup_auto=False)
         with mock.patch.object(S.threading, "Thread") as thread:
             r = S.enable_auto_backup(True)
-            self.assertEqual((r, S.load()["ajustes"]["backup_auto"]), ("Criar backup sozinho: ligado. Um por semana na pasta share/gerencia, e ficam os 10 últimos.", True))
+            self.assertEqual((r, S.load()["ajustes"]["backup_auto"]), ("Criar backup sozinho: ligado. Um por semana, na pasta share/gerencia.", True))
             self.assertIs(thread.call_args.kwargs["target"], S.auto_backup)
             thread.reset_mock()
             rev = S.load()["rev"]

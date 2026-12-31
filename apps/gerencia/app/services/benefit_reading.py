@@ -12,11 +12,11 @@ from datetime import date
 
 from services import subscription_tips
 from services import calc
+from shared.text_sizes import NAME, TEXT
 
 KINDS = ("contagem", "saldo", "vantagem")
 RENEWS = ("mes", "ano", "nunca")
 CURRENCIES = ("BRL", "USD")
-MAX = 20
 
 # as partes da página que falam de benefício (para mandar pouco texto à IA)
 _KEY = re.compile(r"sala vip|lounge|priority pass|acesso|cashback|seguro|milha|pontos|cr[eé]dito|anuidade|frete|desconto|"
@@ -57,12 +57,11 @@ def source_name(d, origin):
 
 # Sem De onde vêm escolhido, a IA recebe as contas e os fixos da casa e diz de qual vem cada benefício; o que ela deixa vazio, o app acha pelo nome
 # do banco ou do fixo escrito no benefício.
-MAX_ORIGINS = 40
 
 
 def origins(d, today=None):
     """As origens possíveis de um benefício: [(código, nome)]: cada conta de banco ("Banco · Pessoa") e cada fixo de
-    gasto que vale este mês ou depois (sem os recebimentos e os aportes, como o ben_recurrings da tela). No máximo MAX_ORIGINS."""
+    gasto que vale este mês ou depois (sem os recebimentos e os aportes, como o ben_recurrings da tela)."""
     ym = (today or date.today()).isoformat()[:7]
     out = []
     for bc in d.get("bancos") or []:
@@ -76,7 +75,7 @@ def origins(d, today=None):
         if (isinstance(r, dict) and r.get("id") and r.get("tipo") != "receita" and not r.get("aporte")
                 and str(r.get("descricao") or "").strip() and not (r.get("fim") and str(r["fim"]) < ym)):
             out.append(("fixo:" + str(r["id"]), str(r["descricao"]).strip()))
-    return out[:MAX_ORIGINS]
+    return out
 
 
 def _has_words(n, text):
@@ -217,7 +216,6 @@ def has_value(excerpt, value):
 
 
 GOAL_KINDS = ("investido", "gasto", "plano")
-MAX_GOALS = 10
 
 
 def clear_goals(parsed, text=None, valid=None):
@@ -226,10 +224,10 @@ def clear_goals(parsed, text=None, valid=None):
     item_list = parsed.get("oportunidades") if isinstance(parsed, dict) else None
     cmp = subscription_tips.to_compare(text) if text else None
     exit_, refused, seen_items = [], 0, set()
-    for o in (item_list if isinstance(item_list, list) else [])[:30]:
+    for o in item_list if isinstance(item_list, list) else []:
         if not isinstance(o, dict) or o.get("tipo") not in GOAL_KINDS:
             continue
-        wins = re.sub(r"\s+", " ", str(o.get("ganha") or "")).strip()[:60]
+        wins = re.sub(r"\s+", " ", str(o.get("ganha") or "")).strip()[:NAME]
         value = round(calc.num_br(o.get("valor")), 2)
         excerpt = re.sub(r"\s+", " ", str(o.get("trecho") or "")).strip()[:160]
         if not wins or value <= 0:
@@ -249,14 +247,12 @@ def clear_goals(parsed, text=None, valid=None):
         item = {"tipo": o["tipo"], "valor": value, "ganha": wins, "trecho": excerpt}
         if o["tipo"] != "investido":
             item["periodo"] = "ano" if o.get("periodo") == "ano" else "mes"
-        plan_data = re.sub(r"\s+", " ", str(o.get("plano") or "")).strip()[:40]
+        plan_data = re.sub(r"\s+", " ", str(o.get("plano") or "")).strip()[:NAME]
         if o["tipo"] == "plano" and plan_data:
             item["plano"] = plan_data
         if valid and str(o.get("origem") or "") in valid:
             item["origem"] = str(o["origem"])
         exit_.append(item)
-        if len(exit_) >= MAX_GOALS:
-            break
     return exit_, refused
 
 
@@ -284,7 +280,7 @@ SITE_RE = re.compile(r"https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/\S*)?")
 def about(b):
     """O que é o benefício e o site oficial, limpos: {descricao?, url?}."""
     out = {}
-    d = re.sub(r"\s+", " ", str((b or {}).get("descricao") or "")).strip()[:200] if isinstance(b, dict) else ""
+    d = re.sub(r"\s+", " ", str((b or {}).get("descricao") or "")).strip()[:TEXT] if isinstance(b, dict) else ""
     if d:
         out["descricao"] = d
     u = str((b or {}).get("site") or (b or {}).get("url") or "").strip() if isinstance(b, dict) else ""
@@ -326,7 +322,7 @@ def clear_next(parsed, text=None):
     p = parsed.get("proximo_nivel") if isinstance(parsed, dict) else None
     if not isinstance(p, dict):
         return None
-    level = re.sub(r"\s+", " ", str(p.get("nivel") or "")).strip()[:30]
+    level = re.sub(r"\s+", " ", str(p.get("nivel") or "")).strip()[:NAME]
     value = round(calc.num_br(p.get("valor")), 2)
     excerpt = re.sub(r"\s+", " ", str(p.get("trecho") or "")).strip()[:160]
     if not level or value <= 0:
@@ -355,10 +351,10 @@ def clear(parsed, text=None, valid=None):
     item_list = parsed.get("beneficios") if isinstance(parsed, dict) else parsed
     cmp = subscription_tips.to_compare(text) if text else None
     exit_, refused_items, seen_items = [], 0, set()
-    for b in (item_list if isinstance(item_list, list) else [])[:40]:
+    for b in (item_list if isinstance(item_list, list) else []):
         if not isinstance(b, dict):
             continue
-        name = re.sub(r"\s+", " ", str(b.get("nome") or "")).strip()[:60]
+        name = re.sub(r"\s+", " ", str(b.get("nome") or "")).strip()[:NAME]
         if not name:
             continue
         excerpt = re.sub(r"\s+", " ", str(b.get("trecho") or "")).strip()[:160]
@@ -373,7 +369,7 @@ def clear(parsed, text=None, valid=None):
         if kind != "vantagem" and (total <= 0 or (excerpt and not has_number(excerpt, total))):
             kind, total = "vantagem", 0
         renews = b.get("renova") if b.get("renova") in RENEWS and kind != "vantagem" else "nunca"
-        obs = re.sub(r"\s+", " ", str(b.get("condicao") or b.get("obs") or "")).strip()[:80]
+        obs = re.sub(r"\s+", " ", str(b.get("condicao") or b.get("obs") or "")).strip()[:TEXT]
         key = (subscription_tips.normal(name), kind, total)
         if key in seen_items:
             continue
@@ -389,8 +385,6 @@ def clear(parsed, text=None, valid=None):
         if valid and str(b.get("origem") or "") in valid:
             item["origem"] = str(b["origem"])
         exit_.append(item)
-        if len(exit_) >= MAX:
-            break
     return exit_, refused_items
 
 

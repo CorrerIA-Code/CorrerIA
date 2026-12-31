@@ -37,7 +37,7 @@ Na Conversa:
 - **Digitalizar com IA**: abre a câmera dentro do {{nome}} para fotografar um papel, mesmo escrito à mão. Dá para tirar várias páginas e usar a lanterna. Na primeira vez, o celular pede permissão de câmera. Sem https, abre a câmera do próprio celular, uma foto por vez.
 ###### Só: GerencIA
 - **Escolher fotos ou PDF**: a fatura do cartão em PDF, uma nota, um recibo, um extrato ou o print do banco e da corretora. No computador, dá também para colar ou arrastar o arquivo.
-- **Digitalizar com IA**: fotografa até 4 páginas de um papel.
+- **Digitalizar com IA**: fotografa as páginas de um papel, quantas forem.
 ###### Só: InventarIA
 - **Digitalizar com IA**: escolha ou tire uma foto antes; a IA lê a primeira. Dá para dar uma dica à IA («é uma cafeteira Oster»).
 ###### Só: EconomIA

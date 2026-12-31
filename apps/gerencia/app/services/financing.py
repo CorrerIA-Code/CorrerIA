@@ -11,6 +11,7 @@ from datetime import date
 
 from services import calc
 from services import investment_tax
+from shared.text_sizes import NAME
 
 TIMES_MAX, INTEREST_MAX = 600, 100
 KINDS = ("casa", "carro", "emprestimo", "outro")
@@ -28,7 +29,7 @@ def _day(x):
 def clear(item_list):
     out = []
     for f in item_list:
-        name = re.sub(r"\s+", " ", str(f.get("nome") or "")).strip()[:60]
+        name = re.sub(r"\s+", " ", str(f.get("nome") or "")).strip()[:NAME]
         value, interest_charges, times = _c(calc.num(f.get("valor"))), calc.num(f.get("juros")), int(calc.num(f.get("vezes")))
         if not (f.get("id") and name and value > 0 and 0 <= interest_charges <= INTEREST_MAX and 1 <= times <= TIMES_MAX and _day(f.get("primeira"))):
             continue

@@ -20,6 +20,7 @@ import { activeRecurrings } from "./cash-categories.js";
 import { btOther, eachForm, otherRange, inUnit, otherNum, otherForm, tilesAI } from "./entry-form-parts.js";
 import { FMETA, cardChips, accountChips, benefitAccountName } from "./goals.js";
 import { urlDomain } from "./opportunities.js";
+import { NAME, TEXT } from "../shared/text-sizes.js";
 
 // os fixos de gasto (sem os aportes) que valem de agora em diante, e o escolhido mesmo que tenha acabado
 export function benRecurrings(current) {
@@ -205,13 +206,13 @@ function benCardsField(f) {
 const WARRANTY_RE = /\b(?:estend|extend|extens|prolong|ampli|dobr)\w*\W+(?:\w+\W+){0,2}garantias?\b|\bgarantias?\W+(?:\w+\W+){0,2}(?:estend|extend|extens|prolong|ampli|dobr|adiciona|a mais\b)/;
 const WARRANTY_PRESETS = [['6', '6 meses'], ['12', '1 ano'], ['24', '2 anos']];
 export const timeMonths = n => n % 12 === 0 ? (n === 12 ? '1 ano' : `${n / 12} anos`) : n === 1 ? '1 mês' : `${n} meses`;
-export const warrantyMonths = b => isMiles(b) || !WARRANTY_RE.test(noAccent(b.nome)) ? 0 : +b.garantia_meses >= 1 && +b.garantia_meses <= 120 ? Math.round(+b.garantia_meses) : 12;
+export const warrantyMonths = b => isMiles(b) || !WARRANTY_RE.test(noAccent(b.nome)) ? 0 : +b.garantia_meses >= 1 && +b.garantia_meses <= 600 ? Math.round(+b.garantia_meses) : suggested('garantia_meses');
 export const withWarranty = b => { const c = warrantyMonths(b) ? benAccount(b) : null; return !!(c && c.cartao); };
 function dropWarranty(f) {
-  const n = +f.garantia_meses || 12, ready = WARRANTY_PRESETS.some(([v]) => +v === n);
+  const n = +f.garantia_meses || suggested('garantia_meses'), ready = WARRANTY_PRESETS.some(([v]) => +v === n);
   return Object.assign(f, { gar: ready ? String(n) : 'outro', garN: ready ? '18' : String(n) });
 }
-const warrantyForm = f => f.gar === 'outro' ? otherNumber(/^\d+$/.test(f.garN) ? +f.garN : 0, 'meses') : +f.gar || 12;
+const warrantyForm = f => f.gar === 'outro' ? otherNumber(/^\d+$/.test(f.garN) ? +f.garN : 0, 'meses') : +f.gar || suggested('garantia_meses');
 function warrantyField(f, sec) {
   if (!withWarranty(f)) return '';
   const other = f.gar === 'outro';
@@ -259,15 +260,15 @@ export async function explainBenefit() {
 }
 // Milhas: o saldo mudou, a data dele vira hoje (os resgates de antes já estão no saldo novo)
 function saveMiles(isOther) {
-  const f = FBEN, name = String(f.nome || '').trim().slice(0, 40), balance = numInt(f.saldo);
+  const f = FBEN, name = String(f.nome || '').trim().slice(0, NAME), balance = numInt(f.saldo);
   if (!name) { f.erro = 'nome'; renderSheet(); toast('Diga o programa.'); return; }
   const b = { id: f.id || 'bn-' + uid(), tipo: 'milhas', nome: name, origem: f.origem || '', saldo: balance, saldo_em: balance !== numInt(f.saldo_antes) || !f.saldo_em ? iso(today()) : f.saldo_em, usos: (f.usos || []).slice(-200) };
   for (const k of ['pessoa', 'nivel', 'obs']) if (String(f[k] || '').trim()) b[k] = String(f[k]).trim().slice(0, k === 'obs' ? 80 : 40);
   const url = String(f.url || '').trim();
   if (/^https?:\/\/\S+$/i.test(url)) b.url = url.slice(0, 300);
-  if (String(f.prox_nivel || '').trim() && numInt(f.prox_pede) > 0) b.proximo = { nivel: String(f.prox_nivel).trim().slice(0, 30), pede: numInt(f.prox_pede), tem: numInt(f.prox_tem), unidade: f.prox_unidade === 'trechos' ? 'trechos' : 'milhas' };
+  if (String(f.prox_nivel || '').trim() && numInt(f.prox_pede) > 0) b.proximo = { nivel: String(f.prox_nivel).trim().slice(0, NAME), pede: numInt(f.prox_pede), tem: numInt(f.prox_tem), unidade: f.prox_unidade === 'trechos' ? 'trechos' : 'milhas' };
   const batches = (numInt(f.venc_qtd) > 0 && f.venc_data ? [{ qtd: numInt(f.venc_qtd), data: f.venc_data }] : []).concat(f.vencem_mais || []);
-  if (batches.length) b.vencem = batches.sort((a, c) => String(a.data).localeCompare(String(c.data))).slice(0, 6);
+  if (batches.length) b.vencem = batches.sort((a, c) => String(a.data).localeCompare(String(c.data)));
   for (const k of ['vantagens', 'resgates', 'como']) if ((f[k] || []).length) b[k] = f[k].slice(0, k === 'como' ? 5 : 15);
   writeBenefit(f, b, isOther);
 }
@@ -286,7 +287,7 @@ function writeBenefit(f, b, isOther) {
 }
 export function saveBenefit(isOther) {
   if (isMiles(FBEN)) { saveMiles(isOther); return; }
-  const f = FBEN, name = String(f.nome || '').trim().slice(0, 60), account = f.tipo !== 'vantagem', total = Math.round((moneyNum(f.total) || 0) * 100) / 100;
+  const f = FBEN, name = String(f.nome || '').trim().slice(0, NAME), account = f.tipo !== 'vantagem', total = Math.round((moneyNum(f.total) || 0) * 100) / 100;
   if (!name) { f.erro = 'nome'; renderSheet(); toast('Dê um nome ao benefício.'); return; }
   if (account && !(total > 0)) { f.erro = 'total'; renderSheet(); toast(f.tipo === 'saldo' ? 'Diga o valor.' : 'Diga quantos.'); return; }
   if (account && f.renova === 'outro' && !eachForm(f)) { f.erro = 'cada'; renderSheet(); return; }
@@ -294,8 +295,8 @@ export function saveBenefit(isOther) {
   if (account) b.total = total;
   if (f.tipo === 'saldo') b.moeda = f.moeda === 'USD' ? 'USD' : 'BRL';
   if (f.validade) b.validade = f.validade;
-  if (String(f.obs || '').trim()) b.obs = String(f.obs).trim().slice(0, 80);
-  if (String(f.descricao || '').trim()) b.descricao = String(f.descricao).trim().slice(0, 200);
+  if (String(f.obs || '').trim()) b.obs = String(f.obs).trim().slice(0, TEXT);
+  if (String(f.descricao || '').trim()) b.descricao = String(f.descricao).trim().slice(0, TEXT);
   const site = String(f.url || '').trim();
   if (site && !/^https:\/\/\S+$/.test(site)) { f.erro = 'url'; renderSheet(); toast('Use o endereço do site, começando com https://'); return; }
   if (site) b.url = site.slice(0, 300);

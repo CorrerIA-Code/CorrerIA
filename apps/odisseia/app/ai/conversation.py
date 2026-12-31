@@ -15,6 +15,7 @@ from integrations import home_assistant
 from services import covers
 from services import search
 import settings
+from shared import chat_turns
 from shared.ai_answer import extract_json
 from shared.text import fold_symbols
 from shared.text_sizes import NAME, TEXT
@@ -102,7 +103,7 @@ def talk(body, user_id):
         occasion = requests.CONVERSATION_TURN["n"]
     # a IA responde fora da trava, porque leva minutos: a Nova conversa, o Sim e o Não e o Apagar tudo não esperam por ela
     try:
-        r = requests.agent(pid).answer(history_log[-20:], {"id": pid, "nome": name}, datetime.now(), photos or None)
+        r = requests.agent(pid).answer(chat_turns.last_that_fit(history_log, lambda m: len(str(m.get("texto") or ""))), {"id": pid, "nome": name}, datetime.now(), photos or None)
         ia_msg, pend = {"papel": "ia", "texto": r["resposta"], "em": settings.now_iso(), **({"sim": True} if r["pendente"] else {}),
                         **({"caminhos": r["caminhos"]} if r.get("caminhos") else {})}, r["pendente"] or None
     except IA.AiError as e:

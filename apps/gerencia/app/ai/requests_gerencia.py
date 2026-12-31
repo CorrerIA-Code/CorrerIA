@@ -116,7 +116,7 @@ def _ai_ask(kind, payload, image_list, timeout, files, do_research=False):
                                  files, timeout=timeout, log=settings.log, do_research=do_research)
             res, usage_info = {"service_response": {"data": r["data"]}}, r["uso"]
         else:
-            res = home_assistant.ha_request("POST", "/services/ai_task/generate_data?return_response", payload, timeout=timeout)
+            res = home_assistant.ha_request("POST", "/services/ai_task/generate_data?return_response", payload, timeout=central_ai.patience(HUB_FILE, timeout))
         data = ((res or {}).get("service_response") or {}).get("data")
         try:
             exit_ = len(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))

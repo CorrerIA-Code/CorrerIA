@@ -1,4 +1,5 @@
 /* As Configurações: as abas e os cartões. */
+import { collapsed } from "./bank-form.js";
 import { MISSING, missingCard, wasMissing } from "../api/server.js";
 import { speakCard, iaCard, memoryCard } from "../components/ai-card.js";
 import { aiUsageCard } from "../components/ai-usage.js";
@@ -20,7 +21,7 @@ import { shoppingCard, emailCard, openFinanceCard, emailOn } from "./bill-emails
 import { splitOnMark, variablesAverage } from "./cash-flow.js";
 import { energyCard } from "./energy.js";
 import { btOther, daysChoice } from "./entry-form-parts.js";
-import { numberChoice } from "../components/number-choice.js";
+import { more, numberChoice } from "../components/number-choice.js";
 import { theAssetsCard, correriaCard, otherAppsCard } from "./house-goods.js";
 import { assetLossCard } from "./more-sections.js";
 import { keyRowIdx, benefitOptions, opportunityOptions } from "./opportunities.js";
@@ -102,12 +103,14 @@ function accountsNotice() {
       <div class="form-field choose-days">${fieldLabel('calendar', 'Quantos dias antes')}${daysChoice('conta_aviso_dias', 'conta-dias', COUNT_DAYS, a.conta_aviso_dias ?? 1, 'Quantos dias antes', '', '', ' antes')}</div>
       ${whoGets('conta_aviso_para', true, 'contas')}`) : '']);
 }
-const investNotice = () => chunks([keyRow('inv_aviso', S.d.ajustes.inv_aviso === true, 'Avisar no celular', 'Os investimentos que vencem: 7 dias antes e no dia, às 9h.'), S.d.ajustes.inv_aviso === true ? subOptions(whoGets('inv_aviso_para', true, 'investimentos')) : '']);
+const investNotice = () => chunks([keyRow('inv_aviso', S.d.ajustes.inv_aviso === true, 'Avisar no celular', 'Os investimentos que vencem: uns dias antes e no dia.'),
+  S.d.ajustes.inv_aviso === true ? subOptions(html`${timeChoice('inv_aviso_hora', S.d.ajustes.inv_aviso_hora || '09:00')}${numberChoice('inv_aviso_dias')}${whoGets('inv_aviso_para', true, 'investimentos')}`) : '']);
 /* --------- Opções: o jeito de o app funcionar, para a casa toda */
-export function moreOptions() {
+export function optionsTab() {
   const a = S.d.ajustes;
   return html`<section class="card" id="op-inicio">${moreHeader('clock', 'Agora')}
-      ${keyRow('dicas', a.dicas !== false, 'Dicas de economia', `No Agora, ${iaOn() ? 'os planos anuais mais baratos e ' : ''}as categorias acima da média.`)}</section>
+      ${keyRow('dicas', a.dicas !== false, 'Dicas de economia', `No Agora, ${iaOn() ? 'os planos anuais mais baratos e ' : ''}as categorias acima da média.`)}
+      ${more('now', () => ['agora_dias', 'teste_dias', ...(refundOn() ? ['reembolso_dias'] : [])].map(numberChoice))}</section>
     ${tipsOptions()}
     ${emailOptions()}
     <section class="card" id="op-caixa">${moreHeader('fluxo', 'Fluxo de caixa')}
@@ -120,6 +123,10 @@ export function moreOptions() {
       ${keyRowIdx(S.d.indices)}${investNotice()}
       ${keyRow('financia', finOn(), 'Financiamentos', 'Em Mais › Financiamentos, quanto falta da casa, do carro ou do empréstimo, e se vale antecipar. O patrimônio desconta o que falta.')}</section>
     ${assetLossCard()}
+    <section class="card" id="op-graficos">${moreHeader('chart-column', 'Gráficos')}
+      ${moreLead('Quando a frase de cada gráfico fica vermelha, e quanto é uma boa sobra. O PDF e o CorrerIA seguem os mesmos números.')}
+      ${collapsed('chart-lines', 'O que pede atenção', 4, () => chunks(['renda_max', 'cartao_max', 'subiu_reais', 'subiu_pct'].map(numberChoice)), 'alert', false)}
+      ${collapsed('chart-goal', 'A meta do Quanto sobrou', 2, () => chunks(['sobra_de', 'sobra_ate'].map(numberChoice)), 'wallet', false)}</section>
     ${opportunityOptions()}
     ${benefitOptions()}
     ${accessOptions()}

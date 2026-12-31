@@ -152,7 +152,7 @@ def board_pages():
     est, map_data = states.board_states() if on else ([], {})
     vis = visit_now(c)
     return {"ligado": on, "trocas": q["trocas"], "visita": vis,
-            "paginas": _board_of(catalog.with_visit(q) if vis else q, est, map_data, visit=vis) if on else []}
+            "paginas": pages.for_screen(_board_of(catalog.with_visit(q) if vis else q, est, map_data, visit=vis)) if on else []}
 
 
 DISABLED_BOARDS = "Os Quadros estão desligados (Configurações › Opções › Quadros; ou correria_mudar_opcoes com quadros true, se a pessoa pedir)."

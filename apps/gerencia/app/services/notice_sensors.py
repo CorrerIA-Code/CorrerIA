@@ -8,13 +8,13 @@ from shared.text import fold_keep_spaces
 SENSOR = re.compile(r"sensor\.[a-z0-9_]{1,200}")
 NOTICE = ("android.title", "android.text")  # os extras de um aviso, no Android
 EMPTY = ("", "unknown", "unavailable")
-MAX_CHOICES, MAX_TEXT = 40, 120
+MAX_TEXT = 120
 NUMBER = re.compile(r"[-+]?\d+([.,]\d+)?|\d{4}-\d\d-\d\dT.*")
 
 
 def clean_choices(value):
     """{o sensor: de quem é}: "" é o dono do celular."""
-    return {k: " ".join(str(v or "").split())[:40] for k, v in list(value.items())[:MAX_CHOICES] if isinstance(k, str) and SENSOR.fullmatch(k)}
+    return {k: " ".join(str(v or "").split())[:40] for k, v in value.items() if isinstance(k, str) and SENSOR.fullmatch(k)}
 
 
 def is_notice(state):

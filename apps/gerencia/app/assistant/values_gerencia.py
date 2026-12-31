@@ -10,6 +10,7 @@ from services import calc
 from integrations import exchange_rates
 from integrations import shared_data
 from assistant import definitions_gerencia as definitions
+from shared.text_sizes import NAME
 
 
 def _norm(t):
@@ -55,7 +56,7 @@ def _value(v, field="valor", zero=False):
     return round(float(x), 2)
 
 
-def _text(v, n=120):
+def _text(v, n=NAME):
     return re.sub(r"\s+", " ", str(v or "")).strip()[:n]
 
 

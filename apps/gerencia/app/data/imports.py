@@ -4,6 +4,7 @@ import io
 import json
 import os
 import secrets
+import shutil
 import time
 import zipfile
 import zlib
@@ -12,17 +13,19 @@ from datetime import datetime
 from data import house, store
 from integrations import apps
 import settings
-from shared import security
+from shared import security, upload_parts
 import contextlib
+
+UPLOADS = upload_parts.Uploads(os.path.join(settings.DATA_DIR, "importando"), settings.INCOMPLETE)
 
 # ---------------------------------------------------------------- importar
 
-def _read_zip(body):
-    """O gerencia.json de um .zip do Exportar ou de um backup, com as fotos gravadas em /data/fotos. Os erros são os da família: sem o fim
+def _read_zip(source, size):
+    """source: o arquivo, no disco ou na memória. O gerencia.json de um .zip do Exportar ou de um backup, com as fotos gravadas em /data/fotos. Os erros são os da família: sem o fim
     do .zip, INCOMPLETO; o que abre e não lê (o CRC, o deflate, o JSON), DANIFICADO; sem o .json, NOT_A_BACKUP; a senha e a compressão
     que o zipfile não lê, os delas."""
     try:
-        z = zipfile.ZipFile(io.BytesIO(body))
+        z = zipfile.ZipFile(source)
     except (zipfile.BadZipFile, OSError) as e:
         raise ValueError(settings.INCOMPLETE) from e
     try:
@@ -33,13 +36,16 @@ def _read_zip(body):
                 raise ValueError(settings.NOT_A_BACKUP)
             photos = [n for n in dict.fromkeys(z.namelist()) if n.startswith("fotos/") and settings.RE_PHOTO.fullmatch(os.path.basename(n))]
             # o tamanho de tudo aberto, antes de ler: o zipfile nunca lê além do que o arquivo diz, e o que diz menos falha no CRC
-            if sum(z.getinfo(n).file_size for n in [target, *photos]) > settings.MAX_OPEN:
-                raise ValueError(f"O arquivo passa de {settings.MAX_OPEN // 1048576} MB depois de aberto, o máximo para importar.")
+            opened = sum(z.getinfo(n).file_size for n in [target, *photos])
+            if opened > max(settings.GROWS * size, settings.MAX_OPEN):
+                raise ValueError(settings.DAMAGED)
+            if shutil.disk_usage(settings.DATA_DIR).free < opened:
+                raise ValueError("Falta espaço livre para importar as fotos. Libere espaço e tente de novo.")
             new_item = security.external_json(z.read(target).decode("utf-8-sig"))
             os.makedirs(settings.PHOTOS, exist_ok=True)
             for n in photos:
-                with open(os.path.join(settings.PHOTOS, os.path.basename(n)), "wb") as f:
-                    f.write(z.read(n))
+                with open(os.path.join(settings.PHOTOS, os.path.basename(n)), "wb") as f, z.open(n) as photo:
+                    shutil.copyfileobj(photo, f)
     except NotImplementedError as e:  # antes do RuntimeError, que é a classe dele
         raise ValueError(settings.COMPRESSED) from e
     except RuntimeError as e:  # o zipfile pede a senha
@@ -49,15 +55,16 @@ def _read_zip(body):
     return new_item
 
 
-def do_import(body, name):
+def do_import(source, name):
+    """source: os bytes de um pedido só ou o caminho do arquivo que chegou em partes."""
     name = (name or "").lower()
-    if body[:2] == b"PK" or name.endswith(".zip"):
-        new_item = _read_zip(body)
-    else:
-        try:
-            new_item = security.external_json(body.decode("utf-8-sig"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as e:
-            raise ValueError(settings.NOT_A_BACKUP) from e
+    with (io.BytesIO(source) if isinstance(source, bytes) else open(source, "rb")) as f:
+        first, size = f.read(2), f.seek(0, os.SEEK_END)
+        f.seek(0)
+        if first == b"PK" or name.endswith(".zip"):
+            new_item = _read_zip(f, size)
+        else:
+            new_item = _read_json(f)
     if not isinstance(new_item, dict) or not isinstance(new_item.get("investimentos"), list):
         raise ValueError(settings.NOT_A_BACKUP)
     with store.LOCK:
@@ -69,6 +76,26 @@ def do_import(body, name):
         store.save(d, version=False, on_top=True)
     apps.publish_if_changed(before, d)
     return d
+
+
+def _read_json(f):
+    try:
+        return security.external_json(f.read().decode("utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise ValueError(settings.NOT_A_BACKUP) from e
+
+
+def in_parts(action, c, data=b""):
+    """O arquivo grande, em partes: começar {tamanho}; parte {id, de} e os bytes; fim {id, tamanho, nome}, que importa; desistir {id}."""
+    uid = str(c.get("id") or "")
+    if action == "comecar":
+        return UPLOADS.start(c.get("tamanho"))
+    if action == "parte":
+        return UPLOADS.add(uid, int(c.get("de") or 0), data)
+    try:
+        return do_import(UPLOADS.finished(uid, c.get("tamanho")), str(c.get("nome") or "")) if action == "fim" else {"ok": True}
+    finally:
+        UPLOADS.drop(uid)
 
 
 # ---------------------------------------------------------------- fotos dos investimentos

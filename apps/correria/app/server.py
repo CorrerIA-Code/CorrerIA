@@ -7,7 +7,7 @@ Dois servidores, só com a biblioteca padrão do Python:
 ligadas, o MCP (/mcp) e o login (/.well-known/*, /registrar, /autorizar, /token); o resto responde 404."""
 import os
 import settings
-from shared import moved_app
+from shared import home_country, moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
     moved_app.receive(settings.DATA_DIR, os.path.join(settings.SHARE_DIR, "correria"), "correria", settings.log)
@@ -37,7 +37,7 @@ from services import number_options, sold_item
 from ai import house_voice
 from integrations import whatsapp
 from integrations import youtube
-from ai import answer, mcp_server, memory, page_tool, providers, round_tools, screen_chat
+from ai import ai_files, answer, mcp_server, memory, page_tool, providers, round_tools, screen_chat
 from data import backup, message_log, store, tables
 from integrations import (
     alexa_devices, browser_bridge, calendars, home_assistant, notebooks, outside_mcp, receipts, sensors,
@@ -156,10 +156,14 @@ class Screen(Request):
 
     # o que passa de 1 MB, em MB: os anexos (em base64), o áudio e o .zip do backup
     MAX_MB = {"/api/dados/importar": 42, "/api/central/gerar": 30, "/api/conversa": 80,  # quantas fotos a pessoa mandar juntas: a tela as deixa com 1.600 px
-               "/api/central/transcrever": 17, "/api/alexa/audio": 6, "/api/nfce/ler": 4}
+               "/api/central/transcrever": 17, "/api/alexa/audio": 42, "/api/nfce/ler": 4}
 
     def json_body(self):
-        return super().json_body(self.MAX_MB.get(self.full_path(), 1) * 1024 * 1024, "Pedido grande demais.")
+        path = self.full_path()
+        mb = self.MAX_MB.get(path, 1)
+        if path in ("/api/central/gerar", "/api/central/transcrever"):  # em base64, um terço a mais
+            mb = max(mb, ai_files.attachments_mb() * 3 // 2)
+        return super().json_body(mb * 1024 * 1024, "Pedido grande demais.")
 
     def central_chrome(self, p):
         """Ponte autenticada (X-App + Authorization) para o InventarIA usar o Chrome virtual no cupom fiscal."""
@@ -506,7 +510,7 @@ class Screen(Request):
             return self.submit(400, {"erro": "Pedido inválido."})
         if n > speech_text.PCM_MAX:
             self.discard(n)
-            return self.submit(413, {"erro": "Fale até 2 minutos de cada vez."})
+            return self.submit(413, {"erro": "Fale até 5 minutos de cada vez."})
         audio = self.rfile.read(n) if n > 0 else b""
         try:
             return self.submit(200, {"texto": context.SPEECH.text(audio, "wav", config.load_config()["fala"])})
@@ -766,6 +770,8 @@ def main():
     c = config.load_config()  # cria o token de verificação na primeira vez
     round_steps.back_rounds()  # A ronda que o app deixou no meio, antes de atender (a próxima mensagem do WhatsApp pode ser dela)
     hook = public_door.WebhookServer(("0.0.0.0", settings.WEBHOOK_PORT), public_door.Webhook)
+    if settings.TOKEN:
+        home_country.use(lambda: home_assistant.ha_get("/config", timeout=5))
     threading.Thread(target=hook.serve_forever, daemon=True).start()
     public_door.start_tunnel(c["tunel"])
     config.migrate_options()  # Uma casa que já usava a Tela cheia ou as Rondas fica como estava

@@ -10,6 +10,8 @@ import urllib.error
 import urllib.request
 
 from data import tables
+from helpers import key_shape
+from shared import home_country
 
 API = os.environ.get("CORRERIA_TAVILY", "")  # só para testes, no lugar do da tabela
 KEY_RE = re.compile(r"^tvly-[A-Za-z0-9_-]{16,80}$")
@@ -68,12 +70,11 @@ def read_usage(answer):
 
 def test_key(key):
     """O Salvar e testar: pergunta a conta do mês, que não gasta crédito. ValueError com o que fazer."""
-    if not KEY_RE.match(key):
-        raise ValueError("Essa chave parece incompleta. A chave do Tavily começa com tvly-.")
-    try:
-        _ask(key, "/usage")
-    except TavilyError as e:
-        raise ValueError("O Tavily não respondeu. Tente de novo." if str(e) == SILENT else str(e)) from None
+    with key_shape.tested(key, "Tavily", KEY_RE, "tvly-"):
+        try:
+            _ask(key, "/usage")
+        except TavilyError as e:
+            raise ValueError("O Tavily não respondeu. Tente de novo." if str(e) == SILENT else str(e)) from None
     return key
 
 
@@ -136,7 +137,7 @@ class Tavily:
 
     def search(self, question):
         """O texto com o que achou e as fontes; None: quem pesquisa é a IA de sempre."""
-        answer = self._find({"query": question[:tables.service_limit("tavily", "letras")], "search_depth": "basic", "max_results": MAX_RESULTS, "country": "brazil", "include_usage": True})
+        answer = self._find({"query": question[:tables.service_limit("tavily", "letras")], "search_depth": "basic", "max_results": MAX_RESULTS, **({"country": "brazil"} if home_country.told() == "BR" else {}), "include_usage": True})
         return answer and as_text(answer) or None
 
     def pages(self, question, since, sites=()):

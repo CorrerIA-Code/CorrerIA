@@ -20,6 +20,7 @@ export const withProg = e => !!((e || {}).prog || {}).tem && manages();
 const progAlive = () => ((S.prog || {}).pedidos || []).filter(p => PG_ALIVE.includes(p.estado));
 function progCame(r) {
   const changed = JSON.stringify(r) !== JSON.stringify(S.prog);
+  if (S.pgAntigos && S.prog && S.prog.pedidos.some(p => !r.pedidos.some(x => x.id === p.id))) S.pgAntigos = null;  // um saiu da lista: os anteriores mudaram
   S.prog = r; came('prog');
   if (S.e) S.e.prog = { ...S.e.prog, tem: r.maquinas.length > 0, andando: progAlive().length };
   return changed;
@@ -54,7 +55,7 @@ function progRequest(p, short) {
   const bt = (a, icon, name, className) => html`<button class="btn ${className}" data-a="${a}" data-v="${p.id}" ?disabled=${isGoing}>${ic(icon, 'ic-s')}${name}</button>`;
   return html`<div class="program-request" data-prog="${p.id}"><p class="program-header">${ic(iconName, 'ic-s')}<b>${spoken}</b><span>${PG[p.programa]} · ${p.projeto_nome} · ${progTime(p)}</span></p>
       <p class="program-text">${p.pedido}</p>
-      ${alive && steps.length ? html`<ul class="program-instructions">${steps.map(x => html`<li>${x.texto}</li>`)}</ul>` : ''}
+      ${alive && steps.length ? html`<ul class="program-instructions">${steps.map(x => html`<li>${x.texto}</li>`)}</ul>` : ''}${!short && p.passos_n > 6 ? html`<button class="btn out small" data-a="prog-passos" data-v="${p.id}">${ic('list-checks', 'ic-s')}Ver os ${p.passos_n} passos</button>` : ''}
       ${speech ? html`<p class="tip-text program-talk">${speech.texto}</p>` : ''}
       ${question ? html`<div class="program-yes" role="alert"><p><b>Posso ${p.pede.motivo}?</b></p><pre>${p.pede.comando}</pre><div class="data-actions two-cols">${bt('prog-nao', 'x', 'Não', 'out')}${bt('prog-sim', 'check', 'Sim', 'pri')}</div></div>` : ''}
       ${p.texto ? html`<div class="program-end">${formatIt(p.texto)}</div>` : ''}${p.erro ? html`<p class="program-error">${p.erro}</p>` : ''}
@@ -83,11 +84,12 @@ export function scheduleScreen() {
       ${freeList.length ? html`<section class="card" id="prog-novo">${hdr('code', 'Novo pedido')}
         <div class="form-field" id="program-project" data-sem-valor>${rowTitle('layers', 'Projeto')}<div class="chips-time" role="radiogroup" aria-label="Projeto">${freeList.map(x => chip('prog-projeto', x.id, P.maquinas.filter(m => m.ligado).length > 1 ? `${x.nome} (${x.maq.nome})` : x.nome, x.id === N.projeto, 'layers'))}</div></div>
         ${readyItems.length > 1 ? html`<div class="form-field" id="program-app" data-sem-valor>${rowTitle('spark', 'Quem faz')}<div class="chips-time" role="radiogroup" aria-label="Quem faz">${chip('prog-programa', 'limite', 'Com mais limite', N.programa === 'limite', 'gauge')}${readyItems.map(p => chip('prog-programa', p, PG[p], N.programa === p, 'code'))}</div></div>` : ''}
-        <div class="form-field" data-sem-valor>${label('prog-texto', 'chat', 'O que fazer')}<textarea id="prog-texto" class="inp" data-main-field data-escrito rows="4" maxlength="8000" placeholder="Corrige o total do carrinho e roda os testes" .value=${valorVivo(typed('prog-texto', ''))}></textarea></div>
+        <div class="form-field" data-sem-valor>${label('prog-texto', 'chat', 'O que fazer')}<textarea id="prog-texto" class="inp" data-main-field data-escrito rows="4" maxlength="100000" placeholder="Corrige o total do carrinho e roda os testes" .value=${valorVivo(typed('prog-texto', ''))}></textarea></div>
         <div class="data-actions"><button class="btn pri" data-a="prog-enviar" ?disabled=${S.pgIndo === 'novo' || !readyItems.length}>${ic('send', 'ic-s')}Enviar</button></div>
         ${readyItems.length ? '' : html`<p class="tip-text op-why">Nenhum programa pronto neste computador.</p>`}</section>`
       : P.maquinas.some(m => m.ligado) ? html`<section class="card"><p class="empty-text">Nenhum projeto liberado. Escolha em Configurações › Integrações › Programar.</p></section>` : ''}
-      ${P.pedidos.length ? html`<section class="card" id="prog-pedidos">${hdr('list-checks', 'Pedidos')}${P.pedidos.map(p => progRequest(p))}</section>` : ''}`;
+      ${P.pedidos.length ? html`<section class="card" id="prog-pedidos">${hdr('list-checks', 'Pedidos')}${P.pedidos.map(p => progRequest(p))}${(S.pgAntigos || { pedidos: [] }).pedidos.map(p => progRequest(p))}
+        ${P.antigos && (!S.pgAntigos || S.pgAntigos.mais) ? html`<button class="btn out" data-a="prog-antigos">${ic('clock', 'ic-s')}Ver os anteriores</button>` : ''}</section>` : ''}`;
 }
 export function codingCard(e) {
   if (!manages()) return '';
@@ -109,13 +111,20 @@ export function codingCard(e) {
       <p class="tip-text">Só quem administra usa. Enviar ao GitHub espera o seu Sim. No Claude Code, apagar e publicar também.</p>
       <div class="data-actions">${newOne ? html`<button class="btn pri" data-a="prog-baixar">${ic('baixar', 'ic-s')}Baixar o ajudante</button>` : html`<button class="btn new-button" data-a="prog-outro">${ic('plus', 'ic-s')}Novo computador</button>`}</div></section>`;
 }
-export const progMoreBody = () => html`<div class="form-field" data-sem-valor>${label('prog-mais', 'chat', 'O que fazer agora')}<textarea id="prog-mais" class="inp" data-escrito rows="4" maxlength="8000" placeholder="Agora faz o mesmo na outra tela" .value=${valorVivo(typed('prog-mais', ''))}></textarea></div>
+export const progMoreBody = () => html`<div class="form-field" data-sem-valor>${label('prog-mais', 'chat', 'O que fazer agora')}<textarea id="prog-mais" class="inp" data-escrito rows="4" maxlength="100000" placeholder="Agora faz o mesmo na outra tela" .value=${valorVivo(typed('prog-mais', ''))}></textarea></div>
       <div class="window-footer"><div class="data-actions"><button class="btn pri" data-a="prog-mais-enviar" ?disabled=${S.pgIndo}>${ic('send', 'ic-s')}Enviar</button></div></div>`;
 export function progDiffBody() {
-  const V = S.pgV, rows = (V.dif || '').split('\n'), cuts = rows.length > 4000;
+  const V = S.pgV, rows = (V.dif || '').split('\n'), shown = V.linhas || 4000;
   return html`<ul class="zips program-files">${V.mudou.map(a => html`<li><span><b>${a.nome}</b></span><small class="program-mm"><i>+${a.mais}</i> <u>−${a.menos}</u></small></li>`)}</ul>
-      ${V.dif == null ? html`<p class="empty-text">Abrindo…</p>` : V.dif ? html`<pre class="program-difference">${rows.slice(0, 4000).map(l => html`<span class=${/^\+(?!\+\+ )/.test(l) ? 'm' : /^-(?!-- )/.test(l) ? 'n' : /^(diff|@@)/.test(l) ? 't' : nothing}>${l || ' '}</span>`)}</pre>${cuts ? html`<p class="tip-text">O resto você vê no computador.</p>` : ''}` : ''}`;
+      ${V.dif == null ? html`<p class="empty-text">Abrindo…</p>` : V.dif ? html`<pre class="program-difference">${rows.slice(0, shown).map(l => html`<span class=${/^\+(?!\+\+ )/.test(l) ? 'm' : /^-(?!-- )/.test(l) ? 'n' : /^(diff|@@)/.test(l) ? 't' : nothing}>${l || ' '}</span>`)}</pre>${rows.length > shown ? html`<button class="btn out" data-a="prog-dif-mais">${ic('plus', 'ic-s')}Mostrar mais ${(rows.length - shown).toLocaleString('pt-BR')} linhas</button>` : ''}` : ''}`;
 }
+/* todos os passos de um pedido, também depois de pronto */
+export function progStepsBody() {
+  const V = S.pgV;
+  return V.passos == null ? html`<p class="empty-text">Abrindo…</p>` : html`<ul class="program-instructions">${V.passos.map(x => html`<li>${x.texto}</li>`)}</ul>`;
+}
+/* o pedido pode ser um dos antigos */
+export const progFind = id => [...S.prog.pedidos, ...((S.pgAntigos || {}).pedidos || [])].find(x => x.id === id);
 export async function progPost(route, body, spoken, who) {
   S.pgIndo = who || (body || {}).id || ''; render();
   let r = null;

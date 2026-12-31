@@ -19,12 +19,18 @@ describe("the pieces of the conversation", () => {
     assert.equal(whenText(new Date(2026, 11, 30, 9, 5)), "quarta-feira, 30 de dezembro de 2026, 09:05");
   });
 
-  it("only the last messages that say something", () => {
+  it("only the last messages that say something; the last one whole", () => {
+    const LONG = 9000;
     const files = [{ nome: "lista.jpg", mime: "image/jpeg" }];
-    const seen = cleanMessages([{ role: "user", text: " Oi\r\n" }, { role: "ia", text: " " }, { role: "outro", text: "x" }, null, { role: "ia", text: "Olá", anexos: files }, { role: "user", text: "x".repeat(3000) }]);
-    assert.deepEqual(seen.map((m) => [m.role, m.text.length, "anexos" in m]), [["user", 2, false], ["ia", 3, false], ["user", 2000, false]]);
-    assert.equal(cleanMessages(Array.from({ length: 30 }, (_, i) => ({ role: "user", text: String(i) }))).map((m) => m.text).join(), Array.from({ length: 16 }, (_, i) => i + 14).join());
+    const seen = cleanMessages([{ role: "user", text: " Oi\r\n" }, { role: "ia", text: " " }, { role: "outro", text: "x" }, null, { role: "ia", text: "Olá", anexos: files }, { role: "user", text: "x".repeat(LONG) }]);
+    assert.deepEqual(seen.map((m) => [m.role, m.text.length, "anexos" in m]), [["user", 2, false], ["ia", 3, false], ["user", LONG, false]]);
+    const many = (n, size) => cleanMessages(Array.from({ length: n }, (_, i) => ({ role: "user", text: String(i).padEnd(size, ".") }))).map((m) => Number.parseInt(m.text, 10));
+    assert.deepEqual(many(90, 3), Array.from({ length: 90 }, (_, i) => i), "short ones: the whole conversation");
+    assert.deepEqual(many(40, 4000), Array.from({ length: 30 }, (_, i) => i + 10), "long ones: the oldest leave first, by size");
     assert.deepEqual(cleanMessages("x"), []);
+    const [before] = cleanMessages([{ role: "user", text: "y".repeat(LONG) }, { role: "user", text: "e aí?" }]);
+    assert.equal(before.text, `${"y".repeat(4000)} […]`, "one from before: the beginning, and the AI knows there is more");
+    assert.throws(() => cleanMessages([{ role: "user", text: "x".repeat(60001) }]), { code: "invalid_format", message: /Mande em partes/ });
   });
 
   it("the answer, also when the AI sends only a text", () => {

@@ -29,7 +29,7 @@ export const DataScreen = (Base) => class extends DataPanelBase(Base) {
         ["braces", "Dados completos (JSON)", "Todos os campos, para backup ou para outro sistema.", ["json", "Baixar JSON"]],
         ["archive", "Tudo (ZIP)", "Um arquivo de texto por bloco, a planilha e os dados completos.", ["zip", "Baixar ZIP"]],
       ],
-      apagados: "As folhas e os blocos apagados ficam aqui por 30 dias.",
+      apagados: `As folhas e os blocos apagados ficam aqui ${this._keptFor()}.`,
       importar: {
         lead: "Um .zip ou .json do MemorIA troca tudo o que existe hoje, e o MemorIA guarda uma cópia antes. Cada .txt ou .md vira um bloco novo.",
         botoes: html`<button class="btn outline sm" @click=${() => this._pickImport()}>${icon("upload")}Escolher arquivos</button>`,

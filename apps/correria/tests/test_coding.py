@@ -80,7 +80,9 @@ class TheQueue(unittest.TestCase):
         self.assertEqual(len(self.p.machines), 2, "o mesmo computador, de novo")
         for i in range(3):
             self.p.enter(json.dumps({"codigo": self.code(), "nome": f"PC {i}"}).encode())
-        self.assertIn("Já são 5", self.error(self.p.download, "http://a.b"))
+        self.p.download("http://a.b")  # não há um máximo que uma casa alcance
+        with mock.patch.object(P, "MAX_MACHINES", 5):
+            self.assertIn("Já são 5", self.error(self.p.download, "http://a.b"))
 
     def test_so_quem_assina(self):
         self.assertEqual((self.p.occasion("", b"{}")[0], self.p.occasion(None, b"{}")[0], self.p.occasion(f"{self.m['id']}.{int(self.time[0] * 1000)}.{'0' * 64}", b"{}")[0]), (401, 401, 401))
@@ -97,8 +99,8 @@ class TheQueue(unittest.TestCase):
     def test_do_pedido_ao_envio(self):
         self.assertEqual(self.error(self.p.ask_for, "x", "b" * 12, "auto", ANA), P.NO_PC)
         self.occasion()
-        self.assertEqual([self.error(self.p.ask_for, *a, ANA) for a in ((" ", "b" * 12, "auto"), ("x", "z", "auto"), ("x", "b" * 12, "codex"), ("x" * 9000, "b" * 12, "auto"))],
-                         ["Escreva o que fazer.", "Escolha um projeto.", "O Codex não está instalado nesse computador.", "O pedido passou de 8000 letras."])
+        self.assertEqual([self.error(self.p.ask_for, *a, ANA) for a in ((" ", "b" * 12, "auto"), ("x", "z", "auto"), ("x", "b" * 12, "codex"), ("x" * 100_001, "b" * 12, "auto"))],
+                         ["Escreva o que fazer.", "Escolha um projeto.", "O Codex não está instalado nesse computador.", "O pedido passou de 100000 letras."])
         pid = self.p.ask_for("Corrige o total", "b" * 12, "auto", ANA)
         self.assertEqual((self.ped()["programa"], self.ped()["estado"], self.p.summary()), ("agy", "fila", {"tem": True, "ligado": True, "andando": 1}))
         self.assertIn("Já tem um pedido", self.error(self.p.ask_for, "x", "b" * 12, "auto", ANA))
@@ -421,6 +423,30 @@ class OnScreen(Screen166):
         self.pg.click('[data-a="prog-apagar"] >> nth=-1')
         self.pg.wait_for_function("() => document.querySelectorAll('.program-request').length === 2")
         self.photos("199-tela")
+
+    def test_os_anteriores_e_os_passos(self):
+        """Os que saíram da lista, com todos os passos e o que mudou."""
+        p = home(self)
+        connect_pc(p, claude=dict(READY, limites={}))
+        with p.change:
+            for n in range(45):
+                pid = p._new(next(iter(p.machines)), {"id": "b" * 12, "nome": "Loja"}, "claude", f"Pedido inventado {n}", ANA)
+                for k in range(8):
+                    p._event(p._find(pid), {"t": "passo", "texto": f"Passo {k} do pedido {n}"})
+                p._event(p._find(pid), {"t": "fim", "texto": "Feito."})
+        self.open_(width=1440, height=900)
+        self.go_to("programar")
+        self.pg.wait_for_selector('[data-a="prog-antigos"]')
+        self.assertEqual(self.pg.locator(".program-request").count(), P.STORES)
+        self.pg.click('[data-a="prog-antigos"]')
+        self.pg.wait_for_function(f"() => document.querySelectorAll('.program-request').length === {P.STORES + 5}")
+        self.assertEqual(self.pg.locator('[data-a="prog-antigos"]').count(), 0, "não há mais nenhum")
+        self.pg.locator('[data-a="prog-passos"]').last.click()
+        self.pg.wait_for_function("() => document.querySelectorAll('#window .program-instructions li').length === 8")
+        self.photo("199-passos-1440")
+        self.pg.keyboard.press("Escape")
+        self.pg.locator('[data-a="prog-apagar"]').last.click()
+        self.pg.wait_for_function(f"() => document.querySelectorAll('.program-request').length === {P.STORES + 4}")
 
     def photos(self, name):
         for width, theme_name in ((390, "light"), (320, "dark"), (1440, "dark")):

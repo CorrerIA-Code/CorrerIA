@@ -15,6 +15,7 @@ import { draw, asText, html, live, nothing, chunks, travar, excerpts, valorVivo 
 import { refuse } from "../shared/refuse-field.js";
 import { showItemSheet } from "./item-sheet.js";
 import { homeCats } from "./search.js";
+import { NAME, TEXT } from "../shared/text-sizes.js";
 
 // Analisa a(s) foto(s) do item com a IA, mostra a explicação completa e os campos atualizados para conferir/editar antes de salvar (com Desfazer)
 export function openIdentify(it0) {
@@ -27,7 +28,7 @@ export function openIdentify(it0) {
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("scan", "Identificar com IA")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b">
           <div class="field"><label for="id-tip">${oti("spark")}Dica para a IA</label><div class="id-refine">
-            <input type="text" id="id-tip" class="input" data-id-hint maxlength="400" autocomplete="off" placeholder="Ex.: qual modelo é esse?">
+            <input type="text" id="id-tip" class="input" data-id-hint maxlength="${TEXT}" autocomplete="off" placeholder="Ex.: qual modelo é esse?">
             <button type="button" class="btn" data-id-again>${ic("spark")}Identificar</button>
           </div></div>
           <div data-slot="id-body" aria-live="polite"></div>
@@ -54,12 +55,12 @@ export function openIdentify(it0) {
         ${example ? html`<p class="help">Exemplo simulado da prévia: no Home Assistant, a IA analisa as fotos reais do item.</p>` : ""}
         ${stopsAt ? html`<div class="id-summary">${stopsAt}</div>` : ""}
         <form class="form id-form" data-id-form novalidate>
-          <div class="field"><label for="id-name">${oti("edit")}Nome atualizado</label><textarea id="id-name" class="input grow" rows="1" name="name" maxlength="200" .value=${valorVivo(r.name || it.name)}></textarea></div>
+          <div class="field"><label for="id-name">${oti("edit")}Nome atualizado</label><textarea id="id-name" class="input grow" rows="1" name="name" maxlength="${NAME}" .value=${valorVivo(r.name || it.name)}></textarea></div>
           ${cons ? "" : html`<div class="row2">
-            <div class="field"><label for="id-brand">${oti("tag")}Marca</label><input id="id-brand" class="input" name="brand" maxlength="60" autocomplete="off" .value=${valorVivo(r.brand || it.brand || "")} placeholder="Ex.: Marca X"></div>
-            <div class="field"><label for="id-model">${oti("tag")}Modelo</label><input id="id-model" class="input" name="model" maxlength="60" autocomplete="off" .value=${valorVivo(r.model || it.model || "")} placeholder="Ex.: AB123"></div>
+            <div class="field"><label for="id-brand">${oti("tag")}Marca</label><input id="id-brand" class="input" name="brand" maxlength="${NAME}" autocomplete="off" .value=${valorVivo(r.brand || it.brand || "")} placeholder="Ex.: Marca X"></div>
+            <div class="field"><label for="id-model">${oti("tag")}Modelo</label><input id="id-model" class="input" name="model" maxlength="${NAME}" autocomplete="off" .value=${valorVivo(r.model || it.model || "")} placeholder="Ex.: AB123"></div>
           </div>`}
-          <div class="field"><label for="id-details">${oti("report")}${cons ? "O que é e para que serve" : "Detalhes atualizados"}</label><textarea id="id-details" class="textarea" rows="5" name="details" maxlength="4000" .value=${valorVivo(r.details || it.details || "")}></textarea></div>
+          <div class="field"><label for="id-details">${oti("report")}${cons ? "O que é e para que serve" : "Detalhes atualizados"}</label><textarea id="id-details" class="textarea" rows="5" name="details" maxlength="${TEXT}" .value=${valorVivo(r.details || it.details || "")}></textarea></div>
           ${well ? choiceField("id-cat", "cat", html`${oti("layers")}Tipo`, catOpts(r.cat || it.cat), "seg kind") : choiceField("id-cat", "cat", html`${oti("grid")}Categoria`, catOpts(r.cat || it.cat))}
           ${optionsField(showVal ? html`<label class="id-opt"><span><b>Atualizar valor estimado</b><small>Sugerido: ${money(r.value)}${+it.value > 0 ? ` · atual: ${money(it.value)}` : ""}</small></span><span class="switch"><input type="checkbox" role="switch" switch name="useVal" .checked=${live(!!useValDefault)}><span class="track"></span></span></label>` : "",
         showDur ? html`<label class="id-opt"><span><b>Atualizar duração estimada</b><small>Sugerida: ${durText(r.dur)}${durNum(it.dur) ? ` · atual: ${asText(durText(it.dur))}` : ""}</small></span><span class="switch"><input type="checkbox" role="switch" switch name="useDur" .checked=${live(!!useDurDefault)}><span class="track"></span></span></label>` : "")}

@@ -46,7 +46,7 @@ def ai_from_ha(path: str, payload: dict, timeout: float):
     """Um pedido à IA do Home Assistant (a tarefa de IA ou o assistente de conversa). A falha vira uma das frases da família: a cota, o Home
     Assistant parado ou a IA que não respondeu; o texto do provedor vai junto, no tecnico."""
     try:
-        return home_assistant.ha_request("POST", path, payload, timeout=timeout)
+        return home_assistant.ha_request("POST", path, payload, timeout=central_ai.patience(settings.HUB_FILE, timeout))
     except settings.ApiError as e:
         if e.status not in (502, 504):  # sem acesso ao Home Assistant: já é a frase certa
             raise

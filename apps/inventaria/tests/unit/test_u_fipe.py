@@ -10,7 +10,7 @@ from unittest import mock
 from _boot import UnitBase, server as S
 
 from ai import tools_inventaria as F
-from integrations import fipe as P
+from integrations import fipe as P, vehicle_prices
 from assistant import definitions_inventaria as definitions  # noqa: E402
 from assistant import values_inventaria as values  # noqa: E402
 
@@ -21,16 +21,29 @@ TABLE = [{"valor": "R$ 60.000,00", "marca": "Marca Exemplo", "modelo": "Carro Ex
           {"valor": 70000, "marca": "Marca Exemplo", "modelo": "Carro Exemplo 1.0", "anoModelo": 2018, "combustivel": "Gasolina", "mesReferencia": "novembro de 2026"},
           {"valor": "x", "anoModelo": 2011}, "ruim"]
 
+VEHICLE = {"valor": "R$ 60.000,00", "marca": "Marca Exemplo", "modelo": "Carro Exemplo 1.0", "anoModelo": 2020, "combustivel": "Flex", "codigoFipe": "001234-5", "mesReferencia": "novembro de 2026"}
+LISTS = {"/marcas/carros": [{"nome": "Marca Exemplo", "valor": "7"}, {"nome": "Outra Marca", "valor": "8"}, "ruim", {"nome": "Sem número"}],
+         "/marcas/motos": [{"nome": "Marca de Motos", "valor": "90"}], "/marcas/caminhoes": [{"nome": "Marca Exemplo", "valor": "3"}],
+         "/veiculos/carros/7": [{"modelo": "Carro Exemplo 1.0", "valor": "70"}, {"modelo": "Carro Exemplo  2.0 Turbo", "valor": "71"}], "/veiculos/carros/8": [{"modelo": "Outro", "valor": "80"}],
+         "/veiculos/motos/90": [{"modelo": "Moto 150", "valor": "91"}], "/veiculos/caminhoes/3": [{"modelo": "Caminhão 6x4", "valor": "30"}],
+         "/anos/carros/7/70": [{"nome": "32000 Flex", "valor": "32000-5"}, {"nome": "2020 Flex", "valor": "2020-5"}, {"nome": "2018 Gasolina", "valor": "2018-1"}],
+         "/anos/motos/90/91": [{"nome": "2019 Gasolina", "valor": "2019-1"}], "/detalhes/carros/7/70/2020-5": VEHICLE,
+         "/detalhes/motos/90/91/2019-1": {**VEHICLE, "codigoFipe": "765432-1", "modelo": "Moto 150", "anoModelo": 2019}}
+
 
 class Api(BaseHTTPRequestHandler):
-    requests, status, spare = [], {}, {}
+    requests, status, spare, asked, lists = [], {}, {}, [], {}
 
     def log_message(self, *a):
         pass
 
     def do_GET(self):
         code_id = self.path.rsplit("/", 1)[-1]
-        if self.path.startswith("/spare/"):
+        if self.path.split("/")[1] in P.STEPS:
+            type(self).asked.append(self.path)
+            st = type(self).status.get("listas") or 200
+            body = type(self).lists.get(self.path, {"message": "x"})
+        elif self.path.startswith("/spare/"):
             found = type(self).spare.get(self.path.removeprefix("/spare/"))
             st, body = found if isinstance(found, tuple) else (200, found) if found else (404, {"error": "x"})
         else:
@@ -47,7 +60,8 @@ class Api(BaseHTTPRequestHandler):
 class Base(UnitBase):
     def setUp(self):
         super().setUp()
-        Api.requests, Api.status = [], {}
+        Api.requests, Api.status, Api.asked, Api.lists = [], {}, [], dict(LISTS)
+        vehicle_prices._lists.clear()
         self.srv = ThreadingHTTPServer(("127.0.0.1", 0), Api)
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.addCleanup(lambda: (self.srv.shutdown(), self.srv.server_close()))
@@ -157,6 +171,70 @@ class Reserve(Base):
     def test_a_year_the_code_does_not_have(self):
         r = S.fipe_of("001234-5", 1999)
         self.assertEqual((r["valor"], r["anos"], r["modelo"]), (0, [2018, 2020], "Carro Exemplo 1.0"))
+
+
+
+class Choose(Base):
+    """Escolher marca e modelo: quem não tem o código chega nele, pela BrasilAPI ou, com ela fora do ar, pela segunda fonte."""
+
+    def test_from_the_make_to_the_code(self):
+        self.assertEqual(vehicle_prices.choose("carros"), [{"id": "7", "nome": "Marca Exemplo"}, {"id": "8", "nome": "Outra Marca"}], "o que não tem nome e número fica de fora")
+        self.assertEqual([x["nome"] for x in vehicle_prices.choose("carros", "7")], ["Carro Exemplo 1.0", "Carro Exemplo 2.0 Turbo"])
+        self.assertEqual(vehicle_prices.choose("carros", "7", "70"), [{"id": "2020-5", "nome": "2020 Flex"}, {"id": "2018-1", "nome": "2018 Gasolina"}], "sem o zero quilômetro")
+        found = vehicle_prices.choose("carros", "7", "70", "2020-5")
+        self.assertEqual((found["codigo"], found["ano"], found["valor"], found["mes"]), ("001234-5", 2020, 60000.0, "novembro de 2026"))
+
+    def test_the_list_is_kept_and_the_old_one_serves_when_nobody_answers(self):
+        vehicle_prices.choose("carros")
+        vehicle_prices.choose("carros")
+        self.assertEqual(Api.asked, ["/marcas/carros"], "guardada: um pedido só")
+        when, kept = vehicle_prices._lists[("carros",)]
+        vehicle_prices._lists[("carros",)] = (when - timedelta(days=S.FIPE_DAYS + 1), kept)
+        Api.status["listas"] = 500
+        self.assertEqual(vehicle_prices.choose("carros"), kept)
+        with self.assertRaises(S.ApiError) as e:
+            vehicle_prices.choose("motos")
+        self.assertEqual((e.exception.status, str(e.exception)), (502, "A Tabela FIPE não respondeu. Tente de novo daqui a pouco."))
+
+    def test_the_second_source(self):
+        """Os mesmos números de marca e de modelo, com outros nomes nos campos."""
+        Api.status["listas"] = 500
+        Api.spare = {"cars/brands": [{"code": "7", "name": "Marca Exemplo"}], "cars/brands/7/models": [{"code": "70", "name": "Carro Exemplo 1.0"}],
+                     "cars/brands/7/models/70/years": [{"code": "2020-5", "name": "2020 Flex"}],
+                     "cars/brands/7/models/70/years/2020-5": {"price": "R$ 61.000,00", "brand": "Marca Exemplo", "model": "Carro Exemplo 1.0", "modelYear": 2020, "fuel": "Flex", "codeFipe": "001234-5",
+                                                              "referenceMonth": "novembro de 2026"}}
+        self.assertEqual([vehicle_prices.choose("carros", *x)[0]["id"] for x in ((), ("7",), ("7", "70"))], ["7", "70", "2020-5"])
+        self.assertEqual(vehicle_prices.choose("carros", "7", "70", "2020-5")["valor"], 61000.0)
+
+    def test_another_shape_and_a_wrong_request(self):
+        Api.lists["/marcas/carros"] = {"itens": []}
+        with self.assertRaises(P.NoResponse):
+            P.choose("carros")
+        for wrong in (("barcos",), ("carros", "../x"), ("carros", "7", "70", "2020-5", "1"), ("carros", "7", "")):
+            with self.subTest(pedido=wrong), self.assertRaisesRegex(P.Err, "a partir da marca"):
+                P.choose(*wrong)
+        self.assertEqual(Api.asked, ["/marcas/carros"], "o pedido errado não sai de casa")
+
+    def test_the_route(self):
+        sent = []
+        h = mock.Mock(send_json=lambda o, st=200: sent.append(o))
+        vehicle_prices.r_choose(h, {"tipo": ["carros"], "marca": ["7"], "modelo": [""]})
+        self.assertEqual([x["id"] for x in sent[0]["itens"]], ["70", "71"])
+        vehicle_prices.r_choose(h, {"tipo": ["carros"], "marca": ["7"], "modelo": ["70"], "ano": ["2020-5"]})
+        self.assertEqual(sent[1]["codigo"], "001234-5")
+        with mock.patch.object(vehicle_prices.enabled, "assets_enabled", lambda: False), self.assertRaisesRegex(S.ApiError, "Os bens estão desligados"):
+            vehicle_prices.r_choose(h, {"tipo": ["carros"]})
+
+    def test_the_ai_finds_it_by_the_name(self):
+        r = self.json("fipe", {"marca": "marca exemplo", "modelo": "exemplo 1.0", "ano": 2020})
+        self.assertEqual((r["codigo"], r["valor_fipe"], r["veiculo"]), ("001234-5", 60000.0, "Marca Exemplo Carro Exemplo 1.0"))
+        self.assertEqual(self.json("fipe", {"marca": "Marca Exemplo", "modelo": "carro"})["modelos"], ["Carro Exemplo 1.0", "Carro Exemplo 2.0 Turbo"])
+        self.assertEqual(self.json("fipe", {"marca": "Marca Exemplo", "modelo": "Carro Exemplo 1.0"})["anos"], [2020, 2018])
+        self.assertIn("não tem o ano 1999", self.json("fipe", {"marca": "Marca Exemplo", "modelo": "Carro Exemplo 1.0", "ano": 1999})["aviso"])
+        self.assertEqual(self.json("fipe", {"marca": "Marca de Motos", "modelo": "150", "ano": 2019})["codigo"], "765432-1", "sem o tipo, procura nos três")
+        self.error("fipe", {"marca": "Marca Exemplo", "modelo": "Barco"}, "não tem Barco da Marca Exemplo")
+        self.error("fipe", {"marca": "Nenhuma", "modelo": "x"}, "não tem a marca Nenhuma")
+        self.error("fipe", {"marca": "Marca Exemplo"}, "Mande a marca e o modelo")
 
 
 class Stored(Base):

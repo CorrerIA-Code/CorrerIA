@@ -63,6 +63,28 @@ export async function jsonOk(r) {
   try { const j = await r.json(); msg = j.erro || msg; code = j.codigo || ''; } catch { /* sem corpo */ }
   throw Object.assign(new Error(msg), { codigo: code });
 }
+// O arquivo grande do Importar vai em partes: o Home Assistant corta o pedido de mais de 16 MB. Uma parte que falha pela conexão vai de novo
+const WHOLE_FILE = 8 << 20;
+const pause = ms => new Promise(done => setTimeout(done, ms));
+async function inParts(file, progress = () => {}) {
+  const post = (route, c) => askFor(`api/importar/${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) }).then(jsonOk);
+  const { id, parte: size } = await post('comecar', { tamanho: file.size });
+  try {
+    for (let from = 0, failed = 0; from < file.size;) {
+      progress(from, file.size);
+      try {
+        const r = await askFor(`api/importar/parte?id=${id}&de=${from}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: file.slice(from, from + size) }).then(jsonOk);
+        from = r.recebido;
+        failed = 0;
+      } catch (e) {
+        if (++failed > 3) throw e;
+        await pause(1500 * failed);
+      }
+    }
+    progress(file.size, file.size);
+  } catch (e) { post('desistir', { id }).catch(() => {}); throw e; }
+  return post('fim', { id, tamanho: file.size, nome: file.name });
+}
 export const apiServer = {
   state: () => askFor('api/state', { cache: 'no-store' }).then(jsonOk),
   previsao: () => askFor('api/previsao', { cache: 'no-store', priority: 'low' }).then(jsonOk),
@@ -84,7 +106,7 @@ export const apiServer = {
   indices: v => askFor('api/indices', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) }).then(jsonOk),
   refreshIndices: () => askFor('api/indices/atualizar', { method: 'POST' }).then(jsonOk),
   backup: () => askFor('api/backup', { method: 'POST' }).then(jsonOk),
-  importar: f => askFor('api/importar', { method: 'POST', headers: { 'X-Nome-Arquivo': encodeURIComponent(f.name) }, body: f }).then(jsonOk),
+  importar: (f, progress) => f.size > WHOLE_FILE ? inParts(f, progress) : askFor('api/importar', { method: 'POST', headers: { 'X-Nome-Arquivo': encodeURIComponent(f.name) }, body: f }).then(jsonOk),
   versoes: () => askFor('api/versoes', { cache: 'no-store' }).then(jsonOk),
   novidades: () => askFor('api/novidades', { cache: 'no-store' }).then(jsonOk),  // O Sobre › Novidades da versão
   restaurar: name => askFor('api/versoes/restaurar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: name }) }).then(jsonOk),
@@ -131,7 +153,7 @@ export const apiServer = {
   emailAccount: c => askFor('api/emails/conta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) }).then(jsonOk),
   bankNotice: body => askFor('api/avisos/banco', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(jsonOk),
   emailSearch: () => askFor('api/emails/procurar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(jsonOk),
-  chat: () => askFor('api/chat', { cache: 'no-store' }).then(jsonOk),
+  chat: n => askFor(`api/chat${n ? `?n=${n}` : ''}`, { cache: 'no-store' }).then(jsonOk),
   chatSend: body => askFor('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(jsonOk).finally(() => { S.usoEm = 0; }),
   chatDoAction: (id, group, state) => askFor('api/chat/acao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, grupo: group, estado: state }) }).then(jsonOk),
   chatClear: () => askFor('api/chat/limpar', { method: 'POST' }).then(jsonOk),

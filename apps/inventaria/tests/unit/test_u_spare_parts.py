@@ -43,13 +43,13 @@ class Rules(UnitBase):
         self.assertRegex(ps[1]["id"], r"^[a-f0-9]{8}$")
         self.assertEqual(P.clean(ps), ps, "limpar de novo não muda nada")
         many_list = P.clean([{"nome": f"Peça {n}", "id": "iguais11"} for n in range(20)])
-        self.assertEqual((len(many_list), len({p["id"] for p in many_list})), (12, 12), "cabem 12, cada uma com o seu id")
+        self.assertEqual((len(many_list), len({p["id"] for p in many_list})), (20, 20), "cada uma com o seu id")
         self.assertEqual(P.clean([{"nome": "Filtro IMEI 111111111111111", "codigo": "Tel: (11) 98888-7777"}])[0]["codigo"], "", "sem telefone nem IMEI")
 
     def test_o_que_a_pessoa_escreve(self):
         self.assertEqual(P.writing({"nome": " Filtro  de água ", "codigo": " F 123 ", "cada": 28}), {"nome": "Filtro de água", "codigo": "F 123", "cada": 28})
         self.assertEqual(P.writing({"nome": "Saco", "cada": ""})["cada"], 0)
-        for bad, says in (({}, "o que é"), ({"nome": 7}, "o que é"), ({"nome": "x" * 61}, "60"), ({"nome": "a", "codigo": "x" * 41}, "40"), ({"nome": "a", "cada": 4000}, "3650"),
+        for bad, says in (({}, "o que é"), ({"nome": 7}, "o que é"), ({"nome": "x" * 201}, "200"), ({"nome": "a", "codigo": "x" * 201}, "200"), ({"nome": "a", "cada": 4000}, "3650"),
                           ({"nome": "a", "cada": True}, "3650"), ({"nome": "a", "cada": "180"}, "3650"), ({"nome": "a", "codigo": "SN: ABC12345"}, "número de série")):
             with self.subTest(ruim=bad), self.assertRaises(P.Err) as cm:
                 P.writing(bad)
@@ -66,8 +66,7 @@ class Rules(UnitBase):
         self.assertNotIn("url", c, "outro código: a página de antes não prova nada")
         with self.assertRaises(P.Err):
             P.by(l1, {"nome": "x", "codigo": "", "cada": 0}, "naotem1")
-        with self.assertRaises(P.Err):
-            P.by([{"nome": f"Peça {n}"} for n in range(12)], {"nome": "Mais uma", "codigo": "", "cada": 0})
+        self.assertEqual(len(P.by([{"nome": f"Peça {n}"} for n in range(30)], {"nome": "Mais uma", "codigo": "", "cada": 0})[0]), 31)
 
     def test_o_nome_na_lista_de_compras(self):
         self.assertEqual(P.purchase_of("coz-001", {"id": "a1b2", "nome": "Filtro de água", "codigo": "F123"}), {"id": "peca:coz-001:a1b2", "name": "Filtro de água F123"})
@@ -85,12 +84,12 @@ class Found(UnitBase):
 
     def test_os_tipos_e_os_tamanhos(self):
         bad = [None, 3, "x", {**FILTER, "nome": 3}, {**FILTER, "codigo": ["F1"]}, {**FILTER, "codigo": 123}, {**FILTER, "codigo": ""}, {**FILTER, "codigo": "—"}, {**FILTER, "nome": ""},
-                 {**FILTER, "nome": "x" * 61}, {**FILTER, "codigo": "9" * 41}, {**FILTER, "url": 5}, {**FILTER, "nome": "Compre em www.golpe.example"}, {**FILTER, "nome": "<b>x</b>"},
+                 {**FILTER, "nome": "x" * 201}, {**FILTER, "codigo": "9" * 201}, {**FILTER, "url": 5}, {**FILTER, "nome": "Compre em www.golpe.example"}, {**FILTER, "nome": "<b>x</b>"},
                  {**FILTER, "codigo": "IMEI 111111111111111"}]
         self.assertEqual(found(*bad), [])
         self.assertEqual([p["cada"] for p in found({**FILTER, "dias": True}, {**FILTER, "codigo": "F9", "dias": "seis meses"})], [0, 0])
         self.assertEqual(len(found(FILTER, {**FILTER, "nome": "Refil"})), 1, "o mesmo código uma vez só")
-        self.assertEqual(len(found(*[{**FILTER, "codigo": f"F{n}"} for n in range(30)])), 8)
+        self.assertEqual(len(found(*[{**FILTER, "codigo": f"F{n}"} for n in range(30)])), 30)
         for crooked in ("lixo", None, [], {"pecas": "x"}, {"outra": []}):
             self.assertEqual(P.found("nada", crooked, P.sources_of(SOURCES)), [])
         self.assertEqual(len(P.found("Aqui:\n```json\n" + json.dumps({"pecas": [FILTER]}) + "\n```", None, P.sources_of(SOURCES))), 1, "também do texto")

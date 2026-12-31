@@ -74,7 +74,7 @@ class Categories(UnitBase):
         self.assertIsNone(S.clean_cats([]))
         self.assertIsNone(S.clean_cats("nada"))
         self.assertIsNone(S.clean_cats([{"id": "", "name": ""}]))
-        self.assertEqual(S.clean_cats([{"id": "x", "name": "y" * 80}])[0]["name"], "y" * 60)
+        self.assertEqual(S.clean_cats([{"id": "x", "name": "y" * 280}])[0]["name"], "y" * 200)
 
     def test_criar_renomear_excluir(self):
         rev = self.store.data["rev"]
@@ -89,7 +89,7 @@ class Categories(UnitBase):
         self.assertApiError(400, self.store.create_cat, {"name": "ferramentas"}, msg_part="Já existe")
         self.assertApiError(400, self.store.create_cat, {"name": "MÓVEIS"}, msg_part="Já existe")
         self.assertApiError(400, self.store.create_cat, {"name": "  "})
-        self.assertApiError(400, self.store.create_cat, {"name": "x" * 61})
+        self.assertApiError(400, self.store.create_cat, {"name": "x" * 201})
         self.assertEqual(self.store.update_cat("ferramentas", {"name": "Oficina"})["name"], "Oficina")
         self.assertEqual(self.store.update_cat("ferramentas", {"name": "oficina"})["name"], "oficina", "pode mudar só as maiúsculas")
         self.assertApiError(400, self.store.update_cat, "ferramentas", {"name": "Móveis"})
@@ -163,8 +163,8 @@ class Photos(UnitBase):
         self.assertApiError(400, S.clean_photos, ["nao-existe.jpg"], msg_part="não foi encontrada")
         self.assertApiError(400, S.clean_photos, [1])
         jpg = self._b64(helpers.jpeg())
-        many_list = [S.save_photo({"full": jpg})["file"] for _ in range(13)]
-        self.assertApiError(400, S.clean_photos, many_list, msg_part="12 fotos")
+        many_list = [S.save_photo({"full": jpg})["file"] for _ in range(30)]
+        self.assertEqual(S.clean_photos(many_list), many_list, "quantas a pessoa quiser")
 
     def test_origem_das_fotos_da_internet(self):
         src = S.clean_photo_src({"a.jpg": "https://loja.exemplo/p", "b.jpg": "ftp://x", "c.jpg": "https://x", "d.jpg": 5,

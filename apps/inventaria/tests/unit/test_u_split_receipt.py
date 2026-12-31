@@ -67,10 +67,10 @@ class Category(unittest.TestCase):
         self.assertEqual(P.suggest([pet_food], [c for c in CATEGORIES if c["id"] != "c-casa"], "c-mercado", remembers), ["c-pets"], "a categoria que saiu do GerencIA não vale")
         self.assertEqual(P.suggest([bread], ["x", {"nome": "sem id"}, None], "", {}), [""], "sem categorias")
 
-    def test_a_memoria_tem_fim(self):
-        full_screen = {f"n:{i}": "c" for i in range(P.REMEMBER_MAX)}
+    def test_a_memoria_nao_esquece(self):
+        full_screen = {f"n:{i}": "c" for i in range(2000)}
         new_one = P.remember(full_screen, [({"nome": "1"}, "c-pets"), ({"nome": "novo"}, "c-pets")])
-        self.assertEqual((len(new_one), list(new_one)[0], list(new_one)[-2:]), (P.REMEMBER_MAX, "n:2", ["n:1", "n:novo"]))
+        self.assertEqual((len(new_one), list(new_one)[0], list(new_one)[-2:]), (2001, "n:0", ["n:1", "n:novo"]))
 
 
 class Sum(unittest.TestCase):

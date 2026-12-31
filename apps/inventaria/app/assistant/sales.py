@@ -17,19 +17,20 @@ from assistant import items as assistant_items
 
 # -- Vendas (o que a tela Mais › Vendas faz)
 def _sales(a=None) -> str:
-    """a: {procurar?: palavras do nome do vendido}. Sem elas, os últimos 20; o total_vendidos diz quantos são ao todo."""
+    """a: {procurar?: palavras do nome do vendido, a_partir_de?}. O que está à venda vem inteiro; os vendidos, uma parte de cada vez, os últimos primeiro."""
     words = text.fold(str((a or {}).get("procurar") or "")).split()
     _, items = enabled.visible_data(consumables=False)
     rates = overview._rates()
     sale_item = sorted((i for i in items if i.get("sale")), key=lambda i: str(i["sale"].get("at") or ""), reverse=True)
     sold_items = sorted(store.STORE.sold(), key=lambda i: (i.get("soldAt") or "", i.get("soldTs") or ""), reverse=True)
-    found = [i for i in sold_items if all(w in text.fold(i.get("name") or "") for w in words)][:definitions.MAX_LIST] if words else sold_items[:20]
-    out = {"a_venda": [values._row(i, None, rates) for i in sale_item[:definitions.MAX_LIST]], "total_a_venda": len(sale_item),
+    found = [i for i in sold_items if all(w in text.fold(i.get("name") or "") for w in words)]
+    show, more = values.page(a or {}, found, definitions.LIST_DEFAULT)
+    out = {"a_venda": [values._row(i, None, rates) for i in sale_item], "total_a_venda": len(sale_item),
            "soma_pedida": round(sum(values._num((i["sale"] or {}).get("price")) for i in sale_item), 2),
            "vendidos": [{"id": i["id"], "nome": i.get("name") or "", "valor_da_venda": values._num(i.get("soldValue")), "vendido_em": i.get("soldAt"),
                          "valor_gravado": values._num(i.get("value")), "comodo": i.get("soldRoom") or "",
-                         "recebimento_no_gerencia": bool(i.get("soldReceived"))} for i in found],
-           "total_vendidos": len(sold_items), "soma_vendida": round(sum(values._num(i.get("soldValue")) for i in sold_items), 2),
+                         "recebimento_no_gerencia": bool(i.get("soldReceived"))} for i in show],
+           **({"vendidos_achados": len(found)} if words else {}), "total_vendidos": len(sold_items), **more, "soma_vendida": round(sum(values._num(i.get("soldValue")) for i in sold_items), 2),
            "gerencia_recebe": gerencia.gerencia_receives() is not None}
     return json.dumps(out, ensure_ascii=False)
 

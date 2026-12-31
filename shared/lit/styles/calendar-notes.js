@@ -48,6 +48,13 @@ export const calendarNotesStyles = css`
   .grouping.is-closed > .grouping-l > .arrow {
     transform: rotate(-90deg);
   }
+  /* Os botões de um número das Configurações, dois a dois, e o Outro sozinho no fim */
+  .chip-row.grid.number-choice {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chip-row.grid.number-choice > .pick:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   .seg.grouping-seg {
     display: grid;
     grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));

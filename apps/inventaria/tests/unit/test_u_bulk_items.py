@@ -62,7 +62,7 @@ class InBatch(UnitBase):
         self.assertEqual(self.item("sal-001")["updatedAt"], t, "o mesmo cômodo: nada muda")
 
     def test_zona_longa_demais(self):
-        self.assertApiError(400, self.store.update_items, [{"id": "sal-001", "zone": "z" * 121}], None)
+        self.assertApiError(400, self.store.update_items, [{"id": "sal-001", "zone": "z" * 201}], None)
 
 
 if __name__ == "__main__":

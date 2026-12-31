@@ -17,7 +17,6 @@ from ai import web_answer
 # O preço de mercado (usado, no Brasil): na ficha de qualquer item da casa ou bem e, em lote, em Pesquisas da IA › Preços de mercado (só as
 # categorias fixas). Fica guardado até o nome ou os detalhes mudarem; nunca altera o valor do item sozinho.
 MARKET_LOCK = threading.Lock()
-MARKET_BATCH_MAX = 200
 MOCK_MARKET = {"produto": "Produto de exemplo", "preco_medio": 450.0, "preco_min": 350.0, "preco_max": 580.0, "preco_novo": 900.0,
              "resumo": "Média de anúncios de usados em bom estado no Brasil.",
              "fontes": [{"url": "https://www.exemplo.com.br/usados", "titulo": "Anúncios de usados"}]}
@@ -237,7 +236,7 @@ def market_batch_start(body: dict) -> dict:
             return True
         is_muted["ultimo"] = went_silent
         return False
-    return jobs.batch("merc-lote", todo, MARKET_BATCH_MAX, make, "Pesquisando", "pesquisado", "Não consegui pesquisar agora. Tente de novo em instantes.", alive, has_stopped,
+    return jobs.batch("merc-lote", todo, make, "Pesquisando", "pesquisado", "Não consegui pesquisar agora. Tente de novo em instantes.", alive, has_stopped,
                      serpapi=image_search.serpapi_grocery_on())
 
 

@@ -35,7 +35,7 @@ A conversa fica guardada enquanto o {{nome}} está aberto. **Nova conversa** com
 
 A resposta traz um cartão com o que vai ser feito. **Confirmar** faz na hora, com as mesmas regras da leitura por IA (conta, categoria, cartão e fatura, parcelas); se parecer repetido, abre a conferência antes. **Editar** abre a janela de sempre por cima da conversa, e salvar ou o Voltar do celular voltam para ela.
 
-A conversa fica guardada no {{nome}}, com as últimas 60 mensagens. **Nova conversa** recomeça do zero.
+A conversa fica guardada no {{nome}}, inteira. A janela abre nas últimas mensagens, e um botão no alto traz as anteriores. **Nova conversa** recomeça do zero.
 ###### Só: InventarIA
 **O que ela vê**: todos os itens (o cômodo, a categoria, o valor, a observação e quem cadastrou), o total de cada categoria e o que está na tela. Os valores são os da tela: com o **Valor de hoje** ligado, o de hoje. Os **Bens** vão à parte, não como um cômodo. Pergunte «qual o item mais caro daqui?» ou «vale pôr no seguro?».
 

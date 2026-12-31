@@ -11,8 +11,7 @@ import settings
 # ---------------------------------------------------------------- Banco Central
 
 BCB = os.environ.get("GERENCIA_BCB", "")  # só para testes, no lugar do da tabela, com {s} na série
-SERIES = {"selic": 432, "cdi": 4389, "ipca": 13522, "tr": 226}
-SAVINGS = 195  # quanto rende no mês o depósito de poupança feito desde 04/05/2012, já com a TR
+RATES = ("selic", "cdi", "ipca", "tr")
 
 
 def bcb_last(series):
@@ -38,16 +37,17 @@ def bcb_last(series):
 
 def refresh_indexes():
     new_ones, dates, failures = {}, {}, []
-    for key, series in SERIES.items():
+    series = tables.central_bank_series()
+    for key in RATES:
         try:
-            v, dt = bcb_last(series)
+            v, dt = bcb_last(series[key])
             new_ones[key] = round(v, 4)
             dates[key] = dt
         except Exception as e:  # noqa: BLE001
             failures.append(key)
             settings.log("Banco Central:", e)
     try:
-        v, dates["poupanca"] = bcb_last(SAVINGS)
+        v, dates["poupanca"] = bcb_last(series["poupanca"])  # quanto rende no mês o depósito feito desde 04/05/2012, já com a TR
         new_ones["poupanca"] = round(v, 4)
     except Exception as e:  # noqa: BLE001 (sem ele, vale a conta da lei, com a Selic e a TR)
         settings.log("Banco Central:", e)

@@ -709,7 +709,7 @@ class Alexa:
 
     def items(self, item_list):
         """[{id, texto, feito, versao}] da lista (o id dela, «compras» ou «tarefas»)."""
-        full_path, exit_, nxt, sights = f"/{self._list_id(item_list)}/items/fetch?limit=100", [], None, set()
+        full_path, exit_, nxt, sights = f"/{self._list_id(item_list)}/items/fetch?limit={tables.per_page('alexa')}", [], None, set()
         for _ in range(MAX_PAGES):
             body = {"itemAttributesToProject": ["quantity", "note"], **({"nextToken": nxt} if nxt else {})}
             r = self._list_api("a lista", "POST", full_path, body)

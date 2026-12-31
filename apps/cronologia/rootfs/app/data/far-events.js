@@ -1,7 +1,7 @@
 // A manutenção e a rotina que volta depois de feita são um evento só, sempre no dia da próxima vez. O app acompanha cada calendário de 200 dias
 // atrás a 800 à frente (services/calendar-index.js), e as de fora disso sumiam da lista: a de 3 em 3 anos, logo depois do Feito, e a que venceu há mais tempo
 // (e os anexos delas saíam 30 dias depois). Aqui ficam anotados os dias delas (store.data.longe: {calendário: {dias, varrido}}), lidos um a um, e a
-// procura das que já estavam longe, uma vez só.
+// procura das que já estavam longe, uma vez só. Também a conta e a «Só uma vez» que ninguém marcou (aberta): em aberto, não some nunca.
 import { ymdOf } from "../services/kinds.js";
 import { dayOf, waitDone, msFrom } from "./series.js";
 
@@ -13,7 +13,8 @@ const HOUR = 3600000;
 const sumDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const beginningOf = (day) => new Date(msFrom(day));
 const outside = (c, day) => day < c.de || day >= c.ate;
-const farFrom = (c, events) => events.filter((e) => waitDone(e) && outside(c, dayOf(e.start)));
+/** O que muda de dia é um evento só; de uma conta que se repete, cada vez é uma. */
+const idOf = (e) => (waitDone(e) ? e.uid : `${e.uid}|${e.start}`);
 /** Um relógio que não segura o app aberto. */
 const inTime = (ms, fn) => {
   const t = setTimeout(fn, ms);
@@ -26,12 +27,25 @@ export class FarEvents {
    * ler(cal, de, ate): os eventos do calendário entre duas datas; mudou(): a lista mudou; pausa: ms entre as leituras da
    * procura (o Raspberry Pi tem mais o que fazer).
    */
-  constructor({ store, ler: read, mudou: changed, log, pausa: pause = 1000 }) {
-    Object.assign(this, { store, ler: read, mudou: changed, log, pausa: pause });
+  constructor({ store, ler: read, mudou: changed, log, pausa: pause = 1000, aberta: isOpen = () => false }) {
+    Object.assign(this, { store, ler: read, mudou: changed, log, pausa: pause, aberta: isOpen });
     this.cals = new Map(); // calendário -> {de, ate: a janela, eventos: os de fora dela, lido, em: a última leitura, vez}
     this.fila = Promise.resolve();
     this.procuras = Promise.resolve();
     this.pressa = false;
+  }
+
+  /** Espera alguém marcar? E as que esperam fora da janela. */
+  waits(cal, e) {
+    return waitDone(e) || this.aberta(cal, e);
+  }
+  farFrom(cal, c, events) {
+    return events.filter((e) => outside(c, dayOf(e.start)) && this.waits(cal, e));
+  }
+
+  /** Os de fora da janela deste calendário já foram lidos? */
+  leu(cal) {
+    return !!(this.cals.get(cal) || {}).lido;
   }
 
   /** O que está anotado de um calendário: {dias: os de cada uma, varrido: o dia da procura}. */
@@ -67,13 +81,13 @@ export class FarEvents {
     this.cals.set(cal, c);
     const anotherDay = c.de !== src;
     Object.assign(c, { de: src, ate: until, vez: c.vez + 1 });
-    const inDialog = new Set(events.map((e) => e.uid));
-    const alreadyHas = new Set(c.eventos.map((e) => e.uid));
+    const inDialog = new Set(events.map(idOf));
+    const alreadyHas = new Set(c.eventos.map(idOf));
     // a vencida que completou 200 dias acabou de sair da janela: segue na lista enquanto o dia dela é lido
-    c.eventos = farFrom(c, [...c.eventos, ...before.filter((e) => !alreadyHas.has(e.uid))]).filter((e) => !inDialog.has(e.uid));
+    c.eventos = this.farFrom(cal, c, [...c.eventos, ...before.filter((e) => !alreadyHas.has(idOf(e)))]).filter((e) => !inDialog.has(idOf(e)));
     const { dias: days, varrido: scanned } = this.guardado(cal);
     const far = days.filter((d) => outside(c, d));
-    this._notesDown(cal, [...far, ...events.filter((e) => waitDone(e)).map((e) => dayOf(e.start))]);
+    this._notesDown(cal, [...far, ...events.filter((e) => this.waits(cal, e)).map((e) => dayOf(e.start))]);
     if (!scanned) this._searchSoon(cal, c);
     if (!far.length) c.lido = true;
     const missing = c.em + AGAIN - Date.now();
@@ -108,7 +122,7 @@ export class FarEvents {
     let failed = false;
     for (const day of this.guardado(cal).dias.filter((d) => outside(c, d))) {
       try {
-        const fromHere = farFrom(c, await this.ler(cal, beginningOf(day), sumDays(beginningOf(day), 1))).filter((e) => dayOf(e.start) === day);
+        const fromHere = this.farFrom(cal, c, await this.ler(cal, beginningOf(day), sumDays(beginningOf(day), 1))).filter((e) => dayOf(e.start) === day);
         if (!fromHere.length) empties.add(day);
         found.push(...fromHere);
       } catch (err) {
@@ -136,10 +150,10 @@ export class FarEvents {
     if (recurrenceId || !/^calendar\/event\/(create|update|delete)$/.test(type)) return;
     const c = this.cals.get(cal);
     const stale = c && uid && c.eventos.find((e) => e.uid === uid);
-    if (stale) c.eventos = c.eventos.filter((e) => e !== stale);
+    if (stale) c.eventos = c.eventos.filter((e) => e.uid !== uid); // de uma conta que se repete, todas as vezes
     const { dtstart, dtend, ...rest } = event || {};
     const newOne = event ? { uid, ...rest, start: dtstart, end: dtend } : null;
-    const day = newOne && waitDone(newOne) ? dayOf(dtstart) : "";
+    const day = newOne && this.waits(cal, newOne) ? dayOf(dtstart) : "";
     const vacant = stale && !c.eventos.some((e) => dayOf(e.start) === dayOf(stale.start)) ? dayOf(stale.start) : "";
     this._notesDown(cal, [...this.guardado(cal).dias.filter((d) => d !== vacant), ...(day ? [day] : [])]);
     if (!c) return;
@@ -175,7 +189,7 @@ export class FarEvents {
         for (let d = src; d < until; d = sumDays(d, CHUNK)) {
           if (!this.pressa) await new Promise((r) => setTimeout(r, this.pausa));
           const end = sumDays(d, CHUNK);
-          days.push(...farFrom(c, await this.ler(cal, d, end < until ? end : until)).map((e) => dayOf(e.start)));
+          days.push(...this.farFrom(cal, c, await this.ler(cal, d, end < until ? end : until)).map((e) => dayOf(e.start)));
         }
       }
     } catch (err) {

@@ -149,7 +149,6 @@ def par_job_start(body: dict) -> dict:
 
 # ---------- Pesquisas da IA › Consumíveis: o parecer de cada consumível e Avaliar consumíveis, vários de uma vez
 # (os que ainda não têm, ou os escolhidos), um por um, com o andamento e o Parar (o que já foi avaliado fica guardado).
-PAR_BATCH_MAX = 200
 
 
 def need_cons_on():
@@ -196,6 +195,6 @@ def par_batch_start(body: dict) -> dict:
     def alive(iid):
         it = store.STORE.item(iid)
         return it if it and store.STORE.is_cons(it["room"]) else None
-    return jobs.batch("par-lote", ids, PAR_BATCH_MAX, lambda iid, _it: rate(iid), "Avaliando", "avaliado", "Não consegui avaliar agora. Tente de novo em instantes.", alive)
+    return jobs.batch("par-lote", ids, lambda iid, _it: rate(iid), "Avaliando", "avaliado", "Não consegui avaliar agora. Tente de novo em instantes.", alive)
 
 

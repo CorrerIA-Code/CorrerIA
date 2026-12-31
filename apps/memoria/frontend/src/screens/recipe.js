@@ -2,19 +2,19 @@
 // chega à Revisar folha com os ingredientes e o modo de preparo. A foto fica ao lado e entra embaixo do nome ao adicionar.
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { enterKey, prepareImage } from "../helpers/util.js";
-import { PHOTO_SIDE } from "../components/photos.js";
 import { putPhotos } from "../../../rootfs/app/helpers/writing.js";
 import { icon } from "../helpers/icon.js";
+import { HouseNumbers } from "../shared/number-options.js";
 
 
 export const INTERNET_RECIPE = "Receita da internet";
 
 /** A foto que veio do site, em base64, reduzida e em JPEG, como a da câmera; null se este aparelho não a abre. */
-export async function sitePhoto(photo) {
+export async function sitePhoto(photo, side) {
   if (!photo || !photo.data) return null;
   try {
     const bytes = Uint8Array.from(atob(photo.data), (c) => c.charCodeAt(0));
-    const { blob, url } = await prepareImage(new Blob([bytes], { type: photo.mime }), PHOTO_SIDE);
+    const { blob, url } = await prepareImage(new Blob([bytes], { type: photo.mime }), side);
     return blob.type === "image/jpeg" ? { blob, url } : null;
   } catch {
     return null;
@@ -22,7 +22,7 @@ export async function sitePhoto(photo) {
 }
 
 export const RecipeMixin = (Base) =>
-  class extends Base {
+  class extends HouseNumbers(Base) {
     _hasRecipe() {
       return this._app("receita_on", false) === true;
     }
@@ -52,7 +52,7 @@ export const RecipeMixin = (Base) =>
       this._setForm({ step: "loading", prevStep: "receita", loadingText: "Lendo a receita…", error: null, note: null });
       try {
         const r = await this.api.receita(url);
-        const photo = await sitePhoto(r.foto);
+        const photo = await sitePhoto(r.foto, this._photoSide());
         if (!isValid()) return photo && URL.revokeObjectURL(photo.url);
         this._haptic("success");
         this._setForm({ step: "review", receita: true, result: r.texto, foto: photo, provider: r.provider || null, note: r.passos ? null : "O site não trouxe o modo de preparo. O link dele está no fim da folha." });

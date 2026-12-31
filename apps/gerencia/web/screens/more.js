@@ -18,7 +18,7 @@ import { refundsCard, openRefunds, refundOn } from "./refunds.js";
 import { tabsHtml, reportTabs, relTab, reportScreen, reportChartScreen, reportScreenOB } from "./report.js";
 import { joinAnd, yearlyTipsOn } from "./saving-tips.js";
 import { moreData } from "./settings-data.js";
-import { moreAppearance, moreIntegrations, moreOptions } from "./settings.js";
+import { moreAppearance, moreIntegrations, optionsTab } from "./settings.js";
 
 // O nome, a versão e o que o app é (a linha do Sobre), só embaixo do menu Mais
 const moreFooter = () => html`<p class="foot"><b>Gerenc<span class="ai-mark">IA</span></b><br>${DEMO ? 'Prévia' : `v${VERSION}`} · Caixa, contas, cartões, investimentos, metas e benefícios.</p>`;
@@ -66,7 +66,7 @@ export function moreScreen() {
   } else {
     const tab = moreTab();
     if (tab === 'integracoes') status = !iaOn() ? ['manual', 'IA desligada'] : DEMO ? ['', 'IA simulada na prévia'] : !S.ia ? (MISSING.has('ia') ? ['error', MISSING.get('ia').texto] : ['manual', 'Verificando a IA…']) : S.ia.pronta ? ['', 'IA pronta'] : ['error', S.ia.motivo || 'IA não está pronta'];
-    const fns = { integracoes: moreIntegrations, dados: moreData, aparencia: moreAppearance, opcoes: moreOptions };
+    const fns = { integracoes: moreIntegrations, dados: moreData, aparencia: moreAppearance, opcoes: optionsTab };
     // O botão do fold-all.js (o mesmo em todos os apps), à direita, na linha da busca
     const search = searchField('config', 'Procurar',
       html`<button type="button" class="fold-all-button" data-cabecas=".card > .more-head, .card > .rot" data-escopo=".more-panel" data-todas hidden></button>`);

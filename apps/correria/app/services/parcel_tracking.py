@@ -3,6 +3,7 @@ import re
 import time
 from datetime import datetime
 
+from helpers import key_shape
 from integrations import pacotevicio
 from services import parcel_rules
 from services import scam_signs
@@ -64,12 +65,11 @@ def _save_key(text):
     if not key:
         context.TRACKED.forget()
         return
-    if not pacotevicio.KEY_RE.fullmatch(key):
-        raise ValueError("Essa chave parece incompleta. A chave do PacoteVício começa com pv1_.")
-    try:
-        context.TRACKED.save_key(key)
-    except pacotevicio.TrackingError as e:
-        raise ValueError(tracking.explain(e.code)) from None
+    with key_shape.tested(key, "PacoteVício", pacotevicio.KEY_RE, "pv1_"):
+        try:
+            context.TRACKED.save_key(key)
+        except pacotevicio.TrackingError as e:
+            raise ValueError(tracking.explain(e.code)) from None
 
 
 def _test_notice(user_id):

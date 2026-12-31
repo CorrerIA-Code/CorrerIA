@@ -11,8 +11,9 @@ import { dictation } from "../shared/dictation.js";
 import { toast } from "../shared/toast.js";
 import { $, stored } from "./icons.js";
 
+const talkMinutes = () => S.e.ajustes.falar_minutos;
 const CONVERSATION = dictation({
-  onde: () => S.ch, pode: ch => !ch.enviando,
+  onde: () => S.ch, minutos: talkMinutes, pode: ch => !ch.enviando,
   nivel: nv => { const b = $('#conv-pri'); if (b) b.style.setProperty('--level', nv.toFixed(2)); },
   ouviu: t => (t ? sendConversation(t) : render()),
 });
@@ -28,7 +29,7 @@ export function openAdder(kind) {
   openSheet({ tipo: 'adicionar' });
 }
 const ADD = dictation({
-  onde: () => S.add,
+  onde: () => S.add, minutos: talkMinutes,
   nivel(nv) {
     const b = $('#speech-mic'), tp = $('#speech-time');
     if (b) b.style.setProperty('--level', nv.toFixed(2));

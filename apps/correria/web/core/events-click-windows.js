@@ -18,7 +18,7 @@ import { openKeep, openSearch, encChange, searchHome } from "../screens/find-thi
 import { armCollapse } from "../screens/full-screen.js";
 import { loadPackages, withPackages } from "../screens/gov-emails.js";
 import { clickTracking } from "../screens/parcel-tracking.js";
-import { loadProg, withProg, progLook, progPost } from "../screens/program.js";
+import { loadProg, progFind, withProg, progLook, progPost } from "../screens/program.js";
 import { openEditor, stepError, noAccent } from "../screens/rounds.js";
 import { loadData, refreshTables } from "../screens/settings-data.js";
 import { openPhone, loadPhone, celChange, withPhone } from "../screens/settings-house.js";
@@ -241,21 +241,31 @@ export async function dialogsClick(a, el, ev) {
     if (!text) { toast('Escreva o que fazer.'); refuse($('#prog-texto')); return; }
     if (await progPost('pedir', { ...S.pgNovo, texto: text }, 'Pedido enviado', 'novo')) { delete S.num['prog-texto']; render(); }
   } else if (a === 'prog-sim' || a === 'prog-nao') {
-    const p = S.prog.pedidos.find(x => x.id === el.dataset.v);
+    const p = progFind(el.dataset.v);
     await progPost('responder', { id: p.id, sim: a === 'prog-sim', k: (p.pede || {}).k || '' });
   } else if (a === 'prog-parar') {
     await progPost('parar', { id: el.dataset.v });
   } else if (a === 'prog-apagar') {
-    await progPost('apagar', { id: el.dataset.v }, 'Pedido apagado');
+    if (await progPost('apagar', { id: el.dataset.v }, 'Pedido apagado') && S.pgAntigos) { S.pgAntigos.pedidos = S.pgAntigos.pedidos.filter(p => p.id !== el.dataset.v); render(); }
   } else if (a === 'prog-mais') {
-    S.pgV = S.prog.pedidos.find(x => x.id === el.dataset.v); S.janela = 'prog-mais'; render();
+    S.pgV = progFind(el.dataset.v); S.janela = 'prog-mais'; render();
   } else if (a === 'prog-mais-enviar') {
     const text = String(S.num['prog-mais'] || '').trim();
     if (!text) { toast('Escreva o que fazer.'); refuse($('#prog-mais')); return; }
     if (await progPost('continuar', { id: S.pgV.id, texto: text }, 'Pedido enviado')) { delete S.num['prog-mais']; S.pgV = S.janela = null; render(); }
   } else if (a === 'prog-dif') {
-    const v = S.pgV = { ...S.prog.pedidos.find(x => x.id === el.dataset.v), dif: null }; S.janela = 'prog-dif'; render();
+    const v = S.pgV = { ...progFind(el.dataset.v), dif: null }; S.janela = 'prog-dif'; render();
     try { v.dif = (await api.post('programar/diferenca', { id: v.id })).texto; } catch (err) { v.dif = ''; toast(err.message); }
+    render();
+  } else if (a === 'prog-dif-mais') {
+    S.pgV.linhas = (S.pgV.linhas || 4000) + 4000; render();
+  } else if (a === 'prog-passos') {
+    const v = S.pgV = { ...progFind(el.dataset.v), passos: null }; S.janela = 'prog-passos'; render();
+    try { v.passos = (await api.post('programar/passos', { id: v.id })).passos; } catch (err) { v.passos = progFind(v.id).passos; toast(err.message); }
+    render();
+  } else if (a === 'prog-antigos') {
+    const A = S.pgAntigos || { pedidos: [] }, last = A.pedidos[A.pedidos.length - 1];
+    try { const r = await api.post('programar/antigos', { id: last ? last.id : '' }); S.pgAntigos = { pedidos: A.pedidos.concat(r.pedidos), mais: r.mais }; } catch (err) { toast(err.message); }
     render();
   } else if (a === 'prog-baixar') {
     const c = $('#program-end'), address = c.value.trim().replace(/\/+$/, '');

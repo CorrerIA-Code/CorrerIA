@@ -4,12 +4,14 @@
 
 Em **Mais › Gráficos**. O **Filtros** tem o período do caixa e o **De quem** do patrimônio. A frase de cada gráfico fica vermelha quando pede atenção e verde quando vai bem.
 
+Quem paga um financiamento pode passar do limite de início todo mês. Em **Mais › Configurações › Opções › Gráficos**, **O que pede atenção** diz a partir de quanto cada um fica vermelho, e **A meta do Quanto sobrou**, quanto é uma boa sobra. O PDF e o CorrerIA seguem os mesmos números.
+
 - **Resumo**: o saldo em caixa, o que saiu no mês, o que sobrou por mês em média e o patrimônio.
-- **Renda comprometida**: quanto da renda vai em fixos, parcelas e assinaturas, em 12 meses. Vermelho acima de 70% ou subindo 3 meses seguidos.
-- **O que mais subiu no mês** e **O que mais subiu em 3 meses**: cada categoria, até o mesmo dia. Vermelho com pelo menos R$ 20 e 10% a mais.
-- **Quanto sobrou**: em cada mês fechado, com a meta de 10% a 20%. Os aportes contam como sobra.
+- **Renda comprometida**: quanto da renda vai em fixos, parcelas e assinaturas, em 12 meses. Vermelho acima do seu limite ou subindo 3 meses seguidos.
+- **O que mais subiu no mês** e **O que mais subiu em 3 meses**: cada categoria, até o mesmo dia. Vermelho quando subiu de verdade, em reais e em %.
+- **Quanto sobrou**: em cada mês fechado, com a faixa da sua meta. Os aportes contam como sobra.
 - **Horas × previsão** (com o **Salário por hora**).
-- **Cartões**: o limite usado, as faturas de 6 meses e o uso mês a mês. Vermelho acima de 70%.
+- **Cartões**: o limite usado, as faturas de 6 meses e o uso mês a mês. Vermelho acima do seu limite.
 - **Fluxo de caixa mensal**, **Saldo em caixa** (com o dia em que fica negativo) e **Evolução do patrimônio**.
 - **Uso da IA**, com custo neste mês pelo CorrerIA: o custo e os tokens do mês, com a previsão, e o custo por tipo e por IA.
 

@@ -3,7 +3,7 @@
 import re
 from datetime import date
 from datetime import timedelta
-from shared import manual
+from shared import manual, paging
 from ai import requests_inventaria as requests
 from helpers import text_inventaria as text
 from integrations import gerencia
@@ -16,6 +16,7 @@ from services import email_receipt
 from services import enabled
 from services import manual_recall
 from services import news_settings
+from services.number_options import NUMBERS
 from services import phone_apps
 from services import warranty
 import settings
@@ -25,11 +26,9 @@ from assistant import overview
 
 MAX_LIST = 200   # itens numa busca
 LIST_DEFAULT = 50
-MAX_BATCH = 30     # itens num cadastro
 # As fotos de um item pelos números, na ordem em que vieram na mensagem
-_PHOTOS_NUM = {"type": "array", "maxItems": 6, "items": {"type": "integer", "minimum": 1, "maximum": 6},
+_PHOTOS_NUM = {"type": "array", "items": {"type": "integer", "minimum": 1},
               "description": "Quais fotos da mensagem são deste item, pelos números (1 é a primeira), como [2] ou [1, 3]. Sem ele: todas."}
-MAX_MOVE = 60    # itens numa mudança de cômodo
 MAX_SUMMARY = 10   # os mais valiosos e os últimos cadastrados no resumo
 
 
@@ -144,7 +143,7 @@ def _d_indices(on) -> str:
     the_what = _e([x for x, k in (("os consumíveis que já acabaram e os que acabam nos próximos 14 dias, quantos foram comprados este "
                                 "mês (contra a média), os amados e os odiados (e os odiados ainda em uso)", "consumiveis"),
                                ("as garantias que acabam nos próximos 30 e 90 dias", "garantia"),
-                               ("os itens da casa de R$ 1 mil ou mais sem foto", "areas"),
+                               ("os itens valiosos da casa sem foto", "areas"),
                                ("o valor dos bens hoje e quanto eles perdem nos próximos 12 meses (a depreciação do GerencIA)", "valor_hoje"),
                                ("os itens com recall aberto (recalls, a conferência de recall pela busca com fonte)", "recalls"))
                 if on[k]])
@@ -202,7 +201,7 @@ def _d_update(on) -> str:
 
 
 def _d_by_photo(on) -> str:
-    return ("Cadastra itens a partir das fotos que a pessoa mandou na conversa (até 6), cada item com a foto dele. Use sempre "
+    return ("Cadastra itens a partir das fotos que a pessoa mandou na conversa, cada item com a foto dele. Use sempre "
             "que a pessoa manda fotos e pede para cadastrar, adicionar ou pôr no inventário" + (" ou nos consumíveis" if on["consumiveis"] else "") + ". Uma coisa só "
             "(ou a mesma coisa em vários ângulos): sem itens, com todas as fotos no item. Coisas diferentes (uma por foto): "
             "itens, um por coisa, cada um com fotos [o número da foto, na ordem em que vieram], o nome e o valor dele. Sem o "
@@ -262,7 +261,7 @@ TOOLS = [
                                                     "(o resto do mês), mes_que_vem, depois ou sem_duracao. Cada consumível diz o dele em vencimento."},
                       "ordem": {"type": "string", "enum": ["codigo", "valor", "nome", "recentes", "acaba", "garantia"],
                                 "description": "codigo: na ordem dos cômodos (padrão); valor: do maior para o menor; recentes: os últimos cadastrados primeiro; acaba: os consumíveis que acabam antes primeiro (padrão com acaba_em_dias, acaba_de, acaba_ate e vencimento)."},
-                      "limite": {"type": "integer", "minimum": 1, "maximum": MAX_LIST, "description": f"Padrão: {LIST_DEFAULT}."}})},
+                      "limite": {"type": "integer", "minimum": 1, "maximum": MAX_LIST, "description": f"Padrão: {LIST_DEFAULT}."}, **paging.FIELD})},
     # Só lê o que o app já conferiu e guardou; não procura na internet nem chama a IA
     {"nome": "novidades", "titulo": "Novidades dos equipamentos", "grava": False,
      "descricao": "As novidades já conferidas dos equipamentos da casa (atualização, lançamento, modelo novo, recall, fim de suporte), "
@@ -271,7 +270,7 @@ TOOLS = [
                   "quando são. Só com as Novidades ligadas (opcoes.novidades no resumo).",
      "entrada": _obj({"comodo": _ROOM,
                       "so_novas": {"type": "boolean", "description": "true: só as marcadas Nova (ainda não abertas na tela)."},
-                      "limite": {"type": "integer", "minimum": 1, "maximum": 30, "description": "Quantas no máximo (padrão 12)."}})},
+                      "limite": {"type": "integer", "minimum": 1, "maximum": MAX_LIST, "description": "Quantas de cada vez (padrão 12)."}, **paging.FIELD})},
     {"nome": "ver_item", "titulo": "Ver item", "grava": False,
      "descricao": _d_view(ALL),
      "entrada": _obj({"id": _ID}, ["id"])},
@@ -311,10 +310,14 @@ TOOLS = [
      "entrada": _obj({"id": _ID, "so_sem": {"type": "boolean", "description": "true: só os eletrônicos que ainda não têm os recursos."}})},
     {"nome": "fipe", "titulo": "Tabela FIPE", "grava": False,
      "descricao": "O valor de um veículo na Tabela FIPE deste mês (o preço médio de mercado): pelo id de um bem que tem o código "
-                  "FIPE, ou pelo codigo e o ano. Diz também o valor gravado no bem; não muda nada (para usar o valor, "
+                  "FIPE, pelo codigo e o ano ou, sem o código, pela marca, o modelo e o ano: a resposta traz o codigo, que se guarda no "
+                  "bem com inventario_editar_item (fipe). Diz também o valor gravado no bem; não muda nada (para usar o valor, "
                   "inventario_editar_item com valor).",
      "entrada": _obj({"id": _ITEM, "codigo": {"type": "string", "description": "O código FIPE, como 001234-5."},
-                      "ano": {"type": "integer", "minimum": 1950, "maximum": 2100, "description": "O ano-modelo."}})},
+                      "ano": {"type": "integer", "minimum": 1950, "maximum": 2100, "description": "O ano-modelo."},
+                      "marca": {"type": "string", "description": "A marca, como Fiat."},
+                      "modelo": {"type": "string", "description": "O modelo ou parte do nome, como Palio 1.0."},
+                      "tipo": {"type": "string", "enum": ["carro", "moto", "caminhao"], "description": "Só se a marca faz mais de um tipo."}})},
     {"nome": "preco_mercado", "titulo": "Preço de mercado", "grava": False,
      "descricao": "Consulta o preço de mercado de um item da casa ou de um bem no Brasil (pelo SerpApi: Google Shopping, "
                   "Mercado Livre e Amazon; ou pela IA do InventarIA): devolve mínimo, mediano, máximo, resumo, fontes, os anúncios com a "
@@ -337,11 +340,11 @@ TOOLS = [
      "entrada": _obj({"id": _ITEM}, ["id"])},
     {"nome": "vendas", "titulo": "Vendas", "grava": False,
      "descricao": "O que está à venda (com o preço pedido e o valor gravado) e os últimos vendidos (com o valor, o dia e se o "
-                  "recebimento já foi para o GerencIA), como a tela Mais › Vendas. Vêm os 20 últimos vendidos; o total_vendidos diz quantos "
-                  "são, e o procurar acha um mais antigo.",
-     "entrada": _obj({"procurar": {"type": "string", "description": "Palavras do nome de um vendido."}})},
+                  "recebimento já foi para o GerencIA), como a tela Mais › Vendas. Os vendidos vêm 50 de cada vez; o total_vendidos diz quantos "
+                  "são, o proximo, de onde continuar, e o procurar acha um pelo nome.",
+     "entrada": _obj({"procurar": {"type": "string", "description": "Palavras do nome de um vendido."}, **paging.FIELD})},
     {"nome": "apagados", "titulo": "Apagados", "grava": False,
-     "descricao": "O que foi apagado nos últimos 30 dias (itens, bens, consumíveis, vendidos e cômodos), com o id, de onde saiu e o dia, "
+     "descricao": "O que foi apagado e a casa ainda guarda (itens, bens, consumíveis, vendidos e cômodos), com o id, de onde saiu e o dia, "
                   "como a tela Mais › Configurações › Dados › Apagados. Para devolver um: inventario_trazer_de_volta.",
      "entrada": _obj({"busca": {"type": "string", "description": "Parte do nome. Sem ela, todos."}})},
     # Leitura, antes das gravações
@@ -374,17 +377,17 @@ TOOLS = [
                   "faltam da tela); com ids, os escolhidos (o Escolher quais), também os que já têm, que são buscados de novo. O mesmo "
                   "equipamento em vários cômodos é uma busca só. Roda em segundo plano (cerca de um minuto por equipamento) e o que "
                   "achar fica guardado: depois, inventario_recursos mostra.",
-     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "maxItems": 200, "items": _ID, "description": "Os ids ou os códigos dos eletrônicos."}})},
+     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "items": _ID, "description": "Os ids ou os códigos dos eletrônicos."}})},
     {"nome": "avaliar_varios", "titulo": "Avaliar vários consumíveis com IA", "grava": True,
      "descricao": "O Avaliar com IA de vários consumíveis de uma vez (o Avaliar consumíveis da tela Pesquisas da IA › Pareceres): sem "
                   "ids, os que ainda não têm parecer; com ids, os escolhidos (também os que já têm, que são avaliados de novo). Roda em "
                   "segundo plano (cerca de um minuto cada) e os pareceres ficam guardados: depois, inventario_pareceres mostra.",
-     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "maxItems": 200, "items": _ID, "description": "Os ids ou os códigos dos consumíveis."}})},
+     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "items": _ID, "description": "Os ids ou os códigos dos consumíveis."}})},
     {"nome": "cadastrar_itens", "titulo": "Cadastrar itens", "grava": True,
      "descricao": _d_register(ALL),
      "entrada": _obj({"comodo": _ROOM,
                       "zona": {"type": "string", "description": "A zona de todos (só com as zonas ligadas; cada item pode ter a sua)."},
-                      "itens": {"type": "array", "minItems": 1, "maxItems": MAX_BATCH,
+                      "itens": {"type": "array", "minItems": 1,
                                 "items": _obj({"nome": {"type": "string", "description": "Curto, como a pessoa diria."},
                                                "valor": _VALUE, "quantidade": _QTY, "categoria": _CATEGORY, "duracao_dias": _DURATION,
                                                "usado_em": _USED, "detalhes": _DETAILS, "observacao": _NOTES_FIELD, "zona": _ZONE, "garantia_ate": _WARRANTY, "chegou_em": _ARRIVED, "cartao": _CARD_ITEM, "comprado_em": _BOUGHT, "fipe": _FIPE,
@@ -403,12 +406,12 @@ TOOLS = [
                       "emprestado_desde": {"type": "string", "description": "AAAA-MM-DD, até hoje. Sem ele, hoje."}}, ["id"])},
     {"nome": "mover_itens", "titulo": "Mover itens", "grava": True,
      "descricao": _d_move(ALL),
-     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "maxItems": MAX_MOVE, "items": _ID}, "comodo": _ROOM, "zona": _ZONE},
+     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "items": _ID}, "comodo": _ROOM, "zona": _ZONE},
                      ["ids", "comodo"])},
     # O Alterar do Buscar › Selecionar
     {"nome": "alterar_itens", "titulo": "Alterar vários itens", "grava": True,
      "descricao": _d_update(ALL),
-     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "maxItems": MAX_LIST, "items": _ID}, "categoria": _CATEGORY,
+     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "items": _ID}, "categoria": _CATEGORY,
                       "usado_em": {"type": "string", "description": "Só em consumíveis: os cômodos onde são usados (vários com ponto e vírgula); vazio tira."},
                       "mais_dias": {"type": "integer", "minimum": -3650, "maximum": 3650,
                                     "description": "Só em consumíveis: soma dias à duração estimada de cada um, a partir da duração dele (7 estende uma "
@@ -418,10 +421,10 @@ TOOLS = [
                      ["ids"])},
     # O Juntar do Selecionar
     {"nome": "juntar_itens", "titulo": "Juntar itens iguais", "grava": True,
-     "descricao": "Junta num só de 2 a 6 itens iguais, todos da casa, todos bens ou todos consumíveis. O que fica recebe dos outros as "
+     "descricao": "Junta num só dois ou mais itens iguais, todos da casa, todos bens ou todos consumíveis. O que fica recebe dos outros as "
                   "fotos, os anexos e os campos que estavam vazios; a quantidade e o valor, como diz quantidade. Os outros vão para os apagados "
                   "por 30 dias. Sem fica, o mais completo.",
-     "entrada": _obj({"ids": {"type": "array", "minItems": 2, "maxItems": 6, "items": _ID}, "fica": _ID,
+     "entrada": _obj({"ids": {"type": "array", "minItems": 2, "items": _ID}, "fica": _ID,
                       "quantidade": {"type": "string", "enum": ["somar", "mesmo_item"],
                                      "description": "somar (o padrão): são unidades diferentes, como duas cadeiras iguais; a quantidade e o valor somam. "
                                                     "mesmo_item: a mesma coisa cadastrada mais de uma vez; ficam a quantidade e o valor do que fica. Em "
@@ -450,10 +453,10 @@ TOOLS = [
                       "lista": {"type": "string", "description": "O nome ou o id (todo.…) da lista, quando há tarefas com esse nome em mais de uma."}},
                      ["id", "tarefa"])},
     {"nome": "apagar_item", "titulo": "Apagar item", "grava": True, "apaga": True,
-     "descricao": "Tira um item do inventário. Se foi engano, por 30 dias inventario_trazer_de_volta devolve com as fotos, os anexos e o resto.",
+     "descricao": "Tira um item do inventário. Se foi engano, inventario_trazer_de_volta devolve com as fotos, os anexos e o resto.",
      "entrada": _obj({"id": _ID}, ["id"])},
     {"nome": "trazer_de_volta", "titulo": "Trazer de volta um apagado", "grava": True,
-     "descricao": "Devolve algo apagado nos últimos 30 dias, como era: um item, um bem, um consumível, um vendido ou um cômodo, com as "
+     "descricao": "Devolve algo apagado que a casa ainda guarda, como era: um item, um bem, um consumível, um vendido ou um cômodo, com as "
                   "fotos, os anexos, o gosto e as datas. Se o cômodo do item não existe mais, ele volta para o cômodo Sem cômodo.",
      "entrada": _obj({"id": {"type": "string", "description": "O id ou o nome, de inventario_apagados."}}, ["id"])},
     {"nome": "novo_comodo", "titulo": "Novo cômodo", "grava": True,
@@ -485,14 +488,14 @@ TOOLS = [
      "descricao": "Põe um consumível nos arquivados (deixou de usar, sem outro no lugar) ou, com voltar_a_usar, tira dos "
                   "arquivados. Vários de uma vez: ids no lugar do id. O parecer fica guardado. Os arquivados aparecem no "
                   "inventario_buscar_itens com arquivados true.",
-     "entrada": _obj({"id": _ID, "ids": {"type": "array", "minItems": 1, "maxItems": 200, "items": _ID, "description": "Os ids ou os códigos dos consumíveis (vários de uma vez)."},
+     "entrada": _obj({"id": _ID, "ids": {"type": "array", "minItems": 1, "items": _ID, "description": "Os ids ou os códigos dos consumíveis (vários de uma vez)."},
                       "voltar_a_usar": {"type": "boolean"}})},
     {"nome": "gosto_consumivel", "titulo": "Amei ou Odiei (consumível)", "grava": True,
      "descricao": "Marca um consumível (em uso ou arquivado) como amado (gosto amei) ou odiado (odiei: o EconomIA não sugere mais), com o "
                   "porquê em por_que (o que a pessoa disse: não resseca a pele, cheiro forte demais), ou tira a marca (tirar). "
                   "Vários de uma vez: ids no lugar do id. Só o por_que, com o mesmo gosto, troca o porquê. Para ver os amados ou os "
                   "odiados, por categoria: amados_e_odiados (ou inventario_buscar_itens com gosto).",
-     "entrada": _obj({"id": _ID, "ids": {"type": "array", "minItems": 1, "maxItems": 200, "items": _ID, "description": "Os ids ou os códigos dos consumíveis (vários de uma vez)."},
+     "entrada": _obj({"id": _ID, "ids": {"type": "array", "minItems": 1, "items": _ID, "description": "Os ids ou os códigos dos consumíveis (vários de uma vez)."},
                       "gosto": {"type": "string", "enum": ["amei", "odiei", "tirar"]},
                       "por_que": {"type": "string", "maxLength": 300, "description": "Por que amam ou odeiam (opcional; vazio apaga o de antes)."}},
                      ["gosto"])},
@@ -526,7 +529,7 @@ TOOLS = [
      "entrada": _obj({"comodo": _ROOM, "nome": {"type": "string", "description": "Só se a pessoa disse o nome; sem ele, a IA lê a foto."},
                       "valor": _VALUE, "categoria": _CATEGORY, "duracao_dias": _DURATION, "usado_em": _USED, "detalhes": _DETAILS,
                       "zona": _ZONE, "fotos": _PHOTOS_NUM,
-                      "itens": {"type": "array", "minItems": 1, "maxItems": 6,
+                      "itens": {"type": "array", "minItems": 1,
                                 "description": "Coisas diferentes nas fotos: um por coisa, cada um com as fotos dele.",
                                 "items": _obj({"fotos": _PHOTOS_NUM, "nome": {"type": "string", "description": "Sem ele, a IA lê a primeira foto do item."},
                                                "valor": _VALUE, "categoria": _CATEGORY, "duracao_dias": _DURATION, "usado_em": _USED,
@@ -545,7 +548,7 @@ TOOLS = [
      "entrada": _obj({"id": _ID, "acao": {"type": "string", "enum": ["procurar", "guardar", "corrigir", "tirar", "por_na_lista", "tirar_da_lista"]},
                       "achada": {"type": "string", "description": "No guardar: o id de uma das achadas do procurar."},
                       "peca": {"type": "string", "description": "O id de uma peça guardada no item."},
-                      "nome": {"type": "string", "description": "O que é, como Filtro de água (até 60 letras)."},
+                      "nome": {"type": "string", "description": "O que é, como Filtro de água ."},
                       "codigo": {"type": "string", "description": "O código da peça (até 40). Nunca o número de série nem o IMEI."},
                       "trocar_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": 3650, "description": "De quantos em quantos dias se troca (6 meses: 180); 0, não sabe."},
                       "de_novo": {"type": "boolean", "description": "No procurar: pesquisa outra vez, sem a resposta guardada."}}, ["id", "acao"])},
@@ -568,7 +571,7 @@ TOOLS = [
                   "20% acima), o preço de cada item sai do valor dele (o de hoje, com o Valor de hoje ligado), também com "
                   "vários. Um item só, sem preco nem percentual, vai pelo valor dele (como a tela sugere); um que já está à "
                   "venda fica com o preço que tem. Um consumível não vai à venda.",
-     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "maxItems": 200, "items": _ID}, "preco": {"type": "number", "minimum": 0},
+     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "items": _ID}, "preco": {"type": "number", "minimum": 0},
                       "percentual": {"type": "number", "minimum": -99, "maximum": 500},
                       "observacao": {"type": "string"}, "tirar": {"type": "boolean"}}, ["ids"])},
     {"nome": "marcar_vendido", "titulo": "Marcar como vendido", "grava": True,
@@ -587,7 +590,7 @@ TOOLS = [
                   "pelo valor e o dia da venda.",
      "entrada": _obj({"id": {"type": "string", "description": "O id do item vendido (de inventario_vendas)."}}, ["id"])},
     {"nome": "apagar_vendido", "titulo": "Apagar um vendido", "grava": True, "apaga": True,
-     "descricao": "Tira um item da lista dos Vendidos (o Apagar dos Vendidos); por 30 dias, inventario_trazer_de_volta devolve. O recebimento "
+     "descricao": "Tira um item da lista dos Vendidos (o Apagar dos Vendidos); inventario_trazer_de_volta devolve. O recebimento "
                   "lançado no GerencIA não sai de lá.",
      "entrada": _obj({"id": {"type": "string", "description": "O id do item vendido (de inventario_vendas)."}}, ["id"])},
     {"nome": "duplicar_item", "titulo": "Duplicar item", "grava": True,
@@ -614,12 +617,13 @@ TOOLS = [
      "descricao": "Muda opções de Mais › Configurações (só o que for mandado): itens_da_casa, bens, consumiveis (pelo menos um fica "
                   "ligado), zonas, consumiveis_por_comodo, novidades, apps_do_celular, apps_do_computador, valor_de_hoje (o do GerencIA), sensores, garantia (a Garantia até dos itens e dos bens), anexos (os arquivos dos itens e dos bens), o_que_ele_usa (o filtro, o refil ou o saco de cada item da casa), aparelhos_do_home_assistant (associar os itens aos aparelhos), gasto_de_luz (quanto cada item com medidor gasta por mês; precisa do aparelhos_do_home_assistant), backup_sozinho (um por semana na pasta share; ficam os 10 últimos); das "
                   "novidades, conferir_a_cada (de 1 a 365 dias; 0 só quando pedir), avisar_no_celular, horario (HH:MM, de meia em meia hora) e aviso_para (as pessoas); "
-                  "da garantia, avisar_garantia (uma mensagem no celular 30 dias antes de cada uma acabar), avisar_devolucao (uma mensagem 2 dias antes de acabar o prazo de devolver o que veio pela internet), garantia_horario (HH:MM) e garantia_para (as pessoas), dos dois avisos; garantia_do_cartao (a garantia a mais do cartão da compra, com um benefício Garantia estendida no GerencIA); vendeu_o_resto_vai_junto (ao marcar vendido na tela, escolher o que parar nos outros módulos); a_nota_separada_por_categoria (o gasto de uma nota fiscal vai ao GerencIA dividido por categoria).",
+                  "da garantia, avisar_garantia (uma mensagem no celular, garantia_dias antes de cada uma acabar), avisar_devolucao (uma mensagem, devolver_dias antes de acabar o prazo de devolver o que veio pela internet), garantia_horario (HH:MM) e garantia_para (as pessoas), dos dois avisos; garantia_do_cartao (a garantia a mais do cartão da compra, com um benefício Garantia estendida no GerencIA); vendeu_o_resto_vai_junto (ao marcar vendido na tela, escolher o que parar nos outros módulos); a_nota_separada_por_categoria (o gasto de uma nota fiscal vai ao GerencIA dividido por categoria).",
      "entrada": _obj({k: {"type": "boolean"} for k in ("itens_da_casa", "bens", "consumiveis", "zonas", "consumiveis_por_comodo", "novidades",
                                                        "apps_do_celular", "apps_do_computador", "valor_de_hoje", "sensores", "avisar_no_celular",
                                                        "garantia", "avisar_garantia", "avisar_devolucao", "garantia_do_cartao", "vendeu_o_resto_vai_junto", "a_nota_no_email", "a_nota_separada_por_categoria", "anexos", "o_que_ele_usa", "aparelhos_do_home_assistant", "gasto_de_luz", "backup_sozinho")} | {
                      "conferir_a_cada": {"type": "integer", "minimum": 0, "maximum": 365}, "horario": {"type": "string", "description": "HH:MM"},
                      "aviso_para": {"type": "array", "items": {"type": "string"}, "description": "Os nomes das pessoas da casa."},
+                     **{k: {"type": "integer", "minimum": x.low, "maximum": x.high, "description": x.label + "."} for k, x in NUMBERS.items()},
                      "garantia_horario": {"type": "string", "description": "HH:MM"},
                      "garantia_para": {"type": "array", "items": {"type": "string"}, "description": "Os nomes das pessoas da casa."}})},
     {"nome": "apps_novidades", "titulo": "Apps do celular nas novidades", "grava": True, "apaga": True,
@@ -646,7 +650,6 @@ TOOLS = [
 # atrás dos consumíveis)
 NOW_MAX = 40
 NOW_RUNS_OUT = 7
-NOW_WARRANTY = 30
 NOW_NEW = NOW_NOTES = 4  # As linhas das novidades por ler e das notas por lançar, além das NOW_MAX dos outros
 BY_NAME_MAP = {f["nome"]: f for f in TOOLS}
 # PRECISA diz o que cada ferramenta pede ligado (tudo); sem isso, ela sai da lista e, chamada assim mesmo, diz por quê. As que ficam perdem
