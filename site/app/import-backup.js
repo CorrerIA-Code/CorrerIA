@@ -67,7 +67,8 @@ async function drop(e, where) {
 
 const hasData = (p) => fs.existsSync(p) && fs.readdirSync(p).some((x) => x !== "options.json");
 
-/** Devolve {arquivo, veio: [{id, nome, versao, arquivos, bytes}], faltou: [nome], antes: a pasta com os dados de antes ou ""}. */
+/** Devolve {arquivo, veio: [{id, nome, versao, arquivos, bytes}], faltou: [nome], kept: [nome], antes: a pasta com os dados de antes ou ""}. faltou começa vazio; kept também
+ *  não estava no backup, mas já tinha dados aqui, que continuam. */
 export async function bring({ raiz: root, arquivo: file, deNovo: again = false, agora: now = new Date() }) {
   const busy = [...APPS.map((a) => a.id), "share"].filter((id) => hasData(path.join(root, id)));
   if (busy.length && !again) throw new Interrupted("Este site já tem dados. Para trazer tudo de novo do backup, repita com --de-novo no fim: os dados de agora ficam guardados numa pasta à parte.");
@@ -103,8 +104,9 @@ export async function bring({ raiz: root, arquivo: file, deNovo: again = false, 
   }
   fs.rmSync(newOne, { recursive: true, force: true });
   tidy(root);
+  const missing = (withData) => APPS.filter((a) => !came.has(a.id) && busy.includes(a.id) === withData).map((a) => a.nome);
   const versions = new Map(((info && (info.addons || info.apps)) || []).map((a) => [a.slug, a.version]));
-  return { arquivo: path.basename(file), veio: APPS.filter((a) => came.has(a.id)).map((a) => ({ ...came.get(a.id), versao: versions.get(came.get(a.id).slug) || "" })), faltou: APPS.filter((a) => !came.has(a.id)).map((a) => a.nome), antes: before && path.basename(before) };
+  return { arquivo: path.basename(file), veio: APPS.filter((a) => came.has(a.id)).map((a) => ({ ...came.get(a.id), versao: versions.get(came.get(a.id).slug) || "" })), faltou: missing(false), kept: missing(true), antes: before && path.basename(before) };
 }
 
 const dimension = (n) => (n < 1048576 ? `${Math.ceil(n / 1024)} KB` : `${(n / 1048576).toFixed(1).replace(".", ",")} MB`);
@@ -116,6 +118,7 @@ export async function program(args, env = process.env, says = console.log) {
     says(`Lendo ${path.basename(file)}…`);
     const r = await bring({ raiz: env.SITE_PASTA || "/dados", arquivo: file, deNovo: args.includes("--de-novo") });
     for (const a of r.veio) says(`  ${a.nome}${a.versao ? ` ${a.versao}` : ""}: ${a.arquivos} ${a.arquivos === 1 ? "arquivo" : "arquivos"}, ${dimension(a.bytes)}`);
+    if (r.kept.length) says(`Não estavam no backup e continuam como estavam: ${r.kept.join(", ")}.`);
     if (r.faltou.length) says(`Não estavam no backup e começam vazios: ${r.faltou.join(", ")}.`);
     if (r.antes) says(`Os dados de antes estão em dados/${r.antes}.`);
     says("Pronto. Antes de abrir o site, pare os 8 módulos no Home Assistant: dois iguais ligados repetem os avisos e as tarefas.");

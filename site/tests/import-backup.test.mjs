@@ -88,6 +88,7 @@ test("com dados no site, só com --de-novo, e os de antes ficam guardados", asyn
   assert.deepEqual([c.ler("resolvia", "tarefas.json"), c.ler(r.antes, "resolvia", "tarefas.json"), c.ler("memoria", "folhas.json")], ["novas", "de antes", "as folhas"], "o app que não está no backup fica como está");
   assert.equal(await c.run("--de-novo"), 0);
   assert.match(c.disse.join("\n"), /Os dados de antes estão em dados\/antes-/);
+  assert.match(c.disse.join("\n"), /continuam como estavam: MemorIA\.\n.*começam vazios: CorrerIA, CronologIA, GerencIA, InventarIA, EconomIA, OdisseIA\./, "o MemorIA, que tinha dados aqui, não começa vazio");
 });
 
 test("um backup que não serve diz por quê, e nada muda", async (t) => {
