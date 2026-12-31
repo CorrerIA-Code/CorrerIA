@@ -7,7 +7,7 @@ from ai import usage
 from data import config, files as data_files, journal
 from helpers import dates, text_economia as text
 from integrations import home_assistant, inventory, purchases, sensors
-from services import fuel, generics, restock, shopping_list
+from services import fuel, generics, notices, restock, shopping_list
 import settings
 import state
 from stores import benefits, routine, site_age
@@ -232,8 +232,9 @@ def sync_loop():
             fuel.fuel_right_away()  # O Buscar o preço a cada
         except Exception as e:  # noqa: BLE001
             settings.log(f"combustível na hora: {e}")
-        # O Encontrar lojas a cada e o Procurar os benefícios a cada; Os sites que ficaram para depois
-        for immediately in (routine.stores_on_the_spot, benefits.ben_right_away, site_age.sites_on_the_spot, generics.cmed_right_away):  # A tabela da Anvisa, uma vez por semana
+        # O Encontrar lojas a cada e o Procurar os benefícios a cada, com o aviso que nenhum celular recebeu; os sites que ficaram para depois; a tabela da
+        # Anvisa, uma vez por semana
+        for immediately in (routine.stores_on_the_spot, benefits.ben_right_away, notices.notify_pending, site_age.sites_on_the_spot, generics.cmed_right_away):
             try:
                 immediately()
             except Exception as e:  # noqa: BLE001

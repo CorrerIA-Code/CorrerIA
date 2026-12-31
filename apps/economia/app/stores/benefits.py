@@ -3,7 +3,6 @@ import os
 import threading
 from datetime import datetime, timezone
 
-from services import phone_notices
 from ai import requests_economia as requests, search_prompts, usage
 from data import config, export, files as data_files
 from helpers import dates, text_economia as text
@@ -150,7 +149,7 @@ def ben_run(name_list):
             if new_item:
                 rows.append(f"{name}: {new_item}")
         if rows:
-            notices.notify(config.load_config(), "ben", phone_notices.benefits_text(rows), "economia-beneficios", "Benefícios dos clubes")
+            notices.notify_found("ben", rows)
         return rows
     finally:
         routine.ROUTINE["ben_rodando"] = False

@@ -2,7 +2,6 @@
 import threading
 from datetime import datetime, timedelta, timezone
 
-from services import phone_notices
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
 from search import queue
@@ -67,10 +66,9 @@ def run_stores_routine(now_=None):
             settings.log(f"Encontrar lojas sozinho: {r.get('msg')}")
             return []
         ROUTINE["lojas_falhou"] = None
-        cfg = config.load_config()
-        new_list = sorted(tracked_store_names(cfg) - before, key=text.norm)
+        new_list = sorted(tracked_store_names(config.load_config()) - before, key=text.norm)
         if new_list:
-            notices.notify(cfg, "lojas", phone_notices.stores_text(new_list), "economia-lojas", "Lojas novas")
+            notices.notify_found("lojas", new_list)
         return new_list
     finally:
         ROUTINE["lojas_rodando"] = False
