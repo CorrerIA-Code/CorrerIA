@@ -148,6 +148,8 @@ def insta_posts(handle, cache, force=False):
             keys.note_refusal("instagram", {"ok": False, "msg": str(e)})  # o cartão e a busca dizem, até entrar outra chave
         accounts[handle] = {"em": dates.now(), "posts": [], "erro": str(e)}
         return [], str(e)
+    except (OSError, ValueError) as e:  # sem conexão ou a resposta cortada: a próxima busca pergunta de novo, e os encartes já lidos continuam
+        return [], settings.with_reason("o Instagram não respondeu", f"@{handle}: {e}")
 
 
 def flyer_posts(posts):

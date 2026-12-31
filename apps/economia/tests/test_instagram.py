@@ -269,6 +269,20 @@ class Edges(Base):
         self.assertEqual(ha.ai_calls, [], "a imagem não baixou: nada para a IA")
         self.assertTrue(any("Instagram de Sem Conta (@nao_existe): conta não encontrada" in str(m) for m in self.log))
 
+    def test_a_internet_que_cai_nao_tira_os_encartes_ja_lidos(self):
+        S, ha = self.S, self.ha
+        self.key()
+        ha.ai_answers(("Ler os encartes", "Legenda do post"), {"validade": (datetime.now() + timedelta(days=3)).date().isoformat(), "ofertas": [{"produto": "Picanha", "preco": 49.9}]})
+        one = {"nome": "Solaris", "categoria": "mercados", "site": "@solaris_oficial"}
+        self.assertTrue(S.search_instagram(self.config(lojas={"adicionar": [one]}), ["mercados"], {}))
+        for_real, S.graph_get = S.graph_get, lambda *a, **k: (_ for _ in ()).throw(TimeoutError("timed out"))
+        both = self.config(lojas={"adicionar": [{"nome": "Lua", "categoria": "mercados", "site": "@lua_oficial"}, one]})
+        out = S.search_instagram(both, ["mercados"], {})
+        self.assertEqual({r["nome"] for cat, _ in out for r in cat["redes"]}, {"Solaris"}, "uma loja sem resposta derrubava as ofertas de todas")
+        self.assertIn("Instagram de Lua (@lua_oficial): o Instagram não respondeu", self.log)
+        S.graph_get = for_real
+        self.assertNotIn("lua_oficial", S.read_json(S.INSTAGRAM)["contas"], "não fica guardado: a próxima busca pergunta de novo")
+
     def test_ia_que_falha_para_a_loja(self):
         S, ha = self.S, self.ha
         self.key()
