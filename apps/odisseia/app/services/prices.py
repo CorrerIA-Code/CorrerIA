@@ -84,8 +84,9 @@ def _left(targets, p):
 
 def prices_check(auto=False, again=False):
     """Os preços de agora e o menor de todos dos jogos que a casa quer; os que entraram em promoção (com desconto e até 10%
-    acima do menor de todos) vão no aviso da conferência sozinha, uma vez por queda. São até PRICES_MAX por vez, os que esperam há mais
-    tempo primeiro: again continua a volta que começou antes, e o aviso sai quando ela acaba, com todos juntos."""
+    acima do menor de todos) vão no aviso da conferência sozinha, uma vez por queda: a da pessoa não avisa, e o que ela achou espera a próxima. São
+    até PRICES_MAX por vez, os que esperam há mais tempo primeiro: again continua a volta que começou antes, e o aviso sai quando ela acaba, com
+    todos juntos."""
     d = store.read()
     if not R.prices_enabled(d):
         return []
@@ -136,7 +137,7 @@ def prices_check(auto=False, again=False):
         left = p2["faltam"] = _left(every_game, p2)
         p2["ultima"] = {"at": p2["volta"], "jogos": len(every_game) - left, "promo": sum(1 for v in games.values() if PR.on_promotion(v))}
         keys = {name: k for k, name in valid_items.items()}  # a versão antiga guardava [nome, preço]
-        p2["entraram"] = [k for k in dict.fromkeys([*(x if isinstance(x, str) else keys.get(x[0]) for x in p2.get("entraram") or []), *(entered if auto else [])]) if k in games and k in p2["avisados"]]
+        p2["entraram"] = [k for k in dict.fromkeys([*(x if isinstance(x, str) else keys.get(x[0]) for x in p2.get("entraram") or []), *entered]) if k in games and k in p2["avisados"]]
         ready = p2.pop("entraram") if auto and not left else []
         stores._write_json(stores.PRICES_FILE, p2)
     if ready:
