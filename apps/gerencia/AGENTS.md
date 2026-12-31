@@ -13,15 +13,15 @@ InventarIA e a leitura por IA (fatura, print, foto, mensagem ou fala).
 - **A tela** é em Lit, no DOM comum (`` html`…` `` e `desenhar`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
   (`core`, `api`, `helpers`, `components`, `screens`, `styles`). O `web/main.js` traz todas as partes de JavaScript, e elas rodam na ordem dele: uma nova entra lá. O
   `tools/build.py` junta tudo em `app/www/` (o CSS, pelo `web/order.json`): não edite os gerados. As ações vão por `data-a`; as janelas de baixo, com `openSheet`,
-  `renderSheet` e `closeSheet`; a gravação, com `persistir`.
+  `renderSheet` e `closeSheet`; a gravação, com `persist`.
 - **O que a tela ganha depois de desenhada** (o ícone e o escolhido no título de um campo, o campo que fecha) sai no `clearDecorations` antes da pintura seguinte e
   volta depois dela: uma decoração nova entra nos dois.
 - **Cálculo novo vale nos dois lados**, com o mesmo resultado: o servidor (o arquivo do assunto em `services/`; o `calc.py` junta as contas que os outros chamam) e a tela (`web/helpers/cash-math.js` e a tela
   do assunto).
-- **Os dados** ficam no banco `/data/gerencia.db`, só por `ler()`/`salvar()` e pelo `BANCO`. Uma lista nova entra no `LISTAS` e ganha a tabela dela.
+- **Os dados** ficam no banco `/data/gerencia.db`, só por `load()`/`save()` e pelo `DATABASE`. Uma lista nova entra no `ALL_LISTS` e ganha a tabela dela.
   O PUT com revisão velha recebe 409, e a tela refaz a mudança campo a campo (`mergeDatum`).
-- **Quem abre**: nasce só para quem administra, porque são as finanças da casa. É conferido a cada pedido (`liberado()`, do
-  `shared/python/http_app.py`). **Uma rota nova da tela passa pelo `permitido()`, sem exceção.**
+- **Quem abre**: nasce só para quem administra, porque são as finanças da casa. É conferido a cada pedido (`is_released()`, do
+  `shared/python/http_app.py`). **Uma rota nova da tela passa pelo `is_allowed()`, sem exceção.**
 - **A versão fica em três lugares** (`config.yaml`, `app/settings.py` e `web/core/constants.js`), porque cada um é lido sozinho: quem escreve é o
   `python3 tools/bump_version.py patch` (ou `minor`), e o `tests/test_version.py` confere.
 
@@ -38,7 +38,7 @@ Abra `http://localhost:8099`; em **Carregar exemplo** aparecem dados inventados.
 ## O que mais escapa aqui
 
 - **Só valores inventados** em teste, exemplo e captura: nunca um nome, banco, investimento ou valor da casa.
-- **As chaves e as contas da casa**: gravar, trocar, ligar e apagar é só de quem administra (`recusado("chaves")`). As senhas dos PDFs e a chave da
+- **As chaves e as contas da casa**: gravar, trocar, ligar e apagar é só de quem administra (`refused("chaves")`). As senhas dos PDFs e a chave da
   brapi ficam em arquivos próprios (600), fora do banco e das exportações.
 - **O código do boleto** fica só no lançamento e nunca vai para uma IA.
 - **O valor da luz e o kWh** têm um lugar só, a Conta de luz: o fixo da luz é travado, e o CorrerIA e o InventarIA leem daqui.
