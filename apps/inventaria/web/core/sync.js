@@ -81,7 +81,7 @@ export async function checkRev() {
       if (el) el.textContent = correriaUsageTxt();
     }
     if (r && (r.rev !== S.rev || (r.nao_abriu === true) !== S.naoAbriu || (r.voltou || "") !== S.voltou)) { // E o aviso dos dados
-      if (stack.some((m) => !m.routed)) { S.stale = true; return; }
+      if (stack.some((m) => !m.routed) || unsaved()) { S.stale = true; return; } // Com uma janela aberta, ou algo escrito e ainda não salvo na tela, espera
       await loadData();
       refreshAll();
     }

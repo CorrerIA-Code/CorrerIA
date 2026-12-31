@@ -51,6 +51,21 @@ async def body(r, p):
             await card.locator('[data-act="mem-del"]').nth(1).click()
             await pg.locator(".toast", has_text="Apagado da memória").wait_for(timeout=8000)
             r.eq(await card.locator(".mem-list li").count(), 1, "apagar tira da lista")
+            # a frase que se escreve não sai quando outro aparelho muda o inventário, nem ao apagar outra
+            await pg.fill("#mem-texto", "Outra frase")
+            await pg.click('[data-act="mem-add"]')
+            await card.locator(".mem-list li").nth(1).wait_for(timeout=8000)
+            await pg.fill("#mem-texto", "O leite é sempre o da caixa azul")
+            r.api("POST", "api/rooms", {"name": "Varanda"})
+            async with pg.expect_response(lambda x: x.url.endswith("/api/rev")):
+                await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            await pg.wait_for_timeout(800)
+            r.eq(await pg.input_value("#mem-texto"), "O leite é sempre o da caixa azul", "outro aparelho mudou o inventário: a frase continua no campo")
+            await card.locator('[data-act="mem-del"]').nth(1).click()
+            await pg.locator(".toast", has_text="Apagado da memória").last.wait_for(timeout=8000)
+            await pg.wait_for_timeout(300)
+            r.eq((await pg.input_value("#mem-texto"), await card.locator(".mem-list li").count()), ("O leite é sempre o da caixa azul", 1), "apagar uma não tira a que se escreve")
+            await pg.fill("#mem-texto", "")
             # a memória é da IA: com Usar IA desligado, o cartão some
             await pg.click('label.switch:has([data-input="ai-on"])')
             await pg.locator(".toast", has_text="IA desligada").wait_for(timeout=8000)

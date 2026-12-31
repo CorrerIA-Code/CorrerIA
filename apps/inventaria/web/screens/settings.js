@@ -65,7 +65,7 @@ export function showMoreTab() {
 }
 
 // A Memória da IA (Integrações, depois do IA): uma lista só, de todos os apps da casa, na pasta share
-function renderMemory(slot, r) {
+function renderMemory(slot, r, draft = ($("#mem-texto", slot) || {}).value || "") {
   const itemList = (r && r.lista) || [];
   const cost = memoryCost(itemList);
   draw(html`${cost ? html`<p class="lead">${cost}</p>` : ""}<label class="field mem-field"><span class="lbl">${oti("edit")}O que lembrar</span>
@@ -74,13 +74,14 @@ function renderMemory(slot, r) {
       ${itemList.length > 1 ? searchField("mem", "Procurar na memória") : ""}
       ${itemList.length ? html`<ul class="opts mem-list">${itemList.map((x) => html`<li><div class="ot"><b>${x.texto}</b><span>${[shortDateTime(x.em), x.app, x.quem].filter(Boolean).join(" · ")}</span></div>
         <div class="oa"><button class="btn icon" data-act="mem-del" data-mid="${x.id}" tabindex="-1" aria-label="Apagar">${ic("trash")}</button></div></li>`)}</ul>` : ""}`, slot);
+  if (draft) $("#mem-texto", slot).value = draft; // a frase que se escreve não sai com a lista de novo (a tela redesenhada, outra apagada)
   applySearches();
 }
 export async function memoriaAction(body, ok) {
   const slot = $('#view [data-slot="memoria-ia"]');
   try {
     const r = await API.post("api/memoria-ia", body);
-    if (slot && document.contains(slot)) renderMemory(slot, r);
+    if (slot && document.contains(slot)) renderMemory(slot, r, ...(body.acao === "nova" ? [""] : []));
     toast(ok);
   } catch (err) { toast(err.message || "Não consegui salvar."); }
 }
