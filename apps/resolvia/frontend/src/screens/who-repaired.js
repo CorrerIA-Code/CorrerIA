@@ -252,15 +252,14 @@ export const RepairsMixin = (Base) =>
       if (!phoneWorks(f.fone)) return this._saveSays({ erro: houseDial() === "55" ? "Confira o telefone: ele precisa do DDD." : "Confira o telefone." });
       const value = brlOf(f.valor);
       const expense = !!(f.gasto && value && !f.noGerencia && this._consertos && this._consertos.gerencia);
-      this._setForm({ busy: "salvar", erro: "" });
+      const request = { gasto: expense, conserto: { ...(f.id ? { id: f.id } : {}), nome: f.nome, fone: f.fone, valor: value || null, oque: f.oque, itens: f.equips, data: f.data, garantia: f.garantia } };
+      // a resposta que se perdeu: o mesmo conserto vai com o mesmo número, e nem ele nem o gasto entram em dobro
+      const says = JSON.stringify(request);
+      const sent = f.enviado && f.enviado.diz === says ? f.enviado : { diz: says, n: number() };
+      this._setForm({ busy: "salvar", erro: "", enviado: sent });
       let r;
       try {
-        r = await this.hass.callWS({
-          type: "resolvia/consertos/set",
-          n: number(),
-          gasto: expense,
-          conserto: { ...(f.id ? { id: f.id } : {}), nome: f.nome, fone: f.fone, valor: value || null, oque: f.oque, itens: f.equips, data: f.data, garantia: f.garantia },
-        });
+        r = await this.hass.callWS({ type: "resolvia/consertos/set", n: sent.n, ...request });
       } catch (err) {
         if (this._sheet === "conserto") this._setForm({ busy: "", erro: failedMsg("Não consegui guardar o conserto.", err) });
         return;

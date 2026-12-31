@@ -2,6 +2,7 @@
 // inventados.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { Once } from "../rootfs/app/services/only-once.js";
 import fs from "node:fs";
 import path from "node:path";
 import { text, click, fire, labels, controls, hostOf, render } from "./_lit.mjs"; // antes da tela: o Lit pede um HTMLElement
@@ -345,6 +346,26 @@ describe("a janela", () => {
     t.cai = null;
     await t._saveRepair();
     assert.deepEqual([t.mandou.at(-1).gasto, t.toasts.at(-1).x], [false, "Conserto guardado"]);
+  });
+
+  it("a resposta que se perdeu: o Salvar de novo não guarda o conserto nem lança o gasto em dobro", async () => {
+    const t = screen([]);
+    const once = new Once();
+    const spent = [];
+    const answers = t.hass.callWS;
+    let lost = true;
+    t.hass.callWS = async (m) => {
+      const r = await once.faz(m.n, () => (m.gasto && spent.push(m.conserto.valor), answers(m)));
+      if (lost) throw Object.assign(new Error("x"), { code: "disconnected" });
+      return r;
+    };
+    t._openRepair({ nome: "Beto" });
+    t._setForm({ valor: "350" });
+    await t._saveRepair();
+    assert.equal(t._sheet, "conserto", "a tela não sabe que foi");
+    lost = false;
+    await t._saveRepair();
+    assert.deepEqual([spent, t._consertos.consertos.length, t._sheet], [[350], 1, null]);
   });
 
   it("editar: o que já foi para o GerencIA não vai de novo; apagar tem o Desfazer", async () => {
