@@ -175,6 +175,36 @@ describe("as versões de uma folha", () => {
   });
 });
 
+describe("a resposta que demora, com outra janela já aberta", () => {
+  const writing = (t) => t._openSheet("new", { step: "text", text: "escrevendo outra folha" });
+  const stays = (t) => assert.deepEqual([t._sheet, t._form.text], ["new", "escrevendo outra folha"]);
+  it("voltar a uma versão e trazer arquivos de texto não fecham a janela em que a pessoa escreve", async () => {
+    const t = new Tab({ versoesDaFolha: [{ em: AT, text: "como era" }], voltarFolha: { id: "p1", block: "casa", text: "como era" }, importTexts: { blocks: 1, pages: 1 } });
+    await t._openSheetVersions("p1");
+    const back = t._rollbackVersion("p1", { em: AT });
+    writing(t);
+    await back;
+    stays(t);
+    await chooses(t, file("feira.txt", "banana"));
+    const brings = t._bringsTexts();
+    writing(t);
+    await brings;
+    stays(t);
+    assert.deepEqual(t.toasts, ["Folha como estava em 20/11/2026 às 09:05", "1 bloco novo, com 1 folha"]);
+  });
+
+  it("as versões de uma folha não aparecem na janela de outra", async () => {
+    let first;
+    const t = new Tab({ versoesDaFolha: (id) => (id === "p1" ? new Promise((ok) => (first = () => ok([{ em: AT, text: "da primeira" }]))) : []) });
+    const slow = t._openSheetVersions("p1");
+    await new Promise((ok) => setImmediate(ok));
+    await t._openSheetVersions("p2");
+    first();
+    await slow;
+    assert.deepEqual([t._form.page, t._form.list], ["p2", []]);
+  });
+});
+
 describe("o nome e o ícone das janelas (core/labels.js)", () => {
   it("cada título com o ícone dele, e o horário digitado sem os dois pontos", async () => {
     const { sheetIc, typedTime } = await import("../frontend/src/core/labels.js");

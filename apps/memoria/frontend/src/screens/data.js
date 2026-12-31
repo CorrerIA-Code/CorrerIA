@@ -125,7 +125,7 @@ export const DataScreen = (Base) => class extends DataPanelBase(Base) {
     this._setForm({ busy: true });
     try {
       const n = await this.api.importTexts(f.textos);
-      this._closeSheet();
+      if (this._sheet === "textos") this._closeSheet(); // a resposta que demora não fecha a janela que abriu depois
       this._haptic("success");
       this._showToast(`${plural(n.blocks, "bloco novo", "blocos novos")}, com ${plural(n.pages, "folha", "folhas")}`, { label: "Ver", run: () => this._go("/blocos") });
     } catch (err) {
@@ -157,12 +157,13 @@ export const DataScreen = (Base) => class extends DataPanelBase(Base) {
   }
 
   async _readSheetVersions(id) {
+    const opened = () => this._sheet === "folhaversoes" && this._form.page === id;
     try {
       await this._flushSave(id);
       const list = await this.api.versoesDaFolha(id);
-      if (this._sheet === "folhaversoes") this._setForm({ list });
+      if (opened()) this._setForm({ list });
     } catch (err) {
-      if (this._sheet === "folhaversoes") this._setForm({ error: this._whyNotCame(err) });
+      if (opened()) this._setForm({ error: this._whyNotCame(err) });
     }
   }
 
@@ -170,7 +171,7 @@ export const DataScreen = (Base) => class extends DataPanelBase(Base) {
     const before = (this._page(id) || {}).text;
     try {
       const p = await this.api.voltarFolha(id, v.em);
-      this._closeSheet();
+      if (this._sheet === "folhaversoes" && this._form.page === id) this._closeSheet();
       this._confirms(p);
       this._putSheet(p);
       this._haptic("success");

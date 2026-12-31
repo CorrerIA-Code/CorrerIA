@@ -238,6 +238,14 @@ describe("a janela", () => {
     t._openShoppingList("outra");
     assert.equal(t._sheet, null, "a folha que saiu fecha a janela");
   });
+  it("o EconomIA que demora a responder não fecha a janela que a pessoa abriu depois", async () => {
+    const t = open();
+    await t._openShoppingList("f1");
+    const goes = t._putOnList();
+    t._openSubSheet("new", { step: "text", text: "escrevendo outra folha" });
+    await goes;
+    assert.deepEqual([t._sheet, t._form.text, t.avisos], ["new", "escrevendo outra folha", ["1 item posto na lista de compras [Desfazer]"]]);
+  });
   it("os avisos: nada marcado, já estavam, a lista pelo nome", async () => {
     const t = open();
     await t._openShoppingList("f1");

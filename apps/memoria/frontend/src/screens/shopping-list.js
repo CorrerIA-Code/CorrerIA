@@ -60,7 +60,7 @@ export const ShoppingMixin = (Base) =>
       this._setForm({ busy: true });
       try {
         const { postos: gasStations, novos: newOnes, lista: itemList } = await this.api.comprasPor(names);
-        this._closeSheet();
+        if (this._sheet === "compras" && this._form.page === f.page) this._closeSheet(); // a resposta que demora não fecha a janela que abriu depois
         this._haptic("success");
         const where = itemList ? `na lista ${itemList}` : "na lista de compras";
         if (!gasStations.length) this._showToast(names.length === 1 ? `O item já estava ${where}` : `Os itens já estavam ${where}`);
