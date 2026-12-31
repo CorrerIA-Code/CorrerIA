@@ -61,7 +61,7 @@ def r_data(h, query):
                 "prazos": tables.law(),  # Os dias do Devolver, para a tela fazer a mesma conta
                 "vida": repair_or_replace.LIFE,  # quantos anos dura cada tipo, antes do que a casa mudou (o anos da categoria)
                 "notebook": notebook.nb_info(),  # O Mandar ao Gemini Notebook dos anexos (o CorrerIA conectado) e como foi
-                "gerencia_recebe": gerencia.gerencia_receives() is not None, "motivos": economia.reasons(),  # O porquê do que depende de outro app
+                "gerencia_recebe": whose_opener(h, "gerencia", gerencia.gerencia_receives() is not None) is True, "motivos": economia.reasons(),  # O porquê do que depende de outro app
                 # Os que acabam e já estão na lista de compras, do que o EconomIA disse por último (a tela confere depois)
                 **economia.everyones_list(),
                 # As novidades que ninguém leu e as notas por lançar (os cartões e o número do Agora)

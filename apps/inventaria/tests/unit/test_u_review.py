@@ -20,6 +20,8 @@ from assistant import values_inventaria as values  # noqa: E402
 class H:
     """Um pedido de mentira para chamar as rotas direto."""
 
+    headers = {}
+
     def __init__(self, body=None):
         self.body, self.out = body, None
 

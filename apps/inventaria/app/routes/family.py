@@ -8,8 +8,8 @@ from services import merge_rules
 from shared import nfce
 from data import clean, files, store
 from helpers import dates, text_inventaria as text
-from integrations import apps as integrations_apps, economia, image_search
-from services import enabled
+from integrations import apps as integrations_apps, economia, image_search, notify
+from services import access, enabled
 import settings
 from integrations import barcodes
 from assistant import values_inventaria as values
@@ -33,6 +33,10 @@ def r_tools_use(h, query):
     with contextlib.suppress(OSError):
         if name != "agora":  # O Agora do CorrerIA pede a cada minuto: não conta como uso
             files.write_json_atomic(os.path.join(settings.DATA_DIR, "correria_uso.json"), {"app": client, "em": dates.now_iso(), "nome": name[:40]})
+    given = body.get("argumentos") if isinstance(body.get("argumentos"), dict) else {}
+    if name == "receber_venda" or name == "marcar_vendido" and given.get("receber_no_gerencia") is True:  # Como na tela: só quem abre o GerencIA
+        if not access.opens_gerencia(next((p["user_id"] for p in notify.news_people() if p["id"] == person.get("id")), "")):
+            raise settings.ApiError(400, access.GERENCIA_ONLY)  # 400: a IA lê a frase e diz à pessoa
     try:
         message = tools.call_fn(name, body.get("argumentos"), person, client, attachment=body.get("anexo"),
                                    attachments=body.get("anexos") if isinstance(body.get("anexos"), list) else None)
