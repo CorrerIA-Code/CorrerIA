@@ -79,6 +79,11 @@ async def main():
             await pg.press("#delivery-km-n", "Enter")
             await pg.wait_for_timeout(800)
             check(km() == 12.5 and [o[0] for o in await pg.evaluate(KM) if o[1]] == ["Outro"], f"o Outro fica gravado ({km()})")
+            await pg.fill("#delivery-km-n", "80")
+            await pg.press("#delivery-km-n", "Enter")
+            await pg.wait_for_timeout(800)
+            typed = [km(), await pg.input_value("#delivery-km-n"), [o[0] for o in await pg.evaluate(KM) if o[1]]]
+            check(typed == [80, "80", ["Outro"]], f"uma distância maior que a última pronta também vale ({typed})")
             # a da casa muda: só as maiores que ela continuam à vista
             await pg.click('#raio [data-v="outro"]')
             await pg.fill("#raio-n", "10")

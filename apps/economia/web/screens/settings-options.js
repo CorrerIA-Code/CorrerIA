@@ -225,9 +225,10 @@ $('on-delivery').addEventListener('change', function(){
   renderDeliveryKm(); if (this.checked) refreshesRegion();
 });
 // Até quantos km procurar os mercados que entregam (só as distâncias maiores que a da casa); Em botões, e pelo Outro qualquer uma maior que a da
-// casa, até 50 km (o entrega_km do servidor)
+// casa, até o DELIVERY_MAX (o do stores/region.py)
+export var DELIVERY_MAX = 200;
 function deliveryKms(){ return [10, 15, 20, 30, 50].filter(function(k){ return k > state.raio_km; }); }
-export function deliveryKm(){ var ks = deliveryKms(), k = state.online.entrega_km; return k > state.raio_km && k <= 50 ? k : ks.indexOf(15) >= 0 ? 15 : ks[0]; }
+export function deliveryKm(){ var ks = deliveryKms(), k = state.online.entrega_km; return k > state.raio_km && k <= DELIVERY_MAX ? k : ks.indexOf(15) >= 0 ? 15 : ks[0]; }
 export function readyKms(ks){ return ks.map(function(k){ return {id:String(k), n:k, un:'km'}; }); }
 function renderDeliveryKm(){
   var c = DUE_DATES['delivery-km'], ks = deliveryKms();
