@@ -87,12 +87,12 @@ describe("services/document-notices.js", () => {
     store.anexos = new Files({ dir: path.join(dir, "anexos"), log: makeLog() });
     store.setApp({ documentos: options, people: { Ana: { docs } } });
     const sent = [];
-    const ha = { ready: true, send: async (msg) => (sent.push(msg), null), subscribe: () => ({ unsubscribe() {} }), on() {} };
+    const ha = { ready: true, fora: false, send: async (msg) => (sent.push(msg), ha.fora && msg.domain === "notify" ? Promise.reject(new Error("sem rede")) : null), subscribe: () => ({ unsubscribe() {} }), on() {} };
     const home = new Home({ ha, store, log: makeLog(), rest: "http://ha/api", token: "", calState: () => new Map(), calReg: () => ({}), gerencia: { state: {} }, odisseia: { state: {} }, todos: { state: { lists: [] }, items: () => [] }, onChange: () => {} });
     home.persons.set("person.ana", { id: "person.ana", name: "Ana", trackers: ["device_tracker.cel_ana"] });
     home.targets = new Set(["mobile_app_cel_ana"]);
     home.rebuild();
-    return { store, home, em: (d, h) => (mock.timers.setTime(at(2026, 12, d, h, 0).getTime()), home.documentos.tick()), avisos: () => sent.filter((x) => x.domain === "notify").map((x) => [x.service, x.service_data.title, nbsp(x.service_data.message)]) };
+    return { store, home, ha, em: (d, h) => (mock.timers.setTime(at(2026, 12, d, h, 0).getTime()), home.documentos.tick()), avisos: () => sent.filter((x) => x.domain === "notify").map((x) => [x.service, x.service_data.title, nbsp(x.service_data.message)]) };
   }
   it("30 dias antes, uma vez, no celular da pessoa; de madrugada não", async () => {
     const c = home([doc("dpass", "passaporte", "2027-01-25"), doc("dcnh1", "habilitacao", "2026-12-26")]);
@@ -109,6 +109,17 @@ describe("services/document-notices.js", () => {
     c.store.prune();
     await c.em(30, 11);
     assert.equal(c.avisos().length, 2, "não repete");
+  });
+  it("o que não chegou em nenhum celular sai de novo", async () => {
+    const c = home([doc("dpass", "passaporte", "2027-01-25")]);
+    c.ha.fora = true;
+    await c.em(26, 11);
+    c.ha.fora = false;
+    mock.timers.tick(60000);
+    await c.home.documentos.tick();
+    mock.timers.tick(60000);
+    await c.home.documentos.tick();
+    assert.equal(c.avisos().length, 2, "a que falhou e a que chegou");
   });
   it("seis meses antes, no fim da tarde: os dias e a hora que a casa escolheu", async () => {
     const c = home([doc("dpass", "passaporte", "2027-06-24"), doc("dcnh1", "habilitacao", "2027-01-25")], { on: true, avisar: true, hora: "18:00", antes: [0, 180] });

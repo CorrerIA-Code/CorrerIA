@@ -27,11 +27,12 @@ export class Documents {
       const today = ymdOf(new Date(now));
       for (const { quem: who, d, marco: milestone } of noticesOf(people, today, chosenDays("documentos", documents.antes))) {
         const key = `documento|${d.id}|${milestone}|${d.vence}`;
-        if (this.store.data.sent[key]) continue;
+        if (this.store.wasSent(key, "on", now)) continue;
         const phones = this.home.vacinas.celulares(who);
         this.store.markSent(key, "on", phones);
         const t = situation(d, today).texto;
-        await this.agenda.envia(phones, `🪪 ${docName(d)} de ${who}`, `${t[0].toUpperCase()}${t.slice(1)}${/dias$/.test(t) ? `, em ${brDate(d.vence)}` : ""}.`, `cronologia-documento-${hashOf(d.id)}`);
+        const n = await this.agenda.envia(phones, `🪪 ${docName(d)} de ${who}`, `${t[0].toUpperCase()}${t.slice(1)}${/dias$/.test(t) ? `, em ${brDate(d.vence)}` : ""}.`, `cronologia-documento-${hashOf(d.id)}`);
+        if (phones.length) this.store.received(key, n, "on", now);
       }
     } finally {
       this.busy = false;

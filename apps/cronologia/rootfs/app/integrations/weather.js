@@ -229,12 +229,13 @@ export class Weather {
         if (dayOnly(raw.start) || dayOf(raw.start) !== tomorrow) continue;
         const t = this.ofEvent(raw, now);
         const key = `chuva|${occurrenceKey(cal, raw)}`;
-        if (!t || !t.chove || this.store.data.sent[key]) continue;
+        if (!t || !t.chove || this.store.wasSent(key, "on", now)) continue;
         const { celulares: phones } = calendar.whose(cal);
         this.store.markSent(key, "on", phones);
-        for (const c of phones) byPhone.set(c, [...(byPhone.get(c) || []), { raw, t }]);
+        for (const c of phones) byPhone.set(c, [...(byPhone.get(c) || []), { raw, t, key }]);
       }
     }
+    const reached = new Map(); // a chuva de um compromisso: em quantos celulares chegou
     for (const [phone, itemList] of byPhone) {
       itemList.sort((a, b) => Date.parse(a.raw.start) - Date.parse(b.raw.start));
       const when = ({ t }) => (t.dia ? "no dia" : `às ${new Date(t.hora).getHours()}h`);
@@ -243,8 +244,10 @@ export class Weather {
       const local = String(one.raw.location || "").replace(/\s+/g, " ").trim().slice(0, 120);
       const title = itemList.length > 1 ? "🌧️ Chuva nos compromissos de amanhã" : `🌧️ Chuva amanhã${one.t.dia ? "" : ` ${when(one)}`}`;
       const message = itemList.length > 1 ? itemList.slice(0, 6).map((x) => `${hm(x)} ${x.raw.summary}: chuva ${when(x)}`).join("\n") : `${one.raw.summary}, às ${hm(one)}${local ? ` · ${local}` : ""}`;
-      await calendar.envia([phone], title, message, `cronologia-chuva-${tomorrow}`);
+      const n = await calendar.envia([phone], title, message, `cronologia-chuva-${tomorrow}`);
+      for (const { key } of itemList) reached.set(key, (reached.get(key) || 0) + n);
     }
+    for (const [key, n] of reached) this.store.received(key, n, "on", now);
   }
 
   /** Já é hora de tocar? O que demora mais de 3 horas espera o fim do Não avisar entre. */
@@ -255,7 +258,7 @@ export class Weather {
 
   /** Este aviso já foi? O que ainda vale continua marcado (o que já foi sai da memória em 3 dias). */
   jaFoi(key, now) {
-    const already = this.store.data.sent[key];
+    const already = this.store.wasSent(key, "on", now) && this.store.data.sent[key];
     if (already && now - Date.parse(already.on) > 24 * HOUR) this.store.markSent(key, "on", []);
     return !!already;
   }
@@ -265,7 +268,7 @@ export class Weather {
     for (const a of this.ofRegion(region, now)) {
       const key = `inmet|${a.evento}|${a.grau}|${toIsoDay(new Date(a.fim))}`; // o INMET republica o mesmo aviso com outro número
       if (!this.naHora(a, now) || this.jaFoi(key, now)) continue;
-      await this.plays(key, noticeName(a), `${whenNotice(a, now)}. ${a.texto} Fonte: INMET, ${region}.`, `cronologia-inmet-${a.id}`, noticeLink(a, outsidePage("inmet_page")));
+      await this.plays(key, now, noticeName(a), `${whenNotice(a, now)}. ${a.texto} Fonte: INMET, ${region}.`, `cronologia-inmet-${a.id}`, noticeLink(a, outsidePage("inmet_page")));
     }
   }
 
@@ -277,13 +280,14 @@ export class Weather {
       if (!this.naHora(a, now) || this.jaFoi(keyOf(a), now)) continue;
       const prorroga = itemList.some((b) => b !== a && b.evento === a.evento && b.grau >= a.grau && b.fim >= a.inicio && this.store.data.sent[keyOf(b)]);
       if (prorroga) this.store.markSent(keyOf(a), "on", []);
-      else await this.plays(keyOf(a), noticeName(a), `${whenNotice(a, now)}. ${a.texto} Fonte: ${a.quem}.`, `cronologia-defesa-${a.id}`, a.link);
+      else await this.plays(keyOf(a), now, noticeName(a), `${whenNotice(a, now)}. ${a.texto} Fonte: ${a.quem}.`, `cronologia-defesa-${a.id}`, a.link);
     }
   }
 
-  async plays(key, name, text, tag, link) {
+  async plays(key, now, name, text, tag, link) {
     const phones = this.home.agenda.todos();
     this.store.markSent(key, "on", phones);
-    await this.home.agenda.envia(phones, `⚠️ ${name}`, text, tag, { ...(link ? { url: link, clickAction: link } : {}), group: "cronologia-tempo", channel: "Tempestade" });
+    const n = await this.home.agenda.envia(phones, `⚠️ ${name}`, text, tag, { ...(link ? { url: link, clickAction: link } : {}), group: "cronologia-tempo", channel: "Tempestade" });
+    if (phones.length) this.store.received(key, n, "on", now);
   }
 }

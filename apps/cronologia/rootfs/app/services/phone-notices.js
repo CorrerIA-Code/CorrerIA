@@ -39,17 +39,19 @@ export const PhoneNotices = (Base) => class extends Base {
     at.setHours(h, m, 0, 0);
     if (now < at || now - at > 2 * 3600 * 1000) return;
     const key = `placar|${day}`;
-    if (this.store.data.sent[key]) return;
+    if (this.store.wasSent(key, "on", now.getTime())) return;
     const to = st.remind_to ? st.participants.filter((n) => st.remind_to.includes(n)) : st.participants;
     const targets = [...new Set(to.flatMap((n) => this.phonesOf(n)))];
     this.store.markSent(key, "on", targets);
     const { title, message } = this.scoreReminderText(now);
+    let received = 0;
     for (const target of targets) {
       await this.ha
         .send({ type: "call_service", domain: "notify", service: target, service_data: ofApp({ title, message, data: this.scoreNoteData("cronologia-placar-lembrete") }) })
-        .then(() => this.log.info(`Lembrete do placar para ${target}`))
+        .then(() => (received++, this.log.info(`Lembrete do placar para ${target}`)))
         .catch((err) => this.log.warn(`Lembrete do placar para ${target}: ${err.message}`));
     }
+    if (targets.length) this.store.received(key, received, "on", now.getTime());
   }
 
   /** "Davi na frente por 10 pontos: Davi 135 × Aurora 125. Fecha em 5 dias." */

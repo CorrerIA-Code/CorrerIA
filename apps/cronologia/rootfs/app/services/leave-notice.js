@@ -89,7 +89,7 @@ export class TimeToLeave extends CalendarNotifies {
 
   /** Os compromissos com a hora de sair das próximas horas: Map chave -> {raw, inicio, chega, celulares, min}. */
   perto(now) {
-    const { app, checks, sent, sair: leave } = this.store.data;
+    const { app, checks, sair: leave } = this.store.data;
     const out = new Map();
     for (const cal of new Set(Object.keys(leave).map((k) => k.slice(0, k.indexOf("|"))))) {
       if (!this.home.calState().has(cal)) continue;
@@ -101,7 +101,7 @@ export class TimeToLeave extends CalendarNotifies {
         const arrives = start - a.min * MIN;
         const key = occurrenceKey(cal, raw);
         // ninguém em casa: a conta sai de casa
-        if (now < arrives - EARLY || now >= start || awayOn(app.away, dayOf(raw.start)) || checks[key] || sent[`sair|${key}|${start}`]) continue;
+        if (now < arrives - EARLY || now >= start || awayOn(app.away, dayOf(raw.start)) || checks[key] || this.store.wasSent(`sair|${key}|${start}`, "on", now)) continue;
         const { celulares: phones } = this.whose(cal);
         if (phones.length) out.set(key, { raw, inicio: start, chega: arrives, celulares: phones, min: a.min });
       }
@@ -120,16 +120,17 @@ export class TimeToLeave extends CalendarNotifies {
     }
     if (now >= v.pedir && v.vezes < TIMES) await this.pergunta(v, o, now);
     const done = (tag) => (this.store.markSent(`sair|${key}|${start}`, "on", phones), `cronologia-${tag}-${hashOf(key)}`);
+    const arrived = (n) => this.store.received(`sair|${key}|${start}`, n, "on", now);
     if (!v.sai) {
       // ninguém disse nada até uma hora antes: a pessoa fica sabendo que não virá a hora de sair
       if (now < arrives - HOUR) return;
-      await this.envia(phones, `📅 ${raw.summary}`, `Não consegui ver o trânsito até lá. ${this.texto(raw, now)}`, done("sair"));
+      arrived(await this.envia(phones, `📅 ${raw.summary}`, `Não consegui ver o trânsito até lá. ${this.texto(raw, now)}`, done("sair")));
       return;
     }
     const path = `${durationLen(v.r.minutos)} até ${v.r.lugar || String(raw.location).trim().slice(0, 80)}${v.r.credito ? ` (${v.r.credito})` : ""}`;
     const flight = this.flightOf(raw);
     if (now >= v.sai) {
-      await this.envia(phones, `🚗 Hora de sair: ${raw.summary}`, `${path}, para chegar às ${hm(arrives)}.${flight ? ` ${flight}.` : ""}`, done("sair"), { actions: [{ action: "URI", title: "Abrir o mapa", uri: this.mapa(v.r, raw) }] });
+      arrived(await this.envia(phones, `🚗 Hora de sair: ${raw.summary}`, `${path}, para chegar às ${hm(arrives)}.${flight ? ` ${flight}.` : ""}`, done("sair"), { actions: [{ action: "URI", title: "Abrir o mapa", uri: this.mapa(v.r, raw) }] }));
       await this.deletesCount(v);
       return;
     }

@@ -177,12 +177,12 @@ describe("o aviso no celular", () => {
     const store = new Store(dir, makeLog());
     store.setApp({ vacinas: options, people, ...(takesCare ? { care: takesCare } : {}) });
     const sent = [];
-    const ha = { ready: true, send: async (msg) => (sent.push(msg), null), subscribe: () => ({ unsubscribe() {} }), on() {} };
+    const ha = { ready: true, fora: false, send: async (msg) => (sent.push(msg), ha.fora && msg.domain === "notify" ? Promise.reject(new Error("sem rede")) : null), subscribe: () => ({ unsubscribe() {} }), on() {} };
     const home = new Home({ ha, store, log: makeLog(), rest: "http://ha/api", token: "", calState: () => new Map(), calReg: () => ({}), gerencia: { state: {} }, odisseia: { state: {} }, todos: { state: { lists: [] }, items: () => [] }, onChange() {} });
     for (const n of phones) home.persons.set(`person.${n}`, { id: `person.${n}`, name: n[0].toUpperCase() + n.slice(1), trackers: [`device_tracker.cel_${n}`] });
     home.targets = new Set(phones.map((n) => `mobile_app_cel_${n}`));
     home.rebuild();
-    return { store, home, em: (h) => (mock.timers.setTime(at(2026, 12, 26, h, 0).getTime()), home.vacinas.tick()), avisos: () => sent.filter((x) => x.domain === "notify").map((x) => [x.service, x.service_data.title, nbsp(x.service_data.message)]) };
+    return { store, home, ha, em: (h) => (mock.timers.setTime(at(2026, 12, 26, h, 0).getTime()), home.vacinas.tick()), avisos: () => sent.filter((x) => x.domain === "notify").map((x) => [x.service, x.service_data.title, nbsp(x.service_data.message)]) };
   }
   const ANA = { nasc: "1986-02-10", vac: { dt: ["2017-01-02"] } };
   it("uma semana antes, uma vez, no celular da pessoa", async () => {
@@ -195,6 +195,17 @@ describe("o aviso no celular", () => {
     c.store.prune();
     await c.home.vacinas.tick();
     assert.equal(c.avisos().length, 1, "nem quatro dias depois");
+  });
+  it("a que não chegou em nenhum celular sai de novo", async () => {
+    const c = home({ people: { Ana: ANA } });
+    c.ha.fora = true;
+    await c.em(11);
+    c.ha.fora = false;
+    for (let i = 0; i < 2; i++) {
+      mock.timers.tick(60000);
+      await c.home.vacinas.tick();
+    }
+    assert.equal(c.avisos().length, 2, "a que falhou e a que chegou");
   });
   it("de madrugada não; desligado não; sem nada para tomar não", async () => {
     const c = home({ people: { Ana: ANA } });
