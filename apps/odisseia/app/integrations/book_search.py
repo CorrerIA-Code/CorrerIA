@@ -258,7 +258,12 @@ class GoogleBooks:
         base = {"q": "isbn:" + isbn if isbn else q, "printType": "books", "maxResults": limit, "country": home_country.code()}
         out, seen_items = [], set()
         for extra in [{}] if isbn else [{"langRestrict": "pt"}, {}]:
-            d = self._ask_for("/volumes", dict(base, **extra))
+            try:
+                d = self._ask_for("/volumes", dict(base, **extra))
+            except BooksError:
+                if out:  # os em português já vieram: a cota que acabou no segundo pedido não os joga fora
+                    break
+                raise
             for it in d.get("items") if isinstance(d, dict) and isinstance(d.get("items"), list) else []:
                 r = do_volume(it)
                 if r and r["gb"] not in seen_items:
