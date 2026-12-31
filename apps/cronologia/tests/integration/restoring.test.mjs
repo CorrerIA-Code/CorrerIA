@@ -184,4 +184,17 @@ describe("1.222.0: as manutenções de longe que o calendário não mostrou", ()
     await c.call("cronologia/backups/restore", { name });
     for (const id of ids) await waitFor(async () => !(await there(id)), { what: `${id} fora` });
   });
+
+  it("o backup com os sensores ligados e o Usar IA desligado tira só o sensor da IA", async () => {
+    const there = async (id) => (await stack.state(id)).status === 200;
+    const [agenda, ia] = ["sensor.cronologia_remedios_hoje", "sensor.cronologia_ia_hoje"];
+    await c.call("cronologia/prefs/set_app", { prefs: { sensors_on: true, ai_off: true } });
+    const { name } = await c.call("cronologia/backups/create");
+    await c.call("cronologia/prefs/set_app", { prefs: { ai_off: null } });
+    for (const id of [agenda, ia]) await waitFor(() => there(id), { what: id });
+    await c.call("cronologia/backups/restore", { name });
+    await waitFor(async () => !(await there(ia)), { what: "o da IA fora" });
+    assert.equal(await there(agenda), true);
+    await c.call("cronologia/prefs/set_app", { prefs: { sensors_on: null, ai_off: null } });
+  });
 });

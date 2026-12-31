@@ -84,7 +84,7 @@ export function followSensors() {
   if (store.data.app.sensors_on === true) {
     home.sensorsJson = "";
     home.publishSensors().catch(() => {});
-    usage.publish().catch(() => {});
+    (usage.enabled() ? usage.publish() : usage.remove()).catch(() => {}); // o da IA, só com o Usar IA ligado
     nextSensor.publish().catch(() => {});
   } else {
     home.removeSensors().catch(() => {});
