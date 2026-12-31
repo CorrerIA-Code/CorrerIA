@@ -39,6 +39,14 @@ async def main():
                 await pg.click("#toast #sel-undo")
                 await pg.wait_for_timeout(600)
                 check(not milk().get("compras"), f"{tag}: o Desfazer tira a compra ({milk()})")
+                # dois toques seguidos: o segundo não muda nada, e o Desfazer continua sendo o do primeiro
+                for _ in range(2):
+                    await pg.locator(".item", has_text="Leite integral").locator("[data-comprei]").click()
+                await pg.wait_for_timeout(600)
+                check(milk().get("compras") == [day(0)], f"{tag}: dois toques, uma compra ({milk()})")
+                await pg.click("#toast #sel-undo")
+                await pg.wait_for_timeout(600)
+                check(not milk().get("compras"), f"{tag}: depois de dois toques, o Desfazer também tira a compra ({milk()})")
                 # comprado e desfeito, o creme volta para a Hora de repor e a pergunta sai
                 await pg.locator(".item", has_text="Creme de mãos Lume 50 g").locator("[data-comprei]").click()
                 await pg.wait_for_selector("#repComprou:not([hidden])")
