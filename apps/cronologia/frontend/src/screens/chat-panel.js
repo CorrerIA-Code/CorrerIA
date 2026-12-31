@@ -136,7 +136,7 @@ export const ChatMixin = (Base) =>
         // O que está cadastrado (as rotinas, os remédios, as contas e a manutenção de todos os dias, não só os de hoje)
         cadastros: (ix.catalog || []).map((c) => ({
           tipo: c.kind || "", nome: c.summary || "", quem: c.reveza ? `${saysWho(c)} (revezam: ${c.reveza.join(", ")})` : c.who || "", quando: c.time || (periodInfo(c.period) || {}).label || "",
-          repete: c.kind === "manutencao" ? `a cada ${eachLabel(c)}` : c.after ? `volta ${everyLabel(c.after)} depois de feita` : c.rrule ? rruleLabel(c.rrule) : "uma vez",
+          repete: c.kind === "manutencao" ? `a cada ${eachLabel(c)}` : c.after ? `volta ${everyLabel(c.after)} depois de feita` : c.rrule ? rruleLabel(c.rrule, !c.time) : "uma vez",
           proxima: c.next || null, dose: c.dose || "", ...(c.kind === "remedio" ? remains(c.summary, c.who) : {}), valor: c.value == null ? null : Number(c.value), atrasada: !!c.late,
         })),
         cadastros_total: (ix.catalog || []).length,

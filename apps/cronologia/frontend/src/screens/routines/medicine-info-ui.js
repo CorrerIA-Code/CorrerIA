@@ -81,7 +81,7 @@ export const MedInfoMixin = (Base) =>
           quem: who,
           dose: k.dose || "",
           horarios: this._medSchedulesOf(e),
-          frequencia: e.rrule ? rruleLabel(e.rrule) : "",
+          frequencia: e.rrule ? rruleLabel(e.rrule, e.allDay) : "",
           perfil: profile,
           pet,
           observacoes: k.notes || "",

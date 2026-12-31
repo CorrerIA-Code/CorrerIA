@@ -38,7 +38,7 @@ export const CatalogScreen = (Base) =>
       const found = needle ? all.filter((c) => hasAll(`${c.summary} ${c.reveza ? c.reveza.join(" ") : c.who} ${c.dose} ${c.location} ${namesOf(c.rooms, c.room).join(" ")} ${namesOf(c.equips, c.equip).join(" ")}`, needle)) : all;
       const low = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : "");
       const daily = (c) => /FREQ=DAILY/.test(c.rrule || "") && !/INTERVAL=([2-9]|\d\d)/.test(c.rrule || "");
-      const freq = (c) => (c.kind === "manutencao" ? `a cada ${eachLabel(c)}` : c.after ? `volta ${everyLabel(c.after)} depois de feita` : c.rrule ? low(rruleLabel(c.rrule)) : "uma vez");
+      const freq = (c) => (c.kind === "manutencao" ? `a cada ${eachLabel(c)}` : c.after ? `volta ${everyLabel(c.after)} depois de feita` : c.rrule ? low(rruleLabel(c.rrule, !c.time)) : "uma vez");
       // on vacation, routines and maintenance rest: not late, not due, until it ends; they go last, folded under Pausadas
       const away = this._awayNow() ? this._away() : null;
       const paused = (c) => !!away && (c.kind === "rotina" || c.kind === "manutencao") && (c.late || c.next <= away.to);

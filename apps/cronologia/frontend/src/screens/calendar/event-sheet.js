@@ -157,7 +157,7 @@ export const EventSheet = (Base) => class extends Base {
         <span class="flabel">Detalhes<span class="fl-val" hidden></span></span>
         <div class="ev-facts">
           <div class="fact">${icon("clock")}<span>${when}</span></div>
-          ${e.rrule ? html`<div class="fact">${icon("repeat")}<span>${rruleLabel(e.rrule)}</span></div>` : nothing}
+          ${e.rrule ? html`<div class="fact">${icon("repeat")}<span>${rruleLabel(e.rrule, e.allDay)}</span></div>` : nothing}
           ${this._renderTimeFact(e)}
           ${this._renderNotifyFact(e)}
           ${this._renderLeaveFact(e)}

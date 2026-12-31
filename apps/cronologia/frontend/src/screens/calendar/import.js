@@ -349,7 +349,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
                   ? html`<span class="rv-times">${timeField(it.start, (v) => this._setItem(i, { start: v }), { label: "Começa", cls: "sm" })}<span>–</span>${timeField(it.end, (v) => this._setItem(i, { end: v }), { label: "Termina", cls: "sm" })}</span>`
                   : html`<button class="pick ghost" @click=${() => this._setItem(i, { start: "09:00", end: "10:00" })}>${icon("sun")}<span>Dia todo</span></button>`}
               </div>
-              <p class="rv-meta">${cap(dayLabel(fromYmd(it.date), now))}${it.end_date ? ` até ${dateShort(fromYmd(it.end_date), now)}` : ""}${it.location ? ` · ${it.location}` : ""}${it.repeat || it.rrule ? ` · ${it.rrule ? rruleLabel(it.rrule) : REPEATS.find((r) => r.id === it.repeat.toUpperCase()).label}` : ""}${it.la ? " · já está no calendário" : ""}</p>
+              <p class="rv-meta">${cap(dayLabel(fromYmd(it.date), now))}${it.end_date ? ` até ${dateShort(fromYmd(it.end_date), now)}` : ""}${it.location ? ` · ${it.location}` : ""}${it.repeat || it.rrule ? ` · ${it.rrule ? rruleLabel(it.rrule, !it.start) : REPEATS.find((r) => r.id === it.repeat.toUpperCase()).label}` : ""}${it.la ? " · já está no calendário" : ""}</p>
               ${it.erro ? html`<div class="imp-error">${icon("circle-alert")}<span>${it.erro}</span></div>` : nothing}
             </div>`,
           )}

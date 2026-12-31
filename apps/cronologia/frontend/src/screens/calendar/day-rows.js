@@ -95,7 +95,7 @@ export const DayRows = (Base) => class extends Base {
     const left = !done && part ? `falta ${Math.round((1 - part.done) * 100)}%` : "";
     // it repeats: by the calendar (rrule), or a routine that comes back N days after done / maintenance every N
     // (one event that moves forward when done: no rrule, but it repeats all the same)
-    const rep = e.rrule ? rruleLabel(e.rrule) : k && k.kind === "rotina" && k.after ? `Volta ${everyLabel(k.after)} depois de feita` : k && k.kind === "manutencao" && k.every ? `A cada ${eachLabel(k)}` : "";
+    const rep = e.rrule ? rruleLabel(e.rrule, e.allDay) : k && k.kind === "rotina" && k.after ? `Volta ${everyLabel(k.after)} depois de feita` : k && k.kind === "manutencao" && k.every ? `A cada ${eachLabel(k)}` : "";
     const initials = !!(mk && mk.quick);
     const row = html`<button ?data-resultado=${!initials} class="ev-row ${past ? "past" : ""} ${live ? "live" : ""} ${done ? "done" : ""}" style=${colorVars(this._colorOfEvent(e), this._dark)} @click=${() => this._openEvent(e)}>
       <span class="ev-time">${time}${this._evMark(e, done, part, missed)}</span>

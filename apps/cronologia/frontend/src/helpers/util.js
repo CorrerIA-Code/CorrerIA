@@ -1,7 +1,7 @@
 // Pure helpers shared by the CronologIA screens.
 import { CAL_AUTO } from "../../../rootfs/app/helpers/colors.js";
 import { rruleOf } from "../../../rootfs/app/services/kinds.js";
-import { onRightDay, endDay, monthEndText } from "../../../rootfs/app/helpers/recurrence.js";
+import { onRightDay, endDay, monthEndText, ruleEnd } from "../../../rootfs/app/helpers/recurrence.js";
 import { NO_CONNECTION } from "../shared/phrases.js";
 import { PALETTE, hexToRgba, pad, ymd, hm, fromYmd } from "../shared/basics.js";
 export { noticeTime, inTime, PALETTE, hexToRgba, fold, foldKeepLength, clip, ymd, hm, fromYmd, greeting, prepareImage } from "../shared/basics.js";
@@ -190,8 +190,8 @@ export function inShortMonth(freq, f) {
   return freq === "YEARLY" ? "Nos anos sem 29 de fevereiro, no dia 28." : "Nos meses curtos, no último dia.";
 }
 
-/** "FREQ=WEEKLY;INTERVAL=2" -> "A cada 2 semanas". */
-export function rruleLabel(rrule) {
+/** "FREQ=WEEKLY;INTERVAL=2" -> "A cada 2 semanas". allDay: a série é de dia todo. */
+export function rruleLabel(rrule, allDay = false) {
   if (!rrule) return "";
   const p = Object.fromEntries(
     rrule
@@ -210,9 +210,11 @@ export function rruleLabel(rrule) {
   const end = monthEndText(rrule); // «Todo mês, no último dia útil»
   if (end) s += `, ${end}`;
   if (p.COUNT) s += `, ${plural(Number(p.COUNT), "vez", "vezes")}`;
-  else if (p.UNTIL) {
-    const m = /^(\d{4})(\d{2})(\d{2})/.exec(p.UNTIL);
-    if (m) s += `${end ? "," : ""} até ${Number(m[3])}/${Number(m[2])}/${m[1]}`;
+  else {
+    // O fim vem em UTC, e o das 23:59 daqui já é o dia seguinte lá; numa série de dia todo vale a data escrita (como no seriesDays)
+    const last = ruleEnd(p.UNTIL);
+    const d = last && (allDay ? new Date(`${last.dia}T00:00:00`) : new Date(last.ms));
+    if (d) s += `${end ? "," : ""} até ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
   }
   return s;
 }

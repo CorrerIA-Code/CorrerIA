@@ -156,6 +156,13 @@ describe("util: recurrence", () => {
     assert.equal(U.rruleLabel("FREQ=MONTHLY;COUNT=1"), "Todo mês, 1 vez");
     assert.equal(U.rruleLabel("FREQ=YEARLY;INTERVAL=3;COUNT=4"), "A cada 3 anos, 4 vezes");
     assert.equal(U.rruleLabel("FREQ=DAILY;UNTIL=20261231T235959Z"), "Todo dia até 31/12/2026");
+    // o remédio de 7 dias que começa em 10/12 grava o fim às 23:59 daqui, que em UTC já é 17/12
+    assert.equal(U.rruleLabel("FREQ=DAILY;UNTIL=20261217T025959Z"), "Todo dia até 16/12/2026");
+    assert.equal(U.rruleLabel("FREQ=MONTHLY;BYMONTHDAY=-1;UNTIL=20270101T025959Z"), "Todo mês, no último dia, até 31/12/2026");
+    // o compromisso de dia todo de outra agenda: vale a data escrita, que a conta dos dias usa
+    assert.equal(U.rruleLabel("FREQ=DAILY;UNTIL=20261231T000000Z", true), "Todo dia até 31/12/2026");
+    assert.equal(U.rruleLabel("FREQ=DAILY;UNTIL=20261231", true), "Todo dia até 31/12/2026");
+    assert.equal(U.rruleLabel("FREQ=DAILY;UNTIL=lixo"), "Todo dia");
     assert.equal(U.rruleLabel("FREQ=DAILY;BYDAY=MO"), "Todo dia", "BYDAY only for weeks");
     // O fim do mês
     assert.equal(U.rruleLabel("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1"), "Todo mês, no último dia útil");

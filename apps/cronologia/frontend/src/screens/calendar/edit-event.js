@@ -150,7 +150,7 @@ export const EditEvent = (Base) => class extends Base {
       (i) => html`<button type="button" class="wdp ${on.includes(i) ? "on" : ""}" aria-pressed=${on.includes(i) ? "true" : "false"} aria-label=${WEEKDAYS_SHORT[i]} @click=${() => toggle(i)}><span class="wdp-l">${"DSTQQSS"[i]}</span><span class="wdp-n">${cap(WEEKDAYS[i])}</span></button>`,
     )}</div>
       ${/* o número do Outro fora da faixa: a regra é a de antes, e a frase dela diria outra coisa */ ""}
-      ${f.cada && !eachValid(f.cada) ? nothing : html`<div class="field-hint">${icon("repeat")}<span>${rruleLabel(rule.includes("BYDAY") ? rule : withWeekDays(rule, on))}</span></div>`}`;
+      ${f.cada && !eachValid(f.cada) ? nothing : html`<div class="field-hint">${icon("repeat")}<span>${rruleLabel(rule.includes("BYDAY") ? rule : withWeekDays(rule, on), f.allDay)}</span></div>`}`;
   }
 
   /** Uma das prontas do Repete: o «a cada N» sai da regra; os dias da semana e o fim dela ficam. */
@@ -455,7 +455,7 @@ export const EditEvent = (Base) => class extends Base {
         })}${/* O Outro abre com a unidade da que estava marcada (o Toda semana, a cada 2 semanas) */ ""}${otherButton({ seg: true, on: !!f.cada, abre: () => !f.cada && this._setForm(this._repeatEvery(f, { n: 2, unit: ruleEach(`FREQ=${f.repeat || "WEEKLY"}`).unit })) })}</div>
         ${f.cada ? otherRow({ e: f.cada, max: EVERY_LIMIT, antes: "A cada", rotulo: "De quanto em quanto tempo se repete", muda: (e) => this._setForm(this._repeatEvery(f, e)) }) : nothing}
         ${f.repeat === "WEEKLY" ? this._renderWeekDays(f) : nothing}
-        ${f.rrule && freqOf(f.rrule) === f.repeat && f.repeat !== "WEEKLY" && (!f.cada || eachValid(f.cada)) && rruleLabel(f.rrule) !== (f.cada ? `A cada ${howMuch(f.cada)}` : (REPEATS.find((r) => r.id === f.repeat) || {}).label) ? html`<div class="field-hint">${icon("repeat")}<span>${rruleLabel(f.rrule)}</span></div>` : nothing}
+        ${f.rrule && freqOf(f.rrule) === f.repeat && f.repeat !== "WEEKLY" && (!f.cada || eachValid(f.cada)) && rruleLabel(f.rrule, f.allDay) !== (f.cada ? `A cada ${howMuch(f.cada)}` : (REPEATS.find((r) => r.id === f.repeat) || {}).label) ? html`<div class="field-hint">${icon("repeat")}<span>${rruleLabel(f.rrule, f.allDay)}</span></div>` : nothing}
         ${this._shorts(f.repeat)}
       </div>
       ${this._renderNotifyBefore(f)}

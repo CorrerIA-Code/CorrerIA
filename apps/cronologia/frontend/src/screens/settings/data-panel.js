@@ -32,7 +32,7 @@ export function when(e, since = false) {
   if (!e.rrule) return day(d) + time;
   const ruleDef = freqOf(e.rrule) === "WEEKLY" ? withWeekDays(e.rrule, weekDaysOf(e.rrule, ymd(d))) : e.rrule;
   const name = rruleLabel(ruleDef.split(";").filter((x) => !/^(UNTIL|COUNT)=/.test(x)).join(";"));
-  return `${name[0].toLowerCase()}${name.slice(1)}${time}${since ? `, desde ${day(d)}` : ""}${rruleLabel(ruleDef).slice(name.length)}`;
+  return `${name[0].toLowerCase()}${name.slice(1)}${time}${since ? `, desde ${day(d)}` : ""}${rruleLabel(ruleDef, !time).slice(name.length)}`;
 }
 const WHY = {
   "antes-de-importar": "antes de importar",
