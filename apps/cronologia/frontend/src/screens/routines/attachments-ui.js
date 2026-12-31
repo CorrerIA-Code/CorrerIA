@@ -167,6 +167,8 @@ export const AttachmentsMixin = (Base) =>
 
     async _attDelete(a) {
       const s = this._anxSt;
+      if (s.apagando) return; // o segundo toque dizia «Não apaguei» do arquivo que acabou de sair
+      s.apagando = true;
       try {
         await this.api.apagarAnexo(a);
         s.lista = (s.lista || []).filter((x) => x.id !== a.id);
@@ -175,6 +177,7 @@ export const AttachmentsMixin = (Base) =>
       } catch (err) {
         this._showToast(failedMsg("Não apaguei", err));
       }
+      s.apagando = false;
       s.apagar = null;
       this.requestUpdate();
     }

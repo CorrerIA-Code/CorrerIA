@@ -280,6 +280,22 @@ describe("os Anexos no formulário e no Paguei", () => {
 });
 
 describe("os Anexos quando algo falha, e os cantos", () => {
+  it("o segundo toque no Apagar não diz que não apagou o que acabou de sair", async () => {
+    const app = await newApp();
+    const a = { id: "a1", nome: "manual.pdf" };
+    app._anxSt = { lista: [a, { id: "a2", nome: "nota.pdf" }], apagar: "a1" };
+    let there = true;
+    app.api.apagarAnexo = async () => {
+      await waits(5);
+      if (!there) throw new Error("Esse anexo não existe mais");
+      there = false;
+    };
+    await Promise.all([app._attDelete(a), app._attDelete(a)]);
+    assert.deepEqual([app.toasts, app._anxSt.lista.map((x) => x.id), app._anxSt.apagar], [["manual.pdf: apagado"], ["a2"], null]);
+    there = true;
+    await app._attDelete({ id: "a2", nome: "nota.pdf" });
+    assert.equal(app.toasts.at(-1), "nota.pdf: apagado", "o próximo apaga");
+  });
   it("as peças com o que falta: sem tamanho, sem tipo, sem data, sem motivo", () => {
     assert.equal(textSize(undefined), "1 KB");
     assert.equal(formatOf(undefined), "");
