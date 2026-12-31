@@ -16,7 +16,7 @@ Compara a lista de compras da casa nas farmácias, mercados e pet shops perto do
   faz a do `app/www/`, com os componentes de `shared/web` embutidos: nunca edite as geradas. A página roda sozinha com os dados de exemplo, sem erros
   no console.
 - **Os dados** ficam no banco `/data/economia.db`; as chaves, em `/data/segredos.json` (600).
-- **Quem abre**: nasce só para quem administra; é conferido a cada pedido (`liberado()`, do `shared/python/http_app.py`).
+- **Quem abre**: nasce só para quem administra; é conferido a cada pedido (`is_released()`, do `shared/python/http_app.py`).
 - **Como cada parte funciona por dentro** está no `docs/technical.md`: leia a seção do que for mexer (`grep -n "^## "`) e atualize na mesma versão.
 - O `slug` é `ofertas_do_bairro` (o nome de antes): não muda, senão a casa perde os dados.
 
@@ -61,7 +61,7 @@ Só para testes: `OFERTAS_VTEX_TESTE` (lojas VTEX falsas), `OFERTAS_ML_API`/`OFE
 
 - **O CEP e o endereço da casa nunca saem** por uma ferramenta, pela pergunta à internet, pelo registro nem por um teste. Exemplos: cidade
   «Exemplópolis», CEPs 01001-000 e 01000-000.
-- **Lojas, páginas e APIs só abrem pelo `internet.abridor()`** (o `web.baixar` já usa).
+- **Lojas, páginas e APIs só abrem pelo `internet.opener()`** (o `web.download` já usa).
 - **Comprar um item é sempre o `purchaseToday(its, lista)`** da página, venha de onde vier.
 - **O preço guardado só sai quando a loja dele respondeu**: loja fora do ar não apaga preço.
 - **Os odiados do InventarIA somem de tudo**; só o Escolher a marca os mostra, no fim, em cinza.
