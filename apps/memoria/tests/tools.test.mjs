@@ -195,6 +195,12 @@ test("editar_folha: the whole text, a piece (a whole line goes with its break), 
   assert.equal(s.page("pg000000001").text, "Lista da semana\n\n- Arroz e feijão\n- Frutas para a Ana\n- Pão integral");
   run(s, "editar_folha", { folha: "pg000000001", trocar: "Arroz e feijão", por: "Arroz, feijão e lentilha" });
   assert.match(s.page("pg000000001").text, /- Arroz, feijão e lentilha\n/);
+  // o mesmo trecho em dois lugares: diz, em vez de mudar o primeiro
+  const twice = run(s, "nova_folha", { bloco: "Mercado", texto: "Festa\nMercado:\n☐ 10 ovos\nPadaria:\n☐ 10 ovos\nVela de 100 g" }).events[0].page.id;
+  bad(s, "editar_folha", { folha: twice, trocar: "☐ 10 ovos", por: "☑ 10 ovos" }, /^Esse trecho aparece 2 vezes na folha: “☐ 10 ovos”\. Mande um trecho maior/);
+  bad(s, "editar_folha", { folha: twice, trocar: "10", por: "12" }, /aparece 3 vezes/);
+  assert.match(run(s, "editar_folha", { folha: twice, trocar: "Padaria:\n☐ 10 ovos", por: "Padaria:\n☑ 10 ovos" }).texto, /^Alterada/);
+  assert.equal(s.page(twice).text, "Festa\nMercado:\n☐ 10 ovos\nPadaria:\n☑ 10 ovos\nVela de 100 g");
   bad(s, "editar_folha", { folha: "pg000000001", trocar: "Chocolate" }, /Trecho não encontrado na folha: “Chocolate”/);
   bad(s, "editar_folha", { folha: "pg000000001", texto: "a", trocar: "b" }, /não os dois/);
   bad(s, "editar_folha", { folha: "pg000000001", texto: "  " }, /memoria_apagar_folha/);

@@ -830,6 +830,8 @@ function editSheet(store, a) {
     const to = has(a, "por") ? String(a.por).replace(/\\n/g, "\n") : "";
     const at = page.text.indexOf(from);
     if (at < 0) throw new ToolError(`Trecho não encontrado na folha: “${clip(oneLine(from, 120), 80)}”. Leia a folha com memoria_ler_folha e copie o trecho exato.`);
+    const repeats = page.text.split(from).length - 1;
+    if (repeats > 1) throw new ToolError(`Esse trecho aparece ${repeats} vezes na folha: “${clip(oneLine(from, 120), 80)}”. Mande um trecho maior, com a linha inteira ou a linha de cima, para dizer qual muda.`);
     let start = at;
     let end = at + from.length;
     // a whole line taken out goes with its line break
