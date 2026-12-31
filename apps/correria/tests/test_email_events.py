@@ -1,5 +1,6 @@
 """O email_events.py (o compromisso de um e-mail, conferido com o que está escrito nele) e o que o gov_mailbox.py faz com ele, com um Gmail de
 mentira. Tudo inventado: nenhum e-mail, conta, companhia ou clínica de verdade."""
+import contextlib
 import unittest
 from datetime import date, datetime
 
@@ -211,6 +212,24 @@ class TheReading(Base):
         self.says = SAYS
         self.assertEqual(self.e.check(), 1)
         self.assertFalse(any("Rua" in x for x in self.log))
+
+    def test_a_ia_fora_do_ar_por_dias(self):
+        """O e-mail que a IA não leu continua na procura até ela voltar: com mais de um dia fora do ar, o compromisso se perdia sem aviso."""
+        self.assertEqual(self.e.check(), 0)
+        self.says = OSError("fora")
+        self.time += 5 * 86400
+        self.account.arrives("a1", self.time, **{**CLINIC, "html": f"<p>{TEXT}</p>"})
+        for _ in range(8):
+            self.time += 6 * 3600
+            with contextlib.suppress(E.GoogleError):
+                self.e.check()
+        self.assertNotIn("a1", self.e.state()["vistos"])
+        self.says = SAYS
+        self.time += 3600
+        self.assertEqual(self.e.check(), 1)
+        self.time += 3600
+        self.e.check()
+        self.assertGreater(self.e.state()["ate"], self.time - 60, "com tudo lido, a procura anda")
 
     def test_o_texto_que_nao_abre(self):
         from services import gov_rules

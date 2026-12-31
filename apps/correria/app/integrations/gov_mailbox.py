@@ -466,11 +466,11 @@ class Emails:
                 return 0
             if not self.account.allows(READ):
                 raise GoogleError(ALLOW, login=True)
-            n, more = self._new_items_of(e)
+            n, more, waiting = self._new_items_of(e)
             with self.lock:
                 st = self.state()
                 st.update(ultima=self.now(), novos=n + (st["novos"] if st["mais"] else 0), erro=None, falhas=0, espera=0, mais=more,
-                          ate=st["ate"] if more else beginning)
+                          ate=st["ate"] if more or waiting else beginning)  # o que a IA ainda não leu continua dentro da procura
                 self._write_state(st)
             return n
         except GoogleError as err:
@@ -505,20 +505,20 @@ class Emails:
         start = max(now - DAYS * DAY, min(st["desde"][r] for r in rem), min(st["ate"], now) - DAY)
         found = [i for n in range(0, len(rem), SENDERS_A_SEARCH) for i in self._ids(gov_rules.search(rem[n:n + SENDERS_A_SEARCH], start))]
         new_ones = [i for i in reversed(dict.fromkeys(found)) if i not in st["vistos"]]
-        n = was_missing = followed = 0
+        n = was_missing = followed = waiting = 0
         for i in new_ones[:PER_TIME]:
             try:
                 arrived = self._one(i, rem, st["desde"])
                 n, followed = n + arrived, 0 if arrived else followed
             except AiUnavailable:
-                pass  # o Google pediu para esperar: a próxima volta continua
+                waiting += 1
             except NoAi:  # os outros não esperam por ele; com dois seguidos, é ela que está fora do ar
                 was_missing, followed = was_missing + 1, followed + 1
                 if followed == 2:
                     break
         if was_missing:
             raise GoogleError("A IA não respondeu agora. O CorrerIA tenta de novo sozinho.", after=True)
-        return n, len(new_ones) > PER_TIME
+        return n, len(new_ones) > PER_TIME, waiting
 
     def _ids(self, q, pages=PAGES):
         """Os ids do que o Gmail achou, do mais novo para o mais velho. O Spam e a Lixeira ficam de fora."""
