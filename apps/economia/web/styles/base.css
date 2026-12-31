@@ -18,6 +18,7 @@
   --on-accent:#16220F;
   --accent-ink:#3F7A17;
   --accent-text:var(--accent-ink);  /* e a da letra, nos textos, nos ícones e nos contornos */
+  --toast-action:color-mix(in srgb,var(--accent) 55%,var(--surface));  /* o Desfazer no aviso, que no claro é escuro */
   --soft-light:#ECF8E5;
   --soft-dark:#2D3D24;
   --accent-soft:var(--soft-light);
@@ -40,14 +41,14 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:var(--ha-bg-dark,#111111); --surface:var(--ha-card-dark,#1c1c1c); --field-line:color-mix(in srgb,var(--surface) 63%,var(--ink)); --ink:var(--dark-text); --ink-2:var(--dark-text-2); --muted:var(--dark-muted); --sel-arrow:var(--dark-sel-arrow); --line:color-mix(in srgb,var(--surface) 91%,var(--ink));
-    --accent-text:var(--accent); --accent-soft:var(--soft-dark);
+    --accent-text:var(--accent); --accent-soft:var(--soft-dark); --toast-action:var(--accent-ink);
     --deal:var(--dark-danger); --deal-ink:var(--deal); --deal-soft:#3C1F1A; --warn:#EFC063; --warn-soft:#342912; --ok:var(--dark-good);
     --ticket:#25220F; --ticket-line:#6E612F; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:var(--ha-bg-dark,#111111); --surface:var(--ha-card-dark,#1c1c1c); --field-line:color-mix(in srgb,var(--surface) 63%,var(--ink)); --ink:var(--dark-text); --ink-2:var(--dark-text-2); --muted:var(--dark-muted); --sel-arrow:var(--dark-sel-arrow); --line:color-mix(in srgb,var(--surface) 91%,var(--ink));
-  --accent-text:var(--accent); --accent-soft:var(--soft-dark);
+  --accent-text:var(--accent); --accent-soft:var(--soft-dark); --toast-action:var(--accent-ink);
   --deal:var(--dark-danger); --deal-ink:var(--deal); --deal-soft:#3C1F1A; --warn:#EFC063; --warn-soft:#342912; --ok:var(--dark-good);
   --ticket:#25220F; --ticket-line:#6E612F; color-scheme:dark;
 }
