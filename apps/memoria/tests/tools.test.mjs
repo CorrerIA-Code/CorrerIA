@@ -131,6 +131,10 @@ test("buscar: accents don't matter; by block, category and period; the most rece
   assert.equal(r.folhas[0].horarios, "09:00");
   assert.equal(read(s, "buscar", { texto: "pão", bloco: "reforma" }).encontradas, 0);
   assert.deepEqual(read(s, "buscar", { categoria: "estudos" }).folhas.map((f) => f.id), ["pg000000004"]);
+  // o nome do bloco também vale, como no Procurar da tela, e a folha que tem tudo no texto vem antes
+  assert.deepEqual(read(s, "buscar", { texto: "mercado carvão" }).folhas.map((f) => f.id), ["pg000000002"]);
+  assert.deepEqual(read(s, "buscar", { texto: "mercado" }).folhas.map((f) => f.bloco), ["Mercado", "Mercado"]);
+  assert.equal(read(s, "buscar", { texto: "reforma carvão" }).encontradas, 0);
   // written or changed yesterday (the blank sheet doesn't count without a text to look for)
   assert.deepEqual(read(s, "buscar", { de: "ontem", ate: "2026-11-07" }).folhas.map((f) => f.id), ["pg000000002"]);
   // nothing: the latest sheets, with a limit

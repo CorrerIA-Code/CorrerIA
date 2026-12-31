@@ -12,8 +12,8 @@
 import { PERIODS, PAPERS, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence } from "../services/schedule.js";
 import { ONLY_WITH, featuresOf, listTools } from "./tool-list.js";
 import { PERIOD_IDS, obj, DATE, BLOCK, SHEET, TIMES, ARCHIVED, OWNER_FIELD, BLOCK_FIELDS, INV_FILTER } from "./tool-fields.js";
-import { saidOfPhotos, spokenOf, parseLinks, linksToText, normalizeUrl } from "../helpers/links.js";
-import { firstLine, appendText, appendLink, freeColor, checkOf, didFind, whereFound, putPhotos, photoExcerpt } from "../helpers/writing.js";
+import { spokenOf, parseLinks, linksToText, normalizeUrl } from "../helpers/links.js";
+import { firstLine, appendText, appendLink, freeColor, checkOf, sheetRank, whereFound, putPhotos, photoExcerpt } from "../helpers/writing.js";
 import { withWhatHas, sheetItems } from "../services/ingredients.js";
 import { withMealPlan, weekItems, MAX_TXT, sheetName, onDay, week, pastWeeks } from "../services/week-menu.js";
 import { useBefore } from "../integrations/expiring.js";
@@ -78,7 +78,7 @@ export const TOOLS = [
       "folha com o bloco, o número, o título, um trecho e o id, das mais recentes para as mais antigas (as que têm a frase " +
       "como foi escrita vêm antes).",
     entrada: obj({
-      texto: { type: "string", description: "Uma ou mais palavras, em qualquer ordem: acha as folhas que têm todas." },
+      texto: { type: "string", description: "Uma ou mais palavras, em qualquer ordem: acha as folhas que têm todas, contando o nome do bloco." },
       bloco: BLOCK,
       categoria: { type: "string", description: "O id ou o nome da categoria." },
       de: DATE,
@@ -719,7 +719,7 @@ function fetch(store, a, now) {
   if (to < from) throw new ToolError("O fim do período (ate) vem antes do começo (de).");
   const limit = has(a, "limite") ? toInt(a.limite) : 30;
   if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIST) throw new ToolError(`limite: de 1 a ${MAX_LIST}.`);
-  const note = new Map(); // o que cada folha tem do texto pedido: a frase (2) ou todas as palavras (1)
+  const note = new Map(); // o quanto cada folha tem do que se procura (sheetRank)
   // the archived blocks only when asked, or when the block asked is one
   const withArchived = a.arquivados === true || !!(block && block.archived);
   const inTime = (p) => (p.created >= from && p.created <= to) || (p.updated >= from && p.updated <= to);
@@ -727,7 +727,7 @@ function fetch(store, a, now) {
     .filter((p) => {
       const b = store.block(p.block);
       if (!b || (b.archived && !withArchived) || (block && b.id !== block.id) || (cat && b.category !== cat.id)) return false;
-      if (q) note.set(p.id, didFind(p.text, q) || didFind(`${p.text}\n${saidOfPhotos(p)}`, q)); // E o que há nas fotos
+      if (q) note.set(p.id, sheetRank(p, b.name, q));
       if (q ? !note.get(p.id) : !String(p.text || "").trim()) return false;
       return inTime(p);
     })

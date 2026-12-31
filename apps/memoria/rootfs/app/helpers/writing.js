@@ -1,6 +1,6 @@
 // The small rules of writing in the notebooks, shared by the screen (frontend) and the tools of the CorrerIA
 // (ai/tools.js), so a sheet changed from the WhatsApp, the Claude or the Gemini comes out as if written here.
-import { spokenOf, photosOf, markdownLink, photoMark, noPhotos } from "./links.js";
+import { saidOfPhotos, spokenOf, photosOf, markdownLink, photoMark, noPhotos } from "./links.js";
 import { fold, foldKeepSpaces } from "../shared/text.js";
 
 /** O máximo de letras de uma folha: o servidor recusa mais, e a tela reparte (splitText). */
@@ -19,6 +19,19 @@ export const didFind = (text, q) => foundIn(folded(text), folded(q));
 export function foundIn(text, sentence) {
   if (!sentence || !sentence.split(" ").every((p) => text.includes(p))) return 0;
   return text.includes(sentence) ? 2 : 1;
+}
+
+/**
+ * O quanto a folha tem do que se procura, como no Procurar da tela: 3, a frase; 2, todas as palavras (no texto ou no que há nas fotos); 1, só
+ * contando o nome do bloco («mercado leite» acha o leite nas folhas do Mercado); 0, falta alguma.
+ */
+export function sheetRank(p, blockName, q) {
+  const text = folded(`${p.text}\n${saidOfPhotos(p)}`);
+  const found = didFind(p.text, q) || foundIn(text, folded(q));
+  if (found || !String(p.text || "").trim()) return found && found + 1;
+  const words = folded(q).split(" ");
+  const missing = words.filter((w) => !folded(blockName).includes(w));
+  return missing.length < words.length && missing.every((w) => text.includes(w)) ? 1 : 0;
 }
 
 /** Onde o resto da folha tem o que se procura, para mostrar o trecho: a frase ou, sem ela, a palavra mais comprida das que o
