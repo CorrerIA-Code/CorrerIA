@@ -9,7 +9,6 @@ from ai import requests_economia as requests, search_prompts, usage
 from assistant import option_tools, restock_tools
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
-from search import compare
 from services import offers, options, popular_pharmacy, restock, tastes
 import settings
 from stores import site_age
@@ -111,39 +110,23 @@ def chat_context(screen, cfg=None, of=None):
             f'{h["produto"]} ({len(h["compras"])}x, a última em {dates.br_date(max(d for d in h["compras"] if dates.data_ok(d)))})'
             if any(dates.data_ok(d) for d in h["compras"]) else h["produto"] for h in hist[:MAX_CHAT_HIST])
             + (f"; e mais {len(hist) - MAX_CHAT_HIST}" if len(hist) > MAX_CHAT_HIST else "") + ".")
-    offer_list, coupons = [], []
-    for c in of.get("categorias") or []:
-        if not isinstance(c, dict):
-            continue
-        for o in c.get("ofertas") or []:
-            if isinstance(o, dict) and is_tracking(o.get("rede")) and money.number(o.get("preco_oferta")) and o.get("produto") \
-                    and not compare.hidden_offer(cfg, o):
-                offer_list.append(o)
-        for k in c.get("cupons") or []:
-            if isinstance(k, dict) and is_tracking(k.get("rede")) and k.get("status") == "confirmado" and k.get("beneficio") \
-                    and (not dates.data_ok(k.get("valido_ate")) or k["valido_ate"] >= today):
-                coupons.append(k)
-    for k in cfg.get("cupons_meus") or []:
-        if isinstance(k, dict) and k.get("beneficio") and (not dates.data_ok(k.get("valido_ate")) or k["valido_ate"] >= today):
-            coupons.append(dict(k, meu=True))
+    offer_list, coupons = offers._live_offers(cfg, of)  # sem as vencidas e as que a tela esconde
     if offer_list:
         n = 40 if screen == "ofertas" else 15
         offer_list.sort(key=lambda o: (bool(o.get("site_novo")), -money._pct(o)))
         rows.append(f"\nOfertas das lojas acompanhadas ({len(offer_list)}; as de maior desconto):")
         for o in offer_list[:n]:
-            store = (info.get(o.get("rede")) or {}).get("nome") or o.get("rede")
             src = money.number(o.get("preco_normal"))
-            rows.append(f'- {o["produto"]}, no {store}: {money.br_price(money.number(o["preco_oferta"]))}'
+            rows.append(f'- {o["produto"]}, no {o["_loja"]}: {money.br_price(money.number(o["preco_oferta"]))}'
                           + (f" (era {money.br_price(src)}, {money._pct(o)}% menos)" if money._pct(o) else "")
                           + (" com o clube da loja" if o.get("tipo") == "clube" else "") + site_age.new_site_txt(o))
     if coupons:
         rows.append(f"\nCupons válidos ({len(coupons)}):" if len(coupons) > MAX_CHAT_COUPONS else "\nCupons válidos:")
-        for k in coupons[:MAX_CHAT_COUPONS]:
-            store = (info.get(k.get("rede")) or {}).get("nome") or k.get("rede")
-            rows.append(f'- {store}: {k["beneficio"]}' + (f' (código {k["codigo"]})' if k.get("codigo") else "")
+        for k in offers.coupons_that_fit(coupons, MAX_CHAT_COUPONS):
+            rows.append(f'- {k["_loja"]}: {k["beneficio"]}' + (f' (código {k["codigo"]})' if k.get("codigo") else "")
                           + (f' ({k["condicao"]})' if k.get("condicao") else "")
                           + (f' até {dates.br_date(k["valido_ate"])}' if dates.data_ok(k.get("valido_ate")) else "")
-                          + (", guardado pela pessoa" if k.get("meu") else ""))
+                          + (", guardado pela pessoa" if k.get("_meu") else ""))
     # A Reposição (o que a casa compra de tempos em tempos), para a IA saber o que está na hora
     rep = sorted(restock.restock_items(cfg), key=lambda r: (restock.restock_next(r), text.norm(r["nome"])))
     if rep:

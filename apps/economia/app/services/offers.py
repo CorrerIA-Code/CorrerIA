@@ -134,6 +134,12 @@ def _live_offers(cfg, of):
     return offers, coupons
 
 
+def coupons_that_fit(coupons, most):
+    """Os cupons que cabem numa resposta: saem os das lojas, antes dos que a pessoa guardou."""
+    mine_list = [k for k in coupons if k.get("_meu")][:most]
+    return [k for k in coupons if not k.get("_meu")][:most - len(mine_list)] + mine_list
+
+
 def _offer_row(o):
     src, price = money.number(o.get("preco_normal")), money.number(o["preco_oferta"])
     by = money.measurement(1, o.get("unidade")) if o.get("unidade") else None  # o preço por quilo ou por litro

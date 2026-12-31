@@ -199,6 +199,21 @@ class Conversation(Scenario):
         self.assertIn("Ração de cachorro", t)
         self.assertNotIn("Areia de gato", t, "só um cachorro: a de gato não")
 
+    def test_a_oferta_vencida_nao_vai_e_o_cupom_guardado_sempre_vai(self):
+        import copy
+        of = copy.deepcopy(OFFERS)
+        cat = of["categorias"][0]
+        cat["ofertas"] += [dict(cat["ofertas"][0], id="v1", produto="Biscoito Vencido 200 g", valido_ate="2026-11-01"),
+                           dict(cat["ofertas"][0], id="v2", produto="Biscoito de Hoje 200 g", valido_ate=TODAY)]
+        cat["cupons"] = [{"rede": "sol", "status": "confirmado", "beneficio": f"Desconto {i}", "codigo": f"COD{i}"} for i in range(15)]
+        self.prepares()
+        self.offers(of)
+        t = self.S.chat_context("ofertas")
+        self.assertNotIn("Biscoito Vencido", t, "a oferta que já acabou ia para a IA como se valesse, sem a data")
+        self.assertIn("Biscoito de Hoje", t)
+        self.assertIn("20% em Colgate", t, "com muitos cupons das lojas, o que a pessoa guardou ficava de fora")
+        self.assertIn("Cupons válidos (16):", t)
+
     def test_cupons_e_historico_cortados_dizem_quantos(self):
         S = self.S
         hist = [{"produto": f"Coisa {i:02d}", "compras": ["2026-10-01"], "saiu": "2026-10-02"} for i in range(20)]
