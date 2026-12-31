@@ -26,7 +26,7 @@ describe("cleanChat", () => {
     const c = cleanChat({ messages: [{ role: "user", text: "oi" }], context: { tela: "x\ny", listas: [{ id: "light.x", itens: [] }, { id: "todo.a", nome: "A", itens: [{ texto: "a|b\nc", prazo: "amanhã", pontos: -2 }, { texto: "" }] }] } });
     assert.equal(c.context.tela, "x y");
     assert.equal(c.context.listas.length, 1);
-    assert.deepEqual(c.context.listas[0].itens, [{ texto: "a b c", de: "", prazo: null, atrasado: false, pontos: 0, comodo: "", equipamento: "", externo: "", notas: "", repete: "" }]);
+    assert.deepEqual(c.context.listas[0].itens, [{ texto: "a b c", inteiro: "a|b\nc", de: "", prazo: null, atrasado: false, pontos: 0, comodo: "", equipamento: "", externo: "", notas: "", repete: "" }]);
   });
   it("at most 250 items in all", () => {
     const allLists = Array.from({ length: 5 }, (_, n) => ({ id: `todo.l${n}`, nome: `L${n}`, itens: Array.from({ length: 80 }, (_, i) => ({ texto: `i${i}` })) }));
@@ -95,6 +95,16 @@ describe("parseChatActions", () => {
   });
   it("concluir: only an item that is in the list, written as it is there", () => {
     assert.deepEqual(parseChatActions(["concluir | Casa | passar PANO na casa", "concluir | Casa | lavar o carro"], c), [{ tipo: "concluir", lista: "todo.casa", nome: "Casa", item: "Passar pano na casa" }]);
+  });
+  it("concluir: a tarefa de nome comprido ou com «|» volta com o nome que tem na lista, para a tela achar", () => {
+    const long = `Trocar a lâmpada ${"da varanda ".repeat(15)}`.trim();
+    const cc = cleanChat({ messages: [], context: { listas: [{ id: "todo.casa", nome: "Casa", itens: [{ texto: long }, { texto: "Leite | pão" }] }] } }).context;
+    assert.ok(long.length > 160);
+    assert.deepEqual(parseChatActions([`concluir | Casa | ${long}`, "concluir | Casa | leite pão"], cc).map((x) => x.item), [long, "Leite | pão"]);
+  });
+  it("concluir: com duas listas de mesmo nome, vale a que tem a tarefa", () => {
+    const cc = cleanChat({ messages: [], context: { listas: [{ id: "todo.a", nome: "Tarefas", itens: [{ texto: "Regar" }] }, { id: "todo.b", nome: "Tarefas", itens: [{ texto: "Varrer" }] }] } }).context;
+    assert.deepEqual(parseChatActions(["concluir | Tarefas | Varrer"], cc).map((x) => x.lista), ["todo.b"]);
   });
   it("leaves out unknown lists, lists that take no items, repeats, bad dates and other verbs", () => {
     const out = parseChatActions(["adicionar | Garagem | x |", "adicionar | Avisos do condomínio | x |", "adicionar | Casa | Pilhas |", "adicionar | casa | pilhas | 31/12", "apagar | Casa | Passar pano na casa", "lixo"], c);

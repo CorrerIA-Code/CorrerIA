@@ -43,11 +43,13 @@ export function cleanChat(raw) {
     const items = [];
     for (const i of Array.isArray(l.itens) ? l.itens : []) {
       if (budget <= 0) break;
-      const t = oneLine(i && i.texto, 160);
+      const t = oneLine(i && i.texto, 255);
       if (!t) continue;
+      const whole = String(i.texto).trim(); // comprido ou com «|», o nome da lista volta para a tela como é: ela acha a tarefa por ele
       budget--;
       items.push({
         texto: t,
+        ...(whole !== t ? { inteiro: whole } : {}),
         de: oneLine(i.de, NAME), // com quem ficou a tarefa (Dividir as tarefas)
         prazo: isDate(i.prazo) ? i.prazo : null,
         atrasado: i.atrasado === true,
@@ -111,11 +113,12 @@ export function chatInstructions({ messages, context, arquivos: files = 0, manua
     .join("\n");
 }
 
-/** The list of a name the AI wrote (the name or the id; accents and case ignored). */
-function findList(lists, name) {
+/** The lists of a name the AI wrote (the name or the id; accents and case ignored): mais de uma, quando têm o mesmo nome. */
+function findLists(lists, name) {
   const n = fold(name);
-  if (!n) return null;
-  return lists.find((l) => fold(l.nome) === n || l.id === name.trim()) || lists.find((l) => fold(l.nome).startsWith(n) || n.startsWith(fold(l.nome))) || null;
+  if (!n) return [];
+  const same = lists.filter((l) => fold(l.nome) === n || l.id === name.trim());
+  return same.length ? same : lists.filter((l) => fold(l.nome).startsWith(n) || n.startsWith(fold(l.nome))).slice(0, 1);
 }
 
 /**
@@ -132,23 +135,24 @@ export function parseChatActions(raw, context) {
     const parts = String(line || "").split("|").map((p) => p.trim());
     const kind = fold(parts[0]);
     if (parts.length < 3) continue;
-    const l = findList(context.listas, parts[1]);
-    if (!l) continue;
+    const found = findLists(context.listas, parts[1]);
     if (kind.startsWith("adicion")) {
       const item = oneLine(parts[2], 255);
-      if (!item || !l.adicionar) continue;
+      const l = found.find((x) => x.adicionar);
+      if (!item || !l) continue;
       const dueDate = isDate(parts[3]) && l.prazos ? parts[3] : null;
       const k = `a|${l.id}|${fold(item)}`;
       if (seen.has(k)) continue;
       seen.add(k);
       out.push({ tipo: "adicionar", lista: l.id, nome: l.nome, item: item.charAt(0).toUpperCase() + item.slice(1), prazo: dueDate });
     } else if (kind.startsWith("conclu")) {
+      const l = found.find((x) => x.itens.some((i) => fold(i.texto) === fold(parts[2])));
+      if (!l) continue;
       const it = l.itens.find((i) => fold(i.texto) === fold(parts[2]));
-      if (!it) continue;
       const k = `c|${l.id}|${fold(it.texto)}`;
       if (seen.has(k)) continue;
       seen.add(k);
-      out.push({ tipo: "concluir", lista: l.id, nome: l.nome, item: it.texto });
+      out.push({ tipo: "concluir", lista: l.id, nome: l.nome, item: it.inteiro || it.texto });
     }
   }
   return out;
