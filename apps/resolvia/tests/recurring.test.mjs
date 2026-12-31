@@ -159,7 +159,7 @@ describe("process: following the items of a list", () => {
 
   it("an item deleted while pending deletes its rule", () => {
     const r = rule();
-    const { rec, store, log } = setup({ rules: { r1: r } });
+    const { rec, store, log } = setup({ rules: { r1: r }, state: "0" });
     rec.process("todo.casa", []);
     assert.deepEqual(store.rules, {});
     assert.match(log.of("info")[0], /Repetição removida \(tarefa apagada\): "Regar as plantas"/);
@@ -172,6 +172,7 @@ describe("process: following the items of a list", () => {
       ["list unavailable", { state: "unavailable" }, rule()],
       ["list unknown", { state: "unknown" }, rule()],
       ["list not loaded", { state: null }, rule()],
+      ["a lista vazia com 2 pendentes: o Home Assistant reiniciando", { state: "2" }, rule()],
     ]) {
       const { rec, store } = setup({ rules: { r1: r }, ...opts });
       rec.process("todo.casa", []);

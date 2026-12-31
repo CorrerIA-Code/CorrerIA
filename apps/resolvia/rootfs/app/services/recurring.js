@@ -25,6 +25,12 @@ function howRepeats(rule, fx, n) {
   Object.assign(rule, fx);
 }
 
+/**
+ * A lista veio vazia, mas o Home Assistant conta pendentes nela: ele está reiniciando, e ela ainda não abriu. Nada do que o app guarda das tarefas sai
+ * por isso (a contagem chega antes dos itens: a última tarefa apagada de verdade já vem com 0).
+ */
+export const emptyByMistake = (items, st) => !items.length && Number(st && st.state) > 0;
+
 export class Recurring extends EventEmitter {
   constructor({ ha, store, log, states, dayMs = 0, now = () => Date.now(), enabled = () => true, prazos: dueDates = null }) {
     super();
@@ -114,7 +120,7 @@ export class Recurring extends EventEmitter {
         }
       }
       if (!item) {
-        if (rule.match || rule.completed_at || this._unavailable(entityId)) continue;
+        if (rule.match || rule.completed_at || this._unavailable(entityId) || emptyByMistake(items, this.states.get(entityId))) continue;
         // Deleted while still pending: the user doesn't want it anymore.
         delete this.rules[rule.id];
         this.log.info(`Repetição removida (tarefa apagada): "${rule.summary}"`);

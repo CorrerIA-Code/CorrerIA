@@ -4,7 +4,7 @@ import { default as fs } from "node:fs";
 import { default as path } from "node:path";
 import { datesInfo } from "../data/store.js";
 import { listLooks } from "../reports/report.js";
-import { Recurring } from "./recurring.js";
+import { Recurring, emptyByMistake } from "./recurring.js";
 import { interval } from "./repeat-types.js";
 import { DueAlert } from "./due-alert.js";
 import { log } from "../shared/http.js";
@@ -384,7 +384,7 @@ export function syncItemSubs() {
         }
         const items = itemsWithDue(id, raw);
         const cameBackList = restore.arrived(id, before, raw);
-        if (up) ages.track(id, items, Date.now(), cameBackList);
+        if (up && !emptyByMistake(raw, st)) ages.track(id, items, Date.now(), cameBackList);
         if (up) doneInAgenda(id, before, raw);
         if (up) historyLog.observar(id, items, { prazos: dueDateIn(id), regra: (i) => ruleOf(id, i), voltaram: cameBackList, sozinha: (i) => comesBackAlone(id, i) });
         snapshotAfter();
