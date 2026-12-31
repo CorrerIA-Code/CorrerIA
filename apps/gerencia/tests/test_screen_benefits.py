@@ -1031,6 +1031,14 @@ class TestMiles(BenScreen):
         self.fill_in("#fben-balance", "10.700")
         self.click('#sheets [data-a="fben-salvar"]')
         self.assertEqual(self.rows()[0][2], "10.700")
+        # a página do programa: sem o https://, ele entra; o que não é um endereço é dito, em vez de sumir
+        self.click('#beneficios .miles-row [data-a="ben-editar"]')
+        self.fill_in("#fben-url", "não sei")
+        self.click('#sheets [data-a="fben-salvar"]')
+        self.assertEqual((self.sheet(), self.notice()), ("Editar benefício", "Use o endereço da página, começando com https://"))
+        self.fill_in("#fben-url", "voamais.example/ana")
+        self.click('#sheets [data-a="fben-salvar"]')
+        self.assertEqual(self.data()["beneficios"][0]["url"], "https://voamais.example/ana")
 
     def test_cadastrar_lendo_o_print_e_a_pagina(self):
         self.open_asset([])

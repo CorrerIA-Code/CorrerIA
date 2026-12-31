@@ -693,7 +693,7 @@ class TestBenefitsWithLittle(Cases):
         self.assertEqual([v["data"] for v in b["vencem"]], ["2027-01-01", "2027-05-01"], "os lotes pela data")
         self.assertEqual((b["vantagens"], "resgates" in b, b["como"]), ([{"nome": "Bagagem"}], False, ["Pelo site"]))
         self.assertEqual(self.save({"id": "bn-m", "tipo": "milhas", "nome": "Voa Mais", "saldo": "900", "saldo_antes": "1000", "saldo_em": "2026-10-01",
-                                      "url": "nada", "prox_nivel": "Ouro", "prox_pede": "0"}), "Benefício salvo")
+                                      "url": "", "prox_nivel": "Ouro", "prox_pede": "0"}), "Benefício salvo")
         b = next(x for x in self.data()["beneficios"] if x["id"] == "bn-m")
         self.assertEqual((b["saldo_em"], "url" in b, "proximo" in b, "vencem" in b), ("2026-11-02", False, False, False), "o saldo mudou: hoje")
 

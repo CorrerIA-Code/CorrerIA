@@ -107,7 +107,7 @@ function milesBody(f, sec, afterName) {
     ${dateField('fben-venc-data', 'Vencem em', f.venc_data || '', { 'data-fben': 'venc_data' }, { tipo: 'longe', opcional: true })}
     ${(f.vencem_mais || []).length ? html`<div class="chips miles-batches">${f.vencem_mais.map((v, k) => html`<button type="button" class="chip" data-a="fmil-lote-rm" data-v="${k}" aria-label="Tirar ${NF0.format(v.qtd)} em ${fData(pData(v.data))}">${NF0.format(v.qtd)} em ${fData(pData(v.data))}${ic('x', 'ic-s')}</button>`)}</div>` : ''}
     <div class="form-field"><div class="lbl">Cartão que acumula</div>${accountChips(f.origem, 'fben-origem', k => !!k.cartao, true)}</div>
-    <div class="form-field"><label for="fben-url">Página do programa</label><input id="fben-url" class="inp" type="url" inputmode="url" data-fben="url" .value=${valorVivo(f.url || '')} placeholder="https://…" autocomplete="off"></div>
+    <div class="form-field"><label for="fben-url">Página do programa</label><input id="fben-url" class="inp${f.erro === 'url' ? ' error' : ''}" type="url" inputmode="url" data-fben="url" .value=${valorVivo(f.url || '')} placeholder="https://…" autocomplete="off"></div>
     ${itemList('Do seu nível', (f.vantagens || []).map(v => html`<li>${v.nome}</li>`))}
     ${itemList('Para trocar', (f.resgates || []).toSorted((a, c) => a.milhas - c.milhas).map(r => html`<li class="${r.milhas <= m.saldo ? 'da' : ''}"><span>${r.nome}</span><b>${NF0.format(r.milhas)}</b>
       <small>${r.milhas <= m.saldo ? 'já dá' : 'faltam ' + asText(NF0.format(r.milhas - m.saldo))}</small></li>`))}
@@ -270,8 +270,10 @@ function saveMiles(isOther) {
   if (!name) { f.erro = 'nome'; renderSheet(); toast('Diga o programa.'); return; }
   const b = { id: f.id || 'bn-' + uid(), tipo: 'milhas', nome: name, origem: f.origem || '', ...milesBalance(f), usos: (f.usos || []).slice(-200) };
   for (const k of ['pessoa', 'nivel', 'obs']) if (String(f[k] || '').trim()) b[k] = String(f[k]).trim().slice(0, k === 'obs' ? 80 : 40);
-  const url = String(f.url || '').trim();
-  if (/^https?:\/\/\S+$/i.test(url)) b.url = url.slice(0, 300);
+  let url = String(f.url || '').trim();
+  if (url && !/^[a-z]+:/i.test(url)) url = 'https://' + url;  // «programa.com.br», como a página de ofertas do banco
+  if (url && !/^https?:\/\/[^\s.]+\.\S+$/i.test(url)) { f.erro = 'url'; renderSheet(); toast('Use o endereço da página, começando com https://'); return; }
+  if (url) b.url = url.slice(0, 300);
   if (String(f.prox_nivel || '').trim() && numInt(f.prox_pede) > 0) b.proximo = { nivel: String(f.prox_nivel).trim().slice(0, NAME), pede: numInt(f.prox_pede), tem: numInt(f.prox_tem), unidade: f.prox_unidade === 'trechos' ? 'trechos' : 'milhas' };
   const batches = (numInt(f.venc_qtd) > 0 && f.venc_data ? [{ qtd: numInt(f.venc_qtd), data: f.venc_data }] : []).concat(f.vencem_mais || []);
   if (batches.length) b.vencem = batches.sort((a, c) => String(a.data).localeCompare(String(c.data)));
