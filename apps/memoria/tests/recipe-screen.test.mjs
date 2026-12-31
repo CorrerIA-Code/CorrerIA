@@ -6,6 +6,8 @@ import { click, controls, text } from "./_lit.mjs";
 const { html } = await import("../frontend/vendor/lit-all.min.js");
 const { sitePhoto, INTERNET_RECIPE, RecipeMixin } = await import("../frontend/src/screens/recipe.js");
 
+const { NavigationMixin } = await import("../frontend/src/core/navigation.js");
+
 class End { _createFromText(...a) { this.pedidos.push(["cria", ...a, this._form && this._form.foto]); } }
 let looseItems;
 function screen(o = {}) {
@@ -126,5 +128,14 @@ describe("adicionar", () => {
     f._sheet = null;
     await goes;
     assert.deepEqual(f.pedidos, []);
+  });
+  it("fechar e Salvar enquanto a foto sobe: a folha sai uma vez, com a foto; e voltar para as opções não deixa o Adicionar preso", async () => {
+    const saves = NavigationMixin(class {}).prototype._saveNew;
+    const t = with_();
+    t._newText = () => "Bolo";
+    const goes = t._createsWithPhoto("Bolo", false);
+    saves.call(t);
+    await goes;
+    assert.deepEqual(t.pedidos, [["cria", "Bolo\n[Foto foto000001]", false, null]]);
   });
 });

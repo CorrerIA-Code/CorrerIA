@@ -141,7 +141,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
         if (this._leaving) return this._leaveDiscard(); // o Voltar com a pergunta aberta fecha sem salvar, como nas outras janelas
         this._stopVoice();
         this._importToken = 0;
-        this._setForm({ step: "pick", error: null, note: null, rec: "off" });
+        this._setForm({ step: "pick", error: null, note: null, rec: "off", busy: false });
         this._popDone();
         return;
       }
@@ -241,6 +241,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
 
   /** O Salvar da pergunta, ao fechar a Nova folha: a folha, no bloco escolhido. */
   _saveNew() {
+    if (this._form.busy) return; // a folha já está indo, com a foto dela
     this._importToken = 0; // a leitura que ainda vinha não vale mais
     return this._createFromText(this._newText());
   }
