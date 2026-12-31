@@ -169,6 +169,19 @@ describe("carro: a chave, os carros e a janela de cada um", () => {
     assert.match(last(app), /Não consegui/);
   });
 
+  it("corrigir a leitura do mesmo dia: o Desfazer devolve a de antes, e não deixa o dia sem nenhuma", async () => {
+    const app = await newApp();
+    await withOil(app);
+    app._openCar(app._carros()[0].id);
+    for (const km of ["49.500", "45.900"]) {
+      app._setForm({ km });
+      await app._noteKm();
+      await until(() => app._carros()[0].km === Number(km.replace(".", "")), `a leitura de ${km} não chegou`);
+    }
+    await app.avisos.at(-1)[1].run();
+    await until(() => app._carros()[0].km === 49500, "o Desfazer não devolveu a de antes");
+  });
+
   it("muitas leituras: as últimas, e Mostrar mais; apagar o carro tem Desfazer", async () => {
     const app = await newApp({ carros: [{ ...ANA(), leituras: Array.from({ length: 9 }, (_, i) => ({ em: day(-90 + i * 10), km: 40000 + i * 500 })) }] });
     app._openCar("ana");

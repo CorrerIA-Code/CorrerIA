@@ -146,10 +146,12 @@ export const CarMixin = (Base) =>
       const error = this._kmError(c, f.km, f.em);
       if (error) return this._showToast(error), this._refuse("km");
       this._setForm({ saving: true });
+      // uma leitura por dia: a de antes, corrigida agora, volta no Desfazer
+      const was = c.leituras.find((l) => l.em === f.em);
       try {
         const r = await this.api.carroAnota(c.id, readKm(f.km), f.em);
         this._haptic("success");
-        this._showToast(`${c.nome}: ${kmText(r.leitura.km)}${this._textChanged(r.mudaram)}`, { label: "Desfazer", run: () => this._carTries(this.api.carRemoves(c.id, r.leitura.em)) });
+        this._showToast(`${c.nome}: ${kmText(r.leitura.km)}${this._textChanged(r.mudaram)}`, { label: "Desfazer", run: () => this._carTries(was ? this.api.carroAnota(c.id, was.km, was.em) : this.api.carRemoves(c.id, r.leitura.em)) });
         if (this._sheet === "carro") this._setForm({ km: "", saving: false });
       } catch (err) {
         if (this._sheet === "carro") this._setForm({ saving: false });
