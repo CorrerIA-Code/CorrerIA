@@ -1108,6 +1108,9 @@ describe("2.101.0: what only the screen did", () => {
     assert.deepEqual(wasDone[0].slice(0, 2), [id, "person.beto"]);
     await s.fails("lembrar_alguem", { id, pessoa: "ana" }, /recebeu este lembrete/);
     await s.fails("lembrar_alguem", { id, pessoa: "Caio" }, /Não achei essa pessoa no Home Assistant: Caio\. Há: Ana Souza, Beto\./);
+    const two = setup({ extras: { recipients: async () => [{ id: "person.beto_souza", name: "Beto Souza" }, { id: "person.beto_lima", name: "Beto Lima" }], lembrar: async (key, person) => ({ nome: "Trocar lâmpada", para: person }) } });
+    await two.fails("lembrar_alguem", { id, pessoa: "Beto" }, /Há: Beto Souza, Beto Lima\./); // o lembrete ia para o primeiro
+    assert.match(await two.run("lembrar_alguem", { id, pessoa: "beto lima" }), /person\.beto_lima/);
   });
   it("2.188.0: os passos: criar com eles, ler, trocar sem perder o que está feito, marcar um e levar para outra lista", async () => {
     const s = setup();

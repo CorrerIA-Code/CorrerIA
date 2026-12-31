@@ -9,7 +9,8 @@ import { taskKey } from "../helpers/task-key.js";
 import { toIsoDay } from "../shared/dates.js";
 import { F, has, fold, line, json, stripMark, markOf, keyOf, specOf, sameSpec, repeats, empty, ToolError, err, parseDate, parseTime, dueParts, dueFields } from "./tool-values.js";
 import { MAX_LIMIT, NO_NOTES, toolList } from "./definitions.js";
-import { TEXT } from "../shared/text-sizes.js";
+import { NAME, TEXT } from "../shared/text-sizes.js";
+import { personWritten } from "../shared/people-colors.js";
 
 const NOBODY = new Set(["ninguem", "ninguem do placar", "nenhum", "sem pontos"]);
 // what editar_tarefa can change
@@ -490,9 +491,8 @@ export const TaskTools = (Base) => class extends Base {
   /** Lembrar alguém: quem recebe, pelo nome; quem pediu vai no aviso. */
   async remindSomeone(a, person) {
     const { list, item } = await this.findTask(await this.lists(), a);
-    const name = fold(line(a.pessoa, 40));
     const allItems = await this.c.recipients();
-    const to = allItems.find((r) => fold(r.name) === name) || allItems.find((r) => name && fold(r.name).split(/\s+/)[0] === name);
+    const to = personWritten(allItems, line(a.pessoa, NAME)); // o primeiro nome só vale quando é de uma pessoa
     if (!to) throw err(`Não achei essa pessoa no Home Assistant: ${line(a.pessoa, 40) || "(sem nome)"}. Há: ${allItems.map((r) => r.name).join(", ")}.`);
     try {
       const r = await this.c.lembrar(`${list.id}:${keyOf(item)}`, to.id, line(person && person.nome, 40));
