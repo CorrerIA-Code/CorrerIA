@@ -804,6 +804,18 @@ class TestRecurrings(Box):
         self.month(1)
         self.assertEqual(self.pg.locator('.cash-group.day .cash-group-t b').all_text_contents(), ["dom, 20 de dez"], "dezembro no dia 20")
 
+    def test_mudar_so_o_nome_de_um_fixo_pago_noutro_dia_mantem_o_dia_do_fixo(self):
+        """O banco disse que foi pago no dia 14: salvar o nome em todos os meses levava o fixo, e os meses já lançados, para o dia 14."""
+        paid = wake_alarm("m-nov", "Luz", 150, "2026-11-14", recorrencia="r-luz", competencia="2026-11", paid=True)
+        after = wake_alarm("m-dez", "Luz", 150, "2026-12-10", recorrencia="r-luz", competencia="2026-12")
+        self.box(recorrencias=[dict(LIGHT)], lancamentos=[paid, after])
+        self.js("(T.openEntry('m-nov'), true)")
+        self.type_in('#lf-desc', 'Luz de casa')
+        self.save("todos")
+        r = self.data()["recorrencias"][0]
+        self.assertEqual((r["descricao"], r["dia"]), ("Luz de casa", 10))
+        self.assertEqual((self.entry("m-nov")["data"], self.entry("m-dez")["data"]), ("2026-11-14", "2026-12-10"))
+
     # (era bug: o fixo do dia 31 virava do dia 30 ao salvar num mês de 30 dias)
     def test_mudar_so_o_valor_de_um_fixo_do_dia_31_num_mes_de_30_dias_mantem_o_dia(self):
         self.box(recorrencias=[recurring("r-alug", "Aluguel", 1500, 31, "2026-01", categoria="c-moradia")])
