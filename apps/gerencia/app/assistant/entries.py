@@ -476,7 +476,9 @@ def _edit(d, a, today):
         shared_data.add_contribution(d, x, was_at, had, today)
     _write_off_linked(d, x)  # como o Salvar da tela: o recebimento fixo leva junto as despesas vinculadas (o plano de saúde)
     calc.match_purchase(d, x)
-    return f"Alterado: {_describe(d, x, accounts)}. Antes: {before}." + _contribution_text(d, x, was_at, had, today) + f" id: {x['id']}"
+    return (f"Alterado: {_describe(d, x, accounts)}. Antes: {before}." + _contribution_text(d, x, was_at, had, today)
+            + (_left_in_investment(d, had, x.get("investimento"), calc.num(x.get("valor"))) if x.get("pago") and "valor" in new_item and shared_data.applied(x) == had else "")
+            + f" id: {x['id']}")
 
 
 def _contribution_text(d, x, was_at, had, today):
@@ -491,6 +493,16 @@ def _contribution_text(d, x, was_at, had, today):
     if x.get("pago") and not was_at and not inv and any(i.get("titular") != "terceiros" for i in d.get("investimentos", [])):
         return " Não somou em nenhum investimento: pergunte em qual entrou e mande gerencia_marcar_pago com este id e o investimento."
     return ""
+
+
+def _left_in_investment(d, had, inv_id, now=0.0):
+    """O aporte já aplicado que mudou de valor ou saiu: o investimento não muda sozinho, e a resposta diz o que ficou nele e como acertar."""
+    inv = next((i for i in d.get("investimentos", []) if i.get("id") and i["id"] == inv_id), None)
+    if not inv or not had or abs(had - now) < 0.005:
+        return ""
+    how = ("mande gerencia_marcar_pago com este id e o investimento " + inv_id if now else
+           f"mande gerencia_atualizar_investimento com o id {inv_id} e o resgate {had:.2f}")
+    return f" {inv.get('nome', '')} continua com os {values._brl(had)} que este aporte somou: pergunte se é para acertar também e, se for, {how}."
 
 
 def tips_text(are_valid, subscriptions, disabled_list=False):
@@ -585,7 +597,7 @@ def _update_batch(d, a, today):
 
 def _delete(d, a, today):
     l = _find_entry(d, a.get("id"))
-    txt = _describe(d, l)
+    txt = _describe(d, l) + "." + _left_in_investment(d, shared_data.applied(l), l.get("investimento"))
     if l.get("recorrencia"):  # num fixo, só o daquele mês: a ocorrência fica marcada como pulada (como no app)
         x = shared_data._materialize(l, pulado=True) if l.get("virtual") else l
         if l.get("virtual"):
@@ -597,7 +609,7 @@ def _delete(d, a, today):
         n = split_purchase.remove(d, l["compra"])
         return f"Apagada a compra inteira ({n} lançamentos): {txt}"
     d["lancamentos"] = [x for x in d["lancamentos"] if x.get("id") != l.get("id")]
-    return f"Apagado: {txt}" + (". O resto da compra continua; para apagar tudo, use compra_inteira." if merged_list else "")
+    return f"Apagado: {txt}" + (" O resto da compra continua; para apagar tudo, use compra_inteira." if merged_list else "")
 
 
 def _mark_paid(d, a, today):

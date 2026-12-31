@@ -532,6 +532,23 @@ class TestBorders(unittest.TestCase):
         self.error("lancar", {"tipo": "despesa", "descricao": "Pão", "valor": 8, "investimento": "i1"}, "só num aporte", d)
         self.assertEqual(len(d["lancamentos"]), n)
 
+    def test_mudar_ou_apagar_um_aporte_aplicado_diz_o_que_ficou_no_investimento(self):
+        d = data()
+        d["investimentos"] = [{"id": "i1", "nome": "CDB Sol", "valor": 1200, "indexador": "parado"}]
+        d["lancamentos"].append({"id": "l-ap", "tipo": "despesa", "descricao": "Reserva", "valor": 200, "data": "2026-11-20", "pago": True, "aporte": True,
+                                 "investimento": "i1", "aplicado": 200})
+        t, _ = call_fn("editar_lancamento", {"id": "l-ap", "valor": 300}, d)
+        self.assertIn("CDB Sol continua com os R$ 200,00 que este aporte somou: pergunte se é para acertar também e, se for, mande gerencia_marcar_pago com este id "
+                      "e o investimento i1. id: l-ap", t)
+        self.assertEqual(d["investimentos"][0]["valor"], 1200)
+        self.assertIn("Somou R$ 100,00 em CDB Sol", call_fn("marcar_pago", {"id": "l-ap", "investimento": "i1"}, d)[0])
+        self.assertNotIn("continua", call_fn("editar_lancamento", {"id": "l-ap", "descricao": "Reserva da casa"}, d)[0])
+        t, _ = call_fn("apagar_lancamento", {"id": "l-ap"}, d)
+        self.assertIn("CDB Sol continua com os R$ 300,00 que este aporte somou: pergunte se é para acertar também e, se for, mande gerencia_atualizar_investimento "
+                      "com o id i1 e o resgate 300.00.", t)
+        call_fn("atualizar_investimento", {"id": "i1", "resgate": 300}, d)
+        self.assertEqual(d["investimentos"][0]["valor"], 1000)
+
     def test_marcar_pago_diz_em_qual_investimento(self):
         d = data()
         d["investimentos"] = [{"id": "i1", "nome": "CDB Sol", "valor": 1000, "indexador": "parado"}, {"id": "i2", "nome": "Tesouro Lua", "valor": 500, "indexador": "parado"},

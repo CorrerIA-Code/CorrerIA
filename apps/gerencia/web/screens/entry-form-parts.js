@@ -2,10 +2,11 @@
 import { LONG_DAYS, dateField, ic } from "../components/date-field.js";
 import { noAccent } from "../components/photos.js";
 import { iaOn, keyRow, fieldLabel } from "../components/search.js";
-import { TOP_SHEET, openSheet, renderSheet } from "../components/sheet.js";
+import { TOP_SHEET, confirm, openSheet, renderSheet } from "../components/sheet.js";
 import { readyVoice } from "../components/voice.js";
 import { $ } from "../core/constants.js";
 import { renderSheetLater } from "../core/events-input.js";
+import { INV_GONE, persist, refuse } from "../core/save.js";
 import { REFUND_DUE_DATE, S, clearRefund } from "../core/state.js";
 import { FDS, LONG_MONTHS, OTHER_UNTIL, findEntry, addYm, adjustWeekend, catOf, descriptionKey, paidKey, accountOf, accounts, dateInMonth, longDayText, businessDay, isContribution, isReversal, holiday, capitalize, recurringMonths, otherNumber, recById, ymFrom, ymToday } from "../helpers/cash-math.js";
 import { NF2, brl, clone, colorOk, fData, today, iso, pData, plural } from "../helpers/format.js";
@@ -25,6 +26,7 @@ import { PF } from "./pay.js";
 import { finOn } from "./purchase-simulator.js";
 import { refundDueDate, refundOn, refundOf } from "./refunds.js";
 import { hoursState } from "./salary-hours.js";
+import { joinAnd } from "./saving-tips.js";
 import { optionsField } from "./settings.js";
 import { NAME } from "../shared/text-sizes.js";
 
@@ -124,6 +126,38 @@ export function addContribution(d, x, had, inv) {
   if (diff && inv) setValue(inv, Math.max(0, round2(todayValue(inv, today(), d) + diff)), iso(today()));
   const r = x.pago && x.recorrencia && d.recorrencias.find(y => y.id === x.recorrencia);
   if (r) r.investimento = inv.id;
+}
+/** Onde o aporte já somou: { inv, valor }, ou null quando ele não está em nenhum investimento daqui. */
+const appliedIn = l => { const valor = l ? appliedOf(l) : 0, inv = valor && S.d.investimentos.find(i => i.id === l.investimento); return inv ? { inv, valor } : null; };
+/** Depois de salvar: o aporte aplicado mudou de valor (antes: o valor que ele tinha), e a pessoa diz se o investimento muda junto. */
+export function askAdjustInvestment(id, before) {
+  const l = S.d.lancamentos.find(x => x.id === id), at = l && l.pago ? appliedIn(l) : null, diff = at ? round2((+l.valor || 0) - at.valor) : 0;
+  if (!diff || (+l.valor || 0) === before) return;
+  confirm({
+    titulo: 'Ajustar o investimento?', botao: `${diff > 0 ? 'Somar' : 'Tirar'} ${brl(Math.abs(diff))}`,
+    texto: html`O aporte foi salvo com ${brl(l.valor)}, mas somou ${brl(at.valor)} em <b>${at.inv.nome}</b>.`,
+    acao: () => persist(d => {
+      const x = d.lancamentos.find(y => y.id === id), inv = d.investimentos.find(i => i.id === at.inv.id);
+      if (!x || !inv) refuse(INV_GONE);
+      addContribution(d, x, appliedOf(x), inv);
+    }, `${at.inv.nome} ajustado`, true),
+  });
+}
+/** Apagar um aporte que já somou num investimento: a pessoa diz se o valor sai de lá também. apagar(tirar): grava, com o tirar(d) junto. */
+export function askTakeFromInvestment(ls, remove) {
+  const from = new Map();
+  for (const l of ls) { const at = appliedIn(l); if (at) from.set(at.inv, round2((from.get(at.inv) || 0) + at.valor)); }
+  if (!from.size) return false;
+  choose({
+    titulo: 'Tirar do investimento?', texto: html`O que você vai apagar já somou ${asText(joinAnd([...from].map(([inv, v]) => `${brl(v)} em ${inv.nome}`)))}.`,
+    opcoes: [
+      { rotulo: 'Apagar e tirar do investimento', perigo: true, acao: () => remove(d => {
+        for (const [{ id }, v] of from) { const inv = d.investimentos.find(i => i.id === id); if (inv) setValue(inv, Math.max(0, round2(todayValue(inv, today(), d) - v)), iso(today())); }
+      }) },
+      { rotulo: 'Apagar só o lançamento', perigo: true, acao: () => remove(() => {}) },
+    ],
+  });
+  return true;
 }
 // no formulário, o aplicado que volta para a aplicar: quanto sai do investimento
 export function helpUndoContribution(f) {
