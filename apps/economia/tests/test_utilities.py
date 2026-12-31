@@ -90,6 +90,20 @@ class Sizes(Base):
         self.assertEqual(t("Papel Higiênico 12un"), (12, "un"))
         self.assertIsNone(t("Pão francês"))
 
+    def test_o_ponto_do_milhar(self):
+        t = self.S.name_size
+        self.assertEqual(t("Água Sanitária Aurora 1.000ml"), (1, "L"), "não é 1 ml")
+        self.assertEqual(t("Sabão em Pó Aurora 1.600 g"), (1.6, "kg"))
+        self.assertEqual(t("Água Sanitária Aurora 1.000ml c/ 6"), (6, "L"))
+        self.assertEqual(t("Leite Vaca Feliz 12x1.000ml"), (12, "L"))
+        self.assertEqual(t("Suco Doce Lar Pack 6 Unidades 1.000ml"), (6, "L"))
+        self.assertEqual(t("Leite Vaca Feliz 1.000 ml Pack 12 Unidades"), (12, "L"))
+        self.assertEqual(t("Palito de Dente Aurora 1.000 Unidades"), (1000, "un"))
+        self.assertEqual(t("Refrigerante Aurora 1.500 L"), (1.5, "L"), "em litro e quilo, o ponto pode ser a vírgula")
+        self.assertEqual(t("Frango Aurora 2.300kg"), (2.3, "kg"))
+        self.assertEqual(t("Fermento Aurora 0.500 g"), (0.0005, "kg"))
+        self.assertEqual(t("Tempero Aurora 2.5 g"), (0.0025, "kg"))
+
     def test_desconto_nao_e_pacote(self):
         t = self.S.name_size
         self.assertEqual(t("Detergente 500ml com 10% de desconto"), (0.5, "L"))

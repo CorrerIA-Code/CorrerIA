@@ -191,7 +191,7 @@ def _each_size(ti, o):
     if not ti or ti[1] == "un" or not to or to[1] != "un":
         return False
     for m in stores_direct.UNIT_NAME.finditer(str(o.get("produto") or "")):
-        x = money.measurement(m.group(1).replace(",", "."), size._unit_name(m.group(2)))
+        x = size.written_size(m.group(1), m.group(2))
         if x and x[1] == ti[1] and money.same_size(x[0], ti[0]):
             return True
     return False
