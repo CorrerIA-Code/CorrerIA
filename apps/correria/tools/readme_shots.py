@@ -101,13 +101,13 @@ def main():
             def page(tab=None):
                 pg = nav.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark", device_scale_factor=2, extra_http_headers=HDR)
                 pg.goto(url)
-                pg.wait_for_selector(".ch-msg.ia")
+                pg.wait_for_selector(".ch-msg.ai-mark")
                 pg.wait_for_timeout(500)
                 if tab:
                     pg.click('[data-a="mais"]')
                     pg.click('[data-a="opcoes"]')
-                    pg.wait_for_selector(".abas")
-                    pg.click(f'.abas [data-v="{tab}"]')
+                    pg.wait_for_selector(".tab-row")
+                    pg.click(f'.tab-row [data-v="{tab}"]')
                     pg.wait_for_timeout(500)
                 return pg
 
@@ -115,9 +115,9 @@ def main():
             pg.screenshot(path=f"{EXIT}/conversa.png")
             # a Ronda da casa na Sala: o que o app tem e a pergunta (a IA simulada lê o app)
             pg.click('[data-a="rondas"]')
-            pg.wait_for_selector(".ch-ronda-onde .btn")
-            pg.click(".ch-ronda-onde .btn >> text=Sala")
-            pg.wait_for_selector(".ch-ronda-t b >> text=Sala")
+            pg.wait_for_selector(".ch-round-where .btn")
+            pg.click(".ch-round-where .btn >> text=Sala")
+            pg.wait_for_selector(".ch-round-t >> text=Sala")
             pg.wait_for_timeout(600)
             pg.screenshot(path=f"{EXIT}/rondas.png")
             pg.close()
@@ -131,7 +131,7 @@ def main():
             pg.close()
             mcp_request()
             pg = page("mcp")
-            pg.wait_for_selector(".pedido")
+            pg.wait_for_selector(".request")
             pg.screenshot(path=f"{EXIT}/claude-gemini.png")
             pg.close()
             nav.close()

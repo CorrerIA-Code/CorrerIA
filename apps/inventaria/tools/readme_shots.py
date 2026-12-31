@@ -49,8 +49,7 @@ async def main():
         await pg.wait_for_selector(".kpis")
         await shot("graficos.png")
 
-        await pg.click("#g-valor > h2")  # Os cômodos em «Onde está o valor», fechado de início
-        await pg.click('#g-rooms a[href="#/c/sala"]')
+        await pg.goto(BASE + "#/c/sala")
         await pg.wait_for_selector(".rhead")
         await shot("comodo.png")
 

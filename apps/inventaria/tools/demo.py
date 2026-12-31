@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Casa de exemplo para as imagens do README: cômodos, itens e fotos ilustradas (nada da casa real).
 
-Uso: demo.py <pasta-de-saida>
+Uso: demo.py <pasta-de-saida>   (precisa do playwright e do Pillow: pip install playwright pillow)
 Gera <saida>/seed/inventario.json, seed/photos/*.jpg e seed/thumbs/*.jpg, prontos para o servidor
 usar como INV_SEED, e <saida>/ia.json com a resposta de exemplo da leitura por IA.
 """

@@ -11,7 +11,7 @@ PREVIEW_SHOT = "file://" + os.path.join(ROOT, "preview", "gerencia-previa.html")
 DOCS = os.path.join(ROOT, "docs")
 DAY = "2026-11-18T10:00:00-03:00"
 # o aviso "Exemplo. Para usar os seus valores, apague o exemplo." só existe na prévia
-NO_NOTICE = ".exemplo { display: none !important; }"
+NO_NOTICE = ".example { display: none !important; }"
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -35,8 +35,8 @@ with sync_playwright() as p:
     # Conversar com a IA, no Início: uma pergunta e um gasto, com o cartão de Confirmar
     pg.click('#nav [data-v="inicio"]')
     pg.wait_for_timeout(400)
-    pg.locator('.cab [data-a="chat"]').first.click()
-    pg.wait_for_selector(".ch-vazio")
+    pg.locator('.header [data-a="chat"]').first.click()
+    pg.wait_for_selector(".ch-empty")
     for text in ["Quais são as próximas contas?", "Gastei 45 no mercado no cartão"]:
         pg.fill("#ch-txt", text)
         pg.click('[data-a="ch-enviar"]')
