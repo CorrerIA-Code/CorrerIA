@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.287.7
+
+- **Computador**: as caixas de escolhas, a do dia e a do horário abrem no meio da janela, com o menu aberto ou recolhido.
+
 ## 1.287.6
 
 - **Tela cheia no tema claro**: os números dos quadros e o conselho da qualidade do ar se leem.

@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.243.7
+
+- **Tema claro**: os ícones do tempo e do que é de hoje se leem em todas as cores.
+- **Tema escuro**: o **Desfazer** dos avisos se lê em todas as cores.
+- **Chaves para os módulos**: o erro diz o nome da opção que está desligada.
+
 ## 1.243.6
 
 - **Como faço para…?**: a Conversa volta a responder em computadores comuns.

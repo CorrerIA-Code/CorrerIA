@@ -1,5 +1,14 @@
 # Mudanças
 
+## 2.213.7
+
+- **Tarefa concluída**: levada para outra lista, chega concluída, sem contar os pontos de novo.
+- **Apagados**: de duas tarefas com o mesmo nome, volta só a que você tocou, e a outra continua lá.
+- **Avisar o que vence hoje**: se uma lista não responder, o aviso espera por ela até meia hora e diz qual faltou. Uma lista que você não usa mais não segura o aviso se estiver escondida.
+- **Backup**: se uma lista não responder, como a da Alexa, o aviso diz qual ficou de fora, e o automático espera por ela até um dia. Restaurar com uma lista sem resposta não põe mais as tarefas dela em dobro.
+- **Consertos**: o gasto que vai para o GerencIA mantém o nome de quem consertou.
+- **Computador**: a caixa de escolhas abre no meio da janela, com o menu aberto ou recolhido.
+
 ## 2.213.6
 
 - **Tarefa que se repete**: volta a mesma depois de o módulo ficar desligado à noite. Antes, nascia outra igual. A de dia útil, feita atrasada no fim de semana, não pula mais o mês.

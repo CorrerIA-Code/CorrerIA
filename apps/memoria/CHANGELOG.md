@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.157.6
+
+- **Pela IA**: antes de ela trocar o texto de uma folha, o que você tinha escrito fica em **Versões desta folha**.
+- **Mais opções pela IA**: ela muda também o **Fica no Agora**, o **Gemini Notebook** e o **Só eu vejo** («deixa o Diário só para mim»).
+- **Sensor da folha de agora**: mostra a mesma folha que o **Agora** abre.
+- **Computador**: a caixa de escolhas abre no meio da janela, com o menu aberto ou recolhido.
+
 ## 1.157.5
 
 - **Sensor do próximo bloco**: diz a hora de hoje. Antes, podia dizer a de amanhã.

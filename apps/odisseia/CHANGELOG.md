@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.124.6
+
+- **Nomes compridos**: o título aparece inteiro nas listas.
+- **Tema escuro**: o **Desfazer** dos avisos se lê em todas as cores.
+
 ## 0.124.5
 
 - **Conversa**: o **Adicionar mais** se lê no tema claro.

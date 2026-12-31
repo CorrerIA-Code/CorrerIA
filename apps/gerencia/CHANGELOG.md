@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.254.7
+
+- **Voltar**: de uma tela de **Mais**, como **Benefícios**, volta para o lugar exato em que você estava.
+- **Tema escuro**: o visto do que já foi pago se lê sobre o verde.
+
 ## 1.254.6
 
 - **Uso do limite dos cartões**: os Gráficos guardam todos os meses. Antes, o mais velho saía depois de 3 anos.

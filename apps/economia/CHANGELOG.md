@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.200.6
+
+- **Conversa**: põe na lista todos os produtos que você pedir. O **Fazer todas** põe todos com um toque.
+- **Escolher a marca pela IA**: ela vê todas as marcas. Antes, só as 12 primeiras.
+- **Tema escuro**: o **Desfazer** dos avisos se lê em todas as cores.
+
 ## 1.200.5
 
 - **Combustíveis**: os postos seguem a distância inteira do **Onde**. Antes, paravam em 30 km. O posto daqui não aparece mais com a distância de um de outra cidade.

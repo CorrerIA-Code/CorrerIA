@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.267.6
+
+- **Nomes compridos**: aparecem inteiros nas barras dos Gráficos e do Relatório e em **Quem recebe**.
+
 ## 1.267.5
 
 - **Gráficos**: o módulo guarda os números de todos os meses. Antes, o mais velho saía depois de 3 anos.
