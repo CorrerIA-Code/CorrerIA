@@ -293,6 +293,20 @@ async def main():
             # Editar (o nome e o ícone) e apagar
             await opens(pg, "Compra semanal")
             check(await pg.inner_text('#lists-extra [data-lren]') == "Editar", "Editar")
+            # só o ícone também é uma mudança: fechar pergunta; tocado de novo, volta ao que era e não pergunta
+            for opener in ("#lists-extra [data-lren]", "#lists-bar [data-lnova]"):
+                await pg.click(opener)
+                await pg.click('#list-form [data-lic="🥦"]')
+                await pg.click("#window-x")
+                check(await pg.locator("#leave-window").is_visible(), f"só o ícone mudou: fechar pergunta «Salvar as mudanças?» ({opener})")
+                await pg.click("#leave-discard-button")
+                await pg.wait_for_timeout(300)
+                await pg.click(opener)
+                await pg.click('#list-form [data-lic="🥦"]')
+                await pg.click('#list-form [data-lic="🥦"]')
+                await pg.click("#window-x")
+                await pg.wait_for_timeout(300)
+                check(await pg.locator("#leave-window").is_hidden() and await pg.locator("#window").is_hidden(), f"o ícone de antes: fecha sem perguntar ({opener})")
             await pg.click('#lists-extra [data-lren]')
             await pg.fill("#list-name", "Semanal")
             ics = await pg.evaluate("[...document.querySelectorAll('#list-form .list-icons .pick')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })")

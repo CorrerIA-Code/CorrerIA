@@ -88,7 +88,7 @@ export function listName(id){ var l = state.listas.filter(function(x){ return x.
 export function icList(id){ var l = listObj(id); return l && l.icone || IC_PICK.lista; }
 function listLabel(id){ var l = listObj(id); return (l && l.icone ? l.icone + ' ' : '') + listName(id); }
 function listIcons(sel){
-  return html`<div class="list-icons" role="group" aria-label="Ícone da lista">${LIST_ICONS.map(function(ic){
+  return html`<div class="list-icons" data-sujo="${sel || ''}" role="group" aria-label="Ícone da lista">${LIST_ICONS.map(function(ic){
     return html`<button type="button" class="pick" data-lic="${ic}" aria-pressed="${ic === sel}">${ic}</button>`;
   })}</div>`;
 }
