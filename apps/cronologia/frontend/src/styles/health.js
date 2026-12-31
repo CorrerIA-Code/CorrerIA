@@ -141,7 +141,6 @@ export const healthStyles = css`
     padding: 8px 14px;
     border: 1.5px solid color-mix(in srgb, var(--rv-late) 55%, transparent);
     border-radius: 14px;
-    background: var(--rv-card);
     color: var(--rv-late);
     font-size: 14px;
     line-height: 1.4;

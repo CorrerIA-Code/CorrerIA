@@ -107,7 +107,7 @@ export const panelWideStyles = css`
   .wall-tp-air small {
     display: block;
     font-size: 14px;
-    color: var(--rv-ink);
+    color: var(--rv-text);
   }
   .wall-tp-air.bad b,
   .wall-tp-air.bad .i {

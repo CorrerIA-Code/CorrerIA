@@ -453,7 +453,6 @@ export const awayStyles = css`
     padding: 10px 12px;
     border-radius: 12px;
     border: 1px solid var(--rv-line);
-    background: var(--rv-card);
   }
   .flight-info {
     min-width: 0;
@@ -543,7 +542,7 @@ export const awayStyles = css`
   .airlabs-quota-v {
     font-size: 16px;
     font-weight: 700;
-    color: var(--rv-ink);
+    color: var(--rv-text);
     font-variant-numeric: tabular-nums;
   }
   .airlabs-quota-r {
