@@ -48,8 +48,11 @@ async def body(r, p):
             r.eq([(x["texto"], x["app"]) for x in item_list], [("A feira é no sábado", "ResolvIA"), ("Creme é sempre da categoria Higiene", "InventarIA")], "e fica na pasta share, para todos os apps")
             await pg.click('[data-act="mem-add"]')
             await pg.locator(".toast", has_text="Escreva o que é para lembrar.").wait_for(timeout=8000)
+            r.eq(await pg.input_value("#mem-texto"), "", "guardada, a frase sai do campo")
+            await pg.fill("#mem-texto", "O pão é o da padaria")
             await card.locator('[data-act="mem-del"]').nth(1).click()
             await pg.locator(".toast", has_text="Apagado da memória").wait_for(timeout=8000)
+            r.eq(await pg.input_value("#mem-texto"), "O pão é o da padaria", "apagar outra não leva o que se escreve")
             r.eq(await card.locator(".mem-list li").count(), 1, "apagar tira da lista")
             # a frase que se escreve não sai quando outro aparelho muda o inventário, nem ao apagar outra
             await pg.fill("#mem-texto", "Outra frase")
