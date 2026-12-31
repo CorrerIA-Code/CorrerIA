@@ -117,6 +117,20 @@ async def body(r, p):
          ["Não ouvi nada. Toque no microfone e fale.", "cancel", "O microfone está bloquead", True, "cancel"],
          "o microfone da Conversa: sem ouvir, sem permissão, o que foi falado, o Cancelar e fechar ouvindo")
 
+    # -- a resposta que demora: a Nova conversa a deixa para trás; a janela fechada e aberta de novo a recebe; o que se fala enquanto isso fica na caixa
+    r.eq(await js("""const res = [];
+        let solta = null; F('POST', '^api/chat$', () => new Promise((ok) => { solta = ok; }));
+        T.CHAT.msgs = []; T.openChat(); await dorme(100);
+        await envia('Primeira Exemplo', 60); await toca('[data-new]'); solta({ reply: 'Atrasada Exemplo' }); await dorme(100); res.push(msgs().join(' / '));
+        T.CHAT.msgs = []; await envia('Segunda Exemplo', 60); await toca('[data-x]', 200); T.openChat(); await dorme(100);
+        solta({ reply: 'Resposta Exemplo' }); await dorme(150); res.push(msgs().join(' / '));
+        window.INV_RECORDER = class { constructor() {} async start() {} stop() { return new Int16Array(16000); } cancel() {} };
+        const raw0 = T.API.raw; T.API.raw = async () => ({ text: 'Falada Exemplo' });
+        await envia('Terceira Exemplo', 60); await toca('[data-mic]'); await toca('[data-mic]', 300);
+        solta({ reply: 'Ok' }); await dorme(150); res.push(msgs().slice(-1)[0], chat().querySelector('[data-chat]').t.value);
+        T.API.raw = raw0; await toca('[data-x]', 150); delete window.INV_RECORDER; T.CHAT.msgs = []; return res"""),
+         ["", "Segunda Exemplo / Resposta Exemplo", "Ok", "Falada Exemplo"], "a resposta que demora não se perde nem cai na conversa seguinte")
+
     # -- os erros do microfone, o cartão do Falar, o separar o que foi falado
     r.eq(await js("""const res = [];
         for (const e of [{ name: 'SecurityError' }, { name: 'NotFoundError' }, { name: 'OverconstrainedError' }, { name: 'NotReadableError' }, { message: 'm' }, null, { name: 'Outro' }])

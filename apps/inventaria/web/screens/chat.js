@@ -39,7 +39,9 @@ window.abreCaminho.mapa = screenMap; // o teste abre cada caminho do manual
 export const openPath = (v) => { const names = v.split("/").map(decodeURIComponent).filter(Boolean).slice(0, 8); return window.abreCaminho.ir(names, screenMap(names)); };
 const answerScreens = (m) => chunks((m.caminhos || []).filter((c) => window.abreCaminho.sabe(c, screenMap())).map((c) => html`<div class="msg-screen">${sectionIcon("pin")}
     <span class="msg-screen-t"><b>${c[c.length - 1]}</b><small>${c.slice(0, -1).join(" › ")}</small></span><button type="button" class="btn" data-abrir="${c.map(encodeURIComponent).join("/")}">${ic("chev")}Abrir</button></div>`));
-const CHAT = { msgs: [], busy: false };
+// turn: a pergunta que espera a resposta (a Nova conversa a deixa para trás); show: desenha a janela aberta agora; kept: os arquivos de uma pergunta
+// que falhou com a janela fechada
+const CHAT = { msgs: [], busy: false, turn: null, show: null, kept: [] };
 function chatScreen() {
   const sc = { view: base.name };
   if (sheet && sheet.itemId && D.itemById.has(sheet.itemId)) { sc.view = "item"; sc.item = sheet.itemId; }
@@ -140,7 +142,7 @@ export function openChat() {
   const sc = chatScreen();
   let rec = null;
   // a parte de baixo: o menu do clipe, as perguntas prontas (ou a edição delas) e os arquivos escolhidos
-  const U = { menu: false, quick: false, ed: null, files: [], fonte: "" };
+  const U = { menu: false, quick: false, ed: null, files: CHAT.kept.splice(0), fonte: "" };
   const entry = openDialog({
     cls: "modal chat", label: "Conversa",
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("chat", "Conversa")}</h2>
@@ -156,7 +158,7 @@ export function openChat() {
             <button type="button" class="btn icon chat-q" data-quick aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="false" hidden>${ic("spark")}<span class="cb-n">Perguntas prontas</span></button>
             <span data-slot="pri"></span></div>
         </form></div>`,
-    onClose: () => { if (rec) { rec.cancel(); rec = null; } document.removeEventListener("keydown", f3); },
+    onClose: () => { if (rec) { rec.cancel(); rec = null; } CHAT.show = null; document.removeEventListener("keydown", f3); },
     // ouvindo, ou com o menu do clipe (ou as perguntas prontas) aberto, o Voltar só para o microfone ou fecha o menu ("se
     // cliquei no botão anexos e clico em voltar, ele deve fechar a parte de anexos e não sair da tela"); ovSync
     over: () => !!rec || U.menu || !!(CHAT.msgs.length && (U.quick || U.ed)),
@@ -223,6 +225,7 @@ export function openChat() {
   };
   const grow = () => { ta.style.height = "auto"; ta.style.height = `${Math.min(140, ta.scrollHeight + 2)}px`; };
   async function ask(files = []) {
+    const turn = CHAT.turn = {};
     CHAT.busy = true; render();
     try {
       const body = { messages: CHAT.msgs.filter((m) => !m.error).map(({ role, text, anexos: attachments }) => (attachments ? { role, text, anexos: attachments } : { role, text })), screen: sc };
@@ -230,14 +233,17 @@ export function openChat() {
       if (much) throw new Error(much);
       if (files.length) body.anexos = files.map((f) => ({ nome: f.nome, b64: f.b64 }));
       const res = await API.post("api/chat", body);
+      if (CHAT.turn !== turn) return;
       CHAT.msgs.push({ role: "assistant", text: res.reply || "", caminhos: res.caminhos });
     } catch (e) {
+      if (CHAT.turn !== turn) return;
       CHAT.msgs.push({ role: "assistant", text: e.message, error: true });
-      if (files.length && !U.files.length) U.files = files; // o arquivo volta, para mandar de novo
+      CHAT.kept = files; // o arquivo volta, para mandar de novo
     }
     CHAT.busy = false;
-    if (document.contains(dlg)) { render(); ta.focus(); }
+    if (CHAT.show) CHAT.show(); // a janela pode ser outra: fechou e abriu de novo enquanto esperava
   }
+  CHAT.show = () => { if (!U.files.length) U.files = CHAT.kept.splice(0); CHAT.kept = []; render(); ta.focus(); };
   // ready: uma pergunta pronta, num toque, que não mexe no que está escrito na caixa
   function send(text, ready = false) {
     const t = String(text || "").trim(), files = U.files;
@@ -291,8 +297,11 @@ export function openChat() {
       pri();
       if (pcm.length < VOICE_RATE * 0.4) { toast("Não ouvi nada. Toque no microfone e fale."); return; }
       const mic = $("[data-mic]", dlg); if (mic) travar(mic);
-      try { const res = await API.raw("POST", "api/voice", pcm); send(res.text || ""); }
-      catch (e) { fail(e); }
+      try {
+        const said = String((await API.raw("POST", "api/voice", pcm)).text || "").trim();
+        // com outra pergunta esperando a resposta, ou algo já escrito, o que se falou fica na caixa: mandar agora o perderia
+        if (CHAT.busy || ta.value.trim()) { ta.value = [ta.value.trim(), said].filter(Boolean).join("\n"); grow(); pri(); } else send(said);
+      } catch (e) { fail(e); }
       finally { const m = $("[data-mic]", dlg); if (m) m.disabled = false; }
       return;
     }
@@ -321,7 +330,7 @@ export function openChat() {
   dlg.addEventListener("click", (e) => {
     const t = e.target;
     if (t.closest("[data-x]")) { requestClose(entry, { force: true }); return; }
-    if (t.closest("[data-new]")) { CHAT.msgs = []; Object.assign(U, { quick: false, menu: false }); render(); if (!COARSE) ta.focus(); return; }  // No celular, sem o teclado
+    if (t.closest("[data-new]")) { CHAT.msgs = []; CHAT.turn = null; CHAT.busy = false; Object.assign(U, { quick: false, menu: false }); render(); if (!COARSE) ta.focus(); return; }  // No celular, sem o teclado
     const screen = t.closest("[data-abrir]");
     if (screen) { // depois de a Conversa sair (com a entrada dela no histórico)
       const before = entry.onClose;
