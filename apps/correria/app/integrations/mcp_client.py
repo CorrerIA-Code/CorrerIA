@@ -9,6 +9,7 @@ tem nome de leitura (get_, list_…). Quem administra pode dispensar o Sim de um
 endereço com que foi salvo: sem seguir desvio, e fora da rede de casa só por https.
 
 As listas são lidas num fio (`laco`): a tela e a Conversa usam a última que deu certo."""
+import http.client
 import ipaddress
 import json
 import re
@@ -298,13 +299,15 @@ class Client:
             raise McpError(TIMED_OUT) from None
         except (urllib.error.URLError, OSError, ValueError) as e:
             raise McpError(TIMED_OUT if isinstance(getattr(e, "reason", None), TimeoutError) else NO_ARRIVAL) from None
+        except http.client.HTTPException as e:  # a resposta veio pela metade, ou não é HTTP
+            raise McpError(NOT_MCP if isinstance(e, http.client.BadStatusLine) else ERRORED) from None
 
     @staticmethod
     def _error_in(answer):
         """O erro do JSON-RPC no corpo de um 400 ou 404: na era sem sessão, o porquê da recusa vem ali."""
         try:
             m = json.loads(answer.read(MAX_ERROR))
-        except (OSError, ValueError):
+        except (http.client.HTTPException, OSError, ValueError):
             return {}
         return m["error"] if isinstance(m, dict) and isinstance(m.get("error"), dict) else {}
 

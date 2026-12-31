@@ -175,6 +175,19 @@ class TheClient(WithServer):
         s.slow, s.response = 0, {"error": {"code": -32602, "message": "Unknown tool"}}
         self.refusal("O MCP respondeu: Unknown tool", M.Client(s.url, "", "1").use, "x", {})
 
+    def test_o_mcp_que_cai_no_meio_da_resposta(self):
+        """Em pedaços, a resposta cortada não é um OSError: o erro passava por tudo, e a pergunta inteira na Conversa falhava."""
+        s = self.server()
+        c = M.Client(s.url, "", "1")
+        c.tools()
+
+        def cut(h, _msg):
+            h.wfile.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n40\r\n{\"jsonrpc\"")
+        s.answers = cut
+        self.refusal(M.ERRORED, c.use, "HassTurnOn", {})
+        s.answers = lambda h, _msg: h.wfile.write(b"SSH-2.0-OpenSSH_9.9\r\n")
+        self.refusal(M.NOT_MCP, M.Client(s.url, "", "1").tools)
+
     def sessionless(self, **k):
         s = Sessionless(**k)
         self.addCleanup(s.close)
