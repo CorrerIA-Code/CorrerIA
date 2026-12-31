@@ -1271,6 +1271,10 @@ class TestPhoneNotice(Base):
         self.assertEqual(S.send_message_note("Todos", "Jantar às 20h", ana), "Recado enviado para Beto: «Jantar às 20h».")
         self.assertEqual(S.send_message_note("todos", "Oi"), "Recado enviado para Ana e Beto: «Oi».")
         self.assertEqual(self.gone_notices()[-1][1]["title"], "CorrerIA · 💬 Recado")
+        two = [dict(self.STATES[0], entity_id=f"person.{x}", attributes={**self.STATES[0]["attributes"], "friendly_name": f"Maria {x.title()}", "user_id": f"u-{x}"}) for x in ("clara", "eduarda")]
+        with mock.patch.object(S, "people_with_phone", return_value=[{"id": x["entity_id"], "nome": x["attributes"]["friendly_name"], "celulares": ["mobile_app_x"]} for x in two]):
+            with self.assertRaisesRegex(S.house_assist.HomeError, "Há mais de uma pessoa com esse nome: Maria Clara, Maria Eduarda. Diga qual."):
+                S.send_message_note("Maria", "Oi", ana)
         for to, error in (("Dora", "Dora não é uma pessoa da casa. As pessoas: Ana, Beto, Caio."), ("caio", "Caio não tem celular para receber avisos")):
             with self.assertRaisesRegex(S.house_assist.HomeError, error):
                 S.send_message_note(to, "oi", ana)
