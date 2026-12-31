@@ -242,6 +242,25 @@ test("o sino do Home Assistant vira um aviso para quem administra", async (t) =>
   assert.equal((await bell("outro", d))[0], 400);
 });
 
+test("depois de o site reiniciar, o aviso já feito sai do celular, e o do sino não toca de novo", async (t) => {
+  const c = await open(t), a = browser(c.push.url, "ana"), bell = { notification_id: "correria_ronda", message: "Ronda da cozinha: sem fazer há mais de 7 dias." };
+  c.avisos.ligar(ANA, a.assinatura);
+  await c.avisos.doSend(c.servico(ANA), { title: "Remédio", message: "Vitamina D da Ana", data: { tag: "dose-1" } });
+  await c.avisos.sino("create", bell);
+  assert.equal(c.push.veio.length, 2);
+  assert.doesNotMatch(fs.readFileSync(path.join(c.pasta, "avisos.json"), "utf8"), /Vitamina|cozinha/, "o texto dos avisos não fica no arquivo");
+  const again = c.novo();
+  await again.sino("create", bell);
+  assert.equal(c.push.veio.length, 2, "o mesmo texto não toca de novo");
+  await again.doSend(c.servico(ANA), { message: "clear_notification", data: { tag: "dose-1" } });
+  assert.deepEqual(a.abrir(c.push.veio[2].corpo), { tira: "dose-1" });
+  await c.novo().doSend(c.servico(ANA), { message: "clear_notification", data: { tag: "dose-1" } });
+  assert.equal(c.push.veio.length, 3, "já saiu: não há o que tirar");
+  // o que já não está na tela, ou é de um aparelho que saiu, não fica guardado
+  again.didPlay(ANA, { acao: "feito", tag: "sino-correria_ronda" });
+  assert.deepEqual(again.d.noAr, {});
+});
+
 test("com a base no Home Assistant, os aparelhos do site entram junto com os celulares de lá", async (t) => {
   const c = await open(t, "ha"), a = browser(c.push.url, "ana");
   c.ha.estados[0].attributes.device_trackers = ["device_tracker.celular_da_ana"];

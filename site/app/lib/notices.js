@@ -13,6 +13,7 @@ export const EVENT = "mobile_app_notification_action";
 const DAY = 24 * 60 * 60; // em segundos: um aviso que não chega em um dia não serve mais
 const STORES = 90 * DAY * 1000; // como uma sessão
 const MAX_UNKNOWN = 20; // os serviços desconhecidos que entram no registro, um por vez que o site liga
+const MAX_ON_SCREEN = 500; // os avisos que o site lembra estarem na tela de um aparelho
 const COMMAND = /^(?:command_|request_location_update$|delete_alert$|update_|TTS$)/; // ordens ao aplicativo do Home Assistant: um navegador não faz
 const DID_NOT_GO = "O aparelho não recebeu o aviso.";
 const NAO_RECEBE = "Este navegador não recebe os avisos do site. Use o Chrome, o Edge, o Firefox ou o Safari.";
@@ -21,6 +22,8 @@ const DESCONHECIDO = "O site não manda avisos para este navegador. Use o Chrome
 const error = (code, sentence) => Object.assign(new Error(sentence), { codigo: code });
 const b64 = (b) => Buffer.from(b).toString("base64url");
 const cuts = (t, n) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
+/** O que se guarda de um aviso que está na tela: só o bastante para saber se o próximo é igual, nunca o texto dele. */
+const markOf = (v) => crypto.createHash("sha256").update(`${v.titulo}\n${v.texto}`).digest("base64url").slice(0, 22);
 const idOf = (service) => (/^mobile_app_site_([a-f0-9]{8})$/.exec(String(service)) || [])[1];
 
 // ---- a chave do site e o que vai cifrado
@@ -91,11 +94,23 @@ export class Notices {
     this.d = read(this.arq, null) || { chaves: newKeys(), aparelhos: [] };
     this.deNovo = 3000; // o quanto esperar para mandar de novo a um registro que acabou de nascer
     this.idOf = () => ""; // o id que este aparelho já tem no device.js: o server.js põe
-    this.noAr = new Map(); // o aparelho e a tag → o texto que está na tela dele, até onde se sabe
+    this.noAr = new Map(Object.entries(this.d.noAr || {})); // o aparelho e a tag → a marca do aviso que está na tela dele, até onde se sabe
   }
 
   _persist() {
     write(this.arq, this.d);
+  }
+
+  /** Guarda o que está nas telas: depois de o site reiniciar, o aviso já feito ainda sai do celular, e o do sino não toca de novo. */
+  _persistOnScreen() {
+    const known = new Set(this.d.aparelhos.map((a) => a.id));
+    this.noAr = new Map([...this.noAr].filter(([k]) => known.has(k.split(" ")[0])).slice(-MAX_ON_SCREEN));
+    this.d.noAr = Object.fromEntries(this.noAr);
+    try {
+      this._persist();
+    } catch (e) {
+      this.log("Avisos: não consegui guardar o que está nas telas:", e.message); // o aviso já saiu
+    }
   }
 
   get chave() {
@@ -209,7 +224,10 @@ export class Notices {
 
   async _to(a, v, d = {}) {
     const no = `${a.id} ${v.tira || v.tag}`;
-    if (v.tira && !this.noAr.delete(no)) return; // nunca saiu daqui: não há o que tirar
+    if (v.tira) {
+      if (!this.noAr.delete(no)) return; // nunca saiu daqui: não há o que tirar
+      this._persistOnScreen();
+    }
     const hdr = { authorization: sign(this.d.chaves, a.endereco, this.agora()), "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: String(Number(d.timeout) > 0 ? Math.min(DAY, Math.round(Number(d.timeout))) : DAY), urgency: high(d) ? "high" : "normal" };
     // o mesmo assunto toma o lugar do que espera o aparelho ligar: um lembrete já feito nem chega a aparecer
     if (v.tira || v.tag) hdr.topic = b64(crypto.createHash("sha256").update(v.tira || v.tag).digest()).slice(0, 32);
@@ -225,7 +243,10 @@ export class Notices {
       if ([404, 410].includes(r.status)) this._remove((x) => x.id === a.id); // o navegador deixou de receber
       throw error("home_assistant_error", DID_NOT_GO);
     }
-    if (v.tag) this.noAr.set(no, `${v.titulo}\n${v.texto}`);
+    if (!v.tag) return;
+    this.noAr.delete(no); // o de agora vai para o fim: quando passa do limite, saem os mais velhos
+    this.noAr.set(no, markOf(v));
+    this._persistOnScreen();
   }
 
   async testar(session) {
@@ -244,7 +265,7 @@ export class Notices {
     if (!["create", "dismiss"].includes(service)) throw error("service_not_found", `O serviço persistent_notification.${service} não existe.`);
     if (!data.notification_id) throw error(INVALID, "Falta o nome do aviso.");
     const who = new Set(await this.admins()), v = service === "dismiss" ? { tira: `sino-${data.notification_id}` } : doApp(fromBell(data));
-    const to = this.vivos().filter((a) => who.has(a.login) && (v.tira || this.noAr.get(`${a.id} ${v.tag}`) !== `${v.titulo}\n${v.texto}`));
+    const to = this.vivos().filter((a) => who.has(a.login) && (v.tira || this.noAr.get(`${a.id} ${v.tag}`) !== markOf(v)));
     await Promise.all(to.map((a) => this._to(a, v).catch((e) => {
       if (!e.codigo) throw e; // o que não chegou num aparelho não segura os outros
     })));
@@ -256,7 +277,7 @@ export class Notices {
     const a = this.daSessao(session), t = String(action || "");
     if (!a) throw new Refusal("Este aparelho não recebe os avisos do site.");
     if (!t || t.length > 200) throw new Refusal("Não entendi o botão.");
-    this.noAr.delete(`${a.id} ${tag}`); // o aviso tocado sai da tela
+    if (this.noAr.delete(`${a.id} ${tag}`)) this._persistOnScreen(); // o aviso tocado sai da tela
     this.emitir(EVENT, { action: t, tag: String(tag || ""), device_id: `site_${a.id}` }, login);
   }
 }
