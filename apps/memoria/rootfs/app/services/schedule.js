@@ -131,7 +131,8 @@ export function currentAt(entries, min) {
   const group = entries.filter((e) => e.min === start && (!e.dur || since < e.dur));
   if (!group.length) return null;
   const dur = groupDur(group);
-  return { min: start, entries: group, main: group[0], end: dur ? (start + dur) % 1440 : null };
+  const next = Math.min(...entries.map((e) => (e.min - start + 1440) % 1440 || 1440)); // o próximo horário toma o lugar deste, mesmo antes do fim
+  return { min: start, entries: group, main: group[0], end: dur ? (start + Math.min(dur, next)) % 1440 : null };
 }
 
 /** Quantas anotações (blocos e folhas) estão abertas agora, as do currentAt; 0 quando nada vale agora. */

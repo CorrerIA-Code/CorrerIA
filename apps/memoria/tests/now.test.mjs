@@ -149,6 +149,11 @@ test("Fica no Agora: past its time, nothing holds until the next start", () => {
   assert.equal(currentAt(buildSchedule(d), at(23)).min, at(19, 30), "Reforma até o próximo keeps 19:30 on");
   d.blocks[1].dur = 240;
   assert.equal(currentAt(buildSchedule(d), at(23)).end, at(23, 30));
+  // o próximo horário chega antes do fim: o bloco fica até ele, e não até o fim do tempo dele
+  const early = { blocks: [{ id: "b1", name: "Treino", times: ["08:00"], dur: 240 }, { id: "b2", name: "Reunião", times: ["10:00"], dur: 60 }, { id: "b3", name: "Sono", times: ["23:00"], dur: 1440 }], pages: [] };
+  assert.equal(currentAt(buildSchedule(early), at(9)).end, at(10));
+  assert.equal(currentAt(buildSchedule(early), at(10, 30)).end, at(11));
+  assert.equal(currentAt(buildSchedule(early), at(2)).end, at(8), "na virada do dia também");
   // only one time a day, over: the next is it, tomorrow
   const one = { blocks: [{ id: "b1", name: "Janta", times: ["18:00"], dur: 240 }], pages: [] };
   assert.equal(currentAt(buildSchedule(one), at(23)), null);
