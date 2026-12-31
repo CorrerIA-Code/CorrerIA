@@ -321,10 +321,27 @@ class Conversation(Scenario):
         self.assertEqual(S.valid_actions([{"tipo": "comprei", "produto": "leite"}], cfg), [], "dois itens batem: nenhuma")
         self.assertEqual(S.valid_actions([{"tipo": "comprei", "produto": "leite integral"}], cfg),
                          [{"tipo": "comprei", "produto": "Leite integral 1 L"}])
-        many_list = [{"tipo": "por_na_lista", "produto": f"Produto {i}"} for i in range(10)]
-        self.assertEqual(len(S.valid_actions(many_list, {"lista": []})), 6, "no máximo 6")
+        many_list = [{"tipo": "por_na_lista", "produto": f"Produto {i}"} for i in range(40)]
+        self.assertEqual(len(S.valid_actions(many_list, {"lista": []})), 40, "a compra ditada entra inteira")
         self.assertEqual(S.valid_actions({"tipo": "abrir"}, cfg), [], "fora de uma lista: nenhuma")
         self.assertEqual(S.valid_actions([{"tipo": "abrir", "produto": "minha lista"}], cfg), [{"tipo": "abrir", "tela": "lista"}])
+
+    def test_todos_os_produtos_pedidos_viram_acao(self):
+        S, ha = self.S, self.ha
+        put = lambda n: [{"tipo": "por_na_lista", "produto": f"Produto {i}"} for i in range(n)]
+        ha.ai_answers("Conversa", {"resposta": "Confira a lista.", "acoes": put(30)}, 1)
+        self.prepares()
+        r = self.conversation("põe estes 30 produtos na lista")
+        self.assertEqual([a["produto"] for a in r["acoes"]], [f"Produto {i}" for i in range(30)])
+        self.assertEqual(r["resposta"], "Confira a lista.")
+        prompt = ha.ai_calls[-1]["instructions"]
+        self.assertIn("Uma ação para cada coisa que a pessoa pediu", prompt)
+        self.assertNotIn("No máximo 4 ações", prompt)
+        # além da proteção, o que ficou de fora é dito
+        ha.ai_answers("Conversa", {"resposta": "Confira a lista.", "acoes": put(S.MAX_CHAT_ACTIONS + 3)})
+        r = self.conversation("e mais estes")
+        self.assertEqual(len(r["acoes"]), S.MAX_CHAT_ACTIONS)
+        self.assertEqual(r["resposta"], "Confira a lista.\n(Mais 3 ficam para depois: peça de novo.)")
 
     def test_resposta_em_texto_solto_e_em_bloco(self):
         S, ha = self.S, self.ha

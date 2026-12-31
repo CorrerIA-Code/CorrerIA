@@ -227,6 +227,8 @@ de IA (`conversation_ai`: a de fotos, a de busca ou a opção do add-on, só `ai
 nunca `conversation.*`. A resposta pedida é `{"resposta", "acoes"}`; texto solto também vale como resposta. As ações
 (`por_na_lista`, `tirar_da_lista`, `comprei`, `buscar`, `abrir`) passam por `valid_actions`: item da lista pelo nome
 normalizado (ou o único que contém o nome), produto novo só se não estiver na lista, tela que existe, sem repetidas.
+Todas as que a pessoa pediu entram (`MAX_CHAT_ACTIONS` é só proteção, e o que passa dela é dito na resposta); a página mostra as 6
+primeiras (`ACTIONS_SHOWN`), o resto no **Ver mais**, e o **Fazer todas** (`doAllChat`) faz as que faltam com um Salvar só.
 Uso contado como `conversa`. **Vale a pena?** (cada oferta, 1.6.0) manda `web: true`: o uso vira `avaliar`, e `conversation_ai(web=True)` prefere a IA de busca (a de fotos depois), sempre só `ai_task.*`; as instruções pedem o veredito (Vale a pena, Depende ou Não vale) com a nota, as avaliações, as reclamações e o preço de costume pela busca na web. A página guarda a conversa no `localStorage` do aparelho (`ofertas-bairro:chat`, 40 mensagens). As perguntas prontas (`renderSug`) são botões em linhas (`.chat-sug-l`, um embaixo do outro, com o ✨ `SVG_GLOW` na frente), como nos outros apps.
 
 ### Leitura de fotos

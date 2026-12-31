@@ -20,7 +20,7 @@ CHAT_SCREENS = {"lista": "Agora", "roteiro": "Roteiro", "ofertas": "Ofertas", "m
 SCREEN_NAMES = {"lista": "lista", "minha lista": "lista", "roteiro": "roteiro", "ofertas": "ofertas", "oferta": "ofertas", "mais": "mais"}
 ITEM_ACTIONS = ("por_na_lista", "tirar_da_lista", "comprei", "buscar")
 WEEKDAYS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
-MAX_CHAT_ACTIONS = 6
+MAX_CHAT_ACTIONS = 500  # como no ResolvIA e no CronologIA: o que a pessoa pediu entra inteiro
 MAX_CHAT_ITEMS, MAX_CHAT_HIST, MAX_CHAT_COUPONS = 80, 15, 10
 
 
@@ -172,7 +172,8 @@ def chat_instructions(context, messages, files=0, manual=""):
         "- comprei (produto): registrar que comprou hoje um item da lista, com o nome igual ao da lista.\n"
         "- buscar (produto): procurar agora o preço de um item da lista, com o nome igual ao da lista.\n"
         "- abrir (tela): abrir uma tela do EconomIA: lista, roteiro, ofertas ou mais.\n"
-        f"No máximo {MAX_CHAT_ACTIONS - 2} ações, só as que a pessoa pediu ou que ajudam de verdade; para uma pergunta, nenhuma.\n\n"
+        "Uma ação para cada coisa que a pessoa pediu, sem deixar nenhuma de fora: 12 produtos pedidos são 12 ações. "
+        "Sem um pedido, sugira poucas, só as que ajudam de verdade; para uma pergunta, nenhuma.\n\n"
         "Responda só com um objeto JSON, sem texto fora dele:\n"
         '{"resposta": "o texto para a pessoa", "acoes": [{"tipo": "por_na_lista", "produto": "Café 500 g"}, {"tipo": "abrir", "tela": "ofertas"}]}\n'
         'Sem ações: "acoes": [].\n\n'
@@ -219,7 +220,7 @@ def valid_actions(actions, cfg):
         if key not in sights:
             sights.add(key)
             out.append(action)
-    return out[:MAX_CHAT_ACTIONS]
+    return out
 
 
 CHAT_FILE_KINDS = {"image/jpeg", "image/png", "image/webp", "application/pdf"}
@@ -281,4 +282,6 @@ def talk(datum):
     if not response.strip() and not actions:
         raise settings.SearchError("A IA não respondeu. Tente de novo.")
     paths = schema.MANUAL.paths(response) if manual else []  # as telas que a resposta diz: o botão Abrir
-    return {"resposta": response.strip(), "acoes": actions, **({"caminhos": paths} if paths else {})}
+    if len(actions) > MAX_CHAT_ACTIONS:  # As que não couberam não somem caladas
+        response = response.rstrip() + f"\n(Mais {len(actions) - MAX_CHAT_ACTIONS} ficam para depois: peça de novo.)"
+    return {"resposta": response.strip(), "acoes": actions[:MAX_CHAT_ACTIONS], **({"caminhos": paths} if paths else {})}

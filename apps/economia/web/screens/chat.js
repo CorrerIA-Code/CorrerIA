@@ -65,7 +65,7 @@ function actionOk(a){ return !!(a && CHAT_ACTION[a.tipo] && (a.tipo === 'abrir' 
   CHAT.sairam = !!(c && c.sairam);
   CHAT.msgs = arr(c && c.msgs).filter(function(m){ return m && (m.de === 'eu' || m.de === 'ia') && typeof m.texto === 'string'; })
     .map(function(m){ var an = m.de === 'eu' ? arr(m.anexos).filter(function(x){ return typeof x === 'string' && x; }) : [];
-      return {de:m.de, texto:String(m.texto || ''), acoes:m.de === 'ia' ? arr(m.acoes).filter(actionOk).slice(0, 6) : undefined, caminhos:m.de === 'ia' && arr(m.caminhos).length ? arr(m.caminhos).slice(0, 2) : undefined, web:m.web === true || undefined, anexos:an.length ? an : undefined}; });
+      return {de:m.de, texto:String(m.texto || ''), acoes:m.de === 'ia' ? arr(m.acoes).filter(actionOk) : undefined, caminhos:m.de === 'ia' && arr(m.caminhos).length ? arr(m.caminhos).slice(0, 2) : undefined, web:m.web === true || undefined, anexos:an.length ? an : undefined}; });
 })();
 // A Conversa inteira fica no aparelho. Se o espaço dele acabar, saem as mais antigas: um aviso na hora e, no lugar delas, uma frase que fica (CHAT.sairam)
 function storeChat(){
@@ -75,6 +75,9 @@ function storeChat(){
   CHAT.sairam = true; CHAT.msgs = CHAT.msgs.filter(function(m){ return m.de === 'erro' || kept.indexOf(m) >= 0; });
   toast('O espaço deste aparelho acabou: as mensagens mais antigas saíram da Conversa.');
 }
+// De um pedido comprido (a compra do mês), os botões à vista; os outros abrem no Ver mais, e o Fazer todas pega todos
+var ACTIONS_SHOWN = 6;
+function isPending(a){ return !a.feito && a.tipo !== 'abrir'; }
 function actionText(a, done){ return CHAT_ACTION[a.tipo][done ? 'feito' : 'faz'] + (a.tipo === 'abrir' ? TITLES[a.tela] : a.produto); }
 function fmtChat(t){ return excerpts(String(t || '').replace(/^#+\s*/gm, ''), /\*\*([^*\n]+)\*\*|\n/g, function(m){ return m[1] ? html`<b>${m[1]}</b>` : html`<br>`; }); }
 // As telas que a resposta diz, cada uma com o Abrir (o open-path.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
@@ -103,12 +106,13 @@ function renderChat(){
     if (i < hidden) return;
     if (m.de === 'eu'){ h = doMerge(h, html`<div class="chat-msg-body from-me">${arr(m.anexos).map(function(n){ return html`<p class="chat-msg-file">${SVG_CLIP}${n}</p>`; })}${m.texto ? html`<p>${m.texto}</p>` : ''}</div>`); return; }
     if (m.de === 'erro'){ h = doMerge(h, html`<div class="chat-msg-body error" role="alert">${m.texto} <button type="button" class="link" data-chat-repete="1">Tentar de novo</button></div>`); return; }
-    var actions = arr(m.acoes);
-    h = doMerge(h, html`<div class="chat-msg-body ai-mark">${m.texto ? html`<p>${fmtChat(m.texto)}</p>` : ''}${actions.length ? html`<div class="chat-msg-actions">${actions.map(function(a, j){
+    var actions = arr(m.acoes), shown = m.todas ? actions.length : ACTIONS_SHOWN, more = actions.length - shown, pending = actions.filter(isPending).length;
+    h = doMerge(h, html`<div class="chat-msg-body ai-mark">${m.texto ? html`<p>${fmtChat(m.texto)}</p>` : ''}${actions.length ? html`<div class="chat-msg-actions">${actions.slice(0, shown).map(function(a, j){
       var done = !!a.feito && a.tipo !== 'abrir';
       return html`<button type="button" class="chat-msg-action" data-chat-m="${i}" data-chat-a="${j}" ?disabled=${done}><svg viewBox="0 0 24 24" aria-hidden="true">${
         done ? SVG_DONE : CHAT_ACTION[a.tipo].ic}</svg><span>${actionText(a, done)}</span></button>`;
-    })}</div>` : ''}${chatScreens(m)}</div>`);
+    })}${more > 0 ? html`<button type="button" class="ghost big" data-chat-more="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg>Ver mais (${more})</button>` : ''}${
+      pending > 1 ? html`<button type="button" class="ghost big" data-chat-all="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${SVG_DONE}</svg>Fazer todas (${pending})</button>` : ''}</div>` : ''}${chatScreens(m)}</div>`);
   });
   h = doMerge(h, CHAT.esperando ? html`<div class="chat-msg-body ai-mark thinking" role="status" aria-label="A IA está respondendo"><i></i><i></i><i></i></div>` : '');
   var box = $('chatMsgs'); draw(h, box); box.scrollTop = box.scrollHeight;
@@ -306,7 +310,7 @@ function asksChat(){
         function(){ throw new Error(noHA()); });
   resp.then(function(j){
     CHAT.esperando = false; CHAT.envArqs = [];
-    CHAT.msgs.push({de:'ia', texto:String(j.resposta || ''), acoes:arr(j.acoes).filter(actionOk).slice(0, 6), caminhos:arr(j.caminhos).length ? arr(j.caminhos) : undefined});
+    CHAT.msgs.push({de:'ia', texto:String(j.resposta || ''), acoes:arr(j.acoes).filter(actionOk), caminhos:arr(j.caminhos).length ? arr(j.caminhos) : undefined});
     storeChat(); renderChat();
   }).catch(function(err){
     CHAT.esperando = false;
@@ -396,7 +400,9 @@ $('chatSug').addEventListener('click', function(e){
   renderSug();
 });
 export function itemFromList(name){ var k = norm(name); for (var i = 0; i < state.lista.length; i++) if (norm(state.lista[i].produto) === k) return i; return -1; }
-function doChatAction(a){
+// together: no Fazer todas, quem grava, desenha e avisa uma vez só é o doAllChat
+function doChatAction(a, together){
+  var isDone = function(msg){ if (!together){ save(msg); renderAfterChat(); } return true; };
   if (a.tipo === 'abrir'){
     var openAt = function(){ goTo(a.tela); window.scrollTo(0, 0); };
     if (onComputer()) openAt(); else closeChatPanel(openAt);  // no celular, a Conversa fecha antes (o histórico dela sai primeiro)
@@ -404,23 +410,21 @@ function doChatAction(a){
   }
   var i = itemFromList(a.produto);
   if (a.tipo === 'por_na_lista'){
-    if (joinsList(a.produto)){ save('"' + state.lista[i].produto + '" entrou em ' + listName(addList())); renderList(); renderScreenOffers(); return true; }
+    if (joinsList(a.produto)) return isDone('"' + state.lista[i].produto + '" entrou em ' + listName(addList()));
     if (i >= 0){ toast('"' + state.lista[i].produto + '" já está na lista'); return true; }
     if (!canPut()){ toast(byBlocked()); return false; }
     var cameBack = goesOnList(a.produto);
-    save('"' + a.produto + '" ' + (cameBack ? 'voltou para a lista' : 'entrou na lista')); renderList(); renderScreenOffers(); renderHist();
-    return true;
+    return isDone('"' + a.produto + '" ' + (cameBack ? 'voltou para a lista' : 'entrou na lista'));
   }
   if (i < 0){ toast('"' + a.produto + '" não está mais na lista'); return false; }
   if (a.tipo === 'tirar_da_lista'){
-    goesToHistory(state.lista.splice(i, 1)); save('"' + a.produto + '" saiu da lista e ficou no histórico'); renderList(); renderScreenOffers(); renderHist();
-    return true;
+    goesToHistory(state.lista.splice(i, 1));
+    return isDone('"' + a.produto + '" saiu da lista e ficou no histórico');
   }
   if (a.tipo === 'comprei'){
     var it = state.lista[i];
     purchaseToday([it]);  // Como o Comprei hoje da lista; só a data ficava anotada
-    save('Compra registrada: ' + it.produto); renderList(); renderSide(); renderRestock();
-    return true;
+    return isDone('Compra registrada: ' + it.produto);
   }
   if (a.tipo === 'buscar'){
     if (MODE === 'addon' && !state.cep) closeChatPanel();
@@ -429,6 +433,24 @@ function doChatAction(a){
   }
   return false;
 }
+function renderAfterChat(){ renderList(); renderScreenOffers(); renderHist(); renderSide(); renderRestock(); }
+function doAllChat(m){
+  var every = arr(m && m.acoes).filter(isPending), made = 0, puts = 0, changed = 0;
+  every.every(function(a){
+    if (!doChatAction(a, true)) return a.tipo !== 'buscar';  // sem o CEP, nenhuma busca começa: o aviso sai uma vez
+    a.feito = true; made++;
+    if (a.tipo === 'por_na_lista') puts++;
+    if (a.tipo !== 'buscar') changed++;
+    return true;
+  });
+  if (changed){
+    save(made < every.length ? made + ' de ' + every.length + ' feitas' : puts === made ? made + ' itens entraram na lista' : made + ' feitas');
+    renderAfterChat();
+  }
+  storeChat(); redrawInPlace();
+}
+// Um toque num botão da resposta não leva a conversa para o fim: numa lista comprida, o próximo botão continua debaixo do dedo
+function redrawInPlace(){ if (!CHAT.aberto) return; var box = $('chatMsgs'), at = box.scrollTop; renderChat(); box.scrollTop = at; }
 $('chatMsgs').addEventListener('click', function(e){
   if (e.target.closest('[data-chat-repete]')){ asksChat(); return; }
   if (e.target.closest('[data-chat-antes]')){
@@ -437,10 +459,18 @@ $('chatMsgs').addEventListener('click', function(e){
     return;
   }
   var tl = e.target.closest('[data-chat-tela]'); if (tl){ window.abreCaminho.ir(pathOf(tl.dataset.chatTela), screenMap()); return; }
+  var mo = e.target.closest('[data-chat-more]');
+  if (mo){
+    var k = mo.dataset.chatMore;
+    CHAT.msgs[Number(k)].todas = true; redrawInPlace();
+    var nxt = $('chatMsgs').querySelector('[data-chat-m="' + k + '"][data-chat-a="' + ACTIONS_SHOWN + '"]'); if (nxt) nxt.focus({preventScroll:true});
+    return;
+  }
+  var al = e.target.closest('[data-chat-all]'); if (al){ doAllChat(CHAT.msgs[Number(al.dataset.chatAll)]); return; }
   var b = e.target.closest('[data-chat-a]'); if (!b) return;
   var m = CHAT.msgs[Number(b.dataset.chatM)], a = m && arr(m.acoes)[Number(b.dataset.chatA)];
   if (!a || (a.feito && a.tipo !== 'abrir')) return;
-  if (doChatAction(a)){ a.feito = true; storeChat(); if (CHAT.aberto) renderChat(); }
+  if (doChatAction(a)){ a.feito = true; storeChat(); redrawInPlace(); }
 });
 // microfone da conversa: o que você falar vira texto na caixa, para conferir antes de enviar
 function voiceChatMsg(t, err){ var o = $('chat-listening'); o.hidden = !t; o.textContent = t || ''; o.className = 'chat-listening' + (err ? ' err' : ''); }
