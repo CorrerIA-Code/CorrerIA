@@ -17,7 +17,7 @@ import math
 import re
 import secrets
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from services import payment_code
 from services import calc
@@ -420,23 +420,34 @@ def statement_diff(d, f, bank, today=None):
     account, dc = f["id"][2:].split("|", 1)
     kind, cat = ("despesa", "c-outros-gastos") if diff > 0 else ("receita", "c-outros-receb")
     day = calc.day_in_statement(calc.accounts_map(d)[account], date.fromisoformat(dc), today or date.today())
+    batch = _last_batch(_find_statement(d, f["id"]))
     d["lancamentos"].append({"id": uid(), "tipo": kind, "descricao": "Diferença da fatura", "valor": abs(diff),
                              "categoria": cat if any(c.get("id") == cat for c in d.get("categorias", [])) else "", "conta": account, "cartao": True,
-                             "data": day.isoformat(), "pago": True, "fatura": dc, "dif_fatura": True, "obs": ""})
+                             "data": day.isoformat(), "pago": True, "fatura": dc, "dif_fatura": True, "obs": "",
+                             **({"pago_lote": batch} if batch else {})})
     return diff
 
 
+def _last_batch(f):
+    """O último Paguei desta fatura (o pago_lote que ele deixou em cada compra); "" nas pagas na tela, que não deixam."""
+    return max((l.get("pago_lote") or "" for l in f["_itens"] if l.get("pago")), default="")
+
+
 def pay(d, cid, value=None, paid=True, day=None, today=None):
-    """dia: em que dia foi paga (o payment_day; sem ele, hoje), também de cada compra da fatura. Desfazer uma fatura tira a
-    diferença que entrou ao pagar (statement_diff)."""
+    """dia: em que dia foi paga (o payment_day; sem ele, hoje), também de cada compra da fatura. Desfazer uma fatura volta só o que o último
+    pagamento marcou (o pago_lote), com a diferença que entrou nele (statement_diff): a compra que chegou atrasada não leva as que já estavam pagas."""
     cid = str(cid or "")
     if cid.startswith("f:"):
         f = _find_statement(d, cid)
+        batch = datetime.now().isoformat() if paid else _last_batch(f)
         for l in f["_itens"]:
-            if bool(l.get("pago")) != paid:
-                _mark(d, l, paid, day=day, today=today)
+            if bool(l.get("pago")) != paid and (paid or (l.get("pago_lote") or "") == batch):
+                x = _mark(d, l, paid, day=day, today=today)
+                x.pop("pago_lote", None)
+                if paid:
+                    x["pago_lote"] = batch
         if not paid:
-            outside = {l["id"] for l in f["_itens"] if l.get("dif_fatura")}
+            outside = {l["id"] for l in f["_itens"] if l.get("dif_fatura") and (l.get("pago_lote") or "") == batch}
             d["lancamentos"] = [l for l in d["lancamentos"] if l.get("id") not in outside]
         return
     l = _find(d, cid)
