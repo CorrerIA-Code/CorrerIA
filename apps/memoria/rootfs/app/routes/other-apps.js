@@ -9,13 +9,13 @@ import { expiringIn } from "../integrations/expiring.js";
 import { sameName } from "../services/schedule.js";
 import { programFailure } from "../shared/failure-text.js";
 import { log, sendJson } from "../shared/http.js";
-import { store, outside, historyLog, ai, aiOff, nbOn, purchases, shoppingOn, equipsOn } from "../services/context.js";
+import { store, outside, historyLog, aiOff, nbOn, purchases, shoppingOn, equipsOn } from "../services/context.js";
 import { correria, integration, inventaria, broadcast } from "../services/wiring.js";
 import { featuresHere, sendToNotebook } from "../integrations/notebook-screen.js";
 import { screenData, invCtx } from "../integrations/inventory-screen.js";
 import { peopleSafe } from "../services/people.js";
 import { applySettings, makeBackup } from "../services/settings.js";
-import { recipeOf } from "./ai.js";
+import { readCounted, recipeOf } from "./ai.js";
 import { recipePhoto } from "./photos.js";
 
 /**
@@ -48,7 +48,7 @@ export async function handleTools(req, res) {
     // The reading of a photo or a PDF by the AI of this app (the one of the screen; Usar IA off: it says so)
     const read = async (x) => {
       if (aiOff()) throw new Error("a IA está desligada no MemorIA (Mais › Configurações › Integrações › Usar IA).");
-      return ai.extract(x);
+      return readCounted(x);
     };
     if (!knowsInv(invCtx(), body.argumentos)) await readNow(inventaria); // Antes de dizer que não existe
     const expiring = body.nome === "cardapio" ? expiringIn(await inventaria.consumiveis(), new Date()) : [];

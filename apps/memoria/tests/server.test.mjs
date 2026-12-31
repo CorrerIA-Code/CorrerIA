@@ -492,6 +492,12 @@ test("CorrerIA: the key turns the file and the tools on and off; every screen he
   assert.deepEqual(itemList.ferramentas.filter((f) => /categoria/.test(f.nome)).map((f) => f.nome), []);
   assert.equal(itemList.ferramentas.length, 22);
   assert.ok(itemList.ferramentas.some((f) => f.nome === "ler_arquivo"));
+  // a foto que veio pelo WhatsApp também conta no Uso da IA
+  const usageBefore = (await a.call("memoria/usage")).hoje;
+  res = await tools(info.chave, { method: "POST", body: JSON.stringify({ nome: "ler_arquivo", argumentos: {}, anexo: { tipo: "image/jpeg", nome: "ata.jpg", b64: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]).toString("base64") }, cliente: "WhatsApp" }) });
+  assert.equal(res.status, 200, JSON.stringify(await res.clone().json()));
+  const usageAfter = (await a.call("memoria/usage")).hoje;
+  assert.deepEqual([usageAfter.chamadas - usageBefore.chamadas, usageAfter.imagens - usageBefore.imagens], [1, 1]);
   assert.equal("categorias" in JSON.parse((await (await call(info.chave, "resumo")).json()).texto), false);
   res = await call(info.chave, "nova_categoria", { nome: "Viagens" });
   assert.deepEqual([res.status, (await res.json()).erro], [400, "Usar categorias está desligado no MemorIA (Mais › Configurações › Opções). Para ligar: memoria_mudar_opcoes com usar_categorias: true."]);

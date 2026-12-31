@@ -132,6 +132,26 @@ export function handleChat(req, res) {
   });
 }
 
+/** A IA lê uma mensagem ou fotos, e o Uso da IA conta: a tela (POST /api/extract) e o ler_arquivo do CorrerIA. */
+export async function readCounted({ text, images }) {
+  const started = Date.now();
+  const photos = Array.isArray(images) ? images.length : 0;
+  const kind = photos ? "fotos" : "mensagem";
+  const input = typeof text === "string" ? text.length : 0;
+  let out;
+  try {
+    out = await ai.extract({ text, images });
+  } catch (err) {
+    if (!AI_CASES.includes(err.code)) countAi(kind, { input, images: Math.min(PHOTOS_A_REQUEST, photos), started, err });
+    throw err;
+  }
+  // cada parte lida é um pedido à IA
+  const { partes: parts = out.provider ? [{ letras: out.text.length, uso: out.uso }] : [], ...answer } = out;
+  parts.forEach((p, n) => countAi(kind, { entity: out.entity, input: n ? 0 : input, output: p.letras, images: Math.max(0, Math.min(PHOTOS_A_REQUEST, photos - n * PHOTOS_A_REQUEST)), started, uso: p.uso }));
+  log.info(`Leitura por IA via ${out.provider}: ${out.text.length} caracteres em ${((Date.now() - started) / 1000).toFixed(1)}s`);
+  return answer;
+}
+
 /** POST /api/extract {text?, images?: [{data(base64), mime}]} -> {text, provider} */
 export function handleExtract(req, res) {
   const chunks = [];
@@ -157,23 +177,9 @@ export function handleExtract(req, res) {
     } catch {
       return sendJson(res, 400, { error: "JSON inválido" });
     }
-    const started = Date.now();
     try {
       if (aiOff()) throw offError();
-      const images = Array.isArray(body.images) ? body.images.length : 0;
-      const kind = images ? "fotos" : "mensagem";
-      const input = typeof body.text === "string" ? body.text.length : 0;
-      let out;
-      try {
-        out = await ai.extract({ text: body.text, images: body.images });
-      } catch (err) {
-        if (!AI_CASES.includes(err.code)) countAi(kind, { input, images: Math.min(PHOTOS_A_REQUEST, images), started, err });
-        throw err;
-      }
-      // cada parte lida é um pedido à IA
-      const { partes: parts = out.provider ? [{ letras: out.text.length, uso: out.uso }] : [], ...answer } = out;
-      parts.forEach((p, n) => countAi(kind, { entity: out.entity, input: n ? 0 : input, output: p.letras, images: Math.max(0, Math.min(PHOTOS_A_REQUEST, images - n * PHOTOS_A_REQUEST)), started, uso: p.uso }));
-      log.info(`Leitura por IA via ${out.provider}: ${out.text.length} caracteres em ${((Date.now() - started) / 1000).toFixed(1)}s`);
+      const answer = await readCounted({ text: body.text, images: body.images });
       sendJson(res, 200, answer);
     } catch (err) {
       log.warn(`Leitura por IA falhou: ${err.message}`);
