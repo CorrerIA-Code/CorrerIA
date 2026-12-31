@@ -320,6 +320,8 @@ class Edges(Base):
         self.assertEqual((st["angeloni"]["atende"], len(st["angeloni"]["erro"])), (None, 120), "o erro, curto")
         self.assertEqual(st["farmacia-vida"], {"id": "farmacia-vida", "nome": "Farmácia Vida", "atende": None, "paginas": True},
                          "site comum que deixa ler as páginas")
+        S.write_json(S.SITE_STORES, {f"{b}/loja{i}": {"nome": f"Loja {i}", "paginas": True, "vtex": False, "em": "2099-01-01T00:00:00+00:00"} for i in range(12)})
+        self.assertEqual(sum(1 for x in S.direct_stores_status({"cep": CEP}) if x.get("paginas")), 12, "as Lojas (N) da tela contam todas")
 
     def test_correcao_que_quebra(self):
         S = self.S

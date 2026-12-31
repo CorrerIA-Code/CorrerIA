@@ -324,4 +324,4 @@ def direct_stores_status(cfg):
         except Exception as e:  # noqa: BLE001
             out.append({"id": k, "nome": store["nome"], "atende": None, "erro": str(e)[:120]})
     page_no = sorted(m["nome"] for m in memo.values() if m.get("nome") and m.get("paginas") and not (m.get("vtex") and m.get("permite")))
-    return out + [{"id": text.slug(n, 30), "nome": n, "atende": None, "paginas": True} for n in page_no[:8]]
+    return out + [{"id": text.slug(n, 30), "nome": n, "atende": None, "paginas": True} for n in page_no]
