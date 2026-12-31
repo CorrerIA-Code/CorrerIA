@@ -155,3 +155,16 @@ test("um texto comprido vai inteiro para a folha", () => {
   const c = cleanChat({ messages: [], context: ctx() }).context;
   assert.equal(parseChatActions([`criar | Mercado | ${long}`], c)[0].texto, long);
 });
+
+test("dois blocos com o mesmo nome: o aberto na tela, depois o de quem pede e o da casa", () => {
+  const diary = (id, more) => ({ id, nome: "Diário", total: 0, folhas: [], ...more });
+  const target = (eu, ...blocos) => parseChatActions(["criar | diário | Hoje choveu"], cleanChat({ messages: [], context: { eu, blocos } }).context)[0].bloco;
+  const [beto, ana, house] = [diary("diariobeto", { dono: "Beto" }), diary("diarioana1", { dono: "Ana" }), diary("diariocasa")];
+  assert.equal(target("Ana", beto, house, ana), "diarioana1");
+  assert.equal(target("Carla", beto, house, ana), "diariocasa");
+  assert.equal(target("Ana", { ...beto, aberto: true }, house, ana), "diariobeto");
+  const both = cleanChat({ messages: [{ role: "user", text: "oi" }], context: { eu: "Ana", blocos: [ana, beto] } });
+  assert.equal(parseChatActions(["criar | Diário (de Beto) | Hoje choveu"], both.context)[0].bloco, "diariobeto");
+  assert.match(chatInstructions(both), /dois blocos têm o mesmo nome, escreva nas acoes também de quem é/);
+  assert.doesNotMatch(chatInstructions(cleanChat({ messages: [{ role: "user", text: "oi" }], context: ctx() })), /mesmo nome/);
+});

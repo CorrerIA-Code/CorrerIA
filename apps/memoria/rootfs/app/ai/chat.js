@@ -82,6 +82,8 @@ export function cleanChat(raw, { categorias: categories = true } = {}) {
 export const FAMILY =
   "O MemorIA é um dos módulos do CorrerIA, cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os módulos no WhatsApp e em outras IAs). Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar.";
 
+const twoNames = (blocks) => new Set(blocks.map((b) => fold(b.nome))).size < blocks.length;
+
 export function chatInstructions({ messages, context, arquivos: files = 0, manual = "" }, now = new Date()) {
   const blocks = context.blocos.length
     ? context.blocos
@@ -112,6 +114,7 @@ export function chatInstructions({ messages, context, arquivos: files = 0, manua
     "Blocos e folhas:",
     blocks,
     'Quando a pessoa pedir para escrever, criar uma folha ou acrescentar algo, escreva em "acoes" uma linha por pedido ("criar | bloco | texto" ou "acrescentar | bloco | número da folha | texto") e, na resposta, diga o que vai fazer: ela confirma na tela antes. Sem pedido, deixe "acoes" vazio.',
+    twoNames(context.blocos) ? "Quando dois blocos têm o mesmo nome, escreva nas acoes também de quem é, como na lista: Diário (de Ana)." : "",
     filesNote(files),
     manual, // «Como faço para…?», com o que o manual diz (shared/manual.js)
     "Conversa até agora (responda à última fala da pessoa):",
@@ -125,6 +128,8 @@ export function chatInstructions({ messages, context, arquivos: files = 0, manua
 function findBlock(blocks, name) {
   const n = fold(name);
   if (!n) return null;
+  const whose = blocks.find((b) => b.dono && fold(`${b.nome} (de ${b.dono})`) === n); // como ele aparece para a IA
+  if (whose) return whose;
   return blocks.find((b) => fold(b.nome) === n || b.id === String(name).trim()) || blocks.find((b) => fold(b.nome).startsWith(n) || n.startsWith(fold(b.nome))) || null;
 }
 
@@ -146,6 +151,9 @@ export const sheetText = (s, max = Infinity) =>
  * in it, an empty text or a repeated action are left out.
  */
 export function parseChatActions(raw, context) {
+  // com dois blocos do mesmo nome (o Diário de cada um), vale o aberto na tela, depois o da pessoa e o da casa
+  const order = (b) => (b.aberto ? 0 : !b.dono ? 2 : fold(b.dono) === fold(context.eu) ? 1 : 3);
+  const blocks = context.blocos.filter((x) => !x.arquivado).sort((a, b) => order(a) - order(b));
   const lines = Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(/\n(?=\s*(?:criar|acrescentar)\s*\|)/i) : [];
   const out = [];
   const seen = new Set();
@@ -154,7 +162,7 @@ export function parseChatActions(raw, context) {
     const kind = fold(parts[0]);
     if (parts.length < 3) continue;
     // An archived block takes no sheets (as on screen and in the tools of the CorrerIA) until it comes back
-    const b = findBlock(context.blocos.filter((x) => !x.arquivado), parts[1]);
+    const b = findBlock(blocks, parts[1]);
     if (!b) continue;
     if (kind.startsWith("cri")) {
       const text = sheetText(parts.slice(2).join("|"));
