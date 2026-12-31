@@ -32,9 +32,10 @@ export const taskRoutes = {
     return this.result(id, roomsState());
   },
 
-  // A new name or another list: the rooms and the items kept go along, with the options on or off
+  // A new name or another list: the rooms and the items kept go along, with the options on or off. fica: another task has the name of before, and
+  // keeps them too
   "resolvia/place/move"(id, type, msg) {
-    if (store.movePlace(msg.entity_id, String(msg.summary || ""), msg.to_entity_id, String(msg.to_summary || ""))) publishPresence();
+    if (store.movePlace(msg.entity_id, String(msg.summary || ""), msg.to_entity_id, String(msg.to_summary || ""), msg.fica === true)) publishPresence();
     return this.result(id, roomsState());
   },
 

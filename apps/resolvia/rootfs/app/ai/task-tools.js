@@ -432,6 +432,8 @@ export const TaskTools = (Base) => class extends Base {
       folha: st.ofTask("folhas", list.id, item.summary),
       chegar: st.arriveFor(list.id, item.summary),
     };
+    // outra com o mesmo nome fica com o que é dela
+    const stays = (await this.items(list)).some((i) => keyOf(i) !== keyOf(item) && taskKey(i.summary) === taskKey(item.summary));
     if (f.passos) f.passos = f.passos.map((p) => had.passos.find((x) => taskKey(x.t) === taskKey(p.t)) || p); // o que já estava feito continua feito
     const was = this.extrasText(list, item, on);
     if (target.id !== list.id) {
@@ -460,7 +462,7 @@ export const TaskTools = (Base) => class extends Base {
       });
       // what the task had here goes away with it
       if (rule) this.c.recurring.setRule({ entity_id: list.id, uid: rule.uid, summary: rule.match || rule.summary, days: 0 });
-      this.saveExtras(list, item.summary, null, { points: 0, rooms: [], equips: [], ext: null, photos: had.photos && had.photos.length ? [] : undefined, passos: [], tempo: null, dono: null, folha: null, chegar: [] });
+      if (!stays) this.saveExtras(list, item.summary, null, { points: 0, rooms: [], equips: [], ext: null, photos: had.photos && had.photos.length ? [] : undefined, passos: [], tempo: null, dono: null, folha: null, chegar: [] });
       await this.c.call("remove_item", { item: [keyOf(item)] }, list.id, { fica: true });
       this.c.changed();
       const now = this.extrasText(target, made || { summary, status: "needs_action" }, on);
@@ -475,7 +477,7 @@ export const TaskTools = (Base) => class extends Base {
       await this.c.call("update_item", data, list.id);
     }
     const prev = data.rename ? item.summary : null;
-    this.saveExtras(list, summary, item.uid, { ...(prev ? had : {}), ...f, repeat: undefined }, prev);
+    this.saveExtras(list, summary, item.uid, { ...(prev ? had : {}), ...f, repeat: undefined }, stays ? null : prev);
     if (f.repeat !== undefined && !sameSpec(f.repeat, rule)) this.c.recurring.setRule({ entity_id: list.id, uid: item.uid, summary, ...f.repeat });
     this.c.changed();
     const now = this.extrasText(list, { ...item, summary, due: date ? (time ? `${date}T${time}:00` : date) : undefined }, on);

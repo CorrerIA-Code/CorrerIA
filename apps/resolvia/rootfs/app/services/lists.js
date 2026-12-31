@@ -149,14 +149,15 @@ export function clearDeleted(id) {
 /**
  * A rename takes the deadline and the notes the app keeps along before Home Assistant tells the old name is gone (it sends the list before it
  * answers). Refused, or with Home Assistant away, the function returned puts them back (the task, with the name it had, lost them); without an
- * answer the new name keeps them too, and the next list says which one is right.
+ * answer the new name keeps them too, and the next list says which one is right. it: the task renamed; another with the name of before keeps them too.
  */
-function takeToName(id, src, to) {
+function takeToName(id, src, to, it) {
   if (taskKey(src) === taskKey(to)) return () => {};
   const was = [src, to].map((n) => [n, store.dueFor(id, n), store.noteFor(id, n)]);
   const online = ha.ready;
-  if (appDueIds.has(id)) store.renameDue(id, src, to);
-  if (appDescIds.has(id)) store.renameNote(id, src, to);
+  const stays = !!it && (rawItems.get(id) || []).some((i) => i !== it && taskKey(i.summary) === taskKey(src));
+  if (appDueIds.has(id)) store.renameDue(id, src, to, stays);
+  if (appDescIds.has(id)) store.renameNote(id, src, to, stays);
   return (err) => {
     for (const [n, due, note] of online && !err.doHA ? was.slice(0, 1) : was) {
       if (appDueIds.has(id)) store.setDue(id, n, due);
@@ -221,7 +222,7 @@ export async function appSend(msg, timeout) {
     const it = (rawItems.get(id) || []).find((i) => i.uid === data.item || i.summary === data.item);
     const before = it ? it.summary : String(data.item || "");
     summary = data.rename ? String(data.rename) : before;
-    if (data.rename && before) back = takeToName(id, before, data.rename);
+    if (data.rename && before) back = takeToName(id, before, data.rename, it);
   }
   // only the date or the notes changed: nothing for Home Assistant
   const onlyHere = msg.service === "update_item" && Object.keys(data).length <= 1;

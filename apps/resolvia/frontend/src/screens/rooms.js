@@ -204,20 +204,20 @@ export const RoomsMixin = (Base) =>
      * A task that changes its name or its list takes along the rooms and the items kept for it. The server moves them: the screen does not know them
      * with the option off, nor before the InventarIA answers (after a power cut, a new name lost the room of the task).
      */
-    async _moveTaskPlace(from, fromSummary, to, summary) {
+    async _moveTaskPlace({ list, summary: before, stays }, to, summary) {
       try {
-        this._rooms = await this.hass.callWS({ type: "resolvia/place/move", entity_id: from, summary: fromSummary, to_entity_id: to, to_summary: summary });
+        this._rooms = await this.hass.callWS({ type: "resolvia/place/move", entity_id: list, summary: before, to_entity_id: to, to_summary: summary, ...(stays ? { fica: true } : {}) });
         this.requestUpdate();
       } catch (err) {
         didNotSave(this, err, "o cômodo", failedMsg("Não consegui guardar o cômodo.", err));
       }
     }
 
-    /** Saves the room and the items of a task when they changed; from {list, summary}: where it was (a new name or list). */
+    /** Saves the room and the items of a task when they changed; from (save.js _leavesFrom): where it was (a new name or list). */
     async _saveTaskPlace(listId, summary, f, from = null) {
       const rooms = this._formRooms(f);
       const equips = this._equipsOn() ? f.equips || [] : [];
-      if (from) await this._moveTaskPlace(from.list, from.summary, listId, summary);
+      if (from) await this._moveTaskPlace(from, listId, summary);
       if (!sameIds(rooms, f.roomsOrig || [])) await this._setTaskRoom(listId, summary, rooms);
       if (!sameIds(equips, f.equipsOrig || [])) await this._setTaskEquip(listId, summary, equips);
     }

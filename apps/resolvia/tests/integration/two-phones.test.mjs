@@ -171,6 +171,50 @@ describe("2.175.0: a mesma tarefa aberta em dois celulares (RE-F01)", () => {
     assert.equal(ana._rawPoints(HOME, t), 0, "nada fica com o nome de antes");
   });
 
+  it("com outra de mesmo nome na lista, renomear uma não tira o que é da que ficou", async () => {
+    const t = name("Ligar para a oficina");
+    await newOne(ana, HOME, t, { points: 5, rooms: ["sala"], equips: ["tv_1"], ext: "Mecânico" });
+    await newOne(ana, HOME, t);
+    ana.edits(HOME, t);
+    ana._setForm({ summary: `${t} amanhã` });
+    await ana._saveItem();
+    assert.equal(ana._sheet, null, ana.aviso);
+    await theySee(HOME, `${t} amanhã`);
+    const had = { pontos: 5, comodos: ["sala"], equips: ["tv_1"], quem: "Mecânico", fotos: [], regra: null };
+    assert.ok(ana.item(HOME, t), "a outra continua na lista");
+    assert.deepEqual(kept(ana, HOME, t), had, "a que ficou continua com o que era dela");
+    assert.deepEqual(kept(ana, HOME, `${t} amanhã`), had, "e a de nome novo leva também");
+  });
+
+  it("levar uma para outra lista também não tira o que é da outra de mesmo nome; levada a última, nada fica", async () => {
+    const t = name("Regar a horta");
+    await newOne(ana, HOME, t, { points: 5, rooms: ["sala"], equips: ["tv_1"], ext: "Jardineiro" });
+    await newOne(ana, HOME, t);
+    const had = { pontos: 5, comodos: ["sala"], equips: ["tv_1"], quem: "Jardineiro", fotos: [], regra: null };
+    for (const left of [had, { pontos: 0, comodos: [], equips: [], quem: null, fotos: [], regra: null }]) {
+      ana.edits(HOME, t);
+      ana._setForm({ target: GOOGLE });
+      await ana._saveItem();
+      assert.equal(ana._sheet, null, ana.aviso);
+      await waitFor(async () => (await ana.leTudo(), JSON.stringify(kept(ana, HOME, t)) === JSON.stringify(left)), { what: "o que ficou na lista" });
+      await theySee(GOOGLE, t);
+      assert.deepEqual(kept(ana, GOOGLE, t), had, "a levada leva tudo");
+    }
+  });
+
+  it("numa lista que não guarda prazo nem notas, renomear uma deixa os da outra de mesmo nome", async () => {
+    const t = name("Leite");
+    await newOne(ana, SHOPPING, t, { date: data(3), description: "Do integral" });
+    await ana.hass.callService("todo", "add_item", { item: t }, { entity_id: SHOPPING });
+    await waitFor(() => ana._items.get(SHOPPING).filter((i) => i.summary === t).length === 2, { what: "os dois" });
+    ana.edits(SHOPPING, t);
+    ana._setForm({ summary: `${t} em pó` });
+    await ana._saveItem();
+    assert.equal(ana._sheet, null, ana.aviso);
+    await theySee(SHOPPING, `${t} em pó`);
+    for (const n of [t, `${t} em pó`]) assert.deepEqual([ana.item(SHOPPING, n).due, ana.item(SHOPPING, n).description], [data(3), "Do integral"], n);
+  });
+
   it("os anexos se somam: o que cada um pôs fica, o que um tirou não volta", async () => {
     const t = name("Consertar o portão");
     const [a, b, c1, d] = [await photo(), await photo(), await photo(), await photo()];
