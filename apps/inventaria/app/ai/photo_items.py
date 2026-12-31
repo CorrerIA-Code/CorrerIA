@@ -1,5 +1,6 @@
 """Os itens que a IA vê numa foto, num texto ou numa etiqueta."""
 from shared import central_ai
+import contextlib
 import os
 import re
 import time
@@ -433,12 +434,8 @@ def identify_clean(parsed, is_cons: bool = False, is_an_asset: bool = False) -> 
         cat = raw_cat if raw_cat in valid else "outros"
     val = 0.0
     if not is_cons:
-        try:
-            v = float(obj.get("value") or 0)
-            if v > 0 and v <= 1e9:
-                val = round(v, 2)
-        except (TypeError, ValueError):
-            val = 0.0
+        with contextlib.suppress(settings.ApiError):
+            val = float(text.parse_value(obj.get("value")))
     dur = clean.clean_dur(obj.get("dur")) if is_cons else 0
     return {
         "name": name,

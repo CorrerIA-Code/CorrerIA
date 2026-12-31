@@ -70,6 +70,7 @@ class IdentifyItemUnit(UnitBase):
         self.assertEqual(cleaned["value"], 45.0)
         self.assertNotIn("\n\n\n", cleaned["details"])
 
+        self.assertEqual([S.identify_clean({"name": "TV", "value": v})["value"] for v in ("1.250", "R$ 1.250,50", 90, "sem ideia", -5)], [1250.0, 1250.5, 90.0, 0.0, 0.0])
         cleaned_c = S.identify_clean({"name": "Sabonete líquido", "details": "Para mãos", "cat": "invalida", "dur": 90, "value": 50}, is_cons=True)
         self.assertEqual((cleaned_c["cat"], cleaned_c["dur"], cleaned_c["value"]), ("c-outros", 90, 0.0))
 
