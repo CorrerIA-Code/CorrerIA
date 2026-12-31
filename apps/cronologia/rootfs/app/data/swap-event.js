@@ -55,6 +55,7 @@ export class Swaps {
    */
   constructor({ store, log, home, casa: house, anexos: attachments = null, espera: waits = 30000 }) {
     Object.assign(this, { store, log, home, casa: house, anexos: attachments, espera: waits });
+    this.jaSairam = new Set(); // "cal|uid" das séries apagadas por aqui: a lista do calendário ainda pode mostrá-las
     this.filas = new Map(); // "cal|uid" -> as ordens dele, uma de cada vez
     this.pedidos = []; // o que as janelas do Adicionar pediram há pouco
   }
@@ -173,6 +174,16 @@ export class Swaps {
     }
   }
 
+  /** Outro horário do mesmo remédio, que continua no calendário ("" sem nenhum). */
+  otherTime(src) {
+    try {
+      return this.home.otherTimes(src).find((k) => !this.jaSairam.has(k)) || "";
+    } catch (err) {
+      this.log.warn(`Anexos: não vi os outros horários do item apagado: ${err.message}`);
+      return "";
+    }
+  }
+
   /**
    * Mudar um evento (event) ou apagar (sem ele): ele todo, só aquela vez da série (rid) ou (proximos) ela e as seguintes. Muda no
    * lugar, se o calendário deixa; se não deixa, se vai para outro calendário (para) ou se vira outro evento (outro: a série que
@@ -187,12 +198,17 @@ export class Swaps {
       if (end) return this.inPlace(o, { cal, uid });
       const which = { ...(rid ? { recurrence_id: rid } : {}), ...(upcoming ? { recurrence_range: "THISANDFUTURE" } : {}) };
       const brands = event && (!rid || upcoming) ? await this.marksOf({ cal, uid, rid, raw: o.raw, event: cleanEvent(event) }) : null;
+      const src = `${cal}|${uid}`;
+      const stays = !event && !rid && this.anexos ? this.otherTime(src) : "";
       const was = !event && this.apagados ? await this.apagados.olha({ cal, uid, rid, proximos: upcoming, raw: o.raw }) : null;
       await home.mandar({ type: `calendar/event/${event ? "update" : "delete"}`, entity_id: cal, uid, ...which, ...(event ? { event: toHAEvent(cleanEvent(event)) } : {}) });
       if (brands) await brands();
+      if (!event && !rid) this.jaSairam.add(src);
+      // Um horário do remédio saiu: a receita, que é de todos, fica com um dos que continuam
+      if (stays) this.anexos.mover(src, stays);
       // A série apagada (toda) leva os anexos dela (para os Apagados); um dia só, ou este e os próximos, não
       const deleted = was ? this.apagados.saiu(was) : "";
-      const n = !event && !rid && !deleted && this.anexos ? this.anexos.deleteItem(`${cal}|${uid}`) : 0;
+      const n = !event && !rid && !deleted && this.anexos ? this.anexos.deleteItem(src) : 0;
       if (n) this.log.info(`Anexos: ${n} ${n === 1 ? "arquivo saiu" : "arquivos saíram"} com o item apagado`);
       if (!event && !rid && this.store.data.vez[`${cal}|${uid}`]) this.store.setVez(`${cal}|${uid}`, null); // E a vez dela
       if (!event && !rid && this.home.como) this.home.como.put(`${cal}|${uid}`, null); // E a folha do Como se faz

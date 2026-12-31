@@ -76,6 +76,30 @@ for (const google of [true, false]) {
       await assert.rejects(home.apagados.goBack([wasDone.apagado]), { code: "not_found", message: "Já voltou, ou passou dos 30 dias." });
     });
 
+    it("um horário do remédio sai, e a receita, que é de todos, fica com os outros; com o último, ela sai", async () => {
+      const home = homeOfThe({ google });
+      const dose = (h) => ({ summary: "Vitamina D", start: as(day(0), h), end: as(day(0), h, 5), rrule: "FREQ=DAILY", description: "#remédio\nDose: 1\nQuem toma: Ana" });
+      for (const h of [8, 14, 20]) home.criar(dose(h));
+      home.sincroniza();
+      const keys = home.eventos().filter((e) => e.rrule).map((e) => `${HOME}|${e.uid}`);
+      const uids = [...new Set(keys)];
+      assert.equal(uids.length, 3);
+      const recipe = home.anexar({ uid: uids[0].split("|")[1], summary: "Vitamina D" });
+      const remove = (key) => home.home.trocas.mudar({ cal: HOME, uid: key.split("|")[1], raw: home.eventos().find((e) => `${HOME}|${e.uid}` === key) });
+      await remove(uids[0]);
+      const now = Object.keys(home.arquivos.contagens());
+      assert.equal(now.length, 1);
+      assert.ok(uids.slice(1).includes(now[0]), "foi para um dos que continuam");
+      assert.deepEqual(home.arquivos.lista(now[0]).map((a) => a.id), [recipe]);
+      // os outros dois de uma vez: nunca volta para um que já saiu
+      const last = uids.slice(1).find((k) => k !== now[0]);
+      await remove(now[0]);
+      assert.deepEqual(home.arquivos.lista(last).map((a) => a.id), [recipe]);
+      await remove(last);
+      assert.deepEqual(home.arquivos.contagens(), {}, "com o último, vai para os Apagados");
+      assert.equal(home.apagados.lista().length, 3);
+    });
+
     it("só um dia da série: volta como um evento só daquele dia, com o Feito dele e uma cópia dos anexos", async () => {
       const home = homeOfThe({ google });
       home.criar(garbage());
