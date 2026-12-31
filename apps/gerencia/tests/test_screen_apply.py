@@ -640,6 +640,15 @@ class TestQuantity(_Screen):
         entry = next(l for l in self.data()["lancamentos"] if l.get("aporte"))
         self.assertEqual((entry["aplicado"], entry["aplicado_qtd"]), (504, 48))
 
+    def test_a_quantidade_com_o_ponto_do_milhar(self):
+        """«1.250», como no extrato, virava 1,25, e a cotação seguinte refazia o valor com isso."""
+        self.edit(base(bancos=BANKS, investimentos=[dict(PAPER, qtd=1000, valor=10000)]), "i-bola")
+        self.click('.page-sheet [data-a="inv-aplicar"]')
+        self.type_in('#apply-v', '250000')
+        self.type_in('#inv-qty-i-bola', '1.250')
+        self.click('.dialog-footer [data-a="ap-ok"]')
+        self.assertEqual(self.units("i-bola"), (12500, 1250))
+
     def test_num_cdb_a_janela_nao_muda(self):
         self.edit(base(bancos=BANKS, investimentos=[CDB]), "i-cdb")
         self.click('.page-sheet [data-a="inv-aplicar"]')

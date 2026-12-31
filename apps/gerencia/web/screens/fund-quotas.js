@@ -9,18 +9,19 @@ import { api } from "../core/save.js";
 import { site } from "../shared/ai-usage.js";
 import { S, normalize } from "../core/state.js";
 import { KEYS_SOLO } from "../core/theme.js";
-import { fData, pData, parseNum, plural } from "../helpers/format.js";
+import { fData, pData, moneyNum, plural } from "../helpers/format.js";
 import { manages } from "../shared/home-assistant.js";
 import { draw, html, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { round2 } from "./entry-form-parts.js";
 import { F } from "./investment-form.js";
+import { quantityText } from "./investment-quantity.js";
 
 const TYPING_PAUSE = 350;
 const NF_QUOTA = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
 const isOn = () => !!(S.fundos && S.fundos.ligado);
 const cnpjText = c => String(c).replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
-const quantity = v => { const n = typeof v === 'string' ? parseNum(v) : +v; return n > 0 && n < 1e12 ? Math.round(n * 1e8) / 1e8 : 0; };
+const quantity = v => { const n = typeof v === 'string' ? moneyNum(v) : +v; return n > 0 && n < 1e12 ? Math.round(n * 1e8) / 1e8 : 0; };
 /* A CVM parou de mandar a cota: onde a pessoa vê o fundo */
 const elsewhere = () => html`no app de onde você investe ou na ${site(S.fundos.consulta, 'consulta da CVM')}`;
 const stoppedOf = f => ((S.fundos && S.fundos.paradas) || []).find(x => x.chave === [f.cnpj, f.subclasse].filter(Boolean).join('/'));
@@ -68,7 +69,7 @@ export function fundField(f, error) {
     : kept && kept.preco ? `Cota de R$ ${NF_QUOTA.format(kept.preco)} em ${fData(pData(kept.em))}. O valor acompanha a cota.` : 'O valor entra quando a cota da CVM chegar.';
   return html`<div class="form-field" id="f-backdrop">${f.cnpj ? html`${fieldLabel('bank', 'Fundo na CVM')}
       <div class="backdrop-current"><span><b>${f.fundo || 'Fundo'}</b><small>${cnpjText(f.cnpj)}</small></span><button type="button" class="link" data-a="f-fundo-trocar">${ic('swap', 'ic-s')}Trocar</button></div>
-      ${fieldLabel('layers', 'Quantas cotas', 'f-quantity')}<input id="f-quantity" class="inp" data-f="qtd" inputmode="decimal" .value=${valorVivo(f.qtd ? String(f.qtd).replace('.', ',') : '')} placeholder="Como no extrato" autocomplete="off">
+      ${fieldLabel('layers', 'Quantas cotas', 'f-quantity')}<input id="f-quantity" class="inp" data-f="qtd" inputmode="decimal" .value=${valorVivo(quantityText(f.qtd))} placeholder="Como no extrato" autocomplete="off">
       ${error || ''}<div class="help-text">${hint}</div>`
     : html`${fieldLabel('bank', 'Fundo na CVM', 'f-fundoq')}<input id="f-fundoq" class="inp" data-fundoq .value=${valorVivo(QUERY ? QUERY.text : '')} placeholder="Nome ou CNPJ, como no extrato" autocomplete="off" spellcheck="false" enterkeyhint="search">
       <div id="f-backdrop-list" ${renderInto(foundList())}></div>

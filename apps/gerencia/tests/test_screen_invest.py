@@ -1047,6 +1047,13 @@ class TestForm(_InvestScreen):
         self.click(SAVE)
         inv = self.was_saved()
         self.assertEqual((inv["ticker"], inv["qtd"], inv["valor"], inv["tipo"]), ("BOLA3", 12.5, 0, "acoes"))
+        self.edit(inv["id"])
+        self.fill_in("#f-quantity", "1.250")
+        self.click(SAVE)
+        self.assertEqual(self.was_saved()["qtd"], 1250, "com o ponto do milhar, como no extrato")
+        self.edit(inv["id"])
+        self.fill_in("#f-quantity", "12,5")
+        self.click(SAVE)
         # editar: a cotação que o servidor guardou continua e a dica diz o preço; outro tipo tira o código
         self.js("(T.S.d.investimentos[0].cotacao = { preco: 10.5, em: '2026-11-02' }, T.S.d.investimentos[0].valor = 131.25, T.render())")
         self.edit(inv["id"])

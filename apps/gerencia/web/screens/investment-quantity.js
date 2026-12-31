@@ -3,7 +3,7 @@
    pelo extrato. A mesma conta do services/investment_quantity.py. */
 import { fieldLabel } from "../components/search.js";
 import { PAPER_KINDS } from "../core/constants.js";
-import { NF2, parseNum } from "../helpers/format.js";
+import { NF2, moneyNum } from "../helpers/format.js";
 import { html, valorVivo } from "../shared/lit.js";
 
 /** O valor deste investimento acompanha uma cotação que já chegou? */
@@ -17,8 +17,9 @@ let typed = {}, wrong = new Set(); // {id do investimento: o que a pessoa escrev
 export function startQuantities() { typed = {}; wrong = new Set(); }
 // um papel que a pessoa tem inteiro não fica com um pedaço por causa da conta; as cotas de um fundo, sim
 const guess = (inv, diff) => { const n = after(inv, diff); return inv.tipo !== 'fundo' && Number.isInteger(has(inv)) ? Math.round(n) : Math.round(n * 1e4) / 1e4; };
-const numText = n => n ? String(n).replace('.', ',') : '';
-const shown = (inv, diff) => typed[inv.id] ?? numText(guess(inv, diff));
+/** Uma quantidade no campo: a guardada, com a vírgula; o que a pessoa escreveu, como está. */
+export const quantityText = n => typeof n === 'string' ? n : n ? String(n).replace('.', ',') : '';
+const shown = (inv, diff) => typed[inv.id] ?? quantityText(guess(inv, diff));
 
 /** O campo da quantidade, depois de mudar diff reais. named: com o nome do investimento (numa janela com dois). */
 export function quantityField(inv, diff, named) {
@@ -27,7 +28,7 @@ export function quantityField(inv, diff, named) {
   return html`<div class="form-field">${fieldLabel('layers', `${fund ? 'Quantas cotas ficam' : 'Quantidade que fica'}${named ? ` em ${inv.nome}` : ''}`, id)}
     <input id="${id}" class="inp" data-qty="${inv.id}" inputmode="decimal" .value=${valorVivo(shown(inv, diff))} autocomplete="off">
     ${wrong.has(inv.id) ? html`<div class="msg-error">Coloque a quantidade.</div>` : ''}
-    <div class="help-text">Antes: ${numText(has(inv)) || '0'}. A conta é pela última cotação, de R$ ${NF2.format(inv.cotacao.preco)}: confira no extrato.</div></div>`;
+    <div class="help-text">Antes: ${quantityText(has(inv)) || '0'}. A conta é pela última cotação, de R$ ${NF2.format(inv.cotacao.preco)}: confira no extrato.</div></div>`;
 }
 export function quantityTyped(el) { typed[el.dataset.qty] = el.value; }
 /** O valor mudou enquanto a pessoa escreve: a conta acompanha, se ela não escreveu a quantidade. */
@@ -36,7 +37,7 @@ export function quantityMoved(inv, diff) {
   if (el) el.value = shown(inv, diff);
 }
 /** A quantidade que está na janela; undefined quando o investimento não acompanha a cotação. */
-export const quantityOf = (inv, diff) => followsQuote(inv) ? rounded(parseNum(shown(inv, diff)) || 0, inv) : undefined;
+export const quantityOf = (inv, diff) => followsQuote(inv) ? rounded(moneyNum(shown(inv, diff)) || 0, inv) : undefined;
 /** Falta a quantidade em algum? [[investimento, diff]] */
 export function missingQuantity(pairs) {
   wrong = new Set(pairs.filter(([inv, diff]) => followsQuote(inv) && !quantityOf(inv, diff)).map(([inv]) => inv.id));

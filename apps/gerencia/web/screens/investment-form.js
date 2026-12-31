@@ -7,7 +7,7 @@ import { $, IDX, PAPER_KINDS, KINDS, KIND_IC, assetCats, colorInPalette, assetCa
 import { INV_GONE, persist, refuse } from "../core/save.js";
 import { S } from "../core/state.js";
 import { DEFAULT_CATEGORIES, LONG_MONTHS, addYm, accountOf, accounts, isContribution, entriesBetween, materialize, accountName, ymFrom, ymToday } from "../helpers/cash-math.js";
-import { NF2, brl, clone, colorOk, daysBetween, fData, today, iso, pData, parseNum, pct, uid } from "../helpers/format.js";
+import { NF2, brl, clone, colorOk, daysBetween, fData, today, iso, moneyNum, pData, pct, uid } from "../helpers/format.js";
 import { MAX_RATE, appliedOn, dateDecides, ownRate, rulesText, taxBands, taxLabel } from "../helpers/investment-tax.js";
 import { bankOf, fix, idxOf, partsToday, peopleList, yieldsMonth, savingsMonth, annualRate, rateParts, kindOf, todayValue } from "../helpers/investments-math.js";
 import { bankNames } from "../helpers/known-banks.js";
@@ -17,7 +17,7 @@ import { investAccount, bankOptions } from "./bank-form.js";
 import { ADDED, otherButton, afterTheOther, trashFooter } from "./benefit-form.js";
 import { round2, tilesAI, lastAccount } from "./entry-form-parts.js";
 import { fundField, fundToSave, fundosAcao, quotaToast } from "./fund-quotas.js";
-import { missingQuantity, moveQuantity, quantityField, quantityOf, startQuantities } from "./investment-quantity.js";
+import { missingQuantity, moveQuantity, quantityField, quantityOf, quantityText, startQuantities } from "./investment-quantity.js";
 import { checkContribution } from "./pay.js";
 
 /* --------- investimento */
@@ -242,7 +242,7 @@ function assetFields(f) {
 // Um papel da bolsa (ação, fundo imobiliário, ETF, BDR): com o código e a quantidade, o valor é a quantidade vezes a cotação do dia, que o servidor
 // busca na brapi (a chave fica em Configurações › Integrações › Cotações da B3)
 const cleanTicker = v => { let t = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^[A-Z]{4}[0-9]{1,2}F$/.test(t)) t = t.slice(0, -1); return /^(?=.*[A-Z])[A-Z0-9]{4,8}$/.test(t) ? t : ''; };
-const qtyPaper = v => { const n = typeof v === 'string' ? parseNum(v) : +v; return n > 0 && n < 1e9 ? Math.round(n * 1e6) / 1e6 : 0; };
+const qtyPaper = v => { const n = typeof v === 'string' ? moneyNum(v) : +v; return n > 0 && n < 1e9 ? Math.round(n * 1e6) / 1e6 : 0; };
 export function paperHint(f) {
   const c = f.original && f.original.cotacao, t = cleanTicker(f.ticker);
   const hint = t && qtyPaper(f.qtd) ? (c && c.preco && cleanTicker(f.original.ticker) === t
@@ -254,7 +254,7 @@ export function paperHint(f) {
 function paperFields(f, error) {
   return html`<div class="form-field paper" id="f-paper"><div class="paper-2">
       <div>${fieldLabel('trend', 'Código na bolsa', 'f-ticker')}<input id="f-ticker" class="inp" data-f="ticker" .value=${valorVivo(f.ticker || '')} placeholder="Ex.: PETR4" autocomplete="off" autocapitalize="characters" maxlength="8"></div>
-      <div>${fieldLabel('layers', 'Quantidade', 'f-quantity')}<input id="f-quantity" class="inp" data-f="qtd" inputmode="decimal" .value=${valorVivo(f.qtd ? String(f.qtd).replace('.', ',') : '')} placeholder="0" autocomplete="off"></div></div>
+      <div>${fieldLabel('layers', 'Quantidade', 'f-quantity')}<input id="f-quantity" class="inp" data-f="qtd" inputmode="decimal" .value=${valorVivo(quantityText(f.qtd))} placeholder="0" autocomplete="off"></div></div>
     ${error || ''}<div class="help-text" id="adjust-paper" ${renderInto(paperHint(f))}></div></div>`;
 }
 // O imposto: a data da aplicação, só no tipo em que ela muda a alíquota, e outra alíquota, para quem não segue a da tabela
