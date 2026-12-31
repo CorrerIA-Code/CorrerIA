@@ -47,12 +47,12 @@ function header(rows) {
   return out;
 }
 
-/** As linhas em folhas: antes do primeiro título e uma para cada um. `titulo(linha)` dá o que é a folha dali (ou nada). */
-function distribute(rows, title) {
+/** As linhas em folhas: antes do primeiro título e uma para cada um. `titulo(linha)` dá o que é a folha dali (ou nada); codigo: um ``` começa um trecho de código. */
+function distribute(rows, title, { codigo: hasCode = true } = {}) {
   const out = [{ de: null, linhas: [] }];
   let code = false; // entre ```, um ## é parte do texto
   for (const l of rows) {
-    if (/^\s*(```|~~~)/.test(l)) code = !code;
+    if (hasCode && /^\s*(```|~~~)/.test(l)) code = !code;
     const src = code ? null : title(l);
     if (src) out.push({ de: src, linhas: [] });
     else out.at(-1).linhas.push(l);
@@ -72,7 +72,7 @@ export function readText(file, text) {
   let sheets;
   let hdr = header([]);
   if (name && rest.some((l) => SHEET_RE.test(l))) {
-    const [before, ...parts] = distribute(rest, (l) => SHEET_RE.exec(l));
+    const [before, ...parts] = distribute(rest, (l) => SHEET_RE.exec(l), { codigo: false }); // numa folha daqui, «~~~~» é só um risco
     hdr = header(before.linhas);
     sheets = parts.map(({ de: src, linhas: ls }, i) => {
       // entre uma folha e a outra, o app escreve uma linha com ---
