@@ -74,15 +74,21 @@ export async function arrivalChange(route, body, spoken, back) {
   } catch (err) { toast(err.message); return false; }
 }
 export async function saveArrival(other) {
-  const X = S.chg, until = String(S.num['arrival-until'] == null ? X.ate : S.num['arrival-until']).trim(), time = /^(\d{1,2}):?(\d{2})$/.exec(until);
+  const X = S.chg;
+  if (X.saving) return;  // o segundo toque, antes de o servidor responder, criaria outra igual
+  const until = String(S.num['arrival-until'] == null ? X.ate : S.num['arrival-until']).trim(), time = /^(\d{1,2}):?(\d{2})$/.exec(until);
   if (!X.pessoa) { toast('Escolha a pessoa.'); return; }
   if (!time || Number(time[1]) > 23 || Number(time[2]) > 59) { toast('Escreva até que horas, como 12:40.'); refuse($('#arrival-until')); return; }
   if (!X.dias.length) { toast('Escolha ao menos um dia.'); return; }
   if (!X.para.some(p => p !== X.pessoa)) { toast('Escolha quem recebe o aviso.'); return; }
-  const { orig, ...v } = X, name = ((S.cheg.pessoas.find(p => p.id === X.pessoa)) || {}).nome;
+  const { orig, saving, ...v } = X, name = ((S.cheg.pessoas.find(p => p.id === X.pessoa)) || {}).nome;
   v.ate = `${time[1].padStart(2, '0')}:${time[2]}`;
-  if (!await arrivalChange('salvar', v)) return;
+  X.saving = true;
+  const wasSaved = await arrivalChange('salvar', v);
+  X.saving = false;
+  if (!wasSaved) return;
   toast(other ? 'Adicionado. Pode adicionar o próximo.' : X.id ? 'Chegada salva' : `A chegada de ${name} avisa`);
+  if (S.chg !== X) return;  // fechou a janela enquanto salvava
   delete S.num['arrival-until'];
   if (other) {  // o próximo costuma ser no mesmo lugar, na mesma hora
     S.chg = { ...v, id: '', pessoa: '' }; S.chg.orig = sigChg(S.chg); render();

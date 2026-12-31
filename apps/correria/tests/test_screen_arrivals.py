@@ -46,6 +46,18 @@ class Arrived(HomeUpToDate):
         self.pg.wait_for_function("s => { const e = document.querySelector(s); if (e) e.scrollIntoView({ block: 'center' }); return !!e; }", arg=sel)
         self.pg.wait_for_timeout(350)
 
+    def holds(self, route):
+        """Segura os pedidos desta rota até o window.__go()."""
+        self.pg.evaluate("""route => { const real = window.fetch, held = window.__held = [];
+          window.__go = () => { held.forEach(go => go()); };
+          window.fetch = (u, o) => (String(u).endsWith(route) ? new Promise(ok => held.push(() => ok(real(u, o)))) : real(u, o)); }""", route)
+
+    def new_one(self, person, until):
+        self.scrolls(f'{self.CASH} [data-a="chegada-nova"]')
+        self.pg.click(f'{self.CASH} [data-a="chegada-nova"]')
+        self.pg.click(f'{self.JAN} [data-a="chg-pessoa"] >> text={person}')
+        self.pg.fill("#arrival-until", until)
+
     def marked_items(self, which, role="aria-checked"):
         return self.pg.locator(f'{self.JAN} [data-a="{which}"][{role}="true"]').evaluate_all("b => b.map(x => x.innerText.trim())")
 
@@ -132,6 +144,32 @@ class Arrived(HomeUpToDate):
                 self.notice("Chegou em casa: desligado")
                 self.assertEqual((S.load_config()["chegada_on"], S.load_config()["chegadas"]), (False, [x]), "desligar não apaga")
         self.assertEqual(len(self.testes), len(SCREEN_LIST))
+
+    def test_dois_toques_criam_uma_so(self):
+        self.stashes(True)
+        self.open_()
+        self.options()
+        self.new_one("Davi", "7:45")
+        self.pg.evaluate("""() => [1, 2].forEach(() => document.querySelector('#window [data-a="chegada-salvar"]').click())""")
+        self.notice("A chegada de Davi avisa")
+        self.pg.wait_for_timeout(500)
+        self.assertEqual([x["pessoa"] for x in S.load_config()["chegadas"]], ["person.davi"])
+
+    def test_fechada_enquanto_salvava(self):
+        """A resposta da janela que se fechou apagava e fechava a chegada seguinte, já meio escrita."""
+        self.stashes(True)
+        self.open_()
+        self.options()
+        self.new_one("Davi", "7:45")
+        self.holds("chegadas/salvar")
+        self.pg.click(f'{self.JAN} [data-a="chegada-salvar"]')
+        self.pg.click(f'{self.JAN} [data-a="janela-fechar"]')
+        self.pg.click('[data-a="sair-descartar"]')
+        self.pg.wait_for_selector(self.JAN, state="detached")
+        self.new_one("Beto", "10:15")
+        self.pg.evaluate("() => { window.__go(); }")
+        self.notice("A chegada de Davi avisa")
+        self.assertEqual(self.pg.locator("#arrival-until").count() and self.pg.input_value("#arrival-until"), "10:15")
 
     def test_adicionar_e_abrir_outro_e_descartar(self):
         self.stashes(True)
