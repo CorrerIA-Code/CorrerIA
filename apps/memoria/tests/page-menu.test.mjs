@@ -127,3 +127,24 @@ describe("as opções da janela da folha", () => {
     assert.deepEqual(c.outras, [["_openLinkSheet", "p1"], ["_openWifi", "p1"]]);
   });
 });
+
+describe("mudar a folha de bloco", () => {
+  it("sem conexão, ela volta para a tela; mas quem já foi para outro bloco continua nele", async () => {
+    let refuses;
+    const c = new Notebook({ savePage: () => new Promise((ok, no) => (refuses = () => no(refused()))) });
+    const moves = async (meanwhile) => {
+      await c.abre({ block: "trab" });
+      const goes = click(c.janela, "Salvar");
+      assert.deepEqual(c._pad, { block: "casa", page: "p2" }, "a do lado aparece");
+      meanwhile();
+      await waits();
+      refuses();
+      await goes;
+      assert.equal(c._page("p1").block, "casa");
+      return c._pad;
+    };
+    assert.deepEqual(await moves(() => {}), { block: "casa", page: "p1" });
+    const elsewhere = { block: "trab", page: "new" };
+    assert.equal(await moves(() => (c._pad = elsewhere)), elsewhere);
+  });
+});

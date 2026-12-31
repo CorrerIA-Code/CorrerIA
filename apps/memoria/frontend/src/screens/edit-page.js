@@ -122,10 +122,11 @@ export const EditPage = (Base) => class extends Base {
     const stay = list[i - 1] || list[i + 1];
     this._closeSheet();
     const here = this._pad && this._pad.page === id;
-    if (here) this._pad = { block: from, page: stay ? stay.id : "new" };
+    const beside = { block: from, page: stay ? stay.id : "new" };
+    if (here) this._pad = beside;
     const saved = await this._savePageMeta(id, { block: blockId });
     if (!saved) {
-      if (here) this._pad = { block: from, page: id };
+      if (here && this._pad === beside) this._pad = { block: from, page: id }; // se a pessoa não foi para outra folha enquanto isso
       return;
     }
     this._showToast(`Folha movida para ${clip(target.name, 22)}`, { label: "Ver", run: () => this._openPage(blockId, id) });
