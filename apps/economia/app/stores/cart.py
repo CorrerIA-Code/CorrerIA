@@ -93,7 +93,8 @@ def simulate_cart(cfg, rid, items):
             outside.append(prod)
             continue
         q = money.integer(x.get("quantity")) or n
-        src = money._cents(x.get("listPrice"))
+        src, mult = money._cents(x.get("listPrice")), stores_direct.pack_weight(x)[1]
+        price, src = round(price * mult, 2), round(src * mult, 2) if src else src
         rows.append(dict({"produto": prod, "quantidade": q, "preco": price, "total": round(price * q, 2), "disponivel": True},
                            **({"de": src} if src and src > price + 0.004 else {})))
     subtotal = round(sum(l["total"] for l in rows), 2)

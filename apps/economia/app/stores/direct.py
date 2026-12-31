@@ -267,6 +267,14 @@ def store_offer(key, it, area=None):
     return None, ""
 
 
+def pack_weight(it):
+    """(a unidade, quantas vêm na embalagem) do produto vendido por peso ou volume, de que a VTEX dá o preço por kg ou litro; ("", 1) nos outros."""
+    unit = str(it.get("measurementUnit") or "").strip().lower()
+    if unit not in money.UNITS or money.UNITS[unit][0] not in ("kg", "L"):
+        return "", 1
+    return unit, money.number(it.get("unitMultiplier")) or 1
+
+
 def search_vtex(key, search_term, area, count=12, facets=None):
     params = {"query": search_term, "count": count, "locale": "pt-BR"}
     if area:
@@ -286,14 +294,12 @@ def search_vtex(key, search_term, area, count=12, facets=None):
                 continue
             price, src = money.number(o.get("Price")), money.number(o.get("ListPrice"))
             extent = size.name_size(name)
-            # produto vendido por peso ou volume: a VTEX dá o preço por kg (ou litro) e o unitMultiplier diz quanto vem
-            # na embalagem ("Sobrecoxa 2,3 kg": R$ 14,98/kg × 2,3 = R$ 34,45 a bandeja)
-            unit, mult = str(it.get("measurementUnit") or "").strip().lower(), money.number(it.get("unitMultiplier")) or 1
-            if unit in money.UNITS and money.UNITS[unit][0] in ("kg", "L") and mult and abs(mult - 1) > 0.001:
+            unit, mult = pack_weight(it)  # "Sobrecoxa 2,3 kg": R$ 14,98/kg × 2,3 = R$ 34,45 a bandeja
+            if unit and abs(mult - 1) > 0.001:
                 price = round(price * mult, 2)
                 src = round(src * mult, 2) if src else src
                 extent = money.measurement(mult, unit) or extent
-            elif not extent and unit in money.UNITS and money.UNITS[unit][0] in ("kg", "L"):
+            elif unit and not extent:
                 extent = money.measurement(1, unit)
             brand = text.clipped_text(prod.get("brand"), 30) or ""
             short = (brand + " " + search_prompts.fmt_base({"quantidade": extent[0], "unidade": extent[1]})) if brand and extent else name[:60]

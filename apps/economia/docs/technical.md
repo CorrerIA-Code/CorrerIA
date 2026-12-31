@@ -353,6 +353,7 @@ Na página, `semLocal(l)` (sem `distancia_km` e sem `mapUrl`) tira a loja da aba
 ## <img src="icons/scale.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Peso e volume na VTEX
 
 Em `search_vtex`, item com `measurementUnit` de peso ou volume (kg, g, L, ml) e `unitMultiplier` diferente de 1: `Price` e `ListPrice` são por unidade de medida; o preço da embalagem é `Price × unitMultiplier` e o tamanho é o `unitMultiplier` nessa unidade. Com multiplicador 1 e sem tamanho no nome, o tamanho é 1 kg (ou 1 L).
+O carrinho (`simulate_cart`) faz a mesma conta com o que a simulação devolve.
 
 ## <img src="icons/link.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Casamento do item com o produto
 

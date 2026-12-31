@@ -60,6 +60,15 @@ class Cart(unittest.TestCase):
         self.assertEqual(r["retirada"], {"preco": 0.0, "prazo": "2h", "onde": "Retire na Loja (08)"})
         self.assertEqual((r["frete_gratis"], r["promocoes"]), ("Frete Grátis acima de R$ 300", ["Leve 3 pague 2 em cafés"]))
 
+    def test_o_vendido_por_peso_custa_a_embalagem(self):
+        # A VTEX dá o preço por kg: a bandeja de 2,3 kg a R$ 14,98/kg custa R$ 34,45, como na busca, e não R$ 14,98
+        self.stores.route_list[YES] = lambda p: {"items": [
+            {"id": "101", "quantity": 2, "sellingPrice": 1498, "listPrice": 1698, "measurementUnit": "kg", "unitMultiplier": 2.3, "availability": "available"},
+            {"id": "102", "quantity": 1, "sellingPrice": 458, "listPrice": 458, "measurementUnit": "un", "unitMultiplier": 6, "availability": "available"}]}
+        r = self.S.simulate_cart(self.cfg, "giassi", self.items("Café 500 g", "Leite 1 L"))
+        self.assertEqual(r["itens"][0], {"produto": "Café 500 g", "quantidade": 2, "preco": 34.45, "total": 68.9, "disponivel": True, "de": 39.05})
+        self.assertEqual((r["itens"][1]["preco"], r["subtotal"]), (4.58, 73.48), "o vendido por unidade fica como veio")
+
     def test_o_nome_da_loja_e_o_id(self):
         self.assertEqual([self.S.store_cart(x) for x in ("giassi", "Giassi", "merc-giassi", "super-angeloni", "Angeloni", "Bistek", "", None)],
                          ["giassi", "giassi", "giassi", "angeloni", "angeloni", None, None, None])
