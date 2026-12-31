@@ -257,6 +257,12 @@ test("1.26.0: the clip of the Conversa: photos or a PDF with the last message (P
   // the PDF in the reading (Escolher fotos ou PDF)
   const res = await fetch(`${base}/api/extract`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images: [{ data: Buffer.from("%PDF-1.4 y").toString("base64"), mime: "application/pdf" }] }) });
   assert.equal(res.status, 200);
+  // 8 fotos vão em dois pedidos (6 e 2), e as 8 contam
+  const photosBefore = (await a.call("memoria/usage")).hoje.imagens;
+  const eight = await fetch(`${base}/api/extract`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images: Array.from({ length: 8 }, () => ({ data: jpg, mime: "image/jpeg" })) }) });
+  assert.equal(eight.status, 200);
+  const counted = await a.call("memoria/usage");
+  assert.deepEqual([counted.hoje.imagens - photosBefore, counted.ultimas.slice(0, 2).map((c) => c.imagens)], [8, [2, 6]]);
   // revisão: no Ler com IA, um arquivo que não é foto nem PDF é 400 (o que diz o que vale), como na Conversa, e não 502;
   // nem conta no Uso da IA
   const earlier = (await a.call("memoria/usage")).hoje.chamadas;

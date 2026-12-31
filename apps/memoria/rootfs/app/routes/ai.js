@@ -160,14 +160,14 @@ export function handleExtract(req, res) {
     const started = Date.now();
     try {
       if (aiOff()) throw offError();
-      const images = Array.isArray(body.images) ? Math.min(6, body.images.length) : 0;
+      const images = Array.isArray(body.images) ? body.images.length : 0;
       const kind = images ? "fotos" : "mensagem";
       const input = typeof body.text === "string" ? body.text.length : 0;
       let out;
       try {
         out = await ai.extract({ text: body.text, images: body.images });
       } catch (err) {
-        if (!AI_CASES.includes(err.code)) countAi(kind, { input, images, started, err });
+        if (!AI_CASES.includes(err.code)) countAi(kind, { input, images: Math.min(PHOTOS_A_REQUEST, images), started, err });
         throw err;
       }
       // cada parte lida é um pedido à IA
