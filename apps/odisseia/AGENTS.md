@@ -12,7 +12,7 @@ TMDB); os jogos, do IGDB (com o Client ID e o Client Secret de um app grátis da
 
 - **O servidor** é Python, só com a biblioteca padrão: `app/server.py` recebe os pedidos, e cada assunto tem o seu arquivo nas pastas do `app/`.
 - **As regras dos títulos moram no `app/services/title_rules.py`**: a tela, a Conversa e o CorrerIA usam a mesma. Uma regra nova entra ali.
-- **A tela** é em Lit, no DOM comum (`` html`…` `` e `desenhar`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
+- **A tela** é em Lit, no DOM comum (`` html`…` `` e `draw`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
   (`core`, `api`, `helpers`, `components`, `screens`, `styles`). O `tools/build.py` junta tudo em `app/www/`, a partir do `web/main.js` e, no CSS, do `web/order.json`: não
   edite os gerados. As ações por `data-a` em `ACTIONS`; as janelas por `openSheet` e `closeSheet`.
 - **Os dados** ficam no banco `/data/odisseia.db`, com `rev`; as chaves, em arquivos próprios (600).
