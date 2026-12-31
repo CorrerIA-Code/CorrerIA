@@ -190,12 +190,21 @@ async def body(r, p):
     await pg.fill("dialog.chat textarea", "o que diz?")
     r.eq(await pg.locator("dialog.chat .chat-speak-2").count(), 0, "escrevendo, só o Enviar")
     ha.ai_reply = lambda kind, payload: (asked.append(payload.get("instructions", "")), f"Diz 220 V. ({len(payload.get('attachments') or [])} arquivo)")[1]
+    # outra foto ainda abrindo (o celular demora com uma grande) quando a mensagem sai
+    await pg.evaluate("() => { const P = HTMLCanvasElement.prototype, real = P.toBlob; P.toBlob = function (...a) { if (a[1] !== 'image/jpeg') return real.apply(this, a); P.toBlob = real; window.__abre = () => real.apply(this, a); }; }")
+    await pg.evaluate(paste, ["foto"])
+    await pg.wait_for_function("() => !!window.__abre")
     await pg.press("dialog.chat textarea", "Enter")
     await pg.wait_for_function("() => document.querySelectorAll('dialog.chat .msg.ai:not(.typing)').length === 3", timeout=15000)
     r.eq(await pg.evaluate("[...document.querySelectorAll('dialog.chat .msg.me .msg-file')].map(x => x.textContent.trim())"), ["etiqueta.png"], "o nome do arquivo na pergunta")
     r.check("Diz 220 V. (1 arquivo)" in (await pg.evaluate(MSGS))[-1][1], "a foto foi junto para a IA")
     r.check("Pessoa: [mandou etiqueta.png] o que diz?" in asked[-1], "a IA sabe que a pessoa mandou um arquivo")
     r.eq(await pg.locator("dialog.chat .chat-prev").count(), 0, "depois de mandar, a caixa limpa")
+    await pg.evaluate("window.__abre()")
+    await pg.wait_for_timeout(500)
+    r.eq(await pg.evaluate("[...document.querySelectorAll('dialog.chat .chat-prev > span:not(.chat-pdf)')].map(x => x.textContent.trim())"), ["image.png"], "e a foto que ainda abria fica na caixa, para a próxima")
+    if await pg.locator('dialog.chat [data-file-rm="0"]').count():
+        await pg.click('dialog.chat [data-file-rm="0"]')
     ha.ai_reply = reply
 
     # fechar e abrir de novo: a conversa continua; Nova conversa limpa

@@ -197,8 +197,10 @@ export const ConversationBase = (Base) =>
     }
 
     async _chatAddFiles(list) {
-      const { files, error } = await chatFiles(list, this._chatState().files || []);
-      this._setChat({ files, error });
+      const before = this._chatState().files || [];
+      const { files, error } = await chatFiles(list, before);
+      // uma foto grande demora: enquanto isso, as de antes podem ter sido mandadas ou tiradas, e outras escolhidas
+      this._setChat({ files: [...(this._chatState().files || []), ...files.slice(before.length)], error });
       this._chatScroll = true;
     }
 

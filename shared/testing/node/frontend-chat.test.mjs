@@ -456,4 +456,35 @@ describe("the box while the person waits", () => {
     assert.deepEqual(p.asked, [["o que vence hoje", []]]);
     assert.equal(p._chatState().draft, "e o que mais falta");
   });
+
+  it("a foto que ainda abria quando a mensagem saiu entra sozinha: a que já foi não volta para a caixa", async () => {
+    const opening = [];
+    const real = globalThis.FileReader;
+    globalThis.FileReader = class {
+      readAsDataURL(f) {
+        opening.push(() => ((this.result = `data:;base64,${f.name}`), this.onload()));
+      }
+    };
+    try {
+      const p = new Panel();
+      const pdf = (name) => ({ name, type: "application/pdf", size: 10 });
+      const names = () => p._chatState().files.map((f) => f.nome);
+      p._setChat({ files: [{ nome: "nota.pdf", pdf: true, data: "A" }] });
+      const slow = p._chatAddFiles([pdf("conta.pdf")]);
+      await p._chatSend("Quanto é?");
+      opening.shift()();
+      await slow;
+      assert.deepEqual([p.asked, names()], [[["Quanto é?", ["nota.pdf"]]], ["conta.pdf"]]);
+      // duas escolhas seguidas: a segunda abre antes, e as duas ficam
+      const one = p._chatAddFiles([pdf("um.pdf")]);
+      const two = p._chatAddFiles([pdf("dois.pdf")]);
+      opening.pop()();
+      await two;
+      opening.pop()();
+      await one;
+      assert.deepEqual(names(), ["conta.pdf", "dois.pdf", "um.pdf"]);
+    } finally {
+      globalThis.FileReader = real;
+    }
+  });
 });

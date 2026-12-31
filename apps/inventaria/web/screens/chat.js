@@ -257,14 +257,16 @@ export function openChat() {
       try {
         if (pdf) {
           if (f.size > 15 * 1024 * 1024) throw new Error("O arquivo passa de 15 MB, o máximo para anexar.");
-          U.files.push({ nome: f.name || "arquivo.pdf", pdf: true, b64: "data:application/pdf;base64," + await b64(f) });
+          const pdfData = await b64(f); // antes do push: mandando nesse meio-tempo, o U.files já é outro
+          U.files.push({ nome: f.name || "arquivo.pdf", pdf: true, b64: "data:application/pdf;base64," + pdfData });
           continue;
         }
         if (!imageFiles([f]).length) throw new Error("Escolha uma foto ou um PDF.");
         let img, url;
         try {
           try { img = await createImageBitmap(f, { imageOrientation: "from-image" }); } catch { url = URL.createObjectURL(f); img = await loadImg(url); }
-          U.files.push({ nome: f.name || `Foto ${U.files.length + 1}.jpg`, pdf: false, b64: "data:image/jpeg;base64," + await b64(await toJpeg(img, 1600, 0.85)) });
+          const jpeg = await b64(await toJpeg(img, 1600, 0.85));
+          U.files.push({ nome: f.name || `Foto ${U.files.length + 1}.jpg`, pdf: false, b64: "data:image/jpeg;base64," + jpeg });
         } finally { if (url) URL.revokeObjectURL(url); if (img && img.close) img.close(); }
       } catch (e) { fail(e); }
     }
