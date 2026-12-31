@@ -107,6 +107,19 @@ describe("o Avisar antes", () => {
     const { data } = ha.sent.find((m) => m.domain === "notify").service_data;
     assert.deepEqual([data.channel, data.push["interruption-level"], /^cronologia-agenda-/.test(data.tag)], ["Agenda", "time-sensitive", true]);
   });
+  it("uma semana antes, uma vez só, também depois de o app reiniciar (saía de novo a cada atualização, passados 3 dias)", async () => {
+    const { agenda: calendar, avisos: notices, store } = home({ events: { [ANA]: [dentist({ start: as(12, 15), end: as(12, 16) })] } });
+    calendar.guarda(ANA, "dent", 7 * 24 * 60);
+    for (const day of [5, 9, 11]) {
+      mock.timers.setTime(at(2026, 11, day, 16, 0).getTime());
+      store.prune();
+      await calendar.tick();
+    }
+    assert.equal(notices().length, 1);
+    mock.timers.setTime(at(2027, 1, 20, 16, 0).getTime());
+    store.prune();
+    assert.deepEqual(store.data.sent, {}, "e a marca velha sai");
+  });
   it("o que não chegou em nenhum celular sai de novo, por meia hora; o que chegou num só, não", async () => {
     const { agenda: calendar, avisos: notices, ha } = home({ events: { [HOME]: [dentist({ uid: "churrasco", summary: "Churrasco", location: "" })] } });
     calendar.guarda(HOME, "churrasco", 30);
