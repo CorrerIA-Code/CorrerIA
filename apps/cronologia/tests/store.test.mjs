@@ -484,7 +484,7 @@ describe("Store: points and the Extrato", () => {
       s.data.score.entries.map((e) => e.points),
       [100_000, -100_000, 3, 0],
     );
-    assert.equal(s.pointsByKey("k1").title.length, 120);
+    assert.equal(s.pointsByKey("k1").title.length, 200);
   });
   it("removePoints: desmarcou by default, tirou from the ×, negative points; false when missing", () => {
     const s = fresh();

@@ -12,7 +12,7 @@ export const CarTools = (Base) => class extends Base {
 
   _carSaid(name) {
     const { todos: allItems } = this._enabledCars();
-    const spoken = row(name, 40);
+    const spoken = row(name);
     const c = spoken ? allItems.find((x) => x.id === spoken) || findCar(allItems, spoken) : allItems.length === 1 ? allItems[0] : null;
     if (!c) throw error(allItems.length ? `Qual carro? Os da casa: ${allItems.map((x) => x.nome).join(", ")}.` : "Nenhum carro cadastrado: anote os quilômetros com novo true e o nome dele.");
     return c;
@@ -35,7 +35,7 @@ export const CarTools = (Base) => class extends Base {
   /** Os carros, as leituras e as manutenções de cada um (services/cars.js). */
   async _carros(a, ctx, now) {
     const { todos: allItems } = this._enabledCars();
-    const l = row(a.carro, 40) ? [this._carSaid(a.carro)] : allItems;
+    const l = row(a.carro) ? [this._carSaid(a.carro)] : allItems;
     const ix = this.home.carros.publicItem((this.home.index && this.home.index.maint) || []);
     const today = ymd(now);
     return json({
@@ -60,23 +60,23 @@ export const CarTools = (Base) => class extends Base {
     const dm2 = (s) => s.split("-").reverse().join("/");
     try {
       if (a.novo === true) {
-        if (!row(a.carro, 40)) throw new Error("Diga o nome do carro novo.");
+        if (!row(a.carro)) throw new Error("Diga o nome do carro novo.");
         if (a.km == null) throw new Error("Diga os quilômetros do painel do carro novo.");
         withReading({ leituras: [] }, { em: ymd(today), km: a.km }, ymd(today));
-        const c = await cars.salva({ nome: row(a.carro, 40), km: a.km }, +now);
+        const c = await cars.salva({ nome: row(a.carro), km: a.km }, +now);
         return `${c.nome}: carro novo, com ${kmText(a.km)}.`;
       }
       // O carro vendido (o Vendeu? do InventarIA) sai da lista com as leituras, e volta por 30 dias
       if (a.voltar_carro === true) {
         const gone = cars.gone(+now);
-        const spoken = row(a.carro, 40);
+        const spoken = row(a.carro);
         const l = [(s) => !spoken || s.id === spoken, (s) => foldText(s.nome) === foldText(spoken), (s) => findCar([s], spoken)].map((ok) => gone.filter(ok)).find((x) => x.length) || [];
         if (!l.length) throw new Error(`${spoken ? `Não achei ${spoken} entre os carros` : "Nenhum carro"} que ${spoken ? "saíram" : "saiu"} da lista nos últimos 30 dias. Cadastre de novo com novo true.`);
         if (l.length > 1) throw new Error(`Qual deles volta? ${l.map((s) => `${s.nome}, que saiu em ${dm2(ymd(new Date(s.saiu)))} (id ${s.id})`).join("; ")}. Mande o id em carro.`);
         return `${cars.volta(l[0].id, +now).nome}: de volta na lista, com as leituras.`;
       }
       if (a.tirar_carro === true) {
-        if (!row(a.carro, 40)) throw new Error(`Diga qual carro sai${cars.todos.length ? `: ${cars.todos.map((x) => x.nome).join(", ")}` : ""}.`);
+        if (!row(a.carro)) throw new Error(`Diga qual carro sai${cars.todos.length ? `: ${cars.todos.map((x) => x.nome).join(", ")}` : ""}.`);
         const c = cars.apaga(this._carSaid(a.carro).id, +now);
         const dele = ((this.home.index && this.home.index.maint) || []).filter((m) => m.km && findCar([c], m.carro)).map((m) => m.summary);
         return `${c.nome}: fora da lista.${dele.length ? ` ${dele.length === 1 ? "A manutenção dele continua" : "As manutenções dele continuam"} na agenda, só pelo tempo: ${dele.join(", ")}.` : ""} Para desfazer: cronologia_anotar_quilometros, carro ${c.id}, voltar_carro true.`;

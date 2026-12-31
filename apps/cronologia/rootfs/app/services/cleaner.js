@@ -6,6 +6,7 @@ import { Shopping, IS_VALID } from "../integrations/shopping-list.js";
 import { awayOn, foldText, occurrenceKey, parseKind, ymdOf } from "./kinds.js";
 import { homeLate, roomsOfKind } from "../reports/report.js";
 import { dayOf, msFrom } from "../data/series.js";
+import { NAME } from "../shared/text-sizes.js";
 import { isNoticeTime } from "./house-hours.js";
 import { isHers, guideRule, zapLink, message, hasGuide, dueGuide } from "./cleaner-rules.js";
 
@@ -167,7 +168,7 @@ export class Cleaner {
     const key = occurrenceKey(cal, raw);
     const g = this.gerencia.state;
     if (accounts[key] || !g.ligado || now - this.tentou < AGAIN) return;
-    const description = String(raw.summary).replace(/\s+/g, " ").trim().slice(0, 120);
+    const description = String(raw.summary).replace(/\s+/g, " ").trim().slice(0, NAME);
     if (!(g.contas || []).some((c) => c.vencimento === day && foldText(c.descricao) === foldText(description))) {
       this.tentou = now;
       try {

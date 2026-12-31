@@ -12,7 +12,7 @@ export const ResolviaTools = (Base) => class extends Base {
 
   _lista(v, field = "lista") {
     const all = this._listas();
-    const t = row(v, 120);
+    const t = row(v);
     const n = foldText(t);
     const l = all.find((x) => x.id === t) || all.find((x) => foldText(x.nome) === n) || all.find((x) => n && foldText(x.nome).includes(n));
     if (!l) throw error(`${field}: lista não encontrada: ${t || "(vazio)"}. As listas do ResolvIA: ${all.map((x) => `${x.nome} (${x.id})`).join(", ") || "nenhuma"}.`);
@@ -49,9 +49,9 @@ export const ResolviaTools = (Base) => class extends Base {
     this._prepsEnabled();
     const { cal, raw } = await this.findEvent(a.id);
     const { casa: home, feitos: done } = this.home.preparos.indice();
-    const name = foldText(row(a.modelo, 40));
+    const name = foldText(row(a.modelo));
     const m = name ? modelsOf(home).find((x) => foldText(x.nome) === name || x.id === name) : null;
-    if (name && !m && !a.tarefas) throw error(`Não achei o modelo ${row(a.modelo, 40)}. Os modelos: ${modelsOf(home).map((x) => x.nome).join(", ")}.`);
+    if (name && !m && !a.tarefas) throw error(`Não achei o modelo ${row(a.modelo)}. Os modelos: ${modelsOf(home).map((x) => x.nome).join(", ")}.`);
     const tasks = Array.isArray(a.tarefas) && a.tarefas.length ? a.tarefas.map((t) => ({ nome: t && t.nome, dias: t && t.dias_antes })) : m && m.tarefas.filter((t) => !t.fora);
     if (!tasks) throw error("Diga o modelo ou as tarefas, cada uma com dias_antes.");
     const already = done[`${cal.id}|${raw.uid}${raw.recurrence_id ? `|${raw.recurrence_id}` : ""}`];

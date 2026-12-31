@@ -2,6 +2,7 @@
 import { payWith } from "../integrations/gerencia.js";
 import { gerencia, home, tools } from "../services/wiring.js";
 import { isCal } from "../services/calendars.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const GERENCIA_CLOSED = "O GerencIA não está liberado para você."; // As contas de lá
 
@@ -105,7 +106,7 @@ export const checkRoutes = {
   async "cronologia/contas/nova"(id, type, msg) {
     if (!this.abre("gerencia")) return this.error(id, "gerencia_off", GERENCIA_CLOSED);
     const c = msg.conta || {};
-    const body = { descricao: String(c.descricao || "").slice(0, 120), valor: Number(c.valor), vencimento: String(c.vencimento || ""), repete: ["nao", "mensal", "anual", "meses"].includes(c.repete) ? c.repete : "nao" };
+    const body = { descricao: String(c.descricao || "").slice(0, NAME), valor: Number(c.valor), vencimento: String(c.vencimento || ""), repete: ["nao", "mensal", "anual", "meses"].includes(c.repete) ? c.repete : "nao" };
     // O Outro do Repete: de N em N meses (1 ano são 12), que o GerencIA guarda assim
     if (body.repete === "meses") {
       body.cada = Number(c.cada);

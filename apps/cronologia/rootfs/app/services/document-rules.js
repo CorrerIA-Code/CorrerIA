@@ -4,6 +4,7 @@ import { brDate, daysUntil } from "./vaccine-rules.js";
 import { foldTrim } from "../shared/text.js";
 import { DAYS_BEFORE } from "./house-hours.js";
 import { PLENTY } from "../helpers/plenty.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export const KINDS = {
   habilitacao: { nome: "Habilitação", icone: "car" },
@@ -25,7 +26,7 @@ const SLACK = 2; // o app desligado no dia do aviso: ele vale por mais dois (a m
 
 /** AAAA-MM-DD de um dia que existe (30/02 não). */
 export const validDay = (s) => typeof s === "string" && /^(19|20|21)\d{2}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T12:00:00Z`)) && new Date(`${s}T12:00:00Z`).toISOString().slice(0, 10) === s;
-const row = (s, n = 60) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
+const row = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, NAME);
 
 /** O que a tela manda, conferido: [{id, t, nome?, vence}]; vence "": não vence. */
 export function cleanDocs(l) {

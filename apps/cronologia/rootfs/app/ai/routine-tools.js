@@ -56,7 +56,7 @@ export const RoutineTools = (Base) => class extends Base {
   async lote(action, items, { nome: name = "", cliente: client = "CronologIA" } = {}, now = new Date()) {
     if (!["alterar", "apagar"].includes(action)) throw error("acao: alterar ou apagar.");
     if (!Array.isArray(items) || !items.length) throw error("Nada selecionado.");
-    const ctx = { cliente: row(client, 20) || "CronologIA", nome: row(name, 40), apagados: [] };
+    const ctx = { cliente: row(client, 20) || "CronologIA", nome: row(name), apagados: [] };
     const cat = new Map((this.index(now).catalog || []).map((c) => [c.key, c]));
     const out = { feitos: 0, falhas: [], desfazer: [], apagados: ctx.apagados };
     for (const it of items.slice(0, 200)) {
@@ -118,10 +118,10 @@ export const RoutineTools = (Base) => class extends Base {
   async _lembrar_alguem(a, ctx) {
     const o = this.instance(row(a.id, 600));
     if (!o || !["rotina", "manutencao"].includes(o.k.kind)) throw error(`Não achei essa rotina ou manutenção: ${row(a.id, 600)}. Os ids estão em cronologia_resumo.`);
-    const name = foldText(row(a.pessoa, 40));
+    const name = foldText(row(a.pessoa));
     const allItems = [...this.home.persons.values()];
     const to = personWritten(allItems, name);
-    if (!to) throw error(`Não achei essa pessoa no Home Assistant: ${row(a.pessoa, 40) || "(sem nome)"}. Há: ${allItems.map((p) => p.name).join(", ")}.`);
+    if (!to) throw error(`Não achei essa pessoa no Home Assistant: ${row(a.pessoa) || "(sem nome)"}. Há: ${allItems.map((p) => p.name).join(", ")}.`);
     try {
       const r = await this.lembrar(o.key, to.id, ctx.nome);
       return `Lembrete enviado para o celular de ${r.para}: ${r.nome}.`;
@@ -135,7 +135,7 @@ export const RoutineTools = (Base) => class extends Base {
     if (!id) throw error("Falta o id.");
     const done = a.feito !== false;
     const by = ctx.nome || ctx.cliente;
-    const who = row(a.quem, 40) || ctx.nome;
+    const who = row(a.quem) || ctx.nome;
     const withDate = a.data != null && a.data !== "";
     if (withDate && !id.startsWith("gerencia|")) throw error("data: só numa conta do GerencIA.");
     if (id.startsWith("gerencia|")) {

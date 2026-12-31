@@ -5,6 +5,7 @@ import { foldText, ymdOf } from "./kinds.js";
 import { businessDay } from "../shared/holidays.js";
 import { keptHour } from "./house-hours.js";
 import { houseDial } from "../shared/phone-codes.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export const WORD = "Diarista";
 const VALUE_MAX = 1_000_000;
@@ -35,7 +36,7 @@ export const prettyPhone = (d) => (d ? d.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, 
 /** As opções guardadas: {on, palavra, fone, avisar, conta, valor, dia? (o vencimento da guia, no lugar do da tabela)}; null: tudo como no começo. */
 export function cleanCleaner(raw) {
   if (!raw || typeof raw !== "object") return null;
-  const word = row(raw.palavra, 40);
+  const word = row(raw.palavra, NAME);
   const value = Math.min(VALUE_MAX, Math.max(0, Math.round((Number(raw.valor) || 0) * 100) / 100));
   const day = Number.isInteger(raw.dia) && raw.dia >= 1 && raw.dia <= DIA_MAX ? raw.dia : 0;
   const out = { on: raw.on === true, palavra: /[a-z0-9]/.test(foldText(word)) ? word : WORD, fone: cleanPhone(raw.fone), avisar: raw.avisar === true, conta: raw.conta === true, valor: value, ...(day ? { dia: day } : {}) };

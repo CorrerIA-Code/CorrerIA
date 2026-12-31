@@ -2,6 +2,8 @@
 // serve em cada campo e a sugestão, pelo que o sensor é: a unidade, o device_class, os atributos e de quem é o aparelho. Puro: servidor e tela.
 import { KINDS, UNITS } from "./measure-rules.js";
 import { foldKeepSpaces } from "../shared/text.js";
+import { NAME } from "../shared/text-sizes.js";
+import { PLENTY } from "../helpers/plenty.js";
 
 export const IN_MINUTES = { ms: 1 / 60000, s: 1 / 60, min: 1, h: 60, d: 1440 };
 
@@ -165,8 +167,8 @@ export function sensoresParaEscolher(group, { states = [], ents = null, devs = [
 /** O que a pessoa escolheu, conferido: {pessoa: {campo: entity_id}}; quem não escolheu nada fica com {}. */
 export function limpaSensores(raw, group) {
   const out = {};
-  for (const [name, v] of Object.entries(raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}).slice(0, 30)) {
-    const n = String(name).trim().slice(0, 40);
+  for (const [name, v] of Object.entries(raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}).slice(0, PLENTY)) {
+    const n = String(name).trim().slice(0, NAME);
     if (n && v && typeof v === "object") out[n] = Object.fromEntries(Object.keys(GROUPS[group]).flatMap((c) => (ENTIDADE.test(v[c] || "") ? [[c, v[c]]] : [])));
   }
   return out;

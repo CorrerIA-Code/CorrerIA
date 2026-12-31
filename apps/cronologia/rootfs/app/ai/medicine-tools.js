@@ -35,7 +35,7 @@ export const MedicineTools = (Base) => class extends Base {
     if (a.pessoas !== undefined) {
       if (!Array.isArray(a.pessoas) || !a.pessoas.length) throw error("pessoas: os nomes de quem vai.");
       v.mala.quem = a.pessoas.map((n) => {
-        const name = [...v.pessoas.map((x) => x.nome), ...this._pessoas(true)].find((x) => foldText(x) === foldText(row(n, 40)));
+        const name = [...v.pessoas.map((x) => x.nome), ...this._pessoas(true)].find((x) => foldText(x) === foldText(row(n)));
         return name || this._pessoa(n, "pessoas");
       });
     }
@@ -87,8 +87,8 @@ export const MedicineTools = (Base) => class extends Base {
     if (!inputs.length) {
       return "Nenhuma informação médica salva nos remédios ainda (busque ao cadastrar ou editar o remédio no CronologIA).";
     }
-    const qRem = foldText(row(a.remedio, 120));
-    const qWho = foldText(row(a.quem, 40));
+    const qRem = foldText(row(a.remedio));
+    const qWho = foldText(row(a.quem));
     const findings = inputs.filter((e) => {
       if (qRem && !foldText(e.item.remedio).includes(qRem) && !e.cn.includes(qRem)) return false;
       if (qWho && !foldText(e.item.quem || "").includes(qWho) && !e.cq.includes(qWho)) return false;
@@ -96,7 +96,7 @@ export const MedicineTools = (Base) => class extends Base {
     });
     if (!findings.length) {
       const disp = inputs.map((e) => `${e.item.remedio}${e.item.quem ? ` (${e.item.quem})` : ""}`).join(", ");
-      const filterSel = [a.remedio ? `remédio «${row(a.remedio, 80)}»` : "", a.quem ? `quem «${row(a.quem, 40)}»` : ""].filter(Boolean).join(" e ");
+      const filterSel = [a.remedio ? `remédio «${row(a.remedio)}»` : "", a.quem ? `quem «${row(a.quem)}»` : ""].filter(Boolean).join(" e ");
       return `Nenhuma informação médica encontrada para ${filterSel}. Com informações salvas: ${disp}.`;
     }
     return json({
@@ -113,7 +113,7 @@ export const MedicineTools = (Base) => class extends Base {
   }
 
   async _remedio_em_casa(a, ctx, now) {
-    const [qRem, qWho] = [foldText(row(a.remedio, 120)), foldText(row(a.quem, 40))];
+    const [qRem, qWho] = [foldText(row(a.remedio)), foldText(row(a.quem))];
     if (!qRem) throw error("Falta o nome do remédio.");
     const allItems = new Map();
     for (const c of this.index(now).catalog || []) if (c.kind === "remedio") allItems.set(medKey(c.summary, c.who), { nome: c.summary, quem: c.who || "" });
@@ -121,7 +121,7 @@ export const MedicineTools = (Base) => class extends Base {
     const exact = dele.filter(([, r]) => foldText(r.nome) === qRem);
     const findings = exact.length ? exact : dele;
     const spoken = (r) => `${r.nome}${r.quem ? ` (${r.quem})` : ""}`;
-    if (!findings.length) throw error(`Não achei o remédio ${row(a.remedio, 80)}. Os remédios estão em cronologia_cadastros.`);
+    if (!findings.length) throw error(`Não achei o remédio ${row(a.remedio)}. Os remédios estão em cronologia_cadastros.`);
     if (findings.length > 1) throw error(`Mais de um remédio com esse nome: ${findings.map(([, r]) => spoken(r)).join(", ")}. Diga o nome inteiro e quem toma.`);
     const [key, r] = findings[0];
     const done = [];

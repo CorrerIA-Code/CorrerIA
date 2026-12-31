@@ -3,6 +3,7 @@
 // vacina. Usado pela tela (vaccines-ui.js), pelo servidor (vaccine-notices.js, store.js) e pela IA que lê a caderneta (ai.js).
 import defaultValue from "../tables/vaccines.json" with { type: "json" };
 import { foldText } from "./kinds.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const YMD = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const FAR = 144; // meses: a dose de daqui a mais de 12 anos não aparece (a dos 85 anos, para quem tem 40)
@@ -86,7 +87,7 @@ export function cleanVaccines(v = {}) {
   if (Object.keys(vac).length) out.vac = vac;
   const vacx = [];
   for (const x of (Array.isArray(v.vacx) ? v.vacx : []).slice(0, 30)) {
-    const name = String((x && x.nome) || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    const name = String((x && x.nome) || "").replace(/\s+/g, " ").trim().slice(0, NAME);
     if (!name || !/^x\d{1,4}$/.test(x.id) || vacx.some((y) => y.id === x.id)) continue;
     const n = Math.round(Number(x.cada && x.cada.n));
     vacx.push({

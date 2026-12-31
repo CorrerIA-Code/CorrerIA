@@ -23,10 +23,10 @@ export const OptionTools = (Base) => class extends Base {
   }
 
   _pessoa(v, field) {
-    const n = foldText(row(v, 40));
+    const n = foldText(row(v));
     const all = this._pessoas();
     const p = personWritten(all, n);
-    if (!p) throw error(`${field}: ${row(v, 40) || "(vazio)"} não é uma pessoa da casa. As pessoas: ${all.join(", ") || "nenhuma"}.`);
+    if (!p) throw error(`${field}: ${row(v) || "(vazio)"} não é uma pessoa da casa. As pessoas: ${all.join(", ") || "nenhuma"}.`);
     return p;
   }
 
@@ -207,7 +207,7 @@ export const OptionTools = (Base) => class extends Base {
 
   async _toolPeople(a) {
     const people = JSON.parse(JSON.stringify(this.store.data.app.people || {}));
-    const name = row(a.nome, 40);
+    const name = row(a.nome);
     if (!name) throw error("Falta o nome.");
     const n = foldText(name);
     const everyOne = this._pessoas(true);
@@ -215,7 +215,7 @@ export const OptionTools = (Base) => class extends Base {
     // A cor ou quem cuida de uma pessoa do Home Assistant também ficam em people: por ele não se sabe de onde ela é
     const ofHA = !!exists && [...(this.home.persons ? this.home.persons.values() : [])].some((p) => p.name === exists);
     if (a.pet !== undefined && typeof a.pet !== "boolean") throw error("pet: true ou false.");
-    const takesCare = a.cuida === undefined ? undefined : row(a.cuida, 40) ? this._pessoa(a.cuida, "cuida") : "";
+    const takesCare = a.cuida === undefined ? undefined : row(a.cuida) ? this._pessoa(a.cuida, "cuida") : "";
     if (takesCare && people[takesCare] && people[takesCare].pet) throw error(`${takesCare} é um pet: quem cuida é uma pessoa.`);
     if (a.alergias !== undefined && !Array.isArray(a.alergias)) throw error("alergias: uma lista.");
     const allergy = a.alergias === undefined && a.alergia_outra === undefined ? null : { ...(a.alergias !== undefined ? { alergias: a.alergias } : {}), ...(a.alergia_outra !== undefined ? { alergia_outra: row(a.alergia_outra, TEXT) } : {}) };
@@ -265,10 +265,10 @@ export const OptionTools = (Base) => class extends Base {
 
   /** O nome como está na lista de Pessoas e pets. */
   _fromHome(spoken) {
-    const n = foldText(row(spoken, 40));
+    const n = foldText(row(spoken));
     const everyOne = this._pessoas(true);
     const name = personWritten(everyOne, n);
-    if (!name) throw error(`${row(spoken, 40) || "Sem nome"} não está na lista. Pessoas e pets: ${everyOne.join(", ") || "ninguém"}.`);
+    if (!name) throw error(`${row(spoken) || "Sem nome"} não está na lista. Pessoas e pets: ${everyOne.join(", ") || "ninguém"}.`);
     return name;
   }
 
@@ -281,7 +281,7 @@ export const OptionTools = (Base) => class extends Base {
       return a[field];
     };
     if (a.dia_da_diarista !== undefined) di.on = yes("dia_da_diarista"), changed.push(di.on ? "o dia da diarista ligado" : "o dia da diarista desligado");
-    if (a.diarista_nome !== undefined) changed.push(`na agenda, a diarista é «${(di.palavra = row(a.diarista_nome, 40) || WORD)}»`);
+    if (a.diarista_nome !== undefined) changed.push(`na agenda, a diarista é «${(di.palavra = row(a.diarista_nome) || WORD)}»`);
     if (a.diarista_whatsapp !== undefined) {
       di.fone = cleanPhone(a.diarista_whatsapp);
       if (!di.fone && row(a.diarista_whatsapp)) throw error("diarista_whatsapp: o telefone inteiro, com o DDD; o de outro país, com o + e o código dele.");

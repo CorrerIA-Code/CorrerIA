@@ -87,7 +87,7 @@ export const MeasureTools = (Base) => class extends Base {
     const days = a.dias === undefined ? 90 : a.dias;
     if (!Number.isInteger(days) || days < 1 || days > 3650) throw error("dias: de 1 a 3650.");
     if (a.tipo !== undefined && !TIPOS_MED[a.tipo]) throw error(`tipo: ${QUAIS_MED.join(", ")}.`);
-    const names = row(a.pessoa, 40) ? [this._fromHome(a.pessoa)] : this._pessoas(true);
+    const names = row(a.pessoa) ? [this._fromHome(a.pessoa)] : this._pessoas(true);
     const src = (name) => {
       const l = (a.tipo ? [a.tipo] : QUAIS_MED).flatMap((t) => ofPeriod(m.de(name), t, days, +now)).sort((x, y) => y.em.localeCompare(x.em));
       return { nome: name, medidas: l.slice(0, 60).map((x) => ({ id: x.id, tipo: x.t, medida: textoMedida(x), quando: quandoMediu(x.em, +now, true) })), ...(l.length > 60 ? { ha_mais: l.length - 60 } : {}) };

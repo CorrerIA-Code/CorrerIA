@@ -32,7 +32,7 @@ export const AppointmentTools = (Base) => class extends Base {
     if (!allItems.length) throw error("Nenhuma pessoa tem calendário. Diga de quem é cada um em Mais › Família, no CronologIA.");
     const who = Array.isArray(a.pessoas) && a.pessoas.length ? a.pessoas.map((n) => {
       const p = allItems.find((x) => foldText(x) === foldText(n));
-      if (!p) throw error(`${row(n, 40)} não tem calendário no CronologIA. Têm: ${allItems.join(", ")}.`);
+      if (!p) throw error(`${row(n)} não tem calendário no CronologIA. Têm: ${allItems.join(", ")}.`);
       return p;
     }) : allItems;
     const minutesCount = a.minutos === undefined ? 60 : Number(a.minutos);
@@ -170,17 +170,17 @@ export const AppointmentTools = (Base) => class extends Base {
     if (end && !start) throw error("fim sem inicio: mande o inicio também (ou nenhum dos dois, para o dia todo).");
     if (a.data_fim && start) throw error("data_fim é só para o dia todo; com horário, use fim (passando da meia-noite, termina no dia seguinte).");
     // The appointment of a person goes to the calendar of the person
-    const cal = a.calendario ? this.calendario(a.calendario, true) : kind === "compromisso" ? (row(a.quem) ? this.ofPerson(row(a.quem, 40)) : this.padrao()) : this.ofModel(kind);
+    const cal = a.calendario ? this.calendario(a.calendario, true) : kind === "compromisso" ? (row(a.quem) ? this.ofPerson(row(a.quem)) : this.padrao()) : this.ofModel(kind);
     if (!cal) throw error("Nenhum calendário do Home Assistant aceita compromissos novos.");
     let k = null;
     if (a.revezam != null && kind !== "rotina") throw error("revezam só vale para rotina.");
     if (kind !== "compromisso") {
       k = { kind: kind, notes: text(a.notas) };
-      const who = row(a.quem, 40);
+      const who = row(a.quem);
       const pointList = Math.max(0, Math.min(POINTS_MAX, Math.round(Number(a.pontos) || 0)));
       if (kind === "remedio") {
         if (!start) throw error("Remédio precisa do horário (inicio). Em mais de um horário, chame uma vez para cada um.");
-        Object.assign(k, { dose: row(a.dose, 80), who, alert: true, ...(a.tocar_no_silencioso === true ? { alto: true } : {}) });
+        Object.assign(k, { dose: row(a.dose), who, alert: true, ...(a.tocar_no_silencioso === true ? { alto: true } : {}) });
       } else if (kind === "rotina") {
         Object.assign(k, { who, points: pointList, period: "", rooms: [], equips: [] });
         if (a.periodo) {
@@ -373,7 +373,7 @@ export const AppointmentTools = (Base) => class extends Base {
     if (k) {
       const nk = { ...k };
       if ("notas" in a) nk.notes = text(a.notas);
-      if ("quem" in a) [nk.who, nk.reveza] = [row(a.quem, 40), null];
+      if ("quem" in a) [nk.who, nk.reveza] = [row(a.quem), null];
       if ("revezam" in a) {
         const order = this._revezam(a.revezam);
         if (order.length && row(a.quem)) throw error("Mande quem ou revezam, um dos dois.");
@@ -381,7 +381,7 @@ export const AppointmentTools = (Base) => class extends Base {
         nk.reveza = order;
         if (order.length) nk.who = "";
       }
-      if ("dose" in a) nk.dose = row(a.dose, 80);
+      if ("dose" in a) nk.dose = row(a.dose);
       if ("pontos" in a) nk.points = Math.max(0, Math.min(POINTS_MAX, Math.round(Number(a.pontos) || 0)));
       if ("pular_feriados" in a) {
         if (nk.kind !== "rotina") throw error("pular_feriados só vale para rotina.");

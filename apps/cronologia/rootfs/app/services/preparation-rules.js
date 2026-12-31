@@ -2,6 +2,7 @@
 // os modelos e as contas, que a tela e o servidor usam; quem põe no ResolvIA é o services/preparations.js.
 import { foldText } from "./kinds.js";
 import { PLENTY } from "../helpers/plenty.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export const [MAX_TASKS, MAX_MODELS, DAYS_LIMIT, MAX_DONE] = [PLENTY, PLENTY, 730, PLENTY];
 
@@ -24,12 +25,12 @@ export const PRESETS = {
   },
 };
 
-const row = (s, n) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n);
+const row = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, NAME);
 
 /** As tarefas de um modelo, conferidas: [{nome, dias, fora?}]; fora: fica no modelo, mas não é desta vez. */
 export function cleanTasks(l) {
   return (Array.isArray(l) ? l : [])
-    .map((t) => (t && typeof t === "object" ? { nome: row(t.nome, 200), dias: Number(t.dias), ...(t.fora === true ? { fora: true } : {}) } : { nome: "" }))
+    .map((t) => (t && typeof t === "object" ? { nome: row(t.nome), dias: Number(t.dias), ...(t.fora === true ? { fora: true } : {}) } : { nome: "" }))
     .filter((t) => t.nome && Number.isInteger(t.dias) && t.dias >= 0 && t.dias <= DAYS_LIMIT)
     .slice(0, MAX_TASKS);
 }
@@ -42,7 +43,7 @@ export const inOrder = (l) => [...l].sort((a, b) => b.dias - a.dias);
 export function cleanModels(raw) {
   const out = {};
   for (const [id, m] of Object.entries(raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {})) {
-    const name = PRESETS[id] ? PRESETS[id].nome : row(m && m.nome, 40);
+    const name = PRESETS[id] ? PRESETS[id].nome : row(m && m.nome);
     const tasks = cleanTasks(m && m.tarefas);
     if (!/^[a-z0-9]{2,20}$/.test(id) || !name || !tasks.length || Object.keys(out).length >= MAX_MODELS) continue;
     out[id] = { nome: name, tarefas: tasks };
@@ -107,7 +108,7 @@ export function cleanPreps(raw) {
     });
     if (!tasks.length) continue;
     done[k] = {
-      nome: row(e.nome, 200), data: e.data, modelo: row(e.modelo, 40), lista: e.lista, em: Number.isFinite(Date.parse(e.em)) ? e.em : new Date(0).toISOString(), tarefas: tasks,
+      nome: row(e.nome), data: e.data, modelo: row(e.modelo), lista: e.lista, em: Number.isFinite(Date.parse(e.em)) ? e.em : new Date(0).toISOString(), tarefas: tasks,
       ...(e.vez === true ? { vez: true } : {}),
       ...(e.sumiu === true ? { sumiu: true } : {}),
       ...(e.tiradas === "pessoa" || e.tiradas === "evento" ? { tiradas: e.tiradas } : {}),

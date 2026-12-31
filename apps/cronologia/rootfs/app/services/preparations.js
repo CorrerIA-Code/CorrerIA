@@ -5,6 +5,7 @@
 import { dayOf } from "../data/series.js";
 import { parseKind, ymdOf } from "./kinds.js";
 import { taskKey } from "../integrations/todos.js";
+import { NAME } from "../shared/text-sizes.js";
 import { PRESETS, MAX_DONE, MAX_MODELS, MAX_TASKS, inOrder, betweenDays, sameAsReady, cleanTasks, modelsOf, dueDateOf, sumDay } from "./preparation-rules.js";
 
 const [CREATE, DELETE, CHANGE, DAY, HOUR, NOTES] = [1, 2, 4, 16, 32, 64]; // supported_features de uma lista de tarefas
@@ -148,7 +149,7 @@ export class Preparations {
       return id;
     }
     const its = modelList[id] ? id : "";
-    const n = String(name || (its && modelList[its].nome) || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    const n = String(name || (its && modelList[its].nome) || "").replace(/\s+/g, " ").trim().slice(0, NAME);
     if (!n) return "";
     if (!its && Object.keys(modelList).filter((x) => !PRESETS[x]).length >= MAX_MODELS - 3) throw coded("invalid_format", `Até ${MAX_MODELS - 3} modelos seus. Apague um antes.`);
     const which = its || `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -160,7 +161,7 @@ export class Preparations {
   changeModel(id, m = null) {
     const { modelos: modelList } = this.store.data.preparos;
     const tasks = m && cleanTasks(m.tarefas);
-    if (tasks && tasks.length && /^[a-z0-9]{2,20}$/.test(id)) modelList[id] = { nome: PRESETS[id] ? PRESETS[id].nome : String(m.nome || "").trim().slice(0, 40) || "Modelo", tarefas: tasks };
+    if (tasks && tasks.length && /^[a-z0-9]{2,20}$/.test(id)) modelList[id] = { nome: PRESETS[id] ? PRESETS[id].nome : String(m.nome || "").trim().slice(0, NAME) || "Modelo", tarefas: tasks };
     else delete modelList[id];
     this.mudou();
   }

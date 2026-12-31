@@ -400,7 +400,7 @@ function normalize(raw, strict = false) {
     prizes: Object.fromEntries(
       Object.entries(obj(sc.prizes))
         .filter(([k, v]) => YMD_RE.test(k) && v && typeof v === "object")
-        .map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([n, t]) => typeof t === "string" && t.trim()).map(([n, t]) => [String(n).slice(0, 40), t.trim().slice(0, 200)]))])
+        .map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([n, t]) => typeof t === "string" && t.trim()).map(([n, t]) => [String(n).slice(0, NAME), t.trim().slice(0, 200)]))])
         .filter(([, v]) => Object.keys(v).length),
     ),
     current: sc.current && YMD_RE.test(sc.current.key || "") ? sc.current : null,
@@ -841,7 +841,7 @@ export class Store extends SentNotices(StoreBase) {
   addPoints(entry, why = "") {
     const sc = this.data.score;
     const old = sc.entries.find((e) => e.key === entry.key);
-    const e = { key: String(entry.key).slice(0, 600), at: entry.at || new Date().toISOString(), who: String(entry.who).slice(0, NAME), points: Math.max(-POINTS_MAX, Math.min(POINTS_MAX, Math.round(Number(entry.points) || 0))), title: String(entry.title || "").slice(0, 120), kind: String(entry.kind || "").slice(0, 20) };
+    const e = { key: String(entry.key).slice(0, 600), at: entry.at || new Date().toISOString(), who: String(entry.who).slice(0, NAME), points: Math.max(-POINTS_MAX, Math.min(POINTS_MAX, Math.round(Number(entry.points) || 0))), title: String(entry.title || "").slice(0, NAME), kind: String(entry.kind || "").slice(0, 20) };
     sc.entries = sc.entries.filter((x) => x.key !== entry.key);
     sc.entries.push(e);
     const base = { key: e.key, who: e.who, title: e.title, kind: e.kind };

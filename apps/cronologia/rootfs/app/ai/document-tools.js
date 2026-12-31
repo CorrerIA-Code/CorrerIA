@@ -16,7 +16,7 @@ export const DocumentTools = (Base) => class extends Base {
     const app = this.store.data.app;
     const people = app.people || {};
     const today = ymdOf(now);
-    const names = row(a.pessoa, 40) ? [this._fromHome(a.pessoa)] : this._pessoas(true);
+    const names = row(a.pessoa) ? [this._fromHome(a.pessoa)] : this._pessoas(true);
     const journey = ofTrip(Object.fromEntries(names.map((n) => [n, people[n]])), this.voos ? this.voos.estado(now).voos : [], app.away && app.away.to, today);
     return json({
       pessoas: names.map((name) => ({
@@ -34,13 +34,13 @@ export const DocumentTools = (Base) => class extends Base {
     const p = people[name] || {};
     const docs = p.docs || [];
     const t = saidKind(a.documento);
-    const was = a.novo === true ? null : findDoc(docs, t && t !== "outro" ? t : row(a.documento, 60));
+    const was = a.novo === true ? null : findDoc(docs, t && t !== "outro" ? t : row(a.documento));
     const writes = (l) => {
       people[name] = { ...p, docs: l };
       this.setApp({ people });
     };
     if (a.apagar === true) {
-      if (!was) throw error(`Não achei ${row(a.documento, 60) || "o documento"} entre os de ${name}. Veja com cronologia_documentos.`);
+      if (!was) throw error(`Não achei ${row(a.documento) || "o documento"} entre os de ${name}. Veja com cronologia_documentos.`);
       writes(docs.filter((d) => d.id !== was.id));
       return `${name}: ${docName(was)} apagado.`;
     }
@@ -50,7 +50,7 @@ export const DocumentTools = (Base) => class extends Base {
     const kind = was ? was.t : t || "outro";
     if (!kindsOf(!!p.pet).includes(kind)) throw error(`Num pet: ${kindsOf(true).join(", ")}.`);
     if (!was && docs.length >= MAX_DOCS) throw error(`Até ${MAX_DOCS} documentos por pessoa.`);
-    const called = row(a.nome, 60) || (was ? was.nome : !t ? row(a.documento, 60) : "");
+    const called = row(a.nome) || (was ? was.nome : !t ? row(a.documento) : "");
     const [d] = cleanDocs([{ id: was ? was.id : newIdFor(), t: kind, ...(withName(kind) && called ? { nome: called } : {}), vence: due }]);
     if (!d) throw error("Num outro documento, diga o nome.");
     writes(was ? docs.map((x) => (x.id === was.id ? d : x)) : [...docs, d]);

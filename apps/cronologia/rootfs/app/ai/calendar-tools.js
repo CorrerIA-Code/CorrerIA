@@ -264,7 +264,7 @@ export const CalendarTools = (Base) => class extends Base {
 
   async _mudar_calendario(a) {
     const { cals, nomes: names } = this._donos();
-    const v = row(a.calendario, 120);
+    const v = row(a.calendario);
     const n = foldText(v);
     const findings = cals.filter((c) => c.id === v);
     const byThe = findings.length ? findings : cals.filter((c) => foldText(c.nome) === n);
@@ -293,7 +293,7 @@ export const CalendarTools = (Base) => class extends Base {
     }
     let people = null;
     if (a.de_quem != null) {
-      const q = foldText(row(a.de_quem, 40));
+      const q = foldText(row(a.de_quem));
       people = JSON.parse(JSON.stringify(this.store.data.app.people || {}));
       if (["ninguem", "nenhum", "nenhuma", ""].includes(q)) {
         const w = cals.filter((x) => x.cria && !x.fora).map((x) => ({ id: x.id, name: x.nome }));

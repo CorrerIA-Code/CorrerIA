@@ -102,7 +102,7 @@ export class Tools extends AppointmentTools(CalendarTools(OverviewTools(RoutineT
     const p = person && typeof person === "object" ? person : {};
     // who connected (approved in the panel): the person of Home Assistant by the id, else the name sent
     const known = typeof p.id === "string" && this.home.persons ? this.home.persons.get(p.id) : null;
-    const ctx = { nome: row(known ? known.name : p.nome, 40), cliente: row(client, 20) || "CorrerIA", anexo: attachment, anexos: attachments };
+    const ctx = { nome: row(known ? known.name : p.nome), cliente: row(client, 20) || "CorrerIA", anexo: attachment, anexos: attachments };
     // the Extrato of the placar says who did it and where from ("pelo Claude")
     return asActor({ by: this.home.participant(ctx.nome) || ctx.nome, via: ctx.cliente }, async () => {
       try {

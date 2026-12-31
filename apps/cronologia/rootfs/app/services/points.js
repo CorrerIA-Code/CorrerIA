@@ -6,6 +6,7 @@ import { toIsoDay } from "../shared/dates.js";
 import { coded } from "./home-values.js";
 import { ofApp } from "./phone-notices.js";
 import { POINTS_MAX } from "../helpers/plenty.js";
+import { NAME } from "../shared/text-sizes.js";
 import { personByName } from "../shared/people-colors.js";
 
 const HOUR = 3600000;
@@ -97,7 +98,7 @@ export const Points = (Base) => class extends Base {
     }
     const n = Math.round(Number(d.pontos) || 0);
     if (n < 1 || n > POINTS_MAX || this.store.pointsByKey(key)) return;
-    const title = String(d.titulo || "Tarefa").trim().slice(0, 120) || "Tarefa";
+    const title = String(d.titulo || "Tarefa").trim().slice(0, NAME) || "Tarefa";
     this.store.addPoints({ key, who, points: n, title, kind: "tarefa", ...this.onItsDay(at) });
     this.log.info(`+${n} para ${who}: ${title} (ResolvIA)`);
     this.changed();
@@ -120,7 +121,7 @@ export const Points = (Base) => class extends Base {
     // Todos dá os pontos inteiros a cada pessoa do placar, como numa rotina (o darPontos: a primeira na chave, as outras em "chave|+N")
     const person = points > 0 ? this.whoWins(who) : [];
     if (!person.length || this.store.pointsByKey(key)) return null;
-    this.darPontos({ key, points, title: String(summary || "Tarefa").slice(0, 120), kind: "tarefa" }, who);
+    this.darPontos({ key, points, title: String(summary || "Tarefa").slice(0, NAME), kind: "tarefa" }, who);
     this.changed();
     return { key, who: isAllOfThem(who) ? ALL : person[0], points };
   }

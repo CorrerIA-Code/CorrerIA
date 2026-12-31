@@ -178,7 +178,7 @@ export const ScoreTools = (Base) => class extends Base {
     if (!itemList) throw error("por_pessoa: uma lista de {pessoa, premio}.");
     const per = {};
     for (const x of itemList) {
-      const who = this.home.participant(row(x && x.pessoa, 40));
+      const who = this.home.participant(row(x && x.pessoa));
       if (!who) throw error(`${(x && x.pessoa) || "(vazio)"} não está no placar. No placar: ${st.participants.join(", ")}.`);
       const t = row(x.premio, 200);
       if (t) per[who] = t;
@@ -233,7 +233,7 @@ export const ScoreTools = (Base) => class extends Base {
       return `Tirado do placar: ${e.title} (${e.who}, ${pts}).`;
     }
     if (a.acao !== "trocar") throw error("acao: tirar, devolver ou trocar.");
-    const who = this.home.participant(row(a.quem, 40));
+    const who = this.home.participant(row(a.quem));
     if (!who) throw error(`${a.quem || "(vazio)"} não está no placar. No placar: ${st.participants.join(", ")}.`);
     if (who === e.who) return `${e.title} já é de ${who}.`;
     this.home.reassign(e.key, who);
@@ -243,7 +243,7 @@ export const ScoreTools = (Base) => class extends Base {
   async _demeritos(a, ctx, now) {
     if (!this.placarOn()) throw error("O placar está desligado no CronologIA (Mais › Configurações › Placar).");
     const list = (this.store.data.app.demerits || []).map((d) => ({ ...d }));
-    const name = row(a.nome, 80);
+    const name = row(a.nome);
     if (!name) throw error("Falta o nome.");
     const n = foldText(name);
     const d = list.find((x) => x.id === a.nome || foldText(x.title) === n);
@@ -266,7 +266,7 @@ export const ScoreTools = (Base) => class extends Base {
       return `Demérito apagado: ${d.title}. O que já foi descontado continua no placar.`;
     }
     if (a.acao !== "mudar") throw error("acao: novo, mudar ou apagar.");
-    const newItem = row(a.novo_nome, 80);
+    const newItem = row(a.novo_nome);
     if (!newItem && pointList === null) throw error("Diga o que muda: novo_nome ou pontos.");
     if (newItem && list.some((x) => x.id !== d.id && foldText(x.title) === foldText(newItem))) throw error(`Já existe o demérito ${newItem}.`);
     writes(list.map((x) => (x.id === d.id ? { ...x, title: newItem || x.title, points: pointList === null ? x.points : pointList } : x)));
@@ -278,8 +278,8 @@ export const ScoreTools = (Base) => class extends Base {
     if (!st) throw error("O placar está desligado no CronologIA (Mais › Configurações › Placar).");
     // O demérito também para todos («todos»: cada pessoa do placar perde os pontos) 1.166.0: e os pontos avulsos (cada pessoa do placar ganha os
     // pontos inteiros)
-    const allItems = foldText(row(a.quem, 40)) === "todos";
-    const who = allItems ? "todos" : this.home.participant(row(a.quem, 40));
+    const allItems = foldText(row(a.quem)) === "todos";
+    const who = allItems ? "todos" : this.home.participant(row(a.quem));
     if (!who) throw error(`${a.quem || "(vazio)"} não está no placar. No placar: ${st.participants.join(", ")}.`);
     const hasPoints = a.pontos != null && a.pontos !== "";
     if (hasPoints === !!row(a.demerito)) throw error("Mande pontos (com o motivo) ou um demerito, um dos dois.");
@@ -294,7 +294,7 @@ export const ScoreTools = (Base) => class extends Base {
     }
     const n = Math.round(Number(a.pontos));
     if (!n || Math.abs(n) > POINTS_MAX) throw error("pontos: um número inteiro, sem ser zero.");
-    const reason = row(a.motivo, 120);
+    const reason = row(a.motivo);
     if (!reason) throw error("Diga o motivo (o que foi feito).");
     this.home.extraPoints(who, n, reason);
     if (allItems) return `${n > 0 ? "+" : "−"}${plural(Math.abs(n), "ponto", "pontos")} para cada um (${st.participants.join(", ")}): ${reason}.`;

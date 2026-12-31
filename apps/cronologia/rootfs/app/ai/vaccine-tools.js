@@ -14,7 +14,7 @@ export const VaccineTools = (Base) => class extends Base {
     this._vaccinesEnabled();
     const people = this.store.data.app.people || {};
     const today = ymdOf(now);
-    const names = row(a.pessoa, 40) ? [this._fromHome(a.pessoa)] : this._pessoas(true);
+    const names = row(a.pessoa) ? [this._fromHome(a.pessoa)] : this._pessoas(true);
     const text = (d) => ({ id: d.id, vacina: d.nome, ...(d.dose ? { dose: d.dose } : {}) });
     return json({
       calendario: `SUS, ${calendarVersion()}`,
@@ -58,7 +58,7 @@ export const VaccineTools = (Base) => class extends Base {
         if (!Number.isInteger(n) || n < 0 || n > 240) throw error("cada_meses: de 1 a 240.");
         const vacx = p.vacx || [];
         const id = `x${1 + Math.max(0, ...vacx.map((x) => Number(x.id.slice(1))))}`;
-        const newOne = row(a.vacina, 60);
+        const newOne = row(a.vacina);
         if (!newOne) throw error("Falta o nome da vacina.");
         if (situation !== "tomou") throw error("Com nova, a situacao é tomou.");
         p.vacx = [...vacx, { id, nome: newOne, datas: [value], ...(n ? { cada: { n, unit: "meses" } } : {}) }];
@@ -67,7 +67,7 @@ export const VaccineTools = (Base) => class extends Base {
         const l = dosesOf(p, today);
         // o que falta vem antes; para desmarcar, só as tomadas
         const d = finds(l.filter((x) => (situation === "desmarcar" ? x.grupo === "feitas" : x.grupo !== "feitas")), a.vacina);
-        if (!d) throw error(`Não achei ${row(a.vacina, 60) || "a vacina"} entre as ${situation === "desmarcar" ? "tomadas" : "que faltam"} de ${name}. Veja os nomes com cronologia_vacinas${!p.pet && !p.nasc ? "; falta a data de nascimento" : ""}.`);
+        if (!d) throw error(`Não achei ${row(a.vacina) || "a vacina"} entre as ${situation === "desmarcar" ? "tomadas" : "que faltam"} de ${name}. Veja os nomes com cronologia_vacinas${!p.pet && !p.nasc ? "; falta a data de nascimento" : ""}.`);
         Object.assign(p, brand(p, d.id, value));
         did.push(`${d.nome}${d.dose && !repeats(d.id) ? ` (${d.dose})` : ""}: ${value === "" ? "desmarcada" : value === "nao" ? "não precisa" : value === "sim" ? "tomada, sem o dia" : `tomada em ${brDate(value)}`}`);
       }
