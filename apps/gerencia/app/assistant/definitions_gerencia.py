@@ -476,7 +476,7 @@ TOOLS = [
                   "pelo gerencia_atualizar_milhas e os resgates pelo gerencia_usar_beneficio.",
      "entrada": _obj({"nome": {"type": "string", "description": "O programa, como «Milhas Azul»."}, "pessoa": {"type": "string"},
                       "saldo": {"type": "integer", "minimum": 0}, "nivel": {"type": "string", "description": "O nível de agora, se tiver."},
-                      "vencem": {"type": "array", "maxItems": 6, "description": "As milhas que vencem.",
+                      "vencem": {"type": "array", "description": "As milhas que vencem.",
                                  "items": _obj({"quantidade": {"type": "integer", "minimum": 1}, "data": {"type": "string", "description": "AAAA-MM-DD"}}, ["quantidade", "data"])},
                       "observacao": {"type": "string"}}, ["nome", "saldo"])},
     {"nome": "atualizar_milhas", "titulo": "Atualizar o saldo de milhas", "grava": True,

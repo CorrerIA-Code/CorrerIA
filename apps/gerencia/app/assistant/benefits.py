@@ -277,7 +277,7 @@ def _new_miles_program(d, a, today):
             raise definitions.ToolError("vencem: cada um com quantidade (maior que zero) e data.")
         batches.append({"qtd": int(round(q)), "data": values._data(l.get("data"), today, "data", default_value=False).isoformat()})
     if batches:
-        b["vencem"] = sorted(batches, key=lambda x: x["data"])[:6]
+        b["vencem"] = sorted(batches, key=lambda x: x["data"])
     bs.append(b)
     return (f"Programa de milhas cadastrado: {name}{' · ' + person if person else ''}, {calc.fmt_num(b['saldo'], 0)} milhas"
             + (f"; {len(b.get('vencem', []))} lote(s) com data para vencer" if batches else "") + ".")

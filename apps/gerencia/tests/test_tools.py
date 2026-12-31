@@ -723,6 +723,9 @@ class TestNewOnes1104(unittest.TestCase):
         self.assertIn("Milhas Céu", call_fn("beneficios", {}, self.d)[0])
         self.assertIn("13.000", call_fn("atualizar_milhas", {"beneficio": "Milhas Céu", "saldo": 13000}, self.d)[0], "o saldo segue pela de sempre")
         self.error("novo_programa_milhas", {"nome": "milhas ceu", "pessoa": "ana", "saldo": 1}, "Já há o programa «milhas ceu» de ana")
+        batches = [{"quantidade": 100, "data": f"2027-{k:02d}-10"} for k in range(1, 9)]  # mais de seis: todos ficam, como na tela
+        self.assertIn("8 lote(s)", call_fn("novo_programa_milhas", {"nome": "Pontos Lua", "saldo": 900, "vencem": batches}, self.d)[0])
+        self.assertEqual(len(self.d["beneficios"].pop()["vencem"]), 8)
         self.assertIn("Milhas Céu · Beto, 0 milhas.", call_fn("novo_programa_milhas", {"nome": "Milhas Céu", "pessoa": "Beto", "saldo": 0}, self.d)[0])
         self.error("novo_programa_milhas", {"nome": " ", "saldo": 1}, "Diga o programa")
         self.error("novo_programa_milhas", {"nome": "Pontos Sol", "saldo": -1}, "0 ou mais")
