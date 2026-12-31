@@ -293,10 +293,11 @@ export const ACTIONS = {
   conf: el => { S.conf = el.dataset.v; render(); const c = $('#app .confirm-box'); if (c) c.scrollIntoView({ block: 'nearest' }); },
   'conf-nao': () => { S.conf = ''; S.importar = null; render(); },
   apagar: async el => {
+    travar(el);
     try {
       await takeOffList(el.dataset.id, stashes() ? 'Apagado.' : 'Saiu da lista.');  // Sem guardar o que foi concluído, terminar é tirar da lista
       closeSheet();
-    } catch (err) { toast(err.message); }
+    } catch (err) { el.disabled = false; toast(err.message); }
   },
   filtros: () => { stash('odisseia-filtros', openFilters('odisseia-filtros') ? 'fechado' : 'aberto'); noSkip('#app .filters-h', render); },
   'vistos-filtros': () => { stash('odisseia-vistos-filtros', openFilters('odisseia-vistos-filtros') ? 'fechado' : 'aberto'); noSkip('#watched-filters', render); },
