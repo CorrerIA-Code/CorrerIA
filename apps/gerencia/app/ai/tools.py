@@ -59,6 +59,8 @@ def check_now(the_what):
     if not usage.is_ai_enabled(d):
         raise ValueError("A IA está desligada no GerencIA (Mais › Configurações › Integrações): sem ela, o GerencIA não confere.")
     if the_what == "dicas":
+        if not savings_tips.yearly_tips_on(d):
+            raise ValueError("As dicas de economia estão desligadas no GerencIA (Mais › Configurações › Opções).")
         ok = savings_tips.start_check(force=True, manual=True)
         return ("Conferindo os preços das assinaturas agora." if ok is not False else "Já está conferindo as dicas.") + " Depois, veja em gerencia_dicas."
     if the_what == "oportunidades":

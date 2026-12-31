@@ -1092,6 +1092,10 @@ class TestOpportunitiesViaCorrerIA(WithServer):
             with self.assertRaises(ValueError) as cm:
                 use("conferir_agora", o_que="dicas")
             self.assertIn("A IA está desligada", str(cm.exception))
+        with mock.patch.object(S, "is_ai_enabled", return_value=True), mock.patch.object(S, "yearly_tips_on", return_value=False), mock.patch.object(S, "start_check") as check:
+            with self.assertRaisesRegex(ValueError, "As dicas de economia estão desligadas"):  # como o botão da tela: nem chama a IA
+                use("conferir_agora", o_que="dicas")
+            check.assert_not_called()
         with mock.patch.object(S, "is_ai_enabled", return_value=True), mock.patch.object(S, "promos_on", return_value=False):
             with self.assertRaises(ValueError) as cm:
                 use("conferir_agora", o_que="promocoes")
