@@ -3,5 +3,5 @@
 #                                             tests/e2e/run.sh test_sobre  só esses
 set -u
 cd "$(dirname "$0")/../.."
-if [ $# -gt 0 ]; then args=(); for n in "$@"; do args+=("tests.test_screen.Tela.$n"); done; exec python3 -m unittest "${args[@]}"; fi
+if [ $# -gt 0 ]; then args=(); for n in "$@"; do args+=("tests.test_screen.Screen.$n"); done; exec python3 -m unittest "${args[@]}"; fi
 exec python3 -m unittest tests.test_screen

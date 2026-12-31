@@ -1,5 +1,6 @@
 """Os programas da linha de comando: toda opção lida existe. O nome da opção e o do código se separam numa troca de nomes, e só quem roda o programa descobria."""
 import ast
+import re
 import subprocess
 import unittest
 from pathlib import Path
@@ -30,6 +31,17 @@ class Options(unittest.TestCase):
 
     def test_what_it_finds(self):
         self.assertEqual(missing_options("a = p.parse_args()\np.add_argument('--juntar')\np.add_argument('--min', dest='least')\nprint(a.join, a.juntar, a.least)"), ["join"])
+
+
+class Runners(unittest.TestCase):
+    def test_the_class_a_run_sh_asks_for_exists(self):
+        """O `run.sh <teste>` monta o nome inteiro do teste: a classe que mudou de nome só aparecia para quem pedia um teste só."""
+        named = [(f, *m) for f in ROOT.glob("apps/*/tests/**/run.sh") for m in re.findall(r"\btests\.(\w+)\.([A-Z]\w*)\.", f.read_text(encoding="utf-8"))]
+        self.assertTrue(named)
+        for file, module, name in named:
+            app = ROOT / Path(*file.relative_to(ROOT).parts[:2])
+            classes = re.findall(r"(?m)^class (\w+)\(", (app / "tests" / f"{module}.py").read_text(encoding="utf-8"))
+            self.assertIn(name, classes, file.relative_to(ROOT))
 
 
 if __name__ == "__main__":
