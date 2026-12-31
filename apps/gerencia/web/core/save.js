@@ -101,10 +101,19 @@ function sameChange(before, a, b) {  // os ids novos e a hora do relógio mudam 
   };
   return without(a) === without(b);
 }
+/* A janela que está gravando: até a resposta, outro toque no pé dela (Adicionar, Paguei, Aplicar) não vale. Ela só fecha depois de gravar, e dois
+   toques seguidos lançavam, pagavam ou transferiam duas vezes. */
+let FOOT = null, SAVING = null;
+document.addEventListener('click', ev => {
+  FOOT = ev.target.closest && ev.target.closest('.dialog-footer') ? TOP_SHEET : null;
+  if (FOOT && FOOT === SAVING) { ev.stopImmediatePropagation(); ev.preventDefault(); }
+}, true);
 /* Grava a mudança (mut) e mostra ok. Com desfazer, o aviso ganha o Desfazer (para os Apagar): true volta as listas como estavam; uma função é a
    mudança contrária. calado: o que o app grava sozinho não avisa nada, nem o erro, e só mexe no número do Agora. O mut pode rodar mais de uma vez
    (outro aparelho gravou antes): o que ele soma sai dos dados que recebe, e não de uma conta feita fora dele, e o recusar dele para tudo. */
 export function persist(mut, ok, undo, silenced = false) {
+  const sheet = silenced ? null : FOOT;
+  if (sheet) SAVING = sheet;
   queue = queue.catch(() => {}).then(async () => {
     const doChange = d => { const n = clone(d); mut(n); if (!n._zerar) applyHours(n); return n; };  // As horas no salário (o servidor faz o mesmo ao gravar)
     const stop = (sentence, dele, closes = false) => {
@@ -166,5 +175,6 @@ export function persist(mut, ok, undo, silenced = false) {
     scheduleTips();
     return true;
   });
+  if (sheet) queue.catch(() => {}).then(() => { if (SAVING === sheet) SAVING = null; });
   return queue;
 }
