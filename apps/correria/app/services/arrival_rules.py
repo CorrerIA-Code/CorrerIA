@@ -185,7 +185,7 @@ class Arrivals:
     def _return(self, now):
         mem, alive = self.read(self.file), []
         for x in self.item_list():
-            for day in (now.date(), now.date() - timedelta(days=1)):  # a de tarde da noite passa da meia-noite
+            for day in (now.date() + timedelta(days=n) for n in (0, -1, 1)):  # a de tarde da noite passa da meia-noite, e a da madrugada começa a contar na véspera
                 until = datetime.combine(day, time.fromisoformat(x["ate"]), now.tzinfo)
                 if day.weekday() in x["dias"] and until - BEFORE <= now <= until + AFTER:
                     m = mem.get(x["id"])

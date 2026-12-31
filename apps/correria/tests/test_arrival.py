@@ -122,6 +122,17 @@ class TheReturn(unittest.TestCase):
         self.assertEqual(self.goes("12:00", "12:40", day=3)[0][0], "🕒 Davi ainda não chegou", "no outro dia, tudo de novo")
         self.assertEqual(self.goes("12:00", "12:40", day=7), [], "sábado não conta")
 
+    def test_a_hora_da_madrugada(self):
+        self.xs[0]["ate"] = "01:00"
+        self.assertEqual(self.goes("20:59"), [])
+        self.assertEqual((self.goes("21:00", "23:10"), self.mem["aaaa0001"]["dia"]), ([], "2026-11-03"), "as 4 horas de antes caem na véspera")
+        self.home = home("home", "23:20")
+        self.assertEqual(self.goes("23:21"), [("🏠 Davi chegou", "Em casa, às 23:20.")])
+        self.assertEqual(self.goes("00:30", "01:00", "01:10", day=3), [], "uma vez só")
+        self.mem, self.home = {}, home()
+        self.goes("23:00")
+        self.assertEqual(self.goes("01:00", day=3)[0][0], "🕒 Davi ainda não chegou")
+
     def test_ainda_nao_chegou(self):
         self.home = home("Escola")
         self.assertEqual(self.goes("12:39"), [])
