@@ -577,11 +577,16 @@ class Server(Scenario):
         self.assertEqual(S.read_json(S.COMB_MONTH)["meses"]["2026-11"]["gasolina"], [6.1, 1], "a mesma quantidade: a mais nova")
         S.comb_month_record("Outra", "ES", [{"produto": "etanol", "data": "2026-12-01", "preco": 4.0}])
         self.assertEqual(S.read_json(S.COMB_MONTH)["meses"], {"2026-12": {"etanol": [4.0, 1]}}, "outra cidade começa de novo")
+        near = {"produto": "gasolina", "data": "2026-10-05", "preco": 9.0, "cidade": "Vizinha"}
+        S.comb_month_record("Outra", "ES", [{"produto": "gasolina", "data": "2026-10-05", "preco": 6.0}, near, near])
+        self.assertEqual(S.read_json(S.COMB_MONTH)["meses"]["2026-10"], {"gasolina": [6.0, 1]}, "a média é da cidade da casa, sem os postos da vizinha que entram pela distância")
+        S.comb_month_record("Outra", "ES", [dict(near, data="2026-09-05")])
+        self.assertEqual(S.read_json(S.COMB_MONTH)["meses"]["2026-09"], {"gasolina": [9.0, 1]}, "a cidade sem nenhum posto na pesquisa: os de perto")
         S.comb_month_record("Outra", "ES", [])
         S.comb_month_record("Outra", "ES", None)
         many = [{"produto": "gasolina", "data": f"{2020 + k // 12}-{k % 12 + 1:02d}-01", "preco": 5} for k in range(40)]
         S.comb_month_record("Outra", "ES", many)
-        self.assertEqual(len(S.read_json(S.COMB_MONTH)["meses"]), 41, "de início, todos os meses ficam")
+        self.assertEqual(len(S.read_json(S.COMB_MONTH)["meses"]), 43, "de início, todos os meses ficam")
         self.config(opcoes={"historico_dias": 400})
         S.comb_month_record("Outra", "ES", many)
         self.assertEqual(len(S.read_json(S.COMB_MONTH)["meses"]), 36, "com o prazo, pelo menos três anos")

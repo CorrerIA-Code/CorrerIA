@@ -19,7 +19,8 @@ COMB_MONTHS = 36  # pelo menos três anos
 def comb_month_record(city, uf, rows):
     try:
         by = {}
-        for x in rows or []:
+        # os postos das cidades vizinhas no raio levam a `cidade` e ficam fora da média: só valem quando a cidade da casa não tem nenhum
+        for x in [x for x in rows or [] if not x.get("cidade")] or rows or []:
             p, d, v = x.get("produto"), str(x.get("data") or ""), money.number(x.get("preco"))
             if p in ("gasolina", "etanol") and dates.data_ok(d) and v:
                 by.setdefault(d[:7], {}).setdefault(p, []).append(v)
