@@ -719,6 +719,19 @@ describe("Store: saving and versions", () => {
     assert.equal(store.timer, null);
   });
 
+  it("sem conseguir guardar a cópia de antes (o disco cheio), o Restaurar e o Importar não trocam nada, e dizem", (t) => {
+    const { dir, store } = newStore(t);
+    store.setPoints("todo.casa", "Regar", 5);
+    store.flush();
+    const versions = path.join(dir, "versoes");
+    fs.rmSync(versions, { recursive: true, force: true });
+    fs.writeFileSync(versions, "x"); // no lugar da pasta: nada se grava nela
+    assert.throws(() => store.replaceAll({ points: { "todo.casa": { Varrer: 3 } } }, "antes-de-restaurar"), { code: "no_copy", message: /Confira se há espaço livre/ });
+    assert.deepEqual(store.points, { "todo.casa": { regar: 5 } });
+    fs.rmSync(versions);
+    store.replaceAll({ points: { "todo.casa": { Varrer: 3 } } }, "antes-de-restaurar");
+    assert.deepEqual([store.points, fs.readdirSync(versions).length], [{ "todo.casa": { varrer: 3 } }, 1]);
+  });
   it("replaceAll on a fresh install works without a previous file", (t) => {
     const { store, versions, onDisk } = newStore(t);
     store.replaceAll({ points: { "todo.casa": { X: 3 } } }, "antes-de-restaurar");

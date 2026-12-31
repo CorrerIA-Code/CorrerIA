@@ -468,16 +468,6 @@ export class Store extends StoreBase {
     if (!this.data.uma_vez) this.data.uma_vez = ymdOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (Object.keys(this.data.checks).length ? 7 : 0)));
   }
 
-  /** Já há dados gravados? O que não se conseguiu ler é sim: a cópia de antes é do que está na memória. */
-  _hasData() {
-    try {
-      this.banco.ler("dados");
-      return true;
-    } catch (err) {
-      return err.code !== "ENOENT";
-    }
-  }
-
   /** Os dados que perderam para outros mais novos (uma versão antiga do app no meio): mais uma em Versões anteriores. */
   _leftOut(text) {
     fs.mkdirSync(this.versionsDir, { recursive: true });

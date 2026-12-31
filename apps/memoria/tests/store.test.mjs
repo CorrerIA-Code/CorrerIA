@@ -392,3 +392,22 @@ test("1.17.0: the palette of the family (12 colors); Framboesa and the old names
   assert.deepEqual([n.app.accent, "sensor_ia" in n.app], ["rosa", false]);
   store.flush();
 });
+
+test("sem conseguir guardar a cópia de antes (o disco cheio), o Restaurar, o Importar e o Começar do zero não trocam nada, e dizem", () => {
+  const dir = tmp();
+  const store = new Store(dir, log);
+  const [first] = store.data.blocks;
+  const page = store.savePage({ block: first.id, text: "Bolo de cenoura" });
+  store.flush();
+  const versions = path.join(dir, "versoes");
+  fs.rmSync(versions, { recursive: true, force: true });
+  fs.writeFileSync(versions, "x"); // no lugar da pasta: nada se grava nela
+  for (const swap of [() => store.replaceAll({ blocks: [], pages: [] }, "antes-de-importar"), () => store.erase()]) {
+    assert.throws(swap, { code: "no_copy", message: /Confira se há espaço livre/ });
+    assert.equal(store.page(page.id).text, "Bolo de cenoura");
+  }
+  fs.rmSync(versions);
+  store.erase();
+  assert.equal(store.page(page.id), undefined);
+  assert.equal(fs.readdirSync(versions).length, 1);
+});

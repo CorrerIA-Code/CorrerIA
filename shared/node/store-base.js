@@ -109,6 +109,22 @@ export class StoreBase {
       return null;
     }
   }
+  /** Já há dados gravados? O que não se conseguiu ler é sim: a cópia de antes é do que está na memória. */
+  _hasData() {
+    try {
+      this.banco.ler("dados");
+      return true;
+    } catch (err) {
+      return err.code !== "ENOENT";
+    }
+  }
+
+  /** A cópia de antes do Restaurar, do Importar e do Começar do zero: sem ela (o disco cheio é o caso comum), nada é trocado nem apagado. */
+  _versionBefore(reason, extra = null) {
+    if (this.arquivo.ruim || !this._hasData() || this.version(reason, true, extra)) return;
+    throw Object.assign(new Error("Não consegui guardar a cópia de antes. Confira se há espaço livre e tente de novo."), { code: "no_copy" });
+  }
+
   _versionTime(force) {
     return force || Math.abs(Date.now() - this.lastVersion) >= VERSION_EVERY; // o relógio que voltou não segura a próxima
   }

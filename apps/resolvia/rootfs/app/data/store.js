@@ -369,7 +369,7 @@ export class Store extends StoreBase {
   replaceAll(raw, reason, extra = null) {
     const next = normalize(raw, true);
     if (this.timer) this.flush({ version: false });
-    this.version(reason, true, extra);
+    this._versionBefore(reason, extra);
     this.arquivo.swappedItems();
     // the ids of the registry are of this house: a file of Exportar has none; a version has the ones of its day
     if (!next.ids && this.data.ids) next.ids = this.data.ids;
