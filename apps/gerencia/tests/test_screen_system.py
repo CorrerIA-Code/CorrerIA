@@ -834,6 +834,25 @@ class TestScreenWithServer(ServerScreen):
             self.assertEqual((self.account("#app .status"), self.js("(T.assetsAgain(), T.S.bens.fora === true)")), (0, "fora" in response))
         self.js("(T.S.bens = null, T.assetsAgain(), true)")
 
+    def test_a_janela_aberta_antes_de_os_dados_chegarem_nao_apaga_o_do_outro(self):
+        """Voltou ao app e abriu a conta antes de os dados de agora chegarem: o Salvar punha a conta como estava ao abrir, por cima do que o outro aparelho
+        tinha mudado nela, sem dizer. O mesmo quando era a tela que percebia a mudança sozinha."""
+        light_power = {"id": "l-luz", "tipo": "despesa", "descricao": "Luz", "valor": 180, "data": "2026-11-01", "pago": False, "categoria": "c-contas"}
+        for asks in ("document.dispatchEvent(new Event('visibilitychange'))", "window.__srv.aCada20s()"):
+            with self.subTest(asks):
+                self.open_(base(lancamentos=[light_power]))
+                self.js("(window.__srv.d.lancamentos[0].pago = true, window.__srv.d.rev++, true)")
+                self.hold("GET api/state")
+                self.js(f"({asks}, true)")
+                self.pg.wait_for_function("() => window.__srv.presos.length === 1")
+                self.js("(T.openEntry('l-luz'), true)")
+                self.wait()
+                self.drop("GET api/state")
+                self.fill_in("#lf-desc", "Luz de casa")
+                self.click('.page-sheet [data-a="lf-salvar"]:not([data-mais])')
+                self.assertIsNone(self.sheet())
+                self.assertEqual(self.js("window.__srv.d.lancamentos.map(l => [l.descricao, l.pago])"), [["Luz de casa", True]])
+
     def test_voltar_para_o_app_com_janela_aberta_nao_troca_os_dados(self):
         self.open_(base())
         self.click('#nav [data-a="novo"]')

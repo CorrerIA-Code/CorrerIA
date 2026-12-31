@@ -8,8 +8,8 @@ import { TOP_SHEET, openSheet, closeSheet, renderSheet } from "../components/she
 import { AIS } from "../components/voice.js";
 import { $, DEMO } from "../core/constants.js";
 import { goTo, render } from "../core/render.js";
-import { api, persist } from "../core/save.js";
-import { S, normalize } from "../core/state.js";
+import { api, freshState, persist } from "../core/save.js";
+import { S } from "../core/state.js";
 import { KEYS_SOLO, onlyAdminNote } from "../core/theme.js";
 import { accountOf, materialize, ymFrom, ymToday } from "../helpers/cash-math.js";
 import { brl, clone, fData, fDataC, today, merge, pData, plural, uid } from "../helpers/format.js";
@@ -226,7 +226,7 @@ export function openFinanceAction(body, ok, waits) {
     const b = r.bancos || {};
     S.emails = r;
     toast(b.erro || ok);
-    if (!DEMO) return api.state().then(d => { S.d = normalize(d); });
+    if (!DEMO) return freshState();
   }).catch(e => toast(e.message)).then(() => { S.ofBusca = false; render(); });
 }
 export const draftOF = k => String(($('#of-' + k) || {}).value || '').trim();

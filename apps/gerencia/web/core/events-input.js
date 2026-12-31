@@ -44,7 +44,7 @@ import { toast } from "../shared/toast.js";
 import { numberTyped } from "../components/number-choice.js";
 import { $, DEMO, onCellphone } from "./constants.js";
 import { goTo, render } from "./render.js";
-import { api, persist } from "./save.js";
+import { api, freshState, persist } from "./save.js";
 import { S, normalize } from "./state.js";
 
 // o valor em reais que se digita: só os números, os dois últimos são os centavos; escreve no campo com a vírgula e devolve o número
@@ -479,7 +479,7 @@ $('#file').addEventListener('change', ev => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !TOP_SHEET && !DEMO) api.state().then(d => { S.d = normalize(d); render(); loadAssets(); }).catch(() => {});
+  if (!document.hidden && !TOP_SHEET && !DEMO) freshState().then(ok => { if (ok) loadAssets(); }).catch(() => {});
 });
 let rz;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { drawCharts(); adjustTexts(); if (relTab() === 'graficos') drawReport(); }, 150); });

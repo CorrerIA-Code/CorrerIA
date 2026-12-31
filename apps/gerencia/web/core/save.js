@@ -14,6 +14,19 @@ import { S, normalize } from "./state.js";
 
 export const api = DEMO ? apiDemo() : apiServer;
 
+/** Traz os dados de agora quando a tela pede sozinha (voltou ao app, outro aparelho mudou). Com uma janela aberta, ou com uma gravação feita enquanto
+    vinham, ficam de fora: a janela mostra a cópia de antes, e é a revisão de antes que faz o Salvar juntar as duas mudanças. Diz se trocou.
+    isBlank: a janela aberta é a de criar, que não mostra cópia de nada? */
+export function freshState(isBlank = () => false) {
+  const before = S.d;
+  return api.state().then(d => {
+    if ((TOP_SHEET && !isBlank()) || S.d !== before) return false;
+    S.d = normalize(d);
+    render();
+    return true;
+  });
+}
+
 export let queue = Promise.resolve();
 /* Desfazer um Apagar: o que a ação tirou volta para o mesmo lugar, o que ela mudou volta como era e o que ela criou
    (a linha que pula um mês de um fixo) sai. O que outro aparelho mudou depois fica. */

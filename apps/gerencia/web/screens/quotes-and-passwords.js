@@ -5,8 +5,8 @@ import { moreHeader, moreLead, fieldLabel } from "../components/search.js";
 import { openSheet, closeSheet, renderSheet } from "../components/sheet.js";
 import { $, DEMO } from "../core/constants.js";
 import { render } from "../core/render.js";
-import { api } from "../core/save.js";
-import { S, normalize } from "../core/state.js";
+import { api, freshState } from "../core/save.js";
+import { S } from "../core/state.js";
 import { KEYS_SOLO } from "../core/theme.js";
 import { fData, pData } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
@@ -57,7 +57,7 @@ export function loadQuotes() {
     .then(() => { S.cotacoesPedido = null; if (S.ui.maisTela === 'config' || S.ui.maisTela === 'graficos') render(); });
 }
 export function quotesAction(body, ok) {
-  return api.changeQuotes(body).then(r => { S.cotacoes = r; if (r.tem) S.cotRasc = ''; toast(r.erro || ok); if (!DEMO) return api.state().then(d => { S.d = normalize(d); }); })
+  return api.changeQuotes(body).then(r => { S.cotacoes = r; if (r.tem) S.cotRasc = ''; toast(r.erro || ok); if (!DEMO) return freshState(); })
     .catch(e => toast(e.message)).then(() => render());
 }
 export function passwordsCard() {

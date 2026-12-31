@@ -2,19 +2,19 @@
 import { MISSING, missingCard, wasMissing } from "../api/server.js";
 import { ic } from "../components/date-field.js";
 import { keyRow, moreHeader, fieldLabel } from "../components/search.js";
-import { renderSheet } from "../components/sheet.js";
+import { TOP_SHEET, renderSheet } from "../components/sheet.js";
 import { $ } from "../core/constants.js";
 import { render } from "../core/render.js";
-import { api } from "../core/save.js";
+import { api, freshState } from "../core/save.js";
 import { site } from "../shared/ai-usage.js";
-import { S, normalize } from "../core/state.js";
+import { S } from "../core/state.js";
 import { KEYS_SOLO } from "../core/theme.js";
 import { fData, pData, moneyNum, plural } from "../helpers/format.js";
 import { manages } from "../shared/home-assistant.js";
 import { draw, html, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { round2 } from "./entry-form-parts.js";
-import { F } from "./investment-form.js";
+import { F, buildInvForm } from "./investment-form.js";
 import { quantityText } from "./investment-quantity.js";
 
 const TYPING_PAUSE = 350;
@@ -52,7 +52,7 @@ export function carregarFundos() {
 export function fundosAcao(change, done) {
   if (S.fundosBusca) return Promise.resolve();
   S.fundosBusca = true; render();
-  return api.fundosMudar(change).then(r => { S.fundos = r; toast(r.erro || done(r)); return api.state().then(d => { S.d = normalize(d); }); })
+  return api.fundosMudar(change).then(r => { S.fundos = r; toast(r.erro || done(r)); return freshState(() => TOP_SHEET.montar === buildInvForm && !F.id); })
     .catch(e => toast(e.message)).then(() => { S.fundosBusca = false; render(); });
 }
 export const quotaToast = r => r.dia ? 'Cota de ' + fData(pData(r.dia)) : 'A CVM não tem a cota desse fundo';

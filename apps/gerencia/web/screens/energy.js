@@ -4,8 +4,8 @@ import { ic } from "../components/date-field.js";
 import { iaOn, keyRow, moreHeader, moreLead, fieldLabel, rowTitle } from "../components/search.js";
 import { DEMO } from "../core/constants.js";
 import { render } from "../core/render.js";
-import { api } from "../core/save.js";
-import { S, normalize } from "../core/state.js";
+import { api, freshState } from "../core/save.js";
+import { S } from "../core/state.js";
 import { otherNumber, ymToday } from "../helpers/cash-math.js";
 import { brl } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
@@ -116,6 +116,6 @@ function loadEnergy() {
 export let enT = null, enRequest = null;
 export function setEnT(v) { return (enT = v); }  // o campo que espera para ser guardado e o pedido a caminho (os testes esperam os dois)
 export function energyAction(body, ok) {
-  return enRequest = api.changeEnergy(body).then(r => { keepEnergy(r); S.luzFixo = r.ligado ? r.fixo || '' : ''; for (const k of Object.keys(body)) delete (S.enRasc || {})[k === 'buscar_preco' ? 'preco' : k]; if (ok) toast(r.erro || ok); if (!DEMO) return api.state().then(d => { S.d = normalize(d); }); })
+  return enRequest = api.changeEnergy(body).then(r => { keepEnergy(r); S.luzFixo = r.ligado ? r.fixo || '' : ''; for (const k of Object.keys(body)) delete (S.enRasc || {})[k === 'buscar_preco' ? 'preco' : k]; if (ok) toast(r.erro || ok); if (!DEMO) return freshState(); })
     .catch(e => { toast(e.message || 'Não deu certo.'); }).then(() => { S.enBuscando = false; render(); });
 }

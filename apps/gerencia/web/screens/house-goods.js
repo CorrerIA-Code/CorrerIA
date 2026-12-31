@@ -6,8 +6,8 @@ import { iaOn, keyRow, moreHeader, moreLead, moreSection } from "../components/s
 import { TOP_SHEET, renderSheet } from "../components/sheet.js";
 import { DEMO } from "../core/constants.js";
 import { render } from "../core/render.js";
-import { api } from "../core/save.js";
-import { S, normalize } from "../core/state.js";
+import { api, freshState } from "../core/save.js";
+import { S } from "../core/state.js";
 import { addYm, accounts, ymToday } from "../helpers/cash-math.js";
 import { brl, fData, today, iso, pData, pct, plural } from "../helpers/format.js";
 import { asText, html } from "../shared/lit.js";
@@ -143,6 +143,6 @@ if (!DEMO) setInterval(() => {
     S.luzFixo = r.energia_auto || '';
     if (JSON.stringify(r.energy_tariff || null) !== JSON.stringify(S.energyTariff || null)) { S.energyTariff = r.energy_tariff || null; render(); }  // a tarifa da distribuidora mudou
     if (pendingOn() && r.emails !== S.emailsCarimbo) { S.emailsCarimbo = r.emails; loadEmails(); }  // chegou fatura por e-mail ou foto pelo WhatsApp
-    if ((r.rev !== S.d.rev || JSON.stringify(r.dados || {}) !== JSON.stringify(S.d.dados)) && !TOP_SHEET) return api.state().then(d => { S.d = normalize(d); render(); });
+    if ((r.rev !== S.d.rev || JSON.stringify(r.dados || {}) !== JSON.stringify(S.d.dados)) && !TOP_SHEET) return freshState();
   }).catch(() => {});
 }, 20000);
