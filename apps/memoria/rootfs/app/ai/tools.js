@@ -867,6 +867,7 @@ function editSheet(store, a) {
   }
   const before = store.block(page.block).name;
   if (photo) store.saveFoto(page.id, photo, a.o_que_ha);
+  if ("text" in change && change.text !== page.text) store.keepVersion(page.id); // o que a pessoa acabou de escrever volta pelo ⋯ › Versões desta folha
   const saved = Object.keys(change).length ? store.savePage({ id: page.id, ...change }) : page;
   if (change.block) said.push(`movida de ${before}`);
   return { texto: `Alterada (${said.join("; ")}): ${sheetRef(store, saved)}. id: ${saved.id}`, events: [{ kind: "page", page: saved }] };

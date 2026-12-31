@@ -127,6 +127,7 @@ export function databaseFor(store, uid = "") {
 // o que cada gravação mexe: [folha, bloco]
 const TOUCHES = {
   savePage: (p) => [p && p.id, p && p.block],
+  keepVersion: (id) => [id],
   saveBlock: (b) => [b && b.id],
   saveMarks: (id) => [id],
   saveWifi: (id) => [id],

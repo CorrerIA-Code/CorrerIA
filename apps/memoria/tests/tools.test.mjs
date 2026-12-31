@@ -192,6 +192,21 @@ test("nova_folha and acrescentar: the same rules as the screen (title, \\n, end 
   s.flush();
 });
 
+test("editar_folha: o que a pessoa escreveu há pouco vira uma versão antes de a IA trocar; o mesmo texto e o que não mexe nele, não", () => {
+  const s = house();
+  const id = s.savePage({ block: "mercado0001", text: "Lista\n- Café\n- Pão" }).id;
+  const kept = () => s.versoesDaFolha(id).map((v) => v.text);
+  run(s, "editar_folha", { folha: id, texto: "Lista\n- Café\n- Pão" });
+  run(s, "editar_folha", { folha: id, horarios: ["08:00"] });
+  assert.deepEqual(kept(), []);
+  run(s, "editar_folha", { folha: id, texto: "Lista nova" });
+  assert.deepEqual(kept(), ["Lista\n- Café\n- Pão"]);
+  run(s, "editar_folha", { folha: id, trocar: "nova", por: "do sábado" });
+  assert.deepEqual([s.page(id).text, kept()], ["Lista do sábado", ["Lista nova", "Lista\n- Café\n- Pão"]]);
+  s.voltarFolha(id, s.versoesDaFolha(id).at(-1).em);
+  assert.equal(s.page(id).text, "Lista\n- Café\n- Pão");
+});
+
 test("editar_folha: the whole text, a piece (a whole line goes with its break), times and moving", () => {
   const s = house();
   let out = run(s, "editar_folha", { folha: "pg000000001", trocar: "- Café", por: "" });

@@ -759,6 +759,12 @@ export class Store extends StoreBase {
     return this.guardados.versoes(page);
   }
 
+  /** O texto de agora vira uma versão, mesmo escrito há pouco: a IA vai trocar o que está lá. */
+  keepVersion(id) {
+    const page = this.page(id);
+    if (page) this.guardados.willChange(page, true);
+  }
+
   /** A folha volta ao texto de uma versão (`em`), e só o texto. O de agora fica guardado antes, para dar para voltar a ele. */
   voltarFolha(id, at) {
     const version = this.versoesDaFolha(id).find((v) => v.em === at);
