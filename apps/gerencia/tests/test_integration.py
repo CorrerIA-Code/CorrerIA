@@ -131,9 +131,23 @@ class TestPay(unittest.TestCase):
         I.pay(d, "f:cc|2026-12-10")
         self.assertTrue(all(l["pago"] for l in d["lancamentos"] if l["id"] in ("k2", "k3")))
         I.pay(d, "f:cc|2026-12-10", paid=False)
-        self.assertFalse(any(l["pago"] for l in d["lancamentos"] if l["id"] in ("k2", "k3")))
+        self.assertEqual([l["id"] for l in d["lancamentos"] if l.get("cartao") and l["pago"]], ["k1", "k3"], "volta só o que este Paguei marcou, como o Desfazer da tela")
         with self.assertRaisesRegex(LookupError, "Fatura não encontrada"):
             I.pay(d, "f:cc|2026-07-10")
+
+    def test_desfazer_volta_so_o_que_o_ultimo_pagamento_marcou(self):
+        """Uma compra que chegou depois de a fatura ser paga: Paguei e Desfazer no CronologIA levavam junto as que já estavam pagas, e a diferença."""
+        d = data()
+        f = next(c for c in I.list_items(d, date(2026, 12, 1), date(2026, 12, 31), TODAY)["contas"] if c["tipo"] == "fatura")
+        I.pay(d, f["id"])
+        I.statement_diff(d, f, f["valor"] + 3, TODAY)
+        paid = {l["id"] for l in d["lancamentos"] if l.get("cartao") and l.get("pago")}
+        d["lancamentos"].append({"id": "l-atrasada", "tipo": "despesa", "descricao": "Compra atrasada", "valor": 50, "data": "2026-11-20", "conta": "cc", "cartao": True, "pago": False})
+        I.pay(d, f["id"])
+        I.pay(d, f["id"], paid=False)
+        self.assertEqual({l["id"] for l in d["lancamentos"] if l.get("cartao") and l.get("pago")}, paid, "a de antes continua paga, com a diferença")
+        I.pay(d, f["id"], paid=False)
+        self.assertEqual([l["id"] for l in d["lancamentos"] if l.get("cartao") and l.get("pago")], ["k1", "k3"], "desfazer de novo volta o primeiro pagamento, com a diferença dele")
 
     def test_a_diferenca_da_fatura(self):
         """O total do banco é outro: a diferença entra na fatura, e desfazer o pagamento a leva junto."""
