@@ -2,6 +2,7 @@
 import { nothingFound } from "../api/server.js";
 import { ic } from "../components/date-field.js";
 import { header } from "../components/header.js";
+import { numberValue } from "../components/number-choice.js";
 import { codeRow } from "../components/payment-code.js";
 import { foldTxt, hasAll } from "../components/search.js";
 import { openSheet, confirm, closeSheet } from "../components/sheet.js";
@@ -9,7 +10,7 @@ import { render } from "../core/render.js";
 import { persist } from "../core/save.js";
 import { S } from "../core/state.js";
 import { WEEKDAYS, findEntry, firstOpenMonth, addYm, writeOffLinked, catOf, compOf, compToday, compOn, accountOf, catColor, monthDay, isContribution, isInflow, isReversal, isRec, rangeComp, statementsOf, endComp, matchPurchase, mergePurchase, entriesBetween, capitalize, materialize, accountName, monthName, linkName, monthSummary, cashBalance, expectedBalance, signal, hasBox, hasDiscounts, partText, totalDiscounts, ymToday } from "../helpers/cash-math.js";
-import { MONTHS, brl, colorOk, fData, fDataC, today, iso, merge, pData, plural, wasLeft, store } from "../helpers/format.js";
+import { MONTHS, brl, colorOk, daysBetween, fData, fDataC, today, iso, merge, pData, plural, wasLeft, store } from "../helpers/format.js";
 import { bankOf } from "../helpers/investments-math.js";
 import { attrs, html, doMerge, chunks, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
@@ -81,8 +82,12 @@ function cashList() {
   if (u.cxFiltro === 'saidas') itemList = itemList.filter(l => !isInflow(l));
   if (u.cxFiltro === 'pendentes') {
     itemList = itemList.filter(l => !l.pago);
-    // no mês de hoje, tudo o que ficou para trás sem pagar ou receber aparece primeiro
-    if (current) late = entriesBetween(firstOpenMonth(), addYm(ym, -1)).filter(l => !l.pago && !l.ajuste && !l.vinculo && !l.desconto && l.dc < hj);
+    // no mês de hoje, tudo o que ficou para trás sem pagar ou receber aparece primeiro; e, no fim dele, o que vence nos próximos dias, como nos Avisos
+    if (current) {
+      const open = l => !l.pago && !l.ajuste && !l.vinculo && !l.desconto, nextYm = addYm(ym, 1);
+      late = entriesBetween(firstOpenMonth(), addYm(ym, -1)).filter(l => open(l) && l.dc < hj);
+      itemList = [...itemList, ...entriesBetween(nextYm, nextYm).filter(l => open(l) && daysBetween(today(), pData(l.dc)) <= numberValue('agora_dias'))];
+    }
   }
   // O que se escreve no Procurar, na descrição, na categoria, na conta, no valor ou na obs
   if (q) { itemList = itemList.filter(l => entryById(l, q)); late = late.filter(l => entryById(l, q)); }
