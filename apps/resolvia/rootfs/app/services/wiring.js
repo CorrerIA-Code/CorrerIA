@@ -10,7 +10,7 @@ import { Inventaria } from "../integrations/inventaria.js";
 import { Tools } from "../ai/tools.js";
 import { log } from "../shared/http.js";
 import { sweepPhotos, makeBackup } from "./copies.js";
-import { namesInList, appSend, haApp, recurring, dueLists, dueAlert, toolLists, createList } from "./lists.js";
+import { tasksIn, appSend, haApp, recurring, dueLists, dueAlert, toolLists, createList } from "./lists.js";
 import { storeRepair, roomsFromEquips, applyApp, splitPeople, writeSplit } from "./house.js";
 import { pointsPlan, pointsDone } from "./points.js";
 import { runSuggest, suggestion } from "./suggest-run.js";
@@ -73,7 +73,7 @@ export const tools = new Tools({
   lembrar: (key, person, src) => rememberFor(key, person, src),
   lugares: () => arrive.lista(), // Os do mapa do Home Assistant
   folha: (v) => sheets.acha(v), // A folha do MemorIA pelo título ou pelo id
-  apagados: () => stored.fora(namesInList), // Dados › Apagados pelo CorrerIA
+  apagados: () => stored.fora(tasksIn), // Dados › Apagados pelo CorrerIA
   guardado: (id, summary) => stored.itens.find((x) => x.lista === id && taskKey(x.item.summary) === taskKey(summary)) || null,
   divisao: { pessoas: () => splitPeople(), grava: (items, notify) => writeSplit(items, notify) },
   setPhotos: (listId, summary, files) => {

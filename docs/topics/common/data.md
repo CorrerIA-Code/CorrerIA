@@ -99,7 +99,7 @@ Dá também para pedir na Conversa: «faz um backup do CorrerIA».
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/apagados.webp" width="260" alt="Os Apagados"></p>
 
 ###### Só: ResolvIA
-O que você apaga pelo {{nome}} fica guardado por 30 dias, ou o tempo que você escolher em **Mais opções**. **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe de novo na lista, com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. O que foi apagado fora do {{nome}} e os concluídos que o **Limpar** tira não entram.
+O que você apaga pelo {{nome}} fica guardado por 30 dias, ou o tempo que você escolher em **Mais opções**. **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe de novo na lista, com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. De duas com o mesmo nome, volta só a que você tocou. O que foi apagado fora do {{nome}} e os concluídos que o **Limpar** tira não entram.
 ###### Só: CronologIA
 Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo {{nome}}, na tela, no **Selecionar** ou pelo CorrerIA, com o nome, o que era e o dia. Fica 30 dias, ou o tempo que você escolher em **Mais opções**. **Trazer de volta** cria de novo no mesmo calendário, com a repetição, a hora, quem faz, os pontos, as observações, os dias que tinham saído, os anexos e o que já estava marcado.
 

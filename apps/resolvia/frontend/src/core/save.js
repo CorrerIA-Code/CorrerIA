@@ -143,10 +143,11 @@ export const SaveMixin = (Base) =>
       return {};
     }
 
-    async _addFull(list, { summary, description, date, time, feita: from }, request = "") {
+    async _addFull(list, { summary, description, date, time, feita: from, volta: deletedId }, request = "") {
       const data = { item: summary, ...this._dueFields(list, date, time, false) };
       if (description && has(list.features, F.DESCRIPTION)) data.description = description;
-      return this._call("add_item", data, list.id, false, request || from ? { ...(request ? { pedido: request } : {}), ...(from ? { feita: from } : {}) } : null);
+      const more = { ...(request ? { pedido: request } : {}), ...(from ? { feita: from } : {}), ...(deletedId ? { volta: deletedId } : {}) };
+      return this._call("add_item", data, list.id, false, Object.keys(more).length ? more : null);
     }
 
     /**
@@ -617,7 +618,7 @@ export const SaveMixin = (Base) =>
       const { l, item, tinha: had } = x;
       const list = this._list(l.id) || l;
       const due = parseDue(item.due) || {};
-      if (!(await this._put(x, list, { summary: item.summary, description: item.description, date: due.date || null, time: due.time || null }))) return false;
+      if (!(await this._put(x, list, { summary: item.summary, description: item.description, date: due.date || null, time: due.time || null, ...(x.id ? { volta: x.id } : {}) }))) return false; // o id é o dos Apagados
       if (had.regra) await this._setRule(list.id, { summary: item.summary, ...had.regra });
       await this._writesData(list.id, item.summary, { ...had, ...NEW });
       // o concluído volta concluído (com outro do mesmo nome na lista, não: o Home Assistant marcaria o errado)

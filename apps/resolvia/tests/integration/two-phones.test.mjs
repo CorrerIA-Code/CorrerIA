@@ -413,6 +413,22 @@ describe("2.175.0: dois com o mesmo nome numa lista sem data (RE-F09)", () => {
   });
 });
 
+describe("os Apagados com duas do mesmo nome", () => {
+  it("Trazer de volta uma: as que não voltaram continuam lá", async () => {
+    const t = name("Ligar para a mãe");
+    const c = await stack.client();
+    const deleted = async () => (await c.call("resolvia/apagados/list")).filter((x) => x.item.summary === t);
+    for (const n of [2, 9, 16]) await newOne(ana, HOME, t, { date: data(n) });
+    for (const n of [2, 9, 16]) await ana._deletes(ana._list(HOME), [ana._items.get(HOME).find((i) => i.summary === t && i.due === data(n))]);
+    await some(HOME, t);
+    assert.deepEqual((await deleted()).map((x) => x.item.due), [data(16), data(9), data(2)]);
+    const [, , older] = await deleted();
+    assert.equal(await ana._givesBack({ ...older, l: ana._list(HOME) }), true);
+    await theySee(HOME, t, (i) => i.due === data(2));
+    assert.deepEqual((await deleted()).map((x) => x.item.due), [data(16), data(9)]);
+  });
+});
+
 describe("2.175.0: mover leva tudo", () => {
   it("pelo Editar: para outra lista, com a repetição, os pontos, o equipamento, quem faz e o anexo", async () => {
     const t = name("Comprar tinta");

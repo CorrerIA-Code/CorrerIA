@@ -46,6 +46,26 @@ describe("2.183.0: os Apagados e o backup sozinho", () => {
     assert.deepEqual(await deleted(), []);
   });
 
+  it("duas com o mesmo nome: Trazer de volta uma deixa a outra nos Apagados, e a apagada com outra igual na lista também aparece", async () => {
+    const summary = "Ligar para o dentista";
+    const inList = async () => (await items(c, HOME)).filter((i) => i.summary === summary).map((i) => i.due);
+    const inDeleted = async () => (await c.call("resolvia/apagados/list")).filter((x) => x.item.summary === summary);
+    const uids = {};
+    for (const due_date of ["2027-01-02", "2027-01-09"]) {
+      await c.call("call_service", svc("add_item", { item: summary, due_date }));
+      uids[due_date] = (await items(c, HOME)).find((i) => i.summary === summary && i.due === due_date).uid;
+    }
+    await c.call("call_service", svc("remove_item", { item: [uids["2027-01-02"]] }));
+    assert.deepEqual((await inDeleted()).map((x) => x.item.due), ["2027-01-02"], "a outra continua na lista");
+    await c.call("call_service", svc("remove_item", { item: [uids["2027-01-09"]] }));
+    const [newer, older] = await inDeleted();
+    assert.deepEqual([newer.item.due, older.item.due], ["2027-01-09", "2027-01-02"]);
+    await c.call("call_service", { ...svc("add_item", { item: summary, due_date: "2027-01-02" }), volta: older.id });
+    assert.deepEqual([await inList(), (await inDeleted()).map((x) => x.id)], [["2027-01-02"], [newer.id]]);
+    await c.call("call_service", { ...svc("add_item", { item: summary, due_date: "2027-01-09" }), volta: newer.id });
+    assert.deepEqual([(await inList()).sort(), await inDeleted()], [["2027-01-02", "2027-01-09"], []]);
+  });
+
   it("só mudou de lista: nada nos Apagados; a que não estava na lista também não", async () => {
     const uid = await newOne("Levar o casaco");
     await c.call("call_service", { ...svc("remove_item", { item: [uid] }), fica: true });

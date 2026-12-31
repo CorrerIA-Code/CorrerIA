@@ -115,8 +115,8 @@ function tools({ folha: sheet = true, equips = true, apagados: deleted = [], lis
   const c = {
     lists: async () => allLists.map(({ items, ...l }) => ({ hidden: false, owner: "", unavailable: false, due: true, ...l })),
     items: async (id) => structuredClone(src(id).items),
-    call: async (s, d, id) => {
-      calls.push([s, d, id]);
+    call: async (s, d, id, more) => {
+      calls.push(more ? [s, d, id, more] : [s, d, id]);
       const l = src(id);
       if (s === "add_item") l.items.push({ uid: `n${n++}`, summary: d.item, status: "needs_action", due: d.due_date || d.due_datetime });
       if (s === "remove_item") l.items = l.items.filter((i) => !d.item.includes(i.uid));
@@ -198,6 +198,7 @@ describe("pelo CorrerIA: o que é de um equipamento, e o Trazer de volta", () =>
     assert.match(await s.run("trazer_de_volta", { id: "abc123" }), /^De volta em Casa: Limpar o ar\. id: todo\.casa:n1$/);
     const add = s.calls.find((c) => c[0] === "add_item");
     assert.deepEqual([add[1].item, add[1].due_date, add[1].description], ["Limpar o ar", "2026-11-20", "Com pano"]);
+    assert.deepEqual(add.at(-1), { volta: "abc123" }, "só ela sai dos Apagados");
     assert.deepEqual(s.regras, [{ entity_id: "todo.casa", uid: "n1", summary: "Limpar o ar", repeat_days: 30 }]);
     const g = (field) => s.store.ofTask(field, "todo.casa", "Limpar o ar");
     assert.deepEqual([g("folhas").id, g("quem"), g("tempos").m, s.store.equipsFor("todo.casa", "Limpar o ar"), s.store.externalFor("todo.casa", "Limpar o ar")], ["limpar1", "Ana", 20, ["ar1"], "Técnico"]);

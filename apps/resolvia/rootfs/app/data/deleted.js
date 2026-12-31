@@ -5,10 +5,15 @@
 import crypto from "node:crypto";
 import { taskKey } from "../helpers/task-key.js";
 import { daysOf } from "../shared/kept-copies.js";
+import { toIsoDay } from "../shared/dates.js";
 
 const DAY = 86400000;
 
 const itemOk = (x) => !!x && typeof x.id === "string" && Number.isFinite(x.em) && typeof x.lista === "string" && !!x.item && typeof x.item.summary === "string" && !!x.tinha;
+
+const groupByKey = (list) => Map.groupBy(list, (x) => taskKey(x.item.summary));
+/** O dia de um prazo do Home Assistant («2027-01-10» ou com a hora), "" sem prazo. */
+const dayOf = (due) => (!due ? "" : /^[\d-]{10}$/.test(due) ? due : toIsoDay(new Date(String(due).replace(" ", "T"))));
 
 export class Stored {
   /** banco: o shared/database.js; agora: o relógio (os testes trocam). */
@@ -35,27 +40,42 @@ export class Stored {
     this.faltaLer = false;
   }
 
-  /** Os que saíram de uma lista ({id, nome}), cada um {item, tinha}: o mais novo primeiro. */
+  /**
+   * Os que saíram de uma lista ({id, nome}), cada um {item, tinha, outras}: o mais novo primeiro. outras: quantas com o mesmo nome estão na lista e não
+   * são ela.
+   */
   didDelete(itemList, name, whichOnes) {
     if (!whichOnes.length) return;
+    const same = groupByKey(whichOnes);
+    for (const x of this.itens) if (x.lista === itemList && x.outras) x.outras = Math.max(0, x.outras - (same.get(taskKey(x.item.summary)) || []).length);
     const newOnes = whichOnes.map((x) => ({ id: crypto.randomBytes(6).toString("hex"), em: this.agora(), lista: itemList, nome: name, ...x }));
     this.itens = [...newOnes, ...this.itens];
     this.gravar();
   }
 
-  /** Um item com esse nome entrou de novo na lista (Trazer de volta, Desfazer ou escrito outra vez): sai daqui. Devolve os que saíram. */
-  voltou(itemList, name) {
-    const { voltaram: cameBack = [], ficam: theyStay = [] } = Object.groupBy(this.itens, (x) => (x.lista === itemList && taskKey(x.item.summary) === taskKey(name) ? "voltaram" : "ficam"));
-    if (!cameBack.length) return [];
-    this.itens = theyStay;
+  /**
+   * Uma tarefa com esse nome entrou de novo na lista (Trazer de volta, Desfazer ou escrita outra vez): uma sai daqui, e as outras com o mesmo nome
+   * ficam. id: qual (o Trazer de volta diz); sem ele, a do mesmo prazo ou, sem nenhuma, a mais nova. Devolve a que saiu, ou null.
+   */
+  voltou(itemList, name, { id = "", due = "" } = {}) {
+    const same = this.itens.filter((x) => x.lista === itemList && taskKey(x.item.summary) === taskKey(name));
+    const back = same.find((x) => x.id === id) || same.find((x) => dayOf(x.item.due) === dayOf(due)) || same[0];
+    if (!back) return null;
+    for (const x of same) x.outras = (x.outras || 0) + 1;
+    this.itens = this.itens.filter((x) => x !== back);
     this.gravar();
-    return cameBack;
+    return back;
   }
 
-  /** Os que estão no prazo e não voltaram: o de um nome que está de novo na lista sai. nomes(lista): as chaves de lá. */
-  fora(names) {
+  /** Os que estão no prazo e não voltaram: com mais uma do mesmo nome na lista, posta fora do app, a apagada sai. daLista(lista): as tarefas de lá. */
+  fora(ofList) {
     const limit = this.agora() - daysOf(this.options(), "apagados_dias") * DAY;
-    return this.itens.filter((x) => x.em > limit && !names(x.lista).has(taskKey(x.item.summary)));
+    const here = new Map();
+    const count = (x) => {
+      if (!here.has(x.lista)) here.set(x.lista, groupByKey(ofList(x.lista).map((item) => ({ item }))));
+      return (here.get(x.lista).get(taskKey(x.item.summary)) || []).length;
+    };
+    return this.itens.filter((x) => x.em > limit && count(x) <= (x.outras || 0));
   }
 
   /** Os arquivos dos anexos de quem está aqui: esperam com ele. */
@@ -65,7 +85,7 @@ export class Stored {
 
   /** Os que passaram do prazo saem do arquivo. */
   limpa() {
-    const theyStay = this.fora(() => new Set());
+    const theyStay = this.fora(() => []);
     if (theyStay.length === this.itens.length) return;
     this.itens = theyStay;
     this.gravar();

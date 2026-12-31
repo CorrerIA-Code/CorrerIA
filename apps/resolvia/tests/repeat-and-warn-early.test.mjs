@@ -127,7 +127,7 @@ describe("Avisar alguns dias antes", () => {
 
 describe("Apagados dos últimos 30 dias", () => {
   const X = (summary) => ({ item: { summary, description: "", due: null, status: "needs_action" }, tinha: { points: 0 } });
-  const nobody = () => new Set();
+  const nobody = () => [];
 
   it("guarda o mais novo primeiro, no banco; volta dele; faz 30 dias e sai", () => {
     const dir = tmpDir();
@@ -140,7 +140,7 @@ describe("Apagados dos últimos 30 dias", () => {
     g.didDelete("todo.mercado", "Mercado", [X("Pão"), X("Leite")]);
     const other = new Stored(appDatabase(dir, fakeLog()), fakeLog(), { agora: () => clock.t });
     assert.deepEqual(other.fora(nobody).map((x) => [x.item.summary, x.nome]), [["Pão", "Mercado"], ["Leite", "Mercado"], ["Pagar a luz", "Casa"]]);
-    assert.deepEqual(other.fora((l) => new Set(l === "todo.mercado" ? ["pao"] : [])).map((x) => x.item.summary), ["Leite", "Pagar a luz"], "o que está de novo na lista não aparece");
+    assert.deepEqual(other.fora((l) => (l === "todo.mercado" ? [{ summary: "Pao" }] : [])).map((x) => x.item.summary), ["Leite", "Pagar a luz"], "o que está de novo na lista não aparece");
     clock.t += 29 * 86400000;
     assert.deepEqual(other.fora(nobody).map((x) => x.item.summary), ["Pão", "Leite"]);
     other.limpa();
@@ -159,7 +159,7 @@ describe("Apagados dos últimos 30 dias", () => {
     assert.equal(g.itens[0].lista, "todo.lar");
     g.didDelete("todo.casa", "Casa", Array.from({ length: 2000 }, (_, i) => X(`Item ${i}`)));
     assert.equal(g.itens.length, 2001, "quem apaga uma lista grande não perde os primeiros");
-    const names = () => new Set();
+    const names = () => [];
     g.agora = () => Date.now() + 60 * 86400000;
     assert.equal(g.fora(names).length, 0, "30 dias, o de início");
     g.options = () => ({ apagados_dias: 90 });
@@ -172,6 +172,32 @@ describe("Apagados dos últimos 30 dias", () => {
     g.zerar();
     g.zerar();
     assert.deepEqual(g.itens, []);
+  });
+
+  it("duas com o mesmo nome: volta só a escolhida, e a outra continua aqui", () => {
+    const due = (summary, day) => ({ ...X(summary), item: { ...X(summary).item, due: day } });
+    const days = (g, here = []) => g.fora(() => here.map((summary) => ({ summary }))).map((x) => x.item.due);
+    const withThree = () => {
+      const g = new Stored(appDatabase(tmpDir(), fakeLog()), fakeLog());
+      for (const day of ["2026-11-02", "2026-11-09T10:00:00-03:00", null]) g.didDelete("todo.casa", "Casa", [due("Ligar para a mãe", day)]);
+      return g;
+    };
+    const [a, b] = ["2026-11-02", "2026-11-09T10:00:00-03:00"];
+    // o Trazer de volta diz qual é; a que está na lista é outra
+    let g = withThree();
+    assert.equal(g.voltou("todo.casa", "Ligar para a mãe", { id: g.itens[2].id }).item.due, a);
+    assert.deepEqual(days(g, ["Ligar para a mãe"]), [null, b]);
+    assert.deepEqual(days(g, ["Ligar para a mãe", "ligar para a mae"]), [], "mais uma, posta fora do app: já está lá");
+    // o Desfazer e a escrita outra vez: a do mesmo prazo ou, sem nenhuma, a mais nova
+    g = withThree();
+    g.voltou("todo.casa", "Ligar para a mãe", { due: "2026-11-09 10:00:00" });
+    assert.deepEqual(days(g), [null, a]);
+    g.voltou("todo.casa", "Ligar para a mãe", { due: "2027-01-01" });
+    assert.deepEqual(days(g, ["Ligar para a mãe", "Ligar para a mãe"]), [a]);
+    // uma das duas da lista sai de novo
+    g.didDelete("todo.casa", "Casa", [{ ...due("Ligar para a mãe", b), outras: 1 }]);
+    assert.deepEqual(days(g, ["Ligar para a mãe"]), [b, a]);
+    assert.equal(g.voltou("todo.casa", "Outra"), null);
   });
 
   it("um arquivo de antes estragado ou um cartão que falha só vai para o registro, e o que não se leu não é gravado por cima", () => {

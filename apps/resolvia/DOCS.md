@@ -732,7 +732,7 @@ Em **Mais opções**, você escolhe de quantos em quantos dias ele cria, quantos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/apagados.webp" width="260" alt="Os Apagados"></p>
 
-O que você apaga pelo ResolvIA fica guardado por 30 dias, ou o tempo que você escolher em **Mais opções**. **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe de novo na lista, com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. O que foi apagado fora do ResolvIA e os concluídos que o **Limpar** tira não entram.
+O que você apaga pelo ResolvIA fica guardado por 30 dias, ou o tempo que você escolher em **Mais opções**. **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe de novo na lista, com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. De duas com o mesmo nome, volta só a que você tocou. O que foi apagado fora do ResolvIA e os concluídos que o **Limpar** tira não entram.
 
 ### Importar
 

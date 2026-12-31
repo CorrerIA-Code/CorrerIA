@@ -618,7 +618,7 @@ export const TaskTools = (Base) => class extends Base {
     const before = new Set((await this.items(list)).map(keyOf));
     const data = { item: item.summary, ...dueFields(list.features, due.date, due.time, false) };
     if (item.description && has(list.features, F.DESCRIPTION)) data.description = item.description;
-    await this.c.call("add_item", data, list.id);
+    await this.c.call("add_item", data, list.id, { volta: x.id });
     const [made] = await this.newItems(list, before, [item.summary]);
     const { regra: ruleDef, ext, ...rest } = had;
     if (ruleDef) this.c.recurring.setRule({ entity_id: list.id, uid: made && made.uid, summary: item.summary, ...ruleDef });

@@ -80,6 +80,7 @@ export const itemRoutes = {
         service_data: msg.service_data || {},
         target: { entity_id: ids },
         ...(msg.fica === true ? { fica: true } : {}), // It only changes lists: not in Apagados
+        ...(msg.service === "add_item" && typeof msg.volta === "string" ? { volta: msg.volta } : {}), // Qual dos Apagados
         ...(done ? { feita: { entity_id: done.entity_id, uid: done.uid } } : {}),
       });
     // The same new item sent again (the first answer was lost on the way) goes in once

@@ -97,23 +97,27 @@ function markDeleted(id, items) {
 /** 2.183.0 (Apagados): the tasks about to be deleted, with all the app keeps of each: what the Trazer de volta needs. */
 function whatTheyHad(id, items) {
   const itemList = itemsWithDue(id, rawItems.get(id) || []);
-  return items.map((x) => itemList.find((i) => i.uid === x) || itemList.find((i) => i.summary === x)).filter(Boolean).map((i) => {
+  const leaving = items.map((x) => itemList.find((i) => i.uid === x) || itemList.find((i) => i.summary === x)).filter(Boolean);
+  return leaving.map((i) => {
+    const others = itemList.filter((o) => !leaving.includes(o) && taskKey(o.summary) === taskKey(i.summary)).length;
     const r = ruleOf(id, i);
     const ruleDef = r && Object.fromEntries(["days", "tipo", "dias", "dia", "mes", "cada", "desde", "uteis"].filter((k) => r[k] != null).map((k) => [k, r[k]]));
     return {
+      ...(others ? { outras: others } : {}),
       item: { summary: i.summary, description: i.description || "", due: i.due || null, status: i.status },
       tinha: { points: store.pointsFor(id, i.summary) || 0, rooms: store.roomsFor(id, i.summary), equips: store.equipsFor(id, i.summary), ext: store.externalFor(id, i.summary) || null, passos: store.stepsFor(id, i.summary), tempo: store.ofTask("tempos", id, i.summary), dono: store.ofTask("quem", id, i.summary), nao: store.ofTask("nao_faz", id, i.summary), folha: store.ofTask("folhas", id, i.summary), chegar: store.arriveFor(id, i.summary), photos: store.photosFor(id, i.summary), anexos: Object.fromEntries(store.photosFor(id, i.summary).map((f) => [f, store.attachmentMeta(f)])), regra: ruleDef || null },
     };
   });
 }
 /** A task with this name is in the list again: it leaves the Apagados, and its files have the name and the day they had (only the files in use keep
- *  them when the app opens). */
-function cameBack(id, summary) {
-  for (const { tinha: had } of stored.voltou(id, summary)) for (const [f, meta] of Object.entries(had.anexos || {})) if (meta.em && !store.attachmentMeta(f).em) store.setAttachmentMeta(f, meta);
+ *  them when the app opens). data: the add_item; deletedId: which one of the Apagados (the Trazer de volta says it). */
+function cameBack(id, data, deletedId = "") {
+  const { tinha: had = {} } = stored.voltou(id, String(data.item), { id: deletedId, due: data.due_datetime || data.due_date || "" }) || {};
+  for (const [f, meta] of Object.entries(had.anexos || {})) if (meta.em && !store.attachmentMeta(f).em) store.setAttachmentMeta(f, meta);
 }
 /** The name of a list as the screens show it. */
 const nameOfList = (id) => ((dueLists().get(id) || {}).name || id);
-export const namesInList = (id) => new Set((rawItems.get(id) || []).map((i) => taskKey(i.summary)));
+export const tasksIn = (id) => rawItems.get(id) || [];
 /** A file that a task may be leaving stays 30 days more (the Desfazer, a previous version), counted from now: see sweepPhotos. */
 export function holdPhoto(f) {
   try {
@@ -183,12 +187,16 @@ function willLeave(id, gone, names) {
   };
 }
 /** ha.send for the parts that change tasks: the date of a list without dates and the notes of a list without notes stay in the app. */
-export async function appSend(msg, timeout) {
+export async function appSend(msg, timeout, deletedId = "") {
   if (msg && msg.type === "todo/item/list") {
     const r = await ha.send(msg, timeout);
     return r && (appDueIds.has(msg.entity_id) || appDescIds.has(msg.entity_id)) ? { ...r, items: itemsWithDue(msg.entity_id, r.items) } : r;
   }
   if (msg && msg.feita) return addDone(msg);
+  if (msg && msg.volta) {
+    const { volta: deletedId, ...request } = msg; // which one of the Apagados is coming back
+    return appSend(request, timeout, deletedId);
+  }
   const todo = msg && msg.type === "call_service" && msg.domain === "todo";
   const ids = todo ? [].concat((msg.target && msg.target.entity_id) || []) : [];
   // The tasks the app deletes from a list without notes or without dates: what the app keeps goes when the list shows them gone (not before: the
@@ -217,13 +225,13 @@ export async function appSend(msg, timeout) {
   }
   const change = todo && (msg.service === "add_item" || msg.service === "update_item");
   const id = change && ids.length === 1 && (appDueIds.has(ids[0]) || appDescIds.has(ids[0])) ? ids[0] : null;
-  const newOne = todo && msg.service === "add_item" && ids.length === 1 ? String((msg.service_data || {}).item || "") : "";
+  const newOne = todo && msg.service === "add_item" && ids.length === 1 && (msg.service_data || {}).item ? msg.service_data : null;
   if (!id) {
     const out = await ha.send(msg, timeout).catch((err) => {
       theyStay();
       throw err;
     });
-    if (newOne) cameBack(ids[0], newOne);
+    if (newOne) cameBack(ids[0], newOne, deletedId);
     return out;
   }
   const data = { ...(msg.service_data || {}) };
@@ -263,7 +271,7 @@ export async function appSend(msg, timeout) {
   if (hasDue && summary) store.setDue(id, summary, due);
   if (hasDesc && summary) store.setNote(id, summary, note);
   if (summary && (hasDue || hasDesc)) pushDues(id);
-  if (newOne) cameBack(id, newOne);
+  if (newOne) cameBack(id, newOne, deletedId);
   return out;
 }
 export const haApp = new Proxy(ha, {

@@ -9,7 +9,7 @@ import { download, log, SEC_HEADERS, sendJson } from "../shared/http.js";
 import { DEV, DATA_DIR, store, stored, ha, historyLog, backups, accountOf, adminsOnly, ages, tables, TABLE_TITLES, tablesForScreen } from "../services/context.js";
 import { restore } from "../services/wiring.js";
 import { zipDoBackup, makeBackup } from "../services/copies.js";
-import { namesInList, holdPhoto, recurring } from "../services/lists.js";
+import { tasksIn, holdPhoto, recurring } from "../services/lists.js";
 import { restoreAll, eraseLists, homeSnapshot, eraseItems } from "../services/house.js";
 import { remember, messagesLeft } from "../services/alerts.js";
 import { suggestion, saveSuggest } from "../services/suggest-run.js";
@@ -66,7 +66,7 @@ export const dataRoutes = {
   },
 
   "resolvia/apagados/list"(id) {
-    return this.result(id, stored.fora(namesInList));
+    return this.result(id, stored.fora(tasksIn));
   },
 
   "resolvia/backups/list"(id) {
