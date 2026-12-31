@@ -160,7 +160,8 @@ def refresh_quotes(some=None):
         if plan:
             b["plano"] = plan
         b.update(em=settings.now_iso(), erro=errors[0] if errors else "", vez=turns)
-        _brapi_write(b)
+        if str(_brapi_read().get("token") or "") == tok:  # a chave apagada (ou trocada) durante a busca não volta
+            _brapi_write(b)
         return quotes_state(d)
 
 
