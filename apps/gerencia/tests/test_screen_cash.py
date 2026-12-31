@@ -804,6 +804,26 @@ class TestRecurrings(Box):
         self.month(1)
         self.assertEqual(self.pg.locator('.cash-group.day .cash-group-t b').all_text_contents(), ["dom, 20 de dez"], "dezembro no dia 20")
 
+    def test_dois_toques_seguidos_gravam_uma_vez(self):
+        """A janela só fecha depois de o servidor responder: o segundo toque nesse meio tempo lançava, pagava e aplicava de novo."""
+        twice = "((b) => (b.click(), b.click(), true))(document.querySelector(a))"
+        self.box(recorrencias=[dict(LIGHT)])
+        self.new_one()
+        self.type_in("#lf-value", "5000")
+        self.fill_in("#lf-desc", "Farmácia")
+        self.js(twice, '.page-sheet [data-a="lf-salvar"]:not([data-mais])')
+        self.wait()
+        self.assertEqual([l["descricao"] for l in self.data()["lancamentos"]], ["Farmácia"])
+        self.click('[data-id="v:r-luz:2026-11"][data-a="lanc-pagar"]')
+        self.js(twice, '.dialog-footer [data-a="pg-ok"]')
+        self.wait()
+        self.assertEqual([l["descricao"] for l in self.data()["lancamentos"] if l.get("recorrencia")], ["Luz"])
+        self.new_one()
+        self.type_in("#lf-value", "700")
+        self.fill_in("#lf-desc", "Pão")
+        self.save()
+        self.assertEqual(len(self.data()["lancamentos"]), 3, "e a janela seguinte grava como sempre")
+
     def test_mudar_so_o_nome_de_um_fixo_pago_noutro_dia_mantem_o_dia_do_fixo(self):
         """O banco disse que foi pago no dia 14: salvar o nome em todos os meses levava o fixo, e os meses já lançados, para o dia 14."""
         paid = wake_alarm("m-nov", "Luz", 150, "2026-11-14", recorrencia="r-luz", competencia="2026-11", paid=True)
