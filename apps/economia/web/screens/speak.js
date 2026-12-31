@@ -146,4 +146,4 @@ document.addEventListener('click', function(e){
 
 // ===== Conversa com a IA: sobre a tela aberta ou qualquer assunto. A IA só sugere; cada ação acontece com um toque =====
 export var KEY_CHAT = 'ofertas-bairro:chat', CHAT_SHOWN = 60;
-export var CHAT = {aberto:false, esperando:false, msgs:[], grav:null, gravT:null, voz:'off', arqs:[], fonte:'', envArqs:[], menu:false, rapidas:false, ed:null};
+export var CHAT = {aberto:false, esperando:false, msgs:[], next:'', grav:null, gravT:null, voz:'off', arqs:[], fonte:'', envArqs:[], menu:false, rapidas:false, ed:null};

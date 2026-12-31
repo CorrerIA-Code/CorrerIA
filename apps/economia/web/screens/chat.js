@@ -274,7 +274,8 @@ function chatSample(){
 export function sendsChat(text, web, ready){
   text = cuts(String(text || '').trim(), TEXT);
   var fileList = web ? [] : CHAT.arqs;
-  if ((!text && !fileList.length) || CHAT.esperando) return;
+  if (!text && !fileList.length) return;
+  if (CHAT.esperando){ if (web) CHAT.next = text; return; }  // o toque no Vale a pena? ou no Comparar espera a resposta de agora
   CHAT.msgs = CHAT.msgs.filter(function(m){ return m.de !== 'erro'; });
   var m = web ? {de:'eu', texto:text, web:true} : {de:'eu', texto:text};
   if (fileList.length) m.anexos = fileList.map(function(a){ return a.nome; });
@@ -310,7 +311,7 @@ function asksChat(){
   }).catch(function(err){
     CHAT.esperando = false;
     CHAT.msgs.push({de:'erro', texto:errorMsg(err)}); renderChat();
-  });
+  }).then(function(){ var next = CHAT.next; CHAT.next = ''; if (next) sendsChat(next, true); });
 }
 $('chatForm').addEventListener('submit', function(e){ e.preventDefault(); sendsChat($('chatTxt').value); });
 $('chatTxt').addEventListener('input', function(){ adjustTxt(); renderSending(); });

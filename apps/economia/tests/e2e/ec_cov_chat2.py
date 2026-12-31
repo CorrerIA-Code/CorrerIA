@@ -46,6 +46,13 @@ async def main():
             check(r[3] is True and r[4] is False and r[5] is False and r[6] == "", f"vazia; sem mensagens; sem mensagem minha ({r[3:7]})")
             check(r[7] == "erro" and r[8] == "A IA de exemplo recusou." and r[9] == "", f"a IA recusa; o texto vazio ({r[7:]})")
 
+            # o Vale a pena? tocado com a IA respondendo a outra pergunta: vai depois dela, sem se perder
+            r = await pg.evaluate("""async () => { const T = ECO_T; R['POST api/chat'] = {ok: true, j: {resposta: 'Vale.'}}; T.CHAT.msgs = [];
+              T.sendsChat('Oi'); T.ratesOffer({produto: 'Arroz de Exemplo', preco_oferta: 18, rede: 'merc-azul', frete: 0}); await dorme(200);
+              const m = T.CHAT.msgs.map((x) => x.de + ': ' + x.texto.slice(0, 12)); T.sendsChat('Oi'); await dorme(100); const n = T.CHAT.msgs.length;
+              delete R['POST api/chat']; T.CHAT.msgs = []; T.renderChat(); return [m, n]; }""")
+            check(r == [["eu: Oi", "ia: Vale.", "eu: Vale a pena?", "ia: Vale."], 6], f"o Vale a pena? espera a vez e vai uma vez só ({r})")
+
             # -- os seletores de arquivo, a câmera com o Voltar pendente, a ação feita, o Buscar sem CEP
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [];
               T.chooseChatFile('camera'); const c = [...document.querySelectorAll('body > input[type=file]')].pop(); r.push(c.getAttribute('capture'), c.accept); c.remove();
