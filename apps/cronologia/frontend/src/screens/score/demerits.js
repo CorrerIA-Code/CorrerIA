@@ -13,6 +13,7 @@ const DEMERIT_IDEAS = [
   ["Luz acesa sem ninguém", 2],
 ];
 const DEMERIT_PICKS = [2, 3, 5, 10, 20];
+const DOUBLE_TAP_MS = 700;
 // the Extrato closed shows only the newest lines
 const newId = () => Math.random().toString(36).slice(2, 10).padEnd(8, "0");
 
@@ -36,6 +37,11 @@ export const DemeritsMixin = (Base) =>
 
     /** Tapping someone on a demérito: takes the points, with Desfazer. */
     async _markDemerit(d, who) {
+      // Os dois toques seguidos tiravam os pontos duas vezes, e o Desfazer só devolvia uma: vale um, até a resposta e o tempo de um toque duplo
+      const taps = this._demeritTaps || (this._demeritTaps = new Map());
+      const [mark, at] = [`${d.id}|${who}`, Date.now()];
+      if (at < taps.get(mark)) return;
+      taps.set(mark, Infinity);
       try {
         const r = await this.api.scoreDemerit(d.id, who);
         this._haptic("warning");
@@ -45,6 +51,8 @@ export const DemeritsMixin = (Base) =>
         });
       } catch (err) {
         this._showToast(err.message);
+      } finally {
+        taps.set(mark, at + DOUBLE_TAP_MS);
       }
     }
 

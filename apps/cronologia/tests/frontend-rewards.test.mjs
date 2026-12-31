@@ -106,6 +106,19 @@ describe("rewards: deméritos", () => {
     await bad._markDemerit(d, "Ana");
     assert.deepEqual(bad.toasts, ["Placar desligado"]);
   });
+  it("dois toques seguidos tiram os pontos uma vez só; de outra pessoa, ou depois, valem", async (t) => {
+    t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2026, 11, 20, 12) });
+    const api = fakeApi({ scoreDemerit: { key: "e9" } });
+    const r = new Base({ score: SCORE(), api });
+    const d = { id: "abcd1234", title: "Luz acesa", points: 2 };
+    await Promise.all([r._markDemerit(d, "Beto"), r._markDemerit(d, "Beto"), r._markDemerit(d, "Ana")]);
+    t.mock.timers.setTime(Date.UTC(2026, 11, 20, 12, 0, 0, 250));
+    await r._markDemerit(d, "Beto");
+    assert.deepEqual(api.calls.map((c) => c[2]), ["Beto", "Ana"]);
+    t.mock.timers.setTime(Date.UTC(2026, 11, 20, 12, 0, 2));
+    await r._markDemerit(d, "Beto");
+    assert.equal(api.calls.length, 3, "duas toalhas no chão são dois deméritos");
+  });
   it("the form: add, edit, and nothing without a title or with 0 points", async () => {
     const r = new Base({ score: SCORE() });
     r._openDemeritForm();
