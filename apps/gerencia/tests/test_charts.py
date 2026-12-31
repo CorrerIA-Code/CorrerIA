@@ -275,6 +275,15 @@ class TestBalanceBillsAndNetWorth(unittest.TestCase):
         self.assertEqual(G.month_cash(d, TODAY), {"mes": "2026-11", "fim": 12085.0, "negativo_em": None, "sinal": "bom",
                                                    "texto": "O caixa fecha o mês positivo"})
 
+    def test_a_conta_aberta_ha_mais_de_dois_meses_entra_no_saldo_previsto(self):
+        """O Agora dizia que ela estava atrasada, e o saldo previsto fazia de conta que não existia."""
+        d = data()
+        before = G.expected_balance(d, TODAY)["dias"]
+        d["lancamentos"].append(l("velha", "despesa", "Reforma do muro", 2000, "2026-06-10", "c-moradia", paid=False))
+        after = G.expected_balance(d, TODAY)["dias"]
+        self.assertEqual({round(a["saldo"] - b["saldo"], 2) for a, b in zip(before, after)}, {2000.0}, "desde hoje, em todos os dias")
+        self.assertEqual(G.month_cash(d, TODAY)["fim"], after[-1]["saldo"] if after[-1]["dia"] == "2026-12-31" else G.month_cash(data(), TODAY)["fim"] - 2000)
+
     def test_1_192_o_que_foi_pago_antes_de_vencer_ja_saiu(self):
         d = data()
         d["lancamentos"].append(l("bol", "despesa", "Boleto", 900, "2026-12-28", "c-moradia", pago_em="2026-12-13"))

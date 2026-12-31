@@ -259,6 +259,14 @@ class TestSignedBalanceAndNetWorth(_Charts):
         self.assertEqual(c["sinal"], "bom", "o mês do caixa acaba em 15/12: a reforma fica para o outro")
         self.use(dict(x, ajustes=home()["ajustes"]))
         self.assertEqual(self.js("T.monthCash(new Date(2026, 11, 13)).texto"), "O caixa fica negativo em 20/12")
+        # a conta aberta há mais de dois meses também conta, aqui e no servidor
+        x = home()
+        self.use(x)
+        end = self.js("T.monthCash(new Date(2026, 11, 13)).fim")
+        x["lancamentos"].append(house_charts.l("velha", "despesa", "Reforma do muro", 2000, "2026-06-10", "c-moradia", paid=False))
+        self.use(x)
+        c = self.js("T.monthCash(new Date(2026, 11, 13))")
+        self.assertEqual((round(end - c["fim"], 2), c), (2000, charts.month_cash(self.js("T.S.d"), date(2026, 12, 13))))
 
     def test_o_espelho_da_variacao_do_patrimonio(self):
         from services import charts_gerencia as charts
