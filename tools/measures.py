@@ -208,12 +208,16 @@ def main(args):
 
     def one(app):
         r = subprocess.run([sys.executable, __file__, "--one", folder, app, *(["--same"] if same else [])], capture_output=True, text=True, encoding="utf-8", check=False)
-        return app, json.loads(r.stdout.strip().split("\n")[-1]) if r.returncode == 0 else print(app, r.stderr[-400:], file=sys.stderr) or []
+        return app, json.loads(r.stdout.strip().split("\n")[-1]) if r.returncode == 0 else print(app, r.stderr[-400:], file=sys.stderr)
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         results = dict(pool.map(one, apps))
+    stopped = [app for app, rows in results.items() if rows is None]
+    results = {app: rows for app, rows in results.items() if rows is not None}
+    if stopped:
+        print(f"não medi: {', '.join(stopped)}")
     if same:
-        return compare_same(results)
-    wrong = 0
+        return compare_same(results) or bool(stopped)
+    wrong = len(stopped)
     for rule, (low, high) in STANDARD.items():
         lines = []
         for app, rows in results.items():

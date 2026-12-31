@@ -566,7 +566,7 @@ class Demo(http.server.SimpleHTTPRequestHandler):
         if "/api/" in self.path and "foto" in self.path:  # a foto de um produto, desenhada (o EconomIA do manual_shots_shop.js)
             return self.answer("image/svg+xml", drawn_product(self.path.split("id=")[-1].split("&")[0]))
         app = next((name for name in SWAP if self.path.split("?")[0] == f"/apps/{module_id(name)}/"), None)
-        if not app:
+        if not app or not (Path(self.directory) / "apps" / module_id(app) / "index.html").is_file():
             return super().do_GET()
         text = (Path(self.directory) / "apps" / module_id(app) / "index.html").read_text(encoding="utf-8")
         for old, new in SWAP[app].items():  # nos três em Lit, o esbuild escreve o ç como \xE7
@@ -736,7 +736,9 @@ def open_app(b, base, app, now="", scheme="dark", running=False):
         (c.clock.set_system_time if running else c.clock.set_fixed_time)(now)
     c.add_init_script(JS + house())
     page = c.new_page()
-    page.goto(f"{base}{module_id(app)}/")
+    answer = page.goto(f"{base}{module_id(app)}/")
+    if not answer or not answer.ok:  # sem a página, quem mede ou compara não acharia nada de errado
+        raise SystemExit(f"A pasta não tem a demonstração do {app}: rode antes o tools/build.py e o site/demo/build.py, com ela")
     settle(page, 600)
     page.evaluate("() => window.__house()")
     settle(page, 300)
@@ -747,6 +749,11 @@ def green_day():
     """O último dia do verde, às 10h. A cor do módulo muda todo dia (a volta das 11 cores), e as imagens do manual são todas do verde de 29/12/2026: noutro dia, metade sairia de outra cor."""
     today = datetime.date.today()
     return f"{today - datetime.timedelta(days=(today - datetime.date(2026, 12, 29)).days % 11)}T10:00:00-03:00"
+
+
+def unknown(wanted):
+    """O que se pediu e não está na tabela: um nome errado não fotografaria nada, sem dizer."""
+    return sorted(set(wanted) - set(SHOTS) - {f"{app}/{name}" for app, shots in SHOTS.items() for name in shots} - {f"correria/{name}" for name in manual_shots_site.NAMES})
 
 
 def shoot(folder, wanted):
@@ -813,6 +820,8 @@ def main(args):
     if rest[:1] == ["--look"]:
         look(folder, rest[1], rest[2] if len(rest) > 2 else "")
         return 0
+    if missing := unknown(rest):
+        sys.exit(f"não está na tabela do manual_shots.py: {', '.join(missing)}")
     return shoot(folder, set(rest))
 
 

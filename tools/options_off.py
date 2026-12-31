@@ -192,6 +192,9 @@ def main(args):
             walks.walk_all(folder, app, wanted, functools.partial(print, file=sys.stderr, flush=True), "--deep" in flags)
     results = [judge(folder, app, wanted) for app in apps or APPS]
     report(results)
+    if empty := [r["app"] for r in results if not r["options"]]:
+        print(f"nada comparado: {', '.join(empty)}. " + (f"Nenhuma opção tem «{wanted}» no nome (o --list mostra as que há)" if wanted else "Faltam as voltas guardadas: rode sem o --again"))
+        return 1
     if save:
         Path(save).write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
     return 1 if any(o["found"] for r in results for o in r["options"]) else 0
