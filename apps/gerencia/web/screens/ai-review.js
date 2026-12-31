@@ -119,10 +119,13 @@ function cashReview() {
 export async function saveAI(isOther) {
   const s = AIS, other = !!isOther && !s.saldos && !s.email && !s.chat;
   const ml = s.itens.filter(i => i.marcado), mi = s.invs.filter(i => i.marcado);
-  if (!ml.length && !mi.length) return;
+  if ((!ml.length && !mi.length) || s.subindo) return;  // Enquanto a imagem sobe, outro toque não vale
   // a imagem lida fica guardada com os investimentos salvos
   if (mi.length && s.arquivo && !s.arquivo.pdf && !s.arquivo.foto) {
+    s.subindo = true;
     try { const r = await api.foto(s.arquivo.dataUrl); s.arquivo.foto = r.arquivo; if (DEMO) DEMO_PHOTOS[r.arquivo] = s.arquivo.dataUrl; } catch { /* salva sem a imagem */ }
+    s.subindo = false;
+    if (AIS !== s) return;  // Fechou a janela antes
   }
   let msg = [ml.length ? plural(ml.length, 'lançamento', 'lançamentos') : '', mi.length ? plural(mi.length, 'investimento', 'investimentos') : ''].filter(Boolean).join(' e ') + (s.extrato ? ' do extrato' : s.celular ? ' do cartão' : ' pela IA');
   if (s.saldos) { const ap = mi.map(balanceDiff).filter(x => x && x.dif > 0).reduce((a, x) => a + x.dif, 0); msg = `${plural(mi.length, 'saldo atualizado', 'saldos atualizados')}${ap > 0 ? ` · aportes ${brl(ap, 0)}` : ''}`; }

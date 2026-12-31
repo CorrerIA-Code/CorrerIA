@@ -1033,6 +1033,20 @@ class TestCheckInvestments(AIScreen):
         self.assertEqual(self.data()["investimentos"][-1]["fotos"], ["foto-1.jpg"])
         self.assertTrue(self.js("window.__fotos.length === 1 && window.__fotos[0].startsWith('data:image/jpeg')"), "a imagem lida é guardada uma vez")
 
+    def test_dois_toques_com_a_imagem_subindo_salvam_uma_vez(self):
+        """O investimento entrava uma vez, mas o aviso virava «Já foi salvo em outro aparelho.», e a imagem subia duas vezes."""
+        self.open_(self.DATA)
+        self.answer([], [inv("LCI Verde", 2000, banco="Banco Verde", tipo="lci", taxa=95)])
+        self.read_with_ai()
+        self.choose('#sheets [data-a="ia-arq"]', JPG)
+        self.pg.wait_for_selector("#sheets .ai-prev")
+        self.click('#sheets [data-a="ia-ler"]')
+        self.wait_ai()
+        self.js("(b => (b.click(), b.click(), true))(document.querySelector('#sheets [data-a=\"ia-salvar\"]'))")
+        self.wait()
+        self.assertEqual((self.js("window.__fotos.length"), [i["nome"] for i in self.data()["investimentos"]].count("LCI Verde")), (1, 1))
+        self.assertNotIn("outro aparelho", self.notice() or "")
+
 
 # ---------------------------------------------------------------------------------------------------------------
 class TestRefreshBalances(AIScreen):
