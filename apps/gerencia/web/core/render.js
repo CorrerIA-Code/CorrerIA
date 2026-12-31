@@ -75,10 +75,13 @@ export function setSCREENVIEW(v) { return (SCREEN_VIEW = v); }
 export function setSCREENOF(v) { return (SCREEN_OF = v); }
 // saiu sem ser pelo Voltar: a entrada da tela é desfeita, e o navegador poria na tela nova a rolagem de antes; aqui ela começa onde o goTo a pôs
 let leaving = false, startOfPage = null;
+// onde a pessoa estava ao abrir a tela de Mais: pelo Voltar ela volta para lá. O navegador, sozinho, erra o lugar quando algo acima muda de altura
+let leftAt = 0;
 export function keepStart() {
-  const start = leaving && startOfPage;
+  const start = leaving && startOfPage, isBack = leaving || (!!SCREEN_VIEW && !histScreen());
   leaving = false;
   if (start) holdPlace(start);
+  else if (isBack) { const y = leftAt; holdPlace(() => window.scrollTo(0, y)); }
 }
 export const histScreen = () => { try { return (history.state && history.state.tela) || ''; } catch { return ''; } };
 export function markScreen() {
@@ -97,6 +100,7 @@ export const MORE_ANCHOR = { indices: ['invest'], oportunidades: ['invest'], 'op
 export function goTo(tab, anchor, screen = '') {
   if (screen === 'relob') { S.ui.relAba = 'ob'; screen = 'relatorio'; }  // A aba Benefícios e oportunidades do Relatório
   const src = S.ui.tab, before = moreSection(), toMenu = tab === 'mais' && !screen && !!before && !SCREEN_OF;  // o ‹ Mais volta ao lugar do menu em que se tocou
+  if (!before) leftAt = window.scrollY;
   S.ui.tab = tab;
   S.ui.maisTela = tab === 'mais' && Object.keys(MORE_SCREENS).includes(screen) ? screen : '';
   const now = moreSection();
