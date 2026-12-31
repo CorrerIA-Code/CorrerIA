@@ -673,6 +673,12 @@ class Application(Home):
         pg.wait_for_function("() => window.colado")
         self.assertEqual(pg.evaluate("window.colado"), [["nota.jpg", "image/jpeg", 4]])
         self.assertEqual(pg.url, self.base + "/correria")
+        # com o CorrerIA já aberto, a foto chega na mesma Conversa, sem perder o que estava escrito
+        text = "() => (document.querySelector('iframe').contentDocument.querySelector('#ch-txt') || {}).value"
+        pg.evaluate("() => { document.querySelector('iframe').contentDocument.querySelector('#ch-txt').value = 'lembrar de comprar ração'; window.colado = null; }")
+        pg.evaluate("(f) => { window.arquivos.push(...f); window.correriaCanal.onmessage({ data: JSON.stringify({ avisa: 'compartilhado' }) }); }", photo)
+        pg.wait_for_timeout(700)
+        self.assertEqual((pg.evaluate("window.colado"), pg.evaluate(text)), ([["nota.jpg", "image/jpeg", 4]], "lembrar de comprar ração"))
         # com a IA desligada não há Conversa: a pessoa fica sabendo
         pg.evaluate("(f) => { sessionStorage.setItem('arquivos', JSON.stringify(f)); }", photo)
         pg.reload()
