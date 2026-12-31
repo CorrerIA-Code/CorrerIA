@@ -4,6 +4,7 @@
 - `tests/version.test.mjs`: a versão só no `config.yaml`; o build a escreve no `helpers/version.js` e na prévia.
 - `tests/database.test.mjs`: o banco SQLite (`shared/database.js`; o mesmo nos apps em Node): a primeira abertura, gravar, ler, o banco estragado, o que sumiu, a cópia do dia e o programa morto em cada passo. `tests/memoria-database.test.mjs`: as tabelas e as visões daqui e o Baixar banco de dados.
 - `tests/new-page-window.test.mjs`: a janela Nova folha (Escrever, Colar, Falar, o que a IA leu, o Continuar). `tests/local-data.test.mjs`: o que a aba Dados tem só aqui (importar, trazer de volta, restaurar, as versões de uma folha).
+- As telas de verdade sem navegador, com o caderno do servidor do outro lado (`tests/_notebook.mjs`): `block-window`, `block-place` e `time-choice` (a janela do bloco), `categories-screen`, `page-options` (o ⋯ da folha), `now-screen` (o Agora), `page-turn` e `open-notebook` (virar a folha e o caderno em duas páginas), `writing-bar` (escrever), `back-button` (as abas e o Voltar) e `server-events` (o que muda em outro aparelho).
 - `tests/usage.test.mjs`: o Uso da IA (`shared/usage.js`, o mesmo do ResolvIA).
 - Conferências visuais na prévia (`preview/memoria-preview.html`, sem servidor), em Python + Playwright
   (`pip install playwright && playwright install chromium`). Gere a prévia antes (`cd frontend && npm run build`):
