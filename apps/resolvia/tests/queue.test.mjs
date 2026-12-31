@@ -156,6 +156,22 @@ describe("o item novo, sem conexão", () => {
     for (const t of ["resolvia/rooms/set", "resolvia/equips/set", "resolvia/photos/set", "resolvia/passos/set", "resolvia/chegar/set"]) assert.equal(didSend(p, t), 1, t);
   });
 
+  it("quanto tempo leva, de quem é e a folha de como se faz também vão junto, e continuam lá em quem abre a tarefa da fila", async () => {
+    const p = phone();
+    p.rede = false;
+    const more = { tempo: { m: 30 }, dono: "Beto", folha: { id: "folha00001", titulo: "Como limpar a calha" } };
+    await p.notesDown("Limpar a calha", more);
+    p._openFromQueue(p._theQueue()[0]);
+    assert.deepEqual([p._form.tempo, p._form.dono, p._form.folha], Object.values(more));
+    await p._saveItem();
+    p.rede = true;
+    await p.manda();
+    const went = p.pedidos.filter(([t]) => t === "resolvia/tarefa/set").map(([, m]) => [m.campo, m.itens]);
+    const at = (valor) => [{ entity_id: HOME, summary: "Limpar a calha", valor }];
+    assert.deepEqual(went, [["tempos", at(more.tempo)], ["quem", at("Beto")], ["folhas", at(more.folha)]]);
+    assert.deepEqual([inLine(), p.toasts.at(-1)], [[], "Adicionado em Casa"]);
+  });
+
   it("Adicionar e abrir outro: a janela limpa, na mesma lista", async () => {
     const p = phone();
     p.rede = false;

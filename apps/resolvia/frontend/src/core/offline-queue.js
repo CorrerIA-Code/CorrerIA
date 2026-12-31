@@ -132,6 +132,7 @@ export const QueueMixin = (Base) =>
       if (!this._usesQueue() || f.photosBusy > 0 || s.faltou.some((x) => !x.rede)) return false;
       const rooms = this._formRooms(f);
       const data = { points: f.points || 0, room: rooms[0] || null, rooms, equips: this._equipsOn() ? f.equips || [] : [], ext: f.ext || null, photos: f.photos || [], passos: stepsOk(f.passos), chegar: f.chegar || [] };
+      for (const k of ["tempo", "dono", "folha"]) if (f[k]) data[k] = f[k]; // quanto tempo leva, de quem é e como se faz
       const e = this._enqueue({ tipo: "novo", lista: list.id, nomeLista: list.name, nome: newItem.summary, novo: newItem, tentou: t.tentou, pedido: t.pedido, regra: this._repSpec(f), dados: data });
       if (!e) return false;
       if (f.daFila) this._leaveQueue(f.daFila);
@@ -317,6 +318,9 @@ export const QueueMixin = (Base) =>
       if ((d.passos || []).length) await me._setTaskSteps(l.id, e.nome, d.passos);
       if ((d.chegar || []).length) await me._setTaskArrive(l.id, e.nome, d.chegar);
       if (d.photos.length) await me._setTaskPhotos(l.id, e.nome, d.photos);
+      if (d.tempo) await me._saveTaskTime(l.id, e.nome, { tempo: d.tempo });
+      if (d.dono) await me._saveTaskOwner(l.id, e.nome, { dono: d.dono });
+      if (d.folha) await me._saveTaskSheet(l.id, e.nome, { folha: d.folha });
       if (s.faltou.some((x) => x.rede)) return { rede: true };
       this._leaveQueue(e.id);
       const missing = s.faltou.map((x) => x.oque).filter(Boolean).join(", ");
