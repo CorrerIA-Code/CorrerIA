@@ -50,6 +50,14 @@ class Conversation(Scenario):
         msgs = [{"de": "ia" if i % 2 else "eu", "texto": t} for i, t in enumerate(texts)]
         return self.S.talk({"mensagens": msgs, "tela": screen})
 
+    def test_a_resposta_comprida_sai_inteira(self):
+        """A lista de cem itens parava no meio de uma palavra, sem dizer que havia mais."""
+        whole = "\n".join(f"- Produto de exemplo número {i}: o mais barato está no mercado do bairro, até domingo" for i in range(1, 101))
+        self.ha.task_ai("ai_task.fotos", "Fotos")
+        self.ha.ai_answers("Conversa", {"resposta": whole, "acoes": []})
+        self.prepares()
+        self.assertEqual(self.conversation("liste todos os preços")["resposta"], whole)
+
     # ----- qual IA -----
     def test_so_tarefa_de_ia_nunca_assistente_de_conversa(self):
         S, ha = self.S, self.ha

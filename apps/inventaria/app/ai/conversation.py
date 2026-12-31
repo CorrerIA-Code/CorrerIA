@@ -297,5 +297,5 @@ def ai_chat(body: dict, user: str | None) -> dict:
                 call.result = "formato"
                 raise settings.ApiError(502, "A IA não devolveu resposta. Tente de novo.")
         call.answer(reply)
-    paths = definitions.MANUAL.paths(reply[:6000]) if of_manual else []  # as telas que a resposta diz: o botão Abrir
-    return {"reply": reply[:6000], "entity": entity or "padrão do Home Assistant", **({"caminhos": paths} if paths else {})}
+    paths = definitions.MANUAL.paths(reply) if of_manual else []  # as telas que a resposta diz: o botão Abrir
+    return {"reply": reply, "entity": entity or "padrão do Home Assistant", **({"caminhos": paths} if paths else {})}

@@ -297,4 +297,4 @@ def talk(datum):
     if not response.strip() and not actions:
         raise settings.SearchError("A IA não respondeu. Tente de novo.")
     paths = schema.MANUAL.paths(response) if manual else []  # as telas que a resposta diz: o botão Abrir
-    return {"resposta": response.strip()[:6000], "acoes": actions, **({"caminhos": paths} if paths else {})}
+    return {"resposta": response.strip(), "acoes": actions, **({"caminhos": paths} if paths else {})}

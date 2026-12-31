@@ -24,7 +24,6 @@ SHOWN = 60       # as que a janela abre mostrando; as de antes vêm quando a pes
 MAX_TEXT = TEXT     # cada mensagem de antes, no pedido: o tamanho que a IA relê. A de agora vai inteira
 MESSAGE = 60_000    # só contra um texto que nenhuma IA leria de uma vez
 MAX_SCREEN = 3000      # o texto da tela que a pessoa está vendo
-MAX_ANSWER = 4000
 LATE_SHOWN = 40  # as contas atrasadas que vão uma a uma, com o id para pagar
 MANUAL = manual.Manual("GerencIA")  # O DOCS.md, para o «Como faço para…?»
 GROUPS = ("lancamentos", "investimentos", "pagar")
@@ -449,9 +448,9 @@ def _actions_summary(m):
 def separate(parsed):
     """A resposta da IA em texto + ações cruas. Se ela respondeu só texto (sem JSON), o texto é a resposta."""
     if isinstance(parsed, str):
-        return parsed.strip()[:MAX_ANSWER], {}
+        return parsed.strip(), {}
     p = parsed if isinstance(parsed, dict) else {}
-    text = str(p.get("resposta") or p.get("texto") or "").strip()[:MAX_ANSWER]
+    text = str(p.get("resposta") or p.get("texto") or "").strip()
     return text, {g: p.get(g) for g in GROUPS if isinstance(p.get(g), list) and p.get(g)}
 
 

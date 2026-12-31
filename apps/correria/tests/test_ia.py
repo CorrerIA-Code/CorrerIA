@@ -75,6 +75,12 @@ class TestAgent(unittest.TestCase):
         self.assertIn("gerencia_resumo({}) → Hoje no GerencIA: 3 contas, R$ 120,00.", p2, "o resultado volta para a IA")
         self.assertEqual(self.app.done[0]["cliente"], "WhatsApp")
 
+    def test_a_resposta_comprida_sai_inteira(self):
+        """Uma lista de cem itens parava no meio de uma palavra, sem dizer que havia mais. No WhatsApp, quem a divide em mensagens é o envio."""
+        whole = "\n".join(f"- Item de exemplo número {i}: guardado na prateleira de cima do armário da cozinha" for i in range(1, 101))
+        r = self.agent({"chamar": [], "resposta": whole}).answer(self.hist("liste tudo o que temos"), ANA, "correria", "CorrerIA", NOW)
+        self.assertEqual(r["resposta"], whole)
+
     def test_a_leitura_com_um_campo_errado(self):
         """Numa leitura, a opção que não existe era ignorada calada pelo app, e a resposta falava de tudo; um objeto no lugar de um texto dava erro
         500. A IA fica sabendo dos dois, e o que só tem um jeito de ler vira o tipo certo."""

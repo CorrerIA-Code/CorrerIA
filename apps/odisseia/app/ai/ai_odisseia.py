@@ -207,7 +207,7 @@ class Agent:
                 raw = self.call_ai(self.instructions(item_list, history_log, person, results, now, last,
                                                        photo=len(photo) if isinstance(photo, list) else bool(photo), manual=manual), photo)
             r = extract_json(raw)
-            text = str(r.get("resposta") or r.get("texto") or "").strip()[:4000]
+            text = str(r.get("resposta") or r.get("texto") or "").strip()
             calls = [c for c in r.get("chamar") if isinstance(c, dict)] if isinstance(r.get("chamar"), list) else []
             found, unknown = [], []
             for c in calls:

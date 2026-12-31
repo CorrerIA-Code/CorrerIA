@@ -347,6 +347,12 @@ class TestAgent(unittest.TestCase):
         ag = IA.Agent(S.tool_list.item_list(), lambda n, a: ("ok", False), lambda i, f: {"resposta": "Adicionei!"})
         self.assertEqual(ag.answer([{"papel": "eu", "texto": "oi"}], {})["resposta"], IA.NO_CHANGE)
 
+    def test_a_resposta_comprida_sai_inteira(self):
+        """Uma lista comprida parava no meio de uma palavra, sem dizer que havia mais."""
+        whole = "\n".join(f"- Filme de exemplo número {i}, que a Ana quer ver com o Beto num sábado de chuva" for i in range(1, 101))
+        ag = IA.Agent(S.tool_list.item_list(), lambda n, a: ("ok", False), lambda i, f: {"resposta": whole})
+        self.assertEqual(ag.answer([{"papel": "eu", "texto": "liste tudo o que falta ver"}], {})["resposta"], whole)
+
     def test_o_pedido_do_sim_no_historico_vira_nota(self):
         t = "Ok.\n\nVou fazer isto:\n- Pôr X\n\nToque em *Sim* para confirmar."
         self.assertEqual(IA.without_yes_request(t), "Ok.\n\n(O OdisseIA mostrou esta mudança, com os botões Sim e Não:\n- Pôr X)")

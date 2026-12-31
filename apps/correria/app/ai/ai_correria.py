@@ -593,7 +593,7 @@ class Agent:
             for c in r.get("chamar") if isinstance(r.get("chamar"), list) else []:
                 if isinstance(c, dict):
                     c["argumentos"] = arguments_of(c.get("argumentos"))
-            text = str(r.get("resposta") or r.get("texto") or "").strip()[:4000]
+            text = str(r.get("resposta") or r.get("texto") or "").strip()
             calls = [c for c in (r.get("chamar") or []) if isinstance(c, dict)] if isinstance(r.get("chamar"), list) else []
             found, unknown, did_bring = [], [], False
             for c in calls:

@@ -306,7 +306,8 @@ class TestAnswerAndActions(unittest.TestCase):
         self.assertEqual(C.separate({"resposta": "Ok", "pagar": [{"id": "x"}], "lancamentos": [], "investimentos": "x"}), ("Ok", {"pagar": [{"id": "x"}]}))
         self.assertEqual(C.separate({"texto": "Também vale"}), ("Também vale", {}))
         self.assertEqual(C.separate(["lista"]), ("", {}))
-        self.assertEqual(len(C.separate("x" * 9000)[0]), C.MAX_ANSWER)
+        for whole in ("x" * 9000, {"resposta": "x" * 9000}):
+            self.assertEqual(C.separate(whole)[0], "x" * 9000, "a comprida sai inteira, e não parada no meio de uma palavra")
 
     def test_pagar_so_contas_abertas_que_existem(self):
         p = C.clear_payable([{"id": "l-luz", "valor": "190,50"}, {"id": "l-luz"}, {"id": "l-pago"}, {"id": "inventado"}, {"id": "v:r-net:2026-11", "valor": 0}, "x"], data(), TODAY)

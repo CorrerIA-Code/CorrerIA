@@ -61,6 +61,6 @@ export function cleanMessages(raw) {
 
 /** O texto da resposta: a IA às vezes manda tudo como um texto só. */
 export function replyOf(data) {
-  if (typeof data === "string") return cleanText(data, 4000);
-  return data && typeof data.resposta === "string" ? cleanText(data.resposta, 4000) : "";
+  if (typeof data === "string") return cleanText(data, Infinity);
+  return data && typeof data.resposta === "string" ? cleanText(data.resposta, Infinity) : "";
 }

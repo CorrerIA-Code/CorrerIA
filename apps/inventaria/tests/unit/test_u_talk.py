@@ -293,10 +293,10 @@ class Question(UnitBase):
             server.ai_chat({"messages": msgs("oi")}, None)
         self.assertEqual(server.usage_summary()["today"]["kinds"].get("chat"), 1)
 
-    def test_resposta_longa_cortada(self):
+    def test_resposta_longa_inteira(self):
         ha = self.fake_ha()
         ha.ai_reply = lambda kind, payload: "y" * 9000
-        self.assertEqual(len(server.ai_chat({"messages": msgs("oi")}, None)["reply"]), 6000)
+        self.assertEqual(server.ai_chat({"messages": msgs("oi")}, None)["reply"], "y" * 9000, "e não parada no meio de uma palavra")
 
     def test_com_foto_vai_junto_para_a_ia_de_fotos(self):
         """Tirar foto, Escolher fotos ou Escolher arquivo: o arquivo vai junto, pela IA de ler fotos, e some depois."""

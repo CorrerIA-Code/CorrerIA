@@ -36,6 +36,7 @@ describe("the pieces of the conversation", () => {
   it("the answer, also when the AI sends only a text", () => {
     assert.equal(replyOf({ resposta: " Pronto. " }), "Pronto.");
     assert.equal(replyOf(" Pronto. "), "Pronto.");
+    for (const whole of ["x".repeat(9000), { resposta: "x".repeat(9000) }]) assert.equal(replyOf(whole), "x".repeat(9000), "a long one comes whole, not stopped in the middle of a word");
     for (const nothing of [null, undefined, {}, { resposta: 5 }, 5]) assert.equal(replyOf(nothing), "");
   });
 });
