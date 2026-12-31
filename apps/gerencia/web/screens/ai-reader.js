@@ -8,7 +8,7 @@ import { AIS, startSpeech, heardHTML, stopSpeech, setAIS, speechScreen, readyVoi
 import { $, DEMO } from "../core/constants.js";
 import { api, refuse } from "../core/save.js";
 import { S, SALARY } from "../core/state.js";
-import { addYm, writeOffLinked, learnedCategory, descriptionKey, accountOf, accounts, isContribution, isRec, statementsOf, mergePurchase, entriesBetween, netOf, materialize, sumMonths, hasDiscounts, hasParts, ymFrom } from "../helpers/cash-math.js";
+import { addYm, writeOffLinked, learnedCategory, descriptionKey, accountOf, accounts, isContribution, isRec, statementOf, statementsOf, mergePurchase, entriesBetween, netOf, materialize, sumMonths, hasDiscounts, hasParts, ymFrom } from "../helpers/cash-math.js";
 import { brl, daysBetween, fDataC, today, pData } from "../helpers/format.js";
 import { bankOf, personChip, peopleList, todayValue } from "../helpers/investments-math.js";
 import { bankNames } from "../helpers/known-banks.js";
@@ -314,11 +314,11 @@ export function openWasThere(k) {
   }), null, true);
 }
 // na fatura, a parcela 3/10 vem com o dia da compra, dois meses antes: a data dela é a da vez. O fim é a compra mais nova das outras
-// linhas (igual ao datas_das_parcelas do email_bills.py)
-function installmentDates(items) {
+// linhas; com o cartão (c), o dia em que ele fecha diz se a data da compra é de uma fatura antes desta (igual ao installment_dates do email_bills.py)
+export function installmentDates(items, c) {
   const end = pData(items.filter(i => !(i.parcela_atual > 1)).map(i => i.data).sort().pop());
   if (end) for (const it of items) {
-    if (!(it.parcela_atual > 1) || daysBetween(pData(it.data), end) <= 31) continue;
+    if (!(it.parcela_atual > 1) || daysBetween(pData(it.data), end) <= 31 && !(c && statementOf(c, pData(it.data)) < statementOf(c, end))) continue;
     const occasion = sumMonths(it.data, it.parcela_atual - 1);
     if (daysBetween(end, pData(occasion)) <= 31) it.data = occasion;
   }
@@ -351,7 +351,6 @@ export function checkRepeated(d, s, ml, mi) {
 }
 export function prepareCashReview() {
   const s = AIS;
-  installmentDates(s.itens);
   const card = s.itens.filter(i => i.cartao).length > s.itens.length / 2;
   const bankName = (s.itens.find(i => i.banco) || {}).banco;
   const b = bankByName(bankName);
@@ -363,6 +362,7 @@ export function prepareCashReview() {
   const account = b ? accountOfBank(b, card, s.extrato && s.itens[0].pessoa) : s.bancoNovo ? null : (card ? cs.find(c => c.cartao) : null) || cs[0];
   s.conta = account?.id || '';
   s.cartao = card && !!account?.cartao;
+  installmentDates(s.itens, s.cartao ? account : null);
   const yms = s.itens.map(i => ymFrom(i.data)).sort(), ofAccount = !!s.extrato && !card;
   const statements = ofAccount ? statementsOf(entriesBetween(addYm(yms[0], -1), addYm(yms[yms.length - 1], 1))) : [];
   const fromHere = mergePurchase(S.d.lancamentos);
