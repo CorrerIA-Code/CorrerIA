@@ -41,7 +41,8 @@ O `tools/test.py` põe em dia as cópias de `shared/` e as telas geradas e chama
 3. **Nunca o relógio de verdade** num unitário: passe a data ou use o relógio de mentira. Nos visuais, calcule o esperado a partir da
    hora. A versão esperada vem do `config.yaml`, nunca escrita no teste.
 4. **Só a casa inventada**: Ana, Beto, valores e lojas inventados. Nunca um dado da casa de verdade nem o que veio num print.
-5. **Nunca mude o teste só para ele passar.** Se o esperado mudou, o texto do commit diz por quê.
+5. **Nunca mude o teste só para ele passar.** Se o esperado mudou, o texto do commit diz por quê. E não pule um teste: só o que é de outro módulo
+   (`APP_NAME`) ou uma condição com o motivo escrito.
 6. Um teste não depende da internet: há um Home Assistant, lojas, Google e IAs de mentira (`reference/apps.md`).
 7. Tela ou janela nova entra na lista da régua e na do pé (abaixo).
 
