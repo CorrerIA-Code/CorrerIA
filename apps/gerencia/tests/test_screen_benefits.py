@@ -492,6 +492,19 @@ class TestReadWithAI(BenScreen):
         self.click('#ben-cartoes [data-a="lote-faltam"]')
         self.assertEqual(self.wait_for_notice("Todos"), "Todos os cartões já têm benefícios.")
 
+    def test_uma_pergunta_que_se_perde_nao_deixa_procurando_para_sempre(self):
+        """Uma falha no meio da procura parava de perguntar: «Procurando…», com os botões desligados, até recarregar o app."""
+        self.addCleanup(lambda: self.js("(T.api.benefitsBatch = window.__lote0, T.S.loteBen = null, true)"))
+        self.js("""(window.__lote0 = T.api.benefitsBatch, window.__voltas = 0, T.api.benefitsBatch = async () => {
+            window.__voltas++;
+            if (window.__voltas === 2) throw new Error('O servidor respondeu 502.');
+            return { lote: { grupo: 'todos', andando: window.__voltas < 3, feitos: 1, total: 2, achou: 0 }, achados: {} }; }, true)""")
+        self.js("(T.S.loteBen = null, true)")
+        self.open_asset([VIP])
+        self.pg.wait_for_selector("#ben-cartoes .benefit-batch-job")
+        self.pg.wait_for_function("!document.querySelector('#ben-cartoes .benefit-batch-job')", timeout=12000)
+        self.assertFalse(self.pg.is_disabled('#ben-cartoes [data-a="lote-faltam"]'))
+
     def test_1_176_varios_no_para_ganhar_mais(self):
         """O Vários de uma vez no fim do Para ganhar mais, com o Todos e o Os que faltam (os sem oportunidade), e o Para conferir do que a IA achou."""
         beto = {"id": "mt-beto", "tipo": "investido", "origem": "conta:k-beto", "valor": 1000, "periodo": "mes", "ganha": "Sala VIP"}

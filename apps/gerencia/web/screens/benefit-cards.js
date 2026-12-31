@@ -1,4 +1,5 @@
 /* Os benefícios por cartão e por conta, e os achados. */
+import { whenToReturn } from "../api/server.js";
 import { ic } from "../components/date-field.js";
 import { foldLabel, iaOn, moreHeader, moreLead } from "../components/search.js";
 import { TOP_SHEET, renderSheet } from "../components/sheet.js";
@@ -55,14 +56,22 @@ let BATCH_T = 0;
 export function requestBenefitBatch(force) {
   if (!iaOn() || (S.loteBen && !force)) return;
   S.loteBen = S.loteBen || { lote: null, achados: {} };
-  api.benefitsBatch().then(batchArrived).catch(() => {});
+  askBatch();
+}
+// A pergunta que se perde no caminho é feita de novo: antes, o cartão ficava em «Procurando…», com os botões desligados, até recarregar o app
+function askBatch() {
+  clearTimeout(BATCH_T);
+  api.benefitsBatch().then(batchArrived).catch(e => {
+    if (e.semRede) whenToReturn('lote-ben', askBatch);
+    else if ((S.loteBen.lote || {}).andando) BATCH_T = setTimeout(askBatch, 5000);
+  });
 }
 export function batchArrived(r) {
   const wasAdvancing = !!(S.loteBen && S.loteBen.lote && S.loteBen.lote.andando);
   S.loteBen = r && typeof r === 'object' ? r : { lote: null, achados: {} };
   const l = S.loteBen.lote;
   clearTimeout(BATCH_T);
-  if (l && l.andando) BATCH_T = setTimeout(() => api.benefitsBatch().then(batchArrived).catch(() => {}), 1500);
+  if (l && l.andando) BATCH_T = setTimeout(askBatch, 1500);
   else if (wasAdvancing && l) toast(l.erro || (l.achou ? (l.achou === 1 ? 'Pronto: 1 para conferir' : `Pronto: ${l.achou} para conferir`) : 'A IA não achou benefícios.'));
   if (S.ui.tab === 'mais' && S.ui.maisTela === 'beneficios' && !TOP_SHEET) render();
 }
