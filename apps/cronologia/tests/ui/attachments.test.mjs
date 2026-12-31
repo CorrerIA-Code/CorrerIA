@@ -228,6 +228,26 @@ describe("os Anexos no formulário e no Paguei", () => {
     assert.doesNotMatch(text(app._renderKindForm()), /Anexos/);
   });
 
+  it("fechar com só o arquivo ou só o cômodo escolhido pergunta antes; tirado de novo, fecha direto", async () => {
+    const app = await newApp();
+    app._openKindForm({ kind: "conta" });
+    app._attNew(choose(pdf("iptu.pdf")));
+    app._requestClose();
+    assert.deepEqual([app._sheet, app._leaving], ["form", true]);
+    app._leaving = false;
+    app._setForm({ anexosNovos: [] });
+    assert.equal(app._hasChanged(), false);
+    for (const opens of [() => app._openKindForm({ kind: "rotina" }), () => app._openKindForm({ ev: FILTER }), () => app._openTodoForm()]) {
+      opens();
+      assert.equal(app._hasChanged(), false);
+      app._setForm({ rooms: ["sala"], room: "sala" });
+      assert.equal(app._hasChanged(), true);
+    }
+    app._openTodoForm();
+    app._setForm({ equips: ["ar"] });
+    assert.equal(app._hasChanged(), true);
+  });
+
   it("no Editar: a seção do item; mudar de calendário leva os anexos", async () => {
     const app = await newApp();
     app._openKindForm({ ev: FILTER });

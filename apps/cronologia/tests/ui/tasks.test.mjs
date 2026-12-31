@@ -455,7 +455,7 @@ describe("tasks: Adicionar › Tarefa", () => {
     assert.deepEqual([a._sheet, ta.n], ["form", 1]);
     const { date, inicio: start, ...rest } = a._form;
     assert.deepEqual(JSON.parse(start), { date, noDue: false, timed: false, time: "09:00" }, "o começo, para a data escrita no nome voltar atrás (1.233.0)");
-    assert.deepEqual(rest, { mode: "add", kind: "tarefa", title: "", list: "todo.casa", noDue: false, timed: false, time: "09:00", notes: "" });
+    assert.deepEqual(rest, { mode: "add", kind: "tarefa", title: "", list: "todo.casa", noDue: false, timed: false, time: "09:00", notes: "", rooms: [], room: null, equips: [] });
     assert.match(date, /^\d{4}-\d\d-\d\d$/, "today");
     kept["cronologia.todo_list"] = '"todo.simples"';
     a.renderRoot = { querySelector: () => null };

@@ -35,6 +35,8 @@ const EVERY_PRESETS = [
   { n: 6, unit: "meses" },
   { n: 1, unit: "anos" },
 ];
+/** Os cômodos escolhidos: os vários ou, na janela que escolhe um só, ele. */
+const roomsPicked = (f) => ((f.rooms || []).length ? f.rooms : f.room ? [f.room] : []);
 const utcStamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
 export const KindForm = (Base) =>
@@ -106,6 +108,11 @@ export const KindForm = (Base) =>
         points: this._scoreOn() && (kind === "rotina" || kind === "manutencao") ? (kind === "rotina" ? 10 : 30) : 0,
         notes: "",
         location: "",
+        // vazios já ao abrir: o que falta aqui não conta como mudança, e fechar perdia o arquivo e o cômodo escolhidos sem perguntar
+        anexosNovos: [],
+        rooms: [],
+        room: null,
+        equips: [],
         ...ini,
       };
       if (ev) {
@@ -228,7 +235,7 @@ export const KindForm = (Base) =>
         if (f.freq === "depois") Object.assign(k, { after: eachCorrect({ n: f.afterN, unit: f.afterU || "dias" }, EVERY_LIMIT, "Volta"), history: f.mode === "edit" ? f.history || [] : [] });
         // the rooms (only rooms for a routine, one or several; an equipment written in the calendar stays)
         const { rooms } = this._invLists();
-        const picked = (f.rooms || (f.room ? [f.room] : [])).map((id) => rooms.find((c) => c.id === id)).filter(Boolean);
+        const picked = roomsPicked(f).map((id) => rooms.find((c) => c.id === id)).filter(Boolean);
         k.rooms = picked.length ? picked.map((c) => c.nome) : rooms.length ? [] : f.roomNames || [];
         k.equips = f.equipNames || [];
         if (f.skipHolidays) k.skipHolidays = true; // Pular feriados
@@ -247,7 +254,7 @@ export const KindForm = (Base) =>
         const { rooms, items } = this._invLists();
         const equips = (f.equips || []).map((id) => items.find((x) => x.id === id)).filter(Boolean);
         // several rooms without equipments; with equipments, the rooms are theirs
-        const picked = (f.rooms || (f.room ? [f.room] : [])).map((id) => rooms.find((c) => c.id === id)).filter(Boolean);
+        const picked = roomsPicked(f).map((id) => rooms.find((c) => c.id === id)).filter(Boolean);
         k.equips = items.length ? equips.map((x) => x.nome) : f.equipNames || [];
         k.rooms = equips.length ? [...new Set(equips.map((x) => x.roomName).filter(Boolean))] : picked.length ? picked.map((c) => c.nome) : rooms.length ? [] : f.roomNames || [];
       }

@@ -317,7 +317,7 @@ export const TasksMixin = (Base) =>
         /* private mode */
       }
       const pick = lists.find((l) => l.id === last) || lists.find((l) => !l.hidden && l.features & TF.DUE_DATE && !this._otherOwner(l.id)) || lists.find((l) => !this._otherOwner(l.id)) || lists[0];
-      this._openSheet("form", this._withStart({ mode: "add", kind: "tarefa", title: "", list: pick ? pick.id : "", date: ymd(date ? startOfDay(date) : startOfDay(new Date())), noDue: false, timed: false, time: "09:00", notes: "", ...ini }));
+      this._openSheet("form", this._withStart({ mode: "add", kind: "tarefa", title: "", list: pick ? pick.id : "", date: ymd(date ? startOfDay(date) : startOfDay(new Date())), noDue: false, timed: false, time: "09:00", notes: "", rooms: [], room: null, equips: [], ...ini }));
       this.updateComplete.then(() => {
         const ta = this.renderRoot.querySelector(".sheet .ev-title-input");
         if (ta) ta.focus();
@@ -381,7 +381,7 @@ export const TasksMixin = (Base) =>
       const locked = ids.length > 0;
       const roomsOf = (list) => [...new Set(list.map((id) => (allItems.find((x) => x.id === id) || {}).roomId).filter((r) => r && allRooms.some((c) => c.id === r)))];
       const assetsId = (allRooms.find((c) => c.tipo === "bens") || {}).id || null;
-      const pickedAll = multiRoom ? (f.rooms || (f.room ? [f.room] : [])).filter((r) => allRooms.some((c) => c.id === r)) : f.room ? [f.room] : [];
+      const pickedAll = multiRoom ? ((f.rooms || []).length ? f.rooms : f.room ? [f.room] : []).filter((r) => allRooms.some((c) => c.id === r)) : f.room ? [f.room] : [];
       // Nenhum | Casa | Bens. Nenhum comes first and is where a new one starts: no
       // rooms and no equipment until Casa or Bens. Without the area Bens there is nothing to choose ("casa").
       const dele = locked ? roomsOf(ids) : pickedAll;
