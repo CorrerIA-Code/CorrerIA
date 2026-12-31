@@ -21,7 +21,7 @@ dos 8). Antes de tudo, combine o nome, a cor, o ícone e quem abre (todos ou só
 ## <img src="../apps/correria/docs/icons/package.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;2. O que já vem pronto de `shared/`
 
 Ponha o app no `shared/manifest.json` (`folders` e `files`) e rode `python3 tools/build.py <app>`. Não escreva de novo: quem abre e quem administra
-(`acesso`, `administra`), o banco (`banco`), a Memória da IA, o Uso da IA, a Central das chaves, a fala, o PDF, as fontes, as caixas de seleção, o
+(`access_control`, `admin_only`), o banco (`database`), a Memória da IA, o Uso da IA, a Central das chaves, a fala, o PDF, as fontes, as caixas de seleção, o
 teclado, o Voltar, a régua das telas e o pé das janelas.
 
 ## <img src="../apps/correria/docs/icons/circle-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;3. O mínimo de todo app
@@ -34,7 +34,7 @@ teclado, o Voltar, a régua das telas e o pé das janelas.
 
 ## <img src="../apps/correria/docs/icons/handshake.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;4. Ligar aos outros
 
-- **As ferramentas**: `tools/build.py` (`STEPS`), `tools/ci_plan.py` (`NAMES`, `UNIT`, `VISUAL`), `tools/style.py` (`TELAS`).
+- **As ferramentas**: `tools/build.py` (`STEPS`), `tools/ci_plan.py` (`NAMES`, `UNIT`, `VISUAL`), `tools/style.py` (`SCREEN_LIST`).
 - **O CorrerIA**, em `apps/correria/app/`: `integrations/apps.py` (a descrição e as palavras), `services/search_apps.py`, `board/` (os quadros),
   `services/round_catalog.py` e `integrations/mcp_client.py` (`RESERVED`). O `apparmor.txt` dele só muda se for ler um arquivo novo da pasta share.
 - **O site**: `site/compose.yml`, `site/app/lib/addresses.js`, `site/app/www/icons.js` e a demonstração (`site/demo/`).

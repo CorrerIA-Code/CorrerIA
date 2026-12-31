@@ -12,7 +12,7 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 |---|---|---|
 | GET | `/api/integracao/ferramentas` | `{instrucoes, ferramentas: [{nome, titulo, descricao, entrada (JSON Schema), grava, apaga}]}` |
 | POST | `/api/integracao/ferramentas` | `{nome, argumentos, pessoa: {id, nome}, cliente}` → `{texto}`; argumento inválido: 400 `{erro}`, que diz o que vale |
-| POST | `/api/integracao/conversa` | GerencIA, só com a IA ligada: `{texto, historico, pessoa, canal, anexo?: {tipo, nome, b64}, anexos?}` → `{resposta}`. O `correria.json` diz os tipos (`anexos`: PDF, JPG, PNG e WebP) e quantos de uma vez (`anexos_max`: 6) |
+| POST | `/api/integracao/conversa` | GerencIA, só com a IA ligada: `{texto, historico, pessoa, canal, anexo?: {tipo, nome, b64}, anexos?}` → `{resposta}`. O `correria.json` diz os tipos (`anexos`: PDF, JPG, PNG e WebP) e quantos de uma vez (`anexos_max`: na prática, todos os que couberem no pedido) |
 
 `<tela>/?novo=<tipo>&janela=1` abre só a janela daquele tipo, sem entradas no histórico, e avisa a página em volta (`window.parent`, da mesma origem) com `{novo: "pronto"|"salvo"|"fechou", tipo, nome?}`; um tipo que não há dá `fechou` com `erro: "tipo"`. A página em volta fecha com `{novo: "fechar"}`, como o X. `/app/<slug>/novo/<tipo>` abre o app com a janela já aberta.
 
@@ -33,6 +33,7 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | | `contas` | sempre ligado (as contas daqui; as do GerencIA seguem a integração) |
 | | `feriados` | **Feriados** (Opções) |
 | | `resolvia` | **Tarefas do ResolvIA** (Integrações) |
+| | `local`, `observacoes` | **Local e observações** (Opções › Adicionar); o `local` liga também com a **Hora de sair** |
 | | `futebol` | **Futebol** (Integrações), com a chave e o time |
 | | `ia` | **Usar IA** |
 | MemorIA | `receita` | **Receita da internet** (Opções › Nova folha; `receita_on`) |
@@ -42,11 +43,16 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | | `ia` | **Usar IA** (`ai_off` desligado) |
 | | `notebook` | **Usar com o CorrerIA** e o CorrerIA conectado ao Gemini Notebook |
 | | `compras` | o EconomIA aceitando os pedidos daqui |
+| | `cardapio` | um bloco com o **Cardápio da semana** ligado |
+| | `responsaveis` | **Controle por pessoa** (Opções; `owners_off` desligado) |
 | GerencIA | `horas` | **Salário por hora** (`hora_on`) |
 | | `beneficios` | sempre `true` |
 | | `oportunidades` | **Buscar as oportunidades** (Opções › Oportunidades) |
 | | `promocoes` | as Oportunidades e a IA ligadas |
 | | `email` | **Faturas por e-mail** |
+| | `openfinance` | **Bancos pelo Open Finance** |
+| | `compras` | **Compras do cartão** |
+| | `fundos` | **Cota dos fundos** |
 | | `dicas` | **Dicas de economia**, com o **Usar IA**: a ferramenta só conta os planos anuais |
 | | `integracao` | **Integrações com outros módulos** |
 | | `financiamentos` | **Financiamentos** (Opções › Investimentos; `financia`) |
@@ -63,12 +69,14 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | | `garantia`, `anexos` | **Controlar garantia** e **Usar anexos**, com os itens da casa ou os bens |
 | | `aparelhos` | **Usar aparelhos do Home Assistant**: a ferramenta `pilhas` |
 | | `luz` | **Gasto de luz**: a ferramenta `gasto_de_luz` |
+| | `pecas` | **O que ele usa** (Opções) |
 | EconomIA | `online` | **Online** (Configurações › Casa) |
 | | `shopee` | a Shopee em Mais › Lojas › Online, com as chaves |
 | | `postos` | **Postos de combustível**; sem ele, saem `economia_combustivel` e a `gasolina` dos indicadores |
 | | `repor` | **Remédios e limpeza do CronologIA** ou **Consumíveis do InventarIA** (Opções › Reposição) |
 | | `folhetos` | **Folhetos** (Opções) |
 | | `listas` | **Listas prontas** (Opções › Listas); sem elas, saem `economia_nova_lista` e `economia_editar_lista` |
+| | `preco_bom` | o **Esse preço está bom?**, com o **Usar IA** |
 | | `reclame_aqui` | a chave do SerpApi; sem ela, sai `economia_reclame_aqui` |
 | | `ia` | **Usar IA**; sem ela, saem `economia_ler_arquivo` e `economia_avaliar_produto` |
 | OdisseIA | `filmes`, `series`, `jogos`, `livros` | **Opções › O que controlar** |
@@ -76,13 +84,13 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | | `ia` | **Usar IA** |
 | | `novidades` | **Novidades dos jogos**, com o Usar IA e os jogos |
 | | `biblioteca` | uma loja ligada em Integrações, com os jogos |
-| | `precos` | o Menor preço ou o Grátis na Epic, com os jogos |
+| | `precos` | o Menor preço, o Grátis na Epic ou os Jogos grátis, com os jogos |
 
 ## <img src="../../apps/correria/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;`indicadores`: os números para as análises
 
 A ferramenta só lê e não usa a IA do app. É a fonte do CorrerIA para «análise», «como estamos» e «o que piorou». Devolve `{app, em, itens, mensal, pessoas?}`. Cada item: `{id, titulo, valor, unidade, sinal: "ruim"|"bom"|"neutro", detalhe}`, só os que têm dados e estão ligados. `mensal`: até 12 meses, o de agora com `parcial: true`. Com `graficos: true`, também `graficos: [{id, titulo, pergunta, sinal, nota?, serie}]`, com até 24 pontos cada; só números e nomes que já estão no app.
 
-Com `ano: 2026`, devolve só o resumo daquele ano para a página **O ano da casa**: `{app, ano, desde, ate, feito: {n, um, muitos}, pessoas, meses, mais}`. GerencIA, InventarIA (as vendas) e EconomIA aceitam também `dinheiro: true`, com os valores em reais. ResolvIA e EconomIA guardam 400 dias.
+Com `ano: 2026`, devolve só o resumo daquele ano para a página **O ano da casa**: `{app, ano, desde, ate, feito: {n, um, muitos}, pessoas, meses, mais}`. GerencIA, InventarIA (as vendas) e EconomIA aceitam também `dinheiro: true`, com os valores em reais. O ResolvIA e o EconomIA guardam para sempre, ou pelo prazo que a casa escolher.
 
 ### ResolvIA
 
@@ -125,15 +133,15 @@ As outras ferramentas com regra própria:
 
 | `id` | O que é | Sinal |
 |---|---|---|
-| `renda_comprometida_pct` | % da renda do mês (menos os descontos na fonte) em fixos, parcelas e assinaturas | ruim acima de 70% ou subindo 3 meses seguidos |
+| `renda_comprometida_pct` | % da renda do mês (menos os descontos na fonte) em fixos, parcelas e assinaturas | ruim acima do limite da casa (70% de início) ou subindo 3 meses seguidos |
 | `saldo_previsto_mes` | R$ que sobram (ou faltam, negativo) no fim do mês do caixa | ruim se negativo, senão bom |
 | `poupanca_pct` | % da renda que sobrou no último mês fechado | ruim se negativo, bom com 3 meses seguidos sobrando |
-| `cartao_uso_pct` | % do limite usado no cartão mais usado | ruim acima de 70% |
-| `categorias_subindo` | quantas categorias subiram (R$ 20 e 10%) contra o mês anterior, até o mesmo dia | ruim se alguma |
+| `cartao_uso_pct` | % do limite usado no cartão mais usado | ruim acima do limite da casa (70% de início) |
+| `categorias_subindo` | quantas categorias subiram (R$ 20 e 10% de início; a casa escolhe) contra o mês anterior, até o mesmo dia | ruim se alguma |
 | `contas_14_dias` | R$ a pagar até daqui a 14 dias, com as atrasadas; o detalhe diz quantas atrasaram, o dia em que o caixa fica negativo e as 3 próximas | ruim com alguma atrasada ou se o caixa não cobre |
 | `assinaturas_mes` | R$ dos fixos da categoria Assinaturas, pela data da cobrança | neutro |
 
-`mensal`: `{mes, renda_comprometida_pct, poupanca_pct, mercado, farmacia, combustivel, gasto_total, receita_total, cartao_uso_pct}`; `gasto_total` não conta os aportes e os ajustes. `saldo_previsto`: `{atrasado, dias: [{dia, saldo}]}`, hoje e os próximos 14 dias (o que venceu e não foi pago, dos dois meses antes para cá, conta hoje). `graficos`: `renda_comprometida`, `o_que_mais_subiu`, `quanto_sobrou`, `horas`, `cartoes`, `fluxo`, `saldo_caixa`, `patrimonio` e `uso_limite`; o `saldo_caixa` traz, no último ponto, `previsto: true` e, se for o caso, `negativo_em`. Pedir com os gráficos conta como uso do CorrerIA.
+`mensal`: `{mes, renda_comprometida_pct, poupanca_pct, mercado, farmacia, combustivel, gasto_total, receita_total, cartao_uso_pct}`; `gasto_total` não conta os aportes e os ajustes. `saldo_previsto`: `{atrasado, dias: [{dia, saldo}]}`, hoje e os próximos 14 dias (tudo o que venceu e não foi pago conta hoje). `graficos`: `renda_comprometida`, `o_que_mais_subiu`, `quanto_sobrou`, `horas`, `cartoes`, `fluxo`, `saldo_caixa`, `patrimonio` e `uso_limite`; o `saldo_caixa` traz, no último ponto, `previsto: true` e, se for o caso, `negativo_em`. Pedir com os gráficos conta como uso do CorrerIA.
 
 De que categoria vem o mercado, a farmácia e o combustível, quem decide é o **No CorrerIA** da categoria (na ferramenta `editar_categoria`, o argumento `indicador`). Os sinais vermelhos da renda, do mês e do cartão vão também no `agora` e no `resumo`.
 
@@ -150,7 +158,7 @@ Saem da lista com o recurso desligado: `horas`, `lancar_horas`, `apagar_horas` e
 | `odiados_em_uso` | consumíveis odiados ainda em uso | Usar consumíveis |
 | `amados`, `odiados` | quantos (consumíveis, marcas e produtos) | Usar consumíveis |
 | `bens_valor_hoje`, `bens_12_meses` | o valor dos bens hoje e quanto ganham ou perdem em 12 meses (R$) | Valor de hoje e Usar bens |
-| `valiosos_sem_foto` | itens da casa de R$ 1 mil ou mais sem foto; ruim com algum, bom sem nenhum | Usar itens da casa |
+| `valiosos_sem_foto` | itens da casa de R$ 1 mil ou mais (de início; a casa escolhe) sem foto; ruim com algum, bom sem nenhum | Usar itens da casa |
 | `recalls` | itens com recall aberto; ruim com algum, bom sem nenhum | Conferir recalls sozinho |
 
 No `mensal`, as garantias e os bens saem das datas dos itens, no último dia de cada mês, mesmo de antes de instalar; o resto vem do registro mensal, o documento `indicadores` do banco (36 meses). `graficos`: `o_que_acaba`, `garantias_vencendo`, `valiosos_sem_foto` e `depreciacao` (24 meses, com `previsao` nos 12 depois de hoje). A ferramenta `anexos` dá só os nomes.

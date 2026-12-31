@@ -6,8 +6,7 @@ GET /api/integracao/contas?de=AAAA-MM-DD&ate=AAAA-MM-DD
     as contas a pagar (e pagas) no período, os avisos do Início, o endereço do app no Home Assistant (painel) e o que o repete da nova
     aceita
 POST /api/integracao/pagar {id, valor?, data?}
-    dá baixa, como o «Paguei» do app; um aporte soma no investimento. data: o dia em que foi paga (de hoje até 60 dias atrás; sem ela,
-    hoje)
+    dá baixa, como o «Paguei» do app; um aporte soma no investimento. data: o dia em que foi paga (qualquer dia até hoje; sem ela, hoje)
 POST /api/integracao/desfazer {id}
     volta para «a pagar» e tira do investimento o que o aporte somou
 POST /api/integracao/nova {descricao, valor, vencimento, repete: nao|mensal|anual|meses, cada?, categoria?}

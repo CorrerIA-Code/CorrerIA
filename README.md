@@ -72,7 +72,7 @@ Para desenvolver, comece pelo [AGENTS.md](AGENTS.md).
 
 ## <img src="apps/correria/docs/icons/heart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Créditos
 
-- [Lit](https://lit.dev), a base das telas do CronologIA, do ResolvIA e do MemorIA (BSD-3-Clause).
+- [Lit](https://lit.dev), a base das telas dos módulos (BSD-3-Clause).
 - [Lucide](https://lucide.dev), os ícones (ISC).
 - [Barlow](https://fonts.google.com/specimen/Barlow), [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) e [Caveat](https://fonts.google.com/specimen/Caveat), as letras (SIL Open Font License).
 - [neko](https://github.com/m1k1o/neko), o Chrome virtual do CorrerIA (Apache-2.0).
