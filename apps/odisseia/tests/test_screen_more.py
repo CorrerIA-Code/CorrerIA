@@ -11,6 +11,7 @@ import unittest.mock as mock
 
 from tests import support, test_screen as T
 from tests.support import S
+from tests.theme_colors import contrast
 
 
 @unittest.skipIf(T.sync_playwright is None, "sem o playwright")
@@ -478,7 +479,12 @@ class More(unittest.TestCase):
         self.assertEqual(pg.locator(".page-sheet [data-a=conv-enviar]").count(), 1)
         self.assertEqual(pg.get_attribute(".page-sheet .conv-speak-2", "aria-label"), "Falar: junto com as fotos")
         self.assertEqual(pg.get_attribute(".page-sheet [data-a=conv-tirar-foto] >> nth=0", "tabindex"), "-1")
-        # o Adicionar mais escolhe outras
+        # o Adicionar mais escolhe outras, e se lê nos dois temas
+        rgb = """([s, p]) => { const x = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d'); x.fillStyle = getComputedStyle(document.querySelector(s))[p];
+            x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); }"""
+        for theme in ("dark", "light"):
+            pg.evaluate("t => { document.documentElement.dataset.theme = t; }", theme)
+            self.assertGreaterEqual(contrast(pg.evaluate(rgb, [".page-sheet .conv-more", "color"]), pg.evaluate(rgb, [".page-sheet", "backgroundColor"])), 4.5, f"o Adicionar mais no tema {theme}")
         with pg.expect_file_chooser() as fc:
             pg.click(".page-sheet .conv-more")
         fc.value.set_files(files=[photo(f"{c}.jpg") for c in "cdefg"])
