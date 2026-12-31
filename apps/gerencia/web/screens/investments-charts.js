@@ -277,7 +277,7 @@ export function compositionGraph(itemList) {
   const u = S.ui;
   const gs = groups(itemList, u.gAgrup);
   if (withAssetsG()) { gs.push({ k: '_bens', nome: 'Bens da casa', cor: 'var(--c4)', v: S.bens.hoje, n: S.bens.n, mes: 0, bens: true }); gs.sort((a, b) => b.v - a.v); }
-  const total = gs.reduce((s, g) => s + g.v, 0) || 1;
+  const total = gs.reduce((s, g) => s + g.v, 0), part = v => total ? v / total : 0;  // Só com ações ainda sem cotação, tudo vale R$ 0
   const sel = gs.find(g => g.k === u.gSel);
   const opts = [['banco', 'Banco'], ['dono', 'De quem'], ['tipo', 'Tipo'], ['liq', 'Liquidez']];
   // O Agrupar por da família. O Agrupar por no cartão do alto das listas, como o Horizonte da Evolução
@@ -285,13 +285,13 @@ export function compositionGraph(itemList) {
   let page = doMerge(grp ? html`<div class="card upper-list">${grp}</div>` : '');
   page = doMerge(page, html`<div class="chart-card invest-chart">
     <div class="stat-duo in-chart"><div><span>Total</span><b>${brl(total, 0)}</b></div><div><span>Rende por mês</span><b>${brl(gs.reduce((s, g) => s + g.mes, 0), 0)}</b></div></div>
-    <div class="stack-cap">${sel ? html`<b>${sel.nome}</b> · ${brl(sel.v, 0)} · ${pct1(sel.v / total * 100)}%` : ''}</div>
+    <div class="stack-cap">${sel ? html`<b>${sel.nome}</b> · ${brl(sel.v, 0)} · ${pct1(part(sel.v) * 100)}%` : ''}</div>
     <div class="stack" role="img" aria-label="Divisão do dinheiro por ${opts.find(o => o[0] === u.gAgrup)[1].toLowerCase()}">
-      ${gs.map(g => html`<i data-a="g" data-k="gSel" data-v="${g.k}" style="--c:${g.cor};flex:${g.v / total} 1 0"></i>`)}</div>
+      ${gs.map(g => html`<i data-a="g" data-k="gSel" data-v="${g.k}" style="--c:${g.cor};flex:${part(g.v)} 1 0"></i>`)}</div>
     <div class="composition-list">${gs.map(g => html`<div class="composition${u.gSel === g.k ? ' on' : ''}" data-a="g" data-k="gSel" data-v="${g.k}" style="--c:${g.cor}">
       <span class="sq"></span><div class="nm"><b>${g.nome}</b><span class="sub">${g.bens ? `${plural(g.n, 'item', 'itens')} · ${varYear(S.bens.perde_ano)}` : `${plural(g.n, 'investimento', 'investimentos')} · ${g.perde > g.mes ? `perde ≈ ${brl(g.perde - g.mes, 0)}/mês` : `≈ ${brl(g.mes, 0)}/mês`}`}</span></div>
-      <div class="vl">${brl(g.v, 0)}<small>${pct1(g.v / total * 100)}%</small></div>
-      <div class="meter-bar"><i style="width:${(g.v / gs[0].v * 100).toFixed(1)}%"></i></div></div>`)}</div>
+      <div class="vl">${brl(g.v, 0)}<small>${pct1(part(g.v) * 100)}%</small></div>
+      <div class="meter-bar"><i style="width:${(gs[0].v ? g.v / gs[0].v * 100 : 0).toFixed(1)}%"></i></div></div>`)}</div>
   </div>`);
   return doMerge(page, u.gAgrup === 'liq' ? dueDatesGraph(itemList) : '');
 }

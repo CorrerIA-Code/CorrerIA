@@ -603,6 +603,12 @@ class TestSplit(_InvestScreen):
         parts = self.js("[...document.querySelectorAll('#app .stack i')].map(i => +i.style.flexGrow)")
         self.assertEqual([round(p, 4) for p in parts], [round(12800 / 19600, 4), round(6500 / 19600, 4), round(300 / 19600, 4)], "a barra na proporção")
 
+    def test_divisao_com_tudo_em_zero(self):
+        """A primeira ação, ainda sem cotação: o Total dizia R$ 1."""
+        self.invest(base(bancos=BANKS, investimentos=[{"id": "ac", "nome": "ACME3", "tipo": "acoes", "ticker": "ACME3", "qtd": 10, "banco": "b-azul", "valor": 0, "data_valor": "2026-11-02"}]), ui={"sec": "divisao"})
+        self.assertEqual(self.stat()[0], ("Total", "R$ 0", ""))
+        self.assertEqual([c[2:] for c in self.comps()], [("R$ 0", "0,0%")])
+
     def test_divisao_por_dono_tipo_e_liquidez(self):
         self.invest(ui={"sec": "divisao"})
         cases = {"dono": [("Seu", "R$ 17.300", "88,3%"), ("Beto", "R$ 1.500", "7,7%"), ("Carla", "R$ 800", "4,1%")],
