@@ -13,7 +13,7 @@ Em **Adicionar**, escolha o modelo no alto, e o formulário muda:
 
 - **Repete**, no remédio e na rotina: **todo dia**, **dia sim, dia não**, **dias da semana**, **a cada N** dias, semanas, meses ou anos, todo mês (rotina) ou **só uma vez**. Por quanto tempo: uso contínuo, **por N dias** ou até uma data.
 - Cada horário vira um compromisso que se repete no calendário escolhido. Prefira um calendário local, que aceita editar.
-- A rotina que não foi feita no dia fica no Agora também no dia seguinte («ficou de ontem»). A de **só uma vez** continua lá, em vermelho, até você marcar, pular ou apagar, por até 62 dias (num calendário CalDAV, só até o dia seguinte).
+- A rotina que não foi feita no dia fica no Agora também no dia seguinte («ficou de ontem»). A de **só uma vez** continua lá, em vermelho, até você marcar, pular ou apagar (num calendário CalDAV, só até o dia seguinte).
 - No calendário, os modelos aparecem com o ícone deles e, quando feitos, com o círculo verde.
 
 O modelo fica escrito na descrição do compromisso. Por isso ele aparece no Google e no Outlook, e qualquer aparelho com o CronologIA reconhece. Dá para criar um à mão, com `#remédio`, `#conta`, `#rotina` ou `#manutenção` na primeira linha:

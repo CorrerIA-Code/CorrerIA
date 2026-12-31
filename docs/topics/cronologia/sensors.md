@@ -58,20 +58,16 @@ Estes dois eventos do Home Assistant funcionam com os sensores ligados ou não.
 `cronologia_feito` marca como feita a manutenção, a rotina ou o remédio de hoje com esse nome. Com `quem: Ana`, os pontos vão para ela e, se houver dois itens com o mesmo nome, vale o dela. Para uma etiqueta NFC, use a **Etiqueta de encostar**.
 
 ```yaml
-action: event.fire
-data:
-  event_type: cronologia_feito
-  event_data:
-    nome: Trocar o filtro de água
+event: cronologia_feito
+event_data:
+  nome: Trocar o filtro de água
 ```
 
 `cronologia_demerito` marca um **demérito**, com o nome dele e de quem foi. Nas férias, não vale.
 
 ```yaml
-action: event.fire
-data:
-  event_type: cronologia_demerito
-  event_data:
-    nome: Toalha molhada na cama
-    quem: Beto
+event: cronologia_demerito
+event_data:
+  nome: Toalha molhada na cama
+  quem: Beto
 ```

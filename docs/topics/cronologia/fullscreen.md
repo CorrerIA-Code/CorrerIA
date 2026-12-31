@@ -10,7 +10,7 @@ O painel para um tablet na parede ou a TV. O botão fica à direita do **Hoje** 
 
 O **Procurar**, no alto, acha pelo nome o que a tela mostra e o que vem pela frente: os compromissos dos próximos 90 dias, os remédios, as rotinas, as manutenções, as contas (também as do GerencIA), as tarefas do ResolvIA, as folhas do MemorIA e, com o placar ligado e fora das férias, os deméritos. São até 5 de cada tipo. Um toque abre a ficha; num demérito, o **Quem foi?**, que desconta os pontos.
 
-- **Anotações**, com o MemorIA ligado em Integrações: abre a folha a qualquer hora. Fora do horário dela, mostra a próxima e some sozinha depois do tempo de **Voltar para a folha de agora** (3 minutos de início; em **Outro**, de 1 a 120).
+- **Anotações**, com o MemorIA ligado em Integrações: abre a folha a qualquer hora. Fora do horário dela, mostra a próxima e some sozinha depois do tempo de **Voltar para a folha de agora** (3 minutos de início; em **Outro**, de 1 a 1.440).
 - **Divisórias**: arraste a linha entre duas colunas para mudar a largura, e a linha em cima do bloco de baixo para mudar a altura. O aparelho lembra; dois cliques voltam ao de sempre.
 - **Para sair**: o mesmo botão (**Sair da tela cheia**), o Voltar do celular ou o Esc. Virar o tablet em pé também sai. Ao abrir o CronologIA de novo, ele volta ao normal.
 

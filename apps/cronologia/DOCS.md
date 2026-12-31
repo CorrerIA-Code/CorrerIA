@@ -96,7 +96,7 @@ O painel para um tablet na parede ou a TV. O botão fica à direita do **Hoje** 
 
 O **Procurar**, no alto, acha pelo nome o que a tela mostra e o que vem pela frente: os compromissos dos próximos 90 dias, os remédios, as rotinas, as manutenções, as contas (também as do GerencIA), as tarefas do ResolvIA, as folhas do MemorIA e, com o placar ligado e fora das férias, os deméritos. São até 5 de cada tipo. Um toque abre a ficha; num demérito, o **Quem foi?**, que desconta os pontos.
 
-- **Anotações**, com o MemorIA ligado em Integrações: abre a folha a qualquer hora. Fora do horário dela, mostra a próxima e some sozinha depois do tempo de **Voltar para a folha de agora** (3 minutos de início; em **Outro**, de 1 a 120).
+- **Anotações**, com o MemorIA ligado em Integrações: abre a folha a qualquer hora. Fora do horário dela, mostra a próxima e some sozinha depois do tempo de **Voltar para a folha de agora** (3 minutos de início; em **Outro**, de 1 a 1.440).
 - **Divisórias**: arraste a linha entre duas colunas para mudar a largura, e a linha em cima do bloco de baixo para mudar a altura. O aparelho lembra; dois cliques voltam ao de sempre.
 - **Para sair**: o mesmo botão (**Sair da tela cheia**), o Voltar do celular ou o Esc. Virar o tablet em pé também sai. Ao abrir o CronologIA de novo, ele volta ao normal.
 
@@ -255,7 +255,7 @@ Em **Adicionar**, escolha o modelo no alto, e o formulário muda:
 
 - **Repete**, no remédio e na rotina: **todo dia**, **dia sim, dia não**, **dias da semana**, **a cada N** dias, semanas, meses ou anos, todo mês (rotina) ou **só uma vez**. Por quanto tempo: uso contínuo, **por N dias** ou até uma data.
 - Cada horário vira um compromisso que se repete no calendário escolhido. Prefira um calendário local, que aceita editar.
-- A rotina que não foi feita no dia fica no Agora também no dia seguinte («ficou de ontem»). A de **só uma vez** continua lá, em vermelho, até você marcar, pular ou apagar, por até 62 dias (num calendário CalDAV, só até o dia seguinte).
+- A rotina que não foi feita no dia fica no Agora também no dia seguinte («ficou de ontem»). A de **só uma vez** continua lá, em vermelho, até você marcar, pular ou apagar (num calendário CalDAV, só até o dia seguinte).
 - No calendário, os modelos aparecem com o ícone deles e, quando feitos, com o círculo verde.
 
 O modelo fica escrito na descrição do compromisso. Por isso ele aparece no Google e no Outlook, e qualquer aparelho com o CronologIA reconhece. Dá para criar um à mão, com `#remédio`, `#conta`, `#rotina` ou `#manutenção` na primeira linha:
@@ -884,7 +884,7 @@ As tarefas de uma festa ou de uma viagem, com o prazo contado para trás a parti
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/contas.png" width="260" alt="As contas do GerencIA"></p>
 
-As **contas a pagar, os fixos e as faturas do cartão** do GerencIA aparecem no cartão **Contas a pagar** e no calendário, no dia do vencimento. A atrasada continua ali até você pagar ou apagar no GerencIA. As de mesmo nome ficam numa linha só, que diz quantas mais faltam. Vem desligado: ligue em **Mais › Configurações › Integrações › Contas do GerencIA › Usar a integração**. Não há mais nada a configurar. No mesmo cartão, dá para tirar as contas do calendário. Para cortar pelo outro lado, desligue o **CronologIA** nas Integrações do GerencIA.
+As **contas a pagar, os fixos e as faturas do cartão** do GerencIA aparecem no cartão **Contas a pagar** e no calendário, no dia do vencimento. A atrasada continua ali até você pagar ou apagar no GerencIA. As de mesmo nome ficam numa linha só, que diz quantas mais faltam. Vem desligado: ligue em **Mais › Configurações › Integrações › Contas do GerencIA › Usar a integração**. Não há mais nada a configurar. No mesmo cartão, dá para tirar as contas do calendário. Para cortar pelo outro lado, desligue **Compartilhar com os outros módulos** nas Integrações do GerencIA; vale para todos os módulos.
 
 - **Paguei** dá baixa no GerencIA: o fixo do mês fica pago, e a fatura, toda paga. **Desfazer** volta.
 - **Avisos do GerencIA**, no Agora: as faturas que chegaram por e-mail para conferir, o investimento que vence logo, os valores para atualizar, os índices parados e os benefícios para usar. Um toque abre o GerencIA no lugar certo.
@@ -1202,22 +1202,18 @@ Estes dois eventos do Home Assistant funcionam com os sensores ligados ou não.
 `cronologia_feito` marca como feita a manutenção, a rotina ou o remédio de hoje com esse nome. Com `quem: Ana`, os pontos vão para ela e, se houver dois itens com o mesmo nome, vale o dela. Para uma etiqueta NFC, use a **Etiqueta de encostar**.
 
 ```yaml
-action: event.fire
-data:
-  event_type: cronologia_feito
-  event_data:
-    nome: Trocar o filtro de água
+event: cronologia_feito
+event_data:
+  nome: Trocar o filtro de água
 ```
 
 `cronologia_demerito` marca um **demérito**, com o nome dele e de quem foi. Nas férias, não vale.
 
 ```yaml
-action: event.fire
-data:
-  event_type: cronologia_demerito
-  event_data:
-    nome: Toalha molhada na cama
-    quem: Beto
+event: cronologia_demerito
+event_data:
+  nome: Toalha molhada na cama
+  quem: Beto
 ```
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
