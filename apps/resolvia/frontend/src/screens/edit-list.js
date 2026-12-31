@@ -25,15 +25,15 @@ export const EditList = (Base) => class extends Base {
   }
 
   _openCustomize(list) {
-    this._openSheet("customize", {
-      listId: list.id,
+    const now = {
       name: list.name === list.origName ? "" : list.name,
       color: list.colorId,
       icon: list.iconPref,
       hidden: list.hidden,
       deadlines: !list.datesInfo,
       owner: list.owner || "",
-    });
+    };
+    this._openSheet("customize", { listId: list.id, ...now, de: now }); // de: como estava ao abrir (o Salvar manda só o que a pessoa mudou)
     if (this._people === undefined) this._loadPeople();
   }
 

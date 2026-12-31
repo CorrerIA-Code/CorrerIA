@@ -832,15 +832,19 @@ export const SaveMixin = (Base) =>
     async _customize(f) {
       const l = this._list(f.listId);
       const s = this._saveStarts("salvar", "A personalização não foi salva.");
-      const wasDone = await this._saveListPrefs(f.listId, {
-        name: (f.name || "").trim() || null,
-        color: f.color || null,
-        icon: f.icon || null,
-        hidden: f.hidden ? true : null,
-        dates_info: l && l.canDue && !f.deadlines ? true : null,
+      const prefs = (x) => ({
+        name: (x.name || "").trim() || null,
+        color: x.color || null,
+        icon: x.icon || null,
+        hidden: x.hidden ? true : null,
+        dates_info: l && l.canDue && !x.deadlines ? true : null,
         // De quem é off: what was chosen before is kept as it was
-        ...(this._ownersOn() ? { owner: (f.owner || "").trim() || null } : {}),
+        ...(this._ownersOn() ? { owner: (x.owner || "").trim() || null } : {}),
       });
+      // só o que mudou desde que a janela abriu: o que outro aparelho mudou na mesma lista enquanto isso fica
+      const was = f.de ? prefs(f.de) : {};
+      const changes = Object.fromEntries(Object.entries(prefs(f)).filter(([k, v]) => v !== was[k]));
+      const wasDone = !Object.keys(changes).length || (await this._saveListPrefs(f.listId, changes));
       if (!wasDone) return this._saveStopped(s);
       this._saveEnd(s);
       if (this._saveHere(s)) this._closeSheet();
