@@ -470,7 +470,8 @@ class Notebook:
         with self.lock:
             d = self.read()
             hs = d.get("hashes") if isinstance(d.get("hashes"), dict) else {}
-            hs[title] = [*(hs.get(title) or [])[-19:], h]
+            if state != "FAILED":  # o que o Google não leu pode ir de novo
+                hs[title] = [*(hs.get(title) or [])[-19:], h]
             d["hashes"] = dict(list(hs.items())[-2000:])
             d["fontes"] = int(d.get("fontes") or 0) + 1
             d.pop("cheio_em", None)  # Deu certo (apagaram fontes, ou o plano cresceu): não está mais cheio

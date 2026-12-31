@@ -177,6 +177,10 @@ class TestSend(Base):
         self.assertEqual(self.nb.do_send("Ideias", "Outro texto")["estado"], "enviado")
         self.assertEqual(self.nb.do_send("Falha de leitura", "x")["estado"], "erro", "o Google não leu (FAILED)")
         self.assertEqual(self.nb.public_item()["fontes"], 3)
+        sent = len(self.api_requests("POST", "/sources"))
+        self.assertEqual(self.nb.do_send("Falha de leitura", "x")["estado"], "erro", "de novo: vai outra vez, e não diz que já estava lá")
+        self.assertEqual(len(self.api_requests("POST", "/sources")), sent + 1)
+        self.g.sources.popitem()
         self.assertEqual(self.nb.count_sources(), 3)
         with self.assertRaises(N.NotebookError):
             self.nb.do_send("Vazio", "   ")
