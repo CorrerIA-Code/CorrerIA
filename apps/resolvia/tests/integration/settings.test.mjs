@@ -15,6 +15,7 @@ const LAW = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/consumer
 const HOLIDAYS = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/holidays.json", import.meta.url), "utf8"));
 const AI_ERRORS = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/ai-errors.json", import.meta.url), "utf8"));
 const API_VERSIONS = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/api-versions.json", import.meta.url), "utf8"));
+const LIMITS = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/service-limits.json", import.meta.url), "utf8"));
 const PHONES = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/phone-codes.json", import.meta.url), "utf8"));
 const ADDRESSES = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/service-addresses.json", import.meta.url), "utf8"));
 const year = new Date().getFullYear();
@@ -25,6 +26,7 @@ before(async () => {
     const { data } = HOLIDAYS;
     if (req.url.endsWith("/ai-errors.json")) return res.writeHead(200).end(JSON.stringify(AI_ERRORS));
     if (req.url.endsWith("/api-versions.json")) return res.writeHead(200).end(JSON.stringify(API_VERSIONS));
+    if (req.url.endsWith("/service-limits.json")) return res.writeHead(200).end(JSON.stringify(LIMITS));
     if (req.url.endsWith("/phone-codes.json")) return res.writeHead(200).end(JSON.stringify(PHONES));
     if (req.url.endsWith("/service-addresses.json")) return res.writeHead(200).end(JSON.stringify(ADDRESSES));
     if (req.url.endsWith("/consumer-law.json")) return res.writeHead(200).end(JSON.stringify({ ...LAW, updated: "2026-12-31", data: { ...LAW.data, reclamar_duravel: 120 } }));
@@ -73,7 +75,7 @@ describe("Dados › Tabelas: the dates for when the BrasilAPI does not answer", 
     assert.deepEqual([got.changed, got.failed, got.tables[0].conferida], [["Feriados nacionais", "Prazos do Código do Consumidor"], 0, "2026-12-31"]);
     assert.deepEqual([boot.consumerLaw, got.consumerLaw.reclamar_duravel], [LAW.data, 120]);
     assert.equal(got.holidayRules.fixos.at(-1).nome, "Feriado novo");
-    assert.deepEqual(github.requests.map((r) => r.url), ["/tables/holidays.json", "/tables/consumer-law.json", "/tables/phone-codes.json", "/tables/ai-errors.json", "/tables/api-versions.json", "/tables/service-addresses.json"]);
+    assert.deepEqual(github.requests.map((r) => r.url), ["/tables/holidays.json", "/tables/consumer-law.json", "/tables/phone-codes.json", "/tables/ai-errors.json", "/tables/service-limits.json", "/tables/api-versions.json", "/tables/service-addresses.json"]);
   });
   it("without a repetition in Somente dias úteis, no card", async () => {
     await set({ due_off: true });
