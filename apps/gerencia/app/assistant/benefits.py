@@ -84,7 +84,8 @@ def _use_benefit(d, a, today):
 
 
 def _benefit_source(d, v):
-    """«fixo:<id>» ou «conta:<id>» pelo nome de um fixo ou de um banco cadastrado; vazio fica sem origem."""
+    """«fixo:<id>» ou «conta:<id>» pelo nome de um fixo, de uma conta (Banco · Pessoa) ou de um banco com uma conta só; vazio, ou o que não se acha, fica sem origem.
+    O banco com a conta de mais de uma pessoa é um erro que diz as contas: na primeira, o benefício do Beto iria para a Ana."""
     v = values._text(v, NAME)
     if not v:
         return ""
@@ -94,10 +95,16 @@ def _benefit_source(d, v):
     recurrings = [r for r in d.get("recorrencias", []) if isinstance(r, dict) and values._norm(r.get("descricao")) == n]
     if len(recurrings) == 1:
         return "fixo:" + recurrings[0]["id"]
-    b = email_bills._bank_by_name(d, v)
-    accounts = [c for c in (b.get("contas") or []) if isinstance(c, dict) and c.get("id")] if b else []
+    bank, names = email_bills._bank_by_name(d, v), {k: calc.account_name(c) for k, c in calc.accounts_map(d).items()}
+    in_it = [c for c in (bank.get("contas") or []) if isinstance(c, dict) and c.get("id") in names] if bank else []
+    accounts = ([k for k, name in names.items() if values._norm(name) == n]
+                or [c["id"] for c in in_it if values._norm(c.get("pessoa")) and values._norm(c["pessoa"]) in n] or [c["id"] for c in in_it])
+    if len(accounts) == 1:
+        return "conta:" + accounts[0]
     if accounts:
-        return "conta:" + accounts[0]["id"]
+        said = [names[k] for k in accounts]  # duas da mesma pessoa têm o mesmo nome: aí vale o id
+        raise definitions.ToolError(f"origem: {names[accounts[0]].split(' · ')[0]} tem mais de uma conta. Diga qual: "
+                                    f"{', '.join(name if said.count(name) == 1 else f'{name} (conta:{k})' for k, name in zip(accounts, said, strict=True))}.")
     return ""
 
 
@@ -191,14 +198,15 @@ def _new_benefit(d, a, today):
         raise definitions.ToolError("tipo: saldo (um valor para gastar), contagem (uma quantidade de usos) ou vantagem.")
     if not values._text(a.get("descricao"), TEXT):
         raise definitions.ToolError("Falta a descricao: o que é, para que serve e como usar, pelo que a pessoa mandou e pelo que você sabe.")
-    bs = d.setdefault("beneficios", [])
+    bs, origin = d.setdefault("beneficios", []), _benefit_source(d, a.get("origem"))
     if any(isinstance(x, dict) and x.get("tipo") != "milhas" and values._norm(x.get("nome")) == values._norm(name) for x in bs):
         raise definitions.ToolError(f"Já há um benefício «{name}». Para mudar, use gerencia_editar_beneficio.")
-    b = {"id": "bn-" + shared_data.uid(), "nome": name, "origem": _benefit_source(d, a.get("origem")), "tipo": a["tipo"],
+    b = {"id": "bn-" + shared_data.uid(), "nome": name, "origem": origin, "tipo": a["tipo"],
          "renova": "nunca", "desde": today.isoformat(), "usos": []}
     _benefit_fields(b, a, today, d)
     bs.append(b)
-    return f"Benefício cadastrado em Mais › Benefícios: {_benefit_text(b)}."
+    without = f" Ficou sem o De onde vem: não há banco nem fixo cadastrado com o nome {values._text(a['origem'], NAME)}." if values._text(a.get("origem")) and not origin else ""
+    return f"Benefício cadastrado em Mais › Benefícios: {_benefit_text(b)}.{without}"
 
 
 def _edit_benefit(d, a, today):

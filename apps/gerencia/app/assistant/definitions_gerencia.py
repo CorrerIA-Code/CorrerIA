@@ -438,7 +438,7 @@ TOOLS = [
                       "renova": {"type": "string", "enum": ["mes", "ano", "dias", "meses", "nunca"], "description": "De quanto em quanto tempo volta ao total; padrão nunca. dias e meses: de tantos em tantos, com o cada."},
                       "cada": {"type": "integer", "minimum": 1, "maximum": 3650, "description": "Com renova dias ou meses: de quantos em quantos (até 3650 dias ou 600 meses; 24 meses = a cada 2 anos)."},
                       "validade": {"type": "string", "description": "AAAA-MM-DD: até quando vale (se tiver)."},
-                      "origem": {"type": "string", "description": "De onde vem, se vier de um banco ou de um fixo cadastrado: o nome dele."},
+                      "origem": {"type": "string", "description": "De onde vem, se vier de um banco ou de um fixo cadastrado: o nome dele. Num banco com a conta de mais de uma pessoa, «Banco · Pessoa»."},
                       "cartoes": _BEN_CARDS, "garantia_meses": _ASSET_WARRANTY,
                       "observacao": {"type": "string"}, "descricao": _ASSET_DESC, "site": _SITE_BEN}, ["nome", "tipo", "descricao"])},
     {"nome": "editar_beneficio", "titulo": "Mudar ou apagar um benefício", "grava": True, "apaga": True,
@@ -454,7 +454,7 @@ TOOLS = [
                   "tanto investido numa conta), gasto (gastar tanto pela conta por mês, por ano ou em tantos meses: todo gasto da conta, ou só no débito, "
                   "no crédito ou nos dois: cartoes) ou plano (uma assinatura em que o plano acima custa tanto). O GerencIA mostra quanto falta.",
      "entrada": _obj({"tipo": {"type": "string", "enum": ["investido", "gasto", "plano"]},
-                      "origem": {"type": "string", "description": "O nome do banco (investido e gasto) ou do fixo (plano)."},
+                      "origem": {"type": "string", "description": "O nome do banco (investido e gasto) ou do fixo (plano). Num banco com a conta de mais de uma pessoa, «Banco · Pessoa»."},
                       "valor": {"type": "number", "exclusiveMinimum": 0}, "ganha": {"type": "string", "description": "O que ganha, como «Sala VIP ilimitada»."},
                       "periodo": {"type": "string", "enum": ["mes", "ano", "meses"], "description": "No gasto e no plano; padrão mes. meses: com o cada."},
                       "cada": {"type": "integer", "minimum": 2, "maximum": 600, "description": "Com periodo meses: de quantos meses é o valor (R$ 5.000 a cada 3 meses: 3)."},

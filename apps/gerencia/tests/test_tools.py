@@ -1413,6 +1413,31 @@ class TestBenefits1103(unittest.TestCase):
         self.assertEqual(self.d["beneficios"][2]["origem"], "fixo:r-1")
         self.assertEqual(benefits._benefit_source(self.d, "não existe"), "")
 
+    def two_people(self):
+        bank = next(b for b in self.d["bancos"] if b["nome"] == "Banco Azul")
+        bank["contas"] = [{"id": "ka", "pessoa": "Ana", "cartao": True}, {"id": "kb", "pessoa": "Beto", "cartao": True}]
+
+    def test_o_beneficio_vai_para_a_conta_da_pessoa_certa(self):
+        """«Banco Azul · Beto» caía na primeira conta do banco, a da Ana."""
+        self.two_people()
+        vip = {"nome": "Sala VIP", "tipo": "contagem", "total": 4, "descricao": "Salas."}
+        for origin, account in (("Banco Azul · Beto", "conta:kb"), ("Banco Azul da Ana", "conta:ka"), ("conta:kb", "conta:kb")):
+            self.assertEqual(benefits._benefit_source(self.d, origin), account, origin)
+        with self.assertRaises(definitions.ToolError) as cm:
+            call_fn("novo_beneficio", dict(vip, origem="Banco Azul"), self.d)
+        self.assertEqual(str(cm.exception), "origem: Banco Azul tem mais de uma conta. Diga qual: Banco Azul · Ana, Banco Azul · Beto.")
+        next(b for b in self.d["bancos"] if b["nome"] == "Banco Azul")["contas"].append({"id": "kc", "pessoa": "Ana", "cartao": True})
+        with self.assertRaises(definitions.ToolError) as cm:
+            call_fn("novo_beneficio", dict(vip, origem="Banco Azul · Ana"), self.d)
+        self.assertEqual(str(cm.exception), "origem: Banco Azul tem mais de uma conta. Diga qual: Banco Azul · Ana (conta:ka), Banco Azul · Ana (conta:kc).", "duas da mesma pessoa: pelo id")
+        next(b for b in self.d["bancos"] if b["nome"] == "Banco Azul")["contas"].pop()
+        with self.assertRaisesRegex(definitions.ToolError, "Banco Azul · Ana, Banco Azul · Beto"):
+            call_fn("nova_meta", {"tipo": "gasto", "origem": "Banco Azul", "valor": 3000, "ganha": "Sala VIP"}, self.d)
+        call_fn("nova_meta", {"tipo": "gasto", "origem": "Banco Azul · Beto", "valor": 3000, "ganha": "Sala VIP"}, self.d)
+        self.assertEqual(self.d["metas"][-1]["origem"], "conta:kb")
+        t = call_fn("novo_beneficio", {"nome": "Vale", "tipo": "saldo", "total": 10, "descricao": "Vale da loja", "origem": "Loja Lua"}, self.d)[0]
+        self.assertIn("Ficou sem o De onde vem: não há banco nem fixo cadastrado com o nome Loja Lua.", t)
+
     def test_erros(self):
         base = {"nome": "Vale", "tipo": "saldo", "total": 10, "descricao": "Vale da loja"}
         for args, part in ((dict(base, nome=" "), "Falta o nome"), (dict(base, tipo="cupom"), "tipo: saldo"), ({"nome": "Vale", "tipo": "saldo", "descricao": "x"}, "Falta o total: o valor"),
