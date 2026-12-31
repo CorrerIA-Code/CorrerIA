@@ -196,7 +196,9 @@ document.addEventListener('click', async ev => {
       : { lista: { id: qd.id || (modelOf(qd.pronta) ? qd.pronta : 'q' + Math.random().toString(36).slice(2, 8)), ...editorList(qd), bloco: blockOf(qd.bloco) } };
     // O Adicionar e abrir outro deixa a janela aberta, com um quadro novo, limpo, no mesmo bloco
     const other = a === 'qd-outro' && !qd.id;
+    travar(el);
     const r = await changeBoard(m, a === 'qd-apagar' ? 'Quadro apagado' : other ? 'Adicionado. Pode adicionar o próximo.' : 'Quadro salvo');
+    if (!r) el.disabled = false;
     if (r && other) {
       S.qd = { id: '', nome: '', pronta: '', bloco: blockOf(qd.bloco), ligada: true, sensores: [], lista: true };
       [S.qd.estilo, S.qd.colunas] = styleOf({});
