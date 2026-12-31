@@ -158,7 +158,8 @@ class TestConfigs(unittest.TestCase):
         ask_for(self.base, "POST", "/api/ajustes", {"ia": False})
         self.assertEqual(read(), {"filmes": False, "series": True, "jogos": True, "livros": True, "historico": False, "ia": False, "novidades": False,
                                  "biblioteca": False, "precos": False})
-        ask_for(self.base, "POST", "/api/ajustes", {"loja_steam": True, "gratis": True})  # A Biblioteca e os Preços dos jogos
+        with mock.patch.object(S, "free_refresh"):  # ligar o Grátis na Epic olha na hora
+            ask_for(self.base, "POST", "/api/ajustes", {"loja_steam": True, "gratis": True})  # A Biblioteca e os Preços dos jogos
         self.assertEqual((read()["biblioteca"], read()["precos"]), (True, True))
 
     def test_a_chave_do_correria(self):
