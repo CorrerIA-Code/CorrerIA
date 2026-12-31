@@ -20,6 +20,7 @@ from data import progress
 from data import store
 from integrations import correria_odisseia as correria
 from integrations import home_assistant
+from integrations import sensors
 from services import covers
 from services import pending_notices
 from services import stores
@@ -268,6 +269,8 @@ def replace_all(new_ones, cover_list, reason):
     if any(map(titles.no_cover_on_disk, new_ones["titulos"])):
         titles.fetch_covers()
     correria.publish_to_correria()
+    if current["ajustes"]["sensores"] and not new_ones["ajustes"]["sensores"]:  # Desligados no arquivo, saem do Home Assistant, como na tela
+        threading.Thread(target=sensors.remove_app_sensors, daemon=True).start()
     return new_ones
 
 

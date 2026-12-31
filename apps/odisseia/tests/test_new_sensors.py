@@ -154,6 +154,17 @@ class Return(Base):
             S.remove_app_sensors()
         self.assertEqual(S._sensors["pub"], set())
 
+    def test_restaurar_um_backup_sem_os_sensores_tira_os_de_agora(self):
+        self.home(sensores=False)
+        name = S.make_backup()
+        S.change_settings({"sensores": True})
+        run_list = []
+        with mock.patch.object(S.threading, "Thread", lambda target, **k: mock.Mock(start=lambda: run_list.append(target))):
+            S.restore("backup", name)
+            self.assertEqual(run_list, [S.remove_app_sensors], "ficavam parados no Home Assistant, com o valor daquela hora")
+            S.restore("backup", name)
+        self.assertEqual(run_list, [S.remove_app_sensors], "já desligados: nada a tirar")
+
     def test_o_laco_chama_a_rodada(self):
         class Stop(BaseException):
             pass
