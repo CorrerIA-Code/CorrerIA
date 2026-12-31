@@ -52,6 +52,18 @@ class TestPage(unittest.TestCase):
         self.assertLessEqual(len(A.price_excerpts(("R$ 1 " + "x" * 400 + " ") * 100, limit=1000, margin=10)), 1100)
         self.assertEqual(A.price_excerpts("sem preço nenhum"), "")
 
+    def test_a_tabela_comprida_de_precos_vai_ate_o_limite(self):
+        """Um preço embaixo do outro é uma parte só: quando ela passava do limite, a página saía como sem preço nenhum."""
+        text = "\n".join(f"Plano {i} por R$ {i},90 ao mês" for i in range(100, 200))
+        t = A.price_excerpts(text, limit=1000, margin=50)
+        self.assertTrue(t.startswith("Plano 100 por R$ 100,90"), t[:80])
+        self.assertGreater(len(t), 900)
+        self.assertLessEqual(len(t), 1000)
+        self.assertLessEqual(set(t.split()), set(text.split()), "nenhum preço cortado no meio")
+        two = A.price_excerpts("R$ 1,00" + "x " * 200 + text, limit=1000, margin=50)
+        self.assertIn("[...]\n", two)
+        self.assertIn("R$ 105,90", two, "a segunda parte também vai até onde cabe")
+
     def test_numeros(self):
         self.assertEqual(A.numbers("R$ 1.299,00 ou $1,299.00"), {1299.0})
         self.assertEqual(A.numbers("6.50 e 6,50 e 65"), {6.5, 65.0})

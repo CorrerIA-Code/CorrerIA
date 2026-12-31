@@ -64,7 +64,8 @@ _PRICE = re.compile(r"(?:R\$|US\$|\$|€|£)\s?\d|\d[\d.,]*\s?(?:USD|BRL|EUR|rea
 
 
 def price_excerpts(text, limit=14000, margin=220, default_value=None):
-    """Só as partes da página que têm preço (ou o que padrao procura), para mandar pouco texto à IA."""
+    """Só as partes da página que têm preço (ou o que padrao procura), para mandar pouco texto à IA. A parte que passa do limite (uma tabela com um
+    preço embaixo do outro é uma parte só) vai cortada numa palavra inteira."""
     bands = []
     for m in (default_value or _PRICE).finditer(text):
         a, b = max(0, m.start() - margin), min(len(text), m.end() + margin)
@@ -76,6 +77,9 @@ def price_excerpts(text, limit=14000, margin=220, default_value=None):
     for a, b in bands:
         chunk = text[a:b].strip()
         if total + len(chunk) > limit:
+            whole = re.match(r"(?s).*\s", chunk[:max(0, limit - total)])
+            if whole and (default_value or _PRICE).search(whole[0]):
+                exit_.append(whole[0].strip())
             break
         exit_.append(chunk)
         total += len(chunk) + 5

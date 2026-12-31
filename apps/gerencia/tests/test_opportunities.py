@@ -180,6 +180,8 @@ class TestOffers(unittest.TestCase):
     def test_trechos_e_enderecos(self):
         self.assertIn("130% do CDI", O.rate_excerpts(self.text()))
         self.assertEqual(O.rate_excerpts("Bem-vindo ao banco. Abra sua conta."), "")
+        shelf = "\n".join(f"CDB Banco {i} rende {i}% do CDI, vence em 10/0{i % 9 + 1}/2031, a partir de R$ 100,00" for i in range(100, 400))
+        self.assertIn("rende 101% do CDI", O.rate_excerpts(shelf), "a vitrine comprida, com uma taxa embaixo da outra")
         self.assertEqual(O.clean_url(" https://banco.exemplo/x "), "https://banco.exemplo/x")
         self.assertEqual(O.clean_url("ftp://banco.exemplo"), "")
         self.assertEqual(O.clean_url("https://" + "a" * 500), "")
