@@ -122,6 +122,8 @@ const lit = (buf) => {
 // The screen's icons in the PDF: a 24 x 24 stroke icon (the same as the app's) as PDF curves. Handles path (with arcs), circle, ellipse,
 // rect (with corners), line, polyline and polygon; a shape with fill is filled, stroke="none" has no stroke.
 const SVG_NUM = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g;
+// the two flags of an arc can come glued to the next number: "0 012 2"
+const SVG_ARC = new RegExp("[\\s,]*(NUM)[\\s,]*(NUM)[\\s,]*(NUM)[\\s,]*([01])[\\s,]*([01])[\\s,]*(NUM)[\\s,]*(NUM)".replaceAll("NUM", SVG_NUM.source), "g");
 const SVG_CMD = /([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g;
 const SVG_ATTR = /([a-zA-Z][\w-]*)\s*=\s*"([^"]*)"/g;
 const SVG_TAG = /<(path|circle|rect|line|polyline|polygon|ellipse)\b([^>]*)\/?>/g;
@@ -169,9 +171,9 @@ export function svgPath(d) {
   const ops = [];
   let x = 0, y = 0, sx = 0, sy = 0, lc = null;
   for (const [, cmd, rest] of String(d).matchAll(SVG_CMD)) {
-    let nums = (rest.match(SVG_NUM) || []).map(Number);
     const rel = cmd === cmd.toLowerCase();
     let C = cmd.toUpperCase();
+    let nums = (C === "A" ? [...rest.matchAll(SVG_ARC)].flatMap((m) => m.slice(1)) : rest.match(SVG_NUM) || []).map(Number);
     if (C === "Z") { ops.push(["h", []]); x = sx; y = sy; lc = null; continue; }
     let size = SVG_SIZE[C], prim = true;
     while (nums.length >= size) {

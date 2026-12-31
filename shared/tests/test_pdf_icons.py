@@ -79,6 +79,13 @@ class TestShapes(unittest.TestCase):
         rotated = pdf.svg_path("M0 0A10 5 30 0 1 10 10")
         self.assertEqual(point_list(rotated)[-1], (10, 10), "a elipse girada também chega no ponto")
 
+    def test_o_arco_com_os_numeros_colados(self):
+        """O Lucide cola os dois sinais do arco no número seguinte (0 00-2-2, 0 012 2): é o mesmo desenho dos números separados."""
+        for glued, apart in (("M21 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.3", "M21 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2.3"),
+                             ("M0 0a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281", "M0 0a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281"),
+                             ("M4 4a.5.5 0 01.471.666", "M4 4a.5.5 0 0 1 .471.666")):
+            self.assertEqual(pdf.svg_path(glued), pdf.svg_path(apart), glued)
+
 
 class TestIcon(unittest.TestCase):
     def ops(self, doc):

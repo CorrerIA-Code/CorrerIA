@@ -144,6 +144,7 @@ def _text_of_pdf(s):
 # ---------- os ícones da tela no PDF: um ícone de traço de 24 x 24 (os mesmos do app) em curvas do PDF. Vale path (com os arcos), circle, ellipse,
 # rect (com os cantos), line, polyline e polygon; a forma com fill fica cheia, com stroke="none" sem o traço.
 _SVG_NUM = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
+_SVG_ARC = re.compile(r"[\s,]*(NUM)[\s,]*(NUM)[\s,]*(NUM)[\s,]*([01])[\s,]*([01])[\s,]*(NUM)[\s,]*(NUM)".replace("NUM", _SVG_NUM.pattern))  # os dois sinais podem vir colados: «0 012 2»
 _SVG_CMD = re.compile(r"([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)")
 _SVG_ATTR = re.compile(r'([a-zA-Z][\w-]*)\s*=\s*"([^"]*)"')
 _SVG_TAG = re.compile(r"<(path|circle|rect|line|polyline|polygon|ellipse)\b([^>]*)/?>")
@@ -205,9 +206,9 @@ def svg_path(d):
     ops, x, y, sx, sy = [], 0.0, 0.0, 0.0, 0.0
     lc = None  # o último ponto de controle (para o S e o T) e de que tipo
     for cmd, rest in _SVG_CMD.findall(d):
-        nums = [float(n) for n in _SVG_NUM.findall(rest)]
         rel = cmd.islower()
         C = cmd.upper()
+        nums = [float(n) for n in (itertools.chain.from_iterable(_SVG_ARC.findall(rest)) if C == "A" else _SVG_NUM.findall(rest))]
         if C == "Z":
             ops.append(("h", ()))
             x, y, lc = sx, sy, None

@@ -62,6 +62,15 @@ test("os arcos", () => {
   assert.deepEqual(pointList(svgPath("M0 0A10 5 30 0 1 10 10")).at(-1), [10, 10], "a elipse girada também chega no ponto");
 });
 
+test("o arco com os números colados", () => {
+  // o Lucide cola os dois sinais do arco no número seguinte (0 00-2-2, 0 012 2): é o mesmo desenho dos números separados
+  for (const [glued, apart] of [
+    ["M21 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.3", "M21 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2.3"],
+    ["M0 0a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281", "M0 0a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281"],
+    ["M4 4a.5.5 0 01.471.666", "M4 4a.5.5 0 0 1 .471.666"],
+  ]) assert.deepEqual(svgPath(glued), svgPath(apart), glued);
+});
+
 test("o ícone no PDF", () => {
   const pdf = new Pdf({ title: "t" });
   pdf.icon(10, 20, 24, '<path d="M20 6 9 17l-5-5"/>', { color: "#ff0000" });
