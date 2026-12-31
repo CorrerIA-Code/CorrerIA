@@ -3,20 +3,18 @@
 ```
 tests/run.sh                  todos (o mesmo que python3 -m unittest discover -s tests -t .)
 tests/e2e/run.sh              só a tela (tests/test_screen.py); tests/e2e/run.sh test_sobre ... só esses
-tests/run.sh --cobertura      todos, com a cobertura de linhas do servidor (python3 tools/cobertura.py --linhas)
+tests/run.sh --cobertura      todos, com a cobertura de linhas do servidor (python3 ../../tools/coverage.py correria)
 ```
 
 Só biblioteca padrão, mais o **playwright** com o Chromium para a tela (`pip install playwright && python -m playwright install chromium`) e o **openssl** para o teste do https. No GitHub, falha também se algum teste for pulado.
 
-**Cobertura**: o `tools/cobertura.py` (só biblioteca padrão, a mesma ferramenta do EconomIA) roda todos os testes com um
-rastreador ligado nos arquivos de `app/*.py`, desde a importação, e mostra o % de cada um e as linhas que nenhum
-teste percorre (`--minimo 95` falha abaixo de 95%). O servidor da tela do `test_screen.py` roda numa thread do próprio teste,
-então entra na conta. Na 0.10.1, 99,6% das linhas (o GitHub exige 95%; só ficam de fora o `if __name__` e uns poucos ramos de defesa).
+**Cobertura**: da raiz, o `python3 tools/coverage.py correria` (só biblioteca padrão, o mesmo dos cinco apps em Python) roda todos os testes com
+um rastreador ligado nos arquivos de `app/`, desde a importação, e mostra o % de cada pasta e as linhas que nenhum teste percorre (`--min 95` falha abaixo
+de 95%, o que o GitHub exige). O servidor da tela do `test_screen.py` roda numa thread do próprio teste, então entra na conta.
 
-**No GitHub** (1.169.0), cinco máquinas ao mesmo tempo: cada uma fica com os arquivos de teste dela (`da_parte`: arquivos inteiros, do
-mais pesado para o mais leve; o que abre a tela num navegador pesa 5 vezes), roda cada teste uma vez só, já medindo o servidor e a tela, e guarda o que
-mediu; o trabalho **CorrerIA, coverage** soma as cinco e confere os 95%. Para repetir aqui a parte 2:
-`COBERTURA_TELA=medidas/tela python3 tools/cobertura.py --parte 2 --partes 5 --guardar medidas`. Um teste pulado reprova.
+**No GitHub**, cinco máquinas ao mesmo tempo (o `UNIT` do `tools/ci_plan.py`): cada uma fica com os arquivos de teste dela, roda cada teste uma vez só, já
+medindo o servidor e a tela, e guarda o que mediu; o trabalho **CorrerIA, coverage** soma as cinco e confere os 95%. Para repetir aqui a parte 2, da raiz:
+`COBERTURA_TELA=medidas/tela python3 tools/coverage.py correria --part 2/5`. Um teste pulado reprova.
 
 **Cobertura da tela**: `python3 tools/screen_coverage.py` (`--linhas`, `--funcoes`) roda os testes que desenham a tela no
 Chromium (`tests/test_screen*.py`) e mostra as linhas, os caminhos e as funções do `www/app.js` que eles percorrem. Quem mede

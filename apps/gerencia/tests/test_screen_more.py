@@ -2056,7 +2056,7 @@ class TestThemedReport(MoreScreen):
             media = {"media": "print" if print_css else "screen", "color_scheme": schema}
             pg.emulate_media(**media)
             pg.goto("file://" + file)
-            # de novo depois de abrir: o file:// troca o processo da página, e com a medida do app.js (tools/cobertura.py)
+            # de novo depois de abrir: o file:// troca o processo da página, e com a medida do app.js (tools/screen_coverage.py)
             # a sessão do Profiler volta para a mídia de sempre e o papel (print) se perdia
             pg.emulate_media(**media)
             return pg.evaluate("getComputedStyle(document.body).backgroundColor")

@@ -1,4 +1,4 @@
-// O arquivo dos dados e o que a tela conta dele (igual no ResolvIA, no CronologIA e no MemorIA: tools/iguais.py; a tela é
+// O arquivo dos dados e o que a tela conta dele (igual no ResolvIA, no CronologIA e no MemorIA; a tela é
 // o frontend/src/shared/data-notice.js). A família:
 //  - o arquivo que não abre fica guardado ao lado (<arquivo>.ilegivel-<data>), e o app volta sozinho à última versão boa e
 //    diz a que dia voltou, até alguém tocar em Entendi (também depois de reiniciar: fica no voltou.json);

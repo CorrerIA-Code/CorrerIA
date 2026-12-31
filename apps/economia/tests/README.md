@@ -20,9 +20,8 @@ guardam a 1ª falha. Uma conferência que falha não repete.
 
 Um clique ou uma leitura que não acha o que procura desiste em 8 s (o `set_default_timeout(8000)` do contexto, no `page()` do `e2e/base_e2e.py`, e o `waits()` de lá; o padrão do Playwright é 30 s); um download espera até 30 s, com o motivo ao lado. No GitHub, os visuais rodam em 3 máquinas ao mesmo tempo: `E2E_PARTE=k E2E_PARTES=n tests/e2e/run.sh` roda um script a cada n, a partir do k-ésimo.
 
-Cobertura de linhas (sem dependências): `tests/run.sh --cobertura` (o mesmo que `TZ=America/Sao_Paulo python3
-tools/cobertura.py --linhas`) mostra o % de cada arquivo do servidor e as linhas que nenhum teste roda. Na 1.9.1: 98,1% do
-`server.py` e 98,9% do `voice_input.py`.
+Cobertura de linhas (sem dependências): `tests/run.sh --cobertura` (o mesmo que, da raiz, `python3 tools/coverage.py economia`) mostra o % de cada
+pasta do servidor e as linhas que nenhum teste roda.
 
 Cobertura da tela (o JavaScript da página montada, `app/www/index.html`): `python3 tools/screen_coverage.py`
 roda os visuais (o `tests/e2e/run.sh`, com os nomes dos scripts ou todos) com `COBERTURA_TELA=<pasta>` e mostra as

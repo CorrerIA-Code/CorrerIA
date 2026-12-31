@@ -1,7 +1,7 @@
 """Cobertura da tela: os Preços de mercado (Mais › Pesquisas da IA › Preços de mercado:
 a lista, Os que faltam, 1.191.0: o Todos no lugar do Escolher quais, a pesquisa andando, com erro e parada; a janela de um
 item, o Apagar e o Usar este valor), o Preço de mercado na ficha do item e o Identificar com IA (um item da casa, um bem e um consumível; os erros, o nome
-vazio, o Enter da dica e o Desfazer). 1.187.0: o tools/cobertura.py, certo agora no Windows (o \\r\\n do app.js), mostrou que
+vazio, o Enter da dica e o Desfazer). 1.187.0: a medida da tela, certa agora no Windows (o \\r\\n do app.js), mostrou que
 nenhum teste visual passava por eles. Pelo Run.por_dentro (o window.INV_T), com a API trocada por dentro (o window.F: método,
 caminho e resposta; o resto vai ao servidor de teste). Itens e respostas inventados."""
 from e2e_lib import INV_FAKE, main

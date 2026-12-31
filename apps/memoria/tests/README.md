@@ -60,7 +60,7 @@
 | `tests/site-apps.test.mjs` | 1.143.0, igual nos três apps em Node; a lista de apps do site do CorrerIA, com a página do site em volta e sem ela. |
 
 Cada uma aceita a pasta das capturas: `python3 tests/more_check.py /tmp/capturas`. Todas: `tests/e2e/run.sh` (ou só algumas:
-`tests/e2e/run.sh arquivar mais`; as capturas em `$MEMORIA_SHOTS`) ou `tests/looks.sh [pasta]`, que servem a prévia por http
+`tests/e2e/run.sh archive more`; as capturas em `$MEMORIA_SHOTS`) ou `tests/looks.sh [pasta]`, que servem a prévia por http
 numa porta livre (`MEMORIA_PREVIEW_URL`): aberta como arquivo (file://), o Chromium mais novo nem sempre guarda a escolha
 da tela (localStorage) depois de recarregar.
 

@@ -23,7 +23,7 @@ AppServer, FakeHA, FakeSite = helpers.AppServer, helpers.FakeHA, helpers.FakeSit
 TMP = os.environ.get("E2E_TMP") or os.path.join(helpers.OUTSIDE_TEMP, "inventaria-e2e")
 SHOTS = os.path.join(TMP, "shots")
 os.makedirs(SHOTS, exist_ok=True)
-COV = os.environ.get("E2E_COV")  # pasta: grava a cobertura do app.js (tools/cobertura.py)
+COV = os.environ.get("E2E_COV")  # pasta: grava a contagem do app.js, à parte da COBERTURA_TELA (tools/screen_coverage.py)
 # pasta: linhas, caminhos e funções de cada .js da tela (tools/screen_coverage.py): importar o tests/screen_coverage.py (igual nos
 # apps em Python) liga a medida em toda página que o Playwright abrir, também na API assíncrona daqui. Sem a variável, nada muda.
 if os.environ.get("COBERTURA_TELA"):

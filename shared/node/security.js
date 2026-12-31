@@ -1,4 +1,4 @@
-// A Content-Security-Policy das páginas, igual nos apps em Node (tools/iguais.py confere as cópias; nos apps em
+// A Content-Security-Policy das páginas, igual nos apps em Node (as cópias saem de shared/; nos apps em
 // Python, o security.py faz a mesma conta). Só os scripts do próprio app rodam: um <script> escrito dentro da página e
 // um onclick="..." entram pelo hash do texto deles, calculado aqui a cada página; um script que alguém conseguisse pôr na
 // página não tem o hash e não roda.

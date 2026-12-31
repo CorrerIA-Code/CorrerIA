@@ -1,4 +1,4 @@
-// O «Vamos começar» da casa nova (igual no ResolvIA, no CronologIA e no MemorIA: tools/iguais.py; nos outros 5 apps, o mesmo
+// O «Vamos começar» da casa nova (igual no ResolvIA, no CronologIA e no MemorIA; nos outros 5 apps, o mesmo
 // cartão no código de cada um): uma frase, o passo certo e até três opções embaixo. Some quando o primeiro item entra. O
 // <div> em volta do título deixa o cartão sem dobrar.
 import { html, nothing } from "../../vendor/lit-all.min.js";

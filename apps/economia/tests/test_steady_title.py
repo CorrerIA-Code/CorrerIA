@@ -1,5 +1,5 @@
 """O título do cartão que fecha fica no mesmo lugar da tela, também no fim da página. O steady-title.js é o mesmo do ResolvIA e do MemorIA
-(tools/iguais.py; o teste do arquivo inteiro fica no tests/steady-title.test.mjs deles); aqui, que a página o carrega e o chama no toque do título, e
+(sai de shared/; o teste do arquivo inteiro fica no tests/steady-title.test.mjs deles); aqui, que a página o carrega e o chama no toque do título, e
 o caso do fim da página no Node."""
 import json
 import os

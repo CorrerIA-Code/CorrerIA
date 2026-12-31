@@ -1,4 +1,4 @@
-/* no-clipping.js: igual em todos os apps (tools/iguais.py).
+/* no-clipping.js: igual em todos os apps.
    E: o ícone fica até o fim. Numa fileira de botões (os do mesmo pai) em que um nome não cabe:
    1. o nome vai para a linha de baixo, entre as palavras, com o ícone, na altura de antes;
    2. se ainda não cabe (uma palavra sozinha, ou mais linhas do que a altura), a letra da fileira diminui aos poucos,

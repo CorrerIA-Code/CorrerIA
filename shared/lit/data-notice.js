@@ -1,4 +1,4 @@
-// O que houve com o arquivo dos dados, contado na tela (igual no ResolvIA, no CronologIA e no MemorIA: tools/iguais.py; o
+// O que houve com o arquivo dos dados, contado na tela (igual no ResolvIA, no CronologIA e no MemorIA; o
 // servidor é o shared/data-notice.js): o cartão no alto do Agora e da aba Dados quando os dados não abriram, e a faixa
 // vermelha em toda tela enquanto o que muda não fica guardado (o disco cheio). Na aba Dados, também o cartão de quando os dados
 // não passaram para o banco (shared/database.js).

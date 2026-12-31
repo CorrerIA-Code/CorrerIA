@@ -31,7 +31,7 @@ testes, os perfis do Chromium do Playwright e o que os processos filhos criam) n
 | `test_version.py` | a versão do config.yaml e a seção do CHANGELOG |
 | `test_add_correria.py` | o Adicionar do CorrerIA no servidor: o `tela` (o X-Ingress-Path) e os `novos` no correria.json |
 | `test_screen_add_correria.py` | o Adicionar do CorrerIA na tela: o `?novo=<tipo>&janela=1` num quadro (os avisos, a ordem fechar, nenhuma entrada no histórico) e o `/novo/<tipo>` |
-| `window_footer.py` | o pé das janelas, medido no Chromium (igual nos 8 apps, `tools/iguais.py`) |
+| `window_footer.py` | o pé das janelas, medido no Chromium (igual nos 8 apps, de `shared/`) |
 | `test_screen_window_footer.py` | o pé de cada janela com botões (a lista `dialogs()`: uma nova entra nela), o aviso que nunca cobre os botões e a tela baixa |
 | `test_manual.py` | o `manual.py` (igual nos apps em Python): a pergunta de como usar, a busca no `DOCS.md`, os caminhos da tela e o que vai no pedido à IA |
 | `test_how_to_use.py` | «Como faço para…?»: a Conversa, a ferramenta `como_usar`, a tela da resposta com o Abrir, o endereço `/ir/…` e todo caminho escrito no manual aberto um por um |
