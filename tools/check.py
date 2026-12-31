@@ -52,12 +52,11 @@ def lines(path):
 def run(*cmd):
     """As linhas do que saiu, só quando o programa reprova."""
     r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"}, check=False)
-    return [x for x in (r.stdout + r.stderr).strip().split("\n") if x][-40:] if r.returncode else []
+    return ([x for x in (r.stdout + r.stderr).split("\n") if x.strip()][-40:] or [f"parou com o código {r.returncode}, sem dizer por quê"]) if r.returncode else []
 
 
 def tool(name, *args):
-    path = os.path.join(ROOT, "tools", name)
-    return run(sys.executable, path, *args) if os.path.exists(path) else []
+    return run(sys.executable, os.path.join(ROOT, "tools", name), *args)
 
 
 def cards():

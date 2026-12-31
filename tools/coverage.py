@@ -230,7 +230,8 @@ def main():
         write_xml(xml, from_lcov(a.lcov, base))
         return 0
     if a.suite < 0 and len(SUITES[a.app]) > 1:  # as pastas têm módulos com o mesmo nome: cada uma num processo
-        return max(subprocess.run([sys.executable, __file__, *sys.argv[1:], "--suite", str(i)], check=False).returncode for i in range(len(SUITES[a.app])))
+        # o que o sistema mata sai com um número negativo: um máximo o esconderia
+        return int(any([subprocess.run([sys.executable, __file__, *sys.argv[1:], "--suite", str(i)], check=False).returncode for i in range(len(SUITES[a.app]))]))
     measure(a, base, xml)
     return 0
 
