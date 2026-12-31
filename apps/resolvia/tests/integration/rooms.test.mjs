@@ -405,6 +405,18 @@ describe("2.172.1: an edit never loses the room of a task", () => {
     await waitFor(() => stack.presence().equipamentos.lista.length === ITEMS.length, { what: "com os nomes" });
   });
 
+  it("as opções que vêm no backup valem na hora: os cômodos aparecem, e os sensores desligados saem", async () => {
+    const admin = await stack.client({ "x-remote-user-id": "u-ana" });
+    const sensorThere = async () => (await fetch(`${stack.haUrl}/api/states/sensor.resolvia_atrasados`)).status === 200;
+    const { name } = await admin.call("resolvia/backups/create");
+    await admin.call("resolvia/prefs/set_app", { prefs: { rooms_on: false, equips_on: false, sensors_on: true } });
+    await waitFor(async () => (await sensorThere()) && !(await rooms()).comodos.length, { what: "os sensores ligados e os cômodos desligados" });
+    await admin.call("resolvia/backups/restore", { name });
+    await waitFor(async () => (await rooms()).comodos.length === ROOMS.length, { what: "os cômodos, sem esperar a próxima leitura" });
+    await waitFor(() => (stack.presence().comodos || {}).lista && true, { what: "o CronologIA sabe deles" });
+    await waitFor(async () => !(await sensorThere()), { what: "os sensores que o backup não tinha ligados" });
+  });
+
   it("the last reading failed: opening a screen asks the InventarIA again, and the open screens hear of it", async () => {
     mode = "down";
     let r = await c.call("resolvia/rooms/refresh");

@@ -74,14 +74,18 @@ export async function restoreAll(raw, reason, opts) {
   for (const f of store.photosInUse()) holdPhoto(f); // The copy of before (Versões anteriores) still has them
   await putPhotos(raw); // The photos of the .zip, before the tasks that have them
   const out = await restore.run(raw, reason, opts);
-  publishPresence();
-  correria.publish(); // the switch of the CorrerIA may have come with the backup
+  // the switches that came with the backup: the CorrerIA, the sensors, the rooms and the items, the repetition (it tells the other apps too)
+  followApp({ correria_on: true, sensors_on: true, rooms_on: true, repeat_on: true });
   return out;
 }
 /** Mais › Configurações (and the tools of the CorrerIA, 2.101.0): the settings saved, with what each one sets going. */
 export function applyApp(raw) {
   const prefs = store.setAppPrefs(raw);
-  const p = raw || {};
+  followApp(raw || {});
+  return prefs;
+}
+/** What the settings of p (by their names) set going, as they are saved now. */
+function followApp(p) {
   if ("points_on" in p || "due_off" in p) publishPresence();
   if ("rooms_on" in p || "equips_on" in p || "bens_on" in p) inventaria.refresh().then(() => publishPresence()).catch(() => {});
   if ("owners_on" in p || "consertos_on" in p || "ext_off" in p) publishPresence();
@@ -102,7 +106,6 @@ export function applyApp(raw) {
   if (["correria_on", "due_off", "points_on", "owners_on", "ext_off", "ai_off"].some((k) => k in p)) correria.publish();
   // os feriados: ligou o Controlar prazos ou a repetição (com alguma em dia útil), eles vêm
   if ("due_off" in p || "repeat_on" in p) fetchHolidays();
-  return prefs;
 }
 
 /**
