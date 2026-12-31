@@ -1153,6 +1153,8 @@ class TestPreview(SystemScreen):
         self.pg.wait_for_function("() => !!document.querySelector('#dicas .confirm-progress')")
         self.assertEqual(" ".join(self.text("#dicas .confirm-progress p").split()), "Conferindo Som da Lua · 1 de 2")
         self.assertEqual(self.pg.get_attribute("#dicas .confirm-progress .program", "aria-valuenow"), "0")
+        color = "s => getComputedStyle(document.querySelector(s)).color"
+        self.assertEqual(self.pg.evaluate(color, "#dicas .confirm-progress b"), self.pg.evaluate(color, "body"), "o nome da vez na cor do texto, e não no cinza da frase")
         self.assertEqual(self.account("#dicas .tip-when"), 0, "no lugar do Conferindo agora…")
 
     def test_verificar_a_ia_na_previa(self):
