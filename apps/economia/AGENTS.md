@@ -24,7 +24,7 @@ Compara a lista de compras da casa nas farmácias, mercados e pet shops perto do
 
 - **Dados pessoais só dentro do Home Assistant** (`/data`). O GitHub tem só o código. Nunca mandar o e-mail de alguém
   (ou de ninguém) para serviço externo, cabeçalho ou URL.
-- **Chaves e senhas** (Shopee, AliExpress, SerpApi, Google, Brave, Instagram, Mercado Livre) ficam só em `/data/segredos.json` (modo 600) e
+- **Chaves e senhas** (Shopee, AliExpress, SerpApi, TomTom, Google, Brave, Instagram, Mercado Livre) ficam só em `/data/segredos.json` (modo 600) e
   **nunca voltam para a página** (a API devolve só "tem chave"). Ninguém pede chave pelo chat: o usuário cola no app.
   Gravar, trocar, conectar e apagar é só de quem administra: um serviço novo entra no `WITH_KEY` (`integrations/keys.py`) e no `renderWhoTouches` da página.
 - **Toda resposta da rede é lida pelo `_read_it(r, limite)`** (`integrations/web.py`), nunca com o `r.read` direto: a que chega cortada no meio conta como a
@@ -38,7 +38,7 @@ Compara a lista de compras da casa nas farmácias, mercados e pet shops perto do
 - **Primeiro o que não gasta IA** (busca direta VTEX, busca do site, páginas de produto, catálogos, Shopee, AliExpress, folhetos);
   a IA do Home Assistant (`ai_task.generate_data`) entra por último, só para o que faltou, e pode ser desligada.
 - **A Conversa (`POST /api/chat`, `talk` no servidor) só usa tarefa de IA** (`conversation_ai`: `ai_task.*`, ou o
-  Claude, o Gemini e o ChatGPT do CorrerIA), nunca um assistente `conversation.*`, que pode mexer na casa. A IA só **sugere** ações (`valid_actions` confere
+  Claude, o Gemini, o ChatGPT e o OpenRouter do CorrerIA), nunca um assistente `conversation.*`, que pode mexer na casa. A IA só **sugere** ações (`valid_actions` confere
   cada uma com a lista); quem faz é a página, quando a pessoa toca no botão.
 - O casamento item × produto é **aprendido** (vocabulário das lojas, seção da loja, código de barras, previsor do
   Mercado Livre), não uma lista fixa de palavras. Veja "Casamento do item com o produto" em `docs/technical.md`.

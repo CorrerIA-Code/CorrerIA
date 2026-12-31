@@ -126,7 +126,7 @@ def other_product(offer, name):
 
 
 def compare_prices(ent, names, o, store):
-    """Os preços das outras lojas para o produto da oferta, do mais barato para o mais caro (no máximo 6, um por loja).
+    """Os preços das outras lojas para o produto da oferta, do mais barato para o mais caro (um por loja).
     "equivale" é o preço no tamanho da oferta (outro tamanho vale pelo preço por quilo, litro ou unidade); medidas
     diferentes (quilo e litro) ficam de fora. A loja da própria oferta não entra."""
     extent = offer_size(o)
