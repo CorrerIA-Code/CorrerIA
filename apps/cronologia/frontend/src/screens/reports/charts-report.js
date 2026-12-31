@@ -53,7 +53,7 @@ export function renderCronologiaReport(host, icon) {
       </div>`;
   } else {
     const { ate: until, listas: allLists } = st.periodo;
-    const meta = [st.periodoLabel || `${st.periodo.startBr} a ${st.periodo.endBr}`, oneMany(st.resumo.total, "registro", "registros"), whenNow(new Date(host._now || Date.now()))];
+    const meta = [st.periodoLabel || `${st.periodo.startBr} a ${st.periodo.endBr}`, oneMany(st.resumo.total, "registro", "registros"), whenNow(new Date(host._relAt || host._now || Date.now()))];
     const isReading = busy ? " reading" : "";
     // uma linha das três listas: o nome e a conta (até agora; o que falta do período vai embaixo, com os detalhes)
     const rowOf = (name, details, account) => html`<li>

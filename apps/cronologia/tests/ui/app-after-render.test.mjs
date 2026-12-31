@@ -102,6 +102,46 @@ describe("after drawing", () => {
     assert.deepEqual(readSet, [["ia", false], ["uso"], ["memoria"], ["backups"], ["backups"], ["ia", false], ["uso"]]);
   });
 
+  it("os Gráficos e o Relatório pedem os números de novo ao voltar para a tela e quando o dia vira", async (t) => {
+    t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 31, 23, 50).getTime() });
+    const app = await withPage({});
+    const asked = [];
+    const numbers = {
+      periodo: { startYmd: "2026-12-01", startBr: "01/12/2026", endBr: "31/12/2026", dias: 31, semana: 1 },
+      notas: [], remedios: [], rotinas: [], compromissos: [], compromissosTotal: 0, pontos: [],
+      resumo: { total: 1, mediaDia: 0.1, eventos: 1, eventosRealizados: 1, eventosPct: 100, rotinasTotal: 0, rotinasFeitas: 0, rotinasPct: 0, remediosTotal: 0, remediosTomados: 0, remediosPct: 0, pontosTotal: 0 },
+    };
+    app.api.reportData = async (qs) => (asked.push(qs), numbers);
+    for (const [path, kind, title] of [["/graficos", "graf", "Gráficos"], ["/relatorio", "rel", "Relatório"]]) {
+      t.mock.timers.setTime(new Date(2026, 11, 31, 23, 50).getTime());
+      app._now = Date.now();
+      asked.length = 0;
+      const draw = async (before) => {
+        app.updated(new Map(before === undefined ? [] : [["_path", before]]));
+        assert.match(text(app.render()), new RegExp(title));
+        for (let i = 0; i < 100 && app[`_${kind}Busy`]; i++) await waits(10);
+      };
+      app._path = path;
+      await draw("");
+      await draw();
+      assert.equal(asked.length, 1, `${kind}: na tela, não pede sem parar`);
+      app._path = "";
+      app.updated(new Map([["_path", path]]));
+      app._path = path;
+      await draw("");
+      assert.equal(asked.length, 2, `${kind}: ao voltar`);
+      t.mock.timers.setTime(new Date(2027, 0, 1, 0, 1).getTime());
+      app._now = Date.now();
+      await draw();
+      await draw();
+      assert.equal(asked.length, 3, `${kind}: no dia seguinte, uma vez`);
+    }
+    assert.match(text(app.render()), /01\/01\/2027 às 00:01/, "a hora do Relatório é a dos números dele");
+    t.mock.timers.setTime(new Date(2027, 0, 1, 9, 30).getTime());
+    app._now = Date.now();
+    assert.match(text(app.render()), /01\/01\/2027 às 00:01/);
+  });
+
   it("A seguir with several at the same time: the time once, each one on its line", async () => {
     const app = await open();
     const s = new Date(2026, 10, 17, 18, 0);

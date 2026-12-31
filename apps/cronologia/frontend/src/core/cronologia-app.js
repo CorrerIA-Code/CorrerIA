@@ -438,6 +438,11 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
         grid.scrollTop = hour * HOUR_H;
       }
     }
+    // Ao voltar para os Gráficos ou o Relatório, os números de agora: ficavam os da primeira vez que a tela abriu
+    if (changed.has("_path")) {
+      const kind = { graficos: "graf", relatorio: "rel" }[this._view().name];
+      if (kind && this[`_${kind}Data`] && !this[`_${kind}Busy`]) this._loadReportChart(kind, true);
+    }
     if (changed.has("_path") && this._view().name === "more") {
       // the tab bar scrolls sideways on narrow screens: keep the open tab in sight
       const bar = this.renderRoot.querySelector(".more-tabs");
@@ -579,10 +584,10 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     else if ((view.name === "graficos" || view.name === "relatorio") && this._dataFailedToOpen()) {
       page = html`<section class="page">${this._renderHead(view.name === "graficos" ? "Gráficos" : "Relatório", null, this._cardData(), !this._desk)}</section>`;
     } else if (view.name === "graficos") {
-      if (!this._grafData && !this._grafBusy && !this._grafErr) this._loadReportChart("graf");
+      if (this._reportMissing("graf")) this._loadReportChart("graf", true);
       page = renderCronologiaCharts(this, icon);
     } else if (view.name === "relatorio") {
-      if (!this._relData && !this._relBusy && !this._relErr) this._loadReportChart("rel");
+      if (this._reportMissing("rel")) this._loadReportChart("rel", true);
       page = renderCronologiaReport(this, icon);
     } else if (view.name === "more") page = this._renderMore();
     else if (view.name === "rewards") page = this._renderRewards();
@@ -648,6 +653,13 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     return q.toString();
   }
 
+  /** Os Gráficos (graf) ou o Relatório (rel) sem os dados, ou com os de um dia que já virou. */
+  _reportMissing(kind) {
+    if (this[`_${kind}Busy`] || this[`_${kind}Err`]) return false;
+    const at = this[`_${kind}At`];
+    return !this[`_${kind}Data`] || (!!at && !sameDay(new Date(at), new Date()));
+  }
+
   async _loadReportChart(kind, force = false) {
     if (!this.api || !this.api.reportData) return;
     const isChart = kind === "graf";
@@ -674,6 +686,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
       const res = await this.api.reportData(qs);
       if (this[keyProp] !== qs) return;
       this[dataProp] = res;
+      this[isChart ? "_grafAt" : "_relAt"] = Date.now();
     } catch (e) {
       if (this[keyProp] !== qs) return;
       this[errProp] = didNotCome(e, "CronologIA"); // Com o Tentar de novo (antes, «Failed to fetch», e mais nada)
