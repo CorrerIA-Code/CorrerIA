@@ -1134,6 +1134,18 @@ class TestMiles(BenScreen):
         self.click('#sheets [data-a="fben-excluir"]')
         self.assertIn("Voa Mais · Ana sai da lista, com os resgates.", self.sheet_text())
 
+    def test_salvar_nao_corta_o_que_a_ia_leu(self):
+        """Só de abrir e salvar, a observação ficava nas 80 primeiras letras, e as trocas nas 15 primeiras."""
+        full = dict(FLIES, obs="A senha da central fica com a Ana. " * 8, vantagens=[f"Vantagem {i}" for i in range(20)], como=[f"Passo {i}" for i in range(9)],
+                    resgates=[{"nome": f"Cidade A – Cidade {i}", "milhas": 1000 * (i + 1)} for i in range(40)])
+        full["obs"] = full["obs"].strip()
+        self.open_asset([full])
+        self.click('#beneficios .miles-row [data-a="ben-editar"]')
+        self.click('#sheets [data-a="fben-salvar"]:not([data-mais])')
+        self.wait()
+        b = self.data()["beneficios"][0]
+        self.assertEqual({k: b[k] for k in ("obs", "vantagens", "como", "resgates")}, {k: full[k] for k in ("obs", "vantagens", "como", "resgates")})
+
 
 if __name__ == "__main__":
     unittest.main()

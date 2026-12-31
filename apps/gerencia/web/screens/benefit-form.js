@@ -269,7 +269,7 @@ function saveMiles(isOther) {
   const f = FBEN, name = String(f.nome || '').trim().slice(0, NAME);
   if (!name) { f.erro = 'nome'; renderSheet(); toast('Diga o programa.'); return; }
   const b = { id: f.id || 'bn-' + uid(), tipo: 'milhas', nome: name, origem: f.origem || '', ...milesBalance(f), usos: f.usos || [] };
-  for (const k of ['pessoa', 'nivel', 'obs']) if (String(f[k] || '').trim()) b[k] = String(f[k]).trim().slice(0, k === 'obs' ? 80 : 40);
+  for (const k of ['pessoa', 'nivel', 'obs']) if (String(f[k] || '').trim()) b[k] = String(f[k]).trim().slice(0, k === 'obs' ? TEXT : NAME);
   let url = String(f.url || '').trim();
   if (url && !/^[a-z]+:/i.test(url)) url = 'https://' + url;  // «programa.com.br», como a página de ofertas do banco
   if (url && !/^https?:\/\/[^\s.]+\.\S+$/i.test(url)) { f.erro = 'url'; renderSheet(); toast('Use o endereço da página, começando com https://'); return; }
@@ -277,7 +277,7 @@ function saveMiles(isOther) {
   if (String(f.prox_nivel || '').trim() && numInt(f.prox_pede) > 0) b.proximo = { nivel: String(f.prox_nivel).trim().slice(0, NAME), pede: numInt(f.prox_pede), tem: numInt(f.prox_tem), unidade: f.prox_unidade === 'trechos' ? 'trechos' : 'milhas' };
   const batches = (numInt(f.venc_qtd) > 0 && f.venc_data ? [{ qtd: numInt(f.venc_qtd), data: f.venc_data }] : []).concat(f.vencem_mais || []);
   if (batches.length) b.vencem = batches.sort((a, c) => String(a.data).localeCompare(String(c.data)));
-  for (const k of ['vantagens', 'resgates', 'como']) if ((f[k] || []).length) b[k] = f[k].slice(0, k === 'como' ? 5 : 15);
+  for (const k of ['vantagens', 'resgates', 'como']) if ((f[k] || []).length) b[k] = f[k];
   writeBenefit(f, b, isOther);
 }
 // grava o benefício (ou o programa de milhas); no Adicionar e abrir outro, o próximo com o mesmo tipo e o mesmo De onde vem (os cartões, a moeda e o
