@@ -9,7 +9,7 @@ import { CAT, D, G, MODE } from "../core/state.js";
 import { activeCategory } from "../helpers/offers.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, nothing, travar } from "../shared/lit.js";
-import { shrinks } from "./list-photo.js";
+import { shrinksAll } from "./list-photo.js";
 import { storeDist } from "./route.js";
 
 // as sugestões do campo da loja: as lojas do tipo da aba (na aba Online, os mercados)
@@ -24,7 +24,7 @@ SUG_SOURCES.pagoLojas = function(){
 $('flyer-file').addEventListener('change', function(){
   var inp = this, fileList = [].slice.call(inp.files || []);
   if (!fileList.length){ inp.value = ''; return; }
-  Promise.all(fileList.map(shrinks)).then(function(urls){
+  shrinksAll(fileList).then(function(urls){
     setEncSel(encSel.concat(urls)); inp.value = ''; renderEnc();
     $('flyer-msg').className = 'hint'; $('flyer-msg').textContent = (encSel.length > 1 ? encSel.length + ' fotos.' : '1 foto.') + ' Diga de qual loja é e toque em Ler com IA.';
     if (!$('flyer-store').value) $('flyer-store').focus();

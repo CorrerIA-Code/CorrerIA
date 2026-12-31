@@ -72,12 +72,14 @@ export function shrinks(f, side, q){  // Lado e q, para a foto de um item
     img.src = url;
   });
 }
+// várias de uma vez: o map direto passaria o número da foto como o tamanho dela
+export function shrinksAll(fileList){ return Promise.all(fileList.map(function(f){ return shrinks(f); })); }
 $('photo-file').addEventListener('change', function(){
   var inp = this, msg = $('photo-msg');
   if ($('photo-box').hidden || !$('fotoTxt').hidden) photosSel = [];
   var fileList = [].slice.call(inp.files || []);
   if (!fileList.length){ inp.value = ''; return; }
-  Promise.all(fileList.map(shrinks)).then(function(urls){
+  shrinksAll(fileList).then(function(urls){
     photosSel = photosSel.concat(urls); inp.value = ''; $('fotoTxt').value = '';
     opensPhoto('fotos');
   }, function(){ opensPhoto('fotos'); msg.className = 'hint err'; msg.textContent = 'Não consegui abrir essa foto. Use JPG ou PNG.'; inp.value = ''; });
