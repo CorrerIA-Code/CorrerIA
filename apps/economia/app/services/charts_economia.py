@@ -121,8 +121,7 @@ def expense(expenses, today, store_kind=None):
     nota lida vale pelo todo, e os itens dela não somam de novo (fonte «nota» × «item»). store_kind(nome) → «mercado», «farmacia»,
     «petshop» ou None; cada mês ganha `tipos` com o gasto de cada tipo (a loja sem tipo fica só no total)."""
     months = months_until(today)
-    by_month = {m: {} for m in months}
-    by_kind = {m: {} for m in months}
+    by_month, by_kind = {m: {} for m in months}, {m: {} for m in months}
     days, spelled = set(), {}  # {a loja sem acento nem maiúscula: o nome dela}: a mesma loja escrita de dois jeitos é uma só
     for d, es in ((expenses or {}).get("dias") or {}).items():
         if not _data_ok(d) or _month(d) not in by_month or not isinstance(es, list):
@@ -248,8 +247,7 @@ def economy_text(e):
 
 
 def _purchases_of(name, purchases):
-    """O que purchases ({o nome pela regra da lista, item_key: …}) tem do item: o igual ou o único com o nome inteiro dentro do outro."""
-    k = item_key(name)
+    k = item_key(name)  # purchases vem pela regra da lista; sem o igual, vale o único com o nome inteiro dentro do outro
     if k in purchases:
         return purchases[k]
     findings = [v for kk, v in purchases.items() if k and (f" {k} " in f" {kk} " or f" {kk} " in f" {k} ")]
