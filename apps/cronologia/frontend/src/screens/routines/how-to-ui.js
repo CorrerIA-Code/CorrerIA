@@ -50,8 +50,7 @@ export const HowMixin = (Base) =>
     /** O campo ao abrir a janela; ao Editar, a de antes também, para saber se mudou. */
     _sheetForm(ev = null) {
       const sheet = ev ? this._sheetFor(ev) : null;
-      // a lista de novo a cada janela: a folha pode ter acabado de ser escrita no MemorIA
-      if (!sheet && this._sheetsOn() && this._folhas && this._folhas.folhas) this._loadSheets(true);
+      if (!sheet) this._sheetsAtOpening();
       return { folha: sheet, folhaEra: sheet };
     }
 

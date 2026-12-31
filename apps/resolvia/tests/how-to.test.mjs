@@ -271,6 +271,27 @@ describe("a tela: Como se faz", () => {
     assert.equal(text(screen({})._renderSheetField({})), "", "desligado, sem o campo");
   });
 
+  it("a folha escrita agora no MemorIA aparece na janela seguinte, sem recarregar a tela", async () => {
+    const p = screen();
+    let sheets = [];
+    p.hass = { ...p.hass, callWS: async (m) => ({ tem: true, abre: "/x/folha/", erro: "", ...(m.lista ? { folhas: sheets } : {}) }) };
+    Object.assign(p, { _loadPoints: () => {}, _openSheet: (k, f) => (p._form = f) });
+    const settled = () => new Promise((r) => setTimeout(r, 5));
+    const l = p._list("todo.casa");
+    for (const open of [() => p._openEdit(l, p.item("todo.casa", "Lavar o quintal")), () => p._openAdd("todo.casa")]) {
+      sheets = [];
+      p._folhas = { tem: true, abre: "/x/folha/" };
+      open();
+      p._renderSheetField(p._form);
+      await settled();
+      assert.match(text(p._renderSheetField(p._form)), /Nenhuma folha no MemorIA\. Escreva lá/);
+      sheets = SHEETS;
+      open();
+      await settled();
+      assert.match(text(p._renderSheetField(p._form)), /Podar a roseira\s*Jardim/);
+    }
+  });
+
   it("quem não abre o MemorIA (Quem abre este módulo) não vê o botão nem as folhas de lá; a escolhida fica no campo", () => {
     const p = screen({ folhas_on: true }, { tem: true, abre: null, fechado: true });
     assert.equal(text(p._renderSheetField({})), "");

@@ -88,6 +88,7 @@ export const EditItem = (Base) => class extends Base {
     });
     this._semLugar = undefined;
     this._loadPoints();
+    this._sheetsAtOpening();
   }
 
   /**

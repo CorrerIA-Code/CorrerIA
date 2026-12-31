@@ -26,6 +26,11 @@ export const HowToMixin = (Base) =>
       this.requestUpdate();
     }
 
+    /** A cada janela que abre, a lista já lida vem de novo: a folha pode ter acabado de ser escrita no MemorIA. */
+    _sheetsAtOpening() {
+      if (this._sheetsOn() && this._folhas && this._folhas.folhas) this._loadSheets(true);
+    }
+
     /** O botão Como se faz de uma tarefa ou rotina; sem a folha, a chave ou o MemorIA, nada. */
     _renderHow(sheet, cls = "tag how-to") {
       const opens = sheet && this._sheetsOn() && this._folhas && this._folhas.abre;

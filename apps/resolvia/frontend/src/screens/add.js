@@ -65,6 +65,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
       ...extra,
     });
     this._semLugar = undefined; // Quem ligou a localização agora já não aparece
+    this._sheetsAtOpening();
     this.updateComplete.then(() => {
       const ta = this.renderRoot.querySelector(".sheet textarea");
       if (ta) ta.focus({ preventScroll: true }); // Sem pedir rolagem (a janela ainda está subindo)
