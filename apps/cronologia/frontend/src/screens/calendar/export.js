@@ -3,6 +3,7 @@ import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { otherButton, datesLine, datesText } from "../now/other-number.js";
 import { calColor } from "../family/calendar-owners.js";
 import { ymd, fromYmd, startOfDay, addDays, addMonths, isoLocal } from "../../helpers/util.js";
+import { sameDayAfter } from "../../../../rootfs/app/services/kinds.js";
 import { icon } from "../../helpers/icon.js";
 
 export const ExportScreen = (Base) => class extends Base {
@@ -13,9 +14,11 @@ export const ExportScreen = (Base) => class extends Base {
   _exportRange(range, { de: src, ate: until } = {}) {
     if (range === "outro") return [fromYmd(src), addDays(fromYmd(until), 1)];
     const t = startOfDay(new Date());
-    if (range === "3m") return [t, addMonths(t, 3)];
-    if (range === "year") return [addMonths(t, -12), addMonths(t, 12)];
-    return [t, addMonths(t, 12)];
+    // até o mesmo dia do mês lá na frente, inteiro: até o dia 1, os 3 meses pedidos em 31 de dezembro paravam em fevereiro
+    const ahead = (months) => addDays(sameDayAfter(t, months), 1);
+    if (range === "3m") return [t, ahead(3)];
+    if (range === "year") return [addMonths(t, -12), ahead(12)];
+    return [t, ahead(12)];
   }
 
   _renderExportSheet() {

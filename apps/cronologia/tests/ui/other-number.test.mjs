@@ -379,6 +379,22 @@ describe("as janelas: o nome primeiro e sempre aberto, as chaves em Opções", (
 });
 
 describe("o período do Exportar agenda com o Outro", () => {
+  it("os próximos 3 e 12 meses vão até o mesmo dia, inteiro, também no fim do mês", async (c) => {
+    const app = await newApp();
+    c.after(() => mock.timers.reset());
+    for (const [today, three, year, back] of [
+      [new Date(2026, 11, 31, 15), new Date(2027, 3, 1), new Date(2028, 0, 1), new Date(2025, 11, 1)],
+      [new Date(2026, 10, 30, 9), new Date(2027, 2, 1), new Date(2027, 11, 1), new Date(2025, 10, 1)], // 28/02, o último dia
+      [new Date(2027, 0, 15), new Date(2027, 3, 16), new Date(2028, 0, 16), new Date(2026, 0, 1)],
+    ]) {
+      mock.timers.reset();
+      mock.timers.enable({ apis: ["Date"], now: today.getTime() });
+      const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      assert.deepEqual(app._exportRange("3m"), [start, three]);
+      assert.deepEqual(app._exportRange("12m"), [start, year]);
+      assert.deepEqual(app._exportRange("year"), [back, year]);
+    }
+  });
   it("abre com as datas do que estava marcado e vai do De ao fim do Até", async () => {
     const app = await newApp();
     app._openExport();
