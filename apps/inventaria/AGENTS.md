@@ -15,7 +15,7 @@ por IA, fotos da internet, novidades dos produtos, Conversar e Falar.
   (`core`, `api`, `helpers`, `components`, `screens`, `styles`). O `tools/build.py` junta tudo em `app/web/`, a partir do `web/main.js` e, no CSS, do `web/order.json`: não
   edite os gerados. A prévia usa a mesma tela: se a mudança depende do servidor, imite em `preview/preview.js`.
 - **Os dados** ficam no banco `/data/inventaria.db` (`shared/python/database.py`) e as fotos em JPG. Um arquivo novo de dados da casa entra no `DOCS` e no `OF_BANK`.
-- **Quem abre**: nasce só para quem administra, porque o inventário tem os valores da casa. É conferido a cada pedido (`liberado()`, chamado no
+- **Quem abre**: nasce só para quem administra, porque o inventário tem os valores da casa. É conferido a cada pedido (`is_released()`, chamado no
   `dispatch`). O caminho para outro app passa pelo `whose_opener`.
 
 ## Os dados da casa nunca saem dela
