@@ -97,6 +97,8 @@ describe("o que a IA diz da conversa", () => {
       titulo: "Consulta da Ana", resumo: "- Um.\n- Dois.\n- Três.", nomes: { "1|0": "Médica", "2|1": "Ana" },
       fazer: [{ texto: "Voltar", data: "2027-01-08", hora: "15:30" }, { texto: "Pagar", data: "", hora: "" }, { texto: "Levar o exame", data: "2027-01-05", hora: "" }],
     });
+    const doses = readSaved({ titulo: "Consulta", resumo: "1.5 ml de dipirona se tiver febre\n2. Voltar em 15 dias", fazer: ["2.5 ml de xarope à noite"] });
+    assert.deepEqual([doses.resumo, doses.fazer[0].texto], ["- 1.5 ml de dipirona se tiver febre\n- Voltar em 15 dias", "2.5 ml de xarope à noite"], "a dose não é o número da linha");
     for (const d of [null, {}, { titulo: "x" }, { resumo: "x" }]) assert.throws(() => readSaved(d), { code: "formato" });
     assert.deepEqual(readSaved({ titulo: "a", resumo: "b" }).fazer, []);
   });

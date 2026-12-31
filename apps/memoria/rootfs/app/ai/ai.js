@@ -118,7 +118,7 @@ const recipeRequest = ({ titulo: title, texto: text }) =>
   ].join("\n");
 
 const rowsOf = (v) => (Array.isArray(v) ? v : typeof v === "string" ? v.split("\n") : []).filter((x) => typeof x === "string").map((x) => x.split("|").map((c) => c.replace(/\s+/g, " ").trim()));
-const noTopic = (t) => t.replace(/^(?:[-*•☐]|\d+[.)])\s*/, "").replace(/\*\*/g, "").trim();
+const noTopic = (t) => t.replace(/^(?:[-*•☐]|\d+[.)](?!\d))\s*/, "").replace(/\*\*/g, "").trim();
 
 /** O que a IA disse da conversa, conferido: {titulo, resumo, nomes: {"1|0": "Médica"}, fazer: [{texto, data, hora}]}. */
 export function readSaved(d) {
