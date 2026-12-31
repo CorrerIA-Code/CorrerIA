@@ -215,8 +215,9 @@ export class DueAlert {
     const has = (due) => due.today.length + due.soon.length > 0;
     if (!this.trying || this.trying.day !== day) this.trying = { day, since: now, late: now - at > LATE_MS };
     const nobody = s.people && !s.people.length;
-    // falta uma lista (o Home Assistant reiniciando), e o que vence nela ainda não se sabe: olha de novo daqui a um minuto
-    if (!nobody && !this.trying.first && this.missing().length && now - this.trying.since < TRY_FOR) return false;
+    // falta uma lista (o Home Assistant reiniciando), e o que vence nela ainda não se sabe: olha de novo daqui a um minuto, se ainda for hoje
+    const lastChance = toIsoDay(new Date(now.getTime() + 2 * 60_000)) !== day;
+    if (!nobody && !this.trying.first && !lastChance && this.missing().length && now - this.trying.since < TRY_FOR) return false;
     if (nobody || !has(dueToday(this.lists(), this.items, now, undefined, s.days))) {
       this.trying = null;
       this.store.markAlert("prazos", day);

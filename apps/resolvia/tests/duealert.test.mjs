@@ -249,6 +249,11 @@ describe("DueAlert", () => {
     assert.deepEqual(says(/da_ana/), ["• Trocar filtro\n\nSem Alexa: a lista não respondeu."]);
     assert.deepEqual(says(/do_beto/), ["• Trocar filtro\n\nSem Alexa e Google: as listas não responderam."]);
     assert.equal(await ofIt.tick(at(8, 31)), false, "um por dia");
+    // perto da meia-noite não dá para esperar: ele é de hoje
+    const night = house({ due_alert: true, due_alert_time: "23:30", due_alert_people: ["person.ana"] }, { lists, missing: () => [L("Alexa")] });
+    for (const m of [30, 45, 57]) assert.equal(await night.da.tick(at(23, m)), false);
+    assert.equal(await night.da.tick(at(23, 58)), true);
+    assert.deepEqual(night.notes().map((n) => n.service_data.message), ["• Trocar filtro\n\nSem Alexa: a lista não respondeu."]);
     // ela respondeu antes: sai na hora, inteiro
     const quick = house({ due_alert: true, due_alert_people: ["person.ana"] }, { lists, missing: () => out });
     assert.equal(await quick.da.tick(at(8, 0)), false);
