@@ -7,7 +7,7 @@ import { render } from "../core/render.js";
 import { persist } from "../core/save.js";
 import { S, clearDaysOff } from "../core/state.js";
 import { WEEKDAYS, LONG_MONTHS, addYm, activeIn, recurringDate, dateInMonth, monthDay, businessDay, capitalize, materialize, monthName, instance, recurringReceipts, sumDay, ymFrom, ymToday } from "../helpers/cash-math.js";
-import { MONTHS, NF2, brl, today, iso, merge, pData, parseNum, plural, uid } from "../helpers/format.js";
+import { MONTHS, NF2, brl, today, iso, merge, moneyNum, pData, parseNum, plural, uid } from "../helpers/format.js";
 import { classes, html, doMerge, live, chunks, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { ADDED, otherButton, afterTheOther, trashFooter } from "./benefit-form.js";
@@ -320,7 +320,7 @@ function hoursNotice() {
 export function saveTimeField(el) {
   const k = el.dataset.hora;
   if (k === 'fixo') { const v = el.value; persist(d => { d.ajustes.hora_fixo = v; }, v ? 'Fixo do salário escolhido' : 'Sem fixo'); return; }
-  const txt = String(el.value || '').trim(), n = txt ? parseNum(txt.replace(/^R\$\s*/i, '')) : 0;
+  const txt = String(el.value || '').trim(), n = txt ? (k === 'valor' ? moneyNum : parseNum)(txt) : 0;
   const [lim, key, msg] = k === 'valor' ? [100000, 'hora_valor', 'Valor da hora salvo'] : [MAX_HOURS, 'hora_mes', 'Estimativa salva'];
   if (!Number.isFinite(n) || n < 0 || n > lim) { toast(k === 'valor' ? 'Use um valor de R$ 0 a R$ 100.000.' : `Use de 0 a ${MAX_HOURS} horas.`); render(); return; }
   if (round2(n) === round2(S.d.ajustes[key] ?? (k === 'mes' ? HOURS_EST : 0))) return;
