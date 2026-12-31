@@ -560,11 +560,11 @@ export class MockApi {
   async memoriaIa(action, p = {}) {
     const m = (this._memIa = this._memIa || [{ id: "m1", texto: "O café é sempre o da marca azul", em: "2026-11-02T09:30:00-0300", app: "MemorIA", quem: "Ana" }]);
     if (action === "add") {
-      const text = String(p.texto || "").replace(/\s+/g, " ").trim().slice(0, 240);
+      const text = String(p.texto || "").replace(/\s+/g, " ").trim().slice(0, 4000);
       if (text.length < 3) throw new Error("Escreva o que é para lembrar.");
       m.push({ id: `m${m.length + 1}${Date.now()}`, texto: text, em: "2026-11-04T10:00:00-0300", app: "MemorIA", quem: "Ana" });
     } else if (action === "del") this._memIa = m.filter((x) => x.id !== p.frase);
-    return { lista: this._memIa.map((x) => ({ ...x })), max: 60 };
+    return { lista: this._memIa.map((x) => ({ ...x })), max: 1000 };
   }
 
   /** Quem abre este app: na prévia, a Ana administra. */

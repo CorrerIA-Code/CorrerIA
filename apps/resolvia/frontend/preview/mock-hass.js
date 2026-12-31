@@ -395,11 +395,11 @@ export function createMockHass(onChange) {
       if (/^resolvia\/memoria_ia\//.test(msg.type)) {
         const m = (window.__memIa = window.__memIa || [{ id: "m1", texto: "O café é sempre o da marca azul", em: "2026-11-02T09:30:00-0300", app: "ResolvIA", quem: "Ana" }]);
         if (msg.type.endsWith("/add")) {
-          const text = String(msg.texto || "").replace(/\s+/g, " ").trim().slice(0, 240);
+          const text = String(msg.texto || "").replace(/\s+/g, " ").trim().slice(0, 4000);
           if (text.length < 3) throw new Error("Escreva o que é para lembrar.");
           m.push({ id: `m${m.length + 1}${Date.now()}`, texto: text, em: "2026-11-04T10:00:00-0300", app: "ResolvIA", quem: "Ana" });
         } else if (msg.type.endsWith("/del")) window.__memIa = m.filter((x) => x.id !== msg.frase);
-        return { lista: window.__memIa.map((x) => ({ ...x })), max: 60 };
+        return { lista: window.__memIa.map((x) => ({ ...x })), max: 1000 };
       }
       if (msg.type === "resolvia/ai/chat") return { reply: "Na prévia eu só simulo a conversa. No ResolvIA, quem responde é a IA, com as suas listas.", actions: [], provider: "Google AI Task" };
       throw new Error(`unknown command ${msg.type}`);

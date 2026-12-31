@@ -280,16 +280,16 @@ export function apiDemo() {
     async chatDoAction(id, group, state) { const m = CHAT_DEMO.find(x => x.id === id); if (m) m.estado = Object.assign({}, m.estado, { [group]: state }); return { mensagens: clone(CHAT_DEMO) }; },
     async chatClear() { CHAT_DEMO.length = 0; return { mensagens: [] }; },
     // a Memória da IA: na prévia, fica na memória da página
-    async memoria() { this._mem = this._mem || [{ id: 'm1', texto: 'Padaria é sempre da categoria Alimentação', em: '2026-11-02T09:30:00-0300', app: 'GerencIA', quem: 'Ana' }]; return { lista: clone(this._mem), max: 60 }; },
+    async memoria() { this._mem = this._mem || [{ id: 'm1', texto: 'Padaria é sempre da categoria Alimentação', em: '2026-11-02T09:30:00-0300', app: 'GerencIA', quem: 'Ana' }]; return { lista: clone(this._mem), max: 1000 }; },
     async memoryChange(c) {
       await this.memoria();
       if (c.acao === 'apagar') this._mem = this._mem.filter(x => x.id !== c.id);
       else {
-        const t = String(c.texto || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+        const t = String(c.texto || '').replace(/\s+/g, ' ').trim().slice(0, 4000);
         if (t.length < 3) throw new Error('Escreva o que é para lembrar.');
         if (!this._mem.some(x => x.texto.toLowerCase() === t.toLowerCase())) this._mem.push({ id: 'm' + Date.now(), texto: t, em: new Date().toISOString(), app: 'GerencIA', quem: 'Ana' });
       }
-      return { lista: clone(this._mem), max: 60 };
+      return { lista: clone(this._mem), max: 1000 };
     },
     async spokenStatus() {
       const options = [{ id: 'stt.home_assistant_cloud', nome: 'Home Assistant Cloud', idioma: 'pt-BR', assistentes: ['Home Assistant'], preferido: true },
