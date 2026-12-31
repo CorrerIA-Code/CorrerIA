@@ -44,6 +44,13 @@ function realDay(y, m, d) {
   return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;
 }
 
+const JUST_PASSED = 60 * 86400000;
+/** O ano de um DD/MM: o da próxima vez que o dia chega (em dezembro, 05/01 é o mês que vem) ou, se ele passou há pouco, o que passou (em janeiro, 30/12 foi a semana passada). */
+function yearOfDay(m, d, today) {
+  const year = today.getFullYear();
+  return [year - 1, year, year + 1].find((y) => realDay(y, m, d) && today - new Date(y, m - 1, d) <= JUST_PASSED);
+}
+
 /** "AAAA-MM-DD" from what the AI wrote: 2026-11-09, 09/11/2026, 09/11, hoje, amanhã, ontem. */
 export function parseDate(v, now = new Date()) {
   const s = fold(v);
@@ -53,7 +60,7 @@ export function parseDate(v, now = new Date()) {
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
   let y, mo, d;
   if (m) [y, mo, d] = [+m[1], +m[2], +m[3]];
-  else if ((m = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(s))) [y, mo, d] = [m[3] ? +m[3] : base.getFullYear(), +m[2], +m[1]];
+  else if ((m = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(s))) [y, mo, d] = [m[3] ? +m[3] : yearOfDay(+m[2], +m[1], base), +m[2], +m[1]];
   if (!y || !realDay(y, mo, d)) throw err(`Data inválida: ${line(v, 40)}. Use AAAA-MM-DD (ou hoje, amanhã).`);
   return `${y}-${pad(mo)}-${pad(d)}`;
 }

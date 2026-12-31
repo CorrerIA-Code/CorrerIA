@@ -253,8 +253,11 @@ describe("ferramentas: dates and times", () => {
     assert.equal(parseDate("2026-12-1", NOW), "2026-12-01");
     assert.equal(parseDate("9/11/2027", NOW), "2027-11-09");
     assert.equal(parseDate("25/12", NOW), "2026-12-25");
+    assert.equal(parseDate("05/01", NOW), "2027-01-05", "em novembro, 05/01 é o janeiro que vem");
+    assert.equal(parseDate("30/12", local(2027, 1, 4, 9, 0)), "2026-12-30");
+    assert.deepEqual(["15/11", "10/02"].map((d) => parseDate(d, local(2026, 3, 1, 9, 0))), ["2026-11-15", "2026-02-10"], "em março, 15/11 é o que vem, e 10/02 passou há pouco");
     assert.equal(parseDate("hoje"), parseDate("hoje", new Date()));
-    for (const bad of ["31/02/2026", "2026-13-01", "semana que vem", "", null]) assert.throws(() => parseDate(bad, NOW), /Data inválida: .*Use AAAA-MM-DD/);
+    for (const bad of ["31/02/2026", "31/02", "2026-13-01", "semana que vem", "", null]) assert.throws(() => parseDate(bad, NOW), /Data inválida: .*Use AAAA-MM-DD/);
   });
   it("times: 14:30, 9h, 14h30, 9", () => {
     assert.equal(parseTime("14:30"), "14:30");
