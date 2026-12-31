@@ -79,8 +79,10 @@ export const MarkDone = (Base) => class extends Base {
     if (!done && c && (c.part || c.parts)) return this.partUndo(key, c);
     const person = this.quemFez(who);
     // the rest of a routine done in part: the points that are left, and the parts kept for Desfazer
-    const pid = o && o.k.kind === "rotina" ? this.partId(o) : "";
-    const pc = pid ? this.store.data.parts[pid] : null;
+    // (a já feita, marcada de novo por outro celular ou pela Conversa, continua sendo só o resto: as partes estão na marca)
+    const already = (done && c && !c.part && c.parts) || null;
+    const pid = already ? already.id : o && o.k.kind === "rotina" ? this.partId(o) : "";
+    const pc = already || (pid ? this.store.data.parts[pid] : null);
     const didRemove = this.boxDose(o, c, done);
     const { era: was, passa: passes } = done ? this.passTurn(o, c) : { era: null, passa: this.giveBackTurn(key.slice(0, key.lastIndexOf("|")), c) };
     this.store.setCheck(key, done ? { ...(at ? { at: new Date(at).toISOString() } : {}), by: person || who || by, kind, ...(frac ? { frac } : {}), ...(pc ? { parts: { ...pc, id: pid } } : {}), ...(didRemove ? { tirou: didRemove } : {}), ...(was ? { vez: was } : {}) } : null);

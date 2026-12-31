@@ -704,6 +704,20 @@ describe("Home: Feito em parte (1.91.0)", () => {
     home.rebuild();
     assert.equal(home.index.routines.find((x) => x.summary === "Lavar a louça").done.frac, 0.25);
   });
+  it("o resto marcado de novo (outro celular, a Conversa) continua valendo só o resto, e o Desfazer ainda traz a parte de volta", async () => {
+    const raw = { uid: "louca", summary: "Lavar a louça", start: "2026-11-02", end: "2026-11-03", rrule: "FREQ=DAILY", description: "#rotina\nPontos: 20" };
+    const { home, store } = setup({ events: { [CAL]: [raw] } });
+    const key = keyOf(raw);
+    const points = () => store.data.score.entries.map((e) => [e.who, e.points]);
+    await home.part(key, 0.5, "x", "Davi");
+    await home.check(key, true, "x", "rotina", "Aurora");
+    assert.deepEqual(points(), [["Davi", 10], ["Aurora", 10]]);
+    await home.check(key, true, "x", "rotina", "Aurora");
+    assert.deepEqual(points(), [["Davi", 10], ["Aurora", 10]]);
+    await home.check(key, false, "x", "rotina");
+    assert.deepEqual(points(), [["Davi", 10]]);
+    assert.equal(store.data.parts[key].done, 0.5);
+  });
   it("revisão: two parts at the same time (one that moves waits for the calendar): both are kept, one after the other", async () => {
     const raw = cloth();
     const { home, store } = setup({ events: { [CAL]: [raw] } });
