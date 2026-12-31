@@ -301,8 +301,9 @@ def edit_round(a):
         item_list = list(a.get("etapas") or []) + list(a.get("adicionar") or [])
         round_steps.edit_rounds({"acao": "salvar", "ronda": {"nome": a.get("nome"), "onde": a.get("por_comodo") is True, "resumo": a.get("objetivo") or "",
                                                    "etapas": [_stage_of(x, []) for x in item_list]}})
-        rid = next(iter(set(rounds.ROUNDS) - before))
-        txt = f"Ronda criada: {rounds.ROUNDS[rid]['nome']} ({_stages(rounds.ROUNDS[rid]['etapas'])})."
+        new_one = next(iter(set(rounds.ROUNDS) - before), "")
+        rid = new_one or _find_round(a.get("nome"))[0]  # o mesmo pedido de novo: o edit_rounds não cria outra igual
+        txt = f"{'Ronda criada' if new_one else 'Essa ronda já existe, igual'}: {rounds.ROUNDS[rid]['nome']} ({_stages(rounds.ROUNDS[rid]['etapas'])})."
     else:
         rid, r = _find_round(a.get("ronda"))
         changed = rid in round_steps.read_mine()["rondas"]
@@ -325,10 +326,12 @@ def edit_round(a):
             stages = [_stage_of(x, current) for x in a["etapas"]] if "etapas" in a else [dict(e) for e in current]
             for t in a.get("tirar") or []:
                 target = fold_keep_spaces(t)
-                stays = [e for e in stages if not (e.get("id") == t or fold_keep_spaces(e.get("titulo")) == target)]
-                if len(stays) == len(stages):
+                gone = [e for e in stages if e.get("id") == t] or [e for e in stages if fold_keep_spaces(e.get("titulo")) == target]
+                if not gone:
                     raise ValueError(f"A {r['nome']} não tem a etapa «{t}». As dela estão em correria_ver_ronda.")
-                stages = stays
+                if len(gone) > 1:
+                    raise ValueError(f"A {r['nome']} tem {len(gone)} etapas «{t}»: mande o código de uma ({', '.join(str(e.get('id')) for e in gone)}).")
+                stages = [e for e in stages if e is not gone[0]]
             for x in a.get("mudar_etapas") or []:
                 new_item = _stage_of(x, stages)
                 if "id" not in new_item:
