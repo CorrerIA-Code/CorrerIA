@@ -296,8 +296,8 @@ export async function dialogsClick(a, el, ev) {
     if (!v) { toast('Cole o endereço da página final.'); refuse($('#alexa-end')); return; }
     S.alexaIndo = true; render();
     const r = await alexaPost('entrar', { endereco: v }, 'Alexa ligada');
-    S.alexaIndo = false; delete S.num['alexa-end'];
-    if (r) { S.alexaUrl = ''; S.alexaListasPedidas = false; }
+    S.alexaIndo = false;
+    if (r) { delete S.num['alexa-end']; S.alexaUrl = ''; S.alexaListasPedidas = false; }
     render();
   } else if (a === 'alexa-sair') {
     const r = await alexaPost('sair', {}, '');
