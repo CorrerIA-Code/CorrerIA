@@ -70,14 +70,17 @@ export const cleanShowOnly = (raw) => ({
 
 /** Um jogo da resposta: {id, quando, hora: tem horário certo, campeonato, casa, fora, situacao, placar}; null no cancelado e no que veio pela metade. */
 export function cleanMatch(m) {
-  const when = Date.parse((m || {}).utcDate);
+  const noTime = (m || {}).status === "SCHEDULED";
+  // Sem a hora confirmada, ela vem 00:00 em UTC, e só o dia escrito vale: no Brasil ele virava o de antes
+  const onlyDay = noTime && /^(\d{4})-(\d\d)-(\d\d)T00:00(:00)?Z$/.exec(m.utcDate);
+  const when = onlyDay ? new Date(+onlyDay[1], onlyDay[2] - 1, +onlyDay[3], 12).getTime() : Date.parse((m || {}).utcDate);
   const [home, outside] = [cleanTeam(m && m.homeTeam), cleanTeam(m && m.awayTeam)];
   if (!Number.isInteger((m || {}).id) || !Number.isFinite(when) || !home || !outside || m.status === "CANCELLED") return null;
   const total = (m.score || {}).fullTime || {};
   const scoreboard = goals(total.home) == null || goals(total.away) == null ? null : [total.home, total.away];
   const situation = OVER.has(m.status) ? "acabou" : LIVE.has(m.status) ? "agora" : m.status === "POSTPONED" ? "adiado" : "vai";
   const league = m.competition || {};
-  return { id: m.id, quando: when, hora: m.status !== "SCHEDULED" && situation !== "adiado", campeonato: NAMES[league.code] || text(league.name, 60), casa: home.nome, fora: outside.nome, situacao: situation, placar: situation === "vai" || situation === "adiado" ? null : scoreboard };
+  return { id: m.id, quando: when, hora: !noTime && situation !== "adiado", campeonato: NAMES[league.code] || text(league.name, 60), casa: home.nome, fora: outside.nome, situacao: situation, placar: situation === "vai" || situation === "adiado" ? null : scoreboard };
 }
 
 const wrongKey = () => Object.assign(new Error("A football-data.org não aceitou a chave. Confira se ela foi copiada inteira."), { wait: HOUR });
