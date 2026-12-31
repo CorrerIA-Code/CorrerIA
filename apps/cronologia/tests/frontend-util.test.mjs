@@ -79,6 +79,12 @@ describe("util: text", () => {
   it("splitLinks: text and links in order (closing parenthesis left out of the link)", () => {
     assert.deepEqual(U.splitLinks("Veja https://x.com/a?b=1 e (http://y.br)."), [{ text: "Veja " }, { url: "https://x.com/a?b=1" }, { text: " e (" }, { url: "http://y.br" }, { text: ")." }]);
     assert.deepEqual(U.splitLinks("https://só.link"), [{ url: "https://só.link" }]);
+    // o ponto e a vírgula da frase não vão no endereço: com eles, a chamada não abria
+    assert.deepEqual(U.splitLinks("Sala: https://meet.exemplo.com/abc-def. Pauta em https://exemplo.com/a.pdf, ok?"), [
+      { text: "Sala: " }, { url: "https://meet.exemplo.com/abc-def" }, { text: ". Pauta em " }, { url: "https://exemplo.com/a.pdf" }, { text: ", ok?" },
+    ]);
+    assert.deepEqual(U.splitLinks("Link: https://… depois"), [{ text: "Link: https://… depois" }], "o que não é um endereço fica como texto");
+    assert.deepEqual(U.splitLinks("https://"), [{ text: "https://" }]);
     assert.deepEqual(U.splitLinks("sem link"), [{ text: "sem link" }]);
     assert.deepEqual(U.splitLinks(""), []);
     assert.deepEqual(U.splitLinks(null), []);

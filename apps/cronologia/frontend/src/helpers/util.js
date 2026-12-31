@@ -71,18 +71,27 @@ export const numberOnly = (e, negative = false) => {
 export const withAnd = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)}` : l[0] || "");
 export const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
-/** Splits text into plain parts and links (for descriptions). */
+const isAddress = (u) => {
+  try {
+    return !!new URL(u).host;
+  } catch {
+    return false;
+  }
+};
+
+/** Splits text into plain parts and links (for descriptions); o ponto, a vírgula e os outros sinais do fim da frase não são do endereço. */
 export function splitLinks(text) {
   const out = [];
-  const re = /https?:\/\/[^\s<>"')]+/g;
+  const s = text || "";
   let last = 0;
-  let m;
-  while ((m = re.exec(text || ""))) {
-    if (m.index > last) out.push({ text: text.slice(last, m.index) });
-    out.push({ url: m[0] });
-    last = m.index + m[0].length;
+  for (const m of s.matchAll(/https?:\/\/[^\s<>"')]+/g)) {
+    const url = m[0].replace(/[.,;:!?*\]}]+$/, "");
+    if (!isAddress(url)) continue;
+    if (m.index > last) out.push({ text: s.slice(last, m.index) });
+    out.push({ url });
+    last = m.index + url.length;
   }
-  if (last < (text || "").length) out.push({ text: text.slice(last) });
+  if (last < s.length) out.push({ text: s.slice(last) });
   return out;
 }
 
