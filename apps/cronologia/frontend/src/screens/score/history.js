@@ -53,9 +53,10 @@ export const ScoreHistory = (Base) =>
       const low = first.length ? Math.min(...first.map((l) => l.id)) : Infinity;
       const list = [...first, ...(this._extMore || []).filter((l) => l.id < low)];
       const total = Math.max(s.log_count || 0, list.length);
-      if (first.length && !this._extEnd && !this._extBusy && list.length < total) {
+      // Depois de uma falha, só com o placar novo do servidor: ele chega de novo quando a conexão volta
+      if (first.length && !this._extEnd && !this._extBusy && this._extFailed !== first && list.length < total) {
         const before = Math.min(...list.map((l) => l.id));
-        Promise.resolve().then(() => this._loadStatement(before, s.current));
+        Promise.resolve().then(() => this._loadStatement(before, s.current, first));
       }
       // O Abrir tudo e o Fechar tudo dos dias no título do cartão, à direita; o Procurar é o do alto da aba (o _searchRewards também olha estas
       // linhas)
@@ -118,7 +119,8 @@ export const ScoreHistory = (Base) =>
       return l.type === "fechou" ? base : [...base, ...this._extText(l)];
     }
 
-    async _loadStatement(before, period) {
+    /** `log`: a primeira página, a do placar de agora. */
+    async _loadStatement(before, period, log) {
       this._extBusy = true;
       this.requestUpdate();
       try {
@@ -127,6 +129,7 @@ export const ScoreHistory = (Base) =>
         this._extMore = [...(this._extMore || []), ...got.filter((l) => !seen.has(l.id))];
         if (got.length < 40 || !got.some((l) => l.id < before)) this._extEnd = true;
       } catch (err) {
+        this._extFailed = log;
         this._showToast(err.message);
       }
       this._extBusy = false;
