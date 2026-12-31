@@ -290,6 +290,7 @@
 /cronologia/rootfs/app/tables/speech-privacy.json
 /cronologia/rootfs/app/tables/vaccines.json
 /cronologia/rootfs/app/tables/weather-regions.json
+/cronologia/tests/_conversation.mjs
 /cronologia/tests/_old-app.mjs
 /cronologia/tests/_page.mjs
 /cronologia/tests/_pdf.mjs
@@ -309,6 +310,8 @@
 /cronologia/tests/chat-text.test.mjs
 /cronologia/tests/choice-keys.test.mjs
 /cronologia/tests/connection.test.mjs
+/cronologia/tests/conversation-mic.test.mjs
+/cronologia/tests/conversation.test.mjs
 /cronologia/tests/copy-files.test.mjs
 /cronologia/tests/correria-extra.test.mjs
 /cronologia/tests/data-notice.test.mjs
@@ -867,6 +870,7 @@
 /memoria/rootfs/app/tables/service-limits.json
 /memoria/rootfs/app/tables/speech-privacy.json
 /memoria/rootfs/app/tables/video-sites.json
+/memoria/tests/_conversation.mjs
 /memoria/tests/_old-app.mjs
 /memoria/tests/_page.mjs
 /memoria/tests/_pdf.mjs
@@ -885,6 +889,8 @@
 /memoria/tests/chat-text.test.mjs
 /memoria/tests/choice-keys.test.mjs
 /memoria/tests/connection.test.mjs
+/memoria/tests/conversation-mic.test.mjs
+/memoria/tests/conversation.test.mjs
 /memoria/tests/copy-files.test.mjs
 /memoria/tests/correria-extra.test.mjs
 /memoria/tests/data-notice.test.mjs
@@ -1185,6 +1191,7 @@
 /resolvia/rootfs/app/tables/phone-codes.json
 /resolvia/rootfs/app/tables/service-addresses.json
 /resolvia/rootfs/app/tables/speech-privacy.json
+/resolvia/tests/_conversation.mjs
 /resolvia/tests/_old-app.mjs
 /resolvia/tests/_page.mjs
 /resolvia/tests/_pdf.mjs
@@ -1205,6 +1212,8 @@
 /resolvia/tests/chat-text.test.mjs
 /resolvia/tests/choice-keys.test.mjs
 /resolvia/tests/connection.test.mjs
+/resolvia/tests/conversation-mic.test.mjs
+/resolvia/tests/conversation.test.mjs
 /resolvia/tests/copy-files.test.mjs
 /resolvia/tests/correria-extra.test.mjs
 /resolvia/tests/data-notice.test.mjs

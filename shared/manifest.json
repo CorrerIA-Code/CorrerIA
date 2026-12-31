@@ -1219,6 +1219,21 @@
     "cronologia",
     "memoria"
    ],
+   "_conversation.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "conversation.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "conversation-mic.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "frontend-chat.test.mjs": [
     "resolvia",
     "cronologia",
