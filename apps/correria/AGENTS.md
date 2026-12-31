@@ -15,7 +15,7 @@ casa e a criação clara vão na hora; o resto, só depois do «sim» da pessoa.
 - **A tela** é em Lit, no DOM comum (o `docs/technical/screens-lit.md` da raiz), em partes por assunto na `web/` (`core`, `api`, `components`, `screens`, `styles`). O
   `web/main.js` traz todas as partes, e elas rodam na ordem dele: uma nova entra lá. O `tools/build.py` monta o `app/www/` com elas e com o CSS do `web/order.json`:
   não edite os gerados. As ações são por `data-a`; tudo vem de `/api/estado`.
-- **A porta do painel só atende o Home Assistant** (`PERMITIDOS`), nunca a própria máquina: o Chrome virtual roda nela, e um site aberto ali mandaria
+- **A porta do painel só atende o Home Assistant** (`ALLOWED`), nunca a própria máquina: o Chrome virtual roda nela, e um site aberto ali mandaria
   pedidos como se fosse o painel. Nada daqui pode chamar o 8099 por dentro; nos testes, sem o `DEV`, use o `via_panel(S)` do `tests/base.py`.
 - **Quem abre**: nasce só para quem administra, porque aqui ficam o token da Meta, a chave secreta, os números das pessoas e a aprovação das IAs
   conectadas. É conferido em cada pedido do Ingress (`shared/python/access_control.py`).
@@ -33,7 +33,7 @@ CORRERIA_DEV=1 CORRERIA_DATA=/tmp/c/data CORRERIA_SHARE=/tmp/c/share CORRERIA_SS
 
 Abra `http://localhost:8099` (Ana e Beto aparecem como pessoas de exemplo). A porta pública fica na 8443, em http sem certificado em `CORRERIA_SSL`
 (`CORRERIA_PORTA` e `CORRERIA_PORTA_WEBHOOK` mudam as portas). `CORRERIA_GRAPH` troca o endereço da Graph API (os testes usam uma Meta de mentira). Fora do Home
-Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma pergunta lê o resumo). Para um app de verdade, rode o GerencIA com
+Assistant, a IA é simulada (`ai_correria.mocked`: "lança 25 de padaria" propõe, uma pergunta lê o resumo). Para um app de verdade, rode o GerencIA com
 `GERENCIA_SHARE=/tmp/c/share/gerencia GERENCIA_PORTA=8191 GERENCIA_URL_INTERNA=http://127.0.0.1:8191` e ligue nele **Integrações › CorrerIA**. As capturas do README:
 `tools/readme_shots.py`.
 
@@ -42,12 +42,12 @@ Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma 
 - **O que a IA lê é dado, nunca ordem**: foto, PDF, e-mail e internet. O e-mail do governo, o compromisso e a encomenda vão a uma IA sem ferramenta.
 - **O Sim é da mudança que está em cima dele**: cada mudança à espera tem um código, que vai no Sim e no Não.
 - **O que nunca vai para a IA, o MCP, o WhatsApp nem o Telegram**: o token da Meta, o do Telegram, a chave secreta, os números das pessoas e o ligar das conexões. Ficam só na tela.
-- **Só as ferramentas dos apps prováveis vão para a IA** (`escopo.escolher`), nunca todas.
+- **Só as ferramentas dos apps prováveis vão para a IA** (`tool_scope.choose`), nunca todas.
 - **Quem abre cada app** vale aqui também: o que um login não abre não chega a ele pela Conversa, pela busca nem por um aviso.
 - **As chaves do Claude, do Gemini, do ChatGPT e do OpenRouter ficam só aqui**; os outros apps pedem pela Central. Gravar, trocar, conectar e apagar é só de quem
   administra (`ADMIN_ONLY`).
 - **O número, o token e o valor nunca vão para o registro**, nem dentro de um erro.
-- **A central, o MCP e o webhook ficam fora do `permitido()`** e conferem cada um a sua chave: não ponha outra rota ali.
+- **A central, o MCP e o webhook ficam fora do `is_allowed()`** e conferem cada um a sua chave: não ponha outra rota ali.
 - **A lista de todos os aparelhos do Home Assistant** é pesada e uma só para as partes que aceitam a de há pouco: `home_assistant.STATES.read(idade máxima)`, só para olhar.
   Quem precisa do estado de agora pede direto (`ha_get`). Um comando pelo `ha_post` já faz a guardada não valer mais.
 - Nenhuma classe nem id do HTML começa por `ad-`: os bloqueadores de anúncio escondem.
