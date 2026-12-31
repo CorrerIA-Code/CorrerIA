@@ -310,6 +310,14 @@ class OnTheSpot(Base):
             S.COMB["rodando"] = True
         self.assertFalse(S.fuel_right_away(), "uma busca de cada vez")
         S.COMB["rodando"] = False
+        # a ANP fora do ar: o laço roda a cada minuto, e cada volta baixava tudo de novo
+        with unittest.mock.patch.object(S.fuel, "_files", side_effect=OSError("fora do ar")):
+            self.assertTrue(S.fuel_right_away())
+            self.wait()
+            self.assertFalse(S.fuel_right_away(), "um minuto depois, não")
+        self.assertTrue(S.fuel_right_away(datetime.now(timezone.utc) + timedelta(hours=7)), "horas depois, tenta de novo")
+        self.wait()
+        self.assertIsNone(S.COMB["falhou"], "deu certo")
         self.cfg(2, comb_cada=7, postos=False)
         self.assertFalse(S.fuel_right_away(), "com os postos desligados, não")
         S.write_json(S.FLYERS, {})

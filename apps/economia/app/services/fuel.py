@@ -22,7 +22,8 @@ FUEL = os.path.join(settings.DATA, "combustivel.json")
 ANP_PAGE = os.environ.get("OFERTAS_ANP", "")  # só para testes, no lugar da página da tabela
 COMB_DAYS = 3
 STALE_DAYS = 15  # a pesquisa é semanal e sai com uns dias de atraso: mais que isso, a tela diz de quando é
-COMB = {"rodando": False, "erro": "", "erro_mapa": ""}
+FAILED_WAIT_H = 6  # a ANP que não respondeu: a busca sozinha tenta de novo depois disso; o Atualizar da tela, na hora
+COMB = {"rodando": False, "erro": "", "erro_mapa": "", "falhou": None}
 _comb_lock = threading.Lock()
 
 
@@ -50,12 +51,12 @@ def fuel_fetch(city, uf, radius=0, map_only=False):
             rows += anp.download(_allowed(url), city, uf, other_ones=other_ones)
         data_files.write_json(FUEL, {"cidade": city, "uf": uf, "outras": other_ones, "buscado_em": dates.now(), "linhas": rows, "arquivos": urls})
         numbers.comb_month_record(city, uf, rows)
-        COMB["erro"] = "" if rows else f"A ANP não tem postos pesquisados em {city} nas últimas semanas."
+        COMB.update(falhou=None, erro="" if rows else f"A ANP não tem postos pesquisados em {city} nas últimas semanas.")
     except settings.SearchError as e:
-        COMB["erro"] = str(e)
+        COMB.update(falhou=datetime.now(timezone.utc), erro=str(e))
     except Exception as e:  # noqa: BLE001
         settings.log(f"ANP: {e}")
-        COMB["erro"] = "Não consegui abrir os preços da ANP agora."
+        COMB.update(falhou=datetime.now(timezone.utc), erro="Não consegui abrir os preços da ANP agora.")
     finally:
         COMB["rodando"] = False
 
@@ -201,7 +202,7 @@ def fuel_right_away(now_=None):
     outra cidade). Devolve True quando começou uma busca."""
     cfg = config.load_config()
     days = comb_each(cfg)
-    if not days or not gas_stations_on(cfg):
+    if not days or not gas_stations_on(cfg) or COMB["falhou"] and (now_ or datetime.now(timezone.utc)) - COMB["falhou"] < timedelta(hours=FAILED_WAIT_H):
         return False
     city, uf = fuel_city(cfg)
     if not city:
