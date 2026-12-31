@@ -20,9 +20,10 @@ import { attachmentInfo } from "../routes/photos.js";
 import { publishPresence } from "../integrations/presence.js";
 import {
   TOKEN, SHARE_DIR, store, PHOTO_DIR, stored, todoStates, notifyData, repeatOn, historyLog, scoreboard, roomsOn, equipsOn, assetsOn, itemsOn,
-  ownersOn, isTimeOn, splitOnMark, sheetsOn, sheets, repairsAreOn, HA_REST, ai, userOf, adminsOnly, ages,
+  ownersOn, isTimeOn, splitOnMark, sheetsOn, sheets, repairsAreOn, HA_REST, ai, userOf, adminsOnly, ages, tables,
 } from "./context.js";
 import { taskKey } from "../helpers/task-key.js";
+import { SENSOR_LIMITS } from "../shared/sensor-lists.js";
 
 export const restore = new Restore({ ha: haApp, store, recurring, states: todoStates, log, historico: historyLog });
 export const inventaria = new Inventaria({ shareDir: SHARE_DIR, log, enabled: roomsOn, items: itemsOn, bens: assetsOn, soBens: () => assetsOn() && !equipsOn(), onChange: () => {
@@ -33,7 +34,7 @@ export const inventaria = new Inventaria({ shareDir: SHARE_DIR, log, enabled: ro
     notifyData({ comodos: true });
   } });
 // Sensores no Home Assistant: atrasados, vence hoje e compras, with the same switch of sensor.resolvia_ia_hoje
-export const taskSensors = new TaskSensors({ rest: HA_REST, token: TOKEN, log, enabled: () => store.prefs.app.sensors_on === true, lists: dueLists, items: recurring.items, dueOn: () => store.prefs.app.due_off !== true, ownersOn: () => store.prefs.app.owners_on === true, idades: () => ages.all(), parada: () => staleAfter(store.prefs.app) });
+export const taskSensors = new TaskSensors({ rest: HA_REST, token: TOKEN, log, enabled: () => store.prefs.app.sensors_on === true, lists: dueLists, items: recurring.items, dueOn: () => store.prefs.app.due_off !== true, ownersOn: () => store.prefs.app.owners_on === true, idades: () => ages.all(), parada: () => staleAfter(store.prefs.app), limits: () => tables.data(SENSOR_LIMITS) });
 
 export const tools = new Tools({
   // The reading of a photo or a PDF by the AI of this app (the same of Fotos e mensagens), for resolvia_ler_arquivo

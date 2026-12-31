@@ -16,8 +16,8 @@ import { datesInfo } from "../data/store.js";
 import { STALE_DAYS } from "../services/per-task.js";
 import { foldTrim } from "../shared/text.js";
 import { toIsoDay } from "../shared/dates.js";
+import { fitList } from "../shared/sensor-lists.js";
 
-const MAX = 30;
 const DAY = 86400000;
 export const SENSOR_IDS = ["sensor.resolvia_atrasados", "sensor.resolvia_vence_hoje", "sensor.resolvia_paradas", "binary_sensor.resolvia_compras"];
 const GONE = "apagado";
@@ -33,9 +33,11 @@ export function isShopping(id, l) {
 /**
  * What the sensors say. lists: Map entity_id -> {name, features, prefs}; items: Map entity_id -> items (with the
  * deadlines of the app); dueOn: Controlar prazos; ownersOn: De quem é (prefs.owner of each list); idades: when each
- * pending item was first seen ({todo.x: {uid: ms}}, data/ages.js), for the paradas (without it, no sensor of paradas).
+ * pending item was first seen ({todo.x: {uid: ms}}, data/ages.js), for the paradas (without it, no sensor of paradas);
+ * limits: the table with how much Home Assistant keeps (without it, the lists go whole).
  */
-export function sensorStates(lists, items, { now = new Date(), dueOn = true, ownersOn = false, idades: ages = null, parada: staleDays = STALE_DAYS } = {}) {
+export function sensorStates(lists, items, { now = new Date(), dueOn = true, ownersOn = false, idades: ages = null, parada: staleDays = STALE_DAYS, limits = null } = {}) {
+  const fit = (attributes, key) => (limits ? fitList(attributes, key, limits) : attributes);
   const today = toIsoDay(now);
   const late = [];
   const due = [];
@@ -75,7 +77,7 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
   const shopping = {
     "binary_sensor.resolvia_compras": {
       state: shop.length ? "on" : "off",
-      attributes: { friendly_name: "ResolvIA: compras", icon: shop.length ? "mdi:cart" : "mdi:cart-outline", quantidade: shop.length, listas: [...shopLists], itens: shop.slice(0, MAX) },
+      attributes: fit({ friendly_name: "ResolvIA: compras", icon: shop.length ? "mdi:cart" : "mdi:cart-outline", quantidade: shop.length, listas: [...shopLists], itens: shop }, "itens"),
     },
   };
   // As paradas, as dos Gráficos, da mais velha para a mais nova
@@ -83,7 +85,7 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
     ? {
         "sensor.resolvia_paradas": {
           state: stale.length,
-          attributes: { friendly_name: "ResolvIA: paradas", icon: "mdi:timer-sand", unit_of_measurement: "tarefas", state_class: "measurement", itens: stale.slice(0, MAX).map(([, t]) => t) },
+          attributes: fit({ friendly_name: "ResolvIA: paradas", icon: "mdi:timer-sand", unit_of_measurement: "tarefas", state_class: "measurement", itens: stale.map(([, t]) => t) }, "itens"),
         },
       }
     : {};
@@ -95,11 +97,11 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
   return {
     "sensor.resolvia_atrasados": {
       state: late.length,
-      attributes: { friendly_name: "ResolvIA: atrasados", icon: "mdi:alert-circle-outline", unit_of_measurement: "tarefas", state_class: "measurement", tarefas: late.slice(0, MAX), ...(ownersOn ? { por_pessoa: byPerson } : {}) },
+      attributes: fit({ friendly_name: "ResolvIA: atrasados", icon: "mdi:alert-circle-outline", unit_of_measurement: "tarefas", state_class: "measurement", tarefas: late, ...(ownersOn ? { por_pessoa: byPerson } : {}) }, "tarefas"),
     },
     "sensor.resolvia_vence_hoje": {
       state: due.length,
-      attributes: { friendly_name: "ResolvIA: vence hoje", icon: "mdi:calendar-today", unit_of_measurement: "tarefas", state_class: "measurement", tarefas: due.slice(0, MAX) },
+      attributes: fit({ friendly_name: "ResolvIA: vence hoje", icon: "mdi:calendar-today", unit_of_measurement: "tarefas", state_class: "measurement", tarefas: due }, "tarefas"),
     },
     ...stops,
     ...shopping,
@@ -107,9 +109,9 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
 }
 
 export class TaskSensors {
-  /** {rest, token, log, enabled: () => bool, lists: () => Map, items: Map, dueOn: () => bool, ownersOn: () => bool, idades: () => object, parada: () => dias} */
-  constructor({ rest, token, log, enabled, lists, items, dueOn, ownersOn = () => false, idades: ages = () => null, parada: staleDays = () => STALE_DAYS }) {
-    Object.assign(this, { rest, token, log, enabled, lists, items, dueOn, ownersOn, idades: ages, parada: staleDays });
+  /** {rest, token, log, enabled: () => bool, lists: () => Map, items: Map, dueOn: () => bool, ownersOn: () => bool, idades: () => object, parada: () => dias, limits: () => table} */
+  constructor({ rest, token, log, enabled, lists, items, dueOn, ownersOn = () => false, idades: ages = () => null, parada: staleDays = () => STALE_DAYS, limits = () => null }) {
+    Object.assign(this, { rest, token, log, enabled, lists, items, dueOn, ownersOn, idades: ages, parada: staleDays, limits });
     this.last = {};
     this.timer = null;
     this.warned = false;
@@ -126,7 +128,7 @@ export class TaskSensors {
 
   async publish(now = new Date()) {
     if (!this.rest || !this.token || !this.enabled()) return;
-    const states = sensorStates(this.lists(), this.items, { now, dueOn: this.dueOn(), ownersOn: this.ownersOn(), idades: this.idades(), parada: this.parada() });
+    const states = sensorStates(this.lists(), this.items, { now, dueOn: this.dueOn(), ownersOn: this.ownersOn(), idades: this.idades(), parada: this.parada(), limits: this.limits() });
     // O que saiu (o Controlar prazos desligado) é apagado do Home Assistant, uma vez
     for (const id of SENSOR_IDS) {
       if (id in states || this.last[id] === GONE) continue;

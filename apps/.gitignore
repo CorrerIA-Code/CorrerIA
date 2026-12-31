@@ -1175,6 +1175,7 @@
 /resolvia/rootfs/app/shared/remind.js
 /resolvia/rootfs/app/shared/retry.js
 /resolvia/rootfs/app/shared/security.js
+/resolvia/rootfs/app/shared/sensor-lists.js
 /resolvia/rootfs/app/shared/session.js
 /resolvia/rootfs/app/shared/speech-privacy.js
 /resolvia/rootfs/app/shared/store-base.js
@@ -1191,6 +1192,7 @@
 /resolvia/rootfs/app/tables/holidays.json
 /resolvia/rootfs/app/tables/phone-codes.json
 /resolvia/rootfs/app/tables/service-addresses.json
+/resolvia/rootfs/app/tables/service-limits.json
 /resolvia/rootfs/app/tables/speech-privacy.json
 /resolvia/tests/_conversation.mjs
 /resolvia/tests/_old-app.mjs

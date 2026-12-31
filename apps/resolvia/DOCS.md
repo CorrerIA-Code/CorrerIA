@@ -681,6 +681,8 @@ Quando o Home Assistant reinicia, ele esquece os sensores: o ResolvIA confere a 
 - `binary_sensor.resolvia_compras`: ligado quando uma lista de compras (a de ícone de carrinho, ou com compra, mercado ou feira no nome) tem algo para comprar, com os itens nos atributos.
 - `sensor.resolvia_ia_hoje`: os pedidos à IA de hoje, com os erros, o limite e os tokens estimados. Só com o **Usar IA** ligado.
 
+Uma lista muito comprida vai até o tamanho que o Home Assistant guarda, e `mais` diz quantos ficaram de fora.
+
 Valem as listas que aparecem. Com **Controlar prazos** desligado, os dois sensores de prazo saem. O Home Assistant guarda o histórico longo dos três que contam tarefas e desenha o gráfico de estatística.
 
 Exemplos: ao chegar em casa, se `sensor.resolvia_atrasados` for maior que 0, a Alexa diz quantos são. Ao entrar na zona do mercado, com `binary_sensor.resolvia_compras` ligado, o celular recebe os itens (`{{ state_attr('binary_sensor.resolvia_compras', 'itens') | map(attribute='item') | join(', ') }}`). Quando Beto chega em casa com tarefas atrasadas nas listas dele, só o celular dele avisa:

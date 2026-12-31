@@ -30,6 +30,7 @@ import { Correria, storedScreen } from "../shared/correria.js";
 import { VERSION } from "../helpers/version.js";
 import { log } from "../shared/http.js";
 import { TABLE as PHONES, checkPhoneCodes, houseDial, usePhoneCodes } from "../shared/phone-codes.js";
+import { SENSOR_LIMITS, checkSensorLimits } from "../shared/sensor-lists.js";
 
 export const DEV = process.env.RESOLVIA_DEV === "1";
 export const PORT = Number(process.env.PORT || 8099);
@@ -74,7 +75,7 @@ export const fetchHolidays = () => (needsHolidays() ? holidaysApi.atualizar().ca
 // As datas de quando a BrasilAPI não responde e o prazo da lei para reclamar de um serviço (shared/live-tables.js): a que veio com o módulo ou a mais nova do GitHub, uma vez por dia
 const ADDRESSES = "service-addresses";
 export const tables = new LiveTables({
-  valid: { holidays: checkHolidays, "consumer-law": checkConsumerLaw, [PHONES]: checkPhoneCodes, [AI_ERRORS]: checkAiErrors, [API_VERSIONS]: checkApiVersions(["brasilapi_holidays"]), [ADDRESSES]: (data) => checkAddresses(data, domainsOf("brasilapi")) },
+  valid: { holidays: checkHolidays, "consumer-law": checkConsumerLaw, [PHONES]: checkPhoneCodes, [AI_ERRORS]: checkAiErrors, [SENSOR_LIMITS]: checkSensorLimits, [API_VERSIONS]: checkApiVersions(["brasilapi_holidays"]), [ADDRESSES]: (data) => checkAddresses(data, domainsOf("brasilapi")) },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
   saved: path.join(DATA_DIR, "tabelas"),
   log,
@@ -91,8 +92,8 @@ useTables();
 export const TABLE_TITLES = { holidays: "Feriados nacionais", "consumer-law": "Prazos do Código do Consumidor" };
 const IN_USE = { holidays: () => needsHolidays(), "consumer-law": () => repairsAreOn() };
 const tablesInUse = () => Object.fromEntries(Object.entries(TABLE_TITLES).filter(([name]) => IN_USE[name]()));
-/** Uma vez por dia, com alguma em uso ou com Usar IA ligado: as palavras dos erros da IA não têm linha no cartão. */
-export const refreshTables = () => (Object.keys(tablesInUse()).length || store.prefs.app.ai_off !== true ? tables.refresh() : Promise.resolve());
+/** Uma vez por dia, com alguma em uso, com Usar IA ligado (as palavras dos erros da IA) ou com os sensores (o tamanho das listas): essas não têm linha no cartão. */
+export const refreshTables = () => (Object.keys(tablesInUse()).length || store.prefs.app.ai_off !== true || store.prefs.app.sensors_on === true ? tables.refresh() : Promise.resolve());
 /** O que a tela recebe: o cartão Tabelas, só com o que usa alguma ligado, e as datas e o prazo com que ela faz a mesma conta. */
 export const tablesForScreen = () => ({ tables: tables.list(tablesInUse()), holidayRules: holidayRules(), consumerLaw: tables.data("consumer-law"), dial: houseDial() });
 // O retrato de cada dia e cada conclusão (quando, quem, no prazo), no banco (data/history.js), para os gráficos de tendência

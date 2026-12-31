@@ -1,7 +1,9 @@
 // Sensores no Home Assistant: atrasados, vence hoje e compras (integrations/sensors.js).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { sensorStates, isShopping, TaskSensors, SENSOR_IDS } from "../rootfs/app/integrations/sensors.js";
+import { checkSensorLimits } from "../rootfs/app/shared/sensor-lists.js";
 
 const NOW = new Date(2026, 10, 6, 8, 30); // Fri 6/11/2026 08:30, local
 const F_DUE = 16;
@@ -86,6 +88,24 @@ describe("sensors: what they say", () => {
     assert.deepEqual([p.attributes.unit_of_measurement, p.attributes.friendly_name], ["tarefas", "ResolvIA: paradas"]);
     assert.deepEqual([15, 40, 300].map((n) => sensorStates(LISTS, ITEMS, { now: NOW, idades: ages, parada: n })["sensor.resolvia_paradas"].state), [4, 2, 0], "o Parada depois de da casa");
     assert.deepEqual(Object.keys(sensorStates(LISTS, ITEMS, { now: NOW, idades: ages, dueOn: false })), ["sensor.resolvia_paradas", "binary_sensor.resolvia_compras"]);
+  });
+  // Quem vai ao mercado recebe a lista inteira no celular: só o que passa do que o Home Assistant guarda fica de fora, e o «mais» diz quantos
+  it("the lists go whole; past what Home Assistant keeps, mais says how many stayed out", () => {
+    const table = JSON.parse(fs.readFileSync(new URL("../rootfs/app/tables/service-limits.json", import.meta.url), "utf8")).data;
+    checkSensorLimits(table);
+    for (const [n, left] of [[31, false], [900, true]]) {
+      const many = new Map([["todo.mercado", Array.from({ length: n }, (_, i) => item(`Item ${i}`, "2026-11-05"))], ["todo.casa", Array.from({ length: n }, (_, i) => item(`Tarefa ${i}`, "2026-11-06"))]]);
+      const ages = { "todo.casa": Object.fromEntries(many.get("todo.casa").map((t) => [t.uid || t.summary, NOW.getTime() - 60 * 86400000])) };
+      const s = sensorStates(LISTS, many, { now: NOW, idades: ages, limits: table });
+      for (const [id, key] of [["binary_sensor.resolvia_compras", "itens"], ["sensor.resolvia_atrasados", "tarefas"], ["sensor.resolvia_vence_hoje", "tarefas"], ["sensor.resolvia_paradas", "itens"]]) {
+        const a = s[id].attributes;
+        assert.equal(a[key].length + (a.mais || 0), n, id);
+        assert.equal(!!a.mais, left, id);
+        assert.ok(Buffer.byteLength(JSON.stringify(a)) <= table.home_assistant.atributos_bytes, id);
+      }
+      assert.equal(sensorStates(LISTS, many, { now: NOW })["binary_sensor.resolvia_compras"].attributes.itens.length, n, "sem a tabela, inteira");
+    }
+    for (const bad of [null, {}, { home_assistant: { atributos_bytes: 10 } }, { home_assistant: { atributos_bytes: "16384" } }]) assert.throws(() => checkSensorLimits(bad), /atributos_bytes/);
   });
   // Desligado, o sensor sai, não fica em 0
   it("Controlar prazos off: no sensor of deadlines (the shopping stays)", () => {

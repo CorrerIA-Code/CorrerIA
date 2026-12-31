@@ -707,6 +707,9 @@
     "resolvia",
     "cronologia",
     "memoria"
+   ],
+   "sensor-lists.js": [
+    "resolvia"
    ]
   },
   "python": {
@@ -2064,7 +2067,8 @@
     "gerencia",
     "inventaria",
     "memoria",
-    "odisseia"
+    "odisseia",
+    "resolvia"
    ],
    "ai-errors.json": [
     "resolvia",
