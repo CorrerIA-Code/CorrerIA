@@ -44,6 +44,15 @@ class Size(Scenario):
         self.assertEqual(t("Lenço Umedecido Flor 50 Unidades Pack 3 Unidades"), (150.0, "un"))
         self.assertEqual(t("Lenço Umedecido Flor Fardo 3 Unidades 50 Unidades"), (150.0, "un"))
 
+    def test_os_rolos_de_papel(self):
+        t = self.S.name_size
+        for name, meters in (("30m 4 Rolos", 120), ("30m 12 Rolos", 360), ("4 Rolos 30m", 120), ("12 rolos de 30 metros", 360), ("com 12 rolos 30m", 360),
+                             ("30m c/ 12", 360), ("30m x 10cm 12 Rolos", 360), ("30m 1 Rolo", 30), ("Rolo 30m", 30), ("30m 12 Rolos Leve 12 Pague 11", 360),
+                             ("Leve 12 Pague 11 Rolos 30m", 360), ("Pague 11 Rolos Leve 12 Rolos 30m", 360), ("12x30m 12 Rolos", 360)):
+            self.assertEqual(t(f"Papel Higiênico Flor {name}"), (meters, "m"), name)
+        self.assertEqual(t("Barbante Flor 2 Rolos 600g"), (0.6, "kg"), "só o metro é de cada rolo")
+        self.assertEqual(t("Saco de Lixo Flor 2 Rolos 50 L"), (50, "L"))
+
     def test_o_kit_de_um_tamanho_pequeno(self):
         S = self.S
         self.assertEqual(S.qty_ok(0.0035), 0.0035, "3,5 g não vira zero")
