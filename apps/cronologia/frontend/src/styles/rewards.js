@@ -315,7 +315,7 @@ export const rewardsStyles = css`
   /* Todos (feito por todos): o ícone das pessoas, sem a cor de uma pessoa */
   .qw-btn.everyone {
     background: var(--rv-surface-2);
-    color: var(--rv-accent);
+    color: var(--rv-accent-ink);
   }
   .qw-btn.everyone .i {
     width: 20px;
@@ -327,7 +327,7 @@ export const rewardsStyles = css`
   }
   .who-btn.everyone .avatar {
     background: var(--rv-accent-soft, var(--rv-surface));
-    color: var(--rv-accent);
+    color: var(--rv-accent-ink);
   }
   .who-btn.everyone .avatar .i {
     width: 17px;

@@ -147,6 +147,20 @@ describe("1.221.0: os consertos das telas", () => {
     assert.match(CAL, /@container \(max-width: 52px\) \{ \.tg-ev b, \.tg-ev\.single b \{ display: block; max-height: calc\(var\(--ls, 1\) \* 14\.4px\);[^}]*\} \.tg-ev small \{ display: none; \} \.tg-ev\.med b \{ word-break: break-all; \} \.tg-ev\.med b \.i \{ width: 10px;/, "o ícone do remédio fica, com o nome ao lado");
   });
 
+  it("a etiqueta Guardada das chaves se lê nas 11 cores, no claro e no escuro", () => {
+    const rule = /\.airlabs-badge \{[^}]* color: ([^;]+);/.exec(css("styles/away.js"))[1];
+    const share = Number(/^color-mix\(in srgb, var\(--rv-accent-ink\) (\d+)%, var\(--rv-text\)\)$/.exec(rule)?.[1] || 100) / 100;
+    for (const dark of [false, true]) {
+      const { color } = themeColors([EST, CAL].join("\n"), dark);
+      for (const c of PALETTE) {
+        const own = rule.includes("--rv-accent-ink") && !dark ? c.ink : (dark && c.claro) || c.fill;
+        const letter = mix(rgb(own), color("--rv-text"), share); // as contas do style da raiz, no cronologia-app.js
+        const ratio = contrast(letter, mix(rgb(c.fill), color("--rv-surface"), dark ? 0.18 : 0.14));
+        assert.ok(ratio >= 4.5, `${dark ? "escuro" : "claro"}, ${c.label}: ${ratio.toFixed(2)}`);
+      }
+    }
+  });
+
   it("CR-T22: as letras com 4,5 de contraste, no claro e no escuro; o cinza mais claro, só em ícones e riscos", () => {
     const noCode = (s) => s.replace(/\$\{[^}]*\}/g, "");
     for (const dark of [false, true]) {

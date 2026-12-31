@@ -575,7 +575,7 @@ export const awayStyles = css`
     font-size: 12px;
     font-weight: 600;
     background: var(--rv-accent-soft);
-    color: var(--rv-accent);
+    color: color-mix(in srgb, var(--rv-accent-ink) 82%, var(--rv-text)); /* como o nome do calendário no Agora: a letra pequena sobre o fundo clarinho */
   }
   /* Levar para o ResolvIA: a list for the maintenance and one for the routines */
   .field.mirror-pick {

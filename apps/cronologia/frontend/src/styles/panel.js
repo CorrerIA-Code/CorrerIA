@@ -357,7 +357,7 @@ export const panelStyles = css`
     font-family: var(--rv-font-c, inherit);
     font-size: 26px;
     font-weight: 700;
-    color: var(--rv-accent);
+    color: var(--rv-accent-ink);
   }
   .wall-cards {
     display: grid;

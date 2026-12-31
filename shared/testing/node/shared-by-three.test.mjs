@@ -391,3 +391,13 @@ describe("o desenho do ícone", () => {
     assert.equal(drawing(icon("não existe")), ICONS[spare]);
   });
 });
+
+it("a cor cheia do app só pinta ícone: numa letra, no tema claro, ela some no branco (a de ler é a --rv-accent-ink)", () => {
+  const folder = new URL("frontend/src/", ROOT);
+  const all = fs.readdirSync(folder, { recursive: true }).map(String).filter((f) => f.endsWith(".js"));
+  const wrong = [];
+  for (const f of all)
+    for (const [, selector, body] of read(`frontend/src/${f.replaceAll("\\", "/")}`).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{};`]+)\{([^{};]*(?:;[^{};]*)*)\}/g))
+      if (/(^|[;\s])color: var\(--rv-accent\)/.test(body) && !/(\.i|-ic|\.toast button)$/.test(selector.trim())) wrong.push(`${f}: ${selector.trim()}`); // o aviso é escuro nos dois temas
+  assert.deepEqual(wrong, []);
+});

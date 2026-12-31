@@ -78,7 +78,7 @@ export const panelLinesStyles = css`
   }
   .wall-board-tile > .big dd {
     font-size: 30px;
-    color: var(--rv-accent);
+    color: var(--rv-accent-ink);
   }
   .wall-board-tile > .big dt {
     color: var(--rv-text);
