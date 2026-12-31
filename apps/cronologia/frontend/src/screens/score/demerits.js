@@ -214,18 +214,21 @@ export const DemeritsMixin = (Base) =>
           ${other ? html`<div class="time-row"><input type="text" inputmode="numeric" maxlength="6" class="num-input" .value=${String(f.points)} aria-label="Outro valor" @input=${(e) => this._setForm({ points: numberOnly(e, true), custom: true })} /><span class="tl">pontos</span></div>` : nothing}
         </div>
         <div class="sheet-actions">
-          <button class="btn primary" ?disabled=${!f.who || !(f.title || "").trim() || !Number(f.points)} @click=${() => this._saveExtra()}>${icon("trophy")}Dar ${Number(f.points) || 0} pontos${f.who === ALL ? " a cada um" : ""}</button>
+          <button class="btn primary" ?disabled=${!!f.busy || !f.who || !(f.title || "").trim() || !Number(f.points)} @click=${() => this._saveExtra()}>${icon("trophy")}Dar ${Number(f.points) || 0} pontos${f.who === ALL ? " a cada um" : ""}</button>
         </div>`;
     }
 
     async _saveExtra() {
       const f = this._form;
+      if (f.busy) return; // o segundo toque daria os pontos duas vezes
+      this._setForm({ busy: true });
       try {
         await this.api.scoreExtra(f.who, Number(f.points), f.title.trim());
         this._haptic("success");
         await this._closeSheet();
         this._showToast(f.who === ALL ? `+${f.points} para cada um` : `+${f.points} para ${f.who}`);
       } catch (err) {
+        if (this._sheet === "extra") this._setForm({ busy: false });
         this._showToast(err.message);
       }
     }
