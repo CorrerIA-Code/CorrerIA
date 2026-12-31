@@ -14,11 +14,11 @@ Abre cada tela com nomes de 60 letras, em 320, 390 e 1280 px, no claro e no escu
 
 Quem usa é o teste de cada módulo, que sobe a casa inventada e diz quais são as telas:
 
-    TELAS = [("Agora", "() => …"), ("Mais", lambda pg: pg.click("…")), …]
-    erros = Ruler(url, TELAS, pronto="main", fora=["Ana", "Beto"], aceitos=[("cortado.*x-y", "por que pode")]).medir()
+    SCREEN_LIST = [("Agora", "() => …"), ("Mais", lambda pg: pg.click("…")), …]
+    errors = Ruler(url, SCREEN_LIST, is_ready="main", outside=["Ana", "Beto"], accepted=[("cortado.*x-y", "por que pode")]).measure()
 
 O nome comprido entra na página: o JSON que chega do servidor passa por `alongar`, que troca sempre o mesmo nome pelo mesmo nome comprido (também
-onde ele é chave ou filtro). `fora` são os nomes que não mudam (as pessoas, os nomes fixos do app). REGUA_FOTOS=<pasta> guarda a foto de cada tela.
+onde ele é chave ou filtro). `outside` são os nomes que não mudam (as pessoas, os nomes fixos do app). REGUA_FOTOS=<pasta> guarda a foto de cada tela.
 Em cada tela, também o que o leitor de tela e o teclado encontram (screen_reader.py); SCREEN_READER=only mede só isso, num navegador só."""
 import contextlib
 import json

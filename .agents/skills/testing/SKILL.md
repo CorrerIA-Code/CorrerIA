@@ -50,7 +50,7 @@ O `tools/test.py` põe em dia as cópias de `shared/` e as telas geradas e chama
 | Tipo | Onde |
 |---|---|
 | Uma função, sem servidor nem tela | `apps/<app>/tests/` (`test_*.py` ou `*.test.mjs`; no InventarIA, `tests/unit/`) |
-| O servidor de verdade com um Home Assistant de mentira | nos apps em Node e no InventarIA, `tests/integration/` do app; nos outros, `tests/test_*.py` |
+| O servidor de verdade com um Home Assistant de mentira | no ResolvIA, no CronologIA e no InventarIA, `tests/integration/` do app; no MemorIA, `tests/*.test.mjs`; nos outros, `tests/test_*.py` |
 | A tela montada sem navegador | CronologIA, `tests/ui/` |
 | A tela no Chromium | `tests/e2e/` do app; CorrerIA, OdisseIA e GerencIA, também os `tests/test_screen*.py`; MemorIA, os `tests/*_check.py` |
 | O que é de `shared/` | `shared/testing/python` e `shared/testing/node`: cada app roda a sua cópia |
@@ -60,8 +60,8 @@ O `tools/test.py` põe em dia as cópias de `shared/` e as telas geradas e chama
 
 - **A régua das telas** (`shared/testing/python/screen_ruler.py`): abre cada tela com nomes de 60 letras, em 320, 390 e 1280 px, nos dois
   temas, e reprova texto cortado, letra com menos de 4,5 de contraste, botão coberto ou com menos de 40 px para o dedo, número
-  fora da barra, «R$» longe do número e erro sem botão. O teste de cada app diz as `TELAS`: a tela nova entra ali. O que não dá
-  para consertar entra em `aceitos`, com o motivo.
+  fora da barra, «R$» longe do número e erro sem botão. O teste de cada app diz as telas (`SCREEN_LIST`): a nova entra ali. O que não dá
+  para consertar entra em `accepted`, com o motivo.
 - **O pé** (`shared/testing/python/window_footer.py`): abre cada janela em 390, 320 e 1280 px e confere se o Salvar e a lixeira estão à vista,
   presos no fim. Janela nova entra na lista do teste do app.
 - **A abertura** (`shared/testing/python/opening.py`): a logo animada antes do CSS e do app.js, parada com o reduced-motion, fora quando o app abre ou

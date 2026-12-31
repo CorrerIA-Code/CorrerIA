@@ -1,4 +1,4 @@
-"""O pé das janelas (este arquivo é igual nos 8 apps: tools/iguais.py).
+"""O pé das janelas (este arquivo é igual nos 8 apps: o tools/build.py põe as cópias no lugar).
 
 O Salvar, o Adicionar e a lixeira ficam sempre à vista, presos no fim da janela. Abre cada janela em 390, 320 e 1280 px e diz o que está errado:
 
@@ -11,7 +11,7 @@ pé os botões não estão no fim da janela, na largura dela e com o fundo dela
 
 Quem usa é o teste de cada app, que diz a página e como abrir cada janela:
 
-erros = Foot(url, [("Novo item", " => …")], janela=".sheet", pe=".sheet-actions", pronto="main").medir
+    errors = Foot(url, [("Novo item", "() => …")], dialog=".sheet", foot=".sheet-actions", is_ready="main").measure()
 
 PE_FOTOS=<pasta> guarda a foto de cada janela. Em cada uma, também o que o leitor de tela e o teclado encontram e onde está o cursor (screen_reader.py);
 SCREEN_READER=only mede só isso."""

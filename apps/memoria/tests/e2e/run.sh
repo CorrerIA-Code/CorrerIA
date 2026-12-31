@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The visual checks on the preview (Python + Playwright): tests/e2e/run.sh            all of them
-#                                                         tests/e2e/run.sh arquivar mais   only these (tests/<name>_check.py)
+#                                                         tests/e2e/run.sh archive more     only these (tests/<name>_check.py)
 # The screenshots go to $MEMORIA_SHOTS (default /tmp/memoria-shots). The preview is served over http on a free port
 # (MEMORIA_PREVIEW_URL): opened as a file (file://), the newer Chromium does not always keep what the page saved
 # (localStorage) across a reload, and the "kept on this device" checks fail. Build the preview first (npm run build).
