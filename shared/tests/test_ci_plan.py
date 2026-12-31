@@ -88,6 +88,22 @@ class Browsers(unittest.TestCase):
         self.assertEqual({k: v for k, v in ci_plan.tests([]).items() if v}, {})
 
 
+class AfterMain(unittest.TestCase):
+    """Publicada pela ação, a mudança do site ou da demonstração só aparecia quando alguém rodasse a ação dela à mão."""
+
+    def test_which_ones_to_call(self):
+        self.assertEqual(ci_plan.follows(["site/demo/correria.js"]), ["site.yml", "demo.yml"])
+        self.assertEqual(ci_plan.follows(["site/app/server.mjs"]), ["site.yml"])
+        self.assertEqual(ci_plan.follows(["android/phone/src/x.kt", "apps/gerencia/app/x.py"]), ["android.yml"])
+        self.assertEqual(ci_plan.follows(["apps/gerencia/app/x.py", "docs/topics/gerencia/x.md", "website/x"]), [])
+        self.assertEqual(ci_plan.follows(["site/x"], {"site.yml": 'on:\n  push:\n    branches: [main]\n    paths: ["outra/**"]\n  pull_request:\n    paths: ["site/**"]\n'}), [], "vale o do push")
+
+    def test_the_command(self):
+        with mock.patch.object(ci_plan, "git", return_value="site/demo/x.js\nREADME.md\n") as git, mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            ci_plan.main(["--follows", "abc"])
+        self.assertEqual((git.call_args.args, out.getvalue()), (("diff", "--name-only", "--no-renames", "abc", "HEAD"), "site.yml\ndemo.yml\n"))
+
+
 class Registry(unittest.TestCase):
     """O registro que não responde não é uma imagem fechada."""
 

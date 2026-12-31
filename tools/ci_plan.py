@@ -5,7 +5,9 @@
   python3 tools/ci_plan.py --tests [app …]    as máquinas dos testes, em JSON, para as ações (GITHUB_OUTPUT)
   python3 tools/ci_plan.py --images           os apps e os extras com uma versão que o registro ainda não tem
   python3 tools/ci_plan.py --missing          o mesmo, só para conferir no fim: cada versão baixa sem senha
+  python3 tools/ci_plan.py --follows <de>     as ações do site, da demonstração e do Android que a mudança desde este commit pede
 """
+import fnmatch
 import json
 import os
 import re
@@ -68,6 +70,23 @@ def changed_apps(files):
 
 def changed_extras(files):
     return [x for x in EXTRAS if any(f.startswith((f"extras/{x}/", ".github/workflows/tests.yml", "tools/ci_plan.py")) for f in files)]
+
+
+def follows(files, texts=None):
+    """As ações do site, da demonstração e do Android que olham algum destes arquivos (o paths do push de cada uma). Quando quem leva o main é a
+    própria ação de publicar, o GitHub não dispara as outras: é ela que chama estas."""
+    out = []
+    for name in ("site.yml", "demo.yml", "android.yml"):
+        if texts is None:
+            with open(os.path.join(ROOT, ".github", "workflows", name), encoding="utf-8") as f:
+                text = f.read()
+        else:
+            text = texts.get(name, "")
+        push = re.search(r"(?m)^  push:\n((?:    .*\n)+)", text)
+        paths = re.findall(r'"([^"]+)"', re.search(r"(?m)^    paths:.*$", push.group(1)).group(0)) if push else []
+        if any(fnmatch.fnmatchcase(f, p.replace("**", "*")) for f in files for p in paths):
+            out.append(name)
+    return out
 
 
 def folder(name):
@@ -137,6 +156,8 @@ def main(args):
     elif args[:1] == ["--images"]:
         apps = images(latest=True)
         emit({"apps": apps, "builds": [{**a, "arch": arch, "machine": m} for a in apps for arch, m in (("amd64", "ubuntu-latest"), ("aarch64", "ubuntu-24.04-arm"))]})
+    elif args[:1] == ["--follows"]:  # de onde o main estava
+        print("\n".join(follows(git("diff", "--name-only", "--no-renames", args[1], "HEAD").splitlines())))
     elif args[:1] == ["--tests"]:
         wanted = [a for a in args[1:] if a]
         files = [] if wanted else changed_files()
