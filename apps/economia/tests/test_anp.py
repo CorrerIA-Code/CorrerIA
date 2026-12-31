@@ -37,7 +37,7 @@ PAGE = """<h3>Dezembro</h3><p><a href="/11-gasolina-etanol.csv">Novembro de 2026
 class FakeAnp:
     def __init__(self):
         self.files = {"/ultimas-4-semanas-gasolina-etanol.csv": GAS.encode("utf-8"), "/ultimas-4-semanas-diesel-gnv.csv": DIESEL.encode("latin-1")}
-        self.robots, self.requests = None, []
+        self.robots, self.requests, self.cut = None, [], None  # cut: a conexão cai depois destas linhas do arquivo da gasolina
         owner = self
 
         class H(http.server.BaseHTTPRequestHandler):
@@ -48,6 +48,9 @@ class FakeAnp:
                 owner.requests.append(self.path)
                 body = owner.robots if self.path == "/robots.txt" else owner.files.get(self.path)
                 self.send_response(200 if body is not None else 404)
+                if owner.cut and "gasolina" in self.path:
+                    self.send_header("Content-Length", str(len(body)))
+                    body = b"\n".join(body.split(b"\n")[:owner.cut])
                 self.end_headers()
                 self.wfile.write(body or b"")
         self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
@@ -156,6 +159,15 @@ class Server(Base):
             self.assertEqual(e["velho"], "Os preços são de 24/11/2026: não consegui outros mais novos na ANP.")
             self.assertEqual(e["aviso"], "Aparecem os postos da cidade toda. Toque em Atualizar para ver só os de até 2 km. " + e["velho"], "sem o mapa, os dois avisos")
             self.assertIn(e["velho"], S.use_tool("combustivel", {}, "Claude").split("\n"), "depois dele, só o de que está atualizando")
+
+    def test_o_arquivo_cortado_no_meio_nao_apaga_os_precos(self):
+        """A conexão que cai no meio do arquivo não dá erro na leitura linha a linha: os postos do pedaço que faltou sumiam por três dias."""
+        S = self.S
+        S.fuel_fetch("Exemplópolis", "ES")
+        self.assertEqual(len(S.read_json(S.FUEL)["linhas"]), 6)
+        self.anp.cut = 3
+        S.fuel_fetch("Exemplópolis", "ES")
+        self.assertEqual((S.COMB["erro"], len(S.read_json(S.FUEL)["linhas"])), ("Não consegui abrir os preços da ANP agora.", 6), "ficam os de antes")
 
     def test_mudou_de_cep_os_postos_mudam_na_hora(self):
         """A cidade guardada na última leitura dos encartes valia mesmo depois de a casa mudar de CEP, e os postos seguiam os da cidade antiga até a

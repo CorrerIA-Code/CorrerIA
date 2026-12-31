@@ -137,6 +137,8 @@ def download(url, city, uf, timeout=60, other_ones=()):
                     yield b.decode("utf-8")
                 except UnicodeDecodeError:
                     yield b.decode("latin-1")
+            if getattr(r, "length", None):  # linha a linha, o que falta não dá erro: a lista saía pela metade, sem a cidade
+                raise OSError(f"resposta cortada: faltaram {r.length} bytes")
         return read(rows(), city, uf, other_ones)
 
 
