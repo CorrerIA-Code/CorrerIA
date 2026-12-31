@@ -224,18 +224,51 @@ describe("DueAlert", () => {
 
   it("o Home Assistant reiniciando na hora do aviso: a lista que ainda não respondeu não faz o dia passar em branco", async () => {
     let answered = false;
-    const { da: ofIt, notes, sent } = house({ due_alert: true, due_alert_people: ["person.ana"] }, { lists: () => (answered ? new Map([["todo.casa", L("Casa")]]) : new Map()), missing: () => !answered });
+    const { da: ofIt, notes, sent } = house({ due_alert: true, due_alert_people: ["person.ana"] }, { lists: () => (answered ? new Map([["todo.casa", L("Casa")]]) : new Map()), missing: () => (answered ? [] : [L("Casa")]) });
     assert.equal(await ofIt.tick(at(8, 0)), false);
     assert.equal(sent.prazos, undefined, "ainda não dá para dizer que não há nada hoje");
     answered = true;
     assert.equal(await ofIt.tick(at(8, 2)), true);
     assert.deepEqual(notes().map((n) => n.service_data.message), ["• Trocar filtro"]);
     // a lista que não volta: meia hora depois, o dia fica dado por visto
-    const never = house({ due_alert: true }, { lists: () => new Map(), missing: () => true });
+    const never = house({ due_alert: true }, { lists: () => new Map(), missing: () => [L("Casa")] });
     for (const m of [0, 15, 29]) assert.equal(await never.da.tick(at(8, m)), false);
     assert.equal(never.sent.prazos, undefined);
     await never.da.tick(at(8, 30));
     assert.deepEqual([never.sent.prazos, never.notes().length], [toIsoDay(at(8, 30)), 0]);
+  });
+
+  it("uma lista sem resposta e outra com o que vence: espera por ela até meia hora, e sai dizendo qual faltou, só para quem é", async () => {
+    const lists = () => new Map([["todo.casa", L("Casa")]]);
+    let out = [L("Alexa"), L("Google", { prefs: { owner: "Beto" } })];
+    const { da: ofIt, notes, sent } = house({ due_alert: true }, { lists, missing: () => out });
+    for (const m of [0, 15, 29]) assert.equal(await ofIt.tick(at(8, m)), false);
+    assert.deepEqual([notes().length, sent.prazos], [0, undefined]);
+    assert.equal(await ofIt.tick(at(8, 30)), true);
+    const says = (which) => notes().filter((n) => which.test(n.service)).map((n) => n.service_data.message);
+    assert.deepEqual(says(/da_ana/), ["• Trocar filtro\n\nSem Alexa: a lista não respondeu."]);
+    assert.deepEqual(says(/do_beto/), ["• Trocar filtro\n\nSem Alexa e Google: as listas não responderam."]);
+    assert.equal(await ofIt.tick(at(8, 31)), false, "um por dia");
+    // ela respondeu antes: sai na hora, inteiro
+    const quick = house({ due_alert: true, due_alert_people: ["person.ana"] }, { lists, missing: () => out });
+    assert.equal(await quick.da.tick(at(8, 0)), false);
+    out = [];
+    assert.equal(await quick.da.tick(at(8, 1)), true);
+    assert.deepEqual(quick.notes().map((n) => n.service_data.message), ["• Trocar filtro"]);
+    // depois da espera, o celular que recusou ainda tem a meia hora dele
+    out = [L("Alexa")];
+    const down = house({ due_alert: true, due_alert_people: ["person.ana"] }, { lists, missing: () => out });
+    const { send } = down.ha;
+    down.ha.send = (m) => (m.domain === "notify" ? Promise.reject(new Error("offline")) : send(m));
+    for (const m of [0, 30, 40]) assert.equal(await down.da.tick(at(8, m)), false);
+    down.ha.send = send;
+    assert.equal(await down.da.tick(at(8, 41)), true);
+    // o Testar diz também
+    assert.equal((await down.da.test("u-ana", at(9, 0))).today, 1);
+    assert.match(down.notes().at(-1).service_data.message, /Sem Alexa: a lista não respondeu\.$/);
+    const nothing = house({ due_alert: true }, { lists: () => new Map(), missing: () => out });
+    await nothing.da.test("u-ana", at(9, 0));
+    assert.equal(nothing.notes().at(-1).service_data.message, "Nada vence hoje. Quando vencer, o aviso vem assim.\n\nSem Alexa: a lista não respondeu.");
   });
 
   it("days off: only the alert of today, never one for each day missed; past midnight, nothing of yesterday", async () => {

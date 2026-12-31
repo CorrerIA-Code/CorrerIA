@@ -66,6 +66,26 @@ describe("Avisar o que vence hoje", () => {
   });
 });
 
+describe("uma lista que não responde", () => {
+  it("o aviso diz qual; a escondida, a que não tem prazo e a que responde, não", async () => {
+    const other = await new Stack({ fakeEnv: { FAKE_HA_EXTRA: "1" } }).start();
+    try {
+      const c = await other.client({ "x-remote-user-id": "u-ana" });
+      const said = async () => {
+        await c.call("resolvia/due_alert/test");
+        return (await (await fetch(`${other.haUrl}/dev/notifications`)).json()).at(-1).message;
+      };
+      assert.match(await said(), /^• .*\n\nSem CalDAV: a lista não respondeu\.$/s);
+      for (const prefs of [{ hidden: true }, { hidden: false, dates_info: true }]) {
+        await c.call("resolvia/prefs/set_list", { entity_id: "todo.caldav", prefs });
+        assert.doesNotMatch(await said(), /CalDAV/, JSON.stringify(prefs));
+      }
+    } finally {
+      await other.stop();
+    }
+  });
+});
+
 describe("De quem é (2.42.0)", () => {
   it("the people: the persons of Home Assistant and the participants of the scoreboard", async () => {
     assert.deepEqual(await ana.call("resolvia/people"), ["Ana", "Beto", "Cida"]);

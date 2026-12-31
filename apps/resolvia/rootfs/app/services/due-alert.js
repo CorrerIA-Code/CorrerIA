@@ -79,12 +79,19 @@ export function dueToday(lists, items, now = new Date(), whom = undefined, days 
 /** Up to 5 tasks, one per line, then "e mais N". */
 const rows = (xs) => [...xs.slice(0, MAX_LINES).map((t) => `• ${t.summary}${t.time ? ` às ${t.time}` : ""}`), ...(xs.length > MAX_LINES ? [`e mais ${xs.length - MAX_LINES}`] : [])];
 
-/** delayed: the time it should have gone, when the app was off then. The text: "Vence hoje" and its tasks; Then the ones of some days from now, in the same alert; the late ones at the end. */
-export function dueText({ today, late, soon = [], days = 0 }, delayed = "") {
+/** «Sem Alexa e Google: as listas não responderam.», ou "" com todas. */
+const didNotAnswer = (names) => (names.length ? `Sem ${names.join(", ").replace(/, ([^,]*)$/, " e $1")}: ${names.length === 1 ? "a lista não respondeu" : "as listas não responderam"}.` : "");
+
+/**
+ * The text: "Vence hoje" and its tasks; Then the ones of some days from now, in the same alert; the late ones at the end. delayed: the time it should
+ * have gone, when the app was off then. missing: the names of the lists that did not answer.
+ */
+export function dueText({ today, late, soon = [], days = 0 }, delayed = "", missing = []) {
   const lines = rows(today);
   if (today.length && soon.length) lines.push("", `${days === 1 ? "Amanhã" : `Em ${days} dias`}:`);
   lines.push(...rows(soon));
   if (late) lines.push(late === 1 ? "E 1 atrasado." : `E ${late} atrasados.`);
+  if (missing.length) lines.push("", didNotAnswer(missing));
   if (delayed) lines.push("", `Este aviso é das ${delayed}. O ResolvIA estava parado nesse horário.`);
   const n = today.length || soon.length;
   const when = today.length ? "hoje" : days === 1 ? "amanhã" : `em ${days} dias`;
@@ -105,8 +112,8 @@ export function alertSettings(app = {}) {
 }
 
 export class DueAlert {
-  /** lists(): Map entity_id -> {name, features, prefs}; items: Map entity_id -> items; missing(): a list shown has not answered yet. */
-  constructor({ ha, store, lists, items, log, missing = () => false }) {
+  /** lists(): Map entity_id -> {name, features, prefs}; items: Map entity_id -> items; missing(): the lists shown that have not answered yet, as in lists. */
+  constructor({ ha, store, lists, items, log, missing = () => [] }) {
     this.missing = missing;
     this.ha = ha;
     this.store = store;
@@ -153,6 +160,11 @@ export class DueAlert {
     return sent;
   }
 
+  /** The names of the lists of these people that have not answered. */
+  missingFor(names) {
+    return this.missing().filter((l) => l.quem || listFor(l.prefs, names)).map((l) => l.name);
+  }
+
   /** Each phone of the people who get it (Quem recebe) with whom it belongs to and what is due today for them: [{target, names, due}]. */
   async perPhone(now) {
     const { people, days } = alertSettings(this.store.prefs.app);
@@ -167,8 +179,9 @@ export class DueAlert {
 
   /**
    * Every minute: at the time, once a day, to each person what is due today for them. The app was off (or without Home Assistant) at the time: it
-   * goes when it is back, still on that day, and says so; the days it was off are not made up for. No phone got it: tried again every minute, for
-   * TRY_FOR. Turned on or moved to a time well gone, it starts tomorrow.
+   * goes when it is back, still on that day, and says so; the days it was off are not made up for. A list has not answered: it waits for it, for
+   * TRY_FOR, and then goes saying which. No phone got it: tried again every minute, for TRY_FOR too. Turned on or moved to a time well gone, it starts
+   * tomorrow.
    */
   async tick(now = new Date()) {
     const s = alertSettings(this.store.prefs.app);
@@ -202,24 +215,25 @@ export class DueAlert {
     const has = (due) => due.today.length + due.soon.length > 0;
     if (!this.trying || this.trying.day !== day) this.trying = { day, since: now, late: now - at > LATE_MS };
     const nobody = s.people && !s.people.length;
+    // falta uma lista (o Home Assistant reiniciando), e o que vence nela ainda não se sabe: olha de novo daqui a um minuto
+    if (!nobody && !this.trying.first && this.missing().length && now - this.trying.since < TRY_FOR) return false;
     if (nobody || !has(dueToday(this.lists(), this.items, now, undefined, s.days))) {
-      // nada para hoje no que já chegou, mas falta uma lista (o Home Assistant reiniciando): olha de novo daqui a um minuto
-      if (!nobody && this.missing() && now - this.trying.since < TRY_FOR) return false;
       this.trying = null;
       this.store.markAlert("prazos", day);
       return false;
     }
+    this.trying.first ||= now; // the first try of the phones
     let phones = [];
     let got = 0;
     try {
       phones = await this.perPhone(now);
-      for (const { target, due } of phones) if (has(due)) got += await this.send([target], dueText(due, this.trying.late ? s.time : ""), "resolvia-prazos");
+      for (const { target, names, due } of phones) if (has(due)) got += await this.send([target], dueText(due, this.trying.late ? s.time : "", this.missingFor(names)), "resolvia-prazos");
     } catch (err) {
       this.log.warn(`Aviso de prazos: ${err.message}`);
     }
     // sem nenhum celular na resposta, os do app do Home Assistant podem ainda não ter subido
     const forSomeone = !phones.length || phones.some((p) => has(p.due));
-    if (!got && forSomeone && now - this.trying.since < TRY_FOR) return false;
+    if (!got && forSomeone && now - this.trying.first < TRY_FOR) return false;
     this.trying = null;
     this.store.markAlert("prazos", day);
     return got > 0;
@@ -232,7 +246,8 @@ export class DueAlert {
     if (!me) throw coded("not_a_person", "Sua conta não está ligada a uma pessoa no Home Assistant.");
     if (!me.phones.length) throw coded("no_phone", "Nenhum celular ligado a você.");
     const due = dueToday(this.lists(), this.items, now, me.name, alertSettings(this.store.prefs.app).days);
-    const text = due.today.length || due.soon.length ? dueText(due) : { title: "📅 Prazos", message: "Nada vence hoje. Quando vencer, o aviso vem assim." };
+    const missing = this.missingFor([me.name]);
+    const text = due.today.length || due.soon.length ? dueText(due, "", missing) : { title: "📅 Prazos", message: ["Nada vence hoje. Quando vencer, o aviso vem assim.", didNotAnswer(missing)].filter(Boolean).join("\n\n") };
     const sent = await this.send(me.phones, text, "resolvia-prazos-teste");
     if (!sent) throw coded("send_failed", "O aviso não chegou ao celular. Tente de novo.");
     return { sent, today: due.today.length, soon: due.soon.length };

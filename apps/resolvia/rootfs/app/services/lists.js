@@ -290,20 +290,21 @@ const dueDatesOf = (id) => {
 export const recurring = new Recurring({ ha: haApp, store, log, states: todoStates, dayMs: DAY_MS, enabled: repeatOn, prazos: dueDatesOf });
 const itemSubs = new Map(); // entity_id -> subscription (for the recurring engine and the ages)
 // Mais › Configurações › Opções › Prazos › Avisar o que vence hoje: the lists as the screens show them (name, deadlines on or not)
-export const dueLists = () => {
-  const out = new Map();
-  for (const [id, st] of todoStates) {
-    if (!st || st.state === "unavailable" || st.state === "unknown") continue;
-    const all = (store.prefs.lists || {})[id] || {};
-    const prefs = ownersOn() || !all.owner ? all : { ...all, owner: "" }; // De quem é off: the alert goes to everyone
-    out.set(id, { name: prefs.name || (st.attributes && st.attributes.friendly_name) || id, features: Number((st.attributes && st.attributes.supported_features) || 0), prefs, quem: splitOnMark() ? (store.data.quem || {})[id] : null });
-  }
-  return out;
+const dueList = (id, st) => {
+  const all = (store.prefs.lists || {})[id] || {};
+  const prefs = ownersOn() || !all.owner ? all : { ...all, owner: "" }; // De quem é off: the alert goes to everyone
+  return { name: prefs.name || (st.attributes && st.attributes.friendly_name) || id, features: Number((st.attributes && st.attributes.supported_features) || 0), prefs, quem: splitOnMark() ? (store.data.quem || {})[id] : null };
 };
-/** Uma lista que aparece ainda não respondeu: o Home Assistant (ou a integração dela) está subindo. */
-const missingList = () => [...todoStates].some(([id, st]) => !(store.prefs.lists[id] || {}).hidden && (["unavailable", "unknown"].includes(st.state) || !recurring.items.has(id)));
+const isOut = (st) => !st || st.state === "unavailable" || st.state === "unknown";
+export const dueLists = () => new Map([...todoStates].filter(([, st]) => !isOut(st)).map(([id, st]) => [id, dueList(id, st)]));
+/** As listas que aparecem, com prazo, e ainda não responderam: o Home Assistant (ou a integração delas) está subindo. */
+const listsWithoutAnswer = () =>
+  [...todoStates]
+    .filter(([id, st]) => isOut(st) || !recurring.items.has(id) || emptyByMistake(recurring.items.get(id), st))
+    .map(([id, st]) => dueList(id, st))
+    .filter((l) => !l.prefs.hidden && !datesInfo(l.prefs, l.features || F_DUE)); // sem resposta, ela pode não dizer o que aceita
 // it goes to each person of Home Assistant, on the phones tied to them there
-export const dueAlert = new DueAlert({ ha, store, lists: dueLists, items: recurring.items, log, missing: missingList });
+export const dueAlert = new DueAlert({ ha, store, lists: dueLists, items: recurring.items, log, missing: listsWithoutAnswer });
 /** The lists for the tools, in the order of the app, with the names and what each one takes. */
 /** A list of shopping, as the screen sees it (the icon chosen, or the one the name gives: guessIcon of util.js). */
 function isShoppingList(id, look, prefs) {
