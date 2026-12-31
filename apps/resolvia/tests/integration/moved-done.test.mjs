@@ -122,6 +122,34 @@ describe("a concluída que muda de lista", () => {
     assert.equal((await finds(GOOGLE, "Pintar a grade"))[0].status, "needs_action");
   });
 
+  it("a que ficou pendente na lista nova: a próxima conclusão é de verdade, e conta", async () => {
+    const summary = "Consertar o varal";
+    const old = await doneTask(summary, null);
+    const before = await counted();
+    await stack.stuckList(GOOGLE);
+    await tool("editar_tarefa", { id: `${HOME}:${old.uid}`, mover_para: GOOGLE });
+    const [made] = await finds(GOOGLE, summary);
+    assert.equal(made.status, "needs_action");
+    await stack.stuckList(GOOGLE);
+    const done = (status) => c.call("call_service", { domain: "todo", service: "update_item", service_data: { item: made.uid, status }, target: { entity_id: GOOGLE } });
+    await done("completed");
+    await waitFor(async () => (await counted()).feitas === before.feitas + 1, { what: "a conclusão nova nos Gráficos" });
+    assert.notEqual((await c.call("resolvia/points/done", { entity_id: GOOGLE, uid: made.uid, summary, done: false })).key, old.key, "os pontos da de antes ficam");
+  });
+
+  it("trazida de volta com outra de mesmo nome na lista, a concluída volta concluída, e a outra fica como está", async () => {
+    const summary = "Comprar gás";
+    const old = await doneTask(summary, null);
+    await c.call("call_service", { domain: "todo", service: "add_item", service_data: { item: summary }, target: { entity_id: HOME } });
+    const pending = (await finds(HOME, summary)).find((i) => i.uid !== old.uid);
+    await c.call("call_service", { domain: "todo", service: "remove_item", service_data: { item: [old.uid] }, target: { entity_id: HOME } });
+    const x = await waitFor(async () => (await c.call("resolvia/apagados/list")).find((d) => d.item.summary === summary), { what: "nos Apagados" });
+    await waitFor(() => (ana._items.get(HOME) || []).filter((i) => i.summary === summary).length === 1, { what: "uma só à vista" });
+    assert.equal(await ana._givesBack({ id: x.id, l: ana._list(HOME), item: x.item, tinha: x.tinha }), true);
+    const now = await finds(HOME, summary);
+    assert.deepEqual([now.length, now.find((i) => i.uid === pending.uid).status, now.find((i) => i.uid !== pending.uid).status], [2, "needs_action", "completed"]);
+  });
+
   it("a lista que recusa a tarefa: o motivo volta, e nada muda na de antes", async () => {
     const old = await doneTask("Vender a estante", null);
     const before = await counted();

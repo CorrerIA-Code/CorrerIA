@@ -19,6 +19,8 @@ const keyOfToday = (list, uid) => `resolvia|${list}|${cleanUid(uid)}|${today()}`
 /** A tarefa concluída mudou de lista ({entity_id, uid} de antes e de agora): o Desfazer dela tira os pontos que ela já deu. */
 export const movePoints = (from, to) => givenKeys.moved(`${from.entity_id}|${from.uid}`, `${to.entity_id}|${to.uid}`, keyOfToday(from.entity_id, from.uid));
 
+export const pointsDidNotMove = (to) => givenKeys.notMoved(`${to.entity_id}|${to.uid}`);
+
 /** Points to the CronologIA scoreboard (it listens to this event; Closed, it takes them when it opens: shared/app-messages.js). */
 export async function sendPoints(data) {
   await ha.send({ type: "fire_event", event_type: "cronologia_pontos", event_data: messagesLeft.guardar("cronologia_pontos", { ...data, origem: "ResolvIA" }) });

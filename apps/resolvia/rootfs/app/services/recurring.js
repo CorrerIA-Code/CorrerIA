@@ -109,6 +109,11 @@ export class Recurring extends EventEmitter {
     this.cameDone.set(`${entityId}|${uid}`, { at: rule.completed_at || now, due: rule.feita_prazo || null, em: now });
   }
 
+  /** Ela ficou pendente na lista nova: a repetição conta da próxima vez que for feita. */
+  notMoved(entityId, uid) {
+    this.cameDone.delete(`${entityId}|${uid}`);
+  }
+
   _cameDone(entityId, uid) {
     const was = this.cameDone.get(`${entityId}|${uid}`);
     return was && this.now() - was.em <= MOVE_MS ? was : null;

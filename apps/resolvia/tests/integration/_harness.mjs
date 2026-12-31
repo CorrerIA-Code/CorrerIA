@@ -275,6 +275,11 @@ export class Stack {
     assert200(await fetch(`${this.haUrl}/dev/list/${entityId}`, { method: "DELETE" }));
   }
 
+  /** A list that refuses to change its tasks from now on; again: it accepts them. */
+  async stuckList(entityId) {
+    assert200(await fetch(`${this.haUrl}/dev/stuck/${entityId}`, { method: "POST" }));
+  }
+
   /** A list that comes empty for an instant, and then whole again. */
   async blinkList(entityId) {
     assert200(await fetch(`${this.haUrl}/dev/blink/${entityId}`, { method: "POST" }));

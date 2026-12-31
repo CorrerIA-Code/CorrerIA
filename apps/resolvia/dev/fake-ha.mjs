@@ -194,6 +194,7 @@ function callService(msg) {
       fields(item);
       l.items.push(item);
     } else if (msg.service === "update_item") {
+      if (l.stuck) fail("home_assistant_error", "timed out");
       const item = find(data.item);
       if (!item) fail("service_validation_error", "Item not found");
       if (data.rename) item.summary = data.rename;
@@ -531,6 +532,15 @@ const server = http.createServer((req, res) => {
     delete lists[dl[1]];
     for (const c of conns) for (const [sid, sub] of c.subs) if (sub.type === "state") c.event(sid, { event_type: "state_changed", data: { entity_id: dl[1], new_state: null } });
     res.writeHead(had ? 200 : 404, { "content-type": "application/json" });
+    return res.end("{}");
+  }
+  // POST /dev/stuck/<entity_id>: from now on this list refuses to change its tasks; again: it accepts them
+  const stuck = req.url.match(/^\/dev\/stuck\/(todo\.[a-z0-9_]+)$/);
+  if (stuck && req.method === "POST") {
+    const l = Object.hasOwn(lists, stuck[1]) ? lists[stuck[1]] : null;
+    if (!l) return res.writeHead(404).end();
+    l.stuck = !l.stuck;
+    res.writeHead(200, { "content-type": "application/json" });
     return res.end("{}");
   }
   // POST /dev/blink/<entity_id>: the list comes empty for an instant and then whole again, as an integration that lost its service for a moment

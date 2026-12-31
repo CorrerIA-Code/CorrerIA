@@ -134,6 +134,11 @@ export class GivenKeys {
     this.dadas.set(to, { chave: d && this._isValid(d) ? d.chave : today, em: this.now(), mudou: true });
   }
 
+  /** Ela ficou pendente na lista nova: não há o que desfazer lá. */
+  notMoved(to) {
+    this.dadas.delete(to);
+  }
+
   /** A chave a desfazer: a da conclusão de há menos de uma hora; senão `hoje`, a de sempre. */
   desfazer(task, today) {
     const d = this.dadas.get(task);

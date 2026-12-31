@@ -4,7 +4,7 @@ import { log } from "../shared/http.js";
 import { historyLog, rawItems, todoStates } from "./context.js";
 import { appSend, recurring } from "./lists.js";
 import { restore } from "./wiring.js";
-import { movePoints } from "./points.js";
+import { movePoints, pointsDidNotMove } from "./points.js";
 
 const UPDATE = 4; // UPDATE_TODO_ITEM
 const TRIES = 5; // a lista de longe pode demorar um pouco para mostrar a nova
@@ -34,14 +34,17 @@ export async function addDone({ feita: from, ...msg }) {
     notNew();
     throw err;
   });
+  let uid = "";
   try {
-    const uid = await uidOfNew(list, summary, before);
+    uid = await uidOfNew(list, summary, before);
     if (!uid) throw new Error("ela não apareceu na lista");
     historyLog.moved(list, uid, from);
     recurring.moved(list, uid, from);
     movePoints(from, { entity_id: list, uid });
     await appSend({ type: "call_service", domain: "todo", service: "update_item", service_data: { item: uid, status: "completed" }, target: { entity_id: [list] } });
   } catch (err) {
+    // pendente lá: a próxima conclusão é de verdade, e conta
+    if (uid) (historyLog.notMoved(list, uid), recurring.notMoved(list, uid), pointsDidNotMove({ entity_id: list, uid }));
     log.warn(`“${summary}” mudou de lista, mas ficou pendente em ${list}: ${err.message}`);
   }
   return out;

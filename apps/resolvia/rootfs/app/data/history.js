@@ -201,6 +201,12 @@ export class History {
     if (this.recentes.has(old)) this.recentes.set(k, this.recentes.get(old));
   }
 
+  /** Ela ficou pendente na lista nova: a próxima conclusão de lá é outra, e conta. */
+  notMoved(itemList, uid) {
+    this.mudaram.delete(`${itemList}|${uid}`);
+    this.recentes.delete(`${itemList}|${uid}`);
+  }
+
   /** A conclusão que chega agora é a que veio de outra lista: não conta de novo. */
   _justMoved(k) {
     const m = this.mudaram.get(k);

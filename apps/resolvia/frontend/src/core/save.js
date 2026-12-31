@@ -618,13 +618,23 @@ export const SaveMixin = (Base) =>
       const { l, item, tinha: had } = x;
       const list = this._list(l.id) || l;
       const due = parseDue(item.due) || {};
+      const same = (l.items || []).filter((i) => i !== item && i.summary === item.summary).map(keyOf);
       if (!(await this._put(x, list, { summary: item.summary, description: item.description, date: due.date || null, time: due.time || null, ...(x.id ? { volta: x.id } : {}) }))) return false; // o id é o dos Apagados
       if (had.regra) await this._setRule(list.id, { summary: item.summary, ...had.regra });
       await this._writesData(list.id, item.summary, { ...had, ...NEW });
-      // o concluído volta concluído (com outro do mesmo nome na lista, não: o Home Assistant marcaria o errado)
-      if (isDone(item) && has(list.features, F.UPDATE) && !(l.items || []).some((i) => i !== item && i.summary === item.summary))
-        await this.hass.callService("todo", "update_item", { item: item.summary, status: "completed" }, { entity_id: list.id }).catch(() => {});
+      if (isDone(item) && has(list.features, F.UPDATE)) await this._doneAgain(list.id, item.summary, same);
       return true;
+    }
+
+    /** O concluído volta concluído. same: os outros com o mesmo nome na lista; com eles, o que acabou de entrar é o que não estava lá. */
+    async _doneAgain(id, summary, same) {
+      try {
+        const { items } = same.length ? await this.hass.callWS({ type: "todo/item/list", entity_id: id }) : {};
+        const made = same.length ? (items || []).find((i) => i.summary === summary && !same.includes(keyOf(i))) : { summary };
+        if (made) await this.hass.callService("todo", "update_item", { item: keyOf(made), status: "completed" }, { entity_id: id });
+      } catch {
+        /* ele voltou, pendente */
+      }
     }
 
     // ------------------------------------------------------------ Agora › Atrasados › Adiar
