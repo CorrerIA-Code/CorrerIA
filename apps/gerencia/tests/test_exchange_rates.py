@@ -163,3 +163,11 @@ class TestTools(unittest.TestCase):
         self.assertEqual(len(d["lancamentos"]), n)
         F.call_fn("lancar", {"tipo": "despesa", "descricao": "Pão", "valor": 20, "moeda": "BRL"}, d, today)
         self.assertEqual(d["lancamentos"][-1]["valor"], 20.0)
+
+    def test_parcelado_em_outra_moeda_o_total_tambem_vira_reais(self):
+        """Com o total da compra, as parcelas saem dele: ele ficava em dólar, e US$ 300 em 3 vezes entravam como R$ 300."""
+        d = dados_base()
+        F.call_fn("lancar", {"tipo": "despesa", "descricao": "Curso", "valor": 100, "valor_total": 300, "parcelas": 3, "moeda": "USD"}, d, date(2026, 11, 28), currencies=CURRENCIES)
+        ls = [x for x in d["lancamentos"] if x["descricao"] == "Curso"]
+        self.assertEqual([x["valor"] for x in ls], [543.21] * 3)
+        self.assertEqual(ls[0]["obs"], "US$ 100,00 a R$ 5,4321 (Banco Central, 27/11)")
