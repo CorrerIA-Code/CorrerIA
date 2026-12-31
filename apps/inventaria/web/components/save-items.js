@@ -19,7 +19,14 @@ export const withUndo = (notice, before) => toast(notice, { action: "Desfazer", 
 // feita a mudança, os itens ficam desmarcados
 export const unmarksAll = () => { if (SEL) setSEL(new Set()); };
 // um item: muda, com o aviso; o Desfazer grava o volta por cima do que ele for então
-export async function changeItem(it, change, back, notice) {
+const GOING = new Map();
+export function changeItem(it, change, back, notice) {
+  // O segundo toque, antes da resposta, é o mesmo pedido: outro iria com a data de antes da mudança, e a resposta era a de outro aparelho
+  const key = `${it.id}|${JSON.stringify(change)}`;
+  if (!GOING.has(key)) GOING.set(key, writeItem(it, change, back, notice).finally(() => GOING.delete(key)));
+  return GOING.get(key);
+}
+async function writeItem(it, change, back, notice) {
   const writes = async (o, base) => {
     const res = await API.put(`api/items/${encodeURIComponent(it.id)}`, { ...o, _base: base });
     setRev(res.rev); upsertItem(res.item); derive(); refreshAll();

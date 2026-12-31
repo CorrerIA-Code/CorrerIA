@@ -119,8 +119,11 @@ async def body(r, p):
     await pg.click('dialog.sheet [data-act="item-move"]')
     await pg.wait_for_selector("#mv-room")
     await pg.select_option("#mv-room", "quarto")
-    await pg.click("dialog.modal [data-ok]")
+    writes = []
+    pg.on("request", lambda q: writes.append(q.url) if q.method == "PUT" else None)
+    await pg.evaluate("() => { const b = document.querySelector('dialog.modal [data-ok]'); b.click(); b.click(); }")
     await pg.wait_for_timeout(700)
+    r.eq(len(writes), 1, "dois toques em Mover: um pedido só (o segundo era recusado, como se fosse de outro aparelho)")
     moved = next(i for i in r.data()["items"] if i["id"] == it["id"])
     r.eq(moved["room"], "quarto", "Mover leva para o outro cômodo")
     r.check((await pg.text_content("dialog.sheet .dlg-h .mt")).startswith("QUA-"), "e o código muda")

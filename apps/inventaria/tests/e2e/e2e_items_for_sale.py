@@ -39,8 +39,12 @@ async def body(r, p):
     r.eq(await pg.locator(f'{row(one)} .sale-tag').count(), 1, "e a etiqueta À venda")
     await r.shot(pg, "itens-venda-384")
     # o Tirar da venda, com o Desfazer
-    await pg.click(f'{row(one)} [data-act="venda-tirar"]')
+    writes = []
+    pg.on("request", lambda q: writes.append(q.url) if q.method == "PUT" else None)
+    await pg.evaluate("(sel) => { const b = document.querySelector(sel); b.click(); b.click(); }", f'{row(one)} [data-act="venda-tirar"]')
     await pg.locator(".toast", has_text="Fora da venda").wait_for(timeout=6000)
+    await pg.wait_for_timeout(300)
+    r.eq(len(writes), 1, "dois toques em Tirar da venda: um pedido só (o segundo era recusado, como se fosse de outro aparelho)")
     r.check("sale" not in item(one), "Tirar da venda")
     await pg.wait_for_selector(f'{row(one)} [data-act="venda-por"]')
     await pg.locator(".toast button", has_text="Desfazer").click()

@@ -58,11 +58,14 @@ export function moveItem(it) {
   const form = $("[data-mv]", entry.dlg);
   bindChoices(form); renderChoices(form); fieldValues(entry.dlg);
   if (zones) form.room.addEventListener("change", () => { draw(zonesFor(form.room.value), $("#mv-zones", entry.dlg)); if (form.room.value !== it.room) form.zone.value = ""; });
+  let isGoing = false; // O segundo toque iria com a data de antes da mudança, e a resposta era a de outro aparelho
   const go = async () => {
+    if (isGoing) return;
     const moved = form.room.value !== it.room;
     if (!zones && !moved) { requestClose(entry, { force: true }); toast(`O item já está em ${D.roomById.get(it.room)?.name || "este cômodo"}.`); return; }
     // sem zonas, a zona do cômodo antigo não vai junto (ela não faria sentido no cômodo novo)
     const zone = zones ? form.zone.value : "";
+    isGoing = true;
     try {
       const res = await API.put(`api/items/${encodeURIComponent(it.id)}`, { room: await realRoom(form.room.value), zone, _base: it.updatedAt });
       setRev(res.rev); upsertItem(res.item); derive(); requestClose(entry, { force: true }); refreshAll();
@@ -73,7 +76,7 @@ export function moveItem(it) {
           setRev(back.rev); upsertItem(back.item); derive(); refreshAll();
         } catch (er) { fail(er); }
       } });
-    } catch (e) { fail(e); }
+    } catch (e) { fail(e); isGoing = false; }
   };
   form.addEventListener("submit", (e) => { e.preventDefault(); go(); });
   entry.dlg.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) requestClose(entry, { force: true }); if (e.target.closest("[data-ok]")) go(); });
