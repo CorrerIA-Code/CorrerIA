@@ -80,6 +80,20 @@ test("daquela vez em diante: apagar e mudar", () => {
   assert.deepEqual(a.eventos, {}, "tirada a última vez, o compromisso acaba");
 });
 
+test("daquela vez em diante, numa que já tinha sido mudada sozinha: ela leva o que se escreveu agora", () => {
+  const swim = (day) => ({ summary: "Natação", dtstart: `${day}T20:00:00`, dtend: `${day}T21:00:00`, rrule: "FREQ=WEEKLY;BYDAY=MO;COUNT=6" });
+  const alone = (day) => ({ summary: "Aula na sala 2", dtstart: `${day}T18:00:00`, dtend: `${day}T19:00:00` });
+  const [a, uid] = newOne(lesson);
+  a.mudar(uid, alone("2026-12-14"), "20261214T190000", false);
+  a.mudar(uid, alone("2026-12-28"), "20261228T190000", false);
+  a.mudar(uid, swim("2026-12-14"), "20261214T190000", true);
+  assert.deepEqual(days(a, "2026-12-01", "2026-12-30"), ["2026-12-07T19:00 Aula", "2026-12-14T20:00 Natação", "2026-12-21T20:00 Natação", "2026-12-28T18:00 Aula na sala 2"], "a outra, mudada sozinha, continua dela");
+  const [b, first] = newOne(lesson);
+  b.mudar(first, alone("2026-12-07"), "20261207T190000", false);
+  b.mudar(first, swim("2026-12-07"), "20261207T190000", true);
+  assert.deepEqual(days(b, "2026-12-01", "2026-12-20"), ["2026-12-07T20:00 Natação", "2026-12-14T20:00 Natação"], "também na primeira da série");
+});
+
 test("o que dura mais de um dia, e o próximo", () => {
   const [a, , journey] = newOne({ summary: "Banho", dtstart: "2026-01-05T08:00:00", dtend: "2026-01-05T09:00:00", rrule: "FREQ=DAILY" }, { summary: "Viagem", dtstart: "2026-12-26", dtend: "2026-12-30" });
   assert.deepEqual(days(a, "2026-12-28T10:00:00", "2026-12-29T00:00:00"), ["2026-12-26 Viagem"]);
