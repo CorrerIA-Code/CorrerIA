@@ -32,9 +32,11 @@ def research(*asked):
 
 
 def start(topic_id, by_hand=False):
-    """Busca agora, sem segurar quem pediu: a tela mostra «Buscando…», e o aviso sai como sempre."""
-    if context.TOPICS.claim(topic_id, by_hand):
+    """Busca agora, sem segurar quem pediu: a tela mostra «Buscando…», e o aviso sai como sempre. False: acabou de buscar."""
+    goes = context.TOPICS.claim(topic_id, by_hand)
+    if goes:
         threading.Thread(target=_search, args=(topic_id, by_hand), daemon=True).start()
+    return goes
 
 
 def _search(topic_id, by_hand):
