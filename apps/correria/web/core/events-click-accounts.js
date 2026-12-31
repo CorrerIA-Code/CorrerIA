@@ -6,6 +6,7 @@ import { YT, openConversation, fullScreen, fsOpen, collectBack, ytPinned, ytWatc
 import { OUTSIDE } from "../screens/google-outlook.js";
 import { govSend, govInPlace } from "../screens/gov-emails.js";
 import { toggleSpotify } from "../screens/spotify-place.js";
+import { clearTyped } from "../screens/settings-messages.js";
 import { clickServices } from "../screens/settings-services.js";
 import { clickPageReader } from "../screens/page-reader.js";
 import { clickRadio } from "../screens/radio.js";
@@ -93,16 +94,14 @@ export async function accountsClick(a, el, ev) {
     const v = ($('#f-yt-key') || {}).value || '';
     if (!v.trim()) { toast('Cole a chave do YouTube.'); return; }
     travar(el);
-    const r = await action('youtube/chave', { chave: v.trim() }, 'Chave do YouTube funcionando');
-    if (!r) el.disabled = false;
+    if (await action('youtube/chave', { chave: v.trim() }, 'Chave do YouTube funcionando')) clearTyped('f-yt-key'); else el.disabled = false;
   } else if (a === 'yt-chave-apagar') {
     await action('youtube/chave', { chave: '' }, 'Chave do YouTube apagada');
   } else if (a === 'ch-salvar') {  // A chave do Gemini, do Claude, do ChatGPT ou do OpenRouter
     const name = CH[el.dataset.v].nome, v = ($('#f-ch-' + el.dataset.v) || {}).value || '';
     if (!v.trim()) { toast(`Cole a chave do ${name}.`); return; }
     travar(el);
-    const r = await action('central/chave', { provedor: el.dataset.v, chave: v.trim() }, `Chave do ${name} funcionando`);
-    if (!r) el.disabled = false;
+    if (await action('central/chave', { provedor: el.dataset.v, chave: v.trim() }, `Chave do ${name} funcionando`)) clearTyped('f-ch-' + el.dataset.v); else el.disabled = false;
   } else if (a === 'ch-apagar') {
     await action('central/chave', { provedor: el.dataset.v, chave: '' }, `Chave do ${CH[el.dataset.v].nome} apagada`);
   } else if (a === 'or-pagos') {  // Os modelos pagos do OpenRouter
@@ -121,7 +120,7 @@ export async function accountsClick(a, el, ev) {
   } else if (a === 'nb-cliente') {
     const id = (($('#f-nb-id') || {}).value || '').trim(), sec = (($('#f-nb-seg') || {}).value || '').trim();
     if (!id || !sec) { toast('Cole o ID e a chave secreta do cliente.'); return; }
-    await action('notebook/cliente', { client_id: id, client_secret: sec }, 'ID do cliente salvo');
+    if (await action('notebook/cliente', { client_id: id, client_secret: sec }, 'ID do cliente salvo')) clearTyped('f-nb-id', 'f-nb-seg');
   } else if (a === 'google-ligar') {  // A Conta do Google
     const on = !!(S.e.google && S.e.google.ligado);
     await action('config', { planilhas_on: !on }, on ? 'Listas em planilhas desligadas' : 'Listas em planilhas ligadas');
@@ -243,7 +242,7 @@ export async function accountsClick(a, el, ev) {
     const v = (($('#f-nb-end') || {}).value || '').trim();
     if (!v) { toast('Cole o endereço que você copiou da barra.'); return; }
     travar(el);
-    if (!(await action('notebook/concluir', { endereco: v }, 'Gemini Notebook conectado'))) el.disabled = false;
+    if (await action('notebook/concluir', { endereco: v }, 'Gemini Notebook conectado')) clearTyped('f-nb-end'); else el.disabled = false;
   } else if (a === 'nb-esquecer') {
     await action('notebook/esquecer', {}, 'Cliente apagado');
   } else if (a === 'nb-lista') {

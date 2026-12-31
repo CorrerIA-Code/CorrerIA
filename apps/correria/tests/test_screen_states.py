@@ -3074,6 +3074,41 @@ class FileWithScreenRedrawn(Base):
         self.pg.wait_for_selector('[data-a="dados-importar"]')
 
 
+class WrittenWithScreenRedrawn(Base):
+    REDRAW = "() => window.CORRERIA_TESTE.render()"
+
+    def redraws(self, waits, *fields):
+        """Escreve nos campos, a tela se refaz (uma chave tocada, a leitura de cada poucos segundos) e diz o que ficou."""
+        self.pg.wait_for_selector(waits)
+        for f in fields:
+            self.pg.fill(f, "colado aqui")
+        self.pg.evaluate(self.REDRAW)
+        return {f: self.pg.input_value(f) for f in fields}
+
+    def test_a_chave_colada_e_a_frase_da_memoria_ficam(self):
+        """Quem colava o ID do cliente e ia buscar a chave secreta noutra página achava o campo vazio."""
+        self.publish_app()
+        S.save_config({"cheia": True, "youtube_on": True})
+        self.addCleanup(S.save_config, {"cheia": False, "youtube_on": False})
+        self.open_()
+        self.options("apps")
+        fields = ["#lembrar-texto", "#f-ch-gemini", "#f-ch-claude", "#f-ch-chatgpt", "#f-ch-openrouter", "#f-yt-key", "#f-key-tavily", "#f-key-safe_browsing"]
+        self.assertEqual(self.redraws("#f-ch-gemini", *fields), dict.fromkeys(fields, "colado aqui"))
+        self.pg.evaluate("() => { window.CORRERIA_TESTE.S.e.notebook = { ligado: true }; window.CORRERIA_TESTE.render(); }")
+        self.assertEqual(self.redraws("#f-nb-id", "#f-nb-id", "#f-nb-seg"), {"#f-nb-id": "colado aqui", "#f-nb-seg": "colado aqui"})
+        self.pg.evaluate("() => { window.CORRERIA_TESTE.S.e.notebook = { ligado: true, cliente: true }; window.CORRERIA_TESTE.render(); }")
+        self.assertEqual(self.redraws("#f-nb-end", "#f-nb-end"), {"#f-nb-end": "colado aqui"})
+        # guardada, a frase sai do campo; a chave que o serviço recusa continua ali
+        self.pg.fill("#lembrar-texto", "A feira é no sábado")
+        self.pg.click('[data-a="lembrar-nova"]')
+        self.saw("A IA vai lembrar")
+        self.pg.evaluate(self.REDRAW)
+        self.assertEqual(self.pg.input_value("#lembrar-texto"), "")
+        self.pg.click('[data-a="ch-salvar"][data-v="gemini"]')
+        self.pg.wait_for_function("() => !document.querySelector('[data-a=\"ch-salvar\"][data-v=\"gemini\"]').disabled")
+        self.assertEqual(self.pg.input_value("#f-ch-gemini"), "colado aqui")
+
+
 class LiveCamera(Base):
     CAM = """window.__lenta = 0; navigator.vibrate = () => { throw new Error('sem vibração'); };
       HTMLMediaElement.prototype.play = function () { return Promise.reject(new Error('sem som')); };

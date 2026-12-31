@@ -56,6 +56,8 @@ houseNumber('bateria_fraca', { nome: 'Avisar a bateria com', icone: 'battery', p
 export const timeOf = k => { const T = DURATIONS[k], n = T.ler ? T.ler(S.e || {}) : (S.e || {})[k]; return Number.isInteger(n) && n >= T.de && n <= T.max * (T.vezes || 1) ? n : T.inicio; };
 // o que se escreve no número fica no S.num: a tela redesenha sozinha a cada poucos segundos, e o campo nascia vazio de novo
 export const typed = (id, kept) => S.num[id] != null ? S.num[id] : kept;
+/** O que se escreveu já foi: o campo volta vazio. */
+export function clearTyped(...ids) { ids.forEach(id => delete S.num[id]); render(); }
 // Sem a Conversa, o tempo vale para o que mais abre ao lado do painel: as Anotações e a Rádio
 export const nameOfDuration = k => (k === 'recolher' && !iaOn(S.e) ? 'Recolher sozinho o que abre ao lado' : DURATIONS[k].nome);
 export function weatherChoice(k) {
@@ -112,7 +114,7 @@ export function memoryCard() {
   return html`<section class="card" id="memoria-ia">${hdr('sparkles', 'Memória da IA')}
         <p class="lead">O que você escreve aqui a IA lembra em toda conversa, em todos os módulos. ${memoryCost(L)}</p>
         <div class="form-field">${label('lembrar-texto', 'pencil', 'O que lembrar')}
-          <textarea id="lembrar-texto" class="inp" rows="1" maxlength="4000" placeholder="Creme é sempre da categoria Higiene" .value=${valorVivo('')}></textarea></div>
+          <textarea id="lembrar-texto" class="inp" data-escrito rows="1" maxlength="4000" placeholder="Creme é sempre da categoria Higiene" .value=${valorVivo(typed('lembrar-texto', ''))}></textarea></div>
         <div class="data-actions mem-actions"><button class="btn new-button" data-a="lembrar-nova">${ic('plus', 'ic-s')}Adicionar na memória</button></div>
         ${WAS_MISSING.memoria && !(L || []).length ? againNewsBadge('memoria') : ''}${L && L.length > 1 ? searchField('mem', 'Procurar na memória') : ''}
         ${L && L.length ? html`<ul class="reminders">${L.map(x => html`<li ${attrs(bqAttr('mem', x.texto, x.app || '', x.quem || ''))}><span><b>${x.texto}</b><small>${[shortDate(x.em), x.app, x.quem].filter(Boolean).join(' · ')}</small></span>

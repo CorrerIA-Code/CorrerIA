@@ -10,7 +10,7 @@ import { asText, html, live, chunks, valorVivo } from "../shared/lit.js";
 import { boardsOn } from "./find-things.js";
 import { iaOn } from "./rounds-ask.js";
 import { shortWhen } from "./settings-house.js";
-import { nameOfDuration, weatherChoice } from "./settings-messages.js";
+import { nameOfDuration, typed, weatherChoice } from "./settings-messages.js";
 import { spotifySwitch } from "./spotify-settings.js";
 import { LEARN } from "./youtube.js";
 import { moreOptions, numberField } from "../components/more-options.js";
@@ -54,7 +54,7 @@ export function youTubeCard(e) {
       ${y.chave ? html`<div class="status">Chave ${y.chave} · funcionando</div>` : ''}
       ${quota}
       ${ownerOnly(html`<div class="form-field">${label('f-yt-key', 'key', 'Chave da API do YouTube')}
-        <input id="f-yt-key" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="${y.chave ? asText(y.chave) + ' · cole outra para trocar' : 'Cole aqui'}" .value=${valorVivo('')}></div>
+        <input id="f-yt-key" class="inp" type="password" data-escrito autocomplete="off" spellcheck="false" placeholder="${y.chave ? asText(y.chave) + ' · cole outra para trocar' : 'Cole aqui'}" .value=${valorVivo(typed('f-yt-key', ''))}></div>
       ${c ? html`<div class="form-field">${label('f-yt-limit', 'gauge', 'Limite de buscas por dia')}<input id="f-yt-limit" class="inp" type="text" inputmode="numeric" data-digitos maxlength="7" autocomplete="off" placeholder="${String(c.padrao)}" .value=${c.proprio ? String(c.proprio) : ''}>
         <p class="tip-text">Vazio, vale o limite normal do Google. Mude só se ele aumentou o da sua chave.</p></div>` : ''}
       ${y.chave ? html`<details class="usage-last yt-how-to" ?open=${live(!!S.ytComoAberto)}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outra chave</summary>${LEARN.chave(true)}</details>` : LEARN.chave(true)}
@@ -86,8 +86,8 @@ function notebookBody(n) {
   if (!manages() && !(n.cliente && n.conectado)) return html`<div class="status manual">Falta entrar com o Google</div>${n.erro ? html`<div class="status error">${n.erro}</div>` : ''}${ADM_ONLY}`;
   if (!n.cliente) {
     return html`${NB_STEPS()}
-        <div class="form-field">${label('f-nb-id', 'key', 'ID do cliente')}<input id="f-nb-id" class="inp" type="text" autocomplete="off" spellcheck="false" placeholder="…apps.googleusercontent.com" .value=${valorVivo('')}></div>
-        <div class="form-field">${label('f-nb-seg', 'lock', 'Chave secreta do cliente')}<input id="f-nb-seg" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui" .value=${valorVivo('')}></div>
+        <div class="form-field">${label('f-nb-id', 'key', 'ID do cliente')}<input id="f-nb-id" class="inp" type="text" data-escrito autocomplete="off" spellcheck="false" placeholder="…apps.googleusercontent.com" .value=${valorVivo(typed('f-nb-id', ''))}></div>
+        <div class="form-field">${label('f-nb-seg', 'lock', 'Chave secreta do cliente')}<input id="f-nb-seg" class="inp" type="password" data-escrito autocomplete="off" spellcheck="false" placeholder="Cole aqui" .value=${valorVivo(typed('f-nb-seg', ''))}></div>
         <div class="data-actions"><button class="btn pri" data-a="nb-cliente">${ic('check', 'ic-s')}Salvar</button></div>`;
   }
   if (!n.conectado) {
@@ -96,7 +96,7 @@ function notebookBody(n) {
           <li>Toque em <b>Entrar com o Google</b>, escolha a conta e toque em <b>Continuar</b>.</li>
           <li>No fim, a página não abre, e tudo bem: copie o endereço inteiro da barra (começa com http://127.0.0.1) e cole aqui.</li></ol>
           <p>Se aparecer <b>redirect_uri_mismatch</b>: o cliente não é do tipo App para computador. Toque em <b>Apagar o ID do cliente</b>, crie outro, do tipo <b>App para computador</b>, e cole o ID e a chave novos.</p></div>
-        <div class="form-field">${label('f-nb-end', 'link', 'Endereço copiado')}<input id="f-nb-end" class="inp" type="text" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1…" .value=${valorVivo('')}></div>
+        <div class="form-field">${label('f-nb-end', 'link', 'Endereço copiado')}<input id="f-nb-end" class="inp" type="text" data-escrito autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1…" .value=${valorVivo(typed('f-nb-end', ''))}></div>
         ${n.erro ? html`<div class="status error">${n.erro}</div>` : ''}
         <div class="data-actions two-cols"><button class="btn out" data-a="nb-login">${ic('external-link', 'ic-s')}Entrar com o Google</button><button class="btn pri" data-a="nb-concluir">${ic('check', 'ic-s')}Concluir</button></div>
         <div class="data-actions"><button class="btn risk" data-a="nb-esquecer">${ic('trash', 'ic-s')}Apagar o ID do cliente</button></div>`;

@@ -8,6 +8,7 @@ import { hdr, label, ownerOnly, rowTitle } from "../core/theme.js";
 import { noSite } from "../shared/house.js";
 import { html, live, travar, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
+import { clearTyped, typed } from "./settings-messages.js";
 
 const SWITCHES = { air: ['air_on', 'Qualidade do ar', 'a'], tavily: ['tavily_on', 'Pesquisa pelo Tavily', 'a'] };  // a chave no config.json, o nome no aviso e o fim de «ligada»
 
@@ -56,7 +57,7 @@ export function serviceKeyCard(e, id, extra = '') {
   return html`<section class="card" id="service-${id}">${hdr(X.icon, X.name)}<p class="lead">${X.lead}</p>
       ${key && stopped ? html`<div class="status error" id="stopped-${id}"><span>${X.gone}</span></div>` : key ? html`<div class="status">Chave ${key} · funcionando</div>${extra}` : ''}
       ${ownerOnly(html`<div class="form-field">${label('f-key-' + id, 'key', 'Chave da API')}
-        <input id="f-key-${id}" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="${key ? `${key} · cole outra para trocar` : 'Cole aqui'}" .value=${valorVivo('')}></div>
+        <input id="f-key-${id}" class="inp" type="password" data-escrito autocomplete="off" spellcheck="false" placeholder="${key ? `${key} · cole outra para trocar` : 'Cole aqui'}" .value=${valorVivo(typed('f-key-' + id, ''))}></div>
       ${key ? html`<details class="usage-last ch-how-to" data-v="${id}" ?open=${live(!!((S.chComo || {})[id]))}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outra chave</summary>${steps}</details>` : steps}
       <div class="data-actions${key ? ' two-cols' : ''}">${key ? html`<button class="btn risk" data-a="service-key-delete" data-v="${id}">${ic('trash', 'ic-s')}Apagar</button>` : ''}<button class="btn pri" data-a="service-key-save" data-v="${id}">${ic('check', 'ic-s')}Salvar e testar</button></div>`)}</section>`;
 }
@@ -73,7 +74,7 @@ async function saveKey(id, el) {
   const { name } = KEYS[id], key = (($('#f-key-' + id) || {}).value || '').trim();
   if (!key) { toast(`Cole a chave do ${name}.`); return; }
   travar(el);
-  if (!(await action('services/key', { service: id, key }, `Chave do ${name} funcionando`))) el.disabled = false;
+  if (await action('services/key', { service: id, key }, `Chave do ${name} funcionando`)) clearTyped('f-key-' + id); else el.disabled = false;
 }
 
 /** O toque num botão destes cartões; false: não é daqui. */

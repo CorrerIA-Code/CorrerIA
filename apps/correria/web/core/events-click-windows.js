@@ -184,6 +184,7 @@ export async function dialogsClick(a, el, ev) {
     try {
       const r = await api.post('lembrancas', a === 'lembrar-nova' ? { acao: 'nova', texto: field ? field.value : '' } : { acao: 'apagar', id: el.dataset.v });
       S.lembrancas = r.lembrancas || []; came('memoria');
+      if (a === 'lembrar-nova') delete S.num['lembrar-texto'];
       toast(a === 'lembrar-nova' ? 'A IA vai lembrar' : 'Apagado da memória');
       render();
     } catch (err) { toast(err.message); }

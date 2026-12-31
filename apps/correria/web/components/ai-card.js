@@ -7,6 +7,7 @@ import { S } from "../core/state.js";
 import { hdr, label, ownerOnly, rowTitle } from "../core/theme.js";
 import { when } from "../screens/conversations.js";
 import { iaOn, roundsOn, talkPlaces } from "../screens/rounds-ask.js";
+import { typed } from "../screens/settings-messages.js";
 import { site, shortUsd } from "../shared/ai-usage.js";
 import { manages } from "../shared/home-assistant.js";
 import { ofHome } from "../shared/house.js";
@@ -128,7 +129,7 @@ export function keyCard(e, prov) {
   return html`<section class="card" id="ch-${prov}">${hdr(X.ic, X.nome)}<p class="lead">${X.lead(e)}</p>
       ${C.chave ? html`<div class="status">Chave ${C.chave} · funcionando</div>` : ''}${X.today ? X.today(C) : ''}
       ${ownerOnly(html`<div class="form-field">${label('f-ch-' + prov, 'key', 'Chave da API')}
-        <input id="f-ch-${prov}" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="${C.chave ? asText(C.chave) + ' · cole outra para trocar' : 'Cole aqui'}" .value=${valorVivo('')}></div>`)}
+        <input id="f-ch-${prov}" class="inp" type="password" data-escrito autocomplete="off" spellcheck="false" placeholder="${C.chave ? asText(C.chave) + ' · cole outra para trocar' : 'Cole aqui'}" .value=${valorVivo(typed('f-ch-' + prov, ''))}></div>`)}
       ${C.chave && M.length ? html`<div class="form-field">${label('f-ch-' + prov + '-model', X.ic, 'Modelo')}<select id="f-ch-${prov}-model" class="inp" data-ch-modelo="${prov}" aria-label="Modelo do ${X.nome}" ?disabled=${testa}>${ops}</select>${hint ? html`<span class="tip-text">${hint}</span>` : ''}${price ? html`<span class="tip-text price">${price}</span>` : ''}</div>` : ''}${C.chave && X.options ? X.options(C) : ''}
       ${!manages() ? '' : html`${C.chave ? html`<details class="usage-last ch-how-to" data-v="${prov}" ?open=${live(!!((S.chComo || {})[prov]))}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outra chave</summary>${X.passos()}</details>` : X.passos()}
       <div class="data-actions${C.chave ? ' two-cols' : ''}">${C.chave ? html`<button class="btn risk" data-a="ch-apagar" data-v="${prov}">${ic('trash', 'ic-s')}Apagar</button>` : ''}<button class="btn pri" data-a="ch-salvar" data-v="${prov}">${ic('check', 'ic-s')}Salvar e testar</button></div>`}</section>`;
