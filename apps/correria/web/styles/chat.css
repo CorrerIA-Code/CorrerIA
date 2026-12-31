@@ -189,7 +189,7 @@ body.sidebar .ch-msg[data-gov] > .ch-bubble { max-width: min(78%, 900px); }
   pointer-events: none; transition: opacity .2s, transform .2s; z-index: 90; text-align: center;  /* acima da janela (z-index 70), para o erro do Salvar da ronda aparecer */
 }
 /* Com o Desfazer (o do OdisseIA e do GerencIA) */
-#toast .toast-a { display: inline-flex; align-items: center; gap: 6px; flex: none; color: color-mix(in srgb, var(--accent) 58%, #000); font: inherit; font-weight: 700; padding: 6px 2px; min-height: 40px; }
+#toast .toast-a { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--accent-ink, color-mix(in srgb, var(--accent) 50%, #000)); font: inherit; font-weight: 700; padding: 6px 2px; min-height: 40px; }
 body[data-screen="conversa"] #toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 /* Com uma janela aberta, embaixo ficam os botões dela: o aviso vai para o alto. No computador, com altura para isso, fica embaixo da janela (que vai
    até 86% da tela), sem encostar nos botões */

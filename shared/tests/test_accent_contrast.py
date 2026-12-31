@@ -9,8 +9,8 @@ from test_field_line import contrast
 
 # módulo: [(o elemento, onde está o fundo dele (um elemento ou uma variável), o contraste que pede)]
 CASES = {
-    "correria": [(".tp-ic", "--card", 3), (".weather-icon", "--card", 3), (".weather-icon", "ul.weather-days > li:first-child", 3), ("ul.now-lines > li.hoje .now-l-ic", "--card", 3)],
-    "gerencia": [(".watched.on", ".watched.on", 3)],
+    "correria": [(".tp-ic", "--card", 3), (".weather-icon", "--card", 3), (".weather-icon", "ul.weather-days > li:first-child", 3), ("ul.now-lines > li.hoje .now-l-ic", "--card", 3), ("#toast .toast-a", "#toast", 4.5)],
+    "gerencia": [(".watched.on", ".watched.on", 3), ("#toast .toast-a", "#toast", 4.5)],
 }
 
 
