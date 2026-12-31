@@ -138,7 +138,16 @@ export const PrepsMixin = (Base) =>
     _prepRemove(t) {
       const before = this._form.tarefas;
       this._setForm({ tarefas: before.filter((x) => x.id !== t.id), prepOpen: 0 });
-      if (t.nome.trim()) this._showToast(`${clip(t.nome, 28)}: fora do modelo`, { label: "Desfazer", run: () => this._sheet === "preparar" && this._setForm({ tarefas: before }) });
+      const { ev } = this._form;
+      // só esta volta, no lugar dela: o que foi escrito depois fica
+      const goesBack = () => {
+        if (this._sheet !== "preparar" || this._form.ev !== ev || this._form.tarefas.some((x) => x.id === t.id)) return;
+        const after = new Set(before.slice(before.indexOf(t) + 1).map((x) => x.id));
+        const now = this._form.tarefas;
+        const at = now.findIndex((x) => after.has(x.id));
+        this._setForm({ tarefas: at < 0 ? [...now, t] : [...now.slice(0, at), t, ...now.slice(at)] });
+      };
+      if (t.nome.trim()) this._showToast(`${clip(t.nome, 28)}: fora do modelo`, { label: "Desfazer", run: goesBack });
     }
 
     _renderPrepRow(t, data, more) {

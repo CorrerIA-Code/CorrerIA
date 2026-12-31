@@ -171,6 +171,35 @@ describe("a janela Preparar", () => {
     assert.equal(Object.values(app.api.preparosStore.data.preparos.modelos)[0].nome, "Horta");
   });
 
+  it("o Desfazer do Tirar devolve só aquela tarefa, no lugar dela: o que foi escrito depois fica", async () => {
+    const app = await newApp();
+    const e = app.put("Aniversário da Ana", 60);
+    app._openSheet("event", { ev: e });
+    app._openPrepare(e);
+    const names = () => app._form.tarefas.map((t) => t.nome);
+    const before = names();
+    const [cake, last] = [app._form.tarefas[3], app._form.tarefas.at(-1)];
+    app._prepRemove(cake);
+    const undo = app.avisos.at(-1)[1].run;
+    app._prepChange(app._form.tarefas[0].id, { nome: "Lista de convidados" });
+    app._prepNew();
+    app._prepChange(app._form.tarefas.at(-1).id, { nome: "Alugar as cadeiras" });
+    undo();
+    undo(); // de novo: ela já está lá
+    assert.deepEqual(names(), ["Lista de convidados", ...before.slice(1), "Alugar as cadeiras"]);
+    // a última, e o Desfazer de outra festa: não mexe nesta
+    app._setForm({ tarefas: app._form.tarefas.slice(0, -1) });
+    app._prepRemove(last);
+    const undoLast = app.avisos.at(-1)[1].run;
+    undoLast();
+    assert.equal(names().at(-1), last.nome);
+    app._prepRemove(last);
+    app._openPrepare(app.put("Festa do Beto", 60));
+    const other = names();
+    app.avisos.at(-1)[1].run();
+    assert.deepEqual(names(), other);
+  });
+
   it("fechar com as tarefas mudadas pergunta antes; sem mudança (abrir uma para ver), fecha direto", async () => {
     const app = await newApp();
     const e = app.put("Aniversário da Ana", 60);
