@@ -488,6 +488,9 @@ class TestIndicators(unittest.TestCase):
         self.assertTrue(all(a["itens"] for a in j["apps"]), "os números de agora ficam sempre")
         self.assertIn("sinal: ruim, bom ou neutro", j["como_ler"])
         self.assertEqual(j["casa"][0]["id"], "saude_da_casa")
+        # o corte é só no que vai para a IA: os números guardados, dos Gráficos e dos quadros, ficam inteiros
+        kept = self.ind.all_items(charts=True)["apps"][0]
+        self.assertEqual((len(kept["graficos"]), len(kept["graficos"][0]["serie"]), len(kept["mensal"])), (12, 24, 12))
         # o pior caso: nem sem os gráficos cabe; sem os meses, cabe
         j = I.compact({"apps": [{"itens": [], "mensal": [{"mes": "x", "n": "y" * 50}] * 12, "graficos": [{"serie": ["z" * 300] * 3}]}] * 30}, 4000)
         self.assertNotIn("mensal", j["apps"][0])
