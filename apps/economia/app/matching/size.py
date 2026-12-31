@@ -20,6 +20,10 @@ BOX_BEFORE = re.compile(r"(?:\bcaixa(?:\s+com)?|\bcx\.?(?:\s*com)?|\bfardo|\bpac
 PACK_BEFORE = re.compile(r"\b(?:pacote|pct|envolt[oó]rio|embalagem)\.?\s*$", re.I)
 
 
+# "30m 12 Rolos", "4 rolos de 30 metros": o metro é o de cada rolo. O "Pague 11 Rolos" é a promoção, não quantos vêm
+ROLLS = re.compile(r"(?<!pague )\b(\d{1,3})\s*rolos?\b", re.I)
+
+
 def _unit_name(u):
     u = u.lower()
     return "L" if u in ("l", "lt", "litro", "litros") else "un" if u.startswith("un") else "m" if u.startswith("metro") else "g" if u == "gr" else u
@@ -83,6 +87,9 @@ def _name_size(s):
             return t0, True
         if t0 and t0[1] in ("L", "kg") and re.search(r"\b(?:caixa|cx|fardo|pack|kit|com)\b", s, re.I):  # "1 L... 12 unidades"
             return (round(t0[0] * n, 4), t0[1]), True
+    rolls = ROLLS.search(s) if t and t[1] == "m" else None
+    if rolls and int(rolls.group(1)) > 1:
+        return (round(t[0] * int(rolls.group(1)), 4), t[1]), True
     pac = PACK_NAME.search(s)
     if t and pac and int(pac.group(1)) > 1:  # Também "50 Unidades c/ 3"
         return (round(t[0] * int(pac.group(1)), 4), t[1]), True
