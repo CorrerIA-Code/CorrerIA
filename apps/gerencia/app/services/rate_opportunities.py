@@ -75,10 +75,10 @@ def yield_value(txt):
     7.82); "15,10%" -> ("pre", 15.1). Outra coisa: None."""
     m = _YIELD_IDX.match(str(txt or ""))
     if m:
-        return ("selic_mais" if m.group(1).upper() == "SELIC" else "ipca_mais", calc.num_br(m.group(2), 0.0) if m.group(2) else 0.0)
+        return ("selic_mais" if m.group(1).upper() == "SELIC" else "ipca_mais", calc.rate_br(m.group(2)) if m.group(2) else 0.0)
     m = _YIELD_PRE.match(str(txt or ""))
     if m:
-        return ("pre", calc.num_br(m.group(1)))
+        return ("pre", calc.rate_br(m.group(1)))
     return None
 
 
@@ -142,7 +142,7 @@ def read_transparent(rows):
             continue
         cols = [cols[i] for i in order]
         due_d, base = br_date(cols[1]), br_date(cols[2])
-        rate = calc.num_br(cols[3], 0.0)
+        rate = calc.rate_br(cols[3])
         fam = treasury_family(cols[0])
         if not due_d or not base or rate <= 0 or fam not in INDEXER_FAMILY or base < day:
             continue
@@ -220,7 +220,7 @@ def _offer(o, today, cmp, url, seen_items, indices=None, log=lambda *a: None):
         return None, False
     prod = str(o.get("produto") or "").strip().lower()
     idx = str(o.get("indexador") or "").strip().lower()
-    rate = calc.num_br(o.get("taxa"), None)
+    rate = calc.rate_br(o.get("taxa"), None)
     if prod not in PRODUCTS_LIST or idx not in ("cdi_pct", "cdi_mais", "pre", "ipca_mais") or rate is None:
         return None, True
     if not subscription_tips.checks(str(o.get("trecho") or ""), rate, cmp):
@@ -369,7 +369,7 @@ def simulated(text):
         due_d = re.search(r"vence em (\d{1,2}/\d{1,2}/\d{4})", row)
         cond = re.search(r"\(([^)]{3,90})\)", row)
         account = m.group(1).lower() in ("caixinha", "cofrinho")
-        out.append({"emissor": m.group(2).strip(), "produto": "conta" if account else m.group(1).lower(), "indexador": idx, "taxa": calc.num_br(rate),
+        out.append({"emissor": m.group(2).strip(), "produto": "conta" if account else m.group(1).lower(), "indexador": idx, "taxa": calc.rate_br(rate),
                     "nome": m.group(1) if account else "", "condicao": cond.group(1) if cond else "",
                     "vencimento": br_date(due_d.group(1)) if due_d else "", "liquidez": "diaria" if "diária" in row.lower() else "",
                     "minimo": 0, "trecho": row.strip()})

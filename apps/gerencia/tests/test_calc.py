@@ -46,6 +46,7 @@ class TestNumbers(unittest.TestCase):
             "15.000": 15000, "15.000,50": 15000.5, "R$ 1.234,56": 1234.56, "13,65": 13.65, "1,234.56": 1234.56,
             "6.50": 6.5, "1.234.567": 1234567, "1,234": 1234, "1,2,3": 123, "1234.567": 1234.567, "-1.234,56": -1234.56,
             "R$ -50": -50, "100.000,00": 100000, "0,5": 0.5, "12.5": 12.5, " 21.500 ": 21500, "2 mil": 2,
+            "0,985": 0.985, "0.985": 0.985, "R$ 0,125": 0.125, "-0,500": -0.5,  # depois do zero, três números são centavos, e não milhares
         }
         for text, awaited in cases.items():
             with self.subTest(texto=text):
@@ -56,6 +57,12 @@ class TestNumbers(unittest.TestCase):
         self.assertEqual(calc.num_br("abc", 9), 9)
         self.assertEqual(calc.num_br(None), 0.0)
         self.assertEqual(calc.num_br("R$ ,", 9), 9, "sem dígitos")
+
+    def test_uma_taxa_de_tres_casas_nao_vira_milhar(self):
+        for text, awaited in {"6,125": 6.125, "0,109": 0.109, "110,5": 110.5, "7,82": 7.82, "12.250": 12.25, "1.234,56": 1234.56, "": 0.0}.items():
+            with self.subTest(texto=text):
+                self.assertAlmostEqual(calc.rate_br(text), awaited)
+        self.assertEqual((calc.rate_br(110), calc.rate_br(None, 7), calc.rate_br(True, 7)), (110.0, 7, 7))
 
     def test_formatos(self):
         self.assertEqual(calc.fmt_num(1234.5), "1.234,50")

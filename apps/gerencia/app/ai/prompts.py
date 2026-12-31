@@ -225,7 +225,7 @@ def ai_clean(parsed, d):
             "data_valor": _date_or_empty(it.get("data_valor")),
             "aplicado_em": _date_or_empty(it.get("aplicado_em")),
             "indexador": idx if idx in calc.INDEXERS else "cdi_pct",
-            "taxa": round(calc.num_br(it.get("taxa")), 4),
+            "taxa": round(calc.rate_br(it.get("taxa")), 4),
             "vencimento": _date_or_empty(it.get("vencimento")),
             # "diária" com acento (como a IA costuma escrever) também é diária
             "liquidez": "diaria" if str(it.get("liquidez")).lower().replace("á", "a").startswith("diar") else "vencimento",

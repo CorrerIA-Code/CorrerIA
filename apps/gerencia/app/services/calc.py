@@ -11,7 +11,7 @@ from services.goal_math import goal_date_range, goal_progress, goals_account, mo
 from services.investment_compare import compare_mine, equivalent, GROUP_IDX, GROUP_TARGET, passes_target, yields_in_a_year  # noqa: F401
 from services.investment_value import actual_economia, annual_rate, fix_values, income_reserve, INDEXERS, KINDS, owner, parts_today, rate_label, set_value, today_value, totals_list, value_at, wealth, yields_month  # noqa: F401
 from services.month_dates import _month_date, _ym_plus, add_months, adjust_weekend, business_day, FDS_TXT, realign, realign_holidays, recurring_date, recurring_date_ym, weekend_of  # noqa: F401
-from services.number_text import _r2, _strip_accent, fmt_brl, fmt_num, fmt_pct, num, num_br, parse_data  # noqa: F401
+from services.number_text import _r2, _strip_accent, fmt_brl, fmt_num, fmt_pct, num, num_br, parse_data, rate_br  # noqa: F401
 from services.purchase_parts import match_purchase, merge_purchase, parts_of_purchase, PURCHASE_RE  # noqa: F401
 from services.recurring import active_in, by_time, close_cfg, CLOSE_MODES, comp_ym, date_instances, DEFAULT_CLOSING_DAY, discounts_of, end_comp, every_months, month_instances, months_recurring, other_number, OTHER_UNTIL, period_instances, period_start, recurring_when, REPEATS, repetition, still_valid  # noqa: F401
 from services.statement_payment import without_statement_payments  # noqa: F401

@@ -67,6 +67,9 @@ class TestTreasury(unittest.TestCase):
         self.assertEqual(O.yield_value(" selic "), ("selic_mais", 0.0))
         self.assertEqual(O.yield_value("IPCA + 7,82%"), ("ipca_mais", 7.82))
         self.assertEqual(O.yield_value("15,10%"), ("pre", 15.1))
+        self.assertEqual(O.yield_value("SELIC + 0,109%"), ("selic_mais", 0.109), "três casas: não é 109%")
+        self.assertEqual(O.yield_value("IPCA + 7,125%"), ("ipca_mais", 7.125))
+        self.assertEqual(O.yield_value("13,875%"), ("pre", 13.875))
         self.assertIsNone(O.yield_value("IGP-M + 6%"))
         self.assertIsNone(O.yield_value(""))
 
