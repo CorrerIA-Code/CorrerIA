@@ -9,6 +9,7 @@ pessoas?{nome: {<id>: n}}} e, com graficos: true, graficos[{id, titulo, pergunta
 - `graficos_da_casa` monta, dos mesmos números, os gráficos da casa.
 
 Só números e os nomes das pessoas que já estão nos apps; nenhum texto livre além dos títulos e detalhes que o app manda."""
+import copy
 import json
 import re
 import threading
@@ -240,7 +241,7 @@ class Indicators:
                                          "ruim; o que fazer, no módulo de cada um.",
                "casa": [{k: g[k] for k in ("id", "titulo", "nota", "sinal", "frase", "linhas") if k in g} for g in home],
                "apps": t["apps"], "sem_os_numeros": whys(t["faltam"])}
-        return compact(out)
+        return compact(copy.deepcopy(out))  # os números ficam guardados para os Gráficos e os quadros: o corte é só no que vai para a IA
 
 
 def compact(out, limit=MAX_IA):
