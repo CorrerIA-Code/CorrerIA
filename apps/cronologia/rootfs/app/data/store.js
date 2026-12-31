@@ -515,6 +515,9 @@ export class Store extends StoreBase {
     }
     // (as trocas de um arquivo são de outro dia: refazê-las mudaria o calendário de agora; as listas são deste Home Assistant)
     [next.trocas, next.caminho, next.ids] = [this.data.trocas, this.data.caminho, this.data.ids];
+    // os dias que as férias tiraram dos calendários de agora: só com a anotação deles as rotinas voltam
+    const { splits, moved } = this.data.away_cal;
+    if (splits.length || moved.length) next.away_cal = this.data.away_cal;
     this.previousBackup(reason, extra, backup);
     this.arquivo.swappedItems();
     this.data = dataFollows(next, swaps);
