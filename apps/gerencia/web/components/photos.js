@@ -1,12 +1,14 @@
 /* Escolher, encolher e mandar fotos. */
+import { failedMsg } from "../api/server.js";
 import { DEMO } from "../core/constants.js";
 import { api } from "../core/save.js";
 import { S } from "../core/state.js";
 import { plural } from "../helpers/format.js";
-import { F } from "../screens/investment-form.js";
+import { F, buildInvForm } from "../screens/investment-form.js";
 import { html } from "../shared/lit.js";
+import { toast } from "../shared/toast.js";
 import { ic } from "./date-field.js";
-import { openSheet, fieldIcon } from "./sheet.js";
+import { openSheet, fieldIcon, renderSheet, sheetOpen } from "./sheet.js";
 import { numberValue } from "./number-choice.js";
 
 /* ------------------------------------------------------------------ imagens e leitura por IA */
@@ -64,6 +66,17 @@ export function photosFormHTML() {
       <button class="photo-x" data-a="f-foto-rm" data-v="${n}" aria-label="Tirar foto da lista">${ic('x', 'ic-s')}</button></div>`)}
     <button class="picture add" data-a="f-foto-add">${ic('camera')}<span>Guardar</span></button></div>
     <div class="help-text">Comprovante, print ou extrato.</div></div>`;
+}
+/** Guardar uma imagem no investimento aberto. A que chega com a janela já fechada, ou noutro investimento, não entra em nenhum. */
+export async function addPhoto() {
+  const form = F, file = await chooseFile('image/*');
+  if (!file) return;
+  try {
+    const name = await sendPhoto(file);
+    if (F !== form || !sheetOpen(buildInvForm)) { toast('A janela fechou antes de a imagem chegar. Abra o investimento e guarde de novo.'); return; }
+    form.fotos = [...(form.fotos || []), name];
+    renderSheet();
+  } catch (e) { toast(failedMsg('Não consegui enviar a imagem.', e)); }
 }
 export function viewPhoto(n) {
   openSheet(() => ({ titulo: 'Imagem', corpo: html`<img class="photo-large" src="${photoSrc(n)}" alt="Imagem do investimento" decoding="async" fetchpriority="high">` }), null, true);

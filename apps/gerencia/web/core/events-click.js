@@ -5,7 +5,7 @@ import { noSkipUsage } from "../components/ai-usage.js";
 import { openCamera, camPhoto, camGallery, camLight, camReady, closeCamera } from "../components/camera.js";
 import { dcAction, ic } from "../components/date-field.js";
 import { goFetch } from "../components/nav.js";
-import { sendPhoto, chooseFile, noAccent, viewPhoto } from "../components/photos.js";
+import { addPhoto, chooseFile, noAccent, viewPhoto } from "../components/photos.js";
 import { SEARCHES, DEFAULT_DISABLED, applySearches, iaOn, moreSection, hasSearch } from "../components/search.js";
 import { TOP_SHEET, openSheet, confirm, closeSheet, storeSheet, renderSheet, leaveQuestion } from "../components/sheet.js";
 import { closedList } from "../components/tabs-and-folds.js";
@@ -464,12 +464,7 @@ document.addEventListener('click', ev => {
     case 'falta-de-novo': requestAgain(v); if (TOP_SHEET) renderSheet(); else render(); break;
     case 'voz-verificar': S.voz = null; loadVoice(true).then(x => toast(x.pronta ? 'Passar a fala para texto: atualizado' : (x.motivo || 'Sem fala para texto'))); render(); break;
     case 'ia-verificar': S.ia = null; loadVoice(); loadIA().then(st => toast(st.pronta ? 'IA pronta' : (st.motivo || 'IA não está pronta'))); render(); break;
-    case 'f-foto-add':
-      chooseFile('image/*').then(async file => {
-        if (!file) return;
-        try { const n = await sendPhoto(file); F.fotos = [...(F.fotos || []), n]; renderSheet(); } catch (e) { toast(failedMsg('Não consegui enviar a imagem.', e)); }
-      });
-      break;
+    case 'f-foto-add': addPhoto(); break;
     case 'f-foto-rm': F.fotos = (F.fotos || []).filter(n => n !== v); renderSheet(); break;
     case 'foto-ver': viewPhoto(v); break;
     case 'inv': openInvestment(id); break;

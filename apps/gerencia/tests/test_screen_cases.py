@@ -1821,6 +1821,19 @@ class TestDirectTaps3(TestDirectTaps):
         self.play("f-foto-add")
         self.wait_notice("Não consegui enviar a imagem. Grande demais.")
 
+    def test_a_foto_que_chega_tarde_nao_entra_noutro_investimento(self):
+        """Fechou o investimento com a imagem subindo e abriu outro: ela entrava no outro."""
+        self.js("(T.openInvestment(null), true)")
+        self.wait()
+        self.js("""(T.chooseFile = async () => new File(['x'], 'a.jpg', { type: 'image/jpeg' }),
+            T.sendPhoto = () => new Promise(ok => { window.__arrives = () => ok('n1.jpg'); }), true)""")
+        self.play("f-foto-add")
+        self.pg.wait_for_function("() => !!window.__arrives")
+        self.js("(T.closeSheet(true), T.openInvestment(null, { nome: 'Outro' }), window.__arrives(), true)")
+        self.pg.wait_for_timeout(50)
+        self.assertEqual((self.js("T.F.nome"), self.js("T.F.fotos")), ("Outro", []))
+        self.wait_notice("A janela fechou antes de a imagem chegar. Abra o investimento e guarde de novo.")
+
     def test_conversa_camera_e_nova(self):
         self.js("T.openChat()")
         self.wait()
