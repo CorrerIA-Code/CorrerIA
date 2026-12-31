@@ -371,6 +371,10 @@ describe("as fotos escolhidas", () => {
     await chooses(c, file("a.jpg", "image/jpeg"), file("Convite.PDF", ""));
     assert.equal(c._form.loadingText, "Lendo o PDF com IA…");
     assert.deepEqual(c.de("_runExtract")[0][0].images.map((i) => [i.pdf, i.nome, i.mime]), [[true, "Convite.PDF", "application/pdf"]]);
+    assert.deepEqual(c.toasts, ["Lendo só Convite.PDF: um PDF de cada vez."], "e a tela diz que os outros ficaram de fora");
+    const d = inAi(new Phone());
+    await chooses(d, file("Convite.pdf", "application/pdf"));
+    assert.deepEqual(d.toasts, []);
   });
 
   it("o PDF grande demais: a janela diz o limite, em vez de ficar preparando", async () => {

@@ -3,7 +3,7 @@
 // câmera abriu), _openIA (a janela que lê as fotos) e _camText.
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { APP } from "../core/app.js";
-import { prepareImage } from "./basics.js";
+import { clip, prepareImage } from "./basics.js";
 import { chatFiles } from "./chat.js";
 import { plural } from "../helpers/util.js";
 import { icon } from "../helpers/icon.js";
@@ -222,7 +222,9 @@ export const CameraBase = (Base) =>
       const isPdf = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
       let files = [...(ev.target.files || [])].filter((f) => !f.type || f.type.startsWith("image/") || isPdf(f));
       ev.target.value = "";
-      if (files.some(isPdf)) files = [files.find(isPdf)];
+      const pdf = files.find(isPdf);
+      if (pdf && files.length > 1) this._showToast(`Lendo só ${clip(pdf.name || "o primeiro", 40)}: um PDF de cada vez.`);
+      if (pdf) files = [pdf];
       if (!files.length) return this._leftoverGoes();
       const opens = this._sheet !== APP.janelaIa && this._openIA("daqui");
       if (opens) await opens;
