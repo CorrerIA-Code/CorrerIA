@@ -131,6 +131,15 @@ async def body(r, p):
         T.API.raw = raw0; await toca('[data-x]', 150); delete window.INV_RECORDER; T.CHAT.msgs = []; return res"""),
          ["Primeira Exemplo / Atrasada Exemplo", "Segunda Exemplo / Resposta Exemplo", "Ok", "Falada Exemplo"], "a resposta que demora não se perde nem cai na conversa seguinte")
 
+    # -- o microfone demora a abrir: o segundo toque não abre outro, e fechar a Conversa antes não o deixa ligado
+    r.eq(await js("""let abre = null, abertos = 0, ligados = 0;
+        window.INV_RECORDER = class { start() { abertos += 1; return new Promise(ok => { const antes = abre; abre = () => { if (antes) antes(); ligados += 1; ok(); }; }); } stop() { ligados -= 1; return new Int16Array(10); } cancel() { ligados -= 1; } };
+        T.CHAT.msgs = []; T.openChat(); await dorme(100);
+        await toca('[data-mic]'); await toca('[data-mic]'); abre(); await dorme(100);
+        const res = [abertos, ligados]; await toca('[data-mic-x]'); res.push(ligados);
+        abre = null; await toca('[data-mic]'); await toca('[data-x]', 150); abre(); await dorme(100); res.push(ligados);
+        delete window.INV_RECORDER; return res"""), [1, 1, 0, 0], "o microfone que demora a abrir: um só, e desligado ao fechar")
+
     # -- os erros do microfone, o cartão do Falar, o separar o que foi falado
     r.eq(await js("""const res = [];
         for (const e of [{ name: 'SecurityError' }, { name: 'NotFoundError' }, { name: 'OverconstrainedError' }, { name: 'NotReadableError' }, { message: 'm' }, null, { name: 'Outro' }])

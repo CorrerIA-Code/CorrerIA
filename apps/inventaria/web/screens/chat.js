@@ -139,7 +139,7 @@ const edHead = (k, icon, title, shut, cls = "") => html`<button type="button" cl
 export function openChat() {
   if (!aiOn()) return;
   const sc = chatScreen();
-  let rec = null;
+  let rec = null, opening = null; // o microfone que ouve, e o que ainda abre
   // a parte de baixo: o menu do clipe, as perguntas prontas (ou a edição delas) e os arquivos escolhidos
   const U = { menu: false, quick: false, ed: null, files: CHAT.kept.splice(0), fonte: "" };
   const entry = openDialog({
@@ -157,7 +157,7 @@ export function openChat() {
             <button type="button" class="btn icon chat-q" data-quick aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="false" hidden>${ic("spark")}<span class="cb-n">Perguntas prontas</span></button>
             <span data-slot="pri"></span></div>
         </form></div>`,
-    onClose: () => { if (rec) { rec.cancel(); rec = null; } CHAT.show = null; document.removeEventListener("keydown", f3); },
+    onClose: () => { if (rec) { rec.cancel(); rec = null; } opening = CHAT.show = null; document.removeEventListener("keydown", f3); },
     // ouvindo, ou com o menu do clipe (ou as perguntas prontas) aberto, o Voltar só para o microfone ou fecha o menu ("se
     // cliquei no botão anexos e clico em voltar, ele deve fechar a parte de anexos e não sair da tela"); ovSync
     over: () => !!rec || U.menu || !!(CHAT.msgs.length && (U.quick || U.ed)),
@@ -304,10 +304,12 @@ export function openChat() {
       finally { const m = $("[data-mic]", dlg); if (m) m.disabled = false; }
       return;
     }
+    if (opening) return;
     talkFor(houseNumber("falar_minutos"));
-    const r = new (window.INV_RECORDER || Recorder)(() => {});
-    try { await r.start(); } catch (err) { r.cancel(); toast(micError(err), { error: true }); return; }
-    rec = r;
+    const r = opening = new (window.INV_RECORDER || Recorder)(() => {});
+    try { await r.start(); } catch (err) { r.cancel(); if (opening === r) { opening = null; toast(micError(err), { error: true }); } return; }
+    if (opening !== r) { r.cancel(); return; } // fechou a Conversa enquanto ele abria
+    opening = null; rec = r;
     setTimeout(() => { if (rec === r) $("[data-mic]", dlg)?.click(); }, VOICE_MAX_S * 1000); // no fim do tempo, como no toque do visto
     Object.assign(U, { menu: false, quick: false, ed: null });
     redraw();
