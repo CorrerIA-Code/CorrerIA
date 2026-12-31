@@ -130,7 +130,11 @@ export const MedInfoMixin = (Base) =>
       const profile = f.perfil || meta.perfil || "";
       const pet = profile ? PET_PROFILES.includes(profile) : meta.pet;
       const freq = f.freq === "intervalo" ? `A cada ${howMuch({ n: f.interval || 2, unit: f.intervalU || "dias" })}` : FREQ_TEXT[f.freq] || "";
-      this._setForm({ medBusy: true, medErr: "" });
+      // A IA demora: a resposta só entra na janela que perguntou, e com o remédio e a pessoa da pergunta
+      const request = (this._medPede = (this._medPede || 0) + 1);
+      const asked = medInfoKey(name, f.who || "");
+      const mine = () => this._sheet === "form" && !!this._form && this._form.medPede === request;
+      this._setForm({ medBusy: true, medErr: "", medPede: request });
       try {
         const res = await this.api.medInfoFetch({
           nome: name,
@@ -144,11 +148,17 @@ export const MedInfoMixin = (Base) =>
           salvar: f.mode === "edit",
         });
         if (f.mode === "edit") this._medInfo = { ...(this._medInfo || {}), [res.key]: res.info };
-        if (this._sheet === "form") this._setForm({ medInfo: res.info, medBusy: false, medErr: "" });
+        if (!mine()) return;
+        if (medInfoKey(this._form.title, this._form.who || "") !== asked) {
+          const msg = "O remédio mudou enquanto a IA buscava. Busque de novo.";
+          this._setForm({ medBusy: false, medErr: msg });
+          return this._showToast(msg);
+        }
+        this._setForm({ medInfo: res.info, medBusy: false, medErr: "" });
         this._haptic("success");
       } catch (err) {
         const msg = err.message || "Não consegui buscar as informações.";
-        if (this._sheet === "form") this._setForm({ medBusy: false, medErr: msg });
+        if (mine()) this._setForm({ medBusy: false, medErr: msg });
         this._showToast(msg);
       }
     }

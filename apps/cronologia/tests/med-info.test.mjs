@@ -492,6 +492,61 @@ describe("frontend/src/medinfo-ui: os casos de borda", () => {
   });
 });
 
+describe("a busca da IA demora, e a pessoa segue", () => {
+  /** O formulário aberto num remédio, com a busca à espera do `chega`. */
+  const waiting = (form = {}) => {
+    const answers = [];
+    const said = [];
+    class Base {
+      _sheet = "form";
+      _form = { kind: "remedio", mode: "add", title: "Dipirona", who: "Ana", dose: "", times: ["08:00"], freq: "diario", perfil: "", notes: "", medInfo: null, medBusy: false, medErr: "", ...form };
+      api = { medInfoFetch: () => new Promise((resolve, reject) => answers.push({ resolve, reject })) };
+      _ix() { return { people: [], catalog: [] }; }
+      _app() { return null; }
+      _setForm(ch) { this._form = { ...this._form, ...ch }; }
+      _showToast(m) { said.push(m); }
+      _haptic() {}
+      requestUpdate() {}
+    }
+    const app = new (MedInfoMixin(Base))();
+    return { app, said, asks: app._fetchMedInfoForForm(), chega: () => answers[0].resolve({ key: "dipirona|ana", info: { resumo: "Para dor e febre." } }), cai: () => answers[0].reject(new Error("sem rede")) };
+  };
+  const other = { kind: "remedio", mode: "add", title: "Losartana", who: "Beto", medInfo: null, medBusy: false, medErr: "" };
+
+  it("a janela de outro remédio, aberta no meio, não recebe a informação do primeiro", async () => {
+    const w = waiting();
+    assert.equal(w.app._form.medBusy, true);
+    w.app._form = { ...other };
+    w.chega();
+    await w.asks;
+    assert.deepEqual(w.app._form, other);
+  });
+  it("nem o erro dele", async () => {
+    const w = waiting();
+    w.app._form = { ...other };
+    w.cai();
+    await w.asks;
+    assert.deepEqual(w.app._form, other);
+  });
+  it("o nome ou a pessoa trocados na mesma janela: pede para buscar de novo", async () => {
+    for (const ch of [{ title: "Losartana" }, { who: "Beto" }]) {
+      const w = waiting();
+      w.app._setForm(ch);
+      w.chega();
+      await w.asks;
+      assert.deepEqual([w.app._form.medInfo, w.app._form.medBusy, w.app._form.medErr], [null, false, "O remédio mudou enquanto a IA buscava. Busque de novo."]);
+      assert.deepEqual(w.said, ["O remédio mudou enquanto a IA buscava. Busque de novo."]);
+    }
+  });
+  it("a dose ou a letra maiúscula trocadas não mudam o remédio", async () => {
+    const w = waiting();
+    w.app._setForm({ title: "dipirona ", dose: "1 comprimido" });
+    w.chega();
+    await w.asks;
+    assert.equal(w.app._form.medInfo.resumo, "Para dor e febre.");
+  });
+});
+
 describe("Ferramentas do CorrerIA: informacoes_medicas, resumo e cadastros", () => {
   it("expõe informações médicas salvas com filtro por remédio/quem e enriquece resumo e cadastros", async () => {
     const { Tools } = await import("../rootfs/app/ai/tools.js");
