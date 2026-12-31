@@ -637,6 +637,22 @@ class Data(RouteList):
         self.assertEqual([i["produto"] for i in d["config"]["lista"]], ["Leite integral", "Café Pilão 500 g"])
         self.assertEqual(self.asks("POST", "/api/versoes/restaurar", {"nome": "config-20200101-000000-x.json"}), (400, {"erro": "Versão não encontrada."}))
 
+    def test_restaurar_sem_os_sensores_tira_os_de_agora_do_home_assistant(self):
+        S, sensor = self.S, "sensor.economia_melhor_loja"
+        os.makedirs(S.SHARE, exist_ok=True)
+        zip_ = self.asks("POST", "/api/backup")[1]["backups"][0]["nome"]
+        version = self.asks("POST", "/api/versoes/guardar", {"motivo": "importar"})[1]["nome"]
+        for route, name in (("/api/backup/restaurar", zip_), ("/api/versoes/restaurar", version)):
+            self.config(lista=[{"produto": "Leite integral"}], sensores=True)
+            S.publishes_usage_sensor()
+            self.assertIn(sensor, self.ha.states)
+            self.assertEqual(self.asks("POST", route, {"nome": name})[0], 200)
+            for _ in range(100):
+                if sensor not in self.ha.states:
+                    break
+                S.time.sleep(0.05)
+            self.assertNotIn(sensor, self.ha.states, "ficava parado no Home Assistant, com o valor daquela hora")
+
     def test_exportar(self):
         self.offers({"gerado_em": "2026-11-01T10:00:00", "categorias": [category("mercados", [("merc-mercado-sol", "Mercado Sol", 1.0)])],
                       "lista": [{"produto": "Leite integral", "precos": {"merc-mercado-sol": 4.89}}]})

@@ -132,6 +132,13 @@ class Panel(Request):
         self.submit(403, {"erro": "Acesso só pelo Home Assistant."})
         return False
 
+    def _restored(self, new_item):
+        """O fim do Restaurar: os sensores ficam como o arquivo os tinha, e a lista volta também para a do Home Assistant."""
+        threading.Thread(target=usage.publishes_usage_sensor, daemon=True).start()
+        if list_sync.sync_enabled(new_item):
+            list_sync._sync_soon()
+        return self.submit(200, {"ok": True, "config": new_item})
+
     def _small_body(self, limit):
         """O corpo de uma rota que aceita o pedido vazio ou estragado como {}: lido (ou jogado fora, se passa do limite) sempre antes da
         resposta. Deixado na conexão, no Windows ela cai (RST)."""
@@ -806,10 +813,7 @@ class Panel(Request):
             if datum is None:
                 return None
             try:
-                new_item = backup.restore_backup(datum.get("nome"))
-                if list_sync.sync_enabled(new_item):
-                    list_sync._sync_soon()
-                return self.submit(200, {"ok": True, "config": new_item})
+                return self._restored(backup.restore_backup(datum.get("nome")))
             except settings.SearchError as e:
                 return self.submit(400, {"erro": str(e)})
         if urllib.parse.urlsplit(self.path).path == "/api/cor":
@@ -858,10 +862,7 @@ class Panel(Request):
             if datum is None:
                 return None
             try:
-                new_item = versions.restore_version(datum.get("nome"))
-                if list_sync.sync_enabled(new_item):  # a lista volta também para a do Home Assistant
-                    list_sync._sync_soon()
-                return self.submit(200, {"ok": True, "config": new_item})
+                return self._restored(versions.restore_version(datum.get("nome")))
             except settings.SearchError as e:
                 return self.submit(400, {"erro": str(e)})
         if urllib.parse.urlsplit(self.path).path == "/api/testar-ia":
