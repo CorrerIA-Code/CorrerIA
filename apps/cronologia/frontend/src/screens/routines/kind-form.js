@@ -193,7 +193,8 @@ export const KindForm = (Base) =>
       }
     }
 
-    _kindRrule(f, allDay, start) {
+    /** `first`: o dia da primeira dose deste horário, de onde o «Por N dias» conta. */
+    _kindRrule(f, allDay, start, first = start) {
       const right = (r) => onRightDay(r, ymd(start), seriesDay(f)); // Do dia 29 em diante, o último dos meses curtos
       if (f.regra && f.regraDe === fromRepeat(f)) return right(f.regra);
       let r;
@@ -207,7 +208,7 @@ export const KindForm = (Base) =>
       else return null;
       r = windowRule(r, f);
       if (f.dur !== "sempre") {
-        const end = f.dur === "ate" ? fromYmd(f.until) : addDays(start, Math.max(1, Number(f.days) || 1) - 1);
+        const end = f.dur === "ate" ? fromYmd(f.until) : addDays(first, Math.max(1, Number(f.days) || 1) - 1);
         if (end < start) throw new Error("A data final é antes do começo");
         r += allDay ? `;UNTIL=${ymd(end).replace(/-/g, "")}` : `;UNTIL=${utcStamp(new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59))}`;
       }
@@ -272,9 +273,11 @@ export const KindForm = (Base) =>
         if (f.mode === "add") for (let i = 0; i < 7 && !f.byday.includes(day.getDay()); i++) day = addDays(day, 1);
       }
       const allDay = f.kind === "rotina" && f.allDay;
-      const rrule = keepRrule ? this._kindRrule(f, allDay, day) : null;
-      const extra = rrule ? { rrule } : {};
-      if (allDay) return [{ ...base, start: ymd(day), end: ymd(addDays(day, 1)), ...extra }];
+      const extra = (first) => {
+        const rrule = keepRrule ? this._kindRrule(f, allDay, day, first) : null;
+        return rrule ? { rrule } : {};
+      };
+      if (allDay) return [{ ...base, start: ymd(day), end: ymd(addDays(day, 1)), ...extra(day) }];
       const times = [...new Set((f.times || []).filter((t) => /^\d{2}:\d{2}$/.test(t)))].sort();
       if (!times.length) throw new Error("Escolha o horário");
       const len = f.kind === "remedio" ? 15 : 30;
@@ -297,9 +300,13 @@ export const KindForm = (Base) =>
       return times.map((t) => {
         const [h, m] = t.split(":").map(Number);
         let d = day;
-        if (f.mode === "add" && f.freq !== "uma" && f.freq !== "depois" && new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m) < now) d = fromYmd(atMonthEnd(ymd(nextDay(d)), windowEnd(f)));
+        if (f.mode === "add" && f.freq !== "uma" && f.freq !== "depois" && new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m) < now) {
+          const next = atMonthEnd(ymd(nextDay(d)), windowEnd(f));
+          // Passando do «Até uma data», ela fica na de hoje: na seguinte, o horário não teria nenhuma
+          if (f.dur !== "ate" || next <= f.until) d = fromYmd(next);
+        }
         const s = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m);
-        return { ...base, start: isoLocal(s), end: isoLocal(new Date(s.getTime() + len * 60000)), ...extra };
+        return { ...base, start: isoLocal(s), end: isoLocal(new Date(s.getTime() + len * 60000)), ...extra(d) };
       });
     }
 

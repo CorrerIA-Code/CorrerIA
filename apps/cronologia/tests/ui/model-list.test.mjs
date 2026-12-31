@@ -888,6 +888,15 @@ describe("models: the form as events of the Home Assistant", () => {
     );
   });
 
+  it("a time of today already past, «Por alguns dias»: every time has all its doses; «Até uma data» never starts after its end", () => {
+    const last = (n, d) => at(2026, n, d, 23, 59, 59).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const doses = (over) => evs("remedio", { times: ["08:00", "20:00"], ...over }).map((e) => [e.start.slice(0, 10), e.rrule.split("UNTIL=")[1]]);
+    assert.deepEqual(doses({ dur: "dias", days: 7 }), [["2026-11-19", last(11, 25)], ["2026-11-18", last(11, 24)]], "seven of each");
+    assert.deepEqual(doses({ dur: "dias", days: 1 }), [["2026-11-19", last(11, 19)], ["2026-11-18", last(11, 18)]], "one of each");
+    assert.deepEqual(doses({ dur: "ate", until: "2026-11-20" }), [["2026-11-19", last(11, 20)], ["2026-11-18", last(11, 20)]]);
+    assert.deepEqual(doses({ dur: "ate", until: "2026-11-18" }), [["2026-11-18", last(11, 18)], ["2026-11-18", last(11, 18)]], "until today: the one of this morning stays today");
+  });
+
   it("the repetition as the calendar writes it, and until when", () => {
     const a = new App();
     const day = at(2026, 11, 18);
