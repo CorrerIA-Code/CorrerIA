@@ -344,7 +344,7 @@
     // O Juntar do Selecionar (as contas do merge_rules.py, encurtadas)
     const merge = (stays, ids, total = true) => {
       const its = [...new Set(ids || [])].map((id) => d.items.find((i) => i.id === id));
-      if (its.length < 2 || its.length > 6) fail("Escolha de 2 a 6 itens para juntar.");
+      if (its.length < 2) fail("Escolha dois itens ou mais para juntar.");
       if (its.includes(undefined)) fail("Um dos itens não existe mais. Atualize a página.", 404);
       const full = (i) => ["details", "zone", "flag", "value", "warranty", "brand", "model", "sale", "lentTo", "dur", "usedIn", "gosto"].filter((k) => i[k]).length * 100 + (i.photos || []).length + (i.anexos || []).length;
       const it = its.find((i) => i.id === stays) || [...its].sort((a, b) => full(b) - full(a))[0], otherItems = its.filter((i) => i !== it), newItem = clone(it), fields = [];
@@ -353,13 +353,12 @@
         const o = !newItem[k] && otherItems.find((x) => x[k]);
         if (o) { newItem[k] = clone(o[k]); fields.push(name); if (k === "lentTo") newItem.lentAt = o.lentAt; }
       }
-      const brings = (k, max, ch) => {
+      const brings = (k, ch) => {
         const has = new Set((it[k] || []).map(ch)), more = otherItems.flatMap((o) => o[k] || []).filter((x) => !has.has(ch(x)) && has.add(ch(x)));
-        const fits = more.slice(0, Math.max(0, max - (it[k] || []).length));
-        if (fits.length) newItem[k] = [...(it[k] || []), ...clone(fits)];
-        return fits.length;
+        if (more.length) newItem[k] = [...(it[k] || []), ...clone(more)];
+        return more.length;
       };
-      const f = brings("photos", 12, (x) => x), a = cons ? 0 : brings("anexos", 6, (x) => x.file);
+      const f = brings("photos", (x) => x), a = cons ? 0 : brings("anexos", (x) => x.file);
       const owner = [it, ...otherItems].find((i) => +i.value);
       if (!cons && owner && owner !== it) newItem.valueAt = owner.valueAt || owner.createdAt;
       if (!cons && !total && owner) newItem.value = owner.value; // É o mesmo item
@@ -607,12 +606,12 @@
       if (method === "POST") {
         if (body && body.acao === "apagar") ST.memoriaIa = ST.memoriaIa.filter((x) => x.id !== body.id);
         else {
-          const t = String((body && body.texto) || "").replace(/\s+/g, " ").trim().slice(0, 240);
+          const t = String((body && body.texto) || "").replace(/\s+/g, " ").trim().slice(0, 4000);
           if (t.length < 3) fail("Escreva o que é para lembrar.", 400);
           if (!ST.memoriaIa.some((x) => x.texto.toLowerCase() === t.toLowerCase())) ST.memoriaIa.push({ id: "m" + Date.now(), texto: t, em: new Date().toISOString(), app: "InventarIA", quem: "Ana" });
         }
       }
-      return { lista: clone(ST.memoriaIa), max: 60 };
+      return { lista: clone(ST.memoriaIa), max: 1000 };
     }
     if (method === "GET" && path.startsWith("api/voice/status")) {
       const sel = STT.find((e) => e.id === ST.settings.voice_stt);
@@ -1129,7 +1128,6 @@
       const id = decodeURIComponent(m[1]), it = d.items.find((x) => x.id === id) || (d.sold || []).find((x) => x.id === id);
       if (!it) fail("Este item não existe mais. Atualize a página.", 404);
       if (ST.settings.anexos !== true) fail("Os anexos estão desligados. Para usar, ligue Anexos em Mais › Configurações › Opções.", 409);
-      if ((it.anexos || []).length >= 6) fail("Cada item tem até 6 anexos. Apague um antes.");
       const blob = body instanceof Blob ? body : null;
       const h = blob ? new Uint8Array(await blob.slice(0, 12).arrayBuffer()) : new Uint8Array(0);
       const kind = h[0] === 0x25 && h[1] === 0x50 && h[2] === 0x44 && h[3] === 0x46 ? "application/pdf" : h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff ? "image/jpeg"
