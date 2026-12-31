@@ -619,7 +619,7 @@ class TestSearchFor(WithServer):
             self.requests.append(("fetch", body["uid"]))
             n = int(body["uid"])
             if n not in self.box:
-                raise S.HaError("O Home Assistant recusou o pedido: Fetch failed")
+                raise S.HaError("O Home Assistant recusou o pedido: Fetch failed", said="Fetch failed")
             return {"service_response": dict(self.box[n], uid=body["uid"], text="...")}
         return super().ha(method, full_path, body, timeout)
 
@@ -678,6 +678,20 @@ class TestSearchFor(WithServer):
         with mock.patch.object(S, "_last_email", side_effect=S.HaError("Sem resposta do Home Assistant (timeout).")):
             S._search_for([{"id": "imap-ana", "nome": "ana@exemplo.com"}])
         self.assertEqual((S.SEARCH["rodando"], S.SEARCH["erro"]), (False, "Sem resposta do Home Assistant (timeout)."))
+
+    def test_o_home_assistant_que_nao_responde_nao_e_uma_pasta_vazia(self):
+        """A procura acabava com 0 e-mails e sem erro nenhum; e uma conta com problema segurava a seguinte."""
+        for n in [n for n in self.box if n > 3]:
+            del self.box[n]
+
+        def muted(method, full_path, body=None, timeout=20):
+            if (body or {}).get("entry") == "imap-beto":
+                raise S.HaError("O Home Assistant não respondeu.", is_muted=True)
+            return self.ha(method, full_path, body, timeout)
+        S.SEARCH.update(rodando=True, erro="", vistos=0)
+        with mock.patch.object(S, "ha_request", side_effect=muted):
+            S._search_for([{"id": "imap-beto", "nome": "beto@exemplo.com"}, {"id": "imap-ana", "nome": "ana@exemplo.com"}])
+        self.assertEqual((S.SEARCH["erro"], S.SEARCH["vistos"]), ("beto@exemplo.com: O Home Assistant não respondeu.", 3))
 
 
 class TestNoticeAndBills(WithServer):

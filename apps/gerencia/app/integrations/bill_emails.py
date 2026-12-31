@@ -304,7 +304,9 @@ def _imap_fetch(entry, n):
         return dict(SIMULATED_INBOX[n - 1]) if entry == "imap-simulado" and 1 <= n <= len(SIMULATED_INBOX) else None
     try:
         res = home_assistant.ha_request("POST", "/services/imap/fetch?return_response", {"entry": entry, "uid": str(n)}, timeout=60)
-    except home_assistant.HaError:
+    except home_assistant.HaError as e:
+        if e.said is None:  # não respondeu: não é o fim da pasta, e a procura diz isso em vez de acabar sem nada
+            raise
         return None
     r = (res or {}).get("service_response") or {}
     return r if isinstance(r, dict) and (r.get("subject") or r.get("sender") or r.get("date")) else None
@@ -341,28 +343,34 @@ def _search_one(ev):
         SEARCH["achados"] += 1
 
 
+def _search_account(c):
+    if MAILBOXES.has(c["id"]):  # A caixa de entrada aberta daqui
+        SEARCH["etapa"] = f"Abrindo os e-mails de {c['nome']}…"
+        for ev in MAILBOXES.newest_items(c["id"], SEARCH_N, lambda: SEARCH.update(vistos=SEARCH["vistos"] + 1)):
+            _search_one(ev)
+        return
+    SEARCH["etapa"] = f"Achando o e-mail mais novo de {c['nome']}…"
+    numbers = [int(x["uid"]) for x in read_emails()["itens"] if x.get("entry") == c["id"] and str(x.get("uid") or "").isdigit()]
+    last = _last_email(c["id"], max(numbers or [1]))
+    SEARCH["etapa"] = f"Abrindo os e-mails de {c['nome']}…"
+    for n in range(last, max(0, last - SEARCH_N), -1):
+        r = _imap_fetch(c["id"], n)
+        SEARCH["vistos"] += 1
+        if not r or emails.pdf_attachment(r.get("parts"))[0] is None:
+            continue
+        _search_one({"entry_id": c["id"], "uid": str(r.get("uid") or n), "sender": r.get("sender"), "subject": r.get("subject"),
+                      "date": r.get("date"), "parts": r.get("parts")})
+
+
 def _search_for(accounts):
     try:
         for c in accounts:
-            if MAILBOXES.has(c["id"]):  # A caixa de entrada aberta daqui
-                SEARCH["etapa"] = f"Abrindo os e-mails de {c['nome']}…"
-                for ev in MAILBOXES.newest_items(c["id"], SEARCH_N, lambda: SEARCH.update(vistos=SEARCH["vistos"] + 1)):
-                    _search_one(ev)
-                continue
-            SEARCH["etapa"] = f"Achando o e-mail mais novo de {c['nome']}…"
-            numbers = [int(x["uid"]) for x in read_emails()["itens"] if x.get("entry") == c["id"] and str(x.get("uid") or "").isdigit()]
-            last = _last_email(c["id"], max(numbers or [1]))
-            SEARCH["etapa"] = f"Abrindo os e-mails de {c['nome']}…"
-            for n in range(last, max(0, last - SEARCH_N), -1):
-                r = _imap_fetch(c["id"], n)
-                SEARCH["vistos"] += 1
-                if not r or emails.pdf_attachment(r.get("parts"))[0] is None:
-                    continue
-                _search_one({"entry_id": c["id"], "uid": str(r.get("uid") or n), "sender": r.get("sender"), "subject": r.get("subject"),
-                              "date": r.get("date"), "parts": r.get("parts")})
-    except Exception as e:  # noqa: BLE001  (em segundo plano: o erro aparece no cartão)
-        settings.log("E-mail: procurar faturas:", e)
-        SEARCH["erro"] = str(e) if isinstance(e, (ValueError, home_assistant.HaError)) else "Não consegui procurar."
+            try:
+                _search_account(c)
+            except Exception as e:  # noqa: BLE001  (em segundo plano: o erro aparece no cartão, e a conta seguinte não espera por esta)
+                settings.log("E-mail: procurar faturas:", c["nome"], e)
+                said = str(e) if isinstance(e, (ValueError, home_assistant.HaError)) else "Não consegui procurar."
+                SEARCH["erro"] = SEARCH["erro"] or (said if len(accounts) == 1 else f"{c['nome']}: {said}")
     finally:
         SEARCH.update(rodando=False, etapa="", fim=settings.now_iso())
         settings.log("E-mail: procurar faturas:", SEARCH["vistos"], "e-mails abertos,", SEARCH["pdfs"], "com PDF,", SEARCH["achados"], "de fatura")
