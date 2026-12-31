@@ -6,6 +6,7 @@ from services import insurance
 from ai import requests_inventaria as requests, usage
 from data import clean, files, store
 from integrations import apps as integrations_apps, correria_browser
+from routes import family
 from services import attachments as services_attachments, market_price
 import settings
 
@@ -50,7 +51,7 @@ def invoice_grab(iid: str, who: str, email: str) -> dict:
     r = correria_browser.correria_chrome_call("POST", "/api/central/nota/pegar", {"quem": who, "email": str(email or "")}, INVOICE_WAIT)
     sug, pdfs, kept = {}, [x for x in receipt_mail.files(r, "pdf") if clean.file_kind(x[1]) == "application/pdf"], ""
     for _, datum in receipt_mail.files(r, "xml")[:1]:
-        sug = services_attachments.attachment_suggestions(receipt_mail.do_xml(datum, it))
+        sug = services_attachments.attachment_suggestions(receipt_mail.do_xml(datum, it, family.how_many(it.get("qty"))))
     out = {"item": it}
     if pdfs:
         before = {a["file"] for a in clean.clean_attachments(it.get("anexos"))}

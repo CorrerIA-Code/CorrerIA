@@ -57,9 +57,9 @@ def pdf_name(name, store):
     return f"Nota fiscal {store}.pdf"[:80] if store else f"Nota fiscal {name}"[:80]
 
 
-def do_xml(datum, it):
+def do_xml(datum, it, units=1):
     """O que a nota em XML diz deste item: {comprado_em, loja, valor}. O valor é o da linha que parece com o item (a única, se só há uma);
-    sem ela, fica de fora."""
+    sem ela, fica de fora. units: quantas unidades o item tem; o valor dele é o de todas, até as que a nota traz."""
     try:
         n = nfce.parse_xml(datum.decode("utf-8-sig", "replace"))
     except ValueError:
@@ -77,5 +77,5 @@ def do_xml(datum, it):
     if x:
         value = x.get("preco_unit") or (x.get("preco_total") or 0) / (x.get("qtd") or 1)
         if value > 0:
-            out["valor"] = round(value, 2)
+            out["valor"] = round(value * max(1, min(units, int(x.get("qtd") or 1))), 2)
     return out

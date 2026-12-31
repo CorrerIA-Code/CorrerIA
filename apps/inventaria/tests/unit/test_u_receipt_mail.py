@@ -78,6 +78,7 @@ class Rules(UnitBase):
     def test_o_xml_diz_do_item(self):
         freezes = {"name": "Geladeira", "brand": "Lume"}
         self.assertEqual(N.do_xml(XML.encode(), freezes), {"comprado_em": "2024-03-10", "loja": "Loja Sol", "valor": 3200.0})
+        self.assertEqual([N.do_xml(XML.encode(), freezes, n)["valor"] for n in (1, 2, 3)], [3200.0, 6400.0, 6400.0], "o valor do item é o de todas as unidades dele")
         self.assertNotIn("valor", N.do_xml(XML.encode(), {"name": "Sofá"}), "nenhuma linha parece com o item")
         so = XML[:XML.index('<det nItem="2">')] + XML[XML.index("<total>"):]
         self.assertEqual(N.do_xml(so.encode(), {"name": "Refrigerador"})["valor"], 3200.0, "uma linha só: é ela")
@@ -157,6 +158,11 @@ class Grab(Base):
         self.assertEqual((a["nome"], a["file"], a["tipo"]), ("Nota fiscal Loja Sol.pdf", r["guardado"], "application/pdf"))
         self.assertEqual((r["sugestoes"], r["ler"], r["rev"]), ({"comprado_em": "2024-03-10", "loja": "Loja Sol", "valor": 3200.0}, "", self.store.data["rev"]))
         self.assertEqual(self.store.item(self.it["id"])["value"], 3000, "nada é gravado sem a pessoa")
+
+    def test_o_item_de_duas_unidades_vale_pelas_duas(self):
+        self.store.update_item(self.it["id"], {"qty": "2"}, "Ana")
+        r = self.grab(arquivos=[{"nome": "n.xml", "tipo": "xml", "b64": b64(XML)}])
+        self.assertEqual(r["sugestoes"]["valor"], 6400.0, "a nota diz 2 de R$ 3.200")
 
     def test_sem_o_xml_a_ia_le_o_pdf(self):
         pdf = [{"nome": "danfe.pdf", "tipo": "pdf", "b64": b64(PDF)}]
