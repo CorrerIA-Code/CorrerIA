@@ -470,9 +470,7 @@ export const NotebookPaper = (Base) => class extends Base {
         tabindex=${readOnly ? "-1" : "0"}
         @focus=${(e) => (readOnly ? e.target.blur() : ((this._editing = pad.page), this._writing(true)))}
         @blur=${() => {
-          this._editing = null;
-          this._wpop = "";
-          this._writing(false);
+          this._stopsWriting();
           if (page && this._saving.has(page.id)) this._flushSave(page.id);
           setTimeout(() => this._tick(), 400);
         }}

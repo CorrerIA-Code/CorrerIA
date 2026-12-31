@@ -345,6 +345,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     for (const t of this.renderRoot.querySelectorAll("textarea.ink.live")) this._syncMirror(t), this._codes(t);
     this._fitPad();
     this._measureSplit();
+    this._writingLeft();
     this._markTabs();
     this._applyFolds();
     this._applyFieldFolds();

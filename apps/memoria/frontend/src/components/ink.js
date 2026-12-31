@@ -585,6 +585,18 @@ export const InkMixin = (Base) => class extends Base {
     this._kbTimer = setInterval(lift, 250);
   }
 
+  /** Ninguém mais escreve: as abas voltam para o lugar da barra de escrever. */
+  _stopsWriting() {
+    this._editing = null;
+    this._wpop = "";
+    this._writing(false);
+  }
+
+  /** O Voltar com o teclado aberto tira a folha da tela, e o Firefox e o Safari não avisam que o campo dela perdeu o foco. */
+  _writingLeft() {
+    if (this._editing != null && !this._inkFocused()) this._stopsWriting();
+  }
+
   /** Negrito e cor: the selection of the editor in bold, in a color, or back to the color of the ink. */
   _inkFormat(kind) {
     const ta = this._inkReady();

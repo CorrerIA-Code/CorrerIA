@@ -150,3 +150,19 @@ describe("arrastar para uma folha nova com o teclado aberto", () => {
     assert.match(text(c._renderPad()), /a vista das caixas/, "acabou de escrever: a vista volta");
   });
 });
+
+describe("o Voltar com o teclado aberto", () => {
+  it("no Firefox e no Safari, que não avisam que o campo saiu com o foco, as abas voltam no lugar da barra de escrever", () => {
+    const c = new Notebook();
+    c.toggleAttribute = (name, on) => (c.atributo = [name, on]);
+    c.style = { removeProperty() {} };
+    c._editing = "corrida1";
+    c._wpop = "cor";
+    c.renderRoot.activeElement = c.editores[0];
+    c._writingLeft();
+    assert.equal(c._editing, "corrida1", "escrevendo, nada muda");
+    c.renderRoot.activeElement = null;
+    c._writingLeft();
+    assert.deepEqual([c._editing, c._wpop, c.atributo], [null, "", ["writing", false]]);
+  });
+});
