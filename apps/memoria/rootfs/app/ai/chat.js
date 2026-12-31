@@ -33,6 +33,7 @@ export const CHAT_STRUCTURE = {
 /**
  * What the screen sends, checked: {messages: [{role: "user"|"ia", text}], context: {tela, agora, blocos: [{id, nome,
  * categoria, dono, abre, aberto, folhas: [{n, titulo, texto, escrita, horarios}]}]}}. The last message is the person's.
+ * inteiro: the first line as it is, when the title is not all of it (the screen finds the sheet by it).
  * The sheets have a budget: the block open on screen first, with more of each text.
  */
 export function cleanChat(raw, { categorias: categories = true } = {}) {
@@ -53,11 +54,11 @@ export function cleanChat(raw, { categorias: categories = true } = {}) {
       if (sheets <= 0 || chars <= 0) break;
       const n = Number.isInteger(f && f.n) && f.n > 0 ? f.n : pages.length + 1;
       const whole = cleanText(f && f.texto, Infinity), body = whole.slice(0, Math.min(each, chars));
-      const title = oneLine(f && f.titulo, 120) || oneLine(body.split("\n")[0], 120);
+      const first = cleanText(f && f.titulo, Infinity) || body.split("\n")[0], title = oneLine(first, 120);
       if (!title && !body) continue;
       sheets--;
       chars -= body.length;
-      pages.push({ n, titulo: title, texto: body, escrita: isDate(f.escrita) ? f.escrita : null, horarios: oneLine(f.horarios, NAME), ...(body.length < whole.length ? { cortada: true } : {}) });
+      pages.push({ n, titulo: title, texto: body, escrita: isDate(f.escrita) ? f.escrita : null, horarios: oneLine(f.horarios, NAME), ...(body.length < whole.length ? { cortada: true } : {}), ...(title !== first ? { inteiro: first } : {}) });
     }
     blocks.push({
       id: b.id,
@@ -88,7 +89,7 @@ export function chatInstructions({ messages, context, arquivos: files = 0, manua
           const head = `• Bloco "${b.nome}"${b.categoria ? ` (categoria ${b.categoria})` : ""}${b.dono ? ` (de ${b.dono})` : ""}${b.abre ? `, ${b.abre}` : ""}${b.arquivado ? " (arquivado)" : ""}${b.aberto ? " — aberto na tela" : ""}: ${b.total ? `${b.total} ${b.total === 1 ? "folha" : "folhas"}` : "nenhuma folha"}`;
           const rows = b.folhas.map((f) => {
             const meta = [f.escrita ? `escrita em ${f.escrita}` : "", f.horarios ? `aparece às ${f.horarios}` : "", f.cortada ? "só o começo do texto" : ""].filter(Boolean).join("; ");
-            const body = f.texto.split("\n").slice(1).join("\n").trim();
+            const body = (f.inteiro ? f.texto : f.texto.split("\n").slice(1).join("\n")).trim(); // a primeira linha comprida só cabe inteira aqui
             return `  - Folha ${f.n}: ${f.titulo}${meta ? ` (${meta})` : ""}${body ? `\n${body.split("\n").map((l) => `      ${l}`).join("\n")}` : ""}`;
           });
           const more = b.total > b.folhas.length ? `  - … e mais ${b.total - b.folhas.length} folhas, que não couberam aqui` : "";
@@ -169,7 +170,7 @@ export function parseChatActions(raw, context) {
       const k = `a|${b.id}|${n}|${fold(text)}`;
       if (seen.has(k)) continue;
       seen.add(k);
-      out.push({ tipo: "acrescentar", bloco: b.id, nome: b.nome, folha: n, titulo: f.titulo, texto: text });
+      out.push({ tipo: "acrescentar", bloco: b.id, nome: b.nome, folha: n, titulo: f.inteiro || f.titulo, texto: text });
     }
   }
   return out;

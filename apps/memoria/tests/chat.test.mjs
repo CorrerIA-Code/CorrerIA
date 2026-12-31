@@ -138,3 +138,14 @@ test("1.105.0: cleanChat com as categorias desligadas: a IA não vê a categoria
   const srv = fs.readFileSync(new URL("../rootfs/app/server.js", import.meta.url), "utf8");
   assert.equal(srv.match(/\{ categorias: !catsOff\(\) \}\)/g).length, 2, "as duas rotas da Conversa");
 });
+
+test("uma folha de um parágrafo só: a IA lê o parágrafo, e o Acrescentar acha a folha pela primeira linha inteira", () => {
+  const line = `Dieta da Ana | de manhã, fruta e iogurte; ${"no almoço, arroz, feijão e salada; ".repeat(5)}à noite, sopa de abóbora`;
+  const sheet = { n: 1, titulo: line, texto: line };
+  const c = cleanChat({ messages: [{ role: "user", text: "O que a Ana janta?" }], context: { blocos: [{ id: "saude00001", nome: "Saúde", aberto: true, total: 1, folhas: [sheet] }] } });
+  assert.equal(c.context.blocos[0].folhas[0].titulo.length, 120);
+  assert.match(chatInstructions(c), /à noite, sopa de abóbora/);
+  assert.equal(parseChatActions(["acrescentar | Saúde | 1 | Água o dia todo"], c.context)[0].titulo, line);
+  const short = cleanChat({ messages: [], context: ctx() }).context.blocos[0].folhas[0];
+  assert.ok(!("inteiro" in short));
+});
