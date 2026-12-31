@@ -790,6 +790,16 @@ class TestNewOnes188(unittest.TestCase):
             with self.assertRaisesRegex(definitions.ToolError, error):
                 call_fn("editar_fixo", args, self.d)
 
+    def test_o_fixo_do_cartao_que_vai_para_uma_conta_sem_cartao(self):
+        """Marcado como cartão, o que a pessoa dividiu contava como pago antes de ela pagar, e entrava no Quem me deve."""
+        self.d["bancos"].append({"id": "b2", "nome": "Banco Verde", "contas": [{"id": "cv", "pessoa": "Beto"}]})
+        r = {"id": "r-clube", "tipo": "despesa", "descricao": "Clube do Livro", "valor": 50, "categoria": "", "conta": "cc", "cartao": True, "dia": 1, "inicio": "2026-10", "fim": None}
+        self.d["recorrencias"].append(r)
+        self.write("editar_fixo", id="r-clube", conta="Banco Azul")
+        self.assertIs(r["cartao"], True, "a outra conta com cartão: continua no crédito")
+        self.write("editar_fixo", id="r-clube", conta="Banco Verde")
+        self.assertEqual((r["conta"], r["cartao"]), ("cv", False))
+
     def test_encerrar_a_partir_de_um_mes_e_apagar_tudo(self):
         self.d["lancamentos"] += [
             {"id": "n-nov", "tipo": "despesa", "descricao": "Internet", "valor": 120, "data": "2026-11-25", "pago": True, "recorrencia": "r-net", "competencia": "2026-11"},
