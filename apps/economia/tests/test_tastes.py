@@ -68,6 +68,7 @@ class Tastes(Scenario):
         od = self.S.home_tastes(wait=True)["odiados"]
         self.assertEqual(len(od), 231)
         self.assertEqual(self.S.disliked_at(long, od)["nome"], long)
+        self.assertIn("a marca Marca 229; " + long, self.S.chat_context("lista"), "a Conversa nunca sugere nenhum deles: só os 30 primeiros iam para a IA")
 
     def test_a_abertura_da_pagina_nao_espera_o_inventaria(self):
         """O InventarIA que aceita a conexão e não responde segurava o api/estado por até 12 segundos."""

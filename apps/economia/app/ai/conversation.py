@@ -24,7 +24,7 @@ MAX_CHAT_ACTIONS = 6
 MAX_CHAT_ITEMS, MAX_CHAT_HIST, MAX_CHAT_COUPONS = 80, 15, 10
 
 
-MAX_CHAT_RESTOCK = 40
+MAX_CHAT_RESTOCK, MAX_CHAT_LOVED = 40, 30
 
 
 def chat_context(screen, cfg=None, of=None):
@@ -66,9 +66,10 @@ def chat_context(screen, cfg=None, of=None):
         rows.append("Listas prontas: " + ", ".join(names_p) + ".")
     g = tastes.home_tastes(cfg)  # O que a casa ama (o porquê) e o que odeia (nunca sugerir), do InventarIA
     if g["amados"]:
-        rows.append("Vocês amam: " + "; ".join(a["nome"] + (f' ({a["porque"]})' if a.get("porque") else "") for a in g["amados"][:30]) + ".")
+        rows.append("Vocês amam: " + "; ".join(a["nome"] + (f' ({a["porque"]})' if a.get("porque") else "") for a in g["amados"][:MAX_CHAT_LOVED])
+                    + (f"; e mais {len(g['amados']) - MAX_CHAT_LOVED}" if len(g["amados"]) > MAX_CHAT_LOVED else "") + ".")
     if g["odiados"]:
-        rows.append("Nunca sugira (odiados): " + "; ".join(("a marca " if o["tipo"] == "marca" else "") + o["nome"] for o in g["odiados"][:30]) + ".")
+        rows.append("Nunca sugira (odiados): " + "; ".join(("a marca " if o["tipo"] == "marca" else "") + o["nome"] for o in g["odiados"]) + ".")
     free_of_charge = popular_pharmacy.home_free_stuff(cfg)
     if items:
         rows.append(f"\nLista de compras ({len(items)} itens):")
