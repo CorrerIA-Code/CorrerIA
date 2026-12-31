@@ -30,7 +30,7 @@ const DAY_MS = DEV ? Number(process.env.RESOLVIA_DAY_MS || 0) : 0;
 // aceita notas ganha as notas guardadas pelo app (resolvia_notas), com as concluídas; a tarefa apagada perde a dela.
 const F_DUE = 16 | 32; // SET_DUE_DATE | SET_DUE_DATETIME
 const F_DESC = 64; // SET_DESCRIPTION_ON_ITEM
-const keysLeave = new Map(); // entity_id -> the task keys the app deleted: their notes and deadlines go when the list shows them gone
+const keysLeave = new Map(); // entity_id -> Map(task key -> the uids the app deleted): their notes and deadlines go when the list shows them gone
 // the lists whose integration writes dates of its own without taking one (Alertas dos Aparelhos: "unavailable
 // since…"): those dates are information, so no deadlines of the app there
 const infoDates = new Set();
@@ -170,6 +170,17 @@ function takeToName(id, src, to, it) {
     }
   };
 }
+/** The tasks (or the names, of the ones not in the list now) the app is deleting. Returns how to forget it, for when Home Assistant refuses. */
+function willLeave(id, gone, names) {
+  const leaves = keysLeave.get(id) || new Map();
+  const add = (key, uid) => leaves.set(key, new Set([...(leaves.get(key) || []), ...(uid ? [uid] : [])]));
+  for (const i of gone) add(taskKey(i.summary), i.uid);
+  for (const n of names) add(taskKey(n));
+  if (leaves.size) keysLeave.set(id, leaves);
+  return () => {
+    for (const k of [...gone.map((i) => i.summary), ...names]) leaves.delete(taskKey(k));
+  };
+}
 /** ha.send for the parts that change tasks: the date of a list without dates and the notes of a list without notes stay in the app. */
 export async function appSend(msg, timeout) {
   if (msg && msg.type === "todo/item/list") {
@@ -180,12 +191,12 @@ export async function appSend(msg, timeout) {
   const ids = todo ? [].concat((msg.target && msg.target.entity_id) || []) : [];
   // The tasks the app deletes from a list without notes or without dates: what the app keeps goes when the list shows them gone (not before: the
   // repetition adds the next one, with the same name, before deleting the done one)
+  let theyStay = () => {};
   if (todo && (msg.service === "remove_item" || msg.service === "remove_completed_items") && ids.length === 1 && (appDescIds.has(ids[0]) || appDueIds.has(ids[0]))) {
     const raw = rawItems.get(ids[0]) || [];
     const leaves = msg.service === "remove_item" ? [].concat((msg.service_data && msg.service_data.item) || []).map(String) : null;
-    const keys = raw.filter((i) => (leaves ? leaves.includes(i.uid) || leaves.includes(i.summary) : i.status === "completed")).map((i) => taskKey(i.summary));
-    if (leaves) for (const k of leaves) if (!raw.some((i) => i.uid === k)) keys.push(taskKey(k));
-    if (keys.length) keysLeave.set(ids[0], new Set([...(keysLeave.get(ids[0]) || []), ...keys]));
+    const gone = raw.filter((i) => (leaves ? leaves.includes(i.uid) || leaves.includes(i.summary) : i.status === "completed"));
+    theyStay = willLeave(ids[0], gone, (leaves || []).filter((k) => !raw.some((i) => i.uid === k || i.summary === k)));
   }
   if (todo && msg.service === "remove_item" && ids.length === 1) {
     const { fica: stays, ...request } = msg; // Fica: it goes to another list, or comes back by its repetition
@@ -198,6 +209,7 @@ export async function appSend(msg, timeout) {
       return out;
     } catch (err) {
       unmark();
+      theyStay();
       throw err;
     }
   }
@@ -205,7 +217,10 @@ export async function appSend(msg, timeout) {
   const id = change && ids.length === 1 && (appDueIds.has(ids[0]) || appDescIds.has(ids[0])) ? ids[0] : null;
   const newOne = todo && msg.service === "add_item" && ids.length === 1 ? String((msg.service_data || {}).item || "") : "";
   if (!id) {
-    const out = await ha.send(msg, timeout);
+    const out = await ha.send(msg, timeout).catch((err) => {
+      theyStay();
+      throw err;
+    });
     if (newOne) cameBack(ids[0], newOne);
     return out;
   }
@@ -380,9 +395,12 @@ export function syncItemSubs() {
           const leaves = keysLeave.get(id);
           if (leaves) {
             store.dropNotes(id, has, leaves);
-            for (const k of [...leaves].filter((x) => !has.has(x))) {
-              if (store.dueFor(id, k)) store.setDue(id, k, null);
-              leaves.delete(k);
+            const here = new Set(raw.map((i) => i.uid));
+            for (const [k, uids] of [...leaves]) {
+              const gone = !has.has(k);
+              if (gone && store.dueFor(id, k)) store.setDue(id, k, null);
+              // another one with the same name stayed: what the app keeps is of that one now, also when the list comes empty by mistake
+              if (gone || (uids.size && ![...uids].some((u) => here.has(u)))) leaves.delete(k);
             }
             if (!leaves.size) keysLeave.delete(id);
           }

@@ -275,6 +275,11 @@ export class Stack {
     assert200(await fetch(`${this.haUrl}/dev/list/${entityId}`, { method: "DELETE" }));
   }
 
+  /** A list that comes empty for an instant, and then whole again. */
+  async blinkList(entityId) {
+    assert200(await fetch(`${this.haUrl}/dev/blink/${entityId}`, { method: "POST" }));
+  }
+
   /** The entity_id of a list changed in Home Assistant (Configurações › Entidades). */
   async renameList(from, to) {
     assert200(await fetch(`${this.haUrl}/dev/rename`, { method: "POST", body: JSON.stringify({ from, to }) }));

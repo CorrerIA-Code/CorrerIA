@@ -533,6 +533,18 @@ const server = http.createServer((req, res) => {
     res.writeHead(had ? 200 : 404, { "content-type": "application/json" });
     return res.end("{}");
   }
+  // POST /dev/blink/<entity_id>: the list comes empty for an instant and then whole again, as an integration that lost its service for a moment
+  const blink = req.url.match(/^\/dev\/blink\/(todo\.[a-z0-9_]+)$/);
+  if (blink && req.method === "POST") {
+    const l = lists[blink[1]];
+    const { items } = l;
+    l.items = [];
+    changed(blink[1]);
+    l.items = items;
+    changed(blink[1]);
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end("{}");
+  }
   // POST /dev/rename {from, to}: the entity_id of a list changed in Configurações › Entidades: the event of the registry first, then the state of
   // the old one goes and the new one comes, as Home Assistant does
   if (req.url === "/dev/rename" && req.method === "POST") {

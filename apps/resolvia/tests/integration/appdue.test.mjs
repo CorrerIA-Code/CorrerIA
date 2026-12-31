@@ -130,6 +130,27 @@ describe("Prazo no ResolvIA: the lists that take no date", () => {
     await stack.removeList(ONLY);
   });
 
+  // A integração que cai por um instante manda a lista vazia: o prazo só sai da que o app apagou mesmo
+  it("apagada uma de duas com o mesmo nome, ou recusado o apagar, a lista vazia por um instante não tira o prazo da que ficou", async () => {
+    // features: 15, a que deixa apagar; 5, a que não deixa. Nenhuma guarda datas
+    for (const [id, features] of [["todo.repetidas", 15], ["todo.sem_apagar", 5]]) {
+      await stack.addList({ entity_id: id, name: "Repetidas", features });
+      await waitFor(async () => ((await c.call("resolvia/bootstrap")).states[id] || { attributes: {} }).attributes.resolvia_prazo === true, { what: "a lista com os prazos do app" });
+      for (let n = 0; n < 2; n++) await c.call("call_service", svc("add_item", { item: "Leite", due_date: "2026-12-10" }, id));
+      const [first] = await waitFor(async () => ((await items(c, id)).length === 2 ? items(c, id) : null), { what: "as duas" });
+      const remove = c.call("call_service", svc("remove_item", { item: [first.uid] }, id));
+      if (features === 15) await remove;
+      else await assert.rejects(remove);
+      const left = features === 15 ? 1 : 2;
+      await waitFor(async () => (await items(c, id)).length === left, { what: "as que ficam" });
+      await stack.blinkList(id);
+      assert.deepEqual((await items(c, id)).map((i) => i.due), Array(left).fill("2026-12-10"), id);
+      await c.call("call_service", svc("update_item", { item: "Leite", due_date: null }, id));
+      await waitFor(() => !saved()[id], { what: "sem o prazo, para os testes de baixo" });
+      await stack.removeList(id);
+    }
+  });
+
   // A fixa feita antes do prazo voltava com o mesmo prazo: o app apagava o prazo antes da conta
   it("2.175.0: a fixed task done before its deadline comes back with the next one, in the Alexa and in the Shopping list", async () => {
     const SHOPPING = "todo.compras_da_casa";
