@@ -99,6 +99,18 @@ class TestServer(Base):
             S.change_quotes({"token": "chave-errada-1234"})
         self.assertFalse(os.path.exists(S.BRAPI_FILE))
 
+    def test_apagar_a_chave_durante_a_atualizacao(self):
+        """Os preços demoram a chegar: a chave apagada nesse meio tempo voltava a ser guardada no fim."""
+        S.change_quotes({"token": KEY})
+        asked = C.quote
+
+        def slow(*a, **k):
+            S.change_quotes({"apagar": True})
+            return asked(*a, **k)
+        with mock.patch.object(C, "quote", slow):
+            S.refresh_quotes()
+        self.assertFalse(S.quotes_state()["tem"])
+
     def test_guardar_a_chave_atualiza_os_papeis(self):
         rev = S.load()["rev"]
         e = S.change_quotes({"token": f" {KEY} "})
