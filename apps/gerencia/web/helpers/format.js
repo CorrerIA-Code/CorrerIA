@@ -65,6 +65,6 @@ export const compact = v => S.oculto ? '•••' : short(v);
 // O dinheiro curto com o R$
 export const sideBrl = v => S.oculto ? '•••' : RS + short(v);
 // dinheiro digitado: "100.000", "100000", "1.234,56" ou "1234,5"
-export const moneyNum = t => { const s = String(t ?? '').trim().replace(/[\sR$]/g, '').replace('−', '-'); if (!s) return NaN; return parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s); };
+export const moneyNum = t => { const s = String(t ?? '').trim().replace(/[\sR$]/g, '').replace('−', '-'); if (!s) return NaN; return parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s); };
 export const parseNum = t => { const s = String(t ?? '').trim().replace(/\s/g, ''); if (!s) return NaN; return parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s); };
 export const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;

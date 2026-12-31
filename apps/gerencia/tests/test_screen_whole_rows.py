@@ -206,6 +206,8 @@ class TestMoney1192(Screen):
         # e o que se cola num campo continua lido como número
         for t in ("R$\u00a01.234,50", "R$ 1.234,50", "1.234,50"):
             self.assertEqual(self.js("T.moneyNum(a)", t), 1234.5, t)
+        for t, n in (("1.250", 1250), ("-1.250", -1250), ("0.123", 0.123), ("12.345.678", 12345678), ("7.5", 7.5)):
+            self.assertEqual(self.js("T.moneyNum(a)", t), n, "o ponto do milhar, e o das casas de um número menor que 1")
         for t in ("−R$ 50", "-R$ 50", "R$ -50", "−50"):
             self.assertEqual(calc.num_br(t), -50, t)
 
