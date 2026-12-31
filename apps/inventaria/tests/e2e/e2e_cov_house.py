@@ -29,7 +29,7 @@ async def body(r, p):
     r.eq(await js("""const res = []; await vai('#/c/lavanderia/conferir'); const marca = (id, v) => toca('[data-act="conf-marca"][data-id="' + id + '"][data-v="' + v + '"]', 80); const conta = () => tx('[data-slot="conf-n"]');
         res.push(conta()); await marca('lav-001', 'aqui'); await marca('lav-002', 'nao'); await marca('lav-003', 'aqui'); await marca('lav-003', 'aqui'); res.push(conta(), tx('#view [data-slot="conf-g"]'));
         // o servidor fora do ar: a marca fica na tela e no aparelho, e o aviso vem uma vez só
-        F('POST', '/conferir$', { __erro: 'Fora do ar.' }); await marca('lav-003', 'aqui'); res.push(ultimo(), conta()); limpaAviso(); await marca('lav-004', 'aqui'); res.push(ultimo(), Object.keys(T.LS.get('conferir-fila', {}).lavanderia.marcas).sort()); Flimpa();
+        F('POST', '/conferir$', { __erro: 'Fora do ar.' }); await marca('lav-003', 'aqui'); await ate(() => ultimo()); res.push(ultimo(), conta()); limpaAviso(); await marca('lav-004', 'aqui'); res.push(ultimo(), Object.keys(T.LS.get('conferir-fila', {}).lavanderia.marcas).sort()); Flimpa();
         await marca('lav-005', 'aqui'); await ate(() => !T.LS.get('conferir-fila', {}).lavanderia); res.push(conta(), T.D.roomById.get('lavanderia').conf.aqui.length); clearTimeout(T.CONF.lavanderia.espera);
         // o servidor recusou de vez: a tela volta ao que está gravado, mesmo sem a lista vir
         T.API.req = ((o) => async (m, p, b) => { if (window.RECUSA && p.endsWith('/conferir')) throw Object.assign(new Error('Este cômodo não existe mais.'), { status: 404 }); return o(m, p, b); })(T.API.req);
