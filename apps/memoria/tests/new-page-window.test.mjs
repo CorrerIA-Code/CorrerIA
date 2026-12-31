@@ -378,6 +378,28 @@ describe("criar a folha", () => {
     assert.deepEqual(c.de("_createsWithPhoto"), [["Bolo", false]]);
   });
 
+  it("quem volta da receita e traz a folha de outro jeito não leva a foto dela junto", async (t) => {
+    const loose = [];
+    const before = URL.revokeObjectURL;
+    URL.revokeObjectURL = (u) => loose.push(u);
+    t.after(() => (URL.revokeObjectURL = before));
+    const recipe = { step: "review", receita: true, result: "Bolo de fubá", foto: { url: "blob:bolo" }, provider: null };
+    const ways = {
+      "Como está": async (c) => (c._setForm({ step: "text" }), c.escreve("", "Reunião às 15h"), await c.plays("Como está")),
+      Organizar: async (c) => (c._setForm({ step: "text" }), c.escreve("", "Reunião às 15h"), c.plays("Organizar"), await waits(), c.plays("Adicionar")),
+      Falar: async (c) => (c._heard("Reunião às 15h"), await waits(), c.plays("Adicionar")),
+      fotos: async (c) => (await c._runExtract({ images: [{ mime: "image/jpeg", data: "AA==" }] }), assert.match(c.dialogTxt, /Mais fotos/), c.plays("Adicionar")),
+    };
+    for (const [name, brings] of Object.entries(ways)) {
+      const c = newOne(new Notebook({ extract: { text: "Reunião às 15h", provider: "Gemini" } }));
+      c._setForm(recipe);
+      c.plays("Voltar");
+      assert.equal(c._form.step, "pick");
+      await brings(c);
+      assert.deepEqual([c.folhas.map((p) => p.text), c.de("_createsWithPhoto"), loose.pop()], [["Reunião às 15h"], [], "blob:bolo"], name);
+    }
+  });
+
   it("o texto repartido em várias folhas: fica o aviso disso", () => {
     const c = newOne();
     c._putPage = (p) => c.folhas.push({ ...p, text: "metade" });

@@ -112,6 +112,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
   }
 
   async _runExtract({ text, images, appending = false }) {
+    if (!appending) this._leavesRecipe();
     const token = (this._importToken = Date.now());
     const live = () => token === this._importToken && this._sheet === "new";
     const before = appending ? (this._form.result || "").trim() : "";
@@ -151,6 +152,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
   }
 
   _readText(useAi) {
+    this._leavesRecipe();
     const text = (this._form.text || "").trim();
     if (!text) {
       this._focusSheetText();
@@ -200,7 +202,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     const toPick = () => {
       if (history.state && history.state.rvStep && this._step) return history.go(history.state.rvOver ? -2 : -1); // Pelo Voltar
       this._importToken = 0;
-      this._setForm({ step: "pick", error: null, note: null });
+      this._setForm({ step: "pick", error: null, note: null, busy: false });
     };
     const error = f.error ? html`<div class="imp-error">${icon("circle-alert")}<span>${f.error}</span></div>` : nothing;
     const thumbs = f.images && f.images.length ? html`<div class="thumbs">${f.images.map((img) => (img.pdf ? html`<span class="thumb-pdf" title=${img.nome || "PDF"}>${icon("file-text")}</span>` : html`<img src=${img.url} alt="" width="72" height="72" loading="lazy" decoding="async" />`))}</div>` : nothing;

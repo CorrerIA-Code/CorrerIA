@@ -61,6 +61,13 @@ export const RecipeMixin = (Base) =>
       }
     }
 
+    /** Quem voltou da receita e trouxe a folha de outro jeito (a mensagem, a fala, as fotos): a foto da receita não vai nela. */
+    _leavesRecipe() {
+      const { foto: photo, receita } = this._form;
+      if (photo) URL.revokeObjectURL(photo.url);
+      if (photo || receita) this._setForm({ foto: null, receita: false });
+    }
+
     /** O Adicionar da Revisar folha com a foto: ela vai para o servidor, e a marca entra embaixo do nome. */
     async _createsWithPhoto(text, other) {
       const { foto: photo, busy } = this._form;

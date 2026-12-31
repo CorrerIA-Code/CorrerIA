@@ -864,7 +864,7 @@ describe("1.119.0: a Nova folha não perde o texto", () => {
       [new Error("timeout"), "A IA não respondeu, então mantive o texto como veio."],
     ]) {
       const a = newOne({ text: long });
-      Object.assign(a, { _setForm: (x) => Object.assign(a._form, x), api: { extract: async () => { throw err; } } }, method("async _runExtract({ text, images, appending = false })"));
+      Object.assign(a, { _setForm: (x) => Object.assign(a._form, x), _leavesRecipe() {}, api: { extract: async () => { throw err; } } }, method("async _runExtract({ text, images, appending = false })"));
       await a._runExtract({ text: long });
       assert.deepEqual([a._form.step, a._form.result, a._form.note, a._form.provider], ["review", long.trim(), note, "local"]);
     }
