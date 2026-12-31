@@ -20,8 +20,9 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ROBOT, TABLES = os.path.join(ROOT, "tools", "tables", "robot"), os.path.join(ROOT, "shared", "tables")
-sys.path.insert(0, ROBOT)
+sys.path[:0] = [ROBOT, os.path.dirname(ROBOT)]
 import airports  # noqa: E402
+import deliver  # noqa: E402
 import fetch  # noqa: E402
 import issues  # noqa: E402
 import open_sources  # noqa: E402
@@ -603,6 +604,11 @@ class EveryTableTest(unittest.TestCase):
 
     def test_nenhuma_tabela_fica_de_fora(self):
         self.assertEqual(update.neglected(TABLES, update.sources(TABLES)), [], "ponha a página dela na vigia (o watch.py) ou o nome em BY_HAND (o update.py)")
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copytree(TABLES, folder, dirs_exist_ok=True)
+            for own in deliver.OWN:  # o que o robô anota ao lado das tabelas não é uma delas
+                pathlib.Path(folder, own).write_text("{}", encoding="utf-8")
+            self.assertEqual(update.neglected(folder, update.sources(folder)), [])
 
     def test_toda_leitura_diz_a_pagina(self):
         pages, read_by_a_module = update.sources(TABLES), {update.ANDROID, update.MCP, update.CODING, update.HOME_NAMES, update.google_album.NAME, *(name for name, *_ in open_sources.OPEN)}

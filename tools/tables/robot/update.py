@@ -687,7 +687,7 @@ def sources(folder):
 def neglected(folder, pages):
     """As tabelas que ninguém confere: nem uma página que o robô lê ou vigia, nem a lista das conferidas à mão."""
     tables = {file.removesuffix(".json") for file in os.listdir(folder) if file.endswith(".json")}
-    return sorted(tables - {table for _, of_page in pages.values() for table in of_page} - set(BY_HAND) - {"watch", "pending", "links", page_links.STATE})
+    return sorted(tables - {table for _, of_page in pages.values() for table in of_page} - set(BY_HAND) - {"watch", "pending", "links", page_links.STATE, newcomers.STATE})
 
 
 def check_by_hand(folder, pages, today):
