@@ -9,10 +9,11 @@ import { markSince } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, chunks } from "../shared/lit.js";
 import { hasAll } from "./ai-memory.js";
+import { qtyOf } from "./compare.js";
 import { addList } from "./item-window.js";
 import { closePanels } from "./list-photo.js";
 import { renderList } from "./list.js";
-import { canPut, byBlocked } from "./lists.js";
+import { asList, canPut, byBlocked } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 
 // ===== Histórico: o que já esteve na lista (removido ou limpo), do mais comprado para o menos =====
@@ -34,6 +35,15 @@ export function goesOnList(name, department, qtyCount){  // item novo ou de volt
     setor:DEPARTMENTS[department] ? department : h && DEPARTMENTS[h.setor] ? h.setor : undefined,  // O setor escolhido ao adicionar (ou o de antes)
     qtd:qtyCount > 1 ? qtyCount : undefined});
   return !!h;
+}
+// O item que já está em outra lista (ou em nenhuma) entra também na escolhida, com a quantidade maior; devolve o item, ou null
+export function isElsewhere(it){ var target = addList(); return !!it && !!target && !asList(it, target); }
+export function joinsList(name, qtyCount){
+  var k = norm(name), it = state.lista.filter(function(x){ return norm(x.produto) === k; })[0];
+  if (!isElsewhere(it)) return null;
+  it.listas = arr(it.listas).concat([addList()]);
+  if (qtyCount > qtyOf(it)) it.qtd = qtyCount;
+  return it;
 }
 export var HIST_OPEN = false;
 export function setHISTOPEN(v) { return (HIST_OPEN = v); }

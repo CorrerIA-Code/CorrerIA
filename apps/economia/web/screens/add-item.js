@@ -13,11 +13,11 @@ import { draw, html, keyed } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { REC_RETURN, histWrite, toVoiceChat, setRECBACK } from "./chat.js";
 import { putSectorAdd } from "./compare.js";
-import { goesOnList, renderHist } from "./history.js";
+import { goesOnList, joinsList, renderHist } from "./history.js";
 import { addList } from "./item-window.js";
 import { opensPhoto } from "./list-photo.js";
 import { renderList } from "./list.js";
-import { asList, listsOn, listName, canPut, byBlocked } from "./lists.js";
+import { listsOn, listName, canPut, byBlocked } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { ADD_OTHER, setADDOTHER, setOTHERNOTICE } from "./restock-form.js";
 import { PHOTO_GOES, NEW_PHOTO, renderNewPhoto, setNEWPHOTO } from "./settings-extras.js";
@@ -36,8 +36,11 @@ $('photo-add').addEventListener('click', function(){
   if (!canPut()){ $('photo-msg').className = 'hint err'; $('photo-msg').textContent = byBlocked(); return; }
   [].forEach.call($('photo-items').querySelectorAll('li'), function(li){
     var c = li.querySelector('input[type=checkbox]'), name = cuts(li.querySelector('textarea').value.trim(), NAME);
-    if (!c.checked || c.disabled || name.length < 2 || state.lista.some(function(x){ return norm(x.produto) === norm(name); })) return;
-    goesOnList(name, '', Number(li.querySelector('.quantity b').textContent)); newOnes++;
+    if (!c.checked || c.disabled || name.length < 2) return;
+    var qtyCount = Number(li.querySelector('.quantity b').textContent);
+    if (joinsList(name, qtyCount)){ newOnes++; return; }
+    if (state.lista.some(function(x){ return norm(x.produto) === norm(name); })) return;
+    goesOnList(name, '', qtyCount); newOnes++;
   });
   if (!newOnes){ $('photo-msg').className = 'hint err'; $('photo-msg').textContent = 'Marque pelo menos um item.'; return; }
   var entered = (newOnes > 1 ? newOnes + ' itens entraram' : '1 item entrou') + ' na lista. Os preços aparecem depois da próxima busca.';
@@ -52,8 +55,7 @@ $('addForm').addEventListener('submit', function(e){
   if (name.length < 3){ msg.className = 'hint err'; msg.textContent = 'Escreva o nome do produto, com tamanho ou dosagem se tiver.'; refuse($('new-item')); return; }
   if (!canPut()){ msg.className = 'hint err'; msg.textContent = byBlocked(); return; }
   var alreadyHas = state.lista.filter(function(i){ return norm(i.produto) === norm(name); })[0];
-  if (alreadyHas && target && !asList(alreadyHas, target)){  // já está em outra lista ou em Nenhuma: entra na lista escolhida
-    alreadyHas.listas = arr(alreadyHas.listas).concat([target]);
+  if (joinsList(name)){
     if (NEW_PHOTO) alreadyHas.foto = NEW_PHOTO;
     addReady(other, other ? 'Adicionado. Pode adicionar o próximo.' : 'Adicionado a ' + listName(target), function(){
       $('new-item').value = ''; sugClosing();

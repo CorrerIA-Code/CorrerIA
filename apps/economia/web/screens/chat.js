@@ -13,10 +13,11 @@ import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, nothing, chunks, excerpts, valorVivo } from "../shared/lit.js";
 import { SimulatedRecorder } from "../shared/voice-demo.js";
 import { Recorder, talkFor, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
-import { goesOnList, renderHist, goesToHistory } from "./history.js";
+import { goesOnList, joinsList, renderHist, goesToHistory } from "./history.js";
+import { addList } from "./item-window.js";
 import { shrinks } from "./list-photo.js";
 import { purchaseToday, renderList } from "./list.js";
-import { canPut, byBlocked } from "./lists.js";
+import { canPut, byBlocked, listName } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { renderRestock } from "./restock.js";
 import { iaOn } from "./settings-options.js";
@@ -402,6 +403,7 @@ function doChatAction(a){
   }
   var i = itemFromList(a.produto);
   if (a.tipo === 'por_na_lista'){
+    if (joinsList(a.produto)){ save('"' + state.lista[i].produto + '" entrou em ' + listName(addList())); renderList(); renderScreenOffers(); return true; }
     if (i >= 0){ toast('"' + state.lista[i].produto + '" já está na lista'); return true; }
     if (!canPut()){ toast(byBlocked()); return false; }
     var cameBack = goesOnList(a.produto);

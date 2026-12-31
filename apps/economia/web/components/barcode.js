@@ -6,9 +6,10 @@ import { norm } from "../helpers/format.js";
 import { addReady } from "../screens/add-item.js";
 import { chooseChatFile, putFiles } from "../screens/chat.js";
 import { couponPhotos, renderCouponPhotos } from "../screens/coupons.js";
-import { goesOnList, renderHist } from "../screens/history.js";
+import { goesOnList, isElsewhere, joinsList, renderHist } from "../screens/history.js";
+import { addList } from "../screens/item-window.js";
 import { closePanels, shrinks } from "../screens/list-photo.js";
-import { byBlocked } from "../screens/lists.js";
+import { byBlocked, joinWithAnd, listName } from "../screens/lists.js";
 import { renderScreenOffers } from "../screens/offers.js";
 import { CHAT } from "../screens/speak.js";
 import { decodeEAN, validEan } from "../shared/ean-reader.js";
@@ -128,8 +129,12 @@ function findCode(txt){
   if (c) $('barcode-num').value = ean;  // O endereço ou o texto do código novo, escrito por um leitor de mão, vira o número
   if (!validEan(ean)){ codeMsg('Esse número não é um código de barras válido. Confira os dígitos (8 ou 13 números).', 'err'); $('barcode-result').hidden = true; return; }
   var already = state.lista.filter(function(i){ return i.ean === ean; })[0];
-  if (already){ codeMsg('Já está na lista: "' + already.produto + '".', 'ok'); $('barcode-result').hidden = true; return; }
+  if (already && !isElsewhere(already)){ codeMsg('Já está na lista: "' + already.produto + '".', 'ok'); $('barcode-result').hidden = true; return; }
   CODE_ID.ean = ean;
+  if (already){  // em outra lista: o Pôr na lista leva para a escolhida
+    codeMsg('Está em ' + joinWithAnd(arr(already.listas).length ? already.listas.map(listName) : ['Nenhuma']) + ': ponha também em ' + listName(addList()) + '.', 'ok');
+    $('barcode-name').value = already.produto; $('barcode-result').hidden = false; return;
+  }
   if (MODE !== 'addon'){ codeMsg('Código ' + ean + '. No Home Assistant, o EconomIA procura o nome do produto; aqui, escreva o nome.'); $('barcode-name').value = ''; $('barcode-result').hidden = false; return; }
   codeMsg('Procurando o produto ' + ean + '…'); $('barcode-result').hidden = true;
   fetch('api/produto-por-codigo?ean=' + ean, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
@@ -151,11 +156,12 @@ $('barcode-by').addEventListener('click', function(){
   var name = $('barcode-name').value.trim(), ean = CODE_ID.ean;
   if (name.length < 3){ codeMsg('Escreva o nome do produto.', 'err'); refuse($('barcode-name')); return; }
   var isEqual = state.lista.filter(function(i){ return norm(i.produto) === norm(name); })[0];
+  var joined = joinsList(name);
   if (isEqual) isEqual.ean = ean;
   else if (goesOnList(name, $('new-aisle').value) === null){ codeMsg(byBlocked(), 'err'); return; }
   else state.lista[state.lista.length - 1].ean = ean;
   // o código só é usado pela busca direta nas lojas (Mais › Configurações › Opções)
-  var entered = isEqual ? 'O código ficou guardado em "' + isEqual.produto + '".' : '"' + name + '" entrou na lista com o código de barras' + (state.opcoes.lojas_diretas ? ': com ele, o mesmo produto é achado nas lojas com busca no site.' : '.');
+  var entered = joined ? '"' + isEqual.produto + '" entrou em ' + listName(addList()) + '.' : isEqual ? 'O código ficou guardado em "' + isEqual.produto + '".' : '"' + name + '" entrou na lista com o código de barras' + (state.opcoes.lojas_diretas ? ': com ele, o mesmo produto é achado nas lojas com busca no site.' : '.');
   addReady(false, entered, function(){  // A janela fecha; o aviso diz tudo
     $('addMsg').className = 'hint ok'; $('addMsg').textContent = entered;
     $('barcode-num').value = ''; $('barcode-result').hidden = true; codeMsg(''); openCod(false); renderHist();

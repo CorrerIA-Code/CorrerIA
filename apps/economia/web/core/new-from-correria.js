@@ -3,12 +3,13 @@ import { BASE, RECORDING, backup } from "../api/server.js";
 import { DLG, closeDialog, asksClose, leaveOpen } from "../components/window.js";
 import { putSectorAdd } from "../screens/compare.js";
 import { openItemDialog, renderListAdd, setADDLIST } from "../screens/item-window.js";
+import { readForList } from "../screens/list-photo.js";
 import { FIELDS_KEY, OTHER_NOTICE, openRepeat, closedFields, setOTHERNOTICE } from "../screens/restock-form.js";
 import { $, NEW } from "./boot.js";
 import { everything } from "./navigation.js";
 import { state, setState } from "./state.js";
 
-$('new-list-choice').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b){ setADDLIST(b.dataset.v); renderListAdd(); } });
+$('new-list-choice').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b){ setADDLIST(b.dataset.v); renderListAdd(); readForList(); } });
 $('new-aisle-choice').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b) putSectorAdd(b.dataset.v); });
 // os campos da janela que fecham pelo título (o aparelho lembra os fechados, como o A cada da Reposição)
 export function renderAddFields(){

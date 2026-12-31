@@ -7,7 +7,7 @@ import { MODE, state } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
-import { HIST_OPEN, renderHist, setHISTOPEN } from "./history.js";
+import { HIST_OPEN, isElsewhere, renderHist, setHISTOPEN } from "./history.js";
 import { homeOf } from "./settings-extras.js";
 import { HOME_VOICE, stopSpeech, renderRecording } from "./speak.js";
 
@@ -117,6 +117,7 @@ $('photo-items').addEventListener('click', function(e){
 });
 /* O que já foi lido, com o que a pessoa ajustou na tela: o Ler o resto junta o que falta sem desfazer nada. */
 var READ = [];
+function onChosenList(name){ var k = norm(name), it = state.lista.filter(function(x){ return norm(x.produto) === k; })[0]; return !!it && !isElsewhere(it); }
 function takeEdits(){
   [].forEach.call($('photo-items').children, function(li, k){
     var i = READ[k], n = li.querySelector('.quantity b'); if (!i) return;
@@ -129,24 +130,34 @@ export function showRead(items, more){  // more: o resto de uma leitura que paro
   if (more) takeEdits(); else READ = [];
   var has = {}; READ.forEach(function(i){ has[norm(i.produto)] = 1; });
   READ = READ.concat(arr(items).map(function(i){
-    var n = String(i.produto || '').trim(), q = qtyRead(i.quantidade), already = state.lista.some(function(x){ return norm(x.produto) === norm(n); });
+    var n = String(i.produto || '').trim(), q = qtyRead(i.quantidade), already = onChosenList(n);
     if (n && !already && q.medida && norm(n).indexOf(norm(q.medida)) < 0) n += ' ' + q.medida;
-    var home = !already && (i.em_casa || homeOf(n)) || null;
-    return {produto:n, qtd:q.n, ja:already, casa:home, marcado:!already && !home, escola:!already && i.escola === true, alergia:!already && i.alergia || null};
+    var home = i.em_casa || homeOf(n) || null;
+    return {produto:n, qtd:q.n, ja:already, casa:home, marcado:!already && !home, escola:i.escola === true, alergia:i.alergia || null};
   }).filter(function(i){ return i.produto && !has[norm(i.produto)]; }));
   items = READ;
   if (!items.length){ msg.className = 'hint err'; msg.textContent = 'Não achei itens de compra. Tente outra foto ou cole a mensagem.'; draw(nothing, $('photo-items')); $('photo-add-row').hidden = true; return; }
   msg.className = 'hint ok'; msg.textContent = (items.length > 1 ? 'Achei ' + items.length + ' itens.' : 'Achei 1 item.') + ' Confira, ajuste o nome se precisar e adicione.'
-    + (items.some(function(i){ return i.escola; }) ? ' O material de uso coletivo é por conta da escola (Lei 12.886/2013).' : '');
-  draw(chunks(items.map(function(i){
+    + (items.some(function(i){ return i.escola && !i.ja; }) ? ' O material de uso coletivo é por conta da escola (Lei 12.886/2013).' : '');
+  renderRead();
+}
+function renderRead(){
+  draw(chunks(READ.map(function(i){
     return html`<li><input type="checkbox" class="circle" ?disabled=${i.ja} .checked=${live(i.marcado)} aria-label="Adicionar ${i.produto}"><textarea
       class="field grow" rows="1" ?disabled=${i.ja} aria-label="Nome do item" .value=${valorVivo(i.produto)}></textarea>${
       i.ja ? html`<span class="chip">Já na lista</span>` : qtyRow(i.qtd, i.produto)}${
-      i.casa ? html`<p class="photo-note">${i.casa.txt + (i.casa.quais ? ' (' + i.casa.quais + ')' : '')}.</p>` : ''}${
-      i.escola ? html`<p class="photo-note notice-panel">A escola não pode pedir.</p>` : ''}${
-      i.alergia ? html`<p class="photo-note${i.alergia.tipo === 'tem' ? ' notice-panel' : ''}">${i.alergia.txt}</p>` : ''}</li>`;
+      i.casa && !i.ja ? html`<p class="photo-note">${i.casa.txt + (i.casa.quais ? ' (' + i.casa.quais + ')' : '')}.</p>` : ''}${
+      i.escola && !i.ja ? html`<p class="photo-note notice-panel">A escola não pode pedir.</p>` : ''}${
+      i.alergia && !i.ja ? html`<p class="photo-note${i.alergia.tipo === 'tem' ? ' notice-panel' : ''}">${i.alergia.txt}</p>` : ''}</li>`;
   })), $('photo-items'));
-  $('photo-add-row').hidden = !items.some(function(i){ return !i.ja; });
+  $('photo-add-row').hidden = !READ.some(function(i){ return !i.ja; });
+}
+// trocou a Lista da janela: o que já está numa pode não estar na outra
+export function readForList(){
+  if (!$('photo-items').children.length) return;
+  takeEdits();
+  READ.forEach(function(i){ var before = i.ja; i.ja = onChosenList(i.produto); if (i.ja !== before) i.marcado = !i.ja && !i.casa; });
+  renderRead();
 }
 // Uma mensagem comprida ou muitas fotos vão em partes: a cada parte lida, a espera recomeça
 export function waitReading(id, n, turn, done, more, photos){
