@@ -27,8 +27,15 @@ enableDueDate('delivery-km', {prontos:[], un:['km'], ex:25, rot:'Distância em k
 var HIDDEN = '••••••••••••••••';
 function kept(id, yes){
   var el = $(id); el.value = yes ? HIDDEN : ''; el.placeholder = yes ? '' : 'Cole aqui';
-  $(id + '-ok').hidden = !yes;
+  $(id + '-ok').hidden = !yes; delete TYPED[id];
 }
+// o que a pessoa escreveu e ainda não salvou: ler as chaves de novo (ao voltar à aba, ao apagar a de outro serviço) não tira
+var TYPED = {};
+$('sources').addEventListener('input', function(e){ if (e.target.classList.contains('field')) TYPED[e.target.id] = true; });
+function isTyped(id){ return !!(TYPED[id] && $(id).value && $(id).value !== HIDDEN); }
+function forgetTyped(ids){ ids.forEach(function(id){ delete TYPED[id]; }); }
+function readKey(id, yes){ if (isTyped(id)) $(id + '-ok').hidden = !yes; else kept(id, yes); }
+function readField(id, v){ if (!isTyped(id)) $(id).value = v || ''; }
 ['sh-password', 'al-password', 'sp-key', 't-key', 'g-key', 'i-key', 'b-key', 'ml-password'].forEach(function(id){
   $(id).addEventListener('focus', function(){ if (this.value === HIDDEN) this.value = ''; });
   $(id).addEventListener('blur', function(){ if (!this.value && !$(id + '-ok').hidden) this.value = HIDDEN; });
@@ -118,7 +125,7 @@ function enableStore(p, st, name, appField, missingApp, needsPassword, testa){
     if (!app){ st(missingApp, false); return; }
     body[appField] = app;
     saveInteg(st, name, body, function(v){
-      kept(p + '-password', v.tem_senha);
+      forgetTyped([p + '-app']); kept(p + '-password', v.tem_senha);
       $(p + '-delete').hidden = false;
       putInteg(name, v);
       if (!v.tem_senha){ st(needsPassword, false); return; }
@@ -134,7 +141,7 @@ function enableDelete(id, name, spoken, after){
     var x = {}; x[name] = null;
     fetch('api/integracoes', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(x)})
       .then(function(r){ return read(r, 'Não consegui apagar. Tente de novo.'); })
-      .then(function(){ toast(spoken); loadsShopee(true); if (after) after(); }, function(e){ toast(errorMsg(e)); });
+      .then(function(){ toast(spoken); forgetTyped([].map.call($(id).closest('.source').querySelectorAll('.field'), function(f){ return f.id; })); loadsShopee(true); if (after) after(); }, function(e){ toast(errorMsg(e)); });
   });
 }
 // O teste de uma chave (o do Salvar e testar). A recusada fica no servidor: o «Com erro» continua ao reabrir o app
@@ -157,22 +164,22 @@ export function loadsShopee(force){
     renderWhoTouches(j);
     renderMl(j.ml);
     renderSemantic(j); renderGoodPrice(j);
-    kept('b-key', br.tem_chave);
+    readKey('b-key', br.tem_chave);
     bSt(br.tem_chave ? 'Ligado.' : 'Desligado.', br.tem_chave ? true : null);
     renderQuota('b-quota', br.tem_chave ? br.cota : null, 'buscas');
     pintaTomTom(j.tomtom || {});
-    kept('i-key', ig.tem_chave);
-    kept('g-key', g.tem_chave); $('g-how-to').open = !g.tem_chave;
+    readKey('i-key', ig.tem_chave);
+    readKey('g-key', g.tem_chave); $('g-how-to').open = !g.tem_chave;
     gSt(g.tem_chave ? 'Ligada: as lojas vêm do OpenStreetMap e do Google Maps.' : 'Desligada: as lojas vêm só do OpenStreetMap.', g.tem_chave ? true : null);
     renderDayCap(g.lojas_gratis);
     renderExit(g);
-    $('sh-app').value = sh.app_id || '';
-    kept('sh-password', sh.tem_senha);
+    readField('sh-app', sh.app_id);
+    readKey('sh-password', sh.tem_senha);
     var al = j.aliexpress || {};
-    $('al-app').value = al.app_key || '';
-    kept('al-password', al.tem_senha);
+    readField('al-app', al.app_key);
+    readKey('al-password', al.tem_senha);
     var sp = j.serpapi || {};
-    kept('sp-key', sp.tem_chave);
+    readKey('sp-key', sp.tem_chave);
     $('spOpts').hidden = !sp.tem_chave;
     $('spAmazon').checked = sp.amazon !== false;
     $('spShopping').checked = sp.shopping !== false;
@@ -345,7 +352,7 @@ function renderMl(ml, msg){
   ml = ml || {};
   var owner = manages();
   $('h-ml').closest('.source').hidden = !ml.app_id;  // O Mercado Livre recusa os cadastros novos; quem já tem continua
-  $('mlApp').value = ml.app_id || ''; kept('ml-password', !!ml.tem_senha); $('mlUrl').value = ml.url_retorno || '';
+  readField('mlApp', ml.app_id); readKey('ml-password', !!ml.tem_senha); readField('mlUrl', ml.url_retorno);
   $('ml-delete').hidden = !ml.app_id || !owner;
   var a = $('ml-authorize'); a.hidden = !ml.autorizar || !owner; a.href = ml.autorizar || '#'; a.textContent = ml.conectado ? 'Autorizar de novo' : 'Autorizar no Mercado Livre';
   $('ml-step-2').hidden = !ml.autorizar || !!ml.conectado || !owner;
@@ -359,6 +366,7 @@ $('ml-save').addEventListener('click', function(){
   if (!app){ mlSt('Escreva o App ID.', false); return; }
   if (!/^https:\/\//.test(url)){ mlSt('A URL de retorno começa com https:// e é a mesma do app no Mercado Livre.', false); return; }
   saveInteg(mlSt, 'ml', {app_id:app, secret:keyIn('ml-password'), url_retorno:url}, function(ml){
+    forgetTyped(['mlApp', 'ml-password', 'mlUrl']);
     renderMl(ml, !ml.tem_senha ? ['Falta a chave secreta.', false] : ml.conectado ? ['Salvo. Continua conectado.', true] : ['Salvo. Agora toque em Autorizar no Mercado Livre.', null]);
   });
 });
@@ -394,7 +402,7 @@ enableDelete('g-delete', 'google', 'Chave do Google apagada', loadsRoutes);
 // ----- TomTom: o caminho de carro com o trânsito, sem o Google -----
 function tSt(msg, ok){ sourceSt('tSt', msg, ok); }
 function pintaTomTom(t){
-  kept('t-key', t.tem_chave); $('t-how-to').open = !t.tem_chave;
+  readKey('t-key', t.tem_chave); $('t-how-to').open = !t.tem_chave;
   tSt(t.tem_chave ? 'Ligado: o tempo de carro vem do TomTom.' : 'Desligado.', t.tem_chave ? true : null);
   renderTomTomLimits(t.tem_chave ? t.limites : null);
   $('t-leave').hidden = !t.tem_chave;
