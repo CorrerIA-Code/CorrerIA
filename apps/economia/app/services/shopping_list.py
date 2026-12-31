@@ -242,6 +242,17 @@ def _index_in_list(cfg, name):
     raise schema.ToolError(f'"{name}" não está na lista. Os itens estão em economia_lista.')
 
 
+def find_ready_list(all_lists, name):
+    """A lista pronta de um id ou de um nome, inteiro ou uma parte que só uma tem; None: nenhuma. Com mais de uma, pergunta qual."""
+    k = text.norm(name or "")
+    if is_equal := next((x for x in all_lists if x["id"] == name or text.norm(x.get("nome")) == k), None):
+        return is_equal
+    similars = [x for x in all_lists if k and k in text.norm(x.get("nome"))]
+    if len(similars) > 1:
+        raise schema.ToolError(f'"{name}" bate com mais de uma lista: ' + "; ".join(str(x["nome"]) for x in similars[:8]) + ". Pergunte qual e use o nome inteiro.")
+    return similars[0] if similars else None
+
+
 def _ready_list(a, cfg):
     """Com as listas prontas ligadas, todo item fica numa lista: a dita em "lista", ou a lista padrão."""
     if (cfg.get("opcoes") or {}).get("listas") is not True:
@@ -250,9 +261,8 @@ def _ready_list(a, cfg):
     if not all_lists:
         raise schema.ToolError("As listas prontas estão ligadas e não há nenhuma: crie uma com economia_nova_lista, ou no EconomIA em Agora › Nova lista.")
     names = ", ".join(str(x["nome"]) for x in all_lists)
-    requested = text.norm(a.get("lista") or "")
-    if requested:
-        target = next((x for x in all_lists if text.norm(x["nome"]) == requested), None) or next((x for x in all_lists if requested in text.norm(x["nome"])), None)
+    if text.norm(a.get("lista") or ""):
+        target = find_ready_list(all_lists, a["lista"])
         if not target:
             raise schema.ToolError(f"lista vale: {names}.")
         return target
