@@ -731,7 +731,7 @@ export const TasksMixin = (Base) =>
                 ${p.items.map(
                   (it) => html`<button class="bring-row ${on.has(it.uid) ? "" : "off"}" role="checkbox" aria-checked=${on.has(it.uid) ? "true" : "false"} @click=${() => toggle(it.uid)}>
                     <span class="chk sq ${on.has(it.uid) ? "on" : ""}">${on.has(it.uid) ? icon("check") : nothing}</span>
-                    <span class="bring-tx"><b>${it.summary}</b><small>${[it.points > 0 ? `+${it.points}` : "", it.every ? `volta ${plural(it.every, "dia", "dias")} depois de feita` : "só uma vez", when(it), it.exists ? "já existe uma rotina com esse nome" : "", it.anexos ? (it.anexos > 1 ? `os ${it.anexos} anexos não vão junto` : "o anexo não vai junto") : ""].filter(Boolean).join(" · ")}</small></span>
+                    <span class="bring-tx"><b>${it.summary}</b><small>${[it.points > 0 ? `+${it.points}` : "", it.every ? `volta ${it.every > 365 ? plural(Math.round(it.every / 30), "mês", "meses") : plural(it.every, "dia", "dias")} depois de feita` : "só uma vez", when(it), it.exists ? "já existe uma rotina com esse nome" : "", it.anexos ? (it.anexos > 1 ? `os ${it.anexos} anexos não vão junto` : "o anexo não vai junto") : ""].filter(Boolean).join(" · ")}</small></span>
                   </button>`,
                 )}
               </div>`
