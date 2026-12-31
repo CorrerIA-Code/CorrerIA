@@ -992,6 +992,13 @@ describe("ferramentas: 2.91.0, Comece por aqui and the lists", () => {
     assert.deepEqual(s.store.roomsFor("todo.casa_2", "Varrer"), ["banho_2"]);
     await s.fails("editar_tarefa", { id: "todo.casa_2:n100", comodos: ["Banheiro"] }, /^Mais de um cômodo com esse nome: Banheiro \(banho_1\), Banheiro \(banho_2\)\. Mande o id\.$/);
   });
+  it("uma tarefa com 12 equipamentos fica com os 12, também o de nome comprido", async () => {
+    const s = setup();
+    const items = Array.from({ length: 12 }, (_, k) => ({ id: `luz_${k}`, nome: `Luminária ${k} ${"x".repeat(k === 11 ? 130 : 1)}`, comodo: "sala" }));
+    s.inv.state.itens = items;
+    await s.run("editar_tarefa", { id: "todo.casa:u5", equipamentos: items.map((i) => i.nome) });
+    assert.deepEqual(s.store.equipsFor("todo.casa", "Passar pano"), items.map((i) => i.id));
+  });
   it("editar_lista: the name in the app, the color, whose it is and active, as Personalizar", async () => {
     const s = setup({ on: { ...ON, owners: true } });
     assert.equal(await s.run("editar_lista", { lista: "compras", nome: "Mercado", cor: "verde", de_quem: "Ana", ativa: false }), "Lista Lista de compras: nome Mercado, cor verde, de Ana, desmarcada (no fim, recolhida).");

@@ -80,7 +80,7 @@ export const RoomTools = (Base) => class extends Base {
   /** A list of names from an array or a text with commas. */
   asList(v) {
     const arr = Array.isArray(v) ? v : String(v).split(",");
-    return [...new Set(arr.map((x) => line(x, 120)).filter(Boolean))].slice(0, 10);
+    return [...new Set(arr.map((x) => line(x)).filter(Boolean))];
   }
 
   /** O equipamento do filtro. O id de um que saiu do InventarIA (vendido) não está nos itens lidos, mas continua na tarefa. */
