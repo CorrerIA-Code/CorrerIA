@@ -171,6 +171,12 @@ class Collection(WithHA):
             return original(method, path, *a, **k)
         with mock.patch.object(server, "ha_request", failure):
             self.assertEqual(sorted(server.apps_collect(force=True)["apps"]), [HOME], "vale o estado de agora")
+            self.assertEqual(server.apps_collect(force=True)["apps"][HOME]["vezes"], 1, "sem contar de novo o mesmo uso a cada falha")
+        with_history = server.apps_collect(force=True)
+        self.assertGreater(len(with_history["apps"]), 1, "voltou: o que foi usado enquanto ele não respondia também entra")
+        server.write_json_atomic(server.APPS_FILE, {})
+        self.assertEqual(with_history["apps"][HOME]["vezes"], server.apps_collect(force=True)["apps"][HOME]["vezes"], "o uso que já tinha contado não conta de novo")
+        self.assertEqual(with_history["contado"], {})
 
 
 class NoHA(UnitBase):

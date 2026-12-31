@@ -44,7 +44,7 @@ def apps_read() -> dict:
     d = files.read_json_ok(settings.APPS_FILE, {}) or {}
     if not isinstance(d, dict):
         d = {}
-    for k in ("apps", "lido", "apagados"):  # apagados: {pacote: quando} os que a pessoa apagou da lista
+    for k in ("apps", "lido", "apagados", "contado"):  # apagados: {pacote: quando} os que a pessoa apagou da lista
         if not isinstance(d.get(k), dict):
             d[k] = {}
     return d
@@ -96,27 +96,34 @@ def apps_collect(force: bool = False) -> dict:
         for s in sensors:
             eid = s["entity"]
             since = d["lido"].get(eid) or (now - timedelta(days=APPS_HIST_DAYS)).isoformat(timespec="seconds")
-            q = urllib.parse.urlencode({"filter_entity_id": eid, "end_time": now.isoformat(timespec="seconds")})
+            q, failed = urllib.parse.urlencode({"filter_entity_id": eid, "end_time": now.isoformat(timespec="seconds")}), False
             try:
                 hist = home_assistant.ha_request("GET", f"/history/period/{urllib.parse.quote(since)}?{q}", timeout=30)
             except settings.ApiError as e:
                 settings.log.info("apps do celular: histórico de %s: %s", eid, e.msg)
-                hist = None
+                hist, failed = None, True
             item_list = hist[0] if isinstance(hist, list) and hist and isinstance(hist[0], list) else []
             if not item_list and eid in states:
                 item_list = [states[eid]]
+            counted = d["contado"].setdefault(eid, [])  # os usos que entraram pelo estado de agora, sem o histórico
             for st in item_list:
                 pkg = str((st or {}).get("state") or "")
                 when = str(st.get("last_changed") or st.get("last_updated") or "")
                 if not PKG_RE.fullmatch(pkg) or _ts(when) <= _ts(since):  # o primeiro é o de antes da leitura: já contado
                     continue
                 pkg = (d.get("iguais") or {}).get(pkg, pkg)  # O mesmo app com outro pacote conta no que ficou
+                if (pkg in d["apps"]) if failed else (when in counted):  # este uso conta quando o histórico vier, ou já contou
+                    continue
                 if pkg in d["apagados"]:  # apagado da lista: volta só se for usado depois de apagar
                     if _ts(when) <= _ts(d["apagados"][pkg]):
                         continue
                     del d["apagados"][pkg]
                 _app_seen(d["apps"], pkg, when, app_sensors.app_label(st.get("attributes")), s["pessoas"])
-            d["lido"][eid] = now.isoformat(timespec="seconds")
+                if failed:
+                    counted.append(when)
+            if not failed:  # sem resposta, a próxima leitura começa de onde esta começou
+                d["lido"][eid] = now.isoformat(timespec="seconds")
+                del d["contado"][eid]
         d.update(lido_em=now.isoformat(timespec="seconds"), sensores=len(sensors), celulares=house)
         files.write_json_atomic(settings.APPS_FILE, d)
         return d
