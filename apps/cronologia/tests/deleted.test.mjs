@@ -98,6 +98,22 @@ for (const google of [true, false]) {
       assert.equal(home.arquivos.contagens()[`${HOME}|${occasion.uid}`], 1);
     });
 
+    it("só um dia do remédio da Ana: o do Beto, com o mesmo nome e a mesma hora, não passa por ele", async () => {
+      const home = homeOfThe({ google });
+      const dose = (who) => ({ summary: "Vitamina D", start: as(day(-3), 8), end: as(day(-3), 8, 15), rrule: "FREQ=DAILY", description: `#remédio\nDose: 1 gota\nQuem toma: ${who}` });
+      home.criar(dose("Beto"));
+      home.criar(dose("Ana"));
+      home.sincroniza();
+      const before = home.mostra().length;
+      const ana = home.home.tracked.get(HOME).events.find((e) => e.description.includes("Ana") && Date.parse(e.start) === Date.parse(as(day(1), 8)));
+      const { apagado: id } = await home.home.trocas.mudar({ cal: HOME, uid: ana.uid, raw: ana, rid: ana.recurrence_id });
+      assert.equal(home.mostra().length, before - 1);
+      const r = await home.apagados.goBack([id]);
+      assert.deepEqual([r.voltaram, r.haviam, r.falhas], [1, 0, []]);
+      const back = home.mostra().filter((t) => t.startsWith(ana.start));
+      assert.deepEqual(back.map((t) => /Quem toma: (\w+)/.exec(t)[1]).sort(), ["Ana", "Beto"]);
+    });
+
     it("este e os próximos (o do Selecionar): volta de lá em diante, com o fim da série", async () => {
       const home = homeOfThe({ google });
       home.criar(garbage({ rrule: "FREQ=DAILY;COUNT=20" }));
