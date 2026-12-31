@@ -113,3 +113,6 @@ export function noticePeople(){
   AV_ORDER = fetch('api/avisos/pessoas', {cache:'no-store'}).then(function(r){ return r.json(); }).catch(function(){ return {pessoas:null}; })
     .then(function(j){ AV_PEOPLE = j; AV_ORDER = null; renderStoresOp(); });
 }
+// a leitura que não deu: abrir as Opções de novo, ou a conexão voltar, pede outra vez
+export function peopleAgain(){ if (AV_PEOPLE && !AV_PEOPLE.pessoas){ AV_PEOPLE = undefined; renderStoresOp(); } }
+window.addEventListener('online', peopleAgain);

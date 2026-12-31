@@ -14,7 +14,7 @@ import { loadsBackups } from "../screens/backups.js";
 import { loadsCharts } from "../screens/charts.js";
 import { CMP, renderCmp, setCMP } from "../screens/compare.js";
 import { renderAccounts } from "../screens/coupons.js";
-import { loadsFuel } from "../screens/fuel.js";
+import { loadsFuel, peopleAgain } from "../screens/fuel.js";
 import { renderHist } from "../screens/history.js";
 import { renderHero } from "../screens/home.js";
 import { loadsShopee } from "../screens/integrations.js";
@@ -139,7 +139,7 @@ export function configTab(k){
   if (k === 'integracoes' && USAGE) loadsUsage();
   if (k === 'opcoes' && typeof loadsDirect === 'function') loadsDirect();
   if (k === 'opcoes' && typeof loadsRepeatSources === 'function') loadsRepeatSources();
-  if (k === 'opcoes') loadsAccess();
+  if (k === 'opcoes'){ loadsAccess(); peopleAgain(); }
   if (k === 'dados') loadsBackups();
   if (k === 'integracoes' && typeof loadsShopee === 'function') loadsShopee();
 }

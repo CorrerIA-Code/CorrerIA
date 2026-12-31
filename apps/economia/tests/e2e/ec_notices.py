@@ -136,7 +136,36 @@ async def main():
                 check(not await pg.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{w}: nada passa da largura")
                 check(not pg.errors, f"{w}: sem erros na página {pg.errors}")
                 await b.close()
-    summary()
+
+
+
+async def people_came_later():
+    """A leitura das pessoas falhou uma vez: abrir as Opções de novo traz quem recebe."""
+    cfg = {"cep": CEP, "raio_km": 2, "categorias": ["mercados"], "lista": [], "lojas_cada": 15, "lojas_aviso": True}
+    asked, back = [], []
+    async with async_playwright() as p:
+        with App(cfg, fetch=False) as app:
+            b, pg = await page(p)
+
+            async def people(r):
+                asked.append(1)
+                await (r.abort() if not back else r.fulfill(status=200, content_type="application/json", body=json.dumps(PEOPLE_LIST)))
+            await pg.route("**/api/avisos/pessoas", people)
+            await pg.goto(app.url)
+            await pg.wait_for_timeout(800)
+            await open_more(pg, "opcoes")
+            await waits(pg, "() => /Não consegui ver as pessoas da casa/.test(document.getElementById('opLojas-who').innerText)")
+            await pg.wait_for_timeout(500)
+            check(len(asked) <= 2, f"pede ao abrir, e não sem parar ({len(asked)})")
+            back.append(1)
+            await pg.click('.tabbar [data-view="lista"]')
+            await open_more(pg, "opcoes")
+            await pg.wait_for_timeout(800)
+            who = await pg.inner_text("#opLojas-who")
+            check(await pg.locator("#opLojas-who .pick").count() == 2, f"abrir de novo traz as pessoas ({who})")
+            await b.close()
 
 
 asyncio.run(main())
+asyncio.run(people_came_later())
+summary()
