@@ -56,7 +56,7 @@ async def main():
             check(f"Todo mês, {'no último dia útil' if util else 'no último dia'}" in t, f"{kind}: o nome da repetição ({t[:160]!r})")
             await sheet.locator(".btn", has_text="Editar").click(); await A.wait_for_timeout(600)
             check(await buttons.filter(has_text=which).get_attribute("aria-checked") == "true", f"{kind}: o Editar abre em {which}")
-            await a.evaluate("(el) => el._closeSheet(true)"); await A.wait_for_timeout(300)
+            await a.evaluate("(el) => el._closeSheet()"); await A.wait_for_timeout(300)
         check(not errs, f"sem erros na página {errs}")
         await b.close()
 try:

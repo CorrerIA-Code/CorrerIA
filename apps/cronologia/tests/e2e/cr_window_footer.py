@@ -3,7 +3,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from window_footer import Foot
 REPO = os.environ["E2E_CRONOLOGIA"].replace("\\", "/")
-opens = lambda js: f"async () => {{ const el = document.querySelector('cronologia-app'); if (el._sheet) await el._closeSheet(true); {js}; await el.updateComplete; }}"
+opens = lambda js: f"async () => {{ const el = document.querySelector('cronologia-app'); if (el._sheet) await el._closeSheet(); {js}; await el.updateComplete; }}"
 new_item = lambda kind: opens(f"el._openKindForm({{ kind: '{kind}' }})")
 # a ficha de uma coisa do índice (a primeira daquele tipo)
 info_card = lambda where: opens(f"el._openIndexItem(el._ix().{where}.find((x) => x.uid))")

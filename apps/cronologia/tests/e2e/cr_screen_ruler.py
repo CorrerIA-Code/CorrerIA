@@ -3,8 +3,8 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from screen_ruler import Ruler
 REPO = os.environ["E2E_CRONOLOGIA"].replace("\\", "/")
-goes = lambda p: f"() => {{ const el = document.querySelector('cronologia-app'); if (el._sheet) el._closeSheet(true); el._go('{p}'); }}"
-opens = lambda js: f"() => {{ const el = document.querySelector('cronologia-app'); if (el._sheet) el._closeSheet(true); {js} }}"
+goes = lambda p: f"() => {{ const el = document.querySelector('cronologia-app'); if (el._sheet) el._closeSheet(); el._go('{p}'); }}"
+opens = lambda js: f"() => {{ const el = document.querySelector('cronologia-app'); if (el._sheet) el._closeSheet(); {js} }}"
 mode = lambda m: lambda pg: (pg.evaluate(goes("/calendario")), pg.wait_for_timeout(200), pg.evaluate(f"() => document.querySelector('cronologia-app')._setMode('{m}')"))
 SCREEN_LIST = [("Agora", goes("")), ("Calendário, mês", mode("mes")), ("Calendário, semana", mode("semana")), ("Calendário, dia", mode("dia")), ("Calendário, lista", mode("lista")), ("Rotinas", goes("/rotinas")), ("Recompensas", goes("/recompensas")),
          ("Mais", goes("/mais")), ("Calendários", goes("/mais/calendarios")), ("Avisos", goes("/mais/avisos")), ("Gráficos", goes("/graficos")), ("Relatório", goes("/relatorio")),
