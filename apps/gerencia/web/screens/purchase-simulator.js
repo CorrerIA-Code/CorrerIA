@@ -87,7 +87,7 @@ function finInstallments(f, extra) {
   const i = financeMonthRate(f), b = f.banco, start = pData(f.primeira), due = k => iso(addMonths(start, k)), sac = f.sac;
   let k = 0, balance = f.valor, n = f.vezes;
   if (b) { balance = b.valor; n = b.faltam; while (k < 600 && due(k) <= b.data) k++; }
-  const before = k, queue = [...f.extras, ...(extra ? [extra] : [])].filter(e => !b || e.data > b.data).sort((x, y) => x.data < y.data ? -1 : x.data > y.data ? 1 : 0), out = [];
+  const before = k, queue = [...f.extras.filter(e => !b || e.data > b.data), ...(extra ? [extra] : [])].sort((x, y) => x.data < y.data ? -1 : x.data > y.data ? 1 : 0), out = [];
   let recurring = sac ? balance / n : finLoanPayment(balance, i, n);
   while (balance > 0 && n > 0) {
     const day = due(k++);

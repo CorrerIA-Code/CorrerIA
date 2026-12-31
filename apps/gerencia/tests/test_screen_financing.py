@@ -223,6 +223,7 @@ class Financing(Screen):
 
     def test_as_contas_iguais_as_do_servidor(self):
         cases = [CAR, HOME, dict(CAR, juros=0), dict(HOME, sac=False, primeira="2025-01-31"), dict(HOME, banco={"valor": 200000, "faltam": 190, "data": "2026-10-20"}),
+                 dict(HOME, banco={"valor": 200000, "faltam": 190, "data": TODAY.isoformat()}),
                  dict(CAR, extras=[{"id": "a", "data": "2026-03-01", "valor": 4000, "corta": "parcelas"}, {"id": "b", "data": "2026-08-01", "valor": 2500, "corta": "valor"}])]
         ind = {"cdi": 13.65, "selic": 13.75, "ipca": 4.58, "tr": 0.17}
         for setting in (INV, []):
