@@ -293,6 +293,33 @@ describe("as fotos que a IA leu", () => {
     }
   });
 
+  it("Cancelar o Ler o resto: a revisão ainda diz que falta o fim da mensagem, e o botão continua; sem nada na resposta também", async () => {
+    let answer = { text: "Pão", resto: "e pagar o condomínio", provider: "Gemini" };
+    const c = newOne(new Notebook({ extract: () => answer }));
+    await c._runExtract({ text: "Comprar pão e pagar o condomínio" });
+    const missing = /A IA parou no meio: falta ler o fim da mensagem\./;
+    assert.match(c.dialogTxt, missing);
+    let late;
+    answer = new Promise((ok) => (late = ok));
+    const goes = c.plays("Ler o resto");
+    assert.match(c.dialogTxt, /Lendo o resto…/);
+    c.plays("Cancelar");
+    late({ text: "tarde" });
+    await goes;
+    assert.deepEqual([c._form.step, c._form.result, c._form.rest.text], ["review", "Pão", "e pagar o condomínio"]);
+    assert.match(c.dialogTxt, missing);
+    answer = { text: "" };
+    await c.plays("Ler o resto");
+    assert.equal(c._form.rest.text, "e pagar o condomínio");
+    answer = { text: "Pagar o condomínio" };
+    await c.plays("Ler o resto");
+    assert.deepEqual([c._form.result, c._form.rest], ["Pão\n\nPagar o condomínio", null]);
+    // um Cancelar depois, de mais fotos, não traz de volta o que já foi lido
+    c._setForm({ step: "loading", prevStep: "review" });
+    c.plays("Cancelar");
+    assert.deepEqual([c._form.step, c._form.rest], ["review", null]);
+  });
+
   it("Cancelar enquanto lê: volta, e a resposta que chega depois não aparece", async () => {
     for (const r of [{ text: "tarde" }, new Error("tarde")]) {
       const c = newOne(new Notebook({ extract: r }));

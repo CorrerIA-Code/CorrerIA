@@ -119,10 +119,11 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     try {
       const res = await this.api.extract({ text, images: images ? images.map(({ data, mime }) => ({ data, mime })) : undefined });
       if (!live()) return;
+      this._setForm({ parou: null });
       const found = (res.text || "").trim();
       if (!found) {
         const msg = text ? "A IA não devolveu nada para essa mensagem." : "Não consegui ler essa foto. Tente mais de perto e com boa luz.";
-        if (appending) this._setForm({ step: "review", note: msg, rest: pending });
+        if (appending) this._setForm({ step: "review", note: msg, rest: text ? unread(pending, text, images || []) : pending }); // o fim da mensagem continua à mão
         else this._setForm({ step: text ? "text" : "pick", error: msg });
         return;
       }
@@ -131,6 +132,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
       this._setForm({ step: "review", result: before ? `${before}\n\n${found}` : found, provider: res.provider || null, note: rest ? `A IA parou no meio: ${restOf(rest)}.` : null, rest, error: null });
     } catch (err) {
       if (!live()) return;
+      this._setForm({ parou: null });
       if (text) {
         this._setForm({ step: "review", result: before ? `${before}\n\n${text.trim()}` : text.trim(), provider: "local", rest: unread(pending, "", images || []), note: "A IA não respondeu, então mantive o texto como veio." });
         return;
@@ -142,8 +144,9 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
 
   /** O fim da mensagem e as fotos que a IA não chegou a ler: o que vier entra embaixo do que já está na revisão. */
   _readRest() {
-    const { text, images } = this._form.rest;
-    this._setForm({ step: "loading", note: null, rest: null, prevStep: "review", loadingText: "Lendo o resto…" });
+    const { rest, note } = this._form;
+    const { text, images } = rest;
+    this._setForm({ step: "loading", note: null, rest: null, parou: { rest, note }, prevStep: "review", loadingText: "Lendo o resto…" }); // parou: o Cancelar devolve
     return this._runExtract({ text, images: images.length ? images : undefined, appending: true });
   }
 
@@ -259,7 +262,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
         <div class="sheet-actions">
           <button class="btn outline" @click=${() => {
             this._importToken = 0;
-            this._setForm({ step: f.prevStep || "pick" });
+            this._setForm({ step: f.prevStep || "pick", ...f.parou, parou: null });
           }}>${icon("x")}Cancelar</button>
         </div>
       `;

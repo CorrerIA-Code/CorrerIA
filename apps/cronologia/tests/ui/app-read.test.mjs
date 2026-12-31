@@ -17,7 +17,7 @@ const { installDom } = await import("../_dom.mjs");
 installDom();
 for (const [name, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
   if (typeof history[name] !== "function") history[name] = fn;
-const { text, controls } = await import("../_lit.mjs");
+const { text, controls, click } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
 const { MockApi } = await import("../../frontend/preview/mock-api.js");
 
@@ -147,6 +147,24 @@ describe("Ler com IA › Colar mensagem", () => {
     app._readRest();
     await until(() => app._form.items.length === 2);
     assert.deepEqual([asked, app._form.rest, app._form.items.map((x) => x.title)], [[["a", "b", "c"], ["b", "c"], ["b", "c"]], null, ["Jogo 1", "Jogo 2"]]);
+  });
+
+  it("Cancelar no Ler o resto: a revisão ainda diz que falta um pedaço, e o botão continua", async () => {
+    const app = await open();
+    app._ai = { ...app._ai, ready: true };
+    app._openImport("text");
+    let release;
+    const event = { title: "Jogo 1", date: "2026-12-04", start: "15:00", end: "", end_date: "", location: "", notes: "", repeat: "" };
+    app.api.extract = async () => ({ events: [event], resto: "e sábado às 9h a feira" });
+    await app._runExtract({ text: "jogo sexta às 15h e sábado às 9h a feira" });
+    app.api.extract = () => new Promise((r) => (release = r));
+    click(app._renderSheet(), "Ler o resto");
+    assert.equal(app._form.step, "loading");
+    click(app._renderSheet(), "Cancelar");
+    release({ events: [{ ...event, title: "Tarde demais" }] });
+    await until(() => app._form.step === "review");
+    assert.deepEqual([app._form.items.map((x) => x.title), app._form.rest.text], [["Jogo 1"], "e sábado às 9h a feira"]);
+    assert.match(text(app._renderSheet()), /A IA parou no meio, e falta um pedaço\. Ler o resto/);
   });
 
   it("closed in the middle of the reading: what comes back later is not shown", async () => {

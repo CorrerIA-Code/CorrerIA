@@ -115,6 +115,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       const kind = this._form.tipo || null;
       const res = await this.api.extract({ text, images: images ? images.map(({ data, mime }) => ({ data, mime })) : undefined, ...(kind ? { tipo: kind } : {}) });
       if (!live()) return;
+      this._setForm({ parou: null });
       if (kind) {
         this._fillRead(kind, res.item, !!text);
         if (res.item && (res.resto || res.fotos_resto)) this._showToast("A IA parou no meio: confira e complete o que faltou");
@@ -132,6 +133,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       this._setForm({ step: "review", items: [...keep, ...found.map((e) => ({ ...e, on: true }))], provider: res.provider || null, note: rest ? "A IA parou no meio, e falta um pedaço." : null, rest, error: null });
     } catch (err) {
       if (!live()) return;
+      this._setForm({ parou: null });
       if (this._form.tipo && !text) return this._backToParent(), this._showToast(err.message || "Algo deu errado");
       if (appending) this._setForm({ step: "review", note: err.message || "Algo deu errado", rest: { text: text || "", images: images || null } });
       else this._setForm({ step: text ? "text" : "pick", error: err.message || "Algo deu errado" });
@@ -140,8 +142,9 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
 
   /** O que a IA não leu, quando ela parou no meio: a leitura continua dali, e o que vier se junta. */
   _readRest() {
-    const { text, images } = this._form.rest;
-    this._setForm({ step: "loading", error: null, note: null, rest: null, prevStep: "review", loadingText: "Lendo o resto com IA…" });
+    const { rest, note } = this._form;
+    const { text, images } = rest;
+    this._setForm({ step: "loading", error: null, note: null, rest: null, parou: { rest, note }, prevStep: "review", loadingText: "Lendo o resto com IA…" }); // parou: o Cancelar devolve
     this._runExtract({ text: text || undefined, images: images || undefined, appending: true });
   }
 
@@ -316,7 +319,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
         ${this._sheetHead("Lendo…")}
         ${thumbs}
         <div class="imp-loading"><span class="spin">${icon("loader-circle")}</span><span>${f.loadingText || "Lendo…"}</span></div>
-        <div class="sheet-actions"><button class="btn outline" @click=${() => ((this._importToken = 0), this._setForm({ step: f.prevStep || "pick" }))}>${icon("x")}Cancelar</button></div>
+        <div class="sheet-actions"><button class="btn outline" @click=${() => ((this._importToken = 0), this._setForm({ step: f.prevStep || "pick", ...f.parou, parou: null }))}>${icon("x")}Cancelar</button></div>
       `;
     }
     if (f.step === "review") {

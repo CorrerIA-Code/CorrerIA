@@ -62,6 +62,21 @@ describe("Ler o resto", () => {
     assert.match(o._form.note, /A IA não respondeu, então separei por linhas/);
   });
 
+  it("o Cancelar no meio: a revisão ainda diz que falta o fim da mensagem, e o botão continua", async () => {
+    let late;
+    const t = screen([{ items: ["Leite"], resto: "pão\ncafé" }, new Promise((ok) => (late = ok)), { items: ["Pão"] }]);
+    t._readText();
+    await waits();
+    click(t._renderImportSheet(), "Ler o resto");
+    click(t._renderImportSheet(), "Cancelar");
+    late({ items: ["Tarde"] });
+    await waits();
+    assert.deepEqual([t._form.step, names(t), t._form.rest.text], ["review", ["Leite"], "pão\ncafé"]);
+    assert.match(text(t._renderImportSheet()), /A IA parou no meio: falta ler o fim da mensagem\.\s*Ler o resto/);
+    await t._readRest();
+    assert.deepEqual([names(t), t._form.rest], [["Leite", "Pão"], null]);
+  });
+
   it("as fotos que faltaram vão de novo, só elas; e a leitura que falha não perde quais são", async () => {
     const t = screen([{ items: ["Leite"], fotos_resto: 7 }, new Error("x"), { items: ["Pão"] }]);
     t._form.text = "";

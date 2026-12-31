@@ -140,6 +140,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
         lists: this._importTargets().map((l) => ({ id: l.id, name: l.name })),
       });
       if (!live()) return;
+      this._setForm({ parou: null });
       const found = res.items || [];
       const rest = unread(pending, res.resto || "", res.fotos_resto && images ? images.slice(-res.fotos_resto) : []);
       if (!found.length && !rest) {
@@ -152,6 +153,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
       this._setForm({ step: "review", items: merge(found, res.lists || [], res.rooms || [], res.equips || []), provider: res.provider || null, note: rest ? `A IA parou no meio: ${restOf(rest)}.` : null, error: null, rest });
     } catch (err) {
       if (!live()) return;
+      this._setForm({ parou: null });
       if (text) {
         const local = parseListText(text);
         if (local.length) {
@@ -189,8 +191,9 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
 
   /** O fim da mensagem e as fotos que a IA não chegou a ler: o que vier se junta ao que já está na revisão. */
   _readRest() {
-    const { text, images } = this._form.rest;
-    this._setForm({ step: "loading", note: null, rest: null, prevStep: "review", loadingText: "Lendo o resto…" });
+    const { rest, note } = this._form;
+    const { text, images } = rest;
+    this._setForm({ step: "loading", note: null, rest: null, parou: { rest, note }, prevStep: "review", loadingText: "Lendo o resto…" }); // parou: o Cancelar devolve
     return this._runExtract({ text, images: images.length ? images : undefined, appending: true });
   }
 
@@ -273,7 +276,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
           <span class="spin">${icon("loader-circle")}</span>
           <span>${f.loadingText || "Lendo…"}</span>
         </div>
-        <div class="sheet-actions"><button class="btn outline" @click=${() => (f.prevStep === "review" ? ((this._importToken = 0), this._setForm({ step: "review" })) : toPick())}>${icon("x")}Cancelar</button></div>
+        <div class="sheet-actions"><button class="btn outline" @click=${() => (f.prevStep === "review" ? ((this._importToken = 0), this._setForm({ step: "review", ...f.parou, parou: null })) : toPick())}>${icon("x")}Cancelar</button></div>
       `;
     }
 
