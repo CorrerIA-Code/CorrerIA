@@ -815,7 +815,7 @@ São duas partes: o desconto fixo por loja (cartão, cashback) e o custo do desl
   (`.panel.fold > .sec-head`, `data-escopo="#v-lista"`, `data-min="1"`).
 - Teste: `tests/test_panel_focus.py`.
 
-## <img src="icons/car.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A cobertura desde a importação
+## <img src="icons/clipboard-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A cobertura desde a importação
 
 - O `tools/coverage.py`, da raiz, liga o rastreador antes do `discover` dos testes (como o do CorrerIA): as linhas que rodam na
   importação dos módulos do app (os imports, as constantes, os `def` e as `class`) também contam.

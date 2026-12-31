@@ -310,15 +310,12 @@
   "calendar-days": [
    "Agenda e tempo"
   ],
-  "car": [
-   "O consumo do carro sem «,0» e a cobertura desde a importação"
-  ],
   "chart-column": [
    "A Ordem dos cartões nos Gráficos e o mês dos preços no custo",
    "indicadores: os números para as análises"
   ],
   "check-check": [
-   "A revisão final. Nada de recurso novo: o que falhava e o",
+   "A revisão final",
    "Antes de publicar",
    "Ao mudar o app"
   ],
@@ -337,6 +334,7 @@
    "Filmes, jogos e fotos"
   ],
   "clipboard-check": [
+   "A cobertura desde a importação",
    "Os testes visuais",
    "Testar agora (uma loja)",
    "Teste das lojas online",
@@ -370,7 +368,7 @@
    "Os arquivos"
   ],
   "fuel": [
-   "A Distância dos postos. config.comb_raio_km (0, a cidade toda, ou um dos",
+   "A distância dos postos",
    "Combustível (ANP)",
    "O desconto fixo por loja e o combustível no roteiro",
    "Os Postos no Onde, o preço a cada e o desconto em qualquer loja."
@@ -543,7 +541,7 @@
    "A IA de cada uso",
    "A IA de pesquisar pelo CorrerIA, o Achar parecidos no cartão da IA e a Reposição",
    "Comparar pelo sentido (embeddings do Gemini)",
-   "O Claude e o Gemini pelo CorrerIA nas caixas da IA. O contrato é a «Central do CorrerIA (v1)» do contract-central.md da skill ai-standards.",
+   "O Claude e o Gemini pelo CorrerIA nas caixas da IA",
    "O Uso da IA, o Falar, o F3 e os «Como…» das chaves no padrão"
   ],
   "stethoscope": [
