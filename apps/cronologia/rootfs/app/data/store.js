@@ -39,6 +39,7 @@ import { sentNumbers } from "../shared/kept-copies.js";
 import { StoreBase, stamp } from "../shared/store-base.js";
 import { PLENTY, POINTS_MAX } from "../helpers/plenty.js";
 import { NAME } from "../shared/text-sizes.js";
+import { BEFORE_MAX } from "../services/notify-before.js";
 import { cleanCardOrder } from "./card-order.js";
 import { SentNotices } from "./sent-notices.js";
 
@@ -993,7 +994,9 @@ export class Store extends SentNotices(StoreBase) {
       const last = Math.max(...["on", "late", "snoozed", "snooze_until", "mudou", "antes"].map((s) => Date.parse(v && v[s]) || 0));
       // A da vacina dura até a dose, que está no fim da chave: com 3 dias, o aviso se repetia até ela
       const since = k.startsWith("vacina|") ? Math.max(last, Date.parse(k.slice(k.lastIndexOf("|") + 1)) || 0) : last;
-      if (now - since > (k.startsWith("vacina|") ? 15 : 3) * 86400000) delete this.data.sent[k];
+      // O Avisar antes sai até 30 dias antes, e a marca dura até lá: com 3 dias, ele saía de novo a cada vez que o app reiniciava
+      const days = v && v.antes ? BEFORE_MAX.dias + 3 : k.startsWith("vacina|") ? 15 : 3;
+      if (now - since > days * 86400000) delete this.data.sent[k];
     }
   }
 }
