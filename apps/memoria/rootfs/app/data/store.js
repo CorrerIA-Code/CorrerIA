@@ -244,6 +244,7 @@ export class Store extends StoreBase {
     // (onMark(bloco)); autor é quem está escrevendo agora (withAuthor)
     this.onText = null;
     this.onMark = null;
+    this.onLeft = null; // o bloco que saiu da casa: apagado, ou de fora do arquivo que a trocou
     this.autor = "";
     const isOpen = this._opens(dir, log, "memoria", appDatabase);
     const { nova: first, porque: why, ocupado: busy } = isOpen;
@@ -316,7 +317,9 @@ export class Store extends StoreBase {
   /** `uid`: o login de quem trocou; os Só eu vejo das outras pessoas que o arquivo não tem ficam. */
   replaceAll(raw, reason, uid = null) {
     const newItem = normalize(raw, this.data.app);
-    const next = uid === null ? newItem : withOthers(newItem, this.data, uid);
+    const next = uid === null ? newItem : withOthers(newItem, this.data, uid, this.guardados.itens);
+    const stay = new Set(next.blocks.map((b) => b.id));
+    for (const b of this.data.blocks) if (!stay.has(b.id)) this._notify(this.onLeft, b);
     if (this.timer) this.flush({ version: false });
     this._versionBefore(reason);
     this.arquivo.swappedItems();
@@ -501,6 +504,7 @@ export class Store extends StoreBase {
     if (this.data.marks) for (const pid of removed) delete this.data.marks[pid];
     for (const pid of removed) delete this.data.wifi[pid]; // a senha do Wi-Fi sai com a folha, e não vai para os Apagados
     this.guardados.didDelete("bloco", block, pages, marks); // Em Dados › Apagados
+    this._notify(this.onLeft, block);
     this.save();
     return removed;
   }

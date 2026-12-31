@@ -2,6 +2,7 @@
 // precisam e os dados não guardam (ele só sabe quando cada folha foi criada e mudada por último).
 // - historico_edicoes: a cada dia, as folhas escritas ou mudadas em cada bloco por pessoa ({"bloco|pessoa": n}; cada
 //   folha conta uma vez por dia e pessoa) e os blocos marcados no Agora. Fica o prazo que a casa escolheu.
+//   so: {bloco: login}, os blocos Só eu vejo que já foram apagados, para os números deles continuarem só de quem os via.
 // - historico_checks: cada item aberto das caixas de marcar, pela chave (o id da folha e um resumo do texto: o texto
 //   não vai), com o dia desde quando está aberto e, quando vira ☑, o dia em que foi feito. Os feitos ficam o mesmo prazo; um
 //   item que já estava aberto antes do registro conta da primeira vez em que se vê (a última mudança da folha).
@@ -44,7 +45,7 @@ export class History {
 
   _empty() {
     const today = this._today();
-    this.ed = { versao: 1, desde: today, dias: {}, marcas: {}, vistos: { dia: "", lista: [] } };
+    this.ed = { versao: 1, desde: today, dias: {}, marcas: {}, vistos: { dia: "", lista: [] }, so: {} };
     this.ck = { versao: 1, desde: today, itens: {} };
   }
 
@@ -57,7 +58,7 @@ export class History {
     if (doc === EDITIONS) {
       const v = obj(l.vistos);
       const itemList = Array.isArray(v.lista) ? v.lista.filter((x) => typeof x === "string") : [];
-      this.ed = { versao: 1, desde: since, dias: { ...obj(l.dias), ...ed.dias }, marcas: { ...obj(l.marcas), ...ed.marcas }, vistos: ed.vistos.dia ? ed.vistos : { dia: day(v.dia), lista: itemList } };
+      this.ed = { versao: 1, desde: since, dias: { ...obj(l.dias), ...ed.dias }, marcas: { ...obj(l.marcas), ...ed.marcas }, vistos: ed.vistos.dia ? ed.vistos : { dia: day(v.dia), lista: itemList }, so: { ...obj(l.so), ...ed.so } };
     } else this.ck = { versao: 1, desde: since, itens: { ...ck.itens, ...obj(l.itens) } };
     if (!day(l.desde)) this.sujos.add(doc);
     this.faltaLer.delete(doc);
@@ -156,6 +157,15 @@ export class History {
     this._dirty(EDITIONS);
   }
 
+  /** Um bloco saiu da casa: se era Só eu vejo, de quem. */
+  didLeave(block) {
+    const who = (block && typeof block.so === "string" && block.so) || "";
+    if (!block || (this.ed.so[block.id] || "") === who) return;
+    if (who) this.ed.so[block.id] = who;
+    else delete this.ed.so[block.id];
+    this._dirty(EDITIONS);
+  }
+
   /**
    * Ao abrir (e depois de restaurar ou importar): os itens abertos que o registro ainda não tem entram, desde a última
    * mudança da folha; os abertos de folhas ou itens que não existem mais saem.
@@ -192,7 +202,10 @@ export class History {
     this._dirty(CHECKS);
   }
 
-  /** O histórico como as contas usam (services/chart-data.js histOk): pequeno, sem texto nenhum das folhas. */
+  /**
+   * O histórico como as contas usam (services/chart-data.js histOk): pequeno, sem texto nenhum das folhas. O so e o donos ({item: bloco}) são do historyFor, que
+   * os tira: nada daqui vai para uma tela sem passar por ele.
+   */
   estado() {
     const editions = [];
     for (const [d, m] of Object.entries(this.ed.dias)) {
@@ -205,8 +218,9 @@ export class History {
     const brands = [];
     for (const [d, l] of Object.entries(this.ed.marcas)) for (const b of Array.isArray(l) ? l : []) brands.push([d, b]);
     const checks = {};
-    for (const [k, e] of Object.entries(this.ck.itens)) if (e && day(e.d)) checks[k] = e.f ? [e.d, e.f] : [e.d];
-    return { desde: this.ed.desde < this.ck.desde ? this.ed.desde : this.ck.desde, edicoes: editions, marcas: brands, checks };
+    const owners = {};
+    for (const [k, e] of Object.entries(this.ck.itens)) if (e && day(e.d)) (checks[k] = e.f ? [e.d, e.f] : [e.d]), (owners[k] = e.b);
+    return { desde: this.ed.desde < this.ck.desde ? this.ed.desde : this.ck.desde, edicoes: editions, marcas: brands, checks, so: this.ed.so, donos: owners };
   }
 
   /** Tira o que passou do prazo da casa. */

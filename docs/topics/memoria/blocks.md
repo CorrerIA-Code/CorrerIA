@@ -52,7 +52,7 @@ Numa instalação nova, isso começa desligado: ligue **Controle por pessoa** em
 - O CorrerIA, o CronologIA, o InventarIA, os sensores e o Gemini Notebook não leem o bloco, nem quando é você quem pergunta. A Conversa do MemorIA, no seu login, lê.
 - Ligar escolhe você no **De quem é**. Escolher outra pessoa, ou **Todos**, desliga.
 - O backup e as versões anteriores guardam tudo. Quem administra o Home Assistant alcança esses arquivos.
-- Quem importa um arquivo ou restaura um backup não apaga os blocos **Só eu vejo** das outras pessoas. O **Começar do zero** apaga todos.
+- Quem importa um arquivo ou restaura um backup não apaga nem abre os blocos **Só eu vejo** das outras pessoas. O **Começar do zero** apaga todos.
 - A chave aparece com o **Controle por pessoa** ligado e o MemorIA aberto pelo Home Assistant.
 
 ### Arquivar um bloco

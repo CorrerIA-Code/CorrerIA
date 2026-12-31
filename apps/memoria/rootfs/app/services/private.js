@@ -62,16 +62,36 @@ export function noticeFor(e, data, uid = "", before = {}) {
   }
 }
 
-/** O histórico dos Gráficos sem o que foi escrito nos blocos que o login não vê. */
-export function historyFor(hist, data, uid = "") {
-  const outside = hiddenItems(data, uid);
+/** A foto com esta marca só está em folhas (de agora, apagadas ou em versões de antes) que o login não vê? A que ninguém usa ainda acabou de ser enviada. */
+export function photoConcealed(store, mark, uid = "") {
+  const { data, guardados: stored } = store;
+  if (![...data.blocks, ...stored.itens.map((x) => x.bloco)].some((b) => hidden(b, uid))) return false;
+  const sheets = [...data.pages, ...stored.itens.flatMap((x) => x.folhas)];
+  const users = new Set(sheets.filter((p) => p.text.includes(mark)).map((p) => p.id));
+  for (const [id, versions] of stored.folhas) if (versions.some((v) => v.text.includes(mark))) users.add(id);
+  const known = new Set(sheets.map((p) => p.id));
+  return users.size > 0 && ![...users].some((id) => known.has(id) && !concealed(store, id, uid));
+}
+
+/** Junta a `outside` os blocos já apagados que eram só de outra pessoa: so, {bloco: login}, é o que o histórico guardou deles. */
+function withGone(outside, so, data, uid) {
+  const alive = new Set(data.blocks.map((b) => b.id));
+  for (const [id, who] of Object.entries(so || {})) if (who !== uid && !alive.has(id)) outside.add(id);
+  return outside;
+}
+
+/** O histórico dos Gráficos (History.estado) sem o que foi escrito nos blocos que o login não vê, também nos apagados. */
+export function historyFor(whole, data, uid = "") {
+  const { so, donos: blockOf, ...rest } = whole;
+  const hist = so || blockOf ? rest : whole;
+  const outside = withGone(hiddenItems(data, uid), so, data, uid);
   if (!outside.size) return hist;
   const sheets = new Set(data.pages.filter((p) => outside.has(p.block)).map((p) => p.id));
   return {
     ...hist,
     edicoes: hist.edicoes.filter(([, b]) => !outside.has(b)),
     marcas: hist.marcas.filter(([, b]) => !outside.has(b)),
-    checks: Object.fromEntries(Object.entries(hist.checks).filter(([k]) => !sheets.has(k.slice(0, k.lastIndexOf(":"))))),
+    checks: Object.fromEntries(Object.entries(hist.checks).filter(([k]) => !sheets.has(k.slice(0, k.lastIndexOf(":"))) && !outside.has((blockOf || {})[k]))),
   };
 }
 
@@ -91,11 +111,14 @@ export function databaseFor(store, uid = "") {
     dados: ({ wifi, ...d }) => seenItems(d, uid),
     apagados: (d) => ({ ...d, itens: d.itens.filter((x) => !outside.has(x.bloco.id)) }),
     folhas_antes: (d) => ({ ...d, folhas: so(d.folhas, ([id]) => sees.has(id)) }),
-    historico_edicoes: ({ vistos: _, ...d }) => ({
-      ...d,
-      dias: days(d.dias, (m) => so(m, ([k]) => !outside.has(k.split("|")[0]))),
-      marcas: days(d.marcas, (l) => l.filter((b) => !outside.has(b))),
-    }),
+    historico_edicoes: ({ vistos: _, so: gone, ...d }) => {
+      const without = withGone(new Set(outside), gone, data, uid);
+      return {
+        ...d,
+        dias: days(d.dias, (m) => so(m, ([k]) => !without.has(k.split("|")[0]))),
+        marcas: days(d.marcas, (l) => l.filter((b) => !without.has(b))),
+      };
+    },
     historico_checks: (d) => ({ ...d, itens: so(d.itens, ([k]) => sees.has(k.slice(0, k.lastIndexOf(":")))) }),
   };
   return (doc, d) => (how[doc] ? how[doc](d) : d);
@@ -133,20 +156,30 @@ export function fromOutside(store) {
   });
 }
 
-/** Trocar tudo (Importar, Restaurar) não apaga os Só eu vejo das outras pessoas: os que o arquivo não tem continuam na casa. */
-export function withOthers(newItem, current, uid = "") {
-  const has = new Set(newItem.blocks.map((b) => b.id));
-  const theyStay = current.blocks.filter((b) => hidden(b, uid) && !has.has(b.id));
-  if (!theyStay.length) return newItem;
+/**
+ * Trocar tudo (Importar, Restaurar) não apaga nem abre o que é Só eu vejo. O bloco de outra pessoa fica como está agora, com as folhas dele, se o arquivo não
+ * o tem ou é de quando ele ainda era de todos. O de quem trocou, e o que já estava nos apagados, voltam como no arquivo, e fechados.
+ */
+export function withOthers(newItem, current, uid = "", deletedOnes = []) {
+  const inFile = new Map(newItem.blocks.map((b) => [b.id, b]));
+  const theyStay = current.blocks.filter((b) => hidden(b, uid) && !(inFile.get(b.id) || {}).so);
+  const alive = new Set(current.blocks.map((b) => b.id));
+  const wasClosed = new Map([...current.blocks, ...deletedOnes.filter((x) => x.tipo === "bloco" && !alive.has(x.bloco.id)).map((x) => x.bloco)].map((b) => [b.id, b.so]));
+  const reopened = (b) => !b.so && wasClosed.get(b.id);
+  if (!theyStay.length && !newItem.blocks.some(reopened)) return newItem;
   const ids = new Set(theyStay.map((b) => b.id));
   const cats = new Set(newItem.categories.map((c) => c.id));
-  const alreadyHas = new Set(newItem.pages.map((p) => p.id));
-  const pages = current.pages.filter((p) => ids.has(p.block) && !alreadyHas.has(p.id));
+  const pages = current.pages.filter((p) => ids.has(p.block));
+  const closed = new Set(pages.map((p) => p.id));
+  const fromFile = newItem.pages.filter((p) => !ids.has(p.block) && !closed.has(p.id));
   return {
     ...newItem,
-    blocks: [...newItem.blocks, ...theyStay.map(({ category, ...b }) => (cats.has(category) ? { ...b, category } : b))],
-    pages: [...newItem.pages, ...pages],
-    marks: { ...(newItem.marks || {}), ...ofThe(current.marks, pages) },
-    wifi: { ...(newItem.wifi || {}), ...ofThe(current.wifi, pages) },
+    blocks: [
+      ...newItem.blocks.filter((b) => !ids.has(b.id)).map((b) => (reopened(b) ? { ...b, so: wasClosed.get(b.id) } : b)),
+      ...theyStay.map(({ category, ...b }) => (cats.has(category) ? { ...b, category } : b)),
+    ],
+    pages: [...fromFile, ...pages],
+    marks: { ...ofThe(newItem.marks, fromFile), ...ofThe(current.marks, pages) },
+    wifi: { ...ofThe(newItem.wifi, fromFile), ...ofThe(current.wifi, pages) },
   };
 }

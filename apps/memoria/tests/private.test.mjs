@@ -4,7 +4,9 @@ import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { noticeFor, withOthers, fromOutside, concealed, historyFor, hiddenItems, seenItems } from "../rootfs/app/services/private.js";
+import { noticeFor, withOthers, fromOutside, concealed, historyFor, hiddenItems, photoConcealed, seenItems } from "../rootfs/app/services/private.js";
+import { History } from "../rootfs/app/data/history.js";
+import { callTool } from "../rootfs/app/ai/tools.js";
 import { itemKey } from "../rootfs/app/services/chart-data.js";
 import { normalize, Store } from "../rootfs/app/data/store.js";
 import { readZip } from "../rootfs/app/shared/zip.js";
@@ -127,6 +129,74 @@ describe("o armazém", () => {
   });
 });
 
+describe("o bloco fechado continua fechado", () => {
+  /** O arquivo de quando o Ideias soltas ainda era de todos, com o texto daquele dia. */
+  const whenOpen = () => {
+    const d = withJournal();
+    return { ...d, blocks: d.blocks.map(({ so: _, ...b }) => b), pages: d.pages.map((p) => (p.id === VACATION ? { ...p, text: "Viagem de antes" } : p)) };
+  };
+
+  it("restaurar um arquivo de antes: o de outra pessoa fica como está agora, com as folhas escritas depois", () => {
+    const s = storageBox();
+    const later = s.savePage({ block: IDEAS, text: "Só da Ana" });
+    s.savePage({ id: ITEM_LIST, block: IDEAS });
+    const before = s.data.pages.filter((p) => p.block === IDEAS).map((p) => [p.id, p.text]);
+    s.replaceAll(whenOpen(), "teste", "u-beto");
+    assert.deepEqual([s.block(IDEAS).so, s.data.pages.filter((p) => p.block === IDEAS).map((p) => [p.id, p.text])], ["u-ana", before]);
+    assert.deepEqual([s.page(later.id).text, s.data.pages.filter((p) => p.id === ITEM_LIST).length], ["Só da Ana", 1], "nada perdido nem repetido");
+    assert.equal(JSON.stringify(seenItems(s.data, "u-beto")).includes("Viagem de antes"), false);
+    // o de quem restaura volta como no arquivo, e fechado
+    s.replaceAll(whenOpen(), "teste", "u-ana");
+    assert.deepEqual([s.block(IDEAS).so, s.page(VACATION).text], ["u-ana", "Viagem de antes"]);
+    // o que já estava nos apagados também
+    s.deleteBlock(IDEAS);
+    s.replaceAll(whenOpen(), "teste", "u-beto");
+    assert.equal(s.block(IDEAS).so, "u-ana");
+  });
+
+  it("apagado, os números dele continuam só de quem o via, também depois de sair dos apagados", () => {
+    const s = storageBox();
+    const h = new History(s.banco, fakeLog());
+    s.onLeft = (b) => h.didLeave(b);
+    s.onText = (page, before, who) => h.wroteOut(page, before, who);
+    s.withAuthor("Ana", () => [s.savePage({ id: VACATION, text: "Viagem\n☐ Praia" }), s.savePage({ id: VACATION, text: "Viagem\n☑ Praia" }), s.savePage({ id: ITEM_LIST, text: "Mercado\n☐ Pão" })]);
+    h.didMark(IDEAS);
+    s.deleteBlock(IDEAS);
+    s.guardados.zerar();
+    h.gravar();
+    const again = new History(s.banco, fakeLog());
+    const sees = (uid) => {
+      const v = historyFor(again.estado(), s.data, uid);
+      assert.deepEqual(Object.keys(v).sort(), ["checks", "desde", "edicoes", "marcas"], "de quem era não vai para a tela");
+      return [v.edicoes.map((e) => e[1]).sort(), v.marcas.length, Object.keys(v.checks).some((k) => k.startsWith(VACATION))];
+    };
+    assert.deepEqual([sees("u-beto"), sees("u-ana")], [[[GROCERY], 0, false], [[IDEAS, GROCERY].sort(), 1, true]]);
+    // aberto a todos antes de ser apagado, os números são de todos
+    h.didLeave({ id: IDEAS });
+    assert.equal(historyFor(h.estado(), s.data, "u-beto").edicoes.length, 2);
+  });
+
+  it("a foto só em folhas apagadas ou em versões de antes não abre para os outros; a categoria conta só os blocos que se vê", async () => {
+    const s = storageBox(), mark = "[Foto ab12cd3h]";
+    assert.equal(photoConcealed(s, mark, "u-beto"), false, "em folha nenhuma: acabou de ser enviada");
+    s.savePage({ id: VACATION, text: `Praia ${mark}` });
+    s.guardados.folhas.set(VACATION, [{ em: Date.now(), text: `Antes ${mark}` }]);
+    s.savePage({ id: VACATION, text: "Praia" });
+    assert.deepEqual(["u-beto", "", "u-ana"].map((u) => photoConcealed(s, mark, u)), [true, true, false], "só numa versão de antes");
+    s.savePage({ id: VACATION, text: `Praia ${mark}` });
+    s.deletePage(VACATION);
+    assert.deepEqual(["u-beto", "u-ana"].map((u) => photoConcealed(s, mark, u)), [true, false], "só numa folha apagada");
+    s.savePage({ id: ITEM_LIST, text: `Bolo ${mark}` });
+    assert.equal(photoConcealed(s, mark, "u-beto"), false);
+
+    const school = s.saveCategory({ name: "Escola" }).id;
+    s.saveBlock({ id: IDEAS, category: school });
+    const out = await callTool("editar_categoria", { categoria: "Escola", apagar: true }, { store: fromOutside(s) });
+    assert.equal(out.texto, "A categoria Escola ficou inativa (fora da escolha dos blocos novos).");
+    assert.equal(s.block(IDEAS).category, school);
+  });
+});
+
 describe("no servidor", () => {
   it("a Ana liga: some para o Beto na hora, não volta por lugar nenhum, e ao desligar volta inteiro", async () => {
     const c = await enable({ ...home(Date.now()), app: { correria: true, notebook: true } });
@@ -208,6 +278,9 @@ describe("no servidor", () => {
     assert.deepEqual([await opens("u-beto"), await opens("u-ana")], [200, 404]);
     await ana("page/save", { page: { id: ITEM_LIST, text: `Bolo [Foto ${photo.id}]` } });
     assert.equal(await opens("u-ana"), 200, "também numa folha que ele vê");
+    await ana("page/save", { page: { id: ITEM_LIST, text: "Bolo" } });
+    await beto("page/delete", { page_id: VACATION });
+    assert.deepEqual([await opens("u-beto"), await opens("u-ana")], [200, 404], "na folha apagada");
 
     const file = await (await fetch(`${c.url}/api/export/json`, with_("u-ana"))).text();
     const r = await fetch(`${c.url}/api/import`, { method: "POST", body: file, headers: { "content-type": "application/json", "x-remote-user-id": "u-ana" } });

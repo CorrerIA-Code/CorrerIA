@@ -41,6 +41,8 @@ store.onText = (page, before, who) => {
   if (store.data.app.fotos_ia) lookAt.logo(LOOK_MS);
 };
 store.onMark = (block) => historyLog.didMark(block);
+store.onLeft = (block) => historyLog.didLeave(block);
+for (const x of store.guardados.itens) if (x.tipo === "bloco") historyLog.didLeave(x.bloco); // os apagados antes desta versão
 backups.limpar();
 // Opções › Procurar nas fotos
 const LOOK_MS = (DEV && Number(process.env.MEMORIA_OLHAR_MS)) || undefined;

@@ -985,10 +985,11 @@ function editCategory(store, a) {
   const c = findCategory(store, a.categoria);
   if (a.apagar === true) {
     // Em algum bloco, ela fica inativa (fora da escolha dos blocos novos), como o Apagar da tela
+    const n = store.data.blocks.filter((b) => b.category === c.id).length; // os que quem pediu vê
     const r = store.removeCategory(c.id);
     if (r.inativa) {
       return {
-        texto: `A categoria ${c.name} está em ${r.blocks === 1 ? "1 bloco" : `${r.blocks} blocos`}: ficou inativa (fora da escolha dos blocos novos). Os blocos continuam com ela.`,
+        texto: n ? `A categoria ${c.name} está em ${n === 1 ? "1 bloco" : `${n} blocos`}: ficou inativa (fora da escolha dos blocos novos). Os blocos continuam com ela.` : `A categoria ${c.name} ficou inativa (fora da escolha dos blocos novos).`,
         events: [{ kind: "category", category: r.category }],
       };
     }

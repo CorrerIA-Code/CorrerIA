@@ -1,6 +1,6 @@
 // As fotos das folhas e os desenhos dos emojis do relatório.
 import { readRaw } from "../shared/voice.js";
-import { hiddenItems } from "../services/private.js";
+import { photoConcealed } from "../services/private.js";
 import { photoMark } from "../helpers/links.js";
 import { MAX_PHOTO, jpegSize } from "../data/photos.js";
 import { log, SEC_HEADERS, sendJson } from "../shared/http.js";
@@ -28,9 +28,7 @@ export async function handleNewPhoto(req, res) {
 
 /** GET /foto/<id>: uma foto nunca muda (outra tem outro id): fica no aparelho. */
 export function handlePhoto(id, req, res) {
-  const no = hiddenItems(store.data, accountOf(req.headers));
-  const theyUse = no.size ? store.data.pages.filter((p) => p.text.includes(photoMark(id))) : [];
-  const d = theyUse.length && theyUse.every((p) => no.has(p.block)) ? null : photos.ler(id); // só numa folha que este login não vê
+  const d = photoConcealed(store, photoMark(id), accountOf(req.headers)) ? null : photos.ler(id); // só em folhas que este login não vê
   if (!d) return res.writeHead(404, { "Cache-Control": "no-store" }).end("Not found");
   res.writeHead(200, { "Content-Type": "image/jpeg", "Content-Length": d.length, "Cache-Control": "private, max-age=31536000, immutable", ...SEC_HEADERS });
   res.end(req.method === "HEAD" ? undefined : d);

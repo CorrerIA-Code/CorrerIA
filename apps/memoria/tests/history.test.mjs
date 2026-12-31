@@ -148,7 +148,7 @@ test("1.104.0: semear ao abrir, podar os 400 dias, começar do zero e um arquivo
   // começar do zero
   h.wroteOut({ id: "p5", block: "b1", text: "x" }, null, "Ana");
   h.zerar();
-  assert.deepEqual(h.estado(), { desde: "2026-12-08", edicoes: [], marcas: [], checks: {} });
+  assert.deepEqual(h.estado(), { desde: "2026-12-08", edicoes: [], marcas: [], checks: {}, so: {}, donos: {} });
   h.gravar();
   // não dá para gravar (o disco cheio): só o aviso, e fica para a próxima vez
   const { gravar: write } = h.banco;
