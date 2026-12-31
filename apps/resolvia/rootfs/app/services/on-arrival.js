@@ -7,6 +7,7 @@ import { appTitle } from "../shared/phones.js";
 const FAR = 15 * 60 * 1000; // o sinal do celular que some e volta não é uma chegada
 const TOGETHER = 5; // com mais do que isto, um aviso só, com os nomes
 const NAMES = 10;
+const TRY_FOR = 30 * 60 * 1000; // o aviso que nenhum celular recebeu sai de novo, de minuto em minuto, enquanto a pessoa está no lugar
 const NO_SIGNAL = new Set(["", "unknown", "unavailable"]);
 const lowerCase = (x) => String(x || "").trim().toLowerCase();
 
@@ -25,6 +26,7 @@ export class OnArrival {
     this.zonas = new Map(); // zone.x → {id, nome, estado}
     this.onde = new Map(); // person.x → zone.x, ou null fora de todos
     this.saiu = new Map(); // «person.x zone.y» → quando saiu
+    this.missed = new Map(); // «person.x zone.y» → {id, zone, since}: a chegada que nenhum celular recebeu
   }
 
   /** Os lugares do mapa, pelo nome, com Casa na frente: [{id, nome}]. */
@@ -59,31 +61,54 @@ export class OnArrival {
     return zone;
   }
 
-  /** Manda a quem chegou o que falta nesse lugar; devolve quantos avisos foram. */
-  async chegou(id, zone) {
+  /** Manda a quem chegou o que falta nesse lugar; devolve quantos avisos foram. O que nenhum celular recebeu espera o tick. */
+  async chegou(id, zone, since = this.agora()) {
+    const key = `${id} ${zone}`;
+    this.missed.delete(key);
+    let failed = true;
+    try {
+      const r = await this.deliver(id, zone);
+      failed = r.failed;
+      return r.count;
+    } finally {
+      if (failed && this.agora() - since < TRY_FOR) this.missed.set(key, { id, zone, since });
+    }
+  }
+
+  /** De minuto em minuto: as chegadas que nenhum celular recebeu, de quem ainda está lá. */
+  async tick() {
+    if (!this.ha.ready) return;
+    for (const [key, { id, zone, since }] of [...this.missed])
+      if (this.onde.get(id) === zone) await this.chegou(id, zone, since);
+      else this.missed.delete(key);
+  }
+
+  async deliver(id, zone) {
     const place = this.zonas.get(zone);
     const who = place && (await this.pessoas()).find((p) => p.id === id);
-    if (!who || !who.phones.length) return 0;
+    if (!who || !who.phones.length) return { count: 0, failed: false };
     const missing = this.tarefas(zone, who.name);
     if (missing.length > TOGETHER) {
       const url = this.url();
       const more = missing.length - NAMES;
-      return this.lembrar.envia(who.phones, {
+      const count = await this.lembrar.envia(who.phones, {
         title: appTitle("ResolvIA", `📍 ${place.nome}: faltam ${missing.length}`),
         message: [...missing.slice(0, NAMES).map((x) => `• ${x.nome}`), ...(more > 0 ? [`e mais ${more}`] : [])].join("\n"),
         data: { tag: "resolvia-chegar", group: "resolvia-lembretes", channel: "Lembretes", notification_icon: this.icone, importance: "high", priority: "high", ttl: 0, ...(url ? { url, clickAction: url } : {}) },
       });
+      return { count, failed: !count };
     }
-    let were = 0;
+    const r = { count: 0, failed: false };
     for (const x of missing) {
       try {
         await this.lembrar.manda(personKey(x.chave, id), who, { titulo: `📍 ${place.nome}` });
-        were++;
+        r.count++;
       } catch (err) {
+        if (err.code === "send_failed") r.failed = true;
         if (err.code !== "wait") this.log.warn(`Lembrar ao chegar: ${err.message}`); // wait: recebeu este há menos de 1 hora
       }
     }
-    return were;
+    return r;
   }
 
   /**
