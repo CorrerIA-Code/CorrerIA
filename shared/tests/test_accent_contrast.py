@@ -11,6 +11,7 @@ from test_field_line import contrast
 CASES = {
     "correria": [(".tp-ic", "--card", 3), (".weather-icon", "--card", 3), (".weather-icon", "ul.weather-days > li:first-child", 3), ("ul.now-lines > li.hoje .now-l-ic", "--card", 3), ("#toast .toast-a", "#toast", 4.5)],
     "gerencia": [(".watched.on", ".watched.on", 3), ("#toast .toast-a", "#toast", 4.5)],
+    "odisseia": [("#toast .toast-a", "#toast", 4.5)],
 }
 
 

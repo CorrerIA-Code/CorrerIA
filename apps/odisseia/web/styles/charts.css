@@ -104,7 +104,7 @@
 #nav .add span.pill svg { width: 24px; height: 24px; color: var(--on-accent); }
 #toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px)); z-index: 60; transform: translate(-50%, 20px); opacity: 0; transition: .2s; pointer-events: none; background: var(--text); color: var(--bg); padding: 11px 16px; border-radius: 12px; font-size: 15px; font-weight: 500; width: max-content; max-width: min(560px, calc(100vw - 32px)); text-align: center; }
 /* o Desfazer no aviso, como no GerencIA (no escuro o aviso é claro: a cor mais escura) */
-#toast .toast-a { display: inline-flex; align-items: center; gap: 6px; flex: none; background: none; border: 0; color: color-mix(in srgb, var(--accent) 58%, #000); font: inherit; font-weight: 700; padding: 6px 2px; min-height: 36px; }
+#toast .toast-a { display: inline-flex; align-items: center; gap: 6px; flex: none; background: none; border: 0; color: var(--accent-ink, color-mix(in srgb, var(--accent) 50%, #000)); font: inherit; font-weight: 700; padding: 6px 2px; min-height: 36px; }
 
 .side-nav, .side-lists, .side-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .side-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 10px; text-align: left; color: var(--text); font-weight: 500; }
