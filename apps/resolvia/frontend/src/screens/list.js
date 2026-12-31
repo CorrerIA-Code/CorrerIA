@@ -17,8 +17,9 @@ const LIST_GROUPS_KEY = "resolvia-lista-grupos";
 export const ListScreen = (Base) => class extends Base {
   // ------------------------------------------------------------ actions
 
+  /** false: não deu (a lista não deixa, ou o Home Assistant recusou). */
   async _toggle(list, item) {
-    if (!has(list.features, F.UPDATE)) return;
+    if (!has(list.features, F.UPDATE)) return false;
     const key = keyOf(item);
     const completing = !isDone(item);
     const status = completing ? "completed" : "needs_action";
@@ -39,13 +40,13 @@ export const ListScreen = (Base) => class extends Base {
     // Sem conexão, a marca fica guardada no aparelho e vai quando ela voltar (offline-queue.js)
     const before = this._removeMark(list.id, key);
     this._patchItem(list.id, key, { status });
-    if (this._noSignal() && this._markInQueue(list, item, status, before)) return;
+    if (this._noSignal() && this._markInQueue(list, item, status, before)) return true;
     let didStore = false;
     const ok = await this._call("update_item", { item: key, status }, list.id, (err) => (didStore = fromNet(err) && this._markInQueue(list, item, status, before, err.code === "timeout")));
-    if (didStore) return;
+    if (didStore) return true;
     if (!ok) {
       this._patchItem(list.id, key, { status: item.status });
-      return;
+      return false;
     }
     // os pontos de agora (a IA do CorrerIA pode ter posto ou tirado depois de a tela abrir): com os de antes, a tarefa
     // que ganhou pontos pela IA era concluída sem eles; sem resposta, os de antes
@@ -69,6 +70,7 @@ export const ListScreen = (Base) => class extends Base {
       else this._showToast(`Concluído: ${clip(item.summary, rule ? 22 : 30)}${back}${mirrored ? " · volta com a próxima data" : ""}`, undo);
       this._askRepair(list, item, rule);
     } else if (points || mirrored) this._takePoints(list, item);
+    return true;
   }
 
   _confirmClearDone(list) {

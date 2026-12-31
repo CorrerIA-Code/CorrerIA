@@ -172,20 +172,18 @@ export const ChatMixin = (Base) =>
       const a = ((this._chatState().messages[k] || {}).actions || [])[j];
       if (!a || a.state === "done" || a.state === "doing") return;
       if (a.tipo === "abrir") return void window.abreCaminho.ir(a.caminho, this._screenMap()); // a Conversa fecha e a tela aparece
-      this._setAction(k, j, { state: "doing", note: "" });
+      const t = a.envio || {}; // o que já foi mandado: sem resposta, outro toque não põe em dobro (o _put do save.js)
+      this._setAction(k, j, { state: "doing", note: "", envio: t });
       const l = this._list(a.lista);
       let ok = false;
       let note = "";
       if (!l) note = "Lista não encontrada.";
       else if (a.tipo === "adicionar") {
-        ok = await this._addFull(l, { summary: a.item, description: "", date: a.prazo || null, time: null });
+        ok = await this._put(t, l, { summary: a.item, description: "", date: a.prazo || null, time: null });
       } else {
         const item = (l.items || []).find((i) => !isDone(i) && fold(i.summary) === fold(a.item));
         if (!item) note = taskOrItem(l, "Essa tarefa não está mais pendente.", "Esse item não está mais pendente.");
-        else {
-          await this._toggle(l, item);
-          ok = true;
-        }
+        else ok = (await this._toggle(l, item)) !== false;
       }
       this._setAction(k, j, { state: ok ? "done" : "failed", note: ok ? "" : note || "Não deu certo." });
     }

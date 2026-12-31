@@ -198,7 +198,7 @@ describe("Conversa: mandar, os cartões e o microfone, nos casos de borda", () =
     const p = panel({ lists: [HOME(), { id: "todo.nova", name: "Nova", features: F.CREATE }] });
     assert.equal(p._chatLabel({ tipo: "adicionar", item: "Pão", nome: "Casa" }), 'Adicionar "Pão" em Casa');
     const adds = [];
-    p._addFull = async (l, f) => (adds.push([l.id, f.summary, f.date]), false);
+    p._put = async (t, l, f) => (adds.push([l.id, f.summary, f.date]), false);
     p._chat = { messages: [{ role: "user", text: "oi" }, { role: "ia", text: "", actions: [
       { tipo: "adicionar", lista: "todo.casa", item: "Pão", state: "todo" },
       { tipo: "concluir", lista: "todo.nova", item: "Algo", state: "todo" },

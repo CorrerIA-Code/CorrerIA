@@ -167,7 +167,7 @@ describe("chat: sending and the cards", () => {
   it("a card adds the item with its date, or completes it; a list gone or an item done says why; Fazer todas", async () => {
     const p = withHass({});
     const done = [];
-    p._addFull = async (l, f) => (done.push(["add", l.id, f.summary, f.date]), true);
+    p._put = async (t, l, f) => (done.push(["add", l.id, f.summary, f.date]), true);
     p._toggle = async (l, i) => done.push(["toggle", l.id, i.summary]);
     p._setChat({ messages: [{ role: "ia", text: "", actions: [
       { tipo: "adicionar", lista: "todo.mercado", item: "Café", prazo: "2026-11-20", state: "todo" },

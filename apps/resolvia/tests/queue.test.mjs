@@ -6,6 +6,7 @@ import { Host, text, click, fire } from "./_lit.mjs"; // antes da tela: o Lit pe
 import { Once } from "../rootfs/app/services/only-once.js";
 import { NO_CONNECTION, NO_ANSWER, keyOf, number } from "../frontend/src/helpers/util.js";
 import { QueueMixin } from "../frontend/src/core/offline-queue.js";
+import { ChatMixin } from "../frontend/src/screens/chat-panel.js";
 import { dashboard } from "./_panel.mjs";
 
 const HOME = "todo.casa";
@@ -610,5 +611,40 @@ describe("quem manda, e quando", () => {
     } finally {
       globalThis.window = before;
     }
+  });
+});
+
+describe("os cartões da Conversa", () => {
+  const chats = (actions) => {
+    const p = phone();
+    const c = Object.assign(new (ChatMixin(p.constructor))(), p);
+    openItems.push(c);
+    c.poeHass = p.poeHass;
+    c.hass = p.hass;
+    c.casa = p.casa;
+    for (const id of [HOME, ALEXA]) c._setItems(id, structuredClone(p.casa.itens[id]));
+    globalThis.sessionStorage ??= { getItem: () => null, setItem() {} };
+    c._setChat({ messages: [{ role: "ia", text: "", actions }] });
+    c.states = () => c._chatState().messages[0].actions.map((a) => [a.state, a.note]);
+    return c;
+  };
+
+  it("o Adicionar que ficou sem resposta e foi tocado de novo põe a tarefa uma vez só", async () => {
+    const c = chats([{ tipo: "adicionar", lista: HOME, nome: "Casa", item: "Comprar pão", prazo: null, state: "todo" }]);
+    c.recusa = (t) => (t === "add_item" ? "perdeu" : null);
+    await c._chatDo(0, 0);
+    assert.deepEqual(c.states(), [["failed", "Não deu certo."]]);
+    c.recusa = null;
+    await c._chatDo(0, 0);
+    assert.deepEqual([c.states(), names(c.casa).filter((x) => x === "Comprar pão").length], [[["done", ""]], 1]);
+  });
+
+  it("o Concluir que o Home Assistant recusou não aparece como feito", async () => {
+    const c = chats([{ tipo: "concluir", lista: HOME, nome: "Casa", item: "Regar as plantas", state: "todo" }, { tipo: "concluir", lista: HOME, nome: "Casa", item: "Levar o lixo", state: "todo" }]);
+    c.recusa = (t, d) => (t === "update_item" && d.item === "u1" ? new Error("A lista não respondeu.") : null);
+    await c._chatDo(0, 0);
+    await c._chatDo(0, 1);
+    assert.deepEqual(c.states(), [["failed", "Não deu certo."], ["done", ""]]);
+    assert.deepEqual(c._items.get(HOME).map((i) => i.status), ["needs_action", "completed"]);
   });
 });
