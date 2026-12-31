@@ -5062,6 +5062,12 @@ def _yt_search(self):
     self.assertEqual(self.pg.locator("#yt .tip-text:not(.yt-nv-tip)").count(), 0, "com a chave, sem o aviso dela")
     self.pg.fill("#yt-q", "pão caseiro")
     self.assertEqual(self.text("#yt-go-n"), "Procurar")
+    for word in ("gastronomia", "Carpintaria", "PORTUGUESES"):  # as 11 letras de um vídeo, e é uma palavra
+        self.pg.fill("#yt-q", word)
+        self.assertEqual(self.text("#yt-go-n"), "Procurar", word)
+    self.pg.fill("#yt-q", YT_V1)
+    self.assertEqual(self.text("#yt-go-n"), "Abrir")
+    self.pg.fill("#yt-q", "pão caseiro")
     self.pg.press("#yt-q", "Enter")
     self.pg.wait_for_selector("#yt .yt-list .yt-go")
     self.assertEqual(self.pg.locator("#yt .yt-list .yt-txt b").all_inner_texts(), ["Pão caseiro & fácil", "Pão de fermentação natural"])

@@ -16,7 +16,8 @@ export const ytCan = e => !!(e && e.youtube && e.youtube.ligado && e.painel_cabe
 const ytFs = () => !!document.fullscreenEnabled;
 export const ytNv = () => !!(S.e && S.e.chrome && S.e.chrome.ligado);
 export const ytChrome = () => YT.modo === 'chrome' && ytNv();
-export const ytIsLink = t => /youtu\.?be|^[A-Za-z0-9_-]{11}$/i.test(String(t || '').trim());
+const isWord = t => /^(?:[A-Za-z][a-z-]{10}|[A-Z-]{11})$/.test(t);  // «gastronomia» tem as 11 letras de um vídeo, e é o nome do que se procura
+export const ytIsLink = t => { const said = String(t || '').trim(); return /youtu\.?be|^[A-Za-z0-9_-]{11}$/i.test(said) && !isWord(said); };
 export const waits = ms => new Promise(r => setTimeout(r, ms));
 function ytSrc(v) {
   const p = new URLSearchParams({ autoplay: '1', playsinline: '1', rel: '0', enablejsapi: '1', origin: location.origin, fs: ytFs() ? '1' : '0' });

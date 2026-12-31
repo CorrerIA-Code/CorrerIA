@@ -19,6 +19,7 @@ from shared import api_versions, home_country, key_domains, safe_files
 API = os.environ.get("CORRERIA_YOUTUBE_API", "https://www.googleapis.com/youtube/{v}")
 OEMBED = os.environ.get("CORRERIA_YOUTUBE_OEMBED", "https://www.youtube.com/oembed")
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+WORD_RE = re.compile(r"^(?:[A-Za-z][a-z-]{10}|[A-Z-]{11})$")  # «gastronomia» tem as 11 letras de um vídeo; o mesmo isWord da tela
 LIST_RE = re.compile(r"^[A-Za-z0-9_-]{10,64}$")
 KEY_RE = re.compile(r"^[A-Za-z0-9_-]{20,80}$")
 HOSTS = ("youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com")
@@ -254,7 +255,8 @@ class YouTube:
 
     def open_(self, body, now_iso):
         """O que a tela abre (o link colado, um da busca ou dos Recentes): o vídeo com o título, já nos Recentes."""
-        v = read_link(body.get("link") or body.get("id") or "")
+        written = str(body.get("link") or "").strip()
+        v = None if WORD_RE.match(written) else read_link(written or body.get("id") or "")
         if not v:
             raise ValueError("Esse link não é de um vídeo do YouTube.")
         if body.get("lista") and LIST_RE.match(str(body["lista"])) and not v["lista"]:

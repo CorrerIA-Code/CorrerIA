@@ -133,6 +133,9 @@ class TestApi(unittest.TestCase):
         self.assertEqual(yt.recents(), [])
         v = yt.open_({"link": f"https://youtu.be/{V1}"}, "2026-12-01T10:00:00")
         self.assertEqual((v["titulo"], v["canal"], v["embutivel"], v["link"]), ("Vídeo de teste da Ana", "Canal da Ana", True, f"https://www.youtube.com/watch?v={V1}"))
+        for word in ("gastronomia", "Carpintaria", "PORTUGUESES"):  # as 11 letras de um vídeo, e é uma palavra
+            with self.assertRaisesRegex(ValueError, "Esse link não é de um vídeo"):
+                yt.open_({"link": word}, "2026-12-01T10:00:00")
         v2 = yt.open_({"id": V2, "titulo": "Pão <b>natural</b>", "canal": "Padaria"}, "2026-12-01T11:00:00")
         self.assertTrue(v2["embutivel"], "com o título da busca, sem perguntar ao oEmbed")
         yt.open_({"id": "", "link": "https://www.youtube.com/playlist?list=PL1234567890ab"}, "2026-12-01T12:00:00")
