@@ -229,7 +229,7 @@ def _of_person(text, its):
 def _numbers(t):
     out = []
     for n in re.findall(r"\d[\d.]*(?:,\d+)?", str(t or "")):
-        n = n.replace(".", "").replace(",", ".") if "," in n else (n if n.count(".") <= 1 else n.replace(".", ""))
+        n = n.replace(".", "").replace(",", ".") if "," in n else n.replace(".", "") if n.count(".") > 1 or re.fullmatch(r"[1-9]\d{0,2}\.\d{3}", n) else n
         with contextlib.suppress(ValueError):
             out.append(float(n))
     return out

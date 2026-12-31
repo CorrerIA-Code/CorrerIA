@@ -78,7 +78,7 @@ def clean_rating(r, product, current=None):
     for f in r.get("fontes") if isinstance(r.get("fontes"), list) else []:
         if not isinstance(f, dict) or not text.url_ok(f.get("link")):
             continue
-        note, src = money.number(f.get("nota")), money.number(f.get("de")) or 5
+        note, src = money.number(f.get("nota"), price=False), money.number(f.get("de"), price=False) or 5
         note = round(note * 5 / src, 1) if note and note <= src else None
         n = _qty_ratings(f.get("avaliacoes"))
         if note is None and not n:

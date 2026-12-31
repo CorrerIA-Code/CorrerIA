@@ -17,10 +17,14 @@ def qty_ok(v):
 MIN_PRICE = 0.10
 
 
-def number(v):
-    if isinstance(v, str):  # "R$ 12,90", "1.299,90"
+THOUSANDS = re.compile(r"[1-9]\d{0,2}(?:\.\d{3})+")  # «R$ 1.299» é mil duzentos e noventa e nove
+
+
+def number(v, price=True):
+    """price: num preço, os três números depois do ponto são o milhar; numa nota ou numa distância, não."""
+    if isinstance(v, str):  # "R$ 12,90", "1.299,90", "R$ 1.299"
         v = re.sub(r"[^\d,.]", "", v)
-        if "," in v:
+        if "," in v or price and THOUSANDS.fullmatch(v):
             v = v.replace(".", "").replace(",", ".")
     try:
         n = round(float(v), 2)
@@ -36,7 +40,7 @@ def shipping_ok(v):
         if v.strip().startswith("-"):
             return None
         v = re.sub(r"[^\d,.]", "", v)
-        if "," in v:
+        if "," in v or THOUSANDS.fullmatch(v):
             v = v.replace(".", "").replace(",", ".")
     try:
         n = round(float(v), 2)

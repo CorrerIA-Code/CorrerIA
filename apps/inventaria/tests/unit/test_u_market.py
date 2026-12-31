@@ -35,6 +35,7 @@ class MarketUnit(UnitBase):
         self.assertEqual(S._market_num("1,250.50"), 1250.5)
         self.assertEqual(S._market_num("1.200.000"), 1200000.0)
         self.assertEqual(S._market_num("1,200"), 1200.0)
+        self.assertEqual([S._market_num(t) for t in ("R$ 1.250", "12.900", "1250.5", "0.900")], [1250.0, 12900.0, 1250.5, 0.9], "sem os centavos, o ponto é o do milhar")
         self.assertIsNone(S._market_num(True))
         self.assertIsNone(S._market_num(0))
         self.assertIsNone(S._market_num("abc"))

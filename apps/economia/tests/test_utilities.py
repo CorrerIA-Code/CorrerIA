@@ -23,6 +23,8 @@ class Numbers(Base):
         n = self.S.number
         self.assertEqual(n("R$ 12,90"), 12.9)
         self.assertEqual(n("1.299,90"), 1299.9)
+        self.assertEqual([n(t) for t in ("R$ 1.299", "12.900", "1299.90", "0.900")], [1299.0, 12900.0, 1299.9, 0.9], "sem os centavos, o ponto é o do milhar")
+        self.assertEqual(n("4.875", price=False), 4.88, "a nota e a distância não têm milhar")
         self.assertEqual(n(7.456), 7.46)
         self.assertEqual(n("12.5"), 12.5)
         for v in (0, -3, "abc", None, ""):
@@ -35,6 +37,7 @@ class Numbers(Base):
         self.assertEqual(S.shipping_ok("R$ 9,90"), 9.9, "frete em texto, como as lojas mostram")
         self.assertEqual(S.shipping_ok("9,90"), 9.9)
         self.assertEqual(S.shipping_ok("1.234,50"), 1234.5)
+        self.assertEqual(S.shipping_ok("R$ 1.200"), 1200)
         self.assertEqual(S.shipping_ok("Grátis"), 0)
         self.assertIsNone(S.shipping_ok("-5,00"))
         self.assertIsNone(S.shipping_ok("a combinar"))

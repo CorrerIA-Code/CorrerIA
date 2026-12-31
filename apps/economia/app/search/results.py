@@ -51,7 +51,7 @@ def normalize(cat_id, raw, cfg):
         rid = network_id(l.get("rede"))
         if not rid:
             continue
-        d = money.number(l.get("distancia_km"))
+        d = money.number(l.get("distancia_km"), price=False)
         # A loja do bairro sem endereço nem distância, ou longe demais, não entra; o site que não é dela sai
         if cat_id != "online" and seen["via"] == "web" and not known(networks[rid]):  # o que veio do site da loja vale
             if not names.real_address(l.get("endereco")) and d is None:

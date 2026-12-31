@@ -36,7 +36,7 @@ def _market_num(v):
             s = s.replace(".", "").replace(",", ".") if s.rfind(",") > s.rfind(".") else s.replace(",", "")
         elif "," in s:
             s = s.replace(",", ".") if len(s.rsplit(",", 1)[1]) <= 2 else s.replace(",", "")
-        elif s.count(".") > 1:
+        elif s.count(".") > 1 or re.fullmatch(r"[1-9]\d{0,2}\.\d{3}", s):  # «R$ 1.250» é mil duzentos e cinquenta
             s = s.replace(".", "")
         try:
             n = float(s)

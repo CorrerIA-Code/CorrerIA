@@ -504,6 +504,8 @@ class TestCreateOnTheSpot175(unittest.TestCase):
         f = {"grava": True, "apaga": False, "nome": "cadastrar_itens", "app": {"app": "inventario"}}
         self.assertTrue(I.creates_instantly(f, {"itens": [{"nome": "Furadeira", "valor": 250}]}, "cadastra a furadeira de 250 reais"))
         self.assertTrue(I.creates_instantly(f, {"itens": [{"nome": "Furadeira", "valor": 1250.9}]}, "cadastra a furadeira de R$ 1.250,90"))
+        self.assertTrue(I.creates_instantly(f, {"itens": [{"nome": "Furadeira", "valor": 1250}]}, "cadastra a furadeira de R$ 1.250"), "sem os centavos, o ponto é o do milhar")
+        self.assertFalse(I.creates_instantly(f, {"itens": [{"nome": "Furadeira", "valor": 1.25}]}, "cadastra a furadeira de R$ 1.250"))
         self.assertFalse(I.creates_instantly(f, {"itens": [{"nome": "Furadeira", "valor": 300}]}, "cadastra a furadeira de 250 reais"))
         self.assertFalse(I.creates_instantly(dict(f, anexo=["image/jpeg"]), {"itens": [{"nome": "Furadeira"}]}, "cadastra a furadeira"), "com arquivo")
         self.assertFalse(I.creates_instantly(dict(f, nome="editar_item"), {"nome": "Furadeira"}, "cadastra a furadeira"), "não cria")
