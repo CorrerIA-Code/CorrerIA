@@ -71,3 +71,14 @@ test("uma casa sem as listas (um arquivo antigo): o relatório vazio, sem quebra
   assert.deepEqual(emojisOf({ sections: [{ name: "Ana", pages: [{}] }] }), []);
   assert.deepEqual(emojisOf({ sections: [{ name: "Ana 🍕", pages: [{ title: "☕", text: null, body: ["🎉"] }] }] }).sort(), ["☕", "🍕", "🎉"].sort());
 });
+
+/** O que está escrito no PDF, com a altura de cada pedaço: [{y, x, texto}]. */
+const written = (rep) => [...reportPdf(rep).toString("latin1").matchAll(/ ([\d.-]+) ([\d.-]+) Td \(((?:[^()\\]|\\.)*)\) Tj/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), texto: m[3] }));
+
+test("no PDF, a folha escrita num parágrafo só passa para a página seguinte, sem perder o fim", () => {
+  const text = Array.from({ length: 1500 }, (_, i) => `palavra${i}`).join(" ");
+  const data = { blocks: [{ id: "diario00001", name: "Diário", color: "azul", order: 0, created: NOW, updated: NOW }], pages: [{ id: "pg000000001", block: "diario00001", text, created: NOW, updated: NOW }] };
+  const lines = written(annotations(data, { now: NOW, ordem: ["blocos"] })).filter((l) => l.texto.includes("palavra"));
+  assert.equal(lines.map((l) => l.texto).join(" ").split(" ").length, 1500);
+  assert.deepEqual(lines.filter((l) => l.y < 64), [], "nada embaixo do pé da página");
+});

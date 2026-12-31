@@ -782,6 +782,7 @@ export function reportPdf(rep, { cor: color = DEFAULT_COLOR, emojis = null, foto
       y += 14;
       pdf.begin("H3");
       for (const ln of title) {
+        if (y + lineH(ln, 15) > BOTTOM) follows(); // a folha escrita num parágrafo só: ele é o título, e passa de uma página
         draw(ln, 11, 15);
         y += lineH(ln, 15);
       }
