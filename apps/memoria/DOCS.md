@@ -73,7 +73,7 @@ Fora da escrita, um toque na caixa marca como feito, e outro desmarca. No **Agor
 **Foto**, na barra da escrita: **Tirar foto** abre a câmera, e **Escolher foto** abre as do aparelho, quantas você quiser. Elas entram embaixo da linha do cursor ou ao lado das que já estão nela.
 
 - Um toque na foto abre em tela cheia. **Tirar da folha** fica ali, com o **Desfazer**.
-- Cada foto é reduzida para 1600 pontos no lado maior, uns 500 KB. No texto fica só a marca dela, como `[Foto ab12cd3h]`. Quem recebe a folha pelo **Copiar** ou pelo Gemini Notebook recebe só o texto.
+- Cada foto é reduzida, de início para 1600 pontos no lado maior, uns 500 KB; outro tamanho se escolhe em **Dados › Onde ficam os dados › Mais opções**. No texto fica só a marca dela, como `[Foto ab12cd3h]`. Quem recebe a folha pelo **Copiar** ou pelo Gemini Notebook recebe só o texto.
 - As fotos vão no **Relatório**, no **PDF**, no **Exportar** em ZIP e no backup. A que saiu de todas as folhas é apagada quando nem os **Apagados** nem as versões anteriores precisam mais dela.
 
 ### Procurar nas fotos
