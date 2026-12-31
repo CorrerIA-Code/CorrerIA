@@ -524,7 +524,8 @@ export class Mirror {
       const ld = r.lastDone;
       if (!ld || ld.failed || at - ld.at > 30 * 60000) return;
       try {
-        if (r.type === "rotina") await this.home.check(ld.occKey, false, "ResolvIA", "rotina", "");
+        // a manutenção que a agenda repete não mudou de dia: só a marca sai, como numa rotina
+        if (r.type === "rotina" || !String(ld.pointsKey || "").startsWith("maint|")) await this.home.check(ld.occKey, false, "ResolvIA", r.type, "");
         else await this.home.maintUndo(r.cal, r.evUid);
       } catch (err) {
         this.log.warn(`Desfazer pelo ResolvIA: ${err.message}`);

@@ -594,6 +594,18 @@ describe("Mirror: concluded in the list", () => {
     await s.m.onPoints("desfazer", LIST, "t1", "");
     assert.deepEqual(s.home.calls.at(-1), ["maintUndo", "calendar.casa", "filtro"]);
   });
+  it("o Desfazer de uma manutenção que a agenda repete, feita lá: a marca daquela vez sai aqui também", async () => {
+    mock.timers.enable({ apis: ["setTimeout", "Date"], now: NOW });
+    const src = "maint|calendar.casa|filtro";
+    const s = setup({ mirror: { list: LIST, maint: true, routine: false }, maint: [maintItem({ repeating: true })] });
+    s.home.maintResult = { moved: false, key: "calendar.casa|filtro|2026-11-07" };
+    s.store.data.mirror[src] = { list: LIST, uid: "t1", tag: tagOf(src), type: "manutencao", cal: "calendar.casa", evUid: "filtro", written: { occKey: maintItem().key, summary: "Trocar o filtro", points: 30 } };
+    s.todos.items.set(LIST, [{ uid: "t1", summary: "Trocar o filtro", status: "completed", due: "2026-11-07" }]);
+    await s.m.sync();
+    await s.m.onPoints("somar", LIST, "t1", "Davi");
+    await s.m.onPoints("desfazer", LIST, "t1", "");
+    assert.deepEqual(s.home.calls.at(-1), ["check", "calendar.casa|filtro|2026-11-07", false, "ResolvIA", "manutencao", ""]);
+  });
   it("Desfazer in the ResolvIA that fails here (the calendar refuses): warned, and not tried again", async () => {
     mock.timers.enable({ apis: ["setTimeout", "Date"], now: NOW });
     const src = "maint|calendar.casa|filtro";
