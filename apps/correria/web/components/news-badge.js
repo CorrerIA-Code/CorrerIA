@@ -7,6 +7,7 @@ import { panelHdr } from "../screens/add-menu.js";
 import { loadAlexaLists } from "../screens/alexa.js";
 import { loadArrivals } from "../screens/arrival.js";
 import { loadHome } from "../screens/charts.js";
+import { moreConversations } from "../screens/chat-pages.js";
 import { loadList } from "../screens/conversations.js";
 import { loadAlexa, loadMcps } from "../screens/external-mcps.js";
 import { encRooms } from "../screens/find-things.js";
@@ -93,7 +94,7 @@ export const usd = n => together(n > 0 && n < 0.01 ? 'menos de US$ 0,01' : 'US$ 
 /* O que não carregou. A tela diz o porquê, com o Tentar de novo embaixo; quando a conexão volta, tudo o que faltou por ela é lido sozinho (o
    religar, na próxima leitura do estado que dá certo) */
 export const WAS_MISSING = {};  // {o que: o erro}
-export const READ = { abertura: () => load(), google_blocos: () => loadBlocksG(), conversa: () => loadConversation(), conversas: () => loadList(), agora: () => { loadNow(); if (WAS_MISSING.casa) loadHome(); },
+export const READ = { abertura: () => load(), google_blocos: () => loadBlocksG(), conversa: () => loadConversation(), conversas: () => loadList(), mais_conversas: () => moreConversations(), agora: () => { loadNow(); if (WAS_MISSING.casa) loadHome(); },
   casa: () => loadHome(), relatorio: () => loadReport(true), ano: () => loadYear(true), rondas: () => loadRounds(), escolha: () => (S.ch.rondas ? readRoundsChoice() : came('escolha')),
   dados: () => loadData(), memoria: () => loadMemories(), saiu: () => loadLeft(), desp: () => loadExp(), cheg: () => loadArrivals(), mcps: () => loadMcps(), alexa: () => loadAlexa(), prog: () => loadProg(), alexaListas: () => loadAlexaLists(), caixas: () => loadSpeakers(), encomendas: () => loadPackages(), paginas: () => loadWatchedPages(), assuntos: () => loadTopics(), celular: () => loadPhone(), cel_blocos: () => loadPhoneBlocks(), enc_comodos: () => encRooms(), acesso: () => loadAccess() };
 export const came = k => { delete WAS_MISSING[k]; };
