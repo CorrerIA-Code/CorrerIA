@@ -71,8 +71,8 @@ ADDRESSES = "service-addresses"
 DOMAINS = key_domains.addresses("anp_prices", "cmed_prices", "rdap_list", "viacep", "brasilapi", open_facts.ADDRESS)
 PAGES = {"popular_pharmacy_search": "saude.gov.br"}  # as que a tela só abre
 MAP_SERVERS = ("overpass", "overpass_spare")
-# quem pode receber a pergunta do mapa. O overpass-api.de pede para um aplicativo não usar: está aqui só para a tabela poder voltar a ele se isso mudar
-MAP_DOMAINS = ("dresel.systems", "private.coffee", "overpass-api.de")
+# quem pode receber a pergunta do mapa. O overpass-api.de fica de fora: pede para um aplicativo não usar
+MAP_DOMAINS = ("dresel.systems", "private.coffee")
 
 
 def check_address_table(data):

@@ -2,7 +2,9 @@
 servidor das tabelas é de mentira."""
 import contextlib
 import copy
+import json
 import os
+import tempfile
 from datetime import date, timedelta
 import unittest
 import unittest.mock as mock
@@ -86,6 +88,14 @@ class Check(Scenario):
         self.refuses(self.S.official_tables.check_address_table, good, [lambda d: d.update(overpass_spare=None), lambda d: d.update(anp_prices=None), lambda d: d.update(overpass="https://mapa.exemplo.org/api/interpreter"),
                                                                        lambda d: d.update(overpass="http://overpass.private.coffee/api/interpreter"), lambda d: d.update(overpass="https://private.coffee.exemplo.org/api")])
         self.S.official_tables.check_address_table({**good, "overpass": good["overpass_spare"], "overpass_spare": good["overpass"]})  # a ordem pode mudar na tabela
+        # o overpass-api.de pede para um aplicativo não usar: a tabela guardada que cita ele não vale, e a casa fica com a que veio com o módulo
+        german = {**good, "overpass": "https://overpass-api.de/api/interpreter"}
+        self.refuses(self.S.official_tables.check_address_table, good, [lambda d: d.update(german)])
+        with tempfile.TemporaryDirectory() as saved:
+            with open(os.path.join(saved, "service-addresses.json"), "w", encoding="utf-8") as f:
+                json.dump({**bundled("service-addresses"), "updated": (date.today() + timedelta(days=1)).isoformat(), "data": german}, f)
+            now = self.S.official_tables.TABLES
+            self.assertEqual(type(now)(now.valid, now.bundled, saved).data("service-addresses"), good)
 
     def test_a_lista_da_farmacia_popular(self):
         S = self.S
