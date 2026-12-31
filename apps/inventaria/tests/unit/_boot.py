@@ -41,7 +41,7 @@ integrations.memoria integrations.notebook integrations.notify integrations.reso
 integrations.web_pages routes.ai routes.apps routes.attachments routes.data routes.family routes.items routes.manual routes.merge
 routes.options routes.receipts routes.reports routes.research routes.sold routes.table services.access services.app_sensors services.attachments
 services.computer_apps services.deleted services.devices services.email_receipt services.enabled services.features services.manual_recall
-services.market_price services.merge services.news services.news_batch services.news_settings services.numbers services.opinion
+services.market_price services.merge services.news services.news_batch services.news_settings services.numbers services.opinion services.pending_notices
 services.phone_apps services.photos services.recall_alerts services.receipts services.sale services.warranty settings assistant.consumables assistant.definitions_inventaria assistant.files assistant.items assistant.options assistant.overview assistant.research assistant.rooms assistant.sales assistant.values_inventaria services.jobs ai.web_answer shared.usage_days shared.app_link shared.http_app"""
 facade.install(server, SERVER_MODULES)
 

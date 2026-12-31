@@ -9,7 +9,7 @@ from services import return_period
 from data import files, store
 from helpers import dates, text_inventaria as text
 from integrations import notify, sensors
-from services import enabled, news, news_settings
+from services import enabled, news, news_settings, pending_notices
 from services.number_options import number
 import settings
 
@@ -194,7 +194,7 @@ def return_tick(now: datetime | None = None) -> int:
 def warranties_loop():
     while True:
         time.sleep(settings.NEWS_TICK)
-        for tick, name in ((warranties_tick, "garantia"), (return_tick, "devolução")):
+        for tick, name in ((warranties_tick, "garantia"), (return_tick, "devolução"), (pending_notices.waiting_tick, "recall e novidades")):
             try:
                 tick()
             except settings.ApiError as e:

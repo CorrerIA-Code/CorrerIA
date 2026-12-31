@@ -732,6 +732,38 @@ class RecallCheck(Base):
         self.assertEqual(self.notices[-1][1], "Outro defeito: a porta.", "outro recall do mesmo modelo: avisa")
         self.assertEqual(S.recall_notified("recall", datetime(2026, 11, 18, 10)), {self.it["id"], self.gel2["id"]})
 
+    def test_o_recall_que_nenhum_celular_recebeu_vai_na_volta_seguinte(self):
+        """Com o Home Assistant reiniciando na hora, o recall novo já não era novo na conferência seguinte, e ninguém ficava sabendo."""
+        self.addCleanup(lambda: os.path.exists(S.WAITING_FILE) and os.remove(S.WAITING_FILE))
+        self.turns_on(recall_aviso=True, recall_para=["person.ana"])
+        accepts, refused = S.send_recall_notice, S.ApiError(502, "O Home Assistant não respondeu.")
+        expected = ("Geladeira Marca X modelo AB123 e Outra geladeira igual", DATA["recall"]["resumo"], self.it["id"])
+
+        def check(day):
+            S.write_json_atomic(S.SEARCH_FILE, {})
+            self.central_response()
+            self.no_recall()
+            with mock.patch.object(S, "send_recall_notice", side_effect=refused):
+                S.recall_check(day)
+                self.assertEqual(S.waiting_tick(), 0, "ainda sem resposta")
+            self.assertTrue(os.path.exists(S.WAITING_FILE))
+        check(datetime(2026, 11, 4, 9))
+        with mock.patch.object(S, "send_recall_notice", accepts):
+            self.assertEqual((S.waiting_tick(), S.waiting_tick()), (1, 0), "uma vez só")
+        self.assertEqual(self.notices, [expected])
+        self.assertEqual(S.recall_notified("recall"), {self.it["id"], self.gel2["id"]})
+        check(datetime(2026, 11, 12, 9))
+        self.assertEqual(S.waiting_tick(datetime.now() + timedelta(days=3, minutes=1)), 0, "três dias depois, não vai mais")
+        self.assertFalse(os.path.exists(S.WAITING_FILE))
+        check(datetime(2026, 11, 20, 9))
+        S.recall_mark_notified([self.it["id"], self.gel2["id"]], "novidades")
+        self.assertEqual((S.waiting_tick(), len(self.notices)), (0, 1), "o aviso das Novidades já contou")
+        for leaves in (lambda: self.store.data.update(items=[i for i in self.store.data["items"] if i["id"] not in (self.it["id"], self.gel2["id"])]), S.forget_waiting):
+            S.keep_waiting("recall", "Geladeira", "Resumo", [self.it["id"]])
+            leaves()
+            with mock.patch.object(S, "recall_notified", return_value=set()):
+                self.assertEqual((S.waiting_tick(), len(self.notices)), (0, 1), "o item saiu da casa, ou o Começar do zero")
+
     def test_sem_o_aviso_ou_ja_visto_na_ficha(self):
         self.turns_on()
         self.central_response()

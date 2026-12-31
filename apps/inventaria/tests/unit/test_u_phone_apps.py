@@ -357,6 +357,24 @@ class Batch(UnitBase):
         self.assertEqual(k, {"apps": 3})
         self.assertGreater(n, 0)
 
+    def test_o_aviso_que_nenhum_celular_recebeu_vai_na_volta_seguinte(self):
+        """Com o Home Assistant reiniciando na hora, as novidades já não eram novas na conferência seguinte, e o aviso se perdia."""
+        self.store.settings.update(news_apps=True, news_aviso=True, news_para=["person.pessoa_de_teste"])
+        waits = threading.Event()
+        keep = server.keep_waiting
+        self.addCleanup(lambda: os.path.exists(server.WAITING_FILE) and os.remove(server.WAITING_FILE))
+        with mock.patch.object(server, "send_news_notice", side_effect=server.ApiError(502, "O Home Assistant não respondeu.")), \
+                mock.patch.object(server, "keep_waiting", side_effect=lambda *a: (keep(*a), waits.set())):
+            self.run_batch(auto=True)
+            self.assertTrue(waits.wait(20), "o aviso não ficou esperando")
+        with mock.patch.object(server, "send_news_notice", return_value=1) as notice:
+            self.assertEqual((server.waiting_tick(), server.waiting_tick()), (1, 0))
+            self.store.settings["news_aviso"] = False
+            server.keep_waiting("novidades", 1, 0, [])
+            self.assertEqual(server.waiting_tick(), 0, "o Avisar desligado")
+        self.assertEqual(notice.call_args.kwargs, {"apps": 3})
+        self.assertFalse(os.path.exists(server.WAITING_FILE))
+
     def test_escolha_da_pessoa(self):
         self.store.settings["news_apps"] = True
         self.run_batch()

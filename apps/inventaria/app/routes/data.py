@@ -9,7 +9,7 @@ from datetime import datetime
 from data import backup, files, restore, store, tables
 from helpers import dates
 from integrations import apps as integrations_apps, economia, resolvia
-from services import attachments as services_attachments, deleted
+from services import attachments as services_attachments, deleted, pending_notices
 import settings
 
 
@@ -178,6 +178,7 @@ def r_erase(h, query):
             files.write_json_atomic(integrations_apps.ECO_SHOPPING_FILE, {})
         with resolvia._LINK_LOCK:  # A ligação que esperava o ResolvIA era com um item que não existe mais
             files.write_json_atomic(resolvia.LINK_FILE, [])
+        pending_notices.forget_waiting()
         services_attachments.loose_attachments(None, usage)  # Contam 30 dias de hoje: a versão de antes pode voltar
         rev = store.STORE.data["rev"]
     settings.log.info("Começar do zero: cômodos e itens apagados (a versão de antes ficou em Versões anteriores)")

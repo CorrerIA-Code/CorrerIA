@@ -212,7 +212,9 @@ class TasksInResolvia(UnitBase):
         self.ha.on_event = None
         S.resolvia_new({"item": self.it["id"], "lista": "todo.mercado", "tarefa": "Lavar o carro"})
         self.assertEqual(len(self.missing()), 1)
+        S.keep_waiting("recall", "Geladeira", "Resumo", ["coz-001"])
         S.r_erase(mock.Mock(read_body=lambda: {"confirm": True}), {})
+        self.assertFalse(os.path.exists(S.WAITING_FILE), "o aviso que esperava também sai")
         self.assertEqual((self.missing(), S.link_again()), ([], 0))
 
     def edits_there(self, key, entries=None, due_date=None, item_list="todo.mercado"):

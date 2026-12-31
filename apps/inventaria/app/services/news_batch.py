@@ -8,7 +8,7 @@ from ai import requests_inventaria as requests, usage, web_photos
 from data import files, restore, store
 from helpers import dates, text_inventaria as text
 from integrations import notify, web_pages
-from services import computer_apps, features, news, news_settings, phone_apps, recall_alerts
+from services import computer_apps, features, news, news_settings, pending_notices, phone_apps, recall_alerts
 import settings
 
 
@@ -231,12 +231,14 @@ def _news_batch_run(jid: str):
             # O item que só tem recall novo e cujo recall a conferência de recall já avisou não conta de novo
             already = recall_alerts.recall_notified("recall")
             alert = [x for x in new_ones if not (x[2] and all(i in already for i in x[1]))]
+            with_recall = [i for x in alert if x[3] for i in x[1]]
             try:
                 if alert or new_apps:
                     notify.send_news_notice(len(alert), apps=len(new_apps))
-                    recall_alerts.recall_mark_notified([i for x in alert if x[3] for i in x[1]], "novidades")
+                    recall_alerts.recall_mark_notified(with_recall, "novidades")
             except settings.ApiError as e:
                 settings.log.warning("aviso das novidades: %s", e.msg)
+                pending_notices.keep_waiting("novidades", len(alert), len(new_apps), with_recall)
     except settings.ApiError as e:
         msg = e.msg
         if done + rec_done:

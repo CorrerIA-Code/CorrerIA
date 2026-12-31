@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from ai import web_search
 from data import files, store
 from integrations import notify
-from services import enabled, manual_recall, news_settings
+from services import enabled, manual_recall, news_settings, pending_notices
 import settings
 
 # -- o aviso de um recall novo, no celular de quem recebe (o componente da família, como o das Novidades). O mesmo item nunca recebe dois:
@@ -115,6 +115,7 @@ def recall_notify(new_ones, items, now: datetime | None = None) -> int:
             send_recall_notice(name, str(rec.get("resumo") or ""), target[0]["id"])
         except settings.ApiError as e:
             settings.log.warning("aviso de recall: %s", e.msg)
+            pending_notices.keep_waiting("recall", name, str(rec.get("resumo") or ""), [i["id"] for i in target])
             continue
         recall_mark_notified([i["id"] for i in target], "recall", now)
         n += 1
