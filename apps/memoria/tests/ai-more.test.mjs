@@ -147,6 +147,12 @@ describe("Ler com IA: fotos e PDF", () => {
     assert.deepEqual(ha.naHora, [true, true, true], "os arquivos estavam lá quando a IA leu");
     assert.deepEqual(await emptied(media), [], "e saíram depois");
 
+    // o que a pessoa disse da foto vai junto (a dica do ler_arquivo)
+    assert.doesNotMatch(call.service_data.instructions, /O que a pessoa disse/);
+    const hinted = homeHA({ response: { data: { body: "Ata" } } }, { mediaDir: media });
+    await newOne(hinted, media).extract({ text: "só a página da direita", images: [{ data: png, mime: "image/jpeg" }] });
+    assert.match(hinted.pedidos.find((m) => m.type === "call_service").service_data.instructions, /O que a pessoa disse ao mandar .*:\n"""\nsó a página da direita\n"""/);
+
     // uma foto só; quantas forem
     const one = homeHA({ response: { data: { content: "Recado da Ana" } } }, { mediaDir: media });
     const photos = Array.from({ length: 8 }, () => ({ data: png, mime: "image/jpeg" }));

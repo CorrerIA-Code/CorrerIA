@@ -44,6 +44,7 @@ function instructions({ text, images }) {
       "- Mantenha as quebras de linha, listas e tópicos. Use \"- \" para itens de lista.",
       "- Se houver várias páginas, junte tudo na ordem, separando as páginas por uma linha em branco.",
       "- Não resuma, não comente e não invente nada. Se não houver texto legível, devolva o texto vazio.",
+      ...(text ? [`\nO que a pessoa disse ao mandar (siga, se disser o que copiar):\n"""\n${text}\n"""`] : []),
     ].join("\n");
   }
   return [
