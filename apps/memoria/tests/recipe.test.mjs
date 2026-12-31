@@ -161,6 +161,10 @@ describe("a receita que a página leva", () => {
     assert.deepEqual(r.ingredientes, [...amounts, "Sal"]);
     assert.deepEqual(r.passos.map((p) => p.texto), ["200 g de farinha entram agora.", "Misture tudo.", "Asse.", "1.5 litro de água vai na panela."]);
   });
+  it("o modo de preparo num parágrafo só, comprido, chega inteiro", () => {
+    const steps = `${"Mexa sempre no mesmo sentido, em fogo baixo. ".repeat(60)}Sirva gelado.`;
+    assert.ok(pageRecipe(ld({ ...CAKE, recipeInstructions: steps }), CAKE_URL).passos.at(-1).texto.endsWith("fogo baixo. Sirva gelado."));
+  });
   it("o JSON com a quebra de linha crua se lê; o quebrado, o sem ingredientes e o de outra coisa, não", () => {
     assert.equal(pageRecipe(ld(JSON.stringify(CAKE).replace("Bata a cenoura", "Bata\na cenoura")), CAKE_URL).passos[0].texto, "Bata a cenoura com os ovos.");
     assert.equal(pageRecipe(ld("{quebrado"), CAKE_URL), null);

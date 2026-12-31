@@ -18,7 +18,7 @@ const letters = (s) =>
   }));
 
 /** Um texto da receita numa linha, sem as marcas da página nem as da folha (o negrito, os links e as fotos do MemorIA). */
-const row = (v, max = 1500) => {
+const row = (v, max = Infinity) => {
   const s = typeof v === "string" || typeof v === "number" ? String(v) : "";
   // duas vezes: há site que manda «&amp;aacute;»
   return letters(letters(s)).replace(/<\/?(?:a|b|i|u|em|strong|span|small|sup|sub|mark)\b[^>]{0,2000}>/gi, "").replace(/<[^>]{1,2000}>/g, " ").replace(/\[/g, "(").replace(/\]/g, ")").replace(/\*\*|\r/g, "").replace(/\s+/g, " ").trim().slice(0, max);
