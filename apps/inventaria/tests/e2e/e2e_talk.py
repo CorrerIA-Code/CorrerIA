@@ -38,7 +38,10 @@ async def body(r, p):
     await r.shot(pg, "vazio")
 
     # uma ideia vira pergunta
+    await pg.fill("dialog.chat textarea", "e o mais barato?")
     await pg.locator(".chat-ideas .chip", has_text="Qual o item mais caro daqui?").click()
+    r.eq(await pg.input_value("dialog.chat textarea"), "e o mais barato?", "a pergunta pronta não apaga o que estava escrito")
+    await pg.fill("dialog.chat textarea", "")
     await pg.wait_for_selector("dialog.chat .msg.ai:not(.typing)", timeout=15000)
     msgs = await pg.evaluate(MSGS)
     r.eq(msgs[0], ["eu", "Qual o item mais caro daqui?"], "a pergunta aparece do lado de quem pergunta")

@@ -178,7 +178,7 @@ export function renderChat({ lit, icon, app = "", messages = [], left = false, d
   const redraw = (changes) => (Object.assign(UI, changes), onRedraw());
   const ask = (q) => {
     redraw({ quick: false });
-    onSend(q);
+    onSend(q, true);
   };
   // the questions: a tap asks; Editar perguntas (only with an app to keep them) turns them into a list to change
   const quickBlock = () => {

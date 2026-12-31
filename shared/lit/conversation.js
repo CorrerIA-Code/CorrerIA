@@ -75,7 +75,7 @@ export const ConversationBase = (Base) =>
         examples: this._chatExamples(),
         models: this._chatModels(),
         onDraft: (t) => this._setChat({ draft: t }),
-        onSend: (t) => this._chatSend(t),
+        onSend: (t, ready) => this._chatSend(t, ready),
         onMic: () => this._chatMic(),
         onMicCancel: () => this._chatMicCancel(),
         onAction: (k, j) => this._chatDo(k, j),
@@ -89,13 +89,14 @@ export const ConversationBase = (Base) =>
       });
     }
 
-    async _chatSend(text) {
+    /** ready: uma pergunta pronta, num toque, que não mexe no que está escrito na caixa. */
+    async _chatSend(text, ready = false) {
       const c = this._chatState();
       if (c.busy) return;
       const files = c.files || [];
       const mine = files.length ? { role: "user", text, anexos: files.map((f) => f.nome) } : { role: "user", text };
       const messages = [...c.messages, mine];
-      this._setChat({ messages, draft: "", busy: true, error: "", files: [] });
+      this._setChat({ messages, draft: ready ? c.draft : "", busy: true, error: "", files: [] });
       this._chatScroll = true;
       try {
         // the names of the files stay in the conversation; the files go only with this message
@@ -111,7 +112,7 @@ export const ConversationBase = (Base) =>
       } catch (err) {
         // com arquivos, a mensagem sai da conversa e volta inteira para a caixa, com o que a pessoa escreveu enquanto esperava embaixo
         const now = this._chatState();
-        const back = { files: [...files, ...(now.files || [])], draft: [text, now.draft || ""].filter((x) => x.trim()).join("\n"), messages: now.messages.filter((m) => m !== mine) };
+        const back = { files: [...files, ...(now.files || [])], draft: ready && now.draft ? now.draft : [text, now.draft || ""].filter((x) => x.trim()).join("\n"), messages: now.messages.filter((m) => m !== mine) };
         this._setChat({ busy: false, error: this._says(err, "A IA não respondeu. Tente de novo."), ...(files.length ? back : {}) });
       }
       this._chatScroll = true;

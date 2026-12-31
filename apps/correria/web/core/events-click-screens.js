@@ -83,9 +83,9 @@ export async function screensClick(a, el, ev) {
     Object.assign(S.ch, { rapidas: false, editando: null });
     sendConversation(el.dataset.v);
   } else if (a === 'ch-para') {  // O arquivo era para outro app
-    sendConversation(`É para o ${el.dataset.nome}.`, el.dataset.app);
+    sendConversation(`É para o ${el.dataset.nome}.`, { to: el.dataset.app, answer: true });  // O servidor usa o arquivo de antes: com outro junto, ele leria esse
   } else if (a === 'ch-resp') {  // O Sim ou o Não de uma mudança, num toque
-    sendConversation(el.dataset.v);
+    sendConversation(el.dataset.v, { answer: true });
   } else if (a === 'rondas') {
     openRounds();
   } else if (a === 'de-novo') {  // O Tentar de novo do que não carregou

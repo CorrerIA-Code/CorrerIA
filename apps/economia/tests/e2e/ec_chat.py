@@ -89,7 +89,10 @@ async def main():
             check(await pg.locator("#chatSug .chat-ed-show").is_visible(), "1.38.0: Editar perguntas embaixo das perguntas")
             await pg.locator("#chat").screenshot(path=SHOTS + "/ecchat-vazia.png")
             # ----- uma sugestão e a resposta em texto solto -----
+            await pg.fill("#chatTxt", "e o leite?")
             await pg.click("#chatSug [data-chat-sug] >> nth=0")
+            check(await pg.input_value("#chatTxt") == "e o leite?", "a pergunta pronta não apaga o que estava escrito")
+            await pg.fill("#chatTxt", "")
             check(await pg.locator(".chat-msg-body.from-me").last.text_content() == "Onde a compra fica mais barata?", "a sugestão vira a pergunta")
             check(await pg.locator(".chat-msg-body.thinking").count() == 1 or await pg.locator(".chat-msg-body.ai-mark").count() == 1, "espera a IA")
             await waits(pg, "() => document.querySelectorAll('.chat-msg-body.ai-mark:not(.thinking)').length === 1")

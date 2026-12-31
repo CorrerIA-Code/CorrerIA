@@ -269,7 +269,8 @@ function chatSample(){
   return {resposta:'No Home Assistant, a sua IA responde aqui, com a sua lista, os preços e as ofertas. Quando ela sugerir uma mudança, só acontece com o seu toque:',
     acoes:(newItem ? [{tipo:'por_na_lista', produto:newItem}] : []).concat([{tipo:'abrir', tela:'ofertas'}])};
 }
-export function sendsChat(text, web){
+// web: o Vale a pena?, com a busca na internet; ready: uma pergunta pronta. Os dois vêm de um toque e não mexem no que está escrito na caixa
+export function sendsChat(text, web, ready){
   text = cuts(String(text || '').trim(), TEXT);
   var fileList = web ? [] : CHAT.arqs;
   if ((!text && !fileList.length) || CHAT.esperando) return;
@@ -277,8 +278,10 @@ export function sendsChat(text, web){
   var m = web ? {de:'eu', texto:text, web:true} : {de:'eu', texto:text};
   if (fileList.length) m.anexos = fileList.map(function(a){ return a.nome; });
   CHAT.msgs.push(m);
-  CHAT.envArqs = fileList; CHAT.arqs = []; CHAT.menu = false; CHAT.rapidas = false; CHAT.ed = null;
-  $('chatTxt').value = ''; adjustTxt();
+  CHAT.envArqs = fileList; CHAT.menu = false; CHAT.rapidas = false; CHAT.ed = null;
+  if (!web) CHAT.arqs = [];
+  if (!web && !ready) $('chatTxt').value = '';
+  adjustTxt();
   asksChat();
 }
 function myLast(){ for (var i = CHAT.msgs.length - 1; i >= 0; i--) if (CHAT.msgs[i].de === 'eu') return CHAT.msgs[i]; return {}; }
@@ -373,7 +376,7 @@ export var onCellphone = function(){ return window.matchMedia && matchMedia('(ho
 $('chatTxt').setAttribute('enterkeyhint', onCellphone() ? 'enter' : 'send');
 $('chatTxt').addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !onCellphone()){ e.preventDefault(); sendsChat(this.value); } });
 $('chatSug').addEventListener('click', function(e){
-  var b = e.target.closest('[data-chat-sug]'); if (b){ CHAT.rapidas = false; sendsChat(b.dataset.chatSug); return; }
+  var b = e.target.closest('[data-chat-sug]'); if (b){ CHAT.rapidas = false; sendsChat(b.dataset.chatSug, false, true); return; }
   var ed = e.target.closest('[data-chat-ed]'); if (!ed) return;
   var o = ed.dataset.chatEd;
   if (o === 'abrir') CHAT.ed = {lista:questions().slice(), rascunho:''};

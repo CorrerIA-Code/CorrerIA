@@ -112,12 +112,14 @@ class TestConverse(ChatScreen):
     def test_sugestao_vira_pergunta(self):
         self.open_()
         self.open_chat()
+        self.fill_in("#ch-txt", "e o aluguel?")
         self.click('.ch-sug .chip:has-text("Quais contas vencem esta semana?")')
         self.pg.wait_for_function("!window.GERENCIA_TESTE.CH.enviando")
         self.wait()
         b = self.bubbles()
         self.assertEqual(b[0], "Quais contas vencem esta semana?")
         self.assertIn("Luz: R$ 180,00, 20/11", b[1])
+        self.assertEqual(self.pg.input_value("#ch-txt"), "e o aluguel?", "o que estava escrito fica")
 
     def test_enviar_com_o_botao_e_com_enter(self):
         self.open_()

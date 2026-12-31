@@ -175,7 +175,8 @@ export async function sendConv(route, body, whatItIs) {
     }
   }
 }
-export async function sendConversation(text) {
+/** ready: uma pergunta pronta, num toque, que não mexe no que está escrito na caixa. */
+export async function sendConversation(text, { ready } = {}) {
   const ch = S.ch, t = String(text != null ? text : ch.texto).trim(), attachments = ch.anexos.slice();
   if (ch.enviando || (!t && !attachments.length)) return;
   const noBefore = !S.conv;  // As de antes não vieram: se esta também não for, a frase continua ali
@@ -183,7 +184,8 @@ export async function sendConversation(text) {
   S.conv.mensagens = S.conv.mensagens.map(m => Object.assign({}, m, { sim: false }));
   S.conv.mensagens.push(Object.assign({ papel: 'eu', texto: t }, attachments.length ? { foto: true, fotos: attachments.length, mini: attachments[0].mini, minis: attachments.map(a => a.mini) } : {}));
   S.conv.pendente = null;
-  ch.texto = ''; ch.anexos = []; ch.enviando = true; ch.rolar = true;
+  if (!ready) ch.texto = '';
+  ch.anexos = []; ch.enviando = true; ch.rolar = true;
   render();
   try {
     S.conv = await sendConv('conversa', Object.assign({ texto: t }, attachments.length ? { anexos: attachments.map(a => ({ tipo: a.tipo, b64: a.b64, mini: a.mini })) } : {}),
@@ -191,7 +193,9 @@ export async function sendConversation(text) {
   } catch (err) {
     S.conv.mensagens.pop();
     if (noBefore) S.conv = null;
-    ch.texto = [t, ch.texto].filter(x => x.trim()).join('\n'); ch.anexos = [...attachments, ...ch.anexos];  // com o que a pessoa escreveu enquanto esperava embaixo
+    // com o que a pessoa escreveu enquanto esperava embaixo; a pergunta pronta, que continua ali, só na caixa vazia
+    if (!ready || !ch.texto.trim()) ch.texto = [t, ch.texto].filter(x => x.trim()).join('\n');
+    ch.anexos = [...attachments, ...ch.anexos];
     toast(err.message);
   }
   ch.enviando = false; ch.rolar = true;

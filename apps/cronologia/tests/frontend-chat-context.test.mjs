@@ -681,6 +681,12 @@ describe("chat: every case of what goes to the AI", () => {
     p._setChat({ draft: "Outra" });
     await alone;
     assert.deepEqual([p._chatState().draft, p._chatState().messages.at(-1).text], ["Outra", "Oi"]);
+    // a pergunta pronta, num toque, não mexe no que está escrito
+    await p._chatSend("O que falta hoje?", true);
+    assert.deepEqual([p._chatState().draft, p._chatState().messages.at(-1).text], ["Outra", "O que falta hoje?"]);
+    p._setChat({ files: [{ nome: "conta.pdf", data: "AAA", mime: "application/pdf" }] });
+    await p._chatSend("O que falta hoje?", true);
+    assert.deepEqual([p._chatState().draft, p._chatState().files.length], ["Outra", 1]);
   });
 });
 

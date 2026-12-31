@@ -863,7 +863,7 @@ class TestChatWithLittle(Cases):
         self.assertEqual(self.js("[T.CH.erro, T.CH.anexos.length, T.CH.msgs.length, T.CH.enviando]"), ["Não consegui falar com a IA.", 1, 0, False],
                          "deu errado: o anexo volta")
         self.js("(T.api.chatSend = async c => { window.__corpo = c; return {}; }, true)")
-        self.js("T.sendChat('oi', true)")
+        self.js("T.sendChat('oi', { speech: true })")
         self.wait()
         # O falado leva o anexo junto
         self.assertEqual(self.js("[T.CH.msgs, T.CH.anexos.length, window.__corpo.fala, window.__corpo.anexos.length]"), [[], 0, True, 1],
@@ -2009,7 +2009,7 @@ class TestDialogsWithLittle(Cases):
         self.assertEqual(self.js("T.CH.erro"), "Não ouvi nada. Toque no microfone e fale.")
         self.js(f"(window.__env = [], T.sendChat = (t, f) => window.__env.push([t, f]), {rec}, T.api.spokenText = async () => ({{ texto: 'Quanto gastei?' }}), T.finishDictation(), true)")
         self.pg.wait_for_function("() => window.__env.length === 1")
-        self.assertEqual(self.js("window.__env"), [["Quanto gastei?", True]])
+        self.assertEqual(self.js("window.__env"), [["Quanto gastei?", {"speech": True}]])
         self.js(f"({rec}, T.api.spokenText = async () => {{ throw {{}}; }}, T.finishDictation(), true)")
         self.pg.wait_for_function("() => window.GERENCIA_TESTE.CH.erro === 'Não consegui transcrever.'")
         for resp in ("async () => ({ texto: 'x' })", "async () => { throw new Error('x'); }"):

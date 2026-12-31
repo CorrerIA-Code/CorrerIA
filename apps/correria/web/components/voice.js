@@ -8,7 +8,7 @@ import { $, stored } from "./icons.js";
 const CONVERSATION = dictation({
   onde: () => S.ch, minutos: () => (S.e || {}).falar_minutos, pode: c => !c.enviando, antes: () => VOICE_PT.calar(),  // para não ouvir a si mesmo
   nivel: nv => { const b = $('#ch-pri'); if (b) b.style.setProperty('--level', nv.toFixed(2)); },
-  ouviu: t => (t ? sendConversation(t, undefined, false, true) : render()),
+  ouviu: t => (t ? sendConversation(t, { voiced: true }) : render()),
 });
 export const speak = () => CONVERSATION.falar();
 export function stopSpeech() { VOICE_PT.calar(); CONVERSATION.parar(); }  // Cancelar, sair da conversa ou do app: o que estava ouvindo some

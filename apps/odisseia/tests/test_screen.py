@@ -1087,8 +1087,11 @@ class TestScreen(unittest.TestCase):
         pg.click(".page-sheet [data-a=perg-pronto]")
         pg.wait_for_function("() => !document.querySelector('.page-sheet .question-ed')")
         self.assertEqual(pg.inner_text(".page-sheet [data-a=conv-ideia] >> nth=0"), "O que tem de novo para ver?")
+        pg.fill("#conv-text", "e amanhã?")
         pg.click(".page-sheet [data-a=conv-ideia]")
         pg.wait_for_selector(".page-sheet .msg.ai-mark:not(.thinking)")
+        self.assertEqual(pg.input_value("#conv-text"), "e amanhã?", "a pergunta pronta não apaga o que estava escrito")
+        pg.fill("#conv-text", "")
         self.assertIn("Pelo que vi", pg.inner_text(".page-sheet .msgs"))
         # com mensagens, o ✨ ao lado da caixa abre as perguntas; o Voltar fecha só elas
         pg.click(".page-sheet [data-a=perg-rapidas]")
