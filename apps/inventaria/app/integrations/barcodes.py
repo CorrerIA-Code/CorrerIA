@@ -32,6 +32,7 @@ SI5_API = os.environ.get("INV_SI5_API", "")  # só para testes, no lugar do ende
 EAN_CACHE_TTL = 150 * 86400
 EAN_CACHE_MISS_TTL = 86400  # 1 dia para não achados (evita travar por timeout pontual)
 EAN_LOCK = threading.Lock()
+AT_ONCE = 40  # quantos códigos se perguntam de uma vez; os outros ficam para o próximo Identificar
 
 
 class SI5Error(Exception):
@@ -315,9 +316,11 @@ def enrich_by_ean(items, cache_file=None, open_=None, timeout=6, si5_fn=None, fa
 
     _renew(cache_file, used_items, now)
     new_ones = {}
+    if faltaram is not None:
+        faltaram += still_missing[AT_ONCE:]
     if still_missing:
         with ThreadPoolExecutor(max_workers=min(3, len(still_missing))) as pool:
-            futs = {pool.submit(query_ean, code_id, open_, timeout, si5_fn): code_id for code_id in still_missing[:40]}
+            futs = {pool.submit(query_ean, code_id, open_, timeout, si5_fn): code_id for code_id in still_missing[:AT_ONCE]}
             for fut, code_id in futs.items():
                 try:
                     new_ones[code_id] = fut.result()

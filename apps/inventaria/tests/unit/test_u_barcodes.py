@@ -178,6 +178,17 @@ class TestOpenDatabases(unittest.TestCase):
 
 
 class TestLimiteDoMinuto(unittest.TestCase):
+    def test_a_nota_com_muitos_produtos_diz_quantos_ainda_faltam(self):
+        """Uma compra do mês tem mais de 40 códigos: os que não cabem nesta vez são contados, e o Identificar de novo segue deles."""
+        def code(n):
+            d = f"789{n:09d}"
+            return d + str(-sum(int(c) * (3 if k % 2 else 1) for k, c in enumerate(d)) % 10)
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(barcodes, "query_ean", side_effect=lambda c, *_a: {"nome": f"Produto {c}"}):
+            file, items, faltaram = os.path.join(folder, "ean_cache.json"), [{"ean": code(n)} for n in range(45)], []
+            self.assertEqual((barcodes.enrich_by_ean(items, file, si5_fn=lambda c: None, faltaram=faltaram), len(faltaram)), (40, 5))
+            faltaram.clear()
+            self.assertEqual((barcodes.enrich_by_ean(items, file, si5_fn=lambda c: None, faltaram=faltaram), faltaram), (45, []))
+
     def test_o_que_nao_deu_para_perguntar_fica_para_a_proxima_vez(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(barcodes, "FACTS", open_facts.OpenFacts("InventarIA", barcodes.FACTS.address, lambda: 1)):
             file, items, faltaram = os.path.join(folder, "ean_cache.json"), [{"ean": EAN13}, {"ean": EAN13_B}], []
