@@ -9,6 +9,8 @@
 - `binary_sensor.gerencia_conta_vencida`: ligado com alguma conta vencida e não paga, com `quantidade`, `total` e `contas`
 - `sensor.gerencia_fatura_<cartão>` (um por cartão de crédito, como `sensor.gerencia_fatura_banco_azul_ana`): a fatura aberta, com `fecha`, `vence`, `dias_para_fechar`, `fechada` (a que já fechou e falta pagar) e, com o limite preenchido, `limite`, `usado`, `disponivel` e `uso_limite` (%)
 
+As listas (`proximas`, `contas`) vão inteiras. Uma muito comprida vai até o tamanho que o Home Assistant guarda, e `mais` diz quantas ficaram de fora.
+
 Exemplos de automação:
 
 ```yaml

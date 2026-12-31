@@ -2061,6 +2061,7 @@
    "service-limits.json": [
     "correria",
     "economia",
+    "gerencia",
     "inventaria",
     "memoria",
     "odisseia"

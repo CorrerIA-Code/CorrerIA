@@ -547,6 +547,7 @@
 /gerencia/app/tables/peak-hours.json
 /gerencia/app/tables/savings-rule.json
 /gerencia/app/tables/service-addresses.json
+/gerencia/app/tables/service-limits.json
 /gerencia/app/tables/speech-privacy.json
 /gerencia/app/tables/starting-rates.json
 /gerencia/app/tables/subscriptions.json

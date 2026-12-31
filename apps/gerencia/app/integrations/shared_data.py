@@ -543,11 +543,11 @@ def bill_sensors(d, today=None):
          "dias": (date.fromisoformat(p["vencimento"]) - today).days if p else None, "tipo": p["tipo"] if p else None,
          "conta": (p["conta"] or None) if p else None, "categoria": (p["categoria"] or None) if p else None,
          "vence_hoje": len([c for c in next_ones if c["vencimento"] == today.isoformat()]),
-         "a_pagar_7_dias": round(sum(c["valor"] for c in in7), 2), "proximas": [_short(c) for c in in30[:10]]})
+         "a_pagar_7_dias": round(sum(c["valor"] for c in in7), 2), "proximas": [_short(c) for c in in30]})
     out["binary_sensor.gerencia_conta_vencida"] = (
         "on" if expired else "off",
         {"friendly_name": "GerencIA: conta vencida", "device_class": "problem", "icon": "mdi:cash-remove" if expired else "mdi:cash-check",
-         "quantidade": len(expired), "total": round(sum(c["valor"] for c in expired), 2), "contas": [_short(c) for c in expired[:10]]})
+         "quantidade": len(expired), "total": round(sum(c["valor"] for c in expired), 2), "contas": [_short(c) for c in expired]})
     # os cartões: a fatura aberta e a fechada que falta pagar, de todas as faturas que o caixa já tem
     map_data = calc.accounts_map(d)
     statements, _ = _statements_and_bills(d, _instances(d, add_ym(today.isoformat()[:7], -2), add_ym(today.isoformat()[:7], 3)))

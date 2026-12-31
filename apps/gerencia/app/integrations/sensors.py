@@ -10,8 +10,9 @@ from services import financing
 from services import charts_gerencia as charts
 from integrations import shared_data
 from ai import usage
-from data import store
+from data import store, tables
 from integrations import apps
+from shared import sensor_lists
 import settings
 
 # ---------------------------------------------------------------- sensores no HA
@@ -101,6 +102,8 @@ def publish_app_sensors(d):
     # A próxima conta, a conta vencida e a fatura de cada cartão (sem state_class: não é um total que só cresce)
     accounts = shared_data.bill_sensors(d)
     bodies.update({ent: {"state": value, "attributes": attrs} for ent, (value, attrs) in accounts.items()})
+    for ent, key in (("sensor.gerencia_proxima_conta", "proximas"), ("binary_sensor.gerencia_conta_vencida", "contas")):  # inteiras, até onde o Home Assistant guarda
+        bodies[ent]["attributes"] = sensor_lists.fit(bodies[ent]["attributes"], key, tables.TABLES.data(sensor_lists.TABLE))
     statements = {e for e in accounts if e.startswith("sensor.gerencia_fatura_")}
     for ent in sorted(_sensors["faturas"] - statements):  # um cartão que saiu (ou mudou de nome): o sensor dele some
         _delete_sensor(ent)

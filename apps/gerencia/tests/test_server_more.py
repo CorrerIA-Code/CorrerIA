@@ -173,6 +173,14 @@ class TestSensors(unittest.TestCase):
         f = s["sensor.gerencia_fatura_banco_azul_ana"]
         self.assertEqual((f["state"], f["attributes"]["uso_limite"]), (500, 25.0))
         self.assertEqual(S._sensors["faturas"], {"sensor.gerencia_fatura_banco_azul_ana"})
+        # Quem tem muitas contas vê todas; só o que passa do que o Home Assistant guarda fica de fora, e o «mais» diz quantas
+        for n, left in ((25, 0), (400, 1)):
+            d["lancamentos"] = [{"id": f"l{i}", "tipo": "despesa", "descricao": f"Conta {i}", "valor": 10, "data": (today + timedelta(days=day)).isoformat(), "pago": False}
+                                for i in range(n) for day in (3, -3)]
+            S.publish_app_sensors(d)
+            for ent, key in (("sensor.gerencia_proxima_conta", "proximas"), ("binary_sensor.gerencia_conta_vencida", "contas")):
+                a = self.sent("POST")[ent]["attributes"]
+                self.assertEqual((len(a[key]) + a.get("mais", 0), bool(a.get("mais"))), (n, bool(left)), ent)
         # o cartão mudou de nome: o sensor de antes some
         d["bancos"][0]["contas"][0]["pessoa"] = "Beto"
         S.publish_app_sensors(d)

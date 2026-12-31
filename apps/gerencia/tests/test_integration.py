@@ -413,7 +413,7 @@ class TestBillSensors(unittest.TestCase):
         self.assertEqual([c["descricao"] for c in p["proximas"]], ["Luz", "Internet", "Fatura Banco Azul · Ana"])
         state, v = s["binary_sensor.gerencia_conta_vencida"]
         self.assertEqual((state, v["device_class"], v["quantidade"], v["total"]), ("on", "problem", 12, 1300.0), "a Internet desde janeiro, a de agosto e a de outubro")
-        self.assertEqual((len(v["contas"]), v["contas"][7]), (10, {"descricao": "Muito antiga", "vencimento": "2026-08-01", "valor": 50.0}), "só as 10 mais velhas vão no sensor")
+        self.assertEqual((len(v["contas"]), v["contas"][7]), (12, {"descricao": "Muito antiga", "vencimento": "2026-08-01", "valor": 50.0}), "todas, da mais velha para a mais nova")
 
     def test_nada_a_pagar(self):
         s = I.bill_sensors({"lancamentos": [], "recorrencias": [], "bancos": []}, TODAY)
