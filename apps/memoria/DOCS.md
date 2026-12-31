@@ -422,7 +422,7 @@ A conversa fica guardada enquanto o MemorIA está aberto. **Nova conversa** come
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/clipe.webp" width="260" alt="O clipe da Conversa"></p>
 
-O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
+O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, quantos couberem num pedido:
 
 - **Tirar foto**: a câmera do MemorIA, várias fotos seguidas. **Pronto** volta com todas.
 - **Escolher fotos**: a galeria.
@@ -474,7 +474,7 @@ Desligada, somem a leitura por IA (o **Organizar**, as fotos e o **Digitalizar c
 - O **OpenRouter pelo CorrerIA** tem modelos grátis, com limite por dia. Ele não lê PDF nem pesquisa na internet, e alguns modelos dele não leem foto.
 - Cada módulo tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os módulos**.
 - Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O MemorIA fica sem IA até você escolher outra: ele nunca troca sozinho.
-- No limite, o MemorIA diz «Limite do dia no CorrerIA, tente em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA». Sem resposta, «A IA pelo CorrerIA não respondeu». Tente de novo.
+- No limite, o MemorIA diz «O limite do dia no CorrerIA acabou. Tente de novo em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA». Sem resposta, «O Claude pelo CorrerIA não respondeu. Tente de novo.», com o nome da IA escolhida.
 
 ### Configurar uma IA no Home Assistant
 
@@ -702,7 +702,6 @@ Em **Mais opções**, você escolhe por quanto tempo guardar o Uso da IA e, onde
 
 Os blocos, as folhas, as configurações, os apagados, as versões de cada folha, o histórico dos Gráficos e o Uso da IA ficam num banco SQLite, o `/data/memoria.db`, que entra no backup do Home Assistant. As fotos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
 
-- **Limites**: até 200 blocos (contando os arquivados), 50 categorias e 20 mil folhas. No limite, o aviso diz o que apagar para criar outro.
 - **Vários aparelhos**: tudo aparece na hora em todos. Duas pessoas podem escrever na mesma folha: o que cada uma mudou em linhas diferentes se junta. Na mesma linha, ficam as duas versões: a sua vira uma folha nova. Se alguém apagar a folha em que você está escrevendo, o que você escreveu vira uma folha nova.
 - **Sem conexão**: o que você escreve fica guardado no aparelho e vai sozinho quando a conexão volta, mesmo se você fechar o MemorIA. As outras mudanças, como criar um bloco ou apagar uma folha, precisam da conexão: sem ela, o aviso aparece em até 5 segundos.
 

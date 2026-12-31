@@ -685,7 +685,7 @@ Ela responde, mas não muda o inventário. A conversa fica até fechar o Inventa
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/clipe.webp" width="260" alt="O clipe da Conversa"></p>
 
-O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
+O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, quantos couberem num pedido:
 
 - **Tirar foto**: a câmera do InventarIA, várias fotos seguidas. **Pronto** volta com todas.
 - **Escolher fotos**: a galeria.
@@ -739,7 +739,7 @@ Desligada, os botões de IA e o **Falar** somem.
 - Um CorrerIA desatualizado não pesquisa, e os três não aparecem nessa caixa. Atualize o CorrerIA ou escolha uma IA do Home Assistant.
 - Cada módulo tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os módulos**.
 - Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O InventarIA fica sem IA até você escolher outra: ele nunca troca sozinho.
-- No limite, o InventarIA diz «Limite do dia no CorrerIA, tente em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA». Sem resposta, «A IA pelo CorrerIA não respondeu». Tente de novo.
+- No limite, o InventarIA diz «O limite do dia no CorrerIA acabou. Tente de novo em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA». Sem resposta, «O Claude pelo CorrerIA não respondeu. Tente de novo.», com o nome da IA escolhida.
 
 ### Configurar uma IA no Home Assistant
 

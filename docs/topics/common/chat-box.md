@@ -6,7 +6,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/clipe.webp" width="260" alt="O clipe da Conversa"></p>
 
 ###### Menos: OdisseIA
-O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
+O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, quantos couberem num pedido:
 
 - **Tirar foto**: a câmera do {{nome}}, várias fotos seguidas. **Pronto** volta com todas.
 - **Escolher fotos**: a galeria.

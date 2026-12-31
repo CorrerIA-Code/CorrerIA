@@ -511,7 +511,7 @@ A conversa fica no aparelho enquanto o ResolvIA está aberto, também se você f
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/clipe.webp" width="260" alt="O clipe da Conversa"></p>
 
-O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
+O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, quantos couberem num pedido:
 
 - **Tirar foto**: a câmera do ResolvIA, várias fotos seguidas. **Pronto** volta com todas.
 - **Escolher fotos**: a galeria.
@@ -563,7 +563,7 @@ Começa ligada. Desligada, somem o **Colar mensagem**, o **Escolher fotos ou PDF
 - O **OpenRouter pelo CorrerIA** tem modelos grátis, com limite por dia. Ele não lê PDF nem pesquisa na internet, e alguns modelos dele não leem foto.
 - Cada módulo tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os módulos**.
 - Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O ResolvIA fica sem IA até você escolher outra: ele nunca troca sozinho.
-- No limite, o ResolvIA diz «Limite do dia no CorrerIA, tente em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA». Sem resposta, «A IA pelo CorrerIA não respondeu». Tente de novo.
+- No limite, o ResolvIA diz «O limite do dia no CorrerIA acabou. Tente de novo em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA». Sem resposta, «O Claude pelo CorrerIA não respondeu. Tente de novo.», com o nome da IA escolhida.
 
 ### Configurar uma IA no Home Assistant
 

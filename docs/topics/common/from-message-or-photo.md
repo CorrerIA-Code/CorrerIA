@@ -28,7 +28,7 @@ No **Adicionar**, que abre o Novo item:
 Na Conversa:
 
 - **Mensagem**: cole na caixa, com o que você quer: «põe na agenda», «anota na lista do mercado».
-- **Foto ou PDF**: pelo **clipe**, até 20 MB, com o pedido junto. O que vem do arquivo espera o seu **Sim**.
+- **Foto ou PDF**: pelo **clipe**, com o pedido junto. Se o arquivo passar do que a IA aceita, a tela diz qual é o máximo. O que vem do arquivo espera o seu **Sim**.
 ###### Menos: CorrerIA
 
 - **Colar mensagem**: cole uma mensagem do WhatsApp, um e-mail ou uma anotação.
@@ -41,7 +41,7 @@ Na Conversa:
 ###### Só: InventarIA
 - **Digitalizar com IA**: escolha ou tire uma foto antes; a IA lê a primeira. Dá para dar uma dica à IA («é uma cafeteira Oster»).
 ###### Só: EconomIA
-- **Escolher fotos**, até 8: um print de conversa, uma lista à mão ou a embalagem que acabou. Depois, toque em **Digitalizar com IA**. A IA precisa aceitar imagens. A foto é apagada depois da leitura.
+- **Escolher fotos**, uma ou várias: um print de conversa, uma lista à mão ou a embalagem que acabou. Depois, toque em **Digitalizar com IA**. A IA precisa aceitar imagens. A foto é apagada depois da leitura.
 ###### Só: OdisseIA
 - **Ler com IA**: uma foto de capas, caixas ou lombadas, um print de streaming ou uma lista escrita.
 ###### Em todos

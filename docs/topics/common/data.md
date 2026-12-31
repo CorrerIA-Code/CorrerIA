@@ -19,7 +19,7 @@ Não vão a Memória da IA, que é de todos os módulos, nem a ronda que está n
 ###### Só: CronologIA
 - **Tudo (ZIP)**: os dados do {{nome}} (`cronologia.json`), os compromissos de cada calendário em .ics (do último ano aos próximos 13 meses) e, para o Excel, `eventos.csv` e `pontos.csv`.
 - **Compromissos (CSV)** e **Dados completos (JSON)**.
-- **Agenda (.ics)**: escolha os calendários e o período. Em **Outro**, o **De** e o **Até**, até 2 anos por vez.
+- **Agenda (.ics)**: escolha os calendários e o período. Em **Outro**, o **De** e o **Até**, até 10 anos por vez.
 
 O ZIP e o JSON levam também os remédios, as rotinas, as contas e as manutenções dos calendários, para voltarem num Restaurar ou num Importar. No .ics, o que se repete vai uma vez só, com a repetição, os dias apagados e os dias mudados.
 ###### Só: MemorIA
@@ -212,7 +212,6 @@ O histórico das manutenções fica no próprio compromisso. O modo do calendár
 ###### Só: MemorIA
 Os blocos, as folhas, as configurações, os apagados, as versões de cada folha, o histórico dos Gráficos e o Uso da IA ficam num banco SQLite, o `/data/memoria.db`, que entra no backup do Home Assistant. As fotos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
 
-- **Limites**: até 200 blocos (contando os arquivados), 50 categorias e 20 mil folhas. No limite, o aviso diz o que apagar para criar outro.
 - **Vários aparelhos**: tudo aparece na hora em todos. Duas pessoas podem escrever na mesma folha: o que cada uma mudou em linhas diferentes se junta. Na mesma linha, ficam as duas versões: a sua vira uma folha nova. Se alguém apagar a folha em que você está escrevendo, o que você escreveu vira uma folha nova.
 - **Sem conexão**: o que você escreve fica guardado no aparelho e vai sozinho quando a conexão volta, mesmo se você fechar o {{nome}}. As outras mudanças, como criar um bloco ou apagar uma folha, precisam da conexão: sem ela, o aviso aparece em até 5 segundos.
 ###### Só: GerencIA
@@ -235,7 +234,7 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 - **A cópia do dia**: uma vez por dia, o {{nome}} guarda uma cópia do banco ao lado (`/data/{{banco}}-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco de dados**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no {{nome}}.
 ###### Só: CorrerIA
-  - As visões: `v_conversas`, `v_mensagens`, `v_mensagens_do_whatsapp`, `v_mensagens_do_telegram`, `v_registro`, `v_rondas`, `v_paginas`, `v_radios`, `v_uso_ia` e `v_custo_ia`. O arquivo leva as conversas de todos; as configurações e as chaves não vão.
+  - As visões: `v_conversas`, `v_mensagens`, `v_mensagens_do_whatsapp`, `v_mensagens_do_telegram`, `v_registro`, `v_rondas`, `v_paginas`, `v_assuntos`, `v_novidades`, `v_encomendas`, `v_radios`, `v_uso_ia` e `v_custo_ia`. O arquivo leva as conversas de todos; as configurações e as chaves não vão.
 ###### Só: ResolvIA
   - As visões: `v_listas`, `v_tarefas` (o que o {{nome}} guarda de cada uma: prazo, pontos, cômodos, equipamentos, quem faz, observações e passos), `v_repeticoes`, `v_consertos`, `v_anexos`, `v_apagados`, `v_pendentes_desde`, `v_concluidas`, `v_dias`, `v_dias_das_pessoas`, `v_uso_ia` e `v_uso_ia_pedidos`. O prazo e as observações que a própria lista guarda ficam no Home Assistant: a **Planilha (CSV)** traz esses também.
 ###### Só: CronologIA

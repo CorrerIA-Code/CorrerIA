@@ -121,7 +121,7 @@ Em **Mais › Configurações › Integrações › IA**, abra **Mais opções**
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/clipe.webp" width="260" alt="O clipe da Conversa"></p>
 
-O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
+O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, quantos couberem num pedido:
 
 - **Tirar foto**: a câmera do CorrerIA, várias fotos seguidas. **Pronto** volta com todas.
 - **Escolher fotos**: a galeria.
@@ -156,7 +156,7 @@ A IA lê uma mensagem, uma foto ou um PDF e leva ao módulo do assunto.
 Na Conversa:
 
 - **Mensagem**: cole na caixa, com o que você quer: «põe na agenda», «anota na lista do mercado».
-- **Foto ou PDF**: pelo **clipe**, até 20 MB, com o pedido junto. O que vem do arquivo espera o seu **Sim**.
+- **Foto ou PDF**: pelo **clipe**, com o pedido junto. Se o arquivo passar do que a IA aceita, a tela diz qual é o máximo. O que vem do arquivo espera o seu **Sim**.
 
 O módulo do assunto lê o arquivo. No GerencIA, o que a IA achar fica nos **Avisos** do Agora, para conferir: nada é lançado sozinho. O PDF com senha abre com as **Senhas dos PDFs** dele.
 
@@ -1429,7 +1429,7 @@ As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.
 
 - **A cópia do dia**: uma vez por dia, o CorrerIA guarda uma cópia do banco ao lado (`/data/correria-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco de dados**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no CorrerIA.
-  - As visões: `v_conversas`, `v_mensagens`, `v_mensagens_do_whatsapp`, `v_mensagens_do_telegram`, `v_registro`, `v_rondas`, `v_paginas`, `v_radios`, `v_uso_ia` e `v_custo_ia`. O arquivo leva as conversas de todos; as configurações e as chaves não vão.
+  - As visões: `v_conversas`, `v_mensagens`, `v_mensagens_do_whatsapp`, `v_mensagens_do_telegram`, `v_registro`, `v_rondas`, `v_paginas`, `v_assuntos`, `v_novidades`, `v_encomendas`, `v_radios`, `v_uso_ia` e `v_custo_ia`. O arquivo leva as conversas de todos; as configurações e as chaves não vão.
 - **Os arquivos de antes do banco**: em quem já usava o CorrerIA sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o CorrerIA nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o CorrerIA continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 
 ### Começar do zero

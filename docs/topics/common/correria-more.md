@@ -32,7 +32,7 @@ O título entra com **Quero ver** ou **Já vi** na capa. Tocar na capa põe em Q
 
 Mande no CorrerIA {{foto}}. A IA do {{nome}} lê, com o **Usar IA** ligado, e o CorrerIA mostra o que achou antes de guardar.
 ###### Só: EconomIA
-Várias fotos na mesma mensagem (até 6) são lidas juntas, também as partes de uma nota comprida.
+Várias fotos na mesma mensagem são lidas juntas, também as partes de uma nota comprida.
 ###### Em todos
 
 ### Análises e O ano da casa

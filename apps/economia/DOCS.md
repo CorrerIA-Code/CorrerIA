@@ -155,7 +155,7 @@ Você confere e corrige antes de guardar.
 No **Adicionar**, que abre o Novo item:
 
 - **Colar mensagem**: cole uma mensagem do WhatsApp, um e-mail ou uma anotação.
-- **Escolher fotos**, até 8: um print de conversa, uma lista à mão ou a embalagem que acabou. Depois, toque em **Digitalizar com IA**. A IA precisa aceitar imagens. A foto é apagada depois da leitura.
+- **Escolher fotos**, uma ou várias: um print de conversa, uma lista à mão ou a embalagem que acabou. Depois, toque em **Digitalizar com IA**. A IA precisa aceitar imagens. A foto é apagada depois da leitura.
 
 **A lista da escola**: o que você já tem vem desmarcado (com o **Já tem em casa** ligado). O material de uso coletivo vem com «A escola não pode pedir», como papel higiênico, álcool, material de limpeza, copos descartáveis, cartucho e toner (Lei 12.886/2013; os exemplos são os do Procon).
 
@@ -611,7 +611,7 @@ A Conversa usa sempre uma tarefa de IA, nunca um assistente de conversa, que pod
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/clipe.webp" width="260" alt="O clipe da Conversa"></p>
 
-O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
+O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, quantos couberem num pedido:
 
 - **Tirar foto**: a câmera do EconomIA, várias fotos seguidas. **Pronto** volta com todas.
 - **Escolher fotos**: a galeria.
@@ -669,7 +669,7 @@ Desligada, somem a leitura de fotos e mensagens, os cupons e encartes por print,
 - Um CorrerIA desatualizado não pesquisa, e os três não aparecem nessa caixa. Atualize o CorrerIA ou escolha uma IA do Home Assistant.
 - Cada módulo tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os módulos**.
 - Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O EconomIA fica sem IA até você escolher outra: ele nunca troca sozinho.
-- No limite, o EconomIA diz «Limite do dia no CorrerIA, tente em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA». Sem resposta, «A IA pelo CorrerIA não respondeu». Tente de novo.
+- No limite, o EconomIA diz «O limite do dia no CorrerIA acabou. Tente de novo em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA». Sem resposta, «O Claude pelo CorrerIA não respondeu. Tente de novo.», com o nome da IA escolhida.
 
 ### Configurar uma IA no Home Assistant
 
@@ -768,7 +768,7 @@ O item entra na lista aberta. Com as listas prontas ligadas e nenhuma criada, el
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/foto.webp" width="260" alt="Uma foto mandada na Conversa do CorrerIA"></p>
 
 Mande no CorrerIA a foto de uma lista de compras, de um bilhete ou um print e peça para pôr na lista. A IA do EconomIA lê, com o **Usar IA** ligado, e o CorrerIA mostra o que achou antes de guardar.
-Várias fotos na mesma mensagem (até 6) são lidas juntas, também as partes de uma nota comprida.
+Várias fotos na mesma mensagem são lidas juntas, também as partes de uma nota comprida.
 
 ### Análises e O ano da casa
 
