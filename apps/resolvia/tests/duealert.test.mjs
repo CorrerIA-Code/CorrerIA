@@ -338,4 +338,14 @@ describe("De quem é (2.42.0): the alert of a list with an owner goes only to th
     assert.equal(st.adoptOwners(null), 0);
     fs.rmSync(dir, { recursive: true, force: true });
   });
+  it("importar ou restaurar não esquece que o aviso de hoje já foi, nem devolve o dono a uma lista que é de todos", () => {
+    const st = new Store(tmpDir("rv-again-"), { warn() {}, error() {}, info() {} });
+    st.adoptOwners({ "todo.casa": "Ana" });
+    st.setListPrefs("todo.casa", { owner: null });
+    st.markAlert("prazos", "2026-12-31");
+    st.replaceAll({ prefs: { lists: { "todo.casa": { color: "azul" } }, app: { due_alert: true } }, alerts: { prazos: "2026-12-24" } }, "antes-de-restaurar");
+    assert.equal(st.alertSent("prazos"), "2026-12-31", "o aviso do dia saía outra vez, dizendo que o app estava parado");
+    assert.equal(st.adoptOwners({ "todo.casa": "Ana" }), 0);
+    assert.deepEqual(st.owners, {});
+  });
 });

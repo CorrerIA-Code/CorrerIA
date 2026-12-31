@@ -374,6 +374,9 @@ export class Store extends StoreBase {
     // the ids of the registry are of this house: a file of Exportar has none; a version has the ones of its day
     if (!next.ids && this.data.ids) next.ids = this.data.ids;
     if (this.data.dues_feitas) next.dues_feitas = this.data.dues_feitas; // The same: by the uids of the lists of now
+    // o aviso de hoje que já foi não sai de novo, e o dono que veio uma vez da CronologIA não volta a uma lista que é de todos
+    if (this.data.alerts) next.alerts = this.data.alerts;
+    if (this.data.owners_adopted) next.owners_adopted = true;
     this.data = next;
     this.flush({ version: false });
     return this.data;
