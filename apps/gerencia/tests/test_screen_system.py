@@ -2792,10 +2792,14 @@ class TestWholeHomeReport1192(ServerScreen):
         self.assertEqual((self.js(searches)[1], self.link()[0]), ("detalhar=1&parte=1&tema=escuro", "relatorio.pdf?detalhar=1"))
         self.click("#app [data-a='rel-det']")
         self.pg.wait_for_function("(%s).length === 3" % searches)
+        # o que se lança com o Relatório aberto (o Adicionar do alto) entra nele
+        self.js("(T.persist(d => { d.lancamentos.push({ id: 'l-novo', tipo: 'despesa', descricao: 'Feira', valor: 10, data: '2026-11-01', categoria: 'c-mercado', pago: true }); }), true)")
+        self.pg.wait_for_function("(%s).length === 4" % searches)
+        self.clear_requests()
         # sem nenhum bem: nada para escolher, só o Baixar PDF
         self.answer("GET relatorio", 200, self.part(False))
         self.js("(T.REL.chave = null, T.REL.escolhas = null, T.render(), true)")
-        self.pg.wait_for_function("(%s).length === 4" % searches)
+        self.pg.wait_for_function("(%s).length === 1" % searches)
         self.pg.wait_for_timeout(150)
         self.assertEqual((self.account("#app .report-tools > *"), self.link()), (1, ["relatorio.pdf", "patrimonio-2026-11-02.pdf"]))
 

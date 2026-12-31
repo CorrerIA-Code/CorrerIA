@@ -126,7 +126,7 @@ function renderReportPart(R, tab, url, query, changed) {
   if (!here || !el) { if (!here) { R.chave = null; R.falhou = ''; } return; }
   const root = el.shadowRoot || el.attachShadow({ mode: 'open' });
   if (DEMO) { draw(REL_NOTICE('Na prévia, o relatório não abre.'), root); return; }
-  const q = query(true), aj = S.d.ajustes, key = [q, aj.relatorio_ordem, aj.relatorio_ocultos].join('|');  // E a ordem da casa
+  const q = query(true), aj = S.d.ajustes, key = [q, aj.relatorio_ordem, aj.relatorio_ocultos, S.d.rev].join('|');  // A ordem da casa e a revisão: o que se lança com ele aberto entra nele
   if (R.chave !== key) {
     R.chave = key; R.falhou = '';
     if (!R.html) R.html = REL_NOTICE('Abrindo o relatório…');
