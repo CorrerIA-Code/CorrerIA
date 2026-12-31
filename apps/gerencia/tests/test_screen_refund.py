@@ -224,6 +224,16 @@ class Refunds(Screen):
         self.click('#sheets [data-a="reemb-caiu-ok"]')
         self.assertEqual(self.refund("l-1")["entrada"], "e-6")
 
+    def test_dois_toques_em_nao_vai_voltar_deixam_o_desfazer(self):
+        """O segundo toque trocava o aviso, com o Desfazer, por «Esse reembolso mudou em outro aparelho.»."""
+        self.home(*HOME)
+        self.go_to_more("reembolsos")
+        self.js("((b) => (b.click(), b.click(), true))(document.querySelector('#reembolsos [data-a=\"reemb-nao\"][data-id=\"l-fisio\"]'))")
+        self.wait()
+        self.assertEqual(self.notice(), "Fechado: não vai voltar")
+        self.click("#toast .toast-a")
+        self.assertEqual(self.refund("l-fisio"), {"a": "plano", "pedido": "2026-09-25"})
+
     def test_nao_vai_voltar_e_reabrir(self):
         self.home(*HOME)
         self.go_to_more("reembolsos")

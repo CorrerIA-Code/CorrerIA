@@ -531,6 +531,16 @@ class TestActions(ChatScreen):
         self.assertEqual(self.sheet(), "Conferir lançamentos", "parece repetido: mostra para conferir")
         self.assertEqual(len([x for x in self.data()["lancamentos"] if x["descricao"] == "Mercado"]), 1, "não lançou de novo")
 
+    def test_dois_toques_em_confirmar_dizem_que_deu_certo(self):
+        """O lançamento entrava uma vez só, mas o aviso virava «Já foi salvo em outro aparelho.»."""
+        self.open_()
+        self.open_chat()
+        self.submit("gastei 45 no mercado")
+        self.js("((b) => (b.click(), b.click(), true))(document.querySelector('[data-a=\"ch-ok\"]'))")
+        self.wait()
+        self.assertEqual((self.notice(), self.texts(".ch-completed")), ("Lançado", ["Lançado"]))
+        self.assertEqual(sum(x["descricao"] == "Mercado" for x in self.data()["lancamentos"]), 1)
+
     def test_pagar_confirmar_com_outro_valor(self):
         self.open_()
         self.open_chat()

@@ -155,7 +155,7 @@ export function openFreebie(id) {
 export function resolveFree(id, stays) {
   const r0 = S.d.recorrencias.find(x => x.id === id);
   closeSheet();
-  if (!r0) return;
+  if (!r0 || !r0.gratis) return;  // Já respondido: o segundo toque trocaria o aviso com o Desfazer
   persist(d => {
     const r = d.recorrencias.find(x => x.id === id);
     if (!r) return;

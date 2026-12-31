@@ -117,16 +117,23 @@ function sameChange(before, a, b) {  // os ids novos e a hora do relógio mudam 
 /* A janela que está gravando: até a resposta, outro toque no pé dela (Adicionar, Paguei, Aplicar) não vale. Ela só fecha depois de gravar, e dois
    toques seguidos lançavam, pagavam ou transferiam duas vezes. */
 let FOOT = null, SAVING = null;
+/* E os botões fora do pé que fazem a coisa a cada toque: o Usei 1, o Confirmar da Conversa, o Não vai voltar e o Acertado. Dois toques seguidos usavam o
+   benefício duas vezes, ou trocavam o aviso com o Desfazer por um erro que não existiu. */
+const ONE_BY_ONE = ['ben-usar', 'ch-ok', 'reemb-nao', 'acerto-ok'];
+const buttonOf = el => el && ONE_BY_ONE.includes(el.dataset.a) ? JSON.stringify([el.dataset.a, el.dataset.id, el.dataset.v, el.dataset.g]) : '';
+let TAPPED = '', RUNNING = '';
 document.addEventListener('click', ev => {
   FOOT = ev.target.closest && ev.target.closest('.dialog-footer') ? TOP_SHEET : null;
-  if (FOOT && FOOT === SAVING) { ev.stopImmediatePropagation(); ev.preventDefault(); }
+  TAPPED = buttonOf(ev.target.closest && ev.target.closest('[data-a]'));
+  if ((FOOT && FOOT === SAVING) || (TAPPED && TAPPED === RUNNING)) { ev.stopImmediatePropagation(); ev.preventDefault(); }
 }, true);
 /* Grava a mudança (mut) e mostra ok. Com desfazer, o aviso ganha o Desfazer (para os Apagar): true volta as listas como estavam; uma função é a
    mudança contrária. calado: o que o app grava sozinho não avisa nada, nem o erro, e só mexe no número do Agora. O mut pode rodar mais de uma vez
    (outro aparelho gravou antes): o que ele soma sai dos dados que recebe, e não de uma conta feita fora dele, e o recusar dele para tudo. */
 export function persist(mut, ok, undo, silenced = false) {
-  const sheet = silenced ? null : FOOT;
+  const sheet = silenced ? null : FOOT, button = silenced ? '' : TAPPED;
   if (sheet) SAVING = sheet;
+  if (button) RUNNING = button;
   queue = queue.catch(() => {}).then(async () => {
     const doChange = d => { const n = clone(d); mut(n); if (!n._zerar) applyHours(n); return n; };  // As horas no salário (o servidor faz o mesmo ao gravar)
     const stop = (sentence, dele, closes = false) => {
@@ -188,6 +195,6 @@ export function persist(mut, ok, undo, silenced = false) {
     scheduleTips();
     return true;
   });
-  if (sheet) queue.catch(() => {}).then(() => { if (SAVING === sheet) SAVING = null; });
+  if (sheet || button) queue.catch(() => {}).then(() => { if (SAVING === sheet) SAVING = null; if (RUNNING === button) RUNNING = ''; });
   return queue;
 }

@@ -114,6 +114,21 @@ class TestList(BenScreen):
         self.assertEqual(self.rows()[0][2], "restam 4")
         self.assertEqual(self.data()["beneficios"][0]["usos"][-1]["data"], "2026-11-02")
 
+    def test_dois_toques_seguidos_descontam_uma_vez(self):
+        """Dois toques no ✓ (ou no Descontar, com a janela ainda saindo da tela) usavam duas vezes."""
+        twice = "((b) => (b.click(), b.click(), true))(document.querySelector(a))"
+        self.open_asset([VIP, CREDIT])
+        self.js(twice, '[data-a="ben-usar"][data-id="bn-vip"]')
+        self.wait()
+        self.assertEqual(self.wait_for_notice("Sala VIP"), "Sala VIP: restam 4")
+        self.click('[data-a="ben-usar"][data-id="bn-vip"]')
+        self.click('[data-a="ben-usar"][data-id="bn-cred"]')
+        self.fill_in("#fben-used", "12,50")
+        self.js(twice, '#sheets [data-a="fben-usou"]')
+        self.wait()
+        usages = {b["id"]: [u["qtd"] for u in b["usos"]] for b in self.data()["beneficios"]}
+        self.assertEqual((usages["bn-vip"], usages["bn-cred"]), ([1, 1, 1, 1], [30, 12.5]), "e um toque depois do outro vale os dois")
+
     def test_mais_de_200_usos_contam_todos(self):
         """No que não renova, o corte nos 200 últimos fazia o que restava subir de novo."""
         self.open_asset([dict(CREDIT, total=1000, renova="nunca", desde="2026-01-01", usos=[{"id": f"u{i}", "data": "2026-02-01", "qtd": 1} for i in range(250)])])

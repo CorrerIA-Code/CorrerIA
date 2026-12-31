@@ -69,6 +69,17 @@ class Adjustment(Screen):
         self.pg.wait_for_selector(CARD_ITEM)
         self.assertFalse(any("ok" in x["racha"] for x in self.data()["lancamentos"]))
 
+    def test_dois_toques_em_acertado_o_desfazer_desfaz(self):
+        """O segundo toque punha no aviso um Desfazer que não desfazia nada."""
+        self.flux(expense("jantar", 120))
+        self.js("((b) => (b.click(), b.click(), true))(document.querySelector(a))", CARD_ITEM + ' [data-a="acerto-ok"]')
+        self.pg.wait_for_function("() => !document.querySelector('#cx-acerto')")
+        self.wait()
+        self.click("#toast .toast-a")
+        self.wait()
+        self.assertFalse(any("ok" in x["racha"] for x in self.data()["lancamentos"]))
+        self.assertEqual(self.account(CARD_ITEM), 1)
+
     def test_quites_e_o_fixo_no_cartao(self):
         self.flux(expense("jantar", 100), expense("luz", 100, "k-beto", with_="Ana"))
         self.assertIn("estão quites", self.card())

@@ -713,7 +713,7 @@ document.addEventListener('click', ev => {
     case 'fben-salvar': saveBenefit(!!el.dataset.mais); break;
     case 'fben-explicar': explainBenefit(); break;
     case 'fben-uso-rm': if (FBEN) { FBEN.usos = (FBEN.usos || []).filter(u => u.id !== v); renderSheet(); } break;
-    case 'fben-usou': if (FBEN && FBEN.lancar) { const q = Math.round((moneyNum(FBEN.valor) || 0) * 100) / 100; if (!(q > 0)) { toast('Diga quanto usou.'); break; } const f = FBEN.lancar; closeSheet(false, true); f(q); } break;
+    case 'fben-usou': if (FBEN && FBEN.lancar) { const q = Math.round((moneyNum(FBEN.valor) || 0) * 100) / 100; if (!(q > 0)) { toast('Diga quanto usou.'); break; } const f = FBEN.lancar; FBEN.lancar = null; closeSheet(false, true); f(q); } break;
     case 'fben-excluir': { const f = FBEN, thousand = isMiles(f); confirm({ titulo: thousand ? 'Apagar milhas?' : 'Apagar benefício?', texto: `${asText(thousand ? milesName(f) : f.nome)} sai da lista, com os ${thousand ? 'resgates' : 'usos'}.`, botao: 'Apagar', perigo: true,
       acao: () => persist(d => { d.beneficios = d.beneficios.filter(x => x.id !== f.id); }, thousand ? 'Milhas apagadas' : 'Benefício apagado', true) }); break; }
     case 'bc-add': FB.contas.push({ id: 'k-' + uid(), pessoa: '', cartao: false, fechamento: '', vencimento: '' }); renderSheet(); break;
