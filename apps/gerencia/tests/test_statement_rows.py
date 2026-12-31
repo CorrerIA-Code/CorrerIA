@@ -58,6 +58,11 @@ class StatementRows(unittest.TestCase):
         found = self.rows(row("DEB AUT ENERGIA ELETRICA", 171.3, "2026-11-13"), row("PIX JOAO", 80, "2026-11-10"), row("PIX JOAO 2", 80, "2026-11-10", situacao="pendente"))
         self.assertEqual(found, {"DEB AUT ENERGIA ELETRICA": "Energia do sítio", "PIX JOAO": "Encanador", "PIX JOAO 2": "novo"})
 
+    def test_a_compra_parcelada_do_aviso_fecha_o_preco(self):
+        it = self.of_the_bank(row("Loja Lume", 33.33, "2026-11-10", cartao=True, banco="Banco Azul", parcela_atual=1, parcelas_total=3, valor_total=100), origin="celular")
+        email_bills.post_email(self.d, it, {}, "", TODAY)
+        self.assertEqual([(l["parcela"], l["valor"]) for l in self.d["lancamentos"]], [("1/3", 33.33), ("2/3", 33.33), ("3/3", 33.34)])
+
     def test_a_fatura_do_email_continua_como_era(self):
         self.d["lancamentos"] = [entry("n1", "Internet", 99.9, "2026-11-10")]
         it = self.of_the_bank(row("PAG BOLETO NET", 99.9, "2026-11-10"), origin="email")

@@ -923,6 +923,12 @@ class TestCheckEntries(AIScreen):
         self.assertEqual([(x["parcela"], x["data"], x["valor"]) for x in l], [("2/4", "2026-10-15", 300), ("3/4", "2026-11-15", 300), ("4/4", "2026-12-15", 300)])
         self.assertEqual(len({x["grupo"] for x in l}), 1, "as parcelas ficam juntas")
 
+    def test_o_parcelado_do_aviso_do_banco_fecha_o_preco(self):
+        self.open_(base(bancos=BANKS))
+        self.read([expense("Loja Lume", 33.33, data="2026-10-15", categoria="c-compras", parcela_atual=1, parcelas_total=3, valor_total=100)])
+        self.save_ai()
+        self.assertEqual([(x["parcela"], x["valor"]) for x in self.data()["lancamentos"]], [("1/3", 33.33), ("2/3", 33.33), ("3/3", 33.34)])
+
     def test_lancamentos_e_investimentos_juntos_salvam_de_uma_vez(self):
         self.open_(base(bancos=BANKS))
         self.read([FAIR], [inv("Tesouro Selic 2029", 3000, banco="Banco Verde", tipo="tesouro", indexador="selic_mais", taxa=0.1)])

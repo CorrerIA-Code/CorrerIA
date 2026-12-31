@@ -5,6 +5,7 @@ from datetime import date
 from datetime import timedelta
 from services import calc
 from services import notice_sensors
+from services import purchase_notices
 from services import yearly_bills
 from integrations import card_purchases
 from integrations import emails
@@ -176,7 +177,7 @@ def email_rows(d, result, recurring="", today=None, statement=False):
                     "valor": round(calc.num(x.get("valor"), 0), 2), "data": (calc.parse_data(x.get("data")) or today).isoformat(),
                     "categoria": str(x.get("categoria") or ""), "cartao": x.get("cartao"), "banco": str(x.get("banco") or ""),
                     "situacao": x.get("situacao") or "", "pessoa": str(x.get("pessoa") or ""), "parcela_atual": int(calc.num(x.get("parcela_atual"), 0) or 0),
-                    "parcelas_total": int(calc.num(x.get("parcelas_total"), 0) or 0), "pagamento_fatura": x.get("pagamento_fatura") is True,
+                    "parcelas_total": int(calc.num(x.get("parcelas_total"), 0) or 0), "pagamento_fatura": x.get("pagamento_fatura") is True, "valor_total": calc.num(x.get("valor_total")),
                     "id_banco": str(x.get("id_banco") or "")})
     installment_dates(its)
     majority = sum(1 for i in its if i["cartao"]) > len(its) / 2
@@ -347,6 +348,8 @@ def post_email(d, it, a, recurring="", today=None):
                 dt = calc._month_date(d0.year, d0.month + (p - i["parcela_atual"]), d0.day).isoformat()
                 if p > i["parcela_atual"]:
                     base.pop("id_banco", None)  # o número do banco é só o desta parcela
+                if p == i["parcelas_total"]:
+                    base["valor"] = purchase_notices.last_installment(i["valor"], p, i["valor_total"])
                 l = dict(base, id=shared_data.uid(), data=dt, parcela=f"{p}/{i['parcelas_total']}", grupo=g,
                          pago=_paid_email(d, i, dt, today, accounts, paid) if p == i["parcela_atual"] else False)
                 d["lancamentos"].append(l)

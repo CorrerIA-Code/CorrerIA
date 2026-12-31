@@ -47,6 +47,11 @@ class Shopping(unittest.TestCase):
             with self.subTest(texto=text):
                 self.assertEqual(C.read(title, text), {"loja": store, "valor": value, "cartao": card, "parcelas_total": times})
 
+    def test_os_centavos_que_sobram_do_parcelado(self):
+        r = C.read("Compra aprovada", "R$ 100,00 em 3x em LOJA LUME no cartão final 1234")
+        self.assertEqual((r["valor"], r["parcelas_total"], r["valor_total"]), (33.33, 3, 100))
+        self.assertEqual([C.last_installment(v, 3, w) for v, w in ((33.33, 100), (66.67, 200), (40, 0), (50, 100))], [33.34, 66.66, 40, 50], "sem o preço, ou mudado à mão, igual às outras")
+
     def test_o_que_nao_e_compra_feita(self):
         for title, text in NOT_VALID_LIST:
             with self.subTest(titulo=title, texto=text):

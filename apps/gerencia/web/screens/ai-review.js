@@ -173,10 +173,12 @@ export function applyCashAI(d, items) {
       if (it.fixo && d.recorrencias.some(r => r.id === it.fixo)) { postToRecurring(d, it, card, paid); continue; }
       if (it.parcelas_total && it.parcela_atual) {
         const g = 'g-' + uid();
-        const last = s.futuras ? it.parcelas_total : it.parcela_atual;
+        const last = s.futuras ? it.parcelas_total : it.parcela_atual, n = it.parcelas_total;
+        // «R$ 100,00 em 3x», do aviso do banco: os centavos que sobram na última (o last_installment do purchase_notices.py)
+        const ofLast = it.valor_total && Math.abs(it.valor_total - it.valor * n) < 0.01 * n ? round2(it.valor_total - it.valor * (n - 1)) : it.valor;
         for (let p = it.parcela_atual; p <= last; p++) {
           const data = sumMonths(it.data, p - it.parcela_atual);
-          d.lancamentos.push(Object.assign({ id: uid() }, base, { data, parcela: `${p}/${it.parcelas_total}`, grupo: g, pago: p === it.parcela_atual ? paid(data) : false }, p === it.parcela_atual ? ofBank : {}));
+          d.lancamentos.push(Object.assign({ id: uid() }, base, p === n ? { valor: ofLast } : {}, { data, parcela: `${p}/${n}`, grupo: g, pago: p === it.parcela_atual ? paid(data) : false }, p === it.parcela_atual ? ofBank : {}));
         }
       } else d.lancamentos.push(Object.assign({ id: uid() }, base, { data: it.data, pago: paid(it.data) }, ofBank));
     }
