@@ -43,6 +43,13 @@ import { importFile } from "../api/import-file.js";
 function vCat(v) {
   S.vcat[S.hist] = v; const ab = WATCHED_ITEMS.find(([k]) => k === S.hist && enabled().includes(k)); if (!ab) S.vcat[(WATCHED_ITEMS.find(([k]) => enabled().includes(k)) || [''])[0]] = v; stash('odisseia-vistos-cat', JSON.stringify(S.vcat)); render();
 }
+/* O mesmo toque põe e tira de uma lista guardada; o segundo de dois toques seguidos espera o primeiro voltar, para contar com ele */
+let turn = Promise.resolve();
+const putOrTake = (v, read, write) => (turn = turn.then(() => {
+  const list = new Set(read());
+  if (list.has(v)) list.delete(v); else list.add(v);
+  return write([...list]);
+}));
 export const ACTIONS = {
   conversa: () => openConversation(),
   'uso-dia': el => { S.usoDia = el.dataset.v; render(); },
@@ -346,9 +353,8 @@ export const ACTIONS = {
   // A Ordem dos cartões
   'gr-ordem-abrir': el => openSheet({ tipo: 'gr-ordem', onde: el.dataset.v }),
   'gr-mostrar': el => {
-    const id = el.dataset.v, k = ORDER[S.folha.onde].ocultos, oc = new Set(S.e.ajustes[k] || []);
-    if (oc.has(id)) oc.delete(id); else oc.add(id);
-    return saveGr({ [k]: [...oc] });
+    const k = ORDER[S.folha.onde].ocultos;
+    return putOrTake(el.dataset.v, () => S.e.ajustes[k] || [], hidden => saveGr({ [k]: hidden }));
   },
   'gr-ordem-voltar': () => saveGr({ [ORDER[S.folha.onde].ordem]: [] }),
   'gr-de-novo': () => { loadGr(true); render(); },
@@ -434,9 +440,8 @@ export const ACTIONS = {
     try { byNews(await api.post('novidades', { acao: 'limpar' })); S.conf = ''; toast('Novidades apagadas.'); render(); } catch (err) { toast(err.message); }
   },
   'nov-pessoa': async el => {
-    const q = el.dataset.p || 'nov', to = new Set(S.e.ajustes[q + '_para']), v = el.dataset.v;
-    if (to.has(v)) to.delete(v); else to.add(v);
-    try { S.e.ajustes = (await api.post('ajustes', { [q + '_para']: [...to] })).ajustes; render(); } catch (err) { toast(err.message); }
+    const k = (el.dataset.p || 'nov') + '_para';
+    await putOrTake(el.dataset.v, () => S.e.ajustes[k], receivers => saveGr({ [k]: receivers }));
   },
   cada: async el => {  // O Conferir a cada
     const k = el.dataset.k, v = el.dataset.v;
