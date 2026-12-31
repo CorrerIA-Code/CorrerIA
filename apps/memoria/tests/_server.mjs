@@ -2,21 +2,12 @@
 // ligar(dados) abre os dois numa pasta nova; tela(usuario) é uma tela aberta (pede e ouve os avisos; pede.ws é a ligação). fechar() no fim.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
-import net from "node:net";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, tmpDir } from "./_helpers.mjs";
+import { freePort } from "./_free-port.mjs";
 
 const openItems = [];
-const port = () =>
-  new Promise((ok) => {
-    const s = net.createServer();
-    s.listen(0, "127.0.0.1", () => {
-      const { port } = s.address();
-      s.close(() => ok(port));
-    });
-  });
-
 function open(file, env, isReady) {
   const cleaned = { ...process.env };
   for (const k of ["SUPERVISOR_TOKEN", "NODE_TEST_CONTEXT", "NODE_OPTIONS"]) delete cleaned[k];
@@ -42,7 +33,7 @@ function open(file, env, isReady) {
 export async function enable(data, { dir = tmpDir("memoria-serv-"), env = {} } = {}) {
   fs.mkdirSync(path.join(dir, "media"), { recursive: true });
   if (data) fs.writeFileSync(path.join(dir, "memoria.json"), JSON.stringify(data));
-  const [ha, portNumber] = [await port(), await port()];
+  const [ha, portNumber] = [await freePort(), await freePort()];
   const share = path.join(dir, "share", "memoria");
   const homeHa = await open("dev/fake-ha.mjs", { FAKE_HA_PORT: String(ha), FAKE_HA_TOKEN: "dev", FAKE_MEDIA_DIR: path.join(dir, "media") }, /fake Home Assistant on/);
   const app = await open(

@@ -13,21 +13,13 @@ import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { home } from "./fixtures/home.mjs";
 import { kept, tmpDir } from "./_helpers.mjs";
+import { freePort } from "./_free-port.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const procs = [];
 let base = "";
 let dir = "";
 let haBase = ""; // o Home Assistant de mentira (os estados postos pela API: os sensores)
-
-const freePort = () =>
-  new Promise((resolve) => {
-    const s = net.createServer();
-    s.listen(0, "127.0.0.1", () => {
-      const { port } = s.address();
-      s.close(() => resolve(port));
-    });
-  });
 
 function start(file, env, ready) {
   const p = spawn(process.execPath, [file], { cwd: ROOT, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });

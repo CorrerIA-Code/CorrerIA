@@ -1,7 +1,8 @@
 // When parts of Home Assistant fail (FAKE_FAIL in the fake), the app still starts, serves the lists and says what failed.
 import { describe, it, after } from "node:test";
 import assert from "node:assert/strict";
-import { Stack, waitFor } from "./_harness.mjs";
+import http from "node:http";
+import { Stack, freePort, waitFor } from "./_harness.mjs";
 
 const stacks = [];
 after(() => Promise.all(stacks.map((s) => s.stop())));
@@ -10,6 +11,18 @@ const up = async (fails) => {
   stacks.push(s);
   return s;
 };
+
+describe("the tests themselves", () => {
+  it("an app that cannot open leaves nothing on: the other half closes too", async () => {
+    const port = await freePort();
+    const busy = http.createServer();
+    await new Promise((ok) => busy.listen(port, "0.0.0.0", ok));
+    const s = new Stack({ appEnv: { PORT: String(port) } });
+    await assert.rejects(s.start(), /EADDRINUSE/);
+    assert.ok(s.fake.child.exitCode !== null || s.fake.child.signalCode, "the fake Home Assistant is closed");
+    busy.close();
+  });
+});
 
 describe("resilience: Home Assistant failing", () => {
   it("get_config failing: logs it and still finds the lists", async () => {

@@ -8,12 +8,14 @@ process.env.TZ = ZONE;
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
-import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { bankOf, stashes } from "../helpers.mjs";
+import { freePort } from "../_free-port.mjs";
+
+export { freePort };
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const pad = (n) => String(n).padStart(2, "0");
@@ -30,17 +32,6 @@ export const isoAt = (n, h, m = 0) => {
   return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00${off >= 0 ? "+" : "-"}${pad(Math.floor(Math.abs(off) / 60))}:${pad(Math.abs(off) % 60)}`;
 };
 export const hashOf = (key) => crypto.createHash("sha1").update(key).digest("hex").slice(0, 10);
-
-export const freePort = () =>
-  new Promise((resolve, reject) => {
-    const s = net.createServer();
-    s.unref();
-    s.on("error", reject);
-    s.listen(0, "127.0.0.1", () => {
-      const { port } = s.address();
-      s.close(() => resolve(port));
-    });
-  });
 
 /** Polls `fn` until it returns something truthy (or throws after `timeout` ms). */
 export async function waitFor(fn, { timeout = 8000, every = 40, what = "condition" } = {}) {

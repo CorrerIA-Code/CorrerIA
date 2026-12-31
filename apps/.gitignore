@@ -291,6 +291,7 @@
 /cronologia/rootfs/app/tables/vaccines.json
 /cronologia/rootfs/app/tables/weather-regions.json
 /cronologia/tests/_conversation.mjs
+/cronologia/tests/_free-port.mjs
 /cronologia/tests/_old-app.mjs
 /cronologia/tests/_page.mjs
 /cronologia/tests/_pdf.mjs
@@ -872,6 +873,7 @@
 /memoria/rootfs/app/tables/speech-privacy.json
 /memoria/rootfs/app/tables/video-sites.json
 /memoria/tests/_conversation.mjs
+/memoria/tests/_free-port.mjs
 /memoria/tests/_old-app.mjs
 /memoria/tests/_page.mjs
 /memoria/tests/_pdf.mjs
@@ -1195,6 +1197,7 @@
 /resolvia/rootfs/app/tables/service-limits.json
 /resolvia/rootfs/app/tables/speech-privacy.json
 /resolvia/tests/_conversation.mjs
+/resolvia/tests/_free-port.mjs
 /resolvia/tests/_old-app.mjs
 /resolvia/tests/_page.mjs
 /resolvia/tests/_pdf.mjs

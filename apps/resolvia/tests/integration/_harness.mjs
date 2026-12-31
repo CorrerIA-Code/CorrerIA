@@ -6,9 +6,11 @@ import http from "node:http";
 import fs from "../_source.mjs";
 import os from "node:os";
 import path from "node:path";
-import net from "node:net";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { stashes, kept } from "../_helpers.mjs";
+import { freePort } from "../_free-port.mjs";
+
+export { freePort };
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SERVER = path.join(ROOT, "rootfs", "app", "server.js");
@@ -16,14 +18,6 @@ const SERVER = path.join(ROOT, "rootfs", "app", "server.js");
 export const APP_VERSION = /^version:\s*"([^"]+)"/m.exec(fs.readFileSync(path.join(ROOT, "config.yaml"), "utf8"))[1];
 const FAKE_HA = path.join(ROOT, "dev", "fake-ha.mjs");
 const TOKEN = "integration-token";
-
-export async function freePort() {
-  const s = net.createServer();
-  await new Promise((r) => s.listen(0, "127.0.0.1", r));
-  const { port } = s.address();
-  await new Promise((r) => s.close(r));
-  return port;
-}
 
 /** Waits until fn() returns something truthy (polling), or fails with `what`. */
 export async function waitFor(fn, { timeout = 10_000, every = 50, what = "condition" } = {}) {
@@ -180,8 +174,13 @@ export class Stack {
     this.appPort = await freePort();
     this.haUrl = `http://127.0.0.1:${this.haPort}`;
     this.appUrl = `http://127.0.0.1:${this.appPort}`;
-    await this.startFake();
-    await this.startApp();
+    try {
+      await this.startFake();
+      await this.startApp();
+    } catch (err) {
+      await this.stop(); // sem isto, a metade que abriu ficava ligada e segurava a bateria até o limite de tempo
+      throw err;
+    }
     return this;
   }
 

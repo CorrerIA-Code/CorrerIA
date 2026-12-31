@@ -5,25 +5,16 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "./_source.mjs";
-import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { home } from "./fixtures/home.mjs";
 import { tmpDir } from "./_helpers.mjs";
+import { freePort } from "./_free-port.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const procs = [];
 let base = "";
 let dir = "";
-
-const freePort = () =>
-  new Promise((resolve) => {
-    const s = net.createServer();
-    s.listen(0, "127.0.0.1", () => {
-      const { port } = s.address();
-      s.close(() => resolve(port));
-    });
-  });
 
 function start(file, env, ready) {
   const p = spawn(process.execPath, [file], { cwd: ROOT, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });

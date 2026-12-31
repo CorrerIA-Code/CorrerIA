@@ -1394,6 +1394,11 @@
     "resolvia",
     "cronologia",
     "memoria"
+   ],
+   "_free-port.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
    ]
   },
   "testing/python": {

@@ -6,6 +6,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { newPage, draw, buttonsOf } from "./_page.mjs";
+import { freePort } from "./_free-port.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const APP = APP_NAME;
@@ -21,6 +22,20 @@ const ruleDef = (selector, src = css) => {
 
 it("o aviso de baixo mostra a frase inteira: o fim dela, que diz o que fazer, não é cortado", () => {
   assert.doesNotMatch(ruleDef(".toast span"), /line-clamp|overflow: hidden|text-overflow|max-height/);
+});
+
+describe("a porta dos servidores de teste", () => {
+  it("fica fora da faixa que o sistema dá às ligações, e a ocupada não vale", async () => {
+    for (const port of await Promise.all(Array.from({ length: 20 }, freePort))) assert.ok(port >= 20_000 && port < 32_000, String(port));
+    const busy = await freePort();
+    const server = http.createServer();
+    await new Promise((ok) => server.listen(busy, "0.0.0.0", ok));
+    const next = [busy, busy, 31_999].map((p) => (p - 20_000) / 12_000 + 1e-9); // sorteia duas vezes a ocupada
+    const random = mock.method(Math, "random", () => next.shift());
+    assert.equal(await freePort(), 31_999);
+    random.mock.restore();
+    await new Promise((ok) => server.close(ok));
+  });
 });
 
 describe("o nome de quem abriu a tela", () => {
