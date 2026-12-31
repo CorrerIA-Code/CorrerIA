@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testes do InventarIA (só Python 3, sem instalar nada; usa o python3.12 se houver, como o app):
+# Testes do InventarIA (só Python 3, sem instalar nada):
 #
 #   tests/run.sh               unitários e de integração
 #   tests/run.sh unit          só os unitários
@@ -18,7 +18,7 @@ trap 'exit 130' INT TERM
 command -v cygpath > /dev/null && RODADA="$(cygpath -m "$RODADA")"
 export TMPDIR="$RODADA" TEMP="$RODADA" TMP="$RODADA"
 code=0
-PY="${PYTHON:-$(command -v python3.12 || echo python3)}"
+PY="${PYTHON:-python3}"
 run() {
   echo "== $1"
   (cd "$HERE/$1" && "$PY" -W error::ResourceWarning -m unittest discover -s . -t . -p 'test_*.py' "${@:2}") || code=1
