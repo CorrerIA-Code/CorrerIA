@@ -58,6 +58,8 @@ async def body(r, p):
                       "Sofá cinza de três lugares, uns dois mil reais. Televisão preta de 55 polegadas, três mil. E duas luminárias de chão. Mesa de mil e duzentos reais")
     r.eq(voiced, [["Sofá cinza de três lugares", 2000], ["Televisão preta de 55 polegadas", 3000], ["Duas luminárias de chão", 0], ["Mesa", 1200]],
          "Falar sem IA com valores por extenso")
+    mixed = await ev("(t) => __f.splitSpoken(t).map(i => [i.name, i.value])", "TV de 2 mil e 500 reais; notebook de R$ 3 mil e 200, mouse; 3 mil e 2 luminárias")
+    r.eq(mixed, [["TV", 2500], ["Notebook", 3200], ["Mouse", 3000], ["2 luminárias", 0]], "«2 mil e 500 reais» é um valor só (a TV ficava com R$ 500)")
 
     # Buscar na internet: o que os dados do produto preenchem
     wf = "(a) => __f.webFills(a[0], a[1], a[2])"

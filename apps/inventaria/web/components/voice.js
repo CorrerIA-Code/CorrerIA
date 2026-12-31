@@ -51,7 +51,10 @@ const NUM_WORDS = { um: 1, uma: 1, dois: 2, duas: 2, "três": 3, tres: 3, quatro
   setecentas: 700, oitocentos: 800, oitocentas: 800, novecentos: 900, novecentas: 900, mil: 1000 };
 const NUM_W = Object.keys(NUM_WORDS).sort((a, b) => b.length - a.length).join("|");
 const NUM_RUN = new RegExp(`(?<!\\p{L})(?<!\\d[.,]?\\s*)(?:${NUM_W})(?:\\s+(?:e\\s+)?(?:${NUM_W}))*(?!\\p{L})(?=(\\s*(?:reais|real)(?!\\p{L}))?)`, "giu");
-export const wordsToNumbers = (t) => String(t).replace(NUM_RUN, (run, money) => {
+// «2 mil e 500 reais», como muita transcrição escreve: um valor só (sem o «reais», só com as centenas: «3 mil e 2 luminárias» são dois itens)
+const NUM_MIXED = /(?<![\d.,])(\d{1,3})\s+mil(?:\s+e)?\s+(\d{1,3})(?!\d|[.,]\d)(?=(\s*(?:reais|real)(?!\p{L}))?)/giu;
+const joinMixed = (t) => t.replace(NUM_MIXED, (run, a, b, money) => (money || +b >= 100 ? String(a * 1000 + +b) : run));
+export const wordsToNumbers = (t) => joinMixed(String(t)).replace(NUM_RUN, (run, money) => {
   const toks = run.split(/\s+/);
   let end = toks.length; // "três mil e duas luminárias": o "e duas" já é outro item
   if (!money) for (let i = 1; i < toks.length - 1; i++) if (toks[i].toLowerCase() === "e" && NUM_WORDS[toks[i + 1].toLowerCase()] < 10) { end = i; break; }
