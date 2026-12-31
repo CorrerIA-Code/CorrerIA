@@ -258,7 +258,7 @@ export function buildChat() {
         ${speakButton2()}${chatButton1()}</div></div>`;
   return {
     titulo: 'Conversa',
-    cab: s.msgs && s.msgs.length ? html`<button class="icbtn" data-a="ch-nova" aria-label="Nova conversa" title="Nova conversa">${ic('edit')}</button>` : '',
+    cab: s.msgs && s.msgs.length ? html`<button class="icbtn" data-a="ch-nova" aria-label="Nova conversa" title="Nova conversa" ?disabled=${s.enviando}>${ic('edit')}</button>` : '',
     corpo: body, pe: foot,
     depois: el => { const t = $('#ch-txt', el); if (t) adjustChatHeight(t); },
   };

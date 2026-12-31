@@ -254,7 +254,7 @@ export function renderChat({ lit, icon, app = "", messages = [], left = false, d
   return html`<div class="chat">
     <div class="chat-head">
       <h3 class="chat-title">${icon("message-circle")}Conversa</h3>
-      ${messages.length ? html`<button type="button" class="text-btn chat-new" aria-label="Nova conversa" @click=${() => onClear()}>${icon("plus")}<span>Nova conversa</span></button>` : nothing}
+      ${messages.length ? html`<button type="button" class="text-btn chat-new" aria-label="Nova conversa" ?disabled=${busy} @click=${() => onClear()}>${icon("plus")}<span>Nova conversa</span></button>` : nothing}
       <button type="button" class="icon-btn" tabindex="-1" aria-label="Fechar" @click=${() => onClose()}>${icon("x")}</button>
     </div>
     <div class="chat-log">
@@ -322,6 +322,7 @@ export const chatStyles = `
   .chat-title { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; margin: 0; font: 600 22px/1.15 var(--rv-display); }
   .chat-title .i { width: 32px; height: 32px; padding: 7px; border-radius: 9px; background: var(--rv-accent-soft); color: var(--rv-accent-ink, var(--rv-accent)); }
   .chat-head .text-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .chat-new:disabled { opacity: 0.4; } /* com a IA respondendo: a resposta cairia na conversa nova */
   @media (max-width: 340px) { .chat-new span { display: none; } }
   .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 2px; overscroll-behavior: contain; }
   /* as perguntas prontas no meio da largura, uma por linha, como no CorrerIA (igual em todos os apps) */

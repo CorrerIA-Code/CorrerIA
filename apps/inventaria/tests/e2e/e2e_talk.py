@@ -39,10 +39,12 @@ async def body(r, p):
 
     # uma ideia vira pergunta
     await pg.fill("dialog.chat textarea", "e o mais barato?")
+    await pg.evaluate("(() => { const b = document.querySelector('[data-new]'); window.__off = []; new MutationObserver(() => window.__off.push(b.disabled)).observe(b, { attributeFilter: ['disabled'] }); })()")
     await pg.locator(".chat-ideas .chip", has_text="Qual o item mais caro daqui?").click()
     r.eq(await pg.input_value("dialog.chat textarea"), "e o mais barato?", "a pergunta pronta não apaga o que estava escrito")
     await pg.fill("dialog.chat textarea", "")
     await pg.wait_for_selector("dialog.chat .msg.ai:not(.typing)", timeout=15000)
+    r.eq(await pg.evaluate("window.__off"), [True, False], "com a IA respondendo, o Nova conversa espera: a resposta cairia na conversa nova")
     msgs = await pg.evaluate(MSGS)
     r.eq(msgs[0], ["eu", "Qual o item mais caro daqui?"], "a pergunta aparece do lado de quem pergunta")
     r.check(msgs[1][0] == "ia" and "A sala vale R$ 7.630" in msgs[1][1], "e a resposta da IA")

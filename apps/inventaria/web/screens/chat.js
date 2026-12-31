@@ -220,6 +220,7 @@ export function openChat() {
     draw(CHAT.msgs.length ? chunks([CHAT.msgs.map((m) => html`<div class="msg ${m.role === "user" ? "me" : m.error ? "ai err" : "ai"}">${(m.anexos || []).map((n) => html`<span class="msg-file">${ic("file", "sm")}${n}</span>`)}${m.role === "user" ? m.text : chatHtml(m.text)}${m.error ? html`<button type="button" class="btn sm" data-retry>${ic("refresh", "sm")}Tentar de novo</button>` : ""}</div>${answerScreens(m)}`), CHAT.busy ? html`<div class="msg ai typing" aria-label="A IA está escrevendo"><i></i><i></i><i></i></div>` : ""])
       : html`<div class="chat-empty">${quickBlock()}</div>`, box);
     $("[data-new]", dlg).hidden = !CHAT.msgs.length;
+    $("[data-new]", dlg).disabled = CHAT.busy; // a resposta cairia na conversa nova
     drawExtra();
     box.scrollTop = box.scrollHeight;
   };

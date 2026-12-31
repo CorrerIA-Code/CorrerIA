@@ -728,6 +728,22 @@ class TestDialog(ChatScreen):
         self.assertEqual((self.account(".ch-msg"), self.account(".ch-sug .chip"), self.js("T.CHAT_DEMO.length")), (0, 6, 0), "as 6 perguntas de novo")
         self.assertEqual(self.sheet(), "Conversa", "continua aberto, vazio")
 
+    def test_nova_conversa_espera_a_resposta(self):
+        """Tocada com a IA respondendo, a resposta da conversa de antes caía na nova."""
+        self.open_(conversation=[{"id": "m1", "papel": "eu", "texto": "oi"}])
+        self.open_chat()
+        is_off = "document.querySelector('[data-a=\"ch-nova\"]').disabled"
+        self.assertFalse(self.js(is_off))
+        self.fake("chatSend", "b => new Promise(ok => { window._responde = () => ok(window.__orig_chatSend(b)); })")
+        self.fill_in("#ch-txt", "quanto gastei?")
+        self.click('[data-a="ch-enviar"]')
+        self.pg.wait_for_function("!!window._responde")
+        self.assertTrue(self.js(is_off))
+        self.js("(window._responde(), true)")
+        self.pg.wait_for_function("!window.GERENCIA_TESTE.CH.enviando")
+        self.wait()
+        self.assertFalse(self.js(is_off))
+
     def test_sem_mensagens_sem_nova_conversa(self):
         self.open_()
         self.open_chat()

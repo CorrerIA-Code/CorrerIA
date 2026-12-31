@@ -187,6 +187,13 @@ describe("chat: the window", () => {
     assert.deepEqual([c.got.cleared, c.got.closed], [1, 1]);
   });
 
+  it("com a IA respondendo, o Nova conversa espera: a resposta cairia na conversa nova", () => {
+    const c = chat({ messages: [{ role: "user", text: "O que está atrasado?" }] });
+    const isOff = (more) => / disabled/.test(controls(c.draw(more)).find((x) => x.aria === "Nova conversa").attrs);
+    assert.equal(isOff({ busy: true }), true);
+    assert.equal(isOff({ busy: false }), false);
+  });
+
   it("thinking and the error", () => {
     const v = chat({ messages: [{ role: "user", text: "oi" }], busy: true, error: "A IA não respondeu." }).draw();
     assert.match(render(v).html, /chat-bubble typing/);
