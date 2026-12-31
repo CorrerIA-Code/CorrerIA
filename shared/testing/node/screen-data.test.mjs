@@ -258,10 +258,10 @@ dialog({
   acao: "",
 });
 
-it("os dez backups mais novos, e o tamanho dos pequenos em KB", async () => {
+it("todos os backups que a casa guarda (podem ser mais de dez), e o tamanho dos pequenos em KB", async () => {
   const t = new Tab({ backups: { backups: Array.from({ length: 12 }, (_, i) => ({ name: `b${i}.zip`, date: AT, size: i ? 2048 : 10 })) } });
   await t._openBackups();
-  assert.equal(labels(t._renderBackups()).filter((l) => l === "Restaurar").length, 10);
+  assert.equal(labels(t._renderBackups()).filter((l) => l === "Restaurar").length, 12);
   assert.match(text(t._renderBackups()), /1 KB · b0\.zip.*2 KB · b1\.zip/);
 });
 

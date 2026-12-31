@@ -1240,7 +1240,7 @@ O ZIP e o JSON levam também os remédios, as rotinas, as contas e as manutenç�
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/backup.webp" width="260" alt="O cartão Backup"></p>
 
-**Criar backup** grava um `.zip` em `share/cronologia`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\cronologia`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
+**Criar backup** grava um `.zip` em `share/cronologia`, que você acessa pela rede (por exemplo `\\homeassistant.local\share\cronologia`, com o app Samba) ou pelo File editor. **Ver backups** abre a lista deles, do mais novo ao mais antigo, cada um com **Restaurar**.
 
 **Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão também conta. Com pouco espaço livre no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
 

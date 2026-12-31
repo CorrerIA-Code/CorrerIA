@@ -676,6 +676,17 @@ class TestScreenWithServer(ServerScreen):
         self.assertEqual([_cleaned(t) for t in self.texts("#sheets .bk-row > div")],
                          ["01/11/2026 às 21:05 178 KB · gerencia-2026-11-01-2105.zip", "25/10/2026 às 21:05 2,5 MB · gerencia-2026-10-25-2105.zip"])
 
+    def test_ver_backups_mostra_todos(self):
+        """Quem escolheu guardar mais de 10 só via os 10 mais novos."""
+        kept = [{"nome": f"gerencia-2026-10-{n:02d}-2105.zip", "tamanho": 182000, "quando": f"2026-10-{n:02d}T21:05:00-03:00"} for n in range(12, 0, -1)]
+        self.hold("GET api/backups")
+        self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
+        self.click('#backup [data-a="ver-backups"]')
+        self.answer("GET api/backups", 200, {"disponivel": True, "backups": kept})
+        self.drop("GET api/backups")
+        self.pg.wait_for_selector("#sheets .bk-row")
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets .bk-row [data-v]')].map(b => b.dataset.v)"), [b["nome"] for b in kept])
+
     def test_restaurar_backup_troca_os_dados(self):
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
         self.js("(T.S.backups = { disponivel: true, backups: [{ nome: 'gerencia-2026-11-01-2105.zip', tamanho: 182000, quando: '2026-11-01T21:05:00-03:00' }] }, T.render(), true)")

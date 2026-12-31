@@ -1386,7 +1386,7 @@ Não vão a Memória da IA, que é de todos os módulos, nem a ronda que está n
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/backup.webp" width="260" alt="O cartão Backup"></p>
 
-**Criar backup** grava o mesmo arquivo do Exportar em `share/correria/backups`, que você acessa pela rede, com o app Samba. **Ver backups** abre a lista dos últimos, cada um com **Restaurar**.
+**Criar backup** grava o mesmo arquivo do Exportar em `share/correria/backups`, que você acessa pela rede, com o app Samba. **Ver backups** abre a lista deles, do mais novo ao mais antigo, cada um com **Restaurar**.
 
 **Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão também conta. Com pouco espaço livre no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
 

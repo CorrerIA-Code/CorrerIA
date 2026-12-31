@@ -114,7 +114,7 @@ export const DataPanelBase = (Base) =>
         ic: "archive",
         erro: b && b.erro,
         deNovoFn: () => this._backupsAgain(),
-        lista: b && (b.available === false ? [] : (b.backups || []).slice(0, 10)),
+        lista: b && (b.available === false ? [] : b.backups || []),
         vazio: b && b.available === false ? html`<div class="imp-error">${icon("circle-alert")}<span>${noFolder()}</span></div>` : this._noBackups(),
         linha: (x) => ({ nome: this._dateTime(x.date), dica: x.name, sub: `${size(x.size)} · ${x.name}`, botao: this._restoreButton(() => this._confirmRestoreBackup(x)) }),
       });
