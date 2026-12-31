@@ -130,6 +130,17 @@ async def body(r, p):
     await pg.keyboard.press("F3")
     await pg.wait_for_selector("dialog.chat[open]", timeout=4000)
     r.eq([await pg.evaluate("history.length"), pg.url], [n, url], "fecha como o X: abrir de novo usa a mesma entrada do histórico")
+
+    # -- Editar perguntas: dá para ver em que título e em que pergunta o teclado está
+    await pg.click("dialog.chat [data-ed-open]")
+    await pg.focus('dialog.chat [data-ed-fold="prontas"]')
+    await pg.keyboard.press("Tab")
+    await pg.wait_for_timeout(300)  # o campo anima o contorno
+    ring = await pg.evaluate("[document.activeElement.className, getComputedStyle(document.activeElement.closest('.chat-ed-row')).boxShadow]")
+    r.check(ring[0] == "chat-ed-txt" and ring[1] != "none", f"a pergunta que se muda ganha o anel ({ring})")
+    await pg.keyboard.press("Shift+Tab")
+    await pg.wait_for_timeout(300)
+    r.eq(await pg.evaluate("(e => [e.dataset.edFold, getComputedStyle(e).outlineStyle])(document.activeElement)"), ["prontas", "solid"], "o título em que o teclado está ganha o contorno")
     await pg.click("dialog.chat [data-x]")
     await pg.wait_for_selector("dialog.chat", state="detached", timeout=4000)
     await b.close()

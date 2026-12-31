@@ -36,7 +36,7 @@ button.chip { font: 500 14px/1.2 var(--font); text-align: left; }
 .chat-in [data-mic].on { background: var(--danger-soft); border-color: var(--danger); color: var(--danger-ink); }
 /* O clipe (Tirar foto, Escolher fotos, Escolher arquivo), os arquivos escolhidos e as perguntas prontas, acima da caixa */
 .chat-in .input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chat-in .chat-clip.on, .chat-in .chat-q.on { background: var(--surface-2); border-color: var(--accent); }
+.chat-in .chat-clip.on, .chat-in .chat-q.on { background: var(--surface-2); border-color: var(--tag); }
 .chat-extra { display: grid; gap: 8px; }
 .chat-extra:empty { display: none; }
 .chat-menu { display: grid; gap: 2px; padding: 6px; border-radius: 14px; background: var(--surface-2); }
@@ -59,10 +59,10 @@ button.chip { font: 500 14px/1.2 var(--font); text-align: left; }
 .chat-empty .chat-ed-row { background: var(--surface-2); }
 .chat-ed-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 /* Um toque na pergunta muda o texto; Perguntas prontas e Mais perguntas fecham pelo título */
-.chat-ed-row:has(.chat-ed-txt:focus) { box-shadow: 0 0 0 1.5px var(--accent); }
+.chat-ed-row:has(.chat-ed-txt:focus) { box-shadow: 0 0 0 1.5px var(--focus); }
 .chat-ed-fold { width: 100%; min-height: 40px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .chat-ed-fold > span:not(.chat-ed-arrow) { flex: 1; min-width: 0; }
-.chat-ed-fold:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+.chat-ed-fold:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 12px; }
 /* Os modelos de Editar perguntas: um toque põe na lista */
 .chat-ed-more { margin-top: 6px; }
 .chat-empty .chat-ed-template { background: none; }
