@@ -2,7 +2,7 @@
 import { repairOk, warrantyDays } from "../services/repairs.js";
 import { readNow } from "../shared/retry.js";
 import { toIsoDay } from "../shared/dates.js";
-import { moreDays, fold, line, json, err } from "./tool-values.js";
+import { moreDays, fold, line, json, empty, err } from "./tool-values.js";
 import { NO_REPAIRS } from "./definitions.js";
 
 export const RoomTools = (Base) => class extends Base {
@@ -110,6 +110,7 @@ export const RoomTools = (Base) => class extends Base {
     const warranty = a.garantia_ate === undefined ? moreDays(data, warrantyDays()) : line(a.garantia_ate, 10) || null;
     const c = repairOk({ nome: a.nome, oque: a.oque, data, valor: a.valor, garantia: warranty });
     if (!c) throw err("Diga o nome de quem fez e a data (AAAA-MM-DD).");
+    if (!empty(a.valor) && c.valor === null) throw err("valor: em reais, só o número, com ponto nos centavos (350 ou 1250.90).");
     if (data > today) throw err("A data do conserto não pode ser depois de hoje.");
     if (c.garantia !== warranty) throw err("garantia_ate: AAAA-MM-DD, do dia do conserto em diante.");
     if (on.equips && Array.isArray(a.equipamentos) && a.equipamentos.length) c.itens = this.equipIds(a.equipamentos);

@@ -1163,6 +1163,13 @@ describe("2.101.0: what only the screen did", () => {
     await s.fails("mudar_opcoes", { aviso_para: "Ana" }, /a lista das pessoas/);
     assert.equal(await s.run("mudar_opcoes", { equipamentos: false, bens: true }), "Opções mudadas: equipamentos desligado; bens ligado.", "bens vale sozinho, como na tela");
   });
+  it("guardar_conserto: o valor que não é um número é recusado, e o conserto não entra sem ele", async () => {
+    const s = setup({ on: { ...ON, consertos: true }, extras: { storeRepair: async (c) => s.store.setRepair(c) } });
+    await s.fails("guardar_conserto", { nome: "Beto Chaveiro", valor: "R$ 1.250,90" }, /^valor: em reais, só o número/);
+    assert.equal(s.store.consertos.length, 0);
+    await s.run("guardar_conserto", { nome: "Beto Chaveiro", valor: 1250.9 });
+    assert.equal(s.store.consertos[0].valor, 1250.9);
+  });
   it("o prazo do conserto sem garantia_ate é o da tabela da lei", async () => {
     useConsumerLaw({ reclamar_duravel: 30 });
     const s = setup({ on: { ...ON, consertos: true }, extras: { storeRepair: async (c) => s.store.setRepair(c) } });
