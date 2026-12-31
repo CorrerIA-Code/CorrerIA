@@ -153,12 +153,14 @@ dialog.viewer { width: 100vw; height: 100vh; height: 100dvh; background: var(--p
 .duration-other .row2:has(> [hidden]) { grid-template-columns: 1fr; } /* A Pilha de um tipo dos botões: só o Quantas */
 .hbars { container: barras / inline-size; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .hbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 7px; padding: 12px 4px 13px; border-bottom: 1px solid var(--line); }
-/* Ele só aparece quando cabe inteiro ao lado do nome; sem lugar, desce para a segunda linha, que fica fora da vista */
-.hb-t { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; gap: 24px 8px; height: 24px; line-height: 24px; overflow: hidden; }
+/* O nome inteiro, na linha de baixo quando não cabe. O segundo texto só aparece quando cabe inteiro ao lado do nome: ele não tem altura e, sem
+   lugar, desce para o fim do quadro, fora da vista */
+.hb-t { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; gap: 0 8px; min-height: 24px; line-height: 24px; overflow: hidden; }
 .hb-n { display: flex; align-items: baseline; gap: 8px; min-width: 0; max-width: 100%; }
-.hb-n .mt { align-self: center; flex: none; }
-.hb-n b { flex: 0 1 auto; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.hb-s { flex: none; max-width: 100%; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.hb-n:has(> .mt) { flex-wrap: wrap; row-gap: 0; } /* sem lugar ao lado do código, o nome desce inteiro («Churrasqueira» se partia no meio, a 390 px) */
+.hb-n .mt { align-self: flex-start; flex: none; margin-top: 1px; } /* o código e a bolinha, na primeira linha do nome */
+.hb-n b { flex: 0 1 auto; font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
+.hb-s { flex: none; height: 0; max-width: 100%; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .hb-v { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .hb-v b { font: 600 17px/1 var(--font-c); }
 .hb-v span { color: var(--muted); font-size: 13px; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
@@ -166,7 +168,7 @@ dialog.viewer { width: 100vw; height: 100vh; height: 100dvh; background: var(--p
 .hb-bar { grid-column: 1 / -1; height: 8px; }
 .hb-bar i { display: block; height: 100%; min-width: 3px; background: var(--tag); border-radius: 0 4px 4px 0; }
 .hbar[data-accent] .hb-bar i { background: var(--a); }
-.hb-n > .cat-dot { align-self: center; }
+.hb-n > .cat-dot { align-self: flex-start; margin-top: 6px; }
 .bands-cap { margin: 10px 0 0; font-size: 13px; }
 /* «Onde está o valor» (os cômodos, as categorias, os mais valiosos e os bens), no fim dos Gráficos (fechado de início) e do Relatório: uma parte
    embaixo da outra; no computador, em duas colunas, no mosaico (o mosaico do app.js) */

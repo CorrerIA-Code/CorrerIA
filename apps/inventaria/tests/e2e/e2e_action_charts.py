@@ -20,7 +20,7 @@ IDS = ["g-acaba", "g-garantias", "g-valiosos"]
 
 # as barras à vista: o nome, se ele foi cortado, o segundo texto (inteiro, cortado ou fora da vista), o valor por cima do nome
 BARS = """() => [...document.querySelectorAll('.hbar')].filter((a) => a.getClientRects().length).map((a) => { const r = (e) => e.getBoundingClientRect(), t = r(a.querySelector('.hb-t')), n = a.querySelector('.hb-n b'), s = a.querySelector('.hb-s'), v = r(a.querySelector('.hb-v b')), q = r(s);
-  return { nome: n.textContent, itens: !!a.closest('.itens'), cortado: n.scrollWidth > n.clientWidth + 1, largura: Math.round(t.width), segundo: !s.textContent || q.top >= t.bottom - 1 ? '' : q.right <= t.right + 0.5 && s.scrollWidth <= s.clientWidth + 1 ? 'inteiro' : 'cortado',
+  return { nome: n.textContent, itens: !!a.closest('.itens'), cortado: n.scrollWidth > n.clientWidth + 1 || r(n).bottom > t.bottom + 1, largura: Math.round(t.width), segundo: !s.textContent || q.top >= t.bottom - 1 ? '' : q.right <= t.right + 0.5 && s.scrollWidth <= s.clientWidth + 1 ? 'inteiro' : 'cortado',
     junto: v.left < r(n).right && v.top < r(n).bottom - 3 && v.bottom > r(n).top + 3 }; })"""
 
 
@@ -111,9 +111,9 @@ async def body(r, p):
             await pg.wait_for_timeout(250)
             bs = await pg.evaluate(BARS)
             r.eq([x["nome"] for x in bs if x["segundo"] == "cortado" or x["junto"]], [], f"{tag} {wid} px: nenhum segundo texto cortado e nenhum valor por cima do nome")
+            r.eq([x["nome"] for x in bs if x["cortado"]], [], f"{tag} {wid} px: o nome de cada barra inteiro")
             r.check(any(x["segundo"] == "inteiro" for x in bs), f"{tag} {wid} px: o segundo texto aparece onde cabe")
             if w == 390:
-                r.eq([x["nome"] for x in bs if x["itens"] and x["cortado"] and len(x["nome"]) < 30], [], f"{tag} {wid} px: os nomes dos itens inteiros")
                 r.check(all(x["largura"] >= wid - 100 for x in bs if x["itens"]), f"{tag} {wid} px: na largura toda do cartão")
         await pg.set_viewport_size({"width": w, "height": 844 if w == 390 else 900})
         await pg.click("#g-valor > h2")

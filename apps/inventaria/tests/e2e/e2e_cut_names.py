@@ -10,6 +10,7 @@ from e2e_lib import CONTRAST, OVERFLOW, SIZES, TMP, FakeHA, main
 
 SIZES.update(c360=(360, 780, True), c390=(390, 844, True), c460=(460, 900, True), t1000=(1000, 800, False))
 LONG = "Quarto de hóspedes, escritório da Ana e depósito das caixas"
+CARLA = "Carla Fernanda dos Exemplos de Albuquerque e Vasconcelos"
 CELS = ("estreito", "c360", "c390")
 # as linhas de item à vista: o nome, a largura dele, a da linha e a do lugar que a lista dá (o cartão, sem o espaço de dentro)
 ROWS = """(raiz) => [...document.querySelectorAll(raiz + ' .ilist > li')].filter((l) => l.getClientRects().length).map((l) => { const r = (e) => e.getBoundingClientRect(), n = l.querySelector('.nm'), i = l.querySelector('.irow');
@@ -349,11 +350,43 @@ async def whole_names(r, b):
     await ctx.close()
 
 
+async def whole_names_more(r, b):
+    """O nome comprido de um cômodo e de uma categoria nas barras do Relatório e o de uma pessoa no Quem recebe: inteiro, na linha de baixo, sem nada por cima."""
+    names = [f"Ferramentas de jardim e de marcenaria da garagem da Ana, as {x}" for x in ("antigas", "novas")]
+    for i, name in enumerate(names):
+        r.api("POST", "api/cats", {"name": name})
+        cat = next(c["id"] for c in r.data()["cats"] if c["name"] == name)
+        r.api("POST", "api/items", {"name": f"Peça {i}", "room": "cozinha", "cat": cat, "value": 900 + i})
+    room = next(x["id"] for x in r.data()["rooms"] if x["name"] == LONG)
+    r.api("POST", "api/items", {"name": "Escrivaninha", "room": room, "value": 1200})
+    whole = """(s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => { const q = (x) => x.getBoundingClientRect(), a = q(e), pai = e.closest('.hb-t, .who-p, .ot'), lado = e.closest('li, .who-p').querySelector('.hb-v, .who-p > span');
+      return [e.textContent, e.scrollWidth > e.clientWidth + 1 || a.bottom > q(pai).bottom + 1, !!lado && q(lado).left < a.right - 1 && q(lado).top < a.bottom - 1 && q(lado).bottom > a.top + 1]; })"""
+    for size, scheme in (("estreito", "light"), ("c390", "dark"), ("t1000", "light")):
+        ctx, pg = await r.page(b, size, scheme)
+        await r.open(pg, "#/config/opcoes", "#p-news-opts .who-p")
+        got = {n: x for n, *x in await pg.evaluate(whole, "#p-news-opts .who-p b")}
+        r.eq(got, {n: [False, False] for n in ("Ana", "Beto", CARLA)}, f"{size}: o Quem recebe com o nome inteiro")
+        await pg.locator("#p-news-opts .who").screenshot(path=r.shot_path(f"quem-recebe-{size}"))
+        await r.open(pg, "#/relatorio", ".value-parts .hbar")
+        got = {n: x for n, *x in await pg.evaluate(whole, ".value-parts .hb-n b")}
+        r.check(all(got.get(n) == [False, False] for n in [LONG, *names]) and not any(x[0] or x[1] for x in got.values()), f"{size}: as barras com o nome inteiro ({got})")
+        first = await pg.evaluate("""() => [...document.querySelectorAll('.value-parts .hb-n')].filter((e) => e.querySelector('.mt, .cat-dot')).map((e) => { const q = (x) => x.getBoundingClientRect(), m = q(e.querySelector('.mt, .cat-dot')), b = q(e.querySelector('b'));
+          return Math.min(...[12, -12].map((d) => Math.abs(m.top + m.height / 2 - b.top - d))) < 1.5; })""")
+        r.check(first and all(first), f"{size}: o código e a bolinha na primeira linha do nome, ou ele logo embaixo")
+        broken = await pg.evaluate("""() => [...document.querySelectorAll('.value-parts .hb-n b')].filter((e) => !/\\s/.test(e.textContent) && e.getBoundingClientRect().height > 25).map((e) => e.textContent)""")
+        r.eq(broken, [], f"{size}: nenhuma palavra partida no meio («Churrasqueira»)")
+        await pg.locator(".value-parts").first.screenshot(path=r.shot_path(f"barras-{size}"))
+        r.check(await pg.evaluate(OVERFLOW), f"{size}: e nada passa da largura")
+        await ctx.close()
+
+
 async def body(r, p):
     file = os.path.join(TMP, "resolvia-telas.json")
     with open(file, "w", encoding="utf-8") as f:
         json.dump({}, f)
-    r.start(search=False, ha=FakeHA())
+    ha = FakeHA()
+    next(s for s in ha.states if s["entity_id"] == "person.carla")["attributes"]["friendly_name"] = CARLA
+    r.start(search=False, ha=ha)
     r.api("POST", "api/rooms", {"name": LONG})
     r.api("POST", "api/rooms", {"kind": "bens"})
     assets = next(x for x in r.data()["rooms"] if x.get("kind") == "bens")
@@ -378,6 +411,7 @@ async def body(r, p):
     await groups(r, b)
     await long_room(r, b)
     await whole_names(r, b)
+    await whole_names_more(r, b)
     await b.close()
 
 
