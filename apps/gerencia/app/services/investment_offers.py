@@ -14,7 +14,7 @@ from services import rate_opportunities
 from ai import prompts, requests_gerencia as requests, usage
 from data import store, tables
 from integrations import home_assistant, page_browser
-from services import benefits, due_dates, promotions, savings_tips, work_hours, working_days
+from services import benefits, due_dates, pending_notices, promotions, savings_tips, work_hours, working_days
 import settings
 from shared import api_versions, safe_files
 
@@ -378,6 +378,25 @@ def _phones_of(to):
     return targets
 
 
+# O aviso das oportunidades ou o das promoções que nenhum celular recebeu (o Home Assistant reiniciando): a que horas tentar de novo. Elas ficam sem a marca de
+# avisadas, e a próxima leva o que vale na hora; reiniciar o GerencIA no meio deixa para o próximo Horário
+NOTIFY_AGAIN_S = 600
+_notify_at = {}
+
+
+def notify_later(the_what):
+    _notify_at[the_what] = time.time() + NOTIFY_AGAIN_S
+    return 0
+
+
+def notify_again(d, now=None):
+    now = time.time() if now is None else now
+    for the_what, notify in (("oportunidades", notify_opportunity), ("promocoes", promotions.notify_promos)):
+        if _notify_at.get(the_what, now + 1) <= now:
+            del _notify_at[the_what]
+            notify(d)
+
+
 def notify_opportunity(d, quiet=False):
     """O que passou do que a pessoa quer e ainda não foi avisado (ou subiu desde o aviso) vai para os celulares escolhidos. A que deixa de
     passar é esquecida: volta a ser avisada se passar de novo. silencioso: só anota."""
@@ -395,10 +414,12 @@ def notify_opportunity(d, quiet=False):
                 targets = _phones_of(aj.get("op_para"))
             except Exception as e:  # noqa: BLE001
                 settings.log("Aviso de oportunidades: não consegui ver as pessoas da casa:", e)
-                return 0  # tenta de novo no próximo horário (o dia não fica marcado como avisado)
+                return notify_later("oportunidades")
             sent = savings_tips.TIP_NOTICES.submit(targets, notices.opportunities_text([rate_opportunities.notice_row(x) for x in new_list]),
                                      "gerencia-oportunidades", group="gerencia-oportunidades", channel="Oportunidades de investimento",
                                      full_path="/oportunidades") if targets else 0
+            if aj.get("op_para") and not sent:
+                return notify_later("oportunidades")
         if notified != before:
             c["avisadas"] = notified
             oport_write(c)
@@ -433,6 +454,8 @@ def oport_routine():
             if oport_on(d) and d["ajustes"]["op_aviso"] and is_opportunity_notice_time(d) and opportunity_notice_day(d, oport_read().get("dia")):
                 start_opportunities(notify=True, wait=True)
             promotions.promos_turn(d)  # As assinaturas em promoção no mesmo horário (e a cada tantos dias)
+            notify_again(d)
+            pending_notices.retry_waiting()
             benefits.ben_auto_turn(d)  # O Procurar sozinho dos benefícios
             work_hours.notice_hours_turn(d)  # O aviso para lançar as horas do dia
         except store.DataError:

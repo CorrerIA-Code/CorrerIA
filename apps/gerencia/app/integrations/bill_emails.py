@@ -16,7 +16,7 @@ from ai import reading, usage
 from data import backup, store
 from helpers import pdf_passwords
 from integrations import card_purchases, home_assistant, open_finance, unread_purchases
-from services import savings_tips
+from services import pending_notices
 from services.number_options import NUMBERS
 import settings
 from shared import house_numbers
@@ -497,19 +497,8 @@ def _statement_summary(it):
 
 def notify_statement(it):
     """A fatura lida vai para os celulares de quem foi escolhido (Mais › Configurações › Opções)."""
-    aj = store.load()["ajustes"]
-    if aj.get("email_aviso") is not True or not aj.get("email_para"):
-        return 0
-    try:
-        targets = []
-        for person in savings_tips.TIP_NOTICES.people_list():
-            if person["id"] in aj["email_para"]:
-                targets += [c for c in person["celulares"] if c not in targets]
-    except Exception as e:  # noqa: BLE001
-        settings.log("Aviso de fatura: não consegui ver as pessoas da casa:", e)
-        return 0
     text = notices.statements_text([{"de": emails.sender_name(it.get("de")), "resumo": _statement_summary(it)}])
-    return savings_tips.TIP_NOTICES.submit(targets, text, "gerencia-email-" + it["id"], group="gerencia-email", channel="Faturas do e-mail") if targets else 0
+    return pending_notices.send_or_wait("email_aviso", "email_para", text, pending_notices.STATEMENT + it["id"], "gerencia-email", "Faturas do e-mail")
 
 
 def simulate_email(c):

@@ -13,7 +13,7 @@ from integrations import shared_data
 from ai import prompts, requests_gerencia as requests, usage
 from data import store, tables
 from integrations import apps, home_assistant
-from services import investment_offers, savings_tips
+from services import pending_notices
 import settings
 from shared import ws_ha
 from shared import safe_files
@@ -472,12 +472,10 @@ def energy_price_auto():
         return 0
     c = _energy_read()
     now = float(c.get("preco") or 0)
-    aj = store.load()["ajustes"]
-    if not before or round(now, 2) == round(before, 2) or aj.get("en_aviso") is not True:
+    if not before or round(now, 2) == round(before, 2):
         return 0
-    targets = investment_offers._phones_of(aj.get("en_para"))
-    return savings_tips.TIP_NOTICES.submit(targets, notices.kwh_text(before, now, (c.get("tarifa") or {}).get("distribuidora")), "gerencia-kwh",
-                         group="gerencia-kwh", channel="Conta de luz") if targets else 0
+    text = notices.kwh_text(before, now, (c.get("tarifa") or {}).get("distribuidora"))
+    return pending_notices.send_or_wait("en_aviso", "en_para", text, "gerencia-kwh", "gerencia-kwh", "Conta de luz")
 
 
 def energy_without_error():

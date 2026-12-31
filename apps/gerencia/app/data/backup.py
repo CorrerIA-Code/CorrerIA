@@ -8,7 +8,7 @@ from ai import conversation
 from shared import kept_copies
 from data import bank_notices, exports, store
 from integrations import apps, bill_emails
-from services import benefits, due_dates
+from services import benefits, due_dates, pending_notices
 import settings
 from shared import safe_files
 
@@ -115,6 +115,7 @@ def reset_extras():
     with benefits._found_lock:  # O que o Procurar de todos achou para conferir
         store.DATABASE.delete("achados")
     safe_files.delete(due_dates.DUE_PATH)  # As contas e os investimentos já avisados
+    pending_notices.forget_waiting()  # Os avisos que esperavam um celular
     apps.ASSETS.forget()  # A última leitura do InventarIA
     with bill_emails._emails_lock:
         e = bill_emails.read_emails()

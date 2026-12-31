@@ -13,7 +13,7 @@ from services import miles
 from ai import prompts, reading, requests_gerencia as requests, usage
 from data import store
 from integrations import home_assistant
-from services import investment_offers, savings_tips
+from services import investment_offers, pending_notices, savings_tips
 import settings
 from shared import safe_files
 from shared.text_sizes import NAME
@@ -350,14 +350,8 @@ def ben_auto_end(new_ones):
     _ben_auto_write(c)
     if not new_ones:
         return 0
-    try:
-        targets = investment_offers._phones_of(store.load()["ajustes"].get("ben_para"))
-    except Exception as e:  # noqa: BLE001
-        settings.log("Benefícios, o aviso:", e)
-        return 0
     text = notices.benefits_text([benefit_line(n, ns) for n, ns in new_ones], c["novos"])
-    return savings_tips.TIP_NOTICES.submit(targets, text, "gerencia-beneficios", group="gerencia-beneficios", channel="Benefícios",
-                         full_path="/beneficios") if targets else 0
+    return pending_notices.send_or_wait("ben_auto", "ben_para", text, "gerencia-beneficios", "gerencia-beneficios", "Benefícios", "/beneficios")
 
 
 def remove_find(body):

@@ -356,6 +356,8 @@ def notify_tips(d, quiet=False):
             settings.log("Aviso de dicas: não consegui ver as pessoas da casa:", e)
             return 0  # tenta de novo na próxima volta
         sent = TIP_NOTICES.submit(targets, notices.tips_text(new_list), "gerencia-dicas") if targets else 0
+        if aj.get("dicas_para") and not sent:
+            return 0  # nenhum celular recebeu (o Home Assistant reiniciando): sem a marca, vai na próxima volta
     notified.update({x["id"]: date.today().isoformat() for x in new_list})
     if notified != before:
         cache["avisadas"] = notified

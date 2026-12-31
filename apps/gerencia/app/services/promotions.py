@@ -353,10 +353,12 @@ def notify_promos(d, quiet=False):
                 targets = investment_offers._phones_of(aj.get("op_para"))
             except Exception as e:  # noqa: BLE001
                 settings.log("Aviso de promoções: não consegui ver as pessoas da casa:", e)
-                return 0
+                return investment_offers.notify_later("promocoes")
             sent = savings_tips.TIP_NOTICES.submit(targets, notices.promotions_text([promotion_search.row(x["nome"], x) for x in new_list]),
                                      "gerencia-promocoes", group="gerencia-oportunidades", channel="Assinaturas em promoção",
                                      full_path="/promocoes") if targets else 0
+            if aj.get("op_para") and not sent:
+                return investment_offers.notify_later("promocoes")
         notified = {k: before.get(k) or date.today().isoformat() for k in current}
         if notified != before:
             c["avisadas"] = notified

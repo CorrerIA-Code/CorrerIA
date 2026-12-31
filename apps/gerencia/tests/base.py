@@ -116,7 +116,7 @@ SERVER_MODULES = """assistant.analysis assistant.benefits assistant.definitions_
 data.imports data.store data.tables helpers.pdf_passwords integrations.apps integrations.bill_emails integrations.card_purchases
 integrations.central_bank integrations.energy integrations.fund_quotas integrations.home_assistant integrations.open_finance integrations.quotes integrations.sensors integrations.unread_purchases data.bank_notices
 reports.charts reports.common reports.opportunities reports.wealth services.benefits services.card_limit services.due_dates
-services.investment_offers services.promotions services.savings_tips services.work_hours settings shared.usage_days shared.app_link shared.http_app"""
+services.investment_offers services.pending_notices services.promotions services.savings_tips services.work_hours settings shared.usage_days shared.app_link shared.http_app"""
 
 
 def import_server():
