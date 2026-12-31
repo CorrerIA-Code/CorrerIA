@@ -26,7 +26,7 @@ describe("cleanChat", () => {
     const c = cleanChat({ messages: [{ role: "user", text: "oi" }], context: { tela: "x\ny", listas: [{ id: "light.x", itens: [] }, { id: "todo.a", nome: "A", itens: [{ texto: "a|b\nc", prazo: "amanhã", pontos: -2 }, { texto: "" }] }] } });
     assert.equal(c.context.tela, "x y");
     assert.equal(c.context.listas.length, 1);
-    assert.deepEqual(c.context.listas[0].itens, [{ texto: "a b c", prazo: null, atrasado: false, pontos: 0, comodo: "", equipamento: "", externo: "", notas: "", repete: "" }]);
+    assert.deepEqual(c.context.listas[0].itens, [{ texto: "a b c", de: "", prazo: null, atrasado: false, pontos: 0, comodo: "", equipamento: "", externo: "", notas: "", repete: "" }]);
   });
   it("at most 250 items in all", () => {
     const allLists = Array.from({ length: 5 }, (_, n) => ({ id: `todo.l${n}`, nome: `L${n}`, itens: Array.from({ length: 80 }, (_, i) => ({ texto: `i${i}` })) }));
@@ -60,6 +60,8 @@ describe("chatInstructions", () => {
     const t = chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }], context: { ...c, eu: "Beto" } }), NOW);
     assert.match(t, /Quem está usando o ResolvIA agora: Beto\. "Você" é essa pessoa/);
     assert.match(t, /• Casa \(de Ana\): 3 pendentes/);
+    c.listas[0].itens[1] = { ...c.listas[0].itens[1], de: "Beto" };
+    assert.match(chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }], context: { ...c, eu: "Beto" } }), NOW), /- Pagar conta de luz \(de Beto; prazo 2026-11-01/, "a tarefa que o Dividir as tarefas deu a ele");
     assert.match(t, /volta 7 dias depois de concluída; observações: usar o balde azul\)/);
     assert.match(t, /Concluídas: 4 \(as últimas: Lavar a louça; Varrer\)/);
     assert.doesNotMatch(chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }], context: ctx() }), NOW), /Quem está usando/);

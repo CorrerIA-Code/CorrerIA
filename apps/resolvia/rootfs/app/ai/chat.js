@@ -7,6 +7,7 @@ import { withFiles, filesNote } from "../shared/ai-attachments.js";
 import { fold } from "../shared/text.js";
 import { toIsoDay } from "../shared/dates.js";
 import { cleanMessages, isDate, oneLine, whenText } from "../shared/chat-text.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const MAX_LISTS = 40;
 const MAX_ITEMS = 250;
@@ -28,7 +29,7 @@ export const CHAT_STRUCTURE = {
 
 /**
  * What the screen sends, checked: {messages: [{role: "user"|"ia", text}], context: {tela, listas: [{id,
- * nome, adicionar, itens: [{texto, prazo?, atrasado?, pontos?, comodo?, equipamento?, externo?}]}]}}.
+ * nome, adicionar, itens: [{texto, de?, prazo?, atrasado?, pontos?, comodo?, equipamento?, externo?}]}]}}.
  * The last message is the person's.
  */
 export function cleanChat(raw) {
@@ -47,6 +48,7 @@ export function cleanChat(raw) {
       budget--;
       items.push({
         texto: t,
+        de: oneLine(i.de, NAME), // com quem ficou a tarefa (Dividir as tarefas)
         prazo: isDate(i.prazo) ? i.prazo : null,
         atrasado: i.atrasado === true,
         pontos: Number.isFinite(i.pontos) && i.pontos > 0 ? Math.min(Math.round(i.pontos), 999) : 0,
@@ -79,7 +81,7 @@ export function chatInstructions({ messages, context, arquivos: files = 0, manua
     ? context.listas
         .map((l) => {
           const rows = l.itens.map((i) => {
-            const extra = [i.prazo ? `prazo ${i.prazo}${i.atrasado ? " (atrasado)" : ""}` : "", i.pontos ? `${i.pontos} pontos` : "", i.comodo ? `cômodo: ${i.comodo}` : "", i.equipamento ? `equipamento: ${i.equipamento}` : "", i.externo ? `serviço externo: ${i.externo}` : "", i.repete || "", i.notas ? `observações: ${i.notas}` : ""].filter(Boolean);
+            const extra = [i.de ? `de ${i.de}` : "", i.prazo ? `prazo ${i.prazo}${i.atrasado ? " (atrasado)" : ""}` : "", i.pontos ? `${i.pontos} pontos` : "", i.comodo ? `cômodo: ${i.comodo}` : "", i.equipamento ? `equipamento: ${i.equipamento}` : "", i.externo ? `serviço externo: ${i.externo}` : "", i.repete || "", i.notas ? `observações: ${i.notas}` : ""].filter(Boolean);
             return `  - ${i.texto}${extra.length ? ` (${extra.join("; ")})` : ""}`;
           });
           const more = l.pendentes > l.itens.length ? `  - … e mais ${l.pendentes - l.itens.length} que não couberam aqui` : "";
@@ -96,7 +98,7 @@ export function chatInstructions({ messages, context, arquivos: files = 0, manua
     `Hoje é ${whenText(now)} (${toIsoDay(now)}).`,
     context.tela ? `A pessoa está na tela: ${context.tela}.` : "",
     // Quem usa e de quem é cada lista: "você" é só o que é dessa pessoa ou de todos
-    context.eu ? `Quem está usando o ResolvIA agora: ${context.eu}. "Você" é essa pessoa: uma lista de outra pessoa é dela (diga de quem é).` : "",
+    context.eu ? `Quem está usando o ResolvIA agora: ${context.eu}. "Você" é essa pessoa: uma lista ou uma tarefa de outra pessoa é dela (diga de quem é).` : "",
     "Listas e itens pendentes:",
     lists,
     'Quando a pessoa pedir para adicionar ou concluir itens, escreva em "acoes" uma linha por item ("adicionar | lista | item | prazo" ou "concluir | lista | item") e, na resposta, diga o que vai fazer: ela confirma na tela antes. Sem pedido, deixe "acoes" vazio.',
