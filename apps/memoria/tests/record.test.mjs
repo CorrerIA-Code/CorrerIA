@@ -331,6 +331,9 @@ describe("os cartões no Agora", () => {
     assert.deepEqual([t._sheet, t.pedidos], ["fazer", []]);
     click(t._renderTodayInNow(), "Abrir a folha");
     assert.deepEqual(t.pedidos, [["abre", "b1", "f1"], ["apagar", "g9"]]);
+    t._sheetOwn = { ...t._sheetOwn, block: "b2" };
+    click(t._renderTodayInNow(), "Abrir a folha");
+    assert.deepEqual(t.pedidos.at(-2), ["abre", "b2", "f1"], "mudada de bloco, abre no bloco em que está");
     const without = with_({ estado: "pronta", page: "outra", nome: "X" });
     click(without._renderTodayInNow(), "Abrir a folha");
     assert.match(without.avisos[0], /foi apagada/);

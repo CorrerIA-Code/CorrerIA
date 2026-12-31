@@ -250,7 +250,8 @@ export const WriteMixin = (Base) =>
     }
 
     _openRecording(g) {
-      if (this._page(g.page)) this._openPage(g.bloco, g.page);
+      const page = this._page(g.page);
+      if (page) this._openPage(page.block, page.id); // no bloco em que ela está: pode ter mudado depois de pronta
       else this._showToast("A folha foi apagada ou mudou de bloco.");
       this._deletesRecording(g.id);
     }
