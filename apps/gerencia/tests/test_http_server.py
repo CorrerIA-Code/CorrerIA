@@ -725,8 +725,9 @@ class TestCorruptData1192(unittest.TestCase):
             f.write(content if isinstance(content, str) else json.dumps(content))
 
     def spoil(self, content='{"rev": 7, "lancamentos": ['):
-        with open(self.file, "w", encoding="utf-8") as f:
+        with open(self.file + ".teste", "w", encoding="utf-8") as f:
             f.write(content)
+        os.replace(self.file + ".teste", self.file)  # inteiro de uma vez: o servidor ligado não lê o arquivo ainda vazio
 
     def bad(self):
         return sorted(f for f in os.listdir(self.folder) if f.startswith("gerencia.db.ruim-"))
