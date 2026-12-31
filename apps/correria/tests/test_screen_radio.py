@@ -68,6 +68,7 @@ class RadioScreen(House, Services):
         for width, height, theme in SCREEN_LIST:
             with self.subTest(width=width):
                 self.sent.clear()
+                self.states[0]["attributes"]["volume_level"] = 0.4
                 S._remove_datum(self.radio.path)
                 self.open(width, height, theme, on=False)
                 self.go_to("opcoes", "apps")
@@ -117,6 +118,17 @@ class RadioScreen(House, Services):
                 self.pg.click("#toast button")
                 self.says("#radio-favorites", "Rádio Farol")
                 self.pg.click('[data-a="radio-place"][data-v=""]')
+
+    def test_three_quick_taps_on_the_volume(self):
+        """Três toques seguidos no volume de uma caixa subiam um degrau só."""
+        self.ready()
+        self.pg.click(f'[data-a="radio-place"][data-v="{R.KITCHEN}"]')
+        self.pg.locator('#radio-search [data-a="radio-play"]').first.click()
+        louder = '#radio-place [aria-label="Aumentar o volume: Caixa da cozinha"]'
+        self.pg.wait_for_selector(louder)
+        self.pg.evaluate("s => { for (let n = 0; n < 3; n += 1) document.querySelector(s).click(); }", louder)
+        self.says("#radio-place", "Caixa da cozinha · volume 70%")
+        self.assertEqual([d["volume_level"] for _, d in self.sent[1:]], [0.5, 0.6, 0.7])
 
     def ready(self, query="farol", **kw):
         self.open(**kw)

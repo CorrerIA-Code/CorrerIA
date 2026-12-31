@@ -113,10 +113,13 @@ async function change(route, body, done) {
   if (done) toast(done);
   return true;
 }
+let volumeTurn = Promise.resolve();  // o segundo de dois toques seguidos espera o primeiro voltar, para contar com ele
 async function changeVolume(id, by) {
   if (!id) { setVolumeHere(RADIO.volume + by); return; }
-  const box = boxes().find(b => b.id === id);
-  if (box) await change('volume', { box: id, value: Math.min(100, Math.max(0, box.volume + by)) });
+  await (volumeTurn = volumeTurn.then(() => {
+    const box = boxes().find(b => b.id === id);
+    return box && change('volume', { box: id, value: Math.min(100, Math.max(0, box.volume + by)) });
+  }));
 }
 export function openRadio() {
   if (!hasRadio(S.e)) return;

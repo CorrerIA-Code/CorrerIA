@@ -50,6 +50,8 @@ class WithRadio(TS.Base):
         if state and service == "media_player/play_media":
             state["state"] = "playing"
             state["attributes"]["media_content_id"] = data["media_content_id"]
+        elif state and service == "media_player/volume_set":
+            state["attributes"]["volume_level"] = data["volume_level"]
 
     def swap(self, where, name, value):
         p = mock.patch.object(where, name, value)
