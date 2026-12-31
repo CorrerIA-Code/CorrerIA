@@ -36,6 +36,19 @@ class Watched(unittest.TestCase):
         with mock.patch.object(watched, "read", return_value='{"type": "module"}'):
             self.assertEqual(watched.packages(["apps/resolvia/package.json"], places), [], "sem pacote nenhum, nada a vigiar")
 
+    def test_the_languages_of_the_actions_follow_the_images(self):
+        texts = {"apps/a/Dockerfile": "FROM python:3.15-alpine\n", "apps/b/Dockerfile": "FROM ghcr.io/home-assistant/base:3.24\n", "site/Dockerfile": "FROM node:26-alpine\n",
+                 "android/gradle/wrapper/gradle-wrapper.properties": "distributionUrl=https\\://x/gradle-9.9.4-bin.zip\n",
+                 ".github/workflows/x.yml": 'python-version: "3.15"\n  node-version: 24\n  node-version: 26\n  gradle-version: "9.9.4"\n'}
+        nobody = lambda: [name for name, who in watched.languages([*texts]) if who == watched.NOBODY]  # noqa: E731
+        with mock.patch.object(watched, "read", lambda path: texts[path]):
+            self.assertEqual(nobody(), [])
+            texts["apps/a/Dockerfile"] = "FROM python:3.16-alpine\n"  # o Dependabot subiu a imagem, e a ação ficou
+            self.assertEqual(nobody(), ["python 3.15 (.github/workflows/x.yml)", "python 3.16 (apps/a/Dockerfile), que nenhuma ação testa"])
+            texts["apps/a/Dockerfile"] = "FROM python:3.15-alpine\n"
+            texts["apps/b/Dockerfile"] = "FROM ghcr.io/home-assistant/base:9.99\n"  # a base nova, com um Node que ninguém disse qual é
+            self.assertEqual(nobody(), ["node 24 (.github/workflows/x.yml)", "node da base 9.99 do Home Assistant (apps/b/Dockerfile), que nenhuma ação testa"])
+
     def test_a_program_copied_by_hand(self):
         rows = dict(watched.copies(["shared/vendor/lit-all.min.js", "shared/vendor/novo.min.js"]))
         self.assertIn("lit", rows["shared/vendor/lit-all.min.js"])
