@@ -9,7 +9,7 @@
 // shows the block of the moment for the person who asks, like the Agora of the screen.
 //
 // Each tool: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. callTool() returns {texto, events}.
-import { PERIODS, PAPERS, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence } from "../services/schedule.js";
+import { PERIODS, PAPERS, ahead, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence } from "../services/schedule.js";
 import { ONLY_WITH, featuresOf, listTools } from "./tool-list.js";
 import { PERIOD_IDS, obj, DATE, BLOCK, SHEET, TIMES, ARCHIVED, OWNER_FIELD, BLOCK_FIELDS, INV_FILTER } from "./tool-fields.js";
 import { spokenOf, parseLinks, linksToText, normalizeUrl } from "../helpers/links.js";
@@ -1276,10 +1276,13 @@ function makeBackup(store, a, now, people, ctx) {
  * {linhas: [{texto, detalhe?, tom?: hoje}], total}. The blocks of the house (no person: as the Tela cheia of the CronologIA).
  */
 function now(store, a, now, person, ctx = {}) {
-  const rows = excerpts(store.data, { person: "", now, next: NOW_NEXT }).map((t) => {
+  // os outros blocos que abrem na mesma hora: o trecho é o de um só
+  const groups = ahead(buildSchedule(store.data), minutesOf(now), 1 + NOW_NEXT);
+  const others = (i) => [...new Set(groups[i].entries.map((e) => e.block))].filter((id) => id !== groups[i].main.block).map((id) => oneLine(store.block(id).name, 90) || "(sem nome)");
+  const rows = excerpts(store.data, { person: "", now, next: NOW_NEXT }).map((t, i) => {
     const tit = oneLine(t.titulo, NAME);
     const when = t.agora ? `agora${t.fim ? `, até ${t.fim}` : ""}` : `${t.amanha ? "amanhã " : ""}às ${t.inicio}`;
-    return { texto: oneLine(t.bloco, 90) || "(sem nome)", detalhe: tit ? `${when} · ${tit}` : when, ...(t.agora ? { tom: "hoje" } : {}), tipo: "bloco" }; // O ícone no CorrerIA
+    return { texto: oneLine(t.bloco, 90) || "(sem nome)", detalhe: [when, tit, others(i).length ? `e também ${others(i).join(", ")}` : ""].filter(Boolean).join(" · "), ...(t.agora ? { tom: "hoje" } : {}), tipo: "bloco" }; // O ícone no CorrerIA
   });
   // O diário parado (nada escrito na casa há 14 dias ou mais), em vermelho no Hoje nos apps do CorrerIA
   const last = lastWrittenDay(store.data, ctx.hist ? ctx.hist() : null);

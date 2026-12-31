@@ -525,6 +525,9 @@ test("1.54.0: agora: what is open now and what opens next, for the Agora of the 
   const nightTime = JSON.parse(callTool("agora", {}, { store: s, now: new Date(2026, 10, 8, 23, 30) }).texto);
   assert.equal(nightTime.linhas[0].texto, "Inglês");
   assert.equal(TOOLS.find((f) => f.nome === "agora").grava, false);
+  // dois blocos na mesma hora: um trecho, e o nome do outro
+  s.saveBlock({ name: "Treino do Beto", times: ["19:30"], owner: "Beto" });
+  assert.deepEqual(read(s, "agora").linhas.map((l) => l.detalhe), ["agora · Churrasco do Beto", "às 19:30 · Aula 12 · e também Treino do Beto", "amanhã às 05:00 · Churrasco do Beto"]);
 });
 
 test("1.104.0: indicadores: os sinais, o mensal e, com graficos, as séries dos Gráficos", () => {
