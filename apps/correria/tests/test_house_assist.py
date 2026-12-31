@@ -1,6 +1,8 @@
 """house_assist.py: a casa do Home Assistant como um app do CorrerIA. O pedido vai para o Assist (conversation/process, o agente do próprio Home Assistant);
 como as coisas estão vem de /api/states, sem a localização das pessoas. Um Home Assistant de mentira (as funções get e post)."""
 import unittest
+import unittest.mock as mock
+from datetime import date, timedelta
 
 from tests.base import FakeApp, temp_folder
 from integrations import apps as A
@@ -436,9 +438,10 @@ class TestHome141(unittest.TestCase):
         {"entity_id": "automation.ok", "state": "on", "attributes": {"friendly_name": "Bom dia"}},
         {"entity_id": "sensor.backup_last_successful_automatic_backup", "state": "2026-11-05T04:00:00+00:00", "attributes": {}},
     ]
-    PREV = [{"datetime": "2026-11-08T12:00:00+00:00", "condition": "rainy", "temperature": 27.2, "templow": 19, "precipitation_probability": 80, "precipitation": 12.5},
-            {"datetime": "2026-11-09T12:00:00+00:00", "condition": "sunny", "temperature": 30, "templow": 20, "precipitation": 0},
-            {"datetime": "2026-11-10T12:00:00+00:00", "condition": "nova"}, {"datetime": "2026-11-11T12:00:00+00:00", "condition": "cloudy"}]
+    DAYS = [(date.today() + timedelta(days=n)).isoformat() for n in range(4)]
+    PREV = [{"datetime": f"{DAYS[0]}T12:00:00+00:00", "condition": "rainy", "temperature": 27.2, "templow": 19, "precipitation_probability": 80, "precipitation": 12.5},
+            {"datetime": f"{DAYS[1]}T12:00:00+00:00", "condition": "sunny", "temperature": 30, "templow": 20, "precipitation": 0},
+            {"datetime": f"{DAYS[2]}T12:00:00+00:00", "condition": "nova"}, {"datetime": f"{DAYS[3]}T12:00:00+00:00", "condition": "cloudy"}]
 
     def setUp(self):
         self.posts, self.messages_left = [], []
@@ -449,12 +452,22 @@ class TestHome141(unittest.TestCase):
         self.posts.append((full_path, body))
         return {"service_response": {"weather.casa": {"forecast": self.PREV}}}
 
+    def test_a_previsao_vale_pela_data(self):
+        """Uma previsão que começa amanhã (ou ainda traz o dia de ontem) dizia «Hoje» do dia errado."""
+        with mock.patch.object(self, "PREV", self.PREV[1:]):
+            self.assertEqual([x.split(":")[0] for x in self.c.use("tempo", {"dias": 2}).splitlines()[1:]], ["Amanhã", f"{self.DAYS[2][8:]}/{self.DAYS[2][5:7]}"])
+        before = {"datetime": f"{(date.today() - timedelta(days=1)).isoformat()}T12:00:00+00:00", "condition": "fog"}
+        with mock.patch.object(self, "PREV", [before, *self.PREV]):
+            self.assertEqual(self.c.use("tempo", {"dias": 1}).splitlines()[1:], ["Hoje: chuva, máxima 27 °C, mínima 19 °C, 80% de chance de chuva (12,5 mm)."])
+        with mock.patch.object(self, "PREV", [{"condition": "sunny"}, {"datetime": "ruim", "condition": "fog"}]):
+            self.assertEqual(self.c.use("tempo", {}).splitlines()[1:], ["Hoje: sol.", "Amanhã: neblina."], "sem a data, vale a ordem")
+
     def test_tempo(self):
         t = self.c.use("tempo", {}).splitlines()
         self.assertEqual(self.posts, [("/services/weather/get_forecasts?return_response", {"entity_id": "weather.casa", "type": "daily"})])
         self.assertEqual(t, ["Agora (Previsão de casa): parcialmente nublado, 23,4 °C, umidade 71%.",
                              "Hoje: chuva, máxima 27 °C, mínima 19 °C, 80% de chance de chuva (12,5 mm).",
-                             "Amanhã: sol, máxima 30 °C, mínima 20 °C.", "10/11: nova."])
+                             "Amanhã: sol, máxima 30 °C, mínima 20 °C.", f"{self.DAYS[2][8:]}/{self.DAYS[2][5:7]}: nova."])
         self.assertEqual(len(self.c.use("tempo", {"dias": 1}).splitlines()), 2)
         with self.assertRaisesRegex(C.HomeError, "dias: de 1 a 7"):
             self.c.use("tempo", {"dias": "x"})

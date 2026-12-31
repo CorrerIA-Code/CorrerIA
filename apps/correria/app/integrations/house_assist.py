@@ -328,9 +328,9 @@ class Home:
         except Exception as e:  # noqa: BLE001 (a integração sem a previsão diária)
             self.log(f"Casa: a previsão do tempo não veio ({e})")
             prev = []
-        for i, d in enumerate([x for x in prev if isinstance(x, dict)][:n]):
-            day = str(d.get("datetime") or "")[:10]
-            name = ("Hoje", "Amanhã")[i] if i < 2 else (f"{day[8:10]}/{day[5:7]}" if len(day) == 10 else f"Dia {i + 1}")
+        today = datetime.now().date()  # pela data: há previsão que começa amanhã, ou ainda com o dia de ontem
+        for day, d in [x for x in forecast_days(prev, today) if x[0] >= today][:n]:
+            name = "Hoje" if day == today else "Amanhã" if day == today + timedelta(days=1) else f"{day:%d/%m}"
             t = f"{name}: {TIME.get(d.get('condition'), d.get('condition') or 'sem previsão')}"
             if _num(d.get("temperature")) is not None:
                 t += f", máxima {_br(_num(d['temperature']), 0)} {unit}"
@@ -568,6 +568,18 @@ def expense(pts):
     if len(ns) < 2:
         return None
     return sum(b - a for a, b in zip(ns, ns[1:]) if b > a)
+
+
+def forecast_days(prev, today):
+    """[(a data, o dia da previsão)]; o que veio sem data vale pela ordem."""
+    out = []
+    for i, d in enumerate(x for x in prev if isinstance(x, dict)):
+        try:
+            day = datetime.strptime(str(d.get("datetime") or "")[:10], "%Y-%m-%d").date()
+        except ValueError:
+            day = today + timedelta(days=i)
+        out.append((day, d))
+    return out
 
 
 def _lasts(sec):
