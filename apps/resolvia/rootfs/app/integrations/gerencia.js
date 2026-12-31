@@ -3,11 +3,19 @@
 import path from "node:path";
 import { foldKeepSpaces } from "../shared/text.js";
 import { readLink } from "../shared/app-link.js";
+import { NAME, TEXT } from "../shared/text-sizes.js";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
 const NO_ANSWER = "O GerencIA não respondeu.";
 // o pedido que nem chegou pode ir pelo outro endereço; o que chegou e demorou, não: seria outro gasto
 const NEVER_ARRIVED = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH"]);
+
+const cut = (text, max) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
+/** «Trocar a borracha · Carla», no tamanho que o GerencIA guarda: o que foi feito encolhe, e quem fez fica. */
+function describe(what, who) {
+  const room = Math.max(60, NAME - who.length - 3);
+  return cut(`${cut(what, room)} · ${who}`, NAME);
+}
 
 export class Gerencia {
   constructor({ shareDir, log, pedir: askFor = fetch }) {
@@ -45,7 +53,7 @@ export class Gerencia {
     throw coded("gerencia", NO_ANSWER);
   }
 
-  /** Lança o gasto, já pago, no dia do conserto; na categoria de manutenção, se a casa tem uma. Devolve o id de lá. */
+  /** Lança o gasto, já pago, no dia do conserto; na categoria de manutenção, se a casa tem uma. O que não coube no nome vai nas observações. Devolve o id de lá. */
   async postEntry(c, room = "") {
     let category = "";
     try {
@@ -55,7 +63,9 @@ export class Gerencia {
       if (err.code === "sem_gerencia") throw err;
     }
     const what = c.oque || "Conserto";
-    const out = await this.request("POST", "/api/integracao/nova", { descricao: `${what} · ${c.nome}`.slice(0, 120), valor: c.valor, vencimento: c.data, pago: true, categoria: category, obs: room.slice(0, 200) });
+    const name = describe(what, c.nome);
+    const notes = [name.startsWith(what) ? "" : what, room].filter(Boolean).join(" · ");
+    const out = await this.request("POST", "/api/integracao/nova", { descricao: name, valor: c.valor, vencimento: c.data, pago: true, categoria: category, obs: cut(notes, TEXT) });
     return String(out.id || "sim");
   }
 }

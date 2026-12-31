@@ -119,6 +119,31 @@ describe("o gasto no GerencIA", () => {
     }
   });
 
+  it("o texto comprido vai até os 200 que o GerencIA guarda: encolhe o que foi feito, nunca quem fez, e o inteiro vai nas observações", async () => {
+    const srv = await httpServer((req, res) => (req.method === "GET" ? json(res, 200, { categorias: [] }) : json(res, 200, { id: "l1" })));
+    try {
+      const g = home({ url: srv.url, chave: "x", recebimentos: "/api/integracao/nova" });
+      const sent = async (repair, room) => {
+        await g.postEntry(one(repair), room);
+        const { descricao, obs } = JSON.parse(srv.requests.at(-1).body);
+        return { descricao, obs };
+      };
+      const fits = "Trocar a borracha da porta e regular as dobradiças, ".repeat(3).trim(); // passava dos 120
+      assert.deepEqual(await sent({ oque: fits }, "Geladeira"), { descricao: `${fits} · Carla Refrigeração`, obs: "Geladeira" });
+      const long = "Trocar a borracha da porta, regular as dobradiças e limpar o condensador. ".repeat(5).trim();
+      const cut = await sent({ oque: long }, "Geladeira");
+      assert.match(cut.descricao, /^Trocar a borracha.*… · Carla Refrigeração$/);
+      assert.ok(cut.descricao.length <= 200 && cut.descricao.length > 195, String(cut.descricao.length));
+      assert.equal(cut.obs, `${long} · Geladeira`);
+      const both = await sent({ oque: long, nome: "Oficina ".repeat(25).trim() }, "");
+      assert.match(both.descricao, /^Trocar a borracha.*… · Oficina Oficina.*…$/);
+      assert.equal(both.descricao.length <= 200, true);
+      assert.equal((await sent({ oque: "a".repeat(4000) }, "Geladeira")).obs.length, 4000);
+    } finally {
+      await srv.close();
+    }
+  });
+
   it("sem a categoria, sem as contas ou com a recusa dele, o motivo certo", async () => {
     let refusal = false;
     const srv = await httpServer((req, res) => (req.method === "GET" ? json(res, 500, {}) : refusal ? json(res, 400, { erro: "Falta o valor." }) : json(res, 200, { ok: true })));
