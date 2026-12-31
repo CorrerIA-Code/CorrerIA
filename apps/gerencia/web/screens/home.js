@@ -256,16 +256,18 @@ function indicesNotice(I, h) {
   return html`<button class="op" data-a="tab" data-v="mais" data-ancora="indices"><div class="op-ic warning">${ic('trend')}</div>
     <div class="op-t"><b>Índices sem atualizar</b><span>${I.erro ? 'O Banco Central não responde' : 'Sem os do Banco Central'} desde ${fDataC(at)}</span></div>${ic('chev', 'chev')}</button>`;
 }
-// A previsão de gastos do mês (a conta é do servidor, calc.previsao_mes; pedida de novo quando os dados mudam)
+// A previsão de gastos do mês (a conta é do servidor, calc.previsao_mes; pedida de novo quando os dados mudam ou o dia vira)
 function requestForecast() {
-  if (S.previsaoRev === S.d.rev) return;
+  const day = iso(today());
+  if (S.previsaoRev === S.d.rev && S.forecastDay === day) return;
   S.previsaoRev = S.d.rev;
+  S.forecastDay = day;
   api.previsao().then(p => { S.previsao = p && p.mes === compToday() ? p : null; if (S.ui.tab === 'inicio' && !TOP_SHEET) render(); })
     .catch(e => { S.previsao = null; if (e.semRede) whenToReturn('previsao', () => { S.previsaoRev = null; requestForecast(); }); });
 }
 function forecastRow() {
   const p = S.previsao;
-  if (!p || !(p.previsto > 0)) return '';
+  if (!p || p.mes !== compToday() || !(p.previsto > 0)) return '';
   const diff = p.media > 0 ? Math.round((p.previsto - p.media) / p.media * 100) : null;
   return html`<div class="cash-card-footer cash-prev" id="cash-forecast"><span>Gasto previsto no mês <b>${brl(p.previsto, 0)}</b>${diff == null ? '' : ` · ${Math.abs(diff)}% ${diff >= 0 ? 'acima' : 'abaixo'} da média`}</span></div>`;
 }
