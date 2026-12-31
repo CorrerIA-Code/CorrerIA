@@ -1700,6 +1700,9 @@ class TestBoards1117(unittest.TestCase):
         self.assertEqual(Q.EXTRAS["contas_hoje"], Q.EXTRAS["faturas"], "a mesma leitura das Faturas do cartão")
         self.assertIn("horas: 'clock', contas_hoje: 'receipt'", screen_source(), "o ícone de cada um no Novo quadro")
 
+    def test_a_previa_das_horas(self):
+        self.assertEqual([x["nome"] for x in S.board_sample({"pronta": "horas"}, "horas")["linhas"]], ["Horas lançadas", "Dias úteis", "Por dia útil", "Previsão do mês", "No salário"])
+
     def test_horas(self):
         self.assertEqual(Q.model_rows("horas", [], {}, {"gerencia:horas": self.HOURS}),
                          [{"nome": "Horas lançadas", "valor": "52,5 h", "destaque": True}, {"nome": "Dias úteis", "valor": "9 de 22"},
