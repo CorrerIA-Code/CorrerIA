@@ -1161,7 +1161,7 @@ describe("2.101.0: what only the screen did", () => {
     await s.fails("mudar_opcoes", { horario_aviso: "21:15" }, /de meia em meia hora/);
     await s.fails("mudar_opcoes", { aviso_para: ["Caio"] }, /Caio não é uma pessoa da casa\. As pessoas: Ana Souza, Beto/);
     await s.fails("mudar_opcoes", { aviso_para: "Ana" }, /a lista das pessoas/);
-    await s.fails("mudar_opcoes", { comodos: false, bens: true }, /bens vale com/);
+    assert.equal(await s.run("mudar_opcoes", { equipamentos: false, bens: true }), "Opções mudadas: equipamentos desligado; bens ligado.", "bens vale sozinho, como na tela");
   });
   it("o prazo do conserto sem garantia_ate é o da tabela da lei", async () => {
     useConsumerLaw({ reclamar_duravel: 30 });

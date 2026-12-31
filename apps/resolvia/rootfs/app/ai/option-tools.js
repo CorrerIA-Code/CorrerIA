@@ -75,7 +75,6 @@ export const OptionTools = (Base) => class extends Base {
       p[c.key] = c.value;
       mud.push(c.text);
     }
-    if ((a.comodos === false || a.equipamentos === false) && a.bens === true) throw err("bens vale com os cômodos ou os equipamentos ligados.");
     if (a.horario_aviso !== undefined) {
       const h = line(a.horario_aviso, 5);
       if (!/^([01]\d|2[0-3]):(00|30)$/.test(h)) throw err("horario_aviso: HH:MM, de meia em meia hora (como 07:30).");
