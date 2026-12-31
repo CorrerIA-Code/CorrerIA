@@ -73,12 +73,27 @@ export const InkMixin = (Base) => class extends Base {
     const was = pad.style.getPropertyValue("--page-h");
     if (this._view().name !== "block" || this._fullOn() || this._roll() || !sec) {
       if (was) pad.style.removeProperty("--page-h");
+      if (this._roll()) this._growSheets(pad, main);
       return;
     }
     const cs = getComputedStyle(main);
     const rest = sec.offsetHeight - pad.querySelector(".leaf").offsetHeight + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
     const h = `${Math.max(170, Math.floor(main.clientHeight - rest - 1))}px`;
     if (h !== was) pad.style.setProperty("--page-h", h);
+  }
+
+  /**
+   * Rolar: a folha cresce com o texto (o field-sizing do CSS). O navegador que não sabe fazer isso (o Firefox e o iPhone de uma versão antiga)
+   * mostrava só as primeiras linhas, sem rolar: a altura vai daqui.
+   */
+  _growSheets(pad, main) {
+    if (window.CSS && CSS.supports && CSS.supports("field-sizing", "content")) return;
+    const top = main.scrollTop;
+    for (const ta of pad.querySelectorAll("textarea.ink")) {
+      ta.style.height = "";
+      if (!ta.classList.contains("behind")) ta.style.height = `${ta.scrollHeight}px`;
+    }
+    main.scrollTop = top; // encolher para medir levava a tela para cima
   }
 
   /** After drawing the open notebook: how many lines fit on the left page; then the cursor where it was in the sheet. */

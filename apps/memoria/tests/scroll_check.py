@@ -33,11 +33,19 @@ MEASURE_JS = """(el) => { const r = el.renderRoot, m = r.querySelector('main'), 
     tela: [m.scrollHeight, m.clientHeight, m.scrollTop], lado: document.documentElement.scrollWidth > innerWidth || m.scrollWidth > m.clientWidth + 1,
     nova: r.querySelectorAll('.roll-new').length }; }"""
 
+# um navegador que não sabe fazer o campo crescer com o texto (o field-sizing do CSS), como o Firefox e um iPhone de alguns anos
+WITHOUT_GROWING = """const knows = CSS.supports.bind(CSS), puts = CSSStyleSheet.prototype.replaceSync;
+CSS.supports = (...a) => a[0] !== 'field-sizing' && knows(...a);
+CSSStyleSheet.prototype.replaceSync = function (t) { return puts.call(this, t.replaceAll('field-sizing: content', 'field-sizing: fixed')); };"""
+
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for w, theme_name in ((390, "dark"), (320, "light")):
+    for w, theme_name, old in ((390, "dark", False), (320, "light", False), (390, "light", True)):
         ctx = b.new_context(viewport={"width": w, "height": 700}, device_scale_factor=2, color_scheme=theme_name, has_touch=True, is_mobile=True)
         ctx.set_default_timeout(8000)
+        if old:
+            print("-- num navegador que não faz o campo crescer sozinho")
+            ctx.add_init_script(WITHOUT_GROWING)
         pg = ctx.new_page()
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
