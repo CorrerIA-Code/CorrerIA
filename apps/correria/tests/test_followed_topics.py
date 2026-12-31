@@ -108,6 +108,10 @@ class TheRules(unittest.TestCase):
         self.assertEqual(after(cada=2, dia=5), datetime(2026, 12, 31, 10, 0), "com menos de uma semana, o dia da semana não vale")
         end = W.next_time({**W.new_topic("a"), "cada": 30}, datetime(2027, 1, 31, 9, 0).timestamp())
         self.assertEqual(datetime.fromtimestamp(end), datetime(2027, 2, 28, 9, 0))
+        monthly = lambda since, day: datetime.fromtimestamp(W.next_time({**W.new_topic("a", since), "cada": 30}, day.timestamp()))  # noqa: E731
+        self.assertEqual(monthly("2027-01-31", datetime(2027, 2, 28, 9, 0)), datetime(2027, 3, 31, 9, 0), "o do dia 31 ficava no 28 para sempre")
+        self.assertEqual(monthly("2027-01-31", datetime(2027, 4, 30, 9, 0)), datetime(2027, 5, 31, 9, 0))
+        self.assertEqual(monthly("2027-01-10", datetime(2027, 2, 28, 9, 0)), datetime(2027, 3, 28, 9, 0), "o de outro dia segue o dia da busca")
         saturday = {**W.new_topic("a"), "cada": 15, "dia": 5, "hora": "10:00"}
         first = W.next_time(saturday, datetime(2027, 1, 2, 10, 1).timestamp())
         self.assertEqual(datetime.fromtimestamp(first), datetime(2027, 1, 16, 10, 0), "de 15 em 15 dias, sempre no sábado")

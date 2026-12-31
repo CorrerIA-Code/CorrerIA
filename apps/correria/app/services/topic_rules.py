@@ -85,7 +85,10 @@ def next_time(topic, now):
     today = datetime.fromtimestamp(now).date()
     if topic["cada"] == MONTH:
         year, month = (today.year + 1, 1) if today.month == 12 else (today.year, today.month + 1)
-        day = date(year, month, min(today.day, calendar.monthrange(year, month)[1]))
+        wanted = today.day
+        if today.day == calendar.monthrange(today.year, today.month)[1] and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(topic.get("desde"))):
+            wanted = max(wanted, int(topic["desde"][8:]))  # o do dia 31, que passou por fevereiro, volta ao dia 31
+        day = date(year, month, min(wanted, calendar.monthrange(year, month)[1]))
     else:
         day = today + timedelta(days=topic["cada"])
     if topic["dia"] is not None and topic["cada"] >= WEEK:
