@@ -190,6 +190,24 @@ class TestStartScreen(MoreScreen):
         self.assertEqual(self.scoreboard_label(), "Saldo em caixa de R$ 3.800")
         self.assertEqual(self.pairs(".scoreboard-cols > div"), [["Entrou", "R$ 5.000"], ["Saiu", "R$ 1.200"], ["Sobrou", "R$ 3.800"]])
 
+    def test_o_gasto_previsto_acompanha_a_virada_do_dia_e_do_mes(self):
+        """O app aberto de um dia para o outro, sem nada mudar nos dados: a previsão é pedida de novo, e a do mês que acabou some."""
+        self.replace_api("previsao", "async () => ({ mes: GERENCIA_TESTE.compToday(), previsto: 1000 + ++window.__asked, media: 0 })")
+        self.addCleanup(lambda: self.pg.clock.set_fixed_time("2026-11-02T10:00:00-03:00"))
+        inv = {"id": "i1", "nome": "CDB Azul", "banco": BANKS[0]["id"], "tipo": "cdb", "valor": 1000, "data_valor": "2026-11-02", "indexador": "cdi_pct", "taxa": 100, "liquidez": "diaria"}
+        self.pg.clock.set_fixed_time("2026-11-29T10:00:00-03:00")
+        self.js("(window.__asked = 0, true)")
+        self.open_(base(bancos=BANKS, lancamentos=ENTRY_DATA, investimentos=[inv]))
+        draw = lambda: (self.js("(T.render(), true)"), self.wait(), self.text("#cash-forecast"))[-1]
+        self.assertEqual((draw(), draw()), ("Gasto previsto no mês R$ 1.001",) * 2, "no mesmo dia, um pedido só")
+        self.pg.clock.set_fixed_time("2026-11-30T10:00:00-03:00")
+        draw()
+        self.assertEqual(draw(), "Gasto previsto no mês R$ 1.002", "outro dia, outra conta")
+        self.pg.clock.set_fixed_time("2026-12-01T00:10:00-03:00")
+        self.js("(T.api.previsao = () => new Promise(() => {}), true)")
+        self.js("(T.render(), true)")
+        self.assertEqual(self.account("#cash-forecast"), 0, "a de novembro não fica em dezembro enquanto a nova não chega")
+
     def test_1_98_gasto_previsto_no_mes(self):
         """No cartão do Caixa do Agora, a previsão de gastos do mês (a conta vem do servidor) contra a média."""
         inv = {"id": "i1", "nome": "CDB Azul", "banco": BANKS[0]["id"], "tipo": "cdb", "valor": 1000, "data_valor": "2026-11-02", "indexador": "cdi_pct", "taxa": 100, "liquidez": "diaria"}
