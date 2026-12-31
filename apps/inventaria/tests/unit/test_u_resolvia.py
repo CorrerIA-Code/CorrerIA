@@ -320,6 +320,16 @@ class TasksInResolvia(UnitBase):
         self.assertEqual((self.missing(), self.ha.events), ([], []))
         self.assertTrue(S.resolvia_new({"item": self.it["id"], "lista": "todo.casa", "tarefa": "Varrer"})["ligada"], "o item já é um dos dez")
 
+    def test_o_resolvia_de_agora_aceita_o_decimo_primeiro_item(self):
+        ten = [f"x-{n:03d}" for n in range(10)]
+        self.ha.todo_items["todo.casa"] = [{"summary": "Limpar os vidros", "uid": "1", "status": "needs_action"}]
+        new_one = {"item": self.it["id"], "lista": "todo.casa", "tarefa": "limpar os vidros"}
+        self.resolvia(tasks={"todo.casa": {"limpar os vidros": ten}}, versao="2.211.9")
+        self.assertApiError(409, S.resolvia_new, new_one, msg_part="já tem 10 itens")
+        self.resolvia(tasks={"todo.casa": {"limpar os vidros": ten}}, versao="2.212.0", when=2000)
+        self.assertTrue(S.resolvia_new(new_one)["ja_existia"])
+        self.assertEqual(self.ha.events[-1][1]["equipamento"], [*ten, self.it["id"]])
+
     def test_1_226_1_o_laco_nao_para_com_um_erro(self):
         laps = []
 

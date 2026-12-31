@@ -103,7 +103,7 @@ LINK_FILE = os.path.join(settings.DATA_DIR, "resolvia-ligar.json")
 LINK_WAIT = 4  # ao criar uma tarefa, quanto esperar o ResolvIA confirmar, em segundos
 LINK_EVERY, LINK_TIMES = 15, 5  # de quantos em quantos segundos mandar de novo, e quantas vezes enquanto o arquivo dele não muda
 LINK_DAYS = 30
-LINK_ITEMS = 10  # quantos itens o ResolvIA guarda numa tarefa (o MAX_LINKS de lá)
+LINK_ITEMS = 10  # quantos itens o ResolvIA de antes da 2.212.0 guarda numa tarefa; dela em diante, quantos forem
 _LINK_LOCK = threading.Lock()
 
 
@@ -332,6 +332,11 @@ def resolvia_repairs(item_id: str) -> list:
     return sorted(out, key=lambda c: c["data"], reverse=True)
 
 
+def _keeps_only_ten() -> bool:
+    """O ResolvIA instalado é de antes da 2.212.0, que cortava do 11º item em diante? Sem a versão no arquivo, também."""
+    return tuple(int(n) for n in re.findall(r"\d+", str((resolvia_info() or {}).get("versao") or ""))[:2]) < (2, 212)
+
+
 def resolvia_new(body: dict, user=None) -> dict:
     if not resolvia_on():
         raise settings.ApiError(409, "Ligue Usar equipamentos no ResolvIA para criar tarefas daqui.")
@@ -364,8 +369,8 @@ def resolvia_new(body: dict, user=None) -> dict:
     if exists:
         task = str(exists.get("summary") or task)
         before = _enabled_items(item_list["id"], key)
-        if it["id"] not in before and len(before) >= LINK_ITEMS:
-            raise settings.ApiError(409, f"Essa tarefa já tem {LINK_ITEMS} itens, o limite do ResolvIA. Dê outro nome à tarefa nova.")
+        if it["id"] not in before and len(before) >= LINK_ITEMS and _keeps_only_ten():
+            raise settings.ApiError(409, f"Essa tarefa já tem {LINK_ITEMS} itens, o limite do ResolvIA que está instalado. Atualize o ResolvIA ou dê outro nome à tarefa nova.")
         equips = before + ([] if it["id"] in before else [it["id"]])
     else:
         in_ha = due_date and not item_list.get("app")
