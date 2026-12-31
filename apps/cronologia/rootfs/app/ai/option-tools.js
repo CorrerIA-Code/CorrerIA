@@ -11,6 +11,7 @@ import { cleanAllergies, listNamesOf } from "../services/allergies.js";
 import { error, json, row } from "./tool-values.js";
 import { all as allNumbers, changes as numberChanges } from "../shared/house-numbers.js";
 import { COPY_NUMBERS } from "../shared/kept-copies.js";
+import { personWritten } from "../shared/people-colors.js";
 
 export const OptionTools = (Base) => class extends Base {
   /** As pessoas da casa: as do Home Assistant e as adicionadas aqui (sem os pets, salvo com `pets`). */
@@ -23,7 +24,7 @@ export const OptionTools = (Base) => class extends Base {
   _pessoa(v, field) {
     const n = foldText(row(v, 40));
     const all = this._pessoas();
-    const p = all.find((x) => foldText(x) === n) || all.find((x) => n && foldText(x).split(" ")[0] === n);
+    const p = personWritten(all, n);
     if (!p) throw error(`${field}: ${row(v, 40) || "(vazio)"} não é uma pessoa da casa. As pessoas: ${all.join(", ") || "nenhuma"}.`);
     return p;
   }
@@ -265,7 +266,7 @@ export const OptionTools = (Base) => class extends Base {
   _fromHome(spoken) {
     const n = foldText(row(spoken, 40));
     const everyOne = this._pessoas(true);
-    const name = everyOne.find((x) => foldText(x) === n) || everyOne.find((x) => foldText(x).split(" ")[0] === n);
+    const name = personWritten(everyOne, n);
     if (!name) throw error(`${row(spoken, 40) || "Sem nome"} não está na lista. Pessoas e pets: ${everyOne.join(", ") || "ninguém"}.`);
     return name;
   }

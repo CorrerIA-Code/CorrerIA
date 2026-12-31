@@ -6,6 +6,7 @@ import { toIsoDay } from "../shared/dates.js";
 import { coded } from "./home-values.js";
 import { ofApp } from "./phone-notices.js";
 import { POINTS_MAX } from "../helpers/plenty.js";
+import { personByName } from "../shared/people-colors.js";
 
 const HOUR = 3600000;
 const MIRROR = /^espelho\|(todo\.[a-z0-9_]+)\|([^|]{1,300})$/; // os pontos de uma tarefa levada para a lista do ResolvIA
@@ -128,7 +129,7 @@ export const Points = (Base) => class extends Base {
   participant(name) {
     const st = scoreSettings(this.store.data.app);
     if (!st.enabled || !name) return "";
-    return st.participants.find((p) => foldText(p) === foldText(name) || foldText(p).split(" ")[0] === foldText(name).split(" ")[0]) || "";
+    return (personByName(st.participants.map((nome) => ({ nome })), name) || {}).nome || "";
   }
 
   /** Who gets the points of a done: the participant, or (Todos) every participant on the placar. */

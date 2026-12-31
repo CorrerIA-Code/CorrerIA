@@ -1,8 +1,9 @@
 // As ferramentas das Configurações: ver e mudar as opções, o backup e apagar as repetidas.
-import { fold, line, json, err } from "./tool-values.js";
+import { line, json, err } from "./tool-values.js";
 import { STALE_RANGE, staleAfter, staleOk } from "../services/per-task.js";
 import { all as allNumbers, changes as numberChanges } from "../shared/house-numbers.js";
 import { WITH_PHOTOS as COPY_NUMBERS } from "../shared/kept-copies.js";
+import { personWritten } from "../shared/people-colors.js";
 
 export const OptionTools = (Base) => class extends Base {
   async homePeople() {
@@ -94,8 +95,7 @@ export const OptionTools = (Base) => class extends Base {
       const peopleList = await this.homePeople();
       const ids = [];
       for (const v of a.aviso_para) {
-        const n = fold(v);
-        const foot = peopleList.find((x) => fold(x.name) === n) || peopleList.find((x) => n && fold(x.name).split(" ")[0] === n);
+        const foot = personWritten(peopleList, v);
         if (!foot) throw err(`aviso_para: ${line(v, 40) || "(vazio)"} não é uma pessoa da casa. As pessoas: ${peopleList.map((x) => x.name).join(", ") || "nenhuma"}.`);
         if (!ids.includes(foot.id)) ids.push(foot.id);
       }

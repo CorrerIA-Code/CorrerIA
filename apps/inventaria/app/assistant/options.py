@@ -77,7 +77,9 @@ def _change_options(a) -> str:
             ids = []
             for v in a[k]:
                 n = text.fold(str(v or ""))
-                p = next((p for p in people_list if text.fold(p["name"]) == n), None) or next((p for p in people_list if n and text.fold(p["name"]).split(" ")[0] == n), None)
+                p = next((p for p in people_list if text.fold(p["name"]) == n), None)
+                first = [p for p in people_list if n and text.fold(p["name"]).split(" ")[0] == n]
+                p = p or (first[0] if len(first) == 1 else None)  # com duas Marias, «Maria» não diz qual
                 if not p:
                     raise values.ToolError(f"{k}: {v} não é uma pessoa da casa. As pessoas: {', '.join(p['name'] for p in people_list) or 'nenhuma'}.")
                 if p["id"] not in ids:

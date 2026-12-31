@@ -3,6 +3,7 @@ import { foldText } from "./kinds.js";
 import { scoreSettings } from "./score.js";
 import { trackerDevices, trackerPhones } from "../shared/phones.js";
 import { calendarsWithColor, peopleColors } from "../helpers/colors.js";
+import { personByName, personWritten } from "../shared/people-colors.js";
 
 export const People = (Base) => class extends Base {
   /** People (person.*) and the phones that can get alerts (notify.mobile_app_*). */
@@ -59,8 +60,7 @@ export const People = (Base) => class extends Base {
   personOfUser(userId, displayName) {
     const byId = userId && [...this.persons.values()].find((p) => p.user_id === userId);
     if (byId) return byId.name;
-    const first = foldText(displayName).split(" ")[0];
-    const byName = first && [...this.persons.values()].find((p) => foldText(p.name).split(" ")[0] === first);
+    const byName = personByName([...this.persons.values()], displayName);
     return byName ? byName.name : (displayName || "").trim().split(/\s+/)[0] || "";
   }
 
@@ -89,7 +89,7 @@ export const People = (Base) => class extends Base {
   /** The phones of a person: the mobile apps among the device trackers of their person in Home Assistant. */
   ownPhones(name) {
     if (!name) return [];
-    const p = [...this.persons.values()].find((x) => foldText(x.name) === foldText(name) || foldText(x.name).split(" ")[0] === foldText(name));
+    const p = personWritten([...this.persons.values()], name);
     return p ? this.phonesOfPerson(p) : [];
   }
 
