@@ -12,7 +12,7 @@ Em **Mais › Gráficos**. O **Filtros** tem o **Período** e o **De quem é**. 
 - **Rotinas atrasadas por cômodo** (quando alguma tem cômodo): as de agora, com as manutenções vencidas. A frase diz por onde começar. A que tem dois cômodos conta nos dois.
 - **Remédios**: cada um, tomadas de previstas.
 
-Os três primeiros vêm de um histórico que o CronologIA guarda: cada dia fechado e o total de cada mês. Fica para sempre; para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. O que você marca depois, até uns 4 meses atrás, acerta o dia. Ele guarda números e o nome de quem fez, nunca o nome dos itens. Com menos de 2 semanas, o gráfico diz quantos dias já tem.
+Os três primeiros vêm de um histórico que o CronologIA guarda: cada dia fechado e o total de cada mês. Fica para sempre e vai no backup; para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. O que você marca depois, até uns 4 meses atrás, acerta o dia. Ele guarda números e o nome de quem fez, nunca o nome dos itens. Com menos de 2 semanas, o gráfico diz quantos dias já tem.
 
 ## <img src="../../../apps/cronologia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 

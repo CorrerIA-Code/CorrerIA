@@ -370,7 +370,7 @@ Na nota, o **Ignorar** ao lado do item faz o mesmo: **Só este produto** ou **To
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/gasto-gerencia.webp" width="260" alt="O gasto separado por categoria"></p>
 
-Com o GerencIA ligado, a janela pede a forma de pagamento: **À vista / PIX / Débito**, com as contas que aceitam débito, ou **Cartão de crédito**, com as **Parcelas** (até 120). Ela já vem marcada conforme a nota, e o nome da forma e da bandeira do cartão vem da tabela **Formas de pagamento da nota**, em **Mais › Configurações › Dados › Tabelas**. Um código que o InventarIA não conhece aparece como **Outra forma**.
+Com o GerencIA ligado, e para quem abre o GerencIA, a janela pede a forma de pagamento: **À vista / PIX / Débito**, com as contas que aceitam débito, ou **Cartão de crédito**, com as **Parcelas** (até 120). Ela já vem marcada conforme a nota, e o nome da forma e da bandeira do cartão vem da tabela **Formas de pagamento da nota**, em **Mais › Configurações › Dados › Tabelas**. Um código que o InventarIA não conhece aparece como **Outra forma**.
 
 **Separar por categoria** (em **Mais › Configurações › Integrações › GerencIA**, vem desligada) troca a Categoria pelas **Categorias** da nota, com o total de cada uma:
 
