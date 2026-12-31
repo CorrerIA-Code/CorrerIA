@@ -2,7 +2,9 @@
 // (rootfs/app/server.js) as child processes on free ports, with temp
 // data/media/share folders, and drives the server over its WebSocket API.
 // Not a test file itself: each *.test.mjs starts its own stack and stops it in after().
-process.env.TZ = "America/Sao_Paulo";
+// o de São Paulo, ou o que o teste escolheu antes deste import (daytime.mjs)
+const ZONE = process.env.CR_TEST_TZ || "America/Sao_Paulo";
+process.env.TZ = ZONE;
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -155,7 +157,7 @@ export async function startStack({ env = {}, fakeEnv = {}, share = {}, data = nu
   const clean = { ...process.env };
   for (const k of ["SUPERVISOR_TOKEN", "HA_TOKEN", "NODE_TEST_CONTEXT", "NODE_OPTIONS"]) delete clean[k];
   const uploadHa = async () => {
-    const p = launch("fake-ha", path.join(ROOT, "dev", "fake-ha.mjs"), { ...clean, TZ: "America/Sao_Paulo", FAKE_HA_PORT: String(haPort), FAKE_MEDIA_DIR: dirs.media, ...fakeEnv });
+    const p = launch("fake-ha", path.join(ROOT, "dev", "fake-ha.mjs"), { ...clean, TZ: ZONE, FAKE_HA_PORT: String(haPort), FAKE_MEDIA_DIR: dirs.media, ...fakeEnv });
     stack.fake = p;
     await waitFor(() => p.lines.some((l) => l.includes("fake Home Assistant on")) || (p.exitCode != null && Promise.reject(new Error("fake HA exited"))), { what: "the fake Home Assistant" });
   };
@@ -220,7 +222,7 @@ export async function startStack({ env = {}, fakeEnv = {}, share = {}, data = nu
   const uploadApp = async () => {
     stack.app = launch("app", path.join(ROOT, "rootfs", "app", "server.js"), {
       ...clean,
-      TZ: "America/Sao_Paulo",
+      TZ: ZONE,
       PORT: String(appPort),
       CRONOLOGIA_DEV: "1",
       CRONOLOGIA_DEV_INTEGRATIONS: "1",

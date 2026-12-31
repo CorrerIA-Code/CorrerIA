@@ -3,8 +3,8 @@
 // Adiar and Tomei from the phone, the test alert's Adiar — and the placar: a period
 // that ended closes when the server starts (history, the winner's own prize, phones
 // told), Entregue, removing a prize, and changing the period length or the week start.
-// The fake doses are relative to now; the alert checks skip near midnight, when the
-// fake keeps them inside today.
+// The fake doses are relative to now, and near midnight they would move to another day: here it is always noon (daytime.mjs).
+import "./daytime.mjs";
 import { startStack, day, hashOf, waitFor } from "./harness.mjs";
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -22,8 +22,6 @@ const monday = (() => {
 })();
 const prev = { key: shift(monday, -7), start: shift(monday, -7), end: monday };
 const noonOf = (s) => new Date(`${s}T12:00:00`).toISOString();
-const hour = new Date().getHours();
-const lateNight = hour < 2 || hour >= 23;
 
 let stack;
 let c;
@@ -147,7 +145,7 @@ describe("phone alerts of the doses (the server's own timer)", () => {
     assert.deepEqual(s.app.alerts.caregivers, ["Davi"]);
     assert.deepEqual(s.app.people, { Mimi: { pet: true, care: "Davi" } });
   });
-  it("the pet's dose goes to the person chosen for it (it has no phone)", { skip: lateNight && "near midnight the fake doses move" }, async () => {
+  it("the pet's dose goes to the person chosen for it (it has no phone)", async () => {
     const g = med("Suplemento de exemplo");
     assert.equal(g.phone, true, "on the phone of Davi");
     const sent = await waitFor(async () => {
@@ -160,7 +158,7 @@ describe("phone alerts of the doses (the server's own timer)", () => {
       [`CRONOLOGIA_TOMEI_${hashOf(g.key)}`, `CRONOLOGIA_ADIAR_${hashOf(g.key)}`],
     );
   });
-  it("a dose past the late minutes: to the person and to the caregiver", { skip: lateNight && "near midnight the fake doses move" }, async () => {
+  it("a dose past the late minutes: to the person and to the caregiver", async () => {
     const m = med("Xarope de exemplo");
     const late = await waitFor(async () => {
       const n = await notes((x) => x.title === "CronologIA · ⚠️ Xarope de exemplo atrasado");
@@ -171,7 +169,7 @@ describe("phone alerts of the doses (the server's own timer)", () => {
     const s = await storedWhen((x) => x.sent[m.key] && x.sent[m.key].late, "the late alert saved");
     assert.deepEqual(s.sent[m.key].targets.sort(), ["mobile_app_celular_da_aurora", "mobile_app_celular_do_davi"]);
   });
-  it("Adiar on the phone: the alert comes again 15 minutes later (saved)", { skip: lateNight && "near midnight the fake doses move" }, async () => {
+  it("Adiar on the phone: the alert comes again 15 minutes later (saved)", async () => {
     const g = med("Suplemento de exemplo");
     const before = Date.now();
     await stack.fire("mobile_app_notification_action", { action: `CRONOLOGIA_ADIAR_${hashOf(g.key)}` });
@@ -181,7 +179,7 @@ describe("phone alerts of the doses (the server's own timer)", () => {
     assert.equal(med("Suplemento de exemplo").taken, null, "not taken");
     assert.ok(stack.app.lines.some((l) => /Adiado 15 min: Suplemento de exemplo/.test(l)));
   });
-  it("Tomei on the phone marks the dose for the pet and clears the alert from the phones", { skip: lateNight && "near midnight the fake doses move" }, async () => {
+  it("Tomei on the phone marks the dose for the pet and clears the alert from the phones", async () => {
     const g = med("Suplemento de exemplo");
     await stack.fire("mobile_app_notification_action", { action: `CRONOLOGIA_TOMEI_${hashOf(g.key)}` });
     const ix = await h.wait((x) => x.meds.find((y) => y.key === g.key).state === "tomado", "taken");
