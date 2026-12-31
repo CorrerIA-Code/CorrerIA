@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from services import title_rules as R
 from services.number_options import NUMBERS
 from shared import house_numbers
+from shared.dates import day_or_none
 from data import store
 import settings
 
@@ -112,5 +113,48 @@ def progress_add(days, signal):
                 if total[tid] <= 0:
                     del total[tid]
         store.DATABASE.write("andamento", p)
+    except Exception as e:  # noqa: BLE001 (o log do andamento nunca segura a lista)
+        settings.log("Andamento:", type(e).__name__, e)
+
+
+def progress_copy():
+    """O andamento para o backup, o Exportar e a cópia de antes de uma troca: {versao, ate: o dia da cópia, dias}. None: não deu para ler, e a cópia sai sem
+    ele."""
+    try:
+        days = store.DATABASE.read("andamento").get("dias")
+    except FileNotFoundError:
+        days = {}
+    except (OSError, ValueError) as e:
+        settings.log("Andamento: fora da cópia:", type(e).__name__, e)
+        return None
+    return {"versao": 1, "ate": settings.now_iso()[:10], "dias": days if isinstance(days, dict) else {}}
+
+
+def progress_of_copy(raw):
+    """O andamento de um arquivo, só com o que vale; None: um arquivo de antes, sem ele."""
+    if not isinstance(raw, dict) or not isinstance(raw.get("dias"), dict):
+        return None
+    today, days = settings.now_iso()[:10], {}
+    for day, kinds in raw["dias"].items():
+        if day_or_none(day) and len(day) == 10 and day <= today and isinstance(kinds, dict):
+            kept = {k: {i: n for i, n in kinds[k].items() if R.ID_RE.match(i) and type(n) is int and 0 < n < 100_000} for k in ("ep", "pg") if isinstance(kinds.get(k), dict)}
+            days[day] = {k: v for k, v in kept.items() if v}
+    until = raw["ate"] if isinstance(raw.get("ate"), str) and day_or_none(raw["ate"]) else max(days, default="")
+    return {"ate": min(until, today), "dias": {k: v for k, v in days.items() if v and k <= until}}
+
+
+def progress_restore(copy):
+    """Volta com o Importar e o Restaurar (o progress_of_copy): até o dia da cópia vale o dela; dali em diante, o daqui."""
+    try:
+        here, cutoff = progress_read()["dias"], _cutoff()
+        store.DATABASE.write("andamento", {"versao": 1, "dias": {k: v for k, v in sorted({**{k: v for k, v in here.items() if k > copy["ate"]}, **copy["dias"]}.items()) if k > cutoff}})
+    except Exception as e:  # noqa: BLE001 (o log do andamento nunca segura a lista)
+        settings.log("Andamento:", type(e).__name__, e)
+
+
+def progress_forget():
+    """O Começar do zero."""
+    try:
+        store.DATABASE.delete("andamento")
     except Exception as e:  # noqa: BLE001 (o log do andamento nunca segura a lista)
         settings.log("Andamento:", type(e).__name__, e)

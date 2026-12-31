@@ -249,14 +249,17 @@ def versions():
 
 
 def store_version(reason):
-    """Uma cópia dos dados de agora, em JSON (ficam as últimas automáticas e as últimas de antes de uma mudança, quantas a casa escolheu de cada)."""
+    """Uma cópia dos dados de agora, em JSON (ficam as últimas automáticas e as últimas de antes de uma mudança, quantas a casa escolheu de cada). A de
+    antes de uma mudança leva o andamento: restaurar desfaz a troca inteira."""
     try:
         datum = DATABASE.text("dados")
     except (OSError, ValueError):
         return
     name = f"odisseia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{re.sub(r'[^a-z]+', '-', reason)}.json"
-    safe_files.write(os.path.join(settings.VERSIONS, name), datum, 0o600)
     automatic = REASONS.get(reason) == "automática"
+    if not automatic and (days := progress.progress_copy()):
+        datum = json.dumps({**json.loads(datum), "andamento": days}, ensure_ascii=datum.isascii(), indent=1)
+    safe_files.write(os.path.join(settings.VERSIONS, name), datum, 0o600)
     group = [v["nome"] for v in versions() if (v["motivo"] == "automática") == automatic]
     for stale in kept_copies.surplus(group, kept_copies.how_many(_choices(), "versoes_guardar", settings.VERSIONS), made=name):
         with contextlib.suppress(OSError):
