@@ -48,6 +48,11 @@ class WriteOut(unittest.TestCase):
         S.save_titles(d)
         st, r = self.write_out(id=series["id"], nome="Mar Alto e Fundo", temporadas="1", episodios="6")
         self.assertEqual((st, r["novo"], r["titulo"]["nome"], r["titulo"]["temp"], r["titulo"]["ep"]), (200, False, "Mar Alto e Fundo", 0, 0))
+        # sem dizer as temporadas, o episódio marcado pela conversa fica
+        loose = self.write_out(tipo="serie", nome="Rio Sol")[1]["titulo"]
+        ask_for(self.base, "POST", "/api/titulo", {"acao": "mudar", "id": loose["id"], "campos": {"temp": 2, "ep": 3}})
+        r = self.write_out(id=loose["id"], nome="Rio Sol", ano="2020")[1]["titulo"]
+        self.assertEqual((r["ano"], r["temp"], r["ep"]), (2020, 2, 3))
         # o que veio de uma busca não se escreve por cima
         S.store_key(support.KEY)
         S.add({"tipo": "filme", "tmdb": 101, "situacao": "quero"}, "")

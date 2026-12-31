@@ -629,10 +629,8 @@ def write_out(d, c, who, now):
     else:
         n, eps = _int(c.get("temporadas"), 0, 60), _int(c.get("episodios"), 0, 9999)
         t["temporadas"] = [{"n": i, "episodios": eps} for i in range(1, n + 1)] if n and eps else []
-        if t["temp"] > n or t["ep"] > eps:  # menos temporadas ou episódios do que a casa já viu: a casa marca de novo
-            t["temp"] = t["ep"] = 0
-        for e in (t.get("cada") or {}).values():
-            if e["temp"] > n or e["ep"] > eps:
+        for e in (t, *(t.get("cada") or {}).values()) if t["temporadas"] else ():
+            if e["temp"] > n or e["ep"] > eps:  # menos temporadas ou episódios do que a casa já viu: a casa marca de novo
                 e.update(temp=0, ep=0)
         _merge_each(t)
     return t, new_item
