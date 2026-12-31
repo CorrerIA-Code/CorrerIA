@@ -70,6 +70,8 @@ def _use_benefit(d, a, today):
     if miles:
         qty_count = float(round(qty_count))
     b["usos"] = (b.get("usos") or []) + [{"id": "u-" + shared_data.uid(), "data": data.isoformat(), "qtd": qty_count}]
+    if not miles and not calc.renewal_txt(b) and data.isoformat() < str(b.get("desde") or ""):  # já valia antes do dia em que foi cadastrado aqui
+        b["desde"] = data.isoformat()
     if miles:
         m = calc.miles_of(b, today)
         return f"Resgate anotado em {b.get('nome')}{' · ' + b['pessoa'] if b.get('pessoa') else ''}: {calc.fmt_num(qty_count, 0)} milhas. Ficam {calc.fmt_num(m['saldo'], 0)}."
