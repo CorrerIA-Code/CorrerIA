@@ -48,7 +48,7 @@ Marque **Similares** num item: o EconomIA procura parecidos da mesma seção da 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/comparar.webp" width="260" alt="Comparar"></p>
 
-**Comparar**, na linha da contagem, deixa marcar de 2 a 6 opções. A IA diz qual levar, se cada marca é boa, quanto custa o que se aproveita de verdade (o osso do frango, a água do congelado) e se o mais barato compensa.
+**Comparar**, na linha da contagem, deixa marcar duas opções ou mais. A IA diz qual levar, se cada marca é boa, quanto custa o que se aproveita de verdade (o osso do frango, a água do congelado) e se o mais barato compensa.
 
 ### Onde comprar (setor)
 

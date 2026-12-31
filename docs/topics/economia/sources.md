@@ -88,7 +88,7 @@ Muito mercado do bairro posta o encarte só no Instagram. O EconomIA olha os pos
 5. **Chave que dura**: em developers.facebook.com/tools/debug/accesstoken, «Estender token de acesso» dá uma que vale mais tempo: o teste do cartão diz até quando. Para uma que não vence, crie um usuário do sistema em business.facebook.com, dê a ele a página e a conta e gere a chave com validade «Nunca» e as mesmas permissões, mais `ads_read`.
 6. No cartão, abra o **Instagram**, cole a chave e toque em **Salvar e testar**. O teste diz até quando ela vale, e a busca avisa quando ela para de valer.
 
-O @ de cada loja vem do mapa ou de você, em **Adicionar site de ofertas**. Só contas comerciais ou de criador podem ser lidas.
+O @ de cada loja vem do mapa ou de você, em **Adicionar site**, na loja. Só contas comerciais ou de criador podem ser lidas.
 
 ### Mercado Livre: categorias
 

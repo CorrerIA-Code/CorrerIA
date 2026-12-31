@@ -78,7 +78,7 @@ O EconomIA procura o produto nas lojas, no InventarIA e, depois, nas quatro base
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/novo-item.webp" width="260" alt="O Novo item"></p>
 
-A partir de 2 letras: primeiro o que já esteve na sua lista, depois os nomes que as lojas usam e uma lista pronta com quase 6.000 itens. A marca também vale: «vanish» sugere *Tira manchas Vanish*. «Sem» e «zero» são o mesmo.
+A partir de 2 letras: primeiro o que já esteve na sua lista, depois os nomes que as lojas usam e uma lista pronta com mais de 6.000 itens. A marca também vale: «vanish» sugere *Tira manchas Vanish*. «Sem» e «zero» são o mesmo.
 
 **Quis dizer…?** aparece quando uma palavra não existe nas lojas: «Álcool de lompeza» vira *Álcool de limpeza*. Toque no nome para trocar. Sem trocar, a busca tenta o corrigido sozinha.
 
@@ -133,7 +133,7 @@ A base é feita por voluntários e tem falhas. **Sem aviso não quer dizer que p
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Cada item mostra uma foto pequena do que foi comprado da última vez. Um toque abre grande, com o preço pago, a loja e o dia.
 
 - Ela vem do consumível no InventarIA: o item «Xampu» acha o «Xampu Lume 400 ml» de lá.
-- **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, nas Ações. Ela vale no lugar da outra. **Tirar a foto** tira. Cabem 80. Ela entra no **Criar backup**, e o **Começar do zero** apaga.
+- **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, nas Ações. Ela vale no lugar da outra. **Tirar a foto** tira. Ela entra no **Criar backup**, e o **Começar do zero** apaga.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/heart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Amados e odiados
 
@@ -237,7 +237,7 @@ Marque **Similares** num item: o EconomIA procura parecidos da mesma seção da 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/comparar.webp" width="260" alt="Comparar"></p>
 
-**Comparar**, na linha da contagem, deixa marcar de 2 a 6 opções. A IA diz qual levar, se cada marca é boa, quanto custa o que se aproveita de verdade (o osso do frango, a água do congelado) e se o mais barato compensa.
+**Comparar**, na linha da contagem, deixa marcar duas opções ou mais. A IA diz qual levar, se cada marca é boa, quanto custa o que se aproveita de verdade (o osso do frango, a água do congelado) e se o mais barato compensa.
 
 ### Onde comprar (setor)
 
@@ -507,7 +507,7 @@ Muito mercado do bairro posta o encarte só no Instagram. O EconomIA olha os pos
 5. **Chave que dura**: em developers.facebook.com/tools/debug/accesstoken, «Estender token de acesso» dá uma que vale mais tempo: o teste do cartão diz até quando. Para uma que não vence, crie um usuário do sistema em business.facebook.com, dê a ele a página e a conta e gere a chave com validade «Nunca» e as mesmas permissões, mais `ads_read`.
 6. No cartão, abra o **Instagram**, cole a chave e toque em **Salvar e testar**. O teste diz até quando ela vale, e a busca avisa quando ela para de valer.
 
-O @ de cada loja vem do mapa ou de você, em **Adicionar site de ofertas**. Só contas comerciais ou de criador podem ser lidas.
+O @ de cada loja vem do mapa ou de você, em **Adicionar site**, na loja. Só contas comerciais ou de criador podem ser lidas.
 
 ### Mercado Livre: categorias
 
