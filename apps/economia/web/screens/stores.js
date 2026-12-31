@@ -420,10 +420,14 @@ function noPriceNotice(c, l){
   if (man) return html`<span class="chip warn">Sem preços</span><span>O site ${host(man.site)} entra na próxima busca</span>`;
   return html`<span class="chip warn">Sem preços</span>${l.site_sem_encarte ? html`<span class="r-l">Não achei encarte em ${host(l.site)}</span>` : ''}`;
 }
-function saveSite(rid, cat, url){
+// o endereço como a pessoa escreve: sem o https, ou o @ do Instagram
+function siteWritten(url){
   url = url.trim();
   if (/^@[A-Za-z0-9._]{2,30}$/.test(url)) url = 'https://www.instagram.com/' + url.slice(1) + '/';
-  if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+  return url && !/^https?:\/\//i.test(url) ? 'https://' + url : url;
+}
+function saveSite(rid, cat, url){
+  url = siteWritten(url);
   if (!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(url)){ toast('Esse endereço não parece um site.'); return false; }
   var name = G[rid].nome, man = state.lojas.adicionar.filter(function(a){ return beginsWith(a.nome, name); })[0];
   if (man){ man.site = url; man.categoria = man.categoria || cat; } else state.lojas.adicionar.push({categoria:cat, nome:name, site:url});
@@ -553,8 +557,7 @@ $('add-store').addEventListener('submit', function(e){
   var other = STORE_OTHER; STORE_OTHER = false;
   var name = $('new-store').value.trim(), msg = $('store-msg');
   if (name.length < 3){ msg.className = 'hint err'; msg.textContent = 'Escreva o nome da loja.'; return; }  // A rua tem o campo dela
-  var site = $('new-store-site').value.trim();
-  if (site && !/^https?:\/\//i.test(site)) site = 'https://' + site;
+  var site = siteWritten($('new-store-site').value);
   if (site && !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(site)){ msg.className = 'hint err'; msg.textContent = 'O site de ofertas não parece um endereço válido.'; return; }
   var newOne = {categoria:$('new-store-cat').value, nome:name}, cepL = mask($('new-store-cep').value), endL = $('new-store-end').value.replace(/\s+/g, ' ').trim();
   if (site) newOne.site = site;

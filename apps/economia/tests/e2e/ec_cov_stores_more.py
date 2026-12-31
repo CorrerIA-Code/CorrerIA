@@ -56,6 +56,13 @@ async def main():
               T.saveSite('merc-azul', 'mercados', 'https://azul.exemplo'); r.push(T.state.lojas.adicionar.map((a) => a.nome + ' ' + a.site)); T.state.lojas.adicionar = had; T.goTo('lista'); return r; }""")
             check(r == [True, False, ["Mercado Azulão https://azulao.exemplo", "Mercado Azul https://azul.exemplo"]], f"a loja de nome parecido é outra ({r})")
 
+            # -- a Nova loja aceita o @ do Instagram, como o Site da linha
+            r = await pg.evaluate("""async () => { const T = ECO_T, had = T.state.lojas.adicionar.slice(); T.goTo('mais', 'lojas'); T.openStore();
+              document.getElementById('new-store').value = 'Mercado Laranja'; document.getElementById('new-store-site').value = '@mercado.laranja';
+              document.getElementById('add-store').requestSubmit(); await dorme(200); const a = T.state.lojas.adicionar.map((x) => x.nome + ' ' + x.site);
+              T.state.lojas.adicionar = had; T.goTo('lista'); return a; }""")
+            check(r == ["Mercado Laranja https://www.instagram.com/mercado.laranja/"], f"a Nova loja com o @ do Instagram ({r})")
+
             # -- o site salvo de novo e pelo @; o preço de clube
             r = await pg.evaluate("""() => { const T = ECO_T, t = document.getElementById('toast'), r = [];
               T.state.lojas.adicionar.push({nome: 'Mercado Azul', site: 'https://velho.exemplo'});
