@@ -41,7 +41,7 @@
     for (const m of EVERYTHING[current]) delete m.confirmar;
     say("eu", text || "Uma foto");
     await new Promise((ok) => setTimeout(ok, 700));
-    const value = /(\d+(?:[.,]\d{1,2})?)/.exec(t);
+    const value = /\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?/.exec(t);  // «1.250» é mil duzentos e cinquenta
     if (/^(sim|pode|confirmo)\b/.test(t) && changeInfo) {
       say("ia", `Feito!\n- ${changeInfo}`, { app: "GerencIA" });
       changeInfo = null;
@@ -50,7 +50,7 @@
       say("ia", "Tudo bem, não fiz nada.");
     } else if (/^(lanca|lancar|gastei|paguei)\b/.test(t) && value) {
       const src = (/\b(?:de|na|no|com)\s+([a-z].*)$/i.exec(text) || [])[1] || "Compra";
-      const brl = Number(value[1].replace(",", ".")).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/\s/g, " ");
+      const brl = Number(value[0].replace(/\.(?=\d{3})/g, "").replace(",", ".")).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/\s/g, " ");
       changeInfo = `Lançado: ${src.charAt(0).toUpperCase() + src.slice(1)} · ${brl} · hoje · Ana`;
       say("ia", `Vou fazer isto:\n- Lançar ${brl} de ${src} hoje\n\nToque em *Sim* para confirmar.`, { app: "GerencIA", confirmar: true, mudanca: `m${Date.now()}` });
     } else {

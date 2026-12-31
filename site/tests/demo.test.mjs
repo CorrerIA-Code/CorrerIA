@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 
@@ -17,4 +18,21 @@ test("a montagem copia tudo o que a casca importa", () => {
   }
   assert.ok(seenItems.size >= 4, [...seenItems].join(" "));
   assert.deepEqual(missing, []);
+});
+
+/** A Conversa da demonstração, com o mínimo da casa gravada. */
+function demoTalk() {
+  const house = { air: {}, leitor: {}, telegram: { people: [] }, quadro: { modelos: [] } };
+  const kept = { "api/estado": house, "api/conversa": { mensagens: [] }, "api/conversas": { conversas: [] }, "api/assuntos": { itens: [] } };
+  const D = { guardado: (route) => kept[route], copia: (v) => JSON.parse(JSON.stringify(v)), grava: {}, le: {} };
+  runInNewContext(read("demo/correria.js"), { window: { DEMONSTRACAO: D }, setTimeout: (go) => go(), URLSearchParams, encodeURIComponent });
+  return async (text) => (await D.grava["api/conversa"]({ texto: text })).mensagens.at(-1).texto.replace(/\s/g, " ");
+}
+
+test("o valor escrito com o ponto do milhar é lido certo", async () => {
+  const says = demoTalk();
+  for (const [text, value] of [["lança 1.250 de aluguel", "R$ 1.250,00 de aluguel"], ["gastei 1.250,90 no mercado", "R$ 1.250,90 de mercado"], ["paguei 45,90 de padaria", "R$ 45,90 de padaria"], ["lança 45.90 de padaria", "R$ 45,90 de padaria"], ["lança 1250 de aluguel", "R$ 1.250,00 de aluguel"]]) {
+    const answer = await says(text);
+    assert.ok(answer.includes(`Lançar ${value} hoje`), `${text}: ${answer}`);
+  }
 });
