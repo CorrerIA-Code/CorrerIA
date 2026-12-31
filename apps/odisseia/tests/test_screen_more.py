@@ -2080,10 +2080,12 @@ class More(unittest.TestCase):
     def test_a_revisao_espera_o_campo_e_a_conexao(self):
         """A revisão a cada 20 s não lê com o foco num campo (o que a pessoa escreve não some) e, sem conexão, não quebra."""
         pg = self.open_(before=lambda p: p.clock.install())
-        S.add({"tipo": "filme", "tmdb": 103, "situacao": "quero"}, "person.beto")
         pg.click("#nav [data-v=buscar]")
-        pg.focus("#b-text")
+        pg.fill("#b-text", "zzz")  # o campo vazio não segura: com ele, a leitura às vezes chegava antes da conferência
+        pg.wait_for_load_state("networkidle")
+        S.add({"tipo": "filme", "tmdb": 103, "situacao": "quero"}, "person.beto")
         pg.clock.fast_forward("00:21")
+        pg.wait_for_load_state("networkidle")
         self.assertNotIn("Farol Distante", pg.inner_text("#app"), "com o foco no campo, espera")
         pg.evaluate("document.activeElement.blur()")
         pg.route("**/api/rev", lambda r: r.abort())
