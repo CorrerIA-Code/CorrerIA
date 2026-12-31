@@ -49,6 +49,15 @@ class WhatIsMissing(unittest.TestCase):
         self.assertEqual(missing("shared/web/parts/about.js", "shared/tests/test_x.py", bumped=("odisseia",)), [])
         self.assertEqual(missing("shared/web/parts/about.js", bumped=("odisseia",)), ["shared/: o código mudou sem nenhum teste junto"])
 
+    def test_the_image_and_the_card_ask_a_version(self):
+        """A base nova que o Dependabot põe no Dockerfile ficava parada até a próxima versão do módulo, sem ninguém saber."""
+        for name in ("Dockerfile", "Dockerfile.amd64", "apparmor.txt", "config.yaml"):
+            self.assertEqual([x.split(":")[0] for x in missing(f"apps/economia/{name}")], ["economia"], name)
+            self.assertEqual(missing(f"apps/economia/{name}", bumped=("economia",)), [], name)
+            self.assertEqual(missing(f"apps/economia/{name}", reasons=("versão",)), [], name)
+        self.assertEqual(missing("apps/gerencia/app/x.py", TEST, "apps/gerencia/Dockerfile", bumped=()), ["gerencia: o código mudou e a versão do config.yaml não subiu"], "uma vez só")
+        self.assertEqual(missing("apps/economia/DOCS.md", "apps/economia/icon.png"), [])
+
     def test_an_extra(self):
         code = "extras/mcp-brasil/server.py"
         self.assertEqual(missing(code), ["mcp-brasil: o código mudou e a versão do config.yaml não subiu", "mcp-brasil: o código mudou sem nenhum teste junto"])

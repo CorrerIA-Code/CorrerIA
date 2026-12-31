@@ -4,6 +4,7 @@
     python3 tools/together.py [de onde compara]        sem dizer, o main do GitHub
 
 - código de um app (ou de shared/, em cada app que usa o arquivo): a versão do config.yaml sobe
+- a imagem de um app (Dockerfile, apparmor.txt) ou a ficha dele (config.yaml): a versão também sobe; sem ela, a casa continua com a de antes
 - código de um app ou de shared/: algum teste dele muda junto
 - um extra (extras/<nome>): o que vai na imagem pede a versão nova, e o código, um teste dele
 - tela de um app: o assunto do manual (docs/topics) e a imagem dela (apps/<app>/docs) mudam junto
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REASON = re.compile(r"^Sem (teste|manual|imagem|versão): *(\S.{9,})$", re.M)
 CODE = re.compile(r"^apps/([a-z]+)/(?:app|web|rootfs|frontend/src)/.+\.(?:py|js|mjs|css|html)$")
 SCREEN = re.compile(r"^apps/([a-z]+)/(?:web|frontend/src)/(?:screens|components)/.+\.js$")
+CARD = re.compile(r"^apps/([a-z]+)/(?:Dockerfile[^/]*|apparmor\.txt|config\.yaml)$")
 EXTRA = re.compile(r"^extras/([a-z-]+)/(?!tests/|tools/|[^/]+\.(?:md|png|in)$).+$")  # o que vai na imagem
 SHARED = re.compile(r"^shared/(?!tests/|testing/).+\.(?:py|js|mjs|css)$")
 
@@ -48,9 +50,11 @@ def missing(files, reasons, bumped, manifest):
     reach = code | {app for f in shared for app in users(manifest, f)}
     common = any(f.startswith("docs/topics/common/") for f in files)
     extras = {m[1] for f in files if (m := EXTRA.match(f))}
+    cards = {m[1] for f in files if (m := CARD.match(f))} - reach
     bad = []
     if "versão" not in reasons:
         bad += [f"{app}: o código mudou e a versão do config.yaml não subiu" for app in sorted(reach | extras) if app not in bumped]
+        bad += [f"{app}: a imagem ou a ficha mudou, e a versão do config.yaml não subiu (sem ela, não chega às casas)" for app in sorted(cards) if app not in bumped]
     if "teste" not in reasons:
         bad += [f"{app}: o código mudou sem nenhum teste junto" for app in sorted(code) if not any(f.startswith(f"apps/{app}/tests/") for f in files)]
         bad += [f"{x}: o código mudou sem nenhum teste junto" for x in sorted(extras) if any(re.match(rf"extras/{x}/\w+\.py$", f) for f in files)
