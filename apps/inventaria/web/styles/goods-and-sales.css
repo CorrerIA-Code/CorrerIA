@@ -127,7 +127,7 @@
 .vendas .sale { padding: 12px 2px; border-top: 1px solid var(--line); }
 .vendas .sale:first-child { border-top: 0; }
 .vendas .sold-t { display: grid; gap: 2px; min-width: 0; }
-.vendas .sold-t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vendas .sold-t b { overflow-wrap: anywhere; }
 .vendas .sold-t span { color: var(--muted); font-size: 14px; }
 .vendas .sold-b { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .vendas .sold-b .btn { min-width: 0; padding-inline: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

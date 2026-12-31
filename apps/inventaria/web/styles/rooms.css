@@ -213,7 +213,7 @@ button.irow { width: 100%; font: inherit; text-align: left; background: none; bo
 .sale-price-list { list-style: none; margin: 0; padding: 4px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface) 92%, var(--ink)); }
 .sale-price-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; }
 .sale-price-list li + li { border-top: 1px solid var(--line-2); } /* Com a --line, a divisória sumia no fundo do quadro escuro */
-.sale-price-list .sale-price-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sale-price-list .sale-price-n { min-width: 0; overflow-wrap: anywhere; } /* o nome inteiro, na linha de baixo quando não cabe */
 .sale-price-list .sale-price-v { flex: none; font-weight: 600; }
 
 /* Conferir um cômodo: os botões embaixo do item, altos para a mão (o Está aqui e o Não achei; terminada, o que fazer com cada um que não achou); no

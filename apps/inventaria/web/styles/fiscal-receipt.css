@@ -19,7 +19,7 @@
 .nfce-pending-i { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); padding-right: 4px; }
 .nfce-pending-go { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 10px 12px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
 .nfce-pending-t { display: grid; gap: 2px; min-width: 0; }
-.nfce-pending-t b { font-size: 15px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nfce-pending-t b { font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
 .nfce-pending-t small { font-size: 13px; color: var(--muted); }
 .nfce-pending-v { font: 700 15px/1 var(--font-c); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .nfce-pending-x { color: var(--muted); }

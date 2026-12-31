@@ -316,6 +316,39 @@ async def groups(r, b):
         await ctx.close()
 
 
+async def whole_names(r, b):
+    """O nome de uma linha sem uma ficha para abrir (o item vendido, o que vai à venda) e o da loja numa nota pendente: inteiro, na linha de baixo."""
+    twins = [f"Conjunto de panelas de cerâmica da cozinha da Ana, {x}" for x in ("o vermelho", "o azul")]
+    for name in twins:
+        r.api("POST", "api/items", {"name": name, "room": "cozinha", "value": 100})
+    ids = [i["id"] for i in r.data()["items"] if i["name"] in twins]
+    r.api("POST", "api/nfce/ler", {"conteudo": nfe("42261212345678000190650020000543211000543212", "Mercado de Exemplo do Bairro das Flores e Filhos", [("LEITE INTEGRAL 1L", 5.9)])})
+    ctx, pg = await r.page(b, "estreito", "light")
+    cut = "(s) => [...document.querySelectorAll(s)].map((e) => [e.textContent, e.scrollWidth > e.clientWidth + 1, e.getClientRects().length > 0])"
+    await r.open(pg, "#/", "#view .sec")
+    await pg.click('.tabbar [data-act="add-menu"]')
+    await pg.locator("dialog[open]", has_text="Nota fiscal").get_by_text("Nota fiscal").first.click()
+    await pg.click(".nfce-pending summary")
+    names = await pg.evaluate(cut, ".nfce-pending-t b")
+    r.check(names and all(x[1:] == [False, True] for x in names), f"o nome da loja de cada nota pendente, inteiro ({names})")
+    await r.open(pg, "#/itens", "#results .irow")
+    await pg.locator('[data-act="sel-start"]').first.click()
+    for i in ids:
+        await pg.click(f'.irow.selr[data-id="{i}"]')
+    await pg.click('[data-act="sel-venda"]')
+    await pg.wait_for_selector("dialog.modal [data-vp-lista] li")
+    names = await pg.evaluate(cut, "dialog.modal .sale-price-n")
+    r.eq(sorted(names), sorted([t, False, True] for t in twins), "Pôr à venda: o nome inteiro de cada um, ao lado do preço")
+    for i in ids:
+        r.api("POST", f"api/items/{i}/sell", {"value": 80, "when": "2026-11-01"})
+    await r.open(pg, "#/vendas", ".mscreen.vendas .sold")
+    await pg.click(".mscreen.vendas .sold > summary")
+    names = await pg.evaluate(cut, ".sold-t b")
+    r.eq(sorted(names), sorted([t, False, True] for t in twins), "os Vendidos: o nome inteiro em cima do Desfazer e do Apagar")
+    r.check(await pg.evaluate(OVERFLOW), "e nada passa da largura")
+    await ctx.close()
+
+
 async def body(r, p):
     file = os.path.join(TMP, "resolvia-telas.json")
     with open(file, "w", encoding="utf-8") as f:
@@ -344,6 +377,7 @@ async def body(r, p):
     await top_edge(r, b)
     await groups(r, b)
     await long_room(r, b)
+    await whole_names(r, b)
     await b.close()
 
 
