@@ -56,6 +56,7 @@ describe("ai: um item de cada tipo", () => {
     assert.equal(cleanItem({ item: { title: "Xarope", times: "08:00", days: -2 } }, "remedio").days, 0);
     assert.deepEqual(cleanItem({ item: { title: "Luz", value: "123,456", date: "2026-11-10", repeat: "monthly" } }, "conta"), { title: "Luz", value: 123.46, date: "2026-11-10", repeat: "monthly", notes: "" });
     assert.deepEqual(cleanItem({ item: { title: "Luz", value: "caro", repeat: "weekly" } }, "conta"), { title: "Luz", value: 0, date: "", repeat: "", notes: "" });
+    for (const [value, to] of [[1250.5, 1250.5], ["1.250,50", 1250.5], ["R$ 1.250", 1250], ["1.250", 1250], ["123.45", 123.45], ["-5", 0], [null, 0]]) assert.equal(cleanItem({ item: { title: "Luz", value } }, "conta").value, to, String(value));
     assert.deepEqual(cleanItem({ item: { title: "Regar", time: "", period: "noite", repeat: "weekly", weekdays: [4, 1, 1, 9, "2"] } }, "rotina"), { title: "Regar", time: "", period: "noite", repeat: "weekly", weekdays: [1, 2, 4], date: "", notes: "" });
     assert.deepEqual(cleanItem({ item: { title: "Regar", time: "07:00", period: "manha", repeat: "daily", weekdays: [1] } }, "rotina"), { title: "Regar", time: "07:00", period: "", repeat: "daily", weekdays: [], date: "", notes: "" });
     assert.deepEqual(cleanItem({ item: { title: "Filtro", every_n: 6, every_unit: "meses", last: "2026-05-01", description: "Refil" } }, "manutencao"), { title: "Filtro", every_n: 6, every_unit: "meses", last: "2026-05-01", warranty_until: "", notes: "Refil" });

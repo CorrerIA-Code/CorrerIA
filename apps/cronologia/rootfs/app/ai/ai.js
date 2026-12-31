@@ -8,7 +8,7 @@ import { AiBase, coded, withMemories, MATERIAL_ONLY, materialOnly } from "../sha
 import { isCentral, hubLeft } from "../shared/correria.js";
 import { cleanMedCtx, medInfoInstructions, cleanMedInfo } from "./medicine-info.js";
 import { known, toRead } from "../services/vaccine-rules.js";
-import { foldText } from "../services/kinds.js";
+import { foldText, parseMoney } from "../services/kinds.js";
 import { replyOf } from "../shared/chat-text.js";
 import { NAME } from "../shared/text-sizes.js";
 import { readInParts } from "../shared/reading-parts.js";
@@ -294,8 +294,9 @@ export function cleanItem(raw, kind) {
     return { title, dose: stripNumbers(str(e.dose, 120)), times, date: normDate(e.date), days: integer(e.days, 3_650), valid_until: normDate(e.valid_until), notes };
   }
   if (kind === "conta") {
-    const v = Number(String(e.value ?? "").replace(",", "."));
-    return { title, value: Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0, date: normDate(e.date), repeat: ["monthly", "yearly"].includes(e.repeat) ? e.repeat : "", notes };
+    // o número, ou o texto como está na conta: «R$ 1.250,00»
+    const value = typeof e.value === "string" ? parseMoney(e.value) : Math.round((Number(e.value) || 0) * 100) / 100;
+    return { title, value: value > 0 ? value : 0, date: normDate(e.date), repeat: ["monthly", "yearly"].includes(e.repeat) ? e.repeat : "", notes };
   }
   if (kind === "rotina") {
     const repeat = ["daily", "weekly", "monthly"].includes(e.repeat) ? e.repeat : "";
