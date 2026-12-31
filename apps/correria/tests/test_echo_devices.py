@@ -101,7 +101,7 @@ class Apps:
     """O EconomIA e o ResolvIA de mentira, pelas ferramentas deles."""
 
     def __init__(self):
-        self.purchases, self.tasks, self.requests, self.n, self.outside, self.no = {}, {}, [], 0, False, ()
+        self.purchases, self.tasks, self.requests, self.n, self.outside, self.no, self.muted = {}, {}, [], 0, False, (), False
 
     def __call__(self, app, name, a):
         if self.outside:
@@ -120,6 +120,8 @@ class Apps:
         elif name == "tirar_da_lista":
             self.purchases.pop(k)
         elif name == "tarefas":
+            if self.muted:
+                return json.dumps({"encontradas": 0, "listas_sem_resposta": ["Casa"], "tarefas": []})
             return json.dumps({"tarefas": [{"id": i, "texto": t, "situacao": "concluída" if f else "pendente"} for i, (t, f) in self.tasks.items()]})
         elif name == "criar_tarefa":
             self.n += 1
@@ -221,6 +223,20 @@ class TheLists(unittest.TestCase):
         self.a.tasks.pop("todo.casa:1")
         self.back(2)
         self.assertEqual(self.sides("tarefas"), ([("ligar para o beto", True)], []), "o feito sai de um lado e fica no outro")
+
+    def test_a_lista_de_tarefas_que_nao_respondeu(self):
+        """Com o Home Assistant reiniciando, a lista vem vazia: as tarefas saíam da Alexa como se alguém as tivesse apagado."""
+        self.op["compras"] = False
+        self.a.tasks = {"todo.casa:a": ("Trocar o filtro", False), "todo.casa:b": ("Regar as plantas", False)}
+        self.back()
+        self.assertEqual(len(self.c.l["tarefas"]), 2)
+        self.a.muted = True
+        self.back(4)
+        self.assertEqual((len(self.c.l["tarefas"]), self.home.summary()["listas"]), (2, {"tarefas": "O ResolvIA não respondeu."}))
+        self.a.muted = False
+        self.t[0] += X.AFTER_ERROR
+        self.home.check()
+        self.assertEqual((self.sides("tarefas")[0], self.home.summary()["listas"]), (self.sides("tarefas")[1], {"tarefas": ""}))
 
     def test_o_que_da_errado(self):
         self.a.purchases = {f"item {n}": (f"Item {n}", False) for n in range(6)}

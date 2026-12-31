@@ -17,7 +17,7 @@ import wave
 
 from data import tables
 from integrations import alexa
-from integrations.apps import ToolError
+from integrations.apps import AppError, ToolError
 from shared import safe_files
 from shared.text import fold_keep_spaces
 
@@ -157,6 +157,8 @@ class Tasks:
 
     def items(self):
         r = json.loads(self.use(self.app, "tarefas", {"lista": self.item_list, "situacao": "todas", "limite": 500}))
+        if r.get("listas_sem_resposta"):  # vazia porque o Home Assistant não respondeu: igualar apagaria tudo da Alexa
+            raise AppError("a lista não respondeu")
         return {t["id"]: (t["texto"], t["situacao"] != "pendente") for t in r["tarefas"]}
 
     def by(self, text):
