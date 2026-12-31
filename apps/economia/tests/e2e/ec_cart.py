@@ -5,7 +5,7 @@ import json
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, SHOTS, App, check, page, prod, summary
+from base_e2e import CEP, SHOTS, App, check, new_entry, page, prod, summary
 
 REQUESTS = []
 
@@ -59,6 +59,27 @@ async def main():
                 check(t in dlg, f"na janela: {t}")
             check("Só uma simulação" not in dlg, f"1.128.0: sem a frase 'Só uma simulação' ({dlg})")
             await pg.locator("#window .window").screenshot(path=SHOTS + "/ec-carrinho.png")
+            await pg.click("#window-x")
+            # O site da loja demora, e a pessoa foi pôr um item na lista: a janela do carrinho não toma o lugar da dela
+            await pg.evaluate("() => { const f = window.fetch; window.fetch = (u, o) => (u === 'api/carrinho' ? new Promise((ok) => { window.arrives = ok; }).then(() => f(u, o)) : f(u, o)); }")
+            await bt.first.click()
+            await pg.click('.tabbar [data-view="lista"]')
+            await new_entry(pg)
+            await pg.fill("#new-item", "Sabão de coco")
+            asked = len(REQUESTS)
+            await pg.evaluate("() => window.arrives()")
+            for _ in range(40):
+                if len(REQUESTS) > asked: break
+                await pg.wait_for_timeout(100)
+            await pg.wait_for_timeout(600)
+            here = [await pg.text_content("#window-heading-txt"), await pg.locator("#new-item").is_visible() and await pg.input_value("#new-item"), await pg.text_content("#toast")]
+            check(here == ["Novo item", "Sabão de coco", "O carrinho no Giassi está pronto. Toque em Simular carrinho para ver."], f"a janela aberta fica, e o aviso diz onde ver ({here})")
+            await pg.fill("#new-item", "") if here[1] else None
+            await pg.click("#window-x")
+            await pg.click('.tabbar [data-view="roteiro"]')
+            await bt.first.click()
+            await pg.wait_for_function("() => document.getElementById('window-heading-txt').textContent === 'Carrinho no Giassi'")
+            check(len(REQUESTS) == asked + 1, f"o que já veio aparece na hora, sem pedir de novo ({len(REQUESTS) - asked})")
             await pg.click("#window-x")
             # O Incluir o que acabou no InventarIA (que foi para o Agora, no Acabando no InventarIA) e o Pedir online saíram da Preparação, também
             # com os consumíveis ligados

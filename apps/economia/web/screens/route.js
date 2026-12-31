@@ -2,7 +2,7 @@
 import { errorMsg, toast } from "../api/server.js";
 import { IC_PICK, icPick } from "../components/icons.js";
 import { T_IC, groupIcons } from "../components/title-icons.js";
-import { openDialog } from "../components/window.js";
+import { DLG, openDialog } from "../components/window.js";
 import { $, arr, brl } from "../core/boot.js";
 import { save } from "../core/save.js";
 import { G, STORE, MODE, NONE_OF_THEM, state, example, ui } from "../core/state.js";
@@ -196,12 +196,21 @@ function htmlCart(j){
   h = doMerge(h, arr(j.sem_produto).length ? html`<p class="hint">Sem o produto achado no site: ${j.sem_produto.join(', ')}.</p>` : '');
   return h;
 }
+var CART_READY = {};  // id da parada -> {de: os itens do pedido, j: a resposta} do carrinho que ficou pronto com outra janela aberta
+function showCart(j){ openDialog('Carrinho no ' + j.loja, 'roteiro', htmlCart(j), null, true); }
 function simulatesCart(id){
   if (simulating[id] || !G[id]) return;
+  var asked = JSON.stringify(CART[id]), ready = CART_READY[id];
+  delete CART_READY[id];
+  if (ready && ready.de === asked){ showCart(ready.j); return; }
   simulating[id] = true; renderItinerary();
   fetch('api/carrinho', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({loja: G[id].nome, itens: CART[id]})})
     .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'O site da loja não respondeu. Tente de novo.'); return j; }); })
-    .then(function(j){ openDialog('Carrinho no ' + j.loja, 'roteiro', htmlCart(j), null, true); })
+    .then(function(j){
+      if (!DLG){ showCart(j); return; }
+      CART_READY[id] = {de:asked, j:j};  // por cima de outra janela, o que se escreve nela sumiria
+      toast('O carrinho no ' + j.loja + ' está pronto. Toque em Simular carrinho para ver.');
+    })
     .catch(function(e){ toast(errorMsg(e)); })
     .then(function(){ delete simulating[id]; renderItinerary(); });
 }

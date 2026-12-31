@@ -23,7 +23,7 @@ O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar o
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/simular-carrinho.webp" width="260" alt="O carrinho no site da loja"></p>
 
-Numa parada numa loja com busca direta no site: o EconomIA põe os itens no carrinho do site, sem comprar nada. A janela mostra o preço de agora, o total, o frete para entregar e para retirar, as promoções e o que está fora do estoque. O CEP precisa ser o da sua rua: com o geral da cidade (o que termina em 000), as lojas não atendem.
+Numa parada numa loja com busca direta no site: o EconomIA põe os itens no carrinho do site, sem comprar nada. A janela mostra o preço de agora, o total, o frete para entregar e para retirar, as promoções e o que está fora do estoque. O CEP precisa ser o da sua rua: com o geral da cidade (o que termina em 000), as lojas não atendem. Se o site demorar e você abrir outra janela, um aviso diz quando o carrinho ficar pronto: toque em **Simular carrinho** de novo para ver.
 
 ### A lista cabe no mês?
 
