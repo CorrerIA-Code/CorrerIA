@@ -11,7 +11,7 @@ export const ScoreHistory = (Base) =>
     _renderHistory(s) {
       const h = s.history || [];
       if (!h.length) return nothing;
-      const list = this._allHistory ? h : h.slice(0, 10);
+      const list = this._allHistory || this._searching("recompensas") ? h : h.slice(0, 10); // O Procurar olha todos
       const wins = {};
       for (const x of h) if (x.winner) wins[x.winner] = (wins[x.winner] || 0) + 1;
       return html`<div class="panel history" data-results>

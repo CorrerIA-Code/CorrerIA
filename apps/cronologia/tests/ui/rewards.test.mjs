@@ -760,6 +760,14 @@ describe("Recompensas: the Histórico and the Extrato of a past period", () => {
     assert.equal(new App()._renderHistory(SCORE({ history: undefined })), nothing);
     const many = SCORE({ history: Array.from({ length: 12 }, (_, i) => ({ ...hist[0], key: `k${i}` })) });
     assert.equal(controls(new App({ score: many })._renderHistory(many)).filter((c) => /hist-open/.test(c.attrs)).length, 10, "the last 10");
+    // Com o Procurar escrito, todos entram: o prêmio de um período antigo também se acha
+    many.history[11].reward = "Passeio no parque";
+    const seeking = new App({ score: many });
+    seeking._search = { recompensas: "passeio" };
+    assert.match(text(seeking._renderHistory(many)), /Passeio no parque/);
+    assert.doesNotMatch(text(seeking._renderHistory(many)), /Ver mais/);
+    seeking._search = {};
+    assert.match(text(seeking._renderHistory(many)), /Ver mais/);
   });
 
   it("a tap opens the Extrato of that period: its result and all its lines, page after page (1.130.2: no Ver mais)", async () => {
