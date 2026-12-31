@@ -507,7 +507,7 @@ Só conversa quem você ligar. Quem administra liga uma pessoa por vez:
 - Pergunte e peça como na Conversa: «o que vence esta semana?», «põe leite na lista», «liga a luz da sala». A IA fala só dos módulos: não pesquisa na internet nem abre páginas.
 - **O Sim e o Não**: a mudança que precisa deles chega com os dois botões embaixo. Escrever «sim» ou «não» também vale. O botão de uma mensagem antiga não confirma outra mudança.
 - **Áudio**: o CorrerIA ouve a mensagem de voz pela fala para texto escolhida no **Falar**.
-- **Fotos e PDFs**, até 6 juntos, com o pedido na legenda da primeira. Vídeo, figurinha e localização não são entendidos.
+- **Fotos e PDFs**, quantos precisar, com o pedido na legenda da primeira. Vídeo, figurinha e localização não são entendidos.
 - **Rondas**: mande **ronda** ou `/ronda`. As etapas chegam com os botões **Próxima** e **Sair da ronda**.
 - **É golpe?**: encaminhe a mensagem suspeita ao bot.
 - Cada pessoa alcança só os módulos que o login dela abre (veja **Quem abre este módulo**).
@@ -602,7 +602,6 @@ O contrário do conector: traz para a **Conversa**, o WhatsApp e o Telegram as f
 - Ler é na hora. O que muda espera o **Sim**. **Fazer sem pedir o Sim** libera as ferramentas que você escolher. Abrir, destrancar, apagar, reiniciar e o alarme sempre esperam; se a IA leu algo de fora naquele pedido, tudo espera.
 - De início, só quem administra usa. **Liberar para a casa toda** abre para os outros. As IAs conectadas e o assistente de voz não usam.
 - Não funciona o MCP que só entra com uma conta, sem token, o que roda como um programa no computador, sem endereço, nem um token num endereço de fora sem `https`.
-- De cada MCP entram até 200 ferramentas.
 
 ### MCP Brasil
 
