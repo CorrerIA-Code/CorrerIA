@@ -1,10 +1,12 @@
 // Quem escreve no Agora (frontend/src/screens/notebook-paper.js, components/ink.js e core/save.js), sem navegador: a hora de outro bloco não troca a
-// folha debaixo das mãos, a folha nova aberta com o teclado, marcar com a conexão caída e o campo que some com o foco nele. Uma casa inventada.
+// folha debaixo das mãos, a folha nova aberta com o teclado, marcar um item comprido ou com a conexão caída e o campo que some com o foco nele. Uma casa inventada.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import "./_lit.mjs";
 import { server, with_ } from "./_screen.mjs";
 import { buildSchedule } from "../rootfs/app/services/schedule.js";
+import { Store } from "../rootfs/app/data/store.js";
+import { tmpDir, fakeLog } from "./_helpers.mjs";
 import { byCreated } from "../frontend/src/helpers/util.js";
 
 const { NotebookPaper } = await import("../frontend/src/screens/notebook-paper.js");
@@ -26,8 +28,8 @@ class Notebook extends with_(NotebookPaper, InkMixin, SaveMixin) {
       app: {},
       blocks: [{ id: "treino", name: "Treino", times: ["08:00"], order: 0 }, { id: "mercado", name: "Mercado", times: ["09:00"], order: 1 }],
       pages: [
-        { id: "t1", block: "treino", text: "Aquecer\nCorrer", times: [], created: 1, updated: 1 },
-        { id: "m1", block: "mercado", text: "☐ Pão\n☐ Leite\n☐ Ovos", times: [], created: 2, updated: 1 },
+        { id: "corrida1", block: "treino", text: "Aquecer\nCorrer", times: [], created: 1, updated: 1 },
+        { id: "pao0001", block: "mercado", text: "☐ Pão\n☐ Leite\n☐ Ovos", times: [], created: 2, updated: 1 },
       ],
       marks: {},
       wifi: {},
@@ -79,14 +81,30 @@ describe("a hora de outro bloco com alguém escrevendo no Agora", () => {
   it("a folha não troca enquanto se escreve, também na página da direita do caderno aberto; troca quando a escrita acaba", () => {
     for (const parts of [[""], ["l", "r"]]) {
       const c = new Notebook();
-      assert.deepEqual(c._pad, { block: "treino", page: "t1" });
+      assert.deepEqual(c._pad, { block: "treino", page: "corrida1" });
       c.editores = parts.map(editor);
       c.renderRoot.activeElement = c.editores.at(-1);
       c._tickAt(9, 0);
-      assert.deepEqual(c._pad, { block: "treino", page: "t1" }, `${parts.length} páginas`);
+      assert.deepEqual(c._pad, { block: "treino", page: "corrida1" }, `${parts.length} páginas`);
       c.renderRoot.activeElement = null;
       c._tickAt(9, 1);
-      assert.deepEqual(c._pad, { block: "mercado", page: "m1" });
+      assert.deepEqual(c._pad, { block: "mercado", page: "pao0001" });
+    }
+  });
+});
+
+describe("marcar no Agora um item comprido", () => {
+  it("de mais de 200 letras, ele continua marcado depois que o servidor guarda, e um toque desmarca", async () => {
+    const store = new Store(tmpDir(), fakeLog());
+    const c = new Notebook({ markLine: (...x) => store.markLine(...x) });
+    const item = `Separar para a viagem: ${Array.from({ length: 40 }, (_, i) => `coisa ${i}`).join(", ")}`;
+    c._data.pages[1].text = `☐ ${item}\n☐ Pão`;
+    store.replaceAll({ ...c._data, version: 1 });
+    c._tickAt(9, 0);
+    for (const lines of [[item], []]) {
+      await c._markLine(c._page("pao0001"), 0);
+      c._data = { ...c._data, marks: store.data.marks };
+      assert.deepEqual([...c._marksOf("pao0001")], lines);
     }
   });
 });
@@ -97,17 +115,17 @@ describe("marcar no Agora com a conexão caída", () => {
     const c = new Notebook({ markLine: () => new Promise((ok, no) => fails.push(() => no(new Error("Sem conexão com o MemorIA")))) });
     c._tickAt(9, 0);
     const at = c._occ();
-    c._data = { ...c._data, marks: { m1: { at, lines: ["Ovos"] }, t1: { at: "2026-05-12T08:00", lines: ["x"] } } };
-    const ticks = [0, 1].map((n) => c._markLine(c._page("m1"), n));
-    assert.deepEqual([...c._marksOf("m1")], ["Ovos", "Pão", "Leite"], "na hora");
+    c._data = { ...c._data, marks: { pao0001: { at, lines: ["Ovos"] }, corrida1: { at: "2026-05-12T08:00", lines: ["x"] } } };
+    const ticks = [0, 1].map((n) => c._markLine(c._page("pao0001"), n));
+    assert.deepEqual([...c._marksOf("pao0001")], ["Ovos", "Pão", "Leite"], "na hora");
     for (const f of fails) f();
     await Promise.all(ticks);
-    assert.deepEqual(c._data.marks, { t1: { at: "2026-05-12T08:00", lines: ["x"] }, m1: { at, lines: ["Ovos"] } });
+    assert.deepEqual(c._data.marks, { corrida1: { at: "2026-05-12T08:00", lines: ["x"] }, pao0001: { at, lines: ["Ovos"] } });
     assert.deepEqual(c.toasts, Array(2).fill("Não consegui marcar: Sem conexão com o MemorIA"));
-    const undo = c._markLine(c._page("m1"), 2);
-    assert.equal(c._marksOf("m1").size, 0);
+    const undo = c._markLine(c._page("pao0001"), 2);
+    assert.equal(c._marksOf("pao0001").size, 0);
     fails.at(-1)();
     await undo;
-    assert.deepEqual([...c._marksOf("m1")], ["Ovos"], "a que ia sair volta");
+    assert.deepEqual([...c._marksOf("pao0001")], ["Ovos"], "a que ia sair volta");
   });
 });

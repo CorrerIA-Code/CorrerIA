@@ -84,7 +84,7 @@ function cleanMarks(raw, pageIds, now = Date.now()) {
   for (const [id, m] of Object.entries(raw)) {
     if (!pageIds.has(id) || !m || !OCC_RE.test(m.at) || !Array.isArray(m.lines)) continue;
     if (!(now - occTime(m.at) < 3 * 864e5)) continue;
-    const lines = [...new Set(m.lines.filter((l) => typeof l === "string").map((l) => l.replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean))];
+    const lines = [...new Set(m.lines.filter((l) => typeof l === "string").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean))];
     if (lines.length) out[id] = { at: m.at, lines };
   }
   return out;
@@ -662,7 +662,7 @@ export class Store extends StoreBase {
     if (!this.page(pageId)) fail("a folha não existe mais");
     if (!OCC_RE.test(String(at || ""))) fail("horário inválido");
     if (!Array.isArray(lines)) fail("linhas inválidas");
-    const clean = [...new Set(lines.filter((l) => typeof l === "string").map((l) => l.replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean))];
+    const clean = [...new Set(lines.filter((l) => typeof l === "string").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean))];
     const all = cleanMarks(this.data.marks, new Set(this.data.pages.map((p) => p.id)));
     delete all[pageId];
     if (clean.length) all[pageId] = { at, lines: clean };
@@ -680,7 +680,7 @@ export class Store extends StoreBase {
     if (typeof line !== "string") fail("linha inválida");
     const m = (this.data.marks || {})[pageId];
     const set = new Set(m && m.at === at ? m.lines : []);
-    const key = line.replace(/\s+/g, " ").trim().slice(0, 200);
+    const key = line.replace(/\s+/g, " ").trim();
     if (on) set.add(key);
     else set.delete(key);
     return this.saveMarks(pageId, at, [...set]);
