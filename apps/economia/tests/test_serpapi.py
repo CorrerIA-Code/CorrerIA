@@ -7,6 +7,7 @@ import re
 import threading
 import time
 import unittest
+import unittest.mock
 
 from support import APP, Scenario, category
 import facade
@@ -53,6 +54,21 @@ class SerpApiTests(Scenario):
         self.assertIn("12 de 250", r["msg"])
         self.assertEqual(r["cota"]["restam"], 238)
         self.assertEqual(S.serpapi_status()["cota"]["usadas"], 12)
+
+        # o mês do plano virou sem ninguém testar a chave: a conta recomeça, e as buscas seguintes contam no mês novo
+        with unittest.mock.patch.object(S, "today_br", lambda: "2026-12-31"):
+            S.write_json(S.SERPAPI_CACHE, {"_conta": {"mes": 250, "usadas": 250, "restam": 0, "renova": "2027-01-31"}})
+            self.assertEqual(S.serpapi_status()["cota"]["restam"], 0, "ainda no mês dele")
+        for day, renews in (("2027-01-31", "2027-02-28"), ("2027-02-10", "2027-02-28"), ("2027-03-31", "2027-04-30"), ("2028-01-01", "2028-01-31")):
+            with unittest.mock.patch.object(S, "today_br", lambda d=day: d):
+                c = S.serpapi_status()["cota"]
+                self.assertEqual((c["usadas"], c["restam"], c["renova"]), (0, 250, renews), day)
+        with unittest.mock.patch.object(S, "today_br", lambda: "2027-02-10"):
+            lj.route_list["/serpapi"] = lambda p: {"organic_results": []}
+            S.serpapi_search({"engine": "amazon"}, cache_key="x")
+            S.serpapi_search({"engine": "amazon"}, cache_key="y")
+            c = S.serpapi_status()["cota"]
+            self.assertEqual((c["usadas"], c["restam"]), (2, 248))
 
         # fallback plan_searches_left sem this_month_usage e sem saldo
         lj.route_list["/serpapi/account"] = lambda p: {"searches_per_month": 250, "plan_searches_left": 0}
