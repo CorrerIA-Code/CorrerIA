@@ -317,7 +317,7 @@ export const SelectionMixin = (Base) => class extends Base {
             </div>
             ${f.setExt && e
               ? html`<input type="text" class="ext-who" maxlength="${NAME}" .value=${e === true ? "" : e} placeholder="Quem? Eletricista, assistência técnica…" aria-label="Quem vai fazer"
-                  @input=${(ev) => this._setForm({ ext: ev.target.value.replace(/\s+/g, " ").trim().slice(0, 60) || true })} />`
+                  @input=${(ev) => this._setForm({ ext: ev.target.value.replace(/\s+/g, " ").trim().slice(0, NAME) || true })} />`
               : nothing}
           </div>`
         : nothing}

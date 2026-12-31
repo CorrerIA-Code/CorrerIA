@@ -4,6 +4,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, click, fire, labels, fakeHass, hostOf } from "./_lit.mjs";
 import { ExternalMixin } from "../frontend/src/components/external.js";
+import { SelectionMixin } from "../frontend/src/screens/selection.js";
+import { dashboard } from "./_panel.mjs";
 import { SplitMixin } from "../frontend/src/components/split-tasks.js";
 import { RepairsMixin } from "../frontend/src/screens/who-repaired.js";
 import { F } from "../frontend/src/helpers/util.js";
@@ -66,6 +68,23 @@ describe("external: the item sheet (Quem faz)", () => {
     assert.equal(p._form.ext, "Eletricista João");
     click(p._renderExternalField(p._form), "Nós mesmos");
     assert.equal(p._form.ext, null);
+  });
+  it("um nome comprido não perde o fim, no campo da tarefa, no de Alterar várias e em quem o renomeia", async () => {
+    const long = "Assistência técnica autorizada do ar-condicionado da sala, com o Beto";
+    assert.ok(long.length > 60);
+    const p = panel({ "todo.casa": { "limpar o ar": long } }, { "resolvia/external/set": {} });
+    p._form = { ext: true };
+    fire(p._renderExternalField(p._form), "Quem vai fazer", "input", { target: { value: long } });
+    assert.equal(p._form.ext, long);
+    const kept = p._externalRaw("todo.casa", "Limpar o ar");
+    await p._saveTaskExternal("todo.casa", "Limpar o ar da sala", { ext: kept, extOrig: kept }, "Limpar o ar");
+    assert.equal(p.hass.calls.at(-1).value, long);
+    const b = new (SelectionMixin(dashboard().constructor))();
+    b.hass = { states: {}, resolvia: {}, callWS: async () => ({}) };
+    b._bulkRows = () => [{ l: { id: "todo.casa", name: "Casa", features: 127, items: [] }, i: { summary: "Limpar o ar" } }];
+    b._form = { setExt: true, ext: true, rooms: [], equips: [] };
+    fire(b._renderBulkSheet(), "Quem vai fazer", "input", { target: { value: long } });
+    assert.equal(b._form.ext, long);
   });
   it("2.84.0: on every list, also a plain one without dates and notes (the Alexa one)", () => {
     const p = panel();

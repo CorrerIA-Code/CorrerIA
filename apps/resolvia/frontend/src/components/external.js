@@ -12,7 +12,7 @@ import { NAME } from "../../../rootfs/app/shared/text-sizes.js";
 
 
 /** What the server keeps: true, the name of who does it, or nothing. */
-const clean = (v) => (v === true ? true : typeof v === "string" && v.trim() ? v.replace(/\s+/g, " ").trim().slice(0, 60) : null);
+const clean = (v) => (v === true ? true : typeof v === "string" && v.trim() ? v.replace(/\s+/g, " ").trim().slice(0, NAME) : null);
 
 export const ExternalMixin = (Base) =>
   class extends Base {
