@@ -26,6 +26,7 @@ import { LF, typeEach, writtenDoc, readDoc, round2 } from "../screens/entry-form
 import { FMETA, goalSource, goalProgText } from "../screens/goals.js";
 import { loadAssets } from "../screens/house-goods.js";
 import { refreshLiveDiscounts } from "../screens/income-deductions.js";
+import { quantityMoved, quantityTyped } from "../screens/investment-quantity.js";
 import { AP, F, TR, helpsForm, applyHelp, applyLabel, partsTotal, transferLabel, transferHelp } from "../screens/investment-form.js";
 import { numOp } from "../screens/opportunities.js";
 import { AJ, FC, PF, PG, ajText, statementDiffHTML, statementByKey } from "../screens/pay.js";
@@ -176,6 +177,7 @@ document.addEventListener('input', ev => {
     if (k === 'tipo' || k === 'indexador') renderSheet();
     return;
   }
+  if (el.dataset.qty) { quantityTyped(el); return; }
   if (el.dataset.tr && TR) {
     const dig = el.value.replace(/\D/g, '').slice(0, 13);
     const before = TR.valor;
@@ -186,6 +188,7 @@ document.addEventListener('input', ev => {
     if (was !== e) { renderSheet(); const v = $('#transfer-v'); if (v) { v.focus(); v.setSelectionRange(v.value.length, v.value.length); } return; }
     if (aj) draw(transferHelp(), aj);
     if (b) draw(transferLabel(), b);
+    quantityMoved(src, -TR.valor); quantityMoved(S.d.investimentos.find(i => i.id === TR.para), TR.valor);
     return;
   }
   if (el.dataset.hf === 'cada' && HF) { typeEach(HF, el); HF.erroCada = false; followSchedule(); return; }
@@ -206,6 +209,7 @@ document.addEventListener('input', ev => {
       el.value = dig ? NF2.format(n) : '';
       if (inv && aj) draw(applyHelp(todayValue(inv)), aj);
       if (b) draw(applyLabel(), b);
+      quantityMoved(inv, AP.valor);
     } else { AP.data = el.value; renderSheet(); }  // Em LCI e LCA, a data pode mudar o imposto
     return;
   }
@@ -260,6 +264,7 @@ document.addEventListener('input', ev => {
   if (el.dataset.pg && PG) {
     const target = PG;
     target.valor = typeValue(el);
+    quantityMoved(S.d.investimentos.find(i => i.id === target.inv), target.valor);
     return;
   }
   if (el.dataset.da && OF) {
@@ -298,6 +303,7 @@ document.addEventListener('input', ev => {
     const k = el.dataset.lf;
     if (k === 'valor') {
       LF.valor = typeValue(el);
+      quantityMoved(S.d.investimentos.find(i => i.id === LF.investimento), LF.valor);
       delete LF.erros.valor;
       if (LF.descontos.length) refreshLiveDiscounts();
       if (LF.repete === 'parcelado') renderSheetLater();

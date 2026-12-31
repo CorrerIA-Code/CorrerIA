@@ -96,6 +96,7 @@ import "./screens/settings.js";
 import "./components/ai-usage.js";
 import "./screens/settings-data.js";
 import "./components/sheet.js";
+import "./screens/investment-quantity.js";
 import "./screens/investment-form.js";
 import "./components/side-state.js";
 import "./shared/side-menu.js";

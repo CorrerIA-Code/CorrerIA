@@ -7,6 +7,7 @@ from integrations import stock_quotes, cvm, fund_quotas
 from services import house_goods as bens_mod
 from services import piggy_bank
 from services import financing
+from services import investment_quantity
 from services import investment_tax
 from integrations import shared_data
 from services import emergency_fund
@@ -233,9 +234,11 @@ def _set_value(d, inv, a, today):
     if new_item < 0:
         raise definitions.ToolError(f"O resgate é maior que o valor de hoje ({values._brl(before)}).")
     calc.set_value(inv, new_item, today, ind, fix_up, today)
-    diff = round(new_item - before, 2)
+    diff, had = round(new_item - before, 2), calc.num(inv.get("qtd"))
+    if k != "saldo":  # o saldo é o preço de hoje; o aporte e o resgate mudam quanto se tem
+        investment_quantity.move(inv, diff, 0 if new_item == 0 else None)
     obs = "sem mudança" if abs(diff) < 0.005 else f"{'aporte' if diff > 0 else 'resgate'} de {values._brl(abs(diff))}"
-    return f"{values._brl(before)} → {values._brl(new_item)} ({obs})."
+    return f"{values._brl(before)} → {values._brl(new_item)} ({obs})." + investment_quantity.moved_text(inv, had)
 
 
 def _inv(d, v, field="id"):
@@ -261,17 +264,19 @@ def _transfer_inv(d, a, today):
         v = values._value(a.get("valor"))
     if not v > 0 or v > current + 0.005:
         raise definitions.ToolError(f"O valor passa do que há em {src.get('nome', '')} hoje ({values._brl(current)}).")
-    everything = abs(v - current) < 0.005
+    everything, had = abs(v - current) < 0.005, [(i, calc.num(i.get("qtd"))) for i in (src, to)]
     if a.get("apagar_origem") is True and not everything:
         raise definitions.ToolError("apagar_origem só vale passando tudo.")
     calc.set_value(to, round(calc.today_value(to, ind, fix_up, today) + v, 2), today, ind, fix_up, today)
+    investment_quantity.move(to, v)
     if everything and a.get("apagar_origem") is True:
         d["investimentos"] = [i for i in d["investimentos"] if i is not src]
         end = f"; {src.get('nome', '')} saiu da lista"
     else:
         calc.set_value(src, 0 if everything else round(current - v, 2), today, ind, fix_up, today)
+        investment_quantity.move(src, -v, 0 if everything else None)
         end = ""
-    return f"Transferido {values._brl(v)} de {src.get('nome', '')} para {to.get('nome', '')}{end}."
+    return f"Transferido {values._brl(v)} de {src.get('nome', '')} para {to.get('nome', '')}{end}." + "".join(investment_quantity.moved_text(i, n) for i, n in had if calc.num(i.get("qtd")))
 
 
 def _delete_inv(d, a, today):

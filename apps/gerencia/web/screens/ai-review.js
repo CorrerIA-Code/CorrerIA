@@ -21,6 +21,7 @@ import { dayOfMonth, postToRecurring } from "./bill-emails.js";
 import { CH, attachChat, markChatAction, buildChat } from "./chat.js";
 import { BENEFIT_MODES, round2 } from "./entry-form-parts.js";
 import { setValue, buildInvForm } from "./investment-form.js";
+import { moveQuantity } from "./investment-quantity.js";
 import { optionsField } from "./settings.js";
 import { NAME } from "../shared/text-sizes.js";
 
@@ -230,6 +231,7 @@ export function applyInvestAI(d, items) {
       if (ex) {
         // "apliquei 3 mil no CDB": a IA manda o aporte sem o saldo, e ele soma ao valor de hoje
         const value = it.aporte > 0 && !(it.valor > 0) ? round2(todayValue(ex) + it.aporte) : it.valor;
+        if (it.aporte > 0 && !(it.valor > 0)) moveQuantity(ex, it.aporte);
         setValue(ex, value, it.aporte > 0 && !(it.valor > 0) ? hj : it.data_valor || hj);
         if (!ex.vencimento && it.vencimento) ex.vencimento = it.vencimento;
         if (photo) ex.fotos = [...(ex.fotos || []), photo];

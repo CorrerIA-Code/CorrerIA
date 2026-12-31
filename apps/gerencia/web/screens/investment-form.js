@@ -17,6 +17,7 @@ import { investAccount, bankOptions } from "./bank-form.js";
 import { ADDED, otherButton, afterTheOther, trashFooter } from "./benefit-form.js";
 import { round2, tilesAI, lastAccount } from "./entry-form-parts.js";
 import { fundField, fundToSave, fundosAcao, quotaToast } from "./fund-quotas.js";
+import { missingQuantity, moveQuantity, quantityField, quantityOf, startQuantities } from "./investment-quantity.js";
 import { checkContribution } from "./pay.js";
 
 /* --------- investimento */
@@ -57,6 +58,7 @@ export function openInvest(invId) {
   const pend = inv.titular === 'terceiros' ? [] : pendingContributions();
   const account = (accounts().find(c => c.id === lastAccount('despesa').conta && !c.cartao) || accounts().find(c => !c.cartao) || accounts()[0])?.id || '';
   AP = { inv: invId, modo: 'aplicou', valor: 0, total: 0, data: iso(today()), destino: pend[0] ? pend[0].id : inv.titular === 'terceiros' ? 'nenhum' : 'novo', conta: account, erro: '' };
+  startQuantities();
   openSheet(buildInvest, null, !!TOP_SHEET); // aberto do investimento: Cancelar, X e Voltar voltam para ele
   requestAnimationFrame(() => { const v = $('#apply-v'); if (v) v.focus(); });
 }
@@ -76,6 +78,7 @@ function buildInvest() {
       <div class="form-field"><label for="apply-v">${a.modo === 'total' ? 'Quanto tem agora, no total' : 'Quanto você aplicou'}</label><div class="prefix large" ${classes({ error: a.erro })}><span>R$</span><input id="apply-v" data-ap="${a.modo === 'total' ? 'total' : 'valor'}" aria-required="true" inputmode="numeric" .value=${valorVivo(a.modo === 'total' ? (a.total ? NF2.format(a.total) : '') : (a.valor ? NF2.format(a.valor) : ''))} placeholder="0,00"></div>
         ${a.erro ? html`<div class="msg-error">${a.erro}</div>` : ''}
         <div class="help-text" id="apply-help" ${renderInto(applyHelp(current))}></div></div>
+      ${quantityField(inv, a.valor)}
       ${dateField('ap-data', 'Data', a.data, { 'data-ap': 'data' }, { tipo: 'passado', max: iso(today()), ajuda: otherTax(inv, a.data) })}
       <div class="form-field"><div class="lbl">No caixa</div><div class="chips" style="margin:0">
         ${pend.map(l => chip(l.id, `Baixa no ${asText(l.descricao.toLowerCase().startsWith('aporte') ? 'aporte' : l.descricao)} de ${LONG_MONTHS[+String(l.competencia || l.data).slice(5, 7) - 1]} (${brl(+l.valor || 0, 0)})`))}
@@ -103,7 +106,8 @@ export function confirmInvest() {
   if (!inv0) { AP = null; closeSheet(); toast(INV_GONE); return; }
   if (a.modo === 'total' && a.total > 0 && !(a.valor > 0)) { a.erro = `O total precisa ser maior que os ${brl(todayValue(inv0))} de hoje.`; renderSheet(); return; }
   if (!(a.valor > 0)) { a.erro = a.modo === 'total' ? 'Coloque o total.' : 'Coloque o valor.'; renderSheet(); return; }
-  const pl = pendingContributions().find(l => l.id === a.destino);
+  if (missingQuantity([[inv0, a.valor]])) { renderSheet(); return; }
+  const pl = pendingContributions().find(l => l.id === a.destino), qty = quantityOf(inv0, a.valor);
   const hj = iso(today());
   let gasStation = a.valor;
   persist(d => {
@@ -114,8 +118,9 @@ export function confirmInvest() {
     gasStation = round2(a.modo === 'total' ? a.total - before : a.valor);  // o total de agora: o aporte é a diferença para o que o outro deixou
     if (!(gasStation > 0.005)) refuse();
     setValue(inv, a.modo === 'total' ? round2(a.total) : round2(before + a.valor), hj);
+    const moved = moveQuantity(inv, gasStation, qty), units = moved ? { aplicado_qtd: moved } : {};
     if (pl) {
-      const done = { valor: gasStation, pago: true, investimento: inv.id, aplicado: gasStation };  // O aplicado, para o Desfazer saber quanto tirar
+      const done = { valor: gasStation, pago: true, investimento: inv.id, aplicado: gasStation, ...units };  // O aplicado, para o Desfazer saber quanto tirar
       if (pl.virtual) d.lancamentos.push(materialize(pl, done));
       else { const x = d.lancamentos.find(y => y.id === pl.id); if (x) Object.assign(x, done); }
       const r = pl.recorrencia && d.recorrencias.find(x => x.id === pl.recorrencia);
@@ -123,7 +128,7 @@ export function confirmInvest() {
     } else if (a.destino === 'novo') {
       if (!d.categorias.some(c => c.id === 'c-investimentos')) d.categorias.push(clone(DEFAULT_CATEGORIES.find(c => c.id === 'c-investimentos')));
       d.lancamentos.push({ id: uid(), tipo: 'despesa', aporte: true, descricao: `Aporte: ${inv.nome}`, valor: gasStation, categoria: 'c-investimentos',
-        conta: a.conta || '', cartao: false, data: a.data || hj, pago: (a.data || hj) <= hj, obs: '', investimento: inv.id, aplicado: gasStation });
+        conta: a.conta || '', cartao: false, data: a.data || hj, pago: (a.data || hj) <= hj, obs: '', investimento: inv.id, aplicado: gasStation, ...units });
     }
   }, () => `Aplicado ${brl(gasStation, 0)} em ${inv0.nome}`).then(ok => { if (ok) { AP = null; closeSheet(); } });
 }
@@ -151,6 +156,7 @@ export function openTransfer(invId) {
   const inv = S.d.investimentos.find(i => i.id === invId);
   if (!inv) return;
   TR = { de: invId, para: '', valor: 0, apagar: false, erro: '' };
+  startQuantities();
   openSheet(buildTransfer, () => { TR = null; }, !!TOP_SHEET);
   requestAnimationFrame(() => { const v = $('#transfer-v'); if (v) v.focus(); });
 }
@@ -182,6 +188,7 @@ function buildTransfer() {
           return html`<button class="chip${t.para === i.id ? ' on' : ''}" data-a="tr-para" data-v="${i.id}" style="--c:${colorOk(b?.cor) || '#B5B9C2'}"><span class="boleto"></span><span>${i.nome}${owner(i) ? html` <small>· ${owner(i)}</small>` : ''}</span></button>`; })}</div>
         ${t.erro === 'para' ? html`<div class="msg-error">Escolha para onde vai o dinheiro.</div>` : ''}
         ${to && (to.titular === 'terceiros') !== (src.titular === 'terceiros') ? html`<div class="help-text">${src.titular === 'terceiros' ? 'Sai de um dinheiro de terceiros e entra num seu.' : 'Sai de um dinheiro seu e entra num de terceiros.'} </div>` : ''}</div>
+      ${everything ? '' : quantityField(src, -t.valor, true)}${quantityField(to, t.valor, true)}
       ${everything ? html`<div class="form-field"><div class="lbl">${src.nome} fica zerado</div><div class="chips c2" style="margin:0">
         <button class="chip${!t.apagar ? ' on' : ''}" data-a="tr-apagar" data-v="">${ic('wallet', 'ic-s')}Manter na carteira</button>
         <button class="chip${t.apagar ? ' on' : ''}" data-a="tr-apagar" data-v="1">${ic('archive', 'ic-s')}Tirar da carteira</button></div>
@@ -197,6 +204,8 @@ export function confirmTransfer() {
   if (!(t.valor > 0) || t.valor > current + 0.005) { t.erro = 'valor'; renderSheet(); return; }
   if (!to0) { t.erro = 'para'; renderSheet(); return; }
   const everything = Math.abs(t.valor - current) < 0.005, delete_ = everything && t.apagar;
+  if (missingQuantity([...(everything ? [] : [[src0, -t.valor]]), [to0, t.valor]])) { renderSheet(); return; }
+  const left = everything ? undefined : quantityOf(src0, -t.valor), entered = quantityOf(to0, t.valor);
   const hj = iso(today());
   persist(d => {
     const src = d.investimentos.find(i => i.id === t.de), to = d.investimentos.find(i => i.id === t.para);
@@ -205,8 +214,9 @@ export function confirmTransfer() {
     if (!to || t.valor > has + 0.005) refuse();  // o outro já passou o dinheiro, ou apagou o destino
     const remains = Math.max(0, round2(has - t.valor));
     setValue(to, round2(todayValue(to, today(), d) + t.valor), hj);
+    moveQuantity(to, t.valor, entered);
     if (delete_ && remains < 0.005) d.investimentos = d.investimentos.filter(i => i.id !== src.id);
-    else setValue(src, remains, hj);
+    else { setValue(src, remains, hj); moveQuantity(src, -t.valor, remains < 0.005 ? 0 : left); }
   }, `Transferido ${brl(t.valor, 0)} de ${src0.nome} para ${to0.nome}`).then(ok => { if (ok) { TR = null; F = null; closeSheet(); } });
 }
 

@@ -292,6 +292,7 @@ Num investimento aberto:
 
 - **Aplicar mais**: diga quanto e a data ou, em **Quanto tem agora**, o total que o banco mostra. No caixa, dá para dar baixa no aporte do mês, lançar à parte ou não lançar.
 - **Transferir**: quanto (ou **Tudo**) e para qual. O caixa não muda. Se passar tudo, dá para manter o investimento zerado ou tirá-lo.
+- **Ação, fundo imobiliário ou fundo com cota**: ao aplicar ou transferir, a janela também pergunta a **Quantidade que fica**. Ela já vem com a conta pela última cotação: confira no extrato e corrija, se for outra. É por essa quantidade que a próxima cotação refaz o valor.
 - **Imagens guardadas**: um comprovante ou um print, sem IA. Entram no backup.
 
 ### Rendimento no padrão de mercado
@@ -397,7 +398,7 @@ Um fundo de investimento fica com o valor de hoje sem você digitar: a quantidad
 - A cota chega com alguns dias de atraso. O investimento mostra o dia dela («valor de 24/12»), e dali até hoje conta o **Rendimento** que você escolheu.
 - O GerencIA busca uma vez por dia, depois das 7h. **Atualizar agora** busca na hora.
 - Se o fundo tem subclasses, elas aparecem na procura com o nome delas: escolha a sua.
-- Comprou ou resgatou? Mude **Quantas cotas**: a próxima cota refaz o valor. O come-cotas também muda a quantidade.
+- Comprou? Use **Aplicar mais** e confira quantas cotas ficam. Resgatou? Mude **Quantas cotas**: a próxima cota refaz o valor. O come-cotas também muda a quantidade.
 - Quando a cota de um fundo para de chegar por mais de 7 dias úteis, o cartão e o investimento avisam, com o link para ver o fundo na CVM.
 - Ficam de fora os fundos imobiliários (veja **Cotações da B3**), os FIDC e os fundos de participações, que não têm cota diária na CVM.
 - O GerencIA baixa a lista de fundos e o arquivo do mês, os mesmos para todo mundo: os seus fundos e valores não saem da casa.

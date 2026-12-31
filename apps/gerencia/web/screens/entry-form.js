@@ -18,8 +18,9 @@ import { noticeBecameEntry } from "./bank-notices.js";
 import { otherButton, afterTheOther, trashFooter } from "./benefit-form.js";
 import { assetButton, isSubscription } from "./benefits-reader.js";
 import { splitOnMark, splitOf } from "./cash-flow.js";
-import { LF, askAdjustInvestment, askTakeFromInvestment, helpUndoContribution, appliedOf, btOther, eachForm, weekendField, contributionInvestField, splitErrors, refundErrors, choose, storeIR, storeExpenseSplit, storeRefund, contributionInvs, irOf, formIncomeTax, readDoc, freeLink, lockedElectricity, formMonths, recurringNames, entryOptions, otherForm, canBeFree, formSplit, formRefund, repeatsRecurring, round2, setLF, addContribution, tilesAI, kindIR } from "./entry-form-parts.js";
+import { LF, askAdjustInvestment, entersNow, askTakeFromInvestment, helpUndoContribution, appliedOf, btOther, eachForm, weekendField, contributionInvestField, splitErrors, refundErrors, choose, storeIR, storeExpenseSplit, storeRefund, contributionInvs, irOf, formIncomeTax, readDoc, freeLink, lockedElectricity, formMonths, recurringNames, entryOptions, otherForm, canBeFree, formSplit, formRefund, repeatsRecurring, round2, setLF, addContribution, tilesAI, kindIR } from "./entry-form-parts.js";
 import { createEnabled, clearDiscounts, discountsSection } from "./income-deductions.js";
+import { missingQuantity, quantityOf } from "./investment-quantity.js";
 import { checkContribution } from "./pay.js";
 import { refundOn, refundOf } from "./refunds.js";
 import { helpTime, isHourLocked, hoursCfg } from "./salary-hours.js";
@@ -188,6 +189,8 @@ export function saveEntry(reach, isOther) {
   const teste = !!f.gratisOn && canBeFree(f);
   if (teste && (f.gratisLink || '').trim() && !freeLink(f.gratisLink)) f.erros.gratisLink = 'Use o endereço da página, começando com https://';
   if (teste && !f.id && f.data < iso(today())) f.erros.data = 'Escolha um dia de hoje em diante.';
+  const invAp = isApplying ? S.d.investimentos.find(i => i.id === f.investimento) : null;
+  if (invAp && missingQuantity([[invAp, entersNow(f)]])) f.erros.quantidade = true;
   if (Object.keys(f.erros).length) { renderSheet(); return; }
   const rx = formSplit(f), touchesRx = splitOnMark() && !!(rx || f.id && splitOf(findEntry(f.id) || {}));
   const rb = formRefund(f), touchesRb = refundOn() && !!(rb || f.id && refundOf(findEntry(f.id) || {}));
@@ -201,7 +204,7 @@ export function saveEntry(reach, isOther) {
   };
   if (apo) base.aporte = true;
   if (withCode && !readCode(f.codigo).erro) base.codigo = f.codigo;
-  const invAp = isApplying ? S.d.investimentos.find(i => i.id === f.investimento) : null;
+  const qty = invAp ? quantityOf(invAp, entersNow(f)) : undefined;
   if (apo && invAp) base.investimento = invAp.id;
   if (rec && f.repete !== 'parcelado') {
     const ld = clearDiscounts(f);
@@ -226,7 +229,7 @@ export function saveEntry(reach, isOther) {
       if (!inv) refuse(INV_GONE);
     }
     // o que entra no investimento agora: a parcela paga (a primeira) ou o valor todo
-    const apply = x => { if (inv && x && x.pago) addContribution(d, x, 0, inv); };
+    const apply = x => { if (inv && x && x.pago) addContribution(d, x, 0, inv, qty); };
     if (newItem) {
       if (repeatsRecurring(f)) {
         const r = { id: 'r-' + uid(), tipo: base.tipo, descricao: base.descricao, valor: base.valor, categoria: base.categoria, conta: base.conta,
@@ -343,7 +346,7 @@ export function deleteEntry() {
       opcoes: [
         { rotulo: yearly ? `Só o de ${ym.slice(0, 4)}` : `Só o de ${month}`, acao: () => remove(x => x.id === f.id, d => {
           if (f.virtual) d.lancamentos.push(materialize(Object.assign({}, f, { recorrencia: rid, competencia: ym }), { pulado: true }));
-          else { const x = d.lancamentos.find(y => y.id === f.id); if (x) { x.pulado = true; delete x.aplicado; } }
+          else { const x = d.lancamentos.find(y => y.id === f.id); if (x) { x.pulado = true; delete x.aplicado; delete x.aplicado_qtd; } }
         }, yearly ? 'Apagado deste ano' : 'Apagado deste mês') },
         { rotulo: `Parar a partir de ${month}`, acao: () => persist(d => {
           const r = d.recorrencias.find(x => x.id === rid);

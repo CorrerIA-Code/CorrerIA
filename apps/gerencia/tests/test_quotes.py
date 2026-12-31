@@ -210,6 +210,23 @@ class TestTools(Base):
         self.assertEqual((it["codigo"], it["quantidade"], it["cotacao"]), ("BOLA3", 80.0, 10.5))
         self.assertNotIn("codigo", next(x for x in item_list if x["id"] == "i4"))
 
+    def test_pela_ia_o_aporte_o_resgate_e_a_transferencia_mudam_a_quantidade(self):
+        today = date(2026, 11, 15)
+        paper = dict(role("i1", "BOLA3", 100, 1000), data_valor="2026-11-15", indexador="parado", cotacao={"preco": 10, "em": "x"})
+        d = {"bancos": [], "investimentos": [paper, dict(role("i2", "", 0, 500), tipo="cdb", data_valor="2026-11-15", indexador="parado")], "indices": {}, "ajustes": {}}
+        use = lambda name, **a: F.call_fn(name, a, d, today)[0]  # noqa: E731
+        self.assertIn("a quantidade foi de 100 para 150 de BOLA3", use("atualizar_investimento", id="i1", aporte=500))
+        use("atualizar_investimento", id="i1", resgate=250)
+        self.assertEqual((paper["valor"], paper["qtd"]), (1250, 125))
+        use("transferir_investimento", de="i2", para="i1", valor=100)
+        self.assertEqual((paper["valor"], paper["qtd"]), (1350, 135))
+        C.apply(d, {"BOLA3": {"preco": 10, "em": "y"}}, "2026-11-16")
+        self.assertEqual(paper["valor"], 1350, "a cotação seguinte desfazia tudo")
+        self.assertNotIn("quantidade", use("atualizar_investimento", id="i1", saldo=1400))
+        self.assertEqual(paper["qtd"], 135, "o saldo é o preço de hoje: quanto se tem não muda")
+        use("transferir_investimento", de="i1", para="i2", tudo=True)
+        self.assertEqual((paper["valor"], paper["qtd"]), (0, 0))
+
     def test_pelo_correria_o_papel_novo_ja_busca_a_cotacao(self):
         S._brapi_write({"token": KEY})
         sent_posts = []

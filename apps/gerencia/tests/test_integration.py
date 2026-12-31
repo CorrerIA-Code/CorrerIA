@@ -9,7 +9,7 @@ import tests.base  # põe a pasta do app no caminho
 
 assert tests.base
 from services import calc
-from integrations import shared_data as I
+from integrations import shared_data as I, stock_quotes
 
 TODAY = date(2026, 11, 15)
 
@@ -627,6 +627,27 @@ class TestContributionThatAdds(unittest.TestCase):
         self.assertEqual(self.values(d), [10000], "desfazer duas vezes também")
         I.pay(d, "ap", today=TODAY)
         self.assertEqual(self.values(d), [10500])
+
+    def test_num_papel_da_bolsa_a_quantidade_vai_junto(self):
+        """O aporte pago numa ação somava só no valor, e a cotação seguinte o desfazia: o dinheiro sumia do investimento."""
+        d = self.home()
+        d["investimentos"][0].update(tipo="acoes", ticker="BOLA3", qtd=1000, cotacao={"preco": 10, "em": "x"})
+        I.pay(d, "ap", today=TODAY)
+        inv, l = d["investimentos"][0], d["lancamentos"][0]
+        self.assertEqual((inv["valor"], inv["qtd"], l["aplicado_qtd"]), (10500, 1050, 50))
+        stock_quotes.apply(d, {"BOLA3": {"preco": 11, "em": "y"}}, "2026-11-16")
+        self.assertEqual(inv["valor"], 11550, "a cotação nova conta o aporte")
+        I.pay(d, "ap", paid=False, today=TODAY)
+        self.assertEqual((inv["qtd"], "aplicado_qtd" in l), (1000, False), "o Desfazer tira as mesmas 50, e não a conta pela cotação de agora")
+
+    def test_o_investimento_apagado_leva_a_quantidade_do_aporte(self):
+        """A quantidade que ele tinha somado ficava no lançamento, e o próximo investimento a perdia no Desfazer."""
+        d = self.home()
+        d["investimentos"][0].update(tipo="acoes", ticker="BOLA3", qtd=1000, cotacao={"preco": 10, "em": "x"})
+        I.pay(d, "ap", today=TODAY)
+        d["investimentos"][0]["id"] = "outro"
+        I.pay(d, "ap", paid=False, today=TODAY)
+        self.assertNotIn("aplicado_qtd", d["lancamentos"][0])
 
     def test_com_outro_valor(self):
         d = self.home()

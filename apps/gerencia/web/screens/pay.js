@@ -16,6 +16,7 @@ import { statementItems, entryRow } from "./cash.js";
 import { IND_NAMES, indicatorByName } from "./charts.js";
 import { markChatAction } from "./chat.js";
 import { deductionsOf } from "./income-deductions.js";
+import { missingQuantity, quantityOf, startQuantities } from "./investment-quantity.js";
 import { btOther, otherNum, appliedOf, contributionInvestField, contributionInvs, round2, addContribution } from "./entry-form-parts.js";
 
 /* --------- confirmar pagamento, fatura e ajuste */
@@ -27,6 +28,7 @@ export function openPay(id, chat, value) {
   const r = l.recorrencia ? S.d.recorrencias.find(x => x.id === l.recorrencia) : null;
   PG = { l, valor: value > 0 ? value : +l.valor || 0, inv: l.investimento || r?.investimento || '', chat: chat || null };
   if (PG.inv && !S.d.investimentos.some(i => i.id === PG.inv)) PG.inv = '';
+  startQuantities();
   // O salário com desconto é lançado pelo bruto: quem punha aqui o que caiu na conta descontava duas vezes
   const less = isRec(l) ? deductionsOf(l) : 0;
   openSheet(() => ({
@@ -44,8 +46,9 @@ export function confirmPay() {
   if (!(value > 0)) { toast('Coloque o valor.'); return; }
   const apo = isContribution(l), inv0 = apo && PG.inv ? S.d.investimentos.find(i => i.id === PG.inv) : null;
   if (apo && !inv0 && contributionInvs().length) { PG.erroInv = 'Escolha em qual investimento o aporte foi aplicado.'; renderSheet(); return; }
-  const chat = PG.chat;
-  persist(d => mutPay(d, l, value, inv0), isRec(l) ? 'Recebimento confirmado' : inv0 ? `Aplicado em ${inv0.nome}` : apo ? 'Aporte confirmado' : 'Pagamento confirmado')
+  if (inv0 && missingQuantity([[inv0, value]])) { renderSheet(); return; }
+  const chat = PG.chat, qty = inv0 ? quantityOf(inv0, value) : undefined;
+  persist(d => mutPay(d, l, value, inv0, qty), isRec(l) ? 'Recebimento confirmado' : inv0 ? `Aplicado em ${inv0.nome}` : apo ? 'Aporte confirmado' : 'Pagamento confirmado')
     .then(ok => { if (!ok) return; if (chat) { closeSheet(false, true); markChatAction(chat.id, chat.chave); } else closeSheet(); });
 }
 // O mesmo aporte (o lançamento, ou o fixo do mês) confirmado nos dois aparelhos somava duas vezes no investimento
@@ -54,14 +57,14 @@ export function checkContribution(d, l) {
   if (x && x.pago && !x.pulado) refuse('Esse aporte já foi confirmado em outro aparelho.', true);
 }
 // paga (ou recebe) um lançamento, ou o fixo do mês ainda não lançado; com investimento, o aporte soma nele
-export function mutPay(d, l, value, inv0) {
+export function mutPay(d, l, value, inv0, qty) {
   let x;
   if (inv0) { checkContribution(d, l); if (!d.investimentos.some(i => i.id === inv0.id)) refuse(INV_GONE); }
   if (l.virtual) d.lancamentos.push(x = materialize(l, { valor: round2(value), pago: true }));
   else { x = d.lancamentos.find(y => y.id === l.id); if (x) Object.assign(x, { pago: true, valor: round2(value) }); }
   writeOffLinked(d, x);
   if (x) matchPurchase(d, x);
-  if (inv0 && x) addContribution(d, x, appliedOf(l), d.investimentos.find(i => i.id === inv0.id));
+  if (inv0 && x) addContribution(d, x, appliedOf(l), d.investimentos.find(i => i.id === inv0.id), qty);
 }
 // a fatura pela chave (conta|vencimento): no mês do caixa do vencimento (com O mês fecha no dia 10, a de 05/12 é de novembro)
 export function statementByKey(k) {

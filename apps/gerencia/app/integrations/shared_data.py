@@ -22,6 +22,7 @@ from datetime import date, datetime, timedelta
 from services import payment_code
 from services import calc
 from services import free_trials
+from services import investment_quantity
 from services import overdue
 from services import refund
 from shared.text_sizes import NAME, TEXT
@@ -339,6 +340,8 @@ def add_contribution(d, x, was_paid, had, today=None):
     if not x.get("pago"):
         x.pop("aplicado", None)
         inv = next((i for i in d.get("investimentos", []) if i.get("id") and i["id"] == x.get("investimento")), None)
+        if not inv:  # o investimento foi apagado: a quantidade que ele tinha não conta no próximo
+            x.pop("aplicado_qtd", None)
     elif was_paid and not had:  # já estava pago sem somar (sem investimento conhecido): continua assim
         inv = None
     else:
@@ -356,6 +359,10 @@ def add_contribution(d, x, was_paid, had, today=None):
     today = today or date.today()
     ind, fix_up = d.get("indices", {}), calc.fix_values(d)
     calc.set_value(inv, max(0.0, calc.today_value(inv, ind, fix_up, today) + diff), today, ind, fix_up, today)
+    moved = investment_quantity.move(inv, diff, None if x.get("pago") else investment_quantity.back(inv, x))
+    units = round(calc.num(x.pop("aplicado_qtd", 0)) + moved, 8)
+    if x.get("pago") and units:
+        x["aplicado_qtd"] = units
     return inv, diff
 
 

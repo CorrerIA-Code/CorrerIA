@@ -18,9 +18,10 @@ import { attrs, classes, asText, html, doMerge, nothing, chunks, valorVivo } fro
 import { toast } from "../shared/toast.js";
 import { accountPeople } from "./bank-form.js";
 import { splitOnMark, splitShare, splitOf, noSince } from "./cash-flow.js";
-import { buildEntryForm } from "./entry-form.js";
+import { buildEntryForm, installmentOf } from "./entry-form.js";
 import { freeEnds } from "./home.js";
 import { F, setValue } from "./investment-form.js";
+import { moveQuantity, quantityBack, quantityField, startQuantities } from "./investment-quantity.js";
 import { OFFERS_URL } from "./opportunities.js";
 import { PF } from "./pay.js";
 import { finOn } from "./purchase-simulator.js";
@@ -87,6 +88,7 @@ export function setLF(v) { return (LF = v); }
 export function openEntry(id, preset, about) {
   const l = id ? findEntry(id) : null;
   if (id && !l) { toast('Esse lançamento não existe mais.'); return; }
+  startQuantities();
   if (l) {
     LF = { id: l.id, virtual: !!l.virtual, recorrencia: l.recorrencia || null, competencia: l.competencia || null, grupo: l.grupo || null,
       parcela: l.parcela || null, ajuste: !!l.ajuste, tipo: l.tipo, valor: +l.valor || 0, descricao: l.descricao || '', categoria: l.categoria || '',
@@ -120,10 +122,15 @@ export function openEntry(id, preset, about) {
    antes não tem o aplicado: vale o valor dele */
 export const appliedOf = l => (l.aplicado != null ? Math.max(0, +l.aplicado || 0) : l.pago && l.investimento ? +l.valor || 0 : 0);
 // x: o lançamento, já como ficou; tinha: o que ele já tinha somado (o appliedOf de antes de mudar); inv: em qual investimento
-export function addContribution(d, x, had, inv) {
+// qty: a quantidade que a pessoa pôs na janela, num papel da bolsa ou num fundo com cota (aplicado_qtd: quanto dela é deste aporte)
+export function addContribution(d, x, had, inv, qty) {
   const howMuch = x.pago ? +x.valor || 0 : 0, diff = round2(howMuch - had);
-  if (x.pago) Object.assign(x, { investimento: inv.id, aplicado: howMuch }); else delete x.aplicado;
-  if (diff && inv) setValue(inv, Math.max(0, round2(todayValue(inv, today(), d) + diff)), iso(today()));
+  if (diff && inv) {
+    setValue(inv, Math.max(0, round2(todayValue(inv, today(), d) + diff)), iso(today()));
+    const moved = moveQuantity(inv, diff, x.pago ? qty : quantityBack(inv, x)), units = (+x.aplicado_qtd || 0) + moved;
+    if (x.pago && units) x.aplicado_qtd = units;
+  }
+  if (x.pago) Object.assign(x, { investimento: inv.id, aplicado: howMuch }); else { delete x.aplicado; delete x.aplicado_qtd; }
   const r = x.pago && x.recorrencia && d.recorrencias.find(y => y.id === x.recorrencia);
   if (r) r.investimento = inv.id;
 }
@@ -145,14 +152,15 @@ export function askAdjustInvestment(id, before) {
 }
 /** Apagar um aporte que já somou num investimento: a pessoa diz se o valor sai de lá também. apagar(tirar): grava, com o tirar(d) junto. */
 export function askTakeFromInvestment(ls, remove) {
-  const from = new Map();
-  for (const l of ls) { const at = appliedIn(l); if (at) from.set(at.inv, round2((from.get(at.inv) || 0) + at.valor)); }
+  const from = new Map(), applied = ls.filter(appliedIn);
+  for (const l of applied) { const at = appliedIn(l); from.set(at.inv, round2((from.get(at.inv) || 0) + at.valor)); }
   if (!from.size) return false;
   choose({
     titulo: 'Tirar do investimento?', texto: html`O que você vai apagar já somou ${asText(joinAnd([...from].map(([inv, v]) => `${brl(v)} em ${inv.nome}`)))}.`,
     opcoes: [
       { rotulo: 'Apagar e tirar do investimento', perigo: true, acao: () => remove(d => {
         for (const [{ id }, v] of from) { const inv = d.investimentos.find(i => i.id === id); if (inv) setValue(inv, Math.max(0, round2(todayValue(inv, today(), d) - v)), iso(today())); }
+        for (const l of applied) { const inv = d.investimentos.find(i => i.id === l.investimento); if (inv) moveQuantity(inv, -appliedOf(l), quantityBack(inv, l)); }
       }) },
       { rotulo: 'Apagar só o lançamento', perigo: true, acao: () => remove(() => {}) },
     ],
@@ -168,6 +176,8 @@ export function helpUndoContribution(f) {
 // Aporte aplicado: para onde foi o dinheiro. No cadastro do compromisso (a aplicar) não precisa;
 // para dar como aplicado, sim (se houver investimentos), e o valor soma a ele.
 export function contributionInvs() { return byScope('meu'); }
+// quanto entra no investimento agora: de uma compra em parcelas, a primeira
+export const entersNow = o => o.repete === 'parcelado' && !o.id && +o.vezes > 1 ? installmentOf(o.valor, +o.vezes) : round2(o.valor);
 export function contributionInvestField(o, key = 'lf-inv') {
   const itemList = contributionInvs();
   if (!itemList.length) return html`<div class="form-field"><div class="lbl">Em qual investimento</div><p class="help-text" style="margin:0">Cadastre o investimento em Invest primeiro.</p></div>`;
@@ -176,7 +186,7 @@ export function contributionInvestField(o, key = 'lf-inv') {
   return html`<div class="form-field"><div class="lbl">Em qual investimento</div><div class="chips" style="margin:0">
     ${itemList.map(i => html`<button class="chip${o.investimento === i.id ? ' on' : ''}" data-a="${key}" data-v="${i.id}" style="--c:${colorOk(bankOf(i.banco)?.cor) || 'var(--c0)'}"><span class="boleto"></span>${i.nome}</button>`)}</div>
     ${o.erroInv ? html`<div class="msg-error">${o.erroInv}</div>` : ''}
-    ${sel ? html`<div class="help-text">${sel.nome}: ${brl(todayValue(sel))} → ${brl(todayValue(sel) + (+o.valor || 0))}.</div>` : ''}</div>`;
+    ${sel ? html`<div class="help-text">${sel.nome}: ${brl(todayValue(sel))} → ${brl(todayValue(sel) + (+o.valor || 0))}.</div>` : ''}</div>${quantityField(sel, entersNow(o))}`;
 }
 
 // Adicionar › Nova despesa e Novo investimento: trazer de mensagem, arquivo ou fala, em quadrinhos tracejados logo depois do nome, como no ResolvIA

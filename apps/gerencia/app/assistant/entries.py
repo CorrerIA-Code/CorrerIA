@@ -3,6 +3,7 @@
 from services import calc
 from services import free_trials
 from services import hourly_salary
+from services import investment_quantity
 from services import who_owes
 from services import income_tax
 from integrations import shared_data
@@ -489,7 +490,7 @@ def _contribution_text(d, x, was_at, had, today):
     diff = round(shared_data.applied(x) - had, 2)
     if inv and diff:
         stays = calc.today_value(inv, d.get("indices", {}), calc.fix_values(d), today)
-        return f" {'Somou' if diff > 0 else 'Tirou'} {values._brl(abs(diff))} {'em' if diff > 0 else 'de'} {inv.get('nome', '')}, que fica com {values._brl(stays)}."
+        return f" {'Somou' if diff > 0 else 'Tirou'} {values._brl(abs(diff))} {'em' if diff > 0 else 'de'} {inv.get('nome', '')}, que fica com {values._brl(stays)}." + investment_quantity.moved_text(inv, calc.num(inv.get("qtd")) - calc.num(x.get("aplicado_qtd")))
     if x.get("pago") and not was_at and not inv and any(i.get("titular") != "terceiros" for i in d.get("investimentos", [])):
         return " Não somou em nenhum investimento: pergunte em qual entrou e mande gerencia_marcar_pago com este id e o investimento."
     return ""

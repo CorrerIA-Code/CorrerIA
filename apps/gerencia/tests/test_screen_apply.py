@@ -541,11 +541,13 @@ class TestContributionThatAddsAndRemoves1199(_Screen):
         # o do mês de um fixo: a pergunta vem depois de escolher o que apagar
         self.screen()
         self.i_applied()
+        self.js("(T.S.d.lancamentos.find(x => x.competencia === '2026-11').aplicado_qtd = 5, true)")
         self.click(f'.entry[data-id="{self.of_month()["id"]}"]')
         self.click('.dialog-footer [data-a="lf-excluir"]')
         self.click('.dialog-footer [data-a="escolha"][data-v="0"]')
         self.click('.dialog-footer [data-a="escolha"][data-v="0"]')
         self.assertEqual((self.of_month()["pulado"], self.investment("i-tes")["valor"]), (True, 4000))
+        self.assertNotIn("aplicado_qtd", self.of_month())
 
     def test_o_aplicado_em_cada_jeito_de_aplicar(self):
         # o formulário do aporte do mês
@@ -611,6 +613,71 @@ class TestContributionThatAddsAndRemoves1199(_Screen):
 
 
 # =============================================================================================== Transferir
+PAPER = inv("i-bola", "Bola S.A.", 1000, tipo="acoes", ticker="BOLA3", qtd=100, cotacao={"preco": 10, "em": "2026-11-02"}, indexador="parado", taxa=0)
+FUND = inv("i-lume", "Fundo Lume", 2000, tipo="fundo", cnpj="11222333000181", qtd=160.5, cotacao={"preco": 12.5, "em": "2026-10-30"}, indexador="parado", taxa=0)
+
+
+class TestQuantity(_Screen):
+    """Num papel da bolsa e num fundo com cota, o valor é a quantidade vezes a cotação: sem mudar a quantidade, o que a pessoa punha sumia na cotação seguinte."""
+
+    def units(self, id_):
+        i = self.investment(id_)
+        return i["valor"], i["qtd"]
+
+    def test_aplicar_mais_pede_a_quantidade(self):
+        self.edit(base(bancos=BANKS, investimentos=[PAPER, CDB]), "i-bola")
+        self.click('.page-sheet [data-a="inv-aplicar"]')
+        self.assertEqual((self.text('label[for="inv-qty-i-bola"]'), self.field_value('#inv-qty-i-bola')), ("Quantidade que fica", "100"))
+        self.type_in('#apply-v', '50400')
+        self.assertEqual(self.field_value('#inv-qty-i-bola'), "150", "a conta acompanha o valor, sem um pedaço de ação")
+        self.assertIn("Antes: 100. A conta é pela última cotação, de R$ 10,00: confira no extrato.", self.sheet_text())
+        self.type_in('#inv-qty-i-bola', '')
+        self.click('.dialog-footer [data-a="ap-ok"]')
+        self.assertEqual(self.texts('.msg-error'), ["Coloque a quantidade."])
+        self.type_in('#inv-qty-i-bola', '148')
+        self.click('.dialog-footer [data-a="ap-ok"]')
+        self.assertEqual(self.units("i-bola"), (1504, 148))
+        entry = next(l for l in self.data()["lancamentos"] if l.get("aporte"))
+        self.assertEqual((entry["aplicado"], entry["aplicado_qtd"]), (504, 48))
+
+    def test_num_cdb_a_janela_nao_muda(self):
+        self.edit(base(bancos=BANKS, investimentos=[CDB]), "i-cdb")
+        self.click('.page-sheet [data-a="inv-aplicar"]')
+        self.assertEqual(self.account('.page-sheet [data-qty]'), 0)
+
+    def test_transferir_entre_dois_que_tem_cotacao(self):
+        self.edit(base(bancos=BANKS, investimentos=[PAPER, FUND]), "i-bola")
+        self.click('.page-sheet [data-a="inv-transferir"]')
+        self.type_in('#transfer-v', '25000')
+        self.click('.page-sheet [data-a="tr-para"][data-v="i-lume"]')
+        self.assertEqual([self.field_value('#inv-qty-i-bola'), self.field_value('#inv-qty-i-lume')], ["75", "180,5"])
+        self.assertEqual(self.text('label[for="inv-qty-i-lume"]'), "Quantas cotas ficam em Fundo Lume")
+        self.click('.dialog-footer [data-a="tr-ok"]')
+        self.assertEqual((self.units("i-bola"), self.units("i-lume")), ((750, 75), (2250, 180.5)))
+
+    def test_transferir_tudo_zera_a_quantidade(self):
+        self.edit(base(bancos=BANKS, investimentos=[PAPER, CDB]), "i-bola")
+        self.click('.page-sheet [data-a="inv-transferir"]')
+        self.click('.page-sheet [data-a="tr-tudo"]')
+        self.click('.page-sheet [data-a="tr-para"][data-v="i-cdb"]')
+        self.assertEqual(self.account('.page-sheet [data-qty]'), 0, "não fica nada: não há o que perguntar")
+        self.click('.dialog-footer [data-a="tr-ok"]')
+        self.assertEqual((self.units("i-bola"), self.investment("i-cdb")["valor"]), ((0, 0), 11000))
+
+    def test_confirmar_o_aporte_e_voltar_atras(self):
+        self.open_(base(bancos=BANKS, investimentos=[PAPER], lancamentos=[wake_alarm("l-ap", "Aporte", 300, TODAY_ISO, aporte=True, conta="k-verde", categoria="c-investimentos")]))
+        self.js("(T.openPay('l-ap'), true)")
+        self.assertEqual(self.field_value('#inv-qty-i-bola'), "130")
+        self.type_in('#inv-qty-i-bola', '128')
+        self.click('.dialog-footer [data-a="pg-ok"]')
+        self.assertEqual(self.units("i-bola"), (1300, 128))
+        self.js("(T.openEntry('l-ap'), true)")
+        self.click('.page-sheet [data-a="lf-pago"][data-v=""]')
+        self.click('.dialog-footer [data-a="lf-salvar"]')
+        self.assertEqual(self.units("i-bola"), (1000, 100), "volta ao que era, e não à conta pela cotação")
+        self.assertNotIn("aplicado_qtd", self.data()["lancamentos"][0])
+
+
 class TestTransfer(_Screen):
     def transfer(self, d, id_="i-cdb"):
         self.edit(d, id_)
