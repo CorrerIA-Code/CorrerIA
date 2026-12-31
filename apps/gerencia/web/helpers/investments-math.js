@@ -7,7 +7,7 @@ import { round2 } from "../screens/entry-form-parts.js";
 import { attrs, html, nothing } from "../shared/lit.js";
 import { PALETTE } from "../shared/palette.js";
 import { addMonths, daysBetween, businessDays, today, iso, pData, pct } from "./format.js";
-import { taxBands, taxRate } from "./investment-tax.js";
+import { appliedOn, taxBands, taxRate } from "./investment-tax.js";
 import { savingsRuleOn } from "./outside-rules.js";
 
 /* ------------------------------------------------------------------ cálculos */
@@ -109,7 +109,7 @@ export function projectAhead(itemList, years, contribution, withIncomeTax) {
   const h = today(), I = S.d.indices, months = years * 12;
   const base = itemList.flatMap(i => i.indexador === 'deprecia' && i.partes && i.partes.length
     ? partsToday(i, h).map(p => ({ v: p.v, r: p.r, tax: null, idade: 0 }))
-    : [{ v: todayValue(i, h), r: annualRate(i), tax: taxBands(i), idade: Math.max(0, daysBetween(pData(i.data_valor) || h, h)) }]);
+    : [{ v: todayValue(i, h), r: annualRate(i), tax: taxBands(i), idade: Math.max(0, daysBetween(pData(appliedOn(i)) || h, h)) }]);
   const V0 = base.reduce((s, b) => s + b.v, 0);
   const rMed = V0 > 0 ? base.reduce((s, b) => s + b.v * b.r, 0) / V0 : I.cdi / 100;
   const fMed = Math.pow(1 + rMed, 1 / 12);

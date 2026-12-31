@@ -344,6 +344,9 @@ class TestInvestments(Screen):
         net = self.js("T.projectAhead(T.S.d.investimentos, 1, 0, true).pts.at(-1).valor")
         self.assertAlmostEqual(net, 10000 + 1200 * (1 - 0.175), places=4, msg="CDB com 365 dias: 17,5% sobre o rendimento")
         self.assertLess(net, raw)
+        # o imposto conta do dia da aplicação, e não do último Atualizar o valor
+        self.use(base(investimentos=[dict(cdb, aplicado_em="2023-01-02")]))
+        self.assertAlmostEqual(self.js("T.projectAhead(T.S.d.investimentos, 1, 0, true).pts.at(-1).valor"), 10000 + 1200 * 0.85, places=4, msg="aplicado há quase 4 anos: 15%")
         self.use(base(investimentos=[lci]))
         self.assertAlmostEqual(self.js("T.projectAhead(T.S.d.investimentos, 1, 0, true).pts.at(-1).valor"), 11200, places=4, msg="LCI de antes de 2027 é isenta")
 
