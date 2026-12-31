@@ -410,6 +410,7 @@ export function postToRecurring(d, it, card, paid) {
 export function addingEmail() {
   const i = $('#email-from'), v = String(i ? i.value : '').trim().toLowerCase().replace(/^.*<([^>]+)>.*$/, '$1').replace(/\s+/g, '').replace(/^@/, '');
   if (!v) { if (i) i.focus(); return; }
-  if (i) i.value = '';
-  persist(d => { const l = d.ajustes.email_de || []; if (!l.includes(v)) d.ajustes.email_de = [...l, v]; });
+  const written = i.value;
+  persist(d => { const l = d.ajustes.email_de || []; if (!l.includes(v)) d.ajustes.email_de = [...l, v]; })
+    .then(ok => { const field = $('#email-from'); if (ok && field && field.value === written) field.value = ''; });  // Sem conexão, o escrito fica no campo
 }

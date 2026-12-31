@@ -261,6 +261,14 @@ class TestIntegrationsCard(EmailScreen):
         self.wait()
         self.assertEqual(self.text("#email .status"), "Não consegui ver as contas de e-mail do Home Assistant.")
 
+    def test_o_remetente_que_nao_foi_salvo_fica_no_campo(self):
+        self.open_with([], ui=INTEG)
+        self.replace_api("save", "async () => { throw new Error('O servidor respondeu 500.'); }")
+        self.fill_in("#email-from", "fatura@bancoazul.com.br")
+        self.click('#email [data-a="email-de-add"]')
+        self.wait()
+        self.assertEqual((self.data()["ajustes"]["email_de"], self.pg.input_value("#email-from")), ([], "fatura@bancoazul.com.br"), "é só tocar de novo")
+
     def test_de_quem_adicionar_e_tirar(self):
         self.open_with([], ui=INTEG)
         self.fill_in("#email-from", "Banco Azul <Fatura@BancoAzul.com.br>")
