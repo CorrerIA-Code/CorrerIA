@@ -50,7 +50,8 @@ def _benefit(d, v):
                   [x for x in bs if n and n in values._norm(f"{x.get('nome')} {x.get('pessoa') or ''}")]
         b = findings[0] if len(findings) == 1 else None
     if not b:
-        names = ", ".join(f"{x.get('nome')}{' · ' + x['pessoa'] if x.get('pessoa') else ''} ({x.get('id')})" for x in bs) or "nenhum cadastrado"
+        of = {id(x): calc.source_of_benefit(x, d)["nome"] for x in bs}  # dois cartões podem ter o mesmo benefício
+        names = ", ".join(f"{x.get('nome')}{' · ' + x['pessoa'] if x.get('pessoa') else ''} ({x.get('id')}{', de ' + of[id(x)] if of[id(x)] else ''})" for x in bs) or "nenhum cadastrado"
         raise definitions.ToolError(f"Benefício não encontrado: {v}. Os de Mais › Benefícios: {names}.")
     return b
 
@@ -199,8 +200,9 @@ def _new_benefit(d, a, today):
     if not values._text(a.get("descricao"), TEXT):
         raise definitions.ToolError("Falta a descricao: o que é, para que serve e como usar, pelo que a pessoa mandou e pelo que você sabe.")
     bs, origin = d.setdefault("beneficios", []), _benefit_source(d, a.get("origem"))
-    if any(isinstance(x, dict) and x.get("tipo") != "milhas" and values._norm(x.get("nome")) == values._norm(name) for x in bs):
-        raise definitions.ToolError(f"Já há um benefício «{name}». Para mudar, use gerencia_editar_beneficio.")
+    # Dois cartões podem ter o mesmo benefício, cada um com o seu
+    if any(isinstance(x, dict) and x.get("tipo") != "milhas" and values._norm(x.get("nome")) == values._norm(name) and str(x.get("origem") or "") == origin for x in bs):
+        raise definitions.ToolError(f"Já há um benefício «{name}»{' de lá' if origin else ''}. Para mudar, use gerencia_editar_beneficio.")
     b = {"id": "bn-" + shared_data.uid(), "nome": name, "origem": origin, "tipo": a["tipo"],
          "renova": "nunca", "desde": today.isoformat(), "usos": []}
     _benefit_fields(b, a, today, d)

@@ -1438,6 +1438,20 @@ class TestBenefits1103(unittest.TestCase):
         t = call_fn("novo_beneficio", {"nome": "Vale", "tipo": "saldo", "total": 10, "descricao": "Vale da loja", "origem": "Loja Lua"}, self.d)[0]
         self.assertIn("Ficou sem o De onde vem: não há banco nem fixo cadastrado com o nome Loja Lua.", t)
 
+    def test_dois_cartoes_com_o_mesmo_beneficio(self):
+        """A tela deixa cadastrar a sala VIP de cada cartão; a ferramenta recusava a segunda."""
+        self.two_people()
+        vip = {"nome": "Sala VIP", "tipo": "contagem", "total": 4, "descricao": "Salas."}
+        call_fn("novo_beneficio", dict(vip, origem="Banco Azul · Ana"), self.d)
+        call_fn("novo_beneficio", dict(vip, origem="Banco Azul · Beto"), self.d)
+        self.assertEqual([b["origem"] for b in self.d["beneficios"]], ["conta:ka", "conta:kb"])
+        with self.assertRaisesRegex(definitions.ToolError, "Já há um benefício «Sala VIP» de lá"):
+            call_fn("novo_beneficio", dict(vip, origem="Banco Azul · Beto"), self.d)
+        ids = [b["id"] for b in self.d["beneficios"]]
+        with self.assertRaises(definitions.ToolError) as cm:  # a IA sabe qual é qual
+            call_fn("usar_beneficio", {"beneficio": "Sala VIP"}, self.d)
+        self.assertIn(f"Sala VIP ({ids[0]}, de Banco Azul · Ana), Sala VIP ({ids[1]}, de Banco Azul · Beto).", str(cm.exception))
+
     def test_erros(self):
         base = {"nome": "Vale", "tipo": "saldo", "total": 10, "descricao": "Vale da loja"}
         for args, part in ((dict(base, nome=" "), "Falta o nome"), (dict(base, tipo="cupom"), "tipo: saldo"), ({"nome": "Vale", "tipo": "saldo", "descricao": "x"}, "Falta o total: o valor"),
