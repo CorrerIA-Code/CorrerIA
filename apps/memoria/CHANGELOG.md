@@ -68,7 +68,7 @@
 ## 1.157.0
 
 - **Backup na pasta share**: em **Mais opções**, escolha de quantos em quantos dias o backup sozinho é criado, quantos ficam e quanto espaço deixar livre. As **Versões anteriores** também têm o quantas guardar.
-- **Apagados**: ficam o tempo que você escolher, de 7 dias a **Sempre**, com as fotos e os anexos. E ficam todos: antes, eram só os 300 mais novos, e quem apagava uma lista grande perdia os primeiros sem aviso.
+- **Apagados**: ficam o tempo que você escolher, de 7 dias a **Sempre**, com as fotos e os anexos.
 - **Histórico dos gráficos**: agora fica para sempre. Para apagar o mais velho, escolha o prazo em **Onde ficam os dados › Mais opções**. Ali você também escolhe por quanto tempo guardar o Uso da IA.
 - **Memória da IA**: cabem quantas frases você quiser. Antes, paravam em 60. O cartão diz quanto elas gastam em cada pergunta.
 - **Fotos e PDFs pelo CorrerIA**: vão quantos couberem no tamanho de um pedido. Antes, eram no máximo 5.
@@ -88,7 +88,7 @@
 - **Receita da internet, compras e cardápio**: todos os ingredientes, passos e itens. Antes, a partir de 80 ingredientes ou de 60 passos, o resto sumia.
 - **Gravar conversa**: escolha depois de quantas horas ela para sozinha, vendo o espaço livre. Fica em Mais › Configurações › Integrações › Falar. O resumo e o que fazer vêm inteiros.
 - **Parado depois de**, em **Ajustes do bloco**: o caderno que você usa uma vez por ano não aparece mais como parado. Num bloco de receitas, **Receitas do que vence em** escolhe com quantos dias o **Usar antes de vencer** avisa.
-- **Sem limite**: fotos escolhidas de uma vez, itens marcados no Agora, horários, cômodos e equipamentos de um bloco. Os nomes cabem 200 letras.
+- **Sem limite**: fotos escolhidas de uma vez, itens marcados no Agora, horários, cômodos e equipamentos de um bloco. Nos nomes cabem 200 letras.
 - **Telefones**: um número de outro país, escrito com o **+**, também ganha o Ligar e o WhatsApp. Os DDDs vêm de uma tabela, e um DDD novo vale sem atualizar o módulo.
 - **Conversa**: a IA diz quando não viu tudo o que você tem escrito.
 

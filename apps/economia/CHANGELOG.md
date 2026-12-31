@@ -96,7 +96,7 @@
 - **Conversa**: fica inteira no aparelho, com o **Mensagens anteriores**. Cabem mais fotos, PDFs e letras em cada mensagem, e a fala vai até 2 minutos.
 - **Avisar quando baixar**: você escolhe quanto abaixo da média um item precisa estar para o aviso sair. Fica em Mais › Configurações › Opções › Lojas, com o **Item da lista baixou de preço** ligado.
 - **Distância das lojas** até 100 km, e a dos mercados que entregam até 200. Os **Mercados da região que entregam** aparecem todos, e não só 12.
-- **Sem limite**: itens na Reposição, fotos nos itens, palavras em **Nunca mostrar**, benefícios de cada clube e o tamanho da planilha do **Importar**. Os nomes cabem 200 letras.
+- **Sem limite**: itens na Reposição, fotos nos itens, palavras em **Nunca mostrar**, benefícios de cada clube e o tamanho da planilha do **Importar**. Nos nomes cabem 200 letras.
 - **Instagram**: o encarte com mais de 6 fotos é lido inteiro.
 - **Sites que não são loja**, atacadistas e bandeiras de posto vêm da tabela **Lojas da internet**, e mudam sem atualizar o módulo.
 - **Sensores do Home Assistant**: as listas vão inteiras. Se uma passar do que ele guarda, o atributo **mais** diz quantos ficaram de fora.
