@@ -275,8 +275,10 @@ export const dueLists = () => {
   }
   return out;
 };
+/** Uma lista que aparece ainda não respondeu: o Home Assistant (ou a integração dela) está subindo. */
+const missingList = () => [...todoStates].some(([id, st]) => !(store.prefs.lists[id] || {}).hidden && (["unavailable", "unknown"].includes(st.state) || !recurring.items.has(id)));
 // it goes to each person of Home Assistant, on the phones tied to them there
-export const dueAlert = new DueAlert({ ha, store, lists: dueLists, items: recurring.items, log });
+export const dueAlert = new DueAlert({ ha, store, lists: dueLists, items: recurring.items, log, missing: missingList });
 /** The lists for the tools, in the order of the app, with the names and what each one takes. */
 /** A list of shopping, as the screen sees it (the icon chosen, or the one the name gives: guessIcon of util.js). */
 function isShoppingList(id, look, prefs) {

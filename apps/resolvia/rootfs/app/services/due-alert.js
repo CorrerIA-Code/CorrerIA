@@ -105,8 +105,9 @@ export function alertSettings(app = {}) {
 }
 
 export class DueAlert {
-  /** lists(): Map entity_id -> {name, features, prefs}; items: Map entity_id -> items. */
-  constructor({ ha, store, lists, items, log }) {
+  /** lists(): Map entity_id -> {name, features, prefs}; items: Map entity_id -> items; missing(): a list shown has not answered yet. */
+  constructor({ ha, store, lists, items, log, missing = () => false }) {
+    this.missing = missing;
     this.ha = ha;
     this.store = store;
     this.lists = lists;
@@ -199,11 +200,15 @@ export class DueAlert {
   async sendDay(now, at, s) {
     const day = toIsoDay(now);
     const has = (due) => due.today.length + due.soon.length > 0;
-    if ((s.people && !s.people.length) || !has(dueToday(this.lists(), this.items, now, undefined, s.days))) {
+    if (!this.trying || this.trying.day !== day) this.trying = { day, since: now, late: now - at > LATE_MS };
+    const nobody = s.people && !s.people.length;
+    if (nobody || !has(dueToday(this.lists(), this.items, now, undefined, s.days))) {
+      // nada para hoje no que já chegou, mas falta uma lista (o Home Assistant reiniciando): olha de novo daqui a um minuto
+      if (!nobody && this.missing() && now - this.trying.since < TRY_FOR) return false;
+      this.trying = null;
       this.store.markAlert("prazos", day);
       return false;
     }
-    if (!this.trying || this.trying.day !== day) this.trying = { day, since: now, late: now - at > LATE_MS };
     let phones = [];
     let got = 0;
     try {
