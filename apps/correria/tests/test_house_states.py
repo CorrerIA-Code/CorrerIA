@@ -68,7 +68,7 @@ class TheList(unittest.TestCase):
 class InTheHouse(unittest.TestCase):
     def setUp(self):
         self.house = copy.deepcopy(HOUSE)
-        self.at = [5000.0]
+        self.at = [1_800_000_000.0]  # uma data de verdade: um .zip não aceita nada antes de 1980
         self.ha = FakeServer({"/api/states": lambda h, c: (200, self.house), "/api/services": (200, [{"domain": "notify", "services": {"mobile_app_celular_da_ana": {}}}]), "/api/stt/stt.fala": lambda h, c: (400, {}) if h.command == "POST" else (200, ENGINE),
                               "/api/template": (200, ""), "/api/services/light/turn_on": self.turn_on, "/api/conversation/process": self.turn_on,
                               "/api/services/weather/get_forecasts": (200, {}), "/api/services/light/turn_off": (500, {})})
