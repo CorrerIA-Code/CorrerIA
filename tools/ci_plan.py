@@ -26,7 +26,7 @@ UNIT = {
     "cronologia": {"run": NODE.format("cronologia"), "language": "JavaScript"},
     "memoria": {"run": NODE.format("memoria"), "language": "JavaScript"},
     "gerencia": {"run": PYTHON.format("gerencia"), "parts": 3, "browser": True, "apt": "qpdf poppler-utils", "screen": True},
-    "inventaria": {"run": "python ../../tools/coverage.py inventaria --suite $((PART - 1)) --xml coverage.xml", "parts": 2},  # tests/unit e tests/integration
+    "inventaria": {"run": "python ../../tools/coverage.py inventaria --suite $((PART - 1)) --xml coverage.xml", "parts": 3},  # tests/unit, tests/integration e a tests, uma em cada (o SUITES do coverage.py)
     "economia": {"run": PYTHON.format("economia"), "browser": True},
     "odisseia": {"run": PYTHON.format("odisseia"), "parts": 2, "browser": True, "pip": "pyyaml", "screen": True},
     "correria": {"run": PYTHON.format("correria"), "parts": 5, "browser": True, "screen": True},

@@ -9,6 +9,8 @@ import urllib.error
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import ci_plan  # noqa: E402
+import coverage  # noqa: E402
+import sync_shared  # noqa: E402
 
 
 class Browsers(unittest.TestCase):
@@ -34,6 +36,16 @@ class Browsers(unittest.TestCase):
                 self.assertEqual(parts("", app, kind), [(p, n) for p in range(1, n + 1)])
                 self.assertEqual(parts("3", app, kind), parts("", app, kind))
                 self.assertEqual(parts("180", app, kind), [(p, far * n) for p in range(1, far * n + 1)])
+
+    def test_todo_teste_em_python_roda(self):
+        files = [*ci_plan.git("ls-files", "apps").splitlines(), *(d for _, d, _ in sync_shared.targets(sync_shared.load()))]
+        for app, suites in coverage.SUITES.items():
+            with self.subTest(app=app):
+                there = {os.path.dirname(f) for f in files if f.startswith(f"apps/{app}/tests/") and os.path.basename(f).startswith("test_") and f.endswith(".py")}
+                packages = {d for d in there if f"{d}/__init__.py" in files}  # a busca entra sozinha nelas
+                self.assertEqual({f"apps/{app}/{folder}" for folder, _ in suites} | packages, there | packages)
+                if len(suites) > 1:
+                    self.assertEqual(ci_plan.UNIT[app]["parts"], len(suites), "uma máquina para cada pasta")
 
     def test_sem_nada_mudado_sem_trabalho(self):
         self.assertEqual({k: v for k, v in ci_plan.tests([]).items() if v}, {})
