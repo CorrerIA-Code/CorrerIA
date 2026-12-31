@@ -57,7 +57,7 @@ export function trendGraph(itemList) {
   let page = doMerge(html`<div class="card upper-list horizon-card">${filtersHtml('horizonte', yearsTxt, hz, 'Horizonte', 'calendar')}</div>
   <div class="chart-card">
     <div class="stat-duo"><div><span>${assetsOnly ? 'Bens hoje' : 'Hoje'}</span><b>${brl(assetsOnly ? b0 : pj.pts[0].valor, 0)}</b>${CACHE.bens && !assetsOnly ? html`<small class="neutro">mais ${brl(b0, 0)} em bens</small>` : ''}</div>
-      <div><span>Em ${yearsTxt}${u.gIR && !assetsOnly ? ', líquido' : ''}</span><b>${brl(assetsOnly ? bN : end.valor, 0)}</b><small class=${assetsOnly ? 'neutro' : nothing}>${assetsOnly ? `perdem ${brl(b0 - bN, 0)}` : `+${brl(rend, 0)} de rendimento${diff(assetsLoss, '\u00a0· bens ', '')}`}${CACHE.bens && !assetsOnly ? html`<span>mais ${brl(bN, 0)} em bens${diff(b0 - bN, ' (', ')')}</span>` : ''}</small></div></div>
+      <div><span>Em ${yearsTxt}${u.gIR && !assetsOnly ? ', líquido' : ''}</span><b>${brl(assetsOnly ? bN : end.valor, 0)}</b><small class=${assetsOnly ? 'neutro' : nothing}>${assetsOnly ? `${bN > b0 ? 'valorizam' : 'perdem'} ${brl(Math.abs(b0 - bN), 0)}` : `+${brl(rend, 0)} de rendimento${diff(assetsLoss, '\u00a0· bens ', '')}`}${CACHE.bens && !assetsOnly ? html`<span>mais ${brl(bN, 0)} em bens${diff(b0 - bN, ' (', ')')}</span>` : ''}</small></div></div>
     <div class="chart" id="ch-evo" role="img" aria-label="Evolução do dinheiro: registrado até hoje e projetado para ${yearsTxt}"></div>
     <div class="leg">${assetsOnly ? html`<span><i class="k" style="--kc:var(--c4)"></i>Bens</span>` : html`
       ${CACHE.hist.length ? html`<span><i class="k" style="--kc:var(--accent)"></i>Registrado</span>` : ''}

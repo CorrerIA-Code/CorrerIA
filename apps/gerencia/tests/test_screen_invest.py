@@ -1630,6 +1630,12 @@ class TestHomeAssets(_InvestScreen):
         self.assertEqual(self.texts("#app .leg span"), ["Bens"])
         self.assertEqual(self.js("[...document.querySelectorAll('#ch-evo svg path')].map(p => p.getAttribute('class'))"), ["l-assets only"])
 
+    def test_so_bens_que_valorizam_na_evolucao(self):
+        """Com os bens valorizando, o número dizia «perdem −R$ 3.315»."""
+        up = {**ASSETS, "perde_ano": -600, "categorias": [dict(c, taxa=-5) for c in ASSETS["categorias"]]}
+        self.invest(base(bancos=BANKS, investimentos=[SAVINGS_ACC]), assets=up, ui={"sec": "evolucao", "escopo": "meu", "gAnos": 5})
+        self.assertEqual(self.stat()[1], ("Em 5 anos", brl(12000 * 1.05 ** 5, 0), f"valorizam {brl(12000 * 1.05 ** 5 - 12000, 0)}"))
+
     def test_somar_os_bens_desligado(self):
         self.open_(base(bancos=BANKS, investimentos=INVS, ajustes={"corrigir": True, "bens": False}), assets=ASSETS)
         self.assertEqual(spaces(self.pg.get_attribute(".scoreboard-num", "aria-label")), "Patrimônio de R$ 17.300")
