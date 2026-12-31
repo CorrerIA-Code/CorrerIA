@@ -21,9 +21,34 @@ def correria_files(body):
     return [a for a in item_list if isinstance(a, dict) and a.get("b64")]
 
 
+NOTHING_THERE = ("não achou", "não aceitou")  # o que o benefits_read diz de um arquivo sem benefícios
+
+
+def _read_group(g, the_what):
+    if the_what != "beneficios":
+        return reading.ai_read({"modo": "auto", "dica": "caixa", **g})
+    try:
+        return benefits.benefits_read(g)
+    except ValueError as e:
+        if any(x in str(e) for x in NOTHING_THERE):
+            return {}
+        raise
+
+
+def _not_read(name, e):
+    if isinstance(e, pdf_passwords.PdfPasswordError):
+        return f"Não li {name}: ele tem senha, e nenhuma das senhas cadastradas abre. Cadastre a senha no GerencIA (Mais › Configurações › Integrações › Senhas dos PDFs) e mande só ele de novo."
+    return f"Não li {name}. {e}"
+
+
+def left_out(r):
+    """O que não foi lido, para dizer junto do que foi: um arquivo inteiro ou uma parte dele."""
+    return " ".join(x for x in (r.get("nao_li"), r.get("faltou")) if x)
+
+
 def read_correria_files(item_list, the_what="lancamentos"):
-    """
-    as fotos juntas numa leitura (as páginas de uma fatura, várias notas) e cada PDF na dele; o que a IA achou, somado."""
+    """As fotos juntas numa leitura (as páginas de uma fatura, várias notas) e cada PDF na dele; o que a IA achou, somado. O arquivo que não abre não leva
+    junto o que foi lido dos outros: o nao_li diz qual foi. Sem nada lido, o erro do primeiro."""
     photos, pdfs = [], []
     for a in item_list:
         try:
@@ -33,22 +58,22 @@ def read_correria_files(item_list, the_what="lancamentos"):
         (pdfs if reading.attachment_mime(b) == "application/pdf" else photos).append(a)
     groups = ([{"anexos": [{"b64": a["b64"]} for a in photos], "nome_arquivo": str(photos[0].get("nome") or "")[:120]}] if photos else [])
     groups += [{"anexo": {"b64": a["b64"]}, "nome_arquivo": str(a.get("nome") or "")[:120]} for a in pdfs]
-    together = {}
+    together, failed = {}, []
     for g in groups:
-        if the_what == "beneficios":
-            try:
-                r = benefits.benefits_read(g)
-            except ValueError as e:
-                if "não achou" not in str(e) and "ignorou" not in str(e):
-                    raise
-                r = {}
-        else:
-            r = reading.ai_read({"modo": "auto", "dica": "caixa", **g})
+        try:
+            r = _read_group(g, the_what)
+        except ValueError as e:
+            failed.append((g["nome_arquivo"] or ("o PDF" if "anexo" in g else "as fotos"), e))
+            continue
         for k, v in (r or {}).items():
             if isinstance(v, list):
                 together.setdefault(k, []).extend(v)
             else:
                 together.setdefault(k, v)
+    if failed and len(failed) == len(groups):
+        raise failed[0][1]
+    if failed:
+        together["nao_li"] = " ".join(_not_read(name, e) for name, e in failed)
     return together
 
 
@@ -128,13 +153,13 @@ def attachment_conversation(body):
     except pdf_passwords.PdfPasswordError:
         return {"resposta": "Esse PDF tem senha, e nenhuma das senhas cadastradas abre. Cadastre a senha no GerencIA "
                             "(Mais › Configurações › Integrações › Senhas dos PDFs) e mande de novo."}
-    entry, invs = r.get("lancamentos") or [], r.get("investimentos") or []
+    entry, invs, left = r.get("lancamentos") or [], r.get("investimentos") or [], left_out(r)
     if len(item_list) > 1:
         what = f"as {len(item_list)} fotos" if "application/pdf" not in mimes else f"os {len(item_list)} arquivos"
     else:
         what = "o PDF" if mimes[0] == "application/pdf" else "a foto"
     if entry or invs:
-        it = pending_whatsapp(name, text, file or ("PDF" if mimes[0] == "application/pdf" else "Foto"), {"lancamentos": entry, "investimentos": invs})
+        it = pending_whatsapp(name, text, file or ("PDF" if mimes[0] == "application/pdf" else "Foto"), {"lancamentos": entry, "investimentos": invs, **({"faltou": left} if left else {})})
         read_data = f"Li {bill_emails._statement_summary(it)} n{what}:\n{_read_lines(entry, invs)}"
         end = "Para lançar, confira no GerencIA: está nos Avisos da Agora."
     else:
@@ -142,8 +167,8 @@ def attachment_conversation(body):
     if text and QUESTION_RE.search(text):
         context = f"{text}\n\n(A pessoa mandou {what} junto. {read_data})"
         response = correria_conversation({"texto": context, "historico": body.get("historico"), "pessoa": person, "canal": body.get("canal")})["resposta"]
-        return {"resposta": response + (f"\n\n{end}" if end else "")}
-    return {"resposta": read_data + (f"\n\n{end}" if end else "")}
+        return {"resposta": "\n\n".join(x for x in (response, left, end) if x)}
+    return {"resposta": "\n\n".join(x for x in (read_data, left, end) if x)}
 
 
 def pending_whatsapp(name, text, file, result):

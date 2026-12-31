@@ -145,7 +145,7 @@ def use_tool(body):
         except pdf_passwords.PdfPasswordError:
             raise ValueError("Esse PDF tem senha, e nenhuma das senhas cadastradas abre. Cadastre a senha no GerencIA (Mais › Configurações › "
                              "Integrações › Senhas dos PDFs).") from None
-        return {"texto": assistant_benefits.read_file_text(the_what, r)}
+        return {"texto": "\n".join(x for x in (assistant_benefits.read_file_text(the_what, r), whatsapp.left_out(r)) if x)}
     if name == "identificar_beneficios":  # O Identificar benefícios dos cartões, pela conta (sem gravar)
         a = body.get("argumentos") if isinstance(body.get("argumentos"), dict) else {}
         d = store.load()

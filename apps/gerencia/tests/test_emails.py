@@ -1108,6 +1108,28 @@ class TestOpportunitiesViaCorrerIA(WithServer):
             self.assertIn("Procurando faturas no e-mail agora", use("conferir_agora", o_que="faturas"))
             ep.assert_called_once()
 
+    def test_o_pdf_com_senha_nao_leva_junto_a_foto_lida(self):
+        """A foto e o PDF na mesma mensagem: com o PDF trancado, o que a IA já tinha lido da foto se perdia, sem ninguém dizer."""
+        photo, pdf = ({"nome": name, "b64": base64.b64encode(b).decode()} for name, b in (("nota.png", b"\x89PNG\r\n\x1a\n" + b"0" * 64), ("fatura.pdf", b"%PDF-1.4 x")))
+
+        def read(c):
+            if "anexo" in c:
+                raise S.PdfPasswordError("Este PDF tem senha.")
+            return {"lancamentos": [{"descricao": "Feira", "valor": 30, "tipo": "despesa"}], "investimentos": []}
+        locked = "Não li fatura.pdf: ele tem senha, e nenhuma das senhas cadastradas abre."
+        with mock.patch.object(S, "ai_read", side_effect=read):
+            t = S.use_tool({"nome": "ler_arquivo", "argumentos": {}, "anexos": [photo, pdf]})["texto"]
+            self.assertIn("Feira", t)
+            self.assertIn(locked, t)
+            t = S.correria_conversation({"texto": "", "anexos": [photo, pdf], "pessoa": {"nome": "Ana"}})["resposta"]
+        self.assertIn("- Feira: R$ 30,00", t)
+        self.assertIn(locked, t)
+        it = next(x for x in S.read_emails()["itens"] if x["origem"] == "whatsapp")
+        self.assertEqual([x["descricao"] for x in it["resultado"]["lancamentos"]], ["Feira"])
+        self.assertIn(locked, it["resultado"]["faltou"])
+        with mock.patch.object(S, "ai_read", return_value={"lancamentos": [{"descricao": "Feira", "valor": 30}], "faltou": "A IA não conseguiu ler tudo."}):
+            self.assertIn("A IA não conseguiu ler tudo.", S.correria_conversation({"texto": "", "anexos": [photo]})["resposta"])
+
     def test_o_tesouro_lido_e_sem_ler(self):
         S.oport_write({})
         t = S.use_tool({"nome": "oportunidades", "argumentos": {}, "cliente": "CorrerIA"})["texto"]
@@ -1147,9 +1169,10 @@ class TestOpportunitiesViaCorrerIA(WithServer):
         self.assertEqual(il.call_args_list[1].args[0]["nome_arquivo"], "fatura.pdf")
         for name in ("Padaria", "Feira", "Luz"):
             self.assertIn(name, t)
-        with mock.patch.object(S, "benefits_read", side_effect=[{"beneficios": [{"nome": "Vale", "tipo": "saldo", "total": 27}]}, ValueError("A IA ignorou.")]):
+        with mock.patch.object(S, "benefits_read", side_effect=[{"beneficios": [{"nome": "Vale", "tipo": "saldo", "total": 27}]}, ValueError("A IA inventou benefícios que não estão no texto, e o GerencIA não aceitou.")]):
             t = S.use_tool({"nome": "ler_arquivo", "argumentos": {"o_que": "beneficios"}, "anexos": [photo, pdf]})["texto"]
         self.assertIn("- Vale: R$ 27,00", t)
+        self.assertNotIn("Não li", t, "um PDF sem benefícios não é um PDF que não abriu")
         # As dicas de economia, sem conferir nada agora
         with mock.patch.object(S, "start_check", side_effect=AssertionError("não confere")):
             t = S.use_tool({"nome": "dicas", "argumentos": {}, "cliente": "CorrerIA"})["texto"]
