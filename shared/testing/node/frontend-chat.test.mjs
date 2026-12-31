@@ -24,7 +24,7 @@ function chat(over = {}) {
   const got = { sent: [], mic: 0, micCancel: 0, actions: [], all: [], cleared: 0, closed: 0, drafts: [], attach: [], removed: [], redraws: 0 };
   const props = {
     lit: { html, nothing }, icon, app: "teste", messages: [], draft: "", busy: false, error: "", voice: null, examples: SIX, models: MODELS, files: [],
-    onDraft: (t) => got.drafts.push(t), onSend: (t) => got.sent.push(t), onMic: () => got.mic++, onMicCancel: () => got.micCancel++, onAction: (k, j) => got.actions.push([k, j]),
+    onDraft: (t) => got.drafts.push(t), onSend: (t, ready) => (got.sent.push(t), (got.ready = !!ready)), onMic: () => got.mic++, onMicCancel: () => got.micCancel++, onAction: (k, j) => got.actions.push([k, j]),
     onAll: (k) => got.all.push(k), onClear: () => got.cleared++, onClose: () => got.closed++, onAttach: (k) => got.attach.push(k),
     onFileRemove: (i) => got.removed.push(i), onRedraw: () => got.redraws++, ...over,
   };
@@ -56,7 +56,7 @@ describe("chat: the window", () => {
     const v = c.draw();
     for (const q of SIX) assert.ok(text(v).includes(q), q);
     click(v, "O que está atrasado?");
-    assert.deepEqual(c.got.sent, ["O que está atrasado?"]);
+    assert.deepEqual([c.got.sent, c.got.ready], [["O que está atrasado?"], true], "a ready question: what is written in the box stays");
     assert.ok(labels(v).includes("Editar perguntas"));
     assert.ok(!labels(chat({ app: "" }).draw()).includes("Editar perguntas"), "without an app, nowhere to keep them");
     assert.ok(!labels(v).includes("Nova conversa"), "nothing to start again");
@@ -216,7 +216,7 @@ describe("chat: the window", () => {
       fire(v, "Mensagem para a IA", "keydown", { key: "Enter", preventDefault: () => hasStopped++ });
       assert.deepEqual([c.got.sent, hasStopped], [[], 0], "the Enter is left alone: the box gets the new line");
       fire(v, /^$/, "submit");
-      assert.deepEqual(c.got.sent, ["Quanto falta?"], "the button sends");
+      assert.deepEqual([c.got.sent, c.got.ready], [["Quanto falta?"], false], "the button sends");
       globalThis.matchMedia = () => ({ matches: false });
       const d = chat({});
       const w = d.draw({ draft: "E amanhã?" });

@@ -99,23 +99,28 @@ export async function chSend(route, body) {
   }
 }
 
-export async function sendConversation(text, to, undo, voiced) {
-  const c = S.ch;
-  text = String(text == null ? c.texto : text).trim();
-  if ((!text && !c.anexos.length) || c.enviando) return;
+/** O que está na caixa; ou text, o de um botão ou o que se falou (voiced), que não mexe no que está escrito nela. answer: o Sim, o Não, o Desfazer e o
+    «É para o …» respondem à última mensagem, sem levar os anexos à espera. */
+export async function sendConversation(text, { to, undo, voiced, answer } = {}) {
+  const c = S.ch, typed = text == null;
+  text = String(typed ? c.texto : text).trim();
+  const attachments = answer ? [] : c.anexos;
+  if ((!text && !attachments.length) || c.enviando) return;
   if (S.cheia && !c.anexos.length && isNfceCoupon(text)) {
     c.texto = '';
     render();
     openNfceReceipt(text, true);
     return;
   }
-  const attachments = c.anexos, last = (c.msgs || []).filter(m => !m.gov).pop();  // O e-mail que chegou depois não tira o código
+  const last = (c.msgs || []).filter(m => !m.gov).pop();  // O e-mail que chegou depois não tira o código
   const changeInfo = last && last.confirmar && last.mudanca;  // O Sim diz de qual mudança é (a mesma pessoa em duas telas)
   c.enviando = true;
   for (const a of attachments) if (!a.mini) a.mini = await thumbnail(a.b64);
   const name = attachments.length === 1 ? attachments[0].nome : attachments.length ? `${attachments.length} ${attachments.every(a => /^data:image\//.test(a.b64)) ? 'fotos' : 'arquivos'}` : '';
   c.msgs = (c.msgs || []).concat([{ papel: 'eu', texto: text, anexo: name, mini: attachments.length ? attachments[0].mini : '', ...(attachments.length > 1 ? { minis: attachments.map(a => a.mini).filter(Boolean) } : {}) }]);
-  c.texto = ''; c.anexos = []; c.enviando = true;
+  if (typed) c.texto = '';
+  if (!answer) c.anexos = [];
+  c.enviando = true;
   VOICE_PT.calar();
   const swap = c.troca;  // trocou de conversa no meio, a resposta fica na de antes (o servidor) e não vem para esta
   render();
@@ -132,8 +137,9 @@ export async function sendConversation(text, to, undo, voiced) {
     }
     c.lista = undefined;  // a lista muda (a conversa nova entra, a de agora sobe)
   } catch (err) {
-    if (c.troca === swap) {  // volta para a caixa, com o que a pessoa escreveu enquanto esperava embaixo
-      c.msgs = c.msgs.slice(0, -1); c.texto = [text, c.texto].filter(x => x.trim()).join('\n'); c.anexos = [...attachments, ...c.anexos];
+    if (c.troca === swap) {  // volta para a caixa, com o que a pessoa escreveu enquanto esperava embaixo; o de um botão, que continua ali, só na vazia
+      c.msgs = c.msgs.slice(0, -1); c.anexos = [...attachments, ...c.anexos];
+      if (typed || voiced || !c.texto.trim()) c.texto = [text, c.texto].filter(x => x.trim()).join('\n');
     }
     toast(err.message);
   }

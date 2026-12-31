@@ -49,7 +49,7 @@ export const ACTIONS = {
   'falar-top': () => openSpeak(),
   'voz-mic': () => speakAdd(),
   'voz-pronto': () => speakAdd(),
-  'conv-ideia': el => { const t = el.dataset.v; if (S.ch.rapidas || S.ch.editando) closeQuestions(); sendConversation(t); },
+  'conv-ideia': el => { const t = el.dataset.v; if (S.ch.rapidas || S.ch.editando) closeQuestions(); sendConversation(t, { ready: true }); },
   'perg-rapidas': () => (S.ch.rapidas || S.ch.editando ? closeQuestions() : openQuestions({ rapidas: true })),
   'perg-editar': () => openQuestions({ editando: { lista: questions().lista.slice(), rascunho: '' } }),
   'perg-dobra': el => { const F = readJSON('odisseia-perguntas-fechadas', {}); F[el.dataset.v] = !F[el.dataset.v]; stash('odisseia-perguntas-fechadas', JSON.stringify(F)); renderDialogWindow(); },

@@ -302,7 +302,8 @@ async function chatDispatch(body) {
     }
   }
 }
-export async function sendChat(text, speech) {
+/** speech: o que se falou; ready: uma pergunta pronta, num toque, que não mexe no que está escrito na caixa. */
+export async function sendChat(text, { speech, ready } = {}) {
   const s = CH;
   text = String(text || '').trim();
   const attachments = s ? s.anexos : [];
@@ -310,7 +311,7 @@ export async function sendChat(text, speech) {
   const much = tooMuch(attachments.map(x => x.dataUrl));
   if (much) return toast(much);
   const before = s.msgs, temp = { id: 'enviando', papel: 'eu', texto: text, fala: !!speech, anexos: attachments.map(a => a.nome) };
-  Object.assign(s, { msgs: [...before || [], temp], enviando: true, erro: '', texto: '', anexos: [], menu: false, rapidas: false, editando: null });
+  Object.assign(s, { msgs: [...before || [], temp], enviando: true, erro: '', texto: ready ? s.texto : '', anexos: [], menu: false, rapidas: false, editando: null });
   renderSheet(1e9);
   try {
     const body = { texto: text, tela: screenText(), aba: S.ui.tab, fala: !!speech };
@@ -321,8 +322,9 @@ export async function sendChat(text, speech) {
   } catch (e) {
     if (CH !== s) return;
     s.msgs = before && s.msgs.filter(m => m !== temp);  // as de antes não tinham vindo: a frase continua ali
-    // o que foi escrito (ou falado) volta para o campo, para mandar de novo, com o que a pessoa escreveu enquanto esperava embaixo
-    s.texto = [text, s.texto].filter(x => x.trim()).join('\n');
+    // o que foi escrito (ou falado) volta para o campo, para mandar de novo, com o que a pessoa escreveu enquanto esperava embaixo; a pergunta
+    // pronta, que continua ali, só no campo vazio
+    if (!ready || !s.texto.trim()) s.texto = [text, s.texto].filter(x => x.trim()).join('\n');
     s.anexos = [...attachments, ...s.anexos];
     s.erro = e.message || 'Não consegui falar com a IA.';
   }
@@ -366,7 +368,7 @@ export async function finishDictation() {
     if (CH !== s) return;
     s.rec = 'off';
     if (!String(r.texto || '').trim()) { s.erro = 'Não ouvi nada. Toque no microfone e fale.'; renderSheet(); return; }
-    sendChat(r.texto, true);
+    sendChat(r.texto, { speech: true });
   } catch (e) {
     if (CH !== s) return;
     s.rec = 'off'; s.erro = e.message || 'Não consegui transcrever.'; renderSheet();

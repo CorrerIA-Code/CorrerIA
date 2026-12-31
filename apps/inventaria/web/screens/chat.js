@@ -238,13 +238,14 @@ export function openChat() {
     CHAT.busy = false;
     if (document.contains(dlg)) { render(); ta.focus(); }
   }
-  function send(text) {
+  // ready: uma pergunta pronta, num toque, que não mexe no que está escrito na caixa
+  function send(text, ready = false) {
     const t = String(text || "").trim(), files = U.files;
     if ((!t && !files.length) || CHAT.busy) return;
     CHAT.msgs = CHAT.msgs.filter((m) => !m.error);
     CHAT.msgs.push(files.length ? { role: "user", text: t, anexos: files.map((f) => f.nome) } : { role: "user", text: t });
     Object.assign(U, { files: [], menu: false, quick: false, ed: null });
-    ta.value = ""; grow();
+    if (!ready) { ta.value = ""; grow(); }
     ask(files);
   }
   async function addFiles(list) {
@@ -329,7 +330,7 @@ export function openChat() {
       return;
     }
     const idea = t.closest("[data-idea]");
-    if (idea) { send(idea.textContent); return; }
+    if (idea) { send(idea.textContent, true); return; }
     if (t.closest("[data-retry]")) { CHAT.msgs = CHAT.msgs.filter((m) => !m.error); const fs = U.files; U.files = []; render(); ask(fs); return; }
     if (t.closest("[data-mic-x]")) { if (rec) { rec.cancel(); rec = null; } pri(); ta.focus(); return; } // Cancelar: nada é enviado
     if (t.closest("[data-mic]")) { dictate(); return; }

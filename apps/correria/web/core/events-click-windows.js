@@ -195,7 +195,7 @@ export async function dialogsClick(a, el, ev) {
     if (!aloud()) VOICE_PT.calar();
     render();
   } else if (a === 'ch-desfazer') {  // Desfazer o que o último sim fez
-    sendConversation('Desfazer', null, true);
+    sendConversation('Desfazer', { undo: true, answer: true });
   } else if (a === 'tela-rondas') {
     openScreen('rondas'); loadRounds(); loadEditor();
   } else if (a === 'tela-procurar') {

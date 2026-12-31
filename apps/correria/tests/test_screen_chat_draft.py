@@ -1,5 +1,6 @@
-"""O que a pessoa está escrevendo na Conversa, no Chromium: o envio que falha não o apaga. Conversas inventadas."""
+"""O que a pessoa está escrevendo na Conversa, no Chromium: o envio que falha e o toque num botão não o apagam. Conversas inventadas."""
 import unittest
+from datetime import datetime
 
 from tests.test_screen_states import Base
 
@@ -49,6 +50,35 @@ class ChatDraft(Base):
         self.pg.click('[data-a="ch-enviar"]')
         self.finish(status=500, json={"erro": "A IA não respondeu."})
         self.assertEqual(self.draft(), ["Quanto gastei?", ["lista.png"]])
+
+    def test_o_toque_num_botao_deixa_o_que_esta_escrito(self):
+        """O Sim, o Não, o Desfazer e o «É para o …» respondem à última mensagem: o rascunho e os anexos à espera ficam na caixa. A pergunta pronta leva
+        os anexos, e o rascunho fica."""
+        now = datetime.now().isoformat(timespec="seconds")
+        last = {"papel": "ia", "texto": "Certo.", "em": now, "app": "GerencIA", "app_id": "_ia"}
+        cases = (("ch-resp", {"confirmar": True, "mudanca": "1a2b"}, "Sim", {"mudanca": "1a2b"}),
+                 ("ch-desfazer", {"desfazer": True}, "Desfazer", {"desfazer": True}),
+                 ("ch-para", {"outros": [{"app": "economia", "nome": "EconomIA"}]}, "É para o EconomIA.", {"para": "economia"}))
+        for action, extra, text, body in cases:
+            with self.subTest(action=action):
+                self.chat([{"papel": "eu", "texto": "lança a feira", "em": now}, {**last, **extra}])
+                self.pg.wait_for_selector(f'[data-a="{action}"]')
+                self.pg.fill("#ch-txt", "lembrar de comprar ração")
+                self.attach()
+                self.pg.locator(f'[data-a="{action}"]').last.click()
+                self.finish(json={"mensagens": [dict(last, texto="Feito!")], "conversa": "c1"})
+                self.assertEqual({k: v for k, v in self.sent.pop().items() if k != "pedido"}, {"texto": text, **body})
+                self.assertEqual(self.draft(), ["lembrar de comprar ração", ["lista.png"]])
+        self.chat()
+        self.pg.wait_for_selector('.chip[data-a="ch-sug"]')
+        self.pg.fill("#ch-txt", "lembrar de comprar ração")
+        self.attach()
+        question = self.pg.get_attribute('.chip[data-a="ch-sug"]', "data-v")
+        self.pg.evaluate("() => document.querySelector('.chip[data-a=ch-sug]').click()")
+        self.finish(status=500, json={"erro": "A IA não respondeu."})
+        sent = self.sent.pop()
+        self.assertEqual([sent["texto"], sent["anexo"]["nome"]], [question, "lista.png"])
+        self.assertEqual(self.draft(), ["lembrar de comprar ração", ["lista.png"]], "falhou: o rascunho não troca pela pergunta, que continua nos botões")
 
 
 if __name__ == "__main__":

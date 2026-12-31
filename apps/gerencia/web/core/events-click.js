@@ -371,7 +371,7 @@ document.addEventListener('click', ev => {
     case 'fala-mic': if (AIS && AIS.rec === 'on') finishSpeaking(); else startSpeech(); break;
     case 'chat': if (readyChat()) openChat(); break;
     case 'ch-enviar': if (CH) sendChat(CH.texto); break;
-    case 'ch-sug': if (CH) sendChat(v); break;
+    case 'ch-sug': if (CH) sendChat(v, { ready: true }); break;
     case 'ch-rapidas': if (CH) { Object.assign(CH, { rapidas: !(CH.rapidas || CH.editando), editando: null, menu: false }); renderSheet(1e9); } break;
     case 'ch-ed-abrir': if (CH) { Object.assign(CH, { editando: { lista: chatQuestions().slice(), rascunho: '' }, menu: false }); renderSheet(); } break;
     case 'ch-ed-tirar': if (CH && CH.editando) { CH.editando.lista.splice(+v, 1); renderSheet(); } break;
