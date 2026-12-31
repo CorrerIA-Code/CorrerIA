@@ -454,7 +454,11 @@ describe("Recompensas: the prize", () => {
     assert.deepEqual(await save({ mode: "cada", shared: "x", per: { Ana: " Café na cama ", Davi: "  " } }), [["scorePrizes", "2026-11-16", "", { Ana: "Café na cama" }], "Prêmios salvos", null]);
     assert.deepEqual((await save({ mode: "todos", shared: "" }))[1], "Prêmio apagado");
     assert.deepEqual((await save({ mode: "cada" }))[1], "Prêmio apagado");
-    assert.deepEqual((await save({ mode: "todos", shared: "x" }, fakeApi({ scorePrizes: new Error("fora do ar") })))[1], "Não consegui salvar: fora do ar");
+    assert.deepEqual((await save({ mode: "todos", shared: "x" }, fakeApi({ scorePrizes: new Error("fora do ar") }))).slice(1), ["Não consegui salvar: fora do ar", "prize"], "a janela fica, com o que foi escrito");
+    const twice = new App({ api: fakeApi({ scorePrizes: null }), form: { key: "2026-11-16", mode: "todos", shared: "Cinema" } });
+    twice._sheet = "prize";
+    await Promise.all([twice._savePrize(), twice._savePrize()]);
+    assert.equal(twice.api.calls.length, 1, "dois toques, uma gravação");
   });
 });
 

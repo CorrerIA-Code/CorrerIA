@@ -306,14 +306,17 @@ export const RewardsMixin = (Base) =>
 
     async _savePrize() {
       const f = this._form;
+      if (f.busy) return;
       const shared = f.mode === "todos" ? (f.shared || "").trim() : "";
       const per = f.mode === "cada" ? Object.fromEntries(Object.entries(f.per || {}).map(([n, t]) => [n, (t || "").trim()]).filter(([, t]) => t)) : {};
-      await this._closeSheet();
+      this._setForm({ busy: true });
       try {
         await this.api.scorePrizes(f.key, shared, per);
         this._haptic("success");
+        await this._closeSheet();
         this._showToast(shared || Object.keys(per).length ? (Object.keys(per).length ? "Prêmios salvos" : "Prêmio salvo") : "Prêmio apagado");
       } catch (err) {
+        if (this._sheet === "prize") this._setForm({ busy: false }); // a janela fica, com o que foi escrito
         this._showToast(failedMsg("Não consegui salvar", err));
       }
     }
@@ -343,7 +346,7 @@ export const RewardsMixin = (Base) =>
               )}
               <span class="field-hint">${icon("info")}<span>Empate: ninguém leva.</span></span>`}
         <div class="sheet-actions">
-          <button class="btn primary" @click=${() => this._savePrize()}>${icon("check")}Salvar</button>
+          <button class="btn primary" ?disabled=${!!f.busy} @click=${() => this._savePrize()}>${icon("check")}Salvar</button>
         </div>`;
     }
 
