@@ -81,7 +81,7 @@ function mapChip(l, name){
   return u ? html`<a class="src map-a" href="${u}" target="_blank" rel="noopener" aria-label="Abrir ${name} no mapa"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MAP_PIN)}</svg>Mapa</a>`
     : '';  // Sem o «Sem localização» (ao lado do «0,6 km», confundia; o grupo das que não estão no mapa já diz)
 }
-var isSiteOpen = null, INAT_OPEN = {};
+var isSiteOpen = null, SITE_TYPED = null, INAT_OPEN = {};  // SITE_TYPED: o que se escreve no site da loja (a busca que acaba pinta as lojas de novo)
 var STORE_GENERICS = /^(farmacias?|drogarias?|droga|supermercados?|mercados?|mercearia|minimercado|hipermercado|atacadista|atacado|pet|shop|petshop|lojas?|super|hiper|de|do|da|dos|das|e|ltda|me|filial|unidade)$/;
 export function storeKey(name){
   var base = String(name || '').split(/\s+[-–|]\s+/)[0];
@@ -202,7 +202,7 @@ export function renderStores(){
         class="r-price">${on && changeChip(G[l.rede].nome) || (sourceMissing(l) ? sourceHtml(l, c.id, c, 'falta') : l.preco_fonte ? '' : web ? onlineSource(G[l.rede].nome) : noPriceNotice(c, l))}</span>${
         benefitsHtml(c, l)}${sourceDet(l, c.id, c)}${
         mi >= 0 ? html`<span class="r-l">Adicionada por você</span>` : ''}${storeButtons(c, l, c.id, mi)}</span>${
-        isSiteOpen === l.rede ? html`<form class="site-form" novalidate data-site-form="${l.rede}" data-cat="${c.id}"><input class="field" type="url" inputmode="url" .value=${valorVivo(siteOf(l))} placeholder="Site, página de ofertas ou @ do Instagram" aria-label="Site de ofertas de ${G[l.rede].nome}"><button class="btn" type="submit">Salvar</button><button type="button" class="ghost big" data-site-fecha="1">Cancelar</button></form>` : ''}</li
+        isSiteOpen === l.rede ? html`<form class="site-form" novalidate data-site-form="${l.rede}" data-cat="${c.id}"><input class="field" type="url" inputmode="url" .value=${valorVivo(SITE_TYPED === null ? siteOf(l) : SITE_TYPED)} placeholder="Site, página de ofertas ou @ do Instagram" aria-label="Site de ofertas de ${G[l.rede].nome}"><button class="btn" type="submit">Salvar</button><button type="button" class="ghost big" data-site-fecha="1">Cancelar</button></form>` : ''}</li
         >`);
     });
     var manuals = [];
@@ -460,9 +460,10 @@ $('stores-cats').addEventListener('click', function(e){
   var tl = e.target.closest('[data-testar]');
   if (tl){ if (!TESTING) testaLoja(tl.dataset.cat, tl.dataset.testar); return; }
   var b = e.target.closest('[data-site]');
-  if (b){ isSiteOpen = b.dataset.site; renderStores(); var f = document.querySelector('[data-site-form] input'); if (f) f.focus(); return; }
+  if (b){ isSiteOpen = b.dataset.site; SITE_TYPED = null; renderStores(); var f = document.querySelector('[data-site-form] input'); if (f) f.focus(); return; }
   if (e.target.closest('[data-site-fecha]')){ isSiteOpen = null; renderStores(); }
 });
+$('stores-cats').addEventListener('input', function(e){ if (e.target.closest('[data-site-form]')) SITE_TYPED = e.target.value; });
 $('stores-cats').addEventListener('submit', function(e){
   var f = e.target.closest('[data-site-form]'); if (!f) return;
   e.preventDefault();

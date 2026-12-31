@@ -260,7 +260,7 @@ function offerRow(o, oc){
   if (!oc && openMenu === id && openTerm === id){
     // Nunca mostrar uma palavra: dá para trocar a palavra antes de esconder
     menu = html`<form class="hide-menu term-form" data-id="${id}"><label for="term-in">Nunca mostrar ofertas com</label><input
-      class="field" id="term-in" .value=${valorVivo(wordOf(o.produto))} maxlength="${NAME}" autocomplete="off" enterkeyhint="done"><button
+      class="field" id="term-in" .value=${valorVivo(TERM_TYPED === null ? wordOf(o.produto) : TERM_TYPED)} maxlength="${NAME}" autocomplete="off" enterkeyhint="done"><button
       type="submit" class="btn">Esconder</button><button type="button" class="ghost big" data-act="fechar">Cancelar</button></form>`;
   } else if (!oc && openMenu === id){
     var tp = mainTag(o), pal = wordOf(o.produto);
@@ -392,6 +392,8 @@ function htmlComplain(a){
   var foot = chunks([e ? openLink({url:e.link}, 'ghost big ic-btn', html`${ICO_SHIELD}Ver reclamações`) : (j && j.msg) || (a.site && a.site.msg) ? html`<button type="button" class="ghost big" data-ra="de-novo">Tentar de novo</button>` : '', p.fonte ? openLink({url:p.fonte}, 'btn ic-btn', html`${ICO_OPEN}Abrir na loja`) : '']);
   return html`<div class="brand-body">${h}${foot ? html`<div class="row-form window-actions">${foot}</div>` : ''}</div>`;
 }
+var TERM_TYPED = null;  // a palavra que se escreve no Nunca mostrar (a busca que acaba pinta as ofertas de novo)
+$('deals').addEventListener('input', function(e){ if (e.target.id === 'term-in') TERM_TYPED = e.target.value; });
 function offerAction(e){
   var ac = e.target.closest('[data-acoes]');
   if (ac){
@@ -406,7 +408,7 @@ function offerAction(e){
   if (act === 'reclame'){ openComplaint(b.dataset.id, b.dataset.loja); return; }
   if (act === 'menu'){ setMenuOpen(openMenu === b.dataset.id ? null : b.dataset.id); setTermOpen(null); renderDeals(); return; }
   if (act === 'fechar'){ setMenuOpen(setTermOpen(null)); renderDeals(); return; }
-  if (act === 'termo'){ setTermOpen(b.dataset.id); renderDeals(); var ti = $('term-in'); if (ti){ ti.focus(); ti.select(); } return; }
+  if (act === 'termo'){ setTermOpen(b.dataset.id); TERM_TYPED = null; renderDeals(); var ti = $('term-in'); if (ti){ ti.focus(); ti.select(); } return; }
   if (act === 'perfil'){ openMore('config', 'casa'); return; }
   if (act === 'precobom'){ goodPrice(b.dataset.id); return; }
   if (act === 'avaliar'){ var oa = tabOffers().filter(function(o){ return idOf(o) === b.dataset.id; })[0]; if (oa) ratesOffer(oa); return; }
