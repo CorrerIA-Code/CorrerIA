@@ -11,6 +11,8 @@ import { DataPanelBase } from "../shared/data-panel.js";
 export const MAX_IMPORT = 500 * 1024 * 1024;
 /** Chamados; Chamados e Avisos; Chamados, Avisos e mais 3 listas. */
 const mergedList = (names) => (names.length > 3 ? [names.slice(0, 2).join(", "), `mais ${names.length - 2} listas`] : [names.slice(0, -1).join(", "), names.at(-1)]).filter(Boolean).join(" e ");
+/** Chamados, Avisos e Casa: a lista não respondeu, ou as listas não responderam. */
+const didNotAnswer = (names) => `${names.join(", ").replace(/, ([^,]*)$/, " e $1")}: ${names.length === 1 ? "a lista não respondeu" : "as listas não responderam"}`;
 const WHY = {
   "antes-de-importar": "antes de importar",
   "antes-de-restaurar": "antes de restaurar",
@@ -29,6 +31,10 @@ export const DataMixin = (Base) =>
     _dataUrl(fmt) {
       const api = this._data();
       return api && api.url(fmt);
+    }
+
+    _backupCreated({ fora: outside = [] }) {
+      return outside.length ? `Backup criado sem ${didNotAnswer(outside)}.` : super._backupCreated();
     }
 
     _tables() {
@@ -108,6 +114,8 @@ export const DataMixin = (Base) =>
       if (n.missing && n.missing.length) t += `. ${n.missing.length === 1 ? "Lista não encontrada" : "Listas não encontradas"}: ${n.missing.join(", ")}`;
       if (n.unsupported) t += `. ${plural(n.unsupported, "ficou", "ficaram")} de fora (a lista não deixa adicionar)`;
       if (n.failed) t += `. ${plural(n.failed, "falhou", "falharam")}`;
+      if (n.faltou && n.faltou.length) t += `. Sem ${didNotAnswer(n.faltou.map((l) => l.nome))}. Tente de novo mais tarde`;
+      if (n.fora && n.fora.length) t += `. O backup foi criado sem ${didNotAnswer(n.fora)} no dia`;
       return t;
     }
 

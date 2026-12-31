@@ -112,6 +112,23 @@ describe("2.185.0: Criar backup sozinho, ligado de início", () => {
     }
   });
 
+  it("com uma lista fora do ar, o sozinho espera por ela até um dia; o botão não, e os dois dizem qual ficou de fora", async () => {
+    const s = await new Stack({ fakeEnv: { FAKE_HA_EXTRA: "1" }, appEnv: { RESOLVIA_BACKUP_MS: "20" } }).start(); // o CalDAV não responde
+    try {
+      await waitFor(() => zips(s).length === 1, { what: "o backup, depois das 24 vezes" });
+      assert.ok(s.app.count(/WARN.* Backup: todo\.caldav ficou de fora/) >= 25);
+      const c = await s.client();
+      const made = await c.call("resolvia/backups/create");
+      assert.deepEqual(made.fora, ["CalDAV"]);
+      const snap = await (await fetch(`${s.appUrl}/api/export/json`)).json();
+      assert.deepEqual([snap.listas_fora, snap.lists.find((l) => l.entity_id === "todo.caldav").items], [["CalDAV"], []]);
+      const back = await c.call("resolvia/backups/restore", { name: made.name });
+      assert.deepEqual([back.fora, back.faltou, back.added], [["CalDAV"], [], 0]);
+    } finally {
+      await s.stop();
+    }
+  });
+
   it("com a casa vazia, nenhum; com o primeiro item, sim", async () => {
     const s = await new Stack().start();
     try {

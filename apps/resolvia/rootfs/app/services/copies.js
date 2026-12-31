@@ -2,7 +2,7 @@
 import { default as fs } from "node:fs";
 import { default as path } from "node:path";
 import { PHOTO_RE } from "../data/store.js";
-import { backupFiles, diskError } from "../data/data.js";
+import { backupFiles, diskError, listsOutside } from "../data/data.js";
 import { zipStream } from "../shared/zip.js";
 import { VERSION } from "../helpers/version.js";
 import { log } from "../shared/http.js";
@@ -71,20 +71,22 @@ export async function putPhotos(raw) {
   }
 }
 
+/** fora: the lists that did not answer, and are not in it. */
 export async function makeBackup(lists = null) {
   store.arquivo.conferir(); // never an empty house in the place of the one that did not open
   await ha.whenReady();
   const snap = homeSnapshot(lists || (await restore.lists()));
   const out = await backups.save(zipDoBackup(snap));
   log.info(`Backup criado em ${out.folder}/${out.name} (${snap.lists.length} listas)`);
-  return out;
+  return { ...out, fora: snap.listas_fora || [] };
 }
 
 /**
  * Dados › Criar backup sozinho: the same ZIP, when there is none of the last days the house chose. On unless turned off; a house without any item (a new one) has
- * nothing to keep, and a copy of it would take the place of a good one.
+ * nothing to keep, and a copy of it would take the place of a good one. With a list that does not answer it waits for the next hour, for up to a day.
  */
 let doingBackup = false;
+let waited = 0;
 export async function autoBackup() {
   if (doingBackup || store.prefs.app.backup_auto === false || store.arquivo.naoAbriu || !ha.ready || !todoStates.size) return;
   doingBackup = true;
@@ -93,7 +95,9 @@ export async function autoBackup() {
       // ele nunca enche o disco: espera, e Dados diz que está parado (o sem_espaco da lista); o Criar backup do botão vale
       if (backups.noSpace()) return log.warn("Backup sozinho: falta espaço livre na pasta share");
       const lists = await restore.lists();
+      if (listsOutside(lists).length && waited++ < 24) return;
       if (lists.some((l) => l.items.length)) await makeBackup(lists);
+      waited = 0;
     }
   } catch (err) {
     log.warn(`Backup sozinho: ${err.message}`);

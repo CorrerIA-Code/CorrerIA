@@ -347,6 +347,14 @@ describe("data panel: Mais › Configurações › Dados", () => {
     assert.equal(new Base(undefined)._data(), null);
   });
   it("date and time in Brazilian format", () => assert.equal(P()._dateTime(local(2026, 3, 4, 5, 6).getTime()), "04/03/2026 às 05:06"));
+  it("Criar backup diz a lista que não respondeu e ficou de fora", async () => {
+    const said = async (fora) => {
+      const p = P(api({ createBackup: async () => ({ name: "x.zip", fora }) }));
+      await p._createBackup();
+      return p.toasts;
+    };
+    assert.deepEqual([await said([]), await said(["Alexa"]), await said(["Alexa", "Google"])], [["Backup criado"], ["Backup criado sem Alexa: a lista não respondeu."], ["Backup criado sem Alexa e Google: as listas não responderam."]]);
+  });
   it("exports, backups (size in MB or KB), import and versions", async () => {
     const p = P();
     await p._loadBackups();
@@ -475,6 +483,8 @@ describe("data panel: Mais › Configurações › Dados", () => {
     assert.equal(p._restoredText({ added: 1, rules: 2 }, "X"), "X: 1 voltou para as listas, 2 repetições");
     assert.equal(p._restoredText({ rules: 1 }, "X"), "X: 1 repetição");
     assert.equal(p._restoredText({ rules: 0, missing: ["a", "b"], unsupported: 2, failed: 3 }, "X"), "X: 0 repetições. Listas não encontradas: a, b. 2 ficaram de fora (a lista não deixa adicionar). 3 falharam");
+    assert.equal(p._restoredText({ added: 1, rules: 0, faltou: [{ nome: "Alexa", tarefas: 3 }], fora: [] }, "X"), "X: 1 voltou para as listas, 0 repetições. Sem Alexa: a lista não respondeu. Tente de novo mais tarde");
+    assert.equal(p._restoredText({ rules: 0, faltou: [], fora: ["Alexa", "Casa", "Google"] }, "X"), "X: 0 repetições. O backup foi criado sem Alexa, Casa e Google: as listas não responderam no dia");
   });
   it("restoring a backup asks first, then says what came back; an error shows", async () => {
     const p = P();

@@ -3,6 +3,7 @@
 // differ. The history of the charts comes back too (data/history.js), and an item that goes back to its list counts from the day it was first
 // there, not as a new one.
 import { FIELDS } from "../services/per-task.js";
+import { emptyByMistake } from "../services/recurring.js";
 import { LIST_IDS } from "./store.js";
 import { fold } from "../shared/text.js";
 import { taskKey } from "../helpers/task-key.js";
@@ -13,6 +14,7 @@ const has = (features, flag) => ((features || 0) & flag) === flag;
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const pad = (n) => String(n).padStart(2, "0");
 
+const NO_SIGNAL = ["unavailable", "unknown"];
 const friendly = (st, id) => (st && st.attributes && st.attributes.friendly_name) || id;
 
 /** Due fields for todo.add_item, as far as the list supports them. */
@@ -60,14 +62,19 @@ export class Restore {
     this.log = log;
   }
 
+  /** The items of a list, the last known when it is out; null: it does not answer, and nobody knows what it has. */
   async itemsOf(id) {
+    const st = this.states.get(id);
     const live = this.recurring.items.get(id);
-    if (live) return live;
+    if (live && live.length) return live;
+    if (!st || NO_SIGNAL.includes(st.state)) return null;
+    if (live && !emptyByMistake(live, st)) return live;
     try {
       const r = await this.ha.send({ type: "todo/item/list", entity_id: id });
-      return (r && r.items) || [];
+      const items = (r && r.items) || [];
+      return emptyByMistake(items, st) ? null : items;
     } catch {
-      return [];
+      return null;
     }
   }
 
@@ -85,12 +92,14 @@ export class Restore {
     return out;
   }
 
-  /** Every list here with its items (for the exports). */
+  /** Every list here with its items (for the exports). fora: a list shown that did not answer, and goes without its items. */
   async lists() {
     const out = [];
     for (const [id, st] of this.states) {
-      const custom = this.store.prefs.lists[id] && this.store.prefs.lists[id].name;
-      out.push({ entity_id: id, name: custom || friendly(st, id), ha_name: friendly(st, id), items: await this.itemsOf(id) });
+      const { name: custom, hidden } = this.store.prefs.lists[id] || {};
+      const items = await this.itemsOf(id);
+      if (!items) this.log.warn(`Backup: ${id} ficou de fora (não respondeu)`);
+      out.push({ entity_id: id, name: custom || friendly(st, id), ha_name: friendly(st, id), items: items || [], ...(items || hidden ? {} : { fora: true }) });
     }
     return out.sort((a, b) => a.name.localeCompare(b.name, "pt-BR", { numeric: true }));
   }
@@ -217,7 +226,7 @@ export class Restore {
     for (const r of Object.values(this.store.rules)) {
       if (r.completed_at || !r.uid) continue;
       const here = await this.itemsOf(r.entity_id);
-      if (!here.some((i) => i.uid === r.uid)) {
+      if (!(here || []).some((i) => i.uid === r.uid)) {
         r.uid = null;
         r.match = r.summary;
       }
@@ -227,14 +236,22 @@ export class Restore {
     let added = 0;
     let unsupported = 0;
     const failed = [];
+    const noAnswer = []; // the lists that do not answer now: adding everything would double what they have
     if (items) {
       for (const l of fileLists) {
         const id = map.get(l.entity_id);
         if (!id) continue;
         const st = this.states.get(id);
         const features = Number((st && st.attributes && st.attributes.supported_features) || 0);
-        for (const i of isMissing(Array.isArray(l.items) ? l.items : [], await this.itemsOf(id))) {
-          if (!has(features, F.CREATE) || (st && st.state === "unavailable")) {
+        const here = await this.itemsOf(id);
+        const wanted = isMissing(Array.isArray(l.items) ? l.items : [], here || []);
+        if (wanted.length && (!here || NO_SIGNAL.includes(st.state))) {
+          noAnswer.push({ nome: (this.store.prefs.lists[id] || {}).name || friendly(st, id), tarefas: wanted.length, motivo: "sem_resposta" });
+          this.log.warn(`Restaurar: ${id} ficou de fora (não respondeu)`);
+          continue;
+        }
+        for (const i of wanted) {
+          if (!has(features, F.CREATE)) {
             unsupported++;
             continue;
           }
@@ -264,6 +281,8 @@ export class Restore {
       unsupported,
       failed: failed.length,
       missing,
+      faltou: noAnswer,
+      fora: Array.isArray(raw.listas_fora) ? raw.listas_fora.filter((n) => typeof n === "string").map((n) => n.slice(0, 100)) : [],
       moved: [...map].filter(([a, b]) => a !== b).length,
     };
     this.log.info(`Dados restaurados (${reason}): ${out.rules} repetições, ${added} de volta às listas${missing.length ? `, listas não encontradas: ${missing.join(", ")}` : ""}`);

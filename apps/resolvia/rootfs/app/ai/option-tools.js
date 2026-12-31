@@ -115,6 +115,7 @@ export const OptionTools = (Base) => class extends Base {
   async makeBackup() {
     if (!this.c.backup) throw err("O backup não está disponível agora.");
     const out = await this.c.backup();
-    return `Backup salvo em ${out.folder}/${out.name}.`;
+    const outside = out.fora || [];
+    return `Backup salvo em ${out.folder}/${out.name}.${outside.length ? ` Sem as tarefas de ${outside.join(", ")}, que ${outside.length === 1 ? "não respondeu" : "não responderam"}: tente de novo mais tarde.` : ""}`;
   }
 };

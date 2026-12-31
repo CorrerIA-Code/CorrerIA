@@ -10,7 +10,7 @@ import { makeZip } from "../rootfs/app/shared/zip.js";
 import { tmpDir, fakeLog, local } from "./_helpers.mjs";
 
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
-const st = (name, features = 127, state = "1") => ({ state, attributes: { friendly_name: name, supported_features: features } });
+const st = (name, features = 127, state = "0") => ({ state, attributes: { friendly_name: name, supported_features: features } });
 
 /**
  * A restore over a real Store (temp dir, clock frozen), a fake Home Assistant
@@ -120,7 +120,7 @@ describe("Restore.run: the app data", () => {
     assert.deepEqual(store.rooms, { "todo.casa": { "lavar a louca": "cozinha" } });
     assert.deepEqual(store.equips, { "todo.casa": { "lavar a louca": "pia_1" } });
     assert.equal(store.rules.r1.match, "Regar");
-    assert.deepEqual(out, { lists: 1, rules: 1, added: 0, unsupported: 0, failed: 0, missing: [], moved: 0 });
+    assert.deepEqual(out, { lists: 1, rules: 1, added: 0, unsupported: 0, failed: 0, missing: [], faltou: [], fora: [], moved: 0 });
     const copy = "resolvia-20261102-090000000-antes-de-importar.json";
     assert.ok(fs.readdirSync(path.join(dir, "versoes")).includes(copy));
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, "versoes", copy), "utf8")).points, { "todo.casa": { antiga: 3 } });
@@ -308,9 +308,10 @@ describe("Restore.run: the items", () => {
       },
       "x",
     );
-    assert.deepEqual([out.added, out.unsupported, out.failed, out.missing], [1, 3, 1, ["Longe"]]);
+    assert.deepEqual([out.added, out.unsupported, out.failed, out.missing], [1, 2, 1, ["Longe"]]);
+    assert.deepEqual(out.faltou, [{ nome: "Off", tarefas: 1, motivo: "sem_resposta" }]);
     assert.deepEqual(adds().map(([, d]) => d.item), ["Recusado", "Aceito"]);
-    assert.match(log.of("warn")[0], /Não consegui repor "Recusado" em todo\.casa: recusado/);
+    assert.match(log.of("warn").join("\n"), /Não consegui repor "Recusado" em todo\.casa: recusado/);
   });
 
   it("long names and notes are cut to what Home Assistant takes", async (t) => {
@@ -335,10 +336,31 @@ describe("Restore.run: the items", () => {
     assert.deepEqual(adds().map(([, d]) => d.item), ["Novo"]);
   });
 
-  it("a list Home Assistant cannot read counts as empty", async (t) => {
-    const { r, adds } = setup(t, { listFails: true });
-    await r.run({ lists: [{ entity_id: "todo.casa", name: "Casa", items: [item("Regar")] }] }, "x");
-    assert.deepEqual(adds().map(([, d]) => d.item), ["Regar"]);
+  it("a list that does not answer stays as it is (adding everything would double what it has), and the answer says which", async (t) => {
+    const file = { lists: [{ entity_id: "todo.casa", name: "Casa", items: [item("Regar"), item("Varrer"), item("Feito", { status: "completed" })] }, { entity_id: "todo.mercado", name: "Mercado", items: [] }] };
+    for (const options of [{ listFails: true }, { states: { "todo.casa": st("Casa", 127, "2"), "todo.mercado": st("Mercado") }, live: { "todo.casa": [] } }, { states: { "todo.casa": st("Casa", 127, "unknown"), "todo.mercado": st("Mercado") } }]) {
+      const { r, adds, log } = setup(t, { ...options, prefs: { "todo.casa": { name: "Da Ana" } } });
+      const out = await r.run(file, "x");
+      assert.deepEqual([out.added, adds(), out.faltou], [0, [], [{ nome: "Casa", tarefas: 2, motivo: "sem_resposta" }]]);
+      assert.match(log.of("warn").join("\n"), /Restaurar: todo\.casa ficou de fora \(não respondeu\)/);
+    }
+  });
+
+  it("out, but with its last items known: only what is missing counts", async (t) => {
+    const states = { "todo.casa": st("Casa", 127, "unavailable") };
+    const file = (...names) => ({ lists: [{ entity_id: "todo.casa", name: "Casa", items: names.map((n) => item(n)) }] });
+    const { r, adds } = setup(t, { states, live: { "todo.casa": [{ uid: "u1", summary: "Regar", status: "needs_action" }] } });
+    assert.deepEqual((await r.run(file("Regar"), "x")).faltou, []);
+    assert.deepEqual((await r.run(file("Regar", "Varrer"), "x")).faltou, [{ nome: "Casa", tarefas: 1, motivo: "sem_resposta" }]);
+    assert.deepEqual(adds(), []);
+  });
+
+  it("a backup made without a list says so, and the list keeps what it has", async (t) => {
+    const states = { "todo.alexa": st("Alexa", 127, "1") };
+    const live = { "todo.alexa": [{ uid: "u1", summary: "Pilhas", status: "needs_action" }] };
+    const { r, calls } = setup(t, { states, live });
+    const out = await r.run({ lists: [{ entity_id: "todo.alexa", name: "Alexa", items: [] }], listas_fora: ["Alexa", 7] }, "x");
+    assert.deepEqual([out.fora, out.faltou, out.added, calls], [["Alexa"], [], 0, []]);
   });
 
   it("tolerates a file with odd lists", async (t) => {
@@ -367,6 +389,23 @@ describe("Restore.lists (for the exports)", () => {
   });
 });
 
+describe("a list that does not answer, in the backup", () => {
+  const states = { "todo.alexa": st("Alexa", 127, "unavailable"), "todo.casa": st("Casa"), "todo.google": st("Google", 127, "3"), "todo.velha": st("Velha", 127, "unavailable"), "todo.vista": st("Vista", 127, "unavailable") };
+  it("goes with its name and says it is out; a hidden one says nothing, and one with its last items known is in", async (t) => {
+    const { r, store, log } = setup(t, { states, prefs: { "todo.velha": { hidden: true } }, live: { "todo.google": [], "todo.vista": [item("Pilhas")] } });
+    const lists = await r.lists();
+    assert.deepEqual(lists.map((l) => [l.name, l.items.length, !!l.fora]), [["Alexa", 0, true], ["Casa", 0, false], ["Google", 0, true], ["Velha", 0, false], ["Vista", 1, false]]);
+    assert.match(log.of("warn")[0], /Backup: todo\.alexa ficou de fora/);
+    const snap = snapshot(store, lists, "2.30.0");
+    assert.deepEqual([snap.listas_fora, snap.lists.length], [["Alexa", "Google"], 5]);
+    const readme = (x) => String(backupFiles(x, "2.30.0").find((f) => f.name === "README.txt").data);
+    assert.match(readme(snap), /Sem resposta na hora do backup, e por isso fora dele: Alexa, Google\./);
+    const whole = snapshot(store, lists.filter((l) => !l.fora), "2.30.0");
+    assert.equal("listas_fora" in whole, false);
+    assert.doesNotMatch(readme(whole), /Sem resposta/);
+  });
+});
+
 describe("backup round trip: export here, restore on another Home Assistant", () => {
   it("brings back names, colors, repetitions, points, rooms, equipment and the pending items", async (t) => {
     // here: the store with everything set
@@ -384,7 +423,7 @@ describe("backup round trip: export here, restore on another Home Assistant", ()
     // there: a new install, the same list under another id
     const b = setup(t, { states: { "todo.casa_nova": st("Casa", F.CREATE | F.DUE_DATE) } });
     const out = await b.r.run(parseImport(zip, "resolvia-2026-11-02-0900.zip"), "antes-de-importar");
-    assert.deepEqual(out, { lists: 1, rules: 1, added: 1, unsupported: 0, failed: 0, missing: [], moved: 1 });
+    assert.deepEqual(out, { lists: 1, rules: 1, added: 1, unsupported: 0, failed: 0, missing: [], faltou: [], fora: [], moved: 1 });
     assert.deepEqual(b.store.prefs.lists, { "todo.casa_nova": { name: "Minha Casa", color: "menta" } });
     assert.deepEqual(b.store.prefs.app, { rooms_on: true, equips_on: true, points_on: true });
     assert.equal(b.store.pointsFor("todo.casa_nova", "limpar o fogao"), 15);

@@ -145,7 +145,7 @@ describe("backups in share/resolvia and restore", () => {
     await stack.app.waitLine(/Repetição removida \(tarefa apagada\): "Passar pano na casa"/);
 
     const out = await c.call("resolvia/backups/restore", { name: backup.name });
-    assert.deepEqual(out, { lists: 1, rules: 1, added: 1, unsupported: 0, failed: 0, missing: [], moved: 0 });
+    assert.deepEqual(out, { lists: 1, rules: 1, added: 1, unsupported: 0, failed: 0, missing: [], faltou: [], fora: [], moved: 0 });
     assert.equal((await c.call("resolvia/prefs/get")).lists[HOME].color, "menta");
     assert.equal((await c.call("resolvia/points/get")).points[HOME]["passar pano na casa"], 10);
     const r = await c.call("resolvia/rooms/get");
@@ -256,7 +256,7 @@ describe("import (Importar backup)", () => {
     const zip = makeZip([{ name: "Backup ResolvIA/resolvia.json", data: JSON.stringify(file) }]);
     const out = await importFile(zip, "Backup da família.zip");
     assert.equal(out.status, 200, JSON.stringify(out.body));
-    assert.deepEqual(out.body, { lists: 1, rules: 1, added: 1, unsupported: 0, failed: 0, missing: [], moved: 1 });
+    assert.deepEqual(out.body, { lists: 1, rules: 1, added: 1, unsupported: 0, failed: 0, missing: [], faltou: [], fora: [], moved: 1 });
     assert.equal((await c.call("resolvia/prefs/get")).lists[HOME].color, "lilas");
     assert.equal((await c.call("resolvia/points/get")).points[HOME]["passar pano na casa"], 30);
     const r = await c.call("resolvia/rooms/get");

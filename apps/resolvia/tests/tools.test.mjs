@@ -1296,6 +1296,9 @@ describe("2.101.0: what only the screen did", () => {
     await setup({ on: { ...ON, repeat: false }, extras: { clearRules: () => 0 } }).fails("apagar_repeticoes", {}, /desligado/);
     assert.equal(await setup({ extras: { clearRules: () => 0 } }).run("apagar_repeticoes", {}), "Não havia repetições.");
     assert.equal(await s.run("fazer_backup", {}), "Backup salvo em share/resolvia/resolvia-1.zip.");
+    const made = async (...fora) => setup({ extras: { backup: async () => ({ folder: "share/resolvia", name: "r.zip", fora }) } }).run("fazer_backup", {});
+    assert.equal(await made("Alexa"), "Backup salvo em share/resolvia/r.zip. Sem as tarefas de Alexa, que não respondeu: tente de novo mais tarde.");
+    assert.equal(await made("Alexa", "Google"), "Backup salvo em share/resolvia/r.zip. Sem as tarefas de Alexa, Google, que não responderam: tente de novo mais tarde.");
     await setup().fails("fazer_backup", {}, /não está disponível/);
   });
 });

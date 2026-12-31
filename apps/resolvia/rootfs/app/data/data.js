@@ -20,11 +20,16 @@ const dueText = (due) => {
   return Number.isFinite(t) ? dateTime(t) : due;
 };
 
+/** The names of the lists that did not answer (data/restore.js, lists). */
+export const listsOutside = (lists) => lists.filter((l) => l.fora).map((l) => l.name);
+
 /**
  * Everything: the app data plus every list with its items. Idades ({todo.x: {uid: ms}}, data/ages.js), since when each pending item is there, and
- * historico (data/history.js), what the charts tell: Restaurar gives both back.
+ * historico (data/history.js), what the charts tell: Restaurar gives both back. A list that did not answer (fora) goes with its name, for what the
+ * app keeps of its tasks, and listas_fora says that its items are not there.
  */
 export function snapshot(store, lists, version, { idades: ages = {}, historico: historyLog = null } = {}) {
+  const outside = listsOutside(lists);
   return {
     app_name: "ResolvIA",
     app_version: version,
@@ -60,6 +65,7 @@ export function snapshot(store, lists, version, { idades: ages = {}, historico: 
         return o;
       }),
     })),
+    ...(outside.length ? { listas_fora: outside } : {}),
     ...(historyLog ? { historico: historyLog } : {}),
   };
 }
@@ -107,6 +113,7 @@ export function backupFiles(snap, version, photos = []) {
     { name: "resolvia.csv", data: toCSV(snap) },
   ];
   const used = new Set();
+  const outside = snap.listas_fora || [];
   for (const l of snap.lists) {
     let base = safeName(l.name, "Lista");
     for (let n = 2; used.has(base.toLowerCase()); n++) base = `${safeName(l.name, "Lista")} ${n}`;
@@ -121,6 +128,7 @@ export function backupFiles(snap, version, photos = []) {
       "resolvia.json tem tudo: as listas com tudo o que há nelas (prazo, notas, concluídos), os nomes, cores e ícones\n" +
       "das listas, as repetições e o histórico dos Gráficos; resolvia.csv abre no Excel; a pasta listas tem um arquivo de texto por lista;\n" +
       "a pasta fotos tem os anexos (as fotos e os PDFs).\n" +
+      (outside.length ? `Sem resposta na hora do backup, e por isso fora dele: ${outside.join(", ")}.\n` : "") +
       "Para restaurar: Mais › Configurações › Dados › Importar, e escolha este .zip. O que faltar volta para as listas.\n",
   });
   return files;

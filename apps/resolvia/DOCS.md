@@ -725,6 +725,9 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 Em **Mais opções**, você escolhe de quantos em quantos dias ele cria, quantos backups ficam e quanto espaço deixar livre. Cada backup ocupa espaço: o tamanho aparece no **Ver backups**. Com **Todos**, nenhum sai enquanto houver espaço.
 
+- Se uma lista não responder (a da Alexa ou a do Google, por exemplo), o backup pelo botão é criado sem ela, e o aviso diz qual. O automático espera por ela até um dia.
+- Restaurar um backup desses não tira nada da lista que ficou de fora.
+
 ### Apagados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/apagados.webp" width="260" alt="Os Apagados"></p>
@@ -741,6 +744,7 @@ Escolha um `.zip` ou `.json` exportado pelo ResolvIA, até 500 MB. O arquivo de 
 - O que está **pendente** no arquivo e não está nas listas volta, com prazo, observações e o tempo que já estava na lista. O ResolvIA compara o nome e o prazo e conta quantos há de cada, para não duplicar. O que já foi concluído fica só no arquivo.
 - As listas são encontradas pelo nome. A que não existir aparece no aviso («Lista não encontrada»): crie a lista e importe de novo.
 - A lista que não deixa adicionar, ou só aceita prazo sem horário, recebe o que for possível.
+- A lista que não responder na hora fica como está, para não duplicar, e o aviso diz qual. Importe de novo mais tarde.
 
 ### Versões anteriores
 

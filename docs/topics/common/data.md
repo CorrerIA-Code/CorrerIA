@@ -67,6 +67,10 @@ As chaves do TMDB e do IGDB, as sessões das lojas, a Biblioteca e os preços n�
 **Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão também conta. Com pouco espaço livre no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
 
 Em **Mais opções**, você escolhe de quantos em quantos dias ele cria, quantos backups ficam e quanto espaço deixar livre. Cada backup ocupa espaço: o tamanho aparece no **Ver backups**. Com **Todos**, nenhum sai enquanto houver espaço.
+###### Só: ResolvIA
+
+- Se uma lista não responder (a da Alexa ou a do Google, por exemplo), o backup pelo botão é criado sem ela, e o aviso diz qual. O automático espera por ela até um dia.
+- Restaurar um backup desses não tira nada da lista que ficou de fora.
 ###### Só: CronologIA
 
 - Se um calendário não responder, o backup pelo botão é criado sem ele, e o aviso diz qual. O automático espera por ele até um dia.
@@ -124,6 +128,7 @@ Escolha um `.zip` ou `.json` exportado pelo ResolvIA, até 500 MB. O arquivo de 
 - O que está **pendente** no arquivo e não está nas listas volta, com prazo, observações e o tempo que já estava na lista. O {{nome}} compara o nome e o prazo e conta quantos há de cada, para não duplicar. O que já foi concluído fica só no arquivo.
 - As listas são encontradas pelo nome. A que não existir aparece no aviso («Lista não encontrada»): crie a lista e importe de novo.
 - A lista que não deixa adicionar, ou só aceita prazo sem horário, recebe o que for possível.
+- A lista que não responder na hora fica como está, para não duplicar, e o aviso diz qual. Importe de novo mais tarde.
 ###### Só: CronologIA
 **Escolher arquivo** traz os dados do {{nome}} de um `.zip` ou `.json` do CronologIA: nome e cor das agendas, preferências, pessoas e avisos, placar e marcações. Ele cria de novo, nos calendários, os remédios, as rotinas, as contas e as manutenções que faltarem. Um arquivo quebrado ou de outro módulo é recusado antes de mexer nos dados.
 
