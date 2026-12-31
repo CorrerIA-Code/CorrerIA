@@ -2,6 +2,7 @@
 endereço de outro site."""
 import html
 import html.parser
+import http.client
 import os
 import re
 import subprocess
@@ -73,6 +74,9 @@ def _read(url, limit, timeout, total_time, only_start=False):
                 raise FetchError("veio grande demais")
             if time.monotonic() > deadline:
                 raise FetchError("demorou demais")
+        else:
+            if r.length:  # a conexão caiu antes do fim, e o read só devolve o que chegou: meia lista passaria por inteira
+                raise http.client.IncompleteRead(b"", r.length)
     return b"".join(parts)[:limit]
 
 
@@ -86,7 +90,7 @@ def refuses(url):
         RULES[site] = None
         try:
             text = _read(f"{parts.scheme}://{parts.netloc}/robots.txt", ROBOTS_BYTES, SHORT_TIMEOUT, SHORT_TOTAL).decode("utf-8", "replace")
-        except (OSError, FetchError):
+        except (OSError, http.client.HTTPException, FetchError):
             text = ""
         if text and not text.lstrip().startswith("<"):
             RULES[site] = urllib.robotparser.RobotFileParser()
@@ -113,7 +117,7 @@ def download(url, limit=FILE_BYTES, only_start=False):
                 error = f"o site respondeu {e.code}"
                 if e.code < 500 and e.code != 429:
                     break
-            except OSError as e:
+            except (OSError, http.client.HTTPException) as e:
                 error = f"sem resposta ({type(e).__name__})"
             if tired or wait is None:
                 break

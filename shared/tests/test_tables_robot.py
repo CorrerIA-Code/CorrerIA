@@ -2,6 +2,7 @@
 mudança, e o que vem da internet nunca vira comando."""
 import contextlib
 import datetime
+import http.client
 import http.server
 import io
 import json
@@ -226,6 +227,17 @@ class FetchTest(unittest.TestCase):
         with self.assertRaisesRegex(fetch.FetchError, "404"):
             fetch.download(self.url)
         self.assertEqual(len(self.asked), 1, "o que não existe não se pede de novo")
+
+    def test_a_pagina_que_veio_pela_metade_nao_entra(self):
+        half = (200, b"o comeco", {"Content-Length": "5000"})
+        self.reply = lambda n: half if n < 3 else (200, b"inteira", {"Content-Length": "7"})
+        self.assertEqual(fetch.download(self.url), b"inteira", "a conexão que caiu no meio é tentada de novo")
+        self.reply = half
+        with self.assertRaisesRegex(fetch.FetchError, "IncompleteRead"):
+            fetch.download(self.url)
+        self.assertEqual(fetch.download(self.url, 4, only_start=True), b"o co", "quem só quer o começo já tem o que pediu")
+        with mock.patch.object(fetch, "_read", side_effect=http.client.IncompleteRead(b"")), self.assertRaises(fetch.FetchError):
+            fetch.download(self.url)
 
     def test_um_site_fora_do_ar_nao_segura_os_outros(self):
         self.reply = (503, b"", {})
