@@ -105,3 +105,29 @@ class Foot:
 
 if __name__ == "__main__":
     print(json.dumps({"telas": SCREEN_LIST}))
+
+
+NOTICE = """async ([tag, opens]) => { const el = document.querySelector(tag), box = (e) => e.getBoundingClientRect(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  await (0, eval)(`(${opens})`)(); await wait(450);
+  el._showToast("O arquivo passa de 500 MB, o máximo para importar. Copie o .zip para a pasta share do Home Assistant e use Ver backups.", { label: "Desfazer", run() {} });
+  await el.updateComplete; await wait(400);
+  const a = box(el.renderRoot.querySelector(".toast")), foot = [...el.renderRoot.querySelectorAll(".sheet > .sheet-actions button")].map(box);
+  return { botoes: foot.length, cobre: foot.some((b) => a.top < b.bottom && a.bottom > b.top && a.left < b.right && a.right > b.left), fora: a.top < 0 || a.bottom > innerHeight || a.left < 0 || a.right > innerWidth }; }"""
+
+
+def long_notice(url, tag, opens):
+    """Nos três em Lit, o aviso comprido e com botão, no computador de tela baixa: aparece inteiro e não cobre os botões do pé. opens: a janela comprida."""
+    errors = []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for w, h in ((1000, 600), (1280, 720)):
+            page = b.new_page(viewport={"width": w, "height": h})
+            page.goto(url)
+            page.wait_for_selector(f"{tag} .page-title")
+            page.wait_for_timeout(700)
+            m = page.evaluate(NOTICE, [tag, opens])
+            if not m["botoes"] or m["cobre"] or m["fora"]:
+                errors.append(f"{w}x{h}: o aviso comprido cobre os botões ou sai da tela ({m})")
+            page.close()
+        b.close()
+    return errors

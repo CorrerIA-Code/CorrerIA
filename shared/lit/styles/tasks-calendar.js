@@ -311,9 +311,10 @@ export const tasksCalendarStyles = css`
       top: auto;
       bottom: 24px;
     }
-    /* embaixo da janela, sem cobrir os botões do pé dela */
+    /* embaixo da janela, sem cobrir os botões do pé dela: mais largo, o aviso comprido aparece inteiro em duas linhas, que cabem ali */
     .toast.has-sheet {
       bottom: 12px;
+      max-width: min(880px, calc(100% - var(--rv-side-w) - 28px));
     }
   }
   @keyframes rv-pop {

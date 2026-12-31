@@ -217,7 +217,7 @@ export const settingsStyles = css`
       top: 0;
       bottom: 0;
       height: fit-content;
-      max-height: 86%;
+      max-height: min(86%, calc(100% - 120px)); /* Numa tela baixa, 60 px livres embaixo: o aviso de duas linhas não cobre os botões */
       margin: auto;
       border-radius: 24px;
       --footer-bottom: 22px; /* no meio da tela, longe da borda do aparelho (o tablet deitado) */

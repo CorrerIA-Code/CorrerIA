@@ -1,7 +1,7 @@
 # CronologIA: o pé de cada janela da prévia (tests/window_footer.py), em 390, 320 e 1280 px.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from window_footer import Foot
+from window_footer import Foot, long_notice
 REPO = os.environ["E2E_CRONOLOGIA"].replace("\\", "/")
 opens = lambda js: f"async () => {{ const el = document.querySelector('cronologia-app'); if (el._sheet) await el._closeSheet(); {js}; await el.updateComplete; }}"
 new_item = lambda kind: opens(f"el._openKindForm({{ kind: '{kind}' }})")
@@ -17,10 +17,11 @@ DIALOGS = [("Novo compromisso", opens("el._openForm({})")), ("Nova rotina", new_
            # O apagado de um calendário que não existe mais, e o Tirar do Google
            ("Trazer de volta", opens("el._openSheet('apagados', { list: [], escolhe: { id: 'x', tipo: 'manutencao', summary: 'Podar a cerca viva', calendario: 'Clube' }, cal: el._defaultCal() })")),
            ("Tirar do Google", opens("el._confirmCopies()"))]
-ruler = Foot(f"file:///{REPO.lstrip('/')}/preview/cronologia-preview.html", DIALOGS, foot=":scope > .sheet-actions", is_ready="cronologia-app .page-title")
-errors = ruler.measure()
+URL = f"file:///{REPO.lstrip('/')}/preview/cronologia-preview.html"
+ruler = Foot(URL, DIALOGS, foot=":scope > .sheet-actions", is_ready="cronologia-app .page-title")
+errors = ruler.measure() + long_notice(URL, "cronologia-app", dict(DIALOGS)["Novo compromisso"])
 they_scroll = sorted({n for (n, w), r in ruler.seen_items.items() if r.get("alto", 0) > 60})
 for e in errors: print("FAIL " + e)
 if len(they_scroll) < 5: errors.append("poucas"); print(f"FAIL poucas janelas compridas para medir ({they_scroll})")
-print(f"{len(errors)} FAILED" if errors else f"{len(DIALOGS) * 3} checks passed ({len(they_scroll)} janelas rolam)")
+print(f"{len(errors)} FAILED" if errors else f"{len(DIALOGS) * 3 + 2} checks passed ({len(they_scroll)} janelas rolam)")
 sys.exit(1 if errors else 0)

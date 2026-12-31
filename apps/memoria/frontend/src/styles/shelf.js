@@ -226,7 +226,7 @@ export const shelfStyles = css`
       top: 0;
       bottom: 0;
       height: fit-content;
-      max-height: 86%;
+      max-height: min(86%, calc(100% - 120px)); /* Numa tela baixa, 60 px livres embaixo: o aviso de duas linhas não cobre os botões */
       margin: auto;
       border-radius: 24px;
       --footer-bottom: 22px;
@@ -249,9 +249,10 @@ export const shelfStyles = css`
       top: auto;
       bottom: 24px;
     }
-    /* embaixo da janela, sem cobrir os botões do pé dela */
+    /* embaixo da janela, sem cobrir os botões do pé dela: mais largo, o aviso comprido aparece inteiro em duas linhas, que cabem ali */
     :host(:not([full])) .toast.has-sheet {
       bottom: 12px;
+      max-width: min(880px, calc(100% - var(--rv-side-w) - 28px));
     }
   }
   /* Em Capas, os grupos de poucas capas ficam lado a lado, em duas colunas (três numa tela larga), em vez de um cartão da largura toda para uma capa
