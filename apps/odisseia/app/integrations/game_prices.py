@@ -235,4 +235,5 @@ def free_notice(items):
     """O aviso dos novos grátis na Epic."""
     if not items:
         return None
-    return {"title": "Grátis na Epic", "message": "\n".join(f"• {g['nome']}, {until_txt(g['ate'])}" for g in items[:5])}
+    rows = [f"• {g['nome']}, {until_txt(g['ate'])}" for g in items[:5]] + ([f"• e mais {len(items) - 5}"] if len(items) > 5 else [])
+    return {"title": "Grátis na Epic", "message": "\n".join(rows)}

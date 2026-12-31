@@ -700,6 +700,8 @@ class TestModules(unittest.TestCase):
         a = PR.promotion_notice([(f"Jogo {i}", p) for i in range(7)])
         self.assertEqual(a["title"], "7 jogos em promoção")
         self.assertTrue(a["message"].endswith("• e mais 2"))
+        free = PR.free_notice([{"nome": f"Jogo {i}", "ate": "2026-12-20T16:00"} for i in range(7)])["message"].split("\n")
+        self.assertEqual((len(free), free[-1]), (6, "• e mais 2"), "os grátis que não couberam também são contados")
         self.assertIn("o menor de todos: R$ 5,00", a["message"])
         self.assertEqual(PR.price_txt({"atual": None}), "sem oferta agora")
         self.assertEqual(PR._slug({"catalogNs": {"mappings": [{"pageType": "productHome", "pageSlug": "rio-de-pedra"}]}}), "rio-de-pedra")
