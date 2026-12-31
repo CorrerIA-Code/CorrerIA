@@ -1,5 +1,6 @@
 // As ferramentas dos serviços de fora: os voos e a cota deles (integrations/flights.js) e os jogos do time (integrations/football.js).
 import { error, json } from "./tool-values.js";
+import { cleanCode } from "../integrations/flights.js";
 
 const WEEK = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const pad = (n) => String(n).padStart(2, "0");
@@ -72,6 +73,9 @@ export const OutsideTools = (Base) => class extends Base {
       }
     }
     if (a.acao === "remover") {
+      // o mesmo número voa todo dia: a ida de um e a volta do outro não saem juntas
+      const same = a.id ? [] : this.voos.listItems().filter((v) => v.codigo === cleanCode(a.codigo));
+      if (same.length > 1) throw error(`Mais de um voo ${same[0].codigo}: ${same.map((v) => `${v.data} (${v.id})`).join(", ")}. Mande o id.`);
       const ok = this.voos.remover(a.id || a.codigo);
       if (!ok) throw error("Voo não encontrado na lista das férias.");
       return `Voo ${a.codigo || a.id} apagado das férias.`;

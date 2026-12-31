@@ -329,6 +329,12 @@ describe("Ferramentas do CorrerIA + Home.notifyFlight", () => {
     const rem = await toolDef.callFn("gerenciar_voo", { acao: "remover", codigo: "LA3021" }, {}, now);
     assert.match(rem.texto, /apagado/);
     await assert.rejects(() => toolDef.callFn("gerenciar_voo", { acao: "remover", codigo: "LA3021" }, {}, now));
+    // O mesmo número em dois dias (a ida de um e a volta do outro): a IA diz os dois, em vez de tirar ambos
+    const [trip, other] = ["2026-12-21", "2026-12-28"].map((data) => flights.adicionar({ codigo: "LA3021", data }));
+    await assert.rejects(() => toolDef.callFn("gerenciar_voo", { acao: "remover", codigo: "la 3021" }, {}, now), /Mais de um voo LA3021: 2026-12-21 .*, 2026-12-28 .*Mande o id/);
+    await toolDef.callFn("gerenciar_voo", { acao: "remover", id: other.id }, {}, now);
+    assert.deepEqual(flights.listItems().map((v) => v.id), [trip.id]);
+    flights.remover(trip.id);
     await assert.rejects(() => toolDef.callFn("gerenciar_voo", { acao: "outra" }, {}, now));
     await assert.rejects(() => toolDef.callFn("voos", { codigo: "xx" }, {}, now));
     const upd = JSON.parse((await toolDef.callFn("voos", { atualizar: true }, {}, now)).texto);
