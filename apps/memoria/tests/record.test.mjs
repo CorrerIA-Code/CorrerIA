@@ -308,6 +308,11 @@ describe("os cartões no Agora", () => {
     assert.equal(text(with_({ estado: "parada" }, { _fullOn: () => true })._renderTodayInNow()), "TODAY", "na Tela cheia, não");
   });
 
+  it("quanto durou, arredondado para o minuto, sem «60 min»", () => {
+    const says = (segundos) => /às 14:05, ([^.]*)\./.exec(text(with_({ estado: "escrevendo", segundos })._renderTodayInNow()))[1];
+    assert.deepEqual([1, 45, 60, 1920, 3580, 3600, 5400, 7180].map(says), ["1 segundo", "45 segundos", "1 min", "32 min", "1 h 0 min", "1 h 0 min", "1 h 30 min", "2 h 0 min"]);
+  });
+
   it("a que parou: continua no mesmo som ou vira folha", async () => {
     const t = with_({ estado: "parada" }, { tem: 64000 });
     openOnes.push(t);

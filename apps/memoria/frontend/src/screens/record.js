@@ -11,7 +11,10 @@ import { HOUR_MB, RECORD_HOURS } from "../../../rootfs/app/services/block-days.j
 
 const p2 = (n) => String(n).padStart(2, "0");
 const duration = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}:${p2(Math.floor(s / 60) % 60)}:${p2(Math.floor(s) % 60)}` : `${Math.floor(s / 60)}:${p2(Math.floor(s) % 60)}`);
-const lasted = (s) => (s < 60 ? plural(s, "segundo", "segundos") : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`);
+const lasted = (s) => {
+  const min = Math.round(s / 60); // arredonda antes de separar as horas: 1 h 59 min 40 s são 2 h, e não «1 h 60 min»
+  return s < 60 ? plural(s, "segundo", "segundos") : min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`;
+};
 const capitalize = (s) => s && s[0].toUpperCase() + s.slice(1);
 // o que o servidor diz e insistir não muda
 const NO_RETURN = new Set(["gone", "too_big", "invalid_format"]);
