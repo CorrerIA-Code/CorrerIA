@@ -189,7 +189,8 @@ class Checker:
         except ValueError:  # um endereço que não se lê
             return [], []
         if not found:
-            return [], [f"{'O link não está' if len(links) == 1 else 'Os links não estão'} na lista de sites suspeitos do Google. Isso não prova que é seguro."]
+            which = "O link não está" if len(links) == 1 else "Os links não estão" if len(links) <= MAX_LINKS else f"Só conferi os {MAX_LINKS} primeiros links, e eles não estão"
+            return [], [f"{which} na lista de sites suspeitos do Google. Isso não prova que é seguro."]
         page = tables.address(ADVISORY)
         credit = f": {page}" if page else "."
         return [f"O site **{scam_signs.shown_host(link)}** está na lista do Google como {KINDS[kind]}. Aviso dado pelo Google{credit}" for link, kind in found.items()], []

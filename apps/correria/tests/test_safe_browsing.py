@@ -84,6 +84,8 @@ class Check(unittest.TestCase):
         checker = self.use()
         self.assertEqual(checker.lines("veja https://loja-comum.com.br/x"), ([], ["O link não está na lista de sites suspeitos do Google. Isso não prova que é seguro."]))
         self.assertIn("Os links não estão", checker.lines("https://loja-comum.com.br e https://outra-loja.com.br")[1][0])
+        many = " ".join(f"https://loja-{n}.com.br" for n in "abcdef")
+        self.assertIn("Só conferi os 5 primeiros links, e eles não estão na lista", checker.lines(many)[1][0], "o sexto não foi conferido")
         self.assertEqual(checker.lines("oi, tudo bem?"), ([], []), "sem link, nada a perguntar")
 
     def test_a_prefix_alone_is_not_enough(self):
