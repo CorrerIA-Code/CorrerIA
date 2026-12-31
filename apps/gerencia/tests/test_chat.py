@@ -231,6 +231,15 @@ class TestWhatAIReceives(unittest.TestCase):
             self.assertIn(app, C.FAMILY)
         self.assertTrue(C.FAMILY.endswith("Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar."))
 
+    def test_a_ia_sabe_quais_contas_a_pessoa_confirmou(self):
+        """Cada conta tem o cartão dela, e o estado fica em pagar.0, pagar.1…: antes, a IA lia todas como ainda sem confirmar, e propunha de novo."""
+        def said(**state):
+            hist = [{"papel": "ia", "texto": "Certo.", "acoes": {"pagar": [{}, {}, {}]}, "estado": {k.replace("_", "."): v for k, v in state.items()}}, {"papel": "eu", "texto": "e agora?"}]
+            return C.instructions(data(), hist, today=TODAY).split("IA: Certo. [", 1)[1].split("]", 1)[0]
+        self.assertEqual(said(pagar_0="feito", pagar_1="feito", pagar_2="feito"), "propôs pagar (3): confirmado")
+        self.assertEqual(said(pagar_0="feito", pagar_2="dispensado"), "propôs pagar (3): 1 confirmado, 1 ainda sem confirmar, 1 deixado de lado")
+        self.assertEqual(said(), "propôs pagar (3): ainda sem confirmar")
+
     def test_instrucoes_sem_tela_e_historico_curto(self):
         hist = [{"papel": "eu", "texto": f"m{k}"} for k in range(300)]
         t = C.instructions(data(), hist, "", "", "", TODAY)

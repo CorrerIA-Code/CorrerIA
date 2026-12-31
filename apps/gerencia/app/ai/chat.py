@@ -28,6 +28,7 @@ LATE_SHOWN = 40  # as contas atrasadas que vão uma a uma, com o id para pagar
 MANUAL = manual.Manual("GerencIA")  # O DOCS.md, para o «Como faço para…?»
 GROUPS = ("lancamentos", "investimentos", "pagar")
 STATES = ("feito", "dispensado")
+WRITTEN_STATE = {"feito": "confirmado", "dispensado": "deixado de lado"}  # como a IA lê
 DAYS = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
 TABS = {"inicio": "Agora", "caixa": "Caixa", "investimentos": "Investimentos", "mais": "Mais"}
 
@@ -439,9 +440,11 @@ def _actions_summary(m):
     names = {"lancamentos": "lançar", "pagar": "pagar", "investimentos": "investimentos"}
     out = []
     for g in GROUPS:
-        if a.get(g):
-            est = {"feito": "confirmado", "dispensado": "deixado de lado"}.get(e.get(g), "ainda sem confirmar")
-            out.append(f"propôs {names[g]} ({len(a[g])}): {est}")
+        if a.get(g):  # as contas a pagar têm um cartão, e um estado, cada uma
+            states = [e.get(f"pagar.{k}") for k in range(len(a[g]))] if g == "pagar" else [e.get(g)]
+            said = [WRITTEN_STATE.get(s, "ainda sem confirmar") for s in states]
+            each = [said[0]] if len(set(said)) == 1 else [f"{said.count(x)} {x}" for x in dict.fromkeys(said)]
+            out.append(f"propôs {names[g]} ({len(a[g])}): {', '.join(each)}")
     return "; ".join(out)
 
 
