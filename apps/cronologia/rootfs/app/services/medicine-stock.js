@@ -16,7 +16,9 @@ const noAccent = (s) => fold(String(s || "").replace(/½/g, " 1/2").replace(/¼/
 
 /** O número que a pessoa escreve («30», «7,5»), de min a max, com até 3 casas; null se não é um número. */
 export function numberOf(v, max = HAS_MAX, min = 0) {
-  const t = typeof v === "number" ? String(v) : String(v == null ? "" : v).trim().replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+  const written = String(v == null ? "" : v).trim();
+  // o ponto de «1.200» separa os milhares; o de «0.125», depois do zero, são as casas
+  const t = (typeof v === "number" || /^0+\./.test(written) ? written : written.replace(/\.(?=\d{3}(\D|$))/g, "")).replace(",", ".");
   if (!/^\d+(\.\d+)?$/.test(t)) return null;
   const n = thousand(Number(t));
   return Number.isFinite(n) && n >= min && n <= max ? n : null;
