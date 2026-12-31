@@ -1,5 +1,14 @@
 # Mudanças
 
+## 1.267.5
+
+- **Gráficos**: o módulo guarda os números de todos os meses. Antes, o mais velho saía depois de 3 anos.
+- **Nomes compridos**: o do item vendido, o do que vai à venda e o da nota pendente aparecem inteiros.
+- **Tarefa do ResolvIA**: aceita mais de 10 itens.
+- **Relatório impresso**: com o tema escuro, sai com a letra preta.
+- **Editar perguntas**: dá para ver onde o teclado está.
+- **Opções da casa escolhidas no CorrerIA**, como o **Não avisar entre**: valem aqui também no Home Assistant.
+
 ## 1.267.4
 
 - **Falar sem a IA**: «2 mil e 500 reais» vira dois mil e quinhentos. Antes, virava 500.

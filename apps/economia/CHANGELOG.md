@@ -1,5 +1,15 @@
 # Mudanças
 
+## 1.200.5
+
+- **Combustíveis**: os postos seguem a distância inteira do **Onde**. Antes, paravam em 30 km. O posto daqui não aparece mais com a distância de um de outra cidade.
+- **Busca direta nas lojas**: a lista conta todas as lojas com preço direto. Antes, parava na 8ª das lidas pelas páginas de produto.
+- **Sugestões da lista**: ao digitar «café do», vem «Café do Ponto tradicional». Antes, vinha «Café Café do Ponto».
+- **Lojas com o site terminado em «x.com.br»**: também são achadas pelo Brave.
+- **Busca na web**: a dica de como ligar diz o nome certo do campo.
+- **Restaurar um backup**: se os sensores estavam desligados nele, eles saem do Home Assistant.
+- **Opções da casa escolhidas no CorrerIA**, como o **Não avisar entre**: valem aqui também no Home Assistant.
+
 ## 1.200.4
 
 - **Várias fotos de uma vez**: a IA lê todas. Antes, só a primeira ia num tamanho bom para ler.

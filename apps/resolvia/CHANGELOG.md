@@ -1,5 +1,16 @@
 # Mudanças
 
+## 2.213.6
+
+- **Tarefa que se repete**: volta a mesma depois de o módulo ficar desligado à noite. Antes, nascia outra igual. A de dia útil, feita atrasada no fim de semana, não pula mais o mês.
+- **Aviso do que vence hoje**: sai também se o Home Assistant reiniciar bem na hora, e restaurar um backup não o manda de novo.
+- **Prazos nas listas da Alexa e de compras**: a tarefa nova não nasce com o prazo de uma apagada de mesmo nome, e a que fica não perde o dela.
+- **Pela IA**: a tarefa fica com a pessoa certa quando duas têm o mesmo primeiro nome, e concluir diz o dia útil em que ela volta.
+- **Alterar ou mover várias tarefas**: quando não dá certo, a janela fica aberta e diz o motivo.
+- **Sensores**: trazem a lista inteira. Antes, só 30 itens, e quem recebia a lista na porta do mercado ficava sem o resto.
+- **Restaurar um backup**: as opções que vêm nele valem na hora, sem reiniciar.
+- **Opções da casa escolhidas no CorrerIA**, como o **Não avisar entre**: valem aqui também no Home Assistant.
+
 ## 2.213.5
 
 - **Tarefa criada sem conexão**: guarda também quanto tempo leva, de quem é e a folha de como se faz.

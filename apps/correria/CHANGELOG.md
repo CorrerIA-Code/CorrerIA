@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.243.6
+
+- **Como faço para…?**: a Conversa volta a responder em computadores comuns.
+- **Próximo voo**: o quadro se lê também no tema escuro.
+- **Conversas no tablet**: a lixeira de cada uma aparece na barra do lado.
+
 ## 1.243.5
 
 - **Chaves nas Configurações**: a que você cola fica no campo até o **Salvar**.

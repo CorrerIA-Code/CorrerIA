@@ -1,5 +1,11 @@
 # Mudanças
 
+## 0.124.5
+
+- **Conversa**: o **Adicionar mais** se lê no tema claro.
+- **Restaurar um backup**: se os sensores estavam desligados nele, eles saem do Home Assistant.
+- **Opções da casa escolhidas no CorrerIA**, como o **Não avisar entre**: valem aqui também no Home Assistant.
+
 ## 0.124.4
 
 - **Gráficos e Relatório**: abertos na virada do mês ou do ano, passam ao novo sozinhos.

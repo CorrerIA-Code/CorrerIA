@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.254.6
+
+- **Uso do limite dos cartões**: os Gráficos guardam todos os meses. Antes, o mais velho saía depois de 3 anos.
+- **Sensores das contas**: a próxima conta e a conta vencida trazem todas. Antes, só 10.
+- **Bens da casa**: os valores altos cabem inteiros no celular pequeno.
+- **Conferir**: o nome da vez aparece mais forte que a frase.
+- **Opções da casa escolhidas no CorrerIA**, como o **Não avisar entre**: valem aqui também no Home Assistant.
+
 ## 1.254.5
 
 - **Voltar ao app e abrir uma conta**: não apaga mais o que outro aparelho mudou nela.

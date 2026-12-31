@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.287.6
+
+- **Tela cheia no tema claro**: os números dos quadros e o conselho da qualidade do ar se leem.
+- **Quem fez**: o **Todos** se lê no tema claro.
+- **Restaurar um backup**: os sensores que estavam desligados nele saem do Home Assistant, também o da IA.
+- **Manual**: os exemplos de evento funcionam no Home Assistant.
+- **Opções da casa escolhidas no CorrerIA**, como o **Não avisar entre**: valem aqui também no Home Assistant.
+
 ## 1.287.5
 
 - **Remédio de alguns dias**: diz o último dia certo.

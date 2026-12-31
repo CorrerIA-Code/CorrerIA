@@ -1,5 +1,14 @@
 # Mudanças
 
+## 1.157.5
+
+- **Sensor do próximo bloco**: diz a hora de hoje. Antes, podia dizer a de amanhã.
+- **Conversa gravada**: não junta mais duas pessoas quando a IA deixa uma voz sem nome.
+- **Janela da folha**: depois de adicionar um link, pergunta antes de fechar com mudança. Sem horário nenhum, o tempo do **Fica no Agora** sai junto.
+- **Só eu vejo**: ajuste ao restaurar um backup, nos Gráficos e nas fotos.
+- **Restaurar um backup**: as opções que vêm nele valem na hora, sem reiniciar.
+- **Opções da casa escolhidas no CorrerIA**, como o **Não avisar entre**: valem aqui também no Home Assistant.
+
 ## 1.157.4
 
 - **Desfazer de uma folha apagada**: traz de volta também o que você escreveu sobre as fotos dela.
