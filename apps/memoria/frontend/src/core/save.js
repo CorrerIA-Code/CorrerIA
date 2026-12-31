@@ -548,7 +548,9 @@ export const SaveMixin = (Base) =>
       this._putPage(page);
       this._queueSave(page.id, 0);
       if (wifi) this._putWifi(page.id, wifi); // antes de abrir: só com o Wi-Fi, a folha não é uma em branco
-      this._setPad({ block: page.block, page: page.id });
+      // na tela dela, ou no Agora que mostra o bloco dela; de outro bloco, a folha volta para o lugar sem trocar a que está à vista
+      const v = this._view();
+      if (v.name === "block" ? v.id === page.block : v.name !== "now" || (this._pad && this._pad.block === page.block)) this._setPad({ block: page.block, page: page.id });
       if (!brands && !wifi) return;
       await this._flushSave(page.id);
       if (!this._base.has(page.id)) return;

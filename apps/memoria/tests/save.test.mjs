@@ -816,6 +816,18 @@ describe("o Desfazer da folha apagada (ME-F01)", () => {
     assert.deepEqual(copy.fotos, said);
   });
 
+  it("tocado já em outro bloco, a folha volta para o lugar dela, e a que está à vista não troca", async () => {
+    const { casa: home, bloco: block, folha: sheet, ana } = await couple("Lista", "outra");
+    const [work, meeting] = home.bloco("Trabalho", "Reunião");
+    home.evento({ kind: "block", block: home.store.block(work) });
+    home.evento({ kind: "page", page: home.store.page(meeting) });
+    const backup = { ...ana._page(sheet) };
+    ana._deletePage(sheet);
+    await ana.abre(work, meeting);
+    await Promise.all([ana._undoDelete(backup), settles()]);
+    assert.deepEqual([ana._pad, home.textos(block)], [{ block: work, page: meeting }, ["Lista", "outra"]]);
+  });
+
   it("com o texto ainda no ar, o Desfazer cancela o apagar", async () => {
     const { casa: home, bloco: block, folha: sheet, ana } = await couple("Lista");
     home.noAr = [];
