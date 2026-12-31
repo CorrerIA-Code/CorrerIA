@@ -4,7 +4,7 @@ import { VERSION } from "../helpers/version.js";
 import { read as lerNovidades } from "../shared/release-notes.js";
 import { opens } from "../shared/access.js";
 import { asActor } from "../helpers/actor.js";
-import { SessionBase } from "../shared/session.js";
+import { SessionBase, userName } from "../shared/session.js";
 import {
   DEV, SHARE_DIR, store, ha, request, say, ai, calStates, calWatchers, prefWatchers, homeWatchers, sendHome, adminsOnly,
 } from "../services/context.js";
@@ -27,7 +27,7 @@ const ADMINS_ONLY = { "cronologia/versions/restore": "restaurar", "cronologia/ba
 
 export class Session extends SessionBase {
   constructor(ws, headers) {
-    let user = { id: headers["x-remote-user-id"] || "", name: headers["x-remote-user-display-name"] || headers["x-remote-user-name"] || "" };
+    let user = { id: headers["x-remote-user-id"] || "", name: userName(headers) };
     // dev only (tests): the browser can't send the ingress headers on a WebSocket
     if (DEV && !user.id && process.env.CRONOLOGIA_DEV_USER_ID) user = { id: process.env.CRONOLOGIA_DEV_USER_ID, name: process.env.CRONOLOGIA_DEV_USER_NAME || "" };
     super(ws, user, [ha, store.arquivo]); // without Home Assistant, and with the data that did not open, the screen says so

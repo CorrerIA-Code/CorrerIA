@@ -289,7 +289,7 @@ class Panel(Request):
                 "tabelas": official_tables.for_screen(), "nomes_dos_clubes": official_tables.club_names(), "lojas_online": official_tables.TABLES.data(official_tables.STORES), "folhetos": {"sites": flyer_sites.for_screen(), "sem_desde": weekly.none_since(cfg_e or {})},  # Dados › Tabelas, o Sou do clube e a aba Online
                 "farmacia_popular": popular_pharmacy.free_screen(cfg_e, of_e),  # O que sai de graça lá
                 "carrinho": sorted(v["nome"] for v in stores_direct.all_direct().values() if v.get("nome")),  # As lojas com o Simular carrinho
-                "usuario":self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name") or None,
+                "usuario": self.who_uses() or None,
                 "busca": state.SEARCH,
                 "uso_ia": usage.usage_summary(),
                 "clubes": data_files.read_json(benefits.CLUBS_FILE, {}) or {},
@@ -680,8 +680,7 @@ class Panel(Request):
             if datum is None:
                 return None
             try:
-                return self.submit(200, memory.memory_change(datum if isinstance(datum, dict) else {},
-                                                     self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name") or ""))
+                return self.submit(200, memory.memory_change(datum if isinstance(datum, dict) else {}, self.who_uses()))
             except ai_memory.MemoryFailure as e:
                 return self.submit(400, {"erro": str(e)})
         if urllib.parse.urlsplit(self.path).path == "/api/voz":

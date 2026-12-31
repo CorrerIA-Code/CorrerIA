@@ -3,6 +3,17 @@
 import { parseUrl } from "./http.js";
 import { acceptUpgrade } from "./ws.js";
 
+/** O nome de quem abriu a tela. O Ingress manda em UTF-8 e o Node lê os cabeçalhos como latin-1: «José» chegava «JosÃ©». */
+export function userName(headers) {
+  const name = String(headers["x-remote-user-display-name"] || headers["x-remote-user-name"] || "").trim();
+  if (/[^\u0000-\u00ff]/.test(name)) return name;
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(Buffer.from(name, "latin1"));
+  } catch {
+    return name;
+  }
+}
+
 export class SessionBase {
   /** user: quem abriu; aoConectar: quem avisa a tela que acabou de abrir (o Home Assistant fora, os dados que não abriram). */
   constructor(ws, user, onConnect = []) {

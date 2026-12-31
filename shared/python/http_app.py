@@ -21,6 +21,15 @@ MAX_DISCARD = 64 * 1024 * 1024
 _gzip = lru_cache(maxsize=64)(lambda body: gzip.compress(body, compresslevel=6))
 
 
+def user_name(headers):
+    """O nome de quem o Ingress diz que está na tela; "" fora dele. O http.server lê os cabeçalhos como latin-1, e o Ingress manda em UTF-8: «José» chega «JosÃ©»."""
+    v = (headers.get("X-Remote-User-Display-Name") or headers.get("X-Remote-User-Name") or "").strip()
+    try:
+        return v.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return v
+
+
 class Server(ThreadingHTTPServer):
     """A fila de 5 conexões do padrão recusa pedidos quando chegam muitos juntos (as fotos de uma lista, vários aparelhos)."""
     daemon_threads = True
@@ -50,12 +59,7 @@ class Request(BaseHTTPRequestHandler):
         return str(self.headers.get("X-Remote-User-Id") or "")
 
     def who_uses(self):
-        """O nome de quem está na tela ("" fora do Ingress)."""
-        v = (self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name") or "").strip()
-        try:
-            return v.encode("latin-1").decode("utf-8")  # o http.server lê os cabeçalhos como latin-1; o Ingress manda UTF-8
-        except (UnicodeEncodeError, UnicodeDecodeError):
-            return v
+        return user_name(self.headers)
 
     def dimension(self):
         """O tamanho do corpo; -1 quando o Content-Length não é um número."""

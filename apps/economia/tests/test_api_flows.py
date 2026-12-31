@@ -291,6 +291,11 @@ class AisAndLists(Server):
         self.assertEqual(e["usuario"], "Davi")
         _st, e = self.asks("GET", "/api/estado", hdr={"X-Remote-User-Name": "davi"})
         self.assertEqual(e["usuario"], "davi")
+        # o Ingress manda em UTF-8, e o http.server lê como latin-1: «JosÃ©» no Olá e em quem ensinou a Memória da IA
+        accented = {"X-Remote-User-Display-Name": "José".encode().decode("latin-1")}
+        self.assertEqual(self.asks("GET", "/api/estado", hdr=accented)[1]["usuario"], "José")
+        st, m = self.asks("POST", "/api/memoria-ia", {"acao": "nova", "texto": "O café é sempre o da marca azul"}, hdr=accented)
+        self.assertEqual((st, m["lista"][-1]["quem"]), (200, "José"))
         self.asks("POST", "/api/sincronizar-lista", hdr={"X-Remote-User-Name": "davi.souza@exemplo.com.br"})
         self.assertNotIn("@exemplo.com.br", self.ha.all_that_arrived())
 

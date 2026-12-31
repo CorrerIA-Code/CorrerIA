@@ -557,6 +557,8 @@ class TestConversationScreen(Base):
         self.assertEqual(S.screen_hello({"X-Remote-User-Id": "u-x", "X-Remote-User-Display-Name": "Carla  Souza"}), "Carla", "sem pessoa: o nome do login")
         self.assertEqual(S.screen_hello({"X-Remote-User-Id": "u-x", "X-Remote-User-Name": "visita"}), "visita")
         self.assertEqual(S.screen_hello({}), "", "sem login: sem o Olá (nunca \"Olá, Você\")")
+        accented = {"X-Remote-User-Id": "u-x", "X-Remote-User-Display-Name": "José Souza".encode().decode("latin-1")}
+        self.assertEqual((S.screen_hello(accented), S.screen_person(accented)[0]["nome"]), ("José", "José Souza"), "o Ingress manda em UTF-8: aparecia «JosÃ©»")
 
     def test_pergunta_e_resposta_ficam_guardadas(self):
         self.configure()

@@ -4,7 +4,7 @@ import { VERSION } from "../helpers/version.js";
 import { read as lerNovidades } from "../shared/release-notes.js";
 import { noticeFor, concealed, historyFor, seenItems } from "../services/private.js";
 import { panelOf } from "../integrations/shared-now.js";
-import { SessionBase } from "../shared/session.js";
+import { SessionBase, userName } from "../shared/session.js";
 import { store, historyLog, ha, ai, purchases, shoppingOn, watchers, accountOf, adminsOnly, say } from "../services/context.js";
 import { correria, recordings, recordScreen, inventaria, broadcast } from "../services/wiring.js";
 import { notebookScreen, sendToNotebook } from "../integrations/notebook-screen.js";
@@ -24,7 +24,7 @@ const ADMINS_ONLY = { "memoria/versions/restore": "restaurar", "memoria/backups/
 
 export class Session extends SessionBase {
   constructor(ws, headers) {
-    super(ws, { id: accountOf(headers), name: headers["x-remote-user-display-name"] || headers["x-remote-user-name"] || "" }, [ha, store.arquivo]);
+    super(ws, { id: accountOf(headers), name: userName(headers) }, [ha, store.arquivo]);
     this.vigias = [watchers];
   }
   pedido(fn) {

@@ -18,6 +18,7 @@ from data import backup, conversation_store, message_log, store
 from integrations import home_assistant
 from services import config, messages, number_options, round_steps, scam_check
 import settings
+from shared.http_app import user_name
 from shared.text import fold_keep_spaces
 
 # A Conversa da tela: a mesma ponte do WhatsApp, com a conversa de quem está logado (data/conversation_store.py). Nada sai sozinho antes do prazo
@@ -29,7 +30,7 @@ LIST_PAGE = 60   # e as conversas da lista
 def screen_person(hdr):
     """Quem está na tela, pelo login do Home Assistant (o painel manda X-Remote-User-*): a pessoa ligada a ele."""
     uid = str(hdr.get("X-Remote-User-Id") or "")
-    name = str(hdr.get("X-Remote-User-Display-Name") or hdr.get("X-Remote-User-Name") or "")
+    name = user_name(hdr)
     p = next((x for x in home_assistant.ha_people() if uid and x.get("usuario") == uid), None)
     return ({"id": p["id"], "nome": p["nome"]} if p else {"id": "", "nome": name or "Você"}), uid or "_"
 
@@ -37,7 +38,7 @@ def screen_person(hdr):
 def screen_hello(hdr):
     """O primeiro nome de quem está na tela, para o "Olá" do alto, como nos outros apps; "" sem o login (fica só o CorrerIA)."""
     p = screen_person(hdr)[0]
-    name = p["nome"] if p["id"] else str(hdr.get("X-Remote-User-Display-Name") or hdr.get("X-Remote-User-Name") or "")
+    name = p["nome"] if p["id"] else user_name(hdr)
     return (name.split() or [""])[0]
 
 

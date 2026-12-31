@@ -4,7 +4,7 @@ import { ingressUrl } from "../services/due-alert.js";
 import { VERSION } from "../helpers/version.js";
 import { read as lerNovidades } from "../shared/release-notes.js";
 import { log } from "../shared/http.js";
-import { SessionBase } from "../shared/session.js";
+import { SessionBase, userName } from "../shared/session.js";
 import {
   DEV, store, ha, todoStates, itemWatchers, holidaysApi, tablesForScreen, ai, accountOf, adminsOnly, listWatchers, ruleWatchers, dataWatchers,
 } from "../services/context.js";
@@ -35,7 +35,7 @@ export class Session extends SessionBase {
     const user = {
       id: accountOf(headers),
       // RESOLVIA_DEV_USER_NAME: the same, for the name (Buscar › De quem é starts on who uses the app)
-      name: headers["x-remote-user-display-name"] || headers["x-remote-user-name"] || (DEV && process.env.RESOLVIA_DEV_USER_NAME) || "",
+      name: userName(headers) || (DEV && process.env.RESOLVIA_DEV_USER_NAME) || "",
     };
     super(ws, user, [ha, store.arquivo]); // without Home Assistant, and with the data that did not open, the screen says so
     this.vigias = [listWatchers, ruleWatchers, itemWatchers, dataWatchers];

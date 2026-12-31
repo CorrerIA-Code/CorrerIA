@@ -19,6 +19,34 @@ const ruleDef = (selector, src = css) => {
   return src.slice(i, src.indexOf("}", i));
 };
 
+describe("o nome de quem abriu a tela", () => {
+  it("chega com o acento, como o Ingress manda (UTF-8)", async () => {
+    const { userName } = await lib("shared/session.js");
+    assert.equal(typeof userName, "function");
+    const sent = (name) => Buffer.from(name, "utf8");
+    const server = http.createServer((req, res) => res.end(JSON.stringify(userName(req.headers)))).listen(0, "127.0.0.1");
+    await new Promise((ok) => server.once("listening", ok));
+    const ask = (headers) => new Promise((ok, no) => {
+      const { port } = server.address();
+      const req = http.request({ port, host: "127.0.0.1", headers }, (res) => { let t = ""; res.on("data", (c) => { t += c; }); res.on("end", () => ok(JSON.parse(t))); });
+      req.on("error", no); req.end();
+    });
+    try {
+      assert.equal(await ask({ "X-Remote-User-Display-Name": sent("José Conceição").toString("latin1") }), "José Conceição");
+      assert.equal(await ask({ "X-Remote-User-Name": "ana" }), "ana", "sem o nome, o login");
+      assert.equal(await ask({ "X-Remote-User-Display-Name": Buffer.from("José", "latin1").toString("latin1") }), "José", "o que já veio em latin-1 fica como está");
+      assert.equal(await ask({}), "");
+      assert.equal(userName({ "x-remote-user-display-name": "Zoë 😀" }), "Zoë 😀");
+    } finally {
+      server.close();
+    }
+  });
+  it("a sessão da tela lê o nome por ali", () => {
+    assert.match(read("rootfs/app/routes/session.js"), /userName\(headers\)/);
+    assert.doesNotMatch(read("rootfs/app/routes/session.js"), /headers\["x-remote-user-(?:display-)?name"\]/);
+  });
+});
+
 describe("o número do aviso na barra, claro e escuro", () => {
   const lightPower = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));

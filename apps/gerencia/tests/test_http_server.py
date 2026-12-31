@@ -98,6 +98,8 @@ class TestHTTP(unittest.TestCase):
         self.assertEqual((d["schema"], d["usuario"]), (1, None))
         _, _, withname = self.s.get("/api/state", header_map={"X-Remote-User-Display-Name": "Ana"})
         self.assertEqual(withname["usuario"], "Ana", "o ingress diz quem está usando")
+        _, _, accented = self.s.get("/api/state", header_map={"X-Remote-User-Display-Name": "José".encode().decode("latin-1")})
+        self.assertEqual(accented["usuario"], "José", "o ingress manda em UTF-8: aparecia «Olá, JosÃ©»")
         stale = dict(d, rev=d["rev"] - 1, bancos=[{"id": "x"}])
         st, _, current = self.s.put("/api/state", stale)
         self.assertEqual((st, current["rev"]), (409, d["rev"]), "revisão velha: devolve a atual")

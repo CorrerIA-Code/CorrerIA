@@ -130,8 +130,7 @@ class Handler(Request):
             if p == "/api/state":
                 d = store.load()
                 # O ingress do Home Assistant informa quem está usando o app.
-                d["usuario"] = (self.headers.get("X-Remote-User-Display-Name")
-                                or self.headers.get("X-Remote-User-Name") or None)
+                d["usuario"] = self.who_uses() or None
                 d["integracao_ultimo"] = apps.CONNECTION.last
                 d["correria_ultimo"] = apps.CORRERIA.last
                 d["correria_uso"] = apps.CORRERIA_USAGE["ultimo"]
@@ -397,7 +396,7 @@ class Handler(Request):
             if p == "/api/memoria-ia":
                 return self.submit(200, requests.memory_change(self.json_body(), self.who_uses()))
             if p == "/api/chat":
-                return self.submit(200, conversation.chat_send(self.json_body(), self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name")))
+                return self.submit(200, conversation.chat_send(self.json_body(), self.who_uses() or None))
             if p == "/api/chat/acao":
                 c = self.json_body()
                 return self.submit(200, conversation.CHAT.view(conversation.CHAT.mark(str(c.get("id") or ""), c.get("grupo"), c.get("estado"))))

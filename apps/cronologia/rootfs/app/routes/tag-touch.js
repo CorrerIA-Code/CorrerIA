@@ -1,6 +1,7 @@
 // O toque numa etiqueta de encostar lida pelo aplicativo do Android, com o login de quem encostou. O site pergunta de quem é o código.
 import { readRaw } from "../shared/voice.js";
 import { log, sendJson } from "../shared/http.js";
+import { userName } from "../shared/session.js";
 import { accountOf } from "../services/context.js";
 import { home } from "../services/wiring.js";
 
@@ -28,7 +29,7 @@ export async function handleTagTouch(req, res) {
   const touch = parseTouch(await readRaw(req, MAX_BODY).catch(() => ""));
   if (!touch) return sendJson(res, 400, { erro: "Esta etiqueta não é do CorrerIA." });
   const now = Date.now();
-  const r = await home.etiquetas.fromApp({ tag: touch.tag, id: touch.id, who: home.personOfUser(accountOf(req.headers), req.headers["x-remote-user-display-name"] || ""), at: now - touch.age, now });
+  const r = await home.etiquetas.fromApp({ tag: touch.tag, id: touch.id, who: home.personOfUser(accountOf(req.headers), userName(req.headers)), at: now - touch.age, now });
   if (r.retry) {
     log.info("Etiqueta: o toque espera o calendário");
     return sendJson(res, 503, { erro: "O CronologIA ainda está abrindo a agenda." });
