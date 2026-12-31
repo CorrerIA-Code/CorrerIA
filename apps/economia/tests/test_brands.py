@@ -6,6 +6,7 @@ uma linha põe os preços dela com o nome do produto; o amar e o odiar gravam no
 inventados (Vaca Feliz, Campo Verde, Serra Azul, Doce Lar); as lojas são as falsas (apoio.LojasFalsas)."""
 import json
 import os
+import re
 import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -391,6 +392,28 @@ class Tool(Base):
         t = S._tool_brands({"produto": "Chá"}, S.load_config(), None)
         self.assertIn("(parecidos: as lojas não têm com esse nome)", t)
         self.assertIn("1. Chá Mate 250 g (Sol): R$ 7,50 no Giassi", t, "a marca que não está no nome")
+        # mais de 12 marcas: todas vão, e o que não cabe numa resposta é dito, com o jeito de ver
+        lines = [{"chave": f"c{i}", "nome": f"Café Marca {i} 500 g", "marca": "", "preco": 10 + i, "loja": "Giassi", "lojas": [{}]} for i in range(1, 301)]
+        S.store_brands("Café", {"item": "Café", "em": S.now(), "linhas": lines[:20], "parecido": False})
+        t = S._tool_brands({"produto": "Café"}, S.load_config(), None)
+        self.assertIn("20. Café Marca 20 500 g: R$ 30,00 no Giassi", t)
+        self.assertNotIn("E mais", t)
+        S.store_brands("Café", {"item": "Café", "em": S.now(), "linhas": lines, "parecido": False})
+        seen, first = [], 1
+        for _ in range(9):
+            t = S._tool_brands({"produto": "Café", **({"a_partir_de": first} if first > 1 else {})}, S.load_config(), None)
+            self.assertLess(len(t), 8000, "cabe inteira no CorrerIA")
+            seen += re.findall(r"^(\d+)\. Café Marca (\d+) ", t, re.M)
+            left = re.search(r"\nE mais (\d+): para ver, chame de novo com a_partir_de (\d+)\.$", t)
+            if not left:
+                break
+            first = int(left.group(2))
+            self.assertEqual((int(left.group(1)), first), (300 - len(seen), len(seen) + 1))
+        self.assertGreater(first, 1, "300 não cabem numa só")
+        self.assertEqual(seen, [(str(i), str(i)) for i in range(1, 301)], "todas, sem pular nem repetir")
+        self.assertIn("São 300 produtos de Café nas lojas", S._tool_brands({"produto": "Café", "a_partir_de": 301}, S.load_config(), None))
+        with self.assertRaisesRegex(S.ToolError, "a_partir_de é o número da linha"):
+            S._tool_brands({"produto": "Café", "a_partir_de": "muitos"}, S.load_config(), None)
         self.config(cep="")
         with self.assertRaisesRegex(S.ToolError, "Falta o CEP"):
             S._tool_brands({"produto": "Arroz"}, S.load_config(), None)

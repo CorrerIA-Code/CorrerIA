@@ -39,10 +39,13 @@ CORRERIA_TOOLS = [
     {"nome": "escolher_marca", "titulo": "Escolher a marca", "grava": False, "apaga": False,
      "descricao": "As marcas de um produto sem marca (\"leite\", \"sabão em pó\") nas lojas com busca no site, como o Escolher a marca "
                   "da tela: cada produto com o menor preço, a loja e o preço por litro, quilo ou unidade; primeiro o que a casa ama "
-                  "(InventarIA), por último o que ela odeia. Para \"qual leite eu compro?\". Sem uma busca das últimas horas, "
+                  "(InventarIA), por último o que ela odeia. Se não couberem todos, o fim diz quantos faltam e como ver. "
+                  "Para \"qual leite eu compro?\". Sem uma busca das últimas horas, "
                   "começa a busca e diz para perguntar de novo em 1 minuto. Para pôr o escolhido na lista, economia_mudar_item "
                   "(o nome) ou economia_por_na_lista; o preço vem na próxima busca.",
-     "entrada": schema._obj({"produto": {"type": "string", "description": "O produto sem marca, como \"leite\" ou \"sabão em pó\"."}}, ["produto"])},
+     "entrada": schema._obj({"produto": {"type": "string", "description": "O produto sem marca, como \"leite\" ou \"sabão em pó\"."},
+                            "a_partir_de": {"type": "integer", "minimum": 1, "description": "Para ver o resto de uma resposta que não coube: o número da linha que ela disse."}},
+                           ["produto"])},
     # O Avaliar da tela
     {"nome": "avaliar_produto", "titulo": "Avaliar um produto", "grava": False, "apaga": False,
      "descricao": "As avaliações de verdade de um produto (o nome com a marca e o tamanho), pela IA do EconomIA com a busca na web, "

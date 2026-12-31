@@ -151,9 +151,25 @@ def _tool_price(a, cfg, of):
     return "\n".join(rows)
 
 
+MAX_BRANDS_TEXT = 7000  # o CorrerIA corta uma resposta de mais de 8.000 letras
+UNIT_NAMES = {"L": "litro", "kg": "quilo", "un": "unidade", "m": "metro"}
+
+
+def _brand_row(i, l):
+    return (f"{i}. {l['nome']}" + (f" ({l['marca']})" if l.get("marca") and text.norm(l["marca"]) not in text.norm(l["nome"]) else "")
+            + f": {money.br_price(l['preco'])} no {l['loja']}" + (f" (em {l['lojas']} lojas)" if l.get("lojas", 0) > 1 else "")
+            + (f", {money.br_price(l['por_unidade'])} por {UNIT_NAMES.get(l['unidade'], l['unidade'])}" if l.get("por_unidade") else "")
+            + (" · Vocês amam" + (f" ({l['amado']['porque']})" if l["amado"].get("porque") else "") if l.get("amado") else "")
+            + (" · Vocês não gostam (odiado no InventarIA: não recomende)" if l.get("odiado") else ""))
+
+
 def _tool_brands(a, cfg, of):
-    """Escolher_marca: as linhas do Escolher a marca (até 12), com o amado e o odiado; sem busca fresca, começa uma."""
+    """Escolher_marca: as linhas do Escolher a marca, com o amado e o odiado; as que não couberem, pelo a_partir_de. Sem busca fresca, começa uma."""
     prod = common._arg_text(a, "produto")
+    try:
+        first = max(1, int(a.get("a_partir_de") or 1))
+    except (TypeError, ValueError):
+        raise schema.ToolError("a_partir_de é o número da linha para continuar, como 60.") from None
     r = brands.item_brands(prod, cfg)
     if r["estado"] in ("fila", "buscando"):
         return f"Estou buscando as marcas de {prod} nas lojas. Pergunte de novo em 1 minuto."
@@ -162,16 +178,20 @@ def _tool_brands(a, cfg, of):
             raise schema.ToolError("Falta o CEP da casa: salve em Configurações › Casa, no EconomIA, antes de buscar.")
         queue.request_search("marcas", prod)
         return f"Comecei a buscar as marcas de {prod} nas lojas com busca no site. Leva cerca de 1 minuto; pergunte de novo."
-    if not r.get("linhas"):
+    every_one = r.get("linhas") or []
+    if not every_one:
         return f"Não achei {prod} nas lojas com busca no site ({', '.join(r.get('lojas') or []) or 'nenhuma respondeu'}). Tente outro nome."
-    unit = {"L": "litro", "kg": "quilo", "un": "unidade", "m": "metro"}
+    if first > len(every_one):
+        return f"São {len(every_one)} produtos de {prod} nas lojas: não há nenhum a partir do {first}."
     rows = [f"As marcas de {prod} nas lojas" + (" (parecidos: as lojas não têm com esse nome)" if r.get("parecido") else "") + ":"]
-    for i, l in enumerate(r["linhas"][:12], 1):
-        rows.append(f"{i}. {l['nome']}" + (f" ({l['marca']})" if l.get("marca") and text.norm(l["marca"]) not in text.norm(l["nome"]) else "")
-                      + f": {money.br_price(l['preco'])} no {l['loja']}" + (f" (em {l['lojas']} lojas)" if l.get("lojas", 0) > 1 else "")
-                      + (f", {money.br_price(l['por_unidade'])} por {unit.get(l['unidade'], l['unidade'])}" if l.get("por_unidade") else "")
-                      + (" · Vocês amam" + (f" ({l['amado']['porque']})" if l["amado"].get("porque") else "") if l.get("amado") else "")
-                      + (" · Vocês não gostam (odiado no InventarIA: não recomende)" if l.get("odiado") else ""))
+    letters = 0
+    for i, l in enumerate(every_one[first - 1:], first):
+        row = _brand_row(i, l)
+        letters += len(row) + 1
+        if letters > MAX_BRANDS_TEXT and i > first:
+            rows.append(f"E mais {len(every_one) - i + 1}: para ver, chame de novo com a_partir_de {i}.")
+            break
+        rows.append(row)
     return "\n".join(rows)
 
 

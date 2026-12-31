@@ -1139,7 +1139,7 @@ que se escreveu, sem o plural) no `#add-taste`: até 2 amados (`[data-usar-gosto
 cor `--warn`. Nunca impede o Adicionar.
 
 **O CorrerIA**: `escolher_marca {produto}` (`_tool_brands`, só leitura): sem busca fresca, começa uma e diz para perguntar de
-novo em 1 minuto; pronta, as 12 primeiras linhas com o preço, a loja, o preço por litro, «Vocês amam» e «Vocês não gostam».
+novo em 1 minuto; pronta, todas as linhas (até 7.000 letras; as outras pelo `a_partir_de`, que o fim da resposta diz) com o preço, a loja, o preço por litro, «Vocês amam» e «Vocês não gostam».
 Testes: `test_brands` (e o `InventariaGostos` de mentira), `ec_brands`; o `ec_summarized`, o `ec_cov_item_search` e o
 `ec_cov_stores_more` foram para o `searchPrice` (o «Arroz 5 kg» é sem marca).
 
