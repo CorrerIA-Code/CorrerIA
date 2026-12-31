@@ -31,6 +31,9 @@ class TestYear(unittest.TestCase):
     def test_o_ano_que_passou_e_o_vazio(self):
         r = year.of_home(EXPENSES, {}, {}, 2025, TODAY, True)
         self.assertEqual((r["feito"]["n"], r["desde"], r["ate"], r["mais"], len(r["dinheiro"])), (1, "2025-12-20", "2025-12-31", [], 1))
+        twice = {"dias": {"2026-02-01": [{"loja": "Feira Lume", "total": 9}], "2026-03-01": [{"loja": "Feira Lume", "total": 9}], "2026-04-01": [{"loja": "Atacadão", "total": 9}],
+                          "2026-05-01": [{"loja": "atacadao", "total": 9}], "2026-06-01": [{"loja": "ATACADÃO", "total": 9}]}}
+        self.assertEqual(year.of_home(twice, {}, {}, 2026, TODAY)["mais"], ["A loja mais visitada foi Atacadão: 3 compras."], "a mesma loja escrita de outro jeito")
         r = year.of_home(None, None, None, 2026, TODAY, True)
         self.assertEqual((r["feito"]["n"], r["desde"], r["dinheiro"]), (0, TODAY, []))
 

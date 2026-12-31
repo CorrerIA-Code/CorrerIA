@@ -9,7 +9,7 @@ def of_home(expenses, paid_items, price_values, year, today, money=False):
     """gastos: o gastos.json; pagos e precos: o pagos.json e o precos_dia.json; hoje: AAAA-MM-DD."""
     a = str(year)
     days = {d: es for d, es in ((expenses or {}).get("dias") or {}).items() if G._data_ok(d) and isinstance(es, list) and es}
-    months, stores, by_month, n = {}, {}, {}, 0
+    months, stores, by_month, spelled, n = {}, {}, {}, {}, 0
     for d in sorted(x for x in days if x[:4] == a):
         groups = {}
         for e in days[d]:
@@ -17,12 +17,13 @@ def of_home(expenses, paid_items, price_values, year, today, money=False):
             if t and t > 0:
                 g = groups.setdefault(G.norm(e.get("loja")), {"nome": " ".join(str(e.get("loja") or "").split()), "nota": 0.0, "item": 0.0})
                 g["nota" if e.get("fonte") == "nota" else "item"] += t
-        for g in groups.values():  # a nota lida vale pelo todo, como nos Gráficos
+        for k, g in groups.items():  # a nota lida vale pelo todo, como nos Gráficos
             n += 1
             months[d[:7]] = months.get(d[:7], 0) + 1
             by_month[d[:7]] = by_month.get(d[:7], 0) + (g["nota"] or g["item"])
             if g["nome"]:
-                stores[g["nome"]] = stores.get(g["nome"], 0) + 1
+                name = spelled.setdefault(k, g["nome"])  # a mesma loja escrita de dois jeitos é uma só
+                stores[name] = stores.get(name, 0) + 1
     more, items = [], {}
     if len(stores) > 1:
         x = min(stores, key=lambda k: (-stores[k], G.norm(k)))

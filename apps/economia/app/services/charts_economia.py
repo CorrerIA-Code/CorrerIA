@@ -123,7 +123,7 @@ def expense(expenses, today, store_kind=None):
     months = months_until(today)
     by_month = {m: {} for m in months}
     by_kind = {m: {} for m in months}
-    days = set()
+    days, spelled = set(), {}  # {a loja sem acento nem maiúscula: o nome dela}: a mesma loja escrita de dois jeitos é uma só
     for d, es in ((expenses or {}).get("dias") or {}).items():
         if not _data_ok(d) or _month(d) not in by_month or not isinstance(es, list):
             continue
@@ -134,9 +134,9 @@ def expense(expenses, today, store_kind=None):
                 g = groups.setdefault(norm(e.get("loja")), {"nome": " ".join(str(e.get("loja") or "").split()), "nota": 0.0, "item": 0.0})
                 g["nota" if e.get("fonte") == "nota" else "item"] += t
         for k, g in groups.items():
-            v = g["nota"] or g["item"]
-            by_month[_month(d)][g["nome"] if k else ""] = by_month[_month(d)].get(g["nome"] if k else "", 0) + v
-            t = store_kind(g["nome"]) if store_kind and k else None
+            v, name = g["nota"] or g["item"], spelled.setdefault(k, g["nome"]) if k else ""
+            by_month[_month(d)][name] = by_month[_month(d)].get(name, 0) + v
+            t = store_kind(name) if store_kind and k else None
             if t in EXPENSE_KINDS:
                 by_kind[_month(d)][t] = by_kind[_month(d)].get(t, 0) + v
             days.add(d)

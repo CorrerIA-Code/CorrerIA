@@ -100,6 +100,9 @@ class Accounts(Scenario):
         g = G.expense({"dias": {"2026-12-01": [{"loja": "A", "total": 40}]}}, TODAY)
         self.assertEqual((g["sinal"], G.expense_text(g)), ("neutro", "Neste mês, R$\u00a040 até agora"))
         self.assertEqual(G.expense_text(G.expense({}, TODAY)), "Nenhum gasto anotado neste mês")
+        twice = {"dias": {"2026-11-05": [{"loja": "Atacadão", "total": 100}], "2026-11-12": [{"loja": "atacadao", "total": 60}], "2026-12-01": [{"loja": "ATACADÃO", "total": 40}]}}
+        g = G.expense(twice, TODAY)
+        self.assertEqual((g["lojas"], g["meses"][-2]["lojas"], g["meses"][-1]["lojas"]), (["Atacadão"], {"Atacadão": 160}, {"Atacadão": 40}), "a mesma loja escrita de outro jeito")
 
     def test_o_ultimo_preco_ate_a_compra(self):
         """O último dia com preço até a compra, e no máximo 7 dias antes, sem passar pelos 400 dias a cada preço pago."""
