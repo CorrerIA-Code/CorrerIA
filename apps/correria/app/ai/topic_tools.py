@@ -6,6 +6,7 @@ from integrations import home_assistant
 from services import topic_follow
 from services import topic_rules as rules
 import context
+from shared import people_colors
 from shared.text import fold_keep_spaces
 
 DAYS = tuple(fold_keep_spaces(d) for d in rules.WEEKDAYS)
@@ -45,7 +46,7 @@ STOP = {"nome": "parar_de_acompanhar", "titulo": "Parar de acompanhar um assunto
 def _receivers(names):
     people, out = home_assistant.ha_people(), []
     for name in names:
-        found = next((p for p in people if fold_keep_spaces(p["nome"]) == fold_keep_spaces(name)), None) or next((p for p in people if fold_keep_spaces(p["nome"]).split()[:1] == [fold_keep_spaces(name).strip()]), None)
+        found = people_colors.written(name, people)
         if not found:
             raise ValueError(f"{name} não é uma pessoa da casa. As pessoas: {', '.join(p['nome'] for p in people) or 'nenhuma'}.")
         out.append(found["id"])

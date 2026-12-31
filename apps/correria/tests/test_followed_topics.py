@@ -564,6 +564,16 @@ class TheTools(Base):
         self.assertEqual(self.use("parar_de_acompanhar", id=topic["id"], desfazer=True), (f"De volta aos assuntos acompanhados: {MODS}.", False))
         self.assertEqual(self.use("acompanhar_assunto", assunto="x", quem_recebe=["Caio"])[1], True)
 
+    def test_two_people_with_the_same_first_name(self):
+        """O assunto e o aviso das rondas iam para a primeira Ana da lista; e «Ana Lima», que não é da casa, virava a Ana Souza."""
+        self.swap(S.home_assistant, "ha_people", lambda *a, **k: [{"id": "person.ana_souza", "nome": "Ana Souza"}, {"id": "person.ana_rios", "nome": "Ana Rios"}, {"id": "person.beto", "nome": "Beto Sol"}])
+        said, wrong = self.use("acompanhar_assunto", assunto=MODS, quem_recebe=["Ana"])
+        self.assertEqual((wrong, "Ana Souza, Ana Rios" in said), (True, True), said)
+        self.assertEqual(S._people_by_names(["Ana Rios", "beto"], "rondas_para"), ["person.ana_rios", "person.beto"])
+        for name in ("Ana", "Ana Lima", "Beto Lima"):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "rondas_para: "):
+                S._people_by_names([name], "rondas_para")
+
     def test_a_site_nobody_knows(self):
         self.swap(R, "write", lambda prompt: '{"endereco": ""}')
         self.assertEqual(self.use("acompanhar_assunto", assunto=MODS, sites=["blog do Zé"]), ("Não sei o endereço de blog do Zé. Pergunte à pessoa.", True))

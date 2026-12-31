@@ -98,7 +98,7 @@ class Rules(unittest.TestCase):
         """«Ana» com a Ana Lua e a Ana Sol em casa: o título ia para a primeira da lista, sem avisar."""
         house = [{"id": "person.ana_lua", "nome": "Ana Lua"}, {"id": "person.ana_sol", "nome": "Ana Sol"}, {"id": BETO, "nome": "Beto Rio"}]
         self.assertEqual(F.ids_of(["ana sol", "beto"], house), ["person.ana_sol", BETO])
-        with self.assertRaisesRegex(F.ToolError, "Mais de uma pessoa com o nome «Ana»: Ana Lua, Ana Sol. Diga o nome inteiro."):
+        with self.assertRaisesRegex(F.ToolError, "Há mais de uma pessoa com o nome Ana: Ana Lua, Ana Sol. Diga qual, com o nome inteiro."):
             F.ids_of(["Ana"], house)
         self.assertEqual(F.ids_of(["Ana"], [*house, {"id": ANA, "nome": "Ana"}]), [ANA], "o nome inteiro vale antes do primeiro nome")
 

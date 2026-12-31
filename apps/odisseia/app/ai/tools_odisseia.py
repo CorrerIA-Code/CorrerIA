@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta
 from integrations import gamerpower
 from integrations import igdb as G
 from shared import manual
+from shared import people_colors
 from services.number_options import NUMBERS
 from shared import house_numbers
 from services import age_rating
@@ -351,13 +352,13 @@ def ids_of(names, people_list):
         return [p["id"] for p in people_list]
     out = []
     for n in names:
-        target = fold_symbols(n)
-        did_find = [p for p in people_list if target in (fold_symbols(p["nome"]), p["id"])][:1] or [p for p in people_list if target == fold_symbols(p["nome"]).split(" ")[0]]
-        if len(did_find) > 1:
-            raise ToolError(f"Mais de uma pessoa com o nome «{n}»: {', '.join(p['nome'] for p in did_find)}. Diga o nome inteiro.")
-        if not did_find:
+        try:
+            p = people_colors.written(n, people_list)
+        except ValueError as e:
+            raise ToolError(str(e)) from None
+        if not p:
             raise ToolError(f"«{n}» não é uma pessoa da casa. Valem: {', '.join(x['nome'] for x in people_list) or 'nenhuma'}.")
-        out.append(did_find[0]["id"])
+        out.append(p["id"])
     return out
 
 

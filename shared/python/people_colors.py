@@ -55,6 +55,16 @@ def color_of(name, people_list: list[dict]) -> str:
     return did_find[0].get("cor") if len(did_find) == 1 and did_find[0].get("cor") in COLORS else ""
 
 
+def written(name, people_list: list[dict]) -> dict | None:
+    """A pessoa que alguém escreveu ou disse: a do nome inteiro ou do id; senão, a única com esse primeiro nome («Ana Lima» não acha a Ana Souza). None sem
+    ninguém; com duas Marias, «Maria» é um ValueError que diz quais. O mesmo do personWritten do people-colors.js."""
+    n = fold(name)
+    found = [p for p in people_list if n and n in (fold(p.get("nome")), p.get("id"))][:1] or [p for p in people_list if n and fold(p.get("nome")).split()[:1] == [n]]
+    if len(found) > 1:
+        raise ValueError(f"Há mais de uma pessoa com o nome {' '.join(str(name).split())}: {', '.join(p['nome'] for p in found)}. Diga qual, com o nome inteiro.")
+    return found[0] if found else None
+
+
 def colors_of(names, people_list: list[dict]) -> dict:
     """{nome: cor} de cada nome que tem cor (os sem cor ficam de fora)."""
     out = {}

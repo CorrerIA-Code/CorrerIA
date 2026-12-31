@@ -99,6 +99,15 @@ class ColorOf(unittest.TestCase):
         self.assertEqual(P.color_of("Ana", [{"nome": "Ana", "cor": "roxo"}]), "")
         self.assertEqual(P.color_of("Ana Lima", [{"nome": "Ana", "cor": "roxo"}]), "")
 
+    def test_a_pessoa_escrita(self):
+        house = [{"id": "person.ana_souza", "nome": "Ana Souza"}, {"id": "person.bia_lima", "nome": "Bia Lima"}, {"id": "person.bia_sol", "nome": "Bia Sol"}]
+        found = lambda name: (P.written(name, house) or {}).get("id")  # noqa: E731
+        self.assertEqual([found(n) for n in ("ana", "Aná  souza", "BIA SOL", "person.bia_lima")], ["person.ana_souza", "person.ana_souza", "person.bia_sol", "person.bia_lima"])
+        self.assertEqual([found(n) for n in ("Ana Lima", "Carla", "", None)], [None] * 4, "outro sobrenome é outra pessoa")
+        with self.assertRaisesRegex(ValueError, "Há mais de uma pessoa com o nome Bia: Bia Lima, Bia Sol"):
+            found("Bia")
+        self.assertEqual(P.written("Bia", [*house, {"id": "person.bia", "nome": "Bia"}])["id"], "person.bia", "o nome inteiro vale antes")
+
     def test_cores_de_varios_nomes(self):
         self.assertEqual(P.colors_of(["Ana", "Bia", "Rex", "Carla"], ITEM_LIST), {"Ana": "rosa", "Rex": "ouro"})
         self.assertEqual(P.colors_of(None, ITEM_LIST), {})

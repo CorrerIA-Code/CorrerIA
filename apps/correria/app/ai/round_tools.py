@@ -6,7 +6,7 @@ from integrations import house_speakers
 from ai import answer_care, central
 from ai import model_list
 from services.number_options import COPIES, NUMBERS
-from shared import house_numbers
+from shared import house_numbers, people_colors
 from services import rounds
 from services import last_one_out
 from ai import app_tools, home_ai, providers
@@ -66,9 +66,10 @@ def _people_by_names(item_list, field):
         return [p["id"] for p in ps]
     ids = []
     for x in item_list:
-        target = fold_keep_spaces(x)
-        p = next((p for p in ps if target in (p["id"], fold_keep_spaces(p["nome"]))), None) or next(
-            (p for p in ps if fold_keep_spaces(p["nome"]).split()[:1] == target.split()[:1] and target), None)
+        try:
+            p = people_colors.written(x, ps)
+        except ValueError as e:
+            raise ValueError(f"{field}: {e}") from None
         if not p:
             raise ValueError(f"{field}: não achei «{x}» entre as pessoas da casa ({', '.join(q['nome'] for q in ps) or 'nenhuma'}).")
         ids.append(p["id"])
