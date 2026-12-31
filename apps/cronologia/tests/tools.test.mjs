@@ -2119,6 +2119,11 @@ describe("the edges of the tools of the options (what each one says)", () => {
     assert.equal(s.store.data.app.alerts.meds, false);
   });
 
+  it("quem vira pet sai do placar, como na tela", async () => {
+    const s = setup({ app: { score: { enabled: true, participants: ["Ana", "Rex"], period: "semana" }, people: { Rex: {} } } });
+    assert.equal((await s.call("pessoas", { acao: "mudar", nome: "rex", pet: true })).texto, "Rex: é um pet.");
+    assert.deepEqual([s.store.data.app.people.Rex, s.store.data.app.score.participants], [{ pet: true }, ["Ana"]]);
+  });
   it("pessoas: up to 40; who is not there; deleting who takes care of a pet; a person of the Home Assistant does not become a pet", async () => {
     const fullScreen = setup({ app: { people: folks(40) } });
     await fullScreen.refused("pessoas", { acao: "nova", nome: "Zeca" }, /Já são 40 pessoas e pets adicionados/);

@@ -259,7 +259,10 @@ export const OptionTools = (Base) => class extends Base {
       changed.push(takesCare ? `os avisos vão para ${takesCare}` : "sem alguém escolhido para os avisos");
     }
     people[exists] = v;
-    this.setApp({ people });
+    // o pet sai do placar, como na tela
+    const { score } = this.store.data.app;
+    const plays = v.pet && score && (score.participants || []).some((p) => foldText(p) === n);
+    this.setApp({ people, ...(plays ? { score: { ...score, participants: score.participants.filter((p) => foldText(p) !== n) } } : {}) });
     return `${exists}: ${changed.join("; ")}.`;
   }
 
