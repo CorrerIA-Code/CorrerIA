@@ -26,12 +26,14 @@ class SoldItems(Base):
 
 class Items(Base):
     def test_duplicar(self):
+        self.store.update_item("sal-001", {"brand": "Marca do Sol", "model": "M-100"}, "Ana")
         it = self.store.item("sal-001")
         before = len(self.store.data["items"])
         t = self.call_fn("duplicar_item", {"id": "SAL-001", "vezes": 2})
         self.assertTrue(t.startswith(f"2 cópias criadas de {it['name']}: "), t)
         new_ones = self.store.data["items"][before:]
         self.assertEqual([(n["name"], n["room"], n.get("zone"), n["cat"], n["value"], n["photos"]) for n in new_ones], [(it["name"], it["room"], it.get("zone"), it["cat"], it["value"], it["photos"])] * 2)
+        self.assertEqual([(n.get("brand"), n.get("model")) for n in new_ones], [("Marca do Sol", "M-100")] * 2, "a marca e o modelo, como na tela")
         self.assertEqual(new_ones[0]["createdBy"], "Ana")
         self.call_fn("duplicar_item", {"id": "sal-001", "nome": "Abajur da Ana", "comodo": "Quarto"})
         n = self.store.data["items"][-1]

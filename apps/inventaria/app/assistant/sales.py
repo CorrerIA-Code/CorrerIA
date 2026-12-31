@@ -127,7 +127,7 @@ def _delete_sold(a, who) -> str:
     return f"Tirado dos Vendidos: {vend.get('name')}." + (" O recebimento lançado no GerencIA continua lá." if vend.get("soldReceived") else "") + f" {assistant_items._gives_back(vend['id'])}"
 
 
-BACKUP = ("zone", "name", "details", "cat", "qty", "value", "photos", "photoSrc", "flag", "dur", "usedIn", "warranty", "fipe", "fipeYear", "pilha", "pecas", "source")
+BACKUP = ("zone", "name", "details", "brand", "model", "cat", "qty", "value", "photos", "photoSrc", "flag", "dur", "usedIn", "warranty", "fipe", "fipeYear", "pilha", "pecas", "source")
 
 
 def _undo_sale(a, who) -> str:
