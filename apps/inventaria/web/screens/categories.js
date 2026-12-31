@@ -79,6 +79,7 @@ export function openCatName(id = null, kind = "") {
         form.name.value = ""; err.hidden = true;
         const free = form.querySelector(`input[name=cor][value="${freeColor(cons)}"]`);
         if (free) free.checked = true;
+        storeFields(entry); // a janela limpa, com a cor nova, é o começo da próxima
         dialogAdded(res.cat.name);
         toast("Adicionado. Pode adicionar o próximo.");
         return;
