@@ -27,13 +27,14 @@ export class Vaccines {
       const today = ymdOf(new Date(now));
       for (const { quem: who, doses } of pendingItems(people, today, chosenDays("vacinas", vaccines.antes)[0])) {
         // a que já tinha passado quando o aviso foi ligado fica só no Agora
-        const newList = doses.filter((d) => daysUntil(d.quando, today) >= -3 && !this.store.data.sent[`vacina|${who}|${d.id}|${d.quando}`]);
+        const newList = doses.filter((d) => daysUntil(d.quando, today) >= -3 && !this.store.wasSent(`vacina|${who}|${d.id}|${d.quando}`, "on", now));
         if (!newList.length) continue;
         const phones = this.celulares(who);
         for (const d of newList) this.store.markSent(`vacina|${who}|${d.id}|${d.quando}`, "on", phones);
         const day = newList[0].quando;
         const when = whenText(day, today);
-        await this.agenda.envia(phones, `💉 Vacinas de ${who}`, `${listNamesOf(newList, 5)}: ${when ? `${when}${/^em \d+\sdias$/.test(when) ? `, ${brDate(day).slice(0, 5)}` : ""}` : `desde ${brDate(day).slice(0, 5)}`}.`, `cronologia-vacina-${hashOf(who)}`);
+        const n = await this.agenda.envia(phones, `💉 Vacinas de ${who}`, `${listNamesOf(newList, 5)}: ${when ? `${when}${/^em \d+\sdias$/.test(when) ? `, ${brDate(day).slice(0, 5)}` : ""}` : `desde ${brDate(day).slice(0, 5)}`}.`, `cronologia-vacina-${hashOf(who)}`);
+        if (phones.length) for (const d of newList) this.store.received(`vacina|${who}|${d.id}|${d.quando}`, n, "on", now);
       }
     } finally {
       this.busy = false;

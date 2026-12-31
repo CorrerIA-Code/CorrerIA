@@ -146,10 +146,11 @@ export class CalendarNotifies {
         const runsOut = a.min ? accountOf(raw) : dayOnly(raw.start) ? msFrom(raw.start) + DAY : accountOf(raw) + AFTER;
         // o aviso posto depois da hora dele não toca na hora de salvar
         if (now < when || now >= runsOut || Date.parse(a.em) > when) continue;
-        if ((this.store.data.sent[key] || {}).antes || this.store.data.checks[key]) continue;
+        if (this.store.wasSent(key, "antes", now) || this.store.data.checks[key]) continue;
         const { celulares: phones } = this.whose(cal);
         this.store.markSent(key, "antes", phones);
-        await this.envia(phones, `📅 ${raw.summary}`, this.texto(raw, now), `cronologia-agenda-${hashOf(key)}`);
+        const n = await this.envia(phones, `📅 ${raw.summary}`, this.texto(raw, now), `cronologia-agenda-${hashOf(key)}`);
+        if (phones.length) this.store.received(key, n, "antes", now);
       }
     }
   }
@@ -160,15 +161,18 @@ export class CalendarNotifies {
     return `${capitalize(whenIs(ev, now))}${local ? ` · ${local}` : ""}`;
   }
 
+  /** Devolve em quantos celulares chegou: sem nenhum, quem chama tenta de novo (o received do store.js). */
   async envia(phones, title, message, tag, more = {}) {
+    let received = 0;
     const url = this.url();
     const data = { tag, group: "cronologia-agenda", channel: "Agenda", importance: "high", priority: "high", ttl: 0, push: { "interruption-level": "time-sensitive" }, ...(url ? { url, clickAction: url } : {}), ...more };
     for (const phone of phones) {
       await this.mandar(phone, { title, message, data }).then(
-        () => this.log.info(`Agenda: aviso para ${phone}`),
+        () => (received++, this.log.info(`Agenda: aviso para ${phone}`)),
         (err) => this.log.warn(`Agenda: o aviso para ${phone} falhou: ${err.message}`),
       );
     }
+    return received;
   }
 
   // ------------------------------------------------------------------ outra pessoa mudou

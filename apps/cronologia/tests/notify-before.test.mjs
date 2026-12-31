@@ -107,6 +107,24 @@ describe("o Avisar antes", () => {
     const { data } = ha.sent.find((m) => m.domain === "notify").service_data;
     assert.deepEqual([data.channel, data.push["interruption-level"], /^cronologia-agenda-/.test(data.tag)], ["Agenda", "time-sensitive", true]);
   });
+  it("o que não chegou em nenhum celular sai de novo, por meia hora; o que chegou num só, não", async () => {
+    const { agenda: calendar, avisos: notices, ha } = home({ events: { [HOME]: [dentist({ uid: "churrasco", summary: "Churrasco", location: "" })] } });
+    calendar.guarda(HOME, "churrasco", 30);
+    mock.timers.tick(30 * 60000);
+    ha.falha = (m) => m.domain === "notify";
+    const turn = async (minutes) => (mock.timers.tick(minutes * 60000), await calendar.tick(), notices().length);
+    assert.deepEqual([await turn(0), await turn(0.3), await turn(1), await turn(1)], [2, 2, 4, 6], "de minuto em minuto, nos dois celulares");
+    ha.falha = (m) => m.service === "mobile_app_cel_ana";
+    assert.deepEqual([await turn(1), await turn(5)], [8, 8], "chegou no do Beto");
+    const b = home({ events: { [ANA]: [dentist({ start: as(3, 15), end: as(3, 16) })] } });
+    b.agenda.guarda(ANA, "dent", 24 * 60);
+    mock.timers.setTime(at(2026, 11, 2, 15, 0).getTime());
+    b.ha.falha = (m) => m.domain === "notify";
+    await b.agenda.tick();
+    mock.timers.tick(31 * 60000);
+    await b.agenda.tick();
+    assert.equal(b.avisos().length, 1, "passada a meia hora, para de insistir");
+  });
   it("no calendário de ninguém, todos da casa; sem celular, ninguém; a falha de um não para o outro", async () => {
     const { agenda: calendar, avisos: notices, ha, log } = home({ events: { [HOME]: [dentist({ uid: "churrasco", summary: "Churrasco", location: "" })] } });
     calendar.guarda(HOME, "churrasco", 30);

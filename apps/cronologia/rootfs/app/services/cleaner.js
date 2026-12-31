@@ -187,19 +187,21 @@ export class Cleaner {
     if (v && !v.hoje) {
       const p = this.pronta(o, v, this.home.index, now);
       const key = `diarista|${p.key}`;
-      if (!this.store.data.sent[key]) {
+      if (!this.store.wasSent(key, "on", now)) {
         const { celulares: phones } = this.agenda.whose(v.cal);
         this.store.markSent(key, "on", phones);
         const parts = [p.comodos.length ? `Começar por: ${p.comodos.map((c) => c.nome).join(", ")}.` : "", p.falta.length ? `Falta: ${p.falta.join(", ")}.` : ""].filter(Boolean);
-        await this.agenda.envia(phones, `🧹 ${p.titulo}, ${p.quando}`, parts.join("\n") || "Nenhum cômodo atrasado.", `cronologia-diarista-${hashOf(p.key)}`, { actions: [{ action: "URI", title: "Mandar no WhatsApp", uri: p.link }] });
+        const n = await this.agenda.envia(phones, `🧹 ${p.titulo}, ${p.quando}`, parts.join("\n") || "Nenhum cômodo atrasado.", `cronologia-diarista-${hashOf(p.key)}`, { actions: [{ action: "URI", title: "Mandar no WhatsApp", uri: p.link }] });
+        if (phones.length) this.store.received(key, n, "on", now);
       }
     }
     const guide = this.guia(o, now);
     const key = guide && `guia|${guide.mes}`;
-    if (guide && guide.dias === 1 && !this.store.data.sent[key]) {
+    if (guide && guide.dias === 1 && !this.store.wasSent(key, "on", now)) {
       const phones = this.agenda.todos();
       this.store.markSent(key, "on", phones);
-      await this.agenda.envia(phones, "🧾 A guia do eSocial vence amanhã", `É a de ${guide.mes.slice(5)}/${guide.mes.slice(0, 4)}. Depois de pagar, marque no Agora.`, "cronologia-guia");
+      const n = await this.agenda.envia(phones, "🧾 A guia do eSocial vence amanhã", `É a de ${guide.mes.slice(5)}/${guide.mes.slice(0, 4)}. Depois de pagar, marque no Agora.`, "cronologia-guia");
+      if (phones.length) this.store.received(key, n, "on", now);
     }
   }
 }

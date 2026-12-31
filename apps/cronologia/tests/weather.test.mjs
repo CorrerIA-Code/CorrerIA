@@ -111,7 +111,7 @@ describe("o tempo na hora do compromisso", () => {
 });
 
 describe("o app lê e avisa", () => {
-  let app, sent, sentItems, requests, evs, haError, response, duration, home, changed, notices;
+  let app, sent, sentItems, requests, evs, haError, refused, arrived, response, duration, home, changed, notices;
   const hourList = (...l) => l.map(([day, h, degrees, chance]) => ({ datetime: iso(no(day, h)), temperature: degrees, precipitation_probability: chance, condition: chance > 50 ? "rainy" : "sunny" }));
   beforeEach(() => {
     usePages(addresses.data);
@@ -121,10 +121,11 @@ describe("o app lê e avisa", () => {
     requests = [];
     evs = {};
     haError = null;
+    [refused, arrived] = [false, []];
     response = { hourly: hourList([29, 15, 28, 0], [29, 16, 24, 80]), daily: [{ datetime: iso(no(29, 12)), temperature: 29, templow: 19, precipitation_probability: 80, condition: "rainy" }] };
     changed = 0;
     notices = [];
-    const store = { data: { app, sent, checks: {}, avisar: {}, calendars: {} }, save() {}, markSent(k, stage, phones) { sent[k] = { ...(sent[k] || {}), [stage]: iso(Date.now()), targets: phones }; } };
+    const store = { data: { app, sent, checks: {}, avisar: {}, calendars: {} }, save() {}, markSent(k, stage, phones) { sent[k] = { ...(sent[k] || {}), [stage]: iso(Date.now()), targets: phones }; }, wasSent: (k) => !!sent[k], received: (k, n) => arrived.push([k, n]) };
     const log = { info() {}, warn: (m) => notices.push(m) };
     home = {
       naoAvisar: () => quietOf(null, null),
@@ -142,7 +143,7 @@ describe("o app lê e avisa", () => {
       changed: () => (changed += 1),
     };
     app.people = { Ana: { cal: "calendar.ana" } };
-    home.agenda = new CalendarNotifies({ store, log, home, mandar: async (phone, a) => sentItems.push([phone, a]) });
+    home.agenda = new CalendarNotifies({ store, log, home, mandar: async (phone, a) => (refused ? Promise.reject(new Error("sem rede")) : sentItems.push([phone, a])) });
     duration = new Weather({ store, log, home, url: "http://inmet", buscar: async (url) => { requests.push(url); return response.inmet instanceof Error ? Promise.reject(response.inmet) : { ok: response.status == null, status: response.status, text: async () => response.inmet || rss() }; } });
     duration.estados([{ entity_id: "weather.casa", state: "sunny", attributes: { supported_features: 3 } }]);
   });
@@ -221,12 +222,19 @@ describe("o app lê e avisa", () => {
     assert.deepEqual([...home.tracked.keys()], ["calendar.ana", "calendar.casa"]);
     await duration.tick(no(28, 18, 1));
     assert.equal(sentItems.length, 2);
+    assert.deepEqual(arrived.map(([, n]) => n).sort(), [1, 1, 2], "cada compromisso, em quantos celulares chegou");
     // um só, com a hora e o local
     sentItems.length = 0;
     delete evs["calendar.casa"];
     evs["calendar.ana"] = [ev("Feira", 29, 16, { location: "Praça\nCentral" })];
     await duration.tick(no(28, 19));
     assert.deepEqual([sentItems[0][1].title, sentItems[0][1].message], ["🌧️ Chuva amanhã às 16h", "Feira, às 16:00 · Praça Central"]);
+    // sem chegar em nenhum, fica para tentar de novo
+    [refused, arrived] = [true, []];
+    evs["calendar.ana"] = [ev("Passeio", 29, 16)];
+    await duration.tick(no(28, 20));
+    assert.deepEqual(arrived.map(([, n]) => n), [0]);
+    refused = false;
     // depois das 21h, não acorda ninguém
     evs["calendar.ana"] = [ev("Outra", 29, 16)];
     await duration.tick(no(28, 21));
@@ -331,7 +339,7 @@ describe("os alertas da Defesa Civil no app", () => {
   const CITIES = [["5200050", "Abadia de Goiás", "Centro Goiano"], ["5221601", "Uruaçu", "Norte Goiano"], ["5299999", "Cidade Nova", null]];
   beforeEach(() => {
     [app, sent, pushed, asked, warnings, alertList, down] = [{ inmet: "Centro Goiano", defesa: TOWN }, {}, [], [], [], [], ""];
-    const store = { data: { app, sent }, markSent: (k, step, phones) => (sent[k] = { ...(sent[k] || {}), [step]: iso(duration.relogio), targets: phones }) };
+    const store = { data: { app, sent }, markSent: (k, step, phones) => (sent[k] = { ...(sent[k] || {}), [step]: iso(duration.relogio), targets: phones }), wasSent: (k) => !!sent[k], received() {} };
     home = { index: null, changed() {}, naoAvisar: () => quietOf(null, null), posicao: null, agenda: { todos: () => ["mobile_app_ana"], envia: async (phones, title, message, tagName, data) => pushed.push({ phones, title, message, tagName, data }) } };
     const get = async (url) => {
       asked.push(url);
