@@ -107,3 +107,23 @@ describe("o Salvar da janela da folha", () => {
     assert.deepEqual([c._sheet, c._form.text, c.toasts], ["new", "escrevendo outra folha", []]);
   });
 });
+
+describe("as opções da janela da folha", () => {
+  it("com um horário escolhido e não salvo, perguntam antes de fechar a janela; sem nada por salvar, abrem direto", async () => {
+    const c = new Notebook({ savePage: (p) => ({ ...sheet("p1", "☐ Pão\n☑ Leite"), ...p, updated: 2 }) });
+    await c.abre({ times: ["07:00"] });
+    for (const name of ["Adicionar link", "Copiar texto", "Versões desta folha", "Wi-Fi da visita", "Limpar marcados"]) {
+      c._leaving = false;
+      await click(c.janela, new RegExp(`^${name}`));
+      assert.deepEqual([c._leaving, c._sheet, c._form.times, c.toasts], [true, "pagemenu", ["07:00"], []], name);
+    }
+    assert.match(text(c._renderLeave()), /Salvar as mudanças\?/);
+    assert.deepEqual([c.outras, c._page("p1").text], [[], "☐ Pão\n☑ Leite"]);
+    await click(c._renderLeave(), "Salvar");
+    assert.deepEqual([c._page("p1").times, c._sheet, c.toasts], [["07:00"], null, ["Folha salva"]]);
+    await c.abre();
+    click(c.janela, /^Adicionar link/);
+    click(c.janela, /^Wi-Fi da visita/);
+    assert.deepEqual(c.outras, [["_openLinkSheet", "p1"], ["_openWifi", "p1"]]);
+  });
+});

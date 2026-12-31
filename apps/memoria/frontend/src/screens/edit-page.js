@@ -45,6 +45,12 @@ export const EditPage = (Base) => class extends Base {
     this._openSheet("pagemenu", { page: page.id, times: [...(page.times || [])], dur: page.dur || 0, block: page.block });
   }
 
+  /** Uma opção da janela da folha: com um horário, um tempo ou um bloco escolhido e não salvo, antes a pergunta (a opção fecha a janela, e ele sumia calado). */
+  _pageOption(opens) {
+    if (this._hasChanged()) return this._requestClose();
+    return opens();
+  }
+
   /** The Salvar of the window of a sheet: what changed (the times, the time in Agora, the block), then it closes. */
   async _savePageMenu() {
     const f = this._form;
@@ -304,13 +310,13 @@ export const EditPage = (Base) => class extends Base {
         <span class="flabel">${icon("toggle-right", "lbl-ic")}Opções</span>
         <div class="opt-rows">
           ${/* O nome e, embaixo, o que faz */ ""}
-          <button class="menu-row op-tip" @click=${() => this._openLinkSheet(page.id)}>${icon("link")}<span class="op-txt"><b>Adicionar link</b><small>Põe no fim da folha um site que abre num toque.</small></span></button>
-          <button class="menu-row op-tip" @click=${() => this._copyPage(page.id)}>${icon("copy")}<span class="op-txt"><b>Copiar texto</b><small>Copia a folha inteira para colar em outro lugar.</small></span></button>
-          <button class="menu-row op-tip" @click=${() => this._openSheetVersions(page.id)}>${icon("archive-restore")}<span class="op-txt"><b>Versões desta folha</b><small>Mostra como ela era antes e volta o texto.</small></span></button>
-          <button class="menu-row op-tip" @click=${() => this._openWifi(page.id)}>${icon("wifi")}<span class="op-txt"><b>${VISIT_WIFI}</b><small>Põe na folha um QR Code: o celular aponta e entra na internet.</small></span></button>
-          ${this._hasTodo(page) ? html`<button class="menu-row op-tip" @click=${() => this._openMake(page.id)}>${icon("list-checks")}<span class="op-txt"><b>O que fazer</b><small>Leva cada linha para a agenda, os remédios ou as tarefas.</small></span></button>` : nothing}
-          ${this._hasShopping(page) ? html`<button class="menu-row op-tip" @click=${() => this._openShoppingList(page.id)}>${icon("shopping-cart")}<span class="op-txt"><b>Pôr na lista de compras</b><small>Leva os itens da folha para a lista do EconomIA.</small></span></button>` : nothing}
-          ${markedItems ? html`<button class="menu-row op-tip" @click=${() => this._clearMarked(page.id)}>${icon("list-checks")}<span class="op-txt"><b>Limpar marcados</b><small>Tira da folha os itens já marcados.</small></span></button>` : nothing}
+          <button class="menu-row op-tip" @click=${() => this._pageOption(() => this._openLinkSheet(page.id))}>${icon("link")}<span class="op-txt"><b>Adicionar link</b><small>Põe no fim da folha um site que abre num toque.</small></span></button>
+          <button class="menu-row op-tip" @click=${() => this._pageOption(() => this._copyPage(page.id))}>${icon("copy")}<span class="op-txt"><b>Copiar texto</b><small>Copia a folha inteira para colar em outro lugar.</small></span></button>
+          <button class="menu-row op-tip" @click=${() => this._pageOption(() => this._openSheetVersions(page.id))}>${icon("archive-restore")}<span class="op-txt"><b>Versões desta folha</b><small>Mostra como ela era antes e volta o texto.</small></span></button>
+          <button class="menu-row op-tip" @click=${() => this._pageOption(() => this._openWifi(page.id))}>${icon("wifi")}<span class="op-txt"><b>${VISIT_WIFI}</b><small>Põe na folha um QR Code: o celular aponta e entra na internet.</small></span></button>
+          ${this._hasTodo(page) ? html`<button class="menu-row op-tip" @click=${() => this._pageOption(() => this._openMake(page.id))}>${icon("list-checks")}<span class="op-txt"><b>O que fazer</b><small>Leva cada linha para a agenda, os remédios ou as tarefas.</small></span></button>` : nothing}
+          ${this._hasShopping(page) ? html`<button class="menu-row op-tip" @click=${() => this._pageOption(() => this._openShoppingList(page.id))}>${icon("shopping-cart")}<span class="op-txt"><b>Pôr na lista de compras</b><small>Leva os itens da folha para a lista do EconomIA.</small></span></button>` : nothing}
+          ${markedItems ? html`<button class="menu-row op-tip" @click=${() => this._pageOption(() => this._clearMarked(page.id))}>${icon("list-checks")}<span class="op-txt"><b>Limpar marcados</b><small>Tira da folha os itens já marcados.</small></span></button>` : nothing}
         </div>
       </div>
       ${/* Sem a linha de quando foi escrita e editada (a data de escrita já está no alto da folha) */ ""}
