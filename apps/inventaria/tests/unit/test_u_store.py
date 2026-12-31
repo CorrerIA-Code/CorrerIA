@@ -540,6 +540,18 @@ class Versions(UnitBase):
                 r.passes(S.HISTORY_EVERY + 1)
         self.assertEqual(backups(), done_list[-2:])
 
+    def test_o_relogio_que_estava_adiantado_e_foi_acertado(self):
+        r = clock(self)
+        r.passes(400 * 86400)
+        for _ in range(3):
+            self.store.save()
+            r.passes(S.HISTORY_EVERY + 1)
+        future = backups()
+        r.passes(-400 * 86400 - 3600)
+        self.store.save()
+        now = sorted(set(backups()) - set(future))
+        self.assertEqual((len(now), len(backups())), (1, 3), "a de agora é feita e fica; sai uma das do futuro")
+
     def test_as_automaticas_nao_tiram_as_de_antes(self):
         # As automáticas e as de antes de uma mudança contam à parte, 3 de cada (o número da casa); antes, 3 automáticas seguidas tiravam a cópia de antes de
         # importar

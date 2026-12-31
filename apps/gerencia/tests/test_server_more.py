@@ -691,6 +691,14 @@ class TestImagesBackupsVersions(unittest.TestCase):
         self.assertIsNone(S.auto_backup(S.datetime.now() + timedelta(days=6)))
         self.assertTrue(S.missing_backup(S.datetime.now() + timedelta(days=8)))
 
+    def test_o_backup_com_a_data_no_futuro(self):
+        """O relógio estava adiantado quando ele foi feito: não segura o da semana, e quem sai é ele."""
+        self.with_home(backup_guardar=1)
+        self.share(gerencia_2099_01_01_1000=-400 * 24)
+        self.assertTrue(S.missing_backup())
+        name = S.auto_backup()
+        self.assertEqual(self.zips(), [name])
+
     def test_backup_sozinho_quando_nao_faz(self):
         self.with_home(backup_auto=False)
         self.share()

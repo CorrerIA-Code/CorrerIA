@@ -110,7 +110,7 @@ export class StoreBase {
     }
   }
   _versionTime(force) {
-    return force || Date.now() - this.lastVersion >= VERSION_EVERY;
+    return force || Math.abs(Date.now() - this.lastVersion) >= VERSION_EVERY; // o relógio que voltou não segura a próxima
   }
 
   _versionName(reason) {
@@ -123,7 +123,7 @@ export class StoreBase {
     const name = this._versionName(reason);
     try {
       fs.writeFileSync(path.join(this.versionsDir, name), text, { mode: 0o600 });
-      this.trimVersions();
+      this.trimVersions(name);
       return name;
     } catch (err) {
       remove(path.join(this.versionsDir, name)); // cortada no meio, tiraria uma boa das 3
@@ -144,12 +144,23 @@ export class StoreBase {
     return howMany(this._options(), "versoes_guardar", this.versionsDir);
   }
 
-  /** As automáticas e as de antes de importar, restaurar ou apagar contam à parte: uma automática nunca tira a de antes. */
-  trimVersions() {
+  /**
+   * Os nomes do mais velho para o mais novo, com o que acabou de ser feito no fim: os de data depois dele são de quando o relógio estava adiantado, e são os
+   * primeiros a sair.
+   */
+  _lastIs(names, made) {
+    const i = names.indexOf(made);
+    if (i < 0) return names;
+    const after = Map.groupBy(names.slice(i + 1), (f) => /-\d{8}-\d{6}/.test(f)); // a sem data no nome, de antes, fica onde estava
+    return [...(after.get(true) || []), ...names.slice(0, i + 1), ...(after.get(false) || [])];
+  }
+
+  /** As automáticas e as de antes de importar, restaurar ou apagar contam à parte: uma automática nunca tira a de antes. made: a que acabou de ser feita. */
+  trimVersions(made = "") {
     const all = this._versionNames();
     const keep = this._keptVersions();
     for (const auto of [true, false]) {
-      const group = all.filter((f) => f.endsWith("-auto.json") === auto);
+      const group = this._lastIs(all.filter((f) => f.endsWith("-auto.json") === auto), made);
       for (const old of group.slice(0, Math.max(0, group.length - keep))) fs.rmSync(path.join(this.versionsDir, old), { force: true });
     }
   }

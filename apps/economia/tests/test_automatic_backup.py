@@ -34,6 +34,26 @@ class AutoBackup(Scenario):
         self.assertTrue(S.missing_backup(TODAY + timedelta(minutes=1)), "um minuto depois, faz falta de novo")
         self.assertTrue(S.missing_backup(TODAY - timedelta(days=30)), "os com a data no futuro (o relógio estava errado) não contam")
 
+    def test_o_novo_fica_mesmo_com_os_outros_no_futuro(self):
+        S = self.S
+        self.config(lista=[{"produto": "Café Serra Azul"}], opcoes={"backup_guardar": 1})
+        self.put(datetime(2099, 1, 1))  # o relógio estava adiantado quando ele foi feito
+        self.assertEqual([S.create_backup()], [b["nome"] for b in S.list_backups()])
+
+    def test_as_versoes_novas_ficam_mesmo_com_as_outras_no_futuro(self):
+        S = self.S
+        os.makedirs(S.VERSIONS, exist_ok=True)
+        for f in os.listdir(S.VERSIONS):
+            os.remove(os.path.join(S.VERSIONS, f))
+        for day in range(1, 4):
+            with open(os.path.join(S.VERSIONS, f"config-2099010{day}-120000-auto.json"), "w", encoding="utf-8") as f:
+                f.write("{}")
+        with unittest.mock.patch.dict(S._version, ultima=S.time.time() + 400 * 86400):  # a última foi feita com o relógio adiantado
+            name = S.store_version("auto")
+            self.assertTrue(name, "a próxima não espera o relógio chegar lá")
+            self.assertIn(name, os.listdir(S.VERSIONS))
+        self.assertEqual(len(os.listdir(S.VERSIONS)), 3)
+
     def test_cria_o_mesmo_do_criar_backup(self):
         S = self.S
         name = S.auto_backup()

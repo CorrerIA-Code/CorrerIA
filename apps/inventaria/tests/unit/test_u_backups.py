@@ -445,6 +445,7 @@ class CreateBackupAuto(UnitBase):
         in_share("inventario-2026-05-28-2026.zip", b"x", self.T0)
         self.assertFalse(S.backup_missing(self.T0 + self.WEEK - 1))
         self.assertTrue(S.backup_missing(self.T0 + self.WEEK))
+        self.assertTrue(S.backup_missing(self.T0 - 400 * 86400), "um com a data no futuro (o relógio estava adiantado) não conta")
 
     def test_a_copia_de_antes_e_o_zip_de_fora_nao_contam_como_o_da_semana(self):
         for n in ("antes-de-importar-2026-05-28-2026.zip", "minha-casa.zip"):

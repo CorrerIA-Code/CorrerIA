@@ -107,7 +107,7 @@ export class BackupFolder {
   /** Criar backup sozinho: a pasta deixa gravar e não há nenhum dos últimos dias que a casa escolheu (o do botão também conta). */
   falta(now = Date.now()) {
     const { available, backups } = this.list();
-    return available && !backups.some((b) => now - b.date < everyDays(this.options()) * 86400000);
+    return available && !backups.some((b) => Math.abs(now - b.date) < everyDays(this.options()) * 86400000); // o de data no futuro (o relógio que voltou) não conta
   }
 
   /** Os mais velhos saem (cada um leva as fotos: a pasta share enchia), menos o de agora; quantos ficam é a casa que diz. */

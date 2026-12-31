@@ -70,6 +70,13 @@ class AutoBackup(Base):
         self.assertEqual(len(self.names()), 1)
         self.assertIsNotNone(self.run_it(TODAY + timedelta(hours=2)), "passou dos 7 dias")
 
+    def test_o_relogio_que_estava_adiantado(self):
+        self.have(-24 * 400)
+        name = self.run_it()
+        self.assertTrue(name, "um com a data no futuro não conta")
+        S.backups.stash(S.BACKUPS_DIR, b"x", 1, now=TODAY.timestamp())
+        self.assertEqual(self.names(), [f"correria-{TODAY:%Y-%m-%d-%H%M%S}.zip"], "o novo nunca é o que sai")
+
     def test_ficam_os_dez_ultimos(self):
         self.have(*(24 * 8 * n for n in range(1, 11)))
         stale = self.names()[-1]

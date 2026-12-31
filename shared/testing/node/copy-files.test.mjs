@@ -86,6 +86,7 @@ describe("os backups na pasta share", () => {
     assert.equal(p.falta(), true);
     await p.save(zip("x"));
     assert.deepEqual([p.falta(), p.falta(Date.now() + 8 * 86400000)], [false, true]);
+    assert.equal(p.falta(Date.now() - 400 * 86400000), true, "o de data no futuro (o relógio estava adiantado) não conta");
     assert.equal(folder({ livre: () => 1e9 }).list().sem_espaco, true);
     const noResponse = () => {
       throw new Error("x");
@@ -168,6 +169,23 @@ describe("as Versões anteriores", () => {
     assert.equal(storedList().filter((f) => f.endsWith("-auto.json")).length, COPY_NUMBERS.versoes_guardar.start);
     assert.equal(storedList().filter((f) => f.endsWith("-antes-de-importar.json")).length, 1);
     assert.ok(s._leftOut('{"itens":[]}').endsWith("-ficou-de-fora.json"));
+  });
+
+  it("o relógio estava adiantado e foi acertado: as feitas agora ficam, e as do futuro são as primeiras a sair", () => {
+    mock.timers.enable({ apis: ["Date"], now: new Date(2028, 0, 1, 9, 0) });
+    const s = home();
+    for (let i = 0; i < COPY_NUMBERS.versoes_guardar.start; i++) {
+      s.version();
+      mock.timers.tick(11 * 60000);
+    }
+    mock.timers.reset();
+    mock.timers.enable({ apis: ["Date"], now: new Date(2026, 10, 20, 9, 0) });
+    const names = [s.version()];
+    mock.timers.tick(11 * 60000);
+    names.push(s.version());
+    assert.ok(names.every(Boolean), "sem esperar o relógio chegar a 2028");
+    assert.deepEqual(storedList().filter((f) => f.includes("-2026")).sort(), names);
+    assert.equal(storedList().length, COPY_NUMBERS.versoes_guardar.start);
   });
 
   it("a casa que escolheu quantas guardar fica com esse tanto, e com o Todas nenhuma sai", () => {

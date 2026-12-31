@@ -272,7 +272,7 @@ def store_version(reason="auto", force=False):
     global last_version
     if _BAD_FILE["erro"] or not DATABASE.exists("dados"):
         return None
-    if not force and time.time() - last_version < settings.VERSION_INTERVAL:
+    if not force and kept_copies.is_recent(last_version, time.time(), settings.VERSION_INTERVAL):
         return None
     os.makedirs(settings.VERSIONS, exist_ok=True)
     name = f"gerencia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{reason}.json"

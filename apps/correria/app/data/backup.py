@@ -30,7 +30,7 @@ _auto_version = {"t": time.time()}
 
 def automatic_version(now=None):
     now = time.time() if now is None else now
-    if now - _auto_version["t"] < VERSION_INTERVAL:
+    if kept_copies.is_recent(_auto_version["t"], now, VERSION_INTERVAL):
         return None
     _auto_version["t"] = now
     try:
@@ -136,8 +136,8 @@ def auto_backup(now=None):
     try:
         if not config.load_config()["backup_auto"] or not _accepted_folder(BACKUPS_DIR):
             return None
-        since = (datetime.fromtimestamp(time.time() if now is None else now) - timedelta(days=kept_copies.days(config.load_config()))).isoformat(timespec="seconds")
-        if any(x["em"] > since for x in backups.list_items(BACKUPS_DIR)):
+        when, lasts = datetime.fromtimestamp(time.time() if now is None else now), timedelta(days=kept_copies.days(config.load_config()))
+        if any(abs(when - datetime.fromisoformat(x["em"])) < lasts for x in backups.list_items(BACKUPS_DIR)):  # um de data no futuro (o relógio errado) não conta
             return None
         store.check_data()
         if store.DID_NOT_OPEN_LIST or empty_home():

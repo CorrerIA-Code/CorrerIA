@@ -34,7 +34,7 @@ def _write_backup(d):
             os.remove(final + ".tmp")  # com a pasta cheia, o que ficou pela metade só ocupa lugar
         raise ValueError(settings.NO_SHARE) from e
     try:
-        exports.prune_backups()
+        exports.prune_backups(name)
     except OSError as e:
         settings.log("Backup: não apaguei os antigos", e)  # fica para o próximo
     return {"arquivo": name, "pasta": "share/gerencia"}

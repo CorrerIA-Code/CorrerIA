@@ -118,18 +118,18 @@ def list_backups():
     return sorted(exit_, key=lambda b: (b["quando"], b["nome"]), reverse=True)
 
 
-def prune_backups():
-    """Ficam os mais novos do app, quantos a casa escolheu; sai também o que uma queda de luz deixou pela metade."""
+def prune_backups(made=""):
+    """Ficam os mais novos do app, quantos a casa escolheu, contando o que acabou de ser feito (made); sai também o que uma queda de luz deixou pela metade."""
     ours = []
     for name in os.listdir(settings.SHARE_DIR):
         full_path = os.path.join(settings.SHARE_DIR, name)
         if RE_OUR_BACKUP.fullmatch(name):
-            ours.append((os.path.getmtime(full_path), name, full_path))
+            ours.append((os.path.getmtime(full_path), name))
         elif RE_OUR_BACKUP.fullmatch(name.removesuffix(".tmp")):
             os.remove(full_path)
     keep = kept_copies.how_many(store.load()["ajustes"], "backup_guardar", settings.SHARE_DIR)
-    for _, _, full_path in kept_copies.surplus(sorted(ours, reverse=True), keep):
-        os.remove(full_path)
+    for stale in kept_copies.surplus([name for _, name in sorted(ours, reverse=True)], keep, made=made):
+        os.remove(os.path.join(settings.SHARE_DIR, stale))
 
 
 def share_ok():
@@ -142,9 +142,10 @@ def share_ok():
 
 
 def missing_backup(now=None):
-    """Criar backup sozinho: a pasta share deixa gravar e não tem nenhum backup dos últimos dias que a casa escolheu."""
-    since = (now or datetime.now()) - timedelta(days=kept_copies.days(store.load()["ajustes"]))
-    return share_ok() and not any(datetime.fromisoformat(b["quando"]) > since for b in list_backups())
+    """Criar backup sozinho: a pasta share deixa gravar e não tem nenhum backup dos últimos dias que a casa escolheu. Um com a data no futuro (o relógio
+    estava errado) não conta."""
+    now, lasts = now or datetime.now(), timedelta(days=kept_copies.days(store.load()["ajustes"]))
+    return share_ok() and not any(abs(now - datetime.fromisoformat(b["quando"])) < lasts for b in list_backups())
 
 
 def without_space():

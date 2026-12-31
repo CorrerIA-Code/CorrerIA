@@ -25,9 +25,18 @@ def how_many(settings, key, folder):
     return keep or (NUMBERS[key].start if is_low(folder, TIGHT) else 0)
 
 
-def surplus(newest_first, keep):
-    """As cópias que saem: as que passam de keep; com 0, nenhuma."""
+def surplus(newest_first, keep, made=None):
+    """As cópias que saem: as que passam de keep; com 0, nenhuma. made: a que acabou de ser feita, que nunca sai. As que têm a data depois dela são de quando o
+    relógio estava adiantado, e são as primeiras a sair."""
+    if made in newest_first:
+        i = newest_first.index(made)
+        newest_first = newest_first[i:] + newest_first[:i]
     return newest_first[keep:] if keep else []
+
+
+def is_recent(at, now, seconds):
+    """Foi há menos de tantos segundos? Uma data no futuro (o relógio estava adiantado e foi acertado) não segura a próxima cópia por meses."""
+    return abs(now - at) < seconds
 
 
 def usage_days(settings):
