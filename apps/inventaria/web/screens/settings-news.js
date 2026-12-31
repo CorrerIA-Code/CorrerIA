@@ -149,16 +149,22 @@ export function whoGets(kind = "news") {
   const why = newsTestWhy();
   return html`<div class="field"><span class="lbl" id="${lid}">${oti("users")}Quem recebe</span>${h}</div><button type="button" class="btn block notice-test" data-act="${kind}-notify-test" ?disabled=${why}>${ic("send")}Testar no meu celular</button>${why ? html`<p class="help">${why}</p>` : ""}`;
 }
+// Vale já nesta tela, antes da resposta: o toque seguinte (a segunda pessoa do Quem recebe) parte dele, e não apaga o primeiro
 export async function saveNews(patch, msg) {
+  const before = Object.fromEntries(Object.keys(patch).map((k) => [k, S.settings[k]]));
+  Object.assign(S.settings, patch);
+  const who = S.settings.news_para;
   try {
     const out = await API.put("api/settings", patch);
-    Object.assign(S.settings, patch);
-    if (out && Array.isArray(out.news_para)) S.settings.news_para = out.news_para;
+    if (out && Array.isArray(out.news_para) && S.settings.news_para === who) S.settings.news_para = out.news_para; // Já tocou em outra: vale a resposta dela
     renderView(false);
     if (patch.news_apps || patch.news_pc) checkRev(); // As por ler dos apps que voltaram
     if (msg) toast(msg);
     return true;
-  } catch (er) { fail(er); renderView(false); return false; }
+  } catch (er) {
+    for (const [k, v] of Object.entries(before)) if (S.settings[k] === patch[k]) S.settings[k] = v;
+    fail(er); renderView(false); return false;
+  }
 }
 export function toggleNewsPerson(id, kind = "news") {
   const to = new Set(noticeFor(kind));

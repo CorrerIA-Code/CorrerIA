@@ -161,9 +161,11 @@ export async function loadPeople() {
     if (el) draw(whoGets(kind), el);
   }
 }
-export function toggleRecallPerson(id) {
-  const to = new Set((S.busca && S.busca.recall_para) || []);
+export async function toggleRecallPerson(id) {
+  const before = (S.busca && S.busca.recall_para) || [], to = new Set(before);
   if (to.has(id)) to.delete(id); else to.add(id);
   const p = (newsPeople || []).find((x) => x.id === id);
-  saveSearchQuery(() => API.put("api/settings", { recall_para: [...to] }), () => `${p ? p.name : "A pessoa"} ${to.has(id) ? "recebe" : "não recebe"} o aviso`);
+  if (S.busca) S.busca.recall_para = [...to]; // já vale para o toque seguinte, como no saveNews
+  const ok = await saveSearchQuery(() => API.put("api/settings", { recall_para: [...to] }), () => `${p ? p.name : "A pessoa"} ${to.has(id) ? "recebe" : "não recebe"} o aviso`);
+  if (!ok && S.busca) { S.busca.recall_para = before; paintSearch(); }
 }

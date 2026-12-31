@@ -63,12 +63,19 @@ async def body(r, p):
         const ai = T.S.settings.ai; T.S.settings.ai = false; res.push(toMarkup(T.moreNewsOptions())); T.S.settings.ai = ai;
         Flimpa(); F('PUT', '^api/settings$', { __erro: 'Não salvou' }); res.push(await T.saveNews({ news_para: [] }, 'x'), ultimo());
         Flimpa(); F('PUT', '^api/settings$', { news_para: ['person.beto'] }); T.toggleNewsPerson('person.nao-ha'); await dorme(100); res.push(ultimo());
+        // duas pessoas tocadas em seguida, antes da resposta da primeira: as duas recebem; dois celulares ligados em seguida, também
+        const foi = []; F('PUT', '^api/settings$', async (b) => { foi.push((b.news_para || b.recall_para || b.news_sensores).join('+')); await dorme(60); return b; });
+        T.S.settings.news_para = []; T.toggleNewsPerson('person.ana'); T.toggleNewsPerson('person.beto'); await dorme(250);
+        const busca0 = T.S.busca; T.S.busca = { recall_para: [] }; F('GET', '^api/busca$', () => ({ recall_para: foi[foi.length - 1].split('+') }));
+        T.toggleRecallPerson('person.ana'); T.toggleRecallPerson('person.beto'); await dorme(250); T.S.busca = busca0;
+        const ov0 = T.newsOv; T.setNewsOv({ apps: { da_casa: [{ entity: 'sensor.a' }, { entity: 'sensor.b' }] } }); T.chooseSensor('sensor.a', true); T.chooseSensor('sensor.b', true); await dorme(250);
+        res.push(foi.join(' ').replaceAll('person.', '').replaceAll('sensor.', ''), T.S.settings.news_para.length); T.setNewsOv(ov0);
         T.newsPeople = null; T.S.settings.news_every = 0; T.S.settings.news_aviso = false; T.S.settings.news_para = [];
         Flimpa(); F('GET', '^api/news/people$', { __erro: 'x' }); await T.loadNewsTargets(); res.push(T.newsPeople);
         return res"""),
          [0, "", True, True, "Sua conta não está ligada a uma pessoa no Home Assistant (Configurações › Pessoas).", "person.ana", "", True, True, "Nenhum celular ligado a você no Home Assistant.",
-          True, "", False, "Não salvou", "A pessoa recebe o aviso", None],
-         "o Quem recebe: procurando, ninguém, sem celular, ninguém escolhido; o Testar; o horário fora da lista; os erros")
+          True, "", False, "Não salvou", "A pessoa recebe o aviso", "ana ana+beto ana ana+beto a a+b", 2, None],
+         "o Quem recebe: procurando, ninguém, sem celular, ninguém escolhido; o Testar; o horário fora da lista; os erros; dois toques em seguida")
 
     # -- 1.245.1: no site, quem não recebe os avisos liga em A sua conta, e a câmera se libera no navegador; no Home Assistant, o de sempre
     sentences = """const res = [], md = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');

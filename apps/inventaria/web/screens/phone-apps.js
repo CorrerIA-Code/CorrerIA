@@ -16,7 +16,7 @@ import { refuse } from "../shared/refuse-field.js";
 import { APPS_NONE, APPS_WITHOUT_SENSOR, PC_NONE, appOf, newsSt, pcButtons, putNews, renderNews } from "./research-news.js";
 import { newsOv } from "./research.js";
 import { loadPeople } from "./settings-integrations.js";
-import { joinE } from "./settings-news.js";
+import { joinE, saveNews } from "./settings-news.js";
 import { warNoticeOn } from "./settings-options.js";
 import { NAME } from "../shared/text-sizes.js";
 
@@ -52,9 +52,17 @@ function sensorsHtml(A) {
         <label class="switch"><input type="checkbox" role="switch" switch data-input="app-sensor" data-sensor="${x.entity}" aria-labelledby="${id}" .checked=${live(!!x.on)}><span class="track" aria-hidden="true"></span></label></li>`;
   })}</ul></div>`;
 }
+const phones = () => (newsOv && newsOv.apps && newsOv.apps.da_casa) || [];
 export function chosenSensors(sensor, on) {
-  const now = ((newsOv && newsOv.apps && newsOv.apps.da_casa) || []).filter((x) => x.on).map((x) => x.entity).filter((x) => x !== sensor);
+  const now = phones().filter((x) => x.on).map((x) => x.entity).filter((x) => x !== sensor);
   return on ? [...now, sensor] : now;
+}
+// Marca já na lista daqui: o segundo celular ligado antes da resposta do primeiro ia sem ele
+export async function chooseSensor(sensor, on) {
+  const chosen = chosenSensors(sensor, on), mark = (v) => { for (const x of phones()) if (x.entity === sensor) x.on = v; };
+  mark(on);
+  if (await saveNews({ news_sensores: chosen }, on ? "Celular ligado" : "Celular desligado")) loadAppsDet();
+  else { mark(!on); paintAppsDet(); }
 }
 export function appsDetHtml() {
   const A = newsOv && newsOv.apps;

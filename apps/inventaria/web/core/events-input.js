@@ -8,7 +8,7 @@ import { fail, toast } from "../components/toast.js";
 import { loadVoice, renderVoicePanel } from "../components/voice.js";
 import { $, $$, COARSE, LS } from "../helpers/format.js";
 import { openEditor } from "../screens/item-editor.js";
-import { chosenSensors, considerApp, filterAppsDet, loadAppsDet, setAppsDetSearch } from "../screens/phone-apps.js";
+import { chooseSensor, considerApp, filterAppsDet, loadAppsDet, setAppsDetSearch } from "../screens/phone-apps.js";
 import { setResearchTab } from "../screens/research.js";
 import { zoneHere, zonesHtml } from "../screens/room.js";
 import { filtersOf, updateSearch } from "../screens/search.js";
@@ -109,7 +109,7 @@ document.addEventListener("change", async (e) => {
   }
   else if (k === "news-hora") saveNews({ news_hora: t.value }, `Conferir às ${t.value}`);
   else if (k === "app-considerar") considerApp(t);
-  else if (k === "app-sensor") { if (await saveNews({ news_sensores: chosenSensors(t.dataset.sensor, t.checked) }, t.checked ? "Celular ligado" : "Celular desligado")) loadAppsDet(); }
+  else if (k === "app-sensor") chooseSensor(t.dataset.sensor, t.checked);
   else if (k === "news-pc") { if (await saveNews({ news_pc: t.checked }, t.checked ? "Apps do computador ligados" : "Apps do computador desligados") && t.checked) loadAppsDet(); }
   else if (k === "news-apps") { if (await saveNews({ news_apps: t.checked }, t.checked ? "Apps do celular ligados" : "Apps do celular desligados") && t.checked) loadAppsDet(); }
   else if (k === "news-auto") saveNews({ news_every: t.checked ? 7 : 0 }, t.checked ? `Conferir sozinho: a cada 7 dias, às ${S.settings.news_hora || "10:00"}` : "Conferir sozinho desligado");
