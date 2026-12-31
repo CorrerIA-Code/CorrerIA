@@ -1,6 +1,7 @@
 """Fotos do cômodo: a faixa (com "N itens" em cada foto), adicionar pela faixa, o visualizador (posição, os itens daquela foto, ir para um item), a
 legenda, a capa, tirar a foto do cômodo (os itens continuam com ela), adicionar um item com a foto, e no Editar cômodo subir, legendar e tirar. O
 cômodo mudado em outro aparelho com a janela aberta."""
+import asyncio
 import os
 import time
 
@@ -82,6 +83,23 @@ async def body(r, p):
     await r.open(pg, "#/comodos", ".ilist.rooms")
     src = await pg.get_attribute('[data-room-row="escritorio"] img.thumb', "src")
     r.check(src.endswith("escritorio-2.jpg"), f"a lista de cômodos mostra a capa nova ({src})")
+
+    # -- a legenda escrita e, sem sair do campo, o toque na capa, com a resposta demorando: as duas valem (a segunda dizia «alterado em outro aparelho»)
+    await r.open(pg, "#/c/escritorio", ".rhead")
+    await viewer(3)
+
+    async def slow(route):
+        await asyncio.sleep(0.3)
+        await route.continue_()
+    await pg.route("**/api/rooms/escritorio", slow)
+    await pg.fill("#v-label", "Luminária")
+    await pg.click(f'{V} [data-v="cover"]')
+    await pg.locator(".toast", has_text="Capa do cômodo atualizada").wait_for(timeout=6000)
+    rm = room(r)
+    r.eq((rm["photos"][3]["label"], rm["cover"]), ("Luminária", 3), "a legenda e a capa em seguida: as duas gravadas")
+    await pg.unroute("**/api/rooms/escritorio")
+    await pg.click(f'{V} [data-v="close"]')
+    r.api("PUT", "api/rooms/escritorio", {"cover": 1})
 
     # -- tirar uma foto do cômodo: pergunta; os itens continuam com ela
     await r.open(pg, "#/c/escritorio", ".rhead")

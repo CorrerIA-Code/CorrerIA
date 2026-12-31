@@ -43,8 +43,13 @@ export function openViewer({ photos, index = 0, roomId = null }) {
   // Base, o updatedAt das fotos que estão na tela: se o cômodo mudou em outro aparelho, o servidor recusa e aparecem as de agora
   let base = (D.roomById.get(roomId) || {}).updatedAt || "";
   const use = (room) => { upsertRoom(room); derive(); refreshAll(); base = room.updatedAt || ""; return room; };
-  const saveRoomPhotos = async (patch) => {
-    try { const res = await API.put(`api/rooms/${encodeURIComponent(roomId)}`, { ...patch, _base: base }); setRev(res.rev); return use(res.room); }
+  // Uma mudança por vez, montada com o cômodo de agora: a legenda escrita e, em seguida, o toque na capa iam com a mesma base, e a segunda era recusada
+  // como «alterado em outro aparelho»
+  let queue = Promise.resolve();
+  const saveRoomPhotos = (change) => (queue = queue.then(() => saveNow(change)));
+  const at = (room, file) => Math.max(0, (room.photos || []).findIndex((p) => p.file === file));
+  const saveNow = async (change) => {
+    try { const res = await API.put(`api/rooms/${encodeURIComponent(roomId)}`, { ...change(D.roomById.get(roomId)), _base: base }); setRev(res.rev); return use(res.room); }
     catch (e) {
       const current = e.status === 409 && e.data && e.data.room;
       if (current) { photos = use(current).photos || []; i = Math.max(0, Math.min(i, photos.length - 1)); if (photos.length) render(); else requestClose(entry, { force: true }); }
@@ -63,22 +68,21 @@ export function openViewer({ photos, index = 0, roomId = null }) {
     else if (act === "item") { e.preventDefault(); const href = b.getAttribute("href"); finalizeThen(entry, () => nav(href)); }
     else if (act === "additem") finalizeThen(entry, () => openEditor({ room: roomId, photos: [p.file] }));
     else if (act === "catalog") finalizeThen(entry, () => openCatalog({ room: roomId, file: p.file }));
-    else if (act === "cover") { const r = await saveRoomPhotos({ cover: i }); if (r) { render(); toast("Capa do cômodo atualizada"); } }
+    else if (act === "cover") { const r = await saveRoomPhotos((room) => ({ cover: at(room, p.file) })); if (r) { render(); toast("Capa do cômodo atualizada"); } }
     else if (act === "remove") {
       const ok = await confirmBox({ title: "Tirar a foto do cômodo?", body: "Os itens que usam esta foto continuam com ela.", ok: "Tirar do cômodo", danger: true });
       if (!ok) return;
-      const room = D.roomById.get(roomId);
-      const list = (room.photos || []).filter((_, k) => k !== i);
-      const cover = room.cover || 0;
-      const r = await saveRoomPhotos({ photos: list, cover: Math.min(i < cover ? cover - 1 : i === cover ? 0 : cover, Math.max(0, list.length - 1)) });
+      const r = await saveRoomPhotos((room) => {
+        const list = (room.photos || []).filter((x) => x.file !== p.file), cover = room.cover || 0, k = at(room, p.file);
+        return { photos: list, cover: Math.min(k < cover ? cover - 1 : k === cover ? 0 : cover, Math.max(0, list.length - 1)) };
+      });
       if (r) { photos = r.photos; if (!photos.length) { requestClose(entry, { force: true }); return; } i = Math.min(i, photos.length - 1); render(); toast("Foto retirada do cômodo"); }
     }
   });
   entry.dlg.addEventListener("change", async (e) => {
     if (!e.target.matches("[data-v-label]")) return;
-    const room = D.roomById.get(roomId);
-    const list = (room.photos || []).map((p, k) => (k === i ? { ...p, label: e.target.value.trim() } : p));
-    const r = await saveRoomPhotos({ photos: list });
+    const { file } = photos[i], label = e.target.value.trim();
+    const r = await saveRoomPhotos((room) => ({ photos: (room.photos || []).map((p) => (p.file === file ? { ...p, label } : p)) }));
     if (r) { photos = r.photos; toast("Legenda salva"); }
   });
   entry.dlg.addEventListener("keydown", (e) => {
