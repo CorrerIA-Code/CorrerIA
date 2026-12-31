@@ -39,6 +39,15 @@ class Speakers(HomeUpToDate):
             self.pg.wait_for_timeout(20)
         self.assertEqual({k: S.load_config()[k] for k in wants}, wants)
 
+    def test_duas_caixas_seguidas(self):
+        """Marcadas uma logo depois da outra, a primeira voltava desmarcada: a segunda gravava a lista de antes."""
+        S.save_config({"falar_on": True, "falar_onde": [], "falar_que": []})
+        self.open_()
+        self.integrations()
+        self.pg.wait_for_selector(f'{self.CARD} [data-a="caixa-onde"]')
+        self.pg.evaluate("""() => ['caixa-onde', 'caixa-que'].forEach(a => [...document.querySelectorAll(`#caixas [data-a="${a}"]`)].slice(0, 2).forEach(b => b.click()))""")
+        self.wait_config(falar_onde=["notify.echo_da_cozinha_speak", "notify.echo_do_quarto_das_criancas_speak"], falar_que=["remedio", "ronda"])
+
     def test_as_escolhas(self):
         for wid, alt, theme_name in SCREEN_LIST:
             with self.subTest(largura=wid):

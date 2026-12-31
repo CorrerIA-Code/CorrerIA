@@ -133,9 +133,7 @@ document.addEventListener('click', async ev => {
       toast(relHist() ? 'Escondido' : 'À vista');
       replaceHist();
     } else {
-      const oc = new Set(O.de(S.e).ocultos || []), goes = !oc.has(id);
-      if (goes) oc.add(id); else oc.delete(id);
-      await action('config', { [O.ocultos]: [...oc] }, goes ? 'Escondido' : 'À vista');
+      await putStrip(id, () => O.de(S.e).ocultos || [], hidden => action('config', { [O.ocultos]: hidden }, hidden.includes(id) ? 'Escondido' : 'À vista'));
     }
   } else if (a === 'gr-ordem-voltar' || a === 'rel-ordem-voltar') {
     await action('config', { [ORDER[a.split('-')[0]].ordem]: [] }, 'Ordem de sempre');
@@ -306,15 +304,14 @@ document.addEventListener('click', async ev => {
     if (change !== !!S.e.voz.muda) await action('voz/mudar', { muda: change }, change ? 'Por voz, agora vê e muda os módulos' : 'Por voz, agora só vê os módulos');
   } else if (a === 'voz-app') {
     const x = S.e.voz.apps.find(y => y.id === el.dataset.v);
-    if (x) await action('voz/mudar', { fora: S.e.voz.apps.filter(y => (y.id === x.id ? !y.fora : y.fora)).map(y => y.id) }, `${x.nome} ${x.fora ? 'responde' : 'não responde mais'} por voz`);
+    if (x) await putStrip(x.id, () => S.e.voz.apps.filter(y => y.fora).map(y => y.id), outside => action('voz/mudar', { fora: S.e.voz.apps.map(y => y.id).filter(id => outside.includes(id)) }, `${x.nome} ${outside.includes(x.id) ? 'não responde mais' : 'responde'} por voz`));
   } else if (a === 'caixas-ligar') {
     const turnsOn = !(S.e.caixas || {}).on;
     S.caixasPedidas = false;
     await action('config', { falar_on: turnsOn }, `Falar nas caixas da casa ${turnsOn ? 'ligado' : 'desligado'}`);
   } else if (a === 'caixa-onde' || a === 'caixa-que') {  // o mesmo toque põe e tira; a caixa que saiu da casa sai da escolha
-    const k = a.slice(6), v = new Set(k === 'onde' ? S.e.caixas.onde.filter(id => S.caixas.caixas.some(x => x.id === id)) : S.e.caixas.que);
-    if (v.has(el.dataset.v)) v.delete(el.dataset.v); else v.add(el.dataset.v);
-    await action('config', { ['falar_' + k]: [...v] });
+    const k = a.slice(6);
+    await putStrip(el.dataset.v, () => (k === 'onde' ? S.e.caixas.onde.filter(id => S.caixas.caixas.some(x => x.id === id)) : S.e.caixas.que), v => action('config', { ['falar_' + k]: v }));
   } else if (a === 'caixa-como') {
     await action('config', { falar_sino: !!el.dataset.v }, el.dataset.v ? 'A Alexa toca o sininho antes' : 'A Alexa só fala');
   } else if (a === 'caixa-silencio' || a === 'caixa-silencio-salvar') {  // com o Outro: nada muda até o Salvar

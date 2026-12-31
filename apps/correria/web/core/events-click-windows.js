@@ -1,6 +1,6 @@
 /* Os toques das rondas, das janelas, dos dados, do celular, do Programar, da Alexa e das encomendas. */
 import { sendConversation } from "../api/chat.js";
-import { action, api, load } from "../api/server.js";
+import { action, api, load, putStrip } from "../api/server.js";
 import { APP_NAME } from "../components/ai-usage.js";
 import { rdClosedApps } from "../components/fields.js";
 import { $, stash } from "../components/icons.js";
@@ -285,8 +285,7 @@ export async function dialogsClick(a, el, ev) {
   } else if (a === 'prog-ia') {
     await progPost('opcoes', { ia: el.dataset.v });
   } else if (a === 'prog-fora') {
-    const F = S.prog.fora, v = el.dataset.v;
-    await progPost('opcoes', { fora: F.includes(v) ? F.filter(x => x !== v) : [...F, v] });
+    await putStrip(el.dataset.v, () => S.prog.fora, outside => progPost('opcoes', { fora: outside }));
   } else if (a === 'tela-alexa') {
     if (withAlexa(S.e)) { openScreen('alexa'); loadAlexa(); }
   } else if (a === 'alexa-comecar') {
