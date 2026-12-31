@@ -53,8 +53,12 @@ def digest(path):
         return ""
 
 
+def ignored(ts):
+    return "# Feito por tools/sync_shared.py: as cópias de shared/. Não edite.\n" + "".join(sorted(f"/{d[5:]}\n" for _, d, _ in ts))
+
+
 def write_ignore(ts):
-    text = "# Feito por tools/sync_shared.py: as cópias de shared/. Não edite.\n" + "".join(sorted(f"/{d[5:]}\n" for _, d, _ in ts))
+    text = ignored(ts)
     with contextlib.suppress(FileNotFoundError):
         with open(IGNORE, encoding="utf-8") as f:
             if f.read() == text:
@@ -96,6 +100,19 @@ def sync(force=False):
     return 1 if edited else 0
 
 
+def git(*args):
+    return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+
+
+def stale():
+    """O que está no git com a cópia velha. O GitHub roda o build.py antes do --check, e ele põe em dia os arquivos da pasta: só o git ainda diz o que iria para as casas."""
+    saved = {path: line.split()[1] for line, path in (x.split("\t", 1) for x in git("ls-files", "-s", "-z", "--", *SITE, *SITE.values(), "shared/manifest.json", "apps/.gitignore").split("\0") if x)}
+    bad = [f"{dst}: a que está no git não é igual a {src}; rode tools/sync_shared.py e guarde" for src, dst in SITE.items() if src in saved and saved.get(dst) != saved[src]]
+    if "shared/manifest.json" in saved and (git("show", ":apps/.gitignore") if "apps/.gitignore" in saved else "") != ignored(targets(json.loads(git("show", ":shared/manifest.json")))):
+        bad.append("apps/.gitignore: o que está no git está velho; rode tools/sync_shared.py e guarde")
+    return bad
+
+
 def check():
     m, bad = load(), []
     ts = targets(m)
@@ -109,10 +126,11 @@ def check():
             p = os.path.relpath(os.path.join(folder, n), ROOT).replace(os.sep, "/")
             if p not in known and "__pycache__" not in p and n != "README.md" and not p.startswith("shared/tests/"):  # os testes do comum rodam daqui
                 bad.append(f"{p}: ninguém usa (falta no shared/manifest.json)")
-    tracked = set(subprocess.run(["git", "-C", ROOT, "ls-files", "-z"], capture_output=True, text=True, encoding="utf-8", check=True).stdout.split("\0"))
+    tracked = set(git("ls-files", "-z").split("\0"))
     bad += [f"{d}: é uma cópia de {s} e está no git (git rm --cached)" for s, d, _ in ts if d in tracked]
     if write_ignore(ts):
         bad.append("apps/.gitignore: estava velho; rode tools/sync_shared.py e guarde")
+    bad = bad or stale()
     print("\n".join(bad) or f"shared/: {len(known) - 1} arquivos, {len(ts)} cópias, tudo certo.")
     return 1 if bad else 0
 
