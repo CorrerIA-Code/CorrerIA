@@ -30,6 +30,7 @@ export class Stored {
     this.sujos = new Set();
     this.itens = [];
     this.folhas = new Map(); // o id da folha -> [{em, text}], da mais nova para a mais velha
+    this.sumiram = new Map(); // o id da folha que não existe mais e ainda tem versões -> quando sumiu
     this.faltaLer = new Set([DELETED_ONES, SHEETS]);
     bank.aoRefazer.push(() => {
       this.sujos = new Set([DELETED_ONES, SHEETS]);
@@ -47,13 +48,15 @@ export class Stored {
   /** O que está no banco entra na memória, uma vez, atrás do que já estiver nela. */
   _read(doc) {
     if (!this.faltaLer.has(doc)) return;
-    const { itens: items, folhas: sheets } = this.banco.lerSe(doc);
+    const { itens: items, folhas: sheets, sumiram: gone } = this.banco.lerSe(doc);
     if (doc === DELETED_ONES) this.itens.push(...(Array.isArray(items) ? items : []).filter((x) => itemOk(x) && !this.itens.some((y) => idOf(y) === idOf(x))));
-    else
+    else {
       for (const [id, l] of Object.entries(sheets && typeof sheets === "object" ? sheets : {})) {
         const good = (Array.isArray(l) ? l : []).filter((v) => v && number(v.em) && typeof v.text === "string");
         if (good.length && !this.folhas.has(id)) this.folhas.set(id, good);
       }
+      for (const [id, em] of Object.entries(gone && typeof gone === "object" ? gone : {})) if (number(em) && !this.sumiram.has(id)) this.sumiram.set(id, em);
+    }
     this.faltaLer.delete(doc);
   }
 
@@ -122,18 +125,28 @@ export class Stored {
 
   // ------------------------------------------------------------ o banco
 
-  /** Sai o que voltou para a casa, o que passou do prazo e as versões, também com esse prazo, das folhas que não existem mais. */
+  /** Sai o que voltou para a casa, o que passou do prazo e as versões das folhas que não existem mais, com esse prazo desde que elas sumiram. */
   limpa(data) {
     const theyStay = this.fora(data);
+    const wasDeleted = new Map(this.itens.flatMap((x) => x.folhas.map((p) => [p.id, x.em])));
     if (theyStay.length !== this.itens.length || theyStay.some((x, i) => x !== this.itens[i])) {
       this.itens = theyStay;
       this.sujos.add(DELETED_ONES);
     }
     const ids = new Set([...data.pages, ...this.itens.flatMap((x) => x.folhas)].map((p) => p.id));
     const limit = this._limit();
-    for (const [id, l] of this.folhas) {
-      if (ids.has(id) || l[0].em > limit) continue;
+    for (const id of this.folhas.keys()) {
+      if (ids.has(id)) {
+        if (this.sumiram.delete(id)) this.sujos.add(SHEETS);
+        continue;
+      }
+      if (!this.sumiram.has(id)) {
+        this.sumiram.set(id, wasDeleted.get(id) || this.agora());
+        this.sujos.add(SHEETS);
+      }
+      if (this.sumiram.get(id) > limit) continue;
       this.folhas.delete(id);
+      this.sumiram.delete(id);
       this.sujos.add(SHEETS);
     }
   }
@@ -146,6 +159,7 @@ export class Stored {
     this.faltaLer.clear();
     this.itens = [];
     this.folhas.clear();
+    this.sumiram.clear();
   }
 
   gravar() {
@@ -153,7 +167,7 @@ export class Stored {
       try {
         this._read(doc);
         // com o id no registro, cada apagado é sempre a mesma linha do banco
-        this.banco.gravar(doc, doc === DELETED_ONES ? { versao: 1, itens: this.itens.map((x) => ({ id: idOf(x), ...x })) } : { versao: 1, folhas: Object.fromEntries(this.folhas) });
+        this.banco.gravar(doc, doc === DELETED_ONES ? { versao: 1, itens: this.itens.map((x) => ({ id: idOf(x), ...x })) } : { versao: 1, folhas: Object.fromEntries(this.folhas), ...(this.sumiram.size ? { sumiram: Object.fromEntries(this.sumiram) } : {}) });
         this.sujos.delete(doc);
       } catch (err) {
         this.log.warn(`Não consegui gravar ${doc}: ${err.message}`);

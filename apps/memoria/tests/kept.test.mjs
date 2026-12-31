@@ -258,8 +258,9 @@ describe("Versões desta folha", () => {
     assert.equal(g.folhas.has("p2"), false);
   });
 
-  it("as compridas também ficam; as de uma folha que não existe mais saem em 30 dias", () => {
-    const g = new Stored(appDatabase(tmpDir(), fakeLog()), fakeLog(), { agora: () => T0 });
+  it("as compridas também ficam; as de uma folha que não existe mais saem 30 dias depois de ela sumir, e não pela idade do texto", () => {
+    const bank = appDatabase(tmpDir(), fakeLog());
+    let g = new Stored(bank, fakeLog(), { agora: () => T0 });
     const halfHour = "x".repeat(3e6);
     g.willChange({ id: "p1", text: halfHour, updated: 1000 }, true);
     g.willChange({ id: "p2", text: "pequena", updated: 500 }, true);
@@ -267,10 +268,21 @@ describe("Versões desta folha", () => {
     assert.deepEqual([...g.folhas].map(([id, l]) => [id, l.map((v) => v.em)]), [["p1", [2000, 1000]], ["p2", [500]]]);
     g.willChange({ id: "p3", text: "de ontem", updated: T0 - DAY }, true);
     g.limpa({ blocks: [], pages: [{ id: "p1" }] });
-    assert.deepEqual([...g.folhas.keys()], ["p1", "p3"]);
-    g.agora = () => T0 + 30 * DAY;
+    assert.deepEqual([...g.folhas.keys()], ["p1", "p2", "p3"], "o texto é antigo, mas a folha sumiu hoje (um Restaurar errado, que ainda se desfaz)");
+    g.gravar();
+    g = new Stored(bank, fakeLog(), { agora: () => T0 + 30 * DAY }); // e o app reinicia no meio
+    g.limpa({ blocks: [], pages: [{ id: "p3" }] });
+    assert.deepEqual([...g.folhas.keys()], ["p1", "p3"], "a p2 fez 30 dias; a p1 sumiu agora; a p3 voltou");
+    g.agora = () => T0 + 60 * DAY;
     g.limpa({ blocks: [], pages: [] });
-    assert.equal(g.folhas.size, 0);
+    assert.deepEqual([[...g.folhas.keys()], [...g.sumiram.keys()]], [["p3"], ["p3"]]);
+    // a que saiu pelos Apagados conta do dia em que foi apagada
+    g.didDelete("folha", { id: "b1", name: "Casa" }, [{ id: "p4", text: "receita", times: [] }]);
+    g.willChange({ id: "p4", text: "receita de antes", updated: 900 }, true);
+    g.limpa({ blocks: [], pages: [] });
+    g.agora = () => T0 + 91 * DAY;
+    g.limpa({ blocks: [], pages: [] });
+    assert.deepEqual([g.itens.length, g.folhas.size], [0, 0]);
   });
 });
 
