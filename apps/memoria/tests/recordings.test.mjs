@@ -113,6 +113,8 @@ describe("o que a IA diz da conversa", () => {
     const parts = [[{ voz: 0, texto: "Oi." }, { voz: 1, texto: "Olá." }], [{ voz: 0, texto: "Então." }, { voz: 0, texto: "Tchau." }, { voz: 2, texto: "Até." }]];
     assert.deepEqual(withNames(parts, { "1|0": "Médica", "1|1": "Ana", "2|0": "Ana" }), [{ nome: "Médica", texto: "Oi." }, { nome: "Ana", texto: "Olá. Então. Tchau." }, { nome: "Pessoa 1", texto: "Até." }]);
     assert.deepEqual(withNames(parts).map((f) => f.nome), ["Pessoa 1", "Pessoa 2", "Pessoa 3", "Pessoa 4"], "a Voz 0 de outra parte pode ser outra pessoa");
+    const oneGap = withNames([[{ voz: 0, texto: "Oi." }, { voz: 1, texto: "Olá." }, { voz: 2, texto: "Vamos." }]], { "1|0": "Pessoa 1", "1|2": "Pessoa 2" });
+    assert.deepEqual(oneGap.map((f) => f.nome), ["Pessoa 1", "Pessoa 3", "Pessoa 2"], "a que a IA esqueceu não vira a mesma pessoa de outra voz");
     assert.equal(toAi(parts), "[Parte 1]\nVoz 0: Oi.\nVoz 1: Olá.\n\n[Parte 2]\nVoz 0: Então.\nVoz 0: Tchau.\nVoz 2: Até.");
   });
 });

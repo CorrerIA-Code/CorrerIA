@@ -80,10 +80,18 @@ export function viaCorreria(correria, usage) {
 export function withNames(parts, names = {}) {
   const out = [];
   const otherOnes = new Map();
+  // a voz que a IA deixou sem nome não toma o «Pessoa 1» que ela já deu a outra
+  const used = new Set(Object.values(names));
+  const nextPerson = () => {
+    let n = 1;
+    while (used.has(`Pessoa ${n}`)) n++;
+    used.add(`Pessoa ${n}`);
+    return `Pessoa ${n}`;
+  };
   parts.forEach((speeches, i) => {
     for (const f of speeches) {
       const k = `${i + 1}|${f.voz}`;
-      if (!names[k] && !otherOnes.has(k)) otherOnes.set(k, `Pessoa ${otherOnes.size + 1}`);
+      if (!names[k] && !otherOnes.has(k)) otherOnes.set(k, nextPerson());
       const name = names[k] || otherOnes.get(k);
       const last = out[out.length - 1];
       if (last && last.nome === name) last.texto += ` ${f.texto}`;
