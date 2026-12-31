@@ -30,7 +30,7 @@ const DAY_MS = DEV ? Number(process.env.RESOLVIA_DAY_MS || 0) : 0;
 // aceita notas ganha as notas guardadas pelo app (resolvia_notas), com as concluídas; a tarefa apagada perde a dela.
 const F_DUE = 16 | 32; // SET_DUE_DATE | SET_DUE_DATETIME
 const F_DESC = 64; // SET_DESCRIPTION_ON_ITEM
-const notesLeave = new Map(); // entity_id -> the task keys the app deleted: their notes go when the list shows them gone
+const keysLeave = new Map(); // entity_id -> the task keys the app deleted: their notes and deadlines go when the list shows them gone
 // the lists whose integration writes dates of its own without taking one (Alertas dos Aparelhos: "unavailable
 // since…"): those dates are information, so no deadlines of the app there
 const infoDates = new Set();
@@ -178,14 +178,14 @@ export async function appSend(msg, timeout) {
   }
   const todo = msg && msg.type === "call_service" && msg.domain === "todo";
   const ids = todo ? [].concat((msg.target && msg.target.entity_id) || []) : [];
-  // The tasks the app deletes from a list without notes: their notes go when the list shows them gone (not before: the repetition adds the next one,
-  // with the same name, before deleting the done one)
-  if (todo && (msg.service === "remove_item" || msg.service === "remove_completed_items") && ids.length === 1 && appDescIds.has(ids[0])) {
+  // The tasks the app deletes from a list without notes or without dates: what the app keeps goes when the list shows them gone (not before: the
+  // repetition adds the next one, with the same name, before deleting the done one)
+  if (todo && (msg.service === "remove_item" || msg.service === "remove_completed_items") && ids.length === 1 && (appDescIds.has(ids[0]) || appDueIds.has(ids[0]))) {
     const raw = rawItems.get(ids[0]) || [];
     const leaves = msg.service === "remove_item" ? [].concat((msg.service_data && msg.service_data.item) || []).map(String) : null;
     const keys = raw.filter((i) => (leaves ? leaves.includes(i.uid) || leaves.includes(i.summary) : i.status === "completed")).map((i) => taskKey(i.summary));
     if (leaves) for (const k of leaves) if (!raw.some((i) => i.uid === k)) keys.push(taskKey(k));
-    if (keys.length) notesLeave.set(ids[0], new Set([...(notesLeave.get(ids[0]) || []), ...keys]));
+    if (keys.length) keysLeave.set(ids[0], new Set([...(keysLeave.get(ids[0]) || []), ...keys]));
   }
   if (todo && msg.service === "remove_item" && ids.length === 1) {
     const { fica: stays, ...request } = msg; // Fica: it goes to another list, or comes back by its repetition
@@ -229,6 +229,12 @@ export async function appSend(msg, timeout) {
     summary = data.rename ? String(data.rename) : before;
     if (data.rename && before) back = takeToName(id, before, data.rename, it);
   }
+  // in an empty list (what the app keeps of the gone ones stays: it may be a glitch), a new task without a deadline or without notes doesn't take the
+  // ones of a gone one with the same name; before asking: Home Assistant sends the list, with the new one in it, before it answers
+  if (msg.service === "add_item" && rawItems.has(id) && !rawItems.get(id).length) {
+    if (appDue && !hasDue && store.dueFor(id, summary)) store.setDue(id, summary, null);
+    if (appDesc && !hasDesc && store.noteFor(id, summary)) store.setNote(id, summary, null);
+  }
   // only the date or the notes changed: nothing for Home Assistant
   const onlyHere = msg.service === "update_item" && Object.keys(data).length <= 1;
   const out = onlyHere
@@ -238,14 +244,8 @@ export async function appSend(msg, timeout) {
         throw err;
       });
   if (hasDue && summary) store.setDue(id, summary, due);
-  let newWeek = false;
-  if (summary && hasDesc) store.setNote(id, summary, note);
-  // a new task without notes doesn't take the notes of a gone one with the same name
-  else if (summary && appDesc && msg.service === "add_item" && store.noteFor(id, summary) && !(rawItems.get(id) || []).some((i) => taskKey(i.summary) === taskKey(summary))) {
-    store.setNote(id, summary, null);
-    newWeek = true;
-  }
-  if (summary && (hasDue || hasDesc || newWeek)) pushDues(id);
+  if (hasDesc && summary) store.setNote(id, summary, note);
+  if (summary && (hasDue || hasDesc)) pushDues(id);
   if (newOne) cameBack(id, newOne);
   return out;
 }
@@ -372,16 +372,19 @@ export function syncItemSubs() {
         // back (not when the list comes back empty: a glitch)
         const dues = up && appDueIds.has(id) && raw.length ? store.followDues(id, raw, before) : { sairam: 0, voltaram: 0 };
         if (dues.sairam) publishPresence();
-        // The notes of the app whose task is gone (the done ones keep theirs); the empty list only drops the ones the app deleted itself (an empty
-        // list may be a glitch)
-        if (up && appDescIds.has(id)) {
+        // The notes of the app whose task is gone (the done ones keep theirs); the empty list only drops what is of the ones the app deleted itself
+        // (an empty list may be a glitch)
+        if (up && (appDescIds.has(id) || appDueIds.has(id))) {
           const has = new Set(raw.map((i) => taskKey(i.summary)));
           if (raw.length) store.dropNotes(id, has);
-          const leaves = notesLeave.get(id);
+          const leaves = keysLeave.get(id);
           if (leaves) {
             store.dropNotes(id, has, leaves);
-            for (const k of leaves) if (!has.has(k)) leaves.delete(k);
-            if (!leaves.size) notesLeave.delete(id);
+            for (const k of [...leaves].filter((x) => !has.has(x))) {
+              if (store.dueFor(id, k)) store.setDue(id, k, null);
+              leaves.delete(k);
+            }
+            if (!leaves.size) keysLeave.delete(id);
           }
         }
         const items = itemsWithDue(id, raw);

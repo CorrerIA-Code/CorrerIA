@@ -108,6 +108,28 @@ describe("Prazo no ResolvIA: the lists that take no date", () => {
     await waitFor(async () => !(await byName("Pilhas AAA")), { what: "deleted" });
   });
 
+  // Com a lista vazia, nada tirava o prazo da apagada: a de mesmo nome, escrita depois, já nascia atrasada
+  it("apagada a única tarefa da lista, a de mesmo nome escrita depois não vem com o prazo nem as notas dela", async () => {
+    const ONLY = "todo.so_uma";
+    await stack.addList({ entity_id: ONLY, name: "Só uma", features: 15 });
+    const all = () => items(c, ONLY);
+    await waitFor(async () => ((await c.call("resolvia/bootstrap")).states[ONLY] || { attributes: {} }).attributes.resolvia_prazo === true, { what: "a lista com os prazos do app" });
+    const bill = { item: "Pagar o boleto", due_date: "2026-12-10", description: "Na agência" };
+    for (const who of ["o app", "outro aparelho"]) {
+      await c.call("call_service", svc("add_item", bill, ONLY));
+      const it = await waitFor(async () => (await all()).find((i) => i.due && i.description), { what: "a primeira, com o prazo e as notas" });
+      if (who === "o app") await c.call("call_service", svc("remove_item", { item: [it.uid] }, ONLY));
+      else await stack.servico("remove_item", { item: [it.uid] }, ONLY);
+      await waitFor(async () => !(await all()).length, { what: "a lista vazia" });
+      await c.call("call_service", svc("add_item", { item: "pagar o boleto" }, ONLY));
+      const [again] = await waitFor(async () => ((await all()).length ? all() : null), { what: "a de depois" });
+      assert.deepEqual([again.due, again.description], [undefined, undefined], `apagada por ${who}`);
+      await c.call("call_service", svc("remove_item", { item: [again.uid] }, ONLY));
+      await waitFor(async () => !(await all()).length, { what: "a lista vazia de novo" });
+    }
+    await stack.removeList(ONLY);
+  });
+
   // A fixa feita antes do prazo voltava com o mesmo prazo: o app apagava o prazo antes da conta
   it("2.175.0: a fixed task done before its deadline comes back with the next one, in the Alexa and in the Shopping list", async () => {
     const SHOPPING = "todo.compras_da_casa";
