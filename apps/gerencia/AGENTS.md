@@ -10,7 +10,7 @@ InventarIA e a leitura por IA (fatura, print, foto, mensagem ou fala).
 ## Como é feito
 
 - **O servidor** é Python, só com a biblioteca padrão: `app/server.py` recebe os pedidos, e cada assunto tem o seu arquivo nas pastas do `app/`.
-- **A tela** é em Lit, no DOM comum (`` html`…` `` e `desenhar`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
+- **A tela** é em Lit, no DOM comum (`` html`…` `` e `draw`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
   (`core`, `api`, `helpers`, `components`, `screens`, `styles`). O `web/main.js` traz todas as partes de JavaScript, e elas rodam na ordem dele: uma nova entra lá. O
   `tools/build.py` junta tudo em `app/www/` (o CSS, pelo `web/order.json`): não edite os gerados. As ações vão por `data-a`; as janelas de baixo, com `openSheet`,
   `renderSheet` e `closeSheet`; a gravação, com `persist`.
