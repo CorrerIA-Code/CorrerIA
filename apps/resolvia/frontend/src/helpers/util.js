@@ -382,7 +382,7 @@ export function parseListText(text) {
     .filter(Boolean);
   if (lines.length === 1 && /[,;]|\se\s/i.test(lines[0])) {
     const one = lines[0].replace(/^[^:,;]{0,40}:\s*/, ""); // "compra: leite, ovos e pão"
-    lines = one.split(/\s*[,;]\s*|\s+e\s+/i);
+    lines = one.split(/\s*(?:;|,(?!\d)|(?<!\d),)\s*|\s+e\s+/i); // a vírgula entre dois números é da quantidade: «1,5 kg de carne»
   }
   const seen = new Set();
   const out = [];

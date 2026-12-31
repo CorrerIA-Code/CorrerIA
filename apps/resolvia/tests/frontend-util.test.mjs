@@ -308,6 +308,9 @@ describe("parseListText: a pasted message into items (no AI)", () => {
   it("a single line is split at commas, semicolons and ' e ', after a 'title:'", () => {
     assert.deepEqual(U.parseListText("compra: leite, ovos e pão"), ["Leite", "Ovos", "Pão"]);
     assert.deepEqual(U.parseListText("arroz; feijão;"), ["Arroz", "Feijão"]);
+    // a vírgula da quantidade não separa; a de depois de um número, sim
+    assert.deepEqual(U.parseListText("1,5 kg de carne, leite,2 pães e 0,5 l de óleo"), ["1,5 kg de carne", "Leite", "2 pães", "0,5 l de óleo"]);
+    assert.deepEqual(U.parseListText("pão 2, ovos 12,queijo"), ["Pão 2", "Ovos 12", "Queijo"]);
   });
 
   it("drops duplicates, trailing punctuation and one-letter lines; capitalizes; limits to 255", () => {
