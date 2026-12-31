@@ -1,5 +1,5 @@
 """Backups na pasta share (Mais › Configurações › Dados): Criar backup e Ver backups lado a lado; a lista na janela Backups (vários, do mais novo ao
-mais antigo, até 10, com data e tamanho, sem outros arquivos da pasta), restaurar um antigo (pergunta antes, guarda uma cópia do atual), criar um
+mais antigo, todos os da pasta, com data e tamanho, sem outros arquivos da pasta), restaurar um antigo (pergunta antes, guarda uma cópia do atual), criar um
 novo; e a pasta share indisponível (botão desligado, importar continua). O Criar backup deixa os 10 últimos feitos pelo app; a chave Criar backup
 sozinho e a frase de quando há menos de 2 GB livres."""
 import copy
@@ -67,11 +67,11 @@ async def body(r, p):
         await page.wait_for_selector('dialog[aria-label="Backups"] [data-bk]', timeout=10000)
     await view(pg)
     rows = await pg.evaluate(ROWS)
-    r.eq(len(rows), 10, "mostra os 10 backups mais novos (eram 13)")
-    r.eq([x[0] for x in rows], [n for n, _ in made[:10]], "do mais novo ao mais antigo, sem os outros arquivos da pasta")
-    dates = [time.strftime("%d/%m/%Y às %H:%M", time.localtime(t)) for _, t in made[:10]]
+    r.eq(len(rows), 13, "mostra todos os backups da pasta, também com mais de 10 (a casa escolhe quantos guardar)")
+    r.eq([x[0] for x in rows], [n for n, _ in made], "do mais novo ao mais antigo, sem os outros arquivos da pasta")
+    dates = [time.strftime("%d/%m/%Y às %H:%M", time.localtime(t)) for _, t in made]
     r.eq([x[1] for x in rows], dates, "cada um com a data e a hora do arquivo, em destaque")
-    r.eq([x[2] for x in rows], [f"{fmt_size(sizes[n])} · {n}" for n, _ in made[:10]], "embaixo, o tamanho e o nome do arquivo")
+    r.eq([x[2] for x in rows], [f"{fmt_size(sizes[n])} · {n}" for n, _ in made], "embaixo, o tamanho e o nome do arquivo")
     r.eq(rows[5][2].split(" · ")[0], fmt_size(sizes[old_name]), f"um backup de mais de 1 MB mostra o tamanho em MB ({fmt_size(sizes[old_name])})")
     r.eq(rows[0][2].split(" · ")[0], fmt_size(sizes[made[0][0]]), f"um pequeno, em KB ({fmt_size(sizes[made[0][0]])})")
     btns = await pg.evaluate("[...document.querySelectorAll('dialog[aria-label=\"Backups\"] .oa .btn')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.right)]; })")
@@ -111,7 +111,7 @@ async def body(r, p):
 
     # -- restaurar um antigo: pergunta; Cancelar não muda nada
     rev = r.data()["rev"]
-    btn = f'dialog[aria-label="Backups"] [data-bk="{[n for n, _ in made[:10]].index(old_name)}"]'
+    btn = f'dialog[aria-label="Backups"] [data-bk="{[n for n, _ in made].index(old_name)}"]'
     await view(pg)
     await pg.click(btn)
     ask = pg.locator('dialog[aria-label="Restaurar este backup?"]')
@@ -154,6 +154,7 @@ async def body(r, p):
     await view(pg)
     await pg.wait_for_function(f"() => (e => e && e.title === {json.dumps(created)})(document.querySelector('dialog[aria-label=\"Backups\"] .bk-list li:nth-child(1) .ot span'))", timeout=8000)
     r.check(True, f"Criar backup: o novo aparece em primeiro ({created})")
+    r.eq(await pg.locator('dialog[aria-label="Backups"] .bk-list li').count(), sum(n.endswith(".zip") for n in os.listdir(share)), "e a janela mostra todos os da pasta, também com mais de 10")
     with zipfile.ZipFile(os.path.join(share, created)) as z:
         names = z.namelist()
         inside = json.loads(z.read("inventario.json"))

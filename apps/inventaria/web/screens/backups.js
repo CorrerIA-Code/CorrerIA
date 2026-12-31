@@ -80,7 +80,7 @@ const RESTORE = () => ["archive-restore", "Restaurar"];
 export function openBackups() {
   let outside = false;
   return listDialog({ titulo: "Backups", icone: "archive", slot: "bks", marca: "bk", botao: RESTORE,
-    async ler() { const b = await API.get("api/backups"); outside = b.available === false; return outside ? [] : (b.backups || []).slice(0, 10); },
+    async ler() { const b = await API.get("api/backups"); outside = b.available === false; return outside ? [] : b.backups || []; },
     vazia: () => (outside ? NO_SHARE() : `Nenhum backup. ${S.naoAbriu ? "Importe um arquivo em Mais › Configurações › Dados." : "Toque em Criar backup."}`),
     linha: (x) => [shortDateTime(x.date), `${fmtSize(x.size)} · ${x.name}`, x.name], faz: (x) => restoreBackup(x.name) });
 }
