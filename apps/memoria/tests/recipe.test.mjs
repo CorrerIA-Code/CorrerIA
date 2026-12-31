@@ -154,6 +154,13 @@ describe("a receita que a página leva", () => {
     assert.equal(src({ ...CAKE, totalTime: "", cookTime: "PT20M" }).tempo, "20 min");
     assert.deepEqual(src({ ...CAKE, recipeIngredient: undefined, ingredients: "2 ovos\n1 xícara de leite" }).ingredientes, ["2 ovos", "1 xícara de leite"]);
   });
+  it("a quantidade com ponto ou de tanto a tanto fica inteira; o número do passo sai", () => {
+    const amounts = ["1.5 kg de farinha", "1.500 g de carne", "2-3 ovos", "2 – 3 dentes de alho", "10-12 folhas de manjericão"];
+    const steps = ["1. 200 g de farinha entram agora.", "2-Misture tudo.", "3) Asse.", "1.5 litro de água vai na panela."];
+    const r = pageRecipe(ld({ ...CAKE, recipeIngredient: [...amounts, "- Sal"], recipeInstructions: steps }), CAKE_URL);
+    assert.deepEqual(r.ingredientes, [...amounts, "Sal"]);
+    assert.deepEqual(r.passos.map((p) => p.texto), ["200 g de farinha entram agora.", "Misture tudo.", "Asse.", "1.5 litro de água vai na panela."]);
+  });
   it("o JSON com a quebra de linha crua se lê; o quebrado, o sem ingredientes e o de outra coisa, não", () => {
     assert.equal(pageRecipe(ld(JSON.stringify(CAKE).replace("Bata a cenoura", "Bata\na cenoura")), CAKE_URL).passos[0].texto, "Bata a cenoura com os ovos.");
     assert.equal(pageRecipe(ld("{quebrado"), CAKE_URL), null);

@@ -24,7 +24,8 @@ const row = (v, max = 1500) => {
   return letters(letters(s)).replace(/<\/?(?:a|b|i|u|em|strong|span|small|sup|sub|mark)\b[^>]{0,2000}>/gi, "").replace(/<[^>]{1,2000}>/g, " ").replace(/\[/g, "(").replace(/\]/g, ")").replace(/\*\*|\r/g, "").replace(/\s+/g, " ").trim().slice(0, max);
 };
 const itemList = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
-const noNumber = (s) => s.replace(/^(?:(?:passo\s*)?\d{1,2}\s*[.)ºª:–-]\s*|[-–•*·]\s+)/i, "").trim();
+// o número do passo sai; o da quantidade fica («1.5 kg», «1.500 g», «2-3 ovos»)
+const noNumber = (s) => s.replace(/^(?:(?:passo\s*)?\d{1,2}\s*(?:[.)ºª:](?!\d)|[–-](?!\s*\d))\s*|[-–•*·]\s+)/i, "").trim();
 /** Um texto corrido com vários passos: cada linha (ou cada <br>, <p>, <li>) é um. */
 const lineBreak = (v) => String(v || "").replace(/<\/?(?:br|p|li|div)\b[^>]*>/gi, "\n").split(/\r?\n/).map((x) => noNumber(row(x))).filter(Boolean);
 
