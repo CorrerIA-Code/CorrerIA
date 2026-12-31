@@ -19,7 +19,7 @@ import contextlib
 # ---------- IA do Home Assistant ----------
 def migrate_ai_option():
     """Ao iniciar: a antiga «Tarefa de IA (opcional)» da aba Configuração do Home Assistant passa, uma vez só, para o Para conversar (uma
-    tarefa de IA) ou o Para buscar ofertas (um assistente de conversa) das Integrações, se nada foi escolhido lá. O Supervisor regrava o
+    tarefa de IA) ou o Para pesquisar na internet (um assistente de conversa) das Integrações, se nada foi escolhido lá. O Supervisor regrava o
     options.json sem o que o config.yaml não declara: o valor vem do que ele guarda do app (/addons/self/info)."""
     root, sup, _ = settings.HA_API.partition("/core/api")
     token = home_assistant.ha_token()
@@ -55,13 +55,13 @@ def migrate_ai_option():
 
 
 def anthropic_how_search():
-    return (f"Na Anthropic, marque \"{ai_errors.ha_search('anthropic')}\" na engrenagem da tarefa de IA escolhida em Para buscar ofertas "
+    return (f"Na Anthropic, marque \"{ai_errors.ha_search('anthropic')}\" na engrenagem da tarefa de IA escolhida em Para pesquisar na internet "
             "(a do assistente de conversa não vale para ela).")
 
 
 def gemini_how_search():
     return (f"No Google Gemini, a Pesquisa Google só funciona num assistente de conversa: ligue \"{ai_errors.ha_search('gemini')}\" "
-            "nele e escolha esse assistente em Mais › Configurações › Integrações › Para buscar ofertas.")
+            "nele e escolha esse assistente em Mais › Configurações › Integrações › IA, em Para pesquisar na internet.")
 
 
 def both_how_search():

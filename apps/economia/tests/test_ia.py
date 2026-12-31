@@ -6,7 +6,9 @@ import importlib
 import io
 import json
 import os
+import re
 import sys
+from pathlib import Path
 
 from support import CEP, Scenario, category, exists, strip
 from fake_ha import Err
@@ -387,6 +389,13 @@ class TestAI(Scenario):
         ha.ai_answers("Testar a IA", "Não tenho acesso à internet.", times=1)
         self.config(ia={"busca": "ai_task.claude_ai_task"})
         self.assertTrue(S.testar_ia("busca")["msg"].endswith(S.anthropic_how_search()))
+
+    def test_dica_diz_o_nome_do_campo(self):
+        """A dica manda ao campo pelo nome que a tela mostra, no cartão IA das Integrações."""
+        markup = (Path(__file__).resolve().parents[1] / "web" / "markup" / "integrations.html").read_text(encoding="utf-8")
+        field = re.search(r'<label for="ai-search">([^<]+)</label>', markup)[1]
+        self.assertIn(f"escolhida em {field} ", self.S.anthropic_how_search())
+        self.assertIn(f"Mais › Configurações › Integrações › IA, em {field}.", self.S.gemini_how_search())
 
     def test_fotos(self):
         S, ha = self.S, self.ha
