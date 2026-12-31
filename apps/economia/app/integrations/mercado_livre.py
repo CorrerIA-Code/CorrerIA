@@ -88,11 +88,14 @@ def ml_request(full_path, data=None, token=None):
         raise settings.SearchError(settings.with_reason("O Mercado Livre não respondeu. Tente de novo.", f"erro {e.code}: {msg}")) from e
 
 
-def ml_store_token(d):
+def ml_store_token(d, app_id=None):
+    """Guarda o acesso. app_id: o app que o pediu; apagado ou trocado enquanto o Mercado Livre respondia, o acesso não volta."""
     if not isinstance(d, dict) or not d.get("access_token"):
         raise settings.SearchError("O Mercado Livre não devolveu o acesso.")
     sec = keys.secret_keys()
     c = dict(sec.get("ml") or {})
+    if app_id is not None and c.get("app_id") != app_id:
+        raise settings.SearchError("As chaves do Mercado Livre mudaram agora. Tente de novo.")
     c.update({"access_token": str(d["access_token"]), "refresh_token": str(d.get("refresh_token") or c.get("refresh_token") or ""),
               "expira": time.time() + max(600, int(d.get("expires_in") or 10800)) - 300})
     sec["ml"] = c
@@ -111,7 +114,7 @@ def ml_connect(pasted_text):
         raise settings.SearchError("Cole o endereço que abriu depois de autorizar (ele tem code=TG-…).")
     with _ml_lock:
         ml_store_token(ml_request("/oauth/token", {"grant_type": "authorization_code", "client_id": c["app_id"], "client_secret": c["secret"],
-                                                 "code": code_id, "redirect_uri": c["url_retorno"]}))
+                                                 "code": code_id, "redirect_uri": c["url_retorno"]}), c["app_id"])
 
 
 def ml_token():
@@ -129,12 +132,13 @@ def ml_token():
             if "autorização" in str(e) or "recusou" in str(e):  # sem volta: precisa autorizar de novo
                 sec = keys.secret_keys()
                 x = dict(sec.get("ml") or {})
-                for k in ("access_token", "refresh_token", "expira"):
-                    x.pop(k, None)
-                sec["ml"] = x
-                keys.write_secrets(sec)
+                if x.get("app_id") == c["app_id"]:
+                    for k in ("access_token", "refresh_token", "expira"):
+                        x.pop(k, None)
+                    sec["ml"] = x
+                    keys.write_secrets(sec)
             raise
-        ml_store_token(d)
+        ml_store_token(d, c["app_id"])
         return d["access_token"]
 
 

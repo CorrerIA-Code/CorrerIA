@@ -78,6 +78,23 @@ class Renewal(Base):
         self.assertEqual(S.ml_token(), "tok-2", "ainda válido: não pede outro")
         self.assertEqual(len(self.stores.requests_of("/ml/oauth/token")), 2)
 
+    def test_a_chave_apagada_durante_a_renovacao_nao_volta(self):
+        S = self.S
+        self.connects()
+        sec = S.secret_keys()
+        sec["ml"]["expira"] = 0
+        S.write_secrets(sec)
+        for_real = S.ml_request
+
+        def deleted_meanwhile(*a, **k):
+            answer = for_real(*a, **k)
+            S.write_secrets({k: v for k, v in S.secret_keys().items() if k != "ml"})
+            return answer
+        S.ml_request = deleted_meanwhile
+        with self.assertRaisesRegex(S.SearchError, "As chaves do Mercado Livre mudaram agora"):
+            S.ml_token()
+        self.assertNotIn("ml", S.secret_keys(), "quem apagou, apagou: o acesso novo voltava para o arquivo das chaves")
+
     def test_autorizacao_revogada_apaga_o_acesso(self):
         S = self.S
         self.connects()
