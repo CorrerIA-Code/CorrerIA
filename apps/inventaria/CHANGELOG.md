@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.267.7
+
+- **Conversa**: num computador lento, o teclado não volta mais para a caixa de escrever depois que você já tocou em outro lugar.
+
 ## 1.267.6
 
 - **Nomes compridos**: aparecem inteiros nas barras dos Gráficos e do Relatório e em **Quem recebe**.

@@ -131,9 +131,24 @@ async def body(r, p):
     await pg.wait_for_selector("dialog.chat[open]", timeout=4000)
     r.eq([await pg.evaluate("history.length"), pg.url], [n, url], "fecha como o X: abrir de novo usa a mesma entrada do histórico")
 
+    # -- num computador lento, o foco na caixa de escrever chega depois do primeiro toque: ele não tira o teclado de onde a pessoa já está
+    await pg.keyboard.press("F3")
+    await pg.wait_for_selector("dialog.chat", state="detached", timeout=4000)
+    await pg.evaluate("(late => { window.setTimeout = (f, ms, ...a) => late(f, ms === 60 ? 500 : ms, ...a); })(window.setTimeout)")
+    await pg.keyboard.press("F3")
+    await pg.wait_for_selector("dialog.chat[open]", timeout=4000)
+    await pg.wait_for_timeout(700)
+    r.eq(await pg.evaluate("document.activeElement.tagName"), "TEXTAREA", "sem tocar em nada, a Conversa abre com o teclado na caixa de escrever")
+    await pg.keyboard.press("F3")
+    await pg.wait_for_selector("dialog.chat", state="detached", timeout=4000)
+    await pg.keyboard.press("F3")
+    await pg.wait_for_selector("dialog.chat[open]", timeout=4000)
+
     # -- Editar perguntas: dá para ver em que título e em que pergunta o teclado está
     await pg.click("dialog.chat [data-ed-open]")
     await pg.focus('dialog.chat [data-ed-fold="prontas"]')
+    await pg.wait_for_timeout(700)
+    r.eq(await pg.evaluate("document.activeElement.dataset.edFold || document.activeElement.tagName"), "prontas", "o teclado fica no título que a pessoa escolheu")
     await pg.keyboard.press("Tab")
     await pg.wait_for_timeout(300)  # o campo anima o contorno
     ring = await pg.evaluate("[document.activeElement.className, getComputedStyle(document.activeElement.closest('.chat-ed-row')).boxShadow]")

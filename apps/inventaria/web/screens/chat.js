@@ -373,5 +373,8 @@ export function openChat() {
     }
   });
   render();
-  if (!COARSE) setTimeout(() => ta.focus(), 60);
+  let moved = false;  // quem já tocou em algo ou andou com o Tab fica onde está: num computador lento, este foco chegava depois
+  dlg.addEventListener("pointerdown", () => { moved = true; }, { once: true });
+  dlg.addEventListener("keydown", (e) => { if (e.key === "Tab") moved = true; });
+  if (!COARSE) setTimeout(() => { if (!moved) ta.focus(); }, 60);
 }
