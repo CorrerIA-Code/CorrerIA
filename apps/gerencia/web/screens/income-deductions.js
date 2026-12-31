@@ -31,6 +31,8 @@ function linkedFromForm(f) {
   (f.ligadosNovos || []).forEach((n, i) => { if (!out.some(o => noAccent(o.descricao) === noAccent(n.descricao))) out.push(Object.assign({ i }, n)); else if (n.sel) { const o = out.find(o2 => noAccent(o2.descricao) === noAccent(n.descricao)); o.valor = n.valor; o.atualiza = true; } });
   return out;
 }
+/** Quanto sai junto com este recebimento: os impostos dele e as despesas ligadas (o plano de saúde). */
+export const deductionsOf = l => round2(totalDiscounts(l) + (l.recorrencia ? linkedFromForm(l).reduce((s, o) => s + o.valor, 0) : 0));
 const NFP4 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 4 });
 const lfHow = f => ({ id: 'lf', tipo: 'receita', valor: f.valor, descontos: f.descontos });
 function deductionsSummaryHTML(f) {

@@ -1100,6 +1100,8 @@ class TestSalary(Box):
         self.box(recorrencias=[RECURRING_SALARY, PLAN_DATA])
         self.click('button.watched[data-id="v:r-sal:2026-11"]')
         self.assertEqual(self.sheet(), "Confirmar recebimento")
+        self.assertEqual((self.text('label[for="pay-v"]'), self.text('#pay-less')), ("Quanto entrou, antes dos descontos", "Os descontos, R$ 400,00, saem deste valor."),
+                         "quem punha o líquido descontava o plano duas vezes")
         self.click('.dialog-footer [data-a="pg-ok"]')
         plan_data = [l for l in self.data()["lancamentos"] if l.get("recorrencia") == "r-plano"]
         self.assertEqual([(l["pago"], l["data"], l["conta"], l["competencia"]) for l in plan_data], [(True, "2026-11-05", "k-verde", "2026-11")],
@@ -1171,7 +1173,7 @@ class TestPay(Box):
         self.assertEqual(btn.get_attribute("aria-label"), "Recebi: Freela")
         self.click('button.watched[data-id="l-fr"]')
         self.assertEqual(self.sheet(), "Confirmar recebimento")
-        self.assertIn("Quanto entrou", self.sheet_text())
+        self.assertEqual((self.text('label[for="pay-v"]'), self.account('#pay-less')), ("Quanto entrou", 0))
         self.assertEqual(self.texts('.dialog-footer .btn'), ["Recebi"])
         self.click('.dialog-footer [data-a="pg-ok"]')
         self.assertTrue(self.entry("l-fr")["pago"])
