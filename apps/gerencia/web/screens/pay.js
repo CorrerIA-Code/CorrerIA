@@ -15,6 +15,7 @@ import { otherButton, trashFooter } from "./benefit-form.js";
 import { statementItems, entryRow } from "./cash.js";
 import { IND_NAMES, indicatorByName } from "./charts.js";
 import { markChatAction } from "./chat.js";
+import { deductionsOf } from "./income-deductions.js";
 import { btOther, otherNum, appliedOf, contributionInvestField, contributionInvs, round2, addContribution } from "./entry-form-parts.js";
 
 /* --------- confirmar pagamento, fatura e ajuste */
@@ -26,10 +27,13 @@ export function openPay(id, chat, value) {
   const r = l.recorrencia ? S.d.recorrencias.find(x => x.id === l.recorrencia) : null;
   PG = { l, valor: value > 0 ? value : +l.valor || 0, inv: l.investimento || r?.investimento || '', chat: chat || null };
   if (PG.inv && !S.d.investimentos.some(i => i.id === PG.inv)) PG.inv = '';
+  // O salário com desconto é lançado pelo bruto: quem punha aqui o que caiu na conta descontava duas vezes
+  const less = isRec(l) ? deductionsOf(l) : 0;
   openSheet(() => ({
     titulo: isRec(l) ? 'Confirmar recebimento' : isContribution(l) ? 'Confirmar aporte' : 'Confirmar pagamento',
     corpo: html`<p class="da-intro"><b style="color:var(--text)">${l.descricao}</b> · ${fData(pData(l.dc || l.data))}${r ? ` · fixo, padrão ${brl(r.valor)}` : ''}</p>
-      <div class="form-field"><label for="pay-v">Quanto ${isRec(l) ? 'entrou' : isContribution(l) ? 'você aplicou' : 'saiu'}</label><div class="prefix large"><span>R$</span><input id="pay-v" data-pg="valor" inputmode="numeric" .value=${valorVivo(NF2.format(PG.valor))}></div>
+      <div class="form-field"><label for="pay-v">Quanto ${isRec(l) ? less ? 'entrou, antes dos descontos' : 'entrou' : isContribution(l) ? 'você aplicou' : 'saiu'}</label><div class="prefix large"><span>R$</span><input id="pay-v" data-pg="valor" inputmode="numeric" .value=${valorVivo(NF2.format(PG.valor))}></div>
+      ${less ? html`<div class="help-text" id="pay-less">Os descontos, ${brl(less)}, saem deste valor.</div>` : ''}
       ${r ? html`<div class="help-text">${recurringMonths(r) > 1 ? 'As próximas vezes' : 'Os próximos meses'} continuam com ${brl(r.valor)}.</div>` : ''}</div>
       ${isContribution(l) ? contributionInvestField({ get investimento() { return PG.inv; }, set investimento(x) { PG.inv = x; }, valor: PG.valor, erroInv: PG.erroInv }, 'pg-inv') : ''}`,
     pe: html`<button class="btn pri" data-a="pg-ok">${ic('check')}${isRec(l) ? 'Recebi' : isContribution(l) ? 'Apliquei' : 'Paguei'}</button>`,
