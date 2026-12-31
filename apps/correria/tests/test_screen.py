@@ -1455,9 +1455,12 @@ class Screen(unittest.TestCase):
         self.pg.fill("#qd-busca", "roteador")
         self.pg.wait_for_function("document.querySelectorAll('#qd-achados .btn').length === 2")
         self.pg.click('#qd-achados [data-v="sensor.roteador_cpu"]')
-        self.pg.click('#window [data-a="qd-outro"]')
+        sent = []
+        self.pg.on("request", lambda r: sent.append(r) if r.method == "POST" and r.url.endswith("/api/config") else None)
+        self.pg.evaluate("() => { const b = document.querySelector('#window [data-a=qd-outro]'); b.click(); b.click(); }")
         self.notice("Adicionado. Pode adicionar o próximo.")
-        self.assertIn("Rede de casa", [l["nome"] for l in S.load_config()["quadro"]["listas"]])
+        self.pg.wait_for_timeout(400)
+        self.assertEqual((len(sent), [l["nome"] for l in S.load_config()["quadro"]["listas"]].count("Rede de casa")), (1, 1), "dois toques: um quadro só")
         self.assertEqual((self.pg.locator("#window").count(), self.pg.input_value("#qd-nome"), self.pg.locator(".board-picker li").count()), (1, "", 0),
                          "a janela fica, com um quadro novo, limpo")
         self.pg.click('#window [data-a="janela-fechar"]')
