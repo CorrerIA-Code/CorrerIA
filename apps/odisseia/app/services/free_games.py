@@ -8,7 +8,7 @@ from data import store
 from data import tables
 from integrations import gamerpower
 from integrations import game_prices
-from services import prices
+from services import pending_notices
 from services import title_rules as R
 from services import stores
 import settings
@@ -58,8 +58,13 @@ def refresh():
         s.update(itens=games, outras=others, lojas=chosen, erro="", em=s["tentou"], vistos=[*[i for i in seen if i not in now_ids][-KEEP_SEEN:], *now_ids])
         stores._write_json(STATE_FILE, s)
     if not quiet and d["ajustes"]["novidades"]:
-        new = [g for g in _shown(d, games) if g["id"] not in seen]
-        prices.notify_to("nov_para", "nov_aviso", gamerpower.notice(new, chosen), "odisseia-jogos-gratis", "/", "Novidades dos jogos")
+        pending_notices.send("jogos_gratis", [g for g in _shown(d, games) if g["id"] not in seen])
+
+
+def notice_text(games):
+    """O aviso dos que apareceram, sem o que já não vale nem o de uma loja desmarcada."""
+    d = store.read()
+    return gamerpower.notice(_shown(d, games), d["ajustes"]["free_stores"]) if gamerpower.is_on(d["ajustes"]) and d["ajustes"]["novidades"] else None
 
 
 def is_due(now, d):

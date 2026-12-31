@@ -20,6 +20,7 @@ from data import store
 from integrations import correria_odisseia as correria
 from integrations import home_assistant
 from services import covers
+from services import pending_notices
 from services import stores
 from services import streaming
 from services import titles
@@ -316,6 +317,7 @@ def reset():
         watched.forget_import()
     with streaming.SAGAS_LOCK:
         stores._write_json(streaming.SAGAS_FILE, SG.clear({}))
+    pending_notices.forget()
     conversation.new_conversation()
     tools.DELETED_ONES.update(em=0.0, titulos=[])
     return d

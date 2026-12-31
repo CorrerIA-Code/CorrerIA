@@ -37,6 +37,13 @@ class Base(unittest.TestCase):
     def ask_for(self, method, route, body=None, hdr=None):
         return support.ask_for(self.base, method, route, body, hdr)
 
+    def loop(self):
+        """Uma volta do laço, com as lojas e o Kindle parados: só os avisos."""
+        class End(Exception):
+            pass
+        with mock.patch.object(S, "stores_round"), mock.patch.object(S, "kindle_round"), mock.patch("time.sleep", side_effect=[None, End]), self.assertRaises(End):
+            S.stores_loop()
+
     def adjust(self, **a):
         st, r = self.ask_for("POST", "/api/ajustes", a)
         self.assertEqual(st, 200, r)
@@ -415,6 +422,33 @@ class TestPrices(Base):
         S.prices_check(auto=True)
         self.assertEqual(len(S.NOTICES.sent), 2, "Avisar desligado")
 
+    def test_o_aviso_de_promocao_que_nenhum_celular_recebeu_sai_de_novo(self):
+        self.adjust(pre_aviso=True, pre_para=["person.ana"])
+        with mock.patch.object(S.NOTICES, "submit", return_value=0):  # o Home Assistant reiniciando
+            S.prices_check(auto=True)
+            self.loop()
+        self.loop()
+        self.assertEqual([(target, msg) for target, _t, msg, _d in S.NOTICES.sent], [("mobile_app_celular_da_ana", "• Ilha dos Ventos: US$ 3,99 na GOG (−80%); o menor de todos")])
+        self.loop()
+        self.assertEqual(len(S.NOTICES.sent), 1, "uma vez só")
+
+    def test_a_promocao_que_acabou_e_o_aviso_velho_nao_saem(self):
+        self.adjust(pre_aviso=True, pre_para=["person.ana"])
+        deal = F.CS_PRICES["5002"]["deals"][0]
+        self.addCleanup(deal.update, dict(deal))
+        with mock.patch.object(S.NOTICES, "submit", return_value=0):
+            S.prices_check(auto=True)
+        deal.update(price="19.99", savings="0")
+        S.prices_check()
+        self.loop()
+        self.assertEqual(S.NOTICES.sent, [], "a promoção acabou enquanto o aviso esperava")
+        deal.update(price="2.99", savings="85")
+        with mock.patch.object(S.NOTICES, "submit", return_value=0):
+            S.prices_check(auto=True)
+        with mock.patch.object(S, "now_iso", lambda: "2026-11-28T10:00:00"):
+            self.loop()
+        self.assertEqual(S.NOTICES.sent, [], "depois de 3 dias, já não é novidade")
+
     def test_conferir_a_cada_e_horario(self):
         self.assertEqual(self.ask_for("POST", "/api/ajustes", {"pre_cada": 366})[0], 400)
         self.adjust(pre_cada=5)  # Qualquer número de dias, de 1 a 365
@@ -519,6 +553,22 @@ class TestFree(Base):
         self.assertIn("Grátis na Epic", S.NOTICES.sent[0][1])
         self.assertIn("Farol Distante", S.NOTICES.sent[0][2])
         self.assertEqual(S.free_refresh(), [], "o mesmo: sem aviso")
+
+    def test_o_novo_gratis_que_nenhum_celular_recebeu_sai_de_novo(self):
+        self.wait_free()
+        today = self.f.today
+        ini, end = (today - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%S.000Z"), (today + timedelta(days=1)).strftime("%Y-%m-%dT16:00:00.000Z")
+        self.f.free_of_charge = [{"id": "e-farol", "title": "Farol Distante", "productSlug": "farol-distante",
+                          "promotions": {"promotionalOffers": [{"promotionalOffers": [{"startDate": ini, "endDate": end, "discountSetting": {"discountPercentage": 0}}]}]}}]
+        with mock.patch.object(S.NOTICES, "submit", return_value=0):
+            S.free_refresh()
+        with mock.patch.object(S, "now_iso", lambda: (today + timedelta(days=2)).isoformat(timespec="seconds")):
+            self.loop()
+        self.assertEqual(S.NOTICES.sent, [], "o grátis que já acabou não sai")
+        self.loop()
+        self.assertEqual([msg for _, _, msg, _ in S.NOTICES.sent], ["• Farol Distante, até 25/11"])
+        self.loop()
+        self.assertEqual(len(S.NOTICES.sent), 1, "uma vez só")
 
     def test_a_epic_que_mudou_e_o_laco(self):
         self.wait_free()
