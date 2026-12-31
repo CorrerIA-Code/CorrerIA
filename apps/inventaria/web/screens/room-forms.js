@@ -38,10 +38,13 @@ export function openRoomNew() {
   form.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input") && !e.isComposing) { e.preventDefault(); go(); } }); // Enter cria, em qualquer campo
   cursorNo(form.name);
   // O outro cria o cômodo e deixa a janela limpa para o próximo (sem entrada nova no histórico)
+  let isGoing = false; // O segundo toque, antes de a janela fechar, criaria outro cômodo
   const go = async (other = false) => {
+    if (isGoing) return;
     const name = form.name.value.trim();
     const err = $("[data-err]", entry.dlg);
     if (!name) { err.hidden = false; err.textContent = "Dê um nome ao cômodo."; refuse(form.name); return; }
+    isGoing = true;
     try {
       const color = (form.querySelector("input[name=cor]:checked") || {}).value || "";
       const res = await API.post("api/rooms", { name, code: form.code.value.trim() || suggestCode(name), ...(color ? { cor: color } : {}) });
@@ -54,10 +57,11 @@ export function openRoomNew() {
         storeFields(entry); // a janela limpa, com a cor nova, é o começo do próximo
         dialogAdded(res.room.name, res.room.id);
         toast("Adicionado. Pode adicionar o próximo.");
+        isGoing = false;
         return;
       }
       finalizeThen(entry, () => { nav(`#/c/${encodeURIComponent(res.room.id)}`); toast(`${res.room.name} criado`); });
-    } catch (e) { err.hidden = false; err.textContent = e.message; }
+    } catch (e) { err.hidden = false; err.textContent = e.message; isGoing = false; }
   };
   enableForm(entry, form, go);
 }
