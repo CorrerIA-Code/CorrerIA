@@ -9,10 +9,17 @@ export const MaintenanceDone = (Base) => class extends Base {
     return this.trocas.mudar({ cal, uid: raw.uid, raw, event, move: true, fim: steps.length ? steps : null });
   }
 
+  /** A manutenção no calendário; a que a agenda repete, na primeira vez ainda sem marca, a mesma que o Agora mostra (buildIndex). */
+  maintRaw(cal, uid) {
+    const raw = this.findRaw(cal, uid);
+    const isOpen = (e) => e.uid === raw.uid && !this.store.data.checks[occurrenceKey(cal, e)];
+    return (raw && raw.rrule && this.eventosDe(this.trocas.atual(cal, uid).cal).find(isOpen)) || raw;
+  }
+
   /** Maintenance done today: the event moves to today + interval, with today in its history. */
   async maintDone(cal, uid, by, who = "", moment = 0, km = null) {
     this.lastMove = Date.now();
-    const raw = this.findRaw(cal, uid);
+    const raw = this.maintRaw(cal, uid);
     if (!raw) throw coded("not_found", "Não achei essa manutenção no calendário");
     const k = parseKind(raw.description);
     if (!k || k.kind !== "manutencao") throw coded("invalid_format", "Não é uma manutenção");
@@ -55,7 +62,7 @@ export const MaintenanceDone = (Base) => class extends Base {
    * repeating one, to its next occurrence. Desfazer: maintUndo (or the check).
    */
   async maintSkip(cal, uid, by) {
-    const raw = this.findRaw(cal, uid);
+    const raw = this.maintRaw(cal, uid);
     if (!raw) throw coded("not_found", "Não achei essa manutenção no calendário");
     const k = parseKind(raw.description);
     if (!k || k.kind !== "manutencao") throw coded("invalid_format", "Não é uma manutenção");

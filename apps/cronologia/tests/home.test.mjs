@@ -975,6 +975,18 @@ describe("Home: maintenance", () => {
     const again = setup({ events: { [CAL]: [raw] } });
     assert.equal((await again.home.skip(keyOf(raw), "Davi")).next, "2027-05-07");
   });
+  it("a que a agenda repete: o Feito e o Pular são da primeira vez sem marca, a que o Agora mostra (iam sempre para a mais antiga)", async () => {
+    const pool = (day) => filterSel({ uid: "piscina", start: day, end: day.replace(/..$/, (d) => String(+d + 1).padStart(2, "0")), rrule: "FREQ=WEEKLY", recurrence_id: day });
+    const { home, store } = setup({ events: { [CAL]: ["2026-10-12", "2026-10-19", "2026-10-26", "2026-11-09"].map(pool) } });
+    const shown = () => (home.rebuild(), home.index.maint.map((m) => m.start));
+    assert.deepEqual(shown(), ["2026-10-12"]);
+    await home.maintDone(CAL, "piscina", "App", "Davi");
+    await home.maintDone(CAL, "piscina", "App", "Aurora");
+    assert.deepEqual(shown(), ["2026-10-26"]);
+    await home.maintSkip(CAL, "piscina", "App");
+    assert.deepEqual(shown(), ["2026-11-09"]);
+    assert.deepEqual(store.data.score.entries.map((e) => [e.key, e.who]), [[`${CAL}|piscina|2026-10-12`, "Davi"], [`${CAL}|piscina|2026-10-19`, "Aurora"]]);
+  });
   it("Pular a late maintenance: the next one counts from today; a repeating one goes to its next occurrence", async () => {
     const late = filterSel({ start: "2026-04-01", end: "2026-04-02" });
     const { home } = setup({ events: { [CAL]: [late] } });
