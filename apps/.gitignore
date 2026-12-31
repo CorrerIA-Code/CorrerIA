@@ -376,6 +376,7 @@
 /economia/app/shared/manual.py
 /economia/app/shared/mercado_livre_condition.py
 /economia/app/shared/model_lifecycle.py
+/economia/app/shared/monthly_quota.py
 /economia/app/shared/moved_app.py
 /economia/app/shared/open_facts.py
 /economia/app/shared/outside_pages.py
@@ -648,6 +649,7 @@
 /inventaria/app/shared/live_tables.py
 /inventaria/app/shared/manual.py
 /inventaria/app/shared/mercado_livre_condition.py
+/inventaria/app/shared/monthly_quota.py
 /inventaria/app/shared/moved_app.py
 /inventaria/app/shared/nfce.py
 /inventaria/app/shared/open_facts.py

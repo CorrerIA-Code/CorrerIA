@@ -13,7 +13,7 @@ from integrations import web_pages
 from services import market_price, news
 import settings
 from integrations import barcodes
-from shared import api_versions, home_country, key_domains, mercado_livre_condition
+from shared import api_versions, home_country, key_domains, mercado_livre_condition, monthly_quota
 from shared.text import fold_symbols_words
 import contextlib
 
@@ -247,7 +247,7 @@ def serpapi_grocery_on() -> bool:
 def serpapi_status() -> dict:
     s = serpapi_conf()
     has = bool(str(s.get("key") or "").strip())
-    quota = (files.read_json_ok(settings.APIS_CACHE_FILE, {}) or {}).get("serpapi_conta") if has else None
+    quota = monthly_quota.this_month((files.read_json_ok(settings.APIS_CACHE_FILE, {}) or {}).get("serpapi_conta"), _current_day()) if has else None
     out = {"tem_chave": has, "fotos": s.get("fotos") is not False, "mercado": s.get("mercado") is not False}
     if isinstance(quota, dict) and quota.get("mes"):
         out["cota"] = quota
@@ -302,7 +302,7 @@ def serpapi_account() -> dict:
     used = _i(d.get("this_month_usage"))
     if used is None and month is not None and remain is not None:
         used = max(0, month - remain)
-    quota = {"usadas": used, "restam": remain, "mes": month}
+    quota = {"usadas": used, "restam": remain, "mes": month, "renova": monthly_quota.renewal(d.get("plan_renewal_date"), _current_day())}
     if month:
         with settings.APIS_LOCK:
             everything = files.read_json_ok(settings.APIS_CACHE_FILE, {}) or {}
@@ -328,8 +328,9 @@ def serpapi_search(params: dict) -> dict:
 def _serpapi_counted():
     with settings.APIS_LOCK:
         everything = files.read_json_ok(settings.APIS_CACHE_FILE, {}) or {}
-        account = everything.get("serpapi_conta")
+        account = monthly_quota.this_month(everything.get("serpapi_conta"), _current_day())
         if isinstance(account, dict) and account.get("mes"):
+            everything["serpapi_conta"] = account
             account["usadas"] = int(account.get("usadas") or 0) + 1
             if account.get("restam") is not None:
                 account["restam"] = max(0, int(account["restam"]) - 1)

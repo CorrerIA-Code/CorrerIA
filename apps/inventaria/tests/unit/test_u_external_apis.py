@@ -179,6 +179,18 @@ class ExternalApisUnit(UnitBase):
             self.assertEqual(len(imgs["pairs"]), 2)
             self.assertEqual(S.serpapi_status()["cota"]["usadas"], 16)
 
+            # O mês do plano virou sem ninguém testar a chave: a conta recomeça, e as buscas seguintes contam no mês novo
+            api.route_list["/account"] = lambda p, c: {"searches_per_month": 250, "this_month_usage": 250, "total_searches_left": 0, "plan_renewal_date": "2027-01-16"}
+            with mock.patch.object(S, "_current_day", lambda: "2027-01-15"):
+                S.testar_serpapi()
+                self.assertEqual(S.serpapi_status()["cota"]["restam"], 0, "ainda no mês dele")
+            with mock.patch.object(S, "_current_day", lambda: "2027-01-16"):
+                self.assertEqual(S.serpapi_status()["cota"]["restam"], 250)
+                S.serpapi_find_images("TV 55", "4K")
+                self.assertEqual((S.serpapi_status()["cota"]["usadas"], S.serpapi_status()["cota"]["restam"]), (1, 249))
+            api.route_list["/account"] = lambda p, c: {"searches_per_month": 250, "this_month_usage": 16, "total_searches_left": 234}
+            S.testar_serpapi()
+
             # Preço de mercado via Google Shopping (filtra acessório, modelo errado e extremos; estima usado em ~70% quando só há novos)
             self.store.settings["ai"] = False
             api.route_list["/serp"] = lambda p, c: {

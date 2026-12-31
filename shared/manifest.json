@@ -830,6 +830,10 @@
     "inventaria",
     "economia"
    ],
+   "monthly_quota.py": [
+    "inventaria",
+    "economia"
+   ],
    "api_versions.py": [
     "correria",
     "economia",

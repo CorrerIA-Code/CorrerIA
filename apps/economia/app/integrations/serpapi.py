@@ -15,7 +15,7 @@ from services import shopping_list
 import settings
 import state
 from stores import names, store_list
-from shared import key_domains, mercado_livre_condition, safe_files
+from shared import key_domains, mercado_livre_condition, monthly_quota, safe_files
 
 # O SerpApi (Amazon Brasil, Google Shopping Brasil e Mercado Livre): preços pela API, sem IA. A chave fica em /data/segredos.json, com as
 # opções amazon, shopping (padrão True) e ml (serpapi_ml_option). Os resultados ficam guardados por 12 h, para economizar buscas do plano
@@ -42,17 +42,6 @@ def serpapi_key():
     return str(serpapi_conf().get("key") or "").strip() or None
 
 
-def _this_month(c):
-    """A conta guardada, começando de novo quando passa do dia em que o plano renova: sem isso, a tela dizia «restam 0» até alguém testar a chave."""
-    today = dates.today_br()
-    if not isinstance(c, dict) or not c.get("mes") or not dates.data_ok(c.get("renova")) or c["renova"] > today:
-        return c
-    a, m, day = int(today[:4]), int(today[5:7]), c["renova"][8:]
-    if today[8:] >= day:
-        a, m = (a + 1, 1) if m == 12 else (a, m + 1)
-    return {**c, "usadas": 0, "restam": c["mes"], "renova": next(d for d in (f"{a}-{m:02d}-{n}" for n in (day, "30", "29", "28")) if dates.data_ok(d))}
-
-
 def _serpapi_complete(c):
     """A conta do mês com as usadas e o que resta, uma pela outra quando o SerpApi só diz uma. Sem como saber as duas, None:
     a tela conta com elas e diria «restam 0»."""
@@ -67,7 +56,7 @@ def _serpapi_complete(c):
 def serpapi_status():
     s = serpapi_conf()
     has = bool(str(s.get("key") or "").strip())
-    quota = _serpapi_complete(_this_month((data_files.read_json(SERPAPI_CACHE, {}) or {}).get("_conta"))) if has else None
+    quota = _serpapi_complete(monthly_quota.this_month((data_files.read_json(SERPAPI_CACHE, {}) or {}).get("_conta"), dates.today_br())) if has else None
     out = {"tem_chave": has, "amazon": s.get("amazon") is not False, "shopping": s.get("shopping") is not False, "ml": serpapi_ml_option(s),
            **keys.key_refusal("serpapi")}
     if quota:
@@ -142,8 +131,7 @@ def serpapi_account():
         remain = money.integer(d.get("plan_searches_left"))
     month = money.integer(d.get("searches_per_month"))
     used = money.integer(d.get("this_month_usage"))
-    renews = dates.data_ok(d.get("plan_renewal_date"))
-    quota = {"usadas": used, "restam": remain, "mes": month, "renova": renews if renews and renews > dates.today_br() else None}
+    quota = {"usadas": used, "restam": remain, "mes": month, "renova": monthly_quota.renewal(d.get("plan_renewal_date"), dates.today_br())}
     full = _serpapi_complete(quota)
     if full:
         quota = full
@@ -170,7 +158,7 @@ def serpapi_search(params, cache_key=None):
 def _serpapi_store(cache_key, d):
     """A resposta de uma consulta e a conta do mês (chame com a trava do arquivo)."""
     cache = data_files.read_json(SERPAPI_CACHE, {}) or {}
-    account = _this_month(cache.get("_conta")) if isinstance(cache.get("_conta"), dict) else None
+    account = monthly_quota.this_month(cache.get("_conta"), dates.today_br()) if isinstance(cache.get("_conta"), dict) else None
     if account and account.get("mes"):
         cache["_conta"] = account
         account["usadas"] = int(account.get("usadas") or 0) + 1
