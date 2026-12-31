@@ -395,6 +395,33 @@ describe("o histórico: os caminhos que faltavam", () => {
     assert.deepEqual(Object.keys(h.meses), ["2026-12"]);
   });
 
+  it("o backup leva o histórico, e ele volta: até o dia da cópia vale o dela; dali em diante, o daqui", () => {
+    const HOME = "calendar.casa";
+    const newOne = () => new History({ banco: bankOf(tmpDir("cronologia-grafico-")), log: makeLog() });
+    const day = (n) => ({ [HOME]: { e: n, f: n, pes: { Ana: { r: n, m: 0 } }, d: { t: 1, a: 1, p: 0, min: 5 } } });
+    const months = (h) => Object.fromEntries(Object.entries(h.ler().meses).map(([m, c]) => [m, c[HOME].f]));
+    const a = newOne();
+    assert.equal(a.copia(), null, "sem nada ainda");
+    a.fechar({ "2026-11-29": day(1), "2026-12-01": day(2), "2026-12-02": day(3) }, "2026-11-29", "2026-12-02");
+    const backup = JSON.parse(JSON.stringify(a.copia()));
+    // na instalação nova, volta tudo
+    const b = newOne();
+    assert.equal(b.restaurar(undefined), false);
+    assert.equal(b.restaurar(backup), true);
+    assert.deepEqual(b.ler(), a.ler());
+    // na mesma casa, a semana depois do backup continua; um dia que aqui estava errado volta ao da cópia
+    a.fechar({ "2026-12-03": day(10), "2027-01-01": day(20) }, "2026-12-03", "2027-01-01");
+    a.dados.dias["2026-12-01"] = day(99);
+    a.dados.meses["2026-10"] = day(7);
+    a.restaurar(backup);
+    assert.deepEqual([a.ler().dias["2026-12-01"][HOME].f, a.ler().dias["2026-12-03"][HOME].f, a.ler().fechado, a.ler().desde], [2, 10, "2027-01-01", "2026-11-29"]);
+    assert.deepEqual(months(a), { "2026-10": 7, "2026-11": 1, "2026-12": 15, "2027-01": 20 }, "dezembro: 2 e 3 da cópia, 10 daqui");
+    // o que não deu para ler agora não entra vazio na cópia
+    const c = newOne();
+    c.banco.lerSe = () => { throw new Error("disco"); };
+    assert.equal(c.copia(), null);
+  });
+
   it("um mês que veio vazio não quebra os gráficos", () => {
     const g = historyCharts({ versao: 1, desde: "2026-10-01", fechado: "2026-12-12", dias: {}, meses: { "2026-10": { "calendar.casa": { e: 10, f: 8 } }, "2026-11": null } }, { inicio: "2026-11-14", fim: TODAY, hoje: TODAY });
     assert.deepEqual(g.mensal.meses.map((m) => [m.mes, m.pct]), [["2026-10", 80], ["2026-11", null]]);

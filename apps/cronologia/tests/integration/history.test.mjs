@@ -183,4 +183,14 @@ describe("1.221.0: o que foi feito depois do dia, e o calendário que não respo
     assert.equal(r.periodo.semana, 0);
     assert.ok(r.quemFaz.pessoas.every((p) => /^[a-z]+$/.test(p.cor)), JSON.stringify(r.quemFaz.pessoas));
   });
+
+  it("o backup leva o histórico, e a casa que o restaura tem os gráficos de volta", async () => {
+    const was = stack.guardado("historico");
+    const { name } = await c.call("cronologia/backups/create");
+    await c.call("cronologia/data/reset");
+    assert.equal(stack.guardado("historico").fechado === was.fechado && stack.guardado("historico").desde === was.desde, false, "começou do zero");
+    await c.call("cronologia/backups/restore", { name });
+    await waitFor(() => stack.guardado("historico").desde === was.desde, { what: "o histórico de volta" });
+    assert.deepEqual(stack.guardado("historico").dias, was.dias);
+  });
 });
