@@ -164,6 +164,21 @@ describe("resolvia_dividir_tarefas", () => {
     await t.run("editar_tarefa", { id: id(1), de_quem: "" });
     assert.equal(t.store.ofTask("quem", HOME, "Lavar o carro"), null);
   });
+
+  it("de_quem com o nome dito pela metade fica como a casa o guarda, na tarefa e na lista; quem não é da casa é recusado", async () => {
+    const t = toolDef({ on: { owners: true }, pessoas: [{ name: "Ana Souza" }, { name: "Beto Souza" }, { name: "Beto Lima" }] });
+    await t.run("editar_tarefa", { id: id(1), de_quem: "ana" });
+    await t.run("alterar_tarefas", { ids: [id(2)], de_quem: "beto lima" });
+    await t.run("editar_lista", { lista: "Casa", de_quem: "Ana" });
+    assert.deepEqual([t.store.ofTask("quem", HOME, "Lavar o carro"), t.store.ofTask("quem", HOME, "Limpar os vidros"), t.store.owners[HOME]], ["Ana Souza", "Beto Lima", "Ana Souza"], "o aviso do que vence hoje acha a pessoa pelo nome inteiro");
+    for (const [tool, who] of [["editar_tarefa", { id: id(1) }], ["editar_lista", { lista: "Casa" }]])
+      for (const de_quem of ["Zeca", "Beto"]) await assert.rejects(t.run(tool, { ...who, de_quem }), /Não achei (Zeca|Beto) na casa\. As pessoas: Ana Souza, Beto Souza, Beto Lima\./);
+    await t.run("editar_lista", { lista: "Casa", de_quem: "todos" });
+    assert.equal(t.store.owners[HOME], undefined);
+    const away = toolDef({ pessoas: [] });
+    await away.run("editar_tarefa", { id: id(1), de_quem: "Ana" });
+    assert.equal(away.store.ofTask("quem", HOME, "Lavar o carro"), "Ana", "sem as pessoas, fica o nome dito");
+  });
 });
 
 // ------------------------------------------------------------ a tela

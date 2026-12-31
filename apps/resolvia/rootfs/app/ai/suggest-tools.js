@@ -2,23 +2,34 @@
 import { interval } from "../services/repeat-types.js";
 import { pickStart, startScore, strongestFirst } from "../services/start-here.js";
 import { loads, divide, BY } from "../services/split-tasks.js";
-import { foldTrim } from "../shared/text.js";
+import { personWritten } from "../shared/people-colors.js";
+import { NAME } from "../shared/text-sizes.js";
 import { taskKey } from "../helpers/task-key.js";
 import { toIsoDay } from "../shared/dates.js";
-import { F, has, pad, line, stripMark, err, dueParts } from "./tool-values.js";
+import { F, has, pad, fold, line, stripMark, err, dueParts } from "./tool-values.js";
 
 export const SuggestTools = (Base) => class extends Base {
+  /** A pessoa da casa com esse nome (ou só o primeiro, se é o de uma), escrito como a casa o guarda. */
+  housePerson(name, home) {
+    const p = personWritten(home, name);
+    if (!p) throw err(`Não achei ${line(name, 40)} na casa. As pessoas: ${home.map((x) => x.name).join(", ") || "nenhuma"}.`);
+    return p.name;
+  }
+
+  /** O de_quem de uma lista ou de uma tarefa, "" para todos: com outro nome, nenhum aviso chegava a ela. Sem as pessoas (o Home Assistant fora), como veio. */
+  async whoseIs(name) {
+    if (["", "todos"].includes(fold(name))) return "";
+    const home = this.c.divisao ? await this.c.divisao.pessoas().catch(() => []) : [];
+    return home.length ? this.housePerson(name, home) : line(name, NAME);
+  }
+
   /** A mesma conta da tela (services/split-tasks.js): sem valer, só a proposta. */
   async dividir(a) {
     const st = this.c.store;
     const ids = [...new Set((Array.isArray(a.ids) ? a.ids : []).filter((x) => typeof x === "string" && x.trim()))];
     if (ids.length < 2) throw err("ids: duas tarefas ou mais (os ids de resolvia_tarefas).");
     const home = await this.c.divisao.pessoas();
-    const finds = (n) => {
-      const p = home.find((x) => foldTrim(x.name) === foldTrim(n));
-      if (!p) throw err(`Não achei ${line(n, 40)} na casa. As pessoas: ${home.map((x) => x.name).join(", ") || "nenhuma"}.`);
-      return p.name;
-    };
+    const finds = (n) => this.housePerson(n, home);
     const requested = Array.isArray(a.pessoas) && a.pessoas.length ? [...new Set(a.pessoas.map(finds))] : home.filter((p) => p.home !== false).map((p) => p.name);
     if (requested.length < 2) throw err(`Para dividir, diga pelo menos duas pessoas. As da casa: ${home.map((x) => x.name).join(", ") || "nenhuma"}.`);
     const lists = await this.lists();

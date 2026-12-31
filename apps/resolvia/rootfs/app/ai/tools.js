@@ -46,7 +46,7 @@ export class Tools extends ListTools(TaskTools(RoomTools(SuggestTools(PhotoTools
 
   /** Runs a tool and returns the text for the AI. Throws ToolError (400) or UnknownTool (404). */
   async callFn(name, arguments_, { pessoa: person = null, anexo: attachment = null, anexos: attachments = null } = {}) {
-    const a = arguments_ && typeof arguments_ === "object" && !Array.isArray(arguments_) ? arguments_ : {};
+    const a = arguments_ && typeof arguments_ === "object" && !Array.isArray(arguments_) ? { ...arguments_ } : {};
     const on = this.c.on();
     const run = {
       resumo: () => this.resumo(on, person),
@@ -91,6 +91,7 @@ export class Tools extends ListTools(TaskTools(RoomTools(SuggestTools(PhotoTools
     const leftover = unknownArgument(a, fields(ALL_ENABLED), fields(on));
     if (leftover) throw err(leftover);
     await this.getToKnow(a, on);
+    if (a.de_quem && (name === "editar_lista" ? on.owners : on.dividir)) a.de_quem = await this.whoseIs(a.de_quem);
     return run();
   }
 
