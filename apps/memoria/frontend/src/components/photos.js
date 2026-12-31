@@ -14,10 +14,11 @@ export const PhotosMixin = (Base) =>
   class extends HouseNumbers(Base) {
     // ------------------------------------------------------------ pôr
 
-    /** Onde a foto entra: a folha aberta e o lugar do cursor nela. */
+    /** Onde a foto entra: a folha aberta e o lugar do cursor nela. Numa folha nova, também o caderno, que diz a folha que ela virou (_onInkText). */
     _photoPlace() {
       const ta = this._inkReady();
-      return { ...this._pad, pos: ta ? this._absOf(ta, ta.selectionStart) : Infinity };
+      const pad = this._pad;
+      return { ...pad, ...(pad.page === "new" ? { pad } : {}), pos: ta ? this._absOf(ta, ta.selectionStart) : Infinity };
     }
 
     _deleteSheetPhoto() {
@@ -52,7 +53,7 @@ export const PhotosMixin = (Base) =>
       input.click();
     }
 
-    /** Guarda as fotos no servidor e põe as marcas na folha; a que não foi diz por quê. */
+    /** Guarda as fotos no servidor e põe as marcas na folha; a que não foi diz por quê. Devolve onde entram as seguintes: na mesma folha, depois delas. */
     async _putPhotosOnSheet(photos, sheet) {
       const ids = [];
       let failed = "";
@@ -64,18 +65,23 @@ export const PhotosMixin = (Base) =>
         }
         URL.revokeObjectURL(f.url);
       }
+      if (sheet.page === "new" && sheet.pad && sheet.pad.virou) sheet = { ...sheet, page: sheet.pad.virou }; // escreveram na folha nova enquanto a foto chegava
       const page = sheet.page === "new" ? null : this._page(sheet.page);
-      if (ids.length && (sheet.page !== "new" ? !page : !this._block(sheet.block))) return this._showToast("A folha foi apagada enquanto a foto chegava.");
+      if (ids.length && (sheet.page !== "new" ? !page : !this._block(sheet.block))) return void this._showToast("A folha foi apagada enquanto a foto chegava.");
       if (ids.length) {
         const now = Date.now();
         const newOne = page || { id: newId(), block: sheet.block, text: "", times: [], created: now, updated: now };
-        this._putPage({ ...newOne, text: putPhotos(newOne.text, sheet.pos, ids) });
+        const text = putPhotos(newOne.text, sheet.pos, ids);
+        const last = photoMark(ids[ids.length - 1]);
+        this._putPage({ ...newOne, text });
         this._queueSave(newOne.id, 0);
         if (!page && this._pad && this._pad.block === sheet.block && this._pad.page === "new") this._pad = { ...this._pad, page: newOne.id };
+        sheet = { ...sheet, page: newOne.id, pos: text.indexOf(last) + last.length, postas: (sheet.postas || 0) + ids.length };
         this._haptic("success");
       }
       if (failed) this._showToast(`Não consegui guardar a foto: ${failed}`);
-      else this._showToast(ids.length > 1 ? `${ids.length} fotos na folha` : "Foto na folha");
+      else this._showToast(sheet.postas > 1 ? `${sheet.postas} fotos na folha` : "Foto na folha");
+      return sheet;
     }
 
     // ------------------------------------------------------------ na folha

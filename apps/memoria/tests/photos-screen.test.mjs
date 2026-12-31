@@ -3,9 +3,10 @@
 import { render, text, click, controls, fire, hostOf } from "./_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { photoMark } from "../rootfs/app/helpers/links.js";
+import { photoMark, photosOf } from "../rootfs/app/helpers/links.js";
 
 const { PhotosMixin } = await import("../frontend/src/components/photos.js");
+const { SaveMixin } = await import("../frontend/src/core/save.js");
 const { html } = await import("../frontend/vendor/lit-all.min.js");
 const [A, B] = ["ab12cd3h", "ab12cd3v"];
 
@@ -184,6 +185,19 @@ describe("pôr fotos na folha", () => {
     return c;
   };
 
+  /** O Escolher foto com estes arquivos: o campo do navegador, pronto para o change. */
+  const choose = (t, c, names) => {
+    const before = [globalThis.document, globalThis.FileReader];
+    t.after(() => ([globalThis.document, globalThis.FileReader] = before));
+    t.mock.method(Address, "createObjectURL", () => "blob:x");
+    const field = { style: {}, on: {}, addEventListener(k, f) { this.on[k] = f; }, remove() {}, click() {} };
+    globalThis.document = { createElement: () => field, body: { appendChild() {} } };
+    globalThis.FileReader = class { readAsDataURL() { this.result = "data:,x"; this.onload(); } };
+    field.files = names.map((nome) => ({ nome, type: "image/png" }));
+    c._chooseSheetPhoto();
+    return field;
+  };
+
   it("a da câmera entra onde está o cursor", () => {
     const c = home();
     assert.deepEqual(c._deleteSheetPhoto(), { folha: { block: "casa", page: "p1", pos: 3 } });
@@ -204,6 +218,38 @@ describe("pôr fotos na folha", () => {
     assert.equal(c.avisos.at(-1), "Não consegui guardar a foto: sem espaço");
     await c._putPhotosOnSheet([photo("ab12cd35")], { block: "casa", page: "sumiu", pos: 0 });
     assert.equal(c.avisos.at(-1), "A folha foi apagada enquanto a foto chegava.");
+  });
+
+  it("mais de 6 de uma vez: todas na mesma folha, na ordem em que foram escolhidas, também numa folha nova", async (t) => {
+    t.mock.method(Address, "revokeObjectURL", () => {});
+    const names = Array.from({ length: 14 }, (_, i) => `ab12c${String(i).padStart(2, "0")}h`);
+    for (const page of ["p1", "new"]) {
+      const c = home();
+      c._pad = { block: "casa", page };
+      const before = c._data.pages.length;
+      const field = choose(t, c, names);
+      await field.on.change();
+      const text_ = c._page(c._pad.page).text;
+      assert.deepEqual(photosOf(text_).filter((id) => names.includes(id)), names, page);
+      assert.deepEqual([c._data.pages.length - before, c.avisos.at(-1)], [page === "new" ? 1 : 0, "14 fotos na folha"], page);
+    }
+  });
+
+  it("quem escreve a legenda na folha nova enquanto a foto chega: a foto entra nessa folha, e não em outra", async (t) => {
+    t.mock.method(Address, "revokeObjectURL", () => {});
+    const c = home();
+    c._pad = { block: "casa", page: "new" };
+    c._inkReady = () => ({ selectionStart: 0 });
+    let arrives;
+    c.api.mandaFoto = () => new Promise((ok) => (arrives = () => ok({ id: "ab12cd3h" })));
+    const place = c._deleteSheetPhoto().folha;
+    const goes = c._putPhotosOnSheet([photo("ab12cd3h")], place);
+    SaveMixin(class {}).prototype._onInkText.call(c, "Quadro de luz novo");
+    const id = c._pad.page;
+    arrives();
+    await goes;
+    assert.equal(c._page(id).text, `Quadro de luz novo\n${photoMark("ab12cd3h")}`);
+    assert.deepEqual([c._pad.page, c._data.pages.length], [id, 4]);
   });
 
   it("escolher do aparelho: várias de uma vez, e cancelar não deixa nada", async (t) => {

@@ -271,6 +271,7 @@ export const SaveMixin = (Base) =>
         const now = Date.now();
         page = { id: newId(), block: pad.block, text, times: [], created: now, updated: now };
         this._putPage(page);
+        pad.virou = page.id; // a foto pedida nesta folha nova, que ainda não chegou, entra nela (photos.js)
         this._pad = { ...pad, page: page.id };
         // quem escreve continua no editor, e não na vista das caixas; a folha virada com o teclado aberto ainda dizia a de antes
         if (this._editing != null) this._editing = page.id;
