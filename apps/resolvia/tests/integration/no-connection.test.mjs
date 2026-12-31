@@ -458,7 +458,7 @@ describe("2.175.0: as outras janelas que salvam", () => {
     opens({ setPts: true, pts: 20, setDue: true, date: data(2), time: null, setExt: true, ext: "Beto", setRooms: true, rooms: ["cozinha"] });
     c.recusa = falls("update_item", noNetwork, 2);
     await c._applyBulk();
-    assert.deepEqual([c._sheet, c._form.pts, c.aviso], ["bulk", 20, `1 de 2 já foi alterado. ${NO_CONNECTION}`]);
+    assert.deepEqual([c._sheet, c._form.pts, c.aviso], ["bulk", 20, `1 de 2 tarefas alteradas. ${NO_CONNECTION}`]);
     assert.ok(c._bsel, "a seleção continua");
     c.recusa = null;
     await c._applyBulk();
@@ -480,8 +480,11 @@ describe("2.175.0: as outras janelas que salvam", () => {
     c._openSheet("bulk", { target: GOOGLE });
     c.recusa = falls("remove_item", refused);
     await c._applyBulk();
-    assert.deepEqual([c.toasts.at(-1), c._sel], ["0 de 1 tarefa alterada: o resto não aceita a mudança", null]);
+    // recusado: a janela fica com as escolhas e diz o motivo; o outro Aplicar termina
+    assert.deepEqual([c._sheet, c._form.target, c.aviso.endsWith("Não foi desta vez"), !!c._sel], ["bulk", GOOGLE, true, true]);
     c.recusa = null;
+    await c._applyBulk();
+    assert.deepEqual([c._sheet, c._sel, c.toasts.at(-1)], [null, null, "1 tarefa alterada"]);
     c._openSheet("bulk", {});
     await c._applyBulk();
     assert.equal(c._sheet, null);

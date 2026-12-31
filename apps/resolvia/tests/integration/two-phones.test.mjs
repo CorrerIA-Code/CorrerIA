@@ -437,7 +437,7 @@ describe("2.175.0: mover leva tudo", () => {
     let occasion = 0;
     beto.recusa = (kind) => (kind === "add_item" && ++occasion === 2 ? "perdeu" : null); // o segundo entra, e a resposta se perde
     await beto._moveSelected(GOOGLE);
-    assert.match(beto.toasts.at(-1), /^Movidos 1 de 3 para Google Tasks\. O Home Assistant não respondeu/);
+    assert.match(beto.toasts.at(-1), /^1 de 3 tarefas movidas para Google Tasks\. O Home Assistant não respondeu/);
     beto.recusa = null;
     await some(HOME, a);
     await waitFor(() => beto.item(GOOGLE, b), { what: "o que entrou sem a resposta" });

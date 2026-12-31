@@ -541,7 +541,7 @@ export const SaveMixin = (Base) =>
       this._haptic("light");
       const place = clip(target.name, 28);
       if (!hasLeft) this._showToast(`${n === 1 ? "Já está" : "Já estão"} em ${place}, mas não ${n === 1 ? "saiu" : "saíram"} daqui. ${missing.porque}`);
-      else if (n < items.length) this._showToast(`${n ? `Movidos ${n} de ${items.length} para ${place}. ` : ""}${missing.porque || FAILED_MSG}`);
+      else if (n < items.length) this._showToast(`${n ? `${n} de ${countOf(list, items.length, "movido")} para ${place}. ` : ""}${missing.porque || FAILED_MSG}`);
       else this._showToast(`${countOf(list, n, "movido")} para ${place}`);
     }
 
@@ -782,8 +782,8 @@ export const SaveMixin = (Base) =>
         if (!skip) whole++;
       }
       for (const { l, itens: items } of moved.values()) if (!(await this._removeFromList(l, items, true))) whole -= items.length;
-      // sem conexão no meio: a janela fica com as escolhas, e o Aplicar de novo completa
-      if (s.faltou.some((x) => x.rede)) return this._saveStopped(s, whole > 0 ? `${whole} de ${n} já ${whole === 1 ? "foi alterado" : "foram alterados"}.` : "", t);
+      // sem conexão no meio, ou algo que o servidor recusou: a janela fica com as escolhas e o motivo, e o Aplicar de novo completa
+      if (s.faltou.length) return this._saveStopped(s, whole > 0 ? `${whole} de ${countOf(rows.map((r) => r.l), n, "alterado")}.` : "", t);
       this._saveEnd(s);
       if (this._saveHere(s)) closes();
       this._showToast(whole === n ? countOf(rows.map((r) => r.l), n, "alterado") : `${whole} de ${countOf(rows.map((r) => r.l), n, "alterado")}: o resto não aceita a mudança`);
