@@ -283,6 +283,7 @@ export const TaskTools = (Base) => class extends Base {
     if (f.passos !== undefined) st.setSteps(list.id, summary, f.passos, previous);
     if (f.tempo !== undefined) st.putInTasks("tempos", [{ entity_id: list.id, summary, valor: f.tempo, previous_summary: previous }]);
     if (f.dono !== undefined) st.putInTasks("quem", [{ entity_id: list.id, summary, valor: f.dono, previous_summary: previous }]);
+    if (f.nao !== undefined) st.putInTasks("nao_faz", [{ entity_id: list.id, summary, valor: f.nao, previous_summary: previous }]);
     if (f.folha !== undefined) st.putInTasks("folhas", [{ entity_id: list.id, summary, valor: f.folha, previous_summary: previous }]);
     if (f.chegar !== undefined) st.setArrive(list.id, summary, f.chegar, previous);
     // The photos go along with a rename or a move (the tools don't add or take photos: that is on the screen)
@@ -429,6 +430,7 @@ export const TaskTools = (Base) => class extends Base {
       passos: st.stepsFor(list.id, item.summary),
       tempo: st.ofTask("tempos", list.id, item.summary),
       dono: st.ofTask("quem", list.id, item.summary),
+      nao: st.ofTask("nao_faz", list.id, item.summary),
       folha: st.ofTask("folhas", list.id, item.summary),
       chegar: st.arriveFor(list.id, item.summary),
     };
@@ -457,12 +459,13 @@ export const TaskTools = (Base) => class extends Base {
         passos: f.passos ?? had.passos,
         tempo: f.tempo !== undefined ? f.tempo : had.tempo,
         dono: f.dono !== undefined ? f.dono : had.dono,
+        nao: had.nao,
         folha: f.folha !== undefined ? f.folha : had.folha,
         chegar: f.chegar ?? had.chegar,
       });
       // what the task had here goes away with it
       if (rule) this.c.recurring.setRule({ entity_id: list.id, uid: rule.uid, summary: rule.match || rule.summary, days: 0 });
-      if (!stays) this.saveExtras(list, item.summary, null, { points: 0, rooms: [], equips: [], ext: null, photos: had.photos && had.photos.length ? [] : undefined, passos: [], tempo: null, dono: null, folha: null, chegar: [] });
+      if (!stays) this.saveExtras(list, item.summary, null, { points: 0, rooms: [], equips: [], ext: null, photos: had.photos && had.photos.length ? [] : undefined, passos: [], tempo: null, dono: null, nao: null, folha: null, chegar: [] });
       await this.c.call("remove_item", { item: [keyOf(item)] }, list.id, { fica: true });
       this.c.changed();
       const now = this.extrasText(target, made || { summary, status: "needs_action" }, on);
@@ -618,7 +621,7 @@ export const TaskTools = (Base) => class extends Base {
     const [made] = await this.newItems(list, before, [item.summary]);
     const { regra: ruleDef, ext, ...rest } = had;
     if (ruleDef) this.c.recurring.setRule({ entity_id: list.id, uid: made && made.uid, summary: item.summary, ...ruleDef });
-    this.saveExtras(list, item.summary, made && made.uid, { ...rest, ext: ext || undefined, tempo: rest.tempo || undefined, dono: rest.dono || undefined, folha: rest.folha || undefined });
+    this.saveExtras(list, item.summary, made && made.uid, { ...rest, ext: ext || undefined, tempo: rest.tempo || undefined, dono: rest.dono || undefined, nao: rest.nao || undefined, folha: rest.folha || undefined });
     if (item.status === "completed" && made && has(list.features, F.UPDATE)) await this.c.call("update_item", { item: keyOf(made), status: "completed" }, list.id);
     this.c.changed();
     return `De volta em ${list.name}: ${item.summary}.${made ? ` id: ${list.id}:${keyOf(made)}` : ""}`;

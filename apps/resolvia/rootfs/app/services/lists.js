@@ -101,7 +101,7 @@ function whatTheyHad(id, items) {
     const ruleDef = r && Object.fromEntries(["days", "tipo", "dias", "dia", "mes", "cada", "desde", "uteis"].filter((k) => r[k] != null).map((k) => [k, r[k]]));
     return {
       item: { summary: i.summary, description: i.description || "", due: i.due || null, status: i.status },
-      tinha: { points: store.pointsFor(id, i.summary) || 0, rooms: store.roomsFor(id, i.summary), equips: store.equipsFor(id, i.summary), ext: store.externalFor(id, i.summary) || null, passos: store.stepsFor(id, i.summary), tempo: store.ofTask("tempos", id, i.summary), dono: store.ofTask("quem", id, i.summary), folha: store.ofTask("folhas", id, i.summary), chegar: store.arriveFor(id, i.summary), photos: store.photosFor(id, i.summary), regra: ruleDef || null },
+      tinha: { points: store.pointsFor(id, i.summary) || 0, rooms: store.roomsFor(id, i.summary), equips: store.equipsFor(id, i.summary), ext: store.externalFor(id, i.summary) || null, passos: store.stepsFor(id, i.summary), tempo: store.ofTask("tempos", id, i.summary), dono: store.ofTask("quem", id, i.summary), nao: store.ofTask("nao_faz", id, i.summary), folha: store.ofTask("folhas", id, i.summary), chegar: store.arriveFor(id, i.summary), photos: store.photosFor(id, i.summary), regra: ruleDef || null },
     };
   });
 }

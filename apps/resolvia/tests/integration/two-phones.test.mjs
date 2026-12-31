@@ -215,6 +215,32 @@ describe("2.175.0: a mesma tarefa aberta em dois celulares (RE-F01)", () => {
     for (const n of [t, `${t} em pó`]) assert.deepEqual([ana.item(SHOPPING, n).due, ana.item(SHOPPING, n).description], [data(3), "Do integral"], n);
   });
 
+  it("quem não faz a tarefa (o Dividir) acompanha o nome novo e a outra lista, e volta no Desfazer", async () => {
+    const t = name("Varrer o quintal");
+    const no = (c, list, summary) => c._stored("nao_faz", list, summary);
+    await newOne(ana, HOME, t);
+    await ana._storesInTasks("nao_faz", [{ entity_id: HOME, summary: t, valor: ["Davi"] }], "quem não faz");
+    await theySee(HOME, t);
+    beto.edits(HOME, t);
+    beto._setForm({ summary: `${t} todo` });
+    await beto._saveItem();
+    await theySee(HOME, `${t} todo`);
+    assert.deepEqual([no(ana, HOME, `${t} todo`), no(ana, HOME, t)], [["Davi"], null], "o nome novo");
+    beto.edits(HOME, `${t} todo`);
+    beto._setForm({ target: GOOGLE });
+    await beto._saveItem();
+    await theySee(GOOGLE, `${t} todo`);
+    assert.deepEqual(no(ana, GOOGLE, `${t} todo`), ["Davi"], "a outra lista");
+    beto.edits(GOOGLE, `${t} todo`);
+    await beto._deleteItem();
+    await some(GOOGLE, `${t} todo`);
+    await ana.leTudo();
+    assert.equal(no(ana, GOOGLE, `${t} todo`), null, "apagada, nada fica");
+    await beto.undos.at(-1).run();
+    await theySee(GOOGLE, `${t} todo`);
+    assert.deepEqual(no(ana, GOOGLE, `${t} todo`), ["Davi"], "o Desfazer");
+  });
+
   it("os anexos se somam: o que cada um pôs fica, o que um tirou não volta", async () => {
     const t = name("Consertar o portão");
     const [a, b, c1, d] = [await photo(), await photo(), await photo(), await photo()];

@@ -54,6 +54,14 @@ export const SplitMixin = (Base) =>
       await this._storesInTasks("quem", [{ entity_id: listId, summary, valor: now, ...(previous != null ? { previous_summary: previous } : {}) }], "de quem é");
     }
 
+    /** Quem não faz a tarefa (o _doesNotDo) acompanha o nome novo e a outra lista, e volta com o Desfazer. */
+    async _saveTaskNot(listId, summary, g, previous = null) {
+      const now = g.nao || [];
+      const before = g.naoOrig || [];
+      if (JSON.stringify(now) === JSON.stringify(before) && !(previous && before.length)) return;
+      await this._storesInTasks("nao_faz", [{ entity_id: listId, summary, valor: now, ...(previous != null ? { previous_summary: previous } : {}) }], "quem não faz");
+    }
+
     /** O campo do Editar tarefa e da Nova tarefa. */
     _renderOwnerField(f) {
       if (!this._splitOn() || f.mirrored) return nothing;

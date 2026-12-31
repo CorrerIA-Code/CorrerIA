@@ -1206,6 +1206,14 @@ describe("2.101.0: what only the screen did", () => {
     const blank = setup({ lists: [{ id: "todo.x", name: "X", features: ALL, items: [] }], extras: { runSuggest: async () => ({}) } });
     assert.match(await blank.run("comece_por_aqui", { de_novo: true }), /Nenhuma tarefa pendente/);
   });
+  it("quem não faz a tarefa (o Dividir) acompanha o nome novo e a outra lista", async () => {
+    for (const [change, where, name] of [[{ texto: "Varrer tudo" }, "todo.x", "Varrer tudo"], [{ mover_para: "Y" }, "todo.y", "Varrer"]]) {
+      const s = setup({ lists: [{ id: "todo.x", name: "X", features: ALL, items: [{ uid: "a", summary: "Varrer", status: "needs_action" }] }, { id: "todo.y", name: "Y", features: ALL, items: [] }] });
+      s.store.putInTasks("nao_faz", [{ entity_id: "todo.x", summary: "Varrer", valor: ["Beto"] }]);
+      await s.run("editar_tarefa", { id: "todo.x:a", ...change });
+      assert.deepEqual([s.store.ofTask("nao_faz", where, name), s.store.ofTask("nao_faz", "todo.x", "Varrer")], [["Beto"], null]);
+    }
+  });
   it("com outra de mesmo nome na lista, a que ganha outro nome ou vai para outra lista não leva o que é da que ficou", async () => {
     const items = [{ uid: "a", summary: "Ligar para a oficina", status: "needs_action" }, { uid: "b", summary: "Ligar para a oficina", status: "needs_action" }];
     for (const [change, where, name] of [[{ texto: "Ligar amanhã" }, "todo.x", "Ligar amanhã"], [{ mover_para: "Y" }, "todo.y", "Ligar para a oficina"]]) {
