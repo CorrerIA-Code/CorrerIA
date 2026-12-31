@@ -241,6 +241,21 @@ describe("chat: sending and the cards", () => {
     assert.equal(api.calls.length, 2, "a card done is not done twice");
   });
 
+  it("a conexão que caiu depois de criar: tocar de novo no cartão é o mesmo pedido, e não outro compromisso", async () => {
+    let fails = true;
+    const api = fakeApi({ createEvent: () => { if (fails) throw new Error("Sem conexão."); } });
+    const p = new Panel({ api });
+    p._setChat({ messages: [{ role: "ia", text: "", actions: ["Dentista", "Natação"].map((title) => ({ tipo: "evento", titulo: title, data: "2026-11-20", state: "todo" })) }] });
+    await p._chatDo(0, 0);
+    assert.deepEqual([p._chatState().messages[0].actions[0].state, p._chatState().messages[0].actions[0].note], ["failed", "Sem conexão."]);
+    fails = false;
+    await p._chatDoAll(0);
+    const [first, again, other] = api.calls.map((c) => c[3]);
+    assert.ok(first.pedido);
+    assert.deepEqual([first.deNovo, again, other.deNovo], [false, { pedido: first.pedido, deNovo: true }, false]);
+    assert.notEqual(other.pedido, first.pedido);
+  });
+
   it("Fazer todas does each card not done yet, in order", async () => {
     const api = fakeApi({ setCheck: () => ({}) });
     const p = new Panel({ api });

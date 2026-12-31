@@ -162,14 +162,16 @@ export const ChatMixin = (Base) =>
       const a = ((this._chatState().messages[k] || {}).actions || [])[j];
       if (!a || a.state === "done" || a.state === "doing") return;
       if (a.tipo === "abrir") return void window.abreCaminho.ir(a.caminho, this._screenMap()); // a Conversa fecha e a tela aparece
-      this._setAction(k, j, { state: "doing", note: "" });
+      // o número do cartão: se a resposta se perde, tocar de novo é o mesmo pedido, e o compromisso não entra em dobro
+      const request = a.pedido || `${Date.now()}-${Math.random()}`;
+      this._setAction(k, j, { state: "doing", note: "", pedido: request });
       let note = "";
       try {
         if (a.tipo === "evento") {
           const target = this._defaultCal();
           if (!target) throw new Error("Nenhum calendário para criar compromissos.");
           const ev = this._eventFromForm({ title: a.titulo, date: a.data, endDate: "", allDay: !a.inicio, start: a.inicio || "", end: a.inicio ? a.fim || plus1h(a.inicio) : "", repeat: "", rrule: "", location: "", notes: "" });
-          await this.api.createEvent(target, ev);
+          await this.api.createEvent(target, ev, { pedido: request, deNovo: !!a.pedido });
           note = clip((this._cal(target) || {}).name || "", 30);
         } else {
           const r = await this.api.setCheck(a.id, true, a.tipo === "tomei" ? "remedio" : "rotina");
