@@ -99,7 +99,8 @@ describe("parseChatActions", () => {
     assert.deepEqual(out, [{ tipo: "adicionar", lista: "todo.casa", nome: "Casa", item: "Pilhas", prazo: null }]);
   });
   it(`at most ${MAX_ACTIONS}; a single string with lines also works`, () => {
-    assert.equal(parseChatActions(Array.from({ length: 15 }, (_, i) => `adicionar | Casa | item ${i}`), c).length, MAX_ACTIONS);
+    assert.equal(parseChatActions(Array.from({ length: 40 }, (_, i) => `adicionar | Casa | item ${i}`), c).length, 40, "a lista de compras ditada entra inteira");
+    assert.equal(parseChatActions(Array.from({ length: MAX_ACTIONS + 5 }, (_, i) => `adicionar | Casa | item ${i}`), c).length, MAX_ACTIONS);
     assert.equal(parseChatActions("adicionar | Casa | a\nadicionar | Casa | b", c).length, 2);
     assert.deepEqual(parseChatActions(null, c), []);
   });

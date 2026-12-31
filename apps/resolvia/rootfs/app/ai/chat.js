@@ -10,7 +10,7 @@ import { cleanMessages, isDate, oneLine, whenText } from "../shared/chat-text.js
 
 const MAX_LISTS = 40;
 const MAX_ITEMS = 250;
-export const MAX_ACTIONS = 10;
+export const MAX_ACTIONS = 500; // como no CronologIA: a lista que a pessoa pediu entra inteira
 
 export const CHAT_STRUCTURE = {
   resposta: {
