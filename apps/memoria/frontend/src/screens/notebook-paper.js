@@ -126,8 +126,7 @@ export const NotebookPaper = (Base) => class extends Base {
     const auto = !first && this._view().name === "now" && !this._peek;
     // Time for another notebook, but never while the page is open for writing:
     // it switches once the keyboard closes.
-    const ta = this.renderRoot && this.renderRoot.querySelector("textarea.ink");
-    if (auto && ta && this.renderRoot.activeElement === ta) return;
+    if (auto && this._inkFocused()) return; // também na página da direita do caderno aberto
     this._slotKey = key;
     this._choice = null;
     this._scrollChip = true;
@@ -211,8 +210,8 @@ export const NotebookPaper = (Base) => class extends Base {
     const to = { block: pad.block, page: target };
     if (this._spread()) {
       // the open notebook of a wide screen: the sheet changes without the turning
-      const ta = this.renderRoot.querySelector("textarea.ink");
-      if (ta && this.renderRoot.activeElement === ta && target !== "new") ta.blur();
+      const ta = this._inkFocused();
+      if (ta && target !== "new") ta.blur();
       this._setPad(to);
       if (target === "new") this.updateComplete.then(() => (this.renderRoot.querySelector("textarea.ink") || { focus() {} }).focus({ preventScroll: true }));
       return;

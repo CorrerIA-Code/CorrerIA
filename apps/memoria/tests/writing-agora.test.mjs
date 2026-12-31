@@ -1,0 +1,92 @@
+// Quem escreve no Agora (frontend/src/screens/notebook-paper.js, components/ink.js e core/save.js), sem navegador: a hora de outro bloco não troca a
+// folha debaixo das mãos, a folha nova aberta com o teclado, marcar com a conexão caída e o campo que some com o foco nele. Uma casa inventada.
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import "./_lit.mjs";
+import { server, with_ } from "./_screen.mjs";
+import { buildSchedule } from "../rootfs/app/services/schedule.js";
+import { byCreated } from "../frontend/src/helpers/util.js";
+
+const { NotebookPaper } = await import("../frontend/src/screens/notebook-paper.js");
+const { InkMixin } = await import("../frontend/src/components/ink.js");
+const { SaveMixin } = await import("../frontend/src/core/save.js");
+
+/** Um editor da folha: `part` é a página do caderno aberto (l, a esquerda; r, a direita). */
+const editor = (part = "") => ({ dataset: { part }, value: "", selectionStart: 0, selectionEnd: 0, scrollTop: 0, matches: (s) => s === "textarea.ink", focus() {}, blur() {}, setSelectionRange() {} });
+
+/** O Agora às 8 h, com o Treino (às 8 h) aberto na última folha e o Mercado para as 9 h. */
+class Notebook extends with_(NotebookPaper, InkMixin, SaveMixin) {
+  constructor(responses = {}) {
+    super();
+    this.api = server(responses).api;
+    this._online = true;
+    this._now = new Date(2026, 4, 12, 8, 0).getTime();
+    this._data = {
+      periods: {},
+      app: {},
+      blocks: [{ id: "treino", name: "Treino", times: ["08:00"], order: 0 }, { id: "mercado", name: "Mercado", times: ["09:00"], order: 1 }],
+      pages: [
+        { id: "t1", block: "treino", text: "Aquecer\nCorrer", times: [], created: 1, updated: 1 },
+        { id: "m1", block: "mercado", text: "☐ Pão\n☐ Leite\n☐ Ovos", times: [], created: 2, updated: 1 },
+      ],
+      marks: {},
+      wifi: {},
+    };
+    for (const p of this._data.pages) this._confirms(p);
+    this.editores = [editor()];
+    this.renderRoot = { activeElement: null, querySelector: () => this.editores[0], querySelectorAll: () => this.editores };
+    this._slotKey = null;
+    this._tickAt(8, 0);
+    this._pad = this._nowPad();
+  }
+  _view() {
+    return { name: "now" };
+  }
+  _schedule() {
+    return buildSchedule(this._data);
+  }
+  _page(id) {
+    return this._data.pages.find((p) => p.id === id);
+  }
+  _pagesOf(b) {
+    return this._data.pages.filter((p) => p.block === b).sort(byCreated);
+  }
+  _block(id) {
+    return this._data.blocks.find((b) => b.id === id);
+  }
+  _putPage(p) {
+    this._data = { ...this._data, pages: [...this._data.pages.filter((x) => x.id !== p.id), p] };
+  }
+  _fullOn() {
+    return false;
+  }
+  _spread() {
+    return this.editores.length > 1;
+  }
+  /** O relógio da tela chega a esta hora. */
+  _tickAt(h, m) {
+    const real = Date.now;
+    Date.now = () => new Date(2026, 4, 12, h, m).getTime();
+    try {
+      this._tick();
+    } finally {
+      Date.now = real;
+    }
+  }
+}
+
+describe("a hora de outro bloco com alguém escrevendo no Agora", () => {
+  it("a folha não troca enquanto se escreve, também na página da direita do caderno aberto; troca quando a escrita acaba", () => {
+    for (const parts of [[""], ["l", "r"]]) {
+      const c = new Notebook();
+      assert.deepEqual(c._pad, { block: "treino", page: "t1" });
+      c.editores = parts.map(editor);
+      c.renderRoot.activeElement = c.editores.at(-1);
+      c._tickAt(9, 0);
+      assert.deepEqual(c._pad, { block: "treino", page: "t1" }, `${parts.length} páginas`);
+      c.renderRoot.activeElement = null;
+      c._tickAt(9, 1);
+      assert.deepEqual(c._pad, { block: "mercado", page: "m1" });
+    }
+  });
+});
