@@ -90,6 +90,15 @@ class InList(Base):
             raise self.failure[name]
         return {"na_lista": name in self.na}
 
+    def test_o_nome_comprido_tambem_aparece_na_lista(self):
+        """O EconomIA devolve o nome inteiro (até 200 letras), e o de antes só as 120 primeiras: nos dois o carrinho fica pintado."""
+        long_one = "Sabão líquido de exemplo para roupas brancas e coloridas, " + "com perfume suave e refil econômico, " * 3
+        for cut in (200, 120):
+            S._item_list.clear()
+            self.items[0]["name"] = long_one.strip()
+            with mock.patch.object(S, "economia_request", lambda method, query="", body=None, due_date=8, cut=cut: {"na_lista": [body["nomes"][0][:cut]]}):
+                self.assertEqual(S.list_check(self.items), {self.items[0]["id"]}, cut)
+
     def test_pergunta_uma_vez_e_lembra(self):
         self.assertEqual(S.known_list(self.items), set(), "antes da primeira resposta, ninguém")
         self.assertEqual(S.list_check(self.items), {"con-2"})

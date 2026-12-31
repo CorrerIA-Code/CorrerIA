@@ -14,6 +14,7 @@ from integrations import apps as integrations_apps, gerencia, memoria
 from services import devices, enabled, news
 import settings
 from shared.app_link import read_link
+from shared.text_sizes import NAME
 
 # As compras no EconomIA: na ficha de um consumível, o que ele sabe dele (se está na lista de compras, as últimas compras e a Reposição) e
 # os botões Pôr na lista e Repor. O EconomIA grava share/economia/integracao.json (url, ip_url, chave, compras) só com Consumíveis do
@@ -227,7 +228,8 @@ def _list_ask_all(items: list) -> bool:
         if not isinstance(na, list):
             return False
         for it in part:
-            list_remember(it, " ".join(it["name"].split())[:120] in na, since)
+            name = " ".join(it["name"].split())
+            list_remember(it, name[:NAME] in na or name[:120] in na, since)  # um EconomIA de antes devolve só as 120 primeiras letras
     return True
 
 
