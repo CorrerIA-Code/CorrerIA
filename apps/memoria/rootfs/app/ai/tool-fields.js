@@ -14,6 +14,7 @@ export const SHEET = {
 };
 export const TIMES = { type: "array", items: { type: "string" }, description: "Horários HH:MM, como 07:00 e 22:30." };
 export const ARCHIVED = { type: "boolean", description: "true: inclui os blocos arquivados." };
+export const STAYS = { type: "integer", minimum: 0, maximum: 1440, description: "Fica no Agora: por quantos minutos o horário vale, de 5 em 5 (60: 1 hora). 0: até o próximo." };
 export const OWNER_FIELD = { type: "string", description: "De quem é: o nome de uma pessoa da casa (só ela vê o bloco no Agora); vazio ou Todos: de todos." };
 export const BLOCK_FIELDS = {
   categoria: { type: "string", description: "O id ou o nome da categoria." },
@@ -22,6 +23,8 @@ export const BLOCK_FIELDS = {
   papel: { type: "string", enum: PAPERS },
   periodos: { type: "array", items: { type: "string", enum: PERIOD_IDS }, description: "Quando abre sozinho: manha, tarde e noite." },
   horarios: { ...TIMES, description: "Horários exatos em que abre sozinho (HH:MM)." },
+  fica_no_agora: STAYS,
+  so_eu_vejo: { type: "boolean", description: "true: só quem pede vê o bloco, na tela do MemorIA. Ele some daqui e das outras pessoas, e só essa pessoa desliga, pela tela. Use só quando ela pedir para esconder o bloco dos outros." },
   // Só com Usar cômodos e Usar equipamentos ligados em Integrações › InventarIA
   comodos: { type: "array", items: { type: "string" }, maxItems: 40, description: "Os cômodos do InventarIA (nome ou id); lista vazia tira. Só com Cômodos do InventarIA ligado." },
   equipamentos: { type: "array", items: { type: "string" }, maxItems: 10, description: "Os equipamentos do InventarIA (nome ou id); lista vazia tira. Só com Equipamentos do InventarIA ligado." },

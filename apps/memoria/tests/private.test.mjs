@@ -263,6 +263,14 @@ describe("no servidor", () => {
     const back = await until(() => src(beto, "block_restored")[0]);
     assert.deepEqual([back.block.name, back.block.so, back.pages.length], ["Diário", undefined, 2]);
     assert.equal((await beto("bootstrap")).data.blocks.length, 4);
+
+    // pedido pelo CorrerIA, o bloco é de quem pediu: some do Beto e do próprio CorrerIA; quem não é da casa não esconde nada
+    const asks = async (pessoa, so_eu_vejo = true) => (await (await fetch(`${c.url}/api/integracao/ferramentas`, { method: "POST", headers: { authorization: `Bearer ${info.chave}`, "x-app": "CorrerIA", "content-type": "application/json" }, body: JSON.stringify({ nome: "editar_bloco", argumentos: { bloco: IDEAS, so_eu_vejo }, pessoa }) })).json());
+    for (const p of [undefined, { nome: "Carla" }]) assert.match((await asks(p)).erro, /^Não sei qual é o login de quem pede/);
+    assert.match((await asks({ id: "person.ana", nome: "Ana" }, false)).erro, /quem ligou desliga na tela/);
+    assert.match((await asks({ id: "person.ana", nome: "Ana" })).texto, /^Bloco alterado: Diário · .*Agora só quem pediu vê o bloco/);
+    assert.deepEqual([(await beto("bootstrap")).data.blocks.length, (await ana("bootstrap")).data.blocks.find((b) => b.id === IDEAS).so], [3, "u-ana"]);
+    assert.ok((await uses("ler_bloco", { bloco: IDEAS })).erro);
     await c.para();
   });
 

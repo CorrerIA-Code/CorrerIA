@@ -50,6 +50,7 @@ Numa instalação nova, isso começa desligado: ligue **Controle por pessoa** em
 
 - Só o seu login do Home Assistant vê o bloco: em Blocos, Folhas, Agora, Tela cheia, Relatório, Gráficos, Exportar e **Apagados**. Ele fica com a marca «só eu vejo».
 - O CorrerIA, o CronologIA, o InventarIA, os sensores e o Gemini Notebook não leem o bloco, nem quando é você quem pergunta. A Conversa do MemorIA, no seu login, lê.
+- Dá para ligar também pela Conversa do CorrerIA. A partir daí o CorrerIA não vê mais o bloco, e quem desliga é você, aqui.
 - Ligar escolhe você no **De quem é**. Escolher outra pessoa, ou **Todos**, desliga.
 - O backup e as versões anteriores guardam tudo. Quem administra o Home Assistant alcança esses arquivos.
 - Quem importa um arquivo ou restaura um backup não apaga nem abre os blocos **Só eu vejo** das outras pessoas. O **Começar do zero** apaga todos.

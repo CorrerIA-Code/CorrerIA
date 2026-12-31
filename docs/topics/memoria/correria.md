@@ -4,8 +4,8 @@
 
 - O resumo: os blocos, de quem é cada um, as últimas folhas e o bloco do momento de quem pergunta. E **o que abre sozinho hoje** para todos.
 - Buscar nas folhas, com uma ou mais palavras, também num bloco, numa categoria ou num período, e ler um bloco ou uma folha.
-- Criar uma folha, acrescentar no fim, editar (o texto inteiro, um trecho, os horários ou mover para outro bloco), adicionar um link e apagar.
-- Criar, ajustar e apagar blocos e categorias, e mudar de uma vez a categoria e de quem é de vários blocos.
+- Criar uma folha, acrescentar no fim, editar (o texto inteiro, um trecho, os horários, o **Fica no Agora** ou mover para outro bloco), adicionar um link e apagar.
+- Criar, ajustar e apagar blocos e categorias, e mudar de uma vez a categoria e de quem é de vários blocos. Nos ajustes do bloco entram também o **Fica no Agora**, o **Gemini Notebook** e o **Só eu vejo** («deixa o Diário só para mim»).
 - Marcar uma linha com caixa da folha de agora, só desta vez.
 - Pôr os ingredientes de uma receita na lista do EconomIA («põe os ingredientes do bolo na lista») e ver ou mudar o **Cardápio da semana** («o que tem para jantar hoje?»).
 - Ver e mudar as **opções** e **fazer um backup** na pasta share.

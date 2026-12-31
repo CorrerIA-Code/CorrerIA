@@ -201,6 +201,7 @@ Numa instalação nova, isso começa desligado: ligue **Controle por pessoa** em
 
 - Só o seu login do Home Assistant vê o bloco: em Blocos, Folhas, Agora, Tela cheia, Relatório, Gráficos, Exportar e **Apagados**. Ele fica com a marca «só eu vejo».
 - O CorrerIA, o CronologIA, o InventarIA, os sensores e o Gemini Notebook não leem o bloco, nem quando é você quem pergunta. A Conversa do MemorIA, no seu login, lê.
+- Dá para ligar também pela Conversa do CorrerIA. A partir daí o CorrerIA não vê mais o bloco, e quem desliga é você, aqui.
 - Ligar escolhe você no **De quem é**. Escolher outra pessoa, ou **Todos**, desliga.
 - O backup e as versões anteriores guardam tudo. Quem administra o Home Assistant alcança esses arquivos.
 - Quem importa um arquivo ou restaura um backup não apaga nem abre os blocos **Só eu vejo** das outras pessoas. O **Começar do zero** apaga todos.
@@ -543,8 +544,8 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 
 - O resumo: os blocos, de quem é cada um, as últimas folhas e o bloco do momento de quem pergunta. E **o que abre sozinho hoje** para todos.
 - Buscar nas folhas, com uma ou mais palavras, também num bloco, numa categoria ou num período, e ler um bloco ou uma folha.
-- Criar uma folha, acrescentar no fim, editar (o texto inteiro, um trecho, os horários ou mover para outro bloco), adicionar um link e apagar.
-- Criar, ajustar e apagar blocos e categorias, e mudar de uma vez a categoria e de quem é de vários blocos.
+- Criar uma folha, acrescentar no fim, editar (o texto inteiro, um trecho, os horários, o **Fica no Agora** ou mover para outro bloco), adicionar um link e apagar.
+- Criar, ajustar e apagar blocos e categorias, e mudar de uma vez a categoria e de quem é de vários blocos. Nos ajustes do bloco entram também o **Fica no Agora**, o **Gemini Notebook** e o **Só eu vejo** («deixa o Diário só para mim»).
 - Marcar uma linha com caixa da folha de agora, só desta vez.
 - Pôr os ingredientes de uma receita na lista do EconomIA («põe os ingredientes do bolo na lista») e ver ou mudar o **Cardápio da semana** («o que tem para jantar hoje?»).
 - Ver e mudar as **opções** e **fazer um backup** na pasta share.

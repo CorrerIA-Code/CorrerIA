@@ -207,6 +207,47 @@ test("editar_folha: o que a pessoa escreveu há pouco vira uma versão antes de 
   assert.equal(s.page(id).text, "Lista\n- Café\n- Pão");
 });
 
+test("fica_no_agora: no bloco e na folha, só com um horário; sem horário nenhum, o tempo sai junto, como na tela", () => {
+  const s = house();
+  const block = () => s.block("ingles00001"), sheet = () => s.page("pg000000003");
+  assert.match(run(s, "editar_bloco", { bloco: "Inglês", fica_no_agora: 90 }).texto, /abre às 19:30 · fica 1 h 30 no Agora/);
+  assert.equal(block().dur, 90);
+  run(s, "editar_bloco", { bloco: "Inglês", cor: "coral" });
+  assert.equal(block().dur, 90, "mudar outra coisa não mexe nele");
+  assert.doesNotMatch(run(s, "editar_bloco", { bloco: "Inglês", horarios: [] }).texto.split("Antes")[0], /no Agora/);
+  assert.equal(block().dur, undefined);
+  bad(s, "editar_bloco", { bloco: "Inglês", fica_no_agora: 60 }, /só vale com um horário/);
+  bad(s, "editar_bloco", { bloco: "Mercado", fica_no_agora: 7 }, /de 5 em 5/);
+  assert.equal(s.block(run(s, "novo_bloco", { nome: "Treino", horarios: ["07:00"], fica_no_agora: 60 }).events[0].block.id).dur, 60);
+  assert.match(run(s, "editar_folha", { folha: "pg000000003", horarios: ["08:00"], fica_no_agora: 45 }).texto, /^Alterada \(horários 08:00; fica 45 min no Agora\)/);
+  assert.equal(sheet().dur, 45);
+  run(s, "editar_folha", { folha: "pg000000003", fica_no_agora: 0 });
+  assert.deepEqual([sheet().dur, sheet().times], [undefined, ["08:00"]]);
+  run(s, "editar_folha", { folha: "pg000000003", fica_no_agora: 30 });
+  run(s, "editar_folha", { folha: "pg000000003", horarios: [] });
+  assert.equal(sheet().dur, undefined);
+});
+
+test("gemini_notebook e so_eu_vejo: só com o que cada um precisa, e nunca os dois juntos", () => {
+  const s = house();
+  const ask = (args, more = {}) => callTool("editar_bloco", { bloco: "Mercado", ...args }, { store: s, now: NOW, notebook: () => ({}), pessoa: "Ana", login: "u-ana", ...more });
+  const no = (args, more, re) => assert.throws(() => ask(args, more), (err) => err instanceof ToolError && re.test(err.message));
+  assert.match(ask({ gemini_notebook_sozinho: true }).texto, /vai para o Gemini Notebook quando muda/);
+  assert.deepEqual([s.block("mercado0001").nb, s.block("mercado0001").nb_auto], [true, true]);
+  no({ gemini_notebook: true }, { notebook: null }, /não está conectado no CorrerIA/);
+  no({ so_eu_vejo: true, gemini_notebook: true }, {}, /não vai para o Gemini Notebook/);
+  no({ so_eu_vejo: true }, { login: "" }, /Não sei qual é o login/);
+  assert.match(ask({ so_eu_vejo: true }).texto, /Agora só quem pediu vê o bloco/);
+  const b = s.block("mercado0001");
+  assert.deepEqual([b.so, b.owner, b.nb, b.nb_auto], ["u-ana", "Ana", undefined, undefined]);
+  const fields = (on) => Object.keys(listTools(on).ferramentas.find((f) => f.nome === "editar_bloco").entrada.properties).filter((k) => k.startsWith("gemini"));
+  assert.deepEqual([fields(), fields({ notebook: false })], [["gemini_notebook", "gemini_notebook_sozinho"], []]);
+  const alone = house();
+  alone.data.app.owners_off = true; // sem o Controle por pessoa, a chave também não está na tela
+  no({ so_eu_vejo: true }, { store: alone }, /Controle por pessoa/);
+  assert.equal("so_eu_vejo" in listTools({ responsaveis: false }).ferramentas.find((f) => f.nome === "novo_bloco").entrada.properties, false);
+});
+
 test("editar_folha: the whole text, a piece (a whole line goes with its break), times and moving", () => {
   const s = house();
   let out = run(s, "editar_folha", { folha: "pg000000001", trocar: "- Café", por: "" });

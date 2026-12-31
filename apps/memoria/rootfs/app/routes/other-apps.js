@@ -40,8 +40,12 @@ export async function handleTools(req, res) {
   // De quem é: the person who asks, as a person of the house (by the id, person.ana, or the name)
   const house = await peopleSafe();
   let who = "";
+  let login = ""; // o do Home Assistant, para o Só eu vejo: só de quem não se confunde com outra pessoa
   if (body.pessoa && typeof body.pessoa === "object") {
-    const p = house && (house.find((x) => x.id === body.pessoa.id) || house.find((x) => sameName(x.name, body.pessoa.nome)));
+    const byId = house && house.find((x) => x.id === body.pessoa.id);
+    const same = house ? house.filter((x) => sameName(x.name, body.pessoa.nome)) : [];
+    const p = byId || same[0];
+    login = (byId || same.length === 1) && p.user_id ? p.user_id : "";
     who = p ? p.name : house && house.length ? "" : String(body.pessoa.nome || "").replace(/\s+/g, " ").trim().slice(0, 80);
   }
   try {
@@ -59,7 +63,7 @@ export async function handleTools(req, res) {
         ? { texto: await putOnList(outside, body.argumentos, shoppingOn() ? purchases : null), events: [] }
         : body.nome === "receita_do_link"
         ? await linkRecipe(outside, body.argumentos, store.data.app.receita_on === true ? { ler: recipeOf, foto: recipePhoto, autor: (fn) => store.withAuthor(who || person, fn) } : null)
-        : await store.withAuthor(who || person, () => callTool(body.nome, body.argumentos, { store: outside, pessoa: who, people: house && house.map((p) => ({ id: p.id, name: p.name })), aplicar: applySettings, backup: makeBackup, vencendo: expiring, inv: invCtx(), hist: () => historyFor(historyLog.estado(), store.data), notebook: nbOn() ? sendToNotebook : null }));
+        : await store.withAuthor(who || person, () => callTool(body.nome, body.argumentos, { store: outside, pessoa: who, login, people: house && house.map((p) => ({ id: p.id, name: p.name })), aplicar: applySettings, backup: makeBackup, vencendo: expiring, inv: invCtx(), hist: () => historyFor(historyLog.estado(), store.data), notebook: nbOn() ? sendToNotebook : null }));
     for (const ev of out.events) broadcast(ev);
     sendJson(res, 200, { texto: out.texto });
     if (body.nome === "agora") return; // The Agora of the CorrerIA asks every minute: not a use

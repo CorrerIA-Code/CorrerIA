@@ -9,9 +9,9 @@
 // shows the block of the moment for the person who asks, like the Agora of the screen.
 //
 // Each tool: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. callTool() returns {texto, events}.
-import { PERIODS, PAPERS, ahead, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence } from "../services/schedule.js";
+import { PERIODS, PAPERS, ahead, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence, durOk, fmtDur } from "../services/schedule.js";
 import { ONLY_WITH, featuresOf, listTools } from "./tool-list.js";
-import { PERIOD_IDS, obj, DATE, BLOCK, SHEET, TIMES, ARCHIVED, OWNER_FIELD, BLOCK_FIELDS, INV_FILTER } from "./tool-fields.js";
+import { PERIOD_IDS, obj, DATE, BLOCK, SHEET, TIMES, ARCHIVED, OWNER_FIELD, BLOCK_FIELDS, INV_FILTER, STAYS } from "./tool-fields.js";
 import { spokenOf, parseLinks, linksToText, normalizeUrl } from "../helpers/links.js";
 import { firstLine, appendText, appendLink, freeColor, checkOf, sheetRank, whereFound, putPhotos, photoExcerpt } from "../helpers/writing.js";
 import { withWhatHas, sheetItems } from "../services/ingredients.js";
@@ -129,7 +129,7 @@ export const TOOLS = [
     grava: true,
     descricao:
       "Muda uma folha (só o que vier): texto troca o texto inteiro (mande o texto completo, com os links); trocar e por trocam " +
-      "um trecho exato por outro (por vazio apaga o trecho); horarios define os horários (lista vazia tira); mover_para leva a " +
+      "um trecho exato por outro (por vazio apaga o trecho); horarios define os horários (lista vazia tira) e fica_no_agora, por quanto tempo eles valem; mover_para leva a " +
       "folha para outro bloco; foto e o_que_ha corrigem o que a busca sabe de uma foto da folha.",
     entrada: obj({
       ...SHEET,
@@ -137,6 +137,7 @@ export const TOOLS = [
       trocar: { type: "string", description: "Um trecho exato do texto de agora." },
       por: { type: "string", description: "O que entra no lugar do trecho (vazio apaga)." },
       horarios: TIMES,
+      fica_no_agora: STAYS,
       mover_para: { type: "string", description: "O id ou o nome do bloco para onde a folha vai." },
       foto: { type: "string", description: "O id de uma foto do texto: ab12cd3h, em «[Foto ab12cd3h]»." },
       o_que_ha: { type: "string", description: "O que há nessa foto, em poucas palavras, para o Procurar achar (vazio tira)." },
@@ -192,6 +193,8 @@ export const TOOLS = [
         categoria: { type: "string", description: "O id ou o nome da categoria; vazio tira." },
         arquivado: { type: "boolean", description: "true arquiva o bloco; false desarquiva." },
         cardapio: { type: "boolean", description: "true liga o Cardápio da semana neste bloco de receitas; false desliga." },
+        gemini_notebook: { type: "boolean", description: "true deixa o bloco ir para o Gemini Notebook (memoria_mandar_ao_notebook manda); false desliga: o que já foi fica lá." },
+        gemini_notebook_sozinho: { type: "boolean", description: "true manda o bloco de novo ao Gemini Notebook quando ele mudar; liga também o gemini_notebook." },
         parado_depois_de: { type: "integer", minimum: IDLE_RANGE[0], maximum: IDLE_RANGE[1], description: `Com quantos dias sem escrever o bloco conta como parado nos Gráficos (${IDLE_DAYS} de início).` },
         usar_antes_de_vencer: { type: "integer", minimum: DUE_RANGE[0], maximum: DUE_RANGE[1], description: `No cardápio, as receitas do que vence em até quantos dias (${DUE_DAYS} de início).` },
       },
@@ -849,6 +852,8 @@ function editSheet(store, a) {
     change.times = times(a.horarios);
     said.push(change.times.length ? `horários ${change.times.join(", ")}` : "sem horários");
   }
+  Object.assign(change, stays(a, change.times && page.dur, (change.times || page.times).length > 0));
+  if (has(a, "fica_no_agora")) said.push(change.dur ? `fica ${fmtDur(change.dur)} no Agora` : "fica no Agora até o próximo");
   let target = null;
   if (has(a, "mover_para") && oneLine(a.mover_para, 200)) {
     target = findBlock(store, a.mover_para);
@@ -863,7 +868,7 @@ function editSheet(store, a) {
   }
   if (!said.length && !Object.keys(change).length) {
     if (target) throw new ToolError(`A folha já está no bloco ${target.name}.`);
-    throw new ToolError("Diga o que muda: texto, trocar e por, horarios, mover_para ou foto e o_que_ha.");
+    throw new ToolError("Diga o que muda: texto, trocar e por, horarios, fica_no_agora, mover_para ou foto e o_que_ha.");
   }
   const before = store.block(page.block).name;
   if (photo) store.saveFoto(page.id, photo, a.o_que_ha);
@@ -894,7 +899,28 @@ function deleteSheet(store, a) {
 }
 
 /** The fields of a block that came (novo_bloco, editar_bloco), checked. */
-function blockFields(store, a, existing, people, inv = null) {
+/** O Fica no Agora pedido ({dur}, ou {} sem mudança), como na tela: só com um horário; sem nenhum, o tempo que havia sai junto. */
+function stays(a, before, opensAlone) {
+  if (!has(a, "fica_no_agora")) return before && !opensAlone ? { dur: 0 } : {};
+  const dur = a.fica_no_agora;
+  if (dur !== 0 && !durOk(dur)) throw new ToolError("fica_no_agora: de 5 a 1440 minutos, de 5 em 5; ou 0, até o próximo.");
+  if (dur && !opensAlone) throw new ToolError("O fica_no_agora só vale com um horário: mande também quando abre.");
+  return { dur };
+}
+
+/** Só eu vejo, como o Ajustes do bloco: o bloco passa a ser de quem pede (login: o do Home Assistant, da pessoa da casa). */
+function mineOnly(store, a, { login = "", pessoa: person = "" }) {
+  if (!has(a, "so_eu_vejo")) return {};
+  if (!ownersOn(store)) throw new ToolError(OWNERS_OFF);
+  if (typeof a.so_eu_vejo !== "boolean") throw new ToolError("so_eu_vejo: true (só quem pede vê).");
+  if (!a.so_eu_vejo) throw new ToolError("Um bloco Só eu vejo não aparece aqui: quem ligou desliga na tela do MemorIA, no Ajustes do bloco.");
+  if (!login) throw new ToolError("Não sei qual é o login de quem pede: ligue o Só eu vejo na tela do MemorIA, no Ajustes do bloco.");
+  if (a.gemini_notebook || a.gemini_notebook_sozinho) throw new ToolError("Um bloco Só eu vejo não vai para o Gemini Notebook, que é da casa. Mande um ou o outro.");
+  return { so: login, owner: person };
+}
+
+function blockFields(store, a, existing, people, ctx = {}) {
+  const { inv = null } = ctx;
   const out = {};
   if (has(a, "nome")) {
     const name = oneLine(a.nome, NAME);
@@ -910,7 +936,8 @@ function blockFields(store, a, existing, people, inv = null) {
   if (has(a, "comodos")) out.rooms = invList(inv, "rooms", a.comodos);
   if (has(a, "equipamentos")) out.equips = invList(inv, "equips", a.equipamentos);
   if (!existing && !out.color) out.color = freeColor(store.data.blocks, COLORS, "lilas");
-  return out;
+  const when = { periods: [], times: [], ...existing, ...out };
+  return Object.assign(out, stays(a, (out.periods || out.times) && when.dur, when.periods.length + when.times.length > 0), mineOnly(store, a, ctx));
 }
 
 /** "Mercado · categoria Casa · de Ana · laranja · pautado · abre de manhã (05:00)" (or "arquivado em …"). */
@@ -925,23 +952,28 @@ function describeBlock(store, b, inv = null) {
     b.color,
     b.paper,
     b.archived ? `arquivado em ${archivedDay(b)}` : opens(store, b) || "não abre sozinho",
+    b.dur ? `fica ${fmtDur(b.dur)} no Agora` : "",
+    b.nb ? `vai para o Gemini Notebook${b.nb_auto ? " quando muda" : ""}` : "",
   ]
     .filter(Boolean)
     .join(" · ");
 }
 
+const HIDDEN = "Agora só quem pediu vê o bloco, na tela do MemorIA; daqui ele some. Para desligar, o Ajustes do bloco.";
+const NO_NOTEBOOK = "O Gemini Notebook não está conectado no CorrerIA: conecte em CorrerIA › Integrações › Gemini Notebook.";
+
 function newBlock(store, a, now, people, ctx = {}) {
   if (!oneLine(a.nome, NAME)) throw new ToolError("Falta o nome do bloco.");
-  const fields = blockFields(store, a, null, people, ctx.inv);
+  const fields = blockFields(store, a, null, people, ctx);
   const same = store.data.blocks.filter((b) => key(b.name) === key(fields.name));
   const block = store.saveBlock({ paper: "pautado", periods: [], times: [], ...fields });
   const warn = same.length ? `\nAtenção: já havia um bloco com esse nome (${listNames(same)}).` : "";
-  return { texto: `Bloco criado: ${describeBlock(store, block, ctx.inv)}. id: ${block.id}${warn}`, events: [{ kind: "block", block }] };
+  return { texto: `Bloco criado: ${describeBlock(store, block, ctx.inv)}. ${block.so ? HIDDEN : `id: ${block.id}`}${warn}`, events: [{ kind: "block", block }] };
 }
 
 function editBlock(store, a, now, people, ctx = {}) {
   const b = findBlock(store, a.bloco);
-  const fields = blockFields(store, a, b, people, ctx.inv);
+  const fields = blockFields(store, a, b, people, ctx);
   if (has(a, "arquivado")) {
     if (typeof a.arquivado !== "boolean") throw new ToolError("arquivado: true (arquivar) ou false (desarquivar).");
     if (a.arquivado !== !!b.archived) fields.archived = a.arquivado;
@@ -949,16 +981,23 @@ function editBlock(store, a, now, people, ctx = {}) {
   }
   if (has(a, "cardapio") && typeof a.cardapio !== "boolean") throw new ToolError("cardapio: true (ligar) ou false (desligar).");
   if (has(a, "cardapio")) fields.cardapio = a.cardapio;
+  for (const [k, field] of [["gemini_notebook", "nb"], ["gemini_notebook_sozinho", "nb_auto"]]) {
+    if (!has(a, k)) continue;
+    if (typeof a[k] !== "boolean") throw new ToolError(`${k}: true (ligar) ou false (desligar).`);
+    if (a[k] && !ctx.notebook) throw new ToolError(NO_NOTEBOOK);
+    fields[field] = a[k];
+  }
+  if (fields.nb_auto) fields.nb = true;
   for (const [k, field, ok, [min, max]] of [["parado_depois_de", "parado", idleOk, IDLE_RANGE], ["usar_antes_de_vencer", "vence", dueOk, DUE_RANGE]]) {
     if (!has(a, k)) continue;
     if (!ok(a[k])) throw new ToolError(`${k}: de ${min} a ${max} dias.`);
     fields[field] = a[k];
   }
-  if (!Object.keys(fields).length) throw new ToolError("Diga o que muda: nome, categoria, de, cor, papel, periodos, horarios, comodos, equipamentos, arquivado, cardapio, parado_depois_de ou usar_antes_de_vencer.");
+  if (!Object.keys(fields).length) throw new ToolError("Diga o que muda: nome, categoria, de, cor, papel, periodos, horarios, comodos, equipamentos, arquivado, cardapio, fica_no_agora, so_eu_vejo, gemini_notebook, gemini_notebook_sozinho, parado_depois_de ou usar_antes_de_vencer.");
   const before = describeBlock(store, b, ctx.inv);
   const block = store.saveBlock({ id: b.id, ...fields });
   const what = fields.archived === true ? "Bloco arquivado (as folhas continuam lá)" : fields.archived === false ? "Bloco desarquivado" : "Bloco alterado";
-  return { texto: `${what}: ${describeBlock(store, block, ctx.inv)}. Antes: ${before}. id: ${block.id}`, events: [{ kind: "block", block }] };
+  return { texto: `${what}: ${describeBlock(store, block, ctx.inv)}. Antes: ${before}. ${block.so ? HIDDEN : `id: ${block.id}`}`, events: [{ kind: "block", block }] };
 }
 
 function newCategory(store, a) {
@@ -1261,7 +1300,7 @@ export async function linkRecipe(store, args, how) {
 
 /** O bloco para a pasta de entrada do share (ctx.notebook, do server.js; null: o Gemini Notebook não está conectado). */
 function sendToNotebook(store, a, now, people, ctx) {
-  if (!ctx || !ctx.notebook) throw new ToolError("O Gemini Notebook não está conectado no CorrerIA: conecte em CorrerIA › Integrações › Gemini Notebook.");
+  if (!ctx || !ctx.notebook) throw new ToolError(NO_NOTEBOOK);
   const b = findBlock(store, a.bloco);
   const r = ctx.notebook(b);
   return { texto: `O bloco ${b.name} foi para a fila do CorrerIA${r.partes > 1 ? ` (em ${r.partes} partes)` : ""}, que manda ao Gemini Notebook. Cada envio é uma fonte nova lá.`, events: [r.evento] };
@@ -1360,7 +1399,7 @@ export async function readFile(args, attachment, read, attachments = null) {
   return `O texto ${files.length > 1 ? `dos ${files.length} arquivos` : "do arquivo"} (lido pela IA do MemorIA${out.provider ? `, ${out.provider}` : ""}):\n${text}\n${integer.length > MAX_TEXT ? "O arquivo tem mais texto: veio só o que cabe numa folha. Diga isso à pessoa.\n" : ""}${out.fotos_resto ? `A IA parou no meio: não leu os últimos ${out.fotos_resto} arquivos. Diga isso à pessoa e peça para mandar só esses de novo.\n` : ""}Nada foi escrito. Mostre à pessoa e guarde com memoria_nova_folha ou memoria_acrescentar no bloco que ela disser.`;
 }
 
-export function callTool(name, args, { store, now = new Date(), pessoa: person = "", people = null, aplicar: apply = null, backup = null, inv = null, hist = null, notebook = null, vencendo: expiring = [] }) {
+export function callTool(name, args, { store, now = new Date(), pessoa: person = "", people = null, aplicar: apply = null, backup = null, inv = null, hist = null, notebook = null, vencendo: expiring = [], login = "" }) {
   const n = String(name || "");
   if (!BY_NAME.has(n)) throw new UnknownTool(`Ferramenta desconhecida: ${oneLine(name, 60) || "(sem nome)"}.`);
   let a = args && typeof args === "object" && !Array.isArray(args) ? args : {};
@@ -1378,7 +1417,7 @@ export function callTool(name, args, { store, now = new Date(), pessoa: person =
   a = Object.fromEntries(Object.entries(a).filter(([k]) => !(k === "de" && ownersOff) && !(k === "categoria" && !catsOn(store))));
   try {
     if (READ[n]) return { texto: READ[n](store, a, now, person, { inv, hist, vencendo: expiring }), events: [] };
-    return WRITE[n](store, a, now, people, { pessoa: person, aplicar: apply, backup, inv, notebook });
+    return WRITE[n](store, a, now, people, { pessoa: person, login, aplicar: apply, backup, inv, notebook });
   } catch (err) {
     // the Store says what is wrong in lower case ("bloco não existe", "categoria não existe") or, at a limit, in a whole sentence
     if (err.code === "invalid_format") throw new ToolError(`${err.message[0].toUpperCase()}${err.message.slice(1)}.`.replace(/\.\.$/, "."));

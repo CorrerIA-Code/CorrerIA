@@ -18,7 +18,7 @@ const EVERYTHING = { categorias: true, responsaveis: true, comodos: true, equipa
 // o que cada chave desligada tira da lista: as ferramentas, os campos das outras e as frases que falam dela
 // ("inventario": os cômodos e os equipamentos desligados)
 export const ONLY_WITH = { nova_categoria: "categorias", editar_categoria: "categorias", ler_arquivo: "ia", receita_do_link: "receita", mandar_ao_notebook: "notebook", por_na_lista: "compras", cardapio: "cardapio", mudar_cardapio: "cardapio" };
-const FIELD_OF = { categoria: "categorias", comodos: "comodos", comodo: "comodos", equipamentos: "equipamentos", equipamento: "equipamentos" };
+const FIELD_OF = { categoria: "categorias", comodos: "comodos", comodo: "comodos", equipamentos: "equipamentos", equipamento: "equipamentos", gemini_notebook: "notebook", gemini_notebook_sozinho: "notebook", so_eu_vejo: "responsaveis" };
 /** [o recurso, a ferramenta ("": as instruções), o trecho, o que fica no lugar] */
 export const SENTENCES = [
   ["categorias", "", "Um bloco pode ter categoria e abrir sozinho", "Um bloco pode abrir sozinho"],
