@@ -831,6 +831,8 @@ class TestNewOnes188(unittest.TestCase):
         self.assertIn("Restam 3", self.write("usar_beneficio", beneficio="sala vip"))
         self.assertIn("Restam R$ 180,00", self.write("usar_beneficio", beneficio="bn-cred", quantidade=120, data="2026-11-10"))
         self.assertIn("Ficam 7.500", self.write("usar_beneficio", beneficio="Voa Mais", quantidade=2500))
+        self.d["beneficios"].append({"id": "bn-vale", "tipo": "saldo", "nome": "Vale da livraria", "total": 200, "renova": "nunca", "desde": TODAY.isoformat(), "usos": []})
+        self.assertIn("Restam R$ 150,00", self.write("usar_beneficio", beneficio="bn-vale", quantidade=50, data="2026-11-14"), "cadastrado hoje, usado ontem")
         self.assertEqual([u["data"] for u in self.d["beneficios"][0]["usos"]], ["2026-11-15"], "sem data: hoje")
         self.assertIn("(antes, 7.500)", self.write("atualizar_milhas", beneficio="voa mais ana", saldo=12000))
         b = self.d["beneficios"][3]
