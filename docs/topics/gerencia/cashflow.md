@@ -4,7 +4,7 @@
 
 O seu próprio dinheiro, mês a mês, em três abas:
 
-- **Lançamentos**: o mês escolhido, dia a dia, com os filtros Tudo, Entradas, Saídas e A pagar e receber. O pago fica verde. O que falta tem um círculo: toque nele para dar baixa (Paguei, Recebi, Apliquei). As compras no cartão aparecem juntas na fatura, no dia em que ela vence. **Agrupar por**: **Data**, **Categoria** (as compras do cartão saem da fatura), **Conta**, **Situação** ou **Nenhum**. No mês de hoje, tudo o que ficou sem pagar aparece primeiro no filtro A pagar e receber, por mais antigo que seja.
+- **Lançamentos**: o mês escolhido, dia a dia, com os filtros Tudo, Entradas, Saídas e A pagar e receber. No mês de hoje, este último mostra também o que está atrasado e o que vence nos próximos dias, mesmo que já seja o mês seguinte. O pago fica verde. O que falta tem um círculo: toque nele para dar baixa (Paguei, Recebi, Apliquei). As compras no cartão aparecem juntas na fatura, no dia em que ela vence. **Agrupar por**: **Data**, **Categoria** (as compras do cartão saem da fatura), **Conta**, **Situação** ou **Nenhum**. No mês de hoje, tudo o que ficou sem pagar aparece primeiro no filtro A pagar e receber, por mais antigo que seja.
 - **Fluxo**: as entradas e as saídas por mês, o que sobrou e o saldo, com **Último ano**, **Meio a meio** (6 meses para trás e 6 à frente), **Próximo ano** ou **Outro**, com quantos meses você quiser de cada lado.
 - **Categorias**: para onde foi e de onde veio o dinheiro, no **Mês atual**, **Mês passado**, **12 meses** ou **Outro**, com a média. A categoria com **Limite por mês** mostra o gasto e o limite (**de R$ 800**); passou, a barra fica vermelha e diz quanto (**R$ 52 acima**). O limite se põe em **Mais › Categorias**. Vazio, a categoria fica sem limite.
 
