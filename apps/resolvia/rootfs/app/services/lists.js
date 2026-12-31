@@ -101,9 +101,14 @@ function whatTheyHad(id, items) {
     const ruleDef = r && Object.fromEntries(["days", "tipo", "dias", "dia", "mes", "cada", "desde", "uteis"].filter((k) => r[k] != null).map((k) => [k, r[k]]));
     return {
       item: { summary: i.summary, description: i.description || "", due: i.due || null, status: i.status },
-      tinha: { points: store.pointsFor(id, i.summary) || 0, rooms: store.roomsFor(id, i.summary), equips: store.equipsFor(id, i.summary), ext: store.externalFor(id, i.summary) || null, passos: store.stepsFor(id, i.summary), tempo: store.ofTask("tempos", id, i.summary), dono: store.ofTask("quem", id, i.summary), nao: store.ofTask("nao_faz", id, i.summary), folha: store.ofTask("folhas", id, i.summary), chegar: store.arriveFor(id, i.summary), photos: store.photosFor(id, i.summary), regra: ruleDef || null },
+      tinha: { points: store.pointsFor(id, i.summary) || 0, rooms: store.roomsFor(id, i.summary), equips: store.equipsFor(id, i.summary), ext: store.externalFor(id, i.summary) || null, passos: store.stepsFor(id, i.summary), tempo: store.ofTask("tempos", id, i.summary), dono: store.ofTask("quem", id, i.summary), nao: store.ofTask("nao_faz", id, i.summary), folha: store.ofTask("folhas", id, i.summary), chegar: store.arriveFor(id, i.summary), photos: store.photosFor(id, i.summary), anexos: Object.fromEntries(store.photosFor(id, i.summary).map((f) => [f, store.attachmentMeta(f)])), regra: ruleDef || null },
     };
   });
+}
+/** A task with this name is in the list again: it leaves the Apagados, and its files have the name and the day they had (only the files in use keep
+ *  them when the app opens). */
+function cameBack(id, summary) {
+  for (const { tinha: had } of stored.voltou(id, summary)) for (const [f, meta] of Object.entries(had.anexos || {})) if (meta.em && !store.attachmentMeta(f).em) store.setAttachmentMeta(f, meta);
 }
 /** The name of a list as the screens show it. */
 const nameOfList = (id) => ((dueLists().get(id) || {}).name || id);
@@ -201,7 +206,7 @@ export async function appSend(msg, timeout) {
   const newOne = todo && msg.service === "add_item" && ids.length === 1 ? String((msg.service_data || {}).item || "") : "";
   if (!id) {
     const out = await ha.send(msg, timeout);
-    if (newOne) stored.voltou(ids[0], newOne);
+    if (newOne) cameBack(ids[0], newOne);
     return out;
   }
   const data = { ...(msg.service_data || {}) };
@@ -241,7 +246,7 @@ export async function appSend(msg, timeout) {
     newWeek = true;
   }
   if (summary && (hasDue || hasDesc || newWeek)) pushDues(id);
-  if (newOne) stored.voltou(id, newOne);
+  if (newOne) cameBack(id, newOne);
   return out;
 }
 export const haApp = new Proxy(ha, {
