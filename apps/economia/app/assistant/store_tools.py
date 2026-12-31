@@ -14,6 +14,8 @@ from stores import names, site_age, store_list
 from assistant import schema
 from shared.text_sizes import NAME
 
+MAX_COUPONS = 20
+
 
 def _apply_store(cfg, network, active, keep=False, mkt=None):
     """Mais › Lojas: inativa, a rede vai para lojas.ignorar; ativa, sai de lá (e, a de fora do raio, fica em lojas.manter).
@@ -89,10 +91,11 @@ def _tool_coupons(a, cfg, of):
     _, coupons = offers._live_offers(cfg, of)
     if not coupons:
         return "Nenhum cupom válido nas lojas acompanhadas."
+    left = len(coupons) - MAX_COUPONS
     return "\n".join(["Cupons válidos:"] + [
         f'- {k["_loja"]}: {k["beneficio"]}' + (f' (código {k["codigo"]})' if k.get("codigo") else "") + (f' ({k["condicao"]})' if k.get("condicao") else "")
         + (f' até {dates.br_date(k["valido_ate"])}' if dates.data_ok(k.get("valido_ate")) else "") + (", guardado pela pessoa" if k.get("_meu") else "")
-        for k in coupons[:20]])
+        for k in offers.coupons_that_fit(coupons, MAX_COUPONS)] + ([f"E mais {left}, na tela Ofertas do EconomIA."] if left > 0 else []))
 
 
 def _tool_itinerary(a, cfg, of):

@@ -636,6 +636,12 @@ class Tools(Scenario):
         t = self.uses("cupons")
         self.assertEqual(t, "Cupons válidos:\n- Mercado Sol: R$ 10 de desconto (código VALE10) (acima de R$ 150) até 30/11/2026\n"
                             "- Mercado Sol: 20% em Colgate até 01/12/2026, guardado pela pessoa")
+        # com muitos cupons das lojas, o que a pessoa guardou continua na resposta, e ela diz quantos ficaram de fora
+        many = json.loads(json.dumps(OFFERS))
+        many["categorias"][0]["cupons"] = [{"rede": "sol", "status": "confirmado", "beneficio": f"Desconto {i}", "codigo": f"COD{i}"} for i in range(25)]
+        self.offers(many)
+        t = self.uses("cupons").split("\n")
+        self.assertEqual((len(t), t[-2], t[-1]), (22, "- Mercado Sol: 20% em Colgate até 01/12/2026, guardado pela pessoa", "E mais 6, na tela Ofertas do EconomIA."))
         self.config(categorias=["mercados"], correria=True)
         self.offers({"categorias": []})
         self.assertEqual(self.uses("cupons"), "Nenhum cupom válido nas lojas acompanhadas.")
