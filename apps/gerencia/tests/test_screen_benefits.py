@@ -114,6 +114,16 @@ class TestList(BenScreen):
         self.assertEqual(self.rows()[0][2], "restam 4")
         self.assertEqual(self.data()["beneficios"][0]["usos"][-1]["data"], "2026-11-02")
 
+    def test_mais_de_200_usos_contam_todos(self):
+        """No que não renova, o corte nos 200 últimos fazia o que restava subir de novo."""
+        self.open_asset([dict(CREDIT, total=1000, renova="nunca", desde="2026-01-01", usos=[{"id": f"u{i}", "data": "2026-02-01", "qtd": 1} for i in range(250)])])
+        self.click('[data-a="ben-usar"]')
+        self.fill_in("#fben-used", "10")
+        self.click('#sheets [data-a="fben-usou"]')
+        self.wait()
+        b = self.data()["beneficios"][0]
+        self.assertEqual((len(b["usos"]), self.js("T.benefitCycle(T.S.d.beneficios[0]).restante")), (251, 740))
+
     def test_saldo_pergunta_quanto(self):
         self.open_asset([CREDIT])
         self.click('[data-a="ben-usar"]')

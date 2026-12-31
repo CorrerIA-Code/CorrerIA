@@ -268,7 +268,7 @@ export async function explainBenefit() {
 function saveMiles(isOther) {
   const f = FBEN, name = String(f.nome || '').trim().slice(0, NAME);
   if (!name) { f.erro = 'nome'; renderSheet(); toast('Diga o programa.'); return; }
-  const b = { id: f.id || 'bn-' + uid(), tipo: 'milhas', nome: name, origem: f.origem || '', ...milesBalance(f), usos: (f.usos || []).slice(-200) };
+  const b = { id: f.id || 'bn-' + uid(), tipo: 'milhas', nome: name, origem: f.origem || '', ...milesBalance(f), usos: f.usos || [] };
   for (const k of ['pessoa', 'nivel', 'obs']) if (String(f[k] || '').trim()) b[k] = String(f[k]).trim().slice(0, k === 'obs' ? 80 : 40);
   let url = String(f.url || '').trim();
   if (url && !/^[a-z]+:/i.test(url)) url = 'https://' + url;  // «programa.com.br», como a página de ofertas do banco
@@ -299,7 +299,7 @@ export function saveBenefit(isOther) {
   if (!name) { f.erro = 'nome'; renderSheet(); toast('Dê um nome ao benefício.'); return; }
   if (account && !(total > 0)) { f.erro = 'total'; renderSheet(); toast(f.tipo === 'saldo' ? 'Diga o valor.' : 'Diga quantos.'); return; }
   if (account && f.renova === 'outro' && !eachForm(f)) { f.erro = 'cada'; renderSheet(); return; }
-  const b = { id: f.id || 'bn-' + uid(), nome: name, origem: f.origem || '', tipo: f.tipo, ...(account ? renewalForm(f) : { renova: 'nunca' }), desde: f.desde || iso(today()), usos: (f.usos || []).slice(-200) };
+  const b = { id: f.id || 'bn-' + uid(), nome: name, origem: f.origem || '', tipo: f.tipo, ...(account ? renewalForm(f) : { renova: 'nunca' }), desde: f.desde || iso(today()), usos: f.usos || [] };
   if (account) b.total = total;
   if (f.tipo === 'saldo') b.moeda = f.moeda === 'USD' ? 'USD' : 'BRL';
   if (f.validade) b.validade = f.validade;
@@ -321,7 +321,7 @@ export function useBenefit(id) {
   const b = S.d.beneficios.find(x => x.id === id);
   if (!b) return;
   const thousand = isMiles(b), remains = q => thousand ? `${NF0.format(Math.max(0, milesOf(b).saldo - q))} milhas` : qtyBen(b, Math.max(0, benefitCycle(b).restante - q));
-  const postEntry = qtyCount => persist(d => { const x = d.beneficios.find(y => y.id === id); if (x) x.usos = (x.usos || []).concat([{ id: 'u-' + uid(), data: iso(today()), qtd: qtyCount }]).slice(-200); },
+  const postEntry = qtyCount => persist(d => { const x = d.beneficios.find(y => y.id === id); if (x) x.usos = (x.usos || []).concat([{ id: 'u-' + uid(), data: iso(today()), qtd: qtyCount }]); },
     `${thousand ? milesName(b) : b.nome}: ${thousand ? 'ficam' : 'restam'} ${remains(qtyCount)}`).then(ok => { if (ok && TOP_SHEET) renderSheet(); return ok; });  // a lista de uma conta, aberta
   if (thousand) {  // Resgatei: quantas milhas
     FBEN = { usar: id, valor: '' };
