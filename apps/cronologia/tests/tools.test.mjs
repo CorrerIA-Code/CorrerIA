@@ -2138,6 +2138,11 @@ describe("the edges of the tools of the options (what each one says)", () => {
     assert.deepEqual(rest.cadastrados.map((x) => x.nome), ["Rotina 300", "Rotina 301", "Rotina 302", "Rotina 303"]);
     assert.equal("proximo" in rest, false);
   });
+  it("Selecionar mais de 200 cadastros: o Alterar e o Apagar passam por todos", async () => {
+    const s = setup();
+    const r = await s.f.lote("apagar", Array.from({ length: 230 }, (_, i) => `calendar.casa|nada${i}|2026-11-02`));
+    assert.equal(r.feitos + r.falhas.length, 230);
+  });
   it("quem vira pet sai do placar, como na tela", async () => {
     const s = setup({ app: { score: { enabled: true, participants: ["Ana", "Rex"], period: "semana" }, people: { Rex: {} } } });
     assert.equal((await s.call("pessoas", { acao: "mudar", nome: "rex", pet: true })).texto, "Rex: é um pet.");

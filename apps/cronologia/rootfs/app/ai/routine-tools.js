@@ -59,7 +59,7 @@ export const RoutineTools = (Base) => class extends Base {
     const ctx = { cliente: row(client, 20) || "CronologIA", nome: row(name), apagados: [] };
     const cat = new Map((this.index(now).catalog || []).map((c) => [c.key, c]));
     const out = { feitos: 0, falhas: [], desfazer: [], apagados: ctx.apagados };
-    for (const it of items.slice(0, 200)) {
+    for (const it of items) {
       const id = action === "apagar" ? it : it && it.id;
       if (typeof id !== "string" || !id) {
         out.falhas.push({ nome: "?", erro: "Item inválido." });
