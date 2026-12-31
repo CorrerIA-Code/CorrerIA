@@ -790,6 +790,19 @@ class TestNewOnes188(unittest.TestCase):
             with self.assertRaisesRegex(definitions.ToolError, error):
                 call_fn("editar_fixo", args, self.d)
 
+    def test_reabrir_devolve_o_fim_que_o_fixo_tinha(self):
+        """O Desfazer da venda no InventarIA reabre o seguro do carro: ele ficava sem fim, e o mês que a pessoa tinha apagado voltava a pagar."""
+        r = {"id": "r-seg", "tipo": "despesa", "descricao": "Seguro do carro", "valor": 200, "categoria": "", "conta": "", "cartao": False, "dia": 5, "inicio": "2026-01", "fim": "2027-03"}
+        skipped = {"id": "s-fev", "tipo": "despesa", "descricao": "Seguro do carro", "valor": 200, "data": "2027-02-05", "recorrencia": "r-seg", "competencia": "2027-02", "pago": False, "pulado": True}
+        self.d["recorrencias"].append(r)
+        self.d["lancamentos"].append(skipped)
+        self.write("encerrar_fixo", id="r-seg", a_partir="2026-12")
+        self.assertEqual(r["fim"], "2026-11")
+        self.assertIn("vale até 03/2027, como antes", self.write("reabrir_fixo", id="r-seg"))
+        self.assertEqual((r["fim"], "fim_antes" in r, skipped in self.d["lancamentos"]), ("2027-03", False, True))
+        with self.assertRaisesRegex(definitions.ToolError, "já acaba em 03/2027"):
+            call_fn("encerrar_fixo", {"id": "r-seg", "a_partir": "2027-05"}, self.d)
+
     def test_o_fixo_do_cartao_que_vai_para_uma_conta_sem_cartao(self):
         """Marcado como cartão, o que a pessoa dividiu contava como pago antes de ela pagar, e entrava no Quem me deve."""
         self.d["bancos"].append({"id": "b2", "nome": "Banco Verde", "contas": [{"id": "cv", "pessoa": "Beto"}]})

@@ -155,13 +155,18 @@ def _end_recurring(d, a, today):
                 x.pop("vinculo", None)
         return f"Fixo apagado: {r.get('descricao')}" + (f", com os {n} meses que ele já tinha lançado." if n else ".")
     ym = values._ym_from(a.get("a_partir"), today)
+    if r.get("fim") and r["fim"] < ym:
+        raise definitions.ToolError(f"{r.get('descricao')} já acaba em {r['fim'][5:]}/{r['fim'][:4]}: não aparece a partir de {ym[5:]}/{ym[:4]}.")
     if ym <= (r.get("inicio") or ""):
         d["recorrencias"] = [x for x in d["recorrencias"] if x.get("id") != rid]
     else:
         y, m = int(ym[:4]), int(ym[5:7]) - 1
+        r.pop("fim_antes", None)
+        if r.get("fim"):  # o que já tinha um fim volta a ele no reabrir
+            r["fim_antes"] = r["fim"]
         r["fim"] = f"{y - (m == 0):04d}-{(m - 1) % 12 + 1 if m else 12:02d}"
         back = f" Para desfazer: gerencia_reabrir_fixo, id {rid}."
-    d["lancamentos"] = [x for x in d["lancamentos"] if not (x.get("recorrencia") == rid and (x.get("competencia") or "") >= ym and not x.get("pago"))]
+    d["lancamentos"] = [x for x in d["lancamentos"] if not (x.get("recorrencia") == rid and (x.get("competencia") or "") >= ym and not x.get("pago") and not x.get("pulado"))]
     return f"Fixo encerrado: {r.get('descricao')} não aparece mais a partir de {ym[5:]}/{ym[:4]}. O que já foi lançado antes continua.{back}"
 
 
@@ -170,4 +175,7 @@ def _reopen_recurring(d, a, today):
     r = _recurring(d, a.get("id"))
     if not r.pop("fim", None):
         raise definitions.ToolError(f"{r.get('descricao')} não está encerrado.")
+    if r.get("fim_antes"):
+        r["fim"] = r.pop("fim_antes")
+        return f"Fixo de volta: {r.get('descricao')} vale até {r['fim'][5:]}/{r['fim'][:4]}, como antes. id: {r['id']}"
     return f"Fixo de volta: {r.get('descricao')} vale todo mês de novo. id: {r['id']}"
