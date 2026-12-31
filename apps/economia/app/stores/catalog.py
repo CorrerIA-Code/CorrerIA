@@ -41,14 +41,15 @@ def _is_fresh(c):
 
 
 def download_catalog(origin, info):
-    """Endereços das páginas de produto que a loja publica no sitemap. Baixa de novo uma vez por dia."""
+    """Endereços das páginas de produto que a loja publica no sitemap. Baixa de novo uma vez por dia. Do que não respondeu fica a lista de antes; se
+    nada respondeu, ela não conta como nova, e a próxima busca tenta de novo."""
     file = catalog_file(origin)
     c = data_files.read_json(file, {}) or {}
     if _is_fresh(c):
         return c
     rule_list = info.get("regras") or []
     queue = list(info.get("sitemaps") or []) or [origin + "/sitemap.xml"]
-    urls, seen_items, total = [], set(), 0
+    urls, seen_items, total, is_muted = [], set(), 0, False
     while queue and len(seen_items) < 40 and total < 80 * 1024 * 1024:
         sm = queue.pop(0)
         if sm in seen_items or not robots.is_allowed(rule_list, urllib.parse.urlsplit(sm).path or "/"):
@@ -56,7 +57,9 @@ def download_catalog(origin, info):
         seen_items.add(sm)
         try:
             datum, _ = web.download(sm, 30 * 1024 * 1024, timeout=45)
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            if isinstance(e, OSError) and getattr(e, "code", None) not in (404, 410):  # 404: a loja respondeu, e não tem a lista
+                is_muted = True
             continue
         if datum[:2] == b"\x1f\x8b":
             try:
@@ -75,7 +78,11 @@ def download_catalog(origin, info):
         else:
             other_items = bool(re.search(r"categor|brand|marca|institucional|blog|image|bulario|receita|loja", sm, re.I))
             urls += [u for u in locs if re.search(r"/p/?$", u) or not other_items]
-    c = {"em": dates.now(), "urls": list(dict.fromkeys(urls))[:200_000], "precos": c.get("precos") or {}}
+    old_urls = (c.get("urls") or []) if is_muted else []
+    if is_muted and not urls:
+        settings.log(f"lista de produtos de {origin}: o site não respondeu, fica a de antes ({len(old_urls)} produto(s))")
+        return dict(c, urls=old_urls)
+    c = {"em": dates.now(), "urls": list(dict.fromkeys(urls + old_urls))[:200_000], "precos": c.get("precos") or {}}
     vocabulary.learn_names(text.url_text(u) for u in c["urls"][:40_000])  # os nomes do catálogo ensinam como o varejo chama cada coisa
     os.makedirs(CATALOGS, exist_ok=True)
     data_files.write_json(file, c)
@@ -208,6 +215,8 @@ def search_catalogs(cfg, items=None, cats=None):
             silent_stores._went_mute(m["nome"], whole=True)
             continue
         if not cat.get("urls"):
+            if not _is_fresh(cat):
+                silent_stores._went_mute(m["nome"], whole=True)
             continue
         name_list = turn.items(origin, m["nome"], every_item)
         state.SEARCH["etapa"] = "preços no site · " + m["nome"]
