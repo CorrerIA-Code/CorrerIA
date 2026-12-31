@@ -1026,6 +1026,11 @@ class TestMiles(BenScreen):
         self.click('#sheets [data-a="fben-usou"]')
         self.assertEqual(self.wait_for_notice("Voa Mais"), "Voa Mais · Ana: ficam 10.800 milhas")
         self.assertEqual(self.rows()[0][2], "10.800")
+        # o saldo que o programa mostra já vem sem o resgate de hoje: ele não desconta de novo
+        self.click('#beneficios .miles-row [data-a="ben-editar"]')
+        self.fill_in("#fben-balance", "10.700")
+        self.click('#sheets [data-a="fben-salvar"]')
+        self.assertEqual(self.rows()[0][2], "10.700")
 
     def test_cadastrar_lendo_o_print_e_a_pagina(self):
         self.open_asset([])
