@@ -113,7 +113,8 @@ def care(args, _person):
         return f"Anotado sobre {news['nome']}: a próxima busca leva isso em conta."
     name = t.find(item)["assunto"]
     if do == "buscar":
-        topic_follow.start(item, by_hand=True)
+        if not topic_follow.start(item, by_hand=True):
+            return f"«{name}» acabou de ser pesquisado: o que havia já está em Mais › {rules.TITLE}. Dá para buscar de novo em um minuto."
         return f"Buscando novidades de «{name}». O que houver chega no aviso e fica em Mais › {rules.TITLE}."
     t.pause(item, do == "pausar")
     return f"«{name}» está pausado." if do == "pausar" else f"Acompanhando «{name}» de novo."

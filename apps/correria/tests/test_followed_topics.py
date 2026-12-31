@@ -480,7 +480,7 @@ class TheNotices(Base):
 class TheRoutes(Base):
     def setUp(self):
         super().setUp()
-        self.swap(V, "start", lambda topic_id, by_hand=False: self.t.claim(topic_id, by_hand) and self.t.search(topic_id, by_hand))
+        self.swap(V, "start", lambda topic_id, by_hand=False: self.t.claim(topic_id, by_hand) and (self.t.search(topic_id, by_hand), True)[1])
 
     def post(self, action, body=None, user="u-ana"):
         st, r = TC.request_url(f"{self.url}/api/assuntos/{action}", "POST", body or {}, {"X-Remote-User-Id": user})
@@ -530,7 +530,7 @@ class TheRoutes(Base):
 class TheTools(Base):
     def setUp(self):
         super().setUp()
-        self.swap(V, "start", lambda topic_id, by_hand=False: self.t.claim(topic_id, by_hand) and self.t.search(topic_id, by_hand))
+        self.swap(V, "start", lambda topic_id, by_hand=False: self.t.claim(topic_id, by_hand) and (self.t.search(topic_id, by_hand), True)[1])
         self.swap(S.TOOL_DEF.apps, "item_list", mock.Mock(return_value=[{"app": "gerencia", "nome": "GerencIA", "ferramentas": "x", "rota": "", "assunto": ""}]))
         self.swap(S.TOOL_DEF, "_read_items", mock.Mock(return_value=[]))
 
@@ -554,6 +554,7 @@ class TheTools(Base):
         self.use("cuidar_do_assunto", id=topic["id"], fazer="voltar")
         self.later(minutes=2)
         self.assertIn("Buscando", self.use("cuidar_do_assunto", id=topic["id"], fazer="buscar")[0])
+        self.assertIn("acabou de ser pesquisado", self.use("cuidar_do_assunto", id=topic["id"], fazer="buscar")[0], "dizia «Buscando» sem buscar nada")
         self.assertIn("todo mês, às 10:00", self.use("acompanhar_assunto", id=topic["id"], cada_dias=30, dia_da_semana="qualquer")[0])
         self.assertIn("Parei de acompanhar", self.use("parar_de_acompanhar", id=topic["id"])[0])
         self.assertEqual(self.use("parar_de_acompanhar", id=topic["id"], desfazer=True), (f"De volta aos assuntos acompanhados: {MODS}.", False))
