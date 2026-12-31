@@ -58,6 +58,12 @@ class VtexSearch(Base):
         self.assertEqual(mm["tam"], (2.3, "kg"))
         self.assertEqual(res["Sobrecoxa de Frango Resfriada Kg"]["tam"], (1, "kg"), "vendido por kg: 1 kg")
 
+    def test_a_embalagem_de_peso_quebrado(self):
+        # 125 g a R$ 80,00/kg custam R$ 10,00: o 0,125 arredondado para 0,12 dava R$ 9,60 e 120 g
+        self.stores.catalog["giassi"] = [prod("Queijo Brie Vale Verde 125g", 80.0, "Frios/Queijos", "kg", 0.125, src=88.0)]
+        c = self.S.search_vtex("giassi", "queijo brie", None)[0]
+        self.assertEqual((c["preco"], c["de"], c["tam"]), (10.0, 11.0, (0.125, "kg")))
+
     def test_kit_sem_estoque_e_promocao(self):
         res = {c["nome"]: c for c in self.S.search_vtex("giassi", "leite", "v2.giassi")}
         self.assertNotIn("Leite Integral Itambé 1L", res, "sem estoque fica de fora")

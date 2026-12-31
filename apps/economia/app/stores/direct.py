@@ -272,7 +272,7 @@ def pack_weight(it):
     unit = str(it.get("measurementUnit") or "").strip().lower()
     if unit not in money.UNITS or money.UNITS[unit][0] not in ("kg", "L"):
         return "", 1
-    return unit, money.number(it.get("unitMultiplier")) or 1
+    return unit, money.qty_ok(it.get("unitMultiplier")) or 1
 
 
 def search_vtex(key, search_term, area, count=12, facets=None):
