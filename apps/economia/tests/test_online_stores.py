@@ -416,6 +416,9 @@ class StoreSites(Base):
             return {"web": {"results": [{"url": "https://www.facebook.com/solaris", "title": "Solaris"}, {"url": "https://www.guiamais.com.br/solaris", "title": "Solaris"},
                                         {"url": "https://www.outrosite.com.br/", "title": "Outra coisa"},
                                         {"url": "https://www.solaris.com.br/", "title": "Solaris Supermercados"}]}}
+        if q.startswith("Drogaria Lumax"):
+            return {"web": {"results": [{"url": "https://x.com/lumax", "title": "Lumax"}, {"url": "https://loja.linktr.ee/lumax", "title": "Lumax"},
+                                        {"url": "https://www.saude.exemplo.gov.br/lumax", "title": "Lumax"}, {"url": "https://www.lumax.com.br/", "title": "Lumax"}]}}
         if q.startswith(("Giassi", "supermercado site oficial")):
             return {"web": {"results": [{"url": "https://www.giassi.com.br", "title": "Giassi"}]}}
         return {"web": {"results": []}}
@@ -429,6 +432,7 @@ class StoreSites(Base):
         self.assertGreaterEqual(r["cota"]["usadas"], 1)
         self.assertEqual(S.site_via_brave("Mercado Solaris", "Exemplópolis", "chave-brave"), "https://www.solaris.com.br/",
                          "pula rede social, guia e site sem o nome da loja")
+        self.assertEqual(S.site_via_brave("Drogaria Lumax", "Exemplópolis", "chave-brave"), "https://www.lumax.com.br/", "um site que termina em x.com.br não é o X")
         n = len(self.stores.requests)
         self.assertIsNone(S.site_via_brave("Supermercado Exemplópolis", "Exemplópolis", "chave-brave"))
         self.assertEqual(len(self.stores.requests), n, "nome só com palavras genéricas: nem busca")

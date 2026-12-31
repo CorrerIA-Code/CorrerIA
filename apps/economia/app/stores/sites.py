@@ -64,6 +64,12 @@ def _refused_country(e):
         return False
 
 
+def _is_guide(host):
+    """Uma rede social, um guia ou um marketplace da tabela? O domínio inteiro («x.com») vale só para ele e o que está embaixo, senão a «drogamax.com.br»
+    passaria pelo X; o pedaço («google.», «cylex») vale em qualquer parte."""
+    return any(f".{host}".endswith(f".{k}") if "." in k[:-1] else k in host for k in store_list.GUIDES)
+
+
 def site_via_brave(name, city, key):
     """O site da própria loja nos resultados do Brave: o primeiro que não é rede social, guia, marketplace nem site de
     encartes e que tem no endereço ou no título uma palavra do nome da loja."""
@@ -75,7 +81,7 @@ def site_via_brave(name, city, key):
     for x in brave_search(f"{name} {city}".strip(), key):
         u = x["url"]
         host = urllib.parse.urlsplit(u).netloc.lower()
-        if any(k in host for k in store_list.GUIDES) or not names.site_store(u):
+        if _is_guide(host) or not names.site_store(u):
             continue
         where = text.norm(u.replace(".", " ").replace("/", " ").replace("-", " ") + " " + str(x.get("title") or ""))
         if any(w in where.split() or w in text.norm(host).replace(" ", "") for w in words):
