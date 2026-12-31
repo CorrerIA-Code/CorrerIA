@@ -118,16 +118,15 @@ def day(cron, reso, today, can):
 
 def accounts(ger, cron, today, days, can):
     """O gerencia_contas_a_pagar e as contas do cronologia_resumo, em JSON. As do calendário entram quando o GerencIA não tem a mesma."""
-    end, every_one, sights = today + datetime.timedelta(days=days), [], set()
+    end, every_one, sights = today + datetime.timedelta(days=days), [], {}
 
-    def put(name, value, due, situation, account, actions):
+    def put(name, value, due, situation, account, actions, source="GerencIA"):
         try:
             v = datetime.date.fromisoformat(str(due)[:10])
         except ValueError:
             return
-        if (fold_keep_spaces(name), v) in sights:
+        if sights.setdefault((fold_keep_spaces(name), v), source) != source:  # a mesma conta nos dois módulos; no mesmo, são duas contas
             return
-        sights.add((fold_keep_spaces(name), v))
         pays, late = situation == "paga", situation == "atrasada"
         if late or today <= v <= end or (pays and v <= end):
             q = lines._short_day(v.isoformat(), today)
@@ -139,7 +138,7 @@ def accounts(ger, cron, today, days, can):
             {"turns_on": _action(can, "gerencia_marcar_pago", id=x.get("id")), "disables": _action(can, "gerencia_marcar_pago", id=x.get("id"), pago=False)})
     for x in (cron or {}).get("contas") or []:
         if not (ger and x.get("origem") == "GerencIA"):
-            put(x.get("nome"), x.get("valor"), x.get("vence"), x.get("situacao"), "", _of_cronologia(x.get("id"), can))
+            put(x.get("nome"), x.get("valor"), x.get("vence"), x.get("situacao"), "", _of_cronologia(x.get("id"), can), x.get("origem") or "")
     every_one.sort(key=lambda t: t[0])
     return {"titulo": "Contas a pagar", "vazio": "Nenhuma conta para pagar.", "conta": {"falta": "Falta pagar", "tudo": "Tudo pago", "valor": True},
             "grupos": _groups(("Atrasadas", [i for _, p, a, i in every_one if a], 15), (f"Até {end:%d/%m}", [i for _, p, a, i in every_one if not p and not a], 15),

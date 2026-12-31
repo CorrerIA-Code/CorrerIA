@@ -158,6 +158,14 @@ class TheData(Home):
         for bad in (0, 900, "sete", True):
             self.assertIn(self.opens("contas", dias=bad)[0]["refaz"]["args"].get("dias", 7), (1, 7, 60))
 
+    def test_duas_contas_com_o_mesmo_nome_no_mesmo_dia(self):
+        """A mensalidade dos dois filhos: a segunda sumia da tela, e com uma paga ela dizia que estava tudo pago."""
+        two = [{"id": f"v:{i}", "descricao": "Escola", "valor": v, "vencimento": "2026-11-05", "situacao": "a pagar"} for i, v in ((8, 800), (9, 650))]
+        calendar = {"contas": [{"id": "b1", "nome": "Escola", "valor": 800, "vence": "2026-11-05", "situacao": "a pagar", "origem": "calendário"}]}
+        shown = lambda *a: [i["valor"] for g in T.accounts(*a, TODAY, 7, lambda *_: True)["grupos"] for i in g["itens"]]  # noqa: E731
+        self.assertEqual(shown({"contas": two}, calendar), [800, 650], "as duas do GerencIA; a do calendário é a mesma conta")
+        self.assertEqual(shown(None, calendar), [800])
+
     def test_so_ver_nao_tem_o_que_marcar(self):
         for screen in ("compras", "dia", "contas"):
             t, _ = self.opens(screen, dict(CLAUDE, so_ver=True))
