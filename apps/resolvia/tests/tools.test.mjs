@@ -980,6 +980,15 @@ describe("ferramentas: 2.91.0, Comece por aqui and the lists", () => {
     await s.fails("nova_lista", { nome: "X", cor: "roxo" }, /^cor: /);
     await s.fails("nova_lista", { nome: " " }, /Falta o nome/);
   });
+  it("duas listas ou dois cômodos de mesmo nome: a ferramenta pergunta qual, em vez de mexer na primeira", async () => {
+    const lists = [...baseLists(), { id: "todo.casa_2", name: "Casa", features: ALL, items: [] }];
+    const s = setup({ lists, comodos: [{ id: "banho_1", nome: "Banheiro" }, { id: "banho_2", nome: "Banheiro" }, { id: "sala", nome: "Sala" }] });
+    await s.fails("criar_tarefa", { lista: "Casa", texto: "Varrer" }, /^Mais de uma lista com esse nome: Casa \(todo\.casa\), Casa \(todo\.casa_2\)\. Mande o id\.$/);
+    assert.equal(s.calls.length, 0);
+    await s.run("criar_tarefa", { lista: "todo.casa_2", texto: "Varrer", comodos: ["banho_2"] });
+    assert.deepEqual(s.store.roomsFor("todo.casa_2", "Varrer"), ["banho_2"]);
+    await s.fails("editar_tarefa", { id: "todo.casa_2:n100", comodos: ["Banheiro"] }, /^Mais de um cômodo com esse nome: Banheiro \(banho_1\), Banheiro \(banho_2\)\. Mande o id\.$/);
+  });
   it("editar_lista: the name in the app, the color, whose it is and active, as Personalizar", async () => {
     const s = setup({ on: { ...ON, owners: true } });
     assert.equal(await s.run("editar_lista", { lista: "compras", nome: "Mercado", cor: "verde", de_quem: "Ana", ativa: false }), "Lista Lista de compras: nome Mercado, cor verde, de Ana, desmarcada (no fim, recolhida).");

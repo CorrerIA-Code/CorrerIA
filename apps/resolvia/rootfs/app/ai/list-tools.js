@@ -62,13 +62,14 @@ export const ListTools = (Base) => class extends Base {
     return this.c.lists();
   }
 
-  /** A list by its id or its name (accents and case ignored; the start of the name when only one starts so). */
+  /** A list by its id or its name (accents and case ignored; a part of the name when only one has it). Duas de mesmo nome: a pessoa diz qual. */
   findList(lists, v, what = "Lista") {
     const s = line(v, 120);
     const n = fold(s);
-    const found = lists.find((l) => l.id === s) || lists.find((l) => fold(l.name) === n) || (n ? lists.filter((l) => fold(l.name).includes(n)) : []);
-    if (found && !Array.isArray(found)) return found;
+    const same = lists.filter((l) => l.id === s || fold(l.name) === n);
+    const found = same.length ? same : n ? lists.filter((l) => fold(l.name).includes(n)) : [];
     if (found.length === 1) return found[0];
+    if (same.length) throw err(`Mais de uma lista com esse nome: ${same.map((l) => `${l.name} (${l.id})`).join(", ")}. Mande o id.`);
     throw err(`${what} não encontrada: ${s || "(vazio)"}. As listas: ${lists.map((l) => `${l.name} (${l.id})`).join(", ") || "nenhuma"}.`);
   }
 

@@ -43,9 +43,10 @@ export const RoomTools = (Base) => class extends Base {
     if (names.length === 1 && fold(names[0]) === "todos") return all.map((c) => c.id);
     return names.map((s) => {
       const n = fold(s);
-      const c = all.find((x) => x.id === s) || all.find((x) => fold(x.nome) === n) || all.filter((x) => fold(x.nome).includes(n));
-      if (c && !Array.isArray(c)) return c.id;
+      const same = all.filter((x) => x.id === s || fold(x.nome) === n);
+      const c = same.length ? same : all.filter((x) => fold(x.nome).includes(n));
       if (n && c.length === 1) return c[0].id;
+      if (same.length) throw err(`Mais de um cômodo com esse nome: ${same.map((x) => `${x.nome} (${x.id})`).join(", ")}. Mande o id.`);
       if (!c.length && this.c.inventaria.state.erro) throw err(this.c.inventaria.state.erro); // Fechado, o que falta aqui pode existir lá
       throw err(`Cômodo não encontrado: ${line(s, 60)}. Os cômodos: ${all.map((x) => x.nome).join(", ") || "nenhum (veja o InventarIA)"}.`);
     });
