@@ -196,6 +196,16 @@ describe("Home: people", () => {
     await home.loadPeople();
     assert.equal(pushed, 1, "once");
   });
+  it("duas pessoas com o mesmo primeiro nome: os pontos e o aviso vão para a dona do nome inteiro (iam sempre para a primeira)", () => {
+    const { home } = setup({ app: { score: { enabled: true, participants: ["Maria Clara", "Maria Eduarda", "Beto"] } } });
+    assert.deepEqual(["Maria Eduarda", "maria clara", "Maria", "Beto Lima"].map((n) => home.participant(n)), ["Maria Eduarda", "Maria Clara", "", "Beto"]);
+    home.persons.clear();
+    for (const [id, name] of [["clara", "Maria Clara"], ["maria", "Maria"], ["eduarda", "Maria Eduarda"]]) home.persons.set(`person.${id}`, { id: `person.${id}`, name, trackers: [`device_tracker.cel_${id}`] });
+    home.targets = new Set(["clara", "maria", "eduarda"].map((x) => `mobile_app_cel_${x}`));
+    assert.deepEqual(["Maria", "Maria Eduarda"].map((n) => home.ownPhones(n)), [["mobile_app_cel_maria"], ["mobile_app_cel_eduarda"]]);
+    home.persons.delete("person.maria");
+    assert.deepEqual(home.ownPhones("Maria"), [], "sem saber qual, vai para Quem cuida");
+  });
   it("participant: only with the placar on; by name or first name, accents ignored", () => {
     const { home, store } = setup({ app: { score: { enabled: true, participants: ["Davi Souza", "Auróra"] } } });
     assert.equal(home.participant("aurora"), "Auróra");

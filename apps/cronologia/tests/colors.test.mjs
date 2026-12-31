@@ -7,7 +7,7 @@ import fs from "node:fs";
 import { COLORS, CAL_AUTO, PERSON_AUTO, calendarOrder, calendarsWithColor, peopleColors, leastUsedColor, personByName } from "../rootfs/app/helpers/colors.js";
 import { COLORS as PALETTE_VALUE, Store } from "../rootfs/app/data/store.js";
 import { Home } from "../rootfs/app/services/home.js";
-import { PEOPLE_COLORS, peopleOfCronologia, colorOfPerson } from "../rootfs/app/shared/people-colors.js";
+import { PEOPLE_COLORS, personWritten, peopleOfCronologia, colorOfPerson } from "../rootfs/app/shared/people-colors.js";
 import { PALETTE, autoColor } from "../frontend/src/helpers/util.js";
 import { platform } from "../rootfs/app/helpers/calendar-services.js";
 
@@ -81,6 +81,9 @@ describe("1.213.0: helpers/colors.js", () => {
     assert.equal(personByName(itemList, "Ána SOUZA").cor, "azul");
     assert.equal(personByName(itemList, "ana").cor, "azul", "o primeiro nome, de uma pessoa só");
     assert.equal(personByName(itemList, "Beto").cor, "verde", "o nome inteiro vem antes");
+    const [clara, eduarda] = [{ name: "Maria Clara" }, { name: "Maria Eduarda" }];
+    assert.deepEqual(["maria eduarda", "Maria", "Maria Lima", ""].map((n) => personWritten([clara, eduarda], n)), [eduarda, undefined, undefined, undefined]);
+    assert.deepEqual([personWritten(["Ana Souza", "Beto"], "ána"), personWritten(["Ana Souza"], "Ana Lima")], ["Ana Souza", undefined]);
     assert.equal(personByName(itemList, "Beto Silva"), null, "dois Betos: neutro");
     assert.equal(personByName(itemList, " rex ").cor, "ouro", "a lista da tela (name)");
     assert.equal(personByName(itemList, "Zé"), null);

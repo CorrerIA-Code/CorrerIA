@@ -5,6 +5,7 @@ import { arriveText } from "../services/leave-time.js";
 import { timeText } from "../helpers/event-weather.js";
 import { COLORS } from "../data/store.js";
 import { DAY, WEEKDAY, F, error, ymd, startOfDay, addDays, isDay, msOf, hm, dm, row, money, plural, parseDay, repeatText, partsId, whenMs, model } from "./tool-values.js";
+import { personWritten } from "../shared/people-colors.js";
 
 export const CalendarTools = (Base) => class extends Base {
   /** O como_se_faz de um item, para as leituras: {} sem nenhuma folha. */
@@ -301,7 +302,7 @@ export const CalendarTools = (Base) => class extends Base {
         for (const p of were) people[Object.keys(people).find((k) => foldText(k) === foldText(p)) || p] = { ...(people[p] || {}), cal: false };
         changed.push(`não é mais o calendário de ${were.join(" e ")}`);
       } else {
-        const person = names.find((p) => foldText(p) === q) || names.find((p) => foldText(p).split(" ")[0] === q);
+        const person = personWritten(names, q);
         if (!person) throw error(`Pessoa não encontrada: ${a.de_quem}. As pessoas: ${names.join(", ") || "nenhuma"}.`);
         if (!c.cria) throw error(`${c.nome} não aceita compromissos novos: não serve de calendário de uma pessoa.`);
         const k = Object.keys(people).find((x) => foldText(x) === foldText(person)) || person;

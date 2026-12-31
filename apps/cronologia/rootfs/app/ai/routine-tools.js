@@ -4,6 +4,7 @@ import { routineDevice } from "./device-tools.js";
 import { doneText, DIALOG, MIN_RATE } from "../services/forgotten.js";
 import { payWith } from "../integrations/gerencia.js";
 import { error, ymd, startOfDay, addDays, dm, json, timesText, row, money, plural, parseDay, partsId } from "./tool-values.js";
+import { personWritten } from "../shared/people-colors.js";
 
 export const leftOf = (ix) => ix.esquecidas || { puladas: [], esquecidas: [] };
 
@@ -119,7 +120,7 @@ export const RoutineTools = (Base) => class extends Base {
     if (!o || !["rotina", "manutencao"].includes(o.k.kind)) throw error(`Não achei essa rotina ou manutenção: ${row(a.id, 600)}. Os ids estão em cronologia_resumo.`);
     const name = foldText(row(a.pessoa, 40));
     const allItems = [...this.home.persons.values()];
-    const to = allItems.find((p) => foldText(p.name) === name) || allItems.find((p) => name && foldText(p.name).split(" ")[0] === name);
+    const to = personWritten(allItems, name);
     if (!to) throw error(`Não achei essa pessoa no Home Assistant: ${row(a.pessoa, 40) || "(sem nome)"}. Há: ${allItems.map((p) => p.name).join(", ")}.`);
     try {
       const r = await this.lembrar(o.key, to.id, ctx.nome);

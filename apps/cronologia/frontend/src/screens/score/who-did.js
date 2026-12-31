@@ -33,8 +33,7 @@ export const WhoDid = (Base) =>
     _participant(name) {
       const s = this._score();
       if (!s || !name) return "";
-      const f = foldText(name);
-      return s.participants.find((p) => foldText(p) === f || foldText(p).split(" ")[0] === f.split(" ")[0]) || "";
+      return (personByName(s.participants.map((nome) => ({ nome })), name) || {}).nome || "";
     }
 
     /**

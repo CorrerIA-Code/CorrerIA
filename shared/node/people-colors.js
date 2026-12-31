@@ -36,6 +36,18 @@ export function personByName(itemList, name) {
   return hits.length === 1 ? hits[0] : null;
 }
 
+/**
+ * O que alguém escreveu ou disse numa lista de nomes (ou de pessoas): o nome inteiro ou, se só uma tem, o primeiro nome. Com duas Marias, «Maria»
+ * não diz qual (undefined). «Ana Lima» não acha a Ana Souza, como acharia no personByName.
+ */
+export function personWritten(itemList, name) {
+  const f = fold(name);
+  const nameOf = (p) => fold(typeof p === "string" ? p : (p && (p.nome != null ? p.nome : p.name)) || "");
+  const exact = f && itemList.find((p) => nameOf(p) === f);
+  const hits = f && !exact ? itemList.filter((p) => nameOf(p).split(" ")[0] === f) : [];
+  return exact || (hits.length === 1 ? hits[0] : undefined);
+}
+
 /** A cor (o id da paleta) da pessoa de um nome, ou "" (neutro). */
 export function colorOfPerson(itemList, name) {
   const p = personByName(itemList, name);
