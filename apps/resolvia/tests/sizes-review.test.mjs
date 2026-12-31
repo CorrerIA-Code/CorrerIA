@@ -125,13 +125,9 @@ describe("2.177.0 (RE-T32, RE-T33, RE-T34 e RE-T38): o que estava fora do lugar"
     assert.deepEqual(who.filter((s) => /^h\d$/.test(s)), ["h1"], "o h2 e o h3 dos cartões, não");
   });
 
-  it("no computador, a pergunta e as caixas de escolha no mesmo meio das janelas: ao lado da barra", () => {
+  it("no computador, a pergunta no mesmo meio das janelas: ao lado da barra (as caixas de escolha: o rv_selects.py)", () => {
     const broad = noNotes(CSS).split("@media (min-width: 1000px) {").slice(1).join("");
     assert.match(broad, /\.root:not\(\.window\) \.leave-backdrop \{\s*padding-left: calc\(var\(--rv-side-w\) \+ 20px\);/);
-    const page = noNotes(read("rootfs/app/www/index.html"));
-    const m = /@media \(min-width: 1000px\) \{\s*html:not\(\[data-window\]\) \.ss-wrap \{ padding-left: (\d+px); \}/.exec(page);
-    assert.ok(m, "as caixas de escolha abrem fora do app: o estilo é o da página");
-    assert.equal(m[1], /--rv-nav-h: \d+px;\s*--rv-side-w: (\d+px);/.exec(CSS)[1], "a mesma largura da barra");
   });
 
   it("a foto grande cabe inteira, em pé também, e o aviso do lugar dela se lê no escuro", () => {

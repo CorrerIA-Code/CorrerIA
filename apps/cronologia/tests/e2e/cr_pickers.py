@@ -186,7 +186,7 @@ async def main():
         start = field_of(a.locator(".sheet"), "Começa")
         await start.click(); await pg.wait_for_timeout(400)
         sb = await pg.locator(".wp.in .ss-sheet").bounding_box()
-        check(sb and abs(sb["x"] + sb["width"] / 2 - 600) < 2 and abs(sb["y"] + sb["height"] / 2 - 400) < 2 and sb["width"] <= 440, f"computer: a card in the middle ({sb})")
+        check(sb and abs(sb["x"] + sb["width"] / 2 - (272 + 1200) / 2) < 2 and abs(sb["y"] + sb["height"] / 2 - 400) < 2 and sb["width"] <= 440, f"computer: a card in the middle ({sb})")
         focused = await pg.evaluate("() => document.activeElement && document.activeElement.className")
         check("wp-cell on" in (focused or ""), f"computer: the hour of the field has the focus ({focused})")
         await pg.keyboard.press("Escape"); await pg.wait_for_timeout(600)

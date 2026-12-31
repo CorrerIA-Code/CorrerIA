@@ -155,6 +155,7 @@ function look(el) {
     "--wp-on-a": v("--rv-on-accent", "#ffffff"),
     "--wp-ink": v("--rv-accent-ink", accent),
     "--wp-display": v("--rv-display", cs.fontFamily || "system-ui, sans-serif"),
+    "--ss-side": `${window.__selectSheet ? window.__selectSheet.sideOf(el) : 0}px`, // ao lado da barra, como as caixas de escolha
   };
 }
 

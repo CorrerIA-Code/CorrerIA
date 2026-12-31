@@ -154,6 +154,20 @@ async def main():
         check(await pg.locator(".ss-wrap.in").count() == 1, "computer: Enter on the box opens it")
         await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(900)
         check(await pg.locator(".ss-wrap").count() == 0 and prefs().get("voice_engine") == await sel.evaluate("(s) => s.value") and await sel.evaluate("(s) => s.selectedIndex") == 1, "computer: the arrows and Enter choose")
+        # com o menu recolhido, o meio é o da tela que cresceu; na página que é só a janela, sem a barra, o dela
+        async def middle(where, field):
+            await field.scroll_into_view_if_needed()
+            await field.click(force=True); await pg.wait_for_timeout(600)
+            box = await sheet.bounding_box() if await sheet.count() else None
+            check(box and abs(box["x"] + box["width"] / 2 - (where + 1200) / 2) < 2, f"computer: the card in the middle beside {where} px ({box})")
+            await pg.keyboard.press("Escape"); await pg.wait_for_timeout(500)
+        await a.locator(".side-fold").click(); await pg.wait_for_timeout(300)
+        await middle(72, sel)
+        await a.locator(".side-fold").click(); await pg.wait_for_timeout(300)
+        await middle(272, sel)
+        await pg.goto(URL + "?novo=item&janela=1"); await pg.wait_for_timeout(1200)
+        await a.locator(".sheet .pick", has_text="Amanhã").click(); await pg.wait_for_timeout(300)
+        await middle(0, a.locator(".sheet .pick", has_text="Outro horário"))
         check(not errs, f"computer: no page errors {errs}")
         await ctx.close()
         await b.close()

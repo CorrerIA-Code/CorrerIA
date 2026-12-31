@@ -19,7 +19,7 @@ export const wideScreensStyles = css`
       animation-name: rv-pop;
     }
     /* A pergunta «Salvar as mudanças?» (unsaved-changes.js) no mesmo meio das outras, ao lado da barra; a página que é só a janela não tem barra (as caixas
-       de escolha, que abrem fora do app: www/index.html) */
+       de escolha, que abrem fora do app: o sideOf do select-sheet.js) */
     .root:not(.window) .leave-backdrop {
       padding-left: calc(var(--rv-side-w) + 20px);
     }

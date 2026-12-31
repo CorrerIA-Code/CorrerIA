@@ -85,18 +85,6 @@ describe("o endereço da janela", () => {
     assert.deepEqual(newDialogRequest(`${SCREEN}/?novo=item&janela=1&nome=Exame&data=2027-13-01&hora=15:30`), { tipo: "item", janela: true, nome: "Exame" });
   });
 
-  it("2.177.0 (RE-T32): só a janela marca a página (sem a barra lateral, as caixas de escolha ficam no meio dela)", () => {
-    const brand = (href) => {
-      const win = page(href);
-      const gasStation = [];
-      win.document = { documentElement: { setAttribute: (...a) => gasStation.push(a) } };
-      new (DialogMixin(class {}))()._dialogRead(win);
-      return gasStation;
-    };
-    assert.deepEqual(brand(`${SCREEN}/?novo=item&janela=1`), [["data-window", ""]]);
-    assert.deepEqual([brand(`${SCREEN}/?novo=item`), brand(`${SCREEN}/`)], [[], []], "o app inteiro, com a barra");
-  });
-
   it("o que o + daqui cria pela janela: o Item", () => {
     assert.deepEqual(KINDS, ["item", "lista"]); // A Lista (a Nova lista)
   });

@@ -107,12 +107,17 @@ async def main():
         await pg.mouse.click(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2); await pg.wait_for_timeout(400)
         sheet = pg.locator(".ss-wrap.in .ss-sheet")
         sb = await sheet.bounding_box() if await sheet.count() else None
-        check(sb and abs(sb["x"] + sb["width"] / 2 - 600) < 2 and abs(sb["y"] + sb["height"] / 2 - 400) < 2 and sb["width"] <= 440, f"computer: a card in the middle ({sb})")
+        # o meio é o do conteúdo, ao lado da barra de 272 px, como o das janelas
+        check(sb and abs(sb["x"] + sb["width"] / 2 - (272 + 1200) / 2) < 2 and abs(sb["y"] + sb["height"] / 2 - 400) < 2 and sb["width"] <= 440, f"computer: a card in the middle ({sb})")
         await pg.keyboard.press("Escape"); await pg.wait_for_timeout(500)
         check(await pg.locator(".ss-wrap").count() == 0 and await sel.evaluate("(s) => s.getRootNode().activeElement === s"), "computer: Esc closes it, the focus back on the box")
         await pg.keyboard.press("Enter"); await pg.wait_for_timeout(400)
         await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(900)
         check(await pg.locator(".ss-wrap").count() == 0 and await sel.evaluate("(s) => s.selectedIndex") == 1 and prefs().get("voice_engine") == await sel.evaluate("(s) => s.value"), "computer: Enter opens, the arrows and Enter choose")
+        await a.locator(".side-fold").click(); await pg.wait_for_timeout(300)
+        await sel.scroll_into_view_if_needed(); await sel.click(force=True); await pg.wait_for_timeout(400)
+        sb = await sheet.bounding_box() if await sheet.count() else None
+        check(sb and abs(sb["x"] + sb["width"] / 2 - (72 + 1200) / 2) < 2, f"computer: with the menu folded, in the middle of what grew ({sb})")
         check(not errs, f"computer: no page errors {errs}")
         await ctx.close()
         await b.close()

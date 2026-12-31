@@ -68,6 +68,7 @@ html:not([data-focus="teclado"]) .ss-wrap :focus-visible{outline:none}
 .ss-opt.on svg{color:var(--ss-a)}
 .ss-opt:not(.on) svg{visibility:hidden}
 .ss-opt:disabled{opacity:.45;cursor:default}
+@media (min-width:1000px){.ss-wrap.ss-wrap{padding-left:var(--ss-side,0px)}}
 @media (min-width:700px){.ss-wrap{align-items:center}.ss-sheet{max-width:440px;border-radius:28px;transform:translateY(16px) scale(.98);opacity:0;transition:transform .16s,opacity .16s}.ss-wrap.in .ss-sheet{opacity:1}.ss-grab{display:none}.ss-head{padding-top:14px}}
 @media (prefers-reduced-motion:reduce){.ss-back,.ss-sheet{transition:none}}
 @media (forced-colors:active){.ss-sheet{border:1px solid CanvasText}.ss-opt.on,.ss-opt:focus-visible{outline:2px solid Highlight}}
@@ -104,6 +105,15 @@ html:not([data-focus="teclado"]) .ss-wrap :focus-visible{outline:none}
   };
 
   /** The look: from the app (window.__selectSheet.theme), from its variables, or from around the box. */
+  /** A largura da barra do lado à vista (a dos apps em Lit, aberta ou recolhida): a caixa abre no meio do conteúdo, como as janelas deles. */
+  function sideOf(el) {
+    for (let root = el.getRootNode(); root.host; root = root.host.getRootNode()) {
+      const bar = root.querySelector("aside.side");
+      if (bar) return bar.getBoundingClientRect().width;
+    }
+    return 0;
+  }
+
   function look(sel) {
     const cs = getComputedStyle(sel);
     const v = (names) => {
@@ -141,6 +151,7 @@ html:not([data-focus="teclado"]) .ss-wrap :focus-visible{outline:none}
       "--ss-soft2": dark ? "rgba(255,255,255,.06)" : "rgba(0,0,0,.05)",
       "--ss-scrim": v(["--rv-scrim", "--scrim"]) || "rgba(0,0,0,.45)",
       "--ss-font": cs.fontFamily || "system-ui, sans-serif",
+      "--ss-side": `${sideOf(sel)}px`,
     };
   }
 
@@ -468,5 +479,6 @@ html:not([data-focus="teclado"]) .ss-wrap :focus-visible{outline:none}
     }
   }, true);
   api.open = open;
+  api.sideOf = sideOf;
   api.close = () => close();
 })();
