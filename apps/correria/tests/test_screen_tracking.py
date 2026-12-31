@@ -31,6 +31,16 @@ class ScreenBase(HomeUpToDate):
         S.TRACKED.change(ligado=True)
         S.TRACKED.save_key(KEY)
 
+    def hold(self, route):
+        """Segura os pedidos desta rota; o que devolve os solta, depois de ver que o pedido saiu."""
+        self.pg.evaluate("""route => { const real = window.fetch; window.__held = [];
+          window.fetch = (u, o) => (String(u).endsWith(route) ? new Promise(ok => window.__held.push(() => ok(real(u, o)))) : real(u, o)); }""", route)
+
+        def release():
+            self.pg.wait_for_function("window.__held.length > 0")
+            self.pg.evaluate("() => { window.__held.forEach(go => go()); }")
+        return release
+
     def screen(self, name, wid=390, alt=844, theme_name="dark"):
         self.open_(width=wid, height=alt)
         self.pg.emulate_media(color_scheme=theme_name)
@@ -150,6 +160,25 @@ class TheCard(ScreenBase):
 
 
 class TheList(ScreenBase):
+    def test_the_answer_that_comes_after_closing(self):
+        """Fechada a janela enquanto o código era procurado, a resposta apagava o código escrito na janela seguinte e a fechava."""
+        S.TRACKED.forget()
+        S._remove_datum(S.TRACKED_ARQ)
+        self.ready()
+        self.screen("encomendas")
+        self.pg.click('[data-a="trk-new"]')
+        self.pg.fill("#trk-code", SHOES)
+        release = self.hold("encomendas/acompanhar")
+        self.pg.click('[data-a="trk-add"]')
+        self.pg.click('#window [data-a="janela-fechar"]')
+        self.pg.click('[data-a="sair-descartar"]')
+        self.pg.wait_for_selector("#window", state="detached")
+        self.pg.click('[data-a="trk-new"]')
+        self.pg.fill("#trk-code", DOG_FOOD)
+        release()
+        self.pg.wait_for_selector("#enc-hoje")
+        self.assertEqual(self.pg.locator("#trk-code").count() and self.pg.input_value("#trk-code"), DOG_FOOD)
+
     def test_follow_see_and_mark(self):
         for wid, alt, theme_name in SCREEN_LIST:
             with self.subTest(largura=wid):

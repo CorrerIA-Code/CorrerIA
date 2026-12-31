@@ -89,7 +89,7 @@ export async function createAlarm() {
   S.alIndo = true; render();
   const gave = await alexaPost('alarme', { onde: [X.onde], hora: time, dias: X.dias });
   S.alIndo = false;
-  if (gave) { delete S.num['alexa-time']; S.al = S.janela = null; }
+  if (gave && S.al === X) { delete S.num['alexa-time']; S.al = S.janela = null; }
   render();
 }
 /* a gravação do recado: o mesmo Gravador da Conversa; sair da tela cancela (stopAlexa) */

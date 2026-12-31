@@ -161,6 +161,31 @@ class TheList(FromScreen):
                 self.photo(f"186-chegou-{wid}")
                 S.EMAILS.change_parcel("b", guardado="", chegou="")
 
+    def test_a_janela_seguinte_fica(self):
+        """Fechada a janela enquanto o InventarIA guardava, a resposta fechava a da outra encomenda, aberta depois."""
+        self.with_stores()
+        self.three_items()
+        for k, v in (("_tem_inventaria", lambda: True), ("comodos_do_inventaria", lambda person=None: [{"id": "sala", "nome": "Sala"}]),
+                     ("store_parcel", lambda eid, name, room, person: S.EMAILS.change_parcel(eid, guardado="sal-1") and "ok")):
+            p = mock.patch.object(S, k, v)
+            p.start()
+            self.addCleanup(p.stop)
+        for eid in ("b", "c"):
+            S.EMAILS.change_parcel(eid, chegou=S.EMAILS.today().isoformat())
+        self.goes(390, 844, "dark")
+        self.pg.click('[data-enc="b"] [data-a="enc-guardar"]')
+        self.pg.click('[data-a="enc-comodo"][data-v="sala"]')
+        self.pg.evaluate("""() => { const real = window.fetch;
+          window.fetch = (u, o) => (String(u).endsWith('encomendas/mudar') ? new Promise(ok => { window.__go = () => ok(real(u, o)); }) : real(u, o)); }""")
+        self.pg.click('[data-a="enc-guardar-ok"]')
+        self.pg.wait_for_function("!!window.__go")
+        self.pg.click('#window .window-header [data-a="janela-fechar"]')
+        self.pg.wait_for_selector("#window", state="detached")
+        self.pg.click('[data-enc="c"] [data-a="enc-guardar"]')
+        self.pg.evaluate("() => { window.__go(); }")
+        self.notice("Guardado no InventarIA")
+        self.assertEqual(self.pg.locator("#f-parcel-name").count() and self.pg.input_value("#f-parcel-name"), "Prateleira de madeira para o quarto do Davi")
+
     def test_vazia(self):
         self.with_emails()
         S.EMAILS.do_change({"entregas_on": True})

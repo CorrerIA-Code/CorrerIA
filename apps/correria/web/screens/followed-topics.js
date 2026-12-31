@@ -157,6 +157,7 @@ async function save(another) {
   const X = S.topic, subject = String(typed('tp-subject', X.assunto)).trim(), days = X.other ? Number(typed('tp-days', X.cada)) : X.cada;
   if (!subject) { toast('Escreva o assunto.'); refuse($('#tp-subject')); return; }
   if (typedText('tp-site') && !await addSite()) return;  // escreveu o site e não tocou em Adicionar
+  if (S.topic !== X) return;  // fechou a janela enquanto o site era procurado
   const missing = X.sites.findIndex((s, i) => !address(X, i));
   if (missing >= 0) { toast(`Falta o endereço de «${X.sites[missing].nome}».`); refuse($('#tp-addr-' + missing)); return; }
   if (!(days >= 1 && days <= MAX_DAYS)) { toast(`De 1 a ${MAX_DAYS} dias.`); refuse($('#tp-days')); return; }
@@ -166,11 +167,11 @@ async function save(another) {
   try {
     got(await api.post('assuntos/salvar', { id: X.id, assunto: subject, interessa: String(typed('tp-want', X.interessa)).trim(), sites: X.sites.map(s => ({ nome: s.nome, endereco: s.endereco })), cada: days,
       dia: days < 7 ? null : X.dia, hora: X.hora, recebe: X.recebe || (me().length ? me() : undefined), onde: X.onde }));  // sem a lista das pessoas, o servidor põe quem está na tela
-    if (another) {
+    if (S.topic === X && another) {
       const { cada: each, other, dia: day, hora: time, recebe: receives, onde: where } = X;
       openTopic(''); Object.assign(S.topic, { cada: each, other, dia: day, hora: time, recebe: receives, onde: where }); S.topic.orig = signature(S.topic);
       const box = document.querySelector('#window .window'); if (box) box.scrollTop = 0;
-    } else closeTopic();
+    } else if (S.topic === X) closeTopic();
     toast(another ? 'Adicionado. Pode adicionar o próximo.' : X.id ? 'Assunto salvo' : 'Adicionado. A primeira busca começou.');
   } catch (err) { failed = err.message; }
   S.topicSaving = false; render();

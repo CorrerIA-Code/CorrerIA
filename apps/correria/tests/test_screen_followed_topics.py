@@ -132,17 +132,33 @@ class TheWindow(FromScreen):
         self.pg.wait_for_selector("#tp-subject")
         self.pg.fill("#tp-subject", MODS)
         self.pg.fill("#tp-site", "nexus")
-        self.pg.evaluate("""() => { const real = window.fetch; window.__sites = [];
-          window.fetch = (u, o) => (String(u).endsWith('assuntos/site') ? new Promise(ok => window.__sites.push(() => ok(real(u, o)))) : real(u, o));
+        release = self.hold("assuntos/site")
+        self.pg.evaluate("""() => {
           window.__said = []; const box = document.querySelector('#toast'); new MutationObserver(() => window.__said.push(box.textContent.trim())).observe(box, { childList: true, subtree: true }); }""")
         self.pg.click('[data-a="tp-save"]')
-        self.pg.wait_for_function("window.__sites.length > 0")
+        self.pg.wait_for_function("window.__held.length > 0")
         self.pg.click('[data-a="tp-save"]')
-        self.pg.evaluate("() => { window.__sites.forEach(f => f()); }")
+        release()
         self.pg.wait_for_selector("#window", state="detached")
         self.pg.wait_for_timeout(500)
         self.assertEqual([[s["endereco"] for s in t["sites"]] for t in S.TOPICS.items()], [["nexusmods.com"]])
         self.assertEqual(self.pg.evaluate("[...new Set(window.__said.filter(Boolean))]"), ["Adicionado. A primeira busca começou."])
+
+    def test_discarded_while_the_site_is_searched(self):
+        """Fechada a janela com Descartar enquanto o endereço do site era procurado, o assunto entrava na lista assim mesmo."""
+        self.on()
+        self.list()
+        self.pg.click('[data-a="tp-new"]')
+        self.pg.fill("#tp-subject", MODS)
+        self.pg.fill("#tp-site", "nexus")
+        release = self.hold("assuntos/site")
+        self.pg.click('[data-a="tp-save"]')
+        self.pg.click('#window [data-a="janela-fechar"]')
+        self.pg.click('[data-a="sair-descartar"]')
+        self.pg.wait_for_selector("#window", state="detached")
+        release()
+        self.pg.wait_for_timeout(600)
+        self.assertEqual(S.TOPICS.items(), [])
 
     def test_edit_and_the_question_before_leaving(self):
         self.on()

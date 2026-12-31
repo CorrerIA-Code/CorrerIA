@@ -44,6 +44,25 @@ class FromScreen(ScreenBase):
         S.WATCHED.check(page["id"])
 
 
+class TheAnswerAfterClosing(FromScreen):
+    def test_the_next_window_stays(self):
+        """Fechada a janela enquanto a página abria, a resposta apagava o link escrito na janela seguinte e a fechava."""
+        self.on()
+        self.list()
+        self.pg.click('[data-a="pw-new"]')
+        self.pg.fill("#pw-link", SHOP)
+        release = self.hold("paginas/adicionar")
+        self.pg.click('[data-a="pw-add"]')
+        self.pg.click('#window [data-a="janela-fechar"]')
+        self.pg.click('[data-a="sair-descartar"]')
+        self.pg.wait_for_selector("#window", state="detached")
+        self.pg.click('[data-a="pw-new"]')
+        self.pg.fill("#pw-link", NOTICE)
+        release()
+        self.pg.wait_for_selector("[data-page]")
+        self.assertEqual(self.pg.locator("#pw-link").count() and self.pg.input_value("#pw-link"), NOTICE)
+
+
 class TheCard(FromScreen):
     def test_from_off_to_on(self):
         for wid, alt, theme_name in SCREEN_LIST:

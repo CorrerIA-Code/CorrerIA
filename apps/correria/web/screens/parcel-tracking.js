@@ -96,18 +96,20 @@ export function newParcelBody() {
 const clearNewParcel = () => FIELDS.forEach(id => { delete S.num[id]; });
 export function closeNewParcel() { clearNewParcel(); S.janela = null; }
 
+let opened = 0;  // a vez da janela: a resposta que chega depois de fechar não mexe na seguinte
 async function addParcel(another) {
   if (!typedText('trk-code')) { toast('Escreva o código de rastreio.'); refuse($('#trk-code')); return; }
+  const turn = opened, isHere = () => opened === turn && S.janela === 'trk-new';
   S.trackAdding = true; render();
   let failed = '';
   try {
     S.enc = await api.post('encomendas/acompanhar', { codigo: typedText('trk-code'), nome: typedText('trk-name') });
     const x = S.enc.itens.find(i => i.id === S.enc.nova);
-    if (another) clearNewParcel(); else closeNewParcel();
+    if (isHere()) { if (another) clearNewParcel(); else closeNewParcel(); }
     toast(another ? 'Adicionado. Pode adicionar o próximo.' : `${x.nome}: ${x.frase}`);
   } catch (err) { failed = err.message; }
   S.trackAdding = false; render();
-  if (failed) { toast(failed); refuse($('#trk-code')); }
+  if (failed) { toast(failed); if (isHere()) refuse($('#trk-code')); }
 }
 async function refreshParcel(id) {
   S.trackBusy = { ...S.trackBusy, [id]: true }; render();
@@ -135,7 +137,7 @@ export async function clickTracking(a, el) {
   else if (a === 'trk-key-delete') await action('rastreio/chave', { chave: '' }, R.documento ? 'Chave e CPF apagados' : 'Chave do PacoteVício apagada');
   else if (a === 'trk-cpf-save') await saveField(el, 'f-trk-cpf', 'documento', 'documento', 'Escreva o CPF.', 'CPF salvo');
   else if (a === 'trk-cpf-delete') await action('rastreio/documento', { documento: '' }, 'CPF apagado');
-  else if (a === 'trk-new') { clearNewParcel(); S.janela = 'trk-new'; render(); }
+  else if (a === 'trk-new') { clearNewParcel(); opened += 1; S.janela = 'trk-new'; render(); }
   else if (a === 'trk-add' || a === 'trk-add-more') await addParcel(a === 'trk-add-more');
   else if (a === 'trk-refresh') await refreshParcel(el.dataset.v);
 }

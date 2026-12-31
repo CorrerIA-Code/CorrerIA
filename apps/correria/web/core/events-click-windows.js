@@ -229,7 +229,7 @@ export async function dialogsClick(a, el, ev) {
     G.indo = v; render();
     const wasDone = await celChange('guardar', { id: G.id, onde: v, nome: name });
     G.indo = '';
-    if (wasDone && S.janela === 'cel-guardar') closeWindow(); else render();
+    if (wasDone && S.janela === 'cel-guardar' && S.celG === G) closeWindow(); else render();
   } else if (a === 'tela-encomendas') {
     if (withPackages(S.e)) { openScreen('encomendas'); loadPackages(); }
   } else if (a === 'tela-programar') {
@@ -366,6 +366,6 @@ export async function dialogsClick(a, el, ev) {
     G.indo = true; render();
     const wasDone = await encChange({ id: G.id, acao: 'guardar', nome: name, comodo: G.comodo }, 'Guardado no InventarIA', 'nao_guardar');
     G.indo = false;
-    if (wasDone && S.janela === 'enc-guardar') closeWindow(); else render();
+    if (wasDone && S.janela === 'enc-guardar' && S.encG === G) closeWindow(); else render();
   } else return screensClick(a, el, ev);
 }

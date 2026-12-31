@@ -76,17 +76,19 @@ export function newPageBody() {
 const clearNewPage = () => FIELDS.forEach(id => { delete S.num[id]; });
 export function closeNewPage() { clearNewPage(); delete S.num['pw-every']; S.janela = null; }
 
+let opened = 0;  // a vez da janela: a resposta que chega depois de fechar não mexe na seguinte
 async function addPage(another) {
   if (!typedText('pw-link')) { toast('Cole o link da página.'); refuse($('#pw-link')); return; }
+  const turn = opened, isHere = () => opened === turn && S.janela === 'pw-new';
   S.pageAdding = true; render();
   let failed = '';
   try {
     S.pages = await api.post('paginas/adicionar', { link: typedText('pw-link'), nome: typedText('pw-name'), olhar: typedText('pw-look'), cada: chosen() });
-    if (another) clearNewPage(); else closeNewPage();
+    if (isHere()) { if (another) clearNewPage(); else closeNewPage(); }
     toast(another ? 'Adicionado. Pode adicionar o próximo.' : together(S.pages.dito));
   } catch (err) { failed = err.message; }
   S.pageAdding = false; render();
-  if (failed) { toast(failed); refuse($('#pw-link')); }
+  if (failed) { toast(failed); if (isHere()) refuse($('#pw-link')); }
 }
 /* Um pedido sobre uma página da lista: a lista nova, ou o aviso do que não deu. */
 async function change(route, id) {
@@ -107,7 +109,7 @@ export async function clickWatchedPages(a, el) {
   else if (a === 'pw-on') await action('paginas/mudar', { ligado: !C.ligado }, `Vigiar páginas ${C.ligado ? 'desligado' : 'ligado'}`);
   else if (a === 'pw-person') await putStrip(id, () => choices(S.e).recebe, receives => action('paginas/mudar', { recebe: receives }));
   else if (a === 'pw-test') { try { await api.post('paginas/testar', {}); toast('Aviso enviado para o seu celular.'); } catch (err) { toast(err.message); } }
-  else if (a === 'pw-new') { closeNewPage(); S.janela = 'pw-new'; render(); }
+  else if (a === 'pw-new') { closeNewPage(); opened += 1; S.janela = 'pw-new'; render(); }
   else if (a === 'pw-every') { S.num['pw-every'] = id; render(); }
   else if (a === 'pw-add' || a === 'pw-add-more') await addPage(a === 'pw-add-more');
   else if (a === 'pw-check') { const p = await change('conferir', id); if (p) toast(`${p.nome}: ${together(p.frase)}`); }
