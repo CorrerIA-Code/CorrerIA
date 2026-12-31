@@ -78,6 +78,13 @@ export class Restore {
     }
   }
 
+  /** An item that goes to a list now and is not a new one of the house. desde (ms): since when it is there. The function returned: it did not go. */
+  expect(id, summary, since = 0) {
+    const back = { id, key: taskKey(summary), desde: since, at: Date.now() };
+    this.voltam.push(back);
+    return () => void (this.voltam = this.voltam.filter((v) => v !== back));
+  }
+
   /** Which of the items that have just come to a list (not in antes, its items until now) are the ones put back: Map uid → desde. */
   arrived(id, before, current, now = Date.now()) {
     const out = new Map();
@@ -257,13 +264,12 @@ export class Restore {
           }
           const data = { item: i.summary.trim().slice(0, 255), ...dueFields(features, i.due) };
           if (typeof i.description === "string" && i.description.trim() && has(features, F.DESCRIPTION)) data.description = i.description.slice(0, 4000);
-          const back = { id, key: taskKey(data.item), desde: Math.min(Date.parse(i.desde) || 0, Date.now()), at: Date.now() };
-          this.voltam.push(back); // before asking: Home Assistant sends the list before it answers
+          const didNotGo = this.expect(id, data.item, Math.min(Date.parse(i.desde) || 0, Date.now())); // before asking: Home Assistant sends the list before it answers
           try {
             await this.ha.send({ type: "call_service", domain: "todo", service: "add_item", service_data: data, target: { entity_id: id } });
             added++;
           } catch (err) {
-            this.voltam = this.voltam.filter((v) => v !== back);
+            didNotGo();
             failed.push(i.summary);
             this.log.warn(`Não consegui repor "${i.summary}" em ${id}: ${err.message}`);
           }

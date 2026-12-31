@@ -32,6 +32,34 @@ function setup({ rules = {}, features = ALL, state = "2", ready = true, now = lo
 const rule = (o = {}) => ({ id: "r1", entity_id: "todo.casa", uid: "u1", match: null, summary: "Regar as plantas", description: null, days: 3, completed_at: null, reopen_at: null, created_at: 0, ...o });
 const item = (o = {}) => ({ uid: "u1", summary: "Regar as plantas", status: "needs_action", ...o });
 
+describe("a concluída que veio de outra lista", () => {
+  const AT = local(2026, 11, 1, 9, 0).getTime();
+  const origin = () => ({ r1: rule({ entity_id: "todo.antes", uid: "v1", completed_at: AT, reopen_at: 1, tipo: "semana", dias: [1], days: null, feita_prazo: "2026-11-02" }) });
+
+  it("a repetição conta de quando ela foi feita, mesmo com a lista demorando a mostrar a concluída", () => {
+    const { rec } = setup({ rules: origin() });
+    rec.moved("todo.casa", "n1", { entity_id: "todo.antes", uid: "v1" });
+    rec.process("todo.casa", [item({ uid: "n1" })]);
+    const r = rec.setRule({ entity_id: "todo.casa", summary: "Regar as plantas", tipo: "semana", dias: [1] });
+    assert.deepEqual([r.uid, r.completed_at], ["n1", null]);
+    rec.process("todo.casa", [item({ uid: "n1", status: "completed" })]);
+    assert.deepEqual([r.completed_at, r.next_due, r.feita_prazo], [AT, "2026-11-09", "2026-11-02"]);
+  });
+
+  it("só para a repetição que vem logo em seguida; depois, conta de agora", () => {
+    for (const [wait, at] of [[MIN, AT], [11 * MIN, null]]) {
+      const { rec, clock } = setup({ rules: origin() });
+      rec.moved("todo.casa", "n1", { entity_id: "todo.antes", uid: "v1" });
+      clock.t += wait;
+      rec.items.set("todo.casa", [item({ uid: "n1", status: "completed" })]);
+      const r = rec.setRule({ entity_id: "todo.casa", uid: "n1", summary: "Regar as plantas", days: 5 });
+      assert.equal(r.completed_at, at || clock.t);
+      rec.moved("todo.casa", "n2", { entity_id: "todo.antes", uid: "sem repetição" });
+      assert.deepEqual([...rec.cameDone.keys()], ["todo.casa|n2"], "as velhas saem");
+    }
+  });
+});
+
 describe("reopenTime: the start of the day N days later (local time)", () => {
   const { rec } = setup();
   const at = (y, mo, d, h, mi, days) => new Date(rec.reopenTime(local(y, mo, d, h, mi).getTime(), days));

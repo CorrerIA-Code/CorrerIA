@@ -448,7 +448,8 @@ export const TaskTools = (Base) => class extends Base {
       const beforeIds = new Set((await this.items(target)).map(keyOf));
       const data = { item: summary, ...dueFields(target.features, date, time, false) };
       if (notes && has(target.features, F.DESCRIPTION)) data.description = notes;
-      await this.c.call("add_item", data, target.id);
+      const done = item.status === "completed";
+      await this.c.call("add_item", data, target.id, done ? { feita: { entity_id: list.id, uid: item.uid } } : {}); // a concluída chega concluída
       const [made] = await this.newItems(target, beforeIds, [summary]);
       this.saveExtras(target, summary, made && made.uid, {
         repeat: f.repeat !== undefined ? f.repeat : rule ? specOf(rule) : undefined,
@@ -470,7 +471,7 @@ export const TaskTools = (Base) => class extends Base {
       await this.c.call("remove_item", { item: [keyOf(item)] }, list.id, { fica: true });
       this.c.changed();
       const now = this.extrasText(target, made || { summary, status: "needs_action" }, on);
-      return `Movida de ${list.name} para ${target.name}: ${summary}${now.length ? ` · ${now.join(" · ")}` : ""}.${made ? ` id: ${target.id}:${keyOf(made)}` : ""}${dropped.length ? `\nA lista ${target.name} não aceita ${dropped.join(" nem ")}: ficou de fora.` : ""}${photos.length ? `\n${this.storePhotos(target, summary, photos)}` : ""}`;
+      return `Movida de ${list.name} para ${target.name}: ${summary}${now.length ? ` · ${now.join(" · ")}` : ""}.${made ? ` id: ${target.id}:${keyOf(made)}` : ""}${dropped.length ? `\nA lista ${target.name} não aceita ${dropped.join(" nem ")}: ficou de fora.` : ""}${done && made && made.status !== "completed" ? `\nEla estava concluída, mas ficou pendente em ${target.name}.` : ""}${photos.length ? `\n${this.storePhotos(target, summary, photos)}` : ""}`;
     }
     const data = { item: keyOf(item) };
     if (summary !== item.summary) data.rename = summary;

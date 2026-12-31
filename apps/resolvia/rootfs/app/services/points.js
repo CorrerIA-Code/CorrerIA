@@ -14,6 +14,10 @@ const today = () => {
 
 // the keys the completions gave, for an hour: undoing after midnight takes back the points of yesterday's key
 const givenKeys = new GivenKeys();
+const cleanUid = (uid) => String(uid).slice(0, 300).replace(/\|/g, "");
+const keyOfToday = (list, uid) => `resolvia|${list}|${cleanUid(uid)}|${today()}`;
+/** A tarefa concluída mudou de lista ({entity_id, uid} de antes e de agora): o Desfazer dela tira os pontos que ela já deu. */
+export const movePoints = (from, to) => givenKeys.moved(`${from.entity_id}|${from.uid}`, `${to.entity_id}|${to.uid}`, keyOfToday(from.entity_id, from.uid));
 
 /** Points to the CronologIA scoreboard (it listens to this event; Closed, it takes them when it opens: shared/app-messages.js). */
 export async function sendPoints(data) {
@@ -27,7 +31,7 @@ export async function sendPoints(data) {
  * Home Assistant, as in its usuarios). A wrong quem throws invalid_format.
  */
 export function pointsPlan(msg) {
-  const uid = String(msg.uid).slice(0, 300).replace(/\|/g, "");
+  const uid = cleanUid(msg.uid);
   const wrong = () => Object.assign(new Error("Essa pessoa não está no placar."), { code: "invalid_format" });
   // a maintenance or routine of the CronologIA: it marks it done itself; we only say who (or undo)
   const esp = scoreboard.ofCronologia(msg.entity_id, msg.uid);
@@ -44,7 +48,7 @@ export function pointsPlan(msg) {
   }
   const n = store.prefs.app.points_on ? store.pointsFor(msg.entity_id, String(msg.summary || "")) : 0;
   if (!n) return { points: 0 };
-  const key = `resolvia|${msg.entity_id}|${uid}|${today()}`;
+  const key = keyOfToday(msg.entity_id, uid);
   if (!msg.done) return { undo: key };
   const p = scoreboard.read();
   if (!p || !p.ativo) return { points: 0, reason: "placar" };
@@ -82,7 +86,7 @@ export function doneInAgenda(list, before, items) {
   const open = new Set((before || []).filter((i) => i && i.status !== "completed").map((i) => i.uid));
   for (const i of items)
     if (i && i.uid && i.status === "completed" && open.has(i.uid) && scoreboard.ofCronologia(list, i.uid)) {
-      sendPoints({ acao: "feita", chave: `espelho|${list}|${String(i.uid).slice(0, 300).replace(/\|/g, "")}` }).catch((err) => log.warn(`Feita, para o CronologIA: ${err.message}`));
+      sendPoints({ acao: "feita", chave: `espelho|${list}|${cleanUid(i.uid)}` }).catch((err) => log.warn(`Feita, para o CronologIA: ${err.message}`));
     }
 }
 

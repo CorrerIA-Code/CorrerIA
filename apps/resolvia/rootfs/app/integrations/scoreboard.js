@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { peopleOfCronologia } from "../shared/people-colors.js";
+import { toIsoDay } from "../shared/dates.js";
 import { foldTrim } from "../shared/text.js";
 
 const HOUR = 3600 * 1000;
@@ -115,17 +116,28 @@ export class GivenKeys {
     this.dadas = new Map();
   }
 
+  /** Ainda vale: por uma hora ou, na que mudou de lista (a chave de hoje dela é outra), até o fim do dia. */
+  _isValid(d) {
+    const now = this.now();
+    return now - d.em < UNDO_MS || (!!d.mudou && toIsoDay(d.em) === toIsoDay(now));
+  }
+
   /** A conclusão da tarefa deu os pontos com `chave` (as velhas saem aqui). */
   dar(task, key) {
-    const t = this.now();
-    for (const [k, v] of this.dadas) if (t - v.em >= UNDO_MS) this.dadas.delete(k);
-    this.dadas.set(task, { chave: key, em: t });
+    for (const [k, v] of this.dadas) if (!this._isValid(v)) this.dadas.delete(k);
+    this.dadas.set(task, { chave: key, em: this.now() });
+  }
+
+  /** A tarefa concluída mudou de lista: desfazer lá tira os pontos que ela deu aqui. today: a chave de hoje, para a que não está na conta. */
+  moved(task, to, today) {
+    const d = this.dadas.get(task);
+    this.dadas.set(to, { chave: d && this._isValid(d) ? d.chave : today, em: this.now(), mudou: true });
   }
 
   /** A chave a desfazer: a da conclusão de há menos de uma hora; senão `hoje`, a de sempre. */
   desfazer(task, today) {
     const d = this.dadas.get(task);
     this.dadas.delete(task);
-    return d && this.now() - d.em < UNDO_MS ? d.chave : today;
+    return d && this._isValid(d) ? d.chave : today;
   }
 }

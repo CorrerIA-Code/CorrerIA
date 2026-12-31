@@ -12,6 +12,7 @@ const F = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DES
 const has = (features, flag) => ((features || 0) & flag) === flag;
 const pad = (n) => String(n).padStart(2, "0");
 const RETRY_MS = 5 * 60 * 1000;
+const MOVE_MS = 10 * 60 * 1000; // entre a concluída chegar à outra lista e a repetição dela
 
 /** The kind of a rule: N days after done (days, no tipo) or a fixed one (tipo with dias or dia, days null). */
 function howRepeats(rule, fx, n) {
@@ -49,6 +50,7 @@ export class Recurring extends EventEmitter {
     this.now = now;
     this.items = new Map(); // entity_id -> items
     this.busy = new Set();
+    this.cameDone = new Map(); // "todo.x|uid" -> {at, due, em}: a concluída que acabou de vir de outra lista, quando foi feita e o prazo que tinha
   }
 
   get rules() {
@@ -99,6 +101,19 @@ export class Recurring extends EventEmitter {
     this.emit("change");
   }
 
+  /** Uma concluída veio de outra lista (from: {entity_id, uid}): a repetição que ela ganhar aqui em seguida conta de quando foi feita lá. */
+  moved(entityId, uid, from) {
+    const now = this.now();
+    for (const [k, v] of this.cameDone) if (now - v.em > MOVE_MS) this.cameDone.delete(k);
+    const rule = this.rulesFor(from.entity_id).find((r) => r.uid === from.uid) || {};
+    this.cameDone.set(`${entityId}|${uid}`, { at: rule.completed_at || now, due: rule.feita_prazo || null, em: now });
+  }
+
+  _cameDone(entityId, uid) {
+    const was = this.cameDone.get(`${entityId}|${uid}`);
+    return was && this.now() - was.em <= MOVE_MS ? was : null;
+  }
+
   /**
    * Called with the full item list every time a to-do list changes. prazos: {task key: deadline}, the ones the app kept until now for a list that
    * takes no date: the item just done comes without it, and the next day of a fixed rule counts from it.
@@ -111,7 +126,7 @@ export class Recurring extends EventEmitter {
     for (const rule of rules) {
       let item = rule.uid ? items.find((i) => i.uid === rule.uid) : null;
       if (!item && rule.match) {
-        item = items.find((i) => i.status === "needs_action" && i.summary === rule.match && !used.has(i.uid));
+        item = items.find((i) => (i.status === "needs_action" || this._cameDone(entityId, i.uid)) && i.summary === rule.match && !used.has(i.uid));
         if (item) {
           rule.uid = item.uid;
           rule.match = null;
@@ -133,8 +148,10 @@ export class Recurring extends EventEmitter {
         changed = true;
       }
       if (item.status === "completed" && !rule.completed_at && this.enabled()) {
-        const now = this.now();
-        const due = item.due || (dueDates && dueDates[taskKey(item.summary)]) || null;
+        const was = this._cameDone(entityId, item.uid);
+        this.cameDone.delete(`${entityId}|${item.uid}`);
+        const now = was ? was.at : this.now();
+        const due = item.due || (was ? was.due : dueDates && dueDates[taskKey(item.summary)]) || null;
         rule.completed_at = now;
         if (due) rule.feita_prazo = due; // the deadline it had: changing the repetition of a done one counts from it too
         else delete rule.feita_prazo;

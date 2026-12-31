@@ -79,6 +79,7 @@ export class History {
     this.dicas = new Map(); // "todo.x|uid" -> {q, at}: quem fez, dito antes da conclusão
     this.mexeu = new Map(); // todo.x -> {q, at}: quem mexeu na lista agora
     this.recentes = new Map(); // "todo.x|uid" -> {em, due, voltou?}: a concluída há menos de meia hora, o prazo dela e quando voltou para a vez seguinte
+    this.mudaram = new Map(); // "todo.x|uid" -> {l, u, chegou?}: a concluída que veio de outra lista, e onde está a conclusão dela
     this.sujo = { dias: false, itens: false };
     this.timer = null;
     this.faltaLer = new Set(["dias", "itens"]);
@@ -172,7 +173,7 @@ export class History {
       if (was === e) continue;
       changed = true;
       if (e === 1) {
-        if (was === undefined) continue;
+        if (was === undefined || this._justMoved(`${itemList}|${i.uid}`)) continue;
         const due = i.due || (typeof was === "string" ? was : null);
         this._done(itemList, i, now, dueDates ? due : null, ruleDef(i));
         this._isRecent(itemList, i.uid, now, due);
@@ -189,6 +190,23 @@ export class History {
     this.vistos[itemList] = current;
     this.sujo.itens = true;
     this._persist();
+  }
+
+  /** Uma concluída vai chegar aqui de outra lista (from: {entity_id, uid}): a conclusão fica a de lá, e quem a reabrir aqui desfaz aquela. */
+  moved(itemList, uid, from) {
+    const [k, old] = [`${itemList}|${uid}`, `${from.entity_id}|${from.uid}`];
+    const { l, u } = this.mudaram.get(old) || { l: from.entity_id, u: String(from.uid) };
+    this.mudaram.set(k, { l, u });
+    if (this.mudaram.size > 200) this.mudaram.delete(this.mudaram.keys().next().value);
+    if (this.recentes.has(old)) this.recentes.set(k, this.recentes.get(old));
+  }
+
+  /** A conclusão que chega agora é a que veio de outra lista: não conta de novo. */
+  _justMoved(k) {
+    const m = this.mudaram.get(k);
+    if (m && !m.chegou) return (m.chegou = true);
+    this.mudaram.delete(k);
+    return false;
   }
 
   _done(itemList, i, now, due, r) {
@@ -237,12 +255,13 @@ export class History {
 
   /** Reaberta logo depois de concluída: a conclusão sai (com o que ela somou no dia). */
   _undone(itemList, uid, now) {
+    const { l, u } = this.mudaram.get(`${itemList}|${uid}`) || { l: itemList, u: uid };
     for (let k = this.feitas.length - 1; k >= 0; k--) {
       const e = this.feitas[k];
-      if (e.l !== itemList || e.u !== uid) continue;
+      if (e.l !== l || e.u !== u) continue;
       if (now - e.em >= UNDONE_MS) return false;
       this.feitas.splice(k, 1);
-      this._conta(e.em, itemList, "f", -1, e.q || "");
+      this._conta(e.em, l, "f", -1, e.q || "");
       this.sujo.itens = true;
       return true;
     }

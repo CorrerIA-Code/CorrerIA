@@ -17,7 +17,7 @@ A aba **Tarefas** mostra os pendentes de todas as listas que aparecem; as oculta
 
 Segure uma tarefa ou toque em **Selecionar**, ao lado da contagem. Toque nas outras que vão junto, ou em **Todos**, que pega as que estão à vista. O **×**, o Voltar do celular e sair da tela desfazem a seleção.
 
-- **Mover** (dentro de uma lista): cada tarefa vai com o prazo, a repetição, os pontos, os cômodos, os equipamentos, quem faz e os anexos.
+- **Mover** (dentro de uma lista): cada tarefa vai com o prazo, a repetição, os pontos, os cômodos, os equipamentos, quem faz e os anexos. A tarefa concluída que você leva para outra lista pelo **Editar** chega concluída, sem contar os pontos de novo.
 - **Alterar**: abre uma janela com **Prazo**, **Horário**, **Cômodo**, **Equipamento**, **Quem faz** e **Lista**, cada um começando em **Manter**. Só muda o que você escolher.
 - **Apagar**: apaga os marcados das listas que apagam, depois de perguntar. O **Desfazer** põe de volta cada um com tudo o que tinha.
 - **Dividir**: veja **Dividir as tarefas**.

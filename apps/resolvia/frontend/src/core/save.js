@@ -143,10 +143,10 @@ export const SaveMixin = (Base) =>
       return {};
     }
 
-    async _addFull(list, { summary, description, date, time }, request = "") {
+    async _addFull(list, { summary, description, date, time, feita: from }, request = "") {
       const data = { item: summary, ...this._dueFields(list, date, time, false) };
       if (description && has(list.features, F.DESCRIPTION)) data.description = description;
-      return this._call("add_item", data, list.id, false, request ? { pedido: request } : null);
+      return this._call("add_item", data, list.id, false, request || from ? { ...(request ? { pedido: request } : {}), ...(from ? { feita: from } : {}) } : null);
     }
 
     /**
@@ -172,7 +172,7 @@ export const SaveMixin = (Base) =>
       if (before) {
         try {
           const r = await this.hass.callWS({ type: "todo/item/list", entity_id: list.id });
-          if (((r && r.items) || []).some((i) => !isDone(i) && i.summary === newItem.summary && !before.includes(keyOf(i)))) return true;
+          if (((r && r.items) || []).some((i) => (newItem.feita || !isDone(i)) && i.summary === newItem.summary && !before.includes(keyOf(i)))) return true;
         } catch (e) {
           didNotSave(this, e);
           return false;
@@ -484,13 +484,14 @@ export const SaveMixin = (Base) =>
 
     /**
      * Um item para outra lista (n: como ele fica lá), com a repetição e tudo o que o app guarda dele. Daqui quem tira é o
-     * _removeFromList, depois. t ({tentou, movidos}): o que já foi, para o outro toque não pôr em dobro.
+     * _removeFromList, depois. t ({tentou, movidos}): o que já foi, para o outro toque não pôr em dobro. A concluída chega concluída (feita, a de antes:
+     * o services/moved-done.js do servidor).
      */
     async _take(list, item, target, n, t = {}) {
       const me = `${list.id}|${keyOf(item)}|${target.id}|${n.summary}`;
-      const la = ((this._list(target.id) || target).items || []).some((i) => !isDone(i) && i.summary === n.summary);
+      const la = ((this._list(target.id) || target).items || []).some((i) => (isDone(item) || !isDone(i)) && i.summary === n.summary);
       if (!la || !(t.movidos || []).includes(me)) {
-        if (!(await this._put(t, target, n))) return false;
+        if (!(await this._put(t, target, isDone(item) && item.uid ? { ...n, feita: { entity_id: list.id, uid: item.uid } } : n))) return false;
         t.movidos = [...(t.movidos || []), me];
       }
       if (n.regra) await this._setRule(target.id, { summary: n.summary, ...n.regra });

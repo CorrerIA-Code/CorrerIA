@@ -288,14 +288,14 @@ export function createMockHass(onChange) {
         },
       },
     },
-    async callService(domain, service, data, target) {
+    async callService(domain, service, data, target, more = {}) {
       await new Promise((r) => setTimeout(r, 80));
       const id = target.entity_id;
       const l = lists[id];
       if (!l) fail("lista não existe");
       if (service === "add_item") {
         if (!has(l.features, F.CREATE)) fail("não suporta criar");
-        const item = { uid: uid(), summary: data.item, status: "needs_action" };
+        const item = { uid: uid(), summary: data.item, status: more.feita ? "completed" : "needs_action" }; // a concluída que veio de outra lista
         applyFields(l, item, data);
         l.items.push(item);
       } else if (service === "update_item") {

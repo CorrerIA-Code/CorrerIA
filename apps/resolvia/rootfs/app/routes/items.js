@@ -70,6 +70,8 @@ export const itemRoutes = {
       const who = userPerson(this.user.id) || String(this.user.name || "").slice(0, 40);
       for (const e of ids) historyLog.quem(e, String(sd.item), who);
     }
+    const done = msg.service === "add_item" && ids.length === 1 && msg.feita; // A concluída que vem de outra lista (services/moved-done.js)
+    if (done && !(isTodo(done.entity_id) && typeof done.uid === "string")) return this.refuse(id, "invalid_format", "tarefa inválida");
     const goes = () =>
       appSend({
         type,
@@ -78,6 +80,7 @@ export const itemRoutes = {
         service_data: msg.service_data || {},
         target: { entity_id: ids },
         ...(msg.fica === true ? { fica: true } : {}), // It only changes lists: not in Apagados
+        ...(done ? { feita: { entity_id: done.entity_id, uid: done.uid } } : {}),
       });
     // The same new item sent again (the first answer was lost on the way) goes in once
     return this.result(id, await (msg.service === "add_item" ? requests.faz(msg.pedido, goes) : goes()));

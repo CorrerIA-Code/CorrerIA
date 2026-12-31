@@ -17,6 +17,7 @@ import { arrive, where, readItems, messagesLeft } from "./alerts.js";
 import { dueDateIn, ruleOf, comesBackAlone, rememberPerson, snapshotAfter } from "./snapshots.js";
 import { suggestion, saveSuggest } from "./suggest-run.js";
 import { doneInAgenda } from "./points.js";
+import { addDone } from "./moved-done.js";
 import { lastLists, publishedLists, publishPresence } from "../integrations/presence.js";
 import { taskKey } from "../helpers/task-key.js";
 import { toIsoDay } from "../shared/dates.js";
@@ -187,6 +188,7 @@ export async function appSend(msg, timeout) {
     const r = await ha.send(msg, timeout);
     return r && (appDueIds.has(msg.entity_id) || appDescIds.has(msg.entity_id)) ? { ...r, items: itemsWithDue(msg.entity_id, r.items) } : r;
   }
+  if (msg && msg.feita) return addDone(msg);
   const todo = msg && msg.type === "call_service" && msg.domain === "todo";
   const ids = todo ? [].concat((msg.target && msg.target.entity_id) || []) : [];
   // The tasks the app deletes from a list without notes or without dates: what the app keeps goes when the list shows them gone (not before: the

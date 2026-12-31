@@ -225,4 +225,17 @@ describe("revisão: the key of the points to undo (concluir 23h50, desfazer 00h1
     assert.deepEqual([...c.dadas.keys()], ["todo.casa|u4"]);
     assert.equal(typeof new GivenKeys().now(), "number");
   });
+  it("a concluída que mudou de lista: desfazer lá tira os pontos que ela deu aqui, até o fim do dia", () => {
+    const clock = { t: new Date(2026, 10, 2, 9, 0).getTime() };
+    const c = new GivenKeys(() => clock.t);
+    c.dar("todo.casa|u1", "a chave dela");
+    c.moved("todo.casa|u1", "todo.b|n1", "hoje, de casa");
+    c.moved("todo.casa|u2", "todo.b|n2", "hoje, de casa"); // concluída antes de o app abrir
+    c.moved("todo.casa|u2", "todo.b|n3", "hoje, de casa");
+    clock.t += 9 * HOUR;
+    c.dar("todo.b|n9", "outra"); // as que ainda valem ficam
+    assert.deepEqual(["n1", "n2"].map((u) => c.desfazer(`todo.b|${u}`, "hoje, de b")), ["a chave dela", "hoje, de casa"]);
+    clock.t += 9 * HOUR; // o dia seguinte
+    assert.equal(c.desfazer("todo.b|n3", "hoje, de b"), "hoje, de b");
+  });
 });
