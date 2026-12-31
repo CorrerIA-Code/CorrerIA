@@ -458,7 +458,7 @@ export const TOOLS = [
     nome: "avisos",
     titulo: "Avisos dos remédios",
     grava: true,
-    descricao: "Configurações › Opções › Avisos de remédio e Avisos da agenda no celular (só o que for mandado): avisar os remédios no celular, depois de quantos minutos de atraso avisar quem cuida (de 0 a 720; 0 não avisa) e quem cuida (a lista inteira das pessoas).",
+    descricao: `Configurações › Opções › Avisos de remédio e Avisos da agenda no celular (só o que for mandado): avisar os remédios no celular, depois de quantos minutos de atraso avisar quem cuida (de 0 a ${LATE_MAX}; 0 não avisa) e quem cuida (a lista inteira das pessoas).`,
     entrada: obj({ remedios: { type: "boolean" }, atraso_minutos: { type: "integer", minimum: 0, maximum: LATE_MAX }, adiar_minutos: { type: "integer", minimum: SNOOZE.min, maximum: SNOOZE.max, description: "O botão Adiar do aviso do remédio: em quantos minutos ele avisa de novo." }, quem_cuida: { type: "array", items: { type: "string" } }, agenda: { type: "boolean", description: "O Avisar quando outra pessoa mudar: cada pessoa recebe no celular o que os outros adicionam, mudam ou apagam no calendário dela." }, chuva: { type: "boolean", description: "Na véspera, a chuva prevista para os compromissos de amanhã." }, chuva_hora: { type: "string", description: "A que horas o aviso da chuva sai, HH:MM." }, leitura_minutos: { type: "integer", minimum: READ_EVERY.min, maximum: READ_EVERY.max, description: "De quantos em quantos minutos ler os avisos do INMET e da Defesa Civil: um número maior gasta menos internet, e o aviso pode demorar isso." }, tempestade: { type: "string", description: "Os avisos de Perigo e Grande Perigo do INMET: a região (Norte Goiano, Vale do Paraíba Paulista…), ou nao." }, defesa_civil: { type: "string", description: "Os alertas altos e extremos da Defesa Civil: a cidade, dentro da região escolhida em tempestade, ou nao." } }),
   },
   {
@@ -507,7 +507,7 @@ export const TOOLS = [
     titulo: "Contar os dias",
     grava: true,
     descricao:
-      "Liga (ou para) a contagem de um compromisso: «Faltam 12 dias», com uma figura, no Agora e na Tela cheia. Até três ao mesmo tempo. As que já contam estão em cronologia_resumo (contagens). Para «quanto falta para a praia?», veja cronologia_agenda e responda, sem ligar nada.",
+      "Liga (ou para) a contagem de um compromisso: «Faltam 12 dias», com uma figura, no Agora e na Tela cheia. As que já contam estão em cronologia_resumo (contagens). Para «quanto falta para a praia?», veja cronologia_agenda e responda, sem ligar nada.",
     entrada: obj({ id: ID, figura: { type: "string", enum: FIGURES.map((x) => x.id), description: "Sem ela, a que combina com o nome." }, parar: { type: "boolean", description: "true: para de contar." } }, ["id"]),
   },
   // Quantos remédios levar numa viagem (services/travel-medicine.js)
