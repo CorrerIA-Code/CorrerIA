@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from integrations import anp
 from data import config, files as data_files
 from flyers import aggregators
-from helpers import dates, text_economia as text
+from helpers import dates, money, text_economia as text
 from integrations import overpass, postal_code
 from services import numbers, official_tables
 import settings
@@ -164,13 +164,12 @@ GAS_STATION_WORDS = {"posto", "postos", "auto", "comercio", "comercial", "combus
 
 
 def comb_radius(cfg):
-    """A distância
-    dos postos é a do Onde (`raio_km`, a das lojas); o `comb_raio_km` de antes não vale mais."""
+    """A distância dos postos é a do Onde (`raio_km`, a das lojas), com o mesmo máximo dela; o `comb_raio_km` de antes não vale mais."""
     try:
         v = float((cfg or {}).get("raio_km") or 2)
     except (TypeError, ValueError):
         return 2
-    v = min(30.0, max(1.0, v)) if not math.isnan(v) else 2
+    v = min(float(money.RADIUS_MAX), max(1.0, v)) if not math.isnan(v) else 2
     return int(v) if v == int(v) else v
 
 

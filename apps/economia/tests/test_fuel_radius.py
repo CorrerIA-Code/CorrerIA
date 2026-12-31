@@ -111,9 +111,9 @@ class Rules(Base):
 
     def test_a_distancia_e_a_ligacao_com_o_mapa(self):
         S = self.S
-        # A distância é a do Onde (raio_km), de 1 a 30 km; o comb_raio_km de antes não vale
+        # A distância é a do Onde (raio_km), inteira, também a de quem mora no sítio; o comb_raio_km de antes não vale
         self.assertEqual([S.comb_radius(c) for c in ({}, {"raio_km": 5}, {"raio_km": "10"}, {"raio_km": 1.5}, {"raio_km": "x"},
-                                                   {"raio_km": 99}, {"comb_raio_km": 20}, None)], [2, 5, 10, 1.5, 2, 30, 2, 2])
+                                                   {"raio_km": 99}, {"raio_km": 500}, {"comb_raio_km": 20}, None)], [2, 5, 10, 1.5, 2, 99, 100, 2, 2])
         self.assertEqual(S.street_key("Rua Das Flores 10"), ("flores", "10"))
         self.assertEqual(S.street_key("Av. Central"), ("central", ""), "a abreviação do tipo sai")
         self.assertEqual(S.street_key("10"), ("10", ""))
