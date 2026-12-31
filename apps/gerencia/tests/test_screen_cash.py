@@ -534,6 +534,9 @@ class TestEditDelete(Box):
     def test_desfazer_pagamento_pelo_formulario(self):
         self.box(lancamentos=[BAKERY])
         self.assertEqual(self.account('.entry.completed[data-id="l1"] .watched.on'), 1, "pago: verde, com o visto")
+        colors = """(() => { const r = document.documentElement, before = r.dataset.theme, e = document.querySelector('.watched.on'), out = ['dark', 'light'].map((t) => { r.dataset.theme = t; return getComputedStyle(e).color; });
+          r.dataset.theme = before; return out; })()"""
+        self.assertEqual(self.js(colors), ["rgb(28, 28, 28)", "rgb(255, 255, 255)"], "o visto escuro sobre o verde-claro do tema escuro e branco no claro")
         self.click('.entry[data-id="l1"]')
         self.click('.page-sheet [data-a="lf-pago"][data-v=""]')
         self.save()

@@ -1,4 +1,4 @@
-"""O que é pintado na cor de destaque se lê nas 12 cores e nos dois temas: 3 de contraste num ícone, 4,5 numa letra. As cores saem do CSS de verdade: a regra do
+"""O que é pintado na cor de destaque, ou por cima de uma cor cheia, se lê nas 12 cores e nos dois temas: 3 de contraste num ícone, 4,5 numa letra. As cores saem do CSS de verdade: a regra do
 elemento, as variáveis do tema e o color-mix."""
 import functools
 import re
@@ -10,6 +10,7 @@ from test_field_line import contrast
 # módulo: [(o elemento, onde está o fundo dele (um elemento ou uma variável), o contraste que pede)]
 CASES = {
     "correria": [(".tp-ic", "--card", 3), (".weather-icon", "--card", 3), (".weather-icon", "ul.weather-days > li:first-child", 3), ("ul.now-lines > li.hoje .now-l-ic", "--card", 3)],
+    "gerencia": [(".watched.on", ".watched.on", 3)],
 }
 
 

@@ -206,7 +206,7 @@
 button.watched:focus-visible { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 button.watched:active { transform: scale(.92); }
 .watched.behind { border-color: color-mix(in srgb, var(--danger) 80%, transparent); color: color-mix(in srgb, var(--danger) 55%, transparent); }
-.watched.on { border-color: var(--good); background: var(--good); color: #fff; }
+.watched.on { border-color: var(--good); background: var(--good); color: var(--card); }
 .entry.completed { --out: var(--danger-ink); background: color-mix(in srgb, var(--good) 9%, var(--card)); border-color: color-mix(in srgb, var(--good) 38%, var(--line)); }
 .entry.completed:active { background: color-mix(in srgb, var(--good) 14%, var(--card)); }
 .tag.pending { background: color-mix(in srgb, var(--third) 18%, transparent); color: var(--third); }
