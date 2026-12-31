@@ -174,4 +174,14 @@ describe("1.222.0: as manutenções de longe que o calendário não mostrou", ()
     const bom = await c.call("cronologia/backups/restore", { name: with_.name });
     assert.deepEqual([bom.events, bom.faltou, await la()], [0, [], 1]);
   });
+
+  it("os sensores ligados depois do backup saem do Home Assistant com o Restaurar, como na tela", async () => {
+    const there = async (id) => (await stack.state(id)).status === 200;
+    const ids = ["sensor.cronologia_remedios_hoje", "sensor.cronologia_proximo"];
+    const { name } = await c.call("cronologia/backups/create");
+    await c.call("cronologia/prefs/set_app", { prefs: { sensors_on: true } });
+    for (const id of ids) await waitFor(() => there(id), { what: id });
+    await c.call("cronologia/backups/restore", { name });
+    for (const id of ids) await waitFor(async () => !(await there(id)), { what: `${id} fora` });
+  });
 });

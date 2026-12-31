@@ -63,18 +63,7 @@ export function applyApp(p) {
   // O sensor de IA só com o Usar IA ligado
   if (p && ("sensors_on" in p || "ai_off" in p)) (usage.enabled() ? usage.publish() : usage.remove()).catch(() => {});
   // Sensores no Home Assistant: on creates them now, off removes them
-  if (p && "sensors_on" in p) {
-    if (store.data.app.sensors_on === true) {
-      home.sensorsJson = "";
-      home.publishSensors().catch(() => {});
-      usage.publish().catch(() => {});
-      nextSensor.publish().catch(() => {});
-    } else {
-      home.removeSensors().catch(() => {});
-      usage.remove().catch(() => {});
-      nextSensor.remove().catch(() => {});
-    }
-  }
+  if (p && "sensors_on" in p) followSensors();
   if (p && ("people" in p || "alerts" in p || "score" in p || "week_start" in p || "todo_hidden" in p || "todo_undated" in p || "mirror" in p || "resolvia_on" in p)) {
     if ("mirror" in p || "resolvia_on" in p) mirror.schedule(0);
     if ("resolvia_on" in p || "people" in p) publishPresence(); // people: the allergies are not in the index
@@ -88,6 +77,20 @@ export function applyApp(p) {
   }
   pushPrefs();
   return prefs;
+}
+
+/** Os sensores como a opção está agora: a mudada na tela, ou a que veio num backup. */
+export function followSensors() {
+  if (store.data.app.sensors_on === true) {
+    home.sensorsJson = "";
+    home.publishSensors().catch(() => {});
+    usage.publish().catch(() => {});
+    nextSensor.publish().catch(() => {});
+  } else {
+    home.removeSensors().catch(() => {});
+    usage.remove().catch(() => {});
+    nextSensor.remove().catch(() => {});
+  }
 }
 
 export const pushPrefs = () => {

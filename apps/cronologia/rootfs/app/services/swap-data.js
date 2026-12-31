@@ -12,7 +12,7 @@ import { home, mirror, deleted } from "./wiring.js";
 import { messagesLeft, remember } from "./alerts.js";
 import { publishCorreria } from "../integrations/correria-file.js";
 import { isConnected, inTime, nameOfCal, readCalendar, fromAfar } from "./calendars.js";
-import { pushPrefs } from "./options.js";
+import { followSensors, pushPrefs } from "./options.js";
 import { toIsoDay } from "../shared/dates.js";
 
 /** Os calendários daqui, para o data/bring-back.js criar o que falta. */
@@ -176,6 +176,7 @@ function replaced(data, what) {
   log.info(`Dados do CronologIA trocados (${what})`);
   pushPrefs();
   publishCorreria(); // a opção CorrerIA pode ter vindo no arquivo
+  followSensors(); // e a dos sensores
   // A semana que passou no arquivo fecha antes de abrir a de agora (sem aviso no celular)
   home.rollover(true).catch((err) => log.warn(`Placar: ${err.message}`));
   home.resetPeriod();
