@@ -1,5 +1,27 @@
 # Mudanças
 
+## 1.157.4
+
+- **Desfazer de uma folha apagada**: traz de volta também o que você escreveu sobre as fotos dela.
+- **Horário da folha**: não some ao tocar em outra opção, entra com o **Salvar** mesmo sem o ✓, e «Folha salva» só aparece quando salvou.
+- **Escrevendo no computador**: a hora de outro bloco não troca mais a folha da direita.
+- **Marcar no Agora**: funciona também com itens de mais de 200 letras. Sem conexão, nenhum fica parecendo marcado.
+- **Várias fotos de uma vez**: vão todas para a mesma folha, na ordem.
+- **Receita**: a foto dela não vai para a folha de outra coisa, e fechar e salvar enquanto a foto sobe cria a folha.
+- **Conversa gravada**: abre no bloco em que a folha está, e a duração não aparece mais como «1 h 60 min».
+- **Folha apagada num aparelho**: trazida de volta em outro, aparece nos dois.
+- **Categorias**: mudar a cor não desfaz o nome que outra pessoa trocou.
+- **Firefox e iPhone**: a folha comprida aparece inteira no modo **Rolar**, e o **Voltar** devolve as abas de baixo.
+- **Sem conexão**: mudar uma folha de bloco não tira você da folha em que está. Ajuste no que fica guardado no aparelho.
+- **O que você está escrevendo**: uma resposta que demora não fecha a janela em que você está.
+- **Conversa**: a **Nova conversa** espera a resposta que está vindo. Falar não apaga o que você escreveu, e a foto que ainda abria fica para a próxima mensagem.
+- **Ler o resto**: cancelar não faz mais sumir o que a IA ainda não leu.
+- **Aviso comprido**: aparece inteiro e não cobre os botões da janela.
+- **Ler fotos e PDFs**: a tela diz quando leu só um dos arquivos, e a foto que está só na nuvem não deixa mais a leitura parada.
+- **Ver backups**: mostra todos os que estão guardados. Antes, só os 10 mais novos.
+- **Câmera**: desliga sempre ao fechar, também quando você fecha antes de ela abrir.
+- **Sobre**: nas novidades, o R$ fica sempre junto do número.
+
 ## 1.157.3
 
 - **Receitas da internet**: a quantidade vem inteira, como «1.5 kg» ou «2-3 ovos», e o modo de preparo também.

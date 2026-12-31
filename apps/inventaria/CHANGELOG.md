@@ -1,5 +1,19 @@
 # Mudanças
 
+## 1.267.4
+
+- **Falar sem a IA**: «2 mil e 500 reais» vira dois mil e quinhentos. Antes, virava 500.
+- **Ficha do item**: trocou o modelo, somem o manual e o recall do modelo de antes.
+- **Configurações**: o que você escreve não some quando outro aparelho muda o inventário.
+- **Dois toques seguidos**: em **Quem recebe** e em **Nunca controlar**, valem os dois.
+- **Fotos do cômodo**: a legenda e a capa mudadas em seguida valem as duas.
+- **Gráficos**: uma casa ainda sem valores não mostra mais uma frase sem sentido.
+- **Conversa**: a **Nova conversa** espera a resposta que está vindo. Falar não apaga o que você escreveu, e a foto que ainda abria fica para a próxima mensagem.
+- **Microfone da Conversa**: desliga ao fechar.
+- **Ver backups**: mostra todos os que estão guardados. Antes, só os 10 mais novos.
+- **Quem abre este módulo**: a escolha aparece no toque.
+- **Sobre**: nas novidades, o R$ fica sempre junto do número.
+
 ## 1.267.3
 
 - **Preço sem os centavos**: um preço como «1.250» é lido como mil duzentos e cinquenta reais, na foto do item e na pesquisa do preço de usado.

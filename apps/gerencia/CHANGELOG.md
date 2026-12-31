@@ -1,5 +1,23 @@
 # Mudanças
 
+## 1.254.5
+
+- **Voltar ao app e abrir uma conta**: não apaga mais o que outro aparelho mudou nela.
+- **Benefícios**: dois toques em **Usei 1** ou em **Descontar** valem um uso só.
+- **Leituras da IA**: a que chega tarde não cai mais na janela seguinte nem muda outro lançamento.
+- **Procurar de todos**: não fica mais preso em «Procurando…».
+- **Números com ponto**: «0.123» e «-1.250» são lidos certos, e o valor da hora aceita o ponto do milhar.
+- **Programa de milhas**: salvar não corta mais o que a IA leu.
+- **Imagem de um investimento**: a que demora a subir não entra em outro.
+- **Remetente das faturas**: fica no campo quando não foi salvo.
+- **Relatório aberto**: mostra o que você acabou de lançar.
+- **Divisão**: com tudo zerado, o total também é zero.
+- **Conversa**: a **Nova conversa** espera a resposta que está vindo.
+- **Ver backups**: mostra todos os que estão guardados. Antes, só os 10 mais novos.
+- **Câmera**: desliga sempre ao fechar, também quando você fecha antes de ela abrir.
+- **Quem abre este módulo**: a escolha aparece no toque.
+- **Sobre**: nas novidades, o R$ fica sempre junto do número.
+
 ## 1.254.4
 
 - **Ações, fundos imobiliários e fundos com cota**: **Aplicar mais**, **Transferir** e a confirmação de um aporte perguntam a quantidade que fica. Antes, a cotação seguinte desfazia o que você tinha posto.

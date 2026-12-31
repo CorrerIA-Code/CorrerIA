@@ -1,5 +1,14 @@
 # Mudanças
 
+## 0.124.4
+
+- **Gráficos e Relatório**: abertos na virada do mês ou do ano, passam ao novo sozinhos.
+- **Mídias**: um filtro que saiu da tela não esconde mais os títulos.
+- **Quem recebe**: escolher duas pessoas seguidas põe as duas.
+- **Câmera**: desliga sempre ao fechar, também quando você fecha antes de ela abrir.
+- **Quem abre este módulo**: a escolha aparece no toque.
+- **Sobre**: nas novidades, o R$ fica sempre junto do número.
+
 ## 0.124.3
 
 - **Duas pessoas com o mesmo primeiro nome**: a IA pergunta qual é.

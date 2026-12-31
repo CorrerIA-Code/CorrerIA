@@ -1,5 +1,21 @@
 # Mudanças
 
+## 1.243.5
+
+- **Chaves nas Configurações**: a que você cola fica no campo até o **Salvar**.
+- **Programar e recado da Alexa**: o que você escreveu continua lá ao trocar de tela.
+- **Dois toques seguidos**: marcar duas opções grava as duas. Adicionar uma chegada ou um assunto não repete nem mostra um erro que não existiu.
+- **Encomendas, páginas e assuntos**: fechar a janela enquanto ela procura não mexe na próxima que você abrir.
+- **YouTube na Tela cheia**: procurar uma palavra de 11 letras, como «gastronomia», traz os vídeos.
+- **Alexa**: o endereço que não entrou continua no campo, para corrigir.
+- **Volume das caixas**: toques seguidos contam todos.
+- **Rádio**: a que demorou a responder não troca a que você pôs depois.
+- **Mudou por voz**: mostra tudo o que a voz mudou. Antes, só os 10 últimos.
+- **MCP de outra empresa**: um nome com dois espaços não mostra mais erro.
+- **Câmera**: desliga sempre ao fechar, também quando você fecha antes de ela abrir.
+- **Quem abre este módulo**: a escolha aparece no toque.
+- **Sobre**: nas novidades, o R$ fica sempre junto do número.
+
 ## 1.243.4
 
 - **Saiu e esqueceu ligado**: vale para todos os aparelhos que você escolher. Antes, os que passavam de 100 saíam da lista e voltavam a avisar.

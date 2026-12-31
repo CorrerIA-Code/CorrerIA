@@ -1,5 +1,23 @@
 # Mudanças
 
+## 1.200.4
+
+- **Várias fotos de uma vez**: a IA lê todas. Antes, só a primeira ia num tamanho bom para ler.
+- **O mesmo item em duas listas**: entra também pela foto, pela fala, pelo código de barras e pela Conversa.
+- **Tipos de loja**: o que você desmarcou continua lá para marcar de novo.
+- **Mercados que entregam**: são procurados até a distância que você escreveu em **Outro**.
+- **Ler com IA**: fechar a janela no meio não trava a próxima leitura. Sem conexão, a tela diz isso.
+- **O que você está escrevendo**: não some quando a busca termina, e o carrinho pronto espera você fechar a janela.
+- **Importar**: traz a **Reposição** inteira. Antes, parava em 200 itens.
+- **Vale a pena? e Comparar**: tocados com a IA respondendo, vão logo depois.
+- **Suas lojas**: uma não se confunde com outra de nome parecido, e o campo do site aceita o @ do Instagram.
+- **Integrações**: a chave colada e ainda não salva fica ao trocar de aba.
+- **Quem recebe**: aparece sozinho depois de uma falha.
+- **Microfone recusado**: um **Voltar** já fecha a janela.
+- **Câmera**: desliga sempre ao fechar, também quando você fecha antes de ela abrir.
+- **Quem abre este módulo**: a escolha aparece no toque.
+- **Sobre**: nas novidades, o R$ fica sempre junto do número.
+
 ## 1.200.3
 
 - **Ofertas**: um produto de mil reais ou mais, escrito sem os centavos, não aparece mais como se custasse um ou dois.

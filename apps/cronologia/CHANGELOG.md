@@ -1,5 +1,28 @@
 # Mudanças
 
+## 1.287.5
+
+- **Remédio de alguns dias**: diz o último dia certo.
+- **Tenho em casa e Comprei mais**: «1.200» são mil e duzentos. Antes, virava 1,2.
+- **Informação médica**: a que a IA busca entra só no remédio que perguntou.
+- **Peso, pressão e febre**: a medida de uma pessoa não aparece na janela de outra.
+- **Convite do Outlook**: feito em outro fuso, entra na hora certa daqui.
+- **Exportar**: os **Próximos 3 meses** levam os três meses inteiros.
+- **Calendário, Gráficos e Relatório**: abertos desde ontem, passam para hoje e trazem os números de agora.
+- **O que você está escrevendo**: uma resposta que demora não fecha nem troca a janela em que você está.
+- **Deméritos e cartões da Conversa**: dois toques valem uma vez só.
+- **Desfazer**: o de uma leitura do carro devolve a de antes, e o do **Preparar** mantém o que você escreveu depois.
+- **Preparar e Adicionar**: perguntam antes de fechar quando há algo mudado.
+- **Família**: o nome comprido é guardado inteiro, e o **Apagar** de uma pessoa diz que as vacinas e os documentos vão junto.
+- **Links**: o que está no fim de uma frase abre a página certa.
+- **Conversa**: a **Nova conversa** espera a resposta que está vindo. Falar não apaga o que você escreveu, e a foto que ainda abria fica para a próxima mensagem.
+- **Ler o resto**: cancelar não faz mais sumir o que a IA ainda não leu.
+- **Aviso comprido**: aparece inteiro e não cobre os botões da janela.
+- **Ler fotos e PDFs**: a tela diz quando leu só um dos arquivos, e a foto que está só na nuvem não deixa mais a leitura parada.
+- **Ver backups**: mostra todos os que estão guardados. Antes, só os 10 mais novos.
+- **Câmera**: desliga sempre ao fechar, também quando você fecha antes de ela abrir.
+- **Sobre**: nas novidades, o R$ fica sempre junto do número.
+
 ## 1.287.4
 
 - **Depois que o Home Assistant reinicia**: a agenda volta a ser seguida, e a tela aberta volta a se atualizar sozinha.

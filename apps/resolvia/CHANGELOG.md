@@ -1,5 +1,22 @@
 # Mudanças
 
+## 2.213.5
+
+- **Tarefa criada sem conexão**: guarda também quanto tempo leva, de quem é e a folha de como se faz.
+- **Consertos**: salvar de novo um que ficou sem resposta não lança o gasto em dobro.
+- **Personalizar uma lista**: não desfaz o que outra pessoa mudou nela.
+- **Lista colada**: «1,5 kg de carne» continua inteiro, também sem a IA.
+- **Quem faz**: o nome comprido fica inteiro.
+- **Cartões da Conversa**: não põem a tarefa em dobro nem dizem que concluíram quando não deu.
+- **Como se faz**: a folha que você acabou de escrever no MemorIA já aparece para escolher.
+- **Conversa**: a **Nova conversa** espera a resposta que está vindo. Falar não apaga o que você escreveu, e a foto que ainda abria fica para a próxima mensagem.
+- **Ler o resto**: cancelar não faz mais sumir o que a IA ainda não leu.
+- **Aviso comprido**: aparece inteiro e não cobre os botões da janela.
+- **Ler fotos e PDFs**: a tela diz quando leu só um dos arquivos, e a foto que está só na nuvem não deixa mais a leitura parada.
+- **Ver backups**: mostra todos os que estão guardados. Antes, só os 10 mais novos.
+- **Câmera**: desliga sempre ao fechar, também quando você fecha antes de ela abrir.
+- **Sobre**: nas novidades, o R$ fica sempre junto do número.
+
 ## 2.213.4
 
 - **Repetições**: reiniciar o Home Assistant não apaga mais as repetições de uma lista.
