@@ -6,6 +6,8 @@ import { fromIsoDay } from "../shared/dates.js";
 import { WEEKDAY, error, ymd, startOfDay, addDays, isDay, hm, json, timesText, row, plural, repeatText, maintStatus } from "./tool-values.js";
 import { leftOf } from "./routine-tools.js";
 
+const PAGE = 300; // cadastros por resposta; o resto, pelo a_partir_de
+
 export const OverviewTools = (Base) => class extends Base {
   async _resumo(a, ctx, now) {
     const ix = this.index(now);
@@ -116,7 +118,9 @@ export const OverviewTools = (Base) => class extends Base {
     // Only what is of one room (the routines and the maintenances have rooms; the rest has none)
     const room = foldText(String(a.comodo || "")).trim();
     const ofRoom = (c) => !room || (c.rooms || []).some((r) => foldText(r).trim() === room);
-    const registeredItems = (ix.catalog || []).filter(ofRoom).slice(0, 300).map((c) => {
+    const all = (ix.catalog || []).filter(ofRoom);
+    const skip = Math.max(1, Math.round(Number(a.a_partir_de) || 1)) - 1; // quantos já vieram na resposta de antes, como na agenda
+    const registeredItems = all.slice(skip, skip + PAGE).map((c) => {
       const r = { id: c.key, tipo: KINDS[c.kind].label, nome: c.summary, quando: c.time || (periodInfo(c.period) ? periodInfo(c.period).when : "dia todo") };
       r.repete = c.kind === "manutencao" ? `a cada ${eachLabel(c).replace("\u00a0", " ")}` : c.after ? `volta ${everyLabel(c.after)} depois de feita` : c.rrule ? repeatText(c.rrule) : "uma vez";
       r.proxima = c.next;
@@ -150,6 +154,7 @@ export const OverviewTools = (Base) => class extends Base {
       return c ? ` (calendário ${c.nome})` : "";
     };
     const out = { calendarios: calendarList, cadastrados: registeredItems, pessoas: (ix.people || []).map((x) => (x.pet ? `${x.name} (pet)` : `${x.name}${calOf(x.name)}`)) };
+    if (skip + PAGE < all.length) Object.assign(out, { cadastrados_ao_todo: all.length, proximo: skip + PAGE + 1 });
     out.placar = st ? { participantes: st.participants, demeritos: (this.store.data.app.demerits || []).map((d) => ({ nome: d.title, pontos: d.points })) } : "desligado";
     return json(out);
   }

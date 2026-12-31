@@ -79,6 +79,7 @@ export const TOOLS = [
     entrada: obj({
       // For the Ronda da casa of the CorrerIA (the routines of one room)
       comodo: { type: "string", description: "Só as rotinas e as manutenções deste cômodo (o nome, como no InventarIA)." },
+      a_partir_de: { type: "integer", minimum: 1, description: "Para ver o resto dos cadastros: o proximo da resposta anterior." },
     }),
   },
   {

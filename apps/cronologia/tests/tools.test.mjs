@@ -2128,6 +2128,16 @@ describe("the edges of the tools of the options (what each one says)", () => {
     await s.refused("dar_pontos", { quem: "Beto", demerito: "toalha" }, /Mais de um demérito com esse nome: Toalha na cama \(cama\), Toalha no chão \(chao\)/);
     assert.deepEqual(s.store.data.score.entries, []);
   });
+  it("cadastros: com mais de 300, diz quantos são e dá o resto (paravam no 300 sem dizer)", async () => {
+    const s = setup();
+    const many = Array.from({ length: 304 }, (_, i) => ({ uid: `r${i}`, summary: `Rotina ${String(i).padStart(3, "0")}`, start: "2026-11-02", end: "2026-11-03", rrule: "FREQ=DAILY", recurrence_id: "20261102", description: "#rotina" }));
+    s.home.tracked.get("calendar.casa").events = many;
+    const first = JSON.parse((await s.call("cadastros")).texto);
+    assert.deepEqual([first.cadastrados.length, first.cadastrados_ao_todo, first.proximo], [300, 304, 301]);
+    const rest = JSON.parse((await s.call("cadastros", { a_partir_de: first.proximo })).texto);
+    assert.deepEqual(rest.cadastrados.map((x) => x.nome), ["Rotina 300", "Rotina 301", "Rotina 302", "Rotina 303"]);
+    assert.equal("proximo" in rest, false);
+  });
   it("quem vira pet sai do placar, como na tela", async () => {
     const s = setup({ app: { score: { enabled: true, participants: ["Ana", "Rex"], period: "semana" }, people: { Rex: {} } } });
     assert.equal((await s.call("pessoas", { acao: "mudar", nome: "rex", pet: true })).texto, "Rex: é um pet.");
