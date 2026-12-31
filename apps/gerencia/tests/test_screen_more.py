@@ -1866,6 +1866,15 @@ class TestAppearanceAndData(MoreScreen):
         self.assertEqual(len(rows), 3)
         self.assertEqual(rows[0], ["02/11/2026 às 07:00", "178 KB · gerencia-2026-11-02-2105.zip"], "o mais novo primeiro")
 
+    def test_a_lista_mostra_todos_os_backups(self):
+        """Com mais de 10 guardados (a casa escolhe quantos), os outros sumiam da lista, sem dizer."""
+        self.replace_api("backups", "async () => ({ disponivel: true, backups: Array.from({ length: 14 }, (_, i) => ({ nome: `gerencia-${i}.zip`, "
+                         "quando: `2026-10-${31 - i}T07:00:00-03:00`, tamanho: 1000 })) })")
+        self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
+        self.click('[data-a="ver-backups"]')
+        self.pg.wait_for_selector(".bk-row")
+        self.assertEqual(self.account(".bk-row"), 14)
+
     def test_restaurar_backup_pede_confirmacao_e_troca_os_dados(self):
         self.replace_api("restoreBackup", "async (nome) => { window.__restaurado = nome; return { bancos: [{ id: 'b-lilas', nome: 'Banco Lilás', cor: '#B79BFF', "
                                            "contas: [] }], investimentos: [], lancamentos: [], recorrencias: [] }; }")

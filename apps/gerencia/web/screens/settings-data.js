@@ -103,7 +103,7 @@ export function openBackups() {
       titulo: 'Backups', icone: 'archive',
       corpo: !DEMO && bks == null ? missingDialog('backups') || html`<p style="color:var(--muted)">Carregando…</p>`
         : !(bks || []).length ? html`<p style="color:var(--muted)">Nenhum backup. Toque em Criar backup.</p>`
-          : chunks(bks.slice(0, 10).map(b => {
+          : chunks(bks.map(b => {
             const dt = new Date(b.quando);
             return html`<div class="version-row bk-row"><div><b>${fData(dt)} às ${dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</b><span>${sizeTxt(b.tamanho)} · ${b.nome}</span></div>
               <button class="btn small" data-a="bk-restaurar" data-v="${b.nome}">${ic('archive-restore', 'ic-s')}Restaurar</button></div>`;
