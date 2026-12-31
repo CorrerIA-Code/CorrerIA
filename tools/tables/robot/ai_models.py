@@ -124,16 +124,19 @@ def mentions(text):
     return found
 
 
-def successor(models, model, use, day):
-    """O modelo que serve no lugar deste, neste uso e neste dia: segue os substitutos até um que ainda não saiu. Sem um que sirva, fica o próprio."""
-    seen = {model}
-    while model in models and models[model]["dia"] <= day:
-        following = next((i for i in models[model]["trocas"] if i not in seen and FITS[use].search(i) and not UNFIT.search(i)), None)
+def _path(models, model, use, day):
+    """Do modelo até o que serve no lugar dele, neste uso e neste dia: segue os substitutos até um que ainda não saiu. Sem um que sirva, fica o próprio."""
+    path = [model]
+    while path[-1] in models and models[path[-1]]["dia"] <= day:
+        following = next((i for i in models[path[-1]]["trocas"] if i not in path and FITS[use].search(i) and not UNFIT.search(i)), None)
         if not following:
             break
-        seen.add(following)
-        model = following
-    return model
+        path.append(following)
+    return path
+
+
+def successor(models, model, use, day):
+    return _path(models, model, use, day)[-1]
 
 
 def in_use(data, today):
@@ -166,8 +169,11 @@ def update(table, today, get=fetch.page):
         except (ValueError, LookupError, TypeError) as e:
             wrong[company] = f"não entendi a página ({type(e).__name__})"
         else:
-            leaving = {model: row for model, row in leaving.items() if row["empresa"] != company}
-            leaving.update({model: {"empresa": company, **row} for model, row in found.items() if row["dia"] >= since})
+            found = {model: {"empresa": company, **row} for model, row in found.items()}
+            # o que os módulos usam por conta própria leva ao substituto pela linha dele: sem ela, um ano depois eles voltariam ao que já saiu
+            needed = {i for use, model in data["usos"].get(company, {}).items() for i in _path(leaving | found, model, use, until)}
+            leaving = {model: row for model, row in leaving.items() if row["empresa"] != company or model in needed}
+            leaving.update({model: row for model, row in found.items() if row["dia"] >= since or model in needed})
             companies[company] = {"lido": today, "fonte": READABLE[company]}
             conflicts.update({model: sorted(days) for model, days in clash.items() if model in leaving})
     leaving = dict(sorted(leaving.items(), key=lambda x: (x[1]["empresa"], x[1]["dia"], x[0])))

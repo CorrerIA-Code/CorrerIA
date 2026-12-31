@@ -95,6 +95,13 @@ class ReadTest(Small):
         self.assertNotIn("text-embedding-004", self.update(today="2027-01-15")[0]["data"]["saem"])
         life.check_table(self.update()[0]["data"])
 
+    def test_what_the_modules_use_keeps_the_way_to_the_next_one(self):
+        old = table()
+        old["data"]["usos"]["gemini"]["sentido"] = "text-embedding-004"
+        for text in (page(robot.GEMINI), page(robot.GEMINI).replace("`text-embedding-004`", "`text-embedding-antigo`")):
+            new = robot.update(old, "2027-06-01", Site(gemini=text))[0]["data"]
+            self.assertEqual(robot.successor(new["saem"], "text-embedding-004", "sentido", "2027-06-01"), "gemini-embedding-2", "um ano depois, ou fora da página, não volta ao que já saiu")
+
     def test_the_table_of_today(self):
         now = table()
         life.check_table(now["data"])
