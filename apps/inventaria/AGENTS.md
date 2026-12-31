@@ -11,7 +11,7 @@ por IA, fotos da internet, novidades dos produtos, Conversar e Falar.
 
 - **O servidor** é Python, só com a biblioteca padrão (`python:3.15-alpine`): `app/server.py` só liga; as rotas ficam em `app/routes/`, as regras em
   `app/services/` e o que se guarda em `app/data/`.
-- **A tela** é em Lit, no DOM comum (`` html`…` `` e `desenhar`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
+- **A tela** é em Lit, no DOM comum (`` html`…` `` e `draw`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
   (`core`, `api`, `helpers`, `components`, `screens`, `styles`). O `tools/build.py` junta tudo em `app/web/`, a partir do `web/main.js` e, no CSS, do `web/order.json`: não
   edite os gerados. A prévia usa a mesma tela: se a mudança depende do servidor, imite em `preview/preview.js`.
 - **Os dados** ficam no banco `/data/inventaria.db` (`shared/python/database.py`) e as fotos em JPG. Um arquivo novo de dados da casa entra no `DOCS` e no `OF_BANK`.
