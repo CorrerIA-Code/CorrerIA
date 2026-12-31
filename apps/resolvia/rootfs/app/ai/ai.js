@@ -59,6 +59,9 @@ const LABEL = "(?:\\b(?:imei|cpf|cnpj|s[ée]rie|serial|sn|s\\/n|tel(?:efone)?|ce
 const LONG_NUMBER = new RegExp(`${LABEL}\\(?\\d[\\d\\s.()-]{6,}\\d`, "giu");
 const CODE = new RegExp(`${LABEL}\\b[A-Za-z0-9-]*\\d[A-Za-z0-9-]*\\b`, "giu");
 const digits = (m) => m.replace(/\D/g, "").length;
+// uma data fica, e um período também («10.12.2026», «2026-2027», «2026 - 2027»)
+const DATE = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[.-]\d{1,2}[.-]\d{2,4}|(19|20)\d{2}(-(19|20)\d{2})?)$/;
+const onlyDates = (m) => m.slice(m.search(/\d/)).trim().split(/\s+(?:-\s+)?/).every((x) => DATE.test(x));
 /** The text without long numbers (série, IMEI, CPF, cartão, conta, telefone, linha digitável). */
 export function stripNumbers(s) {
   return String(s || "")
@@ -66,7 +69,7 @@ export function stripNumbers(s) {
       const tok = m.trim().split(/\s+/).pop();
       return /[A-Za-z]/.test(tok) && digits(tok) >= 6 ? " " : m;
     })
-    .replace(LONG_NUMBER, (m) => (digits(m) >= 8 ? " " : m))
+    .replace(LONG_NUMBER, (m) => (digits(m) >= 8 && !onlyDates(m) ? " " : m))
     .replace(/\s+([,.;:)])/g, "$1")
     .replace(/\(\s*\)/g, "")
     .replace(/\s{2,}/g, " ")

@@ -81,6 +81,8 @@ describe("ai: um item de cada tipo", () => {
       "Ref. 12/2026, código 123456": "Ref. 12/2026, código 123456",
       "Trocar em 2027-01-10 ou 10/01/2027": "Trocar em 2027-01-10 ou 10/01/2027",
       "Período 01/12/2026 - 31/12/2026": "Período 01/12/2026 - 31/12/2026",
+      "Material escolar 2026/2027": "Material escolar 2026/2027",
+      "Plano de saúde 2026 - 2027": "Plano de saúde 2026 - 2027",
       "Assistir a série Friends": "Assistir a série Friends",
       "Matrícula na 3ª série fundamental": "Matrícula na 3ª série fundamental",
     };

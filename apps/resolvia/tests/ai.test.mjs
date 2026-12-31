@@ -767,6 +767,10 @@ describe("2.161.0: Ler com a IA um anexo", () => {
     assert.equal(t("Pagar dia 10/01/2027 R$ 1.234,56 (nota 12345)"), "Pagar dia 10/01/2027 R$ 1.234,56 (nota 12345)");
     assert.equal(t(null), "");
   });
+  it("uma data com pontos e um período de anos ficam no nome sugerido", () => {
+    for (const s of ["Pagar a conta de luz (vence 10.12.2026)", "Pagar a conta 2026-12-10", "Material escolar 2026 - 2027", "Rever a garantia (2026-2028)"]) assert.equal(stripNumbers(s), s);
+    assert.equal(stripNumbers("Pagar a conta 12.345.678"), "Pagar a");
+  });
   it("only the name and the prazo, checked; every other key is left behind", () => {
     assert.deepEqual(attachmentSuggestions({ titulo: "pagar a luz IMEI 356938035643809", vencimento: "10/01/2027", imei: "356938035643809", linha_digitavel: "2379" }), { titulo: "Pagar a luz", prazo: "2027-01-10" });
     assert.deepEqual(attachmentSuggestions({ titulo: "Pagar o IPTU", vencimento: "2027-02-28T00:00:00" }), { titulo: "Pagar o IPTU", prazo: "2027-02-28" });

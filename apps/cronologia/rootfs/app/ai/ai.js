@@ -230,7 +230,8 @@ export const PRIVACY =
   "Nunca extraia nem devolva número de série, IMEI, telefone, CPF, número de cartão ou de conta bancária, nem a linha digitável inteira de um boleto (uma referência curta pode).";
 /** Tira da resposta o número de série ou IMEI dito como tal (com um algarismo: «a série Friends» é um nome) e as sequências de 8 dígitos ou mais
     (CPF, cartão, telefone, a linha do boleto). */
-const DATA_NUM = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})$/; // uma data fica, e um período também («01/12/2026 - 31/12/2026»)
+// uma data fica, e um período também («01/12/2026 - 31/12/2026», «2026/2027»)
+const DATA_NUM = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|(19|20)\d{2}([/-](19|20)\d{2})?)$/;
 const onlyDates = (s) => s.trim().split(/\s+(?:-\s+)?/).every((x) => DATA_NUM.test(x));
 export function stripNumbers(s) {
   return String(s || "")
