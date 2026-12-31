@@ -198,6 +198,71 @@ class TestLog(unittest.TestCase):
         self.assertEqual(S.read()["titulos"][0]["id"], t["id"], "a lista gravou")
 
 
+class LogInTheCopies(unittest.TestCase):
+    """O andamento de cada dia vai no Exportar, no backup e na versão de antes de uma mudança, e volta com eles."""
+    ANA, BETO = "t00000001", "t00000002"
+
+    def setUp(self):
+        support.clear()
+        support.pin_today(self)
+        S.save_titles({**S.read(), "titulos": home()["titulos"]})
+
+    def log(self, **days):
+        S.DATABASE.write("andamento", {"versao": 1, "dias": {k.replace("_", "-")[1:]: {"ep": {self.ANA: n}} for k, n in days.items()}})
+
+    def days(self):
+        return {day: v["ep"][self.ANA] for day, v in S.progress_read()["dias"].items()}
+
+    def test_o_backup_traz_os_dias_de_volta(self):
+        self.log(d2026_10_03=4, d2026_11_20=2)
+        name = S.make_backup()
+        S.reset()
+        self.assertEqual(S.progress_read()["dias"], {}, "o Começar do zero leva os dias")
+        S.restore("backup", name)
+        self.assertEqual(self.days(), {"2026-10-03": 4, "2026-11-20": 2})
+        self.assertNotIn("andamento", S.read(), "não se mistura com a lista")
+
+    def test_ate_o_dia_da_copia_vale_o_dela_e_dali_em_diante_o_da_casa(self):
+        self.log(d2026_10_03=4, d2026_11_20=2)
+        copy = S.build_zip()  # de 24/11
+        self.log(d2025_12_31=9, d2026_10_03=99, d2026_11_24=1, d2026_11_25=7, d2027_01_01=3)
+        with mock.patch.object(S, "now_iso", lambda: "2027-01-01T10:00:00"):
+            S.replace_all(*S.read_package(copy), "antes de importar")
+            self.assertEqual(self.days(), {"2026-10-03": 4, "2026-11-20": 2, "2026-11-25": 7, "2027-01-01": 3})
+            before = next(v["nome"] for v in S.versions() if v["motivo"] == "antes de importar")
+            S.restore("versao", before)
+        self.assertEqual(self.days(), {"2025-12-31": 9, "2026-10-03": 99, "2026-11-24": 1, "2026-11-25": 7, "2027-01-01": 3}, "a versão de antes desfaz a troca inteira")
+
+    def test_uma_copia_de_antes_sem_os_dias_nao_muda_nada(self):
+        self.log(d2026_10_03=4)
+        S.replace_all(*S.read_package(json.dumps(S.read()).encode()), "antes de importar")
+        self.assertEqual(self.days(), {"2026-10-03": 4})
+
+    def test_restaurar_nao_conta_como_visto_hoje(self):
+        ahead = S.read()
+        t = next(t for t in ahead["titulos"] if t["tipo"] == "serie")
+        t.update(situacao="quero", temp=1, ep=1)
+        S.save_titles(ahead)
+        S.DATABASE.delete("andamento")
+        R.do_change(t, {"temp": 1, "ep": 5}, None, S.now_iso())
+        S.replace_all({**ahead, "titulos": [t]}, S.Covers(), "antes de restaurar")
+        self.assertEqual((S.read()["titulos"][0]["ep"], S.progress_read()["dias"]), (5, {}))
+
+    def test_o_arquivo_torto(self):
+        raw = {"ate": "2099-01-01", "dias": {"2026-11-20": {"ep": {self.ANA: 2, self.BETO: True, "../x": 1, "t00000003": -1}, "pg": [1], "x": {}}, "2099-01-01": {"ep": {self.ANA: 1}},
+                                             "ontem": {"ep": {self.ANA: 1}}, "2026-11-21": {"ep": {}}, "2026-11-22": 3}}
+        self.assertEqual(S.progress_of_copy(raw), {"ate": "2026-11-24", "dias": {"2026-11-20": {"ep": {self.ANA: 2}}}})
+        self.assertEqual([S.progress_of_copy(x) for x in (None, [], {}, {"dias": [1]})], [None] * 4)
+
+    def test_o_andamento_que_nao_abre_fica_fora_da_copia(self):
+        self.log(d2026_10_03=4)
+        read = S.DATABASE.read
+        with mock.patch.object(S.DATABASE, "read", lambda doc: read(doc) if doc != "andamento" else (_ for _ in ()).throw(ValueError("disco"))):
+            copy = S.build_zip()
+        S.replace_all(*S.read_package(copy), "antes de importar")
+        self.assertEqual(self.days(), {"2026-10-03": 4})
+
+
 class TestIndicators(unittest.TestCase):
     def setUp(self):
         support.clear()

@@ -607,7 +607,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/exportar.webp" width="260" alt="O cartão Exportar"></p>
 
 - **Planilha (Excel)**: o nome, o tipo, a situação, quem, a categoria e o dia em que foi concluído.
-- **Baixar ZIP**: a lista, as categorias e as capas. É o que serve para o Importar.
+- **Baixar ZIP**: a lista, as categorias, as capas e o histórico dos **Gráficos** (o que se viu e leu em cada dia). É o que serve para o Importar.
 
 As chaves do TMDB e do IGDB, as sessões das lojas, a Biblioteca e os preços não vão junto.
 
@@ -630,7 +630,7 @@ Se o OdisseIA não consegue gravar na pasta, o erro pede para conferir o espaço
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
 
-Escolha o arquivo de um Exportar ou de um backup. Ele troca tudo o que há agora. Se o arquivo não serve, o erro diz o porquê e o próximo passo.
+Escolha o arquivo de um Exportar ou de um backup. Ele troca tudo o que há agora. O histórico dos **Gráficos** também, até o dia do arquivo; dali em diante, vale o que já estava aqui. Se o arquivo não serve, o erro diz o porquê e o próximo passo.
 
 Para trazer o que você já viu nos streamings, use **Importar o que já vi**.
 
@@ -668,8 +668,8 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
-- **Saem** os títulos, as capas e a Conversa. **Ficam** as categorias, as chaves e as opções.
-- Restaurar a cópia põe os títulos de volta, e as capas são baixadas de novo.
+- **Saem** os títulos, as capas, o histórico dos **Gráficos** e a Conversa. **Ficam** as categorias, as chaves e as opções.
+- Restaurar a cópia põe os títulos e o histórico de volta, e as capas são baixadas de novo.
 
 ### Importar o que já vi
 

@@ -16,6 +16,7 @@ from services import sagas as SG
 from integrations import tmdb as T
 from ai import conversation
 from ai import tools
+from data import progress
 from data import store
 from integrations import correria_odisseia as correria
 from integrations import home_assistant
@@ -35,12 +36,12 @@ import contextlib
 
 def build_zip():
     with settings.LOCK:
-        d = store.read()
+        d, days = store.read(), progress.progress_copy()
     if isinstance(d, store._DidNotOpen):  # A casa vazia de quem não abriu: guardada dez vezes, tirava o último backup bom
         raise store.DataError(store.DID_NOT_OPEN)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("odisseia.json", json.dumps(d, ensure_ascii=False, indent=1))
+        z.writestr("odisseia.json", json.dumps({**d, **({"andamento": days} if days else {})}, ensure_ascii=False, indent=1))
         z.writestr("manifesto.json", json.dumps({"app": "odisseia", "nome": "OdisseIA", "versao": settings.VERSION, "gravado_em": datetime.now().astimezone().isoformat(timespec="seconds")}))
         for t in d["titulos"]:
             if t.get("capa") and os.path.exists(covers.cover_path(t["capa"])):
@@ -233,7 +234,7 @@ def read_package(source):
             raise ValueError(settings.NOT_A_BACKUP) from e
     if not isinstance(raw, dict) or not isinstance(raw.get("titulos"), list):
         raise ValueError(settings.NOT_A_BACKUP)
-    return R.clear_data(raw), cover_list
+    return {**R.clear_data(raw), "andamento": progress.progress_of_copy(raw.get("andamento"))}, cover_list
 
 
 def replace_all(new_ones, cover_list, reason):
@@ -243,6 +244,7 @@ def replace_all(new_ones, cover_list, reason):
         if not isinstance(current, store._DidNotOpen):  # a cópia do que não abriu já ficou ao lado
             store.store_version(reason)
         store.forget_return()
+        days = new_ones.pop("andamento", None)
         new_ones["rev"] = current["rev"]
         new_ones["ajustes"]["correria"] = correria.correria_is_enabled()  # a ligação com o CorrerIA é desta casa
         used_items = set()
@@ -258,7 +260,9 @@ def replace_all(new_ones, cover_list, reason):
             for n in os.listdir(settings.COVERS):
                 if n not in used_items:
                     covers.delete_cover(n)
-        store.save_titles(new_ones, on_top=isinstance(current, store._DidNotOpen))
+        store.save_titles(new_ones, advanced=False, on_top=isinstance(current, store._DidNotOpen))
+        if days:
+            progress.progress_restore(days)
         watched.forget_import()
         tools.DELETED_ONES.update(em=0.0, titulos=[])  # os apagados pela conversa eram dos dados de antes
     if any(map(titles.no_cover_on_disk, new_ones["titulos"])):
@@ -302,7 +306,7 @@ def in_parts(action, c, data=b""):
 
 
 def reset():
-    """Começar do zero: saem os títulos, as capas e a Conversa; ficam as categorias, as chaves e os ajustes."""
+    """Começar do zero: saem os títulos, as capas, o andamento de cada dia e a Conversa; ficam as categorias, as chaves e os ajustes."""
     with settings.LOCK:
         d = store.read()
         if not isinstance(d, store._DidNotOpen):
@@ -314,6 +318,7 @@ def reset():
         titles.covers_to_trash(d["titulos"], {"titulos": []})  # Ficam um dia: restaurar a versão traz as capas junto
         d["titulos"], d["ajustes"]["sagas_fora"] = [], []
         store.save_titles(d, on_top=bad)
+        progress.progress_forget()
         watched.forget_import()
     with streaming.SAGAS_LOCK:
         stores._write_json(streaming.SAGAS_FILE, SG.clear({}))
