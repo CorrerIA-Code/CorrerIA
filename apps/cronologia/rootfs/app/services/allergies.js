@@ -2,6 +2,7 @@
 // integracao.json para o EconomIA 1.163.0, que avisa na lista de compras. Os alimentos vêm da tabela shared/tables/allergens.json:
 // os da RDC 727/2022 da Anvisa (o «Alérgicos: contém» do rótulo), mais o glúten e a lactose. O EconomIA usa a mesma.
 import bundled from "../tables/allergens.json" with { type: "json" };
+import { NAME } from "../shared/text-sizes.js";
 
 export let ALLERGIES = [];
 /** Os ids, sempre a mesma lista: a ferramenta da IA guarda ela. */
@@ -26,8 +27,8 @@ export const allergensForScreen = () => ALLERGIES.map(([id, name, iconName]) => 
 
 const row = (v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
 
-/** O que a pessoa escreveu em Outra, um por vírgula: até 5, de 3 a 30 letras. */
-export const otherOnes = (v) => [...new Set(String(v || "").split(/[,;\n]/).map((x) => row(x).slice(0, 30)).filter((x) => x.length > 2))].slice(0, 5);
+/** O que a pessoa escreveu em Outra, um por vírgula, de 3 letras ou mais: todos, porque uma alergia não some calada. */
+export const otherOnes = (v) => [...new Set(String(v || "").split(/[,;\n]/).map((x) => row(x).slice(0, NAME)).filter((x) => x.length > 2))];
 
 /** O que fica guardado: {alergias, alergia_outra}, sem o que está vazio. */
 export function cleanAllergies(v) {

@@ -132,6 +132,13 @@ class InList(RouteList):
         os.remove(os.path.join(self.folder, "integracao.json"))
         self.assertIn("não está", self.S.allergies([])["aviso"])
 
+    def test_todas_as_outras_alergias_do_cronologia_valem(self):
+        other_ones = ["kiwi", "corante", "mel", "coco", "milho", "pimenta", "corante amarelo tartrazina das balas"]
+        self.home(alergias=[dict(DAVI, outras=other_ones)])
+        self.turns_on([])
+        d = self.S.allergies([("Pimenta do reino", "", ""), ("Balas com corante amarelo tartrazina das balas", "", "")])
+        self.assertEqual([x["curto"] for x in d["itens"].values()], ["Tem pimenta", "Tem corante"])
+
     def test_a_rota_le_a_base_uma_vez_e_guarda(self):
         self.turns_on([])
         items = [{"produto": "Doce Lume", "ean": "7891000100103"}, {"produto": "Leite"}, {"produto": "Leite de magnésia", "setor": "farmacias"}, {"produto": ""}, 3]

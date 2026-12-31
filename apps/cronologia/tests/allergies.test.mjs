@@ -33,7 +33,7 @@ describe("1.247.0: as alergias da família", () => {
   it("só o que existe na lista, na ordem dela; o escrito em Outra, limpo", () => {
     assert.deepEqual(cleanAllergies({ alergias: ["gluten", "leite", "leite", "nada"], alergia_outra: " kiwi , corante   amarelo;kiwi, x " }), { alergias: ["leite", "gluten"], alergia_outra: "kiwi, corante amarelo" });
     for (const nothingVal of [null, {}, { alergias: "leite", alergia_outra: 0 }, { alergias: [] }]) assert.deepEqual(cleanAllergies(nothingVal), {});
-    assert.equal(otherOnes("abc,def,ghi,jkl,mno,pqr").length, 5);
+    assert.deepEqual(otherOnes("kiwi, corante, mel, coco, milho, pimenta, corante amarelo tartrazina das balas"), ["kiwi", "corante", "mel", "coco", "milho", "pimenta", "corante amarelo tartrazina das balas"], "nenhuma some, nem a sexta, e nenhuma fica cortada");
     assert.deepEqual(listNamesOf({ alergias: ["ovo"], alergia_outra: "kiwi" }), ["Ovo", "kiwi"]);
     for (const [id, , ic] of ALLERGIES) assert.ok(ICONS[ic], `${id} com ícone`);
   });

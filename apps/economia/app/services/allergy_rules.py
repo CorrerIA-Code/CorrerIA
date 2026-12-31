@@ -8,6 +8,7 @@ import re
 
 from shared.live_tables import bundled
 from shared.text import fold_words
+from shared.text_sizes import NAME
 
 # {id: (como se diz, as etiquetas da base, o que o nome já diz, o que costuma ter)} e {id: o que o nome diz que não tem} (o que a base diz continua valendo). Vêm da
 # tabela de app/tables ou da mais nova que o official_tables.py baixou
@@ -156,7 +157,7 @@ def people_list(item_list):
     for x in item_list if isinstance(item_list, list) else []:
         name = " ".join(str(x.get("nome") or "").split())[:40] if isinstance(x, dict) else ""
         avoids = [k for k in FOODS if k in x["evita"]] if name and isinstance(x.get("evita"), list) else []
-        other_ones = [" ".join(o.split())[:30] for o in x["outras"][:5] if isinstance(o, str) and len(o.strip()) > 2] if name and isinstance(x.get("outras"), list) else []
+        other_ones = [" ".join(o.split())[:NAME] for o in x["outras"] if isinstance(o, str) and len(o.strip()) > 2] if name and isinstance(x.get("outras"), list) else []
         if avoids or other_ones:
             out.append({"nome": name, "evita": avoids, "outras": other_ones})
     return out[:20]

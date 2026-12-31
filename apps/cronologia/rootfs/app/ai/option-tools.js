@@ -10,6 +10,7 @@ import { LATE_MAX } from "../data/store.js";
 import { cleanAllergies, listNamesOf } from "../services/allergies.js";
 import { error, json, row } from "./tool-values.js";
 import { all as allNumbers, changes as numberChanges } from "../shared/house-numbers.js";
+import { TEXT } from "../shared/text-sizes.js";
 import { COPY_NUMBERS } from "../shared/kept-copies.js";
 import { personWritten } from "../shared/people-colors.js";
 
@@ -217,7 +218,7 @@ export const OptionTools = (Base) => class extends Base {
     const takesCare = a.cuida === undefined ? undefined : row(a.cuida, 40) ? this._pessoa(a.cuida, "cuida") : "";
     if (takesCare && people[takesCare] && people[takesCare].pet) throw error(`${takesCare} é um pet: quem cuida é uma pessoa.`);
     if (a.alergias !== undefined && !Array.isArray(a.alergias)) throw error("alergias: uma lista.");
-    const allergy = a.alergias === undefined && a.alergia_outra === undefined ? null : { ...(a.alergias !== undefined ? { alergias: a.alergias } : {}), ...(a.alergia_outra !== undefined ? { alergia_outra: row(a.alergia_outra, 160) } : {}) };
+    const allergy = a.alergias === undefined && a.alergia_outra === undefined ? null : { ...(a.alergias !== undefined ? { alergias: a.alergias } : {}), ...(a.alergia_outra !== undefined ? { alergia_outra: row(a.alergia_outra, TEXT) } : {}) };
     if (allergy && (a.pet === true || (a.pet === undefined && exists && people[exists] && people[exists].pet))) throw error("As alergias são só das pessoas.");
     if (a.acao === "nova") {
       if (exists) throw error(`Já existe ${exists}. Para mudar, acao mudar.`);
