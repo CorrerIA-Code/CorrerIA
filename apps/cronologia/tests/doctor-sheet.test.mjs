@@ -116,6 +116,10 @@ describe("o PDF", () => {
     assert.ok(t.includes("Falta o que está em Casa: o calendário não respondeu."));
     assert.ok(t.includes("Nenhum remédio em uso."));
     const m = { nome: "Remédio com um nome bem comprido para caber em mais de uma linha da folha, com a marca e o laboratório", dose: "1 comprimido", horarios: ["08:00"], repete: [], notas: "", desde: "", tomadas: 0, previstas: 0, pct: null };
+    // as observações inteiras: paravam na terceira linha, sem dizer; as que não cabem numa página dizem
+    const noteOf = (n) => texts(pdfSheet({ ...sheet(), emUso: [{ ...m, notas: Array.from({ length: n }, (_, i) => `Cuidado ${i}, com água e longe do leite.`).join(" ") }] })).join(" ");
+    assert.match(noteOf(20), /Cuidado 19, com água/);
+    assert.match(noteOf(300), /\(O resto está no CronologIA\.\)/);
     const many = pdfSheet({ ...sheet(), emUso: Array.from({ length: 40 }, () => m) });
     assert.ok((many.toString("latin1").match(/\/Type \/Page\b/g) || []).length > 1);
   });

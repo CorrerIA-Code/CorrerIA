@@ -10,6 +10,7 @@ import { IC, pdfHeader, pdfFooter, whenLeft, cronologiaReportData, mixWhite } fr
 export const SHEET_DAYS = 365; // até onde a janela procura quem toma remédio, e o que cada um começou
 export const MAX_SHEET_DAYS = 3650;
 const DAY = 86400000;
+const NOTE_ROWS = 40; // as observações de um remédio: cabem numa página
 const pad = (n) => String(n).padStart(2, "0");
 const br = (ymd) => `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}/${ymd.slice(0, 4)}`;
 const cleaned = (s) => String(s || "").replace(/(?![©®™])\p{Extended_Pictographic}|[\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
@@ -137,7 +138,9 @@ export function pdfSheet(sheet, { accent = "#62B5FF", now = new Date() } = {}) {
     const doses = m.previstas ? `${m.tomadas} de ${m.previstas} doses (${m.pct}%)` : "";
     const names = wrap(cleaned([m.nome, m.dose].filter(Boolean).join(" · ")), W - textWidth(doses, 10, true) - 14, 11, true);
     const take = [m.horarios.join(", "), m.repete.join("; "), m.desde ? `${m.desde > sheet.ate ? "começa em" : "desde"} ${br(m.desde)}` : ""].filter(Boolean).join(" · ");
-    const low = [...wrap(cleaned(take), W, 9.5, false), ...(m.notas ? wrap(m.notas, W, 9.5, false).slice(0, 3) : [])];
+    const notes = m.notas ? wrap(m.notas, W, 9.5, false) : [];
+    if (notes.length > NOTE_ROWS) notes.splice(NOTE_ROWS - 1, Infinity, "(O resto está no CronologIA.)");
+    const low = [...wrap(cleaned(take), W, 9.5, false), ...notes];
     fits(names.length * 14 + low.length * 13 + 12);
     pdf.begin("L").begin("LI").begin("LBody");
     names.forEach((l, i) => pdf.text(M, y + 9 + i * 14, l, { size: 11, bold: true, color: "#151922" }));
