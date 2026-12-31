@@ -286,21 +286,22 @@ export class Flights {
     }
   }
 
+  /** A situação do voo no dia dito (sem dia, o de agora). O mesmo número voa todo dia: a de outro dia só serve para dizer a rota. */
   async queryCode(code, { data = "", agora: now = new Date() } = {}) {
     const codeId = cleanCode(code);
     if (!codeId) throw errorCode("invalid_code", "Código de voo inválido (ex.: LA3021).");
     const iso = (now instanceof Date ? now : new Date(now)).toISOString();
     const live = await this._askFor("flight", { flight_iata: codeId }, now);
-    if (live && typeof live === "object" && !Array.isArray(live) && (live.flight_iata || live.dep_iata || live.status)) {
-      return normalizeStatus(live, iso);
-    }
+    const dt = cleanDate(data);
+    const isOther = (x) => !!dt && !!x.dep_time && !String(x.dep_time).startsWith(dt);
+    const found = !!live && typeof live === "object" && !Array.isArray(live) && !!(live.flight_iata || live.dep_iata || live.status);
+    if (found && !isOther(live)) return normalizeStatus(live, iso);
     const itemList = await this._askFor("schedules", { flight_iata: codeId }, now);
-    if (Array.isArray(itemList) && itemList.length) {
-      const dt = cleanDate(data);
-      const item = (dt && itemList.find((x) => String(x.dep_time || "").startsWith(dt))) || itemList[0];
-      return normalizeStatus(item, iso);
-    }
-    return null;
+    const all = [...(Array.isArray(itemList) ? itemList : []), ...(found ? [live] : [])].filter((x) => x && typeof x === "object");
+    const item = (dt && all.find((x) => String(x.dep_time || "").startsWith(dt))) || all.find((x) => !isOther(x));
+    if (item) return normalizeStatus(item, iso);
+    const [other] = all;
+    return other ? normalizeStatus({ status: "scheduled", airline_iata: other.airline_iata, airline_icao: other.airline_icao, dep_iata: other.dep_iata, dep_icao: other.dep_icao, arr_iata: other.arr_iata, arr_icao: other.arr_icao }, iso) : null;
   }
 
   _activeInDialog(v, now = new Date()) {
@@ -361,11 +362,11 @@ export class Flights {
     if (st) {
       v.status = st;
       alerts.push(...(await this._notifyIfChanged(v, st)));
-      const now = this._readData(); // a consulta demora: a cota dela, e um voo posto ou tirado enquanto isso, ficam
-      const i = now.voos.findIndex((x) => x.id === id);
-      if (i >= 0) now.voos[i] = { ...now.voos[i], status: v.status, avisado: v.avisado };
-      this._writeData(now);
     }
+    const saved = this._readData(); // a consulta demora: a cota dela, e um voo posto ou tirado enquanto isso, ficam
+    const i = saved.voos.findIndex((x) => x.id === id);
+    if (i >= 0) saved.voos[i] = { ...saved.voos[i], ...(st ? { status: v.status, avisado: v.avisado } : {}) };
+    this._writeData(saved);
     return { voo: v, alertas: alerts, cache: false };
   }
 

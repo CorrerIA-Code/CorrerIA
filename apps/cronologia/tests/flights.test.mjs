@@ -406,6 +406,30 @@ describe("integrations/flights.js — os casos de borda", () => {
     assert.deepEqual(await v.testar(), { ok: false, msg: "Não deu para testar a AirLabs agora." });
   });
 
+  it("o mesmo número voa todo dia: o cancelado de hoje não avisa nem encerra o de amanhã", async () => {
+    const [notices, asked] = [[], []];
+    const flight = (day, more = {}) => ({ flight_iata: "LA3021", dep_iata: "GRU", arr_iata: "GIG", dep_time: `2026-12-${day} 14:00`, status: "scheduled", ...more });
+    let schedules = [flight("20", { status: "cancelled" })];
+    const v = new Flights({
+      dir,
+      banco: bankOf(dir),
+      base: "http://airlabs.test/api/v9",
+      avisar: async (t) => notices.push(t),
+      fetchFn: fakeFetch({ flight: () => (asked.push("flight"), { response: flight("20", { status: "cancelled" }) }), schedules: () => (asked.push("schedules"), { response: schedules }) }),
+    });
+    v.notify = async (t) => notices.push(t);
+    v.saveKey("chave-ana");
+    const { id } = v.adicionar({ codigo: "LA3021", data: "2026-12-21" });
+    const at = (h, m = 0) => new Date(Date.UTC(2026, 11, 20, h, m));
+    const first = await v.refreshFlight(id, { agora: at(12) });
+    assert.deepEqual([first.voo.status.situacao, first.voo.status.origem, first.voo.status.partida_prev, notices], ["scheduled", "GRU", "", []], "só a rota");
+    assert.equal(v._activeInDialog(first.voo, at(12)), true, "continua acompanhado");
+    // quando a programação já traz o dia dele, vale
+    schedules = [flight("20"), flight("21", { dep_gate: "7" })];
+    const then = await v.refreshFlight(id, { agora: at(13, 1) });
+    assert.deepEqual([then.voo.status.partida_prev, notices.length], ["2026-12-21 14:00", 1], "o portão");
+  });
+
   it("os avisos: sem status novo, sem rota, sem horário e sem terminal; na janela sem status", async () => {
     const v = new Flights({ dir, banco: bankOf(dir) });
     assert.deepEqual(await v._notifyIfChanged({ id: "v1", codigo: "LA3021" }, null), []);
