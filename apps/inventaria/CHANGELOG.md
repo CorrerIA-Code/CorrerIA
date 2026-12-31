@@ -2,7 +2,7 @@
 
 ## 1.267.3
 
-- **Preço sem os centavos**: «R$ 1.250» é lido como mil duzentos e cinquenta, na foto do item e na pesquisa do preço de usado.
+- **Preço sem os centavos**: um preço como «1.250» é lido como mil duzentos e cinquenta reais, na foto do item e na pesquisa do preço de usado.
 - **Recall e novidades**: o aviso sai de novo se nenhum celular recebeu.
 - **Nota do e-mail**: sugere o valor de todas as unidades do item.
 - **Nota com mais de 40 produtos**: diz quantos códigos ainda faltam.
