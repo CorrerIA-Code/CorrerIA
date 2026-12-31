@@ -215,7 +215,7 @@ export const EditBlock = (Base) => class extends Base {
   }
 
   _openCategorySheet(cat) {
-    this._openSheet("category", { id: cat ? cat.id : null, name: cat ? cat.name : "", color: cat ? cat.color : this._freeCatColor(), inactive: !!(cat && cat.inactive) });
+    this._openSheet("category", { id: cat ? cat.id : null, de: cat || null, name: cat ? cat.name : "", color: cat ? cat.color : this._freeCatColor(), inactive: !!(cat && cat.inactive) });
     if (!cat) this._cursorNo(".sheet input[type=text]");
   }
 
@@ -231,7 +231,10 @@ export const EditBlock = (Base) => class extends Base {
     const dialog = this._stores;
     this._setForm({ busy: true });
     try {
-      const saved = await this.api.saveCategory({ ...(f.id ? { id: f.id, inactive: !!f.inactive } : {}), name, color: f.color });
+      // só o que mudou desde que a janela abriu: o que outra pessoa mudou na mesma categoria enquanto isso fica
+      const was = f.de && { name: f.de.name, color: f.de.color, inactive: !!f.de.inactive };
+      const mine = Object.entries({ name, color: f.color, inactive: !!f.inactive });
+      const saved = await this.api.saveCategory(was ? { id: f.id, ...Object.fromEntries(mine.filter(([k, v]) => v !== was[k])) } : { name, color: f.color });
       this._putCategory(saved);
       if (this._stores !== dialog) return;
       if (other && !f.id) {
