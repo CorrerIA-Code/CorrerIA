@@ -128,7 +128,7 @@ def fuel_state(fetch=False, wait=False, map_data=True):
     if radius and m is None and COMB["erro_mapa"] and (m := _last_map(radius, city)):
         notice = "O mapa dos postos não respondeu: aparecem os da última leitura."
     if radius and m is not None:
-        rows = gas_stations_in_radius(rows, m["postos"], radius)
+        rows = gas_stations_in_radius(rows, m["postos"], radius, city)
         if c.get("linhas") and not rows and not error:
             error = f"Nenhum posto da pesquisa da ANP a até {names._km_txt(radius)} km de casa. Aumente a Distância em Configurações › Casa › Onde."
     elif radius and not busy and c.get("linhas"):
@@ -226,9 +226,12 @@ def station_key(name):
     return {x for x in text.norm(name).split() if len(x) >= 3 and x not in GAS_STATION_WORDS and x not in store_list.STATION_BRANDS}
 
 
-def map_gas_station(row, gas_stations):
+def map_gas_station(row, gas_stations, city=""):
     """O posto do mapa de uma linha da ANP: na mesma rua (com o mesmo número, o mesmo nome ou o único dela) ou, sem a rua,
-    o único com o mesmo nome. None sem nenhum."""
+    o único com o mesmo nome. None sem nenhum. city: a da casa, a das linhas que não dizem a sua; o posto que o mapa diz ser de outra
+    cidade fica de fora (longe de casa, a mesma rua e o mesmo nome se repetem)."""
+    own = text.norm(row.get("cidade") or city)
+    gas_stations = [p for p in gas_stations if not (own and p.get("cidade")) or text.norm(p["cidade"]) == own]
     street, num = street_key(row.get("rua"))
     name = station_key(row.get("posto"))
     has_name = lambda p: bool(name & station_key(" ".join(filter(None, (p.get("nome"), p.get("operador"))))))  # noqa: E731
@@ -244,13 +247,13 @@ def map_gas_station(row, gas_stations):
     return did_find[0] if len(did_find) == 1 else None
 
 
-def gas_stations_in_radius(rows, gas_stations, radius):
-    """As linhas da ANP dos postos do mapa a até `raio` km, cada uma com o `km`."""
+def gas_stations_in_radius(rows, gas_stations, radius, city=""):
+    """As linhas da ANP dos postos do mapa a até `raio` km, cada uma com o `km`. city: a da casa."""
     out, seen_items = [], {}
     for x in rows:
-        k = (x.get("posto"), x.get("rua"))
+        k = (x.get("posto"), x.get("rua"), x.get("cidade"))
         if k not in seen_items:
-            seen_items[k] = map_gas_station(x, gas_stations)
+            seen_items[k] = map_gas_station(x, gas_stations, city)
         p = seen_items[k]
         if p and p["km"] <= radius:
             out.append(dict(x, km=p["km"]))

@@ -135,6 +135,17 @@ class Rules(Base):
                   {"posto": "Auto Posto Beto", "rua": "Avenida Central 200", "preco": 6.0}, {"posto": "Zeca", "rua": "Rua Zeca 1", "preco": 5.0}]
         self.assertEqual([(x["preco"], x["km"]) for x in S.gas_stations_in_radius(rows, map_data, 2)], [(5.99, 0.5), (4.19, 0.5)])
 
+    def test_a_mesma_rua_e_o_mesmo_nome_noutra_cidade_nao_contam(self):
+        """Com o Onde em 100 km entram muitas cidades: o posto daqui aparecia com a distância do de lá, ou sumia entre dois iguais."""
+        main = {"posto": "Posto Central", "rua": "Rua Quinze 100", "preco": 5.0}
+        here = {"nome": "Posto Central", "rua": "Rua Quinze", "cidade": "Exemplópolis", "km": 1.0}
+        there = {"nome": "Posto Central", "rua": "Rua Quinze", "cidade": "Vizinhópolis", "km": 80.0}
+        kms = lambda rows, stations: [x["km"] for x in self.S.gas_stations_in_radius(rows, stations, 100, "EXEMPLOPOLIS")]  # noqa: E731
+        self.assertEqual(kms([main], [there]), [], "o daqui não está no mapa")
+        self.assertEqual(kms([main], [here, there]), [1.0])
+        self.assertEqual(kms([main, dict(main, cidade="Vizinhopolis")], [here, there]), [1.0, 80.0], "cada cidade com o seu")
+        self.assertEqual(kms([main], [dict(there, cidade="", km=3.0)]), [3.0], "o mapa que não diz a cidade vale")
+
 
 class Server(Base):
     def test_a_busca_que_acaba_no_meio_da_leitura_ainda_aparece(self):
