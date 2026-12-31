@@ -833,6 +833,20 @@ describe("Store: versions and replaceAll (import, restore)", () => {
     const name = s.version("auto", true);
     assert.deepEqual(versions(), [name, "cronologia-20990102-090000-auto.json", "cronologia-20990103-090000-auto.json"]);
   });
+  it("duas cópias de antes no mesmo segundo: sai a mais velha, e não a que acabou de ser feita", () => {
+    const s = fresh();
+    s.setApp({ accent: "azul" });
+    s.flush();
+    const before = () => versions().filter((f) => f.includes("-antes-de-"));
+    s.version("antes-de-importar", true);
+    mock.timers.tick(1000);
+    s.version("antes-de-restaurar", true);
+    mock.timers.tick(1000);
+    const reset = s.version("antes-de-zerar", true);
+    const last = s.version("antes-de-restaurar", true);
+    assert.equal(before().length, 3);
+    assert.ok(before().includes(reset) && before().includes(last), before().join(", "));
+  });
   it("trimVersions without the versoes folder (a new install, at start) does nothing", () => {
     const s = fresh();
     s.trimVersions();

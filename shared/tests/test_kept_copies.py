@@ -54,6 +54,14 @@ class TestHowMany(unittest.TestCase):
                          "a feita agora nunca sai; as de data no futuro (o relógio estava adiantado) são as primeiras")
         self.assertEqual((K.days({}), K.days({"backup_dias": 1}), K.spare({}), K.spare({"backup_livre": 500})), (7, 1, 2_000_000_000, 500_000_000))
 
+    def test_duas_no_mesmo_segundo(self):
+        at = "config-20261230-101010"
+        before = [f"{at}-zerar.json", f"{at}-restaurar.json", "config-20261230-101009-restaurar.json", "config-20261230-101008-importar.json"]
+        self.assertEqual(K.surplus(before, 3, made=before[1]), [before[3]], "a de antes de começar do zero, do mesmo segundo, é de agora: sai a mais velha")
+        ahead = "correria-2027-01-01-000000-zero.zip"
+        dashed = ["correria-2026-12-30-101010-zero.zip", "correria-2026-12-30-101010-restaurar.zip", "correria-2026-12-29-101010-importar.zip"]
+        self.assertEqual(K.surplus([ahead, *dashed], 3, made=dashed[1]), [ahead], "a do futuro continua a primeira a sair")
+
     def test_o_todas_nao_enche_o_disco(self):
         every = {"backup_guardar": 0, "versoes_guardar": 0}
         with mock.patch.object(K.shutil, "disk_usage", return_value=mock.Mock(free=999_999_999)):

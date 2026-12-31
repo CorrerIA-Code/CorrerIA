@@ -1,5 +1,6 @@
 """O que o app guarda: os backups da pasta share e as Versões anteriores (quantas, de quanto em quanto tempo e quanto deixar livre no disco) e, por quantos
 dias, o Uso da IA, os Apagados e o histórico dos gráficos. É o que cada casa escolhe em Configurações › Dados (o house_numbers.py diz como um número se guarda; 0 é o Sem limite)."""
+import re
 import shutil
 
 from shared.house_numbers import Number, get
@@ -25,12 +26,19 @@ def how_many(settings, key, folder):
     return keep or (NUMBERS[key].start if is_low(folder, TIGHT) else 0)
 
 
+def _second(name):
+    """O dia e a hora no nome de uma cópia (AAAAMMDD-HHMMSS ou AAAA-MM-DD-HHMMSS), ou ""."""
+    found = re.search(r"\d{4}-?\d{2}-?\d{2}-\d{6}", str(name))
+    return found[0] if found else ""
+
+
 def surplus(newest_first, keep, made=None):
     """As cópias que saem: as que passam de keep; com 0, nenhuma. made: a que acabou de ser feita, que nunca sai. As que têm a data depois dela são de quando o
-    relógio estava adiantado, e são as primeiras a sair."""
+    relógio estava adiantado, e são as primeiras a sair; as do mesmo segundo são de agora também."""
     if made in newest_first:
-        i = newest_first.index(made)
-        newest_first = newest_first[i:] + newest_first[:i]
+        i, now = newest_first.index(made), _second(made)
+        same = [name for name in newest_first[:i] if now and _second(name) == now]
+        newest_first = [made, *same, *newest_first[i + 1:], *(name for name in newest_first[:i] if name not in same)]
     return newest_first[keep:] if keep else []
 
 

@@ -162,13 +162,15 @@ export class StoreBase {
 
   /**
    * Os nomes do mais velho para o mais novo, com o que acabou de ser feito no fim: os de data depois dele são de quando o relógio estava adiantado, e são os
-   * primeiros a sair.
+   * primeiros a sair. Os do mesmo segundo são de agora também.
    */
   _lastIs(names, made) {
     const i = names.indexOf(made);
     if (i < 0) return names;
-    const after = Map.groupBy(names.slice(i + 1), (f) => /-\d{8}-\d{6}/.test(f)); // a sem data no nome, de antes, fica onde estava
-    return [...(after.get(true) || []), ...names.slice(0, i + 1), ...(after.get(false) || [])];
+    const second = (f) => (/-(\d{8}-\d{6})/.exec(f) || [])[1];
+    const now = second(made);
+    const { ahead = [], same = [], undated = [] } = Object.groupBy(names.slice(i + 1), (f) => (!second(f) ? "undated" : second(f) === now ? "same" : "ahead"));
+    return [...ahead, ...names.slice(0, i), ...same, made, ...undated]; // a sem data no nome, de antes, fica onde estava
   }
 
   /** As automáticas e as de antes de importar, restaurar ou apagar contam à parte: uma automática nunca tira a de antes. made: a que acabou de ser feita. */
