@@ -119,8 +119,16 @@ reports.charts reports.common reports.opportunities reports.wealth services.bene
 services.investment_offers services.pending_notices services.promotions services.savings_tips services.work_hours settings shared.usage_days shared.app_link shared.http_app"""
 
 
-def import_server():
-    """Importa o server.py com as pastas num lugar temporário, a IA e a fala simuladas (nada do Home Assistant)."""
+PREPARED = False
+
+
+def prepare():
+    """As pastas num lugar temporário, a IA e a fala simuladas (nada do Home Assistant), antes de qualquer peça do servidor abrir: ela lê isto uma vez só.
+    Quem chama é o tests/__init__.py. Sem isso, o arquivo que abria uma peça direto deixava os da mesma parte com a casa de verdade."""
+    global PREPARED
+    if PREPARED:
+        return
+    PREPARED = True
     root = temp_folder()
     for k, sub in (("GERENCIA_DATA", "data"), ("GERENCIA_SHARE", "share"), ("GERENCIA_MEDIA", "media")):
         os.environ[k] = os.path.join(root, sub)
@@ -143,6 +151,11 @@ def import_server():
     os.environ.setdefault("GERENCIA_BRAPI", "http://127.0.0.1:9/brapi")  # As cotações da B3 também # 1.64.0: as páginas das assinaturas também
     for k in ("SUPERVISOR_TOKEN", "HASSIO_TOKEN"):
         os.environ.pop(k, None)
+
+
+def import_server():
+    """O server.py, com tudo o que os testes trocam nele (tests/facade.py)."""
+    prepare()
     import server
     from tests import facade
     return facade.install(server, SERVER_MODULES)
