@@ -25,7 +25,9 @@ export const deviceTools = (obj) => [
 ];
 
 const rows = (devices) => devices.flatMap((a) => a.opcoes.map((o) => ({ ...o, aparelho: [a.nome, o.nome].filter(Boolean).join(" · ") })));
-const names = (l) => l.slice(0, 30).map((o) => `${o.aparelho} (${o.id}, ${o.faz})`).join("; ");
+const PAGE = 60;
+/** Os da lista; com mais, diz quantos faltam e como pedir. */
+const names = (l) => l.slice(0, PAGE).map((o) => `${o.aparelho} (${o.id}, ${o.faz})`).join("; ") + (l.length > PAGE ? `; e mais ${l.length - PAGE} (mande quando, ou o nome do aparelho)` : "");
 
 /** A resposta da ferramenta. find(id): a rotina da agenda, {raw}; fail: o erro que volta para a IA. */
 export async function routineDevice(a, { devices, find, fail }) {
@@ -38,7 +40,7 @@ export async function routineDevice(a, { devices, find, fail }) {
   }
   const [correct, otherItems] = [rows(await devices.lista()), rows(await devices.lista(true))];
   const wants = String(a.aparelho || "").trim();
-  if (!wants) return `Dizem quando terminam, abrem ou desligam: ${names(correct) || "nenhum"}. Dizem o estado com palavras que o CronologIA não conhece (mande terminou): ${names(otherItems) || "nenhum"}.`;
+  if (!wants) return `Dizem quando terminam, abrem ou desligam: ${names(correct.filter((o) => !a.quando || o.faz === a.quando)) || "nenhum"}. Dizem o estado com palavras que o CronologIA não conhece (mande terminou): ${names(otherItems) || "nenhum"}.`;
   const does = a.quando || "terminou";
   const finds = (l) => l.find((o) => o.id === wants && o.faz === does) || l.find((o) => foldText(o.aparelho) === foldText(wants) && o.faz === does);
   const o = finds(correct) || finds(otherItems);

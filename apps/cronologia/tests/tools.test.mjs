@@ -2903,7 +2903,7 @@ describe("1.243.0 (CR-S01): as vacinas", () => {
     assert.equal((await read("opcoes")).opcoes.vacinas_avisar, false);
   });
   it("vacinas: o que falta, as próximas e as tomadas, de todos ou de um", async () => {
-    const { read, refused } = setupVac({ Beto: {} });
+    const { read, refused, store } = setupVac({ Beto: {} });
     const r = await read("vacinas");
     assert.equal(r.calendario, "SUS, outubro de 2026");
     const src = (n) => r.pessoas.find((p) => p.nome === n);
@@ -2913,6 +2913,9 @@ describe("1.243.0 (CR-S01): as vacinas", () => {
     assert.ok(src("Mimi").pet && src("Mimi").tomadas[0].data === "2026-01-10");
     assert.deepEqual((await read("vacinas", { pessoa: "mimi" })).pessoas.map((p) => p.nome), ["Mimi"]);
     await refused("vacinas", { pessoa: "Zé" }, /Zé não está na lista. Pessoas e pets: /);
+    // as próximas, todas: paravam na 12ª, sem dizer
+    store.setApp({ people: { ...store.data.app.people, Mimi: { pet: true, vacx: Array.from({ length: 14 }, (_, i) => ({ id: `x${i + 1}`, nome: `Reforço ${i + 1}`, para: "2027-03-01" })) } } });
+    assert.equal((await read("vacinas", { pessoa: "mimi" })).pessoas[0].proximas.length, 14);
   });
   it("marcar_vacina: tomou, sem o dia, não precisa, desmarcar, o nascimento e a de fora da lista", async () => {
     const { call, read, store } = setupVac({ Beto: {} });

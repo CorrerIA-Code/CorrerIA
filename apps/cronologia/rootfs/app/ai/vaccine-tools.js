@@ -26,7 +26,7 @@ export const VaccineTools = (Base) => class extends Base {
           nome: name,
           ...(p.pet ? { pet: true } : p.nasc ? { nascimento: p.nasc } : { falta: "a data de nascimento" }),
           falta_marcar: src("conferir").map((d) => ({ ...text(d), ...(d.idade == null ? { desde: d.quando } : { idade: ageText(d.idade) }) })),
-          proximas: src("proximas").slice(0, 12).map((d) => ({ ...text(d), data: d.quando })),
+          proximas: src("proximas").map((d) => ({ ...text(d), data: d.quando })),
           tomadas: src("feitas").map((d) => ({ ...text(d), ...(d.feita === "nao" ? { nao_precisa: true } : d.feita === "sim" ? {} : { data: d.feita }) })),
         };
       }),

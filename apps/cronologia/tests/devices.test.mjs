@@ -326,6 +326,12 @@ describe("pelo CorrerIA: aparelho_da_rotina", () => {
     guarda: (raw, v) => didStore.push([raw.uid, v]),
   };
   const asks = (a) => routineDevice({ rotina: "c|u1", ...a }, { devices, find: async (id) => ({ raw: id === "c|u1" ? routine : { summary: "Jantar" } }), fail: (m) => new Error(m) });
+  it("com muitos aparelhos, diz quantos ficaram de fora da lista, e o quando mostra só os dele", async () => {
+    const [lights, door] = [Array.from({ length: 70 }, (_, i) => ({ nome: `Luz ${i}`, onde: "", opcoes: [{ id: `light.l${i}`, faz: "desligou", nome: "" }] })), { nome: "Portão", onde: "", opcoes: [{ id: "cover.portao", faz: "abriu", nome: "" }] }];
+    const ask = (a) => routineDevice({ rotina: "c|u1", ...a }, { devices: { ...devices, lista: async (otherItems) => (otherItems ? [] : [...lights, door]) }, find: async () => ({ raw: routine }), fail: (m) => new Error(m) });
+    assert.match(await ask({}), /Luz 59 \(light\.l59, desligou\); e mais 11 \(mande quando, ou o nome do aparelho\)\./);
+    assert.match(await ask({ quando: "abriu" }), /desligam: Portão \(cover\.portao, abriu\)\./);
+  });
   it("lista, liga, pede o estado que falta e tira", async () => {
     assert.equal(deviceTools((p, r) => ({ p, r }))[0].entrada.r[0], "rotina");
     assert.match(await asks({}), /Robô \(vacuum\.robo, terminou\).*não conhece \(mande terminou\): Secadora/);
