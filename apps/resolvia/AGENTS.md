@@ -15,7 +15,7 @@ sugestões e leitura por IA.
 - **Os dados** ficam no banco `/data/resolvia.db`, só pelo `shared/node/database.js`.
 - **Quem abre**: a casa toda (`panel_admin: false`), porque cada pessoa vê as suas tarefas, conclui e ganha pontos. É conferido a cada
   pedido da tela e na ligação `/ws` (`shared/node/access.js`; na tela, `shared/lit/access.js`). **Uma rota nova da tela entra no `fromScreen`, depois da barreira**
-  (`acesso.entrar`). O caminho para outro app, e o que só aparece aqui de lá, vai só para quem abre esse app (`abre`).
+  (`access.entrar`). O caminho para outro app, e o que só aparece aqui de lá, vai só para quem abre esse app (`abre`).
 - **Só quem administra** cria lista no Home Assistant, importa, restaura e apaga tudo: o servidor recusa os outros (`ADMINS_ONLY`, com
   o `shared/node/admin-only.js`), e a tela esconde (`_manages()`).
 
