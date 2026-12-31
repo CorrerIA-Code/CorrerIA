@@ -585,11 +585,9 @@ def indicators(d, today=None, usage=None, with_charts=False):
 
 # ---------------------------------------------------------------- o log do uso do limite (/data/cartoes_uso.json)
 
-USAGE_MONTHS = 36
-
 
 def record_usage(usage, g, today):
-    """Guarda o uso do limite de cada cartão no mês de hoje (o último valor e o maior); True se mudou. Fica com 36 meses."""
+    """Guarda o uso do limite de cada cartão no mês de hoje (o último valor e o maior); True se mudou. Nenhum mês sai."""
     if not isinstance(usage.get("meses"), dict):
         usage["meses"] = {}
     months = usage["meses"]
@@ -605,9 +603,6 @@ def record_usage(usage, g, today):
             changed = True
     if not current:
         del months[ym]
-    for stale in sorted(months)[:-USAGE_MONTHS]:
-        del months[stale]
-        changed = True
     return changed
 
 

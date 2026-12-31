@@ -371,9 +371,10 @@ class TestLimitUsage(unittest.TestCase):
         self.assertTrue(G.record_usage(usage, g, TODAY))
         self.assertEqual(usage["meses"]["2026-12"]["k-lua"]["pico"], 76.7, "o maior do mês fica")
         usage["meses"].update({f"20{20 + k // 12}-{k % 12 + 1:02d}": {"k-lua": {"pct": 1.0}} for k in range(40)})
+        g["cartoes"]["cartoes"][0].update(pct=51.0)
         self.assertTrue(G.record_usage(usage, g, TODAY))
-        self.assertEqual(len(usage["meses"]), 36, "36 meses")
-        self.assertEqual(G.screen_usage(usage, {"k-lua"})["2026-12"], {"k-lua": 50.0})
+        self.assertEqual((len(usage["meses"]), min(usage["meses"])), (41, "2020-01"), "o histórico fica para sempre")
+        self.assertEqual(G.screen_usage(usage, {"k-lua"})["2026-12"], {"k-lua": 51.0})
         self.assertEqual(G.screen_usage({"meses": {"2026-01": "x", "2026-02": {"k": {"pct": "x"}}}}), {})
         garbage = {"meses": []}
         self.assertFalse(G.record_usage(garbage, G.data(S.empty(), TODAY), TODAY))
