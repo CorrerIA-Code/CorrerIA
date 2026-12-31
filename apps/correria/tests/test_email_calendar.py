@@ -8,8 +8,8 @@ import time
 import unittest
 import unittest.mock as mock
 
+from tests.test_email_server import ANA, BETO, BETO_HDR, CARLA, Base as EBase, S  # antes do test_email_events: é ele que abre o servidor de teste
 from tests.test_email_events import CLINIC, SAYS, TEXT
-from tests.test_email_server import ANA, BETO, BETO_HDR, CARLA, Base as EBase, S
 from services import email_events
 from services import government_emails
 from services import notice_buttons
