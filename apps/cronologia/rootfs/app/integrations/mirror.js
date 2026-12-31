@@ -263,84 +263,13 @@ export class Mirror {
         }
         ready.set(list, { features, items });
       }
+      let failure = null;
       for (const [src, d] of want) {
         const L = ready.get(d.list);
-        if (!L) continue;
-        const { features, items } = L;
-        const list = d.list;
-        let r = recs[src];
-        if (!r) {
-          r = recs[src] = { list, uid: null, tag: tagOf(src), type: d.type, cal: d.cal, evUid: d.evUid };
-          changed = true;
-        }
-        r.cal = d.cal;
-        r.evUid = d.evUid;
-        const target = this.written(d, features, r.tag);
-        let item = r.uid ? items.find((i) => i.uid === r.uid) : null;
-        const lost = !!r.uid && !item;
-        // Without the link (a new task, or the list read empty for a moment or gave it another id), first its marker or, in a list without notes,
-        // its name (a task of no other one); before, a list without notes kept the link lost and added the task again at the next date, and the
-        // copies piled up
-        if (!item) item = items.find((i) => markOf(i) === r.tag) || (features & TF.DESCRIPTION ? null : items.find((i) => i.summary === d.summary && i.status !== "completed" && !linkedTo(recs, i.uid))) || null;
-        if (lost && !item) {
-          // deleted in the list: respected until the next date
-          r.gone = target.dueKey || target.occKey;
-          r.uid = null;
-          changed = true;
-          continue;
-        }
-        if (!item) {
-          if (r.gone && r.gone === (target.dueKey || target.occKey)) continue;
-          if (r.adding && Date.now() - r.adding < 15000) continue;
-          await this.call(list, "add_item", { item: d.summary, ...this.fields(d, features, r.tag) });
-          await this.shareLinks(list, d, r);
-          r.adding = Date.now();
-          r.written = target;
-          delete r.gone;
-          this.todos.refresh(list);
-          changed = true;
-          continue;
-        }
-        if (r.uid !== item.uid) {
-          r.uid = item.uid;
-          changed = true;
-        }
-        delete r.adding;
-        delete r.gone;
-        // Por fazer aqui e na lista, depois de já feita: o Desfazer foi na agenda (ou marcar falhou). A próxima conclusão vale de novo (o lastDone
-        // que ficava a fazia voltar à lista sem contar). Com a marca ali, é a data nova que não chegou
-        if (item.status !== "completed" && r.lastDone && r.lastDone.occKey === d.occKey && !this.store.data.checks[r.lastDone.pointsKey]) {
-          r.lastDone = null;
-          changed = true;
-        }
-        await this.dropCopies(list, features, items, item, d, r, want);
-        if (item.status === "completed") {
-          // concluded in the list: counts as done here (unless we already did it and only need to bring it back)
-          const done = r.lastDone && r.lastDone.occKey === (r.written && r.written.occKey);
-          const occasion = !done && r.written ? this.timeDone(r, d) : null;
-          if (occasion) {
-            r.written.occKey = occasion;
-            this.completionSeen(src, r);
-            continue;
-          }
-          if (this.pending.has(src)) continue;
-        }
-        await this.shareLinks(list, d, r);
-        const same = item.status !== "completed" && item.summary === target.summary && dueKeyOfItem(item.due) === target.dueKey && (target.description == null || (item.description || "") === target.description);
-        if (same) {
-          if (!r.written || r.written.occKey !== target.occKey || r.written.points !== target.points) {
-            r.written = target;
-            changed = true;
-          }
-          continue;
-        }
-        const data = { item: item.uid, status: "needs_action", ...this.fields(d, features, r.tag) };
-        if (item.summary !== d.summary) data.rename = d.summary;
-        await this.call(list, "update_item", data);
-        r.written = target;
-        changed = true;
-        this.todos.refresh(list);
+        // Uma tarefa que a lista recusa, ou uma lista fora do ar, não deixa as outras para trás
+        if (L) changed = (await this.syncTask(src, d, L, want).catch((err) => ((failure ||= err), true))) || changed;
       }
+      if (failure) throw failure;
     } finally {
       this.busy = false;
       if (changed) {
@@ -352,6 +281,84 @@ export class Mirror {
         this.schedule(300);
       }
     }
+  }
+
+  /** Uma tarefa na lista dela: criada, achada, marcada aqui quando foi concluída lá, ou com os dados de agora. true quando algo mudou. */
+  async syncTask(src, d, { features, items }, want) {
+    const { list } = d;
+    const { recs } = this;
+    let changed = false;
+    let r = recs[src];
+    if (!r) {
+      r = recs[src] = { list, uid: null, tag: tagOf(src), type: d.type, cal: d.cal, evUid: d.evUid };
+      changed = true;
+    }
+    r.cal = d.cal;
+    r.evUid = d.evUid;
+    const target = this.written(d, features, r.tag);
+    let item = r.uid ? items.find((i) => i.uid === r.uid) : null;
+    const lost = !!r.uid && !item;
+    // Without the link (a new task, or the list read empty for a moment or gave it another id), first its marker or, in a list without notes,
+    // its name (a task of no other one); before, a list without notes kept the link lost and added the task again at the next date, and the
+    // copies piled up
+    if (!item) item = items.find((i) => markOf(i) === r.tag) || (features & TF.DESCRIPTION ? null : items.find((i) => i.summary === d.summary && i.status !== "completed" && !linkedTo(recs, i.uid))) || null;
+    if (lost && !item) {
+      // deleted in the list: respected until the next date
+      r.gone = target.dueKey || target.occKey;
+      r.uid = null;
+      return true;
+    }
+    if (!item) {
+      if (r.gone && r.gone === (target.dueKey || target.occKey)) return changed;
+      if (r.adding && Date.now() - r.adding < 15000) return changed;
+      await this.call(list, "add_item", { item: d.summary, ...this.fields(d, features, r.tag) });
+      await this.shareLinks(list, d, r);
+      r.adding = Date.now();
+      r.written = target;
+      delete r.gone;
+      this.todos.refresh(list);
+      return true;
+    }
+    if (r.uid !== item.uid) {
+      r.uid = item.uid;
+      changed = true;
+    }
+    delete r.adding;
+    delete r.gone;
+    // Por fazer aqui e na lista, depois de já feita: o Desfazer foi na agenda (ou marcar falhou). A próxima conclusão vale de novo (o lastDone
+    // que ficava a fazia voltar à lista sem contar). Com a marca ali, é a data nova que não chegou
+    if (item.status !== "completed" && r.lastDone && r.lastDone.occKey === d.occKey && !this.store.data.checks[r.lastDone.pointsKey]) {
+      r.lastDone = null;
+      changed = true;
+    }
+    await this.dropCopies(list, features, items, item, d, r, want);
+    if (item.status === "completed") {
+      // concluded in the list: counts as done here (unless we already did it and only need to bring it back)
+      const done = r.lastDone && r.lastDone.occKey === (r.written && r.written.occKey);
+      const occasion = !done && r.written ? this.timeDone(r, d) : null;
+      if (occasion) {
+        r.written.occKey = occasion;
+        this.completionSeen(src, r);
+        return changed;
+      }
+      if (this.pending.has(src)) return changed;
+    }
+    await this.shareLinks(list, d, r);
+    const same = item.status !== "completed" && item.summary === target.summary && dueKeyOfItem(item.due) === target.dueKey && (target.description == null || (item.description || "") === target.description);
+    if (same) {
+      if (!r.written || r.written.occKey !== target.occKey || r.written.points !== target.points) {
+        r.written = target;
+        changed = true;
+      }
+      return changed;
+    }
+    const data = { item: item.uid, status: "needs_action", ...this.fields(d, features, r.tag) };
+    if (item.summary !== d.summary) data.rename = d.summary;
+    await this.call(list, "update_item", data);
+    r.written = target;
+    changed = true;
+    this.todos.refresh(list);
+    return true;
   }
 
   /**

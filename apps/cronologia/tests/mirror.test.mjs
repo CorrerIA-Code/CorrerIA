@@ -275,6 +275,14 @@ describe("Mirror: sync", () => {
     assert.deepEqual(services(s.ha), [["remove_item", { item: ["t1"] }]]);
     assert.deepEqual(s.store.data.mirror, {});
   });
+  it("uma tarefa que a lista recusa não deixa as outras fora dela, e a falha vai para o registro", async () => {
+    const { m, ha, store } = setup({ mirror: { list: LIST, maint: true }, maint: [maintItem(), maintItem({ uid: "bomba", summary: "Limpar a bomba" })] });
+    const { send } = ha;
+    ha.send = async (msg) => (msg.service_data && msg.service_data.item === "Trocar o filtro" ? Promise.reject(new Error("recusada")) : send.call(ha, msg));
+    await assert.rejects(m.sync(), /recusada/);
+    assert.deepEqual(ha.sent.filter((x) => x.service === "add_item").map((x) => x.service_data.item), ["Limpar a bomba"]);
+    assert.ok(store.saves > 0, "e o que deu certo fica guardado");
+  });
   it("1.221.0: the app has just opened and the calendar has not arrived: its task stays in the list", async () => {
     const s = setup({ maint: [], items: [marked()] });
     s.store.data.mirror[src] = { list: LIST, uid: "t1", tag, type: "manutencao", cal: "calendar.casa", evUid: "filtro" };
