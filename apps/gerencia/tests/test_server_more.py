@@ -581,6 +581,21 @@ class TestImagesBackupsVersions(unittest.TestCase):
         self.assertTrue({names["usada"], names["nova"], names["outra"]} <= stayed, "usada, recente e o que não é imagem ficam")
         self.assertNotIn(names["velha"], stayed, "sem uso há mais de 7 dias: sai")
 
+    def test_a_imagem_de_um_investimento_apagado_hoje_espera_a_semana(self):
+        os.makedirs(S.PHOTOS, exist_ok=True)
+        name = "20260101-000000-dddddd.jpg"
+        full_path, months_ago = os.path.join(S.PHOTOS, name), time.time() - 60 * 86400
+        open(full_path, "wb").close()
+        os.utime(full_path, (months_ago, months_ago))
+        with_it, without_it = data(investimentos=[{"id": "i", "fotos": [name]}]), data(investimentos=[])
+        S.clear_photos(with_it)
+        S.clear_photos(without_it)
+        self.assertTrue(os.path.exists(full_path), "a foto é velha, mas o investimento saiu agora: restaurar a versão de antes ainda a acha")
+        left = time.time() - 8 * 86400
+        os.utime(full_path, (left, left))
+        S.clear_photos(without_it)
+        self.assertFalse(os.path.exists(full_path), "uma semana depois, sai")
+
     def test_backups(self):
         os.makedirs(S.SHARE_DIR, exist_ok=True)
         for f in os.listdir(S.SHARE_DIR):

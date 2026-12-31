@@ -131,12 +131,16 @@ def save_photo(body):
 
 
 def clear_photos(d, days=7):
-    """Apaga imagens que nenhum investimento usa há mais de uma semana (as versões anteriores podem voltar a usar)."""
+    """Apaga imagens que nenhum investimento usa há mais de uma semana (as versões anteriores podem voltar a usar). A data do arquivo é o último dia em
+    que alguém o usou: a de uma imagem em uso anda uma vez por dia."""
     if not os.path.isdir(settings.PHOTOS):
         return
-    used = photos_used(d)
+    used, now = photos_used(d), time.time()
     for n in os.listdir(settings.PHOTOS):
         p = os.path.join(settings.PHOTOS, n)
-        if settings.RE_PHOTO.fullmatch(n) and n not in used and time.time() - os.path.getmtime(p) > days * 86400:
-            with contextlib.suppress(OSError):
+        with contextlib.suppress(OSError):
+            age = now - os.path.getmtime(p) if settings.RE_PHOTO.fullmatch(n) else 0
+            if n in used and age > 86400:
+                os.utime(p)
+            elif n not in used and age > days * 86400:
                 os.remove(p)
