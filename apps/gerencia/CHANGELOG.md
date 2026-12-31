@@ -1,5 +1,23 @@
 # Mudanças
 
+## 1.254.4
+
+- **Ações, fundos imobiliários e fundos com cota**: **Aplicar mais**, **Transferir** e a confirmação de um aporte perguntam a quantidade que fica. Antes, a cotação seguinte desfazia o que você tinha posto.
+- **Quantidade com o ponto do milhar**: «1.250» é lido como mil duzentos e cinquenta. Antes, virava 1,25.
+- **Compra em dólar parcelada, pela IA**: entra com o total em reais.
+- **Avisos no celular**: dicas, oportunidades, promoções, benefícios, preço da luz e faturas do e-mail saem de novo se nenhum celular recebeu.
+- **Conversa**: a IA sabe quais contas você já confirmou.
+- **Benefícios pela IA**: vão para a conta da pessoa certa, e o mesmo benefício pode ser cadastrado em dois cartões.
+- **Milhas pela IA**: guarda todas as datas em que elas vencem.
+- **Projeção**: quem ainda não investe vê quanto os aportes rendem.
+- **PDF com senha**: não apaga mais o que foi lido das fotos da mesma mensagem.
+- **Promoções, dicas e ofertas de investimento**: a página com muitos preços juntos não aparece mais como sem preço, e um valor escrito em milhões é lido.
+- **Dicas de economia desligadas**: a IA não confere mais os preços.
+- **Bens desligados no InventarIA**: o sensor deles sai do Home Assistant.
+- **Conversa**: sabe que filmes, séries, jogos e livros são com o OdisseIA.
+- **Respostas compridas da IA**: chegam inteiras. Antes, paravam no meio.
+- **Nome com acento**: quem se chama José não vê mais «JosÃ©» na tela.
+
 ## 1.254.3
 
 - **Dois toques seguidos**: em **Adicionar**, **Paguei**, **Aplicar** ou **Transferir**, valem uma vez só. Antes, o dinheiro entrava em dobro.

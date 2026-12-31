@@ -1,5 +1,19 @@
 # Mudanças
 
+## 1.267.3
+
+- **Preço sem os centavos**: «R$ 1.250» é lido como mil duzentos e cinquenta, na foto do item e na pesquisa do preço de usado.
+- **Recall e novidades**: o aviso sai de novo se nenhum celular recebeu.
+- **Nota do e-mail**: sugere o valor de todas as unidades do item.
+- **Nota com mais de 40 produtos**: diz quantos códigos ainda faltam.
+- **Apps detectados**: entram também os usados enquanto o Home Assistant não respondia.
+- **Nomes compridos**: o consumível aparece como já na lista de compras, e o produto odiado é reconhecido.
+- **Consumíveis pela IA**: ela acha os da categoria Outros.
+- **SerpApi**: a conta de buscas recomeça no dia em que o plano renova.
+- **Conversa**: sabe que filmes, séries, jogos e livros são com o OdisseIA.
+- **Respostas compridas da IA**: chegam inteiras. Antes, paravam no meio.
+- **Versões anteriores**: a cópia feita antes de uma mudança não some mais quando outra é feita no mesmo segundo.
+
 ## 1.267.2
 
 - **Dois toques seguidos**: em **Adicionar**, criam um cômodo só. Em **Mover** e **Tirar da venda**, não mostram mais um erro que não existiu.

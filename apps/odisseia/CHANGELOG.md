@@ -1,5 +1,15 @@
 # Mudanças
 
+## 0.124.3
+
+- **Duas pessoas com o mesmo primeiro nome**: a IA pergunta qual é.
+- **Série escrita à mão**: mudar o nome ou o ano não apaga mais o episódio em que a casa parou.
+- **Importar o que já vi**: o **Desfazer** devolve também o dia para terminar.
+- **Grátis na Epic**: o aviso diz quantos jogos não couberam nele.
+- **Respostas compridas da IA**: chegam inteiras. Antes, paravam no meio.
+- **Nome com acento**: quem se chama José não vê mais «JosÃ©» na tela.
+- **Versões anteriores**: a cópia feita antes de uma mudança não some mais quando outra é feita no mesmo segundo.
+
 ## 0.124.2
 
 - **Backup**: leva também o histórico do que cada um viu, jogou e leu em cada dia.

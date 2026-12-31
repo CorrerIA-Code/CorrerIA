@@ -1,5 +1,24 @@
 # Mudanças
 
+## 1.287.4
+
+- **Depois que o Home Assistant reinicia**: a agenda volta a ser seguida, e a tela aberta volta a se atualizar sozinha.
+- **Alergias**: todas as escritas em **Outra** valem. Antes, só as 5 primeiras.
+- **Folha para o médico**: leva as observações inteiras do remédio.
+- **Manutenção que a agenda repete**: **Feito** e **Pular** marcam a vez que está na tela. Desfazer no ResolvIA vale aqui também.
+- **Placar**: o **Desfazer** de um **Tirar do placar** devolve os pontos de todos. Terminar uma rotina feita em parte não dá mais os pontos inteiros.
+- **Avisos no celular**: o resultado do placar e o do voo saem de novo se nenhum celular recebeu.
+- **Agora**: mostra todas as tarefas sem prazo. Antes, só as 60 primeiras.
+- **Levar para o ResolvIA**: uma tarefa que a lista recusa não segura as outras.
+- **Selecionar vários**: alterar ou apagar mais de 200 cadastros passa por todos.
+- **Nomes compridos**: o de uma vacina, um documento, uma conta ou um prêmio fica inteiro.
+- **Pela IA**: com dois calendários, listas ou voos parecidos, ela pergunta qual. Ela vê todos os cadastros e todas as próximas vacinas, e quem vira pet sai do placar.
+- **Ler com IA**: a conta de «R$ 1.250,00» vem com o valor certo. O nome de uma série e o período de uma conta não somem mais.
+- **Conversa**: sabe que filmes, séries, jogos e livros são com o OdisseIA.
+- **Respostas compridas da IA**: chegam inteiras. Antes, paravam no meio.
+- **Nome com acento**: quem se chama José não vê mais «JosÃ©» na tela.
+- **Versões anteriores**: a cópia feita antes de uma mudança não some mais quando outra é feita no mesmo segundo.
+
 ## 1.287.3
 
 - **Remédio por alguns dias**: tem todas as doses, também a do horário que já passou hoje. Antes, faltava uma no fim.

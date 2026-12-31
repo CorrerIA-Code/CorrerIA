@@ -1,5 +1,28 @@
 # Mudanças
 
+## 1.157.3
+
+- **Receitas da internet**: a quantidade vem inteira, como «1.5 kg» ou «2-3 ovos», e o modo de preparo também.
+- **Pôr na lista de compras**: entende «1 1/2 xícara», «1 kg e 200 g» e «1 litro e meio». Numa receita com massa, recheio e cobertura, leva tudo.
+- **Conversas gravadas**: a dose fica como foi dita, «1.5 ml». O que fazer não para mais na linha 40.
+- **Folha escrita num parágrafo só**: a Conversa lê e completa, e o PDF do Relatório mostra inteira.
+- **Texto comprido**: o que a Conversa guarda vai todo para a folha. O que não cabe segue em outra.
+- **Dois blocos com o mesmo nome**: a Conversa escreve no de quem pede.
+- **Foto pelo WhatsApp**: a leitura segue o que você disse junto.
+- **Gráficos**: o item desmarcado para usar a lista de novo conta do dia em que foi desmarcado.
+- **Uso da IA**: conta todas as fotos, também as que chegam pelo WhatsApp.
+- **Importar um bloco**: um risco de «~~~~» no texto não engole mais as folhas de baixo.
+- **Pela IA**: ela avisa quando o trecho a trocar aparece mais de uma vez. A busca também conta o nome do bloco.
+- **Agora**: o «até» de um bloco respeita o próximo horário, e o CorrerIA diz todos os blocos que abrem na mesma hora.
+- **Repetir uma semana do cardápio**: com os 7 dias já cheios, ela explica que nada mudou, em vez de dar erro.
+- **Sensor da folha de agora**: mostra o título e o texto sem os códigos.
+- **Relatório em PDF**: o nome comprido de um bloco sai inteiro.
+- **Tela aberta**: volta a se atualizar sozinha depois que o Home Assistant reinicia.
+- **Conversa**: sabe que filmes, séries, jogos e livros são com o OdisseIA.
+- **Respostas compridas da IA**: chegam inteiras. Antes, paravam no meio.
+- **Nome com acento**: quem se chama José não vê mais «JosÃ©» na tela.
+- **Versões anteriores**: a cópia feita antes de uma mudança não some mais quando outra é feita no mesmo segundo.
+
 ## 1.157.2
 
 - **Versões de uma folha**: quando uma folha some, as versões dela ficam guardadas por mais 30 dias. Antes, contava a idade do texto, e as de uma folha antiga saíam na hora.

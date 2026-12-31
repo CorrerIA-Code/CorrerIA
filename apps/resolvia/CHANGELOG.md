@@ -1,5 +1,22 @@
 # Mudanças
 
+## 2.213.4
+
+- **Repetições**: reiniciar o Home Assistant não apaga mais as repetições de uma lista.
+- **Tela aberta**: volta a se atualizar sozinha depois que o Home Assistant reinicia.
+- **Conversa**: põe na lista todos os itens que você pedir, e não só os 10 primeiros. Também sabe de quem é cada tarefa dividida e conclui a de nome comprido.
+- **Pela IA**: com duas listas ou dois cômodos do mesmo nome, ela pergunta qual. Liga à tarefa todos os cômodos e equipamentos pedidos.
+- **Prazo dito sem o ano**: perto da virada, cai no ano certo. Em dezembro, 05/01 é o mês que vem.
+- **Consertos pela IA**: o valor não se perde mais.
+- **Usar bens**: a IA liga essa opção sozinha, como a tela.
+- **Nomes compridos**: o de uma lista e o de uma tarefa no Extrato ficam inteiros.
+- **Ler com IA**: um nome com anos, como «Material escolar 2026/2027», fica como está.
+- **Conversa**: sabe que filmes, séries, jogos e livros são com o OdisseIA.
+- **Relatório em PDF**: o ícone do calendário sai com o desenho certo.
+- **Respostas compridas da IA**: chegam inteiras. Antes, paravam no meio.
+- **Nome com acento**: quem se chama José não vê mais «JosÃ©» na tela.
+- **Versões anteriores**: a cópia feita antes de uma mudança não some mais quando outra é feita no mesmo segundo.
+
 ## 2.213.3
 
 - **Avisos no celular**: o **vence hoje**, o lembrete de chegar num lugar e o adiado com **Mais tarde** saem de novo se nenhum celular recebeu, como quando o Home Assistant está reiniciando. Antes, eles se perdiam.

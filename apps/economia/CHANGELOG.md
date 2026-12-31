@@ -1,5 +1,26 @@
 # Mudanças
 
+## 1.200.3
+
+- **Ofertas**: um produto de «R$ 1.299» não aparece mais por R$ 1,30.
+- **Alergias**: todas as escritas em **Outra**, no CronologIA, contam na lista de compras.
+- **O que a casa odeia**: a Conversa e os sensores respeitam a lista inteira, também com nome comprido.
+- **Conversa**: não indica mais oferta vencida e mostra os cupons que você guardou.
+- **Esse preço está bom?**: compara só com o mesmo tamanho.
+- **Histórico de preços**: perguntar pelo sal não traz mais o do salame.
+- **Loja mais barata**: a Conversa, a IA e o sensor dão o mesmo total do Roteiro.
+- **Itens de nome comprido**: não entram duas vezes pela lista do Home Assistant. Limpar os preços, avaliar e pôr no carrinho valem para eles também.
+- **Reposição**: o item com vírgula ou hífen no nome aparece em real × planejada.
+- **Gráficos**: a mesma loja escrita de dois jeitos conta como uma. O preço médio da gasolina é o da sua cidade.
+- **Combustível**: a internet que cai no meio não apaga postos. Com a ANP fora do ar, a busca sozinha espera 6 horas.
+- **Instagram e folhetos**: uma loja sem resposta não tira as ofertas das outras. O folheto lido durante o teste das lojas não se perde.
+- **SerpApi**: a conta de buscas recomeça no dia em que o plano renova.
+- **Mercado Livre**: o acesso que você apaga durante uma busca não volta.
+- **Conversa**: sabe que filmes, séries, jogos e livros são com o OdisseIA.
+- **Respostas compridas da IA**: chegam inteiras. Antes, paravam no meio.
+- **Nome com acento**: quem se chama José não vê mais «JosÃ©» na tela.
+- **Versões anteriores**: a cópia feita antes de uma mudança não some mais quando outra é feita no mesmo segundo.
+
 ## 1.200.2
 
 - **Tamanhos**: «1.000 ml» é lido como 1 litro. O papel higiênico de 12 rolos não é mais comparado com o de 4 como se fosse igual.

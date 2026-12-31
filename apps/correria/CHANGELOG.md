@@ -1,5 +1,27 @@
 # Mudanças
 
+## 1.243.4
+
+- **Saiu e esqueceu ligado**: vale para todos os aparelhos que você escolher. Antes, os que passavam de 100 saíam da lista e voltavam a avisar.
+- **Alexa**: a tarefa não some da lista dela quando o Home Assistant demora a responder.
+- **Programar**: **Parar** vale também com o computador sem sinal. Ele para quando a rede volta.
+- **Chegou em casa**: com «até 01:00», vê também quem chega antes da meia-noite.
+- **Quem ainda não chegou**: o aviso mostra a bateria do celular da pessoa certa.
+- **Campainha**: sem sinal, não aparece mais como se tivesse tocado.
+- **Energia, água e gás de hoje**: contam a primeira subida do dia. Antes, a água podia não aparecer.
+- **Horas do mês**: a prévia do quadro mostra as horas e os dias úteis.
+- **Tempo na Conversa**: «hoje» e «amanhã» saem no dia certo. Sem a qualidade do ar, a previsão aparece assim mesmo.
+- **É golpe?**: diz quando não conferiu todos os links.
+- **Rondas e assuntos acompanhados**: com duas pessoas do mesmo primeiro nome, o CorrerIA pergunta para quem vai o aviso.
+- **Planilha da lista de compras**: continua atualizando quando um item só tem preço num site novo.
+- **Gemini Notebook**: o que o Google não conseguiu ler pode ser mandado de novo.
+- **MCP de outra empresa**: quando ele cai no meio da resposta, a pergunta continua.
+- **Contas a pagar no Claude**: duas contas com o mesmo nome e o mesmo dia aparecem as duas.
+- **Preço sem os centavos**: «R$ 1.250» é lido como mil duzentos e cinquenta.
+- **Respostas compridas da IA**: chegam inteiras. Antes, paravam no meio.
+- **Nome com acento**: quem se chama José não vê mais «JosÃ©» na tela.
+- **Versões anteriores**: a cópia feita antes de uma mudança não some mais quando outra é feita no mesmo segundo.
+
 ## 1.243.3
 
 - **Compromissos e encomendas por e-mail**: o e-mail que a IA não conseguiu ler continua na fila até ela voltar. Antes, ele se perdia.
