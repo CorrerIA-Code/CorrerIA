@@ -187,6 +187,7 @@ describe("repetir uma semana, pela ferramenta", () => {
     const run = (nome, args) => callTool(nome, args, { store: shop, now: TODAY }).texto;
     assert.throws(() => run("mudar_cardapio", { repetir: "2026-12-20" }), /Nenhuma semana guardada ainda/);
     assert.throws(() => run("mudar_cardapio", { texto: "Pizza" }), /Diga o dia, ou repetir/);
+    assert.throws(() => run("mudar_cardapio", { repetir: "semana passada" }), /^Error: repetir: data inválida \(semana passada\)/);
     shop.saveCardapio(b.id, "2026-12-20", { page: l.id });
     shop.saveCardapio(b.id, "2026-12-22", { txt: "Peixe" });
     const past = JSON.parse(run("cardapio", { de: "2026-12-19" })).blocos[0];

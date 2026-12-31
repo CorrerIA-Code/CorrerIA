@@ -627,7 +627,7 @@ function day(v, now, field) {
   if (m) [y, mo, d] = [+m[1], +m[2], +m[3]];
   else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))) [y, mo, d] = [+m[3], +m[2], +m[1]];
   const date = m ? new Date(y, mo - 1, d) : null;
-  if (!date || date.getMonth() !== mo - 1 || date.getDate() !== d) throw new ToolError(`${field === "de" || field === "dia" ? field : "ate"}: data inválida (${v}). Use AAAA-MM-DD.`);
+  if (!date || date.getMonth() !== mo - 1 || date.getDate() !== d) throw new ToolError(`${field}: data inválida (${v}). Use AAAA-MM-DD.`);
   return date;
 }
 
