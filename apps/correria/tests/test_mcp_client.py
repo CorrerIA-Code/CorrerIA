@@ -445,7 +445,7 @@ class OnScreen(Screen166):
         self.pg.click('[data-a="mc-novo"]')
         self.pg.click('[data-a="mc-salvar"]')
         self.pg.wait_for_selector('#mcp-nome[aria-invalid="true"]')
-        self.pg.fill("#mcp-nome", "Home Assistant")
+        self.pg.fill("#mcp-nome", "Home  Assistant")  # dois espaços: o servidor guarda com um
         self.pg.fill("#mcp-url", s.url)
         self.pg.fill("#mcp-token", "errado-inventado")
         self.pg.click('[data-a="mc-todos"]')

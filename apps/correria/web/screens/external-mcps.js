@@ -83,12 +83,13 @@ export async function connectExtra(app) {
 export async function saveMcp() {
   const X = S.mc, v = { ...(X.id ? { id: X.id } : {}), todos: X.todos, fora: X.fora, direto: X.direto };
   MC_FIELDS.forEach(k => { v[k] = mcSaid(X, k); });
+  v.nome = v.nome.replace(/\s+/g, ' ');  // como o servidor guarda, e por ele se acha o que voltou
   if (!v.nome) { toast('Escreva o nome do MCP.'); refuse($('#mcp-nome')); return; }
   if (!v.url && !X.id) { toast('Cole o endereço do MCP.'); refuse($('#mcp-url')); return; }
   S.mcIndo = true; render();
   const gave = await mcpChange('salvar', v, () => (X.id ? 'MCP salvo' : `${v.nome}: ${toolDefs(S.mcps.find(x => x.nome === v.nome).ferramentas.length)}`));
   S.mcIndo = false;
-  if (gave) { MC_FIELDS.forEach(k => delete S.num['mcp-' + k]); S.mc = S.janela = null; }
+  if (gave && S.mc === X) { MC_FIELDS.forEach(k => delete S.num['mcp-' + k]); S.mc = S.janela = null; }
   render();
 }
 /* ----------: as Alexas da casa, sem o Home Assistant. O cartão das Configurações liga a conta e as listas; a tela Alexa manda o recado e cuida dos
