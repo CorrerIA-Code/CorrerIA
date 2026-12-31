@@ -662,6 +662,7 @@ class Agent:
                     if f["app"].get("mcp") and not error:  # O MCP de fora responde em inglês ou em código
                         first = summary
                     rows_d.append(f"- Não deu: {summary.rstrip('. ')}. {what_to_do(first)}".rstrip() if error else f"- {first or 'feito.'}")
+                rows_d += [f"(Mais {len(direct) - MAX_ACTIONS} ficam para depois: peça de novo.)"] if len(direct) > MAX_ACTIONS else []
                 done_now = ("" if failed else "Feito!\n") + "\n".join(rows_d)
                 if not write:
                     return {"resposta": done_now, "pendente": [], "apps": used_items, "feitos": done_d,

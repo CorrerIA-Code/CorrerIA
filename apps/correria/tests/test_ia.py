@@ -430,6 +430,15 @@ class TestCreateOnTheSpot175(unittest.TestCase):
     def ask_for(self, text, *responses):
         return self.agent(*responses).answer([{"papel": "eu", "texto": text}], ANA, "correria", "CorrerIA", NOW)
 
+    def test_dez_criacoes_na_hora_diz_as_que_ficaram(self):
+        """Fazia 8 das 10 e respondia só «Feito!»."""
+        names = [f"tarefa {n}" for n in "abcdefghij"]
+        calls = [{"ferramenta": "resolvia_criar_tarefa", "argumentos": {"lista": "Casa", "texto": n}, "resumo": n} for n in names]
+        r = self.ask_for("adiciona na lista Casa: " + ", ".join(names), {"chamar": calls, "resposta": ""})
+        self.assertEqual(len(self.rv.done), 8)
+        self.assertTrue(r["resposta"].startswith("Feito!\n- Criada em Casa: tarefa a."), r["resposta"])
+        self.assertTrue(r["resposta"].endswith("\n(Mais 2 ficam para depois: peça de novo.)"), r["resposta"])
+
     def test_pedido_claro_cria_na_hora(self):
         r = self.ask_for("Adiciona tarefa para cancelar meu cartão de crédito do Banco Azul",
                        self.create({"lista": "Casa", "texto": "Cancelar cartão de crédito do Banco Azul"}))
