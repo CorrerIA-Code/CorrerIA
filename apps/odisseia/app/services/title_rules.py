@@ -225,7 +225,7 @@ def clean_title(t):
         o["editora"] = _txt(t.get("editora"), NAME)
         o["pagina"] = _int(t.get("pagina"), 0, 20000) if o["situacao"] == "quero" else 0  # Lendo, na página tal
         pm = t.get("paginas_mes") if isinstance(t.get("paginas_mes"), dict) else {}
-        o["paginas_mes"] = dict(sorted((k, _int(v, 0, 10 ** 6)) for k, v in pm.items() if MONTH_RE.match(str(k)) and _int(v, 0, 10 ** 6))[-36:])
+        o["paginas_mes"] = dict(sorted((k, _int(v, 0, 10 ** 6)) for k, v in pm.items() if MONTH_RE.match(str(k)) and _int(v, 0, 10 ** 6)))
         o["ol_em"] = str(t.get("ol_em") or "")[:25]
         o["autores"] = _names(t.get("autores"), 4)
         o["paginas"] = _int(t.get("paginas"), 0, 20000) or None
