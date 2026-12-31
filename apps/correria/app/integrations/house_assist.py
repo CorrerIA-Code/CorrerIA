@@ -492,12 +492,11 @@ class Home:
         h = self._date_range(ini - timedelta(days=1), now, [s["entity_id"] for s in med])
         out = []
         for s in med:
-            pts = h.get(s["entity_id"]) or []
-            occasion = expense([p for p in pts if p[0] >= ini])
+            occasion, before = day_and_before(h.get(s["entity_id"]) or [], ini)
             if occasion is None:
                 continue
             a = s.get("attributes") or {}
-            out.append({"nome": str(a.get("friendly_name") or s["entity_id"]), "hoje": occasion, "antes": expense([p for p in pts if p[0] < ini]),
+            out.append({"nome": str(a.get("friendly_name") or s["entity_id"]), "hoje": occasion, "antes": before,
                         "un": str(a.get("unit_of_measurement") or "kWh")})
         return sorted(out, key=lambda d: -d["hoje"])
 
@@ -520,9 +519,7 @@ class Home:
             price = self._price()
             for s in med:
                 a = s.get("attributes") or {}
-                pts = h.get(s["entity_id"]) or []
-                occasion = expense([p for p in pts if p[0] >= ini])
-                before = expense([p for p in pts if p[0] < ini])
+                occasion, before = day_and_before(h.get(s["entity_id"]) or [], ini)
                 if occasion is None:
                     continue
                 unit = str(a.get("unit_of_measurement") or "kWh")
@@ -568,6 +565,14 @@ def expense(pts):
     if len(ns) < 2:
         return None
     return sum(b - a for a, b in zip(ns, ns[1:]) if b > a)
+
+
+def day_and_before(pts, ini):
+    """(quanto o medidor andou de ini em diante, quanto andou antes). A subida entre a última leitura de ontem e a primeira de hoje é de hoje:
+    sem ela, o medidor que anda de 1 em 1 (a água, em m³) não gastava nada."""
+    before, after = [p for p in pts if p[0] < ini], [p for p in pts if p[0] >= ini]
+    last = [p for p in before if _num(p[1]) is not None][-1:]
+    return expense(last + after) if after else None, expense(before)
 
 
 def forecast_days(prev, today):

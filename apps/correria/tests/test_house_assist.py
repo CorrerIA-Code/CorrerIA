@@ -343,6 +343,23 @@ class TestHistory(unittest.TestCase):
         self.assertEqual(self.c.energy_day(datetime(2026, 11, 7, 23, 59, tzinfo=timezone(timedelta(hours=-3))), dc="water"), [], "1.79.0: sem medidor de água, nada")
         self.assertEqual(C.Home(lambda c: [{"entity_id": "light.x", "state": "on"}] if c == "/states" else [], lambda c, b: {}, print).energy_day(), [], "sem medidor, nada")
 
+    def test_o_que_o_medidor_andou_na_virada_do_dia(self):
+        """A subida entre a última leitura de ontem e a primeira de hoje é de hoje. Sem ela, a água, que anda de 1 em 1 m³, não gastava nada."""
+        from datetime import datetime, timedelta, timezone
+        tz = timezone(timedelta(hours=-3))
+        states = [{"entity_id": f"sensor.{i}", "state": "1", "attributes": {"device_class": dc, "state_class": "total_increasing", "friendly_name": n, "unit_of_measurement": un}}
+                  for i, dc, n, un in (("agua", "water", "Água da rua", "m³"), ("luz", "energy", "Luz da casa", "kWh"))]
+        reads = {"sensor.agua": [("06T00:00", "119"), ("06T18:00", "120"), ("07T10:00", "121")], "sensor.luz": [("06T00:00", "10"), ("06T23:00", "14"), ("07T00:05", "15"), ("07T09:00", "18")]}
+
+        def get(path):
+            if path == "/states":
+                return states
+            return [[{"entity_id": i, "state": st, "last_changed": f"2026-11-{t}:00-03:00"} for t, st in reads[i]] for i in reads if i in path]
+        home, now = C.Home(get, lambda c, b: {}, print), datetime(2026, 11, 7, 12, 0, tzinfo=tz)
+        self.assertEqual(home.energy_day(now, dc="water"), [{"nome": "Água da rua", "hoje": 1.0, "antes": 1.0, "un": "m³"}])
+        self.assertEqual([(x["hoje"], x["antes"]) for x in home.energy_day(now)], [(4.0, 4.0)])
+        self.assertIn("- Luz da casa: 4,00 kWh hoje (no dia anterior, 4,00 kWh)", home.history_log(kind="energia", now=now), "o mesmo número na Conversa")
+
     def test_a_casa_com_muitas_tomadas_que_medem(self):
         """O 21º medidor em diante também conta: o que mais gasta pode ser o último da lista. O Home Assistant é perguntado aos poucos."""
         from datetime import datetime, timedelta, timezone
