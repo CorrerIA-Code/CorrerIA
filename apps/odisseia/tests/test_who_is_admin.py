@@ -224,7 +224,7 @@ class OnScreen(unittest.TestCase):
                 self.assertEqual(buttons()[2:], [["Ana", "true", True], ["Beto", "false", False], ["Tablet da sala", "false", False]])
                 pg.click('#quem-abre [data-v="u-beto"]')
                 pg.wait_for_selector('#quem-abre [data-v="u-beto"][aria-pressed="true"]')
-                self.assertIn("Beto abre o OdisseIA", pg.inner_text("#toast"))
+                pg.wait_for_function("() => document.querySelector('#toast').innerText.includes('Beto abre o OdisseIA')")  # a escolha aparece no toque; o aviso, depois de salvar
                 pg.click("#toast .toast-a")
                 pg.wait_for_selector('#quem-abre [data-v="u-beto"][aria-pressed="false"]')
                 pg.wait_for_timeout(300)

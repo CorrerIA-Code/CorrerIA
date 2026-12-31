@@ -674,8 +674,11 @@ class Charts(unittest.TestCase):
             route.continue_()
         pg.route(re.compile(r"/api/graficos"), count)
         pg.route(re.compile(r"/api/(rev|estado)(\?|$)"), with_new_day)
-        with pg.expect_response(re.compile(r"/api/graficos"), timeout=45000):  # a tela confere a cada 20 s
-            pass
+        for _ in range(450):  # a tela confere a cada 20 s
+            if asked:
+                break
+            pg.wait_for_timeout(100)
+        pg.wait_for_timeout(1500)
         self.assertEqual(len(asked), 1, "lê uma vez só, e não a cada desenho")
 
     def test_sem_guardar_o_que_foi_concluido(self):

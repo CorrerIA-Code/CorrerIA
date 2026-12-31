@@ -199,10 +199,11 @@ class OnScreen(Screen166):
                 self.assertEqual(self.buttons(fr), [["Todos da casa", "false", False], ["Só alguns", "true", False], ["Ana", "true", True], ["Beto", "false", False], ["Tablet da sala", "false", False]])
                 fr.click(f'{self.CARD} [data-v="u-beto"]')
                 fr.wait_for_selector(f'{self.CARD} [data-v="u-beto"][aria-pressed="true"]')
+                fr.wait_for_function("() => document.querySelector('#toast').innerText.includes('Beto abre o CorrerIA')")  # a escolha aparece no toque; o aviso, depois de salvar
                 self.assertEqual(self.access.who, ["u-beto"])
-                self.assertIn("Beto abre o CorrerIA", fr.inner_text("#toast"))
                 fr.click("#toast .toast-a")
                 fr.wait_for_selector(f'{self.CARD} [data-v="u-beto"][aria-pressed="false"]')
+                fr.wait_for_function("() => document.querySelector('#toast').innerText.includes('Desfeito')")
                 self.assertEqual(self.access.who, [])
                 m = fr.evaluate("""c => { const s = document.querySelector(c); s.style.alignSelf = 'start'; /* no computador, o cartão fica da altura do vizinho */ const r = s.getBoundingClientRect(), b = [...s.querySelectorAll('.chip')].map(x => x.getBoundingClientRect());
                     const q = s.querySelector('.sub-box').getBoundingClientRect(), t = s.querySelector('.chips-time').getBoundingClientRect(), a = s.firstElementChild.getBoundingClientRect();

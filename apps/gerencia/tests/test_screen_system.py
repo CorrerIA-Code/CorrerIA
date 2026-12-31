@@ -1716,7 +1716,7 @@ class TestOptions(SystemScreen):
             self.assertEqual(who(), [["Ana", "true", True], ["Beto", "false", False], ["Tablet da sala", "false", False]])
             self.click('#op-acesso [data-v="beto"]')
             self.pg.wait_for_selector('#op-acesso [data-v="beto"][aria-pressed="true"]')
-            self.assertIn("Beto abre o GerencIA", self.text("#toast"))
+            self.pg.wait_for_function("() => document.querySelector('#toast').innerText.includes('Beto abre o GerencIA')")  # a escolha aparece no toque; o aviso, depois de salvar
             self.click("#toast .toast-a")
             self.pg.wait_for_selector('#op-acesso [data-v="beto"][aria-pressed="false"]')
             self.assertTrue(self.js("document.documentElement.scrollWidth <= innerWidth"))
