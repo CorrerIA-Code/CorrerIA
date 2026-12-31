@@ -5,6 +5,9 @@ import { taskKey } from "../integrations/todos.js";
 import { toIsoDay } from "../shared/dates.js";
 import { F, coded } from "./home-values.js";
 
+/** De quanto em quanto tempo a rotina volta. O ResolvIA diz os dias; mais de 365 só na repetição por meses, que ele manda como 30 dias cada um. */
+const afterOf = (every) => (!every ? null : every > 365 ? { n: Math.round(every / 30), unit: "meses" } : { n: every, unit: "dias" });
+
 export const BringFromResolvia = (Base) => class extends Base {
   /**
    * The tasks of a to-do list as routines would come out of them (Mais › Configurações › Integrações ›
@@ -20,7 +23,7 @@ export const BringFromResolvia = (Base) => class extends Base {
     const app = allItems.app(Date.now(), { fresh: true });
     const every = (uid) => {
       const n = Number(app && app.repete && app.repete[entityId] && app.repete[entityId][uid]);
-      return Number.isFinite(n) && n > 0 ? Math.min(365, Math.round(n)) : null;
+      return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
     };
     const today = new Date();
     const t0 = toIsoDay(today);
@@ -76,7 +79,7 @@ export const BringFromResolvia = (Base) => class extends Base {
     if (!chosen.length) throw coded("invalid_format", "Escolha ao menos uma tarefa");
     const created = [];
     for (const it of chosen) {
-      const k = { kind: "rotina", who: "", points: it.points || 0, notes: it.notes, after: it.every ? { n: it.every, unit: "dias" } : null, history: [] };
+      const k = { kind: "rotina", who: "", points: it.points || 0, notes: it.notes, after: afterOf(it.every), history: [] };
       const event = { summary: it.summary, description: buildDescription(k) };
       const [y, m, d] = it.date.split("-").map(Number);
       if (it.time) {

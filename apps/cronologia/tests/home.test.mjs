@@ -1931,7 +1931,7 @@ describe("Home: Trazer do ResolvIA", () => {
     { uid: "g", summary: "Do espelho", status: "needs_action", description: "x [cr:0a1b2c3d]" },
     { uid: "h", summary: "  ", status: "needs_action" },
   ];
-  const app = { pontos: { "todo.casa": { "passar pano": 15 } }, repete: { "todo.casa": { a: 7, c: 2, f: 400 } } };
+  const app = { pontos: { "todo.casa": { "passar pano": 15 } }, repete: { "todo.casa": { a: 7, c: 2, f: 720 } } };
 
   it("bringPreview: the routines that would come out, with points, repetition and first date", () => {
     const allItems = makeTodos(items, app);
@@ -1944,7 +1944,7 @@ describe("Home: Trazer do ResolvIA", () => {
       [
         ["c", 2, "2026-11-04", null, true, false, 0],
         ["a", 7, "2026-10-30", null, false, false, 15],
-        ["f", 365, "2026-11-02", null, false, true, 0],
+        ["f", 720, "2026-11-02", null, false, true, 0],
         ["e", null, "2026-11-05", "09:30", false, false, 0],
         ["b", null, "2026-11-02", null, false, false, 0],
       ],
@@ -1987,6 +1987,9 @@ describe("Home: Trazer do ResolvIA", () => {
     );
     assert.deepEqual(parseKind(created[1].description), { kind: "rotina", notes: "Com cera", who: "", points: 15, period: "", after: { n: 7, unit: "dias" }, history: [], rooms: [], equips: [], room: "", equip: "" });
     assert.equal(parseKind(created[2].description).after, null, "a task that doesn't repeat: only once");
+    const every24 = setup({ app: { resolvia_on: true }, todos: makeTodos(items, app) });
+    await every24.home.bring({ entity_id: "todo.casa", calendar: CAL, uids: ["f"], remove: false });
+    assert.deepEqual(parseKind(sentOf(every24.ha, "calendar/event/create")[0].event.description).after, { n: 24, unit: "meses" }, "a cada 24 meses continua 24 meses, e não um ano");
     assert.deepEqual(allItems.reopened, [["todo.casa", "c", false]]);
     const rm = ha.sent.find((m) => m.service === "remove_item");
     assert.deepEqual(rm.service_data, { item: ["c", "a", "e"] });
