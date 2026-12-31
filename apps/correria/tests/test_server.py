@@ -2861,7 +2861,8 @@ class TestRareCases(Base):
         # GitHub paravam aqui até o tempo acabar) 1.186.0: sem o laço da voz, que ficava rodando e respondia no lugar do test_voice.py, na mesma
         # máquina do GitHub
         with mock.patch.object(S, "WebhookServer", Fake), mock.patch.object(S, "Server", Fake), \
-                mock.patch.object(S, "voice_loop", lambda: None), mock.patch.object(S.ACCESS, "loop", lambda: None), mock.patch.object(S, "log") as log:
+                mock.patch.object(S, "voice_loop", lambda: None), mock.patch.object(S, "sensors_loop", lambda: None), \
+                mock.patch.object(S.ACCESS, "loop", lambda: None), mock.patch.object(S, "log") as log:
             S.main()
         self.assertEqual(uploaded, [(("0.0.0.0", S.WEBHOOK_PORT), S.Webhook), (("0.0.0.0", S.PORT), S.Screen)])
         self.assertIn(f"CorrerIA {S.VERSION}", str(log.call_args_list[-1]))

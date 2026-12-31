@@ -19,6 +19,7 @@ from ai import central as C  # noqa: E402
 from ai import model_list as MD  # noqa: E402
 from ai import provider_apis as P  # noqa: E402
 from ai import starting_models as SM  # noqa: E402
+from integrations import sensors  # noqa: E402
 from shared import safe_files  # noqa: E402
 from shared.live_tables import bundled  # noqa: E402
 
@@ -688,8 +689,13 @@ class TestHome(Home):
             def serve_forever(self):
                 pass
         with mock.patch.object(S, "WebhookServer", Fake), mock.patch.object(S, "Server", Fake), mock.patch.object(S, "notebook_loop", lambda: None), \
-                mock.patch.object(S, "voice_loop", lambda: None), mock.patch.object(S.ACCESS, "loop", lambda: None):
-            S.main()
+                mock.patch.object(S, "voice_loop", lambda: None), mock.patch.object(S.ACCESS, "loop", lambda: None), \
+                mock.patch.object(sensors, "time", mock.Mock(time=time.time, sleep=mock.Mock(side_effect=SystemExit))):  # uma volta só: o laço que ficava
+            S.main()  # rodando avisava as rondas de verdade no meio do test_rounds.py
+            for t in threading.enumerate():
+                if t.name.endswith("(sensors_loop)"):
+                    t.join(30)
+                    self.assertFalse(t.is_alive(), "o laço parou")
             end = time.time() + 10
             while time.time() < end and not (self.f.requests("google", "/models") and self.f.requests("claude", "/v1/models")):
                 time.sleep(0.02)
