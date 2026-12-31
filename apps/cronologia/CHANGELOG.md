@@ -13,7 +13,7 @@
 - **Selecionar vários**: alterar ou apagar mais de 200 cadastros passa por todos.
 - **Nomes compridos**: o de uma vacina, um documento, uma conta ou um prêmio fica inteiro.
 - **Pela IA**: com dois calendários, listas ou voos parecidos, ela pergunta qual. Ela vê todos os cadastros e todas as próximas vacinas, e quem vira pet sai do placar.
-- **Ler com IA**: a conta de «R$ 1.250,00» vem com o valor certo. O nome de uma série e o período de uma conta não somem mais.
+- **Ler com IA**: a conta de «R$ 1.250,00» vem com o valor certo. O nome de uma série e o período de uma conta não somem mais.
 - **Conversa**: sabe que filmes, séries, jogos e livros são com o OdisseIA.
 - **Respostas compridas da IA**: chegam inteiras. Antes, paravam no meio.
 - **Nome com acento**: quem se chama José não vê mais «JosÃ©» na tela.

@@ -2,7 +2,7 @@
 
 ## 1.200.3
 
-- **Ofertas**: um produto de «R$ 1.299» não aparece mais por R$ 1,30.
+- **Ofertas**: um produto de «R$ 1.299» não aparece mais por R$ 1,30.
 - **Alergias**: todas as escritas em **Outra**, no CronologIA, contam na lista de compras.
 - **O que a casa odeia**: a Conversa e os sensores respeitam a lista inteira, também com nome comprido.
 - **Conversa**: não indica mais oferta vencida e mostra os cupons que você guardou.

@@ -17,7 +17,7 @@
 - **Gemini Notebook**: o que o Google não conseguiu ler pode ser mandado de novo.
 - **MCP de outra empresa**: quando ele cai no meio da resposta, a pergunta continua.
 - **Contas a pagar no Claude**: duas contas com o mesmo nome e o mesmo dia aparecem as duas.
-- **Preço sem os centavos**: «R$ 1.250» é lido como mil duzentos e cinquenta.
+- **Preço sem os centavos**: «R$ 1.250» é lido como mil duzentos e cinquenta.
 - **Respostas compridas da IA**: chegam inteiras. Antes, paravam no meio.
 - **Nome com acento**: quem se chama José não vê mais «JosÃ©» na tela.
 - **Versões anteriores**: a cópia feita antes de uma mudança não some mais quando outra é feita no mesmo segundo.
