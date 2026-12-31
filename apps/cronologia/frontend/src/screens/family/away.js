@@ -128,7 +128,7 @@ export const AwayMixin = (Base) => class extends Base {
   _renderAwayOptions(head = true) {
     const a = this._away();
     const today = ymd(new Date(this._now));
-    const set = (from, to) => this._saveAppPrefs({ away: { from, to: to < from ? from : to } });
+    const set = (from, to) => this._saveAppPrefs({ away: { ...a, from, to: to < from ? from : to } });
     return html`<div class="panel" id="ferias">
       ${/* A chave é o Ninguém em casa; dentro dela, com as datas, a de férias */ ""}
       ${head === "tela" ? this._secHead("plane", "Dias fora") : head ? this._secHead("plane", "Ninguém em casa") : nothing}
@@ -173,7 +173,7 @@ export const AwayMixin = (Base) => class extends Base {
       <span class="field-hint away-cal">${icon("calendar-x")}<span>As rotinas, as tarefas e as manutenções voltam em ${dateShort(addDays(fromYmd(f.to), 1), new Date(this._now))}.</span></span>
       <div class="sheet-actions">
         ${f.tinha ? html`<button class="btn outline" data-outside="tirar" @click=${() => this._saveOutside(null)}>${icon("x")}Tirar os dias fora</button>` : nothing}
-        <button class="btn primary" data-outside="salvar" @click=${() => this._saveOutside({ from: f.from, to: f.to })}>${icon("check")}Salvar</button>
+        <button class="btn primary" data-outside="salvar" @click=${() => this._saveOutside({ ...this._away(), from: f.from, to: f.to })}>${icon("check")}Salvar</button>
       </div>`;
   }
 

@@ -85,6 +85,8 @@ describe("Pessoas e férias › Ninguém em casa", () => {
     assert.deepEqual(t.prefs.map((p) => p.away), [{ from: "2026-11-25", to: "2026-11-25" }, { from: "2026-11-25", to: "2026-11-30" }]);
     fire(t._renderAwayOptions(), "De férias", "change", { target: { checked: true } });
     assert.deepEqual(t.prefs[2].away, { from: "2026-11-25", to: "2026-11-30", ferias: true });
+    chooseDay(t._renderAwayOptions(), "Até", "2026-12-02");
+    assert.deepEqual(t.prefs[3].away, { from: "2026-11-25", to: "2026-12-02", ferias: true }, "mudar as datas não desliga o De férias");
   });
   it("sem dias fora, os voos acompanhados continuam à vista", () => {
     assert.match(text(new Screen({}, null, state())._renderAwayOptions()), /Voos acompanhados Atualizar LA3021/);
@@ -102,6 +104,10 @@ describe("a janela Dias fora", () => {
     assert.deepEqual([t._form.from, t._form.to], ["2026-11-26", "2026-11-26"]);
     await click(t._renderOutsideSheet(), "Salvar");
     assert.deepEqual([t.prefs, t._sheet, t.toasts], [[{ away: { from: "2026-11-26", to: "2026-11-26" } }], null, ["Dias fora salvos"]]);
+    const vacation = new Screen({}, { from: "2026-11-16", to: "2026-11-20", ferias: true });
+    vacation._openOutside();
+    await click(vacation._renderOutsideSheet(), "Salvar");
+    assert.deepEqual(vacation.prefs, [{ away: { from: "2026-11-16", to: "2026-11-20", ferias: true } }], "nem salvar esta janela");
     t._openOutside();
     await click(t._renderOutsideSheet(), "Tirar os dias fora");
     assert.deepEqual([t.prefs[1], t.toasts[1]], [{ away: null }, "Dias fora tirados"]);
