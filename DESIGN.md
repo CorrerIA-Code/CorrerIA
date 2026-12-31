@@ -89,7 +89,7 @@ listas moram em cartões com borda fina, e o que se sabe de cada linha, em etiqu
 
 ## Typography
 
-**Barlow Condensed** nos títulos e nos números grandes, **Barlow** no resto; o EconomIA usa **Archivo** e **Atkinson Hyperlegible**. Os tamanhos são só os desta escala. Frase
+**Barlow Condensed** nos títulos e nos números grandes, **Barlow** no resto. Os tamanhos são só os desta escala. Frase
 normal, sem maiúsculas espaçadas. Número em coluna com algarismos da mesma largura. Nada menor que 12 px, e o campo nunca menor que 16 px, para o iPhone não dar
 zoom.
 

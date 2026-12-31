@@ -17,7 +17,7 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
   recurso desligado. Sem nada a fazer, sem número; o que sai do cartão sai do número na mesma hora. O desenho é o
   `.side-badge` do ResolvIA (20 px de altura, 22 de largura no mínimo, 13 px, peso 600, o vermelho do atrasado, «99+» no
   máximo), e o nome lido é «Agora: 3 itens precisam de atenção». No CorrerIA, que não tem Agora, o mesmo número fica na
-  **Conversa** (as respostas que a pessoa não leu) e nos **Roteiros** (os atrasados).
+  **Conversa** (as respostas que a pessoa não leu) e nas **Rondas** (as atrasadas).
 - **Tela grande** (1000 px ou mais): cada seção continua um cartão; a barra lateral tem também
   as telas mais usadas do Mais (os Gráficos e o Relatório; no CorrerIA, as Rondas: a escolha da ronda); os cartões que se
   repetem numa tela (os do Agora e os gráficos) ficam em duas colunas, na ordem de sempre, em mosaico: cada cartão entra na coluna mais curta, sem buraco embaixo de um cartão baixo, e no

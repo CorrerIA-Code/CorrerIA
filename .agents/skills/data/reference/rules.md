@@ -4,7 +4,7 @@ As regras de sempre. Onde guardar uma coisa nova e como provar: o `SKILL.md`.
 
 - Exemplos, testes e capturas sempre inventados (Ana, Beto, itens e valores fictícios): nunca dados de verdade.
 - Tokens, chaves e senhas só em `/data`, com permissão 600; nunca voltam para a tela (só o fim, ••••1234) nem vão ao GitHub.
-- **Dados**, nesta ordem: Exportar › Backup na pasta share (quantos a casa escolher) › Importar › Versões anteriores (cópias
+- **Dados**, nesta ordem: Exportar › Backup na pasta share (quantos a casa escolher) › Tabelas › Apagados › Importar › Versões anteriores (cópias
   automáticas, também antes de importar, restaurar ou começar do zero) › Onde ficam os dados › Começar do zero. Restaurar,
   importar e começar do zero pedem confirmação. Como fica na tela: **A aba Dados**, no `settings.md` da skill `ui-standards`.
 - O que um app guarda para outros (a Memória da IA, o `integracao.json`) fica fora do Exportar e do Começar do zero.

@@ -27,7 +27,7 @@ texto. Na família: textos curtos, cada coisa dita uma vez, nada óbvio.
    duas vezes no mesmo cartão nem no cartão do lado (o texto de cima e a frase da chave contam juntos); nada de contagem ou
    data que ninguém usa.
    - Não se escreve: «Feito hoje, volta em…», «Este item se repete».
-   - No cartão do Gemini, «Os outros apps também o usam por aqui» é o assunto do cartão de baixo, **Chaves para os apps** →
+   - No cartão do Gemini, «Os outros apps também o usam por aqui» é o assunto do cartão de baixo, **Chaves para os módulos** →
      «Com a chave, o Gemini pode responder na Conversa.»
 
 3. **Tire o que não serve no dia a dia.** De onde o dado veio, nome interno, caminho de arquivo, regra de cobrança, de
@@ -48,7 +48,7 @@ texto. Na família: textos curtos, cada coisa dita uma vez, nada óbvio.
    - O título é sempre **Novo benefício** ou **Editar benefício**; o botão, **Criar backup** em todos.
    - O texto livre de uma coisa é **Observações** (numa linha só, **Observação**), e a repetição é **Repete** (Não, Todo dia,
      Toda semana, Todo mês, Todo ano, Outro).
-   - O erro do servidor usa o nome do cartão: «Chaves para os apps está desligada», nunca «A central está desligada».
+   - O erro do servidor usa o nome do cartão: «Dividir com os outros módulos está desligada», nunca «A central está desligada».
    - O aviso de uma chave diz o nome dela, sem o «Usar»: «IA ligada», «Tela cheia desligada».
 
 6. **Lista vazia, espera e erro dizem o que houve e o que fazer.** Nunca uma pergunta solta nem um vazio mudo; o erro

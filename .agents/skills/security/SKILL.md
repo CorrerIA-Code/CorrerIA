@@ -14,8 +14,8 @@ do que entra, limite o que gasta, e quem decide é o servidor.**
 2. **Quem abre o app** é conferido a cada pedido (`shared/python/access_control.py`, `shared/node/access.js`). Uma rota nova da tela passa por essa porta, sem
    exceção: o nome da função em cada app está no `AGENTS.md` dele.
 3. **Quem pode**: importar, restaurar, apagar tudo, baixar o banco e gravar, trocar ou apagar uma chave são só de quem
-   administra (`shared/python/admin_only.py`, `shared/node/admin-only.js`). Ação nova desse tamanho entra na lista do app (`ONLY_WHO`, `SO_ADMIN`,
-   `ADMINS_ONLY`). Esconder o botão não basta.
+   administra (`shared/python/admin_only.py`, `shared/node/admin-only.js`). Ação nova desse tamanho entra na lista do app (o `ADMIN_ONLY` ou o
+   `admins_only` nos apps em Python, o `ADMINS_ONLY` nos em Node). Esconder o botão não basta.
 4. **O que é de uma pessoa só** (bloco privado, lançamento privado) não sai em lista, busca, ferramenta, relatório nem
    exportação de outra: procure como o app já filtra e use a mesma função.
 5. **GET não muda nada.** O que muda é POST, PUT ou DELETE.
@@ -25,7 +25,7 @@ do que entra, limite o que gasta, e quem decide é o servidor.**
 
 | O que | A regra |
 |---|---|
-| Corpo do pedido | tem tamanho máximo (`MAX_BODY`, `MAX_BODY`), conferido antes de ler |
+| Corpo do pedido | tem tamanho máximo (`MAX_BODY`), conferido antes de ler |
 | ZIP, gzip, planilha, PDF | limite do que **abre**, não só do que chega: um arquivo de poucos KB cresce mil vezes. PDF: também objetos e tempo (`locked_pdf.py` do GerencIA) |
 | Nome de arquivo | nunca vira caminho: o app dá o nome ou confere com uma expressão fechada |
 | Endereço escrito por alguém | só pela função que barra a rede de casa e confere cada redirecionamento: `internet.open_` e `internet.opener` (`shared/python/internet.py`), `integrations/web-page.js` (MemorIA) e a de cada app (procure `is_global`) |

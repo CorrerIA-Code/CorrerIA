@@ -28,19 +28,21 @@ ordem, cada um com o ícone, o título, a seta e uma frase do que faz embaixo do
   (JSON)», «Tudo (ZIP)»), uma frase e o botão «Baixar CSV», «Baixar JSON» ou «Baixar ZIP», com contorno. Na linha Tudo, a
   frase termina com «As chaves das Integrações não vão junto.» (no CorrerIA vão).
 - **Backup na pasta share** (`archive`): «Cópia completa em share/<app>. Os backups do Home Assistant também incluem o
-  <App>.»; lado a lado, o **Criar backup**, cheio na cor do app, e o **Ver backups**, com contorno, que abre a janela **Backups**: uma linha por
-  backup (os últimos 10), a data «às» hora em negrito («28/11/2026 às 15:37»), embaixo o tamanho e o nome do arquivo, e
+  <App>.»; lado a lado, o **Criar backup**, o botão principal, e o **Ver backups**, com contorno, que abre a janela **Backups**: uma linha por
+  backup (quantos a casa escolheu guardar), a data «às» hora em negrito («28/11/2026 às 15:37»), embaixo o tamanho e o nome do arquivo, e
   o **Restaurar** com contorno; sem nenhum, «Ainda não há backups». Embaixo dos botões, a chave **Criar backup sozinho**
-  (`calendar-clock`), com «Um por semana. Ficam os 10 últimos.», ligada de início: o app olha ao abrir e de hora em hora, e
-  cria um quando não há nenhum dos últimos 7 dias. É o mesmo arquivo do **Criar backup**. Ele nunca enche o disco: com
-  menos de 2 GB livres na pasta share, espera, e embaixo dos botões aparece «O backup sozinho está parado: há menos de
-  2 GB livres no Home Assistant. Libere espaço.» (o `sem_espaco` da lista dos backups). O botão continua valendo.
-- **Apagados** (`rotate-ccw`), nos apps que guardam o que a pessoa apaga: «Os itens apagados ficam aqui por 30 dias.», com o
+  (`calendar-clock`), com «Um por semana.», ligada de início: o app olha ao abrir e de hora em hora, e
+  cria um quando não há nenhum dos últimos dias (`backup_dias`). É o mesmo arquivo do **Criar backup**. De quanto em quanto tempo, quantos ficam e
+  quanto espaço deixar livre a casa escolhe, no mesmo cartão (o `kept_copies.py`). Ele nunca enche o disco: com menos que isso livre na pasta
+  share, espera, e embaixo dos botões aparece «O backup sozinho está parado: falta espaço livre no Home Assistant. Libere
+  espaço.» (o `sem_espaco` da lista dos backups). O botão continua valendo.
+- **Tabelas** (`sheet`), só onde algo usa uma: o nome em português, o dia da conferência e a fonte.
+- **Apagados** (`rotate-ccw`), nos apps que guardam o que a pessoa apaga: «Os itens apagados ficam aqui por 30 dias.» (os dias, a casa escolhe), com o
   nome das coisas do app; o **Ver apagados**, com contorno, abre a janela com uma linha por item (o nome, de onde saiu e o
   dia) e o **Trazer de volta**, que põe cada um no lugar, com as fotos, os anexos e o que era dele.
 - **Importar** (`upload`): o que o arquivo traz e o que acontece; o **Escolher arquivo**, com contorno.
-- **Versões anteriores** (`archive-restore`): «Uma cópia… a cada 10 minutos de uso e antes de importar, restaurar ou
-  começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes.»: as automáticas nunca tiram a cópia de antes de
+- **Versões anteriores** (`archive-restore`): «O <App> guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou
+  começar do zero.», e quantas ficam, que a casa escolhe: as automáticas nunca tiram a cópia de antes de
   uma mudança; o **Ver versões**, com contorno, abre a janela
   **Versões anteriores**: uma
   linha por versão, a data «às» hora em negrito, embaixo o que ela tem e o porquê (automática, antes de importar, antes
