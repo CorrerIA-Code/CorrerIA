@@ -699,8 +699,13 @@ describe("Recompensas: points apart, and a wrong score taken off", () => {
     assert.doesNotMatch(text(new App({ score: SCORE({ participants: ["Ana"] }), form: { who: "", points: 5, title: "" } })._renderExtraSheet()), /Todos/, "with one person, no Todos");
     const bad = new App({ api: fakeApi({ scoreExtra: new Error("fora do ar") }), form: { who: "Ana", points: "x", title: "y" } });
     assert.match(text(bad._renderExtraSheet()), /Dar 0 pontos$/);
+    bad._sheet = "extra";
     await bad._saveExtra();
-    assert.deepEqual(bad.toasts, ["fora do ar"]);
+    assert.deepEqual([bad.toasts, bad._sheet, bad._form.busy], [["fora do ar"], "extra", false]);
+    const twice = new App({ api: fakeApi({ scoreExtra: null }), form: { who: "Ana", points: 10, title: "Mutirão" } });
+    twice._sheet = "extra";
+    await Promise.all([twice._saveExtra(), twice._saveExtra()]);
+    assert.equal(twice.api.calls.length, 1, "dois toques, os pontos uma vez só");
     assert.equal(text(new App({ score: null, form: { who: "", points: 5, title: "" } })._renderExtraSheet()).includes("Quem fez Pontos"), true, "nobody on the board: no people to pick");
   });
 
