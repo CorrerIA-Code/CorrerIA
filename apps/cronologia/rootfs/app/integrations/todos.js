@@ -312,12 +312,6 @@ export class TodoLists {
         (a.undated && b.undated ? a.listName.localeCompare(b.listName, "pt-BR") : 0) ||
         a.summary.localeCompare(b.summary, "pt-BR", { numeric: true }),
     );
-    // keep the card light: at most 60 tasks without a due date
-    let n = 0;
-    for (let k = 0; k < items.length; ) {
-      if (items[k].undated && ++n > 60) items.splice(k, 1);
-      else k++;
-    }
     lists.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     return { lists, items, today: toIsoDay(today), app: app ? { versao: app.versao, prazos: app.prazos, comodos: app.comodos ? app.comodos.lista : [], equipamentos: app.equipamentos ? app.equipamentos.lista : [], donos: app.donos, tela: app.tela } : null };
   }

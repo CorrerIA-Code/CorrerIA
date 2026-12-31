@@ -394,7 +394,7 @@ describe("Todos: index (Tarefas com prazo)", () => {
     assert.deepEqual([ix.lists[0].info, ix.lists[0].due, ix.lists[0].overdue, ix.items.length], ["resolvia", 0, 0, 0], "no deadline, nothing late");
     assert.equal(t.index(NOW, [], { undated: true }).items[0].due, null, "in Agora only as a task without a deadline");
   });
-  it("undated: pending tasks without a due date come after the dated ones, at most 60", () => {
+  it("undated: pending tasks without a due date come after the dated ones, every one of them (from the 61st on they left the Agora, and nothing said so)", () => {
     const { t, ha } = make();
     t.setState("todo.casa", state("Casa"));
     t.setState("todo.alpha", state("Alpha"));
@@ -404,7 +404,7 @@ describe("Todos: index (Tarefas com prazo)", () => {
     const ix = t.index(NOW, [], { undated: true });
     assert.equal(ix.items[0].summary, "Com prazo");
     const undated = ix.items.filter((i) => i.undated);
-    assert.equal(undated.length, 60);
+    assert.equal(undated.length, 71);
     assert.equal(undated[0].listName, "Alpha", "undated ones are grouped by list name");
     assert.ok(!undated.some((i) => i.summary === "Feita"));
     assert.deepEqual(
