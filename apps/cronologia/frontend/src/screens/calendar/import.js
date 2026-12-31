@@ -195,7 +195,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     const items = f.items.filter((i) => i.on && (i.title || "").trim());
     const cal = this._cal(f.target);
     if (!items.length || !cal || f.conferindo) return;
-    this._setForm({ adding: true });
+    const here = this._ofThisWindow({ adding: true });
     let ok = 0;
     let first = null;
     let fell = "";
@@ -218,17 +218,17 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       }
     }
     if (theyStay.length) {
-      const opened = this._sheet === "import" && this._form.adding;
+      const opened = here();
       if (opened) this._setForm({ adding: false, items: theyStay, note: null, error: fell || null });
       if (ok && this._dialog) this._janelaSalvo = true;
       if (ok) this._store.refresh(f.target);
       const names = opened ? "" : `. Não ${theyStay.length === 1 ? "entrou" : "entraram"}: ${clip(theyStay.map((x) => x.title).join(", "), 60)}`;
       return this._showToast(ok ? `${ok} de ${items.length} compromissos adicionados ${this._onCal(cal, 20)}${names}` : fell || `Não consegui adicionar: ${theyStay[0].erro}`);
     }
-    if (this._sheet === "import") this._setForm({ adding: false });
+    if (here()) this._setForm({ adding: false });
     // O Adicionar e abrir outro também nos eventos lidos: grava e volta para as opções, limpo, no mesmo calendário (pelo Voltar da entrada do passo,
     // como a seta); a janela não fecha
-    if (ok && other && this._sheet === "import" && !this._parentSheet) {
+    if (ok && other && here() && !this._parentSheet) {
       return this._openOther(() => {
         this._releaseImages();
         this._importToken = 0;
@@ -237,7 +237,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
         if (this._step && history.state && history.state.rvStep) history.go(history.state.rvOver ? -2 : -1);
       }, f.target);
     }
-    if (ok) this._done(`${plural(ok, "compromisso adicionado", "compromissos adicionados")} ${this._onCal(cal, 20)}`, f.target, first);
+    if (ok) this._done(`${plural(ok, "compromisso adicionado", "compromissos adicionados")} ${this._onCal(cal, 20)}`, f.target, first, null, here);
   }
 
   /** The pickers of the photos, of the camera of the phone and of the .ics (opened by the Trazer eventos). */

@@ -232,18 +232,18 @@ export const EditEvent = (Base) => class extends Base {
       this._openSubSheet("scope", { action: "edit", ...f, event: ev, avisarNovo: notify });
       return;
     }
-    this._setForm({ saving: true });
+    const here = this._ofThisWindow({ saving: true });
     try {
       if (f.mode === "add") {
         await this.api.createEvent(f.cal, ev, { ...this._saveNumber(f), ...notify });
-        if (other) this._openOther(() => this._openForm({ date: fromYmd(dayNoSentence(f)), cal: f.cal }), f.cal);
-        else this._done(`Compromisso criado ${this._onCal(cal)}`, f.cal, ev.start);
+        if (other && here()) this._openOther(() => this._openForm({ date: fromYmd(dayNoSentence(f)), cal: f.cal }), f.cal);
+        else this._done(`Compromisso criado ${this._onCal(cal)}`, f.cal, ev.start, null, here);
       } else {
         await this._changeEvent(f, ev, notify);
-        this._done(f.cal !== f.origCal ? `Compromisso movido ${this._onCal(cal, 24, "para")}` : f.rid && !cal.canUpdate ? "Compromisso salvo · a série recomeça neste dia" : "Compromisso salvo", f.cal, ev.start);
+        this._done(f.cal !== f.origCal ? `Compromisso movido ${this._onCal(cal, 24, "para")}` : f.rid && !cal.canUpdate ? "Compromisso salvo · a série recomeça neste dia" : "Compromisso salvo", f.cal, ev.start, null, here);
       }
     } catch (err) {
-      if (this._sheet === "form") this._setForm({ saving: false });
+      if (here()) this._setForm({ saving: false });
       this._showToast(failedMsg("Não consegui salvar", err));
     }
   }
@@ -290,10 +290,11 @@ export const EditEvent = (Base) => class extends Base {
     this._showToast("Adicionado. Pode adicionar o próximo.");
   }
 
-  _done(text, calId, start, action = null) {
+  /** here: a janela que gravou (o _ofThisWindow); a que a pessoa abriu enquanto o calendário não respondia fica. */
+  _done(text, calId, start, action = null, here = null) {
     this._haptic("success");
     if (this._dialog) this._janelaSalvo = true; // The window of the CorrerIA tells {novo: "salvo"}
-    this._closeSheet();
+    this._closeSheet(here);
     this._store.refresh(calId);
     const day = start ? startOfDay(new Date(/^\d{4}-\d{2}-\d{2}$/.test(start) ? fromYmd(start) : start)) : null;
     this._showToast(text, action || (day && this._view().name !== "calendar" ? { label: "Ver", run: () => this._openDay(day) } : null));
@@ -303,20 +304,20 @@ export const EditEvent = (Base) => class extends Base {
     const f = this._form;
     if (f.saving) return; // O segundo toque, enquanto grava, não muda de novo
     const opts = { recurrenceId: f.rid, range: choice === "future" ? "THISANDFUTURE" : undefined };
-    this._setForm({ saving: true });
+    const here = this._ofThisWindow({ saving: true });
     try {
       if (f.action === "edit") {
         let ev = f.event;
         if (choice === "one") ev = this._eventFromForm(f, { keepRrule: false });
         await this.api.updateEvent(f.cal, f.uid, ev, { ...opts, ...f.avisarNovo, ...this._formSheet(f) });
         const failure = await this._saveStockFromForm(f, choice === "one" ? this._seriesStock(f) : {});
-        this._done(failure || (choice === "one" ? "Só este compromisso foi alterado" : "Este e os próximos foram alterados"), f.cal, ev.start);
+        this._done(failure || (choice === "one" ? "Só este compromisso foi alterado" : "Este e os próximos foram alterados"), f.cal, ev.start, null, here);
       } else {
         const r = await this.api.deleteEvent(f.cal, f.uid, { ...(choice === "all" ? {} : opts), antes: f.raw });
-        this._done(choice === "all" ? "A série toda foi apagada" : choice === "one" ? "Compromisso apagado" : "Este e os próximos foram apagados", f.cal, null, this._undoDelete([r && r.apagado]));
+        this._done(choice === "all" ? "A série toda foi apagada" : choice === "one" ? "Compromisso apagado" : "Este e os próximos foram apagados", f.cal, null, this._undoDelete([r && r.apagado]), here);
       }
     } catch (err) {
-      if (this._sheet === "scope") this._setForm({ saving: false });
+      if (here()) this._setForm({ saving: false });
       this._showToast(failedMsg("Não consegui", err));
     }
   }
@@ -335,15 +336,17 @@ export const EditEvent = (Base) => class extends Base {
       label: "Apagar",
       danger: true,
       run: async () => {
+        const { prepSai: prepExits } = this._form || {};
+        const here = this._ofThisWindow({ andando: "Apagando…" }); // o segundo toque, com o calendário lento, dizia «Não consegui apagar»
         try {
-          const { prepSai: prepExits } = this._form || {};
           const r = await this.api.deleteEvent(e.cal, e.uid, { antes: e.raw });
           if (preparation) await this._prepAfter(`${e.cal}|${e.uid}`, prepExits);
           this._haptic("medium");
-          this._closeSheet();
+          this._closeSheet(here);
           this._store.refresh(e.cal);
           this._showToast("Compromisso apagado", this._undoDelete([r && r.apagado]));
         } catch (err) {
+          if (here()) this._setForm({ andando: "" });
           this._showToast(failedMsg("Não consegui apagar", err));
         }
       },

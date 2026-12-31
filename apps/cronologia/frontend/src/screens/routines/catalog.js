@@ -410,10 +410,10 @@ export const CatalogScreen = (Base) =>
       if (f.comodos !== undefined) fields.comodos = f.comodos;
       const items = picked.flatMap((r) => r.keys.map((id) => ({ id, campos: fields })));
       if (!items.length || !Object.keys(fields).length) return;
-      this._setForm({ saving: true });
+      const here = this._ofThisWindow({ saving: true });
       try {
         const res = await this.api.catalogBulk("alterar", items);
-        await this._closeSheet();
+        await this._closeSheet(here);
         await this._cselEnd();
         this._haptic("success");
         for (const c of new Set(picked.map((r) => r.c.cal))) this._store.refresh(c);
@@ -421,7 +421,7 @@ export const CatalogScreen = (Base) =>
           ? { label: "Desfazer", run: () => this.api.catalogBulk("alterar", res.desfazer).then((r) => this._showToast(r.falhas.length ? `Não deu para desfazer: ${r.falhas[0].erro}` : "Desfeito")).catch((err) => this._showToast(err.message)) }
           : null);
       } catch (err) {
-        if (this._sheet === "catbulk") this._setForm({ saving: false });
+        if (here()) this._setForm({ saving: false });
         this._showToast(failedMsg("Não consegui", err));
       }
     }
@@ -437,14 +437,16 @@ export const CatalogScreen = (Base) =>
         label: "Apagar",
         danger: true,
         run: async () => {
+          const here = this._ofThisWindow({ andando: "Apagando…" });
           try {
             const res = await this.api.catalogBulk("apagar", picked.flatMap((r) => r.keys));
-            await this._closeSheet();
+            await this._closeSheet(here);
             await this._cselEnd();
             this._haptic("medium");
             for (const c of new Set(picked.map((r) => r.c.cal))) this._store.refresh(c);
             this._cselToast(res, plural(n, "cadastro apagado", "cadastros apagados"), this._undoDelete(res.apagados));
           } catch (err) {
+            if (here()) this._setForm({ andando: "" });
             this._showToast(failedMsg("Não consegui apagar", err));
           }
         },

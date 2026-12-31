@@ -519,7 +519,7 @@ export const TasksMixin = (Base) =>
       const timed = withDue && f.timed && l.features & TF.DUE_DATETIME;
       const task = { summary: f.title.trim(), date: withDue ? f.date : "", time: timed ? f.time : "", description: f.notes || "", ...((f.equips || []).length ? { equips: f.equips } : (f.rooms || []).length > 1 ? { rooms: f.rooms } : f.room ? { room: f.room } : {}) };
       if (withDue && !timed && !(l.features & TF.DUE_DATE)) task.time = "09:00";
-      this._setForm({ saving: true });
+      const here = this._ofThisWindow({ saving: true });
       try {
         await this.api.addTodo(l.id, task);
         const another = this._otherOwner(l.id);
@@ -532,12 +532,12 @@ export const TasksMixin = (Base) =>
           }
         }
         // O Adicionar e abrir outro: a lista é a última (o LAST_LIST), o mesmo dia
-        if (other) return this._openOther(() => this._openTodoForm({ date: dayNoSentence(f) ? fromYmd(dayNoSentence(f)) : null }));
+        if (other && here()) return this._openOther(() => this._openTodoForm({ date: dayNoSentence(f) ? fromYmd(dayNoSentence(f)) : null }));
         this._haptic("success");
-        await this._closeSheet();
+        await this._closeSheet(here);
         this._showToast(`Tarefa criada em ${clip(l.name, 24)}${another ? ` (lista de ${another})` : l.hidden ? " (lista oculta aqui)" : ""}`);
       } catch (err) {
-        if (this._sheet === "form") this._setForm({ saving: false });
+        if (here()) this._setForm({ saving: false });
         this._showToast(failedMsg("Não consegui criar", err));
       }
     }
@@ -683,28 +683,29 @@ export const TasksMixin = (Base) =>
     }
 
     async _bringLoad(listId) {
-      this._setForm({ listId, step: "loading", error: null });
+      const here = this._ofThisWindow({ listId, step: "loading", error: null });
       try {
         const p = await this.api.bringPreview(listId);
-        if (this._sheet !== "bring") return;
+        if (!here()) return;
         this._setForm({ step: "review", preview: p, chosen: p.items.filter((i) => !i.exists && !i.anexos).map((i) => i.uid) });
       } catch (err) {
-        this._setForm({ step: "pick", error: err.message });
+        if (here()) this._setForm({ step: "pick", error: err.message });
       }
     }
 
     async _bringRun() {
       const f = this._form;
       if (!f.chosen.length || f.busy) return;
-      this._setForm({ busy: true, error: null });
+      const here = this._ofThisWindow({ busy: true, error: null });
       try {
         const r = await this.api.bring(f.listId, f.cal, f.chosen, true);
         const cal = this._cal(r.calendar);
-        await this._closeSheet();
+        await this._closeSheet(here);
         this._haptic("success");
         this._showToast(`${plural(r.created, "rotina criada", "rotinas criadas")}${cal ? ` ${onCal(this, cal, 18)}` : ""}${r.removed ? " · tiradas do ResolvIA" : ""}`);
       } catch (err) {
-        if (this._sheet === "bring") this._setForm({ busy: false, error: err.message });
+        if (here()) this._setForm({ busy: false, error: err.message });
+        else this._showToast(err.message);
       }
     }
 

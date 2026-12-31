@@ -166,16 +166,17 @@ export const DeviceMixin = (Base) =>
     async _storesDevice(v) {
       const parent = this._parentSheet.form;
       const was = this._deviceFrom(parent);
+      const here = this._ofThisWindow();
       if (parent.mode === "edit") {
         this._setForm({ saving: true });
         try {
           await this.api.storeDevice(parent.origCal, parent.uid, v);
         } catch (err) {
-          if (this._sheet === "aparelho") this._setForm({ saving: false });
+          if (here()) this._setForm({ saving: false });
           return this._showToast(failedMsg("Não consegui guardar o aparelho", err));
         }
       }
-      if (this._sheet === "aparelho") this._backToParent(parent.mode === "edit" ? {} : { aparelho: v });
+      if (here()) this._backToParent(parent.mode === "edit" ? {} : { aparelho: v });
       const back = () => this.api.storeDevice(parent.origCal, parent.uid, was).catch((err) => this._showToast(failedMsg("Não consegui voltar", err)));
       this._showToast(v ? "Aparelho ligado à rotina" : "Aparelho tirado da rotina", parent.mode === "edit" ? { label: "Desfazer", run: back } : undefined);
     }

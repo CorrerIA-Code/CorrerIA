@@ -189,8 +189,13 @@ export class Host extends ShellBase(class {}) {
     this._form = form;
     this.sheets.push(name);
   }
-  _closeSheet() {
-    this._sheet = null;
+  _closeSheet(here = null) {
+    if (!here || here()) this._sheet = null;
+  }
+  _ofThisWindow(changes) {
+    const [sheet, occasion] = [this._sheet, {}];
+    this._setForm({ ...changes, janela: occasion });
+    return () => !!sheet && this._sheet === sheet && !!this._form && this._form.janela === occasion;
   }
   // O campo obrigatório que o Salvar recusou (no app, a borda vermelha e o foco no computador)
   _refuse(field) {

@@ -265,13 +265,16 @@ export const CarMixin = (Base) =>
     }
 
     async _deletesCar() {
-      const { id } = this._form;
+      const { id, saving } = this._form;
+      if (saving) return;
+      const here = this._ofThisWindow({ saving: true });
       try {
         const c = await this.api.carDeletes(id);
         this._haptic("light");
-        await this._closeSheet();
+        await this._closeSheet(here);
         this._showToast(`${c.nome}: apagado`, { label: "Desfazer", run: () => this._carTries(this.api.carReturns(id)) });
       } catch (err) {
+        if (here()) this._setForm({ saving: false });
         this._showToast(failedMsg("Não consegui apagar", err));
       }
     }

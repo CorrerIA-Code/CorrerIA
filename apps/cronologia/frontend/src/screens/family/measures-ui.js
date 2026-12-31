@@ -237,26 +237,29 @@ export const MeasurementsMixin = (Base) =>
       }
       const at = new Date(`${f.data}T${f.hora}:00`);
       if (!(at <= this._medNow() + 60000)) return this._showToast("O dia e a hora não podem ser depois de agora");
-      this._setForm({ saving: true });
+      const here = this._ofThisWindow({ saving: true });
       const { quem: who, era: was } = f;
       try {
         const r = await this.api.noteMeasure(who, { t: c.t, v: c.v, w: c.w, em: at.toISOString(), ...(f.id ? { id: f.id } : {}) });
         this._haptic("success");
-        this._medLeaves({ t: c.t });
+        if (here()) this._medLeaves({ t: c.t });
         this._showToast(`${who}: ${spoken(r.medida)}`, { label: "Desfazer", run: () => this._medUndo(who, was ? () => this.api.noteMeasure(who, was) : () => this.api.deletesMeasure(who, r.medida.id)) });
       } catch (err) {
-        if (this._sheet === "medida") this._setForm({ saving: false });
+        if (here()) this._setForm({ saving: false });
         this._showToast(`Não consegui gravar: ${err.message}`);
       }
     }
 
     async _deletesMeasure() {
-      const { quem: who, era: was } = this._form;
+      const { quem: who, era: was, saving } = this._form;
+      if (saving) return; // o segundo toque dizia «Não consegui apagar» por cima do Desfazer
+      const here = this._ofThisWindow({ saving: true });
       try {
         await this.api.deletesMeasure(who, was.id);
-        this._medLeaves({});
+        if (here()) this._medLeaves({});
         this._showToast(`${spoken(was)}: apagada`, { label: "Desfazer", run: () => this._medUndo(who, () => this.api.noteMeasure(who, was)) });
       } catch (err) {
+        if (here()) this._setForm({ saving: false });
         this._showToast(`Não consegui apagar: ${err.message}`);
       }
     }

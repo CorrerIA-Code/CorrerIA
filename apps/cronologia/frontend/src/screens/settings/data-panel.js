@@ -107,8 +107,8 @@ export const DataMixin = (Base) =>
     /** Marca a janela aberta e devolve se ela ainda é a que está aberta: a pessoa pode fechar e abrir outra enquanto o app espera. */
     _ofThisWindow(changes) {
       const [sheet, occasion] = [this._sheet, {}];
-      this._setForm({ ...changes, vez: occasion });
-      return () => this._sheet === sheet && !!this._form && this._form.vez === occasion;
+      this._setForm({ ...changes, janela: occasion });
+      return () => !!sheet && this._sheet === sheet && !!this._form && this._form.janela === occasion;
     }
 
     /**

@@ -330,15 +330,15 @@ export const KindForm = (Base) =>
             return this._showToast(err.message);
           }
         }
-        this._setForm({ saving: true });
+        const here = this._ofThisWindow({ saving: true });
         try {
           await this.api.newBill({ descricao: f.title.trim(), valor: value, vencimento: dialogDate(f), ...repeats, ...inBillMonth(f), categoria: f.categoria || "" });
-          if (other) return this._openOther(() => this._openKindForm({ kind: "conta" }));
+          if (other && here()) return this._openOther(() => this._openKindForm({ kind: "conta" }));
           this._haptic("success");
-          this._closeSheet();
+          this._closeSheet(here);
           this._showToast("Conta criada no GerencIA");
         } catch (err) {
-          if (this._sheet === "form") this._setForm({ saving: false });
+          if (here()) this._setForm({ saving: false });
           this._showToast(failedMsg("O GerencIA não criou", err));
         }
         return;
@@ -350,10 +350,10 @@ export const KindForm = (Base) =>
       // o que não é da agenda: ela fica como está
       const sheetOnly = this._sheetOnly(f);
       if (sheetOnly || this._stockOnly(f)) {
-        this._setForm({ saving: true });
+        const here = this._ofThisWindow({ saving: true });
         const failure = (sheetOnly && (await this._saveSheetFromForm(f))) || (await this._saveStockFromForm(f));
-        if (!failure) return this._done(`${label} salv${o}`, f.cal);
-        this._setForm({ saving: false });
+        if (!failure) return this._done(`${label} salv${o}`, f.cal, null, null, here);
+        if (here()) this._setForm({ saving: false });
         return this._showToast(failure);
       }
       let evs;
@@ -373,12 +373,12 @@ export const KindForm = (Base) =>
       // Uma rotina que se repete vira a que volta N dias depois de feita: um evento só, no dia desta vez (o ev, sem a regra), e a série sai daqui em
       // diante (com o rid; sem ele, a série toda)
       if (f.mode === "edit" && f.kind === "rotina" && f.freq === "depois" && !f.wasAfter && f.serie) {
-        this._setForm({ saving: true });
+        const here = this._ofThisWindow({ saving: true });
         try {
           await this._changeEvent(f, ev, { outro: true, ...(f.rid ? { recurrenceId: f.rid, range: "THISANDFUTURE" } : {}) });
-          this._done(`Rotina salva · volta ${howMuch({ n: f.afterN, unit: f.afterU || "dias" })} depois de feita`, f.cal, ev.start);
+          this._done(`Rotina salva · volta ${howMuch({ n: f.afterN, unit: f.afterU || "dias" })} depois de feita`, f.cal, ev.start, null, here);
         } catch (err) {
-          if (this._sheet === "form") this._setForm({ saving: false });
+          if (here()) this._setForm({ saving: false });
           this._showToast(failedMsg("Não consegui salvar", err));
         }
         return;
@@ -387,7 +387,7 @@ export const KindForm = (Base) =>
         this._openSubSheet("scope", { action: "edit", ...f, event: ev }); // o X da pergunta volta para esta janela
         return;
       }
-      this._setForm({ saving: true });
+      const here = this._ofThisWindow({ saving: true });
       if (f.kind === "manutencao" && !(await this._kmLast(f))) return;
       // a revisão: com vários horários, os já criados ficam anotados no formulário; o Salvar de novo cria só o resto
       const createdList = [...(f.criados || [])];
@@ -406,7 +406,7 @@ export const KindForm = (Base) =>
           if (f.kind === "remedio" && this._saveMedInfoFromForm) await this._saveMedInfoFromForm(f);
           const failure = await this._saveStockFromForm(f);
           // O Adicionar e abrir outro: o mesmo tipo, no mesmo calendário
-          if (other) {
+          if (other && here()) {
             this._openOther(() => {
               this._openKindForm({ kind: f.kind });
               if (this._form && this._cal(f.cal)) {
@@ -415,15 +415,15 @@ export const KindForm = (Base) =>
               }
             }, f.cal);
             if (failure) this._showToast(failure);
-          } else this._done(failure ? failure : evs.length > 1 ? `${label} criad${o}: ${evs.length} horários ${onCal(this, cal, 20)}` : `${label} criad${o} ${onCal(this, cal)}`, f.cal, ev.start);
+          } else this._done(failure ? failure : evs.length > 1 ? `${label} criad${o}: ${evs.length} horários ${onCal(this, cal, 20)}` : `${label} criad${o} ${onCal(this, cal)}`, f.cal, ev.start, null, here);
         } else {
           await this._changeEvent(f, ev);
           if (f.kind === "remedio" && this._saveMedInfoFromForm) await this._saveMedInfoFromForm(f);
           const failure = await this._saveStockFromForm(f);
-          this._done(failure ? failure : f.cal !== f.origCal ? `${label} movid${o} ${onCal(this, cal, 24, "para")}` : `${label} salv${o}${f.rid && !cal.canUpdate ? " · a série recomeça neste dia" : ""}`, f.cal, ev.start);
+          this._done(failure ? failure : f.cal !== f.origCal ? `${label} movid${o} ${onCal(this, cal, 24, "para")}` : `${label} salv${o}${f.rid && !cal.canUpdate ? " · a série recomeça neste dia" : ""}`, f.cal, ev.start, null, here);
         }
       } catch (err) {
-        if (this._sheet === "form") this._setForm({ saving: false, criados: createdList });
+        if (here()) this._setForm({ saving: false, criados: createdList });
         const done = evs.filter((e) => createdList.includes(key(e))).length;
         this._showToast(done && f.mode === "add" ? `Criei ${done} de ${evs.length} horários. ${failedMsg("Não consegui o resto", err)}` : failedMsg("Não consegui salvar", err));
       }

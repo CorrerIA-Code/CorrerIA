@@ -239,18 +239,18 @@ export const PeopleMixin = (Base) =>
       const manual = this._app("people", null) || {};
       const rec = { ...(f.pet ? { pet: true } : {}), ...(f.perfil ? { perfil: f.perfil } : {}), ...(f.cor ? { cor: f.cor } : {}) };
       // Grava antes de fechar ou de limpar: se não deu, o aviso e a janela com o que foi escrito
-      this._setForm({ busy: true });
-      if ((await this._saveAppPrefs({ people: { ...manual, [name]: rec } })) === false) return this._setForm({ busy: false });
-      if (other) {
+      const here = this._ofThisWindow({ busy: true });
+      if ((await this._saveAppPrefs({ people: { ...manual, [name]: rec } })) === false) return void (here() && this._setForm({ busy: false }));
+      if (other && here()) {
         // A janela fica, limpa, com o mesmo tipo (pessoa ou pet)
         return this._openOther(() => this._openSheet("pessoa", { name: "", pet: !!f.pet, perfil: "", cor: this._newColor(), mode: "add" }));
       }
       if (this._dialog) {
         // Na janela do CorrerIA, avisa salvo (ele fecha a moldura)
         this._janelaSalvo = true;
-        return this._closeSheet();
+        return this._closeSheet(here);
       }
-      await this._closeSheet();
+      await this._closeSheet(here);
       this._showToast(f.pet ? `Pet adicionado: ${name}` : `Pessoa adicionada: ${name}`);
     }
 
@@ -258,10 +258,10 @@ export const PeopleMixin = (Base) =>
     async _savePersonEdit(f) {
       if (f.pet) f = { ...f, alergias: "", alergia_outra: "" };
       else f = { ...f, alergia_outra: f.outra ? cleanAllergies(f).alergia_outra || "" : "" };
+      const here = this._ofThisWindow({ busy: true });
       const changed = ["pet", "perfil", "cal", "care", "cor", "alergias", "alergia_outra"].filter((k) => f[k] !== f.era[k]);
       if (changed.length) {
         const tosses = (n) => foldText(n) === foldText(f.name);
-        this._setForm({ busy: true });
         const s = f.pet && !f.era.pet && this._score ? this._score() : null;
         // a pet leaves Quem faz and the placar
         if (s && (s.participants || []).some(tosses)) await this._scorePrefs({ participants: s.participants.filter((n) => !tosses(n)) });
@@ -274,9 +274,9 @@ export const PeopleMixin = (Base) =>
           else if (f[k]) rec[k] = f[k];
           else delete rec[k];
         }
-        if ((await this._saveAppPrefs({ people: { ...manual, [key]: rec } })) === false) return this._setForm({ busy: false });
+        if ((await this._saveAppPrefs({ people: { ...manual, [key]: rec } })) === false) return void (here() && this._setForm({ busy: false }));
       }
-      await this._closeSheet();
+      await this._closeSheet(here);
       this._showToast(`${f.pet ? "Pet salvo" : "Pessoa salva"}: ${f.name}`);
     }
 
@@ -289,6 +289,7 @@ export const PeopleMixin = (Base) =>
         label: "Apagar",
         danger: true,
         run: async () => {
+          const here = this._ofThisWindow({ andando: "Apagando…" });
           const outside = (n) => foldText(n || "") === foldText(f.name);
           const people = {};
           for (const [n, v] of Object.entries(this._app("people", null) || {})) {
@@ -296,8 +297,8 @@ export const PeopleMixin = (Base) =>
             people[n] = { ...v };
             if (outside(people[n].care)) delete people[n].care;
           }
-          if ((await this._saveAppPrefs({ people: Object.keys(people).length ? people : null })) === false) return;
-          await this._closeSheet();
+          if ((await this._saveAppPrefs({ people: Object.keys(people).length ? people : null })) === false) return void (here() && this._setForm({ andando: "" }));
+          await this._closeSheet(here);
           this._showToast(f.pet ? "Pet apagado" : "Pessoa apagada");
         },
       });

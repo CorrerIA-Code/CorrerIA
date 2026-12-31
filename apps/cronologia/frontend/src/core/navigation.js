@@ -171,8 +171,9 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     this._chatStop();
   }
 
-  _closeSheet() {
-    if (!this._sheet) return Promise.resolve();
+  /** here (o _ofThisWindow de quem pediu): a resposta que demorou não fecha a janela que a pessoa abriu depois. */
+  _closeSheet(here = null) {
+    if (!this._sheet || (here && !here())) return Promise.resolve();
     this._sheetStops();
     if (this._dialog) return this._dialogClose();
     const st = history.state || {};

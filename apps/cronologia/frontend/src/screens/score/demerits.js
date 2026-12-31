@@ -60,18 +60,18 @@ export const DemeritsMixin = (Base) =>
       const list = this._demerits();
       const next = f.id ? list.map((x) => (x.id === f.id ? { ...x, title, points } : x)) : [...list, { id: newId(), title, points }];
       // Grava antes de fechar ou de limpar: se não deu, o aviso e a janela com o que foi escrito
-      this._setForm({ busy: true });
-      if ((await this._saveDemerits(next)) === false) return this._setForm({ busy: false });
-      if (other && !f.id) {
+      const here = this._ofThisWindow({ busy: true });
+      if ((await this._saveDemerits(next)) === false) return void (here() && this._setForm({ busy: false }));
+      if (other && !f.id && here()) {
         // A janela fica, limpa, com os mesmos pontos
         return this._openOther(() => this._openSheet("demerit", { id: null, title: "", points, mode: "add" }));
       }
       if (this._dialog) {
         // Na janela do CorrerIA, avisa salvo (ele fecha a moldura)
         this._janelaSalvo = true;
-        return this._closeSheet();
+        return this._closeSheet(here);
       }
-      await this._closeSheet();
+      await this._closeSheet(here);
       this._showToast(f.id ? "Demérito salvo" : `Demérito criado: ${clip(title, 28)} · −${points}`);
     }
 
@@ -83,8 +83,9 @@ export const DemeritsMixin = (Base) =>
         label: "Apagar",
         danger: true,
         run: async () => {
-          if ((await this._saveDemerits(this._demerits().filter((x) => x.id !== f.id))) === false) return;
-          await this._closeSheet();
+          const here = this._ofThisWindow({ andando: "Apagando…" });
+          if ((await this._saveDemerits(this._demerits().filter((x) => x.id !== f.id))) === false) return void (here() && this._setForm({ andando: "" }));
+          await this._closeSheet(here);
           this._showToast("Demérito apagado");
         },
       });
@@ -221,14 +222,14 @@ export const DemeritsMixin = (Base) =>
     async _saveExtra() {
       const f = this._form;
       if (f.busy) return; // o segundo toque daria os pontos duas vezes
-      this._setForm({ busy: true });
+      const here = this._ofThisWindow({ busy: true });
       try {
         await this.api.scoreExtra(f.who, Number(f.points), f.title.trim());
         this._haptic("success");
-        await this._closeSheet();
+        await this._closeSheet(here);
         this._showToast(f.who === ALL ? `+${f.points} para cada um` : `+${f.points} para ${f.who}`);
       } catch (err) {
-        if (this._sheet === "extra") this._setForm({ busy: false });
+        if (here()) this._setForm({ busy: false });
         this._showToast(err.message);
       }
     }

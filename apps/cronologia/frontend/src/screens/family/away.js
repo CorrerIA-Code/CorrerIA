@@ -190,9 +190,10 @@ export const AwayMixin = (Base) => class extends Base {
   }
 
   async _saveOutside(away) {
+    const here = this._ofThisWindow();
     if ((await this._saveAppPrefs({ away })) === false) return;
     if (this._dialog) this._janelaSalvo = true;
-    await this._closeSheet();
+    await this._closeSheet(here);
     this._showToast(away ? "Dias fora salvos" : "Dias fora tirados");
   }
 
@@ -274,18 +275,18 @@ export const AwayMixin = (Base) => class extends Base {
     }
     const data = f.date || ymd(new Date(this._now));
     const note = String(f.nota || "").trim();
-    this._setForm({ saving: true });
+    const here = this._ofThisWindow({ saving: true });
     this._voosBusy = true;
     try {
       this._voos = await this.api.voosAdicionar({ codigo: code, data, nota: note });
-      if (other) {
+      if (other && here()) {
         this._showToast("Voo adicionado.");
         return this._openOther(() => this._openPerson({ fromAvisos: true, aba: "voo", date: data }));
       }
-      this._closeSheet();
+      this._closeSheet(here);
       this._showToast("Voo adicionado.");
     } catch (e) {
-      this._setForm({ saving: false });
+      if (here()) this._setForm({ saving: false });
       this._showToast(e.message);
     } finally {
       this._voosBusy = false;

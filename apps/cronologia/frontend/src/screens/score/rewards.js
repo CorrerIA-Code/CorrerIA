@@ -309,14 +309,14 @@ export const RewardsMixin = (Base) =>
       if (f.busy) return;
       const shared = f.mode === "todos" ? (f.shared || "").trim() : "";
       const per = f.mode === "cada" ? Object.fromEntries(Object.entries(f.per || {}).map(([n, t]) => [n, (t || "").trim()]).filter(([, t]) => t)) : {};
-      this._setForm({ busy: true });
+      const here = this._ofThisWindow({ busy: true });
       try {
         await this.api.scorePrizes(f.key, shared, per);
         this._haptic("success");
-        await this._closeSheet();
+        await this._closeSheet(here);
         this._showToast(shared || Object.keys(per).length ? (Object.keys(per).length ? "Prêmios salvos" : "Prêmio salvo") : "Prêmio apagado");
       } catch (err) {
-        if (this._sheet === "prize") this._setForm({ busy: false }); // a janela fica, com o que foi escrito
+        if (here()) this._setForm({ busy: false }); // a janela fica, com o que foi escrito
         this._showToast(failedMsg("Não consegui salvar", err));
       }
     }

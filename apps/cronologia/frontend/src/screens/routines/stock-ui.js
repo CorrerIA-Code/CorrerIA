@@ -173,16 +173,16 @@ export const StockMixin = (Base) =>
         this._showToast("Escreva quantos você comprou");
         return this._refuse("n");
       }
-      this._setForm({ saving: true });
+      const here = this._ofThisWindow({ saving: true });
       const src = { nome: f.nome, quem: f.quem };
       const unit = this._stockFor(f.nome, f.quem) || {};
       try {
         const r = await this.api.stockSum({ ...src, n });
         this._haptic("success");
-        this._closeSheet();
+        this._closeSheet(here);
         this._showToast(`${clip(f.nome, 26)}: ${howMuchText(r.tem, unit)} em casa`, { label: "Desfazer", run: () => this.api.stockSum({ ...src, n: -n }).catch((err) => this._showToast(err.message)) });
       } catch (err) {
-        if (this._sheet === "comprei") this._setForm({ saving: false });
+        if (here()) this._setForm({ saving: false });
         this._showToast(failedMsg("Não consegui gravar", err));
       }
     }

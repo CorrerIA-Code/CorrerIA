@@ -391,15 +391,15 @@ export const AttachmentsMixin = (Base) =>
       if (!file) return;
       const bad = rejectedFile(file);
       if (bad) return this._showToast(`${clip(file.name || "Arquivo", 30)}: ${bad}`);
-      this._setForm({ enviando: true });
+      const here = this._ofThisWindow({ enviando: true });
       try {
         await this.api.anexar({ chave: f.chave, tipo: "conta", rotulo: "comprovante", dia: f.dia, titulo: f.titulo }, file);
         if (this._haptic) this._haptic("success");
         if (this._anxSt && this._anxSt.chave === f.chave) this._anxSt = null;
-        this._closeSheet();
+        this._closeSheet(here);
         this._showToast("Comprovante anexado");
       } catch (err) {
-        if (this._sheet === "comprovante") this._setForm({ enviando: false });
+        if (here()) this._setForm({ enviando: false });
         this._showToast(failedMsg("Não anexei", err));
       }
     }

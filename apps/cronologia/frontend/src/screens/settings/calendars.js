@@ -84,6 +84,7 @@ export const CalendarsScreen = (Base) => class extends Base {
     const f = this._form;
     const c = this._cal(f.id);
     if (!c) return;
+    const here = this._ofThisWindow();
     const name = (f.name || "").trim();
     if ((await this._saveCalPrefs(f.id, { name: name && name !== c.origName ? name : null, color: f.color || null, hidden: f.hidden ? true : null, ...(f.avisa !== c.avisa ? { avisa: f.avisa } : {}) })) === false) return;
     // De quem é o calendário: o `cal` da pessoa (o mesmo de Mais › Avisos › Pessoas e pets); quem era o dono fica sem calendário (`cal: false`),
@@ -96,7 +97,7 @@ export const CalendarsScreen = (Base) => class extends Base {
       if (f.dono) people[key(f.dono)] = { ...(people[key(f.dono)] || {}), cal: f.id };
       if ((await this._saveAppPrefs({ people })) === false) return;
     }
-    this._closeSheet();
+    this._closeSheet(here);
     this._showToast("Calendário salvo");
   }
 
