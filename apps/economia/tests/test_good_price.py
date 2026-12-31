@@ -72,6 +72,19 @@ class Verdict(Base):
         self.assertEqual((r["veredito"], r["fontes"], r["web"]), ("caro", [], None), "a web com erro: só o histórico")
         self.assertEqual(r["texto"], "R$ 33,00: acima do que o EconomIA viu (R$ 30,00, a mediana de 3 dias).")
 
+    def test_so_o_historico_do_mesmo_tamanho(self):
+        """O tamanho da oferta vem à parte do nome (e o item da lista pode não ter o dele): o pacote de 1 kg era comparado com o preço do de 250 g."""
+        S = self.S
+        days = lambda p: {f"2026-10-0{d}": [p, "Mercado Aurora"] for d in (1, 2, 3)}  # noqa: E731
+        S.write_json(S.DAY_PRICES, {"cafe vale 250 g": {"nome": "Café Vale 250 g", "dias": days(12.0)}, "leite serra": {"nome": "Leite Serra", "dias": days(5.0)}})
+        r = self.pb(product="Café Vale", price=26, size="1 kg")
+        self.assertEqual((r["hist"], r["veredito"]), (None, "normal"), "pela web (25), não pelo de 250 g (12)")
+        self.assertEqual(self.pb(product="Café Vale", price=12, size="250 g")["hist"]["media"], 12.0)
+        self.offers({"categorias": [], "lista": [{"produto": "Leite Serra", "precos": {}, "base": {"quantidade": 1, "unidade": "L"}}]})
+        self.assertIsNone(self.pb(product="Leite Serra", price=2.5, size="200 ml")["hist"], "o Leite Serra da lista é o de 1 L nas lojas")
+        self.assertEqual(self.pb(product="Leite Serra", price=5, size="1 L")["hist"]["media"], 5.0)
+        self.assertEqual(self.pb(product="Leite Serra", price=5)["hist"]["media"], 5.0, "sem saber o tamanho, como antes")
+
     def test_respostas_que_nao_servem(self):
         S = self.S
         self.answers({"resumo": "não achei"})

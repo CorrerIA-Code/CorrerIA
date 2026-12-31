@@ -8,6 +8,7 @@ from ai import meaning, requests_economia as requests, usage
 from data import files as data_files
 from helpers import dates, money, text_economia as text
 from matching import size
+from search import compare
 from services import offers, options, price_history
 import settings
 from shared.text_sizes import NAME
@@ -45,16 +46,21 @@ def _product_size(product, extent=None):
     return offers.size_txt(tn) if tn else ""
 
 
-def _product_hist(product, vet=None):
-    """Os preços que o EconomIA viu deste produto (o menor do dia de cada item da lista que é ele, pela regra das ofertas,
-    com o sentido quando ligado: vet), dos últimos GOOD_PRICE_HIST_DAYS dias."""
+def _product_hist(product, vet=None, extent=""):
+    """Os preços que o EconomIA viu deste produto neste tamanho (o menor do dia de cada item da lista que é ele, pela regra das ofertas,
+    com o sentido quando ligado: vet), dos últimos GOOD_PRICE_HIST_DAYS dias. O item sem tamanho no nome vale pelo de sempre dele nas lojas."""
     hist = data_files.read_json(price_history.DAY_PRICES, {}) or {}
     if not isinstance(hist, dict):
         return []
     since = (datetime.strptime(dates.today_br(), "%Y-%m-%d") - timedelta(days=GOOD_PRICE_HIST_DAYS)).date().isoformat()
-    o, out = {"produto": product}, []
+    o, out = {"produto": product if size.name_size(product) or not extent else f"{product} · {extent}"}, []
+    mine, usual = compare.offer_size(o), offers._list_bases(data_files.read_json(settings.OFFERS, {}) or {})
     for k, h in hist.items():
-        if not isinstance(h, dict) or not isinstance(h.get("dias"), dict) or not offers.offers_for_item(str(h.get("nome") or k), [o], vet)[0]:
+        if not isinstance(h, dict) or not isinstance(h.get("dias"), dict):
+            continue
+        name = str(h.get("nome") or k)
+        base = None if size.name_size(name) else usual.get(k)
+        if (mine and base and (base[1] != mine[1] or not money.same_size(mine[0], base[0]))) or not offers.offers_for_item(name, [o], vet)[0]:
             continue
         out += [float(v[0]) for d, v in h["dias"].items() if str(d) >= since and isinstance(v, list) and v and money.number(v[0])]
     return out
@@ -122,7 +128,7 @@ def good_price(cfg, product, price, extent=None):
     if not good_price_mode(cfg):
         return {"ok": False, "msg": GOOD_PRICE_DISABLED}
     extent = _product_size(product, extent)
-    hs = _product_hist(product, meaning._meaning_of(cfg))
+    hs = _product_hist(product, meaning._meaning_of(cfg), extent)
     hist = {"media": money._median(hs), "dias": len(hs), "menor": min(hs)} if len(hs) >= GOOD_PRICE_HIST_MIN else None
     web = web_range(cfg, product, extent)
     ref = (hist or {}).get("media") or (web or {}).get("tipico")
