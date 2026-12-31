@@ -87,6 +87,17 @@ describe("1.182.0: o caderno e o Resumo do Agora", () => {
     assert.equal(fe.total, 2);
   });
 
+  it("the late bills of the same name come in one row, and all of them count", async () => {
+    const app = await newApp();
+    app._now = NOW.getTime();
+    const rent = (id, due) => ({ id, descricao: "Aluguel", valor: 1000, vencimento: due, atrasada: true, pago: false });
+    app._home = home({ meds: [], routines: [], bills: [], todos: { lists: [], items: [] }, gerencia: { ligado: true, contas: [rent("a", "2026-01-05"), rent("b", "2026-02-05"), rent("c", "2026-03-05")] } });
+    assert.match(text(app._renderNowHero(NOW)), /3\s*para hoje, 3 atrasados\s*3 contas/);
+    const late = app._summaryRows(NOW).find((l) => l.nome === "Atrasados");
+    assert.deepEqual([late.valor, late.lado], ["Aluguel", "3"]);
+    assert.equal(app._nowAttention(), 3, "the red number on the bar");
+  });
+
   it("1.183.0, the tear-off calendar (the signature of the CronologIA): the month, the day, the hello, how many for today and what they are; nothing left: EM DIA", async () => {
     const app = await newApp();
     app._now = NOW.getTime();
