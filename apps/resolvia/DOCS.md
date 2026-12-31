@@ -282,7 +282,7 @@ As tarefas com prazo aparecem também no CronologIA, no **Agora** e no calendár
 **Desligar os prazos**:
 
 - Numa lista: em **Mais › Listas › (a lista) › Controlar prazos**.
-- Em tudo, deixando as datas para o CronologIA: em **Mais › Configurações › Opções › Prazos › Controlar prazos**. Somem o que vence do Agora, o campo Prazo da tarefa e a opção de prazos em Personalizar. As datas que as tarefas já têm continuam guardadas e aparecem em cinza. No CronologIA, o **Novo › Tarefa** também deixa de oferecer prazo.
+- Em tudo, deixando as datas para o CronologIA: em **Mais › Configurações › Opções › Prazos › Controlar prazos**. Somem o que vence do Agora, o campo Prazo da tarefa e a opção de prazos em Personalizar. As datas que as tarefas já têm continuam guardadas e aparecem em cinza. No CronologIA, o **Adicionar › Tarefa** também deixa de oferecer prazo.
 
 ### Prazo nas listas sem data
 
@@ -344,7 +344,7 @@ Para uma rotina com horário na agenda, use a **Rotina da casa** do CronologIA.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/anexos.webp" width="260" alt="Os Anexos"></p>
 
-As fotos e os PDFs de uma tarefa: um boleto, uma guia, um orçamento, um manual, uma nota fiscal. São até 6 por tarefa, de 15 MB cada. Na Nova tarefa, ficam em **Mais detalhes**; no Editar tarefa, logo abaixo do nome. **Tirar foto** abre a câmera, e **Escolher arquivo** pega uma foto ou um PDF. A foto diminui antes de ir; o PDF vai como está. Na lista, a tarefa mostra quantos tem. Cada anexo mostra o nome, o tipo, o tamanho e a data, com:
+As fotos e os PDFs de uma tarefa: um boleto, uma guia, um orçamento, um manual, uma nota fiscal. São quantos você quiser, de até 15 MB cada. Na Nova tarefa, ficam em **Mais detalhes**; no Editar tarefa, logo abaixo do nome. **Tirar foto** abre a câmera, e **Escolher arquivo** pega uma foto ou um PDF. A foto diminui antes de ir; o PDF vai como está. Na lista, a tarefa mostra quantos tem. Cada anexo mostra o nome, o tipo, o tamanho e a data, com:
 
 - **Baixar**: o arquivo com o nome que tinha.
 - **Apagar**: pergunta antes. Um anexo já salvo sai da tarefa na hora.
@@ -357,7 +357,7 @@ O que mais saber:
 - Os de uma tarefa apagada ficam com ela nos **Apagados**, e o **Trazer de volta** devolve os dois. O que sobrou de uma janela fechada sem salvar sai depois de 30 dias.
 - Só as tarefas têm anexos: as listas e o histórico, não.
 - O ResolvIA confere o que o arquivo é pelo conteúdo, não pelo nome: vale PDF, JPG ou PNG.
-- Pelo CorrerIA, uma foto mandada com um pedido, como «põe na tarefa do piso» ou «cadastra a tarefa trocar a lâmpada», fica guardada na tarefa, até 6. Ele vê só os nomes dos anexos, nunca o conteúdo.
+- Pelo CorrerIA, uma foto mandada com um pedido, como «põe na tarefa do piso» ou «cadastra a tarefa trocar a lâmpada», fica guardada na tarefa. Ele vê só os nomes dos anexos, nunca o conteúdo.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/plug.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Serviço externo
 
@@ -389,7 +389,7 @@ Com o **InventarIA**, cada tarefa pode dizer em que cômodo é e de que equipame
 
 - Cada tarefa pode ter um cômodo ou vários. **Todos** marca tudo, e **Nenhum** limpa. Eles aparecem como etiquetas, na cor escolhida no InventarIA; com todos marcados, uma só: **Todos os cômodos**.
 - Ao ler uma mensagem, uma foto ou o Falar, a IA sugere o cômodo de cada tarefa, e dá para trocar. O **Sugerir com IA** junta o que dá para fazer no mesmo lugar.
-- O **CronologIA** mostra o cômodo das tarefas e pede o cômodo em **Novo › Tarefa**.
+- O **CronologIA** mostra o cômodo das tarefas e pede o cômodo em **Adicionar › Tarefa**.
 
 **Usar equipamentos**:
 

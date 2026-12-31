@@ -9,7 +9,7 @@ As tarefas com prazo aparecem também no CronologIA, no **Agora** e no calendár
 **Desligar os prazos**:
 
 - Numa lista: em **Mais › Listas › (a lista) › Controlar prazos**.
-- Em tudo, deixando as datas para o CronologIA: em **Mais › Configurações › Opções › Prazos › Controlar prazos**. Somem o que vence do Agora, o campo Prazo da tarefa e a opção de prazos em Personalizar. As datas que as tarefas já têm continuam guardadas e aparecem em cinza. No CronologIA, o **Novo › Tarefa** também deixa de oferecer prazo.
+- Em tudo, deixando as datas para o CronologIA: em **Mais › Configurações › Opções › Prazos › Controlar prazos**. Somem o que vence do Agora, o campo Prazo da tarefa e a opção de prazos em Personalizar. As datas que as tarefas já têm continuam guardadas e aparecem em cinza. No CronologIA, o **Adicionar › Tarefa** também deixa de oferecer prazo.
 
 ### Prazo nas listas sem data
 
