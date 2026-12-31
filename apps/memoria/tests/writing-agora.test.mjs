@@ -2,7 +2,7 @@
 // folha debaixo das mãos, a folha nova aberta com o teclado, marcar um item comprido ou com a conexão caída e o campo que some com o foco nele. Uma casa inventada.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import "./_lit.mjs";
+import { text } from "./_lit.mjs";
 import { server, with_ } from "./_screen.mjs";
 import { buildSchedule } from "../rootfs/app/services/schedule.js";
 import { Store } from "../rootfs/app/data/store.js";
@@ -127,5 +127,26 @@ describe("marcar no Agora com a conexão caída", () => {
     fails.at(-1)();
     await undo;
     assert.deepEqual([...c._marksOf("pao0001")], ["Ovos"], "a que ia sair volta");
+  });
+});
+
+describe("arrastar para uma folha nova com o teclado aberto", () => {
+  it("a caixa que se escreve nela continua no editor, com o cursor à vista", () => {
+    globalThis.matchMedia = () => ({ matches: true }); // sem a animação
+    const c = new Notebook();
+    c._renderInkView = () => "a vista das caixas";
+    c._wifiCard = c._cv = c._renderLeafTop = () => "";
+    c._splitOf = () => null;
+    // escrevendo na última folha: o editor é o mesmo, e o navegador não diz que o foco chegou de novo
+    c.renderRoot.activeElement = c.editores[0];
+    c._editing = "corrida1";
+    c._flip(1);
+    assert.deepEqual(c._pad, { block: "treino", page: "new" });
+    c._onInkText("☐ Alongar");
+    const page = c._page(c._pad.page);
+    assert.deepEqual([page.text, c._editing], ["☐ Alongar", page.id]);
+    assert.doesNotMatch(text(c._renderPad()), /a vista das caixas/);
+    c._editing = null;
+    assert.match(text(c._renderPad()), /a vista das caixas/, "acabou de escrever: a vista volta");
   });
 });

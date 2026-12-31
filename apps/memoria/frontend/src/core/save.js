@@ -272,7 +272,8 @@ export const SaveMixin = (Base) =>
         page = { id: newId(), block: pad.block, text, times: [], created: now, updated: now };
         this._putPage(page);
         this._pad = { ...pad, page: page.id };
-        if (this._editing === "new") this._editing = page.id; // still writing it: the editor stays (not the view of its boxes)
+        // quem escreve continua no editor, e não na vista das caixas; a folha virada com o teclado aberto ainda dizia a de antes
+        if (this._editing != null) this._editing = page.id;
       } else {
         this._putPage({ ...page, text });
       }
