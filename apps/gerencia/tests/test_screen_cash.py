@@ -1863,6 +1863,17 @@ class TestNotices(Box):
         self.assertIn("R$ 100", av[0])
         self.assertNotIn("Água", av[0], "a de daqui a 6 dias fica de fora")
 
+    def test_no_fim_do_mes_o_aviso_abre_a_lista_com_a_conta_do_mes_que_vem(self):
+        self.pg.clock.set_fixed_time("2026-12-31T10:00:00-03:00")
+        self.addCleanup(lambda: self.pg.clock.set_fixed_time("2026-11-02T10:00:00-03:00"))
+        self.start(lancamentos=[wake_alarm("l-net", "Internet", 99.9, "2027-01-02", False), wake_alarm("l-agua", "Água", 80, "2027-01-20", False),
+                                 wake_alarm("l-gas", "Gás", 60, "2027-01-03", True)])
+        self.assertIn("Vence nos próximos 5 dias\nInternet", self.notices()[0])
+        self.click('#app .op[data-a="cx-ir"]')
+        self.assertEqual((self.text(".month-name"), self.ids()), ("Dezembro de 2026", ["l-net"]), "a do dia 2; a do dia 20 e a já paga, não")
+        self.click('[data-a="cx-filtro"][data-v="tudo"]')
+        self.assertEqual(self.ids(), [], "nos outros filtros, só dezembro")
+
     def test_fatura_atrasada_aparece_pelo_nome_da_fatura(self):
         self.start(lancamentos=[wake_alarm("l1", "Farmácia", 90, "2026-09-20", False, conta="k-ana", cartao=True),
                                  wake_alarm("l2", "Posto", 60, "2026-09-25", False, conta="k-ana", cartao=True)])
