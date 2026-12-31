@@ -308,8 +308,8 @@ class Indicators(unittest.TestCase):
         self.assertFalse(set(log["meses"]["2026-12"]) & G.DATED_METRICS, "1.182.0: o que tem data não vai para o log")
         self.assertFalse(G.record(log, full_ctx(), TODAY), "os mesmos números: nada muda")
         log = {"meses": {f"{2020 + k // 12}-{k % 12 + 1:02d}": {"x": 1} for k in range(40)}}
-        self.assertTrue(G.record(log, {"acaba": None}, date(2023, 4, 1)))
-        self.assertEqual(len(log["meses"]), 36)
+        self.assertTrue(G.record(log, full_ctx(), date(2023, 4, 1)))
+        self.assertEqual((len(log["meses"]), min(log["meses"])), (40, "2020-01"), "o histórico fica para sempre")
         self.assertFalse(G.record({"meses": []}, {}, TODAY), "sem números, nada")
 
 

@@ -16,7 +16,7 @@ from services.number_options import number
 import settings
 
 # ----: as contas dos gráficos que levam a uma ação (graficos.py), do que está ligado aqui: o PDF do relatório, a ferramenta indicadores do
-# CorrerIA e o log de cada mês (/data/indicadores.json, 36 meses; gravado no máximo uma vez por hora, numa thread: nunca segura um pedido).
+# CorrerIA e o log de cada mês (/data/indicadores.json, todos os meses; gravado no máximo uma vez por hora, numa thread: nunca segura um pedido).
 INDICATORS_FILE = os.path.join(settings.DATA_DIR, "indicadores.json")
 _indicators_at = [0.0]
 

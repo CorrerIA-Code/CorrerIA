@@ -9,7 +9,7 @@ ferramenta indicadores do CorrerIA. Cada um traz a frase que diz se a notícia �
 média dos 3 meses de antes (o app não guarda o preço de um consumível: a conta é de quantos).
 
 O mensal dos 12 meses tira das datas dos itens o que tem data (DATADOS); o resto vem do log (/data/indicadores.json: um registro por mês,
-36 meses, gravado pelo numbers.py)."""
+de todos os meses, gravado pelo numbers.py)."""
 from __future__ import annotations
 from shared import pdf_parts
 
@@ -27,7 +27,6 @@ RUNS_OUT_DAYS = 14  # o que acaba nos próximos 14 dias (o do CorrerIA)
 DUE = (("acabou", "Já acabou"), ("esta_semana", "Esta semana"), ("semana_que_vem", "Semana que vem"),
          ("este_mes", "Este mês"), ("mes_que_vem", "Mês que vem"), ("depois", "Depois"))
 MONTH_C = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
-LOG_MONTHS = 36
 MONTHLY = 12
 VALUABLE = NUMBERS["valioso_reais"].start  # um item valioso, pelo valor de hoje; a casa escolhe outro número
 CONSUMPTION_MONTHS = 3  # A média do consumo_mes, dos 3 meses fechados de antes (como o Orçamento × realizado do CorrerIA)
@@ -385,7 +384,7 @@ def indicators(ctx, today, log=None, with_charts=False) -> dict:
 # ---------------------------------------------------------------- o log (/data/indicadores.json)
 
 def record(log, ctx, today) -> bool:
-    """Guarda os números de hoje no mês de hoje (o último do mês fica); 36 meses. True se mudou. Só os que não têm data (os DATADOS saem das datas
+    """Guarda os números de hoje no mês de hoje (o último do mês fica); nenhum mês sai. True se mudou. Só os que não têm data (os DATADOS saem das datas
     dos itens)."""
     if not isinstance(log.get("meses"), dict):
         log["meses"] = {}
@@ -394,9 +393,6 @@ def record(log, ctx, today) -> bool:
     ym, changed = today.isoformat()[:7], False
     if new_item and months.get(ym) != new_item:
         months[ym] = new_item
-        changed = True
-    for stale in sorted(months)[:-LOG_MONTHS]:
-        del months[stale]
         changed = True
     return changed
 

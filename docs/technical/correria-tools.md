@@ -161,7 +161,7 @@ Saem da lista com o recurso desligado: `horas`, `lancar_horas`, `apagar_horas` e
 | `valiosos_sem_foto` | itens da casa de R$ 1 mil ou mais (de início; a casa escolhe) sem foto; ruim com algum, bom sem nenhum | Usar itens da casa |
 | `recalls` | itens com recall aberto; ruim com algum, bom sem nenhum | Conferir recalls sozinho |
 
-No `mensal`, as garantias e os bens saem das datas dos itens, no último dia de cada mês, mesmo de antes de instalar; o resto vem do registro mensal, o documento `indicadores` do banco (36 meses). `graficos`: `o_que_acaba`, `garantias_vencendo`, `valiosos_sem_foto` e `depreciacao` (24 meses, com `previsao` nos 12 depois de hoje). A ferramenta `anexos` dá só os nomes.
+No `mensal`, as garantias e os bens saem das datas dos itens, no último dia de cada mês, mesmo de antes de instalar; o resto vem do registro mensal, o documento `indicadores` do banco (todos os meses). `graficos`: `o_que_acaba`, `garantias_vencendo`, `valiosos_sem_foto` e `depreciacao` (24 meses, com `previsao` nos 12 depois de hoje). A ferramenta `anexos` dá só os nomes.
 
 ### EconomIA
 
