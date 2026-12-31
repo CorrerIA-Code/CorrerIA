@@ -42,9 +42,16 @@ async def the_card(p, app):
         check(await fr.evaluate(BUTTONS) == [["Todos da casa", "false", False], ["Só alguns", "true", False], ["Ana", "true", True], ["Beto", "false", False], ["Tablet da sala", "false", False]], f"{tag} nasce só para quem administra ({await fr.evaluate(BUTTONS)})")
         await fr.click('#option-access-c [data-acesso-quem="u-beto"]')
         await fr.wait_for_selector('#option-access-c [data-acesso-quem="u-beto"][aria-pressed="true"]')
+        await fr.wait_for_function("() => /Beto abre/.test(document.getElementById('toast').textContent)")
         check("Beto abre o EconomIA" in await fr.inner_text("#toast") and await fr.locator("#toast button").count() == 1, f"{tag} o aviso, com um botão só ({await fr.inner_text('#toast')})")
         await fr.click("#toast button")
         await fr.wait_for_selector('#option-access-c [data-acesso-quem="u-beto"][aria-pressed="false"]')
+        await fr.wait_for_function("() => /Desfeito/.test(document.getElementById('toast').textContent)")
+        # dois toques seguidos em pessoas diferentes valem os dois, também no servidor
+        for state in ("true", "false"):
+            await fr.evaluate("() => { for (const id of ['u-beto', 'u-tablet']) document.querySelector(`#option-access-c [data-acesso-quem=\"${id}\"]`).click(); }")
+            await fr.wait_for_function("(open) => fetch('api/acesso', {cache: 'no-store'}).then((r) => r.json()).then((r) => r.logins.filter((u) => !u.admin).every((u) => String(u.pode) === open))", arg=state)
+            check(await fr.locator(f'#option-access-c [data-acesso-quem]:not([disabled])[aria-pressed="{state}"]').count() == 2, f"{tag} os dois toques valem ({state})")
         m = await fr.evaluate(MEASURE_JS)
         check(m["sobra"] <= 0 and not m["baixos"] and m["dentro"] and not m["corta"] and 10 <= m["vao"] <= 20, f"{tag} as medidas ({m})")
         await fr.evaluate("() => { document.getElementById('toast').hidden = true; document.getElementById('opAcesso').scrollIntoView({block: 'center'}); }")

@@ -26,6 +26,12 @@ async def body(r, p):
         await pg.wait_for_selector('#p-acesso [data-id="u-beto"][aria-pressed="true"]')
         await pg.locator(".toast", has_text="Beto abre o InventarIA").locator("button", has_text="Desfazer").click()
         await pg.wait_for_selector('#p-acesso [data-id="u-beto"][aria-pressed="false"]')
+        await pg.locator(".toast", has_text="Desfeito").wait_for()
+        for state in ("true", "false"):  # dois toques seguidos em pessoas diferentes valem os dois, também no servidor
+            await pg.evaluate("['u-beto', 'u-tablet'].forEach(id => document.querySelector(`#p-acesso [data-id=\"${id}\"]`).click())")
+            ok = await pg.evaluate("""async open => { for (let i = 0; i < 60; i++) { const r = await (await fetch('api/acesso', { cache: 'no-store' })).json();
+                if (r.logins.filter(u => !u.admin).every(u => String(u.pode) === open)) return true; await new Promise(f => setTimeout(f, 50)); } return false; }""", state)
+            r.check(ok and await pg.locator(f'#p-acesso .who-p:not([disabled])[aria-pressed="{state}"]').count() == 2, f"{size}: os dois toques valem ({state})")
         await pg.wait_for_timeout(500)
         r.check(await pg.evaluate(SIDE), f"{size}: os nomes vão até a borda")
         r.check(await pg.evaluate(OVERFLOW), f"{size}: nada passa da largura")

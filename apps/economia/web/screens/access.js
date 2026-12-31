@@ -39,13 +39,17 @@ export function loadsAccess(){
   fetch('api/acesso', {cache:'no-store'}).then(function(r){ return read(r, noHA()); }).then(function(j){ ACCESS = j; renderAccess(); }, function(e){ renderAccess(errorMsg(e)); })
     .then(function(){ ACCESS_GOING = false; });
 }
-function changeAccess(body, msg){
-  var back = {todos:ACCESS.todos, quem:ACCESS.logins.filter(function(u){ return u.pode && !u.admin; }).map(function(u){ return u.id; })};
-  var goes = function(c, m, undoes){
-    fetch('api/acesso', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(c)}).then(function(r){ return read(r, noHA()); })
-      .then(function(j){ ACCESS = j; renderAccess(); if (undoes) toastDoes(m, 'Desfazer', undoes); else toast(m); }, function(e){ toast(errorMsg(e)); });
-  };
-  goes(body, msg, function(){ goes(back, 'Desfeito'); });
+var QUEUE = Promise.resolve(), TURN = 0, WAITING = 0, SAVED = null; // SAVED: o que o servidor confirmou por último
+// A escolha aparece no toque, e o toque seguinte parte dela; os pedidos vão um de cada vez, na ordem (como no shared/web/parts/access.js)
+function changeAccess(body, msg, noUndo){
+  var A = ACCESS, before = {todos:A.todos, quem:A.logins.filter(function(u){ return u.pode && !u.admin; }).map(function(u){ return u.id; })};
+  var d = Object.assign({}, before, body), mine = ++TURN;
+  if (!WAITING++) SAVED = A;
+  ACCESS = Object.assign({}, A, {todos:d.todos, logins:A.logins.map(function(u){ return Object.assign({}, u, {pode:u.admin || d.quem.includes(u.id)}); })});
+  renderAccess();
+  var arrived = function(j){ if (j) SAVED = j; WAITING--; if (mine === TURN){ ACCESS = SAVED; renderAccess(); } };
+  QUEUE = QUEUE.then(function(){ return fetch('api/acesso', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}); }).then(function(r){ return read(r, noHA()); })
+    .then(function(j){ arrived(j); if (noUndo) toast(msg); else toastDoes(msg, 'Desfazer', function(){ changeAccess(before, 'Desfeito', true); }); }, function(e){ arrived(null); toast(errorMsg(e)); });
 }
 document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('#option-access-c button');

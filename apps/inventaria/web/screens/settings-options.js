@@ -157,10 +157,17 @@ function renderAccess() {
 export function loadAccess() {
   if (!ACCESS && $('#view [data-slot="acesso"]')) API.get("api/acesso").then((r) => { ACCESS = r; renderAccess(); }, (e) => didNotLoad(e, "acesso"));
 }
-export function changeAccess(body, msg) {
-  const back = { todos: ACCESS.todos, quem: ACCESS.logins.filter((u) => u.pode && !u.admin).map((u) => u.id) };
-  const goes = (c, m, more) => API.post("api/acesso", c).then((r) => { ACCESS = r; renderAccess(); toast(m, more); }, (e) => toast(e.message, { error: true }));
-  goes(body, msg, { action: "Desfazer", onAction: () => goes(back, "Desfeito") });
+let accessQueue = Promise.resolve(), accessTurn = 0, accessGoing = 0, accessSaved = null; // o que o servidor confirmou por último
+// A escolha aparece no toque, e o toque seguinte parte dela; os pedidos vão um de cada vez, na ordem (como no shared/web/parts/access.js)
+export function changeAccess(body, msg, undoes = true) {
+  const A = ACCESS, before = { todos: A.todos, quem: A.logins.filter((u) => u.pode && !u.admin).map((u) => u.id) }, d = { ...before, ...body }, mine = ++accessTurn;
+  if (!accessGoing++) accessSaved = A;
+  ACCESS = { ...A, todos: d.todos, logins: A.logins.map((u) => ({ ...u, pode: u.admin || d.quem.includes(u.id) })) };
+  renderAccess();
+  const arrived = (r) => { if (r) accessSaved = r; accessGoing--; if (mine === accessTurn) { ACCESS = accessSaved; renderAccess(); } };
+  accessQueue = accessQueue.then(() => API.post("api/acesso", body)).then(
+    (r) => { arrived(r); toast(msg, undoes ? { action: "Desfazer", onAction: () => changeAccess(before, "Desfeito", false) } : {}); },
+    (e) => { arrived(null); toast(e.message, { error: true }); });
 }
 // Atalho no celular (igual em todos os apps da família): o caminho do app no Home Assistant, para um ícone na tela inicial
 // que abre o app direto (Atalho fixado do app do Home Assistant no Android). Fora do Home Assistant, não aparece.

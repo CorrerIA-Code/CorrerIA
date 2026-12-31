@@ -100,6 +100,16 @@ describe("Quem abre este módulo: o cartão", () => {
     assert.deepEqual(markedItems(t), ["Todos da casa"]);
   });
 
+  it("dois toques seguidos que não deram: a tela volta ao que está gravado", async () => {
+    const t = await new Screen({ ...HOME(), todos: false }).aberta();
+    t.falha = new Error("O Home Assistant não respondeu.");
+    await Promise.all([click(t._renderAccess(), "Beto"), click(t._renderAccess(), "Tablet da sala")]);
+    assert.deepEqual(markedItems(t), ["Só alguns", "Ana"]);
+    t.falha = null;
+    await click(t._renderAccess(), "Beto");
+    assert.deepEqual(markedItems(t), ["Só alguns", "Ana", "Beto"]);
+  });
+
   it("os logins que não vieram: o motivo e o Tentar de novo", async () => {
     const t = new Screen();
     t.falha = new TypeError("Failed to fetch");

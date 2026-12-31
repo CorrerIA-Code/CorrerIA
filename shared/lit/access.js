@@ -56,6 +56,7 @@ export const AccessMixin = (Base, app) =>
       let error = "";
       try {
         const r = await this._accessCall(body);
+        if (body) this._acessoSalvo = r;
         if (occasion === this._acessoVez) this._access = r;
       } catch (e) {
         error = (e.status && e.message) || didNotCome(e, app);
@@ -72,14 +73,17 @@ export const AccessMixin = (Base, app) =>
       const d = { ...before, ...body };
       this._access = { ...A, todos: d.todos, logins: A.logins.map((u) => ({ ...u, pode: u.admin || d.quem.includes(u.id) })) };
       const occasion = (this._acessoVez = (this._acessoVez || 0) + 1);
+      if (!this._acessoIndo) this._acessoSalvo = A; // o que o servidor confirmou por último: é para lá que a tela volta se nada for salvo
+      this._acessoIndo = (this._acessoIndo || 0) + 1;
       this._acessoAt = Date.now(); // a leitura de meio em meio minuto não passa na frente
       this.requestUpdate();
       const queue = Promise.resolve(this._acessoFila).then(() => this._accessOf(body, occasion));
       this._acessoFila = queue;
       const error = await queue;
+      this._acessoIndo--;
       if (!error) return this._showToast(notice, undoes ? { label: "Desfazer", run: () => this._accessChange(before, "Desfeito", false) } : null);
       this._showToast(error);
-      if (occasion === this._acessoVez) this._access = A;
+      if (occasion === this._acessoVez) this._access = this._acessoSalvo;
       this.requestUpdate();
     }
 
