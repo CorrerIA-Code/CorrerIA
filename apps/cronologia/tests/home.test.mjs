@@ -1468,6 +1468,33 @@ describe("Home: index and phone alerts of doses", () => {
     await home.sendAlerts();
     assert.deepEqual(notifications(ha).slice(1).map((n) => n.service), ["mobile_app_celular_da_aurora", "mobile_app_celular_do_davi"]);
   });
+  it("o aviso do remédio que nenhum celular recebeu sai de novo, por 30 minutos (contava como mandado, e a pessoa ficava sem o aviso)", async () => {
+    const raw = dose(14, 0);
+    const { home, ha, store } = setup({ events: { [CAL]: [raw] }, ...house, app: { alerts: { late: 0 } } });
+    ha.fail = (m) => m.domain === "notify";
+    const turn = async (minutes) => {
+      mock.timers.tick(minutes * 60000);
+      home.rebuild();
+      await home.sendAlerts();
+      return notifications(ha).length;
+    };
+    assert.equal(await turn(0), 1);
+    assert.equal(await turn(0.5), 1, "não a cada volta: de minuto em minuto");
+    assert.equal(await turn(1), 2);
+    ha.fail = null;
+    assert.equal(await turn(1), 3);
+    assert.equal(await turn(1), 3, "chegou: uma vez só");
+    assert.equal(store.data.sent[keyOf(raw)].falhou, undefined);
+    // o do Adiar também, e sem insistir para sempre
+    home.onAction({ action: `CRONOLOGIA_ADIAR_${hashOf(keyOf(raw))}` });
+    ha.fail = (m) => m.domain === "notify";
+    const from = await turn(16);
+    assert.equal(await turn(2), from + 1);
+    await turn(40);
+    const until = notifications(ha).length;
+    await turn(5);
+    assert.equal(notifications(ha).length, until);
+  });
   it("a phone that fails does not stop the others; the alert counts as sent", async () => {
     const raw = dose(14, 0);
     const { home, ha, store, log } = setup({ events: { [CAL]: [raw] }, ...house, app: { alerts: { late: 30, caregivers: ["Davi"] } } });

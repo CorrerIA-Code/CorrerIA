@@ -119,20 +119,23 @@ export const PhoneNotices = (Base) => class extends Base {
       // CR-N01: o que toca no silencioso avisa de novo mesmo sem o Se não tomar, meia hora depois
       const after = late || (m.alto ? 30 : 0);
       const lateMs = after * 60000;
-      if (!sent.on && now >= start && now - start < Math.max(Math.min(lateMs, 2 * 3600 * 1000), 30 * 60000)) {
+      if (!this.store.wasSent(m.key, "on", now) && now >= start && now - start < Math.max(Math.min(lateMs, 2 * 3600 * 1000), 30 * 60000)) {
         await this.notify(m, own.length ? own : caregivers, "on");
       } else if (sent.snooze_until && now >= Date.parse(sent.snooze_until)) {
         delete sent.snooze_until;
-        await this.notify(m, own.length ? own : caregivers, "snoozed");
-      } else if (after > 0 && !sent.late && !sent.snooze_until && now >= start + lateMs && now - start < lateMs + 3 * 3600 * 1000) {
+        const again = await this.notify(m, own.length ? own : caregivers, "snoozed");
+        if (again) sent.snooze_until = new Date(now + 60000).toISOString();
+      } else if (after > 0 && !this.store.wasSent(m.key, "late", now) && !sent.snooze_until && now >= start + lateMs && now - start < lateMs + 3 * 3600 * 1000) {
         await this.notify(m, [...new Set([...own, ...caregivers])], "late");
       }
     }
   }
 
+  /** Devolve true quando nenhum celular recebeu e ainda vale tentar de novo (o received do store.js). */
   async notify(m, targets, stage) {
     this.store.markSent(m.key, stage, targets);
-    if (!targets.length) return;
+    if (!targets.length) return false;
+    let received = 0;
     const h = hashOf(m.key);
     const late = stage === "late";
     // CR-N01 (Tocar no silencioso): o primeiro aviso vem como sempre; o seguinte, o do Adiar e o do atraso, toca como um despertador. No iPhone é o
@@ -162,11 +165,13 @@ export const PhoneNotices = (Base) => class extends Base {
     for (const target of targets) {
       try {
         await this.ha.send({ type: "call_service", domain: "notify", service: target, service_data: ofApp({ title, message, data }) });
+        received++;
         this.log.info(`Aviso (${stage}) de ${m.summary} ${m.time} para ${target}`);
       } catch (err) {
         this.log.warn(`Aviso para ${target} falhou: ${err.message}`);
       }
     }
+    return this.store.received(m.key, received, stage);
   }
 
   /** Removes the alert of a dose from every phone that got it. */
