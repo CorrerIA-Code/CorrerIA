@@ -26,6 +26,7 @@ import { CENTRAL_SPEECH } from "../frontend/src/shared/voice.js";
 import { CameraMixin } from "../frontend/src/components/camera.js";
 import { FoldsMixin } from "../frontend/src/components/folds.js";
 import { AiPanels } from "../frontend/src/shared/ai-panels.js";
+import { renderCalendar, monthOf } from "../frontend/src/shared/calendar.js";
 
 const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
@@ -135,6 +136,8 @@ export function dashboard(store = new Map(), { telas: screenList = [] } = {}) {
     markedBackground,
     scrollBackground,
     CENTRAL_SPEECH,
+    renderCalendar,
+    monthOf,
     icon: (name) => html`<svg data-i=${name}></svg>`,
     ...util,
     ...repeats,
