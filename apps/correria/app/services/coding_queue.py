@@ -220,7 +220,9 @@ class Coding:
         say = [{"id": p["id"], "k": p["pede"]["k"], "sim": p["pede"]["sim"]} for p in mine_list if p["pede"] and p["pede"]["sim"] is not None and new_item(p["pede"]["k"])]
         if say:
             r["dizer"] = say
-        stop = [p["id"] for p in mine_list if p["parar"] and p["id"] in i_have and new_item("parar " + p["id"])]
+        # também o que parou aqui com o computador sem sinal: ele volta e ainda está fazendo
+        stopped = [p["id"] for p in self.requests if p["maquina"] == mid and (p["parar"] if p["estado"] in ALIVE_ONES else p["estado"] == "parado")]
+        stop = [i for i in stopped if i in i_have and new_item("parar " + i)]
         if stop:
             r["parar"] = stop
         if v.pop("ler_limites", False):

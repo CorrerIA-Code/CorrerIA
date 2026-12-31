@@ -137,6 +137,16 @@ class TheQueue(unittest.TestCase):
             self.assertLess(time.monotonic(), end)
             time.sleep(0.01)
 
+    def test_parar_com_o_computador_sem_sinal(self):
+        """A tela já dizia «parado», mas o programa seguia mexendo no projeto quando a rede voltava."""
+        self.occasion()
+        a = self.p.ask_for("x", "b" * 12, "claude", ANA)
+        self.occasion((), [a])
+        self.time[0] += P.NO_SIGNAL
+        self.p.stop(a)
+        self.assertEqual(self.ped()["estado"], "parado")
+        self.assertEqual((self.occasion((), [a]), self.occasion((), [a]), self.occasion()), ({"parar": [a]}, {}, {}), "ao voltar, o ajudante ainda está nele")
+
     def test_nao_parar_e_sumir(self):
         self.occasion()
         a = self.p.ask_for("x", "b" * 12, "claude", ANA)
