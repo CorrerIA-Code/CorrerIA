@@ -206,11 +206,12 @@ def has_number(excerpt, value):
 
 
 def has_value(excerpt, value):
-    """O valor está no trecho, em algarismos ou com "mil" ("R$ 50 mil" é 50000)?"""
+    """O valor está no trecho, em algarismos ou com «mil» e «milhão» («R$ 50 mil» é 50000; «R$ 1,5 milhão», 1500000)?"""
     if has_number(excerpt, value):
         return True
-    for m in re.finditer(r"(\d[\d.,]*)\s*mil\b", str(excerpt or ""), re.I):
-        if any(abs(n * 1000 - value) < 0.6 for n in subscription_tips.numbers(m.group(1))):
+    for m in re.finditer(r"(\d[\d.,]*|\b[a-zê]+)\s*(mil|milh(?:ão|ões|ao|oes))\b", str(excerpt or ""), re.I):
+        times, spelled = 1000 if m.group(2).lower() == "mil" else 1_000_000, SPELLED_OUT.get(subscription_tips.normal(m.group(1)))
+        if any(abs(n * times - value) < 0.6 for n in subscription_tips.numbers(m.group(1)) or ([spelled] if spelled else [])):
             return True
     return False
 

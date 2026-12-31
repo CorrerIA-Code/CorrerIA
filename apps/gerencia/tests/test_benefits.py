@@ -212,7 +212,10 @@ class TestOpportunities(unittest.TestCase):
 
     def test_o_valor_em_algarismos_ou_com_mil(self):
         for excerpt, value, ok in (("com R$ 50 mil investidos", 50000, True), ("R$ 50.000,00 investidos", 50000, True), ("R$ 1,5 mil", 1500, True),
-                                  ("com R$ 50 mil investidos", 5000, False), ("Plano por R$ 34,99", 34.99, True), ("sem número", 10, False)):
+                                  ("com R$ 50 mil investidos", 5000, False), ("Plano por R$ 34,99", 34.99, True), ("sem número", 10, False),
+                                  # Os níveis mais altos dos bancos pedem milhões
+                                  ("Private a partir de R$ 5 milhões", 5000000, True), ("R$ 1,5 milhão investido", 1500000, True), ("com um milhão investido", 1000000, True),
+                                  ("com R$ 5 milhões", 5000, False), ("dez mil pontos", 10000, True), ("paga mil vezes", 0, False)):
             with self.subTest(trecho=excerpt, valor=value):
                 self.assertEqual(B.has_value(excerpt, value), ok)
 
