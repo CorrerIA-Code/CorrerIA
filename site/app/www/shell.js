@@ -179,7 +179,10 @@ async function shared() {
   const { arquivos: files } = await toApp("compartilhado");
   if (!files.length) return;
   const box = () => current === "correria" && board.contentDocument && board.contentDocument.querySelector("#ch-txt:not(:disabled)");
-  if (D.apps.some((a) => a.id === "correria")) window.correriaSite.abrir("correria");
+  // Com a Conversa já à vista, o arquivo vai nela: abrir de novo recarregaria o quadro, e o que estava escrito se perderia
+  if (box()) {
+    if (dialog) close();
+  } else if (D.apps.some((a) => a.id === "correria")) window.correriaSite.abrir("correria");
   for (let i = 0; i < 100 && !box(); i++) await new Promise((ok) => setTimeout(ok, 100));
   if (!box()) return toApp("dizer", { texto: "Para mandar uma foto ou um PDF, ligue o Usar IA no CorrerIA." });
   const v = new DataTransfer();
