@@ -114,7 +114,7 @@ describe("chatInstructions", () => {
     // The context of the family (the same sentence in every app): the other apps and that it only sees this one
     const fam = chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }] }), NOW);
     assert.ok(fam.includes(FAMILY) && fam.indexOf(FAMILY) < fam.indexOf("(nada na agenda)"), "right after what the app is");
-    for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILY.includes(app), app);
+    for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "OdisseIA (filmes, séries", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILY.includes(app), app);
     assert.match(FAMILY, /Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar\.$/);
   });
   it("1.101.0: the tasks are the pending ones, also without a deadline (not only com prazo)", () => {

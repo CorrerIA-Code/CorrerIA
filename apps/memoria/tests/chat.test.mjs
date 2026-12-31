@@ -54,7 +54,7 @@ test("chatInstructions: today, the screen, the blocks with their sheets and the 
   // The context of the family (the same sentence in every app): the other apps and that it only sees this one
   const fam = chatInstructions(cleanChat({ messages: [{ role: "user", text: "oi" }] }));
   assert.ok(fam.includes(FAMILY) && fam.indexOf(FAMILY) < fam.indexOf("Hoje é"), "right after what the app is");
-  for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILY.includes(app), app);
+  for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "OdisseIA (filmes, séries", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILY.includes(app), app);
   assert.match(FAMILY, /Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar\.$/);
   // De quem é: whose the block is
   const owned = ctx();

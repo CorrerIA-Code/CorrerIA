@@ -275,7 +275,7 @@ class Conversation(Scenario):
         self.assertIn("Você é a IA do EconomIA", t)
         # O contexto da família (a mesma frase em todos os apps)
         self.assertIn(S.AI_FAMILY, t)
-        for app in ("ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"):
+        for app in ("ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "OdisseIA (filmes, séries", "CorrerIA (os módulos no WhatsApp"):
             self.assertIn(app, S.AI_FAMILY)
         self.assertTrue(S.AI_FAMILY.endswith("Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar."))
         self.assertIn("com todos os acentos e o ç (você, às, não, alimentação)", t, "1.42.0: com os acentos (uma IA respondia sem eles)")

@@ -187,7 +187,7 @@ class Instructions(UnitBase):
         # O contexto da família (a mesma frase em todos os apps)
         p = server.chat_prompt(msgs("oi"), {}, None)
         self.assertIn(server.AI_FAMILY, p)
-        for app in ("ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"):
+        for app in ("ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "OdisseIA (filmes, séries", "CorrerIA (os módulos no WhatsApp"):
             self.assertIn(app, server.AI_FAMILY)
         self.assertTrue(server.AI_FAMILY.endswith("Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar."))
 
