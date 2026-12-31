@@ -86,6 +86,6 @@ export const SheetsMixin = (Base) => class extends Base {
     const f = this._form || {};
     if (sheet === "form") return f.kind === "tarefa" ? "_saveTodoForm" : f.kind ? "_saveKindForm" : "_saveForm";
     if (sheet === "pessoa" && f.aba === "voo") return "_saveFlightForm";
-    return { calendar: "_saveCalSheet", prize: "_savePrize", catbulk: "_cselSave", demerit: "_saveDemeritForm", extra: "_saveExtra", pessoa: "_savePerson", comprei: "_saveBought", vacina: "_saveVaccine", medida: "_saveMeasure", documento: "_saveDocument", aparelho: "_saveDevice", carro: "_noteKm", "carro-ed": "_saveCarInfo" }[sheet] || null;
+    return { calendar: "_saveCalSheet", prize: "_savePrize", catbulk: "_cselSave", demerit: "_saveDemeritForm", extra: "_saveExtra", pessoa: "_savePerson", comprei: "_saveBought", vacina: "_saveVaccine", medida: "_saveMeasure", documento: "_saveDocument", aparelho: "_saveDevice", carro: "_noteKm", "carro-ed": "_saveCarInfo", preparar: "_savePrepare" }[sheet] || null;
   }
 };

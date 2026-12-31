@@ -171,6 +171,29 @@ describe("a janela Preparar", () => {
     assert.equal(Object.values(app.api.preparosStore.data.preparos.modelos)[0].nome, "Horta");
   });
 
+  it("fechar com as tarefas mudadas pergunta antes; sem mudança (abrir uma para ver), fecha direto", async () => {
+    const app = await newApp();
+    const e = app.put("Aniversário da Ana", 60);
+    const opened = (more) => {
+      app._openSheet("event", { ev: e });
+      app._openPrepare(e, more);
+    };
+    opened();
+    click(dialog(app), /^Encomendar o bolo e os doces 7 dias/); // só abriu a linha
+    app._requestClose();
+    assert.notEqual(app._sheet, "preparar");
+    opened(true);
+    field(app, 0, "Alugar as cadeiras");
+    app._requestClose();
+    assert.deepEqual([app._sheet, app._leaving], ["preparar", true]);
+    assert.match(text(app._renderLeave()), /^Salvar as mudanças\? .*Descartar Salvar$/);
+    const before = app.avisos.length;
+    await app._leaveSave();
+    await app.criou(before + 1);
+    assert.equal(app.avisos.at(-1)[0], "1 tarefa no ResolvIA");
+    assert.deepEqual([app._sheet, app.itens(app._prepLists()[0].id).concat(app.itens()).includes("Alugar as cadeiras")], ["event", true]);
+  });
+
   it("o erro fica dito e a janela aberta", async () => {
     const app = await newApp();
     const e = app.put("Viagem para a serra", 20);
