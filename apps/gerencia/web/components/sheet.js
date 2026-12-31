@@ -14,6 +14,7 @@ import { DC, ic } from "./date-field.js";
 import { applyFields, clearFields } from "./fields.js";
 import { moreSection } from "./search.js";
 import { closeIdleSuggestions } from "./suggestions.js";
+import { adjustTexts } from "./tabs-and-folds.js";
 import { REC, AIS, stopSpeech } from "./voice.js";
 
 /* ------------------------------------------------------------------ folhas (bottom sheets) */
@@ -145,6 +146,7 @@ export function renderSheet(scrollTarget) {
   fieldIcons(el);
   applyFields(el);
   if (f.depois) f.depois(el);
+  adjustTexts();  // os números grandes da janela também encolhem até caber (os Bens da casa)
   // A rolagem volta depois de os campos fecharem e de a linha do Abrir tudo entrar; antes, a linha entrava no quadro seguinte e o navegador, para
   // segurar o que estava à vista, descia a janela a cada toque
   if (window.dobrarTudo) window.dobrarTudo.rotular(document);

@@ -1568,9 +1568,10 @@ class TestHomeAssets(_InvestScreen):
     def test_bens_de_valor_alto_cabem_no_celular_pequeno(self):
         """Quanto valem em 1, 5 e 10 anos: com a casa e o carro, o fim do número virava «…» no celular."""
         house = {"id": "imoveis", "nome": "Imóveis", "taxa": 0, "hoje": 912000, "registrado": 912000, "n": 1}
-        self.invest(assets={**ASSETS, "hoje": 924000, "registrado": 927000, "n": 8, "categorias": [house, *ASSETS["categorias"]]})
         self.addCleanup(lambda: self.pg.set_viewport_size({"width": 390, "height": 844}))
         self.pg.set_viewport_size({"width": 320, "height": 800})
+        self.invest(assets={**ASSETS, "hoje": 924000, "registrado": 927000, "n": 8, "categorias": [house, *ASSETS["categorias"]]})
+        self.pg.wait_for_timeout(400)  # o ajuste de quem muda o tamanho da tela já passou: num celular, ela é pequena desde o começo
         self.click("#app .invest-ro")
         self.assertEqual(self.texts(".page-sheet .assets-evo b")[0], brl(912000 + ASSETS_1, 0))
         self.assertTrue(self.fits(".page-sheet .assets-evo b"), "nenhum número cortado")
