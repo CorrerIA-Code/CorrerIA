@@ -1,7 +1,6 @@
 // Os anexos das contas, das manutenções e dos remédios: de quem é cada um, a pasta de agora e os que ficaram sem dono.
 import { default as fs } from "node:fs";
 import { default as path } from "node:path";
-import { foldText } from "./kinds.js";
 import { LABELS, hashOf, notebookStatus, slugOf } from "../data/attached-files.js";
 import { log } from "../shared/http.js";
 import { SHARE_DIR, store, files, coded } from "./context.js";
@@ -17,15 +16,7 @@ export const sweep = { timer: null };
  * toma, no mesmo calendário), para a receita aparecer em todos.
  */
 export function itemKeys(key) {
-  const cal = key.split("|")[0];
-  const fromHere = new Map();
-  for (const o of home.occurrences()) {
-    if (o.cal === cal && o.k.kind === "remedio") fromHere.set(`${o.cal}|${o.raw.uid || o.raw.summary}`, o);
-  }
-  const target = fromHere.get(key);
-  if (!target) return [key];
-  const isEqual = (o) => foldText(o.raw.summary) === foldText(target.raw.summary) && foldText(o.k.who || "") === foldText(target.k.who || "");
-  return [key, ...[...fromHere].filter(([c, o]) => c !== key && isEqual(o)).map(([c]) => c)];
+  return [key, ...home.otherTimes(key)];
 }
 
 export const noPath = (a) => ({ hash: a.hash, id: a.id, nome: a.nome, mime: a.mime, tamanho: a.tamanho, em: a.em, ...(a.rotulo ? { rotulo: a.rotulo } : {}), ...(a.dia ? { dia: a.dia } : {}) });

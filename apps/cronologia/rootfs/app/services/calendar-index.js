@@ -158,6 +158,20 @@ export const CalendarIndex = (Base) => class extends Base {
     if (t && t.poll) this.track(id);
   }
 
+  /**
+   * As séries dos outros horários de um remédio (cada horário é um evento: o mesmo nome e quem toma, no mesmo calendário). A receita de um serve a
+   * todos (services/attachments.js), e fica com um deles quando o horário dela sai (data/swap-event.js).
+   */
+  otherTimes(key) {
+    const cal = key.split("|")[0];
+    const fromHere = new Map();
+    for (const o of this.occurrences()) if (o.cal === cal && o.k.kind === "remedio") fromHere.set(`${o.cal}|${o.raw.uid || o.raw.summary}`, o);
+    const target = fromHere.get(key);
+    if (!target) return [];
+    const isEqual = (o) => foldText(o.raw.summary) === foldText(target.raw.summary) && foldText(o.k.who || "") === foldText(target.k.who || "");
+    return [...fromHere].filter(([c, o]) => c !== key && isEqual(o)).map(([c]) => c);
+  }
+
   /** All model occurrences of the followed calendars. */
   *occurrences() {
     for (const cal of this.tracked.keys()) {
