@@ -321,8 +321,9 @@ export async function sendChat(text, speech) {
   } catch (e) {
     if (CH !== s) return;
     s.msgs = before && s.msgs.filter(m => m !== temp);  // as de antes não tinham vindo: a frase continua ali
-    s.texto = text; // o que foi escrito (ou falado) volta para o campo, para mandar de novo
-    if (attachments.length) s.anexos = attachments;
+    // o que foi escrito (ou falado) volta para o campo, para mandar de novo, com o que a pessoa escreveu enquanto esperava embaixo
+    s.texto = [text, s.texto].filter(x => x.trim()).join('\n');
+    s.anexos = [...attachments, ...s.anexos];
     s.erro = e.message || 'Não consegui falar com a IA.';
   }
   s.enviando = false;

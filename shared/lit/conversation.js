@@ -109,8 +109,10 @@ export const ConversationBase = (Base) =>
         if (out.caminhos) actions.push(...chatPaths(out.caminhos, this._screenMap())); // «Como faço para…?»
         this._setChat({ messages: [...this._chatState().messages, { role: "ia", text: out.reply || "", actions }], busy: false });
       } catch (err) {
-        // the files come back, to send again
-        this._setChat({ busy: false, error: this._says(err, "A IA não respondeu. Tente de novo."), ...(files.length ? { files, messages: this._chatState().messages.filter((m) => m !== mine) } : {}) });
+        // com arquivos, a mensagem sai da conversa e volta inteira para a caixa, com o que a pessoa escreveu enquanto esperava embaixo
+        const now = this._chatState();
+        const back = { files: [...files, ...(now.files || [])], draft: [text, now.draft || ""].filter((x) => x.trim()).join("\n"), messages: now.messages.filter((m) => m !== mine) };
+        this._setChat({ busy: false, error: this._says(err, "A IA não respondeu. Tente de novo."), ...(files.length ? back : {}) });
       }
       this._chatScroll = true;
     }

@@ -629,6 +629,20 @@ class More(unittest.TestCase):
         pg.click("[data-a=add-codigo]")
         self.saw(pg, "Não consegui abrir a câmera. Você pode escolher uma foto ou escrever o número do código.")
 
+    def test_o_envio_que_falha_nao_apaga_o_que_foi_escrito_enquanto_esperava(self):
+        held = []
+        pg = self.open_(before=lambda p: p.route("**/api/conversa", lambda r: held.append(r) if r.request.method == "POST" else r.continue_()))
+        pg.click("#app .chat-top")
+        pg.fill("#conv-text", "o que ver hoje?")
+        pg.click(".page-sheet [data-a=conv-enviar]")
+        pg.wait_for_function("() => document.querySelector('#conv-text').value === ''")
+        pg.fill("#conv-text", "e amanhã?")
+        while not held:
+            pg.wait_for_timeout(20)
+        held.pop().fulfill(status=500, json={"erro": "A IA não respondeu."})
+        self.saw(pg, "A IA não respondeu.")
+        self.assertEqual(pg.input_value("#conv-text"), "o que ver hoje?\ne amanhã?")
+
     def test_no_painel_do_home_assistant(self):
         """Dentro do painel do Home Assistant (um quadro na mesma origem): o tema de lá e os caminhos que ele passa
         (home-assistant/properties): /buscar/visto abre o Buscar no Visto, /sobre o Sobre."""

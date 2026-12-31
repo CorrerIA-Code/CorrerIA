@@ -658,7 +658,7 @@ describe("chat: every case of what goes to the AI", () => {
     assert.equal(c.tarefas_total, 2);
   });
 
-  it("with files, by POST, the names in the conversation; failing, the files come back to send again", async () => {
+  it("with files, by POST, the names in the conversation; failing, the files and the text come back to send again", async () => {
     const sent = [];
     const api = fakeApi({ chat: (b) => (sent.push(b), Promise.reject(new Error(""))) });
     const p = new Panel({ api });
@@ -670,6 +670,17 @@ describe("chat: every case of what goes to the AI", () => {
     assert.equal(st.error, "A IA não respondeu. Tente de novo.");
     assert.equal(st.files.length, 1, "the file comes back");
     assert.ok(!st.messages.some((m) => m.text === "Quanto é?"), "and the message leaves, to be sent again");
+    assert.equal(st.draft, "Quanto é?", "with what was asked back in the box");
+    // o que a pessoa escreveu enquanto esperava fica embaixo; sem arquivos, a pergunta fica na conversa e a caixa não muda
+    const sending = p._chatSend("Quanto é?");
+    p._setChat({ draft: "E a de luz?" });
+    await sending;
+    assert.equal(p._chatState().draft, "Quanto é?\nE a de luz?");
+    p._setChat({ files: [], draft: "" });
+    const alone = p._chatSend("Oi");
+    p._setChat({ draft: "Outra" });
+    await alone;
+    assert.deepEqual([p._chatState().draft, p._chatState().messages.at(-1).text], ["Outra", "Oi"]);
   });
 });
 

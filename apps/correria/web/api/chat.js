@@ -132,7 +132,9 @@ export async function sendConversation(text, to, undo, voiced) {
     }
     c.lista = undefined;  // a lista muda (a conversa nova entra, a de agora sobe)
   } catch (err) {
-    if (c.troca === swap) { c.msgs = c.msgs.slice(0, -1); c.texto = text; c.anexos = attachments; }
+    if (c.troca === swap) {  // volta para a caixa, com o que a pessoa escreveu enquanto esperava embaixo
+      c.msgs = c.msgs.slice(0, -1); c.texto = [text, c.texto].filter(x => x.trim()).join('\n'); c.anexos = [...attachments, ...c.anexos];
+    }
     toast(err.message);
   }
   c.enviando = false;
