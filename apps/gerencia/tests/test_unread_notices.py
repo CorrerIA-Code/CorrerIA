@@ -340,7 +340,7 @@ class House(WithServer):
     def test_the_text_never_leaves(self):
         S.purchase_arrived(notice("Passou R$ 32,40 no cartão 5162 3456 7890 1234 CPF 123.456.789-00: PADARIA SEGREDO"))
         self.assertTrue(self.waiting())
-        secret = re.compile("segredo|32,40|32.4|5162|123.456", re.I)
+        secret = re.compile(r"segredo|32,40|32\.4|5162|123\.456", re.I)
         d = S.load()
         out = {
             "os dados da tela": json.dumps(d, ensure_ascii=False), "o Exportar em planilha": S.generate_csv(d).decode("utf-8", "ignore"), "o CSV": S.generate_entries_csv(d).decode("utf-8", "ignore"),
