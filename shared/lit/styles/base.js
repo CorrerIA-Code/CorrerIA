@@ -230,11 +230,8 @@ export const baseStyles = css`
   }
   .toast span {
     min-width: 0;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    line-height: 1.35;
+    overflow-wrap: anywhere;
+    line-height: 1.35; /* sem limite de linhas: o fim da frase é o que fazer */
   }
   /* with a sheet open, the bottom is the sheet's buttons (Salvar, Limpar…): the toast goes to the top */
   .toast.has-sheet {

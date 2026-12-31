@@ -19,6 +19,10 @@ const ruleDef = (selector, src = css) => {
   return src.slice(i, src.indexOf("}", i));
 };
 
+it("o aviso de baixo mostra a frase inteira: o fim dela, que diz o que fazer, não é cortado", () => {
+  assert.doesNotMatch(ruleDef(".toast span"), /line-clamp|overflow: hidden|text-overflow|max-height/);
+});
+
 describe("o nome de quem abriu a tela", () => {
   it("chega com o acento, como o Ingress manda (UTF-8)", async () => {
     const { userName } = await lib("shared/session.js");

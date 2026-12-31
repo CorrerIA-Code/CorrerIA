@@ -171,7 +171,6 @@ describe("2.177.0: o nome principal de uma linha sai inteiro", () => {
       "styles.js .lnk span",
       "styles.js .row .hint",
       "styles.js .select",
-      "styles.js .toast span",
       "styles.js .topbar .title",
       "styles.js > .flabel[data-val]::before",
       "styles.js > .tag",
