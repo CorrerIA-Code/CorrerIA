@@ -94,7 +94,7 @@ export const CalendarIndex = (Base) => class extends Base {
           const read = () => this.fetchRange(id, start, end).then((evs) => this.chegou(id, t, evs)).catch(() => {});
           read();
           t.poll = setInterval(read, 120000);
-        }
+        } else if (!t.poll) t.refused = true; // o Home Assistant ainda abrindo as integrações, ou sem resposta: o tick tenta de novo
       },
     );
   }

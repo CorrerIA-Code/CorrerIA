@@ -136,9 +136,10 @@ export class Home extends People(CalendarIndex(PhoneNotices(MarkDone(Maintenance
   }
 
   tick() {
-    // A new day: move the followed window.
+    // A new day: move the followed window. E o calendário que o Home Assistant não deixou seguir (reiniciando), quando ele aparece: sem isto, a agenda
+    // dele ficava parada até a meia-noite
     const day = toIsoDay(new Date());
-    for (const [id, t] of this.tracked) if (t.day !== day) this.track(id);
+    for (const [id, t] of this.tracked) if (t.day !== day || (t.refused && this.ha.ready && this.calState().has(id))) this.track(id);
     // O Restaurar está pondo os eventos nos calendários: sem as marcações deles, uma dose tomada avisaria de novo
     if (this.quieto) return;
     if (this.ha.ready) this.trocas.finish(); // A troca de evento que ficou no meio acaba (data/swap-event.js)

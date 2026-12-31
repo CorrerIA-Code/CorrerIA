@@ -2570,6 +2570,24 @@ describe("Home.start: the events of the Home Assistant, the people when it is re
     assert.equal(home.leu("calendar.saiu"), false);
   });
 
+  it("o calendário que o Home Assistant não deixou seguir, reiniciando, é seguido quando aparece, e não só no dia seguinte", () => {
+    const { home, ha } = setup();
+    const subs = [];
+    ha.subscribe = (msg, onEvent, onError) => (subs.push({ msg, onEvent, onError }), { unsubscribe() {} });
+    const states = home.calState();
+    states.delete(CAL);
+    home.track(CAL);
+    subs[0].onError({ code: "not_found", message: "Calendar entity not found" });
+    home.tick();
+    assert.equal(subs.length, 1, "ainda não existe");
+    states.set(CAL, { state: "off", attributes: { supported_features: 7 } });
+    home.tick();
+    assert.equal(subs.length, 2);
+    home.tick();
+    assert.equal(subs.length, 2, "agora é seguido");
+    subs[1].onEvent({ events: [garbage()] });
+    assert.equal(home.tracked.get(CAL).events.length, 1);
+  });
   it("an old Home Assistant without the live calendar: read by the REST every 2 minutes (the dates as they come)", async () => {
     const s = setup();
     let error;

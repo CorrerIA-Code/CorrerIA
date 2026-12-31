@@ -10,6 +10,7 @@ import { PLENTY, POINTS_MAX } from "../helpers/plenty.js";
 import { NAME } from "../shared/text-sizes.js";
 
 const DAY = 86400000;
+const FOLLOW_AGAIN = 60000;
 /** How the ResolvIA keys its points: the task name, folded. */
 export const taskKey = (s) => foldText(s).replace(/\s+/g, " ");
 /** The rooms the ResolvIA shares (null when it does not use them). */
@@ -108,6 +109,7 @@ export class TodoLists {
     this.states = new Map(); // todo.x -> state
     this.items = new Map(); // todo.x -> items
     this.subs = new Map(); // todo.x -> {sub, poll}
+    this.unfollowed = new Map(); // todo.x -> por que o Home Assistant não deixou seguir (dito uma vez no registro)
   }
 
   /** A to-do list appeared, changed or went away (from get_states / state_changed). */
@@ -136,6 +138,7 @@ export class TodoLists {
     s.sub = this.ha.subscribe(
       { type: "todo/item/subscribe", entity_id: id },
       (ev) => {
+        this.unfollowed.delete(id);
         this.items.set(id, (ev && ev.items) || []);
         this.onChange();
       },
@@ -152,9 +155,20 @@ export class TodoLists {
               .catch(() => {});
           read();
           s.poll = setInterval(read, 120000);
-        } else if (err) this.log.warn(`Não consegui acompanhar ${id}: ${err.message}`);
+        } else if (err && !s.poll) this.followLater(id, s, err);
       },
     );
+  }
+
+  /** O Home Assistant não deixou seguir a lista (a integração dela ainda abrindo, ou sem resposta): tenta de novo de minuto em minuto, enquanto ela existir. */
+  followLater(id, s, err) {
+    if (this.unfollowed.get(id) !== err.message) this.log.warn(`Não consegui acompanhar ${id}: ${err.message}`);
+    this.unfollowed.set(id, err.message);
+    setTimeout(() => {
+      if (this.subs.get(id) !== s) return; // saiu, ou já é seguida de novo
+      this.subs.delete(id);
+      this.sync();
+    }, FOLLOW_AGAIN).unref?.();
   }
 
   /** After a change made here on a polled list. */

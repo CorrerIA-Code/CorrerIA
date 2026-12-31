@@ -85,6 +85,22 @@ describe("Todos: following the lists", () => {
     assert.equal(t.subs.has("todo.casa"), false);
     assert.equal(changes.length, 2);
   });
+  it("a lista que o Home Assistant não deixou seguir (a integração ainda abrindo) é tentada de novo, e só um aviso vai para o registro", async () => {
+    mock.timers.enable({ apis: ["setTimeout"] });
+    const ha = fakeHA({ subscribeError: { code: "not_found", message: "Entity not found" } });
+    const { t } = make({ ha });
+    t.setState("todo.casa", state("Casa"));
+    await flushPromises();
+    mock.timers.tick(60000);
+    await flushPromises();
+    assert.equal(ha.subs.length, 2);
+    assert.equal(t.log.lines.length, 1);
+    ha.subs[1].onEvent({ items: [{ uid: "a", summary: "Regar" }] });
+    assert.equal(t.items.get("todo.casa").length, 1);
+    t.setState("todo.casa", null);
+    mock.timers.tick(120000);
+    assert.equal(ha.subs.length, 2, "saiu do Home Assistant: não tenta mais");
+  });
   it("older Home Assistant (no todo/item/subscribe): reads the list now and every 2 minutes", async () => {
     mock.timers.enable({ apis: ["setInterval"] });
     const ha = fakeHA({ subscribeError: { code: "unknown_command", message: "Unknown command." }, list: { "todo.casa": [{ uid: "a", summary: "x" }] } });
