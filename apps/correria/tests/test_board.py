@@ -1398,6 +1398,8 @@ class TestBoards179(unittest.TestCase):
         self.assertEqual(Q.model_rows("plantas", self.HOME, {}),
                          [{"nome": "Pedem água", "valor": "1 de 2", "destaque": True}, {"nome": "Samambaia", "valor": "18% · regar", "n": 18.0, "de": 100, "tom": "atrasado"}, {"nome": "Cacto", "valor": "40%", "n": 40.0, "de": 100}])
         self.assertEqual(Q._doorbell(self.HOME, {}, self.NOW), [{"nome": "Campainha do portão", "valor": "hoje 20:30"}])
+        old = lambda st: Q._doorbell([{"entity_id": "binary_sensor.campainha", "state": st, "last_changed": self.NOW.isoformat(), "attributes": {"friendly_name": "Campainha"}}], {}, self.NOW)[0]["valor"]  # noqa: E731
+        self.assertEqual((old("off")[:4], old("unavailable")), ("hoje", "sem resposta"), "a hora em que ela ficou sem sinal não é a do toque")
         self.assertEqual(Q._sun(self.HOME, {}, self.NOW), [{"nome": "Agora", "valor": "de noite", "destaque": True}, {"nome": "Nasce", "valor": "amanhã 05:05"},
                                                              {"nome": "Põe", "valor": "amanhã 19:40"}])
         for t in ("alertas", "ar_casa", "internet", "celulares", "plantas", "campainha", "sol", "agua_hoje", "energia_mes"):

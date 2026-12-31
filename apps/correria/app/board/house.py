@@ -626,7 +626,7 @@ def _doorbell(states, map_data, now=None):
         if eid.startswith("event.") and (a.get("device_class") == "doorbell" or "campainha" in name or "doorbell" in name):
             when = _time_of(s.get("state"), now)
         elif eid.startswith("binary_sensor.") and ("campainha" in name or "doorbell" in name):
-            when = "tocando agora" if s.get("state") == "on" else _time_of(s.get("last_changed"), now)
+            when = "tocando agora" if s.get("state") == "on" else _time_of(s.get("last_changed"), now) if _alive(s) else "sem resposta"
         else:
             continue
         out.append({"nome": settings._name_of(s), "valor": when or "ainda não tocou"})
