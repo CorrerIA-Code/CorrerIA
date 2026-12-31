@@ -1,6 +1,7 @@
 // Os pontos das tarefas, que vão para a pontuação do CronologIA.
 import { GivenKeys } from "../integrations/scoreboard.js";
 import { opens } from "../shared/access.js";
+import { NAME } from "../shared/text-sizes.js";
 import { log } from "../shared/http.js";
 import { SHARE_DIR, store, ha, historyLog, scoreboard } from "./context.js";
 import { messagesLeft } from "./alerts.js";
@@ -66,7 +67,7 @@ export async function pointsDone(msg) {
   }
   if (!plan.who) return plan;
   const { mirrored, ...out } = plan;
-  await sendPoints({ acao: "somar", chave: plan.key, quem: plan.who, pontos: plan.points, titulo: String(msg.summary || "Tarefa").slice(0, 120) });
+  await sendPoints({ acao: "somar", chave: plan.key, quem: plan.who, pontos: plan.points, titulo: String(msg.summary || "Tarefa").slice(0, NAME) });
   givenKeys.dar(task, plan.key);
   historyLog.quem(msg.entity_id, String(msg.uid), plan.who); // O mesmo quem do Extrato, no Concluídas por pessoa
   log.info(`+${plan.points} para ${plan.who}: ${msg.summary}${mirrored ? " (CronologIA)" : ""}`);
