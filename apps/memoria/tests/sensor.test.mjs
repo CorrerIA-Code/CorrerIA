@@ -28,7 +28,11 @@ test("às 09:30: o Mercado, com a folha do horário das 09:00, desde 09:00; o pr
   });
 });
 
-test("às 06:00 (a manhã do Mercado, sem folha com horário): a folha mudada por último", () => {
+test("às 06:00 (a manhã do Mercado, sem folha com horário): a última folha, a mesma que o Agora abre, também com uma antiga mudada depois", () => {
+  const data = home();
+  data.pages.find((p) => p.id === "pg000000001").updated = local(2026, 11, 8, 5, 30).getTime();
+  assert.equal(new Sensor({ store: store(data), log: fakeLog() }).state(local(2026, 11, 8, 6, 0)).attributes.pagina_id, "pg000000002");
+  assert.equal(new ExtraSensors({ store: store(data), log: fakeLog() }).states(local(2026, 11, 8, 4, 0))["sensor.memoria_proximo"].attributes.titulo, "Churrasco do Beto");
   const a = new Sensor({ store: store(), log: fakeLog() }).state(local(2026, 11, 8, 6, 0));
   assert.equal(a.state, "Mercado");
   assert.equal(a.attributes.desde, "05:00");

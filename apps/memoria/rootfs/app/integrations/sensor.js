@@ -22,10 +22,12 @@ const forPanel = (text) =>
     .join("\n")
     .trim();
 
-/** The sheet of an entry of the schedule: its own, or the block's changed last. */
+const byCreated = (a, b) => a.created - b.created || (a.id < b.id ? -1 : 1);
+
+/** The sheet of an entry of the schedule: its own, or the block's last one, the one the Agora opens (_lastPad of the screen, markOnNow of the tools). */
 function sheetOf(store, data, main, block) {
   let page = main && main.page ? store.page(main.page) : null;
-  if (!page && block) page = data.pages.filter((p) => p.block === block.id).sort((a, b) => b.updated - a.updated)[0] || null;
+  if (!page && block) page = data.pages.filter((p) => p.block === block.id).sort(byCreated).at(-1) || null;
   return page;
 }
 
@@ -51,11 +53,7 @@ export class Sensor {
     const nxt = nextAfter(entries, min);
     const period = periodAt(min, periodTimes(data));
     const block = cur ? this.store.block(cur.main.block) : null;
-    let page = cur && cur.main.page ? this.store.page(cur.main.page) : null;
-    if (!page && block) {
-      const pages = data.pages.filter((p) => p.block === block.id).sort((a, b) => b.updated - a.updated);
-      page = pages[0] || null;
-    }
+    const page = sheetOf(this.store, data, cur && cur.main, block);
     const nextBlock = nxt ? this.store.block(nxt.main.block) : null;
     const text = page ? forPanel(page.text) : "";
     return {
