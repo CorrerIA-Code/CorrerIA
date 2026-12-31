@@ -21,10 +21,10 @@ ALL_SENSORS = ("sensor.gerencia_patrimonio", "sensor.gerencia_meu", "sensor.gere
             "sensor.gerencia_saidas_mes", "sensor.gerencia_ia_hoje", "sensor.gerencia_bens",
             "sensor.gerencia_proxima_conta", "binary_sensor.gerencia_conta_vencida",
             "sensor.gerencia_saldo_previsto_mes", "sensor.gerencia_renda_comprometida")
-# O último estado visto (desligar apaga os sensores uma vez), os sensores das faturas já criados (um por cartão) e a vez da última
+# O último estado visto (desligar apaga os sensores uma vez; o dos bens, quando eles se desligam), os sensores das faturas já criados (um por cartão) e a vez da última
 # publicação: cada salvar publica numa thread, e uma de dados mais velhos que chega depois não publica por cima. pub: os mandados na última
 # publicação; visto: a última conferida de que estão lá
-_sensors = {"ligado": None, "faturas": set(), "vez": 0, "publicada": 0, "pub": set(), "visto": 0.0}
+_sensors = {"ligado": None, "bens": None, "faturas": set(), "vez": 0, "publicada": 0, "pub": set(), "visto": 0.0}
 CHECK_SENSORS = 300  # a cada 5 minutos, um GET do primeiro mandado: o Home Assistant que reiniciou esquece todos
 _sensors_lock = threading.Lock()
 
@@ -104,6 +104,9 @@ def publish_app_sensors(d):
     statements = {e for e in accounts if e.startswith("sensor.gerencia_fatura_")}
     for ent in sorted(_sensors["faturas"] - statements):  # um cartão que saiu (ou mudou de nome): o sensor dele some
         _delete_sensor(ent)
+    if b.get("desligado") and _sensors["bens"] is not False:  # sem os Bens no InventarIA, o deles não fica com o valor velho; sem resposta, fica com o último
+        _delete_sensor("sensor.gerencia_bens")
+    _sensors["bens"] = not b.get("desligado")
     _sensors["faturas"] = statements
     for ent, body in bodies.items():
         req = urllib.request.Request(

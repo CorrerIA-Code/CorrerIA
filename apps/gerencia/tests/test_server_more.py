@@ -150,6 +150,13 @@ class TestSensors(unittest.TestCase):
         self.assertEqual(s["sensor.gerencia_terceiros"]["attributes"]["por_pessoa"], {"Carla": 300})
         self.assertEqual(s["sensor.gerencia_saldo_caixa"]["state"], 200)
         self.assertEqual(s["sensor.gerencia_bens"]["attributes"]["itens"], 3)
+        # sem resposta do InventarIA, o sensor dos bens fica com o último valor; com os bens desligados, ele some, e não fica com o valor velho
+        Replacing(self, assets_state=lambda d, force=False: {"ok": False, "motivo": "fora"})
+        S.publish_app_sensors(d)
+        self.assertNotIn("sensor.gerencia_bens", self.sent("DELETE"))
+        Replacing(self, assets_state=lambda d, force=False: {"ok": False, "desligado": True})
+        S.publish_app_sensors(d)
+        self.assertIn("sensor.gerencia_bens", self.sent("DELETE"))
         self.assertEqual(self.ha.requests[0][2]["Authorization"], "Bearer token-teste")
 
     # A próxima conta, a conta vencida e a fatura de cada cartão
