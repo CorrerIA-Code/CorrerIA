@@ -38,6 +38,8 @@ describe("um jogo da resposta", () => {
   });
   it("sem o horário certo ou adiado, no dia todo; o cancelado e o que veio pela metade ficam de fora", () => {
     assert.equal(cleanMatch(match(1, "2027-01-09T00:00:00Z", { status: "SCHEDULED" })).hora, false);
+    const dayOf = (utc, status) => new Date(cleanMatch(match(1, utc, { status })).quando).getDate();
+    assert.deepEqual([dayOf("2027-01-09T00:00:00Z", "SCHEDULED"), dayOf("2027-01-09T00:00:00Z", "TIMED"), dayOf("2027-01-09T00:30:00Z", "SCHEDULED")], [9, 8, 8], "sem a hora confirmada, vale o dia escrito (saía no dia 8)");
     assert.deepEqual([cleanMatch(match(1, "2027-01-09T19:00:00Z", { status: "POSTPONED" }))].map((m) => [m.situacao, m.hora]), [["adiado", false]]);
     for (const bad of [null, match(1, "2027-01-09T19:00:00Z", { status: "CANCELLED" }), match(1, "ontem"), match("1", "2027-01-09T19:00:00Z"), match(1, "2027-01-09T19:00:00Z", { awayTeam: { id: null, name: null } })]) assert.equal(cleanMatch(bad), null);
     assert.equal(cleanMatch(match(1, "2027-01-09T19:00:00Z", { competition: { code: "XX", name: "Copa de Teste" } })).campeonato, "Copa de Teste");
