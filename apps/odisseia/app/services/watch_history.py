@@ -547,7 +547,7 @@ def overdue(already, has_stopped, who):
     return [p for p in who if p in already["quem"] and has_stopped[:2] > tuple(R.where_stopped(already, p))]
 
 
-TOUCHES = ("situacao", "visto_em", "temp", "ep", "cada", "quem", "atualizado")
+TOUCHES = ("situacao", "visto_em", "temp", "ep", "cada", "quem", "atualizado", "terminar")
 
 
 def _fields(t):
@@ -620,7 +620,7 @@ def remove(d, reg):
     by_id, came_back_list = {t["id"]: t for t in d["titulos"]}, 0
     for m in reg["mudados"]:
         t = by_id.get(m["id"])
-        if t and _fields(t) == m["depois"]:
+        if t and _fields(t) == {**({"terminar": t["terminar"]} if "terminar" in t else {}), **m["depois"]}:  # a importação de antes não guardava o terminar
             t.pop("cada", None)
             t.update(m["antes"])
             came_back_list += 1

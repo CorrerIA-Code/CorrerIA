@@ -259,6 +259,14 @@ class Import(Base):
         self.assertIsNone(self.name("A Grande Viagem")["visto_em"])
         self.assertEqual(self.name("Mar de Estrelas")["ep"], 3)
 
+    def test_o_desfazer_traz_de_volta_o_dia_de_terminar(self):
+        self.home(tit(1, "serie", "Casa no Morro", tmdb=204, situacao="quero", terminar="2026-12-20", temporadas=[{"n": 1, "episodios": 2}], ultimo={"temp": 1, "ep": 2, "data": "2020-01-01"}))
+        self.read(HISTORY)
+        r = self.write()["ultima"]
+        self.assertEqual((self.name("Casa no Morro")["situacao"], self.name("Casa no Morro")["terminar"]), ("visto", ""))
+        self.assertEqual(self.action("desfazer", id=r["id"])[1]["voltaram"], 1)
+        self.assertEqual((self.name("Casa no Morro")["situacao"], self.name("Casa no Morro")["terminar"]), ("quero", "2026-12-20"))
+
     def test_o_que_foi_escrito_a_mao_nao_repete(self):
         self.home(tit(1, "filme", "A grande viagem", situacao="quero", criado="2024-01-01T10:00:00", notas="Do Beto"), tit(2, "serie", "Casa no Morro", situacao="quero"))
         p = self.read(HISTORY)
