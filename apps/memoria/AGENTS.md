@@ -16,7 +16,7 @@ categorias, de quem é cada bloco, arquivar, Relatório em PDF, leitura por IA, 
 - **Os dados** ficam no banco `/data/memoria.db`, só pelo `shared/node/database.js`.
 - **Quem abre**: a casa toda (`panel_admin: false`), conferido a cada pedido da tela e na ligação `/ws` (`shared/node/access.js`; na tela, `shared/lit/access.js`).
   **Uma rota nova da tela entra no `fromScreen`, depois da barreira** (`acesso.entrar`); o caminho para outro app vai pelo `ofPerson`.
-- **Só quem administra** importa, restaura e apaga tudo (`adminsOnly`; na tela, `_administra`).
+- **Só quem administra** importa, restaura e apaga tudo (`adminsOnly`; na tela, `_manages`).
 
 ## Rodar no computador
 
@@ -31,7 +31,7 @@ Sem servidor: a prévia que o build faz em `preview/`. As capturas do README: `t
 ## O que mais escapa aqui
 
 - **O que se escreve numa folha nunca se perde**: tudo passa pelo `frontend/src/core/save.js` (`SaveMixin`).
-- **Só eu vejo**: o bloco com `so` só existe para aquele login. O que a tela pede usa `vistos(store.data, uid)`; uma lista, busca, ferramenta ou
+- **Só eu vejo**: o bloco com `so` só existe para aquele login. O que a tela pede usa `seenItems(store.data, uid)`; uma lista, busca, ferramenta ou
   relatório novo também.
 - **A senha do Wi-Fi é segredo da casa**: fica no `data.wifi`, e quem mostra ou manda o texto de uma folha para fora tira a marca dela e a das fotos.
 - **Apagar** passa sempre pelo `store.deletePage` e pelo `store.deleteBlock`, que guardam a cópia.
