@@ -264,7 +264,7 @@ export const MarksMixin = (Base) =>
           older.total = (older.total ?? older.value ?? 0) + (c.valor || 0);
           continue;
         }
-        out.push({ id: c.id, source: "gerencia", title: c.descricao, value: c.valor, due: c.vencimento, paid: !!c.pago, overdue, sub: c.tipo === "fatura" ? plural(c.itens || 0, "compra", "compras") : c.categoria || "", ...(plan ? { plan } : {}), c });
+        out.push({ id: c.id, source: "gerencia", title: c.descricao, value: c.valor, due: c.vencimento, paid: !!c.pago, busy: !!(this._paying && this._paying.has(c.id)), overdue, sub: c.tipo === "fatura" ? plural(c.itens || 0, "compra", "compras") : c.categoria || "", ...(plan ? { plan } : {}), c });
         if (overdue) lateByName.set(c.descricao, out.at(-1));
       }
       for (const b of ix.bills || []) {
@@ -376,12 +376,22 @@ export const MarksMixin = (Base) =>
       }
     }
 
-    /** dia: a conta do GerencIA foi paga num dia que já passou; sem ele, hoje. */
+    /** dia: a conta do GerencIA foi paga num dia que já passou; sem ele, hoje. O segundo toque, antes da resposta, espera pelo primeiro. */
     async _pay(b, day = "") {
       if (b.source === "cal") return this._check(b.item, "conta");
-      try {
-        b.busy = true;
+      const paying = this._paying || (this._paying = new Map());
+      if (!paying.has(b.id)) {
+        paying.set(b.id, this._payInGerencia(b, day).finally(() => {
+          paying.delete(b.id);
+          this.requestUpdate();
+        }));
         this.requestUpdate();
+      }
+      return paying.get(b.id);
+    }
+
+    async _payInGerencia(b, day) {
+      try {
         await (day ? this.api.payBill(b.id, 0, day) : this.api.payBill(b.id));
         (this._paidNow || (this._paidNow = new Set())).add(b.id);
         this._haptic("success");

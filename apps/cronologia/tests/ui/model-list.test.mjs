@@ -178,6 +178,22 @@ describe("models: Contas a pagar on the Agora", () => {
     assert.ok(!new App({ home: { gerencia: g } })._billsList().some((b) => b.id === "velha"));
   });
 
+  it("the Paguei of the GerencIA stays off until the answer: two taps pay once", async () => {
+    const answers = [];
+    const api = fakeApi({ payBill: () => new Promise((ok) => answers.push(ok)) });
+    const a = new App({ home: { gerencia: GER() }, api });
+    const pay = () => controls(a._renderBillsPanel()).filter((c) => c.text === "Paguei")[0];
+    const first = pay().on.click();
+    const whileSaving = pay().attrs;
+    const second = a._pay(a._billsList()[0]);
+    await tick();
+    for (const answer of answers) answer();
+    await Promise.all([first, second]);
+    assert.deepEqual([api.calls, a.toasts], [[["payBill", "luz"]], ["Luz: paga no GerencIA"]]);
+    assert.match(whileSaving, /disabled/, "drawn again while it saves: off");
+    assert.doesNotMatch(pay().attrs, /disabled/, "and back when it ends");
+  });
+
   it("each thing that fails says why", async () => {
     const bad = new App({ api: fakeApi({ payBill: new Error("fora do ar"), unpayBill: new Error("fora do ar") }) });
     await bad._pay({ id: "luz", title: "Luz", source: "gerencia" });
