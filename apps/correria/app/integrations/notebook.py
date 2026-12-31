@@ -11,6 +11,7 @@ O que vai: o Resumo do mês (dia 1, às 6 h), o `notebook_guardar` da Conversa e
 `share/correria/notebook/estado.json` (o contrato no contract-google.md, na skill ai-standards). O mesmo conteúdo com o mesmo título
 nunca vai duas vezes (sha256); as criações respeitam o tanto por minuto da tabela e o 429. Quem diz que o notebook está cheio é o Google: o cartão
 guarda com quantas fontes foi (cheio_em), e o próximo envio que der certo tira."""
+import functools
 import glob
 import hashlib
 import http.client
@@ -27,7 +28,7 @@ from datetime import datetime
 import contextlib
 
 from data import tables
-from shared import ai_errors, api_versions, safe_files
+from shared import ai_errors, api_versions, key_domains, safe_files
 
 API = "https://notebook.googleapis.com/{v}"
 UPLOAD = "https://notebook.googleapis.com/upload/{v}"
@@ -155,7 +156,7 @@ class Notebook:
                  token=TOKEN, discovery=DISCOVERY, is_enabled=None):
         self.file, self.share_dir, self.log = file, share_dir, log
         self.is_enabled = is_enabled or (lambda: True)  # a chave do cartão (no servidor, o notebook_on do config)
-        self.open_ = open_ or urllib.request.urlopen
+        self.open_ = open_ or functools.partial(key_domains.open_with_key, "google")
         self.now, self.snooze = now, snooze
         self.api, self.upload, self.token_url, self.discovery = api, upload, token, discovery
         self.lock = threading.RLock()

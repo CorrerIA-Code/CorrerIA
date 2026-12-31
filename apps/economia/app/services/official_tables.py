@@ -10,7 +10,7 @@ from helpers import dates
 from matching import barcodes
 import settings
 from services import allergy_rules
-from shared import ai_errors, api_versions, browser_agent, google_limits, live_tables, model_lifecycle, open_facts, outside_pages, robot_walls, sensor_lists, suggested_names
+from shared import ai_errors, api_versions, browser_agent, google_limits, key_domains, live_tables, model_lifecycle, open_facts, outside_pages, robot_walls, sensor_lists, suggested_names
 from stores import store_list
 
 STATES = frozenset("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
@@ -68,7 +68,7 @@ def check_popular_pharmacy(data):
 
 
 ADDRESSES = "service-addresses"
-DOMAINS = {"anp_prices": "www.gov.br", "cmed_prices": "www.gov.br", "rdap_list": "iana.org", "viacep": "viacep.com.br", "brasilapi": "brasilapi.com.br", open_facts.ADDRESS: open_facts.DOMAIN}
+DOMAINS = key_domains.addresses("anp_prices", "cmed_prices", "rdap_list", "viacep", "brasilapi", open_facts.ADDRESS)
 PAGES = {"popular_pharmacy_search": "saude.gov.br"}  # as que a tela só abre
 MAP_SERVERS = ("overpass", "overpass_spare")
 # quem pode receber a pergunta do mapa. O overpass-api.de pede para um aplicativo não usar: está aqui só para a tabela poder voltar a ele se isso mudar

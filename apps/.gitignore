@@ -19,6 +19,8 @@
 /correria/app/shared/http_app.py
 /correria/app/shared/internet.py
 /correria/app/shared/kept_copies.py
+/correria/app/shared/key-domains.json
+/correria/app/shared/key_domains.py
 /correria/app/shared/late_call.py
 /correria/app/shared/live_tables.py
 /correria/app/shared/manual.py
@@ -248,6 +250,8 @@
 /cronologia/rootfs/app/shared/how-to-pages.js
 /cronologia/rootfs/app/shared/http.js
 /cronologia/rootfs/app/shared/kept-copies.js
+/cronologia/rootfs/app/shared/key-domains.js
+/cronologia/rootfs/app/shared/key-domains.json
 /cronologia/rootfs/app/shared/live-tables.js
 /cronologia/rootfs/app/shared/manual.js
 /cronologia/rootfs/app/shared/moved-app.js
@@ -360,10 +364,13 @@
 /economia/app/shared/database.py
 /economia/app/shared/dates.py
 /economia/app/shared/google_limits.py
+/economia/app/shared/home_country.py
 /economia/app/shared/house_numbers.py
 /economia/app/shared/http_app.py
 /economia/app/shared/internet.py
 /economia/app/shared/kept_copies.py
+/economia/app/shared/key-domains.json
+/economia/app/shared/key_domains.py
 /economia/app/shared/late_call.py
 /economia/app/shared/live_tables.py
 /economia/app/shared/manual.py
@@ -492,6 +499,8 @@
 /gerencia/app/shared/http_app.py
 /gerencia/app/shared/internet.py
 /gerencia/app/shared/kept_copies.py
+/gerencia/app/shared/key-domains.json
+/gerencia/app/shared/key_domains.py
 /gerencia/app/shared/late_call.py
 /gerencia/app/shared/live_tables.py
 /gerencia/app/shared/manual.py
@@ -628,10 +637,13 @@
 /inventaria/app/shared/database.py
 /inventaria/app/shared/dates.py
 /inventaria/app/shared/google_limits.py
+/inventaria/app/shared/home_country.py
 /inventaria/app/shared/house_numbers.py
 /inventaria/app/shared/http_app.py
 /inventaria/app/shared/internet.py
 /inventaria/app/shared/kept_copies.py
+/inventaria/app/shared/key-domains.json
+/inventaria/app/shared/key_domains.py
 /inventaria/app/shared/late_call.py
 /inventaria/app/shared/live_tables.py
 /inventaria/app/shared/manual.py
@@ -934,6 +946,8 @@
 /odisseia/app/shared/http_app.py
 /odisseia/app/shared/internet.py
 /odisseia/app/shared/kept_copies.py
+/odisseia/app/shared/key-domains.json
+/odisseia/app/shared/key_domains.py
 /odisseia/app/shared/late_call.py
 /odisseia/app/shared/live_tables.py
 /odisseia/app/shared/manual.py
@@ -1135,6 +1149,8 @@
 /resolvia/rootfs/app/shared/http.js
 /resolvia/rootfs/app/shared/inventory-link.js
 /resolvia/rootfs/app/shared/kept-copies.js
+/resolvia/rootfs/app/shared/key-domains.js
+/resolvia/rootfs/app/shared/key-domains.json
 /resolvia/rootfs/app/shared/live-tables.js
 /resolvia/rootfs/app/shared/manual.js
 /resolvia/rootfs/app/shared/moved-app.js

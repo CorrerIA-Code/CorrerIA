@@ -13,7 +13,7 @@ from integrations import keys, web
 from services import options, shopping_list
 import settings
 import state
-from shared import api_versions
+from shared import api_versions, key_domains
 
 # Os encartes que as lojas postam no Instagram, pela API oficial (Business Discovery): com uma conta profissional ligada a uma página do
 # Facebook e uma chave da Meta, o app lê os posts públicos das contas comerciais. Post de oferta (pela legenda) dos últimos dias é lido uma
@@ -53,7 +53,7 @@ def graph_get(full_path, params, token, timeout=25):
     q = urllib.parse.urlencode(dict(params, access_token=token))
     req = urllib.request.Request(f"{api_versions.address('meta_graph', GRAPH)}/{full_path.lstrip('/')}?{q}", headers={"Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with key_domains.open_with_key("meta", req, timeout=timeout) as r:
             return json.loads(web._read_it(r, 6_000_000).decode("utf-8") or "{}")
     except urllib.error.HTTPError as e:
         try:

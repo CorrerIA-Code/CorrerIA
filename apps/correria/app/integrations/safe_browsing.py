@@ -17,7 +17,7 @@ import urllib.request
 from data import tables
 from helpers import key_shape
 from services import scam_signs
-from shared import api_versions
+from shared import api_versions, key_domains
 
 API = os.environ.get("CORRERIA_SAFE_BROWSING", "https://safebrowsing.googleapis.com/{v}")  # a versão vem da tabela (shared/api_versions.py)
 KEY_RE = re.compile(r"^[A-Za-z0-9_-]{20,80}$")
@@ -114,7 +114,7 @@ def _ask(key, prefixes, timeout=8):
     """([(o código inteiro, os tipos)], por quantos segundos vale)."""
     query = [("key", key), ("alt", "json"), *(("hashPrefixes", base64.urlsafe_b64encode(p).decode().rstrip("=")) for p in prefixes)]
     try:
-        with urllib.request.urlopen(urllib.request.Request(f"{api_versions.address('safe_browsing', API)}/hashes:search?{urllib.parse.urlencode(query)}", headers={"User-Agent": "CorrerIA"}), timeout=timeout) as r:
+        with key_domains.open_with_key("google", urllib.request.Request(f"{api_versions.address('safe_browsing', API)}/hashes:search?{urllib.parse.urlencode(query)}", headers={"User-Agent": "CorrerIA"}), timeout=timeout) as r:
             answer = json.loads(r.read(MAX_BYTES))
     except urllib.error.HTTPError as e:
         e.close()

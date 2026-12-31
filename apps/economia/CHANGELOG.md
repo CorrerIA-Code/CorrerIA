@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.200.0
+
+- **País da casa**: a procura das lojas perto e do site delas, o endereço dos compromissos e a entrega do AliExpress valem para o **País** do Home Assistant ou do site. Sem ele, é o Brasil. Os preços continuam em reais.
+- **Segurança das chaves**: cada chave e cada login só saem para o endereço do próprio serviço. Se alguém tentar mandar o pedido para outro lugar, nada vai junto.
+
 ## 1.199.0
 
 - **Backup na pasta share**: em **Mais opções**, escolha de quantos em quantos dias o backup sozinho é criado, quantos ficam e quanto espaço deixar livre. As **Versões anteriores** também têm o quantas guardar.

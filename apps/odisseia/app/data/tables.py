@@ -6,7 +6,7 @@ import os
 import settings
 from integrations import gamerpower, igdb, store_codes, streaming_services
 from services import age_rating
-from shared import ai_errors, amazon_app, api_versions, outside_pages, sensor_lists
+from shared import ai_errors, amazon_app, api_versions, key_domains, outside_pages, sensor_lists
 from shared.google_limits import TITLE as GOOGLE, OnlyTable
 from shared.live_tables import check_addresses
 
@@ -16,8 +16,7 @@ OMDB = "Limite da OMDb"
 OF_KINDS = {TITLES[AMAZON]: ("livro",), GOOGLE: ("livro",), TITLES[STORES]: ("jogo",), TITLES[gamerpower.TABLE]: ("jogo",), OMDB: ("filme", "serie"), age_rating.TITLE: ("filme", "serie"),
             TITLES[streaming_services.TABLE]: ("filme", "serie")}  # de que tipo é cada linha do cartão
 # O da Steam leva a chave da pessoa junto: nunca pode ser outro
-DOMAINS = {"itad": "isthereanydeal.com", "cheapshark": "cheapshark.com", "epic_free_games": "epicgames.com", "steam": "steampowered.com", "gamerpower": "gamerpower.com",
-           "brasilapi": "brasilapi.com.br"}
+DOMAINS = key_domains.addresses("itad", "cheapshark", "epic_free_games", "steam", "gamerpower", "brasilapi")
 PAGES = {"prime_history": "github.com"}  # as que a tela só abre
 
 

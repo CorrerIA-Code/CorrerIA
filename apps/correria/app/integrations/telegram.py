@@ -17,7 +17,7 @@ from email.utils import parsedate_to_datetime
 from data import tables
 from helpers import messengers, telegram_text
 from integrations import whatsapp
-from shared import internet
+from shared import internet, key_domains
 
 TOKEN_RE = re.compile(r"\d{3,30}:[A-Za-z0-9_-]{16,300}")  # vai no endereço: só o que não muda o caminho
 MAX_ANSWER = 5 * 1024 * 1024
@@ -67,6 +67,7 @@ class Bot:
 
     def _read(self, request, timeout, limit):
         """(status, os bytes). limit: o que passa dele não é lido."""
+        key_domains.to("telegram", request.full_url)
         try:
             with _open(request, timeout=timeout) as response:
                 data = response.read(limit + 1)

@@ -11,7 +11,7 @@ from datetime import date, datetime
 
 from integrations import streaming_services as ST
 from services import title_rules as R
-from shared import api_versions, home_country
+from shared import api_versions, home_country, key_domains
 from shared.text import fold_symbols
 
 API = "https://api.movieofthenight.com/{v}"  # a versão vem da tabela (shared/api_versions.py)
@@ -34,7 +34,7 @@ class LeavingTitles:
         req = urllib.request.Request(f"{api_versions.address('movie_of_the_night', self.api)}/changes?{urllib.parse.urlencode(dict(base, **q))}",
                                      headers={"X-API-Key": self.key, "Accept": "application/json", "User-Agent": "OdisseIA (Home Assistant)"})
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with key_domains.open_with_key("movie_of_the_night", req, timeout=self.timeout) as r:
                 x = json.loads(r.read(8 * 1024 * 1024))
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):

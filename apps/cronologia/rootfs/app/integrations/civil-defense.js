@@ -5,7 +5,6 @@ import { UnknownFormat, stripHtml } from "./inmet.js";
 import { foldKeepSpaces } from "../shared/text.js";
 
 export const ADDRESS = "civil_defense_alerts"; // na service-addresses.json
-export const DOMAIN = "mdr.gov.br";
 const MAX_LIST = 150 * 1024 * 1024;
 const MAX_ALERT = 40 * 1024 * 1024;
 const END = "</entry>";

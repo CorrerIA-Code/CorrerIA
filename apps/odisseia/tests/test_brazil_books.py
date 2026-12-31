@@ -81,7 +81,7 @@ class TestSources(unittest.TestCase):
             gb("AIzaUmaChaveQueNaoVale000000000").testar()
         self.assertIn("recusou a chave", str(e.exception))
         gb(support.GB_KEY).testar()
-        with mock.patch.object(L.urllib.request, "urlopen", side_effect=http_error(429)), self.assertRaises(L.BooksError) as e:
+        with mock.patch("shared.key_domains.open_with_key", side_effect=http_error(429)), self.assertRaises(L.BooksError) as e:
             gb(support.GB_KEY).fetch("lua")
         self.assertEqual(str(e.exception), "O limite do Google Books acabou por hoje.")
         with self.assertRaises(L.BooksError) as e:
@@ -107,7 +107,7 @@ class TestSources(unittest.TestCase):
             opened.append(req.full_url.split("?")[0])
             raise OSError("sem rede")
         with mock.patch.dict(api_versions._now, google_books="v2"), mock.patch.object(S, "BRASILAPI", ""), mock.patch.object(catalogs.tables, "address", {"brasilapi": "https://nova.brasilapi.com.br/api"}.get), \
-                mock.patch("urllib.request.urlopen", opens):
+                mock.patch("urllib.request.urlopen", opens), mock.patch("shared.key_domains._opener", lambda _service: mock.Mock(open=opens)):
             with self.assertRaises(L.BooksError):
                 L.GoogleBooks("k").testar()
             with self.assertRaises(L.BooksError):

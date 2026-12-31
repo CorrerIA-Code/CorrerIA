@@ -12,6 +12,7 @@ from matching import item_name, size
 from search import direct as search_direct, results, silent_stores
 from services import official_tables, shopping_list
 import settings
+from shared import home_country, key_domains
 import state
 
 # O AliExpress Afiliados: produto, preço em reais e link, sem IA. App Key e App Secret ficam em /data/segredos.json; o App Secret só entra
@@ -54,7 +55,7 @@ def aliexpress_query(method, query):
     req = urllib.request.Request(settings.ALIEXPRESS_API + "?" + urllib.parse.urlencode(sys), data=urllib.parse.urlencode(query).encode("utf-8"),
                                  method="POST", headers={"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "User-Agent": "EconomIA"})
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
+        with key_domains.open_with_key("aliexpress", req, timeout=20) as r:
             d = json.loads(web._read_it(r, 4_000_000).decode("utf-8") or "{}")
         silent_stores._new_query["rede"] = True
     except urllib.error.HTTPError as e:
@@ -79,7 +80,7 @@ def aliexpress_query(method, query):
 
 def aliexpress_products(search_term, limit=20):
     r = aliexpress_query(ALIEXPRESS_PRODUCTS, {"keywords": str(search_term)[:80], "page_no": 1, "page_size": int(limit),
-                                                  "target_currency": "BRL", "target_language": "PT", "ship_to_country": "BR"})
+                                                  "target_currency": "BRL", "target_language": "PT", "ship_to_country": home_country.code()})
     ps = r.get("products")
     ps = ps.get("product") if isinstance(ps, dict) else ps
     return [p for p in ps or [] if isinstance(p, dict)]

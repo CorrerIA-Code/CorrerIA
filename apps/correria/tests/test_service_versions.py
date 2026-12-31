@@ -10,7 +10,7 @@ importlib.import_module("tests.test_server")  # abre o servidor de teste, com o 
 
 from ai import openrouter, provider_apis
 from integrations import air_quality, alexa, google_account, microsoft_account, notebook
-from shared import api_versions
+from shared import api_versions, key_domains
 
 
 class TestServiceVersions(unittest.TestCase):
@@ -21,7 +21,7 @@ class TestServiceVersions(unittest.TestCase):
             opened.append(req.full_url.split("?")[0])
             raise OSError("sem rede")
         new = dict(anthropic="v2", openai="v3", openrouter="v4", open_meteo_air="v5")
-        with mock.patch.dict(api_versions._now, new), mock.patch("urllib.request.urlopen", opens), mock.patch("time.sleep"), \
+        with mock.patch.dict(api_versions._now, new), mock.patch.object(key_domains, "_opener", lambda _service: mock.Mock(open=opens)), mock.patch("time.sleep"), \
                 mock.patch.object(provider_apis, "CLAUDE_API", "https://api.anthropic.com"), mock.patch.object(provider_apis, "OPENAI_API", ""), \
                 mock.patch.object(openrouter, "API", "https://openrouter.ai/api/{v}"), mock.patch.object(air_quality, "API", ""):
             for call in (lambda: provider_apis.claude_ask("k", "GET", "/models", attempts=0), lambda: provider_apis.openai_request("k", "GET", "/models", attempts=0),

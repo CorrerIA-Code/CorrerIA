@@ -8,6 +8,7 @@ import path from "node:path";
 import { thousands } from "../services/kinds.js";
 import { apiAddress } from "../shared/api-versions.js";
 import { toIsoDay } from "../shared/dates.js";
+import { fetchWithKey } from "../shared/key-domains.js";
 import { PLENTY } from "../helpers/plenty.js";
 import { NAME } from "../shared/text-sizes.js";
 
@@ -119,7 +120,7 @@ function readJson(file) {
 
 export class Flights {
   /** banco: o shared/database.js, com os voos; dir: a pasta /data, com a chave. */
-  constructor({ dir, banco: bank, base = AIRLABS_BASE, log = { info() {}, warn() {} }, notify = null, fetchFn = fetch } = {}) {
+  constructor({ dir, banco: bank, base = AIRLABS_BASE, log = { info() {}, warn() {} }, notify = null, fetchFn = (...a) => fetchWithKey("airlabs", ...a) } = {}) {
     this.dir = dir;
     this.base = String(base || AIRLABS_BASE).replace(/\/+$/, "");
     this.log = log;

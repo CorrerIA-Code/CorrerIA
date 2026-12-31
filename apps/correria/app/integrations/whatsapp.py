@@ -14,7 +14,7 @@ import urllib.request
 
 from helpers import messengers
 from services import service_errors
-from shared import api_versions
+from shared import api_versions, key_domains
 
 GRAPH = "https://graph.facebook.com/{v}"  # a versão vem da tabela (shared/api_versions.py)
 SPARE, SHORTEST = 96, 200  # letras: a folga de cada mensagem (um emoji conta como mais de uma) e o menor pedaço
@@ -180,7 +180,7 @@ class WhatsApp:
                                      data=json.dumps(body).encode() if body is not None else None,
                                      headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with key_domains.open_with_key("meta", req, timeout=self.timeout) as r:
                 return json.loads(r.read() or b"{}")
         except urllib.error.HTTPError as e:
             try:
@@ -248,7 +248,7 @@ class WhatsApp:
             raise WhatsAppError(too_big)
         req = urllib.request.Request(url, headers={"Authorization": f"Bearer {self.token}"})
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with key_domains.open_with_key("meta", req, timeout=60) as r:
                 data = r.read(most + 1)
                 if r.length and len(data) <= most:  # Com um limite, o read não reclama do arquivo que chegou pela metade
                     raise http.client.IncompleteRead(data, r.length)

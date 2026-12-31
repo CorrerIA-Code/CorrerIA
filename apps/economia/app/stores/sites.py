@@ -11,7 +11,7 @@ from helpers import dates, text_economia as text
 from integrations import keys, postal_code, quotas, web
 from services import official_tables, options
 import settings
-from shared import api_versions
+from shared import api_versions, home_country, key_domains
 from stores import direct as stores_direct, names, price_test, store_list, turns
 
 AI_SITES = os.path.join(settings.DATA, "sites_ia.json")
@@ -33,15 +33,18 @@ def brave_key():
     return str((keys.secret_keys().get("brave") or {}).get("key") or "").strip() or None
 
 
-def brave_search(q, key, n=10):
-    req = urllib.request.Request(api_versions.address("brave_search", BRAVE) + "?" + urllib.parse.urlencode({"q": q, "country": "BR", "search_lang": "pt-br", "count": n}),
+def brave_search(q, key, n=10, country=""):
+    """Os resultados do Brave no país da casa; num país que o Brave não separa, os do mundo todo (ALL)."""
+    req = urllib.request.Request(api_versions.address("brave_search", BRAVE) + "?" + urllib.parse.urlencode({"q": q, "country": country or home_country.code(), "search_lang": "pt-br", "count": n}),
                                  headers={"Accept": "application/json", "X-Subscription-Token": key})
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
+        with key_domains.open_with_key("brave", req, timeout=20) as r:
             d = json.loads(web._read_it(r, 3_000_000).decode("utf-8") or "{}")
             lim, rem = quotas.brave_month_quota(r.headers)
         quotas.count_quota("brave", limit=lim, remain=rem)
     except urllib.error.HTTPError as e:
+        if e.code == 422 and not country and _refused_country(e):
+            return brave_search(q, key, n, "ALL")
         if e.code in (401, 403, 422):
             raise settings.SearchError(settings.with_reason("O Brave recusou a chave. Confira em Mais › Configurações › Integrações › Mais fontes de preço.", f"erro {e.code}")) from e
         if e.code == 402:
@@ -50,6 +53,15 @@ def brave_search(q, key, n=10):
             raise settings.SearchError("O Brave pediu para esperar: acabou o limite de buscas do plano. Tente de novo mais tarde.") from e
         raise settings.SearchError(settings.with_reason("O Brave não respondeu. Tente de novo.", f"erro {e.code}")) from e
     return [x for x in ((d.get("web") or {}).get("results") or []) if isinstance(x, dict) and text.url_ok(x.get("url"))]
+
+
+def _refused_country(e):
+    """O 422 é do país, e não da chave? O Brave diz qual campo não aceitou: {"error": {"meta": {"errors": [{"loc": ["query", "country"]}]}}}."""
+    try:
+        said = json.loads(web._read_it(e, 100_000).decode("utf-8") or "{}")["error"]["meta"]["errors"]
+        return any("country" in x["loc"] for x in said)
+    except (OSError, ValueError, LookupError, TypeError):
+        return False
 
 
 def site_via_brave(name, city, key):

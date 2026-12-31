@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.243.1
+
+- **Segurança das chaves**: cada chave e cada login só saem para o endereço do próprio serviço. Se alguém tentar mandar o pedido para outro lugar, nada vai junto.
+
 ## 1.243.0
 
 - **Programar**: todos os pedidos ficam guardados, com **Ver os anteriores** e **Ver os passos**. O pedido e a resposta compridos vão inteiros, e a lista de arquivos também. Baixe o ajudante de novo no computador.

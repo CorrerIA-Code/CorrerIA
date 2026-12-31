@@ -109,6 +109,16 @@
    "resolvia": "frontend/src/shared",
    "cronologia": "frontend/src/shared",
    "memoria": "frontend/src/shared"
+  },
+  "keys": {
+   "correria": "app/shared",
+   "gerencia": "app/shared",
+   "odisseia": "app/shared",
+   "economia": "app/shared",
+   "inventaria": "app/shared",
+   "resolvia": "rootfs/app/shared",
+   "cronologia": "rootfs/app/shared",
+   "memoria": "rootfs/app/shared"
   }
  },
  "files": {
@@ -684,6 +694,10 @@
     "cronologia",
     "memoria"
    ],
+   "key-domains.js": [
+    "resolvia",
+    "cronologia"
+   ],
    "house-numbers.js": [
     "resolvia",
     "cronologia",
@@ -696,10 +710,6 @@
    ]
   },
   "python": {
-   "upload_parts.py": [
-    "odisseia",
-    "gerencia"
-   ],
    "amazon_app.py": [
     "correria",
     "odisseia"
@@ -1038,6 +1048,17 @@
     "correria",
     "odisseia"
    ],
+   "key_domains.py": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventaria"
+   ],
+   "upload_parts.py": [
+    "odisseia",
+    "gerencia"
+   ],
    "phone_codes.py": [
     "correria"
    ],
@@ -1050,7 +1071,9 @@
    ],
    "home_country.py": [
     "correria",
-    "odisseia"
+    "odisseia",
+    "economia",
+    "inventaria"
    ],
    "paging.py": [
     "gerencia",
@@ -2110,6 +2133,17 @@
    "request-size.js": [
     "gerencia",
     "inventaria"
+   ]
+  },
+  "keys": {
+   "key-domains.json": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventaria",
+    "resolvia",
+    "cronologia"
    ]
   }
  }

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.213.1
+
+- Nada muda na tela: por dentro, o endereço dos feriados passa por uma lista só, a mesma dos outros módulos.
+
 ## 2.213.0
 
 - **Cópia nas Planilhas do Google**: uma lista com mais de 500 tarefas entra inteira, com o CorrerIA 1.243.0.

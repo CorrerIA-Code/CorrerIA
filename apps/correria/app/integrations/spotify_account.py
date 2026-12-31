@@ -12,6 +12,7 @@ acesso e o nome que a pessoa tem no CorrerIA. Nada do Spotify é guardado (nem o
 Os erros saem como SpotifyError: a frase para a pessoa e um código, que é o que a tela compara."""
 import base64
 import contextlib
+import functools
 import hashlib
 import http.client
 import json
@@ -25,7 +26,7 @@ import urllib.parse
 import urllib.request
 
 from integrations import notebook
-from shared import api_versions, safe_files
+from shared import api_versions, key_domains, safe_files
 
 LOGIN = os.environ.get("CORRERIA_SPOTIFY_LOGIN", "https://accounts.spotify.com")
 API = os.environ.get("CORRERIA_SPOTIFY_API", "https://api.spotify.com/{v}")
@@ -97,7 +98,7 @@ def _denied(error, body):
 class SpotifyAccounts:
     def __init__(self, path, log=print, opener=None, now=time.time):
         self.path, self.log, self.now = path, log, now
-        self.opener = opener or urllib.request.urlopen
+        self.opener = opener or functools.partial(key_domains.open_with_key, "spotify")
         self.lock = threading.RLock()
         self.pending = {}  # state: {verifier, redirect, login, name, until}
         self.wait_until = {}  # login: até quando o Spotify pediu para não perguntar

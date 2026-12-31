@@ -13,13 +13,14 @@ import { write, read } from "./safe-write.js";
 import { ItemList } from "./todo-list.js";
 import { outlookCalendar } from "./outlook.js";
 import { apiVersion } from "./api-versions.js";
+import { fetchWithKey } from "./key-domains.js";
 import { refusalGroup } from "./service-errors.js";
 import { NAME } from "./text-sizes.js";
 
 const MINUTE = 60000, WAITING = 10000, TOGETHER = 4; // JUNTOS: o Outlook só aceita 4 pedidos de uma vez por conta
 export const ACCOUNTS = {
-  google: { nome: "O Google", base: "https://www.googleapis.com", tarefas: "https://tasks.googleapis.com", entrar: "Conta do Google" },
-  outlook: { nome: "O Outlook", base: "https://graph.microsoft.com/{v}", entrar: "Conta do Outlook" },
+  google: { nome: "O Google", base: "https://www.googleapis.com", tarefas: "https://tasks.googleapis.com", entrar: "Conta do Google", dono: "google" },
+  outlook: { nome: "O Outlook", base: "https://graph.microsoft.com/{v}", entrar: "Conta do Outlook", dono: "microsoft" },
 };
 /** Cada tipo de cada conta: o nome da entidade, o que os apps podem fazer nela (os bits do Home Assistant), de quanto em quanto lê e quem conversa. */
 const WAYS = {
@@ -251,13 +252,13 @@ export class ExternalAccess {
   }
 
   async _oneRequest(x, method, url, body, hdr) {
-    const { nome: name, entrar: enter } = ACCOUNTS[x.conta], c = this.contas[x.conta], access = this._access(x.conta);
+    const { nome: name, entrar: enter, dono: owner } = ACCOUNTS[x.conta], c = this.contas[x.conta], access = this._access(x.conta);
     const noAccess = () => refusal("fora_sem_acesso", c.parou ? `${name} pede para entrar de novo: no CorrerIA, em Configurações › Integrações › ${enter}.` : `${name} está sem acesso agora. Tente de novo em um minuto.`);
     if (!access) throw noAccess();
     if (c.espera > this.agora()) throw refusal("fora_espera", `${name} pediu para esperar. Tente de novo em um minuto.`);
     let r, text;
     try {
-      r = await fetch(url, { method: method, headers: { authorization: `Bearer ${access}`, ...(body === undefined ? {} : { "content-type": "application/json" }), ...hdr }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(WAITING) });
+      r = await fetchWithKey(owner, url, { method: method, headers: { authorization: `Bearer ${access}`, ...(body === undefined ? {} : { "content-type": "application/json" }), ...hdr }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(WAITING) });
       text = await r.text();
     } catch {
       throw refusal("fora_mudo", `${name} não respondeu. Tente de novo daqui a pouco.`, { mudo: true });

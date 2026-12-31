@@ -12,6 +12,7 @@ from helpers import dates, text_economia as text
 from integrations import keys, web
 from matching import barcodes, vocabulary
 import settings
+from shared import key_domains
 
 # O previsor de categorias do Mercado Livre diz de que tipo é cada produto, pelo nome. O item da lista e cada produto achado ganham uma
 # categoria; produto de outra (hambúrguer para "carne moída") sai. Precisa de um app de desenvolvedor do Mercado Livre, autorizado uma vez;
@@ -65,7 +66,7 @@ def ml_request(full_path, data=None, token=None):
         h["Content-Type"] = "application/x-www-form-urlencoded"
     req = urllib.request.Request(ML_API + full_path, data=body, headers=h, method="POST" if body is not None else "GET")
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
+        with key_domains.open_with_key("mercado_livre", req, timeout=20) as r:
             answer = json.loads(web._read_it(r, 2_000_000).decode("utf-8") or "null")
         _ml["recusas"] = 0
         return answer

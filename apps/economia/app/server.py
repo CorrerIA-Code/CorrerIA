@@ -59,7 +59,7 @@ daqui
 Mercado Livre"""
 import settings
 from shared.text_sizes import NAME
-from shared import moved_app
+from shared import home_country, moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
     moved_app.receive(settings.DATA, settings.SHARE, "economia", settings.log)
@@ -1064,6 +1064,8 @@ def main():
     os.makedirs(settings.DATA, exist_ok=True)
     config.open_datastore()
     settings.log("chave do Home Assistant: " + ("encontrada" if home_assistant.ha_token() else "AUSENTE (a busca e a lista do HA não vão funcionar)"))
+    if home_assistant.ha_token():
+        home_country.use(lambda: home_assistant.ha_api("GET", "/config", timeout=5))
     threading.Thread(target=list_sync.sync_loop, daemon=True).start()
     threading.Thread(target=backup.backup_loop, daemon=True).start()  # O Criar backup sozinho
     threading.Thread(target=official_tables.loop, daemon=True).start()  # Dados › Tabelas, uma vez por semana

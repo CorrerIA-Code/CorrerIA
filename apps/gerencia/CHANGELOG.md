@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.254.1
+
+- **Segurança das chaves**: a chave da Pluggy e a da brapi só saem para o endereço de cada uma. Se alguém tentar mandar o pedido para outro lugar, nada vai junto.
+
 ## 1.254.0
 
 - **Ler com IA**: a fatura grande chega inteira. Antes, a IA lia até 120 compras e o resto não aparecia na conferência. O texto comprido e muitas páginas vão em partes, e a tela diz se alguma não foi lida.

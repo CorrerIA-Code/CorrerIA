@@ -2,6 +2,7 @@
 // Cada um recebe só a posição, arredondada para perto de 1 km, e devolve
 //   {agora: {cond, temp, sensacao, umidade, vento}, horas: [{datetime, condition, temperature, …}], dias: [{datetime, condition, temperature, templow, …}]}
 import { apiVersion } from "./api-versions.js";
+import { addresses, to } from "./key-domains.js";
 import { refusal } from "./calendar.js";
 import { fromWeatherApi } from "./outside-lists.js";
 
@@ -15,7 +16,8 @@ export const SOURCES = {
 // O endereço de cada serviço de hoje, da tabela do GitHub (CorrerIA-Code/.github): quando um muda, a previsão volta sem versão nova. Só vale um endereço do domínio
 // de sempre: a chave da pessoa vai nele. Sem a tabela, fica o que veio aqui.
 const TABLE = `${process.env.TABELAS_URL || "https://raw.githubusercontent.com/CorrerIA-Code/.github/main/tables"}/service-addresses.json`;
-const DOMAINS = { "open-meteo": ["open_meteo", "open-meteo.com"], cities: ["open_meteo_geocoding", "open-meteo.com"], openweather: ["openweather", "openweathermap.org"], weatherapi: ["weatherapi", "weatherapi.com"] };
+const PLACES = { "open-meteo": "open_meteo", cities: "open_meteo_geocoding", openweather: "openweather", weatherapi: "weatherapi" }; // o nome de cada um na tabela
+const DOMAINS = addresses(...Object.values(PLACES));
 
 /** {fonte: endereço}, dos que valem; lança um erro quando a tabela não veio. */
 export async function readAddresses(get = fetch) {
@@ -23,8 +25,8 @@ export async function readAddresses(get = fetch) {
   if (!r.ok) throw new Error(`a tabela respondeu ${r.status}`);
   const { name, data } = await r.json(), found = {};
   if (name !== "service-addresses" || !data) throw new Error("não é esta tabela");
-  for (const [source, [key, domain]] of Object.entries(DOMAINS)) {
-    const u = URL.parse(String(data[key] || ""));
+  for (const [source, key] of Object.entries(PLACES)) {
+    const u = URL.parse(String(data[key] || "")), domain = DOMAINS[key];
     if (u && u.protocol === "https:" && !u.username && !u.port && !u.search && (u.hostname === domain || u.hostname.endsWith(`.${domain}`))) found[source] = u.href.replace(/\/$/, "");
   }
   return found;
@@ -139,6 +141,7 @@ export async function readWeather(source, { lat, lon, chave: key = "", bases = {
   const askFor = async (url) => {
     let r;
     try {
+      if (f.chaves) to(source, url);
       r = await fetchData(url, { signal: AbortSignal.timeout(15000), redirect: "error" });
       if (r.ok) return await r.json();
       await r.arrayBuffer();

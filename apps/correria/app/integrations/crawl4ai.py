@@ -14,7 +14,7 @@ import urllib.request
 
 from helpers import key_shape
 from integrations.page_reader import NOT_OPEN, SLOW, Refused, patience
-from shared import internet
+from shared import internet, key_domains
 
 CLOUD = os.environ.get("CORRERIA_CRAWL4AI", "https://api.crawl4ai.com")
 PLACES = ("home", "cloud")
@@ -38,8 +38,10 @@ REASONS = {"target_blocked": (WALL, "verificacao"), "target_captcha": (WALL, "ve
 _opener = urllib.request.build_opener(internet.NoRedirect(), urllib.request.ProxyHandler({}))
 
 
-def _ask(address, key, body, timeout):
-    """(o status, a resposta, os cabeçalhos). OSError sem resposta."""
+def _ask(address, key, body, timeout, cloud=False):
+    """(o status, a resposta, os cabeçalhos). OSError sem resposta. O de casa é o endereço que a pessoa escreveu; a chave da nuvem só vai à nuvem."""
+    if cloud:
+        key_domains.to("crawl4ai", address)
     req = urllib.request.Request(address, data=json.dumps(body).encode(), headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "CorrerIA"})
     try:
         with _opener.open(req, timeout=timeout) as r:
@@ -88,7 +90,7 @@ def _read_home(address, token, url):
 
 
 def _read_cloud(key, url, engine="browser"):
-    status, answer, headers = _ask(CLOUD + "/tools/scrape", key, {"url": url, "format": "html", "engine": engine, "proxy": "standard", "timeout": patience()}, patience() + SPARE)
+    status, answer, headers = _ask(CLOUD + "/tools/scrape", key, {"url": url, "format": "html", "engine": engine, "proxy": "standard", "timeout": patience()}, patience() + SPARE, cloud=True)
     reason, page = _dict(answer.get("failure")).get("reason") or answer.get("error"), _dict(answer.get("data"))
     if status == 401:
         raise Refused(BAD_KEY, "sem_leitor")

@@ -11,7 +11,7 @@ import urllib.request
 
 from data import tables
 from helpers import key_shape
-from shared import home_country
+from shared import home_country, key_domains
 
 API = os.environ.get("CORRERIA_TAVILY", "")  # só para testes, no lugar do da tabela
 KEY_RE = re.compile(r"^tvly-[A-Za-z0-9_-]{16,80}$")
@@ -41,7 +41,7 @@ def _ask(key, path, body=None, timeout=25):
     headers = {"Authorization": f"Bearer {key}", "Accept": "application/json", "User-Agent": "CorrerIA", **({"Content-Type": "application/json"} if body else {})}
     req = urllib.request.Request((API or tables.address("tavily")) + path, data=json.dumps(body).encode() if body else None, headers=headers, method="POST" if body else "GET")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with key_domains.open_with_key("tavily", req, timeout=timeout) as r:
             answer = json.loads(r.read(MAX_BYTES))
     except urllib.error.HTTPError as e:
         e.close()

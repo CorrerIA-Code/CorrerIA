@@ -87,7 +87,7 @@ class TestRules(unittest.TestCase):
             barcodes.apply_ean_cache(note2["itens"], cache)
             self.assertTrue(note2["itens"][0]["foto"], "da base local, sem rede")
         si5 = {"produto": "Café", "imagem_url": "http://inseguro/1.jpg", "ncm": "0901.21.00"}
-        with mock.patch("urllib.request.urlopen", return_value=_Resp(json.dumps(si5).encode())):
+        with mock.patch("shared.key_domains.open_with_key", return_value=_Resp(json.dumps(si5).encode())):
             r = barcodes.query_si5("7891000100103", "tok")
         self.assertEqual((r["imagem_url"], r["ncm"]), ("", "09012100"), "só https")
 

@@ -12,7 +12,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from shared import safe_files
+from shared import key_domains, safe_files
 
 TABLE = "known-networks"
 CLAUDE, CLOUDFLARE = "claude", "cloudflare"
@@ -25,7 +25,7 @@ HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*(?:claude|anthropic)\.
 MOST_HOSTS = 10
 EVERY, RETRY = 7 * 86400, 6 * 3600
 MAX_BYTES, TIMEOUT = 32 * 1024, 15
-DOMAIN = "cloudflare.com"
+DOMAIN = key_domains.LIST["addresses"]["cloudflare_ips"]
 
 
 def _networks(*texts):

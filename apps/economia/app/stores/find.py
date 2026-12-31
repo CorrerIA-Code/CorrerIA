@@ -9,6 +9,7 @@ from helpers import dates, text_economia as text
 from integrations import google_quota, postal_code
 from search import merge
 import settings
+from shared import home_country
 from stores import direct as stores_direct, map as map_mod, names, price_test, region
 
 
@@ -211,7 +212,7 @@ def locate_unlocated(cfg, maximum=10):
                     queries += 1
                     g = {"em": dates.now()}
                     try:
-                        body = {"textQuery": f"{name} {city}".strip(), "maxResultCount": 5, "languageCode": "pt-BR", "regionCode": "BR",
+                        body = {"textQuery": f"{name} {city}".strip(), "maxResultCount": 5, "languageCode": "pt-BR", "regionCode": home_country.code(),
                                  "locationBias": {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": 20000.0}}}
                         d = map_mod.google_post(map_mod.GOOGLE_TEXT, body, key, "places.id,places.displayName,places.shortFormattedAddress,places.location,places.businessStatus")
                     except Exception as e:  # noqa: BLE001

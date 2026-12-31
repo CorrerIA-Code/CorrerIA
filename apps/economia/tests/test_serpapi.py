@@ -531,9 +531,10 @@ class LimitEndsMidway(Scenario):
     def test_a_resposta_cortada_no_meio(self):
         """A conexão cai com metade da resposta: conta como a loja que não respondeu, e a busca segue. Antes, o erro parava o
         Mercado Livre, jogava fora o preço que já tinha vindo e tirava o de antes dos outros."""
+        from shared import key_domains
         S = self.S
         S.fetch()
-        before, opens = self.price_values(), S.urllib.request.urlopen
+        before, opens = self.price_values(), key_domains.open_with_key
 
         class Truncated:
             __enter__ = lambda self: self
@@ -541,8 +542,8 @@ class LimitEndsMidway(Scenario):
 
             def read(self, n=None):
                 raise http.client.IncompleteRead(b'{"organic_results"')
-        S.urllib.request.urlopen = lambda req, **k: Truncated() if "engine=mercado_libre" in req.full_url and "Leite" in req.full_url else opens(req, **k)
-        self.addCleanup(setattr, S.urllib.request, "urlopen", opens)
+        key_domains.open_with_key = lambda service, req, **k: Truncated() if "engine=mercado_libre" in req.full_url and "Leite" in req.full_url else opens(service, req, **k)
+        self.addCleanup(setattr, key_domains, "open_with_key", opens)
         S.write_json(S.SERPAPI_CACHE, {})
         S.fetch()
         self.assertEqual((S.SEARCH["erro"], self.price_values()), (None, before))

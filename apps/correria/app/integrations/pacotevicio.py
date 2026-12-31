@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 
 from data import tables
-from shared import internet
+from shared import internet, key_domains
 
 API = os.environ.get("CORRERIA_PACOTEVICIO_API", "")  # só para testes, no lugar do da tabela
 SITE = "https://pacotevicio.dev"
@@ -82,7 +82,8 @@ def _failure(error):
 def _get(path, key, document=""):
     headers = {"X-API-Key": key, "User-Agent": "CorrerIA", "Accept": "application/json", **({DOCUMENT: document} if document else {})}
     try:
-        with _open(urllib.request.Request((API or tables.address("pacotevicio")) + path, headers=headers), timeout=TIMEOUT) as r:
+        url = key_domains.to("pacotevicio", (API or tables.address("pacotevicio")) + path)
+        with _open(urllib.request.Request(url, headers=headers), timeout=TIMEOUT) as r:
             return _read(r), quota_of(r.headers)
     except urllib.error.HTTPError as e:
         with e:

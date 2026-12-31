@@ -13,7 +13,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 from integrations.igdb_popularity import QUERY, PopularityTypes
-from shared import api_versions
+from shared import api_versions, key_domains
 from shared.text import fold_symbols
 
 API = "https://api.igdb.com/{v}"  # a versão vem da tabela (shared/api_versions.py)
@@ -83,7 +83,7 @@ class IGDB:
         body = urllib.parse.urlencode({"client_id": self.client, "client_secret": self.secret, "grant_type": "client_credentials"}).encode()
         req = urllib.request.Request(self.token_url, data=body, method="POST", headers={"Content-Type": "application/x-www-form-urlencoded", "User-Agent": UA})
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with key_domains.open_with_key("igdb", req, timeout=self.timeout) as r:
                 j = json.loads(r.read() or b"{}")
         except urllib.error.HTTPError as e:
             if e.code in (400, 401, 403):
@@ -109,7 +109,7 @@ class IGDB:
                "Content-Type": "text/plain", "User-Agent": UA}
         req = urllib.request.Request(f"{api_versions.address('igdb', self.api)}/{route}", data=query.encode("utf-8"), method="POST", headers=hdr)
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with key_domains.open_with_key("igdb", req, timeout=self.timeout) as r:
                 j = json.loads(r.read() or b"[]")
         except urllib.error.HTTPError as e:
             if e.code in (401, 403) and once_more:  # o acesso venceu: um novo, uma vez

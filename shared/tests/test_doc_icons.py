@@ -1,6 +1,8 @@
 """O ícone no título dos documentos (tools/doc_icons.py)."""
 import os
+import posixpath
 import re
+import subprocess
 import sys
 import unittest
 
@@ -45,6 +47,18 @@ class DocIcons(unittest.TestCase):
             for src in re.findall(r'^#{1,2} <img src="([^"]+)"', text, re.M):
                 here = D.ROOT / src.removeprefix(f"{D.RAW}/") if src.startswith(D.RAW) else (D.ROOT / path).parent / src
                 self.assertTrue(here.is_file(), f"{path}: {src}")
+
+    def test_no_document_shows_an_image_that_does_not_exist(self):
+        """Nos .md do repositório, com o DOCS.md e o CHANGELOG: toda imagem nossa está no lugar."""
+        kept = {p for p in subprocess.run(["git", "-C", ROOT, "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True, check=True).stdout.decode("utf-8").split("\0") if p}
+        missing = []
+        for path in sorted(p for p in kept if p.endswith(".md") and not p.startswith("shared/tests/") and "/fixtures/" not in p):
+            text = re.sub(r"(?s)```.*?```", "", (D.ROOT / path).read_text(encoding="utf-8"))
+            for src in re.findall(r'<img[^>]+src="([^"]+)"', text) + re.findall(r"!\[[^\]]*\]\(([^)\s]+)", text):
+                here = src.removeprefix(f"{D.RAW}/") if src.startswith(D.RAW) else posixpath.normpath(posixpath.join(posixpath.dirname(path), src))
+                if "{{" not in src and (src.startswith(D.RAW) or not src.startswith("http")) and here not in kept:
+                    missing.append(f"{path}: {src}")
+        self.assertEqual(missing, [])
 
 
 if __name__ == "__main__":

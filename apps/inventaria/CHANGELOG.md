@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.267.0
+
+- **Fotos da internet**, com o **SerpApi**: vêm do Google do país da casa, o **País** do Home Assistant ou do site. Sem ele, é o Brasil. O **Preço de mercado** continua do Brasil, em reais.
+- **Segurança das chaves**: cada chave e cada login só saem para o endereço do próprio serviço. Se alguém tentar mandar o pedido para outro lugar, nada vai junto.
+
 ## 1.266.0
 
 - **Tabela FIPE sem o código**: num veículo, toque em **Escolher marca e modelo** e escolha a marca, o modelo e o ano. Vale para carros, motos e caminhões, e a IA também acha pelo nome.

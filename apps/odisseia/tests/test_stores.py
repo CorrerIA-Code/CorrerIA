@@ -573,26 +573,30 @@ class TestModules(unittest.TestCase):
         import urllib.error
         resp = mock.MagicMock()
         resp.__enter__.return_value = mock.Mock(status=200, read=lambda: b'{"a": 1}')
-        with mock.patch.object(LJ.urllib.request, "urlopen", return_value=resp) as u:
-            self.assertEqual(LJ._urllib("GET", "https://exemplo.com/x", {}, None, 5), (200, b'{"a": 1}'))
+        with mock.patch.object(LJ.urllib.request, "urlopen", return_value=resp) as u:  # sem dono: a loja que não pede chave
+            self.assertEqual(LJ._urllib(None, "GET", "https://exemplo.com/x", {}, None, 5), (200, b'{"a": 1}'))
         self.assertEqual(u.call_args[1]["timeout"], 5)
         error = urllib.error.HTTPError("https://exemplo.com/x", 404, "nada", {}, io.BytesIO(b"sem"))
         with mock.patch.object(LJ.urllib.request, "urlopen", side_effect=error):
-            self.assertEqual(LJ._urllib("GET", "https://exemplo.com/x", {}, None, 5), (404, b"sem"))
+            self.assertEqual(LJ._urllib(None, "GET", "https://exemplo.com/x", {}, None, 5), (404, b"sem"))
+        with mock.patch.object(LJ.urllib.request, "urlopen") as u, self.assertRaises(LJ.StoreError) as e:  # a chave da Steam não vai a outro endereço
+            LJ.ask_for("steam", "GET", "https://exemplo.com/?key=segredo")
+        self.assertEqual((e.exception.kind, str(e.exception)), ("rede", "A Steam não respondeu. Tente mais tarde."))
+        u.assert_not_called()
         seen_items = []
 
         def fake(method, url, hdr, body, duration):
             seen_items.append(body)
             return 200, b"texto"
         with mock.patch.object(LJ, "ASK_FOR", fake):
-            self.assertEqual(LJ.ask_for("steam", "POST", "https://exemplo.com", body="a=1", raw=True), b"texto")
+            self.assertEqual(LJ.ask_for("steam", "POST", "https://api.steampowered.com", body="a=1", raw=True), b"texto")
             self.assertEqual(seen_items, [b"a=1"])
             with self.assertRaises(LJ.StoreError) as e:
-                LJ.ask_for("steam", "GET", "https://exemplo.com")
+                LJ.ask_for("steam", "GET", "https://api.steampowered.com")
             self.assertEqual(e.exception.kind, "mudou")
         with mock.patch.object(LJ, "ASK_FOR", side_effect=urllib.error.URLError("fora")):
             with self.assertRaises(LJ.StoreError) as e:
-                LJ.ask_for("itad", "GET", "https://exemplo.com")
+                LJ.ask_for("itad", "GET", "https://api.isthereanydeal.com")
             self.assertEqual((e.exception.kind, str(e.exception)), ("rede", "O IsThereAnyDeal não respondeu. Tente mais tarde."))
         self.assertEqual(str(LJ.session("itad")), "A sessão do IsThereAnyDeal acabou. Entre de novo.")
         self.assertIsNone(LJ._int("x"))

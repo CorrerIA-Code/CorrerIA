@@ -4,7 +4,7 @@
 Em /data: o banco com os cômodos e os itens, photos/ (as fotos em tamanho cheio), thumbs/ (as miniaturas) e history/ (as cópias
 automáticas do inventário, em JSON, para desfazer erros). A IA é opcional: sem ela, o app funciona normalmente."""
 import settings
-from shared import moved_app
+from shared import home_country, moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
     moved_app.receive(settings.DATA_DIR, settings.SHARE_DIR, "inventario", settings.log.info)
@@ -262,6 +262,8 @@ def main():
     restore.cleanup_uploads()
     services_attachments.housekeeping()
     web_pages.web_jobs_cleanup(max_age=0)
+    if settings.SUPERVISOR_TOKEN:
+        home_country.use(lambda: home_assistant.ha_request("GET", "/config", timeout=5))
     threading.Thread(target=usage.usage_sensor_loop, daemon=True).start()
     threading.Thread(target=news_batch.news_auto_loop, daemon=True).start()
     threading.Thread(target=integrations_apps.connection_loop, daemon=True).start()

@@ -12,7 +12,7 @@ from helpers import dates, text_economia as text
 from integrations import google_quota, quotas, tomtom, web
 from services import official_tables, restock
 import settings
-from shared import api_versions
+from shared import api_versions, home_country, key_domains
 from stores import map as map_mod, names
 from assistant import schema
 
@@ -69,7 +69,7 @@ def _routes_post(url, body, key, fields):
     req = urllib.request.Request(api_versions.address("google_routes", url), data=json.dumps(body).encode("utf-8"), method="POST", headers={
         "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": fields})
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
+        with key_domains.open_with_key("google", req, timeout=20) as r:
             d = json.loads(web._read_it(r, 5_000_000).decode("utf-8") or "null")
         google_quota.count(kind, amount)
         return d
@@ -242,7 +242,7 @@ def location_place(local, near):
 
 
 def _lugar_google(local, near):
-    body = {"textQuery": local, "pageSize": 1, "languageCode": "pt-BR", "regionCode": "BR",
+    body = {"textQuery": local, "pageSize": 1, "languageCode": "pt-BR", "regionCode": home_country.code(),
              "locationBias": {"circle": {"center": {"latitude": near[0], "longitude": near[1]}, "radius": 50000.0}}}
     pl = next(iter(map_mod.google_post(map_mod.GOOGLE_TEXT, body, map_mod.google_key(), "places.id,places.displayName,places.formattedAddress,places.location").get("places") or []), {})
     loc = pl.get("location") or {}

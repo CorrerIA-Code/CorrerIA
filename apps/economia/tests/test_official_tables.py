@@ -51,14 +51,14 @@ class Check(Scenario):
         from ai import embeddings
         from integrations import postal_code, tomtom
         from stores import sites
-        from shared import api_versions
+        from shared import api_versions, key_domains
         S, opened = self.S, []
 
         def opens(req, timeout=0):
             opened.append(req.full_url)
             raise OSError("sem rede")
         now = dict(google_places="v3", google_routes="v4", gemini="v2beta", tomtom_search="3", tomtom_routing="2", tomtom_orbis_geocode="7", tomtom_orbis_routing="8", brave_search="v2", brasilapi_postal_code="v3")
-        with mock.patch.dict(api_versions._now, now), mock.patch("urllib.request.urlopen", opens), mock.patch.dict(os.environ, SENTIDO_GEMINI=""):
+        with mock.patch.dict(api_versions._now, now), mock.patch.object(key_domains, "_opener", lambda _service: mock.Mock(open=opens)), mock.patch.dict(os.environ, SENTIDO_GEMINI=""):
             for call in (lambda: S.google_post("https://places.googleapis.com/{v}/places:searchText", {}, "k", "places.id"), lambda: S._routes_post("https://routes.googleapis.com/directions/{v}:computeRoutes", {}, "k", "x"),
                          lambda: embeddings.via_gemini(["leite"], "k", "gemini-embedding-001")):
                 with self.assertRaises(Exception):

@@ -40,6 +40,10 @@ do que entra, limite o que gasta, e quem decide é o servidor.**
 - A exceção é o Exportar do CorrerIA, por decisão do projeto: `apps/correria/docs/rules/ui.md`.
 - Compare com `hmac.compare_digest` ou `timingSafeEqual`. Gere com `secrets` ou `crypto.randomBytes`.
 - Nunca num teste, exemplo, captura, commit ou registro. No GitHub, só em *secrets*.
+- **Para onde uma chave pode ir** está numa lista só, `shared/keys/key-domains.json`, no código e nunca numa tabela viva. Todo pedido a um serviço de fora com chave, senha ou
+  login passa por ela antes de sair, também no redirecionamento: `key_domains.open_with_key` ou `to` no Python, `fetchWithKey` ou `to` no Node. Serviço novo: uma linha na
+  lista, com o domínio mais exato que der. O `checkAddresses` do módulo lê os domínios de `addresses(…)`, sem repetir nenhum.
+- Fora da lista, só a casa, o endereço que a própria pessoa escreveu e o link que ela só abre. O `tools/key_exits.py` reprova o resto; uma exceção entra no `EXEMPT` dele, com o motivo.
 
 ## Contêiner e GitHub
 

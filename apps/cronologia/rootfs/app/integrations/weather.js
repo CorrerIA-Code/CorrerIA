@@ -4,12 +4,13 @@
 import { parseKind, occurrenceKey, awayOn } from "../services/kinds.js";
 import { outsidePage } from "../services/outside-pages.js";
 import addresses from "../tables/service-addresses.json" with { type: "json" };
-import { ADDRESS, DOMAIN as ALERTS_DOMAIN, readAlerts } from "./civil-defense.js";
+import { ADDRESS, readAlerts } from "./civil-defense.js";
 import { REGIONS, UnknownFormat, checkFeed, readNotices, noticeLink, noticeName, whenNotice, stateCodeOf } from "./inmet.js";
 import { eventTime } from "../helpers/event-weather.js";
 import { viaInternet } from "../helpers/calendar-services.js";
 import { dayOf } from "../data/series.js";
 import { apiVersion } from "../shared/api-versions.js";
+import { addresses as domainsOf } from "../shared/key-domains.js";
 import { toIsoDay } from "../shared/dates.js";
 import { READ_EVERY, isNoticeTime, isQuiet, readEvery } from "../services/house-hours.js";
 
@@ -20,7 +21,7 @@ const IS_VALID = 3 * HOUR; // a leitura de antes serve até aí
 const SILENCE = 6 * HOUR; // sem uma leitura boa por tanto tempo, o Agora também diz
 const SILENCE_CHANGED = HOUR; // a lista que mudou de formato não volta sozinha: diz antes
 const [DAILY_FORECAST, PER_HOUR] = [1, 2]; // supported_features do weather
-export const DOMAINS = { [ADDRESS]: ALERTS_DOMAIN, inmet: "inmet.gov.br", ibge: "ibge.gov.br" }; // de quem é cada endereço da tabela service-addresses
+export const DOMAINS = domainsOf(ADDRESS, "inmet", "ibge"); // de quem é cada endereço da tabela service-addresses
 let places = addresses.data;
 /** Os endereços da tabela, já conferidos. */
 export function useAddresses(data) {

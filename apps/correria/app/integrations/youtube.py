@@ -14,8 +14,7 @@ import urllib.request
 import contextlib
 from helpers import key_shape
 from services import service_errors
-from shared import api_versions, safe_files
-from shared import home_country
+from shared import api_versions, home_country, key_domains, safe_files
 
 API = os.environ.get("CORRERIA_YOUTUBE_API", "https://www.googleapis.com/youtube/{v}")
 OEMBED = os.environ.get("CORRERIA_YOUTUBE_OEMBED", "https://www.youtube.com/oembed")
@@ -105,9 +104,9 @@ def address(v):
     return "https://www.youtube.com/playlist?list=" + v.get("lista", "")
 
 
-def _grab(url, timeout=8):
+def _grab(url, timeout=8, with_key=False):
     req = urllib.request.Request(url, headers={"User-Agent": "CorrerIA", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with key_domains.open_with_key("google", req, timeout) if with_key else urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read(512 * 1024))
 
 
@@ -138,7 +137,7 @@ def fetch(key, q, limit=MAX_RESULTS):
     url = api_versions.address("youtube", API) + "/search?" + urllib.parse.urlencode({"part": "snippet", "type": "video", "maxResults": limit, "q": q,
                                                      "relevanceLanguage": "pt", "key": key, **({"regionCode": here} if (here := home_country.told()) else {})})
     try:
-        d = _grab(url)
+        d = _grab(url, with_key=True)
     except urllib.error.HTTPError as e:
         raise YouTubeError(_reason(e)) from None
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
@@ -165,7 +164,7 @@ def testar_chave(key):
     with key_shape.tested(key, "YouTube", KEY_RE, "AIza"):
         url = api_versions.address("youtube", API) + "/videos?" + urllib.parse.urlencode({"part": "id", "id": TEST_ID, "key": key})
         try:
-            _grab(url)
+            _grab(url, with_key=True)
         except urllib.error.HTTPError as e:
             raise ValueError(_reason(e)) from None
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):

@@ -10,8 +10,7 @@ import time
 import urllib.error
 import urllib.request
 
-ADDRESS, DOMAIN = "open_food_facts", "openfoodfacts.org"  # o nome na service-addresses.json
-SI5, SI5_DOMAIN = "si5", "si5.com.br"
+ADDRESS, SI5 = "open_food_facts", "si5"  # os nomes na service-addresses.json
 LIMITS, SHARES = "service-limits", {"InventarIA": 2 / 3, "EconomIA": 1 / 3}  # os dois na mesma casa somam o limite dela
 MOST_PER_MINUTE = 600
 BASES = {"food": "Open Food Facts", "beauty": "Open Beauty Facts", "product": "Open Products Facts", "petfood": "Open Pet Food Facts"}

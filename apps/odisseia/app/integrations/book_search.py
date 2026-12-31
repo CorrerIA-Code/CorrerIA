@@ -14,7 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from shared import api_versions, home_country
+from shared import api_versions, home_country, key_domains
 
 API = "https://openlibrary.org"
 IMG = "https://covers.openlibrary.org"
@@ -235,7 +235,7 @@ class GoogleBooks:
             hdr["X-Goog-Api-Key"] = self.key  # no cabeçalho, não no endereço
         try:
             req = urllib.request.Request(api_versions.address("google_books", self.api) + full_path + "?" + urllib.parse.urlencode(params), headers=hdr)
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with key_domains.open_with_key("google", req, timeout=self.timeout) as r:
                 return json.loads(r.read(4 * 1024 * 1024).decode("utf-8", "replace"))
         except urllib.error.HTTPError as e:
             if e.code == 404:

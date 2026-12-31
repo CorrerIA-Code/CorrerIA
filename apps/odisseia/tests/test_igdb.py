@@ -43,19 +43,19 @@ class TestIGDB(unittest.TestCase):
     def test_respostas_estranhas_da_twitch(self):
         c = client()
         for body, error in ((b'{"x": 1}', "não mandou o acesso"), (b"[]", "não mandou o acesso")):
-            with mock.patch("urllib.request.urlopen") as u:
+            with mock.patch("shared.key_domains.open_with_key") as u:
                 u.return_value.__enter__.return_value.read.return_value = body
                 with self.assertRaisesRegex(G.IgdbError, error):
                     c._token(new_item=True)
-        with mock.patch("urllib.request.urlopen") as u:
+        with mock.patch("shared.key_domains.open_with_key") as u:
             u.return_value.__enter__.return_value.read.return_value = b'{"access_token": "abc", "expires_in": "nada"}'
             self.assertEqual(c._token(new_item=True), "abc")
         self.assertLess(G._TOKENS[(c.client, c.secret, c.token_url)][1], time.time() + 3700, "sem a validade, uma hora")
         import urllib.error
-        with mock.patch("urllib.request.urlopen", side_effect=urllib.error.HTTPError("u", 500, "x", {}, None)):
+        with mock.patch("shared.key_domains.open_with_key", side_effect=urllib.error.HTTPError("u", 500, "x", {}, None)):
             with self.assertRaisesRegex(G.IgdbError, r"Twitch respondeu com erro \(500\)"):
                 c._token(new_item=True)
-        with mock.patch("urllib.request.urlopen", side_effect=OSError("sem rede")):
+        with mock.patch("shared.key_domains.open_with_key", side_effect=OSError("sem rede")):
             with self.assertRaisesRegex(G.IgdbError, "falar com a Twitch"):
                 c._token(new_item=True)
 
@@ -67,10 +67,10 @@ class TestIGDB(unittest.TestCase):
             with self.assertRaisesRegex(G.IgdbError, error):
                 c.fetch("torre")
         support.TMDB.igdb_failure = 0
-        with mock.patch("urllib.request.urlopen", side_effect=OSError("sem rede")):
+        with mock.patch("shared.key_domains.open_with_key", side_effect=OSError("sem rede")):
             with self.assertRaisesRegex(G.IgdbError, "falar com o IGDB"):
                 c._ask_for("games", "fields name;")
-        with mock.patch("urllib.request.urlopen") as u:
+        with mock.patch("shared.key_domains.open_with_key") as u:
             u.return_value.__enter__.return_value.read.return_value = b'{"nao": "lista"}'
             with self.assertRaisesRegex(G.IgdbError, "não respondeu direito"):  # Antes, virava «nada com esse nome»
                 c._ask_for("games", "fields name;")

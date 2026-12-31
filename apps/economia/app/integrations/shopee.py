@@ -11,6 +11,7 @@ from matching import match, size
 from search import direct as search_direct, results, silent_stores
 from services import official_tables, shopping_list
 import settings
+from shared import key_domains
 import state
 
 # ---------- Shopee Afiliados: a Open API devolve produto, preço e link, sem IA ----------
@@ -52,7 +53,7 @@ def shopee_query(query):
         "Content-Type": "application/json", "User-Agent": "EconomIA",
         "Authorization": f"SHA256 Credential={app}, Timestamp={ts}, Signature={signature}"})
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
+        with key_domains.open_with_key("shopee", req, timeout=20) as r:
             d = json.loads(web._read_it(r, 4_000_000).decode("utf-8") or "{}")
         silent_stores._new_query["rede"] = True
     except urllib.error.HTTPError as e:

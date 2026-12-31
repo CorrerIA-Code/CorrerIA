@@ -85,7 +85,7 @@ class HouseCountry(unittest.TestCase):
             for tool in (search_tools.WEB_SEARCH, search_tools.CHATGPT_WEB_SEARCH):
                 self.assertEqual(search_tools.near(tool), {**tool, "user_location": {"type": "approximate", "country": country}})
         asked = []
-        with mock.patch.object(youtube, "_grab", lambda url: asked.append(url) or {}):
+        with mock.patch.object(youtube, "_grab", lambda url, **_more: asked.append(url) or {}):
             youtube.fetch("k", "receita")
             self.assertIn("regionCode=PT", asked[-1])
             home_country.use(None)

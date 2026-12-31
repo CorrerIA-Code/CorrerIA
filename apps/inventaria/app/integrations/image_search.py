@@ -13,7 +13,7 @@ from integrations import web_pages
 from services import market_price, news
 import settings
 from integrations import barcodes
-from shared import api_versions, mercado_livre_condition
+from shared import api_versions, home_country, key_domains, mercado_livre_condition
 from shared.text import fold_symbols_words
 import contextlib
 
@@ -148,7 +148,7 @@ def vision_analyze(img_bytes: bytes) -> dict:
     req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
                                  headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "InventarIA"})
     try:
-        with urllib.request.urlopen(req, timeout=25) as r:
+        with key_domains.open_with_key("google", req, timeout=25) as r:
             d = json.loads(r.read(3_000_000).decode("utf-8") or "{}")
     except urllib.error.HTTPError as e:
         try:
@@ -258,7 +258,7 @@ def serpapi_ask(url: str, params: dict) -> dict:
     req = urllib.request.Request(url + "?" + urllib.parse.urlencode(params),
                                  headers={"Accept": "application/json", "User-Agent": "InventarIA"})
     try:
-        with urllib.request.urlopen(req, timeout=25) as r:
+        with key_domains.open_with_key("serpapi", req, timeout=25) as r:
             d = json.loads(r.read(4_000_000).decode("utf-8") or "{}")
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):
@@ -349,9 +349,15 @@ def testar_serpapi() -> dict:
     return {"ok": True, "msg": "Pronta: a chave do SerpApi foi aceita."}
 
 
+def _google_of_home() -> dict:
+    """O Google do país da casa, para o SerpApi: o código do Reino Unido, lá, é uk."""
+    here = home_country.code().lower().replace("gb", "uk")
+    return {"gl": here, "hl": "pt", **({"google_domain": "google.com.br"} if here == "br" else {})}
+
+
 def serpapi_find_images(name: str, details: str = "") -> dict:
     q = " ".join(f"{name} {details}".split())[:100]
-    d = serpapi_search({"engine": "google_images", "google_domain": "google.com.br", "gl": "br", "hl": "pt", "q": q})
+    d = serpapi_search({"engine": "google_images", **_google_of_home(), "q": q})
     pairs = []
     for x in (d.get("images_results") or [])[:16]:
         if not isinstance(x, dict):
@@ -485,7 +491,7 @@ def _serp_range(item_list: list[dict]) -> tuple[list[dict], float]:
 
 def serpapi_find_grocery(it: dict) -> dict:
     """O preço de usado de um item pelos anúncios: o Google Shopping e os usados do Mercado Livre; com menos de dois anúncios, também
-    os novos do Mercado Livre e, por fim, a Amazon (cada busca conta no plano do SerpApi)."""
+    os novos do Mercado Livre e, por fim, a Amazon (cada busca conta no plano do SerpApi). Sempre do Brasil: o preço vem na moeda do país pedido, e o InventarIA só conta em reais."""
     search_term = _serp_term(it)
     ads, mixed = [], False
     for n, (params, field, where, used) in enumerate((

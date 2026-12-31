@@ -10,6 +10,7 @@ acesso duradouro vale 90 dias sem uso, e cada renovação traz outro no lugar. T
 do backup; o código do login, só na memória. Um login vencido não tenta mais nada até a pessoa entrar de novo.
 
 Os erros saem como GoogleError, com os mesmos campos e a frase para a pessoa."""
+import functools
 import hashlib
 import json
 import os
@@ -23,7 +24,7 @@ import urllib.request
 from integrations import notebook
 from services import service_errors
 from integrations.google_account import NO_ANSWER, GoogleError, _inner, mask
-from shared import api_versions, safe_files
+from shared import api_versions, key_domains, safe_files
 import contextlib
 
 LOGIN = "https://login.microsoftonline.com"
@@ -40,7 +41,7 @@ NOT_AN_ID = "Esse não é o ID do aplicativo: ele tem 36 letras e números, com 
 class Account:
     def __init__(self, file, log=print, open_=None, now=time.time, snooze=time.sleep, login=LOGIN):
         self.file, self.log, self.login = file, log, login
-        self.open_ = open_ or urllib.request.urlopen
+        self.open_ = open_ or functools.partial(key_domains.open_with_key, "microsoft")
         self.now, self.snooze = now, snooze
         self.lock = threading.RLock()
         self.request, self.error = None, ""  # o código à espera da pessoa, e o que deu errado no último

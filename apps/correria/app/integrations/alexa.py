@@ -23,14 +23,14 @@ import urllib.request
 import contextlib
 
 from data import tables
-from shared import amazon_app, api_versions, internet
+from shared import amazon_app, api_versions, internet, key_domains
 
 APP = "CorrerIA"                 # o nome do aparelho na conta da Amazon e o título do anúncio na Echo Show
 INPUT, ACCOUNT = "https://www.amazon.com", "https://api.amazon.com"
 # O site de cada país fica aqui, porque é ele que recebe a entrada da pessoa; o idioma, o número da loja e a região vêm da tabela amazon-app
 SITES = {"br": "amazon.com.br", "us": "amazon.com", "ca": "amazon.ca", "mx": "amazon.com.mx", "es": "amazon.es", "uk": "amazon.co.uk", "de": "amazon.de", "fr": "amazon.fr", "it": "amazon.it"}
 COUNTRY_OF = {site: country for country, site in SITES.items()}
-HOST_RE = re.compile(r"(?:[a-z0-9-]+\.)*(?:" + "|".join(re.escape(d) for d in COUNTRY_OF) + r"|amazonalexa\.com)")
+HOST_RE = re.compile(r"(?:[a-z0-9-]+\.)*(?:" + "|".join(re.escape(d) for d in key_domains.LIST["keys"]["amazon"]["domains"]) + ")")
 CODE_RE = re.compile(r"[\x21-\x7e]+")               # um código da conta que cabe num cabeçalho
 COOKIE_RE = re.compile(r"[\x20-\x3a\x3c-\x7e]*")  # e o valor de um cookie (sem;)
 DEAD = ("invalid_grant", "invalid_token", "unauthorized_client")  # a entrada acabou; o resto é passageiro
@@ -472,8 +472,7 @@ class Alexa:
     # ---------- a rede
     def _do_send(self, method, url, body, header_map):
         """Um pedido, só para a Amazon e só por https: (o código, os cabeçalhos, o corpo)."""
-        u = urllib.parse.urlsplit(url)
-        if u.scheme != "https" or not HOST_RE.fullmatch(u.hostname or ""):
+        if not key_domains.is_allowed("amazon", url):
             raise AlexaError(NOT_UNDERSTOOD)
         hdr = dict(header_map)
         if body is not None:

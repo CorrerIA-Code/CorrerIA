@@ -307,7 +307,7 @@ class UnresponsiveSources(Base):
         cli = S.T.TMDB(support.KEY)
         # pela metade, uma página no lugar do JSON, uma lista, nada e a de outro título: nenhuma apaga o que o título já tinha
         for response in (HalfHour(), io.BytesIO(b"<html>"), io.BytesIO(b"[1]"), io.BytesIO(b""), io.BytesIO(b'{"id": 7}')):
-            with mock.patch.object(S.T.urllib.request, "urlopen", return_value=response):
+            with mock.patch("shared.key_domains.open_with_key", return_value=response):
                 with self.assertRaises(S.T.TmdbError) as e:
                     cli.details("filme", 101)
                 self.assertEqual(str(e.exception), S.T.PIE)

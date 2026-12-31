@@ -11,7 +11,7 @@ from ai import official_prices, openrouter, openrouter_limits, starting_models
 from board import catalog
 from integrations import photo_album
 from services import gov_rules, known_networks, parcel_phrases, scam_lists, scam_signs, service_errors, service_limits
-from shared import ai_errors, amazon_app, api_versions, browser_agent, google_limits, model_lifecycle, payment_codes, phone_codes, receipt_portals, robot_walls as walls, site_registry, speech_privacy
+from shared import ai_errors, amazon_app, api_versions, browser_agent, google_limits, key_domains, model_lifecycle, payment_codes, phone_codes, receipt_portals, robot_walls as walls, site_registry, speech_privacy
 from shared.live_tables import LiveTables, check_addresses
 from shared.outside_pages import check_pages
 
@@ -24,11 +24,8 @@ OTHER_NAMES = {AIRPORTS: "Cidades dos aeroportos", LIMITS: "Limites do ar e da t
                google_limits.TABLE: google_limits.TITLE}  # a do Google por último: o for_screen monta a linha dela. O fim dos modelos vai à parte: só conta como novo quando um dia muda
 CODE_RE = re.compile(r"[A-Z]{3}")
 # O domínio de cada endereço usado aqui. O do Telegram leva o token do bot junto, e o do Tavily e o da OpenAI, a chave: nunca podem ser outros
-DOMAINS = {"nasa_photo": "nasa.gov", "telegram": "telegram.org", "telegram_chat": "t.me",
-           "radio_browser": "radio-browser.info", "radio_browser_site": "radio-browser.info", "cloudflare_ips": "cloudflare.com", "rdap_list": "iana.org",
-           "ha_alerts": "home-assistant.io", "ha_advisories": "api.github.com", "pacotevicio": "pacotevicio.dev",
-           "tavily": "tavily.com", "openai": "openai.com", "open_meteo_air": "open-meteo.com",
-           "gemini_redirect": "google.com"}
+DOMAINS = key_domains.addresses("nasa_photo", "telegram", "telegram_chat", "radio_browser", "radio_browser_site", "cloudflare_ips", "rdap_list", "ha_alerts", "ha_advisories", "pacotevicio",
+                                "tavily", "openai", "open_meteo_air", "gemini_redirect")
 PAGES = {"safe_browsing_advisory": "developers.google.com"}  # as que a tela só abre
 ADVISORIES_URL = re.compile(r"https://api\.github\.com/repos/home-assistant/[\w.-]+/security-advisories")  # no GitHub, o dono é quem diz de quem é a lista
 OUTSIDE_IP = ("outside_ip", "outside_ip_spare")  # o que diz o IP da casa visto de fora, e o de reserva

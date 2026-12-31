@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from integrations import google_quota, keys, web
 from helpers import text_economia as text_mod
 import settings
-from shared import api_versions, internet
+from shared import api_versions, home_country, internet, key_domains
 
 API = os.environ.get("OFERTAS_TOMTOM", "https://api.tomtom.com")
 PLACE, ROUTE = "tomtom_lugares", "tomtom_rotas"  # as duas contas do google_quota.py
@@ -76,6 +76,7 @@ def error():
 def _send(service, request, new=False):
     """A resposta do TomTom, contada na conta do mês. Os erros não levam o endereço, que na API de antes tem a chave."""
     try:
+        key_domains.to("tomtom", request.full_url)
         with OPENER.open(request, timeout=20) as r:
             answer = json.loads(web._read_it(r, 5_000_000).decode("utf-8"))
     except urllib.error.HTTPError as e:
@@ -157,7 +158,7 @@ def find_place(text, near):
 
 def _place_new(text, near):
     answer = _ask_new(PLACE, "/places/geocode", "tomtom_orbis_geocode", "results(type, title, position, address)",
-                      {"query": text, "countryCodesIso2": "BR", "maxResults": 1, "position": f"{near[1]:.5f},{near[0]:.5f}"})
+                      {"query": text, "countryCodesIso2": home_country.code(), "maxResults": 1, "position": f"{near[1]:.5f},{near[0]:.5f}"})
     place = next(iter(answer.get("results") or []), None) or {}
     spot, address = (place.get("position") or {}).get("coordinates"), place.get("address") or {}
     if not isinstance(spot, list) or len(spot) < 2 or not all(isinstance(x, (int, float)) for x in spot[:2]) or not _is_the_one(text, address):
@@ -168,7 +169,7 @@ def _place_new(text, near):
 
 
 def _place_old(text, near):
-    answer = _ask_old(PLACE, f"/search/{api_versions.version('tomtom_search')}/geocode/{urllib.parse.quote(text, safe='')}.json", {"countrySet": "BR", "language": "pt-BR", "limit": 1, "lat": round(near[0], 5), "lon": round(near[1], 5)})
+    answer = _ask_old(PLACE, f"/search/{api_versions.version('tomtom_search')}/geocode/{urllib.parse.quote(text, safe='')}.json", {"countrySet": home_country.code(), "language": "pt-BR", "limit": 1, "lat": round(near[0], 5), "lon": round(near[1], 5)})
     place = next(iter(answer.get("results") or []), None) or {}
     position, address = place.get("position") or {}, place.get("address") or {}
     confidence = (place.get("matchConfidence") or {}).get("score")

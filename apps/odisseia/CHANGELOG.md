@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.124.0
+
+- **Lista de desejos da Steam**: o preço é o do país da casa, na moeda de lá. O **País** é o do Home Assistant ou do site; sem ele, é o Brasil. O **Menor preço** continua como estava.
+- **Segurança das chaves**: cada chave e cada login só saem para o endereço do próprio serviço. Se alguém tentar mandar o pedido para outro lugar, nada vai junto.
+
 ## 0.123.0
 
 - **Backup na pasta share**: em **Mais opções**, escolha de quantos em quantos dias o backup sozinho é criado, quantos ficam e quanto espaço deixar livre. As **Versões anteriores** também têm o quantas guardar.

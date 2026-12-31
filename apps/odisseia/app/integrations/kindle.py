@@ -15,7 +15,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 from data import tables
-from shared import amazon_app, internet
+from shared import amazon_app, internet, key_domains
 from shared.text import fold_symbols_words
 from shared.text_sizes import NAME
 
@@ -74,6 +74,8 @@ def _ask_for(method, url, hdr=None, body=None):
     elif isinstance(body, str):
         body, hdr = body.encode(), {**(hdr or {}), "Content-Type": "application/x-www-form-urlencoded"}
     try:
+        if hdr or body:  # o tamanho do livro mora noutro endereço da Amazon, e o pedido dele vai sem nada da conta
+            key_domains.to("amazon", url)
         st, goes, b = OPEN(method, url, {"User-Agent": amazon_app.browser_agent(tables.amazon()), "Accept": "application/json, text/plain, */*", **(hdr or {})}, body)
     except (OSError, http.client.HTTPException, ValueError):
         raise KindleError(NO_ANSWER) from None

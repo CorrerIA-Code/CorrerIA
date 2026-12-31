@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { apiAddress } from "../shared/api-versions.js";
+import { fetchWithKey } from "../shared/key-domains.js";
 
 export const FOOTBALL_BASE = process.env.FOOTBALL_URL || "https://api.football-data.org/{v}"; // a versão vem da tabela (shared/api-versions.js)
 const MIN = 60000;
@@ -83,7 +84,7 @@ const wrongKey = () => Object.assign(new Error("A football-data.org não aceitou
 
 export class Football {
   /** settings(): {on, team}. onChange(): os jogos mudaram. */
-  constructor({ dir, settings, log, onChange = () => {}, fetchFn = (...a) => fetch(...a), base = FOOTBALL_BASE }) {
+  constructor({ dir, settings, log, onChange = () => {}, fetchFn = (...a) => fetchWithKey("football_data", ...a), base = FOOTBALL_BASE }) {
     Object.assign(this, { dir, settings, log, onChange, fetchFn, base });
     this.secrets = path.join(dir, "segredos.json");
     this.file = path.join(dir, "football.json");

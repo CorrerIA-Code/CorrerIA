@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from integrations import brasilapi
 from services import calc
 from services import bank_statement
-from shared import api_versions, safe_files
+from shared import api_versions, key_domains, safe_files
 
 API = os.environ.get("GERENCIA_PLUGGY") or "https://api.pluggy.ai"
 RE_CODE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
@@ -47,7 +47,7 @@ def _http(full_path, body=None, key="", timeout=25):
         hdr["X-API-KEY"] = key
     req = urllib.request.Request(API + full_path, headers=hdr, data=None if body is None else json.dumps(body).encode())
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with key_domains.open_with_key("pluggy", req, timeout=timeout) as r:
             d = json.loads(r.read(8_000_000))
     except urllib.error.HTTPError as e:
         try:

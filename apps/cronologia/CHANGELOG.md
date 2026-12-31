@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.287.1
+
+- **Segurança das chaves**: a chave dos voos e a do futebol só saem para o endereço de cada serviço. Se alguém tentar mandar o pedido para outro lugar, nada vai junto.
+
 ## 1.287.0
 
 - **WhatsApp da diarista**: vale o telefone de qualquer país. Sem o código, entra o do país da casa.

@@ -23,7 +23,7 @@ from datetime import date, datetime
 
 from ai import answer_care, openrouter_limits, provider_apis as P
 from services.number_options import patience
-from shared import api_versions
+from shared import api_versions, key_domains
 from shared.live_tables import bundled
 
 API = os.environ.get("CORRERIA_OPENROUTER_API") or "https://openrouter.ai/api/{v}"  # a versão vem da tabela (shared/api_versions.py); os testes trocam por um OpenRouter de mentira
@@ -185,7 +185,7 @@ def request(key, method, path, body=None, timeout=20, model=""):
     data = json.dumps(body, ensure_ascii=False).encode() if body is not None else None
     req = urllib.request.Request(api_versions.address("openrouter", API) + path, data=data, method=method, headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=patience(timeout)) as r:
+        with key_domains.open_with_key("openrouter", req, timeout=patience(timeout)) as r:
             v = json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
         raw = b""

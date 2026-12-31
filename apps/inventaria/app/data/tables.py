@@ -4,13 +4,12 @@ import os
 
 import settings
 from services import product_codes
-from shared import ai_errors, api_versions, open_facts, payment_codes, receipt_portals, sensor_lists
+from shared import ai_errors, api_versions, key_domains, open_facts, payment_codes, receipt_portals, sensor_lists
 from shared.google_limits import OnlyTable
 from shared.live_tables import check_addresses
 
 LAW, ADDRESSES = "consumer-law", "service-addresses"
-DOMAINS = {"fipe": "brasilapi.com.br", "brasilapi": "brasilapi.com.br", "fipe_spare": "parallelum.com.br", open_facts.ADDRESS: open_facts.DOMAIN, open_facts.SI5: open_facts.SI5_DOMAIN,
-           "gemini_redirect": "google.com"}  # por onde o Gemini manda cada página que achou
+DOMAINS = key_domains.addresses("fipe", "brasilapi", "fipe_spare", open_facts.ADDRESS, open_facts.SI5, "gemini_redirect")  # por onde o Gemini manda cada página que achou
 MAX_DAYS = 3650
 
 

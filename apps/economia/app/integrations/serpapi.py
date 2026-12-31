@@ -15,7 +15,7 @@ from services import shopping_list
 import settings
 import state
 from stores import names, store_list
-from shared import mercado_livre_condition, safe_files
+from shared import key_domains, mercado_livre_condition, safe_files
 
 # O SerpApi (Amazon Brasil, Google Shopping Brasil e Mercado Livre): preços pela API, sem IA. A chave fica em /data/segredos.json, com as
 # opções amazon, shopping (padrão True) e ml (serpapi_ml_option). Os resultados ficam guardados por 12 h, para economizar buscas do plano
@@ -96,7 +96,7 @@ def serpapi_ask(url, params):
     req = urllib.request.Request(url + "?" + urllib.parse.urlencode(params),
                                  headers={"Accept": "application/json", "User-Agent": "EconomIA"})
     try:
-        with urllib.request.urlopen(req, timeout=25) as r:
+        with key_domains.open_with_key("serpapi", req, timeout=25) as r:
             d = json.loads(web._read_it(r, 4_000_000).decode("utf-8") or "{}")
         silent_stores._new_query["rede"] = True
     except urllib.error.HTTPError as e:
@@ -197,6 +197,7 @@ def _serpapi_shipping(delivery, prime=False, has_prime=False, free_of_charge=FRE
 
 
 def serpapi_amazon_products(search_term, cep=None):
+    # a Amazon e o Google Shopping ficam no Brasil em qualquer casa: o preço vem na moeda do país pedido, e o EconomIA só soma reais
     params = {"engine": "amazon", "amazon_domain": "amazon.com.br", "language": "pt_BR", "k": str(search_term)[:80]}
     if cep:
         params["delivery_zip"] = cep

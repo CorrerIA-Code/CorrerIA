@@ -26,7 +26,8 @@ SITE = {"shared/node/live-tables.js": "site/app/lib/live-tables.js", "shared/nod
         "shared/tables/api-versions.json": "site/app/tables/api-versions.json", "shared/tables/service-errors.json": "site/app/tables/service-errors.json",
         "shared/tables/windows-zones.json": "site/app/tables/windows-zones.json", "shared/tables/weather-codes.json": "site/app/tables/weather-codes.json", "shared/node/text-sizes.js": "site/app/lib/text-sizes.js",
         "shared/node/phone-codes.js": "site/app/lib/phone-codes.js", "shared/tables/phone-codes.json": "site/app/tables/phone-codes.json",
-        "shared/tables/service-limits.json": "site/app/tables/service-limits.json"}
+        "shared/tables/service-limits.json": "site/app/tables/service-limits.json",
+        "shared/node/key-domains.js": "site/app/lib/key-domains.js", "shared/keys/key-domains.json": "site/app/lib/key-domains.json"}
 
 
 def load():

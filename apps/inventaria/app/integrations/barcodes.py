@@ -2,6 +2,7 @@
 foi achado guardado por 150 dias."""
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
+import functools
 import http.client
 import json
 import os
@@ -12,7 +13,7 @@ import urllib.error
 import urllib.request
 
 from data import tables
-from shared import open_facts, safe_files
+from shared import key_domains, open_facts, safe_files
 from shared.nfce import valid_ean
 
 FACTS = open_facts.OpenFacts("InventarIA", lambda: tables.address(open_facts.ADDRESS), tables.barcode_limit)
@@ -98,7 +99,7 @@ def query_si5(ean, token, open_=None, timeout=5, base_url=None, quota=None):
             "User-Agent": "InventarIA-HA/1.0",
         },
     )
-    fn = open_ or urllib.request.urlopen
+    fn = open_ or functools.partial(key_domains.open_with_key, "si5")
     try:
         with fn(req, timeout=timeout) as r:
             datum = json.loads(r.read(2_000_000).decode("utf-8", "replace") or "{}")

@@ -29,7 +29,7 @@ from ai.search_tools import CHATGPT_WEB_SEARCH, near, WEB_SEARCH
 from ai import account_errors, gemini_options, official_prices, optional_parts
 from ai.answer_care import effort, max_tokens
 from services.number_options import patience
-from shared import api_versions, model_lifecycle
+from shared import api_versions, key_domains, model_lifecycle
 
 # os testes trocam os três: por um Google, uma Anthropic e uma OpenAI de mentira ou, pelo ambiente, por um endereço que não responde
 GEMINI_API = os.environ.get("CORRERIA_GEMINI_API") or "https://generativelanguage.googleapis.com/{v}"  # a versão vem da tabela (shared/api_versions.py)
@@ -178,7 +178,7 @@ def gemini_request(key, method, full_path, body=None, timeout=60):
     req = urllib.request.Request(f"{api_versions.address('gemini', GEMINI_API)}/{full_path}", data=data, method=method,
                                  headers={"Content-Type": "application/json", "x-goog-api-key": key})  # a chave nunca no endereço
     try:
-        with urllib.request.urlopen(req, timeout=patience(timeout)) as r:
+        with key_domains.open_with_key("google", req, timeout=patience(timeout)) as r:
             v = json.loads(r.read() or b"{}")
             return v if isinstance(v, dict) else {}
     except urllib.error.HTTPError as e:
@@ -497,7 +497,7 @@ def claude_ask(key, method, full_path, body=None, beta=None, timeout=120, attemp
     for occasion in range(attempts + 1):
         req = urllib.request.Request(f"{CLAUDE_API}/{api_versions.version('anthropic')}{full_path}", data=data, method=method, headers=hdr)
         try:
-            with urllib.request.urlopen(req, timeout=patience(timeout)) as r:
+            with key_domains.open_with_key("anthropic", req, timeout=patience(timeout)) as r:
                 v = json.loads(r.read() or b"{}")
                 return v if isinstance(v, dict) else {}
         except urllib.error.HTTPError as e:
@@ -769,7 +769,7 @@ def openai_request(key, method, full_path, body=None, timeout=120, attempts=3, k
     for occasion in range(attempts + 1):
         req = urllib.request.Request(f"{OPENAI_API or tables.address('openai')}/{api_versions.version('openai')}{full_path}", data=data, method=method, headers={"Authorization": "Bearer " + key, "Content-Type": kind})
         try:
-            with urllib.request.urlopen(req, timeout=patience(timeout)) as r:
+            with key_domains.open_with_key("openai", req, timeout=patience(timeout)) as r:
                 v = json.loads(r.read() or b"{}")
                 return v if isinstance(v, dict) else {}
         except urllib.error.HTTPError as e:

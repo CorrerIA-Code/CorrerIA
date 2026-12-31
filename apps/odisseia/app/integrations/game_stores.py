@@ -19,8 +19,8 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from data import tables
-from integrations import store_codes
-from shared import api_versions, internet
+from integrations import steam_prices, store_codes
+from shared import api_versions, home_country, internet, key_domains
 
 UA = "OdisseIA (Home Assistant)"
 TIME = 25
@@ -48,16 +48,18 @@ def session(store):
     return StoreError(f"A sessão {'do' if ARTICLE.get(store, 'A').startswith('O') else 'da'} {NAMES.get(store, store)} acabou. Entre de novo.", "sessao")
 
 
-def _urllib(method, url, hdr, body, duration):
+def _urllib(service, method, url, hdr, body, duration):
     req = urllib.request.Request(url, data=body, method=method, headers=hdr)
     try:
-        with urllib.request.urlopen(req, timeout=duration) as r:
+        with key_domains.open_with_key(service, req, duration) if service else urllib.request.urlopen(req, timeout=duration) as r:
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
 
 
-ASK_FOR = _urllib
+ASK_FOR = None  # os testes trocam o pedido por um (method, url, hdr, body, duration)
+# o nome de cada loja na lista dos domínios que recebem uma chave; a CheapShark não pede nenhuma
+OWNER = {**{store: store for store in ("steam", "epic", "gog", "xbox", "amazon", "ea", "ubisoft", "itad")}, "psn": "playstation"}
 
 
 def _urllib_detour(url, hdr, duration):
@@ -81,8 +83,11 @@ def ask_for(store, method, url, hdr=None, body=None, session_at=(401, 403), raw=
         hdr.setdefault("Content-Type", "application/json")
     elif isinstance(body, str):
         body = body.encode("utf-8")
+    service = OWNER.get(store)
     try:
-        st, b = ASK_FOR(method, url, hdr, body, TIME)
+        if service:
+            key_domains.to(service, url)
+        st, b = ASK_FOR(method, url, hdr, body, TIME) if ASK_FOR else _urllib(service, method, url, hdr, body, TIME)
     except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError):
         raise StoreError(f"{ARTICLE.get(store, 'A loja')} não respondeu. Tente mais tarde.", "rede") from None
     if st in session_at:
@@ -230,24 +235,17 @@ def steam_achievements(key, steamid, appid):
 
 
 def steam_items(appids):
-    """Os nomes e o preço de agora na Steam (em reais), pela IStoreBrowseService (sem a chave)."""
+    """Os nomes e o preço de agora na Steam, na moeda do país da casa, pela IStoreBrowseService (sem a chave)."""
     out = {}
     for i in range(0, len(appids), 50):
         chunk = appids[i:i + 50]
-        input_data = {"ids": [{"appid": a} for a in chunk], "context": {"language": "brazilian", "country_code": "BR"},
+        input_data = {"ids": [{"appid": a} for a in chunk], "context": {"language": "brazilian", "country_code": home_country.code()},
                    "data_request": {"include_basic_info": False}}
         r = dic(ask_for("steam", "GET", f"{tables.address('steam')}/IStoreBrowseService/GetItems/{api_versions.version('steam_store_items')}/?" + urllib.parse.urlencode({"input_json": json.dumps(input_data)})), "steam")
         for it in (dic(r.get("response") or {}, "steam").get("store_items") or []):
             if not isinstance(it, dict) or not _int(it.get("appid")):
                 continue
-            bp = it.get("best_purchase_option") if isinstance(it.get("best_purchase_option"), dict) else {}
-            cent = _int(bp.get("final_price_in_cents"))
-            orig = _int(bp.get("original_price_in_cents"))
-            price = None
-            if cent is not None:
-                cutoff = _int(bp.get("discount_pct")) or (round(100 - 100 * cent / orig) if orig and orig > cent else 0)
-                price = {"valor": cent / 100, "moeda": "BRL", "corte": max(0, min(100, cutoff))}
-            out[int(it["appid"])] = {"nome": str(it.get("name") or ""), "preco": price, "gratis": it.get("is_free") is True}
+            out[int(it["appid"])] = {"nome": str(it.get("name") or ""), "preco": steam_prices.price(it.get("best_purchase_option")), "gratis": it.get("is_free") is True}
     return out
 
 
@@ -377,7 +375,7 @@ def _epic_read(s, cache):
         if cid in names or new_ones >= TITLES_PER_TIME:
             continue
         new_ones += 1
-        q = urllib.parse.urlencode({"id": cid, "includeDLCDetails": "true", "includeMainGameDetails": "true", "country": "BR", "locale": "pt-BR"})
+        q = urllib.parse.urlencode({"id": cid, "includeDLCDetails": "true", "includeMainGameDetails": "true", "country": home_country.code(), "locale": "pt-BR"})
         r = dic(ask_for("epic", "GET", f"{EPIC_CAT}/{urllib.parse.quote(str(x['namespace']))}/bulk/items?{q}", _bearer(s)), "epic")
         it = r.get(cid) if isinstance(r.get(cid), dict) else {}
         cats = {str((c or {}).get("path") or "") for c in it.get("categories") or [] if isinstance(c, dict)}
@@ -901,7 +899,7 @@ def _psn_code(npsso):
     """O código de entrar, a partir do npsso: a Sony manda de volta para o app do celular, com o código no endereço."""
     q = urllib.parse.urlencode({"access_type": "offline", "client_id": store_codes.psn_client(tables.store("psn")["acesso"]), "redirect_uri": PSN_RETURN, "response_type": "code", "scope": PSN_SCOPE})
     try:
-        st, back = REDIRECT(f"{api_versions.address('psn_login', PSN_ACCOUNT)}/authorize?{q}", {"User-Agent": UA, "Cookie": f"npsso={npsso}"}, TIME)
+        st, back = REDIRECT(key_domains.to("playstation", f"{api_versions.address('psn_login', PSN_ACCOUNT)}/authorize?{q}"), {"User-Agent": UA, "Cookie": f"npsso={npsso}"}, TIME)
     except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError):
         st, back = 503, ""
     if st == 429 or st >= 500:

@@ -10,7 +10,7 @@ from helpers import dates, text_economia as text
 from integrations import google_quota, home_assistant, keys, overpass, web
 from services import official_tables
 import settings
-from shared import api_versions
+from shared import api_versions, home_country, key_domains
 from stores import direct as stores_direct, names, store_list, turns
 
 # As lojas do raio pelo mapa: a casa do Home Assistant + OpenStreetMap (e Google Places, com chave). A IA não tem mapa: ela acha as lojas
@@ -79,7 +79,7 @@ def google_stores(lat, lon, radius_m, cats, key):
             "X-Goog-FieldMask": "places.id,places.displayName,places.shortFormattedAddress,places.formattedAddress,places.location,places.businessStatus,places.websiteUri,places.primaryType"})
         google_quota.check("lojas")
         try:
-            with urllib.request.urlopen(req, timeout=25) as r:
+            with key_domains.open_with_key("google", req, timeout=25) as r:
                 d = json.loads(web._read_it(r, 4_000_000).decode("utf-8") or "{}")
             google_quota.count("lojas")
         except urllib.error.HTTPError as e:
@@ -117,7 +117,7 @@ def google_post(url, body, key, fields, timeout=25):
     req = urllib.request.Request(api_versions.address("google_places", url), data=json.dumps(body).encode(), method="POST", headers={
         "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": fields})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with key_domains.open_with_key("google", req, timeout=timeout) as r:
             d = json.loads(web._read_it(r, 4_000_000).decode("utf-8") or "{}")
         google_quota.count(google_quota.kind_of(fields))
         return d
@@ -154,7 +154,7 @@ def google_markets(lat, lon, radius_m, key):
     around = {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": float(min(radius_m, 50000))}}
     found = []
     for q in MARKET_SEARCHES:
-        d = google_post(GOOGLE_TEXT, {"textQuery": q, "pageSize": official_tables.google_fits("lojas_texto"), "languageCode": "pt-BR", "regionCode": "BR", "locationBias": around}, key, PLACE_FIELDS)
+        d = google_post(GOOGLE_TEXT, {"textQuery": q, "pageSize": official_tables.google_fits("lojas_texto"), "languageCode": "pt-BR", "regionCode": home_country.code(), "locationBias": around}, key, PLACE_FIELDS)
         found += [row for row in (_place_row(pl, "mercados", lat, lon, radius_m) for pl in d.get("places") or []) if row]
     return found
 
@@ -170,7 +170,7 @@ def google_scan(lat, lon, radius_m, cats, key):
     out = []
     for cat in cats:
         for q in GOOGLE_SEARCH.get(cat, []):
-            body = {"textQuery": q, "pageSize": official_tables.google_fits("lojas_texto"), "languageCode": "pt-BR", "regionCode": "BR", "locationRestriction": box, "rankPreference": "DISTANCE"}
+            body = {"textQuery": q, "pageSize": official_tables.google_fits("lojas_texto"), "languageCode": "pt-BR", "regionCode": home_country.code(), "locationRestriction": box, "rankPreference": "DISTANCE"}
             for _ in range(official_tables.google_fits("lojas_texto", "paginas")):
                 d = google_post(GOOGLE_TEXT, body, key, fields)
                 inside = 0
@@ -193,7 +193,7 @@ def google_site(name, lat, lon, key):
         "Content-Type": "application/json", "X-Goog-Api-Key": key,
         "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.websiteUri"})
     google_quota.check("lojas")
-    with urllib.request.urlopen(req, timeout=20) as r:
+    with key_domains.open_with_key("google", req, timeout=20) as r:
         d = json.loads(web._read_it(r, 2_000_000).decode("utf-8") or "{}")
     google_quota.count("lojas")
     for pl in d.get("places") or []:

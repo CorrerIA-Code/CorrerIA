@@ -7,6 +7,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from shared import key_domains
+
 API = "https://www.omdbapi.com"
 KEY_RE = re.compile(r"^[A-Za-z0-9]{6,40}$")
 IMDB_RE = re.compile(r"^tt\d{7,10}$")
@@ -37,7 +39,7 @@ def ask(key, imdb_id, api=API, timeout=12):
     """A resposta inteira da OMDb, ou {} se ela não conhece o código."""
     req = urllib.request.Request(f"{api}/?{urllib.parse.urlencode({'apikey': key, 'i': imdb_id})}", headers={"Accept": "application/json", "User-Agent": "OdisseIA"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with key_domains.open_with_key("omdb", req, timeout=timeout) as r:
             answer = json.loads(r.read(MAX_BYTES))
     except urllib.error.HTTPError as e:
         if e.code == 401:

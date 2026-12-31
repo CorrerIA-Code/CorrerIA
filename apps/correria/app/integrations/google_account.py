@@ -14,6 +14,7 @@ Tudo fica em /data/google.json (600), fora do Exportar e do backup; para a tela 
 tenta mais nada até a pessoa entrar de novo. Sair da conta só esquece o login aqui: tirar a permissão no Google tiraria também a do
 Gemini Notebook, que usa o mesmo cliente."""
 import base64
+import functools
 import hashlib
 import http.client
 import json
@@ -27,7 +28,7 @@ import urllib.request
 
 from integrations import notebook
 from services import service_errors
-from shared import ai_errors, api_versions, safe_files
+from shared import ai_errors, api_versions, key_domains, safe_files
 import contextlib
 
 DRIVE_FILE = "https://www.googleapis.com/auth/drive.file"
@@ -107,7 +108,7 @@ class Account:
     def __init__(self, file, lent=None, log=print, open_=None, now=time.time, snooze=time.sleep, token=notebook.TOKEN):
         self.file, self.log = file, log
         self.lent = lent or (lambda: ("", ""))  # o ID e a chave secreta que o Gemini Notebook já tem
-        self.open_ = open_ or urllib.request.urlopen
+        self.open_ = open_ or functools.partial(key_domains.open_with_key, "google")
         self.now, self.snooze, self.token_url = now, snooze, token
         self.lock = threading.RLock()
 

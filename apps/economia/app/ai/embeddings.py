@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 import contextlib
 
-from shared import api_versions
+from shared import api_versions, key_domains
 
 DIM = 768
 KIND, TAKES_TASK, TASK_TEXT = "SEMANTIC_SIMILARITY", "gemini-embedding-001", "task: sentence similarity | query: "  # só esse modelo aceita o tipo à parte; nos outros, vai no texto
@@ -75,7 +75,7 @@ def via_gemini(texts, key, model, dim=DIM, timeout=20):
     req = urllib.request.Request(f"{base}/models/{model}:batchEmbedContents", data=json.dumps(body).encode("utf-8"), method="POST",
                                  headers={"Content-Type": "application/json", "x-goog-api-key": key})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with key_domains.open_with_key("google", req, timeout=timeout) as r:
             d = json.loads(r.read(20_000_000).decode("utf-8") or "{}")
     except urllib.error.HTTPError as e:
         if e.code == 429:

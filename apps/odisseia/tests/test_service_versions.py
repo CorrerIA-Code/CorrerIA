@@ -28,7 +28,7 @@ class TestServiceVersions(unittest.TestCase):
             if answer is None:
                 raise OSError("sem rede")
             return answer
-        with mock.patch.dict(api_versions._now, NEW), mock.patch("urllib.request.urlopen", opens), mock.patch.object(game_stores, "ask_for", ask_for):
+        with mock.patch.dict(api_versions._now, NEW), mock.patch("shared.key_domains._opener", lambda _service: mock.Mock(open=opens)), mock.patch.object(game_stores, "ask_for", ask_for):
             for call in calls:
                 with contextlib.suppress(Exception):
                     call()

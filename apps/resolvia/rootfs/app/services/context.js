@@ -9,6 +9,7 @@ import { checkHolidays, holidayRules, useHolidays } from "../shared/holidays.js"
 import { checkConsumerLaw, useConsumerLaw } from "./consumer-law.js";
 import { LiveTables } from "../shared/live-tables.js";
 import { TABLE as API_VERSIONS, checkApiVersions, useApiVersions } from "../shared/api-versions.js";
+import { addresses as domainsOf } from "../shared/key-domains.js";
 import { checkAddresses } from "../shared/table-addresses.js";
 import { TABLE as AI_ERRORS, checkTable as checkAiErrors, useTable as useAiErrors } from "../shared/ai-errors.js";
 import { AI } from "../ai/ai.js";
@@ -73,7 +74,7 @@ export const fetchHolidays = () => (needsHolidays() ? holidaysApi.atualizar().ca
 // As datas de quando a BrasilAPI não responde e o prazo da lei para reclamar de um serviço (shared/live-tables.js): a que veio com o módulo ou a mais nova do GitHub, uma vez por dia
 const ADDRESSES = "service-addresses";
 export const tables = new LiveTables({
-  valid: { holidays: checkHolidays, "consumer-law": checkConsumerLaw, [PHONES]: checkPhoneCodes, [AI_ERRORS]: checkAiErrors, [API_VERSIONS]: checkApiVersions(["brasilapi_holidays"]), [ADDRESSES]: (data) => checkAddresses(data, { brasilapi: "brasilapi.com.br" }) },
+  valid: { holidays: checkHolidays, "consumer-law": checkConsumerLaw, [PHONES]: checkPhoneCodes, [AI_ERRORS]: checkAiErrors, [API_VERSIONS]: checkApiVersions(["brasilapi_holidays"]), [ADDRESSES]: (data) => checkAddresses(data, domainsOf("brasilapi")) },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
   saved: path.join(DATA_DIR, "tabelas"),
   log,

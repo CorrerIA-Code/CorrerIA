@@ -9,6 +9,8 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
 
+from shared import key_domains
+
 BASE = os.environ.get("GERENCIA_BRAPI", "https://brapi.dev/api")
 TICKER_RE = re.compile(r"^(?=.*[A-Z])[A-Z0-9]{4,8}$")
 SHORT_WINDOW = 3600  # segundos: uma janela curta é a trava por minuto de quem está sem chave, e não a cota do plano
@@ -77,7 +79,7 @@ def quote(ticker, token, timeout=15, base=None, quota=None):
         raise Err(f"{ticker} não parece um código da bolsa (como PETR4 ou MXRF11).")
     req = urllib.request.Request(f"{base or BASE}/quote/{t}", headers={"Authorization": f"Bearer {token}", "Accept": "application/json", "User-Agent": "GerencIA"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with key_domains.open_with_key("brapi", req, timeout=timeout) as r:
             quota.update(read_quota(r.headers))
             d = json.loads(r.read(200000).decode("utf-8", "replace"))
     except urllib.error.HTTPError as e:

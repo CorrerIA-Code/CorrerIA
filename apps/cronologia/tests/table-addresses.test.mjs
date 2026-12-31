@@ -2,8 +2,11 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
 import bundled from "../rootfs/app/tables/service-addresses.json" with { type: "json" };
-import { ADDRESS, DOMAIN } from "../rootfs/app/integrations/civil-defense.js";
+import { ADDRESS } from "../rootfs/app/integrations/civil-defense.js";
+import { addresses } from "../rootfs/app/shared/key-domains.js";
 import { checkAddresses } from "../rootfs/app/shared/table-addresses.js";
+
+const DOMAIN = addresses(ADDRESS)[ADDRESS];
 
 it("o endereço da tabela só vale no domínio de sempre", () => {
   checkAddresses(bundled.data, { [ADDRESS]: DOMAIN });
