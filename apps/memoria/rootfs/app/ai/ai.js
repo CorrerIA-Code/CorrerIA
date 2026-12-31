@@ -131,7 +131,7 @@ export function readSaved(d) {
     const [p, z] = [/\d+/.exec(part || ""), /\d+/.exec(speechVoice || "")];
     if (p && z && name) names[`${+p[0]}|${+z[0]}`] = name.replace(/[*:]/g, "").trim().slice(0, NAME);
   }
-  const make = rowsOf(o.fazer).map(([text, data, time]) => ({ texto: noTopic(text || ""), data: validDay(data) ? data : "", hora: validDay(data) && rightTime(time) ? time : "" })).filter((x) => x.texto).slice(0, 40);
+  const make = rowsOf(o.fazer).map(([text, data, time]) => ({ texto: noTopic(text || ""), data: validDay(data) ? data : "", hora: validDay(data) && rightTime(time) ? time : "" })).filter((x) => x.texto);
   return { titulo: title, resumo: summary, nomes: names, fazer: make };
 }
 

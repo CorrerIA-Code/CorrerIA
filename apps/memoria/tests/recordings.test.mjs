@@ -99,6 +99,8 @@ describe("o que a IA diz da conversa", () => {
     });
     const doses = readSaved({ titulo: "Consulta", resumo: "1.5 ml de dipirona se tiver febre\n2. Voltar em 15 dias", fazer: ["2.5 ml de xarope à noite"] });
     assert.deepEqual([doses.resumo, doses.fazer[0].texto], ["- 1.5 ml de dipirona se tiver febre\n- Voltar em 15 dias", "2.5 ml de xarope à noite"], "a dose não é o número da linha");
+    const many = Array.from({ length: 55 }, (_, i) => `Pedir o orçamento ${i + 1} | | `);
+    assert.equal(readSaved({ titulo: "Reunião", resumo: "b", fazer: many }).fazer.length, 55, "nada do que foi combinado some");
     for (const d of [null, {}, { titulo: "x" }, { resumo: "x" }]) assert.throws(() => readSaved(d), { code: "formato" });
     assert.deepEqual(readSaved({ titulo: "a", resumo: "b" }).fazer, []);
   });
