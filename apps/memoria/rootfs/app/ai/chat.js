@@ -128,8 +128,9 @@ function findBlock(blocks, name) {
   return blocks.find((b) => fold(b.nome) === n || b.id === String(name).trim()) || blocks.find((b) => fold(b.nome).startsWith(n) || n.startsWith(fold(b.nome))) || null;
 }
 
-/** The text of a sheet the AI wrote: "\n" becomes a line break (also for the tools of the CorrerIA, with their own max). */
-export const sheetText = (s, max = 20000) =>
+/** The text of a sheet the AI wrote: "\n" becomes a line break (also for the tools of the CorrerIA, with their own max).
+ * What does not fit in a sheet goes on in another one (the screen). */
+export const sheetText = (s, max = Infinity) =>
   String(s || "")
     .replace(/\\n/g, "\n")
     .replace(/\r/g, "")

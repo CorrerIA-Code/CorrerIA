@@ -149,3 +149,9 @@ test("uma folha de um parágrafo só: a IA lê o parágrafo, e o Acrescentar ach
   const short = cleanChat({ messages: [], context: ctx() }).context.blocos[0].folhas[0];
   assert.ok(!("inteiro" in short));
 });
+
+test("um texto comprido vai inteiro para a folha", () => {
+  const long = `Ata da reunião\n${"O síndico explicou a obra do telhado. ".repeat(700)}Fim.`;
+  const c = cleanChat({ messages: [], context: ctx() }).context;
+  assert.equal(parseChatActions([`criar | Mercado | ${long}`], c)[0].texto, long);
+});
