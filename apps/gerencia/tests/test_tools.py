@@ -1312,6 +1312,16 @@ class TestBatch2(unittest.TestCase):
         self.assertEqual([(l["descricao"], l["cartao"], l["pago"]) for l in d["lancamentos"][before:]],
                          [("Loja Azul", True, False), ("Estorno Loja Azul", True, False), ("Pix do João", False, True)])
 
+    def test_a_parcela_de_uma_compra_perto_do_fechamento_fica_nesta_fatura(self):
+        """Comprada em 25/10, a parcela 2/3 vem na fatura que fecha em dezembro: com menos de 31 dias até a última compra, ela caía na fatura de novembro."""
+        d = data()
+        res = {"lancamentos": [{"descricao": n, "valor": v, "tipo": "despesa", "cartao": True, "banco": "Banco Azul", "data": dt, **more} for n, v, dt, more in (
+            ("Loja Azul", 100, "2026-10-25", {"parcela_atual": 2, "parcelas_total": 3}), ("Padaria", 12, "2026-11-20", {}))]}
+        its = email_bills.email_rows(d, res, today=TODAY)
+        self.assertEqual([i["data"] for i in its], ["2026-11-25", "2026-11-20"])
+        card = calc.accounts_map(d)["cc"]
+        self.assertEqual(len({accounts.statement_of(card, date.fromisoformat(i["data"])) for i in its}), 1, "as duas na mesma fatura")
+
     def test_1_201_a_parcela_com_o_dia_da_compra(self):
         """A fatura traz a parcela 3/10 com o dia da compra, dois meses antes: ela é a de agora, e a da fatura seguinte já está lançada."""
         def statement(installment, *other_ones):

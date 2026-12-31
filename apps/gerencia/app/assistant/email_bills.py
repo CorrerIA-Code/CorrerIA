@@ -3,6 +3,7 @@
 import re
 from datetime import date
 from datetime import timedelta
+from services import accounts as card_accounts
 from services import calc
 from services import notice_sensors
 from services import purchase_notices
@@ -103,16 +104,17 @@ def _bank_account(accounts, b, card, person=""):
     return (card and next((k for k in cs if accounts[k].get("cartao")), None)) or (cs[0] if cs else "")
 
 
-def installment_dates(its):
+def installment_dates(its, card=None):
     """Na fatura, a parcela 3/10 vem com o dia da compra, dois meses antes: a data dela é a da vez. O fim é a compra mais nova das outras
-    linhas. Igual ao installment_dates da tela."""
+    linhas; com o cartão (card), o dia em que ele fecha diz se a data da compra é de uma fatura antes desta. Igual ao installment_dates da tela."""
     end = max((i["data"] for i in its if i["parcela_atual"] <= 1), default="")
     if not end:
         return
     end = date.fromisoformat(end)
+    this_one = card_accounts.statement_of(card, end) if card else None
     for i in its:
         day = date.fromisoformat(i["data"])
-        if i["parcela_atual"] > 1 and (end - day).days > 31:
+        if i["parcela_atual"] > 1 and ((end - day).days > 31 or card and card_accounts.statement_of(card, day) < this_one):
             occasion = calc._month_date(day.year, day.month + i["parcela_atual"] - 1, day.day)
             if (occasion - end).days <= 31:
                 i["data"] = occasion.isoformat()
@@ -179,7 +181,6 @@ def email_rows(d, result, recurring="", today=None, statement=False):
                     "situacao": x.get("situacao") or "", "pessoa": str(x.get("pessoa") or ""), "parcela_atual": int(calc.num(x.get("parcela_atual"), 0) or 0),
                     "parcelas_total": int(calc.num(x.get("parcelas_total"), 0) or 0), "pagamento_fatura": x.get("pagamento_fatura") is True, "valor_total": calc.num(x.get("valor_total")),
                     "id_banco": str(x.get("id_banco") or "")})
-    installment_dates(its)
     majority = sum(1 for i in its if i["cartao"]) > len(its) / 2
     bank_name = next((i["banco"] for i in its if i["banco"]), "")
     b, item_list = _bank_by_name(d, bank_name), list(accounts)
@@ -190,6 +191,7 @@ def email_rows(d, result, recurring="", today=None, statement=False):
     else:
         account = (next((k for k in item_list if accounts[k].get("cartao")), "") if majority else "") or (item_list[0] if item_list else "")
     on_card_all = majority and bool((accounts.get(account) or {}).get("cartao"))
+    installment_dates(its, accounts[account] if on_card_all else None)
     cats = {c.get("id"): c for c in d.get("categorias", [])}
     paid_here = statement_rows.paid_statements(d, its, accounts) if statement and not majority else set()
     for it in its:

@@ -923,6 +923,16 @@ class TestCheckEntries(AIScreen):
         self.assertEqual([(x["parcela"], x["data"], x["valor"]) for x in l], [("2/4", "2026-10-15", 300), ("3/4", "2026-11-15", 300), ("4/4", "2026-12-15", 300)])
         self.assertEqual(len({x["grupo"] for x in l}), 1, "as parcelas ficam juntas")
 
+    def test_a_parcela_de_uma_compra_perto_do_fechamento_fica_nesta_fatura(self):
+        """A mesma regra do email_bills.py: o dia em que o cartão fecha diz se a data da compra é de uma fatura antes desta."""
+        self.open_(base(bancos=BANKS))
+        for closing, day in ((1, "2026-11-25"), (28, "2026-10-25")):
+            its = self.js("(T.installmentDates(a, b), a)".replace("b", f"{{ fechamento: {closing}, vencimento: 10 }}"),
+                          [{"data": "2026-10-25", "parcela_atual": 2}, {"data": "2026-11-20", "parcela_atual": 0}])
+            self.assertEqual([i["data"] for i in its], [day if closing == 1 else "2026-11-25", "2026-11-20"])
+        its = self.js("(T.installmentDates(a, { fechamento: 28, vencimento: 10 }), a)", [{"data": "2026-10-29", "parcela_atual": 2}, {"data": "2026-11-20", "parcela_atual": 0}])
+        self.assertEqual(its[0]["data"], "2026-10-29", "depois do fechamento, é desta fatura mesmo")
+
     def test_o_parcelado_do_aviso_do_banco_fecha_o_preco(self):
         self.open_(base(bancos=BANKS))
         self.read([expense("Loja Lume", 33.33, data="2026-10-15", categoria="c-compras", parcela_atual=1, parcelas_total=3, valor_total=100)])
