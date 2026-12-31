@@ -51,6 +51,21 @@ const ev = (d, h, until, more = {}) => ({ uid: `${d}-${h}`, key: `k${d}-${h}`, c
 const options = (app) => controls(app._renderFreeSheet()).filter((c) => /free-op/.test(c.attrs)).map((c) => c.text.replaceAll("\u00a0", " "));
 const form = (more = {}) => ({ mode: "add", kind: "", cal: "calendar.a", date: "2027-03-01", start: "10:00", end: "11:00", endDate: "", allDay: false, title: "Jantar", ...more });
 
+describe("Editar compromisso", () => {
+  it("mudar o dia do começo leva o fim junto: o plantão que passa da meia-noite continua com 12 horas", async () => {
+    const app = await newApp({});
+    const day = (v) => controls(app._renderFormSheet()).find((c) => c.tag === "date-pick" && c.attrs.includes("cr-date")).on.pick({ detail: { value: v } });
+    app._form = form({ mode: "edit", date: "2027-01-10", start: "19:00", end: "07:00", endDate: "2027-01-11" });
+    day("2027-01-08");
+    assert.deepEqual([app._form.date, app._form.endDate], ["2027-01-08", "2027-01-09"]);
+    day("2027-02-28");
+    assert.deepEqual([app._form.date, app._form.endDate], ["2027-02-28", "2027-03-01"]);
+    app._form = form({ mode: "edit", allDay: true, date: "2027-01-10", endDate: "2027-01-12" });
+    day("2027-01-08");
+    assert.equal(app._form.endDate, "2027-01-12", "no dia inteiro, o Até é um campo à parte");
+  });
+});
+
 describe("Achar um horário livre", () => {
   it("as chaves nas Opções, desligadas de início; o botão só com a chave e com uma pessoa que tem calendário", async () => {
     const app = await newApp({ horario_livre: null, mandar_on: null });
