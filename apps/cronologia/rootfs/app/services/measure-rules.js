@@ -141,5 +141,9 @@ export function readState(t, st) {
   return { n: account(n), em: Number.isFinite(at) ? at : null };
 }
 
-/** O nome como está guardado, sem ligar para maiúscula e acento. */
-export const keyOf = (measurements, name) => Object.keys(measurements).find((n) => foldText(n) === foldText(name)) || String(name).trim().slice(0, 40);
+/** O nome como está guardado, sem ligar para maiúscula e acento (até outra versão, o comprido ficava com 40 letras). */
+export function keyOf(measurements, name) {
+  const said = String(name).trim().slice(0, NAME);
+  const kept = (as) => Object.keys(measurements).find((n) => foldText(n) === foldText(as));
+  return kept(said) || kept(said.slice(0, 40).trim()) || said;
+}

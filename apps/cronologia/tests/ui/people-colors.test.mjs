@@ -80,6 +80,15 @@ describe("1.213.0: a cor das pessoas e dos pets", () => {
     assert.equal(app._sheet, null);
   });
 
+  it("o nome comprido é guardado inteiro, até o tamanho do campo", async () => {
+    const app = await newApp();
+    const long = "Maria Aparecida da Conceição dos Santos de Oliveira";
+    app._openPerson({});
+    app._setForm({ name: ` ${long} ` });
+    await app._savePerson();
+    assert.ok(app._app("people", null)[long], Object.keys(app._app("people", null)).join());
+  });
+
   it("a cor de um pet do app vai junto com o que já tinha", async () => {
     const app = await newApp();
     await app._saveAppPrefs({ people: { Rex: { pet: true, care: "Ana" } } });

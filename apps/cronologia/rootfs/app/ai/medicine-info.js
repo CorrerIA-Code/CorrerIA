@@ -2,6 +2,7 @@
 // criança, cachorro, gato, outro pet).
 import { extractJson, stripNumbers, PRIVACY } from "./ai.js";
 import { fold } from "../shared/text.js";
+import { NAME } from "../shared/text-sizes.js";
 import { PLENTY } from "../helpers/plenty.js";
 
 /** Os perfis de quem toma (Família): os da pessoa e os do pet. */
@@ -33,7 +34,7 @@ export function cleanMedCtx(raw = {}) {
   const profile = PROFILES[r.perfil] ? r.perfil : "";
   return {
     nome: name,
-    quem: str(r.quem, 40),
+    quem: str(r.quem, NAME),
     dose: stripNumbers(str(r.dose, 120)),
     horarios: schedules,
     frequencia: str(r.frequencia, 80),
@@ -104,5 +105,5 @@ export function cleanSaved(v) {
   const info = cleanMedInfo(v);
   if (!info) return null;
   const at = Number.isFinite(Date.parse(v.em)) ? v.em : new Date().toISOString();
-  return { ...info, nome: str(v.nome, 120), quem: str(v.quem, 40), perfil: PROFILES[v.perfil] ? v.perfil : "", em: at };
+  return { ...info, nome: str(v.nome, 120), quem: str(v.quem, NAME), perfil: PROFILES[v.perfil] ? v.perfil : "", em: at };
 }

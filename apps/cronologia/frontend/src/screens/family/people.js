@@ -3,6 +3,7 @@ import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { ALLERGIES, cleanAllergies, listNamesOf } from "../../../../rootfs/app/services/allergies.js";
 import { foldText, personCalendar } from "../../../../rootfs/app/services/kinds.js";
 import { leastUsedColor } from "../../../../rootfs/app/helpers/colors.js";
+import { NAME } from "../../../../rootfs/app/shared/text-sizes.js";
 import { datePickField } from "../../components/date-picker.js";
 import { colorPicker } from "../../shared/look.js";
 import { PALETTE, colorById, clip, ymd } from "../../helpers/util.js";
@@ -227,7 +228,7 @@ export const PeopleMixin = (Base) =>
       const f = this._form || {};
       if (f.busy) return; // o segundo toque, antes de gravar
       if (f.mode === "edit") return this._savePersonEdit(f);
-      const name = (f.name || "").trim().replace(/\s+/g, " ").slice(0, 40);
+      const name = (f.name || "").trim().replace(/\s+/g, " ").slice(0, NAME); // o tamanho do campo
       if (!name) {
         this._showToast("Escreva o nome");
         return this._refuse("name");

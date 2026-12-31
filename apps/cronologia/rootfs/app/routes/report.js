@@ -14,6 +14,7 @@ import { fetchEvents, inTime, nameOfCal } from "../services/calendars.js";
 import { noPath } from "../services/attachments.js";
 import { howCounts } from "../services/swap-data.js";
 import { toIsoDay } from "../shared/dates.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const YEAR = 366;
 /** Os eventos do período, um ano por vez: dez anos de um calendário cheio não vêm numa resposta só. O de vários dias, na virada, vem nas duas. */
@@ -112,7 +113,7 @@ export async function handleSheet(url, res, pdf) {
       return sendJson(res, 200, { pessoas: peopleList.map((p) => ({ nome: p.nome, receitas: recipes(p.itens), remedios: beginnings({ ocorrencias: instances, nomeDoCal: nameOfCal, quem: p.nome, lido: +src }) })), fora: outside, marcas_desde: store.antigas.desde });
     }
     const q = url.searchParams;
-    const who = String(q.get("quem") || "").slice(0, 60);
+    const who = String(q.get("quem") || "").slice(0, NAME);
     const sheet = sheetData({ ocorrencias: instances, checks: { ...store.antigas.marksFrom(+src), ...store.data.checks }, marcasDesde: store.antigas.desde, nomeDoCal: nameOfCal, quem: who, medidas: measurements[keyOf(measurements, who)] || [], dias: q.get("dias"), late: home.settings().atraso, lido: +src, repete: repeatText, fora: outside });
     if (!sheet.emUso.length && !sheet.parou.length && !sheet.medidas.length) return sendJson(res, 404, { error: "Nenhum remédio nem medida dessa pessoa no período." });
     download(res, pdfSheet(sheet, { accent: q.get("cor") || "" }), "application/pdf", `remedios-${foldText(sheet.quem).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "pessoa"}-${sheet.ate}.pdf`);

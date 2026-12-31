@@ -3,6 +3,7 @@
 // ai/medicine-info.js): os horários do mesmo remédio dividem a mesma caixa. A tela usa este arquivo também: nada do Node aqui.
 import { thousands } from "./kinds.js";
 import { fold } from "../shared/text.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export const RUNNING_OUT = 5; // dias
 export const HAS_MAX = 9_999_999;
@@ -99,7 +100,7 @@ export function cleanStock(v) {
   const has = numberOf(v.tem);
   if (!name || has == null) return null;
   const leaves = numberOf(v.sai, LEAVE_MAX);
-  return { nome: name, quem: txt(v.quem, 40), tem: has, ...(leaves ? { sai: leaves } : {}), em: when(v.em) || new Date(0).toISOString() };
+  return { nome: name, quem: txt(v.quem, NAME), tem: has, ...(leaves ? { sai: leaves } : {}), em: when(v.em) || new Date(0).toISOString() };
 }
 
 /** O que a dose tira, sem passar do que há: {tem, saiu}. */

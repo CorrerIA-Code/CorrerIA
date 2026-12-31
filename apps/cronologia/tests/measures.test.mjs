@@ -54,6 +54,10 @@ describe("medidas: as contas", () => {
     assert.deepEqual([when(iso(0), NOW), when(iso(1), NOW), when(iso(3), NOW), when(iso(3), NOW, true), when(iso(400), NOW)], ["hoje às 08:00", "ontem às 08:00", "17/12", "17/12 às 08:00", "15/11/2025"]);
     assert.equal(keyOf({ "Ana Lua": [] }, "ana lua"), "Ana Lua");
     assert.equal(keyOf({}, " Beto "), "Beto");
+    // o nome comprido fica inteiro, como na família; o de antes, com 40 letras, continua sendo achado
+    const long = "Maria Aparecida da Conceição dos Santos de Oliveira";
+    assert.equal(keyOf({}, long), long);
+    assert.equal(keyOf({ [long.slice(0, 40)]: [] }, long), long.slice(0, 40));
   });
   it("o gráfico: a escala redonda, duas linhas na pressão e o dia em que o remédio começou", () => {
     assert.equal(chart([med("a", "peso", 62, 1)]), null);
