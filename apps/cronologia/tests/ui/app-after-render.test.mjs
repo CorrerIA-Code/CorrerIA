@@ -102,6 +102,27 @@ describe("after drawing", () => {
     assert.deepEqual(readSet, [["ia", false], ["uso"], ["memoria"], ["backups"], ["backups"], ["ia", false], ["uso"]]);
   });
 
+  it("o Calendário em hoje segue para o novo hoje quando o dia vira; em outro dia, fica onde a pessoa pôs", async (t) => {
+    t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 31, 22).getTime() });
+    const app = await withPage({});
+    app._path = "/calendario";
+    const back = (when) => {
+      t.mock.timers.setTime(when.getTime());
+      Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+      app._onVisible();
+    };
+    back(new Date(2026, 11, 31, 23));
+    assert.deepEqual(app._cursor, new Date(2026, 11, 31));
+    back(new Date(2027, 0, 1, 7));
+    assert.deepEqual(app._cursor, new Date(2027, 0, 1));
+    app._addHere(app._view());
+    assert.equal(app._form.date, "2027-01-01", "o Adicionar é no dia de hoje");
+    app._closeSheet();
+    app._cursor = new Date(2027, 1, 14);
+    back(new Date(2027, 0, 2, 7));
+    assert.deepEqual(app._cursor, new Date(2027, 1, 14));
+  });
+
   it("os Gráficos e o Relatório pedem os números de novo ao voltar para a tela e quando o dia vira", async (t) => {
     t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 31, 23, 50).getTime() });
     const app = await withPage({});

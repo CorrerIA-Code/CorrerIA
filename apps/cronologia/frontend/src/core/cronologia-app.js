@@ -280,7 +280,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     if (this._mql && this._mql.addEventListener) this._mql.addEventListener("change", this._onScheme);
     if (this._deskMq && this._deskMq.addEventListener) this._deskMq.addEventListener("change", this._onDesk);
     if (this._wideMq && this._wideMq.addEventListener) this._wideMq.addEventListener("change", this._onWide);
-    this._tick = setInterval(() => (this._now = Date.now()), 30000);
+    this._tick = setInterval(() => this._passTime(), 30000);
     this._themeTimer = setInterval(() => this._syncDark(), 3000);
     this._syncDark();
     if (this.api && !this._started) this._start();
@@ -469,9 +469,17 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     if (changed.has("_ready") && this._ready && !this._voos) this._loadFlights();
   }
 
+  /** A hora de agora. Quando o dia vira, o Calendário que estava em hoje segue para o novo hoje: o app aberto desde ontem adicionava em ontem. */
+  _passTime() {
+    const before = new Date(this._now);
+    this._now = Date.now();
+    const today = startOfDay(new Date(this._now));
+    if (sameDay(this._cursor, before) && !sameDay(this._cursor, today)) this._cursor = today;
+  }
+
   _onVisible() {
     if (document.visibilityState === "visible") {
-      this._now = Date.now();
+      this._passTime();
       this._syncDark();
       this._sheetsSee(true);
     }
