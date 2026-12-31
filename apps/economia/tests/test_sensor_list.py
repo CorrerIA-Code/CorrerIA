@@ -38,6 +38,17 @@ class BestStore(Scenario):
         self.assertEqual(a["segunda"], {"loja": "Mercado Sol", "total": 68.0, "itens": 2})
         self.assertEqual(a["atualizado"], "2026-11-09T08:00:00-03:00")
 
+    def test_o_preco_a_parte_nao_conta(self):
+        """O Roteiro da tela deixa de fora o kit e o preço baixo demais; no sensor, na Conversa e no economia_roteiro, eles entravam no total da loja."""
+        self.config(lista=ITEM_LIST, categorias=["mercados", "online"], correria=True)
+        of = offers_json()
+        of["lista"][0]["a_parte"] = {"mar": "kit"}
+        of["lista"][2]["precos"]["sol"], of["lista"][2]["a_parte"] = 0.25, {"sol": "baixo"}
+        self.offers(of)
+        a = self.S.list_states()["sensor.economia_melhor_loja"]["attributes"]
+        self.assertEqual((a["itens"], a["total"], a["segunda"]), (2, 21.5, {"loja": "Mercado Sol", "total": 68.0, "itens": 2}), "19 + 2,50 no Mar; o arroz dele é um kit")
+        self.assertIn("- Mercado Sol: 2 itens, R$ 68,00", self.S.use_tool("roteiro", {}, "Claude"))
+
     def test_socio_do_clube_e_loja_longe_ou_online_ficam_de_fora(self):
         a = self.states(clubes=["mar"])["sensor.economia_melhor_loja"]["attributes"]
         self.assertEqual(a["total"], 74.5, "o café com o preço do clube")

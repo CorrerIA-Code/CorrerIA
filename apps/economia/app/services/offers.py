@@ -41,17 +41,20 @@ def prices_of_list(cfg, of):
 def totals_by_store(cfg, of, only_missing=False):
     """A conta da melhor loja (a do sensor e do Roteiro): [(rede, {itens, total, economia})], para cada loja física acompanhada, quantos
     itens da lista têm preço nela, quanto dá (com a quantidade; o clube só onde a pessoa é sócia) e a economia contra a média. Da que tem
-    mais itens e, entre elas, a de menor total. only_missing: só o que falta comprar, como no Roteiro; o sensor segue com a lista toda."""
+    mais itens e, entre elas, a de menor total. O preço à parte (um kit, o baixo demais, o sem tamanho) não conta, como na tela. only_missing: só o que falta
+    comprar, como no Roteiro; o sensor segue com a lista toda."""
     info, is_tracking = export.followed_networks(cfg, of)
     partners = set(cfg.get("clubes") or [])
     price_values = prices_of_list(cfg, of)
+    aside = {text.norm(i.get("produto")): i["a_parte"] for i in (of or {}).get("lista") or [] if isinstance(i, dict) and isinstance(i.get("a_parte"), dict)}
     items = [(config.name_of_item(it), config.item_qty(it)) for it in cfg.get("lista") or [] if config.name_of_item(it)]
     if only_missing:
         missing = restock.left_to_buy(cfg)
         items = [x for x in items if text.norm(x[0]) in missing]
     by_store = {}
     for prod, q in items:
-        ps = {r: money.store_value(cfg, r, v, r in partners, info[r]["nome"]) for r, v in price_values.get(text.norm(prod), {}).items() if is_tracking(r) and info[r]["cat"] != "online"}
+        ps = {r: money.store_value(cfg, r, v, r in partners, info[r]["nome"]) for r, v in price_values.get(text.norm(prod), {}).items()
+              if is_tracking(r) and info[r]["cat"] != "online" and r not in aside.get(text.norm(prod), {})}
         ps = {r: v for r, v in ps.items() if v}
         media = sum(ps.values()) / len(ps) if ps else 0
         for r, v in ps.items():
