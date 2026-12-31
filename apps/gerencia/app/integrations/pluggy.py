@@ -32,7 +32,8 @@ NO_KEY = "Ponha as chaves da Pluggy primeiro."
 
 
 class Err(Exception):
-    """tipo: chaves (a pessoa tem de trocar), sumiu (a conexão não existe) ou "" (tenta de novo mais tarde)."""
+    """tipo: chaves (a pessoa tem de trocar), sumiu (a conexão não existe), esta (só este pedido não deu: os outros bancos seguem) ou "" (tenta
+    de novo mais tarde)."""
 
     def __init__(self, sentence, kind=""):
         super().__init__(sentence)
@@ -63,7 +64,9 @@ def _http(full_path, body=None, key="", timeout=25):
             raise Err("A Pluggy não deixou ler.", "entrar") from None
         if e.code in (400, 404):
             raise Err("A Pluggy não achou essa conexão.", "sumiu") from None
-        raise Err("A Pluggy pediu para esperar. O GerencIA tenta de novo mais tarde." if e.code == 429 else f"A Pluggy respondeu com erro {e.code}.") from None
+        if e.code == 429:
+            raise Err("A Pluggy pediu para esperar. O GerencIA tenta de novo mais tarde.") from None
+        raise Err(f"A Pluggy respondeu com erro {e.code}.", "esta") from None
     except (OSError, ValueError, http.client.HTTPException):
         raise Err("Sem resposta da Pluggy.") from None
     if not isinstance(d, dict):
@@ -325,6 +328,14 @@ class Banks:
             if not b.get("itens"):
                 return 0
             today = self.now().date()
+
+            def note(i, e):
+                """O erro de um banco só, com o nome dele; o das chaves ou da rede para tudo."""
+                if e.kind not in ("esta", "sumiu"):
+                    raise e
+                self.log("Open Finance:", i["nome"], e)
+                return Err(f"{i['nome']}: {e}", e.kind)
+
             b["tentou"] = self.now().isoformat(timespec="seconds")
             try:
                 cli = self._client(b)
@@ -332,6 +343,10 @@ class Banks:
                     try:
                         i = b["itens"][n] = self._view(cli, i["item"], i)
                     except Err as e:
+                        if e.kind == "esta":  # só este banco: os outros não esperam por ele
+                            one = note(i, e)
+                            error = error or one
+                            continue
                         if e.kind != "sumiu":
                             raise
                         i["situacao"] = "sumiu"
@@ -339,7 +354,11 @@ class Banks:
                         continue
                     for c in i["contas"]:
                         if c["on"]:
-                            how_many += self._account(cli, b, i, c, today, receive)
+                            try:
+                                how_many += self._account(cli, b, i, c, today, receive)
+                            except Err as e:
+                                one = note(i, e)
+                                error = error or one
             except Err as e:
                 error = e
                 self.log("Open Finance:", e)

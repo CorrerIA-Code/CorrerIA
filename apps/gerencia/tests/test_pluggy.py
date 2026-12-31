@@ -58,7 +58,7 @@ class FakePluggy(unittest.TestCase):
 
     def _item(self, h, body):
         i = h.path.split("/")[-1]
-        return self._ok(h, "item") or ((200, self.items[i]) if i in self.items else (404, {"code": 404, "codeDescription": "ITEM_NOT_FOUND"}))
+        return self._ok(h, "item") or self.error.get(i) or ((200, self.items[i]) if i in self.items else (404, {"code": 404, "codeDescription": "ITEM_NOT_FOUND"}))
 
     def _accounts(self, h, body):
         return self._ok(h, "contas") or (200, {"results": self.accounts.get(parse_qs(urlsplit(h.path).query)["itemId"][0], [])})
@@ -140,7 +140,7 @@ class Read(FakePluggy):
     def test_os_erros(self):
         c = P.Client(ID, SECRET)
         for r, sentence, kind in (((401, {"codeDescription": "CLIENT_SECRET_EXPIRED"}), "venceu", "chaves"), ((401, "nada"), "não aceitou", "chaves"),
-                               ((429, {"code": 429}), "esperar", ""), ((500, {}), "erro 500", ""), ((200, "lixo"), "Sem resposta", ""), ((200, []), "não entendi", ""),
+                               ((429, {"code": 429}), "esperar", ""), ((500, {}), "erro 500", "esta"), ((200, "lixo"), "Sem resposta", ""), ((200, []), "não entendi", ""),
                                ((200, {}), "não aceitou", "chaves")):
             self.error["auth"] = r
             with self.assertRaises(P.Err) as cm:
@@ -349,6 +349,19 @@ class Server(FakePluggy):
         d["ajustes"]["openfinance"] = False
         self.assertEqual((S.stalled_banks(d), S.pending_emails(d)), ([], []))
 
+    def test_um_banco_com_erro_nao_segura_os_outros(self):
+        """Com a Pluggy recusando a primeira conexão, os bancos seguintes nunca eram lidos, e a tela não dizia quais."""
+        self.enable()
+        self.items[SUN] = {**self.items[MOON], "id": SUN, "connector": {"name": "Banco Sol"}}
+        self.accounts[SUN] = [{**self.accounts[MOON][0], "id": num(77), "name": "Conta Sol"}]
+        S.banks_change({"item": SUN})
+        self.tx = {num(77): [tx(9, "Mercado Sol", -30, 0)]}
+        self.error[MOON] = (500, {"code": 500})
+        r = S.banks_change({"atualizar": True})
+        self.assertEqual(self.queue(), [("Banco Sol", "Conta Sol final 3210", [("Mercado Sol", 30, "despesa")])])
+        self.assertEqual((r["bancos"]["erro"], r["bancos"]["trocar"]), ("Banco Lua: A Pluggy respondeu com erro 500.", False))
+        self.assertEqual([b["situacao"] for b in r["bancos"]["bancos"]], ["ok", "ok"], "volta sozinho na próxima")
+
     def test_mudar(self):
         for c, sentence in (({"id": "x", "segredo": SECRET}, "Client ID"), ({"id": ID, "segredo": "a b c d e f g h"}, "Client Secret"), ({"id": ID, "segredo": "outro_segredo"}, "não aceitou"),
                          ({"id": ID, "segredo": SECRET, "item": "x"}, "itemId"), ({"id": ID, "segredo": SECRET, "item": SUN}, "não achou"), ({"item": MOON}, "Ponha as chaves")):
@@ -393,7 +406,7 @@ class Server(FakePluggy):
             self.assertTrue(b.immediately())
             self.error["contas"] = (500, {})
             b.fetch(lambda *a: [])
-            self.assertEqual((b.state()["erro"], b.state()["atualizado_em"]), ("A Pluggy respondeu com erro 500.", "2026-11-10T12:00:00"))
+            self.assertEqual((b.state()["erro"], b.state()["atualizado_em"]), ("Banco Lua: A Pluggy respondeu com erro 500.", "2026-11-10T12:00:00"))
             self.assertFalse(b.immediately(), "deu erro: na próxima vez")
             safe_files.write(b.file, "[]")
             self.assertEqual(b.read(), {})
