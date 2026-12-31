@@ -90,6 +90,11 @@ class OnBoards(Drawings):
         self.assertIn("Voo em 31/12 · atualiza na véspera", flight({"nome": "v", "voo": {"codigo": "XX 1", "falta": "4 dias", "data": "31/12"}}))
         self.assertIn("Aguardando dados do voo", flight({"nome": "v", "voo": {"codigo": "XX 1", "falta": "–"}}))
 
+    def test_o_voo_se_le_nos_dois_temas(self):
+        flight = {"codigo": "XX 1", "nota": "Ana", "situacao": "Programado", "falta": "2 dias", "origem": "AAA", "destino": "BBB", "hora": "10:20", "chegada": "12:00", "data": "28/12", "portao": "14"}
+        self.page({"id": "voo", "estilo": "proprio", "vis": "voo", "titulo": "Voo", "linhas": [{"nome": "v", "voo": flight}, {"nome": "w", "voo": {"codigo": "XX 9", "origem": "BBB", "destino": "AAA", "falta": "5 dias"}}]})
+        self.contrast(*(f"#ag-voo .vis-{x}" for x in ("flight-note", "flight-st", "flight-time b", "flight-pt small", "flight-meta .dest b", "vp-f")))
+
 
 class OfHome(Drawings):
     drag = T.Screen.drag
