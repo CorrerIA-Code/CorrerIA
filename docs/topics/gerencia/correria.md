@@ -18,6 +18,6 @@
 - **Conferir agora** as dicas, as ofertas, as cotações ou o e-mail. Lançar ou ignorar uma fatura do e-mail e criar regras de remetente.
 - Ver e mudar as **opções** e **fazer um backup** na pasta share.
 
-**Fotos e PDFs** são lidos como no Ler com IA (precisa da IA ligada aqui), até 6 juntos; o PDF com senha abre com as Senhas dos PDFs. O que a IA achar fica nos **Avisos** do Agora, para você conferir.
+**Fotos e PDFs** são lidos como no Ler com IA (precisa da IA ligada aqui), um ou vários juntos; o PDF com senha abre com as Senhas dos PDFs. O que a IA achar fica nos **Avisos** do Agora, para você conferir.
 
 **No CorrerIA**, em cada categoria de gasto de **Mais › Categorias**, diz se ela conta como **Mercado**, **Farmácia**, **Combustível** ou **Nenhum** nas análises. No **Automático**, vale o nome da categoria ou a descrição do gasto.
