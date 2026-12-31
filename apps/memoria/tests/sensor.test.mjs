@@ -36,6 +36,15 @@ test("às 06:00 (a manhã do Mercado, sem folha com horário): a folha mudada po
   assert.equal(a.attributes.proximo, "09:00 Mercado");
 });
 
+test("a folha que começa em branco ou por uma foto: o título é a primeira linha escrita, e as marcas da foto e da cor não vão", () => {
+  const data = home();
+  data.pages.find((p) => p.id === "pg000000002").text = "\n[Foto ab12cd3h]\n{vermelho:Churrasco} do Beto\n\n**Carvão** e ++sal++. [Foto ef45gh6v]";
+  const a = new Sensor({ store: store(data), log: fakeLog() }).state(local(2026, 11, 8, 9, 30)).attributes;
+  assert.deepEqual([a.titulo, a.texto], ["Churrasco do Beto", "Churrasco do Beto\n\n**Carvão** e **sal**."]);
+  const extra = new ExtraSensors({ store: store(data), log: fakeLog() }).states(local(2026, 11, 8, 8, 30));
+  assert.equal(extra["sensor.memoria_proximo"].attributes.titulo, "Churrasco do Beto");
+});
+
 test("um bloco sem folhas: o nome dele, sem título nem texto; o nome comprido é cortado em 250", () => {
   const data = home();
   data.blocks.push({ id: "vazio000001", name: "R".repeat(300), color: "azul", periods: [], times: ["21:00"], order: 9, created: 1, updated: 1 });

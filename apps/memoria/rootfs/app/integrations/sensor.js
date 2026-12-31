@@ -3,7 +3,9 @@
 // sensor.memoria_dias_sem_escrever, the days since the last sheet (SE-ME2); every 5 minutes, check sees whether Home Assistant forgot them (a
 // restart) and sends them all again (SE-VA2).
 import { buildSchedule, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, PERIODS } from "../services/schedule.js";
-import { linksToText } from "../helpers/links.js";
+import { parseFormat } from "../helpers/format.js";
+import { linksToText, noPhotos } from "../helpers/links.js";
+import { firstLine } from "../helpers/writing.js";
 import { lastWrittenDay, daysBetween } from "../services/chart-data.js";
 import { toIsoDay } from "../shared/dates.js";
 import { TEXT } from "../shared/text-sizes.js";
@@ -11,6 +13,14 @@ import { TEXT } from "../shared/text-sizes.js";
 const ENTITY = "sensor.memoria_agora";
 const NEXT_ITEM = "sensor.memoria_proximo";
 const DAYS = "sensor.memoria_dias_sem_escrever";
+
+/** O texto da folha num cartão Markdown de um painel: o negrito e os links valem lá; as marcas das fotos e das cores, não. */
+const forPanel = (text) =>
+  noPhotos(text)
+    .split("\n")
+    .map((line) => parseFormat(line).map((p) => (p.bold || p.big ? `**${p.text}**` : p.text)).join("").replaceAll("****", ""))
+    .join("\n")
+    .trim();
 
 /** The sheet of an entry of the schedule: its own, or the block's changed last. */
 function sheetOf(store, data, main, block) {
@@ -47,7 +57,7 @@ export class Sensor {
       page = pages[0] || null;
     }
     const nextBlock = nxt ? this.store.block(nxt.main.block) : null;
-    const text = page ? page.text : "";
+    const text = page ? forPanel(page.text) : "";
     return {
       state: block ? block.name.slice(0, 250) : "Nenhum",
       attributes: {
@@ -57,7 +67,7 @@ export class Sensor {
         desde: cur ? fmtMin(cur.min) : null,
         bloco_id: block ? block.id : null,
         pagina_id: page ? page.id : null,
-        titulo: linksToText(text).split("\n")[0].slice(0, 120),
+        titulo: page ? firstLine(linksToText(page.text)).slice(0, 120) : "",
         texto: text.length > TEXT ? `${text.slice(0, TEXT - 1).trimEnd()}…` : text,
         proximo: nextBlock ? `${fmtMin(nxt.min)} ${nextBlock.name}` : null,
       },
@@ -167,7 +177,7 @@ export class ExtraSensors {
           icon: "mdi:notebook-clock-outline",
           device_class: "timestamp",
           bloco: block ? block.name.slice(0, 250) : null,
-          titulo: page ? linksToText(page.text).split("\n")[0].slice(0, 120) : null,
+          titulo: page ? firstLine(linksToText(page.text)).slice(0, 120) : null,
           periodo: nxt ? (PERIODS.find((p) => p.id === periodAt(nxt.min, periodTimes(data))) || {}).label || null : null,
         },
       },
