@@ -206,6 +206,15 @@ describe("ferramentas: nova_lista e editar_lista", () => {
     assert.equal(await run("nova_lista", { nome: "Jardim" }), "Lista criada: Jardim.");
   });
 
+  it("a nova_lista confere quem pede, como a tela", async () => {
+    const made = [];
+    const asked = [];
+    const { run, falha: failure } = build({ extras: { createList: async (n) => (made.push(n), "todo.jardim"), adminsOnly: async (who, action) => (asked.push([who && who.id, action]), who && who.id === "person.ana" ? null : { message: "Só quem administra cria listas." }) } });
+    await failure("nova_lista", { nome: "Jardim" }, /^Só quem administra cria listas\.$/);
+    assert.deepEqual([made, asked], [[], [[null, "listas"]]]);
+    assert.match(await run("nova_lista", { nome: "Jardim" }, { pessoa: { id: "person.ana" } }), /^Lista criada: Jardim\./);
+  });
+
   it("o nome vazio, a cor que não existe e nada para mudar (com e sem o De quem é)", async () => {
     const { falha: failure } = build();
     await failure("editar_lista", { lista: "Casa", nome: "  " }, /^O nome ficou vazio\./);
