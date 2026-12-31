@@ -95,9 +95,10 @@ export function leaveSel(){
 // Tudo o que muda a lista num toque passa por aqui. O fazer muda e devolve o aviso; o que muda vira uma cópia antes (o Desfazer volta a lista, o
 // histórico, as listas prontas e a Reposição como eram) mais: o outro botão do aviso (o Quanto pagou?), antes do Desfazer
 export function changeList(make, more){
-  var before = JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao});
+  var photo = function(){ return JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}); }, before = photo();
   setINVBEFORE([]);
   var msg = make();
+  if (photo() === before && !$('toast').hidden && $('sel-undo')) return;  // O segundo toque não mudou nada: fica o Desfazer do primeiro
   setSELLUNDO(before);
   save(false); toastUndo(msg, more);
   setSELLINV(INV_BEFORE);  // Os consumíveis avisados como comprados
