@@ -635,5 +635,13 @@ class TheData(Base):
         self.assertEqual((self.t.round(), self.t.news("a9")), (1, []))
 
 
+class TheLoop(unittest.TestCase):
+    def test_um_erro_nao_para_o_laco(self):
+        with mock.patch.object(V, "tick", side_effect=[OSError("disco"), None]) as tick, mock.patch.object(V, "time", mock.Mock(sleep=mock.Mock(side_effect=[None, SystemExit]))), \
+                mock.patch.object(V.settings, "log") as log, self.assertRaises(SystemExit):
+            V.loop()
+        self.assertEqual((tick.call_count, log.call_args.args[-1]), (2, "OSError"))
+
+
 if __name__ == "__main__":
     unittest.main()

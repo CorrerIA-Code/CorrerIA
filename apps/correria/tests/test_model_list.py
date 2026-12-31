@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta
 import unittest.mock as mock
 
 from tests import test_central as TC
-from tests.base import import_server, temp_folder, insistent_swap
+from tests.base import import_server, only_loops, temp_folder, insistent_swap
 from tests.test_central import CLAUDE, GEMINI, CLAUDE_LIST, GEMINI_LIST, claude_model, gemini_model
 from tests.test_server import request_url
 
@@ -688,10 +688,9 @@ class TestHome(Home):
 
             def serve_forever(self):
                 pass
-        with mock.patch.object(S, "WebhookServer", Fake), mock.patch.object(S, "Server", Fake), mock.patch.object(S, "notebook_loop", lambda: None), \
-                mock.patch.object(S, "voice_loop", lambda: None), mock.patch.object(S.ACCESS, "loop", lambda: None), \
-                mock.patch.object(sensors, "time", mock.Mock(time=time.time, sleep=mock.Mock(side_effect=SystemExit))):  # uma volta só: o laço que ficava
-            S.main()  # rodando avisava as rondas de verdade no meio do test_rounds.py
+        with mock.patch.object(S, "WebhookServer", Fake), mock.patch.object(S, "Server", Fake), only_loops(S, "sensors_loop"), \
+                mock.patch.object(sensors, "time", mock.Mock(time=time.time, sleep=mock.Mock(side_effect=SystemExit))):  # uma volta só
+            S.main()
             for t in threading.enumerate():
                 if t.name.endswith("(sensors_loop)"):
                     t.join(30)

@@ -25,7 +25,7 @@ from http.server import ThreadingHTTPServer
 import unittest.mock as mock
 
 from tests import base as T
-from tests.base import import_server, FakeApp, FakeGoal, FakeServer, certificate, says_who_manages, temp_folder, ANA, ANA_WA, BETO, delete_folder, via_panel, remove
+from tests.base import import_server, only_loops, FakeApp, FakeGoal, FakeServer, certificate, says_who_manages, temp_folder, ANA, ANA_WA, BETO, delete_folder, via_panel, remove
 S = import_server()
 import settings  # noqa: E402
 from data import tables  # noqa: E402
@@ -2858,12 +2858,10 @@ class TestRareCases(Base):
             def serve_forever(self):
                 pass
         # a revisão: o main sobe a tela pelo _ServidorTela; sem trocar ele, o teste subia a porta de verdade e ficava no serve_forever (os testes do
-        # GitHub paravam aqui até o tempo acabar) 1.186.0: sem o laço da voz, que ficava rodando e respondia no lugar do test_voice.py, na mesma
-        # máquina do GitHub
-        with mock.patch.object(S, "WebhookServer", Fake), mock.patch.object(S, "Server", Fake), \
-                mock.patch.object(S, "voice_loop", lambda: None), mock.patch.object(S, "sensors_loop", lambda: None), \
-                mock.patch.object(S.ACCESS, "loop", lambda: None), mock.patch.object(S, "log") as log:
+        # GitHub paravam aqui até o tempo acabar)
+        with mock.patch.object(S, "WebhookServer", Fake), mock.patch.object(S, "Server", Fake), only_loops(S) as opened, mock.patch.object(S, "log") as log:
             S.main()
+        self.assertEqual((opened[:2], opened.count("loop")), (["serve_forever", "sensors_loop"], 8), "o webhook e os laços, um de cada")
         self.assertEqual(uploaded, [(("0.0.0.0", S.WEBHOOK_PORT), S.Webhook), (("0.0.0.0", S.PORT), S.Screen)])
         self.assertIn(f"CorrerIA {S.VERSION}", str(log.call_args_list[-1]))
 

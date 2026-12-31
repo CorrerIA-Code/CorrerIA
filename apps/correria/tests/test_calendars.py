@@ -313,5 +313,14 @@ class TestOnServer(InServer, RBase):
                     self.assertRaises(OSError, S.site_calendars, None)
 
 
+class TestLoop(unittest.TestCase):
+    def test_um_erro_nao_para_o_laco(self):
+        from integrations import calendars
+        with mock.patch.object(calendars.context, "CALENDARS", mock.Mock(back=mock.Mock(side_effect=[OSError("disco"), None]))) as c, mock.patch.object(calendars.settings, "log") as log, \
+                mock.patch.object(calendars, "time", mock.Mock(sleep=mock.Mock(side_effect=[None, SystemExit]))), self.assertRaises(SystemExit):
+            calendars.calendars_loop()
+        self.assertEqual((c.back.call_count, log.call_args.args[0]), (2, "Agendas de fora:"))
+
+
 if __name__ == "__main__":
     unittest.main()

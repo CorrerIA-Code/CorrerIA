@@ -12,6 +12,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
 import types
 import time
 from unittest import mock
@@ -296,6 +297,19 @@ def put_screen_chats(key, conversations=(), current=None):
     conversation_store.remove_all(key)
     if conversations:
         conversation_store.put(key, conversations, current)
+
+
+@contextlib.contextmanager
+def only_loops(server, *names):
+    """O main do servidor abre os laços do app, que rodam para sempre com o relógio de verdade: num teste, eles mexiam nos arquivos de teste seguintes (as rondas e as
+    planilhas do Google caíam às vezes). Aqui só começam os de names. Devolve os nomes de todos os que o main abriria."""
+    opened = []
+
+    def thread(target, **more):
+        opened.append(target.__name__)
+        return threading.Thread(target=target, **more) if target.__name__ in names else mock.Mock()
+    with mock.patch.dict(server.main.__globals__, threading=types.SimpleNamespace(Thread=thread)):
+        yield opened
 
 
 def import_server(**env):
