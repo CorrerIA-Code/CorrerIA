@@ -7,7 +7,7 @@
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
 import { saysWho } from "../../../../rootfs/app/services/take-turns.js";
-import { colorById, colorVars, hm, fromYmd, addDays, dayDiff, untilLabel, durationLabel, dateShort } from "../../helpers/util.js";
+import { colorById, colorVars, hm, fromYmd, addDays, dayDiff, untilLabel, durationLabel, dateShort, plural } from "../../helpers/util.js";
 import { icon } from "../../helpers/icon.js";
 import { doseName, routineSub, partLeft, placeText, payTxt } from "../routines/labels.js";
 import { TODO_COLOR } from "../routines/tasks.js";
@@ -320,7 +320,7 @@ export const PanelMixin = (Base) =>
       const money = b.value != null ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(b.value) : "";
       return html`<div class="wall-line conta ${b.overdue ? "late" : ""}" style=${colorVars(colorById("ouro"), this._dark)}>
         <span class="wall-ic wall-due ${days <= 0 ? "today" : ""}" aria-hidden="true"><b>${d.getDate()}</b></span>
-        <button class="wall-tx" @click=${() => (b.source === "gerencia" ? this._openSheet("bill", { b }) : this._openIndexItem(b.item))}><b>${b.title}${money ? ` · ${money}` : ""}</b><small>${[when, payTxt(b.plan, now), b.source === "gerencia" ? "GerencIA" : b.sub].filter(Boolean).join(" · ")}</small></button>
+        <button class="wall-tx" @click=${() => (b.source === "gerencia" ? this._openSheet("bill", { b }) : this._openIndexItem(b.item))}><b>${b.title}${money ? ` · ${money}` : ""}</b><small>${[when, payTxt(b.plan, now), b.more ? `e mais ${plural(b.more, "atrasada", "atrasadas")}` : "", b.source === "gerencia" ? "GerencIA" : b.sub].filter(Boolean).join(" · ")}</small></button>
         <button class="dose-btn ${b.overdue ? "atrasado" : days === 0 ? "agora" : ""}" ?disabled=${b.busy} @click=${() => this._pay(b)}>${icon("check")}Paguei</button>
       </div>`;
     }

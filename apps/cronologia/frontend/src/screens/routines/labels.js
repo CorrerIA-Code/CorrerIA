@@ -137,7 +137,7 @@ export const routineLate = (r, now) => !r.done && (!!r.yesterday || r.late > 0 |
 export function nowAttention({ meds = [], acabando: runningOut = [], bills = [], routines = [], maint = [], vacinas: vaccines = [], documentos: documents = [], preparos: preps = [], away = false, now = new Date() } = {}) {
   const today = ymd(startOfDay(now));
   const rem = meds.filter((m) => !m.taken && m.state === "atrasado").length;
-  const accounts = bills.filter((b) => !b.paid && (b.overdue || b.due <= today || b.plan === today)).length;
+  const accounts = bills.filter((b) => !b.paid && (b.overdue || b.due <= today || b.plan === today)).reduce((n, b) => n + 1 + (b.more || 0), 0);
   const labelText = away ? 0 : routines.filter((r) => !r.done && routineLate(r, now)).length;
   const man = away ? 0 : maint.filter((m) => m.state === "vencida").length;
   const vac = vaccines.filter((x) => x.doses[0].quando <= today).length; // Uma por pessoa com dose no dia ou que já passou

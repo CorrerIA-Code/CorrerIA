@@ -45,6 +45,7 @@ export function todayRemaining(c, now) {
   const today = ymd(startOfDay(now));
   const openOnes = c._billsList().filter((b) => !b.paid);
   const accounts = openOnes.filter((b) => b.overdue || b.due <= today);
+  const older = accounts.reduce((n, b) => n + (b.more || 0), 0); // As atrasadas de mesmo nome vêm numa linha só, e contam todas
   const overdue = [
     ...medsMissing.filter((m) => m.state === "atrasado").map((m) => ({ nome: m.summary, card: "remedios-hoje" })),
     ...labelMissing.filter((r) => routineLate(r, now)).map((r) => ({ nome: r.summary, card: "casa" })),
@@ -52,7 +53,7 @@ export function todayRemaining(c, now) {
     ...accounts.filter((b) => b.overdue).map((b) => ({ nome: b.title, card: "contas" })),
   ];
   const runningOut = c._runningOut().filter((e) => !e.na_lista); // Não é de hoje, mas pede uma compra
-  return { meds, medsFalta: medsMissing, rot: labelText, rotFalta: labelMissing, todos: allItems, abertas: openOnes, contas: accounts, atrasados: overdue, acabando: runningOut, total: medsMissing.length + labelMissing.length + allItems.length + accounts.length };
+  return { meds, medsFalta: medsMissing, rot: labelText, rotFalta: labelMissing, todos: allItems, abertas: openOnes, contas: accounts, atrasados: overdue, acabando: runningOut, accountCount: accounts.length + older, overdueCount: overdue.length + older, total: medsMissing.length + labelMissing.length + allItems.length + accounts.length + older };
 }
 
 export const NowSummaryMixin = (Base) =>
@@ -75,7 +76,7 @@ export const NowSummaryMixin = (Base) =>
         f.medsFalta.length ? plural(f.medsFalta.length, "remédio", "remédios") : "",
         f.rotFalta.length ? plural(f.rotFalta.length, "rotina", "rotinas") : "",
         f.todos.length ? plural(f.todos.length, "tarefa", "tarefas") : "",
-        f.contas.length ? plural(f.contas.length, "conta", "contas") : "",
+        f.accountCount ? plural(f.accountCount, "conta", "contas") : "",
         f.acabando.length ? plural(f.acabando.length, "remédio acabando", "remédios acabando") : "",
       ].filter(Boolean);
       const runsOut = f.acabando.length;
@@ -86,7 +87,7 @@ export const NowSummaryMixin = (Base) =>
           <div class="fl-info">
             <div class="fl-greeting">${greeting(this._userName(), now)}</div>
             ${f.total
-              ? html`<div class="fl-big">${f.total}<small>para hoje${f.atrasados.length ? `, ${plural(f.atrasados.length, "atrasado", "atrasados")}` : ""}</small></div>
+              ? html`<div class="fl-big">${f.total}<small>para hoje${f.overdueCount ? `, ${plural(f.overdueCount, "atrasado", "atrasados")}` : ""}</small></div>
                   <div class="fl-sub">${bits.join(" · ")}</div>`
               : runsOut
               ? html`<div class="fl-big">${runsOut}<small>${runsOut === 1 ? "remédio acabando" : "remédios acabando"}</small></div>
@@ -115,7 +116,7 @@ export const NowSummaryMixin = (Base) =>
       const f = todayRemaining(this, now);
       const goTo = (id) => () => this._goToCard(id);
       const out = [];
-      if (f.atrasados.length) out.push({ ic: "circle-alert", tom: "late", nome: "Atrasados", valor: names(f.atrasados.map((a) => a.nome)), lado: String(f.atrasados.length), ir: goTo(f.atrasados[0].card) });
+      if (f.atrasados.length) out.push({ ic: "circle-alert", tom: "late", nome: "Atrasados", valor: names(f.atrasados.map((a) => a.nome)), lado: String(f.overdueCount), ir: goTo(f.atrasados[0].card) });
       if (current) out.push({ ic: "clock-3", tom: "accent", nome: "Agora", valor: current.summary, lado: `até ${hm(current.end)}`, ir: () => this._openEvent(current) });
       if (next) out.push({ ic: "calendar-clock", tom: "accent", nome: "A seguir", valor: next.summary, lado: hm(next.start), ir: () => this._openEvent(next) });
       if (f.meds.length) {
