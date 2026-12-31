@@ -129,6 +129,22 @@ class TestEditor(Base):
         S.edit_round({"acao": "mudar", "ronda": "casa", "objetivo": "Cuidar de um cômodo por vez."})
         self.assertEqual(rounds.ROUNDS["casa"]["resumo"], "Cuidar de um cômodo por vez.")
 
+    def test_a_mesma_ronda_nova_duas_vezes_e_a_etapa_de_nome_repetido(self):
+        self.home()
+        new_one = {"acao": "nova", "nome": "Ronda da garagem", "etapas": ["casa.pet"]}
+        self.assertTrue(S.edit_round(new_one).startswith("Ronda criada: Ronda da garagem"))
+        before = set(rounds.ROUNDS)
+        self.assertTrue(S.edit_round(new_one).startswith("Essa ronda já existe, igual: Ronda da garagem"), "quebrava, e a IA dizia que não deu")
+        self.assertEqual(set(rounds.ROUNDS), before)
+        # duas etapas com o mesmo título: saíam as duas, e a resposta dizia só «Ronda mudada»
+        stages = lambda: [(e["id"], e["titulo"]) for e in next(x for x in rounds.to_editor() if x["id"] == "casa")["etapas"]]  # noqa: E731
+        twice = next(t for _, t in stages() if [x for _, x in stages()].count(t) > 1)
+        ids = [i for i, t in stages() if t == twice]
+        with self.assertRaisesRegex(ValueError, f"tem {len(ids)} etapas «{twice}»: mande o código de uma"):
+            S.edit_round({"acao": "mudar", "ronda": "casa", "tirar": [twice]})
+        S.edit_round({"acao": "mudar", "ronda": "casa", "tirar": [ids[0]]})
+        self.assertEqual([i for i, t in stages() if t == twice], ids[1:])
+
     def test_quando_perguntar(self):
         """A frase é da pessoa, mas quem decide é o app, pelos nomes dos cômodos que estão nela."""
         C = ["Sala", "Quarto", "Quarto de hóspedes", "Banheiro", "Cozinha"]
