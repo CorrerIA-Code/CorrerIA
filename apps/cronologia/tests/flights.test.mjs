@@ -424,10 +424,26 @@ describe("integrations/flights.js — os casos de borda", () => {
     const first = await v.refreshFlight(id, { agora: at(12) });
     assert.deepEqual([first.voo.status.situacao, first.voo.status.origem, first.voo.status.partida_prev, notices], ["scheduled", "GRU", "", []], "só a rota");
     assert.equal(v._activeInDialog(first.voo, at(12)), true, "continua acompanhado");
+    // sem a hora ainda, de hora em hora: de 15 em 15 minutos, um voo só gastava a cota do mês
+    asked.length = 0;
+    for (const m of [15, 30, 45]) await v.refreshFlight(id, { agora: at(12, m) });
+    assert.deepEqual(asked, []);
     // quando a programação já traz o dia dele, vale
     schedules = [flight("20"), flight("21", { dep_gate: "7" })];
     const then = await v.refreshFlight(id, { agora: at(13, 1) });
     assert.deepEqual([then.voo.status.partida_prev, notices.length], ["2026-12-21 14:00", 1], "o portão");
+  });
+
+  it("o voo que a AirLabs não conhece é procurado de hora em hora", async () => {
+    let n = 0;
+    const none = () => (n++, { status: 404, body: { error: { code: "not_found" } } });
+    const v = new Flights({ dir, banco: bankOf(dir), base: "http://airlabs.test/api/v9", fetchFn: fakeFetch({ flight: none, schedules: none }) });
+    v.saveKey("chave-ana");
+    const { id } = v.adicionar({ codigo: "ZZ9999", data: "2026-12-20" });
+    for (let q = 0; q < 8; q++) await v.refreshFlight(id, { agora: new Date(Date.UTC(2026, 11, 20, 12, q * 15)) });
+    assert.equal(n, 4, "duas perguntas por vez, em 2 vezes nas 2 horas");
+    await v.refreshFlight(id, { forcar: true, agora: new Date(Date.UTC(2026, 11, 20, 13, 50)) });
+    assert.equal(n, 6, "o Atualizar pergunta na hora");
   });
 
   it("os avisos: sem status novo, sem rota, sem horário e sem terminal; na janela sem status", async () => {
