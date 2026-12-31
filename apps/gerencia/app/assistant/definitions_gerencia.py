@@ -297,7 +297,8 @@ TOOLS = [
     {"nome": "lancar", "titulo": "Lançar gasto ou recebimento", "grava": True,
      "descricao": "Lança um gasto (despesa) ou um recebimento (receita). Compra parcelada: valor de cada parcela, parcelas e "
                   "parcela_atual (as próximas entram nos meses seguintes). Sem pago, fica pago se a data já passou (no cartão de "
-                  "crédito, segue a fatura). Para pagar uma conta que já existe, use gerencia_marcar_pago.",
+                  "crédito, segue a fatura). Para pagar uma conta que já existe, use gerencia_marcar_pago. Um aporte (a categoria "
+                  "c-investimentos) já pago soma no investimento, e a resposta diz em qual: não some de novo.",
      "entrada": _obj({"tipo": {"type": "string", "enum": ["despesa", "receita"]},
                       "descricao": {"type": "string", "description": "Curta, como a pessoa escreveria."},
                       "valor": {"type": "number", "exclusiveMinimum": 0, "description": "Em reais; em parcelas, o valor de cada uma."},
@@ -313,6 +314,8 @@ TOOLS = [
                       "parcelas": {"type": "integer", "minimum": 2, "maximum": 600},
                       "parcela_atual": {"type": "integer", "minimum": 1, "maximum": 600},
                       "pago": {"type": "boolean"},
+                      "investimento": {"type": "string", "description": "Só num aporte: o id do investimento em que ele entrou. Com mais de um "
+                                                                        "investimento, pergunte qual."},
                       **_WRITE_OFF, **_DIVIDE, "obs": {"type": "string"}}, ["tipo", "descricao", "valor"])},
     {"nome": "editar_lancamento", "titulo": "Editar lançamento", "grava": True,
      "descricao": "Muda um lançamento (só o que vier). Num fixo, muda só o daquele mês. O valor deste mês da conta de luz, "

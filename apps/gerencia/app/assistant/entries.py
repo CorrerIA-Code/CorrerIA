@@ -184,17 +184,36 @@ def _post(d, a, today):
             for x in new_ones:
                 x["racha"]["valor"] = cents // total / 100
             new_ones[-1]["racha"]["valor"] = round((cents - cents // total * (total - 1)) / 100, 2)
+    inv = _investment(d, base, a.get("investimento"))
     d["lancamentos"].extend(new_ones)
+    in_investment = ""
+    if base.get("aporte") and new_ones[0]["pago"]:  # como na tela: o que já foi aplicado soma no investimento
+        if inv:
+            new_ones[0]["investimento"] = inv
+        shared_data.add_contribution(d, new_ones[0], False, 0.0, today)
+        in_investment = _contribution_text(d, new_ones[0], False, 0.0, today)
     if len(new_ones) == 1:
-        txt = "Lançado: " + _describe(d, new_ones[0], accounts) + f". id: {new_ones[0]['id']}"
+        txt = "Lançado: " + _describe(d, new_ones[0], accounts) + f".{in_investment} id: {new_ones[0]['id']}"
     else:
         txt = (f"Lançadas {len(new_ones)} parcelas de {values._brl(value)}{'' if last == value else f', a última de {values._brl(last)}'} "
                f"({new_ones[0]['parcela']} a {new_ones[-1]['parcela']}), de "
                f"{values._dm(new_ones[0]['data'])} a {values._dm(new_ones[-1]['data'])}. A primeira: " + _describe(d, new_ones[0], accounts)
-               + ". ids: " + ", ".join(x["id"] for x in new_ones))
+               + f".{in_investment} ids: " + ", ".join(x["id"] for x in new_ones))
     if equal:
         txt += f"\nAtenção: já havia um lançamento igual (id {equal[0].get('id')}). Se foi engano, apague um deles."
     return txt
+
+
+def _investment(d, l, iid):
+    """O investimento em que a pessoa disse que o aporte entrou ("" sem dizer)."""
+    iid = str(iid or "").strip()
+    if not iid:
+        return ""
+    if not shared_data.is_contribution(d, l):
+        raise definitions.ToolError("investimento: só num aporte.")
+    if not any(i.get("id") == iid and i.get("titular") != "terceiros" for i in d.get("investimentos", [])):
+        raise definitions.ToolError(f"Investimento não encontrado: {iid}. Veja os ids em gerencia_investimentos.")
+    return iid
 
 
 def _find_entry(d, lid):
@@ -470,7 +489,7 @@ def _contribution_text(d, x, was_at, had, today):
         stays = calc.today_value(inv, d.get("indices", {}), calc.fix_values(d), today)
         return f" {'Somou' if diff > 0 else 'Tirou'} {values._brl(abs(diff))} {'em' if diff > 0 else 'de'} {inv.get('nome', '')}, que fica com {values._brl(stays)}."
     if x.get("pago") and not was_at and not inv and any(i.get("titular") != "terceiros" for i in d.get("investimentos", [])):
-        return " Não somou em nenhum investimento: se a pessoa disser em qual entrou, mande de novo com investimento."
+        return " Não somou em nenhum investimento: pergunte em qual entrou e mande gerencia_marcar_pago com este id e o investimento."
     return ""
 
 
@@ -611,13 +630,8 @@ def _mark_paid(d, a, today):
     if l.get("ajuste") or l.get("desconto"):
         raise definitions.ToolError("Esse lançamento não se paga.")
     was_at, had, inv = bool(l.get("pago")), shared_data.applied(l), str(a.get("investimento") or "").strip()
-    if inv and paid:
-        if not shared_data.is_contribution(d, l):
-            raise definitions.ToolError("investimento: só num aporte.")
-        if not any(i.get("id") == inv and i.get("titular") != "terceiros" for i in d.get("investimentos", [])):
-            raise definitions.ToolError(f"Investimento não encontrado: {inv}. Veja os ids em gerencia_investimentos.")
-        if had and inv != l.get("investimento"):
-            raise definitions.ToolError("Esse aporte já somou em outro investimento. Desfaça antes (pago false) e marque de novo.")
+    if paid and _investment(d, l, inv) and had and inv != l.get("investimento"):
+        raise definitions.ToolError("Esse aporte já somou em outro investimento. Desfaça antes (pago false) e marque de novo.")
     if paid and not (value or l.get("valor") or 0) > 0:  # Entrava com R$ 0,00
         raise definitions.ToolError(f"{l.get('descricao')} está sem valor: mande valor (quanto foi pago).")
     x = shared_data._mark(d, l, paid, value if paid else None, today=today, investment=inv or None)

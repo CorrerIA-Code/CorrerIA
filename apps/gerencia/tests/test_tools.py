@@ -513,6 +513,25 @@ class TestBorders(unittest.TestCase):
         t, _ = call_fn("marcar_pago", {"id": "l-luz"}, d)
         self.assertNotIn("investimento", t, "uma conta comum não fala disso")
 
+    def test_lancar_um_aporte_ja_pago_soma_no_investimento(self):
+        """Pela Conversa, o dinheiro saía do caixa e não entrava em investimento nenhum, e a resposta não dizia."""
+        d = data()
+        apply = {"tipo": "despesa", "descricao": "Aplicação", "valor": 200, "categoria": "c-investimentos", "pago": True}
+        d["investimentos"] = [{"id": "i1", "nome": "CDB Sol", "valor": 1000, "indexador": "parado"}]
+        self.assertIn("Somou R$ 200,00 em CDB Sol, que fica com R$ 1.200,00.", call_fn("lancar", apply, d)[0])
+        self.assertEqual((d["lancamentos"][-1]["investimento"], d["lancamentos"][-1]["aplicado"]), ("i1", 200))
+        self.assertNotIn("Somou", call_fn("lancar", dict(apply, descricao="Aplicação de dezembro", pago=False), d)[0], "a aplicar ainda não soma")
+        d["investimentos"].append({"id": "i2", "nome": "Tesouro Lua", "valor": 500, "indexador": "parado"})
+        t, _ = call_fn("lancar", dict(apply, descricao="Reserva"), d)
+        self.assertIn("Não somou em nenhum investimento: pergunte em qual entrou", t)
+        call_fn("marcar_pago", {"id": d["lancamentos"][-1]["id"], "investimento": "i2"}, d)
+        self.assertIn("Somou R$ 200,00 em Tesouro Lua", call_fn("lancar", dict(apply, descricao="Outra", investimento="i2"), d)[0])
+        self.assertEqual([i["valor"] for i in d["investimentos"]], [1200, 900])
+        n = len(d["lancamentos"])
+        self.error("lancar", dict(apply, investimento="nada"), "Investimento não encontrado: nada", d)
+        self.error("lancar", {"tipo": "despesa", "descricao": "Pão", "valor": 8, "investimento": "i1"}, "só num aporte", d)
+        self.assertEqual(len(d["lancamentos"]), n)
+
     def test_marcar_pago_diz_em_qual_investimento(self):
         d = data()
         d["investimentos"] = [{"id": "i1", "nome": "CDB Sol", "valor": 1000, "indexador": "parado"}, {"id": "i2", "nome": "Tesouro Lua", "valor": 500, "indexador": "parado"},
@@ -524,7 +543,7 @@ class TestBorders(unittest.TestCase):
             self.error("marcar_pago", args, msg, d)
         self.assertFalse(next(l for l in d["lancamentos"] if l["id"] == "l-ap")["pago"], "o erro não paga")
         t, _ = call_fn("marcar_pago", {"id": "l-ap"}, d)
-        self.assertIn("Não somou em nenhum investimento: se a pessoa disser em qual entrou, mande de novo com investimento.", t)
+        self.assertIn("Não somou em nenhum investimento: pergunte em qual entrou e mande gerencia_marcar_pago com este id e o investimento.", t)
         self.assertEqual(amounts(), [1000, 500, 700])
         t, _ = call_fn("marcar_pago", {"id": "l-ap", "investimento": "i2"}, d)
         self.assertIn("Somou R$ 200,00 em Tesouro Lua, que fica com R$ 700,00.", t)
