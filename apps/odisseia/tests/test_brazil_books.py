@@ -51,6 +51,18 @@ class TestSources(unittest.TestCase):
         self.assertEqual(gb().fetch("  "), [])
         self.assertEqual([(r["nome"], r["capa"], r["editora"]) for r in gb().fetch("cidade")], [("Cidade Sol", "", "")])
 
+    def test_o_segundo_pedido_que_falha_nao_perde_os_do_primeiro(self):
+        ask = L.GoogleBooks._ask_for
+
+        def only_portuguese(books, full_path, params):
+            if "langRestrict" not in params:
+                raise L.BooksLimit("O limite do Google Books acabou por hoje.")
+            return ask(books, full_path, params)
+        with mock.patch.object(L.GoogleBooks, "_ask_for", only_portuguese):
+            self.assertEqual([r["gb"] for r in gb().fetch("lua")], ["gbRioLua01"])
+            with self.assertRaises(L.BooksLimit):
+                gb().fetch("sun city")  # nada em português: a falha é a resposta
+
     def test_buscar_pelo_isbn_um_pedido(self):
         n = len(support.TMDB.requests)
         self.assertEqual([r["gb"] for r in gb().fetch("978-65-00000-05-4")], ["gbCidadeSol"])
