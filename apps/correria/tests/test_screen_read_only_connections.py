@@ -175,6 +175,11 @@ class Screen166(Base):
         self.assertEqual(fr.locator('[data-a="mcp-desconectar"]').count(), 2, "uma a uma, continua de qualquer pessoa da casa")
         # Aprovar e trocar o que a IA pode também são de quem administra
         self.assertEqual(fr.locator('[data-a="mcp-escolher"]').count(), 0)
+        self.assertEqual(fr.locator('#mcp [data-a="mcp"], #mcp [data-a="tunel"], #mcp #f-address-mcp, #aprovar').count(), 0, "nem ligar, nem o endereço, nem o túnel")
+        fr.locator('.tab-row [data-v="opcoes"]').click()
+        fr.locator('#app section.card').first.wait_for()
+        self.assertEqual(fr.locator('#aprovar').count(), 0)
+        fr.locator('.tab-row [data-v="mcp"]').click()
         self.request()
         fr.locator(".request").wait_for(timeout=20000)
         self.assertIn("Quem administra aprova.", fr.locator(".request").inner_text())

@@ -31,10 +31,10 @@ export function mcpCard(e) {
   const sw = html`<div class="line-sw"><div>${rowTitle('plug', 'Ligar o conector')}<span>As IAs que você aprovar leem os módulos e, se você deixar, mudam.</span></div>
         <button class="sw${m.ligado ? ' on' : ''}" data-a="mcp" role="switch" aria-checked="${!!m.ligado}" aria-label="Ligar o conector"></button></div>`;
   const lead = 'Pergunte e peça aos módulos de dentro de qualquer IA que aceite um conector MCP.';
-  if (!m.ligado) return html`<section class="card" id="mcp">${hdr('plug', 'Conector MCP')}
-      <p class="lead">${lead}</p>${sw}</section>`;
-  // Aprovar e trocar o que a IA pode é de quem administra, como o servidor confere
+  // Ligar, aprovar e trocar o que a IA pode é de quem administra, como o servidor confere; desconectar uma é de todos
   const owner = manages();
+  if (!m.ligado) return html`<section class="card" id="mcp">${hdr('plug', 'Conector MCP')}
+      <p class="lead">${lead}</p>${owner ? sw : html`<p class="tip-text">Só quem administra liga o conector.</p>`}</section>`;
   const requests = chunks((m.pedidos || []).map(p => html`<div class="request"><div class="request-t"><b>${p.nome} quer se conectar</b><span>Código <b class="code">${p.codigo}</b> · ${p.host}</span>${owner ? '' : html`<span>Quem administra aprova.</span>`}</div>
         ${owner ? mcpCan('mcp-pode', p.id, p.nome, (S.mcpVer || {})[p.id], true) : ''}
         ${owner ? html`<div class="btns"><button class="btn out" data-a="mcp-recusar" data-v="${p.id}">${ic('x', 'ic-s')}Recusar</button><button class="btn pri" data-a="mcp-aprovar" data-v="${p.id}">${ic('check', 'ic-s')}Aprovar</button></div>` : ''}</div>`));
@@ -82,8 +82,8 @@ export function mcpCard(e) {
   const changes = html`<details class="usage-last changes" id="changes" ?open=${live(!!S.mudAberto)}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Últimas mudanças (${logTotal(e, 'mcp', R)})</summary>
       ${msgList(R, 'Nenhuma mudança.', 'mcp')}</details>`;
   return html`<section class="card" id="mcp">${hdr('plug', 'Conector MCP')}
-      <p class="lead">${lead} O endereço, como o do ${DUCK()}, precisa abrir de fora, na porta 443. No roteador, mande a 443 para a ${w.porta}, ou ligue o túnel da ${CLOUD()}.</p>${sw}
-      <div class="sub-op"><div class="sub-box">${requests}${publicItem}${tunnel}${address}
+      <p class="lead">${lead} O endereço, como o do ${DUCK()}, precisa abrir de fora, na porta 443. No roteador, mande a 443 para a ${w.porta}, ou ligue o túnel da ${CLOUD()}.</p>${owner ? sw : ''}
+      <div class="sub-op"><div class="sub-box">${requests}${owner ? html`${publicItem}${tunnel}` : ''}${address}
         ${connections ? html`<div class="lbl">${ic('users', 'ic-s')}Conectados</div>${connections}${everyOne}` : ''}${notifies}${screenList}
         ${changes}</div></div>
     </section>`;

@@ -23,18 +23,35 @@ LOCAL_ADMIN_ONLY = {"/api/mcp/desconectar-todas": "desconecta todas as IAs.", "/
                   "/api/mcp/telas": "liga as telas dentro do Claude.",
                   **dict.fromkeys(("/api/chegadas/ligar", "/api/chegadas/salvar", "/api/chegadas/apagar"), "escolhe quem é acompanhado."),
                   **dict.fromkeys(("/api/telegram/link", "/api/telegram/unlink"), "escolhe quem conversa pelo Telegram."),
+                  "/api/pessoa": "escolhe quem conversa pelo WhatsApp.",
                   **dict.fromkeys(("/api/mcps/salvar", "/api/mcps/apagar", "/api/mcps/desfazer", "/api/mcps/ler", "/api/mcps/extra"), "mexe nos outros MCPs."),
                   **dict.fromkeys(("/api/alexa/comecar", "/api/alexa/entrar", "/api/alexa/sair", "/api/alexa/listas"), "liga a conta da Amazon."),
                   **dict.fromkeys(["/api/programar"] + ["/api/programar/" + r for r in ("pedir", "continuar", "responder", "parar", "apagar", "diferenca", "passos", "antigos", "limites", "baixar", "tirar", "opcoes")], "programa por aqui."),
                   "/api/voz/mudar": "muda a pergunta por voz."}  # A voz lê os apps, como uma IA conectada
 
 
+# As opções do /api/config que são de quem administra, com a frase de cada uma
+ADMIN_OPTIONS = {**dict.fromkeys(("mcp", "endereco_mcp"), "muda o conector MCP."), "tunel": "muda o túnel.",
+                 **dict.fromkeys(("aprovar", "aprovar_para"), "escolhe quem aprova no celular.")}
+
+
+def _only_admin(user_id, sentence):
+    yes = admin_only.manages(lambda cmd: ws_ha.ask(settings.HA_WS, settings.TOKEN, cmd), user_id, settings.DEV)
+    return None if yes else (503, admin_only.DONT_KNOW) if yes is None else (403, f"{admin_only.SO} {sentence}")
+
+
+def refuse_options(body, user_id):
+    """O mesmo, para o /api/config: uma opção de quem administra, com outro valor, segura o pedido inteiro."""
+    now = config.load_config()
+    k = next((k for k in ADMIN_OPTIONS if k in body and body[k] != now.get(k)), None)
+    return _only_admin(user_id, ADMIN_OPTIONS[k]) if k else None
+
+
 def refuse_data(full_path, user_id):
     """None quando a pessoa pode fazer esse pedido; senão, (status, frase), o combinado dos 8 apps (admin_only.py)."""
     ws = lambda cmd: ws_ha.ask(settings.HA_WS, settings.TOKEN, cmd)
     if full_path in LOCAL_ADMIN_ONLY:
-        yes = admin_only.manages(ws, user_id, settings.DEV)
-        return None if yes else (503, admin_only.DONT_KNOW) if yes is None else (403, f"{admin_only.SO} {LOCAL_ADMIN_ONLY[full_path]}")
+        return _only_admin(user_id, LOCAL_ADMIN_ONLY[full_path])
     action = ADMIN_ONLY.get(full_path)
     return admin_only.refusal(ws, user_id, action, settings.DEV) if action else None
 

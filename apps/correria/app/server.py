@@ -566,7 +566,8 @@ class Screen(Request):
                 return self.submit(200, house_search.search_home(c, screen_chat.screen_person(self.headers)[0]))
             if p == "/api/config":
                 # Com uma chave no meio, o pedido inteiro é de quem administra: nada fica gravado pela metade
-                no = access.refuse_data("/api/central/chave", str(self.headers.get("X-Remote-User-Id") or "")) if access.touches_key(c) else None
+                login = str(self.headers.get("X-Remote-User-Id") or "")
+                no = access.refuse_data("/api/central/chave", login) if access.touches_key(c) else access.refuse_options(c, login)
                 if no:
                     return self.submit(no[0], {"erro": no[1]})
                 # Estas mudam só pelo /api/mcp/…, pelo /api/voz/mudar e pelo /api/leitor/casa, que conferem quem administra
