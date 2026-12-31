@@ -103,6 +103,39 @@ describe("frontend/ics: parseICS", () => {
     const [lisbon] = parseICS(ics(...vevent("SUMMARY:L", "DTSTART;TZID=Europe/Lisbon:20261102T230000", "DTEND;TZID=Europe/Lisbon:20261103T003000")));
     assert.deepEqual([lisbon.date, lisbon.start, lisbon.end, lisbon.end_date], ["2026-11-02", "20:00", "21:30", ""]);
   });
+  it("o fuso com o nome do Windows, do convite do Outlook: vale o que o arquivo descreve", () => {
+    const eastern = [
+      "BEGIN:VTIMEZONE", "TZID:Eastern Standard Time",
+      "BEGIN:STANDARD", "DTSTART:16010101T020000", "TZOFFSETFROM:-0400", "TZOFFSETTO:-0500", "RRULE:FREQ=YEARLY;INTERVAL=1;BYDAY=1SU;BYMONTH=11", "END:STANDARD",
+      "BEGIN:DAYLIGHT", "DTSTART:16010101T020000", "TZOFFSETFROM:-0500", "TZOFFSETTO:-0400", "RRULE:FREQ=YEARLY;INTERVAL=1;BYDAY=2SU;BYMONTH=3", "END:DAYLIGHT",
+      "END:VTIMEZONE",
+    ];
+    const at = (day, zone = eastern, name = "Eastern Standard Time") => parseICS(ics(...zone, ...vevent("SUMMARY:Reunião", `DTSTART;TZID=${name}:${day}`, `DURATION:PT1H`)))[0];
+    // em Nova York, o horário de verão de 2026 vai de 8/3 a 1/11, às 2h
+    for (const [day, start] of [["20260115T100000", "12:00"], ["20260307T100000", "12:00"], ["20260309T100000", "11:00"], ["20260715T100000", "11:00"], ["20261031T100000", "11:00"], ["20261102T100000", "12:00"]]) assert.deepEqual([at(day).start, at(day).date.replace(/-/g, "")], [start, day.slice(0, 8)], day);
+    assert.equal(at("20260115T100000").end, "13:00");
+    // entre aspas, sem horário de verão, e no último domingo (a Europa)
+    const fixed = (name, to) => ["BEGIN:VTIMEZONE", `TZID:${name}`, "BEGIN:STANDARD", "DTSTART:16010101T000000", `TZOFFSETFROM:${to}`, `TZOFFSETTO:${to}`, "END:STANDARD", "END:VTIMEZONE"];
+    assert.equal(at("20260115T100000", fixed("India Standard Time", "+0530"), '"India Standard Time"').start, "01:30");
+    const europe = [
+      "BEGIN:VTIMEZONE", "TZID:Romance Standard Time",
+      "BEGIN:STANDARD", "DTSTART:16010101T030000", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10", "END:STANDARD",
+      "BEGIN:DAYLIGHT", "DTSTART:16010101T020000", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3", "END:DAYLIGHT",
+      "END:VTIMEZONE",
+    ];
+    assert.deepEqual([at("20260328T120000", europe, "Romance Standard Time").start, at("20260330T120000", europe, "Romance Standard Time").start], ["08:00", "07:00"]);
+    // a mudança por dia do mês, a que já acabou, e a data antes da primeira parte
+    const other = [
+      "BEGIN:VTIMEZONE", "TZID:Meu fuso",
+      "BEGIN:STANDARD", "DTSTART:20200101T000000", "TZOFFSETFROM:-0100", "TZOFFSETTO:-0200", "END:STANDARD",
+      "BEGIN:DAYLIGHT", "DTSTART:20210310T000000", "TZOFFSETFROM:-0200", "TZOFFSETTO:-0100", "RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=8,9,10,11,12,13,14;BYDAY=SU;UNTIL=20230101T000000", "END:DAYLIGHT",
+      "BEGIN:STANDARD", "DTSTART:20211101T000000", "TZOFFSETFROM:-0100", "TZOFFSETTO:-0200", "RRULE:FREQ=YEARLY;UNTIL=20230101T000000", "END:STANDARD",
+      "BEGIN:STANDARD", "TZOFFSETTO:lixo", "END:STANDARD",
+      "END:VTIMEZONE",
+    ];
+    const mine = (day) => at(day, other, "Meu fuso").start;
+    assert.deepEqual(["20190601T100000", "20200601T100000", "20210601T100000", "20211201T100000", "20260601T100000"].map(mine), ["08:00", "09:00", "08:00", "09:00", "09:00"]);
+  });
   it("an unknown TZID or no zone at all is read as the device's local time (floating)", () => {
     const [a] = parseICS(ics(...vevent("SUMMARY:A", "DTSTART;TZID=Mars/Olympus:20261105T090000", "DTEND;TZID=Mars/Olympus:20261105T100000")));
     assert.equal(a.start, "09:00");

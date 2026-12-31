@@ -49,8 +49,77 @@ function tzOffset(tz, utcMs) {
   }
 }
 
-/** DTSTART/DTEND value -> {allDay, date: Date}. */
-function parseDate(prop) {
+const WD = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+/** «20261101T020000» como se fosse UTC: a hora do relógio daquele fuso, em ms. */
+const wallMs = (v) => {
+  const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/.exec(v || "");
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null;
+};
+/** «-0500» -> ms */
+const offsetMs = (v) => {
+  const m = /^([+-])(\d{2})(\d{2})/.exec(v || "");
+  return m ? (m[1] === "-" ? -1 : 1) * (+m[2] * 60 + +m[3]) * 60000 : null;
+};
+
+/**
+ * Os fusos que o arquivo descreve (o VTIMEZONE): Map nome → partes {start, to, from, rule}. O Outlook dá aos fusos os nomes do Windows («Eastern
+ * Standard Time»), que o navegador não conhece, e a reunião das 10h de Nova York ficava às 10h daqui.
+ */
+function fileZones(lines) {
+  const zones = new Map();
+  let name = "";
+  let part = null;
+  for (const line of lines) {
+    if (/^BEGIN:VTIMEZONE/i.test(line)) name = "";
+    else if (/^BEGIN:(STANDARD|DAYLIGHT)/i.test(line)) part = {};
+    else if (/^END:(STANDARD|DAYLIGHT)/i.test(line)) {
+      if (name && part && part.start != null && part.to != null) zones.set(name, [...(zones.get(name) || []), part]);
+      part = null;
+    } else {
+      const p = /^(TZID|DTSTART|TZOFFSETTO|TZOFFSETFROM|RRULE)[:;]/i.test(line) ? parseLine(line) : null;
+      if (!p) continue;
+      if (p.name === "TZID" && !part) name = p.value.trim();
+      else if (!part) continue;
+      else if (p.name === "DTSTART") part.start = wallMs(p.value.trim());
+      else if (p.name === "TZOFFSETTO") part.to = offsetMs(p.value.trim());
+      else if (p.name === "TZOFFSETFROM") part.from = offsetMs(p.value.trim());
+      else if (p.name === "RRULE") part.rule = Object.fromEntries(p.value.trim().toUpperCase().split(";").map((x) => x.split("=")));
+    }
+  }
+  return zones;
+}
+
+/** Quando a parte começa a valer num ano: a data dela ou, com a regra, o «segundo domingo de março» daquele ano. null: não vale. */
+function beginsIn(part, year) {
+  const s = new Date(part.start);
+  if (!part.rule) return part.start;
+  if (year < s.getUTCFullYear()) return null;
+  const month = part.rule.BYMONTH ? +part.rule.BYMONTH - 1 : s.getUTCMonth();
+  const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const [, n, wd] = /^([+-]?\d+)?(SU|MO|TU|WE|TH|FR|SA)$/.exec(part.rule.BYDAY || "") || [];
+  let day = Math.min(s.getUTCDate(), days);
+  if (wd) {
+    const among = part.rule.BYMONTHDAY ? part.rule.BYMONTHDAY.split(",").map(Number) : null;
+    const hits = Array.from({ length: days }, (_, i) => i + 1).filter((d) => new Date(Date.UTC(year, month, d)).getUTCDay() === WD.indexOf(wd) && (!among || among.includes(d)));
+    day = hits.at(n && +n < 0 ? +n : (n ? +n : 1) - 1) || hits.at(-1);
+  }
+  const at = Date.UTC(year, month, day, s.getUTCHours(), s.getUTCMinutes());
+  const until = wallMs(part.rule.UNTIL);
+  return until != null && at > until ? null : at;
+}
+
+/** A diferença para o UTC (ms) de um fuso do arquivo na hora do relógio dele: a da última mudança antes dela. */
+function zoneOffset(parts, wall) {
+  const year = new Date(wall).getUTCFullYear();
+  const last = parts
+    .flatMap((part) => [year - 1, year].map((y) => ({ at: beginsIn(part, y), to: part.to })))
+    .filter((x) => x.at != null && x.at <= wall)
+    .sort((a, b) => b.at - a.at)[0];
+  return last ? last.to : parts[0].from ?? parts[0].to;
+}
+
+/** DTSTART/DTEND value -> {allDay, date: Date}. zones: os fusos que o arquivo traz. */
+function parseDate(prop, zones = new Map()) {
   const v = prop.value.trim();
   const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(v);
   if (!m) return null;
@@ -66,6 +135,7 @@ function parseDate(prop) {
       const off2 = tzOffset(tz, first);
       return { allDay: false, date: new Date(guess - (off2 != null ? off2 : off)) };
     }
+    if (zones.has(tz)) return { allDay: false, date: new Date(guess - zoneOffset(zones.get(tz), guess)) };
   }
   return { allDay: false, date: new Date(+y, +mo - 1, +d, +h, +mi, +(s || 0)) }; // floating: device time
 }
@@ -88,7 +158,9 @@ export function parseICS(text) {
   const out = [];
   let cur = null;
   let depth = 0;
-  for (const line of unfold(text)) {
+  const lines = unfold(text);
+  const zones = fileZones(lines);
+  for (const line of lines) {
     if (/^BEGIN:VEVENT/i.test(line)) {
       cur = { fora: [] };
       depth = 0;
@@ -114,14 +186,14 @@ export function parseICS(text) {
     if (p.name === "SUMMARY") cur.summary = unescape(p.value);
     else if (p.name === "DESCRIPTION") cur.description = unescape(p.value);
     else if (p.name === "LOCATION") cur.location = unescape(p.value);
-    else if (p.name === "DTSTART") cur.dtstart = parseDate(p);
-    else if (p.name === "DTEND") cur.dtend = parseDate(p);
+    else if (p.name === "DTSTART") cur.dtstart = parseDate(p, zones);
+    else if (p.name === "DTEND") cur.dtend = parseDate(p, zones);
     else if (p.name === "DURATION") cur.duration = parseDuration(p.value);
     else if (p.name === "RRULE") cur.rrule = p.value.trim();
     else if (p.name === "STATUS") cur.status = p.value.trim().toUpperCase();
     else if (p.name === "UID") cur.uid = unescape(p.value.trim());
-    else if (p.name === "RECURRENCE-ID") cur.de = parseDate(p);
-    else if (p.name === "EXDATE") cur.fora.push(...p.value.split(",").map((value) => parseDate({ ...p, value })).filter(Boolean));
+    else if (p.name === "RECURRENCE-ID") cur.de = parseDate(p, zones);
+    else if (p.name === "EXDATE") cur.fora.push(...p.value.split(",").map((value) => parseDate({ ...p, value }, zones)).filter(Boolean));
   }
   const events = [];
   const seriesList = new Map(); // uid → the repeating event of the file
