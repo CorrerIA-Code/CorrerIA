@@ -1,5 +1,6 @@
 """Na revisão da Nota fiscal, o Ignorar ao lado do Consumível e do Item: o EAN, ou o nome sem ele, vai para o Nunca controlar, e o item para o grupo
 Ignorados, no fim e fechado; o Consumível ou o Item nele tira da lista. E tocar no Consumível ou no Item não mexe a rolagem. A nota lida é trocada por dentro (o window.F): loja, itens e valores inventados."""
+import asyncio
 import os
 import tempfile
 
@@ -114,6 +115,15 @@ async def body(r, p):
     ctx, pg = await r.page(b, "pc", "dark")
     await r.on_the_inside(pg, "#/mais/opcoes", "#p-nfce")
     r.eq([" ".join(t.split()) for t in await pg.locator("#p-nfce .nfce-ign-l li .nfce-ign-t").all_inner_texts()], [f"{EAN} código de barras", "alface"], "[pc] o código de barras com a marca")
+    # dois Tirar em seguida, com a resposta demorando: saem os dois (o segundo punha de volta o que o primeiro tirou)
+    async def slow(route):
+        await asyncio.sleep(0.3)
+        await route.continue_()
+    await pg.route("**/api/settings", slow)
+    await pg.locator('#p-nfce [data-act="nfce-ign-x"]').first.click()
+    await pg.locator('#p-nfce [data-act="nfce-ign-x"]').last.click()
+    await pg.locator(".toast", has_text="Tirado: alface").wait_for(timeout=5000)
+    r.eq((r.data()["settings"]["nfce_ignorar"], await pg.locator("#p-nfce .nfce-ign-l li").count()), ([], 0), "[pc] dois Tirar em seguida tiram os dois")
     await ctx.close()
     # No celular, o campo na largura toda (o exemplo aparece inteiro) e o Adicionar embaixo; no computador, lado a lado. A marca do código de barras,
     # quando cai para a segunda linha, começa junto do número

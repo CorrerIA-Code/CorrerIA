@@ -112,14 +112,20 @@ function nfceIgnorePanel() {
     </section>`;
 }
 export async function nfceIgnore(itemList, msg) {
+  const before = S.settings.nfce_ignorar, takes = !/Adicionado/.test(msg);
+  S.settings.nfce_ignorar = itemList; // Já na tela: o segundo Tirar, antes da resposta do primeiro, punha de volta o que ele tirou
+  if (takes) renderView(false);
   try {
     const out = await API.put("api/settings", { nfce_ignorar: itemList });
-    S.settings.nfce_ignorar = (out && out.nfce_ignorar) || itemList;
+    if (S.settings.nfce_ignorar === itemList) S.settings.nfce_ignorar = (out && out.nfce_ignorar) || itemList;
     renderView(false);
     toast(msg);
     const i = $("#nfce-ign-in");
-    if (i && /Adicionado/.test(msg)) i.focus();
-  } catch (er) { fail(er); }
+    if (i && !takes) i.focus();
+  } catch (er) {
+    if (S.settings.nfce_ignorar === itemList) { S.settings.nfce_ignorar = before; if (takes) renderView(false); }
+    fail(er);
+  }
 }
 export function nfceIgnoreAdd() {
   const i = $("#nfce-ign-in"), t = String((i && i.value) || "").replace(/\s+/g, " ").trim();
