@@ -326,6 +326,10 @@ async def another_home():
             msg = await matters(pg, {"app": "EconomIA", "lista": [{"produto": "Esponja Coral", "quantidade": 4, "mais_barato": None, "precos": [], "economia": None, "compras": [], "compra_a_cada_dias": None}, {"produto": "Pão Sol", "quantidade": 1, "compras": []}]})
             i = {x["produto"]: x for x in app.saved_config()["lista"]}
             check(msg == "2 itens novos entraram na lista." and i["Esponja Coral"].get("qtd") == 4 and "qtd" not in i["Pão Sol"], f"o arquivo de antes também traz a quantidade ({msg}, {i.get('Esponja Coral')})")
+            # uma Reposição comprida vem inteira
+            had = len(app.saved_config()["reposicao"])
+            msg = await matters(pg, {"app": "EconomIA", "lista": [], "reposicao": [{"id": f"long{n}", "nome": f"Item de Exemplo {n}", "cada": 1, "unidade": "mes", "desde": "2026-10-01"} for n in range(210)]})
+            check(msg == "Vieram 210 itens da Reposição." and len(app.saved_config()["reposicao"]) == had + 210, f"uma Reposição de 210 itens vem inteira ({msg}, {had} → {len(app.saved_config()['reposicao'])})")
             check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
 

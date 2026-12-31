@@ -76,7 +76,7 @@ function matters(datum){
     if (newOnes.length) more.push(newOnes.length === 1 ? '1 ' + one : newOnes.length + ' ' + several);
   };
   merge('historico', d.historico.filter(function(x){ return !has(state.historico, 'produto', x.produto) && !has(state.lista, 'produto', x.produto); }), 'item do Histórico', 'itens do Histórico');
-  merge('reposicao', d.reposicao.filter(function(x){ return !has(state.reposicao, 'nome', x.nome); }).slice(0, Math.max(0, 200 - state.reposicao.length)), 'item da Reposição', 'itens da Reposição');
+  merge('reposicao', d.reposicao.filter(function(x){ return !has(state.reposicao, 'nome', x.nome); }), 'item da Reposição', 'itens da Reposição');
   merge('cupons_meus', d.cupons_meus.filter(function(c){ return !state.cupons_meus.some(function(x){ return x.rede === c.rede && norm(x.beneficio) === norm(c.beneficio) && (x.codigo || '') === (c.codigo || ''); }); }), 'cupom', 'cupons');
   var empty = function(c){ return ['perfil', 'cotidiano'].every(function(k){ return isEqual(backup(c[k]), backup(blank[k])); }); };
   if (empty(state) && !empty(d)){ state.perfil = d.perfil; state.cotidiano = d.cotidiano; more.push('o perfil'); }
