@@ -74,7 +74,7 @@ test("1.104.0: as caixas de marcar: o item novo, o que vira ☑, o que volta a a
   // o Pão foi feito, o Leite saiu, a Manteiga é nova
   h.wroteOut({ id: "p1", block: "b1", text: "☑ Pão\n☐ Manteiga\n☑ Café" }, { text: "☐ Pão\n☐ Leite\n☑ Café", updated: T0 }, "Ana");
   assert.deepEqual(h.estado().checks, { [k("Pão")]: ["2026-12-08", "2026-12-11"], [k("Manteiga")]: ["2026-12-11"] });
-  // o Pão volta a abrir (desde quando abriu a primeira vez); a folha muda de bloco
+  // o Pão volta a abrir no mesmo dia, um engano (desde quando abriu a primeira vez); a folha muda de bloco
   h.wroteOut({ id: "p1", block: "b2", text: "☐ Pão\n☐ Manteiga" }, { text: "☑ Pão\n☐ Manteiga\n☑ Café", updated: T0 }, "Ana");
   assert.deepEqual(h.estado().checks, { [k("Pão")]: ["2026-12-08"], [k("Manteiga")]: ["2026-12-11"] });
   assert.equal(h.ck.itens[k("Manteiga")].b, "b2");
@@ -90,6 +90,18 @@ test("1.104.0: as caixas de marcar: o item novo, o que vira ☑, o que volta a a
   const ck = read(dir, CHECKS);
   assert.equal(ck.versao, 1);
   assert.doesNotMatch(JSON.stringify(ck), /Pão|Manteiga|Velho/, "o texto dos itens não vai junto");
+});
+
+test("a lista da semana usada de novo: o item desmarcado noutro dia está aberto desde esse dia", () => {
+  const r = clock(T0);
+  const h = newItem(folder(), log(), r);
+  const write = (text, before) => h.wroteOut({ id: "p1", block: "b1", text }, before && { text: before, updated: r.t }, "Ana");
+  write("☐ Leite");
+  r.t += 2 * DAY;
+  write("☑ Leite", "☐ Leite");
+  r.t += 40 * DAY;
+  write("☐ Leite", "☑ Leite");
+  assert.deepEqual(h.estado().checks[itemKey("p1", "Leite")], ["2027-01-19"]);
 });
 
 test("1.104.0: semear ao abrir, podar os 400 dias, começar do zero e um arquivo que não abre", () => {

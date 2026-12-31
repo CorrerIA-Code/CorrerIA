@@ -120,6 +120,8 @@ export class History {
       const e = items[k];
       if (!e) items[k] = { b: page.block, d: openBefore.has(t) ? seen : today };
       else if (e.f || e.b !== page.block) {
+        // reaberto num outro dia (a lista da semana usada de novo), ele está aberto desde hoje; no mesmo dia, foi um engano
+        if (e.f && e.f !== today) e.d = today;
         delete e.f;
         e.b = page.block;
       } else continue;
