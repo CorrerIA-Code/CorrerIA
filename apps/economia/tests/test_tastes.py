@@ -121,6 +121,16 @@ class Tastes(Scenario):
         self.assertIn("Nunca sugira (odiados): Detergente Beta; a marca Zeta; Amaciante Ômega.", ctx)
         self.assertNotIn("Zeta 1 kg", ctx.split("Lista de compras")[1].split("Sabão em pó Zeta")[0], "o preço odiado não vai à IA")
 
+    def test_os_sensores_do_home_assistant_tambem_nao(self):
+        """O sensor da oferta ligava, e a automação avisava, por um produto que a casa odeia; e a melhor loja somava o preço dele."""
+        S = self.S
+        self.config(**dict(home(), lista=[{"produto": "Amaciante", "compras": []}, {"produto": "Sabão em pó", "compras": []}]))
+        self.offers(offers())
+        e = S.list_states()
+        self.assertEqual([o["produto"] for o in e["binary_sensor.economia_oferta"]["attributes"]["ofertas"]], ["Amaciante Alfa 2 L"], "sem o Amaciante Ômega")
+        best = e["sensor.economia_melhor_loja"]
+        self.assertEqual((best["state"], best["attributes"]["total"]), ("Mercado B", 12.0), "o do Mercado A é o Zeta, odiado")
+
     def test_o_amado_de_cada_item(self):
         self.config(**home())
         cfg = self.S.load_config()

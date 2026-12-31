@@ -10,10 +10,9 @@ from ai import usage
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import home_assistant
-from services import ethanol, fuel, numbers, offers, official_tables, options, restock
+from services import ethanol, fuel, numbers, offers, official_tables, options, restock, tastes
 import settings
 from shared import sensor_lists
-from stores import site_age
 
 # Os sensores: a melhor loja e as ofertas da lista, a hora de repor e a gasolina (só com os Postos). Publicados quando mudam (o laço olha a
 # cada minuto) e a cada 15 minutos (o Home Assistant pode ter reiniciado). O nome de cada um é o id do indicadores. pub: os que foram ao
@@ -31,7 +30,7 @@ def list_states(cfg=None, of=None):
     elas, a de menor total; a economia é contra a média das lojas em cada item. A oferta liga com uma oferta das lojas acompanhadas que é
     um item da lista (ofertas_da_lista)."""
     cfg = config.load_config() if cfg is None else cfg
-    of = site_age.mark_new_sites((data_files.read_json(settings.OFFERS, {}) or {}) if of is None else of)
+    of = tastes.without_disliked((data_files.read_json(settings.OFFERS, {}) or {}) if of is None else of, cfg)
     order, n_items, info = offers.totals_by_store(cfg, of)
     items = [(config.name_of_item(it), config.item_qty(it)) for it in cfg.get("lista") or [] if config.name_of_item(it)]
     attrs = {"friendly_name": "EconomIA: melhor loja", "icon": "mdi:store-check-outline", "atualizado": of.get("gerado_em")}
