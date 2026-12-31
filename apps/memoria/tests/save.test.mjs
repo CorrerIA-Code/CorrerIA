@@ -799,6 +799,23 @@ describe("o Desfazer da folha apagada (ME-F01)", () => {
     assert.deepEqual([ana._pad.page, beto._page(sheet).dur, ana.ditos.length], [sheet, 60, 0]);
   });
 
+  it("o que a pessoa escreveu sobre uma foto volta com a folha, e o Procurar acha de novo; na cópia de uma folha apagada em outro aparelho também", async () => {
+    const { casa: home, folha: sheet, ana, beto } = await couple("Quadro\n[Foto ab12cd3h]", "outra");
+    home.evento({ kind: "page", page: home.store.saveFoto(sheet, "ab12cd3h", "Quadro de luz, disjuntor do chuveiro") });
+    const backup = { ...ana._page(sheet) };
+    ana._deletePage(sheet);
+    await settles();
+    await Promise.all([ana._undoDelete(backup), settles()]);
+    await settles();
+    const said = { ab12cd3h: "Quadro de luz, disjuntor do chuveiro" };
+    assert.deepEqual([home.store.page(sheet).fotos, ana._page(sheet).fotos, beto._page(sheet).fotos], [said, said, said]);
+    await ana.escreve(" novo", 6);
+    beto._deletePage(sheet);
+    await settles();
+    const copy = home.store.data.pages.find((p) => p.text === "Quadro novo\n[Foto ab12cd3h]");
+    assert.deepEqual(copy.fotos, said);
+  });
+
   it("com o texto ainda no ar, o Desfazer cancela o apagar", async () => {
     const { casa: home, bloco: block, folha: sheet, ana } = await couple("Lista");
     home.noAr = [];

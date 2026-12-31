@@ -326,7 +326,7 @@ export const SaveMixin = (Base) =>
       s.caixas = false;
       const sheet = { id, text: page.text };
       if (this._base.has(id)) Object.assign(sheet, { base: this._base.get(id), antes: this._before.get(id) });
-      else Object.assign(sheet, { block: page.block, created: page.created, times: page.times || [], ...(page.dur ? { dur: page.dur } : {}) }); // nova, ou de volta pelo Desfazer: inteira
+      else Object.assign(sheet, { block: page.block, created: page.created, times: page.times || [], ...(page.dur ? { dur: page.dur } : {}), ...(page.fotos ? { fotos: page.fotos } : {}) }); // nova, ou de volta pelo Desfazer: inteira
       await this._submit(id, s, () => this.api.savePage(sheet));
     }
 
@@ -438,7 +438,7 @@ export const SaveMixin = (Base) =>
         return null;
       }
       const now = Date.now();
-      const newOne = { id: newId(), block: home.id, text: p.text, times: [], created: now, updated: now };
+      const newOne = { id: newId(), block: home.id, text: p.text, times: [], ...(p.fotos ? { fotos: p.fotos } : {}), created: now, updated: now };
       this._putPage(newOne);
       this._queueSave(newOne.id, 0);
       this._showToast(notice, action === undefined ? { label: "Ver", run: () => this._openPage(newOne.block, newOne.id) } : action);
