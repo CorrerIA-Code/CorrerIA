@@ -260,8 +260,10 @@ export class Recurring extends EventEmitter {
       rule.retry_at = this.now() + RETRY_MS;
       return;
     }
+    // a lista ainda não chegou (o app acabou de abrir) ou veio vazia por engano: a concluída está lá, e criar outra a deixaria para trás
+    const items = this.items.get(rule.entity_id);
+    if (!items || emptyByMistake(items, st)) return;
     const features = st.attributes.supported_features || 0;
-    const items = this.items.get(rule.entity_id) || [];
     const item = rule.uid ? items.find((i) => i.uid === rule.uid) : null;
     const call = (service, data, more = {}) =>
       this.ha.send({ type: "call_service", domain: "todo", service, service_data: data, target: { entity_id: rule.entity_id }, ...more });

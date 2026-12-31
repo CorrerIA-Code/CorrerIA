@@ -340,7 +340,7 @@ describe("tick: bringing tasks back", () => {
 
   it("creates the item again when it was deleted, and binds by name to the new one", async () => {
     const r = completed({ description: "Com adubo" });
-    const { rec, calls } = setup({ rules: { r1: r }, now: new Date(due), features: F.CREATE | F.DESCRIPTION | F.DUE_DATE });
+    const { rec, calls } = setup({ rules: { r1: r }, now: new Date(due), features: F.CREATE | F.DESCRIPTION | F.DUE_DATE, state: "0" });
     rec.items.set("todo.casa", []);
     rec.tick();
     await flushPromises();
@@ -354,7 +354,7 @@ describe("tick: bringing tasks back", () => {
   it("created again: binds to the new item even when Home Assistant sends it before the answer (its completion counts)", async () => {
     // Home Assistant pushes the new list to the subscribers before it answers todo.add_item
     const r = completed();
-    const s = setup({ rules: { r1: r }, now: new Date(due), features: F.CREATE | F.UPDATE | F.DUE_DATE });
+    const s = setup({ rules: { r1: r }, now: new Date(due), features: F.CREATE | F.UPDATE | F.DUE_DATE, state: "0" });
     s.ha.send = async (msg) => {
       s.calls.push(msg);
       if (msg.service === "add_item") s.rec.process("todo.casa", [item({ uid: "new", due: "2026-11-05" })]);
@@ -396,13 +396,29 @@ describe("tick: bringing tasks back", () => {
 
   it("a list that allows nothing: warns and stops trying", async () => {
     const r = completed();
-    const { rec, calls, log } = setup({ rules: { r1: r }, now: new Date(due), features: 0 });
+    const { rec, calls, log } = setup({ rules: { r1: r }, now: new Date(due), features: 0, state: "0" });
     rec.items.set("todo.casa", []);
     rec.tick();
     await flushPromises();
     assert.equal(calls.length, 0);
     assert.match(log.of("warn")[0], /não permite reabrir/);
     assert.equal(r.reopen_at, null);
+  });
+
+  it("o app abriu depois da meia-noite: a lista que ainda não chegou, ou que veio vazia por engano, não ganha outra tarefa igual", async () => {
+    const r = completed();
+    const { rec, calls, states } = setup({ rules: { r1: r }, now: new Date(due + 9 * 60 * MIN) });
+    states.set("todo.compras", { entity_id: "todo.compras", state: "1", attributes: { supported_features: ALL } });
+    rec.process("todo.compras", [item({ uid: "leite", summary: "Leite" })]); // a primeira a chegar
+    await flushPromises();
+    assert.deepEqual([calls.length, r.uid, r.reopen_at], [0, "u1", due], "a da Casa ainda não chegou");
+    rec.process("todo.casa", []); // o Home Assistant conta 2 pendentes nela
+    await flushPromises();
+    assert.deepEqual([calls.length, r.uid, r.reopen_at], [0, "u1", due], "vazia por engano");
+    rec.process("todo.casa", [item({ status: "completed" }), item({ uid: "u2", summary: "Varrer" }), item({ uid: "u3", summary: "Lavar" })]);
+    await flushPromises();
+    assert.deepEqual(calls.map((c) => [c.service, c.service_data.item, c.service_data.status]), [["update_item", "u1", "needs_action"]], "a mesma tarefa volta");
+    assert.deepEqual([r.uid, r.reopen_at], ["u1", null]);
   });
 
   it("waits 5 minutes when Home Assistant or the list is not there", async () => {
@@ -465,7 +481,7 @@ describe("tick: bringing tasks back", () => {
     assert.deepEqual(s.calls.map((c) => c.service), ["remove_item", "add_item"], "no second add_item");
     // not created after all: the retry creates it, once
     const r2 = completed();
-    const t = setup({ rules: { r1: r2 }, now: new Date(due), features: F.CREATE | F.DELETE });
+    const t = setup({ rules: { r1: r2 }, now: new Date(due), features: F.CREATE | F.DELETE, state: "0" });
     let failure = true;
     t.ha.send = async (msg) => {
       t.calls.push(msg);
