@@ -17,7 +17,7 @@ sugestões e leitura por IA.
   pedido da tela e na ligação `/ws` (`shared/node/access.js`; na tela, `shared/lit/access.js`). **Uma rota nova da tela entra no `fromScreen`, depois da barreira**
   (`acesso.entrar`). O caminho para outro app, e o que só aparece aqui de lá, vai só para quem abre esse app (`abre`).
 - **Só quem administra** cria lista no Home Assistant, importa, restaura e apaga tudo: o servidor recusa os outros (`ADMINS_ONLY`, com
-  o `shared/node/admin-only.js`), e a tela esconde (`_administra()`).
+  o `shared/node/admin-only.js`), e a tela esconde (`_manages()`).
 
 ## Rodar no computador
 
