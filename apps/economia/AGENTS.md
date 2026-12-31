@@ -37,7 +37,7 @@ Compara a lista de compras da casa nas farmácias, mercados e pet shops perto do
   não serve para guardar preços.
 - **Primeiro o que não gasta IA** (busca direta VTEX, busca do site, páginas de produto, catálogos, Shopee, AliExpress, folhetos);
   a IA do Home Assistant (`ai_task.generate_data`) entra por último, só para o que faltou, e pode ser desligada.
-- **A Conversa (`POST /api/chat`, `conversar` no servidor) só usa tarefa de IA** (`conversation_ai`: `ai_task.*`, ou o
+- **A Conversa (`POST /api/chat`, `talk` no servidor) só usa tarefa de IA** (`conversation_ai`: `ai_task.*`, ou o
   Claude, o Gemini e o ChatGPT do CorrerIA), nunca um assistente `conversation.*`, que pode mexer na casa. A IA só **sugere** ações (`valid_actions` confere
   cada uma com a lista); quem faz é a página, quando a pessoa toca no botão.
 - O casamento item × produto é **aprendido** (vocabulário das lojas, seção da loja, código de barras, previsor do
@@ -53,7 +53,7 @@ python3 tools/readme_shots.py                # refaz as imagens do README, com o
 
 Só para testes: `OFERTAS_VTEX_TESTE` (lojas VTEX falsas), `OFERTAS_ML_API`/`OFERTAS_ML_AUTH` (Mercado Livre), `OFERTAS_OFF` (Open Food Facts, o endereço até a versão),
 `OFERTAS_SHOPEE_API`, `OFERTAS_ALIEXPRESS_API`, `OFERTAS_OVERPASS`, `OFERTAS_GOOGLE_PLACES`, `OFERTAS_BRAVE`, `OFERTAS_GRAPH`,
-`OFERTAS_RDAP_BR`/`OFERTAS_RDAP_COM` (desde quando existe um site), `OFERTAS_CMED` (a página da Anvisa), `OFERTAS_HA_API`/`OFERTAS_HA_WS`, `OFERTAS_CASA`,
+`OFERTAS_RDAP` (desde quando existe um site), `OFERTAS_CMED` (a página da Anvisa), `OFERTAS_HA_API`/`OFERTAS_HA_WS`, `OFERTAS_CASA`,
 `OFERTAS_VOZ_SIMULADA`. As lojas falsas (`FakeStores`) e o servidor numa pasta passageira (`server()`) estão no `tests/support.py`; o Home Assistant falso, no
 `tests/fake_ha.py`.
 
