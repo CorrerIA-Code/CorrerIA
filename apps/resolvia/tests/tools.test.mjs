@@ -1445,6 +1445,14 @@ describe("2.119.0: a repetição fixa pelas ferramentas", () => {
 });
 
 describe("repetir_dias_uteis e o prazo no feriado", () => {
+  it("concluir diz o dia em que ela volta de verdade: o útil, e não o sábado", async () => {
+    const s = setup();
+    await s.run("criar_tarefa", { lista: "casa", texto: "Regar a horta", repetir_dias: 6, repetir_dias_uteis: true });
+    assert.match(await s.run("concluir_tarefa", { id: "Regar a horta" }), /Repete a cada 6 dias, em dia útil: volta sozinha em 2026-11-16\./, "domingo mais 6 é sábado, 14");
+    await s.run("editar_tarefa", { id: "Passar pano", repetir_dias: 6 });
+    assert.match(await s.run("concluir_tarefa", { id: "Passar pano" }), /volta sozinha em 2026-11-14\./);
+  });
+
   it("criar com a repetição em dia útil; editar sozinho na repetição que já tem; sem repetição, recusa", async () => {
     const s = setup();
     const txt = await s.run("criar_tarefa", { lista: "casa", texto: "Comprar pão", repetir_dias: 1, repetir_dias_uteis: true });

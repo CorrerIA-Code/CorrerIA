@@ -1,7 +1,7 @@
 // As ferramentas das tarefas: ver, criar, editar, concluir, apagar, trazer de volta e lembrar alguém.
 import { externalValue, stepsList } from "../data/store.js";
 import { dueText } from "../reports/report.js";
-import { label, pinned, first, following, firstMonth } from "../services/repeat-types.js";
+import { label, pinned, first, following, firstMonth, comesBackLater } from "../services/repeat-types.js";
 import { holiday } from "../shared/holidays.js";
 import { TIME_MAX } from "../services/per-task.js";
 import { WEEK } from "./task-fields.js";
@@ -574,7 +574,7 @@ export const TaskTools = (Base) => class extends Base {
         if (r.points) tail.push(`+${r.points} pontos para ${r.who}.`);
       }
       const rule = on.repeat ? this.ruleOf(list.id, item) : null;
-      if (rule && !rule.tipo) tail.push(`Repete ${label(rule)}: volta sozinha em ${toIsoDay(new Date(this.c.recurring.reopenTime(this.c.now(), rule.days)))}.`);
+      if (rule && !rule.tipo) tail.push(`Repete ${label(rule)}: volta sozinha em ${comesBackLater(rule, toIsoDay(this.now()))}.`);
       // a fixed one: the next day of it after the deadline (or after today), as the Recurring does
       if (rule && rule.tipo) tail.push(`Repete ${label(rule)}: volta sozinha para ${following(rule, (dueParts(item.due) || {}).date || null, toIsoDay(new Date(this.c.now())))}.`);
       if (mirrored) tail.push("Vem do CronologIA: fica feita lá também.");
