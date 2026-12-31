@@ -844,6 +844,15 @@ describe("Recompensas: the Extrato of this period", () => {
     const bad = new App({ score: s, api: fakeApi({ scoreLog: new Error("fora do ar") }) });
     await bad._loadStatement(45, s.current);
     assert.deepEqual([bad.toasts, bad._extBusy], [["fora do ar"], false]);
+    // Sem conexão, cada desenho depois da falha não pede de novo; o placar novo do servidor, sim
+    const offline = new App({ score: s, api: fakeApi({ scoreLog: new Error("sem conexão") }) });
+    const draw = async (score) => {
+      offline._renderBankStatement(score);
+      for (let k = 0; k < 5; k++) await tick();
+      return [offline.api.calls.length, offline.toasts.length];
+    };
+    assert.deepEqual([await draw(s), await draw(s), await draw(s)], [[1, 1], [1, 1], [1, 1]], "one request, one warning");
+    assert.deepEqual(await draw({ ...s, log: [...log] }), [2, 2], "the placar came again: it tries again");
     const empty = new App({ score: s, api: fakeApi({ scoreLog: null }) });
     await empty._loadStatement(45, s.current);
     assert.equal(empty._extEnd, true);
