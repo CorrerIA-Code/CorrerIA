@@ -76,6 +76,14 @@ class TheRules(unittest.TestCase):
         self.assertEqual(C.phone(TRACKER, est_, MONDAY), {"noticia": h("12:20"), "bateria": 14})
         self.assertEqual(C.phone([], est_, MONDAY), {"noticia": None, "bateria": None})
 
+    def test_o_celular_de_nome_parecido(self):
+        s = lambda eid, state, when: {**est(eid, state), "last_updated": f"2026-11-02T{when}:00+00:00"}  # noqa: E731
+        both = [s("device_tracker.iphone", "not_home", "15:00"), s("sensor.iphone_battery_level", "9", "15:10"),
+                s("device_tracker.iphone_2", "home", "15:35"), s("sensor.iphone_2_battery_level", "88", "15:38")]
+        self.assertEqual(C.phone(["device_tracker.iphone"], both, MONDAY), {"noticia": h("12:10"), "bateria": 9}, "o «iphone_2» é de outra pessoa")
+        self.assertEqual(C.phone(["device_tracker.iphone_2"], both, MONDAY), {"noticia": h("12:38"), "bateria": 88})
+        self.assertEqual(C.phone(["device_tracker.iphone", "device_tracker.iphone_2"], both, MONDAY)["noticia"], h("12:38"), "os dois são dela")
+
     def test_o_dia_sem_aula(self):
         ev = lambda t, **k: {"titulo": t, "dia_todo": True, "de": "Davi", **k}  # noqa: E731
         yes = [ev("Férias da escola"), ev("Recesso", de="casa"), ev("Sem aula"), ev("Não tem aula")]

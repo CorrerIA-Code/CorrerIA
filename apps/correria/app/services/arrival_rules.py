@@ -99,9 +99,13 @@ def this_one(x, g):
 def phone(trackers, states, now):
     """A última notícia do celular da pessoa: {noticia: datetime ou None, bateria: número ou None}."""
     slugs, when, battery = [t.split(".", 1)[-1] for t in trackers], [], None
-    for s in states:
-        eid = str(s.get("entity_id") or "")
+    ids = [(str(s.get("entity_id") or ""), s) for s in states]
+    # o «iphone_2» começa igual ao «iphone»: o que é de outro celular não conta
+    others = [t for eid, _ in ids if eid.startswith("device_tracker.") and (t := eid.split(".", 1)[1]) not in slugs and any(t.startswith(f"{x}_") for x in slugs)]
+    for eid, s in ids:
         if not any(eid == f"device_tracker.{t}" or eid.startswith(f"sensor.{t}_") or eid.startswith(f"binary_sensor.{t}_") for t in slugs):
+            continue
+        if any(eid.split(".", 1)[1].startswith(f"{t}_") for t in others):
             continue
         with contextlib.suppress(ValueError):
             when.append(datetime.fromisoformat(str(s.get("last_reported") or s.get("last_updated")).replace("Z", "+00:00")).astimezone(now.tzinfo))
