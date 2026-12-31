@@ -316,6 +316,12 @@ NO_INTERNET = {k: "http://127.0.0.1:9" for k in ("http_proxy", "https_proxy", "H
 NO_INTERNET.update({"no_proxy": _local_addresses(), "NO_PROXY": _local_addresses()})
 
 
+# Já ao carregar: as peças do servidor leem isto uma vez só, e o arquivo que abre uma direto (sem o server() de baixo) deixava os outros da mesma parte
+# sem a rede de mentira
+os.environ.update(NO_INTERNET)
+os.environ.setdefault("OFERTAS_REDE_LOCAL", "1")
+os.environ.setdefault("OFERTAS_DATA", tempfile.mkdtemp(prefix="economia-teste-"))
+
 # onde moram as funções do servidor: os testes usam tudo pelo nome S (o facade.py)
 SERVER_MODULES = """ai.conversation ai.meaning ai.memory ai.reading ai.requests_economia ai.search_prompts ai.speech ai.usage assistant.common assistant.definitions_economia
 assistant.files assistant.list_tools assistant.option_tools assistant.price_tools assistant.restock_tools assistant.run assistant.schema
