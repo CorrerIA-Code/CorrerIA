@@ -307,7 +307,8 @@ def notify_rounds(now=None):
         return None
     settings.STATE["ronda_tentando"] = t
     behind = check_rounds()
-    n, failed = 0, False
+    # Sem ninguém atrasado e com um módulo ligado que ainda não respondeu (a casa acabou de ligar), não dá para dizer que está tudo em dia
+    n, failed = 0, not behind and bool(not context.TOOL_DEF.has() or round_steps.apps_without_answer())
     if behind:
         try:
             targets = [cel for p in people_with_phone(True) if p["id"] in c["ronda_para"] for cel in p["celulares"]]
