@@ -15,22 +15,22 @@ const DID_NOT_DELETE = "Sem conexão: a folha não foi apagada";
 /** Importar, restaurar ou começar do zero em outro aparelho, com algo escrito aqui e não salvo. */
 export const ALL_SWAPPED = `Os dados do MemorIA foram trocados em outro aparelho. ${BECAME}`;
 
-/** O que falta salvar, neste aparelho: {id da folha: {block, text, times, dur, created, base, antes, foi}}. */
+/** O que falta salvar, neste aparelho: {id da folha: {block, text, times, dur, created, base, antes, foi}}. Com login, um de cada pessoa (com «:id» no fim). */
 export const UNSAVED_KEY = "memoria.nao-salvo";
 
-function storedList() {
+function storedList(key) {
   try {
-    const v = JSON.parse(localStorage.getItem(UNSAVED_KEY) || "{}");
+    const v = JSON.parse(localStorage.getItem(key) || "{}");
     return v && typeof v === "object" ? v : {};
   } catch {
     return {};
   }
 }
 
-function writeStored(everyOne) {
+function writeStored(key, everyOne) {
   try {
-    if (Object.keys(everyOne).length) localStorage.setItem(UNSAVED_KEY, JSON.stringify(everyOne));
-    else localStorage.removeItem(UNSAVED_KEY);
+    if (Object.keys(everyOne).length) localStorage.setItem(key, JSON.stringify(everyOne));
+    else localStorage.removeItem(key);
   } catch {
     /* navegação anônima ou sem espaço */
   }
@@ -83,6 +83,22 @@ export const SaveMixin = (Base) =>
 
     // ------------------------------------------------------------ guardado neste aparelho
 
+    /** Onde fica o de quem está usando o app: num tablet da casa, cada pessoa envia só o que ela escreveu. */
+    _keyHere() {
+      const { id } = this._user || {};
+      return id ? `${UNSAVED_KEY}:${id}` : UNSAVED_KEY;
+    }
+
+    /** O que uma versão de antes guardou sem dizer de quem é: vem para cá o das folhas e dos blocos desta pessoa; o resto espera quem os vê. */
+    _takesOlder() {
+      const key = this._keyHere();
+      if (key === UNSAVED_KEY) return;
+      const all = Object.entries(storedList(UNSAVED_KEY)).filter(([, g]) => g);
+      const mine = all.filter(([id, g]) => this._page(id) || this._block(g.block));
+      if (mine.length) writeStored(key, { ...Object.fromEntries(mine), ...storedList(key) });
+      writeStored(UNSAVED_KEY, Object.fromEntries(all.filter((x) => !mine.includes(x))));
+    }
+
     _storesHere(id) {
       const p = this._page(id);
       if (!p) return;
@@ -90,14 +106,20 @@ export const SaveMixin = (Base) =>
       const fromHere = { block: p.block, text: p.text, times: p.times || [], dur: p.dur || 0, created: p.created };
       if (this._base.has(id)) Object.assign(fromHere, { base: this._base.get(id), antes: this._before.get(id) });
       if (s && s.sentText != null) fromHere.foi = s.sentText;
-      writeStored({ ...storedList(), [id]: fromHere });
+      this._keepsHere(id, fromHere);
+    }
+
+    _keepsHere(id, sheet) {
+      const key = this._keyHere();
+      writeStored(key, { ...storedList(key), [id]: sheet });
     }
 
     _forgetsHere(id) {
-      const everyOne = storedList();
+      const key = this._keyHere();
+      const everyOne = storedList(key);
       if (!(id in everyOne)) return;
       delete everyOne[id];
-      writeStored(everyOne);
+      writeStored(key, everyOne);
     }
 
     /** A conexão caiu: o que não foi (ou foi e não teve resposta) fica guardado aqui. */
@@ -108,7 +130,8 @@ export const SaveMixin = (Base) =>
 
     /** Ao abrir o app: o que ficou guardado neste aparelho (sem conexão, ou o app fechou antes) volta para a tela e vai ao servidor. */
     _sendStored() {
-      for (const [id, g] of Object.entries(storedList())) {
+      this._takesOlder();
+      for (const [id, g] of Object.entries(storedList(this._keyHere()))) {
         if (this._saving.has(id)) continue; // já está sendo salva
         const p = this._page(id);
         if (!g || typeof g.text !== "string" || (p ? p.text === g.text : !g.text.trim())) {
@@ -443,7 +466,7 @@ export const SaveMixin = (Base) =>
         this.api
           .saveBlock({ name, color, paper })
           .then((b) => (this._putBlock(b), this._becomesNew(p, notice)))
-          .catch(() => writeStored({ ...storedList(), [p.id]: { block: "", text: p.text, created: p.created } })); // fica para a próxima vez que o app abrir
+          .catch(() => this._keepsHere(p.id, { block: "", text: p.text, created: p.created })); // fica para a próxima vez que o app abrir
         return null;
       }
       const now = Date.now();

@@ -132,7 +132,8 @@ describe("no servidor", () => {
     const c = await enable({ ...home(Date.now()), app: { correria: true, notebook: true } });
     const [ana, beto, nobody] = [await c.tela("u-ana"), await c.tela("u-beto"), await c.tela()];
     const src = (screen, kind) => screen.avisos.filter((e) => e.kind === kind);
-    assert.deepEqual([(await ana("bootstrap")).user.login, (await nobody("bootstrap")).user.login], [true, false]);
+    const users = [(await ana("bootstrap")).user, (await nobody("bootstrap")).user];
+    assert.deepEqual(users.map((u) => [u.id, u.login]), [["u-ana", true], ["", false]]);
     const wasSaved = await ana("block/save", { block: { id: IDEAS, so: true, owner: "Beto" } });
     assert.deepEqual([wasSaved.so, wasSaved.owner], ["u-ana", "Ana"], "o servidor põe o login de quem ligou e o bloco fica dela");
     await until(() => src(beto, "block_deleted").length && src(nobody, "block_deleted").length && src(ana, "block").length);

@@ -101,7 +101,7 @@ try:
         texts = lambda pg, block: el(pg, "async (el, b) => (await el.api.bootstrap()).data.pages.filter((p) => p.block === b).sort((x, y) => x.created - y.created).map((p) => p.text)", block)
         opened = lambda pg: el(pg, "(el) => (el._page(el._pad && el._pad.page) || {}).text")
         notice = lambda pg: el(pg, "(el) => (el._toast && el._toast.text) || ''")
-        cleaned = lambda pg: el(pg, "(el) => el._saving.size === 0 && !localStorage.getItem('memoria.nao-salvo')")
+        cleaned = lambda pg: el(pg, "(el) => el._saving.size === 0 && !Object.keys(localStorage).some((k) => k.startsWith('memoria.nao-salvo'))")
 
         def block(name, *sheets):
             """Um bloco novo, com as folhas; as duas telas abrem a primeira."""
@@ -248,7 +248,7 @@ try:
             ana.wait_for_timeout(250)
             ana.screenshot(path=str(SHOTS / f"duas-sem-conexao-{w}.png"))
         ana.set_viewport_size({"width": 390, "height": 844})
-        g = el(ana, "() => Object.values(JSON.parse(localStorage.getItem('memoria.nao-salvo') || '{}')).map((x) => x.text)")
+        g = el(ana, "() => Object.keys(localStorage).filter((k) => k.startsWith('memoria.nao-salvo')).flatMap((k) => Object.values(JSON.parse(localStorage.getItem(k)))).map((x) => x.text)")
         check(g == ["Malas e mochilas"], f"o que ela escreve fica guardado no aparelho ({g})")
         delete_sheet(beto)
         beto.wait_for_timeout(300)

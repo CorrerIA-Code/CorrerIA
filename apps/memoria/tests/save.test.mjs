@@ -632,6 +632,63 @@ describe("a conexão cai (ME-F07, ME-F09 e ME-C01)", () => {
     assert.equal(ana.ditos.length, 0);
   });
 
+  it("num aparelho de duas pessoas, cada uma envia só o que escreveu", async () => {
+    const home = new Home();
+    const [shared, list] = home.bloco("Compras", "Lista\nPão");
+    const [own, diary] = home.bloco("Diário", "Dia 1");
+    const device = new Map();
+    /** O app aberto com o login dela; o Beto não vê o Diário. */
+    const opens = async (name, sees = () => true) => {
+      const screen = new Screen(home, name, device);
+      screen._user = { id: `u-${name.toLowerCase()}`, name };
+      const { blocks, pages, ...rest } = home.dados();
+      screen._receives({ ...rest, blocks: blocks.filter((b) => sees(b.id)), pages: pages.filter((p) => sees(p.block)) });
+      screen._sendStored();
+      await settles();
+      return screen;
+    };
+    const beto = () => opens("Beto", (id) => id !== own);
+    const ana = await opens("Ana");
+    await home.cai(ana);
+    await ana.abre(own, diary);
+    await ana.escreve(" e a noite");
+    ana._pad = { block: own, page: "new" };
+    ana.ta.value = "";
+    await ana.escreve("Dia 2");
+    await ana.abre(shared, list);
+    await ana.escreve(" da Ana", 5);
+    home.telas = [];
+    const his = await beto();
+    assert.deepEqual([home.textos(shared), home.textos(own), his.ditos], [["Lista\nPão"], ["Dia 1"], []], "o dela não sai com o login dele");
+    await home.cai(his);
+    await his.abre(shared, list);
+    await his.escreve(" integral");
+    home.telas = [];
+    await opens("Ana");
+    assert.deepEqual([home.textos(shared), home.textos(own)], [["Lista da Ana\nPão"], ["Dia 1 e a noite", "Dia 2"]]);
+    await beto();
+    assert.deepEqual([home.textos(shared), device.size], [["Lista da Ana\nPão integral"], 0]);
+  });
+
+  it("o que uma versão de antes guardou sem dizer de quem é espera quem vê a folha", async () => {
+    const home = new Home();
+    const [shared, list] = home.bloco("Compras", "Lista");
+    const [own, diary] = home.bloco("Diário", "Dia 1");
+    const g = (block, text, antes) => ({ block, text, times: [], dur: 0, created: 5, base: 1000, antes });
+    const device = new Map([[UNSAVED_KEY, JSON.stringify({ [list]: g(shared, "Lista nova", "Lista"), [diary]: g(own, "Dia 1 inteiro", "Dia 1"), quebrada1: null })]]);
+    for (const [name, sees, texts] of [["Beto", [shared], ["Lista nova", "Dia 1"]], ["Ana", [shared, own], ["Lista nova", "Dia 1 inteiro"]]]) {
+      const screen = new Screen(home, name, device);
+      screen._user = { id: `u-${name}` };
+      const { blocks, pages, ...rest } = home.dados();
+      screen._receives({ ...rest, blocks: blocks.filter((b) => sees.includes(b.id)), pages: pages.filter((p) => sees.includes(p.block)) });
+      screen._sendStored();
+      await settles();
+      assert.deepEqual([...home.textos(shared), ...home.textos(own), ...screen.ditos], texts, name);
+      home.telas = [];
+    }
+    assert.equal(device.size, 0);
+  });
+
   it("a folha nova chegou lá com o começo, e o resto ficou no aparelho: vai para a mesma folha", async () => {
     const home = new Home();
     const [block] = home.bloco("Compras");
