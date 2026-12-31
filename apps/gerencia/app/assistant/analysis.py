@@ -366,7 +366,7 @@ def _projection(d, a, today):
         v0, v1 = calc.today_value(i, ind, fix_up, today), calc.value_at(i, ind, months / 12, fix_up, today)
         today_t, after_t = today_t + v0, after_t + v1
         rows.append((v1, f"- {i.get('nome', '')}: {values._brl(v0)} → {values._brl(v1)} ({calc.rate_label(i)})"))
-    rate = (sum(calc.today_value(i, ind, fix_up, today) * calc.annual_rate(i, ind) for i in mine_list) / today_t) if today_t else calc.annual_rate({"indexador": "cdi", "taxa": 100}, ind)
+    rate = (sum(calc.today_value(i, ind, fix_up, today) * calc.annual_rate(i, ind) for i in mine_list) / today_t) if today_t else calc.annual_rate({"indexador": "cdi_pct", "taxa": 100}, ind)
     when = f"{months} {'mês' if months == 1 else 'meses'}" + (f" ({months // 12} {'ano' if months == 12 else 'anos'})" if months % 12 == 0 else "")
     out = [f"Hoje: {values._brl(today_t)}. Em {when}, sem aportes: {values._brl(after_t)} (+{values._brl(after_t - today_t)}), antes do IR, com a taxa de hoje de cada um."]
     if contribution:

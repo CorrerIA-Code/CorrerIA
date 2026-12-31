@@ -1502,6 +1502,9 @@ class TestNewOnes196(unittest.TestCase):
         self.assertIn("Em 1 mês, sem", call_fn("projecao", {"meses": 1}, self.d)[0])
         self.assertEqual(call_fn("projecao", {}, {"investimentos": []})[0], "Nenhum investimento seu cadastrado para projetar.")
         self.assertIn("Com R$ 100,00 por mês", call_fn("projecao", {"aporte_mensal": 100}, {"investimentos": []})[0])
+        # Quem ainda não tem investimento: os aportes rendem 100% do CDI, e não zero
+        t = call_fn("projecao", {"aporte_mensal": 100}, {"investimentos": [], "indices": {"cdi": 12}})[0].split("\n")[1]
+        self.assertEqual(t, "Com R$ 100,00 por mês: R$ 1.264,65 (R$ 1.200,00 de aportes e R$ 64,65 do que eles rendem, pela taxa média de 12,0% ao ano).")
         with self.assertRaisesRegex(definitions.ToolError, "de 1 a 480"):
             call_fn("projecao", {"meses": 999}, self.d)
 
