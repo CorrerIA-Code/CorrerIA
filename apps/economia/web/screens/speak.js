@@ -99,7 +99,7 @@ function startsSpeech(){
       if (secs >= VOICE_MAX_S) finishSpeech();
     }, 120));
   }, function(err){
-    setVoiceRec('off'); renderRecording();
+    setVoiceRec('off'); renderRecording(); recOutHistory();
     $('photo-msg').className = 'hint err'; $('photo-msg').textContent = micError(err);
     if (HOME_VOICE) $('speech-tip').textContent = micError(err);  // Na janela do Falar, o porquê fica à vista
   });

@@ -469,7 +469,7 @@ function startsChatVoice(){
     talkFor(state.opcoes.falar_minutos);
     clearInterval(CHAT.gravT);
     CHAT.gravT = setInterval(function(){ if (!CHAT.grav) return clearInterval(CHAT.gravT); if (CHAT.grav.seconds() >= VOICE_MAX_S) finishVoiceChat(); }, 250);
-  }, function(err){ CHAT.grav = null; CHAT.voz = 'off'; renderChatMic(); voiceChatMsg(micError(err), true); });
+  }, function(err){ CHAT.grav = null; recOutHistory(); CHAT.voz = 'off'; renderChatMic(); voiceChatMsg(micError(err), true); });
 }
 export function toVoiceChat(noHist){
   clearInterval(CHAT.gravT); if (CHAT.grav) CHAT.grav.cancel(); CHAT.grav = null;
