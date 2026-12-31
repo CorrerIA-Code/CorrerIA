@@ -250,19 +250,22 @@ describe("Alterar sem dar certo", () => {
     pick(p, "prazo", "Amanhã");
     p.recusa = noNetwork("update_item", 2);
     await apply(p);
-    assert.ok(text(p.window).includes(`1 de 2 já foi alterado. ${NO_CONNECTION}`), text(p.window));
+    assert.ok(text(p.window).includes(`1 de 2 tarefas alteradas. ${NO_CONNECTION}`), text(p.window));
     assert.deepEqual([p._sheet, on(p, "prazo"), dues(p)[WATER], dues(p)[WASH], p.toasts], ["bulk", ["Amanhã"], "2026-09-24", null, []]);
     p.recusa = null;
     await apply(p);
     assert.deepEqual([p._sheet, dues(p)[WASH], p.toasts], [null, "2026-09-24", ["2 tarefas alteradas"]]);
   });
 
-  it("o servidor recusa: nada muda, e o aviso diz que nenhuma foi", async () => {
+  it("o servidor recusa: a janela fica com a escolha e diz o motivo; o outro Aplicar completa", async () => {
     const p = changing();
     pick(p, "prazo", "Amanhã");
     p.recusa = refusal("update_item", "Esta lista está ocupada.");
     await apply(p);
-    assert.deepEqual([dues(p)[WATER], dues(p)[WASH]], ["2026-09-20", null]);
-    assert.match(p.toasts.at(-1), /^0 de 2 tarefas alteradas/);
+    assert.deepEqual([dues(p)[WATER], dues(p)[WASH], p._sheet, on(p, "prazo"), p.toasts], ["2026-09-20", null, "bulk", ["Amanhã"], []]);
+    assert.ok(text(p.window).includes("Esta lista está ocupada."), text(p.window));
+    p.recusa = null;
+    await apply(p);
+    assert.deepEqual([dues(p)[WATER], dues(p)[WASH], p._sheet], ["2026-09-24", "2026-09-24", null]);
   });
 });

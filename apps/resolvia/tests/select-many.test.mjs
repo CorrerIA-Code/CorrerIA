@@ -144,7 +144,7 @@ describe("mover as marcadas", () => {
     p.recusa = noNetwork("add_item", 2);
     click(page(p), "Mover");
     await click(p.window, "Jardim");
-    assert.deepEqual([p.tasks(HOME), p.tasks(GARDEN), p.toasts], [[WASH, SWEEP, LAMP], [PRUNE, WATER], [`Movidos 1 de 2 para Jardim. ${NO_CONNECTION}`]]);
+    assert.deepEqual([p.tasks(HOME), p.tasks(GARDEN), p.toasts], [[WASH, SWEEP, LAMP], [PRUNE, WATER], [`1 de 2 tarefas movidas para Jardim. ${NO_CONNECTION}`]]);
   });
 
   it("sem outra lista que receba, diz isso; o X fecha e a seleção continua", () => {
