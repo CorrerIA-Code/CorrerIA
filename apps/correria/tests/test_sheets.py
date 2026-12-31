@@ -15,6 +15,7 @@ from helpers import html_documents as D
 from integrations import google_account
 from integrations import google_sheets as P
 from integrations import sheet_rows as L
+from board import apps as board_apps
 
 
 class FakeApps:
@@ -309,6 +310,14 @@ class TestTruncated(Base):
         for t in (SHOPPING.replace("(3 itens)", "(4 itens)"), "outra coisa", SHOPPING.replace("R$ 5,49 (Mercado Lua", "caro (Mercado Lua"), ""):
             self.no("não entendi", "compras", "economia", "lista", t, after=True)
         self.assertEqual(self.read("compras", "economia", "lista", "A lista de compras está vazia.")[0].rows, [])
+
+    def test_o_item_que_so_tem_preco_num_site_novo(self):
+        """O EconomIA deixa esse preço fora do mais barato e o diz assim; a planilha inteira parava de atualizar por causa dele."""
+        t = ("Lista de compras (2 itens).\n- Perfume: tamanho 100: fora do mais barato, em site novo: Loja Lua R$ 89,90 (o site existe desde 01/12/2026); já comprado"
+             "\n- Leite: sem preço na última busca")
+        rows = self.read("compras", "economia", "lista", t)[0].rows
+        self.assertEqual([(r[0], r[3], r[4]) for r in rows], [("Perfume: tamanho 100", "", None), ("Leite", "", None)])
+        self.assertEqual([x["nome"] for x in board_apps._shopping_list(t)], ["Perfume: tamanho 100", "Leite"], "o quadro também acha o nome inteiro")
 
     def test_a_resposta_que_nao_e_a_de_sempre(self):
         for r in ("texto", {"investimentos": "x"}, ["x"]):

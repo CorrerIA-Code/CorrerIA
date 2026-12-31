@@ -280,7 +280,7 @@ def items(use, today):
 SHOPPING = (("Produto", TEXT, 260), ("Quantidade", NUMBER, 95), ("Listas", TEXT, 150), ("Mais barato em", TEXT, 180), ("Preço", BRL, 105), ("Preço de", DATA, 100),
            ("Tamanho", TEXT, 95), ("Preço por medida", TEXT, 150), ("Outras lojas", TEXT, 260), ("Vezes que comprou", NUMBER, 145), ("Última compra", DATA, 115),
            ("A cada (dias)", NUMBER, 105))
-_PURCHASE = re.compile(r"- (?:(\d+(?:[.,]\d+)?) × )?(.+): ((?:em |sem lista\b|mais barato no |sem preço na última busca).*)")
+_PURCHASE = re.compile(r"- (?:(\d+(?:[.,]\d+)?) × )?(.+): ((?:em |sem lista\b|mais barato no |sem preço na última busca|fora do mais barato, ).*)")
 # o «visto em 21/12» vem quando o preço é de uma busca de antes
 _PRICE = re.compile(r"mais barato no (.+?), R\$ ([\d.]+,\d{2})(?:, visto em (?P<dia>\d{2})/(?P<mes>\d{2}))?(?: \((?!R\$ [\d.,]+ por )(?P<outras>.+?)\))?"
                     r"(?:, (?P<tam>[^()]+?))?(?: \((?P<medida>R\$ [\d.,]+ por [^()]+)\))?")

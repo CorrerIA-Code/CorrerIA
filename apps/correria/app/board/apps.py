@@ -155,7 +155,7 @@ def _investments(text):
 
 # O nome vai até os dois-pontos de antes da lista ou do preço (pode ter outros no meio: «Pilhas AA: em cartela: sem preço na última busca»);
 # o preço, até os centavos (pode vir «, visto em 21/12» depois)
-LIST_RE = re.compile(r"^- (?:(\d+) × )?(?:(.+): (?=em |sem lista\b|mais barato no |sem preço)|([^:]+):)(.*)$")
+LIST_RE = re.compile(r"^- (?:(\d+) × )?(?:(.+): (?=em |sem lista\b|mais barato no |sem preço|fora do mais barato, )|([^:]+):)(.*)$")
 CHEAP_RE = re.compile(r"mais barato no (.+?), (R\$ \d[\d.]*(?:,\d\d)?)")
 
 
