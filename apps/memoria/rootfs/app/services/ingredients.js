@@ -13,14 +13,16 @@ export const BOUGHT_DAYS = 7;
 const clean = (s) => linksToText(stripFormat(String(s || ""))).replace(/\s+/g, " ").trim();
 
 const FRACTION = "½¼¾⅓⅔⅛⅜⅝⅞";
-const NUM = `(?:\\d+(?:[.,/]\\d+)?(?:\\s*[${FRACTION}])?|[${FRACTION}]|uma?s?|dois|duas|tr[eê]s|quatro|cinco|seis|meia|meio|alguns|algumas)`;
-const HOW_MUCH = `(?:(?:cerca de|aproximadamente|mais ou menos)\\s+)?${NUM}(?:\\s*(?:e|a|ou|-|–)\\s*(?:${NUM}))?(?:\\s*x(?=\\s))?`;
+const NUM = `(?:\\d+\\s+\\d+/\\d+|\\d+(?:[.,/]\\d+)?(?:\\s*[${FRACTION}])?|[${FRACTION}]|uma?s?|dois|duas|tr[eê]s|quatro|cinco|seis|meia|meio|alguns|algumas)`;
+const HOW_MUCH = `(?:(?:cerca de|aproximadamente|mais ou menos)\\s+)?${NUM}(?:\\s*(?:e|a|ou|-|–|\\+)\\s*(?:${NUM}))?(?:\\s*x(?=\\s)(?:\\s*${NUM})?)?`;
 // colher (de sopa), xícara (chá)…: a medida, com o que vem nos parênteses
 const MEASUREMENT =
   "(?:(?:colher(?:es|inhas?)?|colheradas?|x[íi]caras?|copos?)(?:\\s+(?:de\\s+)?(?:sopa|ch[áa]|caf[ée]|sobremesa|americanos?|requeij[ãa]o))?|pitadas?|punhados?|fios?|dentes?|ramos?|raminhos?|galhos?|folhas?|fatias?|peda[çc]os?|cubos?|" +
   "tabletes?|barras?|latas?|caixas?|caixinhas?|pacotes?|pacotinhos?|sach[êe]s?|envelopes?|potes?|vidros?|garrafas?|ma[çc]os?|cabe[çc]as?|bandejas?|sacos?|saquinhos?|unidades?|und?|" +
   "d[úu]zias?|quilos?|kg|kgs|gramas?|grs?|g|mg|ml|litros?|lts?|l)";
-const BEGINNING = new RegExp(`^(?:${HOW_MUCH}(?:\\s*${MEASUREMENT}(?![\\p{L}\\d])\\.?\\s*|(?![\\p{L}\\d])\\s*)|${MEASUREMENT}\\s+(?=d[eoa]s?\\s))(?:\\(([^)]*)\\)\\s*)?(?:(?:bem\\s+)?(?:cheias?|rasas?|grandes?|m[ée]di[ao]s?|pequen[ao]s?)\\s+)?(?:d[eoa]s?\\s+)?`, "iu");
+// o resto da quantidade, depois da medida: «1 kg e 200 g», «1 litro e meio»
+const AND_MORE = `(?:e\\s+${NUM}(?:\\s*${MEASUREMENT})?(?![\\p{L}\\d])\\.?\\s*)?`;
+const BEGINNING = new RegExp(`^(?:${HOW_MUCH}(?:\\s*${MEASUREMENT}(?![\\p{L}\\d])\\.?\\s*${AND_MORE}|(?![\\p{L}\\d])\\s*)|${MEASUREMENT}\\s+(?=d[eoa]s?\\s))(?:\\(([^)]*)\\)\\s*)?(?:(?:bem\\s+)?(?:cheias?|rasas?|grandes?|m[ée]di[ao]s?|pequen[ao]s?)\\s+)?(?:d[eoa]s?\\s+)?`, "iu");
 const WITH_QUANTITY = new RegExp(`^(?:\\d|[${FRACTION}]|${HOW_MUCH}\\s+${MEASUREMENT}(?![\\p{L}\\d]))`, "iu");
 const WITH_MEASURE = new RegExp(`^${HOW_MUCH}\\s*${MEASUREMENT}(?![\\p{L}\\d])`, "iu");
 const STEP = /^\d+\s*[.)ºª°-]\s*\p{L}/u; // «1. Misture», «2) Leve ao forno»

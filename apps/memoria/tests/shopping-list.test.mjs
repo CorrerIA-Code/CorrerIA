@@ -58,6 +58,8 @@ describe("o nome do que se compra", () => {
     ["2 xícaras (chá) de leite morno", "Leite"], ["3 ovos", "Ovos"], ["500g carne moída", "Carne moída"], ["100ml de leite de coco", "Leite de coco"], ["½ xícara de açúcar", "Açúcar"],
     ["1 e 1/2 xícara de farinha de trigo", "Farinha de trigo"], ["2 colheres (sopa) cheias de manteiga derretida", "Manteiga"], ["Sal e pimenta a gosto", "Sal e pimenta"], ["óleo para fritar", "Óleo"],
     ["1 dente de alho amassado", "Alho"], ["Pão de alho", "Pão de alho"], ["Cebola, picada", "Cebola"], ["1 pacote de macarrão (500 g)", "Macarrão"], ["2 a 3 tomates", "Tomates"], ["2x leite integral", "Leite integral"],
+    ["1 1/2 xícara de leite", "Leite"], ["2 1/2 xícaras (chá) de farinha de trigo", "Farinha de trigo"], ["1 + 1/2 copo de óleo", "Óleo"], ["1 kg e 200 g de carne moída", "Carne moída"],
+    ["1 litro e meio de leite", "Leite"], ["1 colher e meia (sopa) de fermento", "Fermento"], ["2 x 200 g de creme de leite", "Creme de leite"], ["1 pacote de arroz e feijão", "Arroz e feijão"],
     ["1 gelatina", "Gelatina"], ["Uva", "Uva"], ["1 g", "1 g"], ["folhas de louro", "Louro"], ["queijo ralado", "Queijo ralado"], ["[Leite](https://exemplo.com.br)", "Leite"], ["", ""],
   ]) it(`${row || "nada"} → ${name || "nada"}`, () => assert.equal(purchaseName(row), name));
 });
