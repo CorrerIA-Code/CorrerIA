@@ -1903,6 +1903,23 @@ describe("Home: the placar", () => {
     await home.rollover();
     assert.equal(store.data.score.history.length, 1, "closed once");
   });
+  it("o resultado que nenhum celular recebeu, com o Home Assistant reiniciando na virada, sai de novo, uma vez só", async () => {
+    const { home, store, ha } = setup({ app, ...PLAYERS });
+    store.setCurrentPeriod({ key: "2026-10-26", start: "2026-10-26", end: "2026-11-02" });
+    ha.ready = false;
+    await home.rollover();
+    assert.equal(notifications(ha).length, 0, "espera o Home Assistant");
+    ha.ready = true;
+    ha.fail = (m) => m.domain === "notify";
+    await home.rollover();
+    ha.fail = null;
+    ha.sent.length = 0;
+    await home.rollover();
+    assert.equal(notifications(ha).length, 0, "de minuto em minuto");
+    mock.timers.tick(60000);
+    for (let i = 0; i < 3; i++) await home.rollover();
+    assert.deepEqual(notifications(ha).map((n) => [n.service, n.service_data.message]), PLAYERS.targets.map((t) => [t, "Ninguém pontuou."]));
+  });
   it("a tie and a week nobody scored", async () => {
     const a = setup({ app, ...PLAYERS });
     a.store.setCurrentPeriod({ key: "2026-10-26", start: "2026-10-26", end: "2026-11-02" });

@@ -303,7 +303,7 @@ export const Points = (Base) => class extends Base {
     const sc = this.store.data.score;
     const cur = periodOf(new Date(), st);
     if (!sc.current) return this.store.setCurrentPeriod({ key: cur.key, start: cur.start, end: cur.end });
-    if (sc.current.key === cur.key) return;
+    if (sc.current.key === cur.key) return this.tellResult();
     const prev = sc.current;
     if (!noNotice && this.yetToArrive(prev.end)) return; // (no Restaurar, o período do arquivo fecha já: logo depois começa o de agora)
     const rows = tally(sc.entries, st.participants, prev.start, prev.end);
@@ -322,10 +322,22 @@ export const Points = (Base) => class extends Base {
     const paid = Object.entries(allowance || {}).filter(([, v]) => v > 0);
     const message = `${winner ? `${winner} venceu: ${score}.` : rows.some((r) => r.points > 0) ? `Empate: ${score}.` : "Ninguém pontuou."}${winner && reward ? ` Prêmio: ${reward}.` : ""}${paid.length ? ` Mesada: ${paid.map(([n, v]) => `${n} ${formatMoney(v)}`).join(" · ")}.` : ""}${nextReward ? ` Prêmio agora: ${nextReward}.` : ""}`;
     const targets = [...new Set(st.participants.flatMap((n) => this.phonesOf(n)))];
-    for (const target of targets) {
+    this.result = targets.length ? { key: `placar-fechado|${prev.key}`, targets, message } : null;
+    await this.tellResult();
+  }
+
+  /** O resultado do período nos celulares. Com o Home Assistant reiniciando na virada, espera por ele e tenta de novo (sent-notices.js). */
+  async tellResult() {
+    const { result } = this;
+    if (!result || !this.ha.ready || this.store.wasSent(result.key)) return;
+    this.store.markSent(result.key, "on", result.targets);
+    let received = 0;
+    for (const target of result.targets) {
       await this.ha
-        .send({ type: "call_service", domain: "notify", service: target, service_data: ofApp({ title: "🏆 Placar fechado", message, data: this.scoreNoteData("cronologia-placar") }) })
+        .send({ type: "call_service", domain: "notify", service: target, service_data: ofApp({ title: "🏆 Placar fechado", message: result.message, data: this.scoreNoteData("cronologia-placar") }) })
+        .then(() => received++)
         .catch((err) => this.log.warn(`Resultado para ${target}: ${err.message}`));
     }
+    if (!this.store.received(result.key, received) && this.result === result) this.result = null;
   }
 };
