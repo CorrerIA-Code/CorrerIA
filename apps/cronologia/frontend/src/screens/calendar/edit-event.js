@@ -376,7 +376,11 @@ export const EditEvent = (Base) => class extends Base {
     const targets = f.mode === "edit" ? (f.rid ? writable.filter((c) => c.id === f.cal) : writable.filter((c) => c.id === f.origCal || (this._cal(f.origCal) && this._cal(f.origCal).canDelete))) : writable;
     new Date();
     const weekStart = this._app("week_start", 1);
-    const setDate = (v) => this._setForm({ date: v, endDate: f.endDate && f.endDate < v ? "" : f.endDate });
+    // com hora, o fim anda junto (o plantão das 19:00 às 07:00 do dia seguinte continua com 12 horas); no dia inteiro, o Até é um campo à parte
+    const setDate = (v) => {
+      const end = !f.endDate || f.allDay ? f.endDate : ymd(addDays(fromYmd(f.endDate), dayDiff(fromYmd(v), fromYmd(f.date))));
+      this._setForm({ date: v, endDate: end && end < v ? "" : end });
+    };
     const setStart = (v) => {
       if (!v) return;
       const toMin = (t) => {
