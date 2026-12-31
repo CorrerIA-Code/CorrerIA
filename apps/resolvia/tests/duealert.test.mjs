@@ -194,6 +194,34 @@ describe("DueAlert", () => {
     assert.equal(notes().length, 1);
   });
 
+  it("no phone got it (Home Assistant restarting): tried again every minute for half an hour, and only then given up", async () => {
+    const { da: ofIt, ha, notes, sent } = house({ due_alert: true, due_alert_time: "08:00", due_alert_people: ["person.ana"] });
+    const send = ha.send;
+    ha.send = async () => { throw new Error("conexão caiu"); };
+    assert.equal(await ofIt.tick(at(8, 0)), false, "as pessoas não vieram");
+    ha.send = async (m) => { if (m.domain === "notify") throw new Error("Service not found"); return send(m); };
+    assert.equal(await ofIt.tick(at(8, 1)), false, "o celular recusou");
+    ha.send = async (m) => (m.type === "get_services" ? {} : send(m));
+    assert.equal(await ofIt.tick(at(8, 2)), false, "os celulares ainda não subiram");
+    ha.send = send;
+    assert.equal(await ofIt.tick(at(8, 12)), true);
+    assert.deepEqual([notes().map((n) => n.service_data.message), sent.prazos], [["• Trocar filtro"], toIsoDay(at(8, 0))], "sem dizer que o ResolvIA estava parado");
+    assert.equal(await ofIt.tick(at(8, 13)), false, "once a day");
+
+    const down = house({ due_alert: true, due_alert_time: "08:00", due_alert_people: ["person.ana"] }, { fail: "mobile_app_celular_da_ana" });
+    for (const m of [0, 1, 29]) assert.equal(await down.da.tick(at(8, m)), false);
+    assert.equal(down.sent.prazos, undefined);
+    await down.da.tick(at(8, 30));
+    assert.equal(down.sent.prazos, toIsoDay(at(8, 0)), "depois de meia hora, desiste");
+  });
+
+  it("one phone got it: it counts as sent; two rounds at once send one alert", async () => {
+    const { da: ofIt, notes, sent } = house({ due_alert: true, due_alert_time: "08:00" }, { fail: "mobile_app_tablet" });
+    assert.deepEqual(await Promise.all([ofIt.tick(at(8, 0)), ofIt.tick(at(8, 1))]), [true, false]);
+    assert.equal(notes().filter((n) => n.service === "mobile_app_celular_da_ana").length, 1);
+    assert.equal(sent.prazos, toIsoDay(at(8, 0)));
+  });
+
   it("days off: only the alert of today, never one for each day missed; past midnight, nothing of yesterday", async () => {
     const { da: ofIt, notes, sent } = house({ due_alert: true, due_alert_time: "08:00", due_alert_people: ["person.ana"] });
     sent.prazos = "2026-01-01"; // o último aviso foi há meses

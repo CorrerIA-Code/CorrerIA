@@ -15,6 +15,7 @@ export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const PHONE_RE = /^mobile_app_[a-z0-9_]+$/;
 export const DEFAULT_TIME = "08:00";
 const LATE_MS = 10 * 60 * 1000; // depois disso, o aviso diz que atrasou
+const TRY_FOR = 30 * 60 * 1000; // o aviso que nenhum celular recebeu (o Home Assistant reiniciando) sai de novo, de minuto em minuto, por este tempo
 const MAX_LINES = 5;
 const coded = (code, message) => Object.assign(new Error(message), { code });
 
@@ -165,8 +166,8 @@ export class DueAlert {
 
   /**
    * Every minute: at the time, once a day, to each person what is due today for them. The app was off (or without Home Assistant) at the time: it
-   * goes when it is back, still on that day, and says so; the days it was off are not made up for. Turned on or moved to a time well gone, it
-   * starts tomorrow.
+   * goes when it is back, still on that day, and says so; the days it was off are not made up for. No phone got it: tried again every minute, for
+   * TRY_FOR. Turned on or moved to a time well gone, it starts tomorrow.
    */
   async tick(now = new Date()) {
     const s = alertSettings(this.store.prefs.app);
@@ -185,14 +186,38 @@ export class DueAlert {
     if (!this.ha.ready) return false;
     // just started: the items of the lists aren't here yet (tried again in a minute)
     if (!this.items.size) return false;
-    this.store.markAlert("prazos", day);
-    let sent = false;
-    for (const { target, due } of await this.perPhone(now)) {
-      if (!due.today.length && !due.soon.length) continue;
-      await this.send([target], dueText(due, now - at > LATE_MS ? s.time : ""), "resolvia-prazos");
-      sent = true;
+    if (this.sending) return false; // a volta de antes ainda está mandando
+    this.sending = true;
+    try {
+      return await this.sendDay(now, at, s);
+    } finally {
+      this.sending = false;
     }
-    return sent;
+  }
+
+  /** The alert of the day; it counts as sent only when some phone got it. */
+  async sendDay(now, at, s) {
+    const day = toIsoDay(now);
+    const has = (due) => due.today.length + due.soon.length > 0;
+    if ((s.people && !s.people.length) || !has(dueToday(this.lists(), this.items, now, undefined, s.days))) {
+      this.store.markAlert("prazos", day);
+      return false;
+    }
+    if (!this.trying || this.trying.day !== day) this.trying = { day, since: now, late: now - at > LATE_MS };
+    let phones = [];
+    let got = 0;
+    try {
+      phones = await this.perPhone(now);
+      for (const { target, due } of phones) if (has(due)) got += await this.send([target], dueText(due, this.trying.late ? s.time : ""), "resolvia-prazos");
+    } catch (err) {
+      this.log.warn(`Aviso de prazos: ${err.message}`);
+    }
+    // sem nenhum celular na resposta, os do app do Home Assistant podem ainda não ter subido
+    const forSomeone = !phones.length || phones.some((p) => has(p.due));
+    if (!got && forSomeone && now - this.trying.since < TRY_FOR) return false;
+    this.trying = null;
+    this.store.markAlert("prazos", day);
+    return got > 0;
   }
 
   /** Testar: the alert of today now, on the phones of the person using the app (or "nothing due today"). */
