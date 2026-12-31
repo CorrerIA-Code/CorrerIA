@@ -300,25 +300,26 @@ export const InkMixin = (Base) => class extends Base {
     const key = c ? line.slice(c.len).replace(/\s+/g, " ").trim() : "";
     const at = this._occ();
     if (!key || !at) return;
-    const set = this._marksOf(page.id);
-    const marked = !set.has(key);
-    if (marked) set.add(key);
-    else set.delete(key);
-    const lines = [...set];
+    const marked = !this._marksOf(page.id).has(key);
     this._haptic("light");
-    const before = this._data.marks || {};
-    const marks = { ...before };
-    if (lines.length) marks[page.id] = { at, lines };
-    else delete marks[page.id];
-    this._data = { ...this._data, marks };
+    this._putMark(page.id, at, key, marked);
     try {
       // só a linha que mudou: o servidor marca sobre as marcas dele (a ferramenta marcar_no_agora ou outra tela podem ter
       // marcado outra no meio; mandar o conjunto daqui apagava aquela)
       await this.api.markLine(page.id, at, key, marked);
     } catch (err) {
-      this._data = { ...this._data, marks: before };
+      this._putMark(page.id, at, key, !marked); // só esta volta: sem conexão, voltar ao de antes deixava marcadas as outras que também não foram
       this._showToast(`Não consegui marcar: ${err.message}`);
     }
+  }
+
+  /** Põe (ou tira) na tela a marca de uma linha da folha neste horário; as outras ficam. */
+  _putMark(id, at, key, on) {
+    const { [id]: mine, ...others } = this._data.marks || {};
+    const lines = new Set(mine && mine.at === at ? mine.lines : []);
+    if (on) lines.add(key);
+    else lines.delete(key);
+    this._data = { ...this._data, marks: lines.size ? { ...others, [id]: { at, lines: [...lines] } } : others };
   }
 
   _openLink(e, url) {

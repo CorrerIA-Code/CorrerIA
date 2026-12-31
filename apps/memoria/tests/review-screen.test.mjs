@@ -731,6 +731,7 @@ describe("revisão: Marcar no Agora manda só a linha que mudou", () => {
         const m = this._data.marks[id];
         return new Set(m ? m.lines : []);
       },
+      ...method("_putMark(id, at, key, on)"),
       _haptic() {},
       _showToast: (m) => spokenList.push(m),
       api: { markLine },

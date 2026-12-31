@@ -90,3 +90,24 @@ describe("a hora de outro bloco com alguém escrevendo no Agora", () => {
     }
   });
 });
+
+describe("marcar no Agora com a conexão caída", () => {
+  it("vários toques que não foram: nenhum fica marcado, e o que já estava continua", async () => {
+    const fails = [];
+    const c = new Notebook({ markLine: () => new Promise((ok, no) => fails.push(() => no(new Error("Sem conexão com o MemorIA")))) });
+    c._tickAt(9, 0);
+    const at = c._occ();
+    c._data = { ...c._data, marks: { m1: { at, lines: ["Ovos"] }, t1: { at: "2026-05-12T08:00", lines: ["x"] } } };
+    const ticks = [0, 1].map((n) => c._markLine(c._page("m1"), n));
+    assert.deepEqual([...c._marksOf("m1")], ["Ovos", "Pão", "Leite"], "na hora");
+    for (const f of fails) f();
+    await Promise.all(ticks);
+    assert.deepEqual(c._data.marks, { t1: { at: "2026-05-12T08:00", lines: ["x"] }, m1: { at, lines: ["Ovos"] } });
+    assert.deepEqual(c.toasts, Array(2).fill("Não consegui marcar: Sem conexão com o MemorIA"));
+    const undo = c._markLine(c._page("m1"), 2);
+    assert.equal(c._marksOf("m1").size, 0);
+    fails.at(-1)();
+    await undo;
+    assert.deepEqual([...c._marksOf("m1")], ["Ovos"], "a que ia sair volta");
+  });
+});
