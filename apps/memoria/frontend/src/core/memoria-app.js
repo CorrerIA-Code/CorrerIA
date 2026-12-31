@@ -430,6 +430,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
 
   async _boot(again) {
     try {
+      const gone = [...this._gone];
       const res = await this.api.bootstrap();
       this._version = res.version || "";
       this._shortcut = res.atalho || null;
@@ -446,7 +447,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
       this._notebook = res.notebook || null;
       this._compras = res.compras === true; // O EconomIA aceita os itens daqui
       this._recording = res.gravar || null; // O Gravar conversa, as gravações e os apps que recebem o que fazer
-      this._receives(res.data); // com o que falta salvar daqui por cima
+      this._receives(res.data, gone); // com o que falta salvar daqui por cima
       this._escritas = { dia: ymd(new Date()), ids: Array.isArray(res.escritas) ? res.escritas : [] };
       this._ready = true;
       this._bootError = null;

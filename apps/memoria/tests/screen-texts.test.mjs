@@ -84,7 +84,7 @@ describe("1.121.0: o app que não abriu diz uma coisa só", () => {
     const i = app.indexOf("\n  async _boot(again)");
     const boot = new Function(`return async function ${app.slice(i + 9, app.indexOf("\n  }\n", i) + 4)}`)();
     const opens = async (e) => {
-      const screen = { _ready: false, api: { bootstrap: async () => { throw e; } } };
+      const screen = { _ready: false, _gone: new Set(), api: { bootstrap: async () => { throw e; } } };
       await boot.call(screen, false);
       return screen._bootError;
     };

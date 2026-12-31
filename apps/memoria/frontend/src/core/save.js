@@ -44,6 +44,7 @@ export const SaveMixin = (Base) =>
       this._base = new Map(); // id da folha -> o `updated` que o servidor confirmou por último
       this._before = new Map(); // id da folha -> o texto que ele confirmou: de onde a escrita daqui partiu
       this._dropped = new Set(); // as folhas apagadas aqui: um eco atrasado não as traz de volta
+      this._gone = new Set(); // e, destas, as que o servidor já apagou: se voltarem numa leitura, alguém as trouxe dos Apagados
       this._aReler = false; // a conexão caiu, e os dados do servidor não foram lidos de novo
     }
 
@@ -162,9 +163,13 @@ export const SaveMixin = (Base) =>
       });
     }
 
-    /** Os dados inteiros do servidor (ao abrir e a cada volta da conexão), com o que falta salvar daqui por cima. */
-    _receives(data) {
+    /**
+     * Os dados inteiros do servidor (ao abrir e a cada volta da conexão), com o que falta salvar daqui por cima. gone: as que já estavam apagadas lá
+     * quando eles foram pedidos (o _gone de antes); uma delas nos dados voltou por outro aparelho, com este sem conexão.
+     */
+    _receives(data, gone = []) {
       this._aReler = false;
+      for (const id of gone) this._dropped.delete(id), this._gone.delete(id);
       const pages = data.pages.filter((p) => !this._dropped.has(p.id));
       const place = new Map(pages.map((p, i) => [p.id, i]));
       const blocks = new Set(data.blocks.map((b) => b.id));
@@ -195,6 +200,7 @@ export const SaveMixin = (Base) =>
       const writings = this._unsaved();
       for (const id of [...this._saving.keys()]) this._release(id);
       this._dropped.clear();
+      this._gone.clear();
       this._base.clear();
       this._before.clear();
       for (const p of data.pages) this._confirms(p);
@@ -253,6 +259,7 @@ export const SaveMixin = (Base) =>
       const ids = new Set(pages.map((p) => p.id));
       for (const p of pages) {
         this._dropped.delete(p.id);
+        this._gone.delete(p.id);
         this._confirms(p);
       }
       this._data = { ...this._data, pages: [...this._data.pages.filter((p) => !ids.has(p.id)), ...pages], marks: { ...(this._data.marks || {}), ...(marks || {}) }, wifi: { ...(this._data.wifi || {}), ...(wifi || {}) } };
@@ -529,6 +536,7 @@ export const SaveMixin = (Base) =>
       if (saveFailed && back.base == null) return; // nunca chegou lá
       try {
         await this.api.deletePage(id);
+        this._gone.add(id);
       } catch (err) {
         if (!this._dropped.delete(id)) return; // o Desfazer já a trouxe
         this._putPage(back.page);
@@ -545,6 +553,7 @@ export const SaveMixin = (Base) =>
       if (s) s.deleteAfter = null;
       const brands = (this._data.marks || {})[page.id];
       this._dropped.delete(page.id);
+      this._gone.delete(page.id);
       this._putPage(page);
       this._queueSave(page.id, 0);
       if (wifi) this._putWifi(page.id, wifi); // antes de abrir: só com o Wi-Fi, a folha não é uma em branco

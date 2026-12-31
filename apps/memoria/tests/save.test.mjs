@@ -270,7 +270,7 @@ class Home {
   /** E volta: os dados são lidos de novo, e o que faltava vai (o _boot(true) da tela). */
   async reenables(screen) {
     screen._online = true;
-    screen._receives(this.dados());
+    screen._receives(this.dados(), [...screen._gone]);
     for (const [id, s] of screen._saving) if (s.dirty) screen._flushSave(id);
     await settles();
   }
@@ -826,6 +826,32 @@ describe("o Desfazer da folha apagada (ME-F01)", () => {
     await ana.abre(work, meeting);
     await Promise.all([ana._undoDelete(backup), settles()]);
     assert.deepEqual([ana._pad, home.textos(block)], [{ block: work, page: meeting }, ["Lista", "outra"]]);
+  });
+
+  it("apagada no celular e trazida dos Apagados no computador com o celular bloqueado: ela aparece quando ele volta", async () => {
+    const { casa: home, bloco: block, folha: sheet, ana, beto } = await couple("Lista", "outra");
+    ana._deletePage(sheet);
+    await settles();
+    await home.cai(ana);
+    home.evento({ kind: "block_restored", ...home.store.restaurar(sheet) });
+    assert.equal(beto._page(sheet).text, "Lista");
+    await home.reenables(ana);
+    assert.deepEqual(ana._pagesOf(block).map((p) => p.text), ["Lista", "outra"]);
+    // e continua seguindo o que muda nela; uma apagada que ninguém trouxe não volta
+    home.evento({ kind: "page", page: home.store.savePage({ id: sheet, text: "Lista nova" }) });
+    assert.equal(ana._page(sheet).text, "Lista nova");
+    ana._deletePage(sheet);
+    await settles();
+    await home.cai(ana);
+    await home.reenables(ana);
+    assert.deepEqual(ana._pagesOf(block).map((p) => p.text), ["outra"]);
+    // a leitura pedida antes de o servidor apagar ainda a traz: ela segue fora
+    const before = home.dados();
+    const other = ana._pagesOf(block)[0].id;
+    ana._deletePage(other);
+    await settles();
+    ana._receives(before, []);
+    assert.equal(ana._page(other), undefined);
   });
 
   it("com o texto ainda no ar, o Desfazer cancela o apagar", async () => {
