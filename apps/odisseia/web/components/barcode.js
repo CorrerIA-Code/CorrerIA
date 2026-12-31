@@ -28,11 +28,14 @@ function foundCode(n) {
   history.back();  // fecha a câmera (o popstate) e a busca começa
   setTimeout(searchTMDB, 60);
 }
+let opening = false;  // pedida e ainda sem resposta: outro toque ligaria uma segunda câmera, que ninguém desliga
 export async function readCode() {  // só com a câmera ao vivo (o camCan): sem ela, o botão nem aparece
+  if (opening || CODE_ID.aberto) return;
+  opening = true;
   try { CODE_ID.fluxo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); } catch {
     toast('Não consegui abrir a câmera. Você pode escolher uma foto ou escrever o número do código.');
     return;
-  }
+  } finally { opening = false; }
   const el = document.createElement('div');
   el.className = 'code-cam';
   draw(html`<video playsinline muted></video><div class="code-guide"></div><p>Aponte para o código de barras do livro</p><button class="btn out" data-a="cod-fechar">${ic('x', 'ic-s')}Fechar</button>`, el);

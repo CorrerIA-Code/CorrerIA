@@ -40,6 +40,7 @@ function readCodePhoto(f){
 // Tirar foto: a câmera do próprio app, em tela cheia, que lê o código sozinha quando ele entra no quadro (o leitor do navegador, quando existe) ou
 // na foto do botão. Sem https (ou sem câmera), explica e oferece escolher a foto.
 var CAM = null;  // {stream, timer, ocupado}
+var CAM_OPENING = false;  // pedida e ainda sem resposta: outro toque ligaria uma segunda, que ninguém desliga
 export function camCan(){ return !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
 // o app do Home Assistant no Android: perde as fotos escolhidas com multiple e ignora o capture
 export function haAndroid(){ return /Home Assistant\//.test(navigator.userAgent) && /Android/.test(navigator.userAgent); }
@@ -62,8 +63,11 @@ $('barcode-by-photo').addEventListener('click', function(){
 /* O app do Home Assistant no Android ignora o capture e abre a galeria. O Tirar foto da Conversa usa esta mesma câmera do app (modo chat: sem ler o
    código; a foto do botão vai para a conversa). */
 export function openCam(mode){
+  if (CAM || CAM_OPENING) return;
+  CAM_OPENING = true;
   var chat = mode === 'chat' || mode === 'cupom';  // A dos cupons fica aberta para a próxima foto, como a da Conversa
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}, audio:false}).then(function(st){
+    CAM_OPENING = false;
     CAM = {stream:st, timer:null, ocupado:false, modo:mode};
     var v = $('barcode-video'); v.srcObject = st;
     try { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } catch { /* toca sozinho */ }
@@ -81,6 +85,7 @@ export function openCam(mode){
         .catch(function(){ if (CAM) CAM.ocupado = false; });
     }, 300);
   }).catch(function(err){
+    CAM_OPENING = false;
     // As mesmas duas frases da câmera
     var why = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')
       ? 'Sem permissão para usar a câmera. ' + ofHome().camera + ', ou escolha uma foto.'

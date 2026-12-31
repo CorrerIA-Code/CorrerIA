@@ -255,6 +255,32 @@ class Books(unittest.TestCase):
         pg.wait_for_selector(".page-sheet .posters >> text=Jogo Coral", timeout=15000)
         self.assertEqual(pg.locator(".code-cam").count(), 0, "a câmera fechou")
 
+    def test_two_taps_open_one_camera(self):
+        """A câmera demora a responder, e a pessoa toca de novo: abre uma só, e o Fechar a desliga."""
+        self.books_only()
+        pg = self.open_(before=lambda p: p.add_init_script("""(() => {
+          delete window.BarcodeDetector;
+          window.__cams = [];
+          navigator.mediaDevices.getUserMedia = async () => {
+            await new Promise((ok) => setTimeout(ok, 400));
+            const cv = document.createElement('canvas');
+            cv.getContext('2d');
+            const s = cv.captureStream(10);
+            window.__cams.push(s);
+            return s;
+          };
+        })();"""))
+        pg.click("#nav .add")
+        pg.wait_for_selector(".page-sheet [data-a=add-codigo]")
+        pg.evaluate("() => { const b = document.querySelector('.page-sheet [data-a=add-codigo]'); b.click(); setTimeout(() => b.click(), 100); }")
+        pg.wait_for_selector(".code-cam")
+        pg.wait_for_timeout(500)
+        self.assertEqual(pg.locator(".code-cam").count(), 1)
+        pg.click(".code-cam [data-a=cod-fechar]")
+        pg.wait_for_selector(".code-cam", state="detached")
+        self.assertEqual(pg.evaluate("() => [window.__cams.length, window.__cams.filter((s) => s.active).length]"), [1, 0], "nenhuma câmera ficou ligada")
+        self.assertTrue(pg.is_visible(".page-sheet #add-q"), "o Fechar volta ao Adicionar")
+
     def test_sem_https_so_a_foto(self):
         self.books_only()
         pg = self.open_(before=lambda p: p.add_init_script("Object.defineProperty(window, 'isSecureContext', { get: () => false });"))

@@ -69,6 +69,13 @@ async def main():
               document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); await dorme(100); const a = T.CAM;
               T.openCam('codigo'); await dorme(300); history.back(); await dorme(200); return [a, T.CAM]; }""")
             check(r == [None, None], f"o Esc e o Voltar fecham ({r})")
+            # dois toques antes de a câmera responder: uma câmera só, que o X desliga
+            r = await pg.evaluate("""async () => { const T = ECO_T, md = navigator.mediaDevices, abre = md.getUserMedia, vieram = [];
+              md.getUserMedia = async (c) => { await dorme(300); const s = await abre(c); vieram.push(s); return s; };
+              DET = []; T.openCam('codigo'); await dorme(50); T.openCam('codigo'); await dorme(600);
+              document.getElementById('barcode-cam-x').click(); await dorme(200); md.getUserMedia = abre;
+              return [vieram.length, vieram.filter((s) => s.active).length, T.CAM]; }""")
+            check(r == [1, 0, None], f"dois toques ligam uma câmera só, e fechar a desliga ({r})")
             # a câmera recusada e quebrada, nos dois modos
             r = await pg.evaluate("""async () => { const T = ECO_T, t = document.getElementById('toast'), r = [];
               for (const e of ['NotAllowedError', 'NotReadableError']) { CAM_ERRO = e; T.openCam('codigo'); await dorme(80); r.push(msgCod(), document.getElementById('barcode-gal').hidden);
