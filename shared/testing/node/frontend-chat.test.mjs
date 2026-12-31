@@ -4,8 +4,9 @@
 import "./_lit.mjs";
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { render, text, click, fire, labels, controls } from "./_lit.mjs";
+import { render, text, click, fire, labels, controls, hostOf } from "./_lit.mjs";
 import { renderChat, chatFiles, pastedChat, chatQuestions, keepChat, readChat } from "../frontend/src/shared/chat.js";
+import { ConversationBase } from "../frontend/src/shared/conversation.js";
 
 const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");
 /** The aria-labels of the controls that answer to a click (labels() gives the visible text first). */
@@ -416,5 +417,43 @@ describe("the conversation kept in the tab", () => {
     const never = { getItem() { throw new Error("SecurityError"); }, setItem() { throw new Error("SecurityError"); }, removeItem() { throw new Error("SecurityError"); } };
     keepChat(never, "c", said(5));
     assert.deepEqual(readChat(never, "c"), { messages: [], left: false });
+  });
+});
+
+describe("the box while the person waits", () => {
+  /** A Conversa of an app, with what the server answers in the hands of the test. */
+  class Panel extends hostOf(ConversationBase) {
+    constructor() {
+      super();
+      this.asked = [];
+      this._chat = { messages: [], left: false, draft: "", busy: false, error: "", rec: null, files: [] };
+    }
+    _asks() {
+      return new Promise((ok) => (this.transcribe = (words) => ok({ text: words })));
+    }
+    _chatAsks(messages, context, files) {
+      this.asked.push([messages.at(-1).text, files.map((f) => f.nome)]);
+      return Promise.resolve({ reply: "Certo." });
+    }
+    _chatContext() {
+      return {};
+    }
+    _says(err, sentence) {
+      return err.message || sentence;
+    }
+  }
+  const settled = () => new Promise((r) => setTimeout(r, 5));
+
+  it("o que se fala vai para a IA, e o que a pessoa escreveu enquanto a fala virava texto fica na caixa", async () => {
+    const p = new Panel();
+    p._setChat({ rec: "on" });
+    p._chatRec = { stop: () => new Int16Array(16000) };
+    const heard = p._chatMic();
+    p._setChat({ draft: "e o que mais falta" });
+    p.transcribe("o que vence hoje");
+    await heard;
+    await settled();
+    assert.deepEqual(p.asked, [["o que vence hoje", []]]);
+    assert.equal(p._chatState().draft, "e o que mais falta");
   });
 });

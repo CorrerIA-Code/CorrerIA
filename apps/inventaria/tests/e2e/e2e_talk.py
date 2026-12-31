@@ -278,9 +278,10 @@ async def body(r, p):
     await pg.click("dialog.chat [data-mic]")
     await pg.wait_for_selector("dialog.chat [data-mic].on", timeout=8000)
     await pg.wait_for_timeout(900)
-    await pg.click("dialog.chat [data-mic]")
+    await pg.evaluate("(() => { document.querySelector('dialog.chat [data-mic]').click(); const t = document.querySelector('dialog.chat textarea[name=t]'); t.value = 'e a sala?'; t.dispatchEvent(new Event('input', { bubbles: true })); })()")
     await pg.wait_for_function("() => [...document.querySelectorAll('dialog.chat .msg.me')].some(m => m.textContent.includes('quantos itens tem a cozinha'))", timeout=15000)
     r.check(True, "ditar: o que foi falado vira a pergunta")
+    r.eq(await pg.input_value("dialog.chat textarea[name=t]"), "e a sala?", "e o que se escreveu enquanto a fala virava texto fica na caixa")
     await ctx.close()
 
     # computador: na lateral direita, da altura da tela

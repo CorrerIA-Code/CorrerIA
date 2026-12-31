@@ -89,14 +89,14 @@ export const ConversationBase = (Base) =>
       });
     }
 
-    /** ready: uma pergunta pronta, num toque, que não mexe no que está escrito na caixa. */
-    async _chatSend(text, ready = false) {
+    /** ready: uma pergunta pronta, num toque; voiced: o que se falou. Os dois não mexem no que está escrito na caixa. */
+    async _chatSend(text, ready = false, voiced = false) {
       const c = this._chatState();
       if (c.busy) return;
       const files = c.files || [];
       const mine = files.length ? { role: "user", text, anexos: files.map((f) => f.nome) } : { role: "user", text };
       const messages = [...c.messages, mine];
-      this._setChat({ messages, draft: ready ? c.draft : "", busy: true, error: "", files: [] });
+      this._setChat({ messages, draft: ready || voiced ? c.draft : "", busy: true, error: "", files: [] });
       this._chatScroll = true;
       try {
         // the names of the files stay in the conversation; the files go only with this message
@@ -133,7 +133,7 @@ export const ConversationBase = (Base) =>
         try {
           const r = await this._asks("voiceText", pcm);
           this._setChat({ busy: false });
-          if (r && r.text) this._chatSend(r.text);
+          if (r && r.text) this._chatSend(r.text, false, true);
         } catch (err) {
           this._setChat({ busy: false, error: this._says(err, APP.naoTranscreveu) });
         }
