@@ -1407,6 +1407,21 @@ class TestPhoneNotice(Base):
         S.note_round("casa", "Sala", {"nome": "Ana"}, 10)
         self.assertEqual(S.read_json(S.ROUNDS_FILE)["avisado"], today.strftime("%Y-%m-%d"), "e anotar uma ronda não esquece o aviso do dia")
 
+    def test_os_modulos_ainda_subindo_nao_gastam_o_aviso_do_dia(self):
+        """A casa religou depois do horário: sem os módulos, nada parecia atrasado, e o dia ficava sem o aviso."""
+        from datetime import datetime, timedelta
+        self.home()
+        self.ha()
+        self.addCleanup(S.STATE.update, ronda_tentando=None)
+        self.delay("Sala", 40)
+        S.save_config({"ronda_hora": "09:30", "ronda_para": ["person.ana"], "ronda_aviso": True})
+        self.sent_posts.clear()
+        base = datetime.now().replace(hour=9, minute=30, second=0)
+        with mock.patch.object(type(S.TOOL_DEF), "has", return_value=False):
+            self.assertEqual(S.notify_rounds(base), 0)
+        self.assertEqual(S.notify_rounds(base + timedelta(minutes=10)), 1)
+        self.assertIsNone(S.notify_rounds(base + timedelta(minutes=30)), "uma vez por dia")
+
     def test_o_aviso_que_falhou_tenta_de_novo(self):
         """O Home Assistant fora do ar no minuto do aviso deixava o dia sem ele; agora tenta a cada 10 minutos, por até 2 horas."""
         from datetime import datetime, timedelta
