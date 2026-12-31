@@ -160,6 +160,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       if (this._sheet && history.state && history.state.rvSheet) {
         this._sheet = parent.sheet;
         this._form = parent.form;
+        this._stores = parent.guarda;
       }
     }
     if (this._sheet && !(history.state && history.state.rvSheet)) {
@@ -207,7 +208,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   /** A window opened from another one (a confirmation): Back, the X and Cancelar return to that one. */
   _openSubSheet(sheet, form) {
     if (!this._sheet) return this._openSheet(sheet, form);
-    this._parentSheet = { sheet: this._sheet, form: this._form };
+    this._parentSheet = { sheet: this._sheet, form: this._form, guarda: this._stores }; // e o que ela tinha ao abrir, para perguntar antes de fechar
     this._sheet = sheet;
     this._form = form;
     try {

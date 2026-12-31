@@ -49,6 +49,18 @@ describe("Adicionar link", () => {
     assert.deepEqual(kept(c).text.split("\n").slice(3), ["[Receita do bolo](https://exemplo.com.br/bolo)", "https://exemplo.com.br/pao"]);
   });
 
+  it("de volta à janela da folha depois do Adicionar e abrir outro, ela ainda pergunta antes de fechar com mudança", async () => {
+    const c = await openList();
+    await option(c, /^Adicionar link/);
+    type(c, "Link", "exemplo.com.br/bolo");
+    await tap(c, "Adicionar e abrir outro");
+    c._sheetBack();
+    await settle();
+    assert.deepEqual([c._sheet, c._hasChanged()], ["pagemenu", false]);
+    c._setForm({ times: ["07:00", "20:00"] });
+    assert.equal(c._hasChanged(), true);
+  });
+
   it("vazio, pede o link; o que não abre, diz como é; e o Enter adiciona", async () => {
     const c = await openList();
     await option(c, /^Adicionar link/);
@@ -176,6 +188,15 @@ describe("apagar a folha", () => {
 });
 
 describe("a janela da folha", () => {
+  it("sem o último horário, o tempo do Fica no Agora sai junto", async () => {
+    const c = await openList({ ...HOUSE, pages: [{ ...HOUSE.pages[0], dur: 60 }, HOUSE.pages[1]] });
+    assert.equal(kept(c).dur, 60);
+    c._openPageMenu();
+    c._setForm({ times: [] });
+    await tap(c, "Salvar");
+    assert.deepEqual([kept(c).times || [], kept(c).dur || 0, c.toasts.at(-1)], [[], 0, "Folha salva"]);
+  });
+
   it("mostra as opções que a folha tem, e o ⋯ de outra folha abre ela antes", async () => {
     const c = await openList();
     c._data.app = { view: "rolar" };

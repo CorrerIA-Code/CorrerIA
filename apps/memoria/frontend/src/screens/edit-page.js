@@ -62,7 +62,8 @@ export const EditPage = (Base) => class extends Base {
     const times = [...new Set((f.times || []).map(normTime).filter(Boolean))].sort();
     const meta = {};
     if (times.join() !== (page.times || []).toSorted().join()) meta.times = times;
-    if ((f.dur || 0) !== (page.dur || 0)) meta.dur = times.length ? f.dur || 0 : 0;
+    const dur = times.length ? f.dur || 0 : 0; // sem horário, o tempo sai junto, como no bloco
+    if (dur !== (page.dur || 0)) meta.dur = dur;
     if (Object.keys(meta).length) {
       this._setForm({ busy: true });
       const saved = await this._savePageMeta(page.id, meta);
