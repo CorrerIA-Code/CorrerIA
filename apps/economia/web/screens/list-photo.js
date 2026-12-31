@@ -27,11 +27,14 @@ export function closePanels(less){
   if (less !== 'hist' && HIST_OPEN){ setHISTOPEN(false); renderHist(); }
   if (less !== 'cod' && CODE_ID.aberto) openCod(false);
 }
+// A leitura de agora: a caixa que fechou ou recomeçou larga a de antes, também a que ainda estava indo
+var TURN = 0;
+export function readingTurn(){ return TURN; }
 export function opensPhoto(mode){
-  clearTimeout(readingT);
+  clearTimeout(readingT); TURN++;
   $('text-btn').setAttribute('aria-expanded', String(mode === 'texto'));
   if (mode) closePanels('foto');
-  if (mode !== 'voz') stopSpeech();
+  if (mode !== 'voz'){ stopSpeech(); setVoiceRec('off'); }
   draw(nothing, $('photo-items')); $('photo-add-row').hidden = true; $('photo-rest').hidden = true; $('photo-msg').textContent = ''; $('photo-read').disabled = false;
   $('speech-box').hidden = mode !== 'voz'; $('speech-transcript').hidden = true;
   if (!mode){ photosSel = []; draw(nothing, $('photo-prev')); $('fotoTxt').value = ''; $('photo-box').hidden = true; return; }
@@ -146,19 +149,20 @@ export function showRead(items, more){  // more: o resto de uma leitura que paro
   $('photo-add-row').hidden = !items.some(function(i){ return !i.ja; });
 }
 // Uma mensagem comprida ou muitas fotos vão em partes: a cada parte lida, a espera recomeça
-export function waitReading(id, n, done, more, photos){
+export function waitReading(id, n, turn, done, more, photos){
   readingT = setTimeout(function(){
     fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+      if (turn !== TURN) return;
       var parts = arr(j.partes), now = Number(parts[0]) || 0;
       if (j.status === 'lendo' && (n < 120 || now > (done || 0))){
         if (parts[1] > 1) $('photo-msg').textContent = 'A IA está lendo: parte ' + (now + 1) + ' de ' + parts[1] + '…';
-        return waitReading(id, now > (done || 0) ? 0 : n + 1, now, more, photos);
+        return waitReading(id, now > (done || 0) ? 0 : n + 1, turn, now, more, photos);
       }
       $('photo-read').disabled = false;
       if (voiceRec === 'lendo'){ setVoiceRec('off'); $('speech-box').hidden = j.status === 'pronto'; renderRecording(); }
       if (j.status === 'pronto'){ showRead(j.itens, more); readRest(j, arr(photos)); }
       else { $('photo-rest').hidden = !more; $('photo-msg').className = 'hint err'; $('photo-msg').textContent = j.erro || 'A leitura demorou demais. Tente de novo.'; }
-    }).catch(function(){ if (n < 120) waitReading(id, n + 1, done, more, photos); else { $('photo-read').disabled = false; $('photo-rest').hidden = !more; } });
+    }).catch(function(){ if (turn !== TURN) return; if (n < 120) waitReading(id, n + 1, turn, done, more, photos); else { $('photo-read').disabled = false; $('photo-rest').hidden = !more; } });
   }, 1500);
 }
 // A IA parou no meio: o que veio fica na tela, e o Ler o resto manda só o que faltou. SENT: as fotos do último pedido, de onde o resto conta
@@ -187,8 +191,9 @@ function readNow(){
   sendReading({imagens:photosSel, texto:txt});
 }
 function sendReading(body, more){
+  var turn = TURN;
   fetch('api/ler-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
     .then(function(r){ return read(r, 'Não consegui enviar. As fotos podem estar grandes demais.'); })
-    .then(function(j){ waitReading(j.id, 0, 0, more, body.imagens); })
-    .catch(function(e){ $('photo-read').disabled = false; $('photo-rest').hidden = !more; $('photo-msg').className = 'hint err'; $('photo-msg').textContent = errorMsg(e); });
+    .then(function(j){ if (turn === TURN) waitReading(j.id, 0, turn, 0, more, body.imagens); })
+    .catch(function(e){ if (turn !== TURN) return; $('photo-read').disabled = false; $('photo-rest').hidden = !more; $('photo-msg').className = 'hint err'; $('photo-msg').textContent = errorMsg(e); });
 }

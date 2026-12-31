@@ -13,7 +13,7 @@ import { Recorder, talkFor, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/
 import { SVG_DONE_BTN, opensChat, closeChatPanel, recOutHistory, recInHistory, histWrite, setRECBACK } from "./chat.js";
 import { putSectorAdd } from "./compare.js";
 import { ADD_LIST, renderListAdd, setADDSPEECH, setADDLIST } from "./item-window.js";
-import { opensPhoto, waitReading, sampleReading, showRead, setReadingT } from "./list-photo.js";
+import { opensPhoto, readingTurn, waitReading, sampleReading, showRead, setReadingT } from "./list-photo.js";
 import { tasteHint } from "./review.js";
 import { iaOn } from "./settings-options.js";
 
@@ -112,11 +112,13 @@ function finishSpeech(noHist){
   $('speech-mic-button').style.setProperty('--lvl', '0');
   if (pcm.length < VOICE_RATE * 0.4){ setVoiceRec('off'); renderRecording(); msg.className = 'hint err'; msg.textContent = 'Não ouvi nada. Toque no microfone e fale.'; return; }
   setVoiceRec('enviando'); renderRecording(); msg.textContent = '';
+  var turn = readingTurn();
   var transcribes = MODE !== 'addon'
     ? new Promise(function(ok){ setTimeout(function(){ ok({texto:'Leite integral, 2 pacotes de café 500 g e detergente'}); }, 800); })
     : fetch('api/voz', {method:'POST', headers:{'Content-Type':'application/octet-stream'}, body:pcm.buffer})
       .then(function(r){ return read(r, 'Não consegui transcrever. Tente de novo.'); });
   transcribes.then(function(r){
+    if (turn !== readingTurn()) return;  // a caixa já é de outra leitura, ou fechou
     var o = $('speech-transcript'); o.querySelector('span').textContent = '“' + r.texto + '”'; o.hidden = false;
     setVoiceRec('lendo'); renderRecording();
     if (MODE !== 'addon'){
@@ -125,8 +127,8 @@ function finishSpeech(noHist){
     }
     return fetch('api/ler-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({texto:r.texto, origem:'fala'})})
       .then(function(x){ return read(x, 'Não consegui enviar. Tente de novo.'); })
-      .then(function(j){ waitReading(j.id, 0); });
-  }).catch(function(err){ setVoiceRec('off'); renderRecording(); msg.className = 'hint err'; msg.textContent = errorMsg(err); });
+      .then(function(j){ if (turn === readingTurn()) waitReading(j.id, 0, turn); });
+  }).catch(function(err){ if (turn !== readingTurn()) return; setVoiceRec('off'); renderRecording(); msg.className = 'hint err'; msg.textContent = errorMsg(err); });
 }
 $('speech-mic-button').addEventListener('click', function(){ if (voiceRec === 'on'){ if (HOME_VOICE) readySpeech(); else finishSpeech(); } else if (voiceRec === 'off') startsSpeech(); });
 $('speak-btn').addEventListener('click', function(){ openSpeech(); });

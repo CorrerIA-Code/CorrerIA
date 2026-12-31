@@ -60,17 +60,19 @@ export function renderAccounts(){ renderCouponList(); }
 // ===== Cupons do app pelo print =====
 export var couponPhotos = [], coupT = null;
 var COUP_READ = [], COUP_REST = false;  // os cupons já lidos, e se a leitura parou no meio: os prints que faltaram ficam para o próximo toque
-function awaitReading(id, n, isReady, failure, done){
+var COUP_TURN = 0;  // a leitura de agora: o Fechar larga a de antes
+function awaitReading(id, n, isReady, failure, turn, done){
   coupT = setTimeout(function(){
     fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+      if (turn !== COUP_TURN) return;
       var now = Number(arr(j.partes)[0]) || 0;  // muitos prints vão em partes: a cada parte lida, a espera recomeça
-      if (j.status === 'lendo' && (n < 120 || now > (done || 0))) return awaitReading(id, now > (done || 0) ? 0 : n + 1, isReady, failure, now);
+      if (j.status === 'lendo' && (n < 120 || now > (done || 0))) return awaitReading(id, now > (done || 0) ? 0 : n + 1, isReady, failure, turn, now);
       if (j.status === 'pronto') isReady(j); else failure(j.erro || 'A leitura demorou demais. Tente de novo.');
-    }).catch(function(){ if (n < 120) awaitReading(id, n + 1, isReady, failure, done); else failure(noHA()); });
+    }).catch(function(){ if (turn !== COUP_TURN) return; if (n < 120) awaitReading(id, n + 1, isReady, failure, turn, done); else failure(noHA()); });
   }, 1500);
 }
 function couponCloses(){
-  clearTimeout(coupT); couponPhotos = []; COUP_READ = []; COUP_REST = false;
+  clearTimeout(coupT); COUP_TURN++; couponPhotos = []; COUP_READ = []; COUP_REST = false;
   $('coupon-box').hidden = true; draw(nothing, $('coupon-prev')); draw(nothing, $('coupon-items')); $('coupon-add-row').hidden = true; $('coupon-msg').textContent = ''; $('coupon-read').disabled = false;
 }
 export function renderCouponPhotos(){
@@ -137,10 +139,11 @@ $('coupon-read').addEventListener('click', function(){
     }, 900);
     return;
   }
+  var turn = ++COUP_TURN;
   fetch('api/ler-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({imagens:couponPhotos, tipo:'cupons'})})
     .then(function(r){ return read(r, 'Não consegui enviar. Os prints podem estar grandes demais.'); })
-    .then(function(j){ awaitReading(j.id, 0, function(res){ b.disabled = false; readCoupons(res); }, function(err){ b.disabled = false; msg.className = 'hint err'; msg.textContent = err; }); })
-    .catch(function(e){ b.disabled = false; msg.className = 'hint err'; msg.textContent = errorMsg(e); });
+    .then(function(j){ if (turn === COUP_TURN) awaitReading(j.id, 0, function(res){ b.disabled = false; readCoupons(res); }, function(err){ b.disabled = false; msg.className = 'hint err'; msg.textContent = err; }, turn); })
+    .catch(function(e){ if (turn !== COUP_TURN) return; b.disabled = false; msg.className = 'hint err'; msg.textContent = errorMsg(e); });
 });
 $('coupon-add').addEventListener('click', function(){
   var readSet = JSON.parse($('coupon-items').dataset.lidos || '[]'), newOnes = 0;
