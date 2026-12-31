@@ -4,6 +4,7 @@ preços no texto, Instagram (lido, erro, post novo, nenhum), folheto (de novo no
 com erro ou vazia, busca do site), os erros que não podem parar o teste e o resultado posto em cada loja (mark_sources)."""
 import json
 import types
+import unittest.mock
 from datetime import datetime, timedelta, timezone
 
 from support import CLOSES, Scenario, category, clock, prod
@@ -292,6 +293,26 @@ class Iterations(Base):
         S.probe_stores(self.config())
         self.assertEqual(S.PROBE["resumo"], "Testei 2 lojas: 2 só pela busca com IA.")
         S.testa_preco_loja = orig
+
+    def test_o_folheto_lido_durante_o_teste_fica(self):
+        """O teste das lojas leva minutos: no fim, ele gravava por cima do folheto que uma busca tinha lido no meio, e a IA lia tudo de novo."""
+        S = self.S
+        self.offers({"categorias": [category("mercados", [("merc-a", "Loja A", 1.0)])]})
+        S.write_json(S.FLYERS, {"_lojas": {"kimbino:velha": {"url": None}}})
+        flyer = {"loja": "Loja B", "ate": "2999-01-01", "r": {"ofertas": []}}
+
+        def while_searching(cat_id, name, l, memo, city, cache_f, *a, **k):
+            cache_f["_lojas"]["kimbino:loja-a"] = {"url": None, "em": "x"}
+            S.write_json(S.FLYERS, {"itens": {"kimbino:1": flyer}, "_lojas": {"kimbino:loja-b": {"url": "https://x"}}})
+            return {"como": "ia", "exemplo": None, "passos": [], "em": "x"}
+        with unittest.mock.patch.object(S, "testa_preco_loja", while_searching):
+            S.probe_stores(self.config())
+            now = S.read_json(S.FLYERS)
+            self.assertEqual(now["itens"], {"kimbino:1": flyer})
+            self.assertEqual(sorted(now["_lojas"]), ["kimbino:loja-a", "kimbino:loja-b", "kimbino:velha"], "e onde cada loja foi procurada, dos dois")
+            with S.flyers_lock:  # uma busca lendo agora grava o arquivo inteiro no fim: o teste não espera por ela
+                S.probe_store(self.config(), "mercados", "merc-a")
+        self.assertEqual(S.PROBE["resumo"], "Loja A: veja em Como foi testado.")
 
     def test_o_teste_para_e_avisa(self):
         S = self.S

@@ -268,6 +268,18 @@ def _pages_left(kept, most):
     return read < min(total, most)
 
 
+def keep_searched(cache):
+    """Guarda em quais sites cada loja foi procurada (o teste de preço, que demora), por cima do que está no arquivo: os folhetos que uma busca leu enquanto ele rodava
+    ficam. Com uma busca lendo agora, nada: ela grava o arquivo inteiro no fim."""
+    if not aggregators.flyers_lock.acquire(blocking=False):
+        return
+    try:
+        now = data_files.read_json(settings.FLYERS, {}) or {}
+        data_files.write_json(settings.FLYERS, {**now, **{k: {**(now.get(k) or {}), **cache[k]} for k in ("_lojas", "_cep") if cache.get(k)}})
+    finally:
+        aggregators.flyers_lock.release()
+
+
 def search_flyers(cfg, stores, only_stored=False, max_novas=None):
     """O folheto da semana das lojas. Devolve ([(categoria, parcial)], status por loja). max_novas: de quantas lojas a IA lê um folheto novo nesta busca (as
     outras ficam para a próxima); sem dizer, o das Opções."""

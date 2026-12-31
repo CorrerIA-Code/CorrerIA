@@ -300,7 +300,7 @@ def probe_stores(cfg):
             account[st["como"]] = account.get(st["como"], 0) + 1
             settings.log(f"teste de preço {name}: {st['como']}" + (f" ({st['exemplo']})" if st.get("exemplo") else ""))
         data_files.write_json(stores_direct.SITE_STORES, memo)
-        data_files.write_json(settings.FLYERS, cache_f)
+        weekly.keep_searched(cache_f)
         data_files.write_json(PROBE_FILE, sources)
         silent_stores.responds_again(testes)
         with merge._blend_lock:
@@ -441,7 +441,7 @@ def probe_store(cfg, cat_id, rid):
         except Exception as e:  # noqa: BLE001
             st = {"como": "nenhum", "exemplo": None, "passos": [settings.with_reason("✗ Não consegui testar esta loja.", f"{name}: {e}")], "em": dates.now(), "nome": name}
         data_files.write_json(stores_direct.SITE_STORES, memo)
-        data_files.write_json(settings.FLYERS, cache_f)
+        weekly.keep_searched(cache_f)
         sources = data_files.read_json(PROBE_FILE, {}) or {}
         sources.setdefault(cat_id, {})[text.norm(name)] = st
         if mid:
