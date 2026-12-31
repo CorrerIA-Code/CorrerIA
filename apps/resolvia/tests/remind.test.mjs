@@ -117,6 +117,30 @@ describe("Lembrar alguém", () => {
     assert.deepEqual(s.foi.map((m) => m.service_data.message), ["clear_notification", "clear_notification"]);
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(s.dir, "lembretes.json"), "utf8")), {});
   });
+  it("o Mais tarde que nenhum celular recebeu sai de novo, de minuto em minuto, por meia hora", async () => {
+    const s = home();
+    await s.l.manda(GARBAGE, BETO, { de: "Ana" });
+    await s.botao("DEPOIS");
+    s.foi.length = 0;
+    s.fora = new Set(BETO.phones); // o Home Assistant reiniciando
+    s.t += ONE_HOUR;
+    await s.l.tick();
+    s.t += 60000;
+    s.fora = new Set([BETO.phones[1]]);
+    s.l = s.novo();
+    await s.l.tick();
+    assert.deepEqual(s.foi.map((m) => m.service), [BETO.phones[0]], "um celular recebeu: foi");
+    s.fora = new Set(BETO.phones);
+    await s.botao("DEPOIS");
+    s.t += ONE_HOUR;
+    await s.l.tick();
+    s.t += 30 * 60000;
+    await s.l.tick();
+    s.fora = new Set();
+    s.t += 60000;
+    await s.l.tick();
+    assert.equal(s.foi.length, 1, "depois de meia hora, desiste");
+  });
   it("a lista que não chegou espera; sem conexão, nada; um aviso de mais de 7 dias sai", async () => {
     const s = home();
     await s.l.manda(GARBAGE, BETO);

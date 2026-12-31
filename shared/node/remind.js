@@ -8,6 +8,7 @@ import path from "node:path";
 import { appTitle } from "./phones.js";
 
 export const ONE_HOUR = 3600 * 1000;
+const TRY_FOR = 30 * 60 * 1000; // o Mais tarde que nenhum celular recebeu sai de novo, de minuto em minuto, por este tempo
 const STORES = 7 * 24 * ONE_HOUR; // depois disso, o botão de um aviso esquecido no celular não acha mais a tarefa
 const pad = (n) => String(n).padStart(2, "0");
 const clock = (ms) => `${pad(new Date(ms).getHours())}:${pad(new Date(ms).getMinutes())}`;
@@ -24,7 +25,7 @@ export class Remember {
     Object.assign(this, { app, ha, icone: iconName, acha: finds, conclui: completes, acabou: ranOut, url, log, agora: now });
     this.id = app.toLowerCase();
     this.arquivo = path.join(dir, "lembretes.json");
-    this.mapa = {}; // chave → {em, titulo, pessoa: {id, name, user_id}, alvos, de_novo?}
+    this.mapa = {}; // chave → {em, titulo, pessoa: {id, name, user_id}, alvos, de_novo?, falhou?}
     try {
       const m = JSON.parse(fs.readFileSync(this.arquivo, "utf8"));
       if (m && typeof m === "object") for (const [k, r] of Object.entries(m)) if (r && Number.isFinite(r.em) && r.pessoa && Array.isArray(r.alvos)) this.mapa[k] = r;
@@ -155,10 +156,18 @@ export class Remember {
       const a = this.acha(key);
       if (a === null || t - r.em > STORES) await this.tira(key);
       else if (a && r.de_novo && t >= r.de_novo) {
-        delete r.de_novo;
+        const { em: sentAt, de_novo: due } = r;
+        delete r.de_novo; // antes de mandar: a volta seguinte não manda outro
         r.em = t;
         this.salva();
-        await this.avisa(key, r, a);
+        const got = await this.avisa(key, r, a);
+        if (got) delete r.falhou;
+        else {
+          r.falhou ||= t;
+          if (t - r.falhou < TRY_FOR) Object.assign(r, { em: sentAt, de_novo: due });
+          else delete r.falhou;
+        }
+        this.salva();
       }
     }
   }
