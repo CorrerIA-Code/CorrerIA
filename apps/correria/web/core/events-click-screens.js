@@ -25,7 +25,7 @@ import { toast } from "../shared/toast.js";
 import { chooseFile, onCellphone } from "./events.js";
 import { openScreen, goBack } from "./navigation.js";
 import { render } from "./render.js";
-import { S } from "./state.js";
+import { S, dropUnsaved } from "./state.js";
 import { applyTheme } from "./theme.js";
 
 // a continuação do toque num botão com data-a (events-click.js): a, a ação; el, o que se tocou
@@ -70,7 +70,7 @@ export async function screensClick(a, el, ev) {
     S.e.aparencia = Object.assign({}, S.e.aparencia, { cor_dia: on }); render();
     await action('config', { cor_dia: on }, on ? 'Cor do dia ligada' : 'Cor do dia desligada');
   } else if (a === 'aba') {
-    S.aba = el.dataset.v; stash('correria-aba', S.aba); S.outro = {}; S.num = {}; S.dadosPedidos = false; S.saiuPedido = false; S.despPedido = false; S.caixasPedidas = false; S.mcpsPedidos = false; render();
+    S.aba = el.dataset.v; stash('correria-aba', S.aba); dropUnsaved(); S.dadosPedidos = false; S.saiuPedido = false; S.despPedido = false; S.caixasPedidas = false; S.mcpsPedidos = false; render();
   } else if (a === 'voltar') {
     goBack();
   } else if (a === 'ch-enviar') {

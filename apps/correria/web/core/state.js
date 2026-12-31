@@ -8,6 +8,12 @@ export const S = { e: null, salvando: false, form: {}, tela: '', busca: {}, aba:
   chTesta: {},  // {gemini, claude, chatgpt, openrouter}: o modelo que está respondendo ao teste
   outro: {}, num: {},  // O Outro aberto de cada tempo (TEMPOS) e o que se escreve no número dele, pelo id do campo
   ch: { msgs: null, texto: '', anexos: [], enviando: false, pessoa: '', ola: '', conversa: null, lista: undefined, fala: '', novas: {} } };
+/** Ao trocar de tela ou de aba: o Outro que não foi salvo sai. O pedido do Programar e o recado da Alexa ficam, para mandar na volta. */
+const DRAFTS = ['prog-texto', 'alexa-texto'];
+export function dropUnsaved() {
+  S.outro = {};
+  S.num = Object.fromEntries(DRAFTS.filter(id => S.num[id]).map(id => [id, S.num[id]]));
+}
 /* No computador (1000 px ou mais, fora da Tela cheia), a barra lateral da família (como no GerencIA, no CronologIA e no ResolvIA), em todas as
    telas: o app, Conversa e Mais, as conversas e a versão (paintSide) */
 export const DESK = window.matchMedia ? matchMedia('(min-width: 1000px)') : null;

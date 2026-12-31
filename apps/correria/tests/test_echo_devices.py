@@ -449,6 +449,8 @@ class OnScreen(Screen166):
         self.pg.click('[data-a="alexa-mandar"]')
         self.pg.wait_for_function("() => /Escolha uma Alexa/.test(document.querySelector('#toast').textContent)")
         self.pg.click('#alexa-where [data-v="S1"]')
+        self.go_to("agora")  # foi ver outra coisa e voltou: o recado escrito continua ali
+        self.go_to("alexa")
         self.assertEqual(self.pg.input_value("#alexa-texto"), "Ana & Beto, venham <jantar>")
         self.pg.click('[data-a="alexa-mandar"]')
         self.pg.wait_for_function("() => /Enviado: Alexa da Sala/.test(document.querySelector('#toast').textContent)")

@@ -390,6 +390,9 @@ class OnScreen(Screen166):
         self.pg.fill("#prog-texto", "Corrige o <total> do carrinho & roda os testes")
         self.pg.click('[data-a="prog-programa"][data-v="agy"]')
         self.pg.click('[data-a="prog-programa"][data-v="claude"]')
+        self.go_to("opcoes", "aparencia")  # foi ver outra coisa e voltou: o pedido escrito continua ali
+        self.go_to("programar")
+        self.assertEqual(self.pg.input_value("#prog-texto"), "Corrige o <total> do carrinho & roda os testes")
         self.pg.click('[data-a="prog-enviar"]')
         self.pg.wait_for_selector(".program-request")
         self.assertEqual((self.pg.input_value("#prog-texto"), p.requests[0]["programa"]), ("", "claude"))

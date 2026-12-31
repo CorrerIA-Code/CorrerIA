@@ -20,14 +20,14 @@ import { CAM } from "../shared/camera.js";
 import { html } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { render } from "./render.js";
-import { S } from "./state.js";
+import { S, dropUnsaved } from "./state.js";
 
 /* ---------- telas: as Opções e o Sobre ocupam uma entrada no histórico cada (o Voltar do celular volta um passo) */
 export function openScreen(t) {
   if (S.tela === t) return;
   stopSpeech(); stopAlexa();
   S.busca = {}; S.convAchadas = null;  // A busca rápida é da tela de onde se saiu
-  S.outro = {}; S.num = {};  // O Outro que não foi salvo também
+  dropUnsaved();
   S.dadosPedidos = false; S.gBlocosPedidos = false; S.saiuPedido = false; S.despPedido = false; S.caixasPedidas = false;
   // A Conversa abre sempre no chat: o que ficou aberto nela (perguntas prontas, Editar perguntas, o menu do clipe) fecha ao sair
   if (t || S.tela === 'ronda-escolha') Object.assign(S.ch, { rondas: null, rapidas: false, editando: null, menu: false });
