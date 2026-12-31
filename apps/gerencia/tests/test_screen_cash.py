@@ -824,6 +824,19 @@ class TestRecurrings(Box):
         self.save()
         self.assertEqual(len(self.data()["lancamentos"]), 3, "e a janela seguinte grava como sempre")
 
+    def test_o_x_de_um_fixo_mudado_pergunta_qual_salvar(self):
+        """O Salvar da pergunta gravava em todos os meses, sem dizer."""
+        self.box(recorrencias=[dict(LIGHT)])
+        for button, value, posted in (("Salvar só este mês", 150, [999]), ("Salvar todos os meses", 777, [999])):
+            self.open_recurring() if button.endswith("este mês") else self.js("(T.openEntry('v:r-luz:2026-12'), true)")
+            self.type_in("#lf-value", "99900" if button.endswith("este mês") else "77700")
+            self.click('.page-sheet .dialog-header [data-a="fechar"]')
+            self.assertEqual(self.texts(".leave-box .btn"), ["Salvar só este mês", "Salvar todos os meses", "Descartar"])
+            self.click(f'.leave-box .btn >> text="{button}"')
+            d = self.data()
+            self.assertEqual((d["recorrencias"][0]["valor"], [l["valor"] for l in d["lancamentos"]]), (value, posted))
+            self.assertIsNone(self.sheet())
+
     def test_mudar_so_o_nome_de_um_fixo_pago_noutro_dia_mantem_o_dia_do_fixo(self):
         """O banco disse que foi pago no dia 14: salvar o nome em todos os meses levava o fixo, e os meses já lançados, para o dia 14."""
         paid = wake_alarm("m-nov", "Luz", 150, "2026-11-14", recorrencia="r-luz", competencia="2026-11", paid=True)

@@ -609,7 +609,7 @@ document.addEventListener('click', ev => {
     case 'sair-ficar': leaveQuestion(); break;
     case 'sair-nada': break;
     case 'sair-descartar': leaveQuestion('descartar'); break;
-    case 'sair-salvar': leaveQuestion('salvar'); break;
+    case 'sair-salvar': leaveQuestion('salvar', v); break;
     case 'confirmar': { const fn = TOP_SHEET && TOP_SHEET.confirmar; closeSheet(); if (fn) fn(); break; }
 
     // formulário de investimento
