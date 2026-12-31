@@ -31,8 +31,10 @@ async function followSearch(route, id, { vale: isValid, relogio: clock, erro: er
 /* Na ficha: o que já foi buscado aparece direto, sem chamar a IA; o botão busca (de novo) ali mesmo. P, o estado e o jeito de cada
    pesquisa: { id, st ({ busy }, { error } ou { r }), gen, timer, ato (o data-act e o data-slot), rota, titulo, icone, vazio(), botao()
    → [ícone, nome], procurando, disabled() → o aviso, guardado(r), achou(st, it) → r, corpo(r, it), deletable(r) } */
+// o que o servidor olha para dizer que o item mudou (o item_sig e a marca e o modelo do manual): com outro, a resposta de antes não vale
+export const itemNow = (it) => JSON.stringify([it.name, it.details, it.brand, it.model].map((x) => x || ""));
 export function researchSpecSheet(o) {
-  const P = { id: null, st: null, gen: 0, timer: null, disabled: () => (aiOn() ? "" : AI_DISABLED), deletable: () => true, pinta: () => renderResearch(P), ...o };
+  const P = { id: null, was: "", st: null, gen: 0, timer: null, disabled: () => (aiOn() ? "" : AI_DISABLED), deletable: () => true, pinta: () => renderResearch(P), ...o };
   return P;
 }
 export function researchSpecSheetHtml(P, it) {
@@ -53,10 +55,10 @@ export function renderResearch(P) {
 }
 export function forResearch(P) { P.gen++; clearTimeout(P.timer); }
 export function readResearch(P, it, before = null) {
-  if (P.id === it.id) { P.pinta(); return; } // a ficha foi redesenhada: fica como estava
+  if (P.id === it.id && P.was === itemNow(it)) { P.pinta(); return; } // a ficha foi redesenhada: fica como estava
   forResearch(P);
   const my = P.gen;
-  Object.assign(P, { id: it.id, st: before });
+  Object.assign(P, { id: it.id, was: itemNow(it), st: before });
   P.pinta();
   API.get(`${P.rota}?${ofItem(it)}`).then((r) => {
     if (my !== P.gen) return;
@@ -69,7 +71,7 @@ export async function searchResearch(P, it) {
   if (notice) { toast(notice); return; }
   forResearch(P);
   const my = P.gen, isValid = () => my === P.gen, end = (st) => { if (isValid()) { P.st = st; P.pinta(); } };
-  Object.assign(P, { id: it.id, st: { busy: true } });
+  Object.assign(P, { id: it.id, was: itemNow(it), st: { busy: true } });
   P.pinta();
   let id;
   try { id = (await API.post(P.rota, { item: it.id })).id; }

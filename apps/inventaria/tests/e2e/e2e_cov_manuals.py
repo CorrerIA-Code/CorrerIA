@@ -55,6 +55,13 @@ async def body(r, p):
         F('POST', 'manual/guardar$', (b) => ({ rev: T.S.rev, item: { ...IT('sal-007'), manual: b.url ? { url: b.url } : null } })); limpaAviso(); await toca('[data-act="item-manual-tirar"]', 80); res.push(ultimo(), !!document.querySelector('dialog.sheet [data-act="item-manual-tirar"]')); T.IMAN.st = null; res.push(await T.storeManual(IT('sal-007'), false)); await sai(); return res"""),
          [True, True, True, None, "Link do manual tirado da ficha.", False, False], "o Manual e recall da ficha: sem resposta, a resposta atrasada e tirar o link")
 
+    # -- mudou a marca ou o modelo com a ficha aberta: o manual e os recursos do modelo de antes saem
+    r.eq(await js("""const res = []; Flimpa(); F('GET', '^api/(manual|recursos|mercado|news|parecer)\\\\?item', {}); T.S.busca = { modo: 'gemini' }; const it = Object.assign(IT('sal-007'), { brand: 'Marca Exemplo', model: 'TV-1', manual: null, cat: 'eletronicos' });
+        await sai(); await ficha('sal-007'); F('POST', '^api/manual$', R0({ resumo: 'O manual da TV-1.' })); await T.searchItemManual(it); T.IREC.st = { r: { recursos: [{ nome: 'Modo cinema' }] } }; T.refreshAll(); await dorme(60);
+        const v = () => [/TV-1/.test(lim(parte('item-manual'))), /Modo cinema/.test(lim(parte('item-rec')))]; res.push(...v());
+        T.upsertItem({ ...it, model: 'TV-2' }); T.derive(); T.refreshAll(); await dorme(80); res.push(...v()); await sai(); return res"""),
+         [True, True, False, False], "a ficha não mostra o manual nem os recursos do modelo de antes")
+
     # -- O que ele usa: as peças
     r.eq(await js("""const res = []; const u = () => lim(parte('item-usa')); T.LS.set('usa-aberto', true); T.S.lista = false; T.S.busca = null; const base = { ...IT('lav-001') }; Object.assign(IT('lav-001'), { brand: '', model: '', pecas: [{ id: 'p1', nome: 'Filtro', codigo: 'F1', cada: 90 }] }); await ficha('lav-001'); res.push(/Procurar/.test(u()), !!parte('item-usa').querySelector('[data-act="linha-compra"]')); T.S.busca = { modo: 'gemini' }; T.paintUses(); res.push(/faltam a marca e o modelo/.test(u())); IT('lav-001').brand = 'Marca Exemplo'; T.paintUses(); res.push(/falta o modelo/.test(u()));
         IT('lav-001').model = 'M-1'; T.S.lista = true; T.IN_LIST.add('peca:lav-001:p1'); T.paintUses(); res.push(parte('item-usa').querySelector('.in-list').title); const ed = parte('item-usa').querySelector('[data-act="usa-editar"]'); ed.focus(); T.paintUses(); res.push(document.activeElement.dataset.p); T.IN_LIST.clear();

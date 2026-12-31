@@ -40,7 +40,7 @@ function newsListHtml(r, it) {
 // guardado sozinho).
 export const searchOn = () => aiOn() && !!S.busca && S.busca.modo !== "desligado";
 export const manualOn = (it) => searchOn() && !isCons(it.room);
-export const IMAN = { id: null, st: null, gen: 0 };
+export const IMAN = { id: null, was: "", st: null, gen: 0 };
 // as fontes de uma pesquisa da IA, sempre assim: uma lista, no fim da resposta (cada uma {url, titulo ou site})
 export const sourcesHtml = (fs) => (fs && fs.length ? html`<p class="manual-sources-h">${fs.length === 1 ? "Fonte" : "Fontes"}</p><ul class="manual-sources">${fs.map((f) => html`<li>${externalLink(f.url, f.titulo || f.site)}</li>`)}</ul>` : "");
 export const externalLink = (url, txt, iconName = "") => html`<a href="${url}" target="_blank" rel="noopener noreferrer">${iconName ? ic(iconName, "sm") : ""}${txt || siteOf(url)}</a>`;

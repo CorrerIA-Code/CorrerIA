@@ -1,6 +1,7 @@
 /* A ficha do item: o manual. */
 import { API } from "../api/server.js";
 import { whenShort } from "../components/ai-usage.js";
+import { itemNow } from "../components/research.js";
 import { fail, toast } from "../components/toast.js";
 import { refreshAll } from "../core/render.js";
 import { sheet } from "../core/router.js";
@@ -42,9 +43,9 @@ function paintItemManual() {
   if (slot && it) draw(itemManualHtml(it), slot);
 }
 export function loadItemManual(it) {
-  if (IMAN.id === it.id) { paintItemManual(); return; } // a ficha foi redesenhada: fica como estava
+  if (IMAN.id === it.id && IMAN.was === itemNow(it)) { paintItemManual(); return; } // a ficha foi redesenhada: fica como estava
   const my = ++IMAN.gen;
-  Object.assign(IMAN, { id: it.id, st: null });
+  Object.assign(IMAN, { id: it.id, was: itemNow(it), st: null });
   paintItemManual();
   if (!(it.brand && it.model)) return;
   API.get(`api/manual?item=${encodeURIComponent(it.id)}`).then((r) => {
@@ -55,7 +56,7 @@ export function loadItemManual(it) {
 }
 export async function searchItemManual(it, newItem) {
   const my = ++IMAN.gen;
-  Object.assign(IMAN, { id: it.id, st: { busy: true } });
+  Object.assign(IMAN, { id: it.id, was: itemNow(it), st: { busy: true } });
   paintItemManual();
   let st;
   try { st = await API.post("api/manual", { item: it.id, de_novo: !!newItem }); }
