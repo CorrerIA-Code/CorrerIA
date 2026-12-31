@@ -110,5 +110,5 @@ try:
     asyncio.run(main())
 finally:
     fake.kill()
-    os.system('pkill -f "^node ' + CRONOLOGIA + '"')
+    os.system(f"pkill -P {os.getpid()} node")  # só os que este teste ligou
 print(f"{n_ok} checks passed" if not failed else f"{len(failed)} FAILED, {n_ok} passed")

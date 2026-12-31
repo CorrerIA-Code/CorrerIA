@@ -28,12 +28,17 @@ export PYTHONIOENCODING="${PYTHONIOENCODING:-utf-8}"
 export PYTHONUTF8="${PYTHONUTF8:-1}"  # and open() without encoding reads UTF-8, as on Linux  # the scripts print «→» and accents: on Windows the console would be cp1252
 mkdir -p "$E2E_TMP/shots" "$E2E_TMP/logs"
 
-cleanup() {
-  pkill -f "^node $E2E_CRONOLOGIA" 2>/dev/null
-  pkill -f "^node $E2E_RESOLVIA" 2>/dev/null
-  pkill -f "$E2E_GERENCIA/.*server.py" 2>/dev/null
-  pkill -f "$E2E_INVENTARIA/.*server.py" 2>/dev/null
-  sleep 0.5
+# Cada teste roda numa sessão só dele: no fim, sai o que ele deixou ligado, e nada de quem roda ao lado (outra bateria, o servidor de alguém).
+# Sem o setsid (Windows e Mac), ele roda direto
+session=""
+cleanup() { if [ -n "$session" ]; then pkill -s "$session" 2>/dev/null; session=""; sleep 0.3; fi; }
+trap cleanup EXIT
+run_one() {
+  if ! command -v setsid > /dev/null; then timeout 400 python3 -u "$1" > "$2" 2>&1; return; fi
+  setsid timeout 400 python3 -u "$1" > "$2" 2>&1 &
+  session=$!; wait "$session"; local code=$?
+  cleanup
+  return $code
 }
 needs() { grep -v '_os.environ.get("E2E_' "$1" | grep -q "\b$2\b"; }
 
@@ -53,14 +58,12 @@ for t in "${names[@]}"; do
     if needs "$f" "$dep" && [ ! -d "${!var}" ]; then miss="$miss ${dep,,}"; fi
   done
   if [ -n "$miss" ]; then echo "-- $t (pulado: falta$miss)"; skip=$((skip+1)); continue; fi
-  cleanup
-  timeout 400 python3 -u "$f" > "$E2E_TMP/logs/$t.txt" 2>&1
+  run_one "$f" "$E2E_TMP/logs/$t.txt"
   code=$?
   # o servidor do teste não abriu a tempo (o GitHub às vezes fica lento): mais uma vez
   if [ $code -ne 0 ] && grep -q "ERR_CONNECTION_REFUSED" "$E2E_TMP/logs/$t.txt"; then
     echo "~~ $t: o servidor não abriu a tempo, de novo"
-    cleanup
-    timeout 400 python3 -u "$f" > "$E2E_TMP/logs/$t.txt" 2>&1
+    run_one "$f" "$E2E_TMP/logs/$t.txt"
     code=$?
   fi
   last=$(tail -1 "$E2E_TMP/logs/$t.txt")
@@ -71,7 +74,6 @@ for t in "${names[@]}"; do
     echo "ok $t: $last"; pass=$((pass+1))
   fi
 done
-cleanup
 echo
 if [ $fail -eq 0 ]; then
   echo "$pass ok, $fail com falha, $skip pulados"
