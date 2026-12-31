@@ -242,6 +242,23 @@ describe("integrations/flights.js — Voos (chaves, CRUD, AirLabs e alertas)", (
 });
 
 describe("Ferramentas do CorrerIA + Home.notifyFlight", () => {
+  it("o aviso do voo que nenhum celular recebeu (o Home Assistant reiniciando) sai na consulta seguinte, também o do cancelado", async () => {
+    const [sent, now] = [[], (h, mi = 0) => at(2026, 12, 20, h, mi)];
+    let down = true;
+    const send = async (m) => (down ? Promise.reject(new Error("reiniciando")) : sent.push(m.service_data.title));
+    const home = new Home({ store: new Store(dir, makeLog()), ha: { ready: true, send, subscribe: () => ({ unsubscribe() {} }) }, log: makeLog(), calState: () => new Map() });
+    home.persons.set("person.ana", { id: "person.ana", name: "Ana", trackers: ["device_tracker.ana"] });
+    home.targets.add("mobile_app_ana");
+    const response = { status: "cancelled", dep_iata: "TST", arr_iata: "EXM", dep_time: "2026-12-20 14:00", dep_gate: "9" };
+    const flights = new Flights({ dir, banco: bankOf(dir), log: makeLog(), notify: (t, m, tag) => home.notifyFlight(t, m, tag), fetchFn: fakeFetch({ flight: async () => ({ status: 200, body: { response } }) }) });
+    flights.saveKey("k-cancelado");
+    flights.adicionar({ codigo: "LA3021", data: "2026-12-20" });
+    await flights.refreshAll({ soAtivos: true, agora: now(10) });
+    assert.deepEqual(sent, []);
+    down = false;
+    for (const mi of [15, 30]) await flights.refreshAll({ soAtivos: true, agora: now(10, mi) });
+    assert.deepEqual(sent, ["CronologIA · ✈️ Voo LA3021 cancelado", "CronologIA · ✈️ Portão do voo LA3021"], "uma vez só");
+  });
   it("expõe voos, gerenciar_voo e cotas no Ferramentas e envia notifyFlight", async () => {
     const now = at(2026, 12, 20, 10, 0);
     const store = new Store(dir, makeLog());

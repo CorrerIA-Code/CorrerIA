@@ -311,7 +311,8 @@ export class Flights {
     const until = addDays(today, 1);
     if (v.data < src || v.data > until) return false;
     const st = v.status && v.status.situacao;
-    return st !== "landed" && st !== "cancelled";
+    // o cancelado de que nenhum celular recebeu o aviso continua, até ele chegar
+    return st !== "landed" && (st !== "cancelled" || !(v.avisado && v.avisado.cancelado));
   }
 
   async _notifyIfChanged(v, newItem) {
@@ -319,33 +320,31 @@ export class Flights {
     const av = v.avisado && typeof v.avisado === "object" ? v.avisado : {};
     const route = newItem.origem && newItem.destino ? ` (${newItem.origem} → ${newItem.destino})` : "";
     const sent = [];
+    // true: avisado. O que nenhum celular recebeu (o Home Assistant reiniciando) não conta, e sai na próxima consulta
     const fire = async (title, msg, suffix) => {
       sent.push({ titulo: title, msg });
-      if (this.notify) {
-        try {
-          await this.notify(title, msg, `cronologia-voo-${v.id}-${suffix}`);
-        } catch (e) {
-          this.log.warn(`Aviso do voo ${v.codigo}: ${e.message}`);
-        }
+      try {
+        if (this.notify) await this.notify(title, msg, `cronologia-voo-${v.id}-${suffix}`);
+        return true;
+      } catch (e) {
+        this.log.warn(`Aviso do voo ${v.codigo}: ${e.message}`);
+        return false;
       }
     };
     if (newItem.situacao === "cancelled" && !av.cancelado) {
-      av.cancelado = true;
-      await fire(`✈️ Voo ${v.codigo} cancelado`, `${v.codigo}${route} aparece como cancelado.`, "canc");
+      av.cancelado = await fire(`✈️ Voo ${v.codigo} cancelado`, `${v.codigo}${route} aparece como cancelado.`, "canc");
     }
     if (newItem.atraso_min >= 10 && newItem.atraso_min >= (Number(av.atraso) || 0) + 10) {
-      av.atraso = newItem.atraso_min;
       const time = timeOf(newItem.partida_est || newItem.partida_prev);
       const extra = [time ? `nova partida ${time}` : "", newItem.portao_partida ? `Portão ${newItem.portao_partida}` : ""].filter(Boolean).join(" · ");
-      await fire(`✈️ Voo ${v.codigo} atrasado`, `${v.codigo}${route} atrasou ${newItem.atraso_min} min${extra ? ` · ${extra}` : ""}.`, "atraso");
+      if (await fire(`✈️ Voo ${v.codigo} atrasado`, `${v.codigo}${route} atrasou ${newItem.atraso_min} min${extra ? ` · ${extra}` : ""}.`, "atraso")) av.atraso = newItem.atraso_min;
     }
     if (newItem.portao_partida && newItem.portao_partida !== av.portao) {
       const changed = Boolean(av.portao);
-      av.portao = newItem.portao_partida;
       const time = timeOf(newItem.partida_est || newItem.partida_prev);
       const local = [newItem.terminal_partida ? `Terminal ${newItem.terminal_partida}` : "", `Portão ${newItem.portao_partida}`].filter(Boolean).join(", ");
       const title = changed ? `✈️ Mudou o portão do voo ${v.codigo}` : `✈️ Portão do voo ${v.codigo}`;
-      await fire(title, `${v.codigo}${route}: embarque no ${local}${time ? ` · partida ${time}` : ""}.`, "portao");
+      if (await fire(title, `${v.codigo}${route}: embarque no ${local}${time ? ` · partida ${time}` : ""}.`, "portao")) av.portao = newItem.portao_partida;
     }
     v.avisado = av;
     return sent;

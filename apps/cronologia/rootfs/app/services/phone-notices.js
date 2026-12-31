@@ -225,12 +225,13 @@ export const PhoneNotices = (Base) => class extends Base {
     });
   }
 
-  /** Avisa nos celulares das pessoas da casa quando um voo acompanhado nas Férias atrasa, cancela ou ganha portão. */
+  /** Avisa nos celulares das pessoas da casa quando um voo acompanhado nas Férias atrasa, cancela ou ganha portão. Falha quando nenhum recebeu. */
   async notifyFlight(title, message, tag = "cronologia-voo") {
     const peopleList = [...new Set([...[...this.persons.values()].map((p) => p.name), ...this.settings().caregivers])].filter(Boolean);
     const targets = [...new Set(peopleList.flatMap((n) => this.ownPhones(n)))];
     if (!targets.length) return 0;
     const url = ingressUrl();
+    let [received, last] = [0, null];
     for (const target of targets) {
       await this.ha
         .send({
@@ -251,9 +252,11 @@ export const PhoneNotices = (Base) => class extends Base {
             },
           }),
         })
-        .catch((err) => this.log.warn(`Aviso de voo para ${target}: ${err.message}`));
+        .then(() => received++)
+        .catch((err) => ((last = err), this.log.warn(`Aviso de voo para ${target}: ${err.message}`)));
     }
-    return targets.length;
+    if (!received) throw last;
+    return received;
   }
 
   /** A button of the test alert was tapped: confirm on that phone and on the app screen. */
