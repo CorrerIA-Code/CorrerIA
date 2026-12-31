@@ -1650,6 +1650,12 @@ describe("Mais › Avisos", () => {
     assert.match(a._form.text, /^O perfil e a cor se apagam\. Se tiver remédio, o nome continua na lista\.$/);
     await a._form.run();
     assert.deepEqual([a.prefs[1], a.toasts.at(-1)], [{ people: null }, "Pet apagado"], "ninguém mais daqui");
+    // a vacina, o documento e a alergia vão junto: a pergunta diz
+    const full = house({ app: { people: { Tio: { nasc: "1980-05-02", vac: { gripe: ["2026-04-10"] }, docs: [{ id: "d1" }], alergia_outra: "Kiwi" }, Rex: { pet: true, vacx: [{ id: "x1", nome: "Raiva" }] } } } });
+    click(opens(full, "Tio")(), "Apagar");
+    assert.equal(full._form.text, "O perfil, o calendário, a cor, o nascimento, as vacinas, os documentos e as alergias se apagam. Se tiver remédio ou rotina, o nome continua na lista.");
+    click(opens(full, "Rex")(), "Apagar");
+    assert.match(full._form.text, /^O perfil, a cor e as vacinas se apagam\./);
     // só o nome num remédio (não foi posto aqui): nada para apagar
     assert.ok(!controls(opens(house({ app: {} }), "Tio")()).some((c) => c.aria === "Apagar"));
   });

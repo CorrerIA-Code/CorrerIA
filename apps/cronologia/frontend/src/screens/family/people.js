@@ -284,9 +284,13 @@ export const PeopleMixin = (Base) =>
     /** O Apagar da janela: tira da lista quem foi posto aqui, e o nome dele de quem recebia os avisos por ele. */
     _deletePerson() {
       const f = this._form;
+      // o que mais vai junto, dito antes: a vacina e o documento não voltam depois
+      const rec = (this._app("people", null) || {})[this._personKey(f.name)] || {};
+      const has = (...keys) => keys.some((k) => rec[k] && Object.keys(rec[k]).length > 0);
+      const goes = [["O perfil", true], ["o calendário", !f.pet], ["a cor", true], ["o nascimento", rec.nasc], ["as vacinas", has("vac", "vacx")], ["os documentos", has("docs")], ["as alergias", has("alergias", "alergia_outra")]].filter((x) => x[1]).map((x) => x[0]);
       this._openSheet("confirm", {
         title: `Apagar “${clip(f.name, 28)}”?`,
-        text: f.pet ? "O perfil e a cor se apagam. Se tiver remédio, o nome continua na lista." : "O perfil, o calendário e a cor se apagam. Se tiver remédio ou rotina, o nome continua na lista.",
+        text: `${goes.slice(0, -1).join(", ")} e ${goes.at(-1)} se apagam. Se tiver ${f.pet ? "remédio" : "remédio ou rotina"}, o nome continua na lista.`,
         label: "Apagar",
         danger: true,
         run: async () => {
