@@ -154,14 +154,15 @@ def _fetch(a) -> str:
         items = [i for i in items if i.get("archived")]
     cats = store.STORE.cat_map()
     room = values._find_room(a["comodo"], create_assets=True) if a.get("comodo") not in (None, "") else None
+    only_cons = values._area(room) == "consumiveis" or file is True or any(a.get(k) not in (None, "") for k in definitions.ONLY_CONS)
     if isinstance(room, str):  # a área (Bens ou Consumíveis) ainda não existe: nenhum
         room = {"id": None}
     cat = None
     if a.get("categoria") not in (None, ""):
         try:
-            cat = values._find_category(a["categoria"])
+            cat = values._find_category(a["categoria"], cons=only_cons)  # o mesmo nome, como Outros, pode haver dos dois lados
         except values.ToolError:
-            if not enabled.consumables_enabled():
+            if only_cons or not enabled.consumables_enabled():
                 raise
             cat = values._find_category(a["categoria"], cons=True)
     vmin = values._value(a["valor_min"]) if a.get("valor_min") not in (None, "") else None

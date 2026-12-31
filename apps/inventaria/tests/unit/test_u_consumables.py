@@ -212,6 +212,13 @@ class Tools(Base):
     def test_buscar_sem_a_area_ainda(self):
         self.assertEqual(self.json("buscar_itens", {"comodo": "Consumíveis"})["encontrados"], 0)
 
+    def test_buscar_pela_categoria_nos_consumiveis(self):
+        """Outros existe nos itens da casa e nos consumíveis: com o cômodo Consumíveis, ou um filtro que é só deles, vale a deles."""
+        self.store.create_items([{"room": self.store.create_room({"kind": "consumiveis"})["id"], "name": "Vela de exemplo", "cat": "c-outros", "dur": 7}], "Ana")
+        for more in ({"comodo": "Consumíveis"}, {"acaba_em_dias": 3650}):
+            self.assertEqual([i["nome"] for i in self.json("buscar_itens", {"categoria": "Outros", **more})["itens"]], ["Vela de exemplo"], more)
+        self.assertNotIn("Vela de exemplo", [i["nome"] for i in self.json("buscar_itens", {"categoria": "Outros"})["itens"]], "sem dizer, a dos itens da casa")
+
     def test_resumo_a_parte_e_fora_do_total(self):
         self.consumable(value=30)
         r = self.json("resumo")

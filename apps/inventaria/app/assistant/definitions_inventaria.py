@@ -68,6 +68,7 @@ DUE = (("acabou", "Já acabou"), ("esta_semana", "Esta semana"), ("semana_que_ve
 # O que falta preencher: o Falta dos Filtros da tela Itens, com a mesma conta. O app não guarda o que é cada anexo: a nota se conhece pelo
 # nome do arquivo, e um nome que não diz nada vale como nota
 MISSING = ("foto", "valor", "nota")
+ONLY_CONS = ("gosto", "usado_em", "acaba_em_dias", "acaba_de", "acaba_ate", "vencimento")  # os filtros do buscar_itens que são só dos consumíveis
 D_INVOICE = r"\b(?:nota fiscal|cupom fiscal|nfc?-?e)\b"  # nos detalhes: o que a leitura de uma nota escreve (e o que escrevia antes)
 IS_INVOICE = re.compile(r"\b(nota[a-z]*|nf[ce]{0,2}\d*|danfe\d*|cupo[mn]s?|recibos?|faturas?|comprovantes?|invoice)\b")
 IS_OTHER = re.compile(r"\b(garantia|manual|manuais|certificado|seguro|apolice|etiqueta|contrato|escritura|laudo|guia)\b")
