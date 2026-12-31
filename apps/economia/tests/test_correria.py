@@ -511,6 +511,16 @@ class Tools(Scenario):
         self.assertEqual(self.uses("editar_lista", lista="festa", apagar=True), "Lista Festa apagada (os itens continuam na lista de compras).")
         c = S.load_config()
         self.assertEqual((c["listas"], [i for i in c["lista"] if i.get("produto") == "Carvão"][0].get("listas")), ([], None))
+        # com mais de uma lista de nome parecido, pergunta qual: apagava a primeira
+        for name in ("Feira da semana", "Feira orgânica"):
+            self.uses("nova_lista", nome=name)
+        for tool, args in (("editar_lista", {"apagar": True}), ("por_na_lista", {"produto": "Alface"})):
+            with self.assertRaisesRegex(S.ToolError, '"feira" bate com mais de uma lista: Feira da semana; Feira orgânica. Pergunte qual e use o nome inteiro.'):
+                self.uses(tool, lista="feira", **args)
+        self.assertEqual(self.uses("editar_lista", lista="orgânica", apagar=True), "Lista Feira orgânica apagada (os itens continuam na lista de compras).")
+        self.uses("nova_lista", nome="Feira")
+        self.assertEqual(self.uses("editar_lista", lista="feira", apagar=True), "Lista Feira apagada (os itens continuam na lista de compras).", "o nome igual")
+        self.assertEqual([x["nome"] for x in S.load_config()["listas"]], ["Feira da semana"])
         # backup
         with unittest.mock.patch.object(S, "create_backup"), unittest.mock.patch.object(S, "list_backups", return_value=[{"nome": "economia-20261102-090000.zip"}]):
             self.assertEqual(self.uses("fazer_backup"), "Backup salvo em share/economia/economia-20261102-090000.zip.")

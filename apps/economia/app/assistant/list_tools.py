@@ -353,8 +353,7 @@ def _tool_edit_list(a, cfg, of):
     if not restock.enabled_lists(cfg):
         raise schema.ToolError(LISTS_OFF)
     all_lists = [x for x in cfg.get("listas") or [] if isinstance(x, dict) and x.get("id")]
-    k = text.norm(a.get("lista") or "")
-    target = next((x for x in all_lists if x["id"] == a.get("lista") or text.norm(x.get("nome")) == k), None) or next((x for x in all_lists if k and k in text.norm(x.get("nome"))), None)
+    target = shopping_list.find_ready_list(all_lists, a.get("lista"))
     if not target:
         raise schema.ToolError("Lista não encontrada. As listas prontas: " + (", ".join(x.get("nome") or "" for x in all_lists) or "nenhuma") + ".")
     args = {"lista": target["id"]}
