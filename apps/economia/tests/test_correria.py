@@ -710,12 +710,14 @@ class Tools(Scenario):
         # Os similares ligados vão e voltam com o item
         cfg = S.load_config()
         cfg["lista"][0]["similares"] = True
+        cfg["lista"][0]["setor"] = "farmacias"
         S.write_config(cfg)
         name = cfg["lista"][0]["produto"]
         self.uses("tirar_da_lista", produto=name)
         self.assertTrue(next(x for x in S.load_config()["historico"] if x["produto"] == name).get("similares"))
         self.uses("por_na_lista", produto=name)
         self.assertIs(next(x for x in S.load_config()["lista"] if x["produto"] == name).get("similares"), True)
+        self.assertEqual(next(x for x in S.load_config()["lista"] if x["produto"] == name).get("setor"), "farmacias", "e o setor que a casa escolheu")
         self.uses("tirar_da_lista", produto=name)
         cfg = S.load_config()
         next(x for x in cfg["historico"] if x["produto"] == name)["similares"] = True
@@ -723,6 +725,7 @@ class Tools(Scenario):
         S.write_config(cfg)
         self.uses("tirar_da_lista", produto=name)
         self.assertNotIn("similares", next(x for x in S.load_config()["historico"] if x["produto"] == name), "saiu sem similares: o histórico também")
+        self.assertNotIn("setor", next(x for x in S.load_config()["historico"] if x["produto"] == name), "e no setor Automático")
 
     def test_comprei(self):
         S = self.S
