@@ -60,6 +60,15 @@ class Tastes(Scenario):
         self.assertEqual(self.S.home_tastes(), self.S.NO_TASTES, "com os Consumíveis do InventarIA desligados, nada")
         self.assertEqual(self.S.home_tastes(already=True), self.S.NO_TASTES, "e nada a esperar")
 
+    def test_o_nome_comprido_e_a_lista_comprida_valem_inteiros(self):
+        """Com 80 letras, a última palavra vinha pela metade; e do 201º odiado em diante, nenhum valia."""
+        long = "Ração Seca Bom Bicho para Gatos Adultos Castrados Sabor Salmão com Arroz Integral e Vegetais 10,1 kg"
+        self.inv.extra = {"gostos": [], "odiados": [{"tipo": "marca", "nome": f"Marca {i}"} for i in range(230)] + [{"tipo": "produto", "nome": long}]}
+        self.config(**home())
+        od = self.S.home_tastes(wait=True)["odiados"]
+        self.assertEqual(len(od), 231)
+        self.assertEqual(self.S.disliked_at(long, od)["nome"], long)
+
     def test_a_abertura_da_pagina_nao_espera_o_inventaria(self):
         """O InventarIA que aceita a conexão e não responde segurava o api/estado por até 12 segundos."""
         S, release, times = self.S, threading.Event(), []

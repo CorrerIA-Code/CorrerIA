@@ -377,7 +377,7 @@ class ItemsIntegration(UnitBase):
     def test_nome_e_zona_encurtados(self):
         self.store.data["items"].append({"id": "x-1", "room": "sala", "name": "N" * 300, "zone": "Z" * 100})
         it = self.items()["x-1"]
-        self.assertEqual((len(it["nome"]), len(it["zona"])), (120, 60))
+        self.assertEqual((len(it["nome"]), len(it["zona"])), (200, 60))
 
     def test_sem_zona_e_sem_nome_vao_vazios(self):
         self.store.data["items"].append({"id": "x-1", "room": "sala", "name": None, "zone": None})

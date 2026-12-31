@@ -194,6 +194,12 @@ class Consumables(ServerCase):
         self.assertEqual((st, out["antes"]["gosto"]), (200, "amei"))
         read_data = self.app.get("api/integracao/consumiveis", headers=self.key())[2]
         self.assertEqual((read_data["amados"], read_data["odiados"][-1]), ([], {"tipo": "produto", "nome": milk}))
+        # o nome vai inteiro: o consumível de nome comprido ia cortado com 120 letras, e a compra anotada no EconomIA não o achava aqui
+        long = "Ração seca Bom Bicho para gatos adultos castrados sabor salmão com arroz integral, vegetais selecionados e fibras, pacote econômico de 10,1 kg"
+        it = self.app.ok("POST", "api/items", {"room": "consumiveis", "name": long, "gosto": {"v": "amei"}, "dur": 30})["item"]
+        self.addCleanup(lambda: self.app.request("DELETE", f"api/items/{it['id']}"))
+        read_data = self.app.get("api/integracao/consumiveis", headers=self.key())[2]
+        self.assertIn(long, [c["nome"] for c in read_data["consumiveis"]])
         st, _, out = self.app.post(url, {"nome": milk, "gosto": "talvez"}, headers=self.key())
         self.assertEqual(st, 400)
         self.assertIn("gosto vale", out["error"])

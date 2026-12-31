@@ -326,6 +326,11 @@ class Tastes(Base):
         st, r = S.mark_taste({"nome": "Leite Integral Vaca Feliz 1L", "tipo": "produto", "gosto": "odiei"})
         self.assertEqual((r["antes"]["gosto"], r["gostos"]["amados"], [o["nome"] for o in r["gostos"]["odiados"]]),
                          ("amei", [], ["Leite Integral Vaca Feliz 1L"]))
+        # o nome vai até 200 letras: cortado com 80, a última palavra ficava pela metade, e o produto nunca era reconhecido
+        long = "Sabão em Pó Vaca Feliz Lavagem Perfeita Roupas Brancas e Coloridas Primavera Concentrado 1,6 kg"
+        r = S.mark_taste({"nome": long, "tipo": "produto", "gosto": "odiei"})[1]
+        self.assertEqual((self.inv.requests[-1]["corpo"]["nome"], S.disliked_at(long, r["gostos"]["odiados"])["nome"]), (long, long))
+        S.mark_taste({"nome": long, "tipo": "produto", "gosto": ""})
         st, r = S.mark_taste({"nome": "Leite Integral Vaca Feliz 1L", "tipo": "produto", "gosto": ""})
         self.assertEqual((st, r["gostos"]), (200, {"amados": [], "odiados": []}))
         S.mark_taste({"nome": "Leite Integral Vaca Feliz 1L", "tipo": "produto", "gosto": "odiei", "porque": "Azedou", "at": "2026-01-02", "by": "Ana"})

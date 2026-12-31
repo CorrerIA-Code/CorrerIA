@@ -11,6 +11,7 @@ from helpers import text_economia as text
 from integrations import inventory, purchases, web
 from services import restock
 import settings
+from shared.text_sizes import NAME
 from stores import site_age
 
 
@@ -49,7 +50,7 @@ def mark_taste(body, cfg=None):
     cfg = config.load_config() if cfg is None else cfg
     if not tastes_enabled(cfg):
         return 409, {"erro": "Ligue os Consumíveis do InventarIA em Mais › Configurações › Opções › Reposição."}
-    name = " ".join(str(body.get("nome") or "").split())[:80] if isinstance(body, dict) else ""
+    name = " ".join(str(body.get("nome") or "").split())[:NAME] if isinstance(body, dict) else ""
     kind, taste = (body.get("tipo") or "produto", body.get("gosto")) if isinstance(body, dict) else ("", None)
     if not name or kind not in ("produto", "marca") or taste not in ("amei", "odiei", ""):
         return 400, {"erro": 'Mande o nome, o tipo (produto ou marca) e o gosto ("amei", "odiei" ou "").'}
@@ -99,7 +100,7 @@ def _clean_tastes(d):
     short = lambda v, n: " ".join(str(v or "").split())[:n]
     loved, disliked, seen_items = [], [], set()
     for g in (d.get("gostos") if isinstance(d.get("gostos"), list) else []):
-        name = short(g.get("nome"), 120) if isinstance(g, dict) else ""
+        name = short(g.get("nome"), NAME) if isinstance(g, dict) else ""
         if not name or g.get("gosto") not in ("amei", "odiei") or (g["gosto"], text.norm(name)) in seen_items:
             continue
         seen_items.add((g["gosto"], text.norm(name)))
@@ -110,8 +111,8 @@ def _clean_tastes(d):
             disliked.append({"tipo": "produto", **x})
     # As marcas e os produtos amados fora do inventário (do Escolher a marca; InventarIA), como os odiados
     for taste, item_list, source in (("odiei", disliked, "odiados"), ("amei", loved, "amados")):
-        for o in (d.get(source) if isinstance(d.get(source), list) else [])[:200]:
-            name = short(o.get("nome"), 80) if isinstance(o, dict) else ""
+        for o in d.get(source) if isinstance(d.get(source), list) else []:
+            name = short(o.get("nome"), NAME) if isinstance(o, dict) else ""
             if not name or o.get("tipo") not in ("marca", "produto") or (taste, text.norm(name)) in seen_items:
                 continue
             seen_items.add((taste, text.norm(name)))

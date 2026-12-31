@@ -6,6 +6,7 @@ import re
 from ai import tools_inventaria as tools
 from services import merge_rules
 from shared import nfce
+from shared.text_sizes import NAME
 from data import clean, files, store
 from helpers import dates, text_inventaria as text
 from integrations import apps as integrations_apps, economia, image_search, notify
@@ -88,7 +89,7 @@ def r_integration_items(h, query):
         order = {r["id"]: r.get("order", 0) for r in rooms}
         items = sorted(items, key=lambda it: (order.get(it.get("room"), 999), (it.get("name") or "").lower()))
         # Um IMEI, uma série ou um telefone gravados antes no nome não seguem para os outros apps
-        out = [{"id": it["id"], "nome": text.without_ids(it.get("name"))[:120], "comodo": it.get("room") or "", "zona": text.without_ids(it.get("zone"))[:60],
+        out = [{"id": it["id"], "nome": text.without_ids(it.get("name"))[:NAME], "comodo": it.get("room") or "", "zona": text.without_ids(it.get("zone"))[:60],
                 "categoria": it.get("cat") or "outros", "valor": round(float(it.get("value") or 0), 2),
                 "valor_em": str(it.get("valueAt") or it.get("createdAt") or "")[:10],
                 "quantidade": how_many(it.get("qty")),  # Para o Já tem em casa do EconomIA
@@ -110,16 +111,16 @@ def r_integration_consumables(h, query):
         used_items = {text.fold(i.get("name") or "") for i in items}
         also = {it["id"]: [n for n in map(text.without_ids, clean.other_names(it)) if n and text.fold(n) not in used_items] for it in items}
         # Sem quantidade (um consumível não tem mais); a duração estimada, em dias (0: sem), para o A cada do EconomIA
-        out = [{"id": it["id"], "nome": text.without_ids(it.get("name"))[:120], "categoria": store.STORE.cat_of(it),
+        out = [{"id": it["id"], "nome": text.without_ids(it.get("name"))[:NAME], "categoria": store.STORE.cat_of(it),
                 "duracao_dias": clean.clean_dur(it.get("dur")), "duracao": dates.dur_text(it.get("dur")), "dura_ate": dates.dur_until(it), "para_que_serve": " ".join(text.without_ids(it.get("details")).split())[:240],
                 **({"validade": dates.validity_of(it)} if dates.validity_of(it) else {}),
-                **({"tambem": [n[:120] for n in also[it["id"]]]} if also[it["id"]] else {}),
+                **({"tambem": [n[:NAME] for n in also[it["id"]]]} if also[it["id"]] else {}),
                 **({"comodo": enabled.used_in(it)[0]["name"], "comodos": [r["name"] for r in enabled.used_in(it)]} if enabled.used_in(it) else {}),
                 **({"foto": True} if thumbnail_cover(it) else {})} for it in items]  # O cômodo onde se usa; Tem foto
         # O Amei e o Odiei, também dos arquivados (o EconomIA mostra na lista de compras e compara o preço)
         with_ = [it for it in store.STORE.data["items"] if room and it.get("room") == room["id"] and it.get("id") and clean.clean_taste(it.get("gosto"))]
         with_.sort(key=lambda it: (bool(it.get("archived")), (it.get("name") or "").lower()))
-        tastes = [{"nome": text.without_ids(it.get("name"))[:120], "categoria": store.STORE.cat_of(it), "gosto": it["gosto"]["v"],
+        tastes = [{"nome": text.without_ids(it.get("name"))[:NAME], "categoria": store.STORE.cat_of(it), "gosto": it["gosto"]["v"],
                    **({"porque": it["gosto"]["por"]} if it["gosto"].get("por") else {}), **({"arquivado": True} if it.get("archived") else {})} for it in with_]
         # e as marcas e os produtos odiados (o EconomIA nunca sugere uma oferta com eles)
         disliked = [{"tipo": o["tipo"], "nome": o["nome"], **({"porque": o["por"]} if o.get("por") else {})}
