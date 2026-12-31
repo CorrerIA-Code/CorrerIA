@@ -8,6 +8,9 @@ import re
 from e2e_lib import TMP, main
 
 PRINT = "window.__printed = 0; window.print = () => { window.__printed++; };"
+# as cores de tudo o que sai no papel, em cada tema: a letra, o fundo, a linha e o desenho
+PAPER = """() => [...document.querySelectorAll('.report, .report *')].filter(e => e.getClientRects().length).map(e => { const c = getComputedStyle(e);
+  return [e.tagName, e.getAttribute('class') || '', c.color, c.backgroundColor, c.borderTopColor, c.fill, c.stroke].join(' | '); })"""
 MENU_REP = "document.querySelector('.menu-row[href=\"#/relatorio\"] .mb > span').textContent"
 
 
@@ -83,6 +86,15 @@ async def body(r, p):
     await pg.emulate_media(media="print")
     hidden = await pg.evaluate("['.rep-tools', '.tabbar', '.side', '.topbar'].map(s => { const e = document.querySelector(s); return !e || getComputedStyle(e).display === 'none'; })")
     r.check(all(hidden), f"no papel, sem botões, abas nem menu ({hidden})")
+    # o papel é branco: impresso com o tema escuro (o do app ou o do aparelho), sai com as mesmas cores do claro
+    light = await pg.evaluate(PAPER)
+    for theme_name, device in (("dark", "light"), (None, "dark")):
+        await pg.emulate_media(media="print", color_scheme=device)
+        await pg.evaluate("t => t ? document.documentElement.dataset.theme = t : delete document.documentElement.dataset.theme", theme_name)
+        other = [x for x in await pg.evaluate(PAPER) if x not in light]
+        r.check(not other, f"no papel, as cores do claro também com o tema escuro ({theme_name or 'do aparelho'}): {len(other)} diferentes, como {other[:2]}")
+    await pg.emulate_media(media="print", color_scheme="light")
+    await pg.evaluate("document.documentElement.dataset.theme = 'light'")
     pdf = os.path.join(TMP, "relatorio.pdf")
     await pg.pdf(path=pdf, format="A4", print_background=True)
     with open(pdf, "rb") as f:

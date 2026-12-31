@@ -117,7 +117,10 @@
 
 @media print {
   @page { size: A4; margin: 14mm 12mm; }
-  :root { --paper: #fff; --surface: #fff; --line: #d0d4d8; --ink: #000; --ink-2: #222; --muted: #555; }
+  /* O papel é branco: com o tema escuro, a folha sai com as cores do claro. O :root dobrado vence o :root[data-theme="dark"] do base.css */
+  :root:root { --paper: #fff; --surface: #fff; --line: #d0d4d8; --ink: #000; --ink-2: #222; --muted: #555; --bar: #3a4148; --bar-muted: #a7aeb6;
+    --tag-edge: var(--a-edge); --tag-ring: var(--a-ring); --tag-soft: var(--a-soft); --tag-text: var(--a-text);
+    --danger: var(--light-danger); --danger-ink: var(--light-danger-ink); --ok: var(--light-good); color-scheme: light; }
   body { background: #fff; color: #000; font-size: 11pt; }
   .side, .topbar, .tabbar, .toasts, .no-print, dialog { display: none !important; }
   .app { display: block; }
