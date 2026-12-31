@@ -153,6 +153,7 @@ async function addSite() {
   return !!(site && site.endereco);
 }
 async function save(another) {
+  if (S.siteAdding || S.topicSaving) return;  // o outro toque, enquanto o endereço do site é procurado, salvaria de novo
   const X = S.topic, subject = String(typed('tp-subject', X.assunto)).trim(), days = X.other ? Number(typed('tp-days', X.cada)) : X.cada;
   if (!subject) { toast('Escreva o assunto.'); refuse($('#tp-subject')); return; }
   if (typedText('tp-site') && !await addSite()) return;  // escreveu o site e não tocou em Adicionar

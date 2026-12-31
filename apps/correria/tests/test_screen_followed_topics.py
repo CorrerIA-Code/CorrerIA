@@ -124,6 +124,26 @@ class TheWindow(FromScreen):
                 first = S.TOPICS.items()[0]
                 self.assertEqual(([s["endereco"] for s in first["sites"]], first["interessa"], first["recebe"]), (["nexusmods.com", "moddb.com"], "no máximo 3", ["person.ana"]))
 
+    def test_save_twice_while_the_site_is_searched(self):
+        """Com um site escrito e não adicionado, o Adicionar procura o endereço antes; o segundo toque salvava de novo, e a tela dizia que o assunto já existia."""
+        self.on()
+        self.list()
+        self.pg.click('[data-a="tp-new"]')
+        self.pg.wait_for_selector("#tp-subject")
+        self.pg.fill("#tp-subject", MODS)
+        self.pg.fill("#tp-site", "nexus")
+        self.pg.evaluate("""() => { const real = window.fetch; window.__sites = [];
+          window.fetch = (u, o) => (String(u).endsWith('assuntos/site') ? new Promise(ok => window.__sites.push(() => ok(real(u, o)))) : real(u, o));
+          window.__said = []; const box = document.querySelector('#toast'); new MutationObserver(() => window.__said.push(box.textContent.trim())).observe(box, { childList: true, subtree: true }); }""")
+        self.pg.click('[data-a="tp-save"]')
+        self.pg.wait_for_function("window.__sites.length > 0")
+        self.pg.click('[data-a="tp-save"]')
+        self.pg.evaluate("() => { window.__sites.forEach(f => f()); }")
+        self.pg.wait_for_selector("#window", state="detached")
+        self.pg.wait_for_timeout(500)
+        self.assertEqual([[s["endereco"] for s in t["sites"]] for t in S.TOPICS.items()], [["nexusmods.com"]])
+        self.assertEqual(self.pg.evaluate("[...new Set(window.__said.filter(Boolean))]"), ["Adicionado. A primeira busca começou."])
+
     def test_edit_and_the_question_before_leaving(self):
         self.on()
         self.add(sites=[{"nome": "moddb", "endereco": "moddb.com"}])
