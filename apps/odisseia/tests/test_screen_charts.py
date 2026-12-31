@@ -656,6 +656,28 @@ class Charts(unittest.TestCase):
         pg.wait_for_function("() => document.querySelectorAll('#vistos .line-heading').length === 1")
         self.assertEqual(json.loads(pg.evaluate("localStorage.getItem('odisseia-vistos-cat')"))["filme"], "c0000d1")
 
+    def test_the_month_turns_with_the_screen_open(self):
+        """Os Gráficos abertos na virada do mês: o «Este mês» passa a ser o novo, sem recarregar."""
+        self.home()
+        pg = self.open_()
+        pg.click("#nav [data-v=mais]")
+        pg.click("[data-a=ir-graficos]")
+        pg.wait_for_selector("#g-resumo")
+        asked = []
+
+        def with_new_day(route):
+            r = route.fetch()
+            route.fulfill(response=r, json=dict(r.json(), hoje="2099-02-01"))
+
+        def count(route):
+            asked.append(route.request.url)
+            route.continue_()
+        pg.route(re.compile(r"/api/graficos"), count)
+        pg.route(re.compile(r"/api/(rev|estado)(\?|$)"), with_new_day)
+        with pg.expect_response(re.compile(r"/api/graficos"), timeout=45000):  # a tela confere a cada 20 s
+            pass
+        self.assertEqual(len(asked), 1, "lê uma vez só, e não a cada desenho")
+
     def test_sem_guardar_o_que_foi_concluido(self):
         self.home()
         pg = self.open_()

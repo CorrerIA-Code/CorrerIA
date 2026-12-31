@@ -42,9 +42,9 @@ function pdfQuery() {
   return q.toString();
 }
 export function loadGr(force) {
-  const g = S.gr, qs = grQuery(S.tela === 'relatorio'), rev = S.e.rev;
-  if (!force && g.qs === qs && g.rev === rev && (g.dados || g.lendo || g.erro)) return;  // o erro fica até mudar o filtro ou a lista
-  Object.assign(g, { qs, rev, lendo: true, erro: '' });
+  const g = S.gr, qs = grQuery(S.tela === 'relatorio'), rev = S.e.rev, day = S.e.hoje;
+  if (!force && g.qs === qs && g.rev === rev && g.day === day && (g.dados || g.lendo || g.erro)) return;  // o erro fica até mudar o filtro, a lista ou o dia
+  Object.assign(g, { qs, rev, day, lendo: true, erro: '' });
   api.get('graficos?' + qs).then(r => { if (g.qs === qs) { g.dados = r; g.lendo = false; if (screenGr()) render(); } })
     .catch(err => { if (g.qs === qs) { g.erro = err.message; g.lendo = false; if (screenGr()) render(); } });
 }
