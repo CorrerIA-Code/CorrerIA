@@ -14,6 +14,7 @@ import { NAME } from "../shared/text-sizes.js";
 
 export const AIRLABS_BASE = process.env.AIRLABS_URL || "https://airlabs.co/api/{v}"; // a versão vem da tabela (shared/api-versions.js)
 export const CACHE_MIN = 10;
+const UNKNOWN_MIN = 60; // o voo de que a AirLabs ainda não diz a hora: de hora em hora, para a cota do mês não acabar com ele
 export const MAX_FLIGHTS = PLENTY;
 
 export const STATUSES = {
@@ -355,17 +356,19 @@ export class Flights {
     const v = d.voos.find((x) => x.id === id);
     if (!v) throw errorCode("not_found", "Voo não encontrado.");
     const ms = now instanceof Date ? now.getTime() : Date.parse(now);
-    const last = v.status && v.status.atualizado_em ? Date.parse(v.status.atualizado_em) : 0;
-    if (!force && last && ms - last < CACHE_MIN * 60 * 1000) return { voo: v, alertas: [], cache: true };
+    const last = Math.max(v.status && v.status.atualizado_em ? Date.parse(v.status.atualizado_em) : 0, Date.parse(v.procurado) || 0);
+    const wait = v.status && v.status.partida_prev ? CACHE_MIN : UNKNOWN_MIN;
+    if (!force && last && ms - last < wait * 60 * 1000) return { voo: v, alertas: [], cache: true };
     const st = await this.queryCode(v.codigo, { data: v.data, agora: now });
     const alerts = [];
     if (st) {
       v.status = st;
       alerts.push(...(await this._notifyIfChanged(v, st)));
     }
+    v.procurado = new Date(ms).toISOString(); // também sem resposta
     const saved = this._readData(); // a consulta demora: a cota dela, e um voo posto ou tirado enquanto isso, ficam
     const i = saved.voos.findIndex((x) => x.id === id);
-    if (i >= 0) saved.voos[i] = { ...saved.voos[i], ...(st ? { status: v.status, avisado: v.avisado } : {}) };
+    if (i >= 0) saved.voos[i] = { ...saved.voos[i], procurado: v.procurado, ...(st ? { status: v.status, avisado: v.avisado } : {}) };
     this._writeData(saved);
     return { voo: v, alertas: alerts, cache: false };
   }
