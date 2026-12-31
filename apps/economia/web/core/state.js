@@ -10,7 +10,7 @@ import { qtyOf } from "../screens/compare.js";
 import { storeKey } from "../screens/stores.js";
 import { html } from "../shared/lit.js";
 import { NAME } from "../shared/text-sizes.js";
-import { arr } from "./boot.js";
+import { EX, arr } from "./boot.js";
 import { COPY_NUMBERS, FREE_NUMBERS, HISTORY_NUMBERS, VOICE_NUMBERS } from "../shared/number-field.js";
 
 export function sourceLink(u){ return /^https?:\/\//.test(u || '') ? html`<a href="${u}" target="_blank" rel="noopener">fonte</a>` : ''; }
@@ -46,7 +46,15 @@ export var D, state, G = {}, STORE = {}, TWIN_ONE = {}, MODE = 'exemplo', exampl
 export function setUser(v) { return (user = v); }
 export function setMODE(v) { return (MODE = v); }
 export function setSample(v) { return (example = v); }
-export function setD(v) { return (D = v); }
+export function setD(v) { return (D = withEveryKind(v)); }
+// Os tipos de loja que nenhuma busca trouxe entram vazios: a busca só devolve os marcados, e o desmarcado sumia do Onde, sem volta
+function withEveryKind(offers){
+  var kinds = EX.categorias, list = offers.categorias, at = function(k){ return list.findIndex(function(c){ return c.id === k.id; }); };
+  kinds.forEach(function(k, i){
+    if (at(k) < 0) list.splice(Math.max(-1, ...kinds.slice(0, i).map(at)) + 1, 0, {id:k.id, nome:k.nome, singular:k.singular, redes:[], lojas:[], cupons:[], ofertas:[], contas:[]});
+  });
+  return offers;
+}
 export function setState(v) { return (state = v); }
 // o id desta página aberta, no Salvar e na cor (X-Pagina); o servidor sabe que a revisão de antes foi dela e só recusa (409) o Salvar com a
 // revisão velha quando outro aparelho gravou no meio

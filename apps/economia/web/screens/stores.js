@@ -136,11 +136,7 @@ function countWithoutSource(cats){
   return n;
 }
 function storeKinds(){  // os tipos ligados em Configurações › Casa › Onde
-  var active = D.categorias.filter(function(c){ return state.categorias.indexOf(c.id) >= 0; });
-  // A aba Online antes da primeira busca com ela (os marketplaces se escolhem na lista dela)
-  if (state.categorias.indexOf('online') >= 0 && !active.some(function(c){ return c.id === 'online'; }))
-    active.push({id:'online', nome:'Online', singular:'Online', redes:[], lojas:[], ofertas:[], cupons:[], lista:[]});
-  return active;
+  return D.categorias.filter(function(c){ return state.categorias.indexOf(c.id) >= 0; });
 }
 const flyerNames = () => FLYERS.sites.map(s => s.nome).join(', ').replace(/, (?=[^,]*$)/, ' e ');
 // os sites de folhetos e, quando faz duas semanas que nenhum chega, o que a pessoa pode fazer (o none_since, no servidor)

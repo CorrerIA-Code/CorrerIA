@@ -33,7 +33,7 @@ RENDERS = """(o) => { const T = ECO_T, antes = {aba: T.ui.lojasAba, ia: T.state.
   if ('ia' in o) T.state.usar_ia = o.ia;
   if ('sem' in o) T.ONLY_UNSOURCED = o.sem;
   if ('termo' in o) T.STORE_TERM = o.termo;
-  if (o.semOnline) T.D.categorias = T.D.categorias.filter((c) => c.id !== 'online');
+  if (o.semOnline) T.setD({ ...T.D, categorias: T.D.categorias.filter((c) => c.id !== 'online') });
   if (o.so) T.D.categorias = T.D.categorias.map((c) => c.id !== o.so ? c : Object.assign({}, c, {lojas: c.lojas.filter((l) => l.preco_fonte && l.preco_fonte.como === 'site')}));
   try { T.renderStores();
     return {txt: document.getElementById('stores-cats').textContent.replace(/\\u00a0/g, ' '), abas: [...document.querySelectorAll('#stores-tabs button')].map((b) => b.textContent),
