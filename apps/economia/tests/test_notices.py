@@ -381,6 +381,23 @@ class ItemPriceDropped(Base):
         self.assertEqual(self.search("2026-12-22", cafe=15), ["Café 500 g"], "uma semana sem o preço baixo: avisa outra vez")
         self.assertEqual(self.search("2027-01-20", cafe=15), [], "o mesmo preço, buscado um mês depois")
 
+    def test_os_prazos_no_dia_exato(self):
+        """Faz 7 dias que não se via o preço baixo: avisa outra vez nesse dia, e não na véspera. E 3 dias de preço, com o de hoje, já bastam."""
+        S = self.S
+        self.assemble()
+        for day, says in (("2026-12-18", []), ("2026-12-19", ["Café 500 g"])):
+            with self.subTest(day=day):
+                S.write_json(S.DROPPED, {})
+                self.history_log(cafe=20)
+                self.assertEqual(self.search("2026-12-12", cafe=15), ["Café 500 g"])
+                self.assertEqual(self.search("2026-12-13", cafe=20), [])
+                self.assertEqual(self.search(day, cafe=15), says)
+        for before, says in ((1, []), (2, ["Café 500 g"])):
+            with self.subTest(before=before):
+                S.write_json(S.DROPPED, {})
+                S.write_json(S.DAY_PRICES, {"cafe 500 g": {"nome": "Café 500 g", "dias": {f"2026-12-0{d}": [20, "Mercado Azul Exemplo"] for d in range(1, before + 1)}}})
+                self.assertEqual(self.search("2026-12-12", cafe=10), says)
+
     def test_quem_nao_entra(self):
         S = self.S
         self.history_log(cafe=20, leite=5, arroz=30, azeite=40)
