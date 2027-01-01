@@ -216,7 +216,7 @@ class TestRoutes(unittest.TestCase):
 
     def test_a_newer_one_is_used_at_once(self):
         old = tables.TABLES.table(tables.TAX)
-        new = {**BUNDLED, "updated": "2027-06-01", "data": {**table(), "fixa": {**table()["fixa"], "fii": [{"desde": "2005-01-01", "aliquota": 17}]}}}
+        new = {**BUNDLED, "updated": "2099-06-01", "data": {**table(), "fixa": {**table()["fixa"], "fii": [{"desde": "2005-01-01", "aliquota": 17}]}}}
         others = [name for name in tables.TABLES.valid if name != tables.TAX]  # as outras chegam como estão
         site = FakeServer({"/investment-tax.json": (200, new), **{f"/{name}.json": (200, tables.TABLES.table(name)) for name in others}})
 
@@ -227,9 +227,9 @@ class TestRoutes(unittest.TestCase):
             for name in tables.TABLES.valid:
                 os.remove(os.path.join(tables.TABLES.saved, f"{name}.json"))
         self.addCleanup(restore)
-        with mock.patch.object(tables.TABLES, "base", site.url), mock.patch.object(tables.TABLES, "clock", lambda: 1811851200):  # 01/06/2027
+        with mock.patch.object(tables.TABLES, "base", site.url), mock.patch.object(tables.TABLES, "clock", lambda: 4083998400):  # 01/06/2099
             got = tables.refresh_now()
-        self.assertEqual((got["changed"], got["failed"], got["tables"][0]["conferida"]), (["Imposto dos investimentos"], 0, "2027-06-01"))
+        self.assertEqual((got["changed"], got["failed"], got["tables"][0]["conferida"]), (["Imposto dos investimentos"], 0, "2099-06-01"))
         self.assertEqual(tax.tax_bands({"tipo": "fii"}), [[None, 17]])
 
 

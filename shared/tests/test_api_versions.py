@@ -60,8 +60,8 @@ class ApiVersionsTest(unittest.TestCase):
         for value, now in (("v2", "v2"), ("v2@exemplo.org/v1", "v1"), ("../v2", "v1"), ("", "v1")):
             with self.subTest(value), tempfile.TemporaryDirectory() as saved:
                 with open(os.path.join(saved, f"{V.TABLE}.json"), "w", encoding="utf-8") as f:
-                    json.dump({**table, "updated": "2027-01-15", "data": {**DATA, "anthropic": value}}, f)
-                tables = live_tables.LiveTables({V.TABLE: V.check_table}, bundled, saved, clock=lambda: 1_800_000_000)
+                    json.dump({**table, "updated": "2099-01-15", "data": {**DATA, "anthropic": value}}, f)
+                tables = live_tables.LiveTables({V.TABLE: V.check_table}, bundled, saved, clock=lambda: 4_072_161_600)
                 V.use_table(tables.data(V.TABLE))
                 self.assertEqual(V.address("anthropic", "https://api.anthropic.com/{v}/messages"), f"https://api.anthropic.com/{now}/messages")
 

@@ -36,8 +36,8 @@ describe("the version of each outside service", () => {
     const saved = fs.mkdtempSync(path.join(os.tmpdir(), "versoes-"));
     t.after(() => fs.rmSync(saved, { recursive: true }));
     for (const [value, now] of [["v2", "v2"], ["v2@exemplo.org/v1", table.data.brasilapi_holidays]]) {
-      fs.writeFileSync(path.join(saved, `${TABLE}.json`), JSON.stringify({ ...table, updated: "2027-01-15", data: { ...table.data, brasilapi_holidays: value } }));
-      const tables = new LiveTables({ valid: { [TABLE]: checkApiVersions(["brasilapi_holidays"]) }, bundled: folder, saved, log: { info() {}, warn() {} }, clock: () => Date.UTC(2027, 0, 20) });
+      fs.writeFileSync(path.join(saved, `${TABLE}.json`), JSON.stringify({ ...table, updated: "2099-01-15", data: { ...table.data, brasilapi_holidays: value } }));
+      const tables = new LiveTables({ valid: { [TABLE]: checkApiVersions(["brasilapi_holidays"]) }, bundled: folder, saved, log: { info() {}, warn() {} }, clock: () => Date.UTC(2099, 0, 20) });
       useApiVersions(tables.data(TABLE));
       assert.equal(apiVersion("brasilapi_holidays"), now, value);
     }

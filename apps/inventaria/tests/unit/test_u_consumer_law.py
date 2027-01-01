@@ -38,7 +38,7 @@ class TestConsumerLaw(UnitBase):
         self.addCleanup(site.server_close)
         self.addCleanup(site.shutdown)
         self.all = tables.LIMITS.tables
-        for target, name, value in ((self.all, "base", f"http://127.0.0.1:{site.server_address[1]}"), (self.all, "clock", lambda: 1830000000), (internet, "LOCAL_TEST_NETWORK", True)):
+        for target, name, value in ((self.all, "base", f"http://127.0.0.1:{site.server_address[1]}"), (self.all, "clock", lambda: 4099896000), (internet, "LOCAL_TEST_NETWORK", True)):
             patch = mock.patch.object(target, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -55,7 +55,7 @@ class TestConsumerLaw(UnitBase):
         payment_codes.use_table(self.all.data("payment-codes"))
 
     def publish(self, data, name="consumer-law"):
-        Site.table = {"name": name, "updated": "2027-12-01", "source": "https://exemplo.test/lei", "data": data}
+        Site.table = {"name": name, "updated": "2099-12-01", "source": "https://exemplo.test/lei", "data": data}
         return tables.LIMITS.refresh_now()
 
     def test_the_law_of_today(self):
@@ -80,7 +80,7 @@ class TestConsumerLaw(UnitBase):
     def test_a_new_law_counts_at_once(self):
         self.assertEqual(return_period.due_date("2026-10-27", "", DAY), ("defeito", "2027-01-25", 82))
         done = self.publish({**LAW, "desistir": 14, "reclamar_duravel": 120})
-        self.assertEqual((done["changed"], done["failed"], done["tables"][0]["conferida"]), (["Prazos do Código do Consumidor"], len(self.all.valid) - 1, "2027-12-01"), "as outras não vieram, e a da lei vale")
+        self.assertEqual((done["changed"], done["failed"], done["tables"][0]["conferida"]), (["Prazos do Código do Consumidor"], len(self.all.valid) - 1, "2099-12-01"), "as outras não vieram, e a da lei vale")
         self.assertEqual(return_period.due_date("2026-10-27", "", DAY), ("devolver", "2026-11-10", 6))
         self.assertEqual(return_period.due_date("2026-10-01", "", DAY), ("defeito", "2027-01-29", 86))
 

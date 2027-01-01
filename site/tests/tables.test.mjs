@@ -20,7 +20,7 @@ const withRow = (row, data = structuredClone(BUNDLED.data)) => (data.servicos.pu
 function open(t, answer, which = TABLE) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "tabelas-")), log = [], asked = [];
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
-  const clock = { now: Date.parse("2027-01-02T12:00:00Z") };
+  const clock = { now: Date.parse("2099-01-02T12:00:00Z") }; // longe: a tabela nova é sempre mais nova que a que veio com o site
   const get = async (url) => {
     if (!url.endsWith(`/${which}.json`)) return reply(JSON.parse(read(`app/tables/${path.basename(url)}`)));
     asked.push(url);
@@ -47,7 +47,7 @@ test("um servidor novo só entra dentro do domínio de um navegador conhecido", 
 });
 
 test("a tabela nova vale sem reiniciar; a ruim e a que não veio deixam a de antes", async (t) => {
-  let table = { ...BUNDLED, updated: "2027-01-01", data: withRow({ dono: "google", servidor: "push.google.com" }) };
+  let table = { ...BUNDLED, updated: "2099-01-01", data: withRow({ dono: "google", servidor: "push.google.com" }) };
   const c = open(t, () => reply(table));
   assert.ok(!c.tables.isPushService("push.google.com"));
   assert.deepEqual(await c.tables.refresh(), { changed: [TABLE], failed: [] });
@@ -56,10 +56,10 @@ test("a tabela nova vale sem reiniciar; a ruim e a que não veio deixam a de ant
   assert.deepEqual(await c.tables.refresh(), { changed: [], failed: [] }, "uma vez por dia");
   assert.equal(c.asked.length, 1);
   c.clock.now += 24 * 3600000;
-  table = { ...table, updated: "2027-01-02", data: withRow({ dono: "google", servidor: "push.exemplo.com" }) };
+  table = { ...table, updated: "2099-01-02", data: withRow({ dono: "google", servidor: "push.exemplo.com" }) };
   assert.deepEqual((await c.tables.refresh()).failed, [TABLE]);
   assert.ok(c.tables.isPushService("push.google.com") && !c.tables.isPushService("push.exemplo.com"));
-  assert.match(c.log.at(-1), /fica a de 2027-01-01/);
+  assert.match(c.log.at(-1), /fica a de 2099-01-01/);
   assert.ok(createTables(c.folder, () => {}, { clock: () => c.clock.now }).isPushService("push.google.com"), "depois de reiniciar, a baixada continua");
   fs.writeFileSync(path.join(c.folder, "tabelas", `${TABLE}.json`), "{");
   assert.ok(createTables(c.folder, () => {}).isPushService("fcm.googleapis.com"), "a cópia estragada não derruba o site");
@@ -76,7 +76,7 @@ test("o site confere a tabela ao ligar", async (t) => {
 test("a versão da API de cada serviço de fora vem da tabela", async (t) => {
   const bundled = JSON.parse(read(`app/tables/${VERSIONS}.json`));
   const data = { ...bundled.data, google_calendar: "v4", microsoft_graph: "v2.0", open_meteo: "v2", open_meteo_geocoding: "v3", openweather: "3.0", weatherapi: "v5" };
-  const c = open(t, () => reply({ ...bundled, updated: "2027-01-01", data }), VERSIONS);
+  const c = open(t, () => reply({ ...bundled, updated: "2099-01-01", data }), VERSIONS);
   const versions = () => ["google_calendar", "google_tasks", "microsoft_graph"].map(apiVersion);
   t.after(() => useApiVersions(bundled.data));
   assert.deepEqual(versions(), ["v3", "v1", "v1.0"]);
@@ -94,14 +94,14 @@ test("uma versão estranha na tabela não entra", async (t) => {
   for (const bad of ["", "3", "v3beta", "v3/x", "v3\n", "https://exemplo.org", 3, null]) assert.throws(() => check({ ...bundled.data, google_tasks: bad }), String(bad));
   for (const bad of ["v2.5", "2.5@exemplo.org", "", 2.5]) assert.throws(() => check({ ...bundled.data, openweather: bad }), String(bad));
   for (const bad of [null, [], {}]) assert.throws(() => check(bad));
-  const c = open(t, () => reply({ ...bundled, updated: "2027-01-01", data: { ...bundled.data, weatherapi: "v1@exemplo.org/v1" } }), VERSIONS);
+  const c = open(t, () => reply({ ...bundled, updated: "2099-01-01", data: { ...bundled.data, weatherapi: "v1@exemplo.org/v1" } }), VERSIONS);
   assert.deepEqual((await c.tables.refresh()).failed, [VERSIONS]);
   assert.equal(apiVersion("weatherapi"), bundled.data.weatherapi, "fica a que veio com o site");
 });
 
 test("os motivos de recusa do Google vêm da tabela", async (t) => {
   const bundled = JSON.parse(read(`app/tables/${ERRORS}.json`)), google = bundled.data.google;
-  const c = open(t, () => reply({ ...bundled, updated: "2027-01-01", data: { ...bundled.data, google: { ...google, limite: ["motivoNovo"] } } }), ERRORS);
+  const c = open(t, () => reply({ ...bundled, updated: "2099-01-01", data: { ...bundled.data, google: { ...google, limite: ["motivoNovo"] } } }), ERRORS);
   t.after(() => useServiceErrors(bundled.data));
   const groups = () => [{ errors: [{ reason: "quotaExceeded" }] }, { errors: [{ reason: "motivoNovo" }] }, { status: "SERVICE_DISABLED" }, { details: [null, { reason: "ACCESS_TOKEN_SCOPE_INSUFFICIENT" }] }, { code: 403 }, {}].map(refusalGroup);
   assert.deepEqual(groups(), ["limite", "", "desligada", "permissao", "", ""]);
@@ -120,7 +120,7 @@ test("os fusos do Windows e os códigos do WeatherAPI: o que a tabela diz vale n
   t.after(() => (useZones(zones.data), useWeather(weather.data)));
   assert.deepEqual([fromWeatherApi(1117), fromWeatherApi(1301), fromWeatherApi("constructor")], ["snowy", "cloudy", "cloudy"], "o que ninguém conhece não vira chuva");
   const newOne = structuredClone(weather);
-  Object.assign(newOne, { updated: "2027-01-02" }).data.weatherapi["1301"] = "hail";
+  Object.assign(newOne, { updated: "2099-01-02" }).data.weatherapi["1301"] = "hail";
   const { tables, clock } = open(t, () => reply(newOne), WEATHER);
   clock.now += 25 * 3600000;
   await tables.refresh();
@@ -135,7 +135,7 @@ test("quantos itens pedir por página do Google e do Outlook: o que a tabela diz
   const limits = JSON.parse(read(`app/tables/${SIZES}.json`));
   t.after(() => usePageSizes(limits.data));
   const newOne = structuredClone(limits);
-  Object.assign(newOne, { updated: "2027-01-02" }).data.por_pagina.google_agenda_inteira = 1000;
+  Object.assign(newOne, { updated: "2099-01-02" }).data.por_pagina.google_agenda_inteira = 1000;
   const { tables, clock } = open(t, () => reply(newOne), SIZES);
   assert.equal(perPage("google_agenda_inteira"), 2500);
   clock.now += 25 * 3600000;
