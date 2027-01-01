@@ -255,7 +255,7 @@ def _tool_price_history(a, cfg, of):
 
 def fetch_correria_now(a):
     """Economia_buscar_agora: o Buscar da tela (ou só de alguns itens da lista), em segundo plano."""
-    target, args, the_what = search_run.fetch, (), "a busca de ofertas e de preços"
+    target, args, the_what, rest = search_run.fetch, (), "a busca de ofertas e de preços", ""
     requests = a.get("itens")
     if requests is not None:
         name_list = {text.norm(n): n for n in shopping_list.list_names(config.raw_config())}
@@ -263,6 +263,8 @@ def fetch_correria_now(a):
         if not items:
             raise schema.ToolError("Nenhum desses itens está na lista. Veja os nomes em economia_lista.")
         target, args, the_what = queue.search_items, (items[:focused.MAX_FOCUSED],), "a busca de " + ", ".join(items[:focused.MAX_FOCUSED])
+        if len(items) > focused.MAX_FOCUSED:
+            rest = f" Ficaram de fora {len(items) - focused.MAX_FOCUSED}, porque são até {focused.MAX_FOCUSED} por vez: {', '.join(items[focused.MAX_FOCUSED:])}. Peça estes depois."
     if not config.raw_config().get("cep"):
         raise schema.ToolError("Falta o CEP da casa: salve em Configurações › Casa, no EconomIA, antes de buscar.")
     if search_prompts.no_place_to_fetch(config.raw_config()):
@@ -274,8 +276,8 @@ def fetch_correria_now(a):
     else:
         now_ = queue.request_search("tudo") == "agora"
     if not now_:
-        return f"Pus {the_what} na fila: começa quando a busca de agora terminar. O resultado vem em economia_lista e economia_preco."
-    return f"Comecei {the_what}. Leva alguns minutos; o resultado vem em economia_lista e economia_preco."
+        return f"Pus {the_what} na fila: começa quando a busca de agora terminar. O resultado vem em economia_lista e economia_preco." + rest
+    return f"Comecei {the_what}. Leva alguns minutos; o resultado vem em economia_lista e economia_preco." + rest
 
 
 def _tool_indices(a, cfg, of):

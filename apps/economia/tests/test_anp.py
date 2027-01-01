@@ -94,8 +94,8 @@ class Module(Base):
                          ["etanol", "gasolina", "gasolina aditivada", "diesel s10", "gnv", "", ""])
         self.assertEqual((A.product_name("diesel s10"), A.product_name("glp")), ("Diesel S10", "Glp"))
         self.assertEqual((A._price("6.190,00"), A._price("5.99"), A._price("0,01")), (0.0, 5.99, 0.0))
-        many_list = [HDR] + [row("EXEMPLÓPOLIS", "ES", f"POSTO {i}", "RUA", "CENTRO", "GASOLINA", "23/11/2026", "6,00") for i in range(A.MAX_LINES + 5)]
-        self.assertEqual(len(A.read(many_list, "Exemplópolis", "ES")), A.MAX_LINES)
+        many_list = [HDR] + [row("EXEMPLÓPOLIS", "ES", f"POSTO {i}", "RUA", "CENTRO", "GASOLINA", "23/11/2026", "6,00") for i in range(5000)]
+        self.assertEqual(len(A.read(many_list, "Exemplópolis", "ES")), 5000, "a cidade grande vinha só até a linha 3.000, sem dizer")
 
     def test_the_files_the_page_points_to(self):
         A, page = self.S.anp, "https://www.gov.br/anp/precos"

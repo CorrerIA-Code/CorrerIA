@@ -119,7 +119,7 @@ def _tool_itinerary(a, cfg, of):
                   + (f"; com o desconto fixo de {', '.join(discounts)}" if discounts else "") + "):")
     missing, nas = restock.names_to_buy(cfg), {info[r]["nome"] for r in stores}
     stale = any(p.get("visto") and p["loja"] in nas for i in export.list_data(cfg, of)[0] if text.norm(i["produto"]) in missing for p in i["precos"])
-    rows += [f'- {info[r]["nome"]}: {t["itens"]} {"item" if t["itens"] == 1 else "itens"}, {money.br_price(t["total"])}' + (f' ({n - t["itens"]} sem preço nela)' if n > t["itens"] else "") for r, t in order[:15]]
+    rows += [f'- {info[r]["nome"]}: {t["itens"]} {"item" if t["itens"] == 1 else "itens"}, {money.br_price(t["total"])}' + (f' ({n - t["itens"]} sem preço nela)' if n > t["itens"] else "") for r, t in order]
     if stale:
         rows.append("Alguns preços são de antes da última busca: o dia de cada um está em economia_lista.")
     lim = month_limit.grocery_limit(cfg)
