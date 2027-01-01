@@ -520,6 +520,8 @@ O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, quantos couberem nu
 
 **Adicionar mais**, embaixo dos arquivos, abre o mesmo de novo. No app do Home Assistant no Android, a galeria entrega um arquivo por vez: escolha um e toque em **Adicionar mais**. No computador, o **Ctrl+V** com uma foto ou um PDF copiado também anexa; um texto colado vai para a caixa. Na conversa fica só o nome do arquivo.
 
+As células copiadas de uma planilha entram na caixa como texto.
+
 A IA olha o arquivo para responder e pode propor adicionar às listas o que vê.
 
 **Falar na Conversa**: com a caixa vazia, o botão redondo da direita é o microfone; quando você escreve, ele vira o Enviar. Ouvindo, ele vira o **Pronto**, e o clipe dá lugar ao **Cancelar**, que para sem mandar nada. Com um arquivo anexado, o **Falar** fica ao lado do **Enviar**, e o que você fala vai junto.

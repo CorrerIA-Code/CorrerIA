@@ -27,13 +27,21 @@ export const chatOpen = () => !!(UI.quick || UI.editing || UI.menu);
 export const onCellphone = () => typeof matchMedia === "function" && matchMedia("(hover: none) and (pointer: coarse)").matches;
 
 
+/** O texto copiado junto com os arquivos: as células de uma planilha vêm também como imagem. O nome dos próprios arquivos, que alguns aparelhos põem, não conta. */
+function textWith(data, files) {
+  const text = ((data.getData && data.getData("text/plain")) || "").trim();
+  const names = Array.from(files, (f) => f.name);
+  return text.split(/\s*\n\s*/).every((x) => names.includes(x.split(/[\\/]/).pop())) ? "" : text;
+}
+
 /**
  * as fotos e os PDFs colados (Ctrl+V) vão como os do clipe (sem fonte antes, o Adicionar mais abre os arquivos). Devolve os arquivos, e o evento não
- * segue para a caixa; sem arquivo, null, e o texto colado vai para a caixa, como sempre.
+ * segue para a caixa; sem arquivo ou com um texto junto, null, e o texto colado vai para a caixa, como sempre.
  */
 export function pastedChat(ev) {
-  const l = Array.from((ev && ev.clipboardData && ev.clipboardData.files) || []).filter((f) => /^image\//.test(f.type) || f.type === "application/pdf");
-  if (!l.length) return null;
+  const data = (ev && ev.clipboardData) || {};
+  const l = Array.from(data.files || []).filter((f) => /^image\//.test(f.type) || f.type === "application/pdf");
+  if (!l.length || textWith(data, data.files)) return null;
   ev.preventDefault();
   if (!UI.fonte) UI.fonte = "arquivo";
   return l;
