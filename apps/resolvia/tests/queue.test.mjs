@@ -615,8 +615,8 @@ describe("quem manda, e quando", () => {
 });
 
 describe("os cartões da Conversa", () => {
-  const chats = (actions) => {
-    const p = phone();
+  const chats = (actions, home) => {
+    const p = phone(home);
     const c = Object.assign(new (ChatMixin(p.constructor))(), p);
     openItems.push(c);
     c.poeHass = p.poeHass;
@@ -624,7 +624,7 @@ describe("os cartões da Conversa", () => {
     c.casa = p.casa;
     for (const id of [HOME, ALEXA]) c._setItems(id, structuredClone(p.casa.itens[id]));
     globalThis.sessionStorage ??= { getItem: () => null, setItem() {} };
-    c._setChat({ messages: [{ role: "ia", text: "", actions }] });
+    if (actions) c._setChat({ messages: [{ role: "ia", text: "", actions }] });
     c.states = () => c._chatState().messages[0].actions.map((a) => [a.state, a.note]);
     return c;
   };
@@ -637,6 +637,26 @@ describe("os cartões da Conversa", () => {
     c.recusa = null;
     await c._chatDo(0, 0);
     assert.deepEqual([c.states(), names(c.casa).filter((x) => x === "Comprar pão").length], [[["done", ""]], 1]);
+  });
+
+  it("a página recarregada com o Adicionar no meio: o botão volta, e outro toque não põe a tarefa em dobro", async () => {
+    const was = globalThis.sessionStorage;
+    const tab = new Map();
+    globalThis.sessionStorage = { getItem: (k) => tab.get(k) ?? null, setItem: (k, v) => tab.set(k, v), removeItem: (k) => tab.delete(k) };
+    try {
+      const c = chats([{ tipo: "adicionar", lista: HOME, nome: "Casa", item: "Comprar pão", prazo: null, state: "todo" }]);
+      let onReload = null; // o que a aba tinha guardado quando o pedido saiu: é com isso que a página recarregada abre
+      c.recusa = (t) => (t === "add_item" && (onReload = new Map(tab)), null);
+      await c._chatDo(0, 0);
+      tab.clear();
+      for (const [k, v] of onReload) tab.set(k, v);
+      const again = chats(null, c.casa);
+      assert.deepEqual(again.states(), [["todo", ""]]);
+      await again._chatDo(0, 0);
+      assert.deepEqual([again.states(), names(c.casa).filter((x) => x === "Comprar pão").length], [[["done", ""]], 1]);
+    } finally {
+      globalThis.sessionStorage = was;
+    }
   });
 
   it("o Concluir que o Home Assistant recusou não aparece como feito", async () => {

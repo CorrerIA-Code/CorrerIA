@@ -1,5 +1,5 @@
 // frontend/src/shared/ai-memory.js (igual nos três apps em Lit): o AiMemoryMixin, o cartão Memória da IA das Integrações.
-// Ler de novo só depois de meio minuto, o aviso quando gravar falha (e o silêncio quando só ler falha), o campo que
+// Ler de novo só depois de meio minuto, o aviso quando gravar falha, a frase no cartão quando ler falha, o campo que
 // esvazia depois de guardar e o que vem do servidor sem a lista. Frases inventadas.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -49,16 +49,35 @@ describe("Memória da IA: o cartão (MemoriaIaMixin)", () => {
     assert.equal(c._memIa.lista.length, 1, "e o que já tinha fica enquanto lê");
   });
 
-  it("ler que falha fica quieto; gravar que falha avisa", async () => {
+  it("ler que falha é dito no cartão, com o Tentar de novo; gravar que falha avisa", async () => {
     const c = new Card({ get: new Error("sem rede"), add: new Error("A memória está cheia"), del: new Error("") });
     assert.equal(await c._aiMemoryFrom("get"), false);
-    assert.deepEqual(c.avisos, [], "ler: sem aviso");
+    assert.deepEqual([c.avisos, c.desenhos], [[], 1], "ler: sem aviso por cima da tela; o cartão diz");
     c.campo.value = "Beto não come glúten";
     await c._aiMemoryAdd();
     assert.equal(c.campo.value, "Beto não come glúten", "falhou: o texto fica no campo");
     await c._aiMemoryDel("f9");
     assert.deepEqual(c.avisos, ["A memória está cheia", "Não consegui salvar"]);
-    assert.equal(c.desenhos, 0);
+    assert.equal(c.desenhos, 1);
+  });
+
+  it("a lista que não veio: a frase da família, o botão lê de novo, e a que já tinha chegado continua", async () => {
+    const c = new Card({ get: Object.assign(new Error("Failed"), { code: "disconnected" }) });
+    c._aiMemoryLoad();
+    await new Promise((r) => setImmediate(r));
+    assert.match(text(c._renderAiMemory()), /Sem conexão com o Home Assistant\. ?Tentar de novo/);
+    assert.equal(c.pedidos.length, 1, "desenhar de novo não pede de novo");
+    c.respostas.get = { lista: [{ id: "f1", texto: "A feira é no sábado" }], max: 1000 };
+    click(c._renderAiMemory(), "Tentar de novo");
+    c._renderAiMemory();
+    await new Promise((r) => setImmediate(r));
+    const t = text(c._renderAiMemory());
+    assert.match(t, /A feira é no sábado/);
+    assert.doesNotMatch(t, /Tentar de novo/);
+    c.respostas.get = new Error("o app não respondeu");
+    await c._aiMemoryFrom("get");
+    assert.match(text(c._renderAiMemory()), /A feira é no sábado/);
+    assert.doesNotMatch(text(c._renderAiMemory()), /Tentar de novo|não respondeu/, "a lista de antes vale mais do que a frase");
   });
 
   it("guardar esvazia o campo e avisa; apagar avisa", async () => {

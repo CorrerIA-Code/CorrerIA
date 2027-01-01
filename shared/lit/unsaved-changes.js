@@ -3,7 +3,8 @@
 // pergunta continua editando; o Voltar de novo fecha sem salvar. O Voltar já tirou a entrada da janela quando o app fica sabendo: o app volta para
 // ela com o history.forward, que não cria entrada nova (uma entrada posta sem um toque o Chrome pula, e o Voltar seguinte sairia do app). Arquivo
 // igual nos três apps em Lit. Quem usa tem o _sheet, o _form, o _closeSheet e diz, em _storeSave(sheet), o que salva cada
-// janela guardada (o nome do método), ou nada para as outras.
+// janela guardada (o nome do método), ou nada para as outras. O link que chega de fora com a janela aberta (_fromOutside) pergunta também, e abre
+// depois da resposta.
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { icon } from "../helpers/icon.js";
 
@@ -26,12 +27,14 @@ export const storeStyles = `
   .leave-box .leave-save { background: var(--action, #1a7f37); border: 0; color: #fff; }
 `;
 
+const waits = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const signal = (f, keys) => JSON.stringify(keys.map((k) => (f ? f[k] : undefined)));
 
 export const StoreMixin = (Base) =>
   class extends Base {
     /** Ao abrir uma janela: guarda o que estava no formulário (só as janelas com Salvar). */
     _storeOpened() {
+      this._goAfter = null;
       const f = this._form;
       if (!this._sheet || !f || !this._storeSave(this._sheet)) {
         this._stores = null;
@@ -50,12 +53,58 @@ export const StoreMixin = (Base) =>
 
     /** O X, o Cancelar e o toque fora da janela: com mudança, a pergunta; sem, fecha. */
     _requestClose() {
-      if (this._hasChanged()) {
-        this._leaving = true;
-        this.requestUpdate();
-        return;
-      }
+      if (this._hasChanged()) return this._askToSave();
       this._closeSheet();
+    }
+
+    /** A pergunta aparece. go: o link de fora que espera a resposta. */
+    _askToSave(go = null) {
+      this._goAfter = go;
+      this._leaving = true;
+      this.requestUpdate();
+    }
+
+    /** A janela aberta é a de outro módulo, que pergunta por ela: cada app diz qual é a dele. */
+    _asksItself() {
+      return false;
+    }
+
+    /** Algo mudou na janela de baixo, coberta por uma que abriu de dentro dela. */
+    _parentChanged() {
+      const { form, guarda: g } = this._parentSheet || {};
+      return !!(g && form && signal(form, g.chaves) !== g.sinal);
+    }
+
+    /** A janela acabou de fechar, com a entrada dela fora do histórico, ou a de baixo voltou. */
+    async _windowSettles() {
+      const settled = () => (this._sheet ? !!this._stores : !(history.state && history.state.rvSheet));
+      for (let i = 0; i < 20 && !settled(); i++) await waits(30);
+    }
+
+    /** Um link de fora (o Home Assistant, o CorrerIA) que troca de tela. go o abre: na hora, ou depois da resposta se algo não foi salvo. */
+    async _fromOutside(go) {
+      if (this._asksItself()) {
+        this._goAfter = go;
+        this._requestClose();
+        while (this._asksItself()) await waits(100);
+        await this._windowSettles();
+        return this._goAfter === go ? this._fromOutside(go) : undefined; // outro link chegou enquanto isso: vale ele
+      }
+      if (!this._hasChanged() && this._parentChanged()) this._closesSub(); // a de baixo volta, com o que foi escrito nela
+      if (this._hasChanged()) return this._askToSave(go);
+      this._goAfter = null;
+      go();
+    }
+
+    /** O Descartar e o Salvar da pergunta. A janela fechou (ou a de baixo voltou): o link que esperava abre. Não deu para salvar: ela fica, e ele não. */
+    async _answers(answer) {
+      const go = this._goAfter;
+      const parent = this._parentSheet;
+      this._goAfter = null;
+      await answer();
+      if (!go) return;
+      await this._windowSettles();
+      if (!this._sheet || (parent && this._stores === parent.guarda)) await this._fromOutside(go);
     }
 
     /** No popstate, quando o Voltar tirou a entrada da janela: true quando a janela fica (a pergunta aparece ou some). */
@@ -73,6 +122,7 @@ export const StoreMixin = (Base) =>
         return false;
       }
       this._guardaPula = true;
+      this._goAfter = null;
       this._leaving = true;
       history.forward();
       setTimeout(() => {
@@ -101,6 +151,7 @@ export const StoreMixin = (Base) =>
       if (!this._leaving || !this._hasChanged()) return nothing;
       return html`<div class="leave-backdrop" @click=${(e) => {
         if (e.target === e.currentTarget) {
+          this._goAfter = null;
           this._leaving = false;
           this.requestUpdate();
         }
@@ -109,8 +160,8 @@ export const StoreMixin = (Base) =>
           <div class="leave-header"><span class="ic">${icon("circle-alert")}</span><h2 id="leave-t">Salvar as mudanças?</h2></div>
           <p>Você mudou e não salvou.</p>
           <div class="leave-bts">
-            <button class="leave-discard" @click=${() => this._leaveDiscard()}>${icon("x")}Descartar</button>
-            <button class="leave-save" @click=${() => this._leaveSave()}>${icon("check")}Salvar</button>
+            <button class="leave-discard" @click=${() => this._answers(() => this._leaveDiscard())}>${icon("x")}Descartar</button>
+            <button class="leave-save" @click=${() => this._answers(() => this._leaveSave())}>${icon("check")}Salvar</button>
           </div>
         </div>
       </div>`;

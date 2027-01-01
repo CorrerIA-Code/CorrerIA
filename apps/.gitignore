@@ -797,6 +797,7 @@
 /memoria/frontend/src/shared/open-path.js
 /memoria/frontend/src/shared/opening.html
 /memoria/frontend/src/shared/opening.js
+/memoria/frontend/src/shared/options-waiting.js
 /memoria/frontend/src/shared/phone-keyboard.js
 /memoria/frontend/src/shared/phrases.js
 /memoria/frontend/src/shared/rejected-field.js
@@ -1108,6 +1109,7 @@
 /resolvia/frontend/src/shared/open-path.js
 /resolvia/frontend/src/shared/opening.html
 /resolvia/frontend/src/shared/opening.js
+/resolvia/frontend/src/shared/options-waiting.js
 /resolvia/frontend/src/shared/phone-keyboard.js
 /resolvia/frontend/src/shared/phrases.js
 /resolvia/frontend/src/shared/rejected-field.js

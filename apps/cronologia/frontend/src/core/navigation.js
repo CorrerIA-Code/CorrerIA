@@ -256,6 +256,11 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     super._subStops();
   }
 
+  /** A janela do ResolvIA pergunta por ela. */
+  _asksItself() {
+    return this._sheet === "rvtodo";
+  }
+
   /** O X, o Cancelar, o toque fora e o Esc: numa janela aberta de dentro de outra, volta para ela; senão, o de sempre. */
   _requestClose() {
     if (this._sheet === "rvtodo") return this._rvClose(); // A janela do ResolvIA fecha por ela

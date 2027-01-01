@@ -26,25 +26,31 @@ export const OtherAppsMixin = (Base) => class extends Base {
       if (p === seen) return;
       seen = p;
       if (!p) return;
-      const m = /^\/bloco\/([a-z0-9]+)$/i.exec(p);
-      if (m) return this._ofBlock(m[1]);
-      // /novo/<tipo> (o Adicionar do CorrerIA sem o endereço da tela): o app, com a janela daquele tipo aberta
-      const nv = /^\/novo\/([a-z_]{1,20})$/.exec(p);
-      if (nv) return this._openNewKind(nv[1]);
-      // /folha/<id>, o Como se faz do ResolvIA e do CronologIA
-      const fl = /^\/folha\/([a-z0-9]+)$/i.exec(p);
-      if (fl) return this._fromSheet(fl[1]);
-      // /ir/<nome>/<nome>…, o caminho de uma tela pelos nomes (o «Como faço para…?» do CorrerIA), cada um com o encodeURIComponent
-      const cam = /^\/ir\/(.+)$/.exec(p);
-      if (cam) return void window.abreCaminho.ir(cam[1].split("/").map(decoded).filter(Boolean).slice(0, 8), this._screenMap());
-      const goTo = p === "/agora" ? "" : /^\/(blocos|buscar|mais|categorias|graficos|relatorio|sobre|config(\/(integracoes|dados|aparencia|opcoes))?)$/.test(p) ? p : null;
-      if (goTo !== null && goTo !== this._path) this._go(goTo);
+      const opens = this._linkOpener(p);
+      if (opens) this._fromOutside(opens);
     });
     try {
       window.parent.postMessage({ type: "home-assistant/subscribe-properties" }, "*");
     } catch {
       /* fora do Home Assistant */
     }
+  }
+
+  /** O que abre o endereço que veio, ou null (nada a trocar: a janela aberta fica). */
+  _linkOpener(p) {
+    const m = /^\/bloco\/([a-z0-9]+)$/i.exec(p);
+    if (m) return () => this._ofBlock(m[1]);
+    // /novo/<tipo> (o Adicionar do CorrerIA sem o endereço da tela): o app, com a janela daquele tipo aberta
+    const nv = /^\/novo\/([a-z_]{1,20})$/.exec(p);
+    if (nv) return () => this._openNewKind(nv[1]);
+    // /folha/<id>, o Como se faz do ResolvIA e do CronologIA
+    const fl = /^\/folha\/([a-z0-9]+)$/i.exec(p);
+    if (fl) return () => this._fromSheet(fl[1]);
+    // /ir/<nome>/<nome>…, o caminho de uma tela pelos nomes (o «Como faço para…?» do CorrerIA), cada um com o encodeURIComponent
+    const cam = /^\/ir\/(.+)$/.exec(p);
+    if (cam) return () => void window.abreCaminho.ir(cam[1].split("/").map(decoded).filter(Boolean).slice(0, 8), this._screenMap());
+    const goTo = p === "/agora" ? "" : /^\/(blocos|buscar|mais|categorias|graficos|relatorio|sobre|config(\/(integracoes|dados|aparencia|opcoes))?)$/.test(p) ? p : null;
+    return goTo !== null && goTo !== this._path ? () => this._go(goTo) : null;
   }
 
   /**

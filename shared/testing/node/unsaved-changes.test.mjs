@@ -216,3 +216,90 @@ it("guarda: o Descartar em vermelho e o Salvar no verde da ação principal", ()
   assert.match(storeStyles, /\.leave-discard \{[^}]*color: var\(--rv-late\)/);
   assert.match(storeStyles, /\.leave-save \{[^}]*background: var\(--action, #1a7f37\)[^}]*color: #fff/);
 });
+
+describe("guarda: o link de fora (o Home Assistant, o CorrerIA) com a janela aberta", () => {
+  const settled = () => new Promise((ok) => setTimeout(ok, 50));
+  const open = (Of = App) => {
+    newPage();
+    const app = new Of();
+    const went = [];
+    app.abrir("form", { title: "A" });
+    return { app, went, writes: () => (app._form = { title: "B" }), link: (name = "buscar") => app._fromOutside(() => went.push([name, app._sheet])) };
+  };
+
+  it("sem nada mudado, abre na hora", () => {
+    const { app, went, link } = open();
+    link();
+    assert.deepEqual([went, app._leaving], [[["buscar", "form"]], false]);
+  });
+
+  it("com mudança, a pergunta antes: Descartar fecha e o link abre; Salvar salva e o link abre", async () => {
+    for (const [name, saved] of [["Descartar", 0], ["Salvar", 1]]) {
+      const { app, went, writes, link } = open();
+      writes();
+      link();
+      assert.match(question(app), /^Salvar as mudanças\?/);
+      assert.deepEqual([went, app._sheet], [[], "form"], "a janela fica, com o que foi escrito");
+      tap(app, name);
+      await settled();
+      assert.deepEqual([went, app.salvou, app.fechou], [[["buscar", null]], saved, 1], name);
+    }
+  });
+
+  it("continuar editando desiste do link: o X de depois só fecha a janela", async () => {
+    const { app, went, writes, link } = open();
+    writes();
+    link();
+    const el = {};
+    buttonsOf(app._renderLeave())[0].fn({ target: el, currentTarget: el });
+    assert.deepEqual([app._leaving, app._form], [false, { title: "B" }]);
+    app._requestClose();
+    tap(app, "Descartar");
+    await settled();
+    assert.deepEqual([went, app._sheet], [[], null]);
+  });
+
+  it("o Salvar que não deu deixa a janela aberta, e o link não passa por cima", async () => {
+    const { app, went, writes, link } = open(class extends App { async _save() {} });
+    writes();
+    link();
+    tap(app, "Salvar");
+    await settled();
+    assert.deepEqual([went, app._sheet, app._form], [[], "form", { title: "B" }]);
+  });
+
+  it("a mudança está na janela de baixo: ela volta e pergunta", () => {
+    const { app, went, writes, link } = open();
+    writes();
+    app._parentSheet = { sheet: "form", form: app._form, guarda: app._stores };
+    app.abrir("sobre", {});
+    app._closesSub = () => {
+      const { sheet, form, guarda } = app._parentSheet;
+      Object.assign(app, { _parentSheet: null, _sheet: sheet, _form: form, _stores: guarda });
+      return true;
+    };
+    link();
+    assert.deepEqual([went, app._sheet], [[], "form"]);
+    assert.match(question(app), /^Salvar as mudanças\?/);
+  });
+
+  it("a janela de outro módulo pergunta por ela: o link espera ela fechar, e vale o último", async () => {
+    class Other extends App {
+      _asksItself() {
+        return this._sheet === "outro";
+      }
+      _requestClose() {
+        this.pediu = (this.pediu || 0) + 1;
+      }
+    }
+    const { app, went, link } = open(Other);
+    app.abrir("outro", null);
+    link("buscar");
+    link("listas");
+    await settled();
+    assert.deepEqual([went, app.pediu], [[], 2]);
+    app._sheet = null;
+    await new Promise((ok) => setTimeout(ok, 250));
+    assert.deepEqual(went, [["listas", null]]);
+  });
+});

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
 import { pastedChat } from "../frontend/src/shared/chat.js";
 
-const ev = (files) => ({ prevented: 0, clipboardData: { files }, preventDefault() { this.prevented++; } });
+const ev = (files, words = "") => ({ prevented: 0, clipboardData: { files, getData: (kind) => (kind === "text/plain" ? words : "") }, preventDefault() { this.prevented++; } });
 
 test("a foto e o PDF colados vão como os do clipe; o texto, para a caixa", () => {
   const photo = { name: "image.png", type: "image/png" };
@@ -18,6 +18,19 @@ test("a foto e o PDF colados vão como os do clipe; o texto, para a caixa", () =
   const two = ev([photo, xls, pdf]);
   assert.deepEqual(pastedChat(two), [photo, pdf]);
   assert.equal(two.prevented, 1);
+});
+
+test("as células copiadas de uma planilha, que vêm também como imagem, entram como texto", () => {
+  const photo = { name: "image.png", type: "image/png" };
+  const cells = ev([photo], "Arroz\t2\r\nFeijão\t1\r\n");
+  assert.equal(pastedChat(cells), null);
+  assert.equal(cells.prevented, 0, "o texto segue para a caixa");
+  assert.deepEqual(pastedChat(ev([photo], " \n")), [photo], "só espaço não é texto");
+  // alguns aparelhos põem o nome do arquivo copiado como texto: o que se quer é o arquivo
+  const pdf = { name: "conta de luz.pdf", type: "application/pdf" };
+  assert.deepEqual(pastedChat(ev([pdf], "conta de luz.pdf")), [pdf]);
+  assert.deepEqual(pastedChat(ev([pdf, photo], "/Users/ana/conta de luz.pdf\n/Users/ana/image.png")), [pdf, photo]);
+  assert.equal(pastedChat(ev([pdf], "conta de luz.pdf chegou hoje")), null);
 });
 
 test("a Conversa ouve o colar só aberta, livre e sem gravar", () => {

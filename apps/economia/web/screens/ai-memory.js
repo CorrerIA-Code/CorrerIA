@@ -4,6 +4,7 @@ import { $ } from "../core/boot.js";
 import { MODE } from "../core/state.js";
 import { cuts } from "../helpers/format.js";
 import { draw, html, chunks } from "../shared/lit.js";
+import { tryHere } from "./fuel.js";
 import { IC_L } from "./lists.js";
 import { memoryCost } from "../shared/memory-cost.js";
 
@@ -11,9 +12,16 @@ import { memoryCost } from "../shared/memory-cost.js";
 // escrever uma frase, ver a lista, apagar
 export var MEM = null;
 export function setMEM(v) { return (MEM = v); }
+// A lista que não veio: a frase e o Tentar de novo, no lugar dela; sem a frase, somem
+export function memoryMissing(txt){
+  var p = $('mem-missing');
+  p.textContent = txt || ''; p.hidden = !txt;
+  tryHere(p, txt ? 'memoria' : '');
+}
 export function renderMemory(){
   var ul = $('mem-list');
   if (!ul) return;
+  memoryMissing('');
   draw(chunks(((MEM && MEM.lista) || []).map(function(x){
     var t = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(x.em || '');
     var src = [t ? t[3] + '/' + t[2] + '/' + t[1] + ' ' + t[4] + ':' + t[5] : '', x.app, x.quem].filter(function(v){ return !!v; }).join(' · ');

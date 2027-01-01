@@ -212,9 +212,11 @@ describe("a escolha que o servidor não guardou", () => {
   const body = new RegExp(`\\n {2}(async ${name}\\(changes\\) \\{\\n[\\s\\S]*?\\n {2}\\})\\n`).exec(source)[1];
   async function withStore(response) {
     const { failedMsg, noConnection, NO_CONNECTION } = await import("../frontend/src/helpers/util.js");
+    // o CronologIA não tem: nele a chave volta sozinha (o _puts)
+    const { OptionsWaiting } = APP_NAME === "cronologia" ? {} : await import("../frontend/src/shared/options-waiting.js");
     const t = new Integrations({ [request]: response, aiStatus: READY_ONE, voiceStatus: { ready: true } });
-    t[name] = new Function("failedMsg", "noConnection", "NO_CONNECTION", `return ({ ${body} }).${name}`)(failedMsg, noConnection, NO_CONNECTION);
-    return Object.assign(t, { _prefsRemote: true, _prefs: { lists: {}, app: {} }, _data: { periods: {}, app: {} }, _setPrefs() {}, _tick() {}, _puts: () => () => {} });
+    t[name] = new Function("failedMsg", "noConnection", "NO_CONNECTION", "OptionsWaiting", `return ({ ${body} }).${name}`)(failedMsg, noConnection, NO_CONNECTION, OptionsWaiting);
+    return Object.assign(t, { _prefsRemote: true, _prefs: { lists: {}, app: {} }, _data: { periods: {}, app: {} }, _setPrefs() {}, _tick() {}, _puts: () => () => {}, _waitingOptions: () => new OptionsWaiting() });
   }
 
   it("diz que não salvou, sem dizer depois que atualizou", async () => {

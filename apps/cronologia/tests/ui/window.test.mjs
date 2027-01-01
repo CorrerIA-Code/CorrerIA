@@ -360,6 +360,34 @@ describe("1.151.0: /app/<slug>/novo/<tipo> (the CorrerIA without the tela): the 
     assert.equal(app._sheet, null);
   });
 
+  it("um link com a janela aberta: com algo escrito, «Salvar as mudanças?» antes; Descartar abre o link", async () => {
+    const { app, cr } = await build(null);
+    const link = (path) => cr.ordem({ type: "home-assistant/properties", route: { path } });
+    const question = () => draw(app).querySelector(".leave-box");
+    link("/novo/rotina");
+    draw(app);
+    assert.equal(app._sheet, "form");
+    link("/calendario");
+    await waits(0);
+    assert.deepEqual([app._sheet, app._path], [null, "/calendario"], "sem nada escrito, abre na hora");
+    for (const [path, kind] of [["/novo/remedio", "remedio"], ["/mais/rotinas", null], ["/buscar", null]]) {
+      link(""); // o endereço mudou
+      app._go("");
+      link("/novo/rotina");
+      draw(app);
+      app._setForm({ title: "Varrer a varanda" });
+      link(path);
+      assert.ok(question(), `${path}: pergunta`);
+      assert.deepEqual([app._sheet, app._form.title, app._path], ["form", "Varrer a varanda", ""], "a janela fica");
+      question().querySelector(".leave-discard").click();
+      for (let i = 0; i < 100 && app._leaving !== false; i++) await waits(10);
+      await waits(50);
+      draw(app);
+      if (kind) assert.deepEqual([app._form.kind, app._form.title || ""], [kind, ""], "a janela do link, vazia");
+      else assert.deepEqual([app._sheet, app._path === ""], [null, false], `${path}: abriu`);
+    }
+  });
+
   it("1.176.0: _relQuery e _loadReportChart montam parâmetros, cacheiam, tratam erro e resposta obsoleta", async () => {
     const { app } = await build();
     // padrão sem _relFiltro
