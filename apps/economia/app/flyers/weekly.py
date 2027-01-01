@@ -286,6 +286,14 @@ def keep_searched(cache):
         aggregators.flyers_lock.release()
 
 
+def _has_changed(a, f, today):
+    """O folheto que já foi lido e venceu é outro: o endereço sem número («folheto-semanal») é o mesmo toda semana. Só com a data, a da página da loja
+    ou a da página do folheto: sem ela, é o velho, que a IA não lê de novo."""
+    if not f.get("ate"):
+        aggregators.flyer_pages(a, f)
+    return (f.get("ate") or "") >= today and (f.get("de") or "") <= today
+
+
 def search_flyers(cfg, stores, only_stored=False, max_novas=None):
     """O folheto da semana das lojas. Devolve ([(categoria, parcial)], status por loja). max_novas: de quantas lojas a IA lê um folheto novo nesta busca (as
     outras ficam para a próxima); sem dizer, o das Opções."""
@@ -302,7 +310,7 @@ def search_flyers(cfg, stores, only_stored=False, max_novas=None):
         stale = (datetime.now(timezone.utc) - timedelta(days=8)).isoformat(timespec="seconds")
         for k in [k for k, v in items.items() if (v.get("ate") or "9999") < today or (not v.get("ate") and v.get("lido_em", "") < stale)]:
             if (items.pop(k).get("ate") or "9999") < today:
-                expired[k] = today  # Ainda no site, sem a data dele: não é lido de novo a cada busca
+                expired[k] = today  # Ainda no site: não é lido de novo a cada busca (o _has_changed vê se é outro)
         for k in [k for k, day in expired.items() if day < dates.day_of((datetime.now(timezone.utc) - timedelta(days=60)).isoformat())]:
             expired.pop(k)
         is_valid = cache.setdefault("_vale", {})
@@ -326,7 +334,9 @@ def search_flyers(cfg, stores, only_stored=False, max_novas=None):
             try:
                 state.SEARCH["etapa"] = "folheto · " + store["nome"]
                 a, _, cands = find_flyers(store, cache)
-                cands = [f for f in cands if f["id"] not in expired]
+                cands = [f for f in cands if f["id"] not in expired or _has_changed(a, f, today)]
+                for f in cands:
+                    expired.pop(f["id"], None)
                 if not cands:
                     st["erro"] = "Não achei folheto desta semana nos sites de encartes."
                 else:
