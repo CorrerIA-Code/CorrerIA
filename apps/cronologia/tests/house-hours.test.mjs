@@ -2,7 +2,7 @@
 // dos dois lados de cada limite são feitos à mão.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { chosenDays, cleanDayParts, cleanNotice, daysBefore, isNoticeTime, isQuiet, keptHour, MAX_BEFORE, snoozeOf, snoozeSaid } from "../rootfs/app/services/house-hours.js";
+import { chosenDays, cleanDayParts, cleanNotice, cleanQuiet, daysBefore, isNoticeTime, isQuiet, keptHour, MAX_BEFORE, quietOf, snoozeOf, snoozeSaid } from "../rootfs/app/services/house-hours.js";
 
 const at = (time, day = 29) => new Date(2026, 11, day, ...time.split(":").map(Number)).getTime();
 const goes = (which, chosen, times) => times.map((t) => isNoticeTime(which, chosen, at(t)));
@@ -60,5 +60,9 @@ describe("as horas em que a casa dorme, no minuto", () => {
   it("de uma noite para a outra, e de dia", () => {
     assert.deepEqual(sleeps({ de: "22:30", ate: "06:15" }, ["22:29", "22:30", "23:59", "00:00", "06:14", "06:15"]), [false, true, true, true, true, false]);
     assert.deepEqual(sleeps({ de: "13:05", ate: "14:50" }, ["13:04", "13:05", "14:49", "14:50"]), [false, true, true, false]);
+  });
+  it("mudar só o começo ou só o fim já vale; com um dos dois vazio, não", () => {
+    for (const one of [{ de: "22:00", ate: "08:00" }, { de: "23:00", ate: "07:00" }]) assert.deepEqual(cleanQuiet(one), one);
+    for (const half of [{ de: "", ate: "07:00" }, { de: "22:00", ate: "" }, { de: "22:00" }]) assert.deepEqual([cleanQuiet(half), quietOf(half, null)], [null, { de: "22:00", ate: "07:00" }], JSON.stringify(half));
   });
 });
