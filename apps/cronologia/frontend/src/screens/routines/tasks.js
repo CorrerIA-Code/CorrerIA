@@ -178,13 +178,13 @@ export const TasksMixin = (Base) =>
 
     /**
      * O X, o toque fora, o Esc e o Voltar: pede à janela do ResolvIA (ela fecha e avisa); antes do pronto, fecha direto. link: quem pede é um link que
-     * espera, e ela diz se a pessoa ficou («continua»).
+     * espera, e ela diz se a pessoa ficou («continua»). fora: foi o toque fora ou o Esc; com a pergunta dela aberta, a pessoa continua editando.
      */
-    _rvClose({ link = false } = {}) {
+    _rvClose({ link = false, fora: outside = false } = {}) {
       const q = this._rvq;
       if (!q || q.fim || !q.pronto) return this._rvEnd(q || { fim: false }, null);
       const board = this.renderRoot && this.renderRoot.querySelector(".sheet-rv iframe");
-      if (board && board.contentWindow) board.contentWindow.postMessage({ novo: "fechar", ...(link === true ? { link } : {}) }, location.origin);
+      if (board && board.contentWindow) board.contentWindow.postMessage({ novo: "fechar", ...(link === true ? { link } : {}), ...(outside ? { fora: true } : {}) }, location.origin);
       else return this._rvEnd(q, null);
       return Promise.resolve();
     }

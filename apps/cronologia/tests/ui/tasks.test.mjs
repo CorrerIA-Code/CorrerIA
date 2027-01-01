@@ -335,6 +335,8 @@ describe("tasks: the card of the Agora", () => {
       a._forgetsLink = () => forgot++;
       a._rvClose({ link: true });
       assert.deepEqual(posts.pop(), [{ novo: "fechar", link: true }, "http://casa"]);
+      a._rvClose({ fora: true });
+      assert.deepEqual(posts.pop(), [{ novo: "fechar", fora: true }, "http://casa"], "o toque fora e o Esc dizem que são eles");
       send({ novo: "continua" });
       assert.deepEqual([forgot, a._sheet], [1, "rvtodo"]);
       send({ novo: "salvo", nome: "Regar as plantas" });

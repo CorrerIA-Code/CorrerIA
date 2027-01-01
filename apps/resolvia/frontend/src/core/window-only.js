@@ -5,7 +5,7 @@
 //   {novo: "salvo", tipo, nome?} depois de salvar e {novo: "fechou", tipo} quando ela fecha sem salvar ({erro: "tipo"}: um
 //   tipo que o app não tem). A ordem {novo: "fechar"} vem só dela, e é o Voltar do app: fecha o que abriu por último (a
 //   caixa de seleção, a câmera, a janela de dentro); na janela, com mudança, a pergunta «Salvar as mudanças?», e com a
-//   pergunta aberta, fecha sem salvar. Com link: true, um link espera lá: a janela fecha inteira, ou vai o {novo: "continua"}
+//   pergunta aberta, fecha sem salvar (com fora: true, o toque fora ou o Esc de lá, a pessoa continua editando). Com link: true, um link espera lá: a janela fecha inteira, ou vai o {novo: "continua"}
 //   quando a pessoa fica nela.
 // - Nenhuma entrada no histórico do navegador (o Voltar é do CorrerIA, que tem a entrada dele): o histórico do app (as
 //   janelas de dentro, as caixas do select-sheet.js, a câmera) fica na memória da página (historyInMemory).
@@ -138,14 +138,16 @@ export const DialogMixin = (Base) =>
      * {novo: "fechar"}: o Voltar do app; sem nada aberto, o fechou (de novo, o último aviso). link: lá, um link espera esta janela, que fecha inteira ou diz
      * que a pessoa ficou nela ({novo: "continua"}).
      */
-    _dialogOrder({ link = false } = {}) {
+    _dialogOrder({ link = false, fora: outside = false } = {}) {
       const j = this._dialog;
+      const isOpen = j.fase === "aberta" && !!this._sheet;
+      if (link === true && isOpen && !this._cam) return void this._fromOutside(() => this._closeSheet()); // com um Salvar a meio, depois dele
       j.link = link === true;
       if (j.salvando) return; // o salvo vem logo
       if (j.fase === "fim") return this._dialogNotify(j.ultimo);
-      if (j.fase === "aberta" && this._sheet) {
-        if (j.link && !this._cam) return void this._fromOutside(() => this._closeSheet());
+      if (isOpen) {
         if (j.link) this._dialogStays(); // a câmera fecha antes, e a janela fica
+        if (outside === true && this._asking()) return this._staysEditing();
         if (j.hist.pos > 0) this._janelaWin.history.back();
         else this._requestClose();
         return;

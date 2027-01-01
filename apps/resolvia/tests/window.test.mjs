@@ -305,11 +305,18 @@ describe("a janela de cadastro sozinha (?novo=item&janela=1)", () => {
     asked[0]();
     app._dialogView();
     assert.deepEqual(win.avisos().at(-1), { novo: "fechou", tipo: "item" });
-    // estava salvando, e não deu: a janela volta, e o link é esquecido
+    // estava salvando, com a janela à vista: o link espera o Salvar, e a pergunta vale se não der (o unsaved-changes.js)
     const b = open();
     await b.app._dialogStart();
     b.app._dialogView();
+    b.app._fromOutside = (go) => asked.push(go);
     b.app._dialogSave();
+    b.win.arrives({ novo: "fechar", link: true });
+    b.app._dialogSaved(false, "", () => {});
+    assert.deepEqual([asked.length, b.win.avisos().at(-1)], [2, { novo: "pronto", tipo: "item" }]);
+    // a janela já tinha saído (o Apagar), e não deu: ela volta, e o link é esquecido
+    b.app._dialogSave();
+    b.app._sheet = null;
     b.win.arrives({ novo: "fechar", link: true });
     b.app._dialogSaved(false, "", () => {});
     assert.deepEqual(b.win.avisos().at(-1), { novo: "continua", tipo: "item" });

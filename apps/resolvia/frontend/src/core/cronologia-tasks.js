@@ -75,32 +75,21 @@ export const ChronoMixin = (Base) =>
 
     /**
      * O X, o toque fora, o Esc e o Voltar: pede à janela da CronologIA (ela fecha e avisa); antes do pronto, fecha direto. link: quem pede é um link que
-     * espera, e ela diz se a pessoa ficou («continua»).
+     * espera, e ela diz se a pessoa ficou («continua»). fora: foi o toque fora ou o Esc; com a pergunta dela aberta, a pessoa continua editando.
      */
-    _chronoClose({ link = false } = {}) {
+    _chronoClose({ link = false, fora: outside = false } = {}) {
       const q = this._cq;
       if (!q || q.fim || !q.pronto) return this._chronoEnd(q || { fim: false }, null);
       const board = this.renderRoot && this.renderRoot.querySelector(".sheet-cr iframe");
       if (!board || !board.contentWindow) return this._chronoEnd(q, null);
-      board.contentWindow.postMessage({ novo: "fechar", ...(link === true ? { link } : {}) }, location.origin);
+      board.contentWindow.postMessage({ novo: "fechar", ...(link === true ? { link } : {}), ...(outside ? { fora: true } : {}) }, location.origin);
       return Promise.resolve();
     }
 
     /** O Voltar com a janela da CronologIA pronta: devolve a entrada dela e pede o fechar a ela (que pode perguntar). */
     _storesPop() {
       const q = this._cq;
-      if (this._sheet === "crono" && q && q.pronto && !q.fim && !this._guardaPula) {
-        this._guardaPula = true;
-        history.forward();
-        this._chronoClose();
-        setTimeout(() => {
-          if (this._guardaPula) {
-            this._guardaPula = false;
-            this.requestUpdate();
-          }
-        }, 800);
-        return true;
-      }
+      if (this._sheet === "crono" && q && q.pronto && !q.fim && !this._guardaPula) return this._entryReturns(() => this._chronoClose());
       return super._storesPop();
     }
 

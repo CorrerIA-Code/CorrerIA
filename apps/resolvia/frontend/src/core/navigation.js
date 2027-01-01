@@ -210,7 +210,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
 
   /** O X, o Cancelar, o toque fora e o Esc: numa janela aberta de dentro de outra, volta para ela; senão, o de sempre. */
   _requestClose(why = {}) {
-    if (this._sheet === "crono") return this._chronoClose(why); // A janela da CronologIA fecha por ela
+    if (this._sheet === "crono") return this._chronoClose(why.link ? why : { fora: true }); // A janela da CronologIA fecha por ela
     return this._closesSub() || super._requestClose();
   }
 
