@@ -1,7 +1,8 @@
-// ResolvIA: a mensagem comprida que a IA não leu até o fim. A revisão diz que faltou, e o Ler o resto junta o que vier, sem repetir. Tarefas inventadas.
+// ResolvIA: a mensagem comprida que a IA não leu até o fim. A revisão diz que faltou, e o Ler o resto junta o que vier, sem repetir. E as linhas da
+// revisão, cada uma com o equipamento dela. Tarefas inventadas.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { click, text } from "./_lit.mjs";
+import { click, controls, text } from "./_lit.mjs";
 import { dashboard } from "./_panel.mjs";
 import { AddScreen } from "../frontend/src/screens/add.js";
 
@@ -88,5 +89,37 @@ describe("Ler o resto", () => {
     assert.match(text(t._renderImportSheet()), /Ler o resto/);
     await t._readRest();
     assert.deepEqual([names(t), t._form.rest, t.photos], [["Leite", "Pão"], null, [13, 7, 7]]);
+  });
+});
+
+describe("Revisar a lista: o equipamento é da linha", () => {
+  const review = async () => {
+    const t = screen([{ items: ["Trocar o filtro", "Limpar a tela", "Varrer"] }]);
+    t._rooms = { on: true, equips_on: true, comodos: [{ id: "sala", nome: "Sala" }], itens: [{ id: "e1", nome: "Ar", comodo: "sala" }, { id: "e2", nome: "TV", comodo: "sala" }], map: {}, emap: {} };
+    t._readText();
+    await waits();
+    return t;
+  };
+  const presses = (t, name, k = 0) => controls(t._renderImportSheet()).filter((c) => c.aria === name)[k].on.click();
+  const chosen = (t) => t._form.items.map((i) => [i.text, i.equip]);
+
+  it("apagada a linha de cima com a escolha aberta, o equipamento vai para a mesma linha", async () => {
+    const t = await review();
+    presses(t, "Equipamento de Limpar a tela");
+    presses(t, "Tirar tarefa", 0);
+    t._setForm({ eqQ: "tv" }); // a busca escrita
+    click(t._renderImportSheet(), /^TV/);
+    assert.deepEqual(chosen(t), [["Limpar a tela", "e2"], ["Varrer", null]]);
+    assert.equal(t._form.items.some((i) => i.choosing), false, "escolhido, a escolha fecha");
+  });
+
+  it("apagada a própria linha, a escolha fecha, e nenhuma outra fica com ela", async () => {
+    const t = await review();
+    presses(t, "Equipamento de Limpar a tela");
+    presses(t, "Tirar tarefa", 1);
+    assert.equal(controls(t._renderImportSheet()).some((c) => c.aria === "Procurar equipamento"), false);
+    presses(t, "Equipamento de Varrer");
+    presses(t, "Equipamento de Trocar o filtro");
+    assert.deepEqual(t._form.items.map((i) => !!i.choosing), [true, false], "uma por vez");
   });
 });
