@@ -44,7 +44,7 @@ class Err(Exception):
     """codigo: gone (a escolhida saiu do central.json ou a opção CorrerIA foi desligada), cota (429), central_negou
     (401 e 403), central_recusou (400), central_fora (502, 503, outro status, sem resposta, tempo esgotado), formato
     (200 sem data) e invalid_format (os anexos). reason e said: o motivo e a frase do CorrerIA, quando a resposta traz o motivo (o Leitor de
-    página, rendered_page.py)."""
+    página, rendered_page.py); no central_fora, o said é o que o CorrerIA contou (a IA que recusou o pedido vem com 502)."""
 
     def __init__(self, code, msg, reason="", said=""):
         super().__init__(msg)
@@ -293,4 +293,4 @@ def _ask_for(c, route, body, key, app, timeout, log, who="A IA"):
         raise Err("central_negou", DENIED)
     if status == 400:
         raise Err("central_recusou", f"O CorrerIA recusou o pedido{': ' + error if error else ''}.")
-    raise Err("central_fora", _OUT.format(who))
+    raise Err("central_fora", _OUT.format(who), said=error)

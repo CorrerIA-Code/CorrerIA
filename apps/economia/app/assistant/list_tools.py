@@ -44,9 +44,10 @@ def _tool_list(a, cfg, of):
         if i["mais_barato"]:
             # Os outros sem o mais barato e sem os à parte, e o tamanho de sempre com o preço por quilo, litro ou unidade
             mb, size = i["mais_barato"], bases.get(text.norm(i["produto"]))
-            other_items = ", ".join(f'{p["loja"]} {money.br_price(p["preco"])}{dates.watched_txt(p, " ")}' for p in [p for p in i["precos"] if p is not mb and not p.get("a_parte")][:2])
-            parts.append(f'mais barato no {mb["loja"]}, {money.br_price(mb["preco"])}{dates.watched_txt(mb)}' + (f" ({other_items})" if other_items else "")
-                          + (f", {offers.size_txt(size)}" if size else "") + (f" ({offers.by_measure_txt(mb['preco'], size)})" if offers.by_measure_txt(mb["preco"], size) else ""))
+            each_one = money.unit_price(mb, i["quantidade"])
+            other_items = ", ".join(f'{p["loja"]} {money.qty_price(p)}{dates.watched_txt(p, " ")}' for p in [p for p in i["precos"] if p is not mb and not p.get("a_parte")][:2])
+            parts.append(f'mais barato no {mb["loja"]}, {money.qty_price(mb, i["quantidade"])}{dates.watched_txt(mb)}' + (f" ({other_items})" if other_items else "")
+                          + (f", {offers.size_txt(size)}" if size else "") + (f" ({offers.by_measure_txt(each_one, size)})" if offers.by_measure_txt(each_one, size) else ""))
         elif not site_age.new_sites_txt(i):
             parts.append(tastes.no_price_txt(i))
         if site_age.new_sites_txt(i):

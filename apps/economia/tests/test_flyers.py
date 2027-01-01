@@ -329,6 +329,47 @@ class ReadFlyers(Base):
         self.assertEqual(len(asked), 1)
         self.assertEqual(S.read_json(S.FLYERS)["itens"], {})
 
+    def test_a_new_flyer_at_the_usual_address_is_read(self):
+        """O endereço sem número («folheto-semanal») é o mesmo toda semana: o da semana passada, já lido e vencido, escondia o novo por até 60 dias."""
+        S, b, pages, asked = self.S, self.stores.base, self.stores.pages, []
+        shop, cfg, link = [{"nome": "Supermercado Solaris", "categoria": "mercados"}], self.config(lista=[{"produto": "Café"}]), "/seusfolhetos/solaris-ofertas"
+        self.ha.ai_answers(("Ler os encartes", "Supermercado Solaris", "Extraia as ofertas"), lambda body: asked.append(1) or {"validade": None, "ofertas": [{"produto": "Café Lume 500 g", "preco": 9.9}], "lista": []})
+        pages["/p1.jpg"] = (200, JPG, "image/jpeg")
+        real = S.flyer_pages
+
+        def site(in_the_list, in_the_flyer):
+            pages[link] = (200, f'<html><body><h1>Folhetos</h1><a href="{link}/folheto-semanal">Folheto semanal</a> <span>{in_the_list}</span></body></html>', "text/html")
+            pages[link + "/folheto-semanal"] = (200, f"<html><body><p>{in_the_flyer}</p></body></html>", "text/html")
+
+        def week(a, z):
+            return f"{self.br(a)} a {self.br(z)}"
+
+        def passes():
+            c = S.read_json(S.FLYERS)
+            for v in c["itens"].values():
+                v["ate"] = self.iso(-1)
+            S.write_json(S.FLYERS, c)
+        with mock.patch.object(S, "flyer_pages", lambda a, f: real(a, f) or [b + "/p1.jpg"]):
+            site(week(-3, 4), "")
+            S.search_flyers(cfg, shop)
+            self.assertEqual((len(asked), list(S.read_json(S.FLYERS)["itens"])), (1, ["seusfolhetos:seusfolhetos-solaris-ofertas-folheto-semanal"]))
+            passes()
+            site("", "")
+            for _ in range(2):
+                S.search_flyers(cfg, shop)
+            self.assertEqual(len(asked), 1, "o vencido, ainda no site e sem data, não é lido de novo")
+            site(week(0, 6), "")
+            for _ in range(2):
+                res, _st = S.search_flyers(cfg, shop)
+            self.assertEqual(len(asked), 2, "o novo, uma vez só")
+            self.assertEqual(res[0][0]["ofertas"][0]["produto"], "Café Lume 500 g")
+            self.assertEqual(S.read_json(S.FLYERS)["_vencidos"], {})
+            passes()
+            site("", week(0, 5))
+            for _ in range(2):
+                S.search_flyers(cfg, shop)
+            self.assertEqual(len(asked), 3, "a data só na página do folheto vale também")
+
     def test_quantas_lojas_e_encartes_por_busca(self):
         S = self.S
         self.assertEqual([S.read_limit(k, {}) for k in S.READ_LIMITS], [12, 3, 2], "o de sempre, para quem não mexer")

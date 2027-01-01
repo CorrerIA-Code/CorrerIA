@@ -83,8 +83,8 @@ def chat_context(screen, cfg=None, of=None):
                 at = [ready[x] for x in (uncooked.get("listas") or []) if x in ready] if isinstance(uncooked, dict) else []
                 parts.append("em " + " e ".join(at) if at else "sem lista")
             if i["mais_barato"]:
-                other_items = ", ".join(f'{p["loja"]} {money.br_price(p["preco"])}{dates.watched_txt(p, " ")}' for p in [p for p in i["precos"] if p is not i["mais_barato"] and not p.get("site_novo")][:5])
-                parts.append(f'mais barato no {i["mais_barato"]["loja"]} por {money.br_price(i["mais_barato"]["preco"])}{dates.watched_txt(i["mais_barato"])}'
+                other_items = ", ".join(f'{p["loja"]} {money.qty_price(p)}{dates.watched_txt(p, " ")}' for p in [p for p in i["precos"] if p is not i["mais_barato"] and not p.get("site_novo")][:5])
+                parts.append(f'mais barato no {i["mais_barato"]["loja"]} por {money.qty_price(i["mais_barato"], i["quantidade"])}{dates.watched_txt(i["mais_barato"])}'
                               + (f" (também {other_items})" if other_items else ""))
             elif not site_age.new_sites_txt(i):
                 parts.append(tastes.no_price_txt(i))
@@ -242,7 +242,7 @@ def chat_files(datum):
             except ValueError:
                 raw = b""
         if not raw or len(raw) > 15 * 1024 * 1024:
-            raise settings.SearchError("Um dos arquivos não abriu. Use uma foto JPG ou PNG, ou um PDF de até 15 MB.")
+            raise settings.FileError("Um dos arquivos não abriu. Use uma foto JPG ou PNG, ou um PDF de até 15 MB.")
         kind = m.group(1)
         name = " ".join(str(a.get("nome") or "").split())[:NAME] or ("arquivo.pdf" if kind == "application/pdf" else "foto.jpg")
         out.append((raw, kind, name))

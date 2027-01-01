@@ -264,6 +264,23 @@ class Conversation(Scenario):
             with self.subTest(msg=msg), self.assertRaisesRegex(Exception, msg):
                 S.talk({"mensagens": [{"de": "eu", "texto": "oi"}], "anexos": attachments})
 
+    def test_o_arquivo_recusado_e_dito(self):
+        """A tela leva a foto de uma pergunta que falhou na seguinte: a que a IA recusou faria toda pergunta falhar igual, e o servidor diz qual é."""
+        self.prepares()
+
+        def refused(error, attachments=("data:image/jpeg;base64,/9j/4AAQ",)):
+            self.ha.ai_answers("Conversa", error, times=1)
+            with self.assertRaises(self.S.SearchError) as e:
+                self.S.talk({"mensagens": [{"de": "eu", "texto": "o que é isto?"}], "anexos": [{"nome": "a.jpg", "b64": b} for b in attachments]})
+            return e.exception.refused_file
+        for error in (Err(500, "This entity does not support attachments"), Err(500, "Unsupported file type."), Err(400, "prompt is too long")):
+            with self.subTest(error.body):
+                self.assertTrue(refused(error))
+                self.assertFalse(refused(error, ()), "sem arquivo, a recusa não é dele")
+        for error in (Err(400, "400: Bad Request"), Err(500, '503 UNAVAILABLE. {"error": {"code": 503, "status": "UNAVAILABLE"}}'), Err(429, "Too Many Requests")):
+            with self.subTest(error.body):
+                self.assertFalse(refused(error), "a IA fora do ar ou no limite não viu a foto: ela volta")
+
     def test_as_instrucoes_e_a_conversa(self):
         S, ha = self.S, self.ha
         ha.ai_answers("Conversa", {"resposta": "Certo.", "acoes": []})
@@ -452,7 +469,9 @@ class ConversationViaAPI(Server):
         self.assertIn("Tela aberta no EconomIA: Ofertas.", ha.ai_calls[-1]["instructions"])
         self.assertIn("- Café Pilão 500 g", ha.ai_calls[-1]["instructions"])
         st, d = self.asks("POST", "/api/chat", {"mensagens": []})
-        self.assertEqual((st, d["erro"]), (400, "Escreva a sua pergunta."))
+        self.assertEqual((st, d), (400, {"erro": "Escreva a sua pergunta."}))
+        st, d = self.asks("POST", "/api/chat", {"mensagens": [{"de": "eu", "texto": "e isto?"}], "anexos": [{"b64": "data:text/plain;base64,eA=="}]})
+        self.assertEqual((st, d["arquivo_recusado"]), (400, True), "a tela não leva este arquivo na pergunta seguinte")
         st, d = self.asks("POST", "/api/chat", raw=b"[1, 2]")
         self.assertEqual((st, d["erro"]), (400, "Conteúdo inválido."))
         self.assertEqual(self.size_only("POST", "/api/chat", self.S.MAX_CHAT_BODY + 1), (413, {"erro": "O pedido é grande demais."}),

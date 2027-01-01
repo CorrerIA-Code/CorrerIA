@@ -133,13 +133,14 @@ export function watchedAt(product, id){
   return day && day < fmtDayISO.format(new Date(last)) ? 'visto em ' + brDate(day) : '';
 }
 export function watchedHtml(product, id, before){ var d = watchedAt(product, id); return d ? html`${before || ''}<small class="i-watched">${d}</small>` : ''; }
-export function pricesOf(product){
+// n: quantas unidades. Com mais de uma, o frete de cada loja online se divide, e a mais barata pode ser outra
+export function pricesOf(product, n){
   var item = itemOf(product);
   if (!item || !item.precos) return [];
   // O preço à parte (sem tamanho, ou fora do comum: um kit) não entra; o parecido (a busca solta) vem depois dos achados pelo nome e nunca é o mais
   // barato deles. Tudo o que o cartão diz (o mais barato, a economia, o por litro do item nos Similares e no Comparar tamanhos) sai desta lista
   var links = item.links || {}, seenItems = item.vistos || {}, ap = item.a_parte || {}, pair = arr(SIMILAR[norm(product)]);
-  return Object.keys(item.precos).filter(function(id){ return activeCategory(id) && isTracking(id) && !ap[id]; })
+  return byCost(Object.keys(item.precos).filter(function(id){ return activeCategory(id) && isTracking(id) && !ap[id]; })
     .map(function(id){
       var x = priceOf(id, item.precos[id]);
       x.link = links[id] || '';
@@ -147,7 +148,7 @@ export function pricesOf(product){
       if (x.link && x.via === 'web' && !marketLink(id, x.link)) x.link = '';  // Preço da IA num marketplace: Procurar nele
       if (G[id] && pair.indexOf(G[id].nome) >= 0) x.parecido = true;
       return x;
-    }).filter(function(x){ return x.v > 0; }).sort(function(a, b){ return (a.parecido ? 1 : 0) - (b.parecido ? 1 : 0) || a.v - b.v; });
+    }).filter(function(x){ return x.v > 0; }), n);
 }
 // O preço que veio sem tamanho, ou com o preço por litro mais de 3 vezes o dos outros (um kit), aparece numa linha à parte, com o porquê, fora das
 // contas 1.144.0: e o preço baixo demais (o erro da loja) e o muito diferente do único outro, que pede para conferir
@@ -204,8 +205,26 @@ export function discountOf(id){
 }
 export function withDiscount(id, v){ var d = discountOf(id); return d && v ? Math.round(v * (1 - d.pct / 100) * 100) / 100 : v; }
 export function pctTxt(n){ return String(n).replace('.', ','); }
+// ----- A conta da compra, uma só para a Minha lista, o Agora, o Roteiro, o Deixar para depois e o Mandar a lista -----
 // Quanto dão n unidades nesta loja: online, o frete é um só por pedido, e não um por unidade (o y.v é o de uma, com o frete)
-export function costOf(y, n){ return y.v * n - (y.online ? (y.frete || 0) * (n - 1) : 0); }
+export function costOf(y, n){ return Math.round((y.v * n - (y.online ? (y.frete || 0) * (n - 1) : 0)) * 100) / 100; }
+// Do que sai mais barato para n unidades ao mais caro. O parecido fica no fim: nunca ganha do produto certo. No empate, antes a loja do bairro
+export function byCost(prices, n){
+  return prices.toSorted(function(a, b){ return (a.parecido ? 1 : 0) - (b.parecido ? 1 : 0) || costOf(a, n || 1) - costOf(b, n || 1) || (a.online ? 1 : 0) - (b.online ? 1 : 0); });
+}
+// O parecido só entra na conta quando nenhuma loja tem o produto certo
+export function rightOnes(prices){ var r = prices.filter(function(y){ return !y.parecido; }); return r.length ? r : prices; }
+// O que cada linha ({x:{n}, y: o preço}) custa, no z.v, com um frete por loja: os itens da mesma loja vão num pedido só, e o maior frete deles fica
+// na linha dele
+export function orderLines(lines){
+  var payer = {};
+  lines.forEach(function(z){ var m = payer[z.y.id]; if (!m || (z.y.frete || 0) > (m.y.frete || 0)) payer[z.y.id] = z; });
+  lines.forEach(function(z){ z.noFrete = !!z.y.frete && payer[z.y.id] !== z; z.v = Math.round((costOf(z.y, z.x.n) - (z.noFrete ? z.y.frete : 0)) * 100) / 100; });
+  return lines;
+}
+export function sumOf(lines){ return Math.round(lines.reduce(function(s, z){ return s + z.v; }, 0) * 100) / 100; }
+// «3 × R$ 10,00» e, online, «3 × R$ 6,00 + frete R$ 9,00»
+export function unitsTxt(y, n){ return n + ' × ' + (y.online && y.frete ? brl.format(y.preco) + ' + frete ' + brl.format(y.frete) : brl.format(y.v)); }
 function priceOf(id, v){
   var d = discountOf(id), x;
   if (v && typeof v === 'object' && 'frete' in v){
@@ -224,8 +243,8 @@ export function shippingTxt(o, short){
   return o.frete ? (short ? ' com frete' : ' (frete ' + brl.format(o.frete) + ')') : (short ? ' frete grátis' : ' (frete grátis)');
 }
 // compensa pedir online ou comprar na loja?
-export function onlineDecision(r, p, dc){
-  var loose = !!dc;
+export function onlineDecision(r, prices, dc, units){
+  var loose = !!dc, N = loose ? 1 : units || 1, p = byCost(rightOnes(prices), N);
   var store = p.filter(function(y){ return !y.online; })[0], net = p.filter(function(y){ return y.online; })[0];
   if (!net) return '';
   if (dc && !dc.online && dc.porBase < net.v - 0.004){
@@ -233,14 +252,15 @@ export function onlineDecision(r, p, dc){
       class="i-note">${dc.como + ' na ' + G[dc.id].nome + ' sai ' + brl.format(dc.porUn) + ' por ' + dc.un + '; o avulso online, ' + brl.format(net.v / dc.q0) + ' por ' + dc.un + '.'}</p></div>`;
   }
   var day = function(n){ return n + (n > 1 ? ' dias' : ' dia'); };
-  var row = (loose ? 'Avulso online: ' : 'Online: ') + brl.format(net.v) + ' na ' + G[net.id].nome + shippingTxt(net)
+  var netV = costOf(net, N), storeV = store ? costOf(store, N) : 0;
+  var row = (loose ? 'Avulso online: ' : 'Online: ') + brl.format(netV) + (N > 1 ? ' por ' + N + ' unidades' : '') + ' na ' + G[net.id].nome + shippingTxt(net)
     + (net.prazo != null ? (net.prazo === 0 ? ', chega hoje' : ', chega em ' + day(net.prazo)) : '') + (net.obs ? ' · ' + net.obs : '');  // Sem "preço visto … pela busca na web": o pé do cartão já diz de quando são os preços
   var chip, note = '';
   // data limite para o pedido chegar antes de acabar (um dia de folga)
   var askUntil = r.dias != null && net.prazo != null ? total(todayISO(), r.dias - net.prazo - 1) : null;
   if (!store){ chip = html`<span class="dchip on">Só online</span>`; }
-  else if (net.v < store.v){
-    var diff = brl.format(store.v - net.v);
+  else if (netV < storeV){
+    var diff = brl.format(storeV - netV);
     if (r.dias != null && net.prazo != null && net.prazo > r.dias){
       chip = html`<span class="dchip warn">Compra na loja agora</span>`;
       var nxt = r.media ? total(todayISO(), r.media - net.prazo - 1) : null;
@@ -254,9 +274,9 @@ export function onlineDecision(r, p, dc){
     }
   } else {
     chip = html`<span class="dchip">Compra na loja</span>`;
-    note = net.carrinho ? 'Mesmo antes do frete, o online sai ' + brl.format(net.v - store.v) + ' mais caro que na loja.'
-      : net.frete ? 'Com o frete de ' + brl.format(net.frete) + ', o online sai ' + brl.format(net.v - store.v) + ' mais caro.'
-      : 'Mesmo com frete grátis, o online sai ' + brl.format(net.v - store.v) + ' mais caro que na loja.';
+    note = net.carrinho ? 'Mesmo antes do frete, o online sai ' + brl.format(netV - storeV) + ' mais caro que na loja.'
+      : net.frete ? 'Com o frete de ' + brl.format(net.frete) + ', o online sai ' + brl.format(netV - storeV) + ' mais caro.'
+      : 'Mesmo com frete grátis, o online sai ' + brl.format(netV - storeV) + ' mais caro que na loja.';
   }
   return html`<div class="i-online">${chip}<p>${row}</p>${note ? html`<p class="i-note">${note}</p>` : ''}</div>`;
 }

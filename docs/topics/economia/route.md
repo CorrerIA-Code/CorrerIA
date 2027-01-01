@@ -7,6 +7,7 @@ Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa p
 - o total e a economia sobre o preço médio, sem o que já foi comprado hoje;
 - o que comprar em cada parada, com o link da rota no Maps. Com a chave do **TomTom**, também os km, o tempo com o trânsito e a melhor ordem; com o **Routes** do Google, também a distância até cada loja;
 - o que compensa pedir online, com **Online** marcado. Os itens da mesma loja vão num pedido só, e o frete conta uma vez;
+- só o produto certo: um **Parecido** entra apenas quando nenhuma loja tem o que você pediu;
 - quanto uma parada a mais economizaria. Se for pouco, ele recomenda menos.
 
 O total é o dos produtos, sem o combustível.
@@ -31,4 +32,4 @@ Numa parada numa loja com busca direta no site: o EconomIA põe os itens no carr
 
 Ligue **Limite do mercado** em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Embaixo do total aparece quanto sobra do **Limite por mês** da categoria no GerencIA e quanto esta lista dá. A categoria com nome de mercado já vem marcada; troque em **Categoria do GerencIA**.
 
-Contam os itens das paradas em mercado e os do online que não são de farmácia nem de pet shop. Se passa do limite, **Deixar para depois** mostra primeiro o que dura mais: marque e toque em **Tirar da lista**. A compra entra na conta quando o gasto for lançado no GerencIA.
+Contam os itens das paradas em mercado e os do online que não são de farmácia nem de pet shop. Se passa do limite, **Deixar para depois** mostra primeiro o que dura mais: marque e toque em **Tirar da lista**. Num pedido online, o frete só sai da conta com o último item dele. A compra entra na conta quando o gasto for lançado no GerencIA.

@@ -9,7 +9,7 @@ import { D, G, LABEL_TAG, state, example, setFilter, ui } from "../core/state.js
 import { saveUI } from "../core/theme.js";
 import { brDate, daysUntil, todayISO, norm } from "../helpers/format.js";
 import { hidden } from "../helpers/offers.js";
-import { itemOf, pricesOf, pace } from "../helpers/price-math.js";
+import { itemOf, orderLines, pricesOf, pace, sumOf } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
 import { bestSize, shortName, qtyOf } from "./compare.js";
@@ -21,15 +21,15 @@ import { openSection } from "./speak.js";
 
 // ===== Abertura: oportunidades de economia =====
 function opportunities(){
-  var o = {total:0, itens:[], acabando:0, acabandoNomes:[], paraVoce:0, cupom:null, tam:[], rot:null};
+  var o = {total:0, acabando:0, acabandoNomes:[], paraVoce:0, cupom:null, tam:[], rot:null}, first = [], second = [];
   state.lista.filter(toBuy).forEach(function(it){  // a lista aberta (com as listas ligadas), sem o já comprado
-    var p = pricesOf(it.produto), r = pace(it.compras), mt = p.length ? bestSize(it, r, p) : null;
-    var n = qtyOf(it);
+    var x = {n:qtyOf(it)}, p = pricesOf(it.produto, x.n), r = pace(it.compras), mt = p.length ? bestSize(it, r, p) : null;
     // Como no cartão do item, nunca contra um parecido
-    if (p.length > 1 && !p[1].parecido && p[1].v - p[0].v > 0.004){ o.total += (p[1].v - p[0].v) * n; o.itens.push({nome:shortName(it.produto), e:(p[1].v - p[0].v) * n}); }  // em relação à segunda opção
+    if (p.length > 1 && !p[1].parecido){ first.push({x:x, y:p[0]}); second.push({x:x, y:p[1]}); }
     if (r.dias != null && r.dias <= 3){ o.acabando++; o.acabandoNomes.push(shortName(it.produto)); }
     if (mt && mt.economia > 0) o.tam.push({nome:shortName(it.produto), e:mt.economia});
   });
+  o.total = Math.max(0, sumOf(orderLines(second)) - sumOf(orderLines(first)));  // em relação à segunda opção de cada item
   var c = state.lista.filter(toBuy).length ? computeRoute(true) : {};
   if (c.rec && c.rec.pl.ids.length) o.rot = {n:c.rec.pl.ids.length, ids:c.rec.pl.ids, online:c.rec.pl.online.length > 0, eco:economiaPlan(c.rec.pl), total:c.rec.pl.custo};
   D.categorias.forEach(function(c){
