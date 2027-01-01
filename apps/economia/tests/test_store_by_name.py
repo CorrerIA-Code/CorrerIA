@@ -30,3 +30,16 @@ class StoreByName(Scenario):
     def test_the_whole_name_wins_over_a_longer_one(self):
         self.offers({"categorias": [category("mercados", [("a", "Sol Nascente", 1.0), ("b", "Sol", 1.5)])], "lista": []})
         self.assertIn("Cupom guardado: Sol, ", self.uses("guardar_cupom", loja="sol", beneficio="5% na feira"))
+
+    def test_showing_again_with_a_store_that_does_not_match(self):
+        S = self.S
+        cfg = S.load_config()
+        cfg["ocultas"] = ["g2", "lua|Café Forte 500 g", "extinta|Café Velho 500 g", "sol-cafe-moido-250-g"]
+        S.write_config(cfg)
+        with self.assertRaisesRegex(S.ToolError, "Nenhuma oferta escondida com café na loja Amazon. Com esse nome, há escondida em: Mercado Lua, Mercado Sol, extinta"):
+            self.uses("esconder_oferta", produto="café", loja="Amazon", mostrar=True)
+        self.assertEqual(S.load_config()["ocultas"], cfg["ocultas"], "nada voltou a aparecer")
+        self.assertEqual(self.uses("esconder_oferta", produto="café", loja="Mercado Lua", mostrar=True), "Volta a aparecer: café.")
+        self.assertEqual(self.uses("esconder_oferta", produto="g2", loja="Mercado Sol", mostrar=True), "Volta a aparecer: g2.")
+        self.assertEqual(self.uses("esconder_oferta", produto="café moído", loja="mercado sol", mostrar=True), "Volta a aparecer: café moído.")
+        self.assertEqual(S.load_config()["ocultas"], ["extinta|Café Velho 500 g"])
