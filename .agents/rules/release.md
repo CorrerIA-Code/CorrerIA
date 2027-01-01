@@ -18,4 +18,4 @@ O passo a passo: a skill `release`. Os testes: a skill `testing`.
    comportamento, com e sem o Home Assistant.
 5. O motivo, com as suas palavras e os nomes das funções, vai no texto do commit. O repositório é público: nenhuma conversa, nome ou dado de verdade entra em arquivo nem em commit.
 6. Regra nova: só do app, em `apps/<app>/docs/rules/`; para todos, na skill do assunto.
-7. `git push origin HEAD:release`, sem force. O `main` anda sozinho quando a imagem está guardada; depois, confira.
+7. `python3 tools/publish.py`, em segundo plano: manda para o `release`, espera e confere. O `main` anda sozinho quando a imagem está guardada.

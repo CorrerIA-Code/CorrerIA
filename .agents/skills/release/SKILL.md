@@ -47,7 +47,8 @@ Os gerados e as cópias de `shared/` não vão para o git: o `tools/build.py` os
 
 ## Publicar
 
-1. `git push origin HEAD:release`, sem force. O ramo some sozinho no fim.
+1. `python3 tools/publish.py`, em segundo plano: confere o que faria a publicação parar, manda o commit para o `release`, espera e diz numa linha o que saiu ou o que falhou. Com um PR,
+   `--pr texto.md` (a 1ª linha é o título). Ele faz os passos 2 e 3; à mão, é o `git push origin HEAD:release`, sem force. O ramo some sozinho no fim.
 2. O GitHub (`.github/workflows/release.yml`) testa só os apps que mudaram, monta a imagem dos que têm versão nova para os dois
    processadores, liga cada uma como o Home Assistant liga, guarda no registro e só então leva o `main` até o commit. Assim a versão
    nunca aparece antes de dar para instalar. Mudou o app e não subiu a versão: a imagem não é montada outra vez.
