@@ -983,6 +983,22 @@ describe("ferramentas: 2.91.0, Comece por aqui and the lists", () => {
     assert.match(await fits(6), /\nMais 1 tarefa também cabe: /);
     assert.doesNotMatch(await fits(5), /Mais \d/, "cabem só as que já estão na resposta");
   });
+  it("criar_tarefa com uma linha de mais de 255 letras: o resto vai para as notas, e nada se perde", async () => {
+    const s = setup();
+    const long = `Levar ${"palavra ".repeat(40)}fim`;
+    const txt = await s.run("criar_tarefa", { lista: "casa", texto: `${long}\nVarrer`, notas: "Com calma" });
+    const [first, second] = s.calls.map((c) => c.data);
+    assert.ok(first.item.length <= 255 && /palavra$/.test(first.item));
+    const [rest, notes] = first.description.split("\n\n");
+    assert.deepEqual([`${first.item} ${rest}`, notes], [long, "Com calma"]);
+    assert.deepEqual([second.item, second.description], ["Varrer", "Com calma"]);
+    assert.match(txt, /O nome vai até 255 letras: o resto ficou nas notas\./);
+    assert.doesNotMatch(await s.run("criar_tarefa", { lista: "casa", texto: "Regar" }), /255/);
+    const n = s.calls.length;
+    await s.fails("criar_tarefa", { lista: "casa", texto: "palavra ".repeat(600) }, /comprida demais/);
+    await s.fails("editar_tarefa", { id: "todo.casa:u5", texto: long }, /até 255 letras\. Ponha o resto em notas/);
+    assert.equal(s.calls.length, n, "recusada, nada foi mandado");
+  });
   it("nova_lista: by Home Assistant, with the color; a name already used or a failure says what to do", async () => {
     const s = setup();
     assert.equal(await s.run("nova_lista", { nome: "Viagem", cor: "turquesa" }), "Lista criada: Viagem, turquesa. id: todo.viagem", "2.185.5: the id apart, not in the sentence");

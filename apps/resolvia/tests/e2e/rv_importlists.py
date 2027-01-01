@@ -90,13 +90,21 @@ async def main():
         await first.fill("Trocar a resistência do chuveiro do banheiro de cima antes do inverno chegar de vez")
         shown = await first.evaluate("(e) => [e.tagName, e.scrollHeight <= e.clientHeight + 2, e.clientHeight > 30]")
         check(shown == ["TEXTAREA", True, True], f"a long item shows all of it ({shown})")
-        await first.fill(was)
+        # com mais de 255 letras: diz até onde vai o nome, e o resto vai para as observações
+        check(await sheet.locator(".imp-long").count() == 0, "a name that fits says nothing")
+        long = was + " " + "com a chave de fenda grande " * 12 + "e a escada"
+        await first.fill(long); await pg.wait_for_timeout(200)
+        hint = sheet.locator(".imp-long")
+        x = await hint.evaluate("(e) => { const r = e.getBoundingClientRect(), t = e.parentElement.querySelector('.imp-text').getBoundingClientRect(), c = e.parentElement.querySelector('.imp-chips').getBoundingClientRect(), s = e.closest('.sheet').getBoundingClientRect(); return [Math.round(r.left - t.left), r.top >= t.bottom - 6, r.bottom <= c.top + 1, r.right <= s.right] }")
+        check("O resto fica nas Observações" in await hint.inner_text() and abs(x[0]) <= 2 and x[1] and x[2] and x[3], f"the long one: where the name ends, between the text and the chips ({x})")
         await pg.screenshot(path=f"{SP}/shots/rvl-mixed.png")
         await btn.click(); await pg.wait_for_timeout(1500)
         toast = await a.locator(".toast").inner_text() if await a.locator(".toast").count() else ""
         check("3 adicionados em 3 listas" in toast, f"toast ({toast!r})")
         items = await a.evaluate("(el) => Object.fromEntries(['todo.casa','todo.notas_da_assistente_shopping_list','todo.notas_da_assistente_to_do_list'].map((id) => [id, (el._items.get(id) || []).map((i) => i.summary)]))")
         print("ITEMS:", items)
+        pair = await a.evaluate("(el, t) => { for (const l of el._items.values()) for (const i of l) if (i.description && i.summary.startsWith(t)) return [i.summary, i.description]; return null }", was)
+        check(pair and len(pair[0]) <= 255 and " ".join(pair) == long, f"the long one: the name and the notes have all of it ({pair})")
         check(any("pia" in t for t in items["todo.casa"]), "Arrumar pia in Casa")
         check(any("leite" in t.lower() for t in items["todo.notas_da_assistente_shopping_list"]), "leite in the shopping list")
         check(any("lâmpada" in t for t in items["todo.notas_da_assistente_to_do_list"]), "lâmpada in the to-do list")

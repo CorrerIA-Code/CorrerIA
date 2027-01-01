@@ -185,6 +185,17 @@ describe("chat: sending and the cards", () => {
     await p._chatDo(5, 0);
   });
 
+  it("o Adicionar de uma linha com mais de 255 letras põe o resto nas observações", async () => {
+    const p = withHass({});
+    const sent = [];
+    p._put = async (t, l, f) => (sent.push(f), true);
+    const long = `Levar ${"palavra ".repeat(40)}fim`;
+    p._setChat({ messages: [{ role: "ia", text: "", actions: [{ tipo: "adicionar", lista: "todo.mercado", item: long, state: "todo" }] }] });
+    await p._chatDoAll(0);
+    assert.ok(sent[0].summary.length <= 255);
+    assert.equal(`${sent[0].summary} ${sent[0].description}`, long);
+  });
+
   it("the camera's photos join the files and open the chat; the button only with Usar IA on", () => {
     const p = withHass({});
     p._openChat = () => (p._sheet = "chat");

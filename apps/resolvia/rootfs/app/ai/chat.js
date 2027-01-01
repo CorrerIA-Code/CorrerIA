@@ -8,6 +8,7 @@ import { fold } from "../shared/text.js";
 import { toIsoDay } from "../shared/dates.js";
 import { cleanMessages, isDate, oneLine, whenText } from "../shared/chat-text.js";
 import { NAME } from "../shared/text-sizes.js";
+import { LINE_MAX } from "../helpers/long-name.js";
 
 const MAX_LISTS = 40;
 const MAX_ITEMS = 250;
@@ -137,7 +138,7 @@ export function parseChatActions(raw, context) {
     if (parts.length < 3) continue;
     const found = findLists(context.listas, parts[1]);
     if (kind.startsWith("adicion")) {
-      const item = oneLine(parts[2], 255);
+      const item = oneLine(parts[2], LINE_MAX);
       const l = found.find((x) => x.adicionar);
       if (!item || !l) continue;
       const dueDate = isDate(parts[3]) && l.prazos ? parts[3] : null;

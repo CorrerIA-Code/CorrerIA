@@ -313,9 +313,9 @@ describe("parseListText: a pasted message into items (no AI)", () => {
     assert.deepEqual(U.parseListText("pão 2, ovos 12,queijo"), ["Pão 2", "Ovos 12", "Queijo"]);
   });
 
-  it("drops duplicates, trailing punctuation and one-letter lines; capitalizes; limits to 255", () => {
+  it("drops duplicates, trailing punctuation and one-letter lines; capitalizes; a long one comes whole", () => {
     assert.deepEqual(U.parseListText("Leite.\nleite\nLEITE;\na\n\n  \npão,"), ["Leite", "Pão"]);
-    assert.equal(U.parseListText("x".repeat(300))[0].length, 255);
+    assert.equal(U.parseListText("x".repeat(300))[0].length, 300, "what does not fit in the name goes to the notes when it enters the list");
     assert.deepEqual(U.parseListText(""), []);
     assert.deepEqual(U.parseListText(null), []);
   });

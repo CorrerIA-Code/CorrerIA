@@ -2,6 +2,7 @@
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { rejectedField } from "../shared/rejected-field.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
+import { splitLong } from "../../../rootfs/app/helpers/long-name.js";
 import { F, has, colorVars, parseListText, why, taskOrItem, countOf } from "../helpers/util.js";
 import { icon } from "../helpers/icon.js";
 import { store } from "../core/keys.js";
@@ -306,10 +307,11 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
           ${f.items.map(
             (it, i) => {
               const dest = this._list(this._importListOf(it));
-              return html`<div class="imp-row ${it.on ? "" : "off"} ${many || this._roomsOn() || this._equipsOn() ? "has-dest" : ""}">
+              return html`<div class="imp-row ${it.on ? "" : "off"} ${many || this._roomsOn() || this._equipsOn() ? "has-dest" : ""} ${splitLong(it.text).rest ? "is-long" : ""}">
               <button class="check ${it.on ? "on" : ""}" role="checkbox" aria-checked=${it.on ? "true" : "false"} aria-label="Incluir" @click=${() => this._setImportItem(i, { on: !it.on })}>${icon("check")}</button>
               <textarea class="imp-text" rows="1" data-size="off" .value=${it.text} placeholder=${taskOrItem(dest, "Nova tarefa", "Novo item")} aria-label=${taskOrItem(dest, "Tarefa", "Item")} @keydown=${(e) => e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && e.preventDefault()} @input=${(e) => this._setImportItem(i, { text: e.target.value })}></textarea>
               <button class="icon-btn mini" aria-label=${taskOrItem(dest, "Tirar tarefa", "Tirar item")} @click=${() => this._setForm({ items: f.items.filter((_, j) => j !== i) })}>${icon("x")}</button>
+              ${splitLong(it.text).rest ? html`<p class="field-hint imp-long">${icon("notebook-pen")}<span>O nome vai até “…${splitLong(it.text).name.slice(-24).trimStart()}”. O resto fica nas Observações.</span></p>` : nothing}
               ${many || this._roomsOn() || this._equipsOn()
                 ? html`<div class="imp-chips">
               ${many && dest

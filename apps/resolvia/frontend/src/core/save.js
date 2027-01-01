@@ -16,6 +16,8 @@ import { label } from "../../../rootfs/app/services/repeat-types.js";
 import { mergeSteps, stepsOk } from "../components/steps.js";
 import { timeTxt } from "../screens/now-extras.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
+import { splitLong } from "../../../rootfs/app/helpers/long-name.js";
+import { TEXT } from "../../../rootfs/app/shared/text-sizes.js";
 import { icon } from "../helpers/icon.js";
 
 
@@ -683,13 +685,31 @@ export const SaveMixin = (Base) =>
       return this._saveRight(() => this._addsItems(other && !this._parentSheet));
     }
 
+    /**
+     * Por que uma linha comprida não pode entrar assim, ou "": o resto dela não cabe nas observações ou, numa lista em que o app as guarda pelo
+     * nome, ficaria com as de outra com o mesmo começo. tried: as que já foram mandadas, sem resposta.
+     */
+    _longLineStops(items, tried = {}) {
+      for (const it of items.filter((x) => x.rest)) {
+        const list = this._list(it.dest);
+        if (it.rest.length > TEXT) return `“${clip(it.name, 40)}” é comprida demais. Divida em duas linhas.`;
+        if (!list.appNotas || (tried || {})[`${it.dest}|${it.name}`]) continue;
+        const k = taskKey(it.name);
+        if ([...(list.items || []).map((i) => i.summary), ...items.filter((x) => x !== it && x.dest === it.dest).map((x) => x.name)].some((n) => taskKey(n) === k))
+          return `Já há “${clip(it.name, 40)}” em ${clip(list.name, 28)}. Mude o começo da linha, para uma não ficar com as observações da outra.`;
+      }
+      return "";
+    }
+
     async _addsItems(other) {
       this._setForm({ items: this._form.items.map((i, k) => ({ ...i, k })) }); // para achar cada um depois
       const f = this._form;
-      const items = f.items.filter((i) => i.on && i.text.trim()).map((i) => ({ ...i, nome: i.text.trim(), dest: this._importListOf(i) }));
+      const items = f.items.filter((i) => i.on && i.text.trim()).map((i) => ({ ...i, ...splitLong(i.text), dest: this._importListOf(i) }));
       const target = this._list(f.target);
       if (!items.length) return;
       if (!target || items.some((i) => !this._list(i.dest))) return this._saveSays({ erro: OTHER_LIST });
+      const stops = this._longLineStops(items, f.tentou);
+      if (stops) return this._saveSays({ erro: stops });
       const s = this._saveStarts(other ? "outro" : "salvar", taskOrItem(items.map((i) => this._list(i.dest)), "As tarefas não foram adicionadas.", "Os itens não foram adicionados.", "O que você marcou não foi adicionado."));
       if (!other) this._dialogSave();
       this._lastList(target.id);
@@ -697,11 +717,11 @@ export const SaveMixin = (Base) =>
       const were = new Set();
       const used = new Set();
       for (const it of items) {
-        if (!(await this._put(t, this._list(it.dest), { summary: it.nome }))) break;
+        if (!(await this._put(t, this._list(it.dest), { summary: it.name, ...(it.rest ? { description: it.rest } : {}) }))) break;
         were.add(it.k);
         used.add(it.dest);
-        if (it.room && this._roomsOn()) await this._setTaskRoom(it.dest, it.nome, it.room === "*" ? this._houseRooms().map((c) => c.id) : it.room);
-        if (it.equip && this._equipsOn()) await this._setTaskEquip(it.dest, it.nome, it.equip);
+        if (it.room && this._roomsOn()) await this._setTaskRoom(it.dest, it.name, it.room === "*" ? this._houseRooms().map((c) => c.id) : it.room);
+        if (it.equip && this._equipsOn()) await this._setTaskEquip(it.dest, it.name, it.equip);
       }
       const n = were.size;
       if (n < items.length) {
@@ -719,7 +739,7 @@ export const SaveMixin = (Base) =>
         if (this._step && history.state && history.state.rvStep) history.go(history.state.rvOver ? -2 : -1);
       } else if (here) this._closeSheet();
       const into = [...used].map((id) => this._list(id));
-      const name = n === 1 ? items[0].nome : countOf(into, n, "", "novo");
+      const name = n === 1 ? items[0].name : countOf(into, n, "", "novo");
       if (other) this._dialogAdded(name);
       else if (this._dialogSaved(true, name, () => {})) return;
       const one = into.length === 1 ? into[0] : null;

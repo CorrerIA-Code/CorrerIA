@@ -394,7 +394,7 @@ export function parseListText(text) {
     const k = l.toLowerCase();
     if (seen.has(k)) continue;
     seen.add(k);
-    out.push(l.slice(0, 255));
+    out.push(l); // inteira: a comprida se divide ao entrar na lista (helpers/long-name.js)
   }
   return out;
 }

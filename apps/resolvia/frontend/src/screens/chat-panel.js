@@ -3,6 +3,7 @@
 // Mixed into <resolvia-panel>.
 import { F, has, fold, parseDue, dueInfo, clip, taskOrItem } from "../helpers/util.js";
 import { label } from "../../../rootfs/app/services/repeat-types.js";
+import { splitLong } from "../../../rootfs/app/helpers/long-name.js";
 import { ConversationBase } from "../shared/conversation.js";
 
 const isDone = (item) => item.status === "completed";
@@ -179,7 +180,8 @@ export const ChatMixin = (Base) =>
       let note = "";
       if (!l) note = "Lista não encontrada.";
       else if (a.tipo === "adicionar") {
-        ok = await this._put(t, l, { summary: a.item, description: "", date: a.prazo || null, time: null });
+        const { name, rest } = splitLong(a.item);
+        ok = await this._put(t, l, { summary: name, description: rest, date: a.prazo || null, time: null });
       } else {
         const item = (l.items || []).find((i) => !isDone(i) && fold(i.summary) === fold(a.item));
         if (!item) note = taskOrItem(l, "Essa tarefa não está mais pendente.", "Esse item não está mais pendente.");
