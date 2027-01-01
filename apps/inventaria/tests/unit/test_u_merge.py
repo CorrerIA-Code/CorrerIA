@@ -27,6 +27,7 @@ class TheAccounts(UnitBase):
         empty, full = item("a"), item("b", details="Preta, 127 V", warranty="2027-01-01")
         self.assertEqual(J.most_complete([empty, full])["id"], "b", "mais campos preenchidos")
         self.assertEqual(J.most_complete([item("a", photos=["1.jpg"]), item("b", photos=["2.jpg", "3.jpg"])])["id"], "b", "os mesmos campos: mais fotos")
+        self.assertEqual(J.most_complete([item("a", photos=["1.jpg"]), item("b", anexos=[{"file": "1.pdf"}, {"file": "2.pdf"}])])["id"], "b", "o anexo conta como a foto")
         self.assertEqual(J.most_complete([item("a", details="Curto"), item("b", details="Um texto bem maior")])["id"], "b", "os mesmos: o texto maior")
         self.assertEqual(J.most_complete([item("a"), item("b")])["id"], "a", "empate: o primeiro")
         self.assertEqual(J.most_complete([item("a", cat="outros"), item("b", cat="cozinha")])["id"], "b", "Outros não conta como categoria")
@@ -524,6 +525,8 @@ class InOtherApps(Base):
         self.assertEqual(self.item(new_item["id"])["oldNames"], [], "o nome errado ao cadastrar")
         for pie in (None, "", "ontem", "2026-01-05T09:00:00"):
             self.assertFalse(S.with_less_than_a_day(pie))
+        with mock.patch.object(S, "now_iso", lambda: "2026-11-04T10:00:00-03:00"):
+            self.assertEqual([S.with_less_than_a_day(f"2026-11-03T{t}-03:00") for t in ("10:00:01", "10:00:00", "09:00:00")], [True, False, False], "24 horas, na hora certa")
 
     def test_quem_foi_juntado(self):
         stays, leaves = self.consumables("Pilha AA", "Pilhas alcalinas")

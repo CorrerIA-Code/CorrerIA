@@ -312,7 +312,7 @@ class CategoriesAndDuration(Base):
 
     def test_ate_quando_dura_e_a_duracao_escolhida_a_mao(self):
         """A duração conta do dia em que foi informada (durAt); a escolhida à mão diz a unidade."""
-        self.assertEqual([S.dur_text(d) for d in (730, 120, 21, 45, 14, 3650)], ["2 anos", "4 meses", "3 semanas", "45 dias", "2 semanas", "10 anos"])
+        self.assertEqual([S.dur_text(d) for d in (730, 120, 21, 45, 14, 3650, 2)], ["2 anos", "4 meses", "3 semanas", "45 dias", "2 semanas", "10 anos", "2 dias"])
         self.assertEqual(S.dur_until({"dur": 365, "createdAt": "2026-11-21T09:20:00"}), "2027-11-21", "num de antes, do cadastro")
         self.assertEqual(S.dur_until({"dur": 30, "durAt": "2027-01-31T10:00:00", "createdAt": "2026-01-01T00:00:00"}), "2027-03-02")
         self.assertEqual([S.dur_until(x) for x in ({"dur": 0, "createdAt": "2026-01-01"}, {"dur": 30}, None, {"dur": 30, "durAt": "2026-13-40"})], ["", "", "", ""])
