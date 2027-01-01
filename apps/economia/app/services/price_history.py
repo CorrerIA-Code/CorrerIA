@@ -24,7 +24,7 @@ def note_prices(cfg=None, of=None, today=None):
     of = dict((data_files.read_json(settings.OFFERS, {}) or {}) if of is None else of, gerado_em=when)
     book, items = cheapest.house_prices(cfg, of), []
     for prod in filter(None, map(config.name_of_item, book.cfg.get("lista") or [])):
-        rows = book.ranked(prod)  # o preço de uma unidade: a quantidade do item muda, e o histórico compara os dias
+        rows = book.ranked(prod, usual=True)  # uma unidade, no tamanho de sempre: o histórico compara os dias
         items.append({"produto": prod, "mais_barato": next(iter(cheapest.seen_now(rows)), None), "precos": [r for r in rows if not r.get("visto")]})
     with safe_files.lock(DAY_PRICES):  # ler, mudar e gravar de uma vez só
         return _note_prices(items, today)

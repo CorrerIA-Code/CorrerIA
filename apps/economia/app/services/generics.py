@@ -163,10 +163,10 @@ def rate_columns():
 
 def _medicine_prices(cfg, of):
     """{nome normalizado: {rede: (o preço do produto, sem o frete; o nome da loja)}}: as lojas acompanhadas, sem os preços à parte e sem os Parecidos, que
-    são outro remédio (a loja não cobra acima do máximo por ele)."""
+    são outro remédio, e só na caixa do item (a loja não cobra acima do máximo por eles)."""
     book, out = cheapest.Prices(cfg, of), {}
     for k, ent in book.found.items():
-        for r in book.ranked(ent.get("produto")):
+        for r in book.ranked(ent.get("produto"), usual=True):
             if not r.get("a_parte") and not r.get("parecido"):
                 out.setdefault(k, {})[r["rede"]] = (r["sem_frete"], r["loja"])
     return out

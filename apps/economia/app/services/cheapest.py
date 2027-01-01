@@ -1,4 +1,5 @@
 """Onde um item da lista sai mais barato, quanto dá e se é um Parecido: a única conta do servidor, a mesma da tela (o pricesOf do price-math.js)."""
+import functools
 from collections import Counter
 
 from data import config, export, files as data_files
@@ -15,7 +16,8 @@ class Prices:
 
     def __init__(self, cfg, of):
         self.cfg, self.of = cfg or {}, of or {}
-        self.info, self.is_tracking = export.followed_networks(self.cfg, self.of)
+        self.info, is_tracking = export.followed_networks(self.cfg, self.of)
+        self.is_tracking = functools.cache(is_tracking)  # a mesma loja é perguntada em cada item
         self.partners = set(self.cfg.get("clubes") or [])
         self.similar = data_files.read_json(loose.SIMILAR, {}) or {}
         self.departments = results.list_departments(self.cfg)
@@ -47,9 +49,9 @@ class Prices:
         present = [d for d in results.DEPARTMENTS if prices[d] or sizes[d]]
         return max(present, key=lambda d: (prices[d] + sizes[d], prices[d]), default=None)
 
-    def entry(self, product):
+    def entry(self, product, usual=False):
         """O item como a tela compara (o itemOf): só com as lojas do setor dele e as online e, sem nenhuma do setor no tamanho de sempre, no tamanho mais
-        comum entre elas."""
+        comum entre elas. usual: nunca em outro tamanho, para quem compara com o preço de antes ou com o máximo do remédio."""
         key = text.norm(product)
         ent = self._raw(key)
         department = self.departments.get(key) or self._department(ent)
@@ -58,22 +60,23 @@ class Prices:
         prices = {r: v for r, v in (ent.get("precos") or {}).items() if self._cat(r) in (department, "online")}
         sizes = [t for t in self._sizes(ent) if self._cat(t.get("rede")) in (department, "online") and money.qty_ok(t.get("quantidade"))]
         account = Counter(float(t["quantidade"]) for t in sizes if self._cat(t["rede"]) == department)
-        if not ent.get("base") or not account or any(self._cat(r) == department for r in prices):
+        if usual or not ent.get("base") or not account or any(self._cat(r) == department for r in prices):
             return dict(ent, precos=prices)
-        usual = min(account, key=lambda q: (-account[q], q))
+        other = min(account, key=lambda q: (-account[q], q))
         prices = {t["rede"]: {k: t.get(k) for k in ("preco", "frete", "prazo_dias") if k == "preco" or "frete" in t}
-                  for t in sizes if not t.get("site_novo") and money.same_size(float(t["quantidade"]), usual)}
-        return dict(ent, precos=prices, base=dict(ent["base"], quantidade=usual))
+                  for t in sizes if not t.get("site_novo") and money.same_size(float(t["quantidade"]), other)}
+        return dict(ent, precos=prices, base=dict(ent["base"], quantidade=other))
 
     def base(self, product):
         """(quantidade, unidade): o tamanho que está sendo comparado; None sem ele."""
         b = self.entry(product).get("base")
         return money.measurement(b.get("quantidade"), b.get("unidade")) if isinstance(b, dict) else None
 
-    def ranked(self, product, n=1):
+    def ranked(self, product, n=1, usual=False):
         """As lojas com preço, na ordem da tela para n unidades: da mais barata à mais cara (no empate, antes a do bairro), depois os Parecidos e, por
-        último, os preços à parte. `preco` é o de uma unidade, com o frete; `total`, o das n, com um frete só."""
-        key, ent = text.norm(product), self.entry(product)
+        último, os preços à parte. `preco` é o de uma unidade, com o frete; `total`, o das n, com um frete só. usual: só no
+        tamanho de sempre."""
+        key, ent = text.norm(product), self.entry(product, usual)
         aside = ent["a_parte"] if isinstance(ent.get("a_parte"), dict) else {}
         before, new_sites = offers.watched_before(ent, self.of.get("gerado_em")), ent.get("sites_novos") or {}
         similar, rows = self.similar.get(key) or [], []

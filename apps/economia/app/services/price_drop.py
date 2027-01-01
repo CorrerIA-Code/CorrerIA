@@ -21,13 +21,13 @@ DROPPED_NOTICE = ("economia-precos", "Preços que baixaram", "/agora")  # o grup
 def below_average(cfg, of=None):
     """([{produto, loja, preco, pct}] dos itens para comprar abaixo da média, a maior diferença primeiro; {os nomes, sem acento, dos que têm
     preço e não estão}). Sem o que já foi comprado. Só com os preços da última busca: o da loja que não respondeu é antigo, e não baixou. O Parecido é
-    outro produto, e também não. O preço é o de uma unidade, como no histórico."""
+    outro produto, e também não. O preço é o de uma unidade, no tamanho de sempre, como no histórico."""
     hist, missing, today = data_files.read_json(price_history.DAY_PRICES, {}) or {}, restock.names_to_buy(cfg), dates.today_br()
     lows, normal, least = [], set(), options.drop_pct(cfg)
     book = cheapest.house_prices(cfg, of)
     for i in book.cfg.get("lista") or []:
         prod = config.name_of_item(i)
-        k, mb = text.norm(prod), next(iter(cheapest.seen_now(book.ranked(prod))), None) if prod else None
+        k, mb = text.norm(prod), next(iter(cheapest.seen_now(book.ranked(prod, usual=True))), None) if prod else None
         if not mb or mb.get("parecido"):
             continue
         r = price_history._prices_summary(hist[k]) if isinstance(hist, dict) and isinstance(hist.get(k), dict) else None

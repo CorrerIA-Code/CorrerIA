@@ -160,6 +160,27 @@ def drawn_house(rnd, size):
 
 
 @unittest.skipUnless(shutil.which("node"), "sem o Node")
+class UsualSize(Scenario):
+    """A tela compara outro tamanho quando o de sempre falta nas lojas de rua, e diz qual é. Quem compara com o preço de antes, ou com o máximo do remédio,
+    fica no de sempre: um pacote menor não é uma queda de preço."""
+
+    def test_o_pacote_menor_nao_e_uma_queda_de_preco(self):
+        from services import cheapest, generics, price_drop, price_history
+        S, diaper = self.S, "Fralda"
+        self.config(lista=[{"produto": diaper}], categorias=["mercados", "online"], correria=True)
+        found = {"produto": diaper, "base": {"quantidade": 80, "unidade": "un"}, "precos": {"onli-amazon": {"preco": 89, "frete": 0}},
+                 "tamanhos": [{"rede": "sol", "quantidade": 30, "preco": 42.9, "unidade": "un"}]}
+        self.offers({"versao": 2, "gerado_em": S.dates.now(), "lista": [found], "categorias": [
+            category("mercados", [("sol", "Mercado Sol", 0.8)]), category("online", [("onli-amazon", "Amazon", None)])]})
+        S.write_json(price_history.DAY_PRICES, {"fralda": {"nome": diaper, "dias": {f"2026-10-{d:02d}": [89.0, "Amazon"] for d in range(10, 20)}}})
+        cfg = S.load_config()
+        self.assertEqual(cheapest.house_prices(cfg).ranked(diaper)[0]["preco"], 42.9, "na tela, o tamanho que há")
+        self.assertEqual(price_drop.below_average(cfg)[0], [], "nenhum aviso")
+        price_history.note_prices()
+        self.assertEqual(S.read_json(price_history.DAY_PRICES, {})["fralda"]["dias"][S.dates.today_br()][:2], [89.0, "Amazon"], "o histórico segue no tamanho de sempre")
+        self.assertEqual(generics._medicine_prices(cfg, S.read_json(S.settings.OFFERS, {})), {"fralda": {"onli-amazon": (89, "Amazon")}})
+
+
 class SameAsTheScreen(Scenario):
     """O servidor e a tela, com a função de verdade dos dois lados: a mesma loja, na mesma ordem, e o mesmo centavo."""
     HOUSES, ITEMS = 12, 100
