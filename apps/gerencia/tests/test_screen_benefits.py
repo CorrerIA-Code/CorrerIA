@@ -1537,6 +1537,7 @@ class TestEditWithAI1143(BenScreen):
         self.open_asset([])
         cid = self.js("T.S.d.bancos.flatMap(b => b.contas || []).find(c => c.cartao).id")
         self.js(f"""(() => {{
+          window.__origBenefitsRead = T.api.benefitsRead;
           T.api.benefitsRead = async () => ({{
             beneficios: [{{ nome: 'Sala VIP', tipo: 'contagem', total: 4, renova: 'ano',
               validade: '2027-06-30', cartoes: ['credito'], obs: 'com 1 acompanhante', trecho: '' }}],
@@ -1544,6 +1545,7 @@ class TestEditWithAI1143(BenScreen):
           }});
           T.openReadBenefits('conta:{cid}', false, '', true);
         }})()""")
+        self.addCleanup(lambda: self.js("(T.api.benefitsRead = window.__origBenefitsRead, true)"))
         self.wait()
         self.click('#sheets [data-a="bler-ler"]')
         self.pg.wait_for_function("() => window.GERENCIA_TESTE.BLER && window.GERENCIA_TESTE.BLER.etapa === 'revisao'")

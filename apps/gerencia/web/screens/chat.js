@@ -333,7 +333,7 @@ export async function sendChat(text, { speech, ready } = {}) {
     if (attachments.length) body.anexos = attachments.map(a => ({ nome: a.nome, b64: a.dataUrl }));
     const r = await chatDispatch(body);
     if (CH_KEEP.enviando === pending) CH_KEEP.enviando = null;
-    if (!CH) return;
+    if (!CH || (CH !== s && !CH.enviando)) return;
     if (CH.msgs) CH.msgs = CH.msgs.filter(m => m !== temp);
     putMessages(CH, r);
   } catch (e) {
@@ -347,6 +347,7 @@ export async function sendChat(text, { speech, ready } = {}) {
       target.erro = errMsg;
     };
     if (!CH) { restore(CH_KEEP); return; }
+    if (CH !== s && !CH.enviando) return;
     CH.msgs = CH === s && !before ? null : CH.msgs && CH.msgs.filter(m => m !== temp);  // as de antes não tinham vindo: a frase continua ali
     restore(CH);
   }
