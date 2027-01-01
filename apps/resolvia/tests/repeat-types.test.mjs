@@ -136,13 +136,14 @@ describe("contra o calendário, dia a dia", () => {
   });
 
   it("os limites: o dia 1 e o 31, o fim de cada mês no ano, e de 2 a 120 meses, desde um mês que existe", () => {
+    assert.deepEqual(pinned("semana", [6, 0]), { tipo: "semana", dias: [0, 6] }, "o domingo é o dia 0");
     for (const dia of [1, 31]) assert.deepEqual(pinned("mes", null, dia), { tipo: "mes", dia });
     for (const [dia, mes] of [[1, 1], [31, 1], [29, 2], [30, 4], [31, 12]]) assert.deepEqual(pinned("ano", null, dia, { mes }), { tipo: "ano", dia, mes });
     for (const [dia, mes] of [[0, 1], [32, 1], [30, 2], [31, 4], [1, 0], [1, 13]]) assert.throws(() => pinned("ano", null, dia, { mes }), /de 1 a/);
     for (const cada of [2, 120]) assert.deepEqual(pinned("meses", null, 31, { cada, desde: "2027-01" }), { tipo: "meses", cada, dia: 31, desde: "2027-01" });
     for (const cada of [1, 121, 2.5]) assert.throws(() => pinned("meses", null, 5, { cada, desde: "2027-01" }), /cada/);
     for (const since of ["2027-00", "2027-13", "2027", ""]) assert.throws(() => pinned("meses", null, 5, { cada: 2, desde: since }), /desde/);
-    assert.throws(() => pinned("meses", null, 32, { cada: 2, desde: "2027-01" }), /dia/);
+    for (const dia of [0, 1.5, 32]) assert.throws(() => pinned("meses", null, dia, { cada: 2, desde: "2027-01" }), /dia/);
   });
 });
 
