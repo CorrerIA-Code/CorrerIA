@@ -296,6 +296,7 @@ class TestConverse(ChatScreen):
           return ev.defaultPrevented;
         }"""
         self.assertFalse(self.pg.evaluate(paste, ["texto"]), "só texto: a caixa recebe")
+        self.assertFalse(self.pg.evaluate(paste, ["texto", "foto"]), "as células de uma planilha vêm também como imagem: vale o texto")
         self.assertEqual(self.account(".ch-prev"), 0)
         self.assertTrue(self.pg.evaluate(paste, ["foto"]))
         self.pg.wait_for_function("document.querySelectorAll('.ch-prev').length === 1")
