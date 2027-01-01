@@ -133,6 +133,20 @@ describe("as opções e os outros módulos", () => {
     await c._refreshRooms();
     assert.equal(c._roomsBusy, false);
   });
+
+  it("duas chaves mudadas em seguida sem conexão: as duas voltam, com o aviso", async () => {
+    const c = await open();
+    const answers = [];
+    c.api.saveSettings = () => new Promise((_, no) => answers.push(() => no(offline())));
+    const both = [c._saveSettings({ app: { rooms_on: true } }), c._saveSettings({ app: { hand: false }, periods: { noite: "19:00" } })];
+    assert.deepEqual([c._app("rooms_on"), c._app("hand"), c._data.periods.noite], [true, false, "19:00"], "a tela muda no toque");
+    answers[0]();
+    assert.equal(await both[0], false);
+    assert.deepEqual([c._app("rooms_on"), c._app("hand")], [undefined, false], "a primeira volta; a segunda ainda espera");
+    answers[1]();
+    assert.equal(await both[1], false);
+    assert.deepEqual([c._app("rooms_on"), c._app("hand"), c._data.periods.noite, c.toasts.length], [undefined, undefined, "18:00", 2]);
+  });
 });
 
 describe("os dados trocados e as pessoas da casa", () => {

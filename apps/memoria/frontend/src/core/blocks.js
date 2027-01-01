@@ -1,6 +1,7 @@
 // Os blocos, as folhas, as categorias e as pessoas: o que está guardado, quem vê e o que chega do servidor. Mixed into <memoria-app>.
 import { ALL_SWAPPED } from "./save.js";
 import { colorOfDay } from "../shared/look.js";
+import { OptionsWaiting } from "../shared/options-waiting.js";
 import { PALETTE, colorById, colorVars, byCreated } from "../helpers/util.js";
 import { manages } from "../api/api.js";
 import { colorOfPerson } from "../../../rootfs/app/shared/people-colors.js";
@@ -321,7 +322,9 @@ export const BlocksCore = (Base) => class extends Base {
   }
 
   async _saveSettings(changes) {
-    const prev = { periods: this._data.periods, app: this._data.app };
+    const waiting = (this._optionsWaiting = this._optionsWaiting || new OptionsWaiting());
+    const ofApp = waiting.starts(this._data.app, changes.app);
+    const ofPeriods = waiting.starts(this._data.periods, changes.periods, "periods");
     const app = { ...this._data.app, ...(changes.app || {}) };
     const periods = { ...this._data.periods, ...(changes.periods || {}) };
     this._data = { ...this._data, app, periods };
@@ -329,9 +332,11 @@ export const BlocksCore = (Base) => class extends Base {
     try {
       const res = await this.api.saveSettings(changes);
       this._data = { ...this._data, ...res };
+      waiting.ends(ofApp);
+      waiting.ends(ofPeriods);
     } catch (err) {
       hasSaved = false;
-      this._data = { ...this._data, ...prev };
+      this._data = { ...this._data, app: waiting.putsBack(ofApp, this._data.app), periods: waiting.putsBack(ofPeriods, this._data.periods) };
       this._showToast(`Não consegui salvar: ${err.message}`);
     }
     this._tick();
