@@ -339,6 +339,7 @@ describe("Store: points", () => {
     for (const n of [1, 1000]) {
       store.setPoints("todo.casa", "Varrer", n);
       assert.equal(store.pointsFor("todo.casa", "Varrer"), n);
+      assert.deepEqual(normalize({ points: store.points }, true).points, { "todo.casa": { varrer: n } }, "e voltam do arquivo");
     }
   });
 
