@@ -80,6 +80,32 @@ class ChatDraft(Base):
         self.assertEqual([sent["texto"], sent["anexo"]["nome"]], [question, "lista.png"])
         self.assertEqual(self.draft(), ["lembrar de comprar ração", ["lista.png"]], "falhou: o rascunho não troca pela pergunta, que continua nos botões")
 
+    def test_abrir_outra_conversa_mantem_os_anexos(self):
+        """Trocar de conversa mantém o texto e os anexos à espera; começar uma nova limpa os dois."""
+        now = datetime.now().isoformat(timespec="seconds")
+        convs = [{"id": "c1", "titulo": "Compras", "em": now}, {"id": "c2", "titulo": "Contas", "em": now}]
+        other = {"mensagens": [{"papel": "eu", "texto": "oi", "em": now}], "pessoa": "Ana", "ola": "", "conversa": "c2", "conversas": convs}
+        fresh = {"mensagens": [], "pessoa": "Ana", "ola": "", "conversa": None, "conversas": convs}
+
+        def setup(pg):
+            self.answer("**/api/conversa", {"mensagens": [], "pessoa": "Ana", "ola": "", "conversa": "c1"}, pg)
+            self.answer("**/api/conversas*", {"conversas": convs}, pg)
+            self.api("**/api/conversa/abrir", post=other, pg=pg)
+            self.api("**/api/conversa/nova", post=fresh, pg=pg)
+
+        self.open_(before=setup)
+        self.pg.fill("#ch-txt", "manda para a outra")
+        self.attach()
+        self.pg.click('[data-a="conversas"]')
+        self.pg.wait_for_selector('[data-a="conv-abrir"][data-v="c2"]')
+        self.pg.click('[data-a="conv-abrir"][data-v="c2"]')
+        self.pg.wait_for_function("() => window.CORRERIA_TESTE.S.ch.conversa === 'c2'")
+        self.assertEqual(self.draft(), ["manda para a outra", ["lista.png"]])
+        self.assertEqual(self.pg.locator(".ch-prev").count(), 1)
+        self.pg.click('[data-a="ch-nova"]')
+        self.pg.wait_for_function("() => window.CORRERIA_TESTE.S.ch.conversa === null")
+        self.assertEqual(self.draft(), ["", []])
+
 
 if __name__ == "__main__":
     unittest.main()

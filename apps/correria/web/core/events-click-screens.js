@@ -151,7 +151,7 @@ export async function screensClick(a, el, ev) {
     try {
       const r = a === 'ch-nova' ? await api.post('conversa/nova', inList()) : await api.post('conversa/abrir', { id: el.dataset.v, ...inList() }); S.ch.ronda = null; S.ch.rondas = null;
       showConversation(r); showList(r);
-      Object.assign(S.ch, { texto: a === 'ch-nova' ? '' : S.ch.texto, anexos: [], rapidas: false, menu: false });
+      Object.assign(S.ch, { texto: a === 'ch-nova' ? '' : S.ch.texto, anexos: a === 'ch-nova' ? [] : S.ch.anexos, rapidas: false, menu: false });
       replaced();
       // Pela barra lateral, de outra tela, abre a Conversa. E pelo aviso de um e-mail, no celular, de qualquer tela
       if (S.tela === 'conversas') goBack(); else if (S.tela) openScreen(''); else render();
