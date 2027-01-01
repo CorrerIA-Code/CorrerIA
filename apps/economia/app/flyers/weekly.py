@@ -170,13 +170,14 @@ PAGES_A_REQUEST = 8  # a tela diz este número, para a pessoa saber o gasto
 
 
 def read_pages(store, f, imgs, cfg, part=0):
-    """Baixa estas páginas do folheto (até PAGES_A_REQUEST) e manda para a IA de fotos. part: qual pedaço do folheto é, no andamento da tela."""
-    data = []
-    for u in imgs:
+    """Baixa estas páginas do folheto (até PAGES_A_REQUEST) e manda para a IA de fotos. part: qual pedaço do folheto é, no andamento da tela. As que não
+    baixaram vão em `perdidas` (a posição de cada uma em imgs), para a próxima busca."""
+    data, lost = [], []
+    for n, u in enumerate(imgs):
         try:
             data.append(web.download(u, 6_000_000))
         except Exception:  # noqa: BLE001
-            continue
+            lost.append(n)
     if not data:
         raise settings.SearchError("não consegui baixar as páginas do folheto")
     name_list = shopping_list.list_names(cfg)
@@ -189,8 +190,8 @@ def read_pages(store, f, imgs, cfg, part=0):
             original = shopping_list.match_item(it, name_list)  # guarda pelo nome: a ordem da lista pode mudar
             if original:
                 together["lista"].append(dict({k: v for k, v in it.items() if k != "item"}, produto=original))
-    settings.log(f"folheto de {store['nome']}: {len(data)} página(s), {len(together['ofertas'])} oferta(s)")
-    return together
+    settings.log(f"folheto de {store['nome']}: {len(data)} página(s), {len(together['ofertas'])} oferta(s)" + (f"; {len(lost)} não baixaram" if lost else ""))
+    return dict(together, perdidas=lost)
 
 
 def flyer_result(store, f, r, cfg):
@@ -263,9 +264,14 @@ def _joined(before, now):
 
 
 def _pages_left(kept, most):
-    """Se um folheto guardado ainda tem páginas para ler: a casa subiu o limite, ou a leitura parou no meio."""
+    """Se um folheto guardado ainda tem páginas para ler: a casa subiu o limite, a leitura parou no meio, ou uma página não baixou."""
     read, total = kept.get("paginas") or 0, kept.get("total") or 0
-    return read < min(total, most)
+    return bool(kept.get("perdidas")) or read < min(total, most)
+
+
+def _pages_read(kept):
+    """Quantas páginas de um folheto guardado foram lidas de verdade: sem as que não baixaram."""
+    return (kept.get("paginas") or 0) - len(kept.get("perdidas") or []) or None
 
 
 def keep_searched(cache):
@@ -291,16 +297,20 @@ def search_flyers(cfg, stores, only_stored=False, max_novas=None):
     with aggregators.flyers_lock:
         cache = data_files.read_json(settings.FLYERS, {}) or {}
         items = cache.setdefault("itens", {})
+        expired = cache.setdefault("_vencidos", {})  # {id do folheto: o dia em que saiu}
         today = dates.today_br()
         stale = (datetime.now(timezone.utc) - timedelta(days=8)).isoformat(timespec="seconds")
         for k in [k for k, v in items.items() if (v.get("ate") or "9999") < today or (not v.get("ate") and v.get("lido_em", "") < stale)]:
-            items.pop(k, None)
+            if (items.pop(k).get("ate") or "9999") < today:
+                expired[k] = today  # Ainda no site, sem a data dele: não é lido de novo a cada busca
+        for k in [k for k, day in expired.items() if day < dates.day_of((datetime.now(timezone.utc) - timedelta(days=60)).isoformat())]:
+            expired.pop(k)
         is_valid = cache.setdefault("_vale", {})
         for k in [k for k, v in is_valid.items() if (v.get("ate") or "9999") < today]:
             is_valid.pop(k, None)
         discoveries = 0
         for store in stores:
-            stored = [dict(v, id=k, lidas=v.get("paginas")) for k, v in items.items() if text.norm(v.get("loja", "")) == text.norm(store["nome"]) and v.get("r")]
+            stored = [dict(v, id=k, lidas=_pages_read(v)) for k, v in items.items() if text.norm(v.get("loja", "")) == text.norm(store["nome"]) and v.get("r")]
             known = any(k.endswith(":" + text.slug(store["nome"], 40)) for k in cache.get("_lojas") or {})
             if not only_stored and not known:
                 discoveries += 1
@@ -316,6 +326,7 @@ def search_flyers(cfg, stores, only_stored=False, max_novas=None):
             try:
                 state.SEARCH["etapa"] = "folheto · " + store["nome"]
                 a, _, cands = find_flyers(store, cache)
+                cands = [f for f in cands if f["id"] not in expired]
                 if not cands:
                     st["erro"] = "Não achei folheto desta semana nos sites de encartes."
                 else:
@@ -327,7 +338,7 @@ def search_flyers(cfg, stores, only_stored=False, max_novas=None):
                         kept = items.get(f["id"])
                         if kept and kept.get("r") and not (options.is_ai_enabled(cfg) and _pages_left(kept, most)):
                             r = kept["r"]
-                            f = dict(f, lidas=kept.get("paginas"), total=kept.get("total"))
+                            f = dict(f, lidas=_pages_read(kept), total=kept.get("total"))
                             st["guardados"] += 1
                         elif not options.is_ai_enabled(cfg):
                             continue
@@ -339,22 +350,25 @@ def search_flyers(cfg, stores, only_stored=False, max_novas=None):
                                               else "Achei o folheto, mas não as páginas dele.")
                                 continue
                             r, read, upto = before.get("r"), before.get("paginas") or 0, min(most, len(imgs))
-                            while read < upto:
-                                part = imgs[read:min(read + PAGES_A_REQUEST, int(upto))]
+                            lost = [n for n in before.get("perdidas") or [] if n < len(imgs)]  # As que não baixaram vão primeiro
+                            pending, got = [*lost, *range(read, int(upto))], False
+                            for start in range(0, len(pending), PAGES_A_REQUEST):
+                                part = pending[start:start + PAGES_A_REQUEST]
                                 try:
-                                    now_read = read_pages(store, f, part, cfg, read // PAGES_A_REQUEST + 1 if upto > PAGES_A_REQUEST else 0)
+                                    now_read = read_pages(store, f, [imgs[n] for n in part], cfg, part[0] // PAGES_A_REQUEST + 1 if upto > PAGES_A_REQUEST else 0)
                                 except settings.SearchError as e:
                                     if not r:
                                         raise
                                     st["erro"] = str(e)  # as páginas já lidas valem; as outras vão na próxima busca
                                     break
-                                r, read = _joined(r, now_read), read + len(part)
+                                lost = [n for n in lost if n not in part] + [part[i] for i in now_read.pop("perdidas", [])]
+                                r, read, got = _joined(r, now_read), max(read, part[-1] + 1), True
                                 items[f["id"]] = {"loja": store["nome"], "url": f["url"], "de": f.get("de"), "ate": f.get("ate") or r.get("validade"),
-                                                  "paginas": read, "total": len(imgs), "lido_em": dates.now(), "r": r}
+                                                  "paginas": read, "total": len(imgs), "lido_em": dates.now(), "r": r, **({"perdidas": lost} if lost else {})}
                                 data_files.write_json(settings.FLYERS, cache)
-                            f = dict(f, lidas=read, total=len(imgs) or before.get("total"))
-                            new_list += st["lidos"] == 0
-                            st["lidos"] += 1
+                            f = dict(f, lidas=_pages_read(items.get(f["id"]) or {}), total=len(imgs) or before.get("total"))
+                            new_list += got and st["lidos"] == 0
+                            st["lidos" if got else "guardados"] += 1
                         cat, partial = flyer_result(store, f, r, cfg)
                         result.append((cat, partial))
                         st["ofertas"] += len(cat["ofertas"])
