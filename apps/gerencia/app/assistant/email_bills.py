@@ -61,13 +61,15 @@ def _sender_rule(d, a, today):
         raise definitions.ToolError("de: o endereço do remetente ou a parte depois do @ (como loja.com.br).")
     if action not in ("fixo", "nunca", "tirar"):
         raise definitions.ToolError("acao: fixo, nunca ou tirar.")
-    had = any(r["de"] == src for r in rule_list)
-    rule_list = [r for r in rule_list if r["de"] != src]
+    dom = src.split("@", 1)[1] if "@" in src else ""
     if action == "tirar":
-        if not had:
+        same = (lambda d_: d_ in (src, dom)) if dom else (lambda d_: d_ == src or d_.endswith("@" + src))
+        removed = [r["de"] for r in rule_list if same(r["de"])]
+        if not removed:
             raise definitions.ToolError(f"Não há regra para {src}. " + item_list())
-        aj["email_remetentes"] = rule_list
-        return f"Regra tirada: {src}."
+        aj["email_remetentes"] = [r for r in rule_list if not same(r["de"])]
+        return f"Regra tirada: {', '.join(removed)}."
+    rule_list = [r for r in rule_list if r["de"] != src]
     if len(rule_list) >= 50:
         raise definitions.ToolError("Já há 50 regras de remetente.")
     if action == "fixo":

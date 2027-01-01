@@ -780,6 +780,16 @@ class TestNewOnes1104(unittest.TestCase):
         call_fn("regra_remetente", {"de": "propaganda.com", "acao": "fixo", "fixo": "r9"}, self.d)
         self.assertEqual(len(self.d["ajustes"]["email_remetentes"]), 2, "a regra nova do mesmo remetente troca a de antes")
         self.assertEqual(call_fn("regra_remetente", {"de": "propaganda.com", "acao": "tirar"}, self.d)[0], "Regra tirada: propaganda.com.")
+        # tirar pelo endereço apaga também a regra do domínio, e vice-versa (como a tela)
+        call_fn("regra_remetente", {"de": "filmesmais.com.br", "acao": "nunca"}, self.d)
+        self.assertEqual(call_fn("regra_remetente", {"de": "cobranca@filmesmais.com.br", "acao": "tirar"}, self.d)[0],
+                         "Regra tirada: cobranca@filmesmais.com.br, filmesmais.com.br.")
+        self.assertEqual(self.d["ajustes"]["email_remetentes"], [])
+        call_fn("regra_remetente", {"de": "cobranca@filmesmais.com.br", "acao": "fixo", "fixo": "r9"}, self.d)
+        call_fn("regra_remetente", {"de": "filmesmais.com.br", "acao": "nunca"}, self.d)
+        self.assertEqual(call_fn("regra_remetente", {"de": "filmesmais.com.br", "acao": "tirar"}, self.d)[0],
+                         "Regra tirada: cobranca@filmesmais.com.br, filmesmais.com.br.")
+        self.assertEqual(self.d["ajustes"]["email_remetentes"], [])
         self.error("regra_remetente", {"de": "propaganda.com", "acao": "tirar"}, "Não há regra para propaganda.com")
         self.error("regra_remetente", {"de": "loja", "acao": "nunca"}, "depois do @")
         self.error("regra_remetente", {"de": "loja.com", "acao": "sempre"}, "fixo, nunca ou tirar")
