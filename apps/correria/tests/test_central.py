@@ -621,7 +621,7 @@ class TestServices(Base):
         self.f.mode["gemini"] = "vazio"  # nada entendido: o app diz para tentar de novo
         self.assertEqual(self.central("transcrever", sound)[1]["texto"], "")
         self.f.mode["gemini"] = "torto"
-        self.assertEqual(self.central("transcrever", sound), (502, {"erro": "O Google não passou a fala para texto. Tente de novo."}))
+        self.assertEqual(self.central("transcrever", sound), (502, {"erro": "O Google não passou a fala para texto. Tente de novo.", "recusado": False}))
         self.f.mode["gemini"] = 429
         self.assertEqual(self.central("transcrever", sound)[1]["espera"], 37)
         S.save_config({"central_limites": {"transcrever": 50}})
@@ -667,7 +667,7 @@ class TestErrors(Base):
         self.f.mode["gemini"] = 403
         st, r = self.central("gerar", {"ia": "correria.gemini", "instructions": "Oi"})
         self.assertEqual(st, 503)
-        self.assertIn("recusou a chave", r["erro"])
+        self.assertEqual(("recusou a chave" in r["erro"], r["recusado"]), (True, False))
         self.f.mode["gemini"] = "vazio"
         st, r = self.central("gerar", {"ia": "correria.gemini", "instructions": "Oi"})
         self.assertEqual(st, 502)
@@ -692,11 +692,12 @@ class TestErrors(Base):
         st, r = self.central("gerar", generate)
         self.assertEqual(st, 502)
         self.assertRegex(r["erro"], "^A Anthropic não aceitou o pedido. Resposta dela: «.*estranho", "sem uma frase nossa, vai a da empresa")
+        self.assertIs(r["recusado"], True, "o módulo não manda o mesmo de novo")
         self.assertIn("estranho", S.USAGE.summary()["ultimas"][0]["erro"], "ele fica no Uso da IA")
         self.f.mode["claude"] = "recusa"
         st, r = self.central("gerar", generate)
         self.assertEqual(st, 502)
-        self.assertIn("cyber", r["erro"])
+        self.assertEqual(("cyber" in r["erro"], r["recusado"]), (True, True))
         self.f.mode["claude"] = "corte"
         self.assertEqual(self.central("gerar", generate)[0], 502)
         self.f.mode["claude"] = None

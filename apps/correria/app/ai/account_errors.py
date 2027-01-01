@@ -3,6 +3,10 @@ from shared import ai_errors
 
 _WHERE = {"claude": ("do Claude", "platform.claude.com"), "chatgpt": ("do ChatGPT", "platform.openai.com")}
 
+PASSING = (404, 408, 409)  # o modelo que saiu do ar e a demora: o pedido não tem nada de errado
+# Por que o Gemini ficou calado de propósito; no resto (MAX_TOKENS, STOP, OTHER), o mesmo pedido pode dar certo
+GEMINI_DECLINED = ("SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "IMAGE_SAFETY")
+
 
 def account(company, status, message, *codes):
     """A frase, quando a recusa é da conta; vazio no resto. codes: o error.code e o error.type."""
