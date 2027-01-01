@@ -7,7 +7,9 @@ Fica no topo do Agora, por pessoa: o horário, o remédio, a dose e o botão **T
 - Tomada, a dose sai da lista. **Tomados (n)** mostra as tomadas, com o horário e quem marcou; tocar no ✓ desfaz.
 - **Pular**, na tela do remédio: a dose não fica atrasada, não avisa e sai da conta do dia. Em **Tomados (n)** ela tem a marca amarela, e tocar nela desfaz.
 - A marcação vale para todos os aparelhos na hora.
-- **Informações médicas**, na ficha e no cadastro: a IA diz para que serve, como tomar ou dar, os efeitos colaterais, os cuidados e o que não misturar, com o perfil, a dose e os horários. Mudou o nome para o de outro remédio, ou quem toma? Elas saem da janela: aparecem as que já estavam guardadas daquele remédio para aquela pessoa ou pet ou, se não houver, o **Buscar com a IA**. Se só a dose mudou no nome, elas ficam.
+- **Informações médicas**, na ficha e no cadastro: a IA diz para que serve, como tomar ou dar, os efeitos colaterais, os cuidados e o que não misturar, com o perfil, a idade, a dose e os horários. Mudou o nome para o de outro remédio, ou quem toma? Elas saem da janela: aparecem as que já estavam guardadas daquele remédio para aquela pessoa ou pet ou, se não houver, o **Buscar com a IA**. Se só a dose mudou no nome, elas ficam.
+- **A idade nas informações médicas** vem do **Nascimento**, em **Mais › Família**, na janela da pessoa ou do pet. Sem a data, a IA responde sem saber a idade. Se as informações já estavam guardadas, toque em **Atualizar com a IA** depois de preencher.
+- **O que vai para a IA** quando você busca: o remédio, a dose, os horários, de quanto em quanto tempo ele se repete, as observações, o perfil e a idade. Abaixo de 2 anos, a idade vai em meses. O nome e a data de nascimento de quem toma não vão.
 - **Informações médicas sem dono**: as guardadas sem dizer de quem são aparecem só na ficha das pessoas, com um aviso e o botão **Buscar para** e o nome de quem toma. Num pet, não aparecem. O **Salvar** não dá dono a elas: a pessoa só passa a ter as dela quando busca.
 
 ### Quanto resta do remédio

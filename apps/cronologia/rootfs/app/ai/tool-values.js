@@ -43,6 +43,12 @@ export function onlyOne(hits, what) {
   if (hits.length > 1) throw error(`Mais de ${what} com esse nome: ${hits.map((x) => `${x.nome}${x.id ? ` (${x.id})` : ""}`).join(", ")}. Mande o ${hits[0].id ? "id" : "nome inteiro"}.`);
   return hits[0];
 }
+/** Um dia que já passou (o nascimento, a dose tomada): AAAA-MM-DD, até hoje. */
+export function pastDay(v, field, today) {
+  const day = row(v);
+  if (!isDay(day) || Number.isNaN(Date.parse(day)) || day > today) throw error(`${field}: AAAA-MM-DD, até hoje.`);
+  return day;
+}
 export const utcStamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
 /**

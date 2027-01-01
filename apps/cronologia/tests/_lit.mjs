@@ -189,6 +189,9 @@ export class Host extends ShellBase(class {}) {
     this._form = form;
     this.sheets.push(name);
   }
+  _openSubSheet(name, form) {
+    this._openSheet(name, form);
+  }
   _closeSheet(here = null) {
     if (!here || here()) this._sheet = null;
   }

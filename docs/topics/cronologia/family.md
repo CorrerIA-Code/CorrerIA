@@ -5,6 +5,7 @@
 **Mais › Família** traz as **Pessoas e pets**. O **+** abre a **Nova pessoa ou pet**, e um toque na linha abre a janela da pessoa:
 
 - **Tipo** e **Perfil**: mulher, homem, criança, cachorro, gato ou outro pet.
+- **Nascimento**: pode ficar em **Sem data**. Com a data, a IA explica os remédios pela idade da pessoa ou do pet, e as **Vacinas** mostram as doses de cada idade. Na **Conversa**, a IA só vê a data e a idade quando você pergunta das pessoas, dos remédios ou das vacinas.
 - **Calendário**: um compromisso dela vai para ele, no **De quem** do Adicionar e pelo CorrerIA («jantar às 21h10 para a Ana»). Sem escolha, vale o calendário com o nome da pessoa, como «Pessoal (Ana)».
 - **Avisos no celular**: quem não tem celular avisa **Quem cuida** ou uma pessoa.
 - **Cor**: aparece no avatar, nos botões de pessoa e no placar. Sem escolha, vale a cor do calendário da pessoa ou a próxima cor livre. O ResolvIA e o MemorIA usam as mesmas cores.

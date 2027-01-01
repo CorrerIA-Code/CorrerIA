@@ -44,6 +44,16 @@ const opens = async (app, who, f = {}) => {
   app._form = { quem: who, aberta: "", lida: null, ...f };
 };
 const screen = (app) => app._renderVaccinesSheet();
+/** O nascimento se preenche no cadastro: pelo botão das Vacinas sem a data ou, para trocar, pela linha da pessoa. */
+async function fillsBirth(app, who, day) {
+  await opens(app, who);
+  if (app.pessoa(who).nasc) app._openPersonEdit({ name: who });
+  else click(screen(app), "Preencher o nascimento");
+  assert.deepEqual([app._sheet, app._form.mode, app._form.name], ["pessoa", "edit", who]);
+  inputs(app._renderPersonSheet()).find((c) => c.tag === "date-pick").on.pick({ detail: { value: day } });
+  click(app._renderPersonSheet(), "Salvar");
+  await waits(20);
+}
 
 describe("as opções e a lista", () => {
   it("desligado: nada no Agora nem em Família; a chave liga", async () => {
@@ -73,17 +83,19 @@ describe("a janela", () => {
   it("sem o nascimento, só ele; com ele, o que falta, as próximas por dia e as de longe", async () => {
     const app = await newApp({ Davi: {} });
     await opens(app, "Davi");
-    assert.match(text(screen(app)), /As vacinas do SUS aparecem pela data de nascimento\./);
+    assert.match(text(screen(app)), /As vacinas do SUS aparecem pela data de nascimento\. Preencha em Mais › Família › Davi\. Preencher o nascimento/);
     assert.doesNotMatch(text(screen(app)), /Ler a caderneta|Confira|Próximas/);
-    await app._vacWrite("Davi", { nasc: sumMonths(app.hoje, -1) });
+    await fillsBirth(app, "Davi", sumMonths(app.hoje, -1));
+    assert.deepEqual([app._sheet, app._form.quem, app._parentSheet, app.avisos.at(-1)[0]], ["vacinas", "Davi", null, "Pessoa salva: Davi"], "o Salvar volta para as Vacinas, já com a lista");
     const t = text(screen(app));
+    assert.doesNotMatch(t, /nascimento\.|Nascimento|Preencher/, "com a data, nada a mais");
     assert.match(t, /Ler a caderneta com IA.*Confira na caderneta BCG Dose única ao nascer · tuberculose.*Próximas.*aos 2 meses.*Pôr na agenda.*Penta 1ª dose.*Pelo calendário do SUS de outubro de 2026/);
     app._ai = { ready: false };
     assert.doesNotMatch(text(screen(app)), /Ler a caderneta/);
   });
   it("a dose: abre, marca, o Desfazer, sem o dia, não precisa e desmarca", async () => {
     const app = await newApp({ Davi: { vac: { "penta:1": "sim" } } });
-    await app._vacWrite("Davi", { nasc: sumMonths(app.hoje, -24) });
+    await fillsBirth(app, "Davi", sumMonths(app.hoje, -24));
     await opens(app, "Davi");
     click(screen(app), /BCG/);
     assert.equal(app._form.aberta, "conferir:bcg:1");
@@ -118,13 +130,13 @@ describe("a janela", () => {
     assert.ok(Object.values(app.pessoa("Davi").vac).flat().every((v) => v === "sim"));
     app.avisos = [];
     app._saveAppPrefs = async () => false;
-    assert.equal(await app._vacWrite("Davi", { nasc: "2020-05-06" }, "x"), false);
+    assert.equal(await app._vacWrite("Davi", { vac: {} }, "x"), false);
     assert.deepEqual(app.avisos, []);
   });
   it("a que perde o prazo diz até quando; a repetida desmarca a última", async () => {
     const app = await newApp({ Davi: { nasc: "2020-05-05" }, Mimi: { pet: true, vac: { raiva: ["2020-01-01"] } } });
     const birth = sumDays(sumMonths(app.hoje, -11), -10);
-    await app._vacWrite("Davi", { nasc: birth });
+    await fillsBirth(app, "Davi", birth);
     await opens(app, "Davi");
     assert.match(text(screen(app)), /só até \d\d\/\d\d\/\d{4}/);
     await opens(app, "Mimi");
@@ -139,7 +151,7 @@ describe("a janela", () => {
   it("Pôr na agenda: o Novo compromisso já com o nome, o dia e as doses", async () => {
     const app = await newApp({ Davi: {} });
     const birth = sumMonths(app.hoje, -1);
-    await app._vacWrite("Davi", { nasc: birth });
+    await fillsBirth(app, "Davi", birth);
     await opens(app, "Davi");
     click(screen(app), `Pôr na agenda: ${br(sumMonths(birth, 2))}`); // do nascimento: no dia 31, um mês depois de hoje é outro dia
     assert.equal(app._sheet, "form");

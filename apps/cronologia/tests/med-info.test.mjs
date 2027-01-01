@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { medKey, cleanMedCtx, whoTakes, medInfoInstructions, cleanMedInfo, cleanSaved, MAX_MED_INFO } from "../rootfs/app/ai/medicine-info.js";
+import { medKey, askedMedicine, cleanMedCtx, whoTakes, medInfoInstructions, cleanMedInfo, cleanSaved, MAX_MED_INFO } from "../rootfs/app/ai/medicine-info.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { AI } from "../rootfs/app/ai/ai.js";
 import { Home } from "../rootfs/app/services/home.js";
@@ -98,6 +98,52 @@ describe("lib/medinfo", () => {
     const sv = cleanSaved({ ...wrapped, nome: "Vitamina C", quem: "Beto", perfil: "homem", em: "2026-12-16T10:00:00Z" });
     assert.equal(sv.perfil, "homem");
     assert.equal(sv.nome, "Vitamina C");
+  });
+});
+
+describe("a idade de quem toma, no pedido à IA", () => {
+  const TODAY = "2026-12-18";
+  const PEOPLE = {
+    "Ana Clara": { perfil: "mulher", nasc: "1954-03-07" },
+    Davi: { perfil: "crianca", nasc: "2026-02-20" },
+    Lia: { perfil: "mulher", nasc: "2018-12-19" },
+    Caio: { perfil: "crianca", nasc: "2005-01-10" },
+    Tio: { nasc: "1980-05-02" },
+    Rex: { pet: true, perfil: "cachorro", nasc: "2026-08-18" },
+    Mimi: { pet: true, nasc: "2012-01-01" },
+    Beto: { perfil: "homem" },
+  };
+  const asks = (who, more = {}) => medInfoInstructions(askedMedicine({ nome: "Vitamina D", quem: who, dose: "1 gota", horarios: ["08:00"], ...more }, PEOPLE, TODAY));
+  const taker = (who, more) => /\nQuem toma: (.*)\.\n/.exec(asks(who, more))[1];
+
+  it("em anos e, abaixo de 2 anos, em meses; o perfil não contradiz a idade", () => {
+    assert.deepEqual(
+      ["ana clara", "Davi", "Lia", "Caio", "Tio", "Rex", "Mimi"].map((n) => taker(n)),
+      ["mulher adulta, 72 anos", "criança, 9 meses", "pessoa do sexo feminino, 7 anos", "uma pessoa (sexo não informado), 21 anos", "uma pessoa (sexo não informado), 46 anos", "cachorro, 4 meses", "um animal de estimação (espécie não informada), 14 anos"],
+    );
+  });
+
+  it("manda levar a idade em conta: criança e idoso; no pet, filhote e animal idoso", () => {
+    assert.match(asks("Davi"), /Leve em conta também a idade: a dose, os cuidados e os riscos mudam para uma criança e para um idoso\..*uso comum para esse perfil e essa idade;/s);
+    assert.match(asks("Rex"), /Leve em conta também a idade: a dose, os cuidados e os riscos mudam para um filhote e para um animal idoso\./);
+  });
+
+  it("nem a data nem o nome saem no pedido", () => {
+    for (const who of Object.keys(PEOPLE)) {
+      const text = asks(who);
+      const [year, month, day] = (PEOPLE[who].nasc || "1954-03-07").split("-");
+      for (const part of [who, PEOPLE[who].nasc || "-", `${day}/${month}`, `${month}-${day}`, year]) if (part !== "-") assert.ok(!text.includes(part), `${who}: ${part}`);
+      assert.doesNotMatch(text, /nasc/i);
+    }
+  });
+
+  it("sem a data, ou com uma que não vale, o pedido é o de sempre; a idade que a tela mandar não conta", () => {
+    const today = asks("Beto");
+    assert.equal(today, medInfoInstructions(cleanMedCtx({ nome: "Vitamina D", perfil: "homem", dose: "1 gota", horarios: ["08:00"] })));
+    assert.doesNotMatch(today, /idade/);
+    assert.equal(asks("Beto", { idade_meses: 30, nasc: "1954-03-07" }), today);
+    assert.equal(taker("Ninguém"), "uma pessoa (sexo e idade não informados)");
+    assert.equal(medInfoInstructions(askedMedicine({ nome: "Vitamina D", quem: "Beto", dose: "1 gota", horarios: ["08:00"] }, { Beto: { perfil: "homem", nasc: "2027-01-01" } }, TODAY)), today, "depois de hoje");
   });
 });
 

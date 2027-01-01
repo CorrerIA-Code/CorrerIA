@@ -6,7 +6,7 @@ A lista de vacinas de cada pessoa e de cada pet, com o que falta e as próximas.
 
 1. Ligue **Mais › Configurações › Opções › Família › Vacinas**.
 2. Abra **Mais › Família › Vacinas** e toque na pessoa.
-3. Escolha o **Nascimento**. As vacinas da idade aparecem.
+3. Se faltar a data, toque em **Preencher o nascimento**, escolha o **Nascimento** e salve. As vacinas da idade aparecem. A data fica na janela da pessoa, em **Mais › Família**.
 4. Marque as que ela já tomou: uma a uma, com **Já tomou todas** ou com **Ler a caderneta com IA**.
 
 - **Confira na caderneta** tem as que já passaram da idade e não estão marcadas. O toque na dose abre **Quando tomou**, com **Hoje**, **Ontem** e **Outra data**, e também **Tomou, sem o dia** e **Não precisa**.

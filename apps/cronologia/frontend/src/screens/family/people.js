@@ -1,4 +1,4 @@
-// Mais › Família: cada pessoa e pet, com a cor, o calendário e os avisos dela. Mixed into <cronologia-app>.
+// Mais › Família: cada pessoa e pet, com o nascimento, a cor, o calendário e os avisos dela. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { ALLERGIES, cleanAllergies, listNamesOf } from "../../../../rootfs/app/services/allergies.js";
 import { foldText, personCalendar } from "../../../../rootfs/app/services/kinds.js";
@@ -26,6 +26,7 @@ export const PeopleMixin = (Base) =>
           name: "",
           pet: false,
           perfil: "",
+          nasc: "",
           mode: "add",
           fromAvisos: true,
           aba: opts.aba || "pessoa",
@@ -36,7 +37,7 @@ export const PeopleMixin = (Base) =>
           saving: false,
         });
       }
-      this._openSheet("pessoa", { name: "", pet: false, perfil: "", cor: this._newColor(), mode: "add" });
+      this._openSheet("pessoa", { name: "", pet: false, perfil: "", nasc: "", cor: this._newColor(), mode: "add" });
     }
 
     /** A cor de quem entra agora, a menos usada entre as pessoas e os pets. */
@@ -72,15 +73,16 @@ export const PeopleMixin = (Base) =>
 
     /**
      * A janela da pessoa ou do pet, pelo toque na linha de Mais › Família (antes, quatro ícones sem nome e três caixas sem título em cada linha, e a
-     * janela Cor de Ana). `era`: como estava ao abrir; o Salvar grava só o que mudou.
+     * janela Cor de Ana). `era`: como estava ao abrir; o Salvar grava só o que mudou. Das Vacinas sem a data (vaccines-ui.js), abre por cima delas, e o
+     * Salvar volta para lá.
      */
     _openPersonEdit(p) {
       const rec = (this._app("people", null) || {})[this._personKey(p.name)];
       const color = (this._pColor ? this._pColor(p.name) : colorById(p.cor)) || {};
       const cal = this._calendarOf(p);
       const al = cleanAllergies(rec);
-      const was = { pet: !!p.pet, perfil: p.perfil || (rec && rec.perfil) || "", cal: cal ? cal.id : "", care: p.care || "", cor: color.id || "", alergias: (al.alergias || []).join(), alergia_outra: al.alergia_outra || "" };
-      this._openSheet("pessoa", { mode: "edit", name: p.name, person: !!p.person, daqui: !p.person && !!rec, ...was, outra: !!was.alergia_outra, era: was });
+      const was = { pet: !!p.pet, perfil: p.perfil || (rec && rec.perfil) || "", nasc: (rec && rec.nasc) || "", cal: cal ? cal.id : "", care: p.care || "", cor: color.id || "", alergias: (al.alergias || []).join(), alergia_outra: al.alergia_outra || "" };
+      this._openSubSheet("pessoa", { mode: "edit", name: p.name, person: !!p.person, daqui: !p.person && !!rec, ...was, outra: !!was.alergia_outra, era: was });
     }
 
     /** O campo Cor (as 12 da paleta, como no Personalizar de um calendário). */
@@ -110,6 +112,12 @@ export const PeopleMixin = (Base) =>
             ([k, l, ic]) => html`<button type="button" class="pick ${f.perfil === k ? "on" : ""}" aria-pressed=${f.perfil === k ? "true" : "false"} @click=${() => this._setForm({ perfil: f.perfil === k ? "" : k })}>${icon(ic)}<span>${l}</span></button>`,
           )}</div>
         </div>`;
+    }
+
+    /** O Nascimento, que pode ficar sem: dele saem a idade, para a IA explicar um remédio, e as vacinas. Só aqui ele se escreve. */
+    _personBirthField(f) {
+      const hint = [this._aiOn() ? "A IA explica os remédios pela idade." : "", !f.pet && this._vacOptions().on ? "As vacinas do SUS aparecem pela data." : ""].filter(Boolean).join(" ");
+      return datePickField("Nascimento", f.nasc, (v) => this._setForm({ nasc: v }), { kind: "nenhum", max: this._vacToday(), weekStart: this._app("week_start", 1), bid: "person-nasc", none: "Sem data", hint });
     }
 
     /** O calendário da pessoa (um compromisso novo dela vai para lá); Nenhum, nem o que tem o nome dela. */
@@ -167,9 +175,10 @@ export const PeopleMixin = (Base) =>
     /** A janela Editar Ana: cada escolha com o título e os botões; no fim, o Apagar (só quem foi posto aqui). */
     _renderPersonEdit(f) {
       const was = f.era;
-      return html`${this._sheetHead(`Editar ${f.name}`)}
+      return html`${this._sheetHead(`Editar ${f.name}`, this._parentSheet ? () => this._sheetBack() : null)}
         ${f.person ? html`<p class="sheet-note top">O nome e o celular vêm do Home Assistant.</p>` : this._personKindField(f, (pet) => this._setForm({ pet, perfil: pet === was.pet ? was.perfil : "" }))}
         ${this._personProfileField(f)}
+        ${this._personBirthField(f)}
         ${this._personCalField(f)}
         ${this._personNoticesField(f)}
         ${this._colorField(f.cor, (id) => this._setForm({ cor: id }))}
@@ -216,6 +225,7 @@ export const PeopleMixin = (Base) =>
         </label>
         ${this._personKindField(f, (pet) => this._setForm({ pet, perfil: "" }))}
         ${this._personProfileField(f)}
+        ${this._personBirthField(f)}
         ${this._colorField(f.cor, (id) => this._setForm({ cor: id }))}
         <div class="sheet-actions">
           <button class="btn outline other" @click=${() => this._savePerson(true)}>${icon("plus")}Adicionar e abrir outro</button>
@@ -238,13 +248,13 @@ export const PeopleMixin = (Base) =>
         return this._refuse("name");
       }
       const manual = this._app("people", null) || {};
-      const rec = { ...(f.pet ? { pet: true } : {}), ...(f.perfil ? { perfil: f.perfil } : {}), ...(f.cor ? { cor: f.cor } : {}) };
+      const rec = { ...(f.pet ? { pet: true } : {}), ...(f.perfil ? { perfil: f.perfil } : {}), ...(f.nasc ? { nasc: f.nasc } : {}), ...(f.cor ? { cor: f.cor } : {}) };
       // Grava antes de fechar ou de limpar: se não deu, o aviso e a janela com o que foi escrito
       const here = this._ofThisWindow({ busy: true });
       if ((await this._saveAppPrefs({ people: { ...manual, [name]: rec } })) === false) return void (here() && this._setForm({ busy: false }));
       if (other && here()) {
         // A janela fica, limpa, com o mesmo tipo (pessoa ou pet)
-        return this._openOther(() => this._openSheet("pessoa", { name: "", pet: !!f.pet, perfil: "", cor: this._newColor(), mode: "add" }));
+        return this._openOther(() => this._openSheet("pessoa", { name: "", pet: !!f.pet, perfil: "", nasc: "", cor: this._newColor(), mode: "add" }));
       }
       if (this._dialog) {
         // Na janela do CorrerIA, avisa salvo (ele fecha a moldura)
@@ -260,7 +270,7 @@ export const PeopleMixin = (Base) =>
       if (f.pet) f = { ...f, alergias: "", alergia_outra: "" };
       else f = { ...f, alergia_outra: f.outra ? cleanAllergies(f).alergia_outra || "" : "" };
       const here = this._ofThisWindow({ busy: true });
-      const changed = ["pet", "perfil", "cal", "care", "cor", "alergias", "alergia_outra"].filter((k) => f[k] !== f.era[k]);
+      const changed = ["pet", "perfil", "nasc", "cal", "care", "cor", "alergias", "alergia_outra"].filter((k) => f[k] !== f.era[k]);
       if (changed.length) {
         const tosses = (n) => foldText(n) === foldText(f.name);
         const s = f.pet && !f.era.pet && this._score ? this._score() : null;
@@ -277,7 +287,8 @@ export const PeopleMixin = (Base) =>
         }
         if ((await this._saveAppPrefs({ people: { ...manual, [key]: rec } })) === false) return void (here() && this._setForm({ busy: false }));
       }
-      await this._closeSheet(here);
+      if (this._parentSheet && here()) this._backToParent(); // aberta das Vacinas: volta para elas
+      else await this._closeSheet(here);
       this._showToast(`${f.pet ? "Pet salvo" : "Pessoa salva"}: ${f.name}`);
     }
 

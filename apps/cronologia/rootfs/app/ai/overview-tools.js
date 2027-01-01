@@ -156,7 +156,11 @@ export const OverviewTools = (Base) => class extends Base {
       const c = pc && w.find((x) => x.id === pc.id);
       return c ? ` (calendário ${c.nome})` : "";
     };
-    const out = { calendarios: calendarList, cadastrados: registeredItems, pessoas: (ix.people || []).map((x) => (x.pet ? `${x.name} (pet)` : `${x.name}${calOf(x.name)}`)) };
+    const personText = (x) => {
+      const about = [x.pet ? "pet" : "", this._ageOf(x.name, now)].filter(Boolean).join(", ");
+      return `${x.name}${about ? ` (${about})` : ""}${x.pet ? "" : calOf(x.name)}`;
+    };
+    const out = { calendarios: calendarList, cadastrados: registeredItems, pessoas: (ix.people || []).map(personText) };
     if (skip + PAGE < all.length) Object.assign(out, { cadastrados_ao_todo: all.length, proximo: skip + PAGE + 1 });
     out.placar = st ? { participantes: st.participants, demeritos: (this.store.data.app.demerits || []).map((d) => ({ nome: d.title, pontos: d.points })) } : "desligado";
     return json(out);

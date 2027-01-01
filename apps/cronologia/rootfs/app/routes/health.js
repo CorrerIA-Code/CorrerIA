@@ -1,6 +1,6 @@
 // Os remédios, o estoque, as medidas, a diarista, os carros, os voos e os avisos.
-import { medKey, cleanMedCtx } from "../ai/medicine-info.js";
-import { foldText } from "../services/kinds.js";
+import { medKey, askedMedicine } from "../ai/medicine-info.js";
+import { foldText, ymdOf } from "../services/kinds.js";
 import { numberOf, HAS_MAX } from "../services/medicine-stock.js";
 import { store, ai } from "../services/context.js";
 import { purchases, home, flights } from "../services/wiring.js";
@@ -39,20 +39,7 @@ export const healthRoutes = {
 
   async "cronologia/med_info/fetch"(id, type, msg) {
     if (store.data.app.ai_off) return this.error(id, "ai_off", "A IA está desligada em Mais › Configurações › Integrações");
-    const who = typeof msg.quem === "string" ? msg.quem.trim() : "";
-    const people = store.data.app.people || {};
-    const pk = who ? Object.keys(people).find((n) => foldText(n) === foldText(who)) : null;
-    const pInfo = pk ? people[pk] : null;
-    const ctx = cleanMedCtx({
-      nome: msg.nome,
-      quem: who,
-      dose: msg.dose,
-      horarios: msg.horarios,
-      frequencia: msg.frequencia,
-      perfil: msg.perfil || (pInfo && pInfo.perfil) || "",
-      pet: msg.pet !== undefined ? !!msg.pet : !!(pInfo && pInfo.pet),
-      observacoes: msg.observacoes,
-    });
+    const ctx = askedMedicine(msg, store.data.app.people || {}, ymdOf(new Date()));
     const got = await ai.medInfo(ctx);
     const key = medKey(ctx.nome, ctx.quem);
     const saved = { ...got.info, nome: ctx.nome, quem: ctx.quem, perfil: ctx.perfil, em: new Date().toISOString() };

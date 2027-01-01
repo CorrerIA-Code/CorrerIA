@@ -86,6 +86,7 @@ export const MedicineTools = (Base) => class extends Base {
         remedio: v.nome || cn,
         ...(v.quem || cq ? { quem: v.quem || cq } : { sem_dono: true }),
         ...(v.perfil && PROFILES[v.perfil] ? { perfil: PROFILES[v.perfil] } : {}),
+        ...(this._ageOf(v.quem || cq, now) ? { idade: this._ageOf(v.quem || cq, now) } : {}),
         resumo: v.resumo,
         ...(v.como_tomar && v.como_tomar.length ? { como_tomar: v.como_tomar } : {}),
         ...(v.efeitos_colaterais && v.efeitos_colaterais.length ? { efeitos_colaterais: v.efeitos_colaterais } : {}),

@@ -401,7 +401,7 @@ export class AI extends AiBase {
   }
 
   /**
-   * Informações médicas de um remédio, levando em conta quem toma (perfil), a dose e os horários do dia. O nome da pessoa nunca vai à IA
+   * Informações médicas de um remédio, levando em conta quem toma (perfil e idade), a dose e os horários do dia. O nome e o nascimento nunca vão à IA
    * (medicine-info.js). Contado em Uso da IA como "sugestao".
    */
   async medInfo(raw) {
