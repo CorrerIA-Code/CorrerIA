@@ -9,7 +9,7 @@ import { icon } from "../../helpers/icon.js";
 const LEFT = {
   recusou: (sai) => [
     "ficou em dois dias",
-    "O dia mudou por causa dos dias fora, mas o calendário não deixou apagar o de antes. O CronologIA tenta de novo a cada meia hora.",
+    "O dia mudou por causa dos dias fora, mas o calendário não deixou apagar o de antes. O CronologIA continua tentando.",
     `Para resolver agora, apague o de ${sai} no próprio calendário.`,
   ],
   dois: (_sai, fica) => [
