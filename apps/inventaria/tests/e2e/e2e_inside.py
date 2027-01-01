@@ -8,7 +8,7 @@ async def body(r, p):
     ctx, pg = await r.page(b, "cel", "dark", without_csp=True)
     await r.on_the_inside(pg, "#/", ".tag, .welcome, #view .empty, .sec")
     r.check(await pg.evaluate("Array.isArray(INV_T.D.items) && INV_T.D.items.length > 0"), "INV_T.D: os dados da tela")
-    r.eq(await pg.evaluate("INV_T.money(1234.5)"), await pg.evaluate("INV_T.money(1234.5)"), "uma função de dentro")
+    r.eq((await pg.evaluate("INV_T.money(1234.5)")).replace("\xa0", " "), "R$ 1.234,50", "uma função de dentro")
     await pg.evaluate("INV_T.SIDE_Q = 'xyz'")
     r.eq(await pg.evaluate("INV_T.SIDE_Q"), "xyz", "o set troca a variável de lá")
     await ctx.close()
