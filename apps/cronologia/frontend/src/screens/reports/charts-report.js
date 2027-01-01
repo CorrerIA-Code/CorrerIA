@@ -5,7 +5,7 @@ import { again } from "../../shared/search.js";
 import { appIcon } from "../../components/app-icon.js";
 import {
   gSummary, gSeen, gNone, gCards, periodName, dateRangeField, graphFiltersClosed, closeGraphFilters, gWhoCard, gDosesCard,
-  gMonthlyCard, gPointsCard, gOverdue,
+  gMonthlyCard, gPointsCard, gDemeritsCard, gOverdue,
 } from "./charts.js";
 
 /** O relatório leva sempre tudo; fica o período, só na hora. É sempre da casa toda. */
@@ -80,6 +80,7 @@ export function renderCronologiaReport(host, icon) {
       doses: () => gDosesCard(host, icon, st, "cr"),
       mensal: () => gMonthlyCard(host, icon, st, "cr"),
       pontos: () => gPointsCard(host, icon, st, "cr"),
+      demeritos: () => gDemeritsCard(host, icon, st),
       atrasadas: () => gOverdue(host, icon, st, "cr"),
       eventos: () =>
         itemList("eventos", "calendar-days", "Compromissos", `${oneMany(st.compromissosTotal, "compromisso", "compromissos")}.`, st.compromissos.map((c) => rowOf(c.nome, [c.calendario, c.quando, c.local, restOf(c.realizados, c.porVir, until)], accountOf(c.realizados, c.realizados, c.pct, c.porVir, "realizados")))),

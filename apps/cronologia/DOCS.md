@@ -818,6 +818,7 @@ Em **Mais › Relatório**, tudo no período: o **Resumo**, os mesmos gráficos 
 
 - **Período**, no **Filtros**: de **Esta semana** a **Último ano**, ou **Outro**, com o **De** e o **Até**. Um período de vários anos demora mais para abrir.
 - **Baixar PDF**, embaixo dos Filtros: sai igual à tela.
+- **Deméritos**, só no Relatório, com o placar ligado e algum no período: todos os que foram marcados e quantas vezes cada um.
 - As rotinas, os remédios e os compromissos dizem quantos foram feitos de quantos até agora, e o que ainda vem aparece à parte: **mais 8 até o dia 31**. Um compromisso conta como realizado depois que acaba. A manutenção e a rotina que volta depois de feita contam no dia em que venceram.
 - Se um calendário não responder, a tela e o PDF dizem qual ficou de fora.
 

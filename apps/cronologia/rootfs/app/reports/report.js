@@ -39,6 +39,7 @@ export const IC = {
   "spray-can": '<path d="M3 3h.01"/><path d="M7 5h.01"/><path d="M11 7h.01"/><path d="M3 7h.01"/><path d="M7 9h.01"/><path d="M3 11h.01"/><rect width="4" height="4" x="15" y="5"/><path d="m19 9 2 2v10c0 .6-.4 1-1 1h-6c-.6 0-1-.4-1-1V11l2-2"/><path d="m13 14 8-2"/><path d="m13 19 8-2"/>',
   "chart-column": '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
   trophy: '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
+  "thumbs-down": '<path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/><path d="M17 14V2"/>',
 };
 // A cor do app clarinha, o fundo do quadrado do ícone (como na tela).
 export const mixWhite = (hex, k) => {
@@ -562,16 +563,20 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
   };
 
   // As barras de uma lista ({nome, sub, total, valor, cor}; o sub em cinza depois do nome): as pessoas, cada uma na cor dela, e as Rotinas atrasadas
-  // por cômodo
+  // por cômodo. O nome comprido segue na linha de baixo, inteiro
   const bars = (itemList) => {
     const mx = Math.max(1, ...itemList.map((x) => x.total));
     pdf.begin("L");
     for (const item of itemList) {
-      fits(24);
+      const value = item.valor || String(item.total);
+      const rows = wrap(cleanTxt(item.nome), W - textWidth(value, 9.5, true) - 12, 9.5, true);
+      const more = (rows.length - 1) * 12;
+      fits(24 + more);
       pdf.begin("LI").begin("LBody");
-      pdf.text(M, y + 9, cleanTxt(item.nome), { size: 9.5, bold: true, color: "#151922" });
-      if (item.sub) pdf.text(M + textWidth(cleanTxt(item.nome), 9.5, true) + 8, y + 9, cleanTxt(item.sub), { size: 8.5, color: "#667085" });
-      pdf.text(M + W, y + 9, item.valor || String(item.total), { size: 9.5, bold: true, color: "#151922", align: "right" });
+      rows.forEach((l, i) => pdf.text(M, y + 9 + i * 12, l, { size: 9.5, bold: true, color: "#151922" }));
+      if (item.sub) pdf.text(M + textWidth(rows.at(-1), 9.5, true) + 8, y + 9 + more, cleanTxt(item.sub), { size: 8.5, color: "#667085" });
+      pdf.text(M + W, y + 9, value, { size: 9.5, bold: true, color: "#151922", align: "right" });
+      y += more;
       pdf.rect(M, y + 13, W, 5, { fill: "#EEF1F6", r: 2.5 });
       if (item.total) pdf.rect(M, y + 13, Math.max(4, Math.round((item.total / mx) * W)), 5, { fill: item.cor, r: 2.5 });
       pdf.end().end();
@@ -747,6 +752,14 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
       section("Pontos por pessoa", "trophy");
       sentence(rep.pontosFrase);
       bars(rep.pontos.map((p) => ({ nome: p.nome, total: Math.max(0, p.pontos), valor: `${thousands(p.pontos)} ${Math.abs(p.pontos) === 1 ? "ponto" : "pontos"}`, cor: PALETTE_HEX[p.cor] })));
+      y += 6;
+      return true;
+    },
+    // Todos os deméritos do período, com as barras em vermelho, como na tela
+    demeritos() {
+      if (!rep.demeritos || !rep.demeritos.length) return false;
+      section("Deméritos", "thumbs-down");
+      bars(rep.demeritos.map((d) => ({ nome: d.nome, total: d.vezes, valor: oneMany(d.vezes, "vez", "vezes"), cor: "#E5484D" })));
       y += 6;
       return true;
     },

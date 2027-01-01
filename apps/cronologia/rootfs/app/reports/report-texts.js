@@ -46,6 +46,7 @@ export const REPORT_CARDS = [
   { id: "doses", ic: "pill", titulo: "Doses de remédio" },
   { id: "mensal", ic: "chart-column", titulo: "Feito × esperado por mês" },
   { id: "pontos", ic: "trophy", titulo: "Pontos por pessoa" },
+  { id: "demeritos", ic: "thumbs-down", titulo: "Deméritos" },
   { id: "atrasadas", ic: "door-open", titulo: "Rotinas atrasadas por cômodo" },
   { id: "eventos", ic: "calendar-days", titulo: "Compromissos" },
   { id: "rotinas", ic: "repeat", titulo: "Rotinas e manutenções" },
