@@ -84,11 +84,15 @@ it("apagar guarda nos Apagados a certa, pelo uid ou pelo nome, com o que era del
   subs[0].onEvent({ items });
   recurring.setRule({ entity_id: "todo.casa", uid: "c", summary: "Varrer", days: 7 });
   store.setPoints("todo.casa", "Varrer", 5);
+  store.setPoints("todo.casa", "Pilhas", 3);
   const kept = () => stored.itens.map((x) => [x.lista, x.item.summary, x.outras || 0, x.tinha.points, x.tinha.regra]);
   await remove(["a"]);
-  assert.deepEqual(kept(), [["todo.casa", "Pilhas", 1, 0, null]]);
+  assert.deepEqual(kept(), [["todo.casa", "Pilhas", 1, 3, null]]);
   await remove("Varrer");
   assert.deepEqual(kept()[0], ["todo.casa", "Varrer", 0, 5, { days: 7 }]);
+  recurring.clearAll();
+  subs[0].onEvent({ items: items.slice(1).filter((i) => i.uid !== "c") });
+  assert.deepEqual(["Varrer", "Pilhas"].map((n) => store.pointsFor("todo.casa", n)), [0, 3], "os pontos da apagada saem; os da outra de mesmo nome ficam");
   await remove(["não está na lista"]);
   await remove(["d"], { fica: true }); // mudou de lista
   ha.send = async () => { throw new Error("recusado"); };
