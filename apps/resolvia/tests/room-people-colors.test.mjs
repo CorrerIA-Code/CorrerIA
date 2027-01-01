@@ -124,7 +124,8 @@ describe("2.169.0: shared/people-colors.js (igual na CronologIA e no MemorIA)", 
     assert.deepEqual(peopleOfCronologia({}), []);
     assert.deepEqual(peopleOfCronologia(null), []);
     assert.equal(peopleOfCronologia({ pessoas: Array.from({ length: 90 }, (_, i) => ({ nome: `P${i}`, cor: "rosa" })) }).length, 80, "até 80");
-    assert.equal(peopleOfCronologia({ pessoas: [{ nome: "x".repeat(60), cor: "rosa" }] })[0].nome.length, 40);
+    const long = (n) => peopleOfCronologia({ pessoas: [{ nome: "x".repeat(n), cor: "rosa" }] })[0].nome.length;
+    assert.deepEqual([long(60), long(300)], [60, 200], "o nome inteiro, até o tamanho que o CronologIA aceita");
     const itemList = peopleOfCronologia(j);
     assert.equal(colorOfPerson(itemList, "ANA"), "rosa");
     assert.equal(colorOfPerson(itemList, "Zé"), "", "sem achar: neutro");
