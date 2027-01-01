@@ -10,6 +10,8 @@ Ligue **Mais › Configurações › Opções › Repetição › Repetir tarefa
 - **Todo ano**: volta no mesmo dia e mês, como o IPTU em 10 de janeiro. O 29 de fevereiro cai no dia 28 nos anos sem ele.
 - **De meses em meses**: volta a cada 6 meses (ou outro número, até 120), num dia do mês, como o filtro e a vacina. A conta parte do prazo escolhido.
 
+Sem o dia (nenhum marcado na semana, ou o número vazio), o **Salvar** não fecha a janela e pede o que falta.
+
 Exemplo: «Passar pano» com **3 dias**. Você conclui no domingo, e ele volta como pendente na quarta, logo no começo do dia. Se a lista aceita datas, ele volta com prazo **Hoje**.
 
 **Somente dias úteis**: a volta que cairia num sábado, num domingo ou num feriado nacional vai para o dia útil seguinte. **Todo dia** vira todo dia útil, e a conta do dia 2 que cai em Finados volta no dia 3. Os feriados vêm da internet (a BrasilAPI) uma vez por ano, com **Controlar prazos** ligado. Sem internet, o ResolvIA calcula as datas, também o Carnaval, a Sexta-feira Santa e o Corpus Christi, com a tabela de **Mais › Configurações › Dados › Tabelas**, que se atualiza sozinha todo dia. O prazo que cai num feriado mostra o nome dele ao lado da data.

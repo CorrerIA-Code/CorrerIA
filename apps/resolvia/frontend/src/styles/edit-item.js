@@ -199,7 +199,8 @@ export const editItemStyles = css`
   }
   /* O que falta escrever, embaixo do campo recusado */
   .field [aria-invalid="true"] ~ .field-hint,
-  .field .with-brand:has([aria-invalid="true"]) ~ .field-hint {
+  .field .with-brand:has([aria-invalid="true"]) ~ .field-hint,
+  .field #missing-repete {
     color: var(--rv-late);
   }
   /* Repete › Todo ano: o mês ao lado do dia */

@@ -272,6 +272,7 @@ export const SaveMixin = (Base) =>
       const sentence = this._sentenceFor(f);
       const summary = (sentence ? sentence.nome : f.summary || "").trim();
       if (!summary) return this._refuse("summary");
+      if (this._repLacks(f)) return this._refuse("repete");
       return this._saveRight(() => (f.mode === "add" || f.sumiu ? this._addsItem(f, summary, other) : this._storeItem(f, summary)));
     }
 
