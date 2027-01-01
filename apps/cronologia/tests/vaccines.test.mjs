@@ -58,6 +58,7 @@ describe("services/vaccine-rules.js: o calendário", () => {
     const has = (birth, vac) => dosesOf({ nasc: birth, vac }, H).some((d) => d.id === "fa:2");
     assert.equal(has("2018-01-01", { "fa:1": "2018-10-01" }), true);
     assert.equal(has("2010-01-01", { "fa:1": "2019-10-01" }), false);
+    assert.deepEqual(["2014-12-31", "2015-01-01", "2015-01-20"].map((d) => has("2010-01-01", { "fa:1": d })), [true, false, false], "no dia dos 5 anos já não pede a 2ª");
     assert.equal(has("2010-01-01", {}), false, "aos 16 anos, é dose única");
     assert.equal(has("2024-01-01", {}), true);
     assert.equal(has("2024-01-01", { "fa:1": "nao" }), false);
