@@ -55,6 +55,21 @@ describe("o que cada login vê", () => {
     s.deletePage(ITEM_LIST);
     s.saveBlock({ id: GROCERY, so: "u-ana" });
     assert.deepEqual([concealed(s, ITEM_LIST, "u-beto"), concealed(s, ITEM_LIST, "u-ana")], [true, false]);
+    s.deleteBlock(GROCERY);
+    assert.deepEqual([concealed(s, ITEM_LIST, "u-beto"), concealed(s, ITEM_LIST, "u-ana")], [true, false], "e, com o bloco também apagado, o de quando ele saiu");
+  });
+
+  it("dois blocos apagados, um só da Ana e um de todos, em qualquer ordem: cada folha segue o bloco dela", () => {
+    for (const order of [[IDEAS, GROCERY], [GROCERY, IDEAS]]) {
+      const s = storageBox();
+      s.savePage({ block: IDEAS, text: "Presente do Beto" });
+      const of = (block) => [block, ...s.data.pages.filter((p) => p.block === block).map((p) => p.id)];
+      const [closed, open] = [of(IDEAS), of(GROCERY)];
+      assert.ok(closed.length > 2 && open.length > 2);
+      for (const id of order) s.deleteBlock(id);
+      for (const uid of ["u-beto", ""]) assert.deepEqual([closed, open].map((ids) => ids.filter((id) => concealed(s, id, uid))), [closed, []]);
+      assert.deepEqual([...closed, ...open].filter((id) => concealed(s, id, "u-ana")), []);
+    }
   });
 
   it("os avisos: sai para quem deixou de ver, volta para quem passou a ver, e nada além disso", () => {
@@ -154,6 +169,15 @@ describe("o bloco fechado continua fechado", () => {
     assert.equal(s.block(IDEAS).so, "u-ana");
   });
 
+  it("apagado quando era de todos, trazido de volta e fechado: um arquivo de antes não o abre", () => {
+    const s = storageBox(whenOpen());
+    s.deleteBlock(IDEAS);
+    s.restaurar(IDEAS);
+    s.saveBlock({ id: IDEAS, so: "u-ana" });
+    s.replaceAll(whenOpen(), "teste", "u-ana");
+    assert.equal(s.block(IDEAS).so, "u-ana");
+  });
+
   it("apagado, os números dele continuam só de quem o via, também depois de sair dos apagados", () => {
     const s = storageBox();
     const h = new History(s.banco, fakeLog());
@@ -183,6 +207,8 @@ describe("o bloco fechado continua fechado", () => {
     s.guardados.folhas.set(VACATION, [{ em: Date.now(), text: `Antes ${mark}` }]);
     s.savePage({ id: VACATION, text: "Praia" });
     assert.deepEqual(["u-beto", "", "u-ana"].map((u) => photoConcealed(s, mark, u)), [true, true, false], "só numa versão de antes");
+    s.guardados.folhas.set(VACATION, [{ em: Date.now(), text: "Praia e sol" }, { em: 2, text: `Antes ${mark}` }, { em: 1, text: "Viagem" }]);
+    assert.deepEqual(["u-beto", "", "u-ana"].map((u) => photoConcealed(s, mark, u)), [true, true, false], "numa só das versões de antes");
     s.savePage({ id: VACATION, text: `Praia ${mark}` });
     s.deletePage(VACATION);
     assert.deepEqual(["u-beto", "u-ana"].map((u) => photoConcealed(s, mark, u)), [true, false], "só numa folha apagada");
