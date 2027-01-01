@@ -53,15 +53,15 @@ describe("o cartão do Agora", () => {
     const said = t._renderAwayLeft().map(text).join(" ");
     assert.match(said, /Trocar o filtro ficou em dois dias/);
     assert.match(said, /17 nov e 21 nov · Família/);
-    assert.match(said, /apague o de 17 nov no próprio calendário/);
-    // sem certeza de qual é o do módulo: ele não apaga, e a tela não diz que tenta de novo
+    assert.match(said, /O CronologIA continua tentando\. .*apague o de 17 nov no próprio calendário/);
+    // sem certeza de qual é o do módulo: ele não apaga, e a tela não diz que continua tentando
     const inDoubt = (duvida) => {
       t._index_.ferias_sobras[0].duvida = duvida;
       return t._renderAwayLeft().map(text).join(" ");
     };
     assert.match(inDoubt("dois"), /ficou em dois dias 17 nov e 21 nov · Família .* não apaga nenhum\. .* apague o que sobra\. O dia certo é 21 nov\./);
     assert.match(inDoubt("um"), /ficou em 17 nov O dia certo é 21 nov · Família .* qual compromisso de 17 nov é o dele, e não mexe em nenhum\. .* mude o certo para 21 nov/);
-    for (const d of ["dois", "um"]) assert.doesNotMatch(inDoubt(d), /tenta de novo/);
+    for (const d of ["dois", "um"]) assert.doesNotMatch(inDoubt(d), /continua tentando/);
     t._visible = () => [{ id: "calendar.outro" }];
     assert.deepEqual(t._renderAwayLeft(), []);
     t._index_ = {};
