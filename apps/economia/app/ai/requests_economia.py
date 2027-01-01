@@ -199,6 +199,8 @@ def hub_research(ent, cfg=None):
     return central_ai.is_central(ent) and any(x.get("id") == ent and x.get("pesquisar") for x in ai_hubs(cfg))
 
 
+# A conexão que caiu no meio, na frase de quem chama a IA: não é ela que recusa o arquivo
+NO_LINE = re.compile(r"connection|connect to|disconnected|timed? ?out", re.I)
 ATTACHMENT_EXT = {"application/pdf": "pdf", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}
 
 
@@ -320,7 +322,7 @@ def _call_ai_task(name, instructions, attachments=None, usage_info="busca", enti
             raise settings.FileError("A IA escolhida no Home Assistant não lê imagens. Use uma que leia, como a Anthropic, "
                             "ou cole o texto da mensagem.") from e
         why = ai_errors.kind(error_body)  # Com um arquivo, o grande demais e o que a IA recusa dizendo por quê são dele; a IA fora do ar, não
-        refused = attachments and (why == ai_errors.SIZE or not why and ai_errors.reply(error_body))
+        refused = attachments and (why == ai_errors.SIZE or not why and ai_errors.reply(error_body) and not NO_LINE.search(error_body))
         raise (settings.FileError if refused else settings.SearchError)(settings.with_reason(ai_errors.phrase(error_body), f"{e.code}: {error_body}")) from e
     except OSError as e:
         raise settings.SearchError(settings.with_reason(settings.HA_MUTE, e)) from e
