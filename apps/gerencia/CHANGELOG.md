@@ -1,5 +1,14 @@
 # Mudanças
 
+## 1.254.8
+
+- **Conversa**: fechar a janela guarda o texto e os anexos que você ainda não enviou, e acompanha a pergunta já enviada até a resposta chegar.
+- **Atualizar saldos**: em ações, fundos imobiliários e fundos com cota, pede a **Quantidade que fica** para a cotação seguinte não desfazer o que você mudou.
+- **Identificar benefícios**: mostra e guarda o **Vale até**, os cartões e a observação que a IA encontrou.
+- **Remetente das faturas pela IA**: apagar um remetente tira o endereço e o domínio juntos, como na tela.
+- **Avisos de vencimento**: quando um aviso de conta ou investimento vencendo hoje não chega ao celular, tenta de novo de 10 em 10 minutos.
+- **Oportunidades de investimento**: quando há mais de 10 bancos com página de ofertas, os demais seguem para a busca na internet.
+
 ## 1.254.7
 
 - **Voltar**: de uma tela de **Mais**, como **Benefícios**, volta para o lugar exato em que você estava.
