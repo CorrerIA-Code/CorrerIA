@@ -1,0 +1,10 @@
+{
+  "small-reads": {
+    "PreToolUse": [
+      {
+        "matcher": "read_file|run_command",
+        "hooks": [{ "type": "command", "command": "node ./hooks/read-in-parts.mjs", "timeout": 10 }]
+      }
+    ]
+  }
+}

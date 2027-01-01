@@ -1,8 +1,10 @@
-// Hook do Claude (PreToolUse em Read, Bash e PowerShell): barra a leitura inteira dos arquivos grandes de consulta
+// Hook do Claude (PreToolUse em Read, Bash e PowerShell) e do Antigravity (read_file e run_command, pelo .agents/hooks.json): barra a leitura inteira dos arquivos grandes de consulta
 // (CHANGELOG.md, DOCS.md, docs/code-map, docs/technical.md), a do código com mais de 16 KB, um trecho de mais de 400 linhas, a dos gerados
 // pelo build e a procura solta, que traz tudo o que achou. O tools/peek.py faz as duas coisas com tamanho certo. Só módulos do Node.
-// Saída 2 = barrado, e o texto do stderr vai para o Claude; qualquer outro problema deixa passar (saída 0).
+// No Claude, saída 2 = barrado, e o texto do stderr vai para ele. No Antigravity, a saída é sempre 0, e a resposta vai escrita em JSON: com outra
+// saída, ele deixa passar. Qualquer outro problema deixa passar nos dois.
 import { statSync } from "node:fs";
+import { resolve } from "node:path";
 
 const QUERY = /(^|[\\/])((CHANGELOG|DOCS|tecnico)\.md|docs[\\/](code-map)[\\/][^\\/]+\.md)$/i;
 const GENERATED = /([\\/]rootfs[\\/]app[\\/]www[\\/]|[\\/]preview[\\/][^\\/]+\.html$|[\\/]frontend[\\/]vendor[\\/]|[\\/]shared[\\/]vendor[\\/]|[\\/]economia[\\/]app[\\/]www[\\/]index\.html$)/i;
@@ -16,9 +18,23 @@ function kb(path) {
   try { return statSync(path).size; } catch { return 0; }
 }
 
+let antigravity = false; // quem está perguntando
+
 function block(text) {
+  if (antigravity) {
+    process.stdout.write(JSON.stringify({ decision: "deny", reason: text.replace("offset e limit", "StartLine e EndLine").replace("(limit 40)", "(EndLine 40)").replace("passe limit", "passe StartLine e EndLine") }));
+    process.exit(0);
+  }
   process.stderr.write(text + "\n");
   process.exit(2);
+}
+
+/** O pedido do Antigravity nas palavras do Claude: {toolCall: {name, args}, cwd}. */
+function fromAntigravity({ toolCall, cwd, workspacePaths }) {
+  const { name, args = {} } = toolCall, folder = cwd || workspacePaths?.[0] || "";
+  if (name === "run_command") return { tool_name: "Bash", cwd: folder, tool_input: { command: args.CommandLine } };
+  const limit = args.EndLine ? args.EndLine - (args.StartLine || 1) + 1 : 0;
+  return { tool_name: name === "read_file" ? "Read" : "", cwd: folder, tool_input: { file_path: args.Path && resolve(folder, String(args.Path)), limit } };
 }
 
 function checkFile(path, hasLimit) {
@@ -62,6 +78,10 @@ process.stdin.on("data", (d) => { inputData += d; });
 process.stdin.on("end", () => {
   let e;
   try { e = JSON.parse(inputData); } catch { process.exit(0); }
+  if (e?.toolCall) {
+    antigravity = true;
+    e = fromAntigravity(e);
+  }
   const i = (e && e.tool_input) || {};
   if (e.tool_name === "Read") {
     checkFile(i.file_path, Number(i.limit) || 0);
@@ -78,5 +98,6 @@ process.stdin.on("end", () => {
       checkFile(path, false);
     }
   }
+  if (antigravity) process.stdout.write("{}"); // segue como sempre: quem aprova é a pessoa
   process.exit(0);
 });

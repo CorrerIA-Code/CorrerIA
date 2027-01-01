@@ -1,9 +1,10 @@
-"""Ler pouco: o tools/peek.py nunca devolve demais e diz o que ficou de fora, e a trava do Claude Code (.agents/hooks/read-in-parts.mjs) barra a leitura e a
+"""Ler pouco: o tools/peek.py nunca devolve demais e diz o que ficou de fora, e a trava do Claude Code e do Antigravity (.agents/hooks/read-in-parts.mjs) barra a leitura e a
 procura grandes e deixa passar as pequenas."""
 import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -91,6 +92,31 @@ class ReadInParts(unittest.TestCase):
         for command in ("grep -rn frete apps/economia | head -n 30", "grep -rl frete apps", "git grep -c frete", "grep -rn x apps > saida.txt", "grep -n frete apps/economia/web/screens/route.js",
                         "git log --grep=x -n 3", "ls | grep -v x", "python3 tools/peek.py apps/economia frete", "git commit -m 'grep' && git push -r origin"):
             self.assertFalse(self.refused("Bash", command=command), command)
+
+    def antigravity(self, name, **args):
+        """Como o Antigravity chama: o comando do .agents/hooks.json, rodado de dentro da .agents, com o pedido que a página dele mostra (antigravity.google/docs/hooks)."""
+        folder = os.path.join(ROOT, ".agents")
+        with open(os.path.join(folder, "hooks.json"), encoding="utf-8") as f:
+            (group,) = json.load(f)["small-reads"]["PreToolUse"]
+        self.assertTrue(re.fullmatch(group["matcher"], name), name)
+        r = subprocess.run(group["hooks"][0]["command"].split(), cwd=folder, capture_output=True, text=True, encoding="utf-8", check=False,
+                           input=json.dumps({"toolCall": {"id": "toolu_01", "name": name, "args": args}, "stepIdx": 19, "hookEventName": "PreToolUse", "cwd": ROOT, "workspacePaths": [ROOT]}))
+        self.assertEqual((r.returncode, r.stderr), (0, ""), "outra saída, e o Antigravity deixa passar")
+        return json.loads(r.stdout)
+
+    def test_the_same_in_antigravity(self):
+        big = "apps/economia/web/screens/route.js"
+        for name, args in (("read_file", {"Path": os.path.join(ROOT, big)}), ("read_file", {"Path": big}), ("read_file", {"Path": big, "StartLine": 1, "EndLine": 2000}), ("read_file", {"Path": big, "StartLine": 50}),
+                           ("run_command", {"CommandLine": f"cat {big}"}), ("run_command", {"CommandLine": "grep -rn frete apps/economia"})):
+            with self.subTest(args):
+                answer = self.antigravity(name, **args)
+                self.assertEqual(answer["decision"], "deny")
+                self.assertIn("tools/peek.py", answer["reason"])
+                self.assertNotRegex(answer["reason"], r"\blimit\b|\boffset\b", "o nome que ele conhece")
+        for name, args in (("read_file", {"Path": big, "StartLine": 900, "EndLine": 1100}), ("read_file", {"Path": "tools/modules.py"}), ("read_file", {}), ("run_command", {"CommandLine": "npm test", "WaitMsBeforeAsync": 5000}),
+                           ("run_command", {"CommandLine": "grep -rl frete apps"})):
+            with self.subTest(args):
+                self.assertEqual(self.antigravity(name, **args), {}, "não aprova no lugar da pessoa")
 
 
 if __name__ == "__main__":
