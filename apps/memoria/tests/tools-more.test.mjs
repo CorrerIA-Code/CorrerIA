@@ -52,6 +52,28 @@ test("categorias: apagar a que está em blocos a deixa inativa (diz em quantos);
   bad(store, "editar_categoria", { categoria: "Saúde", nome: "  " }, /^O nome ficou vazio\.$/);
 });
 
+test("a categoria inativa não entra em bloco nenhum pela IA, como na escolha da tela; quem já está nela continua", () => {
+  const store = house();
+  const casa = store.data.categories.find((c) => c.name === "Casa");
+  const mine = store.data.blocks.filter((b) => b.category === casa.id);
+  const other = store.data.blocks.find((b) => b.category !== casa.id);
+  run(store, "editar_categoria", { categoria: "Casa", ativa: false });
+  const howMany = store.data.blocks.length;
+  const off = /^A categoria Casa está inativa \(fora da escolha dos blocos\)\. Use outra, ou ative essa com memoria_editar_categoria \(ativa: true\)\.$/;
+  bad(store, "novo_bloco", { nome: "Obra", categoria: "Casa" }, off);
+  bad(store, "editar_bloco", { bloco: other.id, nome: "Outro nome", categoria: casa.id }, off);
+  bad(store, "alterar_blocos", { blocos: [mine[0].id, other.id], categoria: "Casa" }, off);
+  assert.deepEqual([store.data.blocks.length, store.block(other.id).name, store.block(other.id).category], [howMany, other.name, other.category], "nada mudou");
+  // o bloco que já está nela muda o resto com ela junto
+  run(store, "editar_bloco", { bloco: mine[0].id, categoria: "Casa", cor: "rosa" });
+  assert.deepEqual([store.block(mine[0].id).category, store.block(mine[0].id).color], [casa.id, "rosa"]);
+  assert.equal(run(store, "alterar_blocos", { blocos: mine.map((b) => b.id), categoria: "Casa" }).texto, "Nada mudou: os blocos já estavam assim.");
+  // ativa de novo, entra
+  run(store, "editar_categoria", { categoria: "Casa", ativa: true });
+  run(store, "alterar_blocos", { blocos: [other.id], categoria: "Casa" });
+  assert.equal(store.block(other.id).category, casa.id);
+});
+
 test("quantas categorias a casa quiser, também pela IA", () => {
   const store = house();
   for (let i = 0; i < 60; i++) run(store, "nova_categoria", { nome: `Categoria ${i}` });

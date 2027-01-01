@@ -221,7 +221,7 @@ Os arquivados ficam em **Arquivados**, fechado no fim da tela **Blocos**. Abra u
 
 Em **Mais › Categorias**, crie categorias para agrupar os blocos, como Trabalho, Casa e Estudos. Toque numa para mudar o nome ou a cor, ou para apagar. Não dá para ter duas com o mesmo nome. Para não usar, desligue **Mais › Configurações › Opções › Usar categorias**.
 
-- Uma categoria que algum bloco usa não sai de vez: fica **inativa**. Ela sai da escolha dos blocos novos, e os blocos continuam com ela. As inativas ficam no cartão **Inativas**, e a chave **Inativa**, nas **Opções** de cada uma, liga e desliga.
+- Uma categoria que algum bloco usa não sai de vez: fica **inativa**. Ela sai da escolha dos blocos novos, na tela e quando você pede à IA, e os blocos que já a tinham continuam com ela. As inativas ficam no cartão **Inativas**, e a chave **Inativa**, nas **Opções** de cada uma, liga e desliga.
 - Escrever no bloco uma Nova com o nome de uma inativa traz ela de volta.
 - Um bloco novo criado com uma categoria escolhida no **Filtros** já entra nela, se ela não está inativa.
 

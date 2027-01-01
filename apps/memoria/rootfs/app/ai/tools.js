@@ -477,6 +477,16 @@ function findCategory(store, value) {
   return findByName(cats, value, { none: "Categoria não encontrada", many: "Mais de uma categoria" }, all);
 }
 
+/** O id da categoria que estes blocos vão ganhar ("": nenhuma). Como na escolha da tela, a inativa só fica em quem já está nela. */
+function categoryFor(store, value, blocks) {
+  if (!oneLine(value, 200)) return "";
+  const c = findCategory(store, value);
+  if (c.inactive && !(blocks.length && blocks.every((b) => b.category === c.id))) {
+    throw new ToolError(`A categoria ${c.name} está inativa (fora da escolha dos blocos). Use outra, ou ative essa com memoria_editar_categoria (ativa: true).`);
+  }
+  return c.id;
+}
+
 /**
  * O InventarIA (inv: {rooms, equips, comodos: [{id, nome}], itens: [{id, nome, comodo}]}, do server.js; null fora dele). Os nomes dos cômodos e dos
  * equipamentos de um bloco, só com a opção ligada.
@@ -899,7 +909,7 @@ function blockFields(store, a, existing, people, ctx = {}) {
     if (!name) throw new ToolError("O nome ficou vazio.");
     out.name = name;
   }
-  if (has(a, "categoria")) out.category = oneLine(a.categoria, 200) ? findCategory(store, a.categoria).id : "";
+  if (has(a, "categoria")) out.category = categoryFor(store, a.categoria, existing ? [existing] : []);
   if (has(a, "de")) out.owner = readOwner(a.de, people);
   if (has(a, "cor")) out.color = color(a.cor);
   if (has(a, "papel")) out.paper = paper(a.papel);
@@ -1055,11 +1065,11 @@ function markOnNow(store, a, now, people, ctx) {
 function updateBlocks(store, a, now, people) {
   const ids = Array.isArray(a.blocos) ? a.blocos : [];
   if (!ids.length) throw new ToolError("blocos: a lista dos blocos (os ids ou os nomes).");
+  const blocks = [...new Map(ids.map((v) => findBlock(store, v)).map((b) => [b.id, b])).values()];
   const fields = {};
-  if (has(a, "categoria")) fields.category = oneLine(a.categoria, 200) ? findCategory(store, a.categoria).id : "";
+  if (has(a, "categoria")) fields.category = categoryFor(store, a.categoria, blocks);
   if (has(a, "de")) fields.owner = readOwner(a.de, people);
   if (!Object.keys(fields).length) throw new ToolError("Diga o que muda: categoria e/ou de.");
-  const blocks = [...new Map(ids.map((v) => findBlock(store, v)).map((b) => [b.id, b])).values()];
   const events = [];
   for (const b of blocks) {
     const ch = {};
