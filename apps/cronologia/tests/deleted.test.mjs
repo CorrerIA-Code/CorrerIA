@@ -122,6 +122,38 @@ for (const google of [true, false]) {
       assert.equal(home.arquivos.contagens()[`${HOME}|${occasion.uid}`], 1);
     });
 
+    it("a série inteira volta também com o que passou, mesmo com o app só com os dias de perto lidos", async () => {
+      const home = homeOfThe({ google });
+      home.criar(garbage({ start: as(day(-60), 20), end: as(day(-60), 20, 15) }));
+      const before = home.mostra();
+      const tracked = home.home.tracked.get(HOME);
+      tracked.events = tracked.events.filter((e) => e.start >= as(day(-5), 0) && e.start < as(day(5), 0));
+      const wasDone = await home.apagar("Tirar o lixo");
+      assert.deepEqual(home.mostra(), []);
+      await home.apagados.goBack([wasDone.apagado]);
+      assert.deepEqual(home.mostra(), before);
+    });
+
+    it("um dia que já tinha mudado de lugar: volta onde estava, com o Feito e os pontos", async () => {
+      const home = homeOfThe({ google });
+      home.criar(garbage());
+      const src = home.vez("Tirar o lixo", as(day(-2), 20).slice(0, 10));
+      home.modelo.calendars[HOME].features = 7;
+      home.modelo.update(HOME, { uid: src.uid, recurrence_id: src.recurrence_id, event: { ...garbage(), summary: "Lixo da festa", rrule: undefined, start: as(day(-1), 23), end: as(day(-1), 23, 15) } });
+      home.modelo.calendars[HOME].features = google ? 3 : 7;
+      home.sincroniza();
+      const before = home.mostra();
+      const moved = home.vez("Lixo da festa");
+      await home.home.check(home.chave(moved), true, "App", "rotina", "Beto");
+      const { apagado: id } = await home.apagar("Lixo da festa", { rid: true });
+      assert.equal(home.mostra().length, before.length - 1);
+      await home.apagados.goBack(id);
+      assert.deepEqual(home.mostra(), before);
+      const key = home.chave(home.vez("Lixo da festa"));
+      assert.ok(!key.includes(`|${src.uid}|`), "é um evento à parte");
+      assert.deepEqual([Object.keys(home.store.data.checks), pointList(home)], [[key], [[key, "Beto", 5]]]);
+    });
+
     it("só um dia do remédio da Ana: o do Beto, com o mesmo nome e a mesma hora, não passa por ele", async () => {
       const home = homeOfThe({ google });
       const dose = (who) => ({ summary: "Vitamina D", start: as(day(-3), 8), end: as(day(-3), 8, 15), rrule: "FREQ=DAILY", description: `#remédio\nDose: 1 gota\nQuem toma: ${who}` });
@@ -154,6 +186,41 @@ for (const google of [true, false]) {
       await home.apagados.goBack([deleted]);
       assert.deepEqual(home.mostra().map((l) => l.replace(/ · FREQ[^·]*/, "")), before);
       assert.equal(home.eventos().length, 2, "a parte de antes e a que voltou");
+    });
+
+    it("este e os próximos: o Feito de antes fica com a parte de antes, e o de depois segue com a que voltou", async () => {
+      const home = homeOfThe({ google });
+      home.criar(garbage());
+      const on = (n) => home.vez("Tirar o lixo", as(day(n), 20).slice(0, 10));
+      const was = home.eventos()[0].uid;
+      for (const n of [-4, -1]) await home.home.check(home.chave(on(n)), true, "App", "rotina", "Ana");
+      const { apagado: deleted } = await home.apagar("Tirar o lixo", { quando: as(day(-2), 20).slice(0, 10), rid: true, proximos: true });
+      await home.apagados.goBack([deleted]);
+      const [before, after] = [-4, -1].map((n) => home.chave(on(n)));
+      assert.ok(before.startsWith(`${HOME}|${was}|`) && !after.startsWith(`${HOME}|${was}|`), `${before} e ${after}`);
+      assert.deepEqual(pointList(home).sort(), [[before, "Ana", 5], [after, "Ana", 5]].sort());
+      assert.deepEqual(Object.keys(home.store.data.checks).sort(), [before, after].sort());
+    });
+
+    it("de quem é a vez e a folha do Como se faz: voltam com a série inteira; um dia só não mexe nelas", async () => {
+      const home = homeOfThe({ google });
+      home.criar(garbage({ description: "#rotina\nQuem faz: Ana, Beto\nPontos: 5" }));
+      const was = `${HOME}|${home.eventos()[0].uid}`;
+      const sheet = { id: "folha12345", titulo: "O dia do lixo" };
+      home.store.data.folhas[was] = sheet;
+      home.store.setVez(was, { nome: "Ana", i: 0 });
+      const { apagado: one } = await home.apagar("Tirar o lixo", { quando: as(day(1), 20).slice(0, 10), rid: true });
+      home.store.setVez(was, { nome: "Beto", i: 1 });
+      await home.apagados.goBack([one]);
+      assert.deepEqual([home.store.data.vez[was].nome, home.store.data.folhas[was]], ["Beto", sheet], "a vez continua a de agora");
+      const { apagado: whole } = await home.apagar("Tirar o lixo", { quando: as(day(2), 20).slice(0, 10) });
+      delete home.store.data.folhas[was];
+      home.store.setVez(was, null);
+      await home.apagados.goBack([whole]);
+      const now = home.eventos().filter((e) => e.rrule).map((e) => `${HOME}|${e.uid}`);
+      assert.equal(now.length, 1);
+      assert.notEqual(now[0], was);
+      assert.deepEqual([home.store.data.vez[now[0]].nome, home.store.data.folhas[now[0]]], ["Beto", sheet]);
     });
   });
 }
@@ -247,6 +314,23 @@ describe("o que volta, quando nem tudo é como antes", () => {
     const key = home.chave(home.vez("Tirar o lixo", as(today, 20).slice(0, 10)));
     assert.deepEqual([home.store.data.trocas, Object.keys(home.store.data.checks), pointList(home)], [[], [key], [[key, "Ana", 5]]]);
     assert.deepEqual(home.arquivos.lista(`${HOME}|${e.uid}`).map((a) => a.id), [note]);
+  });
+
+  it("o calendário demora a mostrar, e há outro com o mesmo nome: o Feito não vai para ele", async () => {
+    const home = homeOfThe();
+    const other = home.criar(garbage({ start: as(day(-10), 7), end: as(day(-10), 7, 15), description: "#rotina\nQuem faz: Beto\nPontos: 5" })).uid;
+    home.criar(garbage());
+    const find = () => home.home.tracked.get(HOME).events.find((e) => e.uid !== other && Date.parse(e.start) === Date.parse(as(today, 20)));
+    const occasion = find();
+    await home.home.check(home.chave(occasion), true, "App", "rotina", "Ana");
+    const { apagado: deleted } = await home.home.trocas.mudar({ cal: HOME, uid: occasion.uid, raw: occasion });
+    home.quieto = true;
+    await home.apagados.goBack([deleted]);
+    home.quieto = false;
+    await home.volta();
+    const key = home.chave(find());
+    assert.ok(!key.startsWith(`${HOME}|${other}|`));
+    assert.deepEqual([Object.keys(home.store.data.checks), pointList(home)], [[key], [[key, "Ana", 5]]]);
   });
 
   it("já está no calendário (um backup o trouxe, ou alguém o criou de novo): não entra em dobro", async () => {
