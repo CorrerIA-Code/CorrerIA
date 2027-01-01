@@ -499,6 +499,7 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
 - As frases vão em toda pergunta à IA, e cada uma gasta um pouco. Quando já somam bastante, o cartão diz quanto. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Dá também para pedir na Conversa: «a Ana não gosta de terror».
+- Sem conexão, o cartão diz isso no lugar das frases, com o **Tentar de novo**.
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
 

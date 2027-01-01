@@ -13,5 +13,6 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 ###### Só: OdisseIA
 - Dá também para pedir na Conversa: «a Ana não gosta de terror».
 ###### Em todos
+- Sem conexão, o cartão diz isso no lugar das frases, com o **Tentar de novo**.
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.

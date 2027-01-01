@@ -51,6 +51,20 @@ async def main():
             await pg.locator("#mem-list .mem-del").nth(1).click()
             await waits(pg, "() => document.querySelectorAll('#mem-list li').length === 1")
             check(not pg.errors, f"sem erros na página {pg.errors}")
+            # a lista que não veio: a frase da família e o Tentar de novo, que some quando ela chega
+            await pg.route("**/api/memoria-ia", lambda r: r.abort())
+            await pg.reload()
+            await open_more(pg, "integracoes")
+            await waits(pg, "() => !document.getElementById('mem-missing').hidden")
+            check((await pg.locator("#mem-missing").text_content()).startswith("Sem conexão com o "), "sem a lista, o cartão diz por quê")
+            again = card.locator("[data-tenta=memoria]")
+            check(await again.is_visible() and (await again.text_content()).strip() == "Tentar de novo", "com o Tentar de novo")
+            await again.scroll_into_view_if_needed()
+            await shot(pg, "memoria-ia-sem-conexao")
+            await pg.unroute("**/api/memoria-ia")
+            await again.click()
+            await waits(pg, "() => document.querySelectorAll('#mem-list li').length === 1")
+            check(await pg.locator("#mem-missing").is_hidden() and await again.count() == 0, "a lista chega, e a frase e o botão somem")
             await b.close()
 
 

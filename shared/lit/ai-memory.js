@@ -6,7 +6,9 @@
 // lista, com mais de uma frase) é a do search.js (o SearchMixin), que quem usa também tem.
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { icon } from "../helpers/icon.js";
+import { APP } from "../core/app.js";
 import { memoryCost } from "./memory-cost.js";
+import { didNotCome } from "./search.js";
 
 
 export const AI_MEMORY_REREAD_MS = 30000;
@@ -26,6 +28,7 @@ export const aiMemoryStyles = `
   .mem-ai textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mem-ai textarea:focus { outline: none; border-color: var(--rv-accent); }
   .mem-ai .ai-actions { margin-top: 18px; padding-top: 0; }
+  .mem-ai .did-not-come { margin-top: 18px; }
   .mem-ai .mem-list { list-style: none; margin: 14px 0 0; padding: 0; }
   .mem-ai .search-quick { margin: 18px 0 0; }
   .mem-ai .search-nothing { margin: 10px 0 0; }
@@ -55,12 +58,24 @@ export const AiMemoryMixin = (Base) =>
       try {
         const r = await this._aiMemoryCall(action, payload);
         this._memIa = { lista: Array.isArray(r && r.lista) ? r.lista : [], max: (r && r.max) || 0 };
+        this._memIaErro = "";
       } catch (e) {
         if (action !== "get") this._showToast((e && e.message) || "Não consegui salvar");
+        else {
+          this._memIaErro = didNotCome(e, APP.nome); // o cartão diz; a lista que já tinha chegado continua
+          this.requestUpdate();
+        }
         return false;
       }
       this.requestUpdate();
       return true;
+    }
+
+    /** O Tentar de novo do cartão. */
+    _aiMemoryAgain() {
+      this._memIaErro = "";
+      this._memIaAt = 0;
+      this.requestUpdate(); // ao desenhar, ele lê de novo
     }
 
     async _aiMemoryAdd() {
@@ -92,6 +107,9 @@ export const AiMemoryMixin = (Base) =>
           ? html`<ul class="mem-list">${sights.map(
               (x) => html`<li><span><b>${x.texto}</b><small>${aiMemoryOf(x)}</small></span><button class="mem-del" tabindex="-1" aria-label="Apagar" @click=${() => this._aiMemoryDel(x.id)}>${icon("trash")}</button></li>`
             )}</ul>`
+          : nothing}
+        ${this._memIaErro && !this._memIa
+          ? html`<div class="did-not-come" role="status"><p>${this._memIaErro}</p><button type="button" class="btn outline" @click=${() => this._aiMemoryAgain()}>${icon("rotate-cw")}Tentar de novo</button></div>`
           : nothing}
       </div>`;
     }
