@@ -18,6 +18,18 @@ test("sem nenhum período que valha, é de manhã", () => {
   assert.equal(periodAt(600, { manha: "x", tarde: null }), "manha");
 });
 
+test("o período de uma hora: antes do primeiro do dia ainda é o último de ontem, também com os horários fora da ordem", () => {
+  const at = (periods) => ["00:30", "02:00", "09:59", "10:00", "16:00", "23:59"].map((t) => periodAt(toMin(t), periods));
+  assert.deepEqual(at({ manha: "05:00", tarde: "12:00", noite: "18:00" }), ["noite", "noite", "manha", "manha", "tarde", "noite"]);
+  assert.deepEqual(at({ manha: "10:00", tarde: "15:00", noite: "01:00" }), ["tarde", "noite", "noite", "manha", "tarde", "tarde"]);
+});
+
+test("no mesmo minuto: a folha vem antes do horário do bloco, e ele antes do período, qualquer que seja a ordem dos blocos", () => {
+  const blocks = [{ id: "b1", periods: ["noite"] }, { id: "b2", times: ["18:00"] }, { id: "b3" }];
+  const house = (list) => ({ periods: { noite: "18:00" }, blocks: list, pages: [{ id: "p3", block: "b3", times: ["18:00"] }] });
+  for (const list of [blocks, [...blocks].reverse()]) assert.deepEqual(buildSchedule(house(list)).map((e) => e.page || e.block), ["p3", "b2", "b1"]);
+});
+
 test("uma casa sem nada; blocos e folhas sem a lista de horários; o mesmo horário duas vezes vale uma", () => {
   assert.deepEqual(buildSchedule(null), []);
   assert.deepEqual(buildSchedule({}), []);
