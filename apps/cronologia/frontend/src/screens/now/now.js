@@ -176,7 +176,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     // Depois; O completo, com o duelo, como na Agora; os nove blocos do CorrerIA ficam com o compacto deles, no wall-panel.js)
     const scoreboard = this._renderScoreboardNow();
     // The Tela cheia is the panel of the house (wall-panel.js): A seguir and Depois, Tarefas do dia and the placar, the sheet of the MemorIA
-    if (this._fullOn()) return this._renderPanel({ head: this._renderHead("Hoje", status), events, memo: memoFull, top: html`${this._renderWeatherNotices()}${parts.away}${this._renderCountPanel()}`, placar: scoreboard });
+    if (this._fullOn()) return this._renderPanel({ head: this._renderHead("Hoje", status), events, memo: memoFull, top: html`${this._renderWeatherNotices()}${this._renderAwayLeft()}${parts.away}${this._renderCountPanel()}`, placar: scoreboard });
     // Computador, like the InventarIA: the day on the left (next appointment, Hoje, tasks), doses, bills
     // and the house on the right, each column in the order of the person. Phone: one column, in that order.
     if (this._desk) {
@@ -188,7 +188,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
       return html`<section class="page now-page">
         ${this._renderHead("Agora", status, nothing, false, false)}
         ${this._renderFromBefore()}
-        ${this._renderWeatherNotices()}
+        ${this._renderWeatherNotices()}${this._renderAwayLeft()}
         ${pick(["away", "search"])}
         <div class="now-grid ${solo ? "solo" : ""}">${this._renderNowHero(now)}${this._renderNowSummary(now, { current: current[0] || null, next: next || null })}${queue.map((id) => parts[id])}</div>
         ${empty}
@@ -198,7 +198,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     return html`<section class="page">
       ${this._renderHead("Agora", status, nothing, false, false)}
       ${this._renderFromBefore()}
-      ${this._renderWeatherNotices()}
+      ${this._renderWeatherNotices()}${this._renderAwayLeft()}
       ${this._renderNowHero(now)}
       ${scoreboard}
       ${order.map((id) => parts[id])}

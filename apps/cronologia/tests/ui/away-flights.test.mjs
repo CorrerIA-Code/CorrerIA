@@ -44,6 +44,21 @@ describe("o cartão do Agora", () => {
     assert.match(card({ from: "2026-11-16", to: "2026-11-18" }), /Último dia/);
     assert.match(render(new Screen({}, OUT_MARK)._renderAwayBanner()).html, /aria-valuenow="3".*style="width:60%"/s);
   });
+  it("o que ficou em dois dias, porque o calendário não deixou tirar: diz qual apagar, só a quem vê o calendário", () => {
+    const t = new Screen({}, OUT_MARK);
+    t._index_ = { ferias_sobras: [{ cal: "calendar.familia", nome: "Trocar o filtro", sai: "2026-11-17", fica: "2026-11-21" }] };
+    t._ix = () => t._index_;
+    t._cal = (id) => ({ id, name: "Família" });
+    t._visible = () => [{ id: "calendar.familia" }];
+    const said = t._renderAwayLeft().map(text).join(" ");
+    assert.match(said, /Trocar o filtro ficou em dois dias/);
+    assert.match(said, /17 nov e 21 nov · Família/);
+    assert.match(said, /apague o de 17 nov no próprio calendário/);
+    t._visible = () => [{ id: "calendar.outro" }];
+    assert.deepEqual(t._renderAwayLeft(), []);
+    t._index_ = {};
+    assert.deepEqual(t._renderAwayLeft(), []);
+  });
   it("marcado para depois: a partir de quando e por quanto tempo; o que já passou não aparece", () => {
     assert.match(card({ from: "2026-11-25", to: "2026-11-28" }), /^Ninguém em casa a partir de a partir de .* 4 dias, até .* Cancelar$/);
     assert.match(card({ from: "2026-11-25", to: "2026-11-28", ferias: true }), /^Férias marcadas .* Cancelar férias$/);

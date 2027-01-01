@@ -16,6 +16,7 @@ export const OverviewTools = (Base) => class extends Base {
     const out = { agora: `${ymd(now)} ${hm(now)} (${WEEKDAY[now.getDay()]})`, ...dangerSummary(ix.tempo, now.getTime()) };
     const away = cleanAway(this.store.data.app.away);
     if (away && away.to >= ymd(today)) out.ferias = { de: away.from, ate: away.to, agora: ymd(today) >= away.from, regra: "rotinas, tarefas e manutenção pausadas; remédios continuam" };
+    if ((ix.ferias_sobras || []).length) out.em_dois_dias = ix.ferias_sobras.map((x) => ({ nome: x.nome, calendario: (this.calendarios().find((c) => c.id === x.cal) || {}).nome || x.cal, sobra_em: x.sai, vale_em: x.fica, porque: "o calendário não deixou tirar o de antes ao mudar a data das férias" }));
     const { lista: evs, falhas: failures } = await this.eventos(today, addDays(today, 1));
     const comp = evs.filter((x) => !parseKind(x.e.description));
     const owners = this.donos(now);

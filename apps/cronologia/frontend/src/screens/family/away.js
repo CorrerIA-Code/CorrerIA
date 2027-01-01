@@ -41,6 +41,20 @@ export const AwayMixin = (Base) => class extends Base {
     return this._awayDay(new Date(this._now));
   }
 
+  /** O que as férias mudaram de dia e o calendário não deixou tirar do dia de antes: o nome, os dois dias e qual apagar. */
+  _renderAwayLeft() {
+    const now = new Date(this._now);
+    const day = (d) => dateShort(fromYmd(d), now);
+    return (this._ix().ferias_sobras || [])
+      .filter((x) => this._visible().some((c) => c.id === x.cal))
+      .map(
+        (x) => html`<details class="notice-detail time-notice">
+          <summary>${icon("calendar-x")}<span class="av-t">${x.nome} ficou em dois dias<small>${day(x.sai)} e ${day(x.fica)} · ${(this._cal(x.cal) || {}).name || "Calendário"}</small></span>${icon("chevron-down", "av-ch")}</summary>
+          <div class="av-body"><p>O dia mudou por causa dos dias fora, mas o calendário não deixou apagar o de antes. O CronologIA tenta de novo a cada meia hora.</p><p>Para resolver agora, apague o de ${day(x.sai)} no próprio calendário.</p></div>
+        </details>`,
+      );
+  }
+
   /** Agora: on vacation (or about to be), with Encerrar. */
   _renderAwayBanner() {
     const a = this._away();

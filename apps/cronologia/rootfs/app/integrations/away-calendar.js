@@ -3,9 +3,11 @@
 // a manutenção de um evento só que vencem nas férias vão para o dia da volta. Encerrar, cancelar ou mudar as datas ajusta: a série volta a partir do
 // primeiro dia dela que já não é de férias (desde hoje), e o que mudou de dia volta para o seu dia (ou para hoje). Nada se perde: os dias tirados
 // ficam anotados (store.data.away_cal) para a série voltar a eles. O calendário do próprio Home Assistant (local) não avisa no celular: fica como
-// está (o app já esconde as férias).
+// está (o app já esconde as férias). Onde não dá para mudar, o evento entra no dia novo e o de antes sai: se o de antes não sai, o novo é desfeito; se
+// nem isso dá, fica anotado (moved[].sobrou, o uid do que sobrou), a tela diz, e cada passada tenta tirar o que sobra, sem criar outro.
 import { parseKind, ymdOf, cleanAway, isoWithOffset } from "../services/kinds.js";
 import { toHAEvent } from "../helpers/events.js";
+import { NO_ANSWER } from "../data/bring-back.js";
 
 const DAY = 86400000;
 // the Home Assistant's own calendar: no alert on the phone, nothing to change
@@ -57,10 +59,10 @@ export class AwayCal {
   /**
    * ha: {send}; store: {data, save}; tracked: Map(cal -> {events}); features(cal): flags; platform(cal): Promise of the integration ("google",
    * "local_calendar"…) or null; log; refresh(cal): read again; refeito(cal, uid, ev): the event uid was put again as ev, with another uid (its Como
-   * se faz goes with it).
+   * se faz goes with it); ler(cal, days): the events around those days, asked now.
    */
-  constructor({ ha, store, tracked, features, platform, log, refresh = () => {}, refeito: redone = () => {}, later = (fn, ms) => setTimeout(fn, ms) }) {
-    Object.assign(this, { ha, store, tracked, features, platform, log, refresh, refeito: redone, later });
+  constructor({ ha, store, tracked, features, platform, log, refresh = () => {}, refeito: redone = () => {}, ler: read = async (cal) => this.events(cal), later = (fn, ms) => setTimeout(fn, ms) }) {
+    Object.assign(this, { ha, store, tracked, features, platform, log, refresh, refeito: redone, ler: read, later });
     this.running = null;
     // "cal|uid" changed in the last minutes: the events read may still show them as they were (the calendar answers late)
     this.recent = new Map();
@@ -165,8 +167,38 @@ export class AwayCal {
     }
     for (const m of [...st.moved]) {
       if (!this.events(m.cal).length) continue;
-      const raw = this.findOne(m.cal, m.summary, m.to);
+      const raw = this.findOne(m.cal, m.summary, m.to, m.sobrou);
       if (raw && !this.fresh(m.cal, raw.uid, t0)) continue;
+      const old = m.sobrou && this.events(m.cal).find((e) => e.uid === m.sobrou);
+      if (old) {
+        // in two days since the last move: one of them goes, and nothing is created while it is there
+        if (!this.fresh(m.cal, old.uid, t0)) continue;
+        const { goes, stays } = this.extra(m, old, raw, win, today);
+        if (!goes) {
+          // taken off by hand (just made: the calendar may not show it yet): the other one stays as it is until the vacation is over
+          if (!away(dayOf(m.from)) && t0 - Date.parse(m.at || 0) > 10 * 60000) drop("moved", m);
+          continue;
+        }
+        try {
+          await this.ha.send({ type: "calendar/event/delete", entity_id: m.cal, uid: goes.uid });
+        } catch (err) {
+          this.log.warn(`Férias: ${m.summary} continua em ${dayOf(old.start)} e em ${dayOf(raw.start)}: ${err.message}`);
+          continue;
+        }
+        this.touch(m.cal, goes.uid, t0);
+        if (goes === old) this.refeito(m.cal, old.uid, raw);
+        delete m.sobrou;
+        Object.assign(m, { to: stays.start, at: now.toISOString() });
+        this.log.info(`Férias: ${m.summary} só em ${dayOf(stays.start)}`);
+        changed = true;
+        this.refresh(m.cal);
+        if (!away(dayOf(m.from))) drop("moved", m);
+        continue;
+      }
+      if (m.sobrou) {
+        delete m.sobrou; // it is not there any more
+        changed = true;
+      }
       if (!raw) {
         // done (Feito moved it) or changed by hand (just moved: the calendar may not show it yet)
         if (t0 - Date.parse(m.at || 0) > 10 * 60000) drop("moved", m);
@@ -175,8 +207,9 @@ export class AwayCal {
       const inside = away(dayOf(m.from));
       const day = inside ? win.back : dayOf(m.from) > today ? dayOf(m.from) : today;
       if (day !== dayOf(m.to)) {
+        let left;
         try {
-          await this.move(m.cal, raw, day);
+          left = await this.move(m.cal, raw, day);
         } catch (err) {
           this.log.warn(`Férias: não consegui mudar ${m.summary}: ${err.message}`);
           continue;
@@ -185,10 +218,11 @@ export class AwayCal {
         this.log.info(`Férias: ${m.summary} para ${day}`);
         m.to = onDay(raw.start, raw.end, day).start;
         m.at = now.toISOString();
+        if (left) m.sobrou = left;
         changed = true;
         this.refresh(m.cal);
       }
-      if (!inside) drop("moved", m);
+      if (!inside && !m.sobrou) drop("moved", m);
     }
 
     // 2) a vacation ahead (or now): its days out of each series; what waits for its Feito, to the day back
@@ -248,8 +282,10 @@ export class AwayCal {
         }
         for (const raw of events) {
           if (!raw.uid || !waiting(raw) || dayOf(raw.start) < win.cut || dayOf(raw.start) >= win.back || !this.fresh(cal, raw.uid, t0)) continue;
+          if (st.moved.some((x) => x.cal === cal && x.sobrou === raw.uid)) continue; // the one of before, which the calendar did not take off
+          let left;
           try {
-            await this.move(cal, raw, win.back);
+            left = await this.move(cal, raw, win.back);
           } catch (err) {
             this.log.warn(`Férias: não consegui mudar ${raw.summary}: ${err.message}`);
             continue;
@@ -257,8 +293,9 @@ export class AwayCal {
           this.touch(cal, raw.uid, t0);
           const to = onDay(raw.start, raw.end, win.back).start;
           const m = st.moved.find((x) => x.cal === cal && x.summary === raw.summary && dayOf(x.to) === dayOf(raw.start));
-          if (m) Object.assign(m, { to, at: now.toISOString() });
-          else st.moved.push({ cal, summary: raw.summary || "", from: raw.start, to, at: now.toISOString() });
+          const note = { to, at: now.toISOString(), ...(left ? { sobrou: left } : {}) };
+          if (m) Object.assign(m, note);
+          else st.moved.push({ cal, summary: raw.summary || "", from: raw.start, ...note });
           this.log.info(`Férias: ${raw.summary} vai para ${win.back}`);
           changed = true;
           this.refresh(cal);
@@ -270,13 +307,57 @@ export class AwayCal {
     return changed;
   }
 
-  /** One event to another day: changed where the calendar lets, else put again and the old one taken off (like Google). */
+  /**
+   * One event to another day: changed where the calendar lets, else put again and the old one taken off (like Google). The old one doesn't go: the new
+   * one is undone and the error goes up, as if nothing had happened. Not even that, or no answer (it may have gone): the uid of the old one, in two days.
+   */
   async move(cal, raw, day) {
     const ev = { summary: raw.summary, description: raw.description || "", ...(raw.location ? { location: raw.location } : {}), ...onDay(raw.start, raw.end, day) };
-    if (this.features(cal) & F.UPDATE) return this.ha.send({ type: "calendar/event/update", entity_id: cal, uid: raw.uid, event: toHAEvent(ev) });
+    if (this.features(cal) & F.UPDATE) return void (await this.ha.send({ type: "calendar/event/update", entity_id: cal, uid: raw.uid, event: toHAEvent(ev) }));
+    const same = async () => (await this.ler(cal, [day])).filter((e) => e.uid && !e.rrule && e.summary === raw.summary && dayOf(e.start) === day);
+    const before = new Set((await same()).map((e) => e.uid));
     await this.ha.send({ type: "calendar/event/create", entity_id: cal, event: toHAEvent(ev) });
+    try {
+      await this.ha.send({ type: "calendar/event/delete", entity_id: cal, uid: raw.uid });
+    } catch (err) {
+      if (!NO_ANSWER.has(err.code) && (await this.undo(cal, async () => (await same()).filter((e) => !before.has(e.uid))))) throw err;
+      this.log.warn(`Férias: ${raw.summary} ficou em ${dayOf(raw.start)} e em ${day}: o calendário não tirou o de antes (${err.message})`);
+      return raw.uid;
+    }
     this.refeito(cal, raw.uid, ev);
-    await this.ha.send({ type: "calendar/event/delete", entity_id: cal, uid: raw.uid });
+  }
+
+  /** Takes off what was just put; made(): the new ones in the calendar. Only the one that is surely ours; true when it went. */
+  async undo(cal, made) {
+    try {
+      const ours = await made();
+      if (ours.length !== 1) return false;
+      await this.ha.send({ type: "calendar/event/delete", entity_id: cal, uid: ours[0].uid });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** In two days: which one stays and which goes. The old one stays when it is already where it should be: the day it had before the vacation. */
+  extra(m, old, raw, win, today) {
+    if (!raw) return { goes: null, stays: old };
+    const from = dayOf(m.from);
+    const inside = !!win && from >= win.from && from < win.back;
+    const day = inside ? win.back : from > today ? from : today;
+    const oldStays = dayOf(old.start) === day || (!inside && dayOf(old.start) === from);
+    return oldStays ? { goes: raw, stays: old } : { goes: old, stays: raw };
+  }
+
+  /** What is in two days because the calendar did not take one off, for the screen: [{cal, nome, sai, fica}] (the days). */
+  sobras(now = new Date()) {
+    const today = ymdOf(now);
+    const win = window(this.store.data.app.away, today);
+    return this.state.moved.flatMap((m) => {
+      const old = m.sobrou && this.events(m.cal).find((e) => e.uid === m.sobrou);
+      const { goes, stays } = old ? this.extra(m, old, this.findOne(m.cal, m.summary, m.to, m.sobrou), win, today) : {};
+      return goes ? [{ cal: m.cal, nome: m.summary, sai: dayOf(goes.start), fica: dayOf(stays.start) }] : [];
+    });
   }
 
   /** The series with that name whose first time is that day (one made here has its own uid). */
@@ -286,8 +367,8 @@ export class AwayCal {
     return [...firsts.values()].find((e) => dayOf(e.start) === dayOf(start)) || null;
   }
 
-  /** The one event with that name on that day. */
-  findOne(cal, summary, start) {
-    return this.events(cal).find((e) => !e.rrule && e.summary === summary && dayOf(e.start) === dayOf(start)) || null;
+  /** The one event with that name on that day (not the one with the uid of `except`). */
+  findOne(cal, summary, start, except = "") {
+    return this.events(cal).find((e) => !e.rrule && !(except && e.uid === except) && e.summary === summary && dayOf(e.start) === dayOf(start)) || null;
   }
 }
