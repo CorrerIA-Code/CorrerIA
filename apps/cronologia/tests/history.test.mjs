@@ -5,9 +5,9 @@ import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { History, daysSummary, historyCharts, indicators, keyDay, silentCalendars, sumDays } from "../rootfs/app/data/history.js";
+import { History, daysSummary, historyCharts, matched, indicators, keyDay, silentCalendars, sumDays } from "../rootfs/app/data/history.js";
 import { cronologiaReportData, cronologiaReportPdf, sentenceOfPoints } from "../rootfs/app/reports/report.js";
-import { occurrenceKey } from "../rootfs/app/services/kinds.js";
+import { isoWithOffset, occurrenceKey } from "../rootfs/app/services/kinds.js";
 import { homeYear } from "../rootfs/app/services/year.js";
 import { bankOf, stashes, kept, makeLog, tmpDir } from "./helpers.mjs";
 import { problems } from "./_pdf.mjs";
@@ -81,6 +81,32 @@ describe("o dia fechado", () => {
     assert.deepEqual([done.e, done.f], [2, 1]);
     const rep = (ix) => cronologiaReportData({ calendars, checks: {}, startYmd: "2026-12-10", endYmd: "2026-12-10", hoje: TODAY, ix }).resumo.rotinasTotal;
     assert.deepEqual([rep(null), rep({ copias: ["calendar.casa|velha|2026-12-10"] })], [2, 1], "nem no Relatório");
+  });
+
+  it("a dose até 30 minutos depois é no horário; a marcada depois da meia-noite atrasa só até ela; e o primeiro dia do período conta", () => {
+    const at = (day, h, m = 0) => isoWithOffset(new Date(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8), h, m));
+    const dose = (uid, day, h, m) => medicine(uid, at(day, h, m));
+    const events = [dose("a", "2026-12-10", 8, 0), dose("b", "2026-12-10", 9, 0), dose("c", "2026-12-10", 22, 0), dose("d", "2026-12-10", 23, 50)];
+    const calendars = [{ entity_id: "calendar.remedios", events }, { entity_id: "calendar.casa", events: [] }];
+    const taken = [at("2026-12-10", 8, 30), at("2026-12-10", 9, 31), at("2026-12-11", 7, 0), at("2026-12-11", 1, 0)];
+    const checks = Object.fromEntries(events.map((e, i) => [occurrenceKey("calendar.remedios", e), { at: taken[i], by: "Ana", kind: "remedio" }]));
+    checks["calendar.casa|filtro|2026-12-10"] = { at: at("2026-12-10", 10), by: "Beto", kind: "manutencao" };
+    checks["calendar.casa|filtro|2026-12-09"] = { at: at("2026-12-09", 10), by: "Beto", kind: "manutencao" };
+    const d = daysSummary({ calendars, checks, desde: "2026-12-10", ate: "2026-12-10", late: 30 });
+    // 31 minutos, 2 horas até a meia-noite, e a das 23:50, que só tem 10: conta como a menor atrasada, 31
+    assert.deepEqual(d["2026-12-10"]["calendar.remedios"].d, { t: 1, a: 3, p: 0, min: 31 + 120 + 31 });
+    assert.deepEqual([Object.keys(d), d["2026-12-10"]["calendar.casa"].f], [["2026-12-10"], 1]);
+  });
+
+  it("o que foi marcado depois acerta o dia fechado e o mês, só para mais", () => {
+    const rec = (e, f, pes, t, a, p, min) => ({ e, f, pes, d: { t, a, p, min } });
+    const [day, cal] = ["2026-12-10", "calendar.casa"];
+    const h = { versao: 1, desde: day, fechado: day, dias: { [day]: { [cal]: rec(3, 1, { Ana: { r: 1, m: 0 } }, 1, 1, 2, 40) } }, meses: { "2026-12": { [cal]: rec(30, 10, { Ana: { r: 8, m: 2 } }, 20, 5, 4, 200) } } };
+    const now = matched(h, { [day]: { [cal]: rec(2, 2, { Ana: { r: 1, m: 0 }, Beto: { r: 0, m: 1 } }, 2, 1, 0, 45) } });
+    // três das quatro doses foram tomadas: falta uma; e o esperado não diminui
+    assert.deepEqual(now.dias[day][cal], rec(3, 2, { Ana: { r: 1, m: 0 }, Beto: { r: 0, m: 1 } }, 2, 1, 1, 45));
+    assert.deepEqual(now.meses["2026-12"][cal], rec(30, 11, { Ana: { r: 8, m: 2 }, Beto: { r: 0, m: 1 } }, 21, 5, 3, 205));
+    assert.equal(matched(h, { [day]: { [cal]: rec(1, 0, {}, 1, 0, 0, 0) }, "2026-12-11": { [cal]: rec(1, 1, {}, 0, 0, 0, 0) } }), h, "com menos do que já estava, ou de um dia que não fechou, fica como está");
   });
 
   it("o dia de uma marcação pela chave", () => {
@@ -261,6 +287,14 @@ describe("os gráficos do histórico", () => {
     assert.deepEqual([after.quemFaz.serie, after.doses.dias], [[], []]);
   });
 
+  it("as colunas do período: 14 dias, um a um; de 15 a 100, em semanas que acabam ontem; com mais, em meses", () => {
+    const columns = (n) => historyCharts(home({ desde: sumDays(TODAY, -200) }), { inicio: sumDays(TODAY, -n), fim: TODAY, hoje: TODAY }).quemFaz.serie;
+    assert.deepEqual([columns(14).length, columns(14)[0].ate], [14, sumDays(TODAY, -14)]);
+    assert.deepEqual(columns(15).map((b) => [b.de, b.ate]), [[-15, -15], [-14, -8], [-7, -1]].map((x) => x.map((n) => sumDays(TODAY, n))));
+    assert.deepEqual(columns(15).map((b) => b.valores.Ana), [2, 14, 14], "2 por dia");
+    assert.deepEqual([columns(100).length, columns(101).map((b) => b.rotulo)], [15, ["set", "out", "nov", "dez"]]);
+  });
+
   it("menos de 2 semanas de histórico: a frase que diz quanto falta, nunca um gráfico vazio", () => {
     const g = historyCharts(home({ desde: sumDays(TODAY, -5) }), { inicio: sumDays(TODAY, -29), fim: TODAY, hoje: TODAY });
     assert.equal(g.temDias, 5);
@@ -296,6 +330,10 @@ describe("os gráficos do histórico", () => {
     assert.equal(historyCharts(h1, { inicio: sumDays(TODAY, -29), fim: TODAY, hoje: TODAY }).doses.frase, "Nenhuma esquecida, mas 1 dose tomada com atraso (em média 70 min).");
   });
 
+  it("as doses de cada mês: as tomadas, no horário ou com atraso, sobre todas", () => {
+    const months = historyCharts(home(), { inicio: sumDays(TODAY, -29), fim: TODAY, hoje: TODAY }).mensal.meses;
+    assert.deepEqual(months.map((m) => [m.mes, m.tomadas, m.doses, m.dosesPct]), [["2026-10", 50, 60, 83], ["2026-11", 59, 60, 98], ["2026-12", 0, 0, null]]);
+  });
   it("feito × esperado por mês: os 12 últimos e a frase do último mês inteiro contra o de antes", () => {
     const g = (months) => historyCharts(home({ meses: months }), { inicio: sumDays(TODAY, -29), fim: TODAY, hoje: TODAY }).mensal;
     const m = g(null);

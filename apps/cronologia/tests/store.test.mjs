@@ -228,6 +228,10 @@ describe("Store: app settings", () => {
     assert.deepEqual(set({ week_start: 1 }), { week_start: 1 });
     assert.deepEqual(set({ week_start: "1" }), {}, "only numbers");
   });
+  it("as chaves que começam desligadas: só o true liga, e só ele fica guardado", () => {
+    const keys = ["agenda_mudou", "tempo_on", "sair_on", "horario_livre", "mandar_on", "contagem_on", "folhas_on", "mala_on", "preparar_on", "carros_on", "chuva_vespera", "notebook_receitas"];
+    for (const k of keys) assert.deepEqual([true, "sim", 1, false, null].map((v) => set({ [k]: v })), [{ [k]: true }, {}, {}, {}, {}], k);
+  });
   it("entities: AI, default calendar, voice engine", () => {
     assert.deepEqual(set({ ai_entity: "ai_task.google_ai_task", default_calendar: "calendar.casa", voice_engine: "stt.home_assistant_cloud" }), {
       ai_entity: "ai_task.google_ai_task",
@@ -435,6 +439,33 @@ describe("Store: checks, alerts sent, calendars with models", () => {
     mock.timers.tick(60000);
     s.markSent("dose", "late", ["mobile_app_a", "mobile_app_b"]);
     assert.deepEqual(s.data.sent.dose, { targets: ["mobile_app_a", "mobile_app_b"], on: new Date(NOW).toISOString(), late: new Date(NOW + 60000).toISOString() });
+  });
+  it("o aviso que nenhum celular recebeu: de minuto em minuto, por meia hora desde a primeira vez", () => {
+    const s = fresh();
+    const tries = () => {
+      s.markSent("dose", "on", ["mobile_app_a"]);
+      return s.received("dose", 0);
+    };
+    assert.equal(s.wasSent("dose"), false);
+    assert.equal(tries(), true);
+    assert.deepEqual([s.wasSent("dose"), s.wasSent("dose", "late"), s.wasSent("dose", "on", NOW + 59_999), s.wasSent("dose", "on", NOW + 60_000)], [true, false, true, false]);
+    mock.timers.tick(29 * 60_000); // 29 minutos depois da primeira: ainda tenta
+    assert.equal(tries(), true);
+    assert.deepEqual([s.wasSent("dose", "on", NOW + 30 * 60_000 - 1), s.wasSent("dose", "on", NOW + 30 * 60_000)], [true, true], "espera o minuto; e, na meia hora, desiste");
+    mock.timers.tick(60_000);
+    assert.equal(tries(), false);
+    assert.equal(s.wasSent("dose", "on", NOW + 90 * 60_000), true);
+  });
+  it("o que chegou num celular não sai de novo; e um passo que falhou não mexe no outro", () => {
+    const s = fresh();
+    s.markSent("dose", "on", ["mobile_app_a"]);
+    s.received("dose", 0);
+    s.markSent("dose", "late", ["mobile_app_a"]);
+    assert.equal(s.received("dose", 2, "late"), false);
+    assert.deepEqual([s.wasSent("dose", "late", NOW + 5 * 60_000), s.wasSent("dose", "on", NOW + 5 * 60_000)], [true, false]);
+    assert.equal(s.received("dose", 1), false);
+    assert.deepEqual([s.wasSent("dose", "on", NOW + 5 * 60_000), "falhou" in s.data.sent.dose], [true, false]);
+    assert.equal(s.received("outra", 0), false, "o que nunca foi mandado");
   });
   it("addKindCalendar once per valid calendar", () => {
     const s = fresh();
@@ -650,6 +681,40 @@ describe("Store: pruning old data", () => {
     assert.deepEqual(Object.keys(s.data.score.rewards), ["2024-10-01", "2025-12-01"]);
     assert.deepEqual(Object.keys(s.data.score.prizes), ["2024-10-01", "2025-12-01"]);
     assert.deepEqual([s.antigas.pointsFrom(NOW - 402 * DAY).map((e) => e.key), s.antigas.pointsFrom(NOW - 100 * DAY)], [["b"], []], "o Relatório de um período antigo conta com eles");
+  });
+});
+
+describe("Store: o que um arquivo mexido traz de torto sai, e o resto fica", () => {
+  it("as marcações sem dia, os pontos sem dono ou sem dia, as férias de outro lugar e quem não tem nome", () => {
+    const when = new Date(NOW - DAY).toISOString();
+    const point = { key: "k1", at: when, who: "Ana", points: 5 };
+    const [split, moved] = [{ cal: "calendar.casa", starts: ["2026-11-01"] }, { cal: "calendar.casa", from: "2026-11-01", to: "2026-11-09" }];
+    writeRaw({
+      calendars: {},
+      app: {},
+      checks: { certa: { at: when, by: "Ana" }, vazia: null, texto: "feito", sem_dia: { by: "Ana" }, dia_torto: { at: "ontem" } },
+      away_cal: { splits: [split, { ...split, cal: "todo.x" }, { cal: "calendar.casa" }, null], moved: [moved, { ...moved, cal: "x" }, { ...moved, to: "" }, null] },
+      gente: ["Ana", " ", 7, null, " Beto "],
+      score: {
+        entries: [point, { ...point, key: "" }, { ...point, key: "k2", at: "ontem" }, { ...point, key: "k3", who: 9 }, null],
+        prizes: { "2026-11-02": { Ana: "Cinema", Beto: " ", Davi: 3 }, "2026-11-09": { Ana: "" }, ontem: { Ana: "x" } },
+      },
+    });
+    const { data } = fresh();
+    assert.deepEqual(Object.keys(data.checks), ["certa"]);
+    assert.deepEqual(data.away_cal, { splits: [split], moved: [moved] });
+    assert.deepEqual(data.gente, ["Ana", "Beto"]);
+    assert.deepEqual([data.score.entries.map((e) => e.key), data.score.prizes], [["k1"], { "2026-11-02": { Ana: "Cinema" } }]);
+  });
+  it("o que já foi avisado: 3 dias no comum, 33 no Avisar antes e 15 depois da dose na vacina", () => {
+    const sent = (stage, days) => ({ targets: ["mobile_app_a"], [stage]: new Date(NOW - days * DAY).toISOString() });
+    const shot = (n) => `vacina|Ana|febre|${new Date(NOW + n * DAY).toISOString().slice(0, 10)}`;
+    writeRaw({
+      calendars: {},
+      app: {},
+      sent: { novo: sent("on", 2.9), velho: sent("on", 3.1), antes_novo: sent("antes", 32.9), antes_velho: sent("antes", 33.1), [shot(-14)]: sent("on", 60), [shot(-16)]: sent("on", 60), [shot(20)]: sent("on", 60) },
+    });
+    assert.deepEqual(Object.keys(fresh().data.sent).sort(), ["antes_novo", "novo", shot(-14), shot(20)].sort());
   });
 });
 

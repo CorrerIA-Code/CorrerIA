@@ -2,7 +2,7 @@
 // reconhecido na volta. Tudo inventado.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { seriesOf, doApp, timesOf, compare, followKey, turnDay, dayOf, onDay, inUTC } from "../rootfs/app/data/series.js";
+import { seriesOf, doApp, timesOf, compare, similar, followKey, turnDay, dayOf, onDay, inUTC } from "../rootfs/app/data/series.js";
 import { seriesDays } from "../rootfs/app/helpers/recurrence.js";
 import { isoWithOffset } from "../rootfs/app/services/kinds.js";
 
@@ -22,6 +22,9 @@ describe("seriesDe: o que se repete, uma vez só", () => {
   it("a rotina de todo dia é uma entrada, e não uma por dia", () => {
     const s = seriesOf(readItems(dishes, { ate: "2026-12-30" }), { ate: "2026-12-30" });
     assert.deepEqual(s, [dishes]);
+  });
+  it("a resposta fora de ordem dá a mesma série", () => {
+    assert.deepEqual(seriesOf(readItems(dishes, { ate: "2026-12-06", tira: ["2026-12-03"] }).reverse()), [{ ...dishes, fora: ["2026-12-03"] }]);
   });
   it("os dias tirados e o dia mudado vão com ela", () => {
     const wasChanged = { uid: "u-louca", summary: "Lavar a louça da festa", start: as("2026-12-11", 22), end: as("2026-12-11", 23), description: "#rotina", location: "Salão", recurrence_id: "20261210" };
@@ -69,6 +72,31 @@ describe("seriesDe: o que se repete, uma vez só", () => {
     for (const rid of ["20261224", "20261224T190000", z, `abc_9d2_${z}`, "2026-12-24", as("2026-12-24")]) assert.equal(turnDay(rid), "2026-12-24", rid);
     for (const rid of ["", null, "fake-12", "abc_R", "2026-99-99T10:00:00"]) assert.equal(turnDay(rid), "", String(rid));
     assert.equal(dayOf(as("2026-12-24", 23)), "2026-12-24");
+    // a das 22h daqui já é o dia seguinte em Londres
+    const late = new Date(2026, 11, 24, 22, 30).toISOString().replace(/[-:]/g, "").replace(".000", "");
+    assert.deepEqual([turnDay(late), turnDay(`abc_${late}`)], ["2026-12-24", "2026-12-24"]);
+  });
+});
+
+describe("parecidos: a mesma, em outro dia ou horário, para a pessoa decidir", () => {
+  const near = (newList, current) => [...similar(newList.map((serie) => ({ serie, la: null })), current)].map(([s, x]) => [s.uid, x.uid]);
+  const dose = (uid, h, m = 0) => ({ ...calcium("Ana", uid), start: as("2026-12-01", h, m), end: as("2026-12-01", h, m + 5) });
+  it("o remédio, pelo horário mais perto, e cada uma do calendário por uma só", () => {
+    assert.deepEqual(near([dose("a", 8, 10)], [dose("x", 12, 20), dose("y", 8, 50)]), [["a", "y"]]);
+    assert.deepEqual(near([dose("a", 8, 10)], [dose("x", 8, 55), dose("y", 7, 30)]), [["a", "y"]], "40 minutos antes é mais perto que 45 depois");
+    assert.deepEqual(near([dose("a", 8), dose("b", 9)], [dose("x", 9, 10)]), [["b", "x"]], "a das 8 não tem outra: volta");
+  });
+  it("a conta solta, pelo dia mais perto; a que se repete vem antes, quando a do arquivo se repete", () => {
+    const bill = (uid, day) => ({ uid, summary: "Internet", start: day, end: onDay("2026-01-01", day), description: "#conta" });
+    assert.deepEqual(near([bill("a", "2026-12-10")], [bill("x", "2026-11-10"), bill("y", "2026-12-20")]), [["a", "y"]]);
+    assert.deepEqual(near([dose("a", 8)], [{ ...dose("x", 8, 5), rrule: undefined }, dose("y", 20)]), [["a", "y"]]);
+  });
+  it("de outro tipo ou de outro equipamento, não; sem dizer onde, pode ser", () => {
+    const one = (uid, description) => ({ uid, summary: "Filtro", start: "2026-12-10", end: "2026-12-11", description });
+    assert.deepEqual(near([one("a", "#rotina")], [one("x", "#conta")]), []);
+    assert.deepEqual(near([one("a", "#manutencao\nEquipamento: Geladeira")], [one("x", "#manutencao\nEquipamento: Purificador")]), []);
+    assert.deepEqual(near([one("a", "#manutencao\nEquipamento: Geladeira")], [one("x", "#manutencao")]), [["a", "x"]]);
+    assert.deepEqual(near([one("a", "#manutencao")], [one("x", "#manutencao\nEquipamento: Geladeira")]), [["a", "x"]]);
   });
 });
 
@@ -90,8 +118,10 @@ describe("comparar: o que já está no calendário não volta em dobro", () => {
     assert.deepEqual(la([dishes], [{ ...after, rrule: "FREQ=DAILY;INTERVAL=1;WKST=SU" }]), ["novo"], "a mesma regra escrita de outro jeito");
     assert.deepEqual(la([dishes], [{ ...after, rrule: "FREQ=WEEKLY" }]), [null], "outra frequência é outra");
     assert.deepEqual(la([dishes], [{ ...after, rrule: undefined }]), [null], "um dia só não é a série");
+    assert.deepEqual(la([dishes], [{ ...dishes, uid: "novo", rrule: undefined }]), [null], "nem começando no mesmo dia");
     assert.deepEqual(la([calcium("Ana")], [{ ...calcium("Beto"), uid: "x" }, { ...calcium("Ana"), uid: "y" }]), ["y"], "cada remédio com quem toma");
     assert.deepEqual(la([calcium("Ana")], [{ ...calcium("Ana"), uid: "z", start: as("2026-12-01", 20), end: as("2026-12-01", 20, 15) }]), [null], "outro horário é outra dose");
+    assert.deepEqual(la([calcium("Ana")], [{ ...calcium("Ana"), uid: "z", start: as("2026-12-01", 18), end: as("2026-12-01", 18, 15) }]), [null], "a das 18h não é a das 8h");
   });
   it("uma do calendário vale por uma só do arquivo; os dias soltos de um .ics de antes valem todos pela série deles", () => {
     const another = { ...dishes, uid: "novo" };

@@ -157,12 +157,14 @@ class Gemini(Base):
 class Tavily(Base):
     def setUp(self):
         super().setUp()
+        self.found, self.searches = [{"title": "Entropy", "url": ZERO, "content": "Saiu.", "published_date": "2026-12-26"}, {"url": "ftp://x"}, 5], []
+        self.swap(tavily, "_ask", self.tavily)  # antes da chave: com ela, o módulo já pergunta a conta do mês
         self.on("claude", tavily_key="tvly-" + "a" * 30)
         self.replies("claude_ask", {**claude(), "content": [{"type": "text", "text": TEXT}]})
-        self.found, self.searches = [{"title": "Entropy", "url": ZERO, "content": "Saiu.", "published_date": "2026-12-26"}, {"url": "ftp://x"}, 5], []
-        self.swap(tavily, "_ask", self.tavily)
 
     def tavily(self, key, path, body=None, timeout=25):
+        if body is None:  # a conta do mês
+            return {"key": {"usage": 1, "limit": 1000}}
         self.searches.append(body)
         if isinstance(self.found, Exception):
             raise self.found

@@ -41,6 +41,7 @@ describe("a ordem escrita no evento", () => {
 describe("de quem é a vez", () => {
   it("do primeiro, de quem está guardado, e de quem vem depois", () => {
     assert.equal(turnNow(THREE_ITEMS, null), "Ana");
+    assert.equal(turnNow(["Ana", "Beto", "Davi"], { nome: "Aurora" }), "Ana", "quem saiu da ordem sem o lugar guardado: recomeça da primeira");
     assert.equal(turnNow(THREE_ITEMS, { nome: "beto", i: 1 }), "Beto");
     assert.deepEqual(THREE_ITEMS.map((n) => afterOf(THREE_ITEMS, n)), ["Beto", "Carla", "Ana"]);
     assert.deepEqual([inTurn(THREE_ITEMS, "Carla"), inTurn(THREE_ITEMS, "Davi")], [{ nome: "Carla", i: 2 }, { nome: "Davi", i: 0 }]);

@@ -312,10 +312,16 @@ def only_loops(server, *names):
         yield opened
 
 
-def import_server(**env):
-    """O server.py com as pastas temporárias (uma vez por processo; os testes mudam as variáveis do módulo)."""
-    if "server" in sys.modules:
-        return sys.modules["server"]
+PREPARED = False
+
+
+def prepare():
+    """As pastas num lugar temporário, antes de qualquer peça do servidor abrir: ela lê isto uma vez só. Quem chama é o tests/__init__.py. Sem isso, um
+    arquivo que abria uma peça direto só passava quando outro rodava antes dele."""
+    global PREPARED
+    if PREPARED:
+        return
+    PREPARED = True
     base = temp_folder()
     for k, sub in (("CORRERIA_DATA", "data"), ("CORRERIA_SHARE", "share"), ("CORRERIA_SSL", "ssl")):
         os.environ[k] = os.path.join(base, sub)
@@ -324,6 +330,13 @@ def import_server(**env):
     os.environ.setdefault("CORRERIA_LOG_HTTP", "0")
     os.environ.setdefault("CORRERIA_ALBUM_SEG", "0")  # Sem esperar o álbum do WhatsApp (o teste dele liga)
     os.environ.pop("SUPERVISOR_TOKEN", None)
+
+
+def import_server(**env):
+    """O server.py com as pastas temporárias (uma vez por processo; os testes mudam as variáveis do módulo)."""
+    if "server" in sys.modules:
+        return sys.modules["server"]
+    prepare()
     os.environ.update(env)
     s = facade.install(importlib.import_module("server"), SERVER_MODULES)
     s.REAL_SPACE, s.free_space = s.free_space, lambda: 10 ** 12  # Nenhum teste depende do disco deste computador

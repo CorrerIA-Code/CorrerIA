@@ -52,6 +52,16 @@ describe("as marcações de muito antes", () => {
     assert.equal(again.antigas.desde, "2026-08-23", "o primeiro dia com todas: uma versão de antes apagava as mais velhas");
     assert.ok(Object.keys(again.antigas.marksFrom(NOW - 150 * DAY)).length < 100, "só os meses pedidos");
   });
+  it("a paga bem antes do dia conta pelo dia dela: fica com as de todo dia", () => {
+    house({ checks: { [key(-100)]: mark(-130), [key(-130)]: mark(-130) } });
+    assert.deepEqual(Object.keys(opens().data.checks), [key(-100)]);
+  });
+  it("as de um mês de fim de ano voltam quando alguém pede desde ele", () => {
+    const old = `${REM}|lec|2025-12-10T08:00:00-03:00`;
+    house({ checks: { [old]: { at: "2025-12-10T11:00:00.000Z", by: "Ana", kind: "remedio" } } });
+    const s = opens();
+    assert.deepEqual([Object.keys(s.data.checks), Object.keys(s.antigas.marksFrom(new Date(2025, 11, 1).getTime())), Object.keys(s.antigas.marksFrom(new Date(2026, 0, 1).getTime()))], [[], [old], []]);
+  });
   it("sem conseguir gravar à parte, ficam onde estavam", () => {
     house();
     mock.method(OldRecords.prototype, "keep", () => { throw new Error("disco cheio"); }, { times: 1 });
@@ -113,6 +123,30 @@ describe("o Extrato de muito antes", () => {
     assert.deepEqual(s.data.score.log.map((l) => l.id), [3, 4]);
     assert.deepEqual([s.logCount(), s.logPage(0, 10).map((l) => l.id), s.logPage(3, 1).map((l) => l.id)], [4, [4, 3, 2, 1], [2]]);
     assert.deepEqual([s.logCount(NOW - 600 * DAY, NOW - 450 * DAY), s.logPage(0, 10, NOW - 600 * DAY, NOW - 450 * DAY).map((l) => l.id)], [1, [2]]);
+  });
+  /** A casa só com estes pontos e estas linhas, aberta uma vez (o que é velho já foi guardado) e de novo. */
+  const only = (score, checks = {}) => {
+    house({ checks, score: { entries: [], log: [], log_seq: 0, ...score } });
+    opens().flush({ version: false });
+    return opens();
+  };
+  it("só as linhas que passam das 3.000, só um ponto velho ou só uma marcação velha: cada um fica guardado", () => {
+    const many = Array.from({ length: 3002 }, (_, i) => ({ ...line(i + 1, -30), at: new Date(NOW - 30 * DAY + i * 60000).toISOString() }));
+    const s = only({ log: many, log_seq: 3002 });
+    assert.deepEqual([s.data.score.log.length, s.logCount(), s.logPage(4, 10).map((l) => l.id)], [3000, 3002, [3, 2, 1]]);
+    const point = { key: "p0", at: iso(-500), who: "Beto", points: 2, title: "Louça", kind: "rotina" };
+    const p = only({ entries: [point] });
+    assert.deepEqual([p.data.score.entries, p.antigas.pointsFrom(NOW - 600 * DAY), p.antigas.pointsFrom(NOW - 450 * DAY)], [[], [point], []]);
+    const m = only({}, { [key(-200)]: mark(-200) });
+    assert.deepEqual([Object.keys(m.data.checks), m.antigas.marksFrom(0)], [[], { [key(-200)]: mark(-200) }]);
+  });
+  it("o mês de um ano atrás: a primeira e a última hora dele contam, as do mês seguinte não, e cada página continua a de antes", () => {
+    const on = (id, ...when) => ({ ...line(id, -1), at: new Date(...when).toISOString() });
+    const s = only({ log: [on(1, 2024, 11, 10, 9), on(2, 2025, 8, 30, 23, 59), on(3, 2025, 9, 1, 0, 0), on(4, 2025, 9, 31, 23, 59), on(5, 2025, 10, 1, 0, 0)], log_seq: 5 });
+    const [from, to] = [new Date(2025, 9, 1).getTime(), new Date(2025, 10, 1).getTime()];
+    assert.deepEqual([s.data.score.log.length, s.logCount(from, to), s.logPage(0, 10, from, to).map((l) => l.id)], [0, 2, [4, 3]]);
+    assert.deepEqual([s.logPage(0, 1, from, to).map((l) => l.id), s.logPage(4, 1, from, to).map((l) => l.id), s.logPage(3, 1, from, to)], [[4], [3], []]);
+    assert.equal(s.logCount(new Date(2024, 11, 1).getTime(), new Date(2025, 0, 1).getTime()), 1, "dezembro também");
   });
   it("os pontos do período de agora ficam, também num placar de dois anos", () => {
     house();

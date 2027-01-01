@@ -1875,6 +1875,17 @@ describe("Home: extra points, demerits, removing and restoring", () => {
     assert.throws(() => home.restorePoints(e.key), { code: "not_found" });
     assert.throws(() => home.removePoints("nada"), { code: "not_found" });
   });
+  it("tirar dois seguidos: o Desfazer do primeiro continua valendo", () => {
+    const { home, store } = setup();
+    home.extraPoints("Davi", 7, "Ajudou");
+    home.extraPoints("Aurora", 3, "Regou as plantas");
+    const entries = structuredClone(store.data.score.entries);
+    assert.equal(entries.length, 2);
+    for (const e of entries) home.removePoints(e.key);
+    mock.timers.tick(5 * 60000);
+    for (const e of entries) home.restorePoints(e.key);
+    assert.deepEqual(entries.map((e) => store.pointsByKey(e.key)), entries);
+  });
   it("reassign moves the points and the check to another participant", () => {
     const raw = garbage();
     const { home, store } = setup({ events: { [CAL]: [raw] } });

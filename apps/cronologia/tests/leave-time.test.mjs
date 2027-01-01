@@ -124,6 +124,21 @@ describe("a hora de sair", () => {
     assert.equal(clean.message, "clear_notification");
   });
 
+  it("só o voo do mesmo dia que sai do começo do compromisso até 8 horas depois", () => {
+    const { sair: leave } = home();
+    const says = (when, status = {}) => {
+      leave.voos = () => [{ codigo: "LA1", data: when.slice(0, 10), status: { partida_prev: when, ...status } }];
+      return leave.flightOf(dentist({ summary: "Aeroporto" })); // às 15:00 de 2/11
+    };
+    assert.deepEqual(["14:59", "15:00", "23:00", "23:01"].map((h) => says(`2026-11-02 ${h}`)), ["", "Voo LA1 às 15:00", "Voo LA1 às 23:00", ""]);
+    assert.equal(says("2026-11-01 16:00"), "", "o de ontem");
+    assert.equal(says("2026-11-02 22:50", { partida_est: "2026-11-02 23:10" }), "", "atrasou para depois das 23h: vale a hora nova");
+  });
+
+  it("quanto dura o caminho, em palavras", () => {
+    assert.deepEqual([1, 59, 60, 61, 95, 120].map(durationLen), ["1 minuto", "59 minutos", "1 h", "1 h 1 min", "1 h 35 min", "2 h"]);
+  });
+
   it("o trânsito piora 5 minutos com tempo sobrando: toca de novo", async () => {
     const { sair: leave, avisos: notices, ate: until, minutos: minutesCount } = home({ minutos: [35] });
     leave.guarda(ANA, "dent", 0);
