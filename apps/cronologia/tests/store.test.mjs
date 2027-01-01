@@ -440,6 +440,33 @@ describe("Store: checks, alerts sent, calendars with models", () => {
     s.markSent("dose", "late", ["mobile_app_a", "mobile_app_b"]);
     assert.deepEqual(s.data.sent.dose, { targets: ["mobile_app_a", "mobile_app_b"], on: new Date(NOW).toISOString(), late: new Date(NOW + 60000).toISOString() });
   });
+  it("o aviso que nenhum celular recebeu: de minuto em minuto, por meia hora desde a primeira vez", () => {
+    const s = fresh();
+    const tries = () => {
+      s.markSent("dose", "on", ["mobile_app_a"]);
+      return s.received("dose", 0);
+    };
+    assert.equal(s.wasSent("dose"), false);
+    assert.equal(tries(), true);
+    assert.deepEqual([s.wasSent("dose"), s.wasSent("dose", "late"), s.wasSent("dose", "on", NOW + 59_999), s.wasSent("dose", "on", NOW + 60_000)], [true, false, true, false]);
+    mock.timers.tick(29 * 60_000); // 29 minutos depois da primeira: ainda tenta
+    assert.equal(tries(), true);
+    assert.deepEqual([s.wasSent("dose", "on", NOW + 30 * 60_000 - 1), s.wasSent("dose", "on", NOW + 30 * 60_000)], [true, true], "espera o minuto; e, na meia hora, desiste");
+    mock.timers.tick(60_000);
+    assert.equal(tries(), false);
+    assert.equal(s.wasSent("dose", "on", NOW + 90 * 60_000), true);
+  });
+  it("o que chegou num celular não sai de novo; e um passo que falhou não mexe no outro", () => {
+    const s = fresh();
+    s.markSent("dose", "on", ["mobile_app_a"]);
+    s.received("dose", 0);
+    s.markSent("dose", "late", ["mobile_app_a"]);
+    assert.equal(s.received("dose", 2, "late"), false);
+    assert.deepEqual([s.wasSent("dose", "late", NOW + 5 * 60_000), s.wasSent("dose", "on", NOW + 5 * 60_000)], [true, false]);
+    assert.equal(s.received("dose", 1), false);
+    assert.deepEqual([s.wasSent("dose", "on", NOW + 5 * 60_000), "falhou" in s.data.sent.dose], [true, false]);
+    assert.equal(s.received("outra", 0), false, "o que nunca foi mandado");
+  });
   it("addKindCalendar once per valid calendar", () => {
     const s = fresh();
     assert.equal(s.addKindCalendar("calendar.casa"), true);
