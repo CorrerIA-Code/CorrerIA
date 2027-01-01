@@ -1,6 +1,6 @@
 // Hook do Claude (PreToolUse em Read, Bash e PowerShell): barra a leitura inteira dos arquivos grandes de consulta
-// (CHANGELOG.md, DOCS.md, docs/code-map, docs/technical.md), a do código com mais de 40 KB e a dos gerados
-// pelo build. Ler só o trecho do assunto gasta uma fração dos tokens. Só módulos do Node.
+// (CHANGELOG.md, DOCS.md, docs/code-map, docs/technical.md), a do código com mais de 16 KB, um trecho de mais de 400 linhas, a dos gerados
+// pelo build e a procura solta, que traz tudo o que achou. O tools/peek.py faz as duas coisas com tamanho certo. Só módulos do Node.
 // Saída 2 = barrado, e o texto do stderr vai para o Claude; qualquer outro problema deixa passar (saída 0).
 import { statSync } from "node:fs";
 
@@ -8,7 +8,9 @@ const QUERY = /(^|[\\/])((CHANGELOG|DOCS|tecnico)\.md|docs[\\/](code-map)[\\/][^
 const GENERATED = /([\\/]rootfs[\\/]app[\\/]www[\\/]|[\\/]preview[\\/][^\\/]+\.html$|[\\/]frontend[\\/]vendor[\\/]|[\\/]shared[\\/]vendor[\\/]|[\\/]economia[\\/]app[\\/]www[\\/]index\.html$)/i;
 const MINIMUM = 20 * 1024; // abaixo disso, ler inteiro sai barato
 const TEXT = /\.(m?js|py|css|html|json|ya?ml|sh|txt|md)$/i;
-const SOURCE_MAX = 40 * 1024; // código acima disso se lê em blocos
+const SOURCE_MAX = 16 * 1024; // código acima disso se lê em blocos
+const PART_MAX = 400; // linhas de uma vez
+const PEEK = "python3 tools/peek.py";
 
 function kb(path) {
   try { return statSync(path).size; } catch { return 0; }
@@ -20,7 +22,10 @@ function block(text) {
 }
 
 function checkFile(path, hasLimit) {
-  if (!path || hasLimit) return;
+  if (!path || hasLimit && hasLimit <= PART_MAX) return;
+  if (hasLimit && !GENERATED.test(path)) {
+    block(`${hasLimit} linhas de uma vez é muito: peça até ${PART_MAX}, ou só a função, com ${PEEK} <arquivo> <palavra>.`);
+  }
   if (GENERATED.test(path)) {
     block(`${path} é gerado pelo build (linhas enormes, repete o código-fonte). Leia a fonte (frontend/src, ` +
       `apps/economia/web) ou, se precisa mesmo dele, um trecho: grep -n "palavra" e depois offset e limit.`);
@@ -33,9 +38,21 @@ function checkFile(path, hasLimit) {
       `Para ler tudo de propósito, passe limit.`);
   }
   if (TEXT.test(path) && dimension > SOURCE_MAX) {
-    block(`${path} tem ${Math.round(dimension / 1024)} KB: código se lê em blocos. Ache a função com grep -n e leia ` +
-      `100 a 300 linhas em volta (offset e limit, ou sed -n 'A,Bp'); não releia o que não mudou. Para ler tudo de ` +
-      `propósito, passe limit.`);
+    block(`${path} tem ${Math.round(dimension / 1024)} KB: código se lê em pedaços. O índice: ${PEEK} <arquivo>; só as funções do assunto: ` +
+      `${PEEK} <arquivo> <palavra>. Ou offset e limit, até ${PART_MAX} linhas; não releia o que não mudou.`);
+  }
+}
+
+// A procura em pastas sem um fim (| head) nem um resumo (-l, -c, -m): uma palavra comum num módulo passa de 100 mil letras
+function checkSearch(command) {
+  for (const part of command.split(/&&|\|\||[;\n]/)) {
+    const [first, ...rest] = part.split("|");
+    const loose = /(?:^|[\s(])(?:git\s+(?:-C\s+\S+\s+)?grep|rg)\s/.test(first) || /(?:^|[\s(])grep\s(?:[^|]*\s)?-(?:[a-zA-Z]*[rR]|-recursive)/.test(first);
+    const short = /\s-(?:[a-zA-Z]*[lcqL]\b|m\s*\d|-count|-files-with|-max-count|-quiet)/.test(first) || />/.test(first) || rest.some((x) => /^\s*(?:head|tail|wc|sort|uniq|awk|xargs|grep|while)\b/.test(x));
+    if (loose && !short) {
+      block(`Esta procura traz tudo o que achar. ${PEEK} apps/<módulo> <palavra> diz os arquivos e as primeiras linhas; ` +
+        `ou feche com | head -n 30, ou peça só os nomes, com -l.`);
+    }
   }
 }
 
@@ -47,11 +64,12 @@ process.stdin.on("end", () => {
   try { e = JSON.parse(inputData); } catch { process.exit(0); }
   const i = (e && e.tool_input) || {};
   if (e.tool_name === "Read") {
-    checkFile(i.file_path, Boolean(i.limit));
+    checkFile(i.file_path, Number(i.limit) || 0);
   } else if (e.tool_name === "Bash" || e.tool_name === "PowerShell") {
     // cat/type/Get-Content de um arquivo inteiro, sem pipe depois (com | head, | grep… passa)
     const cmd = String(i.command || "");
-    const re = /(?:^|[;&|(]\s*|\s)(?:cat|type|gc|Get-Content)\s+((?:[^;&|\n]*?\s)?["']?([^\s"';&|]+\.(?:md|html|js))["']?)\s*(?=$|[;&\n)])/gi;
+    checkSearch(cmd);
+    const re = /(?:^|[;&|(]\s*|\s)(?:cat|type|gc|Get-Content)\s+((?:[^;&|\n]*?\s)?["']?([^\s"';&|]+\.(?:md|html|m?js|py|css))["']?)\s*(?=$|[;&\n)])/gi;
     for (const m of cmd.matchAll(re)) {
       if (/-(TotalCount|Head|Tail|First|Last)\b/i.test(m[1])) continue;
       if (/[<>]/.test(m[1])) continue; // cat > arquivo, cat <<EOF: escreve, não lê

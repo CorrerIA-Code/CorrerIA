@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "e=$(cat); case \"$e\" in *'\"Read\"'*|*cat\\ *|*type\\ *|*gc\\ *|*Get-Content*) printf '%s' \"$e\" | node \"$CLAUDE_PROJECT_DIR/.agents/hooks/read-in-parts.mjs\";; esac",
+            "command": "e=$(cat); case \"$e\" in *'\"Read\"'*|*grep\\ *|*rg\\ *|*cat\\ *|*type\\ *|*gc\\ *|*Get-Content*) printf '%s' \"$e\" | node \"$CLAUDE_PROJECT_DIR/.agents/hooks/read-in-parts.mjs\";; esac",
             "timeout": 10
           }
         ]
