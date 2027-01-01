@@ -7,15 +7,15 @@ import { TOP_SHEET, openSheet, closeSheet, renderSheet } from "../components/she
 import { $, DEMO } from "../core/constants.js";
 import { api, persist } from "../core/save.js";
 import { S } from "../core/state.js";
-import { accounts, byDuration } from "../helpers/cash-math.js";
-import { outsideBrl, today, iso, moneyNum, plural, uid } from "../helpers/format.js";
+import { accountOf, accounts, byDuration } from "../helpers/cash-math.js";
+import { fData, outsideBrl, pData, today, iso, moneyNum, plural, uid } from "../helpers/format.js";
 import { asText, html, live, chunks, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { fileAI, fileField, previousFile } from "./ai-reader.js";
 import { FB, outsideShortBrl } from "./bank-form.js";
 import { batchArrived } from "./benefit-cards.js";
 import { ADDED, FBEN, otherButton, afterTheOther, sourceChoice } from "./benefit-form.js";
-import { onCards, benefitSource, goalProgress, qtyBen, renewalTxt } from "./benefits.js";
+import { onCards, benefitSource, goalCards, goalProgress, qtyBen, renewalTxt } from "./benefits.js";
 import { FMETA } from "./goals.js";
 import { NAME, TEXT } from "../shared/text-sizes.js";
 
@@ -58,7 +58,18 @@ export function assetButton(origin, identify = true) {
 }
 // em Editar banco, só nas contas já salvas
 export const assetAccountButton = c => c.id && accounts().some(k => k.id === c.id) ? assetButton('conta:' + c.id) : '';
-const subBen = x => [x.tipo === 'vantagem' ? 'Vantagem' : `${qtyBen(x, +x.total || 0)} ${byDuration(renewalTxt(x))}`.trim(), x.obs || ''].filter(Boolean).join(' · ');
+function readCards(x, origin) {
+  if (!Array.isArray(x.cartoes) || !x.cartoes.length) return [];
+  const c = String(origin || '').startsWith('conta:') ? accountOf(origin.slice(6)) : null;
+  return c ? goalCards(x, c) : x.cartoes.filter(k => k === 'debito' || k === 'credito');
+}
+function subBen(x) {
+  const origin = (BLER && BLER.origem) || x.origem || '';
+  const c = origin.startsWith('conta:') ? accountOf(origin.slice(6)) : null;
+  const cardTxt = readCards(x, origin).map(k => k === 'debito' ? 'Débito' : 'Crédito' + (c && c.cartao_nivel ? ' ' + c.cartao_nivel : '')).join(' e ');
+  const valTxt = /^\d{4}-\d{2}-\d{2}$/.test(x.validade || '') ? `vale até ${fData(pData(x.validade))}` : '';
+  return [x.tipo === 'vantagem' ? 'Vantagem' : `${qtyBen(x, +x.total || 0)} ${byDuration(renewalTxt(x))}`.trim(), cardTxt, valTxt, x.obs || ''].filter(Boolean).join(' · ');
+}
 export function buildReadBenefits() {
   const s = BLER, file = s.arquivo;
   // Sem print, texto nem página, só a conta ou o fixo de De onde vêm: a IA usa o que sabe dele (o banco e o nível)
@@ -192,9 +203,12 @@ function applyAsset(f, x) {
     if (f.tipo === 'saldo' && f.renova === 'nunca' && newItem.includes('valor') && f.desde !== iso(today())) { f.desde = iso(today()); newItem.push('desde hoje'); }
   }
   if (x.obs && empty('obs')) { f.obs = String(x.obs).slice(0, TEXT); newItem.push('observação'); }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(x.validade || '') && empty('validade')) { f.validade = x.validade; newItem.push('vale até'); }
   if (x.descricao && empty('descricao')) { f.descricao = String(x.descricao).slice(0, TEXT); newItem.push('o que é'); }
   if (/^https:\/\/\S+$/.test(x.url || '') && empty('url')) { f.url = String(x.url).slice(0, 300); newItem.push('site'); }
   if (x.origem && empty('origem')) { f.origem = x.origem; newItem.push('de onde vem'); }
+  const rc = readCards(x, f.origem);
+  if (rc.length && !(Array.isArray(f.cartoes) && f.cartoes.length) && String(f.origem || '').startsWith('conta:')) { f.cartoes = rc; newItem.push('cartões'); }
   return newItem;
 }
 // o que a IA leu das milhas entra no formulário (o print traz saldo, nível, qualificáveis e o que vence; a página traz o
@@ -241,9 +255,12 @@ export function saveAndReadBenefits(isOther) {
     const b = { id: v ? v.id : 'bn-' + uid(), nome: String(x.nome).slice(0, NAME), origem: s.origem || x.origem || '', tipo: x.tipo, renova: x.tipo === 'vantagem' ? 'nunca' : x.renova, desde: (v && v.desde) || hj, usos: v && Array.isArray(v.usos) ? v.usos : [] };
     if (x.tipo !== 'vantagem') b.total = +x.total || 0;
     if (x.tipo === 'saldo') b.moeda = x.moeda === 'USD' ? 'USD' : 'BRL';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(x.validade || '')) b.validade = x.validade;
     if (x.obs) b.obs = String(x.obs).slice(0, TEXT);
     if (x.descricao) b.descricao = String(x.descricao).slice(0, TEXT);  // O que é e o site
     if (/^https:\/\/\S+$/.test(x.url || '')) b.url = String(x.url).slice(0, 300);
+    const qc = String(b.origem).startsWith('conta:') ? readCards(x, b.origem) : [];
+    if (qc.length) b.cartoes = qc;
     if (v && v.garantia_meses) b.garantia_meses = v.garantia_meses;  // O tempo que a pessoa escolheu fica
     return b;
   });

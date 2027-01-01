@@ -1532,3 +1532,28 @@ class TestEditWithAI1143(BenScreen):
         self.click('#sheets .fold-c[data-fold="c:Saldo e nível"] > .lbl')
         self.assertEqual(self.text('#sheets .fold-c[data-fold="c:Saldo e nível"] > .lbl > .fl-val'), "· 9.000 milhas, Prata", "o que foi escrito")
         self.assertEqual(self.errors, [])
+
+    def test_identificar_mostra_e_guarda_validade_cartoes_e_obs(self):
+        self.open_asset([])
+        cid = self.js("T.S.d.bancos.flatMap(b => b.contas || []).find(c => c.cartao).id")
+        self.js(f"""(() => {{
+          T.api.benefitsRead = async () => ({{
+            beneficios: [{{ nome: 'Sala VIP', tipo: 'contagem', total: 4, renova: 'ano',
+              validade: '2027-06-30', cartoes: ['credito'], obs: 'com 1 acompanhante', trecho: '' }}],
+            oportunidades: [], origem: 'conta:{cid}'
+          }});
+          T.openReadBenefits('conta:{cid}', false, '', true);
+        }})()""")
+        self.wait()
+        self.click('#sheets [data-a="bler-ler"]')
+        self.pg.wait_for_function("() => window.GERENCIA_TESTE.BLER && window.GERENCIA_TESTE.BLER.etapa === 'revisao'")
+        self.wait()
+        row = self.text("#sheets .bler-it")
+        self.assertIn("vale até 30/06/2027", row)
+        self.assertIn("Crédito", row)
+        self.assertIn("com 1 acompanhante", row)
+        self.click('#sheets [data-a="bler-salvar"]')
+        self.wait()
+        b = self.data()["beneficios"][0]
+        self.assertEqual((b.get("validade"), b.get("cartoes"), b.get("obs")), ("2027-06-30", ["credito"], "com 1 acompanhante"))
+        self.assertEqual(self.errors, [])

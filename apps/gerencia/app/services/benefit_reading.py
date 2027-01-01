@@ -139,6 +139,8 @@ Para cada benefício, devolva:
 - "trecho": o pedaço do texto onde aparece o benefício, copiado exatamente como está (até 100 caracteres).
 - "descricao": o que é e para que serve, para quem nunca ouviu falar, em uma ou duas frases curtas (até 160 caracteres; ex.: "Clube de restaurantes: dois pratos pelo preço de um nos parceiros"); aqui pode usar o que você sabe.
 - "site": o endereço oficial do benefício (https://…), se houver um conhecido; "" se não souber.
+- "validade": "AAAA-MM-DD" se o benefício tiver prazo para acabar (ex.: vale até 31/12/2026); "" se não tiver.
+- "cartoes": lista com "credito" e/ou "debito" quando o benefício valer só para um desses cartões da conta; [] no resto.
 Liste também, em "oportunidades", o que a pessoa ganha a mais cumprindo uma condição escrita ali, com o valor da condição:
 - "tipo": "investido" se for ter um valor investido ou aplicado (ex.: anuidade grátis com R$ 50 mil investidos; o nível Black a partir de R$ 100 mil); "gasto" se for gastar um valor no cartão (ex.: sala VIP gastando R$ 3 mil por mês); "plano" se for um plano mais caro, com o preço dele (ex.: o plano de 2 TB por R$ 34,99 por mês).
 - "valor": o valor da condição ou o preço do plano, em reais, como número (50000; 3000; 34.99).
@@ -148,7 +150,7 @@ Liste também, em "oportunidades", o que a pessoa ganha a mais cumprindo uma con
 - "trecho": o pedaço do texto onde aparece a condição com o valor, copiado exatamente como está (até 100 caracteres).
 Use só o que estiver escrito{onde}. Não use o que você sabe de memória (só na "descricao" e no "site"). Ignore preços, tarifas, taxas de juros e propaganda sem benefício concreto.{qual} No máximo 20 benefícios e 10 oportunidades.{prox}{origens}
 Responda somente com JSON válido, sem markdown e sem texto antes ou depois, neste formato:
-{{"beneficios":[{{"nome":"","tipo":"vantagem","total":0,"moeda":"","renova":"nunca","condicao":"","trecho":"","descricao":"","site":""{org_fmt}}}],"oportunidades":[{{"tipo":"investido","valor":0,"periodo":"","ganha":"","plano":"","trecho":""{org_fmt}}}]{prox_fmt}}}{texto}"""
+{{"beneficios":[{{"nome":"","tipo":"vantagem","total":0,"moeda":"","renova":"nunca","condicao":"","trecho":"","validade":"","cartoes":[],"descricao":"","site":""{org_fmt}}}],"oportunidades":[{{"tipo":"investido","valor":0,"periodo":"","ganha":"","plano":"","trecho":""{org_fmt}}}]{prox_fmt}}}{texto}"""
 
 
 # Só com o banco e o nível (Identificar benefícios sem print, texto nem página): o que a IA sabe dele, para conferir
@@ -383,6 +385,12 @@ def clear(parsed, text=None, valid=None):
             item["moeda"] = _currency(b.get("moeda"), excerpt)
         if obs:
             item["obs"] = obs
+        validity = calc.parse_data(b.get("validade"))
+        if validity:
+            item["validade"] = validity.isoformat()
+        cards = [c for c in ("debito", "credito") if c in (b.get("cartoes") if isinstance(b.get("cartoes"), list) else [])]
+        if cards:
+            item["cartoes"] = cards
         if valid and str(b.get("origem") or "") in valid:
             item["origem"] = str(b["origem"])
         exit_.append(item)

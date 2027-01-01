@@ -242,7 +242,12 @@ def read_file_text(the_what, r):
             else:
                 how_much = calc.fmt_num(b.get("total") or 0, 0) + " (contagem)"
             renews = f", renova {calc.renewal_txt(b)}" if calc.renewal_txt(b) else ""
-            out.append(f"- {b.get('nome')}: {how_much}{renews} [tipo {b.get('tipo')}]" + (f"; o que é: {b['descricao']}" if b.get("descricao") else "")
+            cards = calc.card_names(b.get("cartoes"))
+            out.append(f"- {b.get('nome')}: {how_much}{renews} [tipo {b.get('tipo')}]"
+                       + (f"; cartões: {cards}" if cards else "")
+                       + (f"; vale até {b['validade']}" if b.get("validade") else "")
+                       + (f"; observação: {b['obs']}" if b.get("obs") else "")
+                       + (f"; o que é: {b['descricao']}" if b.get("descricao") else "")
                        + (f"; site: {b['url']}" if b.get("url") else "")
                        # De onde vem (a conta ou o fixo), com o código para a origem do gerencia_novo_beneficio
                        + (f"; origem: {b['origem']} ({b.get('de') or ''})" if b.get("origem") else ""))

@@ -66,6 +66,19 @@ class TestClear(unittest.TestCase):
         self.assertEqual(B._currency("usd", "R$ 20"), "USD")
         self.assertEqual(B._currency("", "20 créditos"), "BRL")
 
+    def test_validade_cartoes_e_observacao(self):
+        from assistant import benefits as ab
+        items, _ = B.clear({"beneficios": [
+            {"nome": "Sala VIP", "tipo": "contagem", "total": 4, "renova": "ano", "condicao": "com 1 acompanhante",
+             "validade": "2027-06-30", "cartoes": ["credito", "lixo"], "trecho": ""}]})
+        self.assertEqual(items[0].get("validade"), "2027-06-30")
+        self.assertEqual(items[0].get("cartoes"), ["credito"])
+        self.assertEqual(items[0].get("obs"), "com 1 acompanhante")
+        txt = ab.read_file_text("beneficios", {"beneficios": items})
+        self.assertIn("vale até 2027-06-30", txt)
+        self.assertIn("cartão de crédito", txt)
+        self.assertIn("observação: com 1 acompanhante", txt)
+
 
 class TestOriginAndRequest(unittest.TestCase):
     def test_de_onde_vem(self):
