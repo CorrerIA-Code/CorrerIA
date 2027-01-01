@@ -173,6 +173,7 @@ export const ChatMixin = (Base) =>
       if (!a || a.state === "done" || a.state === "doing") return;
       if (a.tipo === "abrir") return void window.abreCaminho.ir(a.caminho, this._screenMap()); // a Conversa fecha e a tela aparece
       const t = a.envio || {}; // o que já foi mandado: sem resposta, outro toque não põe em dobro (o _put do save.js)
+      t.guarda = () => this._setChat({ messages: this._chatState().messages }); // nem depois de recarregar a página no meio
       this._setAction(k, j, { state: "doing", note: "", envio: t });
       const l = this._list(a.lista);
       let ok = false;

@@ -413,6 +413,16 @@ describe("the conversation kept in the tab", () => {
     keepChat(t, "c", []);
     assert.deepEqual(readChat(t, "c"), { messages: [], left: false });
   });
+  it("a página recarregada com uma ação no meio: o botão volta, com o que já foi mandado; as prontas e as que falharam ficam", () => {
+    const t = tab(1e6);
+    const messages = [{ role: "user", text: "Põe na lista" }, { role: "ia", text: "Posso:", actions: [{ label: "Arroz", state: "doing", envio: { pedido: 7 } }, { label: "Feijão", state: "done" }, { label: "Café", state: "failed", note: "Não deu certo." }] }];
+    keepChat(t, "c", messages);
+    const back = readChat(t, "c").messages;
+    assert.deepEqual(back[1].actions, [{ label: "Arroz", state: "todo", envio: { pedido: 7 } }, ...messages[1].actions.slice(1)]);
+    const c = chat({ messages: back });
+    click(c.draw(), "Fazer");
+    assert.deepEqual(c.got.actions, [[1, 0]]);
+  });
   it("in the private mode nothing is kept, and nothing breaks", () => {
     const never = { getItem() { throw new Error("SecurityError"); }, setItem() { throw new Error("SecurityError"); }, removeItem() { throw new Error("SecurityError"); } };
     keepChat(never, "c", said(5));

@@ -169,11 +169,14 @@ export function keepChat(storage, key, messages) {
   }
 }
 
+/** A ação que estava no meio quando a página foi recarregada: ninguém mais espera a resposta dela, e o botão volta. */
+const buttonAgain = (m) => (m && m.actions ? { ...m, actions: m.actions.map((a) => (a.state === "doing" ? { ...a, state: "todo" } : a)) } : m);
+
 /** {messages, left} of a tab that was reloaded. */
 export function readChat(storage, key) {
   try {
     const messages = JSON.parse(storage.getItem(key) || "[]");
-    return { messages: Array.isArray(messages) ? messages : [], left: !!storage.getItem(LEFT(key)) };
+    return { messages: Array.isArray(messages) ? messages.map(buttonAgain) : [], left: !!storage.getItem(LEFT(key)) };
   } catch {
     return { messages: [], left: false }; // private mode
   }
