@@ -5,9 +5,10 @@ import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { History, daysSummary, historyCharts, indicators, keyDay, sumDays } from "../rootfs/app/data/history.js";
+import { History, daysSummary, historyCharts, indicators, keyDay, silentCalendars, sumDays } from "../rootfs/app/data/history.js";
 import { cronologiaReportData, cronologiaReportPdf, sentenceOfPoints } from "../rootfs/app/reports/report.js";
 import { occurrenceKey } from "../rootfs/app/services/kinds.js";
+import { homeYear } from "../rootfs/app/services/year.js";
 import { bankOf, stashes, kept, makeLog, tmpDir } from "./helpers.mjs";
 import { problems } from "./_pdf.mjs";
 
@@ -205,6 +206,28 @@ describe("os gráficos do histórico", () => {
     h.dias[sumDays(TODAY, -1)]["calendar.casa"].pes = { [long]: { r: 3, m: 0 } };
     const g = historyCharts(h, { inicio: sumDays(TODAY, -3), fim: TODAY, hoje: TODAY });
     assert.deepEqual(g.quemFaz.pessoas.map((p) => [p.nome, p.total]), [[long, 7]]);
+  });
+
+  it("um calendário que não responde segura os dias: cada gráfico diz até onde conta e por quê, e o mês pela metade não entra na comparação", () => {
+    const silent = silentCalendars(["Escola"]);
+    const closed = sumDays(TODAY, -20); // 23/11: novembro ficou pela metade
+    const h = home();
+    h.fechado = closed;
+    for (const d of Object.keys(h.dias)) if (d > closed) delete h.dias[d];
+    delete h.meses["2026-12"];
+    const why = "Conta só até 23/11: o calendário Escola não respondeu. O resto entra quando voltar a responder.";
+    const g = historyCharts(h, { inicio: sumDays(TODAY, -29), fim: TODAY, hoje: TODAY, parado: silent });
+    for (const x of [g.quemFaz, g.doses, g.mensal]) assert.ok(x.frase.endsWith(why), x.frase);
+    assert.equal(g.mensal.ainda, true, "só outubro fechou: novembro não é comparado");
+    const late = historyCharts(h, { inicio: sumDays(TODAY, -6), fim: TODAY, hoje: TODAY, parado: silent });
+    assert.deepEqual([late.quemFaz.frase, late.quemFaz.sinal, late.quemFaz.ainda, late.doses.frase, late.doses.ainda], [why, "neutro", true, why, true], "nenhum dia do período: não é «ninguém fez»");
+    const old = historyCharts(h, { inicio: sumDays(closed, -9), fim: closed, hoje: TODAY, parado: silent });
+    assert.ok(!/Conta só/.test(old.quemFaz.frase + old.doses.frase), "o período que acabou antes está inteiro");
+    const upToDate = historyCharts(home(), { inicio: sumDays(TODAY, -29), fim: TODAY, hoje: TODAY, parado: silent });
+    assert.ok(![upToDate.quemFaz, upToDate.doses, upToDate.mensal].some((x) => /Conta só/.test(x.frase)), "em dia: nada a dizer");
+    assert.equal(historyCharts({ dias: {}, meses: {} }, { inicio: sumDays(TODAY, -29), fim: TODAY, hoje: TODAY, parado: silentCalendars(["Escola", "Trabalho"]) }).quemFaz.frase, "Os dias ainda não foram contados: os calendários Escola e Trabalho não responderam.");
+    assert.ok(indicators({ hoje: TODAY, h, parado: silent }).itens.find((i) => i.id === "feito_esperado").detalhe.endsWith(why), "a ferramenta diz o mesmo");
+    assert.ok(homeYear({ h, ano: 2026, now: new Date(`${TODAY}T12:00:00`), parado: silent }).mais.includes(why), "e o ano da casa");
   });
 
   it("quem faz o quê: cada pessoa, a parte de cada uma e o período em colunas; a frase", () => {

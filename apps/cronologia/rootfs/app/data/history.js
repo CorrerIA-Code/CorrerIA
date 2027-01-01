@@ -387,6 +387,21 @@ export function sumOfDays(h, { de: src, ate: until, cal = "", fora: outside = nu
   return { ...out, desde: since };
 }
 
+/** Os calendários que não responderam, pelo nome, numa frase: é o que segura o fechamento dos dias. */
+export const silentCalendars = (names) =>
+  names.length === 1 ? `o calendário ${names[0]} não respondeu` : `os calendários ${names.slice(0, -1).join(", ")} e ${names.at(-1)} não responderam`;
+
+/**
+ * Até onde o histórico conta quando um calendário que não responde segura os dias: "" em dia, ou num período que acabou antes. quem: a frase do
+ * silentCalendars; ate: o último dia que o período pede.
+ */
+export function stoppedAt(h, quem, until, today) {
+  if (!quem || (h.fechado && until <= h.fechado)) return "";
+  if (!h.fechado) return `Os dias ainda não foram contados: ${quem}.`;
+  const year = h.fechado.slice(0, 4);
+  return `Conta só até ${short(h.fechado)}${year === today.slice(0, 4) ? "" : `/${year}`}: ${quem}. O resto entra quando voltar a responder.`;
+}
+
 /** As semanas, os dias ou os meses do período (até 13 colunas, ou os dias com até 14). */
 function buckets(start, end) {
   const n = between(start, end) + 1;
@@ -418,14 +433,17 @@ function buckets(start, end) {
  * meses). Cada um com a frase que diz se a notícia é boa ou ruim (sinal: bom, ruim, neutro) e `ainda` quando falta
  * histórico. fora: os calendários que não entram (os ocultos).
  */
-export function historyCharts(h, { inicio: start, fim: end, cal = "", hoje: today, fora: outside = null }) {
+export function historyCharts(h, { inicio: start, fim: end, cal = "", hoje: today, fora: outside = null, parado: silent = "" }) {
   const yesterday = sumDays(today, -1);
   const until = end > yesterday ? yesterday : end;
   const src = h.desde && start < h.desde ? h.desde : start;
   const hasDays = h.fechado && h.desde ? between(h.desde, h.fechado) + 1 : 0;
   const days = [];
   if (h.desde && src <= until) for (let d = src; d <= until; d = sumDays(d, 1)) if (h.dias[d]) days.push([d, ofCalendar(h.dias[d], cal, outside)]);
-  const still = hasDays < MIN_DAYS ? `O gráfico aparece com 2 semanas de histórico.${hasDays ? ` Até agora, ${oneMany(hasDays, "dia", "dias")}.` : ""}` : "";
+  // um calendário que não responde segura os dias: cada gráfico diz até onde conta, em vez de mostrar menos calado
+  const stop = stoppedAt(h, silent, until, today);
+  const withStop = (f) => (stop && !still ? { ...f, frase: `${f.frase} ${stop}` } : f);
+  const still = stop && !days.length ? stop : hasDays < MIN_DAYS ? `O gráfico aparece com 2 semanas de histórico.${hasDays ? ` Até agora, ${oneMany(hasDays, "dia", "dias")}.` : ""}${stop ? ` ${stop}` : ""}` : "";
 
   // quem faz o quê
   const whole = wholeNames(h);
@@ -459,7 +477,7 @@ export function historyCharts(h, { inicio: start, fim: end, cal = "", hoje: toda
       ? { frase: `${a.nome} fez ${a.pct}% do que foi feito: a casa está pesando para ${a.nome}.`, sinal: "ruim" }
       : { frase: `Bem dividido: ${a.nome} fez ${a.pct}% e ${b.nome}, ${b.pct}%.`, sinal: "bom" };
   }
-  const whoMakes = { pessoas: itemList, serie: series, ...qf, ainda: !!still };
+  const whoMakes = { pessoas: itemList, serie: series, ...withStop(qf), ainda: !!still };
   const expectedList = days.reduce((s, [, r]) => ({ e: s.e + r.e, f: s.f + r.f }), { e: 0, f: 0 });
 
   // as doses
@@ -477,7 +495,7 @@ export function historyCharts(h, { inicio: start, fim: end, cal = "", hoje: toda
     const r = h.dias[d] ? ofCalendar(h.dias[d], cal, outside).d : null;
     doseDays.push({ dia: d, t: r ? r.t : 0, a: r ? r.a : 0, p: r ? r.p : 0, sem: !r });
   }
-  const doses = { dias: doseDays, ...t, total, media, ...df, ainda: !!still };
+  const doses = { dias: doseDays, ...t, total, media, ...withStop(df), ainda: !!still };
 
   // feito × esperado por mês (os 12 últimos, com o de agora até ontem)
   const months = Object.keys(h.meses).sort().slice(-12).map((m) => {
@@ -485,7 +503,9 @@ export function historyCharts(h, { inicio: start, fim: end, cal = "", hoje: toda
     const dt = r.d.t + r.d.a + r.d.p;
     return { mes: m, rotulo: MONTHS[Number(m.slice(5, 7)) - 1], esperado: r.e, feito: r.f, pct: pct(r.f, r.e), doses: dt, tomadas: r.d.t + r.d.a, dosesPct: pct(r.d.t + r.d.a, dt) };
   });
-  const fullItems = months.filter((m) => m.mes < today.slice(0, 7) && m.pct !== null);
+  // o mês que parou no meio não é um mês fechado: a comparação não o usa
+  const open = h.fechado ? sumDays(h.fechado, 1).slice(0, 7) : "";
+  const fullItems = months.filter((m) => m.mes < today.slice(0, 7) && (!open || m.mes < open) && m.pct !== null);
   let mf;
   if (fullItems.length < MIN_MONTHS) mf = { frase: `O gráfico aparece com ${MIN_MONTHS} meses fechados de rotinas ou manutenções.`, sinal: "neutro", ainda: true };
   else {
@@ -500,7 +520,7 @@ export function historyCharts(h, { inicio: start, fim: end, cal = "", hoje: toda
         : { frase: `${cap}: ${a.pct}% do esperado, como ${before} (${b.pct}%).`, sinal: a.pct >= 80 ? "bom" : "neutro" };
     mf.ainda = false;
   }
-  const monthly = { meses: months, ...mf };
+  const monthly = { meses: months, ...mf, ...(silent ? { frase: [mf.frase, stoppedAt(h, silent, yesterday, today)].filter(Boolean).join(" ") } : {}) };
 
   return { quemFaz: whoMakes, doses, mensal: monthly, feitas: { ...expectedList, pct: pct(expectedList.f, expectedList.e) }, ate: until, temDias: hasDays };
 }
@@ -516,11 +536,12 @@ const upcoming = (xs) => xs.slice(0, 3).map((x) => `${String(x.titulo || "").sli
  * A ferramenta indicadores do CorrerIA (o contrato do config/graficos: {app, em, itens, mensal, pessoas?, graficos?}). Os 30 dias até ontem vêm do
  * histórico; o de agora (atrasadas, vencidas, contas), do índice (ix); pontos: {pontos, pontosFrase} do relatório dos 30 dias, só com o placar
  * ligado (sem ele, null: nada de pontos). Compromissos: [{titulo, dia, hora}] de hoje até daqui a 7 dias, lidos na hora pela ferramenta (null: sem o
- * item); semResposta: os calendários que não responderam.
+ * item); semResposta: os calendários que não responderam agora; parado: a frase dos que seguram o histórico (silentCalendars).
  */
-export function indicators({ hoje: today, h, ix = {}, pontos: pointList = null, comGraficos: withCharts = false, compromissos: appointments = null, semResposta: noResponse = [] }) {
-  const g = historyCharts(h, { inicio: sumDays(today, -30), fim: sumDays(today, -1), hoje: today });
-  const merging = g.temDias < MIN_DAYS ? ` (juntando dados: ${oneMany(g.temDias, "dia", "dias")} de histórico)` : "";
+export function indicators({ hoje: today, h, ix = {}, pontos: pointList = null, comGraficos: withCharts = false, compromissos: appointments = null, semResposta: noResponse = [], parado: silent = "" }) {
+  const g = historyCharts(h, { inicio: sumDays(today, -30), fim: sumDays(today, -1), hoje: today, parado: silent });
+  const stop = stoppedAt(h, silent, sumDays(today, -1), today);
+  const merging = g.temDias < MIN_DAYS ? ` (juntando dados: ${oneMany(g.temDias, "dia", "dias")} de histórico)` : stop ? `. ${stop}` : "";
   const items = [];
   const fe = g.feitas;
   if (fe.e) items.push({ id: "feito_esperado", titulo: "Rotinas e manutenções feitas (30 dias)", valor: fe.pct, unidade: "%", sinal: fe.pct >= 80 ? "bom" : fe.pct < 60 ? "ruim" : "neutro", detalhe: `${fe.f} de ${fe.e}${merging}` });

@@ -807,6 +807,8 @@ Em **Mais › Gráficos**. O **Filtros** tem o **Período** e o **De quem é**. 
 
 Os três primeiros vêm de um histórico que o CronologIA guarda: cada dia fechado e o total de cada mês. Fica para sempre e vai no backup; para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. O que você marca depois, até uns 4 meses atrás, acerta o dia. Ele guarda números e o nome de quem fez, nunca o nome dos itens. Com menos de 2 semanas, o gráfico diz quantos dias já tem.
 
+Os dias só entram nesse histórico com todos os calendários lidos, para nenhum número sair pela metade. Quando um não responde, os três gráficos dizem até que dia contam e qual calendário falta: «Conta só até 23/11: o calendário Escola não respondeu». O CronologIA tenta de novo a cada hora, e o resto entra quando ele voltar. Se o calendário não existe mais, tire-o do Home Assistant.
+
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/relatorio.webp" width="260" alt="O Relatório"></p>

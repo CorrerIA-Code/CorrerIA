@@ -154,6 +154,7 @@ export function cronologiaReportData({
   calId = "",
   agora: now = Date.now(),
   historico: historyLog = null,
+  parado: stopped = "",
   hoje: today = "",
   ix = null,
   late = 30,
@@ -378,7 +379,7 @@ export function cronologiaReportData({
     const src = startYmd > cutoff ? startYmd : cutoff;
     const yesterday = sumDays(day0, -1);
     const h = matched(historyLog, daysSummary({ calendars: readSet, checks, desde: src, ate: endYmd < yesterday ? endYmd : yesterday, late, ferias: vacation, feriados: holidays, copias: [...backups], espera: waits }));
-    charts = historyCharts(h, { inicio: startYmd, fim: endYmd, cal: calId, hoje: day0, fora: outside });
+    charts = historyCharts(h, { inicio: startYmd, fim: endYmd, cal: calId, hoje: day0, fora: outside, parado: stopped });
   }
   // FA-X09: a cor de cada pessoa, a mesma de Mais › Família
   const withColor = [...(charts.quemFaz ? charts.quemFaz.pessoas : []), ...pointList];
