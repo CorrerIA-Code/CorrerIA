@@ -39,12 +39,17 @@ it("o nome comprido da tarefa vai inteiro para o Extrato do CronologIA", async (
   assert.equal(sent[0].event_data.titulo, summary);
 });
 
-it("a rotina do CronologIA sem pontos, ou com os pontos desligados aqui: ninguém é perguntado, e nada vai; desfazer vai", async () => {
+it("a tarefa ou a rotina do CronologIA sem pontos, ou com os pontos desligados aqui: ninguém é perguntado, e nada vai; desfazer vai", async () => {
   const sent = house({ espelho: { "todo.casa": { "cr-1": { pontos: 0, tipo: "rotina" }, "cr-2": { pontos: 7, tipo: "rotina" } } } });
   const mark = (uid, more = {}) => pointsDone({ entity_id: "todo.casa", uid, summary: "Dar a ração", done: true, ...more });
   for (const who of [{}, { userId: "u-ana" }, { quem: "Beto" }]) assert.deepEqual(await mark("cr-1", who), { points: 0 });
   store.setAppPrefs({ points_on: false });
   for (const who of [{}, { userId: "u-ana" }, { quem: "Beto" }]) assert.deepEqual(await mark("cr-2", who), { points: 0 });
+  store.setPoints("todo.casa", "Varrer", 5);
+  const own = (summary) => pointsDone({ entity_id: "todo.casa", uid: "u3", summary, done: true, userId: "u-ana" });
+  assert.deepEqual(await own("Varrer"), { points: 0 }, "uma tarefa daqui, com os pontos desligados");
+  store.setAppPrefs({ points_on: true });
+  assert.deepEqual(await own("Passar pano"), { points: 0 }, "uma tarefa daqui, sem pontos");
   assert.deepEqual(sent, []);
   await mark("cr-2", { done: false });
   assert.deepEqual(sent.map((x) => [x.acao, x.chave]), [["desfazer", "espelho|todo.casa|cr-2"]]);
