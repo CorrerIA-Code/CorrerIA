@@ -154,6 +154,15 @@ describe("mesada: quando o placar fecha", () => {
     assert.deepEqual(house.mesada.fechar(dec), { Davi: 0 }, "fechar de novo não paga duas vezes");
     assert.equal(store.data.score.mesadas.length, 1);
   });
+  it("parada um tempo e ligada de novo: o período vale inteiro, sem cobrar o que passou; e 50 centavos também vão", () => {
+    const { store, home: house, pontos: pointList } = home({ mesada: { on: true, pessoas: { Davi: { fixo: 30, ponto: 1 }, Aurora: { fixo: 0, ponto: 0.25 } } }, score: { period: "mes" } });
+    store.storeAllowances([], "2026-09-10");
+    pointList("Davi", 6, at(2026, 10, 15));
+    pointList("Davi", 1, at(2026, 11, 1));
+    pointList("Aurora", 2, at(2026, 11, 2));
+    assert.deepEqual(house.mesada.fechar({ start: "2026-11-01", end: "2026-12-01" }), { Davi: 31, Aurora: 0.5 });
+    assert.deepEqual(store.data.score.mesadas.map((m) => [m.pessoa, m.valor]), [["Davi", 31], ["Aurora", 0.5]]);
+  });
   it("a mesada de um que o GerencIA recusa não segura a do outro, e só ela espera", async () => {
     const { store, home: house, g } = home();
     const m = (who, value) => ({ ref: `p|${who}`, pessoa: who, valor: value, nome: "Mesada", data: "2026-11-02" });
