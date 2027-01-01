@@ -203,11 +203,14 @@ export function discountOf(id){
   if (!(d && d.pct > 0) && n) d = ds[discountKey(n)];
   return d && d.pct > 0 ? d : null;
 }
-export function withDiscount(id, v){ var d = discountOf(id); return d && v ? Math.round(v * (1 - d.pct / 100) * 100) / 100 : v; }
+export function withDiscount(id, v){ var d = discountOf(id); return d && v ? Math.round(Math.round(v * 100) * (10000 - Math.round(d.pct * 100)) / 10000) / 100 : v; }
 export function pctTxt(n){ return String(n).replace('.', ','); }
-// ----- A conta da compra, uma só para a Minha lista, o Agora, o Roteiro, o Deixar para depois e o Mandar a lista -----
+// ----- A conta da compra, uma só para a Minha lista, o Agora, o Roteiro, o Deixar para depois e o Mandar a lista. O servidor faz a mesma no cheapest.py,
+// para a IA, os sensores, a planilha e os avisos: mudou uma, mude a outra (o tests/test_same_bill.py compara as duas) -----
 // Quanto dão n unidades nesta loja: online, o frete é um só por pedido, e não um por unidade (o y.v é o de uma, com o frete)
 export function costOf(y, n){ return Math.round((y.v * n - (y.online ? (y.frete || 0) * (n - 1) : 0)) * 100) / 100; }
+// O preço de cada uma das n, com a parte dela do frete
+export function eachOf(y, n){ return Math.round(Math.round(costOf(y, n) * 100) / n) / 100; }
 // Do que sai mais barato para n unidades ao mais caro. O parecido fica no fim: nunca ganha do produto certo. No empate, antes a loja do bairro
 export function byCost(prices, n){
   return prices.toSorted(function(a, b){ return (a.parecido ? 1 : 0) - (b.parecido ? 1 : 0) || costOf(a, n || 1) - costOf(b, n || 1) || (a.online ? 1 : 0) - (b.online ? 1 : 0); });

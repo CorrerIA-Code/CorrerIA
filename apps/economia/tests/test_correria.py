@@ -992,7 +992,7 @@ class Tools(Scenario):
                                                                     {"texto": "Vitamina D", "tipo": "compras"}], "o que já está na lista sai do Para repor")
         self.prepares(lista=[{"produto": "Leite integral", "qtd": 3}, {"produto": "leite integral"}, {"produto": "Café Pilão 500 g", "qtd": 2}])
         self.assertEqual(json.loads(self.uses("agora")), {"linhas": [{"texto": "Leite integral", "detalhe": "3 unidades", "tipo": "compras"},
-                                                                    {"texto": "Café Pilão 500 g", "detalhe": "2 unidades · R$ 19,90 · Mercado Sol", "tipo": "compras"}],
+                                                                    {"texto": "Café Pilão 500 g", "detalhe": "2 unidades · R$ 39,80 ao todo · Mercado Sol", "tipo": "compras"}],
                                                          "total": 2}, "o mesmo item uma vez só; as unidades e o preço juntos")
         self.prepares(lista=[{"produto": f"Item {k}"} for k in range(45)])
         r = json.loads(self.uses("agora"))

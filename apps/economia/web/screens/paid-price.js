@@ -9,7 +9,7 @@ import { isTracking } from "../core/save.js";
 import { G, STORE, MODE, writeLocal, readLocal } from "../core/state.js";
 import { cuts, todayISO, norm } from "../helpers/format.js";
 import { activeCategory } from "../helpers/offers.js";
-import { choiceOf, costOf, inSector, pricesOf, departmentOf } from "../helpers/price-math.js";
+import { choiceOf, eachOf, inSector, pricesOf, departmentOf } from "../helpers/price-math.js";
 import { draw, html, travar, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { qtyOf, timesOf } from "./compare.js";
@@ -32,7 +32,7 @@ export function paidStores(beginning, ok){
 export function itemPaid(it){
   var ps = pricesOf(it.produto, qtyOf(it)), es = choiceOf(it, ps), priceValues = {}, n = timesOf(it, es), store = es ? es.y.id : ps.length ? ps[0].id : '';
   // O Preço de cada um leva a parte dele do frete, que é um só no pedido
-  ps.concat(es ? [es.y] : []).forEach(function(y){ priceValues[y.id] = Math.round(costOf(y, n) / n * 100) / 100; });
+  ps.concat(es ? [es.y] : []).forEach(function(y){ priceValues[y.id] = eachOf(y, n); });
   return {nome:it.produto, itens:[{produto:it.produto, qtd:n}], n:n, precos:priceValues, loja:store, data:todayISO(), msg:'Comprado: ' + it.produto,
     lojas:paidStores((store ? [store] : []).concat(ps.map(function(y){ return y.id; })), inSector(departmentOf(it.produto)))};
 }

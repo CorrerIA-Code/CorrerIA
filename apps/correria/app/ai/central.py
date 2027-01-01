@@ -242,7 +242,7 @@ class Central:
             out, usage = make()
         except P.ProviderError as e:
             self.record(kind, e.usage.get("modelo") or model, e.usage, self.now() - beginning, e.technical)
-            refusal = _error(e.status if e.status in (400, 429, 502) else 503, str(e), **({"espera": e.waits or 60} if e.status == 429 else {}))
+            refusal = _error(e.status if e.status in (400, 429, 502) else 503, str(e), recusado=e.declined, **({"espera": e.waits or 60} if e.status == 429 else {}))
             refusal.limit = getattr(e, "limit", "")
             raise refusal from None
         self.record(kind, usage.get("modelo") or model, usage, self.now() - beginning, None)  # O que respondeu

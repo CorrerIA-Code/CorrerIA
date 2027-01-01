@@ -267,8 +267,8 @@ def _via_the_central(name, kept, entity, files, expense, do_research=False):
         if e.code == "cota":
             raise settings.CentralQuotaError(str(e)) from None
         err = settings.CentralError(str(e), e.code)
-        # O que não passa sozinho: o arquivo (o tamanho, o tipo), a IA que não o lê (o «recusou» que o CorrerIA conta) ou a IA das fotos que saiu
-        err.refused_file = bool(files) and (e.code in ("invalid_format", "central_recusou", "central_negou", "gone") or "recusou" in e.said)
+        # O que não passa sozinho: o arquivo (o tamanho, o tipo), a IA que não o quis ou a IA das fotos que saiu
+        err.refused_file = bool(files) and (e.code in ("invalid_format", "central_recusou", "central_negou", "gone") or e.declined)
         raise err from None
     expense["uso"] = r["uso"]
     return r["data"]

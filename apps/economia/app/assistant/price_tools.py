@@ -12,7 +12,7 @@ from helpers import dates, money, text_economia as text
 from integrations import google_quota, quotas, serpapi, tomtom
 from matching import size, vocabulary
 from search import brands, compare, focused, queue, run as search_run
-from services import allergy, ethanol, fair_price, fuel, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending, tastes
+from services import allergy, cheapest, ethanol, fair_price, fuel, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending, tastes
 import settings
 from stores import cart, direct as stores_direct, map as map_mod, names, sites
 from assistant import schema
@@ -116,7 +116,7 @@ def _tool_price(a, cfg, of):
                       + ". Diga o preço de cada um, separado, ou pergunte qual.")
     except schema.ToolError:
         items = []
-    dl = {text.norm(i["produto"]): i for i in export.list_data(cfg, of)[0]} if items else {}
+    dl, book = {text.norm(i["produto"]): i for i in export.list_data(cfg, of)[0]} if items else {}, cheapest.Prices(cfg, of)
     free_of_charge = popular_pharmacy.home_free_stuff(cfg)
     medicines = generics.generics(allergy._allerg_items(items) if items else [(prod[:NAME], "", "")], cfg, of)["itens"]
     if not items and medicines.get(prod[:NAME]):
@@ -124,7 +124,7 @@ def _tool_price(a, cfg, of):
     for item in items:
         data = dl.get(text.norm(config.name_of_item(item)))
         if data and data["precos"]:
-            rows.append(offers._prices_row(data, of))
+            rows.append(offers._prices_row(data, of, book.base(data["produto"])))
         else:
             rows.append(f"{config.name_of_item(item)} está na lista, mas " + (tastes.no_price_txt(data) if data and data.get("so_odiado") else "ficou sem preço na última busca") + ".")
         if free_of_charge.get(text.norm(config.name_of_item(item))):
