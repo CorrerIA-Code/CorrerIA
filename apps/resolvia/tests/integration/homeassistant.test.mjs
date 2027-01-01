@@ -151,6 +151,20 @@ describe("a Home Assistant that does not give the states", () => {
   });
 });
 
+describe("a Home Assistant that refuses only the first reading of the lists", () => {
+  let stack;
+  before(async () => {
+    stack = await new Stack({ fakeEnv: { FAKE_HA_FAIL: "get_states*1" }, waitLists: false }).start();
+  });
+  after(() => stack && stack.stop());
+
+  it("the app reads them again by itself, with no screen open and no list changing", async () => {
+    await stack.app.waitLine(/Não consegui ler as listas: get_states failed/);
+    await stack.app.waitLine(/4 listas de tarefas encontradas/);
+    assert.equal(stack.app.count(/Não consegui ler as listas/), 1, "one more try was enough");
+  });
+});
+
 describe("without a token", () => {
   let stack;
   before(async () => {
