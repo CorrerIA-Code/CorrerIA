@@ -317,7 +317,7 @@ Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa p
 
 - o total e a economia sobre o preço médio, sem o que já foi comprado hoje;
 - o que comprar em cada parada, com o link da rota no Maps. Com a chave do **TomTom**, também os km, o tempo com o trânsito e a melhor ordem; com o **Routes** do Google, também a distância até cada loja;
-- o que compensa pedir online, com **Online** marcado;
+- o que compensa pedir online, com **Online** marcado. Os itens da mesma loja vão num pedido só, e o frete conta uma vez;
 - quanto uma parada a mais economizaria. Se for pouco, ele recomenda menos.
 
 O total é o dos produtos, sem o combustível.

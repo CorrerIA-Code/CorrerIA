@@ -8,7 +8,7 @@ import { save } from "../core/save.js";
 import { G, STORE, MODE, NONE_OF_THEM, state, example, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { brDate, todayISO, km, norm } from "../helpers/format.js";
-import { catOf, choiceOf, pctTxt, pricesOf, pace, departmentOf, watchedHtml } from "../helpers/price-math.js";
+import { catOf, choiceOf, costOf, pctTxt, pricesOf, pace, departmentOf, watchedHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, live, chunks } from "../shared/lit.js";
 import { bestSize, timesOf } from "./compare.js";
@@ -68,15 +68,25 @@ function routeItems(main, everything){
     .filter(function(x){ return everything || state.roteiro.escopo !== 'acabando' || (x.r.dias != null && x.r.dias <= 7); });
   return res;
 }
+function cheapestFor(ys, n){ return ys.reduce(function(m, y){ return !m || costOf(y, n) < costOf(m, n) - 0.004 ? y : m; }, null); }
+// O que cada linha custa (o z.v), com um frete por loja: os itens da mesma loja vão num pedido só, e o maior frete deles fica na linha dele
+function orderLines(lines){
+  var payer = {};
+  lines.forEach(function(z){ var m = payer[z.y.id]; if (!m || (z.y.frete || 0) > (m.y.frete || 0)) payer[z.y.id] = z; });
+  lines.forEach(function(z){ z.noFrete = !!z.y.frete && payer[z.y.id] !== z; z.v = Math.round((costOf(z.y, z.x.n) - (z.noFrete ? z.y.frete : 0)) * 100) / 100; });
+  return lines;
+}
+function sumOf(lines){ return lines.reduce(function(s, z){ return s + z.v; }, 0); }
 function ratesPlan(items, combo, online){
   var pl = {lojas:{}, online:[], fora:[], total:0, cobre:0};
   items.forEach(function(x){
     var store = x.p.filter(function(y){ return !y.online && combo.indexOf(y.id) >= 0; })[0];
-    var net = online ? x.p.filter(function(y){ return y.online; })[0] : null;
-    if (net && (!store || net.v < store.v)){ pl.online.push({x:x, y:net}); pl.total += net.v * x.n; pl.cobre++; return; }
+    var net = online ? cheapestFor(x.p.filter(function(y){ return y.online; }), x.n) : null;
+    if (net && (!store || costOf(net, x.n) < costOf(store, x.n))){ pl.online.push({x:x, y:net}); pl.cobre++; return; }
     if (!store){ pl.fora.push(x); return; }
-    (pl.lojas[store.id] = pl.lojas[store.id] || []).push({x:x, y:store}); pl.total += store.v * x.n; pl.cobre++;
+    (pl.lojas[store.id] = pl.lojas[store.id] || []).push({x:x, y:store, v:costOf(store, x.n)}); pl.total += store.v * x.n; pl.cobre++;
   });
+  pl.total += sumOf(orderLines(pl.online));
   pl.total = Math.round(pl.total * 100) / 100;
   pl.ids = Object.keys(pl.lojas).sort(function(a, b){ return storeDist(a) - storeDist(b); });
   pl.dist = pl.ids.reduce(function(s, id){ return s + storeDist(id); }, 0);
@@ -113,7 +123,7 @@ function plans(items, K, online){
 export function economiaPlan(pl){
   var e = 0;
   pl.online.concat.apply(pl.online, pl.ids.map(function(id){ return pl.lojas[id]; })).forEach(function(z){
-    var p = z.x.p; e += (p.reduce(function(s, y){ return s + y.v; }, 0) / p.length - z.y.v) * z.x.n;
+    var p = z.x.p; e += p.reduce(function(s, y){ return s + costOf(y, z.x.n); }, 0) / p.length - z.v;
   });
   return Math.max(0, Math.round(e * 100) / 100);
 }
@@ -128,13 +138,14 @@ export function computeRoute(main, everything){
   var best = out.porK.filter(function(r){ return r.pl.cobre === max.cobre; }).reduce(function(m, r){ return !m || r.pl.custo < m.custo - 0.004 ? r.pl : m; }, null);
   out.rec = out.porK.filter(function(r){ return r.pl.cobre === max.cobre && r.pl.custo - best.custo < Math.max(5, Math.min(15, best.custo * 0.03)); })[0];
   out.max = max; out.melhor = best;
-  var ideal = 0, idealStores = {};
+  var ideal = 0, idealStores = {}, orders = [];
   withPrice.forEach(function(x){
-    var y = x.p.filter(function(z){ return online || !z.online; })[0];
+    var y = cheapestFor(x.p.filter(function(z){ return online || !z.online; }), x.n);
     if (!y) return;
-    ideal += y.v * x.n; if (!y.online) idealStores[y.id] = 1;
+    if (y.online) orders.push({x:x, y:y});
+    else { ideal += costOf(y, x.n); idealStores[y.id] = 1; }
   });
-  out.ideal = {total:Math.round(ideal * 100) / 100, n:Object.keys(idealStores).length};
+  out.ideal = {total:Math.round((ideal + sumOf(orderLines(orders))) * 100) / 100, n:Object.keys(idealStores).length};
   return out;
 }
 function routeLink(ids){
@@ -237,19 +248,19 @@ export function renderItinerary(){
   var og = googleOrder(pl.ids), ids = og ? og.ordem.filter(function(id){ return pl.lojas[id]; }) : pl.ids;
   if (ids.length !== pl.ids.length){ ids = pl.ids; og = null; }  // uma loja sem o lugar no mapa fica fora da rota do Google
   var lis = ids.map(function(id, i){
-    var its = pl.lojas[id], sub = its.reduce(function(s, z){ return s + z.y.v * z.x.n; }, 0), l = STORE[id];
+    var its = pl.lojas[id], sub = sumOf(its), l = STORE[id];
     return html`<li class="stop"><div class="stop-h"><span class="stop-n">${i + 1}</span><b>${G[id].nome}</b><span class="chip">${G[id].singular}</span><span class="sub num">${ROUTE_LIST[id] ? cartTxt(id) + ' · ' : l && l.distancia_km != null ? km(l.distancia_km) + ' · ' : ''}${brl.format(sub)}</span></div><ul
       >${its.map(function(z){
         var hint = stoppedHint(z, id);
-        return html`<li><span>${z.x.n > 1 ? z.x.n + ' × ' : ''}${z.x.it.produto}${hint ? html`<small class="r-tip">${hint}</small>` : ''}${watchedHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.y.v * z.x.n)}${z.y.clube ? html` <small>clube</small>` : ''}${z.y.desc ? html` <small>−${pctTxt(z.y.desc)}%</small>` : ''}</span></li>`;
+        return html`<li><span>${z.x.n > 1 ? z.x.n + ' × ' : ''}${z.x.it.produto}${hint ? html`<small class="r-tip">${hint}</small>` : ''}${watchedHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.v)}${z.y.clube ? html` <small>clube</small>` : ''}${z.y.desc ? html` <small>−${pctTxt(z.y.desc)}%</small>` : ''}</span></li>`;
       })}</ul><div class="row-form cart-row">${purchaseButton(id)}${cartButton(id, its)}</div></li>`;
   });
   var byNet = {};  // um laço, não o Object.groupBy: num WebView antigo ele não existe
   pl.online.forEach(function(z){ (byNet[z.y.id] = byNet[z.y.id] || []).push(z); });
   Object.keys(byNet).forEach(function(id){
-    var its = byNet[id], sub = its.reduce(function(s, z){ return s + z.y.v * z.x.n; }, 0), dueDate = Math.max.apply(null, its.map(function(z){ return z.y.prazo || 0; }));
+    var its = byNet[id], sub = sumOf(its), dueDate = Math.max.apply(null, its.map(function(z){ return z.y.prazo || 0; }));
     lis.push(html`<li class="stop"><div class="stop-h"><span class="chip">Online</span><b>${G[id].nome}</b><span class="sub num">${dueDate ? 'chega em ' + dueDate + (dueDate > 1 ? ' dias' : ' dia') + ' · ' : ''}${brl.format(sub)}</span></div><ul
-      >${its.map(function(z){ return html`<li><span>${z.x.n > 1 ? z.x.n + ' × ' : ''}${z.x.it.produto}${watchedHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.y.v * z.x.n)}${z.y.carrinho ? ' + frete' : z.y.frete ? ' c/ frete' : ''}</span></li>`; })}</ul></li>`);
+      >${its.map(function(z){ return html`<li><span>${z.x.n > 1 ? z.x.n + ' × ' : ''}${z.x.it.produto}${watchedHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.v)}${z.y.carrinho ? ' + frete' : z.noFrete ? ' no mesmo frete' : z.y.frete ? ' c/ frete' : ''}</span></li>`; })}</ul></li>`);
   });
   h = doMerge(h, html`<ol class="stops">${lis}</ol>`);
   h = doMerge(h, n ? [og ? html`<p class="hint">Ordem pelo ${og.credito ? 'TomTom' : 'Google'}, de carro: ${km(og.km)} e ${minTxt(og.min)}, ida e volta.${og.credito ? ` ${og.credito}` : ''}</p>` : '',
@@ -326,7 +337,7 @@ function routeLimit(pl, without){
   pl.online.forEach(function(z){ everything++; if (['farmacias', 'petshops'].indexOf(departmentOf(z.x.it.produto)) < 0) its.push(z); });
   if (!its.length) return null;
   var n = pl.fora.concat(without).filter(function(x){ return ['farmacias', 'petshops'].indexOf(departmentOf(x.it.produto)) < 0; }).length;
-  var cent = function(v){ return Math.round(v * 100) / 100; }, totalVal = cent(its.reduce(function(s, z){ return s + z.y.v * z.x.n; }, 0)), leftover = cent(l.limite - l.gasto);
+  var cent = function(v){ return Math.round(v * 100) / 100; }, totalVal = cent(sumOf(its)), leftover = cent(l.limite - l.gasto);
   return {nome:l.nome, ate:l.ate, sobra:leftover, soma:totalVal, passa:cent(totalVal - leftover), so:its.length === everything, sem:n, itens:its};
 }
 function limitHtml(l){

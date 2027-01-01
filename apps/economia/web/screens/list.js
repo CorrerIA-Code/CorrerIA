@@ -10,7 +10,7 @@ import { save } from "../core/save.js";
 import { D, G, MODE, DEPARTMENTS, state, setToastT, toastT, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, sameQ, purchaseLink, measurementTxt, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated } from "../helpers/price-math.js";
+import { openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, sameQ, purchaseLink, measurementTxt, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, costOf } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, draw, desenhoSvg, asText, html, keyed, keyedRow, keyedRows, live, nothing, chunks } from "../shared/lit.js";
 import { LOVED, ICO_LOVED, lovedBlock, freeChip, freeOf, freeRow } from "./benefits.js";
@@ -264,9 +264,9 @@ export function setRESOPEN(v) { return (RES_OPEN = v); }
 export function summaryPrice(x, p){
   var best = p[0], mt = bestSize(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null, es = choiceOf(x.it, p);
   var N = qtyOf(x.it), times = N > 1 ? N + ' × · ' : '';
-  if (es) return {id:es.y.id, v:es.total * timesOf(x.it, es), onde:(timesOf(x.it, es) > 1 ? times : '') + G[es.y.id].nome + (es.emb ? ' · ' + es.emb : ''), emb:!!(es.sim || es.emb)};
+  if (es) return {id:es.y.id, v:costOf(es.y, timesOf(x.it, es)), onde:(timesOf(x.it, es) > 1 ? times : '') + G[es.y.id].nome + (es.emb ? ' · ' + es.emb : ''), emb:!!(es.sim || es.emb)};
   if (dc) return {id:dc.id, v:dc.total, onde:G[dc.id].nome + ' · ' + dc.como, emb:true};
-  return {id:best.id, v:best.v * N, onde:times + G[best.id].nome};
+  return {id:best.id, v:costOf(best, N), onde:times + G[best.id].nome};
 }
 // os comprados nesta rodada da lista pronta, no fim e recolhidos (como os inativos dos apps da família)
 export var BOUGHT_OPEN = false;

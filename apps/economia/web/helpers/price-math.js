@@ -204,6 +204,8 @@ export function discountOf(id){
 }
 export function withDiscount(id, v){ var d = discountOf(id); return d && v ? Math.round(v * (1 - d.pct / 100) * 100) / 100 : v; }
 export function pctTxt(n){ return String(n).replace('.', ','); }
+// Quanto dão n unidades nesta loja: online, o frete é um só por pedido, e não um por unidade (o y.v é o de uma, com o frete)
+export function costOf(y, n){ return y.v * n - (y.online ? (y.frete || 0) * (n - 1) : 0); }
 function priceOf(id, v){
   var d = discountOf(id), x;
   if (v && typeof v === 'object' && 'frete' in v){

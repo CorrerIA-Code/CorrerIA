@@ -139,7 +139,7 @@ export function openLater(){
   var l = ITINERARY && ITINERARY.limite; if (!l) return;
   var itemList = purchaseList(), outside = [], cent = function(v){ return Math.round(v * 100) / 100; };
   var weight = function(x){ return x.d == null ? 0 : x.d > 0 ? 1 : -1; };
-  var its = l.itens.map(function(z){ return {it:z.x.it, v:cent(z.y.v * z.x.n), q:z.x.n, d:durationDays(z.x.it, z.x.r)}; })
+  var its = l.itens.map(function(z){ return {it:z.x.it, v:cent(z.v), q:z.x.n, d:durationDays(z.x.it, z.x.r)}; })
     .sort(function(a, b){ return weight(b) - weight(a) || (weight(a) ? b.d - a.d : 0) || b.v - a.v; });
   var foot = function(){
     var stays = cent(l.soma - outside.reduce(function(s, i){ return s + its[i].v; }, 0)), missing = cent(stays - l.sobra);
