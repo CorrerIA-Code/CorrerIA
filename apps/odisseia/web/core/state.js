@@ -73,6 +73,11 @@ export const OFFLINE = { rede: `Sem conexão com o ${globalThis.appsDoSite?.casa
 const offline = k => Object.assign(new Error(OFFLINE[k]), { semRede: true });
 export const fromNetwork = txt => Object.values(OFFLINE).includes(txt);
 export const askFor = (route, op) => fetch('api/' + route, op).catch(() => { throw offline('rede'); }).then(ok);
+/* Uma tarefa do servidor (ler uma loja, o Kindle, as novidades): a tela pergunta como vai a cada 2 s. Sem resposta, o dobro da espera a cada vez seguida,
+   até 30 s; a primeira resposta volta aos 2 s. name: quem pergunta */
+const unanswered = {};
+export const askAgainIn = name => Math.min(30000, 2000 * 2 ** (unanswered[name] || 0));
+export const answered = (name, ok) => { unanswered[name] = ok ? 0 : (unanswered[name] || 0) + 1; };
 export const api = {
   get: route => askFor(route, { cache: 'no-store' }),
   post: (route, body) => askFor(route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }),
