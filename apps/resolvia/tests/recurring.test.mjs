@@ -46,6 +46,17 @@ describe("a concluída que veio de outra lista", () => {
     assert.deepEqual([r.completed_at, r.next_due, r.feita_prazo], [AT, "2026-11-09", "2026-11-02"]);
   });
 
+  it("duas mudam de lista, uma logo depois da outra: cada uma conta de quando foi feita", () => {
+    const rules = { ...origin(), r2: rule({ id: "r2", entity_id: "todo.antes", uid: "v2", summary: "Varrer", completed_at: AT - 24 * 60 * MIN, reopen_at: 1 }) };
+    const { rec, clock } = setup({ rules });
+    rec.moved("todo.casa", "n2", { entity_id: "todo.antes", uid: "v2" });
+    clock.t += MIN;
+    rec.moved("todo.casa", "n1", { entity_id: "todo.antes", uid: "v1" });
+    rec.items.set("todo.casa", [item({ uid: "n1", status: "completed" }), item({ uid: "n2", summary: "Varrer", status: "completed" })]);
+    const r = rec.setRule({ entity_id: "todo.casa", uid: "n2", summary: "Varrer", days: 5 });
+    assert.deepEqual([new Date(r.completed_at), new Date(r.reopen_at)], [local(2026, 10, 31, 9, 0), local(2026, 11, 5)]);
+  });
+
   it("só para a repetição que vem logo em seguida; depois, conta de agora", () => {
     for (const [wait, at] of [[MIN, AT], [11 * MIN, null]]) {
       const { rec, clock } = setup({ rules: origin() });
@@ -217,6 +228,25 @@ describe("process: following the items of a list", () => {
     assert.equal(store.saves, 1);
   });
 
+  it("só o nome, ou só as observações, também são seguidos: apagada depois de feita, ela volta com os de agora", async () => {
+    for (const [change, back] of [[{ summary: "Regar a horta" }, { item: "Regar a horta", description: "Com adubo" }], [{ description: "Sem adubo" }, { item: "Regar as plantas", description: "Sem adubo" }], [{ description: "" }, { item: "Regar as plantas" }]]) {
+      const s = setup({ rules: { r1: rule({ description: "Com adubo" }) }, features: F.CREATE | F.DESCRIPTION });
+      s.rec.process("todo.casa", [item({ description: "Com adubo", ...change })]);
+      s.rec.process("todo.casa", [item({ description: "Com adubo", ...change, status: "completed" })]);
+      s.states.get("todo.casa").state = "0";
+      s.clock.t = local(2026, 11, 5, 0, 1).getTime();
+      s.rec.process("todo.casa", []);
+      await flushPromises();
+      assert.deepEqual(s.calls.map((c) => [c.service, c.service_data]), [["add_item", back]]);
+    }
+  });
+
+  it("o Home Assistant reiniciando com uma só pendente na lista: a repetição dela fica", () => {
+    const { rec, store } = setup({ rules: { r1: rule() }, state: "1" });
+    rec.process("todo.casa", []);
+    assert.ok(store.rules.r1);
+  });
+
   it("saves nothing when nothing changed (an empty description equals none)", () => {
     const r = rule();
     const { rec, store, changes } = setup({ rules: { r1: r } });
@@ -269,6 +299,21 @@ describe("setRule", () => {
     assert.equal(r.reopen_at, local(2026, 11, 12).getTime());
   });
 
+  it("mudar a repetição de uma já feita conta do prazo dela, e não do de outra tarefa da lista", () => {
+    const r = rule({ completed_at: local(2026, 11, 2, 9, 0).getTime(), reopen_at: local(2026, 11, 5).getTime(), feita_prazo: "2026-11-02" });
+    const { rec } = setup({ rules: { r1: r } });
+    rec.items.set("todo.casa", [item({ uid: "u2", summary: "Varrer", due: "2026-12-20" }), item({ status: "completed", due: "2026-11-10" })]);
+    rec.setRule({ entity_id: "todo.casa", uid: "u1", tipo: "mes", dia: 10 });
+    assert.equal(r.next_due, "2026-12-10"); // a do dia 10 de novembro já foi feita
+  });
+
+  it("vale até 365 dias", () => {
+    const { rec } = setup();
+    const r = rec.setRule({ entity_id: "todo.casa", uid: "u1", summary: "Regar", days: 365 });
+    rec.process("todo.casa", [item({ status: "completed" })]);
+    assert.deepEqual(new Date(r.reopen_at), local(2027, 11, 2));
+  });
+
   it("finds an unbound rule by its name", () => {
     const r = rule({ uid: null, match: "Regar" });
     const { rec } = setup({ rules: { r1: r } });
@@ -278,8 +323,9 @@ describe("setRule", () => {
 
   it("0 or no days removes the rule (and is fine when there is none)", () => {
     const { rec, store, changes } = setup({ rules: { r1: rule() } });
-    assert.equal(rec.setRule({ entity_id: "todo.casa", uid: "u1", days: 0 }), null);
+    assert.equal(rec.setRule({ entity_id: "todo.casa", uid: "u1" }), null);
     assert.deepEqual(store.rules, {});
+    assert.equal(rec.setRule({ entity_id: "todo.casa", uid: "u1", days: 0 }), null);
     assert.equal(rec.setRule({ entity_id: "todo.casa", uid: "u1", days: null }), null);
     assert.equal(changes(), 1);
   });
