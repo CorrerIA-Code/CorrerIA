@@ -482,7 +482,7 @@ const SECONDS = Number(process.env.AWAY_STORM_SECONDS || 0);
 /** As falhas de muitos, numa mensagem só: quantos, e os primeiros. */
 const verdict = (bad, total) => assert.equal(bad.length, 0, `${bad.length} de ${total}:\n${bad.slice(0, 12).map(([name, list]) => `${name}\n   ${list.slice(0, 3).join("\n   ")}`).join("\n")}`);
 
-describe("as férias num calendário que falha", { skip: SEED > 0 }, () => {
+if (!SEED) describe("as férias num calendário que falha", () => {
   for (const [title, kinds] of [
     ["com hora, e a que volta N dias depois de feita", ["timed", "after"]],
     ["de dia todo, a que termina e a manutenção", ["allDay", "ends", "maintenance"]],
@@ -515,7 +515,7 @@ describe("as férias num calendário que falha", { skip: SEED > 0 }, () => {
   });
 });
 
-describe("uma tempestade só, passo a passo", { skip: !SEED }, () => {
+if (SEED) describe("uma tempestade só, passo a passo", () => {
   it(`a de número ${SEED}`, async () => {
     const log = [];
     const faults = await storm(SEED, log);
