@@ -78,6 +78,11 @@ export const OtherAppMixin = (Base) =>
       else this._otherEnd(o);
     }
 
+    /** A janela do outro app pergunta por ela. */
+    _asksItself() {
+      return this._sheet === "outro" && !!this._outro;
+    }
+
     _requestClose() {
       return this._sheet === "outro" && this._outro ? this._otherClose() : super._requestClose();
     }

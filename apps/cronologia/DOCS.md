@@ -1401,6 +1401,8 @@ O que não pode ficar vazio tem a borda na cor do módulo: o nome (de um comprom
 
 Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o CronologIA pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
 
+Um link que chega com a janela aberta, de um aviso ou do CorrerIA, faz a mesma pergunta e abre depois da resposta.
+
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/palette.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Aparência

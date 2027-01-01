@@ -264,16 +264,13 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     if (!EMBED && !this._dialog) {
       this._stopHaPath = watchHaPath((p) => {
         // Também as telas da barra lateral (a aba nova do botão do meio do mouse)
-        if (p === "/buscar") return this._toSearch();
+        if (p === "/buscar") return this._fromOutside(() => this._toSearch());
         // /app/<slug>/novo/<tipo> (o CorrerIA sem o tela): a janela do tipo, assim que o app tiver os dados
         const kind = newFromPath(p);
-        if (kind) return this._newRequest(kind);
+        if (kind) return this._fromOutside(() => this._newRequest(kind));
         const to = haLink(p) || { path: canonPath(p), room: "" };
-        if (to.ir) return void window.abreCaminho.ir(to.ir, this._screenMap()); // O Abrir da Conversa do CorrerIA
-        if (to.evento) return this._eventAsks(to.evento);
-        if (to.room) this._catQ = to.room;
-        if (to.path !== this._path) this._go(to.path);
-        else this.requestUpdate();
+        if (to.path === this._path) this._opensLink(to); // nada a trocar: a janela aberta fica
+        else this._fromOutside(() => this._opensLink(to));
       });
     }
     document.addEventListener("visibilitychange", this._onVisible);
@@ -284,6 +281,15 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     this._themeTimer = setInterval(() => this._syncDark(), 3000);
     this._syncDark();
     if (this.api && !this._started) this._start();
+  }
+
+  /** O link que o painel do Home Assistant passou (haLink). */
+  _opensLink(to) {
+    if (to.ir) return void window.abreCaminho.ir(to.ir, this._screenMap()); // O Abrir da Conversa do CorrerIA
+    if (to.evento) return this._eventAsks(to.evento);
+    if (to.room) this._catQ = to.room;
+    if (to.path !== this._path) this._go(to.path);
+    else this.requestUpdate();
   }
 
   disconnectedCallback() {
