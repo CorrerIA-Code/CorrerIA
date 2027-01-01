@@ -293,6 +293,15 @@ class TestTruncated(Base):
             row = self.read("compras", "economia", "lista", text.format(rest))[0].rows[0]
             self.assertEqual(row[3:9], ["Mercado Sol", 5.49, day, size, measurement, other_ones], rest)
 
+    def test_varias_unidades_e_o_parecido(self):
+        """O Preço é o de cada uma, também quando o EconomIA diz o total ao lado, e o Parecido diz que é um."""
+        text = ("Lista de compras (2 itens). Preços da última busca, de 22/12/2026.\n- 3 × Café: mais barato no Amazon, R$ 9,00 (Mercado Sol R$ 14,00), 500 g (R$ 18,00 por kg); "
+                "esse é o preço de cada uma, e as 3 unidades dão R$ 27,00\n- Asinha: mais barato no Atacado Norte, R$ 9,00 (Mercado Lua R$ 20,00 de um parecido); "
+                "é um parecido: nenhuma loja tem o produto certo")
+        rows = self.read("compras", "economia", "lista", text)[0].rows
+        self.assertEqual([(r[0], r[1], r[3], r[4], r[8]) for r in rows], [("Café", 3, "Amazon", 9.0, "Mercado Sol R$ 14,00"),
+                                                                          ("Asinha", 1, "Atacado Norte (parecido)", 9.0, "Mercado Lua R$ 20,00 de um parecido")])
+
     def test_a_nota_que_o_app_cortou(self):
         """O app corta a nota em 300 letras, como o JavaScript conta (um emoji vale 2): a planilha põe «…», e a metade do emoji sai."""
         truncated, middle = "🎂" + "x" * 298, "x" * 299 + "\ud83c"

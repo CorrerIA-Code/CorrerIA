@@ -74,9 +74,9 @@ def purchases(text, today, can):
         if not m:
             continue
         name, rest = (m.group(2) or m.group(3)).strip(), m.group(4)
-        b = apps.CHEAP_RE.search(rest)
+        b = apps.cheapest_of(m)
         done = "já comprado" in [p.strip() for p in rest.split(";")] if new_item else f"a última em {today:%d/%m/%Y}" in rest
-        it = _item((f"{m.group(1)} × " if m.group(1) else "") + name, _merge(b.group(2), b.group(1).strip()) if b else "", done,
+        it = _item((f"{m.group(1)} × " if m.group(1) else "") + name, _merge(*b) if b else "", done,
                    turns_on=_action(can, "economia_comprei", produto=name), disables=_action(can, "economia_comprei", produto=name, desfazer=True) if new_item else None)
         (already if done else missing).append(it)
     return {"titulo": "Lista de compras", "vazio": "A lista está vazia.", "conta": {"falta": "Falta comprar", "tudo": "Tudo comprado"},

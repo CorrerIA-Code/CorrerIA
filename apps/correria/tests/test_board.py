@@ -1068,7 +1068,7 @@ class TestNow152(Base):
                 mock.patch.object(S, "energy_board", return_value=[]), mock.patch.object(S, "weather_forecast", return_value=None), \
                 mock.patch.object(S, "board_disabled", side_effect=lambda t, item_list=None: t == "combustivel"):
             txt = S.board_text()
-        self.assertIn("- Lista de compras (quadro pronto): 2 × Café R$ 14,90 · Mercado Azul", txt)
+        self.assertIn("- Lista de compras (quadro pronto): 2 × Café R$ 14,90 cada · Mercado Azul", txt)
         self.assertRegex(txt, r"- Energia solar \(quadro pronto\): o valor aparece só na tela\n")
         self.assertRegex(txt, r"- Combustível \(quadro pronto\): desligado no módulo(?:\n|$)")
 
@@ -1312,14 +1312,19 @@ class TestBoards177(unittest.TestCase):
         self.assertEqual(Q._investments(inv), [{"nome": "Patrimônio", "valor": "R$ 50.000,00", "destaque": True}, {"nome": "Tesouro", "valor": "R$ 9.000,50", "n": 9000.5},
                                                  {"nome": "CDB", "valor": "R$ 1.000,00", "n": 1000.0}])
         item_list = "Lista de compras (2 itens).\n- 2 × Arroz: mais barato no Mercado Bom, R$ 25,90 (Outro R$ 27,00); comprado 1 vez\n- Leite: sem preço na última busca"
-        self.assertEqual(Q._shopping_list(item_list), [{"nome": "2 × Arroz", "valor": "R$ 25,90 · Mercado Bom", "cartao": {"ic": "compras"}}, {"nome": "Leite", "valor": "", "cartao": {"ic": "compras"}}])
+        self.assertEqual(Q._shopping_list(item_list), [{"nome": "2 × Arroz", "valor": "R$ 25,90 cada · Mercado Bom", "cartao": {"ic": "compras"}}, {"nome": "Leite", "valor": "", "cartao": {"ic": "compras"}}])
         self.assertEqual(Q._shopping_list("A lista de compras está vazia."), [{"nome": "A lista está vazia", "valor": "", "nada": True}])
+        # Com mais de uma, o preço é sempre o de cada uma, venha o total ao lado (o EconomIA de hoje) ou não (o de antes); o Parecido diz que é um
+        item_list = ("- 3 × Café: mais barato no Amazon, R$ 9,00 (Mercado Sol R$ 14,00); esse é o preço de cada uma, e as 3 unidades dão R$ 27,00\n"
+                     "- 3 × Arroz: mais barato no Mercado Sol, R$ 10,00\n- Asinha: mais barato no Atacado Norte, R$ 9,00; é um parecido: nenhuma loja tem o produto certo")
+        self.assertEqual([(x["nome"], x["valor"]) for x in Q._shopping_list(item_list)], [
+            ("3 × Café", "R$ 9,00 cada · Amazon"), ("3 × Arroz", "R$ 10,00 cada · Mercado Sol"), ("Asinha", "R$ 9,00 · Atacado Norte (parecido)")])
         # O nome com dois-pontos inteiro, e o preço sem a vírgula do «visto em»; a loja com vírgula no nome
         item_list = ("Lista de compras (4 itens).\n- 2 × Pilhas AA: em cartela: em Semanal; mais barato no Atacado Mar, R$ 4,89, visto em 21/12 (Outro R$ 5,00), 4 unidades\n"
                  "- Pilhas AA: em cartela: sem preço na última busca\n- Kit: arroz e feijão: sem lista; mais barato no Mercado Sol, Centro, R$ 1.234,56; comprado 1 vez\n"
                  "- Chá: um começo que não conheço")
         self.assertEqual([(x["nome"], x["valor"]) for x in Q._shopping_list(item_list)],
-                         [("2 × Pilhas AA: em cartela", "R$ 4,89 · Atacado Mar"), ("Pilhas AA: em cartela", ""), ("Kit: arroz e feijão", "R$ 1.234,56 · Mercado Sol, Centro"), ("Chá", "")])
+                         [("2 × Pilhas AA: em cartela", "R$ 4,89 cada · Atacado Mar"), ("Pilhas AA: em cartela", ""), ("Kit: arroz e feijão", "R$ 1.234,56 · Mercado Sol, Centro"), ("Chá", "")])
         summary = "3 títulos (Séries: 1 vendo).\nSéries em andamento:\n- s1 | Série Boa (2024) · série · vendo · parou em T2E3 · faltam 5\nEpisódios que saem nos próximos 14 dias:\n- 01/12: Outra"
         self.assertEqual(Q._continue(summary), [{"nome": "Série Boa", "valor": "parou em T2E3 · faltam 5", "cartao": {"ic": "serie"}}])
         self.assertEqual(Q._continue("A lista da casa está vazia."), [{"nome": "Nenhuma série em andamento", "valor": "", "nada": True}])
