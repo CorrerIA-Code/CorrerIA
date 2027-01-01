@@ -369,3 +369,46 @@ test("1.129.8: o bloco de um item juntado a outro no InventarIA responde pelo it
   assert.deepEqual(names({ equipamento: "TV da sala" }), [["Mercado", "TV da sala"]]);
   assert.deepEqual(names({ equipamento: "TV da sala" }, { ...inv, juntados: undefined }), [], "sem o Juntar, o item é outro");
 });
+
+test("editar_folha: o texto inteiro não passa por cima do que a pessoa escreveu na tela depois que a IA leu", () => {
+  const store = house();
+  const id = store.savePage({ block: "mercado0001", text: "Feira\n- Café" }).id;
+  const ana = { pessoa: "Ana" };
+  const changed = /^A folha mudou depois que você leu: .* Nada foi gravado\. Leia de novo com memoria_ler_folha/;
+  const onScreen = (text) => store.savePage({ id, text });
+  read(store, "ler_folha", { folha: id }, ana);
+  onScreen("Feira\n- Café\n- Pão da Ana");
+  bad(store, "editar_folha", { folha: id, texto: "Feira\n- Café\n- Arroz" }, changed, ana);
+  bad(store, "editar_folha", { folha: id, texto: "Feira\n- Café\n- Arroz", horarios: ["08:00"] }, changed, ana);
+  assert.deepEqual([store.page(id).text, store.page(id).times], ["Feira\n- Café\n- Pão da Ana", []]);
+  // um trecho, ou acrescentar, parte do texto de agora: entra, e o resto do que a Ana escreveu continua novo para a IA
+  run(store, "editar_folha", { folha: id, trocar: "- Café", por: "- Café moído" }, ana);
+  run(store, "acrescentar", { folha: id, texto: "- Leite" }, ana);
+  assert.equal(store.page(id).text, "Feira\n- Café moído\n- Pão da Ana\n- Leite");
+  bad(store, "editar_folha", { folha: id, texto: "Feira\n- Arroz" }, changed, ana);
+  // lida de novo (pelo bloco também), o texto inteiro entra; e o que a própria IA gravou não conta como mudança
+  read(store, "ler_bloco", { bloco: "mercado0001" }, ana);
+  run(store, "editar_folha", { folha: id, texto: "Feira\n- Arroz\n- Pão da Ana" }, ana);
+  run(store, "adicionar_link", { folha: id, url: "https://exemplo.com.br/bolo" }, ana);
+  run(store, "editar_folha", { folha: id, texto: "Feira" }, ana);
+  assert.equal(store.page(id).text, "Feira");
+  // só o horário mudou na tela: o texto é o mesmo que ela leu
+  store.savePage({ id, times: ["09:00"] });
+  run(store, "editar_folha", { folha: id, texto: "Feira do sábado" }, ana);
+  // a leitura é de cada pessoa: o Beto nunca leu, e a folha que a IA criou também é conhecida
+  onScreen("Feira da Ana");
+  run(store, "editar_folha", { folha: id, texto: "Feira do Beto" }, { pessoa: "Beto" });
+  bad(store, "editar_folha", { folha: id, texto: "Feira do domingo" }, changed, ana);
+  const made = run(store, "nova_folha", { bloco: "mercado0001", texto: "Padaria" }, ana).events[0].page.id;
+  store.savePage({ id: made, text: "Padaria\n- Sonho" });
+  bad(store, "editar_folha", { folha: made, texto: "Padaria\n- Broa" }, changed, ana);
+});
+
+test("a IA lê muitas folhas: as 500 últimas são lembradas", () => {
+  const store = house();
+  const ids = Array.from({ length: 502 }, (_, i) => store.savePage({ block: "mercado0001", text: `Folha ${i}` }).id);
+  for (const id of ids) read(store, "ler_folha", { folha: id });
+  for (const id of ids) store.savePage({ id, text: "Mudou" });
+  run(store, "editar_folha", { folha: ids[1], texto: "Entrou" });
+  bad(store, "editar_folha", { folha: ids[2], texto: "Não entra" }, /^A folha mudou depois que você leu/);
+});

@@ -19,6 +19,7 @@ import { withMealPlan, weekItems, MAX_TXT, sheetName, onDay, week, pastWeeks } f
 import { useBefore } from "../integrations/expiring.js";
 import { sheetText } from "./chat.js";
 import { CATS_OFF, HIDDEN, NO_NOTEBOOK, OWNERS_OFF, ToolError, UnknownTool, catsOn, has, mineOnly, ownerOf, ownersOn, stays, toNotebook } from "./block-options.js";
+import { changedSinceRead, sawPage, wrotePage } from "./read-pages.js";
 import { opensText } from "../reports/report.js";
 import { COLORS, MAX_TEXT } from "../data/store.js";
 import { MIMES, correriaFiles } from "../shared/ai-attachments.js";
@@ -128,7 +129,7 @@ export const TOOLS = [
     titulo: "Editar folha",
     grava: true,
     descricao:
-      "Muda uma folha (só o que vier): texto troca o texto inteiro (mande o texto completo, com os links); trocar e por trocam " +
+      "Muda uma folha (só o que vier): texto troca o texto inteiro (mande o texto completo, com os links; se a folha mudou depois da sua leitura, leia de novo); trocar e por trocam " +
       "um trecho exato por outro (por vazio apaga o trecho); horarios define os horários (lista vazia tira) e fica_no_agora, por quanto tempo eles valem; mover_para leva a " +
       "folha para outro bloco; foto e o_que_ha corrigem o que a busca sabe de uma foto da folha.",
     entrada: obj({
@@ -768,6 +769,7 @@ function readBlock(store, a, now, person, ctx = {}) {
     if (full.has(p.id)) out.texto = p.text.length > READ_BUDGET ? `${p.text.slice(0, READ_BUDGET)}… (continua: leia com memoria_ler_folha)` : p.text;
     return out;
   });
+  for (const p of list) if (full.has(p.id) && p.text.length <= READ_BUDGET) sawPage(store, ctx.reader, p);
   const out = { id: b.id, nome: b.name };
   if (catName(store, b.category)) out.categoria = catName(store, b.category);
   if (ownerOf(store, b)) out.de = b.owner;
@@ -778,8 +780,9 @@ function readBlock(store, a, now, person, ctx = {}) {
   return json(out);
 }
 
-function readSheet(store, a) {
+function readSheet(store, a, now, person, ctx = {}) {
   const { page, block, n, total } = findSheet(store, a);
+  sawPage(store, ctx.reader, page);
   const links = parseLinks(page.text)
     .filter((p) => p.type === "link")
     .map((p) => ({ nome: p.name || p.label, url: p.url }));
@@ -802,23 +805,26 @@ function readSheet(store, a) {
 
 // ------------------------------------------------------------------ writing
 
-function newSheet(store, a) {
+function newSheet(store, a, now, people, ctx = {}) {
   const b = writable(findBlock(store, a.bloco));
   const text = checkSize(sheetBody(a.texto));
   const page = store.savePage({ block: b.id, text, times: times(a.horarios) });
+  sawPage(store, ctx.reader, page);
   const extra = page.times.length ? ` Abre sozinha às ${page.times.join(", ")}.` : "";
   return { texto: `Folha criada: ${sheetRef(store, page)}.${extra} id: ${page.id}`, events: [{ kind: "page", page }] };
 }
 
-function append(store, a) {
+function append(store, a, now, people, ctx = {}) {
   const add = sheetBody(a.texto);
   const { page, block } = findSheet(store, a);
   writable(block);
-  const saved = store.savePage({ id: page.id, text: checkSize(appendText(page.text, add)) });
+  const before = page.text;
+  const saved = store.savePage({ id: page.id, text: checkSize(appendText(before, add)) });
+  wrotePage(store, ctx.reader, before, saved);
   return { texto: `Acrescentado na ${sheetRef(store, saved)}. id: ${saved.id}`, events: [{ kind: "page", page: saved }] };
 }
 
-function editSheet(store, a) {
+function editSheet(store, a, now, people, ctx = {}) {
   const { page, block } = findSheet(store, a);
   writable(block);
   const change = {};
@@ -828,6 +834,12 @@ function editSheet(store, a) {
     const text = sheetText(String(a.texto), MAX_TEXT + 1);
     if (!text) throw new ToolError("O texto ficou vazio. Para tirar a folha, use memoria_apagar_folha.");
     change.text = checkSize(text);
+    if (change.text !== page.text && changedSinceRead(store, ctx.reader, page)) {
+      throw new ToolError(
+        "A folha mudou depois que você leu: o texto inteiro apagaria o que foi escrito nesse meio tempo. Nada foi gravado. " +
+          "Leia de novo com memoria_ler_folha e mande o texto com o que mudou, ou troque só um trecho (trocar e por).",
+      );
+    }
     said.push("o texto");
   } else if (has(a, "trocar")) {
     const from = String(a.trocar);
@@ -873,20 +885,24 @@ function editSheet(store, a) {
     throw new ToolError("Diga o que muda: texto, trocar e por, horarios, fica_no_agora, mover_para ou foto e o_que_ha.");
   }
   const before = store.block(page.block).name;
+  const textBefore = page.text;
   if (photo) store.saveFoto(page.id, photo, a.o_que_ha);
   if ("text" in change && change.text !== page.text) store.keepVersion(page.id); // o que a pessoa acabou de escrever volta pelo ⋯ › Versões desta folha
   const saved = Object.keys(change).length ? store.savePage({ id: page.id, ...change }) : page;
+  if ("text" in change) wrotePage(store, ctx.reader, textBefore, saved);
   if (change.block) said.push(`movida de ${before}`);
   return { texto: `Alterada (${said.join("; ")}): ${sheetRef(store, saved)}. id: ${saved.id}`, events: [{ kind: "page", page: saved }] };
 }
 
-function addLink(store, a) {
+function addLink(store, a, now, people, ctx = {}) {
   const url = normalizeUrl(a.url);
   if (!url) throw new ToolError(`Esse link não abre: ${oneLine(a.url, 120)}. Use um endereço como https://site.com.br`);
   const { page, block } = findSheet(store, a);
   writable(block);
   const name = oneLine(a.nome, 120);
-  const saved = store.savePage({ id: page.id, text: checkSize(appendLink(page.text, url, name)) });
+  const before = page.text;
+  const saved = store.savePage({ id: page.id, text: checkSize(appendLink(before, url, name)) });
+  wrotePage(store, ctx.reader, before, saved);
   return { texto: `Link adicionado na ${sheetRef(store, saved)}: ${name ? `${name} (${url})` : url}. id: ${saved.id}`, events: [{ kind: "page", page: saved }] };
 }
 
@@ -1389,9 +1405,10 @@ export function callTool(name, args, { store, now = new Date(), pessoa: person =
   if (ownersOff && has(a, "de") && oneLine(a.de, 200)) throw new ToolError(OWNERS_OFF);
   // Vazio com a opção desligada, o campo não tira a categoria nem o dono, que ficam guardados
   a = Object.fromEntries(Object.entries(a).filter(([k]) => !(k === "de" && ownersOff) && !(k === "categoria" && !catsOn(store))));
+  const reader = login || person; // de quem é a leitura que o Editar folha compara
   try {
-    if (READ[n]) return { texto: READ[n](store, a, now, person, { inv, hist, vencendo: expiring }), events: [] };
-    return WRITE[n](store, a, now, people, { pessoa: person, login, aplicar: apply, backup, inv, notebook });
+    if (READ[n]) return { texto: READ[n](store, a, now, person, { inv, hist, vencendo: expiring, reader }), events: [] };
+    return WRITE[n](store, a, now, people, { pessoa: person, login, aplicar: apply, backup, inv, notebook, reader });
   } catch (err) {
     // the Store says what is wrong in lower case ("bloco não existe", "categoria não existe") or, at a limit, in a whole sentence
     if (err.code === "invalid_format") throw new ToolError(`${err.message[0].toUpperCase()}${err.message.slice(1)}.`.replace(/\.\.$/, "."));

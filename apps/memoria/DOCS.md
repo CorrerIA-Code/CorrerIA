@@ -50,7 +50,7 @@ A partir de 1000 pixels de largura, a barra de baixo vira a barra lateral, com a
 
 O **⋯** da folha tem o horário próprio, mover para outro bloco, **Adicionar link**, copiar o texto, **Wi-Fi da visita**, **Versões desta folha** e apagar. Com algum item marcado, também **Limpar marcados**, com **Desfazer**. A folha apagada fica em **Mais › Configurações › Dados › Apagados**.
 
-**Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O MemorIA guarda uma versão quando a folha muda depois de uma hora parada e sempre que a IA troca o texto. Nenhuma sai.
+**Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O MemorIA guarda uma versão quando a folha muda depois de uma hora parada e sempre que a IA troca o texto. Se você mudou a folha depois que a IA leu, ela é avisada e lê de novo antes de trocar o texto inteiro: o que você escreveu não se perde. Nenhuma sai.
 
 ### Caixas de marcar e Pronto
 
