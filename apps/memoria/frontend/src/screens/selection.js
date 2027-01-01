@@ -224,18 +224,23 @@ export const SelectionMixin = (Base) => class extends Base {
     }
     await this._closeSheet();
     if (!todo.length) return this._showToast("Nada mudou.");
-    const run = async (list) => {
-      for (const t of list) this._putBlock(await this.api.saveBlock({ id: t.id, ...t.change }));
+    const put = async (id, change) => this._putBlock(await this.api.saveBlock({ id, ...change }));
+    const undo = async (list) => {
+      for (const t of list) await put(t.id, Object.fromEntries(Object.keys(t.change).map((k) => [k, t.before[k]])));
     };
+    const withUndo = (list) => ({ label: "Desfazer", run: () => undo(list).catch((err) => this._showToast(`Não consegui desfazer: ${err.message}`)) });
+    const done = [];
     try {
-      await run(todo);
+      for (const t of todo) {
+        await put(t.id, t.change);
+        done.push(t);
+      }
     } catch (err) {
-      return this._showToast(`Não consegui alterar: ${err.message}`);
+      if (!done.length) return this._showToast(`Não consegui alterar: ${err.message}`);
+      // Parou no meio: diz quantos mudaram, e o Desfazer volta só esses. A seleção fica, para tentar o resto
+      return this._showToast(`${done.length} de ${plural(todo.length, "bloco alterado", "blocos alterados")}. Não consegui o resto: ${err.message}`, withUndo(done));
     }
     this._selEnd();
-    this._showToast(plural(todo.length, "bloco alterado", "blocos alterados"), {
-      label: "Desfazer",
-      run: () => run(todo.map((t) => ({ id: t.id, change: Object.fromEntries(Object.keys(t.change).map((k) => [k, t.before[k]])) }))).catch((err) => this._showToast(`Não consegui desfazer: ${err.message}`)),
-    });
+    this._showToast(plural(todo.length, "bloco alterado", "blocos alterados"), withUndo(todo));
   }
 };

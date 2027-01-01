@@ -145,7 +145,7 @@ export const MealPlanMixin = (Base) =>
 
     _openMealPlanDay(block, day, name) {
       const x = ((this._block(block) || {}).menu || {})[day] || {};
-      this._openSubSheet("cardapiodia", { bloco: block, dia: day, nome: name, q: "", txt: x.txt || "" });
+      this._openSubSheet("cardapiodia", { bloco: block, dia: day, nome: name, sheetQ: "", txt: x.txt || "" });
     }
 
     /** Guarda a escolha do dia (x: {page}, {txt} ou null, que tira) e volta para a semana; o Desfazer põe a de antes. */
@@ -157,12 +157,23 @@ export const MealPlanMixin = (Base) =>
       try {
         await this._storesDay(f.bloco, f.dia, x);
         this._haptic("light");
-        if (this._sheet === "cardapiodia") this._sheetBack();
+        if (this._sheet === "cardapiodia") this._subDone();
         if (!x) this._showToast(`${f.nome}: nada escolhido`, { label: "Desfazer", run: () => this._storesDay(f.bloco, f.dia, before).catch((err) => this._showToast(this._whyNotCame(err))) });
       } catch (err) {
         if (this._sheet === "cardapiodia") this._setForm({ busy: false });
         this._showToast(this._whyNotCame(err));
       }
+    }
+
+    /** O Salvar do dia, também o da pergunta ao fechar: o que foi escrito no Outro; apagado, tira o que havia. */
+    _saveMealPlanDay() {
+      const f = this._form;
+      const x = ((this._block(f.bloco) || {}).menu || {})[f.dia] || {};
+      const txt = f.txt.trim();
+      if (txt) return this._putOnDay({ txt });
+      if (x.txt) return this._putOnDay(null);
+      if (x.page) return this._subDone();
+      return this._showToast("Escreva o que vai nesse dia.");
     }
 
     async _storesDay(blockRow, day, x) {
@@ -176,34 +187,27 @@ export const MealPlanMixin = (Base) =>
       if (!b) return this._sheetHead(f.nome);
       const x = (b.menu || {})[f.dia] || {};
       const sheets = this._pagesOf(b.id).map((p) => ({ id: p.id, nome: sheetName(p) })).filter((p) => p.nome).sort((p, q) => p.nome.localeCompare(q.nome, "pt-BR"));
-      const search = fold(f.q.trim());
+      const search = fold(f.sheetQ.trim());
       const sights = search ? sheets.filter((p) => fold(p.nome).includes(search)) : sheets;
-      const uses = () => {
-        const txt = f.txt.trim();
-        if (txt) this._putOnDay({ txt });
-        else if (x.txt) this._putOnDay(null);
-        else if (x.page) this._sheetBack();
-        else this._showToast("Escreva o que vai nesse dia.");
-      };
       return html`
         ${this._sheetHead(f.nome, null, "utensils")}
         ${sheets.length > SEARCH
-          ? html`<label class="search-box">${icon("search")}<input type="search" placeholder="Procurar" .value=${f.q} @input=${(e) => this._setForm({ q: e.target.value })} enterkeyhint="search" aria-label="Procurar a folha" />${f.q ? html`<button class="icon-btn" @click=${() => this._setForm({ q: "" })} aria-label="Limpar">${icon("x")}</button>` : nothing}</label>`
+          ? html`<label class="search-box">${icon("search")}<input type="search" placeholder="Procurar" .value=${f.sheetQ} @input=${(e) => this._setForm({ sheetQ: e.target.value })} enterkeyhint="search" aria-label="Procurar a folha" />${f.sheetQ ? html`<button class="icon-btn" @click=${() => this._setForm({ sheetQ: "" })} aria-label="Limpar">${icon("x")}</button>` : nothing}</label>`
           : nothing}
         ${!sheets.length
           ? html`<p class="sheet-note top">Nenhuma folha escrita neste bloco.</p>`
           : !sights.length
-            ? html`<p class="sheet-note top">Nenhuma folha com «${f.q.trim()}».</p>`
+            ? html`<p class="sheet-note top">Nenhuma folha com «${f.sheetQ.trim()}».</p>`
             : html`<div class="chip-row grid meal-plan-sheets" role="group" aria-label="Folhas do bloco">${sights.map(
                 (p) => html`<button class="pick ${x.page === p.id ? "on" : ""}" aria-pressed=${x.page === p.id ? "true" : "false"} ?disabled=${f.busy} @click=${() => this._putOnDay(x.page === p.id ? null : { page: p.id })}><span>${p.nome}</span></button>`,
               )}</div>`}
         <label class="field meal-plan-other">
           <span class="flabel">${icon("pencil", "lbl-ic")}Outro</span>
-          <input type="text" maxlength=${MAX_TXT} .value=${f.txt} placeholder="Ex.: Pizza, sobras" @input=${(e) => this._setForm({ txt: e.target.value })} @keydown=${(e) => enterKey(e) && uses()} />
+          <input type="text" maxlength=${MAX_TXT} .value=${f.txt} placeholder="Ex.: Pizza, sobras" @input=${(e) => this._setForm({ txt: e.target.value })} @keydown=${(e) => enterKey(e) && this._saveMealPlanDay()} />
         </label>
         <div class="sheet-actions">
           <button class="btn outline" @click=${() => this._sheetBack()}>${icon("x")}Cancelar</button>
-          <button class="btn primary" ?disabled=${f.busy} @click=${uses}>${icon("check")}Salvar</button>
+          <button class="btn primary" ?disabled=${f.busy} @click=${() => this._saveMealPlanDay()}>${icon("check")}Salvar</button>
         </div>
       `;
     }

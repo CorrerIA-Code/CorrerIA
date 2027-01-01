@@ -43,7 +43,7 @@ export function toMarkdown(data, block, periods) {
   const cat = (data.categories || []).find((c) => c.id === block.category);
   const head =
     `# ${block.name}\n\n${cat ? `Categoria: ${cat.name}\n\n` : ""}${block.owner ? `De quem é: ${block.owner}\n\n` : ""}` +
-    `${block.archived ? `Arquivado em ${dateTime(block.archived).slice(0, 10)}\n\n` : when.length ? `Abre sozinho: ${when.join(", ")}\n\n` : ""}`;
+    `${block.archived ? `Arquivado em ${dateTime(block.archived).slice(0, 10)}\n\n` : ""}${when.length ? `Abre sozinho: ${when.join(", ")}\n\n` : ""}`;
   const pages = pagesOf(data, block.id).map((p, i) => {
     const extra = (p.times || []).length ? ` · às ${p.times.join(", ")}` : "";
     const text = p.text.trim().replace(/\[Foto ([a-z0-9]{8})\](?!\()/g, "![Foto](../fotos/$1.jpg)"); // A foto do .zip

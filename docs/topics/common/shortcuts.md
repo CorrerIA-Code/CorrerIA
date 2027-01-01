@@ -92,6 +92,9 @@ O que não pode ficar vazio tem a borda na cor do módulo: {{obrigatorio}}. Salv
 ###### Em todos
 
 Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o {{nome}} pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
+###### Só: MemorIA
+
+O **Adicionar link** e o dia do **Cardápio da semana** também perguntam, e o **Descartar** volta para a janela de antes.
 ###### Só: ResolvIA
 
 A janela só fecha depois que tudo foi guardado. Se algo não foi, ela continua aberta e diz o que faltou; tocar em **Salvar** de novo manda só isso. O que é novo não espera: sem conexão, fica guardado no aparelho (veja **Sem conexão**).

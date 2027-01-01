@@ -25,6 +25,7 @@ const { EditBlock } = await import("../frontend/src/screens/edit-block.js");
 const { NavigationMixin } = await import("../frontend/src/core/navigation.js");
 const { NotebookPaper } = await import("../frontend/src/screens/notebook-paper.js");
 const { BlocksCore } = await import("../frontend/src/core/blocks.js");
+const { MealPlanMixin } = await import("../frontend/src/screens/week-menu.js");
 
 const LINE = 32; // a altura de uma linha da folha, em px
 export const at = (hour, minute = 0) => new Date(2026, 4, 12, hour, minute).getTime();
@@ -45,6 +46,7 @@ function connect(store) {
   const routes = {
     deletePage: (id) => void store.deletePage(id),
     restoreBlock: (id) => store.restaurar(id),
+    cardapioDia: (id, day, x) => store.saveCardapio(id, day, x),
     saveBlock: ({ so, ...b }) => store.saveBlock(so === undefined ? b : { ...b, so: so ? "login-da-ana" : "" }), // de quem é o login, só o servidor diz
     deleteCategory(id) {
       const r = store.removeCategory(id);
@@ -160,7 +162,7 @@ function measuringElement() {
   };
 }
 
-class Notebook extends with_(StoreMixin, SearchMixin, SaveMixin, WifiMixin, InkMixin, EditPage, EditBlock, NavigationMixin, NotebookPaper, BlocksCore) {
+class Notebook extends with_(StoreMixin, SearchMixin, SaveMixin, WifiMixin, InkMixin, EditPage, EditBlock, NavigationMixin, NotebookPaper, BlocksCore, MealPlanMixin) {
   constructor(server) {
     super();
     Object.assign(this, { server, api: server.api, fakes: {}, fields: {}, attributes: new Set(), opened: [] });
@@ -234,7 +236,7 @@ class Notebook extends with_(StoreMixin, SearchMixin, SaveMixin, WifiMixin, InkM
   }
   /** A janela que está aberta. */
   get dialog() {
-    const views = { block: "_renderBlockSheet", category: "_renderCategorySheet", pagemenu: "_renderPageMenu", link: "_renderLinkSheet", confirm: "_renderConfirm" };
+    const views = { block: "_renderBlockSheet", category: "_renderCategorySheet", pagemenu: "_renderPageMenu", link: "_renderLinkSheet", confirm: "_renderConfirm", cardapio: "_renderMealPlan", cardapiodia: "_renderMealPlanDay" };
     return this[views[this._sheet]]();
   }
   /** O último aviso com botão: o texto, e o toque no botão dele. */
