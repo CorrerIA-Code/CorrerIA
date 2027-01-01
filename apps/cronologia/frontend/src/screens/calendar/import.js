@@ -59,7 +59,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       return;
     }
     if (this._sheet !== "import") await this._openImport("pick");
-    this._setForm({ step: "review", items: items.map((it) => ({ ...it, on: true })), provider: "ics", fileName: file.name, note: null, error: null });
+    this._setForm({ step: "review", items: items.map((it) => ({ ...it, on: true })), mexeu: false, provider: "ics", fileName: file.name, note: null, error: null });
     await this._icsCheck();
   }
 
@@ -130,7 +130,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
         return;
       }
       this._haptic("success");
-      this._setForm({ step: "review", items: [...keep, ...found.map((e) => ({ ...e, on: true }))], provider: res.provider || null, note: rest ? "A IA parou no meio, e falta um pedaço." : null, rest, error: null });
+      this._setForm({ step: "review", items: [...keep, ...found.map((e) => ({ ...e, on: true }))], mexeu: appending && !!this._form.mexeu, provider: res.provider || null, note: rest ? "A IA parou no meio, e falta um pedaço." : null, rest, error: null });
     } catch (err) {
       if (!live()) return;
       this._setForm({ parou: null });
@@ -163,7 +163,42 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     const items = this._form.items.slice();
     // Mudar um que já estava no calendário faz dele outro evento, para adicionar
     items[i] = { ...items[i], ...(items[i].la && !("on" in changes) ? { la: false, on: true, mexido: true } : {}), ...changes, ...(changes.date && items[i].rrule ? { rrule: onRightDay(items[i].rrule, changes.date), date: atMonthEnd(changes.date, monthEnd(items[i].rrule)) } : {}) };
-    this._setForm({ items });
+    this._setForm({ items, mexeu: true });
+  }
+
+  /** Na revisão, as mudanças são as correções da pessoa (mexeu), e não o que a IA leu nem o que já estava no calendário. Sem nada marcado, não há o que salvar. */
+  _hasChanged() {
+    if (this._sheet !== "import") return super._hasChanged();
+    const f = this._form || {};
+    return !!f.mexeu && !f.adding && (f.items || []).some((i) => i.on && (i.title || "").trim());
+  }
+
+  /** O Salvar da pergunta «Salvar as mudanças?»: o mesmo que o Adicionar. */
+  _importSave() {
+    if (this._form.conferindo) return this._showToast("Ainda conferindo o calendário. Espere um pouco e toque em Adicionar.");
+    return this._importAdd();
+  }
+
+  /** O Descartar volta para onde a pessoa ia: as opções (a seta, que fica no _leaving), o Novo de baixo ou a tela. */
+  _leaveDiscard() {
+    if (this._sheet !== "import") return super._leaveDiscard();
+    const go = this._leaving;
+    this._leaving = false;
+    this._setForm({ mexeu: false });
+    return typeof go === "function" ? go() : this._requestClose();
+  }
+
+  /** O Voltar do celular tirou a entrada da revisão (o passo, a janela de dentro ou a janela) com correções: a pergunta. De novo, sai sem salvar. */
+  _importPop() {
+    if (this._sheet !== "import" || this._cam) return false;
+    const at = history.state || {};
+    if (!this._guardaPula && at.rvSheet && !(this._step && !at.rvStep) && !(this._parentSheet && !at.rvSub)) return false;
+    if (this._storesPop()) {
+      this._popDone();
+      return true;
+    }
+    this._setForm({ mexeu: false });
+    return false;
   }
 
   _itemEvent(it) {
@@ -232,7 +267,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       return this._openOther(() => {
         this._releaseImages();
         this._importToken = 0;
-        const cleaned = { step: "pick", rec: "off", text: "", images: [], items: [], provider: null, error: null, note: null, adding: false, conferindo: false };
+        const cleaned = { step: "pick", rec: "off", text: "", images: [], items: [], mexeu: false, provider: null, error: null, note: null, adding: false, conferindo: false };
         this._setForm(cleaned);
         if (this._step && history.state && history.state.rvStep) history.go(history.state.rvOver ? -2 : -1);
       }, f.target);
@@ -288,6 +323,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     const writable = this._writable();
     const target = this._cal(f.target);
     const toPick = () => {
+      if (this._hasChanged()) return (this._leaving = toPick); // A seta também perde as correções: a pergunta, e o Descartar segue
       this._importToken = 0;
       if (this._parentSheet) return this._requestClose(); // Aberta do Novo › Compromisso, volta para ele
       if (this._step && history.state && history.state.rvStep) return history.go(history.state.rvOver ? -2 : -1);
@@ -341,7 +377,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
               <div class="rv-top">
                 <button class="check ${it.on ? "on" : ""}" role="checkbox" aria-checked=${it.on ? "true" : "false"} aria-label="Incluir" @click=${() => this._setItem(i, { on: !it.on, mexido: true })}>${icon("check")}</button>
                 <textarea class="rv-title" rows="1" data-size="off" .value=${it.title} aria-label="Título" @keydown=${(e) => e.key === "Enter" && !e.shiftKey && e.preventDefault()} @input=${(e) => this._setItem(i, { title: e.target.value })}></textarea>
-                <button class="icon-btn mini" aria-label="Tirar item" @click=${() => this._setForm({ items: f.items.filter((_, j) => j !== i) })}>${icon("x")}</button>
+                <button class="icon-btn mini" aria-label="Tirar item" @click=${() => this._setForm({ items: f.items.filter((_, j) => j !== i), mexeu: true })}>${icon("x")}</button>
               </div>
               <div class="rv-when">
                 ${dateField(it.date, (v) => this._setItem(i, { date: v }), { label: "Data", cls: "sm", weekStart: this._app("week_start", 1) })}
@@ -363,7 +399,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
         ${writable.length > 1
           ? html`<div class="field">
               <span class="flabel">Adicionar em</span>
-              <div class="chip-row">${writable.map((c) => html`<button class="pick list ${f.target === c.id ? "on" : ""}" style=${calColor(this, c)} @click=${() => (this._setForm({ target: c.id, items: f.items.map((x) => ({ ...x, erro: "" })) }), f.provider === "ics" && this._icsCheck())}><span class="dot"></span><span>${this._calLabel(c)}</span></button>`)}</div>
+              <div class="chip-row">${writable.map((c) => html`<button class="pick list ${f.target === c.id ? "on" : ""}" style=${calColor(this, c)} @click=${() => (this._setForm({ target: c.id, items: f.items.map((x) => ({ ...x, erro: "" })), mexeu: true }), f.provider === "ics" && this._icsCheck())}><span class="dot"></span><span>${this._calLabel(c)}</span></button>`)}</div>
             </div>`
           : nothing}
         <div class="sheet-actions">

@@ -62,6 +62,44 @@ describe("the Back of the phone, each state", () => {
     assert.equal(app._sheet, null);
   });
 
+  it("a revisão do Trazer compromissos com correções: o Voltar pergunta e a janela fica; de novo, volta para as opções sem salvar", async () => {
+    const app = await open();
+    const { forward } = history;
+    let forwards = 0;
+    history.forward = () => forwards++;
+    const review = (mexeu) => ({ step: "review", mexeu, items: [{ title: "Consulta", on: true }] });
+    app._sheet = "import";
+    app._form = review(false);
+    app._step = true;
+    goBack(app, { rvSheet: true });
+    assert.deepEqual([app._form.step, forwards], ["pick", 0], "sem correção, sem pergunta");
+    app._form = review(true);
+    app._step = true;
+    goBack(app, { rvSheet: true });
+    assert.deepEqual([app._form.step, app._leaving, forwards], ["review", true, 1]);
+    goBack(app, { rvSheet: true, rvStep: true }); // o history.forward chegou
+    assert.deepEqual([app._form.step, app._leaving, app._guardaPula], ["review", true, false]);
+    goBack(app, { rvSheet: true });
+    assert.deepEqual([app._sheet, app._form.step, app._leaving, app._hasChanged()], ["import", "pick", false, false]);
+    // aberta do Novo: a mesma pergunta, e depois o Novo de baixo
+    app._form = review(true);
+    app._parentSheet = { sheet: "form", form: { title: "Aniversário" }, guarda: null };
+    goBack(app, { rvSheet: true });
+    assert.deepEqual([app._sheet, app._leaving], ["import", true]);
+    goBack(app, { rvSheet: true, rvSub: true });
+    goBack(app, { rvSheet: true });
+    assert.deepEqual([app._sheet, app._form.title, app._leaving], ["form", "Aniversário", false]);
+    // sem o passo nem o Novo (o arquivo .ics): a janela inteira
+    app._sheet = "import";
+    app._form = review(true);
+    goBack(app, {});
+    assert.deepEqual([app._sheet, app._leaving], ["import", true]);
+    goBack(app, { rvSheet: true });
+    goBack(app, {});
+    assert.equal(app._sheet, null);
+    history.forward = forward;
+  });
+
   it("the window opened from another goes back to it; not with the camera, nor with no window", async () => {
     const app = await open();
     const parent = { sheet: "add", form: { a: 1 }, guarda: null };

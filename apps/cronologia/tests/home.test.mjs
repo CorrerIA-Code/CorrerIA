@@ -2571,7 +2571,7 @@ describe("Home.start: the events of the Home Assistant, the people when it is re
     assert.equal(home.leu("calendar.saiu"), false);
   });
 
-  it("1.288.0: ao abrir, o calendário chega antes de o índice ser refeito: a tarefa da manutenção não sai da lista do ResolvIA", async () => {
+  it("ao abrir, o calendário chega antes de o índice ser refeito: a tarefa da manutenção não sai da lista do ResolvIA", async () => {
     const LIST = "todo.casa";
     const item = { uid: "t1", summary: "Trocar o filtro", status: "needs_action", due: "2026-11-07", description: "" };
     const todos = { states: new Map([[LIST, { attributes: { supported_features: 127 } }]]), items: new Map([[LIST, [item]]]), app: () => null, refresh() {} };

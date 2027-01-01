@@ -139,7 +139,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       this._popDone();
       return;
     }
-    if (this._stepLeft() || this._subLeft() || this._overClosed()) return;
+    if (this._importPop() || this._stepLeft() || this._subLeft() || this._overClosed()) return;
     // O Voltar numa janela com mudança
     if (this._sheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._storesPop()) {
       this._popDone();
