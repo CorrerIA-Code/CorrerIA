@@ -117,6 +117,7 @@ export const RepairsMixin = (Base) =>
       const before = !c.id && c.nome && this._repairsList().find((x) => fold(x.nome) === fold(c.nome));
       this._openSheet("conserto", {
         id: c.id || "",
+        novo: number(), // o número do conserto que ainda não tem um: o Salvar sem resposta pode ter entrado, e o de novo muda o mesmo
         depois: !!c.depois,
         nome: c.nome || "",
         fone: brPhone(c.fone || (before && before.fone) || ""),
@@ -252,7 +253,7 @@ export const RepairsMixin = (Base) =>
       if (!phoneWorks(f.fone)) return this._saveSays({ erro: houseDial() === "55" ? "Confira o telefone: ele precisa do DDD." : "Confira o telefone." });
       const value = brlOf(f.valor);
       const expense = !!(f.gasto && value && !f.noGerencia && this._consertos && this._consertos.gerencia);
-      const request = { gasto: expense, conserto: { ...(f.id ? { id: f.id } : {}), nome: f.nome, fone: f.fone, valor: value || null, oque: f.oque, itens: f.equips, data: f.data, garantia: f.garantia } };
+      const request = { gasto: expense, conserto: { id: f.id || f.novo, nome: f.nome, fone: f.fone, valor: value || null, oque: f.oque, itens: f.equips, data: f.data, garantia: f.garantia } };
       // a resposta que se perdeu: o mesmo conserto vai com o mesmo número, e nem ele nem o gasto entram em dobro
       const says = JSON.stringify(request);
       const sent = f.enviado && f.enviado.diz === says ? f.enviado : { diz: says, n: number() };
@@ -267,7 +268,7 @@ export const RepairsMixin = (Base) =>
       this._consertos = r;
       this._haptic("success");
       if (this._sheet === "conserto") this._closeSheet();
-      this._showToast(r.falhou ? `Conserto guardado, sem o gasto. ${r.falhou}` : expense ? "Conserto guardado. O gasto foi para o GerencIA." : "Conserto guardado");
+      this._showToast(r.falhou ? `Conserto guardado, sem o gasto. ${r.falhou}` : r.valor_mudou ? "Conserto guardado. O gasto já estava no GerencIA com o valor de antes: mude lá também." : expense ? "Conserto guardado. O gasto foi para o GerencIA." : "Conserto guardado");
     }
 
     async _deletesRepair(id) {

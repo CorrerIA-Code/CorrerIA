@@ -345,7 +345,8 @@ describe("a janela", () => {
     t._setForm({ fone: "(51) 99999-1234", valor: "120" });
     await t._saveRepair();
     const m = t.mandou.at(-1);
-    assert.deepEqual([m.type, m.gasto, m.conserto.nome, m.conserto.valor, m.conserto.garantia, "id" in m.conserto], ["resolvia/consertos/set", true, "Beto Chaveiro", 120, day(90), false]);
+    assert.deepEqual([m.type, m.gasto, m.conserto.nome, m.conserto.valor, m.conserto.garantia], ["resolvia/consertos/set", true, "Beto Chaveiro", 120, day(90)]);
+    assert.match(m.conserto.id, /^[a-f0-9]{20}$/, "o novo já vai com o número dele");
     assert.equal(t._sheet, null);
     assert.match(t.toasts.at(-1).x, /foi para o GerencIA/);
   });
@@ -391,6 +392,33 @@ describe("a janela", () => {
     lost = false;
     await t._saveRepair();
     assert.deepEqual([spent, t._consertos.consertos.length, t._sheet], [[350], 1, null]);
+  });
+
+  it("a resposta que se perdeu e o conserto editado depois: vai com o mesmo número, e é um conserto só", async () => {
+    const t = screen([]);
+    t.cai = Object.assign(new Error("x"), { code: "disconnected" });
+    t._openRepair({ nome: "Beto" });
+    t._setForm({ valor: "350" });
+    await t._saveRepair();
+    t.cai = null;
+    t._setForm({ valor: "380" });
+    await t._saveRepair();
+    const sent = t.mandou.filter((m) => m.type === "resolvia/consertos/set").map((m) => m.conserto);
+    assert.deepEqual([sent.map((x) => x.valor), sent[0].id === sent[1].id], [[350, 380], true]);
+    t._openRepair({ nome: "Ana" });
+    t._setForm({ valor: "10" });
+    await t._saveRepair();
+    assert.notEqual(t.mandou.at(-1).conserto.id, sent[0].id, "outra janela, outro conserto");
+  });
+
+  it("o gasto que já tinha ido com outro valor: o aviso manda mudar no GerencIA", async () => {
+    const t = screen([]);
+    const answers = t.hass.callWS;
+    t.hass.callWS = async (m) => ({ ...(await answers(m)), ...(m.type === "resolvia/consertos/set" ? { valor_mudou: true } : {}) });
+    t._openRepair({ nome: "Beto" });
+    t._setForm({ valor: "380" });
+    await t._saveRepair();
+    assert.equal(t.toasts.at(-1).x, "Conserto guardado. O gasto já estava no GerencIA com o valor de antes: mude lá também.");
   });
 
   it("editar: o que já foi para o GerencIA não vai de novo; apagar tem o Desfazer", async () => {
