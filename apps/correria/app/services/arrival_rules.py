@@ -191,9 +191,10 @@ class Arrivals:
         for x in self.item_list():
             for day in (now.date() + timedelta(days=n) for n in (0, -1, 1)):  # a de tarde da noite passa da meia-noite, e a da madrugada começa a contar na véspera
                 until = datetime.combine(day, time.fromisoformat(x["ate"]), now.tzinfo)
-                if day.weekday() in x["dias"] and until - BEFORE <= now <= until + AFTER:
+                night = (until - BEFORE).date()  # até 03:59, a janela começa na véspera: vale o dia da noite escolhida
+                if night.weekday() in x["dias"] and until - BEFORE <= now <= until + AFTER:
                     m = mem.get(x["id"])
-                    m = m if isinstance(m, dict) and m.get("dia") == day.isoformat() and m.get("chave") == self.key(x) else {"dia": day.isoformat(), "chave": self.key(x)}
+                    m = m if isinstance(m, dict) and m.get("dia") == night.isoformat() and m.get("chave") == self.key(x) else {"dia": night.isoformat(), "chave": self.key(x)}
                     if not m.get("fim"):
                         alive.append((x, until, m))
                     break
@@ -226,7 +227,7 @@ class Arrivals:
             return 0
         if x["descansa"] and "descansa" not in m and now - datetime.fromisoformat(m.get("perguntou") or "2000-01-01T00:00:00+00:00") >= QUESTION:
             m["perguntou"] = now.isoformat()
-            r = self.rests(p["nome"], until.date().isoformat())
+            r = self.rests(p["nome"], m["dia"])
             if r is not None:
                 m["descansa"] = r
         if m.get("descansa"):

@@ -133,13 +133,30 @@ class TheReturn(unittest.TestCase):
     def test_a_hora_da_madrugada(self):
         self.xs[0]["ate"] = "01:00"
         self.assertEqual(self.goes("20:59"), [])
-        self.assertEqual((self.goes("21:00", "23:10"), self.mem["aaaa0001"]["dia"]), ([], "2026-11-03"), "as 4 horas de antes caem na véspera")
+        self.assertEqual((self.goes("21:00", "23:10"), self.mem["aaaa0001"]["dia"]), ([], "2026-11-02"), "a madrugada conta como parte da noite escolhida")
         self.home = home("home", "23:20")
         self.assertEqual(self.goes("23:21"), [("🏠 Davi chegou", "Em casa, às 23:20.")])
         self.assertEqual(self.goes("00:30", "01:00", "01:10", day=3), [], "uma vez só")
         self.mem, self.home = {}, home()
         self.goes("23:00")
         self.assertEqual(self.goes("01:00", day=3)[0][0], "🕒 Davi ainda não chegou")
+
+    def test_madrugada_conta_na_noite_escolhida(self):
+        rest_days = []
+        self.c.rests = lambda name, day: rest_days.append(day) or self.leeway
+        self.xs[0] = {**DAVI, "ate": "01:00", "dias": [4]}  # só sexta (2026-11-06)
+        # noite de quinta para madrugada de sexta não conta
+        self.assertEqual(self.goes("22:00", day=5), [])
+        self.assertEqual(self.goes("00:30", "01:00", day=6), [], "madrugada de sexta é da noite de quinta")
+        self.assertEqual(self.mem, {})
+        # noite de sexta para madrugada de sábado conta
+        self.assertEqual(self.goes("22:00", day=6), [])
+        self.assertEqual(self.goes("01:00", day=7)[0][0], "🕒 Davi ainda não chegou")
+        self.assertEqual(rest_days, ["2026-11-06"], "o descanso confere a sexta escolhida")
+        # feriado na sexta faz a madrugada de sábado descansar
+        self.mem, self.home, self.leeway = {}, home(), True
+        self.assertEqual(self.goes("22:00", day=6), [])
+        self.assertEqual(self.goes("01:00", day=7), [])
 
     def test_ainda_nao_chegou(self):
         self.home = home("Escola")
