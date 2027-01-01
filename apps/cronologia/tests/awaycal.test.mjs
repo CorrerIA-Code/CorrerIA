@@ -5,6 +5,7 @@ import { at, ymd, isoLocal, makeLog } from "./helpers.mjs";
 import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { createCalendars } from "../frontend/preview/fake-calendars.js";
+import { dataFollows } from "../rootfs/app/data/series.js";
 import { AwayCal, window, onDay, dayOf, pausable, waiting } from "../rootfs/app/integrations/away-calendar.js";
 
 const G = "calendar.familia"; // Google: creates and deletes
@@ -36,7 +37,7 @@ function setup({ away = null, events = [], local = [] } = {}) {
   const to = at(2028, 12, 31).getTime();
   const tracked = () => new Map(Object.keys(model.calendars).map((id) => [id, { events: model.occurrences(id, from, to) }]));
   const later = [];
-  const ac = new AwayCal({ ha, store, tracked, features: (id) => model.calendars[id].features, platform: async (id) => model.calendars[id].platform, log: makeLog(), later: (fn) => later.push(fn) });
+  const ac = new AwayCal({ ha, store, tracked, features: (id) => model.calendars[id].features, platform: async (id) => model.calendars[id].platform, log: makeLog(), later: (fn) => later.push(fn), espera: async () => {} });
   const days = (summary, cal = G) => tracked().get(cal).events.filter((e) => e.summary === summary).map((e) => dayOf(e.start));
   const uids = (summary, cal = G) => [...new Set(tracked().get(cal).events.filter((e) => e.summary === summary).map((e) => e.uid))];
   const run = (now = NOW) => {
@@ -397,5 +398,515 @@ describe("awaycal: o calendário que não deixa tirar o de antes (Google)", () =
     free();
     await b.run();
     assert.deepEqual([b.days(NAME), b.ac.sobras(NOW)], [["2026-11-09"], []], "tirou o novo: o de antes não é apagado");
+  });
+});
+
+/** sem(t, type, happened, uid): o próximo pedido desse tipo (com esse uid, se dito) fica sem resposta, tendo dado certo ou não. */
+const unanswered = (t, type, happened, uid = "") => {
+  const orig = t.ac.ha.send;
+  t.ac.ha.send = async (m) => {
+    if (m.type !== `calendar/event/${type}` || (uid && m.uid !== uid)) return orig(m);
+    t.ac.ha.send = orig;
+    if (happened) await orig(m);
+    throw Object.assign(new Error("sem resposta"), { code: "timeout" });
+  };
+};
+/** O calendário recusa todo apagar, até o que isto devolve ser chamado. */
+const locked = (t) => {
+  const orig = t.ac.ha.send;
+  t.ac.ha.send = async (m) => {
+    if (m.type === "calendar/event/delete") throw new Error("recusado");
+    return orig(m);
+  };
+  return () => (t.ac.ha.send = orig);
+};
+const sheets = (t) => {
+  const list = [];
+  t.ac.refeito = (_cal, uid, ev) => list.push([uid, ev.uid]);
+  return list;
+};
+const LATER = at(2026, 11, 8, 7, 30);
+const DATA = { checks: {}, parts: {}, sent: {}, score: { entries: [], log: [] } };
+
+describe("awaycal: só sai do calendário o que o módulo pôs nele ou anotou", () => {
+  const NAME = "Trocar o filtro";
+  const FILTER = { summary: NAME, start: "2026-11-09", end: "2026-11-10", description: ITINERARY("\nVolta: 1 dia depois de feita") };
+  const OUT = { from: "2026-11-08", to: "2026-11-11" };
+  // o da pessoa, no dia da volta: um compromisso comum, ou uma rotina igual em tudo
+  const HERS = [{ summary: NAME, start: "2026-11-12", end: "2026-11-13" }, { ...FILTER, start: "2026-11-12", end: "2026-11-13" }];
+  const list = (t) => t.model.calendars[G].events;
+  const put = (t, ev) => {
+    t.model.create(G, ev);
+    return list(t).at(-1).uid;
+  };
+  const note = (t) => t.store.data.away_cal.moved;
+  const start = (events = [FILTER]) => {
+    const t = setup({ away: OUT, events });
+    return { ...t, t, old: list(t).find((e) => e.summary === NAME && dayOf(t.model.occurrences(G, 0, 9e12).find((o) => o.uid === e.uid).start) === "2026-11-09").uid };
+  };
+
+  for (const [i, hers] of HERS.entries())
+    for (const first of [true, false])
+      it(`um da pessoa com o mesmo nome no dia da volta (${i ? "igual em tudo" : "comum"}, ${first ? "antes" : "depois"} do módulo na lista): fica, com as férias canceladas ou terminadas`, async () => {
+        for (const ended of [true, false])
+          for (const two of [true, false]) {
+            const { t, old } = start(first ? [hers, FILTER] : [FILTER]);
+            const free = two ? locked(t) : () => {};
+            await t.run();
+            const his = first ? t.uids(NAME).find((u) => u !== old && u !== note(t)[0].novo) : put(t, hers);
+            const ours = note(t)[0].novo;
+            if (!ended) t.store.data.app.away = null;
+            const now = ended ? at(2026, 11, 12, 9) : LATER;
+            await t.run(now);
+            if (two) assert.deepEqual(t.ac.sobras(now), [{ cal: G, nome: NAME, ...(ended ? { sai: "2026-11-09", fica: "2026-11-12" } : { sai: "2026-11-12", fica: "2026-11-09" }) }]);
+            free();
+            await t.run(now);
+            const left = t.uids(NAME);
+            assert.ok(left.includes(his), "o da pessoa não sai");
+            assert.equal(left.length, 2, "e o do módulo é um só");
+            assert.deepEqual(t.days(NAME), ended ? ["2026-11-12", "2026-11-12"] : ["2026-11-09", "2026-11-12"]);
+            assert.equal(left.includes(ours), ended);
+            assert.deepEqual([note(t), t.ac.sobras(now)], [[], []]);
+          }
+      });
+
+  it("a pessoa apagou um dos dois à mão: o outro e o dela ficam", async () => {
+    for (const gone of ["old", "new"])
+      for (const ended of [true, false]) {
+        const { t, old } = start();
+        const free = locked(t);
+        await t.run();
+        const his = put(t, HERS[1]);
+        const ours = note(t)[0].novo;
+        t.model.remove(G, { uid: gone === "old" ? old : ours });
+        free();
+        const followed = sheets(t);
+        if (!ended) t.store.data.app.away = null;
+        const now = ended ? at(2026, 11, 12, 9) : LATER;
+        await t.run(now);
+        await t.run(now);
+        const left = t.uids(NAME);
+        assert.ok(left.includes(his), "o da pessoa não sai");
+        if (gone === "new") assert.deepEqual([left.sort(), t.days(NAME)], [[old, his].sort(), ["2026-11-09", "2026-11-12"]]);
+        else assert.deepEqual([followed[0], t.days(NAME)], [[old, ours], [ended ? "2026-11-12" : "2026-11-09", "2026-11-12"]], "a folha vai para o que ficou, e ele para o dia certo");
+        assert.deepEqual(note(t), []);
+      }
+  });
+
+  it("as férias terminaram com os dois lá: sai o de dentro das férias, mesmo dias depois e com outras férias marcadas", async () => {
+    const { t, old } = start();
+    const free = locked(t);
+    await t.run();
+    const ours = note(t)[0].novo;
+    for (const day of [12, 13, 15]) {
+      await t.run(at(2026, 11, day, 9));
+      assert.deepEqual(t.ac.sobras(at(2026, 11, day, 9)), [{ cal: G, nome: NAME, sai: "2026-11-09", fica: "2026-11-12" }]);
+    }
+    t.store.data.app.away = { from: "2026-11-25", to: "2026-11-28" };
+    await t.run(at(2026, 11, 15, 9));
+    free();
+    const followed = sheets(t);
+    await t.run(at(2026, 11, 15, 10));
+    assert.deepEqual([t.uids(NAME), t.days(NAME), followed, note(t)], [[ours], ["2026-11-12"], [[old, ours]], []]);
+  });
+
+  it("canceladas com os dois lá: o certo continua a ser o de antes, mesmo depois do dia da volta", async () => {
+    const { t, old } = start();
+    const free = locked(t);
+    await t.run();
+    t.store.data.app.away = null;
+    for (const day of [10, 12, 14]) {
+      await t.run(at(2026, 11, day, 9));
+      assert.deepEqual(t.ac.sobras(at(2026, 11, day, 9)), [{ cal: G, nome: NAME, sai: "2026-11-12", fica: "2026-11-09" }]);
+    }
+    free();
+    await t.run(at(2026, 11, 14, 10));
+    assert.deepEqual([t.uids(NAME), note(t)], [[old], []]);
+  });
+
+  it("o fim das férias mudou com o calendário recusando: dois, e nunca três; quando ele deixa, um só no dia novo da volta", async () => {
+    for (const [to, back] of [["2026-11-14", "2026-11-15"], ["2026-11-09", "2026-11-10"]]) {
+      const { t } = start();
+      const free = locked(t);
+      await t.run();
+      t.store.data.app.away = { from: OUT.from, to };
+      for (let i = 0; i < 3; i++) await t.run(LATER);
+      assert.deepEqual(t.days(NAME), ["2026-11-09", "2026-11-12"]);
+      assert.deepEqual(t.ac.sobras(LATER), [{ cal: G, nome: NAME, sai: "2026-11-09", fica: "2026-11-12" }]);
+      free();
+      await t.run(LATER);
+      assert.deepEqual([t.days(NAME), note(t).length, t.ac.sobras(LATER)], [[back], 1, []]);
+      t.store.data.app.away = null;
+      await t.run(LATER);
+      assert.deepEqual([t.days(NAME), note(t)], [["2026-11-09"], []], "e a volta é a de sempre");
+    }
+  });
+
+  it("o criar ficou sem resposta: se entrou, não cria outro; se não entrou, tenta de novo mais tarde", async () => {
+    // entrou, e o calendário mostra na hora
+    const a = start();
+    const followed = sheets(a.t);
+    unanswered(a.t, "create", true);
+    await a.run();
+    assert.deepEqual([a.days(NAME), followed[0][0]], [["2026-11-12"], a.old]);
+    // entrou, mas só aparece depois: nada sai nem se cria até lá
+    const b = start();
+    const read = b.ac.ler;
+    unanswered(b.t, "create", true);
+    b.ac.ler = async (cal, days) => (await read(cal, days)).filter((e) => dayOf(e.start) !== "2026-11-12");
+    await b.run();
+    await b.run();
+    assert.deepEqual(b.days(NAME), ["2026-11-09", "2026-11-12"]);
+    b.ac.ler = read;
+    await b.run();
+    assert.deepEqual([b.days(NAME), b.ac.sobras(NOW)], [["2026-11-12"], []]);
+    // não entrou: espera, e depois tenta de novo
+    const c = start();
+    unanswered(c.t, "create", false);
+    await c.run();
+    await c.run();
+    assert.deepEqual(c.days(NAME), ["2026-11-09"]);
+    assert.equal(c.sent.length, 0, "pode estar a caminho: não pede outro");
+    await c.run(LATER);
+    assert.deepEqual(c.days(NAME), ["2026-11-12"]);
+    c.store.data.app.away = null;
+    await c.run(LATER);
+    assert.deepEqual([c.days(NAME), note(c)], [["2026-11-09"], []]);
+    // não entrou, e as férias foram canceladas enquanto isso: ele nunca saiu do dia dele
+    const d = start();
+    unanswered(d.t, "create", false);
+    await d.run();
+    d.store.data.app.away = null;
+    await d.run(LATER);
+    assert.deepEqual([d.uids(NAME), d.days(NAME), note(d)], [[d.old], ["2026-11-09"], []]);
+    // o calendário não deixa ler: nada se sabe, e nada se faz
+    const e = start();
+    unanswered(e.t, "create", true);
+    let reads = 0;
+    const orig = e.ac.ler;
+    e.ac.ler = async (...x) => {
+      if (reads++) throw new Error("fora do ar");
+      return orig(...x);
+    };
+    await e.run();
+    await e.run(LATER);
+    assert.deepEqual(e.days(NAME), ["2026-11-09", "2026-11-12"]);
+    e.ac.ler = orig;
+    await e.run(LATER);
+    assert.deepEqual(e.days(NAME), ["2026-11-12"]);
+  });
+
+  it("o apagar ficou sem resposta: se saiu, a folha vai com o novo; se não saiu, sai depois", async () => {
+    for (const happened of [true, false]) {
+      const { t, old } = start();
+      const followed = sheets(t);
+      unanswered(t, "delete", happened);
+      await t.run();
+      const ours = note(t)[0].novo;
+      assert.deepEqual(t.days(NAME), happened ? ["2026-11-12"] : ["2026-11-09", "2026-11-12"]);
+      await t.run();
+      assert.deepEqual([t.uids(NAME), followed, note(t)[0].sobrou], [[ours], [[old, ours]], undefined]);
+    }
+    // o que não responde é o desfazer do novo: se saiu, tudo volta a ser como era, e a próxima vez tenta de novo
+    for (const happened of [true, false]) {
+      const { t, old } = start();
+      const orig = t.ac.ha.send;
+      t.ac.ha.send = async (m) => {
+        if (m.type !== "calendar/event/delete") return orig(m);
+        if (m.uid === old) throw new Error("recusado");
+        if (happened) await orig(m);
+        throw Object.assign(new Error("sem resposta"), { code: "timeout" });
+      };
+      await t.run();
+      assert.deepEqual(t.days(NAME), happened ? ["2026-11-09"] : ["2026-11-09", "2026-11-12"]);
+      t.ac.ha.send = orig;
+      await t.run();
+      assert.deepEqual([t.days(NAME), t.ac.sobras(NOW)], [["2026-11-12"], []]);
+      t.store.data.app.away = null;
+      await t.run();
+      assert.deepEqual([t.days(NAME), note(t)], [["2026-11-09"], []]);
+    }
+  });
+
+  it("o apagar sem resposta com as férias canceladas: o de antes fica, e nada se perde", async () => {
+    for (const happened of [true, false]) {
+      const { t, old } = start();
+      const free = locked(t);
+      await t.run();
+      free();
+      t.store.data.app.away = null;
+      unanswered(t, "delete", happened);
+      await t.run();
+      await t.run();
+      assert.deepEqual([t.uids(NAME), note(t)], [[old], []]);
+    }
+  });
+
+  it("os dados da versão de antes, sem uid nenhum: o único que há volta para o dia dele; com mais de um, nada se mexe e a tela diz", async () => {
+    const before = (t) => t.store.data.away_cal.moved.push({ cal: G, summary: NAME, from: "2026-11-09", to: "2026-11-12", at: "2026-11-07T12:00:00.000Z" });
+    const only = setup({ events: [{ ...FILTER, start: "2026-11-12", end: "2026-11-13" }, HERS[0]] });
+    before(only);
+    await only.run();
+    assert.deepEqual([only.days(NAME), note(only)], [["2026-11-09", "2026-11-12"], []], "(o comum não é rotina: não pode ser ele)");
+    for (const away of [null, OUT]) {
+      const t = setup({ away, events: [HERS[1], HERS[1]] });
+      before(t);
+      const uids = t.uids(NAME);
+      for (let i = 0; i < 2; i++) await t.run();
+      t.store.data.app.away = null;
+      await t.run();
+      assert.deepEqual([t.uids(NAME), t.days(NAME), t.sent.length], [uids, ["2026-11-12", "2026-11-12"], 0]);
+      assert.deepEqual(t.ac.sobras(NOW), [{ cal: G, nome: NAME, sai: "2026-11-12", fica: "2026-11-09", duvida: "um" }]);
+      t.model.remove(G, { uid: uids[0] });
+      await t.run();
+      assert.deepEqual([t.uids(NAME), t.ac.sobras(NOW), note(t)], [[uids[1]], [], []], "a pessoa resolveu: o que ficou é dela");
+    }
+    // de férias, um dos dois saiu à mão: não se sabe qual, e o que ficou não muda de dia
+    const u = setup({ away: OUT, events: [HERS[1], HERS[1]] });
+    before(u);
+    await u.run();
+    u.model.remove(G, { uid: u.uids(NAME)[0] });
+    await u.run();
+    u.store.data.app.away = null;
+    await u.run();
+    assert.deepEqual([u.days(NAME), u.sent.length, u.ac.sobras(NOW).length], [["2026-11-12"], 0, 1]);
+    await u.run(at(2026, 11, 13, 9));
+    assert.deepEqual(note(u), [], "o dia passou");
+  });
+
+  it("os dados com o que sobrou e sem o uid do novo: nada sai, e a tela diz os dois dias", async () => {
+    for (const away of [null, OUT]) {
+      const t = setup({ away, events: [FILTER, HERS[1]] });
+      const [old, hers] = t.uids(NAME);
+      note(t).push({ cal: G, summary: NAME, from: "2026-11-09", to: "2026-11-12", at: "2026-11-07T12:00:00.000Z", sobrou: old });
+      for (let i = 0; i < 2; i++) await t.run();
+      assert.deepEqual([t.uids(NAME), t.sent.length], [[old, hers], 0]);
+      assert.deepEqual(t.ac.sobras(NOW), [{ cal: G, nome: NAME, ...(away ? { sai: "2026-11-09", fica: "2026-11-12" } : { sai: "2026-11-12", fica: "2026-11-09" }), duvida: "dois" }]);
+      t.model.remove(G, { uid: away ? old : hers });
+      await t.run();
+      assert.deepEqual([t.uids(NAME), t.ac.sobras(NOW), t.sent.length], [[away ? hers : old], [], 0]);
+    }
+  });
+
+  it("a pessoa mudou um dos dois à mão: nenhum sai, e a tela diz", async () => {
+    const { t, old } = start();
+    const free = locked(t);
+    await t.run();
+    free();
+    const his = list(t).find((e) => e.uid === old);
+    his.description += "\nComprar antes";
+    await t.run();
+    assert.deepEqual(t.days(NAME), ["2026-11-09", "2026-11-12"]);
+    assert.deepEqual(t.ac.sobras(NOW), [{ cal: G, nome: NAME, sai: "2026-11-09", fica: "2026-11-12", duvida: "dois" }]);
+    his.summary = "Comprar o filtro";
+    t.store.data.app.away = null;
+    await t.run();
+    assert.deepEqual([t.days("Comprar o filtro"), t.days(NAME), note(t)], [["2026-11-09"], ["2026-11-12"], []], "virou outro: é dela");
+  });
+
+  it("o calendário demora a mostrar o que entrou, ou mostra dois: o uid vem depois, e na dúvida nada sai", async () => {
+    const slow = start();
+    const read = slow.ac.ler;
+    const [n0, n1] = [[], []];
+    slow.ac.ler = async (cal, days) => (await read(cal, days)).filter((e) => dayOf(e.start) !== "2026-11-12");
+    await slow.run();
+    n0.push(...note(slow));
+    assert.deepEqual([slow.days(NAME), n0[0].novo], [["2026-11-12"], ""]);
+    slow.ac.ler = read;
+    await slow.run();
+    n1.push(...note(slow));
+    assert.equal(n1[0].novo, slow.uids(NAME)[0]);
+    slow.store.data.app.away = null;
+    await slow.run();
+    assert.deepEqual(slow.days(NAME), ["2026-11-09"]);
+    // a pessoa criou um igual no mesmo instante
+    const two = start();
+    const orig = two.ac.ha.send;
+    two.ac.ha.send = async (m) => {
+      if (m.type === "calendar/event/create") put(two, HERS[1]);
+      return orig(m);
+    };
+    await two.run();
+    two.ac.ha.send = orig;
+    two.store.data.app.away = null;
+    await two.run();
+    assert.deepEqual([two.days(NAME), two.ac.sobras(NOW)], [["2026-11-12", "2026-11-12"], [{ cal: G, nome: NAME, sai: "2026-11-12", fica: "2026-11-09", duvida: "um" }]]);
+  });
+
+  it("o criar sem resposta não entrou, e a pessoa pôs o dela no mesmo dia: não é tomado pelo do módulo", async () => {
+    const t = start();
+    unanswered(t, "create", false);
+    await t.run();
+    const his = put(t, { ...HERS[1], description: `${FILTER.description}\nDa casa da praia` });
+    for (let i = 0; i < 2; i++) await t.run(LATER);
+    assert.deepEqual([t.uids(NAME), t.sent.length], [[t.old, his], 0], "nada sai");
+    assert.deepEqual(t.ac.sobras(LATER), [{ cal: G, nome: NAME, sai: "2026-11-09", fica: "2026-11-12", duvida: "dois" }]);
+  });
+
+  it("dois iguais, e o criar de um ficou sem resposta: o outro espera, e cada um acaba no dia da volta", async () => {
+    const t = setup({ away: OUT, events: [FILTER, { ...FILTER, start: "2026-11-10", end: "2026-11-11" }] });
+    unanswered(t, "create", false);
+    await t.run();
+    assert.deepEqual([t.days(NAME), t.sent.length], [["2026-11-09", "2026-11-10"], 0]);
+    await t.run(LATER);
+    await t.run(LATER);
+    assert.deepEqual(t.days(NAME), ["2026-11-12", "2026-11-12"]);
+    t.store.data.app.away = null;
+    await t.run(LATER);
+    assert.deepEqual([t.days(NAME), note(t)], [["2026-11-09", "2026-11-10"], []]);
+  });
+
+  it("o compromisso mudou de uid pelo app: a anotação segue o de agora", async () => {
+    const { t } = start();
+    await t.run();
+    const was = note(t)[0].novo;
+    const para = put(t, { ...HERS[1], description: `${FILTER.description}\nNa gaveta` });
+    t.model.remove(G, { uid: was });
+    dataFollows({ ...DATA, away_cal: t.store.data.away_cal }, new Map([[`${G}|${was}`, { para: `${G}|${para}`, vezes: new Map() }]]));
+    t.store.data.app.away = null;
+    await t.run();
+    assert.deepEqual([t.days(NAME), note(t)], [["2026-11-09"], []]);
+  });
+});
+
+describe("awaycal: as séries, pela mesma regra", () => {
+  const NAME = "Lavar a louça";
+  const OUT = { from: "2026-11-08", to: "2026-11-11" };
+  const notes = (t) => t.store.data.away_cal.splits;
+  const from = (t, a = "2026-11-07", b = "2026-11-14") => between(t.days(NAME), a, b);
+  const ALL = span("2026-11-07", "2026-11-14");
+  const WITHOUT = ["2026-11-07", "2026-11-12", "2026-11-13", "2026-11-14"];
+  const going = (events = [daily(NAME, "2026-10-01")], away = OUT) => setup({ away, events });
+  const hers = { ...daily(NAME, "2026-11-12"), location: "Casa da praia" };
+
+  it("outra série com o mesmo nome, que começa no dia da volta: fica como estava quando as férias são canceladas", async () => {
+    for (const first of [true, false]) {
+      const t = going(first ? [hers, daily(NAME, "2026-10-01")] : undefined);
+      await t.run();
+      if (!first) t.model.create(G, hers);
+      t.store.data.app.away = null;
+      await t.run(at(2026, 11, 9, 9));
+      const beach = t.ac.events(G).filter((e) => e.location);
+      assert.deepEqual(between(beach.map((e) => dayOf(e.start)), "2026-11-07", "2026-11-14"), ["2026-11-12", "2026-11-13", "2026-11-14"], "a da pessoa não sai");
+      assert.deepEqual(between(t.ac.events(G).filter((e) => e.summary === NAME && !e.location).map((e) => dayOf(e.start)), "2026-11-07", "2026-11-14"), ["2026-11-07", ...span("2026-11-09", "2026-11-14")]);
+      assert.deepEqual(notes(t), []);
+    }
+  });
+
+  it("duas rotinas com o mesmo nome, uma de cada pessoa: cada uma volta como era", async () => {
+    const of = (who) => daily(NAME, "2026-10-01", { description: ITINERARY(`\nQuem faz: ${who}`) });
+    const t = going([of("Ana"), of("Beto")]);
+    await t.run();
+    assert.deepEqual(from(t), WITHOUT.flatMap((d) => [d, d]));
+    t.store.data.app.away = null;
+    await t.run();
+    for (const who of ["Ana", "Beto"]) assert.deepEqual(between(t.ac.events(G).filter((e) => e.description.includes(who)).map((e) => dayOf(e.start)), "2026-11-07", "2026-11-14"), ALL);
+  });
+
+  it("os dados da versão de antes, sem o uid da série nova: a única volta; com duas iguais, nada se mexe e a tela diz", async () => {
+    const before = (t) => notes(t).push({ cal: G, uid: "a-de-antes", summary: NAME, description: ITINERARY(), location: "", rrule: "FREQ=DAILY", starts: span("2026-11-08", "2026-11-11"), end0: "2026-11-09", next: "2026-11-12", at: "2026-11-07T12:00:00.000Z" });
+    const only = going([daily(NAME, "2026-11-12")], null);
+    before(only);
+    await only.run();
+    assert.deepEqual([from(only), notes(only)], [span("2026-11-08", "2026-11-14"), []]);
+    const two = going([daily(NAME, "2026-11-12"), daily(NAME, "2026-11-12")], null);
+    before(two);
+    await two.run();
+    await two.run();
+    assert.deepEqual([from(two).length, two.sent.length], [6, 0]);
+    assert.deepEqual(two.ac.sobras(NOW), [{ cal: G, nome: NAME, sai: "2026-11-12", fica: "2026-11-08", duvida: "um" }]);
+    two.model.remove(G, { uid: two.uids(NAME)[0] });
+    await two.run();
+    assert.deepEqual([from(two).length, two.ac.sobras(NOW), notes(two)], [3, [], []], "a pessoa resolveu");
+  });
+
+  it("sem resposta ao tirar os dias: se saíram, a série volta depois das férias; se não, tira mais tarde", async () => {
+    for (const happened of [true, false]) {
+      const t = going();
+      unanswered(t, "delete", happened);
+      await t.run();
+      await t.run();
+      assert.deepEqual(from(t), happened ? WITHOUT : ALL, "se não saíram, podem estar saindo: não pede de novo");
+      await t.run(LATER);
+      assert.deepEqual([from(t), t.uids(NAME).length, notes(t).length], [WITHOUT, 2, 1]);
+      t.store.data.app.away = null;
+      await t.run(LATER);
+      assert.deepEqual([from(t), notes(t)], [ALL, []]);
+    }
+  });
+
+  it("sem resposta ao pôr a série de volta: não ficam duas, nem nenhuma", async () => {
+    for (const happened of [true, false]) {
+      const t = going();
+      const read = t.ac.ler;
+      const followed = sheets(t);
+      unanswered(t, "create", happened);
+      t.ac.ler = async (cal, days) => (await read(cal, days)).filter((e) => dayOf(e.start) < "2026-11-12");
+      await t.run();
+      t.ac.ler = read;
+      await t.run();
+      assert.deepEqual(from(t), happened ? WITHOUT : ["2026-11-07"]);
+      await t.run(LATER);
+      assert.deepEqual([from(t), followed.length, notes(t).length], [WITHOUT, 1, 1]);
+      t.store.data.app.away = null;
+      unanswered(t, "create", happened);
+      await t.run(LATER);
+      await t.run(at(2026, 11, 8, 8, 30));
+      assert.deepEqual([from(t), t.uids(NAME).length, notes(t)], [ALL, 2, []]);
+    }
+  });
+
+  it("o calendário recusou a série por dias, e as férias mudaram no meio: ela volta no próximo dia dela, sem dia perdido", async () => {
+    const t = going(undefined, { from: "2026-11-08", to: "2026-11-09" });
+    const orig = t.ac.ha.send;
+    t.ac.ha.send = async (m) => {
+      if (m.type === "calendar/event/create") throw new Error("recusado");
+      return orig(m);
+    };
+    await t.run();
+    t.store.data.app.away = { from: "2026-11-08", to: "2026-11-12" };
+    await t.run(LATER);
+    assert.deepEqual(from(t), ["2026-11-07"]);
+    t.ac.ha.send = orig;
+    await t.run(LATER);
+    assert.deepEqual(from(t), ["2026-11-07", "2026-11-13", "2026-11-14"]);
+    t.store.data.app.away = null;
+    await t.run(at(2026, 11, 10, 9));
+    assert.deepEqual(from(t), ["2026-11-07", ...span("2026-11-10", "2026-11-14")]);
+    // recusou até depois do último dia anotado: a rotina não some
+    const u = going(undefined, { from: "2026-11-08", to: "2026-11-09" });
+    const send = u.ac.ha.send;
+    u.ac.ha.send = async (m) => {
+      if (m.type === "calendar/event/create") throw new Error("recusado");
+      return send(m);
+    };
+    await u.run();
+    await u.run(at(2026, 11, 13, 9));
+    u.ac.ha.send = send;
+    await u.run(at(2026, 11, 13, 10));
+    assert.deepEqual([from(u), notes(u)], [["2026-11-07", "2026-11-13", "2026-11-14"], []]);
+  });
+
+  it("férias canceladas, e o tirar a do dia da volta ficou sem resposta: a rotina volta inteira, uma vez só", async () => {
+    for (const happened of [true, false]) {
+      const t = going();
+      await t.run();
+      t.store.data.app.away = null;
+      unanswered(t, "delete", happened);
+      await t.run();
+      await t.run(LATER);
+      assert.deepEqual([from(t), t.uids(NAME).length, notes(t)], [ALL, 2, []]);
+    }
+  });
+
+  it("a série do dia da volta que a pessoa mudou à mão volta com a mudança", async () => {
+    const t = going();
+    await t.run();
+    const ours = t.model.calendars[G].events.find((e) => e.uid === notes(t)[0].novo);
+    ours.description = ITINERARY("\nQuem faz: Ana");
+    t.store.data.app.away = null;
+    await t.run();
+    assert.deepEqual(from(t), ALL);
+    assert.deepEqual([...new Set(t.ac.events(G).filter((e) => dayOf(e.start) >= "2026-11-08").map((e) => e.description))], [ITINERARY("\nQuem faz: Ana")]);
   });
 });
