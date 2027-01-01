@@ -19,6 +19,7 @@ import airports
 import android_levels
 import api_versions
 import app_codes
+import by_hand
 import appliance_states
 import central_bank
 import civil_defense
@@ -65,16 +66,13 @@ def is_last_quarter(updated, today):
     return updated < f"{year}-{(int(month) - 1) // 3 * 3 + 1:02d}-01"
 
 
-# As tabelas sem página que um robô leia: {tabela: (quando uma pessoa confere de novo, como o título diz, por quê)}
+# As tabelas sem página que um robô leia: {tabela: (quando uma pessoa confere de novo, como o título diz, por quê)}. O passo a passo de cada uma fica no by_hand.py
 YEARLY = (is_year_old, "mais de um ano sem conferência", "Nenhum robô lê a fonte dela.")
 BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "ai-errors", "parcel-phrases", "suggested-names", "streamings", "video-sites", "calendar-services", "stores", "subscriptions"), YEARLY),
            "starting-models": (is_last_quarter, "começou um trimestre", "Os modelos mudam a cada poucos meses, e a nota e o preço de cada um dizem qual indicar."),
-           "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram, mas a Meta não deixa um robô ler a do WhatsApp, e a Amazon não publica o da Alexa, nem a Microsoft o do Xbox. O Mercado Livre também não deixa: veja se ele passou a dizer o limite em https://developers.mercadolivre.com.br/pt-br/rate-limit-erro-429, para o EconomIA usar."),
-           "service-errors": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas da Microsoft e do Google, mas a Meta não deixa um robô ler a do WhatsApp, e a da Shopee e a do AliExpress só abrem com a conta de afiliado."),
-           "api-versions": (is_last_quarter, "começou um trimestre", "O robô confere as outras, mas duas só uma pessoa vê. A Meta não deixa um robô ler a página dela, "
-                            "https://developers.facebook.com/docs/graph-api/changelog/versions: veja se saiu uma versão nova e até quando vale a nossa (`meta_graph`), porque cada uma vale uns 2 anos. A Amazon não documenta o "
-                            "caminho dos alarmes da Alexa (`alexa_alarms`), e o projeto que o usa está no GitLab, que também não deixa: em https://gitlab.com/keatontaylor/alexapy/-/blob/dev/alexapy/alexaapi.py, procure "
-                            "`alerts/alarms`."),
+           "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram. As outras não deixam um robô ler, ou não existem."),
+           "service-errors": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas da Microsoft e do Google. A da Meta não deixa um robô ler, e a da Shopee e a do AliExpress só abrem com a conta de afiliado."),
+           "api-versions": (is_last_quarter, "começou um trimestre", "O robô confere as outras versões, mas estas duas só uma pessoa vê."),
            "whatsapp-price": (is_last_quarter, "começou um trimestre", "A Meta só muda o preço no primeiro dia de um trimestre, e não deixa um robô ler a página dela.")}
 # O que não cabe numa tabela e uma pessoa revê uma vez por ano: (o título, o dia (MM-DD), o que fazer)
 REVIEWS = (
@@ -694,11 +692,10 @@ def check_by_hand(folder, pages, today):
     """As issues das tabelas sem página que o robô leia: a que está na hora de uma pessoa conferir e a que não tem caminho nenhum."""
     issues = []
     for table in (name for name in BY_HAND if os.path.exists(os.path.join(folder, f"{name}.json"))):
-        updated, (is_time, when, why) = load(folder, table)["updated"], BY_HAND[table]
-        if is_time(updated, today):
-            issues.append({"mark": f"by-hand {table} {updated}", "title": f"Conferir {table}: {when}",
-                           "body": f"A `tables/{table}.json` foi conferida em {show_day(updated)}. {why}\n\n**O que fazer:** confira na fonte que está em `source` e ponha o dia de hoje em `updated`, mude "
-                                   "ou não mude algum número."})
+        content, (is_time, when, why) = load(folder, table), BY_HAND[table]
+        if is_time(content["updated"], today):
+            title, body = by_hand.issue(table, content, when, why)
+            issues.append({"mark": f"by-hand {table} {content['updated']}", "title": title, "body": body})
     issues += [{"mark": f"review {day} {today[:4]}", "follows": f"review {day} ", "title": f"Revisão do ano: {title[0].lower()}{title[1:]}", "body": f"**O que fazer:** {what}\n\nQuando terminar, feche esta issue. Volta no ano que vem."}
                for title, day, what in REVIEWS if day <= today[5:] <= f"{day[:2]}-31"]
     return issues + [{"mark": f"neglected {table}", "title": f"A tabela {table} não tem quem a confira",
