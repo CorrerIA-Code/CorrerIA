@@ -162,13 +162,21 @@ export const EmbeddedMixin = (Base) => class extends Base {
 
   /** The order of the CorrerIA ({novo: "fechar"}: its Voltar, its Esc, a tap outside), only from window.parent and the
    *  same origin: the same as the X (with the question when something changed; with the question open, closes without
-   *  saving, like the Voltar); the camera open, it closes first. Before the window opened, it closes at once. */
+   *  saving, like the Voltar); the camera open, it closes first. Before the window opened, it closes at once. link: a
+   *  link there waits for this window, which closes whole, or says that the person stays ({novo: "continua"}). */
   _dialogOrder(ev) {
     if (window.parent === window || ev.source !== window.parent || ev.origin !== location.origin) return;
     if (!ev.data || typeof ev.data !== "object" || ev.data.novo !== "fechar") return;
     if (this._janelaFase !== "aberta" || !this._sheet) return this._dialogEnd("fechou");
-    if (this._cam) return this._closeCamera();
+    const link = ev.data.link === true;
+    if (this._cam) return this._closeCamera(), link ? this._dialogStays() : undefined;
+    if (link) return void this._fromOutside(() => this._closeSheet());
     if (this._leaving) return this._leaveDiscard();
     this._requestClose();
+  }
+
+  /** The person stays in this window: who waits for it to close forgets it. */
+  _dialogStays() {
+    this._tellDialog("continua");
   }
 };

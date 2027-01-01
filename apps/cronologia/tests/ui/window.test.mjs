@@ -206,6 +206,26 @@ describe("1.151.0: ?novo=<tipo>&janela=1, only the window of the type, inside th
     assert.deepEqual(hist, [], "the question puts no entry either");
   });
 
+  it("the order «fechar» of a link that waits there: with a change, the question; the person goes on editing, and «continua» is told", async () => {
+    const { app, cr } = await build();
+    app._setForm({ title: "Limpar o forno" });
+    cr.ordem({ novo: "fechar", link: true });
+    cr.ordem({ novo: "fechar", link: true });
+    assert.deepEqual([app._leaving, app._form.title, cr.novos().length], [true, "Limpar o forno", 1], "another link doesn't throw away what was written");
+    draw(app).querySelector(".leave-backdrop").click();
+    assert.deepEqual([app._leaving, app._sheet, app._form.title], [false, "form", "Limpar o forno"]);
+    assert.deepEqual(cr.novos().at(-1), { novo: "continua", tipo: "rotina" });
+    cr.ordem({ novo: "fechar", link: true });
+    draw(app).querySelector(".leave-discard").click();
+    await waits(0);
+    assert.equal(app._sheet, null);
+    assert.deepEqual(cr.novos().at(-1), { novo: "fechou", tipo: "rotina" });
+    const same = await build();
+    same.cr.ordem({ novo: "fechar", link: true });
+    await waits(0);
+    assert.deepEqual(same.cr.novos().at(-1), { novo: "fechou", tipo: "rotina" }, "without a change, it closes");
+  });
+
   it("the question's Salvar saves; an order from another page or origin is not taken", async () => {
     const { app, cr } = await build();
     app._setForm({ title: "Trocar a lâmpada da garagem" });

@@ -302,4 +302,57 @@ describe("guarda: o link de fora (o Home Assistant, o CorrerIA) com a janela abe
     await new Promise((ok) => setTimeout(ok, 250));
     assert.deepEqual(went, [["listas", null]]);
   });
+
+  it("na janela de outro módulo, a pessoa continua editando: o link é esquecido, e não abre quando ela fecha, minutos depois", async () => {
+    class Other extends App {
+      _asksItself() {
+        return this._sheet === "outro";
+      }
+      _requestClose(why) {
+        this.pediu = why;
+      }
+    }
+    const { app, went, link } = open(Other);
+    app.abrir("outro", null);
+    link();
+    await settled();
+    assert.deepEqual(app.pediu, { link: true }, "o pedido diz que um link espera");
+    app._forgetsLink(); // o {novo: "continua"} da janela de lá
+    await new Promise((ok) => setTimeout(ok, 150));
+    app._sheet = null;
+    await new Promise((ok) => setTimeout(ok, 250));
+    assert.deepEqual(went, []);
+  });
+
+  it("dentro de outro módulo: a janela diz a ele quando a pessoa fica nela (continuou editando, o Salvar que não deu), e só aí", async () => {
+    class Inside extends App {
+      _dialog = { tipo: "form" };
+      _dialogStays() {
+        this.ficou = (this.ficou || 0) + 1;
+      }
+    }
+    const el = {};
+    const stays = { continuar: (app) => buttonsOf(app._renderLeave())[0].fn({ target: el, currentTarget: el }), Salvar: (app) => tap(app, "Salvar") };
+    for (const [name, how] of Object.entries(stays)) {
+      const { app, went, writes, link } = open(class extends Inside { async _save() {} });
+      writes();
+      link();
+      how(app);
+      await settled();
+      assert.deepEqual([went, app._sheet, app.ficou], [[], "form", 1], name);
+    }
+    for (const name of ["Descartar", "Salvar"]) {
+      const { app, went, writes, link } = open(Inside);
+      writes();
+      link();
+      tap(app, name);
+      await settled();
+      assert.deepEqual([went.length, app._sheet, app.ficou], [1, null, undefined], name);
+    }
+    const { app, writes } = open(Inside);
+    writes();
+    app._requestClose();
+    buttonsOf(app._renderLeave())[0].fn({ target: el, currentTarget: el });
+    assert.equal(app.ficou, undefined, "o X de sempre, sem link nenhum à espera");
+  });
 });

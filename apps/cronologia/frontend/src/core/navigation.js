@@ -262,8 +262,8 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   }
 
   /** O X, o Cancelar, o toque fora e o Esc: numa janela aberta de dentro de outra, volta para ela; senão, o de sempre. */
-  _requestClose() {
-    if (this._sheet === "rvtodo") return this._rvClose(); // A janela do ResolvIA fecha por ela
+  _requestClose(why = {}) {
+    if (this._sheet === "rvtodo") return this._rvClose(why); // A janela do ResolvIA fecha por ela
     return this._closesSub() || super._requestClose();
   }
 
