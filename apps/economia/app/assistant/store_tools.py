@@ -144,9 +144,8 @@ def _tool_itinerary(a, cfg, of):
 
 def _tool_store_coupon(a, cfg, of):
     info, is_tracking = export.followed_networks(cfg, of)
-    store = text.norm(a.get("loja") or "")
     networks = [r for r in info if is_tracking(r)] or list(info)
-    network = next((r for r in networks if text.norm(info[r]["nome"]) == store), None) or next((r for r in networks if store and store in text.norm(info[r]["nome"])), None)
+    network = common._match_store(info, networks, a.get("loja"))
     if not network:
         name_list = ", ".join(sorted(info[r]["nome"] for r in networks)[:30]) or "nenhuma"
         raise schema.ToolError((f"Loja não encontrada: {a['loja']}." if str(a.get("loja") or "").strip() else "Falta a loja.") + f" As lojas acompanhadas: {name_list}.")
@@ -240,6 +239,8 @@ def _tool_discount(a, cfg, of):
     else:
         try:
             network, name = common._network_by_name(cfg, of, a.get("loja"), only_followed=False)
+        except common.AmbiguousError:
+            raise
         except schema.ToolError:
             name = text.clipped_text(a.get("loja"), 60)  # Vale para qualquer loja, também a que a busca ainda não trouxe
             if not name or not text.norm(name):
