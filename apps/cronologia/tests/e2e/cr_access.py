@@ -88,6 +88,7 @@ async def screen(b, w, h, theme_name):
     davi = card.locator(".pick", has_text="Davi")
     check(await marked_items() == ["Só alguns", "Ana", "Davi"] and await davi.is_disabled() and await davi.evaluate("(x) => getComputedStyle(x).opacity") == "1", f"{tag}: quem administra, marcado e travado {await marked_items()}")
     await card.locator(".pick", has_text="Beto").click(); await A.wait_for_timeout(400)
+    await wait_for(lambda: toast.get_by_text("Beto abre o CronologIA").count(), "o aviso novo no lugar do de antes")
     check(sorted(await marked_items()) == ["Ana", "Beto", "Davi", "Só alguns"] and await txt(toast) == "Beto abre o CronologIA Desfazer", f"{tag}: Beto marcado, com o aviso ({await txt(toast)})")
     m = await a.evaluate(MEASURE_JS)
     check(min(m["h"]) >= 44 and m["pe"] >= 16 and (m["pe"] <= 20 or m["par"]) and m["dentro"] and not m["corta"] and not m["sai"] and m["linhas"] == 1 and m["y"][0] == m["y"][1], f"{tag}: as medidas {m}")
@@ -102,6 +103,7 @@ async def screen(b, w, h, theme_name):
     check(r.status == 403 and read_data.startswith("CronologIA Este módulo não está liberado para você.") and await t.locator("cronologia-app").count() == 0, f"{tag}: quem não pode vê só o aviso ({read_data})")
     await t.screenshot(path=f"{SP}/shots/cracesso-nao-{theme_name}-{w}.png"); await no.close()
     await card.locator(".seg button", has_text="Todos da casa").click(); await A.wait_for_timeout(400)
+    await wait_for(lambda: toast.get_by_text("Todos da casa abrem o CronologIA").count(), "o aviso novo no lugar do de antes")
     check(await txt(toast) == "Todos da casa abrem o CronologIA Desfazer", f"{tag}: de volta para a casa toda ({await txt(toast)})")
 
     # ---- /evento/<id>, com o id que a ferramenta cronologia_agenda devolve

@@ -370,18 +370,6 @@ describe("resumo", () => {
     assert.equal(r.calendario_padrao, "Casa (calendar.casa)");
     assert.equal(r.ferias, undefined);
   });
-  it("o que as férias deixaram em dois dias no calendário: o resumo diz qual sobra, como a tela", async () => {
-    const { read, home } = setup();
-    assert.equal((await read("resumo")).em_dois_dias, undefined);
-    home.sobras = () => [{ cal: "calendar.casa", nome: "Trocar o filtro", sai: "2026-11-09", fica: "2026-11-12" }];
-    const [x] = (await read("resumo")).em_dois_dias;
-    assert.deepEqual([x.nome, x.calendario, x.sobra_em, x.vale_em], ["Trocar o filtro", "Casa", "2026-11-09", "2026-11-12"]);
-    assert.match(x.porque, /não deixou tirar/);
-    home.sobras = () => ["dois", "um"].map((duvida) => ({ cal: "calendar.casa", nome: "Trocar o filtro", sai: "2026-11-12", fica: "2026-11-09", duvida }));
-    const { em_dois_dias: two, fora_do_dia: one } = await read("resumo");
-    assert.deepEqual([two.length, two[0].sobra_em, one.length, one[0].esta_em, one[0].vale_em], [1, "2026-11-12", 1, "2026-11-12", "2026-11-09"]);
-    for (const y of [two[0], one[0]]) assert.match(y.porque, /não tem certeza .* não mexe em nenhum/);
-  });
   it("vacation: said with its rule; maintenance paused; no placar or points with the placar off; doses marked and skipped", async () => {
     const { read, store } = setup({ app: { away: { from: "2026-11-01", to: "2026-11-06" }, score: { enabled: false, participants: [] }, default_calendar: "calendar.pessoal" } });
     store.setCheck("calendar.casa|vitd|20261102T080000", { by: "Beto", kind: "remedio" });
@@ -2898,6 +2886,39 @@ describe("1.245.0 (CR-S03): os documentos que vencem", () => {
   });
 });
 
+describe("o nascimento e a idade de cada um", () => {
+  const INFO = { nome: "Vitamina D", resumo: "Ajuda os ossos." };
+  const house = () => setup({ app: { people: { Davi: { nasc: "2026-02-02", perfil: "crianca" }, Mimi: { pet: true, perfil: "gato", care: "Ana" } } } });
+  it("pessoas: grava, troca e tira, com as vacinas desligadas; num pet também; nunca depois de hoje", async () => {
+    const { call, refused, store } = house();
+    const people = () => store.data.app.people;
+    assert.equal((await call("pessoas", { acao: "nova", nome: "Lia", nascimento: "1954-03-07" })).texto, "Pessoa adicionada: Lia (nascimento em 07/03/1954).");
+    assert.deepEqual(people().Lia, { nasc: "1954-03-07" });
+    assert.equal((await call("pessoas", { acao: "nova", nome: "Rex", pet: true, cuida: "Ana", nascimento: "2026-07-02" })).texto, "Pet adicionado: Rex (nascimento em 02/07/2026; os avisos vão para Ana).");
+    assert.equal((await call("pessoas", { acao: "mudar", nome: "mimi", nascimento: "2012-01-01" })).texto, "Mimi: nascimento em 01/01/2012.");
+    assert.deepEqual(people().Mimi, { pet: true, perfil: "gato", care: "Ana", nasc: "2012-01-01" }, "o resto fica");
+    assert.equal((await call("pessoas", { acao: "mudar", nome: "Ana", nascimento: "1986-02-10" })).texto, "Ana: nascimento em 10/02/1986.", "a do Home Assistant também");
+    assert.equal((await call("pessoas", { acao: "mudar", nome: "Lia", nascimento: "" })).texto, "Lia: sem data de nascimento.");
+    assert.equal(people().Lia.nasc, undefined);
+    for (const nascimento of ["2026-11-03", "1986", "10/02/1986"]) await refused("pessoas", { acao: "mudar", nome: "Davi", nascimento }, /nascimento: AAAA-MM-DD, até hoje/);
+    assert.equal(people().Davi.nasc, "2026-02-02");
+  });
+  it("opcoes, cadastros e informacoes_medicas dão a idade; sem a data, nada muda; o como_usar não a leva", async () => {
+    const { call, read, f, store } = house();
+    const person = async (name) => (await read("opcoes")).pessoas.find((p) => p.nome === name);
+    assert.deepEqual(await person("Davi"), { nome: "Davi", nascimento: "2026-02-02", idade: "9 meses", adicionada_aqui: true });
+    assert.deepEqual(await person("Mimi"), { nome: "Mimi", pet: true, cuida: "Ana", adicionada_aqui: true });
+    assert.doesNotMatch(await f._opcoes(), /nascimento|idade"/, "é o que o como_usar lê");
+    await call("pessoas", { acao: "mudar", nome: "Mimi", nascimento: "2012-01-01" });
+    const list = (await read("cadastros")).pessoas;
+    assert.ok(list.includes("Davi (9 meses)") && list.includes("Mimi (pet, 14 anos)") && list.some((p) => /^Ana( \(calendário|$)/.test(p)), list.join(" | "));
+    store.setMedInfo("vitamina d|davi", { ...INFO, quem: "Davi", perfil: "crianca" });
+    store.setMedInfo("vitamina d|ana", { ...INFO, quem: "Ana" });
+    const { remedios } = await read("informacoes_medicas");
+    assert.deepEqual(remedios.map((r) => [r.quem, r.idade]), [["Davi", "9 meses"], ["Ana", undefined]]);
+  });
+});
+
 describe("1.243.0 (CR-S01): as vacinas", () => {
   const PEOPLE = { Ana: { nasc: "1986-02-10", vac: { dt: ["2019-03-01"] } }, Mimi: { pet: true, perfil: "gato", vac: { raiva: ["2026-01-10"] } } };
   const setupVac = (more = {}) => setup({ app: { vacinas: { on: true }, people: { ...PEOPLE, ...more } } });
@@ -2945,9 +2966,9 @@ describe("1.243.0 (CR-S01): as vacinas", () => {
     assert.ok((await read("vacinas", { pessoa: "Beto" })).pessoas[0].tomadas.some((d) => d.id === "hb:2" && !("data" in d)));
   });
   it("marcar_vacina: o que não dá", async () => {
-    const { refused } = setupVac({ Beto: {} });
+    const { call, refused } = setupVac({ Beto: {} });
     await refused("marcar_vacina", { pessoa: "Ana" }, /Diga a vacina ou o nascimento/);
-    await refused("marcar_vacina", { pessoa: "Mimi", nascimento: "2020-01-01" }, /Num pet/);
+    assert.equal((await call("marcar_vacina", { pessoa: "Mimi", nascimento: "2020-01-01" })).texto, "Mimi: nascimento em 01/01/2020.", "um pet também tem");
     await refused("marcar_vacina", { pessoa: "Ana", nascimento: "2090-01-01" }, /nascimento: AAAA-MM-DD, até hoje/);
     await refused("marcar_vacina", { pessoa: "Ana", vacina: "gripe", data: "ontem" }, /data: AAAA-MM-DD/);
     await refused("marcar_vacina", { pessoa: "Ana", vacina: "Penta", situacao: "talvez" }, /tomou, nao_precisa ou desmarcar/);

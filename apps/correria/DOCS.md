@@ -658,7 +658,7 @@ Cada lista que você escolher vira uma planilha no seu Google Drive, sempre a me
 | **Lançamentos** | GerencIA | os lançamentos do ano, uma aba por mês; até março, também os três últimos meses do ano passado |
 | **Investimentos** | GerencIA | cada investimento, com o valor de hoje, o rendimento e o vencimento |
 | **Itens da casa** | InventarIA | os itens, com o cômodo, o valor, a garantia e com quem está; sem os consumíveis |
-| **Lista de compras** | EconomIA | cada produto, com a loja mais barata e o preço da última busca |
+| **Lista de compras** | EconomIA | cada produto, com a loja mais barata e o preço de cada unidade na última busca |
 | **Tarefas** | ResolvIA | as tarefas por fazer, com o prazo; sem as listas ocultas |
 | **Agenda** | CronologIA | os próximos 30 dias; sem as rotinas da casa e sem os remédios |
 

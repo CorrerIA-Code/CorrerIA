@@ -25,7 +25,7 @@ tabela. Se já existe uma do mesmo assunto, entre nela: endereço vai na `servic
 4. **O robô** (`tools/tables/robot/`, o `README.md` dele explica cada caminho). Um destes, sempre:
    - **lê** a página e grava, quando dá para conferir o que leu (`run_…` no `update.py`);
    - **vigia** a página e abre uma issue quando ela muda (`PAGES`, no `watch.py`): lei, e o que só uma pessoa entende;
-   - **lembra**, quando a página não deixa robô ler (`BY_HAND`, no `update.py`), por ano ou por trimestre.
+   - **lembra**, quando a página não deixa robô ler (`BY_HAND`, no `update.py`), por ano ou por trimestre. A issue traz o passo a passo, do `by_hand.py`: o link, onde olhar, o valor de hoje e o que fazer depois.
 
    **Vale também para o que não é tabela**: a versão que só o nosso código sabe falar (o MCP), a página que o módulo lê direto, um sistema novo (o Android). Tudo o que vem de fora tem o robô de
    olho, e **toda novidade abre uma issue**, não só o que quebrou: uma versão nova, uma data para acabar, um item novo na lista.

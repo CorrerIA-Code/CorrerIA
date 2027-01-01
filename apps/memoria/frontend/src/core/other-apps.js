@@ -194,7 +194,7 @@ export const OtherAppsMixin = (Base) => class extends Base {
     if (!j || !j.aberta || !this._sheet) return this._dialogEnd({ novo: "fechou", tipo: this.janela.tipo }); // ainda carregando
     if (this._leaving && this._hasChanged()) return this._leaveDiscard();
     if (this._cam) this._closeCamera();
-    if (this._parentSheet) await this._popEntry("rvSub"); // uma confirmação aberta: volta para a janela dela
+    if (this._parentSheet && !this._hasChanged()) await this._popEntry("rvSub"); // uma confirmação aberta: volta para a janela dela
     this._requestClose();
   }
 

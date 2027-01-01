@@ -146,24 +146,13 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
         return;
       }
     }
-    if (this._overClosed()) return;
-    // O Voltar numa janela com mudança, também na que abriu de dentro de outra
-    const leftSheet = !(history.state && history.state[this._parentSheet ? "rvSub" : "rvSheet"]);
-    if (this._sheet && (this._guardaPula || leftSheet) && !this._cam && this._storesPop()) {
+    if (this._overClosed() || this._subLeft()) return;
+    // O Voltar numa janela com mudança
+    if (this._sheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._storesPop()) {
       this._popDone();
       return;
     }
     if (this._cam && !(history.state && history.state.rvCam)) this._closeCamera(true);
-    // a window opened from another one (a confirmation): Back returns to that one
-    if (this._parentSheet && !(history.state && history.state.rvSub)) {
-      const parent = this._parentSheet;
-      this._parentSheet = null;
-      if (this._sheet && history.state && history.state.rvSheet) {
-        this._sheet = parent.sheet;
-        this._form = parent.form;
-        this._stores = parent.guarda;
-      }
-    }
     if (this._sheet && !(history.state && history.state.rvSheet)) {
       this._stopVoice();
       this._chatStop();
@@ -235,6 +224,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   /** O Descartar de uma janela que abriu de dentro de outra volta para a de baixo, como o X sem mudança. */
   _leaveDiscard() {
     if (!this._parentSheet) return super._leaveDiscard();
+    this._forgetsLink();
     this._leaving = false;
     return this._subDone();
   }

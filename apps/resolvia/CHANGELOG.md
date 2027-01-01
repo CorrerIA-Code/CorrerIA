@@ -10,7 +10,8 @@
 - **Linha comprida**: o que passa de 255 letras vai para as **Observações**, em vez de se perder.
 - **IA**: diz quantas tarefas a mais cabem no seu tempo e quantos consertos antigos ficaram de fora da resposta.
 - **Placar**: a pessoa de nome comprido também aparece.
-- **Link com uma janela aberta**: pergunta **Salvar as mudanças?** antes, e abre depois da resposta.
+- **Link com uma janela aberta**: pergunta **Salvar as mudanças?** antes. Se você continuar editando, ele é esquecido; se chegar durante um **Salvar**, abre quando ele termina.
+- **Janela de outro módulo**: com a pergunta aberta, o segundo toque fora não descarta mais o que você escreveu.
 - **Conversa**: recarregar a página com uma ação da IA no meio não deixa mais o cartão em "…". O botão volta.
 - **Memória da IA**: quando não carrega, o cartão diz por quê, com o **Tentar de novo**.
 - **Sem conexão**: duas opções mudadas em seguida voltam as duas ao que eram, com o aviso. Antes, uma parecia guardada sem estar.

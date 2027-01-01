@@ -74,7 +74,7 @@ def _chatgpt(key, model, prompt, search, sites):
     text, cited, refused = provider_apis.chatgpt_parts(r)
     usage, model = provider_apis.usage_chatgpt(r), str(r.get("model") or model)
     if refused or provider_apis.chatgpt_stop(r) == "content_filter":
-        raise provider_apis.ProviderError(502, provider_apis.CHATGPT_REFUSAL, usage={**usage, "modelo": model})
+        raise provider_apis.ProviderError(502, provider_apis.CHATGPT_REFUSAL, usage={**usage, "modelo": model}, declined=True)
     actions = [x["action"] for x in provider_apis._items(r.get("output")) if x.get("type") == "web_search_call" and isinstance(x.get("action"), dict)]
     found = [s.get("url") for a in actions for s in provider_apis._items(a.get("sources"))] + [a.get("url") for a in actions] + [x["url"] for x in cited]
     return text, found, [], usage, model

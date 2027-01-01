@@ -313,7 +313,7 @@ def purchases(use, today):
             c = next((x for x in map(_BOUGHT.fullmatch, parts) if x), None)
             # «Semanal e Mensal», como o EconomIA escreve: uma lista pode se chamar «Churrasco e festa»
             at = parts[0][3:] if parts[0].startswith("em ") else ""
-            rows.append([_txt(m.group(2)), _num(m.group(1) or 1), _txt(at), _txt(p.group(1)) if p else "", _brl(p.group(2)) if p else None,
+            rows.append([_txt(m.group(2)), _num(m.group(1) or 1), _txt(at), (_txt(p.group(1)) + (" (parecido)" if any(x.startswith("é um parecido") for x in parts) else "")) if p else "", _brl(p.group(2)) if p else None,
                            _seen(p, src, today) if p else None, _txt(p["tam"]) if p else "", _txt(p["medida"]) if p else "", _txt(p["outras"]) if p else "",
                            int(c.group(1)) if c else None, _day(c.group(2)) if c else None, int(c.group(3)) if c and c.group(3) else None])
             if not p and any(x.startswith("mais barato no ") for x in parts):

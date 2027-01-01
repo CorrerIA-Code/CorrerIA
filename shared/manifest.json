@@ -1251,6 +1251,11 @@
     "cronologia",
     "memoria"
    ],
+   "leave-window.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "ha.test.mjs": [
     "resolvia",
     "memoria"

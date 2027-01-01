@@ -1,5 +1,7 @@
 // O que muda quando uma opção do app muda.
 import { log } from "../shared/http.js";
+import { ymdOf } from "./kinds.js";
+import { birthAhead } from "./vaccine-rules.js";
 import { store, ha, usage, prefWatchers, memoria } from "./context.js";
 import { gerencia, odisseia, football, nights, home, mirror, fetchHolidays, refreshTables, correria, awayCal } from "./wiring.js";
 import { correriaSync } from "../integrations/correria-file.js";
@@ -18,6 +20,8 @@ function keepSensors(p) {
 
 /** Mais › Configurações (and the tools of the CorrerIA, 1.123.0): the settings saved, with what each one sets going. */
 export function applyApp(p) {
+  const ahead = p && birthAhead(p.people, store.data.app.people, ymdOf(new Date()));
+  if (ahead) throw Object.assign(new Error(`O nascimento de ${ahead} é até hoje.`), { code: "invalid_format" });
   p = keepSensors(p);
   const prefs = store.setApp(p);
   if (p && "gerencia_on" in p) gerencia.refresh().catch(() => {});

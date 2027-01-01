@@ -11,7 +11,8 @@ CORRERIA_TOOLS = [
     {"nome": "lista", "titulo": "Lista de compras", "grava": False, "apaga": False,
      "descricao": "Os itens da lista de compras com o preço mais barato de cada um (a loja e as outras, o tamanho de sempre e o "
                   "preço por quilo, litro ou unidade), quantas vezes foi comprado, de quanto em quanto tempo e se deve estar "
-                  "acabando. Comece por aqui.",
+                  "acabando. Com mais de uma unidade, o preço de cada loja é o de cada uma, já com a parte dela do frete, e o total das unidades vem "
+                  "escrito. «Parecido» é outro produto: diga isso. Comece por aqui.",
      "entrada": schema._obj({})},
     {"nome": "indicadores", "titulo": "Indicadores e gráficos", "grava": False, "apaga": False,
      "descricao": "A fonte para «análise», «como estamos», «o que piorou» e «estou gastando mais?» nas compras: os números do EconomIA "
@@ -32,7 +33,7 @@ CORRERIA_TOOLS = [
      "entrada": schema._obj({})},
     {"nome": "preco", "titulo": "Onde está mais barato", "grava": False, "apaga": False,
      "descricao": "O preço de um produto em cada loja (da lista, pela última busca: o dia, o tamanho e o preço por quilo, litro ou "
-                  "unidade) e as ofertas que são esse produto; as de outro tamanho vêm à parte, para comparar pelo preço por medida. "
+                  "unidade), da mais barata à mais cara para a quantidade que está na lista, com o preço de cada uma e o total, e as ofertas que são esse produto; as de outro tamanho vêm à parte, para comparar pelo preço por medida. "
                   "Com mais de um item parecido na lista (dois leites), traz cada um: diga os dois ou pergunte qual. Com três baixas de preço "
                   "ou mais no histórico, diz de quanto em quanto tempo o item costuma baixar e se dá para esperar; o passado não garante.",
      "entrada": schema._obj({"produto": schema.PRODUCT}, ["produto"])},

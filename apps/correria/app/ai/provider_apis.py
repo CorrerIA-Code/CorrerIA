@@ -134,12 +134,12 @@ def account(model, usage, day=None):
 class ProviderError(Exception):
     """status: 400 (o pedido), 429 (espera: segundos), 502 (recusado ou fora do formato) ou 503 (sem a chave, a chave recusada ou o provedor
     fora do ar). tecnico: o que o provedor disse, só para o registro e o Uso da IA. codigo: o HTTP que veio (0: nenhum). uso: o que já
-    foi cobrado antes do erro."""
+    foi cobrado antes do erro. declined: a IA viu este pedido e não o quis (o texto ou o arquivo dele); mandar o mesmo de novo não adianta."""
 
-    def __init__(self, status, msg, waits=0, technical="", code=0, usage=None):
+    def __init__(self, status, msg, waits=0, technical="", code=0, usage=None, declined=False):
         super().__init__(msg)
         self.status, self.msg, self.waits, self.technical = status, msg, int(waits or 0), technical or msg
-        self.code, self.usage = code, usage or {}
+        self.code, self.usage, self.declined = code, usage or {}, declined
 
 
 def _read_error(body):
@@ -166,7 +166,7 @@ def google_error(code, body):
     if code in (401, 403) or "API_KEY_INVALID" in json.dumps(err) or status in ("PERMISSION_DENIED", "UNAUTHENTICATED"):
         return ProviderError(503, "O Google recusou a chave do Gemini: confira a chave em Configurações › Integrações › Gemini.", code=code)
     if 400 <= code < 500:
-        return ProviderError(502, account_errors.refused("O Google", msg), technical=f"O Google recusou o pedido ({code}): {msg}".rstrip(": "), code=code)
+        return ProviderError(502, account_errors.refused("O Google", msg), technical=f"O Google recusou o pedido ({code}): {msg}".rstrip(": "), code=code, declined=code not in account_errors.PASSING)
     return ProviderError(503, "O Google não respondeu agora.", technical=f"O Google não respondeu direito ({code}): {msg}".rstrip(": "), code=code)
 
 
@@ -476,7 +476,7 @@ def generate_gemini(key, model, instructions, structure=None, attachments=(), ti
     cand, text = _candidate(r)
     if not text:
         reason = str(cand.get("finishReason") or (r.get("promptFeedback") or {}).get("blockReason") or "")
-        raise ProviderError(502, "O Gemini não devolveu resposta" + (f" ({reason})." if reason else "."), usage=_gemini_usage(r))
+        raise ProviderError(502, "O Gemini não devolveu resposta" + (f" ({reason})." if reason else "."), usage=_gemini_usage(r), declined=reason in account_errors.GEMINI_DECLINED)
     if not structure:
         return text, _gemini_usage(r)
     data = json_from_text(text)
@@ -526,7 +526,7 @@ def claude_ask(key, method, full_path, body=None, beta=None, timeout=120, attemp
             if 400 <= e.code < 500:
                 if e.code == 404 and full_path == "/messages":  # O modelo saiu do ar
                     on_disappear("claude")
-                raise ProviderError(502, account_errors.refused("A Anthropic", msg), technical=f"A Anthropic recusou o pedido ({e.code}): {msg}".rstrip(": "), code=e.code) from None
+                raise ProviderError(502, account_errors.refused("A Anthropic", msg), technical=f"A Anthropic recusou o pedido ({e.code}): {msg}".rstrip(": "), code=e.code, declined=e.code not in account_errors.PASSING) from None
             raise ProviderError(503, "O Claude está fora do ar ou sobrecarregado agora.", technical=f"O Claude não respondeu direito ({e.code}): {msg}".rstrip(": "), code=e.code) from None
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
             raise ProviderError(503, "A Anthropic não respondeu agora.") from None
@@ -654,7 +654,7 @@ def _claude_pauses(key, body, msgs, beta, timeout, attempts=3, as_is=False):
         pauses += 1
         msgs.append({"role": "assistant", "content": blocks})  # o servidor parou no meio da busca: volta igual
     if refusal(r):
-        raise ProviderError(502, refusal(r), usage=usage)
+        raise ProviderError(502, refusal(r), usage=usage, declined=True)
     if stop_point == "max_tokens" and not as_is:
         raise ProviderError(502, "A resposta do Claude ficou grande demais e foi cortada.", usage=usage)
     return content, usage, r
@@ -756,7 +756,7 @@ def openai_error(code, body, waits, full_path):
     if 400 <= code < 500:
         if code == 404 and full_path == "/responses":  # o modelo saiu do ar
             on_disappear("chatgpt")
-        return ProviderError(502, account_errors.refused("A OpenAI", msg), technical=technical, code=code)
+        return ProviderError(502, account_errors.refused("A OpenAI", msg), technical=technical, code=code, declined=code not in account_errors.PASSING)
     return ProviderError(503, "O ChatGPT está fora do ar ou sobrecarregado agora.", technical=technical.replace("recusou o pedido", "não respondeu direito"), code=code)
 
 
@@ -899,7 +899,7 @@ def _check_chatgpt(r, model):
     text, sources, refused = chatgpt_parts(r)
     has_stopped = chatgpt_stop(r)
     if refused or has_stopped == "content_filter":
-        raise ProviderError(502, CHATGPT_REFUSAL, technical=f"{CHATGPT_REFUSAL} ({(refused or has_stopped)[:200]})", usage=usage)
+        raise ProviderError(502, CHATGPT_REFUSAL, technical=f"{CHATGPT_REFUSAL} ({(refused or has_stopped)[:200]})", usage=usage, declined=True)
     if has_stopped:
         raise ProviderError(502, "A resposta do ChatGPT ficou grande demais e foi cortada.", usage=usage)
     if not text:

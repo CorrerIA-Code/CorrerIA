@@ -623,17 +623,17 @@ class EveryTableTest(unittest.TestCase):
             pages = update.sources(folder)
             self.assertEqual([x["title"] for x in update.check_by_hand(folder, pages, "2027-01-10")], ["A tabela nova não tem quem a confira"], "no dia em que faz um ano, nada")
             found = update.check_by_hand(folder, pages, "2027-01-11")
-            self.assertEqual((found[0]["mark"], found[0]["title"]), ("by-hand home-limits 2026-01-10", "Conferir home-limits: mais de um ano sem conferência"))
-            self.assertIn("conferida em 10/01/2026", found[0]["body"])
+            self.assertEqual((found[0]["mark"], found[0]["title"]), ("by-hand home-limits 2026-01-10", "Conferir os limites do ar e da terra dos vasos: mais de um ano sem conferência"))
+            self.assertIn("Conferida pela última vez em 10/01/2026", found[0]["body"])
 
     def test_o_preco_do_whatsapp_se_confere_a_cada_trimestre(self):
         self.assertFalse(any("facebook" in host or "whatsapp" in host for host in fetch.HOSTS), "a Meta não deixa um robô ler as páginas dela")
         with tempfile.TemporaryDirectory() as folder:
             def issues(updated, today):
-                update.write(os.path.join(folder, "whatsapp-price.json"), json.dumps({"updated": updated}))
+                update.write(os.path.join(folder, "whatsapp-price.json"), json.dumps({"updated": updated, "data": {"gratis_por_mes": 1000, "dolar_por_resposta": 0.0068}}))
                 return [(x["mark"], x["title"]) for x in update.check_by_hand(folder, {}, today)]
             self.assertEqual(issues("2026-12-29", "2026-12-31"), [])
-            found = [("by-hand whatsapp-price 2026-12-29", "Conferir whatsapp-price: começou um trimestre")]
+            found = [("by-hand whatsapp-price 2026-12-29", "Conferir o preço do WhatsApp: começou um trimestre")]
             self.assertEqual((issues("2026-12-29", "2027-01-01"), issues("2026-12-29", "2027-03-31")), (found, found), "uma issue só no trimestre")
             self.assertEqual((issues("2027-01-01", "2027-03-31"), len(issues("2027-01-01", "2027-04-01"))), ([], 1))
 

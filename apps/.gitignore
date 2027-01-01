@@ -325,6 +325,7 @@
 /cronologia/tests/frontend-chat.test.mjs
 /cronologia/tests/keyboard-keys.test.mjs
 /cronologia/tests/keyboard.test.mjs
+/cronologia/tests/leave-window.test.mjs
 /cronologia/tests/manual.test.mjs
 /cronologia/tests/moved-app.test.mjs
 /cronologia/tests/navigation.test.mjs
@@ -912,6 +913,7 @@
 /memoria/tests/ha.test.mjs
 /memoria/tests/keyboard-keys.test.mjs
 /memoria/tests/keyboard.test.mjs
+/memoria/tests/leave-window.test.mjs
 /memoria/tests/manual.test.mjs
 /memoria/tests/moved-app.test.mjs
 /memoria/tests/navigation.test.mjs
@@ -1240,6 +1242,7 @@
 /resolvia/tests/ha.test.mjs
 /resolvia/tests/keyboard-keys.test.mjs
 /resolvia/tests/keyboard.test.mjs
+/resolvia/tests/leave-window.test.mjs
 /resolvia/tests/manual.test.mjs
 /resolvia/tests/moved-app.test.mjs
 /resolvia/tests/navigation.test.mjs

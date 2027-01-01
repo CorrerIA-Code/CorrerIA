@@ -167,6 +167,14 @@ class CallAI(Scenario):
             with self.assertRaisesRegex(S.SearchError, msg):
                 S.call_ai_task(f"EconomIA: caso{i}", "i", attachments, usage_info="fotos" if attachments else "busca")
         self.assertTrue(any("(500: Internal error: boom" in str(m) for m in self.log), "1.121.0: o detalhe fica no registro")
+        # com uma foto: a que a IA recusa não volta sozinha; a conexão que caiu não é culpa da foto
+        photo = [{"media_content_id": "m", "media_content_type": "image/png"}]
+        for i, (error, refused) in enumerate((("Unsupported file type.", True), ("Connection error.", False), ("Request timed out.", False), ("Server disconnected", False),
+                                              ("Cannot connect to host api.exemplo.com:443", False))):
+            ha.ai_answers(f"foto{i}", Err(500, error))
+            with self.assertRaises(S.SearchError) as got:
+                S.call_ai_task(f"EconomIA: foto{i}", "i", photo, usage_info="fotos")
+            self.assertEqual(isinstance(got.exception, S.settings.FileError), refused, error)
 
     def test_cota(self):
         S, ha = self.S, self.ha

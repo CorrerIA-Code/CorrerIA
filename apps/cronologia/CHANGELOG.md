@@ -4,8 +4,8 @@
 
 - **Deméritos no Relatório**: um cartão novo mostra todos os do período e quantas vezes cada um foi marcado, na página e no PDF.
 - **Informações médicas**: ao trocar o nome do remédio ou quem toma, as de antes saem da janela e não são salvas. Dá para buscar as novas.
+- **Nascimento**: fica na janela da pessoa e do pet, em **Mais › Família**, e é opcional. Com ele, a IA explica os remédios pela idade; a data e o nome de quem toma não vão no pedido. Quem já tinha preenchido nas **Vacinas** não precisa fazer nada.
 - **Informações médicas sem dono**: as guardadas sem dizer de quem são não aparecem mais num pet. Numa pessoa, vêm com um aviso e o botão para buscar as dela.
-- **Férias**: nunca apagam um compromisso seu com o mesmo nome, e não deixam mais dois na agenda. Se o calendário recusar, ou na dúvida, o **Agora** diz o que ficou e em que dia.
 - **Calendário que não responde**: os Gráficos dizem qual é e até que dia contam.
 - **Contar os dias**: continua no compromisso adiado com o CronologIA desligado.
 - **Conversa**: um compromisso das 22:00 à 01:00 termina no dia seguinte, e o cartão diz isso antes de você confirmar.
@@ -13,7 +13,8 @@
 - **Trazer compromissos**: pergunta antes de fechar quando você corrigiu algo na revisão.
 - **Nomes compridos**: aparecem inteiros nos Gráficos, no Relatório e no Extrato do placar.
 - **Ao abrir**: uma manutenção levada para o ResolvIA não some mais da lista por um instante.
-- **Link com uma janela aberta**: pergunta **Salvar as mudanças?** antes, e abre depois da resposta.
+- **Link com uma janela aberta**: pergunta **Salvar as mudanças?** antes. Se você continuar editando, ele é esquecido; se chegar durante um **Salvar**, abre quando ele termina.
+- **Voltar do celular** numa janela aberta de dentro de outra, como o **Aparelho**, a **Vacina** ou o **Documento**: pergunta antes de perder o que você escreveu, e a de baixo continua como estava.
 - **Descartar** numa janela aberta de dentro de outra, como o **Aparelho** da rotina: volta para a de antes, com o que já estava escrito.
 - **Conversa**: recarregar a página com uma ação da IA no meio não deixa mais o cartão em "…". O botão volta.
 - **Memória da IA**: quando não carrega, o cartão diz por quê, com o **Tentar de novo**.

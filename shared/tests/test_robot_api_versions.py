@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tools", "tables", "robot"))
 import api_versions as robot  # noqa: E402
 import fetch  # noqa: E402
+import by_hand  # noqa: E402
 import update  # noqa: E402
 
 with open(os.path.join(ROOT, "shared", "tables", "api-versions.json"), encoding="utf-8") as _file:
@@ -207,7 +208,7 @@ class RobotApiVersionsTest(unittest.TestCase):
         self.assertEqual({*robot.READ, *robot.BY_HAND} - set(robot.IN_ADDRESSES), set(DATA))
         self.assertTrue(all(service in ADDRESSES for service in robot.IN_ADDRESSES))
         self.assertEqual(set(robot.NAMES), set(robot.READ))
-        self.assertTrue(all(service in update.BY_HAND[robot.TABLE][2] for service in robot.BY_HAND), "as que só uma pessoa vê")
+        self.assertEqual({path for _, _, compare, _ in by_hand.STEPS[robot.TABLE][1] for _, path in compare}, set(robot.BY_HAND), "as que só uma pessoa vê")
         self.assertTrue(all(fetch.allowed(url) for url in [*self.pages, *map(robot.page_of, robot.READ)]))
 
 

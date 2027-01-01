@@ -2,6 +2,7 @@
 
 ## 1.243.9
 
+- **Lista de compras**: com mais de uma unidade, o preço diz que é o de cada uma.
 - **Colar do Excel**: as células copiadas de uma planilha entram na **Conversa** como texto, não como imagem.
 
 ## 1.243.8

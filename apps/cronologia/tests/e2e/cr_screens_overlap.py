@@ -150,7 +150,7 @@ async def main():
             await fits("Família")
             await a.locator("#pessoas .person-row", has_text="Mimi").click(); await pg.wait_for_timeout(500)
             fields = await a.evaluate("(e) => [...e.renderRoot.querySelectorAll('.sheet .flabel')].map((x) => x.textContent.trim())")
-            check(fields == ["Tipo", "Perfil", "Avisos no celular", "Cor"], f"{w}px: the window of Mimi, each choice with its title ({fields})")
+            check(fields == ["Tipo", "Perfil", "Nascimento", "Avisos no celular", "Cor"], f"{w}px: the window of Mimi, each choice with its title ({fields})")
             tops = await a.evaluate("(e) => [...e.renderRoot.querySelectorAll('.sheet .pick, .sheet .seg button')].map((x) => Math.round(x.getBoundingClientRect().height))")
             check(len(tops) >= 6 and min(tops) >= 50, f"{w}px: and the choices are buttons of 50 px ({tops})")
             await fits("Editar Mimi")

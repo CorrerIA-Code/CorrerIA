@@ -57,27 +57,47 @@ class Integrations(Screens):
         self.assertTrue(self.pg.is_disabled("#store-gog [data-a=loja-atualizar]"))
         self.sees("#precos", "3 jogos, nenhum em promoção.")
 
+    def follow(self):
+        """Segue os pedidos da página, desde o começo do teste: `seen`, as rotas pedidas; `waiting`, o que ainda não foi respondido."""
+        self.seen, self.waiting = [], set()
+
+        def asked(r):
+            self.seen.append(r.url.split("?")[0].rsplit("/api/", 1)[-1])
+            self.waiting.add(r)
+
+        def ends(r):
+            self.waiting.discard(r)
+        for name, does in (("request", asked), ("requestfinished", ends), ("requestfailed", ends)):
+            self.pg.on(name, does)
+            self.addCleanup(self.pg.remove_listener, name, does)
+
+    def all_answered(self):
+        """O relógio da tela só anda com tudo respondido e tratado: numa máquina cheia ele passaria da resposta, e a espera, que conta a partir dela, sairia outra."""
+        self.pg.wait_for_timeout(30)
+        for _ in range(500):
+            if not self.waiting:
+                break
+            self.pg.wait_for_timeout(10)
+        self.pg.evaluate("() => 0")
+
     def asks(self, seconds, *routes):
         """{rota: em que segundos do relógio da tela ela foi pedida}."""
-        seen, at = [], {r: [] for r in routes}
-
-        def sees(r):
-            seen.append(r.url.split("?")[0].rsplit("/api/", 1)[-1])
-        self.pg.on("request", sees)
+        at = {r: [] for r in routes}
+        self.seen.clear()
         for second in range(1, seconds + 1):
             self.pg.clock.run_for(1000)
-            self.pg.wait_for_timeout(30)
-            for r in seen:
+            self.all_answered()
+            for r in self.seen:
                 if r in at:
                     at[r].append(second)
-            seen.clear()
-        self.pg.remove_listener("request", sees)
+            self.seen.clear()
         return at
 
     def asks_less_and_less(self, reading):
         """Sem conexão, as rotas de `reading` (o que o servidor responde enquanto lê) são pedidas cada vez menos; com ela de volta, de 2 em 2 s."""
         pg = self.pg
         pg.clock.pause_at(pg.evaluate("Date.now()") + 50)
+        self.all_answered()  # a resposta boa de um pedido de antes diria que a conexão voltou, e a tela tentaria de novo na hora
         self.swap.update(dict.fromkeys(("rev", "precos", *reading), NO_NETWORK))
         for route, seconds in self.asks(95, *reading).items():
             with self.subTest(route):
@@ -101,6 +121,7 @@ class Integrations(Screens):
         kindle = {"conectada": True, "lendo": True, "erro": "", "livros": 0, "endereco": "", "em": "", "conta": ""}
         self.swap.update(kindle=kindle, lojas=reading, precos={"precos": True, "jogos": {}, "alvos": [], "ultima": {"at": "2026-11-23T10:00", "jogos": 3, "promo": 0}, "erro": "", "ativo": False, "fonte": "itad",
                                                               "gratis": {"itens": []}})
+        self.follow()
         self.pg.clock.install()
         self.config("integracoes", home)
         self.sees("#store-gog .status.manual", "Lendo a biblioteca da GOG…")
@@ -109,6 +130,7 @@ class Integrations(Screens):
     def test_without_connection_the_game_news_are_asked_less_and_less(self):
         news = {"ligada": True, "jogos": [], "novas": {}, "job": {"ativo": True, "feitos": 0, "total": 3, "com": 0, "erro": "", "fim": ""}, "ultima": None}
         self.swap["novidades"] = news
+        self.follow()
         self.pg.clock.install()
         self.open_(lambda j: j["ajustes"].update(ia=True, novidades=True))
         self.go_to("pesquisas")

@@ -146,7 +146,7 @@ class TheRows(unittest.TestCase):
 
     def test_o_odisseia_e_o_economia_que_respondem_em_texto(self):
         self.correct("odisseia", "geladeira", [("A geladeira mágica (2010)", "filme · visto em 03/12/2026 · Ana, Beto", "/titulo/t12"), ("Geladeira", "", "/titulo/t13")])
-        self.correct("economia", "geladeira", [("Filtro de geladeira 1 un", "Na lista de compras · 3 unidades · R$ 1.039,90 no Loja Sol", "/item/Filtro%20de%20geladeira%201%20un"),
+        self.correct("economia", "geladeira", [("Filtro de geladeira 1 un", "Na lista de compras · 3 unidades · R$ 1.039,90 cada no Loja Sol", "/item/Filtro%20de%20geladeira%201%20un"),
                                              ("Geladeira: em miniatura", "Na lista de compras", "/item/Geladeira%3A%20em%20miniatura")])
 
     def test_todas_as_palavras_em_qualquer_ordem(self):

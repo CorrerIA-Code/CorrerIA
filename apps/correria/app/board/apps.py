@@ -159,6 +159,15 @@ LIST_RE = re.compile(r"^- (?:(\d+) × )?(?:(.+): (?=em |sem lista\b|mais barato 
 CHEAP_RE = re.compile(r"mais barato no (.+?), (R\$ \d[\d.]*(?:,\d\d)?)")
 
 
+def cheapest_of(line):
+    """(o preço, a loja) de uma linha do economia_lista (o LIST_RE); None sem preço. O EconomIA escreve primeiro o preço de uma unidade, hoje e nas versões
+    de antes: com mais de uma na lista, o preço diz «cada», e ninguém toma por um total. Um Parecido não é o produto da lista, e a loja diz isso."""
+    found = CHEAP_RE.search(line.group(4))
+    if not found:
+        return None
+    return found.group(2) + (" cada" if line.group(1) else ""), found.group(1).strip() + (" (parecido)" if "; é um parecido" in line.group(4) else "")
+
+
 def _shopping_list(text):
     """Lista de compras: os itens da lista do EconomIA (o economia_lista, em texto: «- 2 × Arroz: …; mais barato no Loja, R$ 5,49»)."""
     if not isinstance(text, str) or not text.strip():
@@ -170,8 +179,8 @@ def _shopping_list(text):
         m = LIST_RE.match(row.strip())
         if not m:
             continue
-        b = CHEAP_RE.search(m.group(4))
-        out.append({"nome": (f"{m.group(1)} × " if m.group(1) else "") + (m.group(2) or m.group(3)).strip(), "valor": f"{b.group(2)} · {b.group(1).strip()}" if b else "",  # O preço primeiro
+        b = cheapest_of(m)
+        out.append({"nome": (f"{m.group(1)} × " if m.group(1) else "") + (m.group(2) or m.group(3)).strip(), "valor": " · ".join(b or ()),  # O preço primeiro
                     "cartao": {"ic": "compras"}})
     return lines._with_more(out)
 

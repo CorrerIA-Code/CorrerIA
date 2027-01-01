@@ -8,16 +8,7 @@ import { leftOf } from "./routine-tools.js";
 
 const PAGE = 300; // cadastros por resposta; o resto, pelo a_partir_de
 
-const NOT_SURE = "a data mudou com as férias, e o CronologIA não tem certeza de qual é o dele: não mexe em nenhum, e a pessoa resolve no próprio calendário";
-
 export const OverviewTools = (Base) => class extends Base {
-  /** O que as férias deixaram em dois dias, ou fora do dia certo, nos calendários: o mesmo que a faixa do Agora diz. */
-  _awayLeft(left) {
-    const item = (x, where) => ({ nome: x.nome, calendario: (this.calendarios().find((c) => c.id === x.cal) || {}).nome || x.cal, [where]: x.sai, vale_em: x.fica, porque: x.duvida ? NOT_SURE : "o calendário não deixou tirar o de antes ao mudar a data das férias" });
-    const [two, one] = [left.filter((x) => x.duvida !== "um"), left.filter((x) => x.duvida === "um")];
-    return { ...(two.length ? { em_dois_dias: two.map((x) => item(x, "sobra_em")) } : {}), ...(one.length ? { fora_do_dia: one.map((x) => item(x, "esta_em")) } : {}) };
-  }
-
   async _resumo(a, ctx, now) {
     const ix = this.index(now);
     const today = startOfDay(now);
@@ -25,7 +16,6 @@ export const OverviewTools = (Base) => class extends Base {
     const out = { agora: `${ymd(now)} ${hm(now)} (${WEEKDAY[now.getDay()]})`, ...dangerSummary(ix.tempo, now.getTime()) };
     const away = cleanAway(this.store.data.app.away);
     if (away && away.to >= ymd(today)) out.ferias = { de: away.from, ate: away.to, agora: ymd(today) >= away.from, regra: "rotinas, tarefas e manutenção pausadas; remédios continuam" };
-    Object.assign(out, this._awayLeft(ix.ferias_sobras || []));
     const { lista: evs, falhas: failures } = await this.eventos(today, addDays(today, 1));
     const comp = evs.filter((x) => !parseKind(x.e.description));
     const owners = this.donos(now);
@@ -165,7 +155,11 @@ export const OverviewTools = (Base) => class extends Base {
       const c = pc && w.find((x) => x.id === pc.id);
       return c ? ` (calendário ${c.nome})` : "";
     };
-    const out = { calendarios: calendarList, cadastrados: registeredItems, pessoas: (ix.people || []).map((x) => (x.pet ? `${x.name} (pet)` : `${x.name}${calOf(x.name)}`)) };
+    const personText = (x) => {
+      const about = [x.pet ? "pet" : "", this._ageOf(x.name, now)].filter(Boolean).join(", ");
+      return `${x.name}${about ? ` (${about})` : ""}${x.pet ? "" : calOf(x.name)}`;
+    };
+    const out = { calendarios: calendarList, cadastrados: registeredItems, pessoas: (ix.people || []).map(personText) };
     if (skip + PAGE < all.length) Object.assign(out, { cadastrados_ao_todo: all.length, proximo: skip + PAGE + 1 });
     out.placar = st ? { participantes: st.participants, demeritos: (this.store.data.app.demerits || []).map((d) => ({ nome: d.title, pontos: d.points })) } : "desligado";
     return json(out);

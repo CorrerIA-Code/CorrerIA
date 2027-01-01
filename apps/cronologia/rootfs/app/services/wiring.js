@@ -19,7 +19,7 @@ import { Tools } from "../ai/tools.js";
 import { VERSION } from "../helpers/version.js";
 import { log } from "../shared/http.js";
 import { screenPath, publishPresence } from "../integrations/presence.js";
-import { regKnown, registry, fetchEvents, readNearby, createEvent, changeEvent, nameOfCal } from "./calendars.js";
+import { regKnown, registry, fetchEvents, createEvent, changeEvent, nameOfCal } from "./calendars.js";
 import { sweep, scanAttachments } from "./attachments.js";
 import { featuresNow, newNow, correriaSync } from "../integrations/correria-file.js";
 import { bringBack, noCopies } from "./swap-data.js";
@@ -91,9 +91,7 @@ export const awayCal = new AwayCal({
   platform: async (cal) => ((await registry()).entities[cal] || {}).platform || null,
   refresh: (cal) => home.refreshCalendar(cal),
   refeito: (cal, uid, ev) => home.como.refeito(cal, uid, ev),
-  ler: (cal, days) => readNearby(cal, days),
 });
-home.sobras = (now) => awayCal.sobras(new Date(now)); // no índice: o que ficou em dois dias
 // Dados › Apagados: o que a tela, o Selecionar e o CorrerIA apagam (pelo changeEvent)
 export const deleted = (home.trocas.apagados = new Deleted({ dir: DATA_DIR, banco: store.banco, log, home, arquivos: files, nome: nameOfCal, dizer: say, options: () => store.data.app }));
 

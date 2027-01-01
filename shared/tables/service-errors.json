@@ -1,6 +1,6 @@
 {
  "name": "service-errors",
- "updated": "2026-12-30",
+ "updated": "2027-01-01",
  "source": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes",
  "about": "Os códigos de erro de fora que pedem uma frase nossa, com o que fazer. whatsapp: os números da API da Meta, em developers.facebook.com, que não deixa robô ler. microsoft: os AADSTS do login. google: os motivos (reason) da API do Google, em grupos, porque a frase muda com o serviço. shopee: os números da Open API de afiliados, que só abre para quem tem a conta. aliexpress: os da API de afiliados, em openservice.aliexpress.com. pacotevicio: os códigos da API de rastreio, em pacotevicio.dev. Um código que não está aqui aparece com a mensagem do próprio serviço e o número.",
  "data": {
@@ -13,7 +13,8 @@
    "131056": "Muitas mensagens para o mesmo número em pouco tempo. Espere um pouco.",
    "131031": "A Meta travou a conta do WhatsApp Business. No WhatsApp Manager, faça o que o aviso da conta pede: verificar a empresa ou pedir uma análise.",
    "368": "A Meta bloqueou o envio temporariamente por violar as regras. Confira o painel da Meta.",
-   "80007": "Limite de envios da Meta atingido. Espere um pouco."
+   "80007": "Limite de envios da Meta atingido. Espere um pouco.",
+   "131042": "A Meta recusou por causa do pagamento. No WhatsApp Manager, confira se a conta tem uma forma de pagamento válida."
   },
   "microsoft": {
    "AADSTS7000218": "No registro do aplicativo, em Autenticação, ligue Permitir fluxos de clientes públicos e tente de novo.",
@@ -38,10 +39,12 @@
   },
   "aliexpress": {
    "InvalidAppKey": "O AliExpress não reconheceu o App Key. Confira em openservice.aliexpress.com › App Management.",
+   "InvalidAppkey": "O AliExpress não reconheceu o App Key. Confira em openservice.aliexpress.com › App Management.",
    "IncompleteSignature": "O AliExpress recusou a assinatura: confira o App Secret.",
    "InvalidSignature": "O AliExpress recusou a assinatura: confira o App Secret.",
    "ApiCallLimit": "O AliExpress pediu para esperar: consultas demais em pouco tempo.",
    "AppCallLimited": "O AliExpress pediu para esperar: consultas demais em pouco tempo.",
+   "AppApiCallLimit": "O AliExpress pediu para esperar: consultas demais em pouco tempo.",
    "InsufficientPermission": "O EconomIA não tem acesso à API de afiliados. Peça em openservice.aliexpress.com.",
    "InvalidApi": "O EconomIA não tem acesso à API de afiliados. Peça em openservice.aliexpress.com."
   },

@@ -53,10 +53,11 @@ def _tool_now(a, cfg, of):
 
 
 def _now_detail(i):
-    """A linha de baixo de um item da lista no agora: «2 unidades · R$ 4,99 · Mercado» (só o que há)."""
+    """A linha de baixo de um item da lista no agora: «2 unidades · R$ 9,98 ao todo · Mercado» (só o que há)."""
     parts = [f'{i["quantidade"]} unidades'] if i.get("quantidade", 1) > 1 else []
-    if i.get("mais_barato"):
-        parts.append(f'{money.qty_price(i["mais_barato"])}{" ao todo" if i["mais_barato"].get("total") else ""} · {i["mais_barato"]["loja"]}{dates.watched_txt(i["mais_barato"], " · ")}')
+    mb = i.get("mais_barato")
+    if mb:
+        parts.append(f'{money.qty_price(mb)}{" ao todo" if mb.get("total") else ""} · {mb["loja"]}{" · parecido" if mb.get("parecido") else ""}{dates.watched_txt(mb, " · ")}')
     return " · ".join(parts)
 
 

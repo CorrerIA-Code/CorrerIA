@@ -5,6 +5,7 @@
 **Mais › Família** traz as **Pessoas e pets**. O **+** abre a **Nova pessoa ou pet**, e um toque na linha abre a janela da pessoa:
 
 - **Tipo** e **Perfil**: mulher, homem, criança, cachorro, gato ou outro pet.
+- **Nascimento**: pode ficar em **Sem data**. Com a data, a IA explica os remédios pela idade da pessoa ou do pet, e as **Vacinas** mostram as doses de cada idade. Na **Conversa**, a IA só vê a data e a idade quando você pergunta das pessoas, dos remédios ou das vacinas.
 - **Calendário**: um compromisso dela vai para ele, no **De quem** do Adicionar e pelo CorrerIA («jantar às 21h10 para a Ana»). Sem escolha, vale o calendário com o nome da pessoa, como «Pessoal (Ana)».
 - **Avisos no celular**: quem não tem celular avisa **Quem cuida** ou uma pessoa.
 - **Cor**: aparece no avatar, nos botões de pessoa e no placar. Sem escolha, vale a cor do calendário da pessoa ou a próxima cor livre. O ResolvIA e o MemorIA usam as mesmas cores.
@@ -23,7 +24,7 @@ Em **Mais › Família**, no cartão **Dias fora**, ligue **Ninguém em casa** e
 - O Agora mostra o cartão das férias: até quando, em que dia estão, o que fica pausado e **Encerrar férias**.
 - Na volta, nada aparece como atrasado por causa dos dias fora.
 
-**No Google** e em outros calendários de fora, que avisam sozinhos, as férias mudam os compromissos de verdade. Cada rotina ou manutenção que se repete termina no dia antes e recomeça no primeiro dia dela depois da volta; o que vence nas férias vai para o dia da volta. Ao encerrar, cancelar ou mudar as datas, o CronologIA traz de volta os dias que deixaram de ser de férias. Fica de fora a rotina que se repete um número de vezes («10 vezes»), e o calendário local do Home Assistant não muda. A série nova é outro compromisso: uma mudança feita à mão num dia só da antiga não passa para ela. Se o calendário não deixar tirar um compromisso do dia de antes, o CronologIA desfaz o novo. Se nem isso der, o Agora diz «ficou em dois dias» e qual apagar, e o CronologIA tenta de novo a cada meia hora. O CronologIA só apaga do calendário o que ele mesmo criou ou mudou de dia. Quando não tem certeza de qual é o dele, ele não mexe em nenhum, e o Agora diz o que ficou e em que dia.
+**No Google** e em outros calendários de fora, que avisam sozinhos, as férias mudam os compromissos de verdade. Cada rotina ou manutenção que se repete termina no dia antes e recomeça no primeiro dia dela depois da volta; o que vence nas férias vai para o dia da volta. Ao encerrar, cancelar ou mudar as datas, o CronologIA traz de volta os dias que deixaram de ser de férias. Fica de fora a rotina que se repete um número de vezes («10 vezes»), e o calendário local do Home Assistant não muda. A série nova é outro compromisso: uma mudança feita à mão num dia só da antiga não passa para ela.
 
 ### Voos nas férias
 
