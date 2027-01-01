@@ -168,18 +168,21 @@ class TestSend(unittest.TestCase):
         self.assertEqual(S.due_time(self.d, AS_9), 2, "o do investimento, às 9h")
         self.assertEqual(S.due_time(self.d, AS_9.replace(hour=18, minute=30)), 2, "o das contas, no horário escolhido")
 
-    def test_o_que_nao_chegou_vai_no_dia_seguinte(self):
+    def test_o_que_nao_chegou_tenta_de_10_em_10_minutos(self):
+        self.d["investimentos"] = [cdb(due_d="2026-12-24")]
         Replacing(self, TIP_NOTICES=A.Notices(fake_ha(failure={"mobile_app_celular_da_ana", "mobile_app_relogio_da_ana"}), fake_ws, lambda *a: None))
         self.assertEqual(S.due_time(self.d, AS_9), 0)
-        self.assertEqual(S.read_json(self.file), {k: {"dia": "2026-12-24", "feitas": {}} for k in ("contas", "investimentos", "testes")})
         Replacing(self, TIP_NOTICES=A.Notices(fake_ha(self.sent), fake_ws, lambda *a: None))
-        self.assertEqual(S.due_time(self.d, AS_9.replace(hour=10)), 0, "não fica tentando de minuto em minuto")
-        self.assertEqual(S.due_time(self.d, AS_9.replace(day=25)), 4)
-        self.assertEqual(self.sent[0][1]["message"], "Hoje: Aluguel, R$ 1.500,00")
-        # Quem recebe sem celular: também espera
+        self.assertEqual(S.due_time(self.d, AS_9.replace(minute=9)), 0, "espera 10 minutos antes de tentar de novo")
+        self.assertEqual(S.due_time(self.d, AS_9.replace(minute=10)), 4, "10 minutos depois, tenta de novo")
+        self.assertEqual(self.sent[0][1]["message"], "Amanhã: Aluguel, R$ 1.500,00")
+        self.assertEqual(self.sent[2][1]["message"], "Hoje: CDB Azul, R$ 5.000,00")
+        self.assertEqual(S.due_time(self.d, AS_9.replace(hour=10)), 0, "entregue, não repete no mesmo dia")
+        # Quem recebe sem celular: espera o dia seguinte
         d = home(account("z", "Gás", 60, "2026-12-26"), conta_aviso_para=["person.beto"], inv_aviso=False)
         self.assertEqual(S.due_time(d, AS_9.replace(day=26)), 0)
         d["ajustes"]["conta_aviso_para"] = ["person.beto", "person.ana"]
+        self.assertEqual(S.due_time(d, AS_9.replace(day=26, minute=10)), 0, "sem celular, fica para o dia seguinte")
         self.assertEqual(S.due_time(d, AS_9.replace(day=27)), 2)
 
     def test_sem_ver_as_pessoas_da_casa_tenta_de_novo(self):
