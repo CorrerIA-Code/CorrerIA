@@ -54,6 +54,15 @@ class BestStore(Scenario):
         self.assertEqual(a["total"], 74.5, "o café com o preço do clube")
         self.assertEqual(a["segunda"]["loja"], "Mercado Sol", "a loja a 9 km (fora do raio) e o Mercado Livre não contam")
 
+    def test_a_economia_e_a_que_sai_mais_barata_com_os_mesmos_itens(self):
+        """Café: 10 e 14, média 12; dois cafés economizam 4. Detergente: 3 e 2, média 2,50; perde 0,50. Ao todo, 3,50 no Mercado Sol."""
+        self.config(lista=[{"produto": "Café Pilão 500 g", "qtd": 2}, {"produto": "Detergente"}], categorias=["mercados"])
+        self.offers(offers_json(lista=[{"produto": "Café Pilão 500 g", "precos": {"mar": 14, "sol": 10}}, {"produto": "Detergente", "precos": {"mar": 2, "sol": 3}}]))
+        m = self.S.list_states()["sensor.economia_melhor_loja"]
+        a = m["attributes"]
+        self.assertEqual((m["state"], a["itens"], a["total"], a["economia"]), ("Mercado Sol", 2, 23, 3.5), "2 × 10 + 3; o Mercado Mar fica em 2 × 14 + 2")
+        self.assertEqual(a["segunda"], {"loja": "Mercado Mar", "total": 30, "itens": 2})
+
     def test_sem_preco_nenhum(self):
         self.config(lista=[{"produto": "Nada"}])
         self.offers({"categorias": [], "lista": []})
