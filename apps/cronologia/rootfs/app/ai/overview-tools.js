@@ -30,9 +30,10 @@ export const OverviewTools = (Base) => class extends Base {
       if (m.who) r.quem = m.who;
       r.situacao = m.state === "tomado" ? "tomado" : m.state === "pulado" ? "pulado" : m.state === "atrasado" ? `atrasado (${m.late_min} min)` : m.state === "agora" ? "na hora" : "mais tarde";
       if (m.taken && m.taken.by) r.marcado_por = m.taken.by;
-      const mi = this._medInfoFrom(m.summary, m.who);
+      const { info: mi, semDono: unowned } = this._medInfoFrom(ix, m.summary, m.who) || {};
       if (mi) {
         r.tem_info_medica = true;
+        if (unowned) r.info_medica_sem_dono = true;
         if (mi.confere === false && mi.aviso_dose) r.aviso_dose = mi.aviso_dose;
       }
       const home = this.atHome(ix, m.summary, m.who);
@@ -130,9 +131,10 @@ export const OverviewTools = (Base) => class extends Base {
       if (c.dose) r.dose = c.dose;
       if (c.alto) r.tocar_no_silencioso = true;
       if (c.kind === "remedio") {
-        const mi = this._medInfoFrom(c.summary, c.who);
+        const { info: mi, semDono: unowned } = this._medInfoFrom(ix, c.summary, c.who) || {};
         if (mi) {
           r.info_medica = mi.resumo;
+          if (unowned) r.info_medica_sem_dono = true;
           if (mi.confere === false && mi.aviso_dose) r.aviso_dose = mi.aviso_dose;
         }
         const home = this.atHome(ix, c.summary, c.who);

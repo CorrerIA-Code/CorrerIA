@@ -743,7 +743,7 @@ export const TOOLS = [
     titulo: "Informações médicas dos remédios",
     grava: false,
     descricao:
-      "As informações médicas salvas nos remédios cadastrados no CronologIA (para que serve, como tomar, efeitos colaterais, cuidados, interações e aviso quando a dose foge do comum). Sem filtro, lista todos os remédios com informações salvas. Use remedio e/ou quem para filtrar.",
+      "As informações médicas salvas nos remédios cadastrados no CronologIA (para que serve, como tomar, efeitos colaterais, cuidados, interações e aviso quando a dose foge do comum). Sem filtro, lista todos os remédios com informações salvas. Use remedio e/ou quem para filtrar. As com sem_dono não dizem para quem foram feitas: avise a pessoa, e nunca as use para um pet.",
     entrada: obj({
       remedio: { type: "string", description: "Nome (ou parte do nome) do remédio." },
       quem: { type: "string", description: "Quem toma (nome da pessoa ou do pet)." },

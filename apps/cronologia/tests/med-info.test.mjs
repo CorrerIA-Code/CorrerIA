@@ -647,6 +647,24 @@ describe("Ferramentas do CorrerIA: informacoes_medicas, resumo e cadastros", () 
       const cPheno = cad.cadastrados.find((c) => c.nome === "Fenobarbital");
       assert.equal(cPheno.info_medica, "Anticonvulsivante de uso contínuo.");
       assert.match(cPheno.aviso_dose, /veterinário/);
+
+      // Guardada sem dizer de quem é: para uma pessoa, diz que não tem dono; para um pet, não vem; com a da própria pessoa, vale a dela
+      const call = async (name, args = {}) => (await toolDef.callFn(name, args, {}, now)).texto;
+      const unowned = { resumo: "Para os ossos.", confere: false, aviso_dose: "Dose alta.", em: "2026-12-17T10:00:00Z" };
+      for (const name of ["Vitamina D", "Fenobarbital", "Cálcio"]) store.setMedInfo(medKey(name), { ...unowned, nome: name, quem: "" });
+      store.deleteMedInfo(medKey("Fenobarbital", "Rex"));
+      home.index.catalog.push({ key: "calendar.saude|u2", kind: "remedio", summary: "Vitamina D", time: "09:00", dose: "1 gota", who: "Ana", rrule: "FREQ=DAILY", next: "2026-12-17", cal: "calendar.saude" });
+      const ofAna = JSON.parse(await call("informacoes_medicas", { quem: "Ana" }));
+      assert.deepEqual(ofAna.remedios.map((x) => [x.remedio, x.sem_dono, x.quem]), [["Dipirona", undefined, "Ana"], ["Vitamina D", true, undefined]], "só a do remédio que ela toma");
+      assert.match(ofAna.nota, /não dizem para quem foram feitas/);
+      assert.match(await call("informacoes_medicas", { quem: "Rex" }), /^Nenhuma informação médica encontrada.*Fenobarbital \(não diz para quem\)/);
+      const today = JSON.parse(await call("resumo")).remedios_hoje;
+      assert.deepEqual(today.map((m) => [m.nome, m.tem_info_medica, m.info_medica_sem_dono, m.aviso_dose]), [["Fenobarbital", undefined, undefined, undefined], ["Vitamina D", true, true, "Dose alta."]]);
+      const listed = JSON.parse(await call("cadastros")).cadastrados;
+      assert.deepEqual(listed.map((c) => [c.nome, c.info_medica, c.info_medica_sem_dono]), [["Fenobarbital", undefined, undefined], ["Vitamina D", "Para os ossos.", true]]);
+      store.setMedInfo(medKey("Vitamina D", "Ana"), { resumo: "A da Ana.", nome: "Vitamina D", quem: "Ana" });
+      assert.deepEqual(JSON.parse(await call("informacoes_medicas", { quem: "Ana", remedio: "Vitamina D" })).remedios.map((x) => [x.resumo, x.sem_dono]), [["A da Ana.", undefined]]);
+      assert.equal(JSON.parse(await call("resumo")).remedios_hoje[1].info_medica_sem_dono, undefined);
     } finally {
       if (typeof store.flush === "function") store.flush();
       fs.rmSync(dir, { recursive: true, force: true });
