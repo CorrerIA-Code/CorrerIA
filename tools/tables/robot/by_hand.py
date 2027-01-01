@@ -50,7 +50,8 @@ STEPS = {
          [("Letras de uma resposta da Alexa", "alexa.letras")], None)]),
     "starting-models": ("o modelo de IA indicado para começar", [
         ("A nota e o preço de cada modelo",
-         ["Abra [o Artificial Analysis](https://artificialanalysis.ai/models) e olhe a nota (**Intelligence Index**) no esforço médio (**medium**).",
+         ["Abra [a tabela de notas do Artificial Analysis](https://artificialanalysis.ai/leaderboards/models): ela põe todos os modelos lado a lado. Olhe a nota (**Intelligence Index**) no esforço médio (**medium**).",
+          "O modelo sem nota (**N/A**) fica fora da disputa: ele não foi medido na versão atual do índice, e uma nota de outra versão não se compara.",
           f"Veja o preço de cada um na [nossa tabela de preços]({SEE.format('ai-prices')}), que o robô mantém em dia.",
           "Em cada empresa, tire da disputa quem tem menos da metade da nota do melhor. Entre os que ficam, o indicado é o de melhor nota pelo preço. Na dúvida entre dois, fica o padrão."],
          [("O padrão de cada empresa", "padrao"), ("Os indicados, com o dia em que cada um entra", "indicados")], None)]),
