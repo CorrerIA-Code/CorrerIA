@@ -210,7 +210,7 @@ describe("a tela", () => {
     const t = Object.assign(new (MealPlanMixin(class {}))(), {
       _data: d, _now: TODAY.getTime(), _compras: true, avisos: [], abertas: [], cheia: false,
       _block: (id) => d.blocks.find((b) => b.id === id), _pagesOf: () => d.pages, _mine: () => true, _fullOn: () => t.cheia, _haptic() {},
-      _openSheet(s, f) { t._sheet = s; t._form = f; }, _openSubSheet(s, f) { t.pai = [t._sheet, t._form]; t._sheet = s; t._form = f; }, _sheetBack() { [t._sheet, t._form] = t.pai; }, _setForm(f) { t._form = { ...t._form, ...f }; },
+      _openSheet(s, f) { t._sheet = s; t._form = f; }, _openSubSheet(s, f) { t.pai = [t._sheet, t._form]; t._sheet = s; t._form = f; }, _sheetBack() { [t._sheet, t._form] = t.pai; }, _subDone() { t._sheetBack(); }, _setForm(f) { t._form = { ...t._form, ...f }; },
       _showToast(x, action) { t.avisos.push(action ? `${x} [${action.label}]` : x); t.acao = action; }, _sheetHead: (name) => html`<h3>${name}</h3>`, _whyNotCame: () => "Sem conexão. Tente de novo.",
       _openPage: (b, p) => t.abertas.push([b, p]), _openWeekShopping: (b) => t.abertas.push(["compras", b.id]),
       _onEvent: (ev) => (d.blocks[0] = ev.block), api: { cardapioDia: async (id, day, x) => ({ ...d.blocks[0], menu: changeMenu(d.blocks[0].menu, day, x, TODAY) }) }, ...o,
@@ -344,11 +344,11 @@ describe("a tela", () => {
     assert.match(text(t._renderMealPlanDay()), /Nenhuma folha escrita neste bloco\./);
     t._pagesOf = () => Array.from({ length: 13 }, (_, i) => ({ id: `folha0000${i}`, text: i ? `Receita ${i}` : "Pão de ló" }));
     assert.match(render(t._renderMealPlanDay()).html, /type="search"/);
-    t._setForm({ q: "pao" });
+    t._setForm({ sheetQ: "pao" });
     assert.match(text(t._renderMealPlanDay()), /Segunda, 28\/12\s*Pão de ló\s*Outro/);
-    t._setForm({ q: "peixe" });
+    t._setForm({ sheetQ: "peixe" });
     assert.match(text(t._renderMealPlanDay()), /Nenhuma folha com «peixe»\./);
-    t._setForm({ q: "" });
+    t._setForm({ sheetQ: "" });
     t.api.cardapioDia = async () => Promise.reject(new Error("x"));
     await t._putOnDay({ page: "folha00001" });
     assert.deepEqual([t._sheet, t._form.busy, t.avisos.at(-1)], ["cardapiodia", false, "Sem conexão. Tente de novo."]);

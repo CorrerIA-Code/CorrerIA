@@ -793,6 +793,8 @@ O que não pode ficar vazio tem a borda na cor do módulo: o nome de uma categor
 
 Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o MemorIA pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
 
+O **Adicionar link** e o dia do **Cardápio da semana** também perguntam, e o **Descartar** volta para a janela de antes.
+
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/palette.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Aparência
