@@ -100,6 +100,7 @@ describe("o que cada aparelho sabe dizer", () => {
   it("a escolha conferida e a frase dela", () => {
     const v = { id: "vacuum.robo", faz: "terminou", modo: "marca", aparelho: " Robô   aspirador ", mais: 1 };
     assert.deepEqual(cleanChoice(v), { id: "vacuum.robo", faz: "terminou", modo: "marca", aparelho: "Robô aspirador" });
+    assert.equal("ligado" in cleanChoice({ id: "switch.cafeteira", faz: "desligou", modo: "marca", aparelho: "Cafeteira", ligado: 50 }), false, "os watts só valem para o que terminou");
     for (const x of [null, "x", { ...v, id: "robo" }, { ...v, faz: "voou" }, { ...v, modo: "" }]) assert.equal(cleanChoice(x), null);
     assert.equal(cleanChoice({ ...v, aparelho: "" }).aparelho, "vacuum.robo");
     assert.deepEqual(cleanChoice({ ...v, estados: ["Fim", "Fim", "unknown", 3, "", "x".repeat(90)] }).estados, ["Fim"]);
