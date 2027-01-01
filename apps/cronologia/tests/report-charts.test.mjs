@@ -208,7 +208,7 @@ test("pdf.js cobre glifos, quebra de palavra longa, paths e alinhamentos", () =>
 });
 
 import { render, click, controls, text } from "./_lit.mjs";
-import { renderCronologiaCharts } from "../frontend/src/screens/reports/charts.js";
+import { gOverdue, renderCronologiaCharts } from "../frontend/src/screens/reports/charts.js";
 import { renderCronologiaReport } from "../frontend/src/screens/reports/charts-report.js";
 import { PALETTE } from "../frontend/src/helpers/util.js";
 
@@ -730,9 +730,16 @@ test("1.195.0: Rotinas atrasadas por cômodo: as atrasadas de agora, por cômodo
   assert.deepEqual(lateByRoom({ ...ix, away: { from: "2026-12-01", to: "2026-12-20" } }, { cals: [home], agora: now }), { frase: "Férias: as rotinas da casa estão paradas.", sinal: "neutro", comodos: [], total: 0 });
   assert.equal(lateByRoom(ix, { cals: ["calendar.outro"], agora: now }), null, "nenhuma rotina com cômodo nesse calendário");
   assert.equal(lateByRoom({}, {}), null, "um índice vazio");
-  // sem a escolha dos calendários: todos; os 8 primeiros
+  // sem a escolha dos calendários: todos; e todos os cômodos, sem parar no oitavo
   const manyList = Array.from({ length: 10 }, (_, i) => ({ kind: "rotina", cal: `calendar.c${i}`, rooms: [`Cômodo ${i}`], yesterday: true }));
-  assert.equal(lateByRoom({ catalog: [{ kind: "manutencao", cal: "calendar.c0", room: "Garagem" }], routines: manyList }).comodos.length, 8);
+  assert.equal(lateByRoom({ catalog: [{ kind: "manutencao", cal: "calendar.c0", room: "Garagem" }], routines: manyList }).comodos.length, 10);
+  // na página e no PDF também, e a lista dos deméritos vem inteira
+  const score = { entries: Array.from({ length: 9 }, (_, i) => point("2026-12-02", "Ana", -5, `Demérito ${i}`)) };
+  const all = cronologiaReportData({ score, scoreOn: true, calendars: [{ entity_id: "calendar.c0", name: "Casa", events: [{ uid: "r", summary: "Varrer", start: "2026-12-02", end: "2026-12-03", description: "#rotina\nCômodo: Cômodo 0" }] }], startYmd: "2026-12-01", endYmd: "2026-12-08", ix: { catalog: [{ kind: "rotina", cal: "calendar.c0", rooms: ["Cômodo 0"] }], routines: manyList.map((r) => ({ ...r, cal: "calendar.c0" })) }, agora: now });
+  const page = render(gOverdue({ _secHead: () => "" }, () => "", all, "cr")).html;
+  const inPdf = cronologiaReportPdf(all, { periodLabel: "Dezembro" }).toString("latin1");
+  for (const { rooms: [name] } of manyList) assert.ok(page.includes(name) && inPdf.includes(name.replace("ô", "\\364")), name);
+  assert.equal(all.demeritos.length, 9);
   // pelo relatório: os calendários dele (o filtro) e o índice
   const rep = cronologiaReportData({ calendars: [{ entity_id: home, name: "Casa", events: [] }], startYmd: "2026-12-01", endYmd: "2026-12-08", ix, agora: now });
   assert.equal(rep.atrasadas.total, 5);
