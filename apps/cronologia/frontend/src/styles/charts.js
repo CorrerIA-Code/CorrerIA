@@ -170,8 +170,7 @@ export const chartsStyles = css`
     align-items: baseline;
     column-gap: 8px;
     min-width: 0;
-    height: 20px;
-    overflow: hidden;
+    min-height: 20px;
   }
   .g-name b {
     flex: 0 1 auto;
@@ -180,9 +179,7 @@ export const chartsStyles = css`
     font-size: 15px;
     font-weight: 600;
     line-height: 20px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
   .g-name small {
     flex: none;
