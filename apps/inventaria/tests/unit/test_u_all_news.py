@@ -510,7 +510,7 @@ class Group(UnitBase):
         self.assertNotEqual(self.key("Câmera Wi-Fi K300"), self.key("Suporte para câmera K300"), "acessório não junta com o aparelho")
 
     def test_sem_codigo_junta_pelo_nome(self):
-        self.assertEqual(self.key("Smart TV 55 polegadas"), self.key("Smart TV 55 polegadas"))
+        self.assertEqual(self.key("Smart TV 55 polegadas"), self.key("SMART TV  55 Polegadas"), "nem a maiúscula nem o espaço a mais contam")
         self.assertEqual(self.key("Caixas de som Bluetooth"), self.key("Caixa de som Bluetooth"))
         self.assertNotEqual(self.key("Smart TV 55 polegadas"), self.key("Smart TV 43 polegadas"))
 
