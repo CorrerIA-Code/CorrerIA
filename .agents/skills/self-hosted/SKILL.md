@@ -50,5 +50,6 @@ site que deve responder igual.
 
 ## Publicar o site, a demonstração e os aplicativos
 
-As ações `demo.yml`, `site.yml` e `android.yml` (`.github/workflows/`), à mão e nessa ordem: o aplicativo leva a demonstração dentro.
+As ações `demo.yml`, `site.yml` e `android.yml` (`.github/workflows/`) saem sozinhas com a publicação: a demonstração a cada versão nova, o site e o aplicativo
+quando a pasta deles muda. O aplicativo leva a demonstração dentro, e espera a nova. À mão, só se a publicação avisar que uma não ligou, nessa ordem.
 A chave que assina o aplicativo só existe nos *secrets*: nunca gere outra.

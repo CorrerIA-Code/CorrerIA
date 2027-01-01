@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: "20 7 * * 1" # toda segunda, com as versões novas dos apps
   workflow_dispatch:
+    inputs:
+      android:
+        description: Montar também os aplicativos do Android, com esta demonstração dentro
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -73,6 +78,19 @@ jobs:
           gh release view demo >/dev/null 2>&1 || gh release create demo --title "CorrerIA - Demo" --latest=false \
             --notes "O CorrerIA em páginas prontas, com pessoas e dados inventados. Feita pela ação CorrerIA - Demo."
           gh release upload demo demo.tar.gz --clobber
+
+  android:
+    name: Then the Android apps
+    needs: keep
+    if: inputs.android
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run android.yml --ref main
 
   deploy:
     name: Deploy to GitHub Pages

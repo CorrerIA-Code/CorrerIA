@@ -96,12 +96,34 @@ class AfterMain(unittest.TestCase):
         self.assertEqual(ci_plan.follows(["site/app/server.mjs"]), ["site.yml"])
         self.assertEqual(ci_plan.follows(["android/phone/src/x.kt", "apps/gerencia/app/x.py"]), ["android.yml"])
         self.assertEqual(ci_plan.follows(["apps/gerencia/app/x.py", "docs/topics/gerencia/x.md", "website/x"]), [])
+        self.assertEqual(ci_plan.follows(["apps/gerencia/app/x.py", "apps/gerencia/config.yaml"]), ["demo.yml"], "versão nova: a demonstração mostra o módulo")
+        self.assertEqual(ci_plan.follows(["android/x.kt", "apps/gerencia/config.yaml"]), ["demo.yml -f android=true"], "o aplicativo leva a demonstração nova dentro")
+        self.assertEqual(ci_plan.follows(["site/demo/x.js", "android/x.kt"]), ["site.yml", "demo.yml -f android=true"])
         self.assertEqual(ci_plan.follows(["site/x"], {"site.yml": 'on:\n  push:\n    branches: [main]\n    paths: ["outra/**"]\n  pull_request:\n    paths: ["site/**"]\n'}), [], "vale o do push")
 
     def test_the_command(self):
         with mock.patch.object(ci_plan, "git", return_value="site/demo/x.js\nREADME.md\n") as git, mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             ci_plan.main(["--follows", "abc"])
         self.assertEqual((git.call_args.args, out.getvalue()), (("diff", "--name-only", "--no-renames", "abc", "HEAD"), "site.yml\ndemo.yml\n"))
+
+    def test_the_action_calls_them(self):
+        """O passo do release.yml rodado de verdade, com um gh de mentira: cada ação com o que ela pede, nada quando não há o que chamar, e a que não liga só avisa."""
+        step = re.search(r"(?ms)^( +)(while read -r -a flow; do\n.*?^\1done < follows\.txt)$", read(os.path.join(ROOT, ".github", "workflows", "release.yml"))).group(2)
+        with tempfile.TemporaryDirectory() as folder:
+            for listed, called, warned in (("site.yml\ndemo.yml -f android=true\n", ["workflow run site.yml --ref main", "workflow run demo.yml -f android=true --ref main"], ""),
+                                           ("\n", [], ""), ("quebra.yml\nsite.yml\n", ["workflow run quebra.yml --ref main", "workflow run site.yml --ref main"], "quebra.yml")):
+                with self.subTest(listed):
+                    with open(os.path.join(folder, "follows.txt"), "w", encoding="utf-8") as f:
+                        f.write(listed)
+                    done = subprocess.run(["bash", "-e", "-c", 'gh() { cat > /dev/null; echo "$*" >> called.txt; [ "$3" != quebra.yml ]; }; : > called.txt\n' + step], cwd=folder, capture_output=True, text=True)
+                    self.assertEqual((done.returncode, read(os.path.join(folder, "called.txt")).splitlines()), (0, called), done.stderr)
+                    self.assertEqual(done.stdout.strip(), f"::warning title=Falta rodar à mão::{warned}" if warned else "")
+
+    def test_the_demo_takes_the_app_along(self):
+        """O release.yml pede «android=true» à demonstração: ela tem de ter esse campo, e de chamar a ação do Android depois de guardar a demonstração nova."""
+        text = read(os.path.join(ROOT, ".github", "workflows", "demo.yml"))
+        self.assertRegex(text, r"(?m)^  workflow_dispatch:\n    inputs:\n      android:\n(?:        .*\n)*        type: boolean\n")
+        self.assertRegex(text, r"(?m)^  android:\n(?:    .*\n)*    needs: keep\n    if: inputs\.android\n(?:    .*\n)*        run: gh workflow run android\.yml --ref main\n")
 
 
 class Registry(unittest.TestCase):

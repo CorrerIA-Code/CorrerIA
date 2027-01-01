@@ -60,7 +60,7 @@ Os gerados e as cópias de `shared/` não vão para o git: o `tools/build.py` os
    visibility › Public), e a ação roda de novo.
 4. Terminou um app, publique: não segure um pronto à espera dos outros. Dá para publicar antes de os testes do GitHub
    terminarem; depois, confira.
-5. O site, a demonstração e os aplicativos saem por outras ações: a skill `self-hosted`.
+5. O site, a demonstração e os aplicativos saem sozinhos logo depois, por outras ações: a skill `self-hosted`.
 
 O `config.yaml` diz também o Home Assistant mais velho em que o app funciona inteiro (`homeassistant: "2025.8.0"`, o primeiro em que a
 IA lê foto e PDF), igual nos 8 e na Instalação do `README.md`: num mais velho, a loja não oferece o app. Nenhum outro arquivo do
