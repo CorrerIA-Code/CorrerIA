@@ -353,7 +353,7 @@ describe("frontend/src/medinfo-ui", () => {
     // _saveMedInfoFromForm: não-remedio ignorado; erro no save não quebra
     await app._saveMedInfoFromForm({ kind: "rotina" });
     failSave = true;
-    await app._saveMedInfoFromForm({ kind: "remedio", title: "Dipirona", medInfoFor: "Dipirona", who: "Ana", perfil: "mulher", medInfo: INFO_WARN });
+    await app._saveMedInfoFromForm({ kind: "remedio", title: "Dipirona", medInfoFor: "Dipirona", medInfoWho: "Ana", who: "Ana", perfil: "mulher", medInfo: INFO_WARN });
     failSave = false;
 
     // erro no fetch do form e no delete
