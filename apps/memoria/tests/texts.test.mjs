@@ -49,9 +49,9 @@ describe("ler um arquivo", () => {
 });
 
 describe("o arquivo que o app exporta volta igual", () => {
-  it("uma folha com um risco de «~~~~» ou um ``` sozinho não junta as seguintes nela", () => {
+  it("uma folha com um risco de «~~~~» ou um ``` sozinho não junta as seguintes nela; o --- do fim da última fica", () => {
     const now = new Date(2026, 10, 8, 10, 0).getTime();
-    const texts = ["Treino\n~~~~~~~\ncorrida", "Receitas\n```\nbolo", "Contas"];
+    const texts = ["Treino\n~~~~~~~\ncorrida", "Receitas\n```\nbolo", "Contas\n---"];
     const data = { blocks: [], pages: texts.map((text, i) => ({ id: `pg00000000${i}`, block: "bloco000001", text, times: [], created: now + i * 60000, updated: now })) };
     assert.deepEqual(readText("a.md", toMarkdown(data, { id: "bloco000001", name: "Vários" }, {})).folhas.map((f) => f.texto), texts);
   });

@@ -87,6 +87,13 @@ describe("as contas", () => {
     d.blocks[0].menu = { "2026-12-27": { txt: "Pizza" } };
     assert.deepEqual(weekItems(d, d.blocks[0], TODAY), []);
   });
+  it("o que já se tem numa receita e falta na outra entra na compra, em qualquer ordem; o que se tem nas duas, não", () => {
+    const sheets = [{ id: "receitaa01", block: "receitas01", text: "Panqueca\n☑ 2 ovos\n☑ Sal\n☐ Farinha" }, { id: "receitab01", block: "receitas01", text: "Omelete\n☐ 3 ovos\n☑ Sal" }];
+    for (const [first, second] of [sheets, [...sheets].reverse()]) {
+      const d = { ...data({ "2026-12-26": { page: first.id }, "2026-12-27": { page: second.id } }), pages: sheets };
+      assert.deepEqual(Object.fromEntries(weekItems(d, d.blocks[0], TODAY).map((i) => [i.nome.toLowerCase(), i.on])), { ovos: true, sal: false, farinha: true });
+    }
+  });
 });
 
 /** A casa de teste com um bloco de receitas. */
