@@ -9,7 +9,7 @@
 // shows the block of the moment for the person who asks, like the Agora of the screen.
 //
 // Each tool: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. callTool() returns {texto, events}.
-import { PERIODS, PAPERS, ahead, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence, fmtDur } from "../services/schedule.js";
+import { PERIODS, ahead, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence, fmtDur } from "../services/schedule.js";
 import { ONLY_WITH, featuresOf, listTools } from "./tool-list.js";
 import { PERIOD_IDS, obj, DATE, BLOCK, SHEET, TIMES, ARCHIVED, OWNER_FIELD, BLOCK_FIELDS, INV_FILTER, STAYS } from "./tool-fields.js";
 import { spokenOf, parseLinks, linksToText, normalizeUrl } from "../helpers/links.js";
@@ -20,6 +20,7 @@ import { useBefore } from "../integrations/expiring.js";
 import { sheetText } from "./chat.js";
 import { CATS_OFF, HIDDEN, NO_NOTEBOOK, OWNERS_OFF, ToolError, UnknownTool, catsOn, has, mineOnly, ownerOf, ownersOn, stays, toNotebook } from "./block-options.js";
 import { changedSinceRead, sawPage, wrotePage } from "./read-pages.js";
+import { color, day, paper, periods, times } from "./field-values.js";
 import { opensText } from "../reports/report.js";
 import { COLORS, MAX_TEXT } from "../data/store.js";
 import { MIMES, correriaFiles } from "../shared/ai-attachments.js";
@@ -581,60 +582,6 @@ function sheetBody(v, field = "texto") {
 function checkSize(text) {
   if (text.length > MAX_TEXT) throw new ToolError(`A folha ficaria grande demais (${text.length} letras; o máximo é ${MAX_TEXT}). Crie outra folha.`);
   return text;
-}
-
-function times(v) {
-  if (v == null) return [];
-  const list = Array.isArray(v) ? v : typeof v === "string" ? v.split(/[\s,;]+/).filter(Boolean) : null;
-  if (!list) throw new ToolError("horarios: uma lista de horários HH:MM.");
-  const out = [];
-  for (const t of list) {
-    const n = normTime(String(t).trim());
-    if (!n) throw new ToolError(`Horário inválido: ${t}. Use HH:MM, como 07:00.`);
-    if (!out.includes(n)) out.push(n);
-  }
-  return out.sort();
-}
-
-function periods(v) {
-  if (v == null) return [];
-  const list = Array.isArray(v) ? v : typeof v === "string" ? v.split(/[\s,;]+/).filter(Boolean) : null;
-  if (!list) throw new ToolError("periodos: uma lista com manha, tarde e noite.");
-  const out = [];
-  for (const p of list) {
-    const k = key(p);
-    if (!PERIOD_IDS.includes(k)) throw new ToolError(`Período inválido: ${p}. Use manha, tarde ou noite.`);
-    if (!out.includes(k)) out.push(k);
-  }
-  return out;
-}
-
-function color(v) {
-  const k = key(v);
-  if (!COLORS.includes(k)) throw new ToolError(`Cor inválida: ${v}. As cores: ${COLORS.join(", ")}.`);
-  return k;
-}
-
-function paper(v) {
-  const k = key(v);
-  if (!PAPERS.includes(k)) throw new ToolError(`Papel inválido: ${v}. Use ${PAPERS.join(", ")}.`);
-  return k;
-}
-
-/** A day: AAAA-MM-DD, DD/MM/AAAA, hoje, ontem or amanhã -> local midnight. */
-function day(v, now, field) {
-  const s = key(v);
-  const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (s === "hoje") return base;
-  if (s === "ontem") return new Date(base.getFullYear(), base.getMonth(), base.getDate() - 1);
-  if (s === "amanha") return new Date(base.getFullYear(), base.getMonth(), base.getDate() + 1);
-  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-  let y, mo, d;
-  if (m) [y, mo, d] = [+m[1], +m[2], +m[3]];
-  else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))) [y, mo, d] = [+m[3], +m[2], +m[1]];
-  const date = m ? new Date(y, mo - 1, d) : null;
-  if (!date || date.getMonth() !== mo - 1 || date.getDate() !== d) throw new ToolError(`${field}: data inválida (${v}). Use AAAA-MM-DD.`);
-  return date;
 }
 
 /** How a block opens by itself, in words ("abre de manhã (05:00) e às 19:30"), or "". */
