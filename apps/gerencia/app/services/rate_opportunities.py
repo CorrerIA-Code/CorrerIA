@@ -419,17 +419,21 @@ def ready_page(name):
 
 def pages_of_banks(d):
     """As páginas de ofertas dos bancos cadastrados: [{banco, url}] (a do banco ou a pronta, sem repetir, até 10) e os
-    nomes dos bancos sem página."""
+    nomes dos bancos sem página ou a partir do 11º com página, que vão para a busca na internet."""
     pages, without, sights = [], [], set()
     for b in d.get("bancos") or []:
         if not isinstance(b, dict) or not str(b.get("nome") or "").strip():
             continue
-        url = clean_url(b.get("ofertas")) or ready_page(b.get("nome"))
+        name = str(b["nome"]).strip()
+        url = clean_url(b.get("ofertas")) or ready_page(name)
         if not url:
-            without.append(str(b["nome"]).strip())
-        elif url not in sights and len(pages) < MAX_PAGES:
-            sights.add(url)
-            pages.append({"banco": str(b["nome"]).strip(), "url": url})
+            without.append(name)
+        elif url not in sights:
+            if len(pages) < MAX_PAGES:
+                sights.add(url)
+                pages.append({"banco": name, "url": url})
+            else:
+                without.append(name)
     return pages, without
 
 

@@ -154,7 +154,10 @@ class TestOffers(unittest.TestCase):
                                 {"banco": "Inter", "url": "https://inter.co/outra"}], "a página do banco vale sobre a pronta; a mesma página uma vez só")
         self.assertEqual(without, ["Banco Lua"])
         many = {"bancos": [{"id": f"b{k}", "nome": f"Banco {k}", "ofertas": f"https://b{k}.exemplo"} for k in range(12)]}
-        self.assertEqual(len(O.pages_of_banks(many)[0]), O.MAX_PAGES)
+        many_pgs, many_without = O.pages_of_banks(many)
+        self.assertEqual(len(many_pgs), O.MAX_PAGES)
+        self.assertEqual(many_without, ["Banco 10", "Banco 11"], "do 11º banco com página em diante, vai para a busca na internet")
+        self.assertEqual(O.banks_for_search(many, {}), ["Banco 10", "Banco 11"])
 
     def test_as_paginas_postas_a_mao_vao_para_o_banco(self):
         d = {"bancos": [{"id": "b1", "nome": "Banco Coral"}, {"id": "b2", "nome": "Nubank"}, {"id": "b3", "nome": "Lua", "ofertas": "https://lua.exemplo/a"}]}

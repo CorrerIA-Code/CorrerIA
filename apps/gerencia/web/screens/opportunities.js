@@ -103,7 +103,10 @@ export function bankPages(d = S.d) {
     if (!name) continue;
     const own = String(b.ofertas || '').trim(), url = OFFERS_URL.test(own) && own.length <= 400 ? own : readyPage(name);
     if (!url) without.push({ id: b.id, nome: name });
-    else if (!sights.has(url) && pages.length < 10) { sights.add(url); pages.push({ banco: name, url }); }
+    else if (!sights.has(url)) {
+      if (pages.length < 10) { sights.add(url); pages.push({ banco: name, url }); }
+      else without.push({ id: b.id, nome: name });
+    }
   }
   return { paginas: pages, sem: without };
 }
