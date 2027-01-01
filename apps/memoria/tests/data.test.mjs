@@ -24,8 +24,8 @@ test("Markdown of a block: its category, whose it is and when it was archived", 
   assert.doesNotMatch(toMarkdown(data, data.blocks[3], data.periods), /Categoria|De quem é|Arquivado/);
   data.blocks[0].owner = "Ana";
   data.blocks[0].archived = new Date(2026, 9, 20, 15, 0).getTime();
-  // archived: it doesn't open by itself
-  assert.match(toMarkdown(data, data.blocks[0], data.periods), /^# Mercado\n\nCategoria: Casa\n\nDe quem é: Ana\n\nArquivado em 20\/10\/2026\n\n## Folha 1/);
+  // archived: the times go along, for the day it comes back
+  assert.match(toMarkdown(data, data.blocks[0], data.periods), /^# Mercado\n\nCategoria: Casa\n\nDe quem é: Ana\n\nArquivado em 20\/10\/2026\n\nAbre sozinho: manhã \(05:00\)[^\n]*\n\n## Folha 1/);
 });
 
 test("the backup (ZIP) brings the categories, the owners and the archived blocks back", async () => {

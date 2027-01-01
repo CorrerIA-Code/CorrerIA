@@ -676,7 +676,7 @@ As folhas e os blocos apagados ficam aqui por 30 dias, ou o tempo que você esco
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
 
 - Um `.zip` ou `.json` do MemorIA, até 500 MB, troca tudo o que existe hoje: os blocos (com de quem é cada um e os arquivados), as categorias, as folhas e os períodos do dia. A IA escolhida e o CorrerIA continuam os daqui. Um arquivo maior: copie o `.zip` para `share/memoria` e use **Ver backups**.
-- Arquivos `.txt` e `.md`, um ou vários de uma vez, entram ao lado do que já existe. Cada arquivo vira um bloco novo, com o nome do título `#` ou do arquivo, e cada título `##`, uma folha. A janela mostra os blocos e as folhas antes. O arquivo de texto que o MemorIA exporta volta com a categoria, de quem é, os horários e a data de cada folha.
+- Arquivos `.txt` e `.md`, um ou vários de uma vez, entram ao lado do que já existe. Cada arquivo vira um bloco novo, com o nome do título `#` ou do arquivo, e cada título `##`, uma folha. A janela mostra os blocos e as folhas antes. O arquivo de texto que o MemorIA exporta volta com a categoria, de quem é, os horários (também os de um bloco arquivado) e a data de cada folha.
 
 ### Versões anteriores
 
