@@ -6,7 +6,6 @@
 - **Informações médicas**: ao trocar o nome do remédio ou quem toma, as de antes saem da janela e não são salvas. Dá para buscar as novas.
 - **Nascimento**: fica na janela da pessoa e do pet, em **Mais › Família**, e é opcional. Com ele, a IA explica os remédios pela idade; a data e o nome de quem toma não vão no pedido. Quem já tinha preenchido nas **Vacinas** não precisa fazer nada.
 - **Informações médicas sem dono**: as guardadas sem dizer de quem são não aparecem mais num pet. Numa pessoa, vêm com um aviso e o botão para buscar as dela.
-- **Férias**: nunca apagam um compromisso seu com o mesmo nome, e não deixam mais dois na agenda. Se o calendário recusar, ou na dúvida, o **Agora** diz o que ficou e em que dia.
 - **Calendário que não responde**: os Gráficos dizem qual é e até que dia contam.
 - **Contar os dias**: continua no compromisso adiado com o CronologIA desligado.
 - **Conversa**: um compromisso das 22:00 à 01:00 termina no dia seguinte, e o cartão diz isso antes de você confirmar.

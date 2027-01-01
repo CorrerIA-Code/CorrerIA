@@ -5,25 +5,6 @@ import { didNotCome } from "../../shared/search.js";
 import { plural, ymd, fromYmd, startOfDay, addDays, dayDiff, dayLabel, dateShort, failedMsg } from "../../helpers/util.js";
 import { icon } from "../../helpers/icon.js";
 
-/** O que as férias deixaram fora do lugar no calendário: [o que houve, por quê, como resolver]. sai e fica: os dias do que sobra e do certo. */
-const LEFT = {
-  recusou: (sai) => [
-    "ficou em dois dias",
-    "O dia mudou por causa dos dias fora, mas o calendário não deixou apagar o de antes. O CronologIA tenta de novo a cada meia hora.",
-    `Para resolver agora, apague o de ${sai} no próprio calendário.`,
-  ],
-  dois: (_sai, fica) => [
-    "ficou em dois dias",
-    "O dia mudou por causa dos dias fora. O CronologIA não tem certeza de qual dos dois é o dele, e não apaga nenhum.",
-    `Para resolver, veja os dois no próprio calendário e apague o que sobra. O dia certo é ${fica}.`,
-  ],
-  um: (sai, fica) => [
-    `ficou em ${sai}`,
-    `O dia mudou por causa dos dias fora. O CronologIA não tem certeza de qual compromisso de ${sai} é o dele, e não mexe em nenhum.`,
-    `Para resolver, mude o certo para ${fica} no próprio calendário.`,
-  ],
-};
-
 export const AwayMixin = (Base) => class extends Base {
   /**
    * Modo férias: a routine that comes back N days after done and a maintenance item are one event that waits
@@ -58,22 +39,6 @@ export const AwayMixin = (Base) => class extends Base {
   /** On vacation today. */
   _awayNow() {
     return this._awayDay(new Date(this._now));
-  }
-
-  /** O que as férias mudaram de dia e o calendário não deixou tirar do dia de antes: o nome, os dois dias e qual apagar. */
-  _renderAwayLeft() {
-    const now = new Date(this._now);
-    const day = (d) => dateShort(fromYmd(d), now);
-    return (this._ix().ferias_sobras || [])
-      .filter((x) => this._visible().some((c) => c.id === x.cal))
-      .map((x) => {
-        const [out, right] = [day(x.sai), day(x.fica)];
-        const [where, says, solve] = (LEFT[x.duvida] || LEFT.recusou)(out, right);
-        return html`<details class="notice-detail time-notice">
-          <summary>${icon("calendar-x")}<span class="av-t">${x.nome} ${where}<small>${x.duvida === "um" ? `O dia certo é ${right}` : `${out} e ${right}`} · ${(this._cal(x.cal) || {}).name || "Calendário"}</small></span>${icon("chevron-down", "av-ch")}</summary>
-          <div class="av-body"><p>${says}</p><p>${solve}</p></div>
-        </details>`;
-      });
   }
 
   /** Agora: on vacation (or about to be), with Encerrar. */

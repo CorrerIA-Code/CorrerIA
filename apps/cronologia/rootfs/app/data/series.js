@@ -237,13 +237,6 @@ export function dataFollows(data, swaps, follows = (k) => followKey(k, swaps)) {
   if (data.folhas) data.folhas = keys(data.folhas); // O Como se faz (integrations/how-to.js)
   if (data.malas) data.malas = keys(data.malas); // Os remédios da viagem (services/travel-medicine.js)
   if (data.carros_dia) data.carros_dia = keys(data.carros_dia); // O dia de cada manutenção do carro (services/cars.js)
-  const ofCal = (cal, uid) => (uid ? follows(`${cal}|${uid}`).replace(/^[^|]*\|/, "") : uid);
-  for (const x of Object.values(data.away_cal || {}).flat()) {
-    // Férias: só sai do calendário o que tem o uid anotado (integrations/away-calendar.js)
-    for (const k of ["uid", "novo", "sobrou"]) if (x[k]) x[k] = ofCal(x.cal, x[k]);
-    if (x.saindo) x.saindo = x.saindo.uid ? { ...x.saindo, uid: ofCal(x.cal, x.saindo.uid) } : ofCal(x.cal, x.saindo);
-    if (x.partes) x.partes = x.partes.map((u) => ofCal(x.cal, u));
-  }
   data.sent = Object.fromEntries(Object.entries(data.sent || {}).map(([k, v]) => (follows(k) === k ? [k, v] : [follows(k), notified(v, k, follows(k))])));
   for (const x of [...data.score.entries, ...data.score.log]) if (x.key) x.key = follows(x.key);
   return data;

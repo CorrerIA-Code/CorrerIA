@@ -44,29 +44,6 @@ describe("o cartão do Agora", () => {
     assert.match(card({ from: "2026-11-16", to: "2026-11-18" }), /Último dia/);
     assert.match(render(new Screen({}, OUT_MARK)._renderAwayBanner()).html, /aria-valuenow="3".*style="width:60%"/s);
   });
-  it("o que ficou em dois dias, porque o calendário não deixou tirar: diz qual apagar, só a quem vê o calendário", () => {
-    const t = new Screen({}, OUT_MARK);
-    t._index_ = { ferias_sobras: [{ cal: "calendar.familia", nome: "Trocar o filtro", sai: "2026-11-17", fica: "2026-11-21" }] };
-    t._ix = () => t._index_;
-    t._cal = (id) => ({ id, name: "Família" });
-    t._visible = () => [{ id: "calendar.familia" }];
-    const said = t._renderAwayLeft().map(text).join(" ");
-    assert.match(said, /Trocar o filtro ficou em dois dias/);
-    assert.match(said, /17 nov e 21 nov · Família/);
-    assert.match(said, /apague o de 17 nov no próprio calendário/);
-    // sem certeza de qual é o do módulo: ele não apaga, e a tela não diz que tenta de novo
-    const inDoubt = (duvida) => {
-      t._index_.ferias_sobras[0].duvida = duvida;
-      return t._renderAwayLeft().map(text).join(" ");
-    };
-    assert.match(inDoubt("dois"), /ficou em dois dias 17 nov e 21 nov · Família .* não apaga nenhum\. .* apague o que sobra\. O dia certo é 21 nov\./);
-    assert.match(inDoubt("um"), /ficou em 17 nov O dia certo é 21 nov · Família .* qual compromisso de 17 nov é o dele, e não mexe em nenhum\. .* mude o certo para 21 nov/);
-    for (const d of ["dois", "um"]) assert.doesNotMatch(inDoubt(d), /tenta de novo/);
-    t._visible = () => [{ id: "calendar.outro" }];
-    assert.deepEqual(t._renderAwayLeft(), []);
-    t._index_ = {};
-    assert.deepEqual(t._renderAwayLeft(), []);
-  });
   it("marcado para depois: a partir de quando e por quanto tempo; o que já passou não aparece", () => {
     assert.match(card({ from: "2026-11-25", to: "2026-11-28" }), /^Ninguém em casa a partir de a partir de .* 4 dias, até .* Cancelar$/);
     assert.match(card({ from: "2026-11-25", to: "2026-11-28", ferias: true }), /^Férias marcadas .* Cancelar férias$/);
