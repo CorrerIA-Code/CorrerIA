@@ -216,6 +216,7 @@ const ANSWERS = {
   Descartar: { do: (c) => taps(c, "Descartar") },
   Salvar: { do: (c) => taps(c, "Salvar") },
   "tocar fora da pergunta": { stays: true, aside: true, do: (c) => taps(c, "continuar") },
+  "o Esc, ou o toque fora de novo": { stays: true, aside: true, do: EXITS["o X, o toque fora e o Esc"] },
   "o Voltar de novo": { aside: true, do: EXITS["o Voltar"] },
 };
 function taps(c, name) {

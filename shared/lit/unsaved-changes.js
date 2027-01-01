@@ -51,10 +51,23 @@ export const StoreMixin = (Base) =>
       return !!(g && this._sheet === g.sheet && this._form && signal(this._form, g.chaves) !== g.sinal);
     }
 
-    /** O X, o Cancelar e o toque fora da janela: com mudança, a pergunta; sem, fecha. */
+    /** O X, o Cancelar, o Esc e o toque fora da janela: com mudança, a pergunta; sem, fecha. Com a pergunta já aberta, o Esc é como tocar fora dela. */
     _requestClose() {
+      if (this._asking()) return this._staysEditing();
       if (this._hasChanged()) return this._askToSave();
       this._closeSheet();
+    }
+
+    /** A pergunta está na tela. */
+    _asking() {
+      return !!this._leaving && this._hasChanged();
+    }
+
+    /** Ficou na janela: a pergunta some, e o link que esperava é esquecido. */
+    _staysEditing() {
+      this._forgetsLink();
+      this._leaving = false;
+      this.requestUpdate();
     }
 
     /** A pergunta aparece. go: o link de fora que espera a resposta. */
@@ -174,11 +187,7 @@ export const StoreMixin = (Base) =>
     _renderLeave() {
       if (!this._leaving || !this._hasChanged()) return nothing;
       return html`<div class="leave-backdrop" @click=${(e) => {
-        if (e.target === e.currentTarget) {
-          this._forgetsLink();
-          this._leaving = false;
-          this.requestUpdate();
-        }
+        if (e.target === e.currentTarget) this._staysEditing();
       }}>
         <div class="leave-box" role="alertdialog" aria-modal="true" aria-labelledby="leave-t">
           <div class="leave-header"><span class="ic">${icon("circle-alert")}</span><h2 id="leave-t">Salvar as mudanças?</h2></div>

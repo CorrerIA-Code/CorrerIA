@@ -111,6 +111,8 @@ describe("2.153.0: o Editar da CronologIA", () => {
       a._forgetsLink = () => forgot++;
       a._chronoClose({ link: true });
       assert.deepEqual(posts.pop(), [{ novo: "fechar", link: true }, "http://casa"]);
+      a._chronoClose({ fora: true });
+      assert.deepEqual(posts.pop(), [{ novo: "fechar", fora: true }, "http://casa"], "o toque fora e o Esc dizem que são eles");
       send({ novo: "continua" });
       assert.deepEqual([forgot, a._sheet], [1, "crono"]);
       send({ novo: "salvo", nome: "Trocar o filtro da geladeira" });
@@ -217,7 +219,7 @@ describe("2.153.0: o Editar da CronologIA", () => {
   it("a tela: o toque numa tarefa espelhada tenta a CronologIA, o X e o Esc fecham por ela, e a janela é larga", () => {
     const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8");
     assert.match(src, /if \(!noCrono && this\._mirrored\(list\.id, item\.uid\) && this\._openCrono\(list, item\)\) return;/);
-    assert.match(src, /if \(this\._sheet === "crono"\) return this\._chronoClose\(why\);/);
+    assert.match(src, /if \(this\._sheet === "crono"\) return this\._chronoClose\(why\.link \? why : \{ fora: true \}\);/);
     assert.match(src, /WIDE_DIALOGS = new Set\(\[[^\]]*"crono"/);
     assert.match(src, /class ResolviaPanel extends (?:\w+\()*QueueMixin\(SaveMixin\(HowToMixin\(ChronoMixin\(DialogMixin\((\w+Mixin\()*StoreMixin\(/);
     assert.match(chronoStyles, /\.sheet\.sheet-cr \{ height: min\(860px, 94dvh\); max-height: 94dvh;/);
