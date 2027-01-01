@@ -71,6 +71,38 @@ describe("juntar: linhas diferentes ficam as duas", () => {
     assert.ok(togetherList > 2500, String(togetherList));
   });
 
+  it("cada um mexe nas suas linhas, com uma intacta entre elas: o que fica é a folha com as mudanças dos dois, e o cursor não sai do lugar", () => {
+    let x = 5;
+    const any = (n) => ((x = (x * 1103515245 + 12345) & 0x7fffffff) >> 8) % n;
+    let seq = 0;
+    const row = () => (any(5) ? `${["", "☐ ", "☑ "][any(3)]}item ${++seq}` : ["", "Leite"][any(2)]);
+    /** O que vira a linha: apagada, com outra embaixo, com outra em cima, aumentada ou com a caixa trocada. */
+    const change = (l) => [() => [], () => [l, `nova ${++seq}`], () => [`nova ${++seq}`, l], () => [`${l} e mais`], () => [l.startsWith("☐") ? l.replace("☐", "☑") : l.replace("☑", "☐")]][any(5)]();
+    for (let n = 0; n < 2500; n++) {
+      const before = Array.from({ length: 1 + any(12) }, row);
+      const sheets = { ana: [], beto: [], both: [] };
+      const moved = []; // [onde a letra estava, onde ela tem de ficar]
+      const size = (l) => l.join("\n").length + (l.length ? 1 : 0);
+      let intact = any(3);
+      before.forEach((l, i) => {
+        const who = any(2) ? "ana" : "beto";
+        const now = intact-- > 0 ? [l] : change(l);
+        if (now.length !== 1 || now[0] !== l) intact = 1 + any(3);
+        else {
+          const col = any(l.length + 1);
+          moved.push([size(before.slice(0, i)) + col, size(sheets.both) + col]);
+        }
+        for (const k of ["ana", "beto"]) sheets[k].push(...(k === who ? now : [l]));
+        sheets.both.push(...now);
+      });
+      const [t, ana, beto, both] = [before, sheets.ana, sheets.beto, sheets.both].map((l) => l.join("\n"));
+      const why = JSON.stringify({ t, ana, beto });
+      assert.deepEqual([doMerge(t, ana, beto), doMerge(t, beto, ana)], [both, both], why);
+      // com linhas iguais na folha, a letra pode ficar na outra igual
+      if (new Set(before).size === before.length) for (const [src, to] of moved) assert.equal(moveCursor(t, both, src), to, `${why} ${src}`);
+    }
+  });
+
   it("uma folha enorme mudada dos dois lados não prende o app", () => {
     const g = Array.from({ length: 6000 }, (_, i) => `linha ${i}`);
     const t0 = performance.now();
