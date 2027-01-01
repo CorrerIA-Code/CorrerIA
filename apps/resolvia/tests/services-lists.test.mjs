@@ -112,3 +112,25 @@ it("a lista que aceita prazo e não aceita notas: apagada a única tarefa, a pr�
   subs[0].onEvent({ items: [] });
   assert.equal(store.noteFor("todo.casa", "Ligar para a escola"), null);
 });
+
+it("a conta do dia 10, paga no dia 2: volta já amanhã, com o prazo; sem controlar prazos, ou com as datas da lista só como informação, volta no dia 10", () => {
+  recurring.now = () => new Date(2026, 10, 2, 9).getTime();
+  const comesBack = () => {
+    const open = { uid: "luz", summary: "Pagar a luz", status: "needs_action" };
+    setTodoState("todo.casa", state(1));
+    subs[0].onEvent({ items: [open] });
+    const r = recurring.setRule({ entity_id: "todo.casa", uid: "luz", summary: "Pagar a luz", tipo: "mes", dia: 10 });
+    subs[0].onEvent({ items: [{ ...open, status: "completed" }] });
+    const at = new Date(r.reopen_at);
+    recurring.clearAll();
+    return [at.getMonth() + 1, at.getDate(), r.next_due];
+  };
+  assert.deepEqual(comesBack(), [11, 3, "2026-11-10"]);
+  store.setAppPrefs({ due_off: true });
+  assert.deepEqual(comesBack(), [11, 10, "2026-11-10"]);
+  store.setAppPrefs({ due_off: null });
+  store.setListPrefs("todo.casa", { dates_info: true });
+  assert.deepEqual(comesBack(), [11, 10, "2026-11-10"]);
+  store.setListPrefs("todo.casa", { dates_info: null });
+  assert.deepEqual(comesBack(), [11, 3, "2026-11-10"]);
+});
