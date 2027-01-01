@@ -119,7 +119,7 @@ def _tool_itinerary(a, cfg, of):
                   + (f"; com o desconto fixo de {', '.join(discounts)}" if discounts else "") + "):")
     missing, nas = restock.names_to_buy(cfg), {info[r]["nome"] for r in stores}
     stale = any(p.get("visto") and p["loja"] in nas for i in export.list_data(cfg, of)[0] if text.norm(i["produto"]) in missing for p in i["precos"])
-    rows += [f'- {info[r]["nome"]}: {t["itens"]} {"item" if t["itens"] == 1 else "itens"}, {money.br_price(t["total"])}' + (f' ({n - t["itens"]} sem preço nela)' if n > t["itens"] else "") for r, t in order[:15]]
+    rows += [f'- {info[r]["nome"]}: {t["itens"]} {"item" if t["itens"] == 1 else "itens"}, {money.br_price(t["total"])}' + (f' ({n - t["itens"]} sem preço nela)' if n > t["itens"] else "") for r, t in order]
     if stale:
         rows.append("Alguns preços são de antes da última busca: o dia de cada um está em economia_lista.")
     lim = month_limit.grocery_limit(cfg)
@@ -144,9 +144,8 @@ def _tool_itinerary(a, cfg, of):
 
 def _tool_store_coupon(a, cfg, of):
     info, is_tracking = export.followed_networks(cfg, of)
-    store = text.norm(a.get("loja") or "")
     networks = [r for r in info if is_tracking(r)] or list(info)
-    network = next((r for r in networks if text.norm(info[r]["nome"]) == store), None) or next((r for r in networks if store and store in text.norm(info[r]["nome"])), None)
+    network = common._match_store(info, networks, a.get("loja"))
     if not network:
         name_list = ", ".join(sorted(info[r]["nome"] for r in networks)[:30]) or "nenhuma"
         raise schema.ToolError((f"Loja não encontrada: {a['loja']}." if str(a.get("loja") or "").strip() else "Falta a loja.") + f" As lojas acompanhadas: {name_list}.")
@@ -240,6 +239,8 @@ def _tool_discount(a, cfg, of):
     else:
         try:
             network, name = common._network_by_name(cfg, of, a.get("loja"), only_followed=False)
+        except common.AmbiguousError:
+            raise
         except schema.ToolError:
             name = text.clipped_text(a.get("loja"), 60)  # Vale para qualquer loja, também a que a busca ainda não trouxe
             if not name or not text.norm(name):

@@ -401,6 +401,7 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
 - As frases vão em toda pergunta à IA, e cada uma gasta um pouco. Quando já somam bastante, o cartão diz quanto. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
 - Dá também para pedir na Conversa: «lembra que a feira é no sábado». A IA guarda depois do seu **Sim**.
+- Sem conexão, o cartão diz isso no lugar das frases, com o **Tentar de novo**.
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
 
@@ -657,7 +658,7 @@ Cada lista que você escolher vira uma planilha no seu Google Drive, sempre a me
 | **Lançamentos** | GerencIA | os lançamentos do ano, uma aba por mês; até março, também os três últimos meses do ano passado |
 | **Investimentos** | GerencIA | cada investimento, com o valor de hoje, o rendimento e o vencimento |
 | **Itens da casa** | InventarIA | os itens, com o cômodo, o valor, a garantia e com quem está; sem os consumíveis |
-| **Lista de compras** | EconomIA | cada produto, com a loja mais barata e o preço da última busca |
+| **Lista de compras** | EconomIA | cada produto, com a loja mais barata e o preço de cada unidade na última busca |
 | **Tarefas** | ResolvIA | as tarefas por fazer, com o prazo; sem as listas ocultas |
 | **Agenda** | CronologIA | os próximos 30 dias; sem as rotinas da casa e sem os remédios |
 

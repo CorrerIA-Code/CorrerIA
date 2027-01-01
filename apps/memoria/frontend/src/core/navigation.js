@@ -146,23 +146,13 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
         return;
       }
     }
-    if (this._overClosed()) return;
+    if (this._overClosed() || this._subLeft()) return;
     // O Voltar numa janela com mudança
-    if (this._sheet && !this._parentSheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._storesPop()) {
+    if (this._sheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._storesPop()) {
       this._popDone();
       return;
     }
     if (this._cam && !(history.state && history.state.rvCam)) this._closeCamera(true);
-    // a window opened from another one (a confirmation): Back returns to that one
-    if (this._parentSheet && !(history.state && history.state.rvSub)) {
-      const parent = this._parentSheet;
-      this._parentSheet = null;
-      if (this._sheet && history.state && history.state.rvSheet) {
-        this._sheet = parent.sheet;
-        this._form = parent.form;
-        this._stores = parent.guarda;
-      }
-    }
     if (this._sheet && !(history.state && history.state.rvSheet)) {
       this._stopVoice();
       this._chatStop();
@@ -211,6 +201,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     this._parentSheet = { sheet: this._sheet, form: this._form, guarda: this._stores }; // e o que ela tinha ao abrir, para perguntar antes de fechar
     this._sheet = sheet;
     this._form = form;
+    this._storeOpened();
     try {
       history.pushState({ ...(history.state || {}), rvSheet: true, rvSub: true }, "");
     } catch {
@@ -220,13 +211,27 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
 
   /** The X, Cancelar, a tap outside and Esc: back to the window under this one, or closed. */
   _sheetBack() {
-    if (this._parentSheet && history.state && history.state.rvSub) history.back();
+    if (this._parentSheet && history.state && history.state.rvSub && !this._hasChanged()) history.back();
     else this._requestClose(); // Com mudança, a pergunta
+  }
+
+  /** Salvou, ou descartou: a janela que abriu de dentro de outra volta para ela, sem perguntar. */
+  _subDone() {
+    this._stores = null;
+    this._sheetBack();
+  }
+
+  /** O Descartar de uma janela que abriu de dentro de outra volta para a de baixo, como o X sem mudança. */
+  _leaveDiscard() {
+    if (!this._parentSheet) return super._leaveDiscard();
+    this._forgetsLink();
+    this._leaving = false;
+    return this._subDone();
   }
 
   /** As janelas com Salvar e o que salva cada uma (o StoreMixin pergunta antes de fechar sem salvar). */
   _storeSave(sheet) {
-    return { block: "_saveBlockSheet", category: "_saveCategorySheet", bulk: "_applyBulk", pagemenu: "_savePageMenu", new: "_saveNew", wifi: "_saveWifiCfg" }[sheet] || null;
+    return { block: "_saveBlockSheet", category: "_saveCategorySheet", bulk: "_applyBulk", link: "_addLink", cardapiodia: "_saveMealPlanDay", pagemenu: "_savePageMenu", new: "_saveNew", wifi: "_saveWifiCfg" }[sheet] || null;
   }
 
   /** Na Nova folha, a mudança é o texto (o colado, o que a IA leu, o escrito); o bloco e as fotos, não. */

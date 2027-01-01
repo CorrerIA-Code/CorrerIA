@@ -23,6 +23,7 @@ import { renderRestock } from "./restock.js";
 import { iaOn } from "./settings-options.js";
 import { CHAT, CHAT_SHOWN, KEY_CHAT } from "./speak.js";
 import { NAME, TEXT } from "../shared/text-sizes.js";
+import { pastedFiles } from "../shared/pasted-files.js";
 
 // Perguntas prontas: as da tela até a pessoa editar (Editar perguntas, guardadas no aparelho); o ✨ abre a qualquer momento
 export var KEY_ASK = 'ofertas-bairro:perguntas';
@@ -280,11 +281,14 @@ export function sendsChat(text, web, ready){
   var fileList = web ? [] : CHAT.arqs;
   if (!text && !fileList.length) return;
   if (CHAT.esperando){ if (web) CHAT.next = text; return; }  // o toque no Vale a pena? ou no Comparar espera a resposta de agora
+  // A pergunta de antes falhou: os arquivos dela, que a IA não chegou a ver, vão com esta. O Vale a pena? é outra coisa, e vai sem eles. Os que foram
+  // recusados não voltam: com eles, toda pergunta seguinte falhava igual
+  var last = CHAT.msgs[CHAT.msgs.length - 1], unseen = !web && last && last.de === 'erro' && !last.recusado ? CHAT.envArqs : [];
   CHAT.msgs = CHAT.msgs.filter(function(m){ return m.de !== 'erro'; });
   var m = web ? {de:'eu', texto:text, web:true} : {de:'eu', texto:text};
   if (fileList.length) m.anexos = fileList.map(function(a){ return a.nome; });
   CHAT.msgs.push(m);
-  CHAT.envArqs = fileList; CHAT.menu = false; CHAT.rapidas = false; CHAT.ed = null;
+  CHAT.envArqs = unseen.filter(function(a){ return !fileList.some(function(b){ return b.b64 === a.b64; }); }).concat(fileList); CHAT.menu = false; CHAT.rapidas = false; CHAT.ed = null;
   if (!web) CHAT.arqs = [];
   if (!web && !ready) $('chatTxt').value = '';
   adjustTxt();
@@ -301,7 +305,7 @@ function asksChat(){
     if (m.anexos) h.anexos = m.anexos;
     return h;
   });
-  // os arquivos vão só com a mensagem em que foram escolhidos (e de novo no Tentar de novo)
+  // os arquivos vão só com a mensagem em que foram escolhidos (e de novo no Tentar de novo, ou na seguinte, se ela falhou)
   var body = {mensagens:hist, tela:ui.view, web:!!myLast().web};
   if (CHAT.envArqs.length) body.anexos = CHAT.envArqs.map(function(a){ return {nome:a.nome, b64:a.b64}; });
   var resp = MODE !== 'addon' ? new Promise(function(ok){ setTimeout(function(){ ok(chatSample()); }, 700); })
@@ -314,7 +318,7 @@ function asksChat(){
     storeChat(); renderChat();
   }).catch(function(err){
     CHAT.esperando = false;
-    CHAT.msgs.push({de:'erro', texto:errorMsg(err)}); renderChat();
+    CHAT.msgs.push({de:'erro', texto:errorMsg(err), recusado:!!err && (err.status === 413 || !!(err.resposta && err.resposta.arquivo_recusado))}); renderChat();
   }).then(function(){ var next = CHAT.next; CHAT.next = ''; if (next) sendsChat(next, true); });
 }
 $('chatForm').addEventListener('submit', function(e){ e.preventDefault(); sendsChat($('chatTxt').value); });
@@ -354,7 +358,7 @@ export function putFiles(l){
 // O Ctrl+V com uma foto ou um PDF na área de transferência anexa como o clipe, até os 6; o texto colado continua indo para a caixa
 document.addEventListener('paste', function(e){
   if (!CHAT.aberto || CHAT.esperando || CHAT.voz !== 'off') return;
-  var l = [].slice.call((e.clipboardData && e.clipboardData.files) || []).filter(function(f){ return /^image\//.test(f.type) || f.type === 'application/pdf'; });
+  var l = pastedFiles(e).filter(function(f){ return /^image\//.test(f.type) || f.type === 'application/pdf'; });
   if (!l.length) return;
   e.preventDefault();
   if (!CHAT.fonte) CHAT.fonte = 'arquivo';

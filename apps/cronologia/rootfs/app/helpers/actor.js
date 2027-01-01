@@ -5,6 +5,7 @@
  * people acting at once never mix.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
+import { NAME } from "../shared/text-sizes.js";
 
 const ctx = new AsyncLocalStorage();
 
@@ -12,4 +13,4 @@ const ctx = new AsyncLocalStorage();
 export const actor = () => ctx.getStore() || {};
 
 /** Runs fn as that actor. */
-export const asActor = (who, fn) => ctx.run({ by: String((who && who.by) || "").slice(0, 40), via: String((who && who.via) || "").slice(0, 20) }, fn);
+export const asActor = (who, fn) => ctx.run({ by: String((who && who.by) || "").slice(0, NAME), via: String((who && who.via) || "").slice(0, 20) }, fn);

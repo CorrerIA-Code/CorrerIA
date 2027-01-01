@@ -7,7 +7,7 @@ import fs from "node:fs";
 import { Home } from "../rootfs/app/services/home.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { cleanItem } from "../rootfs/app/ai/ai.js";
-import { finds, started, known, brDate, daysUntil, dosesOf, ageText, cleanVaccines, brand, nameOf, listNamesOf, toRead, pendingItems, whenText, repeats, summaryOf, sumDays, sumMonths } from "../rootfs/app/services/vaccine-rules.js";
+import { finds, started, known, brDate, daysUntil, dosesOf, ageText, ageMonths, ageWords, birthAhead, cleanVaccines, brand, nameOf, listNamesOf, toRead, pendingItems, whenText, repeats, summaryOf, sumDays, sumMonths } from "../rootfs/app/services/vaccine-rules.js";
 
 const H = "2026-12-26";
 const src = (p, group, today = H) => dosesOf(p, today).filter((d) => d.grupo === group).map((d) => `${d.id} ${d.quando || d.feita}`);
@@ -30,6 +30,24 @@ describe("services/vaccine-rules.js: as datas e os textos", () => {
     assert.deepEqual(["penta:1", "raiva", "nada"].map(nameOf), ["Penta, 1ª dose", "Raiva", ""]);
     assert.ok(toRead().every(([id, name]) => known(id) && name), "cada uma da lista que a IA recebe tem o nome");
     assert.ok(repeats("gripe") && repeats("x3") && !repeats("bcg:1") && !known("x3"));
+  });
+});
+
+describe("services/vaccine-rules.js: a idade", () => {
+  it("em meses completos; no fim do mês e no 29 de fevereiro, o mesmo aniversário das vacinas", () => {
+    const age = (birth, today = H) => ageMonths(birth, today);
+    assert.deepEqual([age(H), age("2026-11-27"), age("2026-11-26"), age("2024-12-27"), age("2024-12-26"), age("1954-03-07")], [0, 0, 1, 23, 24, 873]);
+    assert.deepEqual([age("2027-01-31", "2027-02-27"), age("2027-01-31", "2027-02-28"), age("2024-02-29", "2026-02-28")], [0, 1, 24]);
+    assert.deepEqual([age("2026-12-27"), age(""), age(undefined), age("1954"), age(null)], [null, null, null, null, null], "depois de hoje, ou sem a data");
+  });
+  it("em palavras: meses até os 2 anos", () => {
+    assert.deepEqual([0, 1, 2, 23, 24, 873].map(ageWords), ["menos de 1 mês", "1 mês", "2 meses", "23 meses", "2 anos", "72 anos"]);
+  });
+  it("o nascimento novo depois de hoje é de quem; o que já estava guardado não impede", () => {
+    const people = { Ana: { nasc: "1986-02-10" }, Davi: { nasc: "2027-01-01" }, Beto: {} };
+    assert.equal(birthAhead(people, {}, H), "Davi");
+    assert.equal(birthAhead(people, { Davi: { nasc: "2027-01-01" } }, H), "");
+    assert.deepEqual([birthAhead({ Davi: { nasc: H } }, {}, H), birthAhead(null, undefined, H), birthAhead({ Davi: null }, null, H)], ["", "", ""]);
   });
 });
 
@@ -80,6 +98,7 @@ describe("services/vaccine-rules.js: o calendário", () => {
   it("o pet: a raiva todo ano; o que não é cão nem gato, só as de fora da lista", () => {
     assert.deepEqual(src({ pet: true, vac: { raiva: ["2026-01-10"] } }, "proximas"), ["raiva 2027-01-10"]);
     assert.deepEqual(src({ pet: true }, "conferir"), [`raiva ${H}`]);
+    assert.deepEqual(src({ pet: true, nasc: "2026-12-01" }, "proximas"), ["raiva 2027-03-01"], "o filhote, aos 3 meses");
     assert.deepEqual(dosesOf({ pet: true, perfil: "outro" }, H), []);
   });
   it("sem a data de nascimento não há conta; sem o dia da última, não há próxima", () => {

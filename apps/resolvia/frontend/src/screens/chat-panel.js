@@ -3,6 +3,7 @@
 // Mixed into <resolvia-panel>.
 import { F, has, fold, parseDue, dueInfo, clip, taskOrItem } from "../helpers/util.js";
 import { label } from "../../../rootfs/app/services/repeat-types.js";
+import { splitLong } from "../../../rootfs/app/helpers/long-name.js";
 import { ConversationBase } from "../shared/conversation.js";
 
 const isDone = (item) => item.status === "completed";
@@ -173,13 +174,15 @@ export const ChatMixin = (Base) =>
       if (!a || a.state === "done" || a.state === "doing") return;
       if (a.tipo === "abrir") return void window.abreCaminho.ir(a.caminho, this._screenMap()); // a Conversa fecha e a tela aparece
       const t = a.envio || {}; // o que já foi mandado: sem resposta, outro toque não põe em dobro (o _put do save.js)
+      t.guarda = () => this._setChat({ messages: this._chatState().messages }); // nem depois de recarregar a página no meio
       this._setAction(k, j, { state: "doing", note: "", envio: t });
       const l = this._list(a.lista);
       let ok = false;
       let note = "";
       if (!l) note = "Lista não encontrada.";
       else if (a.tipo === "adicionar") {
-        ok = await this._put(t, l, { summary: a.item, description: "", date: a.prazo || null, time: null });
+        const { name, rest } = splitLong(a.item);
+        ok = await this._put(t, l, { summary: name, description: rest, date: a.prazo || null, time: null });
       } else {
         const item = (l.items || []).find((i) => !isDone(i) && fold(i.summary) === fold(a.item));
         if (!item) note = taskOrItem(l, "Essa tarefa não está mais pendente.", "Esse item não está mais pendente.");

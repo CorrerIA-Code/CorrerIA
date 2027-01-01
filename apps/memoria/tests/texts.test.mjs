@@ -71,9 +71,14 @@ describe("o arquivo que o app exporta volta igual", () => {
     assert.deepEqual(back.pages.map((p) => p.created - when), [0, 1, 2, 3], "no mesmo minuto, na ordem do arquivo");
     assert.deepEqual(s.data.pages.filter((p) => p.block === back.block.id).length, 4);
     const archived = s.saveBlock({ id: b.id, archived: true });
-    const [two] = s.bringTexts([{ nome: "x.md", texto: toMarkdown(s.data, archived, s.data.periods).replace("Categoria: Casa", "Categoria: Outra") }]);
+    const ofArchived = toMarkdown(s.data, archived, s.data.periods);
+    const [two] = s.bringTexts([{ nome: "x.md", texto: ofArchived.replace("Categoria: Casa", "Categoria: Outra") }]);
     assert.equal(new Date(two.block.archived).toDateString(), new Date().toDateString());
-    assert.deepEqual(["category" in two.block, two.block.times], [false, []]);
+    assert.equal("category" in two.block, false);
+    assert.deepEqual([two.block.periods.toSorted(), two.block.times, two.pages[0].times], [["manha", "noite"], ["07:30"], ["09:00", "21:30"]], "o arquivado volta com os horários");
+    // o arquivo exportado antes, sem os horários do arquivado, continua abrindo
+    const [old] = s.bringTexts([{ nome: "y.md", texto: ofArchived.replace(/Abre sozinho: .+\n\n/, "") }]);
+    assert.deepEqual([!!old.block.archived, old.block.periods, old.block.times, old.pages.length], [true, [], [], 4]);
   });
 });
 

@@ -165,6 +165,7 @@ O que dá para fazer depende do calendário, e o CronologIA só mostra os botõe
 - **Se outra pessoa mudou o compromisso** enquanto a sua janela estava aberta, o **Salvar** diz o que mudou: **Ver o novo** abre como está agora, e **Salvar o meu** guarda o que está na sua janela. Se a outra pessoa apagou, **Adicionar de novo** cria com o que você escreveu; num compromisso que se repete, só o dia que estava aberto. Se houver um compromisso parecido, a janela diz qual, e **Ver o dia** abre o dia dele.
 - **Sem conexão**, o **Salvar** avisa na hora, e o que você escreveu fica na janela.
 - **Mudar de calendário** cria uma cópia no novo e apaga a original.
+- **Pela Conversa**, um compromisso que passa da meia-noite, como «festa das 22h à 1h», termina no dia seguinte, e o cartão diz isso antes de você confirmar.
 - **Adicionar e abrir outro** deixa a janela aberta, limpa, no mesmo calendário e no mesmo tipo, para o próximo. Vale também na janela que o CorrerIA abre; no Duplicar, não.
 
 ### Os campos
@@ -216,7 +217,7 @@ As observações só vão com **Com as observações** marcado. Se o compromisso
 Ligue em **Mais › Configurações › Opções › Adicionar**. Num compromisso de hoje em diante, **Contar os dias** mostra 12 figuras, com a do nome do compromisso já escolhida. Daí em diante, o cartão **Contando os dias** aparece no Agora, e uma faixa, no alto da **Tela cheia**.
 
 - As contagens são da casa toda. Quem esconde um calendário não vê as dele.
-- O compromisso mudou de dia ou de nome? A contagem muda junto. Num compromisso que se repete, conta só aquela vez.
+- O compromisso mudou de dia ou de nome? A contagem muda junto, também quando isso aconteceu com o CronologIA desligado. Apagado e criado de novo noutro dia, a contagem o acha pelo nome, se só um compromisso daquele calendário tem esse nome. Num compromisso que se repete, conta só aquela vez.
 - No dia, o cartão diz **É hoje!**. No dia seguinte, a contagem sai sozinha.
 - **Mudar a contagem**, no mesmo compromisso, troca a figura; a lixeira para de contar, com **Desfazer**.
 
@@ -236,7 +237,7 @@ No **Adicionar**:
 
 - **Arquivo .ics**: um convite de e-mail ou a exportação de outra agenda. Fica também em **Mais › Configurações › Dados**.
 
-Você revisa o título, a data e o horário de cada compromisso e escolhe o calendário. Se o calendário recusar algum, ele fica na janela, com o motivo.
+Você revisa o título, a data e o horário de cada compromisso e escolhe o calendário. Se o calendário recusar algum, ele fica na janela, com o motivo. Corrigiu alguma coisa e fechou antes de adicionar? Aparece **Salvar as mudanças?**: **Salvar** adiciona os marcados, e **Descartar** sai sem adicionar.
 
 No Novo de uma **Tarefa**, um **Remédio**, uma **Conta**, uma **Rotina** ou uma **Manutenção**, o **Trazer de mensagem ou foto** lê um item daquele tipo e preenche a janela: o prazo da tarefa; a dose, os horários e por quantos dias do remédio; o valor, o vencimento e a repetição da conta; o horário e os dias da rotina; o intervalo e a última vez da manutenção. O que a mensagem não diz fica como estava. Sem nada daquele tipo, o aviso diz, e o texto fica para você mudar.
 
@@ -443,7 +444,10 @@ Fica no topo do Agora, por pessoa: o horário, o remédio, a dose e o botão **T
 - Tomada, a dose sai da lista. **Tomados (n)** mostra as tomadas, com o horário e quem marcou; tocar no ✓ desfaz.
 - **Pular**, na tela do remédio: a dose não fica atrasada, não avisa e sai da conta do dia. Em **Tomados (n)** ela tem a marca amarela, e tocar nela desfaz.
 - A marcação vale para todos os aparelhos na hora.
-- **Informações médicas**, na ficha e no cadastro: a IA diz para que serve, como tomar ou dar, os efeitos colaterais, os cuidados e o que não misturar, com o perfil, a dose e os horários.
+- **Informações médicas**, na ficha e no cadastro: a IA diz para que serve, como tomar ou dar, os efeitos colaterais, os cuidados e o que não misturar, com o perfil, a idade, a dose e os horários. Mudou o nome para o de outro remédio, ou quem toma? Elas saem da janela: aparecem as que já estavam guardadas daquele remédio para aquela pessoa ou pet ou, se não houver, o **Buscar com a IA**. Se só a dose mudou no nome, elas ficam.
+- **A idade nas informações médicas** vem do **Nascimento**, em **Mais › Família**, na janela da pessoa ou do pet. Sem a data, a IA responde sem saber a idade. Se as informações já estavam guardadas, toque em **Atualizar com a IA** depois de preencher.
+- **O que vai para a IA** quando você busca: o remédio, a dose, os horários, de quanto em quanto tempo ele se repete, as observações, o perfil e a idade. Abaixo de 2 anos, a idade vai em meses. O nome e a data de nascimento de quem toma não vão.
+- **Informações médicas sem dono**: as guardadas sem dizer de quem são aparecem só na ficha das pessoas, com um aviso e o botão **Buscar para** e o nome de quem toma. Num pet, não aparecem. O **Salvar** não dá dono a elas: a pessoa só passa a ter as dela quando busca.
 
 ### Quanto resta do remédio
 
@@ -530,6 +534,7 @@ Escolha o que é, depois **Escolher arquivo** ou **Tirar foto**. Vale PDF, JPG, 
 **Mais › Família** traz as **Pessoas e pets**. O **+** abre a **Nova pessoa ou pet**, e um toque na linha abre a janela da pessoa:
 
 - **Tipo** e **Perfil**: mulher, homem, criança, cachorro, gato ou outro pet.
+- **Nascimento**: pode ficar em **Sem data**. Com a data, a IA explica os remédios pela idade da pessoa ou do pet, e as **Vacinas** mostram as doses de cada idade. Na **Conversa**, a IA só vê a data e a idade quando você pergunta das pessoas, dos remédios ou das vacinas.
 - **Calendário**: um compromisso dela vai para ele, no **De quem** do Adicionar e pelo CorrerIA («jantar às 21h10 para a Ana»). Sem escolha, vale o calendário com o nome da pessoa, como «Pessoal (Ana)».
 - **Avisos no celular**: quem não tem celular avisa **Quem cuida** ou uma pessoa.
 - **Cor**: aparece no avatar, nos botões de pessoa e no placar. Sem escolha, vale a cor do calendário da pessoa ou a próxima cor livre. O ResolvIA e o MemorIA usam as mesmas cores.
@@ -566,7 +571,7 @@ A lista de vacinas de cada pessoa e de cada pet, com o que falta e as próximas.
 
 1. Ligue **Mais › Configurações › Opções › Família › Vacinas**.
 2. Abra **Mais › Família › Vacinas** e toque na pessoa.
-3. Escolha o **Nascimento**. As vacinas da idade aparecem.
+3. Se faltar a data, toque em **Preencher o nascimento**, escolha o **Nascimento** e salve. As vacinas da idade aparecem. A data fica na janela da pessoa, em **Mais › Família**.
 4. Marque as que ela já tomou: uma a uma, com **Já tomou todas** ou com **Ler a caderneta com IA**.
 
 - **Confira na caderneta** tem as que já passaram da idade e não estão marcadas. O toque na dose abre **Quando tomou**, com **Hoje**, **Ontem** e **Outra data**, e também **Tomou, sem o dia** e **Não precisa**.
@@ -802,10 +807,12 @@ Em **Mais › Gráficos**. O **Filtros** tem o **Período** e o **De quem é**. 
 - **Doses de remédio**: um quadrado por dia. Verde com todas no horário, laranja com alguma mais de 30 minutos atrasada, vermelho com alguma esquecida. A dose pulada não conta.
 - **Feito × esperado por mês**: os 12 últimos meses, com quanto das rotinas e manutenções foi feito e quanto dos remédios foi tomado.
 - **Pontos por pessoa** (com o placar ligado).
-- **Rotinas atrasadas por cômodo** (quando alguma tem cômodo): as de agora, com as manutenções vencidas. A frase diz por onde começar. A que tem dois cômodos conta nos dois.
+- **Rotinas atrasadas por cômodo** (quando alguma tem cômodo): as de agora, com as manutenções vencidas. A frase diz por onde começar. A que tem dois cômodos conta nos dois, e aparecem todos os cômodos com alguma atrasada.
 - **Remédios**: cada um, tomadas de previstas.
 
 Os três primeiros vêm de um histórico que o CronologIA guarda: cada dia fechado e o total de cada mês. Fica para sempre e vai no backup; para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. O que você marca depois, até uns 4 meses atrás, acerta o dia. Ele guarda números e o nome de quem fez, nunca o nome dos itens. Com menos de 2 semanas, o gráfico diz quantos dias já tem.
+
+Os dias só entram nesse histórico com todos os calendários lidos, para nenhum número sair pela metade. Quando um não responde, os três gráficos dizem até que dia contam e qual calendário falta: «Conta só até 23/11: o calendário Escola não respondeu». O CronologIA tenta de novo a cada hora, e o resto entra quando ele voltar. Se o calendário não existe mais, tire-o do Home Assistant.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
@@ -815,6 +822,7 @@ Em **Mais › Relatório**, tudo no período: o **Resumo**, os mesmos gráficos 
 
 - **Período**, no **Filtros**: de **Esta semana** a **Último ano**, ou **Outro**, com o **De** e o **Até**. Um período de vários anos demora mais para abrir.
 - **Baixar PDF**, embaixo dos Filtros: sai igual à tela.
+- **Deméritos**, só no Relatório, com o placar ligado e algum no período: todos os que foram marcados e quantas vezes cada um.
 - As rotinas, os remédios e os compromissos dizem quantos foram feitos de quantos até agora, e o que ainda vem aparece à parte: **mais 8 até o dia 31**. Um compromisso conta como realizado depois que acaba. A manutenção e a rotina que volta depois de feita contam no dia em que venceram.
 - Se um calendário não responder, a tela e o PDF dizem qual ficou de fora.
 
@@ -985,6 +993,8 @@ O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, quantos couberem nu
 
 **Adicionar mais**, embaixo dos arquivos, abre o mesmo de novo. No app do Home Assistant no Android, a galeria entrega um arquivo por vez: escolha um e toque em **Adicionar mais**. No computador, o **Ctrl+V** com uma foto ou um PDF copiado também anexa; um texto colado vai para a caixa. Na conversa fica só o nome do arquivo.
 
+As células copiadas de uma planilha entram na caixa como texto.
+
 A IA olha o arquivo para responder e pode propor marcar o compromisso que vê, de um convite ou de um cartão de consulta.
 
 **Falar na Conversa**: com a caixa vazia, o botão redondo da direita é o microfone; quando você escreve, ele vira o Enviar. Ouvindo, ele vira o **Pronto**, e o clipe dá lugar ao **Cancelar**, que para sem mandar nada. Com um arquivo anexado, o **Falar** fica ao lado do **Enviar**, e o que você fala vai junto.
@@ -1045,7 +1055,7 @@ Começa ligada. Desligada, somem o **Falar**, a **Conversa** e, no **Adicionar**
 | Ollama | Roda na sua rede, sem custo e sem mandar nada para fora. Para fotos, use um modelo que entenda imagens, como `qwen2.5vl` ou `gemma3`. |
 
 Para a IA do Home Assistant ler uma foto, o CronologIA copia a foto por alguns segundos para `media/cronologia/ia-temp` e apaga a cópia em seguida. Pelo CorrerIA, a foto vai direto.
-A IA recebe a data e o fuso de hoje, para entender «amanhã» ou «quinta».
+A IA recebe a data e o fuso de hoje, para entender «amanhã» ou «quinta». Nas **Informações médicas** de um remédio, ela recebe também o perfil e a idade de quem toma, sem o nome nem a data de nascimento.
 
 Sem IA configurada, todo o resto funciona, inclusive importar arquivos .ics.
 
@@ -1057,6 +1067,7 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
 - As frases vão em toda pergunta à IA, e cada uma gasta um pouco. Quando já somam bastante, o cartão diz quanto. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
+- Sem conexão, o cartão diz isso no lugar das frases, com o **Tentar de novo**.
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
 
@@ -1397,6 +1408,10 @@ O que não pode ficar vazio tem a borda na cor do módulo: o nome (de um comprom
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/mudancas.webp" width="260" alt="Salvar as mudanças?"></p>
 
 Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o CronologIA pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
+
+Um link que chega com a janela aberta, de um aviso ou do CorrerIA, faz a mesma pergunta e abre depois da resposta. Se você continuar editando, ele não abre.
+
+Numa janela aberta de dentro de outra, como o **Aparelho** da rotina, o **Descartar** volta para a janela de antes, com o que você já tinha escrito nela.
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 

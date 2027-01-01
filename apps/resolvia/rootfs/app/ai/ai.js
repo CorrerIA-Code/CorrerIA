@@ -6,6 +6,7 @@ import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions } from ".
 import { MIMES } from "../shared/ai-attachments.js";
 import { AiBase, coded, withMemories, MATERIAL_ONLY, materialOnly } from "../shared/ai-base.js";
 import { foldTrim } from "../shared/text.js";
+import { LINE_MAX } from "../helpers/long-name.js";
 import { replyOf } from "../shared/chat-text.js";
 import { readInParts } from "../shared/reading-parts.js";
 
@@ -216,7 +217,7 @@ export function cleanItems(raw) {
     // a list number ("1.", "2)") goes, a quantity ("1.5 kg") stays
     let s = v.trim().replace(/^([-*•·▪◦‣–—]|\d+[.)](?!\d)|\[[ xX✓]?\])\s*/, "").trim();
     if (!s) continue;
-    s = s.slice(0, 255);
+    s = s.slice(0, LINE_MAX);
     s = s.charAt(0).toUpperCase() + s.slice(1);
     const key = s.toLowerCase();
     if (seen.has(key)) continue;

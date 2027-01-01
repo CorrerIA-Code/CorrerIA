@@ -305,6 +305,77 @@ describe("1.221.0: trazer de novo o .ics de um calendário não dobra o que já 
     await app._icsCheck();
   });
 
+  // As correções da revisão se perdiam ao fechar, sem a pergunta das outras janelas
+  it("fechar com correções na revisão pergunta: Salvar adiciona, Descartar sai, e a seta volta para as opções; sem correção, fecha", async () => {
+    const app = await open();
+    const sentItems = [];
+    app.api.listEvents = async () => ({ events: [] });
+    app.api.createEvent = async (id, ev) => void sentItems.push(ev.summary);
+    const review = async () => {
+      await app._openImport("pick");
+      await app._onIcsFile(file(ics(event("a", "Consulta", day(3)), event("b", "Vacina do Téo", day(4)))));
+      assert.equal(app._form.step, "review");
+    };
+    const asks = () => /Salvar as mudanças\?/.test(text(app._renderLeave()));
+    const press = (view, name) => controls(view).find((c) => c.text === name || c.aria === name).on.click();
+    await review();
+    app._requestClose();
+    assert.equal(app._sheet, null, "só lido, sem correção: fecha");
+    // o X pergunta; tocar fora da pergunta continua; o Descartar fecha
+    await review();
+    app._setItem(0, { title: "Consulta do Beto" });
+    press(app._renderImportSheet(), "Fechar");
+    assert.deepEqual([app._sheet, asks()], ["import", true]);
+    app._leaving = false;
+    assert.equal(app._form.items[0].title, "Consulta do Beto");
+    app._requestClose();
+    press(app._renderLeave(), "Descartar");
+    assert.deepEqual([app._sheet, sentItems], [null, []]);
+    // a seta também pergunta, e o Descartar dela volta para as opções
+    await review();
+    press(app._renderImportSheet(), "Tirar item");
+    press(app._renderImportSheet(), "Voltar");
+    assert.deepEqual([app._form.step, asks()], ["review", true]);
+    press(app._renderLeave(), "Descartar");
+    assert.deepEqual([app._sheet, app._form.step, asks()], ["import", "pick", false]);
+    app._requestClose();
+    assert.equal(app._sheet, null, "nas opções, fecha sem perguntar");
+    // o Salvar é o Adicionar
+    await review();
+    app._setItem(0, { title: "Consulta do Beto" });
+    app._requestClose();
+    app._form.conferindo = true;
+    const notices = [];
+    app._showToast = (t) => notices.push(t);
+    await app._leaveSave();
+    assert.deepEqual([app._sheet, sentItems, notices.length], ["import", [], 1], "ainda conferindo: avisa e espera");
+    app._form.conferindo = false;
+    app._requestClose();
+    await app._leaveSave();
+    assert.deepEqual([app._sheet, sentItems], [null, ["Consulta do Beto", "Vacina do Téo"]]);
+    // nada marcado: não há o que salvar
+    await review();
+    for (const i of [0, 1]) app._setItem(i, { on: false });
+    app._requestClose();
+    assert.equal(app._sheet, null);
+  });
+  it("aberta de dentro do Novo, o Descartar volta para ele, com o que já estava escrito", async () => {
+    const app = await open();
+    app.api.listEvents = async () => ({ events: [] });
+    app._openForm({});
+    app._setForm({ title: "Aniversário" });
+    await app._openImport("pick", {}, true);
+    await app._onIcsFile(file(ics(event("a", "Consulta", day(3)))));
+    app._setItem(0, { title: "Consulta da Ana" });
+    const { state } = history;
+    history.state = { ...state, rvSheet: true, rvSub: true };
+    app._requestClose();
+    assert.deepEqual([app._sheet, app._leaving], ["import", true]);
+    app._leaveDiscard();
+    history.state = state;
+    assert.deepEqual([app._sheet, app._form.title], ["form", "Aniversário"]);
+  });
+
   it("a rotina que teve um dia tirado e outro mudado vai com a repetição e as exceções", async () => {
     const app = await open();
     const sentItems = [];

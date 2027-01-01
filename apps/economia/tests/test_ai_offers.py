@@ -123,7 +123,7 @@ class Tools(Scenario):
         # os dois leites: cada um, nunca um escolhido
         t = self.uses("preco", produto="leite")
         self.assertIn('"leite" bate com 2 itens da lista: Leite integral; Leite desnatado. Diga o preço de cada um, separado, ou pergunte qual.', t)
-        self.assertIn("Leite integral (na lista, 1 L), da busca de 01/11/2026: Mercado Lume R$ 4,50 (sem tamanho no nome, à parte); Mercado Solaris R$ 5,29.", t)
+        self.assertIn("Leite integral (na lista, 1 L), da busca de 01/11/2026: Mercado Solaris R$ 5,29; Mercado Lume R$ 4,50 (sem tamanho no nome, à parte).", t)
         self.assertIn("Leite desnatado (na lista), da busca de 01/11/2026: Mercado Solaris R$ 5,49.", t)
         self.assertNotIn("condensado", t)
         t = self.uses("preco", produto="ovo")

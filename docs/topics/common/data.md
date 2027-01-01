@@ -141,7 +141,7 @@ Escolha um `.zip` ou `.json` exportado pelo ResolvIA, até 500 MB. O arquivo de 
 **Escolher .ics** traz os compromissos de um .ics (um convite, outra agenda). O que já está no calendário vem desmarcado.
 ###### Só: MemorIA
 - Um `.zip` ou `.json` do MemorIA, até 500 MB, troca tudo o que existe hoje: os blocos (com de quem é cada um e os arquivados), as categorias, as folhas e os períodos do dia. A IA escolhida e o CorrerIA continuam os daqui. Um arquivo maior: copie o `.zip` para `share/memoria` e use **Ver backups**.
-- Arquivos `.txt` e `.md`, um ou vários de uma vez, entram ao lado do que já existe. Cada arquivo vira um bloco novo, com o nome do título `#` ou do arquivo, e cada título `##`, uma folha. A janela mostra os blocos e as folhas antes. O arquivo de texto que o {{nome}} exporta volta com a categoria, de quem é, os horários e a data de cada folha.
+- Arquivos `.txt` e `.md`, um ou vários de uma vez, entram ao lado do que já existe. Cada arquivo vira um bloco novo, com o nome do título `#` ou do arquivo, e cada título `##`, uma folha. A janela mostra os blocos e as folhas antes. O arquivo de texto que o {{nome}} exporta volta com a categoria, de quem é, os horários (também os de um bloco arquivado) e a data de cada folha.
 ###### Só: GerencIA
 Traz de volta um `.zip` ou `.json` exportado pelo GerencIA.
 ###### Só: InventarIA

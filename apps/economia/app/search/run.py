@@ -196,12 +196,13 @@ def fetch():
                 raise settings.SearchError("As lojas e a IA não responderam. " + ("Os preços de antes continuam." if had else "Tente de novo."))
             raise settings.SearchError(failures[0] if failures else "A busca não trouxe resultados.")
         # itens que ninguém achou: uma pergunta só sobre eles
-        still_missing = [n for n in shopping_list.list_names(cfg) if n not in item_list]
+        still_missing, left_out = [n for n in shopping_list.list_names(cfg) if n not in item_list], []
         if still_missing and options.option("itens_sem_preco", cfg):
             state.SEARCH.update({"etapa": f"{len(still_missing)} item(ns) sem preço"})
             try:
                 focused.merge_focused(new_list, partials, focused.focused_search(cfg, still_missing, cats))
                 item_list = results.merge_categories(partials, results.list_departments(cfg))
+                left_out = focused.left_out_notice(cfg, still_missing, cats)
             except settings.SearchError as e:
                 settings.log(f"busca dos itens sem preço: {e}")
         with merge._blend_lock:
@@ -226,7 +227,7 @@ def fetch():
                 "categorias": new_list,
                 "relatorio": report,
             })
-        state.SEARCH["avisos"] = (["Algumas buscas falharam e mantive o resultado anterior: " + " | ".join(failures)] if failures else []) + silent_stores._silent_notice(had) + turns.notice() + map_notice
+        state.SEARCH["avisos"] = (["Algumas buscas falharam e mantive o resultado anterior: " + " | ".join(failures)] if failures else []) + silent_stores._silent_notice(had) + turns.notice() + left_out + map_notice
         settings.log(f"busca concluída com {usage._local_usage.calls} chamada(s) de IA" + (f"; sem preço: {', '.join(report['sem_preco'])}" if report["sem_preco"] else ""))
         right = True
     except settings.SearchError as e:

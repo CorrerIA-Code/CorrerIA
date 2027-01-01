@@ -24,7 +24,7 @@ import { CHECK, INV_BEFORE, SELL, closedTop, icAg, renderList, setSELLUNDO, toas
 import { IC_L, bought, asList, currentList, listObj, listsOn, listName, canPut, byBlocked } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { openRepeat, restockDelete } from "./restock-form.js";
-import { ITINERARY, purchaseList, renderItinerary } from "./route.js";
+import { ITINERARY, limitWithout, purchaseList, renderItinerary } from "./route.js";
 import { asksAllergy, asksHome, asksPhotos, asksGenerics, asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGenericOp, renderLimitOp } from "./settings-extras.js";
 
 // ===== Reposição ===== O que se compra de tempos em tempos (Mais › Reposição): cada item com o seu "A cada" (dias, semanas ou meses). O tempo conta
@@ -139,10 +139,15 @@ export function openLater(){
   var l = ITINERARY && ITINERARY.limite; if (!l) return;
   var itemList = purchaseList(), outside = [], cent = function(v){ return Math.round(v * 100) / 100; };
   var weight = function(x){ return x.d == null ? 0 : x.d > 0 ? 1 : -1; };
-  var its = l.itens.map(function(z){ return {it:z.x.it, v:cent(z.y.v * z.x.n), q:z.x.n, d:durationDays(z.x.it, z.x.r)}; })
+  var its = l.itens.map(function(z){ return {it:z.x.it, v:cent(z.v), q:z.x.n, d:durationDays(z.x.it, z.x.r)}; })
     .sort(function(a, b){ return weight(b) - weight(a) || (weight(a) ? b.d - a.d : 0) || b.v - a.v; });
+  // O que fica é a conta do Roteiro sem os marcados: o frete de uma loja online passa para outro item dela, e só sai com o último
   var foot = function(){
-    var stays = cent(l.soma - outside.reduce(function(s, i){ return s + its[i].v; }, 0)), missing = cent(stays - l.sobra);
+    var now = outside.length ? limitWithout(outside.map(function(i){ return norm(its[i].it.produto); })) : l, stays = now ? now.soma : 0, missing = cent(stays - l.sobra);
+    arr(now && now.itens).forEach(function(z){
+      var i = its.findIndex(function(x){ return norm(x.it.produto) === norm(z.x.it.produto); }), el = i >= 0 && $('purchase-list').children[i];
+      if (el) el.querySelector('.purchase-v').textContent = brl.format(z.v);
+    });
     draw(html`<b>${brl.format(stays)}</b><span>${missing < 0.005 ? 'Cabe no limite' : l.sobra > 0 ? 'Passa ' + brl.format(missing) : 'O limite já ' + (l.sobra < 0 ? 'passou' : 'acabou')}</span>`, $('purchase-tot'));
     $('dep-end').disabled = !outside.length;
   };

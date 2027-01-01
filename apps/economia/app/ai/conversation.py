@@ -51,12 +51,15 @@ def chat_context(screen, cfg=None, of=None):
     if stores:
         rows.append("Lojas acompanhadas: " + "; ".join(
             f'{info[r]["nome"]} ({(info[r]["tipo"] or info[r]["cat"]).lower()}' + (f', {str(round(info[r]["dist"], 1)).replace(".", ",")} km' if isinstance(info[r]["dist"], (int, float)) else "") + ")"
-            for r in stores[:30]) + ".")
+            for r in stores[:30]) + (f"; e mais {len(stores) - 30}" if len(stores) > 30 else "") + ".")
     order, n_list, _ = offers.totals_by_store(cfg, of, only_missing=True)
     if order:
         rows.append(f"Total {'do que falta comprar' if n_list < len(items) else 'da lista'} em cada loja física (os itens com preço nela, de {n_list}; com a quantidade; o clube só onde é sócia):")
         rows += [f'- {info[r]["nome"]}: {t["itens"]} {"item" if t["itens"] == 1 else "itens"}, {money.br_price(t["total"])}' + (f', {money.br_price(t["economia"])} a menos que a média' if t["economia"] > 0.005 else "")
                    for r, t in order[:10]]
+        if len(order) > 10:
+            left = len(order) - 10
+            rows.append(f"E mais {left} {'loja' if left == 1 else 'lojas'}, com o total no Roteiro.")
     raws = {text.norm(config.name_of_item(i)): i for i in cfg.get("lista") or [] if config.name_of_item(i)}
     ready = {x["id"]: str(x["nome"]) for x in cfg.get("listas") or [] if isinstance(x, dict) and x.get("id") and x.get("nome")} \
         if (cfg.get("opcoes") or {}).get("listas") is True else None
@@ -80,11 +83,12 @@ def chat_context(screen, cfg=None, of=None):
                 at = [ready[x] for x in (uncooked.get("listas") or []) if x in ready] if isinstance(uncooked, dict) else []
                 parts.append("em " + " e ".join(at) if at else "sem lista")
             if i["mais_barato"]:
-                other_items = ", ".join(f'{p["loja"]} {money.br_price(p["preco"])}{dates.watched_txt(p, " ")}' for p in [p for p in i["precos"] if p is not i["mais_barato"] and not p.get("site_novo")][:5])
-                parts.append(f'mais barato no {i["mais_barato"]["loja"]} por {money.br_price(i["mais_barato"]["preco"])}{dates.watched_txt(i["mais_barato"])}'
+                mb = i["mais_barato"]
+                other_items = ", ".join(f'{p["loja"]} {money.qty_price(p)}{money.similar_txt(p)}{dates.watched_txt(p, " ")}' for p in [p for p in i["precos"] if p is not mb and not p.get("a_parte")][:5])
+                parts.append(f'{"só há um parecido, no" if mb.get("parecido") else "mais barato no"} {mb["loja"]} por {money.qty_price(mb, i["quantidade"])}{dates.watched_txt(mb)}'
                               + (f" (também {other_items})" if other_items else ""))
             elif not site_age.new_sites_txt(i):
-                parts.append("sem preço na última busca")
+                parts.append(tastes.no_price_txt(i))
             if site_age.new_sites_txt(i):
                 parts.append(site_age.new_sites_txt(i))
             if free_of_charge.get(text.norm(i["produto"])):
@@ -239,7 +243,7 @@ def chat_files(datum):
             except ValueError:
                 raw = b""
         if not raw or len(raw) > 15 * 1024 * 1024:
-            raise settings.SearchError("Um dos arquivos não abriu. Use uma foto JPG ou PNG, ou um PDF de até 15 MB.")
+            raise settings.FileError("Um dos arquivos não abriu. Use uma foto JPG ou PNG, ou um PDF de até 15 MB.")
         kind = m.group(1)
         name = " ".join(str(a.get("nome") or "").split())[:NAME] or ("arquivo.pdf" if kind == "application/pdf" else "foto.jpg")
         out.append((raw, kind, name))

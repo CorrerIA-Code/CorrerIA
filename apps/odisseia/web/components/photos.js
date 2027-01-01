@@ -3,6 +3,7 @@ import { render } from "../core/render.js";
 import { S } from "../core/state.js";
 import { toast } from "../shared/toast.js";
 import { $ } from "./icons.js";
+import { pastedFiles } from "../shared/pasted-files.js";
 
 // a foto: diminuída para 1600 px em JPEG (o que a IA lê bem), e a miniatura de 96 px para a conversa
 export function shrink(img, max, q) {
@@ -32,7 +33,7 @@ export function readPhotoList(files) {
 document.addEventListener('paste', ev => {
   const t = $('#conv-text');
   if (!t || t.disabled || S.ch.enviando) return;
-  const photos = Array.from((ev.clipboardData && ev.clipboardData.files) || []).filter(f => /^image\//.test(f.type));
+  const photos = pastedFiles(ev).filter(f => /^image\//.test(f.type));
   if (!photos.length) return;
   ev.preventDefault();
   readPhotoList(photos);

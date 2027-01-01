@@ -14,7 +14,7 @@ import { loadsBackups, loadsVersions } from "./backups.js";
 import { loadsFuel, jsonResponse, noResponse, noResponseTxt, setCOMBERROR } from "./fuel.js";
 import { INTEG, loadsShopee, quotasChartHtml, hasQuotas } from "./integrations.js";
 import { renderReport } from "./report.js";
-import { loadsDirect } from "./settings-options.js";
+import { loadsDirect, loadsMemory } from "./settings-options.js";
 
 // Mais › Gráficos e Mais › Relatório. O servidor faz as contas e o desenho (graficos.py: a tela, o PDF e a ferramenta indicadores do CorrerIA saem
 // das mesmas funções) e manda o SVG pronto. Abrir de novo não pisca: o que está à vista fica, apagado depois de 150 ms (aria-busy), até chegar o
@@ -62,7 +62,7 @@ document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-tenta]'); if (!b) return;
   var q = b.dataset.tenta;
   if (q === 'graficos'){ GR = null; loadsCharts(); } else if (q === 'diretas') loadsDirect(); else if (q === 'integ') loadsShopee(true);
-  else if (q === 'backups') loadsBackups(); else if (q === 'versoes') loadsVersions(); else { setCOMBERROR(''); loadsFuel(false); }
+  else if (q === 'backups') loadsBackups(); else if (q === 'versoes') loadsVersions(); else if (q === 'memoria') loadsMemory(); else { setCOMBERROR(''); loadsFuel(false); }
 });
 function renderReading(){
   ['gr-body', 'report-body'].forEach(function(id){

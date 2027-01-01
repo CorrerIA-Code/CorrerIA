@@ -19,6 +19,7 @@ O que dá para fazer depende do calendário, e o CronologIA só mostra os botõe
 - **Se outra pessoa mudou o compromisso** enquanto a sua janela estava aberta, o **Salvar** diz o que mudou: **Ver o novo** abre como está agora, e **Salvar o meu** guarda o que está na sua janela. Se a outra pessoa apagou, **Adicionar de novo** cria com o que você escreveu; num compromisso que se repete, só o dia que estava aberto. Se houver um compromisso parecido, a janela diz qual, e **Ver o dia** abre o dia dele.
 - **Sem conexão**, o **Salvar** avisa na hora, e o que você escreveu fica na janela.
 - **Mudar de calendário** cria uma cópia no novo e apaga a original.
+- **Pela Conversa**, um compromisso que passa da meia-noite, como «festa das 22h à 1h», termina no dia seguinte, e o cartão diz isso antes de você confirmar.
 - **Adicionar e abrir outro** deixa a janela aberta, limpa, no mesmo calendário e no mesmo tipo, para o próximo. Vale também na janela que o CorrerIA abre; no Duplicar, não.
 
 ### Os campos
@@ -70,6 +71,6 @@ As observações só vão com **Com as observações** marcado. Se o compromisso
 Ligue em **Mais › Configurações › Opções › Adicionar**. Num compromisso de hoje em diante, **Contar os dias** mostra 12 figuras, com a do nome do compromisso já escolhida. Daí em diante, o cartão **Contando os dias** aparece no Agora, e uma faixa, no alto da **Tela cheia**.
 
 - As contagens são da casa toda. Quem esconde um calendário não vê as dele.
-- O compromisso mudou de dia ou de nome? A contagem muda junto. Num compromisso que se repete, conta só aquela vez.
+- O compromisso mudou de dia ou de nome? A contagem muda junto, também quando isso aconteceu com o CronologIA desligado. Apagado e criado de novo noutro dia, a contagem o acha pelo nome, se só um compromisso daquele calendário tem esse nome. Num compromisso que se repete, conta só aquela vez.
 - No dia, o cartão diz **É hoje!**. No dia seguinte, a contagem sai sozinha.
 - **Mudar a contagem**, no mesmo compromisso, troca a figura; a lixeira para de contar, com **Desfazer**.

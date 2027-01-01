@@ -31,6 +31,7 @@ export const OtherAppMixin = (Base) =>
         } else if (says === "adicionado") wrote();
         else if (says === "salvo") (wrote(), this._otherEnd(o));
         else if (says === "fechou") this._otherEnd(o);
+        else if (says === "continua") this._forgetsLink();
       };
       window.addEventListener("message", o.ouve);
       o.tempo = setTimeout(() => {
@@ -70,16 +71,24 @@ export const OtherAppMixin = (Base) =>
       this.requestUpdate();
     }
 
-    /** Pede à janela do outro app que feche; antes do pronto, fecha direto. */
-    _otherClose() {
+    /**
+     * Pede à janela do outro app que feche; antes do pronto, fecha direto. link: um link espera, e ela diz se a pessoa ficou («continua»). fora: foi o
+     * toque fora ou o Esc; com a pergunta dela aberta, a pessoa continua editando.
+     */
+    _otherClose({ link = false, fora: outside = false } = {}) {
       const o = this._outro;
       const board = this._otherBoard();
-      if (o.pronto && board && board.contentWindow) board.contentWindow.postMessage({ novo: "fechar" }, location.origin);
+      if (o.pronto && board && board.contentWindow) board.contentWindow.postMessage({ novo: "fechar", ...(link === true ? { link } : {}), ...(outside ? { fora: true } : {}) }, location.origin);
       else this._otherEnd(o);
     }
 
-    _requestClose() {
-      return this._sheet === "outro" && this._outro ? this._otherClose() : super._requestClose();
+    /** A janela do outro app pergunta por ela. */
+    _asksItself() {
+      return this._sheet === "outro" && !!this._outro;
+    }
+
+    _requestClose(why = {}) {
+      return this._sheet === "outro" && this._outro ? this._otherClose(why.link ? why : { fora: true }) : super._requestClose();
     }
 
     /** O Voltar com a janela do outro app aberta: a entrada volta (o quadro não tem uma dele) e só ela fecha. */

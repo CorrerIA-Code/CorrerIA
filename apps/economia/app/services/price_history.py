@@ -3,10 +3,10 @@ import os
 from datetime import datetime
 
 from services import price_rhythm
-from data import config, documents, export, files as data_files
+from data import config, documents, files as data_files
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import price_drop, restock, shopping_list
+from services import cheapest, restock, shopping_list
 from services.number_options import number
 import settings
 from shared import safe_files
@@ -22,7 +22,10 @@ def note_prices(cfg=None, of=None, today=None):
     não respondeu e o do item que não foi buscado são de outro dia."""
     when, today = (datetime.fromisoformat(f"{today}T12:00").astimezone().isoformat(), today) if today else (dates.now(), dates.today_br())
     of = dict((data_files.read_json(settings.OFFERS, {}) or {}) if of is None else of, gerado_em=when)
-    items = [dict(i, mais_barato=price_drop._cheapest_now(i), precos=[p for p in i["precos"] if not p.get("visto")]) for i in export.list_data(cfg, of)[0]]
+    book, items = cheapest.house_prices(cfg, of), []
+    for prod in filter(None, map(config.name_of_item, book.cfg.get("lista") or [])):
+        rows = book.ranked(prod, usual=True)  # uma unidade, no tamanho de sempre: o histórico compara os dias
+        items.append({"produto": prod, "mais_barato": next(iter(cheapest.seen_now(rows)), None), "precos": [r for r in rows if not r.get("visto")]})
     with safe_files.lock(DAY_PRICES):  # ler, mudar e gravar de uma vez só
         return _note_prices(items, today)
 
@@ -38,8 +41,10 @@ def _note_prices(items, today):
         h = hist.get(k) if isinstance(hist.get(k), dict) else {}
         days = h.get("dias") if isinstance(h.get("dias"), dict) else {}
         already = days.get(today)
-        # O de hoje era de um site que se soube novo só depois: sai, e entra o menor dos outros
-        if isinstance(already, list) and len(already) > 1 and any(p.get("site_novo") and str(p.get("loja") or "")[:60] == already[1] for p in i.get("precos") or [] if isinstance(p, dict)):
+        prices = [p for p in i.get("precos") or [] if isinstance(p, dict)]
+        # O de hoje era de um site que se soube novo só depois, ou de um Parecido, e agora há o produto certo: sai, e entra o menor dos outros
+        outside = {str(p.get("loja") or "")[:60] for p in prices if p.get("site_novo") or p.get("parecido") and not (mb or {}).get("parecido")}
+        if isinstance(already, list) and len(already) > 1 and already[1] in outside:
             already, changed = None, True
             del days[today]
             if not days:
@@ -49,7 +54,7 @@ def _note_prices(items, today):
         if isinstance(already, list) and already and money.number(already[0]) and already[0] <= mb["preco"]:
             continue
         # E a média das lojas do mesmo tamanho (sem os à parte), para a Economia de verdade dos Gráficos
-        cmp_ = [money.number(p.get("preco")) for p in i.get("precos") or [] if isinstance(p, dict) and not p.get("a_parte") and money.number(p.get("preco"))]
+        cmp_ = [money.number(p.get("preco")) for p in cheapest.right_ones(prices) if money.number(p.get("preco"))]
         days[today] = [round(float(mb["preco"]), 2), str(mb.get("loja") or "")[:60]] + ([round(sum(cmp_) / len(cmp_), 2)] if len(cmp_) > 1 else [])
         hist[k] = {"nome": str(i["produto"])[:NAME], "dias": {d: days[d] for d in sorted(days)[-keep:]}}
         changed = True

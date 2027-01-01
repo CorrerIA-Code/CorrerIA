@@ -162,9 +162,9 @@ def _economia(use, key, today):
     for row in str(use("lista", {})).splitlines():
         m = apps.LIST_RE.match(row.strip())
         if m:
-            name, b = (m.group(2) or m.group(3)).strip(), apps.CHEAP_RE.search(m.group(4))
+            name, b = (m.group(2) or m.group(3)).strip(), apps.cheapest_of(m)
             out.append(({"nome": name}, {"nome": name, "caminho": _one(name, "item"),
-                                         "diz": _merge("Na lista de compras", m.group(1) and f"{m.group(1)} unidades", b and f"{b.group(2)} no {b.group(1).strip()}")}))
+                                         "diz": _merge("Na lista de compras", m.group(1) and f"{m.group(1)} unidades", b and " no ".join(b))}))
     return out
 
 

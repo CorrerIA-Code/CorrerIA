@@ -245,7 +245,7 @@ export function toolList(on) {
       {
         nome: "consertos",
         titulo: "Quem consertou",
-        descricao: "Os consertos e serviços de fora da casa (Mais › Consertos): quem fez, o quê, em que dia, quanto cobrou e até quando vai a garantia do serviço, do mais novo para o mais antigo. O telefone fica só no ResolvIA (tem_telefone diz se há um). Use quando algo quebrar de novo ou para saber quem chamar.",
+        descricao: "Os consertos e serviços de fora da casa (Mais › Consertos): quem fez, o quê, em que dia, quanto cobrou e até quando vai a garantia do serviço, do mais novo para o mais antigo. Mostra até 60: mais_antigos_fora_daqui diz quantos faltaram, e com texto você acha o resto. O telefone fica só no ResolvIA (tem_telefone diz se há um). Use quando algo quebrar de novo ou para saber quem chamar.",
         entrada: obj({ texto: { type: "string", description: "Só os que têm isto no nome, no serviço ou no equipamento." }, so_na_garantia: { type: "boolean" } }),
         grava: false,
       },

@@ -1,4 +1,5 @@
 """Preços, quantidades e descontos."""
+import math
 import re
 
 from helpers import text_economia as text
@@ -93,6 +94,16 @@ def discount_pct(cfg, network, name=None):
     return 0
 
 
+def half_up(cents):
+    """Centavos inteiros: o meio sobe, como na tela (o round do Python vai para o par, e 7,275 virava 7,27)."""
+    return math.floor(cents + 0.5)
+
+
+def discounted(price, pct):
+    """O preço com o desconto fixo da loja, a conta do withDiscount da tela: em centavos inteiros, para o meio centavo ser meio mesmo."""
+    return half_up(half_up(price * 100) * (10000 - half_up(pct * 100)) / 10000) / 100
+
+
 def store_value(cfg, network, v, partner=False, name=None):
     """O valor_total com o desconto fixo da loja: sai do preço, o frete fica."""
     total = total_value(v, partner)
@@ -100,7 +111,28 @@ def store_value(cfg, network, v, partner=False, name=None):
     if not total or not pct:
         return total
     shipping = (shipping_ok(v.get("frete")) or 0) if isinstance(v, dict) else 0
-    return round((total - shipping) * (1 - pct / 100) + shipping, 2)
+    return round(discounted(round(total - shipping, 2), pct) + shipping, 2)
+
+
+def cost_of(total, v, n=1):
+    """Quanto dão n unidades nesta loja, a conta do costOf da tela: online, o frete é um só por pedido, e não um por unidade (o total é o de uma,
+    com o frete dela)."""
+    return round(total * n - ((shipping_ok(v.get("frete")) or 0) if isinstance(v, dict) else 0) * (n - 1), 2)
+
+
+def qty_price(p, n=0):
+    """O preço de uma loja na lista: o das unidades todas (o total do list_data), ou o de uma, quando é uma só. Com n, diz de quantas."""
+    return br_price(p.get("total") or p["preco"]) + (f" as {n} unidades" if n and p.get("total") else "")
+
+
+def unit_price(p, n=1):
+    """O preço de cada uma, com a parte dela do frete, que é um só no pedido (o eachOf da tela)."""
+    return half_up(half_up(p["total"] * 100) / n) / 100 if p.get("total") else p["preco"]
+
+
+def similar_txt(p):
+    """Num Parecido, diz que é um: a loja não tem o produto certo."""
+    return " de um parecido" if p.get("parecido") else ""
 
 
 # O Buscar o preço a cada, o Encontrar lojas a cada e o Procurar os benefícios a cada (comb_cada, lojas_cada e ben_cada), em dias; 0 é

@@ -50,7 +50,7 @@ A partir de 1000 pixels de largura, a barra de baixo vira a barra lateral, com a
 
 O **⋯** da folha tem o horário próprio, mover para outro bloco, **Adicionar link**, copiar o texto, **Wi-Fi da visita**, **Versões desta folha** e apagar. Com algum item marcado, também **Limpar marcados**, com **Desfazer**. A folha apagada fica em **Mais › Configurações › Dados › Apagados**.
 
-**Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O MemorIA guarda uma versão quando a folha muda depois de uma hora parada e sempre que a IA troca o texto. Nenhuma sai.
+**Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O MemorIA guarda uma versão quando a folha muda depois de uma hora parada e sempre que a IA troca o texto. Se você mudou a folha depois que a IA leu, ela é avisada e lê de novo antes de trocar o texto inteiro: o que você escreveu não se perde. Nenhuma sai.
 
 ### Caixas de marcar e Pronto
 
@@ -158,7 +158,7 @@ A tela **Blocos** é a estante. O **+** da barra de baixo cria um bloco, e o lá
 - **Filtros**: **De quem é** e **Categoria**. Começa fechado no celular e aberto no computador. Se nenhum bloco passa, a tela tem o **Limpar filtros**.
 - **Agrupar por**: **Categoria** (de início, com categorias), **De quem é**, **Horário** (o bloco que abre em mais de um período aparece em cada um) ou **Nenhum**.
 - **Ver como**: **Capas** ou **Lista**, com uma linha por bloco: a cor, o nome, as folhas, de quem é e quando abre.
-- **Selecionar**, na **Lista** (ou segure o dedo num bloco), marca vários. **Alterar** muda a **Categoria** e o **De quem é** de todos, cada um começando em **Manter**, com **Desfazer**. O **X** ou o Voltar saem.
+- **Selecionar**, na **Lista** (ou segure o dedo num bloco), marca vários. **Alterar** muda a **Categoria** e o **De quem é** de todos, cada um começando em **Manter**, com **Desfazer**. Se a conexão cair no meio, o aviso diz quantos mudaram, e o **Desfazer** devolve esses. O **X** ou o Voltar saem.
 - **Seu dia**, no fim, traz os horários de hoje dos blocos da tela, com o de agora marcado. Toque num deles para abrir.
 
 O aparelho lembra todas as escolhas.
@@ -221,7 +221,7 @@ Os arquivados ficam em **Arquivados**, fechado no fim da tela **Blocos**. Abra u
 
 Em **Mais › Categorias**, crie categorias para agrupar os blocos, como Trabalho, Casa e Estudos. Toque numa para mudar o nome ou a cor, ou para apagar. Não dá para ter duas com o mesmo nome. Para não usar, desligue **Mais › Configurações › Opções › Usar categorias**.
 
-- Uma categoria que algum bloco usa não sai de vez: fica **inativa**. Ela sai da escolha dos blocos novos, e os blocos continuam com ela. As inativas ficam no cartão **Inativas**, e a chave **Inativa**, nas **Opções** de cada uma, liga e desliga.
+- Uma categoria que algum bloco usa não sai de vez: fica **inativa**. Ela sai da escolha dos blocos novos, na tela e quando você pede à IA, e os blocos que já a tinham continuam com ela. As inativas ficam no cartão **Inativas**, e a chave **Inativa**, nas **Opções** de cada uma, liga e desliga.
 - Escrever no bloco uma Nova com o nome de uma inativa traz ela de volta.
 - Um bloco novo criado com uma categoria escolhida no **Filtros** já entra nela, se ela não está inativa.
 
@@ -431,6 +431,8 @@ O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, quantos couberem nu
 
 **Adicionar mais**, embaixo dos arquivos, abre o mesmo de novo. No app do Home Assistant no Android, a galeria entrega um arquivo por vez: escolha um e toque em **Adicionar mais**. No computador, o **Ctrl+V** com uma foto ou um PDF copiado também anexa; um texto colado vai para a caixa. Na conversa fica só o nome do arquivo.
 
+As células copiadas de uma planilha entram na caixa como texto.
+
 A IA olha o arquivo para responder e pode propor criar a folha com o que leu.
 
 **Falar na Conversa**: com a caixa vazia, o botão redondo da direita é o microfone; quando você escreve, ele vira o Enviar. Ouvindo, ele vira o **Pronto**, e o clipe dá lugar ao **Cancelar**, que para sem mandar nada. Com um arquivo anexado, o **Falar** fica ao lado do **Enviar**, e o que você fala vai junto.
@@ -502,6 +504,7 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 
 - É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
 - As frases vão em toda pergunta à IA, e cada uma gasta um pouco. Quando já somam bastante, o cartão diz quanto. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
+- Sem conexão, o cartão diz isso no lugar das frases, com o **Tentar de novo**.
 - Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
 
@@ -676,7 +679,7 @@ As folhas e os blocos apagados ficam aqui por 30 dias, ou o tempo que você esco
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
 
 - Um `.zip` ou `.json` do MemorIA, até 500 MB, troca tudo o que existe hoje: os blocos (com de quem é cada um e os arquivados), as categorias, as folhas e os períodos do dia. A IA escolhida e o CorrerIA continuam os daqui. Um arquivo maior: copie o `.zip` para `share/memoria` e use **Ver backups**.
-- Arquivos `.txt` e `.md`, um ou vários de uma vez, entram ao lado do que já existe. Cada arquivo vira um bloco novo, com o nome do título `#` ou do arquivo, e cada título `##`, uma folha. A janela mostra os blocos e as folhas antes. O arquivo de texto que o MemorIA exporta volta com a categoria, de quem é, os horários e a data de cada folha.
+- Arquivos `.txt` e `.md`, um ou vários de uma vez, entram ao lado do que já existe. Cada arquivo vira um bloco novo, com o nome do título `#` ou do arquivo, e cada título `##`, uma folha. A janela mostra os blocos e as folhas antes. O arquivo de texto que o MemorIA exporta volta com a categoria, de quem é, os horários (também os de um bloco arquivado) e a data de cada folha.
 
 ### Versões anteriores
 
@@ -792,6 +795,10 @@ O que não pode ficar vazio tem a borda na cor do módulo: o nome de uma categor
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/mudancas.webp" width="260" alt="Salvar as mudanças?"></p>
 
 Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o MemorIA pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
+
+Um link que chega com a janela aberta, de um aviso ou do CorrerIA, faz a mesma pergunta e abre depois da resposta. Se você continuar editando, ele não abre.
+
+O **Adicionar link** e o dia do **Cardápio da semana** também perguntam, e o **Descartar** volta para a janela de antes.
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 

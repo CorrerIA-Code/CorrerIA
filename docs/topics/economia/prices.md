@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas.png" width="260" alt="As ofertas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas-lista.webp" width="260" alt="A lista de ofertas"></p>
 
-A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha. O **Resumo** tem o Melhor cupom agora e o Destaque para você. **Filtros** escolhe a loja e tem o **Só o que está na lista**. **Ordenar por**: **Para você**, **Maior desconto** ou **Menor preço**. Em cada oferta, **Abrir na loja** e as **Ações**:
+A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha. O **Resumo** tem o Melhor cupom agora e o Destaque para você. **Filtros** escolhe a loja e tem o **Só o que está na lista**. **Ordenar por**: **Para você**, **Maior desconto** ou **Menor preço**. A oferta com prazo sai no dia seguinte ao último. Em cada oferta, **Abrir na loja** e as **Ações**:
 
 - **Comparar preço**: o mesmo produto nas outras lojas, primeiro sem IA. Outro tamanho conta pelo preço por quilo, litro ou unidade.
 - **Vale a pena?**: a IA avalia o produto, na Conversa.
@@ -113,7 +113,7 @@ Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam esta
 - O nome dentro de outro produto não é o item: «Leite» não é leite condensado nem de coco; «Pão» não é pão de queijo; «Cafeteira» não é café. O corte e a embalagem ainda são: «Peito de frango», «Lata de atum».
 - «Zero açúcar» não casa com «Açúcar». «Leite sem lactose» casa com «Zero Lactose».
 - Produto para bicho só vale para o item de pet shop, e cosmético, para o de higiene. Produto em outra medida, como quilo num item de litro, fica de fora.
-- **Parecido** pode trocar a marca e o tamanho, nunca o tipo do produto, e nunca é o **Mais barato**.
+- **Parecido** pode trocar a marca e o tamanho, nunca o tipo do produto, e nunca é o **Mais barato**. Vale também para a IA, os sensores, o aviso do que baixou e o histórico.
 - O tamanho vem do nome: «1 kg Leve 3 Pague 2» são 3 kg.
 - A economia compara só o mesmo tamanho. Ficam à parte o preço **sem tamanho**, o **fora do comum** (mais de 3 vezes o dos outros) e o **baixo demais** (menos de um terço).
 - **Procurado em**, embaixo do item, diz onde o EconomIA procurou e quem não respondeu.

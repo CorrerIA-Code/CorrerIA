@@ -345,6 +345,35 @@ describe("A janela do item e o Agora", () => {
     assert.equal(p._renderDetails({}, []), p._renderDetails({}, []), "sem campos, sem a linha");
   });
 
+  it("Repete sem o dia: o Salvar não vai, e embaixo do campo diz o que falta", async () => {
+    const p = withScreen(["_toggleRepDay", "_setRepDay"]);
+    let saved = 0;
+    Object.assign(p, { _saveRight: () => saved++, _whatIsMissing: (field, says) => (p._missing === field ? says : null), _refuse: (field) => (p._missing = field) });
+    const tries = async (mode, clear, says) => {
+      p._missing = "";
+      p._openAdd("todo.casa");
+      p._setForm({ summary: "Pôr o lixo" });
+      p._setRepMode(mode, 127);
+      clear();
+      await p._saveItem();
+      assert.deepEqual([saved, p._missing], [0, "repete"], mode);
+      const h = render(p._renderItemSheet()).html;
+      assert.ok(h.includes(says), `${mode}: ${says}`);
+      assert.match(h, /data-obrigatorio="?repete/, "é para lá que a tela rola");
+    };
+    await tries("semana", () => p._form.rdias.forEach((d) => p._toggleRepDay(d, 127)), "Escolha o dia da semana.");
+    await tries("mes", () => p._setRepDay(NaN, 127), "Escreva o dia.");
+    await tries("ano", () => p._setRepDate({ rdia: NaN }, 127), "Escreva o dia.");
+    await tries("meses", () => p._setRepDate({ rcada: NaN }, 127), "Escreva de quantos em quantos meses.");
+    await tries("depois", () => p._setForm({ repeatCustom: true, repeat: 0 }), "Escreva de quantos em quantos dias.");
+    p._setForm({ repeat: 4 });
+    assert.ok(!render(p._renderItemSheet()).html.includes("Escreva de quantos"), "escrito, o aviso sai");
+    await p._saveItem();
+    p._setRepMode("nao", 127);
+    await p._saveItem();
+    assert.equal(saved, 2, "com o dia ou sem repetir, salva");
+  });
+
   it("Repete: Todo ano e De meses em meses partem do prazo escolhido; mudou de quantos em quantos, conta de novo", () => {
     const p = withScreen();
     p._openAdd("todo.casa");

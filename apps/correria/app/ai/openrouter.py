@@ -159,7 +159,7 @@ def error_from(code, body, headers=None, model=""):
     meta = err["metadata"] if isinstance(err.get("metadata"), dict) else {}
     message = " ".join(str(err.get("message") or "").split())[:200]
     detail = f"O OpenRouter recusou o pedido ({code}): {message}".rstrip(": ")
-    make = lambda status, msg, limit="": OpenRouterError(status, msg, limit, technical=detail, code=code)  # noqa: E731
+    make = lambda status, msg, limit="", declined=False: OpenRouterError(status, msg, limit, technical=detail, code=code, declined=declined)  # noqa: E731
     if code == 429:
         return _limit_error(message, headers, meta, detail, code, is_free(model))
     if code == 401:
@@ -169,12 +169,13 @@ def error_from(code, body, headers=None, model=""):
                     else "Acabou o crédito da sua conta no OpenRouter. Ponha mais em openrouter.ai/credits ou escolha um modelo grátis.", "credit")
     if code == 403:
         return make(502, "O limite de gasto da chave do OpenRouter acabou: mude em openrouter.ai/keys." if meta.get("limit_source") else REFUSED if meta.get("reasons")
-                    else "As regras da sua conta no OpenRouter barraram este pedido.")
+                    else "As regras da sua conta no OpenRouter barraram este pedido.", declined=bool(meta.get("reasons")))
     if code == 404 or code == 400 and "valid model" in message:
-        return OpenRouterError(502, "Nenhuma empresa oferece esse modelo agora sem guardar ou treinar com o que você escreve.", technical=detail, code=404)
+        return OpenRouterError(502, "Nenhuma empresa oferece esse modelo agora sem guardar ou treinar com o que você escreve.", technical=detail, code=404,
+                               declined="image input" in message)  # o modelo não lê fotos: a mesma foto não passa
     if 400 <= code < 500 and code != 408:
         too_long = "context_length" in str(meta.get("error_type")) or "context length" in message
-        return make(502, "O pedido ficou grande demais para esse modelo. Escolha outro no cartão OpenRouter." if too_long else "O OpenRouter não aceitou o pedido.")
+        return make(502, "O pedido ficou grande demais para esse modelo. Escolha outro no cartão OpenRouter." if too_long else "O OpenRouter não aceitou o pedido.", declined=True)
     return make(503, "O modelo do OpenRouter está fora do ar agora. Tente de novo daqui a pouco.")
 
 
@@ -300,7 +301,7 @@ def generate(key, model, instructions, structure=None, attachments=(), search=Fa
         spent = _sum(spent, usage(answer, model))
         text, _, stop = read_answer(answer)
         if stop == "content_filter":
-            raise OpenRouterError(502, REFUSED, usage=spent)
+            raise OpenRouterError(502, REFUSED, usage=spent, declined=True)
         if stop == "length":
             raise OpenRouterError(502, "A resposta do modelo do OpenRouter ficou grande demais e foi cortada.", usage=spent)
         data = P.json_from_text(text) if structure else text

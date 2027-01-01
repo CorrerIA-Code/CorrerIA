@@ -4,7 +4,7 @@ import { ic } from "../components/icons.js";
 import { bq, searchField } from "../components/search.js";
 import { titleRow } from "../components/title-row.js";
 import { render } from "../core/render.js";
-import { S, api } from "../core/state.js";
+import { S, answered, api, askAgainIn } from "../core/state.js";
 import { plural, noAccent, hasAll } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
 import { attrs, html, live, chunks } from "../shared/lit.js";
@@ -16,14 +16,14 @@ export const SKEL = html`<p class="sr-only">Carregando…</p><div class="skeleto
 export function loadNews(force) {
   // deu erro: fica o erro (sem pedir de novo a cada desenho); abrir as Pesquisas da IA de novo tenta outra vez
   if (!newsActive() || S.novPedindo || ((S.nov || S.novErro) && !force)) return S.novPedindo;
-  S.novPedindo = api.get('novidades').then(r => { byNews(r); S.novErro = ''; return true; }, err => { S.novErro = err.message; return false; })
+  S.novPedindo = api.get('novidades').then(r => { byNews(r); S.novErro = ''; answered('novidades', true); return true; }, err => { S.novErro = err.message; answered('novidades', false); return false; })
     .finally(() => { S.novPedindo = false; watchNews(); render(); });
   return S.novPedindo;  // Quem espera por ele sabe se veio
 }
-// a conferência de todos roda no servidor: a tela pergunta como vai, de 2 em 2 segundos, até acabar
+// a conferência de todos roda no servidor: a tela pergunta como vai, de 2 em 2 segundos (e menos sem conexão), até acabar
 export function watchNews() {
   clearTimeout(S.novTimer);
-  if (S.nov && S.nov.job.ativo) S.novTimer = setTimeout(() => loadNews(true), 2000);
+  if (S.nov && S.nov.job.ativo) S.novTimer = setTimeout(() => loadNews(true), askAgainIn('novidades'));
 }
 // abriu um jogo com novidade nova: ela deixa de ser nova (a ficha aberta ainda mostra o Novo desta vez; a lista, ao fechar). A linha do Agora e o
 // número caem na hora; se o que este aparelho tem não é o de agora, ele lê antes de marcar, para a ficha mostrar o que é novo. Não gravou: a próxima

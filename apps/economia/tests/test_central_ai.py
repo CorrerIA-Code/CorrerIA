@@ -6,6 +6,7 @@ import base64
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 import threading
 import time
@@ -27,6 +28,48 @@ JPG = b"\xff\xd8\xff\xe0" + b"\1" * 300 + b"\xff\xd9"
 B64 = "data:image/jpeg;base64," + base64.b64encode(JPG).decode()
 USAGE = {"entrada": 1200, "saida": 300, "custo_usd": 0.0042}
 LEFT = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
+
+
+REFUSALS = """
+import json, sys, time, types
+sys.path[:0] = [sys.argv[1]]
+import server  # o programa inteiro, pelos imports em círculo
+from ai import central, openrouter as O, provider_apis as P
+body = lambda m, **k: json.dumps({"error": {"message": m, **k}}).encode()
+def gemini(reason):
+    P.gemini_generate = lambda *a, **k: {"candidates": [{"finishReason": reason}]}
+    try:
+        P.generate_gemini("k", "m", "Oi")
+    except P.ProviderError as e:
+        return e
+cases = [("a foto que a OpenAI não lê", P.openai_error(400, body("You uploaded an unsupported image.", code="invalid_image_format"), 0, "/responses"), True),
+         ("a foto que o Google não lê", P.google_error(400, body("Unable to process input image.")), True), ("o filtro do Gemini", gemini("SAFETY"), True),
+         ("a resposta cortada do Gemini", gemini("MAX_TOKENS"), False), ("a foto que o OpenRouter não aceita", O.error_from(400, body("Could not process image")), True),
+         ("a IA que não lê fotos", O.error_from(404, body("No endpoints found that support image input")), True),
+         ("o modelo que saiu", P.openai_error(404, body("The model does not exist"), 0, "/responses"), False),
+         ("a chave errada da OpenAI", P.openai_error(401, body("bad key"), 0, "/responses"), False), ("a chave errada do Google", P.google_error(403, body("denied")), False),
+         ("a IA fora do ar", P.openai_error(500, body("oops"), 0, "/responses"), False)]
+hub, out = types.SimpleNamespace(_reserve_slot=lambda *a: None, now=time.time, record=lambda *a: None), []
+for name, error, refused in cases:
+    def make():
+        raise error
+    try:
+        central.Central._call(hub, "economia", "gerar", "m", 1, "gerar", {}, make)
+    except central.Refusal as r:
+        out.append([name, r.status, r.body, refused])
+print("JSON" + json.dumps(out))
+"""
+
+
+def correria_refusals():
+    """[(o caso, o status, o corpo, a IA recusou o pedido?)]: o que a central do CorrerIA responde, com o código dele na pasta ao lado."""
+    app = os.path.join(os.path.dirname(APP), "..", "correria", "app")
+    with tempfile.TemporaryDirectory() as folder:
+        env = {**{k: v for k, v in os.environ.items() if not k.startswith("OFERTAS_")}, "CORRERIA_DATA": folder, "PYTHONIOENCODING": "utf-8"}
+        r = subprocess.run([sys.executable, "-W", "ignore", "-c", REFUSALS, app], capture_output=True, text=True, encoding="utf-8", timeout=60, env=env)
+    row = next((x for x in r.stdout.splitlines() if x.startswith("JSON")), None)
+    assert row, r.stdout + r.stderr
+    return json.loads(row[4:])
 
 
 class FakeCorreria:
@@ -376,6 +419,30 @@ class Speakers(WithCorreria):
         os.remove(S.CORRERIA_FILE)
         self.assertEqual(self.ids(), [], "sem o correria.json (a chave que a central confere), nenhuma")
         self.assertEqual(self.cr.requests, [], "listar não pede nada ao CorrerIA")
+
+    def test_a_foto_que_a_ia_do_correria_recusou(self):
+        """A Conversa não leva na pergunta seguinte a foto recusada. A de uma IA fora do ar volta: ela não chegou a ver."""
+        self.adjusts(conversa="correria.claude")
+        for status, said, files, refused in ((502, "A Anthropic recusou o pedido.", [(JPG, "image/jpeg")], True), (400, "Pedido inválido.", [(JPG, "image/jpeg")], True),
+                                             (502, "A Anthropic recusou o pedido.", [], False), (502, "O Claude não devolveu resposta.", [(JPG, "image/jpeg")], False),
+                                             (503, "A Anthropic não respondeu agora.", [(JPG, "image/jpeg")], False), (200, "", [(b"BM", "image/bmp")], True)):
+            self.cr.answer = lambda c, status=status, said=said: (status, {"erro": said}, {})
+            with self.subTest((status, said, len(files))), self.assertRaises(self.S.CentralError) as e:
+                self.S.call_ai_task("EconomIA: conversa", "Oi", usage_info="conversa-fotos", files=files)
+            self.assertEqual(e.exception.refused_file, refused, (status, said))
+
+    def test_a_recusa_com_a_resposta_de_verdade_do_correria(self):
+        """O corpo que o CorrerIA escreve, tirado das funções dele: a foto que a IA não quis não volta, e a boa volta depois da chave errada ou da IA fora do ar. Com um
+        CorrerIA de antes, sem o `recusado`, vale a frase."""
+        self.adjusts(conversa="correria.claude")
+        for name, status, body, refused in correria_refusals():
+            for old in (False, True):
+                said = {k: v for k, v in body.items() if not old or k != "recusado"}
+                self.cr.answer = lambda c, status=status, said=said: (status, said, {})
+                with self.subTest((name, "de antes" if old else "de agora", said)), self.assertRaises(self.S.SearchError) as e:
+                    self.S.call_ai_task("EconomIA: conversa", "Oi", usage_info="conversa-fotos", files=[(JPG, "image/jpeg")])
+                if not (old and name in ("o modelo que saiu", "a IA que não lê fotos")):  # a frase de antes é a mesma para a foto e para o modelo
+                    self.assertEqual(e.exception.refused_file, refused, (name, old, said))
 
     def test_a_de_pesquisar_pelo_correria_so_quando_ele_pesquisa(self):
         S = self.S

@@ -1,5 +1,6 @@
 // As listas e os itens: ler, acompanhar o que muda, as cores e as preferências de cada lista. Mixed into <resolvia-panel>.
 import { colorOfDay } from "../shared/look.js";
+import { OptionsWaiting } from "../shared/options-waiting.js";
 import {
   F, has, PALETTE, colorById, autoColor, plural, listMeta, guessIcon, NO_COLOR, dueInfo, ymd, keyOf, isDone, didNotSave, noConnection,
   NO_CONNECTION,
@@ -170,33 +171,49 @@ export const ListsCore = (Base) => class extends Base {
     return PALETTE.reduce((a, c) => (n.get(c.id) < n.get(a.id) ? c : a)).id;
   }
 
+  /** As opções que o servidor ainda não confirmou, do app e das listas. */
+  _waitingOptions() {
+    return (this._optionsWaiting = this._optionsWaiting || new OptionsWaiting());
+  }
+
+  /** As preferências com as de uma lista trocadas (sem nenhuma, a lista sai). */
+  _prefsWithList(id, prefs) {
+    const lists = { ...this._prefs.lists };
+    if (Object.keys(prefs).length) lists[id] = prefs;
+    else delete lists[id];
+    return { ...this._prefs, lists };
+  }
+
   /** false: não foi (a tela volta ao que o servidor tem). */
   async _saveListPrefs(id, changes) {
-    const before = this._prefs;
-    const lists = { ...this._prefs.lists };
-    const merged = { ...(lists[id] || {}) };
+    const waiting = this._waitingOptions();
+    const request = waiting.starts(this._prefs.lists[id], changes, id);
+    const merged = { ...(this._prefs.lists[id] || {}) };
     for (const [k, v] of Object.entries(changes)) {
       if (v === null || v === "") delete merged[k];
       else merged[k] = v;
     }
-    if (Object.keys(merged).length) lists[id] = merged;
-    else delete lists[id];
-    this._prefs = { ...this._prefs, lists };
+    this._prefs = this._prefsWithList(id, merged);
     if (this._prefsRemote) {
       try {
         const res = await this.hass.callWS({ type: "resolvia/prefs/set_list", entity_id: id, prefs: changes });
         this._prefs = { lists: res.lists || {}, app: res.app || {} };
+        waiting.ends(request);
       } catch (e) {
-        this._prefs = before;
+        this._prefs = this._prefsWithList(id, waiting.putsBack(request, this._prefs.lists[id]));
         didNotSave(this, e, "", noConnection(e) ? "" : "Não consegui salvar a personalização");
         return false;
       }
-    } else store.set(LOCAL_PREFS_KEY, this._prefs);
+    } else {
+      waiting.ends(request);
+      store.set(LOCAL_PREFS_KEY, this._prefs);
+    }
     return true;
   }
 
   async _saveAppPrefs(changes) {
-    const before = this._prefs;
+    const waiting = this._waitingOptions();
+    const request = waiting.starts(this._prefs.app, changes);
     const app = { ...this._prefs.app };
     for (const [k, v] of Object.entries(changes)) {
       if (v === null || v === "") delete app[k];
@@ -207,12 +224,16 @@ export const ListsCore = (Base) => class extends Base {
       try {
         const res = await this.hass.callWS({ type: "resolvia/prefs/set_app", prefs: changes });
         this._prefs = { lists: res.lists || {}, app: res.app || {} };
+        waiting.ends(request);
       } catch (e) {
-        this._prefs = before;
+        this._prefs = { ...this._prefs, app: waiting.putsBack(request, this._prefs.app) };
         this._showToast(noConnection(e) ? NO_CONNECTION : "Não consegui salvar a preferência");
         return false; // quem chamou não diz que salvou
       }
-    } else store.set(LOCAL_PREFS_KEY, this._prefs);
+    } else {
+      waiting.ends(request);
+      store.set(LOCAL_PREFS_KEY, this._prefs);
+    }
     return true;
   }
 

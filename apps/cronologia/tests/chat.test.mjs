@@ -155,13 +155,25 @@ describe("chatInstructions", () => {
 });
 
 describe("parseChatActions", () => {
-  it("evento: title, date, start and end (an end before the start is dropped)", () => {
+  it("evento: title, date, start and end (an end before the start is on the next day, as in criar_compromisso)", () => {
     const a = parseChatActions(["evento | dentista | 2026-11-06 | 15:00 | 16:00", "compromisso | Reunião | 2026-11-07 | 09:00 | 08:00", "evento | Aniversário | 2026-11-08 |  | "], ctx());
     assert.deepEqual(a, [
       { tipo: "evento", titulo: "Dentista", data: "2026-11-06", inicio: "15:00", fim: "16:00" },
-      { tipo: "evento", titulo: "Reunião", data: "2026-11-07", inicio: "09:00", fim: null },
+      { tipo: "evento", titulo: "Reunião", data: "2026-11-07", inicio: "09:00", fim: "08:00" },
       { tipo: "evento", titulo: "Aniversário", data: "2026-11-08", inicio: null, fim: null },
     ]);
+  });
+  it("the appointment that ends after midnight keeps its end, and the AI reads on which day it ends", () => {
+    assert.deepEqual(parseChatActions(["evento | Festa da Ana | 2026-11-06 | 22:00 | 01:00", "evento | Ligação | 2026-11-06 | 10:00 | 10:00"], ctx()).map((x) => [x.inicio, x.fim]), [["22:00", "01:00"], ["10:00", null]]);
+    const agenda = [
+      { titulo: "Festa", data: "2026-12-31", inicio: "22:00", fim: "01:00", termina: "2027-01-01" },
+      { titulo: "Viagem", data: "2026-12-10", inicio: "08:00", fim: "20:00", termina: "2026-12-13" },
+      { titulo: "Dentista", data: "2026-12-09", inicio: "15:00", fim: "16:00", termina: "2026-12-09" },
+    ];
+    const said = chatInstructions(cleanChat({ messages: [{ role: "user", text: "oi" }], context: { agenda } }), NOW);
+    assert.match(said, /2026-12-31 22:00–01:00 do dia seguinte: Festa/);
+    assert.match(said, /2026-12-10 08:00–20:00 de 2026-12-13: Viagem/);
+    assert.match(said, /2026-12-09 15:00–16:00: Dentista/);
   });
   it("evento: no title, a bad date or no calendar to create: left out", () => {
     assert.deepEqual(parseChatActions(["evento |  | 2026-11-06", "evento | X | sexta", "evento | X | 2026-02-30"], ctx()), []);

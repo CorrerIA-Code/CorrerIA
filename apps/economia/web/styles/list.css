@@ -59,7 +59,8 @@
 .i-clear-price svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
 .i-best{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:var(--accent-soft);border-radius:9px;padding:8px 10px}
 .i-best .lbl{font-size:13px;font-weight:600;color:var(--accent-text)}
-.i-best .via{color:var(--ink)}
+.i-best .via{color:var(--ink);flex-wrap:wrap}
+.i-best .unit{white-space:normal}  /* «3 × R$ 6,00 + frete R$ 9,00» desce no celular estreito */
 .i-store{font-weight:600;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .i-wait{font-size:13px;color:var(--muted)}
 /* O erro da busca de um item, só no card dele; e o «parecido» (a loja escreve o item de outro jeito) */

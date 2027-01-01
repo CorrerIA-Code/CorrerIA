@@ -29,9 +29,10 @@ export const OverviewTools = (Base) => class extends Base {
       if (m.who) r.quem = m.who;
       r.situacao = m.state === "tomado" ? "tomado" : m.state === "pulado" ? "pulado" : m.state === "atrasado" ? `atrasado (${m.late_min} min)` : m.state === "agora" ? "na hora" : "mais tarde";
       if (m.taken && m.taken.by) r.marcado_por = m.taken.by;
-      const mi = this._medInfoFrom(m.summary, m.who);
+      const { info: mi, semDono: unowned } = this._medInfoFrom(ix, m.summary, m.who) || {};
       if (mi) {
         r.tem_info_medica = true;
+        if (unowned) r.info_medica_sem_dono = true;
         if (mi.confere === false && mi.aviso_dose) r.aviso_dose = mi.aviso_dose;
       }
       const home = this.atHome(ix, m.summary, m.who);
@@ -129,9 +130,10 @@ export const OverviewTools = (Base) => class extends Base {
       if (c.dose) r.dose = c.dose;
       if (c.alto) r.tocar_no_silencioso = true;
       if (c.kind === "remedio") {
-        const mi = this._medInfoFrom(c.summary, c.who);
+        const { info: mi, semDono: unowned } = this._medInfoFrom(ix, c.summary, c.who) || {};
         if (mi) {
           r.info_medica = mi.resumo;
+          if (unowned) r.info_medica_sem_dono = true;
           if (mi.confere === false && mi.aviso_dose) r.aviso_dose = mi.aviso_dose;
         }
         const home = this.atHome(ix, c.summary, c.who);
@@ -153,7 +155,11 @@ export const OverviewTools = (Base) => class extends Base {
       const c = pc && w.find((x) => x.id === pc.id);
       return c ? ` (calendário ${c.nome})` : "";
     };
-    const out = { calendarios: calendarList, cadastrados: registeredItems, pessoas: (ix.people || []).map((x) => (x.pet ? `${x.name} (pet)` : `${x.name}${calOf(x.name)}`)) };
+    const personText = (x) => {
+      const about = [x.pet ? "pet" : "", this._ageOf(x.name, now)].filter(Boolean).join(", ");
+      return `${x.name}${about ? ` (${about})` : ""}${x.pet ? "" : calOf(x.name)}`;
+    };
+    const out = { calendarios: calendarList, cadastrados: registeredItems, pessoas: (ix.people || []).map(personText) };
     if (skip + PAGE < all.length) Object.assign(out, { cadastrados_ao_todo: all.length, proximo: skip + PAGE + 1 });
     out.placar = st ? { participantes: st.participants, demeritos: (this.store.data.app.demerits || []).map((d) => ({ nome: d.title, pontos: d.points })) } : "desligado";
     return json(out);

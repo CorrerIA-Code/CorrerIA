@@ -165,6 +165,25 @@ def disliked_at(message, disliked, item=""):
     return None
 
 
+def hated_price(value, disliked, item, field="obs"):
+    """O odiado de um preço, ou None. O preço traz a marca e o tamanho (`field`) e, se ele diz mais, o `nome` inteiro do produto; sem o
+    nome, o do item completa ("Detergente" com "Beta 500 ml" é o Detergente Beta). O preço que não diz o produto fica."""
+    if not isinstance(value, dict) or not (value.get("nome") or value.get(field)):
+        return None
+    return disliked_at(f'{value.get("nome") or item} {value.get(field) or ""}', disliked, item)
+
+
+def not_hated(found, disliked, item):
+    """Os produtos achados numa loja sem os odiados, para o preço do item ser o do próximo mais barato. Só com odiados, ficam todos: o
+    without_disliked tira o preço e diz qual era."""
+    return [c for c in found if not hated_price(c, disliked, item, "curto")] or found
+
+
+def no_price_txt(item):
+    """Por que um item da lista está sem preço: a última busca não achou, ou só achou o que a casa odeia."""
+    return f"só achei {item['so_odiado']}, que está nos odiados" if item.get("so_odiado") else "sem preço na última busca"
+
+
 def search_disliked(cfg, tastes=None):
     """O «Não traga» das buscas: as marcas e os produtos odiados, menos os que estão no nome de um item da lista."""
     g = home_tastes(cfg) if tastes is None else tastes
@@ -187,8 +206,8 @@ def loved_offer(loved, obs, product):
 
 def without_disliked(of, cfg=None, tastes=None):
     """As ofertas sem o que a casa odeia: os preços, os outros tamanhos, os similares e as promoções com uma marca ou um produto odiado no
-    nome; fica o que a pessoa escreveu no próprio item. É uma cópia: as ofertas guardadas não mudam (tirado o Odiei lá, tudo volta). Já
-    com as de um site novo marcadas."""
+    nome; fica o que a pessoa escreveu no próprio item. O item que só tinha odiados leva o `so_odiado`, com o nome deles. É uma cópia: as
+    ofertas guardadas não mudam (tirado o Odiei lá, tudo volta). Já com as de um site novo marcadas."""
     of = site_age.mark_new_sites(of)
     g = home_tastes(cfg) if tastes is None else tastes
     od = g.get("odiados") or []
@@ -199,11 +218,16 @@ def without_disliked(of, cfg=None, tastes=None):
         if not isinstance(i, dict):
             continue
         prod = str(i.get("produto") or "")
+        hated = {}
         if isinstance(i.get("precos"), dict):
-            i["precos"] = {r: v for r, v in i["precos"].items() if not (isinstance(v, dict) and disliked_at(v.get("obs"), od, prod))}
-        for k, field in (("tamanhos", "embalagem"), ("similares", "nome")):
-            if isinstance(i.get(k), list):
-                i[k] = [x for x in i[k] if not (isinstance(x, dict) and disliked_at(x.get(field), od, prod))]
+            hated = {r: o["nome"] for r, v in i["precos"].items() if (o := hated_price(v, od, prod))}
+            i["precos"] = {r: v for r, v in i["precos"].items() if r not in hated}
+        if isinstance(i.get("tamanhos"), list):
+            i["tamanhos"] = [t for t in i["tamanhos"] if not hated_price(t, od, prod, "embalagem")]
+        if isinstance(i.get("similares"), list):
+            i["similares"] = [x for x in i["similares"] if not (isinstance(x, dict) and disliked_at(x.get("nome"), od, prod))]
+        if hated and not i["precos"] and not i.get("tamanhos"):
+            i["so_odiado"] = ", ".join(sorted(set(hated.values())))
     for c in of.get("categorias") or []:
         if isinstance(c, dict) and isinstance(c.get("ofertas"), list):
             c["ofertas"] = [o for o in c["ofertas"] if not (isinstance(o, dict) and disliked_at(o.get("produto"), od))]

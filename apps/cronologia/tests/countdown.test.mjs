@@ -17,6 +17,7 @@ function home({ on = true, eventos: events = [BEACH], hoje: today = "2027-01-10"
     eventos: events, mudo: false, quieto: false, mudancas: 0, segue: new Set(),
     changed() { this.mudancas++; },
     agenda: { segue: (c) => home.segue.add(c) },
+    eventosDe: () => home.eventos,
     preparos: { evento: (k, c) => (home.mudo ? undefined : home.eventos.find((e) => k === keyOf(CAL, e.uid, c.vez ? e.recurrence_id : "")) || null) },
   };
   const c = new Countdowns({ store, log: makeLog(), home });
@@ -118,6 +119,42 @@ describe("contar os dias", () => {
     c.put(BEACH, { cal: CAL });
     c.sync(90 * MIN);
     assert.equal(c.indice().length, 1, "no meio de um Restaurar, nada muda");
+  });
+  // o módulo desligado: os mesmos dados, e o dia e a agenda já são outros quando ele volta
+  const back = (before, { eventos: events, hoje: today }) => {
+    const t = home({ eventos: events, hoje: today });
+    Object.assign(t.store.data.contagens, cleanCounts(JSON.parse(JSON.stringify(before.todas))));
+    t.c.sync(0);
+    t.c.sync(11 * MIN);
+    return t.c;
+  };
+  const list = (c) => c.indice().map((x) => [x.chave, x.data, x.figura]);
+  it("adiado com o módulo desligado, e o dia de antes já passou: a contagem vai para o dia novo", () => {
+    const { c } = home();
+    c.put(BEACH, { cal: CAL, fig: "especial" });
+    const same = { ...BEACH, start: "2027-03-05" };
+    assert.deepEqual(list(back(c, { hoje: "2027-02-01", eventos: [same] })), [[`${CAL}|p1`, "2027-03-05", "especial"]], "com o mesmo uid");
+    const another = { ...same, uid: "novo", summary: " viagem  para a PRAIA" };
+    assert.deepEqual(list(back(c, { hoje: "2027-02-01", eventos: [another] })), [[`${CAL}|novo`, "2027-03-05", "especial"]], "com outro uid: pelo nome");
+    assert.deepEqual(list(back(c, { hoje: "2027-01-15", eventos: [another] })), [[`${CAL}|novo`, "2027-03-05", "especial"]], "e antes de o dia chegar");
+  });
+  it("sem um candidato certo, a contagem não vai para o compromisso errado", () => {
+    const { c } = home();
+    c.put(BEACH, { cal: CAL });
+    const next = { ...BEACH, uid: "b", start: "2027-03-05" };
+    const none = (events, why) => assert.deepEqual(back(c, { hoje: "2027-02-01", eventos: events }).todas, {}, why);
+    none([next, { ...next, uid: "c", start: "2027-04-05" }], "dois com o mesmo nome");
+    none([{ ...next, uid: "s", recurrence_id: "20270305" }], "um que se repete");
+    none([BEACH, next], "o de antes continua lá: passou, e o outro é outro");
+    none([{ ...next, summary: "Praia" }], "outro nome");
+    none([], "nenhum");
+    none([1, 2].map((n) => ({ ...BEACH, start: `2027-0${n}-22` })), "a próxima vez de uma série não é a dela");
+    const two = home({ eventos: [BEACH, next] });
+    two.c.put(BEACH, { cal: CAL });
+    assert.deepEqual(back(two.c, { hoje: "2027-02-01", eventos: [next] }).todas, {}, "o outro já estava lá antes: não é ele adiado");
+    c.sync();
+    c.apagou(CAL, "p1");
+    assert.deepEqual(back(c, { hoje: "2027-01-15", eventos: [next] }).todas, {}, "apagado por aqui: foi de propósito");
   });
   it("apagado pelo app: sai na hora; o Desfazer traz de volta", () => {
     const { c, home: house } = home();

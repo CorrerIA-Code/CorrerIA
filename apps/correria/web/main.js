@@ -103,3 +103,4 @@ import "./core/events.js";
 import "./core/start.js";
 import "./shared/phone-keyboard.js";
 import "./shared/calm-keyboard.js";
+import "./shared/pasted-files.js";

@@ -5,23 +5,23 @@ import { $, arr, brl } from "../core/boot.js";
 import { newChip } from "../core/navigation.js";
 import { G } from "../core/state.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { openLink, onlineDecision, isYes, shippingTxt, purchaseLink, linkArrow, similarTo, watchedHtml } from "../helpers/price-math.js";
+import { openLink, byCost, costOf, onlineDecision, isYes, shippingTxt, purchaseLink, linkArrow, similarTo, unitsTxt, watchedHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, asText, html, live } from "../shared/lit.js";
 import { opensChat, sendsChat } from "./chat.js";
-import { CMP, CMP_REG, baseOf, cmpAttr, enterCompare, cmpRow, renderCmp, q0Of, leaveCompare, timesOf } from "./compare.js";
+import { CMP, CMP_REG, baseOf, cmpAttr, enterCompare, cmpRow, renderCmp, q0Of, qtyOf, leaveCompare, timesOf } from "./compare.js";
 import { consOf, repFromName, restockUpcoming } from "./restock.js";
 import { aboveCls } from "./settings-extras.js";
 import { CHAT } from "./speak.js";
 
-export function choiceBox(x, es, best, dc, clearBtn){
+export function choiceBox(x, es, p, dc, clearBtn){
+  var N = timesOf(x.it, es), best = byCost(p, N)[0], bestTxt = brl.format(costOf(best, N)) + ' no ' + G[best.id].nome;
   var y = es.y, l = purchaseLink(y.id, y.obs || x.it.produto, y.link);
-  var cheap = dc && dc.total < es.total - 0.004 && dc.porBase < best.v ? ('A melhor compra é ' + dc.como + ' por ' + brl.format(dc.total) + ' no ' + G[dc.id].nome + '.')
-    : y.id === best.id && !es.q ? 'É também o mais barato.' : 'O mais barato é ' + brl.format(best.v) + ' no ' + G[best.id].nome + '.';
-  if (es.sim) cheap = 'Similar no lugar do item. O item pedido sai ' + brl.format(best.v) + ' no ' + G[best.id].nome + '.';
-  var N = timesOf(x.it, es);
+  var cheap = dc && dc.total < es.total - 0.004 && dc.porBase < costOf(best, N) / N ? ('A melhor compra é ' + dc.como + ' por ' + brl.format(dc.total) + ' no ' + G[dc.id].nome + '.')
+    : y.id === best.id && !es.q ? 'É também o mais barato.' : 'O mais barato é ' + bestTxt + '.';
+  if (es.sim) cheap = 'Similar no lugar do item. O item pedido sai ' + bestTxt + '.';
   var cmp = cmpAttr(x.it.produto, y.obs || es.emb || x.it.produto, G[y.id].nome, es.total, es.q || q0Of(x.it.produto), es.sim ? {unidade:(similarTo(x.it).filter(function(z){ return isYes(x.it, z); })[0] || {}).unidade} : baseOf(x.it.produto));
-  return html`<div class="i-best-wrap">${openLink(l, 'i-best i-link', html`<span class="lbl">${es.sim ? 'Sua escolha · similar' : 'Sua escolha'}</span><span class="via num${aboveCls(x, es.sim || es.emb ? '' : y.id)}">${brl.format(es.total * N)}${N > 1 ? html`<span class="unit">${N} × ${brl.format(es.total)}</span>` : ''}</span><span class="i-store">${es.emb ? asText(es.emb) + ' · ' : ''}${G[y.id].nome} <span class="chip">${G[y.id].singular}</span>${y.novo ? html` ${newChip(y.novo)}` : ''}${y.online ? html`<small>${shippingTxt(y, true)}</small>` : ''}${watchedHtml(x.it.produto, y.id)}</span>${linkArrow(l)}`, cmp)}${clearBtn || ''}</div><p
+  return html`<div class="i-best-wrap">${openLink(l, 'i-best i-link', html`<span class="lbl">${es.sim ? 'Sua escolha · similar' : 'Sua escolha'}</span><span class="via num${aboveCls(x, es.sim || es.emb ? '' : y.id)}">${brl.format(costOf(y, N))}${N > 1 ? html`<span class="unit">${unitsTxt(y, N)}</span>` : ''}</span><span class="i-store">${es.emb ? asText(es.emb) + ' · ' : ''}${G[y.id].nome} <span class="chip">${G[y.id].singular}</span>${y.novo ? html` ${newChip(y.novo)}` : ''}${y.online ? html`<small>${shippingTxt(y, true)}</small>` : ''}${watchedHtml(x.it.produto, y.id)}</span>${linkArrow(l)}`, cmp)}${clearBtn || ''}</div><p
     class="i-choice-note num">${cheap} <button type="button" class="link" data-desescolher="${x.i}">Desfazer escolha</button></p>`;
 }
 export function whenPrices(p){
@@ -88,7 +88,7 @@ export function historyBlock(x){
     ></details>`;
 }
 export function purchaseDetails(x, p, dc, mt){
-  var on = onlineDecision(x.r, p, dc);
+  var on = onlineDecision(x.r, p, dc, qtyOf(x.it));
   if (!on && !mt) return '';
   var k = norm(x.it.produto);
   var labelText = on && mt ? 'Online e tamanhos' : on ? 'Online ou na loja' : 'Comparar tamanhos (' + mt.n + ')';

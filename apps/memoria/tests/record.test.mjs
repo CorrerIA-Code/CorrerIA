@@ -395,7 +395,13 @@ describe("O que fazer", () => {
     click(t._renderMake(), "Virar remédio: Tomar o xarope");
     says("pronto");
     t._requestClose();
-    assert.deepEqual([board.contentWindow.mandou.at(-1), t._sheet], [{ novo: "fechar" }, "outro"]);
+    assert.deepEqual([board.contentWindow.mandou.at(-1), t._sheet], [{ novo: "fechar", fora: true }, "outro"]);
+    // um link espera a janela fechar: ela diz se a pessoa ficou, e o link é esquecido
+    let forgot = 0;
+    t._forgetsLink = () => forgot++;
+    t._requestClose({ link: true });
+    says("continua");
+    assert.deepEqual([board.contentWindow.mandou.at(-1), forgot, t._sheet], [{ novo: "fechar", link: true }, 1, "outro"]);
     assert.equal(t._otherPop(), true);
     assert.equal(t._otherPop(), true, "o forward que ele mesmo pediu");
     assert.equal(wasDone, 1);

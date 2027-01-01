@@ -170,6 +170,18 @@ class Tools(Scenario):
         self.config(lista=[], categorias=["mercados"], correria=True)
         self.assertEqual(self.uses("lista"), "A lista de compras está vazia.")
 
+    def test_the_itinerary_of_many_stores(self):
+        """Parava na 15ª loja sem dizer; a Conversa, na 10ª."""
+        ids = [f"s{i:02d}" for i in range(18)]
+        self.offers({"versao": 2, "gerado_em": "2026-11-01T09:00:00-03:00", "categorias": [category("mercados", [(i, f"Mercado {i[1:]}", 1.0) for i in ids])],
+                     "lista": [{"produto": "Café Pilão 500 g", "precos": {i: 10 + n for n, i in enumerate(ids)}}]})
+        t = self.uses("roteiro")
+        self.assertEqual(sum(t.count(f"\n- Mercado {i[1:]}: 1 item") for i in ids), 18)
+        ctx = self.S.chat_context("lista")
+        self.assertIn("- Mercado 09: 1 item, R$ 19,00", ctx)
+        self.assertNotIn("- Mercado 10: 1 item", ctx)
+        self.assertIn("E mais 8 lojas, com o total no Roteiro.", ctx)
+
     def test_roteiro(self):
         """As lojas acompanhadas e o total da lista em cada loja física (a conta da melhor loja e do Roteiro)."""
         t = self.uses("roteiro")
@@ -562,6 +574,11 @@ class Tools(Scenario):
         self.assertEqual(self.uses("buscar_agora", itens=["café pilão 500 g", "nada"]).split(".")[0], "Comecei a busca de Café Pilão 500 g")
         self.assertTrue(is_ready.wait(5))
         self.assertEqual(done_list, ["tudo", ["Café Pilão 500 g"]])
+        S.SEARCH["rodando"] = False
+        # 8 por vez: o resto é dito, e não some
+        self.config(lista=[{"produto": f"Item {i}"} for i in range(10)], correria=True)
+        self.assertTrue(self.uses("buscar_agora", itens=[f"Item {i}" for i in range(10)]).endswith(
+            " Ficaram de fora 2, porque são até 8 por vez: Item 8, Item 9. Peça estes depois."))
         S.SEARCH["rodando"] = False
         self.config(lista=list_cfg(), correria=True, cep="")
         with self.assertRaisesRegex(S.ToolError, "Falta o CEP"):
@@ -975,7 +992,7 @@ class Tools(Scenario):
                                                                     {"texto": "Vitamina D", "tipo": "compras"}], "o que já está na lista sai do Para repor")
         self.prepares(lista=[{"produto": "Leite integral", "qtd": 3}, {"produto": "leite integral"}, {"produto": "Café Pilão 500 g", "qtd": 2}])
         self.assertEqual(json.loads(self.uses("agora")), {"linhas": [{"texto": "Leite integral", "detalhe": "3 unidades", "tipo": "compras"},
-                                                                    {"texto": "Café Pilão 500 g", "detalhe": "2 unidades · R$ 19,90 · Mercado Sol", "tipo": "compras"}],
+                                                                    {"texto": "Café Pilão 500 g", "detalhe": "2 unidades · R$ 39,80 ao todo · Mercado Sol", "tipo": "compras"}],
                                                          "total": 2}, "o mesmo item uma vez só; as unidades e o preço juntos")
         self.prepares(lista=[{"produto": f"Item {k}"} for k in range(45)])
         r = json.loads(self.uses("agora"))

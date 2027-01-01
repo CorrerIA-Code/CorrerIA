@@ -43,6 +43,9 @@ function setup({ mirror = { list: LIST, maint: true, routine: true }, features =
     index: { maint },
     occurrences: () => occurrences,
     leu: () => true,
+    inIndex(cal) {
+      return this.leu(cal);
+    },
     paraResolvia: (event_type, event_data) => ha.send({ type: "fire_event", event_type, event_data }),
     calls: [],
     maintResult: { moved: true },

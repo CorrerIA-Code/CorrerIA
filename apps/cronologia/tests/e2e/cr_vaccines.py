@@ -1,8 +1,9 @@
-# CronologIA: vacinas em dia: a opção, a lista em Mais › Família, a janela de cada um (o nascimento, marcar, desfazer, Já tomou todas, Pôr na agenda,
+# CronologIA: vacinas em dia: a opção, a lista em Mais › Família, a janela de cada um (o nascimento, que se preenche no cadastro, marcar, desfazer, Já tomou todas, Pôr na agenda,
 # Outra vacina, a caderneta lida) e o cartão do Agora. A IA é de mentira. Tudo inventado.
 import os, sys, asyncio, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
+from pick_lib import pick_date
 from playwright.async_api import async_playwright
 
 P = "calendar.pessoal"
@@ -29,6 +30,7 @@ async def main():
             return A, A.locator("cronologia-app")
         A, a = await page(390, 844)
         card, dashboard, options, dialog = a.locator("#vacinas-agora"), a.locator("#vacinas"), a.locator("#saude-familia"), a.locator(".sheet")
+        birth = dialog.locator("#person-nasc"); save = dialog.locator(".sheet-actions .btn.primary")
         async def txt(loc): return " ".join((await loc.inner_text()).split())
         async def goes(route): await a.evaluate("(e, r) => e._go(r)", route); await A.wait_for_timeout(600)
         async def photo(name, loc=None, pg=None):
@@ -40,6 +42,14 @@ async def main():
 
         check(await card.count() == 0, "desligado: nada no Agora")
         await goes("/mais/avisos"); check(await dashboard.count() == 0, "desligado: nada em Família")
+        # o Nascimento do cadastro não depende das vacinas: o gato ganha a data, e depois fica sem ela
+        await a.locator("#pessoas .person-row", has_text="Mimi").click(); await birth.wait_for()
+        await pick_date(birth, day(-400)); await save.click()
+        await wait_for(lambda: person("Mimi").get("nasc") == day(-400) and person("Mimi").get("perfil") == "gato", "o nascimento de um pet, com as vacinas desligadas")
+        await a.locator("#pessoas .person-row", has_text="Mimi").click(); await birth.wait_for()
+        check(await birth.get_attribute("data-value") == day(-400), "e a janela mostra a data guardada")
+        await dialog.locator("date-pick button", has_text="Sem data").click(); await save.click()
+        await wait_for(lambda: "nasc" not in person("Mimi") and person("Mimi").get("vac"), "limpar tira só a data")
         await goes("/config/opcoes"); await options.wait_for(); await photo("desligado", options)
         await options.locator(".switch").first.click()
         await wait_for(lambda: (st.stored()["app"].get("vacinas") or {}).get("on") is True, "ligado")
@@ -55,8 +65,21 @@ async def main():
         await dashboard.locator(".person-row", has_text="Davi").click(); await dialog.wait_for()
         check("As vacinas do SUS aparecem pela data de nascimento." in await txt(dialog) and await dialog.locator(".vaccine-dose").count() == 0, "sem o nascimento, só ele")
         await photo("sem-nascimento")
-        await a.evaluate("(e, v) => e._vacWrite('Davi', { nasc: v })", BIRTH)
-        await wait_for(lambda: person("Davi").get("nasc") == BIRTH, "o nascimento, guardado")
+        check(await dialog.locator("date-pick").count() == 0, "o campo não fica mais aqui")
+        fills = dialog.locator("button", has_text="Preencher o nascimento")
+        await fills.click(); await birth.wait_for()
+        check("Editar Davi" in await txt(dialog), "o botão abre o cadastro")
+        await birth.click(); tomorrow = dialog.locator(f".cal-day[data-d='{day(1)}']")
+        check(await tomorrow.count() == 0 or await tomorrow.is_disabled(), "depois de hoje não dá"); await birth.click()
+        await photo("cadastro"); check(not await A.evaluate(WIDE), "o cadastro cabe no celular")
+        await dialog.locator("[aria-label='Fechar']").click(); await fills.wait_for()
+        check("Vacinas de Davi" in await txt(dialog), "fechar sem mudar volta para as Vacinas")
+        await fills.click(); await birth.wait_for(); await pick_date(birth, day(-400)); await dialog.locator("[aria-label='Fechar']").click()
+        await a.get_by_role("button", name="Descartar").click(); await fills.wait_for()
+        check("Vacinas de Davi" in await txt(dialog) and not person("Davi").get("nasc"), "o Descartar também volta para as Vacinas, e nada foi guardado")
+        await fills.click(); await birth.wait_for(); await pick_date(birth, BIRTH); await save.click()
+        await wait_for(lambda: person("Davi").get("nasc") == BIRTH and person("Davi").get("cal") == P, "o nascimento, guardado")
+        check("Vacinas de Davi" in await txt(dialog) and await birth.count() == 0, "e o Salvar volta para as Vacinas")
         await wait_for(lambda: dialog.locator(".vaccine-dose").count(), "e as doses aparecem")
         t = await txt(dialog)
         check("Confira na caderneta" in t and "BCG" in t and "aos 2 meses" in t and "Penta" in t and "em 7 dias" in t and "Pelo calendário do SUS de outubro de 2026" in t, f"o que falta marcar e as próximas ({t[:400]!r})")

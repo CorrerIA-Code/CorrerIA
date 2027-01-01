@@ -125,9 +125,9 @@ class Merge(Base):
                          "vistos": {"merc-a": {"em": "2026-11-02T10:00:00-03:00"}, "merc-b": {"em": "2026-11-11T19:30:00-03:00"}}},
                         {"produto": "Café", "precos": {"merc-a": 15}, "vistos": {"merc-a": {"em": "2026-11-02T10:00:00-03:00"}}}]}
         cfg = {"lista": [{"produto": "Arroz 5 kg", "desde": "2026-11-11T21:00:00.000Z"}, {"produto": "Café", "desde": "não é data"}]}
-        ps = S.prices_of_list(cfg, of)
-        self.assertEqual(ps[S.norm("Arroz 5 kg")], {"merc-b": 22}, "só o visto depois (18:00 aqui); sem a hora, fica de fora")
-        self.assertEqual(ps[S.norm("Café")], {"merc-a": 15}, "sem uma data que valha, tudo")
+        book = S.Prices(cfg, of)
+        self.assertEqual(book.entry("Arroz 5 kg")["precos"], {"merc-b": 22}, "só o visto depois (18:00 aqui); sem a hora, fica de fora")
+        self.assertEqual(book.entry("Café")["precos"], {"merc-a": 15}, "sem uma data que valha, tudo")
         self.assertIsNone(S._when("2026-11-11T10:00:00"), "sem fuso não vale")
 
     def test_item_ofertas_ordena_e_tira_repetidos(self):

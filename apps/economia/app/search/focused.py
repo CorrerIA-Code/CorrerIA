@@ -53,10 +53,22 @@ def price_category(p, cats):
     return "mercados" if "mercados" in local_list else (local_list[0] if local_list else None)
 
 
+def _ai_cats(cfg, cats):
+    """Os tipos de loja em que a IA procura: sem loja online para ela, só os do bairro."""
+    return [c for c in cats if c != "online" or search_prompts.online_via_ai(cfg)]
+
+
+def left_out_notice(cfg, items, cats):
+    """[a frase dos itens sem preço que não couberam na pergunta à IA], ou nada."""
+    left = len(items) - MAX_FOCUSED
+    if left <= 0 or not _ai_cats(cfg, cats):
+        return []
+    return [f"A IA procurou {MAX_FOCUSED} dos itens sem preço, e {left} {'ficou' if left == 1 else 'ficaram'} de fora. Para procurar um deles, toque em Buscar preço, no item."]
+
+
 def focused_search(cfg, items, cats):
     """Uma pergunta só sobre os itens que ficaram sem preço. Devolve [(categoria, parcial)]."""
-    items = items[:MAX_FOCUSED]
-    cats = [c for c in cats if c != "online" or search_prompts.online_via_ai(cfg)]  # Sem loja online para a IA, só as do bairro
+    items, cats = items[:MAX_FOCUSED], _ai_cats(cfg, cats)
     if not items or not cats:
         return []
     try:

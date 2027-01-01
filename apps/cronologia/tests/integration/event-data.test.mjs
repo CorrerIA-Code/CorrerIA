@@ -1,7 +1,7 @@
 // Integração, 1.221.0: os remédios, as rotinas, as contas e as manutenções vão no backup, no .zip e no .json, e o Restaurar e o
 // Importar põem de volta nos calendários os que faltam, com as marcações e os pontos deles (antes, só os ajustes voltavam). Com o
 // Home Assistant fora, nada é trocado nem apagado pela metade; o calendário que não responde é dito.
-import { startStack, day, isoAt } from "./harness.mjs";
+import { startStack, day, isoAt, waitFor } from "./harness.mjs";
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "../_source.mjs";
@@ -272,6 +272,8 @@ describe("com o Home Assistant fora, nada é trocado nem apagado pela metade", (
     if (stack) await stack.stop();
   });
   it("Começar do zero, Restaurar, Importar, Criar backup e Exportar dizem que não há conexão, e os dados ficam como estavam", async () => {
+    // ao ligar, o app diz de cada calendário se ele já avisa sozinho, e grava um pouco depois: a foto de «antes» espera isso
+    await waitFor(() => Object.keys(stack.guardado().calendars || {}).length, { what: "os calendários gravados" });
     const done = await c.call("cronologia/backups/create");
     const json = await exportData(stack, "json");
     await stack.derrubarHa();
@@ -291,7 +293,7 @@ describe("com o Home Assistant fora, nada é trocado nem apagado pela metade", (
     assert.deepEqual([after[0].code, after[0].message], ["ha_fora", WITHOUT]);
     const res = await doImport(stack, json, "dados.json");
     assert.deepEqual([res.status, await res.json()], [400, { error: WITHOUT, code: "ha_fora" }]);
-    assert.deepEqual(kept(), { ...before, calendars: before.calendars || {} });
+    assert.deepEqual(kept(), before);
     assert.equal(fs.existsSync(path.join(stack.dirs.data, "versoes")) && fs.readdirSync(path.join(stack.dirs.data, "versoes")).some((n) => /antes-de/.test(n)), false, "nem a cópia de antes");
     // Nem um arquivo sem eventos entra: sem o Home Assistant não há como conferir quem administra
     const { events, ...stale } = JSON.parse(json);

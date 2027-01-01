@@ -310,6 +310,7 @@ export const EditEvent = (Base) => class extends Base {
         let ev = f.event;
         if (choice === "one") ev = this._eventFromForm(f, { keepRrule: false });
         await this.api.updateEvent(f.cal, f.uid, ev, { ...opts, ...f.avisarNovo, ...this._formSheet(f) });
+        if (choice !== "one" && f.kind === "remedio" && this._saveMedInfoFromForm) await this._saveMedInfoFromForm(f); // Só a dose mudou no nome: a informação segue
         const failure = await this._saveStockFromForm(f, choice === "one" ? this._seriesStock(f) : {});
         this._done(failure || (choice === "one" ? "Só este compromisso foi alterado" : "Este e os próximos foram alterados"), f.cal, ev.start, null, here);
       } else {

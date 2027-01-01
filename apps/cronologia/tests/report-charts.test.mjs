@@ -208,8 +208,9 @@ test("pdf.js cobre glifos, quebra de palavra longa, paths e alinhamentos", () =>
 });
 
 import { render, click, controls, text } from "./_lit.mjs";
-import { renderCronologiaCharts } from "../frontend/src/screens/reports/charts.js";
+import { gOverdue, renderCronologiaCharts } from "../frontend/src/screens/reports/charts.js";
 import { renderCronologiaReport } from "../frontend/src/screens/reports/charts-report.js";
+import { renderReportOrder } from "../frontend/src/screens/reports/card-order.js";
 import { PALETTE } from "../frontend/src/helpers/util.js";
 
 // o Relatório só conta as marcações dos últimos meses: sem o dia parado, as de dezembro saíam da conta com o tempo
@@ -730,15 +731,59 @@ test("1.195.0: Rotinas atrasadas por cômodo: as atrasadas de agora, por cômodo
   assert.deepEqual(lateByRoom({ ...ix, away: { from: "2026-12-01", to: "2026-12-20" } }, { cals: [home], agora: now }), { frase: "Férias: as rotinas da casa estão paradas.", sinal: "neutro", comodos: [], total: 0 });
   assert.equal(lateByRoom(ix, { cals: ["calendar.outro"], agora: now }), null, "nenhuma rotina com cômodo nesse calendário");
   assert.equal(lateByRoom({}, {}), null, "um índice vazio");
-  // sem a escolha dos calendários: todos; os 8 primeiros
+  // sem a escolha dos calendários: todos; e todos os cômodos, sem parar no oitavo
   const manyList = Array.from({ length: 10 }, (_, i) => ({ kind: "rotina", cal: `calendar.c${i}`, rooms: [`Cômodo ${i}`], yesterday: true }));
-  assert.equal(lateByRoom({ catalog: [{ kind: "manutencao", cal: "calendar.c0", room: "Garagem" }], routines: manyList }).comodos.length, 8);
+  assert.equal(lateByRoom({ catalog: [{ kind: "manutencao", cal: "calendar.c0", room: "Garagem" }], routines: manyList }).comodos.length, 10);
+  // na página e no PDF também, e a lista dos deméritos vem inteira
+  const score = { entries: Array.from({ length: 9 }, (_, i) => point("2026-12-02", "Ana", -5, `Demérito ${i}`)) };
+  const all = cronologiaReportData({ score, scoreOn: true, calendars: [{ entity_id: "calendar.c0", name: "Casa", events: [{ uid: "r", summary: "Varrer", start: "2026-12-02", end: "2026-12-03", description: "#rotina\nCômodo: Cômodo 0" }] }], startYmd: "2026-12-01", endYmd: "2026-12-08", ix: { catalog: [{ kind: "rotina", cal: "calendar.c0", rooms: ["Cômodo 0"] }], routines: manyList.map((r) => ({ ...r, cal: "calendar.c0" })) }, agora: now });
+  const page = render(gOverdue({ _secHead: () => "" }, () => "", all, "cr")).html;
+  const inPdf = cronologiaReportPdf(all, { periodLabel: "Dezembro" }).toString("latin1");
+  for (const { rooms: [name] } of manyList) assert.ok(page.includes(name) && inPdf.includes(name.replace("ô", "\\364")), name);
+  assert.equal(all.demeritos.length, 9);
   // pelo relatório: os calendários dele (o filtro) e o índice
   const rep = cronologiaReportData({ calendars: [{ entity_id: home, name: "Casa", events: [] }], startYmd: "2026-12-01", endYmd: "2026-12-08", ix, agora: now });
   assert.equal(rep.atrasadas.total, 5);
   assert.equal(cronologiaReportData({ calendars: [{ entity_id: home, name: "Casa", events: [] }], calId: "calendar.outro", startYmd: "2026-12-01", endYmd: "2026-12-08", ix, agora: now }).atrasadas, null);
   // o PDF do período vazio diz que está vazio
   assert.ok(cronologiaReportPdf(rep).includes(Buffer.from("Nada registrado nesse per")));
+});
+
+test("os Deméritos no Relatório e no PDF: todos eles, só com o placar ligado e algum no período", () => {
+  const names = Array.from({ length: 9 }, (_, i) => `Louça suja na pia ${i + 1}`);
+  const score = { entries: [...names.map((n) => point("2026-12-02", "Ana", -5, n)), point("2026-12-03", "Beto", -5, names[8]), point("2026-12-03", "Ana", 20, "Regar"), point("2026-11-02", "Ana", -5, "Fora do período")] };
+  const data = (extra = {}) =>
+    cronologiaReportData({ score, scoreOn: true, calendars: [{ entity_id: "calendar.casa", name: "Casa", events: [{ uid: "e", summary: "Dentista", start: "2026-12-02T10:00:00-03:00" }] }], startYmd: "2026-12-01", endYmd: "2026-12-08", dias: 8, ...extra });
+  const host = (rep, { app = {}, on = true } = {}) => ({
+    _relData: rep, _desk: false, _cals: () => [], _scoreOn: () => on, _app: (k, d) => app[k] ?? d, _loadReportChart() {}, requestUpdate() {}, _openSheet() {}, _renderHead: () => "", _sheetHead: () => "",
+    _secHead: (i, t, sub = "") => `${i}:${t}:${sub}`,
+  });
+  const page = (rep, o) => render(renderCronologiaReport(host(rep, o), () => "")).html;
+  const inPdf = (rep, cartoes) => cronologiaReportPdf(rep, { periodLabel: "Dezembro", ...(cartoes ? { cartoes } : {}) }).toString("latin1");
+  const coded = (s) => `(${s.replace(/[^\x20-\x7e]/g, (c) => `\\${c.charCodeAt(0).toString(8)}`)}) Tj`;
+
+  const all = data();
+  const html = page(all);
+  const card = html.slice(html.indexOf('id="cr-demeritos"')).split('<div class="panel')[0];
+  assert.match(card, /thumbs-down:Deméritos:10 vezes no período\./);
+  for (const n of names) assert.ok(card.includes(`<b>${n}</b>`) && inPdf(all).includes(coded(n)), n);
+  assert.ok(!html.includes("Fora do período"));
+  assert.ok(card.indexOf(names[8]) < card.indexOf(names[0]), "o mais marcado primeiro");
+  assert.ok(inPdf(all).includes(coded("Deméritos")) && inPdf(all).includes("(2 vezes) Tj") && inPdf(all).includes("(1 vez) Tj"));
+  // o nome comprido segue na linha de baixo do PDF, sem passar por cima da conta
+  const long = Array.from({ length: 24 }, (_, i) => `palavra${i + 10}`).join(" ");
+  const wrapped = inPdf(data({ score: { entries: [point("2026-12-02", "Ana", -5, long)] } }));
+  assert.ok(!wrapped.includes(coded(long)) && wrapped.includes("(palavra10 palavra11") && wrapped.includes("palavra33) Tj"));
+  // o cartão entra na Ordem dos cartões: escondido, sai da página e do PDF; com o placar desligado, some também de lá
+  assert.ok(!page(all, { app: { relatorio_ocultos: ["demeritos"] } }).includes('id="cr-demeritos"'));
+  assert.ok(!inPdf(all, ["pontos", "eventos"]).includes(coded("Deméritos")));
+  const inOrder = (on) => render(renderReportOrder(host(all, { on }), () => "")).html.includes('data-card="demeritos"');
+  assert.deepEqual([inOrder(true), inOrder(false)], [true, false]);
+  // o placar desligado, ou nenhum no período: nem o cartão nem a seção
+  for (const rep of [data({ scoreOn: false }), data({ startYmd: "2026-12-04" })]) {
+    assert.ok(!page(rep).includes('id="cr-demeritos"'));
+    assert.ok(!inPdf(rep).includes(coded("Deméritos")));
+  }
 });
 
 test("1.212.0: o De quem é em botões, com o nome e a cor da pessoa do calendário; o filtro continua o id do calendário", () => {

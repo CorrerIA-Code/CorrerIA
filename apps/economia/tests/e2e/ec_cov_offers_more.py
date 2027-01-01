@@ -77,6 +77,16 @@ async def main():
             check(r[2] == "Todas as ofertas daqui foram escondidas pelo seu perfil." and r[3] == "Nenhuma oferta nas lojas que você acompanha. Toque em Buscar ofertas.", f"escondidas; nenhuma ({r[2:4]})")
             check(r[4] == [True, "todas"], f"um toque filtra a loja, e o Todas volta ({r[4]})")
 
+            # -- a vencida ontem sai da lista, do Destaque e das Escondidas; a que vale até hoje fica
+            r = await pg.evaluate("""(ds) => { const T = ECO_T, of = T.CAT.ofertas, r = () => document.querySelector('#deals-inactive').textContent;
+              const o = (nome, d) => ({rede: 'merc-azul', produto: nome, preco_oferta: 5, preco_normal: 50, valido_ate: d});
+              T.CAT.ofertas = of.concat([o('Queijo Vencido', ds[0]), o('Queijo de Hoje', ds[1])]); T.filterSel = 'todas'; T.renderScreenOffers();
+              const a = [...document.querySelectorAll('#deals .d-prod')].map((e) => e.textContent.trim()), topo = document.getElementById('sumTopS').textContent;
+              const oc = T.state.ocultas; T.state.ocultas = ['merc-azul|Queijo Vencido']; T.renderDeals(); const esc = r();
+              T.state.ocultas = oc; T.CAT.ofertas = of; T.renderScreenOffers(); return [a, topo, esc]; }""", [D(-1), D(0)])
+            check("Queijo de Hoje" in r[0] and "Queijo Vencido" not in r[0] and len(r[0]) == len(OF) + 1, f"a vencida sai da lista ({r[0]})")
+            check(r[1].startswith("Queijo de Hoje") and "Vencido" not in r[2], f"e do Destaque e das Escondidas ({r[1:]})")
+
             # -- o menu de uma oferta
             r = await pg.evaluate("""async () => { const T = ECO_T, id = 'merc-azul|Café de Exemplo · 500 g', r = [];
               await acao({'data-act': 'menu', 'data-id': id}); r.push(T.openMenu === id);

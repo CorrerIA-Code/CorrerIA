@@ -75,6 +75,14 @@ export const importStyles = css`
     color: var(--rv-muted);
     text-decoration: line-through;
   }
+  /* A linha comprida: até onde vai o nome, embaixo do texto, no alinhamento dele */
+  .imp-row.is-long {
+    flex-wrap: wrap;
+  }
+  .imp-long {
+    flex-basis: 100%;
+    margin: -4px 0 12px 36px;
+  }
   /* the list, the room and the equipment of each item: chips under the text, a native picker over them */
   .imp-row.has-dest {
     flex-wrap: wrap;

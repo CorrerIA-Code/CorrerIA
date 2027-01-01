@@ -13,10 +13,10 @@ import { ofHome, noSite } from "../shared/house.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, nothing, chunks, travar } from "../shared/lit.js";
 import { PALETTE } from "../shared/palette.js";
-import { MEM, renderMemory, setMEM } from "./ai-memory.js";
+import { MEM, memoryMissing, renderMemory, setMEM } from "./ai-memory.js";
 import { renderBackups } from "./backups.js";
 import { closeChatPanel } from "./chat.js";
-import { AV_PEOPLE, IC_SEND, IC_PERSON, IC_USERS, combSel, noticePeople, renderFuel, noResponseTxt, tryHere } from "./fuel.js";
+import { AV_PEOPLE, IC_SEND, IC_PERSON, IC_USERS, combSel, jsonResponse, noticePeople, renderFuel, noResponseTxt, tryHere } from "./fuel.js";
 import { renderIntegSt, reloadsGemini } from "./integrations.js";
 import { renderList } from "./list.js";
 import { ensureDefaultList } from "./lists.js";
@@ -128,7 +128,8 @@ export function loadsMemory(){
     setMEM(MEM || {lista:[{id:'m1', texto:'O café é sempre o da marca azul', em:'2026-11-02T09:30:00-0300', app:'EconomIA', quem:'Ana'}], max:60});
     renderMemory(); return;
   }
-  fetch('api/memoria-ia', {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); }).then(function(j){ setMEM(j); renderMemory(); }).catch(function(){});
+  fetch('api/memoria-ia', {cache:'no-store', priority:'low'}).then(jsonResponse).then(function(j){ setMEM(j); renderMemory(); })
+    .catch(function(e){ if (!MEM) memoryMissing(noResponseTxt(e)); });  // a lista que já tinha chegado continua
 }
 
 // ----- Usar IA, Sensores no Home Assistant e Opções: valem para todos os aparelhos -----

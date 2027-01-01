@@ -105,13 +105,13 @@ class Home(unittest.TestCase):
 class TheData(Home):
     def test_as_compras(self):
         t, text = self.opens("compras")
-        self.assertEqual(self.names(t), {"Para comprar": [("2 × Arroz 5 kg", "R$ 27,90 · Mercado Sol", False), ("Leite: integral", "", False)],
+        self.assertEqual(self.names(t), {"Para comprar": [("2 × Arroz 5 kg", "R$ 27,90 cada · Mercado Sol", False), ("Leite: integral", "", False)],
                                          "Já comprado": [("Café", "R$ 18,50 · Mercado Lua", True)]})
         rice = t["grupos"][0]["itens"][0]
         self.assertEqual((rice["liga"], rice["desliga"]), ({"nome": "economia_comprei", "args": {"produto": "Arroz 5 kg"}},
                                                              {"nome": "economia_comprei", "args": {"produto": "Arroz 5 kg", "desfazer": True}}))
         self.assertEqual((t["titulo"], t["refaz"], t["avisos"]), ("Lista de compras", {"nome": "correria_ver_compras", "args": {}}, []))
-        self.assertIn("- Para comprar: 2 × Arroz 5 kg · R$ 27,90 · Mercado Sol\n", text)
+        self.assertIn("- Para comprar: 2 × Arroz 5 kg · R$ 27,90 cada · Mercado Sol\n", text)
         self.assertIn("- Já comprado: Café · R$ 18,50 · Mercado Lua (feito)", text)
         self.assertEqual(self.read_set, ["economia_lista"], "o que a IA leu conta")
         self.assertEqual(self.written, [])

@@ -206,6 +206,53 @@ describe("1.151.0: ?novo=<tipo>&janela=1, only the window of the type, inside th
     assert.deepEqual(hist, [], "the question puts no entry either");
   });
 
+  it("the order «fechar» of a link that waits there: with a change, the question; the person goes on editing, and «continua» is told", async () => {
+    const { app, cr } = await build();
+    app._setForm({ title: "Limpar o forno" });
+    cr.ordem({ novo: "fechar", link: true });
+    cr.ordem({ novo: "fechar", link: true });
+    assert.deepEqual([app._leaving, app._form.title, cr.novos().length], [true, "Limpar o forno", 1], "another link doesn't throw away what was written");
+    draw(app).querySelector(".leave-backdrop").click();
+    assert.deepEqual([app._leaving, app._sheet, app._form.title], [false, "form", "Limpar o forno"]);
+    assert.deepEqual(cr.novos().at(-1), { novo: "continua", tipo: "rotina" });
+    cr.ordem({ novo: "fechar", link: true });
+    draw(app).querySelector(".leave-discard").click();
+    await waits(0);
+    assert.equal(app._sheet, null);
+    assert.deepEqual(cr.novos().at(-1), { novo: "fechou", tipo: "rotina" });
+    const same = await build();
+    same.cr.ordem({ novo: "fechar", link: true });
+    await waits(0);
+    assert.deepEqual(same.cr.novos().at(-1), { novo: "fechou", tipo: "rotina" }, "without a change, it closes");
+  });
+
+  it("Nova rotina com o nome escrito › Aparelho, mudado › X › Descartar: só o Aparelho fecha, e a rotina fica como estava", async () => {
+    const { app, cr } = await build();
+    app._setForm({ title: "Ligar a cafeteira" });
+    app._openDevice(app._form);
+    app._setForm({ aparelho: "Cafeteira da cozinha" });
+    draw(app);
+    app._requestClose();
+    draw(app).querySelector(".leave-discard").click();
+    await waits(0);
+    assert.deepEqual([app._sheet, app._form.title, cr.novos().length], ["form", "Ligar a cafeteira", 1]);
+    cr.ordem({ novo: "fechar" });
+    assert.equal(app._leaving, true, "e ela ainda pergunta pelo que foi escrito");
+  });
+
+  it("o link que espera lá, com o Aparelho mudado dentro da Nova rotina › Voltar na pergunta: só o Aparelho fecha, e o link é esquecido («continua»)", async () => {
+    const { app, cr } = await build();
+    app._setForm({ title: "Ligar a cafeteira" });
+    app._openDevice(app._form);
+    app._setForm({ aparelho: "Cafeteira da cozinha" });
+    cr.ordem({ novo: "fechar", link: true });
+    assert.match(draw(app).querySelector(".leave-box").textContent, /Salvar as mudanças\?/);
+    cr.ordem({ novo: "fechar" });
+    await waits(0);
+    assert.deepEqual([app._sheet, app._form.title, app._leaving], ["form", "Ligar a cafeteira", false]);
+    assert.deepEqual(cr.novos().at(-1), { novo: "continua", tipo: "rotina" });
+  });
+
   it("the question's Salvar saves; an order from another page or origin is not taken", async () => {
     const { app, cr } = await build();
     app._setForm({ title: "Trocar a lâmpada da garagem" });
@@ -358,6 +405,34 @@ describe("1.151.0: /app/<slug>/novo/<tipo> (the CorrerIA without the tela): the 
     cr.ordem({ type: "home-assistant/properties", route: { path: "/novo/consumivel" } });
     draw(app);
     assert.equal(app._sheet, null);
+  });
+
+  it("um link com a janela aberta: com algo escrito, «Salvar as mudanças?» antes; Descartar abre o link", async () => {
+    const { app, cr } = await build(null);
+    const link = (path) => cr.ordem({ type: "home-assistant/properties", route: { path } });
+    const question = () => draw(app).querySelector(".leave-box");
+    link("/novo/rotina");
+    draw(app);
+    assert.equal(app._sheet, "form");
+    link("/calendario");
+    await waits(0);
+    assert.deepEqual([app._sheet, app._path], [null, "/calendario"], "sem nada escrito, abre na hora");
+    for (const [path, kind] of [["/novo/remedio", "remedio"], ["/mais/rotinas", null], ["/buscar", null]]) {
+      link(""); // o endereço mudou
+      app._go("");
+      link("/novo/rotina");
+      draw(app);
+      app._setForm({ title: "Varrer a varanda" });
+      link(path);
+      assert.ok(question(), `${path}: pergunta`);
+      assert.deepEqual([app._sheet, app._form.title, app._path], ["form", "Varrer a varanda", ""], "a janela fica");
+      question().querySelector(".leave-discard").click();
+      for (let i = 0; i < 100 && app._leaving !== false; i++) await waits(10);
+      await waits(50);
+      draw(app);
+      if (kind) assert.deepEqual([app._form.kind, app._form.title || ""], [kind, ""], "a janela do link, vazia");
+      else assert.deepEqual([app._sheet, app._path === ""], [null, false], `${path}: abriu`);
+    }
   });
 
   it("1.176.0: _relQuery e _loadReportChart montam parâmetros, cacheiam, tratam erro e resposta obsoleta", async () => {

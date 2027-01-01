@@ -40,15 +40,20 @@ DENIED = "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA."
 _NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # a central fica dentro do Home Assistant
 
 
+# As frases de um CorrerIA de antes do `recusado` para a IA que não quis o pedido. A chave recusada vem com 503 e não é isto
+_DECLINED = re.compile(r"(?:não aceitou|recusou) o pedido|não quis responder|não devolveu resposta \((?:SAFETY|RECITATION|BLOCKLIST|PROHIBITED_CONTENT|SPII|IMAGE_SAFETY)\)")
+
+
 class Err(Exception):
     """codigo: gone (a escolhida saiu do central.json ou a opção CorrerIA foi desligada), cota (429), central_negou
     (401 e 403), central_recusou (400), central_fora (502, 503, outro status, sem resposta, tempo esgotado), formato
     (200 sem data) e invalid_format (os anexos). reason e said: o motivo e a frase do CorrerIA, quando a resposta traz o motivo (o Leitor de
-    página, rendered_page.py)."""
+    página, rendered_page.py); no central_fora, o said é o que o CorrerIA contou. declined: a IA viu o pedido e não o quis (o texto ou o
+    arquivo dele), e o mesmo pedido de novo não adianta."""
 
-    def __init__(self, code, msg, reason="", said=""):
+    def __init__(self, code, msg, reason="", said="", declined=False):
         super().__init__(msg)
-        self.code, self.reason, self.said = code, reason, said
+        self.code, self.reason, self.said, self.declined = code, reason, said, declined
 
 
 def limit_text(mb):
@@ -293,4 +298,5 @@ def _ask_for(c, route, body, key, app, timeout, log, who="A IA"):
         raise Err("central_negou", DENIED)
     if status == 400:
         raise Err("central_recusou", f"O CorrerIA recusou o pedido{': ' + error if error else ''}.")
-    raise Err("central_fora", _OUT.format(who))
+    declined = out["recusado"] if isinstance(out.get("recusado"), bool) else status == 502 and bool(_DECLINED.search(error))
+    raise Err("central_fora", _OUT.format(who), said=error, declined=declined)

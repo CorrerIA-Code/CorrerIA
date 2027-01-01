@@ -16,6 +16,7 @@ import "./shared/refused-field.js";
 import "./shared/go-to-panel.js";
 import "./shared/swipe.js";
 import "./shared/hold-place.js";
+import "./shared/pasted-files.js";
 import "./shared/home-assistant.js";
 import "./shared/palette.js";
 import "./shared/text-sizes.js";

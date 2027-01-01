@@ -13,6 +13,7 @@ import { home } from "../services/wiring.js";
 import { fetchEvents, inTime, nameOfCal } from "../services/calendars.js";
 import { noPath } from "../services/attachments.js";
 import { howCounts } from "../services/swap-data.js";
+import { historyStopped } from "../services/month-history.js";
 import { toIsoDay } from "../shared/dates.js";
 import { NAME } from "../shared/text-sizes.js";
 
@@ -73,6 +74,7 @@ export async function handleReport(url, res, pdfMode) {
       dias: r.dias,
       calId,
       historico: historyLog.ler(),
+      parado: historyStopped(),
       ix: home.index || null, // As Rotinas atrasadas por cômodo, do índice de agora
       ...howCounts(),
       ocultos: Object.keys(prefs).filter((id) => prefs[id] && prefs[id].hidden),

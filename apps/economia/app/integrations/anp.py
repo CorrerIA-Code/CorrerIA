@@ -17,7 +17,6 @@ MAX_PAGE = 4 * 1024 * 1024
 RECENT = re.compile(r"(?i)(?:quatro|4)\s+últimas\s+semanas")
 KINDS = ("gasolina", "diesel")  # os dois arquivos: o da gasolina leva o etanol, e o do diesel, o GNV
 NEAR = 8  # quantos links depois do título ainda são da lista dele
-MAX_LINES = 3000
 # como a pessoa fala → o nome do produto no arquivo (sem acento, minúsculo)
 PRODUCTS_LIST = (("gasolina", "Gasolina"), ("gasolina aditivada", "Gasolina aditivada"), ("etanol", "Etanol"), ("diesel", "Diesel"),
             ("diesel s10", "Diesel S10"), ("gnv", "GNV"))
@@ -115,8 +114,6 @@ def read(rows, city, uf, other_ones=()):
                     "produto": p, "data": dt, "preco": pr})
         if c != cid:
             out[-1]["cidade"] = grab("cidade").title()[:60]
-        if len(out) >= MAX_LINES:
-            break
     if col is None:
         raise ValueError("O arquivo da ANP veio num formato que eu não conheço.")
     return out

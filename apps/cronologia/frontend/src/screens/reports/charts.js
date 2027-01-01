@@ -225,6 +225,17 @@ export function gPointsCard(host, icon, st, pre) {
   </div>`;
 }
 
+/** Deméritos, só no Relatório: quantas vezes cada um foi marcado no período, todos eles. Sem o placar ou sem nenhum, nada. */
+export function gDemeritsCard(host, icon, st) {
+  const list = st.demeritos || [];
+  if (!list.length) return nothing;
+  const max = Math.max(1, ...list.map((d) => d.vezes));
+  return html`<div class="panel g-panel" id="cr-demeritos">
+    ${host._secHead("thumbs-down", "Deméritos", `${oneMany(st.resumo.demeritosTotal, "vez", "vezes")} no período.`)}
+    ${list.map((d) => gRow(icon, { name: d.nome, n: thousands(d.vezes), max, tile: "thumbs-down", color: "#FF5A4F" }))}
+  </div>`;
+}
+
 /**
  * Rotinas atrasadas por cômodo, no lugar do Por cômodo (que só contava), igual nos Gráficos e no Relatório (id: cg- ou cr-): as atrasadas de agora
  * (reports/report.js, lateByRoom), a frase que diz por onde começar e as barras em vermelho. Sem cômodo nas rotinas, nada. Sem o Ver no

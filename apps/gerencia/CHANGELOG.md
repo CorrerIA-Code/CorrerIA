@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.254.9
+
+- **Colar do Excel**: as células copiadas de uma planilha entram na **Conversa** como texto, não como imagem.
+
 ## 1.254.8
 
 - **Conversa**: fechar a janela guarda o texto e os anexos que você ainda não enviou, e acompanha a pergunta já enviada até a resposta chegar.

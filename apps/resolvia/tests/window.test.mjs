@@ -286,6 +286,42 @@ describe("a janela de cadastro sozinha (?novo=item&janela=1)", () => {
     assert.deepEqual(win.avisos(), [{ novo: "pronto", tipo: "item" }, { novo: "fechou", tipo: "item" }]);
   });
 
+  it("a ordem de um link que espera lá: a janela fecha inteira, ou diz «continua» quando a pessoa fica nela", async () => {
+    const { win, app } = open();
+    await app._dialogStart();
+    app._dialogView();
+    const asked = [];
+    app._fromOutside = (go) => asked.push(go);
+    app._closeSheet = () => (app._sheet = null);
+    win.arrives({ novo: "fechar", link: true });
+    assert.deepEqual([asked.length, app.xs, app._sheet], [1, 0, "item"], "a pergunta é a do link de fora, também com ela já aberta");
+    app._dialogStays();
+    assert.deepEqual(win.avisos().at(-1), { novo: "continua", tipo: "item" });
+    // com a câmera aberta, só ela fecha
+    app._cam = {};
+    win.arrives({ novo: "fechar", link: true });
+    assert.deepEqual([asked.length, win.avisos().filter((x) => x.novo === "continua").length], [1, 2]);
+    app._cam = null;
+    asked[0]();
+    app._dialogView();
+    assert.deepEqual(win.avisos().at(-1), { novo: "fechou", tipo: "item" });
+    // estava salvando, com a janela à vista: o link espera o Salvar, e a pergunta vale se não der (o unsaved-changes.js)
+    const b = open();
+    await b.app._dialogStart();
+    b.app._dialogView();
+    b.app._fromOutside = (go) => asked.push(go);
+    b.app._dialogSave();
+    b.win.arrives({ novo: "fechar", link: true });
+    b.app._dialogSaved(false, "", () => {});
+    assert.deepEqual([asked.length, b.win.avisos().at(-1)], [2, { novo: "pronto", tipo: "item" }]);
+    // a janela já tinha saído (o Apagar), e não deu: ela volta, e o link é esquecido
+    b.app._dialogSave();
+    b.app._sheet = null;
+    b.win.arrives({ novo: "fechar", link: true });
+    b.app._dialogSaved(false, "", () => {});
+    assert.deepEqual(b.win.avisos().at(-1), { novo: "continua", tipo: "item" });
+  });
+
   it("a ordem fechar antes de a janela abrir: fechou, e ela não abre mais", async () => {
     const { win, app } = open();
     const beginning = app._dialogStart();

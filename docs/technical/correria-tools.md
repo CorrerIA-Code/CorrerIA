@@ -14,7 +14,7 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | POST | `/api/integracao/ferramentas` | `{nome, argumentos, pessoa: {id, nome}, cliente}` → `{texto}`; argumento inválido: 400 `{erro}`, que diz o que vale |
 | POST | `/api/integracao/conversa` | GerencIA, só com a IA ligada: `{texto, historico, pessoa, canal, anexo?: {tipo, nome, b64}, anexos?}` → `{resposta}`. O `correria.json` diz os tipos (`anexos`: PDF, JPG, PNG e WebP) e quantos de uma vez (`anexos_max`: na prática, todos os que couberem no pedido) |
 
-`<tela>/?novo=<tipo>&janela=1` abre só a janela daquele tipo, sem entradas no histórico, e avisa a página em volta (`window.parent`, da mesma origem) com `{novo: "pronto"|"salvo"|"fechou", tipo, nome?}`; um tipo que não há dá `fechou` com `erro: "tipo"`. A página em volta fecha com `{novo: "fechar"}`, como o X. `/app/<slug>/novo/<tipo>` abre o app com a janela já aberta.
+`<tela>/?novo=<tipo>&janela=1` abre só a janela daquele tipo, sem entradas no histórico, e avisa a página em volta (`window.parent`, da mesma origem) com `{novo: "pronto"|"salvo"|"fechou", tipo, nome?}`; um tipo que não há dá `fechou` com `erro: "tipo"`. A página em volta fecha com `{novo: "fechar"}`, como o X. Entre o ResolvIA, o CronologIA e o MemorIA, `link: true` no fechar diz que um link espera: a janela fecha inteira, ou responde `{novo: "continua"}` quando a pessoa fica nela, e o link é esquecido. `/app/<slug>/novo/<tipo>` abre o app com a janela já aberta.
 
 ## <img src="../../apps/correria/docs/icons/toggle-right.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;`recursos`: o que está ligado
 

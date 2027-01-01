@@ -216,6 +216,22 @@ async def main():
         check(await a.locator(".sheet").count() == 1 and await a.locator(".rv-card").count() == 0, "Back goes back to the Novo under the review")
         await A.go_back(); await A.wait_for_timeout(400)
         check(await a.locator(".sheet").count() == 0, "Back closes the sheet")
+        # com uma correção na revisão, o Voltar e o X perguntam; de novo, o Voltar sai sem salvar
+        await a.locator(".tab.fab").click(); await A.wait_for_timeout(300)
+        await a.locator("#cr-ics").set_input_files(_ics_path)
+        await a.locator(".rv-card").first.wait_for(timeout=8000)
+        await a.locator(".sheet .btn.primary", has_text="Nada marcado").wait_for(timeout=8000)  # já trazido antes: a correção o marca de novo
+        await a.locator(".rv-card .rv-title").first.fill("Casamento da Lia")
+        await A.go_back(); await A.wait_for_timeout(600)
+        check(await a.locator(".leave-box").count() == 1 and await a.locator(".rv-card .rv-title").first.input_value() == "Casamento da Lia", "a corrected review: Back asks, and the corrections stay")
+        await a.locator(".leave-backdrop").click(position={"x": 5, "y": 5}); await A.wait_for_timeout(300)
+        check(await a.locator(".leave-box").count() == 0 and await a.locator(".rv-card").count() > 0, "a tap outside the question keeps reviewing")
+        await a.locator(".sheet-head button[aria-label=Fechar]").click(); await A.wait_for_timeout(300)
+        check(await a.locator(".leave-box").count() == 1, "the X asks too")
+        await A.go_back(); await A.wait_for_timeout(600)
+        check(await a.locator(".leave-box").count() == 0 and await a.locator(".rv-card").count() == 0, "Back with the question open leaves without saving")
+        if await a.locator(".sheet").count(): await A.go_back(); await A.wait_for_timeout(400)
+        check(await a.locator(".sheet").count() == 0 and "Casamento da Lia" not in fake_log(data), "and nothing was added")
         # Android HA app: one photo at a time
         actx = await b.new_context(viewport={"width":390,"height":844}, user_agent="Mozilla/5.0 (Linux; Android 14; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/141.0 Mobile Safari/537.36 Home Assistant/2026.10.1-full (Android 14; K)", timezone_id="America/Sao_Paulo")
         actx.set_default_timeout(8000)

@@ -26,6 +26,8 @@ As chaves do Gemini, do Claude, do ChatGPT e do OpenRouter ficam só no CorrerIA
   acabou ou o provedor pediu para esperar; 400 `{erro}` o pedido; 502 `{erro}` o provedor recusou ou respondeu fora do
   formato (a recusa de segurança do Claude, a resposta cortada, a estrutura que não veio); 503 `{erro}` sem a chave do
   provedor, a chave recusada pelo provedor ou o provedor fora do ar.
+  O erro que veio do provedor leva também `recusado`: `true` quando a IA viu o pedido e não o quis (o texto ou o arquivo dele), e mandar o mesmo de novo não
+  adianta; `false` na chave, no modelo que saiu e na IA fora do ar. Não procure palavras no `erro`: a frase muda. O `Err.declined` já traz isto.
 - **Os limites** (de cada app, em **Configurações › Integrações › Chaves para os módulos**): `gerar` 200 pedidos por dia,
   `buscar` 30 por dia, `transcrever` 100 por dia, `embeddings` 600 textos por minuto (as escolhas: `central.LIMIT_OPTIONS`). O dia vira à meia-noite
   do CorrerIA; o `espera` do dia é até lá.

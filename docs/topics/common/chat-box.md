@@ -17,6 +17,9 @@ O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, quantos couberem nu
 
 **Adicionar mais**, embaixo dos arquivos, abre o mesmo de novo. No app do Home Assistant no Android, a galeria entrega um arquivo por vez: escolha um e toque em **Adicionar mais**. No computador, o **Ctrl+V** com uma foto ou um PDF copiado também anexa; um texto colado vai para a caixa. Na conversa fica só o nome do arquivo.
 
+###### Só: ResolvIA, CronologIA, MemorIA
+As células copiadas de uma planilha entram na caixa como texto.
+
 ###### Só: ResolvIA
 A IA olha o arquivo para responder e pode propor adicionar às listas o que vê.
 ###### Só: CronologIA

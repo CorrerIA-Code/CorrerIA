@@ -55,7 +55,7 @@ def charts_data(cfg=None, of=None, today=None):
     in_list = {text.norm(i["produto"]) for i in items}
     time = sum(1 for r in restock.restock_items(cfg) if restock.restock_next(r) <= today and text.norm(r["nome"]) not in in_list)
     occasion = sum(1 for r in restock.restock_items(cfg) if restock.restock_in_now(r, today))  # Os do Para repor do Agora, para o Relatório
-    item_list = [{"produto": i["produto"], **({k: i["mais_barato"][k] for k in ("loja", "preco", "visto") if i["mais_barato"].get(k)} if i.get("mais_barato") else {})}
+    item_list = [{"produto": i["produto"], **({**{k: i["mais_barato"][k] for k in ("loja", "visto") if i["mais_barato"].get(k)}, "preco": money.unit_price(i["mais_barato"], i["quantidade"])} if i.get("mais_barato") else {})}
              for i in items]
     paid_items, price_values = data_files.read_json(spending.PAID_ALL, {}) or {}, data_files.read_json(price_history.DAY_PRICES, {}) or {}
     comb = (data_files.read_json(COMB_MONTH, {}) or {}) if fuel.gas_stations_on(cfg) else None

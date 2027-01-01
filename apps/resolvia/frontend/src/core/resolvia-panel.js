@@ -405,18 +405,25 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
         // Também as telas da barra lateral (a aba nova do botão do meio do mouse); O /relatorio é uma delas
         const to = haLink(p) || (p === "/agora" ? { path: "", room: "" } : HA_SCREENS.test(p) ? { path: p, room: "" } : null);
         if (!to) return;
-        // /novo/item (o CorrerIA sem a tela do app): o app normal, com a janela de cadastro aberta
-        if (to.novo) return void this._newByPath(to.novo);
-        if (to.tarefa) return void this._taskByPath(to.tarefa);
-        if (to.ir) return void window.abreCaminho.ir(to.ir, this._screenMap()); // O Abrir da Conversa do CorrerIA
-        if (to.room) {
-          this._openRoom = to.room;
-          this._searchGroup = "comodo";
-        }
-        if (to.room ? this._view().name !== "search" || this._path !== to.path : this._path !== to.path) this._go(to.path);
-        else this.requestUpdate();
+        const isHere = this._path === to.path && (!to.room || this._view().name === "search"); // nada a trocar: a janela aberta fica
+        if (isHere) this._opensLink(to);
+        else this._fromOutside(() => this._opensLink(to));
       });
     }
+  }
+
+  /** O link que o painel do Home Assistant passou (haLink). */
+  _opensLink(to) {
+    // /novo/item (o CorrerIA sem a tela do app): o app normal, com a janela de cadastro aberta
+    if (to.novo) return void this._newByPath(to.novo);
+    if (to.tarefa) return void this._taskByPath(to.tarefa);
+    if (to.ir) return void window.abreCaminho.ir(to.ir, this._screenMap()); // O Abrir da Conversa do CorrerIA
+    if (to.room) {
+      this._openRoom = to.room;
+      this._searchGroup = "comodo";
+    }
+    if (to.room ? this._view().name !== "search" || this._path !== to.path : this._path !== to.path) this._go(to.path);
+    else this.requestUpdate();
   }
 
   _checkHeight() {

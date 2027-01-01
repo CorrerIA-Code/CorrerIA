@@ -38,6 +38,12 @@ describe("Quem consertou", () => {
     await waitFor(() => notices.events.length, { what: "as telas abertas ficam sabendo" });
     const m = await c.call("resolvia/consertos/set", { conserto: { ...r.consertos[0], valor: 300, gasto: "" }, gasto: true });
     assert.deepEqual([m.consertos[0].valor, m.consertos[0].gasto, didPost()], [300, "l1", 1]);
+    assert.equal(m.valor_mudou, true, "o gasto de lá ficou com o valor de antes");
+    // o mesmo conserto, editado antes de a resposta do primeiro chegar: um só, com um gasto só
+    const fresh = (n, value) => c.call("resolvia/consertos/set", { n, conserto: newItem({ id: "0123456789abcdef0123", nome: "Davi", itens: [], valor: value }), gasto: true });
+    const [, two] = await Promise.all([fresh("aaaaaaaaaaaaaaaaaaaa", 80), fresh("bbbbbbbbbbbbbbbbbbbb", 90)]);
+    assert.deepEqual([two.consertos.filter((x) => x.nome === "Davi").map((x) => [x.valor, x.gasto]), two.valor_mudou, didPost()], [[[90, "l2"]], true, 2]);
+    await c.call("resolvia/consertos/del", { conserto: two.id });
     // apagar e desfazer: volta com o lançamento dele
     await c.call("resolvia/consertos/del", { conserto: r.id });
     const v = await c.call("resolvia/consertos/set", { conserto: m.consertos[0], volta: true });

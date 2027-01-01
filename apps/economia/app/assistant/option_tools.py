@@ -208,6 +208,15 @@ def _tool_change_options(a, cfg, of):
     return "Opções mudadas: " + "; ".join(mud) + "." + search, common._redoes("mudar_opcoes", dict(a), "opções")
 
 
+def _hidden_store(cfg, of, hidden_id):
+    """O nome da loja de uma oferta escondida: pela oferta, ou pelo começo do id, que é a loja, da que já saiu das Ofertas."""
+    hidden_id, info = str(hidden_id), export.followed_networks(cfg, of)[0]
+    offer = next((o for c in of.get("categorias") or [] if isinstance(c, dict) for o in c.get("ofertas") or []
+                  if isinstance(o, dict) and offers.offer_id(o) == hidden_id), None)
+    network = offer.get("rede") if offer else max((r for r in info if hidden_id.startswith((r + "-", r + "|"))), key=len, default="")
+    return (info.get(network) or {}).get("nome") or (hidden_id.split("|", 1)[0] if "|" in hidden_id else "")
+
+
 def _tool_hide(a, cfg, of):
     if isinstance(a.get("_ids"), list):  # mostrar de novo, refeito pelo apply_daily: os ids já achados, todos
         cfg["ocultas"] = [x for x in cfg.get("ocultas") or [] if x not in a["_ids"]]
@@ -222,10 +231,14 @@ def _tool_hide(a, cfg, of):
     if show:
         k = text.norm(prod)
         found = [x for x in hidden if k in text.norm(str(x).split("|", 1)[-1]) or x == prod]
-        if a.get("loja"):
-            found = [x for x in found if text.norm(a["loja"]) in text.norm(str(x).split("|", 1)[0])] or found
         if not found:
             raise schema.ToolError(f"Nenhuma oferta escondida com {prod}.")
+        if a.get("loja"):
+            store_names = {x: _hidden_store(cfg, of, x) for x in found}
+            found = [x for x in found if text.norm(a["loja"]) in text.norm(store_names[x] or x)]
+            if not found:
+                raise schema.ToolError(f"Nenhuma oferta escondida com {prod} na loja {a['loja']}. Com esse nome, há escondida em: "
+                                       + ", ".join(sorted({n for n in store_names.values() if n}) or ["uma loja que já saiu"]) + ".")
         for x in found:
             hidden.remove(x)
         return f"{'Volta a aparecer' if len(found) == 1 else f'Voltam a aparecer {len(found)} ofertas'}: {prod}.", common._redoes("esconder_oferta", {"_ids": list(found), "mostrar": True}, prod)

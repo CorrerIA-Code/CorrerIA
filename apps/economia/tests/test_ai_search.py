@@ -5,6 +5,7 @@ busca de poucos itens (buscar_itens). O andamento (BUSCA) é conferido no instan
 import os
 import re
 import types
+import unittest.mock
 import urllib.error
 
 from support import CEP, Scenario, category, clock, prod
@@ -76,7 +77,7 @@ class Search(Scenario):
         of = S.read_json(S.OFFERS)
         item_list = {i["produto"]: i for i in of["lista"]}
         cox = item_list["Coxinha da asa"]
-        self.assertEqual(cox["precos"]["merc-giassi"], {"preco": 21.9, "obs": "Coxinha 1 kg"}, "o preço do site vale mais que o da busca na web")
+        self.assertEqual(cox["precos"]["merc-giassi"], {"preco": 21.9, "obs": "Coxinha 1 kg", "nome": "Coxinha da Asa de Frango Resfriada Kg"}, "o preço do site vale mais que o da busca na web")
         self.assertEqual(cox["precos"]["merc-mercado-mar"], {"preco": 23.5, "clube": 22.9})
         self.assertEqual((cox["vistos"]["merc-giassi"]["via"], cox["vistos"]["merc-mercado-mar"]["via"]), ("site", "web"))
         self.assertEqual(S.total_value(item_list["Café Pilão 500 g"]["precos"]["merc-giassi"]), 19.9)
@@ -193,6 +194,18 @@ class Search(Scenario):
         S._regions.clear()
         S.fetch()
         self.assertEqual(S.SEARCH["avisos"], ["Nenhum site trouxe preço agora; as lojas foram atualizadas pelo mapa."])
+
+    def test_the_last_question_says_how_many_were_left_out(self):
+        """A pergunta dos itens sem preço leva 8: os outros ficavam de fora, sem dizer."""
+        S = self.S
+        self.config(categorias=["mercados"], lista=[{"produto": f"Coisa Lume {i}"} for i in range(11)])
+        with unittest.mock.patch.object(S, "focused_search", return_value=[]):
+            S.fetch()
+        self.assertIn("A IA procurou 8 dos itens sem preço, e 3 ficaram de fora. Para procurar um deles, toque em Buscar preço, no item.", S.SEARCH["avisos"])
+        cfg = S.load_config()
+        self.assertEqual(S.left_out_notice(cfg, ["x"] * 8, ["mercados"]), [])
+        self.assertIn("e 1 ficou de fora", S.left_out_notice(cfg, ["x"] * 9, ["mercados"])[0])
+        self.assertEqual(S.left_out_notice(cfg, ["x"] * 9, []), [], "sem loja para a IA procurar, ela nem é perguntada")
 
     def test_itens_sem_preco_desligado(self):
         S, ha = self.S, self.ha

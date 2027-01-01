@@ -102,6 +102,9 @@ describe("parseChatActions", () => {
     assert.ok(long.length > 160);
     assert.deepEqual(parseChatActions([`concluir | Casa | ${long}`, "concluir | Casa | leite pão"], cc).map((x) => x.item), [long, "Leite | pão"]);
   });
+  it("adicionar: a linha comprida vem inteira, e a tela põe o resto nas observações", () => {
+    assert.equal(parseChatActions([`adicionar | Casa | ${"palavra ".repeat(60)}`], c)[0].item.length, 479, "a comprida vem inteira: a tela põe o resto nas observações");
+  });
   it("concluir: com duas listas de mesmo nome, vale a que tem a tarefa", () => {
     const cc = cleanChat({ messages: [], context: { listas: [{ id: "todo.a", nome: "Tarefas", itens: [{ texto: "Regar" }] }, { id: "todo.b", nome: "Tarefas", itens: [{ texto: "Varrer" }] }] } }).context;
     assert.deepEqual(parseChatActions(["concluir | Tarefas | Varrer"], cc).map((x) => x.lista), ["todo.b"]);

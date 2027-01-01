@@ -163,6 +163,20 @@ with sync_playwright() as p:
                 pg.touchscreen.tap(w / 2, 40)
             pg.wait_for_timeout(600)
             check(a.evaluate("(el) => el._sheet") == "pagemenu", f"{tag}: {how} returns to the ⋯")
+        for how in ("back", "x"):  # com algo escrito, a pergunta; o Descartar volta para o ⋯
+            sheet.locator(".menu-row", has_text="Adicionar link").click()
+            pg.wait_for_timeout(500)
+            sheet.locator('textarea[aria-label="Nome do link"]').fill("Forma de bolo")
+            if how == "back":
+                pg.go_back()
+            else:
+                sheet.locator('.sheet-head [aria-label="Fechar"]').click()
+            pg.wait_for_timeout(600)
+            asks = a.locator(".leave-box")
+            check(asks.count() == 1 and "Salvar as mudanças?" in asks.inner_text() and a.evaluate("(el) => el._sheet") == "link", f"{tag}: {how} com algo escrito pergunta antes")
+            a.locator(".leave-discard").click()
+            pg.wait_for_timeout(600)
+            check(a.evaluate("(el) => el._sheet") == "pagemenu" and asks.count() == 0, f"{tag}: {how}, Descartar volta para o ⋯")
         sheet.locator(".menu-row", has_text="Adicionar link").click()
         try:  # num computador lento, a janela ganha o foco um pouco depois
             pg.wait_for_function("() => { const e = document.querySelector('memoria-app').renderRoot.activeElement; return e && e.matches('.sheet'); }", timeout=5000)

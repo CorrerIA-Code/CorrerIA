@@ -203,9 +203,14 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     return this._openImport(null, "pick");
   }
 
+  /** A janela da CronologIA pergunta por ela. */
+  _asksItself() {
+    return this._sheet === "crono";
+  }
+
   /** O X, o Cancelar, o toque fora e o Esc: numa janela aberta de dentro de outra, volta para ela; senão, o de sempre. */
-  _requestClose() {
-    if (this._sheet === "crono") return this._chronoClose(); // A janela da CronologIA fecha por ela
+  _requestClose(why = {}) {
+    if (this._sheet === "crono") return this._chronoClose(why.link ? why : { fora: true }); // A janela da CronologIA fecha por ela
     return this._closesSub() || super._requestClose();
   }
 

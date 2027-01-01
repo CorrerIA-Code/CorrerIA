@@ -105,7 +105,7 @@ export const ChatMixin = (Base) =>
       const calendarAll = (this._events(from, addDays(from, 31)) || []).filter((e) => !e.kind && !e.todo && !e.gerencia && !e.odisseia);
       const calendar = calendarAll
         .sort((a, b) => a.start - b.start)
-        .map((e) => ({ titulo: e.summary || "", data: ymd(e.start), inicio: e.allDay ? null : hm(e.start), fim: e.allDay ? null : hm(e.end), calendario: e.football ? "Futebol" : cal(e.cal),
+        .map((e) => ({ titulo: e.summary || "", data: ymd(e.start), inicio: e.allDay ? null : hm(e.start), fim: e.allDay ? null : hm(e.end), ...(!e.allDay && ymd(e.end) > ymd(e.start) ? { termina: ymd(e.end) } : {}), calendario: e.football ? "Futebol" : cal(e.cal),
           de: owner.get(e.cal) || "", local: clip(e.location || "", 120), notas: clip(String(e.description || "").replace(/\s+/g, " ").trim(), 200) }));
       // Quanto há em casa de cada remédio que a pessoa conta
       const remains = (name, who) => {
@@ -152,7 +152,7 @@ export const ChatMixin = (Base) =>
     }
 
     _chatLabel(a) {
-      if (a.tipo === "evento") return `Marcar "${clip(a.titulo, 60)}" · ${ddmm(a.data)}${a.inicio ? ` às ${a.inicio}` : ""}`;
+      if (a.tipo === "evento") return `Marcar "${clip(a.titulo, 60)}" · ${ddmm(a.data)}${a.inicio ? ` às ${a.inicio}${a.fim && a.fim < a.inicio ? `, até ${a.fim} do dia seguinte` : ""}` : ""}`;
       if (a.tipo === "tomei") return `Tomei "${clip(a.nome, 60)}"${a.hora ? ` (${a.hora})` : ""}`;
       return `"${clip(a.nome, 60)}" feita`;
     }

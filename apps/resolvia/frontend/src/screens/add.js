@@ -2,6 +2,7 @@
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { rejectedField } from "../shared/rejected-field.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
+import { splitLong } from "../../../rootfs/app/helpers/long-name.js";
 import { F, has, colorVars, parseListText, why, taskOrItem, countOf } from "../helpers/util.js";
 import { icon } from "../helpers/icon.js";
 import { store } from "../core/keys.js";
@@ -204,6 +205,14 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     this._setForm({ items });
   }
 
+  /**
+   * Abre (ou fecha) a escolha do equipamento de uma linha, uma por vez. A própria linha guarda que está aberta (choosing): pelo lugar dela na lista,
+   * apagar uma de cima passava a escolha, e o equipamento, para a seguinte.
+   */
+  _choosesEquip(i) {
+    this._setForm({ items: this._form.items.map((it, j) => ({ ...it, choosing: j === i && !it.choosing })), eqQ: "", eqMore: false });
+  }
+
   /** The lists an import can go to: the ones that take new items (and the one already picked). */
   _importTargets() {
     const f = this._form || {};
@@ -298,10 +307,11 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
           ${f.items.map(
             (it, i) => {
               const dest = this._list(this._importListOf(it));
-              return html`<div class="imp-row ${it.on ? "" : "off"} ${many || this._roomsOn() || this._equipsOn() ? "has-dest" : ""}">
+              return html`<div class="imp-row ${it.on ? "" : "off"} ${many || this._roomsOn() || this._equipsOn() ? "has-dest" : ""} ${splitLong(it.text).rest ? "is-long" : ""}">
               <button class="check ${it.on ? "on" : ""}" role="checkbox" aria-checked=${it.on ? "true" : "false"} aria-label="Incluir" @click=${() => this._setImportItem(i, { on: !it.on })}>${icon("check")}</button>
               <textarea class="imp-text" rows="1" data-size="off" .value=${it.text} placeholder=${taskOrItem(dest, "Nova tarefa", "Novo item")} aria-label=${taskOrItem(dest, "Tarefa", "Item")} @keydown=${(e) => e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && e.preventDefault()} @input=${(e) => this._setImportItem(i, { text: e.target.value })}></textarea>
               <button class="icon-btn mini" aria-label=${taskOrItem(dest, "Tirar tarefa", "Tirar item")} @click=${() => this._setForm({ items: f.items.filter((_, j) => j !== i) })}>${icon("x")}</button>
+              ${splitLong(it.text).rest ? html`<p class="field-hint imp-long">${icon("notebook-pen")}<span>O nome vai até “…${splitLong(it.text).name.slice(-24).trimStart()}”. O resto fica nas Observações.</span></p>` : nothing}
               ${many || this._roomsOn() || this._equipsOn()
                 ? html`<div class="imp-chips">
               ${many && dest
@@ -323,13 +333,13 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
                   </label>`
                 : nothing}
               ${this._equipsOn()
-                ? html`<button type="button" class="imp-dest imp-room imp-equip ${it.equip ? "" : "none"} ${f.eqFor === i ? "open" : ""}" aria-expanded=${f.eqFor === i ? "true" : "false"} aria-label="Equipamento de ${it.text}" @click=${() => this._setForm({ eqFor: f.eqFor === i ? null : i, eqQ: "", eqMore: false })}>
+                ? html`<button type="button" class="imp-dest imp-room imp-equip ${it.equip ? "" : "none"} ${it.choosing ? "open" : ""}" aria-expanded=${it.choosing ? "true" : "false"} aria-label="Equipamento de ${it.text}" @click=${() => this._choosesEquip(i)}>
                     ${icon("package")}<span class="dname">${it.equip ? (this._equipOf(it.equip) || {}).nome || "" : "Equipamento"}</span>${icon("chevron-down")}
                   </button>`
                 : nothing}
                   </div>`
                 : nothing}
-              ${f.eqFor === i && this._equipsOn()
+              ${it.choosing && this._equipsOn()
                 ? html`<div class="imp-eq">${renderEquipPicker({
                     lit: { html, nothing },
                     icon,
@@ -346,11 +356,10 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
                     onPick: (id) => {
                       const e = this._equipOf(id);
                       const room = e && e.comodo && this._roomsOn() && this._roomList().some((c) => c.id === e.comodo) ? e.comodo : it.room;
-                      this._setImportItem(i, { equip: id, room });
-                      this._setForm({ eqFor: null, eqQ: "" });
+                      this._setImportItem(i, { equip: id, room, choosing: false });
                     },
                   })}
-                  ${it.equip ? html`<button type="button" class="eq-more" @click=${() => (this._setImportItem(i, { equip: null }), this._setForm({ eqFor: null }))}>${icon("x")}Sem equipamento</button>` : nothing}
+                  ${it.equip ? html`<button type="button" class="eq-more" @click=${() => this._setImportItem(i, { equip: null, choosing: false })}>${icon("x")}Sem equipamento</button>` : nothing}
                 </div>`
                 : nothing}
             </div>`;

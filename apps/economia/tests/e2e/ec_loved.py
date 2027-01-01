@@ -46,6 +46,14 @@ async def main():
         n = await pg.evaluate("() => [...document.querySelectorAll('#wish li.mini')].filter(l => l.querySelector('.i-mini-loved')).length")
         check(n == 3, f"resumida: o coração nos 3 amados ({n})")
         await shot(pg, "amados-resumida")
+
+        # só o odiado tem preço: o item diz qual é, no lugar de «A última busca não achou.»
+        api.state["ofertas"]["lista"] = [dict(i, precos={}, tamanhos=[], so_odiado="Café Ômega", vistos={"sol": {"em": "2099-01-01T09:00:00-03:00"}}) if i["produto"] == COFFEE else i for i in api.state["ofertas"]["lista"]]
+        await pg.goto(URL)
+        await waits(pg, "() => document.querySelectorAll('#wish li.item').length > 0")
+        await pg.click('#vis-list [data-vis="completa"]')
+        why = await pg.evaluate("""() => [...document.querySelectorAll("#wish li.item")].map((e) => e.textContent.replace(/\\s+/g, ' ').trim()).filter((t) => t.includes("odiados"))""")
+        check(len(why) == 1 and "Sem preço" in why[0] and "Só achei Café Ômega, que está nos odiados." in why[0], f"só o odiado: o item diz ({why})")
         await b.close()
     summary()
 

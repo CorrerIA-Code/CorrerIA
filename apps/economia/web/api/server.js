@@ -27,7 +27,7 @@ window.fetch = function(u, o){
 export function read(r, sentence){
   return r.json().catch(function(){ return {}; }).then(function(j){
     if (r.ok) return j;
-    throw !j.erro && (r.status >= 502 && r.status <= 504 || r.status === 401 || r.status === 403) ? new TypeError('sem o app') : new Error(j.erro || sentence);
+    throw !j.erro && (r.status >= 502 && r.status <= 504 || r.status === 401 || r.status === 403) ? new TypeError('sem o app') : Object.assign(new Error(j.erro || sentence), {status:r.status, resposta:j});
   });
 }
 export function toast(msg){

@@ -27,6 +27,7 @@ import { CameraMixin } from "../frontend/src/components/camera.js";
 import { FoldsMixin } from "../frontend/src/components/folds.js";
 import { AiPanels } from "../frontend/src/shared/ai-panels.js";
 import { renderCalendar, monthOf } from "../frontend/src/shared/calendar.js";
+import { OptionsWaiting } from "../frontend/src/shared/options-waiting.js";
 
 const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
@@ -38,8 +39,8 @@ export function ofPanel(name) {
   return m[1];
 }
 
-const METHODS = `_list _setForm _openAdd _openEdit _listForNew _lastList _setRule _ruleFor _ruleSpec _repForm _repKey _repSpec _setItems _patchItem
-  _leastUsedColor _computeLists _loadPrefs _saveListPrefs _saveAppPrefs _bulkRows _bulkLocked _bkey _endBulk _endSelect _toggle _restoreText _todoIds _visible
+const METHODS = `_list _setForm _openAdd _openEdit _listForNew _lastList _setRule _ruleFor _ruleSpec _repForm _repKey _repSpec _repLacks _setItems _patchItem
+  _leastUsedColor _computeLists _loadPrefs _waitingOptions _prefsWithList _saveListPrefs _saveAppPrefs _bulkRows _bulkLocked _bkey _endBulk _endSelect _toggle _restoreText _todoIds _visible
   _repeatOn _dueOn _ownersOn _app _importListOf _importTargets _deletables _fetchItems _storesDueDate _dateFromName _sentenceFor`.split(/\s+/);
 /** O que o painel guarda fora dos métodos e eles usam, tirado do código como eles. */
 const LOOSE_ITEMS = "REPEAT_PICKS REPEAT_MODES WEEK_LETTER FIELD_WAS DEFAULT_TIME quickIc"
@@ -138,6 +139,7 @@ export function dashboard(store = new Map(), { telas: screenList = [] } = {}) {
     CENTRAL_SPEECH,
     renderCalendar,
     monthOf,
+    OptionsWaiting,
     icon: (name) => html`<svg data-i=${name}></svg>`,
     ...util,
     ...repeats,

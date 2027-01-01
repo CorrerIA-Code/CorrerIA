@@ -34,7 +34,7 @@ def read(file: str) -> list[dict]:
     out = []
     if isinstance(info, dict) and info.get("app") in ("cronologia", "CronologIA") and isinstance(info.get("pessoas"), list):
         for p in info["pessoas"][:300]:
-            name = " ".join(p["nome"].split())[:80] if isinstance(p, dict) and isinstance(p.get("nome"), str) else ""
+            name = " ".join(p["nome"].split())[:200] if isinstance(p, dict) and isinstance(p.get("nome"), str) else ""
             if name and p.get("cor") in COLORS:
                 out.append({"nome": name, "pet": p.get("pet") is True, "cor": p["cor"]})
     _read_data.update(arq=file, mtime=mt, pessoas=out)

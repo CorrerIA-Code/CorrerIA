@@ -1,5 +1,5 @@
 // tests/ui: «Quanto resta do remédio» na tela (stock-ui.js): o Tenho em casa do cadastro, a ficha, o Comprei mais e os Remédios acabando do Agora,
-// no app inteiro com a MockApi da prévia. A casa é a inventada (Aurora, Davi e Mimi).
+// no app inteiro com a MockApi da prévia, e as Informações médicas quando o nome ou quem toma muda. A casa é a inventada (Aurora, Davi e Mimi).
 import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -188,6 +188,194 @@ describe("o cadastro: Opções › Tenho em casa", () => {
     const series = { raw: { summary: "Cálcio", description: "#remédio\nDose: 1 comprimido\nQuem toma: Aurora" }, title: "Cálcio forte", who: "Davi" };
     assert.deepEqual(app._seriesStock(series), { nome: "Cálcio", quem: "Aurora" });
     assert.deepEqual(app._seriesStock({ title: "Avulso" }), { nome: "Avulso", quem: "" });
+  });
+});
+
+// A informação de um remédio nunca aparece nem se salva no outro
+describe("as Informações médicas, quando o nome do remédio ou quem toma muda na janela", () => {
+  const INFO = { resumo: "Ajuda os ossos.", como_tomar: [], efeitos_colaterais: [], cuidados: [], interacoes: [] };
+  async function withInfo(saved = {}) {
+    const app = await open();
+    const sent = [];
+    app._medInfo = { ...saved };
+    app._aiOn = () => true;
+    app._haptic = () => {};
+    app.api.medInfoFetch = async (p) => ({ key: `${p.nome}|${p.quem}`, info: { ...INFO, resumo: `Sobre ${p.nome}.` } });
+    app.api.medInfoSave = async (p) => (sent.push([p.nome, p.info.resumo]), { key: `${p.nome}|${p.quem}`, info: p.info });
+    return { app, sent, shown: () => t(app._renderMedInfoForm(app._form)) };
+  }
+  it("no cadastro: sai com o nome, e a janela oferece buscar de novo; o Salvar não a leva para o outro", async () => {
+    const { app, sent, shown } = await withInfo();
+    app._openKindForm({ kind: "remedio" });
+    app._setForm({ title: "Zinco", who: "Davi" });
+    await app._fetchMedInfoForForm();
+    assert.match(shown(), /Sobre Zinco\..*Atualizar com a IA/);
+    app._setForm({ title: "Losartana" });
+    assert.doesNotMatch(shown(), /Zinco|Atualizar/);
+    assert.match(shown(), /Buscar com a IA/);
+    await app._saveKindForm();
+    await when(app, () => app._sheet !== "form", "salvo");
+    assert.deepEqual(sent, [], "nada do Zinco vai para a Losartana");
+    // só a dose e as maiúsculas: continua, e vai com o nome novo
+    app._openKindForm({ kind: "remedio" });
+    app._setForm({ title: "Zinco", who: "Davi" });
+    await app._fetchMedInfoForForm();
+    app._setForm({ title: "ZINCO 20 mg" });
+    assert.match(shown(), /Sobre Zinco\./);
+    await app._saveKindForm();
+    await when(app, () => sent.length, "a informação salva");
+    assert.deepEqual(sent, [["ZINCO 20 mg", "Sobre Zinco."]]);
+  });
+  it("no Editar: a que já estava salva também sai, e volta se a pessoa desfaz o nome", async () => {
+    const { app, sent, shown } = await withInfo({ "calcio|aurora": INFO });
+    await edit(app, CALCIUM);
+    assert.match(shown(), /Ajuda os ossos/);
+    app._setForm({ title: "Ibuprofeno" });
+    assert.doesNotMatch(shown(), /Ajuda os ossos/);
+    app._setForm({ title: "Cálcio" });
+    assert.match(shown(), /Ajuda os ossos/);
+    // o remédio de todo dia, neste e nos próximos: a do Cálcio não vai para o Ibuprofeno; só com a dose no nome, ela segue
+    for (const [title, want] of [["Ibuprofeno", []], ["Cálcio 500 mg", [["Cálcio 500 mg", "Ajuda os ossos."]]]]) {
+      if (app._sheet !== "form") await edit(app, CALCIUM);
+      app._setForm({ title });
+      app.api.updateEvent = async () => ({});
+      await app._saveKindForm();
+      assert.equal(app._sheet, "scope");
+      await app._applyScope("future");
+      assert.deepEqual(sent, want, title);
+    }
+  });
+  // A de uma pessoa nunca aparece nem se salva para outra
+  const take = (app, name) => controls(app._whoField("Quem toma", { pets: true })).find((c) => c.text.endsWith(name)).on.click();
+  it("trocar só quem toma: a da Aurora sai, e volta com ela; a busca é com o perfil do novo", async () => {
+    const { app, sent, shown } = await withInfo();
+    app._app = ((real) => (k, d) => (k === "people" ? { Aurora: { perfil: "mulher" }, Mimi: { pet: true, perfil: "gato" } } : real.call(app, k, d)))(app._app);
+    const asked = [];
+    const fetched = app.api.medInfoFetch;
+    app.api.medInfoFetch = (p) => (asked.push([p.quem, p.perfil, p.pet]), fetched(p));
+    app.api.medInfoSave = async (p) => (sent.push([p.nome, p.quem, p.info.perfil]), { key: `${p.nome}|${p.quem}`, info: p.info });
+    app._openKindForm({ kind: "remedio" });
+    app._setForm({ title: "Zinco" });
+    take(app, "Aurora");
+    await app._fetchMedInfoForForm();
+    assert.match(shown(), /Sobre Zinco\..*Atualizar com a IA/);
+    take(app, "Mimi");
+    assert.doesNotMatch(shown(), /Sobre Zinco|Atualizar/);
+    assert.match(shown(), /Buscar com a IA/);
+    await app._saveMedInfoFromForm(app._form);
+    assert.deepEqual(sent, [], "nada da Aurora vai para a Mimi");
+    take(app, "Aurora");
+    assert.match(shown(), /Sobre Zinco\./, "de volta a ela, sem salvar");
+    take(app, "Mimi");
+    await app._fetchMedInfoForForm();
+    assert.deepEqual(asked, [["Aurora", "mulher", false], ["Mimi", "gato", true]]);
+    await app._saveKindForm();
+    await when(app, () => sent.length, "a informação salva");
+    assert.deepEqual(sent, [["Zinco", "Mimi", "gato"]]);
+  });
+  it("no Editar: vale a que já estava guardada para a nova pessoa; a de ninguém em especial não entra no lugar", async () => {
+    const of = (x) => ({ ...INFO, resumo: `A ${x}.` });
+    const { app, sent, shown } = await withInfo({ "calcio|aurora": of("da Aurora"), "calcio|mimi": of("da Mimi"), "calcio|": of("geral") });
+    const erased = [];
+    app.api.medInfoDelete = async (p) => (erased.push(p.key), {});
+    await edit(app, CALCIUM);
+    for (const [name, want] of [["Mimi", /A da Mimi\..*Atualizar com a IA/], ["Davi", /Informações médicas Buscar com a IA$/], ["Aurora", /A da Aurora\./]]) {
+      if (app._form.who !== name) take(app, name);
+      assert.match(shown(), want, name);
+      if (name !== "Aurora") assert.doesNotMatch(shown(), /da Aurora|geral/, name);
+    }
+    // salvar com a Mimi não regrava nada: a dela já estava guardada; o Apagar apaga a dela, e a da Aurora fica
+    take(app, "Mimi");
+    await app._saveMedInfoFromForm(app._form);
+    assert.deepEqual(sent, []);
+    await controls(app._renderMedInfoForm(app._form)).find((c) => c.aria === "Apagar informações médicas").on.click();
+    await when(app, () => /Buscar com a IA/.test(shown()), "sem a da Mimi");
+    assert.deepEqual(erased, ["calcio|mimi"]);
+    take(app, "Aurora");
+    assert.match(shown(), /A da Aurora\./);
+  });
+  it("o mesmo remédio: só a dose, os acentos ou as maiúsculas mudam; na dúvida, é outro", async () => {
+    const { sameMedicine } = await import("../../frontend/src/screens/routines/medicine-info-ui.js");
+    for (const [a, b] of [["Dipirona", "dipirona 500 mg"], ["Dipirona 500mg", "Dipirona 1 g"], ["Cálcio", "calcio"], ["Vitamina D 1.000 UI", "Vitamina D 2000 UI"], ["Zinco  20 mg", "Zinco"]]) assert.equal(sameMedicine(a, b), true, `${a} / ${b}`);
+    for (const [a, b] of [["Dipirona", "Dipiron"], ["Ômega 3", "Ômega 6"], ["Vitamina B12", "Vitamina B6"], ["Insulina 70/30", "Insulina"], ["Losartana 50 mg", "Losartana 50/12,5 mg"], ["Amoxicilina", "Amoxicilina 875 mg + 125 mg"], ["500 mg", "20 mg"], ["", ""], [undefined, "Zinco"]]) assert.equal(sameMedicine(a, b), false, `${a} / ${b}`);
+  });
+});
+
+// Guardada sem dizer de quem é: só uma pessoa a vê, com o aviso, e continua sem dono até ela buscar a dela
+describe("as Informações médicas sem dono", () => {
+  const of = (x) => ({ resumo: `A ${x}.`, como_tomar: [], efeitos_colaterais: [], cuidados: [], interacoes: [] });
+  const SUPPLEMENT = { nome: "Suplemento de exemplo", quem: "Mimi" };
+  const NO_OWNER = /Estas informações não dizem para quem foram feitas e podem não servir para Aurora\. Buscar para Aurora/;
+  async function withInfo(saved) {
+    const app = await open();
+    const calls = { salvou: [], buscou: [] };
+    app._medInfo = { ...saved };
+    app._aiOn = () => true;
+    app._haptic = () => {};
+    app._app = ((real) => (k, d) => (k === "people" ? { Aurora: { perfil: "mulher" }, Mimi: { pet: true, perfil: "gato" } } : real.call(app, k, d)))(app._app);
+    const key = (p) => `${p.nome.toLowerCase().replace("á", "a")}|${p.quem.toLowerCase()}`;
+    app.api.medInfoFetch = async (p) => (calls.buscou.push([p.quem, p.salvar]), { key: key(p), info: of(`de ${p.quem}`) });
+    app.api.medInfoSave = async (p) => (calls.salvou.push([p.nome, p.quem, p.info.resumo]), { key: key(p), info: p.info });
+    return { app, calls, card: (x) => t(app._renderMedInfoSection(infoCard(app, x))), form: () => t(app._renderMedInfoForm(app._form)) };
+  }
+  it("a de uma pessoa: a ficha e o Editar avisam e oferecem a busca; o Salvar não a põe no nome dela", async () => {
+    const { app, calls, card, form } = await withInfo({ "calcio|": of("geral") });
+    assert.match(card(CALCIUM), NO_OWNER);
+    assert.match(card(CALCIUM), /A geral\./, "continua aparecendo");
+    await edit(app, CALCIUM);
+    assert.match(form(), NO_OWNER);
+    assert.match(form(), /A geral\./);
+    assert.equal(button(app._renderMedInfoForm(app._form), "Apagar informações médicas"), undefined, "é de todos: não se apaga pelo remédio de uma pessoa");
+    await app._saveMedInfoFromForm(app._form);
+    assert.deepEqual([calls.salvou, Object.keys(app._medInfo)], [[], ["calcio|"]]);
+    // só a dose mudou no nome: a informação segue o nome novo, e continua sem dono
+    app._setForm({ title: "Cálcio 500 mg" });
+    assert.match(form(), NO_OWNER);
+    await app._saveMedInfoFromForm(app._form);
+    assert.deepEqual(calls.salvou, [["Cálcio 500 mg", "", "A geral."]]);
+    assert.deepEqual(app._medInfo["calcio|"], of("geral"), "a de antes fica");
+    app._openKindForm({ ev: infoCard(app, CALCIUM), copy: true });
+    assert.match(form(), NO_OWNER, "no Duplicar, igual");
+    app._aiOn = () => false;
+    assert.doesNotMatch(card(CALCIUM), /Buscar/, "sem a IA, só o aviso");
+  });
+  it("a busca, na ficha e no Editar, guarda a dela; a sem dono fica", async () => {
+    for (const where of ["ficha", "editar"]) {
+      const { app, calls, card, form } = await withInfo({ "calcio|": of("geral") });
+      if (where === "editar") await edit(app, CALCIUM);
+      const view = () => (where === "ficha" ? app._renderMedInfoSection(infoCard(app, CALCIUM)) : app._renderMedInfoForm(app._form));
+      await button(view(), "Buscar para Aurora").on.click();
+      await when(app, () => calls.buscou.length && !/Buscando/.test(t(view())), "a busca");
+      assert.deepEqual(calls.buscou, [["Aurora", true]], where);
+      assert.match(where === "ficha" ? card(CALCIUM) : form(), /A de Aurora\./, where);
+      assert.doesNotMatch(t(view()), /não dizem para quem|A geral/, where);
+      assert.deepEqual(app._medInfo["calcio|"], of("geral"), where);
+    }
+  });
+  it("num pet, nunca: a ficha fica sem ela, e o Editar oferece o Buscar com a IA", async () => {
+    const { app, calls, card, form } = await withInfo({ "suplemento de exemplo|": of("geral") });
+    assert.equal(card(SUPPLEMENT), "");
+    await edit(app, SUPPLEMENT);
+    assert.match(form(), /^Informações médicas Buscar com a IA$/);
+    await app._saveMedInfoFromForm(app._form);
+    app._setForm({ title: "Suplemento de exemplo 5 mg" });
+    await app._saveMedInfoFromForm(app._form);
+    assert.deepEqual(calls.salvou, [], "nada vai para ela ao salvar");
+  });
+  it("com a da própria pessoa, vale a dela; sem ninguém marcado, a sem dono é a do remédio, sem aviso", async () => {
+    const { app, calls, card, form } = await withInfo({ "calcio|": of("geral"), "calcio|aurora": of("da Aurora") });
+    assert.match(card(CALCIUM), /A da Aurora\./);
+    assert.doesNotMatch(card(CALCIUM), /geral|não dizem/);
+    await edit(app, CALCIUM);
+    assert.match(form(), /A da Aurora\..*Atualizar com a IA/);
+    app._setForm({ who: "" });
+    assert.match(form(), /A geral\..*Atualizar com a IA/);
+    assert.doesNotMatch(form(), /não dizem/);
+    const e = infoCard(app, CALCIUM);
+    const shared = t(app._renderMedInfoSection({ ...e, kind: { ...e.kind, who: "" } }));
+    assert.match(shared, /A geral\./);
+    assert.doesNotMatch(shared, /não dizem|Buscar/);
+    assert.deepEqual(calls.salvou, []);
   });
 });
 

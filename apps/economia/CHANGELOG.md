@@ -1,5 +1,20 @@
 # Mudanças
 
+## 1.200.7
+
+- **Frete**: conta uma vez por loja online, e não por unidade; com itens de fretes diferentes, vale o maior. A **Minha lista**, o **Agora**, o **Roteiro** e o **Deixar para depois** dizem o mesmo preço e a mesma loja, também com várias unidades.
+- **A mais barata**: a IA, os sensores, o aviso do que baixou e a planilha dizem a mesma loja e o mesmo preço que a tela. Um **Parecido** nunca ganha do produto certo.
+- **Desconto fixo da loja**: a IA e a planilha dizem o mesmo centavo que a tela.
+- **Produto odiado**: não aparece mais como o mais barato, e sim o próximo. Se só houver ele, o item diz qual é.
+- **Ofertas**: a oferta vencida sai da tela e do **Destaque** no dia seguinte ao último.
+- **Folhetos**: a página que não baixou é lida na próxima busca. O folheto vencido não é mais relido a cada busca, e o novo entra no lugar dele quando a data muda.
+- **Loja pela metade do nome**: a IA pergunta qual é antes de guardar um cupom ou escolher a loja, também no clube e no desconto fixo.
+- **Oferta escondida**: pedir à IA para mostrar de novo avisa quando a loja não bate, e diz em quais lojas há.
+- **Roteiro e combustível pela IA**: vêm todas as lojas e todos os postos da cidade. A busca diz quantos itens ficaram de fora.
+- **Foto na Conversa**: a de uma mensagem que falhou vai junto na seguinte, menos quando a IA não aceita a foto.
+- **Memória da IA**: quando não carrega, o cartão diz por quê, com o **Tentar de novo**.
+- **Colar do Excel**: as células copiadas de uma planilha entram na **Conversa** como texto, não como imagem.
+
 ## 1.200.6
 
 - **Conversa**: põe na lista todos os produtos que você pedir. O **Fazer todas** põe todos com um toque.

@@ -84,6 +84,11 @@ async def body(r, p):
     r.eq(await pg.get_attribute('[data-ed="rmphoto"][data-i="0"]', "aria-label"), "Remover foto 1", "o X diz qual foto remove")
 
     # -- colar (Ctrl+V) e arrastar e soltar
+    # as células de uma planilha vêm também como imagem: com o teclado num campo, vale o texto, e nenhuma foto entra
+    cells = await pg.evaluate("""async ([make, specs]) => { const dt = await eval('(' + make + ')')(specs); dt.setData('text/plain', 'Sofá\\t1200');
+      const field = document.querySelector('dialog[open] input[type=text], dialog[open] textarea'), ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+      field.dispatchEvent(ev); return ev.defaultPrevented; }""", [MAKE_FILES, [jpg("celulas.jpg")]])
+    r.check(not cells, "células coladas num campo: o texto vai para ele, e nenhuma foto entra")
     prevented = await pg.evaluate(PASTE, [jpg("varanda-1.jpg")])
     await photos_settled(pg, 3)
     r.check(prevented, "colar uma imagem (Ctrl+V) adiciona a foto")

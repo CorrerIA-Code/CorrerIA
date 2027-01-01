@@ -12,6 +12,7 @@ import { ofApp } from "../rootfs/app/services/phone-notices.js";
 import { ALL } from "../rootfs/app/services/points.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { TodoLists } from "../rootfs/app/integrations/todos.js";
+import { Mirror } from "../rootfs/app/integrations/mirror.js";
 import { parseKind, occurrenceKey, buildDescription, isoWithOffset, oneMoreTime } from "../rootfs/app/services/kinds.js";
 import { asActor } from "../rootfs/app/helpers/actor.js";
 
@@ -2579,6 +2580,29 @@ describe("Home.start: the events of the Home Assistant, the people when it is re
     assert.deepEqual([home.leu(CAL), home.leu("calendar.saiu")], [false, true]);
     home.calState = () => new Map();
     assert.equal(home.leu("calendar.saiu"), false);
+  });
+
+  it("ao abrir, o calendário chega antes de o índice ser refeito: a tarefa da manutenção não sai da lista do ResolvIA", async () => {
+    const LIST = "todo.casa";
+    const item = { uid: "t1", summary: "Trocar o filtro", status: "needs_action", due: "2026-11-07", description: "" };
+    const todos = { states: new Map([[LIST, { attributes: { supported_features: 127 } }]]), items: new Map([[LIST, [item]]]), app: () => null, refresh() {} };
+    const { home, ha, store } = setup({ events: { [CAL]: [] }, app: { mirror: { maint_list: LIST, routine_list: null } } });
+    const mirror = new Mirror({ ha, store, todos, home, log: makeLog(), onChange() {}, enabled: () => true, scored: () => true });
+    const src = `maint|${CAL}|filtro`;
+    store.data.mirror = { [src]: { list: LIST, uid: "t1", tag: "0", type: "manutencao", cal: CAL, evUid: "filtro" } };
+    const removed = () => sentOf(ha, "call_service").filter((m) => m.service === "remove_item").length;
+    home.rebuild();
+    await home.chegou(CAL, home.tracked.get(CAL), [filterSel()]);
+    assert.equal(home.leu(CAL), true);
+    await mirror.sync();
+    assert.deepEqual([removed(), Object.keys(store.data.mirror)], [0, [src]], "o índice ainda não tem a manutenção");
+    home.rebuild();
+    await mirror.sync();
+    assert.deepEqual([removed(), Object.keys(store.data.mirror)], [0, [src]]);
+    await home.chegou(CAL, home.tracked.get(CAL), []);
+    home.rebuild();
+    await mirror.sync();
+    assert.deepEqual([removed(), store.data.mirror], [1, {}], "apagada do calendário: aí ela sai");
   });
 
   it("o calendário que o Home Assistant não deixou seguir, reiniciando, é seguido quando aparece, e não só no dia seguinte", () => {

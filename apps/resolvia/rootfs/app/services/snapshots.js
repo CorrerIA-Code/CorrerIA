@@ -5,6 +5,7 @@ import { homeYear } from "./year.js";
 import { staleAfter } from "./per-task.js";
 import { trends, monthly, signals, indicators, stopsOf } from "./trends.js";
 import { log } from "../shared/http.js";
+import { NAME } from "../shared/text-sizes.js";
 import { store, historyLog, scoreboard, roomsOn, itemsOn, ownerOf, ages } from "./context.js";
 import { inventaria } from "./wiring.js";
 import { recurring, dueLists, visibleLists } from "./lists.js";
@@ -27,7 +28,7 @@ export function comesBackAlone(id, i) {
 const peopleByUser = new Map();
 export function rememberPerson(st) {
   const u = st && st.attributes && st.attributes.user_id;
-  if (u) peopleByUser.set(u, String(st.attributes.friendly_name || st.entity_id.slice(7)).slice(0, 40));
+  if (u) peopleByUser.set(u, String(st.attributes.friendly_name || st.entity_id.slice(7)).slice(0, NAME));
 }
 /** O nome de quem é um usuário do Home Assistant: o do placar (o do Extrato) ou o da pessoa. */
 export function userPerson(u) {

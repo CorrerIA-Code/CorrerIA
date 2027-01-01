@@ -12,7 +12,7 @@ from helpers import dates, money, text_economia as text
 from integrations import google_quota, quotas, serpapi, tomtom
 from matching import size, vocabulary
 from search import brands, compare, focused, queue, run as search_run
-from services import allergy, ethanol, fair_price, fuel, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending
+from services import allergy, cheapest, ethanol, fair_price, fuel, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending, tastes
 import settings
 from stores import cart, direct as stores_direct, map as map_mod, names, sites
 from assistant import schema
@@ -116,7 +116,7 @@ def _tool_price(a, cfg, of):
                       + ". Diga o preço de cada um, separado, ou pergunte qual.")
     except schema.ToolError:
         items = []
-    dl = {text.norm(i["produto"]): i for i in export.list_data(cfg, of)[0]} if items else {}
+    dl, book = {text.norm(i["produto"]): i for i in export.list_data(cfg, of)[0]} if items else {}, cheapest.Prices(cfg, of)
     free_of_charge = popular_pharmacy.home_free_stuff(cfg)
     medicines = generics.generics(allergy._allerg_items(items) if items else [(prod[:NAME], "", "")], cfg, of)["itens"]
     if not items and medicines.get(prod[:NAME]):
@@ -124,9 +124,9 @@ def _tool_price(a, cfg, of):
     for item in items:
         data = dl.get(text.norm(config.name_of_item(item)))
         if data and data["precos"]:
-            rows.append(offers._prices_row(data, of))
+            rows.append(offers._prices_row(data, of, book.base(data["produto"])))
         else:
-            rows.append(f"{config.name_of_item(item)} está na lista, mas ficou sem preço na última busca.")
+            rows.append(f"{config.name_of_item(item)} está na lista, mas " + (tastes.no_price_txt(data) if data and data.get("so_odiado") else "ficou sem preço na última busca") + ".")
         if free_of_charge.get(text.norm(config.name_of_item(item))):
             rows.append(f"{config.name_of_item(item)}: {popular_pharmacy.free_txt(free_of_charge[text.norm(config.name_of_item(item))])}.")
         if price_history._drop_txt(cfg, item):
@@ -255,7 +255,7 @@ def _tool_price_history(a, cfg, of):
 
 def fetch_correria_now(a):
     """Economia_buscar_agora: o Buscar da tela (ou só de alguns itens da lista), em segundo plano."""
-    target, args, the_what = search_run.fetch, (), "a busca de ofertas e de preços"
+    target, args, the_what, rest = search_run.fetch, (), "a busca de ofertas e de preços", ""
     requests = a.get("itens")
     if requests is not None:
         name_list = {text.norm(n): n for n in shopping_list.list_names(config.raw_config())}
@@ -263,6 +263,8 @@ def fetch_correria_now(a):
         if not items:
             raise schema.ToolError("Nenhum desses itens está na lista. Veja os nomes em economia_lista.")
         target, args, the_what = queue.search_items, (items[:focused.MAX_FOCUSED],), "a busca de " + ", ".join(items[:focused.MAX_FOCUSED])
+        if len(items) > focused.MAX_FOCUSED:
+            rest = f" Ficaram de fora {len(items) - focused.MAX_FOCUSED}, porque são até {focused.MAX_FOCUSED} por vez: {', '.join(items[focused.MAX_FOCUSED:])}. Peça estes depois."
     if not config.raw_config().get("cep"):
         raise schema.ToolError("Falta o CEP da casa: salve em Configurações › Casa, no EconomIA, antes de buscar.")
     if search_prompts.no_place_to_fetch(config.raw_config()):
@@ -274,8 +276,8 @@ def fetch_correria_now(a):
     else:
         now_ = queue.request_search("tudo") == "agora"
     if not now_:
-        return f"Pus {the_what} na fila: começa quando a busca de agora terminar. O resultado vem em economia_lista e economia_preco."
-    return f"Comecei {the_what}. Leva alguns minutos; o resultado vem em economia_lista e economia_preco."
+        return f"Pus {the_what} na fila: começa quando a busca de agora terminar. O resultado vem em economia_lista e economia_preco." + rest
+    return f"Comecei {the_what}. Leva alguns minutos; o resultado vem em economia_lista e economia_preco." + rest
 
 
 def _tool_indices(a, cfg, of):

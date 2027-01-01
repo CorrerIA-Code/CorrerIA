@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { medKey, cleanMedCtx, whoTakes, medInfoInstructions, cleanMedInfo, cleanSaved, MAX_MED_INFO } from "../rootfs/app/ai/medicine-info.js";
+import { medKey, askedMedicine, cleanMedCtx, whoTakes, medInfoInstructions, cleanMedInfo, cleanSaved, MAX_MED_INFO } from "../rootfs/app/ai/medicine-info.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { AI } from "../rootfs/app/ai/ai.js";
 import { Home } from "../rootfs/app/services/home.js";
@@ -98,6 +98,52 @@ describe("lib/medinfo", () => {
     const sv = cleanSaved({ ...wrapped, nome: "Vitamina C", quem: "Beto", perfil: "homem", em: "2026-12-16T10:00:00Z" });
     assert.equal(sv.perfil, "homem");
     assert.equal(sv.nome, "Vitamina C");
+  });
+});
+
+describe("a idade de quem toma, no pedido à IA", () => {
+  const TODAY = "2026-12-18";
+  const PEOPLE = {
+    "Ana Clara": { perfil: "mulher", nasc: "1954-03-07" },
+    Davi: { perfil: "crianca", nasc: "2026-02-20" },
+    Lia: { perfil: "mulher", nasc: "2018-12-19" },
+    Caio: { perfil: "crianca", nasc: "2005-01-10" },
+    Tio: { nasc: "1980-05-02" },
+    Rex: { pet: true, perfil: "cachorro", nasc: "2026-08-18" },
+    Mimi: { pet: true, nasc: "2012-01-01" },
+    Beto: { perfil: "homem" },
+  };
+  const asks = (who, more = {}) => medInfoInstructions(askedMedicine({ nome: "Vitamina D", quem: who, dose: "1 gota", horarios: ["08:00"], ...more }, PEOPLE, TODAY));
+  const taker = (who, more) => /\nQuem toma: (.*)\.\n/.exec(asks(who, more))[1];
+
+  it("em anos e, abaixo de 2 anos, em meses; o perfil não contradiz a idade", () => {
+    assert.deepEqual(
+      ["ana clara", "Davi", "Lia", "Caio", "Tio", "Rex", "Mimi"].map((n) => taker(n)),
+      ["mulher adulta, 72 anos", "criança, 9 meses", "pessoa do sexo feminino, 7 anos", "uma pessoa (sexo não informado), 21 anos", "uma pessoa (sexo não informado), 46 anos", "cachorro, 4 meses", "um animal de estimação (espécie não informada), 14 anos"],
+    );
+  });
+
+  it("manda levar a idade em conta: criança e idoso; no pet, filhote e animal idoso", () => {
+    assert.match(asks("Davi"), /Leve em conta também a idade: a dose, os cuidados e os riscos mudam para uma criança e para um idoso\..*uso comum para esse perfil e essa idade;/s);
+    assert.match(asks("Rex"), /Leve em conta também a idade: a dose, os cuidados e os riscos mudam para um filhote e para um animal idoso\./);
+  });
+
+  it("nem a data nem o nome saem no pedido", () => {
+    for (const who of Object.keys(PEOPLE)) {
+      const text = asks(who);
+      const [year, month, day] = (PEOPLE[who].nasc || "1954-03-07").split("-");
+      for (const part of [who, PEOPLE[who].nasc || "-", `${day}/${month}`, `${month}-${day}`, year]) if (part !== "-") assert.ok(!text.includes(part), `${who}: ${part}`);
+      assert.doesNotMatch(text, /nasc/i);
+    }
+  });
+
+  it("sem a data, ou com uma que não vale, o pedido é o de sempre; a idade que a tela mandar não conta", () => {
+    const today = asks("Beto");
+    assert.equal(today, medInfoInstructions(cleanMedCtx({ nome: "Vitamina D", perfil: "homem", dose: "1 gota", horarios: ["08:00"] })));
+    assert.doesNotMatch(today, /idade/);
+    assert.equal(asks("Beto", { idade_meses: 30, nasc: "1954-03-07" }), today);
+    assert.equal(taker("Ninguém"), "uma pessoa (sexo e idade não informados)");
+    assert.equal(medInfoInstructions(askedMedicine({ nome: "Vitamina D", quem: "Beto", dose: "1 gota", horarios: ["08:00"] }, { Beto: { perfil: "homem", nasc: "2027-01-01" } }, TODAY)), today, "depois de hoje");
   });
 });
 
@@ -353,7 +399,7 @@ describe("frontend/src/medinfo-ui", () => {
     // _saveMedInfoFromForm: não-remedio ignorado; erro no save não quebra
     await app._saveMedInfoFromForm({ kind: "rotina" });
     failSave = true;
-    await app._saveMedInfoFromForm({ kind: "remedio", title: "Dipirona", who: "Ana", perfil: "mulher", medInfo: INFO_WARN });
+    await app._saveMedInfoFromForm({ kind: "remedio", title: "Dipirona", medInfoFor: "Dipirona", medInfoWho: "Ana", who: "Ana", perfil: "mulher", medInfo: INFO_WARN });
     failSave = false;
 
     // erro no fetch do form e no delete
@@ -474,9 +520,9 @@ describe("frontend/src/medinfo-ui: os casos de borda", () => {
     await app._saveMedInfoFromForm(null);
     await app._saveMedInfoFromForm({ kind: "remedio", medInfo: { resumo: "x" } });
     app._medInfo = undefined;
-    await app._saveMedInfoFromForm({ kind: "remedio", title: "Melatonina", medInfo: { resumo: "x", perfil: "gato" } });
+    await app._saveMedInfoFromForm({ kind: "remedio", title: "Melatonina", medInfoFor: "Melatonina", medInfo: { resumo: "x", perfil: "gato" } });
     assert.equal(calls.filter(([k]) => k === "save").at(-1)[1].info.perfil, "gato");
-    await app._saveMedInfoFromForm({ kind: "remedio", title: "Melatonina", medInfo: { resumo: "x" } });
+    await app._saveMedInfoFromForm({ kind: "remedio", title: "Melatonina", medInfoFor: "Melatonina", medInfo: { resumo: "x" } });
     assert.equal(calls.filter(([k]) => k === "save").at(-1)[1].info.perfil, "");
     await app._saveMedInfoFromForm({ kind: "remedio", title: "Melatonina", who: "Rex", perfil: "cachorro" });
 
@@ -647,6 +693,24 @@ describe("Ferramentas do CorrerIA: informacoes_medicas, resumo e cadastros", () 
       const cPheno = cad.cadastrados.find((c) => c.nome === "Fenobarbital");
       assert.equal(cPheno.info_medica, "Anticonvulsivante de uso contínuo.");
       assert.match(cPheno.aviso_dose, /veterinário/);
+
+      // Guardada sem dizer de quem é: para uma pessoa, diz que não tem dono; para um pet, não vem; com a da própria pessoa, vale a dela
+      const call = async (name, args = {}) => (await toolDef.callFn(name, args, {}, now)).texto;
+      const unowned = { resumo: "Para os ossos.", confere: false, aviso_dose: "Dose alta.", em: "2026-12-17T10:00:00Z" };
+      for (const name of ["Vitamina D", "Fenobarbital", "Cálcio"]) store.setMedInfo(medKey(name), { ...unowned, nome: name, quem: "" });
+      store.deleteMedInfo(medKey("Fenobarbital", "Rex"));
+      home.index.catalog.push({ key: "calendar.saude|u2", kind: "remedio", summary: "Vitamina D", time: "09:00", dose: "1 gota", who: "Ana", rrule: "FREQ=DAILY", next: "2026-12-17", cal: "calendar.saude" });
+      const ofAna = JSON.parse(await call("informacoes_medicas", { quem: "Ana" }));
+      assert.deepEqual(ofAna.remedios.map((x) => [x.remedio, x.sem_dono, x.quem]), [["Dipirona", undefined, "Ana"], ["Vitamina D", true, undefined]], "só a do remédio que ela toma");
+      assert.match(ofAna.nota, /não dizem para quem foram feitas/);
+      assert.match(await call("informacoes_medicas", { quem: "Rex" }), /^Nenhuma informação médica encontrada.*Fenobarbital \(não diz para quem\)/);
+      const today = JSON.parse(await call("resumo")).remedios_hoje;
+      assert.deepEqual(today.map((m) => [m.nome, m.tem_info_medica, m.info_medica_sem_dono, m.aviso_dose]), [["Fenobarbital", undefined, undefined, undefined], ["Vitamina D", true, true, "Dose alta."]]);
+      const listed = JSON.parse(await call("cadastros")).cadastrados;
+      assert.deepEqual(listed.map((c) => [c.nome, c.info_medica, c.info_medica_sem_dono]), [["Fenobarbital", undefined, undefined], ["Vitamina D", "Para os ossos.", true]]);
+      store.setMedInfo(medKey("Vitamina D", "Ana"), { resumo: "A da Ana.", nome: "Vitamina D", quem: "Ana" });
+      assert.deepEqual(JSON.parse(await call("informacoes_medicas", { quem: "Ana", remedio: "Vitamina D" })).remedios.map((x) => [x.resumo, x.sem_dono]), [["A da Ana.", undefined]]);
+      assert.equal(JSON.parse(await call("resumo")).remedios_hoje[1].info_medica_sem_dono, undefined);
     } finally {
       if (typeof store.flush === "function") store.flush();
       fs.rmSync(dir, { recursive: true, force: true });

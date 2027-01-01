@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.267.8
+
+- **Colar do Excel**: as células copiadas de uma planilha entram na **Conversa** como texto, não como imagem.
+- **Nova foto**: com o teclado num campo, as células copiadas vão para ele. Uma foto colada continua entrando como foto.
+
 ## 1.267.7
 
 - **Conversa**: num computador lento, o teclado não volta mais para a caixa de escrever depois que você já tocou em outro lugar.

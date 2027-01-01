@@ -88,8 +88,13 @@ if (process.env.FAKE_HA_EXTRA === "1") {
     "todo.caldav": { name: "CalDAV", device: null, en: "CalDAV", features: 127, unavailable: true, items: [] },
   });
 }
-// FAKE_HA_FAIL=get_config,config/device_registry/list: these commands fail (a Home Assistant that refuses them)
-const FAILING = new Set((process.env.FAKE_HA_FAIL || "").split(",").filter(Boolean));
+// FAKE_HA_FAIL=get_config,config/device_registry/list: these commands fail (a Home Assistant that refuses them); get_states*2: only the first 2 times
+const FAILING = new Map((process.env.FAKE_HA_FAIL || "").split(",").filter(Boolean).map((one) => one.split("*")).map(([type, times]) => [type, Number(times) || Infinity]));
+const failsNow = (type) => {
+  const left = FAILING.get(type) || 0;
+  if (left) FAILING.set(type, left - 1);
+  return left > 0;
+};
 const devices = [
   { id: "dev_alexa", name: "Notas da Assistente", name_by_user: null },
   { id: "dev_other", name: "Lâmpada da sala", name_by_user: null },
@@ -352,7 +357,7 @@ class Conn {
     const ok = (result = null) => this.send({ id: msg.id, type: "result", success: true, result });
     try {
       if (FAILS.has(msg.type)) fail("home_assistant_error", `Falha simulada em ${msg.type}`);
-      if (FAILING.has(msg.type)) fail("unknown_error", `${msg.type} failed`);
+      if (failsNow(msg.type)) fail("unknown_error", `${msg.type} failed`);
       switch (msg.type) {
         case "get_states":
           return ok([

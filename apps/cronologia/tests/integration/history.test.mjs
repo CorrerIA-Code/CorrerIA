@@ -194,3 +194,20 @@ describe("1.221.0: o que foi feito depois do dia, e o calendário que não respo
     assert.deepEqual(stack.guardado("historico").dias, was.dias);
   });
 });
+
+describe("um calendário que não responde não deixa os Gráficos calados", () => {
+  let stack;
+  before(async () => {
+    stack = await startStack({ env: { CRONOLOGIA_HISTORICO_MS: "2000" }, fakeEnv: { FAKE_FAIL_REST: "calendar.pessoal" } });
+  });
+  after(async () => {
+    if (stack) await stack.stop();
+  });
+
+  it("nenhum dia fecha pela metade, e os Gráficos, o Relatório e o PDF dizem qual calendário segura", async () => {
+    await waitFor(() => /Histórico dos gráficos: calendar\.pessoal sem resposta/.test(stack.logs()), { timeout: 20000, what: "o aviso no log" });
+    assert.ok(!stack.guardado("historico")?.fechado, "nada fechado com número incompleto");
+    const r = await (await fetch(`${stack.url}/api/relatorio?periodo=30d`)).json();
+    for (const k of ["quemFaz", "doses", "mensal"]) assert.match(r[k].frase, /o calendário .+ não respondeu/, k);
+  });
+});

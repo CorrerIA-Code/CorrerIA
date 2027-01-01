@@ -7,7 +7,7 @@ from assistant import common
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import allergy, at_home, generics, list_sync, offers, popular_pharmacy, price_history, restock, shopping_list, spending
+from services import allergy, at_home, cheapest, generics, list_sync, offers, popular_pharmacy, price_history, restock, shopping_list, spending, tastes
 from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -18,7 +18,7 @@ LISTS_OFF = "As listas prontas estão desligadas no EconomIA (Mais › Configura
 def _tool_list(a, cfg, of):
     items, generated = export.list_data(cfg, of)
     raws = {text.norm(config.name_of_item(i)): i for i in cfg.get("lista") or [] if config.name_of_item(i)}
-    bases, free_of_charge = offers._list_bases(of), popular_pharmacy.home_free_stuff(cfg)
+    book, free_of_charge = cheapest.Prices(cfg, of), popular_pharmacy.home_free_stuff(cfg)
     home = at_home.at_home([i["produto"] for i in items], cfg)["itens"]
     allerg = allergy.allergies(allergy._allerg_items(cfg.get("lista") or []), cfg)["itens"]
     pace = price_history.home_write_offs(cfg)
@@ -42,13 +42,20 @@ def _tool_list(a, cfg, of):
             at = [ready[x] for x in (uncooked.get("listas") or []) if x in ready] if isinstance(uncooked, dict) else []
             parts.append("em " + " e ".join(at) if at else "sem lista")
         if i["mais_barato"]:
-            # Os outros sem o mais barato e sem os à parte, e o tamanho de sempre com o preço por quilo, litro ou unidade
-            mb, size = i["mais_barato"], bases.get(text.norm(i["produto"]))
-            other_items = ", ".join(f'{p["loja"]} {money.br_price(p["preco"])}{dates.watched_txt(p, " ")}' for p in [p for p in i["precos"] if p is not mb and not p.get("a_parte")][:2])
-            parts.append(f'mais barato no {mb["loja"]}, {money.br_price(mb["preco"])}{dates.watched_txt(mb)}' + (f" ({other_items})" if other_items else "")
-                          + (f", {offers.size_txt(size)}" if size else "") + (f" ({offers.by_measure_txt(mb['preco'], size)})" if offers.by_measure_txt(mb["preco"], size) else ""))
+            # Os outros sem o mais barato e sem os à parte, e o tamanho de sempre com o preço por quilo, litro ou unidade. O primeiro preço é sempre o de
+            # uma unidade: o CorrerIA de antes lê esta linha (o quadro, a planilha) e não sabe de quantas é; o total vai numa parte à parte
+            mb, size, n = i["mais_barato"], book.base(i["produto"]), i["quantidade"]
+            each_one = money.unit_price(mb, n)
+            other_items = ", ".join(f'{p["loja"]} {money.br_price(money.unit_price(p, n))}{money.similar_txt(p)}{dates.watched_txt(p, " ")}'
+                                    for p in [p for p in i["precos"] if p is not mb and not p.get("a_parte")][:2])
+            parts.append(f'mais barato no {mb["loja"]}, {money.br_price(each_one)}{dates.watched_txt(mb)}' + (f" ({other_items})" if other_items else "")
+                          + (f", {offers.size_txt(size)}" if size else "") + (f" ({offers.by_measure_txt(each_one, size)})" if offers.by_measure_txt(each_one, size) else ""))
+            if n > 1:
+                parts.append(f"esse é o preço de cada uma, e as {n} unidades dão {money.br_price(mb['total'])}")
+            if mb.get("parecido"):
+                parts.append("é um parecido: nenhuma loja tem o produto certo")
         elif not site_age.new_sites_txt(i):
-            parts.append("sem preço na última busca")
+            parts.append(tastes.no_price_txt(i))
         if site_age.new_sites_txt(i):
             parts.append(site_age.new_sites_txt(i))
         if free_of_charge.get(text.norm(i["produto"])):

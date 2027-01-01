@@ -45,6 +45,10 @@ class Base {
   _storesPop() {
     return "super";
   }
+  _entryReturns(then) {
+    this.comEla = then;
+    return true;
+  }
 }
 const App = ChronoMixin(Base);
 
@@ -102,6 +106,15 @@ describe("2.153.0: o Editar da CronologIA", () => {
       assert.equal(a._cq.alt, 300, "a mesma: nada muda");
       a._chronoClose();
       assert.deepEqual(posts, [[{ novo: "fechar" }, "http://casa"]], "o X daqui pede o fechar à janela de lá");
+      // um link chega: a janela de lá pergunta, e a pessoa fica nela. O link é esquecido, e não abre quando ela salvar
+      let forgot = 0;
+      a._forgetsLink = () => forgot++;
+      a._chronoClose({ link: true });
+      assert.deepEqual(posts.pop(), [{ novo: "fechar", link: true }, "http://casa"]);
+      a._chronoClose({ fora: true });
+      assert.deepEqual(posts.pop(), [{ novo: "fechar", fora: true }, "http://casa"], "o toque fora e o Esc dizem que são eles");
+      send({ novo: "continua" });
+      assert.deepEqual([forgot, a._sheet], [1, "crono"]);
       send({ novo: "salvo", nome: "Trocar o filtro da geladeira" });
       assert.equal(a._sheet, null);
       assert.equal(a.toasts.at(-1), "Salvo no CronologIA: Trocar o filtro da geladeira");
@@ -163,10 +176,8 @@ describe("2.153.0: o Editar da CronologIA", () => {
     }
   });
 
-  it("o Voltar com a janela pronta devolve a entrada dela e pede o fechar; senão, o de sempre", () => {
-    const before = { h: globalThis.history, add: globalThis.addEventListener, rem: globalThis.removeEventListener };
-    let front = 0;
-    globalThis.history = { forward: () => front++ };
+  it("o Voltar com a janela pronta devolve a entrada dela e, com ela de volta, pede o fechar; senão, o de sempre", () => {
+    const before = { add: globalThis.addEventListener, rem: globalThis.removeEventListener };
     globalThis.addEventListener = () => {};
     globalThis.removeEventListener = () => {};
     mock.timers.enable({ apis: ["setTimeout"] });
@@ -178,18 +189,14 @@ describe("2.153.0: o Editar da CronologIA", () => {
       a._cq.pronto = true;
       let asked = 0;
       a._chronoClose = () => asked++;
-      assert.equal(a._storesPop(), true);
-      assert.deepEqual([front, asked, a._guardaPula], [1, 1, true]);
-      assert.equal(a._storesPop(), "super", "o popstate do forward: o de sempre (o unsaved-changes.js limpa o pula)");
-      mock.timers.tick(800);
-      assert.equal(a._guardaPula, false, "depois de 800 ms, limpa sozinho");
-      a._storesPop();
-      a._guardaPula = false;
-      mock.timers.tick(800);
-      assert.equal(a._guardaPula, false, "já limpo: fica");
+      assert.deepEqual([a._storesPop(), asked], [true, 0], "a entrada ainda não voltou (unsaved-changes.js)");
+      a.comEla();
+      assert.equal(asked, 1);
+      a._guardaPula = true;
+      assert.equal(a._storesPop(), "super", "o popstate do forward: o de sempre");
     } finally {
       mock.timers.reset();
-      Object.assign(globalThis, { history: before.h, addEventListener: before.add, removeEventListener: before.rem });
+      Object.assign(globalThis, { addEventListener: before.add, removeEventListener: before.rem });
     }
   });
 
@@ -212,7 +219,7 @@ describe("2.153.0: o Editar da CronologIA", () => {
   it("a tela: o toque numa tarefa espelhada tenta a CronologIA, o X e o Esc fecham por ela, e a janela é larga", () => {
     const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8");
     assert.match(src, /if \(!noCrono && this\._mirrored\(list\.id, item\.uid\) && this\._openCrono\(list, item\)\) return;/);
-    assert.match(src, /if \(this\._sheet === "crono"\) return this\._chronoClose\(\);/);
+    assert.match(src, /if \(this\._sheet === "crono"\) return this\._chronoClose\(why\.link \? why : \{ fora: true \}\);/);
     assert.match(src, /WIDE_DIALOGS = new Set\(\[[^\]]*"crono"/);
     assert.match(src, /class ResolviaPanel extends (?:\w+\()*QueueMixin\(SaveMixin\(HowToMixin\(ChronoMixin\(DialogMixin\((\w+Mixin\()*StoreMixin\(/);
     assert.match(chronoStyles, /\.sheet\.sheet-cr \{ height: min\(860px, 94dvh\); max-height: 94dvh;/);

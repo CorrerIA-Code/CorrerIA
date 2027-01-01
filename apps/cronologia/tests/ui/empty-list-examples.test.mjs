@@ -370,7 +370,7 @@ describe("a Ordem dos cartões do Relatório", () => {
     assert.match(t, /Todos os cartões estão escondidos\. Mostre algum em Ordem dos cartões\./);
     assert.match(t, /Ordem dos cartões$/);
   });
-  it("a janela: os nove, a chave Mostrar guarda o escondido, e a ordem de sempre volta", () => {
+  it("a janela: todos eles, a chave Mostrar guarda o escondido, e a ordem de sempre volta", () => {
     const h = home({ relatorio_ordem: ["remedios"] });
     const v = renderReportOrder(h, ic);
     const t = text(v);

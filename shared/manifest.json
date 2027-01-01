@@ -259,6 +259,10 @@
     "cronologia",
     "memoria"
    ],
+   "options-waiting.js": [
+    "resolvia",
+    "memoria"
+   ],
    "search.js": [
     "resolvia",
     "cronologia",
@@ -1247,6 +1251,11 @@
     "cronologia",
     "memoria"
    ],
+   "leave-window.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "ha.test.mjs": [
     "resolvia",
     "memoria"
@@ -1754,6 +1763,13 @@
    "hold-place.js": [
     "gerencia",
     "economia"
+   ],
+   "pasted-files.js": [
+    "correria",
+    "gerencia",
+    "inventaria",
+    "economia",
+    "odisseia"
    ],
    "home-assistant.js": [
     "correria",

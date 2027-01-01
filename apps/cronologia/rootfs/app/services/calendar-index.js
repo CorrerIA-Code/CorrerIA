@@ -135,6 +135,11 @@ export const CalendarIndex = (Base) => class extends Base {
     return !!(this.tracked.get(id) || {}).lido || (states.size > 0 && !states.has(id));
   }
 
+  /** leu, e o índice já foi refeito com ele: logo depois da primeira leitura, as manutenções dele ainda não estão no índice. */
+  inIndex(id) {
+    return this.leu(id) && (!(this.tracked.get(id) || {}).lido || this.indexed.has(id));
+  }
+
   async fetchRange(id, start, end) {
     const url = `${this.rest}/calendars/${id}?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
     const res = await fetch(url, { headers: { authorization: `Bearer ${this.token}` }, signal: AbortSignal.timeout(30000) });
@@ -189,6 +194,7 @@ export const CalendarIndex = (Base) => class extends Base {
     const now = Date.now();
     const { atraso: delay, meds: alertsOn, caregivers } = this.settings();
     const occs = [...this.occurrences()];
+    const read = new Set([...this.tracked].filter(([, t]) => t.lido).map(([id]) => id));
     const out = buildIndex({ occurrences: occs, abertas: this.store.data.abertas, checks: this.store.data.checks, parts: this.store.data.parts || {}, turnos: this.turnos(occs, now), late: delay, alertsOn, features: (cal) => this.features(cal), reach: (n) => this.phonesOf(n).length > 0, now, away: this.store.data.app.away || null, feriados: this.store.data.app.feriados !== false, desde: this.store.data.uma_vez });
     // Alert buttons find their dose by a short hash (doses of yesterday, today and tomorrow).
     this.byHash.clear();
@@ -225,6 +231,7 @@ export const CalendarIndex = (Base) => class extends Base {
       Object.assign(m, { limite: c.limite ?? null, falta: c.falta ?? null, por: c.por });
     }
     this.index = { ...out, nao_avisar: this.naoAvisar(), dial: houseDial(), ...(this.namesTables ? { names: this.namesTables() } : {}), carros: this.carros.indice(out.maint), estoque: stock, compras: purchases, avisar: this.agenda.indice(), sair: this.sair.indice(), etiquetas: this.etiquetas.indice(), aparelhos: this.aparelhos.indice(), preparos: this.preparos.indice(), contagens: this.contagem.indice(), folhas: this.como.indice(), malas: this.malas.indice(), tempo: this.tempo.indice(), pages: this.pages ? this.pages() : {}, diarista: this.diarista.indice(out, now), medidas: this.medidas.indice(now), people, caregivers, tracked: [...this.tracked.keys()], gerencia: this.gerencia.state, odisseia: this.odisseia.state, football: this.football ? this.football.index() : { on: false, jogos: [] }, ...(this.noites ? { sono: this.noites.index(this.trackerDevices ? people : [], new Date(now)) } : {}), score: this.scoreIndex(now), todos: this.todos && this.store.data.app.resolvia_on === true ? this.todos.index(now, this.store.data.app.todo_hidden || [], { undated: !!this.store.data.app.todo_undated, exclude: this.mirror ? this.mirror.uids() : null }) : { lists: [], items: [] }, mirror: this.mirror ? this.mirror.status() : null, correria: this.correria ? this.correria() : null, test: this.lastTest, vaccineCalendar: this.vaccineCalendar ? this.vaccineCalendar() : null, tables: this.tables ? this.tables() : [], feriados: this.feriados ? this.feriados() : {}, holidayRules: this.holidayRules ? this.holidayRules() : null, allergens: this.allergens ? this.allergens() : null };
+    this.indexed = read;
     const json = JSON.stringify({ ...this.index, at: null, meds: this.index.meds.map((m) => ({ ...m, late_min: Math.floor(m.late_min / 5) })) });
     if (json !== this.indexJson) {
       this.indexJson = json;
