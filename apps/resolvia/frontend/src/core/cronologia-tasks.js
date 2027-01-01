@@ -89,18 +89,7 @@ export const ChronoMixin = (Base) =>
     /** O Voltar com a janela da CronologIA pronta: devolve a entrada dela e pede o fechar a ela (que pode perguntar). */
     _storesPop() {
       const q = this._cq;
-      if (this._sheet === "crono" && q && q.pronto && !q.fim && !this._guardaPula) {
-        this._guardaPula = true;
-        history.forward();
-        this._chronoClose();
-        setTimeout(() => {
-          if (this._guardaPula) {
-            this._guardaPula = false;
-            this.requestUpdate();
-          }
-        }, 800);
-        return true;
-      }
+      if (this._sheet === "crono" && q && q.pronto && !q.fim && !this._guardaPula) return this._entryReturns(() => this._chronoClose());
       return super._storesPop();
     }
 

@@ -120,11 +120,7 @@ export const StoreMixin = (Base) =>
 
     /** No popstate, quando o Voltar tirou a entrada da janela: true quando a janela fica (a pergunta aparece ou some). */
     _storesPop() {
-      if (this._guardaPula) {
-        this._guardaPula = false;
-        this.requestUpdate();
-        return true;
-      }
+      if (this._guardaPula) return this._entryIsBack();
       if (!this._hasChanged()) return false;
       // o Voltar com a pergunta aberta fecha sem salvar
       if (this._leaving) {
@@ -132,16 +128,28 @@ export const StoreMixin = (Base) =>
         this._stores = null;
         return false;
       }
-      this._guardaPula = true;
       this._forgetsLink();
       this._leaving = true;
-      history.forward();
-      setTimeout(() => {
-        if (this._guardaPula) {
-          this._guardaPula = false;
-          this.requestUpdate();
-        }
-      }, 800);
+      return this._entryReturns();
+    }
+
+    /** O Voltar tirou a entrada de uma janela que fica: o app volta para ela. then: o que só se faz com ela de volta (fechar antes deixaria uma a mais). */
+    _entryReturns(then = null) {
+      this._guardaPula = true;
+      this._entryThen = then;
+      // as duas entradas saíram de uma vez: a da janela de baixo e a da que abriu de dentro dela
+      if (this._parentSheet && !(history.state && history.state.rvSheet)) history.go(2);
+      else history.forward();
+      setTimeout(() => this._guardaPula && this._entryIsBack(), 800);
+      return true;
+    }
+
+    _entryIsBack() {
+      const then = this._entryThen;
+      this._guardaPula = false;
+      this._entryThen = null;
+      this.requestUpdate();
+      if (then) then();
       return true;
     }
 

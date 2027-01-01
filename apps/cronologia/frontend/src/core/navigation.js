@@ -236,18 +236,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   /** O Voltar com a janela do ResolvIA pronta devolve a entrada dela e pede o fechar a ela (que pode perguntar). */
   _storesPop() {
     const q = this._rvq;
-    if (this._sheet === "rvtodo" && q && q.pronto && !q.fim && !this._guardaPula) {
-      this._guardaPula = true;
-      history.forward();
-      this._rvClose();
-      setTimeout(() => {
-        if (this._guardaPula) {
-          this._guardaPula = false;
-          this.requestUpdate();
-        }
-      }, 800);
-      return true;
-    }
+    if (this._sheet === "rvtodo" && q && q.pronto && !q.fim && !this._guardaPula) return this._entryReturns(() => this._rvClose());
     return super._storesPop();
   }
 

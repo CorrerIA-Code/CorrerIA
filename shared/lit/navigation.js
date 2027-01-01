@@ -167,18 +167,24 @@ export const NavigationBase = (Base) =>
       this._sheet = parent.sheet;
       this._form = parent.form;
       this._stores = parent.guarda;
+      this._leaving = false; // a pergunta era da que saiu
     }
 
-    /** O Voltar tirou a janela aberta de dentro de outra: a de baixo volta. */
+    /** O Voltar tirou a janela aberta de dentro de outra: com mudança, a pergunta é sobre ela; sem, a de baixo volta. Devolve se o Voltar acaba aqui. */
     _subLeft() {
-      if (!this._parentSheet || (history.state && history.state.rvSub) || this._cam) return false;
-      if (!this._sheet || !(history.state && history.state.rvSheet)) {
+      const at = history.state || {};
+      if (!this._parentSheet || at.rvSub || this._cam) return false;
+      if (!this._sheet) {
         this._parentSheet = null;
         return false;
       }
+      if (this._storesPop()) {
+        this._popDone();
+        return true;
+      }
       this._subStops();
       this._showParent();
-      this._leaving = false;
+      if (!at.rvSheet) return false; // as duas saíram de uma vez: a de baixo responde por ela
       this._popDone();
       return true;
     }

@@ -45,6 +45,10 @@ class Base {
   _storesPop() {
     return "super";
   }
+  _entryReturns(then) {
+    this.comEla = then;
+    return true;
+  }
 }
 const App = ChronoMixin(Base);
 
@@ -170,10 +174,8 @@ describe("2.153.0: o Editar da CronologIA", () => {
     }
   });
 
-  it("o Voltar com a janela pronta devolve a entrada dela e pede o fechar; senão, o de sempre", () => {
-    const before = { h: globalThis.history, add: globalThis.addEventListener, rem: globalThis.removeEventListener };
-    let front = 0;
-    globalThis.history = { forward: () => front++ };
+  it("o Voltar com a janela pronta devolve a entrada dela e, com ela de volta, pede o fechar; senão, o de sempre", () => {
+    const before = { add: globalThis.addEventListener, rem: globalThis.removeEventListener };
     globalThis.addEventListener = () => {};
     globalThis.removeEventListener = () => {};
     mock.timers.enable({ apis: ["setTimeout"] });
@@ -185,18 +187,14 @@ describe("2.153.0: o Editar da CronologIA", () => {
       a._cq.pronto = true;
       let asked = 0;
       a._chronoClose = () => asked++;
-      assert.equal(a._storesPop(), true);
-      assert.deepEqual([front, asked, a._guardaPula], [1, 1, true]);
-      assert.equal(a._storesPop(), "super", "o popstate do forward: o de sempre (o unsaved-changes.js limpa o pula)");
-      mock.timers.tick(800);
-      assert.equal(a._guardaPula, false, "depois de 800 ms, limpa sozinho");
-      a._storesPop();
-      a._guardaPula = false;
-      mock.timers.tick(800);
-      assert.equal(a._guardaPula, false, "já limpo: fica");
+      assert.deepEqual([a._storesPop(), asked], [true, 0], "a entrada ainda não voltou (unsaved-changes.js)");
+      a.comEla();
+      assert.equal(asked, 1);
+      a._guardaPula = true;
+      assert.equal(a._storesPop(), "super", "o popstate do forward: o de sempre");
     } finally {
       mock.timers.reset();
-      Object.assign(globalThis, { history: before.h, addEventListener: before.add, removeEventListener: before.rem });
+      Object.assign(globalThis, { addEventListener: before.add, removeEventListener: before.rem });
     }
   });
 

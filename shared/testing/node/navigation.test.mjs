@@ -38,6 +38,7 @@ class Screen extends with_(NavigationBase) {
     this.foi = [];
     this.focos = 0;
     this._storeOpened = () => {};
+    this._storesPop = () => !!this.pergunta; // (o unsaved-changes.js) com mudança, a pergunta, e a janela fica
     this.campos[".sheet"] = { contains: () => false, focus: () => this.focos++ };
     Object.assign(this, o);
   }
@@ -230,8 +231,12 @@ describe("o que o Voltar tirou", () => {
     assert.deepEqual([t._subLeft(), t._sheet, t._form, t._stores, t._leaving, t._parentSheet], [true, "item", { nome: "Arroz" }, "guardado", false, null]);
     assert.deepEqual(t.parou, ["_stopVoice", "esperava"]);
     await t._openSubSheet("lembrar", {});
+    h.pilha.pop();
+    t.pergunta = true;
+    assert.deepEqual([t._subLeft(), t._sheet], [true, "lembrar"], "com mudança, a pergunta é sobre ela, e as duas ficam");
+    t.pergunta = false;
     h.pilha.length = 1;
-    assert.deepEqual([t._subLeft(), t._sheet, t._parentSheet], [false, "lembrar", null], "saíram as duas entradas: fecham as duas");
+    assert.deepEqual([t._subLeft(), t._sheet, t._parentSheet], [false, "item", null], "saíram as duas entradas: a de baixo responde por ela, no resto do Voltar");
   });
 
   it("o X da de cima volta para a de baixo; com mudança ou sem nenhuma embaixo, não é aqui", async () => {
