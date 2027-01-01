@@ -58,20 +58,33 @@ class Integrations(Screens):
         self.sees("#precos", "3 jogos, nenhum em promoção.")
 
     def asks(self, seconds, *routes):
-        """{rota: em que segundos do relógio da tela ela foi pedida}."""
-        seen, at = [], {r: [] for r in routes}
+        """{rota: em que segundos do relógio da tela ela foi pedida}. O relógio só anda com tudo respondido: numa máquina cheia, ele passaria da resposta, e a
+        espera, que conta a partir dela, sairia outra."""
+        seen, waiting, at = [], set(), {r: [] for r in routes}
 
         def sees(r):
             seen.append(r.url.split("?")[0].rsplit("/api/", 1)[-1])
-        self.pg.on("request", sees)
+            waiting.add(r)
+
+        def ends(r):
+            waiting.discard(r)
+        events = {"request": sees, "requestfinished": ends, "requestfailed": ends}
+        for name, does in events.items():
+            self.pg.on(name, does)
         for second in range(1, seconds + 1):
             self.pg.clock.run_for(1000)
             self.pg.wait_for_timeout(30)
+            for _ in range(500):
+                if not waiting:
+                    break
+                self.pg.wait_for_timeout(10)
+            self.pg.evaluate("() => 0")  # a tela já tratou a resposta
             for r in seen:
                 if r in at:
                     at[r].append(second)
             seen.clear()
-        self.pg.remove_listener("request", sees)
+        for name, does in events.items():
+            self.pg.remove_listener(name, does)
         return at
 
     def asks_less_and_less(self, reading):
