@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.124.7
+
+- **Sem conexão**: a tela espera cada vez mais para tentar de novo, até 30 segundos, ao ler uma loja, o Kindle ou as novidades.
+- **Colar do Excel**: as células copiadas de uma planilha entram na **Conversa** como texto, não como imagem.
+
 ## 0.124.6
 
 - **Nomes compridos**: o título aparece inteiro nas listas.

@@ -1,5 +1,18 @@
 # Mudanças
 
+## 1.157.7
+
+- **IA e a folha inteira**: se você escreve numa folha depois que a IA leu, ela é avisada e lê de novo antes de trocar o texto.
+- **Categoria inativa**: pedindo à IA, um bloco não entra mais nela, como já era na tela.
+- **Exportar como texto**: o bloco arquivado volta com os horários.
+- **Alterar vários**: se para no meio, diz quantos blocos mudaram e oferece o **Desfazer** deles.
+- **Adicionar link** e o dia do **Cardápio da semana**: perguntam antes de fechar com algo escrito.
+- **Link com uma janela aberta**: pergunta **Salvar as mudanças?** antes, e abre depois da resposta.
+- **Conversa**: recarregar a página com uma ação da IA no meio não deixa mais o cartão em "…". O botão volta.
+- **Memória da IA**: quando não carrega, o cartão diz por quê, com o **Tentar de novo**.
+- **Sem conexão**: duas opções mudadas em seguida voltam as duas ao que eram, com o aviso. Antes, uma parecia guardada sem estar.
+- **Colar do Excel**: as células copiadas de uma planilha entram na **Conversa** como texto, não como imagem.
+
 ## 1.157.6
 
 - **Pela IA**: antes de ela trocar o texto de uma folha, o que você tinha escrito fica em **Versões desta folha**.

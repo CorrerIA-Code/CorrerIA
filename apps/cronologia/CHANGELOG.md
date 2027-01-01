@@ -1,5 +1,22 @@
 # Mudanças
 
+## 1.288.0
+
+- **Deméritos no Relatório**: um cartão novo mostra todos os do período e quantas vezes cada um foi marcado, na página e no PDF.
+- **Informações médicas**: ao trocar o nome do remédio ou quem toma, as de antes saem da janela e não são salvas. Dá para buscar as novas.
+- **Férias**: mudar um compromisso de dia não deixa mais dois na agenda. Se o calendário recusar, o **Agora** diz o que ficou e qual apagar.
+- **Calendário que não responde**: os Gráficos dizem qual é e até que dia contam.
+- **Contar os dias**: continua no compromisso adiado com o CronologIA desligado.
+- **Conversa**: um compromisso das 22:00 à 01:00 termina no dia seguinte, e o cartão diz isso antes de você confirmar.
+- **Rotinas atrasadas**: o Relatório e os Gráficos mostram todos os cômodos, e não só oito.
+- **Trazer compromissos**: pergunta antes de fechar quando você corrigiu algo na revisão.
+- **Nomes compridos**: aparecem inteiros nos Gráficos, no Relatório e no Extrato do placar.
+- **Ao abrir**: uma manutenção levada para o ResolvIA não some mais da lista por um instante.
+- **Link com uma janela aberta**: pergunta **Salvar as mudanças?** antes, e abre depois da resposta.
+- **Conversa**: recarregar a página com uma ação da IA no meio não deixa mais o cartão em "…". O botão volta.
+- **Memória da IA**: quando não carrega, o cartão diz por quê, com o **Tentar de novo**.
+- **Colar do Excel**: as células copiadas de uma planilha entram na **Conversa** como texto, não como imagem.
+
 ## 1.287.7
 
 - **Computador**: as caixas de escolhas, a do dia e a do horário abrem no meio da janela, com o menu aberto ou recolhido.

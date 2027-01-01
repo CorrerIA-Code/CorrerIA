@@ -1,5 +1,21 @@
 # Mudanças
 
+## 2.213.8
+
+- **Repetição**: sem o dia marcado, o **Salvar** pede o dia, em vez de salvar sem repetir.
+- **Opções › Repetição**: o **X** pergunta antes de parar de repetir.
+- **Ao ligar**: se o Home Assistant demora a responder, as listas aparecem sozinhas.
+- **Consertos**: um conserto corrigido depois de um **Salvar** sem resposta não entra mais em dobro, nem o gasto no GerencIA.
+- **Revisar a lista**: o equipamento fica na linha certa quando você apaga outra.
+- **Linha comprida**: o que passa de 255 letras vai para as **Observações**, em vez de se perder.
+- **IA**: diz quantas tarefas a mais cabem no seu tempo e quantos consertos antigos ficaram de fora da resposta.
+- **Placar**: a pessoa de nome comprido também aparece.
+- **Link com uma janela aberta**: pergunta **Salvar as mudanças?** antes, e abre depois da resposta.
+- **Conversa**: recarregar a página com uma ação da IA no meio não deixa mais o cartão em "…". O botão volta.
+- **Memória da IA**: quando não carrega, o cartão diz por quê, com o **Tentar de novo**.
+- **Sem conexão**: duas opções mudadas em seguida voltam as duas ao que eram, com o aviso. Antes, uma parecia guardada sem estar.
+- **Colar do Excel**: as células copiadas de uma planilha entram na **Conversa** como texto, não como imagem.
+
 ## 2.213.7
 
 - **Tarefa concluída**: levada para outra lista, chega concluída, sem contar os pontos de novo.

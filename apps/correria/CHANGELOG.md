@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.243.9
+
+- **Colar do Excel**: as células copiadas de uma planilha entram na **Conversa** como texto, não como imagem.
+
 ## 1.243.8
 
 - **Chegou em casa**: um horário de madrugada, como sexta até 01:00, vale para a noite escolhida, e não mais para a noite anterior.
