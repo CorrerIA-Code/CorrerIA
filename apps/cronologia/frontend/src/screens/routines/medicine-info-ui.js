@@ -20,6 +20,18 @@ export const PROFILE_LABEL = Object.fromEntries([...PERSON_PROFILE, ...PET_PROFI
 export const profileOpts = (pet) => (pet ? PET_PROFILE : PERSON_PROFILE);
 export const medInfoKey = (name, who = "") => `${foldText(name).slice(0, 120)}|${foldText(who).slice(0, 40)}`;
 
+// A dose escrita no nome («Dipirona 500 mg»). Só número com medida: «B12», «Ômega 3» e «70/30» dizem qual é o remédio
+const DOSE_IN_NAME = /(^|\s)\d+(?:[.,]\d+)*\s*(?:mg|mcg|[µμ]g|g|ml|ui)(?=\s|$)/g;
+const withoutDose = (name) => foldText(name).replace(DOSE_IN_NAME, " ").replace(/\s+/g, " ").trim();
+
+/** O mesmo remédio, mudando só a dose, os acentos ou as maiúsculas do nome. Na dúvida, não é. */
+export function sameMedicine(a, b) {
+  const name = withoutDose(a || "");
+  return !!name && name === withoutDose(b || "");
+}
+
+/** As Informações médicas da janela, só enquanto o nome é o do remédio delas (medInfoFor): as de um nunca aparecem nem se salvam no outro. */
+export const medInfoOfForm = (f) => (f.medInfo && sameMedicine(f.title, f.medInfoFor) ? f.medInfo : null);
 
 const FREQ_TEXT = { diario: "Todo dia", alternado: "Dia sim, dia não", semana: "Dias da semana", intervalo: "A cada alguns dias", uma: "Só uma vez" };
 
@@ -154,7 +166,7 @@ export const MedInfoMixin = (Base) =>
           this._setForm({ medBusy: false, medErr: msg });
           return this._showToast(msg);
         }
-        this._setForm({ medInfo: res.info, medBusy: false, medErr: "" });
+        this._setForm({ medInfo: res.info, medInfoFor: name, medBusy: false, medErr: "" });
         this._haptic("success");
       } catch (err) {
         const msg = err.message || "Não consegui buscar as informações.";
@@ -171,9 +183,10 @@ export const MedInfoMixin = (Base) =>
         const meta = this._personMeta(who);
         if (f.perfil !== meta.perfil) await this._savePersonProfile(who, f.perfil).catch(() => {});
       }
-      if (f.medInfo && name) {
+      const info = medInfoOfForm(f);
+      if (info && name) {
         try {
-          const res = await this.api.medInfoSave({ nome: name, quem: who, info: { ...f.medInfo, perfil: f.perfil || f.medInfo.perfil || "" } });
+          const res = await this.api.medInfoSave({ nome: name, quem: who, info: { ...info, perfil: f.perfil || info.perfil || "" } });
           this._medInfo = { ...(this._medInfo || {}), [res.key]: res.info };
         } catch {
           /* o remédio já foi salvo */
@@ -226,7 +239,8 @@ export const MedInfoMixin = (Base) =>
     /** Seção retraível Informações médicas no cadastro/edição do remédio. */
     _renderMedInfoForm(f) {
       const aiOn = this._aiOn && this._aiOn();
-      if (!aiOn && !f.medInfo) return nothing;
+      const info = medInfoOfForm(f);
+      if (!aiOn && !info) return nothing;
       const meta = this._personMeta(f.who);
       const profile = meta.perfil || f.perfil || "";
       const pet = profile ? PET_PROFILES.includes(profile) : meta.pet;
@@ -235,13 +249,13 @@ export const MedInfoMixin = (Base) =>
       return html`<div class="field med-info med-info-form">
         <span class="flabel">Informações médicas<span class="fl-val" hidden></span></span>
         <div class="med-info-body">
-          ${f.medInfo
-            ? this._renderMedInfoBody(f.medInfo, {
+          ${info
+            ? this._renderMedInfoBody(info, {
                 pet,
                 busy,
                 onFetch: aiOn ? () => this._fetchMedInfoForForm() : null,
                 onDelete: () => {
-                  if (f.mode === "edit") this._deleteMedInfo(f.title, f.who || "");
+                  if (f.mode === "edit") this._deleteMedInfo(f.medInfoFor, f.who || "");
                   this._setForm({ medInfo: null, medErr: "" });
                 },
               })

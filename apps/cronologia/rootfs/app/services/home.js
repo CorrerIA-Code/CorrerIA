@@ -51,6 +51,7 @@ export class Home extends People(CalendarIndex(PhoneNotices(MarkDone(Maintenance
     this.abriu = Date.now(); // 1.232.5 (yetToArrive)
     this.mesada = new Allowance({ store, log, gerencia }); // Os pontos que viram dinheiro no cofrinho do GerencIA
     this.tracked = new Map(); // cal -> {sub, events, day, poll}
+    this.indexed = new Set(); // os calendários lidos que já estavam no último índice
     // A manutenção e a rotina que volta depois de feita fora dos dias que o app acompanha
     this.longe = new FarEvents({ store, log, aberta: (cal, raw) => !!store.data.abertas[occurrenceKey(cal, raw)], pausa: awayPause, ler: (cal, src, until) => this.fetchRange(cal, src.toISOString(), until.toISOString()), mudou: () => this.changed() });
     // O evento que troca de uid (data/swap-event.js); o server.js dá a leitura do Home Assistant (casa) e os anexos (mover)

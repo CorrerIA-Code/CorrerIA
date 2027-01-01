@@ -371,7 +371,7 @@ export function cronologiaReportData({
   }
   const pointList = [...pointsByPerson.entries()].map(([name, pts]) => ({ nome: name, pontos: pts })).sort((a, b) => b.pontos - a.pontos || a.nome.localeCompare(b.nome, "pt-BR"));
   const pointsSentence = sentenceOfPoints(pointList);
-  const demeritEntries = [...demeritsMap.entries()].map(([name, times]) => ({ nome: name, vezes: times })).sort((a, b) => b.vezes - a.vezes).slice(0, 6);
+  const demeritEntries = [...demeritsMap.entries()].map(([name, times]) => ({ nome: name, vezes: times })).sort((a, b) => b.vezes - a.vezes);
 
   // os gráficos do histórico, com os dias do período acertados pelas marcações de agora (a rotina de ontem marcada hoje)
   let charts = {};
@@ -456,7 +456,7 @@ export function lateByRoom(ix, { cals = null, agora: now = Date.now() } = {}) {
       c.total += 1;
     }
   }
-  const rooms = [...by.values()].sort((a, b) => a.sem - b.sem || b.total - a.total || a.nome.localeCompare(b.nome, "pt-BR")).slice(0, 8);
+  const rooms = [...by.values()].sort((a, b) => a.sem - b.sem || b.total - a.total || a.nome.localeCompare(b.nome, "pt-BR"));
   const n = late.length;
   const lateOnes = (k) => `${k} ${k === 1 ? "atrasada" : "atrasadas"}`;
   const top = rooms[0];

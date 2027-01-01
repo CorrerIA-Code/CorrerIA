@@ -7,7 +7,7 @@ Fica no topo do Agora, por pessoa: o horário, o remédio, a dose e o botão **T
 - Tomada, a dose sai da lista. **Tomados (n)** mostra as tomadas, com o horário e quem marcou; tocar no ✓ desfaz.
 - **Pular**, na tela do remédio: a dose não fica atrasada, não avisa e sai da conta do dia. Em **Tomados (n)** ela tem a marca amarela, e tocar nela desfaz.
 - A marcação vale para todos os aparelhos na hora.
-- **Informações médicas**, na ficha e no cadastro: a IA diz para que serve, como tomar ou dar, os efeitos colaterais, os cuidados e o que não misturar, com o perfil, a dose e os horários.
+- **Informações médicas**, na ficha e no cadastro: a IA diz para que serve, como tomar ou dar, os efeitos colaterais, os cuidados e o que não misturar, com o perfil, a dose e os horários. Mudou o nome para o de outro remédio? Elas saem da janela, e o **Buscar com a IA** procura as do novo. Se só a dose mudou no nome, elas ficam.
 
 ### Quanto resta do remédio
 

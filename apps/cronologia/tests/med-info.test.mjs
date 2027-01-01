@@ -353,7 +353,7 @@ describe("frontend/src/medinfo-ui", () => {
     // _saveMedInfoFromForm: não-remedio ignorado; erro no save não quebra
     await app._saveMedInfoFromForm({ kind: "rotina" });
     failSave = true;
-    await app._saveMedInfoFromForm({ kind: "remedio", title: "Dipirona", who: "Ana", perfil: "mulher", medInfo: INFO_WARN });
+    await app._saveMedInfoFromForm({ kind: "remedio", title: "Dipirona", medInfoFor: "Dipirona", who: "Ana", perfil: "mulher", medInfo: INFO_WARN });
     failSave = false;
 
     // erro no fetch do form e no delete
@@ -474,9 +474,9 @@ describe("frontend/src/medinfo-ui: os casos de borda", () => {
     await app._saveMedInfoFromForm(null);
     await app._saveMedInfoFromForm({ kind: "remedio", medInfo: { resumo: "x" } });
     app._medInfo = undefined;
-    await app._saveMedInfoFromForm({ kind: "remedio", title: "Melatonina", medInfo: { resumo: "x", perfil: "gato" } });
+    await app._saveMedInfoFromForm({ kind: "remedio", title: "Melatonina", medInfoFor: "Melatonina", medInfo: { resumo: "x", perfil: "gato" } });
     assert.equal(calls.filter(([k]) => k === "save").at(-1)[1].info.perfil, "gato");
-    await app._saveMedInfoFromForm({ kind: "remedio", title: "Melatonina", medInfo: { resumo: "x" } });
+    await app._saveMedInfoFromForm({ kind: "remedio", title: "Melatonina", medInfoFor: "Melatonina", medInfo: { resumo: "x" } });
     assert.equal(calls.filter(([k]) => k === "save").at(-1)[1].info.perfil, "");
     await app._saveMedInfoFromForm({ kind: "remedio", title: "Melatonina", who: "Rex", perfil: "cachorro" });
 

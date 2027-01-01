@@ -237,7 +237,7 @@ No **Adicionar**:
 
 - **Arquivo .ics**: um convite de e-mail ou a exportação de outra agenda. Fica também em **Mais › Configurações › Dados**.
 
-Você revisa o título, a data e o horário de cada compromisso e escolhe o calendário. Se o calendário recusar algum, ele fica na janela, com o motivo.
+Você revisa o título, a data e o horário de cada compromisso e escolhe o calendário. Se o calendário recusar algum, ele fica na janela, com o motivo. Corrigiu alguma coisa e fechou antes de adicionar? Aparece **Salvar as mudanças?**: **Salvar** adiciona os marcados, e **Descartar** sai sem adicionar.
 
 No Novo de uma **Tarefa**, um **Remédio**, uma **Conta**, uma **Rotina** ou uma **Manutenção**, o **Trazer de mensagem ou foto** lê um item daquele tipo e preenche a janela: o prazo da tarefa; a dose, os horários e por quantos dias do remédio; o valor, o vencimento e a repetição da conta; o horário e os dias da rotina; o intervalo e a última vez da manutenção. O que a mensagem não diz fica como estava. Sem nada daquele tipo, o aviso diz, e o texto fica para você mudar.
 
@@ -444,7 +444,7 @@ Fica no topo do Agora, por pessoa: o horário, o remédio, a dose e o botão **T
 - Tomada, a dose sai da lista. **Tomados (n)** mostra as tomadas, com o horário e quem marcou; tocar no ✓ desfaz.
 - **Pular**, na tela do remédio: a dose não fica atrasada, não avisa e sai da conta do dia. Em **Tomados (n)** ela tem a marca amarela, e tocar nela desfaz.
 - A marcação vale para todos os aparelhos na hora.
-- **Informações médicas**, na ficha e no cadastro: a IA diz para que serve, como tomar ou dar, os efeitos colaterais, os cuidados e o que não misturar, com o perfil, a dose e os horários.
+- **Informações médicas**, na ficha e no cadastro: a IA diz para que serve, como tomar ou dar, os efeitos colaterais, os cuidados e o que não misturar, com o perfil, a dose e os horários. Mudou o nome para o de outro remédio? Elas saem da janela, e o **Buscar com a IA** procura as do novo. Se só a dose mudou no nome, elas ficam.
 
 ### Quanto resta do remédio
 
@@ -803,7 +803,7 @@ Em **Mais › Gráficos**. O **Filtros** tem o **Período** e o **De quem é**. 
 - **Doses de remédio**: um quadrado por dia. Verde com todas no horário, laranja com alguma mais de 30 minutos atrasada, vermelho com alguma esquecida. A dose pulada não conta.
 - **Feito × esperado por mês**: os 12 últimos meses, com quanto das rotinas e manutenções foi feito e quanto dos remédios foi tomado.
 - **Pontos por pessoa** (com o placar ligado).
-- **Rotinas atrasadas por cômodo** (quando alguma tem cômodo): as de agora, com as manutenções vencidas. A frase diz por onde começar. A que tem dois cômodos conta nos dois.
+- **Rotinas atrasadas por cômodo** (quando alguma tem cômodo): as de agora, com as manutenções vencidas. A frase diz por onde começar. A que tem dois cômodos conta nos dois, e aparecem todos os cômodos com alguma atrasada.
 - **Remédios**: cada um, tomadas de previstas.
 
 Os três primeiros vêm de um histórico que o CronologIA guarda: cada dia fechado e o total de cada mês. Fica para sempre e vai no backup; para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. O que você marca depois, até uns 4 meses atrás, acerta o dia. Ele guarda números e o nome de quem fez, nunca o nome dos itens. Com menos de 2 semanas, o gráfico diz quantos dias já tem.

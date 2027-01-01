@@ -239,7 +239,7 @@ export class Mirror {
         const d = want.get(src);
         if (d && r.list === d.list) continue;
         if (this.pending.has(src)) continue;
-        if (!d && r.cal && !this.home.leu(r.cal)) continue; // O app acabou de abrir, e o calendário dela não chegou
+        if (!d && r.cal && !this.home.inIndex(r.cal)) continue; // O app acabou de abrir, e o calendário dela não chegou, ou o índice ainda não o tem
         await this.remove(r);
         this.rememberExit(r);
         delete recs[src];
