@@ -758,6 +758,33 @@ class TestDialog(ChatScreen):
         self.assertIn("Não consegui começar uma nova conversa. sem rede", self.notice())
         self.assertEqual(self.bubbles(), ["oi"], "a conversa fica")
 
+    def test_fechar_conversa_guarda_rascunho_e_envio_em_andamento(self):
+        self.open_()
+        self.open_chat()
+        self.fill_in("#ch-txt", "quanto gastei no mercado?")
+        self.click('.dialog-header [data-a="fechar"]')
+        self.wait()
+        self.open_chat()
+        self.assertEqual(self.pg.input_value("#ch-txt"), "quanto gastei no mercado?", "o rascunho volta ao abrir de novo")
+        # pergunta já enviada e ainda sem resposta: fechar e reabrir mantém esperando e, se falhar fechada, volta para a caixa
+        self.fake("chatSend", "b => new Promise((ok, fail) => { window._falha = () => fail(new Error('sem rede')); window._ok = () => ok(window.__orig_chatSend(b)); })")
+        self.click('[data-a="ch-enviar"]')
+        self.pg.wait_for_function("!!window._falha")
+        self.click('.dialog-header [data-a="fechar"]')
+        self.wait()
+        self.open_chat()
+        self.assertTrue(self.js("window.GERENCIA_TESTE.CH.enviando"), "continua esperando a resposta")
+        self.assertIn("quanto gastei no mercado?", self.bubbles())
+        self.click('.dialog-header [data-a="fechar"]')
+        self.wait()
+        self.js("(window._falha(), true)")
+        self.pg.wait_for_timeout(40)
+        self.open_chat()
+        self.assertEqual(self.pg.input_value("#ch-txt"), "quanto gastei no mercado?", "falhou fechada: a pergunta volta para a caixa")
+        self.fill_in("#ch-txt", "")
+        self.click('.dialog-header [data-a="fechar"]')
+        self.wait()
+
 
 class TestDictate(ChatScreen):
     def test_sem_voz_sem_microfone(self):

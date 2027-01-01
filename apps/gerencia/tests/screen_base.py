@@ -152,6 +152,7 @@ _OPEN = """async (a) => {
   // (a primeira vez é do test_screen_colors_and_layout)
   try { for (const k of ['agrupar-fechado', 'filtros-fechado']) localStorage.setItem('gerencia.' + k, JSON.stringify(Object.fromEntries(['relatorio', 'relob', 'relgr', 'invest', 'caixa', 'fluxo', 'graficos', 'categorias'].map(x => [x, false])))); } catch (e) { /* ok */ }
   T.MISSING.clear(); T.NO_NETWORK.fazer.clear();  // 1.192.0: o que não chegou num teste não fica no próximo
+  if (T.CH_KEEP) Object.assign(T.CH_KEEP, { texto: '', anexos: [], fonte: '', erro: '', enviando: null });
   T.S.usoAberto = false;  // 1.171.0: os Últimos pedidos abertos num teste não abrem no próximo
   let rev = 0;
   try { await T.api.save({ rev: -1 }); } catch (e) { rev = e.d.rev; }

@@ -140,18 +140,29 @@ function chooseMany(accept) {
     document.body.appendChild(inp); inp.click();
   });
 }
+export const CH_KEEP = { texto: '', anexos: [], fonte: '', erro: '', enviando: null };
 export function openChat() {
   if (CH) return;
-  CH = { msgs: null, texto: '', enviando: false, erro: '', rec: 'off', anexos: [], fonte: '', menu: false, rapidas: false, editando: null };
+  const k = CH_KEEP;
+  CH = { msgs: null, texto: k.texto, enviando: !!k.enviando, erro: k.erro, rec: 'off', anexos: k.anexos.slice(), fonte: k.fonte, menu: false, rapidas: false, editando: null };
+  k.erro = '';
   MISSING.delete('chat');
-  openSheet(buildChat, () => { stopDictation(); CH = null; MISSING.delete('chat'); NO_NETWORK.fazer.delete('chat'); });
+  openSheet(buildChat, () => {
+    stopDictation();
+    if (CH) Object.assign(CH_KEEP, { texto: CH.texto, anexos: CH.anexos.slice(), fonte: CH.fonte });
+    CH = null; MISSING.delete('chat'); NO_NETWORK.fazer.delete('chat');
+  });
   loadChat();
 }
 // As mensagens de antes que não vieram: a frase na janela, com o Tentar de novo, e sozinha na volta da conexão
 function loadChat() {
   const s = CH;
-  api.chat().then(r => { if (CH !== s || s.msgs) return; putMessages(s, r); renderSheet(1e9); focusChat(); })
-    .catch(e => { if (CH !== s || s.msgs) return; wasMissing('chat', e.semRede ? e : new Error(failedMsg('Não consegui abrir a conversa.', e).trim()), loadChat); renderSheet(); });
+  api.chat().then(r => {
+    if (CH !== s || s.msgs) return;
+    putMessages(s, r);
+    if (CH_KEEP.enviando) { s.msgs = [...s.msgs, CH_KEEP.enviando.temp]; s.enviando = true; }
+    renderSheet(1e9); focusChat();
+  }).catch(e => { if (CH !== s || s.msgs) return; wasMissing('chat', e.semRede ? e : new Error(failedMsg('Não consegui abrir a conversa.', e).trim()), loadChat); renderSheet(); });
 }
 // O servidor manda as últimas mensagens; as mais antigas que a pessoa já pediu continuam na janela
 function putMessages(s, r) {
@@ -312,24 +323,34 @@ export async function sendChat(text, { speech, ready } = {}) {
   const much = tooMuch(attachments.map(x => x.dataUrl));
   if (much) return toast(much);
   const before = s.msgs, temp = { id: 'enviando', papel: 'eu', texto: text, fala: !!speech, anexos: attachments.map(a => a.nome) };
+  const pending = { temp, text, attachments, ready };
+  CH_KEEP.enviando = pending;
   Object.assign(s, { msgs: [...before || [], temp], enviando: true, erro: '', texto: ready ? s.texto : '', anexos: [], menu: false, rapidas: false, editando: null });
+  Object.assign(CH_KEEP, { texto: s.texto, anexos: [], erro: '' });
   renderSheet(1e9);
   try {
     const body = { texto: text, tela: screenText(), aba: S.ui.tab, fala: !!speech };
     if (attachments.length) body.anexos = attachments.map(a => ({ nome: a.nome, b64: a.dataUrl }));
     const r = await chatDispatch(body);
-    if (CH !== s) return;
-    putMessages(s, r);
+    if (CH_KEEP.enviando === pending) CH_KEEP.enviando = null;
+    if (!CH) return;
+    if (CH.msgs) CH.msgs = CH.msgs.filter(m => m !== temp);
+    putMessages(CH, r);
   } catch (e) {
-    if (CH !== s) return;
-    s.msgs = before && s.msgs.filter(m => m !== temp);  // as de antes não tinham vindo: a frase continua ali
-    // o que foi escrito (ou falado) volta para o campo, para mandar de novo, com o que a pessoa escreveu enquanto esperava embaixo; a pergunta
-    // pronta, que continua ali, só no campo vazio
-    if (!ready || !s.texto.trim()) s.texto = [text, s.texto].filter(x => x.trim()).join('\n');
-    s.anexos = [...attachments, ...s.anexos];
-    s.erro = e.message || 'Não consegui falar com a IA.';
+    if (CH_KEEP.enviando === pending) CH_KEEP.enviando = null;
+    const errMsg = e.message || 'Não consegui falar com a IA.';
+    const restore = target => {
+      // o que foi escrito (ou falado) volta para o campo, para mandar de novo, com o que a pessoa escreveu enquanto esperava embaixo; a pergunta
+      // pronta, que continua ali, só no campo vazio
+      if (!ready || !target.texto.trim()) target.texto = [text, target.texto].filter(x => x.trim()).join('\n');
+      target.anexos = [...attachments, ...target.anexos];
+      target.erro = errMsg;
+    };
+    if (!CH) { restore(CH_KEEP); return; }
+    CH.msgs = CH === s && !before ? null : CH.msgs && CH.msgs.filter(m => m !== temp);  // as de antes não tinham vindo: a frase continua ali
+    restore(CH);
   }
-  s.enviando = false;
+  CH.enviando = false;
   renderSheet(1e9);
 }
 export async function startDictation() {
