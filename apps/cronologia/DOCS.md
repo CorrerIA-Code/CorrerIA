@@ -217,7 +217,7 @@ As observações só vão com **Com as observações** marcado. Se o compromisso
 Ligue em **Mais › Configurações › Opções › Adicionar**. Num compromisso de hoje em diante, **Contar os dias** mostra 12 figuras, com a do nome do compromisso já escolhida. Daí em diante, o cartão **Contando os dias** aparece no Agora, e uma faixa, no alto da **Tela cheia**.
 
 - As contagens são da casa toda. Quem esconde um calendário não vê as dele.
-- O compromisso mudou de dia ou de nome? A contagem muda junto. Num compromisso que se repete, conta só aquela vez.
+- O compromisso mudou de dia ou de nome? A contagem muda junto, também quando isso aconteceu com o CronologIA desligado. Apagado e criado de novo noutro dia, a contagem o acha pelo nome, se só um compromisso daquele calendário tem esse nome. Num compromisso que se repete, conta só aquela vez.
 - No dia, o cartão diz **É hoje!**. No dia seguinte, a contagem sai sozinha.
 - **Mudar a contagem**, no mesmo compromisso, troca a figura; a lixeira para de contar, com **Desfazer**.
 
