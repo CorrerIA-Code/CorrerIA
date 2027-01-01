@@ -1,5 +1,5 @@
 // tests/ui: «Quanto resta do remédio» na tela (stock-ui.js): o Tenho em casa do cadastro, a ficha, o Comprei mais e os Remédios acabando do Agora,
-// no app inteiro com a MockApi da prévia. A casa é a inventada (Aurora, Davi e Mimi).
+// no app inteiro com a MockApi da prévia, e as Informações médicas quando o nome muda. A casa é a inventada (Aurora, Davi e Mimi).
 import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -188,6 +188,67 @@ describe("o cadastro: Opções › Tenho em casa", () => {
     const series = { raw: { summary: "Cálcio", description: "#remédio\nDose: 1 comprimido\nQuem toma: Aurora" }, title: "Cálcio forte", who: "Davi" };
     assert.deepEqual(app._seriesStock(series), { nome: "Cálcio", quem: "Aurora" });
     assert.deepEqual(app._seriesStock({ title: "Avulso" }), { nome: "Avulso", quem: "" });
+  });
+});
+
+// A informação de um remédio nunca aparece nem se salva no outro
+describe("as Informações médicas, quando o nome do remédio muda na janela", () => {
+  const INFO = { resumo: "Ajuda os ossos.", como_tomar: [], efeitos_colaterais: [], cuidados: [], interacoes: [] };
+  async function withInfo(saved = {}) {
+    const app = await open();
+    const sent = [];
+    app._medInfo = { ...saved };
+    app._aiOn = () => true;
+    app._haptic = () => {};
+    app.api.medInfoFetch = async (p) => ({ key: `${p.nome}|${p.quem}`, info: { ...INFO, resumo: `Sobre ${p.nome}.` } });
+    app.api.medInfoSave = async (p) => (sent.push([p.nome, p.info.resumo]), { key: `${p.nome}|${p.quem}`, info: p.info });
+    return { app, sent, shown: () => t(app._renderMedInfoForm(app._form)) };
+  }
+  it("no cadastro: sai com o nome, e a janela oferece buscar de novo; o Salvar não a leva para o outro", async () => {
+    const { app, sent, shown } = await withInfo();
+    app._openKindForm({ kind: "remedio" });
+    app._setForm({ title: "Zinco", who: "Davi" });
+    await app._fetchMedInfoForForm();
+    assert.match(shown(), /Sobre Zinco\..*Atualizar com a IA/);
+    app._setForm({ title: "Losartana" });
+    assert.doesNotMatch(shown(), /Zinco|Atualizar/);
+    assert.match(shown(), /Buscar com a IA/);
+    await app._saveKindForm();
+    await when(app, () => app._sheet !== "form", "salvo");
+    assert.deepEqual(sent, [], "nada do Zinco vai para a Losartana");
+    // só a dose e as maiúsculas: continua, e vai com o nome novo
+    app._openKindForm({ kind: "remedio" });
+    app._setForm({ title: "Zinco", who: "Davi" });
+    await app._fetchMedInfoForForm();
+    app._setForm({ title: "ZINCO 20 mg" });
+    assert.match(shown(), /Sobre Zinco\./);
+    await app._saveKindForm();
+    await when(app, () => sent.length, "a informação salva");
+    assert.deepEqual(sent, [["ZINCO 20 mg", "Sobre Zinco."]]);
+  });
+  it("no Editar: a que já estava salva também sai, e volta se a pessoa desfaz o nome", async () => {
+    const { app, sent, shown } = await withInfo({ "calcio|aurora": INFO });
+    await edit(app, CALCIUM);
+    assert.match(shown(), /Ajuda os ossos/);
+    app._setForm({ title: "Ibuprofeno" });
+    assert.doesNotMatch(shown(), /Ajuda os ossos/);
+    app._setForm({ title: "Cálcio" });
+    assert.match(shown(), /Ajuda os ossos/);
+    // o remédio de todo dia, neste e nos próximos: a do Cálcio não vai para o Ibuprofeno; só com a dose no nome, ela segue
+    for (const [title, want] of [["Ibuprofeno", []], ["Cálcio 500 mg", [["Cálcio 500 mg", "Ajuda os ossos."]]]]) {
+      if (app._sheet !== "form") await edit(app, CALCIUM);
+      app._setForm({ title });
+      app.api.updateEvent = async () => ({});
+      await app._saveKindForm();
+      assert.equal(app._sheet, "scope");
+      await app._applyScope("future");
+      assert.deepEqual(sent, want, title);
+    }
+  });
+  it("o mesmo remédio: só a dose, os acentos ou as maiúsculas mudam; na dúvida, é outro", async () => {
+    const { sameMedicine } = await import("../../frontend/src/screens/routines/medicine-info-ui.js");
+    for (const [a, b] of [["Dipirona", "dipirona 500 mg"], ["Dipirona 500mg", "Dipirona 1 g"], ["Cálcio", "calcio"], ["Vitamina D 1.000 UI", "Vitamina D 2000 UI"], ["Zinco  20 mg", "Zinco"]]) assert.equal(sameMedicine(a, b), true, `${a} / ${b}`);
+    for (const [a, b] of [["Dipirona", "Dipiron"], ["Ômega 3", "Ômega 6"], ["Vitamina B12", "Vitamina B6"], ["Insulina 70/30", "Insulina"], ["Losartana 50 mg", "Losartana 50/12,5 mg"], ["Amoxicilina", "Amoxicilina 875 mg + 125 mg"], ["500 mg", "20 mg"], ["", ""], [undefined, "Zinco"]]) assert.equal(sameMedicine(a, b), false, `${a} / ${b}`);
   });
 });
 
