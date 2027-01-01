@@ -4,7 +4,7 @@ import { card, lbl } from "../components/header.js";
 import { ic } from "../components/icons.js";
 import { willLeave } from "../components/title-row.js";
 import { render } from "../core/render.js";
-import { S, api } from "../core/state.js";
+import { S, answered, api, askAgainIn } from "../core/state.js";
 import { ownerOnly } from "../core/theme.js";
 import { day, togetherList, enabled, plural, kindsOn } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
@@ -91,11 +91,11 @@ function loadKindle(force) {
   if (S.kiPedindo || ((S.kindle || MISSING.has('kindle')) && !force)) return;
   S.kiPedindo = true;
   MISSING.delete('kindle');
-  api.get('kindle').then(r => { S.kindle = r; }).catch(err => wasMissing('kindle', err, () => loadKindle(true))).finally(() => { S.kiPedindo = false; render(); watchKindle(); });
+  api.get('kindle').then(r => { S.kindle = r; answered('kindle', true); }).catch(err => { answered('kindle', false); wasMissing('kindle', err, () => loadKindle(true)); }).finally(() => { S.kiPedindo = false; render(); watchKindle(); });
 }
-export function watchKindle() {  // lendo: a tela pergunta de 2 em 2 s
+export function watchKindle() {  // lendo: a tela pergunta de 2 em 2 s, e menos sem conexão
   if (S.kiTimer || !(S.kindle && S.kindle.lendo)) return;
-  S.kiTimer = setTimeout(() => { S.kiTimer = 0; loadKindle(true); }, 2000);
+  S.kiTimer = setTimeout(() => { S.kiTimer = 0; loadKindle(true); }, askAgainIn('kindle'));
 }
 function kindleTxt(k) {
   if (k.lendo) return 'Lendo o Kindle…';

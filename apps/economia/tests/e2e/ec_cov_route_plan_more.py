@@ -33,7 +33,7 @@ async def the_stops():
         await pg.evaluate("() => { T.goTo('roteiro'); T.renderItinerary(); }")
         r = await pg.evaluate(CLEAN, "#route-result")
         check("em 1 parada + pedido online" in r and "Com 2 paradas" not in r, f"duas lojas pelo mesmo preço: fica a que resolve numa parada ({r})")
-        check("3 × Arroz" in r and "R$ 30,00" in r and "2 × Sabão" in r and "R$ 6,00 c/ frete" in r and "R$ 3,00 + frete" in r and "chega em 4 dias" in r, f"a quantidade em cada linha ({r})")
+        check("3 × Arroz" in r and "R$ 30,00" in r and "2 × Sabão" in r and "R$ 5,00 c/ frete" in r and "R$ 3,00 + frete" in r and "chega em 4 dias" in r, f"a quantidade em cada linha ({r})")
         check("Sem preço em nenhuma loja2 itens2 × ColírioLuva" in r.replace("\n", ""), f"os sem preço, com a quantidade ({r})")
         # só o que se compra pela internet: sem sair de casa
         r = await pg.evaluate("""() => { const l = T.state.lista; T.state.lista = l.filter((i) => ['Vela', 'Pilha'].includes(i.produto)); T.renderItinerary(); const a = txt('#route-result');
@@ -42,7 +42,7 @@ async def the_stops():
         check("sem sair de casa" in r[0] and "Abrir rota" not in r[0] and r[1].startswith("Os preços aparecem depois"), f"só pela internet; e com o Online desligado ({r})")
         # o texto do Mandar a lista: com o que foi achado e o que ficou sem preço
         r = (await pg.evaluate("() => T.listText()")).replace("\xa0", " ")
-        check("Loja Online Exemplo (online): R$ 13,00 + frete" in r and "- 2 × Sabão: R$ 6,00 (com frete)" in r and "Sem preço\n- 2 × Colírio\n- Luva" in r, f"o texto da lista ({r})")
+        check("Loja Online Exemplo (online): R$ 12,00 + frete" in r and "- 2 × Sabão: R$ 5,00 (com frete)" in r and "Sem preço\n- 2 × Colírio\n- Luva" in r, f"o texto da lista ({r})")
 
 
 async def the_order():

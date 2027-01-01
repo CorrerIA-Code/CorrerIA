@@ -155,10 +155,10 @@ function listText(){
     .concat(Object.keys(byNet).map(function(id){ return {nome:G[id].nome + ' (online)', its:byNet[id]}; }));
   var without = pl.fora.concat(c.semPreco);
   return [name].concat(groups.map(function(g){
-    var total = g.its.reduce(function(s, z){ return s + z.y.v * z.x.n; }, 0);
+    var total = g.its.reduce(function(s, z){ return s + z.v; }, 0);
     return g.nome + (groups.length > 1 ? ': ' + brl.format(total) + moreShipping(g.its) : '') + '\n' + g.its.map(function(z){
-      var e = z.x.it.escolha, obs = [z.y.clube ? 'clube' : '', z.y.carrinho ? '' : z.y.frete ? 'com frete' : '', watchedAt(z.x.it.produto, z.y.id), z.x.auto ? z.y.obs : e && e.sim && e.rede === z.y.id ? 'similar: ' + e.obs : ''].filter(Boolean).join(', ');
-      return item(z.x) + ': ' + brl.format(z.y.v * z.x.n) + moreShipping([z]) + (obs ? ' (' + obs + ')' : '');
+      var e = z.x.it.escolha, obs = [z.y.clube ? 'clube' : '', z.y.carrinho ? '' : z.noFrete ? 'no mesmo frete' : z.y.frete ? 'com frete' : '', watchedAt(z.x.it.produto, z.y.id), z.x.auto ? z.y.obs : e && e.sim && e.rede === z.y.id ? 'similar: ' + e.obs : ''].filter(Boolean).join(', ');
+      return item(z.x) + ': ' + brl.format(z.v) + moreShipping([z]) + (obs ? ' (' + obs + ')' : '');
     }).join('\n');
   }), without.length ? [(pl.fora.length ? 'Sem preço nestas lojas' : 'Sem preço') + '\n' + without.map(item).join('\n')] : [], ['Total: ' + brl.format(pl.total) + moreShipping(pl.online)]).join('\n\n').replace(/\u00a0/g, ' ');
 }

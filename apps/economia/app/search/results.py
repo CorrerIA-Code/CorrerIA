@@ -144,6 +144,11 @@ def normalize(cat_id, raw, cfg):
                 item["importado"] = True
         offers.append(item)
 
+    def whole_name(p):
+        """O nome inteiro do produto de um preço, que só a busca direta manda: é ele que reconhece o odiado."""
+        name = text.clipped_text(p.get("nome"), 120)
+        return {"nome": name} if name else {}
+
     def list_value(p):
         """(rede, valor) de um preço da lista; online precisa de frete."""
         if not isinstance(p, dict):
@@ -161,6 +166,7 @@ def normalize(cat_id, raw, cfg):
                 value["clube"] = club
             if obs:
                 value["obs"] = obs
+                value.update(whole_name(p))
             return rid, value
         shipping = money.item_shipping(p.get("frete"))
         if shipping is None:
@@ -171,6 +177,7 @@ def normalize(cat_id, raw, cfg):
             value["prazo_dias"] = money.integer(p.get("prazo_dias"))
         if text.clipped_text(p.get("obs"), 60):
             value["obs"] = text.clipped_text(p.get("obs"), 60)
+            value.update(whole_name(p))
         return rid, value
 
     name_list = [config.name_of_item(i) for i in (cfg.get("lista") or []) if config.name_of_item(i)]
@@ -234,6 +241,7 @@ def normalize(cat_id, raw, cfg):
                 size.update({k: value[k] for k in ("preco", "frete", "prazo_dias", "carrinho") if k in value})
             else:
                 size["preco"] = value
+            size.update(whole_name(t))
             if text.source_ok(t.get("fonte")):
                 size["fonte"] = text.source_ok(t.get("fonte"))
             ent["tamanhos"].append(size)
@@ -352,7 +360,7 @@ def merge_item(dest, ent):
     for rid, v in ent["precos"].items():
         t = {"rede": rid, "quantidade": nb["quantidade"]}
         if isinstance(v, dict):
-            t.update({k: v[k] for k in ("preco", "frete", "prazo_dias", "carrinho") if k in v})
+            t.update({k: v[k] for k in ("preco", "frete", "prazo_dias", "carrinho", "nome") if k in v})
         else:
             t["preco"] = v
         if links.get(rid):
@@ -360,8 +368,8 @@ def merge_item(dest, ent):
         dest["tamanhos"].append(t)
     for t in ent["tamanhos"]:
         if money.same_size(t["quantidade"], b["quantidade"]):
-            v = {k: t[k] for k in ("preco", "frete", "prazo_dias", "carrinho") if k in t}
-            dest["precos"].setdefault(t["rede"], v if "frete" in v else v["preco"])
+            v = {k: t[k] for k in ("preco", "frete", "prazo_dias", "carrinho", "nome") if k in t}
+            dest["precos"].setdefault(t["rede"], v if "frete" in v or "nome" in v else v["preco"])
             if t.get("fonte"):
                 dlinks.setdefault(t["rede"], t["fonte"])
         else:

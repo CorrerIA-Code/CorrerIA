@@ -7,7 +7,7 @@ from assistant import common
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import allergy, at_home, generics, list_sync, offers, popular_pharmacy, price_history, restock, shopping_list, spending
+from services import allergy, at_home, generics, list_sync, offers, popular_pharmacy, price_history, restock, shopping_list, spending, tastes
 from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -48,7 +48,7 @@ def _tool_list(a, cfg, of):
             parts.append(f'mais barato no {mb["loja"]}, {money.br_price(mb["preco"])}{dates.watched_txt(mb)}' + (f" ({other_items})" if other_items else "")
                           + (f", {offers.size_txt(size)}" if size else "") + (f" ({offers.by_measure_txt(mb['preco'], size)})" if offers.by_measure_txt(mb["preco"], size) else ""))
         elif not site_age.new_sites_txt(i):
-            parts.append("sem preço na última busca")
+            parts.append(tastes.no_price_txt(i))
         if site_age.new_sites_txt(i):
             parts.append(site_age.new_sites_txt(i))
         if free_of_charge.get(text.norm(i["produto"])):

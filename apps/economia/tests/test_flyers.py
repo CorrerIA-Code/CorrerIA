@@ -294,6 +294,41 @@ class ReadFlyers(Base):
         S.search_flyers(cfg, shop)
         self.assertEqual(asked, [8, 8, 4])
 
+    def test_a_page_that_did_not_download_is_read_in_the_next_search(self):
+        """Contava como lida, e as ofertas dela nunca chegavam."""
+        S, asked, shop = self.S, self.long_flyer(12), [{"nome": "Supermercado Solaris", "categoria": "mercados"}]
+        cfg = self.config(lista=[{"produto": "Café"}])
+        page = "/kimbicdn.com/0x0/data/1234567/9/3.jpg"
+        was = self.stores.pages.pop(page)
+        res, _st = S.search_flyers(cfg, shop)
+        self.assertEqual((asked, res[0][0]["lojas"][0]["folheto_lidas"]), ([7, 4], [11, 12]), "a tela diz que falta uma")
+        res, st = S.search_flyers(cfg, shop)
+        self.assertEqual((asked, res[0][0]["lojas"][0]["folheto_lidas"]), ([7, 4], [11, 12]), "o site ainda fora do ar: nada vai à IA, e o que já foi lido fica")
+        self.assertEqual(len(res[0][0]["ofertas"]), 2)
+        self.assertEqual((st["supermercado solaris"]["lidos"], st["supermercado solaris"]["guardados"]), (0, 1))
+        self.stores.pages[page] = was
+        res, _st = S.search_flyers(cfg, shop)
+        self.assertEqual((asked, "folheto_lidas" in res[0][0]["lojas"][0], len(res[0][0]["ofertas"])), ([7, 4, 1], False, 3), "só a que faltava")
+        self.assertNotIn("perdidas", S.read_json(S.FLYERS)["itens"]["kimbino:1234567"])
+        S.search_flyers(cfg, shop)
+        self.assertEqual(asked, [7, 4, 1])
+
+    def test_an_expired_flyer_still_on_the_site_is_read_once(self):
+        """Sem data no site, a IA lia a validade já passada, e o folheto saía do guardado e voltava a cada busca."""
+        S, shop, asked = self.S, [{"nome": "Supermercado Solaris", "categoria": "mercados"}], []
+        self.kimbino("solaris", [(1234567, -3, 4)])
+        self.ha.ai_answers(("Ler os encartes", "Supermercado Solaris", "Extraia as ofertas"), lambda body: asked.append(1) or {"validade": self.iso(-1), "ofertas": [], "lista": []})
+        cfg, found = self.config(lista=[{"produto": "Café"}]), S.find_flyers
+
+        def no_date(store, cache):
+            a, where, cands = found(store, cache)
+            return a, where, [dict(f, de=None, ate=None) for f in cands]
+        with mock.patch.object(S, "find_flyers", no_date):
+            for _ in range(3):
+                S.search_flyers(cfg, shop)
+        self.assertEqual(len(asked), 1)
+        self.assertEqual(S.read_json(S.FLYERS)["itens"], {})
+
     def test_quantas_lojas_e_encartes_por_busca(self):
         S = self.S
         self.assertEqual([S.read_limit(k, {}) for k in S.READ_LIMITS], [12, 3, 2], "o de sempre, para quem não mexer")

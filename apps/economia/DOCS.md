@@ -51,7 +51,7 @@ Em cada item da lista:
 - **O ✓** ao lado de uma loja ou de um tamanho fixa **Sua escolha**, que vale também no Roteiro.
 - **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade.
 - **Comprei hoje**: com **Desfazer** e **Quanto pagou?**.
-- **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**.
+- **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
 - **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova. Nada sai do **Histórico** sozinho: para achar um item antigo, escreva o nome em **Item**.
 
 **Quanto pagou?** vem com o preço da loja escolhida e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho.
@@ -142,7 +142,7 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 O EconomIA lê o que vocês marcaram no InventarIA com **Amei** e **Odiei**. Ligue **Consumíveis do InventarIA** em **Mais › Configurações › Opções › Reposição**.
 
 - **Amados**: o item parecido ganha o coração, o porquê e a conta contra o mais barato: «O que vocês amam sai R$ 5,49 (Mercado Solaris), 17% a mais que o mais barato: R$ 4,69.»
-- **Odiados**, um produto ou uma marca: nunca são sugeridos. Se o item da lista já diz a marca odiada, ele continua: foi você que pediu.
+- **Odiados**, um produto ou uma marca: nunca são sugeridos, e o preço do item é o do próximo mais barato. Só há o odiado? O item diz. Se o item da lista já diz a marca odiada, ele continua: foi você que pediu.
 - No **Novo item**, o EconomIA mostra o que vocês amam que bate com o nome e avisa de um odiado.
 - Com o InventarIA fechado, vale a última leitura, por até 7 dias.
 
@@ -191,7 +191,7 @@ Com os **Consumíveis do InventarIA**:
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas.png" width="260" alt="As ofertas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas-lista.webp" width="260" alt="A lista de ofertas"></p>
 
-A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha. O **Resumo** tem o Melhor cupom agora e o Destaque para você. **Filtros** escolhe a loja e tem o **Só o que está na lista**. **Ordenar por**: **Para você**, **Maior desconto** ou **Menor preço**. Em cada oferta, **Abrir na loja** e as **Ações**:
+A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha. O **Resumo** tem o Melhor cupom agora e o Destaque para você. **Filtros** escolhe a loja e tem o **Só o que está na lista**. **Ordenar por**: **Para você**, **Maior desconto** ou **Menor preço**. A oferta com prazo sai no dia seguinte ao último. Em cada oferta, **Abrir na loja** e as **Ações**:
 
 - **Comparar preço**: o mesmo produto nas outras lojas, primeiro sem IA. Outro tamanho conta pelo preço por quilo, litro ou unidade.
 - **Vale a pena?**: a IA avalia o produto, na Conversa.
@@ -317,7 +317,7 @@ Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa p
 
 - o total e a economia sobre o preço médio, sem o que já foi comprado hoje;
 - o que comprar em cada parada, com o link da rota no Maps. Com a chave do **TomTom**, também os km, o tempo com o trânsito e a melhor ordem; com o **Routes** do Google, também a distância até cada loja;
-- o que compensa pedir online, com **Online** marcado;
+- o que compensa pedir online, com **Online** marcado. Os itens da mesma loja vão num pedido só, e o frete conta uma vez;
 - quanto uma parada a mais economizaria. Se for pouco, ele recomenda menos.
 
 O total é o dos produtos, sem o combustível.
@@ -376,7 +376,7 @@ Muitos mercados do bairro publicam as ofertas como imagem. O EconomIA acha o enc
 - Loja **Sem preços**: toque em **Adicionar site** e cole o endereço da página do encarte, como `mercado-exemplo.com.br/ofertas`. Ele passa a ser lido sempre.
 - Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha as fotos, diga de qual loja é e toque em **Ler com IA**. Os preços valem até a próxima busca. Muitas fotos são lidas em partes: se a IA parar no meio, as que faltaram ficam para o próximo toque.
 - **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho nos sites que juntam folhetos. Quais são, a opção **Folhetos dos sites de encartes** mostra, em **Mais › Configurações › Opções**: a lista vem da tabela **Sites de folhetos** e muda sem atualizar o módulo. A IA lê cada um uma vez, e as ofertas valem até ele vencer. Desligue em Mais › Configurações › Opções.
-- **Quanto a IA lê**: embaixo dos **Folhetos dos sites de encartes** ficam **Páginas por folheto** e **Lojas com folheto novo por busca**. Mais páginas gastam mais pedidos à IA. Num folheto maior que o limite, **Mais › Lojas** diz quantas foram lidas; se você aumentar, a IA lê só as que faltavam.
+- **Quanto a IA lê**: embaixo dos **Folhetos dos sites de encartes** ficam **Páginas por folheto** e **Lojas com folheto novo por busca**. Mais páginas gastam mais pedidos à IA. Num folheto maior que o limite, **Mais › Lojas** diz quantas foram lidas; se você aumentar, a IA lê só as que faltavam. A página que não baixou é lida na próxima busca.
 
 ### Compras online
 

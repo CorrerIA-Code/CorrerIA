@@ -3,7 +3,7 @@ import { card, lbl } from "../components/header.js";
 import { ic } from "../components/icons.js";
 import { titleRow } from "../components/title-row.js";
 import { render } from "../core/render.js";
-import { S, api } from "../core/state.js";
+import { S, answered, api, askAgainIn } from "../core/state.js";
 import { ownerOnly } from "../core/theme.js";
 import { day, plural } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
@@ -122,7 +122,7 @@ export function loadLibrary(force) {
   S.bibPedindo = true;
   api.get('biblioteca').then(r => { S.bib = r; S.bibErro = ''; }).catch(err => { S.bibErro = err.message; }).finally(() => { S.bibPedindo = false; render(); });
 }
-// lendo uma loja ou conferindo os preços: a tela pergunta de 2 em 2 s
+// lendo uma loja ou conferindo os preços: a tela pergunta de 2 em 2 s, e menos sem conexão
 export function watchStores() {
   if (S.lojaTimer || !(storesL().some(x => x.atualizando) || (S.pre && S.pre.ativo))) return;
   S.lojaTimer = setTimeout(async () => {
@@ -132,10 +132,11 @@ export function watchStores() {
       S.e.lojas = await api.get('lojas');
       if (preBefore) S.pre = await api.get('precos');
       if (before && !storesL().some(x => x.atualizando)) { S.bib = null; S.pre = null; }
-    } catch { /* a próxima volta tenta de novo */ }
+      answered('lojas', true);
+    } catch { answered('lojas', false); }  // a próxima volta tenta de novo
     render();
     watchStores();
-  }, 2000);
+  }, askAgainIn('lojas'));
 }
 export const priceOf = k => (preOn() && S.pre && S.pre.jogos[k]) || null;
 export const shortPrice = p => (p.atual ? money(p.atual.valor, p.atual.moeda) + inStore(p.atual) + cutoffTxt(p.atual) : 'Sem oferta agora');

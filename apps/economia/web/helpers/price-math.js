@@ -63,6 +63,13 @@ function rawItem(product){
   Object.keys(uncooked.precos || {}).forEach(function(id){ if (seenItems[id] && Date.parse(seenItems[id].em) > d) priceValues[id] = uncooked.precos[id]; });
   return Object.keys(priceValues).length ? Object.assign({}, uncooked, {precos:priceValues}) : null;
 }
+// O odiado que era o único preço do item (o so_odiado do servidor), numa busca de depois de ele entrar na lista
+export function onlyHated(product){
+  var k = norm(product), raw = arr(D.lista).filter(function(i){ return norm(i.produto) === k; })[0], d = sinceOf(product);
+  if (!raw || !raw.so_odiado) return '';
+  var seenItems = raw.vistos || {};
+  return !d || Object.keys(seenItems).some(function(id){ return Date.parse(seenItems[id].em) > d; }) ? raw.so_odiado : '';
+}
 export function itemOf(product){
   var uncooked = rawItem(product), s = departmentOf(product);
   if (!uncooked || !s) return uncooked;
@@ -197,6 +204,8 @@ export function discountOf(id){
 }
 export function withDiscount(id, v){ var d = discountOf(id); return d && v ? Math.round(v * (1 - d.pct / 100) * 100) / 100 : v; }
 export function pctTxt(n){ return String(n).replace('.', ','); }
+// Quanto dão n unidades nesta loja: online, o frete é um só por pedido, e não um por unidade (o y.v é o de uma, com o frete)
+export function costOf(y, n){ return y.v * n - (y.online ? (y.frete || 0) * (n - 1) : 0); }
 function priceOf(id, v){
   var d = discountOf(id), x;
   if (v && typeof v === 'object' && 'frete' in v){

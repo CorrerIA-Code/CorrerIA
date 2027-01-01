@@ -78,7 +78,8 @@ $('cats').addEventListener('click', function(e){
   renderScreenOffers();
 });
 
-function tabOffers(){ return arr(CAT.ofertas).filter(function(o){ return isTracking(o.rede); }); }
+// A vencida sai da tela, a mesma regra do _live_offers do servidor (a Conversa, as ferramentas e o sensor)
+function tabOffers(){ return arr(CAT.ofertas).filter(function(o){ return isTracking(o.rede) && !(o.valido_ate && daysUntil(o.valido_ate) < 0); }); }
 function renderSummary(){
   var coup = arr(CAT.cupons).filter(function(c){ return isTracking(c.rede) && c.status === 'confirmado' && c.codigo && (!c.valido_ate || daysUntil(c.valido_ate) >= 0); })
     .sort(function(a, b){ return (b.valor || 0) - (a.valor || 0); })[0];
