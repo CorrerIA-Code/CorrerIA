@@ -68,6 +68,8 @@ describe("mesada: o que se guarda", () => {
     assert.equal(amountOf({ fixo: 5, ponto: 0.5 }, 13), 11.5);
     assert.equal(amountOf({ fixo: 5, ponto: 0.5 }, -40), 0);
     assert.equal(amountOf({ fixo: 20, ponto: 0 }, 0, 0.5), 10);
+    assert.equal(amountOf({ fixo: 5, ponto: 0.5 }, -4), 3, "os pontos perdidos saem do fixo");
+    assert.equal(amountOf({ fixo: 20, ponto: 0.35 }, 3, 1 / 3), 7.72, "6,666… e 1,05, em centavos");
   });
 });
 
@@ -137,6 +139,32 @@ describe("mesada: quando o placar fecha", () => {
     assert.equal(house.mesada.contas(nov)[0].valor, 0);
     assert.equal(house.mesada.fechar({ start: "2026-12-01", end: "2027-01-01" }).Davi > 0, true);
     assert.equal(store.data.score.mesadas[0].nome, "Mesada de dezembro");
+  });
+  it("pago até o dia 5, dezembro paga os 27 dias que faltam dos 31, e só os pontos desde o dia 5", () => {
+    const { store, home: house, pontos: pointList } = home({ mesada: { on: true, pessoas: { Davi: { fixo: 31, ponto: 1 } } }, score: { period: "mes" } });
+    pointList("Davi", 9, at(2026, 12, 4, 23, 59));
+    pointList("Davi", 2, at(2026, 12, 5, 0, 0));
+    store.storeAllowances([], "2026-12-05");
+    const dec = { start: "2026-12-01", end: "2027-01-01" };
+    assert.deepEqual(house.mesada.contas(dec), [{ nome: "Davi", pontos: 2, valor: 29 }]);
+    assert.deepEqual(house.mesada.contas({ start: "2026-12-05", end: "2026-12-12" }), [{ nome: "Davi", pontos: 2, valor: 33 }], "o período que começa no dia pago vale inteiro");
+    assert.deepEqual(house.mesada.fechar(dec), { Davi: 29 });
+    assert.deepEqual(store.data.score.mesadas, [{ ref: "2026-12-01|2027-01-01|Davi", pessoa: "Davi", valor: 29, nome: "Mesada de dezembro", data: "2027-01-01" }]);
+    assert.equal(store.data.score.mesada_ate, "2027-01-01");
+    assert.deepEqual(house.mesada.fechar(dec), { Davi: 0 }, "fechar de novo não paga duas vezes");
+    assert.equal(store.data.score.mesadas.length, 1);
+  });
+  it("a mesada de um que o GerencIA recusa não segura a do outro, e só ela espera", async () => {
+    const { store, home: house, g } = home();
+    const m = (who, value) => ({ ref: `p|${who}`, pessoa: who, valor: value, nome: "Mesada", data: "2026-11-02" });
+    store.storeAllowances([m("Davi", 3), m("Aurora", 4)], "2026-11-02");
+    g.request = async (method, route, body) => {
+      g.pedidos.push(body.pessoa);
+      if (body.pessoa === "Davi") throw new Error("O cofrinho do Davi está fechado.");
+      return { ok: true };
+    };
+    assert.equal(await house.mesada.submit(), true);
+    assert.deepEqual([g.pedidos, store.data.score.mesadas.map((x) => x.pessoa)], [["Davi", "Aurora"], ["Davi"]]);
   });
 });
 
