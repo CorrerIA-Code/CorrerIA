@@ -25,7 +25,7 @@ export const CHAT_STRUCTURE = {
   },
   acoes: {
     description:
-      'Só quando a pessoa pede para mexer na agenda: uma ação por elemento, "evento | título | AAAA-MM-DD | início HH:MM ou vazio | fim HH:MM ou vazio" (criar um compromisso), "feito | rotina exatamente como está nas rotinas de hoje" ou "tomei | remédio exatamente como está | horário HH:MM". Vazio quando não há o que fazer.',
+      'Só quando a pessoa pede para mexer na agenda: uma ação por elemento, "evento | título | AAAA-MM-DD | início HH:MM ou vazio | fim HH:MM ou vazio (menor que o início, é no dia seguinte)" (criar um compromisso), "feito | rotina exatamente como está nas rotinas de hoje" ou "tomei | remédio exatamente como está | horário HH:MM". Vazio quando não há o que fazer.',
     required: false,
     selector: { text: { multiple: true } },
   },
@@ -35,7 +35,7 @@ const rows = (list, max, map) => (Array.isArray(list) ? list : []).filter((x) =>
 
 /**
  * What the screen sends, checked: {messages: [{role: "user"|"ia", text}], context: {tela, criar,
- * agenda: [{titulo, data, inicio, fim, calendario}], rotinas: [{id, nome, feito, pulada, periodo,
+ * agenda: [{titulo, data, inicio, fim, termina (o dia, quando não é o mesmo), calendario}], rotinas: [{id, nome, feito, pulada, periodo,
  * hora, quem, pontos, atrasada}], remedios: [{id, nome, hora, quem, dose, estado}], contas: [{nome,
  * valor, vence, atrasada}], manutencao: [{nome, vence, estado}], placar: [{pessoa, pontos}],
  * tarefas: [{nome, lista, prazo, atrasada}]}}. The last message is the person's.
@@ -47,7 +47,7 @@ export function cleanChat(raw) {
   const context = {
     tela: oneLine(c.tela, 160),
     criar: c.criar === true,
-    agenda: rows(c.agenda, MAX_ROWS, (e) => ({ titulo: oneLine(e.titulo, 160), data: isDate(e.data) ? e.data : null, inicio: isTime(e.inicio) ? e.inicio : null, fim: isTime(e.fim) ? e.fim : null, calendario: oneLine(e.calendario, 60), de: oneLine(e.de, 60), local: oneLine(e.local, 120), notas: oneLine(e.notas, 200) })).filter((e) => e.titulo && e.data),
+    agenda: rows(c.agenda, MAX_ROWS, (e) => ({ titulo: oneLine(e.titulo, 160), data: isDate(e.data) ? e.data : null, inicio: isTime(e.inicio) ? e.inicio : null, fim: isTime(e.fim) ? e.fim : null, ...(isDate(e.termina) && e.termina > e.data ? { termina: e.termina } : {}), calendario: oneLine(e.calendario, 60), de: oneLine(e.de, 60), local: oneLine(e.local, 120), notas: oneLine(e.notas, 200) })).filter((e) => e.titulo && e.data),
     rotinas: rows(c.rotinas, MAX_ROWS, (x) => ({ id: typeof x.id === "string" && KEY.test(x.id) ? x.id : null, nome: oneLine(x.nome, 160), feito: x.feito === true, pulada: x.pulada === true, periodo: oneLine(x.periodo, 20), hora: isTime(x.hora) ? x.hora : null, quem: oneLine(x.quem, 60), pontos: Math.max(0, Math.min(999, Math.round(num(x.pontos) || 0))), atrasada: x.atrasada === true })).filter((x) => x.nome),
     remedios: rows(c.remedios, MAX_ROWS, (x) => ({ id: typeof x.id === "string" && KEY.test(x.id) ? x.id : null, nome: oneLine(x.nome, 160), hora: isTime(x.hora) ? x.hora : null, quem: oneLine(x.quem, 60), dose: oneLine(x.dose, 80), estado: oneLine(x.estado, 20), resta: oneLine(x.resta, 90) })).filter((x) => x.nome),
     contas: rows(c.contas, MAX_ROWS, (x) => ({ nome: oneLine(x.nome, 160), valor: num(x.valor), vence: isDate(x.vence) ? x.vence : null, atrasada: x.atrasada === true })).filter((x) => x.nome),
@@ -75,6 +75,8 @@ export function cleanChat(raw) {
   return { messages, context };
 }
 
+/** Em que dia o compromisso termina, quando não é no dia em que começa. */
+const endsOn = (e) => (!e.termina ? "" : toIsoDay(new Date(new Date(`${e.data}T12:00:00`).getTime() + 86400000)) === e.termina ? " do dia seguinte" : ` de ${e.termina}`);
 const money = (v) => (v == null ? "" : `R$ ${v.toFixed(2).replace(".", ",")}`);
 const section = (title, list, line, total = 0) =>
   list.length ? [title, ...list.map((x) => `  - ${line(x)}`), ...(total > list.length ? [`  - … e mais ${total - list.length} que não couberam aqui (são ${total} ao todo).`] : [])].join("\n") : "";
@@ -87,7 +89,7 @@ export const FAMILY =
 export function chatInstructions({ messages, context: c, arquivos: files = 0, manual = "" }, now = new Date()) {
   const parts = [
     // De quem é cada compromisso (a pessoa do calendário), o local e as observações
-    section("Agenda (o próximo mês):", c.agenda, (e) => `${e.data}${e.inicio ? ` ${e.inicio}${e.fim ? `–${e.fim}` : ""}` : " (dia todo)"}: ${e.titulo}${e.calendario ? ` [${e.calendario}]` : ""}${e.de ? `, de ${e.de}` : ", da casa"}${e.local ? `, em ${e.local}` : ""}${e.notas ? ` (observações: ${e.notas})` : ""}`, c.agenda_total),
+    section("Agenda (o próximo mês):", c.agenda, (e) => `${e.data}${e.inicio ? ` ${e.inicio}${e.fim ? `–${e.fim}${endsOn(e)}` : ""}` : " (dia todo)"}: ${e.titulo}${e.calendario ? ` [${e.calendario}]` : ""}${e.de ? `, de ${e.de}` : ", da casa"}${e.local ? `, em ${e.local}` : ""}${e.notas ? ` (observações: ${e.notas})` : ""}`, c.agenda_total),
     section("Horários em que ninguém da casa tem nada na agenda (use estes quando perguntarem quando todos podem; ofereça até três, em dias diferentes):", c.livres || [], (x) => `${x.data}: ${x.livre || "nada livre"}`),
     section("Rotinas da casa de hoje:", c.rotinas, (x) => `${x.nome}${x.hora ? ` às ${x.hora}` : x.periodo ? ` (${x.periodo})` : ""}${x.quem ? `, ${x.quem}` : ""}${x.pontos ? `, ${x.pontos} pontos` : ""}: ${x.feito ? (x.pulada ? "pulada" : "feita") : x.atrasada ? "atrasada" : "a fazer"}`),
     section("Remédios de hoje:", c.remedios, (x) => `${x.nome}${x.dose ? ` (${x.dose})` : ""}${x.hora ? ` às ${x.hora}` : ""}${x.quem ? `, ${x.quem}` : ""}: ${x.estado || "a tomar"}${x.resta ? `; em casa, ${x.resta}` : ""}`),
@@ -132,7 +134,7 @@ function findRow(list, name, pred = () => true) {
 
 /**
  * The actions of an answer, checked against what the screen sent: [{tipo: "evento", titulo, data,
- * inicio, fim} | {tipo: "feito", id, nome} | {tipo: "tomei", id, nome, hora}]. A routine or a dose
+ * inicio, fim (antes do início: no dia seguinte, como no criar_compromisso)} | {tipo: "feito", id, nome} | {tipo: "tomei", id, nome, hora}]. A routine or a dose
  * that is not there (or already done), an invalid date or a repeated action are left out.
  */
 export function parseChatActions(raw, context) {
@@ -151,7 +153,7 @@ export function parseChatActions(raw, context) {
       const data = parts[2];
       if (!title || !isDate(data)) continue;
       const start = isTime(parts[3]) ? parts[3] : null;
-      const end = start && isTime(parts[4]) && parts[4] > start ? parts[4] : null;
+      const end = start && isTime(parts[4]) && parts[4] !== start ? parts[4] : null;
       if (!once(`e|${fold(title)}|${data}|${start || ""}`)) continue;
       out.push({ tipo: "evento", titulo: title.charAt(0).toUpperCase() + title.slice(1), data, inicio: start, fim: end });
     } else if (kind.startsWith("feito") || kind.startsWith("feita") || kind.startsWith("rotina")) {

@@ -733,6 +733,15 @@ describe("what goes to the AI from a screen that has little", () => {
     assert.deepEqual([c.agenda, c.rotinas, c.remedios, c.contas, c.manutencao, c.placar, c.recompensas, c.cadastros, c.pessoas, c.tarefas, c.eu, c.criar], [[], [], [], [], [], [], null, [], [], [], "", false]);
     assert.match(c.tela, /^Agora/);
   });
+  it("the appointment from 22:00 to 01:00 goes with the day it ends, and its card says so", () => {
+    const party = { summary: "Festa", start: at(18, 22), end: at(19, 1), allDay: false, cal: "calendar.x" };
+    const dentist = { summary: "Dentista", start: at(18, 10), end: at(18, 11), allDay: false, cal: "calendar.x" };
+    const c = new Little({ events: [party, dentist] })._chatContext();
+    assert.deepEqual(c.agenda.map((e) => [e.titulo, e.inicio, e.fim, e.termina]), [["Dentista", "10:00", "11:00", undefined], ["Festa", "22:00", "01:00", "2026-11-19"]]);
+    const label = (a) => new Little({})._chatLabel({ tipo: "evento", titulo: "Festa", data: "2026-11-18", ...a });
+    assert.equal(label({ inicio: "22:00", fim: "01:00" }), 'Marcar "Festa" · 18/11 às 22:00, até 01:00 do dia seguinte');
+    assert.equal(label({ inicio: "10:00", fim: "11:00" }), 'Marcar "Festa" · 18/11 às 10:00');
+  });
   it("each thing with only its name: the empty fields of each", () => {
     const ix = {
       routines: [{ key: "r", summary: "Louça", done: { skipped: true } }],
