@@ -68,7 +68,7 @@ $('wish').addEventListener('click', function(e){
 });
 export function sizeOptions(info, p, withNew){  // comNovos: os de um site novo, só para a escolha que a pessoa já fez
   var q0 = Number(info.base.quantidade), ops = [];
-  p.forEach(function(y){ ops.push({id:y.id, q:q0, total:y.v, preco:y.online ? y.preco : y.v, frete:y.online ? y.frete : 0, carrinho:!!y.carrinho, online:!!y.online, prazo:y.prazo, emb:'', link:y.link || '', obs:y.obs || ''}); });
+  p.forEach(function(y){ ops.push({id:y.id, q:q0, total:y.v, preco:y.online ? y.preco : y.v, frete:y.online ? y.frete : 0, carrinho:!!y.carrinho, online:!!y.online, prazo:y.prazo, emb:'', link:y.link || '', obs:y.obs || '', parecido:y.parecido}); });
   arr(info.tamanhos).forEach(function(t){
     var q = Number(t.quantidade), pr = withDiscount(t.rede, Number(t.preco)), fr = Number(t.frete) || 0;
     if (!(q > 0 && pr > 0) || !G[t.rede] || !activeCategory(t.rede) || !isTracking(t.rede) || (t.site_novo && !withNew)) return;
@@ -179,10 +179,12 @@ export function bestSize(it, r, p){
   if (!info || !info.base || !arr(info.tamanhos).length) return null;
   var b = info.base, q0 = Number(b.quantidade), ops = sizeOptions(info, p);
   if (!(q0 > 0) || ops.length < 2) return null;
+  // O parecido aparece nos tamanhos, mas a conta do que compensa é com o produto certo, quando alguma loja o tem
+  var right = p.some(function(y){ return !y.parecido; }) ? ops.filter(function(o){ return !o.parecido; }) : ops;
   var sizeList = [q0];
-  ops.forEach(function(o){ if (!sizeList.some(function(q){ return sameQ(o.q, q); })) sizeList.push(o.q); });
+  right.forEach(function(o){ if (!sizeList.some(function(q){ return sameQ(o.q, q); })) sizeList.push(o.q); });
   sizeList.sort(function(x, y){ return x - y; });
-  var js = sizeList.map(function(Q){ return wayFor(Q, ops); }).filter(Boolean);
+  var js = sizeList.map(function(Q){ return wayFor(Q, right); }).filter(Boolean);
   if (js.length < 2) return null;
   // referência: o tamanho de sempre (a base); sem preço nele, o menor acima dela
   var ref = js.filter(function(j){ return sameQ(j.Q, q0); })[0] || js.filter(function(j){ return j.Q >= q0 * 0.99; })[0] || js[0];
@@ -199,20 +201,20 @@ export function bestSize(it, r, p){
   var bestAll = js.toSorted(byPu)[0];
   // quanto custaria a mesma quantidade comprando no tamanho de sempre
   var noRef = function(Q){
-    var j = wayFor(Q, ops.filter(function(o){ return sameQ(o.q, ref.Q); }));
+    var j = wayFor(Q, right.filter(function(o){ return sameQ(o.q, ref.Q); }));
     return j ? {n:j.n, total:j.total, o:j.o} : {n:null, total:Math.round(pu(ref) * Q * 100) / 100};
   };
   var economia = function(j){ return Math.round((noRef(j.Q).total - j.total) * 100) / 100; };
   var isValid = function(j){ return j !== ref && economia(j) >= Math.max(2, noRef(j.Q).total * 0.05); };
   // Sem tamanho no nome do item ("Peito de frango"), o tamanho de sempre é um palpite da busca; quando ele sai bem acima do comum (400 g a R$ 46/kg,
   // com o quilo em geral a R$ 17), a referência passa a ser o preço comum por quilo ou litro (a mediana das opções), e não esse pacote
-  var common = median(ops.map(function(o){ return o.total / o.q; }));
+  var common = median(right.map(function(o){ return o.total / o.q; }));
   var guess = !hasSize(it.produto) && pu(ref) > common * 1.3 && best !== ref && pu(best) < common;
   // O que se mostra compara com o próximo mais barato por quilo ou litro, não com o tamanho de sempre (18 kg contra 45 pacotes de 400 g não diz
   // nada); a economia em reais é a da quantidade comprada, a esse preço por quilo
   var nextOf = function(j){
     // o próximo depois dele: um mais barato que ficou de fora (dura demais) não conta
-    var o = ops.filter(function(x){ return x !== j.o && x.total / x.q >= pu(j) - 0.0001; }).sort(function(x, y){ return x.total / x.q - y.total / y.q; })[0];
+    var o = right.filter(function(x){ return x !== j.o && x.total / x.q >= pu(j) - 0.0001; }).sort(function(x, y){ return x.total / x.q - y.total / y.q; })[0];
     return o ? {o:o, pu:o.total / o.q, rot:o.emb || measurementTxt(o.q, b)} : null;
   };
   var contra = function(j){ var px = nextOf(j); return px ? ', contra ' + perUnit(px.o.total, px.o.q, b) + ' no próximo mais barato (' + px.rot + ', ' + whereText(px.o) + ')' : ''; };

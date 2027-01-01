@@ -8,7 +8,7 @@ Em cada item da lista:
 
 - **O preço**: toque nele para abrir o produto na loja; sem link, **Procurar** abre a busca da loja. A «economia de» é contra a segunda loja mais barata. O dia dos preços fica embaixo dos similares.
 - **O ✓** ao lado de uma loja ou de um tamanho fixa **Sua escolha**, que vale também no Roteiro.
-- **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade.
+- **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade. Online, o frete é um só para todas, e a loja mais barata pode mudar com a quantidade.
 - **Comprei hoje**: com **Desfazer** e **Quanto pagou?**.
 - **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
 - **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova. Nada sai do **Histórico** sozinho: para achar um item antigo, escreva o nome em **Item**.

@@ -49,7 +49,7 @@ Em cada item da lista:
 
 - **O preço**: toque nele para abrir o produto na loja; sem link, **Procurar** abre a busca da loja. A «economia de» é contra a segunda loja mais barata. O dia dos preços fica embaixo dos similares.
 - **O ✓** ao lado de uma loja ou de um tamanho fixa **Sua escolha**, que vale também no Roteiro.
-- **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade.
+- **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade. Online, o frete é um só para todas, e a loja mais barata pode mudar com a quantidade.
 - **Comprei hoje**: com **Desfazer** e **Quanto pagou?**.
 - **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
 - **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova. Nada sai do **Histórico** sozinho: para achar um item antigo, escreva o nome em **Item**.
@@ -318,6 +318,7 @@ Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa p
 - o total e a economia sobre o preço médio, sem o que já foi comprado hoje;
 - o que comprar em cada parada, com o link da rota no Maps. Com a chave do **TomTom**, também os km, o tempo com o trânsito e a melhor ordem; com o **Routes** do Google, também a distância até cada loja;
 - o que compensa pedir online, com **Online** marcado. Os itens da mesma loja vão num pedido só, e o frete conta uma vez;
+- só o produto certo: um **Parecido** entra apenas quando nenhuma loja tem o que você pediu;
 - quanto uma parada a mais economizaria. Se for pouco, ele recomenda menos.
 
 O total é o dos produtos, sem o combustível.
@@ -342,7 +343,7 @@ Numa parada numa loja com busca direta no site: o EconomIA põe os itens no carr
 
 Ligue **Limite do mercado** em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Embaixo do total aparece quanto sobra do **Limite por mês** da categoria no GerencIA e quanto esta lista dá. A categoria com nome de mercado já vem marcada; troque em **Categoria do GerencIA**.
 
-Contam os itens das paradas em mercado e os do online que não são de farmácia nem de pet shop. Se passa do limite, **Deixar para depois** mostra primeiro o que dura mais: marque e toque em **Tirar da lista**. A compra entra na conta quando o gasto for lançado no GerencIA.
+Contam os itens das paradas em mercado e os do online que não são de farmácia nem de pet shop. Se passa do limite, **Deixar para depois** mostra primeiro o que dura mais: marque e toque em **Tirar da lista**. Num pedido online, o frete só sai da conta com o último item dele. A compra entra na conta quando o gasto for lançado no GerencIA.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/store.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Lojas
 

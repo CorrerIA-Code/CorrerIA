@@ -8,10 +8,10 @@ import { save } from "../core/save.js";
 import { G, STORE, MODE, NONE_OF_THEM, state, example, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { brDate, todayISO, km, norm } from "../helpers/format.js";
-import { catOf, choiceOf, costOf, pctTxt, pricesOf, pace, departmentOf, watchedHtml } from "../helpers/price-math.js";
+import { catOf, choiceOf, orderLines, pctTxt, pricesOf, pace, departmentOf, rightOnes, sumOf, watchedHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, live, chunks } from "../shared/lit.js";
-import { bestSize, timesOf } from "./compare.js";
+import { bestSize, qtyOf, timesOf } from "./compare.js";
 import { renderHero } from "./home.js";
 import { bought, asList, icList, currentList, listObj, listsOn, listName, toBuy, hasNone } from "./lists.js";
 import { renderDeals } from "./offers.js";
@@ -62,32 +62,24 @@ function worthOf(it, p, r){
 // o que falta comprar da lista: numa lista pronta, o que não está marcado como comprado; sem ela, o que não foi comprado hoje (depois do Comprar
 // agora, o que já veio continuava no roteiro)
 export function leftToBuy(it, id){ return listObj(id) ? !bought(it, id) : arr(it.compras).indexOf(todayISO()) < 0; }
-function routeItems(main, everything){
+function routeItems(main, everything, without){
   var ls = listsOn() && state.listas.length ? [routeList()] : [];
-  var res = state.lista.filter(function(it){ return main ? toBuy(it) && leftToBuy(it, currentList()) : (!ls.length || asList(it, ls[0])) && leftToBuy(it, ls[0]); }).map(function(it){ var p = pricesOf(it.produto), r = pace(it.compras), es = choiceOf(it, p) || worthOf(it, p, r); return {it:it, r:r, p:es ? [es.y] : p, n:timesOf(it, es), auto:!!(es && es.auto)}; })
+  var res = state.lista.filter(function(it){ return main ? toBuy(it) && leftToBuy(it, currentList()) : (!ls.length || asList(it, ls[0])) && leftToBuy(it, ls[0]); })
+    .filter(function(it){ return arr(without).indexOf(norm(it.produto)) < 0; })
+    .map(function(it){ var p = pricesOf(it.produto, qtyOf(it)), r = pace(it.compras), es = choiceOf(it, p) || worthOf(it, p, r); return {it:it, r:r, p:es ? [es.y] : rightOnes(p), n:timesOf(it, es), auto:!!(es && es.auto)}; })
     .filter(function(x){ return everything || state.roteiro.escopo !== 'acabando' || (x.r.dias != null && x.r.dias <= 7); });
   return res;
 }
-function cheapestFor(ys, n){ return ys.reduce(function(m, y){ return !m || costOf(y, n) < costOf(m, n) - 0.004 ? y : m; }, null); }
-// O que cada linha custa (o z.v), com um frete por loja: os itens da mesma loja vão num pedido só, e o maior frete deles fica na linha dele
-function orderLines(lines){
-  var payer = {};
-  lines.forEach(function(z){ var m = payer[z.y.id]; if (!m || (z.y.frete || 0) > (m.y.frete || 0)) payer[z.y.id] = z; });
-  lines.forEach(function(z){ z.noFrete = !!z.y.frete && payer[z.y.id] !== z; z.v = Math.round((costOf(z.y, z.x.n) - (z.noFrete ? z.y.frete : 0)) * 100) / 100; });
-  return lines;
-}
-function sumOf(lines){ return lines.reduce(function(s, z){ return s + z.v; }, 0); }
+// Cada item vai para onde a Minha lista diz que ele sai mais barato, entre as lojas desta combinação
 function ratesPlan(items, combo, online){
-  var pl = {lojas:{}, online:[], fora:[], total:0, cobre:0};
+  var pl = {lojas:{}, online:[], fora:[]}, lines = [];
   items.forEach(function(x){
-    var store = x.p.filter(function(y){ return !y.online && combo.indexOf(y.id) >= 0; })[0];
-    var net = online ? cheapestFor(x.p.filter(function(y){ return y.online; }), x.n) : null;
-    if (net && (!store || costOf(net, x.n) < costOf(store, x.n))){ pl.online.push({x:x, y:net}); pl.cobre++; return; }
-    if (!store){ pl.fora.push(x); return; }
-    (pl.lojas[store.id] = pl.lojas[store.id] || []).push({x:x, y:store, v:costOf(store, x.n)}); pl.total += store.v * x.n; pl.cobre++;
+    var y = x.p.filter(function(o){ return o.online ? online : combo.indexOf(o.id) >= 0; })[0], z = {x:x, y:y};
+    if (!y){ pl.fora.push(x); return; }
+    lines.push(z);
+    if (y.online) pl.online.push(z); else (pl.lojas[y.id] = pl.lojas[y.id] || []).push(z);
   });
-  pl.total += sumOf(orderLines(pl.online));
-  pl.total = Math.round(pl.total * 100) / 100;
+  pl.total = sumOf(orderLines(lines)); pl.cobre = lines.length;
   pl.ids = Object.keys(pl.lojas).sort(function(a, b){ return storeDist(a) - storeDist(b); });
   pl.dist = pl.ids.reduce(function(s, id){ return s + storeDist(id); }, 0);
   pl.custo = pl.total;  // Só os produtos (o combustível da ida e volta saiu do Roteiro)
@@ -121,14 +113,16 @@ function plans(items, K, online){
   return byK;
 }
 export function economiaPlan(pl){
-  var e = 0;
-  pl.online.concat.apply(pl.online, pl.ids.map(function(id){ return pl.lojas[id]; })).forEach(function(z){
-    var p = z.x.p; e += p.reduce(function(s, y){ return s + costOf(y, z.x.n); }, 0) / p.length - z.v;
-  });
+  // As outras lojas de cada item pagam um frete só também, e o pedido que o plano já faz nelas conta
+  var lines = pl.online.concat.apply(pl.online, pl.ids.map(function(id){ return pl.lojas[id]; })), other = [], e = 0;
+  lines.forEach(function(z){ z.x.p.forEach(function(y){ if (y !== z.y) other.push({x:z.x, y:y, n:z.x.p.length}); }); });
+  orderLines(lines.map(function(z){ return {x:z.x, y:z.y}; }).concat(other));
+  lines.forEach(function(z){ e += z.v / z.x.p.length - z.v; });
+  other.forEach(function(o){ e += o.v / o.n; });
   return Math.max(0, Math.round(e * 100) / 100);
 }
-export function computeRoute(main, everything){
-  var ro = state.roteiro, items = routeItems(main, everything), withPrice = items.filter(function(x){ return x.p.length; });
+export function computeRoute(main, everything, without){
+  var ro = state.roteiro, items = routeItems(main, everything, without), withPrice = items.filter(function(x){ return x.p.length; });
   var out = {itens:items, comPreco:withPrice, semPreco:items.filter(function(x){ return !x.p.length; })};
   if (!withPrice.length) return out;
   var online = state.categorias.indexOf('online') >= 0;
@@ -138,14 +132,9 @@ export function computeRoute(main, everything){
   var best = out.porK.filter(function(r){ return r.pl.cobre === max.cobre; }).reduce(function(m, r){ return !m || r.pl.custo < m.custo - 0.004 ? r.pl : m; }, null);
   out.rec = out.porK.filter(function(r){ return r.pl.cobre === max.cobre && r.pl.custo - best.custo < Math.max(5, Math.min(15, best.custo * 0.03)); })[0];
   out.max = max; out.melhor = best;
-  var ideal = 0, idealStores = {}, orders = [];
-  withPrice.forEach(function(x){
-    var y = cheapestFor(x.p.filter(function(z){ return online || !z.online; }), x.n);
-    if (!y) return;
-    if (y.online) orders.push({x:x, y:y});
-    else { ideal += costOf(y, x.n); idealStores[y.id] = 1; }
-  });
-  out.ideal = {total:Math.round((ideal + sumOf(orderLines(orders))) * 100) / 100, n:Object.keys(idealStores).length};
+  var ideal = withPrice.map(function(x){ return {x:x, y:x.p.filter(function(z){ return online || !z.online; })[0]}; }).filter(function(z){ return z.y; }), idealStores = {};
+  ideal.forEach(function(z){ if (!z.y.online) idealStores[z.y.id] = 1; });
+  out.ideal = {total:sumOf(orderLines(ideal)), n:Object.keys(idealStores).length};
   return out;
 }
 function routeLink(ids){
@@ -225,6 +214,14 @@ function simulatesCart(id){
     .catch(function(e){ toast(errorMsg(e)); })
     .then(function(){ delete simulating[id]; renderItinerary(); });
 }
+// O plano que fica na tela: o que a pessoa tocou ou o recomendado
+function viewOf(c){ return c.porK.filter(function(r){ return r.k === routeView; })[0] || c.rec; }
+// O limite do mercado sem estes itens (os nomes): a conta do Roteiro outra vez. Tirar só o valor da linha tirava junto o frete que os outros da loja
+// ainda pagam
+export function limitWithout(names){
+  var c = computeRoute(false, false, names);
+  return c.porK ? routeLimit(viewOf(c).pl, c.semPreco) : null;
+}
 export function renderItinerary(){
   renderRouteCtrl();
   var el = $('route-result'), ofList = purchaseList();
@@ -235,9 +232,7 @@ export function renderItinerary(){
   var c = computeRoute();
   if (!c.itens.length) return empty('Nada acaba nos próximos 7 dias. Escolha "Lista toda" para montar o roteiro com tudo.');
   if (!c.porK) return empty('Os preços aparecem depois da próxima busca. Aí o roteiro fica pronto.');
-  var view = c.rec;
-  if (routeView != null) c.porK.forEach(function(r){ if (r.k === routeView) view = r; });
-  var pl = view.pl, n = pl.ids.length, echo = economiaPlan(pl);
+  var view = viewOf(c), pl = view.pl, n = pl.ids.length, echo = economiaPlan(pl);
   ITINERARY = {pl:pl, sem:c.semPreco, limite:routeLimit(pl, c.semPreco)};
   var h = doMerge(loosePurchases(pl.ids), html`<div class="route-total"><span class="lbl">Total</span><span class="via num">${brl.format(pl.custo)}</span><span class="route-sub">${
     n ? 'em ' + stopsTxt(n) : 'sem sair de casa'}${pl.online.length && n ? ' + pedido online' : ''}${echo > 0 ? ' · economia de ' + brl.format(echo) + ' sobre o preço médio' : ''}</span></div>`, limitHtml(ITINERARY.limite));
@@ -337,7 +332,7 @@ function routeLimit(pl, without){
   pl.online.forEach(function(z){ everything++; if (['farmacias', 'petshops'].indexOf(departmentOf(z.x.it.produto)) < 0) its.push(z); });
   if (!its.length) return null;
   var n = pl.fora.concat(without).filter(function(x){ return ['farmacias', 'petshops'].indexOf(departmentOf(x.it.produto)) < 0; }).length;
-  var cent = function(v){ return Math.round(v * 100) / 100; }, totalVal = cent(sumOf(its)), leftover = cent(l.limite - l.gasto);
+  var cent = function(v){ return Math.round(v * 100) / 100; }, totalVal = sumOf(its), leftover = cent(l.limite - l.gasto);
   return {nome:l.nome, ate:l.ate, sobra:leftover, soma:totalVal, passa:cent(totalVal - leftover), so:its.length === everything, sem:n, itens:its};
 }
 function limitHtml(l){

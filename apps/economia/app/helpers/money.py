@@ -103,6 +103,22 @@ def store_value(cfg, network, v, partner=False, name=None):
     return round((total - shipping) * (1 - pct / 100) + shipping, 2)
 
 
+def cost_of(total, v, n=1):
+    """Quanto dão n unidades nesta loja, a conta do costOf da tela: online, o frete é um só por pedido, e não um por unidade (o total é o de uma,
+    com o frete dela)."""
+    return round(total * n - ((shipping_ok(v.get("frete")) or 0) if isinstance(v, dict) else 0) * (n - 1), 2)
+
+
+def qty_price(p, n=0):
+    """O preço de uma loja na lista: o das unidades todas, quando o frete as junta (o total do list_data), ou o de uma. Com n, diz de quantas."""
+    return br_price(p.get("total") or p["preco"]) + (f" as {n} unidades" if n and p.get("total") else "")
+
+
+def unit_price(p, n=1):
+    """O preço de cada uma, com a parte dela do frete quando as unidades vão num pedido só."""
+    return round(p["total"] / n, 2) if p.get("total") else p["preco"]
+
+
 # O Buscar o preço a cada, o Encontrar lojas a cada e o Procurar os benefícios a cada (comb_cada, lojas_cada e ben_cada), em dias; 0 é
 # Nunca. Qualquer número até este; as opções prontas ficam na tela
 EVERY_LIMIT = 365

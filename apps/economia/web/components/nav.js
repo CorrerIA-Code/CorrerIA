@@ -10,6 +10,7 @@ import { pricesOf, pace } from "../helpers/price-math.js";
 import { foldTxt, hasAll } from "../screens/ai-memory.js";
 import { marksClick, htmlBrands, followsBrands } from "../screens/brands.js";
 import { RES_OPEN, groupList, listGroups, renderList, summaryPrice } from "../screens/list.js";
+import { qtyOf } from "../screens/compare.js";
 import { bought, currentList, inCurrentList } from "../screens/lists.js";
 import { NOTHING_FOUND } from "../screens/offers.js";
 import { invRunningOut, restockInNowList, willBuy } from "../screens/restock.js";
@@ -105,7 +106,7 @@ export function renderSide(){
   h = doMerge(h, html`<div class="side-h"><span>Para comprar</span><small>${to.length}</small></div>`,
     html`<div class="search-quick side-find"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg><input type="search" id="side-search-in" class="field" placeholder="Procurar" aria-label="Procurar nos itens para comprar" autocomplete="off" enterkeyhint="search" .value=${valorVivo(SIDE_Q)}><button type="button" class="search-x" id="side-search-x" tabindex="-1" aria-label="Limpar a busca" ?hidden=${!SIDE_Q}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`,
     html`<div class="side-items" id="side-items" data-results>${to.map(function(x){
-      var p = pricesOf(x.it.produto), k = norm(x.it.produto);  // O preço que a lista mostra (a sua escolha, o tamanho que compensa ou o mais barato)
+      var p = pricesOf(x.it.produto, qtyOf(x.it)), k = norm(x.it.produto);  // O preço que a lista mostra (a sua escolha, o tamanho que compensa ou o mais barato)
       return html`<button type="button" class="side-item" data-resultado data-lado-item="${k}" data-bt="${foldTxt(x.it.produto)}" title="${x.it.produto}"><span class="sl-name">${x.it.produto}</span>${
         p.length ? html`<span class="sl-num">${brl.format(summaryPrice(x, p).v)}</span>` : ''}</button>`;
     })}</div><p class="search-nothing side-nothing" id="side-nothing" hidden>${to.length ? NOTHING_FOUND : 'A lista está vazia.'}</p>`);

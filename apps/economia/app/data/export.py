@@ -12,6 +12,7 @@ from xml.sax.saxutils import escape as xml_esc
 from ai import search_prompts
 from data import backup, config, files as data_files, versions
 from helpers import dates, money, text_economia as text
+from matching import loose
 from services import generics, offers, tastes
 import settings
 import state
@@ -140,6 +141,7 @@ def list_data(cfg=None, of=None):
     # o preço que a tela põe à parte (sem tamanho, o kit) não entra no mais barato nem na economia
     aside = {text.norm(i.get("produto")): i["a_parte"] for i in (of or {}).get("lista") or [] if isinstance(i, dict) and isinstance(i.get("a_parte"), dict)}
     hated = {text.norm(i.get("produto")): i["so_odiado"] for i in (of or {}).get("lista") or [] if isinstance(i, dict) and i.get("so_odiado")}
+    similar = data_files.read_json(loose.SIMILAR, {}) or {}  # As lojas em que só veio um parecido: nunca ganham do produto certo, como na tela
     sites = {text.norm(i.get("produto")): i["sites_novos"] for i in (of or {}).get("lista") or [] if isinstance(i, dict) and i.get("sites_novos")}
     items = []
     for it in cfg.get("lista") or []:
@@ -148,19 +150,24 @@ def list_data(cfg=None, of=None):
             continue
         purchases = sorted(d for d in ((it.get("compras") or []) if isinstance(it, dict) else []) if dates.data_ok(d))
         ap, before, new_ones = aside.get(text.norm(prod)) or {}, stale_list.get(text.norm(prod)) or {}, sites.get(text.norm(prod)) or {}
+        prices, n = price_values.get(text.norm(prod), {}), config.item_qty(it)
+        # Com várias unidades e um frete, cada loja leva o total delas
+        joins = n > 1 and any(isinstance(v, dict) and money.shipping_ok(v.get("frete")) for r, v in prices.items() if is_tracking(r))
         ps = sorted(({"loja": info[r]["nome"], "tipo": info[r]["tipo"], "preco": money.store_value(cfg, r, v, r in partners, info[r]["nome"]),
+                      **({"total": money.cost_of(money.store_value(cfg, r, v, r in partners, info[r]["nome"]), v, n)} if joins else {}),
                       **({"desconto": money.discount_pct(cfg, r, info[r]["nome"])} if money.discount_pct(cfg, r, info[r]["nome"]) else {}),
                       **({"a_parte": ap[r]} if ap.get(r) else {}), **({"visto": before[r]} if before.get(r) else {}),
                       **({"site_novo": new_ones[r]} if new_ones.get(r) else {})}
-                     for r, v in price_values.get(text.norm(prod), {}).items() if is_tracking(r) and money.store_value(cfg, r, v, r in partners, info[r]["nome"])),
+                     for r, v in prices.items() if is_tracking(r) and money.store_value(cfg, r, v, r in partners, info[r]["nome"])),
                     key=lambda x: x["preco"])
         pace = None
         if len(purchases) >= 2:
             ds = [datetime.strptime(d, "%Y-%m-%d") for d in purchases]
             pace = max(1, round(sum((ds[k] - ds[k - 1]).days for k in range(1, len(ds))) / (len(ds) - 1)))
         cmp_ = [p for p in ps if not p.get("a_parte")]
-        item = {"produto": prod, "quantidade": config.item_qty(it), "mais_barato": cmp_[0] if cmp_ else None, "precos": ps,
-                "economia": (round(cmp_[-1]["preco"] - cmp_[0]["preco"], 2) or None) if len(cmp_) > 1 else None,
+        cmp_ = sorted([p for p in cmp_ if p["loja"] not in (similar.get(text.norm(prod)) or [])] or cmp_, key=lambda p: p.get("total") or p["preco"] * n)
+        item = {"produto": prod, "quantidade": n, "mais_barato": cmp_[0] if cmp_ else None, "precos": ps,
+                "economia": (round(money.unit_price(cmp_[-1], n) - money.unit_price(cmp_[0], n), 2) or None) if len(cmp_) > 1 else None,
                 "compras": purchases, "compra_a_cada_dias": pace}
         if hated.get(text.norm(prod)) and not ps:
             item["so_odiado"] = hated[text.norm(prod)]
@@ -235,8 +242,8 @@ def export_data(fmt_kind):
     for i in items:
         mb = i["mais_barato"] or {}
         rows.append([
-            i["produto"], i["quantidade"], mb.get("loja"), mb.get("tipo"), mb.get("preco"), i["economia"],
-            "; ".join(f'{p["loja"]} {money.br_price(p["preco"])}' for p in i["precos"][1:]),
+            i["produto"], i["quantidade"], mb.get("loja"), mb.get("tipo"), money.unit_price(mb, i["quantidade"]) if mb else None, i["economia"],
+            "; ".join(f'{p["loja"]} {money.br_price(money.unit_price(p, i["quantidade"]))}' for p in i["precos"] if p is not i["mais_barato"]),
             i["compra_a_cada_dias"], dates.br_date(i["compras"][-1]) if i["compras"] else None,
             ", ".join(dates.br_date(d) for d in i["compras"]),
         ])
