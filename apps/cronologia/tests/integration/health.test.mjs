@@ -43,6 +43,14 @@ describe("as informações de um remédio", () => {
     assert.deepEqual((await c.call("cronologia/med_info/list")).items, {});
   });
 
+  it("o nascimento de quem toma: até hoje; o recusado não muda nada", async () => {
+    const people = { Davi: { perfil: "crianca", nasc: day(-300) } };
+    await c.call("cronologia/prefs/set_app", { prefs: { people } });
+    await assert.rejects(c.call("cronologia/prefs/set_app", { prefs: { people: { Davi: { nasc: day(2) } } } }), /O nascimento de Davi é até hoje\./);
+    assert.deepEqual((await c.call("cronologia/prefs/set_app", { prefs: {} })).app.people, people);
+    await c.call("cronologia/prefs/set_app", { prefs: { people: null } });
+  });
+
   it("pela IA: com o Usar IA desligado, diz onde ligar; sem o nome, pede; o que ela não reconhece não é guardado", async () => {
     await assert.rejects(c.call("cronologia/med_info/fetch", { nome: " " }), /Escreva o nome do remédio\./);
     await assert.rejects(c.call("cronologia/med_info/fetch", { nome: "Zzz", quem: "Davi", salvar: true }), /Não reconheci esse remédio\. Confira o nome e tente de novo\./);

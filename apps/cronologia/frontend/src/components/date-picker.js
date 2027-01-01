@@ -81,7 +81,7 @@ export class DatePick extends LitElement {
         ${this.none ? html`<button type="button" class="pick ${v ? "" : "on"}" aria-pressed=${v ? "false" : "true"} @click=${() => this._pick("")}>${icon("x")}<span>${this.none}</span></button>` : nothing}
         ${quick.map((q) => html`<button type="button" class="pick ${q.date === v ? "on" : ""}" aria-pressed=${q.date === v ? "true" : "false"} data-d=${q.date} @click=${() => this._pick(q.date)}>${icon(quickIc(q.label))}<span>${q.label}</span></button>`)}
         <button type="button" id=${this.bid || nothing} class="pick dp-other ${other ? "on" : ""}" data-value=${v} aria-pressed=${other ? "true" : "false"} aria-expanded=${this._month ? "true" : "false"} @click=${() => this._toggle()}>
-          ${icon("calendar")}<span>${other ? otherLabel(v) : quick.length || this.none ? "Outra data" : "Escolher a data"}</span>
+          ${icon("calendar")}<span>${other ? otherLabel(v) : quick.length ? "Outra data" : "Escolher a data"}</span>
         </button>
       </div>
       ${this._month
@@ -105,9 +105,10 @@ export class DatePick extends LitElement {
 if (typeof customElements !== "undefined" && customElements.define && !customElements.get("date-pick")) customElements.define("date-pick", DatePick);
 
 /** The field with its name, as the other fields of a form: <div class="field"><span class="flabel">…</span><date-pick>. */
-export function datePickField(label, value, onPick, { kind = "futuro", min = "", max = "", weekStart = 1, bid = "", none = "" } = {}) {
+export function datePickField(label, value, onPick, { kind = "futuro", min = "", max = "", weekStart = 1, bid = "", none = "", hint = "" } = {}) {
   return html`<div class="field dp-field">
     <span class="flabel">${label}</span>
     <date-pick .value=${value || ""} .kind=${kind} .min=${min || ""} .max=${max || ""} .weekStart=${weekStart} .bid=${bid} .none=${none} .label=${label} @pick=${(e) => onPick(e.detail.value)}></date-pick>
+    ${hint ? html`<span class="field-hint">${icon("info")}<span>${hint}</span></span>` : nothing}
   </div>`;
 }

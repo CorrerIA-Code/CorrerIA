@@ -5,14 +5,14 @@ import { calendarVersion, brDate, daysUntil, dosesOf, ageText, brand, nameOf, li
 import { personColor } from "./calendar-owners.js";
 import { datePickField } from "../../components/date-picker.js";
 import { otherButton, otherRow, isValid } from "../now/other-number.js";
-import { fromYmd, plural, ymd } from "../../helpers/util.js";
+import { clip, fromYmd, plural, ymd } from "../../helpers/util.js";
 import { daysBeforeField, noticeHourField } from "../settings/house-hours-ui.js";
 import { icon } from "../../helpers/icon.js";
 
 const initial = (n) => (n || "?").trim().charAt(0).toUpperCase();
 const EACH = { dias: 365, semanas: 104, meses: 120, anos: 30 };
 const READY_LIST = [["", "Não repete", null], ["ano", "Todo ano", { n: 1, unit: "anos" }], ["seis", "A cada 6 meses", { n: 6, unit: "meses" }]];
-const FIELDS = ["nasc", "vac", "vacx", "docs"]; // docs: documents-ui.js
+const FIELDS = ["vac", "vacx", "docs"]; // docs: documents-ui.js; o nascimento é do cadastro (people.js)
 const empty = (v) => !v || (typeof v === "object" && !Object.keys(v).length);
 
 export const VaccinesMixin = (Base) =>
@@ -37,7 +37,7 @@ export const VaccinesMixin = (Base) =>
       return this._vacOptions().on ? pendingItems(this._app("people", null) || {}, this._vacToday()) : [];
     }
 
-    /** Grava o nascimento, as doses ou as de fora da lista; com aviso, o Desfazer volta só esses campos. */
+    /** Grava as doses, as de fora da lista ou os documentos; com aviso, o Desfazer volta só esses campos. */
     async _vacWrite(name, ch, notice = "") {
       const key = this._personKey(name);
       const people = this._app("people", null) || {};
@@ -104,10 +104,7 @@ export const VaccinesMixin = (Base) =>
       const ai = this._ai || {};
       const sec = (title, body, action = nothing) => html`<div class="field vaccine-sec"><div class="vaccine-header"><h4 class="flabel">${title}</h4>${action}</div>${body}</div>`;
       return html`${this._sheetHead(`Vacinas de ${f.quem}`, null, "syringe")}
-        ${p.pet
-          ? nothing
-          : datePickField("Nascimento", p.nasc || "", (v) => this._vacWrite(f.quem, { nasc: v }), { kind: "nenhum", max: today, weekStart: this._app("week_start", 1), bid: "vac-nasc" })}
-        ${!p.pet && !p.nasc ? html`<span class="field-hint vaccine-tip">${icon("info")}<span>As vacinas do SUS aparecem pela data de nascimento.</span></span>` : nothing}
+        ${p.pet || p.nasc ? nothing : this._renderVacNoBirth(f.quem)}
         ${this._aiOn() && ai.ready && ai.images && !f.lida && (p.pet || p.nasc)
           ? html`<div class="field imp-field"><span class="flabel">Ler a caderneta com IA</span><div class="imp-tiles">
               <button type="button" class="imp-tile" @click=${() => this._pickFiles("photos")}>${icon("image")}<span>Escolher fotos ou PDF</span></button>
@@ -136,6 +133,15 @@ export const VaccinesMixin = (Base) =>
         ${doneList.length ? sec("Tomadas", html`<div class="vaccine-list">${doneList.map((d) => this._renderVacDose(d, p, today))}</div>`) : nothing}
         ${doses.length ? html`<span class="field-hint">${icon("info")}<span>${p.pet ? "O veterinário decide a dose e a data." : `Pelo calendário do SUS de ${calendarVersion()}. O posto ou o médico decide a dose e a data.`}</span></span>` : nothing}
         <div class="sheet-actions"><button type="button" class="btn outline" @click=${() => this._openSubSheet("vacina", { quem: f.quem, nome: "", data: today, rep: "", outro: null })}>${icon("plus")}Outra vacina</button></div>`;
+    }
+
+    /** Sem o nascimento: para que ele serve, onde se preenche e o atalho para lá. */
+    _renderVacNoBirth(who) {
+      const person = (this._ix().people || []).find((x) => x.name === who) || { name: who };
+      return html`<div class="field vaccine-no-birth">
+        <span class="field-hint vaccine-tip">${icon("info")}<span>As vacinas do SUS aparecem pela data de nascimento. Preencha em Mais › Família › ${clip(who, 28)}.</span></span>
+        <button type="button" class="btn outline" @click=${() => this._openPersonEdit(person)}>${icon("cake")}Preencher o nascimento</button>
+      </div>`;
     }
 
     /** Uma dose: o toque abre o quando; na tomada, o Desmarcar. */

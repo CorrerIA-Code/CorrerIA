@@ -467,8 +467,8 @@ export const TOOLS = [
     grava: true,
     apaga: true,
     descricao:
-      "Mais › Família › Pessoas e pets: nova (uma pessoa sem login ou um pet, com pet true), mudar (pet, quem recebe os avisos dela em cuida, vazio tira, e o que ela não pode comer em alergias, a lista inteira, vazia tira) ou apagar (só quem foi adicionado aqui; as pessoas do Home Assistant ficam). Um pet só aparece nos remédios. O calendário de cada pessoa é pelo cronologia_mudar_calendario.",
-    entrada: obj({ acao: { type: "string", enum: ["nova", "mudar", "apagar"] }, nome: { type: "string" }, pet: { type: "boolean" }, cuida: { type: "string", description: "Quem recebe os avisos (uma pessoa)." }, alergias: { type: "array", items: { type: "string", enum: ALLERGY_IDS }, description: "O que a pessoa não pode comer. O EconomIA avisa na lista de compras." }, alergia_outra: { type: "string", description: "Outro alimento, separado por vírgula (kiwi, corante)." } }, ["acao", "nome"]),
+      "Mais › Família › Pessoas e pets: nova (uma pessoa sem login ou um pet, com pet true), mudar (pet, o nascimento, vazio tira, quem recebe os avisos dela em cuida, vazio tira, e o que ela não pode comer em alergias, a lista inteira, vazia tira) ou apagar (só quem foi adicionado aqui; as pessoas do Home Assistant ficam). Um pet só aparece nos remédios. O calendário de cada pessoa é pelo cronologia_mudar_calendario.",
+    entrada: obj({ acao: { type: "string", enum: ["nova", "mudar", "apagar"] }, nome: { type: "string" }, pet: { type: "boolean" }, nascimento: { type: "string", description: "A data de nascimento, AAAA-MM-DD, até hoje. Dela saem a idade, que entra nas informações médicas dos remédios, e as vacinas." }, cuida: { type: "string", description: "Quem recebe os avisos (uma pessoa)." }, alergias: { type: "array", items: { type: "string", enum: ALLERGY_IDS }, description: "O que a pessoa não pode comer. O EconomIA avisa na lista de compras." }, alergia_outra: { type: "string", description: "Outro alimento, separado por vírgula (kiwi, corante)." } }, ["acao", "nome"]),
   },
   {
     nome: "levar_para_resolvia",
@@ -743,7 +743,7 @@ export const TOOLS = [
     titulo: "Informações médicas dos remédios",
     grava: false,
     descricao:
-      "As informações médicas salvas nos remédios cadastrados no CronologIA (para que serve, como tomar, efeitos colaterais, cuidados, interações e aviso quando a dose foge do comum). Sem filtro, lista todos os remédios com informações salvas. Use remedio e/ou quem para filtrar. As com sem_dono não dizem para quem foram feitas: avise a pessoa, e nunca as use para um pet.",
+      "As informações médicas salvas nos remédios cadastrados no CronologIA (para que serve, como tomar, efeitos colaterais, cuidados, interações e aviso quando a dose foge do comum) e, com o nascimento em Mais › Família, a idade de hoje de quem toma. Sem filtro, lista todos os remédios com informações salvas. Use remedio e/ou quem para filtrar. As com sem_dono não dizem para quem foram feitas: avise a pessoa, e nunca as use para um pet.",
     entrada: obj({
       remedio: { type: "string", description: "Nome (ou parte do nome) do remédio." },
       quem: { type: "string", description: "Quem toma (nome da pessoa ou do pet)." },

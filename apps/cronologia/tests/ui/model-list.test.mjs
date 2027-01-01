@@ -1558,7 +1558,7 @@ describe("Mais › Avisos", () => {
   it("1.221.0: a janela de quem é do Home Assistant: os campos com título; grava só o que mudou", async () => {
     const a = house({ api: fakeApi({ testAlert: null }) });
     const v = opens(a, "Ana");
-    assert.equal(text(v()), `Editar Ana O nome e o celular vêm do Home Assistant. Perfil Mulher Homem Criança Calendário Nenhum Casa Saúde Avisos no celular Testar no celular de Ana ${COLORS_12} Alergias Leite Lactose Glúten Ovo Amendoim Castanhas Soja Peixe Frutos do mar Gergelim Outra O EconomIA avisa quando um item da lista de compras tem o que Ana não pode. Salvar`);
+    assert.equal(text(v()), `Editar Ana O nome e o celular vêm do Home Assistant. Perfil Mulher Homem Criança Nascimento A IA explica os remédios pela idade. Calendário Nenhum Casa Saúde Avisos no celular Testar no celular de Ana ${COLORS_12} Alergias Leite Lactose Glúten Ovo Amendoim Castanhas Soja Peixe Frutos do mar Gergelim Outra O EconomIA avisa quando um item da lista de compras tem o que Ana não pode. Salvar`);
     assert.ok(!controls(v()).some((c) => c.aria === "Apagar"), "sem o Apagar: ela é do Home Assistant");
     assert.match(render(v()).html, /class="pick\s+on"[^>]*><svg[^>]*><[a-z]+ (?:(?!<\/svg>).)*<\/svg><span>Nenhum/, "sem calendário: Nenhum marcado");
     await click(v(), "Testar no celular de Ana");
@@ -1596,7 +1596,7 @@ describe("Mais › Avisos", () => {
   it("1.221.0: quem não tem celular: Quem cuida ou uma pessoa com celular; o teste, depois de salvar", async () => {
     const a = house({ api: fakeApi({ testAlert: null }) });
     const v = opens(a, "Rex");
-    assert.equal(text(v()), `Editar Rex Tipo Pessoa Pet Perfil Cachorro Gato Outro pet Avisos no celular Quem cuida A Ana B Bia Testar no celular de Ana ${COLORS_12} Salvar`);
+    assert.equal(text(v()), `Editar Rex Tipo Pessoa Pet Perfil Cachorro Gato Outro pet Nascimento A IA explica os remédios pela idade. Avisos no celular Quem cuida A Ana B Bia Testar no celular de Ana ${COLORS_12} Salvar`);
     await click(v(), "Testar no celular de Ana");
     assert.deepEqual(a.api.calls, [["testAlert", "Rex"]]);
     click(v(), "B Bia");
@@ -1621,7 +1621,7 @@ describe("Mais › Avisos", () => {
     const a = house({ app: { people: { Rex: { pet: true, care: "Ana" }, Tio: { perfil: "homem" } }, alerts: { caregivers: ["Bia"] } } });
     const v = opens(a, "Tio");
     click(v(), "Pet");
-    assert.match(text(v()), /Perfil Cachorro Gato Outro pet Avisos/, "um pet não tem calendário");
+    assert.match(text(v()), /Perfil Cachorro Gato Outro pet Nascimento A IA explica os remédios pela idade. Avisos/, "um pet não tem calendário");
     click(v(), "Pessoa");
     assert.equal(a._form.perfil, "homem");
     click(v(), "Pet");
@@ -1682,10 +1682,10 @@ describe("Mais › Avisos", () => {
     const blank = new App({ home: { people: [] } });
     assert.match(text(blank._renderAlertsPanel()), /As pessoas do Home Assistant aparecem aqui\. Adicionar pessoa ou pet/);
     click(blank._renderAlertsPanel(), "Adicionar pessoa ou pet");
-    assert.deepEqual([blank._sheet, blank._form], ["pessoa", { name: "", pet: false, perfil: "", cor: "turquesa", mode: "add" }]);
+    assert.deepEqual([blank._sheet, blank._form], ["pessoa", { name: "", pet: false, perfil: "", nasc: "", cor: "turquesa", mode: "add" }]);
     a._openPerson();
     const view = () => a._renderPersonSheet();
-    assert.equal(text(view()), "Nova pessoa ou pet Nome Tipo Pessoa Pet Perfil Mulher Homem Criança Cor Vermelho Coral Laranja Ouro Verde Menta Turquesa Azul Índigo Lilás Rosa Grafite Adicionar e abrir outro Adicionar");
+    assert.equal(text(view()), "Nova pessoa ou pet Nome Tipo Pessoa Pet Perfil Mulher Homem Criança Nascimento A IA explica os remédios pela idade. Cor Vermelho Coral Laranja Ouro Verde Menta Turquesa Azul Índigo Lilás Rosa Grafite Adicionar e abrir outro Adicionar");
     assert.match(render(view()).html, /class="ev-title-input grow"[^>]*data-obrigatorio="name" aria-required="true" aria-invalid="false"[^>]*placeholder="Ex\.: Ana"/);
     assert.match(render(view()).html, /<button class="on" aria-pressed="true"[^>]*>.*Pessoa/);
     click(view(), "Adicionar");

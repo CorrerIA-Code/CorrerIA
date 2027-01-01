@@ -90,7 +90,7 @@ Se o {{nome}} não consegue gravar lá, o erro pede para conferir o espaço livr
 ###### Só: InventarIA
 A IA não recebe número de série, IMEI nem dados pessoais: as instruções pedem só a descrição do objeto.
 ###### Só: CronologIA
-A IA recebe a data e o fuso de hoje, para entender «amanhã» ou «quinta».
+A IA recebe a data e o fuso de hoje, para entender «amanhã» ou «quinta». Nas **Informações médicas** de um remédio, ela recebe também o perfil e a idade de quem toma, sem o nome nem a data de nascimento.
 ###### Só: GerencIA
 A IA precisa aceitar anexos para ler imagem e PDF. Se ela não aceitar o PDF, o {{nome}} manda só o texto do arquivo. Sem nenhuma IA, o cartão mostra **Como configurar**.
 ###### Só: EconomIA

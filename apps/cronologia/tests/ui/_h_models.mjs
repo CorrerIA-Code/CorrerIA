@@ -17,6 +17,7 @@ import { RememberMixin } from "../../frontend/src/screens/routines/remind.js";
 import { TagMixin } from "../../frontend/src/screens/routines/touch-tag-ui.js";
 import { DeviceMixin } from "../../frontend/src/screens/routines/device-ui.js";
 import { SheetMixin } from "../../frontend/src/screens/routines/doctor-sheet-ui.js";
+import { VaccinesMixin } from "../../frontend/src/screens/family/vaccines-ui.js";
 import { PALETTE } from "../../frontend/src/helpers/util.js";
 
 export const NOW = at(2026, 11, 18, 10);
@@ -28,7 +29,7 @@ export const DAVI = { name: "Davi", person: "person.davi", pet: false, phone: fa
 export const REX = { name: "Rex", pet: true, phone: false, reach: true, care: "Ana" };
 export const SCORE = { enabled: true, period: "semana", participants: ["Ana", "Davi"], leader: "Ana", current: { key: "k", label: "16 a 22/11", start: "2026-11-16", end: "2026-11-22" }, rows: [], entries: [] };
 
-export class App extends hostOf(SearchMixin, ModelsMixin, TasksMixin, RewardsMixin, ChangedMixin, DeletedMixin, StockMixin, TitleDateMixin, RememberMixin, TagMixin, DeviceMixin, SheetMixin, CarMixin, HowMixin) {
+export class App extends hostOf(SearchMixin, ModelsMixin, TasksMixin, RewardsMixin, ChangedMixin, DeletedMixin, StockMixin, TitleDateMixin, RememberMixin, TagMixin, DeviceMixin, SheetMixin, CarMixin, HowMixin, VaccinesMixin) {
   constructor({ home = {}, app = {}, api = fakeApi(), me = "Ana", cals = [HOME, HEALTH], away = null, full = false, form = {}, now = NOW, def = null, saveFails = null } = {}) {
     super(api);
     this._home = { meds: [], routines: [], bills: [], maint: [], checks: {}, people: [ANA, DAVI], caregivers: [], gerencia: { ligado: false, contas: [] }, catalog: [], todos: { lists: [], items: [] }, score: null, ...home };

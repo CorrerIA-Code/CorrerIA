@@ -1,7 +1,7 @@
 // As ferramentas das vacinas da família: ver a carteira e marcar uma dose.
 import { ymdOf } from "../services/kinds.js";
 import { finds, calendarVersion, brDate, dosesOf, ageText, brand, repeats } from "../services/vaccine-rules.js";
-import { error, json, row } from "./tool-values.js";
+import { error, json, pastDay, row } from "./tool-values.js";
 
 export const VaccineTools = (Base) => class extends Base {
   _vaccinesEnabled() {
@@ -24,7 +24,8 @@ export const VaccineTools = (Base) => class extends Base {
         const src = (group) => l.filter((d) => d.grupo === group);
         return {
           nome: name,
-          ...(p.pet ? { pet: true } : p.nasc ? { nascimento: p.nasc } : { falta: "a data de nascimento" }),
+          ...(p.pet ? { pet: true } : {}),
+          ...(p.nasc ? { nascimento: p.nasc } : p.pet ? {} : { falta: "a data de nascimento" }),
           falta_marcar: src("conferir").map((d) => ({ ...text(d), ...(d.idade == null ? { desde: d.quando } : { idade: ageText(d.idade) }) })),
           proximas: src("proximas").map((d) => ({ ...text(d), data: d.quando })),
           tomadas: src("feitas").map((d) => ({ ...text(d), ...(d.feita === "nao" ? { nao_precisa: true } : d.feita === "sim" ? {} : { data: d.feita }) })),
@@ -40,19 +41,14 @@ export const VaccineTools = (Base) => class extends Base {
     const today = ymdOf(now);
     const p = people[name] || {};
     const did = [];
-    const dayOf = (v, field) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v)) || v > today) throw error(`${field}: AAAA-MM-DD, até hoje.`);
-      return v;
-    };
     if (a.nascimento !== undefined) {
-      if (p.pet) throw error("Num pet, a data de nascimento não muda as vacinas.");
-      p.nasc = dayOf(row(a.nascimento), "nascimento");
+      p.nasc = pastDay(a.nascimento, "nascimento", today);
       did.push(`nascimento em ${brDate(p.nasc)}`);
     }
     if (a.vacina !== undefined) {
       const situation = a.situacao || "tomou";
       if (!["tomou", "nao_precisa", "desmarcar"].includes(situation)) throw error("situacao: tomou, nao_precisa ou desmarcar.");
-      const value = situation === "desmarcar" ? "" : situation === "nao_precisa" ? "nao" : a.data === "nao_sei" ? "sim" : a.data ? dayOf(row(a.data), "data") : today;
+      const value = situation === "desmarcar" ? "" : situation === "nao_precisa" ? "nao" : a.data === "nao_sei" ? "sim" : a.data ? pastDay(a.data, "data", today) : today;
       if (a.nova === true) {
         const n = a.cada_meses === undefined ? 0 : a.cada_meses;
         if (!Number.isInteger(n) || n < 0 || n > 240) throw error("cada_meses: de 1 a 240.");

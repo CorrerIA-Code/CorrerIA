@@ -444,7 +444,9 @@ Fica no topo do Agora, por pessoa: o horário, o remédio, a dose e o botão **T
 - Tomada, a dose sai da lista. **Tomados (n)** mostra as tomadas, com o horário e quem marcou; tocar no ✓ desfaz.
 - **Pular**, na tela do remédio: a dose não fica atrasada, não avisa e sai da conta do dia. Em **Tomados (n)** ela tem a marca amarela, e tocar nela desfaz.
 - A marcação vale para todos os aparelhos na hora.
-- **Informações médicas**, na ficha e no cadastro: a IA diz para que serve, como tomar ou dar, os efeitos colaterais, os cuidados e o que não misturar, com o perfil, a dose e os horários. Mudou o nome para o de outro remédio, ou quem toma? Elas saem da janela: aparecem as que já estavam guardadas daquele remédio para aquela pessoa ou pet ou, se não houver, o **Buscar com a IA**. Se só a dose mudou no nome, elas ficam.
+- **Informações médicas**, na ficha e no cadastro: a IA diz para que serve, como tomar ou dar, os efeitos colaterais, os cuidados e o que não misturar, com o perfil, a idade, a dose e os horários. Mudou o nome para o de outro remédio, ou quem toma? Elas saem da janela: aparecem as que já estavam guardadas daquele remédio para aquela pessoa ou pet ou, se não houver, o **Buscar com a IA**. Se só a dose mudou no nome, elas ficam.
+- **A idade nas informações médicas** vem do **Nascimento**, em **Mais › Família**, na janela da pessoa ou do pet. Sem a data, a IA responde sem saber a idade. Se as informações já estavam guardadas, toque em **Atualizar com a IA** depois de preencher.
+- **O que vai para a IA** quando você busca: o remédio, a dose, os horários, de quanto em quanto tempo ele se repete, as observações, o perfil e a idade. Abaixo de 2 anos, a idade vai em meses. O nome e a data de nascimento de quem toma não vão.
 - **Informações médicas sem dono**: as guardadas sem dizer de quem são aparecem só na ficha das pessoas, com um aviso e o botão **Buscar para** e o nome de quem toma. Num pet, não aparecem. O **Salvar** não dá dono a elas: a pessoa só passa a ter as dela quando busca.
 
 ### Quanto resta do remédio
@@ -532,6 +534,7 @@ Escolha o que é, depois **Escolher arquivo** ou **Tirar foto**. Vale PDF, JPG, 
 **Mais › Família** traz as **Pessoas e pets**. O **+** abre a **Nova pessoa ou pet**, e um toque na linha abre a janela da pessoa:
 
 - **Tipo** e **Perfil**: mulher, homem, criança, cachorro, gato ou outro pet.
+- **Nascimento**: pode ficar em **Sem data**. Com a data, a IA explica os remédios pela idade da pessoa ou do pet, e as **Vacinas** mostram as doses de cada idade. Na **Conversa**, a IA só vê a data e a idade quando você pergunta das pessoas, dos remédios ou das vacinas.
 - **Calendário**: um compromisso dela vai para ele, no **De quem** do Adicionar e pelo CorrerIA («jantar às 21h10 para a Ana»). Sem escolha, vale o calendário com o nome da pessoa, como «Pessoal (Ana)».
 - **Avisos no celular**: quem não tem celular avisa **Quem cuida** ou uma pessoa.
 - **Cor**: aparece no avatar, nos botões de pessoa e no placar. Sem escolha, vale a cor do calendário da pessoa ou a próxima cor livre. O ResolvIA e o MemorIA usam as mesmas cores.
@@ -568,7 +571,7 @@ A lista de vacinas de cada pessoa e de cada pet, com o que falta e as próximas.
 
 1. Ligue **Mais › Configurações › Opções › Família › Vacinas**.
 2. Abra **Mais › Família › Vacinas** e toque na pessoa.
-3. Escolha o **Nascimento**. As vacinas da idade aparecem.
+3. Se faltar a data, toque em **Preencher o nascimento**, escolha o **Nascimento** e salve. As vacinas da idade aparecem. A data fica na janela da pessoa, em **Mais › Família**.
 4. Marque as que ela já tomou: uma a uma, com **Já tomou todas** ou com **Ler a caderneta com IA**.
 
 - **Confira na caderneta** tem as que já passaram da idade e não estão marcadas. O toque na dose abre **Quando tomou**, com **Hoje**, **Ontem** e **Outra data**, e também **Tomou, sem o dia** e **Não precisa**.
@@ -1052,7 +1055,7 @@ Começa ligada. Desligada, somem o **Falar**, a **Conversa** e, no **Adicionar**
 | Ollama | Roda na sua rede, sem custo e sem mandar nada para fora. Para fotos, use um modelo que entenda imagens, como `qwen2.5vl` ou `gemma3`. |
 
 Para a IA do Home Assistant ler uma foto, o CronologIA copia a foto por alguns segundos para `media/cronologia/ia-temp` e apaga a cópia em seguida. Pelo CorrerIA, a foto vai direto.
-A IA recebe a data e o fuso de hoje, para entender «amanhã» ou «quinta».
+A IA recebe a data e o fuso de hoje, para entender «amanhã» ou «quinta». Nas **Informações médicas** de um remédio, ela recebe também o perfil e a idade de quem toma, sem o nome nem a data de nascimento.
 
 Sem IA configurada, todo o resto funciona, inclusive importar arquivos .ics.
 

@@ -8,7 +8,8 @@ import { askedHour, hourOptions, hoursNow } from "./hour-options.js";
 import { SNOOZE, noticeHour, readEvery, snoozeOf, snoozeSaid } from "../services/house-hours.js";
 import { LATE_MAX } from "../data/store.js";
 import { cleanAllergies, listNamesOf } from "../services/allergies.js";
-import { error, json, row } from "./tool-values.js";
+import { ageMonths, ageWords, brDate } from "../services/vaccine-rules.js";
+import { error, json, pastDay, row } from "./tool-values.js";
 import { all as allNumbers, changes as numberChanges } from "../shared/house-numbers.js";
 import { TEXT } from "../shared/text-sizes.js";
 import { COPY_NUMBERS } from "../shared/kept-copies.js";
@@ -22,6 +23,14 @@ export const OptionTools = (Base) => class extends Base {
     return [...new Set([...ha, ...Object.keys(people).filter((n) => pets || !people[n].pet)])];
   }
 
+  /** «4 meses», «72 anos»: a idade de uma pessoa ou de um pet, ou "" sem o nascimento em Mais › Família. */
+  _ageOf(name, now) {
+    const people = this.store.data.app.people || {};
+    const key = Object.keys(people).find((n) => foldText(n) === foldText(name));
+    const months = ageMonths(key && people[key].nasc, ymdOf(now));
+    return months == null ? "" : ageWords(months);
+  }
+
   _pessoa(v, field) {
     const n = foldText(row(v));
     const all = this._pessoas();
@@ -30,7 +39,8 @@ export const OptionTools = (Base) => class extends Base {
     return p;
   }
 
-  async _opcoes() {
+  /** O como_usar pede sem o now: ali o nascimento e a idade de cada um não entram. */
+  async _opcoes(a, ctx, now = null) {
     const di = this.store.data.app.diarista || {};
     const app = this.store.data.app || {};
     const sc = scoreSettings(app);
@@ -39,6 +49,7 @@ export const OptionTools = (Base) => class extends Base {
     const listName = (id) => (id ? (this._listas().find((l) => l.id === id) || { nome: id }).nome : null);
     const m = app.mirror || {};
     const cal = app.default_calendar ? this.calendarios().find((c) => c.id === app.default_calendar) : null;
+    const birthOf = (n) => (now && this._ageOf(n, now) ? { nascimento: people[n].nasc, idade: this._ageOf(n, now) } : {});
     return json({
       opcoes: {
         semana_comeca: app.week_start === 0 ? "domingo" : "segunda",
@@ -77,7 +88,7 @@ export const OptionTools = (Base) => class extends Base {
       integracoes: { resolvia: app.resolvia_on === true, gerencia: app.gerencia_on === true, memoria: app.memoria_on === true, odisseia: app.odisseia_on === true, google_health: app.sono_on === true, tempo: app.tempo_on === true, hora_de_sair: app.sair_on === true, futebol: app.football_on === true, usar_ia: !app.ai_off },
       recompensas: { ligado: sc.enabled, participantes: sc.participants, periodo: sc.period, ...(sc.every ? { cada: everyLabel(sc.every) } : {}), avisar_resultado: sc.notify !== false, pontuar_a_mao: !!sc.manual, lembrete: sc.remind || "nao", lembrete_para: sc.remind_to || "todos", mesada: !!(sc.mesada && sc.mesada.on), ...(sc.mesada && sc.mesada.on ? { valores: Object.entries(sc.mesada.pessoas).map(([person, v]) => ({ pessoa: person, por_periodo: v.fixo, por_ponto: v.ponto })) } : {}) },
       avisos: { remedios: al.meds !== false, atraso_minutos: Number.isFinite(al.late) ? al.late : 30, adiar_minutos: snoozeOf(al.snooze), quem_cuida: al.caregivers || [], agenda: app.agenda_mudou === true, chuva: app.chuva_vespera === true, chuva_hora: noticeHour("chuva", app.chuva_hora), leitura_minutos: readEvery(app.tempo_cada), tempestade: app.inmet || "nao", defesa_civil: (app.defesa || {}).nome || "nao" },
-      pessoas: this._pessoas(true).map((n) => ({ nome: n, ...(people[n] && people[n].pet ? { pet: true } : {}), ...(people[n] && people[n].care ? { cuida: people[n].care } : {}), ...(people[n] && listNamesOf(people[n]).length ? { nao_pode_comer: listNamesOf(people[n]) } : {}), ...(people[n] ? { adicionada_aqui: true } : {}) })),
+      pessoas: this._pessoas(true).map((n) => ({ nome: n, ...(people[n] && people[n].pet ? { pet: true } : {}), ...birthOf(n), ...(people[n] && people[n].care ? { cuida: people[n].care } : {}), ...(people[n] && listNamesOf(people[n]).length ? { nao_pode_comer: listNamesOf(people[n]) } : {}), ...(people[n] ? { adicionada_aqui: true } : {}) })),
       levar_para_resolvia: { manutencoes: listName(m.maint_list), rotinas: listName(m.routine_list) },
       ferias: app.away ? { de: app.away.from, ate: app.away.to } : null,
     });
@@ -205,7 +216,7 @@ export const OptionTools = (Base) => class extends Base {
     return `Avisos: ${changed.join("; ")}.`;
   }
 
-  async _toolPeople(a) {
+  async _toolPeople(a, ctx, now) {
     const people = JSON.parse(JSON.stringify(this.store.data.app.people || {}));
     const name = row(a.nome);
     if (!name) throw error("Falta o nome.");
@@ -220,12 +231,14 @@ export const OptionTools = (Base) => class extends Base {
     if (a.alergias !== undefined && !Array.isArray(a.alergias)) throw error("alergias: uma lista.");
     const allergy = a.alergias === undefined && a.alergia_outra === undefined ? null : { ...(a.alergias !== undefined ? { alergias: a.alergias } : {}), ...(a.alergia_outra !== undefined ? { alergia_outra: row(a.alergia_outra, TEXT) } : {}) };
     if (allergy && (a.pet === true || (a.pet === undefined && exists && people[exists] && people[exists].pet))) throw error("As alergias são só das pessoas.");
+    const birth = a.nascimento === undefined ? undefined : row(a.nascimento) ? pastDay(a.nascimento, "nascimento", ymdOf(now)) : "";
     if (a.acao === "nova") {
       if (exists) throw error(`Já existe ${exists}. Para mudar, acao mudar.`);
       if (Object.keys(people).length >= 40) throw error("Já são 40 pessoas e pets adicionados.");
-      people[name] = { ...(a.pet ? { pet: true } : {}), ...(takesCare ? { care: takesCare } : {}), ...cleanAllergies(allergy) };
+      people[name] = { ...(a.pet ? { pet: true } : {}), ...(takesCare ? { care: takesCare } : {}), ...(birth ? { nasc: birth } : {}), ...cleanAllergies(allergy) };
       this.setApp({ people });
-      return `${a.pet ? "Pet adicionado" : "Pessoa adicionada"}: ${name}${takesCare ? ` (os avisos vão para ${takesCare})` : ""}.`;
+      const said = [birth ? `nascimento em ${brDate(birth)}` : "", takesCare ? `os avisos vão para ${takesCare}` : ""].filter(Boolean).join("; ");
+      return `${a.pet ? "Pet adicionado" : "Pessoa adicionada"}: ${name}${said ? ` (${said})` : ""}.`;
     }
     if (!exists) throw error(`${name} não está na lista. Pessoas e pets: ${everyOne.join(", ") || "ninguém"}.`);
     if (a.acao === "apagar") {
@@ -236,7 +249,7 @@ export const OptionTools = (Base) => class extends Base {
       return `Tirado de Pessoas e pets: ${exists}. O que já foi marcado continua.`;
     }
     if (a.acao !== "mudar") throw error("acao: nova, mudar ou apagar.");
-    if (a.pet === undefined && takesCare === undefined && !allergy) throw error("Diga o que muda: pet, cuida ou alergias.");
+    if (a.pet === undefined && takesCare === undefined && birth === undefined && !allergy) throw error("Diga o que muda: pet, nascimento, cuida ou alergias.");
     const v = { ...(people[exists] || {}) };
     const changed = [];
     if (allergy) {
@@ -251,6 +264,11 @@ export const OptionTools = (Base) => class extends Base {
       if (a.pet) v.pet = true;
       else delete v.pet;
       changed.push(a.pet ? "é um pet" : "não é um pet");
+    }
+    if (birth !== undefined) {
+      if (birth) v.nasc = birth;
+      else delete v.nasc;
+      changed.push(birth ? `nascimento em ${brDate(birth)}` : "sem data de nascimento");
     }
     if (takesCare !== undefined) {
       if (takesCare === exists) throw error("Quem cuida é outra pessoa.");

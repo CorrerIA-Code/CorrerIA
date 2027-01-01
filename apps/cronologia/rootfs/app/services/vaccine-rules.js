@@ -239,8 +239,22 @@ export function pendingItems(people, today, days = 14) {
 
 // ---- os textos
 export const brDate = (d) => `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+/** «4 meses», «72 anos»: abaixo de 2 anos, em meses. */
+export const ageWords = (m) => (m < 1 ? "menos de 1 mês" : m === 1 ? "1 mês" : m < 24 ? `${m} meses` : `${Math.floor(m / 12)} anos`);
 /** «aos 15 meses», «aos 4 anos», «ao nascer». */
-export const ageText = (m) => (!m ? "ao nascer" : m < 24 ? `aos ${m} meses` : `aos ${Math.floor(m / 12)} anos`);
+export const ageText = (m) => (!m ? "ao nascer" : `aos ${ageWords(m)}`);
+/** A idade de hoje em meses completos; null sem a data ou com uma data depois de hoje. */
+export function ageMonths(birth, today) {
+  if (typeof birth !== "string" || !YMD.test(birth) || birth > today) return null;
+  const [[y, m], [ty, tm]] = [birth, today].map((d) => d.split("-").map(Number));
+  const n = (ty - y) * 12 + tm - m;
+  return sumMonths(birth, n) > today ? n - 1 : n;
+}
+/** De quem é o nascimento novo que passa de hoje, ou "". O que já estava guardado não impede de salvar o resto. */
+export function birthAhead(people, kept, today) {
+  const late = Object.entries(people || {}).find(([name, p]) => p && typeof p.nasc === "string" && p.nasc > today && p.nasc !== ((kept || {})[name] || {}).nasc);
+  return late ? late[0] : "";
+}
 /** «hoje», «amanhã», «em 5 dias»; o que passou, "". */
 export function whenText(day, today) {
   const n = daysUntil(day, today);
