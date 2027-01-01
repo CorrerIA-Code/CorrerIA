@@ -33,10 +33,10 @@ const fields = (e) => ({ summary: e.summary || "", start: e.start, end: e.end, .
 /** «20261224T220000Z», como o .ics e o fim das regras querem a hora. */
 export const inUTC = (s) => new Date(s).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
 
-/** A regra contada (COUNT) de uma série que começou antes do que foi lido: até a última vez vista. */
-function untilTheLast(rrule, last) {
+/** A regra de uma série que acaba na vez `last` (a data, ou a data com a hora), e não depois de um número de vezes ou noutro dia. */
+export function untilTheLast(rrule, last) {
   const end = dayOnly(last) ? last.replace(/-/g, "") : inUTC(last);
-  return [...rrule.split(";").filter((x) => !/^COUNT=/.test(x)), `UNTIL=${end}`].join(";");
+  return [...rrule.split(";").filter((x) => !/^(COUNT|UNTIL)=/.test(x)), `UNTIL=${end}`].join(";");
 }
 
 /** Os dias que faltam na série e os que foram mudados (as soltas: as vezes sem a regra, com o dia de antes no recurrence_id). */
