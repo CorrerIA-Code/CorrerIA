@@ -325,6 +325,29 @@ class NoStore(Base):
         self.assertApiError(409, S.merge_undo, r["codigo"], msg_part="O item mudou depois de juntar.")
         self.assertEqual(len(S.deleted_list()), 1)
 
+    def test_o_desfazer_com_um_que_ja_voltou_ou_sem_o_comodo(self):
+        """Quem já foi trazido de volta dos Apagados não pode entrar outra vez, e quem não tem mais o cômodo não fica solto."""
+        r = S.merge_items(self.a["id"], self.ids[:2])
+        S.bring_back(S.deleted_list()[0]["id"])
+        before = copy.deepcopy(self.store.data["items"])
+        self.assertApiError(409, S.merge_undo, r["codigo"], msg_part="Apagados")
+        self.assertEqual(self.store.data["items"], before)
+        self.assertEqual([i["id"] for i in self.store.data["items"]].count(self.b["id"]), 1)
+        room = self.store.create_room({"name": "Despensa"})
+        lamp = self.store.create_items([{"room": room["id"], "name": "Luminária da despensa"}], "Ana")[0]
+        r = S.merge_items(self.a["id"], [self.a["id"], lamp["id"]])
+        self.store.delete_room(room["id"])
+        self.assertApiError(409, S.merge_undo, r["codigo"], msg_part="Apagados")
+        self.assertIsNone(self.item(lamp["id"]))
+
+    def test_o_mesmo_item_nao_muda_a_data_do_valor(self):
+        """Sem somar, o valor é o da que fica, com o dia dela: a data não é refeita como na soma."""
+        x, y = self.store.create_items([{"room": "sala", "name": n, "cat": "moveis", "value": 300} for n in ("Mesa", "Mesa de novo")], "Ana")
+        x["valueAt"], y["valueAt"] = "2024-03-10T00:00:00-03:00", "2016-03-10T00:00:00-03:00"
+        with mock.patch.object(S, "gerencia_rates", lambda: {"moveis": 10}):
+            it = S.merge_items(x["id"], [x["id"], y["id"]], "Ana", total=False)["item"]
+        self.assertEqual((it["value"], it["valueAt"]), (300, "2024-03-10T00:00:00-03:00"))
+
     def test_sem_gravar_nada_muda(self):
         before = copy.deepcopy(self.store.data["items"])
         self.store.save()
@@ -348,6 +371,10 @@ class NoStore(Base):
         self.assertEqual(self.item(stale["id"])["replacedBy"], x["id"], "«substituído por» aponta para o que ficou")
         S.merge_undo(r["codigo"])
         self.assertEqual(self.item(stale["id"])["replacedBy"], y["id"])
+        r = S.merge_items(x["id"], [x["id"], y["id"]])
+        self.store.archive_item(stale["id"], False, "Ana")
+        S.merge_undo(r["codigo"])
+        self.assertNotIn("replacedBy", self.item(stale["id"]), "voltou a ser usado depois de juntar: o Desfazer não diz que foi substituído")
 
     def test_trazer_de_volta_um_so(self):
         S.merge_items(self.a["id"], self.ids)
