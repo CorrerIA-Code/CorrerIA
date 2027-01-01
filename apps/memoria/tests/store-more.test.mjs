@@ -55,6 +55,20 @@ test("onde o bloco fica: os cômodos e os equipamentos entram uma vez cada, fica
   assert.deepEqual(where(), [undefined, undefined]);
 });
 
+test("os prazos do bloco: ficam quando se muda outra coisa, e vazio volta ao de início; fora do que vale, a recusa", () => {
+  const { store } = house();
+  const { id } = store.saveBlock({ name: "Receitas", parado: 90, vence: 45 });
+  const days = () => [store.block(id).parado, store.block(id).vence];
+  store.saveBlock({ id, name: "Receitas da casa" });
+  assert.deepEqual(days(), [90, 45]);
+  for (const bad of [{ parado: 1 }, { parado: 3651 }, { vence: 366 }, { vence: 2.5 }]) refusal(() => store.saveBlock({ id, ...bad }), "prazo inválido");
+  store.saveBlock({ id, parado: 2, vence: 365 });
+  assert.deepEqual(days(), [2, 365]);
+  assert.deepEqual([normalize(store.data).blocks.find((b) => b.id === id)].map((b) => [b.parado, b.vence]), [[2, 365]], "e voltam de um arquivo");
+  store.saveBlock({ id, parado: null });
+  assert.deepEqual(days(), [undefined, 365]);
+});
+
 test("quantos blocos a casa quiser: o 201º entra", () => {
   const { store } = house((d) => {
     for (let i = d.blocks.length; i < 600; i++) d.blocks.push({ id: `bloco${String(i).padStart(6, "0")}`, name: `Bloco ${i}` });
