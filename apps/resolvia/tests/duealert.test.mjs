@@ -393,9 +393,11 @@ describe("De quem é (2.42.0): the alert of a list with an owner goes only to th
     const st = new Store(dir, { warn() {}, error() {}, info() {} });
     st.setListPrefs("todo.ana", { owner: "  Ana " });
     st.setListPrefs("todo.casa", { color: "azul" });
+    st.setListPrefs("todo.trabalho", { name: "Escritório", color: "rosa" });
     assert.deepEqual(st.owners, { "todo.ana": "Ana" });
     assert.equal(st.adoptOwners({ "todo.ana": "Beto", "todo.trabalho": "Beto", "light.x": "Ana", "todo.y": "" }), 1);
     assert.deepEqual(st.owners, { "todo.ana": "Ana", "todo.trabalho": "Beto" });
+    assert.deepEqual(st.prefs.lists["todo.trabalho"], { name: "Escritório", color: "rosa", owner: "Beto" }, "o nome e a cor dela ficam");
     st.setListPrefs("todo.trabalho", { owner: null });
     assert.equal(st.adoptOwners({ "todo.trabalho": "Beto" }), 0, "once: made everyone's, it stays so");
     assert.deepEqual(st.owners, { "todo.ana": "Ana" });

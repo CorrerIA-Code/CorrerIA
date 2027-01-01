@@ -206,6 +206,14 @@ describe("normalize", () => {
       assert.equal(normalize({ rules: { r: { ...base, completed_at: "100", reopen_at: 200 } } }, true).rules.r.completed_at, null);
     });
 
+    it("a feita que repete no calendário volta do arquivo com o próximo dia e o prazo que tinha; a pendente, sem eles", () => {
+      const weekly = { entity_id: "todo.casa", uid: "u", summary: "Lixo", tipo: "semana", dias: [1], reopen_at: 200, next_due: "2026-11-09", feita_prazo: "2026-11-02" };
+      const back = (r) => (({ next_due: next, feita_prazo: had }) => [next, had])(normalize({ rules: { r } }, true).rules.r);
+      assert.deepEqual(back({ ...weekly, completed_at: 100 }), ["2026-11-09", "2026-11-02"]);
+      assert.deepEqual(back({ ...weekly, completed_at: null }), [undefined, undefined]);
+      assert.deepEqual(back({ ...weekly, completed_at: 100, next_due: "logo" }), [undefined, "2026-11-02"]);
+    });
+
     it("limits the summary to 255 and the description to 4000 characters", () => {
       const r = normalize({ rules: { r: { ...base, summary: "s".repeat(300), description: "d".repeat(5000) } } }, true).rules.r;
       assert.equal(r.summary.length, 255);
@@ -324,6 +332,14 @@ describe("Store: points", () => {
     store.setPoints("todo.casa", "A", 0);
     store.setPoints("todo.casa", "B", null);
     assert.deepEqual(store.points, {}, "the list entry goes away with its last task");
+  });
+
+  it("de 1 a 1000, os dois valem", (t) => {
+    const { store } = newStore(t);
+    for (const n of [1, 1000]) {
+      store.setPoints("todo.casa", "Varrer", n);
+      assert.equal(store.pointsFor("todo.casa", "Varrer"), n);
+    }
   });
 
   it("refuses points outside 0..1000, other entities and nameless tasks", (t) => {
@@ -546,6 +562,36 @@ describe("Store: list and app prefs", () => {
     assert.deepEqual(store.prefs.app, { accent: "azul", accent_daily: false });
     store.setAppPrefs({ accent_daily: null });
     assert.deepEqual(store.prefs.app, { accent: "azul" });
+  });
+
+  it("mudar outra opção, ou importar, não tira a IA escolhida", (t) => {
+    const { store } = newStore(t);
+    const chosen = { ai_entity: "ai_task.leitura", ai_photos: "ai_task.fotos" };
+    store.setAppPrefs(chosen);
+    store.setAppPrefs({ rooms_on: true });
+    assert.deepEqual(store.prefs.app, { ...chosen, rooms_on: true });
+    assert.deepEqual(normalize({ prefs: { app: chosen } }, true).prefs.app, chosen);
+  });
+
+  it("avisar antes do que vence: de 1 a 30 dias", (t) => {
+    const { store } = newStore(t);
+    const kept = (n) => store.setAppPrefs({ due_alert_days: n }).app.due_alert_days;
+    assert.deepEqual([1, 30, 0, 31, 2, null].map(kept), [1, 30, undefined, undefined, 2, undefined]);
+  });
+
+  it("a lista que trocou de id se junta ao que a nova já tinha, que vale mais, em qualquer ordem", (t) => {
+    const { store } = newStore(t);
+    const [there, here] = [{ lixo: 10, louca: 5 }, { louca: 8, varrer: 3 }];
+    for (const points of [{ "todo.velha": there, "todo.nova": here }, { "todo.nova": here, "todo.velha": there }]) {
+      store.data.points = points;
+      assert.equal(store.renameLists({ "todo.velha": "todo.nova" }), true);
+      assert.deepEqual(store.points, { "todo.nova": { lixo: 10, louca: 8, varrer: 3 } });
+    }
+    // duas que trocaram de id entre si
+    store.data.points = { "todo.a": { lixo: 1 }, "todo.b": { louca: 2 } };
+    store.renameLists({ "todo.a": "todo.b", "todo.b": "todo.a" });
+    assert.deepEqual(store.points, { "todo.b": { lixo: 1 }, "todo.a": { louca: 2 } });
+    assert.equal(store.renameLists({ "todo.velha": "todo.nova" }), false, "nada dela aqui");
   });
 
   it("app prefs: an invalid AI or voice engine falls back to the default (removed)", (t) => {
