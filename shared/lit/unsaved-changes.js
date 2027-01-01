@@ -77,7 +77,8 @@ export const StoreMixin = (Base) =>
 
     /** A janela acabou de fechar, com a entrada dela fora do histórico, ou a de baixo voltou. */
     async _windowSettles() {
-      const settled = () => (this._sheet ? !!this._stores : !(history.state && history.state.rvSheet));
+      const at = () => history.state || {};
+      const settled = () => (!this._sheet ? !at().rvSheet : this._parentSheet ? !!this._stores : !at().rvSub);
       for (let i = 0; i < 20 && !settled(); i++) await waits(30);
     }
 
@@ -98,8 +99,8 @@ export const StoreMixin = (Base) =>
     }
 
     /**
-     * A pessoa ficou na janela: o link que esperava a resposta é esquecido, e não abre quando ela salvar, minutos depois. A janela que está dentro de outro
-     * módulo diz isso a ele ({novo: "continua"}), que esquece o dele.
+     * A pessoa ficou na janela, ou saiu pelo Voltar: o link que esperava a resposta é esquecido, e não abre quando ela salvar, minutos depois. A janela que
+     * está dentro de outro módulo diz isso a ele ({novo: "continua"}), que esquece o dele.
      */
     _forgetsLink(go = this._goAfter) {
       this._goAfter = null;
@@ -124,6 +125,7 @@ export const StoreMixin = (Base) =>
       if (!this._hasChanged()) return false;
       // o Voltar com a pergunta aberta fecha sem salvar
       if (this._leaving) {
+        this._forgetsLink();
         this._leaving = false;
         this._stores = null;
         return false;
@@ -155,6 +157,7 @@ export const StoreMixin = (Base) =>
 
     /** O Descartar: numa janela aberta de dentro de outra, só ela sai, e a de baixo volta com o que foi escrito nela. */
     _leaveDiscard() {
+      this._forgetsLink(); // (o da pergunta está com o _answers: aqui, só o de quem saiu pelo Voltar)
       this._leaving = false;
       this._stores = null;
       if (this._parentSheet && this._closesSub()) return;

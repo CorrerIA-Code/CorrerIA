@@ -224,6 +224,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   /** O Descartar de uma janela que abriu de dentro de outra volta para a de baixo, como o X sem mudança. */
   _leaveDiscard() {
     if (!this._parentSheet) return super._leaveDiscard();
+    this._forgetsLink();
     this._leaving = false;
     return this._subDone();
   }

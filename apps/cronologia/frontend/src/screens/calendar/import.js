@@ -183,6 +183,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
   _leaveDiscard() {
     if (this._sheet !== "import") return super._leaveDiscard();
     const go = this._leaving;
+    this._forgetsLink();
     this._leaving = false;
     this._setForm({ mexeu: false });
     return typeof go === "function" ? go() : this._requestClose();

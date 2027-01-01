@@ -240,6 +240,19 @@ describe("1.151.0: ?novo=<tipo>&janela=1, only the window of the type, inside th
     assert.equal(app._leaving, true, "e ela ainda pergunta pelo que foi escrito");
   });
 
+  it("o link que espera lá, com o Aparelho mudado dentro da Nova rotina › Voltar na pergunta: só o Aparelho fecha, e o link é esquecido («continua»)", async () => {
+    const { app, cr } = await build();
+    app._setForm({ title: "Ligar a cafeteira" });
+    app._openDevice(app._form);
+    app._setForm({ aparelho: "Cafeteira da cozinha" });
+    cr.ordem({ novo: "fechar", link: true });
+    assert.match(draw(app).querySelector(".leave-box").textContent, /Salvar as mudanças\?/);
+    cr.ordem({ novo: "fechar" });
+    await waits(0);
+    assert.deepEqual([app._sheet, app._form.title, app._leaving], ["form", "Ligar a cafeteira", false]);
+    assert.deepEqual(cr.novos().at(-1), { novo: "continua", tipo: "rotina" });
+  });
+
   it("the question's Salvar saves; an order from another page or origin is not taken", async () => {
     const { app, cr } = await build();
     app._setForm({ title: "Trocar a lâmpada da garagem" });

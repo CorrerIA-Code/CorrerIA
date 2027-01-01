@@ -200,10 +200,16 @@ const hears = (c) => {
 const settles = async (c, ms) => (await settle(ms), hears(c));
 const question = (c) => (c.other && c.other.open && c.app._sheet === c.sheet ? c.other.asks : /^Salvar as mudanças\?/.test(textOf(c.app._renderLeave())));
 const closes = (app) => (APP_NAME === "memoria" ? app._sheetBack() : app._requestClose()); // o do toque fora e do Esc
+const link = (c) => {
+  if (!c.embedded) return void c.app._fromOutside(() => c.app.went++ || c.app._closeSheet());
+  c.waits = true;
+  here.order(c.app, { link: true });
+};
 const EXITS = {
   "o X, o toque fora e o Esc": (c) => (c.embedded ? here.order(c.app, { fora: true }) : closes(c.app)),
   "o Voltar": (c) => (c.embedded ? here.order(c.app, {}) : history.back()),
   "o Voltar que tira as duas entradas": (c) => history.go(-2),
+  "um link de fora": link,
 };
 /** As respostas à pergunta. fica: a pessoa continua na janela; lado: o link que esperava foi deixado de lado. */
 const ANSWERS = {
