@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.243.8
+
+- **Chegou em casa**: um horário de madrugada, como sexta até 01:00, vale para a noite escolhida, e não mais para a noite anterior.
+- **Conversa**: abrir outra conversa mantém os anexos à espera, como o texto escrito.
+
 ## 1.243.7
 
 - **Tema claro**: os ícones do tempo e do que é de hoje se leem em todas as cores.
