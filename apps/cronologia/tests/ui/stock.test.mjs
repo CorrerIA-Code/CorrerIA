@@ -1,5 +1,5 @@
 // tests/ui: «Quanto resta do remédio» na tela (stock-ui.js): o Tenho em casa do cadastro, a ficha, o Comprei mais e os Remédios acabando do Agora,
-// no app inteiro com a MockApi da prévia, e as Informações médicas quando o nome muda. A casa é a inventada (Aurora, Davi e Mimi).
+// no app inteiro com a MockApi da prévia, e as Informações médicas quando o nome ou quem toma muda. A casa é a inventada (Aurora, Davi e Mimi).
 import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -192,7 +192,7 @@ describe("o cadastro: Opções › Tenho em casa", () => {
 });
 
 // A informação de um remédio nunca aparece nem se salva no outro
-describe("as Informações médicas, quando o nome do remédio muda na janela", () => {
+describe("as Informações médicas, quando o nome do remédio ou quem toma muda na janela", () => {
   const INFO = { resumo: "Ajuda os ossos.", como_tomar: [], efeitos_colaterais: [], cuidados: [], interacoes: [] };
   async function withInfo(saved = {}) {
     const app = await open();
@@ -244,6 +244,55 @@ describe("as Informações médicas, quando o nome do remédio muda na janela", 
       await app._applyScope("future");
       assert.deepEqual(sent, want, title);
     }
+  });
+  // A de uma pessoa nunca aparece nem se salva para outra
+  const take = (app, name) => controls(app._whoField("Quem toma", { pets: true })).find((c) => c.text.endsWith(name)).on.click();
+  it("trocar só quem toma: a da Aurora sai, e volta com ela; a busca é com o perfil do novo", async () => {
+    const { app, sent, shown } = await withInfo();
+    app._app = ((real) => (k, d) => (k === "people" ? { Aurora: { perfil: "mulher" }, Mimi: { pet: true, perfil: "gato" } } : real.call(app, k, d)))(app._app);
+    const asked = [];
+    const fetched = app.api.medInfoFetch;
+    app.api.medInfoFetch = (p) => (asked.push([p.quem, p.perfil, p.pet]), fetched(p));
+    app.api.medInfoSave = async (p) => (sent.push([p.nome, p.quem, p.info.perfil]), { key: `${p.nome}|${p.quem}`, info: p.info });
+    app._openKindForm({ kind: "remedio" });
+    app._setForm({ title: "Zinco" });
+    take(app, "Aurora");
+    await app._fetchMedInfoForForm();
+    assert.match(shown(), /Sobre Zinco\..*Atualizar com a IA/);
+    take(app, "Mimi");
+    assert.doesNotMatch(shown(), /Sobre Zinco|Atualizar/);
+    assert.match(shown(), /Buscar com a IA/);
+    await app._saveMedInfoFromForm(app._form);
+    assert.deepEqual(sent, [], "nada da Aurora vai para a Mimi");
+    take(app, "Aurora");
+    assert.match(shown(), /Sobre Zinco\./, "de volta a ela, sem salvar");
+    take(app, "Mimi");
+    await app._fetchMedInfoForForm();
+    assert.deepEqual(asked, [["Aurora", "mulher", false], ["Mimi", "gato", true]]);
+    await app._saveKindForm();
+    await when(app, () => sent.length, "a informação salva");
+    assert.deepEqual(sent, [["Zinco", "Mimi", "gato"]]);
+  });
+  it("no Editar: vale a que já estava guardada para a nova pessoa; a de ninguém em especial não entra no lugar", async () => {
+    const of = (x) => ({ ...INFO, resumo: `A ${x}.` });
+    const { app, sent, shown } = await withInfo({ "calcio|aurora": of("da Aurora"), "calcio|mimi": of("da Mimi"), "calcio|": of("geral") });
+    const erased = [];
+    app.api.medInfoDelete = async (p) => (erased.push(p.key), {});
+    await edit(app, CALCIUM);
+    for (const [name, want] of [["Mimi", /A da Mimi\..*Atualizar com a IA/], ["Davi", /Informações médicas Buscar com a IA$/], ["Aurora", /A da Aurora\./]]) {
+      if (app._form.who !== name) take(app, name);
+      assert.match(shown(), want, name);
+      if (name !== "Aurora") assert.doesNotMatch(shown(), /da Aurora|geral/, name);
+    }
+    // salvar com a Mimi não regrava nada: a dela já estava guardada; o Apagar apaga a dela, e a da Aurora fica
+    take(app, "Mimi");
+    await app._saveMedInfoFromForm(app._form);
+    assert.deepEqual(sent, []);
+    await controls(app._renderMedInfoForm(app._form)).find((c) => c.aria === "Apagar informações médicas").on.click();
+    await when(app, () => /Buscar com a IA/.test(shown()), "sem a da Mimi");
+    assert.deepEqual(erased, ["calcio|mimi"]);
+    take(app, "Aurora");
+    assert.match(shown(), /A da Aurora\./);
   });
   it("o mesmo remédio: só a dose, os acentos ou as maiúsculas mudam; na dúvida, é outro", async () => {
     const { sameMedicine } = await import("../../frontend/src/screens/routines/medicine-info-ui.js");

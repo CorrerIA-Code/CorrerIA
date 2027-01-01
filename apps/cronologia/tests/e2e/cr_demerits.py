@@ -133,6 +133,14 @@ async def main():
         await a.locator(".sheet .btn", has_text="Apagar").click()
         await wait_for(lambda: [d["title"] for d in dms()] == ["Toalha molhada na cama"], "delete a demérito (marks stay)")
         check(any(e["kind"] == "demerito" for e in entries()), "earlier marks kept")
+        # no Relatório, o cartão Deméritos, com as medidas do Pontos por pessoa, que fica em cima dele
+        await a.evaluate("(el) => el._go('/relatorio')"); await a.locator("#cr-demeritos").wait_for()
+        report = await a.evaluate("""(el) => { const r = el.shadowRoot, ids = [...r.querySelectorAll('.rep-grid > .panel')].map((p) => p.id);
+          const size = (id) => { const p = r.querySelector(id), row = p.querySelector('.g-row'), box = p.getBoundingClientRect(), c = getComputedStyle(row);
+            return [box.left, box.width, row.getBoundingClientRect().height, c.fontSize, c.columnGap, p.scrollWidth <= p.clientWidth].join(); };
+          return { ids, text: r.querySelector('#cr-demeritos').innerText.replace(/\\s+/g, ' '), same: [size('#cr-demeritos'), size('#cr-pontos')] }; }""")
+        check("Toalha molhada na cama" in report["text"] and "no período." in report["text"] and report["ids"].index("cr-demeritos") == report["ids"].index("cr-pontos") + 1, f"Relatório: the Deméritos card, after the points ({report['text']!r}, {report['ids']})")
+        check(report["same"][0] == report["same"][1], f"Relatório: the same measures as Pontos por pessoa ({report['same']})")
         check(not errs, f"no page errors {errs}")
         await b.close()
 try:

@@ -30,8 +30,13 @@ export function sameMedicine(a, b) {
   return !!name && name === withoutDose(b || "");
 }
 
-/** As Informações médicas da janela, só enquanto o nome é o do remédio delas (medInfoFor): as de um nunca aparecem nem se salvam no outro. */
-export const medInfoOfForm = (f) => (f.medInfo && sameMedicine(f.title, f.medInfoFor) ? f.medInfo : null);
+const samePerson = (a, b) => foldText(a || "") === foldText(b || "");
+
+/**
+ * As Informações médicas da janela, só enquanto o nome é o do remédio delas (medInfoFor) e quem toma é a pessoa delas (medInfoWho): as de um nunca
+ * aparecem nem se salvam no outro.
+ */
+export const medInfoOfForm = (f) => (f.medInfo && sameMedicine(f.title, f.medInfoFor) && samePerson(f.who, f.medInfoWho) ? f.medInfo : null);
 
 const FREQ_TEXT = { diario: "Todo dia", alternado: "Dia sim, dia não", semana: "Dias da semana", intervalo: "A cada alguns dias", uma: "Só uma vez" };
 
@@ -41,6 +46,11 @@ export const MedInfoMixin = (Base) =>
       const map = this._medInfo || {};
       const k = medInfoKey(name, who);
       return map[k] || (who ? map[medInfoKey(name, "")] : null) || null;
+    }
+
+    /** As que a janela mostra: as dela ou, sem elas, as já guardadas deste remédio para quem está marcado (e só para ele: sem as de todos). */
+    _medInfoShown(f) {
+      return medInfoOfForm(f) || (this._medInfo || {})[medInfoKey(f.title, f.who || "")] || null;
     }
 
     /** Metadados de quem toma (pet e perfil salvo em Família). */
@@ -166,7 +176,7 @@ export const MedInfoMixin = (Base) =>
           this._setForm({ medBusy: false, medErr: msg });
           return this._showToast(msg);
         }
-        this._setForm({ medInfo: res.info, medInfoFor: name, medBusy: false, medErr: "" });
+        this._setForm({ medInfo: res.info, medInfoFor: name, medInfoWho: f.who || "", medBusy: false, medErr: "" });
         this._haptic("success");
       } catch (err) {
         const msg = err.message || "Não consegui buscar as informações.";
@@ -239,7 +249,8 @@ export const MedInfoMixin = (Base) =>
     /** Seção retraível Informações médicas no cadastro/edição do remédio. */
     _renderMedInfoForm(f) {
       const aiOn = this._aiOn && this._aiOn();
-      const info = medInfoOfForm(f);
+      const own = medInfoOfForm(f);
+      const info = this._medInfoShown(f);
       if (!aiOn && !info) return nothing;
       const meta = this._personMeta(f.who);
       const profile = meta.perfil || f.perfil || "";
@@ -255,8 +266,8 @@ export const MedInfoMixin = (Base) =>
                 busy,
                 onFetch: aiOn ? () => this._fetchMedInfoForForm() : null,
                 onDelete: () => {
-                  if (f.mode === "edit") this._deleteMedInfo(f.medInfoFor, f.who || "");
-                  this._setForm({ medInfo: null, medErr: "" });
+                  if (f.mode === "edit" || !own) this._deleteMedInfo(own ? f.medInfoFor : f.title, f.who || "");
+                  this._setForm({ medErr: "", ...(own ? { medInfo: null } : {}) });
                 },
               })
             : html`
