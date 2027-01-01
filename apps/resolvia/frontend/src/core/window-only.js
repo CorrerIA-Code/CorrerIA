@@ -5,7 +5,8 @@
 //   {novo: "salvo", tipo, nome?} depois de salvar e {novo: "fechou", tipo} quando ela fecha sem salvar ({erro: "tipo"}: um
 //   tipo que o app não tem). A ordem {novo: "fechar"} vem só dela, e é o Voltar do app: fecha o que abriu por último (a
 //   caixa de seleção, a câmera, a janela de dentro); na janela, com mudança, a pergunta «Salvar as mudanças?», e com a
-//   pergunta aberta, fecha sem salvar.
+//   pergunta aberta, fecha sem salvar. Com link: true, um link espera lá: a janela fecha inteira, ou vai o {novo: "continua"}
+//   quando a pessoa fica nela.
 // - Nenhuma entrada no histórico do navegador (o Voltar é do CorrerIA, que tem a entrada dele): o histórico do app (as
 //   janelas de dentro, as caixas do select-sheet.js, a câmera) fica na memória da página (historyInMemory).
 // - /novo/<tipo> (o caminho que o painel do Home Assistant passa, o deep-link.js): o app abre normal, com a janela de
@@ -99,7 +100,7 @@ export const DialogMixin = (Base) =>
     async _dialogStart() {
       const j = this._dialog;
       if (!j) return;
-      this._paraOrdens = listenCommands(() => this._dialogOrder(), this._janelaWin);
+      this._paraOrdens = listenCommands((order) => this._dialogOrder(order), this._janelaWin);
       if (!KINDS.includes(j.tipo)) {
         j.fase = "fim";
         this._dialogNotify({ novo: "fechou", tipo: j.tipo, erro: "tipo" });
@@ -133,12 +134,18 @@ export const DialogMixin = (Base) =>
       }
     }
 
-    /** {novo: "fechar"}: o Voltar do app; sem nada aberto, o fechou (de novo, o último aviso). */
-    _dialogOrder() {
+    /**
+     * {novo: "fechar"}: o Voltar do app; sem nada aberto, o fechou (de novo, o último aviso). link: lá, um link espera esta janela, que fecha inteira ou diz
+     * que a pessoa ficou nela ({novo: "continua"}).
+     */
+    _dialogOrder({ link = false } = {}) {
       const j = this._dialog;
+      j.link = link === true;
       if (j.salvando) return; // o salvo vem logo
       if (j.fase === "fim") return this._dialogNotify(j.ultimo);
       if (j.fase === "aberta" && this._sheet) {
+        if (j.link && !this._cam) return void this._fromOutside(() => this._closeSheet());
+        if (j.link) this._dialogStays(); // a câmera fecha antes, e a janela fica
         if (j.hist.pos > 0) this._janelaWin.history.back();
         else this._requestClose();
         return;
@@ -146,6 +153,11 @@ export const DialogMixin = (Base) =>
       j.fase = "fim";
       this._dialogNotify({ novo: "fechou", tipo: j.tipo });
       this.requestUpdate();
+    }
+
+    /** A pessoa fica nesta janela: quem espera ela fechar esquece o link. O último aviso continua a ser o do fim. */
+    _dialogStays() {
+      notify({ novo: "continua", tipo: this._dialog.tipo }, this._janelaWin);
     }
 
     /** O Adicionar e abrir outro também na janela do CorrerIA: cada um gravado avisa adicionado, e a janela fica aberta, limpa. */
@@ -169,7 +181,10 @@ export const DialogMixin = (Base) =>
       if (ok) {
         j.fase = "fim";
         this._dialogNotify(name ? { novo: "salvo", tipo: j.tipo, nome: name } : { novo: "salvo", tipo: j.tipo });
-      } else again();
+      } else {
+        again();
+        if (j.link) this._dialogStays();
+      }
       this.requestUpdate();
       return true;
     }

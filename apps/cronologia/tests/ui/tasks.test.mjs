@@ -330,6 +330,13 @@ describe("tasks: the card of the Agora", () => {
       assert.equal(a._rvq.alt, 240, "a mesma: nada muda");
       a._rvClose();
       assert.deepEqual(posts, [[{ novo: "fechar" }, "http://casa"]], "o X daqui pede o fechar à janela de lá");
+      // um link chega: a janela de lá pergunta, e a pessoa fica nela. O link é esquecido, e não abre quando ela salvar
+      let forgot = 0;
+      a._forgetsLink = () => forgot++;
+      a._rvClose({ link: true });
+      assert.deepEqual(posts.pop(), [{ novo: "fechar", link: true }, "http://casa"]);
+      send({ novo: "continua" });
+      assert.deepEqual([forgot, a._sheet], [1, "rvtodo"]);
       send({ novo: "salvo", nome: "Regar as plantas" });
       assert.equal(a._sheet, null);
       assert.equal(a.toasts.at(-1), "Tarefa salva no ResolvIA: Regar as plantas");

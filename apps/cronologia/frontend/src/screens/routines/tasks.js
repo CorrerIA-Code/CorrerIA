@@ -140,6 +140,7 @@ export const TasksMixin = (Base) =>
           this._rvMeasure(q);
         } else if (e.data.novo === "salvo") this._rvEnd(q, typeof e.data.nome === "string" ? e.data.nome.slice(0, 120) || t.summary : t.summary);
         else if (e.data.novo === "fechou") this._rvEnd(q, null);
+        else if (e.data.novo === "continua") this._forgetsLink();
       };
       window.addEventListener("message", this._rvOuvir);
       q.tempo = setTimeout(() => {
@@ -175,12 +176,15 @@ export const TasksMixin = (Base) =>
       }
     }
 
-    /** O X, o toque fora, o Esc e o Voltar: pede à janela do ResolvIA (ela fecha e avisa); antes do pronto, fecha direto. */
-    _rvClose() {
+    /**
+     * O X, o toque fora, o Esc e o Voltar: pede à janela do ResolvIA (ela fecha e avisa); antes do pronto, fecha direto. link: quem pede é um link que
+     * espera, e ela diz se a pessoa ficou («continua»).
+     */
+    _rvClose({ link = false } = {}) {
       const q = this._rvq;
       if (!q || q.fim || !q.pronto) return this._rvEnd(q || { fim: false }, null);
       const board = this.renderRoot && this.renderRoot.querySelector(".sheet-rv iframe");
-      if (board && board.contentWindow) board.contentWindow.postMessage({ novo: "fechar" }, location.origin);
+      if (board && board.contentWindow) board.contentWindow.postMessage({ novo: "fechar", ...(link === true ? { link } : {}) }, location.origin);
       else return this._rvEnd(q, null);
       return Promise.resolve();
     }

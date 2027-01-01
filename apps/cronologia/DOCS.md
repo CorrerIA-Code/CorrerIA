@@ -550,7 +550,7 @@ Em **Mais › Família**, no cartão **Dias fora**, ligue **Ninguém em casa** e
 - O Agora mostra o cartão das férias: até quando, em que dia estão, o que fica pausado e **Encerrar férias**.
 - Na volta, nada aparece como atrasado por causa dos dias fora.
 
-**No Google** e em outros calendários de fora, que avisam sozinhos, as férias mudam os compromissos de verdade. Cada rotina ou manutenção que se repete termina no dia antes e recomeça no primeiro dia dela depois da volta; o que vence nas férias vai para o dia da volta. Ao encerrar, cancelar ou mudar as datas, o CronologIA traz de volta os dias que deixaram de ser de férias. Fica de fora a rotina que se repete um número de vezes («10 vezes»), e o calendário local do Home Assistant não muda. A série nova é outro compromisso: uma mudança feita à mão num dia só da antiga não passa para ela. Se o calendário não deixar tirar um compromisso do dia de antes, o CronologIA desfaz o novo. Se nem isso der, o Agora diz «ficou em dois dias» e qual apagar, e o CronologIA tenta de novo a cada meia hora.
+**No Google** e em outros calendários de fora, que avisam sozinhos, as férias mudam os compromissos de verdade. Cada rotina ou manutenção que se repete termina no dia antes e recomeça no primeiro dia dela depois da volta; o que vence nas férias vai para o dia da volta. Ao encerrar, cancelar ou mudar as datas, o CronologIA traz de volta os dias que deixaram de ser de férias. Fica de fora a rotina que se repete um número de vezes («10 vezes»), e o calendário local do Home Assistant não muda. A série nova é outro compromisso: uma mudança feita à mão num dia só da antiga não passa para ela. Se o calendário não deixar tirar um compromisso do dia de antes, o CronologIA desfaz o novo. Se nem isso der, o Agora diz «ficou em dois dias» e qual apagar, e o CronologIA tenta de novo a cada meia hora. O CronologIA só apaga do calendário o que ele mesmo criou ou mudou de dia. Quando não tem certeza de qual é o dele, ele não mexe em nenhum, e o Agora diz o que ficou e em que dia.
 
 ### Voos nas férias
 
@@ -1406,7 +1406,9 @@ O que não pode ficar vazio tem a borda na cor do módulo: o nome (de um comprom
 
 Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o CronologIA pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
 
-Um link que chega com a janela aberta, de um aviso ou do CorrerIA, faz a mesma pergunta e abre depois da resposta.
+Um link que chega com a janela aberta, de um aviso ou do CorrerIA, faz a mesma pergunta e abre depois da resposta. Se você continuar editando, ele não abre.
+
+Numa janela aberta de dentro de outra, como o **Aparelho** da rotina, o **Descartar** volta para a janela de antes, com o que você já tinha escrito nela.
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 

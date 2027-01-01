@@ -72,9 +72,10 @@ export class HowTo {
     if (this.todas[src] && !this.todas[to]) this.put(to, this.todas[src]);
   }
 
-  /** As férias tiraram a série uid do calendário e a puseram de novo (integrations/away-calendar.js): o evento novo leva a folha. */
+  /** As férias tiraram o evento uid do calendário e o puseram de novo (integrations/away-calendar.js): o novo leva a folha, pelo uid dele, se já se sabe. */
   refeito(cal, uid, ev) {
     const f = this.todas[`${cal}|${uid}`];
+    if (f && ev.uid) return this.copia(`${cal}|${uid}`, `${cal}|${ev.uid}`);
     return f ? this.storeNew(cal, ev, f) : undefined;
   }
 }

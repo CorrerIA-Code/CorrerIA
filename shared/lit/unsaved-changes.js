@@ -85,8 +85,9 @@ export const StoreMixin = (Base) =>
     async _fromOutside(go) {
       if (this._asksItself()) {
         this._goAfter = go;
-        this._requestClose();
-        while (this._asksItself()) await waits(100);
+        this._requestClose({ link: true });
+        while (this._asksItself() && this._goAfter === go) await waits(100);
+        if (this._goAfter !== go) return; // a pessoa ficou na janela (_forgetsLink), ou outro link chegou
         await this._windowSettles();
         return this._goAfter === go ? this._fromOutside(go) : undefined; // outro link chegou enquanto isso: vale ele
       }
@@ -94,6 +95,15 @@ export const StoreMixin = (Base) =>
       if (this._hasChanged()) return this._askToSave(go);
       this._goAfter = null;
       go();
+    }
+
+    /**
+     * A pessoa ficou na janela: o link que esperava a resposta é esquecido, e não abre quando ela salvar, minutos depois. A janela que está dentro de outro
+     * módulo diz isso a ele ({novo: "continua"}), que esquece o dele.
+     */
+    _forgetsLink(go = this._goAfter) {
+      this._goAfter = null;
+      if (go && this._dialog) this._dialogStays();
     }
 
     /** O Descartar e o Salvar da pergunta. A janela fechou (ou a de baixo voltou): o link que esperava abre. Não deu para salvar: ela fica, e ele não. */
@@ -105,6 +115,7 @@ export const StoreMixin = (Base) =>
       if (!go) return;
       await this._windowSettles();
       if (!this._sheet || (parent && this._stores === parent.guarda)) await this._fromOutside(go);
+      else this._forgetsLink(go);
     }
 
     /** No popstate, quando o Voltar tirou a entrada da janela: true quando a janela fica (a pergunta aparece ou some). */
@@ -122,7 +133,7 @@ export const StoreMixin = (Base) =>
         return false;
       }
       this._guardaPula = true;
-      this._goAfter = null;
+      this._forgetsLink();
       this._leaving = true;
       history.forward();
       setTimeout(() => {
@@ -134,9 +145,11 @@ export const StoreMixin = (Base) =>
       return true;
     }
 
+    /** O Descartar: numa janela aberta de dentro de outra, só ela sai, e a de baixo volta com o que foi escrito nela. */
     _leaveDiscard() {
       this._leaving = false;
       this._stores = null;
+      if (this._parentSheet && this._closesSub()) return;
       this._closeSheet();
     }
 
@@ -151,7 +164,7 @@ export const StoreMixin = (Base) =>
       if (!this._leaving || !this._hasChanged()) return nothing;
       return html`<div class="leave-backdrop" @click=${(e) => {
         if (e.target === e.currentTarget) {
-          this._goAfter = null;
+          this._forgetsLink();
           this._leaving = false;
           this.requestUpdate();
         }
