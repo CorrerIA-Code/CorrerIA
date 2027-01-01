@@ -5,6 +5,8 @@ import { toIsoDay } from "../shared/dates.js";
 import { moreDays, fold, line, json, empty, err } from "./tool-values.js";
 import { NO_REPAIRS } from "./definitions.js";
 
+const REPAIRS_SHOWN = 60;
+
 export const RoomTools = (Base) => class extends Base {
   /** O cômodo ou o item cadastrado agora no InventarIA não está na última leitura: lê de novo, antes de dizer que não existe. */
   async getToKnow(a, on) {
@@ -100,7 +102,8 @@ export const RoomTools = (Base) => class extends Base {
     const itemList = this.c.store.consertos
       .map((c) => ({ nome: c.nome, oque: c.oque, equipamentos: names(c), data: c.data, valor: c.valor, garantia_ate: c.garantia, na_garantia: !!c.garantia && c.garantia >= today, tem_telefone: !!c.fone }))
       .filter((c) => (!q || fold([c.nome, c.oque, ...c.equipamentos].join(" ")).includes(q)) && (a.so_na_garantia !== true || c.na_garantia));
-    return json({ hoje: today, total: itemList.length, consertos: itemList.slice(0, 60) });
+    const older = itemList.length - REPAIRS_SHOWN;
+    return json({ hoje: today, total: itemList.length, ...(older > 0 ? { mais_antigos_fora_daqui: older } : {}), consertos: itemList.slice(0, REPAIRS_SHOWN) });
   }
 
   async storeFix(on, a) {
