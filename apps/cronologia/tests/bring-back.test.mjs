@@ -288,6 +288,14 @@ describe("o que não volta é dito, e nada é criado às cegas", () => {
     entered.mandar = async (m) => sendTheirs(m).then(() => Promise.reject(falls));
     const w = await restoreEvents(ofFile({ events: [sink()] }), entered);
     assert.deepEqual([w.voltaram, w.faltou], [1, []]);
+    // no meio de quatro: o segundo entrou sem resposta, e só os dois que não foram são ditos
+    const half = homeOf();
+    const sendsHalf = half.mandar;
+    let sentOnes = 0;
+    half.mandar = async (m) => sendsHalf(m).then(() => (++sentOnes === 2 ? Promise.reject(falls) : undefined));
+    const four = ofFile({ events: [sink(), sink({ uid: "q", summary: "Fogão" }), sink({ uid: "r", summary: "Quintal" }), sink({ uid: "s", summary: "Jardim" })] });
+    const x = await restoreEvents(four, half);
+    assert.deepEqual([x.voltaram, x.faltou], [2, [{ nome: "Casa", eventos: 2, motivo: "sem_resposta", quais: ["Quintal", "Jardim"] }]]);
   });
   it("o calendário que demora a mostrar o evento novo é lido de novo; o que não mostra, volta sem as chaves", async () => {
     const home = homeOf();
