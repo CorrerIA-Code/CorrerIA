@@ -1,5 +1,5 @@
 {
-  "bashOutputMaxChars": 12000,
+  "bashOutputMaxChars": 8000,
   "hooks": {
     "PreToolUse": [
       {
