@@ -686,6 +686,24 @@ class TestQuantity(_Screen):
         self.assertEqual(self.units("i-bola"), (1000, 100), "volta ao que era, e não à conta pela cotação")
         self.assertNotIn("aplicado_qtd", self.data()["lancamentos"][0])
 
+    def test_atualizar_saldos_pede_a_quantidade(self):
+        self.open_(base(bancos=BANKS, investimentos=[PAPER, CDB]))
+        self.js("""(() => {
+          T.openIA('invest', '', { saldos: true });
+          T.aiResult({ lancamentos: [], investimentos: [{ existente: 'i-bola', nome: 'Ação Bola', banco: 'Banco Azul',
+            tipo: 'acoes', valor: 1500, indexador: 'cdi_pct', taxa: 0, liquidez: 'diaria' }] });
+        })()""")
+        self.wait()
+        self.assertEqual((self.text('label[for="inv-qty-i-bola"]'), self.field_value('#inv-qty-i-bola')), ("Quantidade que fica", "150"))
+        self.type_in('#inv-qty-i-bola', '')
+        self.click('.dialog-footer [data-a="ia-salvar"]')
+        self.assertEqual(self.texts('.msg-error'), ["Coloque a quantidade."])
+        self.assertEqual(self.units("i-bola"), (1000, 100), "sem quantidade, não salva")
+        self.type_in('#inv-qty-i-bola', '148')
+        self.click('.dialog-footer [data-a="ia-salvar"]')
+        self.assertEqual(self.units("i-bola"), (1500, 148))
+        self.assertEqual(self.errors, [])
+
 
 class TestTransfer(_Screen):
     def transfer(self, d, id_="i-cdb"):

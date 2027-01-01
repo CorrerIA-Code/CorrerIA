@@ -22,6 +22,7 @@ import { fileAI, checkRepeated, ownerOf, aiSeen, buildAI, prepareCashReview } fr
 import { applyCashAI, applyInvestAI } from "./ai-review.js";
 import { contributionInvs } from "./entry-form-parts.js";
 import { assetsOn } from "./house-goods.js";
+import { startQuantities } from "./investment-quantity.js";
 import { openPay, statementByKey, mutPay, mutPayStatement, payStatement } from "./pay.js";
 import { finOn } from "./purchase-simulator.js";
 import { refundOn } from "./refunds.js";
@@ -389,6 +390,7 @@ export function markChatAction(mid, key) {
 }
 // os lançamentos e investimentos propostos passam pelo mesmo caminho da leitura por IA (conta, categoria, repetidos, parcelas)
 function chatAis(a) {
+  startQuantities();
   setAIS({ dica: a.g === 'investimentos' ? 'invest' : 'caixa', etapa: 'revisao', rec: 'off', arquivo: null, texto: '', erro: '', conta: '', cartao: false,
     situacao: 'auto', futuras: true, ouvido: '', saldos: false, pessoa: '', soInvest: false, so: '',
     itens: a.g === 'lancamentos' ? clone(a.lista).map(it => Object.assign({ marcado: true }, it)) : [],

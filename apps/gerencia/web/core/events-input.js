@@ -170,7 +170,12 @@ document.addEventListener('input', ev => {
   if (el.dataset.iav && AIS) { AIS.invs[+el.dataset.i][el.dataset.iav] = el.value; renderSheet(); return; }
   if (el.dataset.iae && AIS && AIS.edit) {
     const r = AIS.edit.r, k = el.dataset.iae;
-    if (k === 'valor') { r.valor = typeValue(el); return; }
+    if (k === 'valor') {
+      r.valor = typeValue(el);
+      const ex = r.existente && S.d.investimentos.find(i => i.id === r.existente);
+      if (ex) quantityMoved(ex, r.valor - todayValue(ex));
+      return;
+    }
     r[k] = el.value;
     // trocar o tipo traz o rendimento e a liquidez de costume; trocar o rendimento mostra ou esconde a taxa
     if (k === 'tipo') Object.assign(r, kindOf(el.value).p);

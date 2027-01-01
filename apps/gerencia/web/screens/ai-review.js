@@ -21,7 +21,7 @@ import { dayOfMonth, postToRecurring } from "./bill-emails.js";
 import { CH, attachChat, markChatAction, buildChat } from "./chat.js";
 import { BENEFIT_MODES, round2 } from "./entry-form-parts.js";
 import { setValue, buildInvForm } from "./investment-form.js";
-import { moveQuantity } from "./investment-quantity.js";
+import { followsQuote, missingQuantity, moveQuantity, quantityField, quantityOf } from "./investment-quantity.js";
 import { optionsField } from "./settings.js";
 import { NAME } from "../shared/text-sizes.js";
 
@@ -120,6 +120,12 @@ export async function saveAI(isOther) {
   const s = AIS, other = !!isOther && !s.saldos && !s.email && !s.chat;
   const ml = s.itens.filter(i => i.marcado), mi = s.invs.filter(i => i.marcado);
   if ((!ml.length && !mi.length) || s.subindo) return;  // Enquanto a imagem sobe, outro toque não vale
+  const qtyPairs = mi.map(it => {
+    const ex = it.existente && S.d.investimentos.find(i => i.id === it.existente);
+    return ex && followsQuote(ex) ? [ex, invDiff(it, ex)] : null;
+  }).filter(Boolean);
+  if (qtyPairs.length && missingQuantity(qtyPairs)) { renderSheet(); return; }
+  const qtys = new Map(qtyPairs.map(([ex, diff]) => [ex.id, quantityOf(ex, diff)]));
   // a imagem lida fica guardada com os investimentos salvos
   if (mi.length && s.arquivo && !s.arquivo.pdf && !s.arquivo.foto) {
     s.subindo = true;
@@ -132,7 +138,7 @@ export async function saveAI(isOther) {
   persist(d => {
     checkRepeated(d, s, ml, mi);
     if (ml.length) applyCashAI(d, ml);
-    if (mi.length) applyInvestAI(d, mi);
+    if (mi.length) applyInvestAI(d, mi, qtys);
   }, other ? ADDED : msg).then(ok => {
     if (!ok) return;
     if (other && AIS === s) {
@@ -189,6 +195,7 @@ export function applyCashAI(d, items) {
     S.d = before;
   }
 }
+const invDiff = (it, ex) => it.aporte > 0 && !(it.valor > 0) ? it.aporte : round2((+it.valor || 0) - todayValue(ex));
 // diferença entre o saldo que a IA leu e o valor de hoje do investimento: o aporte (ou o resgate, se for menos)
 function balanceDiff(it) {
   const ex = it.existente && S.d.investimentos.find(i => i.id === it.existente);
@@ -220,12 +227,13 @@ function investReview() {
         <div class="ai-item-x">
           <select class="inp ai-cat" data-iav="existente" data-i="${k}" aria-label="Investimento">${invBalanceOptions(it.existente)}</select>
           ${row ? html`<span class="ai-refresh">${row}</span>` : html`<span class="ai-refresh is-new">Novo investimento${newOwner(it) ? ` de ${asText(newOwner(it))}` : ''}${s.saldos || s.soInvest ? `, com ${brl(it.valor)}` : ''}</span>`}
+          ${it.marcado && ex && followsQuote(ex) ? quantityField(ex, invDiff(it, ex)) : ''}
           ${it.dup ? html`<span><em>Já foi salvo em outro aparelho</em></span>` : it.confianca === 'baixa' ? html`<span><em>Confira os números</em></span>` : ''}
           <button class="link" data-a="iai-revisar" data-i="${k}">${ic('edit', 'ic-s')}Revisar antes</button></div></div>`;
     })}</div>`;
 }
 const aiOwner = it => AIS.pessoa && AIS.pessoa !== 'meu' ? AIS.pessoa : AIS.pessoa === 'meu' ? '' : it.dono || '';
-export function applyInvestAI(d, items) {
+export function applyInvestAI(d, items, qtys) {
   const s = AIS, hj = iso(today());
   const photo = s.arquivo?.foto;
   {
@@ -233,8 +241,9 @@ export function applyInvestAI(d, items) {
       const ex = it.existente && d.investimentos.find(i => i.id === it.existente);
       if (ex) {
         // "apliquei 3 mil no CDB": a IA manda o aporte sem o saldo, e ele soma ao valor de hoje
+        const diff = invDiff(it, ex);
         const value = it.aporte > 0 && !(it.valor > 0) ? round2(todayValue(ex) + it.aporte) : it.valor;
-        if (it.aporte > 0 && !(it.valor > 0)) moveQuantity(ex, it.aporte);
+        if (followsQuote(ex)) moveQuantity(ex, diff, qtys && qtys.has(ex.id) ? qtys.get(ex.id) : undefined);
         setValue(ex, value, it.aporte > 0 && !(it.valor > 0) ? hj : it.data_valor || hj);
         if (!ex.vencimento && it.vencimento) ex.vencimento = it.vencimento;
         if (photo) ex.fotos = [...(ex.fotos || []), photo];
@@ -258,7 +267,7 @@ export function reviseInvestItem(k) {
 export function reviseItemHTML() {
   const r = AIS.edit.r, ex = r.existente && S.d.investimentos.find(i => i.id === r.existente), ix = idxOf(r.indexador);
   const value = html`<div class="form-field"><label for="iae-v">${ex ? 'Saldo de agora' : 'Valor de hoje'}</label><div class="prefix large"><span>R$</span><input id="iae-v" data-iae="valor" inputmode="numeric" .value=${valorVivo(r.valor ? NF2.format(r.valor) : '')} placeholder="0,00"></div>
-      ${ex ? html`<div class="help-text">${ex.nome}: ${brl(todayValue(ex))} hoje.</div>` : ''}</div>`;
+      ${ex ? html`<div class="help-text">${ex.nome}: ${brl(todayValue(ex))} hoje.</div>` : ''}</div>${ex ? quantityField(ex, invDiff(r, ex)) : ''}`;
   let body = value;
   if (!ex) body = html`<div class="form-field"><label for="iae-nome">Nome</label><textarea id="iae-nome" class="inp grow" rows="1" data-iae="nome" autocomplete="off" .value=${valorVivo(r.nome)}></textarea></div>
       ${value}

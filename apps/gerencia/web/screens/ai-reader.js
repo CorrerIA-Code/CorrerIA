@@ -17,10 +17,12 @@ import { asText, html, live, chunks, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { aiReview, reviseItemHTML } from "./ai-review.js";
 import { OPEN_ITEMS } from "./bank-form.js";
+import { startQuantities } from "./investment-quantity.js";
 import { NAME } from "../shared/text-sizes.js";
 
 export function openIA(mode, start, opts) {
   OPEN_ITEMS.delete('ia-fora');  // cada conferência começa com os pagamentos desconsiderados fechados
+  startQuantities();
   // a IA separa sozinha lançamentos (gastos, recebimentos, a pagar e a receber) e investimentos: não se escolhe antes.
   // Atualizar saldos (opts.saldos): uma listinha com o saldo de agora de cada investimento; o aporte é a diferença.
   setAIS({ dica: mode === 'invest' ? 'invest' : 'caixa', etapa: start === 'voz' ? 'voz' : 'entrada', rec: start === 'voz' ? 'starting' : 'off', arquivo: null, texto: '', itens: [], invs: [], erro: '', conta: '', cartao: false,
