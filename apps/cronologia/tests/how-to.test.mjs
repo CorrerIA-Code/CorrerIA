@@ -75,6 +75,8 @@ describe("Como se faz: o que fica guardado", () => {
     await f.como.refeito("calendar.casa", "a@x", ev);
     assert.deepEqual(f.store.data.folhas["calendar.casa|c"], FILTER, "as férias");
     assert.equal(f.como.refeito("calendar.casa", "sem folha", ev), undefined);
+    f.como.refeito("calendar.casa", "a@x", { ...ev, uid: "do-modulo" });
+    assert.deepEqual(f.store.data.folhas["calendar.casa|do-modulo"], FILTER, "com o uid do novo, sem procurar pelo nome: pode haver outro igual no mesmo dia");
   });
   it("o evento trocou de uid: a folha vai junto", () => {
     const data = { checks: {}, score: { entries: [], log: [] }, folhas: { [K]: FILTER, "calendar.casa|b": PLANTS } };

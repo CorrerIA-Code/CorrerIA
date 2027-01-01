@@ -370,6 +370,18 @@ describe("resumo", () => {
     assert.equal(r.calendario_padrao, "Casa (calendar.casa)");
     assert.equal(r.ferias, undefined);
   });
+  it("o que as férias deixaram em dois dias no calendário: o resumo diz qual sobra, como a tela", async () => {
+    const { read, home } = setup();
+    assert.equal((await read("resumo")).em_dois_dias, undefined);
+    home.sobras = () => [{ cal: "calendar.casa", nome: "Trocar o filtro", sai: "2026-11-09", fica: "2026-11-12" }];
+    const [x] = (await read("resumo")).em_dois_dias;
+    assert.deepEqual([x.nome, x.calendario, x.sobra_em, x.vale_em], ["Trocar o filtro", "Casa", "2026-11-09", "2026-11-12"]);
+    assert.match(x.porque, /não deixou tirar/);
+    home.sobras = () => ["dois", "um"].map((duvida) => ({ cal: "calendar.casa", nome: "Trocar o filtro", sai: "2026-11-12", fica: "2026-11-09", duvida }));
+    const { em_dois_dias: two, fora_do_dia: one } = await read("resumo");
+    assert.deepEqual([two.length, two[0].sobra_em, one.length, one[0].esta_em, one[0].vale_em], [1, "2026-11-12", 1, "2026-11-12", "2026-11-09"]);
+    for (const y of [two[0], one[0]]) assert.match(y.porque, /não tem certeza .* não mexe em nenhum/);
+  });
   it("vacation: said with its rule; maintenance paused; no placar or points with the placar off; doses marked and skipped", async () => {
     const { read, store } = setup({ app: { away: { from: "2026-11-01", to: "2026-11-06" }, score: { enabled: false, participants: [] }, default_calendar: "calendar.pessoal" } });
     store.setCheck("calendar.casa|vitd|20261102T080000", { by: "Beto", kind: "remedio" });
