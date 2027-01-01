@@ -33,6 +33,7 @@ describe("juntar: linhas diferentes ficam as duas", () => {
     assert.equal(doMerge("texto", "texto da Ana", "texto do Beto"), null);
     assert.equal(doMerge("a\nb\nc", "a\nc", "a\nb com mais\nc"), null, "Ana tirou a linha em que Beto escreveu");
     assert.equal(doMerge("☐ Pão", "☐ Pão francês", "☑ Leite"), null, "Beto marcou e trocou a linha toda");
+    for (const [ana, beto] of [["☑ Pão", "☐ Leite"], ["☐ Leite", "☑ Pão"]]) assert.equal(doMerge("☐ Pão", ana, beto), null, "um marcou o Pão e o outro o trocou por Leite: o Leite não nasce marcado");
     assert.equal(doMerge("a\nb", "um texto só no lugar", "a!\nb"), null, "Ana trocou tudo");
   });
 
@@ -124,6 +125,8 @@ describe("levaCursor: quem está escrevendo continua na mesma palavra", () => {
     ["a linha ganhou um começo", "bc| d", "xbc| d"],
     ["a linha dele saiu: a que ficou no lugar", "a\nb|\nc", "a\n|c"],
     ["saiu, e era a última", "a\nb|", "a|"],
+    ["outra pessoa trocou três linhas por duas, e a dele era a primeira", "a\nb|\nc\nd\ne", "a\nb| mais\noutra\ne"],
+    ["a mesma troca, e a dele era a última: a que ficou no lugar", "a\nb\nc\nd|\ne", "a\nb mais\noutra|\ne"],
     ["nada mudou", "a\n|b", "a\n|b"],
   ])
     it(name, () => {
