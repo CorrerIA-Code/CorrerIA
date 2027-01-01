@@ -62,6 +62,7 @@ docs/                o manual por assunto (topics), como criar um app novo (new-
 | Testar um app | `python3 tools/test.py <app> [unit\|visual] [filtro …] 2>&1 \| tail -n 60` |
 | Conferir os padrões, o tamanho dos arquivos, as cópias e estas instruções | `python3 tools/check.py` |
 | O mapa do código: cada arquivo, o que ele faz e onde está a função | `python3 tools/code_map.py <app> [palavra]` |
+| Procurar e ler só o pedaço que interessa, com tamanho certo | `python3 tools/peek.py <pasta ou arquivo> [palavra]` |
 | Publicar, esperar e conferir, com uma linha no fim (em segundo plano) | `python3 tools/publish.py [--pr texto.md]` |
 
 ## Vai mexer em quê → leia isto
@@ -71,6 +72,7 @@ As skills moram em `.agents/skills/<nome>/SKILL.md`. Muitas IAs abrem sozinhas; 
 
 | Em | Leia |
 |---|---|
+| Procurar ou abrir qualquer arquivo | `small-reads`: o caminho curto e quanto se pode ler |
 | Qualquer coisa num app | `apps/<app>/AGENTS.md`, que aponta a regra do assunto, e o `python3 tools/code_map.py <app> [palavra]` |
 | Qualquer código: os nomes, em inglês, e os comentários | `code-standards` |
 | Tela, janela, botão, lista, relatório, CSS | `ui-standards` |
@@ -116,8 +118,8 @@ mexer: `ui.md`, `ai.md`, `server.md`, `code.md`, `testing.md` ou `release.md`.
 
 ## Para gastar menos
 
-- `grep -n` antes de ler; leia em blocos de 100 a 300 linhas. Não leia inteiros o `CHANGELOG.md`, o `DOCS.md` nem um arquivo de
-  mais de 40 KB.
+- **Nada de leitura nem de procura grande.** No lugar do `grep` solto e de abrir o arquivo, o `python3 tools/peek.py`: `apps/<módulo> <palavra>` diz onde está, e `<arquivo> <palavra>`
+  mostra só as funções do assunto. Num conserto, até 3 procuras e 5 pedaços; passou disso, pare e pergunte. O caminho todo: a skill `small-reads`.
 - **Uma rodada, uma conversa.** A cada passo a conversa inteira é relida: é quase todo o gasto. No fim de uma rodada, ou perto de 200 mil tokens, a skill `handoff`.
 - **Saída comprida vai para um arquivo**, e na conversa fica o resumo: `comando > saida.txt 2>&1; tail -n 20 saida.txt`. Precisa de um trecho? `grep -n` no arquivo. Dos testes, só
   o fim da saída; de uma mudança grande, primeiro o `git diff --stat`.
