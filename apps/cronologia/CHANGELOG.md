@@ -5,7 +5,7 @@
 - **Deméritos no Relatório**: um cartão novo mostra todos os do período e quantas vezes cada um foi marcado, na página e no PDF.
 - **Informações médicas**: ao trocar o nome do remédio ou quem toma, as de antes saem da janela e não são salvas. Dá para buscar as novas.
 - **Informações médicas sem dono**: as guardadas sem dizer de quem são não aparecem mais num pet. Numa pessoa, vêm com um aviso e o botão para buscar as dela.
-- **Férias**: mudar um compromisso de dia não deixa mais dois na agenda. Se o calendário recusar, o **Agora** diz o que ficou e qual apagar.
+- **Férias**: nunca apagam um compromisso seu com o mesmo nome, e não deixam mais dois na agenda. Se o calendário recusar, ou na dúvida, o **Agora** diz o que ficou e em que dia.
 - **Calendário que não responde**: os Gráficos dizem qual é e até que dia contam.
 - **Contar os dias**: continua no compromisso adiado com o CronologIA desligado.
 - **Conversa**: um compromisso das 22:00 à 01:00 termina no dia seguinte, e o cartão diz isso antes de você confirmar.
@@ -14,6 +14,7 @@
 - **Nomes compridos**: aparecem inteiros nos Gráficos, no Relatório e no Extrato do placar.
 - **Ao abrir**: uma manutenção levada para o ResolvIA não some mais da lista por um instante.
 - **Link com uma janela aberta**: pergunta **Salvar as mudanças?** antes, e abre depois da resposta.
+- **Descartar** numa janela aberta de dentro de outra, como o **Aparelho** da rotina: volta para a de antes, com o que já estava escrito.
 - **Conversa**: recarregar a página com uma ação da IA no meio não deixa mais o cartão em "…". O botão volta.
 - **Memória da IA**: quando não carrega, o cartão diz por quê, com o **Tentar de novo**.
 - **Colar do Excel**: as células copiadas de uma planilha entram na **Conversa** como texto, não como imagem.
