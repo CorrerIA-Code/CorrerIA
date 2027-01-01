@@ -132,6 +132,14 @@ describe("as doses da viagem", () => {
     const [x] = account(l, BEACH, { estoque: { [medKey("Xarope", "Ana")]: { tem: 100 } } }).itens;
     assert.deepEqual([takeText(accountFrom(x, 0)), x.casa, x.un], ["16 doses", null, ""]);
   });
+  it("o remédio que mudou de medida: só contam as doses de hoje até o fim da reserva", () => {
+    const l = [...series("Xarope", { ate: "2027-01-09", dose: "1 colher" }), ...series("Xarope", { de: "2027-01-10", ate: "2027-03-31", dose: "5 ml" }), ...series("Xarope", { de: "2027-04-01", dose: "a gosto" })];
+    assert.deepEqual(carry(l, BEACH, 2), ["40 ml em 8 doses, e 10 de reserva"]);
+    // de 10 a 21 são 12 doses (60 ml), e a viagem com a reserva pede 50
+    const stock = { [medKey("Xarope", "Ana")]: { nome: "Xarope", quem: "Ana", tem: 100 } };
+    const c = accountFrom(account(l, BEACH, { estoque: stock }).itens[0], 2);
+    assert.deepEqual([homeText(c), missingTextList(c)], ["Em casa na saída: 40 ml", "Faltam 10 ml"]);
+  });
   it("cada pessoa e cada pet têm a sua linha; o que não é remédio não entra", () => {
     const l = [...series("Cálcio"), ...series("Cálcio", { quem: "Beto", dose: "2 comprimidos" }), ...series("Antipulgas", { quem: "Mel", dias: [6], dose: "1 pipeta" }), ...series("Dormir", { quem: "" }), ...series("Lavar a louça", { kind: "rotina" }), dose("  ", "2027-01-22", "08:00")];
     assert.deepEqual(account(l).itens.map((x) => [x.nome, x.quem, x.qtd, x.un]), [["Antipulgas", "Mel", 1, "pipeta"], ["Cálcio", "Ana", 8, "comprimido"], ["Cálcio", "Beto", 16, "comprimido"], ["Dormir", "", 8, "comprimido"]]);
@@ -170,6 +178,13 @@ describe("o que há em casa", () => {
     const l = series("Cálcio");
     const today = l.find((o) => o.start === at("2027-01-10", "08:00"));
     assert.equal(c(22, 2, l, { checks: { [today.key]: { by: "Ana" } } }).naSaida, 11);
+  });
+  it("a dose sem hora de hoje ainda sai de casa, e a da hora da saída já é da viagem", () => {
+    // de 10 a 21: 12 doses antes, nos dois casos
+    const whole = c(30, 0, series("Cálcio", { horas: [""] }));
+    assert.deepEqual([whole.antes, whole.naSaida, whole.leva], [12, 18, 8]);
+    const afternoon = c(20, 0, series("Cálcio", { horas: ["14:00"] }), { v: { start: "2027-01-22T14:00:00", end: "2027-01-24T11:00:00" } });
+    assert.deepEqual([afternoon.antes, afternoon.naSaida, afternoon.leva], [12, 8, 2]);
   });
   it("sem nada a tomar antes da saída, não se fala da saída", () => {
     const l = series("Cálcio", { de: "2027-01-22" });
@@ -235,6 +250,7 @@ describe("o que fica guardado", () => {
     assert.deepEqual([cleanSuitcases(null), cleanSuitcases([1]), cleanSuitcases("x")], [{}, {}, {}]);
     assert.equal(Object.keys(cleanSuitcases(Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`${CAL}|${i}`, right])))).length, 50);
     assert.deepEqual(BOOKINGS, [0, 1, 2, 3]);
+    assert.deepEqual([0, 30, 31, -1, 2.5].map((n) => cleanSuitcases({ fora: { ...right, reserva: n } }).fora.reserva), [0, 30, 2, 2, 2], "de 0 a 30 dias de reserva");
   });
   it("segue o compromisso quando o calendário troca o uid; as dos Dias fora ficam", () => {
     const d = dataFollows({ checks: {}, sent: {}, score: { entries: [], log: [] }, malas: { [`${CAL}|a`]: { ate: "x" }, [OUT_MARK]: { ate: "y" } } }, new Map([[`${CAL}|a`, { para: `${CAL}|b`, vezes: new Map() }]]));
