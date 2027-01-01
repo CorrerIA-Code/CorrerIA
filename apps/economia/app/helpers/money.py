@@ -121,13 +121,18 @@ def cost_of(total, v, n=1):
 
 
 def qty_price(p, n=0):
-    """O preço de uma loja na lista: o das unidades todas, quando o frete as junta (o total do list_data), ou o de uma. Com n, diz de quantas."""
+    """O preço de uma loja na lista: o das unidades todas (o total do list_data), ou o de uma, quando é uma só. Com n, diz de quantas."""
     return br_price(p.get("total") or p["preco"]) + (f" as {n} unidades" if n and p.get("total") else "")
 
 
 def unit_price(p, n=1):
-    """O preço de cada uma, com a parte dela do frete quando as unidades vão num pedido só."""
-    return round(p["total"] / n, 2) if p.get("total") else p["preco"]
+    """O preço de cada uma, com a parte dela do frete, que é um só no pedido (o eachOf da tela)."""
+    return half_up(half_up(p["total"] * 100) / n) / 100 if p.get("total") else p["preco"]
+
+
+def similar_txt(p):
+    """Num Parecido, diz que é um: a loja não tem o produto certo."""
+    return " de um parecido" if p.get("parecido") else ""
 
 
 # O Buscar o preço a cada, o Encontrar lojas a cada e o Procurar os benefícios a cada (comb_cada, lojas_cada e ben_cada), em dias; 0 é

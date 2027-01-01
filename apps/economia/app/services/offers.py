@@ -7,7 +7,7 @@ from data import config, export
 from helpers import dates, money, text_economia as text
 from matching import match, size, vocabulary
 from search import compare
-from services import popular_pharmacy, restock, shopping_list
+from services import cheapest, popular_pharmacy, restock, shopping_list
 from stores import direct as stores_direct, site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -22,47 +22,26 @@ def watched_before(ent, generated=None):
     return {r: day(t) for r, t in at.items() if t and last - t > 3600 and day(t) < day(last)}
 
 
-def prices_of_list(cfg, of):
-    """{nome normalizado: preços} dos itens da última busca, como a tela mostra: o item que entrou na lista (desde: a hora dos dados de então, novo
-    ou de volta do Histórico) só fica com o preço visto depois disso."""
-    since = {text.norm(config.name_of_item(i)): dates._when(i.get("desde")) for i in (cfg or {}).get("lista") or [] if isinstance(i, dict) and i.get("desde")}
-    out = {}
-    for i in (of or {}).get("lista") or []:
-        if not isinstance(i, dict):
-            continue
-        k, ps, d = text.norm(i.get("produto")), i.get("precos") or {}, since.get(text.norm(i.get("produto")))
-        if d:
-            seen_items = i.get("vistos") or {}
-            ps = {r: v for r, v in ps.items() if (dates._when((seen_items.get(r) or {}).get("em")) or 0) > d}
-        out[k] = ps
-    return out
-
-
 def totals_by_store(cfg, of, only_missing=False):
     """A conta da melhor loja (a do sensor e do Roteiro): [(rede, {itens, total, economia})], para cada loja física acompanhada, quantos
     itens da lista têm preço nela, quanto dá (com a quantidade; o clube só onde a pessoa é sócia) e a economia contra a média. Da que tem
-    mais itens e, entre elas, a de menor total. O preço à parte (um kit, o baixo demais, o sem tamanho) não conta, como na tela. only_missing: só o que falta
+    mais itens e, entre elas, a de menor total. O preço à parte e o Parecido não contam, como na tela (cheapest.right_ones). only_missing: só o que falta
     comprar, como no Roteiro; o sensor segue com a lista toda."""
-    info, is_tracking = export.followed_networks(cfg, of)
-    partners = set(cfg.get("clubes") or [])
-    price_values = prices_of_list(cfg, of)
-    aside = {text.norm(i.get("produto")): i["a_parte"] for i in (of or {}).get("lista") or [] if isinstance(i, dict) and isinstance(i.get("a_parte"), dict)}
+    book = cheapest.Prices(cfg, of)
     items = [(config.name_of_item(it), config.item_qty(it)) for it in cfg.get("lista") or [] if config.name_of_item(it)]
     if only_missing:
         missing = restock.left_to_buy(cfg)
         items = [x for x in items if text.norm(x[0]) in missing]
     by_store = {}
     for prod, q in items:
-        ps = {r: money.store_value(cfg, r, v, r in partners, info[r]["nome"]) for r, v in price_values.get(text.norm(prod), {}).items()
-              if is_tracking(r) and info[r]["cat"] != "online" and r not in aside.get(text.norm(prod), {})}
-        ps = {r: v for r, v in ps.items() if v}
-        media = sum(ps.values()) / len(ps) if ps else 0
-        for r, v in ps.items():
-            t = by_store.setdefault(r, {"itens": 0, "total": 0.0, "economia": 0.0})
+        rows = [r for r in cheapest.right_ones(book.ranked(prod, q)) if not r["online"]]
+        media = sum(r["total"] for r in rows) / len(rows) if rows else 0
+        for r in rows:
+            t = by_store.setdefault(r["rede"], {"itens": 0, "total": 0.0, "economia": 0.0})
             t["itens"] += 1
-            t["total"] += v * q
-            t["economia"] += (media - v) * q
-    return sorted(by_store.items(), key=lambda kv: (-kv[1]["itens"], kv[1]["total"], text.norm(info[kv[0]]["nome"]))), len(items), info
+            t["total"] = round(t["total"] + r["total"], 2)
+            t["economia"] += media - r["total"]
+    return sorted(by_store.items(), key=lambda kv: (-kv[1]["itens"], kv[1]["total"], text.norm(book.info[kv[0]]["nome"]))), len(items), book.info
 
 
 def list_offers(cfg, of):
@@ -242,25 +221,27 @@ def _list_bases(of):
 
 SEPARATE_TXT = {"tamanho": "sem tamanho no nome, à parte", "kit": "parece caixa ou kit, à parte", "baixo": "baixo demais, à parte",
                "confira": "muito diferente do outro preço, à parte", "novo": "site novo, fora do mais barato"}
+SIMILAR_TXT = "é um parecido, não o produto da lista"
 
 
-def _prices_row(data, of):
+def _prices_row(data, of, extent):
     """«Arroz 5 kg (na lista, 5 kg), da busca de 12/12/2026: Solaris R$ 24,90 (R$ 4,98 por kg); Lume R$ 26,00 (R$ 5,20 por kg,
-    de 10/12)»: cada loja com o preço por medida, o dia em que foi vista quando não é o da busca e o porquê do à parte."""
-    extent = _list_bases(of).get(text.norm(data["produto"]))
+    de 10/12)»: cada loja com o preço por medida, o dia em que foi vista quando não é o da busca e o porquê do à parte ou do Parecido. Com mais de uma
+    unidade, o de cada uma e o de todas: «Amazon R$ 9,00 cada, R$ 27,00 as 3 unidades»."""
     ent = next((i for i in (of or {}).get("lista") or [] if isinstance(i, dict) and text.norm(i.get("produto")) == text.norm(data["produto"])), {})
     info = export.followed_networks({}, of)[0] if ent.get("vistos") else {}
     day = {text.norm(info[r]["nome"]): dates.day_of(v.get("em")) for r, v in (ent.get("vistos") or {}).items() if r in info and isinstance(v, dict)}
     general = dates.day_of((of or {}).get("gerado_em"))
-    parts = []
+    parts, n = [], data["quantidade"]
     for p in data["precos"][:8]:
-        d = day.get(text.norm(p["loja"])) or ""
-        extra = [SEPARATE_TXT.get(p["a_parte"], "à parte") if p.get("a_parte") else by_measure_txt(p["preco"], extent),
-                 f"de {dates.br_date(d)[:5]}" if dates.data_ok(d) and d != general else None]
+        d, one = day.get(text.norm(p["loja"])) or "", money.unit_price(p, n)
+        extra = [SEPARATE_TXT.get(p["a_parte"], "à parte") if p.get("a_parte") else by_measure_txt(one, extent),
+                 SIMILAR_TXT if p.get("parecido") else None, f"de {dates.br_date(d)[:5]}" if dates.data_ok(d) and d != general else None]
         extra = [x for x in extra if x]
-        parts.append(f'{p["loja"]} {money.br_price(p["preco"])}' + (f" ({', '.join(extra)})" if extra else ""))
+        parts.append(f'{p["loja"]} {money.br_price(one)}' + (f" cada, {money.qty_price(p, n)}" if p.get("total") else "") + (f" ({', '.join(extra)})" if extra else ""))
     when = dates._when_search(of) or "da última busca"
-    return f'{data["produto"]} (na lista' + (f", {size_txt(extent)}" if extent else "") + f"), {when}: " + "; ".join(parts) + "."
+    amount = f", {n} unidades" if n > 1 else ""
+    return f'{data["produto"]} (na lista' + (f", {size_txt(extent)}" if extent else "") + amount + f"), {when}: " + "; ".join(parts) + "."
 
 
 def _for_you(cfg, offers, in_list):

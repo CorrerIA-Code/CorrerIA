@@ -14,7 +14,7 @@ from flyers import aggregators
 from helpers import dates, money, text_economia as text
 from integrations import postal_code, web
 from search import brands
-from services import allergy, fuel, offers, official_tables, restock, tastes
+from services import allergy, cheapest, fuel, offers, official_tables, restock, tastes
 import settings
 import contextlib
 from shared import browser_agent
@@ -162,16 +162,13 @@ def rate_columns():
 
 
 def _medicine_prices(cfg, of):
-    """{nome normalizado: {rede: (o preço do produto, sem o frete; o nome da loja)}}: as lojas acompanhadas, sem os preços à parte."""
-    info, is_tracking = export.followed_networks(cfg, of)
-    partners = set(cfg.get("clubes") or [])
-    aside = {text.norm(i.get("produto")): i["a_parte"] for i in of.get("lista") or [] if isinstance(i, dict) and isinstance(i.get("a_parte"), dict)}
-    out = {}
-    for k, ps in offers.prices_of_list(cfg, of).items():
-        for r, v in ps.items():
-            t = money.store_value(cfg, r, v, r in partners, info[r]["nome"]) if is_tracking(r) and not (aside.get(k) or {}).get(r) else None
-            if t:
-                out.setdefault(k, {})[r] = (round(t - ((money.shipping_ok(v.get("frete")) or 0) if isinstance(v, dict) else 0), 2), info[r]["nome"])
+    """{nome normalizado: {rede: (o preço do produto, sem o frete; o nome da loja)}}: as lojas acompanhadas, sem os preços à parte e sem os Parecidos, que
+    são outro remédio (a loja não cobra acima do máximo por ele)."""
+    book, out = cheapest.Prices(cfg, of), {}
+    for k, ent in book.found.items():
+        for r in book.ranked(ent.get("produto")):
+            if not r.get("a_parte") and not r.get("parecido"):
+                out.setdefault(k, {})[r["rede"]] = (r["sem_frete"], r["loja"])
     return out
 
 
