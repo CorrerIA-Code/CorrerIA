@@ -165,6 +165,23 @@ def screen(b, w, h, theme_name):
     sheet.locator(".sheet-actions .btn.primary").click(); pg.wait_for_timeout(700)
     r = rule_def(name)
     check((r.get("tipo"), r.get("cada"), r.get("dia")) == ("meses", 6, 10), f"{tag}: a regra de seis em seis meses ({r})")
+    # ---- o X pergunta: na janela, com a repetição mudada; nas Opções, antes de parar de repetir
+    edits(name)
+    mode("Todo mês")
+    sheet.locator(".sheet-head .icon-btn[aria-label=Fechar]").click(); pg.wait_for_timeout(300)
+    check(a.locator("#leave-t").inner_text() == "Salvar as mudanças?", f"{tag}: o X com a repetição mudada pergunta")
+    a.locator(".leave-discard").click(); pg.wait_for_timeout(400)
+    check(sheet.count() == 0 and rule_def(name).get("tipo") == "meses", f"{tag}: Descartar deixa a repetição de antes")
+    goes("/config/opcoes")
+    stop = a.locator("#repeat .row", has_text=name).locator("[aria-label='Parar de repetir']")
+    stop.scroll_into_view_if_needed(); stop.click(); pg.wait_for_timeout(400)
+    check(sheet.locator("h3").inner_text().strip() == "Parar de repetir?" and rule_def(name).get("tipo") == "meses", f"{tag}: o X das Opções pergunta antes")
+    photo("repete-parar")
+    sheet.locator(".btn", has_text="Cancelar").click(); pg.wait_for_timeout(400)
+    check(sheet.count() == 0 and rule_def(name).get("tipo") == "meses", f"{tag}: Cancelar deixa a repetição")
+    stop.click(); pg.wait_for_timeout(400)
+    sheet.locator(".btn.primary").click(); pg.wait_for_timeout(700)
+    check(sheet.count() == 0 and not rule_def(name) and finds(name), f"{tag}: confirmado, para de repetir, e a tarefa fica")
 
     # ---- Adiar, no cartão Atrasados
     afternoon = f"Levar o carro {w}"

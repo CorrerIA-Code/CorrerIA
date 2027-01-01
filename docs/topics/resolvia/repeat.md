@@ -29,7 +29,7 @@ Exemplo: «Passar pano» com **3 dias**. Você conclui no domingo, e ele volta c
 
 - Funciona também se você concluir pela Alexa, pela tela do Home Assistant ou por automação.
 - Se as concluídas forem apagadas antes da hora, a tarefa é criada de novo. Desmarcar a tarefa antes da hora cancela a volta daquela vez. Apagar uma tarefa pendente remove a repetição.
-- Todas as repetições aparecem embaixo da chave, com a lista e quando cada uma volta; o **X** para de repetir. As próximas voltas ficam em **Voltam sozinhas**, no Agora, com Controlar prazos ligado.
+- Todas as repetições aparecem embaixo da chave, com a lista e quando cada uma volta; o **X** para de repetir, com uma pergunta antes. As próximas voltas ficam em **Voltam sozinhas**, no Agora, com Controlar prazos ligado.
 - No CronologIA, as tarefas aparecem por frequência: as de todo dia primeiro, e as que não se repetem por último.
 - Desligar a chave só pausa: nada volta sozinho até você ligar de novo. Para tirar todas, toque em **Apagar** embaixo da chave. As tarefas continuam nas listas.
 - Repetições pausadas que sobraram de antes aparecem no mesmo lugar, com o botão **Apagar**.

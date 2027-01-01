@@ -2,7 +2,7 @@
 import { html, nothing, repeat, live } from "../../vendor/lit-all.min.js";
 import { label } from "../../../rootfs/app/services/repeat-types.js";
 import { themePicker, colorPicker } from "../shared/look.js";
-import { PALETTE, colorById, colorVars, plural, timeSlots, numberOnly, failedMsg } from "../helpers/util.js";
+import { PALETTE, colorById, colorVars, plural, timeSlots, numberOnly, failedMsg, clip, taskOrItem } from "../helpers/util.js";
 import { icon } from "../helpers/icon.js";
 import { hasHA } from "../shared/basics.js";
 import { THEME_KEY, store } from "../core/keys.js";
@@ -172,12 +172,26 @@ export const SettingsScreen = (Base) => class extends Base {
                               <div class="label">${r.summary || r.match}</div>
                               <div class="hint">${l.name} · ${label(r)}${!on ? " · pausada" : r.reopen_at ? ` · ${this._returnOf(r)}` : ""}</div>
                             </button>
-                            <button class="icon-btn" style="color:var(--rv-muted)" aria-label="Parar de repetir" @click=${() => this._setRule(r.entity_id, { uid: r.uid, summary: r.match || r.summary, days: null })}>${icon("x")}</button>
+                            <button class="icon-btn" style="color:var(--rv-muted)" aria-label="Parar de repetir" @click=${() => this._confirmStopsRule(r, l)}>${icon("x")}</button>
                           </div>`;
                         })}</div>`
                       : html`<div class="row"><div class="hint" style="white-space:normal">Nenhuma tarefa se repete. Abra uma tarefa e escolha em Repete.</div></div>`}
                   </div></div>`}
             </div>`;
+  }
+
+  /** O X de uma repetição: a tarefa fica, e só ela sabia de quanto em quanto tempo voltava; por isso a pergunta antes. */
+  _confirmStopsRule(r, l) {
+    this._openSheet("confirm", {
+      title: "Parar de repetir?",
+      text: `“${clip(r.summary || r.match, 60)}” continua em ${clip(l.name, 28)}, mas não volta mais ${taskOrItem(l, "sozinha depois de concluída", "sozinho depois de concluído")}.`,
+      label: "Parar de repetir",
+      icon: "repeat",
+      run: () => {
+        this._closeSheet();
+        return this._setRule(r.entity_id, { uid: r.uid, summary: r.match || r.summary, days: null });
+      },
+    });
   }
 
   _confirmClearRules() {

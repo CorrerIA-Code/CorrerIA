@@ -179,11 +179,14 @@ describe("Avisar o que vence hoje", () => {
 
 describe("Repetição", () => {
   const RULES = [{ entity_id: "todo.mercado", uid: "1", summary: "Comprar gás", days: 30 }, { entity_id: "todo.mercado", uid: "2", match: "Trocar o filtro", days: 90, reopen_at: "2026-12-31" }];
-  it("cada uma abre a lista dela, e o X para de repetir", () => {
+  it("cada uma abre a lista dela, e o X pergunta antes de parar de repetir", async () => {
     const p = new Panel({ _L: LISTS, _rules: RULES }), v = p._renderRulesPanels();
     assert.match(text(v), /Tarefas que se repetem 2.*Comprar gás Mercado.*Trocar o filtro Mercado .* volta amanhã/);
     click(v, /^Comprar gás/);
     controls(v).filter((c) => c.aria === "Parar de repetir")[0].on.click();
+    assert.deepEqual([p.sheets, p._form.title, p._form.label, p.went.length], [["confirm"], "Parar de repetir?", "Parar de repetir", 1], "nada mudou ainda");
+    assert.equal(p._form.text, "“Comprar gás” continua em Mercado, mas não volta mais sozinha depois de concluída.");
+    await p._form.run();
     assert.deepEqual(p.went, [["/lista/todo.mercado"], ["todo.mercado", { uid: "1", summary: "Comprar gás", days: null }]]);
   });
   it("sem nenhuma, diz onde escolher; desligada e vazia, só a chave", () => {
