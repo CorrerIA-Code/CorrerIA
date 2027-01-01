@@ -13,7 +13,8 @@
 - **Trazer compromissos**: pergunta antes de fechar quando você corrigiu algo na revisão.
 - **Nomes compridos**: aparecem inteiros nos Gráficos, no Relatório e no Extrato do placar.
 - **Ao abrir**: uma manutenção levada para o ResolvIA não some mais da lista por um instante.
-- **Link com uma janela aberta**: pergunta **Salvar as mudanças?** antes, e abre depois da resposta.
+- **Link com uma janela aberta**: pergunta **Salvar as mudanças?** antes. Se você continuar editando, ele é esquecido; se chegar durante um **Salvar**, abre quando ele termina.
+- **Voltar do celular** numa janela aberta de dentro de outra, como o **Aparelho**, a **Vacina** ou o **Documento**: pergunta antes de perder o que você escreveu, e a de baixo continua como estava.
 - **Descartar** numa janela aberta de dentro de outra, como o **Aparelho** da rotina: volta para a de antes, com o que já estava escrito.
 - **Conversa**: recarregar a página com uma ação da IA no meio não deixa mais o cartão em "…". O botão volta.
 - **Memória da IA**: quando não carrega, o cartão diz por quê, com o **Tentar de novo**.
