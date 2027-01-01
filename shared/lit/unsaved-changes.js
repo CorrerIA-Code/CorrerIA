@@ -27,6 +27,9 @@ export const storeStyles = `
   .leave-box .leave-save { background: var(--action, #1a7f37); border: 0; color: #fff; }
 `;
 
+// o que a janela põe no formulário enquanto grava
+const SAVING = ["saving", "busy", "adding", "prepBusy"];
+
 const waits = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const signal = (f, keys) => JSON.stringify(keys.map((k) => (f ? f[k] : undefined)));
 
@@ -34,7 +37,7 @@ export const StoreMixin = (Base) =>
   class extends Base {
     /** Ao abrir uma janela: guarda o que estava no formulário (só as janelas com Salvar). */
     _storeOpened() {
-      this._goAfter = null;
+      this._leaving = false;
       const f = this._form;
       if (!this._sheet || !f || !this._storeSave(this._sheet)) {
         this._stores = null;
@@ -42,7 +45,6 @@ export const StoreMixin = (Base) =>
       }
       const keys = Object.keys(f).filter((k) => !SCREEN_ONLY.test(k));
       this._stores = { sheet: this._sheet, chaves: keys, sinal: signal(f, keys) };
-      this._leaving = false;
     }
 
     /** Mudou algo na janela aberta desde que ela abriu. */
@@ -70,8 +72,14 @@ export const StoreMixin = (Base) =>
       this.requestUpdate();
     }
 
-    /** A pergunta aparece. go: o link de fora que espera a resposta. */
-    _askToSave(go = null) {
+    /** O Salvar da janela aberta foi e ainda não voltou. */
+    _isSaving() {
+      const f = this._form;
+      return !!(this._sheet && f && this._storeSave(this._sheet) && SAVING.some((k) => f[k]));
+    }
+
+    /** A pergunta aparece. go: o link de fora que espera a resposta (ou o que já esperava o Salvar). */
+    _askToSave(go = this._goAfter) {
       this._goAfter = go;
       this._leaving = true;
       this.requestUpdate();
@@ -95,20 +103,27 @@ export const StoreMixin = (Base) =>
       for (let i = 0; i < 20 && !settled(); i++) await waits(30);
     }
 
-    /** Um link de fora (o Home Assistant, o CorrerIA) que troca de tela. go o abre: na hora, ou depois da resposta se algo não foi salvo. */
+    /**
+     * Um link de fora (o Home Assistant, o CorrerIA) que troca de tela. go o abre: na hora ou, se algo não foi salvo, depois da resposta, do Salvar que já
+     * tinha ido ou da janela de outro módulo. Vale o último que chegou.
+     */
     async _fromOutside(go) {
-      if (this._asksItself()) {
-        this._goAfter = go;
-        this._requestClose({ link: true });
-        while (this._asksItself() && this._goAfter === go) await waits(100);
-        if (this._goAfter !== go) return; // a pessoa ficou na janela (_forgetsLink), ou outro link chegou
-        await this._windowSettles();
-        return this._goAfter === go ? this._fromOutside(go) : undefined; // outro link chegou enquanto isso: vale ele
+      const turn = (this._linkTurn = (this._linkTurn || 0) + 1);
+      this._goAfter = go;
+      if (this._asksItself()) this._requestClose({ link: true });
+      else if (!this._isSaving()) {
+        if (!this._hasChanged() && this._parentChanged()) this._closesSub(); // a de baixo volta, com o que foi escrito nela
+        if (!this._hasChanged()) {
+          this._goAfter = null;
+          return go();
+        }
+        this._askToSave(go);
       }
-      if (!this._hasChanged() && this._parentChanged()) this._closesSub(); // a de baixo volta, com o que foi escrito nela
-      if (this._hasChanged()) return this._askToSave(go);
-      this._goAfter = null;
-      go();
+      // deixado de lado (_forgetsLink), respondido (_answers) ou com outro mais novo, este não abre mais
+      const mine = () => this._linkTurn === turn && this._goAfter === go;
+      while (mine() && (this._asksItself() || this._isSaving() || this._asking())) await waits(100);
+      if (mine()) await this._windowSettles();
+      if (mine()) return this._fromOutside(go);
     }
 
     /**
@@ -126,8 +141,8 @@ export const StoreMixin = (Base) =>
       const parent = this._parentSheet;
       this._goAfter = null;
       await answer();
-      if (!go) return;
-      await this._windowSettles();
+      if (go) await this._windowSettles();
+      if (!go || this._goAfter) return; // um link mais novo chegou enquanto isso: vale ele
       if (!this._sheet || (parent && this._stores === parent.guarda)) await this._fromOutside(go);
       else this._forgetsLink(go);
     }
@@ -143,7 +158,6 @@ export const StoreMixin = (Base) =>
         this._stores = null;
         return false;
       }
-      this._forgetsLink();
       this._leaving = true;
       return this._entryReturns();
     }

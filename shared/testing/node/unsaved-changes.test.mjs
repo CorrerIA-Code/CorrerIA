@@ -316,7 +316,7 @@ describe("guarda: o link de fora (o Home Assistant, o CorrerIA) com a janela abe
     assert.deepEqual([went, app._sheet, app._form], [[], "form", { title: "B" }]);
   });
 
-  it("a mudança está na janela de baixo: ela volta e pergunta", () => {
+  it("a mudança está na janela de baixo: ela volta e pergunta", async () => {
     const { app, went, writes, link } = open();
     writes();
     app._parentSheet = { sheet: "form", form: app._form, guarda: app._stores };
@@ -329,6 +329,9 @@ describe("guarda: o link de fora (o Home Assistant, o CorrerIA) com a janela abe
     link();
     assert.deepEqual([went, app._sheet], [[], "form"]);
     assert.match(question(app), /^Salvar as mudanças\?/);
+    tap(app, "Descartar");
+    await settled();
+    assert.deepEqual(went, [["buscar", null]]);
   });
 
   it("a janela de outro módulo pergunta por ela: o link espera ela fechar, e vale o último", async () => {

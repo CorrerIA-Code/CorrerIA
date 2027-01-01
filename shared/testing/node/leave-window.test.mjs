@@ -52,7 +52,7 @@ const HERE = {
       },
       order: (app, d) => app._dialogOrder(d),
       saves: (app) => app._dialogSave(),
-      saved: (app) => app._dialogSaved(true, "Regar", () => {}),
+      saved: (app, ok) => app._dialogSaved(ok, "Regar", () => {}),
       back: (app) => ((app._stores = null), app._sheetBack()),
     };
   },
@@ -104,14 +104,21 @@ class App extends with_(StoreMixin, here.host, here.inner || none, NavigationMix
   _importPop = () => false;
   _photoPop = () => false;
   _inHA = () => true;
-  /** O Salvar das janelas: diz que está gravando, espera o servidor e fecha. */
+  /** O Salvar das janelas: diz que está gravando, espera o servidor e fecha, continua limpa (o Adicionar e abrir outro) ou fica, se não deu. */
   async _save() {
     const mine = this._stores;
-    this._setForm({ busy: "salvar" });
-    if (this._dialog && here.saves) here.saves(this);
-    await null;
+    if (this.silent) this.silent = false; // uma janela que não diz que está gravando
+    else this._setForm({ busy: "salvar" });
+    if (this._dialog && here.saves && !this.another) here.saves(this);
+    const how = await (this.server || Promise.resolve("vai"));
     if (this._stores !== mine) return;
+    if (how === "falha") {
+      this._setForm({ busy: "" });
+      if (this._dialog && here.saves) here.saved(this, false);
+      return;
+    }
     this.saves.push(this._form.nome);
+    if (how === "outro") return this._openSheet("rotina", { nome: "", busy: "" });
     if (this._parentSheet) return here.back(this);
     this._closeSheet();
     if (this._dialog) here.saved(this, true);
@@ -300,5 +307,94 @@ for (const [kind, embedded] of PLACES) {
         });
       }
     }
+  });
+}
+
+for (const [kind, embedded] of PLACES.filter(([k]) => !k.startsWith("outro"))) {
+  describe(`um link que chega durante um Salvar, com ${nameOf(kind, embedded)}`, () => {
+    /** O Salvar já foi, e o servidor ainda não respondeu; responde(como) diz o que houve. */
+    const saving = async (how = {}) => {
+      const c = await open(kind, true, embedded);
+      c.app.server = new Promise((ok) => (c.replies = (x) => ((c.app.server = null), ok(x))));
+      Object.assign(c.app, how);
+      if (how.asked) {
+        EXITS["o X, o toque fora e o Esc"](c);
+        await settles(c);
+        taps(c, "Salvar");
+      } else void c.app._save();
+      await settles(c, 300);
+      link(c);
+      await settles(c);
+      assert.deepEqual([c.app._sheet, c.app.went], [c.sheet, 0], "a janela e o link esperam o Salvar");
+      return c;
+    };
+    const opensNow = async (c) => {
+      await settles(c);
+      if (c.parent) assert.equal(question(c), true, "a de baixo ainda pergunta por ela");
+      else assert.deepEqual([c.app._sheet, c.app.went], [null, 1], "salvou, e o link abriu");
+      await leavesAll(c);
+      assert.equal(c.app.went, 1, "uma vez só");
+      assert.deepEqual(c.app.saves, ["Regador", ...(c.parent ? ["Regar a horta"] : [])]);
+    };
+
+    it("salvou: não pergunta no meio, e o link abre quando ele termina", async () => {
+      const c = await saving();
+      assert.equal(question(c), false);
+      c.replies("vai");
+      await opensNow(c);
+    });
+
+    for (const name of Object.keys(ANSWERS)) {
+      it(`não deu para salvar: a janela fica, e a pergunta vale; ${name}`, async () => {
+        const c = await saving();
+        c.replies("falha");
+        await settles(c);
+        assert.deepEqual([c.app._sheet, c.app._form.nome, question(c), c.app.went], [c.sheet, "Regador", true, 0]);
+        await responds(c, name, true);
+      });
+    }
+
+    it("salvou pela pergunta do X: o link que chegou no meio abre", async () => {
+      const c = await saving({ asked: true });
+      c.replies("vai");
+      await opensNow(c);
+    });
+
+    it("a janela que não diz que está gravando: a pergunta aparece no meio, some quando ela fecha, e o link abre", async () => {
+      const c = await saving({ silent: true });
+      assert.equal(question(c), true);
+      c.replies("vai");
+      await opensNow(c);
+    });
+
+    if (!embedded) {
+      it("o X no meio pergunta, e o Salvar que já tinha ido fecha a janela: o link abre", async () => {
+        const c = await saving();
+        closes(c.app);
+        await settles(c);
+        assert.equal(question(c), true);
+        c.replies("vai");
+        await opensNow(c);
+      });
+
+      it("dois links: vale o último", async () => {
+        const c = await saving();
+        const last = [];
+        c.app._fromOutside(() => last.push(c.app._sheet));
+        await settles(c);
+        c.replies("vai");
+        await settles(c);
+        await leavesAll(c);
+        assert.deepEqual([c.app.went, last], [0, [null]]);
+      });
+    }
+
+    if (kind === "sozinha")
+      it("o Adicionar e abrir outro: salvou, e o link abre no lugar da janela limpa", async () => {
+        const c = await saving({ another: true });
+        c.replies("outro");
+        await settles(c);
+        assert.deepEqual([c.app._sheet, c.app.went, c.app.saves], [null, 1, ["Regador"]]);
+      });
   });
 }

@@ -140,11 +140,12 @@ export const DialogMixin = (Base) =>
      */
     _dialogOrder({ link = false, fora: outside = false } = {}) {
       const j = this._dialog;
+      const isOpen = j.fase === "aberta" && !!this._sheet;
+      if (link === true && isOpen && !this._cam) return void this._fromOutside(() => this._closeSheet()); // com um Salvar a meio, depois dele
       j.link = link === true;
       if (j.salvando) return; // o salvo vem logo
       if (j.fase === "fim") return this._dialogNotify(j.ultimo);
-      if (j.fase === "aberta" && this._sheet) {
-        if (j.link && !this._cam) return void this._fromOutside(() => this._closeSheet());
+      if (isOpen) {
         if (j.link) this._dialogStays(); // a câmera fecha antes, e a janela fica
         if (outside === true && this._asking()) return this._staysEditing();
         if (j.hist.pos > 0) this._janelaWin.history.back();
