@@ -192,6 +192,7 @@ class IBoughtThePrice(IBought):
                 (dict(preco_pago="11,00", quantidade=2), "Pago: R$ 11,00 por 2, R$ 5,50 cada (Mercado Solaris).", 5.5, 11.0),
                 (dict(preco_cada=4.99, quantidade="12"), "Pago: R$ 59,88 por 12, R$ 4,99 cada (Mercado Solaris).", 4.99, 59.88),
                 (dict(preco_pago=6, quantidade=1), "Pago: R$ 6,00 (Mercado Solaris).", 6.0, 6.0),
+                (dict(preco_cada="0,25", quantidade=2), "Pago: R$ 0,50 por 2, R$ 0,25 cada (Mercado Solaris).", 0.25, 0.5),
                 # o vendido por peso: a quantidade em quilos
                 (dict(preco_pago=7.27, quantidade=1.215), "Pago: R$ 7,27 por 1,215 kg, R$ 5,98 o quilo (Mercado Solaris).", 5.98, 7.27),
                 (dict(preco_cada=39.9, quantidade="0,532"), "Pago: R$ 21,23 por 0,532 kg, R$ 39,90 o quilo (Mercado Solaris).", 39.9, 21.23),

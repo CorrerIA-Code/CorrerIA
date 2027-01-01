@@ -137,6 +137,16 @@ class Sell(Base):
         self.assertEqual(self.store.delete_sold(v["id"])["id"], v["id"])
         self.assertEqual(self.store.sold(), [])
 
+    def test_o_dia_da_venda_ate_hoje_com_um_de_folga(self):
+        """O dia é o do celular de quem vende: o de hoje e o de amanhã valem (o fuso); depois disso, é o futuro."""
+        with mock.patch.object(S, "news_today", lambda: date(2040, 1, 15)):
+            for day, stays in (("", "2040-01-15"), ("2040-01-15", "2040-01-15"), ("2040-01-16", "2040-01-16")):
+                with self.subTest(day=day):
+                    self.assertEqual(self.store.sell_item(self.it["id"], 10, day, "Ana")["soldAt"], stays)
+                    self.store.unsell_item(self.it["id"])
+            self.assertApiError(400, self.store.sell_item, self.it["id"], 10, "2040-01-17", "Ana", msg_part="futuro")
+        self.assertIsNotNone(self.item(self.it["id"]))
+
     def test_desfazer_sem_o_comodo_ou_com_o_numero_ocupado(self):
         a = self.it
         other = self.store.create_items([{"room": a["room"], "name": "Vizinho de exemplo"}], "Ana")[0]

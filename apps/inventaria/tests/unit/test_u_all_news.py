@@ -511,6 +511,7 @@ class Group(UnitBase):
 
     def test_sem_codigo_junta_pelo_nome(self):
         self.assertEqual(self.key("Smart TV 55 polegadas"), self.key("TV smart de 55 polegadas preta"), "noutra ordem, com a cor e a palavra de ligação")
+        self.assertEqual(self.key("Smart TV 55 polegadas"), self.key("SMART TV  55 Polegadas"), "nem a maiúscula nem o espaço a mais contam")
         self.assertEqual(self.key("Caixas de som Bluetooth"), self.key("Caixa de som Bluetooth"))
         self.assertNotEqual(self.key("Smart TV 55 polegadas"), self.key("Smart TV 43 polegadas"))
 

@@ -66,6 +66,12 @@ class Verdict(Base):
         self.assertEqual(r["veredito"], "bom", "pela mediana daqui (30), não pela web (25)")
         self.assertEqual(r["hist"], {"media": 30.0, "dias": 3, "menor": 29.0}, "sem o de mais de 6 meses nem o de outro tamanho")
         self.assertEqual(r["texto"], "R$ 25,00: abaixo do que o EconomIA viu (R$ 30,00, a mediana de 3 dias); na web, de R$ 20,00 a R$ 30,00, em geral R$ 25,00.")
+        h = S.read_json(S.DAY_PRICES, {})
+        h["café vale 500 g"]["dias"]["2026-10-22"] = [60.0, "Mercado Brisa"]
+        S.write_json(S.DAY_PRICES, h)
+        self.assertEqual(self.pb(price=25)["hist"], {"media": 30.5, "dias": 4, "menor": 29.0}, "com 4 dias, o meio entre o 2º e o 3º (30 e 31): um dia caro não puxa")
+        del h["café vale 500 g"]["dias"]["2026-10-22"]
+        S.write_json(S.DAY_PRICES, h)
         self.answers(Err(500, "falhou"))
         S.today_br = lambda: "2026-11-20"
         r = self.pb(price=33)

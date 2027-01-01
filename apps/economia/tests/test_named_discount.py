@@ -20,6 +20,14 @@ class DiscountByName(unittest.TestCase):
         self.assertEqual(S.discount_pct(cfg, "r-x", "Loja Ruim"), 0, "fora de 0,5 a 50, nada")
         self.assertEqual(S.store_value(cfg, "r-azul", 10.0, name="Mercado Azul Exemplo"), 9.5)
 
+    def test_o_desconto_sai_do_produto_e_nao_do_frete(self):
+        S = self.S
+        cfg = {"descontos": {"r-azul": {"pct": 10}, "r-no-limite": {"pct": 50}, "r-pouco": {"pct": 0.5}, "r-passou": {"pct": 51}}}
+        self.assertEqual(S.store_value(cfg, "r-azul", {"preco": 100, "frete": 20}), 110, "10% de 100, e o frete de 20 inteiro")
+        self.assertEqual(S.store_value(cfg, "r-azul", {"preco": 100}), 90, "sem dizer o frete, nada a somar")
+        self.assertEqual(S.store_value(cfg, "r-azul", {"preco": 100, "clube": 80, "frete": 20}, partner=True), 92, "10% do preço do clube (80) e o frete")
+        self.assertEqual([S.store_value(cfg, r, 100) for r in ("r-no-limite", "r-pouco", "r-passou", "r-sem")], [50, 99.5, 100, 100], "de 0,5% a 50%")
+
     def test_a_ferramenta_com_uma_loja_que_a_busca_nao_trouxe(self):
         S = self.S
         cfg = {"cep": "00000-000", "raio_km": 2, "categorias": ["mercados"], "lista": []}

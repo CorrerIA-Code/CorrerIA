@@ -369,6 +369,10 @@ class WhereShown(Base):
         self.assertEqual([S.end_txt(self.item(x["id"])) for x in (self.milk, self.stale, self.coffee, self.salt, self.store.data["items"][-1])],
                          ["vence em 15/12", "venceu em 06/12", "até 30/12", "", "acabou em 05/12"])
         self.assertEqual(S.end_txt({"validade": day(300)}), f"vence em {S.br_day(day(300))}", "com o ano, quando não é este")
+        for src, last, after in (({"validade": TODAY}, "vence em 10/12", "venceu em 09/12"), ({"dur": 5, "durAt": f"{day(-5)}T08:00:00"}, "até 10/12", "acabou em 09/12")):
+            self.assertEqual(S.end_txt(src), last, "no último dia ainda vale")
+            was = {k: day(-6) if k == "durAt" else day(-1) if k == "validade" else v for k, v in src.items()}
+            self.assertEqual(S.end_txt(was), after, "no dia seguinte, já passou")
         for photos in ("0", "1"):
             h = mock.Mock()
             S.r_report_pdf(h, {"consumiveis": ["1"], "fotos": [photos], "itens": ["0"]})

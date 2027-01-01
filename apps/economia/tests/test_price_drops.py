@@ -1,5 +1,7 @@
 """O que é uma baixa de preço, de quanto em quanto tempo ela vem, a frase e o Dá para esperar (com a última compra e a Reposição, ou o Dura até do
 InventarIA), no estado da página e nas ferramentas. Preços inventados."""
+import random
+import statistics
 import sys
 import unittest
 from datetime import date, timedelta
@@ -66,6 +68,38 @@ class Account(unittest.TestCase):
             v[0] = round(v[0] * (1 - (date.fromisoformat(TODAY) - date.fromisoformat(d)).days * 0.001), 2)
         self.assertEqual((B.account(ps, TODAY)["cada"], B.account(ps, TODAY)["vezes"]), (42, 6))
 
+    def test_o_normal_de_cada_dia_e_a_mediana_de_90_dias(self):
+        """A mesma conta feita de outro jeito: em cada dia, a mediana de todos os preços de 90 dias antes a 90 depois."""
+        draw = random.Random(7)
+        ps = [(date.fromisoformat(day(n)), draw.choice((9.9, 12.5, 14, 20, 31))) for n in range(400, 0, -1) if draw.random() < 0.6]
+        by_hand = [statistics.median(p for d, p in ps if abs((d - at).days) <= 90) for at, _ in ps]
+        self.assertEqual(B._usual(ps), by_hand)
+
+    def test_o_primeiro_e_o_ultimo_dia_da_baixa(self):
+        self.assertTrue(B.account(series([126, 84, 42, 0]), TODAY)["agora"], "baixou hoje")
+        self.assertTrue(B.account(series([130, 88, 46, 4]), TODAY)["agora"], "hoje é o 5º e último dia")
+        b = B.account(series([173, 131, 89, 47, 5]), TODAY)
+        self.assertEqual((b["agora"], b["ultima"]), (False, day(5)), "acabou ontem")
+
+    def test_o_intervalo_torto_nao_e_ritmo(self):
+        """Três em cada quatro intervalos têm de ser parecidos: com dois de 40 dias, um de 90 ou um de 15 já tira o ritmo."""
+        self.assertIsNone(B.account(series([205, 165, 125, 35]), TODAY), "40, 40 e 90 dias")
+        self.assertIsNone(B.account(series([130, 90, 50, 35]), TODAY), "40, 40 e 15 dias")
+        self.assertEqual(B.account(series([205, 165, 125, 85, 35], until=229), TODAY)["cada"], 40, "40, 40, 40 e 50")
+
+    def test_a_ultima_ha_mais_de_um_intervalo(self):
+        b = B.account(series([176, 134, 92, 50]), TODAY)
+        self.assertEqual((b["cada"], b["ultima"], b["proxima"]), (42, day(50), day(8)), "atrasada, mas ainda no ritmo: conta do começo da última")
+
+    def test_uma_busca_de_vez_em_quando(self):
+        """Duas buscas seguidas com o preço baixo, com 10 dias entre elas: é a mesma baixa."""
+        b = B.account(series([210, 150, 90, 30], lasts=20, step=10, until=240), TODAY)
+        self.assertEqual((b["cada"], b["vezes"], b["ultima"]), (60, 4, day(30)))
+
+    def test_o_que_custa_centavos_e_a_baixa_de_8_por_cento(self):
+        self.assertEqual(B.account(series([161, 119, 77, 35], normal=0.9, low=0.6), TODAY)["cada"], 42)
+        self.assertEqual(B.account(series([161, 119, 77, 35], normal=25, low=23), TODAY)["cada"], 42, "de 25 para 23: 8%, o «Bom» do Esse preço está bom?")
+
     def test_o_que_esta_estragado_fica_fora(self):
         ps = series([161, 119, 77, 35])
         ps.update({"ontem": [5], "2026-02-30": [5], day(-3): [5, "amanhã"], day(3): ["caro"], day(4): 7, day(5): [], day(6): [True], day(7): [-1]})
@@ -124,6 +158,9 @@ class InServer(RouteList):
         self.assertFalse(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], "acaba um dia antes da próxima")
         self.coffee([self.d(20)], rep=False)
         self.assertFalse(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], "sem a Reposição, não se sabe quanto dura")
+        for before, can_wait in ((43, False), (44, True)):  # comprado de 23 em 23 dias, a próxima é daqui a 3; de 24 em 24, daqui a 4
+            self.coffee([self.d(before), self.d(20)])
+            self.assertIs(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], can_wait, "quem acaba em até 3 dias não espera")
         self.coffee([self.d(29), self.d(15)])
         self.assertFalse(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], "pelo ritmo das compras, acaba amanhã")
 

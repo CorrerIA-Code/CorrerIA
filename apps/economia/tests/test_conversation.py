@@ -214,6 +214,15 @@ class Conversation(Scenario):
         self.assertIn("20% em Colgate", t, "com muitos cupons das lojas, o que a pessoa guardou ficava de fora")
         self.assertIn("Cupons válidos (16):", t)
 
+    def test_o_cupom_vale_ate_o_ultimo_dia(self):
+        """O da loja e o que a pessoa guardou: o que vence hoje ainda vale; o de ontem, não."""
+        import copy
+        of = copy.deepcopy(OFFERS)
+        of["categorias"][0]["cupons"] = [{"rede": "sol", "status": "confirmado", "beneficio": f"Da loja {d}", "valido_ate": d} for d in ("2026-11-01", TODAY)]
+        self.config(categorias=["mercados"], lista=[], cupons_meus=[{"id": d, "rede": "sol", "beneficio": f"Guardado {d}", "valido_ate": d} for d in ("2026-11-01", TODAY)])
+        self.offers(of)
+        self.assertEqual([k["beneficio"] for k in self.S._live_offers(self.S.load_config(), of)[1]], [f"Da loja {TODAY}", f"Guardado {TODAY}"])
+
     def test_cupons_e_historico_cortados_dizem_quantos(self):
         S = self.S
         hist = [{"produto": f"Coisa {i:02d}", "compras": ["2026-10-01"], "saiu": "2026-10-02"} for i in range(20)]

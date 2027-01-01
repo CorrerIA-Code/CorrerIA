@@ -51,7 +51,9 @@ class Accounts(unittest.TestCase):
         self.assertEqual(K.clean({"id": "k-azul", "bilhete": True}, [], before, TODAY)["bilhete"], "2026-12-27")  # saiu do GerencIA: continua
         for empty in ("", None, {}, {"id": ""}, 3):
             self.assertEqual(K.clean(empty, has, before, TODAY), {})
-        for bad in ("k-outro", {"id": "k-azul", "em": "2027-01-30"}, {"id": "k-azul", "em": "ontem"}, {"id": "k-azul", "em": "1999-01-01"}):
+        for at in ("2026-12-27", "2026-12-28"):  # hoje, e um dia de folga para o relógio do celular
+            self.assertEqual(K.clean({"id": "k-azul", "em": at}, has, None, TODAY), {**A, "em": at})
+        for bad in ("k-outro", {"id": "k-azul", "em": "2026-12-29"}, {"id": "k-azul", "em": "2027-01-30"}, {"id": "k-azul", "em": "ontem"}, {"id": "k-azul", "em": "1999-01-01"}):
             with self.assertRaises(ValueError):
                 K.clean(bad, has, None, TODAY)
         self.assertEqual(K.clean({**A, "bilhete": "2026-12-01"}, None, None, TODAY), {**A, "bilhete": "2026-12-01"})  # o Desfazer
@@ -105,6 +107,7 @@ class InServer(UnitBase):
         it = self.new_entry(warranty="2027-03-10", card={"id": "k-azul", "em": "2026-03-10"})
         self.assertEqual(it["card"], {**A, "em": "2026-03-10", "ate": "2028-03-10"})
         self.assertEqual((S.warranty_until(it), S.ticket_missing(it), S.warranty_days(it, TODAY)), ("2027-03-10", True, 73))
+        self.assertEqual([S.ticket_missing(it, date(2027, 3, d)) for d in (10, 11)], [True, False], "no último dia da do fabricante ainda dá para emitir")
         it = self.store.update_item(it["id"], {"card": {"id": "k-azul", "bilhete": True}}, "Ana")
         self.assertEqual((S.warranty_until(it), S.ticket_missing(it), it["card"]["bilhete"], it["card"]["em"]), ("2028-03-10", False, "2026-12-27", "2026-03-10"))
         self.assertEqual(it["warranty"], "2027-03-10")  # a do fabricante fica como foi escrita

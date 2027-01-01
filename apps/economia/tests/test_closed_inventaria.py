@@ -504,6 +504,9 @@ class BoughtThere(Scenario):
         self.assertEqual(S.restock_since({k: v for k, v in self.rep().items() if k != "origem"}), "2026-05-01", "o item da pessoa não olha o InventarIA")
         text = S.use_tool("repor_dias", {"item": "Creme de mãos", "dias": 1}, "CorrerIA")
         self.assertIn("volta a cada 183 dias: a próxima em 01/05/2027", text)
+        self.inv.consumables = [dict(CREAM, dura_ate="2027-05-01")]  # 180 dias de 02/11/2026
+        S.consumiveis_inventaria()
+        self.assertEqual((S.restock_since(self.rep()), S.restock_next(self.rep())), (TODAY, "2027-05-02"), "comprado hoje: já conta de hoje, e sai do Para repor")
 
     def test_o_mesmo_item_com_outro_nome_la_aparece_uma_vez(self):
         S = self.S

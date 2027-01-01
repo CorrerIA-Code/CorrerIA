@@ -40,6 +40,15 @@ class SameBill(Scenario):
         self.assertIn("Café Lume (na lista, 3 unidades), da busca de 02/11/2026: Amazon R$ 9,00 cada, R$ 27,00 as 3 unidades; "
                       "Mercado Sol R$ 10,00 cada, R$ 30,00 as 3 unidades.", self.S.use_tool("preco", {"produto": COFFEE}, "Claude"))
 
+    def test_a_loja_que_nao_diz_o_frete(self):
+        """Sem o frete escrito, as 3 unidades são 3 vezes o preço, sem tirar nem somar um frete que ninguém disse."""
+        self.config(lista=[{"produto": COFFEE, "qtd": 3}], categorias=["online"])
+        self.offers({"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [category("online", [("onli-a", "Loja A", None), ("onli-b", "Loja B", None)])],
+                     "lista": [{"produto": COFFEE, "precos": {"onli-a": {"preco": 11}, "onli-b": {"preco": 10, "frete": 6}}}]})
+        i = self.S.list_data()[0][0]
+        self.assertEqual({p["loja"]: p["total"] for p in i["precos"]}, {"Loja A": 33, "Loja B": 36})
+        self.assertEqual((i["mais_barato"]["loja"], i["economia"]), ("Loja A", 1), "3 reais nas 3")
+
     def test_uma_unidade_fica_como_era(self):
         i = self.prepared()[COFFEE]
         self.assertEqual(i["mais_barato"], {"loja": "Mercado Sol", "tipo": "Mercado", "preco": 10})

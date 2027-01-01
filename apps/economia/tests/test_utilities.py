@@ -48,7 +48,23 @@ class Numbers(Base):
         self.assertEqual(S.total_value({"preco": 10, "frete": 5}), 15)
         self.assertEqual(S.total_value({"preco": 10, "clube": 8}), 10, "sem ser sócio, vale o preço normal")
         self.assertEqual(S.total_value({"preco": 10, "clube": 8}, partner=True), 8)
+        self.assertEqual(S.total_value({"preco": 10, "clube": 12}, partner=True), 10, "o do clube mais caro que o normal: o sócio paga o normal")
+        self.assertEqual(S.total_value({"clube": 8}, partner=True), 8, "a loja que só diz o do clube")
         self.assertIsNone(S.total_value({"frete": 5}))
+
+    def test_a_porcentagem_de_uma_oferta(self):
+        pct = lambda src, by: self.S._pct({"preco_normal": src, "preco_oferta": by})  # noqa: E731
+        self.assertEqual([pct(100, 20), pct(60, 45), pct("R$ 9,90", "R$ 6,60")], [80, 25, 33])
+        self.assertEqual([pct(None, 20), pct(20, 20), pct(20, 25)], [0, 0, 0], "sem o preço normal, ou sem baixar, não há desconto")
+
+    def test_as_medidas_numa_unidade_comum(self):
+        """O preço por quilo, por litro ou por unidade sai daqui: um fator errado troca a loja mais barata."""
+        per_measure = {("L", 500): (500, "l lt litro litros"), ("L", 0.5): (500, "ml"), ("kg", 500): (500, "kg"), ("kg", 0.5): (500, "g gr"),
+                       ("un", 500): (500, "un und unid unidade unidades"), ("m", 500): (500, "m metro metros")}
+        for (unit, how_much), (n, written) in per_measure.items():
+            for u in written.split():
+                with self.subTest(u=u):
+                    self.assertEqual(self.S.measurement(n, u), (how_much, unit))
 
     def test_inteiro_texto_data(self):
         S = self.S
