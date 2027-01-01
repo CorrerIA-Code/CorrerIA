@@ -96,9 +96,11 @@ describe("mesada: quando o placar fecha", () => {
     pointList("Davi", 1, at(2026, 10, 28));
     await house.rollover();
     await flushPromises();
+    const said = () => log.lines.filter((l) => String(l).includes("Mesada: O GerencIA não respondeu.")).length;
+    assert.equal(said(), 1);
     await house.mesada.submit();
     assert.equal(store.data.score.mesadas.length, 1);
-    assert.equal(JSON.stringify(log).split("Mesada: O GerencIA não respondeu.").length <= 2, true, "o mesmo erro, uma vez no registro");
+    assert.equal(said(), 1, "o mesmo erro, uma vez no registro");
     g.falha = null;
     assert.equal(await house.mesada.submit(), true);
     assert.deepEqual([store.data.score.mesadas.length, g.pedidos.at(-1)[2].valor], [0, 5.5]);
