@@ -76,7 +76,7 @@ class Search(Scenario):
         of = S.read_json(S.OFFERS)
         item_list = {i["produto"]: i for i in of["lista"]}
         cox = item_list["Coxinha da asa"]
-        self.assertEqual(cox["precos"]["merc-giassi"], {"preco": 21.9, "obs": "Coxinha 1 kg"}, "o preço do site vale mais que o da busca na web")
+        self.assertEqual(cox["precos"]["merc-giassi"], {"preco": 21.9, "obs": "Coxinha 1 kg", "nome": "Coxinha da Asa de Frango Resfriada Kg"}, "o preço do site vale mais que o da busca na web")
         self.assertEqual(cox["precos"]["merc-mercado-mar"], {"preco": 23.5, "clube": 22.9})
         self.assertEqual((cox["vistos"]["merc-giassi"]["via"], cox["vistos"]["merc-mercado-mar"]["via"]), ("site", "web"))
         self.assertEqual(S.total_value(item_list["Café Pilão 500 g"]["precos"]["merc-giassi"]), 19.9)

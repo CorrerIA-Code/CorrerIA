@@ -101,6 +101,6 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 O EconomIA lê o que vocês marcaram no InventarIA com **Amei** e **Odiei**. Ligue **Consumíveis do InventarIA** em **Mais › Configurações › Opções › Reposição**.
 
 - **Amados**: o item parecido ganha o coração, o porquê e a conta contra o mais barato: «O que vocês amam sai R$ 5,49 (Mercado Solaris), 17% a mais que o mais barato: R$ 4,69.»
-- **Odiados**, um produto ou uma marca: nunca são sugeridos. Se o item da lista já diz a marca odiada, ele continua: foi você que pediu.
+- **Odiados**, um produto ou uma marca: nunca são sugeridos, e o preço do item é o do próximo mais barato. Só há o odiado? O item diz. Se o item da lista já diz a marca odiada, ele continua: foi você que pediu.
 - No **Novo item**, o EconomIA mostra o que vocês amam que bate com o nome e avisa de um odiado.
 - Com o InventarIA fechado, vale a última leitura, por até 7 dias.

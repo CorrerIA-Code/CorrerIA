@@ -122,6 +122,40 @@ class Tastes(Scenario):
         self.assertIn("Nunca sugira (odiados): Detergente Beta; a marca Zeta; Amaciante Ômega.", ctx)
         self.assertNotIn("Zeta 1 kg", ctx.split("Lista de compras")[1].split("Sabão em pó Zeta")[0], "o preço odiado não vai à IA")
 
+    def test_the_search_takes_the_next_cheapest(self):
+        """O mais barato da loja era um odiado: o preço dele entrava, ou saía depois e o item ficava sem preço, com outros na mesma loja."""
+        S = self.S
+        self.config(**dict(home(), lista=[{"produto": "Amaciante", "compras": []}]))
+
+        def found(name, price, short=None):
+            return {"nome": name, "curto": short, "preco": price, "de": None, "tam": (2, "L"), "link": ""}
+        omega, alfa = found("Amaciante Concentrado Ômega 2 L", 7.0, "Confort 2 L"), found("Amaciante Concentrado Alfa 2 L", 8.0, "Alfa 2 L")
+        prices = S.build_item("Amaciante", {"Mercado A": [omega, alfa], "Mercado B": [omega]})[0]["precos"]
+        self.assertEqual([(p["rede"], p["preco"]) for p in prices], [("Mercado A", 8.0), ("Mercado B", 7.0)], "na loja só com o odiado, ele vem com o nome")
+        _, found_list = S.normalize("mercados", {"lojas": [{"nome": "Mercado A", "distancia_km": 1}, {"nome": "Mercado B", "distancia_km": 1}], "lista": [
+            {"produto": "Amaciante", "precos": prices}]}, S.load_config())
+        saved = found_list["Amaciante"]["precos"]
+        self.assertEqual(sorted(v["nome"] for v in saved.values()), [alfa["nome"], omega["nome"]], "o nome inteiro fica guardado, com a marca e o tamanho")
+        alive = S.without_disliked({"lista": [{"produto": "Amaciante", "precos": saved}]}, S.load_config())["lista"][0]
+        self.assertEqual([v["preco"] for v in alive["precos"].values()], [8.0])
+        self.assertNotIn("so_odiado", alive)
+
+    def test_only_the_hated_one(self):
+        """O preço de antes só diz a marca e o tamanho: com o nome do item, é reconhecido; e o item diz por que ficou sem preço."""
+        S = self.S
+        self.config(**dict(home(), lista=[{"produto": "Detergente", "compras": []}, {"produto": "Sabonete", "compras": []}]))
+        of = dict(offers(), lista=[{"produto": "Detergente", "precos": {"merc-a": {"preco": 2.0, "obs": "Beta 500 ml"}, "merc-b": {"preco": 2.5, "obs": "Beta 500 ml"}}},
+                                   {"produto": "Sabonete", "precos": {"merc-a": {"preco": 3.0, "obs": "Gama 90 g"}}}])
+        self.offers(of)
+        cfg = S.load_config()
+        l = {i["produto"]: i for i in S.without_disliked(of, cfg)["lista"]}
+        self.assertEqual((l["Detergente"]["precos"], l["Detergente"]["so_odiado"]), ({}, "Detergente Beta"))
+        self.assertNotIn("so_odiado", l["Sabonete"])
+        why = "só achei Detergente Beta, que está nos odiados"
+        self.assertIn(why, S.chat_context("lista"))
+        self.assertIn(why, S._tool_list({}, cfg, S.without_disliked(of, cfg)))
+        self.assertIn(f"Detergente está na lista, mas {why}.", S._tool_price({"produto": "Detergente"}, cfg, S.without_disliked(of, cfg)))
+
     def test_os_sensores_do_home_assistant_tambem_nao(self):
         """O sensor da oferta ligava, e a automação avisava, por um produto que a casa odeia; e a melhor loja somava o preço dele."""
         S = self.S

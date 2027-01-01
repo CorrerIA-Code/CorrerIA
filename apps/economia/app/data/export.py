@@ -139,6 +139,7 @@ def list_data(cfg=None, of=None):
     stale_list = {text.norm(i.get("produto")): offers.watched_before(i, of.get("gerado_em")) for i in (of or {}).get("lista") or [] if isinstance(i, dict)}
     # o preço que a tela põe à parte (sem tamanho, o kit) não entra no mais barato nem na economia
     aside = {text.norm(i.get("produto")): i["a_parte"] for i in (of or {}).get("lista") or [] if isinstance(i, dict) and isinstance(i.get("a_parte"), dict)}
+    hated = {text.norm(i.get("produto")): i["so_odiado"] for i in (of or {}).get("lista") or [] if isinstance(i, dict) and i.get("so_odiado")}
     sites = {text.norm(i.get("produto")): i["sites_novos"] for i in (of or {}).get("lista") or [] if isinstance(i, dict) and i.get("sites_novos")}
     items = []
     for it in cfg.get("lista") or []:
@@ -161,6 +162,8 @@ def list_data(cfg=None, of=None):
         item = {"produto": prod, "quantidade": config.item_qty(it), "mais_barato": cmp_[0] if cmp_ else None, "precos": ps,
                 "economia": (round(cmp_[-1]["preco"] - cmp_[0]["preco"], 2) or None) if len(cmp_) > 1 else None,
                 "compras": purchases, "compra_a_cada_dias": pace}
+        if hated.get(text.norm(prod)) and not ps:
+            item["so_odiado"] = hated[text.norm(prod)]
         am = loved.get(prod)
         if am:
             stores = {info[r]["nome"] for r in am["redes"] if r in info}

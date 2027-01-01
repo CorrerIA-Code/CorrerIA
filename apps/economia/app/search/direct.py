@@ -5,7 +5,7 @@ from helpers import money, text_economia as text
 from integrations import mercado_livre
 from matching import barcodes, loose, match, sections, size, vocabulary
 from search import brands, focused, results, silent_stores
-from services import shopping_list
+from services import shopping_list, tastes
 import settings
 import state
 from stores import direct as stores_direct
@@ -158,7 +158,9 @@ def direct_search(cfg, items=None, cats=("mercados",), relax=False):
 def build_item(name, by_network, shipping=None, similar=None):
     """Os produtos achados para um item da lista, de uma ou mais lojas, no formato da busca: o preço no tamanho de
     sempre, os outros tamanhos e as promoções. frete="carrinho" para loja online que só mostra o frete no carrinho."""
-    by_network = {r: cs for r, cs in ((r, mercado_livre.filter_ml(name, [c for c in cs if c["preco"] >= money.MIN_PRICE])) for r, cs in by_network.items()) if cs}
+    hated = tastes.home_tastes().get("odiados")
+    by_network = {r: tastes.not_hated(cs, hated, name) for r, cs in ((r, mercado_livre.filter_ml(name, [c for c in cs if c["preco"] >= money.MIN_PRICE]))
+                                                                     for r, cs in by_network.items()) if cs}
     # tamanho de sempre: o do nome do item ou o mais comum entre os produtos achados
     base = size.name_size(name)
     if not base:
@@ -178,17 +180,21 @@ def build_item(name, by_network, shipping=None, similar=None):
             e["prazo_dias"] = c["prazo_dias"]
         return e
 
+    def _whole(c):
+        """O nome inteiro, quando o curto não o traz: sem ele, um produto odiado depois da busca não seria reconhecido."""
+        return {} if text.norm(c["nome"]) in text.norm(c.get("curto") or c["nome"]) else {"nome": c["nome"]}
+
     price_values, sizes, offers = [], [], []
     for network, cands in by_network.items():
         equal = [c for c in cands if c["tam"] and c["tam"][1] == base[1] and money.same_size(c["tam"][0], base[0])] if base else cands
         if equal:
             c = min(equal, key=lambda x: x["preco"])
-            price_values.append(dict({"rede": network, "preco": c["preco"], "obs": c.get("curto") or c["nome"], "fonte": c["link"]}, **_ex(c)))
+            price_values.append(dict({"rede": network, "preco": c["preco"], "obs": c.get("curto") or c["nome"], "fonte": c["link"]}, **_ex(c), **_whole(c)))
         if base:
             other_items = sorted((c for c in cands if c["tam"] and c["tam"][1] == base[1] and c not in equal), key=lambda x: x["preco"] / x["tam"][0])
             for c in other_items[:4]:
                 sizes.append(dict({"rede": network, "embalagem": (c.get("curto") or c["nome"])[:40], "quantidade": c["tam"][0], "unidade": c["tam"][1],
-                                      "preco": c["preco"], "fonte": c["link"]}, **_ex(c)))
+                                      "preco": c["preco"], "fonte": c["link"]}, **_ex(c), **_whole(c)))
         for c in cands[:3]:
             if c.get("de"):
                 offers.append(dict({"rede": network, "produto": c["nome"], "preco_normal": c["de"], "preco_oferta": c["preco"], "tipo": "promo",

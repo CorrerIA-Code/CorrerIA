@@ -84,7 +84,7 @@ def chat_context(screen, cfg=None, of=None):
                 parts.append(f'mais barato no {i["mais_barato"]["loja"]} por {money.br_price(i["mais_barato"]["preco"])}{dates.watched_txt(i["mais_barato"])}'
                               + (f" (também {other_items})" if other_items else ""))
             elif not site_age.new_sites_txt(i):
-                parts.append("sem preço na última busca")
+                parts.append(tastes.no_price_txt(i))
             if site_age.new_sites_txt(i):
                 parts.append(site_age.new_sites_txt(i))
             if free_of_charge.get(text.norm(i["produto"])):

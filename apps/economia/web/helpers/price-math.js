@@ -63,6 +63,13 @@ function rawItem(product){
   Object.keys(uncooked.precos || {}).forEach(function(id){ if (seenItems[id] && Date.parse(seenItems[id].em) > d) priceValues[id] = uncooked.precos[id]; });
   return Object.keys(priceValues).length ? Object.assign({}, uncooked, {precos:priceValues}) : null;
 }
+// O odiado que era o único preço do item (o so_odiado do servidor), numa busca de depois de ele entrar na lista
+export function onlyHated(product){
+  var k = norm(product), raw = arr(D.lista).filter(function(i){ return norm(i.produto) === k; })[0], d = sinceOf(product);
+  if (!raw || !raw.so_odiado) return '';
+  var seenItems = raw.vistos || {};
+  return !d || Object.keys(seenItems).some(function(id){ return Date.parse(seenItems[id].em) > d; }) ? raw.so_odiado : '';
+}
 export function itemOf(product){
   var uncooked = rawItem(product), s = departmentOf(product);
   if (!uncooked || !s) return uncooked;
