@@ -7,7 +7,7 @@ A tela **Blocos** é a estante. O **+** da barra de baixo cria um bloco, e o lá
 - **Filtros**: **De quem é** e **Categoria**. Começa fechado no celular e aberto no computador. Se nenhum bloco passa, a tela tem o **Limpar filtros**.
 - **Agrupar por**: **Categoria** (de início, com categorias), **De quem é**, **Horário** (o bloco que abre em mais de um período aparece em cada um) ou **Nenhum**.
 - **Ver como**: **Capas** ou **Lista**, com uma linha por bloco: a cor, o nome, as folhas, de quem é e quando abre.
-- **Selecionar**, na **Lista** (ou segure o dedo num bloco), marca vários. **Alterar** muda a **Categoria** e o **De quem é** de todos, cada um começando em **Manter**, com **Desfazer**. O **X** ou o Voltar saem.
+- **Selecionar**, na **Lista** (ou segure o dedo num bloco), marca vários. **Alterar** muda a **Categoria** e o **De quem é** de todos, cada um começando em **Manter**, com **Desfazer**. Se a conexão cair no meio, o aviso diz quantos mudaram, e o **Desfazer** devolve esses. O **X** ou o Voltar saem.
 - **Seu dia**, no fim, traz os horários de hoje dos blocos da tela, com o de agora marcado. Toque num deles para abrir.
 
 O aparelho lembra todas as escolhas.
