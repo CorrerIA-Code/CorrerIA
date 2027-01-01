@@ -226,6 +226,20 @@ describe("1.151.0: ?novo=<tipo>&janela=1, only the window of the type, inside th
     assert.deepEqual(same.cr.novos().at(-1), { novo: "fechou", tipo: "rotina" }, "without a change, it closes");
   });
 
+  it("Nova rotina com o nome escrito › Aparelho, mudado › X › Descartar: só o Aparelho fecha, e a rotina fica como estava", async () => {
+    const { app, cr } = await build();
+    app._setForm({ title: "Ligar a cafeteira" });
+    app._openDevice(app._form);
+    app._setForm({ aparelho: "Cafeteira da cozinha" });
+    draw(app);
+    app._requestClose();
+    draw(app).querySelector(".leave-discard").click();
+    await waits(0);
+    assert.deepEqual([app._sheet, app._form.title, cr.novos().length], ["form", "Ligar a cafeteira", 1]);
+    cr.ordem({ novo: "fechar" });
+    assert.equal(app._leaving, true, "e ela ainda pergunta pelo que foi escrito");
+  });
+
   it("the question's Salvar saves; an order from another page or origin is not taken", async () => {
     const { app, cr } = await build();
     app._setForm({ title: "Trocar a lâmpada da garagem" });

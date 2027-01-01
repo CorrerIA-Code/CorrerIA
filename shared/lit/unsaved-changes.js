@@ -145,9 +145,11 @@ export const StoreMixin = (Base) =>
       return true;
     }
 
+    /** O Descartar: numa janela aberta de dentro de outra, só ela sai, e a de baixo volta com o que foi escrito nela. */
     _leaveDiscard() {
       this._leaving = false;
       this._stores = null;
+      if (this._parentSheet && this._closesSub()) return;
       this._closeSheet();
     }
 

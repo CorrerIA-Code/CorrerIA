@@ -217,6 +217,54 @@ it("guarda: o Descartar em vermelho e o Salvar no verde da ação principal", ()
   assert.match(storeStyles, /\.leave-save \{[^}]*background: var\(--action, #1a7f37\)[^}]*color: #fff/);
 });
 
+describe("guarda: a janela aberta de dentro de outra", () => {
+  /** A de baixo com algo escrito, e a de dentro também mudada; o _closesSub do navigation.js, sem o histórico. */
+  const inside = () => {
+    const { app } = newItem();
+    app._closesSub = () => {
+      const { sheet, form, guarda } = app._parentSheet;
+      Object.assign(app, { _parentSheet: null, _sheet: sheet, _form: form, _stores: guarda });
+      return true;
+    };
+    const closes = app._closeSheet;
+    app._closeSheet = function () {
+      this._parentSheet = null; // (a de baixo vai junto)
+      closes.call(this);
+    };
+    app.abrir("form", { title: "" });
+    app._form = { title: "Regar a horta" };
+    const parent = { sheet: app._sheet, form: app._form, guarda: app._stores };
+    app.abrir("form", { aparelho: "" });
+    app._parentSheet = parent;
+    app._form = { aparelho: "Regador" };
+    return app;
+  };
+
+  it("Descartar fecha só ela: a de baixo volta com o que foi escrito, e ainda pergunta por ela", () => {
+    const app = inside();
+    app._requestClose();
+    tap(app, "Descartar");
+    assert.deepEqual([app._sheet, app._form, app.fechou, app._leaving], ["form", { title: "Regar a horta" }, 0, false]);
+    app._requestClose();
+    assert.match(question(app), /^Salvar as mudanças\?/);
+    tap(app, "Descartar");
+    assert.deepEqual([app._sheet, app.fechou], [null, 1]);
+  });
+
+  it("com um link de fora à espera: cada uma pergunta por si, e o link abre depois das duas", async () => {
+    const app = inside();
+    const went = [];
+    app._fromOutside(() => went.push("buscar"));
+    tap(app, "Descartar");
+    await new Promise((ok) => setTimeout(ok, 50));
+    assert.deepEqual([went, app._form], [[], { title: "Regar a horta" }]);
+    assert.match(question(app), /^Salvar as mudanças\?/);
+    tap(app, "Descartar");
+    await new Promise((ok) => setTimeout(ok, 50));
+    assert.deepEqual([went, app._sheet], [["buscar"], null]);
+  });
+});
+
 describe("guarda: o link de fora (o Home Assistant, o CorrerIA) com a janela aberta", () => {
   const settled = () => new Promise((ok) => setTimeout(ok, 50));
   const open = (Of = App) => {
