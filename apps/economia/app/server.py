@@ -880,7 +880,7 @@ class Panel(Request):
             try:
                 return self.submit(200, conversation.talk(datum))
             except settings.SearchError as e:
-                return self.submit(400, {"erro": str(e)})
+                return self.submit(400, {"erro": str(e), **({"arquivo_recusado": True} if e.refused_file else {})})
         if urllib.parse.urlsplit(self.path).path == "/api/ler-lista":
             datum = self._body(settings.MAX_PHOTOS_BODY)
             if datum is None:

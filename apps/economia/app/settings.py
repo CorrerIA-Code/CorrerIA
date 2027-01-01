@@ -65,7 +65,12 @@ SOURCES = {"Site", "App", "Encarte", "Clube", "Instagram", "WhatsApp", "Tiendeo"
 
 
 class SearchError(Exception):
-    pass
+    refused_file = False  # com um arquivo junto, mandá-lo de novo com outra pergunta daria o mesmo erro: a Conversa não o leva na seguinte
+
+
+class FileError(SearchError):
+    """A IA (ou o EconomIA, antes dela) não aceita o arquivo."""
+    refused_file = True
 
 
 # As mesmas frases nos 8 apps; o código e o texto do programa vão para o Registro
@@ -102,6 +107,7 @@ class CentralQuotaError(QuotaError):
 
 class MediaError(SearchError):
     """A pasta de mídia do Home Assistant que o app não consegue usar (os arquivos vão por ela para a tarefa de IA)."""
+    refused_file = True
 
 
 # as pastas, o Importar e o porquê, com o que fazer

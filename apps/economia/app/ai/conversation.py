@@ -242,7 +242,7 @@ def chat_files(datum):
             except ValueError:
                 raw = b""
         if not raw or len(raw) > 15 * 1024 * 1024:
-            raise settings.SearchError("Um dos arquivos não abriu. Use uma foto JPG ou PNG, ou um PDF de até 15 MB.")
+            raise settings.FileError("Um dos arquivos não abriu. Use uma foto JPG ou PNG, ou um PDF de até 15 MB.")
         kind = m.group(1)
         name = " ".join(str(a.get("nome") or "").split())[:NAME] or ("arquivo.pdf" if kind == "application/pdf" else "foto.jpg")
         out.append((raw, kind, name))

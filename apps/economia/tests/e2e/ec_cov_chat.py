@@ -88,6 +88,21 @@ async def main():
               return went; }""")
             check(r == [["a.jpg"], ["a.jpg", "b.jpg"], ["a.jpg", "b.jpg"], [], ["c.jpg"], []], f"a foto de uma mensagem que falhou vai na seguinte, uma vez só ({r})")
 
+            # -- a foto que a IA recusou não volta: a pessoa segue perguntando. O Tentar de novo a leva outra vez, e a falha do servidor continua a levar
+            r = await pg.evaluate("""async () => { const T = ECO_T, C = T.CHAT, f0 = window.fetch, m0 = C.msgs, went = []; let answer;
+              window.fetch = (u, o) => { if (String(u).indexOf('api/chat') < 0) return f0(u, o);
+                const n = (JSON.parse(o.body).anexos || []).length; went.push(n); const [st, j] = n ? answer : [200, {resposta: 'R$ 10,00.', acoes: []}];
+                return Promise.resolve({ok: st === 200, status: st, headers: {get: () => 'application/json'}, json: () => Promise.resolve(j)}); };
+              const send = async (t, arqs) => { C.arqs = arqs || []; T.sendsChat(t); await dorme(60); }, foto = () => [{nome: 'a.jpg', pdf: false, b64: 'data:image/jpeg;base64,QUJD'}];
+              const last = () => C.msgs[C.msgs.length - 1].de, out = [];
+              try { for (const a of [[400, {erro: 'A IA escolhida no Home Assistant não lê imagens.', arquivo_recusado: true}], [413, {erro: 'O pedido é grande demais.'}], [400, {erro: 'A IA não respondeu. Tente de novo.'}]]){
+                  C.msgs = []; C.envArqs = []; went.length = 0; answer = a;
+                  await send('o que é isto?', foto()); document.querySelector('[data-chat-repete]').click(); await dorme(60);
+                  await send('quanto está o café?'); await send('e o arroz?'); out.push([went.slice(), last()]); }
+              } finally { window.fetch = f0; C.msgs = m0; C.envArqs = []; C.arqs = []; T.renderChat(); }
+              return out; }""")
+            check(r == [[[1, 1, 0, 0], "ia"], [[1, 1, 0, 0], "ia"], [[1, 1, 1, 1], "erro"]], f"a foto recusada não vai na pergunta seguinte ({r})")
+
             # -- as ações sugeridas
             ac = await pg.evaluate("""async () => { const T = ECO_T, r = [];
               r.push(await aviso(async () => T.doChatAction({tipo: 'por_na_lista', produto: 'arroz de exemplo'})));

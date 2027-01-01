@@ -377,6 +377,17 @@ class Speakers(WithCorreria):
         self.assertEqual(self.ids(), [], "sem o correria.json (a chave que a central confere), nenhuma")
         self.assertEqual(self.cr.requests, [], "listar não pede nada ao CorrerIA")
 
+    def test_a_foto_que_a_ia_do_correria_recusou(self):
+        """A Conversa não leva na pergunta seguinte a foto recusada. A de uma IA fora do ar volta: ela não chegou a ver."""
+        self.adjusts(conversa="correria.claude")
+        for status, said, files, refused in ((502, "A Anthropic recusou o pedido.", [(JPG, "image/jpeg")], True), (400, "Pedido inválido.", [(JPG, "image/jpeg")], True),
+                                             (502, "A Anthropic recusou o pedido.", [], False), (502, "O Claude não devolveu resposta.", [(JPG, "image/jpeg")], False),
+                                             (503, "A Anthropic não respondeu agora.", [(JPG, "image/jpeg")], False), (200, "", [(b"BM", "image/bmp")], True)):
+            self.cr.answer = lambda c, status=status, said=said: (status, {"erro": said}, {})
+            with self.subTest((status, said, len(files))), self.assertRaises(self.S.CentralError) as e:
+                self.S.call_ai_task("EconomIA: conversa", "Oi", usage_info="conversa-fotos", files=files)
+            self.assertEqual(e.exception.refused_file, refused, (status, said))
+
     def test_a_de_pesquisar_pelo_correria_so_quando_ele_pesquisa(self):
         S = self.S
         self.adjusts(conversa="correria.claude")
