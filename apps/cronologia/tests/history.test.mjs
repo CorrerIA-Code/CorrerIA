@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { History, daysSummary, historyCharts, indicators, keyDay, sumDays } from "../rootfs/app/data/history.js";
 import { cronologiaReportData, cronologiaReportPdf, sentenceOfPoints } from "../rootfs/app/reports/report.js";
+import { occurrenceKey } from "../rootfs/app/services/kinds.js";
 import { bankOf, stashes, kept, makeLog, tmpDir } from "./helpers.mjs";
 import { problems } from "./_pdf.mjs";
 
@@ -194,6 +195,17 @@ describe("os gráficos do histórico", () => {
     };
     return h;
   }
+
+  it("o nome comprido aparece inteiro, e o que um dia antigo guardou com 40 letras soma com ele", () => {
+    const long = "Aurora Maria Antonieta de Albuquerque e Vasconcelos";
+    const event = routine("u", TODAY);
+    const days = daysSummary({ calendars: [{ entity_id: "calendar.casa", events: [event] }], checks: { [occurrenceKey("calendar.casa", event)]: { by: long, at: `${TODAY}T10:00:00Z`, kind: "rotina" } }, desde: TODAY, ate: TODAY });
+    assert.deepEqual(Object.keys(days[TODAY]["calendar.casa"].pes), [long]);
+    const h = home({ pes: { [long.slice(0, 40)]: { r: 2, m: 0 } } });
+    h.dias[sumDays(TODAY, -1)]["calendar.casa"].pes = { [long]: { r: 3, m: 0 } };
+    const g = historyCharts(h, { inicio: sumDays(TODAY, -3), fim: TODAY, hoje: TODAY });
+    assert.deepEqual(g.quemFaz.pessoas.map((p) => [p.nome, p.total]), [[long, 7]]);
+  });
 
   it("quem faz o quê: cada pessoa, a parte de cada uma e o período em colunas; a frase", () => {
     const g = historyCharts(home(), { inicio: sumDays(TODAY, -29), fim: TODAY, hoje: TODAY });

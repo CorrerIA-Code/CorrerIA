@@ -512,6 +512,9 @@ describe("Store: points and the Extrato", () => {
     assert.equal(s.data.score.log[0].via, "ResolvIA");
     assert.equal("by" in s.data.score.log[1], false);
     assert.equal("via" in s.data.score.log[1], false);
+    const long = "Aurora Maria Antonieta de Albuquerque e Vasconcelos";
+    asActor({ by: long }, () => s.addPoints(entry({ key: "k3" })));
+    assert.equal(s.data.score.log[2].by, long, "o nome comprido aparece inteiro no Extrato");
   });
   it("logPage: newest first, before an id, within [from, to), without the period closes", () => {
     const s = fresh();

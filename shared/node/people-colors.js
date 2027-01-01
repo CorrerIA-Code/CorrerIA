@@ -3,6 +3,7 @@
 // e não usa nada do Node, porque a tela também o importa: o servidor limpa a lista (`peopleOfCronologia`) e a tela acha a pessoa
 // pelo nome (`personByName`).
 import { fold } from "./text.js";
+import { NAME } from "./text-sizes.js";
 
 export const PEOPLE_COLORS = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"];
 const MAX = 80;
@@ -14,7 +15,7 @@ export function peopleOfCronologia(j) {
   for (const p of itemList) {
     if (out.length >= MAX) break;
     if (!p || typeof p.nome !== "string" || !p.nome.trim() || !PEOPLE_COLORS.includes(p.cor)) continue;
-    const name = p.nome.trim().slice(0, 40);
+    const name = p.nome.trim().slice(0, NAME);
     if (out.some((x) => fold(x.nome) === fold(name))) continue;
     out.push({ nome: name, pet: p.pet === true, cor: p.cor });
   }

@@ -9,6 +9,7 @@ import { holiday } from "../shared/holidays.js";
 import { KEEP_CHECKS_DAYS } from "./old-records.js";
 import { toIsoDay } from "../shared/dates.js";
 import { daysOf } from "../shared/kept-copies.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const MONTHS_KEPT = 36; // o contador de cada mês fica pelo menos três anos
 export const DAYS_BACK = 90; // na primeira vez: os últimos 90 dias (as marcações ficam 120)
@@ -24,7 +25,19 @@ export const sumDays = (ymd, n) => toIsoDay(new Date(noon(ymd).getTime() + n * D
 const between = (a, b) => Math.round((noon(b) - noon(a)) / DAY);
 const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
 const isMonth = (s) => /^\d{4}-\d{2}$/.test(String(s || ""));
-const nameOf = (s) => String(s || "").trim().slice(0, 40) || "Sem nome";
+const nameOf = (s) => String(s || "").trim().slice(0, NAME) || "Sem nome";
+const OLD_NAME = 40; // onde o nome de quem fez parava nos dias fechados por uma versão antiga
+
+/** O nome inteiro de quem um dia antigo guardou cortado, quando uma pessoa só do histórico começa assim; os outros ficam como estão. */
+export function wholeNames(h) {
+  const byCut = new Map();
+  for (const r of [h.dias, h.meses].flatMap((x) => Object.values(x || {})).flatMap((cals) => Object.values(cals || {})))
+    for (const n of Object.keys((r || {}).pes || {})) {
+      const cut = n.slice(0, OLD_NAME).trim();
+      if (n.length > OLD_NAME) byCut.set(cut, byCut.has(cut) && byCut.get(cut) !== n ? "" : n);
+    }
+  return (name) => byCut.get(name.trim()) || name;
+}
 const short = (ymd) => `${Number(ymd.slice(8, 10))}/${Number(ymd.slice(5, 7))}`;
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
 
@@ -415,9 +428,11 @@ export function historyCharts(h, { inicio: start, fim: end, cal = "", hoje: toda
   const still = hasDays < MIN_DAYS ? `O gráfico aparece com 2 semanas de histórico.${hasDays ? ` Até agora, ${oneMany(hasDays, "dia", "dias")}.` : ""}` : "";
 
   // quem faz o quê
+  const whole = wholeNames(h);
   const peopleList = new Map();
   for (const [, r] of days) {
-    for (const [name, x] of Object.entries(r.pes)) {
+    for (const [n, x] of Object.entries(r.pes)) {
+      const name = whole(n);
       const p = peopleList.get(name) || { nome: name, rotinas: 0, manutencoes: 0, total: 0 };
       p.rotinas += x.r;
       p.manutencoes += x.m;
@@ -431,7 +446,7 @@ export function historyCharts(h, { inicio: start, fim: end, cal = "", hoje: toda
   for (const p of itemList) p.pct = totNamed && namedList.includes(p) ? Math.round((p.total / totNamed) * 100) : null;
   const series = src <= until ? buckets(src, until).map((b) => {
     const values = {};
-    for (const [d, r] of days) if (d >= b.de && d <= b.ate) for (const [name, x] of Object.entries(r.pes)) values[name] = (values[name] || 0) + x.r + x.m;
+    for (const [d, r] of days) if (d >= b.de && d <= b.ate) for (const [n, x] of Object.entries(r.pes)) values[whole(n)] = (values[whole(n)] || 0) + x.r + x.m;
     return { ...b, valores: values };
   }) : [];
   let qf;

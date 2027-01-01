@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { peopleOfCronologia } from "../shared/people-colors.js";
+import { NAME } from "../shared/text-sizes.js";
 import { toIsoDay } from "../shared/dates.js";
 import { foldTrim } from "../shared/text.js";
 
@@ -32,7 +33,7 @@ export class Scoreboard {
       const t = Date.parse(j && j.gravado_em);
       if (j && (j.app === "cronologia" || j.app === "CronologIA") && Number.isFinite(t) && now - t < (j.recados === true ? 48 : 2) * HOUR) { // the id, or the name of before
         const p = (j.placar && typeof j.placar === "object") ? j.placar : {};
-        const participantsList = Array.isArray(p.participantes) ? p.participantes.filter((x) => typeof x === "string" && x.trim()).map((x) => x.slice(0, 40)) : [];
+        const participantsList = Array.isArray(p.participantes) ? p.participantes.filter((x) => typeof x === "string" && x.trim()).map((x) => x.slice(0, NAME)) : [];
         const users = {};
         for (const [u, who] of Object.entries(p.usuarios && typeof p.usuarios === "object" ? p.usuarios : {})) if (typeof who === "string" && participantsList.includes(who)) users[u] = who;
         // espelho: the maintenance and routines the CronologIA keeps as tasks here ({list: {uid: {pontos, tipo}}});

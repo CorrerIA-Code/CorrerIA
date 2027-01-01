@@ -13,7 +13,7 @@ function file(over = {}) {
     app: "CronologIA",
     versao: "1.40.0",
     gravado_em: new Date(NOW - 10 * 60_000).toISOString(),
-    placar: { ativo: true, periodo: "quinzena", participantes: ["Ana", "José", "  ", 3, "P".repeat(50)], usuarios: { "user-ana": "Ana", "user-jose": "José", "user-x": "Fulano", "user-y": 7 } },
+    placar: { ativo: true, periodo: "quinzena", participantes: ["Ana", "José", "  ", 3, "P".repeat(50)], usuarios: { "user-ana": "Ana", "user-jose": "José", "user-p": "P".repeat(50), "user-x": "Fulano", "user-y": 7 } },
     espelho: {
       "todo.casa": { "uid-1": { pontos: 10, tipo: "rotina" }, "uid-2": { pontos: 5000, tipo: "outro" }, "uid-3": { pontos: -3 }, "uid-4": "x", ["u".repeat(400)]: { pontos: "7" } },
       "light.x": { a: { pontos: 1 } },
@@ -36,8 +36,8 @@ function scoreboard(content) {
 describe("Placar.read: the CronologIA scoreboard", () => {
   it("reads and cleans a fresh file", () => {
     const v = scoreboard(file()).p.read(NOW);
-    assert.deepEqual(v.participantes, ["Ana", "José", "P".repeat(40)]);
-    assert.deepEqual(v.usuarios, { "user-ana": "Ana", "user-jose": "José" });
+    assert.deepEqual(v.participantes, ["Ana", "José", "P".repeat(50)]);
+    assert.deepEqual(v.usuarios, { "user-ana": "Ana", "user-jose": "José", "user-p": "P".repeat(50) }, "quem tem o nome comprido também é achado");
     assert.deepEqual(v.espelho, {
       "todo.casa": { "uid-1": { pontos: 10, tipo: "rotina" }, "uid-2": { pontos: 1000, tipo: "manutencao" }, "uid-3": { pontos: 0, tipo: "manutencao" }, ["u".repeat(300)]: { pontos: 7, tipo: "manutencao" } },
     });
@@ -118,7 +118,7 @@ describe("Placar.read: the CronologIA scoreboard", () => {
     assert.equal(v.desligado, true);
     assert.equal(v.ativo, false);
     assert.deepEqual(v.espelho, {});
-    assert.deepEqual(v.participantes, ["Ana", "José", "P".repeat(40)], "the people are still shown");
+    assert.deepEqual(v.participantes, ["Ana", "José", "P".repeat(50)], "the people are still shown");
   });
 
   it("keeps what it read for 15 seconds", () => {
