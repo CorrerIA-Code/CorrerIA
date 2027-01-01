@@ -200,6 +200,19 @@ describe("o bloco fechado continua fechado", () => {
     assert.equal(historyFor(h.estado(), s.data, "u-beto").edicoes.length, 2);
   });
 
+  it("o bloco que um arquivo restaurado não tem também sai da casa: os números dele continuam só da Ana, e os que ficam não mudam", () => {
+    const s = storageBox();
+    const h = new History(s.banco, fakeLog());
+    s.onLeft = (b) => h.didLeave(b);
+    s.onText = (page, before, who) => h.wroteOut(page, before, who);
+    s.withAuthor("Ana", () => [s.savePage({ id: VACATION, text: "Viagem" }), s.savePage({ id: ITEM_LIST, text: "Mercado" })]);
+    const whole = s.data;
+    s.replaceAll({ ...whole, blocks: whole.blocks.filter((b) => b.id !== IDEAS) }, "teste", "u-ana");
+    assert.equal(s.block(IDEAS), undefined);
+    const sees = (uid) => historyFor(h.estado(), s.data, uid).edicoes.map((e) => e[1]).sort();
+    assert.deepEqual([sees("u-beto"), sees("u-ana")], [[GROCERY], [IDEAS, GROCERY].sort()]);
+  });
+
   it("a foto só em folhas apagadas ou em versões de antes não abre para os outros; a categoria conta só os blocos que se vê", async () => {
     const s = storageBox(), mark = "[Foto ab12cd3h]";
     assert.equal(photoConcealed(s, mark, "u-beto"), false, "em folha nenhuma: acabou de ser enviada");

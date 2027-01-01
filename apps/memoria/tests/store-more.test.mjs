@@ -41,6 +41,20 @@ test("blocos: o que o Store recusa (e a mensagem), o nome vazio, a ordem e o tem
   assert.equal(store.data.blocks.length, n);
 });
 
+test("onde o bloco fica: os cômodos e os equipamentos entram uma vez cada, ficam quando se muda outra coisa, e a lista vazia os tira", () => {
+  const { store } = house();
+  const { id } = store.saveBlock({ name: "Manuais", rooms: ["sala", "sala", "cozinha"], equips: ["tv-001", "não serve"] });
+  const where = () => [store.block(id).rooms, store.block(id).equips];
+  assert.deepEqual(where(), [["sala", "cozinha"], ["tv-001"]]);
+  store.saveBlock({ id, name: "Manuais da casa" });
+  assert.deepEqual(where(), [["sala", "cozinha"], ["tv-001"]]);
+  store.saveBlock({ id, rooms: [] });
+  assert.deepEqual(where(), [undefined, ["tv-001"]]);
+  refusal(() => store.saveBlock({ id, equips: "tv-001" }), "equipamentos inválidos");
+  store.saveBlock({ id, equips: null });
+  assert.deepEqual(where(), [undefined, undefined]);
+});
+
 test("quantos blocos a casa quiser: o 201º entra", () => {
   const { store } = house((d) => {
     for (let i = d.blocks.length; i < 600; i++) d.blocks.push({ id: `bloco${String(i).padStart(6, "0")}`, name: `Bloco ${i}` });
@@ -378,6 +392,18 @@ test("revisão: sem conseguir guardar o arquivo que não abre, nada é salvo por
   assert.equal(s.timer, null);
   assert.deepEqual(files(dir), ["ilegivel", "memoria.json", "versoes", "voltou.json"]);
   assert.deepEqual(kept(dir).blocks.map((b) => b.name), ["Ana"]);
+});
+
+test("a casa nova guarda o exemplo já: aberta de novo, sem ninguém ter mexido, são os mesmos blocos e as mesmas opções de início", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: new Date(2026, 11, 20, 9).getTime() });
+  const dir = tmpDir("memoria-nova-");
+  const first = new Store(dir, fakeLog());
+  const before = structuredClone(first.data);
+  assert.deepEqual([before.blocks.map((b) => b.name), before.app.owners_off], [["Diário", "Rascunhos"], true]);
+  t.mock.timers.tick(1000);
+  t.mock.timers.setTime(new Date(2026, 11, 21, 9).getTime());
+  const again = new Store(dir, fakeLog()).data;
+  assert.deepEqual([again.blocks, again.pages, again.app], [before.blocks, before.pages, before.app]);
 });
 
 test("a cor do app que não é mais da paleta e não tem uma perto sai do arquivo", () => {
