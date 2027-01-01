@@ -38,6 +38,11 @@ class SameBill(Scenario):
         self.assertEqual((i["mais_barato"]["loja"], i["economia"]), ("Mercado Sol", None), "a Loja B só tem um parecido")
         self.assertIn("Coxinha da asa: mais barato no Mercado Sol, R$ 20,00", self.S.use_tool("lista", {}, "Claude"))
 
+    def test_o_meio_centavo_do_desconto_sobe(self):
+        cfg = {"descontos": {"sol": {"pct": 3}}}
+        self.assertEqual(self.S.store_value(cfg, "sol", 7.5), 7.28, "R$ 7,275, como na tela")
+        self.assertEqual(self.S.store_value(cfg, "sol", {"preco": 7.5, "frete": 2.5}), 9.78, "o frete fica de fora")
+
     def test_a_planilha_e_o_relatorio(self):
         self.prepared(qtd=3)
         body = self.S.export_data("xlsx")[0]

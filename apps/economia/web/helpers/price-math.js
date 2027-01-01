@@ -203,7 +203,7 @@ export function discountOf(id){
   if (!(d && d.pct > 0) && n) d = ds[discountKey(n)];
   return d && d.pct > 0 ? d : null;
 }
-export function withDiscount(id, v){ var d = discountOf(id); return d && v ? Math.round(v * (1 - d.pct / 100) * 100) / 100 : v; }
+export function withDiscount(id, v){ var d = discountOf(id); return d && v ? Math.round(Math.round(v * 100) * (10000 - Math.round(d.pct * 100)) / 10000) / 100 : v; }
 export function pctTxt(n){ return String(n).replace('.', ','); }
 // ----- A conta da compra, uma só para a Minha lista, o Agora, o Roteiro, o Deixar para depois e o Mandar a lista -----
 // Quanto dão n unidades nesta loja: online, o frete é um só por pedido, e não um por unidade (o y.v é o de uma, com o frete)

@@ -1,4 +1,5 @@
 """Preços, quantidades e descontos."""
+import math
 import re
 
 from helpers import text_economia as text
@@ -93,6 +94,16 @@ def discount_pct(cfg, network, name=None):
     return 0
 
 
+def half_up(cents):
+    """Centavos inteiros: o meio sobe, como na tela (o round do Python vai para o par, e 7,275 virava 7,27)."""
+    return math.floor(cents + 0.5)
+
+
+def discounted(price, pct):
+    """O preço com o desconto fixo da loja, a conta do withDiscount da tela: em centavos inteiros, para o meio centavo ser meio mesmo."""
+    return half_up(half_up(price * 100) * (10000 - half_up(pct * 100)) / 10000) / 100
+
+
 def store_value(cfg, network, v, partner=False, name=None):
     """O valor_total com o desconto fixo da loja: sai do preço, o frete fica."""
     total = total_value(v, partner)
@@ -100,7 +111,7 @@ def store_value(cfg, network, v, partner=False, name=None):
     if not total or not pct:
         return total
     shipping = (shipping_ok(v.get("frete")) or 0) if isinstance(v, dict) else 0
-    return round((total - shipping) * (1 - pct / 100) + shipping, 2)
+    return round(discounted(round(total - shipping, 2), pct) + shipping, 2)
 
 
 def cost_of(total, v, n=1):
