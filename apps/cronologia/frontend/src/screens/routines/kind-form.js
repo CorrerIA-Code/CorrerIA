@@ -144,7 +144,7 @@ export const KindForm = (Base) =>
           reveza: t.ordem || null,
           vez: t.vez || "",
           perfil: k.kind === "remedio" && this._personMeta ? this._personMeta(k.who || "").perfil : "",
-          medInfo: k.kind === "remedio" && this._medInfoOf ? this._medInfoOf(ev.summary, k.who || "") : null,
+          medInfo: k.kind === "remedio" && this._ownMedInfo ? this._ownMedInfo(ev.summary, k.who) : null,
           medInfoFor: ev.summary || "",
           medInfoWho: k.who || "",
           medBusy: false,

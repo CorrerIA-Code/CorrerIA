@@ -1,7 +1,7 @@
 // As ferramentas dos remédios: as informações médicas, quanto resta em casa e os da viagem.
 import { foldText } from "../services/kinds.js";
 import { homeText, missingTextList, takeText, buildPacking, BOOKING_MAX } from "../services/travel-medicine.js";
-import { medKey, PROFILES } from "./medicine-info.js";
+import { medKey, PROFILES, PET_PROFILES } from "./medicine-info.js";
 import { runsOutText, howMuchText, numberOf, HAS_MAX, LEAVE_MAX } from "../services/medicine-stock.js";
 import { error, lowercase, ymd, startOfDay, addDays, isDay, hm, json, row, parseDay } from "./tool-values.js";
 
@@ -59,19 +59,32 @@ export const MedicineTools = (Base) => class extends Base {
     });
   }
 
-  _medInfoFrom(name, who = "") {
+  /**
+   * As informações médicas de um remédio para quem toma, como na tela: as dele ou, para uma pessoa, as guardadas sem dizer de quem são (semDono).
+   * Um pet nunca recebe as sem dono.
+   */
+  _medInfoFrom(ix, name, who = "") {
     if (!this.store || typeof this.store.allMedInfo !== "function" || !name) return null;
     const map = this.store.allMedInfo();
-    return map[medKey(name, who)] || (who ? map[medKey(name, "")] : null) || null;
+    const own = map[medKey(name, who)];
+    if (own) return { chave: medKey(name, who), info: own, semDono: false };
+    const any = who && !this._takesAsPet(ix, who) ? map[medKey(name, "")] : null;
+    return any ? { chave: medKey(name, ""), info: any, semDono: true } : null;
   }
 
-  async _informacoes_medicas(a) {
+  /** Quem toma é um pet, pela Família. */
+  _takesAsPet(ix, who) {
+    const p = (ix.people || []).find((x) => foldText(x.name) === foldText(who));
+    return !!p && (!!p.pet || PET_PROFILES.includes(p.perfil));
+  }
+
+  async _informacoes_medicas(a, ctx, now) {
     const map = this.store && typeof this.store.allMedInfo === "function" ? this.store.allMedInfo() : {};
     const inputs = Object.entries(map).map(([key, v]) => {
       const [cn, cq] = key.split("|");
       const item = {
         remedio: v.nome || cn,
-        ...(v.quem || cq ? { quem: v.quem || cq } : {}),
+        ...(v.quem || cq ? { quem: v.quem || cq } : { sem_dono: true }),
         ...(v.perfil && PROFILES[v.perfil] ? { perfil: PROFILES[v.perfil] } : {}),
         resumo: v.resumo,
         ...(v.como_tomar && v.como_tomar.length ? { como_tomar: v.como_tomar } : {}),
@@ -89,19 +102,23 @@ export const MedicineTools = (Base) => class extends Base {
     }
     const qRem = foldText(row(a.remedio));
     const qWho = foldText(row(a.quem));
+    // As sem dono que valem para quem foi pedido: as dos remédios que a pessoa toma e ainda não têm as dela
+    const ix = this.index(now);
+    const taken = qWho ? (ix.catalog || []).filter((c) => c.kind === "remedio" && foldText(c.who || "").includes(qWho)) : [];
+    const unowned = new Set(taken.map((c) => this._medInfoFrom(ix, c.summary, c.who)).filter((x) => x && x.semDono).map((x) => x.chave));
     const findings = inputs.filter((e) => {
       if (qRem && !foldText(e.item.remedio).includes(qRem) && !e.cn.includes(qRem)) return false;
-      if (qWho && !foldText(e.item.quem || "").includes(qWho) && !e.cq.includes(qWho)) return false;
+      if (qWho && !unowned.has(e.chave) && !foldText(e.item.quem || "").includes(qWho) && !e.cq.includes(qWho)) return false;
       return true;
     });
     if (!findings.length) {
-      const disp = inputs.map((e) => `${e.item.remedio}${e.item.quem ? ` (${e.item.quem})` : ""}`).join(", ");
+      const disp = inputs.map((e) => `${e.item.remedio} (${e.item.quem || "não diz para quem"})`).join(", ");
       const filterSel = [a.remedio ? `remédio «${row(a.remedio)}»` : "", a.quem ? `quem «${row(a.quem)}»` : ""].filter(Boolean).join(" e ");
       return `Nenhuma informação médica encontrada para ${filterSel}. Com informações salvas: ${disp}.`;
     }
     return json({
       remedios: findings.map((e) => e.item),
-      nota: "Informações de apoio; não substituem médico ou veterinário.",
+      nota: `Informações de apoio; não substituem médico ou veterinário.${findings.some((e) => e.item.sem_dono) ? " As com sem_dono não dizem para quem foram feitas: diga isso à pessoa, e não use para um pet. Para ter as dela, ela busca na ficha do remédio." : ""}`,
     });
   }
 

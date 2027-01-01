@@ -43,14 +43,29 @@ const FREQ_TEXT = { diario: "Todo dia", alternado: "Dia sim, dia não", semana: 
 export const MedInfoMixin = (Base) =>
   class extends Base {
     _medInfoOf(name, who = "") {
-      const map = this._medInfo || {};
-      const k = medInfoKey(name, who);
-      return map[k] || (who ? map[medInfoKey(name, "")] : null) || null;
+      return this._ownMedInfo(name, who) || this._unownedMedInfo(name, who);
+    }
+
+    /** As guardadas para quem toma (sem quem toma, as sem dono). */
+    _ownMedInfo(name, who = "") {
+      return (this._medInfo || {})[medInfoKey(name, who || "")] || null;
+    }
+
+    /** As guardadas sem dizer de quem são: só para uma pessoa que não tem as dela. Para um pet, nunca: podem ser de gente. */
+    _unownedMedInfo(name, who = "") {
+      if (!who || this._ownMedInfo(name, who)) return null;
+      const { pet, perfil: profile } = this._personMeta(who);
+      return pet || PET_PROFILES.includes(profile) ? null : this._ownMedInfo(name);
     }
 
     /** As que a janela mostra: as dela ou, sem elas, as já guardadas deste remédio para quem está marcado (e só para ele: sem as de todos). */
     _medInfoShown(f) {
-      return medInfoOfForm(f) || (this._medInfo || {})[medInfoKey(f.title, f.who || "")] || null;
+      return medInfoOfForm(f) || this._ownMedInfo(f.title, f.who);
+    }
+
+    /** As sem dono no Editar e no Duplicar: só com o remédio e a pessoa com que a janela abriu. Nunca entram no medInfo, que é o que o Salvar guarda. */
+    _unownedOfForm(f) {
+      return sameMedicine(f.title, f.medInfoFor) && samePerson(f.who, f.medInfoWho) ? this._unownedMedInfo(f.medInfoFor, f.who) : null;
     }
 
     /** Metadados de quem toma (pet e perfil salvo em Família). */
@@ -194,9 +209,13 @@ export const MedInfoMixin = (Base) =>
         if (f.perfil !== meta.perfil) await this._savePersonProfile(who, f.perfil).catch(() => {});
       }
       const info = medInfoOfForm(f);
-      if (info && name) {
+      // As sem dono continuam sem dono: o Salvar só as repete no nome novo, quando é a dose que muda nele
+      const unowned = info || this._ownMedInfo(name) ? null : this._unownedOfForm(f);
+      if (name && (info || unowned)) {
         try {
-          const res = await this.api.medInfoSave({ nome: name, quem: who, info: { ...info, perfil: f.perfil || info.perfil || "" } });
+          const res = await this.api.medInfoSave(
+            info ? { nome: name, quem: who, info: { ...info, perfil: f.perfil || info.perfil || "" } } : { nome: name, quem: "", info: unowned },
+          );
           this._medInfo = { ...(this._medInfo || {}), [res.key]: res.info };
         } catch {
           /* o remédio já foi salvo */
@@ -204,13 +223,21 @@ export const MedInfoMixin = (Base) =>
       }
     }
 
-    _renderMedInfoBody(info, { pet = false, busy = false, onFetch = null, onDelete = null }) {
+    /** O conteúdo. unownedFor é a pessoa que vê as sem dono: o aviso vem em cima, com a busca para ela, e sem o Apagar (são de todos). */
+    _renderMedInfoBody(info, { pet = false, busy = false, onFetch = null, onDelete = null, unownedFor = "" }) {
       const at = info.em && Number.isFinite(Date.parse(info.em)) ? ` em ${dateShort(new Date(info.em), new Date(this._now || Date.now()))}` : "";
       const list = (title, items) =>
         items && items.length
           ? html`<div class="med-block"><b>${title}</b><ul class="med-list">${items.map((x) => html`<li>${x}</li>`)}</ul></div>`
           : nothing;
+      const fetchBtn = onFetch
+        ? html`<button type="button" class="btn outline med-fetch-btn" ?disabled=${busy} @click=${onFetch}>${icon(busy ? "loader-circle" : "sparkles", busy ? "spin" : "")}${busy ? "Buscando…" : unownedFor ? `Buscar para ${unownedFor}` : "Atualizar com a IA"}</button>`
+        : nothing;
       return html`
+        ${unownedFor
+          ? html`<div class="med-warn" role="note">${icon("triangle-alert")}<span>Estas informações não dizem para quem foram feitas e podem não servir para ${unownedFor}.</span></div>
+              ${fetchBtn}`
+          : nothing}
         ${info.confere === false && info.aviso_dose
           ? html`<div class="med-warn" role="alert">${icon("triangle-alert")}<span>${info.aviso_dose}</span></div>`
           : nothing}
@@ -220,16 +247,16 @@ export const MedInfoMixin = (Base) =>
         ${list("Cuidados", info.cuidados)}
         ${list("Não misturar com", info.interacoes)}
         <p class="med-note">${icon("info")}<span>Gerado pela IA${at}. Não substitui o ${pet ? "veterinário" : "médico"}.</span></p>
-        ${onFetch || onDelete
+        ${!unownedFor && (onFetch || onDelete)
           ? html`<div class="med-acts">
               ${onDelete ? html`<button type="button" class="btn danger trash" ?disabled=${busy} aria-label="Apagar informações médicas" @click=${onDelete}>${icon("trash")}</button>` : nothing}
-              ${onFetch ? html`<button type="button" class="btn outline med-fetch-btn" ?disabled=${busy} @click=${onFetch}>${icon(busy ? "loader-circle" : "sparkles", busy ? "spin" : "")}${busy ? "Buscando…" : "Atualizar com a IA"}</button>` : nothing}
+              ${fetchBtn}
             </div>`
           : nothing}
       `;
     }
 
-    /** Seção retraível Informações médicas na ficha do remédio, logo abaixo de Detalhes (somente leitura). */
+    /** Seção retraível Informações médicas na ficha do remédio, logo abaixo de Detalhes: só leitura, menos a busca para quem só tem as sem dono. */
     _renderMedInfoSection(e) {
       const k = e.kind || {};
       const who = k.who || "";
@@ -238,10 +265,16 @@ export const MedInfoMixin = (Base) =>
       const meta = this._personMeta(who);
       const profile = (info && info.perfil) || meta.perfil || "";
       const pet = profile ? PET_PROFILES.includes(profile) : meta.pet;
+      const unownedFor = info === this._unownedMedInfo(e.summary, who) ? who : "";
       return html`<div class="field ev-info med-info">
         <span class="flabel">Informações médicas<span class="fl-val" hidden></span></span>
         <div class="med-info-body">
-          ${this._renderMedInfoBody(info, { pet })}
+          ${this._renderMedInfoBody(info, {
+            pet,
+            unownedFor,
+            busy: !!this._medBusy,
+            onFetch: unownedFor && this._aiOn && this._aiOn() ? () => this._fetchMedInfoForEvent(e) : null,
+          })}
         </div>
       </div>`;
     }
@@ -250,7 +283,9 @@ export const MedInfoMixin = (Base) =>
     _renderMedInfoForm(f) {
       const aiOn = this._aiOn && this._aiOn();
       const own = medInfoOfForm(f);
-      const info = this._medInfoShown(f);
+      const shown = this._medInfoShown(f);
+      const unowned = shown ? null : this._unownedOfForm(f);
+      const info = shown || unowned;
       if (!aiOn && !info) return nothing;
       const meta = this._personMeta(f.who);
       const profile = meta.perfil || f.perfil || "";
@@ -264,6 +299,7 @@ export const MedInfoMixin = (Base) =>
             ? this._renderMedInfoBody(info, {
                 pet,
                 busy,
+                unownedFor: unowned ? f.who : "",
                 onFetch: aiOn ? () => this._fetchMedInfoForForm() : null,
                 onDelete: () => {
                   if (f.mode === "edit" || !own) this._deleteMedInfo(own ? f.medInfoFor : f.title, f.who || "");
