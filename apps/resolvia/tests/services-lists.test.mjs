@@ -9,8 +9,8 @@ const dir = tmpDir();
 Object.assign(process.env, { DATA_DIR: path.join(dir, "data"), SHARE_DIR: path.join(dir, "share") });
 fs.mkdirSync(process.env.DATA_DIR, { recursive: true });
 await import("../rootfs/app/services/wiring.js"); // na ordem do server.js
-const { setTodoState, syncItemSubs, recurring, repeatMap, returnMap, forgetTaken } = await import("../rootfs/app/services/lists.js");
-const { ha, ages, store } = await import("../rootfs/app/services/context.js");
+const { appSend, setTodoState, syncItemSubs, recurring, repeatMap, returnMap, forgetTaken } = await import("../rootfs/app/services/lists.js");
+const { ha, ages, store, stored } = await import("../rootfs/app/services/context.js");
 
 const subs = [];
 ha.subscribe = (msg, onEvent) => (subs.push({ msg, onEvent }), { unsubscribe() {} });
@@ -74,4 +74,37 @@ it("o CronologIA levou uma tarefa: a repetição dela sai, e a outra de mesmo no
   subs[0].onEvent({ items: items.slice(1) });
   forgetTaken({ entity_id: "todo.casa", uids: ["b"], tarefas: ["lavar o carro"] });
   assert.deepEqual(left(), [["c"], 0, 5], "a última leva os pontos");
+});
+
+const remove = (item, more = {}) => appSend({ type: "call_service", domain: "todo", service: "remove_item", service_data: { item }, target: { entity_id: "todo.casa" }, ...more });
+
+it("apagar guarda nos Apagados a certa, pelo uid ou pelo nome, com o que era dela e quantas iguais ficaram", async () => {
+  const items = [["a", "Pilhas"], ["b", "pilhas"], ["c", "Varrer"], ["d", "Lavar"]].map(([uid, summary]) => ({ uid, summary, status: "needs_action" }));
+  setTodoState("todo.casa", state(4));
+  subs[0].onEvent({ items });
+  recurring.setRule({ entity_id: "todo.casa", uid: "c", summary: "Varrer", days: 7 });
+  store.setPoints("todo.casa", "Varrer", 5);
+  const kept = () => stored.itens.map((x) => [x.lista, x.item.summary, x.outras || 0, x.tinha.points, x.tinha.regra]);
+  await remove(["a"]);
+  assert.deepEqual(kept(), [["todo.casa", "Pilhas", 1, 0, null]]);
+  await remove("Varrer");
+  assert.deepEqual(kept()[0], ["todo.casa", "Varrer", 0, 5, { days: 7 }]);
+  await remove(["não está na lista"]);
+  await remove(["d"], { fica: true }); // mudou de lista
+  ha.send = async () => { throw new Error("recusado"); };
+  await assert.rejects(remove(["d"]), /recusado/);
+  ha.send = async () => ({});
+  assert.equal(kept().length, 2, "a que não estava, a que só mudou de lista e a que o Home Assistant recusou não entram");
+  stored.zerar();
+});
+
+it("a lista que aceita prazo e não aceita notas: apagada a única tarefa, a próxima de mesmo nome não nasce com as notas dela", async () => {
+  const open = { uid: "x1", summary: "Ligar para a escola", status: "needs_action" };
+  setTodoState("todo.casa", { ...state(1), attributes: { friendly_name: "Casa", supported_features: 127 - 64 } });
+  subs[0].onEvent({ items: [open] });
+  store.setNote("todo.casa", "Ligar para a escola", "Perguntar da reunião");
+  await remove(["x1"]);
+  setTodoState("todo.casa", { ...state(0), attributes: { friendly_name: "Casa", supported_features: 127 - 64 } });
+  subs[0].onEvent({ items: [] });
+  assert.equal(store.noteFor("todo.casa", "Ligar para a escola"), null);
 });
