@@ -33,9 +33,8 @@ describe("Modo férias in a calendar that alerts on the phone", () => {
     await c.call("cronologia/prefs/set_app", { prefs: { away: null } });
     await waitFor(async () => {
       const d = await daysOf("calendar.familia", "Limpar banheiro pets");
-      return [1, 2, 3, 4, 5].every((n) => d.includes(day(n)));
-    }, { what: "every day back", timeout: 10000 });
-    const d = await daysOf("calendar.familia", "Limpar banheiro pets");
-    assert.equal(d.filter((x) => x === day(5)).length, 1, "once a day, not twice");
+      // a série nova aparece antes de a velha sair: por um instante são duas
+      return [1, 2, 3, 4, 5].every((n) => d.filter((x) => x === day(n)).length === 1);
+    }, { what: "every day back, once a day and not twice", timeout: 10000 });
   });
 });
