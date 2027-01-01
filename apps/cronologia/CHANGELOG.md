@@ -4,6 +4,7 @@
 
 - **Deméritos no Relatório**: um cartão novo mostra todos os do período e quantas vezes cada um foi marcado, na página e no PDF.
 - **Informações médicas**: ao trocar o nome do remédio ou quem toma, as de antes saem da janela e não são salvas. Dá para buscar as novas.
+- **Informações médicas sem dono**: as guardadas sem dizer de quem são não aparecem mais num pet. Numa pessoa, vêm com um aviso e o botão para buscar as dela.
 - **Férias**: mudar um compromisso de dia não deixa mais dois na agenda. Se o calendário recusar, o **Agora** diz o que ficou e qual apagar.
 - **Calendário que não responde**: os Gráficos dizem qual é e até que dia contam.
 - **Contar os dias**: continua no compromisso adiado com o CronologIA desligado.
