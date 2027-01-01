@@ -158,6 +158,9 @@ class InServer(RouteList):
         self.assertFalse(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], "acaba um dia antes da próxima")
         self.coffee([self.d(20)], rep=False)
         self.assertFalse(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], "sem a Reposição, não se sabe quanto dura")
+        for before, can_wait in ((43, False), (44, True)):  # comprado de 23 em 23 dias, a próxima é daqui a 3; de 24 em 24, daqui a 4
+            self.coffee([self.d(before), self.d(20)])
+            self.assertIs(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], can_wait, "quem acaba em até 3 dias não espera")
         self.coffee([self.d(29), self.d(15)])
         self.assertFalse(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], "pelo ritmo das compras, acaba amanhã")
 
