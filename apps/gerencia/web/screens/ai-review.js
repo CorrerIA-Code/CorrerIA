@@ -24,6 +24,7 @@ import { setValue, buildInvForm } from "./investment-form.js";
 import { followsQuote, missingQuantity, moveQuantity, quantityField, quantityOf } from "./investment-quantity.js";
 import { optionsField } from "./settings.js";
 import { NAME } from "../shared/text-sizes.js";
+import { pastedFiles } from "../shared/pasted-files.js";
 
 // Conferir o que a IA leu: lançamentos e investimentos juntos, um botão salva tudo o que estiver marcado
 export function aiReview() {
@@ -284,7 +285,7 @@ export function reviseItemHTML() {
 document.addEventListener('paste', ev => {
   if (!iaOn()) return;
   // Com a Conversa aberta, as fotos e os PDFs colados vão junto da próxima mensagem (como o clipe); o texto colado continua indo para a caixa
-  const fs = [...(ev.clipboardData?.files || [])].filter(x => /^image\//.test(x.type) || x.type === 'application/pdf');
+  const fs = pastedFiles(ev).filter(x => /^image\//.test(x.type) || x.type === 'application/pdf');
   if (fs.length && CH && TOP_SHEET && TOP_SHEET.montar === buildChat) {
     ev.preventDefault();
     if (CH.rec !== 'on' && CH.rec !== 'starting' && CH.rec !== 'transcrevendo') { CH.fonte = CH.fonte || 'arquivo'; attachChat(fs); }

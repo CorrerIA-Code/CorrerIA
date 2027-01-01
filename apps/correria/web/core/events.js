@@ -20,6 +20,7 @@ import { toast } from "../shared/toast.js";
 import { toggleConversation } from "./panel-messages.js";
 import { drawScreen, render } from "./render.js";
 import { S } from "./state.js";
+import { pastedFiles } from "../shared/pasted-files.js";
 
 // As Últimas chamadas abertas continuam abertas quando a tela se redesenha. Vale o toque no título: o toggle também vem de uma que já nasce
 // aberta (os Últimos pedidos no computador)
@@ -137,7 +138,7 @@ async function attachFiles(fs) {
 document.addEventListener('paste', ev => {
   const t = $('#ch-txt');
   if (!t || t.disabled) return;
-  const fs = Array.from((ev.clipboardData && ev.clipboardData.files) || []).filter(f => /^image\//.test(f.type) || f.type === 'application/pdf');
+  const fs = pastedFiles(ev).filter(f => /^image\//.test(f.type) || f.type === 'application/pdf');
   if (!fs.length) return;
   ev.preventDefault();
   if (!S.ch.fonte) S.ch.fonte = 'arquivo';

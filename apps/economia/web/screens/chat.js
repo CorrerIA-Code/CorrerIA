@@ -23,6 +23,7 @@ import { renderRestock } from "./restock.js";
 import { iaOn } from "./settings-options.js";
 import { CHAT, CHAT_SHOWN, KEY_CHAT } from "./speak.js";
 import { NAME, TEXT } from "../shared/text-sizes.js";
+import { pastedFiles } from "../shared/pasted-files.js";
 
 // Perguntas prontas: as da tela até a pessoa editar (Editar perguntas, guardadas no aparelho); o ✨ abre a qualquer momento
 export var KEY_ASK = 'ofertas-bairro:perguntas';
@@ -356,7 +357,7 @@ export function putFiles(l){
 // O Ctrl+V com uma foto ou um PDF na área de transferência anexa como o clipe, até os 6; o texto colado continua indo para a caixa
 document.addEventListener('paste', function(e){
   if (!CHAT.aberto || CHAT.esperando || CHAT.voz !== 'off') return;
-  var l = [].slice.call((e.clipboardData && e.clipboardData.files) || []).filter(function(f){ return /^image\//.test(f.type) || f.type === 'application/pdf'; });
+  var l = pastedFiles(e).filter(function(f){ return /^image\//.test(f.type) || f.type === 'application/pdf'; });
   if (!l.length) return;
   e.preventDefault();
   if (!CHAT.fonte) CHAT.fonte = 'arquivo';

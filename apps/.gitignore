@@ -140,6 +140,7 @@
 /correria/web/shared/opening.html
 /correria/web/shared/opening.js
 /correria/web/shared/palette.js
+/correria/web/shared/pasted-files.js
 /correria/web/shared/phone-keyboard.js
 /correria/web/shared/refuse-field.js
 /correria/web/shared/refused-field.js
@@ -478,6 +479,7 @@
 /economia/web/shared/opening.html
 /economia/web/shared/opening.js
 /economia/web/shared/palette.js
+/economia/web/shared/pasted-files.js
 /economia/web/shared/phone-keyboard.js
 /economia/web/shared/refuse-field.js
 /economia/web/shared/refused-field.js
@@ -616,6 +618,7 @@
 /gerencia/web/shared/opening.html
 /gerencia/web/shared/opening.js
 /gerencia/web/shared/palette.js
+/gerencia/web/shared/pasted-files.js
 /gerencia/web/shared/phone-keyboard.js
 /gerencia/web/shared/refused-field.js
 /gerencia/web/shared/request-size.js
@@ -741,6 +744,7 @@
 /inventaria/web/shared/opening.html
 /inventaria/web/shared/opening.js
 /inventaria/web/shared/palette.js
+/inventaria/web/shared/pasted-files.js
 /inventaria/web/shared/phone-keyboard.js
 /inventaria/web/shared/refuse-field.js
 /inventaria/web/shared/refused-field.js
@@ -1051,6 +1055,7 @@
 /odisseia/web/shared/opening.html
 /odisseia/web/shared/opening.js
 /odisseia/web/shared/palette.js
+/odisseia/web/shared/pasted-files.js
 /odisseia/web/shared/phone-keyboard.js
 /odisseia/web/shared/refuse-field.js
 /odisseia/web/shared/refused-field.js

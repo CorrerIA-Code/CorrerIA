@@ -6,6 +6,7 @@ import { ofHome } from "../shared/house.js";
 import { draw, asText, html, chunks, travar } from "../shared/lit.js";
 import { openDialog, requestClose, topEntry } from "./dialog.js";
 import { dlgT } from "./item-row.js";
+import { pastedFiles } from "../shared/pasted-files.js";
 
 // ------------------------------------------------------------------ fotos: processamento e envio
 export function loadImg(url) {
@@ -171,7 +172,7 @@ export function wireDrop(entry, el, onFiles) {
 document.addEventListener("paste", (e) => {
   const top = topEntry();
   if (!top || !top.onFiles) return;
-  const allItems = [...((e.clipboardData && e.clipboardData.files) || [])];
+  const allItems = pastedFiles(e);
   const f = imageFiles(allItems).concat(top.pdfs ? allItems.filter((x) => x.type === "application/pdf") : []);
   if (f.length) { e.preventDefault(); top.onFiles(f); }
 });
