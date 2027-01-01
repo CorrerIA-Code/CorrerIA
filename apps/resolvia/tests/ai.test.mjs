@@ -119,8 +119,9 @@ describe("cleanItems", () => {
     for (const v of [null, undefined, 5, {}, { items: "x" }]) assert.deepEqual(cleanItems(v), []);
   });
 
-  it("limits each item to 255 characters, and takes every item of the answer", () => {
-    assert.equal(cleanItems(["x".repeat(400)])[0].length, 255);
+  it("a long item comes whole, with what goes to the notes, and every item of the answer is taken", () => {
+    assert.equal(cleanItems(["x".repeat(400)])[0].length, 400);
+    assert.equal(cleanItems(["x".repeat(9000)])[0].length, 4255, "the name and the notes, both full");
     const many = cleanItems(Array.from({ length: 200 }, (_, i) => `item ${i}`));
     assert.equal(many.length, 200);
     assert.equal(many[199], "Item 199");

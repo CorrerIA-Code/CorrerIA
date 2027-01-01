@@ -38,7 +38,7 @@ export function ofPanel(name) {
   return m[1];
 }
 
-const METHODS = `_list _setForm _openAdd _openEdit _listForNew _lastList _setRule _ruleFor _ruleSpec _repForm _repKey _repSpec _setItems _patchItem
+const METHODS = `_list _setForm _openAdd _openEdit _listForNew _lastList _setRule _ruleFor _ruleSpec _repForm _repKey _repSpec _repLacks _setItems _patchItem
   _leastUsedColor _computeLists _loadPrefs _saveListPrefs _saveAppPrefs _bulkRows _bulkLocked _bkey _endBulk _endSelect _toggle _restoreText _todoIds _visible
   _repeatOn _dueOn _ownersOn _app _importListOf _importTargets _deletables _fetchItems _storesDueDate _dateFromName _sentenceFor`.split(/\s+/);
 /** O que o painel guarda fora dos métodos e eles usam, tirado do código como eles. */

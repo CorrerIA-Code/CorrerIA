@@ -8,6 +8,8 @@ import { taskKey } from "../helpers/task-key.js";
 import { toIsoDay } from "../shared/dates.js";
 import { F, has, pad, fold, line, stripMark, err, dueParts } from "./tool-values.js";
 
+const FITS_SHOWN = 5;
+
 export const SuggestTools = (Base) => class extends Base {
   /** A pessoa da casa com esse nome (ou só o primeiro, se é o de uma), escrito como a casa o guarda. */
   housePerson(name, home) {
@@ -102,7 +104,9 @@ export const SuggestTools = (Base) => class extends Base {
     const without = with_.filter((i) => !i.t).length;
     const missing = without ? `\n${without === 1 ? "1 tarefa não tem" : `${without} tarefas não têm`} o tempo dito: diga com resolvia_editar_tarefa (minutos).` : "";
     if (!theyFit.length) return `Nada cabe em ${min} minutos.${missing}`;
-    return `Cabe em ${min} minutos:\n${theyFit.slice(0, 5).map((i) => `- ${i.texto} (${i.lista}; ${i.t.ia ? "cerca de " : ""}${i.t.m} min; id ${i.key.replace(/^([^|]*)\|/, "$1:")})${i.prazo == null ? "" : i.prazo < 0 ? ": atrasada" : i.prazo === 0 ? ": vence hoje" : ""}`).join("\n")}${missing}`;
+    const rest = theyFit.length - FITS_SHOWN;
+    const others = rest > 0 ? `\n${rest === 1 ? "Mais 1 tarefa também cabe" : `Mais ${rest} tarefas também cabem`}: resolvia_tarefas mostra todas, com os minutos.` : "";
+    return `Cabe em ${min} minutos:\n${theyFit.slice(0, FITS_SHOWN).map((i) => `- ${i.texto} (${i.lista}; ${i.t.ia ? "cerca de " : ""}${i.t.m} min; id ${i.key.replace(/^([^|]*)\|/, "$1:")})${i.prazo == null ? "" : i.prazo < 0 ? ": atrasada" : i.prazo === 0 ? ": vence hoje" : ""}`).join("\n")}${others}${missing}`;
   }
 
   /** As pendentes das listas ativas, com o que a IA do Comece por aqui leva (o _askAi do suggest.js). */

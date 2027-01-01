@@ -972,6 +972,33 @@ describe("ferramentas: 2.91.0, Comece por aqui and the lists", () => {
     await s.fails("editar_tarefa", { id: "todo.casa:u5", minutos: 601 }, /minutos: de 0 a 600/);
     await setup().fails("editar_tarefa", { id: "todo.casa:u5", minutos: 5 }, /desligado/);
   });
+  it("o que cabe no tempo: mostra 5 e diz quantas mais também cabem", async () => {
+    const names = (n) => Array.from({ length: n }, (_, k) => ({ key: `todo.casa|t${k}`, texto: `Tarefa ${k}`, lista: "Casa", prazo: null }));
+    const s = setup({ on: { ...ON, tempo: true } });
+    s.store.putInTasks("tempos", names(8).map((t) => ({ entity_id: "todo.casa", summary: t.texto, valor: 5 })));
+    const fits = async (n) => ((s.tools.itemsToSuggest = async () => names(n)), s.run("comece_por_aqui", { minutos: 10 }));
+    const eight = await fits(8);
+    assert.equal(eight.match(/^- /gm).length, 5);
+    assert.match(eight, /\nMais 3 tarefas também cabem: resolvia_tarefas mostra todas, com os minutos\.$/);
+    assert.match(await fits(6), /\nMais 1 tarefa também cabe: /);
+    assert.doesNotMatch(await fits(5), /Mais \d/, "cabem só as que já estão na resposta");
+  });
+  it("criar_tarefa com uma linha de mais de 255 letras: o resto vai para as notas, e nada se perde", async () => {
+    const s = setup();
+    const long = `Levar ${"palavra ".repeat(40)}fim`;
+    const txt = await s.run("criar_tarefa", { lista: "casa", texto: `${long}\nVarrer`, notas: "Com calma" });
+    const [first, second] = s.calls.map((c) => c.data);
+    assert.ok(first.item.length <= 255 && /palavra$/.test(first.item));
+    const [rest, notes] = first.description.split("\n\n");
+    assert.deepEqual([`${first.item} ${rest}`, notes], [long, "Com calma"]);
+    assert.deepEqual([second.item, second.description], ["Varrer", "Com calma"]);
+    assert.match(txt, /O nome vai até 255 letras: o resto ficou nas notas\./);
+    assert.doesNotMatch(await s.run("criar_tarefa", { lista: "casa", texto: "Regar" }), /255/);
+    const n = s.calls.length;
+    await s.fails("criar_tarefa", { lista: "casa", texto: "palavra ".repeat(600) }, /comprida demais/);
+    await s.fails("editar_tarefa", { id: "todo.casa:u5", texto: long }, /até 255 letras\. Ponha o resto em notas/);
+    assert.equal(s.calls.length, n, "recusada, nada foi mandado");
+  });
   it("nova_lista: by Home Assistant, with the color; a name already used or a failure says what to do", async () => {
     const s = setup();
     assert.equal(await s.run("nova_lista", { nome: "Viagem", cor: "turquesa" }), "Lista criada: Viagem, turquesa. id: todo.viagem", "2.185.5: the id apart, not in the sentence");
@@ -1189,6 +1216,14 @@ describe("2.101.0: what only the screen did", () => {
     useConsumerLaw(LAW);
   });
 
+  it("consertos: mostra os 60 mais novos e diz quantos ficaram de fora", async () => {
+    const s = setup({ on: { ...ON, consertos: true } });
+    for (let n = 0; n < 62; n++) s.store.setRepair({ id: `c${n}`, nome: n ? "Beto Chaveiro" : "Carla Refrigeração", data: new Date(Date.UTC(2025, 0, 1 + n)).toISOString().slice(0, 10) });
+    const r = await s.read("consertos", {});
+    assert.deepEqual([r.total, r.consertos.length, r.mais_antigos_fora_daqui], [62, 60, 2]);
+    const old = await s.read("consertos", { texto: "carla" });
+    assert.deepEqual([old.consertos.length, "mais_antigos_fora_daqui" in old], [1, false], "com texto, o antigo aparece");
+  });
   it("2.192.0: consertos e guardar_conserto, sem o telefone; só com o Quem consertou ligado", async () => {
     const s = setup({ on: { ...ON, consertos: true }, extras: { storeRepair: async (c) => s.store.setRepair(c) } });
     s.store.setRepair({ nome: "Carla Refrigeração", fone: "51999991234", valor: 250, oque: "Trocar a borracha", data: "2026-01-10", garantia: "2026-04-10", itens: ["geladeira_1"] });

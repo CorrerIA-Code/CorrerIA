@@ -13,6 +13,7 @@ import { MANUAL } from "./ai/manual.js";
 import { VERSION } from "./helpers/version.js"; // from config.yaml, by the build
 import { allowed, endsWithIt, log, parseUrl, SEC_HEADERS, noAddress } from "./shared/http.js";
 import { listenScreens } from "./shared/session.js";
+import { again } from "./shared/retry.js";
 import { setCountry } from "./shared/phone-codes.js";
 import {
   DEV, PORT, TOKEN, store, stored, ha, todoStates, deletedRows, notifyData, holidaysApi, fetchHolidays, refreshTables, historyLog, backups, access, voice,
@@ -83,6 +84,21 @@ ha.subscribe({ type: "subscribe_events", event_type: "state_changed" }, (ev) => 
 setInterval(() => messagesLeft.conferir(), 60 * 1000);
 for (const event of ["resolvia_comodo", "resolvia_esquecer"]) ha.subscribe({ type: "subscribe_events", event_type: event }, (ev) => messagesLeft.chegou(event, ev && ev.data));
 
+// O Home Assistant que acabou de ligar pode recusar a primeira leitura: sem outra, as listas só vinham quando alguém abria a tela
+const listsAgain = again(() => ha.ready && readLists());
+async function readLists() {
+  try {
+    await loadStates();
+    log.info(`${todoStates.size} listas de tarefas encontradas`);
+    publishPresence();
+    inventaria.start();
+    listsAgain(false);
+  } catch (err) {
+    log.error(`Não consegui ler as listas: ${err.message}`);
+    listsAgain(true);
+  }
+}
+
 let sensorsCleaned = false;
 ha.on("ready", async () => {
   checkAccess(0);
@@ -105,14 +121,7 @@ ha.on("ready", async () => {
   } catch (err) {
     log.warn(`get_config falhou: ${err.message}`);
   }
-  try {
-    await loadStates();
-    log.info(`${todoStates.size} listas de tarefas encontradas`);
-    publishPresence();
-    inventaria.start();
-  } catch (err) {
-    log.error(`Não consegui ler as listas: ${err.message}`);
-  }
+  await readLists();
 });
 
 recurring.on("change", () => {

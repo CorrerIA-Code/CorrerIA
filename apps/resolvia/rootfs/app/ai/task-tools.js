@@ -6,6 +6,7 @@ import { holiday } from "../shared/holidays.js";
 import { TIME_MAX } from "../services/per-task.js";
 import { WEEK } from "./task-fields.js";
 import { taskKey } from "../helpers/task-key.js";
+import { NAME_MAX, splitLong } from "../helpers/long-name.js";
 import { toIsoDay } from "../shared/dates.js";
 import { F, has, fold, line, json, stripMark, markOf, keyOf, specOf, sameSpec, repeats, empty, ToolError, err, parseDate, parseTime, dueParts, dueFields } from "./tool-values.js";
 import { MAX_LIMIT, NO_NOTES, toolList } from "./definitions.js";
@@ -373,15 +374,19 @@ export const TaskTools = (Base) => class extends Base {
     if (!line(a.lista)) throw err(`Falta a lista. As listas: ${lists.map((l) => `${l.name} (${l.id})`).join(", ") || "nenhuma"}.`);
     const list = this.findList(lists, a.lista);
     this.writable(list, F.CREATE, "criar tarefas");
-    const names = [...new Set(String(a.texto ?? "").split(/\r?\n/).map((s) => line(s)).filter(Boolean))];
+    // A linha com mais de 255 letras: o nome até ali, e o resto nas notas dela
+    const rows = [...new Set(String(a.texto ?? "").split(/\r?\n/).map((s) => line(s, Infinity)).filter(Boolean))].map(splitLong);
+    const names = rows.map((r) => r.name);
     if (!names.length) throw err("Falta o texto da tarefa.");
     const f = { ...this.fields(a, on, list), ...(await this.spokenSheet(a, on)) };
     const items = await this.items(list);
     const before = new Set(items.map(keyOf));
     const twins = names.map((n) => items.find((i) => i.status !== "completed" && taskKey(i.summary) === taskKey(n))).filter(Boolean);
     const data = dueFields(list.features, f.date, f.time, false);
-    if (f.notes) data.description = f.notes;
-    for (const name of names) await this.c.call("add_item", { item: name, ...data }, list.id);
+    const notes = rows.map((r) => [r.rest, f.notes].filter(Boolean).join("\n\n"));
+    const tooLong = notes.find((n) => n.length > TEXT);
+    if (tooLong) throw err(`texto: a linha é comprida demais (as notas vão até ${TEXT} letras, e sobraram ${tooLong.length}). Divida em mais de uma tarefa.`);
+    for (const [k, name] of names.entries()) await this.c.call("add_item", { item: name, ...data, ...(notes[k] ? { description: notes[k] } : {}) }, list.id);
     const made = await this.newItems(list, before, names);
     names.forEach((name, k) => this.saveExtras(list, name, made[k] && made[k].uid, f));
     this.c.changed();
@@ -394,6 +399,7 @@ export const TaskTools = (Base) => class extends Base {
       const extras = this.extrasText(list, shown[0], on);
       txt = `Criadas ${names.length} tarefas em ${list.name}${extras.length ? ` (${extras.join(" · ")})` : ""}: ${names.map((n, k) => (made[k] ? `${n} (id ${list.id}:${keyOf(made[k])})` : n)).join(", ")}.`;
     }
+    if (rows.some((r) => r.rest)) txt += `\nO nome vai até ${NAME_MAX} letras: o resto ficou nas notas.`;
     if (twins.length) txt += `\nAtenção: já havia ${twins.length === 1 ? "uma tarefa pendente igual" : "tarefas pendentes iguais"} (${twins.map((t) => `${t.summary}, id ${list.id}:${keyOf(t)}`).join("; ")}). Se foi engano, apague uma delas.`;
     if (photos.length) txt += `\n${this.storePhotos(list, names[0], photos)}`;
     return txt;
@@ -413,6 +419,7 @@ export const TaskTools = (Base) => class extends Base {
     const target = a.mover_para ? this.findList(lists, a.mover_para, "Lista de destino") : list;
     const f = { ...this.fields(a, on, target, { edit: true, item }), ...(await this.spokenSheet(a, on)) };
     if (on.equips && f.equips === undefined) this.itemRoom(f.rooms, this.c.store.equipsFor(list.id, item.summary));
+    if (line(a.texto, Infinity).length > NAME_MAX) throw err(`texto: até ${NAME_MAX} letras. Ponha o resto em notas.`);
     const summary = line(a.texto) || item.summary;
     const due = dueParts(item.due) || {};
     const date = "date" in f ? f.date : due.date;

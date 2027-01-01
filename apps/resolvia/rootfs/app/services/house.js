@@ -35,8 +35,20 @@ export async function guessTimes(raw) {
   }
   return newOnes.length;
 }
-/** Guarda um conserto; gasto: lança também no GerencIA, uma vez. O que não deu certo lá volta em `falhou`, com o conserto guardado. */
-export async function storeRepair(raw, expense, back = false) {
+let turn = Promise.resolve();
+
+/** Um conserto de cada vez: o Salvar de novo, já com outra coisa escrita, espera o primeiro dizer se lançou o gasto. */
+export function storeRepair(...one) {
+  const mine = turn.then(() => storesRepair(...one));
+  turn = mine.catch(() => {});
+  return mine;
+}
+
+/**
+ * Guarda um conserto; gasto: lança também no GerencIA, uma vez. O que não deu certo lá volta em `falhou`, com o conserto guardado; valor_mudou: o
+ * gasto já tinha ido, com outro valor.
+ */
+async function storesRepair(raw, expense, back = false) {
   const was = store.consertos.find((c) => c.id === (raw || {}).id);
   let c = store.setRepair({ ...raw, gasto: was ? was.gasto : back ? raw.gasto : "", em: was ? was.em : Date.now() });
   let failed = "";
@@ -50,7 +62,7 @@ export async function storeRepair(raw, expense, back = false) {
   }
   notifyData({ consertos: true });
   publishPresence();
-  return { ...repairsScreen(), id: c.id, ...(failed ? { falhou: failed } : {}) };
+  return { ...repairsScreen(), id: c.id, ...(failed ? { falhou: failed } : {}), ...(expense && was && was.gasto && was.valor !== c.valor ? { valor_mudou: true } : {}) };
 }
 
 /** What the screens need: what is on, the rooms and items of the InventarIA, and the room and item of each task. */

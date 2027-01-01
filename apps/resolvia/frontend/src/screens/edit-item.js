@@ -98,7 +98,13 @@ export const EditItem = (Base) => class extends Base {
   async _refuse(field) {
     this._missing = field;
     await this.updateComplete;
-    rejectedField(this.renderRoot && this.renderRoot.querySelector(`.sheet [data-obrigatorio="${field}"]`));
+    const el = this.renderRoot && this.renderRoot.querySelector(`.sheet [data-obrigatorio="${field}"]`);
+    // dentro do Mais detalhes ou de um campo que a pessoa fechou, abre antes: fechado, o aviso não aparecia
+    const details = el && el.closest(".detail-fields[hidden]");
+    if (details) this._togglesDetails(details.previousElementSibling);
+    const shut = el && el.closest(".field.shut");
+    if (shut) this._toggleField(shut.querySelector(":scope > .flabel"));
+    rejectedField(el);
   }
 
   /** Embaixo do campo recusado, o que falta; some quando a pessoa escreve. */
@@ -174,6 +180,14 @@ export const EditItem = (Base) => class extends Base {
     if (f.rmodo === "meses" && f.rdia && f.rcada)
       return { tipo: "meses", cada: f.rcada, dia: f.rdia, desde: f.rdesde || (f.date && !f.dateAuto ? f.date.slice(0, 7) : firstMonth(f.rdia, ymd(new Date()))), ...u };
     return null;
+  }
+
+  /** O que falta para a repetição escolhida valer, ou "": sem o dia, a tarefa era salva sem repetir. */
+  _repLacks(f) {
+    if (!this._rulesOk || !this._repeatOn() || !f.rmodo || f.rmodo === "nao" || this._repSpec(f)) return "";
+    if (f.rmodo === "depois") return "Escreva de quantos em quantos dias.";
+    if (f.rmodo === "semana") return "Escolha o dia da semana.";
+    return f.rmodo === "meses" && !f.rcada ? "Escreva de quantos em quantos meses." : "Escreva o dia.";
   }
 
   _repKey(f) {
@@ -379,6 +393,10 @@ export const EditItem = (Base) => class extends Base {
     /* Os Anexos são o mesmo campo na Nova tarefa, com e sem a IA, e no Editar tarefa */
     const attachments = this._renderPhotosField(f);
     const where = this._renderWhere(f);
+    const repLacks = this._missing === "repete" ? this._repLacks(f) : "";
+    // o campo vazio que o Salvar recusou: a borda vermelha e, com o leitor de tela, o que falta
+    const refused = (empty) => (repLacks && empty ? "true" : "false");
+    const required = (empty) => (empty ? "repete" : nothing);
     const repeats = this._rulesOk && this._repeatOn() && !f.mirrored && (has(feat, F.UPDATE) || has(feat, F.CREATE))
       ? html`<div class="field">
           <span class="flabel">${icon("repeat", "lbl-ic")}Repete</span>
@@ -397,7 +415,7 @@ export const EditItem = (Base) => class extends Base {
                 ${f.repeatCustom
                   ? html`<div class="time-row">
                       <span class="tl">A cada</span>
-                      <input type="text" inputmode="numeric" maxlength="3" class="num" .value=${String(f.repeat || "")} @input=${(e) => this._setForm({ repeat: Math.max(0, Math.min(365, parseInt(numberOnly(e), 10) || 0)) })} />
+                      <input type="text" inputmode="numeric" maxlength="3" class="num" aria-label="De quantos em quantos dias" data-obrigatorio=${required(!f.repeat)} aria-invalid=${refused(!f.repeat)} aria-describedby="missing-repete" .value=${String(f.repeat || "")} @input=${(e) => this._setForm({ repeat: Math.max(0, Math.min(365, parseInt(numberOnly(e), 10) || 0)) })} />
                       <span class="tl">dias</span>
                     </div>`
                   : nothing}`
@@ -406,14 +424,14 @@ export const EditItem = (Base) => class extends Base {
             ? html`<div class="wdp-row" role="group" aria-label="Dias da semana">
                   ${[0, 1, 2, 3, 4, 5, 6].map((i) => {
                     const on = (f.rdias || []).includes(i);
-                    return html`<button type="button" class="wdp ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} aria-label=${WEEKDAYS[i]} @click=${() => this._toggleRepDay(i, feat)}>${WEEK_LETTER[i]}</button>`;
+                    return html`<button type="button" class="wdp ${on ? "on" : ""}" data-obrigatorio=${required(!i && !(f.rdias || []).length)} aria-pressed=${on ? "true" : "false"} aria-label=${WEEKDAYS[i]} @click=${() => this._toggleRepDay(i, feat)}>${WEEK_LETTER[i]}</button>`;
                   })}
                 </div>`
             : nothing}
           ${f.rmodo === "mes"
             ? html`<div class="time-row">
                   <span class="tl">Todo dia</span>
-                  <input type="text" inputmode="numeric" maxlength="2" class="num" aria-label="Dia do mês" .value=${String(f.rdia || "")} @input=${(e) => this._setRepDay(parseInt(numberOnly(e), 10), feat)} />
+                  <input type="text" inputmode="numeric" maxlength="2" class="num" aria-label="Dia do mês" data-obrigatorio=${required(!f.rdia)} aria-invalid=${refused(!f.rdia)} aria-describedby="missing-repete" .value=${String(f.rdia || "")} @input=${(e) => this._setRepDay(parseInt(numberOnly(e), 10), feat)} />
                 </div>
                 ${f.rdia > 28 ? html`<div class="field-hint">${icon("info")}<span>Num mês mais curto, no último dia.</span></div>` : nothing}`
             : nothing}
@@ -421,7 +439,7 @@ export const EditItem = (Base) => class extends Base {
           ${f.rmodo === "ano"
             ? html`<div class="time-row">
                   <span class="tl">Todo dia</span>
-                  <input type="text" inputmode="numeric" maxlength="2" class="num" aria-label="Dia" .value=${String(f.rdia || "")} @input=${(e) => this._setRepDate({ rdia: parseInt(numberOnly(e), 10) }, feat)} />
+                  <input type="text" inputmode="numeric" maxlength="2" class="num" aria-label="Dia" data-obrigatorio=${required(!f.rdia)} aria-invalid=${refused(!f.rdia)} aria-describedby="missing-repete" .value=${String(f.rdia || "")} @input=${(e) => this._setRepDate({ rdia: parseInt(numberOnly(e), 10) }, feat)} />
                   <span class="tl">de</span>
                   <select class="select rep-month" aria-label="Mês" .value=${live(String(f.rmes))} @change=${(e) => this._setRepDate({ rmes: Number(e.target.value) }, feat)}>
                     ${MONTHS.map((m, i) => html`<option value=${i + 1} ?selected=${f.rmes === i + 1}>${m}</option>`)}
@@ -432,12 +450,13 @@ export const EditItem = (Base) => class extends Base {
           ${f.rmodo === "meses"
             ? html`<div class="time-row">
                   <span class="tl">A cada</span>
-                  <input type="text" inputmode="numeric" maxlength="3" class="num" aria-label="De quantos em quantos meses" .value=${String(f.rcada || "")} @input=${(e) => this._setRepDate({ rcada: parseInt(numberOnly(e), 10) }, feat)} />
+                  <input type="text" inputmode="numeric" maxlength="3" class="num" aria-label="De quantos em quantos meses" data-obrigatorio=${required(!f.rcada)} aria-invalid=${refused(!f.rcada)} aria-describedby="missing-repete" .value=${String(f.rcada || "")} @input=${(e) => this._setRepDate({ rcada: parseInt(numberOnly(e), 10) }, feat)} />
                   <span class="tl">${f.rcada === 1 ? "mês" : "meses"}, no dia</span>
-                  <input type="text" inputmode="numeric" maxlength="2" class="num" aria-label="Dia do mês" .value=${String(f.rdia || "")} @input=${(e) => this._setRepDate({ rdia: parseInt(numberOnly(e), 10) }, feat)} />
+                  <input type="text" inputmode="numeric" maxlength="2" class="num" aria-label="Dia do mês" data-obrigatorio=${required(!f.rdia)} aria-invalid=${refused(!f.rdia)} aria-describedby="missing-repete" .value=${String(f.rdia || "")} @input=${(e) => this._setRepDate({ rdia: parseInt(numberOnly(e), 10) }, feat)} />
                 </div>
                 ${f.rdia > 28 ? html`<div class="field-hint">${icon("info")}<span>Num mês mais curto, no último dia.</span></div>` : nothing}`
             : nothing}
+          ${repLacks ? this._whatIsMissing("repete", repLacks) : nothing}
           ${f.rmodo && f.rmodo !== "nao"
             ? html`<div class="row switch-row rep-weekdays">
                 <div class="grow"><div class="label">Somente dias úteis</div><div class="hint" style="white-space:normal">No fim de semana ou feriado, volta no dia útil seguinte.</div></div>
