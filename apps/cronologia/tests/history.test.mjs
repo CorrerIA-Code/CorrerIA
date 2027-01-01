@@ -206,6 +206,7 @@ describe("os gráficos do histórico", () => {
     h.dias[sumDays(TODAY, -1)]["calendar.casa"].pes = { [long]: { r: 3, m: 0 } };
     const g = historyCharts(h, { inicio: sumDays(TODAY, -3), fim: TODAY, hoje: TODAY });
     assert.deepEqual(g.quemFaz.pessoas.map((p) => [p.nome, p.total]), [[long, 7]]);
+    assert.deepEqual(Object.keys(indicators({ hoje: TODAY, h }).pessoas), [long], "na ferramenta indicadores também");
   });
 
   it("um calendário que não responde segura os dias: cada gráfico diz até onde conta e por quê, e o mês pela metade não entra na comparação", () => {

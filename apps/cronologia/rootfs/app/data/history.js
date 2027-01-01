@@ -526,7 +526,7 @@ export function historyCharts(h, { inicio: start, fim: end, cal = "", hoje: toda
 }
 
 const max24 = (xs) => xs.slice(-24);
-const nm = (s) => String(s || "").slice(0, 40);
+const nm = (s) => String(s || "").slice(0, NAME);
 // Quando vem (hoje, amanhã ou o dia, e a hora; o que começou antes de hoje e não acabou: hoje) e os 3 primeiros pelo nome, como no detalhe do
 // InventarIA («e mais N»)
 const whenComes = (today, day, time = "") => `${day <= today ? "hoje" : day === sumDays(today, 1) ? "amanhã" : `em ${short(day)}`}${time && day >= today ? ` às ${time}` : ""}`;
