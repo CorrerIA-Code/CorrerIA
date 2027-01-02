@@ -151,6 +151,12 @@ class Options(Base):
         with self.assertRaises(ValueError):
             options.write_card_order({key: ["não existe"] * 51})
 
+    def test_how_far_back_the_history_goes(self):
+        numbers = importlib.import_module("services.number_options")
+        for days, since in ((30, "2026-05-21"), (0, "")):
+            self.swap(numbers, "number", lambda key, days=days: days)
+            self.assertEqual(numbers.history_since("2026-06-20"), since)
+
 
 class UsageSensor(Base):
     def setUp(self):
