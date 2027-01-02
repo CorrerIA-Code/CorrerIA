@@ -38,6 +38,10 @@ CORRERIA_TOOLS = [
                   "Com mais de um item parecido na lista (dois leites), traz cada um: diga os dois ou pergunte qual. Com três baixas de preço "
                   "ou mais no histórico, diz de quanto em quanto tempo o item costuma baixar e se dá para esperar; o passado não garante.",
      "entrada": schema._obj({"produto": schema.PRODUCT}, ["produto"])},
+    {"nome": "preciso_hoje", "titulo": "Preciso hoje", "grava": False, "apaga": False,
+     "descricao": "Onde comprar um produto agora, quando a pessoa tem pressa («preciso de dipirona agora», «onde compro leite a esta hora?»): as lojas da rua que têm o "
+                  "preço dele ou vendem esse tipo de coisa, da mais perto para a mais longe, com o horário, o telefone e o endereço. Não é a mais barata: para isso, economia_preco.",
+     "entrada": schema._obj({"produto": schema.PRODUCT, "categoria": {"type": "string", "enum": ["farmacias", "mercados", "petshops"], "description": "O tipo de loja, quando o nome não diz."}}, ["produto"])},
     {"nome": "escolher_marca", "titulo": "Escolher a marca", "grava": False, "apaga": False,
      "descricao": "As marcas de um produto sem marca (\"leite\", \"sabão em pó\") nas lojas com busca no site, como o Escolher a marca "
                   "da tela: cada produto com o menor preço, a loja e o preço por litro, quilo ou unidade; primeiro o que a casa ama "

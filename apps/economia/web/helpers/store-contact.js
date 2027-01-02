@@ -28,3 +28,11 @@ export function openTxt(id){
   var now = new Date(), t = stateTxt(openNow(id, now), now);
   return t && contactOf(id).conferir && !/confira/.test(t) ? t + ' (confira)' : t;
 }
+// o Mapa abre a loja no Google Maps (pelo lugar do Google, pelas coordenadas ou pelo endereço)
+export function mapUrl(l, name){
+  var q = 'https://www.google.com/maps/search/?api=1&query=';
+  if (l.place_id) return q + encodeURIComponent(name) + '&query_place_id=' + encodeURIComponent(l.place_id);
+  if (l.lat != null && l.lon != null) return q + l.lat + ',' + l.lon;
+  if (l.endereco && /\d/.test(l.endereco)) return q + encodeURIComponent(name + ', ' + l.endereco);
+  return '';
+}

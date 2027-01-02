@@ -1,4 +1,5 @@
 /* A Lista. */
+import { needTodayButton } from "../components/store-calls.js";
 import { openRepeat } from "./restock-form.js";
 import { hasToSend, printButton } from "./send-list.js";
 import { lastPaidRow, purchasesRow } from "./past-purchases.js";
@@ -110,7 +111,7 @@ function drawList(){
     var remove = html`<button type="button" class="ghost big ic-btn rm" data-rm="${x.i}">${drawIcon(icons.MINUS)}${opened ? 'Tirar desta lista' : 'Tirar da lista'}</button>`;
     // O Avaliar (a estrela), com a IA ligada; o Tirar da lista fica sozinho na linha de baixo quando sobra
     var rate = iaOn() ? html`<button type="button" class="ghost big ic-btn i-rate only-ai" data-avaliar="${x.it.produto}">${ICO_STAR}Avaliar</button>` : '';
-    var buttons = function(more){ return html`${departmentSelector(x)}<div class="i-buttons" data-choice-grid>${more}${rate}${photoButton(x)}${ownDiscountButton(x)}<button type="button" class="ghost big ic-btn" data-rename="${x.i}">${bIc('edit')}Mudar o nome</button><button type="button" class="ghost big ic-btn" data-more-of="${x.i}">${bIc('calendar')}Recado e quando</button><button type="button" class="ghost big ic-btn" data-other-day="${x.i}">${bIc('history')}Foi outro dia</button>${remove}</div>`; };
+    var buttons = function(more){ return html`${departmentSelector(x)}<div class="i-buttons" data-choice-grid>${more}${needTodayButton(x.it)}${rate}${photoButton(x)}${ownDiscountButton(x)}<button type="button" class="ghost big ic-btn" data-rename="${x.i}">${bIc('edit')}Mudar o nome</button><button type="button" class="ghost big ic-btn" data-more-of="${x.i}">${bIc('calendar')}Recado e quando</button><button type="button" class="ghost big ic-btn" data-other-day="${x.i}">${bIc('history')}Foi outro dia</button>${remove}</div>`; };
     var kIt = norm(x.it.produto);
     var actionsBlock = function(more){
       var kAc = kIt + '|acoes';

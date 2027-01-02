@@ -16,7 +16,7 @@ import { saveUI } from "../core/theme.js";
 import { cuts, brDate, km, norm, hasAll, storeKey } from "../helpers/format.js";
 import { marketBrand, setFollows } from "../helpers/offers.js";
 import { contactButton, phoneChips } from "../components/store-calls.js";
-import { openTxt } from "../helpers/store-contact.js";
+import { mapUrl, openTxt } from "../helpers/store-contact.js";
 import { hasNotHere, notHereButton, openNotHere } from "./not-here.js";
 import { DISCOUNT_NAME, discountKey, discountOf, discountName, pctTxt } from "../helpers/price-math.js";
 import { mktOf, regional, simDelivery, isTracking, radiusOf } from "../helpers/stores.js";
@@ -77,14 +77,6 @@ function siteTag(u, name){
 }
 function siteButton(l){
   return html`<button type="button" class="ghost big ic-btn store-btn" data-site="${l.rede}">${drawIcon(icons.GLOBE)}${siteOf(l) ? 'Trocar site' : 'Adicionar site'}</button>`;
-}
-// botão Mapa: abre a loja no Google Maps (pelo lugar do Google, pelas coordenadas ou pelo endereço)
-function mapUrl(l, name){
-  var q = 'https://www.google.com/maps/search/?api=1&query=';
-  if (l.place_id) return q + encodeURIComponent(name) + '&query_place_id=' + encodeURIComponent(l.place_id);
-  if (l.lat != null && l.lon != null) return q + l.lat + ',' + l.lon;
-  if (l.endereco && /\d/.test(l.endereco)) return q + encodeURIComponent(name + ', ' + l.endereco);
-  return '';
 }
 function mapChip(l, name){
   var u = mapUrl(l, name);
