@@ -313,6 +313,50 @@ describe("no servidor", () => {
     await c.para();
   });
 
+  it("o id de um pedido é um texto: em outro formato, nada é lido nem muda, e o pedido certo segue valendo", async () => {
+    const c = await enable(withJournal());
+    const [ana, beto] = [await c.tela("u-ana"), await c.tela("u-beto")];
+    const page = { text: "oi" };
+    const asked = (wrap) => [
+      ["page/save", { page: { ...page, id: wrap(VACATION) } }],
+      ["page/save", { page: { ...page, block: wrap(IDEAS) } }],
+      ["page/check", { page_id: wrap(VACATION), n: 0, text: "outra" }],
+      ["page/versoes", { page_id: wrap(VACATION) }],
+      ["page/voltar", { page_id: wrap(VACATION), em: 1 }],
+      ["page/foto", { page_id: wrap(VACATION), foto: "x", texto: "y" }],
+      ["page/delete", { page_id: wrap(VACATION) }],
+      ["marks/save", { page_id: wrap(VACATION), at: "2026-05-12T07:00", lines: ["Praia"] }],
+      ["wifi/save", { page_id: wrap(VACATION), wifi: { rede: "Visitas", senha: "1234abcd" } }],
+      ["block/save", { block: { id: wrap(IDEAS), name: "Meu" } }],
+      ["block/delete", { block_id: wrap(IDEAS) }],
+      ["block/restore", { block_id: wrap(IDEAS) }],
+      ["cardapio/dia", { block_id: wrap(IDEAS), dia: "2026-05-12", escolha: null }],
+      ["cardapio/repetir", { block_id: wrap(IDEAS), de: "2026-05-12" }],
+      ["notebook/mandar", { block_id: wrap(IDEAS) }],
+      ["gravar/comecar", { block_id: wrap(IDEAS) }],
+      ["apagados/voltar", { item_id: wrap(IDEAS) }],
+    ];
+    const was = JSON.stringify((await ana("bootstrap")).data);
+    for (const wrap of [(x) => [x], (x) => [[x]], (x) => ({ 0: x })]) for (const [kind, rest] of asked(wrap)) await assert.rejects(beto(kind, rest), /Recarregue a página/, kind);
+    for (const [kind, rest] of asked((x) => x)) await assert.rejects(beto(kind, rest), /não existe mais/, kind);
+    assert.equal(JSON.stringify((await ana("bootstrap")).data), was);
+    assert.equal((await beto("page/save", { page: { id: ITEM_LIST, text: "Pão" } })).text, "Pão");
+    assert.equal((await beto("page/save", { page: { id: null, block: GROCERY, text: "Leite" } })).text, "Leite");
+    await c.para();
+  });
+
+  it("apagar chega só a quem via", async () => {
+    const c = await enable(withJournal());
+    const [ana, beto] = [await c.tela("u-ana"), await c.tela("u-beto")];
+    await ana("page/delete", { page_id: VACATION });
+    await ana("block/delete", { block_id: IDEAS });
+    await ana("page/delete", { page_id: ITEM_LIST }); // o de todos, por último: quando ele chega, os de antes já teriam chegado
+    await until(() => beto.avisos.some((e) => e.id === ITEM_LIST));
+    assert.deepEqual(beto.avisos.filter((e) => /_deleted$/.test(e.kind)).map((e) => e.id), [ITEM_LIST]);
+    await until(() => ana.avisos.filter((e) => /_deleted$/.test(e.kind)).length === 3);
+    await c.para();
+  });
+
   it("o Importar de quem administra não apaga o bloco só do Beto, e a foto que só está nele não abre para os outros", async () => {
     const c = await enable(withJournal("u-beto"));
     const [ana, beto] = [await c.tela("u-ana"), await c.tela("u-beto")];

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.157.8
+
+- **Só eu vejo**: o servidor confere melhor cada pedido, e apagar uma folha ou um bloco desses só avisa quem o via.
+
 ## 1.157.7
 
 - **IA e a folha inteira**: se você escreve numa folha depois que a IA leu, ela é avisada e lê de novo antes de trocar o texto.

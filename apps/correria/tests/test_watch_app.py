@@ -333,16 +333,16 @@ class TheRealConversation(OnWatch):
         delete = {"chamar": [{"ferramenta": "gerencia_apagar", "argumentos": {"id": "l1"}, "resumo": "Apagar a padaria de ontem"}]}
         fake = FakeAI(delete, POST)
         with mock.patch.object(S, "APPS", S.apps.Apps(share, S.log, cache=0)), mock.patch.object(S, "AGENT", S.ia.Agent(S.TOOL_DEF, fake, S.log)), mock.patch.object(S, "load_config", lambda le=S.load_config: dict(le(), ia_on=True)):
-            r = S.WATCH.ask({"texto": "apaga a padaria de ontem", "pedido": "n1"}, ANA, "u-ana")
+            r = S.WATCH.ask({"texto": "apaga a padaria de ontem", "pedido": "relogio-1"}, ANA, "u-ana")
             self.assertIn("relógio", fake.requests[0])
             self.assertIn("Apagar a padaria de ontem", r["texto"])
             self.assertEqual(app.done, [], "espera o Sim")
-            self.assertEqual(S.WATCH.ask({"texto": "Sim", "mudanca": "outra", "pedido": "n2"}, ANA, "u-ana")["texto"], S.SWAPPED)
-            r = S.WATCH.ask({"texto": "Sim", "mudanca": r["mudanca"], "pedido": "n3"}, ANA, "u-ana")
+            self.assertEqual(S.WATCH.ask({"texto": "Sim", "mudanca": "outra", "pedido": "relogio-2"}, ANA, "u-ana")["texto"], S.SWAPPED)
+            r = S.WATCH.ask({"texto": "Sim", "mudanca": r["mudanca"], "pedido": "relogio-3"}, ANA, "u-ana")
             self.assertIn("Feito", r["texto"])
             self.assertEqual([(f["nome"], f["pessoa"]["nome"]) for f in app.done], [("apagar", "Ana")])
-            self.assertEqual(S.WATCH.ask({"texto": "lança a feira", "pedido": "n4"}, ANA, "u-ana"), {"texto": R.MONEY, "mais": False}, "com valor, o Sim fica no celular")
-            self.assertEqual(S.WATCH.ask({"texto": "sim", "pedido": "n5"}, ANA, "u-ana")["texto"], R.NO_YES)
+            self.assertEqual(S.WATCH.ask({"texto": "lança a feira", "pedido": "relogio-4"}, ANA, "u-ana"), {"texto": R.MONEY, "mais": False}, "com valor, o Sim fica no celular")
+            self.assertEqual(S.WATCH.ask({"texto": "sim", "pedido": "relogio-5"}, ANA, "u-ana")["texto"], R.NO_YES)
             self.assertEqual(len(app.done), 1)
 
 

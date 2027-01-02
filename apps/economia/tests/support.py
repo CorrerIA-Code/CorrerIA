@@ -29,6 +29,7 @@ import unittest
 import unicodedata
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest import mock
 
 import facade
 from fake_ha import silence_withdrawal
@@ -457,6 +458,22 @@ class Scenario(unittest.TestCase):
             time.sleep(0.02)
         self.fail(msg)
         return None
+
+
+class OneServer(unittest.TestCase):
+    """Um servidor só para a classe inteira, sem lojas nem Home Assistant: para as contas, e para o que se testa trocando o que vem de fora."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.S, cls.folder, cls.log = server()
+        cls.addClassCleanup(clean, cls.folder)
+
+    def swap(self, where, **new):
+        """Troca estes nomes do módulo até o fim do teste."""
+        for name, value in new.items():
+            p = mock.patch.object(where, name, value)
+            p.start()
+            self.addCleanup(p.stop)
 
 
 def clock(base, **swap):
