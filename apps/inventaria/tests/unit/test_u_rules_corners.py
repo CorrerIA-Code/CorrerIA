@@ -12,7 +12,7 @@ from ai import tools_inventaria as tools, web_photos
 from assistant import values_inventaria as values
 from integrations import notify
 from routes import sold as routes_sold
-from services import enabled, merge_rules
+from services import enabled, merge_rules, touch_tags
 import settings
 
 NOTE = {"title": "Novidade", "message": "Chegou", "link": ""}
@@ -196,6 +196,35 @@ class Search(UnitBase):
         for bad in (None, {}, {"pergunta": "  "}, "x"):
             self.assertRaises(values.ToolError, tools.call_fn, "como_usar", bad)
         self.assertIn("item", tools.call_fn("como_usar", {"pergunta": "Como cadastro um item?"}).lower())
+
+
+class Keys(unittest.TestCase):
+    def test_what_touches_a_key_of_the_house(self):
+        """Gravar, trocar ou apagar uma chave é só de quem administra; ligar e desligar o uso do SerpApi, sozinho, não mexe nela."""
+        touches = ({"vision": "x"}, {"si5": ""}, {"serpapi": ""}, {"serpapi": None}, {"serpapi": "chave"}, {"serpapi": {"key": "x"}}, {"serpapi": {"key": "", "fotos": True}})
+        leaves = ({}, {"accent": "ouro"}, {"serpapi": {"fotos": True}}, {"serpapi": {"mercado": False}})
+        self.assertEqual([enabled.touches_key(d) for d in touches], [True] * len(touches))
+        self.assertEqual([enabled.touches_key(d) for d in leaves], [False] * len(leaves))
+
+
+class Tags(unittest.TestCase):
+    CODE = "A" * 22
+
+    def rooms(self, zone="Estante"):
+        return [{"id": "sala", "name": "Sala", "etiquetas": [{"codigo": self.CODE, "zona": zone}]}, {"id": "cozinha", "name": "Cozinha"}]
+
+    def test_where_the_tag_opens(self):
+        """A zona que acabou neste cômodo abre o cômodo todo, mesmo que outro cômodo tenha uma de mesmo nome."""
+        items = lambda room: [{"room": room, "zone": "ESTANTE"}]  # noqa: E731
+        self.assertEqual([touch_tags.find_place(self.rooms(), items(r), self.CODE)[1] for r in ("sala", "cozinha")], ["ESTANTE", ""])
+
+    def test_who_had_the_tag(self):
+        """A etiqueta que muda de lugar diz de onde saiu: de outro cômodo ou de outra zona do mesmo; gravada de novo no mesmo lugar, nada."""
+        said = []
+        for room, zone in (("sala", "Estante"), ("sala", ""), ("cozinha", "Estante"), ("cozinha", "")):
+            rooms = self.rooms()
+            said.append(touch_tags.link(rooms, next(r for r in rooms if r["id"] == room), zone, self.CODE))
+        self.assertEqual(said, ["", *["Estante, em Sala"] * 3])
 
 
 if __name__ == "__main__":
