@@ -74,8 +74,8 @@ import re
 import threading
 import urllib.request
 
-from routes import purchase_routes
-from services import charts_economia as charts, cleared_prices, past_purchases, purchase_photos
+from routes import purchase_routes, report_routes
+from services import cleared_prices, past_purchases, purchase_photos
 from ai import conversation, meaning, memory, reading, requests_economia as requests, speech, usage
 from assistant import run as assistant_run
 from data import backup, config, export, files as data_files, old_names, page_revisions, versions
@@ -90,7 +90,7 @@ from search import brands, compare, focused, queue, results, run as search_run, 
 from services import (
     clock,
     allergy, at_home, fair_price, fuel, fuel_choice, generics, list_sync, month_limit, notices,
-    numbers, offers, official_tables, options, popular_pharmacy, price_history, restock, reviews, shopping_list,
+    offers, official_tables, options, popular_pharmacy, price_history, restock, reviews, shopping_list,
     person_view, spending, tastes, what_changed,
 )
 import state
@@ -305,7 +305,7 @@ class Panel(Request):
                 "procurados": data_files.read_json(silent_stores.SEARCHED_ONES, {}) or {},  # Onde o Buscar item procurou cada item
                 "precos_dia": price_history.screen_prices(cfg_e),
                 "baixas": price_history.home_write_offs(cfg_e or {}),
-                "pago_antes": past_purchases.last_prices(cfg_e),
+                "telas": inventory.module_screens(), "pago_antes": past_purchases.last_prices(cfg_e),
                 "atalho": correria.shortcut(),
                 "reclame_aqui": bool(serpapi.serpapi_key()),  # A nota da loja da internet no Comparar preço
                 "sem_resposta": silent_stores.no_response(),  # As lojas que não respondem há duas buscas ou mais
@@ -351,15 +351,12 @@ class Panel(Request):
             self.submit(200, dict(g, ok=not g.get("nada"), endereco=postal_code.address_txt(g)) if g else {"ok": False})
         elif route in ("/api/graficos", "/api/relatorio.pdf") and config.data_did_not_open():  # O porquê, não os zeros de uma casa vazia
             self.submit(503, {"erro": config.DID_NOT_OPEN_TXT})
-        elif route == "/api/graficos":  # Mais › Gráficos e Mais › Relatório, com o SVG pronto; Na largura do cartão
-            drawn = charts.to_screen(numbers.charts_data(person_view.hidden(cfg := config.load_config(), self.who_uses())), *(self._param(k, None) for k in ("larg", "cheia")))
-            self.submit(200, person_view.without_names(drawn, person_view.secrets_for(cfg, self.who_uses())))
-        elif route == "/api/relatorio.pdf":  # O Baixar PDF do Relatório (o app do Home Assistant não imprime)
-            color, ink = [(x if re.fullmatch(r"#[0-9a-fA-F]{6}", x) else "") for x in (self._param(k).strip() for k in ("cor", "tinta"))]
-            d = numbers.charts_data(person_view.hidden(config.load_config(), self.who_uses()))
-            body = charts.generate_pdf(d, color=color or "#8BD45F", ink=ink, items=self._param("itens") == "1", when=dates.br_date(dates.today_br()),
-                                       card_list=charts.cards_to_show(config.load_config(), "relatorio"))
-            self.submit(200, body, "application/pdf", extra={"Content-Disposition": f'attachment; filename="{charts.file_name(d)}"'})
+        elif route == "/api/graficos":  # Mais › Gráficos e Mais › Relatório; Na largura do cartão
+            self.submit(200, report_routes.charts_screen(self._param("larg", None), self._param("cheia", None), self.who_uses()))
+        elif route in ("/api/relatorio.pdf", "/api/lista.pdf"):  # O Baixar PDF do Relatório e a lista para riscar (o app do Home Assistant não imprime)
+            body, name = (report_routes.list_pdf(self._param("lista"), self.who_uses()) if route == "/api/lista.pdf" else
+                          report_routes.report_pdf(self._param("cor"), self._param("tinta"), self._param("itens") == "1", self.who_uses()))
+            self.submit(200, body, "application/pdf", extra={"Content-Disposition": f'attachment; filename="{name}"'})
         elif route == "/api/combustivel":  # Os preços dos postos da cidade (ANP); ?buscar=1 atualiza se está velho
             self.submit(200, fuel_choice.screen_state(fetch="buscar=1" in urllib.parse.urlsplit(self.path).query))
         elif route == "/api/memoria-ia":  # A Memória da IA, de todos os apps

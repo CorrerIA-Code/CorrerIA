@@ -1,4 +1,5 @@
 /* As listas de compras e a janela delas. */
+import { sendList, hasToSend, printButton } from "./send-list.js";
 import { forNow, whyWaits, wantsNow } from "../helpers/item-wait.js";
 import { toast } from "../api/server.js";
 import { IC_PICK, icPick } from "../components/icons.js";
@@ -16,7 +17,6 @@ import { draw, desenhoSvg, html, live, nothing, chunks, valorVivo } from "../sha
 import { refuse } from "../shared/refuse-field.js";
 import { addList } from "./item-window.js";
 import { renderList, setRESOPEN } from "./list.js";
-import { sendList, hasToSend } from "./shopping.js";
 import { NAME } from "../shared/text-sizes.js";
 
 // ícone de cada item, para achar o item rolando a lista: pelo tipo de produto; sem tipo conhecido, pelo tipo de loja. Vale a palavra que vem
@@ -114,7 +114,7 @@ export function renderLists(){
     var objA = a ? listObj(a) : null;
     var actions = [];
     if (a && arr((objA || {}).comprados).length) actions.push(html`<button type="button" class="ghost big" data-lrecomecar="${a}">${bIc('refresh')}Começar de novo</button>`);
-    if (hasToSend(a)) actions.push(html`<button type="button" class="ghost big" data-lmandar="1">${bIc('manda')}Mandar a lista</button>`);
+    if (hasToSend(a)) actions.push(html`<button type="button" class="ghost big" data-lmandar="1">${bIc('manda')}Mandar a lista</button>`, printButton());
     if (n(a) && moveTargets(a).length) actions.push(html`<button type="button" class="ghost big" data-lmover="1">${IC_L.para}Mover itens</button>`);
     if (objA && !objA.padrao) actions.push(html`<button type="button" class="ghost big" data-lpadrao="${a}">${IC_L.ok}Definir como padrão</button>`);
     if (a) actions.push(html`<button type="button" class="ghost big" data-lren="${a}">${bIc('edit')}Editar</button>`);

@@ -1,14 +1,16 @@
 <!-- O roteiro. -->
   <section class="view" id="v-roteiro" aria-label="Roteiro" hidden>
-    <div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas=".panel.fold > .sec-head .fold-btn" data-escopo="#v-roteiro" data-min="1" hidden></button></div>
+    <div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas=".panel.fold > .sec-head .fold-btn, .stop-fold" data-escopo="#v-roteiro" data-min="1" hidden></button></div>
     <!-- A Preparação, depois o Roteiro de compras -->
-    <section class="panel fields route-prep" aria-labelledby="h-rotprep" id="rotPrep">
-      <div class="sec-head"><h2 id="h-rotprep"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon settings-2}}</svg></span>Preparação</h2></div>
-      <p class="sec-meta">Em quantas lojas você topa parar?</p>
+    <section class="panel fields route-prep" aria-labelledby="h-rotprep" id="rotPrep" data-inicio-fechado>
+      <div class="sec-head"><h2 id="h-rotprep"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon settings-2}}</svg></span>Preparação<span class="prep-val num" id="route-prep-val"></span></h2></div>
       <div class="route-ctrl">
         <div class="group"><h3>Paradas, no máximo</h3><div class="seg" id="route-stops" role="group" aria-label="Paradas, no máximo"></div></div>
         <div class="group"><h3>O que comprar</h3><div class="seg choices" id="route-scope" role="group" aria-label="O que comprar"></div></div>
-        <div class="group route-lists" id="route-lists-g" hidden><h3>Lista</h3><div class="seg choices" id="route-lists" role="group" aria-label="Lista do roteiro"></div></div>
+        <div class="group route-lists" id="route-lists-g" hidden><h3>Lista</h3><div class="seg choices" id="route-lists" role="group" aria-label="Listas do roteiro"></div></div>
+        <details class="i-detail route-via" id="route-via-g" hidden><summary><svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon store}}</svg>Já vou passar em <span class="i-back-val" id="route-via-val"></span></summary><div class="picks" id="route-via" role="group" aria-label="Já vou passar em"></div></details>
+        <div class="group"><h3>Como você vai</h3><div class="seg choices" id="route-way" role="group" aria-label="Como você vai"></div></div>
+        <div class="group route-money"><h3><label for="route-money">Quanto tenho hoje</label></h3><div class="brl"><input class="field num" id="route-money" type="text" inputmode="decimal" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="0,00"></div></div>
       </div>
     </section>
     <section class="panel" aria-labelledby="h-rot" id="roteiro">

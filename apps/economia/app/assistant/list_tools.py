@@ -7,7 +7,7 @@ from assistant import common, restock_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import allergy, at_home, cheapest, generics, item_fields, item_record, item_wait, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, shopping_account, shopping_list, spending, tastes
+from services import forgotten, allergy, at_home, cheapest, generics, item_fields, item_record, item_wait, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, shopping_account, shopping_list, spending, tastes
 from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -86,7 +86,8 @@ def _tool_list(a, cfg, of):
         parts += item_fields.tell_fields(i, raw if isinstance(raw, dict) else {})
         rows.append(f'- {i["quantidade"]} × {i["produto"]}: ' if i["quantidade"] > 1 else f'- {i["produto"]}: ')
         rows[-1] += "; ".join(parts) + common._due_date(raws.get(text.norm(i["produto"])))
-    return "\n".join(rows)
+    missing = forgotten.usual_and_missing(cfg)
+    return "\n".join([*rows, *([f"Costumam levar e não está na lista: {', '.join(missing)}."] if missing else [])])
 
 
 def _tool_put_asking(a, cfg, of):
@@ -170,7 +171,7 @@ def _tool_i_bought(a, cfg, of, cons=None, notify=None):
     if not other_items:
         if total is not None:
             raise schema.ToolError("total_pago é da compra de vários itens (outros). De um item só, preco_pago (o total dele) ou preco_cada (o de uma unidade).")
-        return _bought_one(a, cfg, cons, notify)
+        return (_bought_outside if a.get("fora_da_lista") is True else _bought_one)(a, cfg, cons, notify)
     for k in ("preco_pago", "preco_cada", "quantidade", "dura_dias"):
         if a.get(k) is not None:
             raise schema.ToolError(f"{k} é de um item só. Com outros, o total_pago.")
@@ -217,6 +218,17 @@ def _tool_undo_purchase(a, cfg, cons, notify):
 def _inv_learned(rs):
     """O fim da frase da compra: o InventarIA já sabe ou a compra vai depois."""
     return next((f" {r['aviso']}" for r in rs if r.get("aviso")), " O InventarIA já sabe." if any(r.get("ok") for r in rs) else "")
+
+
+def _bought_outside(a, cfg, cons, notify):
+    """O que veio sem estar na lista: a compra fica no histórico, com o preço, sem o item passar pela lista."""
+    name = common._arg_text(a, "produto")
+    if any(text.norm(config.name_of_item(i)) == text.norm(name) for i in cfg.get("lista") or []):
+        return _bought_one(a, cfg, cons, notify)
+    item_record.new_item(cfg, name)
+    said, info = _bought_one({**a, "produto": name}, cfg, cons, notify)
+    item_record.goes_to_history(cfg, cfg["lista"].pop(), dates.today_br())
+    return said + " Não estava na lista: ficou no histórico.", info
 
 
 def _bought_one(a, cfg, cons, notify):

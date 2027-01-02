@@ -384,6 +384,10 @@ O carrinho (`simulate_cart`) faz a mesma conta com o que a simulação devolve.
 
 `services/past_purchases.py`: `of_item` (as de um item, com o preço e a loja do `pagos`), `trips` (por dia e loja, do `gastos` e das `compras` de cada item) e `fix_purchase` (corrige ou apaga: o gasto, o preço pago, o dia e a Reposição). O `restore_purchase` desfaz, e o que havia antes fica só na memória. Rota: `/api/compras` (`routes/purchase_routes.py`). Ferramentas: `compras`, `corrigir_compra`, `apagar_compra` e `repetir_compra`. O Foi outro dia é o `purchaseToday(its, lista, dia)` da página, e faz o mesmo que o `comprei` com `data`.
 
+## <img src="icons/shopping-bag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A ida de hoje no Roteiro
+
+A Preparação (`web/screens/route-prep.js`) guarda no aparelho, em `ui.ida`, o que vale só para hoje: `passo` (as lojas do Já vou passar em), `tenho`, `fora` (o que ficou para depois) e `comum` (a embalagem comum). Na configuração ficam `roteiro.listas` (uma ou mais) e `roteiro.como` (`{pessoa: pe|bici|onibus}`). A conta é a mesma dos dois lados: `services/shopping_account.py` (`itinerary` com `via`, `way`, `lists`, `out` e `common`), `services/travel.py` e `services/fits_money.py`; o `tests/test_route_trip.py` compara. A compra sem preço dito fica em `ui.porPagar`. A janela de outro módulo num quadro é o `web/components/other-app.js`. Pôr na agenda manda `nome`, `local`, `caminho` (os minutos de carro), `de=economia` e `abrir=comprar`; o CronologIA lê hoje só o `nome`.
+
 ## <img src="icons/link.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Casamento do item com o produto
 
 `matching/another_product.py` guarda as duas regras por família: o que faz de um produto outro com as mesmas palavras (`is_another`: o fresco que virou frito, seco ou em pó; «de banho» contra «de louça»; com contra sem) e os outros nomes do mesmo produto (`as_item`: «Pasta de dente», «Bolacha», «Pap. Hig.»; `other_terms`: o que procurar quando o nome do item não acha nada). Os cenários de `tests/simulation` cobrem as duas.

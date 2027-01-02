@@ -77,7 +77,7 @@ Ligue em **Mais › Configurações › Opções › Listas** (vem desligado). N
 - **Mover itens** leva os marcados para outra lista. **Editar** troca o nome e o ícone. A **Lista padrão** recebe os itens quando ninguém diz a lista. **Apagar lista** não apaga os itens.
 - No **Roteiro**, em **Lista**, escolha qual entra. Desligar a opção esconde as listas, sem apagar.
 
-**Mandar a lista** monta um texto com o que falta, separado por loja, com os preços e o total. No celular, abre o compartilhar; no computador, copia.
+**Mandar a lista** monta um texto com o que falta, separado por loja, com os preços e o total. No celular, abre o compartilhar; no computador, copia. **Imprimir**, ao lado, baixa uma folha de letra grande para riscar, com um quadradinho em cada item, por loja, em duas colunas.
 
 ### Lista por voz
 

@@ -13,7 +13,7 @@ export var T_IC = {
   search: desenhoSvg(icons.SEARCH), image: desenhoSvg(icons.IMAGE), scan: desenhoSvg(icons.SCAN_TEXT),
   mic: desenhoSvg(icons.MIC), list: desenhoSvg(icons.LIST),
   plus: desenhoSvg(icons.PLUS), manda: desenhoSvg(icons.SEND), clock: desenhoSvg(icons.CLOCK), activity: desenhoSvg(icons.ACTIVITY),
-  history: desenhoSvg(icons.HISTORY), calendar: desenhoSvg(icons.CALENDAR), store: desenhoSvg(icons.STORE),
+  history: desenhoSvg(icons.HISTORY), route: desenhoSvg(icons.ROUTE), wallet: desenhoSvg(icons.WALLET), calendar: desenhoSvg(icons.CALENDAR), store: desenhoSvg(icons.STORE),
   tag: desenhoSvg(icons.TAG), key: desenhoSvg(icons.KEY),
   sheet: desenhoSvg(icons.SHEET), pin: desenhoSvg(icons.MAP_PIN), truck: desenhoSvg(icons.TRUCK),
   file: desenhoSvg(icons.FILE),
@@ -43,7 +43,7 @@ function placeIcon(el, name, draw){
 }
 // o elemento já traz o seu ícone, do template dele?
 function hasOwnIcon(el, selector){ var placed = placedIcons.get(el); return Array.prototype.some.call(el.querySelectorAll(selector), function(x){ return !placed || x !== placed.svg; }); }
-var G_PAL = [[/^Loja$/, 'store'], [/^Paradas/, 'pin'], [/^O que comprar|^Compare/, 'list'], [/^O que acompanhar/, 'store'], [/^Pets/, 'pata'], [/^Distância/, 'pin'], [/^Dias/, 'calendar'], [/estoque/i, 'box'],
+var G_PAL = [[/^Loja$/, 'store'], [/^Paradas/, 'pin'], [/^Como você vai/, 'route'], [/^Quanto tenho/, 'wallet'], [/^O que comprar|^Compare/, 'list'], [/^O que acompanhar/, 'store'], [/^Pets/, 'pata'], [/^Distância/, 'pin'], [/^Dias/, 'calendar'], [/estoque/i, 'box'],
   [/entrega|online|Online/i, 'truck']];
 export function groupIcons(root){
   if (!T_IC || !T_PAL || !G_PAL) return;  // antes do iniciar, as listas dos ícones ainda não existem: ele chama de novo

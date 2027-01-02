@@ -1,4 +1,5 @@
 /* Quanto pagou. */
+import { paidAnswered } from "./after-purchase.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { offlineQueue, stamp, asksOnce } from "../core/offline-queue.js";
 import { takeOf } from "../helpers/shopping-account.js";
@@ -43,7 +44,7 @@ export function morePaid(c){
   return MODE === 'addon' ? {rot:'Quanto pagou?', ic:html`<svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">${IC_PAID}</svg>`, faz:function(){ openPaid(c); }} : null;
 }
 // c: {nome, itens:[{produto, qtd, preco?}], data, lojas, loja, msg} e, de um item, n e precos; de uma compra de vários, total
-function openPaid(c){
+export function openPaid(c){
   setPAID(c); c.mexeu = false;
   var purchase = c.total != null, v = purchase ? c.total : c.precos[c.loja], noStore = !c.lojas.length, ic = function(d){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`; };
   openDialog('Quanto pagou?', '', html`<form class="window-form" id="paid-form" novalidate><p class="hint">${c.nome}</p><div
@@ -96,7 +97,7 @@ function savePaid(){
   storePaid(body).then(function(f){
     if (PAID !== c){ undoPaid(f); return; }  // fechou enquanto gravava
     setPAID(null); DLG.foto = null; closeDialog();
-    setPAIDDONE(f);
+    setPAIDDONE(f); paidAnswered(c);
     body.itens.forEach(function(x){ noteLastPaid(x.produto, c.data, x.preco, store); });
     showUndo(f.k ? 'Sem conexão. O preço vai quando a conexão voltar.' : c.nome + ': ' + brl.format(v * (c.n || 1)) + (store ? ' em ' + store : ''));
   }, function(e){ if (PAID === c){ bt.disabled = false; error(errorMsg(e)); } });

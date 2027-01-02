@@ -123,14 +123,18 @@ class Pairs(Base):
         """A barra do real, a marca do planejado e os dias, em vermelho no que acaba antes."""
         got = self.C.pairs(self.ITEMS, 200)
         self.assertEqual((got["w"], got["h"]), (200, 60))
-        self.same(got, ("txt", 0, 21, "ab<24", 12, "txt", "esquerda", False), ("ret", 32, 12, 106, 10, "linha", 3, 1), ("ret", 32, 12, 26.5, 10, "ruim", 3, 1), ("lin", 85, 8, 85, 26, "txt", 2, False), ("txt", 200, 21, "10 de 20 d", 11, "ruim", "direita", True),
-                  ("txt", 0, 47, "abcd<24", 12, "txt", "esquerda", False), ("ret", 32, 38, 106, 10, "linha", 3, 1), ("ret", 32, 38, 106, 10, "a", 3, 1), ("lin", 85, 34, 85, 52, "txt", 2, False), ("txt", 200, 47, "40 de 20 d", 11, "mut", "direita", True))
+        self.same(got, ("txt", 0, 21, "ab", 12, "txt", "esquerda", False), ("ret", 32, 12, 106, 10, "linha", 3, 1), ("ret", 32, 12, 26.5, 10, "ruim", 3, 1), ("lin", 85, 8, 85, 26, "txt", 2, False), ("txt", 200, 21, "10 de 20 d", 11, "ruim", "direita", True),
+                  ("txt", 0, 47, "abcd", 12, "txt", "esquerda", False), ("ret", 32, 38, 106, 10, "linha", 3, 1), ("ret", 32, 38, 106, 10, "a", 3, 1), ("lin", 85, 34, 85, 52, "txt", 2, False), ("txt", 200, 47, "40 de 20 d", 11, "mut", "direita", True))
         self.assertEqual({s[4] for s in self.C.pairs(self.ITEMS, 200, 14)["formas"] if s[0] == "txt"}, {14})
-        self.assertEqual(self.C.pairs([], 200)["h"], 34)
+        self.assertEqual(self.C.pairs([], 200)["h"], 8)
 
     def test_a_long_name(self):
-        """Até 18 letras inteiras na legenda; passou, corta com «…»."""
-        self.assertEqual([self.C._cut(t, 4) for t in ("abcd", "abcde", "ab cde")], ["abcd", "abc…", "ab…"])
+        """O nome comprido vai inteiro, em mais linhas, e a barra dele fica no meio delas."""
+        long = self.C.pairs([{**self.ITEMS[0], "nome": "detergente de coco para roupa delicada"}], 200)
+        words = [s[3] for s in long["formas"] if s[0] == "txt" and s[6] == "esquerda"]
+        self.assertEqual(" ".join(words), "detergente de coco para roupa delicada")
+        self.assertGreater(len(words), 1)
+        self.assertGreater(long["h"], self.C.pairs(self.ITEMS[:1], 200)["h"])
 
 
 if __name__ == "__main__":

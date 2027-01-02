@@ -207,7 +207,8 @@ export function normalizes(c){
       // que acabou no InventarIA vai pelo Agora. O carro, desligado de início; o litro vazio usa a média da ANP. O carro saiu do Roteiro; o
       // guardado fica
       carro:(function(k){ k = k && typeof k === 'object' ? k : {}; var km = Number(k.km_l), li = Number(k.litro); return {ligado:k.ligado === true, km_l:km >= 3 && km <= 40 ? km : 10, combustivel:['gasolina', 'etanol', 'diesel'].indexOf(k.combustivel) >= 0 ? k.combustivel : 'gasolina', litro:li >= 1 && li <= 20 ? li : null}; })(ro.carro),
-      listas:arr(ro.listas).filter(function(id, k, a){ return (idsLists[id] || id === NONE_OF_THEM) && a.indexOf(id) === k; }).filter(function(_, k, a){ return a.length === 1; })},  // uma lista; vazio: a da Minha lista, ou a primeira
+      listas:arr(ro.listas).filter(function(id, k, a){ return (idsLists[id] || id === NONE_OF_THEM) && a.indexOf(id) === k; }),  // uma ou mais; vazio: a aberta no Agora, ou a primeira
+      como:(function(h){ var out = {}; Object.keys(h && typeof h === 'object' ? h : {}).forEach(function(k){ if (['pe', 'bici', 'onibus'].indexOf(h[k]) >= 0) out[k] = h[k]; }); return out; })(ro.como)},  // {pessoa: como ela vai}; de carro não fica guardado
     listas: allLists,
     ocultas: arr(c.ocultas),
     // a cor do app, da casa toda: null até a casa ter uma (a primeira vez adota a do aparelho)

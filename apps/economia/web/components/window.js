@@ -146,7 +146,7 @@ export function photoJn(){
 }
 function dlgChanged(){ return !!(DLG && DLG.foto && photoJn() !== DLG.foto); }
 export function leaveOpen(){ return !$('leave-window').hidden; }
-export function asksClose(){ if (dlgChanged()){ $('leave-window').hidden = false; return; } closeDialog(); }
+export function asksClose(){ if (DLG && DLG.guard && !DLG.guard()) return; if (dlgChanged()){ $('leave-window').hidden = false; return; } closeDialog(); }
 $('leave-window').addEventListener('click', function(e){ if (e.target === this) this.hidden = true; });
 $('leave-discard-button').addEventListener('click', function(){ $('leave-window').hidden = true; if (DLG) DLG.foto = null; closeDialog(); });
 // A foto põe a entrada dela no toque que a abriu, por cima do que estiver aberto (a tela, a janela), e o Voltar fecha só ela

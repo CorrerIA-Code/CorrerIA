@@ -129,7 +129,11 @@ CORRERIA_TOOLS = [
                   "comprado hoje não conta): quantos itens têm preço nela e quanto dá, da que tem mais itens e o menor total. Com a chave do TomTom, ou a do Google Places com a Routes API, também os km "
                   "e o tempo de carro até cada loja e a melhor ordem para passar nas de menor total (ida e volta). Serve para "
                   "\"onde compro tudo de uma vez?\" e \"em que ordem eu passo?\".",
-     "entrada": schema._obj({})},
+     "entrada": schema._obj({
+         "ja_passo_em": {"type": "array", "items": {"type": "string"}, "description": "Uma ou duas lojas em que a pessoa já vai passar: entram primeiro, e a resposta diz se outra parada compensa. Para \"vou ao Mercado Sol, o que compro lá?\"."},
+         "como_vai": {"type": "string", "description": "a pé, de bicicleta, de ônibus ou de carro. Sem carro, só as lojas perto, com o peso da compra."},
+         "tenho": {"type": "number", "description": "Quanto a pessoa tem hoje, em reais: a resposta diz o que cabe e o que fica para depois. Nada é gravado."},
+         "listas": {"type": "array", "items": {"type": "string"}, "description": "As listas prontas desta ida, uma ou mais. Vazio: tudo o que falta."}})},
     {"nome": "cupons", "titulo": "Cupons", "grava": False, "apaga": False,
      "descricao": "Os cupons válidos das lojas acompanhadas e os guardados pela pessoa, com o código e a validade.",
      "entrada": schema._obj({})},
@@ -198,6 +202,7 @@ CORRERIA_TOOLS = [
                                                     "quilos (0.532), se a pessoa disse ou está na nota. Sem ela, vale a quantidade do item na lista."},
                       "loja": {"type": "string", "description": "Onde foi comprado, se a pessoa disse ou está na nota."},
                       "outros": {"type": "array", "items": {"type": "string"}, "description": "Os outros itens da mesma compra, como estão na lista."},
+                      "fora_da_lista": {"type": "boolean", "description": "true quando a pessoa levou algo que não estava na lista: a compra e o preço ficam guardados sem o item entrar nela."},
                       "desfazer": {"type": "boolean", "description": "true tira a compra de hoje de um item marcado por engano: ele volta a faltar, e a "
                                                                      "Reposição e o InventarIA voltam a contar de antes. O gasto anotado fica."},
                       "total_pago": {"type": "number", "exclusiveMinimum": 0, "description": "Quanto custou a compra toda, com outros."}}, ["produto"])},

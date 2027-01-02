@@ -128,11 +128,15 @@ def simulate_cart(cfg, rid, items):
         rows.append(dict({"produto": prod, "quantidade": q, "preco": price, "total": round(price * q, 2), "disponivel": True},
                            **({"de": src} if src and src > price + 0.004 else {})))
     subtotal = round(sum(l["total"] for l in rows), 2)
+    here = {r["produto"]: r["quantidade"] for r in rows}
+    ready = "&".join(f"sku={sku}&qty={here[prod]}&seller={vend}" for prod, sku, _ in request if prod in here)
     delivery, pickup, not_delivered = _shipping(d, [x[0] for x in request], outside)
     promos = [text.clipped_text(b.get("name"), 80) for b in ((d.get("ratesAndBenefitsData") or {}).get("rateAndBenefitsIdentifiers") or [])
               if isinstance(b, dict) and text.clipped_text(b.get("name"), 80)]
     free_of_charge = next((p for p in promos if text.norm(p).startswith("frete gratis")), None)
     out = {"loja": name, "itens": rows, "fora": outside, "sem_produto": without, "subtotal": subtotal,
+           # o site abre com os itens já dentro, na sessão de quem abre: daqui nada é comprado
+           "site": stores_direct.direct_site(k), **({"carrinho_pronto": f"{stores_direct.direct_site(k)}/checkout/cart/add?{ready}"} if ready else {}),
            "promocoes": [p for p in dict.fromkeys(promos) if p != free_of_charge][:6]}
     if delivery:
         out["entrega"] = delivery

@@ -1,5 +1,6 @@
 /* A conta da compra, uma só: para cada item, o que levar, quantos, em qual loja e quanto dá; para a lista, as lojas e o total. A mesma do
    app/services/shopping_account.py, que responde à Conversa, ao CorrerIA e ao sensor: mudou uma, mude a outra (o tests/test_same_bill.py compara as duas). */
+import { arr } from "../core/boot.js";
 import { priceTimes, amountTxt } from "./how-much.js";
 import { G } from "../core/state.js";
 import { timesOf } from "../screens/compare.js";
@@ -53,6 +54,7 @@ function candidates(items){
 function howManySets(n, k){ var t = 1; for (var i = 0; i < k; i++) t = t * (n - i) / (i + 1); return t; }
 /* As combinações de k lojas; quando são demais, a melhor de uma parada a menos com cada outra loja */
 function eachSet(ids, k, best, fn){
+  if (!k){ fn([]); return; }
   if (k > 1 && howManySets(ids.length, k) > MAX_SETS){
     ids.forEach(function(id){ if (best.ids.indexOf(id) < 0) fn(best.ids.concat([id])); });
     return;
@@ -63,11 +65,14 @@ function eachSet(ids, k, best, fn){
     for (var i = ini; i < ids.length; i++){ c.push(ids[i]); goes(i + 1); c.pop(); }
   })(0);
 }
-/* [{k: até quantas paradas, pl: a melhor compra com elas}], com os itens que têm preço */
-export function plansOf(items, stops, online, distance){
-  var ids = candidates(items), byK = [], best = null;
-  for (var k = 1; k <= Math.min(stops, ids.length); k++){
-    eachSet(ids, k, best, function(c){ var pl = planIn(items, c, online, distance); if (isBetter(pl, best)) best = pl; });
+/* [{k: até quantas paradas, pl: a melhor compra com elas}], com os itens que têm preço. via: as lojas em que a pessoa já vai passar entram sempre, e
+   primeiro só elas */
+export function plansOf(items, stops, online, distance, via){
+  var sure = arr(via).filter(function(id){ return items.some(function(x){ return x.p.some(function(y){ return y.id === id; }); }); });
+  var ids = candidates(items).filter(function(id){ return sure.indexOf(id) < 0; }), byK = [], best = null;
+  for (var k = Math.max(1, sure.length); k <= Math.max(sure.length, Math.min(stops, ids.length + sure.length)); k++){
+    eachSet(ids, k - sure.length, best, function(c){ var pl = planIn(items, sure.concat(c), online, distance); if (isBetter(pl, best)) best = pl; });
+    if (best && sure.length) best.ids.sort(function(a, b){ return (sure.indexOf(b) >= 0) - (sure.indexOf(a) >= 0) || distance(a) - distance(b); });
     byK.push({k:k, pl:best});
   }
   return byK.length ? byK : [{k:0, pl:planIn(items, [], online, distance)}];

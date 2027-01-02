@@ -1,5 +1,11 @@
 /* O roteiro das compras. */
-import { amountBefore } from "../helpers/how-much.js";
+import { waitingHtml, agendaButton } from "./after-purchase.js";
+import { sendButton } from "./send-list.js";
+import { viaHtml, weightHtml, stopCard } from "./route-stop.js";
+import { moneyHtml } from "./route-money.js";
+import { within, wayOf } from "../helpers/travel.js";
+import { wayNow, routeLists, inLists, isLeftForLater, timesInLists, takesCommon, trip, purchaseList, renderRouteCtrl } from "./route-prep.js";
+import { amountBefore, priceTimes } from "../helpers/how-much.js";
 import { forNow } from "../helpers/item-wait.js";
 import { togglesChoice } from "./list-events.js";
 import { packOffer, packTaken } from "../components/pack-offer.js";
@@ -12,16 +18,14 @@ import { IC_PICK, icPick } from "../components/icons.js";
 import { T_IC, groupIcons } from "../components/title-icons.js";
 import { DLG, openDialog } from "../components/window.js";
 import { $, arr, brl } from "../core/boot.js";
-import { save } from "../core/save.js";
-import { G, STORE, MODE, NONE_OF_THEM, state, example, ui, D, FAIR } from "../core/state.js";
+import { G, STORE, MODE, state, example, ui, D, FAIR } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { brDate, todayISO, km, norm } from "../helpers/format.js";
-import { catOf, orderLines, pctTxt, pricesOf, pace, departmentOf, sumOf, watchedHtml, oneDraw, signHtml } from "../helpers/price-math.js";
+import { catOf, orderLines, pricesOf, pace, departmentOf, sumOf, oneDraw, costOf } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, doMerge, live, chunks } from "../shared/lit.js";
+import { draw, desenhoSvg, html, doMerge, live } from "../shared/lit.js";
 import { bestSize } from "./compare.js";
-import { renderHero } from "./home.js";
-import { asList, icList, currentList, listsOn, listName, toBuy, hasNone } from "./lists.js";
+import { asList, currentList, toBuy } from "./lists.js";
 import { renderDeals } from "./offers.js";
 import { openLater } from "./restock.js";
 import { limitOf, asksLimit } from "./settings-extras.js";
@@ -42,7 +46,7 @@ export function loadsRoutes(){
   }).catch(function(){});
 }
 function minTxt(m){ return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''); }
-function cartTxt(id){ var r = ROUTE_LIST[id]; return r ? km(r.km) + ' · ' + minTxt(r.min) + ' de carro' : ''; }
+function cartTxt(id){ var r = wayNow() === 'carro' && ROUTE_LIST[id]; return r ? km(r.km) + ' · ' + minTxt(r.min) + ' de carro' : ''; }
 export function storeDist(id){ var r = ROUTE_LIST[id], l = STORE[id]; return r ? r.km : l && l.distancia_km != null ? l.distancia_km : 5; }
 // a melhor ordem pelo TomTom ou pelo Google (um pedido por conjunto de lojas; o servidor guarda por 30 dias); sem ela, da mais perto
 function googleOrder(ids){
@@ -62,12 +66,30 @@ function googleOrder(ids){
 export function leftToBuy(it){ return forNow(it) && it.setor !== FAIR; }
 // principal: os da lista aberta (o cupom do Início); senão, os das listas escolhidas no Roteiro (nenhuma: todos)
 function routeItems(main, everything, without){
-  var ls = listsOn() && state.listas.length ? [routeList()] : [];
-  var res = state.lista.filter(function(it){ return main ? toBuy(it) && leftToBuy(it, currentList()) : (!ls.length || asList(it, ls[0])) && leftToBuy(it, ls[0]); })
+  var ls = routeLists();
+  var res = state.lista.filter(function(it){ return main ? toBuy(it) && leftToBuy(it) : inLists(it, ls) && leftToBuy(it) && !isLeftForLater(it); })
     .filter(function(it){ return arr(without).indexOf(norm(it.produto)) < 0; })
-    .map(function(it){ return Object.assign(takeOf(it), {r:pace(it)}); })
+    .map(function(it){ return Object.assign(main ? takeOf(it) : takeForRoute(it, ls), {r:pace(it)}); })
     .filter(function(x){ return everything || state.roteiro.escopo !== 'acabando' || isRunningOut(x.it, x.r); });
-  return res;
+  return main ? res : inReach(res);
+}
+// na ida de hoje: a embalagem comum no lugar da grande (o Quanto tenho hoje) e a quantidade de cada lista marcada
+function takeForRoute(it, ls){
+  var times = timesInLists(it, ls), as = takesCommon(it) ? Object.assign({}, it, {escolha:undefined}) : it;
+  if (times < 2) return Object.assign(takeOf(as), {it:it});
+  var n = Math.min(99, priceTimes(as) * times), x = takeOf(Object.assign({}, as, {quanto:undefined, qtd:n}));
+  return Object.assign(x, {it:it, somado:times});
+}
+// sem carro, só as lojas aonde dá para ir; a escolhida pela pessoa fica
+function inReach(items){
+  var way = wayNow(), at = {}; if (way === 'carro') return items;
+  items.forEach(function(x){ if (!x.es) x.p.forEach(function(y){ if (!y.online) at[y.id] = storeDist(y.id); }); });
+  var ok = within(at, way);
+  return items.map(function(x){
+    if (x.es) return x;
+    var p = x.p.filter(function(y){ return y.online || ok.indexOf(y.id) >= 0; }), y = p[0] || null;
+    return Object.assign({}, x, {p:p, y:y, v:y ? costOf(y, x.n) : 0});
+  });
 }
 // Quanto esta compra economiza contra o preço médio de cada item: o único número de economia da tela, no cupom e aqui
 export function economiaPlan(pl){
@@ -83,7 +105,7 @@ export function economiaPlan(pl){
 var ROUTES_KEPT = {}, KEPT_OF = [];
 export function computeRoute(main, everything, without){
   if (state.roteiro.escopo === 'acabando') return countsRoute(main, everything, without);  // quem está acabando muda também com o InventarIA
-  var of = [D, D && D.lista, state, state.lista, SIMILAR, SAVED_YES, ROUTE_LIST, todayISO(), currentList(), JSON.stringify(state)], k = JSON.stringify([!!main, !!everything, arr(without)]);
+  var of = [D, D && D.lista, state, state.lista, SIMILAR, SAVED_YES, ROUTE_LIST, todayISO(), currentList(), JSON.stringify(state), JSON.stringify(ui.ida)], k = JSON.stringify([!!main, !!everything, arr(without)]);
   if (of.some(function(v, i){ return v !== KEPT_OF[i]; })){ KEPT_OF = of; ROUTES_KEPT = {}; }
   return ROUTES_KEPT[k] = ROUTES_KEPT[k] || countsRoute(main, everything, without);
 }
@@ -92,7 +114,7 @@ function countsRoute(main, everything, without){
   var out = {itens:items, comPreco:withPrice, semPreco:items.filter(function(x){ return !x.p.length; })};
   if (!withPrice.length) return out;
   var online = state.categorias.indexOf('online') >= 0;
-  out.porK = plansOf(withPrice, ro.paradas, online, storeDist);
+  out.porK = plansOf(withPrice, ro.paradas, online, storeDist, main ? [] : trip().passo);
   out.rec = recommended(out.porK);
   out.max = out.porK[out.porK.length - 1].pl;
   var ideal = withPrice.map(function(x){ return {x:x, y:x.p.filter(function(z){ return online || !z.online; })[0]}; }).filter(function(z){ return z.y; }), idealStores = {};
@@ -103,21 +125,12 @@ function countsRoute(main, everything, without){
 function routeLink(ids){
   var home = state.cep ? state.cep + ', Brasil' : '';
   var pts = ids.map(function(id){ var l = STORE[id] || {}; return G[id].nome + (l.endereco ? ', ' + l.endereco : '') + (state.cep ? ', ' + state.cep : ''); });
-  var u = 'https://www.google.com/maps/dir/?api=1&travelmode=driving';
+  var u = 'https://www.google.com/maps/dir/?api=1&travelmode=' + wayOf(wayNow())[4];
   if (home){ u += '&origin=' + encodeURIComponent(home) + '&destination=' + encodeURIComponent(home) + '&waypoints=' + pts.map(encodeURIComponent).join('%7C'); }
   else { u += '&destination=' + encodeURIComponent(pts[pts.length - 1]) + (pts.length > 1 ? '&waypoints=' + pts.slice(0, -1).map(encodeURIComponent).join('%7C') : ''); }
   return u;
 }
 export function stopsTxt(n){ return n + (n > 1 ? ' paradas' : ' parada'); }
-function renderRouteCtrl(){
-  var ro = state.roteiro;
-  draw(chunks([1, 2, 3, 4].map(function(n){ return html`<button type="button" data-v="${n}" aria-pressed="${ro.paradas === n}">${n}</button>`; })), $('route-stops'));
-  draw(chunks([['tudo', 'Lista toda', IC_PICK.lista], ['acabando', 'Acabando', IC_PICK.relogio]].map(function(t){ return html`<button type="button" data-v="${t[0]}" aria-pressed="${ro.escopo === t[0]}">${icPick(t[2])}<span>${t[1]}</span></button>`; })), $('route-scope'));
-  var ls = listsOn() ? state.listas : [];
-  $('route-lists-g').hidden = !ls.length;
-  var sel = routeList();  // Uma lista ou Nenhuma, sem Todas
-  draw(!ls.length ? '' : chunks(routeIds().map(function(id){ return html`<button type="button" data-rl="${id}" aria-pressed="${id === sel}">${icPick(icList(id))}<span>${listName(id)}</span></button>`; })), $('route-lists'));
-}
 // O carrinho de verdade no site da loja (as com busca direta), pelo CEP: em cada parada dessas lojas, o Simular carrinho põe os
 // itens da parada no carrinho do site (sem comprar) e mostra o preço de agora, o que está fora do estoque, o frete de entregar e de retirar, o frete
 // grátis e as promoções
@@ -131,7 +144,7 @@ function storeCart(id){
   var n = norm(G[id].nome || '');
   return CART_STORES.some(function(name){ var m = norm(name); return m && (n === m || n.indexOf(m + ' ') === 0); });
 }
-function cartButton(id, its){
+export function cartButton(id, its){
   if (!storeCart(id)) return '';
   CART[id] = its.map(function(z){ return {produto: z.x.it.produto, quantidade: z.x.n}; });
   return html`<button type="button" class="ghost big" data-carrinho="${id}" ?disabled=${!!simulating[id]}>${IC_CART}<span>${simulating[id] ? 'Simulando…' : 'Simular carrinho'}</span></button>`;
@@ -148,7 +161,7 @@ export function stoppedHint(z, id){
   return dc && dc.id === id ? 'Compensa levar ' + dc.txt : '';
 }
 // embaixo do item: a embalagem que compensa, para quem quiser, ou a que a pessoa escolheu
-function packRow(z){ var row = packOffer(z.x, packTip(z.x)) || packTaken(z.x); return row && html`<li class="pack-row">${row}</li>`; }
+export function packRow(z){ var row = packOffer(z.x, packTip(z.x)) || packTaken(z.x); return row && html`<li class="pack-row">${row}</li>`; }
 function packTip(x){ var mt = x.es ? null : bestSize(x.it, x.r, pricesOf(x.it.produto, x.n)); return mt && mt.principal ? mt.dica : null; }
 function htmlCart(j){
   var tot = j.subtotal || 0, h = doMerge(html`<ul class="cart-items">${arr(j.itens).map(function(x){
@@ -163,7 +176,9 @@ function htmlCart(j){
   h = doMerge(h, arr(j.promocoes).length ? html`<p class="hint">Promoções no carrinho: ${j.promocoes.join('; ')}.</p>` : '');
   h = doMerge(h, arr(j.fora).length ? html`<p class="hint">Fora do estoque agora: ${j.fora.join(', ')}.</p>` : '');
   h = doMerge(h, arr(j.sem_produto).length ? html`<p class="hint">Sem o produto achado no site: ${j.sem_produto.join(', ')}.</p>` : '');
-  return h;
+  var isWeb = function(u){ return /^https:\/\//.test(u || '') ? u : ''; }, site = isWeb(j.site), ready = isWeb(j.carrinho_pronto);
+  return doMerge(h, site ? html`<p class="hint">O EconomIA não compra: entre na sua conta, confira e pague lá.</p><div class="row-form window-actions"><a class="ghost big" href="${site}" target="_blank" rel="noopener">${icPick(T_IC.pin)}<span>Só abrir o site</span></a>${
+    ready ? html`<a class="btn" href="${ready}" target="_blank" rel="noopener">${IC_CART}<span>Abrir com tudo no carrinho</span></a>` : ''}</div>` : '');
 }
 var CART_READY = {};  // id da parada -> {de: os itens do pedido, j: a resposta} do carrinho que ficou pronto com outra janela aberta
 function showCart(j){ openDialog('Carrinho no ' + j.loja, 'roteiro', htmlCart(j), null, true); }
@@ -196,7 +211,7 @@ function drawItinerary(){
   renderRouteCtrl();
   var el = $('route-result'), ofList = purchaseList();
   ITINERARY = null;
-  var empty = function(t){ draw(html`${loosePurchases([])}<p class="empty">${t}</p>`, el); };  // A compra começada continua à mão
+  var empty = function(t){ draw(html`${waitingHtml()}${loosePurchases([])}<p class="empty">${t}</p>`, el); };  // A compra começada continua à mão
   if (!state.lista.length) return empty('Adicione itens à lista para montar o roteiro.');
   if (!routeItems().length && state.roteiro.escopo !== 'acabando') return empty(state.lista.some(function(it){ return !ofList || asList(it, ofList); }) ? 'Tudo comprado.' : 'Nenhum item nas listas escolhidas.');
   var c = computeRoute();
@@ -204,33 +219,25 @@ function drawItinerary(){
   if (!c.porK) return empty('Os preços aparecem depois da próxima busca. Aí o roteiro fica pronto.');
   var view = viewOf(c), pl = view.pl, n = pl.ids.length, echo = economiaPlan(pl), left = pl.fora.length + c.semPreco.length;
   ITINERARY = {pl:pl, sem:c.semPreco, limite:routeLimit(pl, c.semPreco)};
-  var h = doMerge(loosePurchases(pl.ids), html`<div class="route-total"><span class="lbl">Total</span><span class="via num">${brl.format(pl.total)}</span><span class="route-sub">${
-    n ? 'em ' + stopsTxt(n) : 'sem sair de casa'}${pl.online.length && n ? ' + pedido online' : ''}${echo > 0 ? ' · economia de ' + brl.format(echo) + ' sobre o preço médio' : ''}${left ? html`<span class="route-left">${left === 1 ? 'Falta 1 item, sem preço, nesta conta' : 'Faltam ' + left + ' itens, sem preço, nesta conta'}</span>` : ''}</span></div>`, limitHtml(ITINERARY.limite));
+  var h = doMerge(waitingHtml(), loosePurchases(pl.ids), html`<div class="route-total"><span class="lbl">Total</span><span class="via num">${brl.format(pl.total)}</span><span class="route-sub">${
+    n ? 'em ' + stopsTxt(n) : 'sem sair de casa'}${pl.online.length && n ? ' + pedido online' : ''}${echo > 0 ? ' · economia de ' + brl.format(echo) + ' sobre o preço médio' : ''}${left ? html`<span class="route-left">${left === 1 ? 'Falta 1 item, sem preço, nesta conta' : 'Faltam ' + left + ' itens, sem preço, nesta conta'}</span>` : ''}</span></div>`, limitHtml(ITINERARY.limite), moneyHtml(c, pl), viaHtml(c, view), weightHtml(c));
   if (view === c.rec && c.max.ids.length > n && c.max.cobre === pl.cobre){
     var diff = pl.total - c.max.total;
     h = doMerge(h, html`<p class="i-note">${'Com ' + stopsTxt(c.max.ids.length) + ' a economia sobe só ' + brl.format(diff) + ', por isso recomendo ' + stopsTxt(n) + '. Compare as opções abaixo.'}</p>`);
   }
-  var og = googleOrder(pl.ids), ids = og ? og.ordem.filter(function(id){ return pl.lojas[id]; }) : pl.ids;
+  var og = wayNow() === 'carro' && !trip().passo.length ? googleOrder(pl.ids) : null, ids = og ? og.ordem.filter(function(id){ return pl.lojas[id]; }) : pl.ids;
   if (ids.length !== pl.ids.length){ ids = pl.ids; og = null; }  // uma loja sem o lugar no mapa fica fora da rota do Google
-  var lis = ids.map(function(id, i){
-    var its = pl.lojas[id], sub = sumOf(its), l = STORE[id];
-    return html`<li class="stop"><div class="stop-h"><span class="stop-n">${i + 1}</span><b>${G[id].nome}</b><span class="chip">${G[id].singular}</span><span class="sub num">${ROUTE_LIST[id] ? cartTxt(id) + ' · ' : l && l.distancia_km != null ? km(l.distancia_km) + ' · ' : ''}${brl.format(sub)}</span></div><ul
-      >${its.map(function(z){
-        var hint = z.x.es && z.x.es.sim ? stoppedHint(z, id) : '';
-        return html`<li><span>${amountBefore(z.x.it, z.x.n)}${z.x.it.produto}${hint ? html`<small class="r-tip">${hint}</small>` : ''}${signHtml(z.y)}${watchedHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.v)}${z.y.desc ? html` <small>−${pctTxt(z.y.desc)}%</small>` : ''}</span></li>${packRow(z)}`;
-      })}</ul><div class="row-form cart-row">${purchaseButton(id)}${cartButton(id, its)}</div></li>`;
-  });
+  var lis = ids.map(function(id, i){ return stopCard(id, i + 1, pl.lojas[id], [cartTxt(id) || (STORE[id] && STORE[id].distancia_km != null ? km(STORE[id].distancia_km) : '')]); });
   var byNet = {};  // um laço, não o Object.groupBy: num WebView antigo ele não existe
   pl.online.forEach(function(z){ (byNet[z.y.id] = byNet[z.y.id] || []).push(z); });
   Object.keys(byNet).forEach(function(id){
-    var its = byNet[id], sub = sumOf(its), dueDate = Math.max.apply(null, its.map(function(z){ return z.y.prazo || 0; }));
-    lis.push(html`<li class="stop"><div class="stop-h"><span class="chip">Online</span><b>${G[id].nome}</b><span class="sub num">${dueDate ? 'chega em ' + dueDate + (dueDate > 1 ? ' dias' : ' dia') + ' · ' : ''}${brl.format(sub)}</span></div><ul
-      >${its.map(function(z){ return html`<li><span>${amountBefore(z.x.it, z.x.n)}${z.x.it.produto}${watchedHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.v)}${z.y.carrinho ? ' + frete' : z.noFrete ? ' no mesmo frete' : z.y.frete ? ' c/ frete' : ''}</span></li>${packRow(z)}`; })}</ul></li>`);
+    var dueDate = Math.max.apply(null, byNet[id].map(function(z){ return z.y.prazo || 0; }));
+    lis.push(stopCard(id, 0, byNet[id], [dueDate ? 'chega em ' + dueDate + (dueDate > 1 ? ' dias' : ' dia') : '']));
   });
   h = doMerge(h, html`<ol class="stops">${lis}</ol>`);
   h = doMerge(h, n ? [og ? html`<p class="hint">Ordem pelo ${og.credito ? 'TomTom' : 'Google'}, de carro: ${km(og.km)} e ${minTxt(og.min)}, ida e volta.${og.credito ? ` ${og.credito}` : ''}</p>` : '',
     ROUTES_ERROR ? html`<p class="hint">${ROUTES_ERROR}</p>` : '',
-    html`<div class="row-form route-row"><a class="ghost big" href="${routeLink(ids)}" target="_blank" rel="noopener">${IC_MAP}<span>Abrir rota no Maps</span></a></div>`] : '');
+    html`<div class="row-form route-row"><a class="ghost big" href="${routeLink(ids)}" target="_blank" rel="noopener">${IC_MAP}<span>Abrir rota no Maps</span></a>${sendButton('')}${agendaButton(ids)}</div>`] : '');
   function noPriceBlock(title, items){
     if (!items.length) return '';
     var qtyCount = items.length + (items.length === 1 ? ' item' : ' itens');
@@ -252,24 +259,10 @@ function drawItinerary(){
     var m = r.pl.ids.length, missing = c.comPreco.length - r.pl.cobre;
     ops.push(html`<li><button type="button" class="route-op" data-rotk="${r.k}" aria-pressed="${r === view}"><span><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${m ? T_IC.pin : IC_PICK.online}</svg>${m ? stopsTxt(m) : 'Só online'}${r === c.rec ? ' · recomendado' : ''}</span><span class="num">${brl.format(r.pl.total)}${missing ? ' · sem ' + missing + (missing > 1 ? ' itens' : ' item') : economiaPlan(r.pl) > 0 ? ' · economia de ' + brl.format(economiaPlan(r.pl)) : ''}</span></button></li>`);
   });
-  h = doMerge(h, (ops.length > 1) ? html`<div class="group"><h3>Compare</h3><ul class="route-ops">${ops}</ul></div>` : '');
+  h = doMerge(h, (ops.length > 1) ? html`<div class="group route-compare"><h3>Compare</h3><ul class="route-ops">${ops}</ul></div>` : '');
   h = doMerge(h, (c.ideal.n > n && c.ideal.total < pl.total - 0.004) ? html`<p class="hint">Sem limite de paradas: ${c.ideal.n} lojas, ${brl.format(c.ideal.total)}.</p>` : '');
   draw(h, el); groupIcons(el);
 }
-$('route-stops').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; state.roteiro.paradas = Number(b.dataset.v); routeView = null; save(); renderItinerary(); renderHero(); });
-$('route-scope').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; state.roteiro.escopo = b.dataset.v; routeView = null; save(); renderItinerary(); renderHero(); });
-// a lista do roteiro: uma lista pronta ou Nenhuma (os itens sem lista), uma escolha só; sem Todas. Sem escolha guardada, a lista aberta na Minha
-// lista, ou a primeira
-function routeIds(){ return state.listas.map(function(l){ return l.id; }).concat(hasNone() ? [NONE_OF_THEM] : []); }
-function routeList(){
-  var ids = routeIds(), r = state.roteiro.listas[0];
-  return ids.indexOf(r) >= 0 ? r : currentList() || ids[0];
-}
-$('route-lists').addEventListener('click', function(e){
-  var b = e.target.closest('[data-rl]'); if (!b || !b.dataset.rl) return;
-  state.roteiro.listas = [b.dataset.rl];
-  routeView = null; save(); renderItinerary();
-});
 $('route-result').addEventListener('click', function(e){ var esc = e.target.closest('[data-esc-i], [data-desescolher]'); if (esc) return togglesChoice(esc.dataset); var c = e.target.closest('[data-carrinho]'); if (c) return simulatesCart(c.dataset.carrinho); var cp = e.target.closest('[data-comprar]'); if (cp) return openPurchase(cp.dataset.comprar); if (e.target.closest('#route-later')) return openLater(); var b = e.target.closest('[data-rotk]'); if (!b) return; routeView = Number(b.dataset.rotk); renderItinerary(); });
 
 /* =====: o Comprar agora de cada parada: a lista daquela loja numa tela só, para marcar com uma mão. O que está marcado fica neste aparelho, por
@@ -279,16 +272,15 @@ export var IC_BASKET = desenhoSvg(icons.SHOPPING_BASKET);
 export var ITINERARY = null, PURCHASE = null, PURCHASE_MS = 12 * 3600000, purchaseT = null;
 export function setPurchaseT(v) { return (purchaseT = v); }
 export function setPURCHASE(v) { return (PURCHASE = v); }  // ROT: o que o Roteiro mostra, {pl, sem: os itens sem preço}
-export function purchaseList(){ return listsOn() && state.listas.length ? routeList() : ''; }
 // {'<loja>|<lista>': {loja, nome, lista, em, itens:[{k, n (o nome), q, v (o preço de cada um; 0: sem), d (a dica)}], ok:[k, na ordem dos toques]}}
 export function startedPurchases(){
   var g = ui.compras && typeof ui.compras === 'object' ? ui.compras : {}, out = {};
-  Object.keys(g).forEach(function(k){ var c = g[k]; if (c && arr(c.ok).length && arr(c.itens).length && Date.now() - Number(c.em) < PURCHASE_MS) out[k] = c; });
+  Object.keys(g).forEach(function(k){ var c = g[k]; if (c && (arr(c.ok).length || arr(c.extras).length) && arr(c.itens).length && Date.now() - Number(c.em) < PURCHASE_MS) out[k] = c; });
   return out;
 }
 export function storePurchase(c){
   ui.compras = startedPurchases();
-  if (c.ok.length) ui.compras[c.chave] = {loja:c.loja, nome:c.nome, lista:c.lista, em:Date.now(), itens:c.itens, ok:c.ok.slice()};
+  if (c.ok.length || arr(c.extras).length) ui.compras[c.chave] = {loja:c.loja, nome:c.nome, lista:c.lista, em:Date.now(), itens:c.itens, ok:c.ok.slice(), extras:arr(c.extras)};
   else delete ui.compras[c.chave];
   saveUI();
 }

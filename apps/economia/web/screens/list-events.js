@@ -1,4 +1,5 @@
 /* Lista: os cliques. */
+import { sendList } from "./send-list.js";
 import { openOtherDay } from "./past-purchases.js";
 import { clearsPrices } from "./clear-prices.js";
 import { searchPrice } from "../api/search.js";
@@ -25,7 +26,6 @@ import { currentList, listObj, listsOn, inCurrentList, listName, byBlocked } fro
 import { renderScreenOffers } from "./offers.js";
 import { morePaid, itemPaid } from "./paid-price.js";
 import { openRating } from "./review.js";
-import { sendList } from "./shopping.js";
 
 window.addEventListener('popstate', function(){
   if (CMP_RETURN){ var f = CMP_RETURN; setCMPBACK(null); f(); return; }  // a entrada desfeita ao sair

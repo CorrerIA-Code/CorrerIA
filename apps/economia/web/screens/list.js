@@ -1,4 +1,5 @@
 /* A Lista. */
+import { hasToSend, printButton } from "./send-list.js";
 import { lastPaidRow, purchasesRow } from "./past-purchases.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { renderWaiting } from "./waiting-list.js";
@@ -26,7 +27,7 @@ import { onComputer } from "./chat.js";
 import { CMP, baseOf, similarBlock, cmpAttr, clubHint, bestSize, renderCmp, renderSectorAdd, plural, q0Of, qtyOf, leaveCompare, qtySelector, departmentSelector, setCMP_REG, enabledDepartments } from "./compare.js";
 import { renderHero } from "./home.js";
 import { DET_OPEN, historyBlock, choiceBox, writeOffChip, purchaseDetails, lowRow, whenPrices, putRow } from "./list-item.js";
-import { itemIcon, currentList, listObj, listsOn, inCurrentList, listName, renderLists, didNotReply } from "./lists.js";
+import { itemIcon, currentList, listObj, listsOn, inCurrentList, listName, renderLists, didNotReply, asList } from "./lists.js";
 import { renderSameAsks } from "./same-question.js";
 import { IC_ACTIONS } from "./offers.js";
 import { undoPaid } from "./paid-price.js";
@@ -36,7 +37,6 @@ import { renderItinerary } from "./route.js";
 import { ALLERG_WAIT, HOME_WAIT, PHOTOS_WAIT, GEN_WAIT, aboveCls, photoButton, homeOf, allergyChip, photoOf, allergyRow, homeRow, genericRow, asksAllergy, asksHome, asksPhotos, asksGenerics, viewPhoto } from "./settings-extras.js";
 import { renderSync } from "./settings-house.js";
 import { iaOn } from "./settings-options.js";
-import { hasToSend } from "./shopping.js";
 
 export function renderList(){ oneDraw(drawList); }
 function drawList(){
@@ -64,7 +64,7 @@ function drawList(){
   $('list-n').textContent = items.length ? items.length + (items.length > 1 ? ' itens' : ' item') : ''; $('list-n').hidden = !items.length;  // A linha da contagem
   if (SELL && !SELL.rep && (!items.length || SELL.lista !== opened)) leaveSel();  // outra lista aberta: acaba a seleção
   if (!items.length || opened) $('clear-confirm').hidden = true;
-  $('send-list').hidden = listsOn() || !hasToSend('');  // Com as Listas ligadas, no cartão delas
+  $('send-list').hidden = listsOn() || !hasToSend(''); $('print-list').hidden = $('send-list').hidden || MODE !== 'addon'; draw(printButton(), $('print-list'));  // Com as Listas ligadas, no cartão delas
   $('clear-line').hidden = !items.length || !!opened || !$('clear-confirm').hidden;  // numa lista pronta, nada de limpar: ela é para usar de novo (em Nenhuma, limpa só os dela)
   renderItinerary();
   var summarizedOne = ui.lista === 'resumida' && items.length >= 2;
@@ -342,7 +342,7 @@ export function purchaseToday(its, lo, day){
     }
     if (!latest) return;
     clearsWait(it);
-    (lo !== undefined ? [lo] : listsOn() ? arr(it.listas).map(listObj) : []).forEach(function(l){
+    (Array.isArray(lo) ? lo.filter(function(l){ return l && asList(it, l.id); }) : lo !== undefined ? [lo] : listsOn() ? arr(it.listas).map(listObj) : []).forEach(function(l){
       if (l && arr(l.comprados).indexOf(norm(it.produto)) < 0) l.comprados = arr(l.comprados).concat([norm(it.produto)]);
     });
     restockBought(it.produto, takenOn(it, today), today);

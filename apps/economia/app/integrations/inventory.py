@@ -30,6 +30,16 @@ def _integration_of(app):
     return j if isinstance(j, dict) else None
 
 
+# a tela de outro módulo no navegador: dentro do Home Assistant ou no site próprio, sempre um caminho da mesma origem
+SCREEN = re.compile(r"/[A-Za-z0-9_-][A-Za-z0-9_/.-]{0,159}")
+
+
+def module_screens():
+    """{módulo: o endereço da tela dele no navegador}, para a janela de cadastro dele abrir num quadro aqui."""
+    found = {app: str((_integration_of(app) or {}).get("tela") or "") for app in ("cronologia", "gerencia")}
+    return {app: screen for app, screen in found.items() if SCREEN.fullmatch(screen) and ".." not in screen}
+
+
 class Reply(NamedTuple):
     code: int  # 200; 400, 404 ou 409, o não dele; 0, sem resposta
     data: object = None

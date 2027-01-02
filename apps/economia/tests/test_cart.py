@@ -59,6 +59,8 @@ class Cart(unittest.TestCase):
         self.assertEqual(r["entrega"], {"preco": 4.96, "prazo": "1bd"}, "a entrega mais barata")
         self.assertEqual(r["retirada"], {"preco": 0.0, "prazo": "2h", "onde": "Retire na Loja (08)"})
         self.assertEqual((r["frete_gratis"], r["promocoes"]), ("Frete Grátis acima de R$ 300", ["Leve 3 pague 2 em cafés"]))
+        self.assertTrue(r["carrinho_pronto"].endswith("/checkout/cart/add?sku=101&qty=2&seller=giassi01&sku=102&qty=1&seller=giassi01"), "só o que há no estoque")
+        self.assertTrue(r["carrinho_pronto"].startswith(r["site"] + "/"))
 
     def test_o_nome_comprido_acha_o_produto(self):
         long = "Café " + "torrado e moído na hora " * 6 + "500 g"

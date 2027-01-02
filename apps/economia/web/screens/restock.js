@@ -1,4 +1,5 @@
 /* A reposição. */
+import { listsOfKey, purchaseList } from "./route-prep.js";
 import { forNow, wantsNow } from "../helpers/item-wait.js";
 import { offlineQueue } from "../core/offline-queue.js";
 import { houseRhythm, everyOf } from "./restock-rhythm.js";
@@ -23,7 +24,7 @@ import { goesOnList, goesToHistory } from "./history.js";
 import { CHECK, INV_BEFORE, SELL, renderList } from "./list.js";
 import { asList, currentList, listObj, listsOn, listName, canPut, byBlocked, joinWithAnd } from "./lists.js";
 import { renderToRestock } from "./to-restock.js";
-import { ITINERARY, limitWithout, purchaseList, renderItinerary } from "./route.js";
+import { ITINERARY, limitWithout, renderItinerary } from "./route.js";
 import { asksAllergy, asksHome, asksPhotos, asksGenerics, asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGenericOp, renderLimitOp } from "./settings-extras.js";
 
 // ===== Reposição ===== O que se compra de tempos em tempos (Mais › Reposição): cada item com o seu "A cada" (dias, semanas ou meses). O tempo conta
@@ -167,7 +168,7 @@ export function openLater(){
     }
     if (!e.target.closest('#dep-end') || !outside.length) return;
     var theyLeave = outside.map(function(n){ return its[n].it; });
-    closeDialog(); afterWindow(function(){ changeList(function(){ removeFromList(theyLeave, itemList === NONE_OF_THEM ? '' : itemList); return (theyLeave.length === 1 ? '1 item saiu' : theyLeave.length + ' itens saíram') + ' da lista'; }); renderItinerary(); });
+    closeDialog(); afterWindow(function(){ changeList(function(){ (listsOfKey(itemList).length ? listsOfKey(itemList) : ['']).forEach(function(l){ removeFromList(theyLeave.filter(function(x){ return state.lista.indexOf(x) >= 0; }), l === NONE_OF_THEM ? '' : l); }); return (theyLeave.length === 1 ? '1 item saiu' : theyLeave.length + ' itens saíram') + ' da lista'; }); renderItinerary(); });
   });
   document.querySelector('#window .window').classList.add('purchase');
   draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_PICK.relogio}</svg>`, $('window-ic'));

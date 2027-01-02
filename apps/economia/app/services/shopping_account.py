@@ -1,11 +1,12 @@
 """A conta da compra, uma só: para cada item, o que levar, quantos, em qual loja e quanto dá; para a lista, as lojas e o total. A mesma do
 web/helpers/shopping-account.js, que desenha a lista, o Roteiro e o Quanto pagou?: mudou uma, mude a outra (o tests/test_same_bill.py compara as duas)."""
+import copy
 import itertools
 import math
 
 from data import config
 from helpers import money, text_economia as text
-from services import cheapest, item_fields, restock
+from services import cheapest, item_fields, restock, travel
 
 FIRST_ONES = 16  # as lojas que mais aparecem com bom preço; a mais barata de cada item entra sempre, também fora delas
 MAX_SETS = 8000  # até quantas combinações de lojas a conta olha uma a uma; acima, ela melhora a de uma parada a menos
@@ -64,11 +65,28 @@ def take(book, item):
     return {"produto": name, "n": n, "rows": [choice] if choice else cheapest.right_ones(book.ranked(name, n)), "escolha": bool(choice)}
 
 
-def takes(book, only_missing=False):
-    """O take de cada item da lista; only_missing: só do que falta comprar."""
+NO_LIST = "_nenhuma"  # os itens que não estão em lista pronta nenhuma
+
+
+def _times_in(item, lists):
+    """Em quantas destas listas o item está; sem listas, 1."""
+    his = item.get("listas") or [] if isinstance(item, dict) else []
+    return sum(1 for x in lists if (x in his if x != NO_LIST else not his)) if lists else 1
+
+
+def takes(book, only_missing=False, lists=()):
+    """O take de cada item da lista; only_missing: só do que falta comprar; lists: só destas listas prontas. O que está em duas vai uma vez, com a
+    quantidade das duas."""
     missing = restock.left_to_buy(book.cfg) if only_missing else None
     items = [i for i in book.cfg.get("lista") or [] if config.name_of_item(i) and not (only_missing and isinstance(i, dict) and i.get("setor") == item_fields.FAIR)]  # a feira não tem preço: fica à parte
-    return [take(book, i) for i in items if missing is None or text.norm(config.name_of_item(i)) in missing]
+    return [take(book, _summed(book, i, _times_in(i, lists))) for i in items if _times_in(i, lists) and (missing is None or text.norm(config.name_of_item(i)) in missing)]
+
+
+def _summed(book, item, times):
+    if times < 2:
+        return item
+    count = min(99, item_fields.price_times(item, book.entry(config.name_of_item(item)).get("base")) * times)
+    return {**{k: v for k, v in item.items() if k != "quanto"}, "qtd": count}
 
 
 def choices_txt(book):
@@ -127,37 +145,61 @@ def _candidates(items):
 
 def _sets(ids, k, best):
     """As combinações de k lojas; quando são demais, a melhor de uma parada a menos com cada outra loja."""
-    if k == 1 or math.comb(len(ids), k) <= MAX_SETS:
+    if k <= 1 or math.comb(len(ids), k) <= MAX_SETS:
         return itertools.combinations(ids, k)
     return ((*best["lojas"], s) for s in ids if s not in best["lojas"])
 
 
-def itinerary(book, only_missing=True, stops=None):
+def _without_choice(book, names):
+    if not names:
+        return book
+    plain = [{k: v for k, v in i.items() if k != "escolha"} if isinstance(i, dict) and text.norm(config.name_of_item(i)) in names else i for i in book.cfg.get("lista") or []]
+    other = copy.copy(book)
+    other.cfg = {**book.cfg, "lista": plain}
+    return other
+
+
+def _reachable(items, way, distance):
+    """Os itens só com as lojas aonde dá para ir deste jeito; a escolhida pela pessoa fica."""
+    stores = travel.within({r["rede"]: distance(r["rede"]) for t in items if not t["escolha"] for r in t["rows"] if not r["online"]}, way)
+    return [t if t["escolha"] else {**t, "rows": [r for r in t["rows"] if r["online"] or r["rede"] in stores]} for t in items]
+
+
+def _by_stops(priced, stops, online, distance, via):
+    """A melhor compra com até 1, 2… paradas. via: as lojas em que a pessoa já vai passar entram sempre, e primeiro só elas."""
+    sure = [s for s in via if any(r["rede"] == s for t in priced for r in t["rows"])]
+    ids, best, out = [s for s in _candidates(priced) if s not in sure], None, []
+    for k in range(max(1, len(sure)), max(len(sure), min(stops, len(ids) + len(sure))) + 1):
+        for combo in _sets(ids, k - len(sure), best):
+            plan = _plan(priced, (*sure, *combo), online, distance)
+            if best is None or _rank(plan, distance) < _rank(best, distance):
+                best = plan
+        best["lojas"].sort(key=lambda s: (s not in sure, distance(s)))
+        out.append(best)
+    return out or [_plan(priced, (), online, distance)]
+
+
+def itinerary(book, only_missing=True, stops=None, via=(), way="", lists=(), out=(), common=()):
     """O Roteiro que a tela recomenda: {"linhas": [{"item", "loja", "valor"}], "lojas", "fora", "total", "sem_preco"}; None sem nada com preço. Com menos
-    paradas quando a parada a mais economiza pouco."""
-    items = takes(book, only_missing)
-    priced = [t for t in items if t["rows"]]
-    if not priced:
-        return None
+    paradas quando a parada a mais economiza pouco. way: como se vai (o travel.py); lists: só destas listas prontas; out: os que
+    ficam para depois; common: os que vão na embalagem comum."""
+    items = [t for t in takes(_without_choice(book, common), only_missing, lists) if text.norm(t["produto"]) not in out]
 
     def distance(network):
         km = book.info[network].get("dist")
         return km if isinstance(km, (int, float)) else FAR
 
+    items = _reachable(items, way, distance) if way else items
+    priced = [t for t in items if t["rows"]]
+    if not priced:
+        return None
     if stops is None:
         kept = (book.cfg.get("roteiro") or {}).get("paradas")
         stops = min(MAX_STOPS, max(1, kept)) if isinstance(kept, int) and not isinstance(kept, bool) and kept else DEFAULT_STOPS
-    online, ids, best, by_stops = "online" in (book.cfg.get("categorias") or []), _candidates(priced), None, []
-    for k in range(1, min(stops, len(ids)) + 1):
-        for combo in _sets(ids, k, best):
-            plan = _plan(priced, combo, online, distance)
-            if best is None or _rank(plan, distance) < _rank(best, distance):
-                best = plan
-        by_stops.append(best)
-    by_stops = by_stops or [_plan(priced, (), online, distance)]
+    by_stops = _by_stops(priced, stops, "online" in (book.cfg.get("categorias") or []), distance, via)
     full = [p for p in by_stops if len(p["linhas"]) == len(by_stops[-1]["linhas"])]
     least = min(p["total"] for p in full)
-    return dict(next(p for p in full if p["total"] - least < max(5, min(15, least * 0.03))), sem_preco=[t for t in items if not t["rows"]])
+    return dict(next(p for p in full if p["total"] - least < max(5, min(15, least * 0.03))), sem_preco=[t for t in items if not t["rows"]], so_la=by_stops[0], todas=by_stops[-1])
 
 
 def by_store(book, only_missing=False):

@@ -1,4 +1,5 @@
 /* Pedir e acompanhar a busca de preços. */
+import { setScreens } from "../components/other-app.js";
 import { setLastPaid } from "../helpers/last-paid.js";
 import { renderUsage, setUSAGE } from "../components/ai-usage.js";
 import { SEARCHING, SEARCH_IT, searchT, itSearch, itSearching, renderSide, setSEARCHING, setSEARCHIT, setSearchT, setSIMILAR, setSEARCHED } from "../components/nav.js";
@@ -131,7 +132,7 @@ export function reloads(comp, silenced, stopped){  // calado: só os amados e os
   fetch('api/estado', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(api){
     if (api.uso_ia){ setUSAGE(api.uso_ia); renderUsage(); }
     useStores(api.lojas_online); useFlyers(api.folhetos);
-    setCOMP(api.comparacoes || {}); setLastPaid(api.pago_antes); setBENCLUBS(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setSITESEARCHES(api.buscas || {}); setSAVEDYES(api.similares || {}); setSIMILAR(api.parecidos || {}); setSEARCHED(api.procurados || {}); setDAYPRICES(api.precos_dia || {}); setLOWS(api.baixas || {}); setLOVED(api.amados || {}); storeFree(api.farmacia_popular); setRECLAMEON(!!api.reclame_aqui); setNOANSWER(api.sem_resposta || {}); setVIAAPI(arr(api.pela_api));
+    setCOMP(api.comparacoes || {}); setLastPaid(api.pago_antes); setScreens(api.telas); setBENCLUBS(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setSITESEARCHES(api.buscas || {}); setSAVEDYES(api.similares || {}); setSIMILAR(api.parecidos || {}); setSEARCHED(api.procurados || {}); setDAYPRICES(api.precos_dia || {}); setLOWS(api.baixas || {}); setLOVED(api.amados || {}); storeFree(api.farmacia_popular); setRECLAMEON(!!api.reclame_aqui); setNOANSWER(api.sem_resposta || {}); setVIAAPI(arr(api.pela_api));
     if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setSample(false); indexes(); renderSync(); everything(); loadsRoutes(); if (!comp && !silenced && !stopped && !arr((api.busca || {}).avisos).length) toastAlone('Ofertas atualizadas'); }
     else if (!example && MODE === 'addon'){ setD(EX); setSample(true); indexes(); renderSync(); everything(); }  // a casa mudou: as de antes não valem
     else if (comp) renderDeals();

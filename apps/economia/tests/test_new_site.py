@@ -177,7 +177,7 @@ class Brand(Base):
         conversation = S.chat_context("lista")
         self.assertIn("mais barato no Loja Antiga", conversation)
         self.assertIn(notice, conversation)
-        self.assertIn("(também Super Dia R$ 20,00)", conversation, "e não repete a do site novo")
+        self.assertIn("(Super Dia R$ 20,00)", conversation, "e não repete a do site novo")
         self.assertIn("site novo (existe desde 01/12/2026): confira bem a loja antes de comprar", conversation)
         self.assertLess(conversation.index("Fone Verde"), conversation.index("Fone Azul"), "o maior desconto é de um site novo: por último")
         item_list = S._tool_list({}, cfg, of)

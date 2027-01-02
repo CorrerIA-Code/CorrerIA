@@ -1,7 +1,11 @@
 /* Comprar agora e mandar a lista. */
+import { takeOf } from "../helpers/shopping-account.js";
+import { forgottenHtml, forgottenClick } from "./forgotten.js";
+import { closesExtra, renderExtras, purchaseExtraClick, extrasSum, extrasOf, waitsPrice, extrasBought, paidAnswered } from "./after-purchase.js";
+import { inLists, listsOfKey, purchaseList } from "./route-prep.js";
 import { openOtherDay } from "./past-purchases.js";
 import { lastPaidTxt } from "../helpers/last-paid.js";
-import { priceTimes, amountBefore } from "../helpers/how-much.js";
+import { priceTimes } from "../helpers/how-much.js";
 import { forNow } from "../helpers/item-wait.js";
 import { backup, toast } from "../api/server.js";
 import { changeList } from "../components/selection.js";
@@ -14,11 +18,10 @@ import { todayISO, norm } from "../helpers/format.js";
 import { inSector, departmentOf, watchedAt, pricesOf, priceSign } from "../helpers/price-math.js";
 import { attrs, draw, html, live, chunks, repeat } from "../shared/lit.js";
 import { freeChip, freeOf } from "./benefits.js";
-import { onCellphone } from "./chat.js";
 import { CHECK, purchaseToday, boughtTxt, setSELLTOGETHER } from "./list.js";
-import { asList, itemIcon, currentList, listObj, listsOn, listName } from "./lists.js";
+import { itemIcon, listObj } from "./lists.js";
 import { paidStores, morePaid, itemPaid } from "./paid-price.js";
-import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, computeRoute, purchaseT, startedPurchases, stoppedHint, storePurchase, purchaseList, renderItinerary, setPURCHASE, setPurchaseT } from "./route.js";
+import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, purchaseT, startedPurchases, stoppedHint, storePurchase, renderItinerary, setPURCHASE, setPurchaseT } from "./route.js";
 import { photoOf, viewPhoto } from "./settings-extras.js";
 
 // a compra começada numa loja que saiu das paradas (os preços mudaram, outra busca)
@@ -43,21 +46,21 @@ export function purchaseItems(id){
 }
 export function openPurchase(id){
   var l = purchaseList(), key = id + '|' + l, g = startedPurchases()[key] || {itens:[], ok:[], nome:''}, stillMissing = {}, already = {}, now = {}, items = [];
-  state.lista.forEach(function(it){ if ((!l || asList(it, l)) && forNow(it)) stillMissing[norm(it.produto)] = it; });
+  state.lista.forEach(function(it){ if (inLists(it, listsOfKey(l)) && forNow(it)) stillMissing[norm(it.produto)] = it; });
   var fromHere = purchaseItems(id);
   fromHere.forEach(function(x){ now[x.k] = x; });
   g.itens.concat(fromHere).forEach(function(x){ if (stillMissing[x.k] && !already[x.k]){ already[x.k] = 1; items.push(now[x.k] || x); } });
-  var c = setPURCHASE({chave:key, loja:id, lista:l, nome:G[id] ? G[id].nome : g.nome, itens:items, ok:g.ok.filter(function(k){ return already[k]; })});
+  var c = setPURCHASE({chave:key, loja:id, lista:l, nome:G[id] ? G[id].nome : g.nome, itens:items, ok:g.ok.filter(function(k){ return already[k]; }), extras:arr(g.extras)}); closesExtra();
   if (!items.length){ setPURCHASE(null); if (ui.compras) delete ui.compras[key]; saveUI(); renderItinerary(); toast('Os itens desta compra não estão mais na lista.'); return; }
   c.fotos = {};
   items.forEach(function(x){ var f = photoOf(stillMissing[x.k]); if (f) c.fotos[x.k] = f; });
   c.hasPhotos = Object.keys(c.fotos).length > 0;
-  openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><div
+  openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><div id="purchase-extra"></div><div id="purchase-forgot"></div><div
     class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="ghost big" id="purchase-other-day">${bIc('history')}Foi outro dia</button><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
   draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_BASKET}</svg>`, $('window-ic'));
   DLG.aoFechar = function(){ clearTimeout(purchaseT); setPURCHASE(null); screenOn(false); renderItinerary(); };
-  renderPurchaseRows(); renderPurchaseFoot(); screenOn(true);
+  renderPurchaseRows(); renderExtras(); renderForgotten(); renderPurchaseFoot(); screenOn(true);
 }
 function purchaseRow(x){
   var f = PURCHASE.fotos[x.k];
@@ -66,8 +69,15 @@ function purchaseRow(x){
     class="purchase-v num${x.v ? '' : ' no'}">${x.v ? brl.format(x.v * x.q) : 'sem preço'}</span></button>${
     f ? html`<button type="button" class="purchase-photo" ${attrs(viewPhoto(f))}><img src="${f.src}" alt="" width="48" height="48" decoding="async" data-foto="${f.id}"></button>` : PURCHASE.hasPhotos ? html`<span class="purchase-photo is-empty" aria-hidden="true">${itemIcon(x.n)}</span>` : ''}</div>`;
 }
+function renderForgotten(){ if ($('purchase-forgot')) draw(forgottenHtml(), $('purchase-forgot')); }
+// o esquecido entra na lista e nesta compra
+function joinsPurchase(name){
+  var it = name && state.lista.filter(function(i){ return norm(i.produto) === norm(name); })[0];
+  if (it) PURCHASE.itens.push(priceHere(takeOf(it), PURCHASE.loja));
+  renderPurchaseRows(); renderForgotten(); renderPurchaseFoot();
+}
 function purchaseClick(e){
-  if (!PURCHASE) return;
+  if (!PURCHASE || purchaseExtraClick(e) || forgottenClick(e, joinsPurchase)) return;
   if (e.target.closest('#purchase-end')){ finishPurchase(); return; }
   if (e.target.closest('#purchase-other-day')){ endsOtherDay(); return; }
   var vf = e.target.closest('[data-ver-foto]'); if (vf){ openPhotoLb(vf.dataset.verFoto, vf.dataset.verTit, vf.dataset.verSub); return; }
@@ -80,12 +90,12 @@ function purchaseClick(e){
   clearTimeout(purchaseT); setPurchaseT(setTimeout(tidyPurchase, 450));
 }
 function sumPurchase(){
-  return Math.round(PURCHASE.itens.reduce(function(s, x){ return PURCHASE.ok.indexOf(x.k) >= 0 ? s + x.v * x.q : s; }, 0) * 100) / 100;
+  return Math.round(PURCHASE.itens.reduce(function(s, x){ return PURCHASE.ok.indexOf(x.k) >= 0 ? s + x.v * x.q : s; }, extrasSum(PURCHASE)) * 100) / 100;
 }
-function renderPurchaseFoot(){
-  var n = PURCHASE.itens.length - PURCHASE.ok.length;
-  draw(html`<b>${brl.format(sumPurchase())}</b><span>no carrinho · ${n > 1 ? 'faltam ' + n : n ? 'falta 1' : 'não falta nada'}</span>`, $('purchase-tot'));
-  $('purchase-end').disabled = $('purchase-other-day').disabled = !PURCHASE.ok.length;
+export function renderPurchaseFoot(){
+  var n = PURCHASE.itens.length - PURCHASE.ok.length, total = PURCHASE.itens.reduce(function(s, x){ return s + x.v * x.q; }, 0);
+  draw(html`<b>${brl.format(sumPurchase())}</b><span>${total ? 'de ' + brl.format(total) : 'no carrinho'} · ${n > 1 ? 'faltam ' + n : n ? 'falta 1' : 'não falta nada'}</span>`, $('purchase-tot'));
+  $('purchase-end').disabled = $('purchase-other-day').disabled = !PURCHASE.ok.length && !extrasOf(PURCHASE).length;
 }
 // a ordem: os que faltam, os que faltam sem preço nesta loja (embaixo do título deles) e, no fim, os marcados
 export function renderPurchaseRows(){
@@ -110,24 +120,25 @@ function tidyPurchase(){
 }
 // o Foi outro dia troca a janela pela do dia; a compra guardada volta inteira se ela fechar sem escolher
 function endsOtherDay(){
-  var c = PURCHASE, n = c.ok.length; if (!n) return;
+  var c = PURCHASE, n = c.ok.length + extrasOf(c).length; if (!n) return;
   openOtherDay(n === 1 ? '1 item' : n + ' itens', function(day){ setPURCHASE(c); finishPurchase(day); setPURCHASE(null); });
 }
 function finishPurchase(day){
   var c = PURCHASE, theirs = {};
   state.lista.forEach(function(it){ theirs[norm(it.produto)] = it; });
   var done = c.ok.map(function(k){ return c.itens.filter(function(x){ return x.k === k; })[0]; }).filter(function(x){ return x && theirs[x.k]; }), its = done.map(function(x){ return theirs[x.k]; });
-  if (!its.length) return;
-  var stored = backup(startedPurchases()[c.chave] || null), msg = boughtTxt(its.length, day), paid, ok = function(id){ return !G[c.loja] || G[id].cat === G[c.loja].cat; };
-  if (its.length === 1){
+  var extras = extrasOf(c), lines = done.map(function(x){ return {produto:x.n, qtd:x.q, preco:x.v}; }).concat(extras.map(function(x){ return {produto:x.n, qtd:1, preco:x.v}; }));
+  if (!lines.length) return;
+  var stored = backup(startedPurchases()[c.chave] || null), outside = extrasSum(c), paid, ok = function(id){ return !G[c.loja] || G[id].cat === G[c.loja].cat; };
+  var msg = boughtTxt(lines.length, day) + (extras.length ? ', ' + (outside ? brl.format(outside) + ' fora da lista' : extras.length + ' fora da lista') : '');
+  if (its.length === 1 && !extras.length){
     paid = itemPaid(its[0], day);
     if (G[c.loja]){ paid.loja = c.loja; paid.precos[c.loja] = done[0].v; paid.lojas = paidStores([c.loja].concat(paid.lojas), ok); }
     paid.n = paid.itens[0].qtd = done[0].q; paid.msg = msg;
-  } else paid = {nome:msg, msg:msg, total:sumPurchase(), data:day || todayISO(), loja:G[c.loja] ? c.loja : '', lojas:paidStores([c.loja], ok),
-    itens:done.map(function(x){ return {produto:x.n, qtd:x.q, preco:x.v}; })};
-  c.ok = []; storePurchase(c); closeDialog();
-  changeList(function(){ purchaseToday(its, listObj(c.lista), day); return msg; }, morePaid(paid));
-  setSELLTOGETHER(function(){ if (!stored) return; ui.compras = startedPurchases(); stored.em = Date.now(); ui.compras[c.chave] = stored; saveUI(); });
+  } else paid = {nome:msg, msg:msg, total:sumPurchase(), data:day || todayISO(), loja:G[c.loja] ? c.loja : '', lojas:paidStores([c.loja], ok), itens:lines};
+  c.ok = []; c.extras = []; storePurchase(c); closeDialog(); waitsPrice(paid);
+  changeList(function(){ purchaseToday(its, listsOfKey(c.lista).map(listObj), day); extrasBought({extras:extras}, day || todayISO()); return msg; }, morePaid(paid));
+  setSELLTOGETHER(function(){ paidAnswered(paid); if (!stored) return; ui.compras = startedPurchases(); stored.em = Date.now(); ui.compras[c.chave] = stored; saveUI(); });
 }
 // a tela acesa enquanto se compra: o Wake Lock do navegador. Sem ele (o app aberto em http, um iPhone antigo) ou recusado, um
 // vídeo mudo de um quadro parado, que o navegador trata como vídeo na tela; sem os dois, a tela apaga como sempre
@@ -159,43 +170,3 @@ function screenOn(turnsOn){
 }
 // o navegador solta a trava quando o app sai da tela: na volta, pede de novo
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && PURCHASE) screenOn(true); });
-
-/* =====: o Mandar a lista: o que falta comprar na lista aberta, num texto simples, por loja (as paradas recomendadas do Roteiro, também com ele no
-   Acabando), com o preço e o total; sem preço nenhum, a lista corrida. No celular, o compartilhar do aparelho; sem ele (ou no computador), copia */
-export function hasToSend(id){ return state.lista.some(function(it){ return (!listsOn() || asList(it, id)) && forNow(it); }); }
-// O frete que só se vê no carrinho, como no Roteiro
-function moreShipping(its){ return its.some(function(z){ return z.y.carrinho; }) ? ' + frete' : ''; }
-function listText(){
-  var c = computeRoute(true, true), pl = c.rec && c.rec.pl, opened = currentList(), byNet = {};
-  var name = 'Lista de compras' + (listObj(opened) ? ': ' + listName(opened) : ''), item = function(x){ return '- ' + amountBefore(x.it, x.n) + x.it.produto + (x.it.recado ? ' (' + x.it.recado + ')' : ''); };
-  if (!pl || !pl.cobre) return name + '\n\n' + c.itens.map(item).join('\n');
-  pl.online.forEach(function(z){ (byNet[z.y.id] = byNet[z.y.id] || []).push(z); });
-  var groups = pl.ids.map(function(id){ return {nome:G[id].nome, its:pl.lojas[id]}; })
-    .concat(Object.keys(byNet).map(function(id){ return {nome:G[id].nome + ' (online)', its:byNet[id]}; }));
-  var without = pl.fora.concat(c.semPreco);
-  return [name].concat(groups.map(function(g){
-    var total = g.its.reduce(function(s, z){ return s + z.v; }, 0);
-    return g.nome + (groups.length > 1 ? ': ' + brl.format(total) + moreShipping(g.its) : '') + '\n' + g.its.map(function(z){
-      var e = z.x.it.escolha, obs = [z.y.clube ? 'clube' : '', z.y.carrinho ? '' : z.noFrete ? 'no mesmo frete' : z.y.frete ? 'com frete' : '', watchedAt(z.x.it.produto, z.y.id), !z.x.es ? '' : e.sim ? 'similar: ' + e.obs : e.q ? z.x.es.emb : ''].filter(Boolean).join(', ');
-      return item(z.x) + ': ' + brl.format(z.v) + moreShipping([z]) + (obs ? ' (' + obs + ')' : '');
-    }).join('\n');
-  }), without.length ? [(pl.fora.length ? 'Sem preço nestas lojas' : 'Sem preço') + '\n' + without.map(item).join('\n')] : [], ['Total: ' + brl.format(pl.total) + moreShipping(pl.online)]).join('\n\n').replace(/\u00a0/g, ' ');
-}
-export function sendList(){
-  var t = listText(), copy = function(){ textCopy(t, 'Lista copiada'); };
-  if (!onCellphone() || !navigator.share) return copy();
-  navigator.share({title:'Lista de compras', text:t}).catch(function(e){ if (!e || e.name !== 'AbortError') copy(); });  // fechou sem escolher: nada
-}
-// copia também com o app aberto em http, onde o navegador não tem o clipboard
-function textCopy(t, spoken){
-  var byHand = function(){
-    var a = document.createElement('textarea'), focus = document.activeElement, wasDone = false;
-    a.value = t; a.readOnly = true; a.className = 'copy-outside'; document.body.appendChild(a);
-    a.select(); a.setSelectionRange(0, t.length);
-    try { wasDone = document.execCommand('copy'); } catch { /* o navegador não deixa */ }
-    a.remove(); if (focus && focus.focus) focus.focus({preventScroll:true});
-    toast(wasDone ? spoken : 'Não consegui copiar. Tente de novo.');
-  };
-  if (!navigator.clipboard) return byHand();
-  navigator.clipboard.writeText(t).then(function(){ toast(spoken); }, byHand);
-}

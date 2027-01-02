@@ -333,3 +333,9 @@ html:not(.no-ai) .only-no-ai{display:none!important}
 .refuel-pair > .hint{grid-column:1 / -1}
 .refuel-pair > .hint:empty{display:none}
 #refuel-date,#refuel-station-name{margin-top:8px}
+/* a janela de outro módulo, num quadro */
+.window.of-app #window-body{position:relative;padding:0}
+.window.of-app .app-frame{display:block;width:100%;height:min(760px,calc(100dvh - 160px));border:0;opacity:0}
+.window.of-app.is-ready .app-frame{opacity:1}
+.window.of-app .app-waiting{position:absolute;inset:0;display:grid;place-items:center}
+.window.of-app.is-ready .app-waiting{display:none}

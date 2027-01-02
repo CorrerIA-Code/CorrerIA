@@ -8,7 +8,7 @@ from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import google_routes, postal_code, serpapi, store_rating, tomtom
 from search import silent_stores
-from services import month_limit, offers, restock
+from services import cheapest, fits_money, month_limit, offers, restock, shopping_account, shopping_list, travel
 import settings
 from stores import names, site_age, store_list
 from assistant import schema
@@ -112,8 +112,56 @@ def plan_rows(plan, info):
     return rows + ([f'Sem preço neste Roteiro: {"; ".join(left)}.'] if left else [])
 
 
+def _trip_of(a, cfg, info):
+    """O que a pessoa disse da ida de hoje, como na Preparação do Roteiro: {lists, via, way}."""
+    way = next((k for k, v in travel.WAYS.items() if a.get("como_vai") and text.norm(a["como_vai"]).removeprefix("de ") in (k, text.norm(v[0]).removeprefix("de "))), None)
+    if a.get("como_vai") and not way:
+        raise schema.ToolError("como_vai: a pé, de bicicleta, de ônibus ou de carro.")
+    via = []
+    for said in a.get("ja_passo_em") or []:
+        found = [r for r, i in info.items() if i["cat"] != "online" and text.norm(said) in text.norm(i["nome"])]
+        if not found:
+            raise schema.ToolError(f"Não achei a loja {said} entre as acompanhadas.")
+        via.append(next((r for r in found if text.norm(info[r]["nome"]) == text.norm(said)), found[0]))
+    lists = [found["id"] for name in a.get("listas") or [] if (found := shopping_list.find_ready_list(cfg.get("listas") or [], name))]
+    if a.get("listas") and not lists:
+        raise schema.ToolError("listas: o nome das listas prontas, como estão em economia_lista.")
+    return {"lists": lists, "via": via[:2], "way": "" if way == "carro" else way or ""}
+
+
+def _tool_trip(a, cfg, of):
+    """O Roteiro da ida de hoje: por onde a pessoa já passa, como vai, quanto tem e de quais listas."""
+    book = cheapest.Prices(cfg, of)
+    trip = _trip_of(a, cfg, book.info)
+    later, common, has = [], [], a.get("tenho")
+    if has is not None:
+        if isinstance(has, bool) or not isinstance(has, (int, float)) or has <= 0:
+            raise schema.ToolError("tenho: quanto dinheiro há para esta ida, em reais.")
+        plan, later, common = fits_money.plan(book, has, **trip)
+    else:
+        plan = shopping_account.itinerary(book, **trip)
+    if not plan:
+        return "Nenhum item desta ida tem preço. Para buscar os preços, use economia_buscar_agora."
+    rows = plan_rows(plan, book.info)
+    if trip["via"]:
+        only = plan["so_la"]
+        rows.append(f'Só por onde já passa: {money.br_price(only["total"])}, com {len(only["linhas"])} de {len(plan["linhas"])} itens.')
+    weights = [(x["item"]["produto"], travel.kilos(book.entry(x["item"]["produto"]).get("base"), _list_item(cfg, x["item"]["produto"]), x["item"]["n"])) for x in plan["linhas"]]
+    names_of = {text.norm(config.name_of_item(i)): config.name_of_item(i) for i in cfg.get("lista") or []}
+    return "\n".join([*rows, *([w] if (w := travel.weight_txt(weights, trip["way"])) else []),
+                      *([f'Com {money.br_price(has)}, ficam para depois: {", ".join(names_of[k] for k in later)}.'] if later else []),
+                      *([f'Na embalagem comum, para caber: {", ".join(names_of[k] for k in common)}.'] if common else []),
+                      *(["O que está sem preço pode passar da conta."] if has and plan["sem_preco"] else [])])
+
+
+def _list_item(cfg, name):
+    return next((i for i in cfg.get("lista") or [] if text.norm(config.name_of_item(i)) == text.norm(name)), None)
+
+
 def _tool_itinerary(a, cfg, of):
     """O Roteiro: as lojas acompanhadas e o total da lista em cada uma (a conta da melhor loja). Só o que falta comprar, como na tela."""
+    if any(a.get(k) for k in ("ja_passo_em", "como_vai", "tenho", "listas")):
+        return _tool_trip(a, cfg, of)
     order, n, plan, info = offers.totals_by_store(cfg, of, only_missing=True)
     _, is_tracking = export.followed_networks(cfg, of)
     stores = [r for r in info if is_tracking(r)]

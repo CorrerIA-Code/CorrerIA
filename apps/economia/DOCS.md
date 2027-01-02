@@ -118,7 +118,7 @@ Ligue em **Mais › Configurações › Opções › Listas** (vem desligado). N
 - **Mover itens** leva os marcados para outra lista. **Editar** troca o nome e o ícone. A **Lista padrão** recebe os itens quando ninguém diz a lista. **Apagar lista** não apaga os itens.
 - No **Roteiro**, em **Lista**, escolha qual entra. Desligar a opção esconde as listas, sem apagar.
 
-**Mandar a lista** monta um texto com o que falta, separado por loja, com os preços e o total. No celular, abre o compartilhar; no computador, copia.
+**Mandar a lista** monta um texto com o que falta, separado por loja, com os preços e o total. No celular, abre o compartilhar; no computador, copia. **Imprimir**, ao lado, baixa uma folha de letra grande para riscar, com um quadradinho em cada item, por loja, em duas colunas.
 
 ### Lista por voz
 
@@ -354,7 +354,18 @@ Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam esta
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/preparacao.webp" width="260" alt="A Preparação"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/roteiro.png" width="260" alt="O roteiro"></p>
 
-Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa parar (1 a 4) e se é a lista toda ou só o que está acabando. O EconomIA testa as combinações e mostra:
+Na aba **Roteiro**, cada loja mostra o total, quantos itens e o **Comprar agora**. Os itens abrem no toque; no computador, as lojas ficam lado a lado, já abertas.
+
+A **Preparação** é uma linha que abre no toque:
+
+- **Paradas, no máximo**: em até quantas lojas você topa parar, de 1 a 4.
+- **O que comprar**: a lista toda ou só o que está acabando.
+- **Lista**, com as listas prontas: uma ou mais. Com duas, os itens se juntam por loja, o que está nas duas vai uma vez, com a quantidade somada, e cada lista recebe a marca do que foi comprado.
+- **Já vou passar em**: uma ou duas lojas. Elas entram primeiro, e uma linha diz quanto dá só nelas e se outra parada compensa. Vale só para hoje.
+- **Como você vai**: a pé, de bicicleta, de ônibus ou de carro. Sem carro, ficam só as lojas perto, o Maps abre do jeito certo, e aparece quanto a compra pesa. O peso é uma estimativa: o que não diz o tamanho fica de fora. A escolha é de cada pessoa.
+- **Quanto tenho hoje**: entra primeiro o que acabou ou acaba antes, a embalagem grande dá lugar à comum, e o que ainda dura fica para depois, até caber. **Mudar o que fica para depois** deixa trocar. Não fica guardado para outro dia, e o que está sem preço pode passar da conta.
+
+O EconomIA testa as combinações e mostra:
 
 - o total e a economia sobre o preço médio, sem o que já foi comprado hoje. É a mesma **Economia possível** do alto do **Agora**. Se algum item ficou de fora por não ter preço, a linha de baixo diz quantos;
 - o que comprar em cada parada, com o link da rota no Maps. Com a chave do **TomTom**, também os km, o tempo com o trânsito e a melhor ordem; com o **Routes** do Google, também a distância até cada loja;
@@ -367,11 +378,18 @@ Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa p
 
 O total é o dos produtos, sem o combustível.
 
+- **Mandar**, em cada loja, manda só os itens dela, com o endereço e o total. **Mandar tudo** manda as paradas todas.
+- **Pôr na agenda**, com o CronologIA, abre a janela de compromisso de lá com o nome, o endereço da primeira loja e o tempo de carro.
+
 ### Comprar agora
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/comprar.webp" width="260" alt="Comprar agora"></p>
 
-Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mão. O preço de sócio vem com **clube** ao lado, e o item que você escolheu em outra loja mostra quanto custa nesta. O pé mostra quanto já está no carrinho e quantos faltam. A tela não apaga. **Terminar** faz o **Comprei hoje** dos marcados, com **Desfazer** e **Quanto pagou?**.
+Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mão. O preço de sócio vem com **clube** ao lado, e o item que você escolheu em outra loja mostra quanto custa nesta. O pé mostra quanto já está no carrinho, quanto dá a compra toda e quantos faltam. A tela não apaga. **Terminar** faz o **Comprei hoje** dos marcados, com **Desfazer** e **Quanto pagou?**. Foi em outro dia? **Foi outro dia**, ao lado.
+
+- **Também levei outra coisa**: o que entrou no carrinho sem estar na lista, pelo nome ou pelo código de barras, com o preço. Fica no histórico como comprado, e no fim a tela diz quanto foi fora da lista.
+- **Vocês costumam levar e não está aqui**: o que a casa compra sempre, não está na lista e já deve ter acabado, com um **+** em cada. Aparece também ao **Mandar a lista**. Precisa de três compras do item.
+- Sem dizer quanto pagou, a compra fica no alto do **Roteiro**, com o **Quanto pagou?**, até você responder ou tirar.
 
 O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar ou a internet cair: o botão vira **Continuar a compra**.
 
@@ -380,6 +398,8 @@ O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar o
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/simular-carrinho.webp" width="260" alt="O carrinho no site da loja"></p>
 
 Numa parada numa loja com busca direta no site: o EconomIA põe os itens no carrinho do site, sem comprar nada. A janela mostra o preço de agora, o total, o frete para entregar e para retirar, as promoções e o que está fora do estoque. O CEP precisa ser o da sua rua: com o geral da cidade (o que termina em 000), as lojas não atendem. Se o site demorar e você abrir outra janela, um aviso diz quando o carrinho ficar pronto: toque em **Simular carrinho** de novo para ver.
+
+**Abrir com tudo no carrinho** abre o site no seu aparelho com os itens e as quantidades já dentro: entre na sua conta, confira e pague lá. Se a loja não aceitar, **Só abrir o site** leva à página dela.
 
 ### A lista cabe no mês?
 
