@@ -339,3 +339,7 @@ html:not(.no-ai) .only-no-ai{display:none!important}
 .window.of-app.is-ready .app-frame{opacity:1}
 .window.of-app .app-waiting{position:absolute;inset:0;display:grid;place-items:center}
 .window.of-app.is-ready .app-waiting{display:none}
+/* Qual sai mais em conta?: o preço, o tamanho e a medida numa linha; a promoção embaixo */
+.shelf-row{border:0;margin:0;padding:0}
+.shelf-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 84px;gap:8px}
+.shelf-best{margin:0 0 4px;font-size:16px}

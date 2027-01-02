@@ -38,6 +38,15 @@ CORRERIA_TOOLS = [
                   "Com mais de um item parecido na lista (dois leites), traz cada um: diga os dois ou pergunte qual. Com três baixas de preço "
                   "ou mais no histórico, diz de quanto em quanto tempo o item costuma baixar e se dá para esperar; o passado não garante. Diz também em que loja o item costuma sair mais barato. O preço com «a casa pagou» é o que a própria casa disse, com o dia.",
      "entrada": schema._obj({"produto": schema.PRODUCT}, ["produto"])},
+    {"nome": "qual_compensa", "titulo": "Qual sai mais em conta?", "grava": False, "apaga": False,
+     "descricao": "Compara dois ou três produtos da prateleira pelo preço e pelo tamanho que a pessoa disse, e diz qual sai mais barato por quilo, litro, metro ou unidade, e quanto. Faz a conta do «leve 3, pague 2» e da "
+                  "segunda unidade com desconto. Não busca preço nenhum. Para «o de 800 g a 17,90 ou o de 1,2 kg a 24,90?».",
+     "entrada": schema._obj({"opcoes": {"type": "array", "minItems": 2, "maxItems": 3, "description": "Os produtos, na ordem em que a pessoa disse.", "items": schema._obj({
+         "preco": {"type": "number", "exclusiveMinimum": 0, "description": "O preço de um, em reais."},
+         "tamanho": {"type": "string", "description": "O tamanho de um, com a medida: «800 g», «1,2 kg», «6 x 350 ml», «12 un»."},
+         "leve": {"type": "integer", "description": "No «leve 3, pague 2», o 3."},
+         "pague": {"type": "number", "description": "No «leve 3, pague 2», o 2."},
+         "segunda_com": {"type": "number", "description": "O desconto da segunda unidade, em %: pela metade é 50."}}, ("preco", "tamanho"))}}, ["opcoes"])},
     {"nome": "escolher_marca", "titulo": "Escolher a marca", "grava": False, "apaga": False,
      "descricao": "As marcas de um produto sem marca (\"leite\", \"sabão em pó\") nas lojas com busca no site, como o Escolher a marca "
                   "da tela: cada produto com o menor preço, a loja e o preço por litro, quilo ou unidade; primeiro o que a casa ama "

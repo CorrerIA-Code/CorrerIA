@@ -24,6 +24,7 @@ import { paidStores, morePaid, itemPaid } from "./paid-price.js";
 import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, purchaseT, startedPurchases, stoppedHint, storePurchase, renderItinerary, setPURCHASE, setPurchaseT } from "./route.js";
 import { photoOf, viewPhoto } from "./settings-extras.js";
 import { openTierNote, tierNoteButton } from "./own-price.js";
+import { openWhich, whichButton } from "./which-cheaper.js";
 
 // a compra começada numa loja que saiu das paradas (os preços mudaram, outra busca)
 export function loosePurchases(ids){
@@ -56,7 +57,7 @@ export function openPurchase(id){
   c.fotos = {};
   items.forEach(function(x){ var f = photoOf(stillMissing[x.k]); if (f) c.fotos[x.k] = f; });
   c.hasPhotos = Object.keys(c.fotos).length > 0;
-  openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div>${tierNoteButton()}<div id="purchase-extra"></div><div id="purchase-forgot"></div><div
+  openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div>${tierNoteButton()}${whichButton()}<div id="purchase-extra"></div><div id="purchase-forgot"></div><div
     class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="ghost big" id="purchase-other-day">${bIc('history')}Foi outro dia</button><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
   draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_BASKET}</svg>`, $('window-ic'));
@@ -83,6 +84,7 @@ function purchaseClick(e){
   if (e.target.closest('#purchase-other-day')){ endsOtherDay(); return; }
   var vf = e.target.closest('[data-ver-foto]'); if (vf){ openPhotoLb(vf.dataset.verFoto, vf.dataset.verTit, vf.dataset.verSub); return; }
   if (e.target.closest('#purchase-tier')){ var store = PURCHASE.loja; openTierNote(PURCHASE.itens.map(function(x){ return x.k; }), store, function(){ openPurchase(store); }); return; }
+  if (e.target.closest('#purchase-which')){ var here = PURCHASE.loja; openWhich(function(){ openPurchase(here); }); return; }
   var b = e.target.closest('[data-cp]'); if (!b) return;
   var k = b.dataset.cp, i = PURCHASE.ok.indexOf(k);
   if (i < 0) PURCHASE.ok.push(k); else PURCHASE.ok.splice(i, 1);

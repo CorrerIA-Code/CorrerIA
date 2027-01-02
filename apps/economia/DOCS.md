@@ -263,6 +263,10 @@ Pode escrever só o produto. O EconomIA compara as embalagens pelo **preço por 
 
 Quanto dura vem do seu ritmo ou, antes disso, de quem mora na casa. O que passa do estoque fica em **Desconsiderados (n)**: dá para escolher mesmo assim. Quando as lojas só têm embalagens pequenas, a busca procura também a de 5 L ou 5 kg.
 
+### Qual sai mais em conta?
+
+Na prateleira, com o pacote de 800 g a R$ 17,90 e o de 1,2 kg a R$ 24,90? Em **Mais › Qual sai mais em conta?** ou no **Comprar agora**, escreva o preço e o tamanho de dois ou três: o EconomIA diz qual sai mais barato por quilo, litro, metro ou unidade, e quanto. A promoção entra na conta: **Leve 3, pague 2**, **A 2ª pela metade** e as outras. Funciona sem internet e sem IA.
+
 ### Similares
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/similares.webp" width="260" alt="Outras opções"></p>
@@ -419,7 +423,7 @@ Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mã
 
 O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar ou a internet cair: o botão vira **Continuar a compra**.
 
-**Preço por quantidade**, embaixo dos itens, anota quanto sai cada um levando mais.
+**Preço por quantidade**, embaixo dos itens, anota quanto sai cada um levando mais. **Qual sai mais em conta?** compara dois ou três tamanhos da prateleira.
 
 ### Simular carrinho
 
