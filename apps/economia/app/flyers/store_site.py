@@ -66,7 +66,7 @@ Lista de compras do morador: {'; '.join(search_prompts.items_prompt(cfg)) or 'va
 
 Responda somente com um objeto JSON, sem texto antes ou depois:
 {{"validade": "AAAA-MM-DD ou null", "ofertas": [{{"produto": "Café Pilão 500 g", "preco": 15.98, "preco_normal": null, "unidade": null, "condicao": null, "tipo": "promo", "tamanho": {{"quantidade": 500, "unidade": "g"}}, "tags": ["alimentos", "cafe"]}}], "lista": [{{"item": 1, "produto": "texto exato do item da lista", "base": {{"quantidade": 1, "unidade": "L", "rotulo": null}}, "precos": [{{"preco": 9.9}}], "tamanhos": []}}]}}
-Etiquetas permitidas em "tags": {', '.join(sorted(settings.TAGS))}. Todas as ofertas legíveis, os itens da lista e os interesses primeiro."""
+Etiquetas permitidas em "tags": {', '.join(sorted(settings.TAGS))}. Todas as ofertas legíveis, os itens da lista primeiro."""
 
 
 FILES_A_REQUEST = 8  # o mesmo das páginas de um folheto (weekly.PAGES_A_REQUEST)

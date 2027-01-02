@@ -27,7 +27,7 @@ def describe_home(cfg):
     exclude += [f"etiqueta {t}" for t in (p.get("nunca") or [])]
     exclude += tastes.search_disliked(cfg)  # As marcas e os produtos odiados (o InventarIA)
     restr = [food_rules.spoken(k) for k in food_rules.whole_house(cfg)]
-    return "; ".join(parts), exclude, restr, p.get("interesses") or []
+    return "; ".join(parts), exclude, restr
 
 
 SIZES_TXT = ("Para cada item da lista: \"base\" é o tamanho do item (se a lista indicar \"base\", use essa; se o item não diz "
@@ -160,7 +160,7 @@ NO_MARKETPLACE = "Não procure no Mercado Livre, na Amazon, na Shopee nem em out
 
 
 def online_instructions(cfg):
-    home, exclude, restr, interests = describe_home(cfg)
+    home, exclude, restr = describe_home(cfg)
     on = cfg.get("online") or {}
     mkts = online_mkts(cfg)
     subscr = [store_list.SUBSCRIPTIONS.get(a, a) for a in (on.get("assinaturas") or [])]
@@ -176,7 +176,7 @@ Assinaturas do morador: {', '.join(subscr) or 'nenhuma'}. Quando a assinatura de
 {already_have_txt(cfg, "online")}
 Casa: {home}.
 Não traga: {', '.join(exclude) or 'nada a excluir'}.
-O que ninguém da casa come: {', '.join(restr) or 'nada a evitar'}. Interesses, que devem vir primeiro: {', '.join(interests) or 'nenhum'}.
+O que ninguém da casa come: {', '.join(restr) or 'nada a evitar'}.
 Lista de compras: {'; '.join(item_list) or 'vazia'}.
 {SIZES_TXT} Em "tamanhos", informe também o frete e o prazo de cada opção.
 
@@ -196,7 +196,7 @@ def instructions_for(cat_id, cfg):
     if cat_id == "online":
         return online_instructions(cfg)
     cat = settings.CATEGORIES[cat_id]
-    home, exclude, restr, interests = describe_home(cfg)
+    home, exclude, restr = describe_home(cfg)
     stores, followed = cfg.get("lojas") or {}, house_stores.Followed(cfg)
     spoken = lambda ids: ", ".join((followed.info.get(i) or {}).get("nome") or known_stores.name_of_id(i) for i in ids or [] if str(i).startswith(cat_id[:4] + "-")) or "nenhuma"  # noqa: E731
     item_list = items_prompt(cfg)
@@ -221,7 +221,7 @@ Use a busca na web agora. Use só o que encontrar nas páginas: não invente loj
 
 Casa: {home}.
 Não traga: {', '.join(exclude) or 'nada a excluir'}.
-O que ninguém da casa come: {', '.join(restr) or 'nada a evitar'}. Interesses, que devem vir primeiro: {', '.join(interests) or 'nenhum'}.
+O que ninguém da casa come: {', '.join(restr) or 'nada a evitar'}.
 Lista de compras (procure o preço atual de cada item nestas lojas): {'; '.join(item_list) or 'vazia'}.
 {SIZES_TXT}
 Lojas para ignorar: {spoken(stores.get('ignorar'))}. Lojas para incluir mesmo mais longe: {spoken(stores.get('manter'))}. Lojas indicadas pelo morador: {', '.join(added) or 'nenhuma'}.
@@ -236,4 +236,4 @@ Responda somente com um objeto JSON, sem texto antes ou depois, neste formato:
   "lista": [{{"item": 1, "produto": "texto exato do item da lista", "base": {{"quantidade": 1, "unidade": "L", "rotulo": null}}, "precos": [{{"rede": "...", "preco": 9.9, "preco_clube": 8.9, "fonte": "URL"}}], "tamanhos": [{{"rede": "...", "embalagem": "Galão 5 L", "quantidade": 5, "unidade": "L", "preco": 39.9, "fonte": "URL"}}]}}]
 }}
 
-Regras: em "lojas", inclua também mercadinhos e lojas independentes do raio, mesmo sem preços encontrados, com o site ou a página de ofertas quando houver. Cada loja com o endereço e a distância de verdade; a que você não localizar no raio fica de fora. Em "fonte" das ofertas e dos preços, o link da página do produto na loja; só sem ela, a página onde viu o preço. Até 15 ofertas, priorizando os interesses e os maiores descontos. Nos preços da lista, "preco" é o preço para todo mundo; se a loja tiver preço de clube (cadastro por CPF ou app), informe também "preco_clube", senão null. "tipo" é "promo", "clube" (preço para membros) ou "atacado" (preço por quantidade). "oficial" é true só se o cupom estiver no site ou app da própria loja. Etiquetas permitidas em "tags": {', '.join(sorted(settings.TAGS))}.{extra}"""
+Regras: em "lojas", inclua também mercadinhos e lojas independentes do raio, mesmo sem preços encontrados, com o site ou a página de ofertas quando houver. Cada loja com o endereço e a distância de verdade; a que você não localizar no raio fica de fora. Em "fonte" das ofertas e dos preços, o link da página do produto na loja; só sem ela, a página onde viu o preço. Até 15 ofertas, priorizando os maiores descontos. Nos preços da lista, "preco" é o preço para todo mundo; se a loja tiver preço de clube (cadastro por CPF ou app), informe também "preco_clube", senão null. "tipo" é "promo", "clube" (preço para membros) ou "atacado" (preço por quantidade). "oficial" é true só se o cupom estiver no site ou app da própria loja. Etiquetas permitidas em "tags": {', '.join(sorted(settings.TAGS))}.{extra}"""

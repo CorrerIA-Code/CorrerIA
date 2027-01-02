@@ -31,13 +31,13 @@ import { draw, html, chunks } from "../shared/lit.js";
 import { dragScreens } from "../shared/swipe.js";
 import { $, arr } from "./boot.js";
 import { writtenElsewhere } from "./save.js";
-import { CONFIG_TABS, D, KEY, MORE_IDS, MORE_SCREENS, MODE, PAGE, LABEL_TAG, TITLES, VIEWS, state, example, writeLocal, ui } from "./state.js";
+import { CONFIG_TABS, D, KEY, MORE_IDS, MORE_SCREENS, MODE, PAGE, TITLES, VIEWS, state, example, writeLocal, ui } from "./state.js";
 import { saveUI } from "./theme.js";
 
 /* Quais ofertas são um item da lista, quem diz é o servidor (o ofertas_na_lista: a regra do Buscar item, a mesma do aviso de oferta no celular). A
    conta daqui, que vale até ele responder e no exemplo, só vê o nome que começa pelas mesmas três palavras. Ele conta com o que está gravado (a
    BASE): pergunta de novo só quando muda algo que mexe na resposta. */
-var OF_LIST = {}, DL_DE = '', DL_D = null, DL_T = null;  // DL_DE: a última pergunta; DL_D: de que ofertas é a última resposta
+var OF_LIST = {}, OF_HOUSE = {}, DL_DE = '', DL_D = null, DL_T = null;  // DL_DE: a última pergunta; DL_D: de que ofertas é a última resposta
 export function inList(o){
   var k = key(o.produto), dele = arr(OF_LIST[idOf(o)]), l = state.lista;
   for (var i = 0; i < l.length; i++) if (key(l[i].produto) === k || dele.indexOf(l[i].produto) >= 0) return true;
@@ -47,36 +47,37 @@ export function offerOf(){ return [D.atualizado_em, D.gerado_em].join(); }
 export function ofListReading(){ return MODE === 'addon' && !example && DL_D !== offerOf(); }
 export function asksFromList(){
   clearTimeout(DL_T);
-  if (MODE !== 'addon' || example || !state.lista.length) return;
+  if (MODE !== 'addon' || example || !(state.lista.length || state.historico.length)) return;
   DL_T = setTimeout(function(){
     var c = BASE || state, d = offerOf(), names = state.lista.map(function(i){ return i.produto; });
     var src = JSON.stringify([d, names, c.ocultas, c.perfil, c.lojas, c.categorias, c.opcoes]);
     if (src === DL_DE) return;
     DL_DE = src;
-    var came = function(r){
+    var came = function(r, house){
       if (src !== DL_DE) return;  // mudou enquanto ele contava: vem outra resposta
-      var change = ofListReading() || !!r && JSON.stringify(r) !== JSON.stringify(OF_LIST);
+      var change = ofListReading() || !!r && JSON.stringify([r, house]) !== JSON.stringify([OF_LIST, OF_HOUSE]);
       DL_D = d;
-      if (r) OF_LIST = r; else DL_DE = '';  // sem resposta, vale a conta daqui; a próxima pintura pergunta de novo
+      if (r){ OF_LIST = r; OF_HOUSE = house || {}; } else DL_DE = '';  // sem resposta, vale a conta daqui; a próxima pintura pergunta de novo
       if (!change) return;
       if (!$('term-in')) renderScreenOffers();  // a palavra que a pessoa está escrevendo no Nunca mostrar fica
       // no Agora aberto, só o número muda: uma linha nova nas Oportunidades empurraria a lista
       if (ui.view !== 'lista' || document.querySelector('#heroChips .neutro')) renderHero();
     };
     fetch('api/ofertas/da-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({itens:names})})
-      .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ came(j && j.da_lista); }, function(){ came(null); });
+      .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ came(j && j.da_lista, j && j.da_casa); }, function(){ came(null); });
   }, 300);
 }
-function interest(o){ return arr(o.tags).filter(function(t){ return state.perfil.interesses.indexOf(t) >= 0; })[0]; }
+// o que a casa já comprou ou ama e não está na lista agora
+function usual(o){ return arr(OF_HOUSE[idOf(o)])[0]; }
 export function whyIs(o){
   if (inList(o)) return 'Está na sua lista';
-  var i = interest(o); if (i) return 'Você se interessa por ' + LABEL_TAG[i];
+  var i = usual(o); if (i) return 'Vocês costumam levar ' + i;
   if (pct(o) >= 50 && !o.site_novo) return 'Mais de 50% de desconto';
   return '';
 }
 // A oferta de um site com menos de 6 meses fica na lista com a etiqueta, sempre por último, e nunca é o Destaque nem o menor preço
 export function newChip(since){ return html`<span class="chip deal" title="O site existe desde ${yearDate(since)}">Site novo</span>`; }
-export function note(o){ return (inList(o) ? 1000 : 0) + (interest(o) ? 500 : 0) + pct(o) - (o.tipo === 'clube' && state.clubes.indexOf(o.rede) < 0 ? 300 : 0); }
+export function note(o){ return (inList(o) ? 1000 : 0) + (usual(o) ? 500 : 0) + pct(o) - (o.tipo === 'clube' && state.clubes.indexOf(o.rede) < 0 ? 300 : 0); }
 
 // ---------- telas ----------
 // Mais é um menu, como no GerencIA e no InventarIA: Casa e Lojas (as funções do app), Configurações (em abas) e, por

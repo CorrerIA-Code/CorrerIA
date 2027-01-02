@@ -41,11 +41,12 @@ class Asked(Scenario):
         self.uses("nunca_mostrar", palavra="cerveja", tirar="true")
         self.assertNotIn("cerveja", json.dumps(self.S.load_config().get("perfil") or {}))
 
-    def test_a_unica_lista_pronta_nao_se_apaga(self):
+    def test_sem_lista_pronta_a_lista_e_uma_so(self):
+        """Apagar a única lista pronta deixa os itens na lista da casa."""
         self.config(lista=[{"produto": COFFEE, "listas": ["s"]}], listas=[{"id": "s", "nome": "Semanal", "padrao": True}], opcoes={"listas": True}, correria=True, baixou_aviso=True)
-        with self.assertRaisesRegex(self.S.ToolError, "é a única lista pronta"):
-            self.uses("editar_lista", lista="Semanal", apagar=True)
-        self.assertEqual(len(self.S.load_config()["listas"]), 1)
+        self.uses("editar_lista", lista="Semanal", apagar=True)
+        cfg = self.S.load_config()
+        self.assertEqual((cfg["listas"], "listas" in cfg["lista"][0], self.S.enabled_lists(cfg)), ([], False, False))
 
     def test_o_comprado_hoje_sai_do_agora(self):
         self.uses("comprei", produto=MILK)

@@ -176,7 +176,7 @@ def purchases_of(name, cfg=None, app="InventarIA"):
     if r:
         nxt = restock.restock_next(r)
         rep = {"nome": r["nome"], "cada": r["cada"], "unidade": r["unidade"], "texto": restock._restock_every(r), "proxima": nxt, "na_hora": nxt <= dates.today_br()}
-    ready = [str(x["nome"]) for x in cfg.get("listas") or [] if isinstance(x, dict) and x.get("id") and x.get("nome")] if (cfg.get("opcoes") or {}).get("listas") is True else []
+    ready = [str(x["nome"]) for x in cfg.get("listas") or [] if isinstance(x, dict) and x.get("id") and x.get("nome")] if restock.enabled_lists(cfg) else []
     pad = config.default_list(cfg) if ready else None
     return {"versao": settings.VERSION, "nome": name, "item": config.name_of_item(na) if na is not None else (h["produto"] if h else ""),
             "na_lista": na is not None and text.norm(config.name_of_item(na)) in restock.names_to_buy(cfg), "vezes": len(date_list), "ultima": date_list[0] if date_list else "",
@@ -262,7 +262,7 @@ def purchases_many(action, names, app):
             versions.write_keeping_last(cfg, app, f"{app}: {action} {len(done)}")
     if changes and list_sync.sync_enabled(cfg):
         list_sync._sync_soon()
-    pad = config.default_list(cfg) if (cfg.get("opcoes") or {}).get("listas") is True and len(cfg.get("listas") or []) > 1 else None
+    pad = config.default_list(cfg) if len(cfg.get("listas") or []) > 1 else None
     return {"versao": settings.VERSION, **({"postos": done, "novos": new_ones} if by else {"tirados": done}), "lista": str(pad["nome"]) if pad else ""}
 
 

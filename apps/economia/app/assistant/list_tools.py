@@ -12,7 +12,8 @@ from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
 
-LISTS_OFF = "As listas prontas estão desligadas no EconomIA (Mais › Configurações › Opções › Listas prontas)."
+LISTS_OFF = "Não há listas prontas. Crie uma com economia_nova_lista, ou no EconomIA em Agora › Nova lista."
+FIRST_LIST = ("compras", "Compras")  # a que recebe o que já estava na lista da casa
 
 
 def _tool_list(a, cfg, of):
@@ -361,8 +362,6 @@ def _come_back_every(a, cfg, name):
 
 
 def _tool_new_list(a, cfg, of):
-    if not restock.enabled_lists(cfg):
-        raise schema.ToolError(LISTS_OFF)
     name = " ".join(str(a.get("nome") or "").split())[:NAME]
     if not name:
         raise schema.ToolError("Falta o nome da lista.")
@@ -370,6 +369,9 @@ def _tool_new_list(a, cfg, of):
     if any(isinstance(x, dict) and text.norm(x.get("nome")) == text.norm(name) for x in all_lists):
         raise schema.ToolError(f"Já tem uma lista {name}.")
     new_one = {"id": (re.sub(r"\s+", "-", text.norm(name))[:24] or "lista") + "-" + secrets.token_hex(2), "nome": name}
+    if not all_lists and cfg.get("lista"):  # o que já está na lista da casa fica numa lista dele, e não na nova
+        all_lists.append({"id": FIRST_LIST[0], "nome": FIRST_LIST[1], "comprados": []})
+        config.normalize_default_lists(cfg)
     if not all_lists or a.get("padrao") is True:
         for x in all_lists:
             if isinstance(x, dict):
@@ -406,8 +408,6 @@ def _tool_edit_list(a, cfg, of):
         raise schema.ToolError("Lista não encontrada. As listas prontas: " + (", ".join(x.get("nome") or "" for x in all_lists) or "nenhuma") + ".")
     args = {"lista": target["id"]}
     if a.get("apagar") is True:
-        if len(all_lists) == 1:  # sem nenhuma, nada mais entraria na lista: a tela também recusa
-            raise schema.ToolError(f"{target.get('nome')} é a única lista pronta e não dá para apagar. Para não usar listas prontas, desligue a opção (economia_mudar_opcoes, listas_prontas).")
         cfg["listas"] = [x for x in cfg.get("listas") or [] if not (isinstance(x, dict) and x.get("id") == target["id"])]
         for it in cfg.get("lista") or []:
             if isinstance(it, dict) and target["id"] in (it.get("listas") or []):
@@ -417,6 +417,7 @@ def _tool_edit_list(a, cfg, of):
         label_text = cfg.get("roteiro") if isinstance(cfg.get("roteiro"), dict) else {}
         if isinstance(label_text.get("listas"), list):
             label_text["listas"] = [x for x in label_text["listas"] if x != target["id"]]
+        config.normalize_default_lists(cfg)
         return f"Lista {target.get('nome')} apagada (os itens continuam na lista de compras).", common._redoes("editar_lista", dict(args, apagar=True), target.get("nome") or "lista")
     mud = []
     if a.get("novo_nome") is not None:

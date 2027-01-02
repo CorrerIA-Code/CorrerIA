@@ -81,7 +81,7 @@ def _tool_offers(a, cfg, of):
     if order == "preco":
         every_one = sorted(every_one, key=lambda o: money.number(o["preco_oferta"]))
     elif order == "para_voce":
-        every_one = offers._for_you(cfg, every_one, in_list)
+        every_one = offers._for_you(cfg, every_one, in_list, offers.offers_of_habit(cfg, of))
     every_one = sorted(every_one, key=lambda o: bool(o.get("site_novo")))  # As de um site novo por último, como na tela
     found, other_ones, notice = every_one, [], ""
     if vocabulary.search_words(search):  # A regra do Buscar item (o tipo, a palavra inteira, os compostos e o tamanho)

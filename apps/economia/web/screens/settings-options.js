@@ -21,7 +21,6 @@ import { closeChatPanel } from "./chat.js";
 import { AV_PEOPLE, IC_SEND, IC_PERSON, IC_USERS, combSel, jsonResponse, noticePeople, noResponseTxt, setCOMB, tryHere } from "./fuel.js";
 import { renderIntegSt, reloadsGemini } from "./integrations.js";
 import { renderList } from "./list.js";
-import { ensureDefaultList } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { renderRestockOptions } from "./restock.js";
 import { picks } from "./settings-look.js";
@@ -168,7 +167,7 @@ if (noSite()) $('data-where').textContent = ofHome().dados('economia');
 if (!ofHome().ha) $('zero-list').textContent = 'do site';
 $('sensors-txt').textContent = 'O que o EconomIA acompanha aparece no Home Assistant, para usar em painéis e automações.';  // O texto da família
   $('sensors-list').hidden = !state.sensores;
-  $('option-items').checked = state.opcoes.itens_sem_preco; $('option-flyers').checked = state.opcoes.encartes_auto; $('option-lists').checked = state.opcoes.listas;
+  $('option-items').checked = state.opcoes.itens_sem_preco; $('option-flyers').checked = state.opcoes.encartes_auto;
   $('option-direct').checked = state.opcoes.lojas_diretas; $('option-leaflets').checked = state.opcoes.folhetos; $('backup-auto').checked = state.opcoes.backup_auto !== false;
   renderReadLimits();
   renderRestockOptions();
@@ -230,14 +229,6 @@ $('sensors').addEventListener('change', function(){
   state.sensores = this.checked; save(this.checked ? 'Sensores ligados' : 'Sensores desligados'); renderSettings(); renderUsage();
 });
 $('option-items').addEventListener('change', function(){ state.opcoes.itens_sem_preco = this.checked; save('Opção salva'); renderStages(); });
-$('option-lists').addEventListener('change', function(){
-  state.opcoes.listas = this.checked;
-  if (this.checked){
-    if (!state.listas.length) state.listas.push({id:'compras', nome:'Compras', padrao:true, comprados:[]});
-    else ensureDefaultList();
-  }
-  save(this.checked ? 'Listas ligadas' : 'Listas desligadas'); renderList();
-});
 $('option-flyers').addEventListener('change', function(){ state.opcoes.encartes_auto = this.checked; save('Opção salva'); renderReadLimits(); });
 $('backup-auto').addEventListener('change', function(){ state.opcoes.backup_auto = this.checked ? undefined : false; renderBackups(); save(this.checked ? 'Backup sozinho ligado' : 'Backup sozinho desligado'); });
 $('option-direct').addEventListener('change', function(){ state.opcoes.lojas_diretas = this.checked; save(this.checked ? 'Busca direta ligada' : 'Busca direta desligada'); renderStages(); renderList(); });

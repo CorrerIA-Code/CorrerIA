@@ -13,7 +13,8 @@ from stores import home_mark
 
 # ---------- configuração com revisão ----------
 def normalize_default_lists(cfg):
-    """Havendo listas prontas, exatamente uma fica marcada como padrão (nunca fica sem padrão)."""
+    """Havendo listas prontas, exatamente uma fica marcada como padrão, e o item sem lista nenhuma vai para ela. Sem nenhuma, a lista da casa é uma só: a
+    antiga chave Listas (opcoes.listas) só repete isso, para quem ainda a lê."""
     if not isinstance(cfg, dict):
         return
     all_lists = cfg.get("listas")
@@ -21,6 +22,8 @@ def normalize_default_lists(cfg):
         return
     valid = [x for x in all_lists if isinstance(x, dict) and x.get("id") and x.get("nome")]
     if not valid:
+        if isinstance(cfg.get("opcoes"), dict):
+            cfg["opcoes"].pop("listas", None)
         return
     chosen = next((x for x in valid if x.get("padrao") is True), None) or valid[0]
     for x in valid:
@@ -28,6 +31,12 @@ def normalize_default_lists(cfg):
             x["padrao"] = True
         else:
             x.pop("padrao", None)
+    for item in cfg.get("lista") or []:
+        if isinstance(item, dict) and not any(x in {v["id"] for v in valid} for x in item.get("listas") or []):
+            item["listas"] = [chosen["id"]]
+    if not isinstance(cfg.get("opcoes"), dict):
+        cfg["opcoes"] = {}
+    cfg["opcoes"]["listas"] = True
 
 
 def default_list(cfg):

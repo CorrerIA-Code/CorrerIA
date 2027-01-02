@@ -43,33 +43,32 @@ class Options(Scenario):
         schema = next(f for f in S.CORRERIA_TOOLS if f["nome"] == "mudar_opcoes")["entrada"]["properties"]
         self.assertEqual(schema["folhetos"], {"type": "boolean"})
 
-    def test_mudar_uma_lista_pronta_so_com_elas_ligadas(self):
+    def test_a_chave_desligada_de_antes_nao_esconde_as_listas(self):
+        """A chave Listas saiu: há listas prontas quando a casa tem uma, e o item sem nenhuma vai para a padrão."""
         S = self.S
         lists = [{"id": "festa-1", "nome": "Festa", "comprados": ["Carvão"], "padrao": True}, {"id": "semanal", "nome": "Semanal", "comprados": []}]
         for args in ({"novo_nome": "Churrasco"}, {"recomecar": True}, {"apagar": True}):
-            cfg = self.config(listas=json.loads(json.dumps(lists)), opcoes={"listas": False})
-            with self.assertRaisesRegex(S.ToolError, "As listas prontas estão desligadas no EconomIA"):
-                S._tool_edit_list({"lista": "Festa", **args}, cfg, {})
-            self.assertEqual(cfg["listas"], lists, "nada muda, e a lista volta com a opção")
-            cfg["opcoes"]["listas"] = True
+            self.config(listas=json.loads(json.dumps(lists)), opcoes={"listas": False}, lista=[{"produto": "Carvão"}])
+            cfg = S.load_config()
+            self.assertEqual((cfg["opcoes"]["listas"], cfg["lista"][0]["listas"]), (True, ["festa-1"]))
             self.assertTrue(S._tool_edit_list({"lista": "Festa", **args}, cfg, {})[0].startswith("Lista "))
 
     def test_a_lista_de_ferramentas_pelas_chaves(self):
         S = self.S
         names = lambda cfg: [f["nome"] for f in S.enabled_tools(cfg)]  # noqa: E731
         every_one = [f["nome"] for f in S.CORRERIA_TOOLS]
-        cfg = self.config(postos=True, correria=True, opcoes={"listas": True})  # O Esse preço está bom? vai com o Usar IA
+        cfg = self.config(postos=True, correria=True, listas=[{"id": "s", "nome": "Semanal"}])  # O Esse preço está bom? vai com o Usar IA
         self.assertEqual(names(cfg), [n for n in every_one if n != "reclame_aqui"], "1.153.0: o Reclame Aqui vem com a chave do SerpApi")
         S.write_secrets({"serpapi": {"key": "chave-inventada"}})
         self.assertEqual(names(cfg), every_one)
         S.write_secrets({"serpapi": {}})
-        without = names(self.config(postos=False, usar_ia=False))
+        without = names(self.config(postos=False, usar_ia=False, listas=[]))
         self.assertFalse({"combustivel", "abastecimentos", "abasteci", "apagar_abastecimento"} & set(without), "sem os Postos")
         self.assertNotIn("ler_arquivo", without)
         self.assertNotIn("avaliar_produto", without, "1.111.0: o Avaliar é da IA")
         self.assertNotIn("preco_bom", without, "1.118.0: só com o Esse preço está bom? ligado (1.125.0: o Usar IA)")
-        self.assertEqual(len(without), len(every_one) - 10)
-        self.assertFalse({"nova_lista", "editar_lista"} & set(without), "sem as Listas prontas, nem criar nem mudar")
+        self.assertEqual(len(without), len(every_one) - 9)
+        self.assertEqual({"nova_lista", "editar_lista"} & set(without), {"nova_lista"}, "sem lista pronta nenhuma, só criar")
         desc = next(f for f in S.enabled_tools(self.config(postos=False)) if f["nome"] == "mudar_opcoes")["descricao"]
         self.assertNotIn("economia_combustivel", desc)
         self.assertIn("economia_combustivel", next(f for f in S.CORRERIA_TOOLS if f["nome"] == "mudar_opcoes")["descricao"], "a lista fixa fica")

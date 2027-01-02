@@ -22,7 +22,7 @@ import { goesOnList, renderHist, goesToHistory } from "./history.js";
 import { storeVersion } from "./integrations.js";
 import { DET_OPEN } from "./list-item.js";
 import { SELL, purchaseToday, renderList, setSELLUNDO, toastUndo } from "./list.js";
-import { currentList, listObj, listsOn, inCurrentList, listName, byBlocked } from "./lists.js";
+import { currentList, listObj, inCurrentList, listName, byBlocked } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { morePaid, itemPaid } from "./paid-price.js";
 import { openRating } from "./review.js";
@@ -128,7 +128,7 @@ $('wish').addEventListener('click', function(e){
 });
 $('clear').addEventListener('click', function(){
   var n = state.lista.filter(inCurrentList).length; if (!n) return;
-  $('clear-txt').textContent = 'Tirar ' + (n === 1 ? 'o item' : 'os ' + n + ' itens') + (listsOn() ? ' de Nenhuma? ' : ' da lista? ') + (n === 1 ? 'Ele fica' : 'Eles ficam') + ' no Histórico, com as compras.' + (state.sync.ativo ? ' A lista do Home Assistant não muda.' : '');
+  $('clear-txt').textContent = 'Tirar ' + (n === 1 ? 'o item' : 'os ' + n + ' itens') + ' da lista? ' + (n === 1 ? 'Ele fica' : 'Eles ficam') + ' no Histórico, com as compras.' + (state.sync.ativo ? ' A lista do Home Assistant não muda.' : '');
   $('clear-confirm').hidden = false; $('clear-line').hidden = true; $('clear-yes').focus();
 });
 $('send-list').addEventListener('click', sendList);

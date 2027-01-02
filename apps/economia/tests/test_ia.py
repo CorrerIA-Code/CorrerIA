@@ -384,10 +384,10 @@ class Requests(Scenario):
 
     def test_casa_e_itens(self):
         S = self.S
-        home, exclude, restr, inter = S.describe_home(self.cfg())
+        home, exclude, restr = S.describe_home(self.cfg())
         self.assertEqual(home, "2 adulto(s); 1 criança(s) e 0 bebê(s); pets: 1 gato")
-        self.assertEqual((exclude, restr, inter), (["etiqueta alcool"], ["lactose"], ["cafe"]))
-        home, exclude, _, _ = S.describe_home({"perfil": {"pets": ["cachorro"]}})
+        self.assertEqual((exclude, restr), (["etiqueta alcool"], ["lactose"]))
+        home, exclude, _ = S.describe_home({"perfil": {"pets": ["cachorro"]}})
         self.assertEqual(home, "1 adulto(s); sem crianças; pets: 1 cachorro")
         self.assertEqual(exclude, ["produtos de bebê e infantis"])
         self.assertIn("produtos para animais", S.describe_home({})[1])
@@ -404,7 +404,7 @@ class Requests(Scenario):
                    _mapa={"farmacias": [{"nome": "Farmácia Azul", "endereco": "Rua A, 10", "distancia_km": 1.2}]})
         t = S.instructions_for("farmacias", cfg)
         for excerpt in (f"perto do CEP {CEP}, num raio de 3 km", "Casa: 2 adulto(s)", "Não traga: etiqueta alcool", "O que ninguém da casa come: lactose",
-                       "Interesses, que devem vir primeiro: cafe", "1) Leite integral; 2) Café Pilão 500 g; 3) Dipirona",
+                       "1) Leite integral; 2) Café Pilão 500 g; 3) Dipirona",
                        "Lojas para ignorar: nenhuma. Lojas para incluir mesmo mais longe: Drogaria Serra.",
                        "Farmácia do Zé (site: https://farmaciadoze.com.br/ofertas)", '"receita": "tarja"',
                        'O morador é do clube de Farmácia Azul: traga o "preco_clube"', "já vieram direto do site delas: Drogaria Serra",

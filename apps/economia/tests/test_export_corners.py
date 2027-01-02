@@ -56,9 +56,9 @@ class Export(unittest.TestCase):
         data = self.sheet(["Produto", "Café"], cell(1, "<v>0</v>"), cell(2, "<v>1</v>"), cell(3, ""), cell(4, "<v>2</v>"))
         self.assertEqual(self.X.read_sheet_file(data), {"lista": [{"produto": "Café", "compras": []}]})
 
-    def test_the_lists_only_with_them_on(self):
+    def test_the_lists_only_when_there_are_some(self):
         for on in (True, False):
-            self.S.write_config({"lista": [{"produto": "Café", "listas": ["s"], "setor": "mercados"}], "listas": [{"id": "s", "nome": "Semanal", "padrao": True}], "opcoes": {"listas": on}})
+            self.S.write_config({"lista": [{"produto": "Café", "setor": "mercados", **({"listas": ["s"]} if on else {})}], "listas": [{"id": "s", "nome": "Semanal", "padrao": True}] if on else []})
             got = json.loads(self.X.export_data("json")[0])
             self.assertEqual(("listas" in got, "listas" in got["lista"][0], got["lista"][0]["setor"]), (on, on, "mercados"))
 

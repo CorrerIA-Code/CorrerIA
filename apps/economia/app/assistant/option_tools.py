@@ -7,7 +7,7 @@ from typing import Callable, NamedTuple
 from integrations import anp
 from ai import search_prompts
 from assistant import common
-from data import export
+from data import config, export
 from flyers import weekly
 from helpers import money, text_economia as text
 from integrations import postal_code
@@ -84,7 +84,7 @@ def _notice(name, key, label):
 
 PEOPLE = (_person("adultos", "adultos"), _person("criancas", "criancas"), _person("bebes", "bebes"), _person("cachorros", "pets", "cachorro"), _person("gatos", "pets", "gato"))
 HOUSE = (
-    _switch("listas_prontas", "opcoes", "listas"), _house_option("itens_sem_preco", "itens_sem_preco"), _house_option("encartes", "encartes_auto"),
+    _house_option("itens_sem_preco", "itens_sem_preco"), _house_option("encartes", "encartes_auto"),
     _house_option("lojas_diretas", "lojas_diretas"), _house_option("folhetos", "folhetos"),
     _read_limit("paginas_por_folheto", "folheto_paginas"), _read_limit("folhetos_por_busca", "folhetos_busca"), _read_limit("encartes_por_busca", "encartes_busca"),
     _number("avisar_quando_baixar_pct", "opcoes", "baixou_pct", low=options.DROP_SPAN[0], high=options.DROP_SPAN[1], start=options.DROP_PCT,
@@ -124,7 +124,7 @@ def _tool_options(a, cfg, of):
         "etanol_pelos_abastecimentos_pct": refuels.measured_limit(cfg), "carros": refuels.car_names(cfg),
         **{o.name: o.read(cfg) for o in OUTSIDE}, "usar_ia": options.is_ai_enabled(cfg), "distancia_entrega_km": region.delivery_km(cfg),
         **{f"dias_de_{key}": [WEEK[d] for d in (cfg.get("cotidiano") or {}).get(key) or [] if d in WEEK] for key in ("mercado", "feira")},
-        "quem_so_pede": [n for n in cfg.get("so_pedem") or [] if isinstance(n, str)]}, ensure_ascii=False)
+        "listas_prontas": config.default_list(cfg) is not None, "quem_so_pede": [n for n in cfg.get("so_pedem") or [] if isinstance(n, str)]}, ensure_ascii=False)
 
 
 def _tool_how_to_use(a, cfg, of):
@@ -220,6 +220,16 @@ def _change_days(key, value, cfg):
     return f"{key}: {', '.join(str(d) for d in value)}" if days else f"sem dia de {key}"
 
 
+def _change_ready_lists(value, cfg):
+    """A chave saiu: há listas prontas quando a casa cria uma. O true de antes cria a primeira; para ficar sem, é apagar as que há."""
+    if value is not True:
+        raise schema.ToolError("listas_prontas: não há mais o que desligar. Sem nenhuma lista pronta, a lista é uma só: apague as que há com economia_editar_lista.")
+    if not config.default_list(cfg):
+        cfg["listas"] = [{"id": "compras", "nome": "Compras", "comprados": []}]
+        config.normalize_default_lists(cfg)
+    return f'lista padrão: {config.default_list(cfg)["nome"]}'
+
+
 def _change_who_asks(value, cfg):
     names = [str(n).strip()[:NAME] for n in value if str(n).strip()] if isinstance(value, list) else []
     cfg["so_pedem"] = names
@@ -235,7 +245,7 @@ CHANGES = {"cep": _change_cep, "raio_km": _change_radius, "tipos": _change_kinds
            **_changes(RESTOCKING), "alergias_da_familia": partial(_change_allergies, next(o for o in RESTOCKING if o.name == "alergias_da_familia")),
            "icms_do_remedio": _change_medicine_tax, **_changes(OUTSIDE[:1]), "combustiveis": _change_fuels, "carros": _change_cars, **_changes(OUTSIDE[1:]),
            "distancia_entrega_km": _change_delivery_distance, "dias_de_mercado": partial(_change_days, "mercado"), "dias_de_feira": partial(_change_days, "feira"),
-           "quem_so_pede": _change_who_asks}
+           "quem_so_pede": _change_who_asks, "listas_prontas": _change_ready_lists}
 
 
 def _tool_change_options(a, cfg, of):

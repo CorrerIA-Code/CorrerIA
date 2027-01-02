@@ -956,7 +956,8 @@ class Panel(Request):
             if datum is None:
                 return None
             items = datum.get("itens") if isinstance(datum.get("itens"), list) else []
-            return self.submit(200, {"da_lista": offers.offers_on_list(config.load_config(), data_files.read_json(settings.OFFERS, {}) or {}, [x for x in items if isinstance(x, str)])})
+            cfg, of = config.load_config(), data_files.read_json(settings.OFFERS, {}) or {}
+            return self.submit(200, {"da_lista": offers.offers_on_list(cfg, of, [x for x in items if isinstance(x, str)]), "da_casa": offers.offers_of_habit(cfg, of)})
         if route in ("/api/marcas", "/api/marcas/escolher", "/api/gostos"):
             datum = self._body()
             if datum is None:

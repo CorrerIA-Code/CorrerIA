@@ -9,7 +9,7 @@ import { DLG, openDialog, dialogBody, closeDialog, photoJn } from "../components
 import { $, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
-import { LIST_ICONS, NONE_OF_THEM, state, ui } from "../core/state.js";
+import { LIST_ICONS, NONE_OF_THEM, state, ui, inSomeList } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { cuts, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
@@ -56,7 +56,7 @@ export function itemIcon(product, cat){
 // itens que não estão em lista nenhuma ('' em ui.listaAtual; no roteiro, NENHUMA). Com as listas ligadas, todo item fica numa lista: Nenhuma só
 // aparece enquanto tem item (os de antes de ligar, os de uma lista apagada), para passar para uma lista com Mover itens; sem lista aberta, nada
 // entra (canPut).
-export function listsOn(){ return !!state.opcoes.listas; }
+export function listsOn(){ return state.listas.length > 0; }  // sem nenhuma, a lista da casa é uma só
 export function hasNone(){ return state.lista.some(function(it){ return !arr(it.listas).length; }); }
 export function ensureDefaultList(preferredId){
   if (!state.listas.length) return null;
@@ -100,17 +100,16 @@ export function renderLists(){
   var on = listsOn();
   if (on) ensureDefaultList();
   var a = currentList();
-  $('listasWrap').hidden = !on;
-  if (!on){ draw(nothing, $('lists-bar')); draw(nothing, $('lists-extra')); return; }
+  $('listasWrap').hidden = false;
   var n = function(id){ return state.lista.filter(function(it){ return asList(it, id); }).length; };
-  draw(chunks([hasNone() ? html`<button type="button" class="pick" data-la="" aria-pressed="${!a}">${icPick(IC_PICK.lista)}<span>Nenhuma</span> <small class="num">${n('')}</small></button>` : '', state.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icList(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), html`<button type="button" class="pick list-new" data-lnova="1"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>Nova lista</button>`]), $('lists-bar'));
+  draw(chunks([state.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icList(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), html`<button type="button" class="pick list-new" data-lnova="1"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>Nova lista</button>`]), $('lists-bar'));
   var ed = LIST_ED, h = '';
   // A Nova lista, o Editar, o Apagar lista e o Mover itens abrem numa janela da família (o título com o ícone, os campos com título que fecham, as
   // escolhas numa grade do mesmo tamanho, o botão verde na largura, sem o Cancelar: o X, o toque fora e o Voltar fecham); embaixo da barra ficam só
   // as ações
   if (ed && (ed.novo || ed.renomear || ed.apagar || ed.mover != null)) renderListDialog(ed);
   else if (DLG && DLG.lista) closeDialog();
-  if (!ed){
+  if (!ed && on){
     var objA = a ? listObj(a) : null;
     var actions = [];
     if (a && arr((objA || {}).comprados).length) actions.push(html`<button type="button" class="ghost big" data-lrecomecar="${a}">${bIc('refresh')}Começar de novo</button>`);
@@ -118,7 +117,7 @@ export function renderLists(){
     if (n(a) && moveTargets(a).length) actions.push(html`<button type="button" class="ghost big" data-lmover="1">${IC_L.para}Mover itens</button>`);
     if (objA && !objA.padrao) actions.push(html`<button type="button" class="ghost big" data-lpadrao="${a}">${IC_L.ok}Definir como padrão</button>`);
     if (a) actions.push(html`<button type="button" class="ghost big" data-lren="${a}">${bIc('edit')}Editar</button>`);
-    if (a && state.listas.length > 1) actions.push(html`<button type="button" class="ghost big risk" data-ldel="${a}">${IC_L.lixo}Apagar lista</button>`);
+    if (a) actions.push(html`<button type="button" class="ghost big risk" data-ldel="${a}">${IC_L.lixo}Apagar lista</button>`);
     if (actions.length) h = html`<div class="i-buttons lists-actions">${actions}</div>`;
   }
   draw(h, $('lists-extra'));
@@ -240,14 +239,14 @@ function listsClick(e){
   if (b.dataset.ldel){ LIST_ED = {apagar:b.dataset.ldel}; renderLists(); return; }
   if (b.dataset.lx){ LIST_ED = null; renderLists(); return; }
   if (b.dataset.lapagar){
-    if (state.listas.length <= 1){ toast('Sempre precisa haver uma lista padrão.'); LIST_ED = null; renderLists(); return; }
     var id = b.dataset.lapagar, name = listName(id), wasDefault = !!(listObj(id) || {}).padrao;
     state.listas = state.listas.filter(function(l){ return l.id !== id; });
     var newPad = ensureDefaultList();
     state.lista.forEach(function(it){ if (it.listas){ it.listas = it.listas.filter(function(x){ return x !== id; }); if (!it.listas.length) delete it.listas; } });
     state.roteiro.listas = state.roteiro.listas.filter(function(x){ return x !== id; });
-    if (ui.listaAtual === id){ ui.listaAtual = newPad.id; saveUI(); }
-    LIST_ED = null; save(wasDefault ? ('Lista ' + name + ' apagada · ' + newPad.nome + ' agora é a padrão') : ('Lista ' + name + ' apagada')); renderList(); return;
+    inSomeList(state);
+    if (ui.listaAtual === id){ ui.listaAtual = newPad ? newPad.id : ''; saveUI(); }
+    LIST_ED = null; save(wasDefault && newPad ? ('Lista ' + name + ' apagada · ' + newPad.nome + ' agora é a padrão') : ('Lista ' + name + ' apagada')); renderList(); return;
   }
 }
 $('listasWrap').addEventListener('submit', sendsList);
@@ -267,6 +266,8 @@ function sendsList(e){
   }
   var id = listId(name);
   var newOne = ed.icone ? {id:id, nome:name, icone:ed.icone} : {id:id, nome:name};
+  // a primeira: o que já está na lista da casa fica numa lista dele, e não na nova
+  if (!state.listas.length && state.lista.length){ state.listas.push({id:'compras', nome:'Compras', padrao:true, comprados:[]}); inSomeList(state); }
   state.listas.push(newOne);
   ensureDefaultList(wantsPad || state.listas.length === 1 ? id : null);
   ui.listaAtual = id; saveUI();

@@ -126,11 +126,11 @@ def find_ready_list(all_lists, name):
 
 def _ready_list(a, cfg):
     """Com as listas prontas ligadas, todo item fica numa lista: a dita em "lista", ou a lista padrão."""
-    if (cfg.get("opcoes") or {}).get("listas") is not True:
-        return None
     all_lists = [x for x in cfg.get("listas") or [] if isinstance(x, dict) and x.get("id") and x.get("nome")]
     if not all_lists:
-        raise schema.ToolError("As listas prontas estão ligadas e não há nenhuma: crie uma com economia_nova_lista, ou no EconomIA em Agora › Nova lista.")
+        if text.norm(a.get("lista") or ""):
+            raise schema.ToolError("Não há listas prontas: crie uma com economia_nova_lista, ou ponha sem dizer a lista.")
+        return None
     names = ", ".join(str(x["nome"]) for x in all_lists)
     if text.norm(a.get("lista") or ""):
         target = find_ready_list(all_lists, a["lista"])

@@ -75,9 +75,9 @@ class OfList(Scenario):
                     return r.status, json.loads(r.read())
             except urllib.error.HTTPError as e:
                 return e.code, json.loads(e.read())
-        self.assertEqual(asks({"itens": ["Vinho tinto", 3, None]}), (200, {"da_lista": {"vinho": ["Vinho tinto"]}}), "os itens da página, também o que não foi salvo")
-        self.assertEqual(asks({"itens": "x"}), (200, {"da_lista": {}}))
-        self.assertEqual(asks({}), (200, {"da_lista": {}}))
+        self.assertEqual(asks({"itens": ["Vinho tinto", 3, None]}), (200, {"da_lista": {"vinho": ["Vinho tinto"]}, "da_casa": {}}), "os itens da página, também o que não foi salvo")
+        self.assertEqual(asks({"itens": "x"}), (200, {"da_lista": {}, "da_casa": {}}))
+        self.assertEqual(asks({}), (200, {"da_lista": {}, "da_casa": {}}))
         self.assertEqual(asks([1])[0], 400)
 
     def test_o_correria_ordena_e_filtra_como_a_tela(self):
@@ -90,9 +90,9 @@ class OfList(Scenario):
         t = uses(ordem="preco")
         self.assertIn("as de menor preço primeiro", t)
         self.assertEqual(names(t), ["sem", "leite", "arroz1", "cafe", "clube", "arroz5", "vinho"])
-        self.config(lista=S.load_config()["lista"], perfil={"interesses": ["bebidas"]})
+        self.config(lista=S.load_config()["lista"], historico=[{"produto": "Vinho Tinto Serra Alta", "compras": ["2026-10-01"]}])
         self.assertEqual(names(uses(ordem="para_voce")), ["cafe", "arroz5", "leite", "vinho", "arroz1", "sem", "clube"],
-                         "as da lista, a do interesse, o desconto; a do clube de que a casa não é, no fim")
+                         "as da lista, a do que a casa costuma levar, o desconto; a do clube de que a casa não é, no fim")
         self.config(lista=S.load_config()["lista"], clubes=["merc-solaris"])
         self.assertEqual(names(uses(ordem="para_voce"))[3], "clube", "da casa, o clube vale o desconto dele")
         t = uses(so_da_lista=True)

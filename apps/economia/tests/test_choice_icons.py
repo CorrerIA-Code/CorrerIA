@@ -14,7 +14,7 @@ class ChoiceIcons(unittest.TestCase):
         for excerpt in (
             # o Onde comprar e a Lista do Novo item
             "${icPick(o[2])}<span>${o[1]}</span>",
-            "[['', 'Automático', T_IC.zap]].concat(cs.map(function(c){ return [c, DEPARTMENTS[c], IC_PICK[c]]; }))",
+            "[['', 'Automático', T_IC.zap]].concat(cs.map(function(c){ return [c, DEPARTMENTS[c], IC_PICK[c]]; }), [[FAIR, 'Feira', desenhoSvg(icons.LEAF)]])",
             "[l.id, l.nome, icList(l.id)]",  # O emoji da lista, ou o IC_PICK.lista
             # Mover itens
             'aria-pressed="${ed.alvo === id}">${icPick(icList(id))}',
@@ -48,14 +48,13 @@ class ChoiceIcons(unittest.TestCase):
             self.assertRegex(self.p, r"\b" + k + r":desenhoSvg\(icons\.[A-Z_]+\)", f"o setor {k} tem o ícone no IC_PICK")
 
     def test_cada_opcao_da_casa_com_o_seu_desenho(self):
-        """Em Interesses, as seis opções tinham o mesmo coração; em Restrições e Nunca mostrar, o mesmo sinal."""
+        """Em Restrições e Nunca mostrar, as opções tinham o mesmo sinal."""
         map_data = re.search(r"var IC_TAG = \{(.*?)\};\n", self.p, re.S).group(1)
         drawing = dict(re.findall(r"(\w+):(desenhoSvg\(icons\.[A-Z_]+\)|IC_PICK\.\w+)", map_data))
-        interests = re.findall(r"'(\w+)'", re.search(r"var INTERESTS = \[([^\]]*)\]", self.p).group(1))
         never = re.findall(r"'(\w+)'", re.search(r"var NEVER = \[([^\]]*)\]", self.p).group(1))
         restr = re.findall(r"\{id:'(\w+)'", re.search(r"var RESTR = \[(.*?)\];", self.p).group(1))
-        self.assertEqual((len(interests), len(never), len(restr)), (6, 6, 4))
-        for group in (interests, never, restr):
+        self.assertEqual((len(never), len(restr)), (6, 4))
+        for group in (never, restr):
             self.assertEqual(len({drawing[k] for k in group}), len(group), group)
 
     def test_nenhum_css_esconde_o_icone_de_um_botao(self):

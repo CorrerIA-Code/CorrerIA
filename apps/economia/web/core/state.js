@@ -20,7 +20,6 @@ export function sourceLink(u){ return /^https?:\/\//.test(u || '') ? html`<a hre
 // ---------- vocabulário do perfil ----------
 export var LABEL_TAG = {bebe:'bebê e infantil', pet:'pet', alcool:'bebidas alcoólicas', geriatrico:'fraldas geriátricas', maquiagem:'maquiagem', medicamento:'medicamentos',
   skincare:'cuidados com a pele', suplementos:'suplementos', cafe:'café', bucal:'higiene bucal', limpeza:'limpeza da casa', carnes:'carnes', alimentos:'alimentos', higiene:'higiene'};
-export var INTERESTS = ['skincare', 'cafe', 'bucal', 'suplementos', 'limpeza', 'carnes'];
 export var NEVER = ['bebe', 'pet', 'alcool', 'medicamento', 'maquiagem', 'geriatrico'];
 export var RESTR = [{id:'lactose', nome:'Sem lactose', tag:'lactose'}, {id:'gluten', nome:'Sem glúten', tag:'gluten'}, {id:'vegetariano', nome:'Vegetariano', tag:'carnes'}, {id:'acucar', nome:'Sem açúcar', tag:'acucar'}];
 export var PETS = [{id:'cachorro', campo:'household-dogs', um:'cachorro', varios:'cachorros'}, {id:'gato', campo:'household-cats', um:'gato', varios:'gatos'}, {id:'outros', campo:'household-others', um:'outro pet', varios:'outros pets'}];
@@ -142,6 +141,12 @@ function waitFields(i){
   return {quanto:cuts(i.quanto, 40) || undefined, recado:cuts(i.recado, 200) || undefined, a_partir:/^(0[1-9]|1[0-2])$/.test(String(i.a_partir || '')) ? String(i.a_partir) : day(i.a_partir), calma:i.calma === true || undefined,
     falta:day(i.falta), pedido:who(i.pedido), posto:who(i.posto)};
 }
+// com listas prontas, todo item está numa: o que não está em nenhuma vai para a padrão
+export function inSomeList(s){
+  var pad = s.listas.filter(function(l){ return l.padrao; })[0];
+  s.lista.forEach(function(it){ if (pad && !arr(it.listas).length) it.listas = [pad.id]; });
+  return s;
+}
 export function normalizes(c){
   c = c && typeof c === 'object' ? structuredClone(c) : {};
   var p = c.perfil || {}, r = c.cotidiano || {}, l = c.lojas || {}, sy = c.sync || {}, on = c.online || null, ro = c.roteiro || {};
@@ -161,7 +166,7 @@ export function normalizes(c){
   var cats = arr(c.categorias).slice();
   if (!on && cats.length && cats.indexOf('online') < 0) cats.push('online');  // quem já usava ganha a aba Online
   on = on || {};
-  return {
+  return inSomeList({
     rev: Number(c.rev) || 0,
     sync: {ativo: !!sy.ativo && !!sy.entidade, entidade: String(sy.entidade || ''), enviar_novos: sy.enviar_novos !== false, enviar_acabando: sy.enviar_acabando !== false},
     cep: c.cep || null,
@@ -220,7 +225,7 @@ export function normalizes(c){
     opcoes: {itens_sem_preco:(c.opcoes || {}).itens_sem_preco !== false, encartes_auto:(c.opcoes || {}).encartes_auto !== false, lojas_diretas:(c.opcoes || {}).lojas_diretas !== false, folhetos:(c.opcoes || {}).folhetos !== false,
       folheto_paginas:readLimit(c.opcoes, 'folheto_paginas'), folhetos_busca:readLimit(c.opcoes, 'folhetos_busca'), encartes_busca:readLimit(c.opcoes, 'encartes_busca'),
       baixou_pct:(function(v){ return Number.isInteger(v) && v >= 1 && v <= 90 && v !== DROP_PCT ? v : undefined; })((c.opcoes || {}).baixou_pct),
-      listas:(c.opcoes || {}).listas === true, backup_auto:(c.opcoes || {}).backup_auto === false ? false : undefined,
+      listas:allLists.length > 0 || undefined, backup_auto:(c.opcoes || {}).backup_auto === false ? false : undefined,
       ...Object.fromEntries(Object.keys({...COPY_NUMBERS, ...HISTORY_NUMBERS, ...FREE_NUMBERS, ...VOICE_NUMBERS}).map(function(k){ return [k, (c.opcoes || {})[k]]; }))},  // O Criar backup sozinho: só o desligado fica guardado
     // Reposição: o que comprar de novo de tempos em tempos ({id, nome, cada, unidade: dia|semana|mes, desde: o dia em que o tempo começou a contar,
     // origem?: cronologia|inventario}) e as chaves de Opções (repor), desligadas de início
@@ -251,7 +256,7 @@ export function normalizes(c){
     // Mais › Gráficos › Ordem dos cartões (só os cartões que existem; a ordem vazia é a de sempre); A do Relatório
     graficos_ordem: cardsOnly('graficos', c.graficos_ordem), graficos_ocultos: cardsOnly('graficos', c.graficos_ocultos),
     relatorio_ordem: cardsOnly('relatorio', c.relatorio_ordem), relatorio_ocultos: cardsOnly('relatorio', c.relatorio_ocultos)
-  };
+  });
 }
 
 // ---------- salvar ----------

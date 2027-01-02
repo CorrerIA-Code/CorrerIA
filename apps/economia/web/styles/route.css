@@ -74,7 +74,7 @@
   .route-ctrl #route-way{grid-template-columns:repeat(4,minmax(0,1fr))}
   .stop.is-shut > .stop-in{display:block}
   .stop-fold{pointer-events:none}
-  .stop-fold svg{display:none}
+  .stop-fold svg{opacity:0}
 }
 .stop{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .stop-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}

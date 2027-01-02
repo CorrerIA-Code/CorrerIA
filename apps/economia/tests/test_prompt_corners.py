@@ -15,7 +15,7 @@ class Base(unittest.TestCase):
 
 class House(Base):
     def test_one_child_and_one_baby(self):
-        home, exclude, _, _ = self.P.describe_home({"perfil": {"adultos": 2, "criancas": 1, "bebes": 1}})
+        home, exclude, _ = self.P.describe_home({"perfil": {"adultos": 2, "criancas": 1, "bebes": 1}})
         self.assertEqual(home, "2 adulto(s); 1 criança(s) e 1 bebê(s); sem pets")
         self.assertEqual(exclude, ["produtos para animais"])
 
@@ -50,11 +50,11 @@ class Asking(Base):
         self.assertFalse(self.P.no_place_to_fetch(cfg))
 
     def test_what_the_online_search_is_told(self):
-        words = self.P.online_instructions(self.cfg(comida=[{"nome": "", "nao_pode": ["gluten"]}], perfil={"nunca": ["alcool"], "interesses": ["limpeza"]}))
-        for piece in ("Não traga: produtos de bebê e infantis, produtos para animais, etiqueta alcool.", "O que ninguém da casa come: glúten.", "devem vir primeiro: limpeza.", "Café Sol 500 g"):
+        words = self.P.online_instructions(self.cfg(comida=[{"nome": "", "nao_pode": ["gluten"]}], perfil={"nunca": ["alcool"]}))
+        for piece in ("Não traga: produtos de bebê e infantis, produtos para animais, etiqueta alcool.", "O que ninguém da casa come: glúten.", "Café Sol 500 g"):
             self.assertIn(piece, words)
         words = self.P.online_instructions(self.cfg(lista=[], perfil={"criancas": 1, "pets": {"gatos": 1}}))
-        for piece in ("Não traga: nada a excluir.", "O que ninguém da casa come: nada a evitar.", "devem vir primeiro: nenhum.", "Lista de compras: vazia."):
+        for piece in ("Não traga: nada a excluir.", "O que ninguém da casa come: nada a evitar.", "Lista de compras: vazia."):
             self.assertIn(piece, words)
 
     def test_what_kind_of_store_delivers(self):

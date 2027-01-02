@@ -153,7 +153,7 @@ $('filters').addEventListener('click', function(ev){
 });
 function listOnly(on){ ui.ofSoLista = on || undefined; saveUI(); setMenuOpen(null); brandFilter(); renderDeals(); }
 $('filters').addEventListener('change', function(ev){ if (ev.target.id === 'of-only-list') listOnly(ev.target.checked); });
-// O Ordenar por. O Para você é a ordem de sempre (o que está na lista, os interesses, o desconto)
+// O Ordenar por. O Para você é a ordem de sempre (o que está na lista, o que a casa costuma levar, o desconto)
 var OF_SORTS = [['voce', 'Para você', desenhoSvg(icons.STAR)],
   ['desconto', 'Maior desconto', desenhoSvg(icons.PERCENT)],
   ['preco', 'Menor preço', desenhoSvg(icons.ARROW_DOWN)]];

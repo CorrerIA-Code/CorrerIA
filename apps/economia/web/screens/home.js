@@ -7,7 +7,7 @@ import { openAdd } from "../components/window.js";
 import { $, arr, brl } from "../core/boot.js";
 import { openMore, goTo, whyIs } from "../core/navigation.js";
 import { DATA, isTracking } from "../core/save.js";
-import { D, G, LABEL_TAG, state, example, setFilter, ui } from "../core/state.js";
+import { D, G, state, example, setFilter, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { brDate, daysUntil, todayISO, norm } from "../helpers/format.js";
 import { hidden } from "../helpers/offers.js";
@@ -110,7 +110,7 @@ function drawHero(){
   if (o.rot) chips.push(oppRow('', 'roteiro', '', ICON_DEFAULT.rota, 'Roteiro em ' + stopsTxt(o.rot.n), names(o.rot.ids.map(function(id){ return G[id].nome; })) + (o.rot.online ? ' + online' : ''), o.rot.eco > 0 ? brl.format(o.rot.eco) : brl.format(o.rot.total), o.rot.eco > 0 ? 'economia' : 'total'));
   if (o.tam.length) chips.push(oppRow('', 'itens', '', ICON_DEFAULT.caixa, 'Melhor tamanho', 'Compensa em ' + names(o.tam.map(function(t){ return t.nome; })), String(o.tam.length), o.tam.length > 1 ? 'itens' : 'item'));
   if (o.acabando) chips.push(oppRow('warn', 'itens', '', ICON_DEFAULT.relogio, o.acabando > 1 ? 'Itens acabando' : 'Item acabando', names(o.acabandoNomes), String(o.acabando), o.acabando > 1 ? 'itens' : 'item'));
-  if (o.paraVoce) chips.push(oppRow('neutro', 'ofertas', '', ICON_DEFAULT.etiqueta, 'Ofertas para você', state.perfil.interesses.length ? 'Combinam com ' + names(state.perfil.interesses.map(function(t){ return LABEL_TAG[t] || t; })) : 'Combinam com o perfil da casa', String(o.paraVoce), o.paraVoce > 1 ? 'ofertas' : 'oferta'));
+  if (o.paraVoce) chips.push(oppRow('neutro', 'ofertas', '', ICON_DEFAULT.etiqueta, 'Ofertas para você', 'Do que vocês compram', String(o.paraVoce), o.paraVoce > 1 ? 'ofertas' : 'oferta'));
   if (o.cupom) chips.push(oppRow('deal', 'ofertas', o.cupom.cat, ICON_DEFAULT.cupom, o.cupom.c.codigo ? 'Cupom ' + o.cupom.c.codigo : 'Seu cupom', G[o.cupom.c.rede].nome + ' · ' + o.cupom.c.beneficio, o.cupom.n === 0 ? 'Hoje' : o.cupom.n + (o.cupom.n > 1 ? ' dias' : ' dia'), o.cupom.n === 0 ? 'vence' : 'para vencer'));
   // O cabeçalho das Oportunidades
   draw(chips.length ? html`<div class="sec-head opps-h"><h2 id="h-opps"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TARGET)}</svg></span>Oportunidades</h2></div>${chips}` : '', $('heroChips'));

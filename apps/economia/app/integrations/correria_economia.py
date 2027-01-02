@@ -80,12 +80,8 @@ def note_screen(header):
 
 
 def correria_new(cfg):
-    """O que o Adicionar do CorrerIA cria aqui, na ordem da tela: o item da lista de compras (com as listas prontas
-    ligadas, só com uma lista: sem lista aberta, nada entra) e a Nova reposição de Mais › Reposição."""
-    all_lists = (cfg.get("opcoes") or {}).get("listas") is True
-    has_list = any(isinstance(x, dict) and x.get("id") and x.get("nome") for x in cfg.get("listas") or [])
-    new_ones = [{"tipo": "item", "nome": "Item", "ic": "shopping-cart"}] if not all_lists or has_list else []
-    return [*new_ones, {"tipo": "reposicao", "nome": "Reposição", "ic": "repeat"}]
+    """O que o Adicionar do CorrerIA cria aqui, na ordem da tela: o item da lista de compras e a Nova reposição de Mais › Reposição."""
+    return [{"tipo": "item", "nome": "Item", "ic": "shopping-cart"}, {"tipo": "reposicao", "nome": "Reposição", "ic": "repeat"}]
 
 
 CORRERIA_SEEN = {"como": None}  # o que o último correria.json gravado disse: (ligado, novos, recursos)
@@ -93,7 +89,7 @@ CORRERIA_SEEN = {"como": None}  # o que o último correria.json gravado disse: (
 # postos (os Postos de combustível), repor (a Reposição de algum app), folhetos e ia (Usar IA). Vai no correria.json e decide a lista de
 # ferramentas.
 KEY_TOOLS = {**dict.fromkeys(("combustivel", "abastecimentos", "abasteci", "apagar_abastecimento"), "postos"), "ler_arquivo": "ia", "avaliar_produto": "ia", "preco_bom": "preco_bom", "reclame_aqui": "reclame_aqui",
-             "nova_lista": "listas", "editar_lista": "listas"}
+             "editar_lista": "listas"}
 
 
 def features(cfg=None):

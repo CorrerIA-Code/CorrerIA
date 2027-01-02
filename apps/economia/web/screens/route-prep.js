@@ -3,7 +3,7 @@ import { fitMoney } from "./route-money.js";
 import { icPick, IC_PICK } from "../components/icons.js";
 import { $, arr, brl } from "../core/boot.js";
 import { save } from "../core/save.js";
-import { G, NONE_OF_THEM, STORE, state, ui, user } from "../core/state.js";
+import { G, STORE, state, ui, user } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { norm, todayISO, km } from "../helpers/format.js";
 import { activeCategory } from "../helpers/offers.js";
@@ -30,7 +30,7 @@ function whoKey(){ return (user && user.id) || 'casa'; }
 export function wayNow(){ return state.roteiro.como[whoKey()] || 'carro'; }
 
 // as listas do roteiro: uma ou mais das prontas, ou Nenhuma (os itens sem lista). Sem escolha guardada, a lista aberta no Agora, ou a primeira
-function routeIds(){ return state.listas.map(function(l){ return l.id; }).concat(state.lista.some(function(it){ return asList(it, NONE_OF_THEM); }) ? [NONE_OF_THEM] : []); }
+function routeIds(){ return state.listas.map(function(l){ return l.id; }); }
 export function routeLists(){
   if (!listsOn() || !state.listas.length) return [];
   var ids = routeIds(), chosen = state.roteiro.listas.filter(function(id){ return ids.indexOf(id) >= 0; });

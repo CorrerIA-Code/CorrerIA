@@ -5,7 +5,7 @@ import { backup, errorMsg, isEqual, toast } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { DATA, save, setIMPORT } from "../core/save.js";
-import { MODE, state, normalizes } from "../core/state.js";
+import { MODE, state, normalizes, inSomeList } from "../core/state.js";
 import { cuts, norm } from "../helpers/format.js";
 import { storeVersion } from "./integrations.js";
 import { ensureDefaultList, listId, joinWithAnd, listObj } from "./lists.js";
@@ -69,7 +69,7 @@ export function matters(datum){
     }
     ids[l.id] = fromHere.id;
   });
-  if (noLists && state.listas.length){ state.opcoes.listas = true; ensureDefaultList(); }
+  if (noLists && state.listas.length){ ensureDefaultList(); inSomeList(state); }
   d.lista.forEach(function(i){
     var name = cuts(i.produto.trim(), NAME);
     if (name.length < 3) return;

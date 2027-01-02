@@ -126,7 +126,8 @@ def _restock_when_txt(nxt, today):
 
 
 def enabled_lists(cfg):
-    return (cfg.get("opcoes") or {}).get("listas") is True
+    """Há listas prontas? Sem nenhuma, a lista da casa é uma só."""
+    return config.default_list(cfg) is not None
 
 
 def _bought_from(l):

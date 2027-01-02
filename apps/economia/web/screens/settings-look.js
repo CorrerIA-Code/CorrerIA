@@ -4,7 +4,7 @@ import { renderDueDate } from "../components/custom-field.js";
 import { IC_PICK, IC_TAG, icPick } from "../components/icons.js";
 import { $ } from "../core/boot.js";
 import { writeColor } from "../core/navigation.js";
-import { D, DAYS, INTERESTS, NEVER, PETS, LABEL_TAG, cap, describePets, state, petsTotal, ui } from "../core/state.js";
+import { D, DAYS, NEVER, PETS, LABEL_TAG, cap, describePets, state, petsTotal, ui } from "../core/state.js";
 import { applyColor, appliesTheme, currentColor, dayColorOn, saveUI, setColorDay } from "../core/theme.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, chunks } from "../shared/lit.js";
@@ -42,7 +42,6 @@ export function renderProfile(){
   $('house-hint').textContent = (p.criancas + p.bebes === 0 ? 'Sem crianças: produtos de bebê ficam escondidos. ' : 'Com crianças: produtos infantis aparecem. ')
     + (tot ? 'Com ' + describePets(p.pets) + ': aparecem ração, areia e cuidados' + so + '.' : 'Sem pets: ração e itens de pet ficam escondidos.');
   renderFoodPeople();
-  picks('household-int', INTERESTS.map(function(t){ return {id:t, nome:cap(LABEL_TAG[t]), ic:IC_TAG[t]}; }), p.interesses);
   picks('household-never', NEVER.map(function(t){ return {id:t, nome:cap(LABEL_TAG[t]), ic:IC_TAG[t]}; }), p.nunca);
   draw(chunks(p.nunca_produtos.map(function(t){ return html`<button type="button" class="never-t" data-termo="${t}" aria-label="Voltar a mostrar ${t}"><span>${t}</span><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button>`; })), $('household-never-prod'));
   picks('d-market', DAYS.map(function(d){ return {id:d.id, nome:d.n}; }), r.mercado);

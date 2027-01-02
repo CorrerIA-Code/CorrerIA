@@ -3,11 +3,11 @@ import threading
 
 from services import farmacia_popular
 from ai import meaning
-from data import export
+from data import config, export
 from helpers import dates, money, text_economia as text
 from matching import match, same_item, size, vocabulary
 from search import compare
-from services import cheapest, popular_pharmacy, shopping_account, shopping_list
+from services import cheapest, popular_pharmacy, shopping_account, shopping_list, tastes
 from stores import direct as stores_direct, known_stores, site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -237,13 +237,35 @@ def _prices_row(data, of, extent):
     return f'{data["produto"]} (na lista' + (f", {size_txt(extent)}" if extent else "") + amount + f"), {when}: " + "; ".join(parts) + "."
 
 
-def _for_you(cfg, offers, in_list):
-    """A ordem Para você da tela (a nota da página): as da lista, as de um interesse da casa e, entre elas, o maior desconto; a de
+HABITS = 60  # os itens que a casa mais leva: a conta de cada um passa por todas as ofertas
+
+
+def habits(cfg):
+    """O que a casa compra ou ama e não está na lista agora, o que mais leva primeiro. É o que faz uma oferta ser para você."""
+    here = {text.norm(config.name_of_item(i)) for i in cfg.get("lista") or []}
+    bought = sorted((i for i in cfg.get("historico") or [] if isinstance(i, dict) and i.get("compras")), key=lambda i: -len(i["compras"]))
+    loved = [a.get("nome") for a in tastes.home_tastes(cfg).get("amados") or [] if isinstance(a, dict)]
+    names = dict.fromkeys(str(n) for n in [*loved, *map(config.name_of_item, bought)] if n)
+    return [n for n in names if text.norm(n) not in here][:HABITS]
+
+
+_OF_HABIT = {"de": None, "r": {}}
+
+
+def offers_of_habit(cfg, of):
+    """{o id da oferta: [o que a casa costuma levar que ela é]}, como o offers_on_list."""
+    names = habits(cfg)
+    key = (names, meaning.semantic_mode(cfg), [(offer_id(o), o["produto"]) for o in _live_offers(cfg, of)[0]])
+    if _OF_HABIT["de"] != key:
+        _OF_HABIT.update(de=key, r=offers_on_list(cfg, of, names))
+    return _OF_HABIT["r"]
+
+
+def _for_you(cfg, offers, in_list, of_habit=()):
+    """A ordem Para você da tela (a nota da página): as da lista, as do que a casa costuma levar e, entre elas, o maior desconto; a de
     um clube de que a casa não é vai para trás."""
-    wants = set((cfg.get("perfil") if isinstance(cfg.get("perfil"), dict) else {}).get("interesses") or [])
     clubs = set(cfg.get("clubes") or [])
 
     def note(o):
-        return ((1000 if offer_id(o) in in_list else 0) + (500 if wants & {t for t in o.get("tags") or [] if isinstance(t, str)} else 0)
-                + money._pct(o) - (300 if o.get("tipo") == "clube" and o.get("rede") not in clubs else 0))
+        return ((1000 if offer_id(o) in in_list else 0) + (500 if offer_id(o) in of_habit else 0) + money._pct(o) - (300 if o.get("tipo") == "clube" and o.get("rede") not in clubs else 0))
     return sorted(offers, key=note, reverse=True)

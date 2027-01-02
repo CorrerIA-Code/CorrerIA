@@ -154,8 +154,8 @@ class Conversation(Scenario):
         self.assertNotIn("Preços da última busca", empty)
 
     def test_lojas_totais_mais_precos_e_listas_prontas(self):
-        """A Conversa vê as lojas acompanhadas (com a distância), o total da lista em cada loja física (o Roteiro), os preços de cada item e, com as
-        listas prontas ligadas, em qual lista está cada item."""
+        """A Conversa vê as lojas acompanhadas (com a distância), o total da lista em cada loja física (o Roteiro), os preços de cada item e, com
+        listas prontas, em qual lista está cada item."""
         S = self.S
         self.prepares(listas=[{"id": "sem", "nome": "Compra semanal"}], opcoes={"listas": True},
                      lista=[{"produto": "Café Pilão 500 g", "listas": ["sem"]}, {"produto": "Leite integral"}])
@@ -165,7 +165,7 @@ class Conversation(Scenario):
         self.assertIn("- Mercado Sol: 1 item, R$ 19,90 (1 sem preço nela)", t)
         self.assertIn("Listas prontas: Compra semanal", t)
         self.assertIn("- Café Pilão 500 g: em Compra semanal; mais barato no Mercado Sol", t)
-        self.assertIn("- Leite integral: sem lista;", t)
+        self.assertIn("- Leite integral: em Compra semanal;", t)
         self.assertNotIn("Mercado Longe", t, "só as acompanhadas (a de longe fica fora do raio)")
 
     def test_a_ia_nao_ve_as_ofertas_que_a_tela_esconde(self):

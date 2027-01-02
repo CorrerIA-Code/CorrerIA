@@ -111,9 +111,9 @@ class Purchases(unittest.TestCase):
         self.assertEqual(self.names(), ["Pão", "Leite"])
 
     def test_which_list_it_went_to(self):
-        """O nome da lista só quando há mais de uma para confundir, e com as listas ligadas."""
+        """O nome da lista só quando há mais de uma para confundir, """
         two = [{"id": "a", "nome": "Semanal"}, {"id": "b", "nome": "Festa"}]
-        for lists, on, name in ((two, True, "Semanal"), (two[:1], True, ""), (two, False, "")):
+        for lists, on, name in ((two, True, "Semanal"), (two[:1], True, ""), ([], True, "")):
             self.house("Café", listas=lists, opcoes={"listas": on})
             self.assertEqual(self.P.purchases_many("lista_varios", ["Chá"], "InventarIA")["lista"], name)
 
