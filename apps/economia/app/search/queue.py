@@ -1,4 +1,5 @@
 """A fila das buscas."""
+import os
 import threading
 import time
 
@@ -35,6 +36,10 @@ def _after_and(e):
 RESPONSES = {"ok": 0, "falhou": 0}  # os pedidos aos sites das lojas na busca de agora: os que responderam e os que não
 
 
+RUNNING = os.path.join(settings.DATA, "busca_rodando.json")  # só existe com uma busca no meio
+STOPPED = "O EconomIA reiniciou no meio da busca. O que já tinha vindo ficou guardado. Toque em Buscar para terminar."
+
+
 def _count_source(ok):
     RESPONSES["ok" if ok else "falhou"] += 1
 
@@ -61,6 +66,7 @@ def _occupy(kind, offer=None):
     """Marca a busca como rodando (com a trava): o tempo dela, uma vez nova e a oferta do Comparar."""
     state.SEARCH.update({"rodando": True, "tipo": kind, "desde": time.time(), "expira": time.time() + TIME_SEARCH[kind], "vez": (state.SEARCH.get("vez") or 0) + 1,
                   "oferta": offer})
+    data_files.write_json(RUNNING, {"tipo": kind, "em": dates.now()})
 
 
 def _release(my_own):
@@ -69,7 +75,18 @@ def _release(my_own):
         if state.SEARCH.get("vez") == my_own:
             silent_stores.note_silent()
             state.SEARCH.update({"rodando": False, "etapa": None, "terminou_em": dates.now()})
+            data_files.write_json(RUNNING, {})
     _advance_queue()
+
+
+def tell_it_stopped():
+    """Ao abrir o módulo: uma busca que estava no meio quando ele fechou não terminou, e a tela diz isso, no lugar de Ofertas atualizadas."""
+    was = data_files.read_json(RUNNING, None)
+    if not isinstance(was, dict) or not was:
+        return
+    data_files.write_json(RUNNING, {})
+    state.SEARCH.update(tipo=str(was.get("tipo") or ""), erro=STOPPED, terminou_em=dates.now())
+    settings.log("a busca parou no meio: o módulo reiniciou")
 
 
 def _mark_items_msg(res):

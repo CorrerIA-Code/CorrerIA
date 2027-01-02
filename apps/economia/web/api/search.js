@@ -121,17 +121,17 @@ export function followSearch(initial){
       // O item ou a oferta que terminou mostra o resultado sem esperar os da fila
       if ((finished || comp) && !initial) reloads(comp);
     } else {
-      if (!initial && !st.erro) reloads(comp);
+      if (!initial) reloads(comp, false, !!st.erro);  // com um erro no meio, o que já tinha vindo aparece
       else if (comp) renderDeals();
     }
   }).catch(function(){ setSearchT(setTimeout(function(){ followSearch(initial); }, 5000)); });
 }
-export function reloads(comp, silenced){  // calado: só os amados e os odiados do InventarIA, que chegaram depois
+export function reloads(comp, silenced, stopped){  // calado: só os amados e os odiados do InventarIA, que chegaram depois
   fetch('api/estado', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(api){
     if (api.uso_ia){ setUSAGE(api.uso_ia); renderUsage(); }
     useStores(api.lojas_online); useFlyers(api.folhetos);
     setCOMP(api.comparacoes || {}); setBENCLUBS(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setSITESEARCHES(api.buscas || {}); setSAVEDYES(api.similares || {}); setSIMILAR(api.parecidos || {}); setSEARCHED(api.procurados || {}); setDAYPRICES(api.precos_dia || {}); setLOWS(api.baixas || {}); setLOVED(api.amados || {}); storeFree(api.farmacia_popular); setRECLAMEON(!!api.reclame_aqui); setNOANSWER(api.sem_resposta || {}); setVIAAPI(arr(api.pela_api));
-    if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setSample(false); indexes(); renderSync(); everything(); loadsRoutes(); if (!comp && !silenced && !arr((api.busca || {}).avisos).length) toastAlone('Ofertas atualizadas'); }
+    if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setSample(false); indexes(); renderSync(); everything(); loadsRoutes(); if (!comp && !silenced && !stopped && !arr((api.busca || {}).avisos).length) toastAlone('Ofertas atualizadas'); }
     else if (comp) renderDeals();
     if (silenced) renderList();
     if (comp && ui.view === 'ofertas' && api.busca && arr(api.busca.avisos).length) toast(api.busca.avisos[0]);

@@ -126,9 +126,10 @@ class Search(Scenario):
         self.offers(previous)
         ha.ai_answers(("Pesquisar preços", "de supermercados, hipermercados"), Err(429, "quota"))
         S.fetch()
-        self.assertIn("A IA chegou ao limite de uso por agora. Tente de novo mais tarde.", S.SEARCH["erro"])
+        self.assertIsNone(S.SEARCH["erro"], "os sites das lojas tinham trazido preço: ele fica")
+        self.assertIn("Mercados: A IA chegou ao limite de uso por agora. Tente de novo mais tarde.", S.SEARCH["avisos"][0])
         self.assertEqual([c["task_name"] for c in ha.ai_calls], ["EconomIA: Pesquisar preços da lista na internet"] * 2, "farmácias nem chega a ser perguntada")
-        self.assertEqual(S.read_json(S.OFFERS)["gerado_em"], "2026-10-01T10:00:00", "o resultado anterior fica")
+        self.assertIn("merc-x", [r["id"] for c in S.read_json(S.OFFERS)["categorias"] for r in c["redes"]], "o resultado anterior fica")
         self.assertFalse(S.SEARCH["rodando"])
 
     def test_ia_sem_busca_na_web_para_tudo(self):

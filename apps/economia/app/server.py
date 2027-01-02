@@ -1053,6 +1053,7 @@ class Panel(Request):
 def main():
     os.makedirs(settings.DATA, exist_ok=True)
     config.open_datastore()
+    queue.tell_it_stopped()
     settings.log("chave do Home Assistant: " + ("encontrada" if home_assistant.ha_token() else "AUSENTE (a busca e a lista do HA não vão funcionar)"))
     if home_assistant.ha_token():
         home_country.use(lambda: home_assistant.ha_api("GET", "/config", timeout=5))
@@ -1065,9 +1066,8 @@ def main():
     meaning.gemini_migrate()  # A chave própria do Gemini saiu
     threading.Thread(target=requests.migrate_ai_option, daemon=True).start()  # A opção da aba Configuração saiu (à parte: o Supervisor pode demorar)
     tastes.home_tastes(already=True)  # Já lendo, para a primeira página vir com os amados e os odiados
-    server = Server(("0.0.0.0", settings.PORT), Panel)
     settings.log(f"painel no ar na porta {settings.PORT}; dados em {settings.DATA}")
-    server.serve_forever()
+    Server(("0.0.0.0", settings.PORT), Panel).serve_forever()
 
 
 if __name__ == "__main__":

@@ -210,6 +210,8 @@ A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha.
 
 Os vencidos ficam em **Vencidos (N)**. Num marketplace, quando o preço veio da IA, o **Abrir na loja** procura o produto na busca de lá, porque o link que a IA dá muitas vezes não existe.
 
+A busca é guardada por etapa. Se a cota da IA acabar no meio, ou o EconomIA reiniciar, o que já veio fica na tela, e o aviso diz o que faltou.
+
 ### Escolher a marca
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/escolher-marca.webp" width="260" alt="A janela Escolher a marca"></p>

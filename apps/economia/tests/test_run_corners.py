@@ -10,7 +10,7 @@ def shop(name, km):
     return {"rede": f"Mercado {name}", "distancia_km": km, "site": f"https://www.mercado{name.lower()}.com.br", "fontes": ["Site"]}
 
 
-class Run(unittest.TestCase):
+class RunHouse(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.S, folder, cls.log = server()
@@ -42,6 +42,8 @@ class Run(unittest.TestCase):
         self.R.fetch()
         return self.R.state.SEARCH
 
+
+class Run(RunHouse):
     def test_nobody_brought_a_price(self):
         """O mapa só «atualizou as lojas» quando ele respondeu."""
         said = "Nenhum site trouxe preço agora"
