@@ -1,11 +1,9 @@
 """O que se guarda de um item, no limite de cada campo: criar, mudar, mudar vários, o Desfazer e os gostos. Casa de teste, hoje 04/11/2026."""
 import unittest
-import unittest.mock as mock
 
-from _boot import UnitBase, server as S
+from _boot import UnitBase
 
-from helpers import dates
-import settings
+from data import files
 
 TV, SOUND = "sal-007", "sal-009"
 OLD = "2026-01-02T03:04:05-03:00"
@@ -43,6 +41,13 @@ class Create(Base):
         for other, kept in ((5, None), ("con-009", "con-009")):
             it = self.store.create_items([{"room": self.area, "name": "Sal", "archived": OLD, "replacedBy": other}], "Ana", restore=True)[0]
             self.assertEqual((it["archived"], it.get("replacedBy")), (OLD, kept))
+
+
+class Whole(unittest.TestCase):
+    def test_what_is_an_inventory(self):
+        """Os cômodos e os itens em listas; o resto não passa por inventário."""
+        good = {"rooms": [], "items": []}
+        self.assertEqual([files.inventory_ok(d) for d in (good, {}, [], None, {"rooms": []}, {"items": []}, {"rooms": {}, "items": []})], [True] + [False] * 6)
 
 
 class Change(Base):
