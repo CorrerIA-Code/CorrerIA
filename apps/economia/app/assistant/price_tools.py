@@ -10,7 +10,7 @@ from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
 from integrations import google_quota, quotas, serpapi, tomtom
 from matching import same_item, size, vocabulary
-from search import brands, compare, focused, queue, run as search_run
+from search import answers, brands, compare, focused, queue, run as search_run
 from services import allergy, cheapest, fair_price, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending, tastes
 import settings
 from stores import cart, direct as stores_direct, map as map_mod, sites
@@ -104,6 +104,12 @@ def _tool_offers(a, cfg, of):
     return "\n".join(rows)
 
 
+def _who_was_silent(of):
+    """« Kimbino não respondeu.»: o preço podia estar lá."""
+    names = (of.get("relatorio") or {}).get("sem_resposta") or []
+    return f" {answers.did_not_reply(names)}" if names else ""
+
+
 def _tool_price(a, cfg, of):
     prod = common._arg_text(a, "produto")
     rows, item_list = [], cfg.get("lista") or []
@@ -125,7 +131,7 @@ def _tool_price(a, cfg, of):
         if data and data["precos"]:
             rows.append(offers._prices_row(data, of, book.base(data["produto"])))
         else:
-            rows.append(f"{config.name_of_item(item)} está na lista, mas " + (tastes.no_price_txt(data) if data and data.get("so_odiado") else "ficou sem preço na última busca") + ".")
+            rows.append(f"{config.name_of_item(item)} está na lista, mas " + (tastes.no_price_txt(data) if data and data.get("so_odiado") else "ficou sem preço na última busca") + "." + _who_was_silent(of))
         if free_of_charge.get(text.norm(config.name_of_item(item))):
             rows.append(f"{config.name_of_item(item)}: {popular_pharmacy.free_txt(free_of_charge[text.norm(config.name_of_item(item))])}.")
         if price_history._drop_txt(cfg, item):

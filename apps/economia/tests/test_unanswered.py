@@ -49,6 +49,14 @@ class Sentences(OneServer):
         self.assertEqual(self.S._silent_notice(), [f"O site dos folhetos não respondeu. {WAIT}"])
 
 
+class ToTheAi(OneServer):
+    def test_the_item_without_a_price(self):
+        """A IA também diz quem não respondeu: o preço podia estar lá."""
+        cfg, price = {"lista": [{"produto": "Café"}]}, self.S.price_tools._tool_price
+        self.assertIn("Café está na lista, mas ficou sem preço na última busca. Kimbino não respondeu.", price({"produto": "Café"}, cfg, {"relatorio": {"sem_resposta": ["Kimbino"]}}))
+        self.assertNotIn("respond", price({"produto": "Café"}, cfg, {"relatorio": {"sem_resposta": []}}))
+
+
 class EndOfTheSearch(RunHouse):
     def found(self):
         self.scripts = ([({"id": "mercados", "redes": [], "lojas": [], "cupons": [], "contas": [], "ofertas": [{"rede": "merc-x", "produto": "Café", "id": "x"}]}, {})], {}, {})
