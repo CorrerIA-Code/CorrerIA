@@ -96,6 +96,10 @@ class MercadoLivre(unittest.TestCase):
         self.assertEqual(self.M.filter_ml("Carne moída", [good]), [good])
         self.assertEqual(self.log, [])
         self.assertEqual(self.M.check_ml("Vassoura", ["Patinho", "Carne"]), [None, None])
+        self.assertIsNone(self.M._ml["erro"])
+        self.assertEqual(self.M.check_ml("Carne moída", ["Patinho"]), [True])
+        del self.keys["ml"]["secret"]
+        self.assertEqual(self.M.check_ml("Carne moída", ["Patinho"]), [None], "sem a chave, nem o que ele já tinha dito")
 
 
 if __name__ == "__main__":
