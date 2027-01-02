@@ -78,7 +78,7 @@ class Reading(Base):
     def test_numbers(self):
         """«2.5» é dois e meio; «1.000» é mil; «0.125» é menos de um."""
         for text, want in (("2.5", 2.5), ("1.000", 1000), ("0.125", 0.125), ("1.000,5", 1000.5), ("12,5", 12.5)):
-            self.assertEqual(self.C._number(text), want, text)
+            self.assertEqual(self.C.number(text), want, text)
 
     def test_shapes(self):
         """O pó para solução é a solução; o pó que não diz isso continua pó, e o comprimido também."""
