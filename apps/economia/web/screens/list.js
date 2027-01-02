@@ -306,7 +306,9 @@ export function setPAIDDONE(v) { return (PAID_DONE = v); }
 export function setSELLINV(v) { return (SELL_INV = v); }
 export function setINVBEFORE(v) { return (INV_BEFORE = v); }
 export function setSELLBACK(v) { return (SELL_BACK = v); }
-export function setSELLUNDO(v) { return (SELL_UNDO = v); }
+// O que o Desfazer do aviso põe de volta: a lista, o histórico, as listas prontas e a Reposição como eram, ou só os campos pedidos
+export function undoCopy(fields){ var o = {}; (fields || ['lista', 'historico', 'listas', 'reposicao']).forEach(function(k){ o[k] = state[k]; }); return JSON.stringify(o); }
+export function keepForUndo(copy){ SELL_UNDO = copy || undoCopy(); }
 export function setSELL(v) { return (SELL = v); }
 export var CHECK = drawIcon(icons.CHECK);
 export var IC_SEL = {

@@ -9,7 +9,7 @@ import { draw, html, nothing } from "../shared/lit.js";
 import { NAME } from "../shared/text-sizes.js";
 import { joinsList, renderHist } from "./history.js";
 import { addList } from "./item-window.js";
-import { renderList, setSELLUNDO, toastUndo } from "./list.js";
+import { renderList, toastUndo, keepForUndo } from "./list.js";
 import { listObj } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { setADDOTHER } from "./restock-form.js";
@@ -84,7 +84,7 @@ $('list-same').addEventListener('click', function(e){
   if (!item || !item.parecido_com) return;
   if (b.dataset.same === 'two'){ delete item.parecido_com; save('"' + item.produto + '" continua na lista'); renderList(); return; }
   var kept = state.lista[itemFromList(item.parecido_com)]; if (!kept) return;
-  setSELLUNDO(JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}));
+  keepForUndo();
   joinItems(item, kept);
   save(false); toastUndo('Ficou só "' + kept.produto + '"'); renderList(); renderScreenOffers(); renderHist(); renderRestock();
 });

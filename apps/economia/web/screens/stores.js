@@ -21,7 +21,7 @@ import { hasAll } from "./ai-memory.js";
 import { BEN_BATCH, CLUB_OPEN, CLUB_SEARCH, SVG_CLUB, subscriptionHtml, benefitsHtml, searchBenefits, clubHtml, scheduleOf, storeName } from "./benefits.js";
 import { choicesHtml } from "./compare.js";
 import { INTEG } from "./integrations.js";
-import { closedTop, setSELLUNDO, toastUndo } from "./list.js";
+import { closedTop, toastUndo, keepForUndo, undoCopy } from "./list.js";
 import { IC_L, didNotReply } from "./lists.js";
 import { actionsButton, nothingFound, regional } from "./offers.js";
 import { noSearchPrices } from "./restock.js";
@@ -514,7 +514,7 @@ $('stores-cats').addEventListener('change', function(e){
 });
 $('stores-cats').addEventListener('click', function(e){
   var b = e.target.closest('.rm[data-loja]'); if (!b) return;
-  setSELLUNDO(JSON.stringify({lojas:state.lojas}));  // Com o Desfazer
+  keepForUndo(undoCopy(['lojas']));  // Com o Desfazer
   state.lojas.adicionar.splice(Number(b.dataset.loja), 1); save(false); toastUndo('Loja tirada'); renderStores();
 });
 // O CEP da loja preenche o endereço (se está vazio ou ainda é o de outro CEP); a pessoa completa o número

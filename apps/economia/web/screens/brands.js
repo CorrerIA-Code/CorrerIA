@@ -17,7 +17,7 @@ import { draw, asText, html, doMerge, keyed, keyedRow, keyedRows, travar, valorV
 import { foldTxt, hasAll } from "./ai-memory.js";
 import { ICO_LOVED } from "./benefits.js";
 import { renderHist, goesToHistory } from "./history.js";
-import { setSELLUNDO, toastUndo } from "./list.js";
+import { toastUndo, keepForUndo } from "./list.js";
 import { nothingFound } from "./offers.js";
 import { renderRating, setTASTESAT, setTASTESPG } from "./review.js";
 import { GEN_RECIPE } from "./settings-extras.js";
@@ -132,7 +132,7 @@ function chooseBrand(m, l, b){
       var i = itemFromList(leaves);
       if (i < 0) return;
       var it = state.lista[i], stale = it.produto;
-      setSELLUNDO(JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}));
+      keepForUndo();
       goesToHistory([Object.assign({}, it, {produto:stale})]);
       ofHistory(it, j.produto);
       state.listas.forEach(function(x){ x.comprados = arr(x.comprados).map(function(k){ return k === norm(stale) ? norm(j.produto) : k; }); });

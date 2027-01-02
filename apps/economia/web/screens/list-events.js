@@ -20,7 +20,7 @@ import { CMP, CMP_RETURN, histCmp, renderCmp, qtyOf, setCMP, setCMPBACK } from "
 import { goesOnList, renderHist, goesToHistory } from "./history.js";
 import { storeVersion } from "./integrations.js";
 import { DET_OPEN } from "./list-item.js";
-import { SELL, purchaseToday, renderList, setSELLUNDO, toastUndo } from "./list.js";
+import { SELL, purchaseToday, renderList, toastUndo, keepForUndo } from "./list.js";
 import { currentList, listObj, listsOn, inCurrentList, listName, byBlocked } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { morePaid, itemPaid } from "./paid-price.js";
@@ -64,7 +64,7 @@ $('wish').addEventListener('click', function(e){
       // O similar que entrou como outro item sai pelo mesmo botão, com o Desfazer; o que é o próprio item (o nome sem a marca é o dele) continua com
       // o aviso
       if (already >= 0 && state.lista[already] !== orig){
-        setSELLUNDO(JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}));
+        keepForUndo();
         var a = currentList(), it = state.lista[already];
         if (a && arr(it.listas).length > 1) it.listas = arr(it.listas).filter(function(id){ return id !== a; });
         else goesToHistory(state.lista.splice(already, 1));

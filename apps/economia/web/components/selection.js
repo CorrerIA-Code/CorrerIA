@@ -8,7 +8,7 @@ import { norm } from "../helpers/format.js";
 import { inSector, departmentOf } from "../helpers/price-math.js";
 import { CMP, leaveCompare } from "../screens/compare.js";
 import { renderHist, goesToHistory } from "../screens/history.js";
-import { IC_SEL, INV_BEFORE, SELL, SELL_BACK, purchaseToday, boughtTxt, histSel, renderList, setINVBEFORE, setSELL, setSELLUNDO, setSELLINV, setSELLBACK, toastUndo } from "../screens/list.js";
+import { IC_SEL, INV_BEFORE, SELL, SELL_BACK, purchaseToday, boughtTxt, histSel, renderList, setINVBEFORE, setSELL, setSELLINV, setSELLBACK, toastUndo, keepForUndo, undoCopy } from "../screens/list.js";
 import { IC_L, icList, currentList, listObj, listsOn, listName } from "../screens/lists.js";
 import { renderScreenOffers } from "../screens/offers.js";
 import { morePaid, itemPaid } from "../screens/paid-price.js";
@@ -96,11 +96,11 @@ export function leaveSel(){
 // Tudo o que muda a lista num toque passa por aqui. O fazer muda e devolve o aviso; o que muda vira uma cópia antes (o Desfazer volta a lista, o
 // histórico, as listas prontas e a Reposição como eram) mais: o outro botão do aviso (o Quanto pagou?), antes do Desfazer
 export function changeList(make, more){
-  var photo = function(){ return JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}); }, before = photo();
+  var before = undoCopy();
   setINVBEFORE([]);
   var msg = make();
-  if (photo() === before && !$('toast').hidden && $('sel-undo')) return;  // O segundo toque não mudou nada: fica o Desfazer do primeiro
-  setSELLUNDO(before);
+  if (undoCopy() === before && !$('toast').hidden && $('sel-undo')) return;  // O segundo toque não mudou nada: fica o Desfazer do primeiro
+  keepForUndo(before);
   save(false); toastUndo(msg, more);
   setSELLINV(INV_BEFORE);  // Os consumíveis avisados como comprados
   renderList(); renderScreenOffers(); renderHist(); renderSide(); renderRestock();

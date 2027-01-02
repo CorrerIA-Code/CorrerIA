@@ -21,7 +21,7 @@ import { refuse } from "../shared/refuse-field.js";
 import { freeOf, htmlFree } from "./benefits.js";
 import { choicesHtml } from "./compare.js";
 import { historyOrder } from "./history.js";
-import { closedTop, setSELLUNDO, toastUndo, renderList } from "./list.js";
+import { closedTop, toastUndo, renderList, keepForUndo } from "./list.js";
 import { RESTOCK_EDIT, RESTOCK_SOURCE, renderRestock, restockOf, restockOfDays, restockSources, restockWhenTxt, setREPEDIT, setREPSOURCE, setREPQ, restartRestock, restockUpcoming } from "./restock.js";
 import { NAME } from "../shared/text-sizes.js";
 
@@ -138,7 +138,7 @@ $('restock-grouping').addEventListener('click', function(e){
 // o Apagar da janela e o de cada linha: sai na hora, com o Desfazer
 export function restockDelete(x){
   if (!x) return;
-  setSELLUNDO(JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}));
+  keepForUndo();
   state.reposicao = state.reposicao.filter(function(r){ return r !== x; });
   save(false); renderRestock();
   toastUndo('"' + x.nome + '" saiu da reposição');
@@ -264,7 +264,7 @@ export function openDaysOf(rows){
     e.preventDefault();
     var n = Math.round(Number($('days-in').value));
     if (!(n >= 1 && n <= 365)){ toast('A cada quanto? De 1 a 365.'); refuse($('days-in')); return; }
-    setSELLUNDO(JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}));
+    keepForUndo();
     rows.forEach(function(r){ r.cada = n; r.unidade = unit; r.ritmo = false; delete r.medido; });
     closeDialog(); leaveSel(); save(false); renderRestock();
     toastUndo((rows.length > 1 ? rows.length + ' itens voltam' : '"' + rows[0].nome + '" volta') + ' a cada ' + n + ' ' + RESTOCK_UNIT[unit][n > 1 ? 1 : 0]);

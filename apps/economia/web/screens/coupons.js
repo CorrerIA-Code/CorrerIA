@@ -11,7 +11,7 @@ import * as icons from "../shared/icon-set.js";
 import { draw, asText, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { renderHero } from "./home.js";
 import { ICO_MORE, noteLeftOut, shrinksAll } from "./list-photo.js";
-import { setSELLUNDO, toastUndo } from "./list.js";
+import { toastUndo, keepForUndo, undoCopy } from "./list.js";
 import { IC_L, joinWithAnd } from "./lists.js";
 import { NOTHING_FOUND, OF_SEARCH, OVERDUE_OPEN, findCoupon, renderScreenOffers, setOVERDUEOPEN } from "./offers.js";
 import { iaOn } from "./settings-options.js";
@@ -179,7 +179,7 @@ function renderCouponList(){
 onOpen($('coupon-due'), function(d, didOpen){ if (d.dataset.inat === 'cupons') EXPIRING_COUPONS_OPEN = didOpen; });
 $('coupon-mine').addEventListener('click', function(e){
   var b = e.target.closest('[data-cup]'); if (!b) return;
-  setSELLUNDO(JSON.stringify({cupons_meus:state.cupons_meus}));
+  keepForUndo(undoCopy(['cupons_meus']));
   state.cupons_meus.splice(Number(b.dataset.cup), 1);
   save(false); toastUndo('Cupom apagado'); renderCouponList(); renderScreenOffers(); renderHero();
 });
