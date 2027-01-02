@@ -1,4 +1,5 @@
 /* Lista: os detalhes de um item. */
+import { isRunningOut } from "../helpers/running-out.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { onOpen } from "../components/title-icons.js";
 import { $, arr, brl } from "../core/boot.js";
@@ -49,7 +50,7 @@ function hasUntil(it){
 function writeOffOf(x){
   var b = WRITE_OFFS[norm(x.it.produto)];
   if (!b) return null;
-  return {txt:b.txt, agora:!!b.agora, esperar:!b.agora && b.proxima > todayISO() && !(x.r.dias != null && x.r.dias <= 3) && hasUntil(x.it) >= b.proxima};
+  return {txt:b.txt, agora:!!b.agora, esperar:!b.agora && b.proxima > todayISO() && !isRunningOut(x.it, x.r) && hasUntil(x.it) >= b.proxima};
 }
 export function lowRow(x){
   var b = writeOffOf(x);

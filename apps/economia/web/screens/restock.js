@@ -3,7 +3,7 @@ import { toast } from "../api/server.js";
 import { DUE_DATES, RESTOCK_UNIT, enableDueDate, renderDueDate } from "../components/custom-field.js";
 import { appliesFolds } from "../components/folds.js";
 import { IC_PICK, cloneIcon } from "../components/icons.js";
-import { renderAccount, renderSide } from "../components/nav.js";
+import { renderAccount } from "../components/nav.js";
 import { enterSel, changeList, renderSel, removeFromList } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, openPhotoLb, openDialog, dialogBody, afterWindow, closeDialog } from "../components/window.js";
@@ -12,18 +12,18 @@ import { isTracking, save } from "../core/save.js";
 import { D, G, MODE, NONE_OF_THEM, DEPARTMENTS, state, writeLocal, readLocal, ui } from "../core/state.js";
 import { brDate, daysUntil, todayISO, norm, utc } from "../helpers/format.js";
 import { departmentOf } from "../helpers/price-math.js";
-import { goInHA } from "../shared/go-to-panel.js";
+import { isEnding, restockEnd } from "../helpers/running-out.js";
 import * as icons from "../shared/icon-set.js";
-import { attrs, draw, desenhoSvg, asText, html, doMerge, keyedRow, keyedRows, nothing, chunks } from "../shared/lit.js";
+import { draw, desenhoSvg, asText, html, doMerge, keyedRow, keyedRows, nothing, chunks } from "../shared/lit.js";
 import { foldTxt, hasAll } from "./ai-memory.js";
-import { freeChip, freeOf, freeRow } from "./benefits.js";
+import { freeChip, freeOf } from "./benefits.js";
 import { itemFromList } from "./chat.js";
 import { CMP } from "./compare.js";
-import { goesOnList, renderHist, goesToHistory } from "./history.js";
+import { goesOnList, goesToHistory } from "./history.js";
 import { CHECK, INV_BEFORE, SELL, closedTop, icAg, renderList, setSELLUNDO, toastUndo } from "./list.js";
 import { IC_L, bought, asList, currentList, listObj, listsOn, listName, canPut, byBlocked } from "./lists.js";
-import { renderScreenOffers } from "./offers.js";
 import { openRepeat, restockDelete } from "./restock-form.js";
+import { renderToRestock } from "./to-restock.js";
 import { ITINERARY, limitWithout, purchaseList, renderItinerary } from "./route.js";
 import { asksAllergy, asksHome, asksPhotos, asksGenerics, asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGenericOp, renderLimitOp } from "./settings-extras.js";
 
@@ -51,14 +51,17 @@ export function consOf(name){
 }
 // De onde o item conta: o desde dele ou, no que veio do InventarIA, a compra anotada lá depois (o Dura até menos a duração), como o
 // repor_desde do servidor.
-function restockSince(r){
+export function restockSince(r){
   var c = r.origem === 'inventario' ? consOf(r.nome) : null;
   if (!c || !(c.dias > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(c.dura_ate || ''))) return r.desde;
   var account = new Date(utc(c.dura_ate) - c.dias * 86400000).toISOString().slice(0, 10);
   return account > r.desde && account <= todayISO() ? account : r.desde;
 }
+// O Já tenho «por mais uma semana» deixa o item quieto até o dia dito (o postponed do servidor)
+export function postponedTo(r){ return /^\d{4}-\d{2}-\d{2}$/.test(String(r.adiado || '')) && r.adiado > r.desde ? r.adiado : ''; }
 // de: contando deste dia, no lugar do desde do item. Quem levou 3 no lugar de 1 espera 3 vezes o intervalo (o times_of do servidor)
 export function restockUpcoming(r, src){
+  if (!src && postponedTo(r)) return r.adiado;
   var a = (src || restockSince(r)).split('-').map(Number), every = r.cada * (r.vezes || 1), d;
   if (r.unidade === 'mes' && every === Math.floor(every)){  // o mesmo dia do mês (ou o último dele: 31 de janeiro + 1 mês = 28 de fevereiro)
     d = new Date(Date.UTC(a[0], a[1] - 1 + every, 1));
@@ -67,18 +70,15 @@ export function restockUpcoming(r, src){
   return d.toISOString().slice(0, 10);
 }
 var UNIT_DAYS = {dia:1, semana:7, mes:30};
-export function restartRestock(r, day, times){ r.desde = day; r.vezes = times > 0 && times !== 1 ? Math.round(times * 1000) / 1000 : undefined; }
+export function restartRestock(r, day, times){ r.desde = day; r.adiado = undefined; r.vezes = times > 0 && times !== 1 ? Math.round(times * 1000) / 1000 : undefined; }
 // No Para repor do Agora, o vencido (de qualquer data), o do dia e o que vence em até 7 dias, como o Acabando no InventarIA; nunca antes de um dia
 // da contagem (o de 1 semana entra 6 dias antes, o de 1 dia só no dia), para o Já tenho e o Pôr na lista, que recomeçam de hoje, tirarem o item do
 // cartão. A mesma conta do repor_no_agora do servidor (o agora e o por_acabando do CorrerIA)
-function restockInNow(r){
-  var nxt = restockUpcoming(r);
-  return daysUntil(nxt) <= Math.min(7, daysUntil(nxt) - daysUntil(restockSince(r)) - 1);
-}
+export function restockInNow(r){ return isEnding(restockEnd(r)); }
 export function restockInNowList(){
   return state.reposicao.filter(restockInNow).toSorted(function(a, b){ return restockUpcoming(a).localeCompare(restockUpcoming(b)) || a.nome.localeCompare(b.nome, 'pt-BR'); });
 }
-function restockNowTxt(r){
+export function restockNowTxt(r){
   var nxt = restockUpcoming(r), n = daysUntil(nxt);
   return n < 0 ? 'Venceu em ' + brDate(nxt) : n === 0 ? 'Hora de repor' : n === 1 ? 'Repor amanhã' : 'Repor em ' + brDate(nxt);
 }
@@ -196,28 +196,10 @@ export function renderRestock(){
   });
   $('restock-source').hidden = !groups || !!RESTOCK_EDIT;  // Só na nova
   draw(html`<option value="">Escolher de outro módulo</option>${groups}`, $('restock-source'));
-  // Minha lista: o cartão Hora de repor. «na lista» é na lista aberta (com as listas prontas, a selecionada), e o Pôr na lista do que já está nela
-  // vira Tirar da lista
-  var occasion = restockInNowList(), photos = restockPhotos();
-  $('repAgora').hidden = !occasion.length;
-  $('restock-now-n').textContent = occasion.length + (occasion.length > 1 ? ' itens' : ' item');
-  // A linha diz quando (Venceu em, Hora de repor, Repor amanhã, Repor em) e, do InventarIA, tem a foto
-  draw(chunks(occasion.map(function(r){
-    return html`<li class="restock-turn">${restockNowRow('', restockPhotoOf(r, photos), r.nome, restockNowTxt(r))}${freeRow(r.nome)}<div
-      class="row-form">${selectPutButton({'data-rep-por':r.id}, inSelList(r.nome))}<button
-      type="button" class="ghost big" data-rep-tenho="${r.id}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>Já tenho</button></div></li>`;
-  })), $('restock-now-list'));
-  $('restock-now-all').hidden = occasion.filter(function(r){ return !inSelList(r.nome); }).length < 2;
-  renderInvNow(occasion); renderAccount();
-}
-// ----- O Pôr na lista dos dois cartões do Agora vai para a lista aberta na tela -----
-var IC_PUT = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`, IC_REMOVE = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MINUS)}</svg>`;
-// De contorno também no Pôr na lista, como o Já tenho; o verde é do botão principal de um cartão, e aqui cada linha tem o seu
-function selectPutButton(attr, na){
-  return html`<button type="button" class="ghost big" ${attrs(attr)} aria-pressed="${na}">${na ? html`${IC_REMOVE}Tirar da lista` : html`${IC_PUT}Pôr na lista`}</button>`;
+  renderToRestock(); renderAccount();
 }
 // está na lista aberta (com as listas prontas, na selecionada, e o comprado nesta rodada não conta)
-function inSelList(name){
+export function inSelList(name){
   var i = itemFromList(name); if (i < 0) return false;
   var it = state.lista[i], a = currentList();
   return !listsOn() || (asList(it, a) && !bought(it, a));
@@ -243,7 +225,7 @@ function removeFromSel(name){
   else goesToHistory(state.lista.splice(i, 1));
 }
 // o Pôr na lista ou o Tirar da lista de uma linha, com o Desfazer (que desfaz também o recomeço da Reposição)
-function putOrRemove(name, onPut){
+export function putOrRemove(name, onPut){
   var na = inSelList(name);
   if (!na && !canPut()){ toast(byBlocked()); return; }
   changeList(function(){
@@ -253,7 +235,7 @@ function putOrRemove(name, onPut){
   });
 }
 // o Pôr todos na lista: só os que faltam na lista aberta
-function putAll(names, onPut){
+export function putAll(names, onPut){
   var stillMissing = names.filter(function(n){ return !inSelList(n); });
   if (!stillMissing.length) return;
   if (!canPut()){ toast(byBlocked()); return; }
@@ -267,7 +249,7 @@ function putAll(names, onPut){
 export function invRunningOut(occasion){
   if (!state.repor.inventario) return [];
   var until = new Date(utc(todayISO()) + 7 * 86400000).toISOString().slice(0, 10), already = {};
-  arr(occasion).forEach(function(r){  // Também com outro nome lá
+  arr(occasion).concat(state.reposicao.filter(postponedTo)).forEach(function(r){  // Também com outro nome lá; o adiado pelo Já tenho fica quieto
     var c = r.origem === 'inventario' ? consOf(r.nome) : null;
     already[norm(r.nome)] = true; if (c) already[norm(c.nome)] = true;
   });
@@ -277,30 +259,6 @@ export function invRunningOut(occasion){
     if (!k || already[k] || seenItems[k] || !/^\d{4}-\d{2}-\d{2}$/.test(String(c.dura_ate || '')) || c.dura_ate > until) return false;
     seenItems[k] = true; return true;
   }).toSorted(function(a, b){ return a.dura_ate.localeCompare(b.dura_ate) || a.nome.localeCompare(b.nome, 'pt-BR'); });
-}
-function invRunsOutTxt(until){
-  var n = daysUntil(until);
-  return n < 0 ? 'Acabou em ' + brDate(until) : n === 0 ? 'Acaba hoje' : n === 1 ? 'Acaba amanhã' : 'Acaba em ' + brDate(until);
-}
-function renderInvNow(occasion){
-  var cs = invRunningOut(occasion);
-  $('invAgora').hidden = !cs.length;
-  $('inventory-now-n').textContent = cs.length + (cs.length > 1 ? ' itens' : ' item');
-  // A foto do consumível, como na Reposição, e o toque na linha (fora do botão) abre a ficha dele no InventarIA, pelo painel do Home
-  // Assistant (<painel>/i/<id>, o InventarIA); fora do Home Assistant (no exemplo), sem o toque
-  var dashboard = MODE === 'addon' && RESTOCK_F && RESTOCK_F.inventario && /^\/app\/[a-z0-9_]{3,80}$/.test(String(RESTOCK_F.inventario.painel || '')) ? RESTOCK_F.inventario.painel : '';
-  draw(chunks(cs.map(function(c){
-    var ab = dashboard && c.id ? dashboard + '/i/' + encodeURIComponent(c.id) : '';
-    return html`<li class="restock-turn">${restockNowRow(ab, c.foto && !RESTOCK_PHOTO_FAILED[c.foto] ? String(c.foto) : '', c.nome, invRunsOutTxt(c.dura_ate))}<div
-      class="row-form">${selectPutButton({'data-inv-por':c.nome}, inSelList(c.nome))}</div></li>`;
-  })), $('inventory-now-list'));
-  $('inventory-now-all').hidden = cs.filter(function(c){ return !inSelList(c.nome); }).length < 2;
-}
-// a parte da linha com a foto, o nome e o quando; com `ab`, um link que abre a ficha no outro app (goInHA)
-function restockNowRow(ab, ft, name, txt){
-  var inside = html`${ft ? html`<img class="restock-photo" src="api/reposicao/foto?id=${encodeURIComponent(ft)}" alt="" width="56" height="56" loading="lazy" decoding="async" data-foto="${ft}">` : ''}<span
-    class="restock-txt"><b>${name}</b><small>${txt}</small></span>`;
-  return ab ? html`<a class="restock-ln" href="${ab}" target="_top" title="Abrir no InventarIA">${inside}</a>` : html`<div class="restock-ln">${inside}</div>`;
 }
 export function restockOf(id){ return state.reposicao.filter(function(r){ return r.id === id; })[0]; }
 // Mais › Reposição com o Procurar e o Abrir tudo no alto, o Agrupar por (Categoria, Quando repor, De onde veio, Nenhum por último; ui.repAgrupar) e
@@ -381,7 +339,7 @@ export function restockPhotos(){
   return m;
 }
 // A foto da linha, pelo id guardado no item (e, sem ele, pelo nome, como antes)
-function restockPhotoOf(r, photos){
+export function restockPhotoOf(r, photos){
   if (r.origem !== 'inventario') return '';
   return r.foto && !RESTOCK_PHOTO_FAILED[r.foto] ? String(r.foto) : photos[norm(r.nome)] || '';
 }
@@ -592,34 +550,6 @@ $('restock-items').addEventListener('contextmenu', function(e){
   if (navigator.vibrate) navigator.vibrate(12);
   enterSel(b.dataset.rep, true);
 });
-$('restock-now-list').addEventListener('click', function(e){
-  var by = e.target.closest('[data-rep-por]'), iHave = e.target.closest('[data-rep-tenho]');
-  var r = restockOf(by ? by.dataset.repPor : iHave ? iHave.dataset.repTenho : ''); if (!r) return;
-  // O Pôr na lista recomeça a contagem (o item sai do cartão); o Tirar da lista, não
-  if (by){ putOrRemove(r.nome, function(){ restartRestock(r, todayISO()); }); return; }
-  restartRestock(r, todayISO());
-  save('"' + r.nome + '" volta ' + restockWhenTxt(r));
-  renderList(); renderScreenOffers(); renderHist(); renderSide(); renderRestock();
-});
-$('restock-now-all').addEventListener('click', function(){
-  var occasion = restockInNowList();
-  putAll(occasion.map(function(r){ return r.nome; }), function(n){ occasion.forEach(function(r){ if (r.nome === n) restartRestock(r, todayISO()); }); });
-});
-$('inventory-now-list').addEventListener('click', function(e){
-  var a = e.target.closest('a.restock-ln');
-  if (a){ if (!e.ctrlKey && !e.metaKey && !e.shiftKey && goInHA(a.getAttribute('href'))) e.preventDefault(); return; }
-  var b = e.target.closest('[data-inv-por]'); if (b) putOrRemove(b.dataset.invPor);
-});
-$('inventory-now-all').addEventListener('click', function(){
-  putAll(invRunningOut(restockInNowList()).map(function(c){ return c.nome; }));
-});
-['restock-now-list', 'inventory-now-list'].forEach(function(id){  // a foto que não veio sai, como na Reposição
-  $(id).addEventListener('error', function(e){
-    var im = e.target;
-    if (im && im.classList && im.classList.contains('restock-photo')){ RESTOCK_PHOTO_FAILED[im.dataset.foto] = true; paintLater(renderRestock); }
-  }, true);
-});
-
 // ===== Lojas =====
 // loja que a busca achou perto, mas sem nenhum preço (nem oferta, nem item da lista)
 // as lojas do raio que a última busca deixou sem preço nenhum

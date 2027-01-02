@@ -1,12 +1,13 @@
 """A Minha lista junto com a lista do Home Assistant."""
 import threading
 import time
+from datetime import datetime, timedelta
 
 from ai import usage
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import home_assistant, inventory, sensors
-from services import fuel, generics, item_record, notices, purchase_record, restock, shopping_list
+from services import fuel, generics, item_record, notices, purchase_record, restock, running_out, shopping_list
 import settings
 import state
 from shared.text_sizes import NAME
@@ -152,6 +153,7 @@ def _sync_list():
     pending_items = {text.norm(_ha_name(i)) for i in items if i.get("status") == "needs_action"}
     ha_name = {text.norm(_ha_name(i)): i.get("uid") or i.get("summary") for i in items if i.get("status") == "needs_action"}
     did_send = 0
+    tomorrow = (datetime.strptime(today, "%Y-%m-%d") + timedelta(days=1)).date().isoformat()
     current0 = {text.norm(config.name_of_item(i)) for i in cfg.get("lista") or [] if isinstance(i, dict)}
     # O que saiu da Minha lista (Tirar da lista, Limpar) sai da lista do HA; o Comprei de hoje a conclui lá
     for k in sorted(sent - current0):
@@ -185,8 +187,8 @@ def _sync_list():
             pending_items.add(k)
             did_send += 1
         elif conf.get("enviar_acabando", True):
-            days, expected = shopping_list.pace_info(item)
-            if days is not None and days <= 1 and status["acabando"].get(k) != expected:
+            expected = (running_out.item_end(cfg, item) or {}).get("quando")
+            if expected and expected <= tomorrow and status["acabando"].get(k) != expected:
                 home_assistant.ha_api("POST", "/services/todo/add_item", {"entity_id": ent, "item": name})
                 status["acabando"][k] = expected
                 status["de_la"].pop(k, None)

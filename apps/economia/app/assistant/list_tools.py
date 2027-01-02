@@ -7,7 +7,7 @@ from assistant import common
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import allergy, at_home, cheapest, generics, item_record, offers, popular_pharmacy, price_history, purchase_record, restock, shopping_list, spending, tastes
+from services import allergy, at_home, cheapest, generics, item_record, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, shopping_list, spending, tastes
 from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -211,36 +211,21 @@ def _paid_txt(total, price, n, weight, store):
 
 
 def _tool_put_running_low(a, cfg, of, cons=None):
-    """O Pôr todos na lista dos cartões Para repor e Acabando no InventarIA, de uma vez: o que está para repor (restock_in_now) e ainda não
-    está na lista e os consumíveis que acabaram ou acabam em até 7 dias, na lista dita ou na padrão (o _tool_put de cada um). `cons`: os
-    consumíveis lidos fora da cfg_lock; o diário guarda os nomes (`_nomes`, `_repor`), para refazer sem ler o InventarIA de novo."""
+    """O Pôr todos na lista do cartão Para repor: tudo o que está acabando (running_out) e não está na lista dita, ou na padrão. A contagem da Reposição só
+    recomeça na compra. `cons`: os consumíveis do InventarIA, lidos fora da cfg_lock."""
     src = text.norm(str(a.get("de") or "tudo"))
     if src not in ("tudo", "reposicao", "inventario"):
         raise schema.ToolError("de vale tudo, reposicao ou inventario.")
-    target, today = shopping_list._ready_list(a, cfg), dates.today_br()
-    if isinstance(a.get("_nomes"), list):  # refeito pelo diário, na configuração de uma página com a revisão anterior
-        names, restock_item = [str(x) for x in a["_nomes"]], {str(x) for x in a.get("_repor") or []}
-    else:
-        na = restock._names_in_list(cfg, target)
-        occasion = sorted((r for r in restock.restock_items(cfg) if restock.restock_in_now(r, today)), key=lambda r: (restock.restock_next(r), text.norm(r["nome"])))
-        rep = [r for r in occasion if text.norm(r["nome"]) not in na] if src != "inventario" else []
-        skips = na | (restock._turn_names(occasion) if src == "tudo" else set())
-        inv = [c for c in restock.running_out_consumables(cfg, cons) if text.norm(c["nome"]) not in skips] if src != "reposicao" else []
-        names, restock_item = [], {r["id"] for r in rep if r.get("id")}
-        for n in [r["nome"] for r in rep] + [c["nome"] for c in inv]:
-            if text.norm(n) not in {text.norm(x) for x in names}:
-                names.append(n)
+    target = shopping_list._ready_list(a, cfg)
+    on_list, source = restock._names_in_list(cfg, target), {"reposicao": ("reposicao",), "inventario": ("inventario",)}.get(src, ("reposicao", "inventario", "ritmo"))
+    names = [x["nome"] for x in running_out.running_out(cfg, cons) if x["de"] in source and text.norm(x["nome"]) not in on_list]
     if not names:
         where = {"reposicao": "para repor", "inventario": "acabando no InventarIA"}.get(src, "para repor nem acabando no InventarIA")
         return f"Nada {where} fora da lista" + (f' {target["nome"]}' if target else "") + ".", None
     for n in names:
         _tool_put(dict({"produto": n}, **({"lista": target["nome"]} if target else {})), cfg, of)
-    for r in restock.restock_items(cfg):
-        if r.get("id") in restock_item:
-            restock.restart(r, today)
-    args = dict({"de": src, "_nomes": names, "_repor": sorted(restock_item)}, **({"lista": target["nome"]} if target else {}))
     return (f'Pus {len(names)} {"item" if len(names) == 1 else "itens"} na lista' + (f' {target["nome"]}' if target else "") + ": " + ", ".join(names)
-            + ". O preço vem na próxima busca do EconomIA."), common._redoes("por_acabando", args, f"{len(names)} itens")
+            + ". O preço vem na próxima busca do EconomIA."), {"tipo": "novo", "produto": f"{len(names)} itens"}
 
 
 def _tool_change(a, cfg, of):

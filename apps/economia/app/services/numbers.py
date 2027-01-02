@@ -4,7 +4,7 @@ import os
 from services import charts_economia as charts
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
-from services import ethanol, fuel, price_history, restock, spending
+from services import ethanol, fuel, price_history, restock, running_out, spending
 from services.number_options import number
 import settings
 from stores import names
@@ -53,8 +53,8 @@ def charts_data(cfg=None, of=None, today=None):
             purchases.setdefault(text.norm(config.name_of_item(i)), set()).update(c for c in i.get("compras") or [] if dates.data_ok(c))
     items, _ = export.list_data(cfg, of)
     in_list = {text.norm(i["produto"]) for i in items}
-    time = sum(1 for r in restock.restock_items(cfg) if restock.restock_next(r) <= today and text.norm(r["nome"]) not in in_list)
-    occasion = sum(1 for r in restock.restock_items(cfg) if restock.restock_in_now(r, today))  # Os do Para repor do Agora, para o Relatório
+    ending = [x for x in running_out.running_out(cfg, today=today) if x["de"] != "ritmo"]  # os do Para repor do Agora
+    time, occasion = sum(1 for x in ending if x["quando"] <= today and text.norm(x["nome"]) not in in_list), len(ending)
     item_list = [{"produto": i["produto"], **({**{k: i["mais_barato"][k] for k in ("loja", "visto") if i["mais_barato"].get(k)}, "preco": money.unit_price(i["mais_barato"], i["quantidade"])} if i.get("mais_barato") else {})}
              for i in items]
     paid_items, price_values = data_files.read_json(spending.PAID_ALL, {}) or {}, data_files.read_json(price_history.DAY_PRICES, {}) or {}

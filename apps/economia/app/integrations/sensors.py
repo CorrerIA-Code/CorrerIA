@@ -3,14 +3,13 @@ import json
 import threading
 import time
 import urllib.request
-from datetime import datetime, timedelta
 
 from services import charts_economia as charts
 from ai import usage
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import home_assistant
-from services import ethanol, fuel, numbers, offers, official_tables, options, restock, tastes
+from services import ethanol, fuel, numbers, offers, official_tables, options, running_out, tastes
 import settings
 from shared import sensor_lists
 
@@ -58,21 +57,18 @@ def list_states(cfg=None, of=None):
 
 
 def restock_time_state(cfg, today=None):
-    """Os itens da Reposição na hora de repor que não estão na lista, a mesma conta do hora_de_repor do indicadores: o número no estado;
-    itens (nome e desde quando), o mais antigo primeiro; proximos_7_dias (nome e quando), os que voltam na semana (no Agora da tela, eles
-    entram no Para repor)."""
+    """O que já acabou e não está na lista, pela Reposição e pelo InventarIA (running_out), a mesma conta do hora_de_repor do indicadores: o número no
+    estado; itens (nome e desde quando), o mais antigo primeiro; proximos_7_dias (nome e quando), os que acabam na semana."""
     today = today or dates.today_br()
-    until = (datetime.strptime(today, "%Y-%m-%d") + timedelta(days=7)).date().isoformat()
     in_list = {text.norm(config.name_of_item(i)) for i in cfg.get("lista") or [] if config.name_of_item(i)}
     hour, nxt = [], []
-    for r in sorted(restock.restock_items(cfg), key=lambda r: (restock.restock_next(r), text.norm(r["nome"]))):
-        when = restock.restock_next(r)
-        if text.norm(r["nome"]) in in_list or when > until:
+    for x in running_out.running_out(cfg, today=today):
+        if text.norm(x["nome"]) in in_list:
             continue
-        if when <= today:
-            hour.append({"nome": r["nome"], "desde": when})
+        if x["quando"] <= today:
+            hour.append({"nome": x["nome"], "desde": x["quando"]})
         else:
-            nxt.append({"nome": r["nome"], "quando": when})
+            nxt.append({"nome": x["nome"], "quando": x["quando"]})
     return {"state": len(hour), "attributes": {
         "friendly_name": "EconomIA: hora de repor", "icon": "mdi:cart-arrow-down" if hour else "mdi:cart-check",
         "unit_of_measurement": "itens", "state_class": "measurement", "itens": hour, "proximos_7_dias": nxt}}

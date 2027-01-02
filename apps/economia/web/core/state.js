@@ -1,4 +1,5 @@
 /* O estado da tela e o que se guarda no aparelho. */
+import { html } from "../shared/lit.js";
 import flyers from "../../app/tables/flyer-sites.json";
 import stores from "../../app/tables/stores.json";
 import { daysEach } from "../components/custom-field.js";
@@ -8,7 +9,6 @@ import { STOCK_ID, otherStock } from "../helpers/price-math.js";
 import { cardsOnly } from "../screens/charts.js";
 import { qtyOf } from "../screens/compare.js";
 import { storeKey } from "../screens/stores.js";
-import { html } from "../shared/lit.js";
 import { NAME } from "../shared/text-sizes.js";
 import { EX, arr } from "./boot.js";
 import { COPY_NUMBERS, FREE_NUMBERS, HISTORY_NUMBERS, VOICE_NUMBERS } from "../shared/number-field.js";
@@ -214,6 +214,7 @@ export function normalizes(c){
         desde:/^\d{4}-\d{2}-\d{2}$/.test(String(x.desde || '')) ? String(x.desde) : todayISO()};
       if (x.origem === 'cronologia' || x.origem === 'inventario') r.origem = x.origem;
       if (Number(x.vezes) > 0 && Number(x.vezes) <= 999 && Number(x.vezes) !== 1) r.vezes = Number(x.vezes);  // por quantos intervalos a última compra dura
+      if (/^\d{4}-\d{2}-\d{2}$/.test(String(x.adiado || ''))) r.adiado = String(x.adiado);  // o Já tenho por mais uma semana ou um mês
       if (x.origem === 'inventario' && /^[A-Za-z0-9_-]{1,64}$/.test(String(x.foto || ''))) r.foto = String(x.foto);  // O id do consumível
       return r;
     }),

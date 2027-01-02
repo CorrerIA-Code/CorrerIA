@@ -1,12 +1,12 @@
 """Ferramentas: a Reposição e o Agora."""
 import json
 import secrets
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from assistant import common
 from data import config, export
 from helpers import dates, money, text_economia as text
-from services import popular_pharmacy, restock
+from services import popular_pharmacy, restock, running_out
 from assistant import schema
 
 NOW_MAX = 40  # as linhas do agora: cada quadro do CorrerIA mostra só um tipo, e poucas esconderiam as dele
@@ -23,26 +23,17 @@ def _tool_now(a, cfg, of):
     # «já está na lista» é na lista em que a IA põe (com as listas prontas, a padrão), como o Agora da tela faz com a lista aberta; e os consumíveis
     # do InventarIA que acabaram ou acabam em até 7 dias (o cartão Acabando no InventarIA)
     in_target = restock._names_in_list(cfg, config.default_list(cfg) if restock.enabled_lists(cfg) else None)
-    items, occasion = [], set()
+    items = []
     cons = restock._stored_consumables() if restock.restock_enabled(cfg, "inventario") else []  # Antes do Para repor, que conta da compra de lá
-    # O Para repor da tela (restock_in_now): o vencido, o do dia e o que vence em até 7 dias, o mais atrasado primeiro
-    for r in sorted(restock.restock_items(cfg), key=lambda r: (restock.restock_next(r), text.norm(r["nome"]))):
-        nxt = restock.restock_next(r)
-        k = text.norm(r["nome"])
-        if restock.restock_in_now(r, today):
-            occasion |= restock._turn_names([r])
-            they_ask += k not in goes
-            if k not in in_target:
-                items.append({"texto": r["nome"], "detalhe": restock._restock_when_txt(nxt, today) + (" · já em outra lista" if k in goes else ""),
-                              **({"tom": "hoje"} if nxt <= today else {}), "tipo": "repor"})
-    for c in restock.running_out_consumables(cfg, cons):
-        k = text.norm(c["nome"])
-        if k not in occasion:
-            occasion.add(k)
-            they_ask += k not in goes
-            if k not in in_target:
-                items.append({"texto": c["nome"], "detalhe": restock._runs_out_txt(c["dura_ate"], today) + " no InventarIA" + (" · já em outra lista" if k in goes else ""),
-                              **({"tom": "hoje"} if c["dura_ate"] <= today else {}), "tipo": "inventario"})
+    for x in running_out.running_out(cfg, cons):  # o cartão Para repor da tela; o que acaba pelo ritmo já é um item da lista
+        if x["de"] == "ritmo":
+            continue
+        k, elsewhere = text.norm(x["nome"]), ""
+        they_ask += k not in goes
+        if k not in in_target:
+            elsewhere = " · já em outra lista" if k in goes else ""
+            when = restock._restock_when_txt(x["quando"], today) if x["de"] == "reposicao" else restock._runs_out_txt(x["quando"], today) + " no InventarIA"
+            items.append({"texto": x["nome"], "detalhe": when + elsewhere, **({"tom": "hoje"} if x["quando"] <= today else {}), "tipo": "repor" if x["de"] == "reposicao" else "inventario"})
     seen_items = set()
     for i in (export.list_data(cfg, of)[0] if in_list else []):
         if text.norm(i["produto"]) in seen_items:
@@ -77,18 +68,18 @@ def _tool_restocking(a, cfg, of):
     cons = restock._stored_consumables() if restock.restock_enabled(cfg, "inventario") else []
     items = sorted(restock.restock_items(cfg), key=lambda r: (restock.restock_next(r), text.norm(r["nome"])))
     na = restock._names_in_list(cfg, config.default_list(cfg) if restock.enabled_lists(cfg) else None)
-    occasion = [r for r in items if restock.restock_in_now(r, today)]
-    missing = sum(1 for r in occasion if text.norm(r["nome"]) not in na)
+    ending = running_out.running_out(cfg, cons)
+    missing = sum(1 for x in ending if x["de"] == "reposicao" and text.norm(x["nome"]) not in na)
     rows = [f"Reposição ({len(items)} {'item' if len(items) == 1 else 'itens'}; {missing} para repor)."] if items else ["A Reposição está vazia."]
     free_of_charge = popular_pharmacy.home_free_stuff(cfg)
     for r in items:
         src = {"cronologia": " (remédio do CronologIA)", "inventario": " (consumível do InventarIA)"}.get(r.get("origem"), "")
         g = popular_pharmacy.free_txt(free_of_charge.get(text.norm(r["nome"])))
         rows.append(f'- {r["nome"]}{src}: {restock._restock_every(r)}; ' + _restock_status(r, today, na) + (f"; {g}" if g else ""))
-    outside = na | restock._turn_names(occasion)
-    inv = [c for c in restock.running_out_consumables(cfg, cons) if text.norm(c["nome"]) not in outside]
-    if inv:
-        rows.append(f"Acabando no InventarIA ({len(inv)}): " + ", ".join(f'{c["nome"]} ({restock._runs_out_txt(c["dura_ate"], today)})' for c in inv) + ".")
+    for source, title in (("inventario", "Acabando no InventarIA"), ("ritmo", "Acabando pelo ritmo das compras, já na lista")):
+        found = [x for x in ending if x["de"] == source and (source == "ritmo" or text.norm(x["nome"]) not in na)]
+        if found:
+            rows.append(f"{title} ({len(found)}): " + ", ".join(f'{x["nome"]} ({restock._runs_out_txt(x["quando"], today)})' for x in found) + ".")
     return "\n".join(rows)
 
 
@@ -132,9 +123,15 @@ def _tool_restock_days(a, cfg, of):
 
 
 def _tool_restocked(a, cfg, of):
+    """O Já tenho da tela. por_mais_dias: o que há dura mais esses dias, e a contagem só volta a falar no dia; sem ele, está cheio, e ela recomeça."""
     r = restock._restock_one(cfg, common._arg_text(a, "item"))
-    today = dates.today_br()
-    if r["desde"] == today and restock.times_of(r) == 1:
+    today, more = dates.today_br(), a.get("por_mais_dias")
+    if more is not None:
+        if isinstance(more, bool) or not isinstance(more, int) or not 1 <= more <= 365:
+            raise schema.ToolError("por_mais_dias vale de 1 a 365.")
+        r["adiado"] = (datetime.strptime(today, "%Y-%m-%d") + timedelta(days=more)).date().isoformat()
+        return f'{r["nome"]}: dura mais {more} {"dia" if more == 1 else "dias"}; volta em {dates.br_date(r["adiado"])}.', {"tipo": "repor", "produto": r["nome"], "item": dict(r)}
+    if r["desde"] == today and restock.times_of(r) == 1 and not restock.postponed(r):
         return f'A contagem de {r["nome"]} já começou hoje: volta em {dates.br_date(restock.restock_next(r))}.', None
     restock.restart(r, today)
     return f'{r["nome"]}: a contagem recomeçou hoje; volta em {dates.br_date(restock.restock_next(r))}.', {"tipo": "repor", "produto": r["nome"], "item": dict(r)}

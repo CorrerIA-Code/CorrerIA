@@ -1,4 +1,6 @@
 /* A barra lateral e a de baixo. */
+import { toRestock } from "../screens/to-restock.js";
+import { daysLeft } from "../helpers/running-out.js";
 import { searchPrice } from "../api/search.js";
 import { $, brl } from "../core/boot.js";
 import { MORE_SIDE, VERSION, openMore, goTo } from "../core/navigation.js";
@@ -13,7 +15,7 @@ import { RES_OPEN, groupList, listGroups, renderList, summaryPrice } from "../sc
 import { qtyOf } from "../screens/compare.js";
 import { bought, currentList, inCurrentList } from "../screens/lists.js";
 import { NOTHING_FOUND } from "../screens/offers.js";
-import { invRunningOut, restockInNowList, willBuy } from "../screens/restock.js";
+import { willBuy } from "../screens/restock.js";
 import { asksGenerics } from "../screens/settings-extras.js";
 import { openSection } from "../screens/speak.js";
 import * as icons from "../shared/icon-set.js";
@@ -47,8 +49,9 @@ function applySideSearch(){
 function itemsToBuy(){
   var opened = currentList();
   return state.lista.map(function(it, i){ return {it:it, i:i, r:pace(it)}; })
+    .map(function(x){ x.fim = daysLeft(x.it, x.r); return x; })
     .filter(function(x){ return inCurrentList(x.it) && !bought(x.it, opened); })
-    .sort(function(a, b){ var x = a.r.dias == null ? 9999 : a.r.dias, y = b.r.dias == null ? 9999 : b.r.dias; return x - y || a.i - b.i; });
+    .sort(function(a, b){ return (a.fim == null ? 9999 : a.fim) - (b.fim == null ? 9999 : b.fim) || a.i - b.i; });
 }
 // o toque num item da barra lateral: o Agora, com o cartão e o grupo dele abertos, o item no meio da tela, piscando
 export function goToItem(k){
@@ -116,8 +119,7 @@ export function renderSide(){
 // As linhas do Para repor e do Acabando no InventarIA que faltam pôr na lista. O servidor faz a mesma conta (o precisam_de_atencao da ferramenta
 // agora do CorrerIA)
 function needActionItems(){
-  var occasion = restockInNowList();
-  return occasion.concat(invRunningOut(occasion)).filter(function(x){ return !willBuy(x.nome); }).length;
+  return toRestock().filter(function(x){ return !willBuy(x.nome); }).length;
 }
 export function renderAccount(){
   if (!state) return;

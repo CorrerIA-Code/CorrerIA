@@ -1,4 +1,5 @@
 /* A tela Agora. */
+import { isRunningOut } from "../helpers/running-out.js";
 import { appliesFolds } from "../components/folds.js";
 import { SEARCHED_ONES } from "../components/nav.js";
 import { openAdd } from "../components/window.js";
@@ -26,7 +27,7 @@ function opportunities(){
     var x = {n:qtyOf(it)}, p = pricesOf(it.produto, x.n), r = pace(it), mt = p.length ? bestSize(it, r, p) : null;
     // Como no cartão do item, nunca contra um parecido
     if (p.length > 1 && !p[1].parecido){ first.push({x:x, y:p[0]}); second.push({x:x, y:p[1]}); }
-    if (r.dias != null && r.dias <= 3){ o.acabando++; o.acabandoNomes.push(shortName(it.produto)); }
+    if (isRunningOut(it, r)){ o.acabando++; o.acabandoNomes.push(shortName(it.produto)); }
     if (mt && mt.economia > 0) o.tam.push({nome:shortName(it.produto), e:mt.economia});
   });
   o.total = Math.max(0, sumOf(orderLines(second)) - sumOf(orderLines(first)));  // em relação à segunda opção de cada item

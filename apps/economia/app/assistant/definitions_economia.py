@@ -121,8 +121,8 @@ CORRERIA_TOOLS = [
                      ["produto"])},
     # O Pôr todos na lista dos cartões Para repor e Acabando no InventarIA do Agora
     {"nome": "por_acabando", "titulo": "Pôr na lista o que está acabando", "grava": True, "apaga": False,
-     "descricao": "Põe na lista de compras, de uma vez, o que a Reposição tem para repor, vencido ou que vence em até 7 dias (a "
-                  "contagem da Reposição recomeça de hoje), e os consumíveis do InventarIA que acabaram ou acabam em até 7 dias. O que já está na lista fica como está. Com as listas "
+     "descricao": "Põe na lista de compras, de uma vez, o que acabou ou acaba em até 7 dias: o da Reposição, os consumíveis do "
+                  "InventarIA e o que o ritmo das compras diz. A contagem da Reposição só recomeça na compra. O que já está na lista fica como está. Com as listas "
                   "prontas ligadas, se não disser qual lista, entra na lista padrão: não pergunte qual.",
      "entrada": schema._obj({"de": {"type": "string", "enum": ["tudo", "reposicao", "inventario"],
                              "description": "tudo (sem dizer), só a Reposição (reposicao) ou só os consumíveis do InventarIA (inventario)."},
@@ -172,9 +172,10 @@ CORRERIA_TOOLS = [
                       "dias": {"type": "integer", "minimum": -365, "maximum": 365, "description": "Quantos dias a mais (positivo) ou a menos (negativo)."}},
                      ["item", "dias"])},
     {"nome": "reposto", "titulo": "Reposto", "grava": True, "apaga": False,
-     "descricao": "Recomeça de hoje a contagem de um item da Reposição (foi comprado, ou não acabou). Para pôr o item na "
-                  "lista de compras, use economia_por_na_lista.",
-     "entrada": schema._obj({"item": {"type": "string", "description": "O item, com o nome como está na Reposição (de economia_reposicao)."}}, ["item"])},
+     "descricao": "O Já tenho: a pessoa ainda tem um item da Reposição. Com por_mais_dias, ele dura mais esses dias e só volta a ser lembrado no dia "
+                  "(uma semana, 7; um mês, 30); sem isso, está cheio, e a contagem recomeça de hoje. Para pôr na lista de compras, use economia_por_na_lista.",
+     "entrada": schema._obj({"item": {"type": "string", "description": "O item, com o nome como está na Reposição (de economia_reposicao)."},
+                             "por_mais_dias": {"type": "integer", "description": "Por quantos dias ainda dura, de 1 a 365 (opcional)."}}, ["item"])},
     # O Ler com IA da lista (foto de uma lista escrita, de um bilhete, de um print), pelo CorrerIA. `anexo` diz ao CorrerIA que esta ferramenta
     # recebe o arquivo (ele manda em `anexo`, fora dos argumentos). Nada entra na lista: a IA de lá propõe.
     {"nome": "ler_arquivo", "titulo": "Ler foto da lista", "grava": False, "apaga": False, "anexo": ["image/jpeg", "image/png", "image/webp"],

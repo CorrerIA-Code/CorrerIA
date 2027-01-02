@@ -158,11 +158,12 @@ class InServer(RouteList):
         self.assertFalse(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], "acaba um dia antes da próxima")
         self.coffee([self.d(20)], rep=False)
         self.assertFalse(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], "sem a Reposição, não se sabe quanto dura")
-        for before, can_wait in ((43, False), (44, True)):  # comprado de 23 em 23 dias, a próxima é daqui a 3; de 24 em 24, daqui a 4
-            self.coffee([self.d(before), self.d(20)])
-            self.assertIs(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], can_wait, "quem acaba em até 3 dias não espera")
-        self.coffee([self.d(29), self.d(15)])
-        self.assertFalse(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], "pelo ritmo das compras, acaba amanhã")
+        self.coffee([self.d(43), self.d(20)])
+        self.assertTrue(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], "o A cada que alguém escreveu vale mais que o ritmo (93)")
+        cfg = self.S.load_config()
+        cfg["reposicao"][0]["desde"] = self.d(24)
+        self.S.write_config(cfg)
+        self.assertFalse(self.S.home_write_offs(self.S.load_config())["cafe pilao 500 g"]["esperar"], "quem está acabando não espera")
 
     def test_a_conta_e_guardada_ate_o_preco_mudar(self):
         S = self.S
@@ -183,7 +184,7 @@ class InServer(RouteList):
         S = self.S
         self.coffee([self.d(3)], origem="inventario", cada=10)
         read_data = {"itens": [{"nome": "Café Pilão 500 g", "dias": 30, "dura_ate": self.d(-8)}]}
-        with mock.patch.object(S, "_inv_read", return_value=read_data):
+        with mock.patch.object(S.inventory, "_inv_read", return_value=read_data), mock.patch.dict(S.inventory._INV_MEM, {"lido": {}}):
             self.assertTrue(S.home_write_offs(S.load_config())["cafe pilao 500 g"]["esperar"], "o Dura até de lá passa da próxima")
             read_data["itens"][0]["dura_ate"] = self.d(-2)
             self.assertFalse(S.home_write_offs(S.load_config())["cafe pilao 500 g"]["esperar"])

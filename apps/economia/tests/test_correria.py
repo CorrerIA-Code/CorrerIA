@@ -875,14 +875,15 @@ class Tools(Scenario):
              {"nome": "", "cada": 1}, {"id": "eeee5", "nome": "Sem data", "cada": 1}, "torto"]
 
     def test_reposicao(self):
-        self.assertEqual(self.uses("reposicao"), "A Reposição está vazia.")
+        self.assertEqual(self.uses("reposicao"), "A Reposição está vazia.\nAcabando pelo ritmo das compras, já na lista (1): Café Pilão 500 g (acaba hoje).")
         self.prepares(reposicao=json.loads(json.dumps(self.RESTOCK)))
         self.assertEqual(self.uses("reposicao").split("\n"), [
             "Reposição (4 itens; 2 para repor).",
             "- Filtro de água: a cada 6 meses; na hora de repor, desde 30/10/2026",
             "- Vitamina D (remédio do CronologIA): a cada 2 semanas; na hora de repor",
             "- Ração 15 kg: a cada 30 dias; volta em 19/11/2026",
-            "- Pilhas AA (consumível do InventarIA): a cada 30 dias; volta em 01/12/2026"])
+            "- Pilhas AA (consumível do InventarIA): a cada 30 dias; volta em 01/12/2026",
+            "Acabando pelo ritmo das compras, já na lista (1): Café Pilão 500 g (acaba hoje)."])
         self.assertEqual(self.S.load_config()["reposicao"], self.RESTOCK, "ler não grava nada")
 
     def test_1_144_0_a_reposicao_diz_o_mesmo_que_o_agora(self):
@@ -905,7 +906,7 @@ class Tools(Scenario):
             "- Sabonete: a cada 30 dias; volta em 10/11/2026",
             "Acabando no InventarIA (4): Vitamina D (acabou em 01/10), Pilhas AA (acabou em 25/10), Pasta de polir (acaba hoje), Esponja (acaba em 09/11)."])
         self.assertEqual(len(rows), 6, "o Agora mostra os mesmos 2 + 4")
-        self.assertTrue(text.startswith("Pus 6 itens na lista: Café, Detergente, Vitamina D, Pilhas AA, Pasta de polir, Esponja."), text)
+        self.assertTrue(text.startswith("Pus 6 itens na lista: Vitamina D, Pilhas AA, Café, Pasta de polir, Detergente, Esponja."), text)
         self.prepares(reposicao=[], lista=[], repor={"inventario": True})
         with self._cons([{"nome": "Esponja", "dura_ate": "2026-11-09"}]):
             self.assertEqual(self.uses("reposicao"), "A Reposição está vazia.\nAcabando no InventarIA (1): Esponja (acaba em 09/11).")
@@ -966,10 +967,10 @@ class Tools(Scenario):
             self.uses("agora")
         self.assertEqual(read.call_count, 1, "o CorrerIA relê o agora a cada minuto: o InventarIA, de 60 em 60 s")
         self.assertEqual([x for x in r["linhas"] if x["tipo"] != "compras"], [
-            {"texto": "Filtro de água", "detalhe": "venceu em 30/10", "tom": "hoje", "tipo": "repor"},
-            {"texto": "Vitamina D", "detalhe": "hora de repor", "tom": "hoje", "tipo": "repor"},
             {"texto": "Pilhas AA", "detalhe": "acabou em 25/10 no InventarIA", "tom": "hoje", "tipo": "inventario"},
+            {"texto": "Filtro de água", "detalhe": "venceu em 30/10", "tom": "hoje", "tipo": "repor"},
             {"texto": "Pasta de polir", "detalhe": "acaba hoje no InventarIA", "tom": "hoje", "tipo": "inventario"},
+            {"texto": "Vitamina D", "detalhe": "hora de repor", "tom": "hoje", "tipo": "repor"},
             {"texto": "Esponja", "detalhe": "acaba em 09/11 no InventarIA", "tipo": "inventario"}],
             "a Vitamina D na hora de repor uma vez só; o Fio dental já está na lista; o Sabão em pó acaba daqui a 8 dias")
         self.assertEqual(S._runs_out_txt("2026-11-03", TODAY), "acaba amanhã")
@@ -1043,17 +1044,17 @@ class Tools(Scenario):
                      historico=[{"produto": "Pilhas AA", "compras": ["2026-05-01"], "saiu": "2026-06-01"}])
         with self._cons():
             txt = self.uses("por_acabando")
-        self.assertEqual(txt, "Pus 5 itens na lista Semanal: Filtro de água, Vitamina D, Pilhas AA, Pasta de polir, Esponja. O preço vem na próxima busca do EconomIA.")
+        self.assertEqual(txt, "Pus 5 itens na lista Semanal: Pilhas AA, Filtro de água, Pasta de polir, Vitamina D, Esponja. O preço vem na próxima busca do EconomIA.")
         cfg = S.load_config()
         na = {i["produto"]: i.get("listas") for i in cfg["lista"]}
         self.assertEqual((na["Esponja"], na["Fio dental"], na["Pilhas AA"]), (["mes", "sem"], ["sem"], ["sem"]), "a Esponja da Mensal entra também na Semanal")
         self.assertEqual(next(i for i in cfg["lista"] if i["produto"] == "Pilhas AA")["compras"], ["2026-05-01"], "volta do histórico com as compras")
         self.assertEqual({r["nome"]: r["desde"] for r in cfg["reposicao"] if isinstance(r, dict) and r.get("id") in ("aaaa1", "cccc3", "bbbb2")},
-                         {"Filtro de água": TODAY, "Vitamina D": TODAY, "Ração 15 kg": "2026-10-20"}, "a contagem recomeça só do que entrou")
+                         {"Filtro de água": "2026-04-30", "Vitamina D": "2026-10-19", "Ração 15 kg": "2026-10-20"}, "a contagem só recomeça na compra (93)")
         with self._cons():
             self.assertEqual(self.uses("por_acabando"), "Nada para repor nem acabando no InventarIA fora da lista Semanal.")
-            self.assertEqual(self.uses("por_acabando", de="reposicao", lista="mensal"), "Nada para repor fora da lista Mensal.", "a contagem já recomeçou")
-            self.assertEqual(self.uses("por_acabando", de="inventario", lista="Mensal"), "Pus 4 itens na lista Mensal: Vitamina D, Pilhas AA, Pasta de polir, Fio dental. O preço vem na próxima busca do EconomIA.")
+            self.assertEqual(self.uses("por_acabando", de="reposicao", lista="mensal"), "Pus 2 itens na lista Mensal: Filtro de água, Vitamina D. O preço vem na próxima busca do EconomIA.")
+            self.assertEqual(self.uses("por_acabando", de="inventario", lista="Mensal"), "Pus 3 itens na lista Mensal: Pilhas AA, Pasta de polir, Fio dental. O preço vem na próxima busca do EconomIA.")
             self.assertEqual(self.uses("por_acabando", de="inventario", lista="Mensal"), "Nada acabando no InventarIA fora da lista Mensal.")
             with self.assertRaisesRegex(S.ToolError, "de vale tudo, reposicao ou inventario"):
                 self.uses("por_acabando", de="geladeira")

@@ -1,4 +1,5 @@
 /* A Lista. */
+import { daysLeft, isRunningOut } from "../helpers/running-out.js";
 import { backup, mergeThree } from "../api/server.js";
 import { IC_PICK } from "../components/icons.js";
 import { clearHighlight, itSearchTxt, itSearching, itError, itNothing } from "../components/nav.js";
@@ -37,13 +38,12 @@ export function renderList(){
   if (!GEN_WAIT) asksGenerics();
   renderLists(); renderRestock();  // O Hora de repor diz o que já está na lista
   var opened = currentList();
-  var allItems = state.lista.map(function(it, i){ var r = pace(it); return {it:it, i:i, r:r}; }).filter(function(x){ return inCurrentList(x.it); });
+  var allItems = state.lista.map(function(it, i){ var r = pace(it); return {it:it, i:i, r:r, fim:daysLeft(it, r)}; }).filter(function(x){ return inCurrentList(x.it); });
   var alreadyBought = allItems.filter(function(x){ return bought(x.it, opened); });
   renderBought(alreadyBought, opened);
   var items = allItems.filter(function(x){ return !bought(x.it, opened); })
     .sort(function(a, b){
-      var x = a.r.dias == null ? 9999 : a.r.dias, y = b.r.dias == null ? 9999 : b.r.dias;
-      return x - y || a.i - b.i;
+      return (a.fim == null ? 9999 : a.fim) - (b.fim == null ? 9999 : b.fim) || a.i - b.i;
     });
   renderSectorAdd();
   if (D) renderSync();  // A última busca some com a lista vazia
@@ -86,7 +86,7 @@ export function renderList(){
     return html`<button type="button" class="i-photo-btn" data-ver-foto="${src}" data-ver-tit="${prod}" aria-label="Ver foto de ${prod}" title="Ver foto maior"><img class="i-photo" src="${src}" alt="" width="48" height="48" loading="lazy" decoding="async" data-foto="${ft}"></button>`;
   };
   var card = function(x){
-    var N = qtyOf(x.it), p = pricesOf(x.it.produto, N), soon = x.r.dias != null && x.r.dias <= 3;
+    var N = qtyOf(x.it), p = pricesOf(x.it.produto, N), soon = isRunningOut(x.it, x.r);
     if (summarizedOne && !RES_OPEN[norm(x.it.produto)]) return briefRow(x, p, soon);
     var iBought = html`<button type="button" class="btn i-bought" data-comprei="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SHOPPING_BAG_CHECK)}</svg>Comprei hoje</button>`;
     // Só a quantidade e o Comprei hoje

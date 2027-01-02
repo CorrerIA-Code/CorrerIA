@@ -1,4 +1,5 @@
 /* O roteiro das compras. */
+import { isRunningOut } from "../helpers/running-out.js";
 import { errorMsg, toast } from "../api/server.js";
 import { IC_PICK, icPick } from "../components/icons.js";
 import { T_IC, groupIcons } from "../components/title-icons.js";
@@ -67,7 +68,7 @@ function routeItems(main, everything, without){
   var res = state.lista.filter(function(it){ return main ? toBuy(it) && leftToBuy(it, currentList()) : (!ls.length || asList(it, ls[0])) && leftToBuy(it, ls[0]); })
     .filter(function(it){ return arr(without).indexOf(norm(it.produto)) < 0; })
     .map(function(it){ var p = pricesOf(it.produto, qtyOf(it)), r = pace(it), es = choiceOf(it, p) || worthOf(it, p, r); return {it:it, r:r, p:es ? [es.y] : rightOnes(p), n:timesOf(it, es), auto:!!(es && es.auto)}; })
-    .filter(function(x){ return everything || state.roteiro.escopo !== 'acabando' || (x.r.dias != null && x.r.dias <= 7); });
+    .filter(function(x){ return everything || state.roteiro.escopo !== 'acabando' || isRunningOut(x.it, x.r); });
   return res;
 }
 // Cada item vai para onde a Minha lista diz que ele sai mais barato, entre as lojas desta combinação

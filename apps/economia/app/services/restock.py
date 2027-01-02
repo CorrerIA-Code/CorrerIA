@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from data import config
 from helpers import dates, text_economia as text
 from integrations import inventory, purchases
+from services import running_out
 from assistant import schema
 
 
@@ -65,12 +66,21 @@ def note_times(r, n):
 def restart(r, day, times=1):
     """A contagem recomeça do dia: a compra, o Já tenho e o Pôr na lista."""
     r["desde"] = day
+    r.pop("adiado", None)
     note_times(r, times)
+
+
+def postponed(r):
+    """Até quando o Já tenho «por mais uma semana» deixa o item quieto; "" sem isso."""
+    until = str(r.get("adiado") or "")
+    return until if dates.data_ok(until) and until > r["desde"] else ""
 
 
 def restock_next(r, since=None):
     """Quando o item volta: de onde ele conta (ou do desde pedido) mais o intervalo, tantas vezes quantas a compra trouxe; os meses pelo calendário (o
     mesmo dia, ou o último do mês)."""
+    if since is None and postponed(r):
+        return r["adiado"]
     d = datetime.strptime(since or restock_since(r), "%Y-%m-%d").date()
     every = r["cada"] * times_of(r)
     if r["unidade"] != "mes" or every != int(every):  # um mês e meio não tem dia no calendário: 45 dias
@@ -102,13 +112,8 @@ _STORED_CONS = {"t": 0.0, "itens": None}
 
 
 def restock_in_now(r, today):
-    """O item da Reposição entra no Para repor do Agora vencido (de qualquer data), no dia ou até RUNNING_OUT_DAYS dias antes, como o Acabando
-    no InventarIA. Nunca antes de um dia da contagem (o de 1 semana entra 6 dias antes; o de 1 dia, só no dia): assim o Já tenho e o Pôr
-    na lista, que recomeçam de hoje, tiram o item do cartão. Igual ao restock_in_now da tela."""
-    nxt = restock_next(r)
-    day = lambda s: datetime.strptime(s, "%Y-%m-%d").date()
-    leeway = min(RUNNING_OUT_DAYS, (day(nxt) - day(restock_since(r))).days - 1)
-    return nxt <= (day(today) + timedelta(days=leeway)).isoformat()
+    """O item da Reposição está acabando: vencido (de qualquer data), no dia ou até RUNNING_OUT_DAYS dias antes (running_out.is_ending)."""
+    return running_out.is_ending(running_out.of_restock(r), today)
 
 
 def _restock_when_txt(nxt, today):

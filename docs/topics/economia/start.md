@@ -25,7 +25,7 @@ A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops 
 
 A barra de baixo tem **Agora**, **Roteiro**, o **+**, **Ofertas** e **Mais**. No celular, arrastar para o lado troca de aba. O **Mais** tem **Lojas**, **Reposição**, **Combustíveis**, **Gráficos**, **Relatório**, **Configurações** e **Sobre**. As Configurações têm as abas **Integrações**, **Casa**, **Dados**, **Aparência** e **Opções**.
 
-O **número vermelho** do Agora conta o que está no **Para repor** e no **Acabando no InventarIA** e não está em nenhuma lista.
+O **número vermelho** do Agora conta o que está no **Para repor** e não está em nenhuma lista.
 
 ### No computador
 

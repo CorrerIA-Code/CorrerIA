@@ -46,9 +46,9 @@ export function pace(it){
   if (c.length < 2) return {txt:'Última compra em ' + brDate(c[0]) + '.', dias:null};
   var last = c[c.length - 1], spent = (utc(last) - utc(c[0])) / 86400000, media = Math.max(1, Math.round(spent / (c.length - 1)));
   var each = spent / c.slice(0, -1).reduce(function(s, d){ return s + takenOn(it, d); }, 0);
-  var days = daysUntil(total(last, Math.max(1, Math.round(each * takenOn(it, last)))));
+  var back = total(last, Math.max(1, Math.round(each * takenOn(it, last)))), days = daysUntil(back);
   var end = days < 0 ? 'já deve ter acabado' : days === 0 ? 'deve acabar hoje' : days === 1 ? 'deve acabar amanhã' : 'deve acabar em ' + days + ' dias';
-  return {txt:'Você compra a cada ~' + media + (media === 1 ? ' dia · ' : ' dias · ') + end, dias:days, media:media};
+  return {txt:'Você compra a cada ~' + media + (media === 1 ? ' dia · ' : ' dias · ') + end, dias:days, media:media, volta:back};
 }
 // Nada se compara entre setores (álcool de 30 ml da farmácia e galão de 5 L do atacado são compras diferentes). Cada item fica num setor: o
 // escolhido (mercado, farmácia ou pet shop) ou, sem escolha, o das lojas físicas em que ele mais aparece; as lojas online valem com qualquer um

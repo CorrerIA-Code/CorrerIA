@@ -95,6 +95,17 @@
 .restock-days-large > .restock-dg{padding:6px 8px}
 .restock-days-large > .restock-dg:disabled{opacity:.4;cursor:default}
 .restock-from{display:inline-block;margin-left:6px;font-size:13px;font-weight:500;color:var(--muted)}
+.on-list{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+#restock-now-list:empty + #restock-on-list .on-list{margin-top:0}
+.on-list > summary{display:flex;align-items:flex-start;gap:10px;cursor:pointer;list-style:none}
+.on-list > summary small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.on-list > summary > span{flex:1 1 auto;min-width:0}
+.on-list > summary > .b-ic{color:var(--accent-ink);margin-top:2px}
+.on-list-arrow{width:20px;height:20px;flex:none;align-self:center;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--muted);transition:transform .15s}
+.on-list[open] .on-list-arrow{transform:rotate(90deg)}
+.on-list > .rep-items{margin-top:12px}
+#restock-now-list:empty{display:none}
+.have-answers{display:grid;gap:8px}
 .restock-turn{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .restock-turn:first-child{border-top:0;padding-top:0}
 .restock-turn:last-child{padding-bottom:0}
