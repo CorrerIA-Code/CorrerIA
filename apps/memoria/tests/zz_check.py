@@ -1,4 +1,5 @@
-import os
+import os, subprocess
+print(subprocess.run('sudo apt-get install -y -qq pulseaudio >/dev/null 2>&1; pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink; pactl info | tail -4', shell=True, capture_output=True, text=True))
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
