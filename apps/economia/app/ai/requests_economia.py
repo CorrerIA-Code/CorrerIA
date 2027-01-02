@@ -116,7 +116,7 @@ def conversation_ai(web=False, photos=False):
     web, a do CorrerIA só vale quando ele pesquisa; senão, a padrão do Home Assistant."""
     if web or photos:
         ent = str(((config.load_config().get("ia") or {}).get("busca" if web else "fotos")) or "").strip()
-        if ent.startswith("ai_task.") or (photos and central_ai.is_central(ent)) or (web and central_ai.is_central(ent)):
+        if ent.startswith("ai_task.") or central_ai.is_central(ent):
             return ent
     conv = ai_conversation()
     return "" if web and central_ai.is_central(conv) and not hub_research(conv) else conv

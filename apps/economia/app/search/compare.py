@@ -7,7 +7,7 @@ from data import config, files as data_files
 from helpers import dates, money, text_economia as text
 from matching import item_name, size, vocabulary
 from search import answers, focused, queue, results, silent_stores, without_ai
-from services import food_rules, options
+from services import food_rules, offers, options
 import settings
 import state
 from stores import site_age
@@ -90,7 +90,7 @@ def hidden_offer(cfg, o):
     as ferramentas não falarem de oferta que ela não mostra."""
     cfg = cfg if isinstance(cfg, dict) else {}
     p = cfg.get("perfil") if isinstance(cfg.get("perfil"), dict) else {}
-    if (o.get("id") or f'{o.get("rede")}|{o.get("produto")}') in set(cfg.get("ocultas") or []):
+    if offers.offer_id(o) in set(cfg.get("ocultas") or []):
         return True
     if never_product(cfg, o.get("produto")):
         return True
