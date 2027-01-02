@@ -9,6 +9,20 @@ on:
   pull_request:
     paths: ["site/**", ".github/workflows/site.yml"]
   workflow_dispatch:
+    inputs: # os mesmos do tests.yml
+      time:
+        description: "A que horas da casa começar os testes da entrada e das telas, como 23:50 (vazio: a de agora)"
+        default: ""
+      zone:
+        description: "O fuso da casa (só com a hora)"
+        default: "America/Sao_Paulo"
+      each:
+        description: "Voltar a essa hora antes de cada teste"
+        type: boolean
+        default: false
+      browser:
+        description: "As telas noutro navegador: firefox ou webkit (vazio: o Chromium)"
+        default: ""
 
 permissions:
   contents: read
@@ -29,17 +43,35 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.15"
-      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: pip install playwright && python -m playwright install --with-deps chromium $BROWSER
+        env:
+          BROWSER: ${{ inputs.browser }}
       # a casa de mentira dos testes serve a tela do CorrerIA já montada
       - name: Build the CorrerIA screen
         working-directory: .
         run: npm ci && python tools/build.py correria
+      - name: Clock ahead
+        id: ahead
+        if: inputs.time
+        env:
+          TIME: ${{ inputs.time }}
+          ZONE: ${{ inputs.zone }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/clock.sh" "" "$TIME" "$ZONE"
       - name: Test the sign-in
+        env:
+          NODE_OPTIONS: ${{ inputs.each && format('--import={0}/tools/clock/each.mjs', github.workspace) || '' }}
         run: >
           node --test --test-timeout=60000 --experimental-test-coverage --test-coverage-include='app/**' --test-coverage-exclude='app/www/**'
           --test-coverage-lines=95 --test-coverage-branches=94 --test-coverage-functions=94 tests/*.test.mjs
       - name: Test the screens
+        if: ${{ !cancelled() }}
+        env:
+          BROWSER: ${{ inputs.browser }}
+          PYTHONPATH: ${{ inputs.browser && format('{0}/tools/browser', github.workspace) || inputs.each && format('{0}/tools/clock', github.workspace) || '' }}
         run: mkdir -p fotos && SITE_FOTOS="$PWD/fotos" python -m unittest discover -s tests -p "test_screen.py"
+      - name: Clock back
+        if: always() && steps.ahead.outcome == 'success'
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/clock.sh" back
       - name: Start the 8 modules for real
         env:
           DONO: ${{ github.repository_owner }}

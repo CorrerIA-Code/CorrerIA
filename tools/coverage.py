@@ -3,6 +3,7 @@
 
   python3 tools/coverage.py <app>                    os testes, o resumo por pasta e as linhas que ninguém percorre
   python3 tools/coverage.py <app> --part 2/5         só uma parte dos testes, para rodar várias ao mesmo tempo
+  python3 tools/coverage.py <app> --only 'screen|site'    só os arquivos com isto no nome
   python3 tools/coverage.py inventaria --suite 1     só uma das pastas de teste (0: tests/unit; 1: tests/integration; 2: tests)
   python3 tools/coverage.py <app> --min 95           falha se a cobertura ficar abaixo
   python3 tools/coverage.py <app> --join pasta --min 95    soma o que as partes mediram (os .xml da pasta) e cobra o mínimo
@@ -94,17 +95,19 @@ def cases(suite):
         yield from cases(t) if isinstance(t, unittest.TestSuite) else [t]
 
 
-def load(app, suite, part, parts):
+def load(app, suite, part, parts, only=""):
     """Os testes do app. Em partes, cada arquivo vai inteiro para uma delas: as classes dele dividem o servidor e o que ele guarda."""
     os.chdir(os.path.join(ROOT, "apps", app))
     folder, top = SUITES[app][suite]
     sys.path.insert(0, os.path.abspath(top))
     out = unittest.TestLoader().discover(folder, "test_*.py", top)
-    if parts == 1:
+    if parts == 1 and not only:
         return out
     groups = {}
     for t in cases(out):
-        groups.setdefault(type(t).__module__ if type(t).__name__ != "_FailedTest" else t.id(), []).append(t)
+        key = type(t).__module__ if type(t).__name__ != "_FailedTest" else t.id()
+        if re.search(only, key.rsplit(".", 1)[-1]):
+            groups.setdefault(key, []).append(t)
     load_, mine = [0] * parts, []
     for key in sorted(groups, key=lambda k: (-len(groups[k]), k)):  # as maiores primeiro, sempre na parte mais vazia
         i = load_.index(min(load_))
@@ -188,7 +191,7 @@ def measure(a, base, xml):
     part, parts = map(int, re.fullmatch(r"(\d+)/(\d+)", a.part).groups())
     meter = Meter(os.path.join(base, "app"))
     os.environ["COVERAGE_CHILD"] = tempfile.mkdtemp(prefix="coverage-")
-    result = unittest.TextTestRunner(verbosity=1).run(load(a.app, max(a.suite, 0), part, parts))
+    result = unittest.TextTestRunner(verbosity=1).run(load(a.app, max(a.suite, 0), part, parts, a.only))
     meter.stop()
     for path in glob.glob(os.path.join(os.environ["COVERAGE_CHILD"], "*.json")):
         with open(path, encoding="utf-8") as f:
@@ -215,6 +218,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("app")
     ap.add_argument("--part", default="1/1")
+    ap.add_argument("--only", default="")
     ap.add_argument("--suite", type=int, default=-1)
     ap.add_argument("--min", type=float, default=0)
     ap.add_argument("--xml", default="")

@@ -39,6 +39,8 @@ VISUAL = {"resolvia": 4, "cronologia": 4, "memoria": 3, "gerencia": 3, "inventar
 BROWSERS = {"resolvia": ("visual", "rv_screen_ruler"), "cronologia": ("visual", "cr_screen_ruler cr_window_footer"), "memoria": ("visual", "screen_ruler_check window_footer_check"),
             "gerencia": ("unit", "test_screen_screen_ruler.py"), "odisseia": ("unit", "test_screen_ruler.py"), "correria": ("unit", "test_screen_ruler.py"),
             "inventaria": ("visual", "e2e_screen_ruler"), "economia": ("visual", "ec_screen_ruler")}
+# e, com o EVERY_SCREEN (o «browsers» do tests.yml), todos os visuais: também os arquivos do tests/ que abrem a tela, nos módulos em que ela se testa ali
+SCREENS = {"gerencia": r"screen|site_apps|known_lists", "odisseia": r"screen|site_apps|already_seen|who_is_admin|tables|how_to_use|no_clipping", "correria": r"screen|site_apps"}
 BROWSER_NAMES = {"firefox": "Firefox", "webkit": "WebKit"}
 NAMES = {"resolvia": "ResolvIA", "cronologia": "CronologIA", "memoria": "MemorIA", "gerencia": "GerencIA", "inventaria": "InventarIA",
          "economia": "EconomIA", "odisseia": "OdisseIA", "correria": "CorrerIA"}
@@ -97,7 +99,21 @@ def folder(name):
     return f"extras/{name}" if name in EXTRAS else f"apps/{name}"
 
 
+def every_screen(apps, browsers):
+    """Todos os visuais destes apps nestes navegadores, que são mais lentos do que o Chromium: o dobro de máquinas."""
+    out = []
+    for a in apps:
+        kinds = [("visual", 2 * VISUAL.get(a, 0) or 1, f"python tools/test.py {a} visual")] if a != "correria" else []  # o dele é um arquivo do tests/
+        if a in SCREENS:
+            kinds.append(("unit", 4, f"python tools/coverage.py {a} --part $E2E_PARTE/$E2E_PARTES --only '{SCREENS[a]}'"))
+        out += [{"app": a, "name": f"{NAMES[a]} on {BROWSER_NAMES[b]}, {kind} {p}", "browser": b, "kind": kind, "run": run, "part": p, "parts": n, "apt": UNIT[a].get("apt", ""), "pip": UNIT[a].get("pip", "")}
+                for b in browsers for kind, n, run in kinds for p in range(1, n + 1)]
+    return out
+
+
 def tests(apps, extras=()):
+    if browsers := os.environ.get("EVERY_SCREEN", "").split():
+        return {"extras": [], "unit": [], "visual": [], "browsers": every_screen(apps, browsers), "coverage": []}
     # com o relógio mais de um mês à frente (DAYS), o certificado do GitHub aparece vencido, e ele perde a máquina que demora (clock.sh): o dobro delas
     twice = 2 if int(os.environ.get("DAYS") or 0) > 30 else 1
     units = {a: UNIT[a].get("parts", 1) * (twice if "$PART/" in UNIT[a]["run"] else 1) for a in apps}  # o InventarIA tem uma pasta de testes em cada parte
@@ -105,7 +121,7 @@ def tests(apps, extras=()):
              **{"browser": False, "apt": "", "pip": "", "screen": False, "language": "Python", **{k: v for k, v in UNIT[a].items() if k != "parts"}}}
             for a in apps for p in range(1, units[a] + 1)]
     visual = [{"app": a, "name": f"{NAMES[a]}, part {p}", "part": p, "parts": n} for a in apps for n in [VISUAL.get(a, 0) * twice] for p in range(1, n + 1)]
-    browsers = [{"app": a, "name": f"{NAMES[a]} on {BROWSER_NAMES[b]}", "browser": b, "kind": BROWSERS[a][0], "files": BROWSERS[a][1]} for a in apps for b in BROWSER_NAMES]
+    browsers = [{"app": a, "name": f"{NAMES[a]} on {BROWSER_NAMES[b]}", "browser": b, "kind": BROWSERS[a][0], "run": f"python tools/test.py {a} {BROWSERS[a][0]} {BROWSERS[a][1]}", "part": 1, "parts": 1, "apt": "", "pip": ""} for a in apps for b in BROWSER_NAMES]
     return {"extras": [{"name": EXTRAS[x], "folder": folder(x)} for x in extras], "unit": unit, "visual": visual, "browsers": browsers, "coverage": [{"app": a, "name": NAMES[a], "min": MINIMUM.get(a, 95)} for a in apps if UNIT[a].get("screen") or a in ("inventaria", "economia")]}
 
 

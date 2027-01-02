@@ -1,13 +1,16 @@
 """O que o GitHub testa (tools/ci_plan.py): cada app com os visuais dele também no Firefox e no WebKit, e só arquivos que existem."""
+import datetime
 import io
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 import unittest.mock as mock
 import urllib.error
+import zoneinfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -44,6 +47,16 @@ class Browsers(unittest.TestCase):
                 self.assertEqual(parts("", app, kind), [(p, n) for p in range(1, n + 1)])
                 self.assertEqual(parts("3", app, kind), parts("", app, kind))
                 self.assertEqual(parts("180", app, kind), [(p, far * n) for p in range(1, far * n + 1)])
+
+    def test_every_screen_of_a_module_in_another_browser(self):
+        with mock.patch.dict(os.environ, {"EVERY_SCREEN": "firefox webkit"}):
+            plan = ci_plan.tests(list(ci_plan.NAMES))
+        self.assertEqual([k for k, v in plan.items() if v], ["browsers"], "só os navegadores pedidos")
+        self.assertEqual({(j["app"], j["browser"]) for j in plan["browsers"]}, {(a, b) for a in ci_plan.NAMES for b in ("firefox", "webkit")})
+        for app, names in ci_plan.SCREENS.items():  # o teste que abre o navegador fora do tests/e2e entra também
+            folder = os.path.join(ROOT, "apps", app, "tests")
+            uses = {n for n in os.listdir(folder) if n.startswith("test_") and n.endswith(".py") and "sync_playwright" in read(os.path.join(folder, n))}
+            self.assertEqual({n for n in uses if not re.search(names, n)} - {"test_page_reader_chrome.py"}, set(), f"{app}: o leitor de páginas é do Chrome, os outros rodam nos três")
 
     def test_todo_teste_em_python_roda(self):
         files = [*ci_plan.git("ls-files", "apps").splitlines(), *(d for _, d, _ in sync_shared.targets(sync_shared.load()))]
@@ -86,6 +99,40 @@ class Browsers(unittest.TestCase):
 
     def test_sem_nada_mudado_sem_trabalho(self):
         self.assertEqual({k: v for k, v in ci_plan.tests([]).items() if v}, {})
+
+
+@unittest.skipUnless(os.path.exists("/proc/uptime"), "o relógio é o da máquina do GitHub, que é Linux")
+class Clock(unittest.TestCase):
+    """O clock.sh, com um sudo de mentira que só anota a hora pedida."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = folder.name
+        with open(os.path.join(folder.name, "sudo"), "w", encoding="utf-8") as f:
+            f.write('#!/bin/sh\n[ "$1" = date ] && echo "$3" || true\n')
+        os.chmod(f.name, 0o755)
+
+    def clock(self, *args):
+        env = {**os.environ, "PATH": self.folder + os.pathsep + os.environ["PATH"], "CLOCK_KEPT": self.folder, "GITHUB_ENV": os.path.join(self.folder, "env")}
+        done = subprocess.run(["bash", os.path.join(ROOT, ".github", "scripts", "clock.sh"), *args], env=env, capture_output=True, text=True, check=True)
+        return int(done.stdout.strip().removeprefix("@"))
+
+    def test_days_ahead_and_back(self):
+        now = time.time()
+        self.assertAlmostEqual(self.clock("31"), now + 31 * 86400, delta=5)
+        self.assertAlmostEqual(self.clock("back"), now, delta=5)
+
+    def test_an_hour_in_the_zone_of_the_house(self):
+        now = time.time()
+        for zone, clock in (("America/Sao_Paulo", "23:50"), ("Asia/Tokyo", "00:05"), ("Pacific/Auckland", "23:59:54")):
+            with self.subTest(zone=zone):
+                got = self.clock("", clock, zone)
+                there = datetime.datetime.fromtimestamp(got, zoneinfo.ZoneInfo(zone))
+                self.assertEqual(there.strftime("%H:%M:%S"), (clock + ":00")[:8])
+                self.assertTrue(now - 5 < got <= now + 90000, "a próxima vez, e não a de ontem")
+                self.assertEqual(read(os.path.join(self.folder, "env")).splitlines()[-1], f"TZ={zone}")
+                self.assertEqual(self.clock("again", "4"), got + 4)
 
 
 class AfterMain(unittest.TestCase):
