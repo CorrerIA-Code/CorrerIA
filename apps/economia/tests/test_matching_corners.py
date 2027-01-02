@@ -195,5 +195,47 @@ class Suggested(Base):
             self.assertEqual(self.real(), [("cafe", "Café", False), ("rex cafe", "Rex café", True)])
 
 
+class Words(Base):
+    """O vocabulário das lojas e a correção do que se digitou errado."""
+
+    def test_two_sides_of_the_or(self):
+        self.assertEqual(self.V.alternatives("Coxinha da asa ou asinha"), ["Coxinha da asa", "asinha"])
+        self.assertEqual(self.V.alternatives("de ou Café"), ["de ou Café"])
+
+    def test_what_is_learned(self):
+        self.seen()
+        self.V.learn_names(["Café Sol 500 g", "Arroz", "cafe lua"], ["OK", "x", "Casa da Ana", "Casa da Ana Beto"])
+        self.assertEqual((self.V._vocab["nomes"], self.V._vocab["marcas"], self.V._vocab["formas"]), (["cafe sol", "cafe lua"], {"ok", "casa da ana"}, {"cafe": "café"}))
+        self.assertEqual(self.V.stats_vocab(), ({"cafe": 2, "sol": 1, "lua": 1}, {"cafe": 2}))
+        self.V.write_vocab()
+        self.V._vocab.update(nomes=None, formas={})
+        self.assertEqual(self.V.vocab()["formas"], {"cafe": "café"}, "com o acento, também depois de abrir de novo")
+
+    def test_how_far_apart(self):
+        for a, b, n in (("", "ab", 2), ("cafee", "cafe", 1), ("cafe", "cafee", 1), ("limpeza", "lompeza", 1), ("acfe", "cafe", 1), ("caef", "cafe", 1), ("arroz", "arroz", 0)):
+            self.assertEqual(self.V._distance(a, b), n, (a, b))
+        self.assertEqual(self.V._distance("abcd", "wxyz", 4), 4)
+
+    def fixed(self, word, *names, total=150):
+        used = sum(n for _, n in names)
+        self.seen(*names, *((f"{'abcdefghij'[i // 10 % 10]}{'klmnopqrst'[i % 10]}{i // 100}x zz{i}", 1) for i in range(total - used)))
+        return self.V.fix_word(word)
+
+    def test_a_word_typed_wrong(self):
+        """A partir de 150 nomes vistos, palavra de quatro letras ou mais, e só para uma que duas lojas usam."""
+        self.assertEqual(self.fixed("cafw", ("cafe sol", 2)), "cafe")
+        self.assertIsNone(self.fixed("cafw", ("cafe sol", 2), total=149))
+        self.assertIsNone(self.fixed("caf", ("cafe sol", 2)))
+        self.assertIsNone(self.fixed("cafw", ("cafe sol", 1)))
+        self.assertEqual(self.fixed("soll", ("cafe sol", 2)), "sol")
+        self.assertIsNone(self.fixed("aroxz", ("arroz sol", 2)), "com cinco letras, um erro só")
+        self.assertEqual(self.fixed("fejxao", ("feijao sol", 2)), "feijao", "com seis, dois")
+
+    def test_the_small_words_stay(self):
+        self.fixed("x", ("pano sol", 2), ("parar mesa", 2))
+        self.assertIsNone(self.V.fix_text("Pano para mesa"))
+        self.assertEqual(self.V.fix_text("Pano para masa"), "Pano para mesa")
+
+
 if __name__ == "__main__":
     unittest.main()
